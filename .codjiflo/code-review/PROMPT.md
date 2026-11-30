@@ -42,9 +42,10 @@ For these changes read the relevant rules in
 `cad/docs/drawing-guidelines.md` and their implementation in
 `cad/docs/drawing-simplicity-policy.md` at the PR head. Read
 `cad/scripts/prompts/machinist_review_<kind>.md` and its severity contract when
-the change affects that reviewer or its inputs; this is source-contract review,
-not a blind review of a sheet. A prose-only, web-only or infrastructure-only
-change with no such dependency needs no CAD/drawing review.
+the change affects that reviewer or its inputs; this checks the source contract
+and is separate from a blind review of a rendered sheet. A prose-only, web-only
+or infrastructure-only change with no such dependency needs no CAD/drawing
+review.
 
 Read the root `AGENTS.md` and applicable local `AGENTS.md` files present at the
 PR head (`book/`, `logbook/`, `kickstarter/`, `web/`, `ai-story/`).
@@ -76,16 +77,15 @@ claim the saved model or final sheet was inspected. Check at least:
   model dimension carries. A pure reference dimension with no band and no
   model dimension to import may take its places from
   `DRAWING_REFERENCE_PRECISION`. The fleet migrates incrementally (migrated
-  packages are gated by `test_drawing_specification_purity.py`): do not flag
+  packages are checked by `test_drawing_specification_purity.py`): do not flag
   pre-existing unmigrated usage the diff only carries along. Callout text set
-  through the shared `set_dimension_callouts` helper is established practice,
-  not a violation by itself; flag it only where the policy names a
-  builder-authored callout (for example the cylinder-bank settings) or when
-  source-clean guards are removed.
+  through the shared `set_dimension_callouts` helper is allowed by default; flag
+  it only where the policy names a builder-authored callout (for example the
+  cylinder-bank settings) or when source-clean guards are removed.
 - **No dimensions or methods in notes (rule 7).** Notes are few, flagged and
   never prescribe a machining method; dimensions, tolerances and assembly
-  settings are associative native dimensions (hidden reference sketches when no
-  feature carries the value), not free text.
+  settings must be associative native dimensions (using hidden reference
+  sketches when no feature carries the value), never free text.
 - **Bands only for function, naming the mate (rule 4).** Flag a tight band
   whose mate appears nowhere in the package, or a band tightened where no
   running, sliding, sealing, locating or press function needs it (for
@@ -107,9 +107,10 @@ claim the saved model or final sheet was inspected. Check at least:
   budget term sized as the remainder, and a check whose margin is below what
   the shop reads (`.001 in` on a size, `.0005 in` on an indicator, 0.01 mm).
   A part band, inspection, gauge or assembly setting added to make such a
-  check pass is a rule-4 finding on the check, not a fix. A necessity entry
-  that cites a check as its `source` is only as good as the check: the check
-  has its own entry, and "the budget closes" is a reason of no kind.
+  check pass is a rule-4 finding on the check instead of a valid fix. A
+  necessity entry that cites a check as its `source` is only as good as the
+  check: the check has its own entry, and "the budget closes" is a reason of no
+  kind.
   Relaxing or deleting a check is not a removed-behavior finding when the PR
   says why the machine does not need it.
 - **GD&T allowlist (rule 5).** A feature-control frame or datum appears only
@@ -117,20 +118,20 @@ claim the saved model or final sheet was inspected. Check at least:
   New frames, datums or boxed basics without one are findings.
 - **Roughness (rule 6)** only from `_surface_finish` grades, on running,
   sliding or locating surfaces.
-- **View construction (rules 8–15).** Check source-level view/configuration
+- **View construction (rules 8-15).** Check source-level view/configuration
   selection, visibility/finalization calls and dimension associations. Flag
-  concrete layout arithmetic or placement defects supported by source, not
-  speculative text overlap, leader crossings or final-sheet appearance.
-- **Design for the shop (rules 16–21).** Walls/webs `.080 in` target, `.060 in`
+  concrete layout arithmetic or placement defects supported by source; do not
+  speculate about text overlap, leader crossings or final-sheet appearance.
+- **Design for the shop (rules 16-21).** Walls/webs `.080 in` target, `.060 in`
   floor (2.0 / 1.5 mm on millimetre packages) at the worst case; 1.5D thread
   engagement; a stack nothing sets at assembly holds at the worst case, and a
   joint the assembly sets is judged after its setting; a new fit-up adjustment
   is a last resort; those three rule thresholds are never loosened to admit a
   shortfall; a shortfall is stated as a plain fact only with a matching ruled
-  `minor` entry; a geometry defect is fixed in the model, not papered over on
-  the sheet. "Never loosened" covers those rule thresholds, not a check an
-  author wrote into a spec module or a test.
-- **Assemblies (rules 22–24).** Package completeness, mechanical locks for
+  `minor` entry; fix a geometry defect in the model instead of papering over it
+  on the sheet. "Never loosened" applies to those three rule thresholds and does
+  not bar relaxing or removing an author-written check in a spec module or test.
+- **Assemblies (rules 22-24).** Package completeness, mechanical locks for
   threaded joints under operating load (threadlocker is never the default),
   assembly sheets carry assembly information only.
 - **Governance boundaries.** `cad/docs/drawing-guidelines.md` stays pristine:
@@ -151,8 +152,8 @@ available. For changed SolidWorks API calls, inspect any prepared local referenc
 under `$CODEX_HOME/plugins/cache/*/developing-solidworks/*/skills/developing-solidworks/`
 (use `$HOME/.codex` when `CODEX_HOME` is unset). Read its `docs/`, `index/`,
 `types/`, `enums/` and `examples/` directories directly; OMP disables skill and
-rule discovery. These optional caches are provisioned separately by the runner
-operator, not as a prerequisite to every review. If absent, continue with the
+rule discovery. The runner operator provisions these optional caches separately;
+they are not required for a review. If absent, continue with the
 vendored source and repository documentation. Use read-only source/static/AST
 analysis without importing recipes, constructing adapters or running test suites.
 Do not invent an adapter method from the operation's name. If an API contract
@@ -177,9 +178,9 @@ removed from the cache key.
 ## Code review (adapted e-code-review xhigh)
 
 Recall-oriented: surface a nameable concrete failure scenario even when
-uncertain; do not invent findings to fill a quota. For design criteria a
-failure scenario is something that fails on the built machine or in the
-build, not a term missing from a sum. A finding that asks for another term,
+uncertain; do not invent findings to fill a quota. For design criteria, a
+failure scenario must fail on the built machine or during the build; a missing
+term in a sum does not count on its own. A finding that asks for another term,
 guard, inspection or tighter bound says what it would change in a printed
 number, a purchase or an assembly step, and why the existing margin does not
 already cover it; it is P3 unless it shows a part inside its sheet that
@@ -221,7 +222,7 @@ conclusion never suppresses another's.
     under `cad/out/`; recipe closures are file-granular, so unrelated imports
     widen cache keys; inert modules (`_seat_forensics`, `_telemetry`,
     `_watchdog`) only at pinned call sites; status logging through
-    `_telemetry`, not `print`; new COM entry points open a span; new
+    `_telemetry` instead of `print`; new COM entry points open a span; new
     `_config` accessors mapped in `_buildgraph`; new `test_*.py` enrolled in a
     `check:*` gate; no CadQuery code; no backwards-compatibility shims; Ruff
     `F821` fixed by definition, never `# noqa`.

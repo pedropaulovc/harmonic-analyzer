@@ -1,28 +1,28 @@
-# AGENTS.md — kickstarter/
+# AGENTS.md: kickstarter/
 
-Campaign planning for the book's Kickstarter. Text and asset specs only; no
-code, no CAD.
+Campaign planning for the book's Kickstarter (text and asset specs only; no
+code, no CAD).
 
-**You do not need the `/developing-solidworks` skill to work in this
-directory** — it is required before touching `cad/`, not for prose.
+You do not need the `/developing-solidworks` skill in this directory; load it
+only before touching `cad/`.
 
 ## Rules
 
 - **Never invent a number.** Costs, print quotes, shipping rates, timelines and
   backer counts are either sourced (with the source named inline) or written
   `TBD` / `[EST]`. A plausible-looking fabricated price is worse than a blank.
-- **Never claim work is finished that isn't.** The campaign's whole credibility
-  rests on the already-public CAD work. Check the claim against the repo before
+- **Never claim work is finished that isn't.** The campaign's credibility rests
+  on the already-public CAD work. Check the claim against the repo before
   writing it: `cad/docs/`, `cad/comparisons/`, the release tags, `cad/scripts/`.
-- **Marketing voice, not spec-sheet voice** — but no hype. The audience is
-  hobby machinists and people who liked the engineerguy videos; they can smell
-  a padded claim. Run drafts through `/humanizer`.
+- **Write for hobby machinists, without hype.** Use clear campaign copy instead
+  of a dry spec sheet, and avoid padded claims; readers who liked the
+  engineerguy videos will spot them. Run drafts through `/humanizer`.
 - **Copyright**: cite the 2014 Hammack/Kranz/Carpenter book, never reproduce it.
   Every image on the campaign page must be an original render from this repo's
   CAD or an original photograph. See `campaign/risks.md`.
 - Reward-tier changes after launch are effectively irreversible on Kickstarter.
-  Treat `rewards/tiers.md` as a design doc that gets reviewed hard before it
-  ships, not a scratch pad.
+  Treat `rewards/tiers.md` as a design doc requiring thorough review before
+  launch.
 
 ## Where the evidence lives
 

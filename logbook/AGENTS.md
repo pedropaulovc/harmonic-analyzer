@@ -1,7 +1,7 @@
-# AGENTS.md — logbook/
+# AGENTS.md: logbook/
 
-A machining curriculum and its practice log. Prose only.
-**The `/developing-solidworks` skill is not required here.**
+A machining curriculum and its practice log (prose only).
+The `/developing-solidworks` skill is not required here.
 
 ## What an agent may and may not do
 
@@ -24,27 +24,28 @@ A machining curriculum and its practice log. Prose only.
   below.
 - Tidy, format and cross-link entries.
 - Draw explanatory sketches (setups, workholding, cutter paths) for an entry
-  and commit them under `entries/figures/YYYY-MM-DD-<slug>.png`. A sketch is a
-  drawing, not a record: it may show a proposed setup, but any number on it
-  that describes what happened must come from the entry.
+  and commit them under `entries/figures/YYYY-MM-DD-<slug>.png`. A sketch may
+  show a proposed setup, but it is never a primary record: any number on it
+  describing what happened must come from the entry.
 - Add the advice the user asks for to an entry, in an
   `## Advice afterwards (from <who>, not yet tried)` section after `## Open`.
   It is attributed and marked untried so it is never read as an observation;
   a later entry records what held up. Mark anything not checked against the
   user's machine or config `unverified`.
-- Update `progress.md` and `SKILLS.md` from what the entries actually say.
+- Update `progress.md` and `SKILLS.md` from what the entries record.
 
 **May not:**
 - **Invent a number or an observation.** Every speed, feed, DOC, measured
   value, duration and event in an entry comes from the user. If a value is
   unknown, the entry says so; it is never filled in from a reference or a
-  calculation. In a *curriculum* module a starting value may be quoted from a
-  reference — cite it, and mark it as a starting point, not a result.
+  calculation. In a *curriculum* module you may quote a starting value from a
+  reference; cite the source and label it as a starting point, never as a
+  measured result.
 - **Mark a module complete.** Competency is the user's call, made at the
   machine.
 - Soften a failure. If the user says the part was scrapped, it stays scrapped.
-- Put advice or a proposed setup anywhere but the advice section, or present
-  it as something the user did.
+- Put advice or a proposed setup anywhere outside the advice section, or
+  present it as something the user did.
 
 ## Writing an entry
 
@@ -57,8 +58,8 @@ The user hands over a session as bullet points or loosely organized notes.
    DOC, sizes, readings, time spent). Settle the frontmatter too: module,
    machine, part (or `practice`), outcome (one of the four in
    `entries/README.md`) and hours. Batch questions by topic, then follow up
-   only on what's still missing. Resolve shorthand, tool names and part names
-   rather than guessing them.
+   only on what's still missing. Ask to resolve shorthand, tool names and part
+   names instead of guessing them.
 2. **Draft** from [`entries/TEMPLATE.md`](entries/TEMPLATE.md) as
    `entries/YYYY-MM-DD-<slug>.md`, dated the local (Seattle) day of the
    session. iPhone file names in OneDrive are UTC, so an evening session's
@@ -66,7 +67,7 @@ The user hands over a session as bullet points or loosely organized notes.
    video's `com.apple.quicktime.creationdate` tag (`ffprobe`). Write in the
    user's first person and keep their voice; the "What happened" narrative
    carries the story, including false starts. Leave a template section out
-   or mark a value `not recorded` rather than padding it.
+   or mark a value `not recorded` instead of padding it.
 3. **Cross-check** part names, stock and equipment against the CAD registry
    and `cad/process/shop/` (with `cad/config/shop-equipment/`). Link the module, the part when the
    session made one (not for `practice`), and any PR or issue the session
@@ -88,8 +89,8 @@ course built around a machine.
 
 ## Status vocabulary
 
-`not started` → `in progress` → `competent` (check passed) → `applied` (a real
-part made with it). Use exactly these.
+`not started` -> `in progress` -> `competent` (check passed) -> `applied` (a
+real part made with it). Use exactly these.
 
 The `status:` frontmatter in each curriculum module is authoritative. Index and
-progress tables link to it rather than copying the value.
+progress tables link to it and do not copy the value.
