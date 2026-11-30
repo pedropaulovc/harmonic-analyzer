@@ -36,10 +36,14 @@ FARM_RUN = "launcher-run-is-not-the-build-id"
 # Bounds a hang only: every wait below is on an event or a condition the code
 # under test sets, so a loaded runner makes a test slower, never red.
 WAIT_S = 60
+# Fake leases and the RPC timeout outlive every wait, so neither an ordinary
+# RPC timeout nor a wrongly extended lease can satisfy a wait meant for a
+# shorter, test-controlled expiry.
+LONG_S = 2 * WAIT_S
 SIGINT_STARTUP_GUARD_S = 60
 
 
-def _deadline(seconds=60):
+def _deadline(seconds=LONG_S):
     return (datetime.now(timezone.utc) + timedelta(seconds=seconds)).isoformat()
 
 
@@ -288,7 +292,7 @@ def _guarded_process(tmp_path, monkeypatch):
     monkeypatch.setattr(_farm, "FIFO_RPC_RETRY_INTERVAL_S", 0.002)
     # An RPC bound is a hang bound here: a gated fake RPC must not time out
     # (and be retried) just because the runner is slow to release it.
-    monkeypatch.setattr(_farm, "FIFO_RPC_TIMEOUT_S", WAIT_S)
+    monkeypatch.setattr(_farm, "FIFO_RPC_TIMEOUT_S", LONG_S)
     monkeypatch.setattr(_farm, "submitter", lambda: "test@submitter")
     monkeypatch.setattr(_farm._telemetry, "info", lambda *_args, **_kwargs: None)
     monkeypatch.setattr(_farm._telemetry, "event", lambda *_args, **_kwargs: None)
@@ -843,7 +847,7 @@ def test_active_renewal_fault_fails_closed_and_interrupts_only_mocked_parent(
             lambda: len(control.calls("heartbeat_build")) > 1,
             "an outage was not retried while its lease remained valid",
         )
-        lease_clock.offset = 2 * WAIT_S
+        lease_clock.offset = 2 * LONG_S
     _wait(_guarded_process[1], "lost ownership did not interrupt the parent")
 
     with pytest.raises(_farm.BuildOwnershipError, match="ownership lost"):
@@ -1475,7 +1479,7 @@ def test_reserved_leaf_hung_read_is_cancelled_at_its_monotonic_budget(
     fake = leaf_control
     gate = _AsyncGate()
     monkeypatch.setattr(_farm, "FIFO_LEAF_STATUS_RETRY_S", 0.05)
-    monkeypatch.setattr(_farm, "FIFO_RPC_TIMEOUT_S", 4)
+    monkeypatch.setattr(_farm, "FIFO_RPC_TIMEOUT_S", LONG_S)
     fake.query_hook = gate.wait
 
     async def exercise():
