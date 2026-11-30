@@ -24,8 +24,9 @@ face) down.
 - dt-pinion-bracket-02-flat (the blank lying on stacked parallels, gripped on the bar's edges):
   face B to the thickness, spot all four bores, drill the pivot bores C and
   ream them .2510 (fed in and out), drill the arbor bores 5/16 to size
-  (owner ruling 2026-11-24, fit audit question 12), then cut
-  each outline with the 1/8 in end mill through into the gap between the
+  (owner ruling 2026-11-24, fit audit question 12).
+- dt-pinion-bracket-02-outline (same holding, after the pivot bores' shaft
+  trial): cut each outline with the 1/8 in end mill through into the gap between the
   parallels, anticlockwise from one side of a bridge at the arbor end's apex
   round to its other side: the bridge alone holds each strap in the blank
   until the saw cuts across it (Setup 3).
@@ -75,8 +76,14 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
             ("pivot_drill",),
             ("arbor_drill",),
             ("pivot_ream",),
-            ("outline",),
         ),
+    ),
+    # The outline is its own file: the pivot bores' shaft trial and any
+    # re-ream run between the two files, while the blank is still whole
+    # under them (traveler review 2026-11-30, rule T9).
+    (
+        "dt-pinion-bracket-02-outline",
+        (("outline",),),
     ),
     (
         "dt-pinion-bracket-04-edge",
@@ -1065,6 +1072,30 @@ def context(
             [ream["rpm"]],
             hole_checks(pivots, ream_tip, T, ream["dia"] / 2, flat_keep, True),
         ),
+    ]
+    flat_tools = [
+        tn["em-half"],
+        tn["spot"],
+        tn["drill-c"],
+        tn["drill-5-16"],
+        tn["reamer-2510"],
+    ]
+    deepest = min(drill["arbor"]["tip"], drill["pivot"]["tip"], ream_tip)
+    expect += [
+        [
+            name,
+            "tool_changes",
+            {"z_top": bar_t, "tools": flat_tools, "loads_first": True},
+        ],
+        [name, "spindle", {"rpm": [speeds for speeds, _c in flat_sections]}],
+        [name, "pauses", {"z_top": bar_t, "count": 0}],
+        [name, "depth", {"z_min": _r(deepest)}],
+    ]
+    for k, (_speeds, checks) in enumerate(flat_sections):
+        expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
+
+    name = "dt-pinion-bracket-02-outline"
+    outline_sections = [
         (
             [out_rpm],
             [
@@ -1087,28 +1118,17 @@ def context(
             ],
         ),
     ]
-    flat_tools = [
-        tn["em-half"],
-        tn["spot"],
-        tn["drill-c"],
-        tn["drill-5-16"],
-        tn["reamer-2510"],
-        tn["em-eighth"],
-    ]
-    deepest = min(
-        drill["arbor"]["tip"], drill["pivot"]["tip"], ream_tip, out_levels[-1]
-    )
     expect += [
         [
             name,
             "tool_changes",
-            {"z_top": bar_t, "tools": flat_tools, "loads_first": True},
+            {"z_top": T, "tools": [tn["em-eighth"]], "loads_first": True},
         ],
-        [name, "spindle", {"rpm": [speeds for speeds, _c in flat_sections]}],
-        [name, "pauses", {"z_top": bar_t, "count": 0}],
-        [name, "depth", {"z_min": _r(deepest)}],
+        [name, "spindle", {"rpm": [speeds for speeds, _c in outline_sections]}],
+        [name, "pauses", {"z_top": T, "count": 0}],
+        [name, "depth", {"z_min": _r(out_levels[-1])}],
     ]
-    for k, (_speeds, checks) in enumerate(flat_sections):
+    for k, (_speeds, checks) in enumerate(outline_sections):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
 
     name = "dt-pinion-bracket-04-edge"

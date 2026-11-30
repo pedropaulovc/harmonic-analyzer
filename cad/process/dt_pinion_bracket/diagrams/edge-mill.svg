@@ -12,7 +12,10 @@
   <circle class="leader-dot" cx="140" cy="430" r="2"/>
   <text class="label" x="10" y="209.55">jaw tops</text>
   <text class="label" x="10" y="225.55">(dashed, behind)</text>
-  <text class="datum-label" x="196" y="277" text-anchor="middle">X0 the pivot bore's axis</text>
+  <text class="datum-label" x="118" y="262" text-anchor="end">X0 the pivot</text>
+  <text class="datum-label" x="118" y="278" text-anchor="end">bore's axis</text>
+  <line class="leader" x1="121" y1="262" x2="198" y2="252"/>
+  <circle class="leader-dot" cx="198" cy="252" r="2"/>
   <line class="datum" x1="200" y1="221" x2="200" y2="261"/>
   <text class="datum-label" x="117" y="138" text-anchor="end">Z0 the</text>
   <text class="datum-label" x="117" y="154" text-anchor="end">seat flank</text>
