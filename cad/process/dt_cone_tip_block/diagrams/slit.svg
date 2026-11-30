@@ -14,7 +14,7 @@
   <circle class="leader" cx="705.19" cy="172" r="7"/>
   <line class="leader" x1="700.19" y1="167" x2="710.19" y2="177"/>
   <line class="leader" x1="700.19" y1="177" x2="710.19" y2="167"/>
-  <text class="datum-label" x="564" y="199.75">X0 TOP</text>
+  <text class="datum-label" x="556" y="199.75" text-anchor="end">X0 TOP</text>
   <line class="datum" x1="560" y1="198" x2="560" y2="265.6"/>
   <text class="datum-label" x="417.3" y="195.75" text-anchor="end">Z0 the stacks' top (E)</text>
   <line class="leader" x1="415.3" y1="199.75" x2="423.3" y2="250"/>

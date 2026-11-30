@@ -696,7 +696,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-02-east (`M6 T1`; 2450, display near 2485): skim the face up at Z0. A sawn patch left: `G10 L20 P1 Z(the DRO Z + .0100)`; run it again. Unclamp; mark this face E again."
+instruction = "Run dt-cone-tip-block-02-east (`M6 T1`; set 2450): skim the face up at Z0. A sawn patch left: `G10 L20 P1 Z(the DRO Z + .0100)`; run it again. Unclamp; mark this face E again."
 settings = "em-half-carbide-1018-3439-face"
 inspection = "E cut clean end to end, no sawn patch left, by eye."
 gauge_checks = "other"
@@ -731,7 +731,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-03-top (`M6 T1`; 2450, display near 2485): skim TOP down to Z0 in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}. An edge patch left: Z0 .010 lower as in Setup 3 and run it again. Unclamp; mark this end TOP."
+instruction = "Run dt-cone-tip-block-03-top (`M6 T1`; set 2450): skim TOP down to Z0 in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}. An edge patch left: Z0 .010 lower as in Setup 3 and run it again. Unclamp; mark this end TOP."
 settings = "em-half-carbide-1018-3439-face"
 inspection = "TOP cut clean across, no bar-edge patch left, by eye."
 gauge_checks = "other"
@@ -769,7 +769,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-04-seat (`M6 T1`; 2450, display near 2485): face the end up down to Z {{process.length_target_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.seat_raw_max_mm:in.3dot}} (the widest bar: a narrower one cuts air first). The file stops at its `M6 T2`."
+instruction = "Run dt-cone-tip-block-04-seat (`M6 T1`; set 2450): face the end up down to Z {{process.length_target_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.seat_raw_max_mm:in.3dot}} (the widest bar: a narrower one cuts air first). The file stops at its `M6 T2`."
 settings = "em-half-carbide-1018-3439-face"
 # A torn SEAT is not scrap (owner ruling 2026-11-29, failure actions): the
 # seat faces to the middle of the 2.06-2.08 height band, so .010 is left;
@@ -905,7 +905,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-06-west (`M6 T1`; 2450, display near 2485): face the face up down to Z {{process.width_target_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.west_raw_max_mm:in.3dot}} (the widest strip). The file stops at its `M6 T2`."
+instruction = "Run dt-cone-tip-block-06-west (`M6 T1`; set 2450): face the face up down to Z {{process.width_target_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.west_raw_max_mm:in.3dot}} (the widest strip). The file stops at its `M6 T2`."
 settings = "em-half-carbide-1018-3439-face"
 milling_cuts = [
   { name = "west face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.length_target_mm}}"] },
@@ -1053,7 +1053,7 @@ instruction_detailed = "3D probe: touch the fixed jaw's face beside the block to
 
 [[setups.operations]]
 instruction = "`G54` Z0: .4400 below N, the 3D probe touched on N at the block's middle."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X1.0350 Y-.3350`. 3D probe, ball over N: `G10 L20 P1 Z.4400` (the nominal depth). dt-cone-tip-block-08-adjuster's `M6 T2` then measures the centre drill against it."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X1.0350 Y-.3350`. 3D probe, ball over N: `G10 L20 P1 Z.4400` (the nominal depth)."
 
 [[setups.operations]]
 fluid = "drill"
@@ -1129,10 +1129,6 @@ inspection = "A 1/4-28 screw runs through the adjuster by hand from N without bi
 gauge_checks = "other"
 
 [[setups.operations]]
-speed_kind = "other"
-tool = "deburring-set"
-drilling = "none"
-sizing = "other"
 instruction = "Unclamp."
 
 [[setups]]
@@ -1158,7 +1154,7 @@ instruction_detailed = "3D probe: touch the fixed jaw's face beside the block to
 
 [[setups.operations]]
 instruction = "`G54` Z0: .4400 below S, the 3D probe touched on S at the block's middle."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X-1.0350 Y-.3350`. 3D probe, ball over S: `G10 L20 P1 Z.4400` (the nominal depth). dt-cone-tip-block-10-south-csk's `M6 T6` then measures the chamfer mill against it."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X-1.0350 Y-.3350`. 3D probe, ball over S: `G10 L20 P1 Z.4400` (the nominal depth)."
 
 [[setups.operations]]
 fluid = "mill"
@@ -1284,12 +1280,8 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-steps = [
-  { kind = "action", text = "dt-cone-tip-block-11-slit ended, spindle stopped (`M5`), the saw clear past TOP; confirm it has stopped. Still clamped: the slit's width with the feeler leaves, at TOP and at the adjuster." },
-  { kind = "check", text = "Leaves stacked to {{cad.slit_width_min_in:.3dot}} enter the slit to the adjuster; stacked to {{cad.slit_width_max_in:.3dot}} they do not." },
-  { kind = "stop", text = "The {{cad.slit_width_min_in:.3dot}} stack refused: blow the slit out, stroke a fine needle file along it, gauge again." },
-]
-inspection = "The slit opens into the adjuster's thread; W's #30 opens full round into it. Slit short of the thread: `G10 L20 P1 X(the DRO X + .010)`, the saw .010 deeper into TOP; run dt-cone-tip-block-11-slit again from its start. The {{cad.slit_width_max_in:.3dot}} stack enters, or the #30 not full round: the block is scrap; make another from Setup 1."
+instruction = "dt-cone-tip-block-11-slit ended, spindle stopped (`M5`), the saw clear past TOP. Still clamped: feeler leaves in the slit at TOP and at the adjuster; look into the adjuster."
+inspection = "Leaves stacked to {{cad.slit_width_min_in:.3dot}} enter to the adjuster, to {{cad.slit_width_max_in:.3dot}} do not; the slit opens into the thread, W's #30 full round into it.\nStop: {{cad.slit_width_min_in:.3dot}} refused: blow out, needle-file along it, gauge again; still refused: scrap. Short of the thread: X0 .010 toward −X, the file again. {{cad.slit_width_max_in:.3dot}} enters, or the #30 not full round: scrap; make another from Setup 1."
 gauge_checks = "other"
 
 [[setups.operations]]
