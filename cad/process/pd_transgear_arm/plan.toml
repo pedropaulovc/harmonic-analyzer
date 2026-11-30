@@ -619,6 +619,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "lathe"
 title = "Latch-pin hole in the square end"
+uses = ["feelers", "arbor-press"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"

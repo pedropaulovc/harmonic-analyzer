@@ -517,7 +517,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Break out, deburr and inspect"
-uses = ["hacksaw", "air-chamfer-steel"]
+uses = ["hacksaw", "air-chamfer-steel", "stone"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/loose.svg", alt = "The strap off its frame, back face up, with its screw hole near the top end, and the two loose plates, each with its bond end marked B; the widths and lengths the calipers read." }

@@ -391,7 +391,7 @@ ref = "sharpening-stone-two-grit"
 [[setups]]
 machine_kind = "other"
 title = "Gate the bar; saw the blank"
-uses = ["feelers", "square", "files"]
+uses = ["feelers", "square", "files", "stone"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "To scale, from above: the 3/8 x 1 in flat bar lying on a 1 in face in the saw's vise, one blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} in long off its end, the saw blade in its kerf (the kerf drawn schematic); the rest of the bar in the vise." }

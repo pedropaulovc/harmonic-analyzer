@@ -629,7 +629,7 @@ gauge_checks = [{ gauge = "mill-x-dro", band_mm = [2.515, 2.565] }]
 [[setups]]
 machine_kind = "other"
 title = "Free, clean, deburr, inspect"
-uses = ["deburr", "files"]
+uses = ["deburr", "files", "square"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished stick, ruled face up: length from the datum end, width, thickness; the graduations from the 10 near the datum end to the 0, with their three lengths and the numerals." }

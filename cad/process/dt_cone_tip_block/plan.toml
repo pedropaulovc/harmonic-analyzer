@@ -1205,7 +1205,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Saw the slit"
-uses = ["feelers", "soft-jaws", "square", "arbor", "hex-bit-5mm"]
+uses = ["feelers", "soft-jaws", "square", "arbor", "hex-bit-5mm", "needle-files-swiss"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off; the 2-3/4 × .064 slitting saw on the R8 stepped saw arbor"
 indexing = "none"
 machine_ref = "pm-30mv"

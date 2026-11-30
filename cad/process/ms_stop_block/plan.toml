@@ -966,7 +966,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Blacken (once the Brass Black is in hand)"
-uses = ["oil", "brass-black", "cleaner-degreaser"]
+uses = ["oil", "brass-black", "cleaner-degreaser", "gauge-blocks"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/surfaces.svg", alt = "The finished block, every surface to be blackened: the six faces, the rebate, the chamfers and the tapped holes." }
