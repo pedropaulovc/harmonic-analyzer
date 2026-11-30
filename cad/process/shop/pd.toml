@@ -201,24 +201,20 @@ feed = "cross slide by hand, one firm plunge, then the carriage along by hand; o
 # downcut-c260): the MHA-DT-03-TL-02 comb cuts with them too (#3740).
 
 # --- MHA-PD-22 drive collar (cad/process/pd_transgear_drive_collar/plan.toml) -
-# Lathe: facing, turning, the centre drill and parting take shop/lathe.toml's
-# C360 rows. LittleMachineShop "Cutting Speeds" (read live 2026-11-22,
-# lathe.toml header), Drilling & Reaming, Brass (C36000): drilling
-# 160-175 ft/min; the low end asks 3200 rpm of the #11, so it clamps to the
-# lathe's 2000 rpm top speed.
-[settings.lathe-drill-11-c360]
-tool = "drill-11"
-material = "lathe-c360"
-sfm = 160
-feed = "tailstock quill by hand, pecking, dry; back fully out to clear chips"
-# Mill (PM-30MV low belt, 100-2800 rpm), the same LittleMachineShop row and
-# AutoDrill "Suggested drilling feed rates" (read 2026-11-20, as shop/pn.toml),
-# row Brass: 1/16 in .001, 1/8 in .003 in/rev, a size between two columns
-# (or under the first) taking the lower column's feed.
+# Lathe: facing, turning and parting take shop/lathe.toml's C360 rows; the
+# lathe drills no hole (the bore is drilled last on the mill).
+# Mill (PM-30MV low belt, 100-2800 rpm): LittleMachineShop "Cutting Speeds"
+# (read live 2026-11-22, lathe.toml header), Drilling & Reaming, Brass
+# (C36000): drilling 160-175 ft/min; AutoDrill "Suggested drilling feed
+# rates" (read 2026-11-20, as shop/pn.toml), row Brass: 1/16 in .001, 1/8 in
+# .003, 1/4 in .004 in/rev, a size between two columns (or under the first)
+# taking the lower column's feed.
 # - #2 centre drill (5/64 pilot): 160 ft/min is over 7800 rpm on the pilot,
 #   so 2800; .001 in/rev: 2.8 in/min.
 # - #43 (.089 in) and #53 (.0595 in): 160 ft/min is 6870 and 10270 rpm, so
 #   2800; .001 in/rev: 2.8 in/min.
+# - #11 (.191 in), the bore: 160 ft/min is 3200 rpm, so 2800; .191 lies
+#   between the 1/8 and 1/4 in columns, .003 in/rev: 8.4 in/min.
 # - .0930 and .0615 chucking reamers (to buy): the same row's 160 ft/min is
 #   the ceiling; the author reams at half the spindle's 2800, 1400 rpm (34
 #   and 23 ft/min), at the 1/16 in column's .001 in/rev: 1.4 in/min, fed in
@@ -248,6 +244,11 @@ tool = "reamer-0615"
 material = "lathe-c360"
 rpm = 1400
 feed = "1.4 in/min"
+[settings.pd-collar-drill-11-c360]
+tool = "drill-11"
+material = "lathe-c360"
+rpm = 2800
+feed = "8.4 in/min"
 
 # --- MHA-PD-17 disc hub (cad/process/pd_transgear_disc_hub/plan.toml) --------
 # Lathe: facing, turning, the centre drill, the N drill and parting take

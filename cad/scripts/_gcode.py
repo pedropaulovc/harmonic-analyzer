@@ -664,28 +664,36 @@ def check_probe_zero(program: Program, axis: str, value: float, z_top: float) ->
     return findings
 
 
-def check_holes(program: Program, centres: Iterable[tuple[float, float]], z_bottom: float) -> list[Finding]:
+def check_holes(program: Program, centres: Iterable[Sequence[float]], z_bottom: float) -> list[Finding]:
     """Every expected hole is plunged to ``z_bottom`` and nothing else is plunged.
 
     A plunge is a straight Z-only feed move that descends. Its XY is the hole
-    centre; the deepest plunge at that XY is the hole bottom.
+    centre; the deepest plunge at that XY is the hole bottom. A centre given as
+    ``(x, y, z)`` is a hole with its own bottom ``z`` (one tool spotting holes
+    to two depths).
     """
     bottoms: dict[tuple[float, float], float] = {}
     for m in program.cutting:
         if m.motion is Motion.LINEAR and m.end[2] < m.start[2] and _close(m.start[0], m.end[0]) and _close(m.start[1], m.end[1]):
             key = _grid(m.end[0], m.end[1])
             bottoms[key] = min(bottoms.get(key, m.end[2]), m.end[2])
-    expected = {_grid(x, y) for x, y in centres}
+    expected = {_grid(c[0], c[1]): (c[2] if len(c) > 2 else z_bottom) for c in centres}
     findings = []
-    missing = sorted(expected - set(bottoms))
-    extra = sorted(set(bottoms) - expected)
+    missing = sorted(set(expected) - set(bottoms))
+    extra = sorted(set(bottoms) - set(expected))
     if missing:
         findings.append(Finding(program.name, "holes", f"no plunge at {[_mm(xy) for xy in missing]}"))
     if extra:
         findings.append(Finding(program.name, "holes", f"unexpected plunge at {[_mm(xy) for xy in extra]}"))
-    shallow = sorted((xy, z) for xy, z in bottoms.items() if xy in expected and not _close(z, z_bottom))
+    shallow = sorted((xy, z) for xy, z in bottoms.items() if xy in expected and not _close(z, expected[xy]))
     if shallow:
-        findings.append(Finding(program.name, "holes", f"bottom ≠ {z_bottom:.3f} at {[(_mm(xy), round(z, 3)) for xy, z in shallow]}"))
+        findings.append(
+            Finding(
+                program.name,
+                "holes",
+                f"bottom off its {[round(expected[xy], 3) for xy, _z in shallow]} at {[(_mm(xy), round(z, 3)) for xy, z in shallow]}",
+            )
+        )
     return findings
 
 

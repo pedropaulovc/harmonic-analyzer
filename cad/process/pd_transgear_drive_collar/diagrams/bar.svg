@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- To scale, 250 px/in along and across the axis, from above (the cross-slide at the bottom): the Ø.875 bar (bar_dia_in), the jaw fronts .78 behind Z0 (stickout_mm 20.32 less the .02 faced off), the outside Ø.687 (cad.outer_dia_mm) back to Z-.55 (outer_run_in), the pilot Ø.390 (cad.pilot_dia_mm) .140 long (pilot_supply_in) to the seat face, the #11 bore to the quill reading .58 (drill_run_in), the part-off face at Z-.44 (part_off_in) with the 1/16 blade's kerf behind it. The 3-jaw's body and jaws are schematic (their sizes are not on record). The AR tool schematic (not on record), its point on Z0 part way in, facing toward the axis. Hatched: this setup's whole removal (the face, the outside, the pilot, the bore, the kerf). -->
+  <!-- To scale, 250 px/in along and across the axis, from above (the cross-slide at the bottom): the Ø.875 bar (bar_dia_in), the jaw fronts .78 behind Z0 (stickout_mm 20.32 less the .02 faced off), the outside Ø.687 (cad.outer_dia_mm) back to Z-.55 (outer_run_in), the pilot Ø.390 (cad.pilot_dia_mm) .140 long (pilot_supply_in) to the seat face, the part-off face at Z-.44 (part_off_in) with the 1/16 blade's kerf behind it. The 3-jaw's body and jaws are schematic (their sizes are not on record). The AR tool schematic (not on record), its point on Z0 part way in, facing toward the axis. Hatched: this setup's whole removal (the face, the outside, the pilot, the kerf); no hole: the bore is drilled on the mill, last. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 1, Op 10: the AR tool faces the bar end to Z0, the pilot's front face (to scale, 250 px/in)</text>
   <rect class="fixture-vise" x="209" y="58.62" width="56" height="302.75"/>
@@ -12,7 +12,6 @@
   <rect class="part-removed" x="465" y="100.62" width="35" height="60.62"/>
   <rect class="part-removed" x="465" y="258.75" width="35" height="60.62"/>
   <rect class="part-removed" x="374.38" y="124.12" width="15.62" height="171.75"/>
-  <rect class="part-removed" x="355" y="186.12" width="145" height="47.75"/>
   <rect class="clamp" x="265" y="70.62" width="40" height="30"/>
   <rect class="clamp" x="265" y="319.38" width="40" height="30"/>
   <line class="centre-line" x1="20" y1="210" x2="740" y2="210"/>
@@ -29,7 +28,7 @@
   <text class="label" x="560" y="210">hatched: the rest of this</text>
   <text class="label" x="560" y="226">setup's removal: the outside,</text>
   <text class="label" x="560" y="242">the pilot and its seat face,</text>
-  <text class="label" x="560" y="258">the #11 bore, the kerf</text>
+  <text class="label" x="560" y="258">the kerf (no hole here)</text>
   <line class="leader" x1="558" y1="206" x2="502.5" y2="135"/>
   <circle class="leader-dot" cx="502.5" cy="135" r="2"/>
   <text class="label" x="560" y="120">the collar: Z0 to the</text>
