@@ -126,8 +126,7 @@ feed = "tailstock quill by hand, pecking, dry"
 # lathe-ar-c360's 1170 sfm at .0025 in/rev, the lathe's finest longitudinal
 # power feed, for both the rough and the finish passes: prechips'
 # turning_deflection passes the overhung pivot there (its .004 row feed
-# springs the pivot past the finish limit). The adjusting screw's spigot
-# (cad/process/pn_pen_adjust_screw/plan.toml) step-turns on it too.
+# springs the pivot past the finish limit).
 [settings.pn-lathe-ar-c360-turn]
 tool = "lathe-ar-tcgt-hal"
 material = "lathe-c360"
