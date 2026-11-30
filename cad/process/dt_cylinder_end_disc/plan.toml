@@ -169,7 +169,7 @@ lathe_hold = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle off: set the AR tool's tip on the out face at Ø2.25 and turn the chuck a full turn by hand. No jaw may touch the tool or its holder (the jaws' step depth is not on record). A jaw in the way: try Ø2.20, just over the finished Ø2.18."
+instruction = "Spindle off: set the AR tool's tip on the out face at Ø2.25 and turn the chuck a full turn by hand. No jaw may touch the tool or its holder. A jaw in the way: try Ø2.20, just over the finished Ø2.18."
 
 [[setups.operations]]
 cut_kind = "other"

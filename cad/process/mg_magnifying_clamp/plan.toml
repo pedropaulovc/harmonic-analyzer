@@ -44,7 +44,7 @@
 title = "Magnifying clamp"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "Brass hex, 1/2 in across flats (alloy not on record; a piece at least 1.25 in long)"
+material = "Brass hex, 1/2 in across flats (a piece at least 1.25 in long)"
 stock = "{{process.blank_af_in:.3dot}} in hex bar; {{process.quantity:d}} × {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in length."
 shop = "../shop"
 stock_refs = ["c360-hex-1-2"]

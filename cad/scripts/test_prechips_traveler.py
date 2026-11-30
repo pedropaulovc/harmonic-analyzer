@@ -372,6 +372,24 @@ def test_an_operation_over_its_printed_line_limits_refuses_before_printing(proce
     assert "Op 10" not in errors[0]
 
 
+def test_printed_provenance_or_a_bare_hand_cell_refuses_before_printing(process, monkeypatch):
+    out, author = process
+    author("smoke_part")
+    errors = []
+    monkeypatch.setattr(wrapper._telemetry, "error", lambda message, **_: errors.append(message))
+    sheet = (
+        "<html><body><dl><dt>Bond:</dt><dd>strength accepted by the shop, not from a data sheet</dd></dl>"
+        '<table><tr><td>10</td><td><div class="text">Tap it.</div></td>'
+        '<td><div class="text setting-value">hand</div></td></tr></table></body></html>'
+    )
+    calls = _uv_stub(monkeypatch, sheets={"hobby": sheet})
+    assert wrapper.main(["smoke_part", "--out", str(out)]) == 2
+    assert not any(path.exists() for path in plans.traveler_outputs("smoke_part", out))
+    assert all(cmd[0] == _UV for cmd in calls)  # nothing printed
+    assert "not from a data sheet" in errors[0]
+    assert "unqualified 'hand'" in errors[0]
+
+
 def test_missing_browser_fails_before_any_sheet(process, monkeypatch, tmp_path):
     out, author = process
     author("smoke_part")
