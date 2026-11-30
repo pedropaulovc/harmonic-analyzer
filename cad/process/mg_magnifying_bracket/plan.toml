@@ -463,7 +463,7 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "`G54` X0 the free end F, Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe: on the fixed jaw's face beside the blank toward +Y, its ball .10 below the jaw top, `G10 L20 P1 Y-.0549`; on F (the blank's RIGHT side) toward −X, its ball .10 below the sawn top, `G10 L20 P1 X.0549` (plus: the ball's centre is right of F)."
+instruction_detailed = "3D probe: on the fixed jaw's face beside the blank toward +Y, its ball .10 below the jaw top, `G10 L20 P1 Y-.0549`; on F (the blank's RIGHT side) toward −X, its ball .10 below the sawn top, `G10 L20 P1 X.0549`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced seat, the sawn top's high point less the {{process.seat_skim_mm:in.3dot}} skim."

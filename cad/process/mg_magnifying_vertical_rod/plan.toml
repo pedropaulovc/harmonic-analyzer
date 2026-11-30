@@ -165,11 +165,6 @@ name = "Smooth file"
 short = "smooth file"
 ref = "jig-files"
 
-[[tools]]
-id = "soft-jaws"
-name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
-ref = "soft-jaws-aluminium-5"
-
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
@@ -194,7 +189,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Scribe {{process.blank_length_in:.2dot}} in from the bar's end and saw on the waste side of the scribe. Then saw a {{process.trial_offcut_in:.2dot}} in trial offcut the same way. Deburr every sawn end with the file."
+instruction = "Scribe {{process.blank_length_in:.2dot}} in from the bar's end and saw on the waste side of the scribe. Then saw a {{process.trial_offcut_in:.2dot}} in trial offcut the same way. File the burr off the offcut's end that goes into the jaws (the blank's ends are faced off later)."
 feed = "saw arm lowered by hand"
 
 [[setups]]
@@ -268,7 +263,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Blank under {{cad.step_dia_min_in:.4dot}}: scrap the blank and make another from Setup 1. Over {{cad.step_dia_max_in:.4dot}}: another light pass."
+instruction = "Blank under {{cad.step_dia_min_in:.4dot}}: scrap the blank and make another from Setup 1. Over {{cad.step_dia_max_in:.4dot}}: another light pass as Op 80, then its check again."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -500,7 +495,6 @@ instruction = "Under {{cad.shoulder_min_in:.2dot}}: a carriage moved during a sw
 [[setups]]
 machine_kind = "other"
 title = "Bench: deburr, bag"
-uses = ["soft-jaws"]
 machine = "Bench"
 holding = "In the hand."
 indexing = "none"

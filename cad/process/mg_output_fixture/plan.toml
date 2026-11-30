@@ -328,7 +328,7 @@ speed_kind = "spindle"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "Break the spigot face's outer edge with the smooth file held flat, {{cad.chamfer_max_in:.3dot}} max; 200 rpm. Leave the groove's edges for the bench."
+instruction = "Break the spigot face's outer edge with the smooth file held flat, {{cad.chamfer_max_in:.3dot}} max. Leave the groove's edges for the bench."
 rpm = 200
 
 [[setups]]
@@ -347,7 +347,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.bar_length_
 
 [[setups.operations]]
 instruction = "`G54` Y0 the spigot's axis, between two touches on its sides; X0 the spigot face."
-instruction_detailed = "3D probe, its ball level with the spigot's middle. On the spigot's front side (toward the moving jaw), toward +Y: `G10 L20 P1 Y0`. On its back side, toward −Y: `G10 L20 P1 Y(half the DRO Y reading)`. On the spigot face toward +X, at Y.1300 (on the flat ring between the tapped hole and the spigot's edge): `G10 L20 P1 X-.0549` (minus: the ball's centre is left of the face)."
+instruction_detailed = "3D probe, its ball level with the spigot's middle. On the spigot's front side (toward the moving jaw), toward +Y: `G10 L20 P1 Y0`. On its back side, toward −Y: `G10 L20 P1 Y(half the DRO Y reading)`. On the spigot face toward +X, at Y.1300 (on the flat ring between the tapped hole and the spigot's edge): `G10 L20 P1 X-.0549`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the top corner, touched with the 3D probe at the bore's station."
@@ -395,7 +395,7 @@ lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 11.1125, stock_diamete
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Bring the blade's chuck-side face onto the spigot face and set DRO Z to {{process.blade_width_in:.4dot}}, the blade's width miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face."
+instruction = "Bring the blade's chuck-side face onto the spigot face and set DRO Z to the blade's width as you mike it across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face."
 
 [[setups.operations]]
 cut_kind = "other"
