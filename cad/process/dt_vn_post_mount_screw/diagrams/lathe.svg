@@ -14,7 +14,7 @@
   <path class="part-removed" d="M435 282.1L437.4 282.1L435 279.7Z"/>
   <path class="cutter" d="M436 281.1L436 411.1L323.4 346.1Z"/>
   <path class="cutter" d="M323.4 346.1L436 411.1L436 430L430 436L442 442L436 448L323.4 448L329.4 442L317.4 436L323.4 430Z"/>
-  <line class="arrow" x1="470" y1="370" x2="500" y2="340"/>
+  <line class="arrow" x1="470" y1="340" x2="500" y2="370"/>
   <line class="dims" x1="300" y1="70" x2="435" y2="70"/>
   <line class="dims" x1="300" y1="62" x2="300" y2="78"/>
   <line class="dims" x1="435" y1="62" x2="435" y2="78"/>
@@ -23,8 +23,8 @@
   <text class="label" x="530" y="306">× 45°, hatched, all round</text>
   <line class="leader" x1="526" y1="286" x2="437" y2="281.5"/>
   <circle class="leader-dot" cx="437" cy="281.5" r="2"/>
-  <text class="label" x="510" y="350">compound feed at 45°: in</text>
-  <text class="label" x="510" y="366">and toward the tailstock</text>
+  <text class="label" x="510" y="350">compound feed at 45°: out,</text>
+  <text class="label" x="510" y="366">toward the tailstock</text>
   <text class="label" x="520" y="420">AL, its nose on the edge</text>
   <line class="leader" x1="516" y1="416" x2="436" y2="395"/>
   <circle class="leader-dot" cx="436" cy="395" r="2"/>
