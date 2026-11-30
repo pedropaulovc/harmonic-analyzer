@@ -1,33 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from the side, the near wall not drawn, to scale at 40 px/in: the chamber of soft firebricks (2.5 x 4.5 x 9 in, tools.firebricks-soft-k23): the far wall on edge (9 long, 4.5 high) and the roof across the walls, the back brick at the left, open at the front (right), on the non-combustible surface; the 1/8 O1 blank (3 in, process.blank_x_in) in from the open front, its tip just inside the mouth, held 2 in back in the chain-nose pliers (schematic); the last .15 (cad.flat_hardened_length_max_mm) the hardened zone; the torch's nozzle and flame (schematic) from below; the magnet (schematic) beside the tip. -->
+  <!-- Hand picture, from the side, the near wall not drawn, to scale at 40 px/in: the chamber of soft firebricks (2.5 x 4.5 x 9 in, tools.firebricks-soft-k23): the far wall on edge (9 long, 4.5 high) and the roof across the walls, the back brick at the left, open at the front (right), on the non-combustible surface; the bit (.44, cut to length in Setup 3) in from the open front, its tip just inside the mouth, its shank end's last .10 (process.pliers_grip_in) in the chain-nose pliers' jaws (schematic beyond them); the last .15 (cad.flat_hardened_length_max_mm) the hardened zone; the torch's nozzle and flame (schematic) from below; the magnet (schematic) beside the tip. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 4: the tip just inside the chamber's open front, heated until the magnet no longer pulls it (to scale, 40 px/in)</text>
+  <text class="title" x="20" y="22">Setup 5: the tip just inside the chamber's open front, heated until the magnet no longer pulls it (to scale, 40 px/in)</text>
   <rect class="part-rest" x="60" y="170" width="100" height="180"/>
   <rect class="part-rest" x="160" y="170" width="360" height="180"/>
   <rect class="part-rest" x="60" y="70" width="460" height="100"/>
   <line class="datum" x1="30" y1="350" x2="740" y2="350"/>
   <text class="datum-label" x="740" y="366" text-anchor="end">non-combustible surface</text>
-  <path class="part-kept" d="M508 251.5L628 251.5L628 256.5L508 256.5Z"/>
-  <rect class="active-face" x="508" y="251.5" width="6" height="5"/>
-  <rect class="clamp" x="588" y="243.5" width="20" height="8"/>
-  <rect class="clamp" x="588" y="256.5" width="20" height="8"/>
-  <path class="clamp" d="M608 243.5L632 228L632 236L608 251.5Z"/>
-  <path class="clamp" d="M608 264.5L632 280L632 272L608 256.5Z"/>
-  <path class="cutter" d="M511 258.5L498 294L524 294Z"/>
-  <rect class="cutter" x="501" y="294" width="20" height="54"/>
-  <rect class="part-rest" x="532" y="210" width="22" height="22"/>
-  <text class="label" x="380" y="40">the blank's last .15 (the hardened zone), just inside the open front</text>
-  <line class="leader" x1="380" y1="44" x2="511" y2="251.5"/>
-  <circle class="leader-dot" cx="511" cy="251.5" r="2"/>
+  <path class="part-kept" d="M516 251.5L533.6 251.5L533.6 256.5L516 256.5Z"/>
+  <rect class="active-face" x="516" y="251.5" width="6" height="5"/>
+  <rect class="clamp" x="529.6" y="247.5" width="24" height="4"/>
+  <rect class="clamp" x="529.6" y="256.5" width="24" height="4"/>
+  <path class="clamp" d="M553.6 247.5L593.6 230L593.6 238L553.6 251.5Z"/>
+  <path class="clamp" d="M553.6 260.5L593.6 278L593.6 270L553.6 256.5Z"/>
+  <path class="cutter" d="M519 258.5L506 294L532 294Z"/>
+  <rect class="cutter" x="509" y="294" width="20" height="54"/>
+  <rect class="part-rest" x="544" y="194" width="22" height="22"/>
+  <text class="label" x="380" y="40">the bit's last .15 (the hardened zone), just inside the open front</text>
+  <line class="leader" x1="380" y1="44" x2="519" y2="251.5"/>
+  <circle class="leader-dot" cx="519" cy="251.5" r="2"/>
   <text class="label" x="470" y="386">torch nozzle and flame from below (schematic)</text>
-  <line class="leader" x1="470" y1="374" x2="511" y2="324"/>
-  <circle class="leader-dot" cx="511" cy="324" r="2"/>
+  <line class="leader" x1="470" y1="374" x2="519" y2="324"/>
+  <circle class="leader-dot" cx="519" cy="324" r="2"/>
   <text class="label" x="560" y="90">magnet (schematic), beside the tip</text>
-  <line class="leader" x1="560" y1="94" x2="543" y2="210"/>
-  <circle class="leader-dot" cx="543" cy="210" r="2"/>
-  <text class="label" x="560" y="130">chain-nose pliers, 2 in back</text>
-  <line class="leader" x1="560" y1="134" x2="598" y2="243.5"/>
-  <circle class="leader-dot" cx="598" cy="243.5" r="2"/>
+  <line class="leader" x1="560" y1="94" x2="555" y2="194"/>
+  <circle class="leader-dot" cx="555" cy="194" r="2"/>
+  <text class="label" x="570" y="300">the pliers on its last .10</text>
+  <line class="leader" x1="570" y1="288" x2="541.6" y2="260.5"/>
+  <circle class="leader-dot" cx="541.6" cy="260.5" r="2"/>
   <text class="label-halo" x="340" y="326" text-anchor="middle">far wall, on edge (near wall not drawn)</text>
   <text class="label-halo" x="290" y="120" text-anchor="middle">roof</text>
   <text class="label-halo" x="110" y="222" text-anchor="middle">back</text>

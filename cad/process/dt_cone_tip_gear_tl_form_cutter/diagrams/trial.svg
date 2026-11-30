@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, the trial blank end-on, to scale at 1000 px/in: the 1/4 C360 rod turned to the MHA-DT-37 OD .1696; two opposite spaces cut to the floor Ø.0867 (process.trial_floor_in) by the bit (soft, on its 3 in blank) in MHA-DT-37-TL-02, drawn as a rectangle the width of the form's .0768 at the OD (schematic of its form); two Ø.047 pins in the spaces for the micrometer reading. -->
+  <!-- Hand picture, the trial blank end-on, to scale at 1000 px/in: the 1/4 C360 rod turned to the MHA-DT-37 OD .1696; two opposite spaces cut to the floor Ø.0867 (process.trial_floor_in) by the bit (soft, cut to length) in MHA-DT-37-TL-02, drawn as a rectangle the width of the form's .0768 at the OD (schematic of its form); two Ø.047 pins in the spaces for the micrometer reading. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
   <text class="title" x="20" y="22">Setup 4: the soft trial cut, the C360 trial blank end-on (to scale, 1000 px/in)</text>
   <circle class="part-kept" cx="300" cy="190" r="84.8"/>

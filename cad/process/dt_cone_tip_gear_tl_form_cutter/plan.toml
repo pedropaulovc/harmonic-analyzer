@@ -3,9 +3,11 @@
 # rod (stock.drill-rod-1-8, McMaster-Carr 8893K148). Its cutting end is
 # hardened (owner on #2527: "the cone-tip gear form cutter MHA-DT-37-TL-01
 # keeps its hardened cutting end").
-# Route: the bit is made on the end of a 3 in blank, so the form is filed,
-# hardened and honed with a handle to hold, and cut to length last (tl-panel
-# review 2026-11-30, F-10):
+# Route: the bit is made on the end of a 3 in blank, so the flat is milled
+# and the form filed with a handle to hold (tl-panel review 2026-11-30,
+# F-10); it is cut to length before the soft trial cut, because any rod
+# left past the bar's far side would swing outside the tip's radius into
+# the work (traveler machinist review round 6):
 # - Setup 1, bench: hacksaw the 3 in blank.
 # - Setup 2, mill: the blank in a V-block in the vise, its end .30 in out;
 #   dt-cone-tip-gear-tl-form-cutter-01-flat-form mills the flat to centre
@@ -14,14 +16,17 @@
 #   special cutter: the form is filed by hand and accepted by the gear it
 #   cuts).
 # - Setup 3, bench: file the form to the line with its front and side
-#   clearance, soft; the trial cut on the MHA-DT-37 traveler.
-# - Setup 4, bench: harden the tip (torch in a firebrick chamber, oil) and
+#   clearance, soft; saw the bit off and file it to length.
+# - Setup 4, lathe and mill: the soft trial cut on the MHA-DT-37 traveler.
+# - Setup 5, bench: harden the tip (torch in a firebrick chamber, oil; the
+#   bit held by its shank end in the chain-nose pliers, which stay on it
+#   through the quench and keep the shank soft) and
 #   temper it (a kitchen oven at 400 °F for 2 h; by colour without one):
 #   O1 quenched from about 1475 °F and tempered at 400 °F is 60-62 HRC
 #   (PRESCO O-1 data sheet, pmsteel.com, tempering table), held 1 h per inch
 #   of thickness, 2 h at least (Hudson Tool Steel O1 technical data); the
 #   colour fallback is the light straw of the same temper.
-# - Setup 5, bench: hone the face, cut to length, check, oil.
+# - Setup 6, bench: hone the face, oil.
 #
 # NC (cam:dt_cone_tip_gear_tl_form_cutter,
 # cad/process/dt_cone_tip_gear_tl_form_cutter/cam.py):
@@ -35,7 +40,7 @@ revision = "{{cad.revision}}"
 material = "AISI O1 drill rod, 1/8 in, annealed as supplied (drawing: {{cad.material_spec}})"
 stock = "Qty {{process.quantity:g}}. 1/8 in O1 drill rod: one blank {{process.blank_x_in:g}} in long. The soft trial cut: 1/4 in C360 rod, about 1 in per trial blank."
 shop = "../shop"
-stock_refs = ["drill-rod-1-8"]
+stock_refs = ["drill-rod-1-8", "c360-round-1-4"]
 material_key = "lathe-o1-drill-rod"
 milling_material = "steel_o1"
 
@@ -126,11 +131,13 @@ scribe_plunge_per_min_mm = 35.56
 # Y pick-ups and Z0 touch in the overhang, past the flat's end.
 probe_radius_mm = 1.395
 probe_x_mm = 4.5
-# Setup 5: the length's cut, a little long; filed back to BitLength.
+# Setup 3: the length's cut, a little long; filed back to BitLength.
 cut_off_in = 0.47
-# Setup 4: hardened from the tip back at most cad.flat_hardened_length_max_mm;
-# the temper colour is run from about .3 in back.
-temper_heat_in = 0.3
+# Setup 5: hardened from the tip back at most cad.flat_hardened_length_max_mm;
+# the temper colour is run from about .25 in back, in front of the pliers
+# on the shank's last .10.
+temper_heat_in = 0.25
+pliers_grip_in = 0.1
 # The as-quenched file test: hard at the flank wall, soft on the round
 # just behind the drawing's .15 hard limit, marked with the calipers. The set screw bears
 # on the shank at the bar's axis: P1 is the assembly's .100 stick-out
@@ -141,10 +148,11 @@ screw_station_in = 0.29
 # largest (dt_cone_tip_gear_spec.FLOOR_LIMITS_MM), the shallowest legal
 # space, where the over-pins reading is judged.
 trial_floor_in = 0.0867
-# Setup 3's grip, 1 in back from the tip; Setup 5's, .4 in back, behind the
-# flat's end (.10) so the hone lies on the face clear of the jaws.
+# Setup 3's grip, 1 in back from the tip; Setup 6's, the shank from .15 in
+# back to its end, behind the flat's end (.10) so the hone lies on the face
+# clear of the jaws.
 file_grip_in = 1
-hone_grip_in = 0.4
+hone_grip_in = 0.15
 
 [[tools]]
 id = "hacksaw"
@@ -231,6 +239,16 @@ id = "firebricks"
 name = "Soft insulating firebricks, K23 or K26, 2.5 x 4.5 x 9 in"
 ref = "firebricks-soft-k23"
 
+[[tools]]
+id = "cutter-bar"
+name = "Fly cutter bar MHA-DT-37-TL-02"
+ref = "dt-cone-tip-cutter-bar"
+
+[[tools]]
+id = "pins"
+name = "Pin gauges, the .047 minus and the .047 plus"
+ref = "pin-gauges"
+
 [[setups]]
 machine_kind = "other"
 title = "Bench: the blank"
@@ -314,9 +332,9 @@ instruction = "Outside {{cad.flat_depth_min_in:.3dot}}–{{cad.flat_depth_max_in
 [[setups]]
 machine_kind = "other"
 title = "Bench: file the form to the line"
-uses = ["soft-jaws", "loupe", "digital-angle-gauge"]
+uses = ["soft-jaws", "loupe", "digital-angle-gauge", "file"]
 machine = "Bench"
-holding = "Bench vise with aluminium soft jaws on the blank {{process.file_grip_in:g}} in back from the tip end, the face up and level (the digital angle gauge on it reads 0°)."
+holding = "Bench vise with aluminium soft jaws on the blank {{process.file_grip_in:g}} in back from the tip end, the face up and level (a parallel laid flat on the face, overhanging the tip; the digital angle gauge on the parallel reads 0°)."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
@@ -337,92 +355,6 @@ drilling = "none"
 sizing = "other"
 instruction = "File each flank and the tip down to the line, the wall leaning in {{cad.flat_side_clearance_deg:g}}° on the flanks and back {{cad.flat_front_clearance_deg:g}}° at the tip under the face (the digital angle gauge stuck on the file's side reads the tilt). Stop when the line just vanishes: under the loupe, straight down, no wall shows outside the edge and the edge matches the 20:1 print of MHA-DT-37 sheet 2, the flanks running on to the shoulders."
 inspection = "Form: MHA-DT-37 sheet 2's tooth space, to the line; clearances {{cad.flat_front_clearance_deg:g}}° front and {{cad.flat_side_clearance_deg:g}}° side (the file's tilt, not gauged on the bit). Accepted by the trial cut."
-gauge_checks = "other"
-
-[[setups]]
-machine_kind = "other"
-title = "Lathe and mill: the soft trial cut"
-machine = "PM-1127VF-LB lathe, then PM-30MV CNC, as the MHA-DT-37 traveler"
-holding = "The trial blank is held, zeroed and cut as the MHA-DT-37 traveler holds, zeroes and cuts its gear blank: this setup follows that traveler's turning and gear-cutting setups, the bit (still on its 3 in blank, soft) in MHA-DT-37-TL-02 as the cutter."
-indexing = "none"
-envelope = "other"
-vise_hold = "other"
-beam = "other"
-diagram = { file = "diagrams/trial.svg", alt = "To scale: the C360 trial blank end-on, OD .1696, two opposite spaces cut to the floor Ø{{process.trial_floor_in:.4dot}} by the soft bit in MHA-DT-37-TL-02; two Ø.047 pins in them for the micrometer." }
-
-[[setups.operations]]
-instruction = "Trial, soft: fit the blank's tip in MHA-DT-37-TL-02 by the MHA-DT-37-TL-00 fitting sheet."
-
-[[setups.operations]]
-instruction = "On the lathe, as the MHA-DT-37 traveler turns its gear blank: turn a trial blank of the 1/4 C360 rod to the MHA-DT-37 OD .1696."
-
-[[setups.operations]]
-instruction = "On the mill, as the MHA-DT-37 traveler cuts its gear: cut two opposite spaces in the trial blank with this bit, to its floor Ø{{process.trial_floor_in:.4dot}} (the floor's largest). Mike it over two Ø.047 pins in opposite spaces; ink a flank with a marker and cut it again for rub marks. Then harden (Setup 5)."
-inspection = "Trial over pins .2023–.2048 with the micrometer (MHA-DT-37 gear data); no rub marks behind the edge on a marker-inked flank."
-gauge_checks = "other"
-
-[[setups.operations]]
-instruction = "Over .2048 at Ø{{process.trial_floor_in:.4dot}}: the form is narrow; saw a new blank (Setup 1). Under .2023: file the form's flanks a little narrower to the print, then Op 120 again on a new trial blank. Rub marks: file that wall's lean deeper, then Op 120 again."
-
-[[setups]]
-machine_kind = "other"
-title = "Bench: harden and temper the tip"
-uses = ["torch", "magnet", "quench-oil", "anti-scale", "firebricks", "pliers", "file", "hone"]
-machine = "Bench, on a non-combustible surface (concrete or a steel plate), away from anything that burns"
-holding = "Chain-nose pliers on the blank's handle end, 2 in back from the tip. Three firebricks stood as a small chamber open at the front: two on edge as walls about 1 in apart, one across them as the roof; a fourth as its back if it is to hand. The blank enters the open front, the tip just inside the mouth."
-indexing = "none"
-envelope = "other"
-vise_hold = "other"
-beam = "other"
-diagram = { file = "diagrams/harden.svg", alt = "To scale, from the side, the near wall not drawn: the firebrick chamber open at the front; the blank in from the front in the pliers, the tip just inside the mouth; the torch's flame on the last .15 in from below; the magnet beside the tip." }
-
-[[setups.operations]]
-speed_kind = "other"
-tool = "torch"
-drilling = "none"
-sizing = "other"
-instruction = "Brush anti-scale paste on the last .25 of the tip. Hold the tip in the chamber's mouth; play the flame on only the last {{cad.flat_hardened_length_max_mm:in.2dot}}, from below and the shank side, never on the edge, until the magnet no longer pulls the tip, then about 10 s more to soak."
-
-[[setups.operations]]
-instruction = "Plunge the tip straight down into the quench oil at once, point first, and stir it in small circles until it is cool. Wipe it clean. As quenched, a file run lightly along a flank's wall, below the face and away from the edge, skates; mark {{cad.flat_hardened_length_max_mm:in.2dot}} back from the tip with the calipers: on the round just behind the mark it bites (the set screw bears about {{process.screw_station_in:.2dot}} back)."
-inspection = "As quenched: tip file-hard over at most {{cad.flat_hardened_length_max_mm:in.2dot}} in; the shank soft where the set screw bears ({{cad.finish}})."
-gauge_checks = "other"
-
-[[setups.operations]]
-instruction = "The file skates behind the {{cad.flat_hardened_length_max_mm:in.2dot}} mark: the hard zone is too long. Heat the last .4 to red in the mouth, close the mouth with a brick and let it cool there (annealed), then harden again from Op 150 with the flame on a shorter zone. The file bites the flank: harden again from Op 150."
-
-[[setups.operations]]
-instruction = "Temper at once, as soon as the blank is cool enough to hold: rub the face bright on the hone, lay the blank on a baking tray in a kitchen oven at 400 °F for 2 hours, then let it cool in air. The face comes out light straw; the file still skates on the flank wall."
-
-[[setups.operations]]
-speed_kind = "other"
-tool = "torch"
-drilling = "none"
-sizing = "other"
-instruction = "Without an oven, temper by colour: rub the face bright on the hone, then heat the shank gently about {{process.temper_heat_in:.2dot}} in back from the tip, watching the face: when light straw reaches the tip, quench at once."
-
-[[setups.operations]]
-instruction = "Past straw at the tip (brown or blue), or a file that bites the flank wall after tempering: harden again from Op 150."
-
-[[setups]]
-machine_kind = "other"
-title = "Bench: hone, cut to length, check, oil"
-uses = ["soft-jaws", "loupe", "file", "digital-angle-gauge"]
-machine = "Bench"
-holding = "Bench vise with aluminium soft jaws on the blank {{process.hone_grip_in:.2dot}} in back from the tip, the face up and level (the digital angle gauge on it reads 0°); the jaws stay behind the flat's end, clear of the hone."
-indexing = "none"
-envelope = "other"
-vise_hold = "other"
-beam = "other"
-diagram = { file = "diagrams/finish.svg", alt = "To scale: the blank in the soft jaws {{process.hone_grip_in:.2dot}} in back from the tip, the face up; the hone (schematic) flat on the face, its edge at the flat's end; the cut-off mark {{process.cut_off_in:.2dot}} in from P1." }
-
-[[setups.operations]]
-speed_kind = "other"
-tool = "hone"
-drilling = "none"
-sizing = "other"
-instruction = "Lay the fine diamond hone flat on the face, its edge at the flat's end, clear of the round behind it; a few light strokes across the face, no rocking. Under the loupe the edges are keen, with no burr and no rounding; the face is bright to the edge."
-inspection = "Zero rake face; cutting edges sharp, no burr (note 2)."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -447,6 +379,94 @@ sizing = "other"
 instruction = "With the calipers' jaws over P1 and the shank end (the jaws flat, never on the edge), file the shank end back to the length; then break its edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
 inspection = "P1 to shank end {{cad.rod_length_min_in:.2dot}}–{{cad.rod_length_max_in:.2dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rod_length_band_mm}}" }]
+
+[[setups]]
+machine_kind = "other"
+title = "Lathe and mill: the soft trial cut"
+uses = ["cutter-bar", "pins"]
+machine = "PM-1127VF-LB lathe, then PM-30MV CNC, as the MHA-DT-37 traveler"
+holding = "The trial blank is held, zeroed and cut as the MHA-DT-37 traveler holds, zeroes and cuts its gear blank: this setup follows that traveler's turning and gear-cutting setups, the bit (soft, cut to length) in MHA-DT-37-TL-02 as the cutter."
+indexing = "none"
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+diagram = { file = "diagrams/trial.svg", alt = "To scale: the C360 trial blank end-on, OD .1696, two opposite spaces cut to the floor Ø{{process.trial_floor_in:.4dot}} by the soft bit in MHA-DT-37-TL-02; two Ø.047 pins in them for the micrometer." }
+
+[[setups.operations]]
+instruction = "Trial, soft: fit the bit in MHA-DT-37-TL-02 by the MHA-DT-37-TL-00 fitting sheet."
+
+[[setups.operations]]
+instruction = "On the lathe, as the MHA-DT-37 traveler turns its gear blank: turn a trial blank of the 1/4 C360 rod to the MHA-DT-37 OD .1696."
+
+[[setups.operations]]
+instruction = "On the mill, as the MHA-DT-37 traveler cuts its gear: cut two opposite spaces in the trial blank with this bit, to its floor Ø{{process.trial_floor_in:.4dot}} (the floor's largest). Mike it over two Ø.047 pins in opposite spaces; ink a flank with a marker and cut it again for rub marks."
+inspection = "Trial over pins .2023–.2048 with the micrometer (MHA-DT-37 gear data); no rub marks behind the edge on a marker-inked flank."
+gauge_checks = "other"
+
+[[setups.operations]]
+instruction = "Within .2023–.2048 and no rub marks: go on to Setup 5. Over .2048 at Ø{{process.trial_floor_in:.4dot}}: the form is narrow; saw a new blank (Setup 1). Under .2023: file the form's flanks a little narrower to the print, then Op 140 again and a new trial blank. Rub marks: file that wall's lean deeper, then Op 140 again and a new trial blank."
+
+[[setups]]
+machine_kind = "other"
+title = "Bench: harden and temper the tip"
+uses = ["torch", "magnet", "quench-oil", "anti-scale", "firebricks", "pliers", "file", "hone"]
+machine = "Bench, on a non-combustible surface (concrete or a steel plate), away from anything that burns"
+holding = "Chain-nose pliers on the bit's shank end, its last {{process.pliers_grip_in:.2dot}} in the jaws; the pliers stay on it through the quench and draw heat out of the shank. Three firebricks stood as a small chamber open at the front: two on edge as walls about 1 in apart, one across them as the roof; a fourth as its back if it is to hand. The bit enters the open front, the tip just inside the mouth."
+indexing = "none"
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+diagram = { file = "diagrams/harden.svg", alt = "To scale, from the side, the near wall not drawn: the firebrick chamber open at the front; the bit in from the front in the pliers by its shank end, the tip just inside the mouth; the torch's flame on the last .15 in from below; the magnet beside the tip." }
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "torch"
+drilling = "none"
+sizing = "other"
+instruction = "Brush anti-scale paste on the last .25 of the tip. Hold the tip in the chamber's mouth; play the flame on only the last {{cad.flat_hardened_length_max_mm:in.2dot}}, from below and the shank side, never on the edge, until the magnet no longer pulls the tip, then about 10 s more to soak."
+
+[[setups.operations]]
+instruction = "Plunge the bit, still in the pliers, straight down into the quench oil at once, point first, the pliers' tips in the oil with it; stir in small circles until it is cool, then open the pliers. Wipe it clean. As quenched, a file run lightly along a flank's wall, below the face and away from the edge, skates; mark {{cad.flat_hardened_length_max_mm:in.2dot}} back from the tip with the calipers: on the round just behind the mark it bites (the set screw bears about {{process.screw_station_in:.2dot}} back)."
+diagram = { file = "diagrams/quench.svg", alt = "To scale, from the side: the bit still in the chain-nose pliers by its shank end, plunged point first into the quench oil, the pliers' tips in the oil with it." }
+inspection = "As quenched: tip file-hard over at most {{cad.flat_hardened_length_max_mm:in.2dot}} in; the shank soft where the set screw bears ({{cad.finish}})."
+gauge_checks = "other"
+
+[[setups.operations]]
+instruction = "The file skates behind the {{cad.flat_hardened_length_max_mm:in.2dot}} mark: the hard zone is too long. In the pliers, heat the whole bit to red in the mouth, set it down on the chamber's floor, close the mouth with a brick and let it cool there (annealed), then harden again from Op 180 with the flame on a shorter zone. The file bites the flank: harden again from Op 180."
+
+[[setups.operations]]
+instruction = "Temper at once, as soon as the bit is cool enough to hold: rub the face bright on the hone, lay the bit on a baking tray in a kitchen oven at 400 °F for 2 hours, then let it cool in air. The face comes out light straw; the file still skates on the flank wall."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "torch"
+drilling = "none"
+sizing = "other"
+instruction = "Without an oven, temper by colour: rub the face bright on the hone; with the pliers on the shank end again, heat the shank gently about {{process.temper_heat_in:.2dot}} in back from the tip, watching the face: when light straw reaches the tip, quench at once."
+
+[[setups.operations]]
+instruction = "Past straw at the tip (brown or blue), or a file that bites the flank wall after tempering: harden again from Op 180."
+
+[[setups]]
+machine_kind = "other"
+title = "Bench: hone, check, oil"
+uses = ["soft-jaws", "loupe", "digital-angle-gauge"]
+machine = "Bench"
+holding = "Bench vise with aluminium soft jaws on the bit's shank, from {{process.hone_grip_in:.2dot}} in back from the tip to the shank end, the face up and level (the hone laid flat on the face, the digital angle gauge on the hone reads 0°); the jaws stay behind the flat's end, clear of the hone."
+indexing = "none"
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+diagram = { file = "diagrams/finish.svg", alt = "To scale: the bit in the soft jaws from {{process.hone_grip_in:.2dot}} in back from the tip to its shank end, the face up; the hone (schematic) flat on the face, its edge at the flat's end." }
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "hone"
+drilling = "none"
+sizing = "other"
+instruction = "Lay the fine diamond hone flat on the face, its edge at the flat's end, clear of the round behind it; a few light strokes across the face, no rocking. Under the loupe the edges are keen, with no burr and no rounding; the face is bright to the edge."
+inspection = "Zero rake face; cutting edges sharp, no burr (note 2)."
+gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Wipe on {{fluid.rust}} against rust. Bag the bit with its number, the tip in a short length of tube."
