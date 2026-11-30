@@ -563,7 +563,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.lock_tap_1_station_band_m
 
 [[setups.operations]]
 instruction = "The #4-40 spiral-point tap, its thread at least 9/16 long (a standard hand tap), goes in the T-handle tap wrench with the centre hole in its top: the tap guide's point seats in that hole."
-inspection = "The tap in the wrench, its point to the wrench's centre hole, at most {{process.tap_wrench_reach_max_mm:in.2f}} in (so the guide and the tap fit under the spindle). Over: slide the tap farther into the wrench's chuck and measure again."
+inspection = "The tap in the wrench, its point to the wrench's centre hole on the combination square's 12 in blade, at most {{process.tap_wrench_reach_max_mm:in.2f}} in (so the guide and the tap fit under the spindle). Over: slide the tap farther into the wrench's chuck and measure again."
 gauge_checks = "other"
 
 [[setups.operations]]
