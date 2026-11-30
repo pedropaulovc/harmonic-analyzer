@@ -89,6 +89,15 @@ def test_the_tail_is_a_die_cut_4_40_under_the_shank() -> None:
     assert lo / 25.4 == pytest.approx(0.1061) and hi / 25.4 == pytest.approx(0.1112)
     assert step.fields["thread"][0] == "#4-40 UNC"
     assert step.fields["thread_process"][0] == "die"
+    # "THREAD TO SHOULDER": the thread is the tail's length, banded by the
+    # two .XX stations that bound it; the die's runout is the spec's.
+    assert {"thread_length", "thread_incomplete_max"} <= set(step.requirements)
+    length = spec.TIP_STATION - spec.TIP_DOME_SAG - spec.TAIL_SHOULDER_STATION
+    band = spec.TIP_STATION_BAND + spec.TAIL_SHOULDER_STATION_BAND
+    assert step.fields["thread_length_nominal"][0] == pytest.approx(length)
+    assert step.fields["thread_length"][0] == pytest.approx([length - band, length + band])
+    assert step.fields["thread_incomplete_max"][0] == spec.TAIL_THREAD_RUNOUT
+    assert "THREAD TO SHOULDER" in step.fields["callout"][0]
     # The model's cosmetic thread runs from the tip dome back to the runout.
     assert part.TIP_ROOT_STATION == pytest.approx(spec.TIP_STATION - spec.TIP_DOME_SAG)
     assert part.V_PROFILE == pytest.approx(

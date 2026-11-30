@@ -87,10 +87,13 @@ from pd_transgear_pin_spec import (
     SURFACE_FINISHES,
     TAIL_DIA,
     TAIL_SHOULDER_STATION,
+    TAIL_SHOULDER_STATION_BAND,
     TAIL_THREAD,
+    TAIL_THREAD_RUNOUT,
     TIP_DOME_R,
     TIP_DOME_SAG,
     TIP_STATION,
+    TIP_STATION_BAND,
     UNIT,
 )
 
@@ -197,6 +200,13 @@ _TIP_ROOT = LENGTH - TIP_DOME_SAG
 # #4-40 UNC-2A major diameter limits, ASME B1.1 (draw_mg_wheel_axle and
 # mg_rod_clamp_joint state the same pair): the die-cut tail's band.
 THREAD_MAJOR_2A_IN = (0.1061, 0.1112)
+# "THREAD TO SHOULDER": the thread runs the tail's whole length, the tip
+# dome's root back to the shoulder, so its length is the tail's, banded by
+# the two .XX stations that bound it (tip apex and shoulder, both from the
+# seat).  The die's incomplete turns at the shoulder are its runout, at most
+# TAIL_THREAD_RUNOUT; the sheet prints neither, the traveler reads both.
+_THREAD_LENGTH = _TIP_ROOT - TAIL_SHOULDER_STATION
+_THREAD_LENGTH_BAND = TIP_STATION_BAND + TAIL_SHOULDER_STATION_BAND
 part_metadata(
     model_sources=(
         "LENGTH",
@@ -345,7 +355,13 @@ requirement(
             TAIL_DIA, contains_z_mm=(TAIL_SHOULDER_STATION + _TIP_ROOT) / 2.0
         ),
     ),
-    requirements=("dia", "thread", "station"),
+    requirements=(
+        "dia",
+        "thread",
+        "thread_length",
+        "thread_incomplete_max",
+        "station",
+    ),
     fields={
         "axis": ([0.0, 0.0, 1.0], ("TAIL_DIA",)),
         "at": ([0.0, 0.0, 0.0], ("TAIL_DIA",)),
@@ -361,6 +377,25 @@ requirement(
         "thread": (f"{TAIL_THREAD} UNC", ("TAIL_THREAD",)),
         "thread_end": ("far_end", ("TAIL_THREAD",)),
         "thread_process": ("die", ("TAIL_THREAD",)),
+        "thread_length": (
+            [
+                round(_THREAD_LENGTH - _THREAD_LENGTH_BAND, 6),
+                round(_THREAD_LENGTH + _THREAD_LENGTH_BAND, 6),
+            ],
+            (
+                "LENGTH",
+                "TIP_DOME_SAG",
+                "TIP_STATION_BAND",
+                "TAIL_SHOULDER_STATION",
+                "TAIL_SHOULDER_STATION_BAND",
+                ("pd_transgear_pin_callouts", "TAIL_CALLOUT"),
+            ),
+        ),
+        "thread_length_nominal": (
+            round(_THREAD_LENGTH, 6),
+            ("LENGTH", "TIP_DOME_SAG", "TAIL_SHOULDER_STATION"),
+        ),
+        "thread_incomplete_max": (TAIL_THREAD_RUNOUT, ("TAIL_THREAD_RUNOUT",)),
         "station": (
             limits(TAIL_SHOULDER_STATION, _P["TailShoulderStation"], unit=UNIT),
             ("TAIL_SHOULDER_STATION", "UNIT", _KEEP),
