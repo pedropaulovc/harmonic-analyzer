@@ -102,7 +102,6 @@ ENTRY_LENGTH = 0.02
 VOID_KINDS = frozenset({"hole", "threaded_hole", "counterbore", "half_bore", "assembly_hole"})
 OUTSIDE_KINDS = frozenset({"outside_cylinder", "diameter", "journal", "boss"})
 DRILLED_KINDS = frozenset({"hole", "threaded_hole"})
-CONDITIONS = ("side", "entry")
 MITIGATIONS = {
     "drilled_first": ("side",),
     "plugged": ("side",),
@@ -315,7 +314,7 @@ def hazards(part: str, cylinders: Sequence[Cylinder], planes: Sequence[Plane], o
         stations = hole.start + step * (np.arange(count) + 0.5)
         ring = hole.radius * (np.outer(np.cos(angles), u) + np.outer(np.sin(angles), w))
         points = np.asarray(hole.origin) + stations[:, None, None] * axis + ring[None, :, :]
-        void, outside, _names_found = _open(points, hole, cylinders, planes)
+        void, outside, _found = _open(points, hole, cylinders, planes)
         opened = void | outside
         fraction = opened.mean(axis=1)
         partial = (fraction > 0) & (fraction < 1)
