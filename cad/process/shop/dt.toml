@@ -253,7 +253,7 @@ description = "C67500 manganese bronze, round bar, 5/8 in"
 [stock.gray-iron-casting-cone-pivot-post]
 description = "gray iron, class not ruled, casting for MHA-DT-05 cone pivot post"
 [stock.drill-rod-1-8]
-description = "Drill rod (O1 or W1 tool steel, annealed, ground), round bar, 1/8 in"
+description = "AISI O1 tool steel drill rod, oil-hardening, annealed, ground, round bar, 1/8 in (McMaster-Carr 8893K148)"
 [stock.o1-drill-rod-5-32]
 description = "AISI O1 drill rod, precision ground, round bar, 5/32 in"
 [stock.taper-pin-no3-1-3-4]
@@ -417,3 +417,30 @@ rpm = 600
 chip_load_mm_per_tooth = 0.0127  # .0005 in/lip; 600 × 2 × .0005 = .6 in/min
 flutes = 2
 feed_unit = "in/min"
+
+# --- MHA-DT-37-TL-02 fly-cutter bar (cad/process/dt_cone_tip_gear_tl_cutter_bar/plan.toml)
+# The #4-40 tap drill from the tailstock in 1018, at the drilling row of
+# lathe.toml's 1018 drills (lathe-drill-25-1018: 60 ft/min), fed by hand.
+[settings.dt-lathe-drill-43-1018]
+tool = "jig-drill-43"
+material = "lathe-1018-cold-finished"
+sfm = 60
+feed = "tailstock quill by hand, pecking every .06, Viper's Venom cutting oil"
+
+# --- MHA-DT-37-TL-01 form-cutter bit (cad/process/dt_cone_tip_gear_tl_form_cutter/plan.toml)
+# The bench heat-treat kit and the loupe (inventory tools-hand.toml, heat
+# treatment; consumables.toml quench-oil-canola, anti-scale-boric).
+[tools.torch-propane-hand]
+description = "Hand propane/MAPP torch"
+[tools.magnet-pocket]
+description = "Magnet"
+[tools.loupe-10x-reticle]
+description = "10x measuring loupe with reticle"
+[tools.diamond-hone-fine]
+description = "Fine diamond hone, 600 grit or finer, flat plate"
+[tools.quench-oil-canola]
+description = "Quench oil (canola)"
+[tools.anti-scale-boric]
+description = "Anti-scale: boric acid paste in denatured alcohol"
+[tools.firebricks-soft-k23]
+description = "Soft insulating firebricks, K23 or K26, 2.5 x 4.5 x 9 in"

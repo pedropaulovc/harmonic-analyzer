@@ -461,13 +461,13 @@ DIMENSION_CALLOUTS: dict[str, str] = {
     "FrontClearance": "FRONT CLEARANCE",
     "SideClearance": "SIDE CLEARANCE,\nBOTH FLANKS",
 }
-SHEET_NOTES = "\n".join(
+DRAWING_NOTES = "\n".join(
     (
         f"1. FACE FORM: TOOTH SPACE OF {GEAR_NUMBER}, SHEET 2 (P1-P17), CENTERED ON BIT AXIS.",
         "2. ZERO RAKE; CUTTING EDGES SHARP, NO BURR.",
         f"3. ACCEPT BY THE GEAR IT CUTS: {GEAR_NUMBER} OVER PINS, THEN ITS MESH AT ASSEMBLY.",
     )
 )
-if len(SHEET_NOTES.splitlines()) > 4:
+if len(DRAWING_NOTES.splitlines()) > 4:
     raise AssertionError("at most four note lines")
 ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 5:1"

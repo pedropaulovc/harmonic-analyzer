@@ -39,6 +39,8 @@ NUMBER = str(_ROW["number"])
 QUANTITY = 1
 INCH = 25.4
 SET_SCREW_NUMBER = str(_config.parts("sh-vn-arbor-set-screw")["number"])
+# The sheet prints no numbered notes.
+DRAWING_NOTES = ""
 
 # --- The bar: 3/8 cold-finished round, as supplied ----------------------------
 # The shop's R8 collet set holds 3/8 (the travelers' 3/8 collet).  The .XX

@@ -45,9 +45,142 @@ from _drawing_hole_callout import add_native_hole_callout, set_hole_callout_prec
 from _drawing_projection import model_point_in_view, model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
 from _machinist_review_mode import MachinistReviewMode
 from _paths import CAD_ROOT
+from _printed_limits import drilled_limits, limits
 from _session import run_build
+
+# --- Requirement declarations (cad/out/features/dt_cone_tip_gear_tl_cutter_bar)
+# Seat-free requirement metadata for the traveler (adapter drilled_block), in
+# the model frame: the bar's axis +Y from the cutting end face (y = 0) to the
+# collet end, the cross hole along X through the axis.  Each band is the
+# printed dimension's: its places at the title block's grade, the #30 cross
+# hole and the tap drill the DRILLED HOLES row.  The declarations print
+# nothing.
+_P = part.DRAWING_PRECISION_BY_NAME
+_SPEC = "dt_cone_tip_gear_tl_cutter_bar_spec"
+_FRAME = ("build_dt_cone_tip_gear_tl_cutter_bar", "__frame__")
+
+
+def _plane(value: float) -> dict[str, Any]:
+    return {"frame": "model", "axis": "y", "value": value}
+
+
+part_metadata(
+    model_sources=(_FRAME, (_SPEC, "BAR_DIA"), (_SPEC, "BAR_LENGTH")),
+    precision_sources=(
+        (_SPEC, "DRAWING_PRECISION"),
+        (_SPEC, "HOLE_CALLOUT_PRECISION"),
+    ),
+)
+# The two faced ends: the cutting end (the tap's and the cross hole's datum)
+# and the collet end, BarLength apart.
+requirement(
+    "cutting_end",
+    kind="face",
+    faces=(PlanarFace((0.0, -1.0, 0.0), 0.0),),
+    requirements=("plane",),
+    fields={"plane": (_plane(0.0), (_FRAME,))},
+)
+requirement(
+    "collet_end",
+    kind="face",
+    faces=(PlanarFace((0.0, 1.0, 0.0), part.BAR_LENGTH),),
+    requirements=("plane",),
+    fields={"plane": (_plane(part.BAR_LENGTH), (_FRAME, (_SPEC, "BAR_LENGTH")))},
+)
+# The 3/8 cold-finished round as supplied (BarDia, STOCK OK), its length
+# between the faced ends (BarLength, .XX).
+requirement(
+    "bar",
+    kind="outside_cylinder",
+    faces=(CylinderFace(part.BAR_DIA),),
+    requirements=("length",),
+    fields={
+        "at": ([0.0, 0.0, 0.0], (_FRAME,)),
+        "axis": ([0.0, 1.0, 0.0], (_FRAME,)),
+        "dia_ref": (part.BAR_DIA, ((_SPEC, "BAR_DIA"),)),
+        "stock_form": (
+            part.DIMENSION_CALLOUTS["BarDia"],
+            ((_SPEC, "DIMENSION_CALLOUTS"),),
+        ),
+        "length": (
+            limits(part.BAR_LENGTH, _P["BarLength"], unit=part.UNIT),
+            ((_SPEC, "BAR_LENGTH"), (_SPEC, "UNIT"), (_SPEC, "DRAWING_PRECISION")),
+        ),
+        "length_nominal": (part.BAR_LENGTH, ((_SPEC, "BAR_LENGTH"),)),
+    },
+    precision={"length": _P["BarLength"]},
+)
+# The bit's cross hole: #30 drill through (CrossHoleDia, the DRILLED HOLES
+# row), on the axis at CrossHoleStation (.XX) from the cutting end.
+requirement(
+    "cross_hole",
+    kind="hole",
+    faces=(CylinderFace(part.CROSS_HOLE_DIA),),
+    requirements=("dia", "thru", "station"),
+    fields={
+        "at": (
+            [part.BAR_RADIUS, part.CROSS_HOLE_STATION, 0.0],
+            (_FRAME, (_SPEC, "BAR_RADIUS"), (_SPEC, "CROSS_HOLE_STATION")),
+        ),
+        "axis": ([-1.0, 0.0, 0.0], (_FRAME,)),
+        "dia": (list(part.CROSS_HOLE_LIMITS), ((_SPEC, "CROSS_HOLE_LIMITS"),)),
+        "nominal_dia": (part.CROSS_HOLE_DIA, ((_SPEC, "CROSS_HOLE_DIA"),)),
+        "thru": (True, ((_SPEC, "DIMENSION_CALLOUTS"),)),
+        "process": ("drill", ((_SPEC, "DIMENSION_CALLOUTS"),)),
+        "drill": (part.CROSS_HOLE_DRILL, ((_SPEC, "CROSS_HOLE_DRILL"),)),
+        "station": (
+            limits(part.CROSS_HOLE_STATION, _P["CrossHoleStation"], unit=part.UNIT),
+            (
+                (_SPEC, "CROSS_HOLE_STATION"),
+                (_SPEC, "UNIT"),
+                (_SPEC, "DRAWING_PRECISION"),
+            ),
+        ),
+        "station_nominal": (
+            part.CROSS_HOLE_STATION,
+            ((_SPEC, "CROSS_HOLE_STATION"),),
+        ),
+        "station_from": ("cutting_end", ((_SPEC, "CROSS_HOLE_STATION"),)),
+    },
+    precision={"dia": part.CROSS_HOLE_PLACES, "station": _P["CrossHoleStation"]},
+)
+# The set screw's #4-40 tap up the axis from the cutting end, drill and full
+# thread both run into the cross hole (the native up-to-next callout).
+requirement(
+    "set_screw_tap",
+    kind="threaded_hole",
+    faces=(CylinderFace(part.TAP_DRILL_DIA),),
+    requirements=("thread", "dia"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], (_FRAME,)),
+        "axis": ([0.0, 1.0, 0.0], (_FRAME,)),
+        "thread": (
+            f"{part.SET_SCREW_HOLE_SPEC.size} UNC-"
+            f"{part.SET_SCREW_HOLE_SPEC.thread_class}",
+            ((_SPEC, "SET_SCREW_HOLE_SPEC"),),
+        ),
+        "dia": (
+            drilled_limits(
+                part.TAP_DRILL_DIA, part.HOLE_CALLOUT_PRECISION, unit=part.UNIT
+            ),
+            (
+                (_SPEC, "TAP_DRILL_DIA"),
+                (_SPEC, "UNIT"),
+                (_SPEC, "HOLE_CALLOUT_PRECISION"),
+            ),
+        ),
+        "nominal_dia": (part.TAP_DRILL_DIA, ((_SPEC, "TAP_DRILL_DIA"),)),
+        "process": ("drill", ((_SPEC, "SET_SCREW_HOLE_SPEC"),)),
+        "into": ("cross_hole", ((_SPEC, "SET_SCREW_HOLE_SPEC"),)),
+        "thread_depth_ref": (part.TAP_LENGTH, ((_SPEC, "TAP_LENGTH"),)),
+    },
+    precision={"dia": part.HOLE_CALLOUT_PRECISION},
+)
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
 MACHINIST_REVIEW = MachinistReviewMode.ENFORCE

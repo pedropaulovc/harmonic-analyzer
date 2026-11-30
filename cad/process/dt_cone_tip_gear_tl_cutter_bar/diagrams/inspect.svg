@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, side view, to scale at 200 px/in: the finished 3/8 bar (cad.bar_length_in) from its cutting end, to a break line; the #30 cross hole .34 from the cutting end with the 1/8 O1 vise rod through it; the #43/4-40 tapped hole from the cutting end into the cross hole (hidden). The calipers read from the cutting end to the rod's far side (dimension). -->
+  <rect class="paper" x="0" y="0" width="760" height="300"/>
+  <text class="title" x="20" y="22">Setup 6: the cross hole's station over a 1/8 rod (to scale, 200 px/in, bar to a break line)</text>
+  <path class="part-kept" d="M120 112.5L700 112.5L697 121.88L700 131.25L697 140.62L700 150L697 159.38L700 168.75L697 178.12L700 187.5L120 187.5Z"/>
+  <rect class="part-rest" x="175.5" y="40" width="25" height="220"/>
+  <rect class="hidden" x="120" y="141.1" width="68" height="17.8"/>
+  <line class="dims" x1="120" y1="280" x2="200.5" y2="280"/>
+  <line class="dims" x1="120" y1="272" x2="120" y2="288"/>
+  <line class="dims" x1="200.5" y1="272" x2="200.5" y2="288"/>
+  <text class="label" x="160.25" y="272" text-anchor="middle">station + half the rod</text>
+  <text class="label" x="300" y="50">the 1/8 O1 vise rod through the cross hole, by hand</text>
+  <line class="leader" x1="300" y1="54" x2="200.5" y2="70"/>
+  <circle class="leader-dot" cx="200.5" cy="70" r="2"/>
+  <text class="label" x="260" y="240">4-40 tapped from the cutting end (hidden)</text>
+  <line class="leader" x1="260" y1="228" x2="150" y2="150"/>
+  <circle class="leader-dot" cx="150" cy="150" r="2"/>
+  <text class="label" x="114" y="154" text-anchor="end">cutting end</text>
+</svg>

@@ -76,6 +76,22 @@ status = "to_order"
 spec = "ISO VG 32 (32 cSt at 40 °C) rust- and oxidation-inhibited (R&O) mineral machine or spindle oil, no tackifier; a small needle-spout oiler bottle (4-16 fl oz); any maker."
 note = "Not owned: to buy. The archived inventory listed it only as an illustrative example item."
 
+# MHA-DT-37-TL-01's hardened tip (#2527's owner ruling kept it hardened; the
+# bench kit is in tools-hand.toml, heat treatment): the quench and the
+# anti-scale that keeps the .011 in tip from scaling. Owner (Pedro)
+# 2026-11-30, relayed by Main: owns "quench oil/canola"; "No anti-scale".
+[consumables.quench-oil-canola]
+name = "Quench oil (canola)"
+kind = "quench_oil"
+status = "on_hand"
+note = "Owned (owner 2026-11-30). MHA-DT-37-TL-01: O1 is oil-hardening; the bit's tip is quenched point-first and stirred."
+
+[consumables.anti-scale-boric]
+name = "Anti-scale for hardening: boric acid powder, mixed to a paste with denatured alcohol"
+kind = "anti_scale"
+status = "to_order"
+note = "Not owned (owner 2026-11-30). To buy for MHA-DT-37-TL-01: brushed on the filed tip before heating so the form's edges do not scale or decarburize."
+
 # --- Frame paint (#2394) -----------------------------------------------------
 
 # Owner ruling 2026-11-20 (Pedro), #2394, "Follow recommendations unless

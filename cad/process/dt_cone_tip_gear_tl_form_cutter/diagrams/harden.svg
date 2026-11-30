@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from the front, to scale at 60 px/in: the chamber of soft firebricks (2.5 x 4.5 x 9 in, tools.firebricks-soft-k23) seen end-on: two on edge as walls 1 in apart, one across as the roof, open toward the viewer, on the non-combustible surface; the 1/8 O1 blank (3 in, process.blank_x_in) from the right, its tip in the chamber's mouth, held 2 in back in the chain-nose pliers (schematic); the last .15 (cad.form_hardened_length_max) the hardened zone; the torch's nozzle and flame (schematic) from below; the magnet (schematic) beside the tip. -->
+  <rect class="paper" x="0" y="0" width="760" height="360"/>
+  <text class="title" x="20" y="22">Setup 4: the tip in the firebrick chamber's mouth, heated until the magnet no longer pulls it (to scale, 60 px/in)</text>
+  <rect class="fixture-support" x="120" y="30" width="150" height="270"/>
+  <rect class="fixture-support" x="330" y="30" width="150" height="270"/>
+  <rect class="fixture-support" x="75" y="-120" width="450" height="150"/>
+  <line class="datum" x1="40" y1="300" x2="560" y2="300"/>
+  <text class="datum-label" x="560" y="316" text-anchor="end">non-combustible surface</text>
+  <path class="part-kept" d="M291 152.25L471 152.25L471 159.75L291 159.75Z"/>
+  <rect class="active-face" x="291" y="152.25" width="9" height="7.5"/>
+  <rect class="clamp" x="411" y="142.25" width="36" height="10"/>
+  <rect class="clamp" x="411" y="159.75" width="36" height="10"/>
+  <path class="clamp" d="M447 142.25L555 126L555 134L447 152.25Z"/>
+  <path class="clamp" d="M447 169.75L555 186L555 178L447 159.75Z"/>
+  <path class="cutter" d="M294 161.75L281 196L307 196Z"/>
+  <rect class="cutter" x="284" y="196" width="20" height="102"/>
+  <line class="arrow" x1="331" y1="206" x2="301" y2="165.75"/>
+  <rect class="part-rest" x="237" y="116" width="22" height="22"/>
+  <text class="label" x="380" y="50">the blank's last .15 (the hardened zone) in the chamber's mouth</text>
+  <line class="leader" x1="380" y1="54" x2="295" y2="152.25"/>
+  <circle class="leader-dot" cx="295" cy="152.25" r="2"/>
+  <text class="label" x="470" y="340">torch nozzle and flame from below (schematic)</text>
+  <line class="leader" x1="470" y1="328" x2="294" y2="216"/>
+  <circle class="leader-dot" cx="294" cy="216" r="2"/>
+  <text class="label" x="20" y="50">magnet (schematic)</text>
+  <line class="leader" x1="20" y1="54" x2="248" y2="116"/>
+  <circle class="leader-dot" cx="248" cy="116" r="2"/>
+  <text class="label" x="560" y="230">chain-nose pliers, 2 in back</text>
+  <line class="leader" x1="560" y1="218" x2="429" y2="169.75"/>
+  <circle class="leader-dot" cx="429" cy="169.75" r="2"/>
+  <text class="label-halo" x="195" y="240" text-anchor="middle">firebrick</text>
+  <text class="label-halo" x="405" y="240" text-anchor="middle">firebrick</text>
+  <text class="label-halo" x="300" y="-45" text-anchor="middle">firebrick roof</text>
+</svg>
