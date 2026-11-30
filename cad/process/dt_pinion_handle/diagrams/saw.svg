@@ -5,14 +5,14 @@
   <rect class="fixture-table" x="20" y="170" width="720" height="30"/>
   <rect class="clamp" x="286" y="130" width="130" height="40"/>
   <rect class="part-kept" x="40" y="155" width="156" height="15"/>
-  <path class="part-rest" d="M201 155L730 155L727 162.5L730 170L201 170Z"/>
-  <line class="datum" x1="196" y1="140" x2="196" y2="176"/>
-  <rect class="cutter" x="196" y="40" width="5" height="136"/>
+  <path class="part-rest" d="M203 155L730 155L727 162.5L730 170L203 170Z"/>
+  <line class="datum" x1="195" y1="132" x2="195" y2="176"/>
+  <rect class="cutter" x="198" y="40" width="5" height="136"/>
   <line class="arrow" x1="222" y1="60" x2="222" y2="120"/>
   <text class="label" x="230" y="70">blade edge-on, lowered by hand</text>
   <text class="label" x="296" y="124">saw vise (back jaw; front jaw not shown)</text>
   <text class="label" x="40" y="146">the rod's piece</text>
-  <text class="label-on-clamp" x="440" y="190">saw bed</text>
+  <text class="label" x="440" y="190">saw bed</text>
   <text class="label" x="40" y="222">scribe line {{process.saw_length_in:.2dot}} from the bar end; the blade on its far side</text>
   <text class="label" x="40" y="238">Ø1/4 cold-finished bar, clamped in the saw's vise on the long end</text>
 </svg>

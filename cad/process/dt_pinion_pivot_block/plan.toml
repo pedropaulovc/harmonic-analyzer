@@ -659,7 +659,7 @@ speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr every edge and both ends of each hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the outside edges with the air chamfer tool (steel inserts, depth .008 in, tried on a scrap edge first), the rest with the scraper and smooth file; in the bores the scraper only at the mouths, nothing inside."
+instruction = "Deburr every edge and both ends of each hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), the rest with the scraper and smooth file; in the bores the scraper only at the mouths, nothing inside."
 
 [[setups.operations]]
 instruction = "Bore positions, one bore at a time, a pin from the pin-gauge set in the bore: the .250 in the pivot bore, the .257 in the lift bore, each miked first (P). Each reading the calipers' outside jaws from the face to the far side of the pin, less P/2. Pivot bore from W and from B; lift bore from W."

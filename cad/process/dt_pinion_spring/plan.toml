@@ -288,6 +288,7 @@ ref = "drill-2"
 id = "protractor"
 name = "PEC rectangular-head protractor (LMS 2748)"
 ref = "protractor"
+description = "PEC rectangular-head protractor (LMS 2748)"
 
 [[tools]]
 id = "pin-gauges"
