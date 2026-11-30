@@ -33,16 +33,51 @@ import farm_build  # noqa: E402
 DISPLAY_NAME = "FIFO lifecycle test"
 INHERITED_BUILD_ID = "20261010T190000.000000Z-" + "a" * 32
 FARM_RUN = "launcher-run-is-not-the-build-id"
-WAIT_S = 5
+# Bounds a hang only: every wait below is on an event or a condition the code
+# under test sets, so a loaded runner makes a test slower, never red.
+WAIT_S = 60
+# Fake leases and the RPC timeout outlive every wait, so neither an ordinary
+# RPC timeout nor a wrongly extended lease can satisfy a wait meant for a
+# shorter, test-controlled expiry.
+LONG_S = 2 * WAIT_S
 SIGINT_STARTUP_GUARD_S = 60
 
 
-def _deadline(seconds=60):
+def _deadline(seconds=LONG_S):
     return (datetime.now(timezone.utc) + timedelta(seconds=seconds)).isoformat()
 
 
 def _wait(event, description, timeout=WAIT_S):
     assert event.wait(timeout), description
+
+
+def _wait_until(predicate, description, timeout=WAIT_S):
+    deadline = time.monotonic() + timeout
+    while not predicate():
+        assert time.monotonic() < deadline, description
+        time.sleep(0.002)
+
+
+class _LeaseClock:
+    """``_farm``'s monotonic clock: real time plus an offset the test moves.
+
+    A lease then runs out when the test says so, not when a loaded runner gets
+    round to it: a 0.5 s wall-clock lease could expire before the producer
+    entered its action (CI run 46368655474).
+    """
+
+    def __init__(self):
+        self.offset = 0.0
+
+    def monotonic(self):
+        return time.monotonic() + self.offset
+
+
+@pytest.fixture
+def lease_clock(monkeypatch):
+    clock = _LeaseClock()
+    monkeypatch.setattr(_farm, "time", _Proxy(time, monotonic=clock.monotonic))
+    return clock
 
 
 class _AsyncGate:
@@ -255,7 +290,9 @@ def _guarded_process(tmp_path, monkeypatch):
     monkeypatch.setattr(_farm, "FIFO_HEARTBEAT_INTERVAL_S", 0.01)
     monkeypatch.setattr(_farm, "STATUS_POLL_INTERVAL_S", 0.002)
     monkeypatch.setattr(_farm, "FIFO_RPC_RETRY_INTERVAL_S", 0.002)
-    monkeypatch.setattr(_farm, "FIFO_RPC_TIMEOUT_S", 0.5)
+    # An RPC bound is a hang bound here: a gated fake RPC must not time out
+    # (and be retried) just because the runner is slow to release it.
+    monkeypatch.setattr(_farm, "FIFO_RPC_TIMEOUT_S", LONG_S)
     monkeypatch.setattr(_farm, "submitter", lambda: "test@submitter")
     monkeypatch.setattr(_farm._telemetry, "info", lambda *_args, **_kwargs: None)
     monkeypatch.setattr(_farm._telemetry, "event", lambda *_args, **_kwargs: None)
@@ -769,12 +806,10 @@ def test_close_transport_warning_cannot_mask_prior_ownership_loss(
      "past-deadline", "missing-deadline", "malformed-deadline", "foreign-build"],
 )
 def test_active_renewal_fault_fails_closed_and_interrupts_only_mocked_parent(
-    control, start_parent, _guarded_process, fault
+    control, start_parent, _guarded_process, lease_clock, fault
 ):
     # Gate the first renewal until local execution has actually started.
     control.heartbeat_gate = _AsyncGate()
-    if fault == "lease-expiring-outage":
-        control.lease_deadline = _deadline(0.5)
     parent = start_parent()
     _wait(parent.entered, "producer did not enter action")
     _wait(control.heartbeat_gate.entered, "heartbeat did not reach fake boundary")
@@ -806,6 +841,13 @@ def test_active_renewal_fault_fails_closed_and_interrupts_only_mocked_parent(
         }[fault]
         control.heartbeat_response = lambda status: replace(status, **changes)
     control.heartbeat_gate.release()
+    if fault == "lease-expiring-outage":
+        # The outage is retried while the lease holds; then the lease runs out.
+        _wait_until(
+            lambda: len(control.calls("heartbeat_build")) > 1,
+            "an outage was not retried while its lease remained valid",
+        )
+        lease_clock.offset = 2 * LONG_S
     _wait(_guarded_process[1], "lost ownership did not interrupt the parent")
 
     with pytest.raises(_farm.BuildOwnershipError, match="ownership lost"):
@@ -864,23 +906,32 @@ def test_registration_without_valid_open_lease_never_enters_or_interrupts_schedu
 
 
 def test_unanswered_heartbeat_cannot_extend_last_acknowledged_lease(
-    control, start_parent, _guarded_process, monkeypatch
+    control, start_parent, _guarded_process, lease_clock
 ):
-    # A deadline much shorter than the RPC timeout distinguishes lease expiry
-    # from ordinary RPC timeout without sleeps or an elapsed-time assertion.
-    monkeypatch.setattr(_farm, "FIFO_RPC_TIMEOUT_S", 4)
-    control.lease_deadline = _deadline(0.5)
+    # The answered first renewal leaves lease_left_s of the acknowledged lease
+    # (the test's clock spends the rest); the second goes unanswered. The lease,
+    # far shorter than the RPC timeout (LONG_S), must cancel it.
+    lease_left_s = 3.0
+    acknowledged_deadline = control.lease_deadline
+
+    def spend_the_lease(status):
+        left = datetime.fromisoformat(acknowledged_deadline) - datetime.now(timezone.utc)
+        lease_clock.offset = left.total_seconds() - lease_left_s
+        return status
+
+    control.heartbeat_response = spend_the_lease
     control.heartbeat_gate = _AsyncGate()
+    control.heartbeat_gate_sequence = 2
     parent = start_parent()
     _wait(parent.entered, "producer did not enter action")
     _wait(control.heartbeat_gate.entered, "heartbeat did not become outstanding")
-    acknowledged_deadline = control.lease_deadline
-    _wait(_guarded_process[1], "parent survived its acknowledged lease deadline", timeout=2)
+    _wait(_guarded_process[1], "parent survived its acknowledged lease deadline")
 
     assert not control.heartbeat_gate.released.is_set()
     assert control.heartbeat_gate.cancelled.is_set()
     assert control.lease_deadline == acknowledged_deadline
-    assert len(control.calls("heartbeat_build")) == 1
+    sequences = [heartbeat.sequence for heartbeat, _options in control.calls("heartbeat_build")]
+    assert sequences[:2] == [1, 2] and set(sequences) == {1, 2}
     with pytest.raises(_farm.BuildOwnershipError):
         parent.ownership.check()
     parent.finish()
@@ -1428,14 +1479,14 @@ def test_reserved_leaf_hung_read_is_cancelled_at_its_monotonic_budget(
     fake = leaf_control
     gate = _AsyncGate()
     monkeypatch.setattr(_farm, "FIFO_LEAF_STATUS_RETRY_S", 0.05)
-    monkeypatch.setattr(_farm, "FIFO_RPC_TIMEOUT_S", 4)
+    monkeypatch.setattr(_farm, "FIFO_RPC_TIMEOUT_S", LONG_S)
     fake.query_hook = gate.wait
 
     async def exercise():
         with pytest.raises(TimeoutError, match="accepted work remains under the coordinator"):
-            # This outer bound makes a missing independent budget fail quickly.
+            # This outer bound only stops a missing independent budget hanging.
             await asyncio.wait_for(
-                _farm._dispatch(fake.request, fake.workflow_id), timeout=1
+                _farm._dispatch(fake.request, fake.workflow_id), timeout=WAIT_S
             )
 
     asyncio.run(exercise())
