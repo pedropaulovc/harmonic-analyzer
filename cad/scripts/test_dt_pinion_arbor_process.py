@@ -108,7 +108,7 @@ def test_the_journal_aim_gives_the_drawings_clearance_on_the_strap():
         p["journal_aim_in"] + clearance[1] - window, abs=1e-4
     )
     plan_text = _process_plans.plan_path(STEM).read_text(encoding="utf-8")
-    assert "to .0004 under it, so .001–.003 under its strap's SF or SB" in plan_text
+    assert "Journals: each .001–.003 under its strap's SF or SB" in plan_text
 
 
 def test_the_drum_slides_over_both_journals_or_its_front_end_is_opened():

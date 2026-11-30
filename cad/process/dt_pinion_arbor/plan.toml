@@ -454,7 +454,7 @@ gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{process.overall_min_mm}}
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Over {{process.overall_max_in:.4dot}}: chuck it again as in this setup and take another skim from the back end. Under {{process.overall_min_in:.3dot}}: the blank is scrap; saw another (Setup 1)."
+instruction = "Over {{process.overall_max_in:.4dot}}: chuck it again as in this setup and take another skim from the back end, then Op 40 again. Under {{process.overall_min_in:.3dot}}: the blank is scrap; saw another (Setup 1)."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -840,7 +840,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Then finish the head-end stretch from Z+{{process.rest_joint_in:.2f}} to Z+{{cad.neck_length_in:.3dot}} in one pass at the settings column's power feed, aiming A (the journals made to the strap, inside the span's {{cad.shaft_dia_min_in:.4dot}}–{{cad.shaft_dia_max_in:.4dot}}). Write the cross-slide DRO's reading for this finish setting."
+instruction = "Then finish the head-end stretch from Z+{{process.rest_joint_in:.2f}} to Z+{{cad.neck_length_in:.3dot}} in one pass at the settings column's power feed, aiming A (the journals made to the strap). Write the cross-slide DRO's reading for this finish setting."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.shaft_dia_mm}}"
@@ -898,7 +898,7 @@ cut_diameter_mm = "{{cad.shaft_dia_mm}}"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Spindle stopped: mike the shaft at Z+2.2 and Z+8.6 (the journals) and at Z+1.0, Z+3.5, Z+7.5 and Z+9.2. Journals smooth to the nail, no chatter (Ra 63)."
-inspection = "Journals: the front AF and the back AB to .0004 under it, so .001–.003 under its strap's SF or SB (note 1: turned to the measured strap bores); the journal whose aim is under A is skimmed to it as below. The bond lands (Z+3.5 and Z+7.5): at least .002 under D, else skim them as below. Elsewhere (the spans, REF): at A, an in-process aim; MHA-DT-33 accepts them in Setup 8."
+inspection = "Journals: each .001–.003 under its strap's SF or SB (note 1: turned to the measured strap bores); AF and AB are the in-process aims, and the journal whose aim is under A is skimmed to it as below. The bond lands (Z+3.5 and Z+7.5): at least .002 under D, else skim them as below. Elsewhere (the spans, REF): at A, an in-process aim; MHA-DT-33 accepts them in Setup 8."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.shaft_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -927,7 +927,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Only if A is over D − .002 (the drum would not slide on): skim both bond lands to D − {{process.land_clearance_aim_in:.3dot}}, the same way, the front land from Z+{{cad.front_journal_end_station_in:.2dot}} to Z+{{cad.bond_relief_station_in:.2dot}} and the back land from Z+{{cad.bond_relief_end_station_in:.2dot}} to Z+{{cad.back_journal_station_in:.2dot}}, the journals untouched. Mike both lands."
-inspection = "Each land D − {{process.land_clearance_aim_in:.3dot}} to .0004 under it (note 3: turned to MHA-DT-01, .002–.008 clear)."
+inspection = "Each land .002–.008 under D (note 3: turned to MHA-DT-01); D − {{process.land_clearance_aim_in:.3dot}} is the aim."
 gauge_checks = [{ gauge = "micrometers", band_mm = [7.8359, 7.9273] }]
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
@@ -960,7 +960,7 @@ instruction = "AR tool back. Spindle stopped, the follow rest lifted off: touch 
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The rest's jaws for the relief. L under 2.55: set on the diameter the last pass left (the finished A for the first); each later pass stops when they come .05 short of Z+{{cad.bond_relief_station_in:.2dot}}, then the jaws are backed off and the last stretch fed by hand. L 2.55 or more: on the finished A head-side of the relief for every pass."
+instruction = "The rest's jaws for the relief. L under 2.55: set on the diameter the last pass left (the finished A for the first); each later pass stops when they come .05 short of Z+{{cad.bond_relief_station_in:.2dot}}; stop the spindle, back the jaws off, start it again and feed the last stretch with the carriage handwheel. L 2.55 or more: on the finished A head-side of the relief for every pass."
 
 [[setups.operations]]
 cut_kind = "other"

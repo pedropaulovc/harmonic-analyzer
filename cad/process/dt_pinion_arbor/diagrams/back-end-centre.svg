@@ -7,7 +7,7 @@
   <rect class="clamp" x="354" y="83.5" width="46" height="34"/>
   <rect class="clamp" x="354" y="242.5" width="46" height="34"/>
   <line class="centre-line" x1="20" y1="180" x2="740" y2="180"/>
-  <path class="cutter" d="M745 172L600 172L594.27 175.31L586.27 175.31L583.45 180L586.27 184.69L594.27 184.69L600 188L745 188L742 180Z"/>
+  <path class="cutter" d="M745 167.5L607.8 167.5L594.27 175.31L586.27 175.31L583.45 180L586.27 184.69L594.27 184.69L607.8 192.5L745 192.5L742 180Z"/>
   <line class="arrow" x1="730" y1="146" x2="690" y2="146"/>
   <line class="datum" x1="600" y1="50" x2="600" y2="84"/>
   <text class="datum-label" x="606" y="62">Z0 the back end</text>

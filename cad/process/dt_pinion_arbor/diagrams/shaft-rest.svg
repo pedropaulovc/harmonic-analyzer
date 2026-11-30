@@ -27,7 +27,7 @@
   <text class="label" x="140" y="316">each pass stops at Z+{{process.rest_joint_in:.2f}}</text>
   <line class="leader" x1="300" y1="288" x2="362" y2="211.25"/>
   <circle class="leader-dot" cx="362" cy="211.25" r="2"/>
-  <text class="label" x="345" y="56">finished to A, Ø{{cad.shaft_dia_min_in:.4dot}}–{{cad.shaft_dia_max_in:.4dot}}</text>
+  <text class="label" x="345" y="56">finished to A (the written aim)</text>
   <line class="leader" x1="380" y1="62" x2="239.6" y2="159.4"/>
   <circle class="leader-dot" cx="239.6" cy="159.4" r="2"/>
 </svg>
