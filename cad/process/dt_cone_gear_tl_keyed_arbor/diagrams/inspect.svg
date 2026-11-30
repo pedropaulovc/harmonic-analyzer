@@ -5,10 +5,12 @@
   <circle class="part-kept" cx="300" cy="190" r="93.95"/>
   <rect class="paper" x="372.55" y="174.38" width="23.4" height="31.25"/>
   <path class="section" d="M372.55 178.38L376.55 174.38L403.55 174.38L403.55 205.62L376.55 205.62L372.55 201.62Z"/>
-  <rect class="clamp" x="403.55" y="130" width="50" height="120"/>
-  <rect class="clamp" x="156.05" y="130" width="50" height="120"/>
+  <rect class="cutter" x="403.55" y="130" width="50" height="120"/>
+  <rect class="cutter" x="156.05" y="130" width="50" height="120"/>
   <text class="label" x="463.55" y="150">micrometer spindle on the key's top</text>
   <text class="label" x="20" y="300">anvil on the seat's far side</text>
+  <line class="leader" x1="120" y1="288" x2="181.05" y2="250"/>
+  <circle class="leader-dot" cx="181.05" cy="250" r="2"/>
   <text class="label" x="463.55" y="210">key, chamfered edges down, on the floor</text>
   <line class="leader" x1="461.55" y1="206" x2="388.05" y2="190"/>
   <circle class="leader-dot" cx="388.05" cy="190" r="2"/>

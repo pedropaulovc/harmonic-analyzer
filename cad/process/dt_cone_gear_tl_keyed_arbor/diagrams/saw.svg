@@ -10,5 +10,5 @@
   <text class="label-on-clamp" x="568" y="84">saw vise</text>
   <rect class="cutter" x="465" y="70" width="3" height="110"/>
   <text class="label" x="40" y="86">piece {{process.blank_length_in:.2dot}} in, sawn on the waste side of the line</text>
-  <text class="label" x="40" y="228">pick the piece up only after the blade has stopped; file the burrs off both sawn ends</text>
+  <text class="label" x="40" y="228">file the burrs off both sawn ends</text>
 </svg>

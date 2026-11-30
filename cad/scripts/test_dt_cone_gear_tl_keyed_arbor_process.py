@@ -94,6 +94,18 @@ def test_context_reads_the_model_and_the_shop(context) -> None:
     assert floor + spec.SEAT_DIA == pytest.approx((s_low + s_high) / 2, abs=1e-3)
 
 
+def test_the_printed_blank_bores_are_the_specs() -> None:
+    """Op 80 accepts the seat on its band because every keyed blank's
+    printed bore then has note 1's clearance: the bores it prints are the
+    spec's, and the seat band sits between them less the clearance."""
+    p = PLAN["parameters"]
+    assert p["blank_bore_min_in"] * IN == pytest.approx(spec.BORE_MIN_MM, abs=1e-4)
+    assert p["blank_bore_max_in"] * IN == pytest.approx(spec.BORE_MAX_MM, abs=1e-4)
+    seat_low, seat_high = FEATURES["features"]["seat"]["dia"]
+    assert seat_high <= spec.BORE_MIN_MM + 1e-6
+    assert spec.BORE_MAX_MM - seat_low <= spec.SEAT_CLEARANCE_MM[1] + 1e-6
+
+
 def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -> None:
     _post(context, tmp_path)
     assert _findings(context, tmp_path) == []
