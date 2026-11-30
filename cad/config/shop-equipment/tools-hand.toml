@@ -308,6 +308,18 @@ status = "on_hand"
 pieces = 1
 cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 50: \"Aluminum Oxide Two Grit Sharpening Stone, 6\" Long x 2\" Wide x 1\" Thick, 100 Grit x 320 Grit\", 1 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\""]
 
+# Owner (Pedro) 2026-11-29, relayed by Main: a heat gun is on hand. It parts
+# cured Loctite 638 (TDS: localized heat to about 250 °C, disassemble while
+# hot), e.g. a pen hanger guide plate bonded off its seat (pn_pen_hanger
+# Setup 5). Not a torch: no flame (#2435).
+[tools.heat-gun]
+name = "Heat gun"
+kind = "heat_gun"
+status = "on_hand"
+pieces = 1
+cite = ["Owner (Pedro) 2026-11-29, relayed by Main (TravelerFailureActions round 2): a heat gun is on hand"]
+note = "Make, model and temperature range not on record."
+
 [tools.oil-dispenser]
 name = "Hand-held oil dispenser, 16 fl oz, flexible nozzle"
 kind = "oil_can"

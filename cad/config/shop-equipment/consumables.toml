@@ -321,6 +321,16 @@ cite = [
   "Brownells Oxpho-Blue instruction sheet 076-200-546 (see consumables.oxpho-blue): 'Avoid contact with eyes and skin.' 'Wear rubber gloves, apron and goggles.'",
 ]
 
+# Owner (Pedro) 2026-11-29, relayed by Main: gloves on for the heat gun; the
+# chemical-resistant gloves above are not rated for parts at 250-300 °C (the
+# pen hanger's 638 parting, pn_pen_hanger Setup 5). A new record: to buy.
+[consumables.heat-gloves-leather]
+name = "Heat-resistant leather gloves (welding type)"
+kind = "ppe"
+status = "to_order"
+note = "Not owned: to buy. Handling the pen hanger and its plates hot from the heat gun (Loctite 638 parted at about 250-300 °C)."
+cite = ["Owner (Pedro) 2026-11-29, relayed by Main (TravelerFailureActions): heat-resistant gloves for the heat-gun step"]
+
 # Owner (Pedro) 2026-11-17: "i have oxpho blue". A cold blue for steel: the
 # maker's instructions and catalogue name guns, tools and steel, never brass,
 # and the same catalogue sells Brass Black for brass. Not used on the brass

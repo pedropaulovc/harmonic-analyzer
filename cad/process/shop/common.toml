@@ -750,6 +750,8 @@ description = "Nicholson 10 in mill second-cut file"
 description = "Norton IB8 India combination stone"
 [tools.sharpening-stone-two-grit]  # inventory tools.sharpening-stone-two-grit (on hand); tool audit 2026-11-23 level 0: the owned stone stands in for the India stone
 description = "Aluminium oxide two-grit sharpening stone, 6 x 2 x 1 in, 100 and 320 grit (McMaster-Carr 4506A2)"
+[tools.heat-gun]  # inventory tools.heat-gun
+description = "Heat gun"
 [tools.pliers]  # F-pliers
 description = "Pliers"
 [tools.steel-rule-48]  # F-steel-rule-48
@@ -877,6 +879,8 @@ description = "Rust-Oleum Stops Rust Flat Black 376855 enamel, 12 oz aerosol"
 description = "Birchwood Casey Brass Black, 3 fl oz"
 [tools.cleaner-degreaser-birchwood-casey]
 description = "Birchwood Casey Cleaner-Degreaser"
+[tools.heat-gloves-leather]  # inventory consumables.heat-gloves-leather
+description = "Heat-resistant leather gloves, welding type"
 [tools.wetordry-paper-600]
 description = "3M Wetordry paper, 600 grit, 9 x 11 in sheets"
 [tools.metal-polish-simichrome]
