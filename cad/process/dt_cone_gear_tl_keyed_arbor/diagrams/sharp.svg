@@ -9,7 +9,7 @@
   <path class="clamp" d="M600 150L651.99 120L870 114L870 186L651.99 180Z"/>
   <line class="datum" x1="600" y1="80" x2="600" y2="110"/>
   <text class="datum-label" x="606" y="92">Z0</text>
-  <path class="cutter" d="M384 191.25L388.5 191.25L406 216.25L406 331.25L406 331.25L402.33 334.25L398.67 331.25L395 334.25L391.33 331.25L387.67 334.25L384 331.25Z"/>
+  <path class="cutter" d="M384 191.25L388.5 191.25L406 216.25L406 316.25L406 316.25L402.33 319.25L398.67 316.25L395 319.25L391.33 316.25L387.67 319.25L384 316.25Z"/>
   <line class="arrow" x1="424" y1="311.25" x2="424" y2="201.25"/>
   <text class="label" x="44" y="291.25">sharp-nose tool, left side at Z-{{process.seat_end_z_in:.3dot}}: the seat's end,</text>
   <text class="label" x="44" y="307.25">its root R.004 MAX (the nose)</text>
