@@ -41,13 +41,6 @@ turning_material = "steel_o1"
 # speeds, coolant); nothing else in the old note was only this pin's.
 standing = true
 
-[[notes]]
-title = "This job"
-rows = [
-  ["To buy", "Setups 1, 2 and 4: the AR's TCMT-21.51 HFP inserts."],
-  ["Bought, not received", "Setup 1: the .1260 reamer."],
-]
-
 [cad]
 file = "../../out/features/dt_crank_pinion_pin/features.toml"
 adapter = "turned_bush"
@@ -83,7 +76,6 @@ bush_stickout_mm = 2.54
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcmt-hfp"
-status = "to_order"
 
 [[tools]]
 id = "centre-drill"
@@ -99,7 +91,6 @@ ref = "drill-31"
 id = "reamer"
 name = ".1260 chucking reamer"
 ref = "reamer-1260"
-status = "not_received"
 
 [[tools]]
 id = "hacksaw"

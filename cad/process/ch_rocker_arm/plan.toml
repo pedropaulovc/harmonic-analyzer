@@ -287,6 +287,21 @@ id = "sanding-roll"
 name = "220 sanding roll"
 ref = "sanding-roll-220"
 
+[[tools]]
+id = "steel-wool"
+name = "#0 steel wool"
+ref = "steel-wool-0"
+
+[[tools]]
+id = "alcohol"
+name = "Denatured alcohol"
+ref = "denatured-alcohol"
+
+[[tools]]
+id = "swabs"
+name = "Cotton swabs"
+ref = "cotton-swabs"
+
 # Setup 1: the bond saddles, once for the lot, before the first bond. Each
 # is a 3-1/4 in length of the 1/2 x 1 in 6061 bar, a 1 in face down, a
 # 1-1/2 in slot across its middle by MDI (no program: three passes and two
@@ -297,6 +312,7 @@ ref = "sanding-roll-220"
 [[setups]]
 machine_kind = "other"
 title = "Bond saddles, once for the lot: six, a slot across each"
+uses = ["gauge-blocks", "files"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter), 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -475,6 +491,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "First hub end (datum G's end) to its height"
+uses = ["gauge-blocks"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter), vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -541,6 +558,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Second hub end; F bore and #47 rod-pin hole"
+uses = ["gauge-blocks"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter), vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -644,6 +662,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bench: deburr and inspect"
+uses = ["files"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished arm: the hub length across both ends, end G's height over its strap face (the strap's mid-plane), the F bore through the hub, the #47 at its distance from the bore." }
@@ -692,6 +711,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Blacken with Oxpho-Blue (the drawing's black oxide)"
+uses = ["steel-wool", "alcohol", "swabs"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/blacken.svg", alt = "The finished arm, every surface to be blackened: the strap, the hub's outside and ends, the F bore and the #47 hole." }
@@ -700,7 +720,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut. To buy before this setup: #0 steel wool, alcohol and cotton swabs."
+instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut. Have #0 steel wool, alcohol and cotton swabs at hand."
 feed = "hand"
 
 [[setups.operations]]

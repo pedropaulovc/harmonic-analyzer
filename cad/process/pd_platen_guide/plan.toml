@@ -92,8 +92,6 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}} long (left end to right end), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (U, the underside, to the top), {{cad.rear_face_depth_min_in:.3dot}}–{{cad.rear_face_depth_max_in:.3dot}} deep (F, the front face, to R, the rear face)."],
-  ["To buy", "Setup 6: the #4-40 spiral-point tap; Setup 8: the air chamfer tool's steel inserts; Setup 9: #0 steel wool, alcohol and cotton swabs."],
-  ["Bought, not received", "Setups 2–7: the 1/2 in carbide end mill; Setup 6: the spring tap guide."],
 ]
 
 [cad]
@@ -284,7 +282,6 @@ tap_wrench_reach_max_mm = 199.644
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -297,12 +294,10 @@ ref = "jig-drill-43"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "tap-4-40"
 name = "#4-40 spiral-point tap"
 ref = "tap-4-40-spiral-point"
-status = "to_order"
 [[tools]]
 id = "saw"
 name = "Evolution miter saw"
@@ -324,7 +319,6 @@ ref = "air-chamfer-tool"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
-status = "to_order"
 [[tools]]
 id = "feelers"
 name = "Feeler gauges"
@@ -338,9 +332,25 @@ id = "square"
 name = "12 in combination square"
 ref = "combination-square-starrett-c11h-12"
 
+[[tools]]
+id = "steel-wool"
+name = "#0 steel wool"
+ref = "steel-wool-0"
+
+[[tools]]
+id = "alcohol"
+name = "Denatured alcohol"
+ref = "denatured-alcohol"
+
+[[tools]]
+id = "swabs"
+name = "Cotton swabs"
+ref = "cotton-swabs"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
+uses = ["square"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "To scale, from above: the 3/8 x 1/2 in flat bar lying flat, one blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long off its end, the saw blade in its {{process.kerf_in:.3dot}} kerf, the rest of the 12 in piece in the saw's vise; the LEFT end marked." }
@@ -367,6 +377,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Underside"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -411,6 +422,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Top face to the rough height"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -451,6 +463,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Front face"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -485,6 +498,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Rear face to the depth"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -525,6 +539,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Ends to the length; drill and tap the nine holes"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -608,7 +623,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.tap_a1_station_band_mm}}"
 feed = "hand"
 
 [[setups.operations]]
-instruction = "No #4-40 spiral-point tap in hand (it is to buy): unclamp, tag the rail AWAITING 4-40 TAP and stop here. When it comes: clamp as this setup, edge finder Y0 as before and X0 on the milled left end (`G10 L20 P1 X-.1000`), then go on."
+instruction = "No #4-40 spiral-point tap in hand: unclamp, tag the rail AWAITING 4-40 TAP and stop here. When it comes: clamp as this setup, edge finder Y0 as before and X0 on the milled left end (`G10 L20 P1 X-.1000`), then go on."
 feed = "hand"
 
 [[setups.operations]]
@@ -658,6 +673,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Top face to the height"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -706,6 +722,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr and inspect"
+uses = ["air-chamfer-steel"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished rail, front face toward the viewer: the nine taps A1-A9 at their stations from the left end and their height from the underside; the edges broken." }
@@ -742,6 +759,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Black oxide + oil: blacken with Oxpho-Blue"
+uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/finish.svg", alt = "The finished rail, every face, both ends and the nine taps swabbed with the Oxpho-Blue, then sealed with oil." }

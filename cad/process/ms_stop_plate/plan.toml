@@ -46,7 +46,7 @@
 title = "Stop plate"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "Brass sheet .040 (drawing: {{cad.material_spec}}; alloy not specified; not on record: to buy)"
+material = "Brass sheet .040 (drawing: {{cad.material_spec}}; alloy not specified)"
 stock = "Brass sheet or strip {{cad.outer_face_thickness_min_in:.3dot}}–{{cad.outer_face_thickness_max_in:.3dot}} thick as rolled; {{process.quantity:d}} blank {{process.blank_x_in:.2f}} × {{process.blank_y_in:.2f}} in sawn from it."
 shop = "../shop"
 material_key = "ms-stop-plate-brass-sheet"
@@ -62,7 +62,6 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.far_end_length_min_in:.2f}}–{{cad.far_end_length_max_in:.2f}} long (locating end to far end), {{cad.roof_edge_height_min_in:.2f}}–{{cad.roof_edge_height_max_in:.2f}} high (locating edge to roof edge), {{cad.outer_face_thickness_min_in:.3dot}}–{{cad.outer_face_thickness_max_in:.3dot}} thick as the sheet comes."],
   ["Pair", "A matched pair with MHA-MS-02: Setups 3 and 4 need that block finished by its own traveler through its Setup 11 (all but its two 2-56 taps, which its Setup 13 cuts after Setup 4 here)."],
-  ["To buy", "Setup 2: the bench vise's aluminium soft jaws; Setup 6: Birchwood Casey Brass Black, Cleaner-Degreaser and Barricade oil."],
 ]
 
 [cad]
@@ -161,7 +160,6 @@ ref = "deburring-set"
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-status = "to_order"
 
 [[tools]]
 id = "feelers"
@@ -177,7 +175,16 @@ ref = "combination-square-starrett-c11h-12"
 id = "oil"
 name = "Barricade oil"
 ref = "barricade-birchwood-casey"
-status = "to_order"
+
+[[tools]]
+id = "brass-black"
+name = "Birchwood Casey Brass Black"
+ref = "brass-black-birchwood-casey"
+
+[[tools]]
+id = "cleaner-degreaser"
+name = "Birchwood Casey Cleaner-Degreaser"
+ref = "cleaner-degreaser-birchwood-casey"
 
 [[setups]]
 machine_kind = "other"
@@ -210,6 +217,7 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "File to size; roof chamfers"
+uses = ["soft-jaws", "square"]
 machine = "Bench vise with aluminium soft jaws"
 indexing = "none"
 diagram = { file = "diagrams/file.svg", alt = "The plate's outline: the locating end and locating edge filed square first and marked, then the far end to {{cad.far_end_length_in:.2f}} and the roof edge to {{cad.roof_edge_height_in:.2f}}, and the two {{cad.roof_chamfers_size_in:.2f}} × 45° roof chamfers; the bench vise's soft jaws and the 1-2-3 block named, not drawn." }
@@ -263,6 +271,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Pair pilot with MHA-MS-02"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -329,6 +338,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Open the plate's holes"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -403,7 +413,8 @@ feed = "hand"
 
 [[setups]]
 machine_kind = "other"
-title = "Blacken (once the Brass Black is bought)"
+title = "Blacken (once the Brass Black is in hand)"
+uses = ["oil", "brass-black", "cleaner-degreaser"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/blacken.svg", alt = "The finished plate held by its edges: both faces, the edges, the chamfers and both holes blackened." }
@@ -412,7 +423,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand: all on the order list, to buy. Until then the plate stays bare, tagged AWAITING BRASS BLACK with its pair mark."
+instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand. Until then the plate stays bare, tagged AWAITING BRASS BLACK with its pair mark."
 feed = "hand"
 
 [[setups.operations]]

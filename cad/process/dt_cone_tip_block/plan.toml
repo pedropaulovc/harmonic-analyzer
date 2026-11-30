@@ -127,8 +127,6 @@ rows = [
   ["Halves", "The slit (Setup 10) splits the TOP end into the E half and the W half; the pinch hole runs through both."],
   ["Not made here", "The Ø.0620 dowel ream (drawing NOTE 1) is done at assembly (MHA-DT-00), not here."],
   ["Waits", "Setup 8 waits for H, the measured MHA-DT-05 axis height."],
-  ["To buy", "Setup 5: the #4-40 bottoming tap; Setup 10's saw mounting: the bench vise's aluminium soft jaws; Setup 11: the air chamfer tool's steel inserts and the Swiss needle files; Setup 12: #0 steel wool, alcohol and cotton swabs."],
-  ["Bought, not received", "Setups 2–6, 8 and 9: the 1/2 in carbide end mill; Setups 5, 7 and 8: the spring tap guide."],
 ]
 
 [cad]
@@ -445,7 +443,6 @@ adjuster_wrench_reach_max_mm = 198.12
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -470,7 +467,6 @@ ref = "chamfer-mill-carbide-1-4-90"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "slit-saw"
 name = "2-3/4 in × .064 HSS slitting saw, 72 teeth, 1 in hole"
@@ -487,7 +483,6 @@ ref = "jig-tap-4-40-plug"
 id = "tap-4-40-bottoming"
 name = "4-40 bottoming tap"
 ref = "tap-4-40-bottoming"
-status = "to_order"
 [[tools]]
 id = "tap-1-4-28"
 name = "1/4-28 plug tap"
@@ -533,13 +528,11 @@ ref = "air-chamfer-tool"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
-status = "to_order"
 
 [[tools]]
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-status = "to_order"
 
 [[tools]]
 id = "feelers"
@@ -550,12 +543,26 @@ ref = "feeler-gauges"
 id = "needle-files-swiss"
 name = "Swiss needle files"
 ref = "needle-files-swiss"
-status = "to_order"
 
 [[tools]]
 id = "sanding-roll"
 name = "220 sanding roll"
 ref = "sanding-roll-220"
+
+[[tools]]
+id = "steel-wool"
+name = "#0 steel wool"
+ref = "steel-wool-0"
+
+[[tools]]
+id = "alcohol"
+name = "Denatured alcohol"
+ref = "denatured-alcohol"
+
+[[tools]]
+id = "swabs"
+name = "Cotton swabs"
+ref = "cotton-swabs"
 
 [[setups]]
 machine_kind = "other"
@@ -594,6 +601,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "S to the depth"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -648,6 +656,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "E skim"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -684,6 +693,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "TOP skim"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -720,6 +730,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "SEAT to the height; the foot hole"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -861,6 +872,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "W to the width; the pinch hole"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -1019,6 +1031,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "The adjuster: drill, countersink N, tap"
+uses = ["feelers", "em-half"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -1144,6 +1157,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Countersink the adjuster at S"
+uses = ["feelers", "em-half"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -1185,6 +1199,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Saw the slit"
+uses = ["feelers", "soft-jaws", "square", "arbor", "hex-bit-5mm"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off; the 2-3/4 × .064 slitting saw on the R8 stepped saw arbor"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -1317,6 +1332,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr and inspect"
+uses = ["needle-files-swiss", "air-chamfer-steel"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished block: SEAT down, the slit from TOP into the adjuster with its two countersinks, the pinch hole through both halves, the foot hole in SEAT; the adjuster's height from SEAT read with the height gauge over a 1/4-28 screw." }
@@ -1361,6 +1377,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Black oxide + oil: blacken with Oxpho-Blue"
+uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/finish.svg", alt = "The finished block, every face, the slit and the three tapped holes swabbed with the Oxpho-Blue, then sealed with oil." }
@@ -1369,7 +1386,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut. To buy before this setup (none on record): #0 steel wool, alcohol and cotton swabs."
+instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut. Have #0 steel wool, alcohol and cotton swabs at hand."
 feed = "hand"
 
 [[setups.operations]]

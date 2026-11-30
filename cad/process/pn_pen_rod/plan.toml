@@ -42,7 +42,7 @@ title = "Pen Rod"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "{{cad.material_spec}}"
-stock = "Qty {{process.quantity:g}}. 5 x 5 mm C36000 brass key stock, DIN 6880 ({{cad.flat_x_pos_stock}}, to order), the 12 in bar; one blank {{process.blank_length_in:.2dot}} in long."
+stock = "Qty {{process.quantity:g}}. 5 x 5 mm C36000 brass key stock, DIN 6880 ({{cad.flat_x_pos_stock}}), the 12 in bar; one blank {{process.blank_length_in:.2dot}} in long."
 shop = "../shop"
 stock_refs = ["c360-square-5mm-key"]
 material_key = "lathe-c360"
@@ -59,8 +59,6 @@ title = "This job"
 rows = [
   ["Square", "The square is the bar as bought: never cut it."],
   ["Packing", "Four soft strips, one between each jaw and its flat: brass, copper or aluminium, {{process.packing_min_in:.3dot}}–{{process.packing_max_in:.3dot}} thick, no wider than {{process.packing_width_max_in:.2dot}} (so neighbouring strips never touch), about {{process.packing_length_in:.2dot}} long. For example, sawn with the junior hacksaw from the .063 brass sheet's offcut (about .80 x .50 in all), burrs filed off."],
-  ["To buy", "Setups 2 and 3: the AR's TCGT-21.51 HAL inserts; Setup 4, if the rod needs the vise: the bench vise's aluminium soft jaws."],
-  ["Bought, not received", "Setup 2: the .040 minus pin gauge."],
 ]
 
 [cad]
@@ -168,7 +166,6 @@ ref = "saw-evolution-14"
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
-status = "to_order"
 
 [[tools]]
 id = "centre-drill"
@@ -215,21 +212,25 @@ ref = "junior-hacksaw"
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-status = "to_order"
 [[tools]]
 id = "pin-gauges"
-name = "Pin gauge .040 minus (the minus set on order)"
-ref = "pin-gauges"
-status = "not_received"
+name = "Pin gauge .040 minus"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "feelers"
 name = "Feeler gauges"
 ref = "feeler-gauges"
 
+[[tools]]
+id = "gauge-blocks"
+name = "Gauge blocks"
+ref = "gauge-blocks-mitutoyo"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
+uses = ["hacksaw"]
 machine = "Evolution 14 in metal-cutting saw"
 holding = "The key stock flat on the saw bed, its long end clamped in the saw's vise, the blank free beyond the blade."
 indexing = "none"
@@ -257,6 +258,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "lathe"
 title = "Top end: face, drill and tap #0-80"
+uses = ["dead-centre", "pin-gauges", "gauge-blocks"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -349,6 +351,7 @@ instruction = "L under {{process.overall_in:.2dot}} + .02: too short to face bot
 [[setups]]
 machine_kind = "lathe"
 title = "Pivot end: face to length, turn the pivot, groove"
+uses = ["feelers"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -460,6 +463,7 @@ instruction = "Either station outside its band: the groove is off the set screw'
 [[setups]]
 machine_kind = "other"
 title = "Bench: deburr, check, oil"
+uses = ["soft-jaws"]
 machine = "Bench"
 holding = "In the hand; the bench vise with aluminium soft jaws on the flats if needed."
 indexing = "none"

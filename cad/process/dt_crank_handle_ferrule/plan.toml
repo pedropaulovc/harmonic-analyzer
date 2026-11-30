@@ -15,7 +15,7 @@ title = "Crank Handle Ferrule"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "C36000 free-machining brass rod, 9/16 in"
-stock = "Lot: {{process.quantity:d}} ferrule. Ø{{process.stock_dia_in:.4dot}} rod, a piece {{process.bar_length_in:g}}–3 in long (to order, not on hand; longer rod is sawn to that first, never chucked whole); the ferrule takes {{cad.pitch_in:.2dot}} in of it, and a 3 in piece makes a second if the first is scrapped."
+stock = "Lot: {{process.quantity:d}} ferrule. Ø{{process.stock_dia_in:.4dot}} rod, a piece {{process.bar_length_in:g}}–3 in long (longer rod is sawn to that first, never chucked whole); the ferrule takes {{cad.pitch_in:.2dot}} in of it, and a 3 in piece makes a second if the first is scrapped."
 shop = "../shop"
 stock_refs = ["c360-round-9-16"]
 material_key = "lathe-c360"
@@ -24,12 +24,6 @@ turning_material = "brass"
 # The shop's standing page carries what every traveler shares (units, lathe
 # speeds, coolant); nothing else in the old note was only this ferrule's.
 standing = true
-
-[[notes]]
-title = "This job"
-rows = [
-  ["To buy", "Setup 1: the AR's TCGT-21.51 HAL inserts."],
-]
 
 [cad]
 file = "../../out/features/dt_crank_handle_ferrule/features.toml"
@@ -59,7 +53,6 @@ jaw_clearance_in = 0.1
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
-status = "to_order"
 
 [[tools]]
 id = "centre"

@@ -113,8 +113,6 @@ standing = true
 title = "This job"
 rows = [
   ["Edges", "The two long edges are the bar's, as supplied: no cut touches them."],
-  ["To buy", "Setup 1: the bar and the 48 in steel rule; Setup 2: the 3/8 in 82° countersink; Setup 3's straightening (if face A rocks): the bench vise's aluminium soft jaws; Setup 4: the air chamfer tool's steel inserts."],
-  ["Bought, not received", "Setup 2: the .4385 reamer; Setups 2–4: the Class ZZ minus pin-gauge set."],
 ]
 
 [cad]
@@ -335,12 +333,10 @@ ref = "drill-27-64"
 id = "reamer"
 name = ".4385 over/under set reamer"
 ref = "reamer-4385"
-status = "not_received"
 [[tools]]
 id = "sink"
 name = "3/8 in 82° countersink"
 ref = "riser-countersink"
-status = "to_order"
 [[tools]]
 id = "hand-countersink"
 name = "RD16.5 RotoDrive 90° countersink, deburring set (Noga SP1007)"
@@ -364,11 +360,10 @@ ref = "feeler-gauges"
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges, Class ZZ minus, .061-.500 set"
-ref = "pin-gauges"  # A1-pin-set-061-500-combined
-status = "not_received"
+ref = "pin-gauges-minus"  # A1-pin-set-061-500-combined
 # Traveler review 2026-11-25 on #3569: the row names the whole set to buy
 # and the three pins this traveler uses, with no slug and no plus pair.
-description = "The whole .061-.500 set is bought; this traveler uses three of its pins, each miked before use: the .250 at the countersinks' rim and the .450 at K's chamfer, read with the calipers' depth rod, and the .438 stood in K as the plug the calipers read from"
+description = "This traveler uses three pins of the .061-.500 set, each miked before use: the .250 at the countersinks' rim and the .450 at K's chamfer, read with the calipers' depth rod, and the .438 stood in K as the plug the calipers read from"
 [[tools]]
 id = "tape"
 name = "ScotchBlue 2090 blue painter's tape, 1.41 in"
@@ -393,18 +388,15 @@ ref = "air-chamfer-tool"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
-status = "to_order"
 
 [[tools]]
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-status = "to_order"
 [[tools]]
 id = "steel-rule-48"
 name = "48 in steel rule"
 ref = "steel-rule-48"
-status = "to_order"
 
 [[setups]]
 machine_kind = "other"
@@ -453,6 +445,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bonded on the spoil block: thickness, holes, countersinks, outline"
+uses = ["feeler-gauges", "tape", "ca-glue", "ca-accelerator"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -637,7 +630,7 @@ milling_cuts = [
 instruction = "Still bonded: the .250 pin standing in each countersink, the calipers' depth rod from the rear face beside it to the pin's top, less the pin's miked length, is where the pin's end sits."
 inspection = "The pin's end {{process.sink_pin_depth_min_mm:in.4dot}}–{{process.sink_pin_depth_max_mm:in.4dot}} below the rear face (rim Ø{{cad.screw_hole_1_csk_dia_min_in:.3dot}}–{{cad.screw_hole_1_csk_dia_max_in:.3dot}})."
 gauge_checks = [
-  { gauge = "pin-gauges", band_mm = "{{cad.screw_hole_1_csk_dia_band_mm}}" },
+  { gauge = "pin-gauges-minus", band_mm = "{{cad.screw_hole_1_csk_dia_band_mm}}" },
   { gauge = "calipers", band_mm = ["{{process.sink_pin_depth_min_mm}}", "{{process.sink_pin_depth_max_mm}}"] },
 ]
 feed = "hand"
@@ -690,6 +683,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Free the plate"
+uses = ["soft-jaws", "deburr", "pin-gauges"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/free.svg", alt = "The plate on the spoil block after pd-transgear-arm-plate-03-outline: its outline cut through into the block, the waste gone; a thin blade worked under the block's tape from the C edge along the plate's length." }
@@ -761,6 +755,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr, inspect, oil"
+uses = ["feeler-gauges", "deburr", "air-chamfer-steel", "pin-gauges"]
 machine = "Bench, surface plate"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished plate face A up: K with its chamfer, the two screw holes (countersunk on the far face), the end round, the tapers, the top edge; the side-edge and round distances from the .438 pin in K; the screw holes' distances from K." }

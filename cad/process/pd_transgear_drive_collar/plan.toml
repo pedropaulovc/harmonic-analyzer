@@ -84,7 +84,6 @@ title = "This job"
 rows = [
   ["Left long", "The body and the pilot leave this traveler long (supply {{cad.rear_face_supply_length_min_mm:in.3dot}} and {{cad.pilot_face_supply_length_min_mm:in.3dot}} MIN): MHA-PD-00 faces both to fit."],
   ["Gauges", "The reamed holes' gauges are their own pins (2 MHA-PD-VN-54 dowels, 1 MHA-PD-VN-70 pin): have them at the mill."],
-  ["To buy", "Setup 1: the AR's TCGT-21.51 HAL inserts; Setups 1 and 3: the .061, .093, .191 and .195 pin gauges; Setup 2: the .0930 reamer and the .0615 reamer; Setup 3's bore clearing: the bench vise's aluminium soft jaws."],
 ]
 
 [cad]
@@ -199,7 +198,6 @@ ream_feed_per_min_mm = 35.56
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
-status = "to_order"
 
 [[tools]]
 id = "centre"
@@ -230,7 +228,6 @@ ref = "jig-drill-43"
 id = "reamer-0930"
 name = ".0930 chucking reamer"
 ref = "reamer-0930"
-status = "to_order"
 
 [[tools]]
 id = "drill-53"
@@ -241,13 +238,11 @@ ref = "drill-53"
 id = "reamer-0615"
 name = ".0615 chucking reamer"
 ref = "reamer-0615"
-status = "to_order"
 
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges, .001 steps: the bore's .191 and .195, the .093 and the .061"
 ref = "pin-gauges"
-status = "to_order"
 
 [[tools]]
 id = "files"
@@ -263,7 +258,6 @@ ref = "arbor-press"
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-status = "to_order"
 
 [[tools]]
 id = "feelers"
@@ -393,6 +387,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Drill and ream the dowel and flat-pin holes"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -490,6 +485,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bench: deburr, clear the bore, check the flat pin's centre and floor, press the flat pin, oil"
+uses = ["soft-jaws"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"

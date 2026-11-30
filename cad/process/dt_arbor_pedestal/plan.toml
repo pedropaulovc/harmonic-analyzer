@@ -96,8 +96,6 @@ rows = [
   ["Finished", "{{cad.east_side_width_min_in:.3dot}}–{{cad.east_side_width_max_in:.3dot}} wide at the foot (W to E), {{cad.near_end_depth_min_in:.3dot}}–{{cad.near_end_depth_max_in:.3dot}} deep (the far face to the near end), the strap {{cad.strap_outer_face_depth_min_in:.3dot}}–{{cad.strap_outer_face_depth_max_in:.3dot}} thick; the bore {{cad.arbor_bore_height_min_in:.3dot}}–{{cad.arbor_bore_height_max_in:.3dot}} above the seat."],
   ["Two blanks", "Both blanks go through each mill setup before the next: after the first, clamp the second as the Holding says, pick up again the zeros below, then run the file and its checks."],
   ["Second blank's zeros", "Every zero taken on the part: each setup's X0, Setup 4's Z0 on the sawn top, Setup 8's X0, Y0 and Z0. The fixed jaw's Y0 and a stack or parallel Z0 stand."],
-  ["To buy", "Setup 9: Rust-Oleum Stops Rust Clean Metal Primer 7780830 and the air chamfer tool's steel inserts."],
-  ["Bought, not received", "Setups 2–8: the 1/2 in carbide end mill; Setup 6: the spring tap guide."],
 ]
 
 [cad]
@@ -359,7 +357,6 @@ tap_wrench_reach_max_mm = 177.038
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -380,7 +377,6 @@ ref = "jig-drill-43"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 # dt-arbor-pedestal-07-pad's cutter (T7): the shop's 1/2 in HSS 2-flute at
 # its 6061 slot setting, since each pad level opens with a full-width pass.
 [[tools]]
@@ -416,7 +412,6 @@ ref = "air-chamfer-tool"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
-status = "to_order"
 [[tools]]
 id = "deburr"
 name = "Deburring scraper set"
@@ -425,6 +420,16 @@ ref = "deburring-set"
 id = "square"
 name = "12 in combination square"
 ref = "combination-square-starrett-c11h-12"
+
+[[tools]]
+id = "primer"
+name = "Rust-Oleum Clean Metal Primer 7780830"
+ref = "rust-oleum-clean-metal-primer"
+
+[[tools]]
+id = "enamel"
+name = "Rust-Oleum Flat Black 376855 enamel"
+ref = "black-alkyd-enamel"
 
 [[setups]]
 machine_kind = "other"
@@ -485,6 +490,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Face E to the width"
+uses = ["feeler"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -525,6 +531,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Near end to the depth"
+uses = ["feeler"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -565,6 +572,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Seat; hold-down hole from the seat"
+uses = ["feeler"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -632,6 +640,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "The step to the strap; the arbor bore"
+uses = ["feeler"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -726,6 +735,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Top end; apex hole: drill and tap 4-40 into the bore"
+uses = ["feeler", "square"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -825,6 +835,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "The strap pad: measure the gap, face the pad to it"
+uses = ["feeler", "files", "em-half"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -903,6 +914,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Far face to the depth; flanks and crown"
+uses = ["feeler"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -986,6 +998,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr, inspect, black enamel"
+uses = ["deburr", "primer", "enamel", "air-chamfer-steel", "files"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished pedestal from the front and the side: the seat, the foot top, the tapered flanks and the crown about the bore, the apex hole into the bore, the hold-down hole through the foot, and where each is measured from." }

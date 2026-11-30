@@ -41,7 +41,7 @@ material_key = "mill-17-7-ph-c"
 # prechips' milling-material row nearest the strip (it computes no force for
 # a drilled hole); the speeds are the shop setting's.
 milling_material = "stainless_304"
-stock = "Qty {{process.quantity:g}}. 17-7 PH stainless shim stock, full hard, .015 x 6 x 50 in roll (McMaster-Carr 2325K19; to order, not on hand): one {{process.blank_width_in:.2dot}} x {{process.blank_length_in:.2dot}} in piece off a corner of the roll, its length along the roll's length. The rest of the roll replaces a piece that fails a check."
+stock = "Qty {{process.quantity:g}}. 17-7 PH stainless shim stock, full hard, .015 x 6 x 50 in roll (McMaster-Carr 2325K19): one {{process.blank_width_in:.2dot}} x {{process.blank_length_in:.2dot}} in piece off a corner of the roll, its length along the roll's length. The rest of the roll replaces a piece that fails a check."
 shop = "../shop"
 stock_refs = ["ss177-c-roll-015x6"]
 
@@ -49,13 +49,6 @@ stock_refs = ["ss177-c-roll-015x6"]
 # homing, speeds, Feed Hold, tool changes); the Holdings and the template
 # print the rest. This job keeps what is bought or made ahead.
 standing = true
-
-[[notes]]
-title = "This job"
-rows = [
-  ["To buy", "Setup 1: the 17-7 PH roll (McMaster-Carr 2325K19); Setup 3: the pin gauges."],
-  ["To make", "Setup 2: the spoil plate (shop-made) and the drill cover (shop-made)."],
-]
 
 [cad]
 file = "../../out/features/dt_pinion_spring/features.toml"
@@ -226,14 +219,12 @@ ref = "jig-files"
 id = "plate"
 name = "Spoil plate"
 ref = "sheet-spoil-plate"
-status = "to_make"
 description = "Spoil plate 6 x 5 x 1/2 in 6061, made beforehand: a 5 in length sawn off the owned 1/2 x 6 in bar, sawn ends deburred, top as supplied"
 
 [[tools]]
 id = "cover"
 name = "Drill cover"
 ref = "dt-pinion-spring-drill-cover"
-status = "to_make"
 description = "A 1 in length of the owned 1/2 x 3/4 in 6061 bar, made beforehand, sawn ends deburred"
 
 [[tools]]
@@ -288,11 +279,11 @@ ref = "protractor"
 id = "pin-gauges"
 name = "Pin gauges (Class ZZ set)"
 ref = "pin-gauges"
-status = "to_order"
 
 [[setups]]
 machine_kind = "other"
 title = "Bench: check the strip, saw the piece"
+uses = ["plate"]
 machine = "Bench vise"
 indexing = "none"
 holding = "The roll's corner flat between two scrap wood blocks in the bench vise, the cut line just clear of the blocks' top edges."
@@ -329,6 +320,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "CNC mill: bond the piece and its cover; drill the #30 hole"
+uses = ["feelers", "plate", "cover", "accelerator"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -460,6 +452,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bench: free the piece; file the outline from the hole"
+uses = ["feelers", "cover"]
 machine = "Bench vise"
 indexing = "none"
 holding = "The piece on edge between two scrap wood blocks in the bench vise, the line being sawn or the edge being filed just above the blocks."

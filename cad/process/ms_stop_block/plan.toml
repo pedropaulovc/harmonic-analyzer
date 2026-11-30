@@ -74,8 +74,6 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.far_end_length_min_in:.3dot}}–{{cad.far_end_length_max_in:.3dot}} long (locating end to far end), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (locating edge to top face), ({{cad.envelope_z_in:.2dot}}) deep (mating face to back face)."],
-  ["To buy", "Setup 6: the pin-gauge set; Setup 15: Birchwood Casey Brass Black, Cleaner-Degreaser and Barricade oil."],
-  ["Bought, not received", "Setups 2–5 and 7–9: the 1/2 in carbide end mill; Setups 10 and 13: the spring tap guide."],
 ]
 
 [cad]
@@ -257,7 +255,6 @@ tap_wrench_reach_max_mm = 195.32
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "em-eighth"
 name = "1/8 in carbide end mill"
@@ -278,7 +275,6 @@ ref = "jig-drill-43"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "tap-4-40"
 name = "4-40 plug tap"
@@ -295,7 +291,6 @@ ref = "tap-2-56-bottoming"
 id = "pins"
 name = "Pin gauges .011-.500"
 ref = "pin-gauges"
-status = "to_order"
 [[tools]]
 id = "saw"
 name = "Evolution miter saw"
@@ -329,7 +324,16 @@ ref = "gauge-blocks-mitutoyo"
 id = "oil"
 name = "Barricade oil"
 ref = "barricade-birchwood-casey"
-status = "to_order"
+
+[[tools]]
+id = "brass-black"
+name = "Birchwood Casey Brass Black"
+ref = "brass-black-birchwood-casey"
+
+[[tools]]
+id = "cleaner-degreaser"
+name = "Birchwood Casey Cleaner-Degreaser"
+ref = "cleaner-degreaser-birchwood-casey"
 
 [[setups]]
 machine_kind = "other"
@@ -362,6 +366,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Back face skim"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -396,6 +401,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Mating face to the depth"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -435,6 +441,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Locating edge skim"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -468,6 +475,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Top face to the height"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -506,6 +514,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Rebate"
+uses = ["feelers", "gauge-blocks"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -569,6 +578,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Locating end and its roof chamfer"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -617,6 +627,7 @@ diagram = { file = "diagrams/chamfer-locating.svg", alt = "From the front: the 9
 [[setups]]
 machine_kind = "other"
 title = "Far end to the length"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -656,6 +667,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.far_end_length_band_mm
 [[setups]]
 machine_kind = "other"
 title = "Far end's roof chamfer"
+uses = ["feelers", "em-half"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -692,6 +704,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Thumb hole: drill and tap"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -940,7 +953,8 @@ feed = "hand"
 
 [[setups]]
 machine_kind = "other"
-title = "Blacken (once the Brass Black is bought)"
+title = "Blacken (once the Brass Black is in hand)"
+uses = ["oil", "brass-black", "cleaner-degreaser"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/surfaces.svg", alt = "The finished block, every surface to be blackened: the six faces, the rebate, the chamfers and the tapped holes." }
@@ -949,7 +963,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand: all to buy before starting. Until then the block stays bare, tagged AWAITING BRASS BLACK."
+instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand. Until then the block stays bare, tagged AWAITING BRASS BLACK."
 feed = "hand"
 
 [[setups.operations]]

@@ -103,8 +103,6 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.right_edge_width_min_in:.2f}}–{{cad.right_edge_width_max_in:.2f}} long, {{cad.top_edge_height_min_in:.2f}}–{{cad.top_edge_height_max_in:.2f}} high, {{cad.back_face_thickness_min_in:.3dot}}–{{cad.back_face_thickness_max_in:.3dot}} thick."],
-  ["To buy", "Setup 7: the B1 guide bore's plus and minus pin gauges; Setup 8: Birchwood Casey Brass Black, Cleaner-Degreaser and Barricade oil."],
-  ["Bought, not received", "Setups 2–6: the 1/2 in carbide end mill; Setup 6: the spring tap guide."],
 ]
 
 [cad]
@@ -342,7 +340,6 @@ tap_stack_max_mm = 231.775
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "spot"
 name = "#1 carbide centre drill, 60°"
@@ -363,7 +360,6 @@ ref = "endmill-carbide-3fl-1-4"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "tap-2-56"
 name = "#2-56 plug tap"
@@ -385,7 +381,6 @@ id = "pin-gauges"
 name = "Pin gauges {{cad.guide_b1_dia_min_in:.3dot}} plus, {{cad.guide_b1_dia_max_in:.3dot}} minus"
 ref = "pin-gauges"  # A1-pin-set-061-500-combined and its plus set
 description = "Class ZZ pin gauges: the {{cad.guide_b1_dia_min_in:.3dot}} plus pin (GO) and the {{cad.guide_b1_dia_max_in:.3dot}} minus pin (NO-GO)"
-status = "to_order"
 [[tools]]
 id = "tape"
 name = "ScotchBlue 2090 blue painter's tape, 1.41 in"
@@ -421,11 +416,21 @@ ref = "sanding-roll-220"
 id = "oil"
 name = "Barricade oil"
 ref = "barricade-birchwood-casey"
-status = "to_order"
+
+[[tools]]
+id = "brass-black"
+name = "Birchwood Casey Brass Black"
+ref = "brass-black-birchwood-casey"
+
+[[tools]]
+id = "cleaner-degreaser"
+name = "Birchwood Casey Cleaner-Degreaser"
+ref = "cleaner-degreaser-birchwood-casey"
 
 [[setups]]
 machine_kind = "other"
 title = "Check the blank"
+uses = ["square"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/blank.svg", alt = "The 1/4 × 6 × 11 in brass blank, {{process.blank_length_in:g}} by {{process.blank_width_in:g}} in: one long edge marked FRONT with an arrow to face B; the platen's outline, cut in Setup 6, as a thin line centred in it." }
@@ -458,6 +463,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Fixture bar on the table"
+uses = ["feeler-gauges", "square"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -522,6 +528,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bond B up; first cut"
+uses = ["feeler-gauges", "square", "ca-accelerator"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -617,6 +624,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bond P up; second cut"
+uses = ["feeler-gauges", "ca-glue"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -661,6 +669,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bond B up; third cut"
+uses = ["feeler-gauges", "ca-glue"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -711,6 +720,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bond P up; thickness, edges, holes, counterbores, taps"
+uses = ["feeler-gauges", "square", "ca-accelerator"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -902,6 +912,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Free, deburr, inspect"
+uses = ["feeler-gauges"]
 machine = "PM-30MV table, spindle off (free the platen; the bar stays clamped), then bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished platen seen on its back face, as drawn: sockets A1–A4, guide holes B1–B10 with their counterbores on the far side; the length, the height, B1's station and height from the left and bottom edges." }
@@ -961,7 +972,8 @@ feed = "hand"
 
 [[setups]]
 machine_kind = "other"
-title = "Blacken (once the Brass Black is bought)"
+title = "Blacken (once the Brass Black is in hand)"
+uses = ["sanding-roll", "oil", "brass-black", "cleaner-degreaser"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/finish.svg", alt = "The finished platen, every surface to be blackened: both faces, the four edges, the fourteen holes and the ten counterbores." }
@@ -970,7 +982,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}. Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand: all to buy, none on record. Until then the platen stays bare, tagged AWAITING BRASS BLACK."
+instruction = "The drawing's finish: {{cad.finish}}. Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand. Until then the platen stays bare, tagged AWAITING BRASS BLACK."
 feed = "hand"
 
 [[setups.operations]]

@@ -69,8 +69,6 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "Finished {{cad.broad_face_b_thickness_min_in:.3dot}}–{{cad.broad_face_b_thickness_max_in:.3dot}} thick (face A to face B)."],
-  ["To buy", "Setups 1, 4 and 5: the Class ZZ .157 plus and .160 minus pins; Setup 5: the air chamfer tool's steel inserts."],
-  ["Bought, not received", "Setup 2: the 1/2 in carbide end mill and the .2510 reamer."],
 ]
 
 [cad]
@@ -246,7 +244,6 @@ centre_drill_oal_mm = 31.75
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "spot"
 name = "Trade-size 1 carbide centre drill"
@@ -263,7 +260,6 @@ ref = "block-drill-5-16"
 id = "reamer-2510"
 name = ".2510 reamer"
 ref = "reamer-2510"
-status = "not_received"
 [[tools]]
 id = "em-eighth"
 name = "1/8 in carbide end mill"
@@ -288,7 +284,6 @@ ref = "feeler-gauges"
 id = "pins-1570"
 name = "Class ZZ pins: .157 plus (GO) and .160 minus (NO-GO)"
 ref = "zz-pins-1570-1600"
-status = "to_order"
 
 [[tools]]
 id = "air-chamfer"
@@ -298,11 +293,11 @@ ref = "air-chamfer-tool"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
-status = "to_order"
 
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
+uses = ["pins-1570"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "Op 10, to scale: one blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} marked off the 3/8 x 1-1/4 flat, face A down, sawn with the kerf on the bar's side: both straps end to end." }
@@ -353,6 +348,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Face B, both straps' bores and outlines"
+uses = ["feeler-gauges"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -521,6 +517,7 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "Follower seat, on edge"
+uses = ["feeler-gauges"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -598,6 +595,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr, inspect, oil"
+uses = ["air-chamfer-steel", "pins-1570"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "To scale: the finished strap, face A view: the reamed pivot bore and the 5/16 arbor bore {{cad.arbor_bore_center_distance_in:.2dot}} apart, the round ends; seat flank view: the follower seat {{cad.follower_seat_station_in:.3dot}} from face A and {{cad.follower_seat_height_in:.3dot}} from the pivot bore's axis. No cross hole: it is match-drilled at assembly." }

@@ -60,14 +60,6 @@ turning_material = "steel_o1"
 # supplied") and the bench op ("leave the shank's O.D. ... untouched").
 standing = true
 
-[[notes]]
-title = "This job"
-rows = [
-  ["To buy", "Setups 2 and 3: the AR's TCMT-21.51 HFP inserts."],
-  ["Bought, not received", "Setup 2: the radius gauges (Haas 09-0241)."],
-  ["To make", "Setup 2: the .020 grooving tool (shop-made)."],
-]
-
 [cad]
 file = "../../out/features/mg_wheel_axle/features.toml"
 adapter = "turned_shaft"
@@ -136,7 +128,6 @@ ref = "saw-evolution-14"
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcmt-hfp"
-status = "to_order"
 
 [[tools]]
 id = "centre-drill"
@@ -147,7 +138,6 @@ ref = "centre-drills-carbide-60"
 id = "radius"
 name = "Haas Tooling 09-0241 radius gauges"
 ref = "radius-gauges"
-status = "not_received"
 
 [[tools]]
 id = "die"
@@ -163,7 +153,6 @@ ref = "die-stock-13-16"
 id = "groove"
 name = "Grooving tool, .020 wide"
 ref = "grooving-tool-020"
-status = "to_make"
 
 [[tools]]
 id = "file"
@@ -204,6 +193,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "lathe"
 title = "Tip end: thread blank on the centre, dome, thread, relief"
+uses = ["dead-centre", "die-stock"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"

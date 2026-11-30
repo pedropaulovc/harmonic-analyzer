@@ -40,7 +40,7 @@ revision = "{{cad.revision}}"
 material = "C26000 cartridge brass, half hard (H02), .020 sheet"
 material_key = "c260-h02"
 milling_material = "brass"
-stock = "Qty {{process.quantity:g}}. C26000 H02 brass sheet, .020 x 12 x 12 in (to order, not on hand); the comb takes one {{process.blank_length_in:.2dot}} x {{process.blank_width_in:.2dot}} in blank snipped from a corner."
+stock = "Qty {{process.quantity:g}}. C26000 H02 brass sheet, .020 x 12 x 12 in; the comb takes one {{process.blank_length_in:.2dot}} x {{process.blank_width_in:.2dot}} in blank snipped from a corner."
 shop = "../shop"
 stock_refs = ["c260-h02-sheet-020-12x12"]
 
@@ -225,6 +225,7 @@ ref = "feeler-gauges"
 [[setups]]
 machine_kind = "other"
 title = "Bench: check the sheet, snip the blank"
+uses = ["plate"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"
@@ -261,6 +262,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "CNC mill: bond the blank to the spoil plate; cut the comb out"
+uses = ["feelers", "plate", "accelerator"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -388,6 +390,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bench: free the comb, deburr, inspect"
+uses = ["feelers"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished comb: the U's length and height, the spring arm's width and grip span under the seat line, the slot's length to its full R, and the four blade starts from the open end and depths under the seat line with the last level's end." }

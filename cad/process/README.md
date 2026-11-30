@@ -321,9 +321,24 @@ written without it):
 
 Every inventory stock key a plan's `stock_refs` names also has a
 `[stock.<key>]` record here, `description` only, because prechips checks each
-plan's `stock_refs` against its shop. The stock's ownership `status` stays in
-the inventory (`cad/config/shop-equipment/stock-*.toml`), so an enrolled
-traveler prints no stock mark.
+plan's `stock_refs` against its shop.
+
+Availability is derived, never written. `standing.toml`'s `[sheet] inventory`
+names `cad/config/shop-equipment`, which prechips merges by section, refusing a
+record key found in two files (as `_shop_equipment.load()` does), and reads for
+every status: a stock record's from `[stock.<key>]`, a tool's, gauge's,
+holder's or insert's from the one other section holding its key. No plan tool
+and no record here carries a `status`; prechips refuses one. Each setup's
+usage comes from the plan: an operation's `tool` (an indexable tool's holder
+and insert with it), the gauges its `gauge_checks` read, the stock (Setup 1),
+and `uses = ["<tool id>", ...]` on a setup or operation for a tool only its
+text names (soft jaws, a pin read by hand, blackening supplies). prechips
+appends "To buy", "Bought, not received" and "To make" rows to the sheet's
+"This job" notes, items grouped by the setups using them, and refuses a plan
+that writes one of those rows itself, a used item without an inventory status,
+and a plan tool no setup uses. Every `prechips:<stem>` render also checks that
+`prechips availability` agrees with `stock_bom.plan_availability`, the stock
+list's reading of the same plan and inventory.
 
 The `[limits]` table carries the three `vise_holding` limits: grip at least
 `vise_grip_min_mm` 6 mm (Pedro's house choice) and `vise_grip_fraction_min`
@@ -334,7 +349,8 @@ one-third of the half jaw width (Pedro's house rule). Each is cited beside it.
 Facts prechips has no field for, but which CAD specs and tests read, live in
 the TOML files under [`cad/config/shop-equipment/`](../config/shop-equipment/),
 split by topic and read only through `cad/scripts/_shop_equipment.py`, whose
-`load()` merges them by section and refuses a record key found in two files.
+`load()` merges them by section and refuses a record key found in two files,
+and by prechips for statuses alone (above), under the same rules.
 Ownership is one `status`: `on_hand`, `not_received` (bought, not in the
 shop), `to_order` or `to_make`; a record without one reads `unrecorded` in
 every reader, and a shop directory record holds no ownership. A record the shop

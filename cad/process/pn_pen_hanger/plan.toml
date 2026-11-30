@@ -101,8 +101,6 @@ rows = [
   ["Faces", "The strap's back (the drawing's back, away from the plates) and front (the plates' side); every face is the bar's as supplied."],
   ["Words", "The spoil plate is the aluminium plate the blanks lie on (Z0 in Setups 2-3); a frame is what is left of a blank round its part."],
   ["The mill", "The mill stays tied up from Setup 5 to the end of Setup 6 (the 24 h cure)."],
-  ["To buy", "Setup 4: the air chamfer tool's steel inserts; Setup 5: the degreaser; Setup 8: #0 steel wool, alcohol and cotton swabs."],
-  ["To make", "Setups 7 and 8: the pen rod MHA-PN-04 (the slots are tried on it)."],
 ]
 
 [cad]
@@ -318,7 +316,6 @@ ref = "air-chamfer-tool"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
-status = "to_order"
 
 [[tools]]
 id = "stone"
@@ -329,6 +326,31 @@ ref = "sharpening-stone-two-grit"
 id = "sanding-roll"
 name = "220 grit sanding roll"
 ref = "sanding-roll-220"
+
+[[tools]]
+id = "steel-wool"
+name = "#0 steel wool"
+ref = "steel-wool-0"
+
+[[tools]]
+id = "alcohol"
+name = "Denatured alcohol"
+ref = "denatured-alcohol"
+
+[[tools]]
+id = "swabs"
+name = "Cotton swabs"
+ref = "cotton-swabs"
+
+[[tools]]
+id = "cleaner-degreaser"
+name = "Birchwood Casey Cleaner-Degreaser"
+ref = "cleaner-degreaser-birchwood-casey"
+
+[[tools]]
+id = "pen-rod"
+name = "Pen rod MHA-PN-04, the slots tried on it"
+ref = "pn-pen-rod-try-rod"
 
 [[setups]]
 machine_kind = "other"
@@ -372,6 +394,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = [34.29, 35.56] }]
 [[setups]]
 machine_kind = "other"
 title = "Strap: screw hole and outline on tabs"
+uses = ["stone", "feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -493,6 +516,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Break out, deburr and inspect"
+uses = ["hacksaw", "air-chamfer-steel"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/loose.svg", alt = "The strap off its frame, back face up, with its screw hole near the top end, and the two loose plates, each with its bond end marked B; the widths and lengths the calipers read." }
@@ -539,6 +563,7 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "Bond the plates (Loctite 638), 24 h cure in the vise"
+uses = ["feelers", "gauge-blocks", "cleaner-degreaser"]
 machine = "PM-30MV vise, swivel off (no spindle)"
 indexing = "none"
 holding = "The vise bare (no parallels on the bed). The strap FRONT up on the support 1-2-3 block, its foot to the left, its outer foot corner against the fixed jaw, a screw jack under its free end. The 1.000 gauge block on the fixed jaw, against the strap's foot end and the lower plate's outer face. The two plates on their B ends on the strap's front, their outer sides against the fixed jaw, the gauge-block stack between them. The packing 1-2-3 block on the strap's front against both plates' inner sides; the moving jaw closes on it."
@@ -598,6 +623,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Slots: both in line, after the cure"
+uses = ["feelers", "gauge-blocks"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -646,6 +672,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr and inspect the slots and the bond"
+uses = ["pen-rod"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished hanger: the strap, its screw hole, the two plates standing from its front with their slots in line." }
@@ -694,6 +721,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Black oxide: blacken with Oxpho-Blue"
+uses = ["sanding-roll", "steel-wool", "alcohol", "swabs", "pen-rod"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished hanger, as inspected, to be blackened all over: the strap, the plates, the slots and the screw hole." }

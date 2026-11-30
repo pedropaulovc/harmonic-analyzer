@@ -87,8 +87,6 @@ rows = [
   ["Finished", "{{cad.far_end_length_min_in:.1f}}–{{cad.far_end_length_max_in:.1f}} long (END A to the far end), {{cad.bottom_face_height_min_in:.3dot}}–{{cad.bottom_face_height_max_in:.3dot}} high (top face to bottom face), {{cad.back_face_depth_min_in:.3dot}}–{{cad.back_face_depth_max_in:.3dot}} thick (the bar's 3/8 as supplied)."],
   ["Slide faces", "Two slide faces, {{cad.front_face_finish_ra_uin:d}} µin Ra: the top face T, milled here, and the front face F, the bar's cold-finished skin, never cut: keep F off chips and grit."],
   ["Not made here", "The 2X #4-40 UNC tapped holes (the drawing: spotted through MHA-PD-14 at assembly)."],
-  ["To buy", "Setup 1: the 3/8 x 1 in bar; Setups 3–6: the pin-gauge set; Setup 6: the air chamfer tool's steel inserts."],
-  ["Bought, not received", "Setups 2 and 3: the 1/2 in carbide end mill; Setup 5: the spring tap guide."],
 ]
 
 [cad]
@@ -316,7 +314,6 @@ tap_wrench_reach_max_mm = 199.898
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -349,7 +346,6 @@ ref = "endmill-carbide-3fl-1-8"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "tap-8-32"
 name = "8-32 plug tap"
@@ -370,7 +366,6 @@ ref = "deburring-set"
 id = "pin-gauges"
 name = "Pin gauges .011-.500"
 ref = "pin-gauges"
-status = "to_order"
 
 [[tools]]
 id = "air-chamfer"
@@ -380,7 +375,6 @@ ref = "air-chamfer-tool"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
-status = "to_order"
 [[tools]]
 id = "feelers"
 name = "Feeler gauges"
@@ -393,6 +387,7 @@ ref = "combination-square-starrett-c11h-12"
 [[setups]]
 machine_kind = "other"
 title = "Gate the bar; saw the blank"
+uses = ["feelers", "square", "files"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "To scale, from above: the 3/8 x 1 in flat bar lying on a 1 in face in the saw's vise, one blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} in long off its end, the saw blade in its kerf (the kerf drawn schematic); the rest of the bar in the vise." }
@@ -436,6 +431,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Top face T, on edge"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -481,6 +477,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "END A; clamp holes 1 and 2; the pivot hole"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -609,6 +606,7 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "The two clamp slots"
+uses = ["feelers", "files"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -679,6 +677,7 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "The pivot hole: back countersink and 8-32 thread"
+uses = ["feelers", "square", "pin-gauges"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -750,6 +749,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr and inspect"
+uses = ["files", "air-chamfer-steel", "pin-gauges"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished bar, front face toward the viewer, END A at the right: clamp holes 1 and 2 and the two clamp slots on one row below the top face, counterbored from the front; the tapped pivot hole; the edges broken." }

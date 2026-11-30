@@ -62,12 +62,6 @@ turning_material = "steel_1018"
 # written on this sheet, so nothing else in the old note was only this screw's.
 standing = true
 
-[[notes]]
-title = "This job"
-rows = [
-  ["To buy", "Setup 3: the AR's TCMT-21.51 HFP inserts; Setup 4: the bench vise's aluminium soft jaws and the pin gauges."],
-]
-
 [cad]
 file = "../../out/features/dt_crank_handle_pivot_screw/features.toml"
 adapter = "drilled_block"
@@ -175,7 +169,6 @@ ref = "saw-evolution-14"
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcmt-hfp"
-status = "to_order"
 
 [[tools]]
 id = "centre-drill"
@@ -217,12 +210,10 @@ ref = "jig-files"
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-status = "to_order"
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges (Class ZZ set)"
 ref = "pin-gauges"
-status = "to_order"
 
 [[tools]]
 id = "feelers"
@@ -272,6 +263,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "lathe"
 title = "Lathe: turn the screw on the centre, thread, relief, part off"
+uses = ["feelers", "dead-centre", "die-stock"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -502,6 +494,7 @@ cut_diameter_mm = "{{process.head_aim_dia_mm}}"
 [[setups]]
 machine_kind = "other"
 title = "Bench: the head face, slot, deburr, oil"
+uses = ["soft-jaws"]
 machine = "Bench"
 holding = "The bench vise with aluminium soft jaws, the shoulder next to the head gripped over a paper wrap, the head up just clear of the jaws. For the tip chamfer, turned over: the shoulder next to the seat gripped the same way, the thread up."
 indexing = "none"

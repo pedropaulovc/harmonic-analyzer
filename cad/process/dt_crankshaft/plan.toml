@@ -100,10 +100,6 @@ rows = [
   ["DRO", "Lathe cross-slide DRO in inch diameter mode for Setups 2–6 (Setup 7 switches it to radius)."],
   ["Inside corners", "Inside corners R.010 max: finish each shoulder's corner with the sharp-nose tool."],
   ["Not made here", "Not made here (drawing notes, at assembly): the Ø.125 pin hole match-reamed through MHA-DT-10 and the pinion seat, and the cross hole's 1:48 taper ream with MHA-DT-31; nothing is drilled for either on this traveler."],
-  ["To buy", "Setups 2–6: the AR's TCMT-21.51 HFP inserts; Setups 3–5: the sharp-nose HSS tool (LMS 1965); Setup 7: the 1/2 in drill chuck on its straight arbor, the 1/8 carbide spot drill, the .0930 reamer and the #54 taper-length drill; Setup 9: the bench vise's aluminium soft jaws."],
-  ["Pins to buy", "Setups 3, 7 and 8: the Class ZZ .0930 plus pin; Setups 8 and 9: the cross hole's GO and NO-GO pin gauges."],
-  ["Bought, not received", "Setup 7: the .4385 reamer."],
-  ["To make", "Setup 7: the drive-pin jig (shop-made): 1 in 1018, 4.75 long, its Ø.750 shank 2.00 long, a 3/8 clearance 1.90 deep from the shank end, a 10-32 set screw on a brass pad 1.25 from the front face; its .4385 bore, 2.95 deep, is reamed in Setup 7 and breaks into the 3/8 hole."],
 ]
 
 [cad]
@@ -304,13 +300,11 @@ ref = "saw-evolution-14"
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcmt-hfp"
-status = "to_order"
 
 [[tools]]
 id = "sharp"
 name = "Lathe turning tool, nose radius .004 in or less, tip under .016 wide (the sharp-nose tool)"
 ref = "lathe-tool-sharp-nose"
-status = "to_order"
 
 [[tools]]
 id = "centre-1"
@@ -331,7 +325,6 @@ ref = "cutoff-blade-p1"
 id = "jig"
 name = "Drive-pin jig (shop-made); its gap spacer the 1/2 in high, 1/8 in thick parallel of the set"
 ref = "dt-crankshaft-drive-pin-jig"
-status = "to_make"
 
 [[tools]]
 id = "drill-27-64"
@@ -342,19 +335,16 @@ ref = "drill-27-64"
 id = "reamer-4385"
 name = ".4385 reamer (7/16 over)"
 ref = "reamer-4385"
-status = "not_received"
 
 [[tools]]
 id = "drill-chuck"
 name = "1/2 in drill chuck on a 1/2 in straight arbor"
 ref = "drill-chuck-jt33-straight-1-2"
-status = "to_order"
 
 [[tools]]
 id = "spot-carbide"
 name = "1/8 carbide 90° spot drill"
 ref = "spot-drill-carbide-1-8"
-status = "to_order"
 
 [[tools]]
 id = "drill-43"
@@ -365,25 +355,21 @@ ref = "jig-drill-43"
 id = "reamer-0930"
 name = ".0930 reamer"
 ref = "reamer-0930"
-status = "to_order"
 
 [[tools]]
 id = "drill-54"
 name = "#54 taper-length drill"
 ref = "drill-54-taper-length"
-status = "to_order"
 
 [[tools]]
 id = "pin-plugs"
 name = "Class ZZ pin .0930 plus: the offset and depth reading rod (the pair's .0935 minus is not used here)"
 ref = "zz-pins-0930-0935"
-status = "to_order"
 
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges: the cross hole's GO and NO-GO"
 ref = "pin-gauges"
-status = "to_order"
 
 [[tools]]
 id = "spot"
@@ -404,7 +390,6 @@ ref = "jig-files"
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-status = "to_order"
 
 [[tools]]
 id = "lathe-file"
@@ -475,6 +460,7 @@ cut_diameter_mm = 1.191
 [[setups]]
 machine_kind = "lathe"
 title = "Turn every diameter from F; part off"
+uses = ["feelers", "dead-centre", "pin-plugs"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -692,6 +678,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "lathe"
 title = "Dome end: face to length, the SR.26 dome"
+uses = ["sharp"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -774,6 +761,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "lathe"
 title = "The proof slug"
+uses = ["feelers", "dead-centre"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -899,6 +887,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "lathe"
 title = "Drive-pin holes in the jig: the slug, then the shaft"
+uses = ["jig", "drill-chuck", "pin-plugs"]
 machine = "PM-1127VF-LB lathe / the jig on the AXA No. 4 holder; cutters in the 3-jaw, then in the drill chuck"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -1174,6 +1163,7 @@ instruction = "An offset or a depth outside its band: the shaft is scrap (a ream
 [[setups]]
 machine_kind = "other"
 title = "Mill: the cross hole"
+uses = ["feelers", "pin-plugs"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -1265,6 +1255,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bench: deburr, mark, check, oil"
+uses = ["soft-jaws"]
 machine = "Bench"
 holding = "Bench vise with aluminium soft jaws on the spigot."
 indexing = "none"
