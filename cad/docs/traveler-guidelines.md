@@ -395,6 +395,15 @@ defect** (`over_specification`, rule T15) just as a broken check is:
 - Follow the project's inch and shop notation (rule 26): no private slang, and
   avoid giving one word two conflicting meanings on the same sheet (for example,
   a Picture Key word that is also the part's own name).
+- What the operator types or selects at the controller is a code span: wrap
+  each G-code command, MDI line, CNCjs/FluidNC console command and parameter
+  name in backticks (`` `G10 L20 P1 Z.0020` ``, `` `M6 T1` ``, `` `$H` ``,
+  `` `G54` ``, `` `cam:<stem>` ``), one span per command, so prechips prints it
+  monospaced on a grey ground in every printed field (owner 2026-11-29). An
+  axis zero named as a datum ("Z0 the top face") and a metric thread size
+  ("M8 x 1.25") are prose. `test_traveler_code_spans.py` refuses a bare G or M
+  word, `$` command or `cam:` name in printed text; picture text prints as
+  typed and takes no backticks.
 
 ### Rule T13 — Setup diagrams and printed layout
 

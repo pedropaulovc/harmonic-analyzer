@@ -34,15 +34,16 @@ import pytest
 import _process_plans
 
 MILL = "pm-30mv"
-SESSION_RULE = re.compile(r"Home the mill \(\$H\) once(?:, after switching it on| a session, not at every setup)")
+# G-code and console commands print as code spans (`$H`, `G54`).
+SESSION_RULE = re.compile(r"Home the mill \(`?\$H`?\) once(?:, after switching it on| a session, not at every setup)")
 RESET_RULE = re.compile(
-    r"Feed Hold, then Reset with the axes stopped keeps position and G54|A Reset after a Feed Hold keeps G54"
+    r"Feed Hold, then Reset with the axes stopped keeps position and `?G54`?|A Reset after a Feed Hold keeps `?G54`?"
 )
 # Events after which the controller's position is not to be trusted.
 _LOST = re.compile(r"power cycle|restart|E-stop|alarm|limit switch|stall|crash", re.IGNORECASE)
 # A step that depends on the homed position itself.
 _NEEDS_HOME = re.compile(
-    r"Only after homing \(\$H\)|if not yet homed this session|if it has not been homed this session"
+    r"Only after homing \(`?\$H`?\)|if not yet homed this session|if it has not been homed this session"
     r"|a new session: home|do not home|no homing|after homing again",
     re.IGNORECASE,
 )
@@ -55,7 +56,7 @@ _OLD_RULE = re.compile(
     r"a FluidNC reset loses home|at the start of (?:every|each|the) mill setup|a stop resets the controller",
     re.IGNORECASE,
 )
-_SENTENCE = re.compile(r"(?<=[.;])\s+(?=[A-Z(])")
+_SENTENCE = re.compile(r"(?<=[.;])\s+(?=[A-Z(`])")
 
 
 def _plans() -> list[tuple[str, dict]]:
@@ -98,7 +99,7 @@ def test_the_note_carries_the_session_rule_once(stem: str, plan: dict) -> None:
     if plan.get("standing") is True:
         page = _standing_mill()
         assert len(re.findall(r"Home the mill \(`?\$H`?\) once", page)) == 1, "the standing page: session rule once"
-        assert len(re.findall(r"Reset with the axes stopped: position and G54 are kept", page)) == 1
+        assert len(re.findall(r"Reset with the axes stopped: position and `?G54`? are kept", page)) == 1
         assert not SESSION_RULE.search(note) and not RESET_RULE.search(note), f"{stem}: repeats the standing page"
         return
     assert len(SESSION_RULE.findall(note)) == 1, f"{stem}: the note must give the session rule once"

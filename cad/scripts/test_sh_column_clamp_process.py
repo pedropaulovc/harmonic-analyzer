@@ -237,7 +237,7 @@ def test_no_touch_off_is_taken_with_the_work_stop_between_the_jaws() -> None:
         zeros = [
             index
             for index, operation in enumerate(operations)
-            if re.search(r"G54 [XZ]0|Repeat Setup \d's", operation["instruction"])
+            if re.search(r"`G54` [XZ]0|Repeat Setup \d's", operation["instruction"])
         ]
         assert zeros and max(zeros) < stop, setup["title"]
 
@@ -268,7 +268,7 @@ def test_a_depth_remedy_puts_z0_back_only_after_the_file_has_drilled() -> None:
     assert len(remedies) == 2
     for text in remedies:
         again = text.index("let it drill the holes")
-        assert again < text.index("After the file ends: G10 L20 P1 Z(the DRO Z − the written excess)")
+        assert again < text.index("After the file ends: `G10 L20 P1 Z(the DRO Z − the written excess)`")
     # Both of Setup 3's texts put Z0 back after an oversize re-cut.
     (width,) = [
         operation
@@ -276,7 +276,7 @@ def test_a_depth_remedy_puts_z0_back_only_after_the_file_has_drilled() -> None:
         for operation in setup["operations"]
         if "run sh-column-clamp-02-length again" in operation["instruction"]
     ]
-    assert "put G54 Z back for the next blank" in width["instruction"]
+    assert "put `G54` Z back for the next blank" in width["instruction"]
     assert "Z0 goes back for the next blank" in width["instruction_detailed"]
 
 
