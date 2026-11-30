@@ -166,7 +166,6 @@ import rocker_bank_layout as rockers
 import dt_vn_cone_lock_knob_spec as lock_knob
 import dt_vn_cone_pivot_screw_spec as pivot_screw
 import dt_vn_post_mount_screw_spec as post_screw
-import sh_vn_sprocket_drive_pin_spec as seat_pin
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
 MACHINIST_REVIEW = MachinistReviewMode.ENFORCE
@@ -1693,11 +1692,13 @@ CONE_CRANK_STEPS = _note_text(
         # daylight through one turn replaces the .004 feeler and its two
         # fit-up cuts (band turned down, shoulder faced back).
         # The pins enter the through holes from the seat face and only their
-        # front ends stand out (PRESS_DEPTH is short of the collar's back), so
-        # the window alone says where the press stops (one line: sheet 8's
-        # left note field has no spare line).
-        f"4. PRESS 2X MHA-SH-VN-60 INTO THE MHA-DT-11 COLLAR TO "
-        f"{inch_window(seat_pin.PROUD_RANGE, 3)} PROUD.",
+        # front ends stand out (PRESS_DEPTH is short of the collar's back):
+        # the step names that press direction and cites the proud window's
+        # sheet 16 row, its stop (rule 23: print it where it is made; the
+        # crankshaft sheet keeps only the hole, its mate and NOT BY HAND).
+        # One line: sheet 8's left note field has no spare line.
+        f"4. PRESS 2X MHA-SH-VN-60 IN FROM THE MHA-PD-09 SIDE "
+        f"({acceptance_ref('crank-seat-pins-proud')}).",
         # Rule 23 (rubric sample round 5): the press fit's bench acceptance
         # and its slip-fit remedy, the sheet 1 LOCTITE 638 note.
         "4A. CHECK THAT NEITHER MHA-SH-VN-60 TURNS OR PULLS OUT BY HAND.",
