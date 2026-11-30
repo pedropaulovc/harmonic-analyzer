@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 100 px/in: the 5/8 bar (Ø.625 = 62.5 px) flat on the saw bed, the 4.25 piece (process.blank_length_in) marked off its end and sawn on the waste side, the long end in the saw's vise (jaws schematic). The saw's kerf is not on record: the blade drawn 3 px. -->
+  <rect class="paper" x="0" y="0" width="760" height="250"/>
+  <text class="title" x="20" y="22">Setup 1, Op 10: a 4.25 in piece off the 5/8 bar, from above (to scale, 100 px/in)</text>
+  <rect class="fixture-table" x="20" y="50" width="720" height="150"/>
+  <rect class="part-kept" x="40" y="94" width="425" height="62.5"/>
+  <path class="part-rest" d="M465 94L730 94L727 110L730 125L727 140L730 156.5L465 156.5Z"/>
+  <rect class="clamp" x="560" y="64" width="140" height="30"/>
+  <rect class="clamp" x="560" y="156.5" width="140" height="30"/>
+  <text class="label-on-clamp" x="568" y="84">saw vise</text>
+  <rect class="cutter" x="465" y="70" width="3" height="110"/>
+  <text class="label" x="40" y="86">piece {{process.blank_length_in:.2dot}} in, sawn on the waste side of the line</text>
+  <text class="label" x="40" y="228">pick the piece up only after the blade has stopped; file the burrs off both sawn ends</text>
+</svg>
