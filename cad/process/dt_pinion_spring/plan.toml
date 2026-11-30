@@ -406,7 +406,7 @@ steps = [
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Only after a Stop at op 150: jog Z up clear; the plate stays in the vise. Free the piece and the cover as Setup 3's first op does, peel all the tape and clean off the glue (acetone)."
+instruction = "Only after a Stop at op 150: jog Z up clear; the plate stays in the vise. Free the piece and the cover as Setup 3's first op does, peel all the tape and clean off the glue (acetone); then ops 90–150 again."
 feed = "hand"
 
 [[setups.operations]]

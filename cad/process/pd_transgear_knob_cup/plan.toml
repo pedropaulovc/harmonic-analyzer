@@ -339,18 +339,14 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Web hole: the {{cad.web_hole_dia_min_in:.3dot}} pin enters it and the {{cad.web_hole_dia_max_in:.3dot}} pin does not."
-inspection = "Web hole Ø{{cad.web_hole_dia_min_in:.3dot}}–{{cad.web_hole_dia_max_in:.3dot}}."
+inspection = "Web hole Ø{{cad.web_hole_dia_min_in:.3dot}}–{{cad.web_hole_dia_max_in:.3dot}}. Out: the cup is scrap, not reworked; make another from Setup 1."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.web_hole_dia_band_mm}}" }]
 feed = "hand"
 
 [[setups.operations]]
 instruction = "Pilot again, after Setup 2's jaws held it: the {{cad.pilot_mate}} journal's end still enters to the floor, tried at three places round the mouth (a jaw-pressed wall closes the pilot)."
-inspection = "The journal's end enters to the floor at all three places and pin P of Op 70 still enters."
+inspection = "The journal's end enters to the floor at all three places and pin P of Op 70 still enters. Either refused: the cup is scrap, not reworked; make another from Setup 1."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = [6.35, 6.4516] }]
-feed = "hand"
-
-[[setups.operations]]
-instruction = "A cup failing Op 160 or Op 170: scrapped, not reworked; make another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]
