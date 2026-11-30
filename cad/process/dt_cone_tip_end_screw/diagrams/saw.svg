@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
+  <!-- Setup 1, Op 10, to scale 300 px/in, from above (the fence at the top): the Ø.500 C360 bar (bush_dia_in) lying on the saw's bed against the fence, gripped in the saw's vise, its end .30 (bush_length_in) past the blade. The blade is drawn across the bar at the cut, in the tool colour, its kerf schematic (not on record); the vise jaws are schematic (their size and place are not on record). -->
+  <rect class="paper" x="0" y="0" width="760" height="330"/>
+  <text class="title" x="20" y="22">Setup 1, Op 10: saw the bush piece off the Ø.50 brass bar (to scale, 300 px/in, from above)</text>
+  <rect class="fixture-table" x="20" y="40" width="720" height="230"/>
+  <rect class="clamp" x="20" y="70" width="720" height="20"/>
+  <text class="label-on-clamp" x="30" y="85">saw fence</text>
+  <rect class="clamp" x="200" y="240" width="200" height="20"/>
+  <text class="label-on-clamp" x="210" y="255">saw vise jaw (schematic)</text>
+  <path class="part-rest" d="M60 90L570 90L570 240L60 240L66 215L56 190L66 165L56 140L66 115Z"/>
+  <rect class="part-kept" x="598" y="90" width="90" height="150"/>
+  <rect class="cutter" x="570" y="50" width="28" height="210"/>
+  <text class="label" x="150" y="170">Ø.50 C360 bar, flat on the bed against the fence</text>
+  <line class="leader" x1="643" y1="165" x2="700" y2="290"/>
+  <circle class="leader-dot" cx="643" cy="165" r="2"/>
+  <text class="label" x="600" y="306">the bush piece, {{process.bush_length_in:.2dot}} in</text>
+  <line class="leader" x1="584" y1="255" x2="480" y2="290"/>
+  <circle class="leader-dot" cx="584" cy="255" r="2"/>
+  <text class="label" x="250" y="306">blade, lowered into the bar (kerf schematic)</text>
+</svg>
