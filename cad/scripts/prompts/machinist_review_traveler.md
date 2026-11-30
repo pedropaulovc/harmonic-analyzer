@@ -69,6 +69,10 @@ Pass 1 — detection. Find every candidate item; classify nothing yet.
      behaviour (and any probe/fly-cutter exception) is clear, and that "flip
      end for end" vs. "turn over" leaves zero ambiguity about which face is up
      and which edge touches the fence/stop.
+   - **Squaring (rule T22):** flag a missing rod at the moving jaw only where
+     the companion drawing needs the face cut square or parallel to the
+     fixed-jaw or seated face beyond what the stock as bought holds, with the
+     arithmetic; a flip gripped on as-bought faces is otherwise no finding.
    - **Operator handoffs & prove-out (rule T8, T16, T17):** Check every `M6`
      and `M0` for tool number, stickout (where critical), manual RPM setting,
      hands-in safety, and `Cycle Start`, plus first-article NC prove-out (the

@@ -724,3 +724,43 @@ The reviewer states both features, their printed sizes and positions, the
 arithmetic, the op that cut the earlier feature, the op that drills and the
 answer printed (or its absence). Words that only describe the hazard ("it
 breaks into the bore", "clear the breakthrough slivers") are not an answer.
+
+### Rule T22 — Square a block only where the drawing needs it
+
+Owner 2026-11-30: "most parts purposefully accept stock as purchased to save
+time, but yes I would like a standard when it does matter."
+
+- **Default: the stock as bought.** A cold-finished, drawn or ground face is a
+  reference as it arrives. No face is machined only to square a block, and a
+  flip gripped on as-bought faces needs no rod.
+- **The test.** Bar is sold to a size band, not to squareness: ASTM A108
+  Table A1.1 (1018 cold-finished: squares to 3/4 `−.002`, flats to 1-1/2
+  wide `−.003`/`−.004`) and OnlineMetals' C360 rectangle table (3/8 or 3/4 ×
+  1-1/4: thickness `±.004`/`±.0045`, width `±.005`) give no angle. So two
+  as-bought faces are parallel only within that band, and a flat moving jaw on
+  one tilts the work by up to the band over the gripped height. The standard
+  applies only when that tilt, carried to the feature, breaks a drawing
+  requirement on the face being cut: a perpendicularity or parallelism frame,
+  a size or location band measured from the fixed-jaw or seated face, or a fit
+  or check that depends on it. The title block's `±1°` on an implied 90° is
+  `.017` per inch; a `.008` spread over a 1.25 grip is `.4°` and holds it.
+- **The standard.** The finished reference face against the fixed jaw; a rod
+  (or round) at the moving jaw whenever it bears on an unfinished or
+  non-parallel face; where parallelism matters, the next side faced with the
+  previous finished side down, tapped down on the parallels. The rod is the
+  vise rod, 6 in of the shop's 1/8 in O1 drill rod (plain, never a drill's
+  flutes, and the jaw's width, so a long bar stays clamped along it); it lies
+  on a third stack against the moving jaw, so the stack under the work stays
+  under it (pd-platen-bottom-guide Setup 3).
+- **Where it is decided.** A setup that applies the standard names the
+  requirement that drives it in one clause in a plan comment, never on the
+  sheet (rule T15); a later side gripped on as-bought faces says in one plan
+  comment why the stock holds. `vise_holding` refuses a machined fixed-jaw
+  face against an unmachined moving-jaw face held flat unless the hold
+  declares `moving_jaw_contact = "rod"`; an as-bought (not sawn) moving-jaw
+  face may instead declare `square_basis = "stock"` with its
+  `square_basis_reason` (prechips 0.11.63).
+- **Review.** A missing rod is a finding only where the companion drawing
+  needs the cut square or parallel beyond what the stock holds, stated with
+  the printed band, the grip and the resulting error at the feature; never as
+  a blanket rule.
