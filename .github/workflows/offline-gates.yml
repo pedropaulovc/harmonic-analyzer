@@ -34,7 +34,8 @@ jobs:
         with:
           submodules: false
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v10
+      # setup-uv publishes no moving major tag; pin the release.
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-python: true
