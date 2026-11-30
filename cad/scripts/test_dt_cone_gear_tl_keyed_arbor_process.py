@@ -21,6 +21,7 @@ import _cam_programs
 import _gcode
 import _process_plans
 import cam_nc
+import dt_cone_gear_tl_arbor_clock_stack as clock
 import dt_cone_gear_tl_keyed_arbor_spec as spec
 import export_features
 
@@ -104,6 +105,14 @@ def test_the_printed_blank_bores_are_the_specs() -> None:
     seat_low, seat_high = FEATURES["features"]["seat"]["dia"]
     assert seat_high <= spec.BORE_MIN_MM + 1e-6
     assert spec.BORE_MAX_MM - seat_low <= spec.SEAT_CLEARANCE_MM[1] + 1e-6
+
+
+def test_the_y0_centre_find_agrees_to_the_clock_stack() -> None:
+    """Op 190 accepts the seat's centre-find on the agreement the kit's
+    keyway clock stack books for the keyseat's centring."""
+    agreement = PLAN["parameters"]["probe_agreement_in"] * IN
+    assert agreement == pytest.approx(clock.KEYSEAT_PROBE_AGREEMENT, abs=1e-6)
+    assert agreement / 2 == pytest.approx(clock.KEYSEAT_CENTRING, abs=1e-6)
 
 
 def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -> None:
