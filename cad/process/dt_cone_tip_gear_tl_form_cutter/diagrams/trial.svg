@@ -1,24 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, the trial blank end-on, to scale at 1000 px/in: the 1/4 C360 rod turned to the MHA-DT-37 OD .1696; two opposite spaces cut to the floor Ø.0867 (process.trial_floor_in) by the bit (soft, cut to length) in MHA-DT-37-TL-02, drawn as a rectangle the width of the form's .0768 at the OD (schematic of its form); two Ø.047 pins in the spaces for the micrometer reading. -->
+  <!-- Hand picture, the trial blank end-on, to scale at 1000 px/in: the 1/4 C360 rod turned to the MHA-DT-37 OD .1696; the bit (soft, cut to length) in MHA-DT-37-TL-02 cutting the first space down to the floor Ø.0867 (process.trial_floor_in), drawn as a rectangle the width of the form's .0768 at the OD (schematic of its form), its feed arrowed; the opposite space is cut the same way after indexing. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Setup 4: the soft trial cut, the C360 trial blank end-on (to scale, 1000 px/in)</text>
+  <text class="title" x="20" y="22">Setup 4: the soft trial cut, the bit cutting one space in the C360 trial blank, end-on (to scale, 1000 px/in)</text>
   <circle class="part-kept" cx="300" cy="190" r="84.8"/>
-  <rect class="part-removed" x="261.6" y="105.2" width="76.8" height="41.45"/>
-  <rect class="part-removed" x="261.6" y="233.35" width="76.8" height="41.45"/>
-  <rect class="cutter" x="261.6" y="35.2" width="76.8" height="68"/>
+  <rect class="cutter" x="261.6" y="35.2" width="76.8" height="111.45"/>
   <line class="arrow" x1="358.4" y1="45.2" x2="358.4" y2="95.2"/>
-  <circle class="part-rest" cx="300" cy="123.15" r="23.5"/>
-  <circle class="part-rest" cx="300" cy="256.85" r="23.5"/>
-  <text class="label" x="440" y="60">the bit, soft, in MHA-DT-37-TL-02 (schematic)</text>
-  <line class="leader" x1="440" y1="64" x2="338.4" y2="65.2"/>
+  <text class="label" x="440" y="60">the bit, soft, in MHA-DT-37-TL-02 (schematic),</text>
+  <text class="label" x="440" y="76">fed down to the floor Ø.0867</text>
+  <line class="leader" x1="440" y1="80" x2="338.4" y2="65.2"/>
   <circle class="leader-dot" cx="338.4" cy="65.2" r="2"/>
-  <text class="label" x="440" y="200">two opposite spaces to the floor Ø.0867</text>
-  <line class="leader" x1="440" y1="204" x2="338.4" y2="243.35"/>
-  <circle class="leader-dot" cx="338.4" cy="243.35" r="2"/>
-  <text class="label" x="440" y="290">Ø.047 pins: mike over them, .2023-.2048</text>
-  <line class="leader" x1="440" y1="278" x2="323.5" y2="256.85"/>
-  <circle class="leader-dot" cx="323.5" cy="256.85" r="2"/>
-  <text class="label" x="440" y="130">C360 trial blank, OD .1696</text>
-  <line class="leader" x1="440" y1="134" x2="359.36" y2="130.64"/>
-  <circle class="leader-dot" cx="359.36" cy="130.64" r="2"/>
+  <text class="label" x="440" y="200">the bit at the floor, Ø.0867</text>
+  <line class="leader" x1="440" y1="188" x2="334.4" y2="142.65"/>
+  <circle class="leader-dot" cx="334.4" cy="142.65" r="2"/>
+  <text class="label" x="440" y="290">C360 trial blank, OD .1696; the opposite</text>
+  <text class="label" x="440" y="306">space is cut the same way after indexing</text>
+  <line class="leader" x1="440" y1="278" x2="359.36" y2="249.36"/>
+  <circle class="leader-dot" cx="359.36" cy="249.36" r="2"/>
 </svg>

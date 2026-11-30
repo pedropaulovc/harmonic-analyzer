@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, the trial blank end-on, to scale at 1000 px/in, after both spaces are cut: two opposite spaces to the floor Ø.0867 (process.trial_floor_in); a Ø.047 pin in each; the micrometer's anvil and spindle (schematic) on the pins, reading over them .2023-.2048. -->
+  <rect class="paper" x="0" y="0" width="760" height="360"/>
+  <text class="title" x="20" y="22">Setup 4, Op 160: the check, the trial blank over two Ø.047 pins (to scale, 1000 px/in)</text>
+  <circle class="part-kept" cx="300" cy="180" r="84.8"/>
+  <rect class="paper" x="261.6" y="94.2" width="76.8" height="42.45"/>
+  <rect class="paper" x="261.6" y="223.35" width="76.8" height="42.45"/>
+  <circle class="part-rest" cx="300" cy="113.15" r="23.5"/>
+  <circle class="part-rest" cx="300" cy="246.85" r="23.5"/>
+  <rect class="clamp" x="240" y="49.65" width="120" height="40"/>
+  <rect class="clamp" x="240" y="270.35" width="120" height="40"/>
+  <line class="dims" x1="390" y1="89.65" x2="390" y2="270.35"/>
+  <line class="dims" x1="382" y1="89.65" x2="398" y2="89.65"/>
+  <line class="dims" x1="382" y1="270.35" x2="398" y2="270.35"/>
+  <text class="label" x="440" y="60">micrometer spindle and anvil (schematic)</text>
+  <line class="leader" x1="440" y1="64" x2="360" y2="69.65"/>
+  <circle class="leader-dot" cx="360" cy="69.65" r="2"/>
+  <text class="label" x="440" y="150">over the pins: .2023-.2048</text>
+  <line class="leader" x1="440" y1="154" x2="390" y2="180"/>
+  <circle class="leader-dot" cx="390" cy="180" r="2"/>
+  <text class="label" x="440" y="240">a Ø.047 pin in each space</text>
+  <line class="leader" x1="440" y1="244" x2="316.45" y2="263.3"/>
+  <circle class="leader-dot" cx="316.45" cy="263.3" r="2"/>
+  <text class="label" x="440" y="310">the trial blank, both spaces cut</text>
+  <line class="leader" x1="440" y1="298" x2="240.64" y2="239.36"/>
+  <circle class="leader-dot" cx="240.64" cy="239.36" r="2"/>
+</svg>

@@ -390,7 +390,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/trial.svg", alt = "To scale: the C360 trial blank end-on, OD .1696, two opposite spaces cut to the floor Ø{{process.trial_floor_in:.4dot}} by the soft bit in MHA-DT-37-TL-02; two Ø.047 pins in them for the micrometer." }
+diagram = { file = "diagrams/trial.svg", alt = "To scale: the C360 trial blank end-on, OD .1696; the soft bit in MHA-DT-37-TL-02 cutting one space down to the floor Ø{{process.trial_floor_in:.4dot}}, its feed arrowed." }
 
 [[setups.operations]]
 instruction = "Trial, soft: fit the bit in MHA-DT-37-TL-02 by the MHA-DT-37-TL-00 fitting sheet."
@@ -401,6 +401,7 @@ instruction = "On the lathe, as the MHA-DT-37 traveler turns its gear blank: tur
 [[setups.operations]]
 instruction = "On the mill, as the MHA-DT-37 traveler cuts its gear: cut two opposite spaces in the trial blank with this bit, to its floor Ø{{process.trial_floor_in:.4dot}} (the floor's largest). Mike it over two Ø.047 pins in opposite spaces; ink a flank with a marker and cut it again for rub marks."
 inspection = "Trial over pins .2023–.2048 with the micrometer (MHA-DT-37 gear data); no rub marks behind the edge on a marker-inked flank."
+diagram = { file = "diagrams/pins.svg", alt = "To scale: the trial blank with both spaces cut, a Ø.047 pin in each, the micrometer (schematic) over the pins reading .2023–.2048." }
 gauge_checks = "other"
 
 [[setups.operations]]
