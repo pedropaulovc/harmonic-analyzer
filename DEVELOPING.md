@@ -1178,7 +1178,9 @@ at `release.features_stage`. Bind every bundle seat-free in the owning worktree
 before the cut. One `doit -s` invocation takes every task named on its command
 line (doit clears each selected task's `task_dep`), so list them all at once
 rather than one invocation per stem. Never run `doit -s` with no task named: it
-would run the default `build` locally, SolidWorks included.
+would run the default `build` locally, stopping at the first COM cache miss
+(or, with the local-seat opt-in `HARMONIC_LOCAL_SEAT=1`, building it on
+SolidWorks).
 
 ```powershell
 $stems = @(Get-ChildItem cad/out/features -Directory | ForEach-Object Name)
@@ -2079,10 +2081,11 @@ build validation is a separately authorized operation.
 ### Refreshing one unchanged leaf
 
 Use a forced refresh when the input key must stay unchanged but its cached result
-must be deliberately replaced. It works locally and on the farm:
+must be deliberately replaced. It works locally (a COM leaf then needs the
+local-seat opt-in, `--local-seat`) and on the farm:
 
 ```powershell
-uv run --frozen python build.py `
+uv run --frozen python build.py --local-seat `
   --force-cache-refresh part:pn_pen_rod `
   --force-cache-refresh-reason 'Owner - Re-evaluate unchanged-input result' `
   part:pn_pen_rod

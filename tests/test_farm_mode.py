@@ -37,6 +37,7 @@ BUILD_ID = "20261010T190000.000000Z-" + "b" * 32
 FARM_ENV = (
     "HARMONIC_FARM_COMMIT",
     "HARMONIC_EXECUTOR",
+    "HARMONIC_LOCAL_SEAT",
     "HARMONIC_SW_AUTOSTART",
 )
 
@@ -513,6 +514,24 @@ def test_build_py_is_local_whatever_the_environment_says(monkeypatch):
     assert len(executed) == 1
     assert executed[0]["HARMONIC_EXECUTOR"] == "local"
     assert not _farm.enabled()
+
+
+@pytest.mark.parametrize(
+    ("wrapper_args", "opted_in"), [([], None), (["--local-seat"], "1")]
+)
+def test_build_py_opts_in_to_the_local_seat_only_when_asked(
+    monkeypatch, wrapper_args, opted_in
+):
+    """#3946: dodo's ``_com_seat`` refuses this machine's SolidWorks seat unless
+    ``HARMONIC_LOCAL_SEAT=1``; ``build.py`` sets it only for ``--local-seat``."""
+    # setenv first so teardown removes the value build.py writes directly.
+    monkeypatch.setenv("HARMONIC_LOCAL_SEAT", "0")
+    monkeypatch.delenv("HARMONIC_LOCAL_SEAT")
+    seen, executed = _install_real_doit(monkeypatch)
+
+    assert build.main([*wrapper_args, "part:x"]) == 0
+    assert seen == [["part:x"]]
+    assert [record["HARMONIC_LOCAL_SEAT"] for record in executed] == [opted_in]
 
 
 def test_default_build_target_carries_the_verify_gates_under_every_executor(

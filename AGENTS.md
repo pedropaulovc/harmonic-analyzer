@@ -346,13 +346,12 @@ CadQuery file that lands on a branch must be removed before merge.)
 
 `dodo.py` (repo root) drives the **whole** pipeline: build -> verify -> export
 -> release. There is no separate orchestrator and no hand-run scripts for the
-happy path; every stage is a doit task. Run it through uv (SolidWorks already
-open for the COM tasks):
+happy path; every stage is a doit task. Run it through uv:
 
 ```
-uv run python -m doit             # = `build`: everything + every gate
-uv run python -m doit -n 4        # local seat only: check:* fanned out in parallel
-uv run python -m doit build_bare  # quick: parts + assemblies only
+uv run python build.py --local-seat              # = `build` on this machine's own seat
+uv run python build.py --local-seat -n 4         # local seat only: check:* fanned out in parallel
+uv run python build.py --local-seat build_bare   # quick: parts + assemblies only
 uv run python -m doit check:math  # one SolidWorks-free gate (no SW needed)
 uv run python build.py --help     # the local wrapper's options, then doit's commands
 uv run python farm_build.py --help  # the farm CLI: run / watch / status / list / cancel
@@ -360,9 +359,24 @@ uv run python farm_build.py --help  # the farm CLI: run / watch / status / list 
 
 The SolidWorks-free `check:*` gates and the comparison/diff tooling run from this
 `.venv` with nothing else installed; the COM tasks (`part:`/`assembly:`/`drawing:`/
-`verify_soundness:`/`verify:`/`export`/`package:release`) need a
-SolidWorks seat, either open on this machine (`build.py`, always local) or on
-the build farm (`farm_build.py`, which is how a seatless machine runs them).
+`verify_soundness:`/`verify:`/`export`/`package:release`/`package:features:`)
+need a SolidWorks seat, either this machine's own (`build.py --local-seat`,
+always local) or the build farm's (`farm_build.py`, which is how a seatless
+machine runs them).
+
+**Local native work needs the opt-in (#3946).** A local doit run never starts,
+attaches to or drives SolidWorks unless `HARMONIC_LOCAL_SEAT=1`
+(`build.py --local-seat` sets it). Without it a COM leaf the remote cache
+misses fails in `_com_seat`, before the seat lock or any launch, with
+`[local seat refused] <label>` and the `farm_build.py run <label>` to use
+instead; a cache hit still restores. That applies to every target whose
+closure reaches a COM leaf, not only the COM groups themselves: see the task
+table. Opt in only when this machine's seat is yours to use: the owner's
+workstation shares one SOLIDWORKS licence with a farm worker, and a seat
+already running there is the owner's session. A diagnostic that takes `dodo._com_seat`
+directly needs the same opt-in. Farm workers opt in through `build.py`'s
+farm-execution mode (the only way a worker runs a leaf, on the pool's seat);
+the farm submitter dispatches COM leaves and never takes a local seat.
 
 `check:graph` includes the SolidWorks-free part-coverage contract
 (`cad/scripts/test_part_coverage.py`). Every non-tooling part must be reachable
@@ -422,6 +436,12 @@ uv run python farm_build.py cancel <run-id | tag> --why "superseded by <sha>"
   and the build's `out/` (its `cad/out`). The worktree's own `cad/out` is untouched.
 - Prove one real remote leaf before fanning agents out over the farm; a green
   `check:math` or a submitter cache hit dispatches nothing.
+- A target with a COM leaf anywhere in its closure (last column of the task
+  table below, e.g. `check:features_bound`) builds natively when that leaf
+  misses the cache, so run it through `farm_build.py run` unless this machine's
+  seat is yours. Locally it builds only with `build.py --local-seat`
+  (`HARMONIC_LOCAL_SEAT=1`); without that opt-in the miss stops before
+  SolidWorks with the exact `farm_build.py run <label>` to launch.
 - Never target `build` inside a dev/test loop: a miss cascades into
   `assembly:ha_harmonic_analyzer` and the other slowest leaves. Launch only the
   leaves the change touches (`run drawing:dt_cone_gear drawing:pd_transgear_arm`;
@@ -430,26 +450,32 @@ uv run python farm_build.py cancel <run-id | tag> --why "superseded by <sha>"
   unknown and remote leaves may still run, never that they were cancelled; only
   `cancel` stops them, and it exits 1 (retry it) while any leaf is unaccounted for.
 
-## Task groups (the prefix tells you if SolidWorks is needed)
+## Task groups (the prefix tells you if the task itself needs SolidWorks)
 
-| group | needs SolidWorks | takes the COM seat lock | farm-dispatchable |
-|-------|:---:|:---:|:---:|
-| `part:<stem>`, `assembly:<stem>`, `drawing:<stem>` | yes | yes | yes |
-| `verify_soundness:<stem>`, `verify:kinematics` | yes | yes | yes |
-| `export`, `package:release` | yes | yes | yes |
-| `package:features:<stem>` (one isolated labelled STEP + face inventory) | yes | yes | yes |
-| `package:features` | no (aggregator) | no | — (its leaves are) |
-| `package:manifest:<stem>` (binds declarations into `features.toml`), `package:manifest` | **no** | no | no (submitter-side) |
-| `verify:soundness` | no (aggregator) | no | — (its leaves are) |
-| `check:math`, `check:config`, `check:graph`, `check:undefined_names`, `check:nameplate`, `check:numerals`, `check:recipe`, `check:cache`, `check:partiso`, `check:inert`, `check:budget` | **no** | no (parallel) | no (runs locally) |
-| `check:verify_telemetry` | **no** | no (opt-in; NOT in build/release) | no |
-| `check:machinist_review:<stem>` (one cached aggregate per drawing; opt-in enforcement) | **no** | no (parallel) | no (submitter-only) |
-| `prechips:<stem>` (enrolled process travelers; in `build` and `release`, NOT in `build_bare`) | **no** (latest PyPI prechips via `uv tool run`; headless Edge/Chrome prints the hobby PDF) | no (parallel; needs its own scoped `features.toml`) | no (submitter-only) |
-| `cam:<stem>` (enrolled NC programs; in `build` and `release`, NOT in `build_bare`) | **no** (needs FreeCAD 1.1+: `$HARMONIC_FREECAD` or a discovered `freecadcmd`; fails loud without it) | no (needs its own scoped `features.toml`) | no (submitter-only; no worker has FreeCAD) |
-| `check:features_bound` | **no** | no (release only; validates scoped face refs and identical full STEP copy) | no |
-| `gallery` | **no** (Blender + GPU) | no | no (submitter-only; no worker has Blender) |
-| `cache_status` | **no** | no (diagnostic) | no |
-| `build` (default), `build_bare`, `release` | meta | — | no (`release` publishes) |
+"Needs SolidWorks" is the task's own action. Selecting a task also runs its
+dependencies, so a SolidWorks-free task whose closure reaches a COM leaf (last
+column) triggers a native build when that leaf misses the remote cache: on the
+farm under `farm_build.py`, on this machine only with the local-seat opt-in,
+and otherwise it fails fast naming the farm run.
+
+| group | needs SolidWorks | takes the COM seat lock | farm-dispatchable | closure reaches COM leaves |
+|-------|:---:|:---:|:---:|:---:|
+| `part:<stem>`, `assembly:<stem>`, `drawing:<stem>` | yes | yes | yes | yes |
+| `verify_soundness:<stem>`, `verify:kinematics` | yes | yes | yes | yes |
+| `export`, `package:release` | yes | yes | yes | yes |
+| `package:features:<stem>` (one isolated labelled STEP + face inventory) | yes | yes | yes | yes |
+| `package:features` | no (aggregator) | no | — (its leaves are) | yes |
+| `package:manifest:<stem>` (binds declarations into `features.toml`), `package:manifest` | **no** | no | no (submitter-side) | **yes** (`package:features:<stem>`) |
+| `verify:soundness` | no (aggregator) | no | — (its leaves are) | yes |
+| `check:math`, `check:config`, `check:graph`, `check:undefined_names`, `check:nameplate`, `check:numerals`, `check:recipe`, `check:cache`, `check:partiso`, `check:inert`, `check:budget` | **no** | no (parallel) | no (runs locally) | no |
+| `check:verify_telemetry` | **no** | no (opt-in; NOT in build/release) | no | no |
+| `check:machinist_review:<stem>` (one cached aggregate per drawing; opt-in enforcement) | **no** | no (parallel) | no (submitter-only) | **yes** (`drawing:<stem>` and its model) |
+| `prechips:<stem>` (enrolled process travelers; in `build` and `release`, NOT in `build_bare`) | **no** (latest PyPI prechips via `uv tool run`; headless Edge/Chrome prints the hobby PDF) | no (parallel; needs its own scoped `features.toml`) | no (submitter-only) | **yes** (`package:features:<stem>`) |
+| `cam:<stem>` (enrolled NC programs; in `build` and `release`, NOT in `build_bare`) | **no** (needs FreeCAD 1.1+: `$HARMONIC_FREECAD` or a discovered `freecadcmd`; fails loud without it) | no (needs its own scoped `features.toml`) | no (submitter-only; no worker has FreeCAD) | **yes** (`package:features:<stem>`) |
+| `check:features_bound` | **no** | no (release only; validates scoped face refs and identical full STEP copy) | no | **yes** (`export`, every `package:features:<stem>` and the parts behind them) |
+| `gallery` | **no** (Blender + GPU) | no | no (submitter-only; no worker has Blender) | **yes** (`export`) |
+| `cache_status` | **no** | no (diagnostic) | no | no |
+| `build` (default), `build_bare`, `release` | meta | — | no (`release` publishes) | yes |
 
 The `check:*` pytest subprocesses disable `cacheprovider` at their shared command
 definition in `dodo.py`; these gates do not use `--lf`/`--ff`. Under parallel

@@ -2320,6 +2320,7 @@ def test_com_seat_acquires_sets_env_and_releases(tmp_path, monkeypatch):
     releases both on exit. Lock path is overridable so the test never touches the
     real %PROGRAMDATA% lock."""
     monkeypatch.setenv("HARMONIC_COM_LOCK", str(tmp_path / "seat.lock"))
+    monkeypatch.setenv("HARMONIC_LOCAL_SEAT", "1")
     monkeypatch.delenv("HARMONIC_COM_SEAT", raising=False)
     dodo = _load_dodo()
     assert dodo._COM_LOCK_PATH == tmp_path / "seat.lock"
@@ -2349,11 +2350,109 @@ def test_restore_only_executor_refuses_the_seat_before_locking(tmp_path, monkeyp
     assert not (tmp_path / "seat.lock").exists()
 
 
+def _local_part_build(tmp_path, monkeypatch, dodo, restores):
+    """Drive ``_cached_part_action`` through the REAL seat lock, autostart and
+    ``_exec_com``, with every SolidWorks-reaching call faked to a recorder: the
+    lifecycle (``ensure_ready``/``force_recover``/``is_connected``), the memory
+    preflight and the COM subprocess runner. Returns the recorded calls."""
+    calls: list[str] = []
+    script = tmp_path / "build_pn_pen_rod.py"
+    script.write_text("", encoding="utf-8")
+    outcomes = iter(restores)
+    monkeypatch.setattr(dodo, "_part_file_deps", lambda _script, _stem: [str(script)])
+    monkeypatch.setattr(
+        dodo, "_part_cache_outputs", lambda _stem: [tmp_path / "pn-pen-rod.SLDPRT"]
+    )
+    monkeypatch.setattr(dodo, "_cache_key", lambda _deps, _label: "k" * 64)
+    monkeypatch.setattr(dodo._cache, "restore", lambda *_a: next(outcomes))
+    monkeypatch.setattr(dodo._cache, "store", lambda *_a: calls.append("store") or "stored")
+    monkeypatch.setattr(dodo, "_stamp_part_execution", lambda _stem: None)
+    monkeypatch.setattr(dodo, "_validate_part_configuration_outputs", lambda *_a: None)
+    monkeypatch.setattr(dodo, "_SW_ENSURED", False)
+    for name in ("ensure_ready", "force_recover", "wait_until_ready"):
+        monkeypatch.setattr(
+            dodo._sw_lifecycle, name, lambda name=name: calls.append(name) or "connected"
+        )
+    monkeypatch.setattr(
+        dodo._sw_lifecycle, "is_connected", lambda: calls.append("is_connected") or True
+    )
+    monkeypatch.setattr(dodo, "_sw_preflight", lambda: calls.append("preflight"))
+    monkeypatch.setattr(
+        dodo, "_run_subprocess", lambda cmd, *_a, **_kw: calls.append("com") or 0
+    )
+    dodo._cached_part_action("pn_pen_rod", script)
+    return calls
+
+
+def test_local_com_leaf_refuses_the_seat_without_the_opt_in(tmp_path, monkeypatch):
+    """#3946: a local doit run never starts or attaches to SolidWorks unless the
+    caller opted in (``HARMONIC_LOCAL_SEAT=1``). With autostart at its local
+    default (on), a cache HIT still restores, but a MISS fails in ``_com_seat``
+    before the lock, the autostart, the preflight or any COM subprocess, naming
+    the farm run to use instead."""
+    monkeypatch.setenv("HARMONIC_COM_LOCK", str(tmp_path / "seat.lock"))
+    monkeypatch.setenv("HARMONIC_SW_AUTOSTART", "1")
+    monkeypatch.delenv("HARMONIC_LOCAL_SEAT", raising=False)
+    dodo = _load_dodo()
+
+    assert _local_part_build(tmp_path, monkeypatch, dodo, [True]) == []
+
+    calls: list[str] = []
+    with pytest.raises(RuntimeError) as refused:
+        calls = _local_part_build(tmp_path, monkeypatch, dodo, [False])
+    message = str(refused.value)
+    assert message.startswith(f"{dodo.LOCAL_SEAT_REFUSED} part:pn_pen_rod:")
+    assert "uv run --frozen python farm_build.py run part:pn_pen_rod " in message
+    assert "build.py --local-seat" in message and "HARMONIC_LOCAL_SEAT=1" in message
+    assert calls == []
+    assert not dodo._SW_ENSURED
+    assert not dodo._COM_LOCK.is_locked
+    assert not (tmp_path / "seat.lock").exists()
+
+
+@pytest.mark.parametrize("value", ["0", "", "true", "yes"])
+def test_local_seat_opt_in_is_exactly_one(tmp_path, monkeypatch, value):
+    """Only ``HARMONIC_LOCAL_SEAT=1`` opts in; anything else refuses."""
+    monkeypatch.setenv("HARMONIC_COM_LOCK", str(tmp_path / "seat.lock"))
+    monkeypatch.setenv("HARMONIC_LOCAL_SEAT", value)
+    dodo = _load_dodo()
+    with pytest.raises(RuntimeError, match=re.escape(dodo.LOCAL_SEAT_REFUSED)):
+        with dodo._com_seat("part:x"):
+            pytest.fail("took the seat without the opt-in")
+
+
+def test_local_com_leaf_builds_on_the_seat_with_the_opt_in(tmp_path, monkeypatch):
+    """With ``HARMONIC_LOCAL_SEAT=1`` a local miss takes the seat, brings
+    SolidWorks up once (autostart on) and runs the COM subprocess."""
+    monkeypatch.setenv("HARMONIC_COM_LOCK", str(tmp_path / "seat.lock"))
+    monkeypatch.setenv("HARMONIC_SW_AUTOSTART", "1")
+    monkeypatch.setenv("HARMONIC_LOCAL_SEAT", "1")
+    dodo = _load_dodo()
+    calls = _local_part_build(tmp_path, monkeypatch, dodo, [False, False])
+    assert calls == ["ensure_ready", "preflight", "com", "store"]
+    assert not dodo._COM_LOCK.is_locked
+
+
+def test_farm_worker_leaf_builds_on_the_pools_seat(tmp_path, monkeypatch):
+    """A farm worker runs each leaf through ``build.py --farm-execution-*``,
+    which opts in, with ``HARMONIC_EXECUTOR=local`` and
+    ``HARMONIC_SW_AUTOSTART=0`` (the pool owns the seat): the leaf builds, and
+    dodo neither starts nor recovers SolidWorks."""
+    monkeypatch.setenv("HARMONIC_COM_LOCK", str(tmp_path / "seat.lock"))
+    monkeypatch.setenv("HARMONIC_EXECUTOR", "local")
+    monkeypatch.setenv("HARMONIC_SW_AUTOSTART", "0")
+    monkeypatch.setenv("HARMONIC_LOCAL_SEAT", "1")
+    dodo = _load_dodo()
+    calls = _local_part_build(tmp_path, monkeypatch, dodo, [False, False])
+    assert calls == ["com", "store"]
+
+
 def test_com_seat_wait_gets_its_own_top_level_span(tmp_path, monkeypatch):
     """A busy-seat poll is BOTH a log per poll and its own ``com.seat.wait <label>``
     span. That span is top-level and ends at acquisition, so the caller's ``task``
     span is its SIBLING, timing the work alone so the wait can never inflate it."""
     monkeypatch.setenv("HARMONIC_COM_LOCK", str(tmp_path / "seat.lock"))
+    monkeypatch.setenv("HARMONIC_LOCAL_SEAT", "1")
     dodo = _load_dodo()
     acquire = dodo._COM_LOCK.acquire
     attempts = 0
@@ -2417,6 +2516,7 @@ def test_com_seat_hands_back_its_wait_and_logs_total_elapsed(tmp_path, monkeypat
     which is where the retired ``com.seat`` span event went, the task span having
     already closed by then."""
     monkeypatch.setenv("HARMONIC_COM_LOCK", str(tmp_path / "seat.lock"))
+    monkeypatch.setenv("HARMONIC_LOCAL_SEAT", "1")
     dodo = _load_dodo()
     # entered=100.0, acquired=145.0 (45 s blocked), released=150.5 (5.5 s held).
     monkeypatch.setattr(dodo, "time", _FakeClock(100.0, 145.0, 150.5))
@@ -2874,6 +2974,7 @@ def test_com_seat_is_reentrant_within_a_process(tmp_path, monkeypatch):
     as no COM action nests today) neither deadlocks nor releases the seat early: the
     lock stays held until the OUTERMOST exit."""
     monkeypatch.setenv("HARMONIC_COM_LOCK", str(tmp_path / "seat.lock"))
+    monkeypatch.setenv("HARMONIC_LOCAL_SEAT", "1")
     dodo = _load_dodo()
     with dodo._com_seat("a"):
         with dodo._com_seat("b"):
