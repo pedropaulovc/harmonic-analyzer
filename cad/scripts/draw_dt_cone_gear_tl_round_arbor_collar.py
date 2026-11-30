@@ -43,9 +43,13 @@ from _drawing_dimensions import (
 from _drawing_notes import add_property_linked_note
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
 from _machinist_review_mode import MachinistReviewMode
 from _part_properties import part_drawing_unit
 from _paths import CAD_ROOT
+from _printed_limits import drilled_limits, limits
 from _session import run_build
 
 MACHINIST_REVIEW = MachinistReviewMode.ENFORCE
@@ -84,6 +88,86 @@ SIDE_KEEP = {
 OD_ON_SIDE = (SIDE_CENTER[0] + HALF_LENGTH + 0.020, SIDE_CENTER[1])
 if set(END_KEEP) | set(SIDE_KEEP) != set().union(*spec.DRAWING_DIMENSIONS.values()):
     raise AssertionError("the collar sheet does not place every marked dimension")
+
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (axis +Z through origin; the face on the blank at z = 0 is the
+# length datum, the face under the nut at z = LENGTH): the keyed collar's
+# (draw_dt_cone_gear_tl_arbor_collar) for its one member. The outside
+# diameter prints Ø.38 at the title block's .XX with STOCK OK: a band the
+# 3/8 bar already lies inside (the spec asserts it), not a stock size equal
+# to the bar, so it binds as a band the traveler leaves as supplied. No
+# manufacturing note appears on the sheet, so DRAWING_NOTES is empty.
+DRAWING_NOTES = ""
+_P = spec.DRAWING_PRECISION_BY_NAME
+part_metadata(
+    model_sources=("LENGTH", "BORE", "OUTER_DIA"),
+    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
+)
+requirement(
+    "datum_end",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), 0.0),),
+    requirements=("plane",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": 0.0}, ("LENGTH",)),
+        "outward": ([0.0, 0.0, -1.0], ("LENGTH",)),
+    },
+)
+requirement(
+    "far_end",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), spec.LENGTH),),
+    requirements=("length",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": spec.LENGTH}, ("LENGTH",)),
+        "outward": ([0.0, 0.0, 1.0], ("LENGTH",)),
+        "length": (
+            limits(spec.LENGTH, _P["Length"], unit=spec.UNIT),
+            ("LENGTH", "UNIT", "DRAWING_PRECISION_BY_NAME"),
+        ),
+        "length_nominal": (spec.LENGTH, ("LENGTH",)),
+        "length_from": ("datum_end", ("LENGTH",)),
+    },
+    precision={"length": _P["Length"]},
+)
+requirement(
+    "bore",
+    kind="hole",
+    faces=(CylinderFace(spec.BORE),),
+    requirements=("dia", "thru"),
+    fields={
+        "axis": ([0.0, 0.0, 1.0], ("BORE",)),
+        "at": ([0.0, 0.0, 0.0], ("BORE",)),
+        "span": ([0.0, spec.LENGTH], ("LENGTH",)),
+        "dia": (
+            drilled_limits(spec.BORE, _P["BoreDia"], unit=spec.UNIT),
+            ("BORE", "UNIT", "DRAWING_PRECISION_BY_NAME"),
+        ),
+        "nominal_dia": (spec.BORE, ("BORE",)),
+        "thru": (True, ("BORE_CALLOUT",)),
+        "process": ("drill", ("BORE_CALLOUT",)),
+        "callout": (spec.BORE_CALLOUT, ("BORE_CALLOUT",)),
+    },
+    precision={"dia": _P["BoreDia"]},
+)
+requirement(
+    "outer",
+    kind="diameter",
+    faces=(CylinderFace(spec.OUTER_DIA),),
+    requirements=("dia",),
+    fields={
+        "axis": ([0.0, 0.0, 1.0], ("OUTER_DIA",)),
+        "at": ([0.0, 0.0, 0.0], ("OUTER_DIA",)),
+        "span": ([0.0, spec.LENGTH], ("LENGTH",)),
+        "dia": (
+            limits(spec.OUTER_DIA, _P["OuterDia"], unit=spec.UNIT),
+            ("OUTER_DIA", "UNIT", "DRAWING_PRECISION_BY_NAME"),
+        ),
+        "dia_nominal": (spec.OUTER_DIA, ("OUTER_DIA",)),
+        "callout": (spec.STOCK_CALLOUT, ("STOCK_CALLOUT",)),
+    },
+    precision={"dia": _P["OuterDia"]},
+)
 
 
 def build(adapter: Any) -> dict[str, str]:
