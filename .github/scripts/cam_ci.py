@@ -8,6 +8,10 @@ then ``package:manifest:<stem>`` and ``cam:<stem>`` run here under FreeCAD. A
 leaf the cache does not hold fails the job: the PR author builds it on the farm
 first. Writes a Markdown summary to ``$GITHUB_STEP_SUMMARY``.
 
+Posts the checkout it runs in (the working directory), which need not be the
+one holding this script: CI runs the workflow commit's copy against the PR
+head. From the repository root:
+
 ``uv run --frozen python .github/scripts/cam_ci.py``
 """
 
@@ -20,11 +24,17 @@ import sys
 import time
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path.cwd()
 sys.path[:0] = [str(REPO), str(REPO / "cad" / "scripts")]
 
 import _cam_programs  # noqa: E402
 import dodo  # noqa: E402
+
+if not hasattr(dodo, "RESTORE_ONLY_EXECUTOR"):
+    raise SystemExit(
+        f"{REPO} predates the restore-only executor (#3886), so it would build "
+        "rather than restore: merge or rebase it onto main"
+    )
 
 _FAILED_TASK = re.compile(r"^Task(?:Error|Failed) - taskid:(\S+)")
 

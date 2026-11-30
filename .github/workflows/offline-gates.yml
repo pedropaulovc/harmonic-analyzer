@@ -83,6 +83,16 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           submodules: false
           persist-credentials: false
+      # This job's own scripts come from the commit this workflow file was
+      # read from (on a PR, the merge with main), not from the head above: a
+      # head branched before the scripts landed has none of them.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          path: _workflow
+          sparse-checkout: .github/scripts
+          submodules: false
+          persist-credentials: false
       - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
@@ -130,12 +140,12 @@ jobs:
           allow-no-subscriptions: true
       - name: Cache identity is read-only
         shell: pwsh
-        run: ./.github/scripts/cache_reader_probe.ps1
+        run: ./_workflow/.github/scripts/cache_reader_probe.ps1
       - name: CAM
         env:
           HARMONIC_REMOTE_CACHE_MODE: ro
           HARMONIC_EXECUTOR: restore-only
-        run: uv run --frozen python .github/scripts/cam_ci.py
+        run: uv run --frozen python _workflow/.github/scripts/cam_ci.py
       - name: Upload NC programs
         if: always()
         uses: actions/upload-artifact@v7
