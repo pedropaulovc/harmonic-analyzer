@@ -407,7 +407,7 @@ inspection = "Before unclamping, chips blown out and the bore wiped with {{fluid
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "The rod refused: T3 still in, spindle at 400, the reamer flooded with {{fluid.ream}}, the same reamer once more: MDI `G0 X{{cad.bore_eccentricity_mm:in.4dot}} Y0 Z.0394`, `M3 S400`, `G1 Z{{process.bore_ream_tip_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.1f}}`, `G1 Z.0394`, `G0 Z.1969`, `M5`; blow out and try the rod again. Still refused (a reamer cannot be made to cut larger): reject the cam."
+instruction = "The rod refused: T3 still in, spindle at 400, the reamer flooded with {{fluid.ream}}, the same reamer once more: MDI `G0 Z.1969` first (the jaw tops stand at Z{{process.bore_jaw_top_mm:in.4dot}}), then `G0 X{{cad.bore_eccentricity_mm:in.4dot}} Y0`, `G0 Z.0394`, `M3 S400`, `G1 Z{{process.bore_ream_tip_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.1f}}`, `G1 Z.0394`, `G0 Z.1969`, `M5`; blow out and try the rod again. Still refused (a reamer cannot be made to cut larger): reject the cam."
 
 [[setups.operations]]
 instruction = "Blow out the chips. Second cam: unclamp, load it the same way and repeat Setup 2 from op 90 with its own Y0 (its tagged O.D.) and its own X0 (both sides of its O.D.): the first cam's zero does not locate the second."
@@ -477,7 +477,7 @@ milling_cuts = [
 instruction = "Stop check before the tap file: measure the 2-56 tap in the T-handle wrench from its point to the wrench's centre hole (calipers, or the combination square's 12 in blade). It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, this cam, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench)."
 
 [[setups.operations]]
-instruction = "If the tap in its wrench is over {{process.tap_wrench_reach_max_mm:in.2f}} in: skip ops 250–270 and tap here by hand without the guide, spindle off: the tap's point in the hole, squared by eye to the combination square's blade stood on the jaw tops, from the front and from the side; a half turn back each turn until it breaks into the bore. Then go on at op 280."
+instruction = "If the tap in its wrench is over {{process.tap_wrench_reach_max_mm:in.2f}} in: skip ops 250–270. Jog Z up clear and take T4 out. Mark the tap {{cad.set_screw_tap_into_axis_mm:in.3dot}} from its point (marker). Tap here by hand without the guide, spindle off, the tap wetted with {{fluid.tap}}: its point in the hole, squared by eye to the combination square's blade stood on the jaw tops, from the front and from the side; a half turn back each turn until the mark reaches the top line (its point at the bore's axis). Then go on at op 280."
 
 [[setups.operations]]
 speed_kind = "other"
