@@ -52,9 +52,10 @@ def test_registry_row_is_made_inch_shop_tooling_with_an_enforced_sheet() -> None
     assert row["tolerance_class"] == "machined_block"
     assert int(row["quantity"]) == 1
     assert row["finish"] == "as machined"
-    # One material, the owned bar's stated condition (machinist review r1).
-    assert row["material"] == "4140 STEEL, PRE-HARDENED 28-32 HRC AS SUPPLIED"
-    assert row["material_specification"] == row["material"]
+    # One material, the owned bar's stated condition (machinist review r1),
+    # short enough for one line of the MATERIAL cell (r3).
+    assert row["material"] == "4140 HT STEEL, 28-32 HRC"
+    assert "pre-hardened 28-32 HRC, as supplied" in row["material_specification"]
     assert part.MATERIAL == "Alloy Steel"
     assert str(row["process"]).startswith("manual lathe:")
     for bought in ("supplier", "supplier_skus", "stock_name", "fit_class"):
@@ -116,7 +117,7 @@ def test_the_necessity_register_covers_the_grade_and_the_thickness() -> None:
 
     entries = load_necessity(SCRIPTS.parent / "config", STEM)
     assert [(e.id, e.kind) for e in entries] == [("N-01", "joint"), ("N-02", "gap")]
-    assert "4140 STEEL, PRE-HARDENED 28-32 HRC AS SUPPLIED" in entries[0].feature
+    assert "4140 HT STEEL, 28-32 HRC" in entries[0].feature
     assert entries[0].source == "dt_cylinder_gear_tl_cam_fixture_spec.WASHER_BEND_PSI"
     assert "thickness .045" in entries[1].feature
 

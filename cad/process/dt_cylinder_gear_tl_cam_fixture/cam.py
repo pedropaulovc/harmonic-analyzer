@@ -306,7 +306,7 @@ def context(
     radius = g["register_dia"] / 2
 
     # The exported limits of the reamed sizes are the spec's ANALYSIS bands
-    # (the sheet prints the reamers' sizes and the presses as acceptance);
+    # (the sheet prints the reamers' sizes and the stub dowel as acceptance);
     # they bound this recipe's own consistency checks only.
     # Tools: each drill under its reamer, each reamer inside its band, each
     # spot under its drill.
@@ -494,7 +494,11 @@ def context(
     jobs = [
         {
             **section(
-                "spot", CENTRE_DRILL["body_mm"], "drill", "stub spot", CENTRE_DRILL["point_deg"]
+                "spot",
+                CENTRE_DRILL["body_mm"],
+                "drill",
+                "stub spot",
+                CENTRE_DRILL["point_deg"],
             ),
             "label": "spots",
             "ops": [
@@ -508,12 +512,20 @@ def context(
         {
             **section("drill-23-64", d23, "drill", "stub drill", DRILL_POINT_DEG),
             "label": "stub drill",
-            "ops": [["stub_drill", "drill 23/64 through", _plunge(stub, stub_drill_tip, clear)]],
+            "ops": [
+                [
+                    "stub_drill",
+                    "drill 23/64 through",
+                    _plunge(stub, stub_drill_tip, clear),
+                ]
+            ],
         },
         {
             **section("reamer-3740", r374, "reamer", "stub ream", None),
             "label": "stub ream",
-            "ops": [["stub_ream", "ream .3740 through", _fed(stub, stub_ream_tip, clear)]],
+            "ops": [
+                ["stub_ream", "ream .3740 through", _fed(stub, stub_ream_tip, clear)]
+            ],
         },
         {
             **section("drill-53", d53, "drill", "pin drill", DRILL_POINT_DEG),
@@ -539,7 +551,9 @@ def context(
     half_w = p["vise_jaw_width_mm"] / 2
     half_p = PARALLEL_LENGTH_MM / 2
     boxes = [
-        _box("moving jaw", (-half_w, half_w), (-radius - JAW_DEPTH_MM, -radius), jaw_top),
+        _box(
+            "moving jaw", (-half_w, half_w), (-radius - JAW_DEPTH_MM, -radius), jaw_top
+        ),
         _box("fixed jaw", (-half_w, half_w), (radius, radius + JAW_DEPTH_MM), jaw_top),
         _box("moving-jaw parallel", (-half_p, half_p), (-radius, -gap), back),
         _box("fixed-jaw parallel", (-half_p, half_p), (gap, radius), back),

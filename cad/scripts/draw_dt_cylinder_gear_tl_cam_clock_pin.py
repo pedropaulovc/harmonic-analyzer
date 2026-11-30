@@ -11,7 +11,8 @@ At 10:1 on one landscape sheet:
   the shank's bonded end on the left, the tip at the free end as it stands
   in the lathe; rule 11) carries both diameters and both lengths: the
   shank's REF Ø below-left with the mate it is turned to slide into and the
-  acceptance, the tip's banded Ø right of it, the shoulder and the overall
+  acceptance, the tip's banded Ø below-right with the gear's tooth space it
+  locates in, the shoulder and the overall
   under it, both from the shank's end (rule 10); datum A on the shank and
   the tip's circular runout to A above it;
 * the isometric at the sheet scale.
@@ -98,18 +99,19 @@ TIP_END_X = side_x(spec.PIN_LENGTH)  # the tip's end, its right edge
 SHANK_MID_X = side_x(spec.SHANK_LENGTH / 2.0)
 TIP_MID_X = side_x(spec.SHANK_LENGTH + spec.TIP_LENGTH / 2.0)
 
-# Text blocks (keep points are each value's centre). The shank's REF Ø
-# stands below-left of the shank's end, so its dimension line runs down from
-# the lower extension line to the value and its three callout rows hang
-# under the value, clear of the line and left of the lengths' extension
-# lines. The tip's banded Ø stands right of the tip on its own dimension
-# line. Both lengths run from the shank's end (the datum end, rules 10 and
-# 11): the shoulder in the row under the view, the overall below it.
+# Text blocks (keep points are each value's centre). Each Ø stands outside
+# its extension lines, below the view beyond its own end of the pin, so its
+# dimension line runs down from the lower extension line to the value and
+# its two callout rows hang under the value, clear of every line: the
+# shank's REF Ø below-left of the shank's end, the tip's banded Ø
+# below-right of the tip's end, each outside the lengths' extension lines.
+# Both lengths run from the shank's end (the datum end, rules 10 and 11):
+# the shoulder in the row under the view, the overall below it.
 SHANK_LENGTH_ROW_Y = SIDE_CENTER[1] - SHANK_HALF - 0.012
 PIN_LENGTH_ROW_Y = SHANK_LENGTH_ROW_Y - 0.012
 SIDE_KEEP = {
     "ShankDia": (SHANK_END_X - 0.040, SIDE_CENTER[1] - 0.025),
-    "TipDia": (TIP_END_X + 0.028, SIDE_CENTER[1]),
+    "TipDia": (TIP_END_X + 0.042, SIDE_CENTER[1] - 0.025),
     "ShankLength": (SHANK_MID_X, SHANK_LENGTH_ROW_Y),
     "PinLength": (SIDE_CENTER[0], PIN_LENGTH_ROW_Y),
 }

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- To scale, 400 px/in, from above (the cross slide at the bottom): the split bush Ø.500 x .40 (bush_dia_in, bush_length_in) in the 6 in 4-jaw, its back face on the chuck's face, .10 out of the jaw fronts (bush_face_out_in); the jaws drawn .30 long and the chuck's body behind them schematic (their sizes are not on record). The #52 drill to scale (Ø.0635 = 25.4 px), its 118 deg point, its full diameter drawn .025 past the piece's back end into the chuck's bore; drawn short to a break line (its length out of the chuck is not on record). The centre drill's spot is not drawn. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 2, Op 70: the #52 drill from the tailstock right through the piece, pecking (to scale, 400 px/in)</text>
+  <rect class="fixture-vise" x="154" y="40" width="56" height="320"/>
+  <rect class="holes" x="154" y="176" width="56" height="48"/>
+  <rect class="part-kept" x="210" y="100" width="160" height="200"/>
+  <rect class="clamp" x="210" y="70" width="120" height="30"/>
+  <rect class="clamp" x="210" y="300" width="120" height="30"/>
+  <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
+  <path class="cutter" d="M740 187.3L200 187.3L192.37 200L200 212.7L740 212.7L737 206.35L740 200L737 193.65Z"/>
+  <line class="arrow" x1="720" y1="171.3" x2="660" y2="171.3"/>
+  <text class="label" x="470" y="330">#52 drill right through, pecking,</text>
+  <text class="label" x="470" y="346">drawn clear each time to shed its chips</text>
+  <line class="leader" x1="520" y1="318" x2="580" y2="212.7"/>
+  <circle class="leader-dot" cx="580" cy="212.7" r="2"/>
+  <text class="label" x="20" y="374">the drill's point out into</text>
+  <text class="label" x="20" y="390">the chuck's open bore</text>
+  <line class="leader" x1="110" y1="362" x2="180" y2="222"/>
+  <circle class="leader-dot" cx="180" cy="222" r="2"/>
+</svg>

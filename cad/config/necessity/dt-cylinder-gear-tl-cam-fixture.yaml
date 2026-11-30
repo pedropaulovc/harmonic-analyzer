@@ -13,8 +13,8 @@ necessity:
     source: "dt_cylinder_gear_tl_cam_fixture_spec.STUB_PRESS_INTERFERENCE, STUB_RETENTION_MARGIN"
   - id: N-02
     feature: "sheet 1, face view, Ø.0615 REAM .200 clock pin hole (TL-02 BONDED IN, LOCTITE 638)"
-    kind: joint
-    reason: "reamed hole holds the bonded pin's float to .0004"
+    kind: trace
+    reason: "the bonded pin's float shifts every gear's cam phase"
     source: "dt_cylinder_gear_tl_cam_fixture_spec.PIN_SHANK_FLOAT in PHASE_TOTAL_WORST_DEG (.692 of MHA-DT-12's ±.7°); owner ruling 2026-11-30, A: TL-02's shank slides in with no shake and is bonded with Loctite 638, as a press would upset the annealed 1/16 pin"
   - id: N-03
     feature: "sheet 1, face view, stub offset .3402 ±.0020 and clock pin stations .0708 ±.0020, .9254 ±.0020"

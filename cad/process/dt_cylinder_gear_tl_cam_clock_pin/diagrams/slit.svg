@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, end on, to scale at 300 px/in: the Ø.50 brass piece (process.bush_dia_in, 150 px) with its #52 hole (Ø.0635, 19 px), gripped on the soft jaws' flat faces, its top .20 (60 px) above the jaw tops, its centre below them. The soft jaws schematic (their size is not on record). The junior hacksaw's blade end on, its kerf about .025 (schematic, the set is not on record); hatched: the kerf, from the top down into the hole. -->
+  <rect class="paper" x="0" y="0" width="760" height="260"/>
+  <text class="title" x="20" y="22">Setup 2, Op 80: the piece end on in the soft jaws, the slit sawn down into the hole (to scale, 300 px/in)</text>
+  <rect class="clamp" x="165" y="120" width="140" height="138"/>
+  <rect class="clamp" x="455" y="120" width="140" height="138"/>
+  <text class="label-on-clamp" x="175" y="142">soft jaw</text>
+  <text class="label-on-clamp" x="465" y="142">soft jaw</text>
+  <path class="part-kept" fill-rule="evenodd" d="M305 135a75 75 0 1 0 150 0a75 75 0 1 0 -150 0ZM370.48 135a9.53 9.53 0 1 0 19.05 0a9.53 9.53 0 1 0 -19.05 0Z"/>
+  <rect class="part-removed" x="376.25" y="60" width="7.5" height="65.47"/>
+  <rect class="cutter" x="376.25" y="26" width="7.5" height="40"/>
+  <line class="arrow" x1="420" y1="40" x2="420" y2="80"/>
+  <text class="label" x="470" y="70">hacksaw blade, end on: strokes along</text>
+  <text class="label" x="470" y="86">the axis, down through the top wall</text>
+  <text class="label" x="470" y="102">into the #52 hole</text>
+  <line class="leader" x1="468" y1="74" x2="383.75" y2="40"/>
+  <circle class="leader-dot" cx="383.75" cy="40" r="2"/>
+  <text class="label" x="20" y="70">the piece on the jaws' flat faces,</text>
+  <text class="label" x="20" y="86">its top .20 above the jaws</text>
+  <line class="leader" x1="150" y1="92" x2="325" y2="90"/>
+  <circle class="leader-dot" cx="325" cy="90" r="2"/>
+</svg>

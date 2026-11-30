@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 80 px/in along and across the axis: the 4 in slice (bar_dia_in) at its sawn 1.20 (slice_in), .50 in the jaws and .70 (s2_out_mm) out of the jaw fronts; the AR schematic (its holder not on record), its point on Z0 part way in, facing toward the axis. Hatched: the .05 (face_allowance_in) it takes off. The 3-jaw's body (drawn short) and jaws are schematic (not on record). -->
+  <rect class="paper" x="0" y="0" width="760" height="470"/>
+  <text class="title" x="20" y="22">Setup 2, Op 20: the AR faces the sawn end to Z0, the back face (to scale, 80 px/in)</text>
+  <path class="fixture-vise" d="M130 50L200 50L200 410L193 407L186 410L179 407L172 410L165 407L158 410L151 407L144 410L137 407L130 410L130 50Z"/>
+  <rect class="clamp" x="200" y="34" width="40" height="36"/>
+  <rect class="clamp" x="200" y="390" width="40" height="36"/>
+  <rect class="part-kept" x="200" y="70" width="92" height="320"/>
+  <rect class="part-removed" x="292" y="70" width="4" height="320"/>
+  <line class="centre-line" x1="100" y1="230" x2="700" y2="230"/>
+  <path class="cutter" d="M292 290L322 302L322 370L314 367L306 370L298 370L298 314Z"/>
+  <line class="arrow" x1="340" y1="350" x2="340" y2="310"/>
+  <line class="datum" x1="292" y1="40" x2="292" y2="64"/>
+  <text class="datum-label" x="298" y="52">Z0 the back face</text>
+  <text class="label" x="420" y="100">hatched: the sawn face this pass</text>
+  <text class="label" x="420" y="116">takes off, about {{process.face_allowance_in:.2dot}}, until clean</text>
+  <line class="leader" x1="418" y1="112" x2="294" y2="130"/>
+  <circle class="leader-dot" cx="294" cy="130" r="2"/>
+  <text class="label" x="420" y="200">the register's back length</text>
+  <text class="label" x="420" y="216">(Op 30) is turned next</text>
+  <text class="label" x="420" y="400">AR facing toward the axis</text>
+  <line class="leader" x1="418" y1="396" x2="316" y2="350"/>
+  <circle class="leader-dot" cx="316" cy="350" r="2"/>
+  <text class="label" x="20" y="450">3-jaw on the slice's Ø{{process.bar_dia_in:.3dot}} outside, {{process.s2_out_mm:in.2dot}} out of the jaw fronts (before facing); chuck schematic</text>
+  <line class="leader" x1="120" y1="438" x2="230" y2="420"/>
+  <circle class="leader-dot" cx="230" cy="420" r="2"/>
+</svg>

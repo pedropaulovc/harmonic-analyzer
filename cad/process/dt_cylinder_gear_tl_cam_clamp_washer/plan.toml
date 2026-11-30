@@ -31,7 +31,7 @@
 title = "Cylinder Gear Cam Fixture Clamp Washer"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "4140 steel, pre-hardened 28–32 HRC as supplied (cold-drawn), 1/2 in round"
+material = "4140 HT steel, 28–32 HRC (pre-hardened as supplied, cold-drawn), 1/2 in round"
 stock = "Lot: {{process.quantity:d}} washer. Ø{{process.stock_dia_in:.3dot}} bar (a {{process.bar_length_in:g}} in piece); the washer takes {{cad.pitch_in:.2dot}} in of it."
 shop = "../shop"
 stock_refs = ["4140-round-1-2"]

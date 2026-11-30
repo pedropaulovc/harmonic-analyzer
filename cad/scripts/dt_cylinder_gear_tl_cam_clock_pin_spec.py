@@ -137,21 +137,24 @@ MODEL_BANDS_MM: dict[tuple[str, str], float] = {
 REFERENCE_DIMENSIONS: dict[str, frozenset[str]] = {PROFILE: frozenset({"ShankDia"})}
 REFERENCE_PREFIX = "(<MOD-DIAM>"
 REFERENCE_SUFFIX = ")"
-# Callouts the PART authors below each value (#1942). The shank is made last,
-# so its callout names the mate (by its short form in the MHA-DT-12-TL-00
-# kit, and its name) and prints the slip fit's acceptance (rule 4).
+# Callouts the PART authors below each value (#1942), each at most two word
+# lines (rule 7). The shank is made last, so its callout names the mate (by
+# its short form in the MHA-DT-12-TL-00 kit, and its name) and prints the
+# slip fit's acceptance (rule 4). The tip names what it locates in: the
+# notched tooth space of each gear it clocks (by the gear's own number).
 _KIT_PREFIX = NUMBER[: NUMBER.index("-TL-") + 1]
 if not FIXTURE_NUMBER.startswith(_KIT_PREFIX):
     raise AssertionError(f"{FIXTURE_NUMBER} is not a member of {_KIT_PREFIX}TL-00")
 FIXTURE_SHORT_FORM = FIXTURE_NUMBER.removeprefix(_KIT_PREFIX)
+GEAR_NUMBER = str(_config.parts("dt-cylinder-gear")["number"])
 DIMENSION_CALLOUTS: dict[str, dict[str, str]] = {
     PROFILE: {
-        "ShankDia": (
-            f"TURNED TO SLIDE INTO\n{FIXTURE_SHORT_FORM} CAM FIXTURE BODY\n"
-            "WITH NO SHAKE"
-        ),
+        "ShankDia": (f"SLIDES INTO {FIXTURE_SHORT_FORM} CAM\nFIXTURE BODY, NO SHAKE"),
+        "TipDia": f"LOCATES IN {GEAR_NUMBER} GEAR'S\nNOTCHED TOOTH SPACE",
     },
 }
+if any(text.count("\n") > 1 for text in DIMENSION_CALLOUTS[PROFILE].values()):
+    raise AssertionError("a clock pin callout runs past rule 7's two word lines")
 DIMENSION_CALLOUTS_BY_NAME: dict[str, str] = {
     name: text
     for callouts in DIMENSION_CALLOUTS.values()

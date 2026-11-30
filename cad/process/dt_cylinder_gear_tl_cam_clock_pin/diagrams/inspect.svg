@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="sans-serif" font-size="13">
+  <!-- The finished pin from the side, to scale at 1000 px/in: the shank Ø.0615 nominal (61.5 px) .190 long (cad.shoulder), the tip Ø.0375 (cad.step_tip, 37.5 px), .280 overall (cad.length), both lengths from end A; edge breaks too small to draw. End A at the left. -->
+  <rect class="paper" x="0" y="0" width="760" height="300"/>
+  <text class="title" x="20" y="22">Setup 5, Op 200: the finished pin, end A at the left (to scale, 1000 px/in)</text>
+  <path class="part-kept" d="M140 119.25L330 119.25L330 131.25L420 131.25L420 168.75L330 168.75L330 180.75L140 180.75Z"/>
+  <line class="centre-line" x1="110" y1="150" x2="450" y2="150"/>
+  <line class="datum" x1="140" y1="90" x2="140" y2="210"/>
+  <text class="datum-label" x="132" y="226" text-anchor="end">end A</text>
+  <line class="dims" x1="140" y1="80" x2="330" y2="80"/>
+  <line class="dims" x1="140" y1="72" x2="140" y2="88"/>
+  <line class="dims" x1="330" y1="72" x2="330" y2="88"/>
+  <text class="label" x="235" y="74" text-anchor="middle">shank {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}}</text>
+  <line class="dims" x1="140" y1="50" x2="420" y2="50"/>
+  <line class="dims" x1="140" y1="42" x2="140" y2="58"/>
+  <line class="dims" x1="420" y1="42" x2="420" y2="58"/>
+  <text class="label" x="280" y="44" text-anchor="middle">overall {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}</text>
+  <text class="label" x="180" y="250">shank target D − {{process.shank_under_reamer_max_in:.4dot}} to D − {{process.shank_under_reamer_min_in:.4dot}}: slides into TL-01's ream</text>
+  <line class="leader" x1="220" y1="238" x2="220" y2="180.75"/>
+  <circle class="leader-dot" cx="220" cy="180.75" r="2"/>
+  <text class="label" x="460" y="210">tip Ø{{cad.step_tip_dia_min_in:.4dot}}–{{cad.step_tip_dia_max_in:.4dot}}</text>
+  <line class="leader" x1="458" y1="206" x2="390" y2="168.75"/>
+  <circle class="leader-dot" cx="390" cy="168.75" r="2"/>
+</svg>

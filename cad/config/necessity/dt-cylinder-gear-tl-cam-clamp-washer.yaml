@@ -7,7 +7,7 @@
 # fixture's checks fails at .46-.48, so it has no entry.
 necessity:
   - id: N-01
-    feature: "sheet 1, title block, MATERIAL 4140 STEEL, PRE-HARDENED 28-32 HRC AS SUPPLIED"
+    feature: "sheet 1, title block, MATERIAL 4140 HT STEEL, 28-32 HRC"
     kind: joint
     reason: "softer steel dishes under the head and dents the brass"
     source: "dt_cylinder_gear_tl_cam_fixture_spec.WASHER_BEND_PSI"

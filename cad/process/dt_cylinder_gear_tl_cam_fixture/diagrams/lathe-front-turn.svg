@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 80 px/in: as Op 60 left it, the front face Z0 1.000 from the back face; the AR schematic at the register's Ø3.25 turning toward the chuck from Z0 to Z-.50 (s3_turn_in), over the end of Op 30's .55 length (dashed) and .10 short of the jaws. Hatched: the Ø4 ring it takes off. Chuck body (drawn short) and jaws schematic. -->
+  <rect class="paper" x="0" y="0" width="760" height="470"/>
+  <text class="title" x="20" y="22">Setup 3, Op 70: the AR turns the register's front length to Z-.5000, same chucking (to scale, 80 px/in)</text>
+  <path class="fixture-vise" d="M130 50L200 50L200 410L193 407L186 410L179 407L172 410L165 407L158 410L151 407L144 410L137 407L130 410L130 50Z"/>
+  <rect class="clamp" x="200" y="64" width="40" height="36"/>
+  <rect class="clamp" x="200" y="360" width="40" height="36"/>
+  <path class="part-kept" d="M208 100L288 100L288 360L208 360Z"/>
+  <rect class="part-removed" x="252" y="70" width="36" height="30"/>
+  <rect class="part-removed" x="252" y="360" width="36" height="30"/>
+  <line class="centre-line" x1="100" y1="230" x2="700" y2="230"/>
+  <path class="cutter" d="M262 360L292 372L292 440L284 437L276 440L268 440L268 384Z"/>
+  <line class="arrow" x1="308" y1="452" x2="268" y2="452"/>
+  <line class="datum" x1="288" y1="40" x2="288" y2="64"/>
+  <text class="datum-label" x="294" y="52">Z0 the front face</text>
+  <line class="hidden" x1="252" y1="86" x2="252" y2="114"/>
+  <line class="hidden" x1="252" y1="346" x2="252" y2="374"/>
+  <text class="label" x="420" y="100">hatched: the Ø4 ring turned off to the</text>
+  <text class="label" x="420" y="116">register Ø{{cad.register_dia_in:.3dot}}; the cut runs Z0 to Z-{{process.s3_turn_in:.4dot}},</text>
+  <text class="label" x="420" y="132">.05 past the dashed end of Op 30's length</text>
+  <line class="dims" x1="248" y1="46" x2="288" y2="46"/>
+  <line class="dims" x1="248" y1="40" x2="248" y2="84"/>
+  <text class="label-halo" x="244" y="40" text-anchor="end">Z-{{process.s3_turn_in:.4dot}}</text>
+  <line class="leader" x1="418" y1="128" x2="270" y2="82"/>
+  <circle class="leader-dot" cx="270" cy="82" r="2"/>
+  <text class="label" x="420" y="390">AR turning toward the chuck,</text>
+  <text class="label" x="420" y="406">.10 short of the jaw fronts</text>
+  <line class="leader" x1="418" y1="386" x2="278" y2="400"/>
+  <circle class="leader-dot" cx="278" cy="400" r="2"/>
+  <text class="label" x="20" y="440">dashed: where Op 30's length ended; chuck schematic</text>
+  <line class="leader" x1="120" y1="428" x2="252" y2="370"/>
+  <circle class="leader-dot" cx="252" cy="370" r="2"/>
+</svg>

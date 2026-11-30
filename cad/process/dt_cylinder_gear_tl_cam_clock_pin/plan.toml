@@ -1,0 +1,427 @@
+# Cam fixture clock pin MHA-DT-12-TL-02, one off, on the manual PM-1127VF-LB
+# (owner ruling 2026-11-21: turned parts get lathe travelers, no NC; owner
+# ruling 2026-11-30, tooling panel review Q2 B: a stepped pin turned from the
+# owned 1/16 O1 drill rod; owner ruling 2026-11-30 (A): its shank slides
+# into MHA-DT-12-TL-01's Ø.0615 ream with no shake and TL-00 bonds it with
+# Loctite 638, not this sheet's op).
+#
+# The shank's slide fit: the .0620-.0630 rod is always over the .0615
+# reamer (McMaster 8803A139, 0/+.0002), so the shank is always brought
+# down. The drawing binds it as cad.outer_clearance .0001-.0003 to its
+# mate (spec SHANK_UNDER_REAMER); the traveler mikes the reamer's own size
+# (D) and polishes the shank to D - .0003 to D - .0001: .0006-.0016 off the
+# diameter, polished, not turned: a strip of the 220-grit sanding roll on a
+# smooth file, the micrometer steering it, as MHA-PD-23's journal. The
+# micrometer band is the target; the acceptance is the mate trials (Ops 120
+# and 200): end A slides into TL-01's finished ream by hand and does not rock.
+# Op 120 tries it while the blank can still go back in the bush.
+#
+# Route: the shop's unsupported stick-out is 3 x Ø (common.toml
+# stickout_ld_max), .186 on this rod, and the pin is .280 long: no one
+# chucking holds the whole pin, and a part-off would leave .28 + the blade
+# out (over 6 x Ø). So the dt_pinion_cam_pin pattern: a blank hand-sawn
+# (DT-30's way, a 1/16 rod is too slender for the 14 in saw) and faced in
+# two chuckings of a brass split bush (#52 through; its .0635 clears the
+# rod by .0005-.0015, the slit closes it), the bush in the 6 in 4-jaw
+# (dt_cone_tip_end_screw's pattern) so the second chucking is dialled in:
+# - Setup 3, end A (the shank's bonded end) .18 out: face it, dial the rod
+#   in and polish the shank from end A.
+# - Setup 4, turned round, the sawn end .18 out: dial the rod to .0005 TIR at
+#   two stations (the shop's lever-indicator window), face to the .280
+#   length by the DRO from the miked blank, polish the shank band left out,
+#   then step-turn the Ø.0375 tip toward the
+#   bush with the sharp-nose tool (its R.004 nose keeps the tip full size to
+#   the shoulder; the AR's R1/64 would leave a .016 long root fillet in the
+#   gear's tooth space) and face the shoulder at Z-.0900. The rod between the
+#   bush and the cut stays the full shank (step-turned hold, load section the
+#   shank's least .0617): 3 x .0617 = .185 holds .18.
+# The tip's runout to the shank (.001 TIR to A): read after turning on the
+#   tip and on the shank band by the bush; the two readings add up to .0010
+#   or less, which bounds the tip's TIR about the shank's axis.
+# Lengths, both from end A (the drawing's datum end): overall .280 +/-.005
+#   (cad.length_*), shank .190 +/-.005 (cad.shoulder_*). The tip's stand is
+#   not printed; the DRO puts the shoulder at Z-.0900 from the faced tip end
+#   (.280 less .190), and the bench reads the shank as the miked overall
+#   less the tip's stand read with the calipers' depth rod (Op 200).
+# The fit is proven on the mate (Ops 120 and 200): end A slides into TL-01's
+#   finished ream by hand with no shake.
+#
+# Tools: the sharp-nose tool (common.toml lathe-tool-sharp-nose) is to buy
+# (tools-special-cutters.toml, LittleMachineShop 1965, stoned to R.004), the
+# .0615 reamer read as a gauge is to buy (tools-reamers-taps.toml, TL-01's
+# own), and the bench vise's aluminium soft jaws are to buy
+# (tools-hand.toml). The #52 drill, junior hacksaw, centre drills, AR and the
+# 4-jaw are on hand. Sharp-nose O1 setting: shop/dt.toml
+# settings.dt-tl-cam-clock-pin-sharp-nose-o1. The 4-jaw's jaw-step depth and
+# the tailstock chuck are not on record (#3754).
+title = "Cylinder Gear Cam Fixture Clock Pin"
+part = "{{cad.drawing_number}}"
+revision = "{{cad.revision}}"
+material = "AISI O1 drill rod, 1/16 in (.0620–.0630), annealed, used as is, no heat treat"
+stock = "Qty {{process.quantity:g}}. Ø{{process.stock_dia_in:.4dot}} drill rod, the 36 in rod; one blank {{process.blank_length_in:.2dot}} in long. For the split bush that holds it: a {{process.bush_length_in:.2dot}} in piece of the Ø{{process.bush_dia_in:.2dot}} C360 brass bar, half hard (H02)."
+shop = "../shop"
+stock_refs = ["drill-rod-1-16", "c360-round-1-2"]  # the brass is the split bush's
+material_key = "lathe-o1-drill-rod"
+turning_material = "steel_o1"
+
+standing = true
+
+[[notes]]
+title = "This job"
+rows = [
+  ["Shank", "The rod itself, polished down in both chuckings: from end A in Setup 3 (Op 110), the band by the shoulder in Setup 4 (Op 160)."],
+  ["Chuckings", "One split bush in the 4-jaw: end A out (Setup 3), then the sawn end out, dialled in, for the tip (Setup 4)."],
+]
+
+[cad]
+file = "../../out/features/dt_cylinder_gear_tl_cam_clock_pin/features.toml"
+adapter = "turned_shaft"
+part = "dt-cylinder-gear-tl-cam-clock-pin"
+
+[parameters]
+quantity = 1
+stock_dia_in = 0.0625
+# The pin's .280 plus about .02 faced off each end; sawn on the waste side
+# of the mark, so it comes out at least this long.
+blank_length_in = 0.32
+# Setup 3: end A out of the bush's front face, under 3 x the shank's least
+# Ø.0617 (.185); it leaves .17 of the shank to polish from end A.
+end_stickout_in = 0.18
+end_stickout_mm = 4.572
+# Setup 4: the sawn end out the same .18 before it is faced (about .02 off,
+# Op 150), so .16 after: the .090 tip and a .07 shank band, which the
+# polish of Op 160 reaches from the shoulder (.12-.19 from end A, over
+# Setup 3's .00-.17).
+tip_stickout_in = 0.18
+tip_stickout_mm = 4.572
+# The shank's window under the reamer's own reading D (spec
+# SHANK_UNDER_REAMER, cad.outer_clearance .0001-.0003): D - .0003 to
+# D - .0001.
+shank_under_reamer_min_in = 0.0001
+shank_under_reamer_max_in = 0.0003
+# The split bush: a piece of the 1/2 in C360 bar on hand, faced and drilled
+# #52 (.0635) through in the 4-jaw, .10 out of the jaw fronts, then slit
+# along one side. .40 long: a blank's .14-.15 in it lies inside the jaws.
+bush_dia_in = 0.5
+bush_dia_mm = 12.7
+bush_length_in = 0.4
+bush_length_mm = 10.16
+bush_face_out_in = 0.1
+bush_face_out_mm = 2.54
+# Setup 4's tip, step-turned toward the bush with the sharp-nose tool:
+# steps .030 long, each roughed .005 a side to Ø.0425 then finished, before
+# the tool moves on (authored; turning_deflection judges them).
+step_mm = 0.762
+turn_start_z_mm = 0.254
+rough_dia_in = 0.0425
+rough_dia_mm = 1.0795
+rough_radial_doc_mm = 0.127
+finish_radial_doc_mm = 0.0762
+cut_feed_mm_rev = 0.0254
+
+[[tools]]
+id = "hacksaw"
+name = "Junior hacksaw, 32 TPI"
+ref = "junior-hacksaw"
+
+[[tools]]
+id = "soft-jaws"
+name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
+ref = "soft-jaws-aluminium-5"
+
+[[tools]]
+id = "file"
+name = "Smooth file, 8 in"
+short = "smooth file"
+ref = "jig-files"
+
+[[tools]]
+id = "reamer"
+name = ".0615 chucking reamer (MHA-DT-12-TL-01's), read as a gauge"
+ref = "reamer-0615"
+
+[[tools]]
+id = "ar"
+name = "AR turning tool"
+short = "AR turning tool"
+ref = "lathe-ar-tcmt-hfp"
+
+[[tools]]
+id = "centre-drill"
+name = "Centre drill, carbide 60°, size 1"
+short = "#1 centre drill"
+ref = "centre-drills-carbide-60"
+
+[[tools]]
+id = "drill-52"
+name = "#52 drill"
+ref = "drill-52"
+
+[[tools]]
+id = "sanding-roll"
+name = "220 sanding roll"
+ref = "sanding-roll-220"
+
+[[tools]]
+id = "sharp"
+name = "Sharp-nose turning tool, nose R.004 max"
+ref = "lathe-tool-sharp-nose"
+
+[[tools]]
+id = "stone"
+name = "Two-grit sharpening stone (320 face)"
+ref = "sharpening-stone-two-grit"
+
+[[setups]]
+machine_kind = "other"
+title = "Bench: mike the reamer, saw the blanks"
+uses = ["soft-jaws", "reamer"]
+machine = "Bench vise with aluminium soft jaws"
+holding = "The 1/16 rod upright in the bench vise's aluminium soft jaws, on their flat faces clear of the V-grooves, its end 1/16 in above the jaw tops to file and the mark 1/16 in above them to saw. The blank is never clamped. For Op 40 the brass bar upright in the jaws' vertical V-groove."
+indexing = "none"
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+diagram = { file = "diagrams/file.svg", alt = "Op 20, to scale: the rod's end 1/16 above the soft jaws; the smooth file stroked flat across it." }
+
+[[setups.operations]]
+instruction = "Mike the .0615 reamer across two opposite lands at its cutting end and write the reading down: D. The shank is polished to D − {{process.shank_under_reamer_max_in:.4dot}} to D − {{process.shank_under_reamer_min_in:.4dot}} (Ops 110 and 160)."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "file"
+drilling = "none"
+sizing = "other"
+instruction = "Clamp the rod with its end 1/16 in above the jaw tops and file the end flat and square, the burr off, in light strokes across it."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "hacksaw"
+drilling = "none"
+sizing = "other"
+instruction = "Mark the rod {{process.blank_length_in:.2dot}} in from the filed end with the calipers' jaw tips. Clamp it with the mark 1/16 in above the jaw tops, the blank standing above. Saw just below the mark, the kerf out of the blank, in light strokes, the blank held between finger and thumb so it does not fly. File the sawn end's burr off: the blank slides into the bush."
+diagram = { file = "diagrams/saw.svg", alt = "Op 30, to scale: the mark .32 below the rod's filed end, 1/16 above the soft jaws; the junior hacksaw just below the mark, on the jaw side." }
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "hacksaw"
+drilling = "none"
+sizing = "other"
+instruction = "The split bush's blank: clamp the Ø{{process.bush_dia_in:.2dot}} brass bar upright in the vertical V-groove, its end .50 above the jaw tops. Mark {{process.bush_length_in:.2dot}} down from the end with the calipers' jaw tips and saw just below the mark, square, in light strokes."
+diagram = { file = "diagrams/bar-saw.svg", alt = "Op 40, to scale: the 1/2 in brass bar upright in the soft jaws' vertical V-groove, its end .50 above the jaw tops; the mark .40 down; the junior hacksaw just below it." }
+
+[[setups]]
+machine_kind = "lathe"
+title = "Split bush in the 4-jaw: face, drill, slit"
+uses = ["soft-jaws"]
+machine = "PM-1127VF-LB lathe"
+indexing = "none"
+machine_ref = "pm-1127vf-lb"
+holding = "A {{process.bush_length_in:.2dot}} in piece sawn off the Ø{{process.bush_dia_in:.2dot}} brass bar, in the 6 in 4-jaw, its back face on the chuck's face, {{process.bush_face_out_in:.2dot}} in out of the jaw fronts, centred by eye on the chuck's face rings: Setups 3 and 4 hold the 1/16 rod in it."
+datum = "None read: the hole is drilled from the tailstock, on the spindle's axis, right through the piece."
+diagram = { file = "diagrams/bush.svg", alt = "To scale: the 1/2 in brass piece in the 4-jaw, .10 out of the jaw fronts; the AR tool facing its end. The hole is drilled later, in its own picture." }
+# Independent jaws dialled in by hand (shop workholding.chuck-4jaw-6, whose
+# body length is not on record: #3754).
+lathe_hold = "other"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Face the piece's end square in a light skim."
+rpm = 1200
+feed = "cross-slide handwheel, a light skim"
+fluid = "copper_alloys.turn"
+cut_diameter_mm = "{{process.bush_dia_mm}}"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "centre-drill"
+drilling = "none"
+sizing = "other"
+instruction = "Spot the centre from the tailstock with the size 1 centre drill's pilot tip only, about Ø.04 across: under the #52 drill, so the drill removes it."
+rpm = 2200
+feed = "tailstock quill by hand"
+fluid = "copper_alloys.drill"
+cut_diameter_mm = 1.0
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "drill-52"
+drilling = "twist_drill"
+sizing = "other"
+instruction = "Drill #52 right through the piece from the tailstock, pecking about .06 a peck, the drill drawn clear of the hole each time to shed its chips."
+diagram = { file = "diagrams/bush-drill.svg", alt = "To scale: the #52 drill from the tailstock right through the brass piece, into the chuck's bore." }
+rpm = 2200
+feed = "tailstock quill by hand, light and steady"
+fluid = "copper_alloys.drill"
+cut_diameter_mm = 1.6129
+hole_depth_mm = "{{process.bush_length_mm}}"
+peck = { step_mm = 1.524, retract = "full" }
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "other"
+tool = "hacksaw"
+drilling = "none"
+sizing = "other"
+instruction = "Take the piece out and lay it in the bench vise's soft jaws, on their flat faces, its axis along the jaws and its top .20 above the jaw tops. Saw one slit down through the top wall into the hole, along its whole length, the blade along the axis."
+diagram = { file = "diagrams/slit.svg", alt = "To scale, end on: the brass piece on the soft jaws' flat faces, its top .20 above them; the hacksaw blade slitting the top wall down into the hole." }
+
+[[setups.operations]]
+cut_kind = "other"
+tool = "file"
+speed_kind = "other"
+drilling = "none"
+sizing = "other"
+instruction = "Break the slit's edges and the hole's two mouths with the smooth file, and push the #52 drill through the hole by hand to clear the burr. Wipe the hole clean: a chip left in it marks the shank."
+inspection = "The rod slides through the bush by hand with no burr dragging on it."
+gauge_checks = "other"
+
+[[setups]]
+machine_kind = "lathe"
+title = "End A: face, polish the shank, try it in the ream"
+machine = "PM-1127VF-LB lathe"
+indexing = "none"
+machine_ref = "pm-1127vf-lb"
+holding = "The blank in the split bush, end A (the filed end) {{process.end_stickout_in:.2dot}} in out of the bush's front face, set with the calipers' depth rod; the bush in the 4-jaw as in Setup 2, its slit midway between two jaws, the jaws closed in turn until the blank cannot be turned by hand. The jaws never touch the blank; dialled in (as in Op 140) before the polish. The AR tool's point on centre height to the tailstock centre's point."
+datum = "None read: end A is faced square to clean up, and the length is set from it in Setup 4."
+diagram = { file = "diagrams/end-a.svg", alt = "To scale: the blank in the split bush, the bush in the 4-jaw, end A .18 out: the AR tool faces it square." }
+# Independent jaws dialled in by hand (shop workholding.chuck-4jaw-6, whose
+# body length is not on record: #3754).
+lathe_hold = "other"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Face end A square in light skims, about {{cad.face_stock_per_end_in:.3dot}} in off, to the centre with no pip."
+settings = "lathe-ar-o1"
+power_feed = "cross"
+cut_diameter_mm = "{{cad.stock_dia_mm}}"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "sanding-roll"
+drilling = "none"
+sizing = "other"
+instruction = "Dial the rod in first, the DTI by end A and by the bush (Op 140's way). Polish it with a strip of the 220-grit roll on the smooth file, stroked toward the bush, each stroke stopped short of the bush, hand clear of the jaws. Every few strokes stop the spindle and mike it by end A and by the bush, twice round; stop at D − {{process.shank_under_reamer_min_in:.4dot}} or under, aiming D − .0002. The ream judges the fit (Op 120)."
+rpm = 600
+feed = "strip on the smooth file, stroked toward the bush"
+cut_diameter_mm = "{{cad.stock_dia_mm}}"
+diagram = { file = "diagrams/end-a-polish.svg", alt = "To scale: end A .18 out of the split bush; the abrasive strip on the smooth file laid along the rod, stroked from end A toward the bush." }
+inspection = "Runout .0005 or less at both stations before polishing; still over after two quarter turns of the blank: make a new bush (Setup 2), then this setup again from its Holding."
+gauge_checks = "other"
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Spindle stopped, slack two jaws and take the blank out. Mike its length across both ends: write it down, L. Slide end A into MHA-DT-12-TL-01's .0615 ream by hand, square to it, and rock it gently; pull it out again."
+inspection = "L .285 or more. End A slides into the ream by hand and does not rock in it."
+gauge_checks = "other"
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "End A will not enter the ream: back into the bush as at Setup 3's start, polish on (Op 110), then Op 120 again. L under .285, or end A rocks in the ream: saw another blank (Setup 1)."
+
+[[setups]]
+machine_kind = "lathe"
+title = "Tip end: dial in, face to length, turn the tip"
+machine = "PM-1127VF-LB lathe"
+indexing = "none"
+machine_ref = "pm-1127vf-lb"
+holding = "Turned round in the split bush: the sawn end {{process.tip_stickout_in:.2dot}} in out of the bush's front face (calipers' depth rod), end A toward the chuck; the bush in the 4-jaw, its slit midway between two jaws, jaws snug, then dialled in (Op 140) and tightened in turn. The rod between the bush and every cut stays the full shank. Each tool's point on centre height to the tailstock centre's point before its first cut."
+datum = "Z0 (carriage DRO) the sawn end, touched with the AR tool (Op 150); then the faced tip end, touched with the sharp-nose tool (Op 170). The shoulder is at Z−.0900: the {{cad.length_nominal_in:.3dot}} overall less the {{cad.shoulder_in:.3dot}} shank."
+diagram = { file = "diagrams/tip-face.svg", alt = "To scale: the blank turned round in the split bush, the sawn end .18 out; the AR tool faces it to the .280 length." }
+# Independent jaws dialled in by hand (shop workholding.chuck-4jaw-6, whose
+# body length is not on record: #3754).
+lathe_hold = "other"
+turning_support = { kind = "chuck_only", chuck_z_mm = -4.064 }
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Dial in: the DTI's tip on the rod by the bush's face, then .10 further out; turn the chuck slowly by hand and bring the jaws in a pair at a time until both stations read .0005 or less in a turn. Check again after the last jaw is tightened."
+inspection = "The rod runs out .0005 or less at both stations, DTI. They will not both come in after two quarter turns of the blank in the bush: make a new bush (Setup 2), then this setup again from its Holding."
+gauge_checks = "other"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Spindle stopped, touch the AR tool on the sawn end through a cigarette paper: DRO Z0. Face it in light skims to Z−(L − {{cad.length_nominal_in:.3dot}}), L from Op 120 (for L .300: Z−.0200), to the centre with no pip."
+settings = "lathe-ar-o1"
+power_feed = "cross"
+cut_diameter_mm = "{{cad.stock_dia_mm}}"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "sanding-roll"
+drilling = "none"
+sizing = "other"
+instruction = "Polish the rod as in Op 110, miking it by the bush; stop at D − {{process.shank_under_reamer_min_in:.4dot}} or under, aiming D − .0002. The tip end is turned off next, so only the band by the bush counts; the ream judges the fit (Op 200)."
+rpm = 600
+feed = "strip on the smooth file, stroked toward the bush"
+cut_diameter_mm = "{{cad.stock_dia_mm}}"
+diagram = { file = "diagrams/tip-polish.svg", alt = "To scale: the faced tip end .16 out of the split bush; the abrasive strip on the smooth file laid along the rod, stroked toward the bush." }
+
+[[setups.operations]]
+cut_kind = "longitudinal_turning"
+turning_step = { length_mm = "{{process.step_mm}}", load_diameter_mm = "{{cad.outer_turn_min_mm}}" }
+turning_cuts = [
+  { name = "Tip rough", phase = "rough", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{cad.step_tip_far_out_far_z_mm}}", kept_start_z_mm = "{{cad.step_tip_far_out_near_z_mm}}", kept_end_z_mm = "{{cad.step_tip_far_out_far_z_mm}}", start_diameter_mm = "{{cad.stock_dia_mm}}", end_diameter_mm = "{{process.rough_dia_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.cut_feed_mm_rev}}" },
+  { name = "Tip finish", phase = "finish", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{cad.step_tip_far_out_far_z_mm}}", kept_start_z_mm = "{{cad.step_tip_far_out_near_z_mm}}", kept_end_z_mm = "{{cad.step_tip_far_out_far_z_mm}}", start_diameter_mm = "{{process.rough_dia_mm}}", end_diameter_mm = "{{cad.step_tip_turn_min_mm}}", max_radial_doc_mm = "{{process.finish_radial_doc_mm}}", feed_mm_rev = "{{process.cut_feed_mm_rev}}" },
+]
+speed_kind = "spindle"
+tool = "sharp"
+drilling = "none"
+sizing = "other"
+instruction = "Touch the sharp-nose tool on the faced tip end through a cigarette paper: DRO Z0. Toward the bush a step at a time: rough to Ø{{process.rough_dia_in:.4dot}} in .005 cuts a side, finish into Ø{{cad.step_tip_dia_min_in:.4dot}}–{{cad.step_tip_dia_max_in:.4dot}} (aim {{cad.step_tip_dia_in:.4dot}}), miking between cuts. Stop the last step at Z−.0900 and feed out to face the shoulder."
+diagram = { file = "diagrams/tip-turn.svg", alt = "To scale: the tip turned Ø.0375 from the faced end toward the bush in .030 steps; the sharp-nose tool at the shoulder, Z-.0900, .07 of the shank out of the bush." }
+settings = "dt-tl-cam-clock-pin-sharp-nose-o1"
+feed = "carriage handwheel, light and steady"
+cut_diameter_mm = "{{cad.step_tip_dia_mm}}"
+inspection = "Spindle stopped: the tip Ø{{cad.step_tip_dia_min_in:.4dot}}–{{cad.step_tip_dia_max_in:.4dot}} by its end and by the shoulder. The DTI's runouts on the tip and on the shank band by the bush, chuck turned by hand, add up to .0010 or less."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_tip_dia_band_mm}}" }]
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Tip over {{cad.step_tip_dia_max_in:.4dot}}: one more light finishing cut from Z0 to the shoulder, then Op 170's check again. Tip under {{cad.step_tip_dia_min_in:.4dot}}, or the two runouts add up to over .0010: scrap the pin and make another from Setup 1."
+
+[[setups]]
+machine_kind = "other"
+title = "Bench: break the edges, check the length, bag"
+machine = "Bench"
+holding = "The pin between finger and thumb on the two-grit stone's 320-grit face, the stone flat on the bench."
+indexing = "none"
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+diagram = { file = "diagrams/stone.svg", alt = "Op 190, to scale: the pin held at a slant on the stone's 320-grit face, rolled to break end A's edge." }
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "stone"
+drilling = "none"
+sizing = "other"
+instruction = "On the 320-grit face of the two-grit stone, rolling the pin at a slant, break the edges of end A, the tip end and the shoulder, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; end A's edge break leads the shank into its ream. Never stone along the shank or the tip."
+
+[[setups.operations]]
+instruction = "Mike the pin's overall length across end A and the tip end, and read the tip's stand from the shoulder with the calipers' depth rod: the shank is the overall less the stand. Then slide end A into MHA-DT-12-TL-01's .0615 ream by hand, square to it, to the shoulder, rock it gently and pull it out by the tip."
+diagram = { file = "diagrams/inspect.svg", alt = "The finished pin, to scale: from end A, the overall .275-.285 and the shank .185-.195 at its D - .0003 to D - .0001 target; the tip Ø.0365-.0385." }
+inspection = "Overall {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}; shank {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}}. End A slides into the ream by hand to the shoulder and does not rock in it."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.shoulder_band_mm}}" }]
+
+[[setups.operations]]
+instruction = "Overall over {{cad.length_max_in:.3dot}} or shank over {{cad.shoulder_max_in:.3dot}}: rub end A square on the stone's 320-grit face, the pin held upright, a few strokes at a time, then Ops 190 and 200 again. Overall under {{cad.length_min_in:.3dot}}, shank under {{cad.shoulder_min_in:.3dot}}, or the shank will not enter the ream to the shoulder, or rocks in it: scrap the pin and make another from Setup 1."
+
+[[setups.operations]]
+instruction = "Wipe the pin clean (FINISH: as machined) and bag it with its number for MHA-DT-12-TL-00."

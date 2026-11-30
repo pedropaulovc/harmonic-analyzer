@@ -42,7 +42,8 @@
 # Reams (fit audit 2026-11-23, spec CALLOUTS_BELOW): the stub's ream is
 # accepted by its bought dowel MHA-DT-12-TL-VN-50, which does not enter by
 # hand (the press itself is MHA-DT-12-TL-00's); the clock-pin ream has no
-# gauge here: MHA-DT-12-TL-02's shank is turned to press in it. The
+# gauge here: MHA-DT-12-TL-02's shank is turned to slide into it with no
+# shake and is bonded in with Loctite 638 at MHA-DT-12-TL-00. The
 # exported ream bands are the spec's ANALYSIS bands (REAM_H7) and bound
 # cam.py's own consistency checks only.
 # Not on hand: the .3740 reamer (Shars 404-7303 set, ordered, not received),
@@ -74,7 +75,7 @@ standing = true
 title = "This job"
 rows = [
   ["Faces", "Back face: faced first (Setup 2), toward the chuck at MHA-DT-12-TL-00. Front face: the gear's seat, faced in one chucking with the register's front length (Setup 3); both holes enter from it."],
-  ["Kit", "This body is MHA-DT-12-TL-00's item 1. Clock pin MHA-DT-12-TL-02 is turned to press in its .0615 hole: the finished body goes to that pin's lathe setup."],
+  ["Kit", "This body is MHA-DT-12-TL-00's item 1. Clock pin MHA-DT-12-TL-02's shank is turned to slide into its .0615 hole and is bonded in at MHA-DT-12-TL-00: the finished body goes to that pin's lathe setup."],
 ]
 
 [cad]
@@ -435,7 +436,7 @@ title = "Bench: break the edges"
 machine = "Bench"
 envelope = "other"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished body from the front face: the register Ø3.25, the stub hole reamed through at Y-.3402 and the clock-pin hole reamed blind at X-.0704 Y.9246 from the register's axis." }
+diagram = { file = "diagrams/inspect.svg", alt = "The finished body from the front face: the register Ø3.25, the stub hole reamed through at Y{{cad.stub_hole_offset_mm:in.4dot}} and the clock-pin hole reamed blind at X{{cad.clock_pin_hole_station_x_mm:in.4dot}} Y{{cad.clock_pin_hole_station_y_mm:in.4dot}} from the register's axis." }
 vise_hold = "other"
 beam = "other"
 

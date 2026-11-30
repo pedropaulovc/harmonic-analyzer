@@ -119,43 +119,75 @@ def test_top_and_front_views_are_one_projected_pair_and_labels_omit_the_sheet_sc
     lines = sheet.ONCE_STEPS.splitlines()
     assert sheet.STEPS_XY[1] - len(lines) * sheet.LINE_PITCH > 0.066
     assert max(map(len, lines)) <= sheet.STEP_WIDTH
-    # The steps for each gear stand on sheet 2 under its caption and above
-    # the exploded view (item 5's head at about y .185), left of the labels.
+    # Sheet 2 carries the throw's set-up top-left, under its caption and
+    # above the exploded view's axis, and the steps for each gear top-right,
+    # under the setting table and above item 5's label.
+    setup = sheet.SETUP_STEPS.splitlines()
     each = sheet.GEAR_STEPS.splitlines()
-    assert (
-        sheet.ONCE_STEPS.splitlines()[1:] + each[1:]
-        == (sheet.ASSEMBLY_STEPS.splitlines()[1:])
-    )
+    assert lines[1:] + setup[1:] + each[1:] == sheet.ASSEMBLY_STEPS.splitlines()[1:]
+    assert setup[1].startswith(f"{sheet.THROW_ZERO_STEP}. ")
     assert each[1].startswith(f"{sheet.FIRST_GEAR_STEP}. ")
-    assert "SHEET 2" in lines[0] and "SHEET 1" in each[0]
-    assert sheet.GEAR_STEPS_XY[1] <= sheet.CAPTION_XY[1] - 2 * sheet.LINE_PITCH
-    assert sheet.GEAR_STEPS_XY[1] - len(each) * sheet.LINE_PITCH > 0.195
-    assert (
-        sheet.GEAR_STEPS_XY[0] + max(map(len, each)) * sheet.CHAR_WIDTH
-        < sheet.LABEL_COLUMN_X - 0.010
-    )
+    assert "SHEET 2" in lines[0] and "SHEET 1" in setup[0]
+    assert "FOR EACH GEAR" in each[0]
+    assert sheet.SETUP_STEPS_XY[1] <= sheet.CAPTION_XY[1] - 2 * sheet.LINE_PITCH
+    axis_top = sheet._sheet_y(sheet.SCREW_TOP_Y + sheet.AXIS_OVERRUN)
+    assert sheet.SETUP_STEPS_XY[1] - len(setup) * sheet.LINE_PITCH > axis_top
+    assert max(map(len, setup + each)) <= sheet.STEP_WIDTH
+    tips = {
+        text: (sheet.LABEL_COLUMN_X, sheet._sheet_y(tip[1]))
+        for text, tip in sheet.LABEL_TIPS.items()
+    }
+    labels = sheet.label_boxes(sheet.exploded_label_positions(tips))
+    label_top = max(labels[text][3] for text in sheet.LABEL_TIPS)
+    assert labels[sheet.SCREW_LABEL][3] == label_top
+    assert sheet.GEAR_STEPS_XY[1] < sheet.SETTING_TABLE_FLOOR
+    assert sheet.GEAR_STEPS_XY[1] - len(each) * sheet.LINE_PITCH > label_top
+    right = sheet.GEAR_STEPS_XY[0] + sheet.STEP_WIDTH * sheet.STEP_CHAR_WIDTH
+    assert right < sheet.SHEET_INNER_BORDER[2]
+    assert sheet.GEAR_STEPS_XY[0] > sheet.SETUP_STEPS_RIGHT
 
 
-def test_kit_settings_print_in_a_setting_table_the_steps_cite() -> None:
-    # Rule 22 (run 20261118T083019774Z's review): item 2's stand and throw,
-    # measurable settings, print in a table as well as in their steps.
-    rows = {row[0]: row[1:] for row in sheet.SETTING_TABLE_ROWS}
-    stand, throw = zip(*rows.values(), strict=True)
-    assert fixture.STUB_STAND_TEXT in stand[0]
-    assert fixture.inch_text(fixture.STUB_OFFSET, 4) in throw[0]
-    assert fixture.THROW_STACK_TOTAL_TEXT in throw[1]
-    assert fixture.THROW_READING_BAND_TEXT in throw[1]
+def test_every_kit_setting_prints_in_the_setting_table_the_steps_cite() -> None:
+    # Rule 22 (runs 20261118T083019774Z and 20261130T223906409Z): each
+    # measurable setting or acceptance prints in the table with its value and
+    # the instrument that reads it, as well as in its step, which cites it.
+    assert sheet.SETTING_TABLE_HEADER == ("STEP", "SETTING", "VALUE", "READ WITH")
+    rows = {row[1]: row for row in sheet.SETTING_TABLE_ROWS}
+    calipers, dti = "CALIPER DEPTH ROD", "DIAL TEST INDICATOR"
+    expected = {
+        "ITEM 2 STAND": (sheet.STUB_PRESS_STEP, fixture.STUB_STAND_TEXT, calipers),
+        "ITEM 3 TIP STAND": (sheet.PIN_STAND_STEP, fixture.PIN_STAND_TEXT, calipers),
+        "ITEM 1 OD RUNOUT": (
+            sheet.REGISTER_STEP,
+            f"{fixture.REGISTER_TIR_TEXT} TIR",
+            dti,
+        ),
+        "THROW CHECK": (
+            sheet.THROW_CHECK_STEP,
+            fixture.THROW_READING_BAND_TEXT,
+            dti,
+        ),
+        "CROSS CENTRING": (sheet.CROSS_CHECK_STEP, fixture.REGISTER_TIR_TEXT, dti),
+    }
+    assert set(rows) == {*expected, "ITEM 2 THROW"}
+    for name, (number, value, instrument) in expected.items():
+        cited, _, printed, reader = rows[name]
+        assert cited == str(number) and reader == instrument, name
+        assert value in printed and value in _step(number), name
+        assert "SETTING TABLE, SHEET 2" in _step(number), name
+    throw = rows["ITEM 2 THROW"]
+    assert throw[0] == f"{sheet.THROW_ZERO_STEP}-{sheet.THROW_CHECK_STEP + 1}"
+    assert fixture.inch_text(fixture.STUB_OFFSET, 4) in throw[2] and throw[3] == dti
+    assert fixture.THROW_STACK_TOTAL_TEXT in rows["THROW CHECK"][2]
     assert abs(fixture.THROW_STACK - 2.0 * fixture.STUB_OFFSET) < 1e-9
-    assert "STEP 1)" in sheet.SETTING_TABLE_HEADER[1]
-    first, last = sheet.THROW_ZERO_STEP, sheet.THROW_CHECK_STEP + 1
-    assert f"STEPS {first}-{last})" in sheet.SETTING_TABLE_HEADER[2]
-    for number in (1, sheet.THROW_CHECK_STEP):
-        assert "SETTING TABLE, SHEET 2" in _step(number)
-    # The table stands right of the steps for each gear and above the labels.
-    each = sheet.GEAR_STEPS.splitlines()
-    assert (
-        sheet.GEAR_STEPS_XY[0] + max(map(len, each)) * 0.00245 <= sheet.GEAR_STEPS_RIGHT
+    assert not any("DTI" in cell for row in sheet.SETTING_TABLE_ROWS for cell in row)
+    assert sheet.SETTING_TABLE_TITLE.endswith(
+        f"STEPS {sheet.STUB_PRESS_STEP}, {sheet.PIN_STAND_STEP} AND "
+        f"{sheet.REGISTER_STEP}-{sheet.CROSS_CHECK_STEP}"
     )
+    # The table stands right of the throw's set-up steps, above the steps for
+    # each gear.
+    assert sheet.SETTING_TABLE_XY[0] >= sheet.SETUP_STEPS_RIGHT
     assert sheet.SETTING_TABLE_FLOOR < sheet.SETTING_TABLE_XY[1] - 0.040
 
 
@@ -174,31 +206,52 @@ def test_one_sequence_each_check_follows_the_work_it_verifies() -> None:
     assert [int(line.split(".")[0]) for line in numbered] == list(
         range(1, len(sheet.STEPS) + 1)
     )
-    # The stub's press (warmed, oiled, the ram on the spacers), its slip branch
-    # (reject item 1 in the words of its hole callout, restart the kit; no
-    # fallback bond), then its check. Owner ruling 2026-11-30 (Q1 A).
-    press = _step(1)
-    assert press.startswith("WARM ITEM 1 WITH THE HEAT GUN, OIL ITEM 2 AND PRESS IT")
+    # Rule 22 (run 20261130T223906409Z's review): each step does one thing and
+    # each remedy follows the check it answers.
+    for number, step in enumerate(sheet.STEPS, start=1):
+        if step.startswith("IF "):
+            assert _step(number - 1).startswith("CHECK: "), number
+    # The stub's press: item 1 warmed, item 2 oiled, the press (the ram on the
+    # spacers), its check, then its slip branch (reject item 1 in the words of
+    # its hole callout, restart the kit; no fallback bond). Owner ruling
+    # 2026-11-30 (Q1 A).
+    assert _step(1) == "WARM ITEM 1 WITH THE HEAT GUN."
+    assert _step(2) == "OIL ITEM 2."
+    assert sheet.STUB_PRESS_STEP == 3
+    press = _step(sheet.STUB_PRESS_STEP)
+    assert press.startswith("PRESS ITEM 2 IN FROM THE TOP VIEW'S FACE")
     assert fixture.STUB_SPACER_TEXT in press and fixture.STUB_STAND_TEXT in press
-    slip = _step(2)
+    assert _step(4) == "CHECK: ITEM 2 DOES NOT MOVE BY HAND."
+    slip = _step(5)
     callout = f"PRESS FIT ON {fixture.kit_short_form(fixture.STUB_NUMBER)}"
-    assert slip.startswith("IF ITEM 2 SLID IN BY HAND, ITEM 1 FAILS ITS ")
+    assert slip.startswith("IF ITEM 2 SLID IN OR MOVES BY HAND, ITEM 1 FAILS ITS ")
     assert callout in slip and callout in fixture.CALLOUTS_BELOW["StubHoleDia"]
-    assert slip.endswith("REPEAT FROM STEP 1.")
-    assert _step(3) == "CHECK: ITEM 2 DOES NOT MOVE BY HAND."
+    assert "MAKE A NEW ITEM 1" in slip and slip.endswith("REPEAT FROM STEP 1.")
     # The clock pin (TL-02) bonded with Loctite 638 (owner ruling 2026-11-30,
-    # A): its shank slides in with no shake (TL-02's own acceptance).
-    assert _step(4).startswith("DEGREASE ITEM 3'S SHANK AND ITS HOLE")
-    assert "LOCTITE 638" in _step(4)
-    assert _step(5).startswith("PUSH ITEM 3 TO THE FLOOR OF ITS HOLE")
-    assert "CURE 24 H" in _step(5)
-    assert _step(6).startswith("CHECK: ITEM 3'S TIP STANDS")
-    assert fixture.PIN_STAND_TEXT in _step(6)
+    # A): its shank slides in with no shake (TL-02's own acceptance). Degrease,
+    # coat, push home, its stand checked, the cure, then the bond's bench
+    # acceptance and its remedy (rule 23).
+    bond = sheet.PIN_BOND_STEP
+    assert bond == 6 and _step(bond) == "DEGREASE ITEM 3'S SHANK AND ITS HOLE."
+    assert _step(bond + 1) == "COAT ITEM 3'S SHANK WITH LOCTITE 638."
+    assert _step(bond + 2) == "PUSH ITEM 3 TO THE FLOOR OF ITS HOLE."
+    assert sheet.PIN_STAND_STEP == bond + 3
+    assert _step(bond + 3).startswith("CHECK: ITEM 3'S TIP STANDS")
+    assert "CURE 24 H" in _step(bond + 4)
+    assert _step(bond + 5) == "CHECK: ITEM 3 DOES NOT TURN OR LIFT BY HAND."
+    redo = _step(bond + 6)
+    assert redo.startswith("IF ITEM 3 MOVES, PULL IT, CLEAN IT AND ITS HOLE")
+    assert redo.endswith(f"REPEAT FROM STEP {bond}.")
     assert sheet.ASSEMBLY_STEPS.count("LOCTITE") == 1
-    # The grip leaves the face clear of the jaws (tooling panel 2026-11-30).
-    assert f"{fixture.JAW_CLEARANCE_TEXT} OR MORE CLEAR" in _step(7)
+    # Item 1 set in the 4-jaw with item 2 in line with a jaw pair, then
+    # gripped with its face clear of the jaws (tooling panel 2026-11-30).
+    assert "IN LINE WITH ONE JAW PAIR" in _step(bond + 7)
+    grip = _step(bond + 8)
+    assert grip.startswith("GRIP ITEM 1 BY ITS BACK")
+    assert f"{fixture.JAW_CLEARANCE_TEXT} OR MORE CLEAR" in grip
     # The register set-up, then the throw set on item 2, its check and remedy.
-    indicate = _step(sheet.THROW_ZERO_STEP - 1)
+    assert sheet.REGISTER_STEP == bond + 9 == sheet.THROW_ZERO_STEP - 1
+    indicate = _step(sheet.REGISTER_STEP)
     assert f"Ø{fixture.BODY_DIA_TEXT} OD" in indicate
     assert f"{fixture.REGISTER_TIR_TEXT} TIR" in indicate
     assert "DIAL TEST INDICATOR" in indicate
@@ -235,7 +288,8 @@ def test_one_sequence_each_check_follows_the_work_it_verifies() -> None:
     )
     assert "REWORK" not in sheet.ASSEMBLY_STEPS
     assert "FIRST CAM" not in sheet.ASSEMBLY_STEPS
-    # Each gear: clean, slide on, check; turn onto the pin, clamp, check, run.
+    # Each gear: clean, slide on, check; turn onto the pin, fit item 5, tighten,
+    # check, run, and hold the gear while item 5 is loose.
     gear_steps = sheet.STEPS[sheet.FIRST_GEAR_STEP - 1 :]
     assert sheet.FIRST_GEAR_STEP == sheet.CROSS_CHECK_STEP + 2
     assert gear_steps[0].startswith("BRUSH CHIPS")
@@ -244,12 +298,14 @@ def test_one_sequence_each_check_follows_the_work_it_verifies() -> None:
     turning = [i for i, s in enumerate(gear_steps) if "TURN THE GEAR CLOCKWISE" in s]
     tighten = [i for i, step in enumerate(gear_steps) if "TIGHTEN" in step]
     assert fixture.CUT_TURNS_GEAR_CLOCKWISE
-    assert turning == [3] and "TOP VIEW" in gear_steps[3] and tighten == [4]
-    assert "SNUG BY HAND" in gear_steps[4] and "BY ITS SHORT ARM" in gear_steps[4]
+    assert turning == [3] and "TOP VIEW" in gear_steps[3] and tighten == [5]
+    assert gear_steps[4].startswith("FIT ITEM 5 THROUGH ITEM 4")
+    assert "SNUG BY HAND" in gear_steps[5] and "BY ITS SHORT ARM" in gear_steps[5]
     assert "TORQUE" not in sheet.ASSEMBLY_STEPS and "FIRMLY" not in sheet.ASSEMBLY_STEPS
-    assert gear_steps[5] == "CHECK: THE GEAR DOES NOT TURN COUNTER-CLOCKWISE BY HAND."
-    assert gear_steps[6].startswith("TURN THE CAM WITH THE SPINDLE IN FORWARD ONLY")
-    assert len(sheet.STEPS) == 22
+    assert gear_steps[6] == "CHECK: THE GEAR DOES NOT TURN COUNTER-CLOCKWISE BY HAND."
+    assert gear_steps[7].startswith("TURN THE CAM, SPINDLE FORWARD ONLY")
+    assert gear_steps[8] == "HOLD THE GEAR WHILE ITEM 5 IS LOOSE."
+    assert len(sheet.STEPS) == 31
 
 
 def test_the_throw_window_keeps_every_gear_inside_its_print() -> None:
@@ -330,7 +386,7 @@ def test_the_sheet_states_the_engagement_value_only() -> None:
         for number, step in enumerate(sheet.STEPS, start=1)
         if fixture.SCREW_ENGAGEMENT_TEXT in step
     )
-    assert engage == sheet.FIRST_GEAR_STEP + 4 == 20
+    assert engage == sheet.ENGAGE_STEP == sheet.FIRST_GEAR_STEP + 4 == 27
 
 
 def test_the_short_screw_engagement_is_a_delegated_minor_rule_18_exception() -> None:
@@ -345,8 +401,10 @@ def test_the_short_screw_engagement_is_a_delegated_minor_rule_18_exception() -> 
     entry = entries["RV-01"]
     assert entry.kind == "minor"
     assert "rule 18" in entry.finding
-    assert "step 20" in entry.where
+    assert f"fitting step {sheet.ENGAGE_STEP}: " in entry.where
+    assert _step(sheet.ENGAGE_STEP).rstrip(".") in entry.where
     assert fixture.SCREW_ENGAGEMENT_TEXT in entry.where
+    assert f"step {sheet.ENGAGE_STEP} prints the least full thread" in entry.reason
     assert ".13-.20" in entry.finding and "0.68D-1.04D" in entry.finding
     assert entry.reason.startswith(
         "Delegated ruling 2026-11-14 (Main), pending owner confirmation"
@@ -360,6 +418,30 @@ def test_the_short_screw_engagement_is_a_delegated_minor_rule_18_exception() -> 
     ):
         assert link in entry.reason
     assert "6843970923" not in entry.reason
+
+
+def test_the_necessity_register_cites_the_steps_as_numbered() -> None:
+    import yaml
+    from _paths import CAD_ROOT
+
+    path = CAD_ROOT / "config" / "necessity" / f"{sheet.ARTIFACT_STEM}.yaml"
+    features = {
+        entry["id"]: entry["feature"]
+        for entry in yaml.safe_load(path.read_text(encoding="utf-8"))["necessity"]
+    }
+    assert features["N-01"].startswith(
+        f"sheet 2 steps {sheet.THROW_ZERO_STEP}-{sheet.THROW_CHECK_STEP + 1} and "
+    )
+    assert features["N-02"].startswith(
+        f"sheet 1 step {sheet.REGISTER_STEP}, sheet 2 step {sheet.CROSS_CHECK_STEP} "
+        "and setting table: "
+    )
+    assert features["N-03"].startswith(
+        f"sheet 1 step {sheet.PIN_STAND_STEP} and sheet 2 setting table: "
+    )
+    assert features["N-04"].startswith(
+        f"sheet 1 steps {sheet.PIN_BOND_STEP}-{sheet.PIN_BOND_STEP + 6}: "
+    )
 
 
 def test_the_top_view_carries_no_part_dimensions() -> None:

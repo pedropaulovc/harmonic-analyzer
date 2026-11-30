@@ -9,10 +9,10 @@ dt-cylinder-gear-tl-cam-clamp-washer:
   number: MHA-DT-12-TL-03
   # One material, so the title block's MATERIAL cell holds one line: the owned
   # bar's condition, used as is (machinist review r1: a bare HEAT TREATED gave
-  # no condition). The grade holds the washer flat under the screw head
-  # (necessity register N-01).
-  material: 4140 STEEL, PRE-HARDENED 28-32 HRC AS SUPPLIED
-  material_specification: 4140 STEEL, PRE-HARDENED 28-32 HRC AS SUPPLIED
+  # no condition; r3: the longer wording overran the cell). The grade holds
+  # the washer flat under the screw head (necessity register N-01).
+  material: 4140 HT STEEL, 28-32 HRC
+  material_specification: "AISI 4140 HT, pre-hardened 28-32 HRC, as supplied, no heat treatment"
   finish: as machined
   quantity: 1
   tolerance_class: machined_block

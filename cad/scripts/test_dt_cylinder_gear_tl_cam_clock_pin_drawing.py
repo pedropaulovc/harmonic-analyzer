@@ -124,12 +124,20 @@ def test_printed_places_bands_references_and_callouts_are_the_parts() -> None:
     assert spec.REFERENCE_DIMENSIONS == {"PinProfile": frozenset({"ShankDia"})}
     assert (spec.REFERENCE_PREFIX, spec.REFERENCE_SUFFIX) == ("(<MOD-DIAM>", ")")
     # The member made last names its mate (short form and name) and prints
-    # the slip fit's acceptance (rule 4), in three rows; owner ruling
-    # 2026-11-30, A: the shank slides in with no shake and is bonded.
+    # the slip fit's acceptance (rule 4); owner ruling 2026-11-30, A: the
+    # shank slides in with no shake and is bonded. The tip names the gear
+    # whose notched tooth space it locates in, by the gear's own number.
+    # Each callout is at most two word lines (rule 7, review r3).
     assert spec.FIXTURE_SHORT_FORM == "TL-01"
+    assert (
+        spec.GEAR_NUMBER == _config.parts("dt-cylinder-gear")["number"] == "MHA-DT-12"
+    )
     assert spec.DIMENSION_CALLOUTS_BY_NAME == {
-        "ShankDia": "TURNED TO SLIDE INTO\nTL-01 CAM FIXTURE BODY\nWITH NO SHAKE"
+        "ShankDia": "SLIDES INTO TL-01 CAM\nFIXTURE BODY, NO SHAKE",
+        "TipDia": "LOCATES IN MHA-DT-12 GEAR'S\nNOTCHED TOOTH SPACE",
     }
+    for text in spec.DIMENSION_CALLOUTS_BY_NAME.values():
+        assert len(text.splitlines()) <= 2
     assert spec.SHANK_UNDER_REAMER == pytest.approx((0.0001 * INCH, 0.0003 * INCH))
     assert spec.DRAWING_NOTES == ""
 
@@ -209,11 +217,12 @@ def _sheet_boxes() -> dict[str, Box]:
             drawing.ISO_CENTER[1] - iso_half,
             drawing.ISO_CENTER[1] + iso_half,
         ),
-        # (Ø.0615) over TURNED TO SLIDE INTO / TL-01 CAM FIXTURE BODY /
-        # WITH NO SHAKE, ~56 mm wide.
-        "shank dia": _text(keep["ShankDia"], 0.028, rows=4),
-        # Ø.0375±.0010, ~32 mm wide.
-        "tip dia": _text(keep["TipDia"], 0.016),
+        # (Ø.0615) over SLIDES INTO TL-01 CAM / FIXTURE BODY, NO SHAKE,
+        # ~56 mm wide.
+        "shank dia": _text(keep["ShankDia"], 0.028, rows=3),
+        # Ø.0375±.0010 over LOCATES IN MHA-DT-12 GEAR'S / NOTCHED TOOTH
+        # SPACE, ~68 mm wide.
+        "tip dia": _text(keep["TipDia"], 0.034, rows=3),
         "shank length": _text(keep["ShankLength"], 0.006),
         "overall length": _text(keep["PinLength"], 0.006),
         "datum A": (
@@ -246,12 +255,16 @@ def test_the_side_view_reads_like_the_lathe() -> None:
     assert keep["ShankLength"][1] < drawing.SIDE_CENTER[1] - drawing.SHANK_HALF
     assert drawing.SHANK_END_X < keep["ShankLength"][0] < drawing.SHOULDER_X
     assert drawing.SHANK_END_X < keep["PinLength"][0] < drawing.TIP_END_X
-    # The shank's callout block stands left of the lengths' extension lines.
-    assert _sheet_boxes()["shank dia"][1] < drawing.SHANK_END_X
-    # The shank's value stands below its lower extension line, so its
-    # callout rows hang clear of its dimension line; the tip's right of it.
+    # Each Ø's callout block stands outside the lengths' extension lines,
+    # beyond its own end of the pin.
+    boxes = _sheet_boxes()
+    assert boxes["shank dia"][1] < drawing.SHANK_END_X
+    assert boxes["tip dia"][0] > drawing.TIP_END_X
+    # Each Ø's value stands below its lower extension line, so its callout
+    # rows hang clear of its dimension line and of every extension line.
+    for name, half in (("ShankDia", drawing.SHANK_HALF), ("TipDia", drawing.TIP_HALF)):
+        assert keep[name][1] < drawing.SIDE_CENTER[1] - half
     assert keep["ShankDia"][0] < drawing.SHANK_END_X
-    assert keep["ShankDia"][1] < drawing.SIDE_CENTER[1] - drawing.SHANK_HALF
     assert keep["TipDia"][0] > drawing.TIP_END_X
     # Datum A lands on the shank, the frame's leader on the tip.
     assert drawing.SHANK_END_X < drawing.DATUM_A_PICK[0] < drawing.SHOULDER_X
