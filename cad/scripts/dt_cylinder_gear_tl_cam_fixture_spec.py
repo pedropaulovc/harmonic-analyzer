@@ -358,8 +358,8 @@ if WASHER_BEARING_MIN <= 0.0:
 # over the largest bore and its edge break (off-centre, the ring keeps that
 # area). C360-H02 yield 17 ksi (OnlineMetals #1500 listing, as
 # ch_rocker_arm_tl_oblique_jig_assembly_spec._BRASS_YIELD_MPA). At the
-# short-arm grip's preload the margin is about 1.5; the ring yields at about
-# 545 lbf, 21 in-lbf on the key (``WASHER_YIELD_TORQUE_IN_LBF``), past what
+# short-arm grip's preload the margin is about 1.3; the ring yields at about
+# 485 lbf, 18 in-lbf on the key (``WASHER_YIELD_TORQUE_IN_LBF``), past what
 # a finger on the short arm gives.
 BRASS_YIELD_PSI = 17_000.0
 WASHER_BEARING_AREA_IN2 = (
@@ -464,21 +464,18 @@ PIN_DIA_MAX = clock_pin.TIP_DIA_MAX
 PIN_TIP_OFFSET = clock_pin.TIP_RUNOUT_TIR / 2.0
 PIN_HOLE_DIA = 0.0615 * INCH
 PIN_HOLE_DEVIATIONS = REAM_H7[::-1]
-# Pressed to the floor of its reamed hole: the tip stands its length less the
-# shoulder's recess under the face (hole depth less shank length), inside the
-# gear's disc (face width) and deep in the tooth space; the shoulder never
-# stands proud (it would hold the gear off item 1).
+# Pressed to the floor of its reamed hole, the pin stands its overall length
+# less the hole's depth (TL-02 prints both lengths from its shank end),
+# inside the gear's disc (face width) and deep in the tooth space; its
+# shoulder never stands proud (it would hold the gear off item 1).
 PIN_HOLE_DEPTH = 0.200 * INCH
 PIN_HOLE_DEPTH_BAND = printed_band_mm(3, unit=UNIT)  # the .XXX row
 _SHANK_LONGEST = clock_pin.SHANK_LENGTH + clock_pin.SHANK_LENGTH_BAND
-_SHANK_SHORTEST = clock_pin.SHANK_LENGTH - clock_pin.SHANK_LENGTH_BAND
-_RECESS_MIN = PIN_HOLE_DEPTH - PIN_HOLE_DEPTH_BAND - _SHANK_LONGEST
-_RECESS_MAX = PIN_HOLE_DEPTH + PIN_HOLE_DEPTH_BAND - _SHANK_SHORTEST
-if _RECESS_MIN < 0.0:
+if PIN_HOLE_DEPTH - PIN_HOLE_DEPTH_BAND - _SHANK_LONGEST < 0.0:
     raise AssertionError("the clock pin's shoulder stands proud of item 1's face")
-PIN_STAND = clock_pin.TIP_LENGTH - (PIN_HOLE_DEPTH - clock_pin.SHANK_LENGTH)
-_PIN_STAND_MAX = clock_pin.TIP_LENGTH + clock_pin.TIP_LENGTH_BAND - _RECESS_MIN
-_PIN_STAND_MIN = clock_pin.TIP_LENGTH - clock_pin.TIP_LENGTH_BAND - _RECESS_MAX
+PIN_STAND = clock_pin.PIN_LENGTH - PIN_HOLE_DEPTH
+_PIN_STAND_MAX = PIN_STAND + clock_pin.PIN_LENGTH_BAND + PIN_HOLE_DEPTH_BAND
+_PIN_STAND_MIN = PIN_STAND - clock_pin.PIN_LENGTH_BAND - PIN_HOLE_DEPTH_BAND
 if _PIN_STAND_MAX >= FACE_WIDTH_MIN:
     raise AssertionError("the clock pin stands into the turning tool's plane")
 if _PIN_STAND_MIN < 0.5 * FACE_WIDTH_MIN:

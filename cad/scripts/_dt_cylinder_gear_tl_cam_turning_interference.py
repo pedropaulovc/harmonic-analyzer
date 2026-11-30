@@ -5,7 +5,8 @@ nominal solids overlap in exactly two intended fits: the stub dowel pressed
 through the body's .3740 ream and the clamp screw's thread in the stub's
 10-32 tap (modelled at the tap drill). The TL-02 clock pin's shank is
 modelled at its .0615 ream's size (turned to press in it), so it touches the
-body without overlap. Every other overlap is a defect. Only this
+body without overlap; the screw's head seats line to line on the TL-03
+washer. Every other overlap is a defect. Only this
 kit's builder and ``verify_soundness:dt_cylinder_gear_tl_cam_turning`` fold
 this module.
 """
@@ -42,5 +43,17 @@ ALLOWED_PAIRS: Mapping[frozenset[str], float] = {
         range(1, 2),
         f"{_VENDOR}-stub",
         smooth_annulus_limit_mm3(*SCREW_THREAD),
+    ),
+    # The screw head modelled line to line on the TL-03 washer's face, which
+    # the gate read as solid overlap on run 20261130T203431823Z (assembly:
+    # dt_cylinder_gear_tl_cam_turning, 0.000740695513 mm^3): a sliver of
+    # coincident faces (the screw models no under-head fillet). The observed
+    # reading plus ten percent, so a head sunk even 1 um into the washer
+    # (~0.05 mm^3) still fails (the _pd_paper_drive_interference pattern).
+    **numbered_pairs(
+        f"{_VENDOR}-clamp-screw",
+        range(1, 2),
+        "dt-cylinder-gear-tl-cam-clamp-washer",
+        1.10 * 0.000740695513,
     ),
 }

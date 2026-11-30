@@ -168,9 +168,9 @@ def test_the_short_arm_grip_neither_pulls_the_stub_nor_yields_the_brass() -> Non
     # The TL-03 washer's ring on the gear's C360 (17 ksi): margin pinned as
     # computed, and the torque at which the ring yields; the washer itself
     # holds flat (tooling panel 2026-11-30, F3).
-    assert spec.WASHER_BEARING_MARGIN == pytest.approx(1.47, abs=0.01)
-    assert spec.WASHER_YIELD_PRELOAD_LBF == pytest.approx(545, abs=1)
-    assert spec.WASHER_YIELD_TORQUE_IN_LBF == pytest.approx(20.7, abs=0.1)
+    assert spec.WASHER_BEARING_MARGIN == pytest.approx(1.31, abs=0.01)
+    assert spec.WASHER_YIELD_PRELOAD_LBF == pytest.approx(486, abs=1)
+    assert spec.WASHER_YIELD_TORQUE_IN_LBF == pytest.approx(18.5, abs=0.1)
     assert spec.WASHER_BEND_PSI < spec.WASHER_STEEL_YIELD_PSI / 1.5
 
 
@@ -200,7 +200,7 @@ def test_pins_stand_inside_the_gear_and_the_body_carries_the_gear() -> None:
     assert spec.STUB_STAND + spec.STUB_STAND_BAND < spec.GEAR_THICKNESS_MIN
     assert spec.PIN_STAND_LIMITS_IN[1] * INCH < spec.FACE_WIDTH_MIN
     assert spec.PIN_STAND_LIMITS_IN[0] * INCH >= 0.5 * spec.FACE_WIDTH_MIN
-    assert spec.PIN_STAND_TEXT == ".065-.095"
+    assert spec.PIN_STAND_TEXT == ".070-.090"
     assert spec.BODY_DIA / 2.0 > spec.GEAR_SWING_RADIUS
     for wall, mm in spec.WALLS_MM.items():
         assert mm >= WALL_TARGET_MM, wall

@@ -87,9 +87,10 @@ PROFILE_BOTTOM = PROFILE_CENTER[1] - OD_HALF
 
 # Text blocks, from the hub plug's farm layout audit: a block placed beside
 # its dimension's extension lines centres on the keep point, rows from about
-# 8 mm above to 7 mm below it; rows about 2 mm a character wide.
-LENGTH_BLOCK_HALF_WIDTH = 0.015
-OD_BLOCK_HALF_WIDTH = 0.015
+# 8 mm above to 7 mm below it; rows about 2 mm a character wide (the OD's
+# 23-character rows, the thickness's 19, the bore's 13).
+LENGTH_BLOCK_HALF_WIDTH = 0.020
+OD_BLOCK_HALF_WIDTH = 0.024
 BORE_BLOCK_HALF_WIDTH = 0.016
 BLOCK_BELOW = 0.008
 BLOCK_ABOVE = 0.009

@@ -439,3 +439,137 @@ description = "Quench oil (canola)"
 description = "Anti-scale: boric acid paste in denatured alcohol"
 [tools.firebricks-soft-k23]
 description = "Soft insulating firebricks, K23 or K26, 2.5 x 4.5 x 9 in"
+# --- MHA-DT-12-TL-01 cam turning fixture body (cad/process/dt_cylinder_gear_tl_cam_fixture) ---
+# Lathe: facing and turning take shop/lathe.toml's 1018 rows. Mill (PM-30MV
+# low belt, each rpm a spindle stop, machines.pm-30mv 107.7 rpm a step):
+# LittleMachineShop "Cutting Speeds" (read live 2026-11-22, lathe.toml
+# header), Drilling & Reaming, Plain carbon steels 1006-1026: drilling 60-100,
+# reaming 40-65 ft/min, each the low end; AutoDrill "Suggested drilling feed
+# rates" (read 2026-11-20, as ch_rocker_arm), Stl, Carbon: 1/16 in .001,
+# 1/4 in .003 in/rev, a size between two columns taking the lower one's feed;
+# each reamer at its drill's column feed (as the MHA-PD-22 block in pd.toml).
+# - #2 centre drill: 1831 rpm (stop 17, as ch_rocker_arm) x .001 = 1.83 in/min.
+# - 23/64 (.3594): 60 ft/min is 638 rpm, stop 6 646 (61 ft/min) x .003 =
+#   1.94 in/min.
+# - .3740 reamer: 40 ft/min is 409 rpm, stop 4 431 (42 ft/min) x .003 =
+#   1.29 in/min, fed in and fed out.
+# - #53 (.0595): 60 ft/min is 3850 rpm, so the top stop 2800 x .001 =
+#   2.8 in/min.
+# - .0615 reamer: 40 ft/min is 2484 rpm, stop 24 2585 (42 ft/min) x .001 =
+#   2.6 in/min, fed in and fed out.
+[settings.dt-cam-fixture-spot-1018]
+fluid = "drill"
+tool = "jig-spot"
+material = "lathe-1018-cold-finished"
+rpm = 1831
+feed = "1.83 in/min"
+[settings.dt-cam-fixture-drill-23-64-1018]
+fluid = "drill"
+tool = "jig-drill-23-64"
+material = "lathe-1018-cold-finished"
+rpm = 646
+feed = "1.94 in/min"
+[settings.dt-cam-fixture-ream-3740-1018]
+fluid = "ream"
+tool = "reamer-3740"
+material = "lathe-1018-cold-finished"
+rpm = 431
+feed = "1.29 in/min"
+[settings.dt-cam-fixture-drill-53-1018]
+fluid = "drill"
+tool = "drill-53"
+material = "lathe-1018-cold-finished"
+rpm = 2800
+feed = "2.8 in/min"
+[settings.dt-cam-fixture-ream-0615-1018]
+fluid = "ream"
+tool = "reamer-0615"
+material = "lathe-1018-cold-finished"
+rpm = 2585
+feed = "2.6 in/min"
+
+# --- MHA-DT-12-TL-03 cam fixture clamp washer (cad/process/dt_cylinder_gear_tl_cam_clamp_washer/plan.toml)
+# Turned on the PM-1127VF-LB from the owned 1/2 in 4140 heat-treated bar
+# (stock.4140-round-1-2). Material key 4140-ht-28-32-hrc, as sm.toml's
+# PM-30MV rows for 4140 HT (shop/fluids.toml lists it with the steels). The
+# invoice names no hardness; 28-32 HRC is the trade's heat-treated 4140
+# supply band (Online Metals, 4140 cold finished heat treated round,
+# mp-00002410: "Rockwell C 28-32"; Wingate Alloys, 4140 HT: HRC 28-32;
+# both read 2026-11-30), 271-301 HB (Machinery's Handbook, comparative
+# hardness table, PDF0871/p550), read in the handbook's 275-325 HB rows.
+# These are the only lathe rows on 4140 HT, so they stay in the dt file
+# (cad/process/README.md, Shop records) under lathe.toml's key names.
+# Turning and facing, the AR with the steel insert (lathe.toml
+# insert-tcmt-21-51-hfp, HTP15 coated carbide): Machinery's Handbook Table 1,
+# Cutting Feeds and Speeds for Turning Plain Carbon and Alloy Steels
+# (PDF1350/p1029), alloy steels 4130-4150 (4140 among them), 275-325 HB,
+# coated carbide (hard): optimum 585 ft/min at .017 in/rev, average 790 at
+# .008; the optimum, the lower, is taken. The Haas turning-insert chart
+# lathe.toml cites gives HTP15 625 ft/min on alloy steels under 330 HB (P3).
+# 585 ft/min is 4470 rpm on the Ø.500 bar, so it clamps to the lathe's
+# 2200 rpm (288 ft/min there). Feed: lathe.toml's .004 in/rev for every
+# turned plan, under the table's .008 average.
+[settings.lathe-ar-4140-ht]
+fluid = "turn"
+tool = "lathe-ar-tcmt-hfp"
+material = "4140-ht-28-32-hrc"
+sfm = 585
+feed_mm_rev = 0.1016
+feed_unit = "in/rev"
+
+# Centre drill and #9 drill (HSS, the 115-piece index's riser-drill-9):
+# Machinery's Handbook Table 17, Speeds for Drilling, Reaming and Threading
+# Plain Carbon and Alloy Steels (PDF1384/p1063), the same alloy steels at
+# 275-325 HB: drilling 45 (35) ft/min, the bracketed lower speed used, as
+# sm.toml's 4140 HT drills. The carbide centre drill takes the drilling row
+# at its pilot, as lathe.toml's centre-drill rows do: 35 x 3.82 / .1094 =
+# 1222 rpm (No. 3, 7/64 pilot). The #9: 35 x 3.82 / .196 = 682 rpm. Both fed
+# by hand from the tailstock; the #9 runs .12 deep (L/D .6), no peck.
+[settings.lathe-centre-4140-ht]
+tool = "centre-drills-carbide-60"
+material = "4140-ht-28-32-hrc"
+sfm = 35
+feed = "tailstock quill by hand"
+fluid = "drill"
+
+[settings.lathe-drill-9-4140-ht]
+tool = "riser-drill-9"
+material = "4140-ht-28-32-hrc"
+sfm = 35
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
+
+# Parting with the P1 HSS blade: lathe.toml's parting rule (University of
+# Florida EML2322L, "Parting Facts": about 60 % of the turning speed, under
+# 600 rpm, fed by hand) on Machinery's Handbook Table 1's HSS turning speed
+# for these alloy steels at 275-325 HB, 60 (50) ft/min, the bracketed 50:
+# 60 % is 30 ft/min, 244 rpm on the turned Ø.470 where the blade starts;
+# set 240.
+[settings.lathe-part-4140-ht]
+tool = "cutoff-blade-p1"
+material = "4140-ht-28-32-hrc"
+rpm = 240
+feed = "cross-slide handwheel, steady; back out to clear chips"
+fluid = "form"
+
+# The plan's stock_refs row; ownership: cad/config/shop-equipment/
+# stock-bought.toml, same key.
+[stock.4140-round-1-2]
+description = "4140 cold-drawn alloy steel, heat treated, round bar, 1/2 in"
+
+# --- MHA-DT-12-TL-02 cam fixture clock pin (cad/process/dt_cylinder_gear_tl_cam_clock_pin) ---
+# The Ø.0375 tip, step-turned on the 1/16 O1 rod with the sharp-nose HSS
+# tool (common.toml lathe-tool-sharp-nose). Speed: LittleMachineShop
+# "Cutting Speeds" (https://littlemachineshop.com/pages/cutting-speeds, read
+# live 2026-11-30), turning, "Cold work, oil hardening tool steel O1, O2, O6,
+# O7", HSS 125 ft/min: 12,700 rpm on Ø.0375, so the lathe's 2200 rpm top
+# (22 ft/min there). Feed .001 in/rev by the carriage handwheel, as pd.toml's
+# sharp-nose 1018 row: under the PM-1127's finest .0025 in/rev power feed, a
+# light finish on a slender pin.
+[settings.dt-tl-cam-clock-pin-sharp-nose-o1]
+fluid = "form"
+tool = "lathe-tool-sharp-nose"
+material = "lathe-o1-drill-rod"
+sfm = 125
+feed_mm_rev = 0.0254
+feed_unit = "in/rev"

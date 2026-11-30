@@ -16,7 +16,7 @@ necessity:
     reason: "register runout is a cam phase error on every gear"
     source: "dt_cylinder_gear_tl_cam_fixture_spec.REGISTER_OFFSET and AXIS_LATERAL in PHASE_FIXED_WORST_DEG (.415° of the ±.7° print; at .001 TIR the worst total is .704°, over it); the .0005 is the owner's lever-test-indicator figure above"
   - id: N-03
-    feature: "sheet 1 step 6: item 3's tip stands .065-.095"
+    feature: "sheet 1 step 6: item 3's tip stands .070-.090"
     kind: trace
     reason: "the tip holds the tooth space, under the tool's plane"
     source: "dt_cylinder_gear_tl_cam_fixture_spec.PIN_STAND_LIMITS_IN (over half and under all of the gear's face width)"

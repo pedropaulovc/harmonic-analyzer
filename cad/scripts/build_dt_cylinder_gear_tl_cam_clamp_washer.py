@@ -50,7 +50,7 @@ import dt_cylinder_gear_tl_cam_clamp_washer_spec as spec
 PART_NAME = "dt-cylinder-gear-tl-cam-clamp-washer"
 if PART_NAME != spec.PART_NAME:
     raise AssertionError("the builder's PART_NAME and its spec disagree")
-# The registry row: 4140 heat-treated round.
+# The registry row: 4140 round, pre-hardened as supplied.
 MATERIAL = "Alloy Steel"
 _SAVED_DRAWING_PROPERTIES = (
     "Number",

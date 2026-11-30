@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- Op 50, the same view and scale as Setup 1's picture (bar.svg), 400 px/in. Z0 at x 470. The outside turned to Ø.470 (cad.outer_dia_mm, 188 px) back to Z-.124 (cad.run_end_z_mm), x 420.4; behind it the bar's Ø.500. The #9 drill Ø.196 (cad.bore_dia_mm, 78.4 px) at the end of its cut: its full diameter to Z-.124 (cad.run_mm), its 118° point .059 (23.5 px) beyond; drawn broken off out past the faced end (its length out of the tailstock drill chuck is not on record; the chuck is not drawn). The chuck body and jaws are schematic. -->
+  <rect class="paper" x="0" y="0" width="760" height="420"/>
+  <text class="title" x="20" y="22">Setup 1, Op 50: the #9 drill through the washer and past the parting line (to scale, 400 px/in; chuck schematic)</text>
+  <rect class="fixture-vise" x="240" y="40" width="40" height="70"/>
+  <rect class="fixture-vise" x="240" y="310" width="40" height="70"/>
+  <path class="part-rest" d="M200 110H420.4V116H470V304H420.4V310H200L196 295L200 280L196 265L200 250L196 235L200 220L196 205L200 190L196 175L200 160L196 145L200 130L196 115Z"/>
+  <rect class="clamp" x="280" y="76" width="100.4" height="34"/>
+  <rect class="clamp" x="280" y="310" width="100.4" height="34"/>
+  <path class="cutter" d="M640 170.8H420.4L396.9 210L420.4 249.2H640L636 236L640 223L636 210L640 197L636 184Z"/>
+  <line class="centre-line" x1="180" y1="210" x2="740" y2="210"/>
+  <line class="arrow" x1="700" y1="158" x2="620" y2="158"/>
+  <text class="label" x="500" y="108">#9 drill (to scale) from the tailstock,</text>
+  <text class="label" x="500" y="124">fed toward the chuck until the quill</text>
+  <text class="label" x="500" y="140">scale reads {{cad.run_in:.2dot}}</text>
+  <line class="leader" x1="560" y1="144" x2="580" y2="174"/>
+  <circle class="leader-dot" cx="580" cy="174" r="2"/>
+  <line class="datum" x1="470" y1="70" x2="470" y2="106"/>
+  <text class="datum-label" x="476" y="80">Z0</text>
+  <text class="label" x="20" y="62">outside turned to Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}} back to Z{{cad.run_end_z_mm:in.2dot}}</text>
+  <line class="leader" x1="300" y1="66" x2="450" y2="118"/>
+  <circle class="leader-dot" cx="450" cy="118" r="2"/>
+  <text class="label" x="20" y="404">3-jaw, {{process.chuck_grip_in:.2dot}} in of the bar in the jaws</text>
+  <line class="leader" x1="150" y1="392" x2="330" y2="340"/>
+  <circle class="leader-dot" cx="330" cy="340" r="2"/>
+</svg>

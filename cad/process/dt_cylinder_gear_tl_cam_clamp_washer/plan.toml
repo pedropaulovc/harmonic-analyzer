@@ -1,0 +1,239 @@
+# Cam fixture clamp washer MHA-DT-12-TL-03, one off, turned on the manual
+# PM-1127VF-LB (owner ruling 2026-11-21: turned parts get lathe travelers, no
+# NC), from the owned 1/2 in 4140 heat-treated bar (cad/config/
+# shop-equipment/stock-bought.toml 4140-round-1-2, a 4 in piece, free since
+# MHA-SM-04 was retired; owner ruling 2026-11-30, tooling panel Q3).
+# Setup 1, the bar: face the end (Z0, the washer's bearing face, which goes
+# down on the gear's brass cam face), turn the outside to its .465-.475 band
+# back past the parting line, spot, drill #9 through and past the parting
+# line in the same chucking, part off .004 over the thickness.
+# Setup 2, the bench: lap the parted end (the head face, under the clamp
+# screw's head) flat on a strip of the 220 sanding roll on the surface plate
+# to the .040-.050 band, break the edges, check that it lies flat either
+# face down.
+# Route chosen over a second chucking for the parted face: the washer is
+# .049 thick as parted, too thin to stand out of the 3-jaw over a shim wrap
+# (the MHA-PD-15 regrip), and a stub mandrel's pilot (the MHA-PD-20 route)
+# would have to be shorter than .045 in a 4140 hole. The thickness band is
+# ±.005, so a lap held by the micrometer meets it, and a lapped face is flat
+# by construction, which is what the washer needs (it must sit flat between
+# the screw head and the brass). The bearing face stays the faced one; it is
+# lapped too only if it rocks (stress let go by the parting).
+#
+# turning_material: prechips' built-in turning table (turning.toml) has no
+# 4140 row and HA passes no turning config. Its steel_o1 entry is the
+# nearest: unit power .88 hp/(in^3/min), E 207 GPa and drill Kd 31000 (the
+# 300 HB thrust row), against Machinery's Handbook Table 3b (PDF1407/p1086)
+# for 4140 at 280-300 HB, Kp .87 (300-320 HB: .91); the steel insert lists
+# it (lathe.toml insert-tcmt-21-51-hfp; HTP15 is Haas's grade for alloy
+# steels under 330 HB). The cutting speeds are 4140 HT's own (shop/dt.toml
+# settings.*-4140-ht).
+title = "Cylinder Gear Cam Fixture Clamp Washer"
+part = "{{cad.drawing_number}}"
+revision = "{{cad.revision}}"
+material = "4140 steel, cold-drawn, heat treated (28–32 HRC), 1/2 in round"
+stock = "Lot: {{process.quantity:d}} washer. Ø{{process.stock_dia_in:.3dot}} bar (a {{process.bar_length_in:g}} in piece); the washer takes {{cad.pitch_in:.2dot}} in of it."
+shop = "../shop"
+stock_refs = ["4140-round-1-2"]
+material_key = "4140-ht-28-32-hrc"
+turning_material = "steel_o1"
+
+# The shop's standing page carries what every traveler shares; This job
+# names the two faces once, as both setups use them.
+standing = true
+
+[[notes]]
+title = "This job"
+rows = [
+  ["Faces", "Bearing face: the bar end faced in Op 10; it goes down on the gear's cam face. Head face: the end parted in Op 60 and lapped in Op 70; the clamp screw's head bears on it."],
+]
+
+[cad]
+file = "../../out/features/dt_cylinder_gear_tl_cam_clamp_washer/features.toml"
+adapter = "turned_bush"
+part = "dt-cylinder-gear-tl-cam-clamp-washer"
+
+[parameters]
+quantity = 1
+stock_dia_in = 0.5
+# The 4 in piece on hand and the length the 3-jaw grips of it.
+bar_length_in = 4.0
+chuck_grip_in = 0.75
+# Facing allowance: squares a sawn bar end.
+face_allowance_in = 0.02
+# Left on the parted end for Setup 2's lap: parted at .049, inside the
+# .040-.050 band already, so the lap only takes the parting marks off and
+# the parted face flat; a blade's .002 wander either way still leaves the
+# lap .001 or more to take and .007 to spare above the band's low end.
+regrip_allowance_in = 0.004
+# Parting kerf: the P1 blade's width plus .0125 (authored), for wander or a
+# .010 step toward the chuck that widens a deep groove.
+part_kerf_in = 0.075
+# The P1 cutoff blade's width: its record (cad/config/shop-equipment/
+# tools-cutting.toml tools.cutoff-blade-p1 width_in, the makers' 1/16 in).
+# The part-off op mikes the blade's cutting edge and presets the DRO to that.
+blade_width_in = 0.0625
+parts_per_pull = 1
+# The parting blade's clearance to the jaw fronts.
+jaw_clearance_in = 0.1
+# Left a side over the band's low end for the finish passes: roughed to
+# Ø.480, finished to the band's middle.
+finish_allowance_in = 0.0075
+rough_radial_doc_mm = 0.5
+finish_radial_doc_mm = 0.05
+turn_feed_mm_rev = 0.1016
+turn_start_z_mm = 0.5
+
+[[tools]]
+id = "ar"
+name = "AR turning tool"
+ref = "lathe-ar-tcmt-hfp"
+
+[[tools]]
+id = "centre"
+name = "No. 3 centre drill"
+ref = "centre-drills-carbide-60"
+
+[[tools]]
+id = "drill-9"
+name = "#9 drill"
+ref = "riser-drill-9"
+
+[[tools]]
+id = "cutoff"
+name = "P1 HSS cutoff blade"
+ref = "cutoff-blade-p1"
+
+[[tools]]
+id = "roll"
+name = "220 sanding roll"
+ref = "sanding-roll-220"
+
+[[tools]]
+id = "file"
+name = "Smooth file"
+short = "smooth file"
+ref = "jig-files"
+
+[[tools]]
+id = "deburr"
+name = "Deburring countersink"
+short = "hand countersink"
+ref = "deburring-set"
+
+[[setups]]
+machine_kind = "lathe"
+title = "Bar: face, turn the outside, drill #9 through, part off"
+machine = "PM-1127VF-LB lathe"
+indexing = "none"
+machine_ref = "pm-1127vf-lb"
+holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
+datum = "Z0 (carriage DRO) the bar end faced in Op 10: the washer's bearing face."
+diagram = { file = "diagrams/bar.svg", alt = "To scale: the 1/2 in 4140 bar in the 3-jaw, {{cad.stickout_in:.2dot}} in out; the AR faces its end {{process.face_allowance_in:.2dot}} off to Z0, fed from the outside in to the centre." }
+lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }
+turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Face the bar end square, {{process.face_allowance_in:.2dot}} in off, the last skim light and fed from the outside in to the centre: the bearing face. Set DRO Z0 on it."
+settings = "lathe-ar-4140-ht"
+power_feed = "cross"
+cut_diameter_mm = "{{cad.stock_dia_mm}}"
+
+[[setups.operations]]
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Outside rough", phase = "rough", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{cad.run_end_z_mm}}", kept_start_z_mm = "{{cad.outer_datum_out_near_z_mm}}", kept_end_z_mm = "{{cad.kept_end_z_mm}}", start_diameter_mm = "{{cad.stock_dia_mm}}", end_diameter_mm = "{{cad.outer_rough_dia_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{cad.outer_rough_dia_mm}}" },
+  { name = "Outside finish", phase = "finish", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{cad.run_end_z_mm}}", kept_start_z_mm = "{{cad.outer_datum_out_near_z_mm}}", kept_end_z_mm = "{{cad.kept_end_z_mm}}", start_diameter_mm = "{{cad.outer_rough_dia_mm}}", end_diameter_mm = "{{cad.outer_turn_min_mm}}", max_radial_doc_mm = "{{process.finish_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}" },
+]
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Turn the outside from Z0 back past the parting line to Z{{cad.run_end_z_mm:in.2dot}}: rough to Ø{{cad.outer_rough_dia_mm:in.3dot}}, then finish in light passes of .001–.002 a side, miking between them, to Ø{{cad.outer_dia_mm:in.3dot}} (the band's middle)."
+settings = "lathe-ar-4140-ht"
+power_feed = "longitudinal"
+cut_diameter_mm = "{{cad.outer_dia_mm}}"
+inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, micrometer."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }]
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Outside over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another finish pass and mike again. Under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "centre"
+drilling = "none"
+sizing = "other"
+instruction = "Spot the centre from the tailstock with the No. 3 centre drill, about Ø.15 across the countersink: under the #9 drill, so the drill removes it."
+settings = "lathe-centre-4140-ht"
+cut_diameter_mm = 2.778
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "drill-9"
+drilling = "twist_drill"
+sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
+instruction = "Feed the #9 drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill in one steady feed until the scale reads {{cad.run_in:.2dot}}: the drill's full diameter then runs through the washer and past the parting line. The #9 drill is the hole (drawing: #9 DRILL THRU, Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}})."
+settings = "lathe-drill-9-4140-ht"
+cut_diameter_mm = "{{cad.bore_dia_mm}}"
+hole_depth_mm = "{{cad.run_mm}}"
+peck = "none"
+diagram = { file = "diagrams/drill.svg", alt = "To scale: the #9 drill from the tailstock at the end of its cut, its full diameter past the parting line, the outside already turned." }
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "cutoff"
+drilling = "none"
+sizing = "other"
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.3dot}} over the thickness, for the lap. Hands clear: let the washer fall; pick it out of the chip tray only after the spindle has stopped."
+settings = "lathe-part-4140-ht"
+diagram = { file = "diagrams/part.svg", alt = "To scale: the 1/16 P1 blade plunged to the hole, its tailstock-side face at Z-{{cad.part_off_in:.3dot}}; the washer between it and Z0." }
+cut_diameter_mm = "{{cad.outer_dia_mm}}"
+
+[[setups]]
+machine_kind = "other"
+title = "Bench: lap the head face flat, break the edges, check"
+machine = "Bench"
+envelope = "other"
+indexing = "none"
+holding = "A strip of the 220 sanding roll, grit up, flat on the surface plate, its ends taped down; the washer on it head face down, a fingertip pressing on its middle."
+diagram = { file = "diagrams/lap.svg", alt = "The washer head face down on a strip of the 220 sanding roll on the surface plate, a fingertip on its middle, moved in figure-8 strokes." }
+vise_hold = "other"
+beam = "other"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "roll"
+drilling = "none"
+sizing = "other"
+instruction = "Rub the head face on the strip in figure-8 strokes, the pressure light and even, turning the washer a quarter turn every ten strokes, until no parting mark is left anywhere on it. Mike it at four places round the rim."
+inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} at every place, micrometer. Over: more strokes, then mike again."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
+
+[[setups.operations]]
+instruction = "Under {{cad.length_min_in:.3dot}} in Op 70: scrap it; make another from Setup 1, the bar pulled out to {{cad.stickout_in:.2dot}} in again."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "file"
+uses = ["deburr"]
+drilling = "none"
+sizing = "other"
+instruction = "Break the four edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: both outside rims with the smooth file, stroked along the rim; both hole mouths with a light twist of the deburring set's countersink."
+
+[[setups.operations]]
+instruction = "Wipe the washer and the bare surface plate clean. Lay it on the plate each face down in turn and press on the rim at four places round it."
+inspection = "It does not rock on either face; no burr stands proud of either face."
+gauge_checks = "other"
+
+[[setups.operations]]
+instruction = "Rocks in Op 100 with a face down: rub that face on the strip as in Op 70, a few strokes at a time, until it lies still; break its two edges again as in Op 90, mike it again (Op 70's band) and check again as in Op 100."

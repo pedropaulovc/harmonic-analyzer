@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- Setup 1's picture, Op 10. From above, the spindle axis across the page, the chuck at the left, the tailstock at the right, the cross-slide (operator side) at the bottom. The bar to scale, 400 px/in: Ø.500 (process.stock_dia_in) is 200 px; Z0 (the faced end) at x 470, the arriving end .02 (process.face_allowance_in) out at x 478; the jaw fronts .224 behind Z0 (cad.jaw_z_mm), x 380.4. The chuck body, the jaws and the AR tool are schematic (their sizes are not on record); the bar in and behind the jaws is broken off. -->
+  <rect class="paper" x="0" y="0" width="760" height="420"/>
+  <text class="title" x="20" y="22">Setup 1, Op 10: the AR faces the bar end to Z0 (bar to scale, 400 px/in; chuck and tool schematic)</text>
+  <rect class="fixture-vise" x="240" y="40" width="40" height="70"/>
+  <rect class="fixture-vise" x="240" y="310" width="40" height="70"/>
+  <path class="part-rest" d="M200 110H470V310H200L196 295L200 280L196 265L200 250L196 235L200 220L196 205L200 190L196 175L200 160L196 145L200 130L196 115Z"/>
+  <rect class="part-removed" x="470" y="110" width="8" height="200"/>
+  <rect class="part-arriving" x="470" y="110" width="8" height="200"/>
+  <rect class="clamp" x="280" y="76" width="100.4" height="34"/>
+  <rect class="clamp" x="280" y="310" width="100.4" height="34"/>
+  <line class="centre-line" x1="180" y1="210" x2="740" y2="210"/>
+  <path class="cutter" d="M470 262L500 274L500 410L492 406L484 410L476 406L476 286Z"/>
+  <line class="arrow" x1="515" y1="345" x2="515" y2="228"/>
+  <line class="datum" x1="470" y1="70" x2="470" y2="106"/>
+  <text class="datum-label" x="476" y="80">Z0 the bearing face</text>
+  <text class="label" x="20" y="62">the Ø{{process.stock_dia_in:.3dot}} bar, {{cad.stickout_in:.2dot}} in out of the jaw fronts</text>
+  <line class="leader" x1="200" y1="66" x2="420" y2="114"/>
+  <circle class="leader-dot" cx="420" cy="114" r="2"/>
+  <text class="label" x="520" y="150">{{process.face_allowance_in:.2dot}} faced off</text>
+  <line class="leader" x1="518" y1="146" x2="476" y2="160"/>
+  <circle class="leader-dot" cx="476" cy="160" r="2"/>
+  <text class="label" x="20" y="404">3-jaw, {{process.chuck_grip_in:.2dot}} in of the bar in the jaws</text>
+  <line class="leader" x1="150" y1="392" x2="330" y2="340"/>
+  <circle class="leader-dot" cx="330" cy="340" r="2"/>
+  <text class="label" x="530" y="372">AR, fed from the outside in</text>
+  <text class="label" x="530" y="388">to the centre</text>
+  <line class="leader" x1="528" y1="368" x2="496" y2="350"/>
+  <circle class="leader-dot" cx="496" cy="350" r="2"/>
+</svg>

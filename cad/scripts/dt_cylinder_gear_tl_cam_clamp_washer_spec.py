@@ -4,14 +4,17 @@ Shop tooling for the cylinder gears' cam turning kit MHA-DT-12-TL-00: the
 washer under the clamp screw MHA-DT-12-TL-VN-52's head, bearing on each
 MHA-DT-12 gear's cam face inside the cam circle while the cam is turned.
 Owner ruling 2026-11-30 (Pedro, Q3): the bought 18-8 washer is replaced by a
-thick washer turned from the owned 1/2 in 4140 heat-treated bar
-(``stock.4140-round-1-2``), after the tooling panel review (F3) found the
-.017-.047 commercial washer dished between the head and the bore edge. The
-fixture (``dt_cylinder_gear_tl_cam_fixture_spec``) checks its reach into the
-tool's sweep, its ring on the brass and its stiffness from the limits here.
+thick washer turned from the owned 1/2 in 4140 bar (``stock.4140-round-1-2``,
+pre-hardened 28-32 HRC as supplied, used as is), after the tooling panel
+review (F3) found the .017-.047 commercial washer dished between the head and
+the bore edge. The fixture (``dt_cylinder_gear_tl_cam_fixture_spec``) checks
+its reach into the tool's sweep, its ring on the brass and its stiffness
+(``WASHER_BEND_PSI`` against the pre-hardened 4140's yield) from the limits
+here; the grade's reason is in the necessity register.
 
-- OD: Ø.470 at the title block's .XXX: the fixture's reach check takes the
-  largest OD, so the .XX band's .48 is not given away.
+- OD: Ø.47 at the title block's .XX: at .46-.48 the fixture's tool-sweep,
+  bearing and brass-margin checks all still hold, so it takes no third
+  place (rule 4, 2026-11-30); its callout names the cam it stays inside.
 - Bore: #9 drill (.1960) through, under DRILLED HOLES; it clears the 10-32
   screw and the wall to the OD is far over rule 17's target.
 - Thickness: .045 at .XXX, off the .XX grid; the fixture's screw-engagement
@@ -48,18 +51,24 @@ NUMBER = str(_ROW["number"])
 UNIT = drawing_unit("parts/dt-cylinder-gear-tl-cam-clamp-washer", _ROW)
 INCH = 25.4
 
-# Mirrored mates (asserted against their registry rows in the pytest).
+# Mirrored mates (asserted against their registry rows in the pytest). The
+# screw prints by its same-parent short form (the TL-nn of this sheet's own
+# number); the gear is named as the part whose cam the OD stays inside.
 GEAR_NUMBER = "MHA-DT-12"
 SCREW_NUMBER = "MHA-DT-12-TL-VN-52"
+SCREW_SHORT = SCREW_NUMBER.removeprefix(f"{GEAR_NUMBER}-")
+if SCREW_SHORT == SCREW_NUMBER or not NUMBER.startswith(f"{GEAR_NUMBER}-TL-"):
+    raise AssertionError("the screw's short form is not this sheet's own parent's")
 # The 10-32 clamp screw's basic major diameter, the bore's clearance target.
 SCREW_MAJOR_DIA = 0.190 * INCH
 
+_XX = printed_band_mm(2, unit=UNIT)
 _XXX = printed_band_mm(3, unit=UNIT)
 
 # --- The washer -----------------------------------------------------------
-OD = 0.470 * INCH
-OD_PLACES = 3
-OD_BAND = (_XXX, -_XXX)
+OD = 0.47 * INCH
+OD_PLACES = 2
+OD_BAND = (_XX, -_XX)
 OD_MIN = OD + OD_BAND[1]
 OD_MAX = OD + OD_BAND[0]
 
@@ -120,10 +129,10 @@ for _feature, _names in DRAWING_DIMENSIONS.items():
 # each three-place size names what it holds, once (rules 3, 7).
 DIMENSION_CALLOUTS: dict[str, dict[str, str]] = {
     PROFILE: {
-        "WasherOD": f"STAYS INSIDE\n{GEAR_NUMBER} CAM",
+        "WasherOD": f"STAYS INSIDE THE CAM OF\n{GEAR_NUMBER} CYLINDER GEAR",
         "WasherBore": f"{drill_process(BORE_HOLE)} THRU",
     },
-    BODY: {"WasherThick": "SETS SCREW\nENGAGEMENT"},
+    BODY: {"WasherThick": f"SETS {SCREW_SHORT} SCREW\nENGAGEMENT"},
 }
 DIMENSION_CALLOUTS_BY_NAME: dict[str, str] = {
     name: text for callouts in DIMENSION_CALLOUTS.values() for name, text in callouts.items()

@@ -143,12 +143,13 @@ cite = [
 # reams no through hole, with the reason; the check refuses it on one.
 [cnc.ream-full-diameter]
 past_margin_mm = 0.25
-chamfer_length_mm = { "reamer-0775" = 0.1778, "reamer-0930" = 0.21336, "reamer-1260" = 0.28702, "reamer-2510" = 0.51054, "reamer-4000" = 0.81534, "reamer-4385" = 0.89408, "reamer-4990" = 1.016 }
+chamfer_length_mm = { "reamer-0775" = 0.1778, "reamer-0930" = 0.21336, "reamer-1260" = 0.28702, "reamer-2510" = 0.51054, "reamer-3740" = 0.76454, "reamer-4000" = 0.81534, "reamer-4385" = 0.89408, "reamer-4990" = 1.016 }
 exempt = { "reamers-adjustable-lms-5948" = "a hand-type adjustable set with a long taper lead and no published length: every plan runs it by hand, through until its full blades pass (pd_transgear_disc_hub's bore) or to a gauged depth (dt_pinion_arbor's drum front), never in a CNC program" }
 cite = [
   "D45, delegated ruling 2026-11-26 (Main), no precedent; owner review #2144: the tip passes a through hole's far face by more than the reamer's recorded chamfer + 0.25 mm; the three unlisted sizes ESTIMATE 0.08 D, measure on receipt, measured at first use where the margin is under twice the estimate; the adjustable hand set exempt with its reason, refused on any programmed through hole.",
   "W.C. Chapman, Miniature Reamers, complete size list (https://shop.wcchapman.com/holemaking-threading/available-sizes/miniature-reamers/), read 2026-11-26, column \"Chamfer Length\": RSB0775 0.0775\" 0.0070\"; RSB0930 0.0930\" 0.0084\"; RSB1260 0.1260\" 0.0113\"; RSB2510 0.2510\" 0.0201\"; largest listed RSB3760 0.3760\" 0.0301\".",
   "ESTIMATE, measure on receipt: reamer-4000 .0321 in, reamer-4385 .0352 in, reamer-4990 .0400 in, each 0.08005 D (W.C. Chapman's ratio, .0301/.3760) rounded up to the next .0001 in, as no maker lists these sizes' chamfer.",
+  "PROXY, check on receipt: reamer-3740, the .3740 (3/8 under) member of the Shars 404-7303 over/under set (not a W.C. Chapman reamer), takes W.C. Chapman's RSB3760 .0301 in (0.76454 mm), the nearest listed size at the same chamfer ratio; unverified on the Shars reamer (MHA-DT-12-TL-01's stub ream THRU, cad/process/dt_cylinder_gear_tl_cam_fixture).",
   "45° chamfer: MSC reamer buying guide (https://www.mscdirect.com/resources/buying-guides/reamers), \"45° chamfer angle for smooth entry into existing holes\"; ICS catalogue p.188 (https://www.icscuttingtools.com/catalog/page_188.pdf), \"The cutting edge is ground with a 45° chamfer angle for easy hole entry.\"",
   "Adjustable hand set: Dormer handbook p.54 (http://www.bts-company.com/data/upload/DORMER_Handbook.pdf), \"A hand reamer, for reasons of alignment, has a long taper lead, whereas a machine reamer has only a 45 degree bevel lead.\"",
 ]

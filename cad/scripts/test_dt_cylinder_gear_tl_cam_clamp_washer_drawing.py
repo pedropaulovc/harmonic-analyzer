@@ -52,12 +52,10 @@ def test_registry_row_is_made_inch_shop_tooling_with_an_enforced_sheet() -> None
     assert row["tolerance_class"] == "machined_block"
     assert int(row["quantity"]) == 1
     assert row["finish"] == "as machined"
-    # One material: the MATERIAL cell holds one line.
-    assert row["material"] == "4140 STEEL, HEAT TREATED"
+    # One material, the owned bar's stated condition (machinist review r1).
+    assert row["material"] == "4140 STEEL, PRE-HARDENED 28-32 HRC AS SUPPLIED"
+    assert row["material_specification"] == row["material"]
     assert part.MATERIAL == "Alloy Steel"
-    assert row["material_specification"] == (
-        "4140 cold-drawn alloy steel, heat treated, 1/2 in round (owned)"
-    )
     assert str(row["process"]).startswith("manual lathe:")
     for bought in ("supplier", "supplier_skus", "stock_name", "fit_class"):
         assert bought not in row
@@ -83,9 +81,9 @@ def test_the_washer_turns_from_the_owned_4140_bar() -> None:
 
 def test_the_contract_names_the_fixture_imports() -> None:
     assert spec.PART_NAME == "dt-cylinder-gear-tl-cam-clamp-washer"
-    assert spec.OD == pytest.approx(0.470 * INCH)
-    assert spec.OD_BAND == pytest.approx((0.005 * INCH, -0.005 * INCH))
-    assert (spec.OD_MIN, spec.OD_MAX) == pytest.approx((0.465 * INCH, 0.475 * INCH))
+    assert spec.OD == pytest.approx(0.47 * INCH)
+    assert spec.OD_BAND == pytest.approx((0.01 * INCH, -0.01 * INCH))
+    assert (spec.OD_MIN, spec.OD_MAX) == pytest.approx((0.46 * INCH, 0.48 * INCH))
     assert spec.BORE_DIA == pytest.approx(0.1960 * INCH)
     assert spec.BORE_DIA == pytest.approx(NUMBER_DRILL_MM["#9"], abs=0.001)
     assert spec.BORE_MAX == pytest.approx(0.200 * INCH)
@@ -106,17 +104,32 @@ def test_mirrored_numbers_match_their_rows() -> None:
         _config.parts("dt-cylinder-gear-tl-vn-cam-clamp-screw")["number"]
         == spec.SCREW_NUMBER
     )
+    # Machinist review r1: the screw by its same-parent short form.
+    assert spec.SCREW_SHORT == "TL-VN-52"
+
+
+def test_the_necessity_register_covers_the_grade_and_the_thickness() -> None:
+    """Rules 2-4: the 4140 grade holds the washer flat; the three-place
+    thickness keeps the screw's full thread. The OD prints at the title
+    block's .XX with its clearance on the callout, and needs no entry."""
+    from machinist_necessity import load_necessity
+
+    entries = load_necessity(SCRIPTS.parent / "config", STEM)
+    assert [(e.id, e.kind) for e in entries] == [("N-01", "joint"), ("N-02", "gap")]
+    assert "4140 STEEL, PRE-HARDENED 28-32 HRC AS SUPPLIED" in entries[0].feature
+    assert entries[0].source == "dt_cylinder_gear_tl_cam_fixture_spec.WASHER_BEND_PSI"
+    assert "thickness .045" in entries[1].feature
 
 
 def test_the_bore_clears_the_screw_and_its_wall_meets_the_target() -> None:
     assert spec.BORE_DIA > spec.SCREW_MAJOR_DIA == pytest.approx(0.190 * INCH)
-    assert spec.WALL_MIN == pytest.approx((0.465 - 0.200) / 2.0 * INCH)
+    assert spec.WALL_MIN == pytest.approx((0.46 - 0.200) / 2.0 * INCH)
     assert spec.WALL_MIN >= WALL_TARGET_MM
 
 
 def test_printed_places_and_callouts() -> None:
     assert spec.DRAWING_PRECISION_BY_NAME == {
-        "WasherOD": 3,
+        "WasherOD": 2,
         "WasherBore": 3,
         "WasherThick": 3,
     }
@@ -131,11 +144,11 @@ def test_printed_places_and_callouts() -> None:
         )
         for name, value in printed.items()
     }
-    assert text == {"WasherOD": ".470", "WasherBore": ".196", "WasherThick": ".045"}
+    assert text == {"WasherOD": ".47", "WasherBore": ".196", "WasherThick": ".045"}
     callouts = spec.DIMENSION_CALLOUTS_BY_NAME
     assert callouts["WasherBore"] == "#9 DRILL THRU"
-    assert callouts["WasherOD"] == "STAYS INSIDE\nMHA-DT-12 CAM"
-    assert callouts["WasherThick"] == "SETS SCREW\nENGAGEMENT"
+    assert callouts["WasherOD"] == "STAYS INSIDE THE CAM OF\nMHA-DT-12 CYLINDER GEAR"
+    assert callouts["WasherThick"] == "SETS TL-VN-52 SCREW\nENGAGEMENT"
     # Every size takes its title-block row: no explicit band, no reference.
     assert model_toleranced_dimensions(part) == {}
     called = {

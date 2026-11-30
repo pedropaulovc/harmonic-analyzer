@@ -286,24 +286,24 @@ def test_the_throw_window_keeps_every_gear_inside_its_print() -> None:
     assert fixture.REGISTER_OFFSET == fixture.REGISTER_TIR / 2.0
 
 
-def test_only_the_stub_press_and_the_screw_thread_may_overlap() -> None:
+def test_only_the_stub_press_the_screw_thread_and_the_head_seat_may_overlap() -> None:
     # The TL-02 clock pin's shank is modelled at its ream's size: it touches
-    # item 1 and needs no allowance.
+    # item 1 and needs no allowance. The screw head's line-to-line seat on
+    # the TL-03 washer reads as a sub-micron sliver, bounded to it.
     pairs = {
-        frozenset(name.rsplit("-", 1)[0] for name in pair)
-        for pair in interference.ALLOWED_PAIRS
+        frozenset(name.rsplit("-", 1)[0] for name in pair): limit
+        for pair, limit in interference.ALLOWED_PAIRS.items()
     }
-    assert pairs == {
+    screw = "dt-cylinder-gear-tl-vn-cam-clamp-screw"
+    seat = frozenset({screw, "dt-cylinder-gear-tl-cam-clamp-washer"})
+    assert set(pairs) == {
         frozenset(
             {"dt-cylinder-gear-tl-vn-cam-stub", "dt-cylinder-gear-tl-cam-fixture"}
         ),
-        frozenset(
-            {
-                "dt-cylinder-gear-tl-vn-cam-clamp-screw",
-                "dt-cylinder-gear-tl-vn-cam-stub",
-            }
-        ),
+        frozenset({screw, "dt-cylinder-gear-tl-vn-cam-stub"}),
+        seat,
     }
+    assert pairs[seat] < 0.01
     for pin, hole, length in (interference.STUB_PRESS, interference.SCREW_THREAD):
         assert pin > hole and length > 0.0
     assert all(limit > 0.0 for limit in interference.ALLOWED_PAIRS.values())

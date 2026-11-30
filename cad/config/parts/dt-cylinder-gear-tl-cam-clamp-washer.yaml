@@ -7,11 +7,14 @@ dt-cylinder-gear-tl-cam-clamp-washer:
   # under the MHA-DT-12-TL-VN-52 clamp screw's head, bearing on the gear's cam
   # face inside the cam circle.
   number: MHA-DT-12-TL-03
-  # One material, so the title block's MATERIAL cell holds one line.
-  material: 4140 STEEL, HEAT TREATED
-  material_specification: 4140 cold-drawn alloy steel, heat treated, 1/2 in round (owned)
+  # One material, so the title block's MATERIAL cell holds one line: the owned
+  # bar's condition, used as is (machinist review r1: a bare HEAT TREATED gave
+  # no condition). The grade holds the washer flat under the screw head
+  # (necessity register N-01).
+  material: 4140 STEEL, PRE-HARDENED 28-32 HRC AS SUPPLIED
+  material_specification: 4140 STEEL, PRE-HARDENED 28-32 HRC AS SUPPLIED
   finish: as machined
   quantity: 1
   tolerance_class: machined_block
   drawing_unit: in
-  process: "manual lathe: from the 1/2 in round bar on hand, face, turn the OD and drill the bore through in one chucking, part off and face to thickness; break edges"
+  process: "manual lathe: from the 1/2 in round bar on hand, face, turn the OD and drill the bore through in one chucking, part off a little over and lap the parted face flat to thickness; break edges"

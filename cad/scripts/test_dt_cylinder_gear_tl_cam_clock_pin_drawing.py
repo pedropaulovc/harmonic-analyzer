@@ -86,14 +86,16 @@ def test_sizes_are_the_contract() -> None:
     assert spec.TIP_DIA_BAND_IN == (0.0010, -0.0010)
     assert spec.TIP_DIA_MIN == pytest.approx(0.0365 * INCH)
     assert spec.TIP_DIA_MAX == pytest.approx(0.0385 * INCH)
-    assert spec.TIP_LENGTH == pytest.approx(0.090 * INCH)
     assert spec.SHANK_LENGTH == pytest.approx(0.190 * INCH)
     assert spec.PIN_LENGTH == pytest.approx(0.280 * INCH)
-    # The two lengths take the title block's .XXX row.
+    # The tip's length is modelled (overall less shoulder), not printed.
+    assert spec.TIP_LENGTH == pytest.approx(0.090 * INCH)
+    assert not hasattr(spec, "TIP_LENGTH_BAND")
+    # Both printed lengths take the title block's .XXX row.
     assert (
-        spec.TIP_LENGTH_BAND == spec.SHANK_LENGTH_BAND == printed_band_mm(3, unit="in")
+        spec.PIN_LENGTH_BAND == spec.SHANK_LENGTH_BAND == printed_band_mm(3, unit="in")
     )
-    assert spec.TIP_LENGTH_BAND == pytest.approx(0.005 * INCH)
+    assert spec.PIN_LENGTH_BAND == pytest.approx(0.005 * INCH)
     # Made to fit the .0615 ream, line to line in the model.
     assert spec.SHANK_DIA == pytest.approx(0.0615 * INCH)
     assert spec.TIP_DIA_MAX < spec.SHANK_DIA < spec.STOCK_DIA_MIN
@@ -107,7 +109,7 @@ def test_sizes_are_the_contract() -> None:
 def test_printed_places_bands_references_and_callouts_are_the_parts() -> None:
     assert spec.DRAWING_PRECISION_BY_NAME == {
         "TipDia": 4,
-        "TipLength": 3,
+        "PinLength": 3,
         "ShankDia": 4,
         "ShankLength": 3,
     }
@@ -121,10 +123,29 @@ def test_printed_places_bands_references_and_callouts_are_the_parts() -> None:
     # The shank prints REF with its made-to-fit callout, no band.
     assert spec.REFERENCE_DIMENSIONS == {"PinProfile": frozenset({"ShankDia"})}
     assert (spec.REFERENCE_PREFIX, spec.REFERENCE_SUFFIX) == ("(<MOD-DIAM>", ")")
+    # The member made last names its mate (short form and name) and prints
+    # the press's acceptance (rule 4), in three rows.
+    assert spec.FIXTURE_SHORT_FORM == "TL-01"
     assert spec.DIMENSION_CALLOUTS_BY_NAME == {
-        "ShankDia": "TURNED TO PRESS IN\nMHA-DT-12-TL-01"
+        "ShankDia": "TURNED TO PRESS IN\nTL-01 CAM FIXTURE BODY,\nDOES NOT TURN BY HAND"
     }
     assert spec.DRAWING_NOTES == ""
+
+
+def test_the_necessity_register_covers_every_tight_feature() -> None:
+    """Rules 3, 4 and 5: the tip's band, the runout frame and the two
+    three-place lengths each have an entry; the REF shank needs none."""
+    from machinist_necessity import load_necessity
+
+    entries = load_necessity(SCRIPTS.parent / "config", STEM)
+    assert [(e.id, e.kind) for e in entries] == [
+        ("N-01", "trace"),
+        ("N-02", "trace"),
+        ("N-03", "gap"),
+    ]
+    assert "Ø.0375 ±.0010" in entries[0].feature
+    assert "runout .001" in entries[1].feature
+    assert ".280" in entries[2].feature and ".190" in entries[2].feature
 
 
 def test_the_tip_runs_true_to_the_shank() -> None:
@@ -186,12 +207,13 @@ def _sheet_boxes() -> dict[str, Box]:
             drawing.ISO_CENTER[1] - iso_half,
             drawing.ISO_CENTER[1] + iso_half,
         ),
-        # (Ø.0615) over TURNED TO PRESS IN / MHA-DT-12-TL-01, ~46 mm wide.
-        "shank dia": _text(keep["ShankDia"], 0.023, rows=3),
+        # (Ø.0615) over TURNED TO PRESS IN / TL-01 CAM FIXTURE BODY, /
+        # DOES NOT TURN BY HAND, ~56 mm wide.
+        "shank dia": _text(keep["ShankDia"], 0.028, rows=4),
         # Ø.0375±.0010, ~32 mm wide.
         "tip dia": _text(keep["TipDia"], 0.016),
         "shank length": _text(keep["ShankLength"], 0.006),
-        "tip length": _text(keep["TipLength"], 0.006),
+        "overall length": _text(keep["PinLength"], 0.006),
         "datum A": (
             drawing.DATUM_A_SYMBOL[0] - 0.003,
             drawing.DATUM_A_SYMBOL[0] + 0.003,
@@ -215,11 +237,15 @@ def test_the_side_view_reads_like_the_lathe() -> None:
         spec.PIN_LENGTH * drawing._S
     )
     assert set(drawing.SIDE_KEEP) == set().union(*spec.DRAWING_DIMENSIONS.values())
-    # Both lengths stand in one row, each between its own extension lines.
+    # Both lengths run from the pressed end: the shoulder in the row under
+    # the view, the overall below it, each between its own extension lines.
     keep = drawing.SIDE_KEEP
-    assert keep["ShankLength"][1] == keep["TipLength"][1]
+    assert keep["PinLength"][1] < keep["ShankLength"][1]
+    assert keep["ShankLength"][1] < drawing.SIDE_CENTER[1] - drawing.SHANK_HALF
     assert drawing.SHANK_END_X < keep["ShankLength"][0] < drawing.SHOULDER_X
-    assert drawing.SHOULDER_X < keep["TipLength"][0] < drawing.TIP_END_X
+    assert drawing.SHANK_END_X < keep["PinLength"][0] < drawing.TIP_END_X
+    # The shank's callout block stands left of the lengths' extension lines.
+    assert _sheet_boxes()["shank dia"][1] < drawing.SHANK_END_X
     # The shank's value stands below its lower extension line, so its
     # callout rows hang clear of its dimension line; the tip's right of it.
     assert keep["ShankDia"][0] < drawing.SHANK_END_X

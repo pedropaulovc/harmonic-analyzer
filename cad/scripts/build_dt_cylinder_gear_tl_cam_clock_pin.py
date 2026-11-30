@@ -9,8 +9,10 @@ Layout: axis local +Y through the origin. ``PinProfile`` is a Front-plane
 half-section (sketch x -> model X, y -> model Y): the shank from its pressed
 end face at y = 0 to the shoulder at y = SHANK_LENGTH, the tip from there to
 y = PIN_LENGTH, revolved 360 deg about the axis centerline (``Pin``). Both
-diameters are doubled centerline-to-outline dimensions and both lengths run
-along their outlines, so all four import into the *Front side view.
+diameters are doubled centerline-to-outline dimensions; both lengths run
+from the pressed end (the shoulder along the shank's outline, the overall
+from the shank's corner to the tip's end), and the tip's length is their
+difference. All four import into the *Front side view.
 ``Axis1`` is the pin axis (Front Plane x Right Plane).
 
 The PART owns the print: every dimension's places, the tip's band, the
@@ -113,7 +115,7 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
     for name, value in (
         ("TipDia", spec.TIP_DIA),
-        ("TipLength", spec.TIP_LENGTH),
+        ("PinLength", spec.PIN_LENGTH),
         ("ShankDia", spec.SHANK_DIA),
         ("ShankLength", spec.SHANK_LENGTH),
     ):
@@ -144,6 +146,7 @@ def build(adapter) -> dict[str, str]:
             adapter.add_sketch_constraint(line, None, relation),
         )
     shank, tip = lines[1], lines[3]
+    # Both lengths from the pressed end face (rules 10 and 11).
     dimension_between(
         adapter,
         f"{shank}.start",
@@ -155,13 +158,13 @@ def build(adapter) -> dict[str, str]:
     pin.record("ShankLength", '"ShankLength"')
     dimension_between(
         adapter,
-        f"{tip}.start",
+        f"{shank}.start",
         f"{tip}.end",
         "vertical_distance",
-        spec.TIP_LENGTH,
-        "tip length",
+        spec.PIN_LENGTH,
+        "overall length",
     )
-    pin.record("TipLength", '"TipLength"')
+    pin.record("PinLength", '"PinLength"')
     add_diametric_linear_dimension(
         adapter, axis, shank, (SHANK_R + 2.0, shoulder / 2.0), "ShankDia"
     )

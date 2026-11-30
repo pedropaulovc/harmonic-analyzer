@@ -10,9 +10,10 @@ At 10:1 on one landscape sheet:
 * the SIDE VIEW (``*Front`` turned -90 deg, so model +Y runs to paper-right:
   the shank's pressed end on the left, the tip at the free end as it stands
   in the lathe; rule 11) carries both diameters and both lengths: the
-  shank's REF Ø below-left with the ream it is turned to press into, the
-  tip's banded Ø right of it, the two lengths in one row under it; datum A
-  on the shank and the tip's circular runout to A above it;
+  shank's REF Ø below-left with the mate it is turned to press into and the
+  acceptance, the tip's banded Ø right of it, the shoulder and the overall
+  under it, both from the pressed end (rule 10); datum A on the shank and
+  the tip's circular runout to A above it;
 * the isometric at the sheet scale.
 
 Run with SolidWorks open::
@@ -47,11 +48,14 @@ from _drawing_gdt import add_datum_feature, add_feature_control_frame
 from _drawing_projection import model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed
+from _feature_requirements import part_metadata, requirement
 from _gtol_cylinder import CylinderFace
 from _gtol_face_resolve import resolve_faces
+from _gtol_planar import PlanarFace
 from _machinist_review_mode import MachinistReviewMode
 from _part_properties import part_drawing_unit
 from _paths import CAD_ROOT
+from _printed_limits import limits
 from _session import run_build
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
@@ -96,16 +100,18 @@ TIP_MID_X = side_x(spec.SHANK_LENGTH + spec.TIP_LENGTH / 2.0)
 
 # Text blocks (keep points are each value's centre). The shank's REF Ø
 # stands below-left of the pressed end, so its dimension line runs down from
-# the lower extension line to the value and its two callout rows hang under
-# the value, clear of the line. The tip's banded Ø stands right of the tip
-# on its own dimension line. Both lengths share one row under the view, each
-# between its own extension lines.
-LENGTH_ROW_Y = SIDE_CENTER[1] - SHANK_HALF - 0.017
+# the lower extension line to the value and its three callout rows hang
+# under the value, clear of the line and left of the lengths' extension
+# lines. The tip's banded Ø stands right of the tip on its own dimension
+# line. Both lengths run from the pressed end (the datum end, rules 10 and
+# 11): the shoulder in the row under the view, the overall below it.
+SHANK_LENGTH_ROW_Y = SIDE_CENTER[1] - SHANK_HALF - 0.012
+PIN_LENGTH_ROW_Y = SHANK_LENGTH_ROW_Y - 0.012
 SIDE_KEEP = {
-    "ShankDia": (SHANK_END_X - 0.030, SIDE_CENTER[1] - 0.025),
+    "ShankDia": (SHANK_END_X - 0.040, SIDE_CENTER[1] - 0.025),
     "TipDia": (TIP_END_X + 0.028, SIDE_CENTER[1]),
-    "ShankLength": (SHANK_MID_X, LENGTH_ROW_Y),
-    "TipLength": (TIP_MID_X, LENGTH_ROW_Y),
+    "ShankLength": (SHANK_MID_X, SHANK_LENGTH_ROW_Y),
+    "PinLength": (SIDE_CENTER[0], PIN_LENGTH_ROW_Y),
 }
 if set(SIDE_KEEP) != set().union(*spec.DRAWING_DIMENSIONS.values()):
     raise AssertionError("the clock pin sheet does not place every marked dimension")
@@ -125,6 +131,133 @@ FRAME_WIDTH = 0.02675
 RUNOUT_LABEL = "clock pin tip circular runout to the shank"
 # A projected landing may sit this far from its laid-out point.
 _LANDING_TOL_M = 0.0005
+
+# The press the shank is turned to (traveler adapter only; the sheet prints
+# the shank REF and its callout, TL-01's ream callout the acceptance):
+# diametral, .0002-.0006 over the .0615 ream (ANSI B4.1 FN2 for .04-.12 in is
+# .0002-.00085; the top kept low: a 1/16 annealed O1 pin pressed by its tip).
+# Kept here, not in the spec, so the part leaf's key does not move.
+SHANK_PRESS_INTERFERENCE = (0.0002 * spec.INCH, 0.0006 * spec.INCH)
+
+# Feature-export declarations (export_features; cad/docs/pipeline/
+# features-travelers.md): what this sheet prints, in the part frame
+# (build_dt_cylinder_gear_tl_cam_clock_pin: axis +Y through the origin, the
+# shank's pressed end at y = 0, the shoulder at SHANK_LENGTH, the tip's end at
+# PIN_LENGTH). The shoulder and the overall both run from the pressed end.
+# The shank is a REF made to its mate: its press band is the analysis band
+# above, bound for the traveler adapter only. The declarations print nothing.
+_P = spec.DRAWING_PRECISION_BY_NAME
+_SELF = "draw_dt_cylinder_gear_tl_cam_clock_pin"
+part_metadata(
+    model_sources=("TIP_DIA", "SHANK_DIA", "SHANK_LENGTH", "PIN_LENGTH"),
+    precision_sources=("DRAWING_PRECISION_BY_NAME",),
+)
+requirement(
+    "datum_end",
+    kind="face",
+    faces=(PlanarFace((0.0, -1.0, 0.0), 0.0),),
+    requirements=("plane",),
+    fields={
+        "plane": ({"frame": "model", "axis": "y", "value": 0.0}, ("__frame__",)),
+        "outward": ([0.0, -1.0, 0.0], ("__frame__",)),
+    },
+)
+requirement(
+    "shoulder",
+    kind="face",
+    faces=(PlanarFace((0.0, 1.0, 0.0), spec.SHANK_LENGTH),),
+    requirements=("station",),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "y", "value": spec.SHANK_LENGTH},
+            ("SHANK_LENGTH",),
+        ),
+        "outward": ([0.0, 1.0, 0.0], ("SHANK_LENGTH",)),
+        "station": (
+            limits(spec.SHANK_LENGTH, _P["ShankLength"], unit=spec.UNIT),
+            ("SHANK_LENGTH", "LENGTH_PLACES", "UNIT", (_SELF, "SIDE_KEEP")),
+        ),
+        "station_nominal": (spec.SHANK_LENGTH, ("SHANK_LENGTH",)),
+        "station_from": ("datum_end", ((_SELF, "SIDE_KEEP"),)),
+    },
+    precision={"station": _P["ShankLength"]},
+)
+requirement(
+    "far_end",
+    kind="face",
+    faces=(PlanarFace((0.0, 1.0, 0.0), spec.PIN_LENGTH),),
+    requirements=("length",),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "y", "value": spec.PIN_LENGTH},
+            ("PIN_LENGTH",),
+        ),
+        "outward": ([0.0, 1.0, 0.0], ("PIN_LENGTH",)),
+        "length": (
+            limits(spec.PIN_LENGTH, _P["PinLength"], unit=spec.UNIT),
+            ("PIN_LENGTH", "LENGTH_PLACES", "UNIT", (_SELF, "SIDE_KEEP")),
+        ),
+        "length_nominal": (spec.PIN_LENGTH, ("PIN_LENGTH",)),
+        "length_from": ("datum_end", ((_SELF, "SIDE_KEEP"),)),
+    },
+    precision={"length": _P["PinLength"]},
+)
+requirement(
+    "outer",
+    kind="diameter",
+    faces=(CylinderFace(spec.SHANK_DIA),),
+    requirements=("diametral_interference",),
+    fields={
+        "axis": ([0.0, 1.0, 0.0], ("__frame__",)),
+        "at": ([0.0, 0.0, 0.0], ("__frame__",)),
+        "span": ([0.0, spec.SHANK_LENGTH], ("SHANK_LENGTH",)),
+        "dia_ref": (
+            spec.SHANK_DIA,
+            ("SHANK_DIA", "REFERENCE_DIMENSIONS", (_SELF, "SIDE_KEEP")),
+        ),
+        "diametral_interference": (
+            list(SHANK_PRESS_INTERFERENCE),
+            ((_SELF, "SHANK_PRESS_INTERFERENCE"), "DIMENSION_CALLOUTS"),
+        ),
+        "mate": (spec.FIXTURE_NUMBER, ("FIXTURE_NUMBER", "DIMENSION_CALLOUTS")),
+        "callout": (
+            spec.DIMENSION_CALLOUTS_BY_NAME["ShankDia"],
+            ("DIMENSION_CALLOUTS",),
+        ),
+    },
+    precision={"dia_ref": _P["ShankDia"]},
+)
+requirement(
+    "step_tip",
+    kind="diameter",
+    faces=(CylinderFace(spec.TIP_DIA),),
+    requirements=("dia", "runout"),
+    fields={
+        "axis": ([0.0, 1.0, 0.0], ("__frame__",)),
+        "at": ([0.0, 0.0, 0.0], ("__frame__",)),
+        "span": (
+            [spec.SHANK_LENGTH, spec.PIN_LENGTH],
+            ("SHANK_LENGTH", "PIN_LENGTH"),
+        ),
+        "dia": (
+            limits(
+                spec.TIP_DIA,
+                _P["TipDia"],
+                (spec.TIP_DIA_TOLERANCE, -spec.TIP_DIA_TOLERANCE),
+                unit=spec.UNIT,
+            ),
+            ("TIP_DIA", "TIP_DIA_BAND_IN", "UNIT", (_SELF, "SIDE_KEEP")),
+        ),
+        "dia_nominal": (spec.TIP_DIA, ("TIP_DIA",)),
+        # turned_shaft (prechips 0.11.65) binds no runout; declared for the record.
+        "runout": (
+            spec.TIP_RUNOUT_TIR,
+            ("GEOMETRIC_TOLERANCES_IN", (_SELF, "RUNOUT_FRAME")),
+        ),
+        "datum": ("outer", ("SHANK_DATUM",)),
+    },
+    precision={"dia": _P["TipDia"]},
+)
 
 
 def _assert_layout_projection(adapter: Any, view: Any) -> None:
