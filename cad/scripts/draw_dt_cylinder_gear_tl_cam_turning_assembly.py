@@ -104,8 +104,8 @@ SHEET_INNER_BORDER = (
 
 BODY = fixture.PART_NAME
 STUB = "dt-cylinder-gear-tl-vn-cam-stub"
-CLOCK_PIN = "dt-cylinder-gear-tl-vn-cam-clock-pin"
-WASHER = "dt-cylinder-gear-tl-vn-cam-clamp-washer"
+CLOCK_PIN = "dt-cylinder-gear-tl-cam-clock-pin"
+WASHER = "dt-cylinder-gear-tl-cam-clamp-washer"
 SCREW_STEM = "dt-cylinder-gear-tl-vn-cam-clamp-screw"
 # The kit's insertion order, which the BOM numbers its items by.
 BOM_COMPONENTS = (BODY, STUB, CLOCK_PIN, WASHER, SCREW_STEM)
@@ -115,14 +115,14 @@ BOM_PART_NUMBERS = {
     BODY: fixture.PART_NUMBER,
     STUB: fixture.STUB_NUMBER,
     CLOCK_PIN: fixture.CLOCK_PIN_NUMBER,
-    WASHER: str(_config.parts("dt-cylinder-gear-tl-vn-cam-clamp-washer")["number"]),
+    WASHER: fixture.WASHER_NUMBER,
     SCREW_STEM: str(_config.parts("dt-cylinder-gear-tl-vn-cam-clamp-screw")["number"]),
 }
 BOM_DESCRIPTIONS = {
     BODY: "CAM TURNING FIXTURE BODY",
     STUB: "STUB, 3/8 X 3/4 PULL-OUT DOWEL, 10-32 TAPPED",
-    CLOCK_PIN: "CLOCK PIN, .0375 GAUGE PIN CUT TO LENGTH",
-    WASHER: "NO. 10 FLAT WASHER",
+    CLOCK_PIN: "CLOCK PIN",
+    WASHER: "CLAMP WASHER",
     SCREW_STEM: "10-32 X 5/16 SHCS",
 }
 BOM_COMPONENT_IDENTITIES: dict[str, tuple[str, str | None]] = {
@@ -178,42 +178,37 @@ _STUB_TOP = fixture.THICKNESS + fixture.STUB_STAND
 _PIN_TOP = fixture.THICKNESS + fixture.PIN_STAND
 
 # One numbered sequence: one-time kit presses and setup, then per-gear steps,
-# with each check immediately after its operation. Slip-fit press branch rejects
-# item 1 (missed press ream) and restarts the kit. Throw is set by chuck jaws on
-# item 2 before mounting any gear; turning direction matches CUT_TURNS_GEAR_CLOCKWISE.
-
-
-def _slip_reject(item: int, pressed: str) -> str:
-    """The slip branch of the press of ``item``: the words of item 1's
-    callout for the hole (``PRESS FIT ON <pressed>``), then the rejection."""
-    return (
-        f"IF ITEM {item} SLID IN BY HAND, ITEM 1 FAILS ITS PRESS FIT ON "
-        f"{fixture.kit_short_form(pressed)}: REJECT IT, MAKE A NEW ONE AND "
-        "REPEAT FROM STEP 1."
-    )
+# with each check immediately after its operation. The stub's slip branch
+# rejects item 1 (missed press ream) and restarts the kit; the clock pin's
+# rejects item 3 (its shank is turned to the ream). Throw is set by chuck jaws
+# on item 2 before mounting any gear; turning direction matches
+# CUT_TURNS_GEAR_CLOCKWISE.
 
 
 _KIT: tuple[str, ...] = (
-    "PRESS ITEM 2 INTO ITEM 1 FROM THE FACE SEEN IN THE TOP VIEW, TAPPED END "
-    f"OUT, TO STAND {fixture.STUB_STAND_TEXT} ABOVE THE FACE (SETTING TABLE, SHEET 2).",
-    _slip_reject(2, fixture.STUB_NUMBER),
+    "WARM ITEM 1 WITH THE HEAT GUN, OIL ITEM 2 AND PRESS IT IN FROM THE TOP "
+    f"VIEW'S FACE, TAPPED END OUT, THE RAM DOWN ON {fixture.STUB_SPACER_TEXT} EACH "
+    f"SIDE: IT STANDS {fixture.STUB_STAND_TEXT} (SETTING TABLE, SHEET 2).",
+    f"IF ITEM 2 SLID IN BY HAND, ITEM 1 FAILS ITS PRESS FIT ON "
+    f"{fixture.kit_short_form(fixture.STUB_NUMBER)}: MAKE A NEW ONE AND REPEAT FROM "
+    "STEP 1.",
     "CHECK: ITEM 2 DOES NOT MOVE BY HAND.",
-    "PRESS ITEM 3 TO THE FLOOR OF ITS HOLE.",
-    _slip_reject(3, fixture.CLOCK_PIN_NUMBER),
-    "CHECK: ITEM 3 DOES NOT MOVE BY HAND.",
-    "GRIP ITEM 1 IN THE 4-JAW, ITEM 2 OUT AND IN LINE WITH ONE PAIR OF JAWS; "
-    "LEAVE IT THERE FOR ALL 20 GEARS.",
+    "WITH ITEM 1 COOL, PRESS ITEM 3'S SHANK TO THE FLOOR OF ITS HOLE.",
+    "IF ITEM 3 SLID IN BY HAND, ITS SHANK IS UNDERSIZE: MAKE A NEW ONE.",
+    f"CHECK: ITEM 3 DOES NOT MOVE BY HAND; ITS TIP STANDS {fixture.PIN_STAND_TEXT}.",
+    f"GRIP ITEM 1 BY ITS BACK IN THE 4-JAW, FACE {fixture.JAW_CLEARANCE_TEXT} OR MORE "
+    "CLEAR, ITEM 2 OUT IN LINE WITH ONE JAW PAIR; LEAVE IT FOR ALL 20 GEARS.",
     f"INDICATE ITEM 1'S Ø{fixture.BODY_DIA_TEXT} OD TO {fixture.REGISTER_TIR_TEXT} "
     "TIR WITH A DIAL TEST INDICATOR.",
-    "SET A DIAL TEST INDICATOR ON THE SIDE OF ITEM 2, AT CENTRE HEIGHT, WITH "
-    "ITEM 2 TURNED TOWARD IT.",
-    "ROCK THE CHUCK; ZERO THE INDICATOR WHERE ITS READING TURNS BACK.",
+    "SET A DIAL TEST INDICATOR ON ITEM 2'S SIDE AT CENTRE HEIGHT; ROCK THE CHUCK "
+    "AND ZERO IT WHERE THE READING TURNS BACK.",
 )
 THROW_ZERO_STEP = len(_KIT)
 _KIT += (
     "TURN THE CHUCK HALF A TURN.",
     f"HOLD WRUNG GAUGE BLOCKS {fixture.THROW_STACK_TEXT} "
-    f"({fixture.THROW_STACK_TOTAL_TEXT}) BETWEEN ITEM 2 AND THE INDICATOR'S STYLUS.",
+    f"({fixture.THROW_STACK_TOTAL_TEXT}) BETWEEN ITEM 2 AND THE INDICATOR'S STYLUS, "
+    "THEIR SIDE FLAT ON ITEM 1'S FACE.",
     "CHECK: ROCKING THE CHUCK AND THE BLOCKS, THE READING TURNS BACK WITHIN "
     f"{fixture.THROW_READING_BAND_TEXT} OF ZERO (SETTING TABLE, SHEET 2).",
 )
@@ -222,17 +217,25 @@ THROW_CHECK_STEP = len(_KIT)
 # fixture state; repeat starts turning item 2 back toward the indicator (#2712).
 _KIT += (
     f"IF STEP {THROW_CHECK_STEP} FAILS, LOOSEN ONE JAW OF THE PAIR IN LINE WITH "
-    f"ITEM 2, TIGHTEN THE OTHER, AND REPEAT FROM STEP {THROW_ZERO_STEP - 1}.",
+    f"ITEM 2, TIGHTEN THE OTHER, AND REPEAT FROM STEP {THROW_ZERO_STEP}.",
+)
+CROSS_CHECK_STEP = len(_KIT) + 1
+_KIT += (
+    f"CHECK: ITEM 1'S OD READS ALIKE WITHIN {fixture.REGISTER_TIR_TEXT} AT THE JAWS "
+    "SQUARE TO ITEM 2.",
+    f"IF STEP {CROSS_CHECK_STEP} FAILS, LOOSEN ONE JAW OF THAT PAIR, TIGHTEN THE "
+    f"OTHER, AND REPEAT FROM STEP {THROW_ZERO_STEP}.",
 )
 _GEAR: tuple[str, ...] = (
-    "SLIDE THE GEAR'S BORE ONTO ITEM 2, CAM BOSS AWAY FROM ITEM 1, ITS NOTCHED "
-    "TOOTH SPACE OVER ITEM 3.",
+    "BRUSH CHIPS OFF ITEM 1, ITEMS 2 AND 3 AND THE GEAR'S NOTCHED SPACE.",
+    "SLIDE THE GEAR ONTO ITEM 2, CAM BOSS OUT, ITS NOTCHED SPACE OVER ITEM 3.",
     "CHECK: THE GEAR LIES FLAT ON ITEM 1 WITH ITEM 3 IN ITS NOTCHED SPACE.",
-    "TURN THE GEAR CLOCKWISE IN THE TOP VIEW (SHEET 1) UNTIL ITS NOTCHED SPACE "
-    "STOPS ON ITEM 3, AND HOLD IT THERE.",
+    "TURN THE GEAR CLOCKWISE IN THE TOP VIEW (SHEET 1) ONTO ITEM 3; HOLD IT.",
     "FIT ITEM 5 THROUGH ITEM 4 INTO ITEM 2; TIGHTEN SNUG BY HAND, 5/32 HEX KEY "
     f"BY ITS SHORT ARM. ITEM 5 ENGAGES ITEM 2'S FULL THREAD {fixture.SCREW_ENGAGEMENT_TEXT}.",
-    "CHECK: THE GEAR DOES NOT TURN BY HAND.",
+    "CHECK: THE GEAR DOES NOT TURN COUNTER-CLOCKWISE BY HAND.",
+    "TURN THE CAM WITH THE SPINDLE IN FORWARD ONLY: REVERSE PUSHES THE GEAR OFF "
+    "ITEM 3. HOLD THE GEAR WHILE ITEM 5 IS LOOSE.",
 )
 FIRST_GEAR_STEP = len(_KIT) + 1
 STEPS: tuple[str, ...] = (*_KIT, *_GEAR)
@@ -394,12 +397,12 @@ SETTING_TABLE_FLOOR = 0.200
 SETTING_TABLE_CLEARANCE = 0.003
 GEAR_STEPS_RIGHT = GEAR_STEPS_XY[0] + STEP_WIDTH * 0.00245
 SETTING_TABLE_TITLE = (
-    f"SETTINGS FOR STEPS 1 AND {THROW_ZERO_STEP - 1}-{THROW_CHECK_STEP + 1} (SHEET 1)"
+    f"SETTINGS FOR STEPS 1 AND {THROW_ZERO_STEP}-{THROW_CHECK_STEP + 1} (SHEET 1)"
 )
 SETTING_TABLE_HEADER = (
     "SETTING",
     "ITEM 2 STAND (STEP 1)",
-    f"ITEM 2 THROW (STEPS {THROW_ZERO_STEP - 1}-{THROW_CHECK_STEP + 1})",
+    f"ITEM 2 THROW (STEPS {THROW_ZERO_STEP}-{THROW_CHECK_STEP + 1})",
 )
 SETTING_TABLE_ROWS = (
     (

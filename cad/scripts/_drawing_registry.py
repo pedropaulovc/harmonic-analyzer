@@ -611,10 +611,17 @@ DRAWINGS: tuple[DrawingSpec, ...] = (
         layout=DrawingLayout.LANDSCAPE,
     ),
     DrawingSpec(
-        name="dt_cylinder_gear_tl_vn_cam_clock_pin",
-        part="dt_cylinder_gear_tl_vn_cam_clock_pin",
-        artifact_stem="dt-cylinder-gear-tl-vn-cam-clock-pin",
-        script_name="draw_dt_cylinder_gear_tl_vn_cam_clock_pin.py",
+        name="dt_cylinder_gear_tl_cam_clock_pin",
+        part="dt_cylinder_gear_tl_cam_clock_pin",
+        artifact_stem="dt-cylinder-gear-tl-cam-clock-pin",
+        script_name="draw_dt_cylinder_gear_tl_cam_clock_pin.py",
+        layout=DrawingLayout.LANDSCAPE,
+    ),
+    DrawingSpec(
+        name="dt_cylinder_gear_tl_cam_clamp_washer",
+        part="dt_cylinder_gear_tl_cam_clamp_washer",
+        artifact_stem="dt-cylinder-gear-tl-cam-clamp-washer",
+        script_name="draw_dt_cylinder_gear_tl_cam_clamp_washer.py",
         layout=DrawingLayout.LANDSCAPE,
     ),
     DrawingSpec(

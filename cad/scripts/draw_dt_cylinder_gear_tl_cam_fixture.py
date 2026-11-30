@@ -39,8 +39,12 @@ from _drawing_notes import add_property_linked_note
 from _drawing_projection import model_point_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
 from _machinist_review_mode import MachinistReviewMode
 from _paths import CAD_ROOT
+from _printed_limits import limits
 from _session import run_build
 from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import (
@@ -96,6 +100,143 @@ EDGE_KEEP = {"BodyThick": (EDGE_CENTER[0], _FY + 0.100)}
 # The register's diameter beside the thickness (rule 11): right of the edge
 # view, its text under the isometric's scale note.
 BODY_DIA_ON_EDGE = (EDGE_CENTER[0] + part.THICKNESS / 2.0 * _S + 0.018, _FY - 0.045)
+
+# Feature-export declarations (export_features; cad/docs/pipeline/
+# features-travelers.md): what this sheet prints, in the part frame
+# (build_dt_cylinder_gear_tl_cam_fixture: Z along the register axis through
+# the origin, the back face at z = 0, the front face, which seats the gear,
+# at z = THICKNESS; the stub on -Y). The two reams' "dia" are the spec's
+# analysis bands (REAM_H7, what each reamer is taken to cut), bound for the
+# traveler adapter only: the sheet prints the reamer's size and the press
+# fit on its bought pin, which is the acceptance. The stations are the
+# sheet's +/-.0020 from the register axis. The declarations print nothing.
+_P = part.DRAWING_PRECISION_BY_NAME
+_SELF = "draw_dt_cylinder_gear_tl_cam_fixture"
+_STATION_BAND = (part.POSITION_BAND, -part.POSITION_BAND)
+part_metadata(
+    model_sources=("BODY_DIA", "THICKNESS", "STUB_OFFSET", "PIN_X", "PIN_Y"),
+    precision_sources=("DRAWING_PRECISION_BY_NAME",),
+)
+requirement(
+    "back_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), 0.0),),
+    requirements=("plane",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": 0.0}, ("__frame__",)),
+        "outward": ([0.0, 0.0, -1.0], ("__frame__",)),
+    },
+)
+requirement(
+    "front_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), part.THICKNESS),),
+    requirements=("station",),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "z", "value": part.THICKNESS},
+            ("THICKNESS",),
+        ),
+        "outward": ([0.0, 0.0, 1.0], ("THICKNESS",)),
+        "station": (
+            limits(part.THICKNESS, _P["BodyThick"], unit=part.UNIT),
+            ("THICKNESS", "UNIT", (_SELF, "EDGE_KEEP")),
+        ),
+        "station_nominal": (part.THICKNESS, ("THICKNESS",)),
+        "station_from": ("back_face", ((_SELF, "EDGE_KEEP"),)),
+    },
+    precision={"station": _P["BodyThick"]},
+)
+requirement(
+    "register",
+    kind="outside_cylinder",
+    faces=(CylinderFace(part.BODY_DIA),),
+    requirements=("dia",),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("__frame__",)),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "dia": (
+            limits(part.BODY_DIA, _P["BodyDia"], unit=part.UNIT),
+            ("BODY_DIA", "UNIT", (_SELF, "BODY_DIA_ON_EDGE")),
+        ),
+        "nominal_dia": (part.BODY_DIA, ("BODY_DIA",)),
+        "length_nominal": (part.THICKNESS, ("THICKNESS",)),
+    },
+    precision={"dia": _P["BodyDia"]},
+)
+requirement(
+    "stub_hole",
+    kind="hole",
+    faces=(CylinderFace(part.STUB_HOLE_DIA),),
+    requirements=("dia", "offset"),
+    fields={
+        "at": ([0.0, -part.STUB_OFFSET, part.THICKNESS], ("STUB_OFFSET", "THICKNESS")),
+        "axis": ([0.0, 0.0, -1.0], ("__frame__",)),
+        "dia": (
+            limits(part.STUB_HOLE_DIA, _P["StubHoleDia"], part.REAM_H7, unit=part.UNIT),
+            ("STUB_HOLE_DIA", "STUB_HOLE_DEVIATIONS", "UNIT", (_SELF, "FACE_KEEP")),
+        ),
+        "nominal_dia": (part.STUB_HOLE_DIA, ("STUB_HOLE_DIA",)),
+        "thru": (True, ("CALLOUTS_BELOW",)),
+        "process": ("ream", ("CALLOUTS_BELOW",)),
+        "offset": (
+            limits(-part.STUB_OFFSET, _P["StubOffset"], _STATION_BAND, unit=part.UNIT),
+            ("STUB_OFFSET", "POSITION_BAND", "UNIT", (_SELF, "FACE_KEEP")),
+        ),
+        "offset_nominal": (-part.STUB_OFFSET, ("STUB_OFFSET",)),
+        "offset_from": ("register", ((_SELF, "FACE_KEEP"),)),
+        "offset_axis": ("y", ((_SELF, "FACE_KEEP"),)),
+        "mate": (part.STUB_NUMBER, ("STUB_NUMBER", "CALLOUTS_BELOW")),
+        "callout": (part.CALLOUTS_BELOW["StubHoleDia"], ("CALLOUTS_BELOW",)),
+    },
+    precision={"dia": _P["StubHoleDia"], "offset": _P["StubOffset"]},
+)
+requirement(
+    "clock_pin_hole",
+    kind="hole",
+    faces=(CylinderFace(part.PIN_HOLE_DIA),),
+    requirements=("dia", "depth", "station_x", "station_y"),
+    fields={
+        "at": (
+            [part.PIN_X, part.PIN_Y, part.THICKNESS],
+            ("PIN_X", "PIN_Y", "THICKNESS"),
+        ),
+        "axis": ([0.0, 0.0, -1.0], ("__frame__",)),
+        "dia": (
+            limits(part.PIN_HOLE_DIA, _P["PinHoleDia"], part.REAM_H7, unit=part.UNIT),
+            ("PIN_HOLE_DIA", "PIN_HOLE_DEVIATIONS", "UNIT", (_SELF, "FACE_KEEP")),
+        ),
+        "nominal_dia": (part.PIN_HOLE_DIA, ("PIN_HOLE_DIA",)),
+        "depth": (
+            limits(part.PIN_HOLE_DEPTH, part.PIN_HOLE_DEPTH_PLACES, unit=part.UNIT),
+            ("PIN_HOLE_DEPTH", "PIN_HOLE_DEPTH_PLACES", "UNIT", "CALLOUTS_BELOW"),
+        ),
+        "depth_nominal": (part.PIN_HOLE_DEPTH, ("PIN_HOLE_DEPTH",)),
+        "process": ("ream", ("CALLOUTS_BELOW",)),
+        "station_x": (
+            limits(part.PIN_X, _P["PinX"], _STATION_BAND, unit=part.UNIT),
+            ("PIN_X", "POSITION_BAND", "UNIT", (_SELF, "FACE_KEEP")),
+        ),
+        "station_x_nominal": (part.PIN_X, ("PIN_X",)),
+        "station_x_from": ("register", ((_SELF, "FACE_KEEP"),)),
+        "station_x_axis": ("x", ((_SELF, "FACE_KEEP"),)),
+        "station_y": (
+            limits(part.PIN_Y, _P["PinY"], _STATION_BAND, unit=part.UNIT),
+            ("PIN_Y", "POSITION_BAND", "UNIT", (_SELF, "FACE_KEEP")),
+        ),
+        "station_y_nominal": (part.PIN_Y, ("PIN_Y",)),
+        "station_y_from": ("register", ((_SELF, "FACE_KEEP"),)),
+        "station_y_axis": ("y", ((_SELF, "FACE_KEEP"),)),
+        "mate": (part.CLOCK_PIN_NUMBER, ("CLOCK_PIN_NUMBER", "CALLOUTS_BELOW")),
+        "callout": (part.CALLOUTS_BELOW["PinHoleDia"], ("CALLOUTS_BELOW",)),
+    },
+    precision={
+        "dia": _P["PinHoleDia"],
+        "depth": part.PIN_HOLE_DEPTH_PLACES,
+        "station_x": _P["PinX"],
+        "station_y": _P["PinY"],
+    },
+)
 
 # swCenterMarkStyle_e.swCenterMark_Single; swCenterMarkHandle_e Up/Left/Down/Right.
 CENTER_MARK_SINGLE = 2

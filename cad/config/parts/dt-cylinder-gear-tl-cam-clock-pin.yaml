@@ -1,0 +1,16 @@
+dt-cylinder-gear-tl-cam-clock-pin:
+  title: Cylinder Gear Cam Fixture Clock Pin
+  # Shop tooling: the parent MHA-DT-12 Number plus -TL-nn (subsystem-identities.md).
+  # Owner ruling 2026-11-30 (Pedro), on the tooling panel review: the clock pin
+  # is made, not bought. A stepped pin turned from the owned 1/16 O1 drill rod
+  # (stock.drill-rod-1-16), its shank turned to press into the MHA-DT-12-TL-01
+  # body's .0615 ream, its .0375 tip standing in the gear's notched tooth space.
+  number: MHA-DT-12-TL-02
+  # One material, so the title block's MATERIAL cell holds one line.
+  material: O1 TOOL STEEL DRILL ROD, 1/16 IN
+  material_specification: "AISI O1 oil-hardening tool steel drill rod, 1/16 in (.0625 +/-.0005), annealed, used as is, no heat treat (owned stock)"
+  finish: as machined
+  quantity: 1
+  tolerance_class: machined_block
+  drawing_unit: in
+  process: "manual lathe: from the 1/16 drill rod, in one chucking face the end, turn the tip diameter and face its shoulder, turn the shank to press into the MHA-DT-12-TL-01 ream, part off and face to length; break edges"

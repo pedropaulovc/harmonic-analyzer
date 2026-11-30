@@ -4,7 +4,7 @@
 title = "Cylinder Gear Cam Turning Fixture"
 part = "MHA-DT-12-TL-01 Cylinder Gear Cam Turning Fixture"
 revision = "placeholder"
-material = "low-carbon cold-finished steel round, 3-1/2 in, ASTM A108 (1018)"
+material = "low-carbon cold-finished steel round, 4 in, ASTM A108 (1018)"
 stock = "To be written"
 shop = "../shop"
 stock_refs = ["1018-round-4"]
@@ -20,14 +20,14 @@ name = ".3740 reamer"
 ref = "reamer-3740"  # drawing cross-check 2026-11-19: stub hole Ø.3740 +.0005 REAM (spec)
 
 [[tools]]
-id = "drill-65"
-name = "#65 drill"
-ref = "drill-65"  # Codjiflo round 1: pre-drill for the .0365 clock-pin ream (spec PIN_HOLE)
+id = "drill-53"
+name = "#53 drill"
+ref = "drill-53"  # pre-drill for the .0615 clock-pin ream (spec PIN_HOLE; owner ruling 2026-11-30)
 
 [[tools]]
-id = "reamer-0365"
-name = ".0365 reamer"
-ref = "reamer-0365"  # drawing cross-check 2026-11-19: clock-pin hole Ø.0365 +.0005 REAM .20 (spec)
+id = "reamer-0615"
+name = ".0615 reamer"
+ref = "reamer-0615"  # clock-pin hole Ø.0615 REAM .200 (spec)
 
 [[tools]]
 id = "gauge-blocks-mitutoyo"

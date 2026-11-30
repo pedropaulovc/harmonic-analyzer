@@ -132,15 +132,12 @@ cite = [
   "Owner ruling 2026-11-16 (Pedro), relayed by Main: spring tap guide in the spindle required; tilt 0.05° (owner value).",
 ]
 
-# MHA-DT-12-TL-01 (cam turning fixture, #2361) press reams, both REAM_H7's
+# MHA-DT-12-TL-01 (cam turning fixture, #2361) stub press ream, REAM_H7's
 # +.0005/0: the stub hole for the 97175A344 pull-out dowel (+.0001/+.0003 over
-# 3/8, so .0006-.0013 interference) and the clock pin's blind hole for the
-# .0375 minus gauge pin. The stub hole is cut with the .3740 (3/8 under)
-# member of the Shars 404-7303 over/under set, the set that also supplies
-# tools.reamer-4385 (owner direction 2026-11-28, Pedro: no separate .3740
-# reamer purchase); the set is ordered, not received. The .0365 is to
-# purchase: not owned; its SKU and price were read live on KBC's page
-# 2026-11-14 (McMaster's .0365 is not listed; KBC's is).
+# 3/8, so .0006-.0013 interference). The stub hole is cut with the .3740 (3/8
+# under) member of the Shars 404-7303 over/under set, the set that also
+# supplies tools.reamer-4385 (owner direction 2026-11-28, Pedro: no separate
+# .3740 reamer purchase); the set is ordered, not received.
 [tools.reamer-3740]
 name = ".3740 in (3/8 under) HSS chucking reamer, member of the Shars 404-7303 set"
 kind = "reamer"
@@ -153,17 +150,6 @@ cite = [
 ]
 note = "Ordered 2026-11-28 (not yet received) as a member of the Shars 404-7303 set (tools.reamer-4385 carries its purchase and cite), in place of the McMaster-Carr 3087A55 single. MHA-DT-12-TL-01 stub hole, Ø.3740 REAM THRU (no band), press fit on TL-VN-50. Shars catalogue p.27: economy reamer band +.0002/-.0000 for sizes thru 1/2 in, so .3740-.3742, inside the hole's REAM_H7 analysis band .3740-.3745 (+.0005/0). The owner's photo of the set shows a .374 member: mike it on receipt. The set's .3740 is also sold singly as Shars 404-7569, the fallback if the member is missing or worn."
 dia_in = [0.3740, 0.3742]
-
-[tools.reamer-0365]
-name = "KBC USA .0365 in HSS straight-flute chucking reamer"
-kind = "reamer"
-make = "KBC - USA"
-sku = "5-018-0365"
-source = "https://www.kbctools.com/itemdetail/5-018-0365"
-status = "to_order"
-purchase = "KBC 5-018-0365, $32.80, 4 in stock (listing read live 2026-11-14); catalogue cutting band +.0002/-.0000, .0365-.0367 (the hole prints no band; TL-VN-51 presses into it)."
-note = "Not owned: to buy (owner ruling 2026-11-25: \"A: buy the .0365 reamer; the sheet stays as drawn\"). MHA-DT-12-TL-01 clock-pin hole, Ø.0365 REAM .20 deep (no band), press fit on TL-VN-51."
-dia_in = [0.0365, 0.0367]
 
 # --- carrier (MHA-CH-06-TL-21) plan workholding, tools and gauges ---------
 
@@ -405,7 +391,7 @@ source = "https://www.mcmaster.com/8803A139/"
 purchase = "McMaster-Carr 8803A139, .0615 in HSS straight-flute chucking reamer (Alvord-Polk), $22.05 (read live 2026-11-22); stated diameter tolerance 0 to +.0002, 1/2 in flute, 2-1/2 in overall."
 kind = "reamer"
 status = "to_order"
-note = "Not owned: to buy. drawing cross-check 2026-11-19: MHA-PD-17 Ø.0615 +.0005/.0000 REAM; MHA-PD-22 Ø.0615 REAM (.163), no band, its MHA-PD-VN-70 pin the gauge (fit audit 2026-11-23). Owner direction 2026-11-28 (Pedro): one 1/16-family reamer; .0625 holes move to the .0615 reamer (1/16 under) and MHA-DT-37's stems .001 smaller, clearances unchanged: MHA-DT-03 .0615 REAM THRU (T012, T018), MHA-DT-04 .0615 REAM .20 socket and MHA-DT-38 .0615 REAM THRU (owner ruling 2026-11-20, #2469) now take it too, and the .0625 reamer (McMaster-Carr 2995A59) is no longer bought."
+note = "Not owned: to buy. drawing cross-check 2026-11-19: MHA-PD-17 Ø.0615 +.0005/.0000 REAM; MHA-PD-22 Ø.0615 REAM (.163), no band, its MHA-PD-VN-70 pin the gauge (fit audit 2026-11-23). Owner direction 2026-11-28 (Pedro): one 1/16-family reamer; .0625 holes move to the .0615 reamer (1/16 under) and MHA-DT-37's stems .001 smaller, clearances unchanged: MHA-DT-03 .0615 REAM THRU (T012, T018), MHA-DT-04 .0615 REAM .20 socket and MHA-DT-38 .0615 REAM THRU (owner ruling 2026-11-20, #2469) now take it too, and the .0625 reamer (McMaster-Carr 2995A59) is no longer bought. Owner ruling 2026-11-30 (Q2 B): MHA-DT-12-TL-01's clock-pin hole, Ø.0615 REAM .200, the MHA-DT-12-TL-02 shank turned to press in it (the .0365 reamer is no longer bought)."
 
 [tools.reamer-0930]
 make = "Alvord-Polk"

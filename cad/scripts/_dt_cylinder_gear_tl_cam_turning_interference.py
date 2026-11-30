@@ -1,10 +1,11 @@
 """Explicit, volume-bounded interference-fit contract for the cam turning fixture kit.
 
 MHA-DT-12-TL-00 (``build_dt_cylinder_gear_tl_cam_turning_assembly``). Its
-nominal solids overlap in exactly three intended fits: the stub dowel
-pressed through the body's .3740 ream, the clock pin pressed to the floor of
-the body's .0365 ream, and the clamp screw's thread in the stub's 10-32 tap
-(modelled at the tap drill). Every other overlap is a defect. Only this
+nominal solids overlap in exactly two intended fits: the stub dowel pressed
+through the body's .3740 ream and the clamp screw's thread in the stub's
+10-32 tap (modelled at the tap drill). The TL-02 clock pin's shank is
+modelled at its .0615 ream's size (turned to press in it), so it touches the
+body without overlap. Every other overlap is a defect. Only this
 kit's builder and ``verify_soundness:dt_cylinder_gear_tl_cam_turning`` fold
 this module.
 """
@@ -27,7 +28,6 @@ STUB_PRESS = (
     fixture.STUB_HOLE_DIA,
     fixture.STUB_PRESS_DEPTH_IN_BODY,
 )
-PIN_PRESS = (fixture.PIN_DIA, fixture.PIN_HOLE_DIA, fixture.PIN_HOLE_DEPTH)
 SCREW_THREAD = (
     THREAD_MAJOR_MM[STUB_THREAD],
     TAP_DRILL_MM[STUB_THREAD],
@@ -36,9 +36,6 @@ SCREW_THREAD = (
 ALLOWED_PAIRS: Mapping[frozenset[str], float] = {
     **numbered_pairs(
         f"{_VENDOR}-stub", range(1, 2), _BODY, smooth_annulus_limit_mm3(*STUB_PRESS)
-    ),
-    **numbered_pairs(
-        f"{_VENDOR}-clock-pin", range(1, 2), _BODY, smooth_annulus_limit_mm3(*PIN_PRESS)
     ),
     **numbered_pairs(
         f"{_VENDOR}-clamp-screw",

@@ -34,9 +34,6 @@ short = "chain-nose pliers"
 # size or a Tap coverage thread. diameter_mm is the drill or reamer's nominal
 # size. Ownership is the inventory's status under the same key
 # (cad/config/shop-equipment/).
-[tools.drill-65]  # Codjiflo round 1: pre-drill for the dt-cylinder-gear-tl-cam-fixture .0365 clock-pin ream
-description = "#65 (.0350 in) drill"
-diameter_mm = 0.889
 [tools.drill-45]  # Drills #45
 description = "#45 (.0820 in) drill, 115-piece index"
 diameter_mm = 2.0828
@@ -123,9 +120,6 @@ description = "Shop-made cam turning fixture MHA-DT-12-TL-01 (stub, clamp, clock
 description = "PM-1127VF-LB follow rest"
 [tools.needle-files-swiss]  # MHA-DT-37-TL-01 file the tooth-space form (.0114-.0323)
 description = "Swiss-pattern needle file set"
-[tools.reamer-0365]  # inventory tools.reamer-0365
-description = ".0365 in HSS straight-flute chucking reamer (KBC 5-018-0365)"
-diameter_mm = 0.9271
 # Owner ruling 2026-11-26 (#3743, option A): owned 3/16 in carbide square end
 # mill clamped in the AXA No. 2 V-groove boring holder on center height to bore
 # MHA-DT-35's .250 plunged pocket .0125/side out to Ø.275 +/-.005, leaving its

@@ -14,16 +14,24 @@ hole less, and stays round in the chuck jaws. Its OD register is indicated
 true, then the throw is set by moving the jaw pair in line with the stub
 until a wrung gauge-block stack of twice the throw (``THROW_STACK``) fills the
 gap between the stub and a zeroed test indicator after a half turn. The body
-stays in the chuck for all 20 gears. Bought kit components on the front face
-(``dt_cylinder_gear_tl_vn_cam_*``, kit MHA-DT-12-TL-00):
+stays in the chuck for all 20 gears. Kit components on the front face (kit
+MHA-DT-12-TL-00):
 
-* stub: 3/8 pull-out dowel pressed in a reamed hole offset from the register
-  axis by the cam throw; the gear's Ø.3760 bore slides on it;
-* clock pin: class Z minus gauge pin cut short and pressed in a reamed hole
-  standing in the notched tooth space (the .016 kerf is too narrow for a pin,
-  so the pin locates on the two tooth-space flanks);
-* clamp: one 10-32 socket head screw and #10 washer threading into the dowel's
-  tapped end, bearing on the gear's cam face inside the cam circle.
+* stub: 3/8 pull-out dowel (bought, ``dt_cylinder_gear_tl_vn_cam_stub``)
+  pressed in a reamed hole offset from the register axis by the cam throw;
+  the gear's Ø.3760 bore slides on it;
+* clock pin (MHA-DT-12-TL-02, ``dt_cylinder_gear_tl_cam_clock_pin_spec``): a
+  stepped pin turned from 1/16 O1 rod, its shank pressed in a .0615 ream and
+  its Ø.0375 tip standing in the notched tooth space (the .016 kerf is too
+  narrow for a pin, so the tip locates on the two tooth-space flanks);
+* clamp: one 10-32 socket head screw (bought) through the turned 4140 washer
+  (MHA-DT-12-TL-03, ``dt_cylinder_gear_tl_cam_clamp_washer_spec``) into the
+  dowel's tapped end, the washer bearing on the gear's cam face inside the
+  cam circle.
+
+The fixture finishes the cam: the gear arrives with its cam roughed, and the
+clamp's friction carries the finishing cut; the clock pin only clocks the
+gear (Hertz contact on the brass flank yields at a few lbf on the pin).
 
 A single center clamp is required because the turning tool turns the cam OD
 down to the disc face, sweeping every point outside the cam radius. The washer
@@ -52,16 +60,17 @@ Accuracy (MHA-DT-12 prints throw .3402 +/-.0020 per owner ruling 2026-11-08,
   indication out of the throw. Remaining error is ``THROW_GAP_TERMS``
   (``THROW_SET_MAX_MM``) plus ``BORE_FLOAT``; ``THROW_ERROR_MAX_MM`` stays
   inside print.
-* Phase comes from hole stations (+/-.002 each), register indication, and
-  jaw-line alignment, putting up to ``PHASE_FIXED_WORST_DEG`` (.47 deg) common
-  error on all 20 gears (tracked in error_budget.yaml). Per-part bore float
-  and tooth form add ``PHASE_PER_PART_WORST_DEG`` (.13 deg), inside the
-  budget's +/-.25 deg ``cam_phase``; ``PHASE_TOTAL_WORST_DEG`` (.68 deg) stays
-  inside +/-.7 deg. Setting phase by indicator on the fixture was rejected
-  because a .001 error over the .34 throw baseline shifts phase ~.17 deg
-  (``PHASE_PER_THOU_READING_DEG``). Every gear seats on the same pin flank
-  (TL-00 step 17), so offsetting the pin CCW by ``SEATED_HALF_PLAY_DEG``
-  (.19 deg) leaves zero nominal common error.
+* Phase comes from hole stations (+/-.002 each), the clock pin's tip runout
+  on its shank and the register's indication on both axes, putting up to
+  ``PHASE_FIXED_WORST_DEG`` common error on all 20 gears (tracked in
+  error_budget.yaml). Per-part bore float and tooth form add
+  ``PHASE_PER_PART_WORST_DEG``, inside the budget's +/-.25 deg
+  ``cam_phase``; ``PHASE_TOTAL_WORST_DEG`` stays inside +/-.7 deg. Setting
+  phase by indicator on the fixture was rejected because a .001 error over
+  the .34 throw baseline shifts phase ~.17 deg (``PHASE_PER_THOU_READING_DEG``).
+  Every gear seats on the same pin flank (the TL-00 step turning it
+  clockwise), so offsetting the pin CCW by ``SEATED_HALF_PLAY_DEG`` (.19 deg)
+  leaves zero nominal common error.
 
 Hole stations use the shop's +/-.002 reamed-hole tolerance with no tighter
 callouts.
@@ -74,22 +83,12 @@ from functools import cache
 
 import _config
 import dt_cylinder_gear_spec as gear
+import dt_cylinder_gear_tl_cam_clamp_washer_spec as washer
+import dt_cylinder_gear_tl_cam_clock_pin_spec as clock_pin
 from dt_cylinder_gear_phase_band import CAM_NOTCH_PHASE_DEG, NOTCH_PHASE_TOLERANCE_DEG
 from _fit_ream_h7 import REAM_H7
 from _inch_wall_limits import WALL_TARGET_MM
-from _mcmaster_23065a503 import (
-    CUT_LENGTH as PIN_LENGTH,
-    SIZE as PIN_DIA,
-    SIZE_BAND_IN as PIN_DIA_BAND_IN,
-)
 from _mcmaster_91251a337 import DIMS as SCREW, LENGTH_SHORT as SCREW_LENGTH_SHORT
-from _mcmaster_92141a011 import (
-    ID as WASHER_ID,
-    MODEL_THICKNESS as WASHER_MODEL_THICKNESS,
-    OD as WASHER_OD,
-    THICKNESS_MAX as WASHER_THICKNESS_MAX,
-    THICKNESS_MIN as WASHER_THICKNESS_MIN,
-)
 from _mcmaster_97175a344 import (
     DIA as DOWEL_DIA,
     DIA_BAND_IN as DOWEL_DIA_BAND_IN,
@@ -145,6 +144,18 @@ BODY_WEIGHT_LB = (
 )
 if BODY_WEIGHT_LB > 3.0:
     raise AssertionError("the fixture body is heavier than it needs to be")
+# TL-00 grips item 1 by its back, the front face JAW_CLEARANCE or more clear
+# of the 4-jaw's jaws (tooling panel 2026-11-30, Fable F7). The jaws stand
+# just outside the register, where the gear's teeth swing, and the tool
+# turning the cam down to the gear's disc face reaches FACE_WIDTH above
+# item 1's face with its holder over the jaws' radius; the holder's
+# chuck-side clearance behind its tip is taken as 1/8 (assumed).
+JAW_CLEARANCE = 0.30 * INCH
+JAW_GRIP = THICKNESS - JAW_CLEARANCE
+if JAW_CLEARANCE < gear.FACE_WIDTH + gear.FACE_WIDTH_TOLERANCE_MM + 0.125 * INCH:
+    raise AssertionError("the 4-jaw's jaws reach the turning tool's plane")
+if JAW_GRIP < 0.5 * INCH:
+    raise AssertionError("the 4-jaw grips too little of the fixture body")
 
 # --- Stub: the pull-out dowel at the throw ------------------------------------------
 # Printed on the .0001 grid at the gear's printed .3402 (the gear model's
@@ -169,9 +180,13 @@ STUB_PRESS_INTERFERENCE = (
 )
 if min(STUB_PRESS_INTERFERENCE) <= 0.0:
     raise AssertionError("the stub dowel loses its press in the .3740 ream")
-# The dowel stands this far above the front face (set when pressed, TL-00).
-STUB_STAND = 0.24 * INCH
+# The dowel stands this far above the front face. TL-00 presses it with the
+# arbor press's ram down onto two of the shop's 1/8 ground parallels stacked
+# each side of it on item 1's face (owner ruling 2026-11-30, Q1 A: "press fit
+# with heat gun and the spacer"), so the stand is the two parallels' .250.
+STUB_STAND = 0.25 * INCH
 STUB_STAND_BAND = _XX
+STUB_SPACER_TEXT = "TWO 1/8 PARALLELS"
 STUB_PRESS_DEPTH = DOWEL_LENGTH - STUB_STAND
 # Gear bore on the stub: (minimum, maximum) diametral clearance.
 STUB_CLEARANCE = (GEAR_BORE_MIN - DOWEL_DIA_MAX, GEAR_BORE_MAX - DOWEL_DIA_MIN)
@@ -187,9 +202,17 @@ if STUB_STAND + STUB_STAND_BAND >= GEAR_THICKNESS_MIN:
 # https://unbrako.com/docs/engguide.pdf, read 2026-11-14). Finger force of
 # 15 lbf at the key end is assumed (unmeasured). Preload uses T = K D P with
 # K = .20 for as-received steel screw in steel (same guide, p. 62). The steel
-# press (minimum interference, Lamé for pin in large body) holds that preload.
+# press (minimum interference, Lamé for pin in large body) holds that preload
+# about five times over, so no bond is added (owner ruling 2026-11-30, Q1:
+# Loctite only on a real failure path): the clamp pulls it axially some forty
+# times over the kit's life, far below the slip load, and no torque reaches it.
+# The largest interference needs ``STUB_PRESS_FORCE_MAX_LBF`` cold, over the
+# shop's 1-ton arbor press, so TL-00 warms item 1 with the heat gun first:
+# ``STUB_PRESS_HEAT_RISE_F`` opens the hole by ``STUB_HEAT_OPENING``.
 _STEEL_E_PSI = 30.0e6
-_FRICTION = 0.15
+# TL-00 oils item 2 before pressing it: steel on steel, lubricated, .10
+# (assumed) for the push and for the hold that follows.
+_FRICTION = 0.10
 KEY_SHORT_ARM_MAX_IN = 0.938
 FINGER_FORCE_LBF = 15.0  # assumption
 NUT_FACTOR = 0.20
@@ -204,14 +227,33 @@ STUB_RETENTION_LBF = (
 STUB_RETENTION_MARGIN = STUB_RETENTION_LBF / CLAMP_PRELOAD_LBF
 if STUB_RETENTION_MARGIN < 1.5:
     raise AssertionError("the clamp screw can pull the stub out of the body")
+STUB_PRESS_FORCE_MAX_LBF = (
+    _FRICTION
+    * _STEEL_E_PSI
+    * (STUB_PRESS_INTERFERENCE[1] / INCH)
+    / (2.0 * DOWEL_DIA / INCH)
+    * math.pi
+    * (DOWEL_DIA / INCH)
+    * (STUB_PRESS_DEPTH / INCH)
+)
+ARBOR_PRESS_LBF = 2000.0  # tools.arbor-press, 1 ton
+_STEEL_EXPANSION_PER_F = 6.5e-6
+STUB_PRESS_HEAT_RISE_F = 300.0  # a heat gun on 1018, about 370 F (assumed)
+STUB_HEAT_OPENING = STUB_HOLE_DIA * _STEEL_EXPANSION_PER_F * STUB_PRESS_HEAT_RISE_F
+STUB_PRESS_FORCE_WARM_LBF = STUB_PRESS_FORCE_MAX_LBF * max(
+    0.0, 1.0 - STUB_HEAT_OPENING / STUB_PRESS_INTERFERENCE[1]
+)
+if STUB_PRESS_FORCE_WARM_LBF > ARBOR_PRESS_LBF:
+    raise AssertionError("the warmed stub press is over the arbor press's ton")
 
 # --- Throw: set by the jaws, read on the stub -----------------------------------
-# The register's indicated runout (TIR) in the 4-jaw: .001 with a dial test
-# indicator (run 20261114T231845023Z's review: .0005 was tighter than the
-# shop's runout row). It places the cross axis for phase; along item 2's
-# line the jaw pair in line with it then moves item 1 until item 2 stands
-# the throw off the lathe axis, so the stub hole's station drops out.
-REGISTER_TIR = 0.001 * INCH
+# The register's indicated runout (TIR) in the 4-jaw: .0005 on the shop's
+# lever test indicator (the assembly row of "What the shop holds"; owner
+# ruling 2026-11-24, audit part 2 P2: ".0005 total on the lever test
+# indicator"). It places the cross axis for phase; along item 2's line the
+# jaw pair in line with it then moves item 1 until item 2 stands the throw
+# off the lathe axis, so the stub hole's station drops out.
+REGISTER_TIR = 0.0005 * INCH
 REGISTER_OFFSET = REGISTER_TIR / 2.0
 # Throw is read as a gap: item 2 orbits the lathe axis, so in half a turn it
 # stands twice the throw farther from an indicator zeroed at its closest point.
@@ -258,25 +300,34 @@ THROW_SET_MAX_MM = THROW_GAP_ERROR_MAX / 2.0 + abs(STUB_OFFSET - THROW)
 THROW_ERROR_MAX_MM = THROW_SET_MAX_MM + THROW_PER_PART_MAX_MM
 if THROW_ERROR_MAX_MM > THROW_TOLERANCE:
     raise AssertionError("a gear's throw can leave MHA-DT-12's printed band")
-# The jaw pair moves item 1 along its line; item 2 is aligned by eye within
-# JAW_LINE_ERROR_DEG (assumed), projecting part of the adjustment (stub station
-# error, register offset, and .0001 rounding) across the throw line into phase.
-JAW_LINE_ERROR_DEG = 5.0
-THROW_CORRECTION_MAX = abs(STUB_OFFSET - THROW) + POSITION_BAND + REGISTER_OFFSET
-AXIS_LATERAL = REGISTER_OFFSET + THROW_CORRECTION_MAX * math.sin(
-    math.radians(JAW_LINE_ERROR_DEG)
-)
+# The jaw pair in line with item 2 moves item 1 along that line; aligned by
+# eye, the move can also carry item 1 across it. After the throw is set,
+# TL-00 reads item 1's OD at the two jaws square to item 2's line (alike
+# within REGISTER_TIR, else that pair is moved and the throw set again), so
+# the register's axis stands at most REGISTER_OFFSET off the lathe axis
+# across the throw line as well as along it (tooling panel 2026-11-30,
+# Fable F6: the 5 deg jaw-line term this replaces was never read).
+AXIS_LATERAL = REGISTER_OFFSET
 
-# --- Clamp: one 10-32 SHCS into the dowel's tap, a #10 washer on the cam face --------
+# --- Clamp: one 10-32 SHCS into the dowel's tap, the TL-03 washer on the cam face ----
 # The screw centres in the dowel's thread; the washer floats on the screw,
 # the thinnest one (owner ruling 2026-11-29 (Pedro): floats take the thread
 # class's minimum major): 91251A337 is class 3A, 10-32 UNF-3A major
-# .1900/.1840 (ASME B1.1).
+# .1900/.1840 (ASME B1.1). The washer is the turned 4140 TL-03 (owner ruling
+# 2026-11-30, Q3: the assortment's washers fail; tooling panel F3: the bought
+# .017-.047 18-8 washer dished between the head and the bore edge and left
+# the brass a 1.09 margin): its .045 holds flat at the clamp's preload and
+# its ring on the brass reaches well past the bore edge.
+WASHER_ID = washer.BORE_DIA
+WASHER_OD = washer.OD
+WASHER_MODEL_THICKNESS = washer.MODEL_THICKNESS
+WASHER_THICKNESS_MIN = washer.THICKNESS_MIN
+WASHER_THICKNESS_MAX = washer.THICKNESS_MAX
 _THREAD_FLOAT = 0.002 * INCH  # 10-32 2B/3A pitch-diameter float, radial
 _SCREW_MAJOR_MIN = 0.184 * INCH
-_WASHER_FLOAT = (WASHER_ID - _SCREW_MAJOR_MIN) / 2.0
-_WASHER_OD_MAX = WASHER_OD + 0.005 * INCH  # commercial washer, no band given
-_WASHER_OD_MIN = WASHER_OD - 0.005 * INCH
+_WASHER_FLOAT = (washer.BORE_MAX - _SCREW_MAJOR_MIN) / 2.0
+_WASHER_OD_MAX = washer.OD_MAX
+_WASHER_OD_MIN = washer.OD_MIN
 _STUB_FROM_AXIS_MAX = (THROW_STACK + THROW_GAP_ERROR_MAX) / 2.0
 CLAMP_REACH_MAX = (
     _STUB_FROM_AXIS_MAX + _THREAD_FLOAT + _WASHER_FLOAT + _WASHER_OD_MAX / 2.0
@@ -290,9 +341,11 @@ if TOOL_SWEEP_MARGIN <= 0.0:
 if SCREW.head_dia >= _WASHER_OD_MIN:
     raise AssertionError("the screw head does not bear on the washer")
 # The washer bears on the cam face outside the gear's bore edge break, with
-# the washer floated, the gear floated on the stub and the largest bore.
+# the washer floated, the gear floated on the stub, the largest bore and the
+# washer's own edge break at its rim.
 WASHER_BEARING_MIN = (
     _WASHER_OD_MIN / 2.0
+    - washer.EDGE_BREAK
     - _WASHER_FLOAT
     - _THREAD_FLOAT
     - BORE_FLOAT
@@ -301,17 +354,21 @@ WASHER_BEARING_MIN = (
 )
 if WASHER_BEARING_MIN <= 0.0:
     raise AssertionError("the washer falls into the gear's bore")
-# The washer's ring on the brass: the washer's least OD over the largest
-# bore and its edge break (off-centre, the ring keeps that area). C360-H02
-# yield 17 ksi (OnlineMetals #1500 listing, as
+# The washer's ring on the brass: the washer's least OD less its edge break,
+# over the largest bore and its edge break (off-centre, the ring keeps that
+# area). C360-H02 yield 17 ksi (OnlineMetals #1500 listing, as
 # ch_rocker_arm_tl_oblique_jig_assembly_spec._BRASS_YIELD_MPA). At the
-# short-arm grip's preload the margin is about 1.1; the ring yields at
-# about 400 lbf, 15 in-lbf on the key (``WASHER_YIELD_TORQUE_IN_LBF``).
+# short-arm grip's preload the margin is about 1.5; the ring yields at about
+# 545 lbf, 21 in-lbf on the key (``WASHER_YIELD_TORQUE_IN_LBF``), past what
+# a finger on the short arm gives.
 BRASS_YIELD_PSI = 17_000.0
 WASHER_BEARING_AREA_IN2 = (
     math.pi
     / 4.0
-    * ((_WASHER_OD_MIN / INCH) ** 2 - ((GEAR_BORE_MAX + 2.0 * _EDGE_BREAK) / INCH) ** 2)
+    * (
+        ((_WASHER_OD_MIN - 2.0 * washer.EDGE_BREAK) / INCH) ** 2
+        - ((GEAR_BORE_MAX + 2.0 * _EDGE_BREAK) / INCH) ** 2
+    )
 )
 WASHER_BEARING_PSI = CLAMP_PRELOAD_LBF / WASHER_BEARING_AREA_IN2
 WASHER_BEARING_MARGIN = BRASS_YIELD_PSI / WASHER_BEARING_PSI
@@ -321,6 +378,23 @@ WASHER_YIELD_TORQUE_IN_LBF = (
 )
 if WASHER_BEARING_MARGIN < 1.0:
     raise AssertionError("the clamp washer yields the gear's brass")
+# The washer spans from the screw head's rim to its ring on the brass: a plate
+# loaded at the head's rim and held at the bore edge. Its bending stress at
+# the preload (moment per unit rim length P (r_ring - r_head) / (2 pi r_mean),
+# stress 6M/t^2 at the least thickness) stays under 4140 HT's yield
+# (about 95 ksi, the bar's 28-32 HRC, assumed), so it does not dish.
+_HEAD_R = SCREW.head_dia / 2.0 / INCH
+_RING_R = (GEAR_BORE_MAX / 2.0 + _EDGE_BREAK + BORE_FLOAT) / INCH
+WASHER_BEND_PSI = (
+    6.0
+    * CLAMP_PRELOAD_LBF
+    * (_RING_R - _HEAD_R)
+    / (2.0 * math.pi * (_RING_R + _HEAD_R) / 2.0)
+    / (WASHER_THICKNESS_MIN / INCH) ** 2
+)
+WASHER_STEEL_YIELD_PSI = 95_000.0
+if WASHER_BEND_PSI > WASHER_STEEL_YIELD_PSI / 1.5:
+    raise AssertionError("the clamp washer dishes under the clamp's preload")
 # Overlap of the 5/16 screw with the dowel's thread, from the washer on the
 # cam face: never past the .255 full-thread depth (it would jam in the tap's
 # lead).
@@ -340,10 +414,9 @@ if SCREW_ENGAGEMENT_MAX >= DOWEL_THREAD_DEPTH_MIN:
 # (runs slightly below thread root per ASME B18.3, Unbrako guide p. 13; one
 # external thread height 0.61343P per ASME B1.1) and the dowel's tap mouth
 # (assumed 90 deg countersink to major diameter, one internal thread depth
-# 0.54127P per ASME B1.1, since the catalogue omits mouth form). Least full
-# thread .12 (0.63D) is printed alone; .12-.21 (0.63D-1.10D) is under rule 18's
-# 1.5D floor and covered by exception MHA-DT-12-TL-00 RV-01
-# (cad/config/assemblies).
+# 0.54127P per ASME B1.1, since the catalogue omits mouth form). The least
+# full thread is printed alone; under rule 18's 1.5D floor it is covered by
+# exception MHA-DT-12-TL-00 RV-01 (cad/config/assemblies).
 SCREW_POINT_INCOMPLETE = 0.61343 * SCREW.pitch
 TAP_MOUTH_INCOMPLETE = 0.54127 * SCREW.pitch
 SCREW_FULL_THREAD_MIN = (
@@ -370,37 +443,47 @@ CUT_TURNS_GEAR_CLOCKWISE = cut_turns_gear_clockwise()
 if not CUT_TURNS_GEAR_CLOCKWISE:
     raise AssertionError("the cut can unseat the gear from the clock pin")
 
-# --- Clock pin: a class Z gauge pin in the notched tooth space ---------------------
-# Printed coordinates from the register axis on the .0001 grid. The pin sits at
-# radius PIN_RADIUS from the stub and angle PIN_PHASE_DEG from the throw line
-# (PHASE_DEG plus SEATED_HALF_PLAY_DEG below). The pin enters a tooth space
+# --- Clock pin: the TL-02 stepped pin's tip in the notched tooth space -------------
+# Printed coordinates from the register axis on the .0001 grid. The tip sits
+# at radius PIN_RADIUS from the stub and angle PIN_PHASE_DEG from the throw line
+# (PHASE_DEG plus SEATED_HALF_PLAY_DEG below). The tip enters a tooth space
 # only past ~1.260 (``_play_table``), so it stands .004 outside bare entry to
 # absorb +/-.002 on both stub and pin stations.
 PIN_X = -0.0704 * INCH  # -X: counter-clockwise of +Y seen from the tailstock
 PIN_Y = 0.9246 * INCH
 PIN_RADIUS = math.hypot(PIN_X, PIN_Y + STUB_OFFSET)
 PIN_PHASE_DEG = math.degrees(math.atan2(-PIN_X, PIN_Y + STUB_OFFSET))
-# Press ream for the .0375 minus pin (the .0365 reamer, REAM_H7).
-PIN_HOLE_DIA = 0.0365 * INCH
+# The TL-02 pin (owner ruling 2026-11-30, Q2 B: "a stepped clock pin turned
+# from owned 1/16 O1, the shank pressed into the Ø.0615 ream"; it replaces the
+# bought .0375 gauge pin and its .0365 reamer and #65 drill). Its shank is
+# turned to press in the .0615 reamer's hole (TL-02's made-to-fit shank,
+# the TL-01 callout naming it), so the shank has no float; the tip's centre
+# stands up to half TL-02's printed runout off the shank's axis.
+PIN_DIA_MIN = clock_pin.TIP_DIA_MIN
+PIN_DIA_MAX = clock_pin.TIP_DIA_MAX
+PIN_TIP_OFFSET = clock_pin.TIP_RUNOUT_TIR / 2.0
+PIN_HOLE_DIA = 0.0615 * INCH
 PIN_HOLE_DEVIATIONS = REAM_H7[::-1]
-PIN_DIA_MIN = PIN_DIA + PIN_DIA_BAND_IN[0] * INCH
-PIN_DIA_MAX = PIN_DIA + PIN_DIA_BAND_IN[1] * INCH
-PIN_PRESS_INTERFERENCE = (
-    PIN_DIA_MIN - (PIN_HOLE_DIA + REAM_H7[0]),
-    PIN_DIA_MAX - (PIN_HOLE_DIA + REAM_H7[1]),
-)
-if min(PIN_PRESS_INTERFERENCE) <= 0.0:
-    raise AssertionError("the clock pin loses its press in the .0365 ream")
-# Pressed to the floor of its reamed hole: it stands the cut length less the
-# depth, inside the gear's disc (face width) and clear of the root.
-PIN_HOLE_DEPTH = 0.20 * INCH
-PIN_STAND = PIN_LENGTH - PIN_HOLE_DEPTH
-_PIN_STAND_MAX = PIN_STAND + 2.0 * _XX  # cut length and depth, each .XX
-_PIN_STAND_MIN = PIN_STAND - 2.0 * _XX
+# Pressed to the floor of its reamed hole: the tip stands its length less the
+# shoulder's recess under the face (hole depth less shank length), inside the
+# gear's disc (face width) and deep in the tooth space; the shoulder never
+# stands proud (it would hold the gear off item 1).
+PIN_HOLE_DEPTH = 0.200 * INCH
+PIN_HOLE_DEPTH_BAND = printed_band_mm(3, unit=UNIT)  # the .XXX row
+_SHANK_LONGEST = clock_pin.SHANK_LENGTH + clock_pin.SHANK_LENGTH_BAND
+_SHANK_SHORTEST = clock_pin.SHANK_LENGTH - clock_pin.SHANK_LENGTH_BAND
+_RECESS_MIN = PIN_HOLE_DEPTH - PIN_HOLE_DEPTH_BAND - _SHANK_LONGEST
+_RECESS_MAX = PIN_HOLE_DEPTH + PIN_HOLE_DEPTH_BAND - _SHANK_SHORTEST
+if _RECESS_MIN < 0.0:
+    raise AssertionError("the clock pin's shoulder stands proud of item 1's face")
+PIN_STAND = clock_pin.TIP_LENGTH - (PIN_HOLE_DEPTH - clock_pin.SHANK_LENGTH)
+_PIN_STAND_MAX = clock_pin.TIP_LENGTH + clock_pin.TIP_LENGTH_BAND - _RECESS_MIN
+_PIN_STAND_MIN = clock_pin.TIP_LENGTH - clock_pin.TIP_LENGTH_BAND - _RECESS_MAX
 if _PIN_STAND_MAX >= FACE_WIDTH_MIN:
     raise AssertionError("the clock pin stands into the turning tool's plane")
 if _PIN_STAND_MIN < 0.5 * FACE_WIDTH_MIN:
     raise AssertionError("the clock pin engages too little of the tooth space")
+PIN_STAND_LIMITS_IN = (_PIN_STAND_MIN / INCH, _PIN_STAND_MAX / INCH)
 
 # Rule 17 walls: each hole to the register edge, the pin hole to the stub hole.
 WALLS_MM = {
@@ -466,7 +549,10 @@ def pin_half_play_rad(profile, radius: float, pin_dia: float) -> float | None:
 
 PROFILES = gear.manufacturing_corner_profiles()
 # Radial reach of every error onto the pin's radius from the gear's axis.
-_RADIAL_SPREAD = 2.0 * POSITION_BAND + BORE_FLOAT + REGISTER_OFFSET
+_RADIAL_SPREAD = 2.0 * (POSITION_BAND + PIN_TIP_OFFSET) + BORE_FLOAT + REGISTER_OFFSET
+# The pin's station error on each axis: its hole's +/-.002 and the tip's
+# runout offset, taken on both axes together (a conservative square).
+_PIN_ERROR = POSITION_BAND + PIN_TIP_OFFSET
 
 
 @cache
@@ -491,8 +577,8 @@ def _play_table(pin_dia: float) -> tuple[tuple[tuple[float, float], ...], ...]:
     return tuple(tables)
 
 
-# Every gear seats on the counter-clockwise flank of its notched space: TL-00
-# step 17 turns it clockwise (seen from the tailstock) onto the pin and
+# Every gear seats on the counter-clockwise flank of its notched space: the
+# TL-00 step turning it clockwise (seen from the tailstock) onto the pin and
 # the cut pushes it the same way (``CUT_TURNS_GEAR_CLOCKWISE``), so the
 # space's centre stands one half-play clockwise of the pin (side -1). The pin
 # is clocked that mean half-play counter-clockwise of the notch phase, so a
@@ -562,7 +648,7 @@ def phase_budget_deg() -> dict[str, float]:
                 for spy in signs:
                     for ax, ay in _DIRECTIONS[::4]:
                         stub = (sbx * POSITION_BAND, sby * POSITION_BAND)
-                        pin = (spx * POSITION_BAND, spy * POSITION_BAND)
+                        pin = (spx * _PIN_ERROR, spy * _PIN_ERROR)
                         axis = (AXIS_LATERAL * ax, REGISTER_OFFSET * ay)
                         gx, gy = stub[0], -STUB_OFFSET + stub[1]
                         px, py = PIN_X + pin[0], PIN_Y + pin[1]
@@ -661,9 +747,9 @@ DRAWING_VALUES_BY_NAME: dict[str, float] = {
     "PinY": PIN_Y,
     "PinHoleDia": PIN_HOLE_DIA,
 }
-PIN_HOLE_DEPTH_PLACES = 2
-if abs(PIN_HOLE_DEPTH / INCH - round(PIN_HOLE_DEPTH / INCH, 2)) > 1e-9:
-    raise AssertionError("the pin hole depth is off its .XX grid")
+PIN_HOLE_DEPTH_PLACES = 3
+if abs(PIN_HOLE_DEPTH / INCH - round(PIN_HOLE_DEPTH / INCH, 3)) > 1e-9:
+    raise AssertionError("the pin hole depth is off its .XXX grid")
 if set(DRAWING_VALUES_BY_NAME) != set(DRAWING_PRECISION_BY_NAME):
     raise AssertionError("every printed cam fixture dimension needs a value")
 # Fabricated nominals sit on their printed inch grid (rule 3).
@@ -674,10 +760,11 @@ for _name, _value in DRAWING_VALUES_BY_NAME.items():
         raise AssertionError(f"cam fixture {_name} {_inches} in is off its grid")
 # The explicit bands the model carries: each hole coordinate from the
 # register axis.  The two press reams print the reamer's size and no band
-# (fit audit 2026-11-23, MHA-DT-12-TL-01.stub_hole and .clock_pin_hole;
-# drawing-guidelines rule 4, form 3): the bought pin is the gauge.
-# STUB_HOLE_DEVIATIONS and PIN_HOLE_DEVIATIONS stay the analysis bands
-# (REAM_H7, what the reamer cuts) that the press and wall checks consume.
+# (fit audit 2026-11-23, MHA-DT-12-TL-01.stub_hole; drawing-guidelines rule
+# 4, form 3: the bought stub is the gauge; form 2 for the clock pin's: TL-02's
+# shank is turned to it). STUB_HOLE_DEVIATIONS and PIN_HOLE_DEVIATIONS stay
+# the analysis bands (REAM_H7, what the reamer cuts) that the press and wall
+# checks consume.
 MODEL_BANDS_MM: dict[tuple[str, str], tuple[float, float]] = {
     ("StubHoleProfile", "StubOffset"): POSITION_DEVIATIONS,
     ("PinHoleProfile", "PinX"): POSITION_DEVIATIONS,
@@ -696,11 +783,12 @@ def inch_text(value_mm: float, places: int) -> str:
 # reamed and why each station keeps its +/-.002 is in the necessity register
 # (cad/config/necessity/dt-cylinder-gear-tl-cam-fixture.yaml), not on the
 # sheet (rule 4).  The location dimensions carry value and band only. The
-# clock pin's blind press is permanent: no knockout behind a .0375 pin
+# clock pin's blind press is permanent: no knockout behind a 1/16 pin
 # (rule 16's permanent pair).  Rows short enough to stand between the
 # register and the edge view.
 STUB_NUMBER = str(_config.parts("dt-cylinder-gear-tl-vn-cam-stub")["number"])
-CLOCK_PIN_NUMBER = str(_config.parts("dt-cylinder-gear-tl-vn-cam-clock-pin")["number"])
+CLOCK_PIN_NUMBER = clock_pin.NUMBER
+WASHER_NUMBER = washer.NUMBER
 GEAR_NUMBER = str(_config.parts("dt-cylinder-gear")["number"])
 _KIT_PREFIX = f"{GEAR_NUMBER}-"
 
@@ -731,13 +819,20 @@ ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 1:2"
 # --- Kit sheet facts (MHA-DT-12-TL-00), worded here so the sheet only places them --
 # The stub's set stand-out, read with the caliper's depth rod.
 STUB_STAND_TEXT = f"{inch_text(STUB_STAND, 2)} ±{inch_text(STUB_STAND_BAND, 2)}"
+# The clock pin's tip stand-out, read with the caliper's depth rod.
+PIN_STAND_TEXT = (
+    f"{inch_text(PIN_STAND_LIMITS_IN[0] * INCH, 3)}-"
+    f"{inch_text(PIN_STAND_LIMITS_IN[1] * INCH, 3)}"
+)
 # The clamp screw's least full-thread engagement, the value only (rule 18
 # exception RV-01 on MHA-DT-12-TL-00, cad/config/assemblies).
 SCREW_ENGAGEMENT_TEXT = f"{inch_text(SCREW_ENGAGEMENT_MIN_PRINTED * INCH, 2)} MIN"
 # The register's set-up: item 1's OD (its sheet's Ø3.25) indicated to the
 # REGISTER_TIR the phase budget carries, with a dial test indicator.
 BODY_DIA_TEXT = inch_text(BODY_DIA, 2)
-REGISTER_TIR_TEXT = inch_text(REGISTER_TIR, 3)
+# The register's clearance to the 4-jaw's jaws (step 7).
+JAW_CLEARANCE_TEXT = inch_text(JAW_CLEARANCE, 2)
+REGISTER_TIR_TEXT = inch_text(REGISTER_TIR, 4)
 # The throw setting: the wrung stack's blocks, and the check's band on the
 # dial test indicator.
 THROW_STACK_TEXT = (

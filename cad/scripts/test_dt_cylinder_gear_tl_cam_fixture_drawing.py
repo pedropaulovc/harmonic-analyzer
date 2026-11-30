@@ -23,33 +23,28 @@ INCH = 25.4
 KIT = "dt_cylinder_gear_tl_cam_turning"
 
 
-def test_each_press_ream_has_a_reamer_that_cuts_inside_its_band() -> None:
+def test_the_stub_ream_has_a_reamer_that_cuts_inside_its_band() -> None:
+    # Owner direction 2026-11-28: cut with the Shars 404-7303 set's .3740;
+    # the set was ordered the same day and tools.reamer-4385 carries the
+    # set's purchase for every member.
     tools = _shop_equipment.load()["tools"]
-    for key, (dia, (lower, upper)), status, purchase_key, evidence in (
-        # Owner direction 2026-11-28: cut with the Shars 404-7303 set's .3740;
-        # the set was ordered the same day and tools.reamer-4385 carries the
-        # set's purchase for every member.
-        (
-            "reamer-3740",
-            (spec.STUB_HOLE_DIA, spec.STUB_HOLE_DEVIATIONS),
-            "not_received",
-            "reamer-4385",
-            "Shars Order #200093600",
-        ),
-        (
-            "reamer-0365",
-            (spec.PIN_HOLE_DIA, spec.PIN_HOLE_DEVIATIONS),
-            "to_order",
-            "reamer-0365",
-            "read live 2026-11-14",
-        ),
-    ):
-        record = tools[key]
-        assert record["status"] == status
-        assert tools[purchase_key]["sku"] == record["sku"]
-        assert evidence in tools[purchase_key]["purchase"]
-        low, high = record["dia_in"]
-        assert (dia + lower) / INCH - 1e-9 <= low < high <= (dia + upper) / INCH + 1e-9
+    record = tools["reamer-3740"]
+    assert record["status"] == "not_received"
+    assert tools["reamer-4385"]["sku"] == record["sku"]
+    assert "Shars Order #200093600" in tools["reamer-4385"]["purchase"]
+    lower, upper = spec.STUB_HOLE_DEVIATIONS
+    low, high = record["dia_in"]
+    assert (spec.STUB_HOLE_DIA + lower) / INCH - 1e-9 <= low < high
+    assert high <= (spec.STUB_HOLE_DIA + upper) / INCH + 1e-9
+
+
+def test_the_clock_pin_ream_is_the_shared_standard_0615_reamer() -> None:
+    # Owner ruling 2026-11-30 (Q2 B): the .0615 reamer the drive train already
+    # buys; MHA-DT-12-TL-02's shank is turned to press in what it cuts.
+    record = _shop_equipment.load()["tools"]["reamer-0615"]
+    assert spec.PIN_HOLE_DIA == pytest.approx(0.0615 * INCH)
+    assert "MHA-DT-12-TL-01" in record["note"]
+    assert "0 to +.0002" in record["purchase"]
 
 
 def test_registry_row_is_tooling_in_inch() -> None:
@@ -124,14 +119,15 @@ def test_phase_holds_the_widened_print_and_the_budgets_scatter() -> None:
     # per-channel cam_phase (gear to gear).
     assert spec.PHASE_SCATTER_TOLERANCE_DEG == gear.CAM_PHASE_TOLERANCE_DEG == 0.25
     assert 0.0 < spec.PHASE_PER_PART_WORST_DEG <= spec.PHASE_SCATTER_TOLERANCE_DEG
-    # Fixed: the hole stations, the register and the jaw pair's line, common
-    # to all 20 gears. The total sits inside MHA-DT-12's printed band, widened
-    # to +/-.7 deg for it (delegated ruling 2026-11-17, #2361); a reading on
-    # the fixture would move the phase .17 deg per .001 read, too coarse to
-    # set it.
+    # Fixed: the hole stations, the register (read to .0005 along and across
+    # the throw line) and TL-02's tip runout, common to all 20 gears. The
+    # total sits inside MHA-DT-12's printed band, widened to +/-.7 deg for it
+    # (delegated ruling 2026-11-17, #2361); a reading on the fixture would
+    # move the phase .17 deg per .001 read, too coarse to set it.
     assert spec.PHASE_TOLERANCE_DEG == phase_band.NOTCH_PHASE_TOLERANCE_DEG == 0.7
-    assert spec.PHASE_FIXED_WORST_DEG == pytest.approx(0.469, abs=0.001)
-    assert spec.PHASE_TOTAL_WORST_DEG == pytest.approx(0.684, abs=0.001)
+    assert spec.PHASE_FIXED_WORST_DEG == pytest.approx(0.415, abs=0.001)
+    assert spec.PHASE_TOTAL_WORST_DEG == pytest.approx(0.662, abs=0.001)
+    assert spec.PIN_TIP_OFFSET == pytest.approx(0.0005 * INCH)
     assert spec.PHASE_TOTAL_WORST_DEG <= spec.PHASE_TOLERANCE_DEG
     assert spec.PHASE_PER_THOU_READING_DEG == pytest.approx(0.168, abs=0.001)
 
@@ -149,9 +145,8 @@ def test_every_gear_seats_on_one_flank_so_the_play_is_not_scatter() -> None:
     assert one_flank < (max(both) - min(both)) / 2.0
 
 
-def test_both_pins_press_and_the_gear_slides_on_the_stub() -> None:
+def test_the_stub_presses_and_the_gear_slides_on_the_stub() -> None:
     assert min(spec.STUB_PRESS_INTERFERENCE) > 0.0
-    assert min(spec.PIN_PRESS_INTERFERENCE) > 0.0
     assert spec.STUB_CLEARANCE[0] > 0.0
     # The .3740 ream: .0006 least interference.
     assert spec.STUB_PRESS_INTERFERENCE[0] / INCH == pytest.approx(0.0006, abs=1e-7)
@@ -164,12 +159,19 @@ def test_the_short_arm_grip_neither_pulls_the_stub_nor_yields_the_brass() -> Non
     assert spec.CLAMP_PRELOAD_LBF == pytest.approx(
         spec.CLAMP_TORQUE_IN_LBF / (0.20 * 0.190), rel=1e-6
     )
-    assert spec.STUB_RETENTION_MARGIN == pytest.approx(5.84, abs=0.01)
-    # The washer's ring on the gear's C360 (17 ksi): margin pinned as
-    # computed, and the torque at which the ring yields.
-    assert spec.WASHER_BEARING_MARGIN == pytest.approx(1.09, abs=0.01)
-    assert spec.WASHER_YIELD_PRELOAD_LBF == pytest.approx(404, abs=1)
-    assert spec.WASHER_YIELD_TORQUE_IN_LBF == pytest.approx(15.4, abs=0.1)
+    # The oiled press (friction .10) holds the stub against that pull.
+    assert spec.STUB_RETENTION_MARGIN == pytest.approx(3.82, abs=0.01)
+    # The 1-ton arbor press cannot seat the tightest stub cold; the heat
+    # gun's opening brings it inside (owner ruling 2026-11-30, Q1 A).
+    assert spec.STUB_PRESS_FORCE_MAX_LBF > spec.ARBOR_PRESS_LBF
+    assert spec.STUB_PRESS_FORCE_WARM_LBF == pytest.approx(1345, abs=1)
+    # The TL-03 washer's ring on the gear's C360 (17 ksi): margin pinned as
+    # computed, and the torque at which the ring yields; the washer itself
+    # holds flat (tooling panel 2026-11-30, F3).
+    assert spec.WASHER_BEARING_MARGIN == pytest.approx(1.47, abs=0.01)
+    assert spec.WASHER_YIELD_PRELOAD_LBF == pytest.approx(545, abs=1)
+    assert spec.WASHER_YIELD_TORQUE_IN_LBF == pytest.approx(20.7, abs=0.1)
+    assert spec.WASHER_BEND_PSI < spec.WASHER_STEEL_YIELD_PSI / 1.5
 
 
 def test_the_clamp_stays_out_of_the_tools_sweep_and_seats_the_gear() -> None:
@@ -187,16 +189,18 @@ def test_the_screw_engagement_counts_full_thread_only() -> None:
     assert lost == pytest.approx((0.61343 + 0.54127) * spec.SCREW.pitch)
     assert spec.SCREW_ENGAGEMENT_MIN_PRINTED * INCH <= spec.SCREW_FULL_THREAD_MIN
     # Under rule 18's 1.5D floor at both ends, the range MHA-DT-12-TL-00
-    # RV-01 accepts (.12-.21, 0.63D-1.10D); the kit sheet prints the value only.
-    assert round(spec.SCREW_FULL_THREAD_MAX / INCH, 2) == 0.21
-    assert round(spec.SCREW_ENGAGEMENT_DIAMETERS, 2) == 0.63
-    assert int(spec.SCREW_FULL_THREAD_MAX / spec.DOWEL_THREAD_MAJOR * 100) == 110
-    assert spec.SCREW_ENGAGEMENT_TEXT == ".12 MIN"
+    # RV-01 accepts (.13-.20, 0.68D-1.04D); the kit sheet prints the value only.
+    assert round(spec.SCREW_FULL_THREAD_MAX / INCH, 2) == 0.20
+    assert round(spec.SCREW_ENGAGEMENT_DIAMETERS, 2) == 0.68
+    assert int(spec.SCREW_FULL_THREAD_MAX / spec.DOWEL_THREAD_MAJOR * 100) == 103
+    assert spec.SCREW_ENGAGEMENT_TEXT == ".13 MIN"
 
 
 def test_pins_stand_inside_the_gear_and_the_body_carries_the_gear() -> None:
     assert spec.STUB_STAND + spec.STUB_STAND_BAND < spec.GEAR_THICKNESS_MIN
-    assert spec.PIN_STAND < spec.FACE_WIDTH_MIN
+    assert spec.PIN_STAND_LIMITS_IN[1] * INCH < spec.FACE_WIDTH_MIN
+    assert spec.PIN_STAND_LIMITS_IN[0] * INCH >= 0.5 * spec.FACE_WIDTH_MIN
+    assert spec.PIN_STAND_TEXT == ".065-.095"
     assert spec.BODY_DIA / 2.0 > spec.GEAR_SWING_RADIUS
     for wall, mm in spec.WALLS_MM.items():
         assert mm >= WALL_TARGET_MM, wall
@@ -205,7 +209,8 @@ def test_pins_stand_inside_the_gear_and_the_body_carries_the_gear() -> None:
 def test_only_the_hole_stations_carry_a_model_band() -> None:
     bands = model_toleranced_dimensions(part)
     assert set(bands) == {("feature_name", "dimension_name")}
-    # Rule 4, form 3: the press reams print the reamer's size, no band.
+    # Rule 4: the stub's ream prints the reamer's size, no band (form 3); the
+    # clock pin's prints the .0615 reamer TL-02's shank is turned to (form 2).
     assert set(spec.MODEL_BANDS_MM) == {
         ("StubHoleProfile", "StubOffset"),
         ("PinHoleProfile", "PinX"),
@@ -236,7 +241,7 @@ def test_every_marked_dimension_has_a_place_and_callouts_name_their_mates() -> N
     for name in ("StubHoleDia", "PinHoleDia"):
         assert spec.CALLOUTS_BELOW[name].endswith("\nDOES NOT TURN BY HAND"), name
     assert spec.PIN_HOLE_DEPTH_TEXT in spec.CALLOUTS_BELOW["PinHoleDia"]
-    # A .0375 pin pressed blind has no knockout: the pair is permanent.
+    # A 1/16 pin pressed blind has no knockout: the pair is permanent.
     assert "PERMANENT PAIR" in spec.CALLOUTS_BELOW["PinHoleDia"]
     assert not hasattr(spec, "FUNCTION_NOTE")
     assert set(spec.GLOBALS) >= marked

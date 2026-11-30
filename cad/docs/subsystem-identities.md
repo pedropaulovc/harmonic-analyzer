@@ -436,9 +436,11 @@ The measuring-stick cutover is recorded here and in the current registries, not 
 | new tooling vendor part (2026-11-23) | — | — | — | — | `ch-rocker-strap-tl-vn-hub-washer` | MHA-CH-13-TL-VN-52 |
 | new tooling part (2026-11-12) | — | — | — | — | `dt-cylinder-gear-tl-cam-fixture` | MHA-DT-12-TL-01 |
 | new tooling vendor part (2026-11-12) | — | — | — | — | `dt-cylinder-gear-tl-vn-cam-stub` | MHA-DT-12-TL-VN-50 |
-| new tooling vendor part (2026-11-12) | — | — | — | — | `dt-cylinder-gear-tl-vn-cam-clock-pin` | MHA-DT-12-TL-VN-51 |
+| retired tooling vendor part (added 2026-11-12) | — | — | — | — | `dt-cylinder-gear-tl-vn-cam-clock-pin` | MHA-DT-12-TL-VN-51 (retired 2026-11-30; never reissued) |
+| new tooling part (2026-11-30) | — | — | — | — | `dt-cylinder-gear-tl-cam-clock-pin` | MHA-DT-12-TL-02 |
 | new tooling vendor part (2026-11-12) | — | — | — | — | `dt-cylinder-gear-tl-vn-cam-clamp-screw` | MHA-DT-12-TL-VN-52 |
-| new tooling vendor part (2026-11-12) | — | — | — | — | `dt-cylinder-gear-tl-vn-cam-clamp-washer` | MHA-DT-12-TL-VN-53 |
+| retired tooling vendor part (added 2026-11-12) | — | — | — | — | `dt-cylinder-gear-tl-vn-cam-clamp-washer` | MHA-DT-12-TL-VN-53 (retired 2026-11-30; never reissued) |
+| new tooling part (2026-11-30) | — | — | — | — | `dt-cylinder-gear-tl-cam-clamp-washer` | MHA-DT-12-TL-03 |
 | assembly | `frame` | MHA-A04 | `fr-frame` | MHA-FR-000 | `fr-frame` | MHA-FR-00 |
 | assembly | `drive-train` | MHA-A03 | `dt-drive-train` | MHA-DT-000 | `dt-drive-train` | MHA-DT-00 |
 | assembly | `channel` | MHA-A02 | `ch-channel` | MHA-CH-000 | `ch-channel` | MHA-CH-00 |
@@ -739,3 +741,8 @@ A retired Number is never reused. A family added after a cutover takes the next 
 | retired | `ch-rocker-strap-tl-hub-plug` | MHA-CH-13-TL-02 | Owner ruling 2026-11-30 (Pedro, relayed by Main): "A, retire TL-02. Use a feeler gauge instead for the wrong-end check". The plug located nothing (the fence and end stop locate the blank) and needed 9/16 in 6061 round to order; the counterbore stays as the hub drill's and reamer's relief, empty. No registry, builder, drawing or traveler; stem and Number never reissued, no alias; its last sources are at `bfb90eb809` |
 | changed | `ch-rocker-strap-tl-fixture` | MHA-CH-13-TL-00 | Owner ruling 2026-11-30: the kit is TL-01, the bought TL-VN-52, four TL-VN-50 and TL-VN-51 (was with the made TL-02 until 2026-11-30); one part made |
 | changed | `ch-rocker-strap-tl-sub-plate` | MHA-CH-13-TL-01 | Owner ruling 2026-11-30 (#3730, option B: "wall 1.877 ±.002, tap 1.665 .XX ... use a shim if needed"): the clamp pockets' back wall at 1.877 ±.002 (was 1.875) and the clamp taps at 1.66 (was 1.650); the hub counterbore no longer names a plug |
+| retired | `dt-cylinder-gear-tl-vn-cam-clock-pin` | MHA-DT-12-TL-VN-51 | Owner ruling 2026-11-30 (Pedro, tooling panel Q2): "B: a stepped clock pin turned from owned 1/16 O1, the shank pressed in a Ø.0615 ream"; the made MHA-DT-12-TL-02 replaces the bought .0375 gauge pin (McMaster 23065A503) with its .0365 reamer and #65 drill; no registry, builder or drawing; stem and Number never reissued, no alias |
+| added | `dt-cylinder-gear-tl-cam-clock-pin` | MHA-DT-12-TL-02 | Owner ruling 2026-11-30 (as above): stepped clock pin turned from 1/16 O1 drill rod, its .0375 tip in the gear's notched tooth space, its shank turned to press in MHA-DT-12-TL-01's .0615 ream; never in a machine assembly or BOM |
+| retired | `dt-cylinder-gear-tl-vn-cam-clamp-washer` | MHA-DT-12-TL-VN-53 | Owner ruling 2026-11-30 (Pedro, tooling panel Q3): check the owned Bonost assortment first, else a made washer with numbers; no assortment washer clears the cut and bears on the brass, and the bought 92141A011 dished under the clamp screw's head; replaced by the made MHA-DT-12-TL-03; no registry, builder or drawing; stem and Number never reissued, no alias |
+| added | `dt-cylinder-gear-tl-cam-clamp-washer` | MHA-DT-12-TL-03 | Owner ruling 2026-11-30 (as above): .045 thick 4140 washer turned from owned 1/2 in bar under the cam fixture's clamp screw, its ring bearing on the gear's cam face clear of the turning tool; never in a machine assembly or BOM |
+| changed | `dt-cylinder-gear-tl-cam-turning` | MHA-DT-12-TL-00 | Owner rulings 2026-11-30 (as above): the kit is TL-01, the made TL-02 and TL-03, and the bought TL-VN-50 and TL-VN-52 (was with the bought TL-VN-51 and TL-VN-53 until 2026-11-30) |

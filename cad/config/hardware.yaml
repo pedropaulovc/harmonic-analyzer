@@ -70,14 +70,6 @@ dt-cylinder-gear-tl-vn-cam-clamp-screw:
   envelope:
     "head Ø": "_mcmaster_91251a337 DIMS.head_dia"
     "head H": "_mcmaster_91251a337 DIMS.head_h"
-dt-cylinder-gear-tl-vn-cam-clamp-washer:
-  tier: 1
-  why: "commodity flat washer defined by ID, OD and thickness"
-  designation: "#10 flat washer, 18-8 stainless"
-  standard: "—"
-  envelope:
-    "OD": "_mcmaster_92141a011 OD"
-    "T": "_mcmaster_92141a011 THICKNESS_MAX"
 dt-cylinder-gear-tl-vn-cam-stub:
   tier: 1
   why: "ASME B18.8.2 pull-out dowel pin, used as supplied"
@@ -413,9 +405,6 @@ dt-cone-tip-end-screw:
 dt-crank-pin:
   tier: 3
   why: "taper pin cross-drilled for the keeper ring (MHA-DT-09)"
-dt-cylinder-gear-tl-vn-cam-clock-pin:
-  tier: 3
-  why: "gauge pin cut to length (MHA-DT-12-TL-VN-51)"
 dt-vn-cone-shaft-key:
   tier: 3
   why: "key stock cut to length, bottom edges filed"

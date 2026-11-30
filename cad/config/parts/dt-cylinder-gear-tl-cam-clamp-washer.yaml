@@ -1,0 +1,17 @@
+dt-cylinder-gear-tl-cam-clamp-washer:
+  title: Cylinder Gear Cam Fixture Clamp Washer
+  # Shop tooling: the parent MHA-DT-12 Number plus -TL-nn (subsystem-identities.md).
+  # Owner ruling 2026-11-30 (Pedro, Q3), after the tooling panel review (F3:
+  # the bought .017-.047 18-8 washer dished between the screw head and the
+  # gear's bore edge): a thick washer turned from the owned 1/2 in 4140 bar,
+  # under the MHA-DT-12-TL-VN-52 clamp screw's head, bearing on the gear's cam
+  # face inside the cam circle.
+  number: MHA-DT-12-TL-03
+  # One material, so the title block's MATERIAL cell holds one line.
+  material: 4140 STEEL, HEAT TREATED
+  material_specification: 4140 cold-drawn alloy steel, heat treated, 1/2 in round (owned)
+  finish: as machined
+  quantity: 1
+  tolerance_class: machined_block
+  drawing_unit: in
+  process: "manual lathe: from the 1/2 in round bar on hand, face, turn the OD and drill the bore through in one chucking, part off and face to thickness; break edges"

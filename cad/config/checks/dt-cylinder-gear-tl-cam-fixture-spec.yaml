@@ -16,10 +16,22 @@ checks:
     source: "the module computes the press's hold against the 10-32 clamp preload; the 1.5 factor is the author's, no published source"
     basis: worst_case
   - id: C-03
-    check: "PIN_PRESS_INTERFERENCE"
+    check: "PIN_STAND_LIMITS_IN"
     kind: joint
-    reason: "the clock pin turns or falls out of its hole"
-    source: "McMaster 23065A503 class Z minus pin band; KBC 5-018-0365 reamer band (tools.reamer-0365)"
+    reason: "pin tip leaves the tooth space or reaches the tool"
+    source: "the module stacks MHA-DT-12-TL-02's tip and shank lengths and the .200 ±.005 ream depth against the gear's face width (the half-width floor is the author's)"
+    basis: worst_case
+  - id: C-07
+    check: "STUB_PRESS_FORCE_WARM_LBF"
+    kind: joint
+    reason: "the 1-ton arbor press cannot seat the stub"
+    source: "the module computes the oiled press at the largest interference, the hole opened by the heat gun's rise; tools.arbor-press (1 ton); owner ruling 2026-11-30 (Q1 A: press with heat gun and spacer)"
+    basis: worst_case
+  - id: C-08
+    check: "WASHER_BEND_PSI"
+    kind: joint
+    reason: "the clamp washer dishes; the clamp loosens"
+    source: "the module computes the plate bending at the short-arm preload against 4140 HT yield (assumed 95 ksi, 28-32 HRC bar), factor 1.5 the author's; tooling panel 2026-11-30 F3"
     basis: worst_case
   - id: C-04
     check: "THROW_ERROR_MAX_MM"

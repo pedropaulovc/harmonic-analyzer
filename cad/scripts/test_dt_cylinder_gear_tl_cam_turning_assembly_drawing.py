@@ -21,9 +21,9 @@ KIT = "dt_cylinder_gear_tl_cam_turning"
 MEMBERS = {
     "dt_cylinder_gear_tl_cam_fixture",
     "dt_cylinder_gear_tl_vn_cam_stub",
-    "dt_cylinder_gear_tl_vn_cam_clock_pin",
+    "dt_cylinder_gear_tl_cam_clock_pin",
     "dt_cylinder_gear_tl_vn_cam_clamp_screw",
-    "dt_cylinder_gear_tl_vn_cam_clamp_washer",
+    "dt_cylinder_gear_tl_cam_clamp_washer",
 }
 
 
@@ -147,7 +147,7 @@ def test_kit_settings_print_in_a_setting_table_the_steps_cite() -> None:
     assert fixture.THROW_READING_BAND_TEXT in throw[1]
     assert abs(fixture.THROW_STACK - 2.0 * fixture.STUB_OFFSET) < 1e-9
     assert "STEP 1)" in sheet.SETTING_TABLE_HEADER[1]
-    first, last = sheet.THROW_ZERO_STEP - 1, sheet.THROW_CHECK_STEP + 1
+    first, last = sheet.THROW_ZERO_STEP, sheet.THROW_CHECK_STEP + 1
     assert f"STEPS {first}-{last})" in sheet.SETTING_TABLE_HEADER[2]
     for number in (1, sheet.THROW_CHECK_STEP):
         assert "SETTING TABLE, SHEET 2" in _step(number)
@@ -174,36 +174,39 @@ def test_one_sequence_each_check_follows_the_work_it_verifies() -> None:
     assert [int(line.split(".")[0]) for line in numbered] == list(
         range(1, len(sheet.STEPS) + 1)
     )
-    # Each press, its slip branch (reject item 1 in the words of its hole
-    # callout, restart the kit; no fallback bond), then its check.
-    for item, first, pressed in (
-        ("2", 1, fixture.STUB_NUMBER),
-        ("3", 4, fixture.CLOCK_PIN_NUMBER),
-    ):
-        assert _step(first).startswith(f"PRESS ITEM {item} ")
-        slip = _step(first + 1)
-        callout = f"PRESS FIT ON {fixture.kit_short_form(pressed)}"
-        assert slip.startswith(f"IF ITEM {item} SLID IN BY HAND, ITEM 1 FAILS ITS ")
-        assert callout in slip and any(
-            callout in text for text in fixture.CALLOUTS_BELOW.values()
-        )
-        assert "REJECT IT" in slip and slip.endswith("REPEAT FROM STEP 1.")
-        assert _step(first + 2) == f"CHECK: ITEM {item} DOES NOT MOVE BY HAND."
+    # The stub's press (warmed, oiled, the ram on the spacers), its slip branch
+    # (reject item 1 in the words of its hole callout, restart the kit; no
+    # fallback bond), then its check. Owner ruling 2026-11-30 (Q1 A).
+    press = _step(1)
+    assert press.startswith("WARM ITEM 1 WITH THE HEAT GUN, OIL ITEM 2 AND PRESS IT")
+    assert fixture.STUB_SPACER_TEXT in press and fixture.STUB_STAND_TEXT in press
+    slip = _step(2)
+    callout = f"PRESS FIT ON {fixture.kit_short_form(fixture.STUB_NUMBER)}"
+    assert slip.startswith("IF ITEM 2 SLID IN BY HAND, ITEM 1 FAILS ITS ")
+    assert callout in slip and callout in fixture.CALLOUTS_BELOW["StubHoleDia"]
+    assert slip.endswith("REPEAT FROM STEP 1.")
+    assert _step(3) == "CHECK: ITEM 2 DOES NOT MOVE BY HAND."
+    # The clock pin (TL-02) pressed cold; its shank is turned to the ream, so
+    # a slip fit rejects item 3, not item 1.
+    assert _step(4).startswith("WITH ITEM 1 COOL, PRESS ITEM 3'S SHANK")
+    assert _step(5).startswith("IF ITEM 3 SLID IN BY HAND, ITS SHANK IS UNDERSIZE")
+    assert _step(6).startswith("CHECK: ITEM 3 DOES NOT MOVE BY HAND")
+    assert fixture.PIN_STAND_TEXT in _step(6)
     assert "LOCTITE" not in sheet.ASSEMBLY_STEPS
     assert "CURE" not in sheet.ASSEMBLY_STEPS
-    assert fixture.STUB_STAND_TEXT in _step(1)
+    # The grip leaves the face clear of the jaws (tooling panel 2026-11-30).
+    assert f"{fixture.JAW_CLEARANCE_TEXT} OR MORE CLEAR" in _step(7)
     # The register set-up, then the throw set on item 2, its check and remedy.
-    indicate = _step(sheet.THROW_ZERO_STEP - 2)
+    indicate = _step(sheet.THROW_ZERO_STEP - 1)
     assert f"Ø{fixture.BODY_DIA_TEXT} OD" in indicate
     assert f"{fixture.REGISTER_TIR_TEXT} TIR" in indicate
     assert "DIAL TEST INDICATOR" in indicate
     # The throw is read as a gap near the test indicator's zero, not swept
     # (Codjiflo, #2712): the indicator set on item 2 and zeroed where item 2
     # stands nearest, half a turn, the wrung stack, the check, the remedy.
-    placing = _step(sheet.THROW_ZERO_STEP - 1)
-    assert "DIAL TEST INDICATOR" in placing and "ITEM 2" in placing
     zero = _step(sheet.THROW_ZERO_STEP)
-    assert "ZERO THE INDICATOR" in zero and "TURNS BACK" in zero
+    assert "DIAL TEST INDICATOR" in zero and "ITEM 2" in zero
+    assert "ZERO IT" in zero and "TURNS BACK" in zero
     assert "HALF A TURN" in _step(sheet.THROW_ZERO_STEP + 1)
     stack = _step(sheet.THROW_CHECK_STEP - 1)
     assert "GAUGE BLOCKS" in stack and fixture.THROW_STACK_TEXT in stack
@@ -219,23 +222,33 @@ def test_one_sequence_each_check_follows_the_work_it_verifies() -> None:
     remedy = _step(sheet.THROW_CHECK_STEP + 1)
     assert remedy.startswith(f"IF STEP {sheet.THROW_CHECK_STEP} FAILS, ")
     assert "PAIR IN LINE WITH ITEM 2" in remedy and "TIGHTEN THE OTHER" in remedy
-    assert remedy.endswith(f"REPEAT FROM STEP {sheet.THROW_ZERO_STEP - 1}.")
-    assert "TURNED TOWARD IT" in placing
+    assert remedy.endswith(f"REPEAT FROM STEP {sheet.THROW_ZERO_STEP}.")
+    # The cross-axis check (tooling panel 2026-11-30, Fable F6): the register
+    # read alike at the jaws square to item 2's line, its remedy the same.
+    assert sheet.CROSS_CHECK_STEP == sheet.THROW_CHECK_STEP + 2
+    cross = _step(sheet.CROSS_CHECK_STEP)
+    assert cross.startswith("CHECK: ") and fixture.REGISTER_TIR_TEXT in cross
+    assert fixture.AXIS_LATERAL == fixture.REGISTER_OFFSET
+    assert _step(sheet.CROSS_CHECK_STEP + 1).endswith(
+        f"REPEAT FROM STEP {sheet.THROW_ZERO_STEP}."
+    )
     assert "REWORK" not in sheet.ASSEMBLY_STEPS
     assert "FIRST CAM" not in sheet.ASSEMBLY_STEPS
-    # Each gear: slide on, check; turn onto the pin, clamp, check, last.
+    # Each gear: clean, slide on, check; turn onto the pin, clamp, check, run.
     gear_steps = sheet.STEPS[sheet.FIRST_GEAR_STEP - 1 :]
-    assert sheet.FIRST_GEAR_STEP == sheet.THROW_CHECK_STEP + 2
-    assert gear_steps[0].startswith("SLIDE THE GEAR")
-    assert gear_steps[1].startswith("CHECK: ")
-    turning = [i for i, step in enumerate(gear_steps) if "CLOCKWISE" in step]
+    assert sheet.FIRST_GEAR_STEP == sheet.CROSS_CHECK_STEP + 2
+    assert gear_steps[0].startswith("BRUSH CHIPS")
+    assert gear_steps[1].startswith("SLIDE THE GEAR")
+    assert gear_steps[2].startswith("CHECK: ")
+    turning = [i for i, s in enumerate(gear_steps) if "TURN THE GEAR CLOCKWISE" in s]
     tighten = [i for i, step in enumerate(gear_steps) if "TIGHTEN" in step]
     assert fixture.CUT_TURNS_GEAR_CLOCKWISE
-    assert turning == [2] and "TOP VIEW" in gear_steps[2] and tighten == [3]
-    assert "SNUG BY HAND" in gear_steps[3] and "BY ITS SHORT ARM" in gear_steps[3]
+    assert turning == [3] and "TOP VIEW" in gear_steps[3] and tighten == [4]
+    assert "SNUG BY HAND" in gear_steps[4] and "BY ITS SHORT ARM" in gear_steps[4]
     assert "TORQUE" not in sheet.ASSEMBLY_STEPS and "FIRMLY" not in sheet.ASSEMBLY_STEPS
-    assert gear_steps[-1] == "CHECK: THE GEAR DOES NOT TURN BY HAND."
-    assert len(sheet.STEPS) == 19
+    assert gear_steps[5] == "CHECK: THE GEAR DOES NOT TURN COUNTER-CLOCKWISE BY HAND."
+    assert gear_steps[6].startswith("TURN THE CAM WITH THE SPINDLE IN FORWARD ONLY")
+    assert len(sheet.STEPS) == 22
 
 
 def test_the_throw_window_keeps_every_gear_inside_its_print() -> None:
@@ -269,11 +282,13 @@ def test_the_throw_window_keeps_every_gear_inside_its_print() -> None:
         fixture.THROW_SET_MAX_MM + fixture.BORE_FLOAT
     )
     assert fixture.THROW_ERROR_MAX_MM <= fixture.THROW_TOLERANCE
-    assert fixture.REGISTER_TIR_TEXT == ".001"
+    assert fixture.REGISTER_TIR_TEXT == ".0005"
     assert fixture.REGISTER_OFFSET == fixture.REGISTER_TIR / 2.0
 
 
-def test_only_the_two_presses_and_the_screw_thread_may_overlap() -> None:
+def test_only_the_stub_press_and_the_screw_thread_may_overlap() -> None:
+    # The TL-02 clock pin's shank is modelled at its ream's size: it touches
+    # item 1 and needs no allowance.
     pairs = {
         frozenset(name.rsplit("-", 1)[0] for name in pair)
         for pair in interference.ALLOWED_PAIRS
@@ -283,20 +298,13 @@ def test_only_the_two_presses_and_the_screw_thread_may_overlap() -> None:
             {"dt-cylinder-gear-tl-vn-cam-stub", "dt-cylinder-gear-tl-cam-fixture"}
         ),
         frozenset(
-            {"dt-cylinder-gear-tl-vn-cam-clock-pin", "dt-cylinder-gear-tl-cam-fixture"}
-        ),
-        frozenset(
             {
                 "dt-cylinder-gear-tl-vn-cam-clamp-screw",
                 "dt-cylinder-gear-tl-vn-cam-stub",
             }
         ),
     }
-    for pin, hole, length in (
-        interference.STUB_PRESS,
-        interference.PIN_PRESS,
-        interference.SCREW_THREAD,
-    ):
+    for pin, hole, length in (interference.STUB_PRESS, interference.SCREW_THREAD):
         assert pin > hole and length > 0.0
     assert all(limit > 0.0 for limit in interference.ALLOWED_PAIRS.values())
 
@@ -321,7 +329,7 @@ def test_the_sheet_states_the_engagement_value_only() -> None:
         for number, step in enumerate(sheet.STEPS, start=1)
         if fixture.SCREW_ENGAGEMENT_TEXT in step
     )
-    assert engage == 18
+    assert engage == sheet.FIRST_GEAR_STEP + 4 == 20
 
 
 def test_the_short_screw_engagement_is_a_delegated_minor_rule_18_exception() -> None:
@@ -336,9 +344,9 @@ def test_the_short_screw_engagement_is_a_delegated_minor_rule_18_exception() -> 
     entry = entries["RV-01"]
     assert entry.kind == "minor"
     assert "rule 18" in entry.finding
-    assert "step 18" in entry.where
+    assert "step 20" in entry.where
     assert fixture.SCREW_ENGAGEMENT_TEXT in entry.where
-    assert ".12-.21" in entry.finding and "0.63D-1.10D" in entry.finding
+    assert ".13-.20" in entry.finding and "0.68D-1.04D" in entry.finding
     assert entry.reason.startswith(
         "Delegated ruling 2026-11-14 (Main), pending owner confirmation"
     )
