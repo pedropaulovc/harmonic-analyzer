@@ -910,7 +910,7 @@ def test_unanswered_heartbeat_cannot_extend_last_acknowledged_lease(
 ):
     # The answered first renewal leaves lease_left_s of the acknowledged lease
     # (the test's clock spends the rest); the second goes unanswered. The lease,
-    # far shorter than the RPC timeout (WAIT_S), must cancel it.
+    # far shorter than the RPC timeout (LONG_S), must cancel it.
     lease_left_s = 3.0
     acknowledged_deadline = control.lease_deadline
 
