@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
+  <!-- Schematic, 1 in = 24 px; the bars drawn short. -->
+  <rect class="paper" x="0" y="0" width="760" height="360"/>
+  <text class="title" x="20" y="22">Setup 1: the 5.00 in blank and the 4.875 in spoil plate off the bars' ends</text>
+  <rect class="part-rest" x="20" y="50" width="288" height="120"/>
+  <rect class="part-kept" x="20" y="50" width="120" height="120"/>
+  <circle class="leader-dot" cx="44" cy="59.6" r="3"/>
+  <circle class="leader-dot" cx="44" cy="110" r="3"/>
+  <circle class="leader-dot" cx="44" cy="160.4" r="3"/>
+  <text class="label" x="320" y="80">1/4 x 5 in 6061 bar, 12 in: the blank</text>
+  <text class="label" x="320" y="96">{{process.blank_length_in:.2dot}} long (4.95–5.05) off its end;</text>
+  <text class="label" x="320" y="112">the dots: the micrometer spots, 1 in</text>
+  <text class="label" x="320" y="128">from the end, first</text>
+  <rect class="part-rest" x="20" y="210" width="288" height="86.4"/>
+  <rect class="fixture-plate" x="20" y="210" width="117" height="86.4"/>
+  <text class="label" x="320" y="240">1/2 x 6 in 6061 bar: the spoil plate</text>
+  <text class="label" x="320" y="256">{{process.spoil_width_in:.3dot}} long (4.85–4.90) off its end</text>
+  <text class="label" x="320" y="272">(its 6 in width drawn short)</text>
+  <text class="label" x="20" y="345">File the burr off every sawn edge of both pieces.</text>
+</svg>
