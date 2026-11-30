@@ -136,8 +136,7 @@ LETTERS_DXF = REFERENCES_DIR / LETTERS_DXF_NAME
 LETTERS_AREA_MM2 = 616.9850497085362
 
 # Four corner mounting holes for the #4-40 brass fillister screw (Ø2.8448 major;
-# 2026-09-02 ch26 p.71): #4 close clearance (Ø3.048, matching build_pd_guide_lock;
-# memory/fastener-policy-us-customary).
+# 2026-09-02 ch26 p.71): #4 close clearance (Ø3.048, matching build_pd_guide_lock).
 SCREW_HOLE_SPEC = HoleSpec("clearance", "#4", fit="close")
 SCREW_HOLE_DIA = CLEARANCE_MM[(SCREW_HOLE_SPEC.size, SCREW_HOLE_SPEC.fit)]  # 3.048
 
@@ -498,8 +497,8 @@ def build(adapter) -> dict[str, str]:
         adapter, "traced plate slab", OUTLINE_AREA_MM2 * PLATE_THICKNESS, 0.02
     )
 
-    # Four corner #4 close clearance holes (Ø3.048, SCREW_HOLE_SPEC;
-    # memory/fastener-policy-us-customary) in one Hole Wizard feature. Cut
+    # Four corner #4 close clearance holes (Ø3.048, SCREW_HOLE_SPEC) in one
+    # Hole Wizard feature. Cut
     # before the etched field: wizard_holes enumerates every face of the body
     # via COM, and the traced artwork creates thousands of faces (>20 min hang
     # when placed after artwork). Through-all from z=-PLATE_THICKNESS is identical.

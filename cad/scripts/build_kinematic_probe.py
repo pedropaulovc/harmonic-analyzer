@@ -77,9 +77,9 @@ from paper_drive_geom import CHAIN_RATIO  # noqa: E402
 
 GEAR_RATIO = THIRD_TEETH / DISC_TEETH  # 15:150 = 0.1 reduction gear mate
 # Ratio error bound for d_knob / d_crank from one solve of the linear belt
-# coupling. Live T12/T24 read +30.00 -> +15.00 deg within +/-0.005 deg
-# (memory/belt-chain-feature-com-binding.md); budget 4x that per reading
-# (READ_SLACK_DEG). Offline contracts check this band separates wrong ratios.
+# coupling. Live T12/T24 read +30.00 -> +15.00 deg within +/-0.005 deg;
+# budget 4x that per reading (READ_SLACK_DEG). Offline contracts check this
+# band separates wrong ratios.
 READ_SLACK_DEG = 0.02  # deg per sprocket angle reading (4x live 2-dp bound)
 CHAIN_RATIO_TOL = READ_SLACK_DEG * (1.0 + CHAIN_RATIO) / (DRIVE_DEG - CRANK_TOL)
 ANG_TOL = 1.2  # deg: collar and knob shaft tracking knob wheel

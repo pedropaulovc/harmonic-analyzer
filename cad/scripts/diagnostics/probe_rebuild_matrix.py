@@ -19,7 +19,7 @@ ForceRebuild3 in the session and again after, checking whether ForceRebuild3
 leaves later EditRebuild3 trials dirty.
 
     HARMONIC_COM_SEAT=1 uv run python cad/scripts/diagnostics/probe_rebuild_matrix.py \
-        C:/src/harmonic-analyzer/.claude/worktrees/main_control/cad/out/sldasm/fr-frame.SLDASM
+        C:/path/to/worktree/cad/out/sldasm/fr-frame.SLDASM
 """
 
 from __future__ import annotations

@@ -12,8 +12,8 @@ from __future__ import annotations
 
 from _hole_spec import HoleSpec, blind_cut_dia_mm
 
-# --- Nominal geometry (book ch. 21/22, ch30 p005; layout memory/paper-drive-
-# rework.md E2), each the exact millimetres of its printed .XXX inch value. ---
+# --- Nominal geometry (book ch. 21/22, ch30 p005), each the exact millimetres
+# of its printed .XXX inch value. ---
 ARC_WIDTH = 48.006  # 1.890: lateral span, ear tip to ear tip
 ARC_HEIGHT = 16.002  # .630: along the column (2 * _clamp_arc.ARC_HALF_H)
 COLUMN_BORE = 25.6032  # 1.008: half-cylinder relief, slides on the Ø1.000 column

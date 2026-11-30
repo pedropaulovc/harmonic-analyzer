@@ -180,8 +180,7 @@ def build(adapter) -> dict[str, str]:
 
     # Q1: marshaling. Try native first, then list/variant regression shapes.
     # Success means bushing count grew; a failure here indicates a marshaling
-    # bug (UI and VBA positive controls exist; see
-    # memory/negative-result-positive-control.md).
+    # bug (UI and VBA positive controls exist).
     n_before = len(_bushing_zs(adapter))
     variant = None
     for shape in ("native", "list", "variant"):

@@ -1,7 +1,7 @@
 r"""Gating experiment for the drive-train cylinder-gear CopyWithMates2 ladder.
 
-The 20 cylinder gears took 156.0 s of the 1076 s drive-train build
-(memory/v018-perf-review.md). Unlike the cone ladder (where all three mates
+The 20 cylinder gears took 156.0 s of the 1076 s drive-train build. Unlike the
+cone ladder (where all three mates
 reference the shared shaft and use the Repeat path), each cylinder gear's axial
 dim chains to the previous gear's Front Plane and its gear-mesh mate couples a
 different cone gear at a different ratio per station. This probe runs on the

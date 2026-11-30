@@ -6,17 +6,18 @@ unsourced claim.
 
 ## Rules
 
-1. **Cite every factual claim.** Attach a commit SHA, PR number, `memory/`
-   filename, file path, or number from `cad/out/reports/telemetry/`. Cut any
-   claim you cannot cite.
+1. **Cite every factual claim.** Attach a commit SHA, PR number, Hindsight
+   memory entry (`omp-harmonic-analyzer` via `pedropaulovc/hindsight`, or
+   historical note in git history), file path, or number from
+   `cad/out/reports/telemetry/`. Cut any claim you cannot cite.
 2. **Do not soften the failures.** If the record shows a mechanism was built,
    used for months, and then deleted because it was a recurring bug source
-   (`memory/default-free-dof-park-drivers.md`), report it plainly.
+   (such as the park drivers), report it plainly.
 3. **Do not editorialise about AI in general.** This covers one project's
    experience; leave generalisations to the reader.
 4. **No invented metrics.** Do not estimate figures such as "roughly 10,000
    lines" or "about 80%". Count the number from `git log`, `gh pr list`,
-   `memory/usage.jsonl` or the telemetry captures, or omit it.
+   telemetry captures, or the pre-migration usage log in git history, or omit it.
 5. **Public does not mean republishable.** Check two requirements separately.
    First, check whether the source is already public: the repository is public,
    while `agent-sessions-backup/` and local transcripts are not and may carry

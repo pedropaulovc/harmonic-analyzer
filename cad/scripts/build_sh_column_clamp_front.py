@@ -5,7 +5,7 @@ bar to each front column (ch30 p005 quarter view): its front face carries the
 bar's back face, its relief wraps the column's front half, and the two Ø.196
 ear holes pass the clamp screws whose heads show on the bar front (ch30
 p002). Depth .685 spans the bar back face to the column-axis plane. Geometry:
-_clamp_arc.py; layout: memory/paper-drive-rework.md E2.
+_clamp_arc.py; layout: sh_column_clamp_front_geom.py.
 
 Run (SolidWorks already open)::
 

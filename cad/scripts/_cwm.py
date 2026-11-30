@@ -1,7 +1,7 @@
 r"""CopyWithMates2 helpers for one-call replication of a mated component slice.
 
-Validated by ``diagnostics/diag_copy_with_mates*.py`` (PR #220; contract in
-``memory/v018-perf-review.md``). SolidWorks COM rules encoded here:
+Validated by ``diagnostics/diag_copy_with_mates*.py`` (PR #220). SolidWorks COM
+rules encoded here:
 * Pass native-typed SAFEARRAYs with raw ``_oleobj_`` component pointers (plain
   lists marshal as ``VT_VARIANT`` and drop mates); ignore the return bool.
 * ``Values``/flip slots cover external mates in tree order; match internal

@@ -100,7 +100,7 @@ def cut_tooth_gap(
     that angle (backlash = ``2*widen_rad*R_pitch``); ``root_r_in`` (inches)
     replaces the base-chord floor with a root arc (adding radial extensions
     only below the base circle). Blind cuts from offset planes default toward
-    the base plane (see ``memory/solidworks-modeling-pitfalls.md``).
+    the base plane.
     """
     from solidworks_mcp.adapters.base import ExtrusionParameters
 

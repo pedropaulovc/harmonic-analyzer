@@ -25,8 +25,7 @@ ch14 rocker arms, ch25 pinion), and every model gets the IDENTICAL prompt.
 Models: `fable` = Claude Fable 5, `opus` = Claude Opus, `sonnet` = Claude Sonnet,
 `haiku` = Claude Haiku 4.5 (Claude Code subagents, one per image), `codex` = Codex
 CLI / GPT-5.x (`codex exec --sandbox danger-full-access`, one run per image; the
-plugin's workspace-write sandbox is broken on Windows, see
-`memory/codex-windows-sandbox.md`).
+plugin's workspace-write sandbox is broken on Windows).
 
 ## Providing ground truth
 

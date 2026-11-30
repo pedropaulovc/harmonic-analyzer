@@ -30,7 +30,7 @@ handed and placed on its exact machine transform.
 
 Layout: bar axis along X, origin at the bar centre; height along Y,
 depth along Z (front face local z -4.5, back face +4.5; named plane
-``BackFace``). Dimensions: memory/paper-drive-rework.md E1/E2.
+``BackFace``). Dimensions: ``pd_support_bar_spec``.
 
 Run (SolidWorks already open)::
 
