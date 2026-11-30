@@ -264,7 +264,7 @@ instruction = "Touch the arc on the spigot's O.D. and zero the cross-slide dial 
 diagram = { file = "diagrams/lathe-groove.svg", alt = "To scale: the R.024 full-radius groover fed in from the front at the groove's station, .14 from the spigot face, its nose on the root Ø.327." }
 settings = "fixture-form-r024-c360"
 cut_diameter_mm = "{{cad.spigot_dia_mm}}"
-inspection = "A clean round root, no step at either side, about as wide at the O.D. as the groover (.048). Its root Ø and station are the cross slide's and the DRO's, not gauged (no gauge in the shop enters a .048 groove)."
+inspection = "A clean round root, no step at either side, about as wide at the O.D. as the groover (.048). Its root Ø and station are the cross slide's dial and the DRO's."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -351,7 +351,7 @@ instruction_detailed = "3D probe, its ball level with the spigot's middle. On th
 
 [[setups.operations]]
 instruction = "`G54` Z0: the top corner, touched with the 3D probe at the bore's station."
-instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X{{cad.rod_bore_face_station_mm:in.4dot}} Y0`, the ball over the top corner; lower it to .03–.05 above the corner and probe down: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X{{cad.rod_bore_face_station_mm:in.4dot}} Y0`, the ball over the top corner; probe down: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -425,7 +425,7 @@ machine_kind = "other"
 title = "Bench: deburr, chase the thread, check"
 machine = "Bench"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished fixture: the hex .72 long, the F bore through the corners .23 from the free end, the spigot Ø.42 with its FULL R groove, the 4-40 tap from the spigot face into the bore." }
+diagram = { file = "diagrams/inspect.svg", alt = "The finished fixture, side view: the free end's parting pip, the bore's two mouths, the shoulder's edge, the groove's lips and the 4-40 thread into the bore: what Setup 4 deburrs and chases." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
