@@ -1,3 +1,26 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Setup 1: 12 in blanks from the 1/8 x 1-1/2 flat. Shell: prechips.strap_diagrams; styles: prechips.palette. -->
-<svg xmlns="http://www.w3.org/2000/svg" data-cad-template="plate-strap" data-step="saw"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
+  <!-- Setup 1: 12 in blanks from the 1/8 x 1-1/2 flat on the miter saw (tools saw-evolution-14). Plan and front view, 37.33 px/in, the flat to scale. The saw is not drawn from record: its bed and blade are schematic, the blade edge-on in the front view, its kerf 1/8 (kerf_in). -->
+  <rect class="paper" x="0" y="0" width="760" height="330"/>
+  <text class="title" x="20" y="24">Setup 1, the miter saw: one {{process.blank_length_in:g}} in blank cut off the end of the flat (the saw schematic)</text>
+  <rect class="fixture-table" x="10" y="40" width="740" height="120"/>
+  <rect class="part-kept" x="40" y="72" width="448" height="56"/>
+  <rect class="cutter" x="488" y="56" width="4.67" height="88"/>
+  <rect class="part-rest" x="492.67" y="72" width="187.33" height="56"/>
+  <text class="label" x="264" y="105" text-anchor="middle">blank</text>
+  <text class="label" x="586" y="105" text-anchor="middle">bar</text>
+  <line class="dims" x1="40" y1="62" x2="488" y2="62"/>
+  <line class="dims" x1="40" y1="54" x2="40" y2="70"/>
+  <line class="dims" x1="488" y1="54" x2="488" y2="70"/>
+  <text class="label" x="264" y="56" text-anchor="middle">{{process.blank_length_in:g}}</text>
+  <text class="label" x="500" y="152">saw blade, across the flat</text>
+  <text class="label" x="20" y="182">From the front:</text>
+  <rect class="fixture-table" x="10" y="270" width="740" height="30"/>
+  <rect class="part-kept" x="40" y="265.33" width="448" height="4.67"/>
+  <rect class="part-rest" x="492.67" y="265.33" width="187.33" height="4.67"/>
+  <rect class="cutter" x="488" y="196" width="4.67" height="66"/>
+  <line class="arrow" x1="510" y1="200" x2="510" y2="240"/>
+  <text class="label" x="520" y="214">blade, edge-on: the arm</text>
+  <text class="label" x="520" y="230">lowered by hand</text>
+  <text class="label" x="264" y="258" text-anchor="middle">flat on the saw bed</text>
+  <text class="label" x="20" y="318">{{process.quantity:d}} blanks, one after another from the bar end</text>
+</svg>

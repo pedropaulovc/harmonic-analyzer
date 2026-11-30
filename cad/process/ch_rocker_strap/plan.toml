@@ -432,7 +432,7 @@ machine_kind = "other"
 title = "Saw blanks"
 machine = "Saw / bench"
 indexing = "none"
-diagram = { file = "diagrams/saw.svg", alt = "{{process.quantity:d}} blanks {{process.blank_length_in:g}} in long sawn one after another from the end of the {{process.blank_thickness_in:fraction}} × {{process.blank_width_in:fraction}} in flat." }
+diagram = { file = "diagrams/saw.svg", alt = "Plan and front view: {{process.quantity:d}} blanks {{process.blank_length_in:g}} in long sawn one after another from the end of the {{process.blank_thickness_in:fraction}} × {{process.blank_width_in:fraction}} in flat, flat on the saw bed; the blade across the flat, lowered by hand." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
