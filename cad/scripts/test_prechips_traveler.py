@@ -599,3 +599,12 @@ def test_a_render_refuses_availability_the_stock_list_reads_otherwise(process, m
     assert wrapper.main(["smoke_part", "--out", str(out)]) == 2
     assert "jaws: prechips to_order vs stock_bom not used" in errors[-1]
     assert not any(path.exists() for path in plans.traveler_paths("smoke_part", out))
+
+
+def test_an_unreadable_availability_listing_refuses_the_render(process, monkeypatch):
+    out, author = process
+    author("smoke_part")
+    _uv_stub(monkeypatch, availability={"unexpected": []})
+    monkeypatch.setattr(wrapper._telemetry, "error", lambda message, **_: None)
+    assert wrapper.main(["smoke_part", "--out", str(out)]) == 2
+    assert not any(path.exists() for path in plans.traveler_paths("smoke_part", out))

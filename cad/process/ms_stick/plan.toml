@@ -323,6 +323,11 @@ id = "wetordry"
 name = "600-grit wet-or-dry paper"
 ref = "wetordry-paper-600"
 
+[[tools]]
+id = "polish"
+name = "Simichrome polish"
+ref = "metal-polish-simichrome"
+
 [[setups]]
 machine_kind = "other"
 title = "Blank"
@@ -676,7 +681,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Black-fill and polish"
-uses = ["enamel", "wetordry"]
+uses = ["enamel", "wetordry", "polish"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/fill.svg", alt = "Section through a filled groove: enamel wiped into the V and across the face, then the face rubbed on 600-grit paper on the surface plate until only the grooves stay black." }

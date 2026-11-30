@@ -478,6 +478,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr, inspect, oil"
+uses = ["reamer"]
 machine = "Bench, surface plate"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "To scale: the cam end-on on the surface plate, thick side down, the 1/4 drill's shank in the bore; the height gauge reads H over the shank: eccentricity = H − O.D./2 − R/2." }

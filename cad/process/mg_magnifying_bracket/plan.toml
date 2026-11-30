@@ -356,7 +356,7 @@ ref = "sanding-roll-220"
 [[tools]]
 id = "steel-wool"
 name = "#0 steel wool"
-ref = "steel-wool-0000"
+ref = "steel-wool-0"
 
 [[tools]]
 id = "alcohol"
@@ -696,7 +696,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Nose R.217 and the tap drill; tap 1/4-20"
-uses = ["feelers"]
+uses = ["feelers", "pin-gauges"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -865,7 +865,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Blue with Oxpho-Blue (the drawing's blued)"
-uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
+uses = ["sanding-roll", "steel-wool", "alcohol", "swabs", "pin-gauges"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/blue.svg", alt = "The finished bracket, every surface to be blued: the faces, the nose, the mounting holes and the lever tap." }

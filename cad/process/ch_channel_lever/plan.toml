@@ -92,8 +92,6 @@ rows = [
   ["Words", "The spoil plate is the aluminium plate the blanks lie on (Z0); the web is the lever's thin section along its bar (the drawing's plate, .114–.120 thick)."],
   ["Order", "Setup 2 for all the loads; then Setups 3 and 4 back to back on each load (the same clamping) before the next load."],
   ["Zeros", "`G54` Z0 (the spoil plate's top) stays for every load and both sides while the vise, parallels and plate stay put; Y0 is the fixed jaw's face, shifted in Setup 3 by each load's width; X0 is picked up on every load. If the plate or a parallel moved: set Z0 and Y0 again (Ops 170 and 180)."],
-  ["To buy", "Setup 5: the air chamfer tool's steel inserts; Setup 6: #0 steel wool, alcohol and cotton swabs."],
-  ["Bought, not received", "Setups 2 and 3: the 1/2 in carbide end mill."],
 ]
 
 [cad]
@@ -384,7 +382,7 @@ ref = "sanding-roll-220"
 [[tools]]
 id = "steel-wool"
 name = "#0 steel wool"
-ref = "steel-wool-0000"
+ref = "steel-wool-0"
 
 [[tools]]
 id = "alcohol"

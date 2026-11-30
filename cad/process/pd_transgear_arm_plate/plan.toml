@@ -683,7 +683,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Free the plate"
-uses = ["soft-jaws", "deburr"]
+uses = ["soft-jaws", "deburr", "pin-gauges"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/free.svg", alt = "The plate on the spoil block after pd-transgear-arm-plate-03-outline: its outline cut through into the block, the waste gone; a thin blade worked under the block's tape from the C edge along the plate's length." }
@@ -755,7 +755,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr, inspect, oil"
-uses = ["feeler-gauges", "deburr", "air-chamfer-steel"]
+uses = ["feeler-gauges", "deburr", "air-chamfer-steel", "pin-gauges"]
 machine = "Bench, surface plate"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished plate face A up: K with its chamfer, the two screw holes (countersunk on the far face), the end round, the tapers, the top edge; the side-edge and round distances from the .438 pin in K; the screw holes' distances from K." }

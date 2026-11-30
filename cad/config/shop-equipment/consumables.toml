@@ -355,7 +355,7 @@ cite = [
 # The maker's sheet for Oxpho-Blue (076-200-546, "To Re-Blue Entire Gun"):
 # brighten with abrasive (#0 steel wool), clean with alcohol, apply with a
 # thumb-sized cotton swab. None was on record; to buy.
-[consumables.steel-wool-0000]
+[consumables.steel-wool-0]
 name = "#0 steel wool"
 kind = "abrasive"
 status = "to_order"

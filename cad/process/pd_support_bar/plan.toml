@@ -677,7 +677,7 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "The pivot hole: back countersink and 8-32 thread"
-uses = ["feelers", "square"]
+uses = ["feelers", "square", "pin-gauges"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -749,7 +749,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr and inspect"
-uses = ["files", "air-chamfer-steel"]
+uses = ["files", "air-chamfer-steel", "pin-gauges"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished bar, front face toward the viewer, END A at the right: clamp holes 1 and 2 and the two clamp slots on one row below the top face, counterbored from the front; the tapped pivot hole; the edges broken." }

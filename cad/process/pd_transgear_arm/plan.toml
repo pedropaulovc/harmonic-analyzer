@@ -76,8 +76,6 @@ title = "This job"
 rows = [
   ["Faces", "The bar is bought precision ground (Online Metals 12095, ±.001 thick), so face A (the front) and the rear face stay as supplied and are never machined; mark A in Setup 1 and keep it readable."],
   ["Vise", "Pick `G54` up again after any vise move."],
-  ["To buy", "Setups 2, 3 and 5: the pin-gauge set (its .126, .127, .196 and .200 pins)."],
-  ["Bought, not received", "Setup 2: the 1/2 in carbide end mill and the .1260 reamer; Setup 3: the spring tap guide; Setup 4: the .1240 reamer."],
 ]
 
 [cad]
@@ -452,7 +450,7 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "Outline on the screwed-down sub-plate"
-uses = ["stone", "feelers", "square", "tap-10-32", "tap-4-40"]
+uses = ["stone", "feelers", "square", "tap-10-32", "tap-4-40", "pin-gauges"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"

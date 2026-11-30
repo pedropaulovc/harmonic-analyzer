@@ -849,7 +849,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr, inspect, oil"
-uses = ["pin-gauges"]
+uses = ["pin-gauges", "pins-4985"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished block from the front and from above: the bore .824 from A and .300 from B, B .200 from S and .275 from F, the tap .300 from B; where each is measured from." }

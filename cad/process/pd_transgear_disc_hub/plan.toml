@@ -333,7 +333,7 @@ ref = "reamer-0615"
 [[tools]]
 id = "pins"
 name = "Pin gauges .061, .067, .071 and .314, Class ZZ minus"
-ref = "pin-gauges"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "zz-3135"
@@ -423,7 +423,7 @@ cut_diameter_mm = "{{cad.flange_dia_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Turned round: face to length, turn the spigot, face the flange, ream the bore"
-uses = ["soft-jaws"]
+uses = ["soft-jaws", "pins"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -629,7 +629,7 @@ milling_cuts = [
   { name = "flange drill", kind = "drill", phase = "rough", cutter_dia_mm = 1.7018, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_feed_per_min_mm}}", stations_mm = ["{{cad.flange_hole_1_x_mm}}"] },
 ]
 inspection = "Holes Ø{{cad.flange_hole_1_dia_min_in:.3dot}}–{{cad.flange_hole_1_dia_max_in:.3dot}}, the pin-gauge set: the .067 pin enters each hole, the .071 pin enters none."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.flange_hole_1_dia_band_mm}}" }]
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.flange_hole_1_dia_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "A hole the .067 pin does not enter in Op 260: run the #51 through that hole again. The .071 pin entering one: scrapped (the #51 drill is worn or bent); make another from Setup 1 with a new #51."
@@ -639,7 +639,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Drill and ream the key pin's chord hole"
-uses = ["feelers"]
+uses = ["feelers", "pins"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -739,7 +739,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bench: deburr, clear the bore, try the pin's ream, oil"
-uses = ["soft-jaws"]
+uses = ["soft-jaws", "pins"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"

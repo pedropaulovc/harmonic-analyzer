@@ -330,7 +330,7 @@ ref = "combination-square-starrett-c11h-12"
 [[tools]]
 id = "steel-wool"
 name = "#0 steel wool"
-ref = "steel-wool-0000"
+ref = "steel-wool-0"
 
 [[tools]]
 id = "alcohol"

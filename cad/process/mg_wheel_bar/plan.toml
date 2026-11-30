@@ -364,7 +364,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Left end; the hanger hole and the axle bore"
-uses = ["feelers"]
+uses = ["feelers", "pin-gauges"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -460,7 +460,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.axle_bore_station_band_mm
 [[setups]]
 machine_kind = "other"
 title = "Right end to the length; the two clamp holes"
-uses = ["feelers"]
+uses = ["feelers", "pin-gauges"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"

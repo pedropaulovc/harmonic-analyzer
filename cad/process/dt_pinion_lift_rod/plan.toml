@@ -305,6 +305,7 @@ instruction = "Light at the leaf's ends (crown too round): reset the bit (Op 80)
 [[setups]]
 machine_kind = "lathe"
 title = "Far end: face to length, form the crown"
+uses = ["radius"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"

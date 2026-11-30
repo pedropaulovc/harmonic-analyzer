@@ -94,7 +94,7 @@ ref = "soft-jaws-aluminium-5"
 [[tools]]
 id = "steel-wool"
 name = "#0 steel wool"
-ref = "steel-wool-0000"
+ref = "steel-wool-0"
 
 [[tools]]
 id = "alcohol"

@@ -184,7 +184,7 @@ ref = "feeler-gauges"
 [[tools]]
 id = "pins"
 name = "Minus pin gauges (the size the B hole takes)"
-ref = "pin-gauges"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "dti"

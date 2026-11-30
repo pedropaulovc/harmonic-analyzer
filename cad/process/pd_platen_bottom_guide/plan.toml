@@ -297,7 +297,7 @@ ref = "sanding-roll-220"
 [[tools]]
 id = "steel-wool"
 name = "#0 steel wool"
-ref = "steel-wool-0000"
+ref = "steel-wool-0"
 
 [[tools]]
 id = "alcohol"
@@ -573,7 +573,7 @@ inspection = "Hole 1 {{cad.lock_tap_1_station_min_in:.3dot}}–{{cad.lock_tap_1_
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.lock_tap_1_station_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "No #4-40 spiral-point tap in hand (it is to buy): unclamp, tag the rail AWAITING 4-40 TAP and stop here. When it comes: clamp as this setup, edge finder Y0 as before and X0 on the milled left end (`G10 L20 P1 X-.1000`), then go on."
+instruction = "No #4-40 spiral-point tap in hand: unclamp, tag the rail AWAITING 4-40 TAP and stop here. When it comes: clamp as this setup, edge finder Y0 as before and X0 on the milled left end (`G10 L20 P1 X-.1000`), then go on."
 feed = "hand"
 
 [[setups.operations]]

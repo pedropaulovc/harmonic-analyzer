@@ -406,7 +406,7 @@ cut_diameter_mm = "{{cad.outer_dia_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Turned round on the head: face to length, cut the dish, countersink the rim end, chase the thread"
-uses = ["feelers", "centre-dead", "knurl"]
+uses = ["feelers", "centre-dead"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -516,7 +516,6 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bench: deburr, check and oil"
-uses = ["knurl"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"

@@ -405,7 +405,7 @@ instruction = "Over {{cad.step_dia_max_in:.4dot}} or under {{cad.step_dia_min_in
 [[setups]]
 machine_kind = "other"
 title = "Bench: die-cut the thread, check, bag"
-uses = ["soft-jaws", "die-stock"]
+uses = ["soft-jaws", "die-stock", "pin-gauges"]
 machine = "Bench"
 holding = "Bench vise with aluminium soft jaws on the head, the spigot up and square to the jaws."
 indexing = "none"

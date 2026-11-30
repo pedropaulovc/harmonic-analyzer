@@ -494,7 +494,10 @@ def main(argv: list[str] | None = None) -> int:
                 version, "availability", result.returncode, result.stderr or ""
             )
             return _fail(root, args.stem, exc, code, outputs)
-        disagree = availability_mismatch(args.stem, json.loads(result.stdout))
+        try:
+            disagree = availability_mismatch(args.stem, json.loads(result.stdout))
+        except Exception as exc:  # noqa: BLE001 - any cross-check error refuses the render, outputs removed
+            return _fail(root, args.stem, exc, 2, outputs)
         if disagree:
             exc = RuntimeError(
                 "prechips availability and stock_bom.plan_availability disagree:\n  "

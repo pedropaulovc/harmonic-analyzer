@@ -297,6 +297,7 @@ ref = "air-chamfer-inserts-steel"
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
+uses = ["pins-1570"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "Op 10, to scale: one blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} marked off the 3/8 x 1-1/4 flat, face A down, sawn with the kerf on the bar's side: both straps end to end." }
@@ -594,7 +595,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr, inspect, oil"
-uses = ["air-chamfer-steel"]
+uses = ["air-chamfer-steel", "pins-1570"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "To scale: the finished strap, face A view: the reamed pivot bore and the 5/16 arbor bore {{cad.arbor_bore_center_distance_in:.2dot}} apart, the round ends; seat flank view: the follower seat {{cad.follower_seat_station_in:.3dot}} from face A and {{cad.follower_seat_height_in:.3dot}} from the pivot bore's axis. No cross hole: it is match-drilled at assembly." }

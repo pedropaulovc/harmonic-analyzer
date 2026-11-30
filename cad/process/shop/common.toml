@@ -863,7 +863,7 @@ description = "GH1200 CA glue, the 1500 cps thick bottle"
 description = "Starbond CA accelerator spray"
 # Finishing supplies the blackening, paint and fill setups name; ownership:
 # cad/config/shop-equipment/consumables.toml, same keys.
-[tools.steel-wool-0000]
+[tools.steel-wool-0]
 description = "#0 steel wool"
 [tools.denatured-alcohol]
 description = "Denatured alcohol"
@@ -879,6 +879,8 @@ description = "Birchwood Casey Brass Black, 3 fl oz"
 description = "Birchwood Casey Cleaner-Degreaser"
 [tools.wetordry-paper-600]
 description = "3M Wetordry paper, 600 grit, 9 x 11 in sheets"
+[tools.metal-polish-simichrome]
+description = "Happich Simichrome metal polish, 50 g tube"
 # Ownership: cad/config/shop-equipment/fixtures.toml, same keys.
 [tools.mandrel-bolt-set-3-8-16]
 description = "3/8-16 x 1-1/2 in fully threaded hex bolt, its nut and two 3/8 x 1-1/2 in OD fender washers"
