@@ -591,7 +591,7 @@ peck = "none"
 milling_cuts = [
   { name = "bore open", kind = "drill", phase = "finish", cutter_dia_mm = 6.5278, flutes = 2, rpm = 969, feed_mm_min = "{{process.bore_open_feed_per_min_mm}}", stations_mm = "{{cad.bore_height_mm}}" },
 ]
-inspection = "Still clamped, the first part before the second is drilled: the 1/4 in ground bar offcut (the MHA-CH-05 bar) slides through the bore by hand. Tight: mic T5 (the F drill, .257); change a wrong or worn drill, run it through this bore again (`M6 T5`) and try again; still tight, the part is scrap."
+inspection = "Still clamped, the first part before the second is drilled: the 1/4 in ground bar offcut slides through the bore by hand. Tight: mic T5 (.257); change a wrong or worn drill, run ch-pivot-bracket-04-arch-bore again (the arch and the D cut air), try again; still tight, scrap."
 gauge_checks = "other"
 
 [[setups]]
@@ -653,7 +653,7 @@ instruction = "Any of the three under its band: the part is scrap. Foot over its
 instruction = "Only the length over: d = the length reading − {{cad.foot_end_length_mm:in.3dot}}, but never more than the ear reading − {{cad.outboard_face_thickness_min_in:.4dot}} − .001 (the ear stays in its band). If that cap leaves the length over: after the re-cut, rub the foot end flat on the stone's 320 face, square to I, until the length miks in its band."
 
 [[setups.operations]]
-instruction = "Re-cut by d (only the foot over: d = 0, Z0 unchanged): reclamp as before; pick up X0 (the seat) and Y0 (the fixed jaw) again with the 3D probe as at this setup's start (Z0 stays the stacks' top). `G10 L20 P1 Z(the DRO Z + d)`. Run ch-pivot-bracket-05-step again (its upper levels cut air) and check again: ear, length, foot."
+instruction = "If the ear, length or foot read over its band in Op 250: re-cut by d (only the foot over: d = 0, Z0 unchanged). Reclamp as before; pick up X0 (the seat) and Y0 (the fixed jaw) again with the 3D probe as at this setup's start (Z0 stays the stacks' top). `G10 L20 P1 Z(the DRO Z + d)`. Run ch-pivot-bracket-05-step again (its upper levels cut air), then Op 250 again. All three in band: on to Setup 7."
 
 [[setups]]
 machine_kind = "other"
@@ -706,10 +706,9 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "The 4-40 tap goes in the T-handle tap wrench with the centre hole in its top: the tap guide's point seats in that hole."
-
-[[setups.operations]]
-instruction = "Stop check before the tap file: measure the 4-40 tap in the T-handle wrench from its point to the wrench's centre hole (calipers, or the combination square's 12 in blade). It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, this bracket, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: stop; do not tap on this setup."
+instruction = "The 4-40 tap goes in the T-handle tap wrench with the centre hole in its top: the tap guide's point seats in that hole. Measure the tap in the wrench from its point to the wrench's centre hole (calipers, or the combination square's 12 in blade)."
+inspection = "At most {{process.tap_wrench_reach_max_mm:in.2f}} in: the mill's 17 in opening less the vise, the parallels, this bracket, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench. Over: do not tap on this setup."
+gauge_checks = "other"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -764,13 +763,13 @@ sizing = "other"
 instruction = "Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the air chamfer tool on the outside edges but the seat's (steel inserts, depth 0.2 mm, tried on a scrap edge first), the smooth file along the seat's edges (Ra {{cad.seat_finish_callout}}), the scraper from the deburring set on the bore's, the hold-down hole's and the apex hole's mouths (no countersink)."
 
 [[setups.operations]]
-instruction = "Leave the inside corner of the step as cut (R{{cad.inside_corner_radius_max_in:.2dot}} max: the end mill's sharp corner; do not file a radius into it). Keep I and the outboard face flat: stone them lightly on a flat stone. Wash off the oil."
+instruction = "Leave the inside corner of the step as cut (R{{cad.inside_corner_radius_max_in:.2dot}} max: the end mill's sharp corner; do not file a radius into it). Keep I and the outboard face flat: stone them lightly on a flat stone."
 inspection = "I down on the surface plate: it does not rock. The combination square's blade on edge across the outboard face, along and across it (the foot stands past that face, so it cannot go down on the plate): no light under the blade. No burr stands proud."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Inspect each bracket; record the readings with its number. Bore: the 1/4 in ground bar offcut, then the F drill's shank in it, its Ø miked."
-inspection = "The offcut slides through by hand (tight: turn the F drill through it again as above, blow it out and try again). Bore height {{cad.bore_height_min_in:.3dot}}–{{cad.bore_height_max_in:.3dot}}: the bracket on its seat on the surface plate, the height gauge over the shank less half its Ø. Bore from W {{cad.bore_lateral_min_in:.3dot}}–{{cad.bore_lateral_max_in:.3dot}}: calipers from W over the shank, less half its Ø. Still tight, or a reading out: the bracket is scrap: note its number and the reading in the logbook and make another."
+instruction = "Inspect each bracket. Bore: the 1/4 in ground bar offcut, then the F drill's shank in it, its Ø miked."
+inspection = "The offcut slides through by hand (tight: turn the F drill through it again as above, blow it out and try again). Bore height {{cad.bore_height_min_in:.3dot}}–{{cad.bore_height_max_in:.3dot}}: the bracket on its seat on the surface plate, the height gauge over the shank less half its Ø. Bore from W {{cad.bore_lateral_min_in:.3dot}}–{{cad.bore_lateral_max_in:.3dot}}: calipers from W over the shank, less half its Ø. Still tight, or a reading out: the bracket is scrap."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = "{{cad.bore_height_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.bore_lateral_band_mm}}" },
@@ -778,7 +777,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "Hold-down hole: the #15 drill's shank in it, its Ø miked."
-inspection = "The shank slips through. From I {{cad.hold_down_station_min_in:.3dot}}–{{cad.hold_down_station_max_in:.3dot}} and from W {{cad.hold_down_lateral_min_in:.3dot}}–{{cad.hold_down_lateral_max_in:.3dot}}: calipers over the shank less half its Ø. Tight: turn the #15 drill through by hand and try again. Still tight, or either out: the bracket is scrap: note its number and the reading in the logbook and make another."
+inspection = "The shank slips through. From I {{cad.hold_down_station_min_in:.3dot}}–{{cad.hold_down_station_max_in:.3dot}} and from W {{cad.hold_down_lateral_min_in:.3dot}}–{{cad.hold_down_lateral_max_in:.3dot}}: calipers over the shank less half its Ø. Tight: turn the #15 drill through by hand and try again. Still tight, or either out: the bracket is scrap."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.hold_down_station_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.hold_down_lateral_band_mm}}" },
@@ -786,7 +785,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "Height and the apex hole: the bracket on its seat on the surface plate; run a 4-40 screw into the apex hole by hand until its end shows in the bore."
-inspection = "Height {{cad.arch_overall_height_min_in:.3dot}}–{{cad.arch_overall_height_max_in:.3dot}}: height gauge on the apex. Arch R{{cad.arch_radius_min_in:.3dot}}–{{cad.arch_radius_max_in:.3dot}}: the program's, not gauged; it blends into both sides with no step. The screw runs in (tight: run the 4-40 tap through again by hand, no deeper than Setup 7 took it, blow it out, try again); its centre {{cad.apex_tap_station_min_in:.3dot}}–{{cad.apex_tap_station_max_in:.3dot}} from I, calipers over the screw less half its Ø. Still tight, or a reading out: the bracket is scrap: log its number and the reading, make another."
+inspection = "Height {{cad.arch_overall_height_min_in:.3dot}}–{{cad.arch_overall_height_max_in:.3dot}}: height gauge on the apex. Arch R{{cad.arch_radius_min_in:.3dot}}–{{cad.arch_radius_max_in:.3dot}}: the program's, not gauged; it blends into both sides with no step. The screw runs in (tight: run the 4-40 tap through again by hand, no deeper than Setup 7 took it, blow it out, try again); its centre {{cad.apex_tap_station_min_in:.3dot}}–{{cad.apex_tap_station_max_in:.3dot}} from I, calipers over the screw less half its Ø. Still tight, or a reading out: the bracket is scrap."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = "{{cad.arch_overall_height_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.apex_tap_station_band_mm}}" },
