@@ -11,7 +11,7 @@ rule 26): the model-owned MAX diameter and the included angle.
 Section A-A uses the Front plane through the axis and two knurl crests, so the
 knurl diameter, the head's rear face and the overall length from the seat
 face, the concave neck (owner ruling 2026-11-29 (#3902, operation video
-2:07/3:35): its seat and waist diameters and its arc's reference radius) and
+2:07/3:35): its seat and waist diameters and its arc's radius, which fix it) and
 the dish's rim and floor diameters and its depth to the floor print on solid
 cut edges.  The waist's wall over the thread, under the rule 17 target, is
 stated once as a sheet note (rule 20).  No roughness symbol: the seat face
@@ -92,8 +92,6 @@ from pd_transgear_thumbnut_spec import (
     KNURL_TPI,
     NECK_CENTRE,
     NECK_RADIUS,
-    NECK_RADIUS_PREFIX,
-    NECK_RADIUS_SUFFIX,
     OVERALL_LENGTH,
     RIM_Y,
     SEAT_DIA,
@@ -280,15 +278,14 @@ DIMENSION_CALLOUTS_ABOVE = {"HeadDia": KNURL_CALLOUT}
 DIMENSION_CALLOUTS_BELOW = {"CountersinkDia": "BOTH ENDS"}
 DIMENSION_PREFIXES = {
     "CountersinkDia": "<HOLE-SINK><MOD-DIAM>",
-    "NeckRadius": NECK_RADIUS_PREFIX,
 }
-# The neck's radius is the form tool's, fixed by the two diameters and the
-# neck's length: a reference in parentheses (rule 10), its own "R" carried
-# in the prefix the custom text replaces.
+# The neck's radius prints in its native R form, a controlling size: with the
+# seat and waist diameters it fixes the arc (machinist review of farm run
+# 20261130T143443479Z: as the reference (R.22) nothing that controlled the
+# profile set the arc's axial place).
 DIMENSION_SUFFIXES = {
     "HeadDia": KNURL_DIA_SUFFIX,
     "CountersinkDia": f"{CSK_DIA_SUFFIX} X {CSK_INCLUDED_ANGLE_DEG:.0f}°",
-    "NeckRadius": NECK_RADIUS_SUFFIX,
 }
 _DIMENSION_TEXT_PREFIX = 1  # swDimensionTextParts_e.swDimensionTextPrefix
 _DIMENSION_TEXT_SUFFIX = 2  # swDimensionTextParts_e.swDimensionTextSuffix
@@ -442,13 +439,13 @@ requirement(
 # 2:07/3:35)): one toroidal face, the arc revolved about the axis, from the
 # seat face to the head's rear face.  Its least diameter is the waist (the
 # smallest the neck is turned); the seat Ø is the arc's end on the seat face;
-# the radius is the form's, a reference; the waist's wall over the thread is
-# the sheet's note (rule 20).
+# the radius is the form tool's; the three fix the arc.  The waist's wall
+# over the thread is the sheet's note (rule 20).
 requirement(
     "step_neck",
     kind="diameter",
     faces=(TorusFace(NECK_CENTRE[0], NECK_RADIUS),),
-    requirements=("dia", "seat_dia", "radius_ref", "wall_min"),
+    requirements=("dia", "seat_dia", "radius", "wall_min"),
     fields={
         "axis": ([0.0, 1.0, 0.0], ("WAIST_DIA",)),
         "at": ([0.0, 0.0, 0.0], ("WAIST_DIA",)),
@@ -465,10 +462,11 @@ requirement(
             ("SEAT_DIA", "UNIT", _KEEP),
         ),
         "seat_dia_nominal": (SEAT_DIA, ("SEAT_DIA",)),
-        "radius_ref": (
-            NECK_RADIUS,
-            ("NECK_RADIUS", "NECK_RADIUS_PREFIX", "NECK_RADIUS_SUFFIX", _KEEP),
+        "radius": (
+            limits(NECK_RADIUS, _P["NeckRadius"], unit=UNIT),
+            ("NECK_RADIUS", "UNIT", _KEEP),
         ),
+        "radius_nominal": (NECK_RADIUS, ("NECK_RADIUS",)),
         "wall_min": (
             WAIST_WALL_WORST,
             ("WAIST_WALL_WORST", "WAIST_WALL_NOTE", (_SELF, "DRAWING_NOTES")),
@@ -477,7 +475,7 @@ requirement(
     precision={
         "dia": _P["WaistDia"],
         "seat_dia": _P["SeatDia"],
-        "radius_ref": _P["NeckRadius"],
+        "radius": _P["NeckRadius"],
     },
 )
 requirement(

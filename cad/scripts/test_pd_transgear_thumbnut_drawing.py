@@ -489,18 +489,41 @@ def test_the_neck_diameters_print_across_their_own_stations() -> None:
     assert len(turned) == 9
 
 
-def test_the_neck_radius_prints_as_a_reference_in_the_hollow() -> None:
-    """The arc's radius is fixed by the seat Ø, the waist Ø and the neck's
-    length: the model drives it (a driven dimension), the sheet prints it in
-    parentheses.  Machinist review of run 20261130T123926464Z: its leader
-    ran from above the part across the hatching and the bore to the lower
-    arc, the sketch's.  The face view's clockwise quarter puts the sketch's
-    arc on top; the text stands inside that arc's circle in the hollow above
-    the neck, and its one radius line (centre, text, arc) stays in the
-    hollow, meeting the arc between the head and the waist Ø's arrow."""
+def test_the_neck_radius_controls_the_arc_and_prints_in_the_hollow() -> None:
+    """Machinist review of farm run 20261130T143443479Z: as the reference
+    (R.22) nothing that controlled the profile fixed the arc's axial place.
+    The radius prints as a controlling R, toleranced at its places, and with
+    the seat Ø and the waist Ø fixes the arc at every printed corner.
+    Machinist review of run 20261130T123926464Z: its leader ran from above
+    the part across the hatching and the bore to the lower arc, the
+    sketch's.  The face view's clockwise quarter puts the sketch's arc on
+    top; the text stands inside that arc's circle in the hollow above the
+    neck, and its one radius line (centre, text, arc) stays in the hollow,
+    meeting the arc between the head and the waist Ø's arrow."""
     assert spec.DRAWING_DIMENSIONS["NeckProfile"] == {"SeatDia", "WaistDia", "NeckRadius"}
-    assert drawing.DIMENSION_PREFIXES["NeckRadius"] == "(R" == spec.NECK_RADIUS_PREFIX
-    assert drawing.DIMENSION_SUFFIXES["NeckRadius"] == ")" == spec.NECK_RADIUS_SUFFIX
+    assert "NeckRadius" not in drawing.DIMENSION_PREFIXES
+    assert "NeckRadius" not in drawing.DIMENSION_SUFFIXES
+    assert not hasattr(spec, "NECK_RADIUS_PREFIX")
+    neck = drawing._FEATURE_REQUIREMENTS["step_neck"]
+    assert "radius" in neck.requirements and "radius_ref" not in neck.fields
+    assert neck.fields["radius"][0] == pytest.approx(
+        [spec.NECK_RADIUS - 0.2286, spec.NECK_RADIUS + 0.2794]
+    )
+    # The printed seat Ø, waist Ø and radius fix the arc: from them alone the
+    # waist's station and the Ø under the cap are the model's.
+    station, top = spec.neck_arc_corner(
+        spec.SEAT_DIA, spec.WAIST_DIA, spec.NECK_RADIUS, spec.HEAD_REAR_Y
+    )
+    assert station == pytest.approx(spec.WAIST_Y)
+    assert top == pytest.approx(spec.NECK_TOP_DIA)
+    # At every printed corner the waist stays inside the neck.
+    assert len(spec.NECK_ARC_CORNERS) == 16
+    for cap_face, station, top in spec.NECK_ARC_CORNERS:
+        assert 0.0 < station < cap_face
+        assert spec.WAIST_DIA < top < spec.KNURL_ROOT_DIA
+    # Negative control: a radius under half the neck's depth meets no seat.
+    with pytest.raises(ValueError):
+        spec.neck_arc_corner(spec.SEAT_DIA, spec.WAIST_DIA, 0.9, spec.HEAD_REAR_Y)
     # The R.219 form: 7/32 in, a radius-gauge leaf.
     assert spec.NECK_RADIUS / 25.4 == pytest.approx(7.0 / 32.0, abs=5e-4)
     # Inside, the arrow ends on the arc from the hollow; SolidWorks' outside
@@ -524,7 +547,7 @@ def test_the_neck_radius_prints_as_a_reference_in_the_hollow() -> None:
     assert head_x + 0.003 < meet[0] < waist_arrow_x - 0.004
     assert meet[1] < y
     # The text: estimated widths run short, so widen it 20% about the anchor.
-    found = estimate_text_box("(R.22)", anchor=(x, y), height=0.0035, reference=2)
+    found = estimate_text_box("R.22", anchor=(x, y), height=0.0035, reference=2)
     assert found is not None
     half = 1.2 * (found.xmax - found.xmin) / 2.0
     text = SimpleNamespace(
@@ -562,7 +585,7 @@ def test_the_waist_wall_is_stated_once_on_the_sheet() -> None:
     assert neck.fields["dia"][0] == pytest.approx(
         [spec.WAIST_DIA - 0.254, spec.WAIST_DIA + 0.254]
     )
-    assert neck.fields["radius_ref"][0] == spec.NECK_RADIUS
+    assert neck.fields["radius_nominal"][0] == spec.NECK_RADIUS
     # The note stands inside the left border, under the face view.
     assert drawing.NOTES_XY[0] > SHEET_INNER_LEFT
     assert drawing.NOTES_XY[1] < drawing.FACE_CENTER[1] - drawing.HALF_HEAD
@@ -788,7 +811,7 @@ def test_dimension_affixes_are_written_and_read_back(monkeypatch) -> None:
 
     annotations = {
         name: SimpleNamespace(name=name, display=Display())
-        for name in ("HeadDia", "CountersinkDia", "NeckRadius")
+        for name in ("HeadDia", "CountersinkDia")
     }
     for annotation in annotations.values():
         annotation.GetSpecificAnnotation = lambda a=annotation: a.display
@@ -797,7 +820,7 @@ def test_dimension_affixes_are_written_and_read_back(monkeypatch) -> None:
     drawing._set_dimension_affixes(object(), list(annotations.values()))
     cone = annotations["CountersinkDia"].display.text
     assert cone == {1: "<HOLE-SINK><MOD-DIAM>", 2: " MAX X 90°"}
-    assert annotations["NeckRadius"].display.text == {1: "(R", 2: ")"}
+    assert annotations["HeadDia"].display.text == {1: "", 2: " OVER KNURL"}
     with pytest.raises(RuntimeError, match="no thumbnut dimension"):
         drawing._set_dimension_affixes(object(), [annotations["HeadDia"]])
 

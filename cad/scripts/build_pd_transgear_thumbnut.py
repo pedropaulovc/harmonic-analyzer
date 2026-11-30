@@ -148,16 +148,6 @@ def _as_construction(adapter, entity_id: str) -> None:
         raise RuntimeError(f"{entity_id} did not take the construction flag")
 
 
-def _make_driven(adapter, dimension_id: str, label: str) -> None:
-    """Convert a newly created sketch dimension to a driven reference
-    (``build_dt_crank_handle._make_driven``)."""
-    display = _early_bound(adapter._sketch_entities[dimension_id], "IDisplayDimension")
-    dimension = _early_bound(display.GetDimension2(0), "IDimension")
-    dimension.DrivenState = 1  # swDimensionDrivenState_e.swDimensionDriven
-    if int(dimension.DrivenState) != 1:
-        raise RuntimeError(f"{label}: dimension did not become driven")
-
-
 def knurl_seed_points() -> list[tuple[float, float]]:
     """Top-plane flute cutter triangle: root plus both flanks extended past the
     crests at angles 0 and 2π/N so the pattern places crests on the Front Plane."""
@@ -373,17 +363,17 @@ def build(adapter) -> dict[str, str]:
     # from the seat face's edge (Ø.55) in to the Ø.40 waist and out to the
     # head's rear face (Ø.55 again).  Constraint accounting (8 unknowns: the
     # seat edge's radius, the arc's centre and top end, and the waist
-    # radius's two ends): the arc's own equal radii (1), its top end over its
-    # seat end (1), the waist radius from the arc's centre (2), level (1) and
-    # ending on the arc (1), and the seat Ø, the waist Ø and the neck's length
-    # (3).  The waist Ø runs from the axis to a sketch point, the waist
+    # radius's two ends): the arc's own equal radii (1), the waist radius
+    # from the arc's centre (2), level (1) and ending on the arc (1), and the
+    # seat Ø, the waist Ø, the neck's length and the arc's radius (4).  The
+    # waist Ø runs from the axis to a sketch point, the waist
     # radius's end, as the crank handle's waist does: dimensioned to a
     # construction line tangent at the waist, AddSpecificDimension's doubled
     # type came back single (farm run 20261130T103659311Z, "WaistDia: new
     # dimension is not diametric"; both selected lines were construction
-    # lines, so either could be read as the axis).  The radius those fix is
-    # made while the sketch is still free and turned driven at once: a
-    # reference.
+    # lines, so either could be read as the axis).  The radius drives, the
+    # form tool's: with the seat Ø and the waist Ø it fixes the arc, whose
+    # end under the cap follows where it meets the cap's rear face.
     neck = SketchDims()
     check("create_sketch neck profile", adapter.create_sketch("Front"))
     set_sketch_direct_db(adapter, True)
@@ -429,27 +419,20 @@ def build(adapter) -> dict[str, str]:
     anchor_point_to_origin(
         adapter, f"{seat_line}.start", 0.0, 0.0, "seat face on the axis"
     )
-    for label, first, second, relation in (
-        (
-            "waist radius from the arc's centre",
-            f"{waist_radius}.start",
-            f"{neck_arc}.center",
-            "coincident",
+    check(
+        "waist radius from the arc's centre",
+        adapter.add_sketch_constraint(
+            f"{waist_radius}.start", f"{neck_arc}.center", "coincident"
         ),
-        ("waist radius ends on the arc", f"{waist_radius}.end", neck_arc, "coincident"),
-        (
-            "neck top over the seat edge",
-            f"{neck_arc}.start",
-            f"{neck_arc}.end",
-            "vertical_points",
-        ),
-    ):
-        check(label, adapter.add_sketch_constraint(first, second, relation))
-    neck_radius = check(
-        "neck radius reference",
+    )
+    check(
+        "waist radius ends on the arc",
+        adapter.add_sketch_constraint(f"{waist_radius}.end", neck_arc, "coincident"),
+    )
+    check(
+        "neck radius",
         adapter.add_sketch_dimension(neck_arc, None, "radial", NECK_RADIUS),
     )
-    _make_driven(adapter, neck_radius, "NeckRadius")
     neck.record("NeckRadius")
     add_diametric_linear_dimension(
         adapter, neck_axis, f"{seat_line}.end", (SEAT_R, -4.0), "SeatDia"

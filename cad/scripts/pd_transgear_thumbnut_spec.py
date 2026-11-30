@@ -66,10 +66,12 @@ HEAD_REAR_Y = 8.382  # .33, the cap's rear face from the seat face
 HEAD_LENGTH = OVERALL_LENGTH - HEAD_REAR_Y  # 5.588 (.22), not printed
 # The concave neck: one circular arc from the seat face's edge (Ø.55) in to
 # the waist (Ø.40) and out to the cap's rear face, where it ends at the seat's
-# Ø again (the video's symmetric hourglass).  The seat Ø and the waist Ø
-# print; the arc's radius, which the two diameters and the neck's length fix,
-# prints as a reference (the form tool's radius), and the waist's station,
-# midway, does not print.
+# Ø again (the video's symmetric hourglass).  The seat Ø, the waist Ø and the
+# arc's radius (the form tool's, 7/32) print and control it: the two
+# diameters alone leave the arc's axial place open (machinist review of farm
+# run 20261130T143443479Z: the radius printed only as a reference).  The
+# waist's station, midway, and the neck's Ø under the cap follow and do not
+# print.
 SEAT_DIA = 13.97  # .55, the seat face that bears on the collar's pilot
 WAIST_DIA = 10.16  # .40
 NECK_TOP_DIA = SEAT_DIA  # under the cap, not printed
@@ -273,6 +275,45 @@ if WAIST_UNDER_SEAT_WORST <= 0.0 or HEAD_REAR_Y + _HEAD_REAR_LO <= 0.0:
     raise AssertionError("MHA-PD-13 neck has no waist at the printed worst case")
 
 
+def neck_arc_corner(
+    seat_dia: float, waist_dia: float, radius: float, head_rear_y: float
+) -> tuple[float, float]:
+    """The waist's station from the seat face and the neck's Ø under the cap
+    that a seat Ø, waist Ø and radius fix (the cap's rear face at
+    ``head_rear_y``); a NaN Ø when the arc misses the cap's face."""
+    depth = (seat_dia - waist_dia) / 2.0
+    station = math.sqrt(2.0 * radius * depth - depth * depth)
+    rise = head_rear_y - station
+    if abs(rise) > radius:
+        return station, math.nan
+    return station, waist_dia + 2.0 * (radius - math.sqrt(radius**2 - rise**2))
+
+
+# The printed seat Ø, waist Ø and radius fix the arc; at every printed corner
+# its waist stays between the seat face and the cap's rear face and the arc
+# meets that face over the waist and under the knurl's root.
+_SEAT_BAND = _deviations(SEAT_DIA, SEAT_DIA_PLACES)
+_WAIST_BAND = _deviations(WAIST_DIA, WAIST_DIA_PLACES)
+_RADIUS_BAND = _deviations(NECK_RADIUS, NECK_RADIUS_PLACES)
+_HEAD_REAR_BAND = (_HEAD_REAR_LO, _HEAD_REAR_HI)
+NECK_ARC_CORNERS = [
+    (
+        head_rear + HEAD_REAR_Y,
+        *neck_arc_corner(seat + SEAT_DIA, waist + WAIST_DIA, radius + NECK_RADIUS, head_rear + HEAD_REAR_Y),
+    )
+    for seat in _SEAT_BAND
+    for waist in _WAIST_BAND
+    for radius in _RADIUS_BAND
+    for head_rear in _HEAD_REAR_BAND
+]
+for _cap_face, _station, _top_dia in NECK_ARC_CORNERS:
+    if not (0.0 < _station < _cap_face and WAIST_DIA + _WAIST_BAND[1] < _top_dia < KNURL_ROOT_DIA):
+        raise AssertionError(
+            f"MHA-PD-13 neck arc at a printed corner: waist at {_station:.3f} of "
+            f"{_cap_face:.3f}, Ø{_top_dia:.3f} under the cap"
+        )
+
+
 def dish_floor_margins(
     dish_dia: float, floor_dia: float, depth: float, csk_dia: float
 ) -> dict[str, float]:
@@ -325,10 +366,8 @@ FRONT_THREAD_LOSS = DISH_DEPTH + _DISH_DEPTH_HI + REAR_THREAD_LOSS
 # extension line (machinist review round 3).
 KNURL_CALLOUT = f"STRAIGHT KNURL {KNURL_DESIGNATION}"
 KNURL_DIA_SUFFIX = " OVER KNURL"
-# The neck's radius prints as a reference: the two diameters and the
-# neck's length set it.
-NECK_RADIUS_PREFIX = "(R"
-NECK_RADIUS_SUFFIX = ")"
+# The neck's radius prints as a controlling size in the native R form, no
+# affixes: with the seat and waist diameters it fixes the arc.
 
 # No roughness symbol: the seat face clamps the wheel (a clamp face, not a
 # running, sliding or locating surface; drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates)).
@@ -337,7 +376,7 @@ NECK_RADIUS_SUFFIX = ")"
 # (drawing-simplicity-policy.md `How the repository implements the guidelines`).  The head profile carries the knurl
 # diameter and, from the seat face, the cap's rear face and the overall
 # length; the neck profile the seat and waist diameters and the neck arc's
-# reference radius; the dish its rim and floor diameters and its depth from
+# radius; the dish its rim and floor diameters and its depth from
 # the rim's edge to the floor's.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "HeadProfile": {"HeadDia", "HeadRearY", "OverallLength"},
