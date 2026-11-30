@@ -357,8 +357,8 @@ if (
 # key rode would stop the blanks sliding on. R.004 MAX, not R.005: the key's
 # chamfer is ruled .010 X 45° (.005 MIN), and R.004 leaves the shop's .001
 # between them (tolerance-policy.md, "Checks in spec modules and tests";
-# the cross-part check is dt_cone_gear_tl_arbor_key_spec's). The 1/16 square
-# end mill's own corner makes them.
+# the cross-part check is dt_cone_gear_tl_arbor_key_spec's). The square end
+# mill's own corner makes them.
 KEYSEAT_CORNER_R = 0.004 * INCH
 _SEAT_RADIUS_MIN = SEAT_DIA_MIN / 2.0
 _SEAT_RADIUS_MAX = SEAT_DIA / 2.0
@@ -476,6 +476,31 @@ GRIP_RIM_AIR = min(
 ) - (GRIP_DIA / 2.0 + _XX)
 if GRIP_RIM_AIR < AIR_MIN - 1e-9:
     raise AssertionError("the cutter's rim meets the grip's Ø.61 behind the neck")
+
+# --- The witness flat: the key's clock, read on the head -------------------------------
+# The bonded key's side faces are too small for a reading (.06 wide, its
+# lever at most its height), so the keyseat's CNC setup mills a flat on the
+# grip's Ø.61 square to it (owner ruling A2, 2026-11-30): the kit's fitting
+# steps stand the flat upright facing the cutter and sweep it by Z
+# (dt_cone_gear_tl_arbor_assembly_spec). It runs from WITNESS_FLAT_START_Z to
+# the neck's step, past the 3-jaw's face, and at .05 deep it stays wider than
+# the sweep at every printed limit; its across (.XXX) is the depth's only band.
+WITNESS_FLAT_DEPTH = 0.05 * INCH
+WITNESS_FLAT_ACROSS = GRIP_DIA - WITNESS_FLAT_DEPTH
+WITNESS_FLAT_LENGTH = 0.40 * INCH
+WITNESS_FLAT_START_Z = GRIP_LENGTH - WITNESS_FLAT_LENGTH
+WITNESS_FLAT_X = WITNESS_FLAT_ACROSS - GRIP_DIA / 2.0
+WITNESS_FLAT_SWEEP = 0.25 * INCH
+_GRIP_RADIUS_MIN = (GRIP_DIA - _XX) / 2.0
+WITNESS_FLAT_WIDTH_MIN = 2.0 * math.sqrt(
+    _GRIP_RADIUS_MIN**2 - (WITNESS_FLAT_ACROSS + _XXX - _GRIP_RADIUS_MIN) ** 2
+)
+if WITNESS_FLAT_WIDTH_MIN < WITNESS_FLAT_SWEEP + 0.02 * INCH:
+    raise AssertionError("the witness flat is narrower than its sweep")
+if WITNESS_FLAT_X <= STANDOFF_DIA / 2.0:
+    raise AssertionError("the witness flat runs below the neck it ends at")
+if WITNESS_FLAT_START_Z - _XX - (SHOULDER_Z + _XX - CHUCK_STANDOFF_SET) < 0.25 * INCH:
+    raise AssertionError("the witness flat reaches the 3-jaw's face")
 
 
 def _collar_for(blank: Blank) -> int:
@@ -650,6 +675,11 @@ SEAT_END_ROOT_VOLUME = ring_fillet_volume_mm3(SEAT_END_R, PILOT_DIA / 2.0)
 KEYSEAT_CORNERS_VOLUME = 2.0 * straight_fillet_volume_mm3(
     KEYSEAT_CORNER_R, KEYSEAT_CUT_LENGTH
 ) + arc_fillet_volume_mm3(KEYSEAT_CORNER_R, KEYSEAT_WIDTH / 2.0, math.pi)
+# The witness flat: the grip circle's segment beyond the flat, over its length.
+WITNESS_FLAT_VOLUME = (
+    (GRIP_DIA / 2.0) ** 2 * math.acos(WITNESS_FLAT_X / (GRIP_DIA / 2.0))
+    - WITNESS_FLAT_X * math.sqrt((GRIP_DIA / 2.0) ** 2 - WITNESS_FLAT_X**2)
+) * WITNESS_FLAT_LENGTH
 FINISHED_VOLUME = (
     TURNED_VOLUME
     - CENTRE_VOLUME
@@ -659,6 +689,7 @@ FINISHED_VOLUME = (
     - KEYSEAT_END_VOLUME
     + KEYSEAT_CORNERS_VOLUME
     + SEAT_END_ROOT_VOLUME
+    - WITNESS_FLAT_VOLUME
 )
 
 # Model globals (mm); the build sets each and drives its dimensions from it.
@@ -682,6 +713,8 @@ GLOBALS: dict[str, float] = {
     "KeyseatEndSet": KEY_END_SET,
     "ShoulderGrooveDia": SHOULDER_GROOVE_DIA,
     "ShoulderGrooveWidth": SHOULDER_GROOVE_WIDTH,
+    "WitnessFlatAcross": WITNESS_FLAT_ACROSS,
+    "WitnessFlatLength": WITNESS_FLAT_LENGTH,
 }
 SHOULDER_EXPRESSION = '"ShoulderZ"'
 OVERALL_EXPRESSION = '"OverallLength"'
@@ -704,6 +737,11 @@ SHOULDER_GROOVE_FEATURE = "ShoulderGroove"
 SHOULDER_GROOVE_ROOTS = "ShoulderGrooveRoots"
 SEAT_END_ROOT = "SeatEndRoot"
 KEYSEAT_CORNERS = "KeyseatCorners"
+# The witness flat: a cut from the neck's step (WITNESS_FLAT_PLANE, at the
+# grip's end station) back over the grip, its across on the end view's sketch.
+WITNESS_FLAT_PLANE = "WitnessFlatPlane"
+WITNESS_FLAT_SKETCH = "WitnessFlatProfile"
+WITNESS_FLAT_FEATURE = "WitnessFlat"
 # Each corner limit: (fillet feature, its dimension, the radius it prints).
 CORNER_LIMITS: tuple[tuple[str, str, float], ...] = (
     (SHOULDER_GROOVE_ROOTS, "ShoulderGrooveR", SHOULDER_GROOVE_R),
@@ -758,6 +796,8 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     CENTRE_SKETCH: {"TailCentreDia", "CentreOverall"},
     KEYSEAT_SKETCH: {"KeyseatWidth", "KeyseatS"},
     KEYSEAT_END_SKETCH: {"KeyseatEndSet"},
+    WITNESS_FLAT_SKETCH: {"WitnessFlatAcross"},
+    WITNESS_FLAT_FEATURE: {"WitnessFlatLength"},
     SHOULDER_GROOVE_SKETCH: {"ShoulderGrooveDia", "ShoulderGrooveWidth"},
     **{feature: {name} for feature, name, _radius in CORNER_LIMITS},
 }
@@ -778,6 +818,8 @@ _PLACES_BY_NAME: dict[str, int] = {
     "KeyseatWidth": KEYSEAT_PLACES,
     "KeyseatS": KEYSEAT_S_PLACES,
     "KeyseatEndSet": KEY_END_SET_PLACES,
+    "WitnessFlatAcross": 3,
+    "WitnessFlatLength": 2,
     "ShoulderGrooveDia": 2,
     "ShoulderGrooveWidth": 2,
     **{name: 3 for _feature, name, _radius in CORNER_LIMITS},
@@ -808,6 +850,8 @@ DRAWING_VALUES_BY_NAME: dict[str, float] = {
     "KeyseatWidth": KEYSEAT_WIDTH,
     "KeyseatS": KEYSEAT_S,
     "KeyseatEndSet": KEY_END_SET,
+    "WitnessFlatAcross": WITNESS_FLAT_ACROSS,
+    "WitnessFlatLength": WITNESS_FLAT_LENGTH,
     "ShoulderGrooveDia": SHOULDER_GROOVE_DIA,
     "ShoulderGrooveWidth": SHOULDER_GROOVE_WIDTH,
     **{name: radius for _feature, name, radius in CORNER_LIMITS},
@@ -823,13 +867,12 @@ for _name, _value in DRAWING_VALUES_BY_NAME.items():
 # (feature, dimension) -> (upper, lower) band, mm. The keyseat's S keeps
 # cone_land_key's band: at the title block's +.005 the key's top meets a
 # blank's keyway top (KEY_TOP_CLEARANCE_MIN, necessity register N-02, gap).
-# The keyseat width prints (.0625) REF: the key is bonded, so its side play
-# never reaches the blank (above), and note 1's key trial governs a cut by
-# one pass of a standard 1/16 end mill, cone_land_key's KEYSEAT_WIDTH_BAND
-# staying the analysis band of that cut (machinist review r1, farm run
-# 20261124T110807008Z; drawing-guidelines rule 4, form 3: the bonded key is
-# the gauge, its .000-.004 clearance inside LOCTITE 638's .0098 gap). The seat
-# has none (its fit is note 1's).
+# The keyseat width prints (.0625) REF: the CNC cuts it to the bonded key
+# (note 1, KEY_CLEARANCE_MM below; owner ruling A2, 2026-11-30), so its side
+# play never reaches the blank and the key is the gauge (drawing-guidelines
+# rule 4, form 3); cone_land_key's KEYSEAT_WIDTH_BAND stays the analysis band,
+# which every cut to the key lies inside (machinist review r1, farm run
+# 20261124T110807008Z). The seat has none (its fit is note 1's).
 MODEL_BANDS_MM: dict[tuple[str, str], tuple[float, float]] = {
     (KEYSEAT_SKETCH, "KeyseatS"): KEYSEAT_S_BAND,
 }
@@ -845,8 +888,9 @@ MODEL_BANDS_MM: dict[tuple[str, str], tuple[float, float]] = {
 # the cone blanks, and the crank drive gear MHA-DT-07. "The keyed bores of"
 # MHA-DT-03 picks exactly those members, so the note names both drawings
 # within rule 7's four lines, each under the 72 characters a note line runs
-# to before the title block (draw_dt_cone_gear_shaft's note budget). The
-# key's clock and its setting are the kit's fitting steps, not this sheet's.
+# to before the title block (draw_dt_cone_gear_shaft's note budget). Note 2
+# ties the witness flat to the keyseat's setup. The key's clock and its
+# setting are the kit's fitting steps, not this sheet's.
 KEY_NUMBER = str(_config.parts("dt-cone-gear-tl-arbor-key")["number"])
 KEY_BOND = "LOCTITE 638"
 SEAT_NOTE_NUMBER = 1
@@ -854,9 +898,18 @@ SEAT_NOTE_FLAG = f"SEE NOTE {SEAT_NOTE_NUMBER}"
 SEAT_CLEARANCE_TEXT = "-".join(
     inch_text(value, 4) if value > 1e-9 else ".0000" for value in SEAT_CLEARANCE_MM
 )
-# The bonded key's side clearance in the end mill's cut (rule 23: a bonded
-# fit prints its clearance, inside the compound's gap).
-KEY_CLEARANCE_MM = cone_land_key.KEYSEAT_SIDE_CLEARANCE_MM
+# The bonded key's side clearance: the keyseat is cut to the key, its walls
+# interpolated with a smaller end mill (the owned 1.00 mm 2-flute,
+# tools.endmills-1mm-2fl), so the key's centre stands within half of it of
+# the keyseat's, the flat's (rule 23: a bonded fit prints its clearance,
+# inside the compound's gap). Every such cut lies inside the analysis band.
+KEY_CLEARANCE_MM = (0.0, 0.0005 * INCH)
+if (
+    cone_land_key.limits(cone_land_key.KEY_SIZE_MM, cone_land_key.KEY_STOCK_BAND)[1]
+    + KEY_CLEARANCE_MM[1]
+    > cone_land_key.limits(KEYSEAT_WIDTH, KEYSEAT_WIDTH_BAND)[1] + 1e-9
+):
+    raise AssertionError("a keyseat cut to the key leaves its analysis band")
 if KEY_BOND != cone_tip_cluster.RETAINING_COMPOUND or not (
     0.0
     <= KEY_CLEARANCE_MM[0]
@@ -864,7 +917,11 @@ if KEY_BOND != cone_tip_cluster.RETAINING_COMPOUND or not (
     <= cone_tip_cluster.RETAINING_COMPOUND_MAX_GAP_MM
 ):
     raise AssertionError("the arbor key's clearance leaves LOCTITE 638's gap")
-KEY_CLEARANCE_TEXT = "-".join(inch_text(value, 3) for value in KEY_CLEARANCE_MM)
+KEY_CLEARANCE_TEXT = "-".join(
+    inch_text(value, 4) if value > 1e-9 else ".0000" for value in KEY_CLEARANCE_MM
+)
+FLAT_NOTE_NUMBER = 2
+FLAT_NOTE_FLAG = f"SEE NOTE {FLAT_NOTE_NUMBER}"
 NOTE_LINE_CHARS = 72
 CONE_NUMBER = str(_config.parts("dt-cone-gear")["number"])
 CRANK_NUMBER = str(_config.parts("dt-crank-drive-gear")["number"])
@@ -883,8 +940,9 @@ SHEET_NOTES = "\n".join(
             subsequent_indent="   ",
             break_on_hyphens=False,
         ),
-        f"   KEYSEAT: KEY {KEY_NUMBER} SLIDES IN, BONDED WITH {KEY_BOND},",
-        f"   CLEARANCE {KEY_CLEARANCE_TEXT}.",
+        f"   KEYSEAT: CUT TO KEY {KEY_NUMBER}, CLEARANCE {KEY_CLEARANCE_TEXT},",
+        f"   BONDED WITH {KEY_BOND}.",
+        f"{FLAT_NOTE_NUMBER}. FLAT: IN THE KEYSEAT'S SETUP.",
     )
 )
 if max(map(len, SHEET_NOTES.splitlines())) > NOTE_LINE_CHARS:
@@ -900,6 +958,7 @@ CALLOUTS_BELOW: dict[str, str] = {
     "SeatDia": SEAT_NOTE_FLAG,
     "KeyseatWidth": SEAT_NOTE_FLAG,
     "KeyseatS": SEAT_NOTE_FLAG,
+    "WitnessFlatAcross": FLAT_NOTE_FLAG,
     "PilotDia": f"CLEARS {_COLLAR_SHORT}",
     "TailCentreDia": (
         f"CENTRE HOLE\nHOLDS WALL {inch_text(TAIL_CENTRE_WALL_TEXT * INCH, 3)} MIN"

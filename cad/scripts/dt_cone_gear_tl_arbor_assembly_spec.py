@@ -21,8 +21,10 @@ import textwrap
 
 import _config
 import cone_land_key
+import dt_cone_gear_spec as cone
 import dt_cone_gear_tl_arbor_collar_spec as collar
 import dt_cone_gear_tl_arbor_key_spec as key
+import dt_cone_gear_tl_index_plate_spec as index_plate
 import dt_cone_gear_tl_keyed_arbor_spec as arbor
 import dt_cone_gear_tl_vn_arbor_nut_spec as nut
 import dt_crank_drive_gear_spec as crank
@@ -179,13 +181,8 @@ def blank_collar(tag: str) -> str:
 # Machine setup (machining-dfm.md): involute cutter runs on a stub arbor in the
 # PM-30MV vertical spindle (horizontal cutter plane); BS-0 axis lies along the
 # table (tilted 12 deg vertically for 64T). Cutter enters on the operator side
-# (AT THE CUTTER; machinist review farm 20261114T203106731Z). Angles below are
-# in the head's transverse plane: 0 at the cutter, 90 straight up.
-CUTTER_SIDE_DEG = 0.0
-POINTING_DEG: dict[str, float] = {
-    "AT THE CUTTER": CUTTER_SIDE_DEG,
-    "AWAY FROM THE CUTTER": CUTTER_SIDE_DEG + 180.0,
-}
+# at the head's axis height (machinist review farm 20261114T203106731Z), so
+# item 1's flat faces it standing upright.
 
 # Workholding: BS-0 3-jaw grips item 1's Ø.61 grip, its shoulder clear of the jaws, throughout
 # clocking and blank mounting (Codjiflo P2 #2664: mounting between centers
@@ -195,19 +192,63 @@ POINTING_DEG: dict[str, float] = {
 CONE_NUMBER = str(_config.parts("dt-cone-gear")["number"])
 
 # Key clocking (before mounting the blank, since every blank covers the key;
-# Codjiflo P1 #2664). With the key roughly level away from the cutter, zero a
-# spindle test indicator on its upper side face at radius r, rotate the dividing
-# head 180 deg (20 crank turns), cross over in Y and return to the same Z DRO
-# reading on the opposite side face. An angular error e gives 2*r*sin(e)
-# independent of key width (or 2*r*sin(e)/cos(12 deg) on the raised 64T head
-# since X is fixed). Halving the reading levels the key; if pointing away, a
-# 180-deg turn brings it toward the cutter (Codjiflo P1 #2664). Lock the head
-# spindle while mounting blank, collar, and nut, then unlock to index.
-KEY_SIDE_READING = 0.001 * INCH
-KEY_SIDE_LEVER_MIN = arbor.KEYSEAT_EDGE_DEPTH_MIN + arbor.KEYSEAT_FLOOR_MAX
-KEY_CLOCK_FROM_READING_DEG = math.degrees(KEY_SIDE_READING / (2.0 * KEY_SIDE_LEVER_MIN))
+# Codjiflo P1 #2664), on item 1's witness flat (owner ruling A2, 2026-11-30):
+# the keyseat's setup mills the flat square to the keyseat, and the keyseat is
+# cut to the key, so the flat carries the key's clock to within the key's
+# centring in that cut. The flat stands upright facing the cutter (so the key
+# points at it); a spindle test indicator zeroed FLAT_SWEEP_SPAN / 2 above the
+# flat's middle (the head's axis height) and run FLAT_SWEEP_SPAN down by Z
+# reads span * tan(e) for a lean e. Turning the head moves the lower point by
+# half that (the sweep is centred on the axis), so halving the reading levels
+# the flat. The reading is the owned 0.001 mm lever indicator's (7-8
+# graduations; owner, 2026-11-30). Lock the head spindle while mounting blank,
+# collar, and nut, then unlock to index.
+FLAT_SWEEP_READING = 0.0003 * INCH
+FLAT_SWEEP_SPAN = arbor.WITNESS_FLAT_SWEEP
+KEY_CLOCK_FROM_FLAT_DEG = math.degrees(math.atan(FLAT_SWEEP_READING / FLAT_SWEEP_SPAN))
+KEY_CLOCK_FROM_CENTRING_DEG = math.degrees(
+    arbor.KEY_CLEARANCE_MM[1] / 2.0 / (arbor.BORE_MIN_MM / 2.0)
+)
+KEY_CLOCK_FROM_READING_DEG = KEY_CLOCK_FROM_FLAT_DEG + KEY_CLOCK_FROM_CENTRING_DEG
 if KEY_CLOCK_FROM_READING_DEG >= arbor.KEY_SETTING_ALLOWANCE_DEG / 2.0:
-    raise AssertionError("the key's side-face reading spends half the clock allowance")
+    raise AssertionError("the key's setting spends over half the clock allowance")
+
+# The whole keyway-to-tooth clock of each cut cone gear (error_budget
+# cone_flat_clock, the title block's angle), every term at its worst and summed:
+# - the blank turning on the key by half its keyway's side clearance
+#   (arbor.KEY_CLOCK_PLAY_DEG);
+# - the key's setting above (the flat's reading and the key's centring);
+# - the first index's pin and hole error at the gear, the drilled plate
+#   MHA-DT-03-TL-01's worst (index_plate.INDEX_ERROR_GEAR_DEG), which bounds
+#   the head's stock plates too;
+# - the blank's centre floating in the seat's play: an offset c across the key
+#   moves the cut tooth against the keyway by c * (1/r_bore - 1/r_pitch), the
+#   play's share at the keyway taken above;
+# - the cutter's centre plane off the head's axis by CUTTER_CENTRING (the
+#   gear travelers' touch-off, #3941), e / r_pitch at the tooth.
+CUTTER_CENTRING = 0.0005 * INCH
+INDEX_CLOCK_DEG = max(index_plate.INDEX_ERROR_GEAR_DEG.values())
+SEAT_FLOAT = arbor.SEAT_CLEARANCE_MM[1] / 2.0
+
+
+def cone_clock_stack_deg(teeth: int) -> float:
+    """One cut cone gear's keyway-to-tooth clock at its worst, degrees."""
+    pitch_radius = teeth / cone.DIAMETRAL_PITCH * INCH / 2.0
+    bore_radius = arbor.BORE_MIN_MM / 2.0
+    return (
+        arbor.KEY_CLOCK_PLAY_DEG
+        + KEY_CLOCK_FROM_READING_DEG
+        + INDEX_CLOCK_DEG
+        + math.degrees(SEAT_FLOAT * (1.0 / bore_radius - 1.0 / pitch_radius))
+        + math.degrees(CUTTER_CENTRING / pitch_radius)
+    )
+
+
+CONE_CLOCK_STACK_DEG: dict[int, float] = {
+    teeth: cone_clock_stack_deg(teeth) for teeth in cone.KEYED_TEETH
+}
+if max(CONE_CLOCK_STACK_DEG.values()) > arbor.KEY_CLOCK_TOLERANCE_DEG:
+    raise AssertionError("a cut cone gear's keyway clock stack exceeds its angle")
 
 # Phantom blank shown in views (rule 22): 64T blank seated on item 1's shoulder
 # under item 2 (matching MHA-DT-03-TL-00). Chamfered bore face goes toward
@@ -276,10 +317,9 @@ SETUP_TABLE_ROWS: tuple[tuple[str, ...], ...] = tuple(
 # Surfaces are named by features shown on the views (machinist review farm
 # 20261113T171903293Z).
 _K, _A, _N = (BOM_ITEMS[s] for s in (KEY, ARBOR, NUT))
-_READING = arbor.inch_text(KEY_SIDE_READING, 3)
-_AWAY = "AWAY FROM THE CUTTER"
-if _AWAY not in POINTING_DEG:
-    raise AssertionError("the steps' pointing words are not a declared direction")
+_READING = arbor.inch_text(FLAT_SWEEP_READING, 4)
+_FLAT_ABOVE = arbor.inch_text(FLAT_SWEEP_SPAN / 2.0, 3)
+_FLAT_RUN = arbor.inch_text(FLAT_SWEEP_SPAN, 3)
 # Over the key and the seat: the keyseat's S at its top limit plus the key
 # stock's top, both seated on the floor; the reading's .001 grid rounds down.
 OVER_KEY_MAX = (
@@ -320,11 +360,11 @@ NUT_PRELOAD_STRESS_PSI = (
 if NUT_PRELOAD_STRESS_PSI > 0.6 * YIELD_1018_CD_PSI:
     raise AssertionError("the nut's torque loads the thread relief past 60% of yield")
 _TORQUE_TEXT = f"{NUT_TORQUE_IN_LB} IN-LB"
-# Indicator tramming touches the key's two side faces directly because the
-# cutter center plane cannot be probed (machinist review farm
-# 20261113T204539922Z). Steps name DIVIDING HEAD (BS-0, machines.toml) and MILL
-# SPINDLE explicitly to avoid ambiguity (rule 26; machinist review round 1 farm
-# 20261125T180203935Z).
+# The indicator reads item 1's witness flat, not the key: the key's side
+# faces are too small to sweep, and the cutter's centre plane cannot be probed
+# (machinist review farm 20261113T204539922Z). Steps name DIVIDING HEAD (BS-0,
+# machines.toml) and MILL SPINDLE explicitly to avoid ambiguity (rule 26;
+# machinist review round 1 farm 20261125T180203935Z).
 _GRIP_TEXT = "Ø" + arbor.inch_text(arbor.GRIP_DIA, 2)
 _NECK_TEXT = "Ø" + arbor.inch_text(arbor.STANDOFF_DIA, 2)
 _PILOT_TEXT = "Ø" + arbor.inch_text(arbor.PILOT_DIA, 3)
@@ -355,24 +395,20 @@ _FITTING += (
 CRANK_GATE_STEP = len(_FITTING) + 1
 _FITTING += (
     "",  # the gate's text cites the lock step, numbered below
-    f"TURN THE DIVIDING HEAD UNTIL ITEM {_K} POINTS {_AWAY}, ROUGHLY LEVEL.",
-    f"ZERO A TEST INDICATOR, HELD IN THE MILL SPINDLE, ON ITEM {_K}'S UPPER SIDE "
-    "FACE.",
+    f"TURN THE DIVIDING HEAD UNTIL ITEM {_A}'S FLAT FACES THE CUTTER, ROUGHLY "
+    "UPRIGHT.",
+    f"ZERO A TEST INDICATOR, HELD IN THE MILL SPINDLE, ON THE FLAT {_FLAT_ABOVE} "
+    "ABOVE ITS MIDDLE.",
 )
 ZERO_STEP = len(_FITTING)
-DRO_STEP = ZERO_STEP + 1
 _SETTING: tuple[str, ...] = (
-    "NOTE THE Z DRO READING.",
-    "TURN THE DIVIDING HEAD 180°.",
-    f"CARRY THE INDICATOR OVER ITEM {_A} TO ITEM {_K}'S UPPER SIDE FACE BY Y AND "
-    f"Z ONLY, BACK AT THE STEP {DRO_STEP} Z DRO READING.",
+    f"MOVE THE INDICATOR {_FLAT_RUN} DOWN THE FLAT BY Z ONLY.",
     f"CHECK: THE INDICATOR READS ZERO WITHIN {_READING}.",
 )
 CHECK_STEP = ZERO_STEP + len(_SETTING)
 _SETTING += (
     f"IF STEP {CHECK_STEP} FAILS, TURN THE DIVIDING HEAD UNTIL THE INDICATOR READS "
     f"HALF ITS STEP {CHECK_STEP} READING AND REPEAT FROM STEP {ZERO_STEP}.",
-    f"IF ITEM {_K} POINTS {_AWAY}, TURN THE DIVIDING HEAD 180°.",
 )
 LOCK_STEP = ZERO_STEP + len(_SETTING) + 1
 _SETTING += (
@@ -383,10 +419,17 @@ _SETTING += (
     f"FOR AN {CONE_NUMBER} BLANK, RUN THE TAILSTOCK CENTRE INTO ITEM {_A}'S "
     "THREADED-END CENTRE HOLE, LIGHT CONTACT.",
     "CHECK: THE BLANK DOES NOT TURN OR SLIDE BY HAND.",
+)
+RECHECK_STEP = ZERO_STEP + len(_SETTING) + 1
+_SETTING += (
+    f"FOR AN {CONE_NUMBER} BLANK, CHECK: STEPS {ZERO_STEP} AND {ZERO_STEP + 1} "
+    f"REPEATED, THE INDICATOR READS ZERO WITHIN {_READING}.",
+    f"IF STEP {RECHECK_STEP} FAILS, LOOSEN ITEM {_N}, UNLOCK THE DIVIDING HEAD'S "
+    f"SPINDLE AND REPEAT FROM STEP {ZERO_STEP}.",
     "UNLOCK THE DIVIDING HEAD'S SPINDLE.",
     "TURN THE DIVIDING HEAD BY THE BLANK'S FIRST INDEX (SETUP TABLE).",
 )
-# The 64T is not clocked (setup table): it skips the key's level.
+# The 64T is not clocked (setup table): it skips the flat's level.
 _FITTING = (
     *_FITTING[: CRANK_GATE_STEP - 1],
     f"FOR AN {SHOWN_BLANK.number} BLANK, GO TO STEP {LOCK_STEP}.",

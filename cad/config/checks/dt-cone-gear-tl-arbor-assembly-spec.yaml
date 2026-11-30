@@ -1,7 +1,8 @@
 # The keyed arbor kit's fitting checks (tolerance-policy.md, "Checks in spec
 # modules and tests"; cad/scripts/check_register.py). Entered with the
 # two-model tooling panel 2026-11-30 (Fable, Gemini): the seat's runout in
-# the head and the nut's torque.
+# the head and the nut's torque; owner rulings 2026-11-30 (A2, the reading
+# route): the key's setting on the witness flat and the whole keyway clock.
 checks:
   - id: C-01
     check: "SEAT_RUNOUT_READING"
@@ -14,4 +15,16 @@ checks:
     kind: thread
     reason: "the nut's torque necks the thread relief"
     source: "nut factor .2 dry unplated (Shigley, Table 8-15); AISI 1018 cold drawn yield 53.7 ksi (MatWeb); 60% of yield over the relief's Ø.17 least section"
+    basis: worst_case
+  - id: C-03
+    check: "KEY_CLOCK_FROM_READING_DEG"
+    kind: trace
+    reason: "the key's setting spends past its keyway clock share"
+    source: "owner rulings 2026-11-30 (A2, the reading route): the witness flat's .0003 over .250 (0.069 deg) plus the key's centring in a keyseat cut to it, half of .0005 at the least bore radius (0.076 deg), 0.145 of the 0.195 deg half setting allowance (arbor.KEY_SETTING_ALLOWANCE_DEG)"
+    basis: worst_case
+  - id: C-04
+    check: "CONE_CLOCK_STACK_DEG"
+    kind: trace
+    reason: "a cut gear's keyway clock passes the title block's angle"
+    source: "error_budget.yaml cone_flat_clock 1.0 deg: the blank's play on the key, the key's setting, MHA-DT-03-TL-01's index error, the blank's centre floating in the seat's .0013 play and the cutter's .0005 centring (#3941), summed per keyed cone gear: 0.940 (T030) to 0.961 (T120) deg"
     basis: worst_case
