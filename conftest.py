@@ -569,14 +569,11 @@ def _solidworks_autostart_off(monkeypatch):
     ``dodo._sw_ensure_once`` or ``dodo._exec_com`` without patching them would
     otherwise try to start or recover SolidWorks. A test that exercises that
     logic sets the variable itself and patches the lifecycle calls it reaches.
-    Likewise no test inherits the local-seat opt-in (``HARMONIC_LOCAL_SEAT``,
-    which ``build.py --local-seat`` writes straight into the environment); a
-    test of the real ``dodo._com_seat`` sets it.
+    Likewise no test inherits the local-seat opt-in (``HARMONIC_LOCAL_SEAT``);
+    a test of the real ``dodo._com_seat`` sets it.
     """
     monkeypatch.setenv("HARMONIC_SW_AUTOSTART", "0")
-    # setenv first so teardown restores "unset" even after build.py wrote it.
-    monkeypatch.setenv("HARMONIC_LOCAL_SEAT", "0")
-    monkeypatch.delenv("HARMONIC_LOCAL_SEAT")
+    monkeypatch.delenv("HARMONIC_LOCAL_SEAT", raising=False)
 
 
 @pytest.fixture(autouse=True)

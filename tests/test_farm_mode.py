@@ -523,15 +523,14 @@ def test_build_py_opts_in_to_the_local_seat_only_when_asked(
     monkeypatch, wrapper_args, opted_in
 ):
     """#3946: dodo's ``_com_seat`` refuses this machine's SolidWorks seat unless
-    ``HARMONIC_LOCAL_SEAT=1``; ``build.py`` sets it only for ``--local-seat``."""
-    # setenv first so teardown removes the value build.py writes directly.
-    monkeypatch.setenv("HARMONIC_LOCAL_SEAT", "0")
-    monkeypatch.delenv("HARMONIC_LOCAL_SEAT")
+    ``HARMONIC_LOCAL_SEAT=1``; ``build.py`` sets it only for ``--local-seat``,
+    and only while doit runs."""
     seen, executed = _install_real_doit(monkeypatch)
 
     assert build.main([*wrapper_args, "part:x"]) == 0
     assert seen == [["part:x"]]
     assert [record["HARMONIC_LOCAL_SEAT"] for record in executed] == [opted_in]
+    assert "HARMONIC_LOCAL_SEAT" not in os.environ
 
 
 def test_default_build_target_carries_the_verify_gates_under_every_executor(

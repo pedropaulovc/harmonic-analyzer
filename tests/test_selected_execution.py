@@ -522,9 +522,6 @@ def test_internal_invocation_rejects_dependency_bypasses_and_other_selection(arg
 @pytest.mark.parametrize("force", [False, True])
 def test_build_cli_uses_selected_loader_without_full_fallback(case, monkeypatch, force, capsys):
     monkeypatch.setattr(build, "REPO_ROOT", case.workspace)
-    # setenv first so teardown removes the value build.py writes directly.
-    monkeypatch.setenv("HARMONIC_LOCAL_SEAT", "0")
-    monkeypatch.delenv("HARMONIC_LOCAL_SEAT")
     def forbidden_full_loader(*args, **kwargs):
         pytest.fail("ordinary full task loader must never be called")
     monkeypatch.setattr(selected.loader, "load_tasks", forbidden_full_loader)
@@ -539,6 +536,7 @@ def test_build_cli_uses_selected_loader_without_full_fallback(case, monkeypatch,
     # A farm worker's leaf runs on the pool's seat: the local-seat opt-in (#3946)
     # is the farm-execution mode's own, not the worker's environment's.
     assert case.local_seat == "1"
+    assert "HARMONIC_LOCAL_SEAT" not in os.environ
     assert '"phase":"build_import"' in capsys.readouterr().out
 
 

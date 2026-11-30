@@ -2770,11 +2770,18 @@ def _close_sw_documents() -> None:
     A live or recently-failed build session holds .SLDASM/.png paths open on
     Windows, so a bare unlink/rmtree raises PermissionError. Swallows everything
     (no SolidWorks running, COM unavailable, ...) -- this is only a lock-release
-    nudge before a retry."""
+    nudge before a retry. Like every other use of this machine's seat it needs
+    the local-seat opt-in (``HARMONIC_LOCAL_SEAT=1``), and it only attaches to a
+    running SolidWorks: a ``clean`` never launches one."""
+    if not _local_seat_opted_in():
+        return
     try:
         sys.path.insert(0, str(SCRIPTS_DIR))
+        from solidworks_mcp.adapters import sw_recovery
         from solidworks_mcp.adapters.pywin32_adapter import PyWin32Adapter
 
+        if not sw_recovery.pids_of_image(sw_recovery.SW_MAIN_PROCESS):
+            return
         adapter = PyWin32Adapter({})
 
         adapter.connect()

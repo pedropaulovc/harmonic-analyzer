@@ -2350,12 +2350,12 @@ def test_restore_only_executor_refuses_the_seat_before_locking(tmp_path, monkeyp
     assert not (tmp_path / "seat.lock").exists()
 
 
-def _local_part_build(tmp_path, monkeypatch, dodo, restores):
+def _local_part_build(tmp_path, monkeypatch, dodo, restores, calls):
     """Drive ``_cached_part_action`` through the REAL seat lock, autostart and
     ``_exec_com``, with every SolidWorks-reaching call faked to a recorder: the
     lifecycle (``ensure_ready``/``force_recover``/``is_connected``), the memory
-    preflight and the COM subprocess runner. Returns the recorded calls."""
-    calls: list[str] = []
+    preflight and the COM subprocess runner. Records into the caller's
+    ``calls``, so calls made before a raise are still seen."""
     script = tmp_path / "build_pn_pen_rod.py"
     script.write_text("", encoding="utf-8")
     outcomes = iter(restores)
@@ -2381,7 +2381,6 @@ def _local_part_build(tmp_path, monkeypatch, dodo, restores):
         dodo, "_run_subprocess", lambda cmd, *_a, **_kw: calls.append("com") or 0
     )
     dodo._cached_part_action("pn_pen_rod", script)
-    return calls
 
 
 def test_local_com_leaf_refuses_the_seat_without_the_opt_in(tmp_path, monkeypatch):
@@ -2395,11 +2394,12 @@ def test_local_com_leaf_refuses_the_seat_without_the_opt_in(tmp_path, monkeypatc
     monkeypatch.delenv("HARMONIC_LOCAL_SEAT", raising=False)
     dodo = _load_dodo()
 
-    assert _local_part_build(tmp_path, monkeypatch, dodo, [True]) == []
-
     calls: list[str] = []
+    _local_part_build(tmp_path, monkeypatch, dodo, [True], calls)
+    assert calls == []
+
     with pytest.raises(RuntimeError) as refused:
-        calls = _local_part_build(tmp_path, monkeypatch, dodo, [False])
+        _local_part_build(tmp_path, monkeypatch, dodo, [False], calls)
     message = str(refused.value)
     assert message.startswith(f"{dodo.LOCAL_SEAT_REFUSED} part:pn_pen_rod:")
     assert "uv run --frozen python farm_build.py run part:pn_pen_rod " in message
@@ -2428,7 +2428,8 @@ def test_local_com_leaf_builds_on_the_seat_with_the_opt_in(tmp_path, monkeypatch
     monkeypatch.setenv("HARMONIC_SW_AUTOSTART", "1")
     monkeypatch.setenv("HARMONIC_LOCAL_SEAT", "1")
     dodo = _load_dodo()
-    calls = _local_part_build(tmp_path, monkeypatch, dodo, [False, False])
+    calls: list[str] = []
+    _local_part_build(tmp_path, monkeypatch, dodo, [False, False], calls)
     assert calls == ["ensure_ready", "preflight", "com", "store"]
     assert not dodo._COM_LOCK.is_locked
 
@@ -2443,8 +2444,46 @@ def test_farm_worker_leaf_builds_on_the_pools_seat(tmp_path, monkeypatch):
     monkeypatch.setenv("HARMONIC_SW_AUTOSTART", "0")
     monkeypatch.setenv("HARMONIC_LOCAL_SEAT", "1")
     dodo = _load_dodo()
-    calls = _local_part_build(tmp_path, monkeypatch, dodo, [False, False])
+    calls: list[str] = []
+    _local_part_build(tmp_path, monkeypatch, dodo, [False, False], calls)
     assert calls == ["com", "store"]
+
+
+@pytest.mark.parametrize(
+    ("opted_in", "running", "expected"),
+    [(False, True, []), (True, False, []), (True, True, ["connect", "close_all"])],
+)
+def test_clean_lock_release_needs_the_opt_in_and_a_running_seat(
+    monkeypatch, opted_in, running, expected
+):
+    """``doit clean``'s lock-release nudge (``_close_sw_documents``) touches no
+    SolidWorks without the local-seat opt-in, and with it only attaches to a
+    running one: a clean never launches SolidWorks."""
+    from solidworks_mcp.adapters import pywin32_adapter, sw_recovery
+
+    calls: list[str] = []
+
+    class FakeAdapter:
+        def __init__(self, _config):
+            self.swApp = SimpleNamespace(
+                CloseAllDocuments=lambda _save: calls.append("close_all")
+            )
+
+        def connect(self):
+            calls.append("connect")
+
+        def _attempt(self, action, default):
+            return action()
+
+    monkeypatch.setattr(pywin32_adapter, "PyWin32Adapter", FakeAdapter)
+    monkeypatch.setattr(
+        sw_recovery, "pids_of_image", lambda _image: {4242} if running else set()
+    )
+    if opted_in:
+        monkeypatch.setenv("HARMONIC_LOCAL_SEAT", "1")
+    dodo = _load_dodo()
+    dodo._close_sw_documents()
+    assert calls == expected
 
 
 def test_com_seat_wait_gets_its_own_top_level_span(tmp_path, monkeypatch):

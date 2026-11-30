@@ -174,10 +174,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     # dodo reads the executor while loading the graph; this entry point is
     # always local, whatever an inherited HARMONIC_EXECUTOR says.
     os.environ["HARMONIC_EXECUTOR"] = "local"
-    # dodo's _com_seat refuses this machine's SolidWorks seat without the
-    # opt-in. A farm worker's leaf (selected mode) runs on the pool's own seat.
-    if options.local_seat or selected_mode:
-        os.environ["HARMONIC_LOCAL_SEAT"] = "1"
 
     if selected_mode:
         try:
@@ -207,17 +203,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     if refusal:
         print(f"release: {refusal}", file=sys.stderr)
         return 2
-    previous_refresh = os.environ.get("HARMONIC_CACHE_REFRESH")
+    overrides = {}
     if refresh_request is not None:
-        os.environ["HARMONIC_CACHE_REFRESH"] = refresh_request
+        overrides["HARMONIC_CACHE_REFRESH"] = refresh_request
+    # dodo's _com_seat refuses this machine's SolidWorks seat without the
+    # opt-in. A farm worker's leaf (selected mode) runs on the pool's own seat.
+    if options.local_seat or selected_mode:
+        overrides["HARMONIC_LOCAL_SEAT"] = "1"
+    previous = {name: os.environ.get(name) for name in overrides}
+    os.environ.update(overrides)
     try:
         return doit.run(doit_args)
     finally:
-        if refresh_request is not None:
-            if previous_refresh is None:
-                os.environ.pop("HARMONIC_CACHE_REFRESH", None)
+        for name, value in previous.items():
+            if value is None:
+                os.environ.pop(name, None)
             else:
-                os.environ["HARMONIC_CACHE_REFRESH"] = previous_refresh
+                os.environ[name] = value
 
 
 def _release_refusal(
