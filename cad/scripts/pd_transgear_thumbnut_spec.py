@@ -217,8 +217,9 @@ def _deviations(model: float, places: int) -> tuple[float, float]:
 
 _HEAD_LO, _ = _deviations(HEAD_DIA, HEAD_DIA_PLACES)
 _HEAD_REAR_LO, _HEAD_REAR_HI = _deviations(HEAD_REAR_Y, HEAD_REAR_Y_PLACES)
-_WAIST_LO, _ = _deviations(WAIST_DIA, WAIST_DIA_PLACES)
-_SEAT_LO, _ = _deviations(SEAT_DIA, SEAT_DIA_PLACES)
+_WAIST_LO, _WAIST_HI = _deviations(WAIST_DIA, WAIST_DIA_PLACES)
+_SEAT_LO, _SEAT_HI = _deviations(SEAT_DIA, SEAT_DIA_PLACES)
+_NECK_RADIUS_LO, _NECK_RADIUS_HI = _deviations(NECK_RADIUS, NECK_RADIUS_PLACES)
 _DISH_LO, _ = _deviations(DISH_DIA, DISH_DIA_PLACES)
 _DISH_FLOOR_LO, _DISH_FLOOR_HI = _deviations(DISH_FLOOR_DIA, DISH_FLOOR_DIA_PLACES)
 _DISH_DEPTH_LO, _DISH_DEPTH_HI = _deviations(DISH_DEPTH, DISH_DEPTH_PLACES)
@@ -292,22 +293,15 @@ def neck_arc_corner(
 # The printed seat Ø, waist Ø and radius fix the arc; at every printed corner
 # its waist stays between the seat face and the cap's rear face and the arc
 # meets that face over the waist and under the knurl's root.
-_SEAT_BAND = _deviations(SEAT_DIA, SEAT_DIA_PLACES)
-_WAIST_BAND = _deviations(WAIST_DIA, WAIST_DIA_PLACES)
-_RADIUS_BAND = _deviations(NECK_RADIUS, NECK_RADIUS_PLACES)
-_HEAD_REAR_BAND = (_HEAD_REAR_LO, _HEAD_REAR_HI)
 NECK_ARC_CORNERS = [
-    (
-        head_rear + HEAD_REAR_Y,
-        *neck_arc_corner(seat + SEAT_DIA, waist + WAIST_DIA, radius + NECK_RADIUS, head_rear + HEAD_REAR_Y),
-    )
-    for seat in _SEAT_BAND
-    for waist in _WAIST_BAND
-    for radius in _RADIUS_BAND
-    for head_rear in _HEAD_REAR_BAND
+    (cap_face, *neck_arc_corner(seat, waist, radius, cap_face))
+    for seat in (SEAT_DIA + _SEAT_LO, SEAT_DIA + _SEAT_HI)
+    for waist in (WAIST_DIA + _WAIST_LO, WAIST_DIA + _WAIST_HI)
+    for radius in (NECK_RADIUS + _NECK_RADIUS_LO, NECK_RADIUS + _NECK_RADIUS_HI)
+    for cap_face in (HEAD_REAR_Y + _HEAD_REAR_LO, HEAD_REAR_Y + _HEAD_REAR_HI)
 ]
 for _cap_face, _station, _top_dia in NECK_ARC_CORNERS:
-    if not (0.0 < _station < _cap_face and WAIST_DIA + _WAIST_BAND[1] < _top_dia < KNURL_ROOT_DIA):
+    if not (0.0 < _station < _cap_face and WAIST_DIA + _WAIST_HI < _top_dia < KNURL_ROOT_DIA):
         raise AssertionError(
             f"MHA-PD-13 neck arc at a printed corner: waist at {_station:.3f} of "
             f"{_cap_face:.3f}, Ø{_top_dia:.3f} under the cap"
