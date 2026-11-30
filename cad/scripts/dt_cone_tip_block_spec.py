@@ -549,7 +549,7 @@ FOOT_BORE_DIA = blind_cut_dia_mm(FOOT_BORE_SPEC)
 # #2697's .XX for it alone): at .XX the cone tip bushing's worst-case air to
 # G19 falls under a shop reading (0.008 mm) once the screw floats take the
 # thread class minimum, and the dowel's +X-face web under the .080 target
-# (.076); at .XXX they are 0.036 mm and .0812 (necessity register N-01).
+# (.076); at .XXX they are 0.036 mm and .0812 (necessity register N-02).
 FOOT_TAP_OFFSET_X = -1.016  # -.04
 FOOT_TAP_X = BLOCK_X / 2.0 + FOOT_TAP_OFFSET_X
 FOOT_TAP_Z = BLOCK_Z / 2.0
@@ -739,9 +739,11 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 # note 2), the slit width (the drill-to-slot point reaches past the far jaw's
 # tap drill at .X), the pinch-hole height (the top ligament closes at 1.92 at
 # .X if 46.95 prints 47.0) and the pinch hole's .22 station from the north
-# face, the passage centre .34 and the tap's .30 across the block (#2697:
-# the post's turn on its screws takes up the tip's lateral error with room)
-# and .22 along it (#2726: the 3/4 end screw's embed stack closes at .XX).
+# face, the passage centre .34 across the block (#2697: the post's turn on
+# its screws takes up the tip's lateral error with room) and the tap's .22
+# along it (#2726: the 3/4 end screw's embed stack closes at .XX).  .XXX: the
+# tap's .300 across the block (owner ruling 2026-11-29 (Pedro), necessity
+# register N-02).
 # The dowel's station is a reference.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "BlockProfile": {"Width": BLOCK_WIDTH_PLACES, "Depth": BLOCK_DEPTH_PLACES},
