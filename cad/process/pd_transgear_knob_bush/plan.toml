@@ -269,7 +269,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The bar pulled out: 3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts. The bar stays in the jaws from Op 50 to Op 200: the press diameter, the shoulder and the B hole share this chucking."
 datum = "Z0 (carriage DRO): the bar end faced in Op 50, the bush's rear face. The shoulder (datum A) is at Z{{cad.step_far_out_far_z_mm:in.3dot}}, the hub face {{cad.length_in:.3dot}} in."
-diagram = { file = "diagrams/bar.svg", alt = "To scale: the 5/8 in bar in the 3-jaw, {{cad.stickout_in:.2dot}} out, rear end out; the AR tool facing the rear face to Z0; hatched, the rest of the setup's removal: the hub and the press diameter back to the shoulder, the B hole and the parting kerf." }
+diagram = { file = "diagrams/bar.svg", alt = "To scale: the 5/8 in bar in the 3-jaw, {{cad.stickout_in:.2dot}} out, rear end out; the AR tool facing the rear face to Z0; hatched, the face it takes off. The hub, the press diameter, the B hole and the part-off come later." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
 

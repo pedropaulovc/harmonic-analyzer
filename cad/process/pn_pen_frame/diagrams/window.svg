@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 480" width="820" height="480" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, both views to scale at 5 px/mm from the blank's width (1.000, 25.4 mm, pn-pen-frame-04-width's last level). 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (an arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out to a break line (half_mill_projection_min_mm 25.4 is a least stick-out; the collet is not drawn). The cutter on pn-pen-frame-06-window's middle face pass, Y-19.045, at the depth Z7.874 (.310), over the blank, the same place in both views. Hatched in the plan: the window the 1/8 in end mill cuts next (its own picture), X3.302-22.098, Y-6.096 to -34.036 (window_right_mm, window_near_mm, window_far_mm, the side rails .13). Stacks: 1 in + 1/2 in parallels (riser_height_mm 38.1). The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
+  <!-- Hand picture, both views to scale at 5 px/mm from the blank's width (1.000, 25.4 mm, pn-pen-frame-04-width's last level). 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), its square end drawn as the near half of its end face (an arc 12 % of its diameter deep, its lowest point the true end), drawn 1 in out to a break line (half_mill_projection_min_mm 25.4 is a least stick-out; the collet is not drawn). The cutter on pn-pen-frame-06-window's middle face pass, Y-19.045, at the depth Z7.874 (.310), over the blank, the same place in both views. The window the 1/8 in end mill cuts later in the file (its own picture, window-mill.svg) is not drawn. Stacks: 1 in + 1/2 in parallels (riser_height_mm 38.1). The vise jaws' thickness and the parallels' length are not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm). -->
   <rect class="paper" x="0" y="0" width="820" height="480"/>
   <text class="title" x="20" y="24">pn-pen-frame-06-window: the front face to the depth (the setup's first cut), to scale (5 px/mm)</text>
   <path class="clamp" d="M50 114L297 114L300 118L297 122L300 126L297 130L50 130Z"/>
@@ -9,7 +9,6 @@
   <path class="fixture-support" d="M65 130L282 130L285 133.97L282 137.94L285 141.91L282 145.88L65 145.88Z"/>
   <path class="fixture-support" d="M65 314.78L282 314.78L285 318.75L282 322.72L285 326.69L282 330.66L65 330.66Z"/>
   <rect class="part-kept" x="110" y="130" width="127" height="200.66"/>
-  <rect class="part-removed" x="126.51" y="160.48" width="93.98" height="139.7"/>
   <circle class="cutter" cx="173" cy="225.23" r="31.75"/>
   <text class="title" x="100" y="78">Plan, fixed jaw at the top</text>
   <line class="datum" x1="110" y1="104" x2="110" y2="144"/>
@@ -32,7 +31,7 @@
   <line class="arrow" x1="80" y1="265.23" x2="250" y2="265.23"/>
   <text class="title" x="440" y="52">Across the jaws (fixed jaw at the right)</text>
   <text class="label" x="40" y="390">BK down, T to the fixed jaw, L to the LEFT; vise snug.</text>
-  <text class="label" x="40" y="406">Face to the depth {{cad.back_face_depth_min_in:.3dot}}-{{cad.back_face_depth_max_in:.3dot}} in one level; hatched:</text>
-  <text class="label" x="40" y="422">the window, cut next with the 1/8 in end mill.</text>
+  <text class="label" x="40" y="406">Face to the depth {{cad.back_face_depth_min_in:.3dot}}-{{cad.back_face_depth_max_in:.3dot}} in one level.</text>
+  <text class="label" x="40" y="422">The window: the 1/8 in end mill's own picture.</text>
   <text class="label" x="450" y="472">1 in + 1/2 in parallels stacked, under each end</text>
 </svg>

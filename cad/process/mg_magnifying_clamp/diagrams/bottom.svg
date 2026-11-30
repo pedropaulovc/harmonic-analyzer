@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, looking along the jaws, to scale at 150 px/in. Sources: the 1/2 in hex across its gripped flats .500 (cad.af_mm; 75 px), the sawn BOTTOM end up 1.30 above the parallels (cad.blank_length_max_mm, the holding's most; 195 px), faced to 1.28 (process.upright_top_max_mm 32.512), the lower .77 in the jaws (process.upright_grip_mm 19.5453; 115.4 px); two 1 in parallels (process.parallel_height_mm 25.4; 150 px), 1/8 thick (the holding; 18.75 px), one against each jaw, part on both. Hatched: the .020 (process.bottom_skim_mm 0.508) mg-magnifying-clamp-01-bottom faces off the high point, to Z0. The 1/2 in end mill (Ø.500, 75 px) on the first of its two passes, centred over the blank's right flat edge; its square end drawn as the near half of its end face (an arc 12 % of its diameter deep, its lowest point the true end, on the faced level); drawn short to a break line (the collet is not drawn). The rod hole is spotted, drilled and tapped later in this setup, each in its own picture, and is not drawn. Jaws' depth and the vise body are not on record: drawn schematic. -->
+  <rect class="paper" x="0" y="0" width="760" height="430"/>
+  <text class="title" x="20" y="18">Setup 2, mg-magnifying-clamp-01-bottom T1: the 1/2 in end mill faces the bottom end (150 px/in)</text>
+  <rect class="fixture-vise" x="182.5" y="400" width="235" height="16"/>
+  <rect class="part-kept" x="262.5" y="58" width="75" height="192"/>
+  <rect class="part-removed" x="262.5" y="55" width="75" height="3"/>
+  <rect class="fixture-support" x="262.5" y="250" width="18.75" height="150"/>
+  <rect class="fixture-support" x="318.75" y="250" width="18.75" height="150"/>
+  <rect class="clamp" x="202.5" y="134.6" width="60" height="265.4"/>
+  <rect class="clamp" x="337.5" y="134.6" width="60" height="265.4"/>
+  <line class="centre-line" x1="300" y1="26" x2="300" y2="260"/>
+  <path class="cutter" d="M300 49L300 34L309.4 30L318.75 34L328.1 30L337.5 34L346.9 30L356.25 34L365.6 30L375 34L375 49A37.5 9 0 0 1 300 49Z"/>
+  <text class="datum-label" x="252" y="52" text-anchor="end">X0 Y0: hex axis</text>
+  <line class="leader" x1="418" y1="48" x2="368" y2="44"/>
+  <circle class="leader-dot" cx="368" cy="44" r="2"/>
+  <text class="label" x="420" y="44">1/2 in end mill, first of two</text>
+  <text class="label" x="420" y="60">passes: the end faced {{process.bottom_skim_mm:in.3dot}}</text>
+  <text class="label" x="420" y="76">off the high point (hatched),</text>
+  <text class="label" x="420" y="92">to Z0</text>
+  <line class="leader" x1="418" y1="126" x2="325" y2="110"/>
+  <circle class="leader-dot" cx="325" cy="110" r="2"/>
+  <text class="label" x="420" y="130">BOTTOM end up, as sawn</text>
+  <line class="leader" x1="418" y1="224" x2="380" y2="224"/>
+  <circle class="leader-dot" cx="380" cy="224" r="2"/>
+  <text class="label" x="420" y="220">jaws on the two opposite flats,</text>
+  <text class="label" x="420" y="236">the lower {{process.upright_grip_mm:in.2dot}} gripped</text>
+  <line class="leader" x1="418" y1="334" x2="328" y2="334"/>
+  <circle class="leader-dot" cx="328" cy="334" r="2"/>
+  <text class="label" x="420" y="330">1 in parallels, 1/8 thick, one</text>
+  <text class="label" x="420" y="346">against each jaw, part on both</text>
+</svg>

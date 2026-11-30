@@ -1,25 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 660" width="760" height="660" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, plan and section to scale at 3.6 px/mm from the 7.0 in blank. #15 drill Ø4.572 mm (the plan's milling_cuts cutter_dia_mm, shop drill-15), 118° point, its full diameter .020 (drill_past_mm) into the spoil plate, at X13 Y-20.895 (pn-pen-hanger-01-strap); drawn 1.00 in out (its least stick-out) to a break line, the chuck not drawn (no size on record). The #1 centre drill's spot before it is not drawn (the drill stands for it). Parallels 1 in (parallel_height_mm), the spoil plate 1/2 x 1.40 (spoil_plate_thickness_mm, spoil_plate_width_mm), jaw height 44.9453 mm (vise_jaw_height_mm); the jaws' thickness and the parallels' length are not on record: schematic. -->
+  <!-- Hand picture, plan and section to scale at 3.6 px/mm from the 7.0 in blank. #15 drill Ø4.572 mm (the plan's milling_cuts cutter_dia_mm, shop drill-15), 118° point, its full diameter .020 (drill_past_mm) into the spoil plate, at X13 Y-20.895 (pn-pen-hanger-01-strap); drawn 1.00 in out (its least stick-out) to a break line, the chuck not drawn (no size on record). The #1 centre drill's spot before it is not drawn (the drill stands for it). The strap's outline and its tabs, cut later in the same file by the 1/8 in end mill (its own picture, strap-outline.svg), are not drawn: the blank is whole. Parallels 1 in (parallel_height_mm), the spoil plate 1/2 x 1.40 (spoil_plate_thickness_mm, spoil_plate_width_mm), jaw height 44.9453 mm (vise_jaw_height_mm); the jaws' thickness and the parallels' length are not on record: schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="660"/>
   <text class="title" x="20" y="24">Setup 2 (plan view): pn-pen-hanger-01-strap, the #15 drill in the screw hole, to scale (3.6 px/mm)</text>
   <rect class="clamp" x="74.4" y="47.6" width="571.2" height="32.4"/>
   <rect class="clamp" x="74.4" y="217.2" width="571.2" height="32.4"/>
-  <rect class="part-rest" x="40.0" y="80.0" width="640.1" height="137.2"/>
-  <path class="part-kept" d="M 68.8 130.7 L 68.8 188.4 L 652.2 152.7 L 652.2 108.8 Z"/>
-  <rect class="part-rest" x="85.8" y="184.6" width="9.1" height="10.6"/>
-  <rect class="part-rest" x="175.8" y="179.1" width="9.1" height="10.6"/>
-  <rect class="part-rest" x="265.8" y="173.6" width="9.1" height="10.6"/>
-  <rect class="part-rest" x="355.8" y="168.1" width="9.1" height="10.6"/>
-  <rect class="part-rest" x="445.8" y="162.6" width="9.1" height="10.6"/>
-  <rect class="part-rest" x="535.8" y="157.1" width="9.1" height="10.6"/>
-  <rect class="part-rest" x="622.2" y="151.8" width="9.1" height="10.6"/>
-  <rect class="part-rest" x="85.8" y="122.0" width="9.1" height="10.1"/>
-  <rect class="part-rest" x="175.8" y="118.6" width="9.1" height="10.1"/>
-  <rect class="part-rest" x="265.8" y="115.3" width="9.1" height="10.1"/>
-  <rect class="part-rest" x="355.8" y="111.9" width="9.1" height="10.1"/>
-  <rect class="part-rest" x="445.8" y="108.5" width="9.1" height="10.1"/>
-  <rect class="part-rest" x="535.8" y="105.1" width="9.1" height="10.1"/>
-  <rect class="part-rest" x="622.2" y="101.9" width="9.1" height="10.1"/>
+  <rect class="part-kept" x="40.0" y="80.0" width="640.1" height="137.2"/>
   <circle class="holes" cx="86.8" cy="155.2" r="8.2"/>
   <text class="label" x="256.0" y="41.6">fixed jaw (Y0); the strap's outer edge toward it</text>
   <text class="label" x="256.0" y="265.6">moving jaw</text>
@@ -52,7 +37,7 @@
   <circle class="leader-dot" cx="372.76" cy="450.7" r="2"/>
   <text class="label-on-clamp" x="412.16" y="417.2" text-anchor="middle">fixed</text>
   <text class="label-on-clamp" x="225" y="417.2" text-anchor="middle">moving</text>
-  <text class="label" x="20" y="604">X0 the blank's left end; the strap's top end {{process.strap_start_mm:in.3dot}} in from it, its foot to the right. Tabs: the small</text>
-  <text class="label" x="20" y="620">frame-shaded bridges on both long edges (seven each), sawn off in Setup 4.</text>
+  <text class="label" x="20" y="604">X0 the blank's left end; the strap's top end {{process.strap_start_mm:in.3dot}} in from it, its foot to the right.</text>
+  <text class="label" x="20" y="620">The strap's outline and its tabs: the end mill's picture, next.</text>
   <text class="label" x="20" y="636">Spoil plate under the top end and the hole, its left end {{process.spoil_plate_start_min_mm:in.2dot}}–{{process.spoil_plate_start_max_mm:in.2dot}} inside the blank's; the foot is cut over air.</text>
 </svg>

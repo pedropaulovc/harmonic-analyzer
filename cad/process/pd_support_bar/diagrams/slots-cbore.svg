@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 560" width="780" height="560" font-family="sans-serif" font-size="13">
+  <!-- Hand picture from above, as the setup picture (slots.svg). The enlarged view to scale at 14 px/mm, the plan at 1.5 px/mm. 1/8 in end mill Ø3.175 mm (slot_cutter_dia_mm, shop endmill-carbide-3fl-1-8), drawn at pd-support-bar-04-slots' first point on slot 3's counterbore, X-407.061 Y-11.288 (cam.py's _racetrack for the counterbore: the cutter centre (slot_cbore_width_mm 8.599 - 3.175) / 2 = 2.712 mm off the slot's centre line, round the same end centres X-407.061/-404.063, Y-14.000), where it starts its ramp round the racetrack clockwise. The slot 5.055 wide (slot_width_mm), cut through first by the same cutter, drawn as a hole; the counterbore 8.599 wide drawn to size, hatched. The bar and its hold as slots.svg: END A 146.05 mm (pickup_out_mm) out past the jaws' right side, the slots about 100 mm out past their left side, in the air; the stacks and the .125 pin as there. -->
+  <rect class="paper" x="0" y="0" width="780" height="560"/>
+  <text class="title" x="20" y="24">pd-support-bar-04-slots: slot 3's counterbore, its first lap (enlarged 14 px/mm; plan 1.5 px/mm)</text>
+  <rect class="part-kept" x="60" y="50" width="280" height="280"/>
+  <path class="part-removed" d="M179.014 129.807 L220.986 129.807 A60.193 60.193 0 0 1 220.986 250.193 L179.014 250.193 A60.193 60.193 0 0 1 179.014 129.807Z"/>
+  <path class="holes" d="M179.014 154.615 L220.986 154.615 A35.385 35.385 0 0 1 220.986 225.385 L179.014 225.385 A35.385 35.385 0 0 1 179.014 154.615Z"/>
+  <path class="centre-line" d="M179.014 152.032 L220.986 152.032 A37.968 37.968 0 0 1 220.986 227.968 L179.014 227.968 A37.968 37.968 0 0 1 179.014 152.032Z"/>
+  <circle class="cutter" cx="179.01" cy="152.03" r="22.22"/>
+  <line class="arrow" x1="169.01" y1="115.81" x2="230.99" y2="115.81"/>
+  <text class="label" x="400" y="80">1/8 in end mill at its first point on the counterbore;</text>
+  <text class="label" x="400" y="96">it ramps round clockwise, {{process.slot_cbore_step_max_mm:in.3dot}} deeper a lap,</text>
+  <text class="label" x="400" y="112">to {{cad.clamp_slot_3_cbore_depth_mm:in.3dot}} below F, then one level lap on its floor</text>
+  <line class="leader" x1="398" y1="92" x2="195.01" y2="140"/>
+  <circle class="leader-dot" cx="195.01" cy="140" r="2"/>
+  <text class="label" x="400" y="160">hatched: the counterbore these laps cut,</text>
+  <text class="label" x="400" y="176">{{process.slot_cbore_width_mm:in.4dot}} wide</text>
+  <line class="leader" x1="398" y1="172" x2="262.6" y2="214"/>
+  <circle class="leader-dot" cx="262.6" cy="214" r="2"/>
+  <text class="label" x="400" y="216">the slot, through, {{process.slot_width_mm:in.4dot}} wide (cut first)</text>
+  <line class="leader" x1="398" y1="212" x2="200" y2="205"/>
+  <circle class="leader-dot" cx="200" cy="205" r="2"/>
+  <text class="label" x="400" y="250">toolpath: the cutter's centre, .107 about</text>
+  <text class="label" x="400" y="266">the slot's two end centres, {{cad.clamp_slot_3_run_in:.3dot}} apart</text>
+  <line class="leader" x1="398" y1="246" x2="258.95" y2="190"/>
+  <circle class="leader-dot" cx="258.95" cy="190" r="2"/>
+  <text class="title" x="20" y="366">From above (1.5 px/mm), the fixed jaw at the top</text>
+  <rect class="clamp" x="277.91" y="382" width="238.01" height="18"/>
+  <rect class="clamp" x="277.91" y="442.6" width="238.01" height="18"/>
+  <text class="label-on-clamp" x="396.92" y="395" text-anchor="middle">fixed jaw</text>
+  <text class="label-on-clamp" x="396.92" y="456.6" text-anchor="middle">moving jaw</text>
+  <rect class="part-kept" x="54.53" y="400" width="680.47" height="37.83"/>
+  <rect class="fixture-support" x="358.82" y="437.83" width="76.2" height="4.76"/>
+  <rect class="holes" x="120.62" y="417.21" width="12.08" height="7.58"/>
+  <rect class="holes" x="68.12" y="417.21" width="12.08" height="7.58"/>
+  <circle class="cutter" cx="124.41" cy="416.93" r="2.38"/>
+  <line class="leader" x1="140" y1="507.83" x2="126.66" y2="422"/>
+  <circle class="leader-dot" cx="126.66" cy="422" r="2"/>
+  <text class="label" x="20" y="521.83">slot 3's counterbore (the cutter here), then slot 4's</text>
+  <line class="datum" x1="735" y1="376" x2="735" y2="467.83"/>
+  <text class="datum-label" x="731" y="479.83" text-anchor="end">X0 the milled END A</text>
+  <text class="label" x="400" y="537.83">END A {{process.pickup_out_mm:in.2f}} in out past the jaws</text>
+</svg>

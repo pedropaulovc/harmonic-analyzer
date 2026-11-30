@@ -116,7 +116,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
 datum = "Z0 (carriage DRO) the bar end faced in Op 10: the bushing's thrust face against MHA-PD-10."
-diagram = { file = "diagrams/bar.svg", alt = "To scale: the 1/2 in bar in the 3-jaw, {{cad.stickout_in:.2dot}} out; the AR tool facing the end to Z0, the thrust face; hatched, the rest of the setup's removal: the outside, the bore and the parting kerf." }
+diagram = { file = "diagrams/bar.svg", alt = "To scale: the 1/2 in bar in the 3-jaw, {{cad.stickout_in:.2dot}} out; the AR tool facing the end to Z0, the thrust face; hatched, the face it takes off. The outside, the bore and the part-off come later, each in its own picture." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
 

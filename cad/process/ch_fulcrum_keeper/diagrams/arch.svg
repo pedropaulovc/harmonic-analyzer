@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
   <!-- Setup 5. Hand picture at 5.5 px/mm (1 in = 139.7 px). The part lying I up on the 1 in + 1/2 in stacks (riser_height_mm 38.1), gripped on F (fixed jaw) and N, the seat at X0 on the right, the jaw tops 6.845 mm over the stacks (lying_grip_mm): the jaws grip only waste. Part 19.05 I to the opposite face (blank_section_mm), .550 F to N, drawn 1.38 long less the seat skim (upright_top_max_mm 34.544). Jaws' depth and the vise body are not on record: drawn schematic. ch-fulcrum-keeper-04-crown-bore's first cut: the crown's first rough level, Z 14.486 (arch_rough_level_mm 4.564 down from I), climb (G2) round the centre X -25.200, Y -6.985 at R13.843 (the crown R.275 + arch_finish_stock_mm 0.508 + the cutter's radius); drawn at its left point, X -39.043, fed +Y, in both views. The second level (Z 9.922) and the finish pass are not drawn; the bore, spotted and drilled after the crown, is drawn where it goes (its tools are not drawn). The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line, 1.12 in out of the collet (half_mill_projection_mm 28.45; the collet is not drawn, its size is not on record). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 5 (ch-fulcrum-keeper-04-crown-bore): the crown and the bore, I up</text>
+  <text class="title" x="20" y="20">Setup 5 (ch-fulcrum-keeper-04-crown-bore): the crown, I up</text>
   <text class="label" x="20" y="45">From above (the fixed jaw at the top, the seat at the right):</text>
   <rect class="clamp" x="183.24" y="58" width="266.76" height="22"/>
   <text class="label-on-clamp" x="347.64" y="73" text-anchor="middle">fixed jaw</text>
@@ -9,7 +9,6 @@
   <text class="label-on-clamp" x="220" y="171.8" text-anchor="middle">moving jaw</text>
   <rect class="part-removed" x="230" y="80" width="51.4" height="76.8"/>
   <path class="part-kept" d="M420 80 H281.4 A38.4 38.4 0 0 0 281.4 156.8 H420 Z"/>
-  <circle class="holes" cx="281.4" cy="118.4" r="17.8"/>
   <line class="centre-line" x1="232" y1="118.4" x2="430" y2="118.4"/>
   <circle class="cutter" cx="205.26" cy="118.4" r="34.92"/>
   <line class="arrow" x1="160" y1="130.4" x2="160" y2="102.4"/>
@@ -19,10 +18,6 @@
   <line class="leader" x1="420" y1="80" x2="490" y2="80"/>
   <circle class="leader-dot" cx="420" cy="80" r="2"/>
   <text class="datum-label" x="490" y="84">X0 the seat; Y0 F</text>
-  <line class="leader" x1="281.4" y1="118.4" x2="490" y2="130.7"/>
-  <circle class="leader-dot" cx="281.4" cy="118.4" r="2"/>
-  <text class="label" x="490" y="134.7">bore on the crown's centre:</text>
-  <text class="label" x="490" y="150.7">spot, D drill, F drill .257</text>
   <line class="leader" x1="254.25" y1="145.55" x2="490" y2="187.41"/>
   <circle class="leader-dot" cx="254.25" cy="145.55" r="2"/>
   <text class="label" x="490" y="191.41">crown R{{cad.crown_radius_in:.3dot}}: climb (G2),</text>
@@ -31,7 +26,6 @@
   <rect class="fixture-support" x="183.24" y="376" width="266.76" height="4"/>
   <rect class="part-kept" x="230" y="271.23" width="190" height="104.78"/>
   <rect class="part-removed" x="230" y="271.23" width="13" height="50.2"/>
-  <rect class="holes" x="263.6" y="271.23" width="35.6" height="55.7"/>
   <line class="hidden" x1="183.24" y1="338.35" x2="440" y2="338.35"/>
   <line class="hidden" x1="183.24" y1="315.93" x2="440" y2="315.93"/>
   <path class="cutter" d="M240.19 287.94L240.19 222L236.31 225L232.43 222L228.55 225L224.67 222L220.79 225L216.91 222L213.02 225L209.14 222L205.26 225L201.38 222L197.5 225L193.62 222L189.74 225L185.86 222L181.98 225L178.1 222L174.22 225L170.34 222L170.34 287.94A34.92 8.38 0 0 0 240.19 287.94Z"/>
@@ -40,7 +34,7 @@
   <text class="label" x="14" y="284">crown's left point</text>
   <line class="leader" x1="150" y1="264" x2="170.34" y2="274"/>
   <circle class="leader-dot" cx="170.34" cy="274" r="2"/>
-  <text class="label" x="490" y="275.23">I (up); crown and bore cut {{process.arch_past_mm:in.3dot}} past</text>
+  <text class="label" x="490" y="275.23">I (up); the crown cut {{process.arch_past_mm:in.3dot}} past</text>
   <text class="label" x="490" y="291.23">the lug's outer face's plane (Setup 6's step)</text>
   <text class="label" x="490" y="320.93">the lug's outer face's plane</text>
   <text class="label" x="490" y="350.35">jaw tops: the jaws grip waste only</text>

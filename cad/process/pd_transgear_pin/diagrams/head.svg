@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- To scale, 300 px/in, from above (the cross-slide at the bottom): the split bush Ø.500 x .75 (bush_dia_in, bush_length_in) in the 3-jaw on .50 (bush_grip_in), its nick at jaw 1; the pin's head Ø.20 (cad.step_head_dia_mm) out .20 from the bush's face (cad.outer_stickout_datum_mm), the seat .12 behind the faced end, the Ø.125 shank inside the bush (hidden) and on into the chuck. The jaws and the chuck's body schematic (their sizes are not on record). The AR tool schematic (not on record), its point on the face. Hatched: this setup's removal, the face's .005 and the R.18 dome's corners (cad.dome_datum_radius_mm, meeting the head .030 behind the apex), stepped in Op 310 and filed in Op 320. -->
+  <!-- To scale, 300 px/in, from above (the cross-slide at the bottom): the split bush Ø.500 x .75 (bush_dia_in, bush_length_in) in the 3-jaw on .50 (bush_grip_in), its nick at jaw 1; the pin's head Ø.20 (cad.step_head_dia_mm) out .20 from the bush's face (cad.outer_stickout_datum_mm), the seat .12 behind the faced end, the Ø.125 shank inside the bush (hidden) and on into the chuck. The jaws and the chuck's body schematic (their sizes are not on record). The AR tool schematic (not on record), its point on the face. Hatched: the face's .005. The R.18 dome comes later in the setup (its own picture, head-dome.svg) and is not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 3, Op 290: the pin in the split bush, head out; the AR tool faces the head (to scale, 300 px/in)</text>
   <rect class="fixture-vise" x="219" y="70" width="56" height="260"/>
@@ -10,8 +10,6 @@
   <rect class="part-kept" x="523.91" y="170" width="36.09" height="60"/>
   <rect class="part-kept" x="500" y="181.25" width="23.91" height="37.5"/>
   <rect class="part-removed" x="560" y="170" width="1.5" height="60"/>
-  <path class="part-removed" d="M560 200L560 170L550.9 170A54 54 0 0 1 560 200Z"/>
-  <path class="part-removed" d="M560 200L560 230L550.9 230A54 54 0 0 0 560 200Z"/>
   <line class="hidden" x1="500" y1="181.25" x2="30" y2="181.25"/>
   <line class="hidden" x1="500" y1="218.75" x2="30" y2="218.75"/>
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
@@ -32,9 +30,4 @@
   <text class="label" x="20" y="384">the shank (dashed) through the bush and on into the chuck</text>
   <line class="leader" x1="200" y1="372" x2="200" y2="218.75"/>
   <circle class="leader-dot" cx="200" cy="218.75" r="2"/>
-  <text class="label" x="590" y="150">hatched: the R{{cad.dome_datum_radius_in:.2dot}} dome's</text>
-  <text class="label" x="590" y="166">corners, stepped (Op 310)</text>
-  <text class="label" x="590" y="182">and filed (Op 320)</text>
-  <line class="leader" x1="588" y1="146" x2="557" y2="173"/>
-  <circle class="leader-dot" cx="557" cy="173" r="2"/>
 </svg>

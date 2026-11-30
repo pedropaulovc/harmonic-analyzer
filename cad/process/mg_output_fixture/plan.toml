@@ -210,7 +210,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The 7/16 hex bar in the 3-jaw, a jaw on every other flat, {{process.stickout_in:.2f}} in out of the jaw fronts; the rest of the bar back in the spindle bore."
 datum = "Z0 (carriage DRO) the spigot face, faced in Op 10."
-diagram = { file = "diagrams/lathe.svg", alt = "To scale: the hex bar in the 3-jaw, .95 out; the AR tool (schematic) faces the end toward the centre, the spigot face; the spigot Ø.42 for .25, the FULL R groove .14 from the face and the #43 hole .49 deep it is cut to, each later tool in its own picture." }
+diagram = { file = "diagrams/lathe.svg", alt = "To scale: the hex bar in the 3-jaw, .95 out; the AR tool (schematic) faces the end toward the centre, the spigot face, the face it takes off hatched. The spigot, the groove, the #43 hole and the taps come later, each tool in its own picture." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 11.1125, stock_diameter_mm = 12.8316, stickout_mm = 24.13, minimum_diameter_mm = 8.2968, support = "none" }
 
 [[setups.operations]]

@@ -41,6 +41,7 @@
   <text class="datum-label" x="638.8" y="342">X0: F</text>
   <circle class="cutter" cx="605.8" cy="319.9" r="3.96"/>
   <circle class="holes" cx="564.7" cy="319.9" r="3.96"/>
-  <line class="leader" x1="605.8" y1="324" x2="560" y2="370"/>
-  <text class="label" x="470" y="384">the #37 in hole 1; hole 2 the same</text>
+  <line class="leader" x1="605.8" y1="324" x2="560" y2="356"/>
+  <text class="label" x="470" y="368">the #37 in hole 1; hole 2 the same:</text>
+  <text class="label" x="470" y="384">{{cad.mounting_hole_1_station_in:.3dot}} and {{cad.mounting_hole_2_station_in:.3dot}} from F</text>
 </svg>

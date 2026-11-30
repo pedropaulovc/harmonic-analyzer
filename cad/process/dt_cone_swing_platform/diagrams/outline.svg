@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" font-family="sans-serif" font-size="13">
-  <!-- Top: plan from above, 2.5 px/mm (+X right toward the pivot end, +Y up away from E; X0 Y0 the pivot's axis), the blank top up on the spoil plate (part of the plate drawn), E to the front; the outline (cam.py's elements on the feature bundle) and the waste it leaves (hatched: milled later in this setup by dt-cone-swing-platform-08-outline and dt-cone-swing-platform-09-relief); the post screws from below at the two post taps. Setup 3's two screw jacks under the plate, untouched: at X-208.928, Y-25.75 and Y40.925 (cam.py's jack keep-outs in this frame; heads drawn at jack_head_dia_mm 19.05, schematic: not on record), in the support fill under the part and dashed over it; the front one cut at the drawn plate's front edge. Bottom: section at Y0 from the front (+X right, +Z up), 8 px/mm: Z0 the plate's top, the blank 6.35 over it; the B drill (6.0452 = 48.4 px) at X0 (dt-cone-swing-platform-05-seat-drills L25), its point at Z-3.816 (pivot_redrill_tip_mm) in the plate, so the reamer runs out into a hole. The plate's 1-2-3 blocks lie outside this section (plate X 381 on, here X38.7 on). -->
+  <!-- Top: plan from above, 2.5 px/mm (+X right toward the pivot end, +Y up away from E; X0 Y0 the pivot's axis), the blank top up on the spoil plate (part of the plate drawn), E to the front, whole: the outline and the relief are milled later in this setup by dt-cone-swing-platform-08-outline and dt-cone-swing-platform-09-relief (their own pictures) and are not drawn here; the post screws from below at the two post taps. Setup 3's two screw jacks under the plate, untouched: at X-208.928, Y-25.75 and Y40.925 (cam.py's jack keep-outs in this frame; heads drawn at jack_head_dia_mm 19.05, schematic: not on record), in the support fill under the part and dashed over it; the front one cut at the drawn plate's front edge. Bottom: section at Y0 from the front (+X right, +Z up), 8 px/mm: Z0 the plate's top, the blank 6.35 over it; the B drill (6.0452 = 48.4 px) at X0 (dt-cone-swing-platform-05-seat-drills L25), its point at Z-3.816 (pivot_redrill_tip_mm) in the plate, so the reamer runs out into a hole. The plate's 1-2-3 blocks lie outside this section (plate X 381 on, here X38.7 on). -->
   <rect class="paper" x="0" y="0" width="760" height="560"/>
   <text class="title" x="20" y="22">Setup 4 (dt-cone-swing-platform-05-seat-drills, T5): the B drill down the pivot into the plate (2.5 px/mm; section 8 px/mm)</text>
   <rect class="fixture-plate" x="15" y="80" width="650" height="205"/>
@@ -8,8 +8,7 @@
     <circle class="fixture-support" cx="97.68" cy="284.38" r="23.81"/>
     <circle class="fixture-support" cx="97.68" cy="117.69" r="23.81"/>
   </g>
-  <rect class="part-removed" x="30.01" y="101.81" width="611.6" height="158.75"/>
-  <path class="part-kept" d="M612.5 260.56A24.77 24.77 0 0 0 637.25 236.6L637.84 218.35A19.68 19.68 0 0 0 621.16 198.25L72.59 113.97L71.32 121.01A9.84 9.84 0 0 1 59.89 128.95A9.84 9.84 0 0 1 51.95 117.52L53.13 110.98L49.47 110.42A12.7 12.7 0 0 0 34.85 122.56L32.51 194.56L51.96 260.56Z"/>
+  <rect class="part-kept" x="30.01" y="101.81" width="611.6" height="158.75"/>
   <circle class="holes" cx="100.83" cy="171.44" r="6.38"/>
   <circle class="holes" cx="85.28" cy="234.32" r="6.38"/>
   <circle class="holes" cx="620" cy="220" r="7.56"/>
@@ -21,9 +20,9 @@
   </g>
   <circle class="cutter" cx="620" cy="220" r="7.56"/>
   <text class="datum-label" x="628" y="242">X0 Y0 the pivot</text>
-  <text class="label" x="20" y="46">the outline drawn; hatched: the waste the outline and relief files mill off later in this setup;</text>
+  <text class="label" x="20" y="46">the blank, whole (the outline and relief files have their own pictures);</text>
   <text class="label" x="20" y="62">1/4-20 SHCS up through the L holes into the post taps; E to the front</text>
-  <text class="label" x="320" y="278.5">edge E (front), trammed along X; cut only at the pivot-end round</text>
+  <text class="label" x="320" y="278.5">edge E (front), trammed along X</text>
   <rect class="fixture-plate" x="212" y="440" width="328" height="101.6"/>
   <rect class="part-kept" x="212" y="389.2" width="328" height="50.8"/>
   <rect class="holes" x="395.82" y="389.2" width="48.36" height="50.8"/>

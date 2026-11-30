@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 640" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale, from above at 5 px/mm (bond.svg's plan view, 1.4 px/mm, scaled up), the fixed jaw at the top, X0 Y0 at K (480, 220), +Y up the page. The blank 62.2 x 38.1 mm (X -47.2 to +15.0, Y -19.05 to +19.05 from K, bond.svg), bonded on the taped 6061 spoil block (3 in across the jaws, its fixed-jaw edge flush with the blank's C edge), the jaws drawn short. Done before this op, drawn as cut: K reamed .4385 (r 27.85 px) and the two screw holes (#1 drill, r 14.5 px) with their countersinks' rims Ø.312 (sink_dia_mm 7.9248, r 19.8 px) at X -30.73, Y -10.87 and +4.13 (bond.svg's plan). The 3/8 in end mill (Ø9.525, r 23.81 px) on pd-transgear-arm-plate-03-outline's first cut, the half circle R.965 about K (rough_arc_radius_mm 24.5, 122.5 px; its centre path drawn), drawn at its X+ point. Hatched: the R end's corners the half circle clears, the blank outside R 19.74 mm about K (the path's radius less the cutter's). The outline itself (the end round, the tapers and the top edge) is the next op's, in its own picture (bond-outline.svg), and is not drawn. -->
+  <rect class="paper" x="0" y="0" width="760" height="640"/>
+  <text class="title" x="20" y="22">Setup 2, pd-transgear-arm-plate-03-outline T1: the half circle clears the R end's corners (5 px/mm)</text>
+  <rect class="clamp" x="105" y="64.75" width="600" height="60"/>
+  <rect class="clamp" x="105" y="505.75" width="600" height="60"/>
+  <rect class="fixture-plate" x="174" y="124.75" width="444.5" height="381"/>
+  <rect class="bond" x="205.7" y="124.75" width="381" height="262.9"/>
+  <rect class="part-kept" x="244" y="124.75" width="311" height="190.5"/>
+  <path class="part-removed" d="M505.83 124.75L555 124.75L555 155.85A98.69 98.69 0 0 0 505.83 124.75Z"/>
+  <path class="part-removed" d="M505.83 315.25L555 315.25L555 284.15A98.69 98.69 0 0 1 505.83 315.25Z"/>
+  <circle class="holes" cx="480" cy="220" r="27.85"/>
+  <circle class="holes" cx="326.35" cy="274.36" r="19.8"/>
+  <circle class="holes" cx="326.35" cy="274.36" r="14.5"/>
+  <circle class="holes" cx="326.35" cy="199.36" r="19.8"/>
+  <circle class="holes" cx="326.35" cy="199.36" r="14.5"/>
+  <path class="centre-line" fill="none" d="M480 97.5A122.5 122.5 0 0 1 480 342.5"/>
+  <circle class="cutter" cx="602.5" cy="220" r="23.81"/>
+  <line class="datum" x1="470" y1="220" x2="490" y2="220"/>
+  <line class="datum" x1="480" y1="210" x2="480" y2="230"/>
+  <text class="label-on-clamp" x="405" y="99">fixed jaw</text>
+  <text class="label-on-clamp" x="150" y="540">moving jaw</text>
+  <text class="label-halo" x="268" y="150">X0 Y0 at K (reamed)</text>
+  <line class="leader" x1="400" y1="574" x2="600" y2="245"/>
+  <circle class="leader-dot" cx="600" cy="245" r="2"/>
+  <text class="label" x="20" y="590">3/8 in end mill on the half circle R{{process.rough_arc_radius_mm:in.3dot}} about K, round the R end,</text>
+  <text class="label" x="20" y="606">at each of {{process.outline_levels:d}} levels down to {{process.outline_bottom_mm:in.3dot}} under face A</text>
+  <line class="leader" x1="622" y1="150" x2="540" y2="134"/>
+  <circle class="leader-dot" cx="540" cy="134" r="2"/>
+  <text class="label" x="626" y="140">hatched: the</text>
+  <text class="label" x="626" y="156">R end's corners</text>
+  <text class="label" x="20" y="626">The outline (the end round, the tapers, the top edge): the next op's picture.</text>
+</svg>

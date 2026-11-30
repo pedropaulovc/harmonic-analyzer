@@ -47,5 +47,6 @@
   <line class="datum" x1="460" y1="290" x2="460" y2="306"/>
   <text class="datum-label" x="432" y="300">X0</text>
   <line class="leader" x1="465" y1="318" x2="505" y2="385"/>
-  <text class="label" x="509" y="390">the #15 in the hanger hole</text>
+  <text class="label" x="509" y="390">the #15 in the hanger hole,</text>
+  <text class="label" x="509" y="406">X {{cad.hanger_hole_station_in:.3f}} from X0</text>
 </svg>

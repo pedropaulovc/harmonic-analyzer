@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- To scale, 300 px/in, from above (the cross-slide at the bottom): the split bush Ø.500 x .75 in the 3-jaw on .50, its nick at jaw 1; the pin's Ø.125 journal out .25 from the bush's face (cad.outer_stickout_far_mm), the groove Ø.096 x .021 .157 behind the tip plane (cad.groove_far_out_*), clear of the bush; the journal inside the bush (hidden) and the head behind it inside the chuck. The jaws and the chuck's body schematic (their sizes are not on record). The AR tool schematic (not on record). Hatched: the face's .005 and the R.07 dome's corners (cad.dome_far_radius_mm, meeting the journal .038 behind the apex). -->
+  <!-- To scale, 300 px/in, from above (the cross-slide at the bottom): the split bush Ø.500 x .75 in the 3-jaw on .50, its nick at jaw 1; the pin's Ø.125 journal out .25 from the bush's face (cad.outer_stickout_far_mm), the groove Ø.096 x .021 .157 behind the tip plane (cad.groove_far_out_*), clear of the bush; the journal inside the bush (hidden) and the head behind it inside the chuck. The jaws and the chuck's body schematic (their sizes are not on record). The AR tool schematic (not on record). Hatched: the face's .005. The R.07 dome comes later in the setup (its own picture, tip-dome.svg) and is not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 4, Op 350: the pin in the split bush, tip out; the AR tool faces the tip (to scale, 300 px/in)</text>
   <rect class="fixture-vise" x="204" y="70" width="56" height="260"/>
@@ -11,8 +11,6 @@
   <rect class="paper" x="506.6" y="181.25" width="6.3" height="4.35"/>
   <rect class="paper" x="506.6" y="214.4" width="6.3" height="4.35"/>
   <rect class="part-removed" x="560" y="181.25" width="1.5" height="37.5"/>
-  <path class="part-removed" d="M560 200L560 181.25L548.46 181.25A21 21 0 0 1 560 200Z"/>
-  <path class="part-removed" d="M560 200L560 218.75L548.46 218.75A21 21 0 0 0 560 200Z"/>
   <line class="hidden" x1="485" y1="181.25" x2="30" y2="181.25"/>
   <line class="hidden" x1="485" y1="218.75" x2="30" y2="218.75"/>
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
@@ -33,8 +31,4 @@
   <text class="label" x="330" y="350">the groove, clear of the bush</text>
   <line class="leader" x1="420" y1="338" x2="509.9" y2="216.75"/>
   <circle class="leader-dot" cx="509.9" cy="216.75" r="2"/>
-  <text class="label" x="600" y="130">hatched: the R{{cad.dome_far_radius_in:.2dot}} dome's</text>
-  <text class="label" x="600" y="146">corners (Ops 370, 380)</text>
-  <line class="leader" x1="598" y1="136" x2="557" y2="183.25"/>
-  <circle class="leader-dot" cx="557" cy="183.25" r="2"/>
 </svg>

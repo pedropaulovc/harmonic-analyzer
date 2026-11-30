@@ -17,11 +17,4 @@
   <text class="label" x="470" y="346">the web and on into what the pocket removes</text>
   <line class="leader" x1="520" y1="318" x2="560" y2="222"/>
   <circle class="leader-dot" cx="560" cy="222" r="2"/>
-  <line class="hidden" x1="462" y1="155" x2="462" y2="265"/>
-  <line class="hidden" x1="437" y1="155" x2="437" y2="265"/>
-  <text class="label" x="560" y="96">the web (dashed), between the</text>
-  <text class="label" x="560" y="112">pilot's floor and the pocket's,</text>
-  <text class="label" x="560" y="128">Z-{{cad.pilot_depth_in:.3dot}} to Z-{{cad.pocket_y_mm:in.3dot}}</text>
-  <line class="leader" x1="558" y1="92" x2="450" y2="165"/>
-  <circle class="leader-dot" cx="450" cy="165" r="2"/>
 </svg>

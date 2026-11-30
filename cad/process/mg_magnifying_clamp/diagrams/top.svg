@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, looking along the jaws, to scale at 150 px/in. Sources: the clamp across its gripped flats .500 (cad.af_mm; 75 px), TOP end up, 1.28 above the parallels as Setup 2 leaves the longest blank (process.upright_top_max_mm 32.512; 192 px), the lower .77 in the jaws (process.upright_grip_mm 19.5453; 115.4 px); two 1 in parallels (process.parallel_height_mm 25.4; 150 px), 1/8 thick (18.75 px). The cross bore from Setup 3, its axis .7854 above the bottom end (cad.bore_height_mm, the X .7854 the cross-bore file spots at; 117.8 px), Ø.257 (the F drill it is drilled with; 38.6 px), seen end on as the hex-block template draws it. Hatched: what mg-magnifying-clamp-04-top faces off the top, down to Z1.1600 (cad.block_height_mm 29.464; 174 px), in equal levels. The 1/2 in end mill (Ø.500, 75 px) on its last level, centred over the blank's right flat edge; its square end drawn as the near half of its end face (an arc 12 % of its diameter deep, its lowest point the true end); drawn short to a break line (the collet is not drawn). The thumb-screw hole is spotted, drilled and tapped later in this setup, each in its own picture, and is not drawn. Jaws' depth and the vise body are not on record: drawn schematic. -->
+  <rect class="paper" x="0" y="0" width="760" height="430"/>
+  <text class="title" x="20" y="18">Setup 4, mg-magnifying-clamp-04-top T1: the 1/2 in end mill faces the top end to length (150 px/in)</text>
+  <rect class="fixture-vise" x="182.5" y="400" width="235" height="16"/>
+  <rect class="part-kept" x="262.5" y="76" width="75" height="174"/>
+  <rect class="part-removed" x="262.5" y="58" width="75" height="18"/>
+  <circle class="holes" cx="300" cy="132.2" r="19.3"/>
+  <rect class="fixture-support" x="262.5" y="250" width="18.75" height="150"/>
+  <rect class="fixture-support" x="318.75" y="250" width="18.75" height="150"/>
+  <rect class="clamp" x="202.5" y="134.6" width="60" height="265.4"/>
+  <rect class="clamp" x="337.5" y="134.6" width="60" height="265.4"/>
+  <line class="centre-line" x1="300" y1="26" x2="300" y2="260"/>
+  <path class="cutter" d="M300 67L300 52L309.4 48L318.75 52L328.1 48L337.5 52L346.9 48L356.25 52L365.6 48L375 52L375 67A37.5 9 0 0 1 300 67Z"/>
+  <text class="datum-label" x="252" y="70" text-anchor="end">X0 Y0: hex axis</text>
+  <line class="leader" x1="418" y1="48" x2="368" y2="60"/>
+  <circle class="leader-dot" cx="368" cy="60" r="2"/>
+  <text class="label" x="420" y="44">1/2 in end mill on its last level:</text>
+  <text class="label" x="420" y="60">the top faced down to Z{{cad.block_height_mm:in.4dot}}</text>
+  <text class="label" x="420" y="76">in levels, two passes each</text>
+  <text class="label" x="420" y="92">(hatched)</text>
+  <line class="leader" x1="418" y1="116" x2="330" y2="100"/>
+  <circle class="leader-dot" cx="330" cy="100" r="2"/>
+  <text class="label" x="420" y="120">TOP end up</text>
+  <line class="leader" x1="418" y1="166" x2="312" y2="140"/>
+  <circle class="leader-dot" cx="312" cy="140" r="2"/>
+  <text class="label" x="420" y="162">the cross bore (Setup 3),</text>
+  <text class="label" x="420" y="178">{{cad.bore_height_in:.2dot}} above the bottom end</text>
+  <line class="leader" x1="418" y1="240" x2="380" y2="240"/>
+  <circle class="leader-dot" cx="380" cy="240" r="2"/>
+  <text class="label" x="420" y="236">jaws on the two opposite flats,</text>
+  <text class="label" x="420" y="252">the lower {{process.upright_grip_mm:in.2dot}} gripped</text>
+  <line class="leader" x1="418" y1="334" x2="328" y2="334"/>
+  <circle class="leader-dot" cx="328" cy="334" r="2"/>
+  <text class="label" x="420" y="330">1 in parallels, 1/8 thick, one</text>
+  <text class="label" x="420" y="346">against each jaw, part on both</text>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" font-family="sans-serif" font-size="13">
+  <rect class="paper" x="0" y="0" width="760" height="560"/>
+  <!-- Hand picture, plan view, to scale at 2.1 px/mm from the plate's 9.0 in
+     (228.6 mm drawn 480.1 px) and its 6.0 in width (320 px), the hold as form_a.svg.
+     Plate, 1-2-3 blocks (3 x 2 in), stud holes and arc from [parameters] and
+     the sm-gooseneck-01-form-a NC. The 1/2 in end mill (half_cutter_dia_mm 12.7) is drawn 26.7 px across,
+     at the start of the arc's cutter path (arrowed, 173.4 px: the arc's R160 px plus the cutter's radius),
+     in front of the plate's front edge on X0, where each level comes in.
+     Hatched: the kerf the arc cuts; the waste corner beyond it, on its own clamp.
+     The groove the ball end mill cuts after (its own picture) is not drawn.
+     The step clamps' straps and studs are not on record: drawn schematic. -->
+  <text class="title" x="20.0" y="18.0">Setup 3: the same file, the end mill cuts plate A's arc through (plan view, column at the top, 2.1 px/mm)</text>
+  <rect class="fixture-table" x="0" y="28" width="760" height="482"/>
+  <path class="part-kept" d="M133.6,410.0 L358.7,410.0 L358.7,343.5 A160.0,160.0 0 0 0 501.5,90.0 L133.6,90.0 Z"/>
+  <path class="part-removed" d="M358.7,410.0 L385.3,410.0 L385.3,370.3 A186.7,186.7 0 0 0 533.3,90.0 L501.5,90.0 A160.0,160.0 0 0 1 358.7,343.5 Z"/>
+  <path class="part-waste" d="M385.3,410.0 L613.7,410.0 L613.7,90.0 L533.3,90.0 A186.7,186.7 0 0 1 385.3,370.3 Z"/>
+  <rect class="fixture-support" x="106.9" y="236.7" width="160.0" height="106.7"/>
+  <rect class="fixture-support" x="320.3" y="103.3" width="106.7" height="160.0"/>
+  <rect class="fixture-support" x="533.7" y="296.7" width="106.7" height="160.0"/>
+  <rect class="clamp" x="-653.1" y="263.4" width="866.7" height="53.3"/>
+  <rect class="clamp" x="-466.4" y="156.7" width="866.7" height="53.3"/>
+  <rect class="clamp" x="560.3" y="350.0" width="866.7" height="53.3"/>
+  <circle class="holes" cx="465.3" cy="237.4" r="13.3"/>
+  <circle class="holes" cx="465.3" cy="144.1" r="13.3"/>
+  <path class="arrow" fill="none" d="M372.0,436.7 L372.0,357.4 A173.4,173.4 0 0 0 503.7,71.3"/>
+  <circle class="cutter" cx="372.0" cy="436.7" r="13.3"/>
+  <line class="datum" x1="362.0" y1="184.1" x2="382.0" y2="184.1"/>
+  <line class="datum" x1="372.0" y1="174.1" x2="372.0" y2="194.1"/>
+  <text class="datum-label" x="314.0" y="230.1">X0 Y0</text>
+  <line class="datum" x1="133.6" y1="372.8" x2="133.6" y2="396.8"/>
+  <text class="datum-label" x="20.0" y="438.8">left end: X touched off here</text>
+  <line class="leader" x1="133.6" y1="396.8" x2="127.6" y2="426.8"/>
+  <line class="datum" x1="276.0" y1="90.0" x2="300.0" y2="90.0"/>
+  <text class="datum-label" x="288.0" y="80.0" text-anchor="middle">back edge: Y touched off here</text>
+  <text class="label-halo" x="572.5" y="341.1">waste</text>
+  <text class="label-halo" x="431.3" y="124.1">stud holes</text>
+  <line class="leader" x1="420.0" y1="480.0" x2="381.0" y2="446.0"/>
+  <text class="label" x="424.0" y="486.0">1/2 in end mill, in from the front on X0</text>
+  <text class="label" x="20.0" y="470.7">the arc: up the front at X0, round the arc</text>
+  <text class="label" x="20.0" y="530.0">sm-gooseneck-01-form-a, same file: T1 cuts the arc through in four levels (arrow), hatched;</text>
+  <text class="label" x="20.0" y="548.0">the waste comes free on its own clamp. 1-2-3 blocks dotted, a step clamp's strap over each. To scale.</text>
+</svg>
