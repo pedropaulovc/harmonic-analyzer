@@ -347,7 +347,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / table,
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Vise off. Plate A, its A face up and its back edge toward the column, on three 1-2-3 blocks lying flat (1 in up), one under each step clamp (LMS 1268): left {{process.clamp_left_from_end_mm:in.2f}} in from the left end and {{process.clamp_left_from_back_mm:in.2f}} in from the back edge (block 3 in along X); middle {{process.clamp_mid_from_end_mm:in.2f}} and {{process.clamp_mid_from_back_mm:in.2f}} (block 2 in along X); waste {{process.clamp_waste_from_end_mm:in.2f}} and {{process.clamp_waste_from_back_mm:in.3f}} (block 2 in along X, half under the plate). The left and middle straps from studs beyond the left end, the waste strap from a stud beyond the right end."
-datum = "Program sm-gooseneck-01-form-a (cam:sm_gooseneck). G54: X0 Y0 the arc's centre, {{process.arc_from_end_mm:in.3f}} in from the left end and {{process.form_back_y_mm:in.3f}} in in front of the back edge; Z0 the plate top. +Y toward the column. After homing again (the standing page says when), once the arc is cut through, the back edge is taken on the form, left of the arc. One off, or the plate moved once cutting has begun: scrap the plate, saw another (Setup 2) and run this setup again. The plate moved before any cut: clamp it again and repeat the touch-off operation."
+datum = "Program sm-gooseneck-01-form-a (`cam:sm_gooseneck`). `G54`: X0 Y0 the arc's centre, {{process.arc_from_end_mm:in.3f}} in from the left end and {{process.form_back_y_mm:in.3f}} in in front of the back edge; Z0 the plate top. +Y toward the column. After homing again (the standing page says when), once the arc is cut through, the back edge is taken on the form, left of the arc. One off, or the plate moved once cutting has begun: scrap the plate, saw another (Setup 2) and run this setup again. The plate moved before any cut: clamp it again and repeat the touch-off operation."
 diagram = { file = "diagrams/form_a.svg", alt = "Plan of plate A on the table, to scale (2.1 px/mm): three 1-2-3 blocks and three step clamps, two on the form from the left, one on the waste corner from the right; the left end and back edge touched off. The 1/2 in end mill pecking the first stud hole; the arc it cuts next, up the front at X0 and round to the back edge, arrowed; the groove dashed." }
 envelope = { x_span_mm = ["{{process.plate_length_mm}}", "{{process.half_cutter_dia_mm}}"], y_span_mm = ["{{process.tool_y_span_mm}}", "{{process.half_cutter_dia_mm}}"], work_top_mm = ["{{process.block_height_mm}}", "{{process.plate_top_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", "{{process.tip_over_underside_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.ball_projection_mm}}"] }
 vise_hold = "other"
@@ -360,8 +360,8 @@ instruction = "Clamp plate A on its blocks as the setup's holding says, A face u
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet). Its tip just dragging a .002 feeler leaf on the plate top: G10 L20 P1 Z{{process.z_set_mm:in.4dot}}. Edge finder on the left end: G10 L20 P1 X{{process.x_set_mm:in.4dot}}; on the back edge: G10 L20 P1 Y{{process.y_set_mm:in.4dot}}."
-instruction_detailed = "Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet). Its tip just dragging a .002 feeler leaf on the plate top: G10 L20 P1 Z{{process.z_set_mm:in.4dot}}. Edge finder (900 rpm): on the left end from the left, 1/2 in behind the front edge, clear of the left block: G10 L20 P1 X{{process.x_set_mm:in.4dot}}; on the back edge from behind: G10 L20 P1 Y{{process.y_set_mm:in.4dot}} (entries allow for its .100 radius). Edge finder out."
+instruction = "Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet). Its tip just dragging a .002 feeler leaf on the plate top: `G10 L20 P1 Z{{process.z_set_mm:in.4dot}}`. Edge finder on the left end: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}`; on the back edge: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`."
+instruction_detailed = "Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet). Its tip just dragging a .002 feeler leaf on the plate top: `G10 L20 P1 Z{{process.z_set_mm:in.4dot}}`. Edge finder (900 rpm): on the left end from the left, 1/2 in behind the front edge, clear of the left block: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}`; on the back edge from behind: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (entries allow for its .100 radius). Edge finder out."
 feed = "hand"
 
 [[setups.operations]]
@@ -369,7 +369,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sm-gooseneck-01-form-a (M6 T1, 1/2 in end mill; set 1250). It pecks the two stud holes through first, {{process.hole_peck_mm:in.3dot}} a peck."
+instruction = "Run sm-gooseneck-01-form-a (`M6 T1`, 1/2 in end mill; set 1250). It pecks the two stud holes through first, {{process.hole_peck_mm:in.3dot}} a peck."
 rpm = 1250
 feed = "{{process.stud_plunge_feed_per_min_mm:in.1f}} in/min plunge"
 milling_cuts = [
@@ -392,7 +392,7 @@ speed_kind = "spindle"
 tool = "ball"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, at its M6 T2: the 1/4 in ball end mill, {{process.ball_projection_mm:in.2f}} out of the collet; set 2800. The groove, {{process.groove_radius_mm:in.3dot}} radius: one pass centred on its centre line, then steps round that line: the channel from the tube stop to X0, then the cove round the arc's top edge."
+instruction = "Same file, at its `M6 T2`: the 1/4 in ball end mill, {{process.ball_projection_mm:in.2f}} out of the collet; set 2800. The groove, {{process.groove_radius_mm:in.3dot}} radius: one pass centred on its centre line, then steps round that line: the channel from the tube stop to X0, then the cove round the arc's top edge."
 settings = "ball-endmill-carbide-2fl-1-4-6061-t6511"
 milling_cuts = [
   { name = "groove", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.ball_cutter_dia_mm}}", flutes = 2, axial_doc_mm = "{{process.groove_depth_mm}}", radial_woc_mm = "{{process.ball_cutter_dia_mm}}", traverse_mm = ["{{process.a_groove_from_mm}}", "{{process.a_groove_to_mm}}"] },
@@ -423,7 +423,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / table,
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As plate A, mirrored: plate B, its B face up and its back edge toward the column, on three 1-2-3 blocks under three step clamps (LMS 1268): the form's clamps {{process.clamp_left_from_end_mm:in.2f}} and {{process.clamp_mid_from_end_mm:in.2f}} in from the right end, from studs beyond the right end; the waste's {{process.clamp_waste_from_end_mm:in.2f}} in from the right end, from a stud beyond the left end. Distances from the back edge as plate A's."
-datum = "Program sm-gooseneck-02-form-b (cam:sm_gooseneck). G54: X0 Y0 the arc's centre, {{process.arc_from_end_mm:in.3f}} in from the right end and {{process.form_back_y_mm:in.3f}} in in front of the back edge; Z0 the plate top. +Y toward the column. After homing again (the standing page says when), once the arc is cut through, the back edge is taken on the form, right of the arc. One off, or the plate moved once cutting has begun: scrap the plate, saw another (Setup 2) and run this setup again. The plate moved before any cut: clamp it again and repeat the touch-off operation."
+datum = "Program sm-gooseneck-02-form-b (`cam:sm_gooseneck`). `G54`: X0 Y0 the arc's centre, {{process.arc_from_end_mm:in.3f}} in from the right end and {{process.form_back_y_mm:in.3f}} in in front of the back edge; Z0 the plate top. +Y toward the column. After homing again (the standing page says when), once the arc is cut through, the back edge is taken on the form, right of the arc. One off, or the plate moved once cutting has begun: scrap the plate, saw another (Setup 2) and run this setup again. The plate moved before any cut: clamp it again and repeat the touch-off operation."
 diagram = { file = "diagrams/form_b.svg", alt = "Plan of plate B on the table, to scale (2.1 px/mm), plate A mirrored: the form's two clamps from the right, the waste corner's from the left; the right end and back edge touched off. The 1/2 in end mill pecking the first stud hole; the arc it cuts next, in past the back edge, round to the right and down the front at X0, arrowed; the groove dashed." }
 envelope = { x_span_mm = ["{{process.plate_length_mm}}", "{{process.half_cutter_dia_mm}}"], y_span_mm = ["{{process.tool_y_span_mm}}", "{{process.half_cutter_dia_mm}}"], work_top_mm = ["{{process.block_height_mm}}", "{{process.plate_top_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", "{{process.tip_over_underside_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.ball_projection_mm}}"] }
 vise_hold = "other"
@@ -434,8 +434,8 @@ instruction = "Clamp plate B on its blocks as the setup's holding says, B face u
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet). Its tip just dragging a .002 feeler leaf on the plate top: G10 L20 P1 Z{{process.z_set_mm:in.4dot}}. Edge finder on the right end: G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}; on the back edge: G10 L20 P1 Y{{process.y_set_mm:in.4dot}}."
-instruction_detailed = "Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet). Its tip just dragging a .002 feeler leaf on the plate top: G10 L20 P1 Z{{process.z_set_mm:in.4dot}}. Edge finder (900 rpm): on the right end from the right, 1/2 in behind the front edge, clear of the right block: G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}; on the back edge from behind: G10 L20 P1 Y{{process.y_set_mm:in.4dot}} (entries allow for its .100 radius). Edge finder out."
+instruction = "Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet). Its tip just dragging a .002 feeler leaf on the plate top: `G10 L20 P1 Z{{process.z_set_mm:in.4dot}}`. Edge finder on the right end: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}`; on the back edge: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`."
+instruction_detailed = "Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet). Its tip just dragging a .002 feeler leaf on the plate top: `G10 L20 P1 Z{{process.z_set_mm:in.4dot}}`. Edge finder (900 rpm): on the right end from the right, 1/2 in behind the front edge, clear of the right block: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}`; on the back edge from behind: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (entries allow for its .100 radius). Edge finder out."
 feed = "hand"
 
 [[setups.operations]]
@@ -443,7 +443,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sm-gooseneck-02-form-b (M6 T1, 1/2 in end mill; set 1250). It pecks the two stud holes through first, {{process.hole_peck_mm:in.3dot}} a peck."
+instruction = "Run sm-gooseneck-02-form-b (`M6 T1`, 1/2 in end mill; set 1250). It pecks the two stud holes through first, {{process.hole_peck_mm:in.3dot}} a peck."
 rpm = 1250
 feed = "{{process.stud_plunge_feed_per_min_mm:in.1f}} in/min plunge"
 milling_cuts = [
@@ -466,7 +466,7 @@ speed_kind = "spindle"
 tool = "ball"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, at its M6 T2: the 1/4 in ball end mill, {{process.ball_projection_mm:in.2f}} out of the collet; set 2800. The groove as plate A's, mirrored: the channel from the tube stop at the right to X0, then the cove round the arc's top edge."
+instruction = "Same file, at its `M6 T2`: the 1/4 in ball end mill, {{process.ball_projection_mm:in.2f}} out of the collet; set 2800. The groove as plate A's, mirrored: the channel from the tube stop at the right to X0, then the cove round the arc's top edge."
 settings = "ball-endmill-carbide-2fl-1-4-6061-t6511"
 milling_cuts = [
   { name = "groove b", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.ball_cutter_dia_mm}}", flutes = 2, axial_doc_mm = "{{process.groove_depth_mm}}", radial_woc_mm = "{{process.ball_cutter_dia_mm}}", traverse_mm = ["{{process.b_groove_from_mm}}", "{{process.b_groove_to_mm}}"] },

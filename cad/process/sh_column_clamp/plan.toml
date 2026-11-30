@@ -479,20 +479,20 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "A 1 in parallel against each jaw. The blank upright on them, a sawn end up, gripped across two opposite faces of the square, centred on the jaws. Tap it down onto both parallels with a soft mallet while closing the vise; both parallels pinned. The lower {{process.upright_grip_mm:in.2dot}} of it is in the jaws."
 programs = ["sh-column-clamp-01-first-end"]
-datum = "Program sh-column-clamp-01-first-end (cam:sh_column_clamp). G54: X0 Y0 the bar's axis, Z0 the faced first end; +Y toward the fixed jaw. The file starts with an M6 for the end mill. Each later blank: against the work stop, then Z0 again (it is taken on the blank's own top); X0 and Y0 stand."
+datum = "Program sh-column-clamp-01-first-end (`cam:sh_column_clamp`). `G54`: X0 Y0 the bar's axis, Z0 the faced first end; +Y toward the fixed jaw. The file starts with an `M6` for the end mill. Each later blank: against the work stop, then Z0 again (it is taken on the blank's own top); X0 and Y0 stand."
 diagram = { file = "diagrams/first-end.svg", alt = "The blank upright on two 1 in parallels in the vise, a sawn end up; the 1/2 in end mill, to scale, on a pass over the end; the work stop's 3/8 in rod not shown in this view. From above: X0 Y0 on the axis, the pass direction, the rod reaching in from its post beside the vise to the blank's LEFT face; drawn back for the touch-offs." }
 envelope = { x_span_mm = ["{{process.blank_section_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_section_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.blank_length_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.upright_top_max_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_section_mm}}", along_jaws_mm = "{{process.blank_section_mm}}", part_height_mm = "{{cad.blank_length_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_upright_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.blank_length_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{process.blank_section_mm}}", y = "{{process.blank_section_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
-instruction = "G54 X0 Y0 the bar's axis: edge finder (900 rpm) on the left and right faces and on the fixed jaw."
-instruction_detailed = "Mic the first blank across the gripped faces. Edge finder, 900 rpm. Y: tip .10 below the jaw top, on the fixed jaw's face beside the blank, G10 L20 P1 Y(half that mic reading − .1000); for .750, Y.2750. X: tip .10 below the sawn top, on the LEFT face from the left, G10 L20 P1 X0; on the RIGHT face from the right, G10 L20 P1 X(half the DRO X reading)."
+instruction = "`G54` X0 Y0 the bar's axis: edge finder (900 rpm) on the left and right faces and on the fixed jaw."
+instruction_detailed = "Mic the first blank across the gripped faces. Edge finder, 900 rpm. Y: tip .10 below the jaw top, on the fixed jaw's face beside the blank, `G10 L20 P1 Y(half that mic reading − .1000)`; for .750, Y.2750. X: tip .10 below the sawn top, on the LEFT face from the left, `G10 L20 P1 X0`; on the RIGHT face from the right, `G10 L20 P1 X(half the DRO X reading)`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: the faced first end, the sawn top's high point less the {{process.end_skim_mm:in.3dot}} skim."
-instruction_detailed = "Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2dot}} in out of the collet). Spindle stopped, its tip just dragging a .002 feeler leaf on the highest point of the sawn top: G10 L20 P1 Z.0220 (the {{process.end_skim_mm:in.3dot}} skim plus the .002 leaf)."
+instruction = "`G54` Z0: the faced first end, the sawn top's high point less the {{process.end_skim_mm:in.3dot}} skim."
+instruction_detailed = "Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2dot}} in out of the collet). Spindle stopped, its tip just dragging a .002 feeler leaf on the highest point of the sawn top: `G10 L20 P1 Z.0220` (the {{process.end_skim_mm:in.3dot}} skim plus the .002 leaf)."
 feed = "hand"
 
 [[setups.operations]]
@@ -510,7 +510,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sh-column-clamp-01-first-end (M6 T1, 1/2 in end mill; set 2450: the display rests near 2485, not 2380): face the first end at Z0, {{process.end_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. A sawn patch left: with the axes stopped, G10 L20 P1 Z(the DRO Z + .0100) lowers Z0 .010; run it again."
+instruction = "Run sh-column-clamp-01-first-end (`M6 T1`, 1/2 in end mill; set 2450: the display rests near 2485, not 2380): face the first end at Z0, {{process.end_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. A sawn patch left: with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0100)` lowers Z0 .010; run it again."
 settings = "em-half-carbide-1018-3439-face"
 milling_cuts = [
   { name = "first end", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.end_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.upright_top_max_mm}}" },
@@ -524,15 +524,15 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 2, the blank turned over: the faced first end down on both parallels, the sawn end up."
 programs = ["sh-column-clamp-02-length"]
-datum = "Program sh-column-clamp-02-length. G54: X0 Y0 the bar's axis, Z0 the parallels' top (the faced first end); +Y toward the fixed jaw. Each later blank: against the work stop; X0, Y0 and Z0 stand."
+datum = "Program sh-column-clamp-02-length. `G54`: X0 Y0 the bar's axis, Z0 the parallels' top (the faced first end); +Y toward the fixed jaw. Each later blank: against the work stop; X0, Y0 and Z0 stand."
 diagram = { file = "diagrams/length.svg", alt = "The blank upright on two 1 in parallels, the faced end down; the 1/2 in end mill faces the sawn end down to the width in levels. From above: the work stop's rod against the blank's LEFT face." }
 envelope = { x_span_mm = ["{{process.blank_section_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_section_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.upright_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.width_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_section_mm}}", along_jaws_mm = "{{process.blank_section_mm}}", part_height_mm = "{{process.upright_top_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_upright_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.upright_top_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{process.blank_section_mm}}", y = "{{process.blank_section_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
-instruction = "Before the first blank goes in: G54 Z0 on the parallels' top, touched with the end mill on the fixed-jaw parallel. The vise holds no blank yet: beside a standing blank the spindle nose would meet its top before the tip reached the parallel."
-instruction_detailed = "Before the first blank goes in, the vise holding only the parallels: console M6 T1. Jog the cutter over the fixed-jaw parallel near its middle, its edge clear of the jaw. Spindle stopped, its tip just dragging a .002 feeler leaf on the parallel: G10 L20 P1 Z.0020. Raise Z to the top of its travel before loading the blank."
+instruction = "Before the first blank goes in: `G54` Z0 on the parallels' top, touched with the end mill on the fixed-jaw parallel. The vise holds no blank yet: beside a standing blank the spindle nose would meet its top before the tip reached the parallel."
+instruction_detailed = "Before the first blank goes in, the vise holding only the parallels: console `M6 T1`. Jog the cutter over the fixed-jaw parallel near its middle, its edge clear of the jaw. Spindle stopped, its tip just dragging a .002 feeler leaf on the parallel: `G10 L20 P1 Z.0020`. Raise Z to the top of its travel before loading the blank."
 feed = "hand"
 
 [[setups.operations]]
@@ -554,7 +554,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sh-column-clamp-02-length (M6 T1; 2450, display near 2485): face the sawn end down to Z {{cad.width_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.upright_top_max_mm:in.3dot}} (the longest blank: a shorter one cuts air first). Then, still clamped, check the width."
+instruction = "Run sh-column-clamp-02-length (`M6 T1`; 2450, display near 2485): face the sawn end down to Z {{cad.width_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.upright_top_max_mm:in.3dot}} (the longest blank: a shorter one cuts air first). Then, still clamped, check the width."
 settings = "em-half-carbide-1018-3439-face"
 inspection = "Width {{cad.width_min_in:.3dot}}–{{cad.width_max_in:.3dot}}: the calipers' depth rod from the faced top to the fixed-jaw parallel beside the blank, at two corners."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.width_band_mm}}" }]
@@ -563,8 +563,8 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.width_max_in:.3dot}}: lower G54 Z by the reading less {{cad.width_mm:in.3dot}} and run sh-column-clamp-02-length again; then put G54 Z back for the next blank. Under {{cad.width_min_in:.3dot}}: the blank is scrap."
-instruction_detailed = "Over {{cad.width_max_in:.3dot}}: write the excess, the reading − {{cad.width_mm:in.3dot}}; with the axes stopped, G10 L20 P1 Z(the DRO Z + (the reading − {{cad.width_mm:in.3dot}})) lowers Z0 by the excess. Run sh-column-clamp-02-length again and check again. Then, the axes stopped, G10 L20 P1 Z(the DRO Z − the written excess) raises Z0 by it: Z0 goes back for the next blank. Under {{cad.width_min_in:.3dot}}: the blank is scrap."
+instruction = "Over {{cad.width_max_in:.3dot}}: lower `G54` Z by the reading less {{cad.width_mm:in.3dot}} and run sh-column-clamp-02-length again; then put `G54` Z back for the next blank. Under {{cad.width_min_in:.3dot}}: the blank is scrap."
+instruction_detailed = "Over {{cad.width_max_in:.3dot}}: write the excess, the reading − {{cad.width_mm:in.3dot}}; with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.width_mm:in.3dot}}))` lowers Z0 by the excess. Run sh-column-clamp-02-length again and check again. Then, the axes stopped, `G10 L20 P1 Z(the DRO Z − the written excess)` raises Z0 by it: Z0 goes back for the next blank. Under {{cad.width_min_in:.3dot}}: the blank is scrap."
 feed = "hand"
 
 [[setups]]
@@ -575,20 +575,20 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1 in and the 1/2 in parallels of the set stacked against each jaw (1.5 in). The blank lying on them along the jaws, gripped across two opposite cold-finished faces, centred on the jaws; the face up becomes the bottom face B. Tap it down onto both stacks while closing the vise. Its top stands {{process.blank_section_in:.3dot}} above the stacks, the lower {{process.lying_grip_mm:in.3dot}} of it in the jaws."
 programs = ["sh-column-clamp-03-bottom"]
-datum = "Program sh-column-clamp-03-bottom. G54: X0 the blank's LEFT end, the near side N (scribed after this cut), Y0 the fixed jaw's face, Z0 the stacks' top; +Y toward the fixed jaw. Each later blank: against the work stop; X0, Y0 and Z0 stand."
+datum = "Program sh-column-clamp-03-bottom. `G54`: X0 the blank's LEFT end, the near side N (scribed after this cut), Y0 the fixed jaw's face, Z0 the stacks' top; +Y toward the fixed jaw. Each later blank: against the work stop; X0, Y0 and Z0 stand."
 diagram = { file = "diagrams/bottom.svg", alt = "The blank lying along the jaws on stacked parallels; the 1/2 in end mill skims the top face, which becomes the bottom face B. From above: the work stop's rod against the blank's LEFT end." }
 envelope = { x_span_mm = ["{{cad.width_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_section_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.blank_section_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_section_mm}}", along_jaws_mm = "{{cad.width_mm}}", part_height_mm = "{{process.blank_section_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], clamp_mm = [0, "{{cad.width_mm}}"], section_mm = { y = "{{process.blank_section_mm}}", z = "{{process.blank_section_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "G54 X0 the blank's left end, Y0 the fixed jaw's face: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the blank, G10 L20 P1 Y-.1000; on the blank's LEFT end from the left, G10 L20 P1 X-.1000."
+instruction = "`G54` X0 the blank's left end, Y0 the fixed jaw's face: edge finder (900 rpm)."
+instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the blank, `G10 L20 P1 Y-.1000`; on the blank's LEFT end from the left, `G10 L20 P1 X-.1000`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: the stacks' top, touched with the end mill on the fixed-jaw stack left of the blank."
-instruction_detailed = "Console M6 T1. MDI G0 X-.5000 Y-.2697: the cutter left of the blank, its edge .02 off the fixed jaw, over that jaw's stack. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: G10 L20 P1 Z.0020."
+instruction = "`G54` Z0: the stacks' top, touched with the end mill on the fixed-jaw stack left of the blank."
+instruction_detailed = "Console `M6 T1`. MDI `G0 X-.5000 Y-.2697`: the cutter left of the blank, its edge .02 off the fixed jaw, over that jaw's stack. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: `G10 L20 P1 Z.0020`."
 feed = "hand"
 
 [[setups.operations]]
@@ -606,7 +606,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sh-column-clamp-03-bottom (M6 T1; 2450, display near 2485): skim the top face {{process.bottom_skim_mm:in.3dot}} at Z {{process.blank_section_mm:in.3dot}} less the skim. A cold-finished patch left: with the axes stopped, G10 L20 P1 Z(the DRO Z + .0100) lowers Z0 .010; run it again. Then, the axes stopped, G10 L20 P1 Z(the DRO Z − .0100) raises Z0 .010: Z0 goes back for the next blank."
+instruction = "Run sh-column-clamp-03-bottom (`M6 T1`; 2450, display near 2485): skim the top face {{process.bottom_skim_mm:in.3dot}} at Z {{process.blank_section_mm:in.3dot}} less the skim. A cold-finished patch left: with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0100)` lowers Z0 .010; run it again. Then, the axes stopped, `G10 L20 P1 Z(the DRO Z − .0100)` raises Z0 .010: Z0 goes back for the next blank."
 settings = "em-half-carbide-1018-3439-face"
 milling_cuts = [
   { name = "bottom face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.bottom_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{cad.width_mm}}"] },
@@ -624,14 +624,14 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 4, the blank turned over, its ends unchanged: B down on both stacks, N still at the LEFT end, gripped across the same two cold-finished faces, centred."
 programs = ["sh-column-clamp-04-height"]
-datum = "Program sh-column-clamp-04-height. G54: X0 the blank's LEFT end, Y0 the fixed jaw's face, Z0 the stacks' top (B). Each later blank: against the work stop; X0, Y0 and Z0 stand."
+datum = "Program sh-column-clamp-04-height. `G54`: X0 the blank's LEFT end, Y0 the fixed jaw's face, Z0 the stacks' top (B). Each later blank: against the work stop; X0, Y0 and Z0 stand."
 diagram = { file = "diagrams/height.svg", alt = "The blank lying on stacked parallels, B down; the 1/2 in end mill faces the top down to the height in levels. From above: the work stop's rod against the blank's LEFT end." }
 envelope = { x_span_mm = ["{{cad.width_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_section_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.blank_section_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_section_mm}}", along_jaws_mm = "{{cad.width_mm}}", part_height_mm = "{{process.blank_section_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], clamp_mm = [0, "{{cad.width_mm}}"], section_mm = { y = "{{process.blank_section_mm}}", z = "{{cad.height_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Repeat Setup 4's touch-off (the blank was re-gripped): edge finder Y0 on the fixed jaw and X0 on the left end, then M6 T1 and the feeler Z.0020 on the fixed-jaw stack."
+instruction = "Repeat Setup 4's touch-off (the blank was re-gripped): edge finder Y0 on the fixed jaw and X0 on the left end, then `M6 T1` and the feeler Z.0020 on the fixed-jaw stack."
 feed = "hand"
 
 [[setups.operations]]
@@ -649,7 +649,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sh-column-clamp-04-height (M6 T1; 2450, display near 2485): face the top down to Z {{cad.height_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}. Unclamp; mic the height."
+instruction = "Run sh-column-clamp-04-height (`M6 T1`; 2450, display near 2485): face the top down to Z {{cad.height_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}. Unclamp; mic the height."
 settings = "em-half-carbide-1018-3439-face"
 inspection = "Height {{cad.height_min_in:.3dot}}–{{cad.height_max_in:.3dot}}, B to the top, miked at both ends."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.height_band_mm}}" }]
@@ -658,7 +658,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.height_max_in:.3dot}}: reclamp as before; write the excess, the reading − {{cad.height_mm:in.3dot}}; with the axes stopped, G10 L20 P1 Z(the DRO Z + (the reading − {{cad.height_mm:in.3dot}})) lowers Z0 by the excess; run sh-column-clamp-04-height again. Then, the axes stopped, G10 L20 P1 Z(the DRO Z − the written excess) raises Z0 by it: Z0 goes back for the next blank. Under {{cad.height_min_in:.3dot}}: the blank is scrap."
+instruction = "Over {{cad.height_max_in:.3dot}}: reclamp as before; write the excess, the reading − {{cad.height_mm:in.3dot}}; with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.height_mm:in.3dot}}))` lowers Z0 by the excess; run sh-column-clamp-04-height again. Then, the axes stopped, `G10 L20 P1 Z(the DRO Z − the written excess)` raises Z0 by it: Z0 goes back for the next blank. Under {{cad.height_min_in:.3dot}}: the blank is scrap."
 feed = "hand"
 
 [[setups]]
@@ -669,7 +669,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same stacks. The blank lying along the jaws, gripped on B and the top: B against the FIXED jaw, the two cold-finished faces left horizontal; the face up becomes the mating face. A front (F1–F3): the N end at the LEFT. A back (K1–K3): the N end at the RIGHT. Centred on the jaws; tap it down onto both stacks while closing the vise."
 programs = ["sh-column-clamp-front-05-mating", "sh-column-clamp-back-07-mating"]
-datum = "Program sh-column-clamp-front-05-mating for a front, sh-column-clamp-back-07-mating for a back: the two files differ, each cuts from its own X0. G54: X0 the N end, at the left for a front (the part to +X), at the right for a back (the part to −X); Y0 the fixed jaw's face (B), +Y toward it; Z0 the stacks' top. Each later blank: against the work stop; X0, Y0 and Z0 stand."
+datum = "Program sh-column-clamp-front-05-mating for a front, sh-column-clamp-back-07-mating for a back: the two files differ, each cuts from its own X0. `G54`: X0 the N end, at the left for a front (the part to +X), at the right for a back (the part to −X); Y0 the fixed jaw's face (B), +Y toward it; Z0 the stacks' top. Each later blank: against the work stop; X0, Y0 and Z0 stand."
 diagram = { file = "diagrams/mating.svg", alt = "One half lying on stacked parallels, gripped on its bottom and top faces, B at the fixed jaw; the 1/2 in end mill skims the face up, the mating face; the work stop's rod not shown in this view. From above, a front: the near side N at the LEFT, the work stop's rod against it. From above, a back: N at the RIGHT, its X0 the right end, the rod against it." }
 # The capacity check's lowest cut is the lower of the two halves' faces, the
 # back's pre-face depth; both halves stand the blank's section above the stacks.
@@ -678,17 +678,17 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.height_mm}}", along_ja
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], clamp_mm = [0, "{{cad.width_mm}}"], section_mm = { y = "{{cad.height_mm}}", z = "{{process.blank_section_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "G54 X0 the N end, Y0 the fixed jaw's face (B): edge finder (900 rpm), by the table's row for the half in the vise."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the blank, G10 L20 P1 Y-.1000; then on the blank's N end, from the side and with the entry in the table's row for the half in the vise."
+instruction = "`G54` X0 the N end, Y0 the fixed jaw's face (B): edge finder (900 rpm), by the table's row for the half in the vise."
+instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the blank, `G10 L20 P1 Y-.1000`; then on the blank's N end, from the side and with the entry in the table's row for the half in the vise."
 feed = "hand"
 table = { columns = ["Half", "Program", "N end (X0)", "Edge finder on the N end", "Z0 touch: MDI, then the feeler"], rows = [
-  ["Front, F1–F3", "sh-column-clamp-front-05-mating", "LEFT; the part to +X", "from the left: G10 L20 P1 X-.1000", "G0 X-.5000 Y-.2697 (the stack left of the blank)"],
-  ["Back, K1–K3", "sh-column-clamp-back-07-mating", "RIGHT; the part to −X", "from the right: G10 L20 P1 X.1000", "G0 X.5000 Y-.2697 (the stack right of the blank)"],
+  ["Front, F1–F3", "sh-column-clamp-front-05-mating", "LEFT; the part to +X", "from the left: `G10 L20 P1 X-.1000`", "`G0 X-.5000 Y-.2697` (the stack left of the blank)"],
+  ["Back, K1–K3", "sh-column-clamp-back-07-mating", "RIGHT; the part to −X", "from the right: `G10 L20 P1 X.1000`", "`G0 X.5000 Y-.2697` (the stack right of the blank)"],
 ] }
 
 [[setups.operations]]
-instruction = "G54 Z0: the stacks' top, touched with the end mill on the fixed-jaw stack beyond the N end."
-instruction_detailed = "Console M6 T1. MDI the table's G0 for this half: the cutter beyond the N end, its edge .02 off the fixed jaw, over that jaw's stack. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: G10 L20 P1 Z.0020."
+instruction = "`G54` Z0: the stacks' top, touched with the end mill on the fixed-jaw stack beyond the N end."
+instruction_detailed = "Console `M6 T1`. MDI the table's `G0` for this half: the cutter beyond the N end, its edge .02 off the fixed jaw, over that jaw's stack. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: `G10 L20 P1 Z.0020`."
 feed = "hand"
 
 [[setups.operations]]
@@ -706,14 +706,14 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sh-column-clamp-front-05-mating on a front, sh-column-clamp-back-07-mating on a back (M6 T1; 2450, display near 2485): skim the face up {{process.mating_skim_mm:in.3dot}}. This is the mating face: it seats on the other half in the pair, so keep it free of dings."
+instruction = "Run sh-column-clamp-front-05-mating on a front, sh-column-clamp-back-07-mating on a back (`M6 T1`; 2450, display near 2485): skim the face up {{process.mating_skim_mm:in.3dot}}. This is the mating face: it seats on the other half in the pair, so keep it free of dings."
 settings = "em-half-carbide-1018-3439-face"
 milling_cuts = [
   { name = "mating face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.mating_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{cad.width_mm}}"] },
 ]
 
 [[setups.operations]]
-instruction = "A cold-finished patch left: with the axes stopped, G10 L20 P1 Z(the DRO Z + .0100) lowers Z0 .010; run it again. Then, the axes stopped, G10 L20 P1 Z(the DRO Z − .0100) raises Z0 .010: Z0 goes back for the next blank."
+instruction = "A cold-finished patch left: with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0100)` lowers Z0 .010; run it again. Then, the axes stopped, `G10 L20 P1 Z(the DRO Z − .0100)` raises Z0 .010: Z0 goes back for the next blank."
 feed = "hand"
 
 [[setups]]
@@ -725,20 +725,20 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same stacks (1/8 in thick: the holes fall between them). A front, turned over end for end from Setup 6: the mating face down on both stacks, B against the FIXED jaw, gripped on B and the top, centred. Its RIGHT end is the near side N: the hole stations count from it."
 programs = ["sh-column-clamp-front-06-bar-drill"]
-datum = "Program sh-column-clamp-front-06-bar-drill. G54: X0 the RIGHT end (N), the part to −X; Y0 the fixed jaw's face (B), +Y toward it; Z0 the stacks' top (the mating face). Ear holes at X −{{cad.ear_near_x_in:.3f}} and −{{cad.ear_far_x_in:.3f}} in, Y −{{cad.ear_height_in:.3f}} in. Each later front: against the work stop; X0, Y0 and Z0 stand."
+datum = "Program sh-column-clamp-front-06-bar-drill. `G54`: X0 the RIGHT end (N), the part to −X; Y0 the fixed jaw's face (B), +Y toward it; Z0 the stacks' top (the mating face). Ear holes at X −{{cad.ear_near_x_in:.3f}} and −{{cad.ear_far_x_in:.3f}} in, Y −{{cad.ear_height_in:.3f}} in. Each later front: against the work stop; X0, Y0 and Z0 stand."
 diagram = { file = "diagrams/outside.svg", alt = "The half lying on stacked parallels, mating face down, bottom face at the fixed jaw; the 1/2 in end mill on a pass over the part facing the outside face to the depth, both ear holes it will drill; the work stop's rod not shown in the side view; from above, against its RIGHT end (N)." }
 envelope = { x_span_mm = ["{{cad.width_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.height_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.blank_section_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.drill_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_9_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.height_mm}}", along_jaws_mm = "{{cad.width_mm}}", part_height_mm = "{{process.blank_section_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], clamp_mm = [0, "{{cad.width_mm}}"], section_mm = { y = "{{cad.height_mm}}", z = "{{cad.depth_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "G54 X0 the RIGHT end (N, marked in Setup 4), Y0 the fixed jaw's face (B): edge finder (900 rpm). N, marked in Setup 4, is that end here."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the part, G10 L20 P1 Y-.1000; on the part's RIGHT end (N) from the right, G10 L20 P1 X.1000 (plus: the finder's centre is right of the end). N, scribed in Setup 4, is the right end here: it is the near side the stations and the bore count from, here and in the pair (Setup 9)."
+instruction = "`G54` X0 the RIGHT end (N, marked in Setup 4), Y0 the fixed jaw's face (B): edge finder (900 rpm). N, marked in Setup 4, is that end here."
+instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the part, `G10 L20 P1 Y-.1000`; on the part's RIGHT end (N) from the right, `G10 L20 P1 X.1000` (plus: the finder's centre is right of the end). N, scribed in Setup 4, is the right end here: it is the near side the stations and the bore count from, here and in the pair (Setup 9)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: the stacks' top, touched with the end mill on the fixed-jaw stack left of the part."
-instruction_detailed = "Console M6 T1. MDI G0 X-2.1811 Y-.2697: the cutter left of the part's far end, its edge .02 off the fixed jaw, over that jaw's stack. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: G10 L20 P1 Z.0020."
+instruction = "`G54` Z0: the stacks' top, touched with the end mill on the fixed-jaw stack left of the part."
+instruction_detailed = "Console `M6 T1`. MDI `G0 X-2.1811 Y-.2697`: the cutter left of the part's far end, its edge .02 off the fixed jaw, over that jaw's stack. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: `G10 L20 P1 Z.0020`."
 feed = "hand"
 
 [[setups.operations]]
@@ -756,16 +756,16 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sh-column-clamp-front-06-bar-drill (M6 T1; 2450, display near 2485): face the outside face down to Z {{cad.depth_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}. At the M6 T2 stop, still clamped: check the depth."
+instruction = "Run sh-column-clamp-front-06-bar-drill (`M6 T1`; 2450, display near 2485): face the outside face down to Z {{cad.depth_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}. At the `M6 T2` stop, still clamped: check the depth."
 settings = "em-half-carbide-1018-3439-face"
-inspection = "Depth {{cad.depth_min_in:.3dot}}–{{cad.depth_max_in:.3dot}} at the M6 T2 stop: the calipers' depth rod from the outside face to the fixed-jaw stack's top beside the part, at both ends."
+inspection = "Depth {{cad.depth_min_in:.3dot}}–{{cad.depth_max_in:.3dot}} at the `M6 T2` stop: the calipers' depth rod from the outside face to the fixed-jaw stack's top beside the part, at both ends."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.depth_band_mm}}" }]
 milling_cuts = [
   { name = "outside face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{cad.width_mm}}"] },
 ]
 
 [[setups.operations]]
-instruction = "Depth over {{cad.depth_max_in:.3dot}}: stop the file there. Write the excess, the reading − {{cad.depth_mm:in.4dot}}; with the axes stopped, G10 L20 P1 Z(the DRO Z + (the reading − {{cad.depth_mm:in.4dot}})) lowers Z0 by the excess; run sh-column-clamp-front-06-bar-drill again from its start, re-check at the same stop and let it drill the holes. After the file ends: G10 L20 P1 Z(the DRO Z − the written excess), the axes stopped, raises Z0 by it, back for the next blank. Under {{cad.depth_min_in:.3dot}}: the half is scrap."
+instruction = "Depth over {{cad.depth_max_in:.3dot}}: stop the file there. Write the excess, the reading − {{cad.depth_mm:in.4dot}}; with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.depth_mm:in.4dot}}))` lowers Z0 by the excess; run sh-column-clamp-front-06-bar-drill again from its start, re-check at the same stop and let it drill the holes. After the file ends: `G10 L20 P1 Z(the DRO Z − the written excess)`, the axes stopped, raises Z0 by it, back for the next blank. Under {{cad.depth_min_in:.3dot}}: the half is scrap."
 feed = "hand"
 
 [[setups.operations]]
@@ -773,7 +773,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, M6 T2: spot both ear holes Ø{{process.spot_dia_mm:in.3dot}}, under the #9; set 1800."
+instruction = "Same file, `M6 T2`: spot both ear holes Ø{{process.spot_dia_mm:in.3dot}}, under the #9; set 1800."
 rpm = 1800
 feed = "{{process.spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -785,7 +785,7 @@ speed_kind = "spindle"
 tool = "drill-9"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.ear_dia_band_mm}}" }
-instruction = "Same file, M6 T3: #9 drill through both ear holes, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past the mating face into the gap between the stacks; set 1200. Cutting oil."
+instruction = "Same file, `M6 T3`: #9 drill through both ear holes, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past the mating face into the gap between the stacks; set 1200. Cutting oil."
 diagram = { file = "diagrams/drill.svg", alt = "The front as in the setup picture: the #9 drill through the near ear hole, its point past the mating face between the stacks; the work stop's rod against its RIGHT end (N)." }
 rpm = 1200
 feed = "{{process.drill_feed_per_min_mm:in.1f}} in/min"
@@ -817,20 +817,20 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same stacks (1/8 in thick: the holes fall between them). A back, turned over end for end from Setup 6: the mating face down on both stacks, B against the FIXED jaw, gripped on B and the top, centred. Its LEFT end is the near side N: the hole stations count from it."
 programs = ["sh-column-clamp-back-08-back-drill", "sh-column-clamp-back-09-tap-1", "sh-column-clamp-back-10-tap-2"]
-datum = "Program sh-column-clamp-back-08-back-drill. G54: X0 the LEFT end (N), the part to +X; Y0 the fixed jaw's face (B), +Y toward it; Z0 the stacks' top (the mating face). Tap drills at X {{cad.ear_near_x_in:.3f}} and {{cad.ear_far_x_in:.3f}} in, Y −{{cad.ear_height_in:.3f}} in. Each later back: against the work stop; X0, Y0 and Z0 stand."
+datum = "Program sh-column-clamp-back-08-back-drill. `G54`: X0 the LEFT end (N), the part to +X; Y0 the fixed jaw's face (B), +Y toward it; Z0 the stacks' top (the mating face). Tap drills at X {{cad.ear_near_x_in:.3f}} and {{cad.ear_far_x_in:.3f}} in, Y −{{cad.ear_height_in:.3f}} in. Each later back: against the work stop; X0, Y0 and Z0 stand."
 diagram = { file = "diagrams/outside.svg", alt = "The half lying on stacked parallels, mating face down, bottom face at the fixed jaw; the 1/2 in end mill on a pass over the part facing the outside face to the pre-face depth, both tap drills it will drill; the work stop's rod not shown in the side view; from above, against its LEFT end (N)." }
 envelope = { x_span_mm = ["{{cad.width_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.height_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.blank_section_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.drill_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.height_mm}}", along_jaws_mm = "{{cad.width_mm}}", part_height_mm = "{{process.blank_section_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], clamp_mm = [0, "{{cad.width_mm}}"], section_mm = { y = "{{cad.height_mm}}", z = "{{cad.pre_face_depth_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "G54 X0 the LEFT end (N), Y0 the fixed jaw's face (B): edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the part, G10 L20 P1 Y-.1000; on the part's LEFT end from the left, G10 L20 P1 X-.1000. N, scribed in Setup 4, is the left end here and in the pair."
+instruction = "`G54` X0 the LEFT end (N), Y0 the fixed jaw's face (B): edge finder (900 rpm)."
+instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the part, `G10 L20 P1 Y-.1000`; on the part's LEFT end from the left, `G10 L20 P1 X-.1000`. N, scribed in Setup 4, is the left end here and in the pair."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: the stacks' top, touched with the end mill on the fixed-jaw stack right of the part."
-instruction_detailed = "Console M6 T1. MDI G0 X2.1811 Y-.2697: the cutter right of the part's far end, its edge .02 off the fixed jaw, over that jaw's stack. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: G10 L20 P1 Z.0020."
+instruction = "`G54` Z0: the stacks' top, touched with the end mill on the fixed-jaw stack right of the part."
+instruction_detailed = "Console `M6 T1`. MDI `G0 X2.1811 Y-.2697`: the cutter right of the part's far end, its edge .02 off the fixed jaw, over that jaw's stack. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: `G10 L20 P1 Z.0020`."
 feed = "hand"
 
 [[setups.operations]]
@@ -848,16 +848,16 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sh-column-clamp-back-08-back-drill (M6 T1; 2450, display near 2485): face the outside face down to Z {{cad.pre_face_depth_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}. At the M6 T2 stop, still clamped: check the depth."
+instruction = "Run sh-column-clamp-back-08-back-drill (`M6 T1`; 2450, display near 2485): face the outside face down to Z {{cad.pre_face_depth_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}. At the `M6 T2` stop, still clamped: check the depth."
 settings = "em-half-carbide-1018-3439-face"
-inspection = "Pre-face depth {{cad.pre_face_depth_min_in:.3dot}}–{{cad.pre_face_depth_max_in:.3dot}} at the M6 T2 stop: the calipers' depth rod from the outside face to the fixed-jaw stack's top beside the part, at both ends."
+inspection = "Pre-face depth {{cad.pre_face_depth_min_in:.3dot}}–{{cad.pre_face_depth_max_in:.3dot}} at the `M6 T2` stop: the calipers' depth rod from the outside face to the fixed-jaw stack's top beside the part, at both ends."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pre_face_depth_band_mm}}" }]
 milling_cuts = [
   { name = "outside face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{cad.width_mm}}"] },
 ]
 
 [[setups.operations]]
-instruction = "Depth over {{cad.pre_face_depth_max_in:.3dot}}: stop the file there. Write the excess, the reading − {{cad.pre_face_depth_mm:in.4dot}}; with the axes stopped, G10 L20 P1 Z(the DRO Z + (the reading − {{cad.pre_face_depth_mm:in.4dot}})) lowers Z0 by the excess; run sh-column-clamp-back-08-back-drill again from its start, re-check at the same stop and let it drill the holes. After the file ends: G10 L20 P1 Z(the DRO Z − the written excess), the axes stopped, raises Z0 by it, back for the next blank. Under {{cad.pre_face_depth_min_in:.3dot}}: the half is scrap."
+instruction = "Depth over {{cad.pre_face_depth_max_in:.3dot}}: stop the file there. Write the excess, the reading − {{cad.pre_face_depth_mm:in.4dot}}; with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.pre_face_depth_mm:in.4dot}}))` lowers Z0 by the excess; run sh-column-clamp-back-08-back-drill again from its start, re-check at the same stop and let it drill the holes. After the file ends: `G10 L20 P1 Z(the DRO Z − the written excess)`, the axes stopped, raises Z0 by it, back for the next blank. Under {{cad.pre_face_depth_min_in:.3dot}}: the half is scrap."
 feed = "hand"
 
 [[setups.operations]]
@@ -865,7 +865,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, M6 T2: spot both tap drills Ø{{process.spot_dia_mm:in.3dot}}, under the #29; set 1800."
+instruction = "Same file, `M6 T2`: spot both tap drills Ø{{process.spot_dia_mm:in.3dot}}, under the #29; set 1800."
 rpm = 1800
 feed = "{{process.spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -877,7 +877,7 @@ speed_kind = "spindle"
 tool = "drill-29"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-8-32" }
-instruction = "Same file, M6 T4: #29 drill through both tap drills, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past the mating face into the gap between the stacks; set 1700. Cutting oil. The half stays in the vise for the tap."
+instruction = "Same file, `M6 T4`: #29 drill through both tap drills, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past the mating face into the gap between the stacks; set 1700. Cutting oil. The half stays in the vise for the tap."
 diagram = { file = "diagrams/drill.svg", alt = "The back as in the setup picture: the #29 drill through the near tap drill, its point past the mating face between the stacks; the work stop's rod against its LEFT end (N)." }
 rpm = 1700
 feed = "{{process.drill_feed_per_min_mm:in.1f}} in/min"
@@ -913,12 +913,12 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run sh-column-clamp-back-09-tap-1: M6 T5, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the near tap drill."
+instruction = "Run sh-column-clamp-back-09-tap-1: `M6 T5`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the near tap drill."
 diagram = { file = "diagrams/tap.svg", alt = "The half as before, outside face up; the 8-32 tap in the T-handle wrench in a tap drill, the tap guide in the spindle, its spring point in the wrench's centre hole; the tap's point to go {{process.tap_point_depth_mm:in.3dot}} below the outside face, through the mating face. From above: the tap in the near hole, the work stop's rod against its LEFT end (N)." }
 
 [[setups.operations]]
 instruction = "Tap depth reference: the DRO's work Z, in inches, with the tap's point standing on the outside face beside the hole and the tap guide's point pushed fully home in the wrench."
-instruction_detailed = "MDI G91 G0 X.1500 (beside the hole, on the outside face), G90. Stand the 8-32 plug tap, in its T-handle wrench, on its point on the outside face; jog Z down until the guide's point is in the wrench's centre hole and pushed fully home. Note the DRO Z. Jog Z up clear and MDI G91 G0 X-.1500, G90: back over the hole."
+instruction_detailed = "MDI `G91 G0 X.1500` (beside the hole, on the outside face), `G90`. Stand the 8-32 plug tap, in its T-handle wrench, on its point on the outside face; jog Z down until the guide's point is in the wrench's centre hole and pushed fully home. Note the DRO Z. Jog Z up clear and MDI `G91 G0 X-.1500`, `G90`: back over the hole."
 feed = "hand"
 
 [[setups.operations]]
@@ -958,7 +958,7 @@ machine_ref = "pm-30mv"
 holding = "The bolted pair in the vise: the back's outside face against the FIXED jaw; a 1-2-3 block standing on the vise bed on a 1 x 3 in face, 2 in tall, its 1 x 2 in face against the front's outside face centred between the screw heads ({{cad.block_head_clear_in:.3dot}} clear of each head); the MOVING jaw on the block's far 1 x 2 in face. Under the pair, the 1 in parallels: one under the front, against the block; one against the fixed jaw under the back's N end only, its end {{process.back_parallel_end_mm:in.3dot}} from the bore axis ({{cad.back_parallel_clear_in:.3dot}} clear of the bore)."
 serves = ["front", "back"]
 programs = ["sh-column-clamp-11-pair-bore", "sh-column-clamp-12-bore-open"]
-datum = "Program sh-column-clamp-11-pair-bore. G54: X0 the two N ends (flush, on the LEFT), the pair to +X; Y0 the split line, +Y toward the fixed jaw (the back); Z0 the parallels' top (both B faces). The bore at X {{cad.bore_location_in:.3f}} in, Y0. No work stop here. Every pair: every touch-off again (Y0 is that back's own depth)."
+datum = "Program sh-column-clamp-11-pair-bore. `G54`: X0 the two N ends (flush, on the LEFT), the pair to +X; Y0 the split line, +Y toward the fixed jaw (the back); Z0 the parallels' top (both B faces). The bore at X {{cad.bore_location_in:.3f}} in, Y0. No work stop here. Every pair: every touch-off again (Y0 is that back's own depth)."
 diagram = { file = "diagrams/pair.svg", alt = "From above: the fixed jaw on the back's outside face, the back, the split line, the front, the two screw heads on the front's bar face with the 1-2-3 block between them against the moving jaw; one parallel along the front against the block, one along the back stopped short of the bore; the 1/2 in end mill interpolates the full bore on the split line." }
 envelope = { x_span_mm = ["{{cad.width_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.pair_depth_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.bore_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.bore_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.bore_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.pair_jaw_span_mm}}", along_jaws_mm = "{{cad.width_mm}}", part_height_mm = "{{cad.height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -1005,13 +1005,13 @@ instruction = "Clamp the bolted pair as in Holding. Close the vise SNUG, NOT HAR
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 X0 the N ends, Y0 the split line: edge finder (900 rpm) on the N ends and on the fixed jaw, less this back's recorded pre-face depth."
-instruction_detailed = "Edge finder (900 rpm), its tip .10 below the pair's top: on the N ends from the left, G10 L20 P1 X-.1000. On the fixed jaw's face beside the pair (right of it), G10 L20 P1 Y(the mean of this back's two recorded pre-face depths − .1000). The split line is that depth from the jaw."
+instruction = "`G54` X0 the N ends, Y0 the split line: edge finder (900 rpm) on the N ends and on the fixed jaw, less this back's recorded pre-face depth."
+instruction_detailed = "Edge finder (900 rpm), its tip .10 below the pair's top: on the N ends from the left, `G10 L20 P1 X-.1000`. On the fixed jaw's face beside the pair (right of it), `G10 L20 P1 Y(the mean of this back's two recorded pre-face depths − .1000)`. The split line is that depth from the jaw."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: the parallels' top, touched with the end mill on the front's parallel right of the pair."
-instruction_detailed = "Console M6 T1, the 1/2 in end mill at least {{process.bore_mill_projection_min_mm:in.2dot}} out of the collet (the collet's face must clear the block and the fixed jaw at the bore's bottom). MDI G0 X2.1811 Y-.4724: the cutter right of the pair, over the front's parallel and clear of the block. Spindle stopped, its tip just dragging a .002 feeler leaf on that parallel: G10 L20 P1 Z.0020."
+instruction = "`G54` Z0: the parallels' top, touched with the end mill on the front's parallel right of the pair."
+instruction_detailed = "Console `M6 T1`, the 1/2 in end mill at least {{process.bore_mill_projection_min_mm:in.2dot}} out of the collet (the collet's face must clear the block and the fixed jaw at the bore's bottom). MDI `G0 X2.1811 Y-.4724`: the cutter right of the pair, over the front's parallel and clear of the block. Spindle stopped, its tip just dragging a .002 feeler leaf on that parallel: `G10 L20 P1 Z.0020`."
 feed = "hand"
 
 # sh-column-clamp-11-pair-bore runs outside the measured envelope of the 1/2 in end mill (shop
@@ -1030,7 +1030,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sh-column-clamp-11-pair-bore (M6 T1; set 2650): the end mill helixes down the bore's place, climbing, {{process.helix_pitch_mm:in.3dot}} a turn, to {{process.bore_past_mm:in.3dot}} below the pair, then a finish turn and a spring turn at full depth. Cutting oil on the pair before Cycle Start; after the program ends, blow the chips out of the bore. It puts the bore {{cad.bore_location_in:.3dot}} from the flush N ends, where both halves' holes were drilled from. Then, still clamped, gauge the bore."
+instruction = "Run sh-column-clamp-11-pair-bore (`M6 T1`; set 2650): the end mill helixes down the bore's place, climbing, {{process.helix_pitch_mm:in.3dot}} a turn, to {{process.bore_past_mm:in.3dot}} below the pair, then a finish turn and a spring turn at full depth. Cutting oil on the pair before Cycle Start; after the program ends, blow the chips out of the bore. It puts the bore {{cad.bore_location_in:.3dot}} from the flush N ends, where both halves' holes were drilled from. Then, still clamped, gauge the bore."
 rpm = 2650
 feed = "{{process.bore_feed_per_min_mm:in.1f}} in/min"
 inspection = "Bore Ø (Ø{{cad.bore_dia_in:.3dot}} REF) still clamped: at least {{cad.bore_clearance_min_in:.3dot}} over the larger column reading and at most {{cad.bore_clearance_max_in:.3dot}} over the smaller, each reading on the 3/4–1-1/4 in telescoping gauge at mid-height, across the split line and along it, read on the 0–1 in or 1–2 in micrometer."
@@ -1052,7 +1052,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Bore under the larger column reading plus {{cad.bore_clearance_min_in:.3dot}} either way: run sh-column-clamp-12-bore-open (M6 T1; set 2650): down the bore's centre, out, a turn {{process.bore_open_mm:in.3dot}} larger on the diameter and a spring turn; gauge again. Over the smaller column reading plus {{cad.bore_clearance_max_in:.3dot}} either way, or still under after sh-column-clamp-12-bore-open: note the readings in the logbook; scrap the pair and make another pair from Setup 1."
+instruction = "Bore under the larger column reading plus {{cad.bore_clearance_min_in:.3dot}} either way: run sh-column-clamp-12-bore-open (`M6 T1`; set 2650): down the bore's centre, out, a turn {{process.bore_open_mm:in.3dot}} larger on the diameter and a spring turn; gauge again. Over the smaller column reading plus {{cad.bore_clearance_max_in:.3dot}} either way, or still under after sh-column-clamp-12-bore-open: note the readings in the logbook; scrap the pair and make another pair from Setup 1."
 rpm = 2650
 feed = "{{process.bore_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -1077,20 +1077,20 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The back alone, on the stacks: the outside face down, B against the FIXED jaw, gripped on B and the top, centred; the mating face up, the half bore open upward. Snug: the wall behind the bore is thin. Tap it down onto both stacks while closing the vise."
 programs = ["sh-column-clamp-back-13-face-off"]
-datum = "Program sh-column-clamp-back-13-face-off. G54: X0 the RIGHT end (N), the part to −X; Y0 the fixed jaw's face (B); Z0 the mating face as it stands. Each later back: against the work stop, then Z0 again (it is taken on the back's own face); X0 and Y0 stand."
+datum = "Program sh-column-clamp-back-13-face-off. `G54`: X0 the RIGHT end (N), the part to −X; Y0 the fixed jaw's face (B); Z0 the mating face as it stands. Each later back: against the work stop, then Z0 again (it is taken on the back's own face); X0 and Y0 stand."
 diagram = { file = "diagrams/face-off.svg", alt = "The back lying on stacked parallels, outside face down, bottom face at the fixed jaw, the half bore open upward; the 1/2 in end mill faces {{cad.grip_offset_in:.3dot}} off the mating face. From above: the work stop's rod against its RIGHT end (N)." }
 envelope = { x_span_mm = ["{{cad.width_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.height_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.pre_face_depth_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.depth_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.height_mm}}", along_jaws_mm = "{{cad.width_mm}}", part_height_mm = "{{cad.pre_face_depth_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], clamp_mm = [0, "{{cad.width_mm}}"], section_mm = { y = "{{cad.height_mm}}", z = "{{cad.pre_face_depth_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "G54 X0 the RIGHT end (N), Y0 the fixed jaw's face (B): edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the part, G10 L20 P1 Y-.1000; on the part's RIGHT end (N) from the right, G10 L20 P1 X.1000."
+instruction = "`G54` X0 the RIGHT end (N), Y0 the fixed jaw's face (B): edge finder (900 rpm)."
+instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the part, `G10 L20 P1 Y-.1000`; on the part's RIGHT end (N) from the right, `G10 L20 P1 X.1000`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: the mating face as it stands, touched with the end mill on its N-end pad, beside the bore."
-instruction_detailed = "Console M6 T1, the 1/2 in end mill reset to {{process.half_mill_projection_mm:in.2dot}} in out of the collet, the facing set (the bore ran it longer). MDI G0 X-.1575 Y-.3150 (over the N-end pad, clear of the bore). Spindle stopped, its tip just dragging a .002 feeler leaf on the mating face: G10 L20 P1 Z.0020."
+instruction = "`G54` Z0: the mating face as it stands, touched with the end mill on its N-end pad, beside the bore."
+instruction_detailed = "Console `M6 T1`, the 1/2 in end mill reset to {{process.half_mill_projection_mm:in.2dot}} in out of the collet, the facing set (the bore ran it longer). MDI `G0 X-.1575 Y-.3150` (over the N-end pad, clear of the bore). Spindle stopped, its tip just dragging a .002 feeler leaf on the mating face: `G10 L20 P1 Z.0020`."
 feed = "hand"
 
 [[setups.operations]]
@@ -1108,7 +1108,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sh-column-clamp-back-13-face-off (M6 T1; 2450, display near 2485): face the mating face down {{cad.grip_offset_mm:in.3dot}} at Z −{{cad.grip_offset_mm:in.3dot}} in one level, across the half bore. Unclamp; mic the depth, mating face to outside face, at both ends."
+instruction = "Run sh-column-clamp-back-13-face-off (`M6 T1`; 2450, display near 2485): face the mating face down {{cad.grip_offset_mm:in.3dot}} at Z −{{cad.grip_offset_mm:in.3dot}} in one level, across the half bore. Unclamp; mic the depth, mating face to outside face, at both ends."
 settings = "em-half-carbide-1018-3439-face"
 inspection = "Depth {{cad.depth_min_in:.3dot}}–{{cad.depth_max_in:.3dot}}, miked at the N end and the far end; and at each end the grip offset, that end's recorded pre-face depth less its reading here, {{cad.grip_offset_min_in:.3dot}}–{{cad.grip_offset_max_in:.3dot}}."
 gauge_checks = [
@@ -1120,7 +1120,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Too little off (at either end, depth over {{cad.depth_max_in:.3dot}} or offset under {{cad.grip_offset_min_in:.3dot}}): reclamp as before (Z0 stands); with the axes stopped, G10 L20 P1 Z(the DRO Z + (the largest, over both ends, of the depth reading − {{cad.depth_mm:in.3dot}} and {{cad.grip_offset_mm:in.3dot}} − that end's offset)) lowers Z0 by that largest; run sh-column-clamp-back-13-face-off again and re-check. Too much off (at either end, depth under {{cad.depth_min_in:.3dot}} or offset over {{cad.grip_offset_max_in:.3dot}}), or one band short and the other full: scrap the pair (this back and its front) and make another pair from Setup 1."
+instruction = "Too little off (at either end, depth over {{cad.depth_max_in:.3dot}} or offset under {{cad.grip_offset_min_in:.3dot}}): reclamp as before (Z0 stands); with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the largest, over both ends, of the depth reading − {{cad.depth_mm:in.3dot}} and {{cad.grip_offset_mm:in.3dot}} − that end's offset))` lowers Z0 by that largest; run sh-column-clamp-back-13-face-off again and re-check. Too much off (at either end, depth under {{cad.depth_min_in:.3dot}} or offset over {{cad.grip_offset_max_in:.3dot}}), or one band short and the other full: scrap the pair (this back and its front) and make another pair from Setup 1."
 feed = "hand"
 
 [[setups]]

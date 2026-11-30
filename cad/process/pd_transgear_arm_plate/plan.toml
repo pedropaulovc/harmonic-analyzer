@@ -457,7 +457,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels on the bed of the 6 in PM vise, one against each jaw. The spoil block on them, its 3 in width across the jaws (its as-bought 1 in edges in the jaws), centred along the jaws; tap it down and tighten: its top stands {{process.spoil_over_jaws_mm:in.3dot}} over the jaw tops. The blank bonded on its top face A down (rear face up): ScotchBlue 2090 blue painter's tape on the block and on face A, GH1200 thick CA glue between, the stack {{process.tape_stack_mm:in.3dot}} thick; its C edge flush with the block's edge at the FIXED jaw, its R end to the RIGHT, {{process.spoil_end_margin_mm:in.2dot}} in from the block's right end. Nothing else holds it."
-datum = "Programs pd-transgear-arm-plate-01-holes (T1–T5), pd-transgear-arm-plate-02-sink (T6), pd-transgear-arm-plate-03-outline (T1). G54: X0 Y0 the press hole K's axis, the plate's length along −X (the end round at +X, the top edge at −X), +Y toward the fixed jaw (the C edge at Y {{cad.outline_edge_right_x_in:.3dot}}); Z0 face A (the blank's underside, {{process.tape_stack_mm:in.3dot}} above the block's top on the tape stack), set from T1 on the blank's top less its miked thickness, so the stack moves no depth on the plate."
+datum = "Programs pd-transgear-arm-plate-01-holes (T1–T5), pd-transgear-arm-plate-02-sink (T6), pd-transgear-arm-plate-03-outline (T1). `G54`: X0 Y0 the press hole K's axis, the plate's length along −X (the end round at +X, the top edge at −X), +Y toward the fixed jaw (the C edge at Y {{cad.outline_edge_right_x_in:.3dot}}); Z0 face A (the blank's underside, {{process.tape_stack_mm:in.3dot}} above the block's top on the tape stack), set from T1 on the blank's top less its miked thickness, so the stack moves no depth on the plate."
 diagram = { file = "diagrams/bond.svg", alt = "To scale, a section across the jaws and a view from above: the spoil block across the vise jaws on two parallels, its top over the jaw tops; the blank on the tape stack, its C edge flush with the block's fixed-jaw edge, R end to the right; the 3/8 in end mill on a facing pass at the first level, Z{{process.face_rough_z_mm:in.3dot}}, passing -X. From above: X0 Y0 at K, the plate's outline and holes dashed (cut later)." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 9.525, 9.525, 5.08], y_span_mm = ["{{process.spoil_width_mm}}", 9.525], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.spoil_height_mm}}", "{{process.tape_stack_max_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.spoil_height_mm}}", "{{process.tape_stack_min_mm}}", "{{process.drill_2764_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.spoil_width_mm}}", along_jaws_mm = "{{process.spoil_length_mm}}", part_height_mm = "{{process.spoil_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [-34.887, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -492,7 +492,7 @@ instruction = "Wait 5 minutes before touching the blank (the glue cures in secon
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Console M6 T1 (3/8 in end mill, at least 1.00 in out of its collet). Spindle stopped, its end just dragging a .002 feeler leaf, note the machine Z (MPos) on the blank's top 1/2 in in from the R end and from the front edge, then on the bare block 1 in in front of the blank at the same X. The same at the far end."
+instruction = "Console `M6 T1` (3/8 in end mill, at least 1.00 in out of its collet). Spindle stopped, its end just dragging a .002 feeler leaf, note the machine Z (MPos) on the blank's top 1/2 in in from the R end and from the front edge, then on the bare block 1 in in front of the blank at the same X. The same at the far end."
 feed = "hand"
 
 [[setups.operations]]
@@ -512,12 +512,12 @@ steps = [
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 X0 and Y0 at K with the edge finder (900 rpm): from +X on the R end, from +Y on the C edge."
-instruction_detailed = "Fit the edge finder by hand in place of T1 (no M6); set 900 by hand, MDI M3. Its tip about .12 above the block's top (between the blank's top and face A, clear of the block). On the R end from +X, at mid-width: G10 L20 P1 X{{process.x_set_mm:in.4dot}}. On the C edge from +Y, 1/2 in in from the R end: G10 L20 P1 Y{{process.y_set_mm:in.4dot}}."
+instruction = "`G54` X0 and Y0 at K with the edge finder (900 rpm): from +X on the R end, from +Y on the C edge."
+instruction_detailed = "Fit the edge finder by hand in place of T1 (no `M6`); set 900 by hand, MDI `M3`. Its tip about .12 above the block's top (between the blank's top and face A, clear of the block). On the R end from +X, at mid-width: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}`. On the C edge from +Y, 1/2 in in from the R end: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "The blank lies along X: back the edge finder off .10 in +Y; MDI G0 X−1.2992 (1/2 in in from the far end of the shortest blank), touch the C edge again from +Y and read the work Y. M5."
+instruction = "The blank lies along X: back the edge finder off .10 in +Y; MDI `G0 X−1.2992` (1/2 in in from the far end of the shortest blank), touch the C edge again from +Y and read the work Y. `M5`."
 inspection = "The second C-edge reading within .002 of the first (the blank lies along X)."
 gauge_checks = "other"
 feed = "hand"
@@ -529,16 +529,16 @@ steps = [
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: face A, from the thickness written on the blank and T1 touched on its top over the miked spot."
-instruction_detailed = "Console M6 T1 (3/8 in end mill, at least 1.00 in out of its collet); MDI G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}} (the blank's middle, 1/2 in in from its front edge). Spindle stopped, its end just dragging a .002 feeler leaf on the blank: G10 L20 P1 Z(the written thickness + {{process.z_leaf_mm:in.4dot}})."
+instruction = "`G54` Z0: face A, from the thickness written on the blank and T1 touched on its top over the miked spot."
+instruction_detailed = "Console `M6 T1` (3/8 in end mill, at least 1.00 in out of its collet); MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}` (the blank's middle, 1/2 in in from its front edge). Spindle stopped, its end just dragging a .002 feeler leaf on the blank: `G10 L20 P1 Z(the written thickness + {{process.z_leaf_mm:in.4dot}})`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Only after homing again (the standing page says when): once pd-transgear-arm-plate-03-outline has begun (it cuts away the edges X0 Y0 was set from), scrap the plate and make another from Setup 1. Before that: check that the blank has not moved on its bond, then check G54 as the next op says."
+instruction = "Only after homing again (the standing page says when): once pd-transgear-arm-plate-03-outline has begun (it cuts away the edges X0 Y0 was set from), scrap the plate and make another from Setup 1. Before that: check that the blank has not moved on its bond, then check `G54` as the next op says."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Only after homing again, G54 check: the edge finder fitted by hand, as when X0 Y0 was set: the C edge from +Y, 1/2 in in from the R end, reads Y {{process.y_set_mm:in.4dot}}; the R end from +X at mid-width reads X {{process.x_set_mm:in.4dot}}. Console M6 T1, then its end on a .002 leaf on the blank's top: Z (the written thickness + {{process.z_leaf_mm:in.4dot}}) before pd-transgear-arm-plate-01-holes has faced it, Z {{process.thickness_target_mm:in.4dot}} + {{process.z_leaf_mm:in.4dot}} once it has."
+instruction = "Only after homing again, `G54` check: the edge finder fitted by hand, as when X0 Y0 was set: the C edge from +Y, 1/2 in in from the R end, reads Y {{process.y_set_mm:in.4dot}}; the R end from +X at mid-width reads X {{process.x_set_mm:in.4dot}}. Console `M6 T1`, then its end on a .002 leaf on the blank's top: Z (the written thickness + {{process.z_leaf_mm:in.4dot}}) before pd-transgear-arm-plate-01-holes has faced it, Z {{process.thickness_target_mm:in.4dot}} + {{process.z_leaf_mm:in.4dot}} once it has."
 inspection = "A zero off: set it again as its op above says. The blank moved: before any cut, peel it off as Setup 3 frees the plate and bond again from this setup's first op; after one, scrap it and make another from Setup 1."
 gauge_checks = "other"
 feed = "hand"
@@ -556,7 +556,7 @@ speed_kind = "spindle"
 tool = "em"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-arm-plate-01-holes (M6 T1, 3/8 in end mill; set 2800, dry: no oil reaches the tape): face the rear face in two levels, the second at {{process.thickness_target_mm:in.4dot}} above face A, passes along X no wider than {{process.face_stepover_mm:in.3dot}}, each entered in air past the blank's end. One face only: any bow it leaves is checked and straightened once the plate is free (Setup 3)."
+instruction = "Run pd-transgear-arm-plate-01-holes (`M6 T1`, 3/8 in end mill; set 2800, dry: no oil reaches the tape): face the rear face in two levels, the second at {{process.thickness_target_mm:in.4dot}} above face A, passes along X no wider than {{process.face_stepover_mm:in.3dot}}, each entered in air past the blank's end. One face only: any bow it leaves is checked and straightened once the plate is free (Setup 3)."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 rpm = 2800
 feed = "{{process.em_feed_per_min_mm:in.1f}} in/min"
@@ -570,7 +570,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, M6 T2 (#1 centre drill in the drill chuck; set 2800): spot K and the two screw holes Ø{{process.spot_dia_mm:in.3dot}}, smaller than the #1 (.228) drill that follows."
+instruction = "Same file, `M6 T2` (#1 centre drill in the drill chuck; set 2800): spot K and the two screw holes Ø{{process.spot_dia_mm:in.3dot}}, smaller than the #1 (.228) drill that follows."
 rpm = 2800
 feed = "{{process.spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -582,7 +582,7 @@ speed_kind = "spindle"
 tool = "drill-1"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.screw_hole_1_dia_band_mm}}" }
-instruction = "Same file, M6 T3 (#1 drill in the drill chuck; set 1100): K and both screw holes through, one plunge each, the full diameter {{process.drill_past_mm:in.3dot}} under face A, into the spoil block."
+instruction = "Same file, `M6 T3` (#1 drill in the drill chuck; set 1100): K and both screw holes through, one plunge each, the full diameter {{process.drill_past_mm:in.3dot}} under face A, into the spoil block."
 diagram = { file = "diagrams/bond-drill.svg", alt = "To scale, a section across the jaws at K: the #1 drill through the blank, its full diameter {{process.drill_past_mm:in.3dot}} under face A, into the tape and the spoil block." }
 rpm = 1100
 feed = "{{process.drill_1_feed_per_min_mm:in.1f}} in/min"
@@ -597,7 +597,7 @@ speed_kind = "spindle"
 tool = "drill-27-64"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, M6 T4 (27/64 drill in the drill chuck; set 600): open K through in one plunge, the full diameter {{process.k_drill_past_mm:in.3dot}} under face A. It leaves .016 on the diameter for the reamer."
+instruction = "Same file, `M6 T4` (27/64 drill in the drill chuck; set 600): open K through in one plunge, the full diameter {{process.k_drill_past_mm:in.3dot}} under face A. It leaves .016 on the diameter for the reamer."
 diagram = { file = "diagrams/bond-drill-k.svg", alt = "To scale, the same section at K: the 27/64 drill opening K through, its full diameter {{process.k_drill_past_mm:in.3dot}} under face A." }
 rpm = 600
 feed = "{{process.drill_2764_feed_per_min_mm:in.1f}} in/min"
@@ -612,7 +612,7 @@ speed_kind = "spindle"
 tool = "reamer"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.press_hole_dia_band_mm}}" }
-instruction = "Same file, M6 T5 (the set's .4385 reamer in the drill chuck; set 400, cutting oil on the reamer only, a drop, wiped so none runs to the tape): ream K through, fed in and fed out, spindle running, {{process.ream_past_mm:in.3dot}} under face A. The file ends there. K is not gauged: MHA-PD-28's traveler turns the bush to this hole."
+instruction = "Same file, `M6 T5` (the set's .4385 reamer in the drill chuck; set 400, cutting oil on the reamer only, a drop, wiped so none runs to the tape): ream K through, fed in and fed out, spindle running, {{process.ream_past_mm:in.3dot}} under face A. The file ends there. K is not gauged: MHA-PD-28's traveler turns the bush to this hole."
 diagram = { file = "diagrams/bond-ream.svg", alt = "To scale, the same section at K: the .4385 reamer through K, its end {{process.ream_past_mm:in.3dot}} under face A; its lead chamfer drawn schematic (its length an estimate, measured at first use)." }
 rpm = 400
 feed = "{{process.ream_feed_per_min_mm:in.1f}} in/min, in and out"
@@ -625,7 +625,7 @@ speed_kind = "spindle"
 tool = "sink"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-arm-plate-02-sink (M6 T6, 3/8 in 82° countersink in the drill chuck; set 420): its point {{process.sink_tip_mm:in.3dot}} above face A on each screw hole's axis: countersinks Ø{{process.sink_dia_mm:in.3dot}} on the rear face."
+instruction = "Run pd-transgear-arm-plate-02-sink (`M6 T6`, 3/8 in 82° countersink in the drill chuck; set 420): its point {{process.sink_tip_mm:in.3dot}} above face A on each screw hole's axis: countersinks Ø{{process.sink_dia_mm:in.3dot}} on the rear face."
 diagram = { file = "diagrams/bond-sink.svg", alt = "To scale, a section across the jaws at the screw holes: the 82° countersink, its point {{process.sink_tip_mm:in.3dot}} above face A, on screw hole 1; rim Ø{{process.sink_dia_mm:in.3dot}} on the rear face." }
 rpm = 420
 feed = "{{process.sink_feed_per_min_mm:in.2f}} in/min"
@@ -650,7 +650,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Only if a rim is small: lower Z0 by the shortfall, run pd-transgear-arm-plate-02-sink again, put Z0 back, then repeat the .250 pin check."
-instruction_detailed = "The shortfall: {{process.sink_pin_depth_mid_mm:in.4dot}} less the shallower pin end's depth below the rear face; write it down. With the axes stopped, G10 L20 P1 Z(the DRO Z + the shortfall) lowers Z0 by it. Run pd-transgear-arm-plate-02-sink. The axes stopped again, G10 L20 P1 Z(the DRO Z − the written shortfall) raises Z0 back by it before pd-transgear-arm-plate-03-outline."
+instruction_detailed = "The shortfall: {{process.sink_pin_depth_mid_mm:in.4dot}} less the shallower pin end's depth below the rear face; write it down. With the axes stopped, `G10 L20 P1 Z(the DRO Z + the shortfall)` lowers Z0 by it. Run pd-transgear-arm-plate-02-sink. The axes stopped again, `G10 L20 P1 Z(the DRO Z − the written shortfall)` raises Z0 back by it before pd-transgear-arm-plate-03-outline."
 inspection = "The pin's end {{process.sink_pin_depth_min_mm:in.4dot}}–{{process.sink_pin_depth_max_mm:in.4dot}} below the rear face, both countersinks."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.sink_pin_depth_min_mm}}", "{{process.sink_pin_depth_max_mm}}"] }]
 feed = "hand"
@@ -666,7 +666,7 @@ speed_kind = "spindle"
 tool = "em"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-arm-plate-03-outline (M6 T1, 3/8 in end mill; set 2800, dry): first the end's corners, a half circle R{{process.rough_arc_radius_mm:in.3dot}} about K round the R end at each of {{process.outline_levels:d}} levels of {{process.outline_level_mm:in.3dot}}, down to {{process.outline_bottom_mm:in.3dot}} under face A."
+instruction = "Run pd-transgear-arm-plate-03-outline (`M6 T1`, 3/8 in end mill; set 2800, dry): first the end's corners, a half circle R{{process.rough_arc_radius_mm:in.3dot}} about K round the R end at each of {{process.outline_levels:d}} levels of {{process.outline_level_mm:in.3dot}}, down to {{process.outline_bottom_mm:in.3dot}} under face A."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 rpm = 2800
 feed = "{{process.em_feed_per_min_mm:in.1f}} in/min"

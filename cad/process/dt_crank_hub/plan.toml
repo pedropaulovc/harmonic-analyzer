@@ -359,25 +359,25 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1 in parallel, 1/8 in thick, against each jaw. The hub lying along the jaws, centred on them, front face to the LEFT, its barrel on the parallels' inner top edges and gripped by the jaws; the seat and relief hang clear of both. Between the parallels a {{process.cross_parallel_gap_mm:in.3dot}} gap: the #14 runs out into it. Tap the barrel down onto both edges while closing the vise."
-datum = "Program dt-crank-hub-01-pin-hole (cam:dt_crank_hub). G54: X0 the front face, +X toward the rear face; Y0 the barrel's axis, +Y toward the fixed (rear) jaw; Z0 the barrel's top line; the jaw tops stand {{process.cross_jaw_top_mm:in.3dot}} above Z0. After homing again (the standing page says when): check X0, Y0 and Z0 as Ops 150–170 set them (once the hole is spotted, Op 170's leaf on the top line beside the hole, not over it); one off, set it again the same way. The hub disturbed before any cut: seat it again and repeat Ops 150–170; once cutting has begun: scrap it and make another from Setup 1."
+datum = "Program dt-crank-hub-01-pin-hole (`cam:dt_crank_hub`). `G54`: X0 the front face, +X toward the rear face; Y0 the barrel's axis, +Y toward the fixed (rear) jaw; Z0 the barrel's top line; the jaw tops stand {{process.cross_jaw_top_mm:in.3dot}} above Z0. After homing again (the standing page says when): check X0, Y0 and Z0 as Ops 150–170 set them (once the hole is spotted, Op 170's leaf on the top line beside the hole, not over it); one off, set it again the same way. The hub disturbed before any cut: seat it again and repeat Ops 150–170; once cutting has begun: scrap it and make another from Setup 1."
 diagram = { file = "diagrams/cross.svg", alt = "dt-crank-hub-01-pin-hole T2, to scale: a section at the hole seen from the rear face, the fixed jaw at the right: the barrel on the inner top edges of two 1 in parallels against the jaws; the #14 down through the barrel and the bore, its point at Z-.9741 in the gap between the parallels. Beside it, from the front, the front face at the left: the hole {{cad.pin_hole_station_min_in:.2dot}}–{{cad.pin_hole_station_max_in:.2dot}} from it." }
 envelope = "other"
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.barrel_dia_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{cad.barrel_dia_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [-66.7639, -66.7639], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "rod" }
 beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.envelope_y_mm}}"], seat = "gripped across the barrel in the vise jaws, on the parallels' edges", seat_mm = [7.9375, 21.082] }
 
 [[setups.operations]]
-instruction = "G54 Y0: the barrel's axis, half its miked diameter from the fixed jaw."
-instruction_detailed = "Mike the barrel. Edge finder (900 rpm) on the fixed jaw's face about 1 in left of the hub's front face, brought to it from the hub's side (−Y), its tip's centre about .30 below the jaw top, above the parallel: G10 L20 P1 Y(half your barrel reading − .1000); for .880, Y.3400."
+instruction = "`G54` Y0: the barrel's axis, half its miked diameter from the fixed jaw."
+instruction_detailed = "Mike the barrel. Edge finder (900 rpm) on the fixed jaw's face about 1 in left of the hub's front face, brought to it from the hub's side (−Y), its tip's centre about .30 below the jaw top, above the parallel: `G10 L20 P1 Y(half your barrel reading − .1000)`; for .880, Y.3400."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 X0: the front face, the edge finder from the left at Y0, its tip .16 below the top line (on the face, between the seat's top and the bore)."
-instruction_detailed = "Edge finder (900 rpm) down at Y0 left of the front face, its tip's centre .157 below the barrel's top line; bring it to the face from the left: G10 L20 P1 X-.1000."
+instruction = "`G54` X0: the front face, the edge finder from the left at Y0, its tip .16 below the top line (on the face, between the seat's top and the bore)."
+instruction_detailed = "Edge finder (900 rpm) down at Y0 left of the front face, its tip's centre .157 below the barrel's top line; bring it to the face from the left: `G10 L20 P1 X-.1000`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: the barrel's top line, the centre drill's point on a .002 feeler leaf at the hole's station."
-instruction_detailed = "Console M6 T1 (#2 centre drill). MDI G0 X{{cad.pin_hole_station_mm:in.4dot}} Y0. Spindle stopped, its point just dragging a .002 leaf on the barrel's top: G10 L20 P1 Z.0020."
+instruction = "`G54` Z0: the barrel's top line, the centre drill's point on a .002 feeler leaf at the hole's station."
+instruction_detailed = "Console `M6 T1` (#2 centre drill). MDI `G0 X{{cad.pin_hole_station_mm:in.4dot}} Y0`. Spindle stopped, its point just dragging a .002 leaf on the barrel's top: `G10 L20 P1 Z.0020`."
 feed = "hand"
 
 [[setups.operations]]
@@ -385,7 +385,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-crank-hub-01-pin-hole (M6 T1, #2 centre drill; set 1800): spot Ø{{process.spot_dia_mm:in.3dot}} on the top line at X {{cad.pin_hole_station_mm:in.4dot}}, under the #14."
+instruction = "Run dt-crank-hub-01-pin-hole (`M6 T1`, #2 centre drill; set 1800): spot Ø{{process.spot_dia_mm:in.3dot}} on the top line at X {{cad.pin_hole_station_mm:in.4dot}}, under the #14."
 rpm = 1800
 feed = "{{process.spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -401,7 +401,7 @@ drilling = "twist_drill"
 # .1820 in (4.6228 mm), so the band is not this op's sizing; cam.py holds
 # the drill to the band within that rounding.
 sizing = "other"
-instruction = "Same file, M6 T2: at its prompt, hold the #14 with at least 1.25 in out of the chuck's nose (its point runs about 1.0 below the jaw tops, between jaws .880 apart). #14 down through the barrel and the bore, its full diameter {{process.drill_past_mm:in.3dot}} past the barrel's bottom, pecks of {{process.peck_14_mm:in.3dot}} with full retract; set 1250. Cutting oil."
+instruction = "Same file, `M6 T2`: at its prompt, hold the #14 with at least 1.25 in out of the chuck's nose (its point runs about 1.0 below the jaw tops, between jaws .880 apart). #14 down through the barrel and the bore, its full diameter {{process.drill_past_mm:in.3dot}} past the barrel's bottom, pecks of {{process.peck_14_mm:in.3dot}} with full retract; set 1250. Cutting oil."
 rpm = 1250
 feed = "{{process.drill_14_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{cad.barrel_dia_mm}}"

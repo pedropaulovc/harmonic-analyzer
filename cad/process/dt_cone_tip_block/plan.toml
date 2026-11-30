@@ -598,7 +598,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1 in and 1/2 in parallels of the set stacked against each jaw (1.5 in). The strip lying flat on them, N down, its 2-1/4 length across the jaws: gripped on the bar's two cold-finished edges, SEAT against the FIXED jaw; E to the LEFT, centred along the jaws. Tap it down onto both stacks while closing the vise; the lower {{process.lying_grip_mm:in.3dot}} of it is in the jaws."
-datum = "Program dt-cone-tip-block-01-depth. G54: X0 face E (left), Y0 the fixed jaw's face (SEAT), Z0 the stacks' top (N), set from the miked thickness; +Y toward the fixed jaw. The file starts with an M6 for the end mill."
+datum = "Program dt-cone-tip-block-01-depth. `G54`: X0 face E (left), Y0 the fixed jaw's face (SEAT), Z0 the stacks' top (N), set from the miked thickness; +Y toward the fixed jaw. The file starts with an `M6` for the end mill."
 diagram = { file = "diagrams/depth.svg", alt = "Across the jaws from the right end, 5 px/mm: the strip lying N down on the 1 in + 1/2 in stacks, gripped on the bar's edges, SEAT at the fixed jaw; the 1/2 in end mill on its first level, on the pass over the strip's middle, running into the page: the face up becomes S." }
 envelope = { x_span_mm = ["{{process.strip_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.bar_width_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.bar_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.depth_target_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_width_max_mm}}", along_jaws_mm = "{{process.strip_max_mm}}", part_height_mm = "{{process.bar_thickness_max_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_strip_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -609,13 +609,13 @@ instruction = "Before clamping: mic N to the face up at the strip's middle and w
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 X0 face E (left), Y0 the fixed jaw's face: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the strip, G10 L20 P1 Y-.1000; on face E from the left, G10 L20 P1 X-.1000."
+instruction = "`G54` X0 face E (left), Y0 the fixed jaw's face: edge finder (900 rpm)."
+instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the strip, `G10 L20 P1 Y-.1000`; on face E from the left, `G10 L20 P1 X-.1000`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: the stacks' top, from that reading and the end mill touched on the face up at the strip's middle."
-instruction_detailed = "Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). MDI G0 X.4150 Y-1.1275 (the strip's middle). Spindle stopped, its tip just dragging a .002 feeler leaf on the face up: G10 L20 P1 Z(the reading + .0020)."
+instruction = "`G54` Z0: the stacks' top, from that reading and the end mill touched on the face up at the strip's middle."
+instruction_detailed = "Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). MDI `G0 X.4150 Y-1.1275` (the strip's middle). Spindle stopped, its tip just dragging a .002 feeler leaf on the face up: `G10 L20 P1 Z(the reading + .0020)`."
 feed = "hand"
 
 [[setups.operations]]
@@ -623,7 +623,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-01-depth (M6 T1, 1/2 in end mill; set 2450: the display rests near 2485, not 2380): face the face up down to Z {{process.depth_target_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.bar_thickness_max_mm:in.3dot}} (the thickest bar: a thinner one cuts air first). Unclamp; file the burr off the cut face's edges; mark this face S; mic N to S."
+instruction = "Run dt-cone-tip-block-01-depth (`M6 T1`, 1/2 in end mill; set 2450: the display rests near 2485, not 2380): face the face up down to Z {{process.depth_target_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.bar_thickness_max_mm:in.3dot}} (the thickest bar: a thinner one cuts air first). Unclamp; file the burr off the cut face's edges; mark this face S; mic N to S."
 settings = "em-half-carbide-1018-3439-face"
 inspection = "Depth {{cad.south_face_depth_min_in:.3dot}}–{{cad.south_face_depth_max_in:.3dot}}, N to S, miked at all four corners."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.south_face_depth_band_mm}}" }]
@@ -652,20 +652,20 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 5/8 in and 1/2 in parallels of the set stacked against each jaw (1-1/8 in). The strip on edge on them, the unmarked sawn face down and E up, gripped on N and S: N (as bought) against the FIXED jaw; the unmarked bar edge (TOP to be) to the LEFT, SEAT to the right, centred along the jaws. Tap it down onto both stacks while closing the vise."
-datum = "Program dt-cone-tip-block-02-east. G54: X0 the unmarked bar edge (left), Y0 the fixed jaw's face (N), Z0 E skimmed (its high point less {{process.east_skim_mm:in.3dot}})."
+datum = "Program dt-cone-tip-block-02-east. `G54`: X0 the unmarked bar edge (left), Y0 the fixed jaw's face (N), Z0 E skimmed (its high point less {{process.east_skim_mm:in.3dot}})."
 diagram = { file = "diagrams/east.svg", alt = "Across the jaws from the right end, 6 px/mm: the strip on edge on the 5/8 + 1/2 in stacks, gripped on N and S, N at the fixed jaw; the 1/2 in end mill skims the sawn face up, E, at Z0, running into the page." }
 envelope = { x_span_mm = ["{{process.bar_width_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.depth_target_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.east_riser_height_mm}}", "{{process.strip_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.east_riser_height_mm}}", "{{process.west_raw_max_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.depth_target_mm}}", along_jaws_mm = "{{process.bar_width_max_mm}}", part_height_mm = "{{process.strip_max_mm}}", parallel_height_mm = "{{process.east_riser_height_mm}}", overhang_mm = ["{{process.vise_bar_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.bar_width_max_mm}}"], clamp_mm = [0, "{{process.bar_width_max_mm}}"], section_mm = { y = "{{process.depth_target_mm}}", z = "{{process.strip_max_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "G54 X0 the unmarked bar edge (left), Y0 the fixed jaw's face: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the strip, G10 L20 P1 Y-.1000; on the unmarked bar edge from the left, G10 L20 P1 X-.1000."
+instruction = "`G54` X0 the unmarked bar edge (left), Y0 the fixed jaw's face: edge finder (900 rpm)."
+instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the strip, `G10 L20 P1 Y-.1000`; on the unmarked bar edge from the left, `G10 L20 P1 X-.1000`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: E skimmed, the face up's high point less the {{process.east_skim_mm:in.3dot}} skim."
-instruction_detailed = "Console M6 T1. Spindle stopped, its tip just dragging a .002 feeler leaf on the highest point of the face up (try both ends and the middle): G10 L20 P1 Z.0320 (the {{process.east_skim_mm:in.3dot}} skim plus the .002 leaf)."
+instruction = "`G54` Z0: E skimmed, the face up's high point less the {{process.east_skim_mm:in.3dot}} skim."
+instruction_detailed = "Console `M6 T1`. Spindle stopped, its tip just dragging a .002 feeler leaf on the highest point of the face up (try both ends and the middle): `G10 L20 P1 Z.0320` (the {{process.east_skim_mm:in.3dot}} skim plus the .002 leaf)."
 feed = "hand"
 
 [[setups.operations]]
@@ -673,7 +673,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-02-east (M6 T1; 2450, display near 2485): skim the face up at Z0. A sawn patch left: with the axes stopped, G10 L20 P1 Z(the DRO Z + .0100) lowers Z0 .010; run it again. Unclamp; file the burr off the skimmed face's edges; mark this face E again."
+instruction = "Run dt-cone-tip-block-02-east (`M6 T1`; 2450, display near 2485): skim the face up at Z0. A sawn patch left: with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0100)` lowers Z0 .010; run it again. Unclamp; file the burr off the skimmed face's edges; mark this face E again."
 settings = "em-half-carbide-1018-3439-face"
 inspection = "E cut clean end to end, no sawn patch left, by eye."
 gauge_checks = "other"
@@ -688,20 +688,20 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1/2 in parallels of the set, one against each jaw. The strip upright on them, SEAT down, the unmarked bar edge up (it becomes TOP), gripped on N and S: N against the FIXED jaw; the unmarked sawn face W to the LEFT, E to the right, centred along the jaws. Tap it down onto both parallels while closing the vise. The lower {{process.upright_grip_mm:in.3dot}} of it is in the jaws."
-datum = "Program dt-cone-tip-block-03-top. G54: X0 face W (left), Y0 the fixed jaw's face (N), Z0 TOP skimmed (its high point less {{process.top_skim_mm:in.3dot}})."
+datum = "Program dt-cone-tip-block-03-top. `G54`: X0 face W (left), Y0 the fixed jaw's face (N), Z0 TOP skimmed (its high point less {{process.top_skim_mm:in.3dot}})."
 diagram = { file = "diagrams/top.svg", alt = "Across the jaws from the right end, 4 px/mm: the strip upright on two 1/2 in parallels, SEAT down, gripped on N and S; the 1/2 in end mill on its first level over the end up, TOP, running into the page." }
 envelope = { x_span_mm = ["{{process.west_raw_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.depth_target_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.bar_width_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.seat_raw_min_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.depth_target_mm}}", along_jaws_mm = "{{process.west_raw_max_mm}}", part_height_mm = "{{process.bar_width_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_upright_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.bar_width_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{process.west_raw_max_mm}}", y = "{{process.depth_target_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
-instruction = "G54 X0 face W (left), Y0 the fixed jaw's face: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the strip, G10 L20 P1 Y-.1000; on face W from the left, its tip .10 below the end up, G10 L20 P1 X-.1000."
+instruction = "`G54` X0 face W (left), Y0 the fixed jaw's face: edge finder (900 rpm)."
+instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the strip, `G10 L20 P1 Y-.1000`; on face W from the left, its tip .10 below the end up, `G10 L20 P1 X-.1000`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: TOP skimmed, the end's high point less the {{process.top_skim_mm:in.3dot}} skim."
-instruction_detailed = "Console M6 T1. Spindle stopped, its tip just dragging a .002 feeler leaf on the highest point of TOP (try both corners): G10 L20 P1 Z.0920 (the {{process.top_skim_mm:in.3dot}} skim plus the .002 leaf)."
+instruction = "`G54` Z0: TOP skimmed, the end's high point less the {{process.top_skim_mm:in.3dot}} skim."
+instruction_detailed = "Console `M6 T1`. Spindle stopped, its tip just dragging a .002 feeler leaf on the highest point of TOP (try both corners): `G10 L20 P1 Z.0920` (the {{process.top_skim_mm:in.3dot}} skim plus the .002 leaf)."
 feed = "hand"
 
 [[setups.operations]]
@@ -709,7 +709,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-03-top (M6 T1; 2450, display near 2485): skim TOP down to Z0 in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}. An edge patch left: Z0 .010 lower as in Setup 3 and run it again. Unclamp; file the burr off the skimmed end's edges; mark this end TOP."
+instruction = "Run dt-cone-tip-block-03-top (`M6 T1`; 2450, display near 2485): skim TOP down to Z0 in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}. An edge patch left: Z0 .010 lower as in Setup 3 and run it again. Unclamp; file the burr off the skimmed end's edges; mark this end TOP."
 settings = "em-half-carbide-1018-3439-face"
 inspection = "TOP cut clean across, no bar-edge patch left, by eye."
 gauge_checks = "other"
@@ -724,7 +724,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same 1/2 in parallels. The strip upright on them, TOP down, SEAT up, gripped on N and S: N against the FIXED jaw; E to the LEFT, centred. Tap it down onto both parallels while closing the vise. The lower {{process.upright_grip_mm:in.3dot}} of it is in the jaws."
-datum = "Programs dt-cone-tip-block-04-seat and dt-cone-tip-block-05-foot-tap. G54: X0 face E (left), Y0 the fixed jaw's face (N), Z0 the parallels' top (TOP), set from the miked height. The foot hole at X {{cad.foot_tap_station_in:.3f}}, Y −{{cad.foot_tap_depth_station_in:.3f}} in."
+datum = "Programs dt-cone-tip-block-04-seat and dt-cone-tip-block-05-foot-tap. `G54`: X0 face E (left), Y0 the fixed jaw's face (N), Z0 the parallels' top (TOP), set from the miked height. The foot hole at X {{cad.foot_tap_station_in:.3f}}, Y −{{cad.foot_tap_depth_station_in:.3f}} in."
 diagram = { file = "diagrams/seat.svg", alt = "Across the jaws from the right end, 4 px/mm: the strip upright on two 1/2 in parallels, TOP down, gripped on N and S; the 1/2 in end mill on its first level facing SEAT down to the height, running into the page." }
 envelope = { x_span_mm = ["{{process.west_raw_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.depth_target_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.seat_raw_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.foot_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.depth_target_mm}}", along_jaws_mm = "{{process.west_raw_max_mm}}", part_height_mm = "{{process.seat_raw_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_upright_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -735,13 +735,13 @@ instruction = "Before clamping: mic TOP to the bar edge up at the strip's middle
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 X0 face E (left), Y0 the fixed jaw's face: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the strip, G10 L20 P1 Y-.1000; on face E from the left, its tip .10 below the end up, G10 L20 P1 X-.1000."
+instruction = "`G54` X0 face E (left), Y0 the fixed jaw's face: edge finder (900 rpm)."
+instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the strip, `G10 L20 P1 Y-.1000`; on face E from the left, its tip .10 below the end up, `G10 L20 P1 X-.1000`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: the parallels' top, from that reading and the end mill touched on the end up at its middle."
-instruction_detailed = "Console M6 T1; MDI G0 X.4000 Y-.2200 (the end's middle). Spindle stopped, its tip just dragging a .002 feeler leaf on the end up: G10 L20 P1 Z(the reading + .0020)."
+instruction = "`G54` Z0: the parallels' top, from that reading and the end mill touched on the end up at its middle."
+instruction_detailed = "Console `M6 T1`; MDI `G0 X.4000 Y-.2200` (the end's middle). Spindle stopped, its tip just dragging a .002 feeler leaf on the end up: `G10 L20 P1 Z(the reading + .0020)`."
 feed = "hand"
 
 [[setups.operations]]
@@ -749,17 +749,17 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-04-seat (M6 T1; 2450, display near 2485): face the end up down to Z {{process.length_target_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.seat_raw_max_mm:in.3dot}} (the widest bar: a narrower one cuts air first). The file stops at its M6 T2."
+instruction = "Run dt-cone-tip-block-04-seat (`M6 T1`; 2450, display near 2485): face the end up down to Z {{process.length_target_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.seat_raw_max_mm:in.3dot}} (the widest bar: a narrower one cuts air first). The file stops at its `M6 T2`."
 settings = "em-half-carbide-1018-3439-face"
-inspection = "At the M6 T2 stop: SEAT, the face just cut, Ra {{cad.seat_finish_callout}} µin or finer: one even end-mill finish, no tear or chatter, by eye and fingernail. Torn: no stock is left to cut it again; the block is scrap: look at the end mill's edges, then make another from Setup 1."
+inspection = "At the `M6 T2` stop: SEAT, the face just cut, Ra {{cad.seat_finish_callout}} µin or finer: one even end-mill finish, no tear or chatter, by eye and fingernail. Torn: no stock is left to cut it again; the block is scrap: look at the end mill's edges, then make another from Setup 1."
 gauge_checks = "other"
 milling_cuts = [
   { name = "seat face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.length_target_mm}}" },
 ]
 
 [[setups.operations]]
-instruction = "Still at the M6 T2 stop: the height, before the hole."
-instruction_detailed = "Still at the M6 T2 stop, before the hole: the calipers' depth rod from SEAT down to the fixed-jaw parallel's top beside the block, at both sides of the block."
+instruction = "Still at the `M6 T2` stop: the height, before the hole."
+instruction_detailed = "Still at the `M6 T2` stop, before the hole: the calipers' depth rod from SEAT down to the fixed-jaw parallel's top beside the block, at both sides of the block."
 inspection = "Height {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}}. Over: stop the file; repeat this setup's touch-offs, the Z one on SEAT as cut with the depth-rod height just read as its reading; run dt-cone-tip-block-04-seat again from its start. Under: the block is scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.top_face_height_band_mm}}" }]
 feed = "hand"
@@ -769,7 +769,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Cycle Start: same file, M6 T2 (#2 centre drill; set 1800): spot the foot hole Ø{{process.spot_dia_mm:in.3dot}}, under the #43."
+instruction = "Cycle Start: same file, `M6 T2` (#2 centre drill; set 1800): spot the foot hole Ø{{process.spot_dia_mm:in.3dot}}, under the #43."
 rpm = 1800
 feed = "{{process.spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -781,7 +781,7 @@ speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-4-40" }
-instruction = "Same file, M6 T3 (#43 drill; set 2800): drill the foot hole {{cad.foot_tap_drill_depth_in:.3dot}} deep (full diameter) below SEAT, pecks of {{process.peck_43_mm:in.3dot}} with full retract. Cutting oil."
+instruction = "Same file, `M6 T3` (#43 drill; set 2800): drill the foot hole {{cad.foot_tap_drill_depth_in:.3dot}} deep (full diameter) below SEAT, pecks of {{process.peck_43_mm:in.3dot}} with full retract. Cutting oil."
 diagram = { file = "diagrams/seat-drill.svg", alt = "As Setup 5's picture: the #43 in the foot hole, {{cad.foot_tap_drill_depth_in:.3dot}} deep (full diameter) below SEAT, centred N–S." }
 rpm = 2800
 feed = "{{process.drill_43_feed_per_min_mm:in.1f}} in/min"
@@ -811,12 +811,12 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-05-foot-tap: M6 T7, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the foot hole."
+instruction = "Run dt-cone-tip-block-05-foot-tap: `M6 T7`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the foot hole."
 diagram = { file = "diagrams/foot-tap.svg", alt = "Across the jaws from the right end, 4 px/mm: the block upright, SEAT up; the 4-40 tap in the foot hole, the T-handle wrench on it and the tap guide in the spindle, its spring point in the wrench's centre hole, all in the cutter colour; the plug tap's point to stop {{process.foot_plug_reach_mm:in.3dot}} below SEAT, the bottoming tap's {{process.foot_bottoming_reach_mm:in.3dot}}." }
 
 [[setups.operations]]
 instruction = "Plug tap's depth reference: the DRO's work Z with the plug tap's point standing on SEAT beside the hole and the guide's point pushed fully home in the wrench."
-instruction_detailed = "Plug tap's depth reference: MDI G91 G0 X.2000, G90 (beside the hole, on SEAT). Stand the plug tap, in its wrench, on its point on SEAT; jog Z down until the guide's point is in the centre hole and pushed fully home. Note the DRO Z. Jog Z up clear; MDI G91 G0 X-.2000, G90 (back over the hole)."
+instruction_detailed = "Plug tap's depth reference: MDI `G91 G0 X.2000`, `G90` (beside the hole, on SEAT). Stand the plug tap, in its wrench, on its point on SEAT; jog Z down until the guide's point is in the centre hole and pushed fully home. Note the DRO Z. Jog Z up clear; MDI `G91 G0 X-.2000`, `G90` (back over the hole)."
 feed = "hand"
 
 [[setups.operations]]
@@ -829,7 +829,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Bottoming tap's depth reference (when in hand), as the plug tap's: its own DRO Z with its point standing on SEAT beside the hole and the guide's point pushed fully home."
-instruction_detailed = "Bottoming tap's depth reference: MDI G91 G0 X.2000, G90 (beside the hole, on SEAT). Stand the bottoming tap, in its wrench, on its point on SEAT; jog Z down until the guide's point is pushed fully home. Note its DRO Z. Jog Z up clear; MDI G91 G0 X-.2000, G90 (back over the hole)."
+instruction_detailed = "Bottoming tap's depth reference: MDI `G91 G0 X.2000`, `G90` (beside the hole, on SEAT). Stand the bottoming tap, in its wrench, on its point on SEAT; jog Z down until the guide's point is pushed fully home. Note its DRO Z. Jog Z up clear; MDI `G91 G0 X-.2000`, `G90` (back over the hole)."
 feed = "hand"
 
 [[setups.operations]]
@@ -865,7 +865,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1 in and 1/2 in parallels stacked against each jaw (1.5 in), each stack hard against its jaw. The block on edge on them, E down, W up, gripped on N and S: N against the FIXED jaw; SEAT to the LEFT, centred along the jaws. Tap it down onto both stacks while closing the vise. The parallels are {{process.parallel_thickness_mm:in.3dot}} thick: the pinch hole exits E in the gap between the two stacks, {{process.pinch_stack_clear_min_mm:in.3dot}} or more clear of each."
-datum = "Program dt-cone-tip-block-06-west. G54: X0 SEAT (left), Y0 the fixed jaw's face (N), Z0 the stacks' top (E), set from the miked width. The pinch hole at X {{cad.pinch_tap_height_in:.3f}}, Y −{{cad.pinch_tap_depth_center_in:.3f}} in."
+datum = "Program dt-cone-tip-block-06-west. `G54`: X0 SEAT (left), Y0 the fixed jaw's face (N), Z0 the stacks' top (E), set from the miked width. The pinch hole at X {{cad.pinch_tap_height_in:.3f}}, Y −{{cad.pinch_tap_depth_center_in:.3f}} in."
 diagram = { file = "diagrams/west.svg", alt = "Across the jaws from the right end, 5 px/mm: the block on edge on the 1 in + 1/2 in stacks, E down, gripped on N and S; the 1/2 in end mill on its first level facing W down to the width, running into the page." }
 envelope = { x_span_mm = ["{{process.length_target_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.depth_target_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.west_raw_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.pinch_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_30_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.depth_target_mm}}", along_jaws_mm = "{{process.length_target_mm}}", part_height_mm = "{{process.west_raw_max_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_length_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -876,13 +876,13 @@ instruction = "Before clamping: mic E to the sawn face at the block's middle and
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 X0 SEAT (left), Y0 the fixed jaw's face: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the block, G10 L20 P1 Y-.1000; on SEAT from the left, G10 L20 P1 X-.1000."
+instruction = "`G54` X0 SEAT (left), Y0 the fixed jaw's face: edge finder (900 rpm)."
+instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the block, `G10 L20 P1 Y-.1000`; on SEAT from the left, `G10 L20 P1 X-.1000`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: the stacks' top (E), from that reading and the end mill touched on the face up at the block's middle."
-instruction_detailed = "Console M6 T1; MDI G0 X1.0350 Y-.2200. Spindle stopped, its tip just dragging a .002 feeler leaf on the face up: G10 L20 P1 Z(the reading + .0020)."
+instruction = "`G54` Z0: the stacks' top (E), from that reading and the end mill touched on the face up at the block's middle."
+instruction_detailed = "Console `M6 T1`; MDI `G0 X1.0350 Y-.2200`. Spindle stopped, its tip just dragging a .002 feeler leaf on the face up: `G10 L20 P1 Z(the reading + .0020)`."
 feed = "hand"
 
 [[setups.operations]]
@@ -890,15 +890,15 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-06-west (M6 T1; 2450, display near 2485): face the face up down to Z {{process.width_target_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.west_raw_max_mm:in.3dot}} (the widest strip). The file stops at its M6 T2."
+instruction = "Run dt-cone-tip-block-06-west (`M6 T1`; 2450, display near 2485): face the face up down to Z {{process.width_target_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.west_raw_max_mm:in.3dot}} (the widest strip). The file stops at its `M6 T2`."
 settings = "em-half-carbide-1018-3439-face"
 milling_cuts = [
   { name = "west face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.length_target_mm}}"] },
 ]
 
 [[setups.operations]]
-instruction = "Still at the M6 T2 stop: the width, before the holes."
-instruction_detailed = "Still at the M6 T2 stop, before the holes: the calipers' depth rod from W, the face just cut, down to the fixed-jaw stack's top beside the block, at both ends."
+instruction = "Still at the `M6 T2` stop: the width, before the holes."
+instruction_detailed = "Still at the `M6 T2` stop, before the holes: the calipers' depth rod from W, the face just cut, down to the fixed-jaw stack's top beside the block, at both ends."
 inspection = "Width {{cad.west_face_width_min_in:.3dot}}–{{cad.west_face_width_max_in:.3dot}} (it stays within the MHA-DT-20 edge). Over: stop the file; repeat this setup's touch-offs, the Z one on W as cut with the depth-rod width just read as its reading; run dt-cone-tip-block-06-west again from its start. Under: the block is scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.west_face_width_band_mm}}" }]
 feed = "hand"
@@ -908,7 +908,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Cycle Start: same file, M6 T2 (centre drill; set 1800): spot the pinch hole Ø{{process.spot_dia_mm:in.3dot}}."
+instruction = "Cycle Start: same file, `M6 T2` (centre drill; set 1800): spot the pinch hole Ø{{process.spot_dia_mm:in.3dot}}."
 rpm = 1800
 feed = "{{process.spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -920,7 +920,7 @@ speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-4-40" }
-instruction = "Same file, M6 T3 (#43 drill; set 2800): drill the pinch hole through both halves, pecks of {{process.peck_43_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past E, between the stacks. Cutting oil."
+instruction = "Same file, `M6 T3` (#43 drill; set 2800): drill the pinch hole through both halves, pecks of {{process.peck_43_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past E, between the stacks. Cutting oil."
 diagram = { file = "diagrams/west-drill-43.svg", alt = "As Setup 6's picture: the #43 through both halves, its full diameter {{process.drill_past_mm:in.3dot}} past E, in the gap between the stacks." }
 rpm = 2800
 feed = "{{process.drill_43_feed_per_min_mm:in.1f}} in/min"
@@ -938,7 +938,7 @@ drilling = "twist_drill"
 # band's lower limit, .1285-.1325 in, which the export rounds up to 3.264 mm;
 # a twist drill cuts at or over its size.
 sizing = "other"
-instruction = "Same file, M6 T4 (#30 drill; set 1800): open the pinch hole in the W half {{process.clearance_depth_mm:in.3dot}} deep (full diameter) from W, to the slot, pecks of {{process.peck_mm:in.3dot}} with full retract. Cutting oil."
+instruction = "Same file, `M6 T4` (#30 drill; set 1800): open the pinch hole in the W half {{process.clearance_depth_mm:in.3dot}} deep (full diameter) from W, to the slot, pecks of {{process.peck_mm:in.3dot}} with full retract. Cutting oil."
 diagram = { file = "diagrams/west-drill-30.svg", alt = "As Setup 6's picture: the #30 in the W half, {{process.clearance_depth_mm:in.3dot}} deep (full diameter) from W, to the slot's place." }
 rpm = 1800
 feed = "{{process.drill_30_feed_per_min_mm:in.1f}} in/min"
@@ -971,15 +971,15 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same stacks. The block turned end over end: W down, E up, N still against the FIXED jaw; SEAT now to the RIGHT, centred. Tap it down onto both stacks while closing the vise."
-datum = "Program dt-cone-tip-block-07-pinch-tap. G54: X0 SEAT (right, the block to −X), Y0 the fixed jaw's face (N). No Z0: the tap file moves Z only to the machine top (G53); the depth is the DRO Z you note by hand. The pinch hole at X −{{cad.pinch_tap_height_in:.3f}}, Y −{{cad.pinch_tap_depth_center_in:.3f}} in: where Setup 6 drilled it from SEAT."
+datum = "Program dt-cone-tip-block-07-pinch-tap. `G54`: X0 SEAT (right, the block to −X), Y0 the fixed jaw's face (N). No Z0: the tap file moves Z only to the machine top (`G53`); the depth is the DRO Z you note by hand. The pinch hole at X −{{cad.pinch_tap_height_in:.3f}}, Y −{{cad.pinch_tap_depth_center_in:.3f}} in: where Setup 6 drilled it from SEAT."
 diagram = { file = "diagrams/pinch-tap.svg", alt = "Across the jaws from the right end, 5 px/mm: the block on edge, W down, E up; the 4-40 tap in the pinch hole from E, the T-handle wrench and the tap guide in the cutter colour; the tap's point to stop {{process.pinch_tap_reach_mm:in.3dot}} below E, inside W's #30." }
 envelope = { x_span_mm = ["{{process.length_target_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.depth_target_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.width_target_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.width_target_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.depth_target_mm}}", along_jaws_mm = "{{process.length_target_mm}}", part_height_mm = "{{process.width_target_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_length_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = "other"
 
 [[setups.operations]]
-instruction = "G54 X0 SEAT (right), Y0 the fixed jaw's face: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the block, G10 L20 P1 Y-.1000; on SEAT from the right, G10 L20 P1 X.1000."
+instruction = "`G54` X0 SEAT (right), Y0 the fixed jaw's face: edge finder (900 rpm)."
+instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the block, `G10 L20 P1 Y-.1000`; on SEAT from the right, `G10 L20 P1 X.1000`."
 feed = "hand"
 
 [[setups.operations]]
@@ -987,11 +987,11 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-07-pinch-tap: M6 T7, the tap guide in the 1/2 in collet, spindle off; the file ends Idle at the machine top over the pinch hole. Setup 5's stop check covers this setup: the block stands lower here."
+instruction = "Run dt-cone-tip-block-07-pinch-tap: `M6 T7`, the tap guide in the 1/2 in collet, spindle off; the file ends Idle at the machine top over the pinch hole. Setup 5's stop check covers this setup: the block stands lower here."
 
 [[setups.operations]]
 instruction = "Tap depth reference: the DRO's work Z with the 4-40 plug tap's point standing on E beside the hole and the guide's point pushed fully home in the wrench."
-instruction_detailed = "MDI G91 G0 X.2000, G90 (beside the hole, on E). Stand the tap, in its wrench, on its point on E; jog Z down until the guide's point is in the centre hole and pushed fully home. Note the DRO Z. Jog Z up clear; MDI G91 G0 X-.2000, G90 (back over the hole)."
+instruction_detailed = "MDI `G91 G0 X.2000`, `G90` (beside the hole, on E). Stand the tap, in its wrench, on its point on E; jog Z down until the guide's point is in the centre hole and pushed fully home. Note the DRO Z. Jog Z up clear; MDI `G91 G0 X-.2000`, `G90` (back over the hole)."
 feed = "hand"
 
 [[setups.operations]]
@@ -1023,7 +1023,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same stacks, each hard against its jaw. The block lying N up, S down on them, gripped on E and W: E against the FIXED jaw; SEAT to the LEFT, centred. Tap it down onto both stacks while closing the vise. The adjuster, drilled and tapped through, exits S in the gap between the two {{process.parallel_thickness_mm:in.3dot}} thick stacks, {{process.adjuster_stack_clear_min_mm:in.3dot}} or more clear of each."
-datum = "Programs dt-cone-tip-block-08-adjuster and dt-cone-tip-block-09-adjuster-tap. G54: X0 SEAT (left) shifted by H − 1.500 (below), Y0 the fixed jaw's face (E), Z0 .4400 below N (touched off on N: the countersink is cut from N whatever the block's depth). The adjuster at X 1.5000 (that is, H from SEAT), Y −{{cad.adjuster_lateral_in:.3f}} in."
+datum = "Programs dt-cone-tip-block-08-adjuster and dt-cone-tip-block-09-adjuster-tap. `G54`: X0 SEAT (left) shifted by H − 1.500 (below), Y0 the fixed jaw's face (E), Z0 .4400 below N (touched off on N: the countersink is cut from N whatever the block's depth). The adjuster at X 1.5000 (that is, H from SEAT), Y −{{cad.adjuster_lateral_in:.3f}} in."
 diagram = { file = "diagrams/adjuster.svg", alt = "Across the jaws from the right end, 5 px/mm: the block lying N up on the 1 in + 1/2 in stacks, gripped on E and W, E at the fixed jaw; the #3 through the adjuster, its full diameter {{process.drill_past_mm:in.3dot}} past S, between the stacks." }
 envelope = { x_span_mm = ["{{process.length_target_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.width_target_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.depth_target_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.adjuster_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.chamfer_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.width_target_mm}}", along_jaws_mm = "{{process.length_target_mm}}", part_height_mm = "{{process.depth_target_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_length_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -1044,13 +1044,13 @@ instruction = "Clamp the block as Holding says."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Y0 the fixed jaw's face; X0 on SEAT (left) less the shift D: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the block, G10 L20 P1 Y-.1000; on SEAT from the left, G10 L20 P1 X(−.1000 − D). For D +.0030: X-.1030. The program's X 1.5000 is then H from SEAT."
+instruction = "`G54` Y0 the fixed jaw's face; X0 on SEAT (left) less the shift D: edge finder (900 rpm)."
+instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the block, `G10 L20 P1 Y-.1000`; on SEAT from the left, `G10 L20 P1 X(−.1000 − D)`. For D +.0030: X-.1030. The program's X 1.5000 is then H from SEAT."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: .4400 below N, the 1/2 in end mill touched on N at the block's middle."
-instruction_detailed = "Console M6 T1; MDI G0 X1.0350 Y-.3350. Spindle stopped, its tip just dragging a .002 feeler leaf on N: G10 L20 P1 Z.4420 (the nominal .4400 depth plus the .002 leaf). dt-cone-tip-block-08-adjuster's M6 T2 then measures the centre drill against it."
+instruction = "`G54` Z0: .4400 below N, the 1/2 in end mill touched on N at the block's middle."
+instruction_detailed = "Console `M6 T1`; MDI `G0 X1.0350 Y-.3350`. Spindle stopped, its tip just dragging a .002 feeler leaf on N: `G10 L20 P1 Z.4420` (the nominal .4400 depth plus the .002 leaf). dt-cone-tip-block-08-adjuster's `M6 T2` then measures the centre drill against it."
 feed = "hand"
 
 [[setups.operations]]
@@ -1058,7 +1058,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-08-adjuster (M6 T2, centre drill; set 1800): spot the adjuster Ø{{process.spot_dia_mm:in.3dot}}."
+instruction = "Run dt-cone-tip-block-08-adjuster (`M6 T2`, centre drill; set 1800): spot the adjuster Ø{{process.spot_dia_mm:in.3dot}}."
 rpm = 1800
 feed = "{{process.spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -1070,7 +1070,7 @@ speed_kind = "spindle"
 tool = "drill-3"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.adjuster_dia_band_mm}}" }
-instruction = "Same file, M6 T5 (#3 drill; set 1200): drill the adjuster through, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past S, between the stacks. Cutting oil."
+instruction = "Same file, `M6 T5` (#3 drill; set 1200): drill the adjuster through, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past S, between the stacks. Cutting oil."
 rpm = 1200
 feed = "{{process.drill_3_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{process.depth_target_mm}}"
@@ -1085,11 +1085,11 @@ speed_kind = "spindle"
 tool = "chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, M6 T6 (1/4 in 90° chamfer mill, at least .50 out of its collet; set 1400): its point fed {{process.csk_tip_depth_mm:in.3dot}} down the hole's axis, then once round a circle of radius {{process.csk_orbit_mm:in.4dot}} (climb): countersink Ø{{cad.adjuster_csk_dia_in:.3dot}} × 90° at N."
+instruction = "Same file, `M6 T6` (1/4 in 90° chamfer mill, at least .50 out of its collet; set 1400): its point fed {{process.csk_tip_depth_mm:in.3dot}} down the hole's axis, then once round a circle of radius {{process.csk_orbit_mm:in.4dot}} (climb): countersink Ø{{cad.adjuster_csk_dia_in:.3dot}} × 90° at N."
 diagram = { file = "diagrams/adjuster-csk.svg", alt = "As Setup 8's picture: the 1/4 in 90° chamfer mill in the adjuster's mouth at N, its point {{process.csk_tip_depth_mm:in.3dot}} down, on its one circle: the countersink Ø{{cad.adjuster_csk_dia_in:.3dot}} × 90°." }
 rpm = 1400
 feed = "{{process.chamfer_feed_per_min_mm:in.1f}} in/min"
-inspection = "Countersink Ø{{cad.adjuster_csk_dia_min_in:.3dot}}–{{cad.adjuster_csk_dia_max_in:.3dot}} at N: the calipers' inside jaws across its rim, two places 90° apart. Under: with the axes stopped, G10 L20 P1 Z(the DRO Z + .0020) lowers Z0 .002; run dt-cone-tip-block-08-adjuster again whole (the spot and the drill cut only air); over: the block is scrap, make another from Setup 1."
+inspection = "Countersink Ø{{cad.adjuster_csk_dia_min_in:.3dot}}–{{cad.adjuster_csk_dia_max_in:.3dot}} at N: the calipers' inside jaws across its rim, two places 90° apart. Under: with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0020)` lowers Z0 .002; run dt-cone-tip-block-08-adjuster again whole (the spot and the drill cut only air); over: the block is scrap, make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.adjuster_csk_dia_band_mm}}" }]
 milling_cuts = [
   { name = "north countersink", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, rpm = 1400, feed_mm_min = "{{process.chamfer_feed_per_min_mm}}", axial_doc_mm = "{{process.csk_tip_depth_mm}}", radial_woc_mm = "{{process.csk_tip_depth_mm}}", stations_mm = "{{cad.adjuster_height_ref}}" },
@@ -1111,12 +1111,12 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-09-adjuster-tap: M6 T7, the tap guide in the 1/2 in collet, spindle off; the file ends Idle at the machine top over the adjuster."
+instruction = "Run dt-cone-tip-block-09-adjuster-tap: `M6 T7`, the tap guide in the 1/2 in collet, spindle off; the file ends Idle at the machine top over the adjuster."
 diagram = { file = "diagrams/adjuster-tap.svg", alt = "Across the jaws from the right end, 5 px/mm: the block lying N up; the 1/4-28 tap in the adjuster, the T-handle wrench and the tap guide in the cutter colour, its spring point in the wrench's centre hole; the tap's point to stop {{process.adjuster_tap_reach_mm:in.3dot}} below N, through S between the stacks." }
 
 [[setups.operations]]
 instruction = "Tap depth reference: the DRO's work Z with the 1/4-28 tap's point standing on N beside the hole and the guide's point pushed fully home in the wrench."
-instruction_detailed = "MDI G91 G0 X.3000, G90 (beside the hole, on N). Stand the tap, in its wrench, on its point on N; jog Z down until the guide's point is in the centre hole and pushed fully home. Note the DRO Z. Jog Z up clear; MDI G91 G0 X-.3000, G90 (back over the hole)."
+instruction_detailed = "MDI `G91 G0 X.3000`, `G90` (beside the hole, on N). Stand the tap, in its wrench, on its point on N; jog Z down until the guide's point is in the centre hole and pushed fully home. Note the DRO Z. Jog Z up clear; MDI `G91 G0 X-.3000`, `G90` (back over the hole)."
 feed = "hand"
 
 [[setups.operations]]
@@ -1148,7 +1148,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same stacks. The block turned end over end: lying S up, N down on them, gripped on E and W: E still against the FIXED jaw; SEAT now to the RIGHT, centred. Tap it down onto both stacks while closing the vise."
-datum = "Program dt-cone-tip-block-10-south-csk. G54: X0 SEAT (right, the block to −X) shifted by H − 1.500, Y0 the fixed jaw's face (E), Z0 .4400 below S (touched off on S: the countersink is cut from S whatever the block's depth). The adjuster at X −1.5000 (that is, H from SEAT), Y −{{cad.adjuster_lateral_in:.3f}} in."
+datum = "Program dt-cone-tip-block-10-south-csk. `G54`: X0 SEAT (right, the block to −X) shifted by H − 1.500, Y0 the fixed jaw's face (E), Z0 .4400 below S (touched off on S: the countersink is cut from S whatever the block's depth). The adjuster at X −1.5000 (that is, H from SEAT), Y −{{cad.adjuster_lateral_in:.3f}} in."
 diagram = { file = "diagrams/south.svg", alt = "Across the jaws from the right end (SEAT), 5 px/mm: the block lying S up on the stacks, gripped on E and W; the chamfer mill in the adjuster's mouth at S, its point {{process.csk_tip_depth_mm:in.3dot}} down, on its one circle; N's countersink below." }
 envelope = { x_span_mm = ["{{process.length_target_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.width_target_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.depth_target_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.csk_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.chamfer_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.width_target_mm}}", along_jaws_mm = "{{process.length_target_mm}}", part_height_mm = "{{process.depth_target_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_length_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -1159,13 +1159,13 @@ instruction = "Clamp the block as Holding says."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Y0 the fixed jaw's face; X0 on SEAT (right) plus the shift D of Setup 8: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the block, G10 L20 P1 Y-.1000; on SEAT from the right, G10 L20 P1 X(.1000 + D). For D +.0030: X.1030. The program's X −1.5000 is then H from SEAT."
+instruction = "`G54` Y0 the fixed jaw's face; X0 on SEAT (right) plus the shift D of Setup 8: edge finder (900 rpm)."
+instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the block, `G10 L20 P1 Y-.1000`; on SEAT from the right, `G10 L20 P1 X(.1000 + D)`. For D +.0030: X.1030. The program's X −1.5000 is then H from SEAT."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: .4400 below S, the 1/2 in end mill touched on S at the block's middle."
-instruction_detailed = "Console M6 T1; MDI G0 X-1.0350 Y-.3350. Spindle stopped, its tip just dragging a .002 feeler leaf on S: G10 L20 P1 Z.4420 (the nominal .4400 depth plus the .002 leaf). dt-cone-tip-block-10-south-csk's M6 T6 then measures the chamfer mill against it."
+instruction = "`G54` Z0: .4400 below S, the 1/2 in end mill touched on S at the block's middle."
+instruction_detailed = "Console `M6 T1`; MDI `G0 X-1.0350 Y-.3350`. Spindle stopped, its tip just dragging a .002 feeler leaf on S: `G10 L20 P1 Z.4420` (the nominal .4400 depth plus the .002 leaf). dt-cone-tip-block-10-south-csk's `M6 T6` then measures the chamfer mill against it."
 feed = "hand"
 
 [[setups.operations]]
@@ -1173,10 +1173,10 @@ speed_kind = "spindle"
 tool = "chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-10-south-csk (M6 T6, chamfer mill; set 1400): its point fed {{process.csk_tip_depth_mm:in.3dot}} down the adjuster's axis, once round the circle of radius {{process.csk_orbit_mm:in.4dot}}: countersink Ø{{cad.adjuster_csk_dia_in:.3dot}} × 90° at S."
+instruction = "Run dt-cone-tip-block-10-south-csk (`M6 T6`, chamfer mill; set 1400): its point fed {{process.csk_tip_depth_mm:in.3dot}} down the adjuster's axis, once round the circle of radius {{process.csk_orbit_mm:in.4dot}}: countersink Ø{{cad.adjuster_csk_dia_in:.3dot}} × 90° at S."
 rpm = 1400
 feed = "{{process.chamfer_feed_per_min_mm:in.1f}} in/min"
-inspection = "Countersink Ø{{cad.adjuster_csk_dia_min_in:.3dot}}–{{cad.adjuster_csk_dia_max_in:.3dot}} at S, as at N; it is round on the thread (an offset rim means the shift D was not set: the block is scrap, make another from Setup 1). Under: with the axes stopped, G10 L20 P1 Z(the DRO Z + .0020) lowers Z0 .002; run dt-cone-tip-block-10-south-csk again; over: the block is scrap, make another from Setup 1."
+inspection = "Countersink Ø{{cad.adjuster_csk_dia_min_in:.3dot}}–{{cad.adjuster_csk_dia_max_in:.3dot}} at S, as at N; it is round on the thread (an offset rim means the shift D was not set: the block is scrap, make another from Setup 1). Under: with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0020)` lowers Z0 .002; run dt-cone-tip-block-10-south-csk again; over: the block is scrap, make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.adjuster_csk_dia_band_mm}}" }]
 milling_cuts = [
   { name = "south countersink", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, rpm = 1400, feed_mm_min = "{{process.chamfer_feed_per_min_mm}}", axial_doc_mm = "{{process.csk_tip_depth_mm}}", radial_woc_mm = "{{process.csk_tip_depth_mm}}", stations_mm = "{{cad.adjuster_height_ref}}" },
@@ -1189,7 +1189,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off; the 2-3/4 × .064 sl
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1 in and 1/2 in parallels stacked against each jaw, their right ends at or left of the right jaw side. The block on edge on them, E down, W up, gripped on N and S: N against the FIXED jaw; TOP to the RIGHT, standing {{process.slit_overhang_mm:in.2dot}} in past the right jaw side. The spacer strip (Setup 2) standing on end on the vise bed at the jaws' left end (its 2-1/4 length upright, a .44 × .80 end down, its .80 width along the jaws), the stacks ending to its right: the bare jaws grip it on its two wide faces, no thicker than the block and at most {{process.spacer_under_max_mm:in.3dot}} thinner (Setup 2)."
-datum = "Program dt-cone-tip-block-11-slit. G54: X0 TOP (right, the block to −X), Y0 the fixed jaw's face (N), Z0 the stacks' top (E), set from the miked width with the saw's lower face touched off on W. The file's Z is the saw's lower face; it loads no tool."
+datum = "Program dt-cone-tip-block-11-slit. `G54`: X0 TOP (right, the block to −X), Y0 the fixed jaw's face (N), Z0 the stacks' top (E), set from the miked width with the saw's lower face touched off on W. The file's Z is the saw's lower face; it loads no tool."
 diagram = { file = "diagrams/slit.svg", alt = "From the front, 2.6 px/mm: the block on edge on the stacks, E down, TOP {{process.slit_overhang_mm:in.2dot}} in past the jaws' right side, the spacer strip on end at the jaws' left end; the slitting saw, horizontal on the stepped arbor, on its first pass {{process.slit_first_pass_mm:in.3dot}} into TOP, fed into the page across the block's depth; the arbor's body above the saw and its cap and screw below it, past TOP." }
 envelope = { x_span_mm = ["{{process.saw_dia_mm}}", "{{process.slit_depth_mm}}", 5.08], y_span_mm = ["{{process.saw_dia_mm}}", "{{process.depth_target_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.width_target_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.saw_cut_z_mm}}"], longest_tool_mm = "{{process.saw_arbor_length_mm}}", shortest_tool_mm = "{{process.saw_arbor_length_mm}}" }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.depth_target_mm}}", along_jaws_mm = "{{process.length_target_mm}}", part_height_mm = "{{process.width_target_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_slit_inset_mm}}", "rest"], jaw_offset = "balanced", balance = "spacer", fixed_jaw_face = "as_bought", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -1202,7 +1202,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.blade_min_mm}}", 
 feed = "hand"
 
 [[setups.operations]]
-instruction = "At the bench, the arbor's shank upright in the bench vise's aluminium soft jaws, in their vertical V-groove, pilot step up: wipe the shoulder, both faces of the saw and the cap clean and dry. The saw onto the 1 in pilot step, flat on the shoulder, its teeth leaning clockwise seen from the shank end (they cut with M3). The cap on it."
+instruction = "At the bench, the arbor's shank upright in the bench vise's aluminium soft jaws, in their vertical V-groove, pilot step up: wipe the shoulder, both faces of the saw and the cap clean and dry. The saw onto the 1 in pilot step, flat on the shoulder, its teeth leaning clockwise seen from the shank end (they cut with `M3`). The cap on it."
 inspection = "The saw flat on the shoulder and the cap flat on the saw, no gap."
 gauge_checks = "other"
 feed = "hand"
@@ -1228,12 +1228,12 @@ gauge_checks = "other"
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 X0 TOP (right), Y0 the fixed jaw's face: edge finder (900 rpm); then Z fully up."
-instruction_detailed = "Edge finder (900 rpm), in the collet: on the fixed jaw's face beside the block, G10 L20 P1 Y-.1000; on TOP from the right, G10 L20 P1 X.1000 (plus: the finder's centre is right of TOP). Then MDI G53 G0 Z0: Z goes to the machine top."
+instruction = "`G54` X0 TOP (right), Y0 the fixed jaw's face: edge finder (900 rpm); then Z fully up."
+instruction_detailed = "Edge finder (900 rpm), in the collet: on the fixed jaw's face beside the block, `G10 L20 P1 Y-.1000`; on TOP from the right, `G10 L20 P1 X.1000` (plus: the finder's centre is right of TOP). Then MDI `G53 G0 Z0`: Z goes to the machine top."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Spindle stopped (M5). Take out the collet. Wipe the arbor's shank and the spindle's taper clean; the arbor with its saw into the spindle, cap down, drawbar tight. Calipers' depth rod: the arbor's body from the saw's upper face up to the first thing wider than it (the arbor's flange or the spindle nose)."
+instruction = "Spindle stopped (`M5`). Take out the collet. Wipe the arbor's shank and the spindle's taper clean; the arbor with its saw into the spindle, cap down, drawbar tight. Calipers' depth rod: the arbor's body from the saw's upper face up to the first thing wider than it (the arbor's flange or the spindle nose)."
 inspection = "{{process.saw_nose_above_min_mm:in.2dot}} or more (about .90 expected). Less: the saw is not flat on the arbor's shoulder or the arbor not seated in the taper; mount both again and read again. Still less: run no saw program and note the reading in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.saw_nose_above_min_mm}}", "{{process.saw_arbor_nose_to_cap_mm}}"] }]
 feed = "hand"
@@ -1267,11 +1267,11 @@ instruction = "Both runouts accepted: wipe off any old marker lines, then with a
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Confirm Z is at the machine top (no move since the G53 G0 Z0), then MDI G0 X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}} (X and Y only): the saw's rim .118 in over TOP, the arbor's cap past the end."
+instruction = "Confirm Z is at the machine top (no move since the `G53 G0 Z0`), then MDI `G0 X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` (X and Y only): the saw's rim .118 in over TOP, the arbor's cap past the end."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: spindle stopped, turn the saw by hand until the tooth marked LOW is the one over W. Jog Z only, down in CNCjs (.001 in steps near the leaf), until a .002 leaf just drags under that tooth on W; G10 L20 P1 Z(the E-to-W reading taken before clamping + .0020). dt-cone-tip-block-11-slit loads no tool."
+instruction = "`G54` Z0: spindle stopped, turn the saw by hand until the tooth marked LOW is the one over W. Jog Z only, down in CNCjs (.001 in steps near the leaf), until a .002 leaf just drags under that tooth on W; `G10 L20 P1 Z(the E-to-W reading taken before clamping + .0020)`. dt-cone-tip-block-11-slit loads no tool."
 feed = "hand"
 
 [[setups.operations]]
@@ -1279,7 +1279,7 @@ speed_kind = "spindle"
 tool = "slit-saw"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-11-slit (the saw; set 100, in the L range): one light pass along +Y across the block's depth, {{process.slit_first_pass_mm:in.3dot}} into TOP. Conventional: the saw turns clockwise right of TOP, so at the block its teeth run +Y, the way it is fed, and the cut pushes back against the feed (fed −Y it would grab and turn on the arbor). The file then lifts the saw clear and stops the spindle (M0). Cutting oil on the saw."
+instruction = "Run dt-cone-tip-block-11-slit (the saw; set 100, in the L range): one light pass along +Y across the block's depth, {{process.slit_first_pass_mm:in.3dot}} into TOP. Conventional: the saw turns clockwise right of TOP, so at the block its teeth run +Y, the way it is fed, and the cut pushes back against the feed (fed −Y it would grab and turn on the arbor). The file then lifts the saw clear and stops the spindle (`M0`). Cutting oil on the saw."
 rpm = 100
 feed = "{{process.saw_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -1287,7 +1287,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "At the M0, the spindle stopped and the saw clear of the block: look at the two marker lines."
+instruction = "At the `M0`, the spindle stopped and the saw clear of the block: look at the two marker lines."
 inspection = "Both lines unbroken across the cap, the saw and the arbor's body: Cycle Start. A line broken (the saw has slipped on the arbor): Reset to end the file; clamp the saw again to torque at the bench, mount it, check both runouts, redraw the lines and touch Z0 again (the ops above), then run the file again from its start."
 gauge_checks = "other"
 feed = "hand"
@@ -1305,13 +1305,13 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "dt-cone-tip-block-11-slit has ended with the spindle stopped (M5) and the saw raised clear past TOP; confirm it has stopped. Still clamped: the slit's width with the feeler leaves, at TOP and at the adjuster."
+instruction = "dt-cone-tip-block-11-slit has ended with the spindle stopped (`M5`) and the saw raised clear past TOP; confirm it has stopped. Still clamped: the slit's width with the feeler leaves, at TOP and at the adjuster."
 inspection = "Leaves stacked to {{cad.slit_width_min_in:.3dot}} enter the slit to the adjuster; leaves stacked to {{cad.slit_width_max_in:.3dot}} do not. The slit opens into the adjuster's thread, and W's #30 opens full round into the slit. Outside: measure again; still outside, the block is scrap: make another from Setup 1."
 gauge_checks = "other"
 feed = "hand"
 
 [[setups.operations]]
-instruction = "MDI G53 G0 Z0: Z only, to the machine top; X and Y stay. The arbor's shank drops out downward, and it has that room only up there, the saw and its cap clear above the vise. Then unclamp, take the arbor out of the spindle and the saw off it at the bench; put the collet back."
+instruction = "MDI `G53 G0 Z0`: Z only, to the machine top; X and Y stay. The arbor's shank drops out downward, and it has that room only up there, the saw and its cap clear above the vise. Then unclamp, take the arbor out of the spindle and the saw off it at the bench; put the collet back."
 feed = "hand"
 
 [[setups]]

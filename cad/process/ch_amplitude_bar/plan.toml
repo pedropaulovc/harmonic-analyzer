@@ -646,15 +646,15 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Skip this setup if a riser is kept from an earlier lot. The two new blocks in the PM 6 in vise on the 1 in pair from the parallel set, one parallel against each jaw. Each block stands across the jaws, TOP up, its 3 in length between them: the bar's as-bought edges against the jaws, never a sawn face, and it rests on both parallels. The two side by side along the jaws, centred. Their tops stand about .2 above the jaw tops; the jaws grip their lower .77 in."
-datum = "Program ch-amplitude-bar-00-riser-face (end mill). G54: X0 the vise's left jaw side, Y0 the fixed jaw's face, Z0 the higher riser top. +X along the jaws to the right, +Y toward the fixed jaw."
+datum = "Program ch-amplitude-bar-00-riser-face (end mill). `G54`: X0 the vise's left jaw side, Y0 the fixed jaw's face, Z0 the higher riser top. +X along the jaws to the right, +Y toward the fixed jaw."
 diagram = { file = "diagrams/riser.svg", alt = "From above: the two riser blocks side by side along the jaws, on a 1 in parallel at each jaw; the 1/2 in end mill, to scale, on a pass over both blocks, travelling along the jaws. From the left: one block across the jaws on the two parallels, its top above the jaw tops, the end mill facing it." }
 envelope = { x_span_mm = ["{{process.vise_jaw_width_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.riser_length_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_parallel_height_mm}}", "{{process.riser_blank_height_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_parallel_height_mm}}", "{{process.riser_height_min_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.riser_length_max_mm}}", along_jaws_mm = "{{process.riser_pair_width_max_mm}}", part_height_mm = "{{process.riser_blank_height_max_mm}}", parallel_height_mm = "{{process.riser_parallel_height_mm}}", overhang_mm = ["{{process.riser_face_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "y", hold = "cantilever", extent_mm = [0, "{{process.riser_length_max_mm}}"], clamp_mm = [0, "{{process.riser_length_max_mm}}"], section_mm = { x = "{{process.riser_width_min_mm}}", z = "{{process.riser_height_min_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
-instruction = "The vise empty. G54 for ch-amplitude-bar-00-riser-face: Y0 the fixed jaw's face, X0 the vise's left jaw side, edge finder (900 rpm)."
-instruction_detailed = "The vise open and empty. Edge finder (900 rpm), its tip .10 below the jaw top. Y: on the fixed jaw's face from the open side (−Y), G10 L20 P1 Y-.1000. X: on the fixed jaw's left side from the left, G10 L20 P1 X-.1000. Edge finder out."
+instruction = "The vise empty. `G54` for ch-amplitude-bar-00-riser-face: Y0 the fixed jaw's face, X0 the vise's left jaw side, edge finder (900 rpm)."
+instruction_detailed = "The vise open and empty. Edge finder (900 rpm), its tip .10 below the jaw top. Y: on the fixed jaw's face from the open side (−Y), `G10 L20 P1 Y-.1000`. X: on the fixed jaw's left side from the left, `G10 L20 P1 X-.1000`. Edge finder out."
 feed = "hand"
 
 [[setups.operations]]
@@ -664,7 +664,7 @@ inspection = "Each block tight: pushed along the jaws by hand, neither moves. Lo
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Console M6 T1 (1/2 in end mill, 2.00 in out of the collet). Spindle stopped, its tip on a .002 leaf on the higher riser top (the higher reading written in Setup 1): G10 L20 P1 Z.0020."
+instruction = "Console `M6 T1` (1/2 in end mill, 2.00 in out of the collet). Spindle stopped, its tip on a .002 leaf on the higher riser top (the higher reading written in Setup 1): `G10 L20 P1 Z.0020`."
 feed = "hand"
 
 [[setups.operations]]
@@ -672,14 +672,14 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-amplitude-bar-00-riser-face (M6 T1; set 2650). It faces both tops {{process.riser_face_mm:in.3dot}} at one Z, in passes along X past both jaw sides, stepping from over the fixed jaw's top to past the moving jaw's face: both blocks edge to edge, wherever they stand along the jaws."
+instruction = "Run ch-amplitude-bar-00-riser-face (`M6 T1`; set 2650). It faces both tops {{process.riser_face_mm:in.3dot}} at one Z, in passes along X past both jaw sides, stepping from over the fixed jaw's top to past the moving jaw's face: both blocks edge to edge, wherever they stand along the jaws."
 settings = "endmill-carbide-3fl-1-2-1018-cf"
 milling_cuts = [
   { name = "riser face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.riser_face_mm}}", radial_woc_mm = "{{process.riser_face_woc_mm}}", stations_mm = 0 },
 ]
 
 [[setups.operations]]
-instruction = "ch-amplitude-bar-00-riser-face has ended with the spindle stopped (M5), T1 raised clear; confirm it has stopped. Open the vise and lift the blocks and parallels out. Break the faced top edges: file a {{process.riser_chamfer_mm:in.2dot}} × 45° chamfer along both 3 in edges of each top, so no bar sits on a burr."
+instruction = "ch-amplitude-bar-00-riser-face has ended with the spindle stopped (`M5`), T1 raised clear; confirm it has stopped. Open the vise and lift the blocks and parallels out. Break the faced top edges: file a {{process.riser_chamfer_mm:in.2dot}} × 45° chamfer along both 3 in edges of each top, so no bar sits on a burr."
 feed = "hand"
 
 [[setups.operations]]
@@ -688,7 +688,7 @@ inspection = "Every reading {{process.riser_height_min_mm:in.3dot}}–{{process.
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.riser_height_min_mm}}", "{{process.riser_height_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "Only if its spread failed (otherwise skip), once: stone the bottoms' burrs, set the blocks back on the parallels and clamp as above, touch off T1 on the higher top again (G10 L20 P1 Z.0020) and run ch-amplitude-bar-00-riser-face again ({{process.riser_face_mm:in.3dot}} more). Break the edges again."
+instruction = "Only if its spread failed (otherwise skip), once: stone the bottoms' burrs, set the blocks back on the parallels and clamp as above, touch off T1 on the higher top again (`G10 L20 P1 Z.0020`) and run ch-amplitude-bar-00-riser-face again ({{process.riser_face_mm:in.3dot}} more). Break the edges again."
 feed = "hand"
 inspection = "Mic again as above: every reading {{process.riser_height_min_mm:in.3dot}}–{{process.riser_height_max_mm:in.3dot}}, all eight within .0005. Fails again: scrap the blocks and make a new riser from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.riser_height_min_mm}}", "{{process.riser_height_max_mm}}"] }]
@@ -700,7 +700,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The riser (made in Setups 1 and 2, then kept): its two blocks end to end on the vise bed, never clamped: the jaws close on the bars above it. Four blanks of any numbers side by side across the jaws on the riser, in positions P1 (against the fixed jaw) to P4 (against the moving jaw), each on its L face, its F face toward the fixed jaw, foot ends {{process.end_protrusion_mm:in.2dot}} past the left jaw side. The rest of each blank, about 25 in, hangs past the right jaw side."
-datum = "Programs ch-amplitude-bar-01-foot-end (end mill) and ch-amplitude-bar-02-foot-notch (saw). G54: X0 the faced foot end, Y0 the fixed jaw's face, Z0 the bars' down face (on the riser). +X toward the jaws, +Y toward the fixed jaw."
+datum = "Programs ch-amplitude-bar-01-foot-end (end mill) and ch-amplitude-bar-02-foot-notch (saw). `G54`: X0 the faced foot end, Y0 the fixed jaw's face, Z0 the bars' down face (on the riser). +X toward the jaws, +Y toward the fixed jaw."
 diagram = { file = "diagrams/foot.svg", alt = "From the front: the four bars on the riser, L face down, foot ends past the left jaw side; the 1/2 in end mill, to scale, beside the ends, its side on X0 and its tip just under L. From above: the end mill at the ends of the four bars, fed along −Y; the 1-2-3 block that set the ends flush is taken away." }
 # The saw arbor is now the shortest tool: its saw's lower face is at least
 # the saw's own thickness below the nose (the shoulder's height below the
@@ -728,13 +728,13 @@ inspection = "Every d within ±{{process.seat_offset_max_mm:in.4dot}}: that bar'
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "G54 Y0 the fixed jaw's face; X0 the faced foot end, {{process.foot_skim_mm:in.3dot}} inside the shortest foot end: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm). Y: its tip .10 below the jaw top, on the fixed jaw's face from the bars' side (−Y), G10 L20 P1 Y-.1000 (the finder's centre is its radius short of Y0). X: its tip .10 below the bars' top, on the foot end nearest the jaws, from the left: G10 L20 P1 X-.1200 (the finder's radius .100 plus the {{process.foot_skim_mm:in.3dot}} skim to its left)."
+instruction = "`G54` Y0 the fixed jaw's face; X0 the faced foot end, {{process.foot_skim_mm:in.3dot}} inside the shortest foot end: edge finder (900 rpm)."
+instruction_detailed = "Edge finder (900 rpm). Y: its tip .10 below the jaw top, on the fixed jaw's face from the bars' side (−Y), `G10 L20 P1 Y-.1000` (the finder's centre is its radius short of Y0). X: its tip .10 below the bars' top, on the foot end nearest the jaws, from the left: `G10 L20 P1 X-.1200` (the finder's radius .100 plus the {{process.foot_skim_mm:in.3dot}} skim to its left)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: the bars' down face, from the top face of the bar against the fixed jaw and its miked section. The end mill 2.00 in out of the collet, so the collet clears the jaw tops at the cut."
-instruction_detailed = "Console M6 T1 (1/2 in end mill, at least 2.00 in out of the collet, so the collet nose is above the jaw tops at the cut). Spindle stopped, its tip just dragging a .002 feeler leaf on the top of the bar against the fixed jaw, inside the jaws: G10 L20 P1 Z(that bar's L-to-R reading + .0020); for .2490, Z.2510."
+instruction = "`G54` Z0: the bars' down face, from the top face of the bar against the fixed jaw and its miked section. The end mill 2.00 in out of the collet, so the collet clears the jaw tops at the cut."
+instruction_detailed = "Console `M6 T1` (1/2 in end mill, at least 2.00 in out of the collet, so the collet nose is above the jaw tops at the cut). Spindle stopped, its tip just dragging a .002 feeler leaf on the top of the bar against the fixed jaw, inside the jaws: `G10 L20 P1 Z(that bar's L-to-R reading + .0020)`; for .2490, Z.2510."
 feed = "hand"
 
 [[setups.operations]]
@@ -742,7 +742,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-amplitude-bar-01-foot-end (M6 T1, 1/2 in end mill; set 2650): face the four foot ends at X0 with the cutter's side, the full bar height in one pass along −Y (conventional: the ends on the cutter's left), {{process.foot_skim_mm:in.3dot}} off the shortest. It ends with T1 parked for the saw: up, left of the ends, over the P1 bar."
+instruction = "Run ch-amplitude-bar-01-foot-end (`M6 T1`, 1/2 in end mill; set 2650): face the four foot ends at X0 with the cutter's side, the full bar height in one pass along −Y (conventional: the ends on the cutter's left), {{process.foot_skim_mm:in.3dot}} off the shortest. It ends with T1 parked for the saw: up, left of the ends, over the P1 bar."
 settings = "endmill-carbide-3fl-1-2-1018-cf"
 inspection = "Every foot end cut clean across. A sawn patch left: do the next op."
 gauge_checks = "other"
@@ -751,7 +751,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Only if a sawn patch was left (otherwise skip): with the axes stopped, G10 L20 P1 X(the DRO X − .0100) moves X0 .010 toward +X (farther in; the length is set from this face later) and run ch-amplitude-bar-01-foot-end again."
+instruction = "Only if a sawn patch was left (otherwise skip): with the axes stopped, `G10 L20 P1 X(the DRO X − .0100)` moves X0 .010 toward +X (farther in; the length is set from this face later) and run ch-amplitude-bar-01-foot-end again."
 feed = "hand"
 
 [[setups.operations]]
@@ -765,12 +765,12 @@ tool = "saw-arbor"
 drilling = "none"
 sizing = "other"
 feed = "hand"
-instruction = "Spindle stopped (M5), the head where ch-amplitude-bar-01-foot-end parked it: do not jog X or Y. Jog Z only, up, until the arbor can go up into the spindle with its saw clear above the bars. Take out the collet and end mill. Wipe the R8 stepped saw arbor's shank and the spindle's taper clean and mount the arbor (drawbar tight). Do not move the bars. Loads after the first: the saw is still clamped on it."
+instruction = "Spindle stopped (`M5`), the head where ch-amplitude-bar-01-foot-end parked it: do not jog X or Y. Jog Z only, up, until the arbor can go up into the spindle with its saw clear above the bars. Take out the collet and end mill. Wipe the R8 stepped saw arbor's shank and the spindle's taper clean and mount the arbor (drawbar tight). Do not move the bars. Loads after the first: the saw is still clamped on it."
 inspection = "Loads after the first: both witness lines on the saw (drawn below) unbroken. A line broken: the saw has turned on the arbor: do the first-load saw ops below again (wipe, torque, new witness lines, A and R) before any cut."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "First load, and whenever the screw has been loosened: wipe the arbor's shoulder, the saw's faces round its hole and the cap's face clean and dry (friction alone drives the saw). Saw on the pilot's 1 in step, up against the shoulder, teeth cutting with M3 (clockwise from above); cap under it; its M8 screw from below, the 5 mm hex bit on the torque wrench: {{process.saw_clamp_torque_nm:.0f}} N·m (15 ft·lb), spindle held as for the drawbar."
+instruction = "First load, and whenever the screw has been loosened: wipe the arbor's shoulder, the saw's faces round its hole and the cap's face clean and dry (friction alone drives the saw). Saw on the pilot's 1 in step, up against the shoulder, teeth cutting with `M3` (clockwise from above); cap under it; its M8 screw from below, the 5 mm hex bit on the torque wrench: {{process.saw_clamp_torque_nm:.0f}} N·m (15 ft·lb), spindle held as for the drawbar."
 inspection = "No torque wrench covering 15 ft·lb with a 5 mm hex bit to hand, or the screw not torqued with it: run no saw program until it is."
 gauge_checks = "other"
 feed = "hand"
@@ -805,11 +805,11 @@ inspection = "R + (D − {{process.saw_dia_mm:in.3dot}}) from −{{process.foot_
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Only if the mill had to be homed ($H) since ch-amplitude-bar-01-foot-end parked T1 (a controller reset, an alarm, a stall or an E-stop): from the homed Z, MDI G0 X-{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}} (the station, X and Y only), then the touch-off below, Z only."
+instruction = "Only if the mill had to be homed (`$H`) since ch-amplitude-bar-01-foot-end parked T1 (a controller reset, an alarm, a stall or an E-stop): from the homed Z, MDI `G0 X-{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` (the station, X and Y only), then the touch-off below, Z only."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0 again, from the saw's lower face: spindle stopped, turn the saw by hand until the tooth marked LOW is over the end of the P1 bar, the rim .12 in over it. Jog Z only, down in CNCjs ({{process.saw_touch_step_mm:in.4dot}} steps near the leaf), until a .002 leaf just drags under the saw on that bar's top; G10 L20 P1 Z(that bar's L-to-R reading + .0020). ch-amplitude-bar-02-foot-notch loads no tool."
+instruction = "`G54` Z0 again, from the saw's lower face: spindle stopped, turn the saw by hand until the tooth marked LOW is over the end of the P1 bar, the rim .12 in over it. Jog Z only, down in CNCjs ({{process.saw_touch_step_mm:in.4dot}} steps near the leaf), until a .002 leaf just drags under the saw on that bar's top; `G10 L20 P1 Z(that bar's L-to-R reading + .0020)`. ch-amplitude-bar-02-foot-notch loads no tool."
 feed = "hand"
 
 [[setups.operations]]
@@ -817,7 +817,7 @@ speed_kind = "spindle"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-amplitude-bar-02-foot-notch (the saw; set 100): first one light pass along −Y across the four foot ends, {{process.foot_notch_light_mm:in.3dot}} deep, the saw's lower face at the ledge (conventional: clockwise left of the ends, each tooth cuts from the floor outward; fed the other way the saw would climb and turn on the arbor). Cutting oil on the saw. The file then stops (M0): spindle off, the saw raised clear beyond the moving jaw's side."
+instruction = "Run ch-amplitude-bar-02-foot-notch (the saw; set 100): first one light pass along −Y across the four foot ends, {{process.foot_notch_light_mm:in.3dot}} deep, the saw's lower face at the ledge (conventional: clockwise left of the ends, each tooth cuts from the floor outward; fed the other way the saw would climb and turn on the arbor). Cutting oil on the saw. The file then stops (`M0`): spindle off, the saw raised clear beyond the moving jaw's side."
 rpm = 100
 feed = "{{process.saw_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -825,7 +825,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "At ch-amplitude-bar-02-foot-notch's M0 stop, the spindle stopped: look at both witness lines on the saw."
+instruction = "At ch-amplitude-bar-02-foot-notch's `M0` stop, the spindle stopped: look at both witness lines on the saw."
 inspection = "Both unbroken: Cycle Start (the file restarts the spindle; 100 still set). A line broken: the saw has slipped on the arbor: do not restart; Reset, do the first-load saw ops and the Z0 touch-off again, then run the file again from its start."
 gauge_checks = "other"
 
@@ -843,7 +843,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Every load (each has its own saw Z0 touch-off), still clamped: ch-amplitude-bar-02-foot-notch has ended with the spindle stopped (M5) and the saw raised clear beyond the moving jaw's side; confirm it has stopped. Then check the foot notch's width and ledge on all four bars (Z0 is touched on the P1 bar; the P2–P4 bars hold their ledges through the seat sweep, so each is checked), and the saw's witness lines."
+instruction = "Every load (each has its own saw Z0 touch-off), still clamped: ch-amplitude-bar-02-foot-notch has ended with the spindle stopped (`M5`) and the saw raised clear beyond the moving jaw's side; confirm it has stopped. Then check the foot notch's width and ledge on all four bars (Z0 is touched on the P1 bar; the P2–P4 bars hold their ledges through the seat sweep, so each is checked), and the saw's witness lines."
 inspection = "Width {{cad.foot_notch_width_min_in:.3dot}}–{{cad.foot_notch_width_max_in:.3dot}}: the {{cad.foot_notch_width_min_in:.3dot}} gauge block enters across the notch, the {{cad.foot_notch_width_max_in:.3dot}} does not. Ledge (the L-side cheek) {{cad.foot_notch_ledge_min_in:.3dot}}–{{cad.foot_notch_ledge_max_in:.3dot}}: the calipers' outside jaw tips across it. Witness lines unbroken. A bar outside: mark it REJECT, scrap it once unclamped and make another. A line broken (the saw slipped in the cut): do the first-load saw ops again before the next load."
 gauge_checks = [
   { gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.foot_notch_width_band_mm}}" },
@@ -856,7 +856,7 @@ inspection = "Depth {{cad.foot_notch_depth_min_in:.3dot}}–{{cad.foot_notch_dep
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.foot_notch_depth_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "After every load, the fifth included: spindle stopped (M5). Jog Z only, up (X and Y untouched), until the clamped saw clears the bars and the arbor can drop out of the spindle. Lift the arbor out with the saw still clamped on it (the screw untouched); back to the collet."
+instruction = "After every load, the fifth included: spindle stopped (`M5`). Jog Z only, up (X and Y untouched), until the clamped saw clears the bars and the arbor can drop out of the spindle. Lift the arbor out with the saw still clamped on it (the screw untouched); back to the collet."
 feed = "hand"
 
 [[setups.operations]]
@@ -908,7 +908,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The riser as left in Setup 3, unclamped and brushed clean. The four bars of one load (sorted by x in Setup 4, any blank numbers) side by side across the jaws on the riser in positions P1 (against the fixed jaw) to P4 (against the moving jaw), each on its R face, its B face toward the fixed jaw, top ends {{process.end_protrusion_mm:in.2dot}} past the right jaw side: each bar as in Setup 3, rolled over about its length (L face up) and slid left along the jaws."
-datum = "Programs ch-amplitude-bar-03-top-end (end mill), ch-amplitude-bar-04-top-notch (saw), ch-amplitude-bar-05-pin-hole (centre drill, drill, reamer). G54: X0 the top end at the length, Y0 the fixed jaw's face, Z0 the bars' down face (R, on the riser). +X toward the top ends, +Y toward the fixed jaw."
+datum = "Programs ch-amplitude-bar-03-top-end (end mill), ch-amplitude-bar-04-top-notch (saw), ch-amplitude-bar-05-pin-hole (centre drill, drill, reamer). `G54`: X0 the top end at the length, Y0 the fixed jaw's face, Z0 the bars' down face (R, on the riser). +X toward the top ends, +Y toward the fixed jaw."
 diagram = { file = "diagrams/top.svg", alt = "From the front: the four bars on the riser, R face down, top ends past the right jaw side; the 1/2 in end mill, to scale, on its last pass, its side on X0 (the length) and its tip just under R. From above: the end mill at the four top ends, fed along +Y." }
 envelope = { x_span_mm = ["{{process.saw_dia_mm}}", "{{process.top_notch_depth_mm}}", 5.0], y_span_mm = ["{{process.saw_dia_mm}}", "{{process.load_width_mm}}", 4.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_max_mm}}", "{{cad.envelope_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_min_mm}}", "{{process.drill_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = "{{process.saw_thickness_mm}}" }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.load_width_mm}}", along_jaws_mm = "{{cad.envelope_length_mm}}", part_height_mm = "{{cad.envelope_thickness_mm}}", parallel_height_mm = "{{process.riser_height_min_mm}}", overhang_mm = ["rest", "{{process.end_protrusion_mm}}"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -933,13 +933,13 @@ inspection = "Every step {{process.foot_flush_max_mm:in.3dot}} or less: the four
 gauge_checks = [{ gauge = "calipers", band_mm = [0, "{{process.foot_flush_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "G54 Y0 the fixed jaw's face; X0 the top end at the length: edge finder (900 rpm) on the top end that stands farthest right, less that bar's x (Setup 4). It is the bar of the four with the largest x: if not, stop and recheck the x written on them."
-instruction_detailed = "Edge finder (900 rpm). Y: its tip .10 below the jaw top (well above the bars), on the fixed jaw's face from the bars' side (−Y); every load after the first, read the DRO Y there first, the axes stopped, and write it on this sheet (−.1000: Y0 comes back where the load before set it); then G10 L20 P1 Y-.1000. X: its tip .10 below the bars' top, on the top end farthest right (the bar with the largest x of the four; if not, stop and recheck the x written on them), from the right: G10 L20 P1 X(.1000 + that bar's x); for x = .060, X.1600."
+instruction = "`G54` Y0 the fixed jaw's face; X0 the top end at the length: edge finder (900 rpm) on the top end that stands farthest right, less that bar's x (Setup 4). It is the bar of the four with the largest x: if not, stop and recheck the x written on them."
+instruction_detailed = "Edge finder (900 rpm). Y: its tip .10 below the jaw top (well above the bars), on the fixed jaw's face from the bars' side (−Y); every load after the first, read the DRO Y there first, the axes stopped, and write it on this sheet (−.1000: Y0 comes back where the load before set it); then `G10 L20 P1 Y-.1000`. X: its tip .10 below the bars' top, on the top end farthest right (the bar with the largest x of the four; if not, stop and recheck the x written on them), from the right: `G10 L20 P1 X(.1000 + that bar's x)`; for x = .060, X.1600."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: the bars' down face, from the top face of the bar against the fixed jaw and its miked section, with T1 as in Setup 3 (2.00 in out of the collet)."
-instruction_detailed = "Console M6 T1 (at least 2.00 in out of the collet, so the collet nose is above the jaw tops at the cut). Spindle stopped, its tip just dragging a .002 feeler leaf on the top of the bar against the fixed jaw, inside the jaws: G10 L20 P1 Z(that bar's L-to-R reading + .0020)."
+instruction = "`G54` Z0: the bars' down face, from the top face of the bar against the fixed jaw and its miked section, with T1 as in Setup 3 (2.00 in out of the collet)."
+instruction_detailed = "Console `M6 T1` (at least 2.00 in out of the collet, so the collet nose is above the jaw tops at the cut). Spindle stopped, its tip just dragging a .002 feeler leaf on the top of the bar against the fixed jaw, inside the jaws: `G10 L20 P1 Z(that bar's L-to-R reading + .0020)`."
 feed = "hand"
 
 [[setups.operations]]
@@ -947,7 +947,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-amplitude-bar-03-top-end (M6 T1; set 2650): face the four top ends to X0 with the cutter's side in passes along +Y (conventional: the ends on the cutter's left) no deeper than {{process.end_step_max_mm:in.3dot}}, starting {{process.top_excess_max_mm:in.3dot}} out (the longest blank: a shorter bar cuts air first). It ends with T1 parked for the saw: up, right of the ends, over the P1 bar."
+instruction = "Run ch-amplitude-bar-03-top-end (`M6 T1`; set 2650): face the four top ends to X0 with the cutter's side in passes along +Y (conventional: the ends on the cutter's left) no deeper than {{process.end_step_max_mm:in.3dot}}, starting {{process.top_excess_max_mm:in.3dot}} out (the longest blank: a shorter bar cuts air first). It ends with T1 parked for the saw: up, right of the ends, over the P1 bar."
 settings = "endmill-carbide-3fl-1-2-1018-cf"
 milling_cuts = [
   { name = "top end", kind = "side", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = 6.45, radial_woc_mm = "{{process.end_step_max_mm}}", stations_mm = 0 },
@@ -956,12 +956,12 @@ milling_cuts = [
 # The length is accepted to ±1/32 only: owner ruling 2026-11-23, tool audit
 # Q3: "absolute length accepted to +/-1/32. Does not prove the printed +/-.01."
 [[setups.operations]]
-instruction = "Still clamped: ch-amplitude-bar-03-top-end has ended with the spindle stopped (M5) and T1 parked up, right of the ends; confirm it has stopped. Rule each bar in place from its foot end (the 1-2-3 block square across the four) to its top end, to the nearest 1/64 in."
+instruction = "Still clamped: ch-amplitude-bar-03-top-end has ended with the spindle stopped (`M5`) and T1 parked up, right of the ends; confirm it has stopped. Rule each bar in place from its foot end (the 1-2-3 block square across the four) to its top end, to the nearest 1/64 in."
 inspection = "Each bar {{process.length_rule_min_mm:in.3f}}–{{process.length_rule_max_mm:in.3f}} ({{cad.top_end_length_in:.2f}} ± 1/32) is accepted: the length is accepted to ±1/32 only. This does NOT prove the printed ±.01 ({{cad.top_end_length_min_in:.2f}}–{{cad.top_end_length_max_in:.2f}}): the rule cannot read it. Over: the next op. Under: the bar is short: mark it REJECT, scrap it once unclamped and make another."
 gauge_checks = [{ gauge = "steel-rule-48", band_mm = ["{{process.length_rule_min_mm}}", "{{process.length_rule_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "Only if the four read over {{process.length_rule_max_mm:in.3f}} (otherwise skip): the X0 was set from a wrong x. Check the x written on the bar it was picked on against its e and L1. With the axes stopped, G10 L20 P1 X(the DRO X + (the right x − the x entered)), which moves X0 toward −X by that difference; run ch-amplitude-bar-03-top-end again."
+instruction = "Only if the four read over {{process.length_rule_max_mm:in.3f}} (otherwise skip): the X0 was set from a wrong x. Check the x written on the bar it was picked on against its e and L1. With the axes stopped, `G10 L20 P1 X(the DRO X + (the right x − the x entered))`, which moves X0 toward −X by that difference; run ch-amplitude-bar-03-top-end again."
 feed = "hand"
 inspection = "Rule the four again: each {{process.length_rule_min_mm:in.3f}}–{{process.length_rule_max_mm:in.3f}} is accepted (±1/32 only, as above). Still over, or no wrong x found: rule bar 1 and compare these four with it again (Setup 4), then set X0 from the x found and run the file again."
 gauge_checks = [{ gauge = "steel-rule-48", band_mm = ["{{process.length_rule_min_mm}}", "{{process.length_rule_max_mm}}"] }]
@@ -972,7 +972,7 @@ tool = "saw-arbor"
 drilling = "none"
 sizing = "other"
 feed = "hand"
-instruction = "Spindle stopped (M5), the head where ch-amplitude-bar-03-top-end parked it: do not jog X or Y. Jog Z only, up, until the arbor can go up into the spindle with its saw clear above the bars. Take out the collet and end mill. Wipe the saw arbor's shank and the spindle's taper clean and mount the arbor (drawbar tight), the saw still clamped on it as checked in Setup 3, teeth cutting with M3. Do not move the bars."
+instruction = "Spindle stopped (`M5`), the head where ch-amplitude-bar-03-top-end parked it: do not jog X or Y. Jog Z only, up, until the arbor can go up into the spindle with its saw clear above the bars. Take out the collet and end mill. Wipe the saw arbor's shank and the spindle's taper clean and mount the arbor (drawbar tight), the saw still clamped on it as checked in Setup 3, teeth cutting with `M3`. Do not move the bars."
 inspection = "Both witness lines unbroken and the screw untouched since Setup 3: its t, its D and its tips' swing R stand for the top notch too (Setup 3's t limits are set for both notches' widths, and the top notch's {{cad.top_notch_depth_min_in:.2f}}–{{cad.top_notch_depth_max_in:.2f}} depth allows at least the foot's swing). Otherwise: do Setup 3's first-load saw ops again here, from the miking, to the same limits."
 gauge_checks = "other"
 
@@ -987,11 +987,11 @@ inspection = "A ≤ ({{process.saw_swept_max_mm:in.4dot}} − t) × {{process.sa
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Only if the mill had to be homed ($H) since ch-amplitude-bar-03-top-end parked T1 (a controller reset, an alarm, a stall or an E-stop): from the homed Z, MDI G0 X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}} (the station, X and Y only), then the touch-off below, Z only."
+instruction = "Only if the mill had to be homed (`$H`) since ch-amplitude-bar-03-top-end parked T1 (a controller reset, an alarm, a stall or an E-stop): from the homed Z, MDI `G0 X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` (the station, X and Y only), then the touch-off below, Z only."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0 again, from the saw's lower face: spindle stopped, turn the saw by hand until the tooth marked LOW is over the end of the P1 bar, the rim .12 in over it. Jog Z only, down in CNCjs ({{process.saw_touch_step_mm:in.4dot}} steps near the leaf), until a .002 leaf just drags under the saw on that bar's top; G10 L20 P1 Z(that bar's L-to-R reading + .0020)."
+instruction = "`G54` Z0 again, from the saw's lower face: spindle stopped, turn the saw by hand until the tooth marked LOW is over the end of the P1 bar, the rim .12 in over it. Jog Z only, down in CNCjs ({{process.saw_touch_step_mm:in.4dot}} steps near the leaf), until a .002 leaf just drags under the saw on that bar's top; `G10 L20 P1 Z(that bar's L-to-R reading + .0020)`."
 feed = "hand"
 
 [[setups.operations]]
@@ -999,7 +999,7 @@ speed_kind = "spindle"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-amplitude-bar-04-top-notch (the saw; set 100): first one light pass along +Y across the four top ends, {{process.top_notch_light_mm:in.3dot}} into the ends, the saw's lower face at the ledge (conventional: clockwise right of the ends, each tooth cuts from the floor outward; fed the other way the saw would climb and turn on the arbor). Cutting oil on the saw. The file then stops (M0): spindle off, the saw raised clear beyond the fixed jaw's side."
+instruction = "Run ch-amplitude-bar-04-top-notch (the saw; set 100): first one light pass along +Y across the four top ends, {{process.top_notch_light_mm:in.3dot}} into the ends, the saw's lower face at the ledge (conventional: clockwise right of the ends, each tooth cuts from the floor outward; fed the other way the saw would climb and turn on the arbor). Cutting oil on the saw. The file then stops (`M0`): spindle off, the saw raised clear beyond the fixed jaw's side."
 rpm = 100
 feed = "{{process.saw_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -1007,7 +1007,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "At ch-amplitude-bar-04-top-notch's M0 stop, the spindle stopped: look at both witness lines on the saw."
+instruction = "At ch-amplitude-bar-04-top-notch's `M0` stop, the spindle stopped: look at both witness lines on the saw."
 inspection = "Both unbroken: Cycle Start (the file restarts the spindle; 100 still set). A line broken: the saw has slipped on the arbor: do not restart; Reset, do Setup 3's first-load saw ops and the Z0 touch-off again, then run the file again from its start."
 gauge_checks = "other"
 
@@ -1026,7 +1026,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Every load (each has its own saw Z0 touch-off), still clamped: ch-amplitude-bar-04-top-notch has ended with the spindle stopped (M5) and the saw raised clear beyond the fixed jaw's side; confirm it has stopped. Then check the top notch's width and ledge on all four bars (Z0 is touched on the P1 bar; the P2–P4 bars hold their ledges through the seat sweep, so each is checked), and the saw's witness lines."
+instruction = "Every load (each has its own saw Z0 touch-off), still clamped: ch-amplitude-bar-04-top-notch has ended with the spindle stopped (`M5`) and the saw raised clear beyond the fixed jaw's side; confirm it has stopped. Then check the top notch's width and ledge on all four bars (Z0 is touched on the P1 bar; the P2–P4 bars hold their ledges through the seat sweep, so each is checked), and the saw's witness lines."
 inspection = "Width {{cad.top_notch_width_min_in:.3dot}}–{{cad.top_notch_width_max_in:.3dot}}: the {{cad.top_notch_width_min_in:.3dot}} gauge block enters across the notch, the {{cad.top_notch_width_max_in:.3dot}} does not. Ledge (the R-side cheek) {{cad.top_notch_ledge_min_in:.3dot}}–{{cad.top_notch_ledge_max_in:.3dot}}: the calipers' outside jaw tips across it. Witness lines unbroken. A bar outside: mark it REJECT, scrap it once unclamped and make another. A line broken (the saw slipped in the cut): do Setup 3's first-load saw ops again before the next load."
 gauge_checks = [
   { gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.top_notch_width_band_mm}}" },
@@ -1043,7 +1043,7 @@ instruction = "Jog Z only, up (X and Y untouched), until the clamped saw clears 
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0 again with T3: console M6 T3, spindle stopped, its tip on a .002 leaf on the P1 bar's top inside the jaws, G10 L20 P1 Z(that bar's top-end L-to-R reading + .0020)."
+instruction = "`G54` Z0 again with T3: console `M6 T3`, spindle stopped, its tip on a .002 leaf on the P1 bar's top inside the jaws, `G10 L20 P1 Z(that bar's top-end L-to-R reading + .0020)`."
 feed = "hand"
 
 [[setups.operations]]
@@ -1051,7 +1051,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-amplitude-bar-05-pin-hole (M6 T3, #1 centre drill {{process.spot_projection_mm:in.2dot}} out of the chuck; set 2800): spot the four pin holes Ø{{process.spot_dia_mm:in.3dot}}, {{cad.top_pin_hole_drop_in:.2f}} in from the top ends, each {{cad.top_pin_hole_location_from_back_in:.3dot}} from its bar's B face."
+instruction = "Run ch-amplitude-bar-05-pin-hole (`M6 T3`, #1 centre drill {{process.spot_projection_mm:in.2dot}} out of the chuck; set 2800): spot the four pin holes Ø{{process.spot_dia_mm:in.3dot}}, {{cad.top_pin_hole_drop_in:.2f}} in from the top ends, each {{cad.top_pin_hole_location_from_back_in:.3dot}} from its bar's B face."
 rpm = 2800
 feed = "{{process.spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -1063,7 +1063,7 @@ speed_kind = "spindle"
 tool = "drill-49"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, M6 T4: change to the #49 {{process.drill_projection_mm:in.2f}} out of the chuck, set 2800, Cycle Start. It drills both cheeks of each bar, pecks of {{process.peck_mm:in.3dot}}, full retract, full diameter {{process.drill_past_mm:in.3dot}} past R. Cutting oil."
+instruction = "Same file, `M6 T4`: change to the #49 {{process.drill_projection_mm:in.2f}} out of the chuck, set 2800, Cycle Start. It drills both cheeks of each bar, pecks of {{process.peck_mm:in.3dot}}, full retract, full diameter {{process.drill_past_mm:in.3dot}} past R. Cutting oil."
 diagram = { file = "diagrams/top-drill.svg", alt = "Section along the P1 bar at its pin hole: the #49 drill, to scale, through both cheeks either side of the top notch, its point just under R, in the air past the jaws. From above: the drill in the P1 hole; the P2 to P4 holes the same." }
 rpm = 2800
 feed = "{{process.drill_feed_per_min_mm:in.1f}} in/min"
@@ -1078,7 +1078,7 @@ speed_kind = "spindle"
 tool = "reamer-0775"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.top_pin_hole_dia_band_mm}}" }
-instruction = "Same file, M6 T5: change to the .0775 reamer (to buy) {{process.ream_projection_mm:in.2f}} out of the chuck, set 2000, Cycle Start. It reams each hole through, in and out at feed, its tip {{process.ream_past_mm:in.3dot}} past the R face (its full diameter through). Cutting oil."
+instruction = "Same file, `M6 T5`: change to the .0775 reamer (to buy) {{process.ream_projection_mm:in.2f}} out of the chuck, set 2000, Cycle Start. It reams each hole through, in and out at feed, its tip {{process.ream_past_mm:in.3dot}} past the R face (its full diameter through). Cutting oil."
 diagram = { file = "diagrams/top-ream.svg", alt = "Section along the P1 bar at its pin hole: the .0775 reamer, to scale, through both cheeks, its end just under R, in the air past the jaws. From above: the reamer in the P1 hole; the P2 to P4 holes the same." }
 rpm = 2000
 feed = "{{process.ream_feed_per_min_mm:in.1f}} in/min, in and out"
@@ -1087,7 +1087,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Every load: ch-amplitude-bar-05-pin-hole has ended with the spindle stopped (M5), the reamer .197 in over the last hole. Confirm it has stopped, then jog Z up and the head off the bars before any hands-in check."
+instruction = "Every load: ch-amplitude-bar-05-pin-hole has ended with the spindle stopped (`M5`), the reamer .197 in over the last hole. Confirm it has stopped, then jog Z up and the head off the bars before any hands-in check."
 feed = "hand"
 
 [[setups.operations]]

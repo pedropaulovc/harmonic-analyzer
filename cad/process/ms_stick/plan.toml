@@ -363,7 +363,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1/2 × 1 × 12 in 6061 bar: the fixture bar, 'the bar' from here on (the brass is 'the blank', then 'the stick'). Whole, on edge in the PM 6 in vise on the 1 in pair from the parallel set, one parallel against each jaw: its 1/2 in thickness between the jaws, its ends {{process.fixture_overhang_mm:in.2dot}} past each jaw side (rule), tapped down as the vise closes. Its top stands {{process.fixture_raw_proud_mm:in.2dot}} above the jaw tops as bought ({{process.fixture_proud_mm:in.2dot}} once ms-stick-01-fixture-face has faced it); the jaws grip its lower {{process.fixture_grip_mm:in.2dot}}. It stays clamped until Setup 5."
-datum = "Program ms-stick-01-fixture-face (cam:ms_stick). G54: X0 the bar's right end, Y0 the bar's rear face (the one on the fixed jaw), Z0 the bar's top as bought. +X to the right, +Y toward the fixed jaw. The file starts with an M6 for T1."
+datum = "Program ms-stick-01-fixture-face (`cam:ms_stick`). `G54`: X0 the bar's right end, Y0 the bar's rear face (the one on the fixed jaw), Z0 the bar's top as bought. +X to the right, +Y toward the fixed jaw. The file starts with an `M6` for T1."
 diagram = { file = "diagrams/fixture.svg", alt = "Left: the fixture bar seen from its right end, on edge on two 1 in parallels between the jaws, fixed jaw on the right, its top above the jaw tops, the 1/2 in end mill, to scale, on the second facing pass. Right: the bar from above, standing past both jaw sides, the two facing passes along its whole top, the end mill on the second." }
 envelope = { x_span_mm = ["{{process.fixture_length_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.fixture_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.fixture_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.fixture_faced_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.fixture_width_mm}}", along_jaws_mm = "{{process.fixture_length_mm}}", part_height_mm = "{{process.fixture_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.fixture_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -376,12 +376,12 @@ inspection = "Pushed along the jaws by hand the bar does not move, and neither p
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "G54 X0 the bar's right end, Y0 its rear face: edge finder (900 rpm), its tip .10 below the bar's top."
-instruction_detailed = "Edge finder (900 rpm), its tip .10 below the bar's top (the bar stands {{process.fixture_raw_proud_mm:in.2dot}} above the jaws). On the bar's right end from the right: G10 L20 P1 X{{process.edge_finder_radius_mm:in.4dot}}. On its rear face from behind, over the fixed jaw: G10 L20 P1 Y{{process.edge_finder_radius_mm:in.4dot}} (plus both times: the finder's centre is past the face). Edge finder out."
+instruction = "`G54` X0 the bar's right end, Y0 its rear face: edge finder (900 rpm), its tip .10 below the bar's top."
+instruction_detailed = "Edge finder (900 rpm), its tip .10 below the bar's top (the bar stands {{process.fixture_raw_proud_mm:in.2dot}} above the jaws). On the bar's right end from the right: `G10 L20 P1 X{{process.edge_finder_radius_mm:in.4dot}}`. On its rear face from behind, over the fixed jaw: `G10 L20 P1 Y{{process.edge_finder_radius_mm:in.4dot}}` (plus both times: the finder's centre is past the face). Edge finder out."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). Spindle stopped, its tip on a .002 leaf on the bar's top: G10 L20 P1 Z.0020."
+instruction = "Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). Spindle stopped, its tip on a .002 leaf on the bar's top: `G10 L20 P1 Z.0020`."
 tool = "feeler"
 speed_kind = "other"
 drilling = "none"
@@ -393,7 +393,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ms-stick-01-fixture-face (M6 T1; set 2800): two passes along the bar's whole top, {{process.fixture_face_mm:in.3dot}} deep, out past both ends."
+instruction = "Run ms-stick-01-fixture-face (`M6 T1`; set 2800): two passes along the bar's whole top, {{process.fixture_face_mm:in.3dot}} deep, out past both ends."
 settings = "ms-stick-em-half-brass"
 milling_cuts = [
   { name = "fixture face", kind = "end", phase = "finish", material = "aluminum_6061", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.fixture_face_mm}}", radial_woc_mm = "{{process.fixture_face_woc_mm}}", traverse_mm = [0, "{{process.fixture_length_mm}}"] },
@@ -403,7 +403,7 @@ milling_cuts = [
 steps = [
   { kind = "action", text = "ms-stick-01-fixture-face has ended with the spindle stopped, T1 raised. Leave the bar clamped. Brush the chips off and wipe the faced top with isopropyl alcohol and water." },
   { kind = "check", text = "The whole top is freshly cut from end to end: no as-bought skin left." },
-  { kind = "stop", text = "Skin left: touch T1 off on the top again (G10 L20 P1 Z.0020 on the .002 leaf) and run ms-stick-01-fixture-face again." },
+  { kind = "stop", text = "Skin left: touch T1 off on the top again (`G10 L20 P1 Z.0020` on the .002 leaf) and run ms-stick-01-fixture-face again." },
 ]
 feed = "hand"
 
@@ -414,7 +414,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The fixture bar as Setup 2 left it, not unclamped. The blank bonded on its faced top: ScotchBlue 2090 blue painter's tape on the bar and on the blank's whole BACK, GH1200 thick CA glue between (the stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}), the marked RULED FACE up, its arrow pointing right, its rear edge flush with the bar's rear face, its ends about 2 in inside the bar's ends. Nothing else holds it: no clamp, no stop. Cut dry, an air blast at most: no flood or mist coolant and no water (the paper tape soaks and lets go). If the stick gets too warm to hold a finger on, stop and let it cool: the CA softens with heat."
-datum = "Program ms-stick-02-outline. G54: X0 {{process.outline_trim_mm:in.3dot}} inside the blank's right end (where the DATUM END is cut), Y0 the blank's rear edge as bought, Z0 the RULED FACE, touched with T1 on the bonded blank (Op 200): the bar's top lies the blank's thickness plus the tape stack ({{process.tape_stack_mm:in.3dot}}) below it, and the file's depths count from the face, not the bar. The stick lies toward −X and −Y: PLAIN EDGE at Y−{{process.outline_trim_mm:in.4dot}}, RULED EDGE at Y−{{process.ruled_edge_y_mm:in.4dot}} (toward you), ZERO END at X−{{cad.zero_end_length_mm:in.4dot}}. The file starts with an M6 for T1."
+datum = "Program ms-stick-02-outline. `G54`: X0 {{process.outline_trim_mm:in.3dot}} inside the blank's right end (where the DATUM END is cut), Y0 the blank's rear edge as bought, Z0 the RULED FACE, touched with T1 on the bonded blank (Op 200): the bar's top lies the blank's thickness plus the tape stack ({{process.tape_stack_mm:in.3dot}}) below it, and the file's depths count from the face, not the bar. The stick lies toward −X and −Y: PLAIN EDGE at Y−{{process.outline_trim_mm:in.4dot}}, RULED EDGE at Y−{{process.ruled_edge_y_mm:in.4dot}} (toward you), ZERO END at X−{{cad.zero_end_length_mm:in.4dot}}. The file starts with an `M6` for T1."
 diagram = { file = "diagrams/outline.svg", alt = "The blank from above, bonded on the fixture bar's top (blue tape, CA glue, blue tape) between the jaws' positions, rear edge flush with the bar's rear face; X0 at the right end, Y0 the rear edge; the 1/2 in end mill's passes: across the zero end, along the front edge, across the datum end, along the rear edge, anticlockwise, the stick on the left of every pass; every pass entered off the bar, behind its rear face or in front of its front face, the edge passes then fed across to their lines; the end mill drawn at the datum-end pass's entry, in front of the bar; the 1-2-3 bonding fence is taken away before the cut (not shown)." }
 # Top: the blank on the thickest tape stack; deepest: the through cut, into
 # the bar's top by fixture_skim_max_mm at most.
@@ -467,12 +467,12 @@ steps = [
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Y0 the blank's rear edge, X0 {{process.outline_trim_mm:in.3dot}} inside its right end: edge finder (900 rpm), its tip .06 below the blank's top, on the brass only."
-instruction_detailed = "Edge finder (900 rpm), its tip .06 below the blank's top, on the brass only. On the blank's rear edge from behind, over the fixed jaw: G10 L20 P1 Y{{process.edge_finder_radius_mm:in.4dot}}. On its right end from the right: G10 L20 P1 X{{process.datum_find_x_mm:in.4dot}} (the finder's {{process.edge_finder_radius_mm:in.4dot}} plus the {{process.outline_trim_mm:in.4dot}} trim). Edge finder out."
+instruction = "`G54` Y0 the blank's rear edge, X0 {{process.outline_trim_mm:in.3dot}} inside its right end: edge finder (900 rpm), its tip .06 below the blank's top, on the brass only."
+instruction_detailed = "Edge finder (900 rpm), its tip .06 below the blank's top, on the brass only. On the blank's rear edge from behind, over the fixed jaw: `G10 L20 P1 Y{{process.edge_finder_radius_mm:in.4dot}}`. On its right end from the right: `G10 L20 P1 X{{process.datum_find_x_mm:in.4dot}}` (the finder's {{process.edge_finder_radius_mm:in.4dot}} plus the {{process.outline_trim_mm:in.4dot}} trim). Edge finder out."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Console M6 T1 (as Setup 2). Spindle stopped, lower its tip onto a .002 leaf on the bar's bare faced top, 1 in from the bar's right end (past the tape). Note the console's work Z there: the bar."
+instruction = "Console `M6 T1` (as Setup 2). Spindle stopped, lower its tip onto a .002 leaf on the bar's bare faced top, 1 in from the bar's right end (past the tape). Note the console's work Z there: the bar."
 tool = "feeler"
 speed_kind = "other"
 drilling = "none"
@@ -504,7 +504,7 @@ steps = [
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Spindle stopped, T1's tip down on a .002 leaf on the RULED FACE at mid-length: G10 L20 P1 Z.0020. Z0 is now the face itself; the stack checked at Op 180 lies under it."
+instruction = "Spindle stopped, T1's tip down on a .002 leaf on the RULED FACE at mid-length: `G10 L20 P1 Z.0020`. Z0 is now the face itself; the stack checked at Op 180 lies under it."
 tool = "feeler"
 speed_kind = "other"
 drilling = "none"
@@ -521,7 +521,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ms-stick-02-outline (M6 T1; set 2800): {{process.outline_levels:d}} equal rounds, each about {{process.outline_step_mm:in.3dot}} deeper, to {{process.outline_depth_mm:in.3dot}} below the RULED FACE, the stick on the left of every pass. It cuts the ZERO END, the RULED EDGE, the DATUM END and the PLAIN EDGE to size and ends in the tape; under a thin blank it marks the bar's top, {{process.fixture_skim_max_mm:in.3dot}} deep at most. Watch the first round: if the blank shifts, feed hold."
+instruction = "Run ms-stick-02-outline (`M6 T1`; set 2800): {{process.outline_levels:d}} equal rounds, each about {{process.outline_step_mm:in.3dot}} deeper, to {{process.outline_depth_mm:in.3dot}} below the RULED FACE, the stick on the left of every pass. It cuts the ZERO END, the RULED EDGE, the DATUM END and the PLAIN EDGE to size and ends in the tape; under a thin blank it marks the bar's top, {{process.fixture_skim_max_mm:in.3dot}} deep at most. Watch the first round: if the blank shifts, feed hold."
 settings = "ms-stick-em-half-brass"
 milling_cuts = [
   { name = "outline", kind = "side", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.outline_step_mm}}", radial_woc_mm = "{{process.outline_radial_max_mm}}", traverse_mm = [0, "{{cad.zero_end_length_mm}}"] },
@@ -540,7 +540,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Unchanged from Setup 3: the stick bonded on its tape on the fixture bar, nothing unclamped or moved. Cut dry, as Setup 3."
-datum = "Programs ms-stick-03-graduations, then ms-stick-04-numerals. G54: X0 the milled DATUM END itself, found with the edge finder (Op 250); Y0 unchanged from Setup 3; Z0 the RULED FACE, touched with the engraving bit (Op 260): every groove depth counts from the face itself, so the tape stack under the stick does not enter it. The 0 tick is at X−{{cad.graduations_zero_station_mm:in.4dot}} ({{cad.graduations_zero_station_in:.3f}} from the datum end), the 10 tick at X−{{cad.graduations_ten_station_ref_mm:in.4dot}}; every tick starts off the RULED EDGE and runs toward +Y. Each file starts with an M6 for T2."
+datum = "Programs ms-stick-03-graduations, then ms-stick-04-numerals. `G54`: X0 the milled DATUM END itself, found with the edge finder (Op 250); Y0 unchanged from Setup 3; Z0 the RULED FACE, touched with the engraving bit (Op 260): every groove depth counts from the face itself, so the tape stack under the stick does not enter it. The 0 tick is at X−{{cad.graduations_zero_station_mm:in.4dot}} ({{cad.graduations_zero_station_in:.3f}} from the datum end), the 10 tick at X−{{cad.graduations_ten_station_ref_mm:in.4dot}}; every tick starts off the RULED EDGE and runs toward +Y. Each file starts with an `M6` for T2."
 diagram = { file = "diagrams/engrave.svg", alt = "The stick from above on the fixture bar: X0 on the datum end at the right, the ruled edge toward you, the graduations running away from it, the 10 nearest the datum end and the 0 farthest, each numeral beside its long tick; the engraving bit, to scale, on the 0 tick, the first ms-stick-03-graduations cuts; upper right: the bit from the side, {{process.engraver_projection_mm:in.2f}} in out of its 1/8 collet; lower right: the bit's 30° V with its {{process.engraver_tip_mm:in.3dot}} flat tip in the tick's groove, its width at the face set by its depth." }
 envelope = { x_span_mm = ["{{cad.zero_end_length_mm}}", 5.08], y_span_mm = ["{{cad.ruled_edge_width_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.fixture_faced_height_mm}}", "{{process.tape_stack_max_mm}}", "{{cad.blank_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.fixture_faced_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.engraver_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.engraver_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.fixture_width_mm}}", along_jaws_mm = "{{process.fixture_length_mm}}", part_height_mm = "{{process.fixture_faced_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.fixture_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -551,15 +551,15 @@ instruction = "Look at the engraving bit's tip under magnification (a phone came
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Prove both files in air, Z0 raised 1.000 in (the standing page's console entries), T2 in at the files' M6 ({{process.engraver_projection_mm:in.2f}} in out of the 1/8 collet): ms-stick-04-numerals whole, then ms-stick-03-graduations through its first eleven ticks (the 0 tick about {{cad.graduations_zero_station_in:.2f}} from the right end, each tick starting just off the front edge), then Feed Hold and Reset. Put Z0 back."
+instruction = "Prove both files in air, Z0 raised 1.000 in (the standing page's console entries), T2 in at the files' `M6` ({{process.engraver_projection_mm:in.2f}} in out of the 1/8 collet): ms-stick-04-numerals whole, then ms-stick-03-graduations through its first eleven ticks (the 0 tick about {{cad.graduations_zero_station_in:.2f}} from the right end, each tick starting just off the front edge), then Feed Hold and Reset. Put Z0 back."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 X0 on the milled DATUM END: edge finder (900 rpm), its tip .06 below the stick's top, on the stick's right end from the right: G10 L20 P1 X{{process.edge_finder_radius_mm:in.4dot}}. Edge finder out. From here to the end of ms-stick-04-numerals do not home: after a power cycle or a controller restart, an E-stop, an alarm, a limit switch hit, a stall or a crash there, pick the stick up again from its DATUM END with this op and the next (never by re-homing alone), then run the file again from its start."
+instruction = "`G54` X0 on the milled DATUM END: edge finder (900 rpm), its tip .06 below the stick's top, on the stick's right end from the right: `G10 L20 P1 X{{process.edge_finder_radius_mm:in.4dot}}`. Edge finder out. From here to the end of ms-stick-04-numerals do not home: after a power cycle or a controller restart, an E-stop, an alarm, a limit switch hit, a stall or a crash there, pick the stick up again from its DATUM END with this op and the next (never by re-homing alone), then run the file again from its start."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Console M6 T2 (engraving bit, {{process.engraver_projection_mm:in.2f}} in out of the 1/8 collet). Spindle stopped, lower its tip gently onto a .002 leaf on the RULED FACE at mid-length, in .001 in jog steps at the end: G10 L20 P1 Z.0020."
+instruction = "Console `M6 T2` (engraving bit, {{process.engraver_projection_mm:in.2f}} in out of the 1/8 collet). Spindle stopped, lower its tip gently onto a .002 leaf on the RULED FACE at mid-length, in .001 in jog steps at the end: `G10 L20 P1 Z.0020`."
 tool = "feeler"
 speed_kind = "other"
 drilling = "none"
@@ -576,7 +576,7 @@ speed_kind = "spindle"
 tool = "engraver"
 drilling = "none"
 sizing = "other"
-instruction = "Run ms-stick-03-graduations (M6 T2; set 2800): {{cad.graduations_count_mm:.0f}} ticks from the 0 to the 10, each cut from off the RULED EDGE inward in {{process.tick_rough_levels:d}} levels to {{process.tick_rough_depth_mm:in.3dot}} and a last {{process.engrave_finish_mm:in.3dot}} at half feed, {{process.tick_depth_mm:in.3dot}} deep: {{process.tick_width_mm:in.3dot}} wide at the face. About {{process.graduations_run_min:d}} minutes. Hands out while it runs: the chips stay on the stick until the file ends."
+instruction = "Run ms-stick-03-graduations (`M6 T2`; set 2800): {{cad.graduations_count_mm:.0f}} ticks from the 0 to the 10, each cut from off the RULED EDGE inward in {{process.tick_rough_levels:d}} levels to {{process.tick_rough_depth_mm:in.3dot}} and a last {{process.engrave_finish_mm:in.3dot}} at half feed, {{process.tick_depth_mm:in.3dot}} deep: {{process.tick_width_mm:in.3dot}} wide at the face. About {{process.graduations_run_min:d}} minutes. Hands out while it runs: the chips stay on the stick until the file ends."
 settings = "ms-stick-engrave-brass"
 milling_cuts = [
   { name = "graduations", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.tick_width_mm}}", flutes = 1, rpm = 2800, feed_mm_min = "{{process.engrave_feed_per_min_mm}}", axial_doc_mm = "{{process.tick_rough_step_mm}}", radial_woc_mm = "{{process.tick_width_mm}}", traverse_mm = [56.5, 198.5] },
@@ -587,7 +587,7 @@ speed_kind = "spindle"
 tool = "engraver"
 drilling = "none"
 sizing = "other"
-instruction = "ms-stick-03-graduations has ended with the spindle stopped, T2 raised: brush the chips off the stick. Run ms-stick-04-numerals (M6 T2, the bit already in; set 2800): the numerals 0 to 10, each stroke plunged at half feed and cut in {{process.numeral_rough_levels:d}} levels and a last {{process.engrave_finish_mm:in.3dot}} at half feed, {{process.numeral_depth_mm:in.3dot}} deep. About {{process.numerals_run_min:d}} minutes."
+instruction = "ms-stick-03-graduations has ended with the spindle stopped, T2 raised: brush the chips off the stick. Run ms-stick-04-numerals (`M6 T2`, the bit already in; set 2800): the numerals 0 to 10, each stroke plunged at half feed and cut in {{process.numeral_rough_levels:d}} levels and a last {{process.engrave_finish_mm:in.3dot}} at half feed, {{process.numeral_depth_mm:in.3dot}} deep. About {{process.numerals_run_min:d}} minutes."
 settings = "ms-stick-engrave-brass"
 milling_cuts = [
   { name = "numerals", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.numeral_width_mm}}", flutes = 1, rpm = 2800, feed_mm_min = "{{process.engrave_feed_per_min_mm}}", axial_doc_mm = "{{process.numeral_rough_step_mm}}", radial_woc_mm = "{{process.numeral_width_mm}}", traverse_mm = [56.5, 198.5] },

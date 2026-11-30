@@ -496,16 +496,16 @@ OP_REFERENCES = {
     ("Op 190", 320): "Residue",
     ("Op 190", 100): "Clean: degrease",
     ("Op 190", 150): "lower the blank onto the bar's tape",
-    ("Op 190", 160): "G54 Y0 the blank's rear edge",
+    ("Op 190", 160): "`G54` Y0 the blank's rear edge",
     ("Op 200", 180): "Note each work Z",
     ("Setup 3 datum", 200): "T1's tip down on a .002 leaf on the RULED FACE",
-    ("Setup 4 datum", 250): "G54 X0 on the milled DATUM END",
-    ("Setup 4 datum", 260): "Console M6 T2",
+    ("Setup 4 datum", 250): "`G54` X0 on the milled DATUM END",
+    ("Setup 4 datum", 260): "Console `M6 T2`",
     ("Setup 5 inspection", 10): "Mic the brass bar's thickness",
     ("Setup 5 inspection", 380): "600-grit",
-    ("Setup 5 inspection", 250): "G54 X0 on the milled DATUM END",
+    ("Setup 5 inspection", 250): "`G54` X0 on the milled DATUM END",
     ("Setup 5 inspection", 290): "find the DATUM END",
-    ("Setup 5 inspection", 260): "Console M6 T2",
+    ("Setup 5 inspection", 260): "Console `M6 T2`",
 }
 
 
