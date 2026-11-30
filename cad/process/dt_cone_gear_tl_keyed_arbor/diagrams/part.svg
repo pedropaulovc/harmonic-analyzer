@@ -11,6 +11,6 @@
   <path class="clamp" d="M640 160L664.26 146L766 140L766 180L664.26 174Z"/>
   <line class="datum" x1="640" y1="90" x2="640" y2="120"/>
   <text class="datum-label" x="646" y="102">Z0</text>
-  <rect class="cutter" x="211.25" y="167" width="8.75" height="120"/>
+  <path class="cutter" d="M211.25 167L220 167L220 287L220 287L215.62 290L211.25 287Z"/>
   <text class="label" x="240" y="282">P1 blade, tailstock-side face at Z-{{process.part_z_in:.3dot}}: a Ø{{process.neck_dia_in:.2dot}} neck, then the hacksaw</text>
 </svg>

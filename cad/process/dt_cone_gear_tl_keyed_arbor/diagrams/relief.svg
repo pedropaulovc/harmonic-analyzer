@@ -7,7 +7,7 @@
   <path class="clamp" d="M600 150L651.99 120L870 114L870 186L651.99 180Z"/>
   <line class="datum" x1="600" y1="80" x2="600" y2="110"/>
   <text class="datum-label" x="606" y="92">Z0</text>
-  <rect class="cutter" x="441" y="177" width="18.75" height="140"/>
+  <path class="cutter" d="M441 177L459.75 177L459.75 317L459.75 317L456 320L452.25 317L448.5 320L444.75 317L441 320Z"/>
   <line class="arrow" x1="489.75" y1="297" x2="489.75" y2="187"/>
   <text class="label" x="111" y="287">P1 blade, tailstock-side face at Z-{{process.relief_z_in:.4dot}}, to Ø{{process.relief_aim_in:.2dot}}</text>
 </svg>
