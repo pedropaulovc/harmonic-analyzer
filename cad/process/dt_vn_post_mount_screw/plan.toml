@@ -1,0 +1,117 @@
+# Cone pivot post mount screw MHA-DT-VN-61, two off: a bought MSC 40923906
+# (1/4-20 x 4 in zinc-plated steel slotted fillister head screw) with one
+# added operation, the head's under-head edge chamfered .006 MIN X 45° on the
+# PM-1127VF-LB (owner ruling 2026-11-29 (Pedro), DT-05 counterbores option C:
+# "Add HEAD UNDERSIDE EDGE .006 MIN X 45° to MHA-DT-VN-61 ...; turned on the
+# lathe (2 screws)"). The head seats on MHA-DT-05's counterbore floor, whose
+# corner is R.005 MAX, and can lie against the counterbore wall; the chamfer
+# clears that corner by .001 (dt_vn_post_mount_screw_spec
+# HEAD_EDGE_CORNER_MARGIN_MM), the title block's .010 chamfer its cap.
+# On the manual lathe (owner ruling 2026-11-21: turned parts get lathe
+# travelers, no NC). One chucking per screw: the plain shank in the 6 in
+# 3-jaw (cad/process/shop/common.toml workholding.chuck-3jaw-6, least grip
+# Ø.1750 measured; the shank is Ø.24-.25), the head toward the tailstock with
+# its under-head face .45 out of the jaw fronts and the rest of the shank in
+# the chuck and spindle bore. The thread starts 2.50 under the head (MSC's
+# 1.500 thread on the 4 in screw), behind the jaws, so the jaws hold only the
+# plain shank. The under-head edge faces the chuck, so the left-hand AL
+# holder of the owned Warner set (lathe.toml tools.lathe-al) cuts it with
+# its nose, the compound at 45°, in light passes checked between them with
+# the calipers' jaws flat on the under-head face (the hub plug's chamfer
+# check, ch_rocker_strap_tl_hub_plug). The .45 stand-out leaves the AL's
+# insert about .075 off the jaw fronts and the work's stick-out (.687 to the
+# head's top) under three times the shank's least Ø (lathe_holding).
+#
+# Bought, not stock (owner ruling 2026-11-20, #2368, as MHA-DT-09 and
+# MHA-DT-39; stock_bom: a -vn- part with an enrolled plan is a modified
+# bought part, owner ruling 2026-11-29 (Pedro), DT-05 option C): no stock
+# row; the stock BOM reads the registry SKU. The cut to length is not this
+# traveler's: each screw is cut to its own hole at MHA-DT-00 (the sheet's
+# note 1).
+title = "Cone Pivot Post Mount Screw"
+part = "{{cad.drawing_number}}"
+revision = "{{cad.revision}}"
+material = "Plain carbon steel, SAE J82 / ASME B18.6.3, zinc plated: MSC 40923906 (1/4-20 x 4 in slotted fillister head screw), as supplied"
+stock = "Lot: {{process.quantity:d}} screws, bought: MSC 40923906, used as supplied but for the head's under-head edge."
+shop = "../shop"
+# Plain low-carbon screw steel: the 1018 rows.
+material_key = "lathe-1018-cold-finished"
+turning_material = "steel_1018"
+
+# The shop's standing page carries what every traveler shares (units, lathe
+# speeds, coolant); This job says what only this screw needs.
+standing = true
+
+[[notes]]
+title = "This job"
+rows = [
+  ["As bought", "The screw's thread, slot, head and length are left as bought: only the head's under-head edge is cut here."],
+  ["Cut to fit", "Each screw is cut to its own hole at MHA-DT-00 (the drawing's note 1), not on this traveler."],
+  ["To buy", "The AL's Haas TCMT-21.51 HFP insert, the one the steel plans' AR takes."],
+]
+
+[cad]
+file = "../../out/features/dt_vn_post_mount_screw/features.toml"
+adapter = "drilled_block"
+part = "dt-vn-post-mount-screw"
+
+[parameters]
+quantity = 2
+# The bought screw is the blank (stock_fit: envelope X, Y, Z): its head
+# Ø.414 across, and the head's .237 plus the 4.000 shank along its axis.
+blank_x_in = 0.414
+blank_y_in = 4.237
+blank_z_in = 0.414
+# The under-head face's stand-out from the jaw fronts: room for the AL's
+# insert (its 1/4 IC triangle reaches .375 toward the chuck from the nose).
+head_out_in = 0.45
+# lathe_holding: the work out of the jaws, the stand-out plus the head's .237
+# (MSC's largest), (.45 + .237) x 25.4.
+stickout_mm = 17.4498
+# The jaws grip the plain shank at the screw's 1/4 size; its least is the
+# class 2A minimum major, .2408 (ASME B1.1; _external_thread_limits).
+shank_dia_mm = 6.35
+shank_dia_min_mm = 6.11632
+
+[[tools]]
+id = "al"
+name = "AL turning tool"
+ref = "lathe-al-tcmt-hfp"
+status = "to_order"
+
+[[tools]]
+id = "file"
+name = "Smooth file"
+ref = "jig-files"
+
+[[setups]]
+machine_kind = "lathe"
+title = "3-jaw on the plain shank: chamfer the head's under-head edge"
+machine = "PM-1127VF-LB lathe"
+indexing = "none"
+machine_ref = "pm-1127vf-lb"
+holding = "The screw's plain shank in the 6 in 3-jaw, the head toward the tailstock, its under-head face {{process.head_out_in:.2dot}} in out of the jaw fronts; the rest of the shank runs into the chuck and the spindle bore. The jaws hold the plain shank only: the thread starts 2.50 in under the head, behind them. Jaws tightened with the chuck key."
+datum = "None set: the chamfer is cut to the head's own edge and checked by its legs."
+diagram = { file = "diagrams/lathe.svg", alt = "Op 10, to scale: the bought screw's plain shank in the 3-jaw, the head toward the tailstock, its under-head face .45 out of the jaw fronts; the AL's nose on the near side of the under-head edge, the compound at 45°." }
+lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.shank_dia_mm}}", stock_diameter_mm = "{{cad.head_dia_ref}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{process.shank_dia_min_mm}}", support = "none" }
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "al"
+drilling = "none"
+sizing = "other"
+instruction = "Compound swung to 45°, its feed running in toward the axis and toward the tailstock. Spindle stopped: bring the AL's nose up to the head's under-head edge on the near side and rock the chuck by hand: the insert and holder clear the jaw fronts. Spindle running: bring the nose in until it just marks the edge all round, then feed the compound in light passes, checking between them, to a {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}} × 45° chamfer, aiming at {{cad.head_chamfer_in:.3dot}}: it clears MHA-DT-05's counterbore floor corner, so the head seats flat with the screw pushed to the counterbore wall."
+settings = "lathe-al-1018"
+cut_diameter_mm = "{{cad.head_dia_ref}}"
+inspection = "Chamfer {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}} × 45°, spindle stopped: caliper the head Ø, then lay the calipers' jaws flat on the under-head face, either side of the shank, and close them onto the chamfer; the flat reads the head Ø less twice the leg. Small: another light pass; over {{cad.head_chamfer_max_in:.3dot}}: scrap the screw and make another from a new one."
+gauge_checks = "other"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "other"
+tool = "file"
+drilling = "none"
+sizing = "other"
+instruction = "Spindle stopped, take the screw out. Rub any burr off the chamfer's edges with the smooth file without touching the under-head face's flat (it seats on MHA-DT-05's floor). Wipe the screw and oil the chamfer, bare steel through the zinc, as the drawing's finish oils the cut end."
+feed = "hand"

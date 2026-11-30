@@ -155,14 +155,23 @@ def test_callouts_name_counts_and_the_counterbore() -> None:
     assert set(drawing.FACE_KEEP) | set(drawing.EDGE_KEEP) == marked
 
 
-def test_the_counterbore_floor_corner_clears_the_screw_head() -> None:
+def test_the_counterbore_floor_corner_lift_is_the_accepted_one() -> None:
     # Owner audit 2026-11-29 (inside-corner seats): the head's underside edge
-    # is taken sharp, so the floor's fillet must start outside it in the
-    # smallest counterbore, the head centred on its screw.
+    # is taken sharp. Centred on the counterbore's axis the head would clear
+    # the R.005 fillet by .00325, but the plate is centred by its bore, so a
+    # screw's .192 body may stand anywhere in the largest 15/64 hole (.238):
+    # .023 off, past the .00825 side gap, the head on the wall and lifted the
+    # corner's whole .005. Owner ruling 2026-11-29 (Pedro), TL-01 option A:
+    # accepted (the plate seats on its back face; the screws only clamp).
     assert math.isclose(spec.CBORE_FLOOR_R, 0.005 * INCH)
     radial_clearance = (spec.CBORE_DIA - 0.01 * INCH - spec.MOUNT_SCREW_HEAD_DIA) / 2.0
-    assert radial_clearance - spec.CBORE_FLOOR_R >= 0.001 * INCH
-    assert math.isclose(spec.CBORE_FLOOR_R_AIR_MIN, 0.00325 * INCH)
+    assert math.isclose(radial_clearance, 0.00825 * INCH)
+    float_max = (0.234 * INCH + 0.004 * INCH - 0.192 * INCH) / 2.0
+    assert math.isclose(spec.MOUNT_SCREW_FLOAT, float_max)
+    assert float_max > radial_clearance
+    assert spec.CBORE_FLOOR_HEAD_GAP_MIN == 0.0
+    assert math.isclose(spec.CBORE_FLOOR_HEAD_LIFT, spec.CBORE_FLOOR_R)
+    assert math.isclose(spec.CBORE_FLOOR_HEAD_LIFT_ACCEPTED, 0.005 * INCH)
 
 
 def test_the_measured_stock_plate_sets_the_envelope_and_the_screw_seat() -> None:

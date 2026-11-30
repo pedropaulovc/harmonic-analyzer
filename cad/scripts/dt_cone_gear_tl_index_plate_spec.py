@@ -89,6 +89,7 @@ from _printed_tolerance import (
     drilled_undersize_mm,
     printed_band_mm,
 )
+from cone_land_key import seat_lift_mm
 
 PART_NAME = "dt-cone-gear-tl-index-plate"
 UNIT = drawing_unit(
@@ -252,16 +253,29 @@ if (CBORE_DIA - CBORE_CALLOUT_BAND) - MOUNT_SCREW_HEAD_DIA < 0.015 * INCH:
 # seats): the screw head seats on the floor, and its underside edge is
 # shop equipment of unknown break, so take it sharp. Unprinted, the title
 # block's R.040 would lift the head; printed R.005 MAX (the square end
-# mill's corner), the fillet starts outside the head's edge in the smallest
-# counterbore by CBORE_FLOOR_R_AIR_MIN, the head centred on its screw in the
-# BS-0 head's tapped hole on the counterbore's axis (the bolt circle is the
-# head's own, above).
+# mill's corner). The plate is centred by its bore on the BS-0 hub, not by
+# its screws, so a screw stands anywhere its .192 body (owner measured)
+# reaches in the largest 15/64 hole: MOUNT_SCREW_FLOAT off the
+# counterbore's axis, past the head's side gap in the smallest counterbore.
+# The head can then lie against the wall, and the corner lifts that side by
+# its whole radius (CBORE_FLOOR_HEAD_LIFT); only a head centred on the
+# counterbore's axis clears the fillet. Owner ruling 2026-11-29 (Pedro),
+# TL-01 option A: accepted, the plate seats on its back face and the
+# head's own screws only clamp it. The check holds the lift to that .005.
 CBORE_FLOOR_R = 0.005 * INCH
-CBORE_FLOOR_R_AIR_MIN = (
-    (CBORE_DIA - CBORE_CALLOUT_BAND) - MOUNT_SCREW_HEAD_DIA
-) / 2.0 - CBORE_FLOOR_R
-if CBORE_FLOOR_R_AIR_MIN < 0.001 * INCH:
-    raise AssertionError("the counterbore's floor corner can lift a plate screw's head")
+MOUNT_SCREW_FLOAT = (
+    MOUNT_HOLE_DIA + drilled_oversize_mm(unit=UNIT) - MOUNT_SCREW_BODY_DIA
+) / 2.0
+CBORE_FLOOR_HEAD_GAP_MIN = max(
+    0.0,
+    ((CBORE_DIA - CBORE_CALLOUT_BAND) - MOUNT_SCREW_HEAD_DIA) / 2.0 - MOUNT_SCREW_FLOAT,
+)
+CBORE_FLOOR_HEAD_LIFT = seat_lift_mm(CBORE_FLOOR_R, 0.0, CBORE_FLOOR_HEAD_GAP_MIN)
+CBORE_FLOOR_HEAD_LIFT_ACCEPTED = 0.005 * INCH  # owner ruling 2026-11-29 (Pedro)
+if CBORE_FLOOR_HEAD_LIFT > CBORE_FLOOR_HEAD_LIFT_ACCEPTED + 1e-9:
+    raise AssertionError(
+        "the counterbore's floor corner lifts a plate screw's head past the accepted .005"
+    )
 # Seed hole at 150 degrees; the pattern adds 270 (on the vertical centreline)
 # and 30. Its row plane is the Top plane offset by the seed's +Y.
 MOUNT_SEED_DEG = 150.0

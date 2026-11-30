@@ -19,6 +19,7 @@ from __future__ import annotations
 import math
 
 import _config
+from _external_thread_limits import shank_float_max_mm
 from _fit_deviations import deviations
 from _hole_spec import CLEARANCE_MM, THREAD_MAJOR_MM, HoleSpec
 from _package_units import drawing_unit
@@ -31,7 +32,7 @@ from _printed_tolerance import (
 from _wizard_pocket_band import WIZARD_POCKET_BAND_MM
 from sh_vn_brass_fillister_screw_spec import HEAD_DIA as FILLISTER_HEAD_DIA
 from sh_vn_brass_fillister_screw_spec import HEAD_H as FILLISTER_HEAD_H
-from sh_vn_brass_fillister_screw_spec import SHANK_DIA as FILLISTER_SHANK_DIA
+from sh_vn_brass_fillister_screw_spec import THREAD as FILLISTER_THREAD
 
 UNIT = drawing_unit("parts/pd-platen", _config.parts("pd-platen"))
 
@@ -223,9 +224,11 @@ if HEAD_RECESS_MIN < _SHOP_READS - 1e-9:
 # The head enters the narrowest printed counterbore (the wizard's ±.01) with
 # the shank anywhere in its loose hole at the hole's DRILLED HOLES largest:
 # the screws are fixed in the guides' taps and the plate floats over them.
-GUIDE_SCREW_FLOAT_MAX = (
-    GUIDE_HOLE_DIA + drilled_oversize_mm(unit=UNIT) - FILLISTER_SHANK_DIA
-) / 2.0
+# The shank floats at its class 2A minimum major (owner ruling 2026-11-29
+# (Pedro), counterbore floors with the head pushed to the wall).
+GUIDE_SCREW_FLOAT_MAX = shank_float_max_mm(
+    GUIDE_HOLE_DIA + drilled_oversize_mm(unit=UNIT), FILLISTER_THREAD
+)
 HEAD_RADIAL_CLEARANCE_MIN = (
     CBORE_DIA + _CBORE_DIA_LOWER - FILLISTER_HEAD_DIA
 ) / 2.0 - GUIDE_SCREW_FLOAT_MAX

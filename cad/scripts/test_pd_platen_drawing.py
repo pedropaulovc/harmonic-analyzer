@@ -13,6 +13,7 @@ import build_pd_platen as build
 import draw_pd_platen as draw
 import pd_platen_callouts as callouts
 import pd_platen_spec as spec
+from _external_thread_limits import THREAD_MAJOR_MIN_2A_MM
 from _hole_spec import THREAD_MAJOR_MM, blind_cut_dia_mm
 from _holes import SharedCoordinate
 from _printed_tolerance import (
@@ -23,7 +24,7 @@ from _printed_tolerance import (
 from machinist_exceptions import load_exceptions
 from sh_vn_brass_fillister_screw_spec import HEAD_DIA as FILLISTER_HEAD_DIA
 from sh_vn_brass_fillister_screw_spec import HEAD_H as FILLISTER_HEAD_H
-from sh_vn_brass_fillister_screw_spec import SHANK_DIA as FILLISTER_SHANK_DIA
+from sh_vn_brass_fillister_screw_spec import THREAD as FILLISTER_THREAD
 
 CONFIG_ROOT = Path(__file__).resolve().parents[1] / "config"
 # ASME B landscape field and title block (sheet metres).
@@ -230,11 +231,16 @@ def test_shallowest_printed_counterbore_still_sinks_the_head():
     assert spec.CBORE_DIA_BAND == pytest.approx((0.01 * inch, -0.01 * inch))
     narrowest = _limits(spec.CBORE_DIA, spec.GUIDE_CALLOUT_PRECISION["hw-cbdia"])[0]
     assert narrowest == pytest.approx(0.25 * inch)
-    float_max = (spec.GUIDE_HOLE_DIA + 0.004 * inch - FILLISTER_SHANK_DIA) / 2.0
+    # The shank at its class 2A minimum major (#4-40, .1061; owner ruling
+    # 2026-11-29, counterbore floors with the head pushed to the wall).
+    float_max = (
+        spec.GUIDE_HOLE_DIA + 0.004 * inch - THREAD_MAJOR_MIN_2A_MM[FILLISTER_THREAD]
+    ) / 2.0
+    assert THREAD_MAJOR_MIN_2A_MM[FILLISTER_THREAD] == pytest.approx(0.1061 * inch)
     assert spec.HEAD_RADIAL_CLEARANCE_MIN == pytest.approx(
         (narrowest - FILLISTER_HEAD_DIA) / 2.0 - float_max
     )
-    assert spec.HEAD_RADIAL_CLEARANCE_MIN == pytest.approx(0.0155 * inch, abs=0.0001 * inch)
+    assert spec.HEAD_RADIAL_CLEARANCE_MIN == pytest.approx(0.01254 * inch, abs=0.00001 * inch)
 
 
 def test_guide_screw_heads_seat_flat_clear_of_the_floor_corners():
@@ -246,7 +252,7 @@ def test_guide_screw_heads_seat_flat_clear_of_the_floor_corners():
     inch = 25.4
     assert spec.CBORE_CORNER_R_MAX == pytest.approx(0.010 * inch)
     assert spec.HEAD_RADIAL_CLEARANCE_MIN - spec.CBORE_CORNER_R_MAX == pytest.approx(
-        0.0055 * inch, abs=0.0001 * inch
+        0.00254 * inch, abs=0.00001 * inch
     )
     # A flat floor stays between the loose hole's mouth break and the corner.
     assert spec.CBORE_FLOOR_LAND_MIN == pytest.approx(

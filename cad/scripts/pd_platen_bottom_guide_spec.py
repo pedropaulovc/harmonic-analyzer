@@ -33,6 +33,7 @@ from __future__ import annotations
 import math
 
 import _config
+from _external_thread_limits import shank_float_max_mm
 from _hole_spec import NUMBER_DRILL_MM, THREAD_MAJOR_MM, HoleSpec
 from _inch_wall_limits import WALL_FLOOR_MM
 from _package_units import drawing_unit
@@ -201,12 +202,21 @@ SCREW_FLOAT_RADIAL = (SCREW_HOLE_DIA - _screw.SHANK_DIA) / 2.0
 if SCREW_FLOAT_RADIAL < math.hypot(HOLE_TRANSFER_BAND, HOLE_TRANSFER_BAND):
     raise AssertionError("the rack screws cannot find their struck holes")
 # The head enters the narrowest printed counterbore (picked up on the #51
-# hole) with the shank anywhere in that float (which bounds the transfer the
-# head actually follows), and bears on its floor outside the hole. The least
-# margin the shop reads is .001 in (tolerance-policy.md, "Checks in spec
-# modules and tests").
+# hole) with the shank anywhere in its float (which bounds the transfer the
+# head actually follows), and bears on its floor outside the hole. The head
+# floats farthest with the #51 at its DRILLED HOLES largest and the shank at
+# its class 2A minimum major (owner ruling 2026-11-29 (Pedro), counterbore
+# floors with the head pushed to the wall), not the nominal hole over the
+# nominal shank the find check above takes. The least margin the shop reads
+# is .001 in (tolerance-policy.md, "Checks in spec modules and tests").
+SCREW_HEAD_FLOAT_RADIAL = shank_float_max_mm(
+    SCREW_HOLE_DIA + drilled_oversize_mm(unit=UNIT), _screw.THREAD
+)
 SCREW_HEAD_ENTRY_MIN = (
-    SCREW_CBORE_DIA + SCREW_CBORE_DIA_BAND[1] - 2.0 * SCREW_FLOAT_RADIAL - _screw.HEAD_DIA
+    SCREW_CBORE_DIA
+    + SCREW_CBORE_DIA_BAND[1]
+    - 2.0 * SCREW_HEAD_FLOAT_RADIAL
+    - _screw.HEAD_DIA
 )
 if not (SCREW_HOLE_DIA < _screw.HEAD_DIA and SCREW_HEAD_ENTRY_MIN >= 0.0254 - 1e-9):
     raise AssertionError("the rack-screw head does not seat in its counterbore")
@@ -221,9 +231,14 @@ if not (SCREW_HOLE_DIA < _screw.HEAD_DIA and SCREW_HEAD_ENTRY_MIN >= 0.0254 - 1e
 # so a fillet no larger than that, by the .001 the shop reads
 # (tolerance-policy.md, "Checks in spec modules and tests"), ends on the
 # floor short of the head's rim.
-# The 1/8 end mill that cuts the counterbore at MHA-PD-00 leaves its own
-# square corner. The callout prints the limit beside the stated wall.
-SCREW_CBORE_CORNER_R_MAX = 0.2032  # .008
+# The 1/8 square end mill that cuts the counterbore at MHA-PD-00 leaves its
+# own square corner, so the limit is R.005 MAX, the square end mill corner
+# MHA-DT-05, MHA-PD-07 and MHA-DT-03-TL-01 print: the R.008 it replaces
+# stood .00085 over the pushed head's gap once the float took the #51's
+# largest and the 2A minimum major (owner ruling 2026-11-29 (Pedro): PD-27's
+# margin back to .001 or more). The callout prints the limit beside the
+# stated wall.
+SCREW_CBORE_CORNER_R_MAX = 0.127  # .005
 if SCREW_CBORE_CORNER_R_MAX + 0.0254 > SCREW_HEAD_ENTRY_MIN / 2.0 + 1e-9:
     raise AssertionError(
         "a rack-screw head rides its counterbore's floor corner: "

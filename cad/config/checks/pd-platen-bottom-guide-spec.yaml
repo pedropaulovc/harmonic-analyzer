@@ -8,7 +8,7 @@ checks:
     check: "SCREW_HEAD_ENTRY_MIN"
     kind: gap
     reason: "a rack-screw head hangs on its counterbore wall"
-    source: "owner ruling 2026-11-26 (#3738): Ø.125 +.005/-0 and depth .219 ±.005; stock 91794A060 head Ø.096 (_mcmaster_91794a060.HEAD_DIA) and .060 shank in the #51 .067 (float .0035, which bounds the .001-per-axis transfer the head follows); leaves .022; the .001 in floor is what the shop reads (tolerance-policy.md)"
+    source: "owner ruling 2026-11-26 (#3738): Ø.125 +.005/-0 and depth .219 ±.005; stock 91794A060 head Ø.096 (_mcmaster_91794a060.HEAD_DIA) on the #0-80 shank at its class 2A minimum major .0563 (ASME B1.1, _external_thread_limits; owner ruling 2026-11-29 (Pedro): head floats take the thread class minimum major) in the #51 at its DRILLED HOLES largest .071 (float .00735, which bounds the .001-per-axis transfer the head follows); leaves .0143; the .001 in floor is what the shop reads (tolerance-policy.md)"
     basis: worst_case
   - id: C-02
     check: "the rack's floor band is not this rail's .XXX height and counterbore depth bands"
@@ -32,11 +32,11 @@ checks:
     check: "a rack-screw head rides its counterbore's floor corner: "
     kind: gap
     reason: "a rack-screw head rides its floor corner; engagement drops"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): edge break + gap >= corner radius; the stock 91794A060 head has no catalogue edge break (0), so SCREW_CBORE_CORNER_R_MAX (R.008) must not exceed SCREW_HEAD_ENTRY_MIN / 2 (.011); leaves .003"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): edge break + gap >= corner radius + .001; the stock 91794A060 head has no catalogue edge break (0), so SCREW_CBORE_CORNER_R_MAX must stand .001 under SCREW_HEAD_ENTRY_MIN / 2 (.00715 with the 2A minimum major in the largest #51); owner ruling 2026-11-29 (Pedro): PD-27's margin fell under .001 at R.008 (lift), fix to .001 or more by the least demanding form; R.005 MAX is the 1/8 square end mill's own corner (McMaster 88815A18), the limit MHA-DT-05, MHA-PD-07 and MHA-DT-03-TL-01 print for theirs; leaves .00215"
     basis: worst_case
   - id: C-06
     check: "SCREW_CBORE_FLOOR_LAND_MIN"
     kind: gap
     reason: "no flat floor is left for the rack-screw head"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): the narrowest Ø.125 counterbore less the R.008 MAX corner, against the #51 at its DRILLED HOLES largest .071 plus the title block's .010 break; leaves .009; the .001 in floor is what the shop reads (tolerance-policy.md)"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): the narrowest Ø.125 counterbore less the R.005 MAX corner, against the #51 at its DRILLED HOLES largest .071 plus the title block's .010 break; leaves .012; the .001 in floor is what the shop reads (tolerance-policy.md)"
     basis: worst_case

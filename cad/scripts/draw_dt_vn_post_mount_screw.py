@@ -11,9 +11,12 @@ so the length prints as a REFERENCE at CUT_LENGTH_MM, with no band and
 acceptance, flush to the spec band's allowance short of the MHA-DT-20
 underside, and the engagement minimum as a plain fact (rule 20). The cut
 end's break is the title block's general edge break; the sheet carries no
-part-local break limit (Main's ruling on the run-7 sheet). The other note
-says the undimensioned purchased geometry is reference; the stock rows name
-what it is made from.
+part-local break limit (Main's ruling on the run-7 sheet). The head's
+under-head edge carries HEAD UNDERSIDE EDGE .006 MIN X 45° on a leader to
+the chamfer's circle on the under-head face (owner ruling 2026-11-29
+(Pedro), DT-05 counterbores option C; the title block's .010 chamfer its
+cap). The other note says the undimensioned purchased geometry is
+reference; the stock rows name what it is made from.
 
 Run with SolidWorks open::
 
@@ -49,10 +52,16 @@ from _drawing_dimensions import (
     set_reference_dimension,
 )
 import _drawing_hidden_sketches as hidden_sketches
+from _drawing_leader_notes import add_attached_note
 from _drawing_notes import add_property_linked_note
 from _drawing_projection import model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
+from _feature_requirements import part_metadata, requirement
+from _gear_drawing_entities import visible_circle_edge
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
 from _machinist_review_mode import MachinistReviewMode
+from _msc_40923906 import FILLISTER_SIZE, SUPPLIER_HEAD_OD, SUPPLIER_THREAD
 from _part_properties import part_drawing_unit
 from _drawing_view_display import set_hidden_lines_removed
 from _purchased_fastener_drawing import _literal_note
@@ -65,6 +74,11 @@ from dt_vn_post_mount_screw_spec import (
     CUT_TO_FIT_SHORT_PLACES,
     DRAWING_PRECISION_BY_NAME,
     FRONT_VIEW_DIMENSIONS,
+    HEAD_EDGE_CHAMFER,
+    HEAD_EDGE_CHAMFER_CALLOUT,
+    HEAD_EDGE_CHAMFER_LIMITS,
+    HEAD_EDGE_CHAMFER_PLACES,
+    MANUFACTURING_NOTES,
     POST_MOUNT_ENGAGEMENT_PRINTED,
     POST_SCREW_CUT_TO_FIT_SHORT,
     SKU,
@@ -81,7 +95,7 @@ OUTPUTS = DrawingOutputs(**SPEC.outputs)
 TITLE = "Cone Pivot Post Mount Screw — Altered Item Drawing"
 DRAWING_SUMMARY = {
     0: TITLE,
-    1: "Cut length of purchased screw stock",
+    1: "Cut length and head edge chamfer of purchased screw stock",
     2: "Harmonic Analyzer Project",
     3: f"MHA-DT-VN-61; MSC Industrial Supply {SKU}",
     4: "Native dimension-driven cut length",
@@ -111,6 +125,9 @@ CUT_LENGTH_NOTE = (
     "SHORT OF MHA-DT-20 UNDERSIDE.\n"
     f"    ENGAGEMENT {POST_MOUNT_ENGAGEMENT_PRINTED:.2f}D MIN."
 )
+# The sheet's notes, as printed (export_features reads them): note 1, then
+# the "Manufacturing Notes" property's reference note.
+DRAWING_NOTES = "\n".join((CUT_LENGTH_NOTE, MANUFACTURING_NOTES))
 
 FRONT_PRECISION = {
     CUT_LENGTH_DIMENSION: DRAWING_PRECISION_BY_NAME[CUT_LENGTH_DIMENSION]
@@ -128,6 +145,99 @@ STOCK_ROWS = (
 # midpoint land within MID_TOL_M of FRONT_AXIS_MID, in sheet metres.
 AXIS_TOL_M = 1e-6
 MID_TOL_M = 0.00005
+# The head's under-head edge (rule 7: a short requirement written at its
+# leader; rule 1: no detail view for a plain chamfer).  The leader lands on
+# the chamfer's inner circle where it meets the under-head face, the edge the
+# 1:1 Front shows edge-on as the under-head line, HEAD_EDGE_LANDING_INSET_MM
+# in from its upper end (the chamfer itself is .006 on the sheet).  The note
+# stands up-left of the head, over open sheet above the Front, left of the
+# isometric.
+_HEAD_DIA = FILLISTER_SIZE[3]
+_HEAD_H = FILLISTER_SIZE[2]
+HEAD_EDGE_INNER_DIA_MM = _HEAD_DIA - 2.0 * HEAD_EDGE_CHAMFER
+HEAD_EDGE_LANDING_INSET_MM = 0.3
+HEAD_EDGE_NOTE_XY = (0.030, 0.228)
+
+
+def _head_edge_note(adapter: Any, front: Any) -> Any:
+    """HEAD_EDGE_CHAMFER_CALLOUT on one leader to the chamfer's inner circle."""
+    reach_m = (HEAD_EDGE_INNER_DIA_MM / 2.0 - HEAD_EDGE_LANDING_INSET_MM) / 1000.0
+    landing = max(
+        model_points_in_view(
+            adapter,
+            front,
+            ((reach_m, 0.0, 0.0), (-reach_m, 0.0, 0.0)),
+            label="head underside edge landing",
+        ),
+        key=lambda point: point[1],
+    )
+    return add_attached_note(
+        adapter,
+        front,
+        text=HEAD_EDGE_CHAMFER_CALLOUT,
+        entity=visible_circle_edge(adapter, front, HEAD_EDGE_INNER_DIA_MM),
+        note_xy=HEAD_EDGE_NOTE_XY,
+        label="head underside edge",
+        leader_attach_xy=landing,
+    )
+
+
+# Feature-export declarations (export_features; cad/docs/pipeline/
+# features-travelers.md): what this sheet prints, in the part frame
+# (build_dt_vn_post_mount_screw: axis +Y, head up, the under-head face at
+# y = 0, the cut end at y = -CUT_LENGTH_MM).  The head is the bought one, its
+# size MSC's (reference, least Ø.389 as supplied): the one shop feature on it
+# is the under-head edge's chamfer, HEAD_EDGE_NOTE_XY's leader note, which
+# rides on the head as the sizes of a feature do.  The cut end is cut to fit
+# at MHA-DT-00 (note 1), its plane the modelled reference length.  The
+# declarations print nothing.
+_SELF = "draw_dt_vn_post_mount_screw"
+_MSC = "_msc_40923906"
+part_metadata(
+    model_sources=("CUT_LENGTH_MM", (_MSC, "FILLISTER_SIZE")),
+    precision_sources=("HEAD_EDGE_CHAMFER_PLACES", "HEAD_EDGE_CHAMFER_CALLOUT"),
+)
+requirement(
+    "cut_end",
+    kind="face",
+    faces=(PlanarFace((0.0, -1.0, 0.0), CUT_LENGTH_MM),),
+    requirements=("plane",),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "y", "value": -CUT_LENGTH_MM},
+            ("CUT_LENGTH_MM", (_SELF, "CUT_LENGTH_NOTE")),
+        ),
+        "outward": ([0.0, -1.0, 0.0], ("CUT_LENGTH_MM",)),
+        "thread": (SUPPLIER_THREAD, ((_MSC, "SUPPLIER_THREAD"),)),
+        "stock": (SKU, ("SKU",)),
+    },
+)
+requirement(
+    "head",
+    kind="outside_cylinder",
+    faces=(CylinderFace(_HEAD_DIA),),
+    requirements=("dia_ref", "chamfer"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ((_MSC, "FILLISTER_SIZE"),)),
+        "axis": ([0.0, 1.0, 0.0], ((_MSC, "FILLISTER_SIZE"),)),
+        "dia_ref": (_HEAD_DIA, ((_MSC, "FILLISTER_SIZE"),)),
+        "dia_ref_min": (
+            SUPPLIER_HEAD_OD.lower_in * 25.4,
+            ((_MSC, "SUPPLIER_HEAD_OD"),),
+        ),
+        "length_nominal": (_HEAD_H, ((_MSC, "FILLISTER_SIZE"),)),
+        "chamfer": (
+            list(HEAD_EDGE_CHAMFER_LIMITS),
+            ("HEAD_EDGE_CHAMFER_LIMITS", (_SELF, "HEAD_EDGE_NOTE_XY")),
+        ),
+        "chamfer_nominal": (HEAD_EDGE_CHAMFER, ("HEAD_EDGE_CHAMFER",)),
+        "chamfer_callout": (
+            HEAD_EDGE_CHAMFER_CALLOUT,
+            ("HEAD_EDGE_CHAMFER_CALLOUT", (_SELF, "HEAD_EDGE_NOTE_XY")),
+        ),
+    },
+    precision={"chamfer": HEAD_EDGE_CHAMFER_PLACES},
+)
 
 
 def activate_front_for_notes(adapter: Any, front: Any) -> None:
@@ -221,8 +331,11 @@ def _reference_cut_length(adapter: Any, annotations: list[Any]) -> None:
     raise RuntimeError("Front view has no cut length to mark reference")
 
 
-def _verify_finished_controls(adapter, front, installed_configuration) -> None:
-    """Read the finished cut/fit control after final rebuild."""
+def _verify_finished_controls(
+    adapter, front, installed_configuration, head_edge_note
+) -> None:
+    """Read the finished cut/fit control and the head edge note after final
+    rebuild."""
     if (
         str(_early_bound(front, "IView").ReferencedConfiguration)
         != installed_configuration
@@ -255,6 +368,13 @@ def _verify_finished_controls(adapter, front, installed_configuration) -> None:
         or not any(annotations[0].GetAttachedEntities3() or ())
     ):
         raise RuntimeError("finished cut-to-fit reference changed")
+    head_edge = _early_bound(head_edge_note.GetAnnotation(), "IAnnotation")
+    if (
+        str(head_edge_note.GetText()) != HEAD_EDGE_CHAMFER_CALLOUT
+        or head_edge.IsDangling()
+        or int(head_edge.GetLeaderCount()) != 1
+    ):
+        raise RuntimeError("finished head underside edge note changed")
 
 
 def build(adapter: Any) -> dict[str, str]:
@@ -306,6 +426,7 @@ def build(adapter: Any) -> dict[str, str]:
     assert_imported_precision(adapter, annotations, FRONT_PRECISION)
     _reference_cut_length(adapter, annotations)
     set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS)
+    head_edge_note = _head_edge_note(adapter, front)
 
     activate_front_for_notes(adapter, front)
     cut_note = _literal_note(adapter, CUT_LENGTH_NOTE, *CUT_LENGTH_NOTE_XY)
@@ -324,7 +445,9 @@ def build(adapter: Any) -> dict[str, str]:
         scale=SHEET_SCALE,
         layout=SPEC.layout,
         settled_checks=(
-            lambda: _verify_finished_controls(adapter, front, installed_configuration),
+            lambda: _verify_finished_controls(
+                adapter, front, installed_configuration, head_edge_note
+            ),
         ),
     )
 

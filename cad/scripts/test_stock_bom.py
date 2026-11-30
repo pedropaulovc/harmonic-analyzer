@@ -86,22 +86,37 @@ def test_a_plan_naming_unknown_stock_is_refused() -> None:
 
 
 def test_a_part_is_bought_by_vendor_identity_not_process_text() -> None:
-    # Bought hardware with added machining is made; a -vn- stem is bought, so
-    # a plan for it is refused.
+    # Bought hardware with added machining is made; a -vn- stem is bought
+    # finished unless it has an enrolled plan, which makes it a modified
+    # bought part (owner ruling 2026-11-29 (Pedro), DT-05 counterbores option
+    # C), its blank the registry SKU. A placeholder plan does not, and a plan
+    # for a stem the registry lacks is refused.
     registry = {
         "xx-reworked-screw": {
             "number": "MHA-XX-02",
             "process": "purchased screw; ream",
         },
-        "xx-vn-pin": {"number": "MHA-XX-VN-03", "process": "turned"},
+        "xx-vn-pin": {
+            "number": "MHA-XX-VN-03",
+            "process": "turned",
+            "supplier_skus": ["123A45"],
+        },
     }
     (line,) = stock_bom.build_bom(registry, {}, {})
     assert line.stem == "xx-reworked-screw"
     plan = stock_bom.PlanRefs(stock_keys=(), tools=())
+    lines = stock_bom.build_bom(registry, {}, {"xx-vn-pin": plan})
+    modified = {entry.stem: entry for entry in lines}["xx-vn-pin"]
+    assert modified.placeholder is stock_bom.StockPlaceholder.VENDOR_SKU
+    assert modified.supplier_skus == ("123A45",)
+    assert modified.tools == ()
+    placeholder = stock_bom.PlanRefs(stock_keys=(), tools=(), enrolled=False)
     with pytest.raises(
         stock_bom.InventoryError, match=r"vendor \(-vn-\) part 'xx-vn-pin'"
     ):
-        stock_bom.build_bom(registry, {}, {"xx-vn-pin": plan})
+        stock_bom.build_bom(registry, {}, {"xx-vn-pin": placeholder})
+    with pytest.raises(stock_bom.InventoryError, match=r"unknown part 'xx-gone'"):
+        stock_bom.build_bom(registry, {}, {"xx-gone": plan})
 
 
 def test_a_part_is_ready_only_with_its_stock_and_every_tool_on_hand() -> None:
@@ -350,6 +365,7 @@ def test_a_placeholder_plans_tools_appear_unenrolled(tmp_path, monkeypatch) -> N
     assert plans["part-a"].tools == (
         stock_bom.ToolLine("pins", "pins", stock_bom.ToolStatus.TO_ORDER),
     )
+    assert plans["part-a"].enrolled is False
 
 
 # Made parts with no process plan, each with the reason it has none. A placeholder

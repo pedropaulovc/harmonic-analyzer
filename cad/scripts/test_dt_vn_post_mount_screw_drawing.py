@@ -11,7 +11,13 @@ import pytest
 
 import _config
 from _package_units import drawing_unit
-from _printed_tolerance import edge_break_chamfer_mm, printed_deviations
+from _printed_tolerance import (
+    drilled_oversize_mm,
+    edge_break_chamfer_mm,
+    printed_deviations,
+)
+from _feature_requirements import requirements_for
+import cone_land_key
 import build_dt_vn_post_mount_screw as part
 import dt_cone_pivot_post_spec as post
 import dt_cone_swing_platform_spec as platform
@@ -193,6 +199,7 @@ def _mha142_printed_strings() -> dict[str, str]:
     printed = {
         "CutLength callout": drawing.DIMENSION_CALLOUTS["CutLength"],
         "cut-length note": drawing.CUT_LENGTH_NOTE,
+        "head edge note": spec.HEAD_EDGE_CHAMFER_CALLOUT,
         "manufacturing notes": spec.MANUFACTURING_NOTES,
     }
     for index, text in drawing.DRAWING_SUMMARY.items():
@@ -318,6 +325,134 @@ def test_cut_end_features_are_driven_by_the_model_dimensions() -> None:
     # clears the factory tip, and the volume gate outruns the sweep's slack.
     assert spec.STOCK_LENGTH_MM - spec.FACTORY_TIP_CHAMFER_MM > spec.CUT_LENGTH_MM
     assert part.TRIM_VOLUME_TOL_MM3 < 0.01 * spec.TRIM_REMOVED_MM3
+
+
+def test_head_edge_callout_is_the_rulings_text_formatted_from_its_minimum() -> None:
+    """Owner ruling 2026-11-29 (Pedro), DT-05 counterbores option C: the
+    sheet's words, the MIN from the constant, the title block's chamfer the cap."""
+    assert spec.HEAD_EDGE_CHAMFER_CALLOUT == "HEAD UNDERSIDE EDGE .006 MIN X 45\u00b0"
+    assert spec.HEAD_EDGE_CHAMFER == pytest.approx(0.006 * IN)
+    assert spec.HEAD_EDGE_CHAMFER_LIMITS == (
+        spec.HEAD_EDGE_CHAMFER,
+        edge_break_chamfer_mm(unit="in"),
+    )
+    assert spec.HEAD_EDGE_CHAMFER_LIMITS[1] == pytest.approx(0.010 * IN)
+
+
+def test_pushed_head_clears_the_counterbore_floor_corner_by_a_thou() -> None:
+    """The head against MHA-DT-05's counterbore wall (gap 0): the least edge
+    covers R.005 MAX by the .001 the shop reads, so nothing lifts it."""
+    margin = spec.HEAD_EDGE_CHAMFER_LIMITS[0] - post.MOUNT_CBORE_CORNER_R_MAX
+    assert spec.HEAD_EDGE_CORNER_MARGIN_MM == margin
+    assert margin == pytest.approx(0.001 * IN)
+    assert margin >= 0.0254 - 1e-9
+    assert spec.HEAD_PUSHED_SEAT_LIFT_MM == 0.0
+    # Positive control: the sharp vendor edge it replaces lifts the head by
+    # the corner's whole radius.
+    assert cone_land_key.seat_lift_mm(post.MOUNT_CBORE_CORNER_R_MAX, 0.0, 0.0) == (
+        pytest.approx(post.MOUNT_CBORE_CORNER_R_MAX)
+    )
+
+
+def test_head_bearing_ring_holds_at_the_printed_worst() -> None:
+    """Centred: MSC's least head less the .010 cap, over the largest letter-M
+    hole with the post's .010 mouth break, .025 a side (the owner's ~.037 is
+    at the head's Ø.414), over DT-20's 0.5 mm."""
+    hole_max = post.ATTACHMENT_THRU_DIA + drilled_oversize_mm(unit="in")
+    assert spec.MOUNT_HOLE_DIA_MAX_MM == pytest.approx(0.299 * IN)
+    flat_r = 0.389 * IN / 2.0 - 0.010 * IN
+    mouth_r = hole_max / 2.0 + 0.010 * IN
+    assert spec.HEAD_BEARING_CENTRED_MM == pytest.approx(flat_r - mouth_r)
+    assert spec.HEAD_BEARING_CENTRED_MM == pytest.approx(0.025 * IN)
+    assert (0.414 * IN / 2.0 - 0.010 * IN) - mouth_r == pytest.approx(0.0375 * IN)
+    assert spec.HEAD_BEARING_CENTRED_MM >= spec.HEAD_BEARING_FLOOR_MM == 0.5
+
+
+def _brute_overhang_deg(flat_r: float, mouth_r: float, offset: float) -> float:
+    """Count 0.01-degree steps of the head's flat edge that lie over the mouth."""
+    steps = 36000
+    over = sum(
+        1
+        for i in range(steps)
+        if math.hypot(
+            offset + flat_r * math.cos(2.0 * math.pi * (i + 0.5) / steps),
+            flat_r * math.sin(2.0 * math.pi * (i + 0.5) / steps),
+        )
+        < mouth_r
+    )
+    return 360.0 * over / steps
+
+
+def test_pushed_head_bears_on_both_sides_of_its_axis() -> None:
+    """The thinnest 2A shank across the largest hole carries the head .0291
+    off the hole's axis; the arc of its flat over the far side's mouth stays
+    well under half a turn (~57 degrees)."""
+    float_max = (spec.MOUNT_HOLE_DIA_MAX_MM - 0.2408 * IN) / 2.0
+    assert spec.HEAD_SHANK_FLOAT_MAX_MM == pytest.approx(float_max)
+    flat_r = 0.389 * IN / 2.0 - 0.010 * IN
+    mouth_r = spec.MOUNT_HOLE_DIA_MAX_MM / 2.0 + 0.010 * IN
+    brute = _brute_overhang_deg(flat_r, mouth_r, float_max)
+    assert spec.HEAD_PUSHED_OVERHANG_ARC_DEG == pytest.approx(brute, abs=0.02)
+    assert 50.0 < spec.HEAD_PUSHED_OVERHANG_ARC_DEG < 180.0
+    # The arc helper's ends: centred inside or outside the mouth, and a head
+    # wholly clear of it.
+    assert spec._arc_over_mouth_deg(flat_r, mouth_r, 0.0) == 0.0
+    assert spec._arc_over_mouth_deg(mouth_r / 2.0, mouth_r, 0.0) == 360.0
+    assert spec._arc_over_mouth_deg(flat_r, mouth_r, 1e-6) == 0.0
+
+
+def _brute_chamfer_ring(leg: float) -> float:
+    """The 45 degree ring of leg ``leg`` on the head's edge, by 4k annuli."""
+    radius = part.HEAD_DIA / 2.0
+    steps = 4000
+    width = leg / steps
+    total = 0.0
+    for i in range(steps):
+        r = radius - leg + (i + 0.5) * width
+        total += 2.0 * math.pi * r * (r - (radius - leg)) * width
+    return total
+
+
+def test_head_chamfer_volume_oracle_matches_a_brute_force_ring() -> None:
+    """The build cuts the printed minimum and checks the removal against
+    pi c^2 (R - c/3); its tolerance rejects a leg .001 off."""
+    assert part.HEAD_EDGE_FEATURE == part.SUPPLIER_SOLID_FEATURES[-1]
+    assert part.HEAD_EDGE_POINT_MM == (part.HEAD_DIA / 2.0, 0.0, 0.0)
+    assert part.HEAD_EDGE_REMOVED_MM3 == pytest.approx(
+        _brute_chamfer_ring(spec.HEAD_EDGE_CHAMFER), rel=1e-6
+    )
+    for leg in (spec.HEAD_EDGE_CHAMFER - 0.0254, spec.HEAD_EDGE_CHAMFER + 0.0254):
+        off = abs(_brute_chamfer_ring(leg) - part.HEAD_EDGE_REMOVED_MM3)
+        assert off > part.HEAD_EDGE_VOLUME_TOL_MM3
+
+
+def test_head_edge_requirement_exports_the_chamfer_limits() -> None:
+    """The traveler binds the head's chamfer band, nominal and callout."""
+    head = requirements_for(drawing)["head"]
+    assert head.kind == "outside_cylinder"
+    assert head.requirements == ("dia_ref", "chamfer")
+    assert head.fields["chamfer"][0] == list(spec.HEAD_EDGE_CHAMFER_LIMITS)
+    assert head.fields["chamfer_nominal"][0] == spec.HEAD_EDGE_CHAMFER
+    assert head.fields["chamfer_callout"][0] == spec.HEAD_EDGE_CHAMFER_CALLOUT
+    assert head.fields["dia_ref_min"][0] == pytest.approx(0.389 * IN)
+    assert head.precision == {"chamfer": spec.HEAD_EDGE_CHAMFER_PLACES}
+    cut_end = requirements_for(drawing)["cut_end"]
+    assert cut_end.fields["plane"][0]["value"] == -spec.CUT_LENGTH_MM
+
+
+def test_head_edge_note_stands_clear_above_the_front() -> None:
+    """Up-left of the head, inside the border, left of the isometric and
+    above the head's top silhouette; its one line (~2.5 mm a capital) ends
+    short of the isometric."""
+    x, y = drawing.HEAD_EDGE_NOTE_XY
+    assert 0.0127 < x and y < 0.2794 - 0.0127 - 0.004
+    assert y > drawing.FRONT_AXIS_MID[1] + part.HEAD_DIA / 2000.0 + 0.020
+    assert x + len(spec.HEAD_EDGE_CHAMFER_CALLOUT) * 0.0025 < drawing.ISO_CENTER[0] - 0.060
+    under_head_x = drawing.FRONT_AXIS_MID[0] - spec.CUT_LENGTH_MM / 2000.0
+    assert x < under_head_x
+    assert drawing.HEAD_EDGE_INNER_DIA_MM == pytest.approx(
+        part.HEAD_DIA - 2.0 * spec.HEAD_EDGE_CHAMFER
+    )
 
 
 def _printed_cut_short_allowance() -> float:
