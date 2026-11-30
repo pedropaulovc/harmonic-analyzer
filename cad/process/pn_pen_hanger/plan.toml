@@ -721,7 +721,7 @@ feed = "hand"
 # drawing's ±.010 (Owner (Pedro) ruling 2026-11-29, relayed by Main: rework
 # inside the drawing).
 [[setups.operations]]
-instruction = "`G54` Z0 the plates' far ends: console `M6 T3` (1/8 in end mill, at least .55 in out of the collet, so its nose clears the packing block, whose top stands about .03 above the plates' ends); spindle stopped, its tip just dragging a .002 feeler leaf on each plate's far end in turn; Z0 on the higher one. Note both Z: the slot .420 deep in the higher plate is .412 or more in the lower, inside {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}}, while they differ by .008 at most."
+instruction = "`G54` Z0 the plates' far ends: console `M6 T3` (1/8 in end mill, at least .55 in out of the collet, so its nose clears the packing block, whose top stands about .03 above the plates' ends); spindle stopped, its tip just dragging a .002 feeler leaf on each plate's far end in turn; Z0 on the higher one. Note both Z."
 instruction_detailed = "Console `M6 T3`. Spindle stopped, the T3 tip just dragging a .002 feeler leaf on the lower plate's far end: note the machine Z; the same on the upper plate's: note it. On the higher one: `G10 L20 P1 Z.0020`."
 inspection = "The two far ends' heights differ by .008 at most (the two noted Z): the slot .420 deep in the higher plate is then .412 or more in the lower, inside {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}}. More: the next op."
 gauge_checks = "other"

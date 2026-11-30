@@ -796,7 +796,7 @@ gauge_checks = [
 [[setups.operations]]
 instruction = "Hold-down hole: the #15 drill's shank in it, its Ø miked."
 feed = "hand"
-inspection = "The shank slips through. From I {{cad.hold_down_station_min_in:.3dot}}–{{cad.hold_down_station_max_in:.3dot}} and from W {{cad.hold_down_lateral_min_in:.3dot}}–{{cad.hold_down_lateral_max_in:.3dot}}: calipers over the shank less half its Ø. Either out: the bracket is scrap: note its number and the reading in the logbook and make another."
+inspection = "The shank slips through. From I {{cad.hold_down_station_min_in:.3dot}}–{{cad.hold_down_station_max_in:.3dot}} and from W {{cad.hold_down_lateral_min_in:.3dot}}–{{cad.hold_down_lateral_max_in:.3dot}}: calipers over the shank less half its Ø. Tight: turn the #15 drill through by hand and try again. Still tight, or either out: the bracket is scrap: note its number and the reading in the logbook and make another."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.hold_down_station_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.hold_down_lateral_band_mm}}" },

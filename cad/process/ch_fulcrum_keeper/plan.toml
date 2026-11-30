@@ -810,7 +810,7 @@ gauge_checks = [
 [[setups.operations]]
 instruction = "Foot hole: the #41 drill's shank in it, its Ø miked."
 feed = "hand"
-inspection = "The shank slips through. Its centre {{cad.foot_hole_station_min_in:.3dot}}–{{cad.foot_hole_station_max_in:.3dot}} from the foot tip and {{cad.foot_hole_lateral_min_in:.3dot}}–{{cad.foot_hole_lateral_max_in:.3dot}} from F, the face Setup 4 located it from: calipers over the shank less half its Ø. Either out: the keeper is scrap: note its number and the reading in the logbook and make another."
+inspection = "The shank slips through. Its centre {{cad.foot_hole_station_min_in:.3dot}}–{{cad.foot_hole_station_max_in:.3dot}} from the foot tip and {{cad.foot_hole_lateral_min_in:.3dot}}–{{cad.foot_hole_lateral_max_in:.3dot}} from F, the face Setup 4 located it from: calipers over the shank less half its Ø. Tight: turn the #41 drill through by hand and try again. Still tight, or either out: the keeper is scrap: note its number and the reading in the logbook and make another."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.foot_hole_station_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.foot_hole_lateral_band_mm}}" },
