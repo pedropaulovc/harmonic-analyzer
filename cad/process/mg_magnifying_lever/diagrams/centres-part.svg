@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 3, Op 200: the 1/16 cutoff blade's last plunge at Z0, to the Ø{{process.neck_dia_in:.2dot}} neck (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="20">Setup 3, Op 190: the 1/16 cutoff blade's last plunge at Z0, to the Ø{{process.neck_dia_in:.2dot}} neck (to scale, 300 px/in)</text>
   <!-- To scale, 300 px/in: the P1 blade .0625 wide (tools.cutoff-blade-p1
        width_in: 18.75 px), its chuck-side face on end B's plane, down to the
        Ø.06 neck after the plunges at Z+.100 and Z+.050. Its 1/2 in height runs
