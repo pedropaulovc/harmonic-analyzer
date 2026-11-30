@@ -186,6 +186,8 @@ def test_a_cut_off_its_shop_tool_or_setting_is_refused() -> None:
         _context(_with_cut(PLAN, "dowel drill", "cutter_dia_mm", 2.3))
     with pytest.raises(ValueError, match="not its setting's"):
         _context(_with_cut(PLAN, "flat ream", "rpm", 2000))
+    with pytest.raises(ValueError, match="not its setting's"):
+        _context(_with_cut(PLAN, "bore spot", "rpm", 2000))
 
 
 def test_a_reamer_off_its_hole_band_is_refused() -> None:

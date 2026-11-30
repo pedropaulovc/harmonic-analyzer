@@ -490,9 +490,11 @@ def context(
         raise ValueError("process.tool_out_min_in does not reach the deepest tip")
 
     cuts = ("spot", "dowel drill", "dowel ream", "flat drill", "flat ream", "bore drill")
-    speeds = {name: _setting(plan, shop, name) for name in cuts}
+    # The bore's spot rides the T1 section at the spot's speed: its own cut
+    # must name that same setting and feed.
+    speeds = {name: _setting(plan, shop, name) for name in (*cuts, "bore spot")}
     for names, key in (
-        (("spot",), "spot_feed_per_min_mm"),
+        (("spot", "bore spot"), "spot_feed_per_min_mm"),
         (("dowel drill", "flat drill"), "drill_feed_per_min_mm"),
         (("dowel ream", "flat ream"), "ream_feed_per_min_mm"),
         (("bore drill",), "bore_feed_per_min_mm"),
