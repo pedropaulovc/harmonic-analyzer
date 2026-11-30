@@ -5,11 +5,14 @@ Examples:
     uv run python build.py --verbosity warning
     uv run python build.py --verbosity debug check:math
 
-Consumes ``--verbosity``, ``--force-cache-refresh``, and
+Consumes ``--verbosity``, ``--local-seat``, ``--force-cache-refresh``, and
 ``--force-cache-refresh-reason`` (telemetry capture stays full-fidelity) and
 forwards all other arguments to ``doit``. Always uses the local executor;
 farm builds go through ``farm_build.py``, and farm workers invoke leaves here
-via ``--farm-execution-*``.
+via ``--farm-execution-*``. A COM leaf the remote cache misses builds on this
+machine's SolidWorks seat only with ``--local-seat`` (a farm worker's
+``--farm-execution-*`` leaf runs on the pool's seat); otherwise it fails before
+starting or attaching to SolidWorks and names the ``farm_build.py run`` to use.
 """
 
 from __future__ import annotations
@@ -46,7 +49,7 @@ _LOADER_LONG = ("file=", "dir=", "seek-file", "help")
 _HELP = ("--help", "-h")
 
 _USAGE = (
-    "build.py [--verbosity LEVEL] "
+    "build.py [--verbosity LEVEL] [--local-seat] "
     "[--force-cache-refresh LABELS --force-cache-refresh-reason TEXT] [doit arguments ...]"
 )
 _DESCRIPTION = """\
@@ -81,6 +84,15 @@ def _parser() -> argparse.ArgumentParser:
         help="console level for the build's own logging, one of %(choices)s "
         "(default: %(default)s; sets HARMONIC_VERBOSITY). doit's run "
         "verbosity stays `-v N`.",
+    )
+    parser.add_argument(
+        "--local-seat",
+        action="store_true",
+        help="allow COM leaves the remote cache misses to start or attach to "
+        "SolidWorks on this machine (sets HARMONIC_LOCAL_SEAT=1). Without it such "
+        "a leaf fails before touching SolidWorks and names the farm_build.py run "
+        "to use instead. Only when this machine's seat is yours: its licence is "
+        "shared with a farm worker.",
     )
     parser.add_argument(
         "--force-cache-refresh",
@@ -191,17 +203,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     if refusal:
         print(f"release: {refusal}", file=sys.stderr)
         return 2
-    previous_refresh = os.environ.get("HARMONIC_CACHE_REFRESH")
+    overrides = {}
     if refresh_request is not None:
-        os.environ["HARMONIC_CACHE_REFRESH"] = refresh_request
+        overrides["HARMONIC_CACHE_REFRESH"] = refresh_request
+    # dodo's _com_seat refuses this machine's SolidWorks seat without the
+    # opt-in. A farm worker's leaf (selected mode) runs on the pool's own seat.
+    if options.local_seat or selected_mode:
+        overrides["HARMONIC_LOCAL_SEAT"] = "1"
+    previous = {name: os.environ.get(name) for name in overrides}
+    os.environ.update(overrides)
     try:
         return doit.run(doit_args)
     finally:
-        if refresh_request is not None:
-            if previous_refresh is None:
-                os.environ.pop("HARMONIC_CACHE_REFRESH", None)
+        for name, value in previous.items():
+            if value is None:
+                os.environ.pop(name, None)
             else:
-                os.environ["HARMONIC_CACHE_REFRESH"] = previous_refresh
+                os.environ[name] = value
 
 
 def _release_refusal(

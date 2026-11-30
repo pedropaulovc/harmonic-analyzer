@@ -123,6 +123,7 @@ def case(tmp_path, monkeypatch):
     def root_action(executable, dependencies, changed, targets):
         case.events.append(("action", _ROOT))
         case.injection = (executable, dependencies, changed, targets)
+        case.local_seat = os.environ.get("HARMONIC_LOCAL_SEAT")
         assert Path("child.native").read_text() == "canonical child"
         assert Path("child.execution").read_text() == hashlib.sha256(Path("child.native").read_bytes()).hexdigest()
         if case.fail:
@@ -532,6 +533,10 @@ def test_build_cli_uses_selected_loader_without_full_fallback(case, monkeypatch,
     ]
     assert build.main(argv) == 0
     assert ("action", _ROOT) in case.events
+    # A farm worker's leaf runs on the pool's seat: the local-seat opt-in (#3946)
+    # is the farm-execution mode's own, not the worker's environment's.
+    assert case.local_seat == "1"
+    assert "HARMONIC_LOCAL_SEAT" not in os.environ
     assert '"phase":"build_import"' in capsys.readouterr().out
 
 

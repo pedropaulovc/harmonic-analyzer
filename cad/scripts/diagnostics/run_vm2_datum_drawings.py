@@ -32,8 +32,12 @@ def main():
         raise ValueError("choose a new child report directory")
     if Path(sys.prefix).resolve() != ROOT / ".venv":
         raise RuntimeError("requires own uv environment")
-    if os.environ.get("HARMONIC_SW_AUTOSTART") != "0" or os.environ.get("HARMONIC_REMOTE_CACHE_MODE") != "off":
-        raise RuntimeError("requires attach-only mode and remote cache off")
+    if (os.environ.get("HARMONIC_SW_AUTOSTART") != "0"
+            or os.environ.get("HARMONIC_REMOTE_CACHE_MODE") != "off"
+            or os.environ.get("HARMONIC_LOCAL_SEAT") != "1"):
+        raise RuntimeError(
+            "requires attach-only mode, remote cache off and the local-seat opt-in "
+            "(HARMONIC_LOCAL_SEAT=1)")
     command = [sys.executable, "-m", "doit", "-n", "4",
                "drawing:dt_pinion_lift_rod", "drawing:pd_rack_pinion"]
     sources = [ROOT / f"cad/out/sldprt/{spec.artifact_stem}.SLDPRT" for spec in SPECS]

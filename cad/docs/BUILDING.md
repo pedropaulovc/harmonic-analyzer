@@ -5,16 +5,23 @@ Canonical stems and drawing numbers come from the frozen [subsystem identity reg
 The CAD model is generated headlessly from a clean checkout. Every task that
 drives COM needs a SolidWorks seat, and there are two ways to have one:
 
-- **A local licensed seat.** SolidWorks installed and running on this machine,
-  launched via the 3DEXPERIENCE desktop shortcut instead of `sldworks.exe`
-  directly. This is what the `uv run python -m doit` examples below assume.
+- **A local licensed seat.** SolidWorks installed on this machine (launched via
+  the 3DEXPERIENCE desktop shortcut instead of `sldworks.exe` directly), used
+  only through the explicit opt-in `build.py --local-seat`
+  (`HARMONIC_LOCAL_SEAT=1`). This is what the `build.py --local-seat` examples
+  below assume. Without the opt-in a local run never starts or attaches to
+  SolidWorks: a COM task the remote cache misses fails before the seat with
+  `[local seat refused] <label>` and the `farm_build.py run <label>` to use.
+  That includes SolidWorks-free targets whose closure reaches a COM task,
+  such as `check:features_bound` (see the task table in
+  [`AGENTS.md`](../../AGENTS.md#task-groups-the-prefix-tells-you-if-the-task-itself-needs-solidworks)).
 - **A seatless submitter.** No SolidWorks here at all: `farm_build.py run`
   dispatches each cache-missing COM task as a farm leaf and restores what the
   worker published, and `watch`/`status`/`list`/`cancel` track the run; see
   [farm builds](../../DEVELOPING.md#farm-builds-farm_buildpy).
 
-The SolidWorks-free `check:*` gates, `gallery` and the comparison tooling need
-no seat under either arrangement.
+The SolidWorks-free `check:*` gates that reach no COM task, and the comparison
+tooling, need no seat under either arrangement.
 
 For orientation on how the code is organized, read
 [`../../AGENTS.md`](../../AGENTS.md); for machine-local workflow (the remote
@@ -62,7 +69,7 @@ glance:
 | `build_bare` | yes | either executor | parts + assemblies only (a quick rebuild) |
 
 These examples run on a local seat. For the farm, replace
-`uv run python -m doit <tasks>` with
+`uv run python build.py --local-seat <tasks>` with
 `uv run python farm_build.py run <tasks> --display-name "Owner/session - Reason" --leaf-timeout 90`
 (see [farm builds](../../DEVELOPING.md#farm-builds-farm_buildpy));
 the same task names select the same closure.
@@ -85,33 +92,33 @@ presentation only; the installed geometry is unchanged.
 
 ```powershell
 # The one fully-safe build: every part + assembly + every gate (= default task)
-uv run python -m doit
+uv run python build.py --local-seat
 
 # Local seat only: fan the SolidWorks-free check:* gates out across 4 workers while
 # the COM build/verify stream stays serial (safe — see "Parallelism" below).
 # Farm (`farm_build.py`): no -n; it keeps 8 leaves in flight so all five
 # workers stay busy, and a hand-passed -n 4 would leave one idle.
-uv run python -m doit -n 4
+uv run python build.py --local-seat -n 4
 
 # Quick rebuild — parts + assemblies only, no gates or export
-uv run python -m doit build_bare
+uv run python build.py --local-seat build_bare
 
 # Just one part (doit selection does NOT run reverse dependents — the dependent
 # .SLDASM/renders stay stale until you run plain `doit` or select them explicitly)
-uv run python -m doit part:dt_cone_gear
+uv run python build.py --local-seat part:dt_cone_gear
 
 # One shared vendor part: every consuming assembly (here mg, pn) stays stale
 # until rebuilt; there is no per-parent copy to select instead
-uv run python -m doit part:sh_vn_music_wire
+uv run python build.py --local-seat part:sh_vn_music_wire
 
 # Just one assembly (+ its stale prerequisites), or a single gate
-uv run python -m doit assembly:pd_paper_drive
-uv run python -m doit verify:soundness        # one SW gate
-uv run python -m doit check:math              # one offline gate
+uv run python build.py --local-seat assembly:pd_paper_drive
+uv run python build.py --local-seat verify:soundness   # one SW gate
+uv run python -m doit check:math              # one offline gate (no opt-in needed)
 
 # Neutral export, then cut the next vNN release (explicit tag after `--` is optional)
-uv run python -m doit export
-uv run python -m doit release
+uv run python build.py --local-seat export
+uv run python build.py --local-seat release
 
 # Inspect the graph / clean
 uv run python -m doit list --all

@@ -43,6 +43,8 @@ if _attributes is not None:
         if entry.partition("=")[0].strip() != "farm.execution"
     )
 os.environ["HARMONIC_SW_AUTOSTART"] = "0"
+# No inherited opt-in to the machine's SolidWorks seat (dodo._com_seat).
+os.environ.pop("HARMONIC_LOCAL_SEAT", None)
 # A farm leaf's seat-verdict target: a test watchdog that aborts must never
 # write the pool's file and make it condemn the leaf's live seat.
 os.environ.pop("HARMONIC_SEAT_VERDICT", None)
@@ -567,8 +569,11 @@ def _solidworks_autostart_off(monkeypatch):
     ``dodo._sw_ensure_once`` or ``dodo._exec_com`` without patching them would
     otherwise try to start or recover SolidWorks. A test that exercises that
     logic sets the variable itself and patches the lifecycle calls it reaches.
+    Likewise no test inherits the local-seat opt-in (``HARMONIC_LOCAL_SEAT``);
+    a test of the real ``dodo._com_seat`` sets it.
     """
     monkeypatch.setenv("HARMONIC_SW_AUTOSTART", "0")
+    monkeypatch.delenv("HARMONIC_LOCAL_SEAT", raising=False)
 
 
 @pytest.fixture(autouse=True)

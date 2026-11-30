@@ -154,7 +154,7 @@ You need a SolidWorks seat. Full instructions are in
 ```powershell
 git submodule update --init --recursive
 uv sync
-uv run python -m doit          # every part + assembly + every check
+uv run python build.py --local-seat   # every part + assembly + every check, on your seat
 ```
 
 Without a seat you can still run the offline checks

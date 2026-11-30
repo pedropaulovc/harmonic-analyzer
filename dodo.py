@@ -238,6 +238,19 @@ def _clear_seat_holder(holder: str) -> None:
 # job finds each failure by the marker.
 RESTORE_ONLY_EXECUTOR = "restore-only"
 RESTORE_ONLY_MISS = "[restore-only miss]"
+# The explicit opt-in to THIS machine's SolidWorks seat (#3946). A local doit
+# run without it never starts, attaches to or drives SolidWorks: a COM leaf the
+# cache missed fails in _com_seat, before the lock or any launch, naming the farm
+# run to use instead. Agents share the owner's workstation, whose licence is also
+# a farm worker's, so even attaching to an already-running seat needs it.
+# `build.py --local-seat` sets it; so does build.py's farm-execution mode, the
+# only way a farm worker runs a leaf (its seat is the pool's).
+LOCAL_SEAT_ENV = "HARMONIC_LOCAL_SEAT"
+LOCAL_SEAT_REFUSED = "[local seat refused]"
+
+
+def _local_seat_opted_in() -> bool:
+    return os.environ.get(LOCAL_SEAT_ENV, "").strip() == "1"
 
 
 @contextlib.contextmanager
@@ -269,13 +282,26 @@ def _com_seat(label: str):
 
     Under ``HARMONIC_EXECUTOR=restore-only`` (the seatless CI runner) there is no
     seat: a leaf the remote cache did not restore fails here, before any build,
-    naming the farm run that would publish it."""
+    naming the farm run that would publish it. Without the local-seat opt-in
+    (``HARMONIC_LOCAL_SEAT=1``) it fails the same way: every local COM build,
+    recovery and document release runs under this context, so refusing here
+    means nothing starts or attaches to SolidWorks."""
     if os.environ.get("HARMONIC_EXECUTOR") == RESTORE_ONLY_EXECUTOR:
         raise RuntimeError(
             f"{RESTORE_ONLY_MISS} {label}: not restored from the remote cache (a miss, "
             "or a cache error logged above) and this runner builds nothing. Build it "
             f"from this commit first: uv run --frozen python farm_build.py run {label} "
             '--display-name "<you> - <reason>" --leaf-timeout 90'
+        )
+    if not _local_seat_opted_in():
+        raise RuntimeError(
+            f"{LOCAL_SEAT_REFUSED} {label}: not restored from the remote cache, and "
+            f"this run has not opted in to this machine's SolidWorks seat "
+            f"({LOCAL_SEAT_ENV}=1), so nothing was started or attached. Build it on "
+            f"the farm: uv run --frozen python farm_build.py run {label} "
+            '--display-name "<you> - <reason>" --leaf-timeout 90. Use the local seat '
+            "only when it is yours (it shares the licence with a farm worker): rerun "
+            f"through `build.py --local-seat` or with {LOCAL_SEAT_ENV}=1"
         )
     _COM_LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
     holder = f"{label} pid={os.getpid()}"
@@ -2744,11 +2770,18 @@ def _close_sw_documents() -> None:
     A live or recently-failed build session holds .SLDASM/.png paths open on
     Windows, so a bare unlink/rmtree raises PermissionError. Swallows everything
     (no SolidWorks running, COM unavailable, ...) -- this is only a lock-release
-    nudge before a retry."""
+    nudge before a retry. Like every other use of this machine's seat it needs
+    the local-seat opt-in (``HARMONIC_LOCAL_SEAT=1``), and it only attaches to a
+    running SolidWorks: a ``clean`` never launches one."""
+    if not _local_seat_opted_in():
+        return
     try:
         sys.path.insert(0, str(SCRIPTS_DIR))
+        from solidworks_mcp.adapters import sw_recovery
         from solidworks_mcp.adapters.pywin32_adapter import PyWin32Adapter
 
+        if not sw_recovery.pids_of_image(sw_recovery.SW_MAIN_PROCESS):
+            return
         adapter = PyWin32Adapter({})
 
         adapter.connect()
