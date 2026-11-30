@@ -70,7 +70,7 @@
 title = "Rocker-strap sub-plate"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "6061-T6511 aluminium flat, 1/2 × 6 in (OnlineMetals 1173, owned)"
+material = "6061-T6511 aluminium flat, 1/2 × 6 in (OnlineMetals 1173)"
 stock = "{{process.blank_thickness_in:fraction}} × {{process.blank_width_in:g}} in bar; {{process.quantity:d}} × {{process.blank_length_in:.1f}} in length."
 shop = "../shop"
 stock_refs = ["6061-flat-1-2x6-54in"]
@@ -339,7 +339,7 @@ beam = { axis = "x", hold = "between", extent_mm = [0, "{{cad.length_mm}}"], sup
 
 [[setups.operations]]
 instruction = "Once per table setup, the bar clamped. 3D probe, ball over the table beside the bar: `G10 L20 P1 Z-{{process.sp01_table_z_mm:in.4dot}}`. On the bar's left end: `G10 L20 P1 X{{process.sp01_x_set_mm:in.4dot}}`; on its front edge: `G10 L20 P1 Y{{process.sp01_y_set_mm:in.4dot}}`. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
-instruction_detailed = "Once per table setup, the bar clamped. 3D probe, ball over the table beside the bar: `G10 L20 P1 Z-{{process.sp01_table_z_mm:in.4dot}}`. On the bar's left end toward +X: `G10 L20 P1 X{{process.sp01_x_set_mm:in.4dot}}`; on its front edge toward +Y: `G10 L20 P1 Y{{process.sp01_y_set_mm:in.4dot}}` (entries allow for its .0549 radius). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
+instruction_detailed = "Once per table setup, the bar clamped. 3D probe, ball over the table beside the bar: `G10 L20 P1 Z-{{process.sp01_table_z_mm:in.4dot}}`. On the bar's left end toward +X: `G10 L20 P1 X{{process.sp01_x_set_mm:in.4dot}}`; on its front edge toward +Y: `G10 L20 P1 Y{{process.sp01_y_set_mm:in.4dot}}`. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -407,7 +407,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise indicated <.001 along X. The 1 in and 1/2 in parallels of the owned set stacked under each jaw (1.5 in), against the jaws, clear of the holes (the nearest is .85 in in from an edge). The plate on them, underside down, FRONT edge at the moving jaw, gripped on its two milled long edges (.27 in the jaws), centred on the jaws (LEFT end at the left); its top (Z0) stands .146 above the jaw tops and 3.38 in past each jaw, a jack under each end. Nothing to the right of or in front of the plate stands above the jaws: the end mill runs out past the right end and the front edge."
+holding = "Vise indicated <.001 along X. The 1 in and 1/2 in parallels stacked under each jaw (1.5 in), against the jaws, clear of the holes (the nearest is .85 in in from an edge). The plate on them, underside down, FRONT edge at the moving jaw, gripped on its two milled long edges (.27 in the jaws), centred on the jaws (LEFT end at the left); its top (Z0) stands .146 above the jaw tops and 3.38 in past each jaw, a jack under each end. Nothing to the right of or in front of the plate stands above the jaws: the end mill runs out past the right end and the front edge."
 datum = "Program ch-rocker-strap-tl-sub-plate-02-top, the plate's frame (the `G54` of the MHA-CH-13 programs): X0 the end-stop face it cuts, {{cad.stop_width_mm:in.3dot}} in in from the LEFT end; Y0 the fence face it cuts, {{cad.fence_width_in:.3dot}} in in front of the back edge (fixed jaw), +Y toward it; Z0 the plate top it cuts, {{cad.plate_top_height_mm:in.3dot}} above the underside. After homing again, before Cycle Start: the 3D probe reads X {{process.sp02_x_set_mm:in.4dot}} on the LEFT end and Z {{process.sp02_fence_z_mm:in.4dot}} on the faced fence top; the edge finder reads Y -.1000 on the cut fence face (too low for the probe's ball). One off: set it to that reading (`G10 L20 P1`). The plate moved or lifted: unclamp, run the first operation again and the file from its start."
 diagram = { file = "diagrams/top.svg", alt = "Plan of the plate in the vise, the fence along the back edge at the fixed jaw, the end stop at the left end, a jack under each end, the fence and end-stop tops this first cut faces hatched; the 1/2 in end mill, to scale, on the fence top's pass that stays off the fixed jaw, fed +X. Section across the jaws: the stacked parallels, the plate above the jaws, the end mill's tip at the fence height." }
 envelope = { x_span_mm = ["{{cad.length_mm}}", "{{process.half_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.width_mm}}", "{{process.half_cutter_dia_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.bar_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.drill_tip_below_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_projection_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
@@ -424,7 +424,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "Once per vise setup, no plate in. 3D probe, ball over the top parallel: `G10 L20 P1 Z-{{process.sp02_parallel_z_mm:in.4dot}}`; on the fixed jaw's face: `G10 L20 P1 Y{{process.sp02_y_set_mm:in.4dot}}`. Clamp the plate; the probe on its LEFT end: `G10 L20 P1 X{{process.sp02_x_set_mm:in.4dot}}`. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out)."
-instruction_detailed = "Once per vise setup, no plate in. 3D probe, ball over the top parallel: `G10 L20 P1 Z-{{process.sp02_parallel_z_mm:in.4dot}}`; on the fixed jaw's face toward +Y: `G10 L20 P1 Y{{process.sp02_y_set_mm:in.4dot}}`. Clamp the plate; the probe on its LEFT end toward +X: `G10 L20 P1 X{{process.sp02_x_set_mm:in.4dot}}` (entries allow for its .0549 radius). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out)."
+instruction_detailed = "Once per vise setup, no plate in. 3D probe, ball over the top parallel: `G10 L20 P1 Z-{{process.sp02_parallel_z_mm:in.4dot}}`; on the fixed jaw's face toward +Y: `G10 L20 P1 Y{{process.sp02_y_set_mm:in.4dot}}`. Clamp the plate; the probe on its LEFT end toward +X: `G10 L20 P1 X{{process.sp02_x_set_mm:in.4dot}}`. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out)."
 
 [[setups.operations]]
 instruction = "The plate clamped and its X set: the jacks, under each end, centred on its width {{process.jack_inset_mm:in.2dot}} in from the end ({{process.jack_height_mm:in.3dot}} above the table): at the LEFT end the HHIP 3900-0070 machinist's jack on a 1-2-3 block lying flat, at the right end the HHIP 3900-0266 Little Giant jack screw on a 1-2-3 block on its 2 in side. DTI on its magnetic base, on the plate's top over each jack, zeroed; raise the jack until the needle just moves (.0005 at most), then lock it. Lower both before the vise opens."
@@ -575,13 +575,8 @@ milling_cuts = [
 # per hole; the tool setter measures the tap guide at each file's M6, so no
 # program assumes its length.
 [[setups.operations]]
-speed_kind = "other"
-tool = "tap-guide"
-drilling = "none"
-sizing = "other"
 instruction = "Stop check before ch-rocker-strap-tl-sub-plate-03-tap-clamp-1: measure each tap in the T-handle wrench from its point to the wrench's centre hole (calipers or rule). Each must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in. Over: stop; do not tap on this setup."
 instruction_detailed = "Stop check before ch-rocker-strap-tl-sub-plate-03-tap-clamp-1: measure the 4-40 and the #10-32 tap, each in the T-handle wrench, from its point to the wrench's centre hole (calipers or rule). Each must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in, so the tap guide still reaches the wrench under the spindle. Over: stop; do not tap on this setup."
-feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
 speed_kind = "other"

@@ -520,10 +520,10 @@ steps = [
 # knife-gap check and its shim: the parameters' clamp_knife_gap_max_in.
 [[setups.operations]]
 steps = [
-  { kind = "check", text = "Per blank: mic it, {{process.blank_thickness_in:.3dot}} nominal, every reading {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}, else stop." },
-  { kind = "action", text = "Lay it on the plate, the end mark at the right: the face up now is face 1. One long edge on the fence, the left end on the end stop. Each clamp's back on its pocket wall, its screw finger tight." },
-  { kind = "check", text = "Each clamp: a {{process.clamp_knife_gap_max_in:.3dot}} feeler leaf does not enter between its knife and the blank's edge." },
-  { kind = "stop", text = "A leaf enters: find the thickest that enters. Saw a .13 × .37 piece off the tip of the leaf {{process.clamp_shim_under_in:.3dot}} thinner with the junior hacksaw, the leaf held between two scraps in the bench vise; stone the burr off. Stand it between that clamp's back and the pocket wall, below the plate top, and check again." },
+  { kind = "check", text = "Per blank: mic it, every reading {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}, else stop." },
+  { kind = "action", text = "Lay it on the plate, end mark at the right (face 1 up), one long edge on the fence, the left end on the end stop; each clamp's back on its pocket wall, screw finger tight." },
+  { kind = "check", text = "Each clamp: a {{process.clamp_knife_gap_max_in:.3dot}} feeler leaf does not enter at its knife." },
+  { kind = "stop", text = "A leaf enters: shim behind that clamp, below the plate top: a .13 × .37 piece sawn off the leaf {{process.clamp_shim_under_in:.3dot}} under the thickest that enters (junior hacksaw, leaf between scraps; stone the burr). Check again." },
 ]
 
 [[setups.operations]]
