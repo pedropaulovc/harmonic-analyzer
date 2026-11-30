@@ -272,6 +272,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face end A square, about {{cad.face_stock_per_end_in:.3dot}} in off, to the centre with no pip; set DRO Z0 on it. Slack the jaws a little, swap in the second blank at the same stick-out, close the jaws and face its end A the same way."
 settings = "lathe-ar-o1"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups]]
@@ -294,6 +295,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the offcut's end square, about .02 off, to the centre with no pip."
 settings = "lathe-ar-o1"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
@@ -357,6 +359,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face end B square in light skims toward {{cad.faced_length_in:.3dot}}, reading the length between them (Op 200); stop inside {{cad.faced_length_min_in:.3dot}}–{{cad.faced_length_max_in:.3dot}} ({{cad.dome_far_root_station_min_in:.2dot}}–{{cad.dome_far_root_station_max_in:.2dot}} root + {{cad.dome_far_form_height_in:.4dot}} crown, rounded inward)."
 settings = "lathe-ar-o1"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]

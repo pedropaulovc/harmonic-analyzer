@@ -32,7 +32,12 @@
 #   cnc.pm-30mv-controller display_units, with the CNCjs 1.11.5 source cited
 #   there). The sign is pinned by cad/scripts/test_traveler_inches.py.
 # - The page as a whole: owner 2026-11-25, "Approve as written".
-# - Speeds: machines.pm-30mv and machines.pm-1127vf-lb rpm_ranges (common.toml).
+# - Speeds: machines.pm-30mv and machines.pm-1127vf-lb rpm_ranges and
+#   rpm_range_settings (common.toml); the lathe's speed knob and spindle rpm
+#   readout: cad/config/shop-equipment/machines.toml machines.pm-1127vf-lb.
+# - Lathe feeds: the settings' feed_unit (in/rev) and power_feed; the gearbox
+#   positions print per operation once machines.pm-1127vf-lb feed_chart is
+#   transcribed from the lathe's chart plate (#3920).
 # - Work stop: tools.work-stop-hhip-3900-2125 (common.toml); the clamp
 #   family's touch-off rule (CodeRabbit on #3510, 2026-11-24: a rod left locked
 #   from the setup before can lie under the end mill at the next Z0 touch).
@@ -134,6 +139,6 @@ rows = [
 [notes.standing-lathe]
 title = "PM-1127VF-LB lathe"
 rows = [
-  ["Speeds", "Two ranges, 70–380 and 380–2000 rpm."],
+  ["Speeds", "Belt A 70–380, belt B 380–2200 rpm; the speed knob to the rpm on the readout."],
   ["Coolant", "Cutting oil on steel, stainless and aluminium; brass is cut dry."],
 ]

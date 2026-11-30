@@ -131,7 +131,7 @@ description = "Shop-made work arbor with two backing discs for cutting the MHA-P
 # (read live 2026-11-22, lathe.toml header), Drilling & Reaming, Brass
 # (C36000): drilling and reaming both 160-175 ft/min. The low end asks about
 # 5,100 rpm of the #31 drill and 4,850 of the .1260 reamer; both clamp to the
-# lathe's 2000 rpm top speed. The #31 (.1200) leaves the reamer .006 on the
+# lathe's 2200 rpm top speed. The #31 (.1200) leaves the reamer .006 on the
 # diameter.
 [settings.lathe-drill-31-c360]
 tool = "drill-31"
@@ -153,17 +153,19 @@ feed = "tailstock quill by hand, slow and light, dry; withdraw with the spindle 
 # with the AR at .002 in/rev and finished with the sharp-nose tool at .001
 # in/rev, in the passes turning_deflection's 0.10 and 0.005 mm screens allow
 # (the plan's rough_radial_doc_mm and finish_radial_doc_mm); every speed
-# clamps to the lathe's 2000 rpm top speed at these diameters.
+# clamps to the lathe's 2200 rpm top speed at these diameters.
 [settings.lathe-ar-light-1018]
 tool = "lathe-ar-tcmt-hfp"
 material = "lathe-1018-cold-finished"
 sfm = 800
 feed_mm_rev = 0.0508
+feed_unit = "in/rev"
 [settings.lathe-sharp-nose-1018]
 tool = "lathe-tool-sharp-nose"
 material = "lathe-1018-cold-finished"
 sfm = 125
 feed_mm_rev = 0.0254
+feed_unit = "in/rev"
 [settings.lathe-groove-1018]
 tool = "grooving-tool-020"
 material = "lathe-1018-cold-finished"
@@ -174,7 +176,7 @@ feed = "cross-slide handwheel, light and steady, cutting oil"
 # The #29 tap drill and the 90° chamfer mill's countersinks from the tailstock
 # (C36000, dry): LittleMachineShop "Cutting Speeds" (read live 2026-11-22,
 # lathe.toml header), Drilling & Reaming, Brass (C36000), 160-175 ft/min; both
-# clamp to the lathe's 2000 rpm top speed.
+# clamp to the lathe's 2200 rpm top speed.
 [settings.lathe-drill-29-c360]
 tool = "jig-drill-29"
 material = "lathe-c360"
@@ -266,6 +268,7 @@ tool = "lathe-tool-sharp-nose"
 material = "lathe-c360"
 sfm = 300
 feed_mm_rev = 0.0635
+feed_unit = "in/rev"
 # Mill (PM-30MV low belt, 100-2800 rpm), the rows the MHA-PD-22 block above
 # cites: #51 (.067 in) and #56 (.0465 in) at 160 ft/min are 9120 and 13140
 # rpm, so 2800; the AutoDrill 1/16 in column's .001 in/rev (the #56 under

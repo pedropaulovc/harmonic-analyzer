@@ -451,6 +451,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face F square, {{process.face_allowance_in:.2dot}} in off, to the centre with no pip."
 settings = "lathe-ar-1018"
+power_feed = "cross"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]
@@ -488,6 +489,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Rough from F to Z-{{process.stub_end_z_in:.2f}} in cuts of {{process.rough_doc_in:.3dot}} per side to Ø{{process.rough_dia_in:.3dot}}; then F to Z-{{cad.collar_rear_station_in:.3dot}} to Ø{{process.journal_rough_in:.3dot}}, stopped .010 short of the shoulder; then the stub to Ø{{process.stub_rough_in:.3dot}} to Z-{{process.stub_end_z_in:.2f}}, each pass started .30 past the spigot's stub-side face Z-{{cad.collar_seat_station_in:.3dot}}: the insert's trailing edge then clears that face."
 settings = "lathe-ar-1018"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]
@@ -525,6 +527,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Finish the spigot from Z-{{cad.collar_rear_station_in:.3dot}} to Z-{{cad.collar_seat_station_in:.3dot}} to Ø{{cad.spigot_dia_min_in:.3dot}}–{{cad.spigot_dia_max_in:.3dot}}, aiming {{cad.spigot_dia_in:.3dot}}; then the stub from .30 past Z-{{cad.collar_seat_station_in:.3dot}} to Z-{{process.stub_end_z_in:.2f}} to B31 less {{cad.hub_shaft_diametral_clearance_min_in:.4dot}}–{{cad.hub_shaft_diametral_clearance_max_in:.4dot}}, aiming B31 less {{cad.hub_shaft_diametral_clearance_in:.4dot}} (drawing: Ø{{cad.hub_shaft_dia_ref_in:.4dot}} REF, note 3), miking between the last light passes."
 settings = "lathe-ar-1018"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.spigot_dia_mm}}"
 
 [[setups.operations]]
@@ -535,6 +538,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Finish F to Z-{{cad.outboard_journal_end_station_in:.2dot}} in one pass to B05 less {{cad.outboard_journal_diametral_clearance_min_in:.4dot}}–{{cad.outboard_journal_diametral_clearance_max_in:.4dot}}, aiming B05 less {{cad.outboard_journal_diametral_clearance_in:.4dot}} (drawing: 2X Ø.4375 REF, note 3), miking between the last light passes: both journals, smooth to the nail (Ra 63). Then the relief to Ø{{cad.relief_dia_min_in:.3dot}}–{{cad.relief_dia_max_in:.3dot}}, aiming {{process.relief_aim_in:.3dot}}, in .010 cuts per side, each started .05 past Z-{{cad.inboard_journal_end_station_in:.2dot}} (clear of that end) and stopped .005 short of Z-{{cad.outboard_journal_station_in:.2dot}}."
 settings = "lathe-ar-1018"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outboard_journal_dia_ref}}"
 
 [[setups.operations]]
@@ -545,6 +549,7 @@ drilling = "none"
 sizing = "other"
 instruction = "The pinion seat from F to Z-{{cad.seat_step_station_in:.2dot}} in .010 cuts per side to B10 less {{cad.pinion_seat_diametral_clearance_min_in:.4dot}}–{{cad.pinion_seat_diametral_clearance_max_in:.4dot}}, aiming B10 less {{cad.pinion_seat_diametral_clearance_in:.4dot}} (drawing: Ø{{cad.pinion_seat_dia_ref_in:.4dot}} REF, note 3), miking between the last light passes; stop .005 short of the step."
 settings = "lathe-ar-1018"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.pinion_seat_dia_ref_mm}}"
 
 [[setups.operations]]
@@ -697,6 +702,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the parted end square to the centre with no pip, in light skims toward the length."
 settings = "lathe-ar-1018"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.hub_shaft_dia_ref_mm}}"
 
 [[setups.operations]]
@@ -717,6 +723,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped: touch the AR tool's point on the faced end, DRO Z0. Step the dome: at each line, carriage at the Z, face from the Ø out to the stub's O.D.: Z-.0012 from Ø.050; Z-.0049 Ø.100; Z-.0111 Ø.150; Z-.0200 Ø.200; Z-.0321 Ø.250; Z-.0477 Ø.300; Z-.0678 Ø.350. The dome meets the stub's O.D. at Z-{{process.dome_height_in:.3dot}}."
 settings = "lathe-ar-1018"
+feed = "cross-slide handwheel"
 cut_diameter_mm = "{{cad.hub_shaft_dia_ref_mm}}"
 
 [[setups.operations]]
@@ -778,6 +785,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the end square. Spindle stopped: with a .002 feeler leaf between the AR tool's left edge and the faced end, set DRO Z to +.002, then take the leaf out."
 settings = "lathe-ar-1018"
+power_feed = "cross"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]
@@ -799,6 +807,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Rough to Ø{{process.rough_dia_in:.3dot}} from Z0 to Z-{{process.slug_stub_end_z_in:.2f}}. Finish the journal Z0 to Z-{{process.slug_rear_z_in:.3dot}} to the shaft's journal reading (written in Setup 3), the spigot to Z-{{process.slug_seat_z_in:.3dot}} to Ø{{cad.spigot_dia_in:.3dot}}; the stub to the shaft's stub reading on to Z-{{process.slug_stub_end_z_in:.2f}}, each pass started .32 past Z-{{process.slug_seat_z_in:.3dot}}, clear of the spigot face."
 settings = "lathe-ar-1018"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]
@@ -874,6 +883,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the parted stub end square, to the centre with no pip, in light skims: .010 off in all is plenty (the slug's length is not critical)."
 settings = "lathe-ar-1018"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.hub_shaft_dia_ref_mm}}"
 
 [[setups.operations]]

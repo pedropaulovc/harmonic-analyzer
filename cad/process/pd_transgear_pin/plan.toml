@@ -309,6 +309,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the bar end square, about .02 off, to the centre with no pip. Set the DRO Z to +{{process.centre_stub_in:.3dot}} on it: Z0 is the tip plane, the {{process.centre_stub_in:.2dot}} in beyond it a stub for the centre."
 settings = "lathe-ar-1018"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
@@ -337,6 +338,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Rough in passes of .0038 in on the radius, the tool clear of the centre at the start of each, each pass starting at Z+{{process.turn_start_z_mm:in.3dot}} in the stub (the journal runs on into it, so the tip cut in Op 180 leaves no collar): from there to Z{{process.seat_rough_z_mm:in.3dot}} (.005 short of the seat) to Ø{{cad.outer_rough_dia_mm:in.4dot}}."
 settings = "lathe-ar-light-1018"
+feed = "carriage handwheel, about .002 in/rev"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
 [[setups.operations]]
@@ -350,6 +352,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Turn the head from the seat back to Z{{process.head_turn_end_z_mm:in.3dot}}, past the part-off kerf, in the same passes to Ø{{cad.step_head_dia_min_in:.3dot}}–{{cad.step_head_dia_max_in:.3dot}} (aim at .200)."
 settings = "lathe-ar-light-1018"
+feed = "carriage handwheel, about .002 in/rev"
 cut_diameter_mm = "{{cad.step_head_dia_mm}}"
 inspection = "Head Ø{{cad.step_head_dia_min_in:.3dot}}–{{cad.step_head_dia_max_in:.3dot}}, calipers, spindle stopped."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.step_head_dia_band_mm}}" }]
@@ -367,6 +370,7 @@ sizing = "other"
 instruction = "Sharp-nose tool: touch it on the stub's faced end and set DRO Z to +{{process.centre_stub_in:.3dot}}. Face the seat square at Z{{cad.outer_far_out_far_z_mm:in.3dot}} from the journal's rough size out to the head, in skims of .002 or less, its corner R{{cad.fillet_seat_radius_max_in:.3dot}} max (the tool's nose)."
 diagram = { file = "diagrams/bar-seat.svg", alt = "To scale: the sharp-nose tool on the seat at Z{{cad.outer_far_out_far_z_mm:in.3dot}}, fed out from the roughed journal to the head; the dead centre in the stub." }
 settings = "lathe-sharp-nose-1018"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.step_head_dia_mm}}"
 inspection = "The seat faced clean out to the head's rim, by eye: no step, the corner sharp to the tool's nose."
 gauge_checks = "other"
@@ -386,6 +390,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Finish the journal from Z+{{process.turn_start_z_mm:in.3dot}} in the stub to the seat, leaving stock for polishing: stop at Ø{{process.polish_dia_max_in:.4dot}} or just under, miking at both ends and the middle between passes (spindle stopped), in passes of {{process.finish_radial_doc_mm:in.4dot}} or less on the radius, the last no deeper than half of what the mike reads over {{process.polish_dia_min_in:.4dot}}; spring passes allowed."
 settings = "lathe-sharp-nose-1018"
+feed = "carriage handwheel, about .001 in/rev"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 inspection = "Stock left for polishing, not an acceptance. A station over {{process.polish_dia_max_in:.4dot}}: one more light pass. Every station {{process.polish_stop_in:.4dot}} to {{process.polish_dia_max_in:.4dot}}: go on to Op 130. A station already .1245 to {{process.polish_stop_in:.4dot}}: do not polish there in Op 130. A station under .1245: scrap, start again from Op 40."
 gauge_checks = "other"
@@ -560,6 +565,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the head's parted end square in light skims, to the centre with no pip, about .005 off. Between skims, spindle stopped, read the head with the calipers from the seat face (one jaw beside the shank) to the faced end. Set DRO Z0 on the faced end."
 settings = "lathe-ar-1018"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.step_head_dia_mm}}"
 inspection = "Head {{process.head_face_min_in:.3dot}}–{{process.head_face_max_in:.3dot}} thick, seat face to faced end: the dome then leaves the {{cad.shoulder_min_in:.2dot}}–{{cad.shoulder_max_in:.2dot}} head land for any head Ø in {{cad.step_head_dia_min_in:.2dot}}–{{cad.step_head_dia_max_in:.2dot}} and any dome Op 330 passes."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.head_face_min_mm}}", "{{process.head_face_max_mm}}"] }]
@@ -577,6 +583,7 @@ sizing = "other"
 instruction = "Step the R.18 dome with the AR tool, Z0 the faced head end: at each line, carriage at the Z, face from the Ø out to the head's O.D.: Z{{cad.dome_datum_step_3_end_z_mm:in.4dot}} from Ø{{cad.dome_datum_step_3_dia_in:.3dot}}; Z{{cad.dome_datum_step_2_end_z_mm:in.4dot}} from Ø{{cad.dome_datum_step_2_dia_in:.3dot}}; Z{{cad.dome_datum_step_1_end_z_mm:in.4dot}} from Ø{{cad.dome_datum_step_1_dia_in:.3dot}}. The dome meets the O.D. about Z−{{cad.dome_datum_height_in:.3dot}}."
 diagram = { file = "diagrams/head-dome.svg", alt = "To scale: the head faced, in the split bush; hatched, the three steps the AR tool faces off its end, each from its diameter out to the O.D., the tool at the last one." }
 settings = "lathe-ar-1018"
+feed = "cross-slide handwheel"
 cut_diameter_mm = "{{cad.step_head_dia_mm}}"
 
 [[setups.operations]]
@@ -621,6 +628,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the tip end square in light skims, to the centre with no pip, about .005 off. Between skims take the bush out with the pin in it and read the pin with the calipers from the seat face (one jaw beside the shank) to the faced tip end; chuck the bush again, its nick at jaw 1. Set DRO Z0 on the faced end."
 settings = "lathe-ar-1018"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 inspection = "Seat face to tip end {{cad.far_end_station_min_in:.3dot}}–{{cad.far_end_station_max_in:.3dot}} (the dome's apex stays on the faced end)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.far_end_station_band_mm}}" }]
@@ -638,6 +646,7 @@ sizing = "other"
 instruction = "Step the R.07 dome with the AR tool, Z0 the faced tip: at each line, carriage at the Z, face from the Ø out to the journal's O.D.: Z{{cad.dome_far_step_3_end_z_mm:in.4dot}} from Ø{{cad.dome_far_step_3_dia_in:.3dot}}; Z{{cad.dome_far_step_2_end_z_mm:in.4dot}} from Ø{{cad.dome_far_step_2_dia_in:.3dot}}; Z{{cad.dome_far_step_1_end_z_mm:in.4dot}} from Ø{{cad.dome_far_step_1_dia_in:.3dot}}. The dome meets the O.D. about Z−{{cad.dome_far_height_in:.3dot}}."
 diagram = { file = "diagrams/tip-dome.svg", alt = "To scale: the tip faced, in the split bush; hatched, the three steps the AR tool faces off its end, each from its diameter out to the O.D., the tool at the last one." }
 settings = "lathe-ar-1018"
+feed = "cross-slide handwheel"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
 [[setups.operations]]

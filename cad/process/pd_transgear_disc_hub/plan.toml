@@ -386,6 +386,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the bar end square, about {{process.face_allowance_in:.2dot}} off; set DRO Z0 on it. This is the hub's front face."
 settings = "lathe-ar-c360"
+power_feed = "cross"
 cut_diameter_mm = 28.575
 
 [[setups.operations]]
@@ -396,6 +397,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Turn the flange from Z0 back to Z-{{process.flange_run_in:.2dot}}, past the parting line: rough to Ø1.06, then finish in light passes, miking between them, to Ø{{cad.flange_dia_in:.3dot}} (the band's middle)."
 settings = "lathe-ar-c360"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.flange_dia_mm}}"
 inspection = "Flange Ø{{cad.flange_dia_min_in:.3dot}}–{{cad.flange_dia_max_in:.3dot}}, micrometer."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.flange_dia_band_mm}}" }]
@@ -408,6 +410,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Turn the hub body from Z0 back to Z-{{cad.hub_body_length_mm:in.3dot}} by the DRO: rough to Ø.550, then finish in light passes, miking between them, to Ø{{cad.hub_body_dia_in:.3dot}}. Face the step square out to the flange at Z-{{cad.hub_body_length_mm:in.3dot}}: this is the flange's front face."
 settings = "lathe-ar-c360"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.hub_body_dia_mm}}"
 inspection = "Hub body Ø{{cad.hub_body_dia_min_in:.3dot}}–{{cad.hub_body_dia_max_in:.3dot}}, micrometer; the step (an in-process target, not on the drawing) at {{cad.hub_body_length_mm:in.3dot}} ±.002 from Z0, the AR touched on it reading the DRO: held there, Op 150 can face the flange to {{cad.flange_front_face_thickness_mm:in.3dot}} with the spigot inside its band."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.hub_body_dia_band_mm}}" }]
@@ -446,6 +449,7 @@ drilling = "none"
 sizing = "other"
 instruction = "On the bench first: the Class ZZ .3135 plus GO pin and the set's .314 minus NO-GO must be in hand; without them stop here, the bore cannot be accepted. Mike both on the .0001 micrometer and write them: GO ____, NO-GO ____. Then the reamer's trial piece: chuck a C360 brass offcut, .6–1.0 in round and about .55 long, .30 of it in the jaws as the hub will be. Face its end square with the AR."
 settings = "lathe-ar-c360"
+power_feed = "cross"
 cut_diameter_mm = 25.4
 inspection = "GO pin {{process.go_pin_min_mm:in.4dot}}–{{process.go_pin_max_mm:in.4dot}}, NO-GO pin {{process.nogo_pin_min_mm:in.4dot}}–{{process.nogo_pin_max_mm:in.4dot}}, micrometer: a pin outside its range is not used; get another."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.go_pin_min_mm}}", "{{process.go_pin_max_mm}}"] }, { gauge = "micrometers", band_mm = ["{{process.nogo_pin_min_mm}}", "{{process.nogo_pin_max_mm}}"] }]
@@ -495,6 +499,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Mike the hub's length across the rims, from the hub front face to the parted end, clear of the parting pip: L0 (about {{process.part_off_in:.3dot}}). Mike the flange end at its rim, from the flange's front face to the parted end: T0. Write both down. Chuck it; spindle running, touch the AR lightly on the parted end's rim and set DRO Z to L0 less {{process.length_target_in:.3dot}}. Face in light skims to Z0: the spigot's end."
 settings = "lathe-ar-c360"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.flange_dia_mm}}"
 
 [[setups.operations]]
@@ -515,6 +520,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Rough the spigot from Z0 back to Z-{{process.spigot_rough_length_in:.3dot}} by the DRO, to Ø{{process.spigot_rough_dia_in:.3dot}}: the sharp-nose tool finishes it and the flange's face in Op 150."
 settings = "lathe-ar-c360"
+power_feed = "longitudinal"
 cut_diameter_mm = 12.954
 
 [[setups.operations]]
@@ -525,6 +531,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Write F = T (Op 120) less {{cad.flange_front_face_thickness_mm:in.3dot}}, the flange's thickness. Sharp-nose tool, on centre: turn the spigot from Z0 to Z-F at the .0025 in/rev power feed to Ø{{process.spigot_first_dia_in:.3dot}}, miked. Spindle stopped, try the reamed MHA-PD-06 disc on it and read its shake S as in the Check (too tight or loose: the next op). Then face the flange's rear face out to the rim at Z-F on the .001 in/rev cross feed, the root left sharp (R{{cad.spigot_root_radius_max_mm:in.3dot}} MAX)."
 settings = "lathe-sharp-nose-c360"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.spigot_dia_ref_mm}}"
 inspection = "The reamed MHA-PD-06 disc on the spigot to the flange, the carriage DTI on a tooth's top; push the disc to and from the DTI, hub still: the reading's change S {{cad.spigot_diametral_clearance_min_in:.3dot}}–{{cad.spigot_diametral_clearance_max_in:.3dot}}. Flange face Z-{{cad.spigot_length_min_in:.3dot}} to Z-{{cad.spigot_length_max_in:.3dot}}, tool point on it; flange {{cad.flange_front_face_thickness_min_in:.3dot}}–{{cad.flange_front_face_thickness_max_in:.3dot}} thick at the rim, micrometer."
 gauge_checks = [{ gauge = "dti", band_mm = "{{cad.spigot_diametral_clearance_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.flange_front_face_thickness_band_mm}}" }]

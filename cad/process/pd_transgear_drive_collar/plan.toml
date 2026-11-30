@@ -298,6 +298,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the bar end square, about {{process.face_allowance_in:.2dot}} off; set DRO Z0 on it. This is the pilot's front face."
 settings = "lathe-ar-c360"
+power_feed = "cross"
 cut_diameter_mm = 22.225
 
 [[setups.operations]]
@@ -308,6 +309,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Turn the outside from Z0 back to Z-{{process.outer_run_in:.2dot}}, past the parting line: rough to Ø.700, then finish in light passes of .001–.002 a side, miking between them, to Ø{{cad.outer_dia_in:.3dot}} (the band's middle)."
 settings = "lathe-ar-c360"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, micrometer."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }]
@@ -320,6 +322,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Turn the pilot from Z0 back to Z-{{process.pilot_supply_in:.3dot}} by the DRO: rough to Ø.400, then finish to Ø{{cad.pilot_dia_in:.3dot}}. Then face the step square from the pilot out to the outside at Z-{{process.pilot_supply_in:.3dot}}: this is the seat face."
 settings = "lathe-ar-c360"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.pilot_dia_mm}}"
 inspection = "Pilot Ø{{cad.pilot_dia_min_in:.2dot}}–{{cad.pilot_dia_max_in:.2dot}}, micrometer; the seat face {{process.pilot_supply_min_in:.3dot}}–{{process.pilot_supply_max_in:.3dot}} from Z0 (the body behind it then parts off inside its window), calipers' depth rod on the pilot's front face."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.pilot_dia_band_mm}}" }, { gauge = "calipers", band_mm = [3.4798, 3.6322] }]

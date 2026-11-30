@@ -246,6 +246,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the head end square, about .03 in off, to the centre with no pip; set DRO Z0 on it. Break its edge R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
 settings = "lathe-ar-c360"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
@@ -258,6 +259,7 @@ instruction = "Only if Op 20 read over {{process.head_skim_max_in:.4dot}}: skim 
 inspection = "Head Ø{{process.head_skim_min_in:.4dot}}–{{process.head_skim_max_in:.4dot}} (skimmed heads only)."
 gauge_checks = [{ gauge = "micrometers", band_mm = [6.223, 6.35] }]
 settings = "lathe-ar-c360"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
@@ -283,6 +285,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the thread end square in light skims toward {{cad.length_in:.2dot}}, reading the length between them (Op 80); stop inside {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}}."
 settings = "lathe-ar-c360"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
@@ -378,7 +381,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Step-turn the spigot from Z0 toward the shoulder in steps {{process.step_mm:in.3dot}} long, never longer: in each step rough from Ø.25 to Ø{{process.rough_dia_mm:in.3dot}} in {{process.rough_radial_doc_mm:in.3dot}} cuts per side, then finish into Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}}, aiming Ø{{process.spigot_aim_in:.4dot}}, in one {{process.finish_radial_doc_mm:in.4dot}} cut per side, before moving on. Never pass back over a finished step."
 settings = "lathe-ar-c360"
-feed = "Rough {{process.rough_feed_per_rev_mm:in.3dot}}, finish {{process.finish_feed_per_rev_mm:in.3dot}} in/rev"
+feed = "Rough {{process.rough_feed_per_rev_mm:in.3dot}}, finish {{process.finish_feed_per_rev_mm:in.3dot}} in/rev, carriage handwheel"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 
 [[setups.operations]]
@@ -389,6 +392,7 @@ drilling = "none"
 sizing = "other"
 instruction = "The last step ends at the shoulder's Z (Op 160), never past it: the tool's R.016 nose leaves the R{{cad.fillet_shoulder_radius_min_in:.2dot}}–{{cad.fillet_shoulder_radius_max_in:.2dot}} fillet. There, carriage still, feed the cross slide out to face the shoulder square, stopping as the point clears the head's O.D. (the jaw fronts are .025–.045 behind the point), then back off along +Z."
 settings = "lathe-ar-c360"
+feed = "cross-slide handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 load_diameter_mm = "{{process.head_load_dia_mm}}"
 

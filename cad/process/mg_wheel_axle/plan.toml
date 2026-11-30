@@ -213,6 +213,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the tip end square, about .03 in off, to the centre with no pip. Set the DRO Z to +{{process.tip_stub_in:.3dot}} on it: Z0 is the tip's finished plane, the {{process.tip_stub_in:.2dot}} in beyond it a stub for the centre."
 settings = "lathe-ar-o1"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
@@ -240,6 +241,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Rough the thread blank from the stub's end to the shoulder at Z{{cad.step_far_out_far_z_mm:in.3dot}} to Ø{{cad.step_rough_dia_mm:in.4dot}}, square shoulder, the tool clear of the centre at the start of each pass."
 settings = "lathe-ar-o1"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 
 [[setups.operations]]
@@ -253,6 +255,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Finish the blank over the same length to Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}} (the #4-40 UNC-2A major), miking between light passes between Z0 and the shoulder; the shoulder at Z{{cad.step_far_out_far_z_mm:in.3dot}} square."
 settings = "lathe-ar-o1"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 inspection = "Blank Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_dia_band_mm}}" }]
@@ -269,6 +272,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Withdraw the tailstock. Face the stub off in light skims, from the O.D. to the centre, down to Z0: the centre hole goes with it."
 settings = "lathe-ar-o1"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 
 [[setups.operations]]
@@ -279,6 +283,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Step the R.07 dome with the AR tool, Z0 the faced tip: at each line, carriage at the Z, face from the Ø out to the blank's O.D.: Z{{cad.dome_far_step_3_end_z_mm:in.4dot}} from Ø{{cad.dome_far_step_3_dia_in:.3dot}}; Z{{cad.dome_far_step_2_end_z_mm:in.4dot}} from Ø{{cad.dome_far_step_2_dia_in:.3dot}}; Z{{cad.dome_far_step_1_end_z_mm:in.4dot}} from Ø{{cad.dome_far_step_1_dia_in:.3dot}}. The dome meets the O.D. about Z−{{cad.dome_far_height_in:.3dot}}."
 settings = "lathe-ar-o1"
+feed = "cross-slide handwheel"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 
 [[setups.operations]]
@@ -362,6 +367,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the back end square in light skims, to the centre with no pip, reading the shank length (Op 210) between them, to {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}}."
 settings = "lathe-ar-o1"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]

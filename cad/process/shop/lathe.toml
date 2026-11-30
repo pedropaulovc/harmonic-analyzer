@@ -18,7 +18,7 @@
 # - Aluminium (6061-T6): turning carbide 2820 ft/min; drilling 350-400 ft/min.
 # - 1018 milling 65-110 ft/min (a chamfer mill plunged from the tailstock
 #   takes the milling row).
-# On these small diameters most speeds exceed the lathe's 2000 rpm top speed
+# On these small diameters most speeds exceed the lathe's 2200 rpm top speed
 # and clamp to it (prechips fits every calculated rpm to the machine's
 # ranges).
 # Parting: University of Florida EML2322L, "Parting Facts"
@@ -66,7 +66,7 @@ inserts = ["TCMT1102", "TCGT1102"]
 # zinc alloys (N4, 850 ft/min) and austenitic stainless (M1, 460 ft/min).
 # So 18-8 (302/304, the turning config's stainless_304) takes the HTSU10
 # insert, not the steel one. The plans' speeds stay the LittleMachineShop
-# carbide rows below; on these diameters most clamp to the lathe's 2000 rpm.
+# carbide rows below; on these diameters most clamp to the lathe's 2200 rpm.
 # The R.0157 nose is the "R0.4 mm" and "R.016" the plans' text reads. The
 # corners printed R.004 to R.010 MAX are finished with the sharp-nose HSS
 # tool (common.toml lathe-tool-sharp-nose), not the AR.
@@ -142,18 +142,21 @@ tool = "lathe-ar-tcmt-hfp"
 material = "lathe-1018-cold-finished"
 sfm = 800
 feed_mm_rev = 0.1016
+feed_unit = "in/rev"
 
 [settings.lathe-al-1018]
 tool = "lathe-al-tcmt-hfp"
 material = "lathe-1018-cold-finished"
 sfm = 800
 feed_mm_rev = 0.1016
+feed_unit = "in/rev"
 
 [settings.lathe-ar-c360]
 tool = "lathe-ar-tcgt-hal"
 material = "lathe-c360"
 sfm = 1170
 feed_mm_rev = 0.1016
+feed_unit = "in/rev"
 
 [settings.lathe-part-1018]
 tool = "cutoff-blade-p1"
@@ -261,7 +264,7 @@ feed = "tailstock quill by hand, a light plunge, cutting oil"
 # the tailstock drill chuck, the work turning (owner ruling 2026-11-23, tool
 # audit Q6). Speed: the carbide end mills' 1018 ceiling in common.toml (The
 # Carbide End Mill Store, 6gtools.com, Mild - 1018: 350 SFM) is 5350 rpm on
-# .25, so the lathe's 2000 rpm top (131 ft/min). Feed by hand: the same
+# .25, so the lathe's 2200 rpm top (144 ft/min). Feed by hand: the same
 # table's 1/4 in figure in 1018, .0017 in/tooth, is .005 in/rev on three
 # flutes; the plunge is fed lighter than that, and only the annulus the #1
 # drill leaves (about .010 a side) and the floor are cut.
@@ -278,6 +281,7 @@ tool = "lathe-ar-tcgt-hal"
 material = "lathe-6061"
 sfm = 2820
 feed_mm_rev = 0.1016
+feed_unit = "in/rev"
 
 [settings.lathe-centre-6061]
 tool = "centre-drills-carbide-60"
@@ -325,6 +329,7 @@ tool = "lathe-ar-tcmt-hfp"
 material = "lathe-o1-drill-rod"
 sfm = 590
 feed_mm_rev = 0.1016
+feed_unit = "in/rev"
 
 [settings.lathe-groove-o1]
 tool = "grooving-tool-020"

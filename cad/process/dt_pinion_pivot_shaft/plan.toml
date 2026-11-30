@@ -160,6 +160,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face end A (the datum end in the pictures) square, about {{cad.face_stock_per_end_in:.3dot}} in off, to the centre with no pip; set DRO Z0 on it."
 settings = "lathe-ar-1018"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups]]
@@ -182,6 +183,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face one end of the offcut square, about .02 off, to the centre with no pip: it is the end the offcut stands on in Op 150."
 settings = "lathe-ar-1018"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
@@ -192,6 +194,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Turn the offcut round, {{process.end_stickout_in:.2dot}} in out over the shim wrap, and face its other end the same way."
 settings = "lathe-ar-1018"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
@@ -202,6 +205,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Compound swung to 45°: with the AR tool's point on the faced end's corner, feed the compound in to rough the corner off, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D. It stays outside the crown (a {{cad.dome_far_form_chamfer_max_in:.3dot}} leg would touch it)."
 settings = "lathe-ar-1018"
+feed = "compound handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
@@ -267,6 +271,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face end B square in light skims, reading the length between them (Op 180), to the body {{cad.body_length_min_in:.3dot}}–{{cad.body_length_max_in:.3dot}} plus twice the Op 150 crown height, aiming {{cad.body_length_in:.3dot}} plus twice it."
 settings = "lathe-ar-1018"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
@@ -283,6 +288,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Compound at 45°: rough end B's corner off as Op 70, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
 settings = "lathe-ar-1018"
+feed = "compound handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
@@ -354,6 +360,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Compound at 45°: rough end A's corner off as Op 70, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
 settings = "lathe-ar-1018"
+feed = "compound handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]

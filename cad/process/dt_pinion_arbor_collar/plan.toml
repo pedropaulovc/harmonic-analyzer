@@ -252,6 +252,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the end square, {{process.face_allowance_in:.2f}} in off, to the centre with no pip; set DRO Z0 on it. Mark this face F with a marker dot near its edge: it is the collar's datum end."
 settings = "lathe-ar-1018"
+power_feed = "cross"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]
@@ -262,6 +263,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Turn the O.D. from Z0 to Z-{{process.turn_length_in:.2f}}: rough to Ø{{process.rough_dia_in:.3dot}}, then one finish pass to Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, aiming {{cad.outer_dia_in:.3dot}}."
 settings = "lathe-ar-1018"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
 [[setups.operations]]

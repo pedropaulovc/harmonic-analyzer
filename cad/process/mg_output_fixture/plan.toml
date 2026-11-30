@@ -221,6 +221,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the end square, about .020 off, to the centre with no pip. Zero the carriage DRO Z on the faced end: Z0, the spigot face."
 settings = "lathe-ar-c360"
+power_feed = "cross"
 cut_diameter_mm = 12.8316
 
 [[setups.operations]]
@@ -231,6 +232,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Turn the spigot to Z−{{cad.spigot_length_in:.3dot}}: rough to Ø.440 (the hex's corners first, an interrupted cut: light passes), then one finish pass to Ø{{cad.spigot_dia_min_in:.3dot}}–{{cad.spigot_dia_max_in:.3dot}} (aim {{cad.spigot_dia_in:.3dot}}), the tool's R.016 nose leaving the shoulder's inside corner (R.040 MAX, title block). Face the shoulder square out to the flats at Z−{{cad.spigot_length_in:.3dot}}."
 settings = "lathe-ar-c360"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.spigot_dia_mm}}"
 inspection = "Spigot Ø{{cad.spigot_dia_min_in:.3dot}}–{{cad.spigot_dia_max_in:.3dot}} (micrometer, at both ends of it); its length, the spigot face to the shoulder, {{cad.spigot_length_min_in:.3dot}}–{{cad.spigot_length_max_in:.3dot}} (the calipers' depth rod from the face to the shoulder)."
 gauge_checks = [
