@@ -380,7 +380,6 @@ ref = "touch-probe-3d"
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
-uses = ["files"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "The 1/2 × 2-1/4 in flat bar flat in the saw's vise, its long end in the jaws, with one blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long marked off its end, the saw kerf beside it." }
@@ -401,13 +400,13 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw one blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long off the bar, square, the bar flat in the saw's vise. File the burr off both ends and the four long edges so the blank seats flat on the parallels. Mark one long edge O with marking fluid (the outer face: it is never cut, so keep it free of dings)."
+instruction = "Saw one blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long off the bar, square, the bar flat in the saw's vise. Mark one long edge O with marking fluid (the outer face: it is never cut, so keep it free of dings)."
 feed = "saw arm lowered by hand"
 inspection = "The blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long, calipers: mg-magnifying-bracket-01-width's passes and the offcut spacer of Setups 7 and 8 are laid out for it."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "Shorter: saw another blank. Longer: saw it back into the band."
+instruction = "If shorter: saw another blank. If longer: saw it back into the band, then this check again."
 
 [[setups]]
 machine_kind = "other"
@@ -609,7 +608,6 @@ instruction = "Over {{cad.high_side_width_max_in:.3dot}}: reclamp as before. Pic
 [[setups]]
 machine_kind = "other"
 title = "Saw off the nose waste"
-uses = ["files"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/cutoff.svg", alt = "The part flat in the saw's vise, the waste block beyond the nose; a saw line {{process.nose_cut_in:.2f}} in from the seat across the neck, the kerf on the waste side." }
@@ -622,13 +620,13 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Scribe a line across the neck {{process.nose_cut_in:.2f}} from the seat. Saw on the waste side of it, the part flat in the saw's vise. Keep the offcut (the waste block): it is the spacer of Setups 7 and 8. File the sawn end's burr."
+instruction = "Scribe a line across the neck {{process.nose_cut_in:.2f}} from the seat. Saw on the waste side of it, the part flat in the saw's vise. Keep the offcut (the waste block): it is the spacer of Setups 7 and 8."
 feed = "saw arm lowered by hand"
 inspection = "The seat to the sawn end {{process.part_length_min_mm:in.2f}}–{{process.part_length_max_mm:in.2f}}, calipers."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.part_length_min_mm}}", "{{process.part_length_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "Shorter: the part is scrap. Longer: saw again, still on the waste side."
+instruction = "If shorter: the part is scrap. If longer: saw again, still on the waste side, then this check again."
 
 [[setups]]
 machine_kind = "other"
@@ -805,7 +803,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Inspect the bracket; record the readings. Each mounting hole's station: calipers over a pin in it, less half the pin's Ø (.051). The lever tap: a 1/4-20 screw through it by hand."
-inspection = "Mounting holes: a {{cad.mounting_hole_1_dia_min_in:.3dot}} pin gauge enters each; from F {{cad.mounting_hole_1_station_min_in:.3dot}}–{{cad.mounting_hole_1_station_max_in:.3dot}} and {{cad.mounting_hole_2_station_min_in:.3dot}}–{{cad.mounting_hole_2_station_max_in:.3dot}}, from L {{cad.mounting_hole_1_lateral_min_in:.3dot}}–{{cad.mounting_hole_1_lateral_max_in:.3dot}}. The screw runs through. A pin will not enter: turn the #37 drill through by hand and gauge again. The screw binds: run the 1/4-20 tap through again by hand in its wrench ({{fluid.tap}}), blow out, try again. A station or distance from L out of band: the hole is out of position: scrap."
+inspection = "Mounting holes: a {{cad.mounting_hole_1_dia_min_in:.3dot}} pin gauge enters each; from F {{cad.mounting_hole_1_station_min_in:.3dot}}–{{cad.mounting_hole_1_station_max_in:.3dot}} and {{cad.mounting_hole_2_station_min_in:.3dot}}–{{cad.mounting_hole_2_station_max_in:.3dot}}, from L {{cad.mounting_hole_1_lateral_min_in:.3dot}}–{{cad.mounting_hole_1_lateral_max_in:.3dot}}. The screw runs through."
 gauge_checks = [
   { gauge = "pin-gauges", band_mm = "{{cad.mounting_hole_1_dia_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.mounting_hole_1_station_band_mm}}" },
@@ -814,7 +812,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "In band: go on to the bluing. If it must wait, wipe it with {{fluid.rust}} against rust and bag it; the next setup cleans it off."
+instruction = "If a pin will not enter: turn the #37 drill through by hand and gauge again. The screw binds: run the 1/4-20 tap through again by hand in its wrench ({{fluid.tap}}), blow out, try again. A station or distance from L out of band: the hole is out of position: scrap. In band: go on to the bluing. If it must wait, wipe it with {{fluid.rust}} against rust and bag it; the next setup cleans it off."
 
 [[setups]]
 machine_kind = "other"
@@ -841,6 +839,9 @@ instruction = "Let it work 60 seconds without drying, then wipe it nearly dry in
 
 [[setups.operations]]
 instruction = "A thin darker coat: a small damp cotton pad of the solution over it, wipe dry, burnish with the steel wool. Repeat for a darker blue. Then a thin film of {{fluid.finish}} against rust."
-inspection = "An even blue all over, no bare spot. A 1/4-20 screw still runs through the tap by hand and the {{cad.mounting_hole_1_dia_min_in:.3dot}} pin into each mounting hole. Tight: run the 1/4-20 tap ({{fluid.tap}}), or turn the #37 drill, through that hole by hand; blow out, swab Oxpho-Blue in as above, wipe dry and wipe on {{fluid.finish}}; try again. Still tight: scrap."
+inspection = "An even blue all over, no bare spot. A 1/4-20 screw still runs through the tap by hand and the {{cad.mounting_hole_1_dia_min_in:.3dot}} pin into each mounting hole."
 gauge_checks = "other"
+
+[[setups.operations]]
+instruction = "If tight: run the 1/4-20 tap ({{fluid.tap}}), or turn the #37 drill, through that hole by hand; blow out, swab Oxpho-Blue in as above, wipe dry and wipe on {{fluid.finish}}; try again. Still tight: scrap."
 
