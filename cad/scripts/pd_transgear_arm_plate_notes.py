@@ -68,18 +68,16 @@ PRESS_HOLE_CALLOUT = "\n".join((
 # MHA-PD-00 view whose native S-K dimension sets the plate on the arm; the
 # order of work is that sheet's steps 14A-14E, not this note's (#1388
 # policy: the setting's value lives on the assembly sheet, not here).  The
-# note then says which route governs (machinist review r3, clarity, two
-# runs: the note and the frame still read as two routes): the holes are
-# reamed in place at assembly and the sheet-2 position is checked after
-# that ream, the reviewer's option (a) and what the traveler and MHA-PD-00
-# steps 14A-14E already do.  The mouths take the title block's edge break
+# note says only that the holes are made at assembly; a sentence saying
+# when sheet 2's position is checked was an in-process check, so the note
+# carries none (machinist review, farm run 20261130T103659311Z).  The mouths
+# take the title block's edge break
 # (pd_transgear_arm_plate_geometry.LOCATOR_MOUTH_BREAK_MAX_MM).
 LOCATOR_NOTE_NUMBER = 1
 LOCATOR_NOTE_WIDTH = 30
 LOCATOR_NOTE = "\n".join(textwrap.wrap(
     f"{LOCATOR_NOTE_NUMBER}. "
-    f"DRILL AND REAM AT ASSEMBLY ON ARM {ARM_NUMBER}, {knob_setting_ref()}. "
-    "SHEET 2 POSITION IS CHECKED AFTER REAMING.",
+    f"DRILL AND REAM AT ASSEMBLY ON ARM {ARM_NUMBER}, {knob_setting_ref()}.",
     width=LOCATOR_NOTE_WIDTH,
     subsequent_indent="   ",
     break_on_hyphens=False,
