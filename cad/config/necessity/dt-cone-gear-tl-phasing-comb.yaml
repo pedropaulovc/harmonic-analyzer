@@ -12,7 +12,7 @@
 # blade turns further in its space than the proof allows.
 necessity:
   - id: N-01
-    feature: "sheet 1, note 1: STEPPED ARM'S INNER EDGE, EVERY LEVEL AND THE SEAT: BURRS OFF ONLY, EDGES NOT BROKEN"
+    feature: "sheet 1, front view, leader note at the deepest level: SEAT AND STEPS: BURRS OFF ONLY, NO EDGE BREAK"
     kind: trace
     reason: "a broken edge widens the bonded tip gears' phase"
     source: "dt_cone_gear_tl_phasing_comb_spec.PHASE_ERROR_MM against BOND_CLOCK_TOLERANCE_MM (error_budget.yaml cone_tip_bond_clock), proved with square edges; T006 0.03406 of 0.03409 mm"

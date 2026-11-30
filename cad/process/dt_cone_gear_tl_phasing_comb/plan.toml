@@ -425,7 +425,7 @@ speed_kind = "other"
 tool = "stone"
 drilling = "none"
 sizing = "other"
-instruction = "Rub each face of the comb flat on the 320-grit face of the two-grit sharpening stone to take the cut's burr off. Break the outer edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the smooth file; leave the stepped arm's inner edge (every level and the seat) sharp, burr off only (note 1)."
+instruction = "Rub each face of the comb flat on the 320-grit face of the two-grit sharpening stone to take the cut's burr off. Break the outer edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the smooth file; leave the stepped arm's inner edge (every level and the seat) sharp, burr off only (the sheet's leader note)."
 inspection = "Flat on the bare plate top: no arm rocks or stands up when pressed at its end, no light under either arm.\nStop: An arm up: press it flat between thumb and plate, check again; then check its grip span and spring width below."
 gauge_checks = "other"
 
