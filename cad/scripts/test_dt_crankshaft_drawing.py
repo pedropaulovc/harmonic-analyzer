@@ -261,6 +261,50 @@ def test_sheet_note_rows_end_left_of_the_title_block() -> None:
     assert max(len(row) for row in rows) <= 73
 
 
+def test_note_3_names_each_mate_by_part_name_and_number() -> None:
+    """Machinist review of farm run 20261130T123926464Z: note 3 named its
+    mates by number only, and MHA-DT-05 and MHA-DT-10 had no name anywhere on
+    the sheet.  Each fit's row names its mate as the drive-train BOM does,
+    with the registry's number."""
+    import _config
+    import draw_dt_drive_train_assembly as train
+
+    rows = notes.FIT_NOTE.replace("<MOD-DIAM>", "Ø").splitlines()
+    assert rows[0] == "3. TURN EACH FIT TO ITS MATE'S BORE LESS .0010-.0023:"
+    for stem, name in notes.FIT_MATE_NAMES.items():
+        assert name == train.BOM_DESCRIPTIONS[stem].split(",")[0], stem
+    assert rows[1:] == [
+        f"   Ø.3750 IN CRANK HUB {_config.parts('dt-crank-hub')['number']};",
+        "   2X Ø.4375 IN CONE PIVOT POST AND CRANK COLUMN "
+        f"{_config.parts('dt-cone-pivot-post')['number']};",
+        f"   Ø.3125 IN CRANK PINION {_config.parts('dt-crank-pinion')['number']}.",
+    ]
+    assert set(notes.FIT_CLEARANCES) == {row.split()[-1].rstrip(";.") for row in rows[1:]}
+
+
+def test_sheet_notes_block_rises_with_its_rows() -> None:
+    """Note 3's mate names take two more rows.  The block keeps the last row
+    on the floor run 20261130T123926464Z proved (1.07 mm above the inner
+    border) and rises a row pitch for each row, its general note still
+    left of and below the overall length's dimension line."""
+    rows = len(notes.SHEET_NOTES.splitlines())
+    assert rows == 11
+    bottom = drawing.SHEET_NOTES_XY[1] - rows * drawing.SHEET_NOTE_ROW_PITCH
+    assert bottom == pytest.approx(drawing.SHEET_NOTES_FLOOR)
+    assert bottom > 0.0127 + 0.001  # ASME B inner border
+    # Nine rows put the block where that run printed it.
+    assert drawing.SHEET_NOTES_FLOOR + 9 * drawing.SHEET_NOTE_ROW_PITCH == pytest.approx(
+        0.0545, abs=1e-5
+    )
+    assert drawing.NOTES_XY[1] - drawing.SHEET_NOTES_XY[1] == pytest.approx(0.0075)
+    # The overall length's line (2.9 mm under its text anchor) spans the
+    # shaft from the dome tip; the general note's top stays 2 mm below it and
+    # its row ends left of the dome tip's extension line.
+    overall_line = drawing.SIDE_KEEP["OverallLength"][1] - 0.0029
+    assert drawing.NOTES_XY[1] < overall_line - 0.002
+    assert drawing.NOTES_XY[0] + 0.0633 < drawing.DOME_TIP_X  # "INSIDE CORNERS ..." row
+
+
 def test_mha024_station_and_notes_belong_to_hub_and_shaft() -> None:
     assert part.PIN_HOLE_SPEC is spec.PIN_HOLE_SPEC
     assert drawing.PIN_HOLE_SPEC is spec.PIN_HOLE_SPEC

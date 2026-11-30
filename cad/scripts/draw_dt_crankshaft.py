@@ -778,9 +778,18 @@ PINION_PIN_HOLE_WINDOW = (
     _sheet_y(PINION_SEAT_DIA / 2.0),
 )
 NOTE_FIELD_MARGIN = 0.001
-NOTES_XY = (0.016, 0.062)
-# Numbered notes sit below the one-line general note (3.6 mm gap) left of title block.
-SHEET_NOTES_XY = (NOTES_XY[0], NOTES_XY[1] - 0.0075)
+# The numbered notes stand on the floor farm run 20261130T123926464Z proved:
+# their last row's text 1.07 mm above the inner border, rows 4.526 mm apart
+# (SolidWorks' note row pitch for 3.5 mm text, read on that sheet).  The
+# block rises a row for every row it gains (note 3 naming each fit's mate,
+# one to a row), and the one-line general note 7.5 mm above it (3.6 mm gap).
+SHEET_NOTE_ROW_PITCH = 0.004526
+SHEET_NOTES_FLOOR = 0.01377
+SHEET_NOTES_XY = (
+    0.016,
+    SHEET_NOTES_FLOOR + len(SHEET_NOTES.splitlines()) * SHEET_NOTE_ROW_PITCH,
+)
+NOTES_XY = (SHEET_NOTES_XY[0], SHEET_NOTES_XY[1] + 0.0075)
 # The plain Ø9.000 end is the right-hand edge of FRONT (the horizontal
 # ``side`` view), not the top end of the pictorial. Pick its lower half so
 # the centre permission's leader stays away from MATCH DRILL above the axis.

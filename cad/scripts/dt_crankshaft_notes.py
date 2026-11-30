@@ -100,25 +100,47 @@ FIT_NOTE_NUMBER = 3
 FIT_CALLOUT = see_note(FIT_NOTE_NUMBER)
 SLIDING_FIT = "SLIDING FIT"
 JOURNAL_FIT = "2X RUNNING FIT"
+# Each mate by part name and number (machinist review of farm run
+# 20261130T123926464Z: MHA-DT-05 and MHA-DT-10 had no name on the sheet).
+# The names are the drive-train BOM's (draw_dt_drive_train_assembly
+# .BOM_DESCRIPTIONS, up to any comma), which the offline test holds these to:
+# importing that script would put its whole import closure in this drawing's
+# key (dodo.module_deps_of).  The numbers are the registry's, read by literal
+# stem so the config read-set stays these three rows (_buildgraph).
+FIT_MATE_NAMES = {
+    "dt-crank-hub": "CRANK HUB",
+    "dt-cone-pivot-post": "CONE PIVOT POST AND CRANK COLUMN",
+    "dt-crank-pinion": "CRANK PINION",
+}
+_HUB_NUMBER = _config.parts("dt-crank-hub")["number"]
+_POST_NUMBER = _config.parts("dt-cone-pivot-post")["number"]
+_PINION_NUMBER = _config.parts("dt-crank-pinion")["number"]
 FIT_CLEARANCES = {
     # The drilled hub bore is measured (its smallest reading) and the stub
     # turned to it, so the clearance is the turning's own (D27).
-    "MHA-DT-31": (hub.SHAFT_CLEARANCE_MIN, hub.SHAFT_CLEARANCE_MAX),
-    "MHA-DT-05": _clearance(JOURNAL_BORE_DIA, JOURNAL_BORE_BAND, JOURNAL_DIA, JOURNAL_DIA_BAND),
-    "MHA-DT-10": _clearance(
+    _HUB_NUMBER: (hub.SHAFT_CLEARANCE_MIN, hub.SHAFT_CLEARANCE_MAX),
+    _POST_NUMBER: _clearance(
+        JOURNAL_BORE_DIA, JOURNAL_BORE_BAND, JOURNAL_DIA, JOURNAL_DIA_BAND
+    ),
+    _PINION_NUMBER: _clearance(
         pinion.BORE_DIA, pinion.BORE_DIA_BAND, PINION_SEAT_DIA, PINION_SEAT_DIA_BAND
     ),
 }
 if len({tuple(round(v, 6) for v in pair) for pair in FIT_CLEARANCES.values()}) != 1:
     raise AssertionError(f"note 3 states one clearance for three fits: {FIT_CLEARANCES}")
 _FIT_LEAST, _FIT_MOST = next(iter(FIT_CLEARANCES.values()))
+# One fit to a row under the lead-in: with the names, the three on one row
+# ran past the 73-character row the sheet has proven.
 FIT_NOTE = "\n".join(
     (
         f"{FIT_NOTE_NUMBER}. TURN EACH FIT TO ITS MATE'S BORE LESS "
         f"{inch_text(_FIT_LEAST, 4)}-{inch_text(_FIT_MOST, 4)}:",
-        f"   <MOD-DIAM>{inch_text(SHAFT_DIA, 4)} IN MHA-DT-31, "
-        f"2X <MOD-DIAM>{inch_text(JOURNAL_DIA, 4)} IN MHA-DT-05, "
-        f"<MOD-DIAM>{inch_text(PINION_SEAT_DIA, 4)} IN MHA-DT-10.",
+        f"   <MOD-DIAM>{inch_text(SHAFT_DIA, 4)} IN "
+        f"{FIT_MATE_NAMES['dt-crank-hub']} {_HUB_NUMBER};",
+        f"   2X <MOD-DIAM>{inch_text(JOURNAL_DIA, 4)} IN "
+        f"{FIT_MATE_NAMES['dt-cone-pivot-post']} {_POST_NUMBER};",
+        f"   <MOD-DIAM>{inch_text(PINION_SEAT_DIA, 4)} IN "
+        f"{FIT_MATE_NAMES['dt-crank-pinion']} {_PINION_NUMBER}.",
     )
 )
 
