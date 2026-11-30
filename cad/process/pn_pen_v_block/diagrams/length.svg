@@ -14,7 +14,9 @@
   <path class="cutter" d="M337.81 184.57L337.81 65.19L333.85 68.19L329.88 65.19L325.91 68.19L321.94 65.19L317.97 68.19L314 65.19L310.03 68.19L306.06 65.19L302.1 68.19L298.13 65.19L294.16 68.19L290.19 65.19L286.22 68.19L282.25 65.19L278.28 68.19L274.31 65.19L274.31 184.57A31.75 7.62 0 0 0 337.81 184.57Z"/>
   <line class="centre-line" x1="300" y1="40" x2="300" y2="468"/>
   <line class="datum" x1="202.38" y1="323" x2="248.38" y2="323"/>
-  <text class="datum-label" x="198.38" y="328" text-anchor="end">Z0: the parallels' top (P)</text>
+  <text class="datum-label" x="156" y="320" text-anchor="end">Z0: the parallels'</text>
+  <text class="datum-label" x="156" y="336" text-anchor="end">top (P)</text>
+  <line class="leader" x1="158" y1="323" x2="202.38" y2="323"/>
   <line class="datum" x1="202.38" y1="192.19" x2="248.38" y2="192.19"/>
   <text class="datum-label" x="198.38" y="197.19" text-anchor="end">Z {{cad.far_end_length_in:.3dot}}</text>
   <text class="label" x="470" y="92.19">1/2 in end mill on a middle pass,</text>

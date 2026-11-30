@@ -270,7 +270,7 @@ name = "4-40 bottoming tap"
 ref = "tap-4-40-bottoming"
 [[tools]]
 id = "protractor"
-name = "Protractor"
+name = "PEC rectangular-head protractor"
 ref = "protractor"
 [[tools]]
 id = "saw"

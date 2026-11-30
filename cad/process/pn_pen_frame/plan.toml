@@ -331,7 +331,7 @@ instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, on the fixe
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced top end, the sawn top's high point less the {{process.end_skim_mm:in.3dot}} skim."
-instruction_detailed = "3D probe, ball over the highest point of the sawn top: `G10 L20 P1 Z{{process.end_skim_mm:in.4dot}}` (the skim). Console `M6 T1` (1/2 in end mill, at least 1.00 in out of the collet)."
+instruction_detailed = "3D probe, ball over the highest point of the sawn top: `G10 L20 P1 Z{{process.end_skim_mm:in.4dot}}` (the skim)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -339,7 +339,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run pn-pen-frame-01-top-end (`M6 T1`, 1/2 in end mill; set 2800): face the top end at Z0, {{process.end_skim_mm:in.3dot}} off the high point, two passes. A sawn patch left: `G10 L20 P1 Z(the DRO Z + .0100)`; run it again. Unclamp; mark this end T with marking fluid."
+instruction = "Run pn-pen-frame-01-top-end (`M6 T1`, 1/2 in end mill at least 1.00 in out of the collet; set 2800): face the top end at Z0, {{process.end_skim_mm:in.3dot}} off the high point, two passes. A sawn patch left: `G10 L20 P1 Z(the DRO Z + .0100)`; run it again. Unclamp; mark this end T with marking fluid."
 settings = "pn-em-half-c360"
 milling_cuts = [
   { name = "top end", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.end_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.upright_top_max_mm}}" },
@@ -677,6 +677,6 @@ sizing = "other"
 instruction = "Deburr every outside edge to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the air chamfer tool (its included inserts, depth 0.2 mm, tried on a scrap edge first)."
 
 [[setups.operations]]
-instruction = "The same break on the window's edges on both faces, the drill's exit in the window and the thread's mouth on B, with the scraper from the deburring set and a smooth file; no countersink at the tap. The window's corners stay sharp to the cutter's radius: break their edges only. Wash off the oil. Finish: as machined, no coating."
+instruction = "The same break on the window's edges on both faces, the drill's exit in the window and the thread's mouth on B, with the scraper from the deburring set and a smooth file; no countersink at the tap. Leave the window's R.065 corner radii as cut: break only their edges at the two faces. Wash off the oil. Finish: as machined, no coating."
 inspection = "Accepted on the mill: height, width, depth (Setups 3, 5, 7), the window and its rails (Setup 7), the hole's place (Setup 8). Here: no burr stands on any edge, the window's corners are round with no step (the 1/8 in end mill's finish), and the tapped hole shows full threads through the bottom rail into the window."
 gauge_checks = "other"
