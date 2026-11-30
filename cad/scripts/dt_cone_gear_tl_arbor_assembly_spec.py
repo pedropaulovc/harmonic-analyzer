@@ -20,7 +20,6 @@ import math
 import textwrap
 
 import _config
-import cone_land_key
 import dt_cone_gear_tl_arbor_collar_spec as collar
 import dt_cone_gear_tl_arbor_key_spec as key
 import dt_cone_gear_tl_keyed_arbor_spec as arbor
@@ -284,16 +283,6 @@ _K, _A, _N = (BOM_ITEMS[s] for s in (KEY, ARBOR, NUT))
 _READING = arbor.inch_text(FLAT_SWEEP_READING, 4)
 _FLAT_ABOVE = arbor.inch_text(FLAT_SWEEP_SPAN / 2.0, 3)
 _FLAT_RUN = arbor.inch_text(FLAT_SWEEP_SPAN, 3)
-# Over the key and the seat: the keyseat's S at its top limit plus the key
-# stock's top, both seated on the floor, read to the micrometer's .0001
-# (a .001 grid rounded down refused a nominal key on a nominal keyseat:
-# Codjiflo round 1 on #3940).
-OVER_KEY_MAX = (
-    arbor.KEYSEAT_S
-    + max(arbor.KEYSEAT_S_BAND)
-    + max(cone_land_key.limits(cone_land_key.KEY_SIZE_MM, cone_land_key.KEY_STOCK_BAND))
-)
-_OVER_KEY_TEXT = arbor.inch_text(OVER_KEY_MAX, 4)
 # The grip's window from the jaw faces (a rule reading): the shoulder at least
 # CHUCK_STANDOFF_SET clear of the jaws, the jaws on at least CHUCK_GRIP_MIN.
 GRIP_SHOULDER_MIN = arbor.CHUCK_STANDOFF_SET
@@ -341,26 +330,27 @@ _FITTING: tuple[str, ...] = (
     f"KEYSEAT BEYOND ITEM {_K}.",
     f"PRESS ITEM {_K} ONTO THE KEYSEAT'S FLOOR, ITEM {_A} LYING KEYSEAT UP.",
     "LET THE BOND CURE 24 H.",
-    f"CHECK: ITEM {_K} DOES NOT MOVE BY HAND, AND A MICROMETER OVER ITEM {_K} AND "
-    f"ITEM {_A}'S SEAT READS {_OVER_KEY_TEXT} OR LESS.",
+    f"CHECK: ITEM {_K} DOES NOT MOVE BY HAND.",
+    f"CHECK: A BLANK SLIDES ONTO ITEM {_A} OVER ITEM {_K} TO ITEM {_A}'S SHOULDER.",
 )
 BOND_CHECK_STEP = len(_FITTING)
-# LOCTITE 638 lets go at 250 °C (Henkel technical data sheet, disassembly).
+# LOCTITE 638 lets go at 250 °C (Henkel technical data sheet, disassembly);
+# step 1 cleans the key and the keyseat again.
 _FITTING += (
-    f"IF STEP {BOND_CHECK_STEP} FAILS, HEAT ITEM {_K} TO 250 °C, PUSH IT OUT, CLEAN "
-    f"IT AND THE KEYSEAT AND REPEAT FROM STEP 1.",
+    f"IF STEP {BOND_CHECK_STEP - 1} OR {BOND_CHECK_STEP} FAILS, PUSH ITEM {_K} OUT AT "
+    "250 °C, REPEAT FROM STEP 1.",
     f"GRIP ITEM {_A}'S {_GRIP_TEXT} IN THE DIVIDING HEAD'S 3-JAW CHUCK, ITS "
     f"SHOULDER {arbor.inch_text(GRIP_SHOULDER_MIN, 2)} TO "
     f"{arbor.inch_text(GRIP_SHOULDER_MAX, 2)} FROM THE JAW FACES, ONLY ITEM {_K} "
     "ON IT.",
-    f"INDICATE ITEM {_A}'S {_NECK_TEXT} AND {_PILOT_TEXT} AS THE DIVIDING HEAD TURNS.",
+    f"INDICATE ITEM {_A}'S {_NECK_TEXT} AND {_PILOT_TEXT} WITH A LEVER TEST INDICATOR "
+    "AS THE DIVIDING HEAD TURNS.",
 )
 RUNOUT_CHECK_STEP = len(_FITTING) + 1
 _FITTING += (
     f"CHECK: EACH READS {arbor.inch_text(SEAT_RUNOUT_READING, 4)} TOTAL OR LESS.",
-    f"IF STEP {RUNOUT_CHECK_STEP} FAILS, SHIM THE JAW AT THE HIGH READING WITH A "
-    "FEELER LEAF 3/4 X THE READING AND REPEAT FROM STEP "
-    f"{RUNOUT_CHECK_STEP - 1}.",
+    f"IF STEP {RUNOUT_CHECK_STEP} FAILS, ADD A LAYER OF ALUMINIUM FOIL UNDER THE JAW "
+    f"AT THE HIGH READING AND REPEAT FROM STEP {RUNOUT_CHECK_STEP - 1}.",
 )
 CRANK_GATE_STEP = len(_FITTING) + 1
 _FITTING += (
@@ -389,13 +379,12 @@ _SETTING += (
     "THREADED-END CENTRE HOLE, LIGHT CONTACT.",
     "CHECK: THE BLANK DOES NOT TURN OR SLIDE BY HAND.",
 )
+_SETTING += (f"FOR AN {CONE_NUMBER} BLANK, REPEAT STEPS {ZERO_STEP} AND {ZERO_STEP + 1}.",)
 RECHECK_STEP = ZERO_STEP + len(_SETTING) + 1
 _SETTING += (
-    f"FOR AN {CONE_NUMBER} BLANK, CHECK: STEPS {ZERO_STEP} AND {ZERO_STEP + 1} "
-    f"REPEATED, THE INDICATOR READS ZERO WITHIN {_READING}.",
-    f"IF STEP {RECHECK_STEP} FAILS, BACK THE TAILSTOCK CENTRE OFF, TAKE ITEM {_N}, "
-    f"THE COLLAR AND THE BLANK OFF, UNLOCK THE DIVIDING HEAD'S SPINDLE AND REPEAT "
-    f"FROM STEP {ZERO_STEP}.",
+    f"FOR AN {CONE_NUMBER} BLANK, CHECK: THE READING IS ZERO WITHIN {_READING}.",
+    f"IF STEP {RECHECK_STEP} FAILS, UNDO STEPS {RECHECK_STEP - 3} TO {LOCK_STEP} AND "
+    f"REPEAT FROM STEP {ZERO_STEP}.",
     "UNLOCK THE DIVIDING HEAD'S SPINDLE.",
     "TURN THE DIVIDING HEAD BY THE BLANK'S FIRST INDEX (SETUP TABLE).",
 )

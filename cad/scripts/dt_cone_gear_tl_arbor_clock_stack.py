@@ -16,7 +16,12 @@ term of it is summed here at its worst (owner, 2026-11-30):
   moves the cut tooth against the keyway by c * (1/r_bore - 1/r_pitch), the
   play's share at the keyway taken in the first term;
 - the cutter's centre plane off the head's axis by ``CUTTER_CENTRING`` (the
-  gear travelers' touch-off, #3941), e / r_pitch at the tooth.
+  gear travelers' touch-off, #3941), e / r_pitch at the tooth;
+- the keyseat's centre plane off item 1's axis by ``KEYSEAT_CENTRING``: the
+  CNC's Y zero is the midpoint of two 3D-probe touches on the Ø.376 seat,
+  touched again until they agree within .0002 (the keyed arbor's traveler),
+  half that at the midpoint, e / r_bore at the keyway. The witness flat, cut
+  in the same setup, cannot see it.
 
 A module of its own, imported by tests only: the index plate's spec stays off
 the kit's build closure (Codjiflo round 1 on #3940).
@@ -33,6 +38,8 @@ import dt_cone_gear_tl_keyed_arbor_spec as arbor
 
 INCH = arbor.INCH
 CUTTER_CENTRING = 0.0005 * INCH
+KEYSEAT_PROBE_AGREEMENT = 0.0002 * INCH
+KEYSEAT_CENTRING = KEYSEAT_PROBE_AGREEMENT / 2.0
 INDEX_CLOCK_DEG = max(index_plate.INDEX_ERROR_GEAR_DEG.values())
 SEAT_FLOAT = arbor.SEAT_CLEARANCE_MM[1] / 2.0
 
@@ -47,6 +54,7 @@ def cone_clock_stack_deg(teeth: int) -> float:
         + INDEX_CLOCK_DEG
         + math.degrees(SEAT_FLOAT * (1.0 / bore_radius - 1.0 / pitch_radius))
         + math.degrees(CUTTER_CENTRING / pitch_radius)
+        + math.degrees(KEYSEAT_CENTRING / bore_radius)
     )
 
 

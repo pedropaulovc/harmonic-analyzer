@@ -2,11 +2,11 @@
 # arbor kit MHA-DT-03-TL-05 (tolerance-policy.md, "Checks in spec modules and
 # tests"; cad/scripts/check_register.py). Owner, 2026-11-30: the check sums
 # every term from its source, the blank's centre float and the cutter's
-# centring included.
+# centring and the keyseat's centring on item 1 included.
 checks:
   - id: C-01
     check: "CONE_CLOCK_STACK_DEG"
     kind: trace
     reason: "a cut gear's keyway clock passes the title block's angle"
-    source: "error_budget.yaml cone_flat_clock 1.0 deg: the blank's play on the key, the key's setting, MHA-DT-03-TL-01's index error, the blank's centre floating in the seat's .0013 play and the cutter's .0005 centring (#3941), summed per keyed cone gear: 0.940 (T030) to 0.961 (T120) deg"
+    source: "error_budget.yaml cone_flat_clock 1.0 deg: the blank's play on the key, the key's setting, MHA-DT-03-TL-01's index error, the blank's centre floating in the seat's .0013 play and the cutter's .0005 centring (#3941) and the keyseat's .0001 (two probe touches agreeing within .0002), summed per keyed cone gear: 0.971 (T030) to 0.991 (T120) deg"
     basis: worst_case

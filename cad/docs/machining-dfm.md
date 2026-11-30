@@ -1295,7 +1295,7 @@ toward the collar. Every blank is cut with the arbor's Ø.61 grip in the head's 
 1.26 to 1.30 from the jaw faces, from the key's clock through the blank's mount: the 24DP cutter's
 radius, its run past the blank's face and air, on the head tilted 12° (the 1.75 and 2.25 cutters
 reach .88 and 1.13 behind the face they cross). The grip is turned with the seat in one chucking,
-so the kit's step 11 reads the seat's runout on the neck and pilot within .0005 before any blank
+so the kit's step 12 reads the seat's runout on the neck and pilot within .0005 before any blank
 goes on (shimming a jaw if needed). The cone gears add the tailstock centre in the arbor's threaded
 end once the nut is tight at 30 in-lb; for the 64T the head is tilted and there is no tail centre.
 
