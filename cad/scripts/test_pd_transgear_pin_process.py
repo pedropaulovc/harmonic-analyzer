@@ -3,10 +3,11 @@
 ``pd_transgear_pin`` is turned from 1/4 in bar on ``turned_shaft``: the tip end
 out on a tailstock centre in a stub beyond the tip plane, the one-diameter
 journal finish-turned, polished and tried in its mates and in the MHA-PD-18
-arm it is bonded in, then turned round twice to face and dome each end. The
-adapter binds the drawing module's bands; these tests hold the plan's own
-numbers to them: the head's facing window, the stub and the stub cut, the
-polish allowance and the regrip stickouts.
+arm it is bonded in, its #4-40 tail turned to the die's major, then turned
+round twice to face and dome each end, the tail die-cut from the tailstock
+quill. The adapter binds the drawing module's bands; these tests hold the
+plan's own numbers to them: the head's facing window, the stub and the stub
+cut, the polish allowance and the regrip stickouts.
 """
 
 from __future__ import annotations
@@ -128,13 +129,13 @@ def test_the_head_is_turned_past_the_part_off_kerf(
     assert parameters["head_turn_end_z_mm"] < -kerf_end
 
 
-def test_the_journal_is_polished_to_the_shims_bore_and_accepted_on_its_mates(
+def test_the_journal_is_polished_to_its_band_top_and_accepted_on_its_mates(
     plan: dict, parameters: dict, features: dict
 ) -> None:
     """Fit audit 2026-11-23: the journal is made to fit. The micrometer only
-    steers the polish (never over the bought shims' bore); the mates tried on
-    the journal accept it, and no step quotes the drawing module's analysis
-    band or clearance."""
+    steers the polish (never over the top of the shank's modelled band); the
+    mates tried on the journal accept it, and no step quotes the drawing
+    module's analysis band or clearance."""
     low, high = (d / IN for d in features["outer"]["dia"])
     assert parameters["polish_stop_in"] == pytest.approx(high)
     assert parameters["polish_dia_min_in"] > parameters["polish_stop_in"]
@@ -180,12 +181,33 @@ def test_each_regrip_stands_within_the_shops_stickout(
     assert parameters["head_face_max_in"] < out
     assert out <= ratio * shank_dia[0] / IN
     assert _cap(radius, head_dia) < parameters["head_face_max_in"]
-    # Tip out: the bush's front on the journal past the groove.
-    groove = features["groove"]
-    tip = features["far_end"]["station"][1] - groove["station"][0]
+    # Tip out: the bush's front on the journal just behind the tail's
+    # shoulder, never on the tail (the stub cut .005 past the tip station).
+    tail = features["step"]
     out = parameters["regrip_stickout_far_in"]
-    assert out * IN > tip + groove["width"][1]
-    assert out <= ratio * groove["dia"][0] / IN
+    assert out * IN > parameters["tip_cut_in"] * IN - tail["station_nominal"]
+    # Over 3 × the tail's least major: accepted on the wheel axle MHA-MG-07's
+    # precedent (.352 of the same #4-40 blank out of its shoulder), no
+    # further.
+    assert out > ratio * tail["dia"][0] / IN
+    assert out / (tail["dia"][0] / IN) <= 0.352 / 0.1061
+
+
+def test_the_tail_is_turned_and_die_cut_with_the_owned_die(plan: dict) -> None:
+    """Owner ruling 2026-11-30, #3902, design F: the tail is turned to the
+    die's major and cut #4-40 with the owned Drill America die from the
+    tailstock quill, then tried in the MHA-PD-29 nut; no groove, ring or
+    shim survives in the plan."""
+    tools = {tool["id"]: tool["ref"] for tool in plan["tools"]}
+    assert tools["die"] == "dies-zoro-wb7365521946"
+    assert tools["die-stock"] == "die-stock-13-16"
+    assert "groove" not in tools and "feelers" not in tools
+    ops = [op for setup in plan["setups"] for op in setup["operations"]]
+    assert [op for op in ops if op.get("tool") == "die"]
+    assert any("MHA-PD-29" in op["instruction"] for op in ops)
+    text = _process_plans.plan_path(STEM).read_text(encoding="utf-8")
+    for retired in ("groove", "shim"):
+        assert retired not in text, retired
 
 
 def test_the_jaws_never_grip_the_shank(plan: dict, parameters: dict) -> None:

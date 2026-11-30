@@ -1,19 +1,20 @@
 r"""Build MHA-PD-23, the transgear pin (R9-68).
 
-The plain steel pin the disc cluster runs on, one diameter from head to tip,
-bonded into the MHA-PD-18 arm from the rear (owner ruling 2026-11-24, fit
-audit question 4).  Dimensions and the derived fit facts live in
+The steel pin the disc cluster runs on, bonded into the MHA-PD-18 arm from
+the rear (owner ruling 2026-11-24, fit audit question 4) and carrying the
+MHA-PD-29 front nut on its #4-40 tail (owner ruling 2026-11-30, #3902,
+design F).  Dimensions and the derived fit facts live in
 ``pd_transgear_pin_spec``.
 
 Layout: one stepped revolve about local +Z on the Right plane, origin at the
 head's underside (the seat on the arm's rear face, the Front Plane).  From
 the rear: the Ø.20 head land, the Ø.125 turned shank (its length in the arm
-bonded, the rest the journal), the MHA-PD-VN-61 ring groove (its FRONT wall, the load wall, at
-``GROOVE_STATION`` from the seat) and the plain land in front of it.  The two
-spherical ends are separate revolves on the same plane.  The named plane
-``GrooveLoadWall`` and
-``Axis1`` serve the assembly mates.  #290: the part saves in inch units
-(the row's ``drawing_unit``); its globals stay millimetre values.
+bonded, the rest the journal) to the tail's shoulder at
+``TAIL_SHOULDER_STATION``, then the Ø.112 tail, die-cut #4-40 (a cosmetic
+thread from the tip back to the die's runout).  The two spherical ends are
+separate revolves on the same plane.  ``Axis1`` serves the assembly mates.
+#290: the part saves in inch units (the row's ``drawing_unit``); its
+globals stay millimetre values.
 
 Run (SolidWorks already open)::
 
@@ -51,28 +52,13 @@ from _drawing_marks import (
     clear_dimensions_for_drawing,
     mark_dimensions_for_drawing,
 )
-from _drawing_tolerances import (
-    set_dimension_bilateral_tolerance,
-    set_dimension_symmetric_tolerance,
-)
-from _fit_deviations import deviations
 from _part_pmi import author_part_pmi
-from _visibility import blank_reference_geometry
 import pd_transgear_pin_callouts as callouts
 from pd_transgear_pin_callouts import DRAWING_NOTES
 from pd_transgear_pin_spec import (
     DIA,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
-    FRONT_LAND,
-    GROOVE_CORNER_R_MAX,
-    GROOVE_DIA,
-    GROOVE_DIA_BAND,
-    GROOVE_REAR_STATION,
-    GROOVE_STATION,
-    GROOVE_STATION_BAND,
-    GROOVE_WIDTH,
-    GROOVE_WIDTH_BAND,
     HEAD_DIA,
     HEAD_DOME_R,
     HEAD_DOME_SAG,
@@ -81,9 +67,13 @@ from pd_transgear_pin_spec import (
     OVERALL_LENGTH,
     SEAT_FILLET_R,
     SURFACE_FINISHES,
+    TAIL_DIA,
+    TAIL_SHOULDER_STATION,
+    TAIL_THREAD,
+    TAIL_THREAD_RUNOUT,
     TIP_DOME_R,
     TIP_DOME_SAG,
-    UNIT,
+    TIP_STATION,
 )
 
 PART_NAME = "pd-transgear-pin"
@@ -91,13 +81,14 @@ MATERIAL = "Plain Carbon Steel"  # 12L14/1215 (the registry row names it)
 
 R_HEAD = HEAD_DIA / 2.0
 R_SHANK = DIA / 2.0
-R_GROOVE = GROOVE_DIA / 2.0
-FRONT_END_STATION = GROOVE_STATION + FRONT_LAND
+R_TAIL = TAIL_DIA / 2.0
+# The tail's end face, where the tip dome meets it.
+TIP_ROOT_STATION = TIP_STATION - TIP_DOME_SAG
 
 V_PROFILE = math.pi * (
     R_HEAD**2 * HEAD_LAND
-    + R_SHANK**2 * (FRONT_END_STATION - GROOVE_WIDTH)
-    + R_GROOVE**2 * GROOVE_WIDTH
+    + R_SHANK**2 * TAIL_SHOULDER_STATION
+    + R_TAIL**2 * (TIP_ROOT_STATION - TAIL_SHOULDER_STATION)
 )
 
 
@@ -117,19 +108,7 @@ V_SEAT_FILLET = (
     * SEAT_FILLET_R**2
     * (1.0 - math.pi / 4.0)
 )
-# The groove's two floor corners, the same spandrel off the floor's radius.
-V_GROOVE_FILLETS = (
-    2.0
-    * 2.0
-    * math.pi
-    * (
-        R_GROOVE
-        + GROOVE_CORNER_R_MAX * (10.0 - 3.0 * math.pi) / (3.0 * (4.0 - math.pi))
-    )
-    * GROOVE_CORNER_R_MAX**2
-    * (1.0 - math.pi / 4.0)
-)
-V_TOTAL = V_PROFILE + V_HEAD_DOME + V_TIP_DOME + V_SEAT_FILLET + V_GROOVE_FILLETS
+V_TOTAL = V_PROFILE + V_HEAD_DOME + V_TIP_DOME + V_SEAT_FILLET
 
 
 class StationAnchor(Enum):
@@ -251,7 +230,7 @@ def _dome(
 
 
 def build(adapter) -> dict[str, str]:
-    from solidworks_mcp.adapters.base import CreatePlaneParameters, RevolveParameters
+    from solidworks_mcp.adapters.base import AddThreadParameters, RevolveParameters
 
     check("create_part", adapter.create_part())
     # #290: the row's inch calculation units, before the first global.
@@ -262,14 +241,12 @@ def build(adapter) -> dict[str, str]:
         ("HeadDia", HEAD_DIA),
         ("HeadLand", HEAD_LAND),
         ("ShankDia", DIA),
-        ("GrooveStation", GROOVE_STATION),
-        ("GrooveDia", GROOVE_DIA),
-        ("GrooveWidth", GROOVE_WIDTH),
-        ("FrontLand", FRONT_LAND),
+        ("TailDia", TAIL_DIA),
+        ("TailShoulderStation", TAIL_SHOULDER_STATION),
+        ("TipStation", TIP_STATION),
         ("HeadDomeSag", HEAD_DOME_SAG),
         ("TipDomeSag", TIP_DOME_SAG),
         ("SeatRadius", SEAT_FILLET_R),
-        ("GrooveCornerR", GROOVE_CORNER_R_MAX),
     ):
         set_global(adapter, name, f"{value}mm")
 
@@ -278,10 +255,10 @@ def build(adapter) -> dict[str, str]:
     # --- Stepped profile ------------------------------------------------------
     # Right sketch (u, v) maps to model (-Z, Y): negative u runs from the
     # seat (origin) toward the front end; the head land lies at u > 0.  Every
-    # axial station dimensions from the seat face, the groove's load wall
-    # first; the groove width and the front land hang off that wall.
+    # axial station dimensions from the seat face: the tail's shoulder, and
+    # the tail's end face, driven from the tip apex's station less the dome.
     u_rear = HEAD_LAND
-    u_front = -FRONT_END_STATION
+    u_front = -TIP_ROOT_STATION
     profile = SketchDims()
     check("create_sketch pin profile", adapter.create_sketch("Right"))
     set_sketch_direct_db(adapter, True)
@@ -293,22 +270,14 @@ def build(adapter) -> dict[str, str]:
         (u_rear, R_HEAD),
         (0.0, R_HEAD),
         (0.0, R_SHANK),
-        (-GROOVE_REAR_STATION, R_SHANK),
-        (-GROOVE_REAR_STATION, R_GROOVE),
-        (-GROOVE_STATION, R_GROOVE),
-        (-GROOVE_STATION, R_SHANK),
-        (u_front, R_SHANK),
+        (-TAIL_SHOULDER_STATION, R_SHANK),
+        (-TAIL_SHOULDER_STATION, R_TAIL),
+        (u_front, R_TAIL),
         (u_front, 0.0),
     ]
     lines = add_line_chain(adapter, points)
     set_sketch_direct_db(adapter, False)
-    # The land in front of the groove is the same Ø3.900 cylinder as the
-    # shank: collinear with it (one turned diameter, one dimension), not a
-    # second horizontal with its own Ø.
-    front_land_index = 7
     for index, line in enumerate(lines):
-        if index == front_land_index:
-            continue
         (_, v0), (_, v1) = points[index], points[(index + 1) % len(lines)]
         relation = "horizontal" if v0 == v1 else "vertical"
         check(
@@ -320,10 +289,8 @@ def build(adapter) -> dict[str, str]:
         head_rim,
         seat_face,
         shank,
-        _groove_rear_wall,
-        groove_floor,
-        load_wall,
-        front_land,
+        _shoulder_face,
+        tail,
         _front_end,
         axis_edge,
     ) = lines
@@ -339,28 +306,35 @@ def build(adapter) -> dict[str, str]:
             f"{seat_face}.start", "origin", "vertical_points"
         ),
     )
-    check(
-        "front land on the shank cylinder",
-        adapter.add_sketch_constraint(front_land, shank, "collinear"),
-    )
-    for name, start, end, value in (
-        ("HeadLand", f"{head_rim}.start", f"{head_rim}.end", HEAD_LAND),
-        ("GrooveStation", f"{seat_face}.end", f"{load_wall}.end", GROOVE_STATION),
-        ("GrooveWidth", f"{groove_floor}.start", f"{groove_floor}.end", GROOVE_WIDTH),
-        ("FrontLand", f"{front_land}.start", f"{front_land}.end", FRONT_LAND),
+    for name, start, end, value, drive in (
+        ("HeadLand", f"{head_rim}.start", f"{head_rim}.end", HEAD_LAND, '"HeadLand"'),
+        (
+            "TailShoulderStation",
+            f"{seat_face}.end",
+            f"{shank}.end",
+            TAIL_SHOULDER_STATION,
+            '"TailShoulderStation"',
+        ),
+        (
+            "TailLength",
+            f"{tail}.start",
+            f"{tail}.end",
+            TIP_ROOT_STATION - TAIL_SHOULDER_STATION,
+            '"TipStation" - "TipDomeSag" - "TailShoulderStation"',
+        ),
     ):
         dimension_between(
             adapter, start, end, "horizontal_distance", value, f"pin {name}"
         )
-        profile.record(name, f'"{name}"')
+        profile.record(name, drive)
     for name, line, u_mid, radius in (
         ("HeadDia", head_rim, u_rear / 2.0, R_HEAD),
-        ("ShankDia", shank, -GROOVE_REAR_STATION / 2.0, R_SHANK),
+        ("ShankDia", shank, -TAIL_SHOULDER_STATION / 2.0, R_SHANK),
         (
-            "GrooveDia",
-            groove_floor,
-            -(GROOVE_REAR_STATION + GROOVE_STATION) / 2.0,
-            R_GROOVE,
+            "TailDia",
+            tail,
+            -(TAIL_SHOULDER_STATION + TIP_ROOT_STATION) / 2.0,
+            R_TAIL,
         ),
     ):
         add_diametric_linear_dimension(
@@ -374,7 +348,7 @@ def build(adapter) -> dict[str, str]:
     check("revolve pin", adapter.create_revolve(RevolveParameters(angle=360.0)))
     name_last_feature(adapter, "Pin")
     volume = volume_check(
-        adapter, "stepped pin with its groove", V_PROFILE, 0.005 * V_PROFILE
+        adapter, "stepped pin with its tail", V_PROFILE, 0.005 * V_PROFILE
     )
 
     # --- Seat root: the tool-nose radius the print allows (R MAX) ---------------
@@ -389,26 +363,6 @@ def build(adapter) -> dict[str, str]:
     drive_jobs.append((fillet_dim[0], '"SeatRadius"'))
     volume = volume_check(
         adapter, "seat root fillet", volume + V_SEAT_FILLET, 0.005 * V_PROFILE
-    )
-
-    # --- Ring groove: both floor corners at the ring maker's largest bottom
-    # radius (R MAX), picked on the floor's two circular edges.
-    check(
-        "fillet ring groove floor corners",
-        adapter.add_fillet(
-            GROOVE_CORNER_R_MAX,
-            [
-                [R_GROOVE, 0.0, GROOVE_REAR_STATION],
-                [R_GROOVE, 0.0, GROOVE_STATION],
-            ],
-        ),
-    )
-    name_last_feature(adapter, "GrooveCornerFillet")
-    groove_fillet_dim = name_dimensions(adapter, "GrooveCornerFillet", ["GrooveCornerR"])
-    drive_jobs.append((groove_fillet_dim[0], '"GrooveCornerR"'))
-    volume = volume_check(
-        adapter, "ring groove floor corners", volume + V_GROOVE_FILLETS,
-        0.005 * V_PROFILE,
     )
 
     # --- Spherical ends ----------------------------------------------------------
@@ -442,9 +396,9 @@ def build(adapter) -> dict[str, str]:
             u_front - TIP_DOME_SAG,
             TIP_DOME_R,
             TIP_DOME_SAG,
-            R_SHANK,
-            '"ShankDia" / 2',
-            '"GrooveStation" + "FrontLand" + "TipDomeSag"',
+            R_TAIL,
+            '"TailDia" / 2',
+            '"TipStation"',
             StationAnchor.APEX,
             V_TIP_DOME,
         ),
@@ -475,19 +429,6 @@ def build(adapter) -> dict[str, str]:
             adapter, f"{prefix.lower()} dome", volume + v_dome, 0.03 * v_dome
         )
 
-    # --- Named station for the assembly mates -----------------------------------
-    check(
-        "create_plane GrooveLoadWall",
-        adapter.create_plane(
-            CreatePlaneParameters(
-                mode="offset", base_plane="Front Plane", offset=GROOVE_STATION
-            )
-        ),
-    )
-    name_last_feature(adapter, "GrooveLoadWall")
-    plane_offset = name_dimensions(adapter, "GrooveLoadWall", ["GrooveLoadWallOffset"])
-    drive_jobs.append((plane_offset[0], '"GrooveStation"'))
-    blank_reference_geometry(adapter, (("GrooveLoadWall", "PLANE"),))
     name_bore_axis(adapter, "Right Plane", 0.0, "Top Plane", 0.0, "pin axis")
 
     # Deferred drive equations, then re-check neutrality.
@@ -503,33 +444,30 @@ def build(adapter) -> dict[str, str]:
     bbox_extent_check(adapter, "head Ø (x)", "x", HEAD_DIA, 0.01)
     bbox_extent_check(adapter, "head Ø (y)", "y", HEAD_DIA, 0.01)
 
-    # Model-owned bands (drawing-simplicity-policy.md `How the repository implements the guidelines`): the
-    # ring groove's catalogue Ø and width, and the groove station, a
-    # disc-cluster stack term at the cluster's band.  The shank's Ø carries
-    # none: it is a reference, made to fit its mates' reamed bores (note 1;
-    # fit audit 2026-11-23).  The front land prints .XX and the title block
-    # governs it.
-    set_dimension_bilateral_tolerance(
-        adapter,
-        "PinProfile",
-        "GrooveDia",
-        *deviations(GROOVE_DIA_BAND),
-        display_unit=UNIT,
+    # The #4-40 cosmetic thread, die-cut (owner ruling 2026-11-30, #3902,
+    # design F): from the tail's edge at the tip dome back to where the
+    # die's runout ends, TAIL_THREAD_RUNOUT ahead of the shoulder, so the
+    # shaded views show the full thread the callout names.  It cuts nothing.
+    adapter._zoom_to_fit(adapter.currentModel)
+    check(
+        f"cosmetic thread {TAIL_THREAD}",
+        adapter.add_thread(
+            AddThreadParameters(
+                edge_point=[R_TAIL, 0.0, TIP_ROOT_STATION],
+                standard="ansi_inch",
+                size=TAIL_THREAD,
+                end_type="blind",
+                depth=TIP_ROOT_STATION - TAIL_SHOULDER_STATION - TAIL_THREAD_RUNOUT,
+            )
+        ),
     )
-    set_dimension_bilateral_tolerance(
-        adapter,
-        "PinProfile",
-        "GrooveWidth",
-        *deviations(GROOVE_WIDTH_BAND),
-        display_unit=UNIT,
-    )
-    set_dimension_symmetric_tolerance(
-        adapter,
-        "PinProfile",
-        "GrooveStation",
-        GROOVE_STATION_BAND,
-        display_unit=UNIT,
-    )
+    volume_check(adapter, "cosmetic thread cuts nothing", V_TOTAL, 0.005 * V_TOTAL)
+
+    # No model-owned bands (drawing-simplicity-policy.md `How the repository
+    # implements the guidelines`): the shank's Ø and the tail's are
+    # references (the shank made to fit its mates, note 1; the tail the
+    # thread's blank), and every station prints its places under the title
+    # block.
 
     apply_material(adapter, MATERIAL)
     apply_color(adapter, POLISHED_STEEL)

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- To scale, 300 px/in, from above (the cross-slide at the bottom), the hold as tip.svg: the split bush Ø.500 x .75 in the 3-jaw on .50, its nick at jaw 1; the pin's Ø.125 journal, faced in Op 350 to Z0, out .25 from the bush's face (cad.outer_stickout_far_mm), the groove Ø.096 x .021 .157 behind the tip plane (cad.groove_far_out_*), clear of the bush; the journal inside the bush (hidden) and the head behind it inside the chuck. Hatched: Op 370's three steps, each faced from its Ø out to the journal's O.D. at its Z (cad.dome_far_step_N_end_z_mm / _dia_in as the op prints them: Z-.0096 from Ø.071, Z-.0192 from Ø.096, Z-.0289 from Ø.113). The R.07 dome the file blends them into (Op 380) is not drawn. The jaws and the chuck's body schematic (their sizes are not on record). The AR tool schematic (not on record), its point at the last step's corner, feeding out toward the O.D. -->
+  <!-- To scale, 300 px/in, from above (the cross-slide at the bottom), the hold as tip.svg: the split bush Ø.500 x .75 in the 3-jaw on .50, its nick at jaw 1; the pin's Ø.125 journal, faced in Op 350 to Z0, out .25 from the bush's face (cad.outer_stickout_far_mm), the tail Ø.112 .33 behind the tip plane (cad.step_far_out_*), clear of the bush; the journal inside the bush (hidden) and the head behind it inside the chuck. Hatched: Op 370's three steps, each faced from its Ø out to the journal's O.D. at its Z (cad.dome_far_step_N_end_z_mm / _dia_in as the op prints them: Z-.0096 from Ø.071, Z-.0192 from Ø.096, Z-.0289 from Ø.113). The R.07 dome the file blends them into (Op 380) is not drawn. The jaws and the chuck's body schematic (their sizes are not on record). The AR tool schematic (not on record), its point at the last step's corner, feeding out toward the O.D. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 4, Op 370: the AR tool steps the tip, three lines (to scale, 300 px/in)</text>
   <rect class="fixture-vise" x="204" y="70" width="56" height="260"/>
@@ -31,7 +31,7 @@
   <text class="label" x="14" y="88">behind it, in the chuck</text>
   <line class="leader" x1="170" y1="52" x2="365" y2="105"/>
   <circle class="leader-dot" cx="365" cy="105" r="2"/>
-  <text class="label" x="330" y="350">the groove, clear of the bush</text>
+  <text class="label" x="330" y="350">the tail, out past the bush</text>
   <line class="leader" x1="420" y1="338" x2="509.9" y2="216.75"/>
   <circle class="leader-dot" cx="509.9" cy="216.75" r="2"/>
   <text class="label" x="600" y="130">hatched: the three steps,</text>

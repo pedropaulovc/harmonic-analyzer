@@ -11,28 +11,27 @@ fit, the bushings and the paper-drive assembly import.
 
 from __future__ import annotations
 
-import _config
-import pd_vn_transgear_retaining_ring_spec as RING
 from pd_rack_pinion_spec import inch_ceil_mm, inch_floor_mm, inch_text
 from pd_transgear_pin_spec import (
     ARM_NUMBER,
     BOND_CLEARANCE_PRINTED,
     RETAINING_COMPOUND,
-    RING_NUMBER,
     RUNNING_CLEARANCE,
     RUNNING_MATES,
     SEAT_FILLET_SUFFIX,
+    TAIL_THREAD,
+    TAIL_THREAD_CLASS,
 )
 
 # The sheet's notes, the part's Manufacturing Notes property.  The bond into
 # the arm is the MHA-PD-00 assembly's pin step; the part sheet gives the fit
 # (rule 23).  Numbered note 1, linked from the shank's reference Ø by SEE
 # NOTE 1, gives the shank's two fits (the bond: owner ruling 2026-11-24, fit
-# audit question 4; rule 4, made to fit): it is turned last to its three mates'
-# reamed bores and accepted by feel, a bought shim sliding on (the shims'
-# smallest bore is the shank's ceiling); and it is bonded in the arm,
-# accepted by sliding in by hand.  This sheet is the one acceptance of all
-# four pairs, the pin being made last: the three running bores and the
+# audit question 4; rule 4, made to fit): it is turned last to its two mates'
+# reamed bores (the sleeve's and the rear bushing's) and accepted by feel;
+# and it is bonded in the arm, accepted by sliding in by hand.  This sheet
+# is the one acceptance of all three pairs, the pin being made last: the
+# two running bores and the
 # arm's bore print their REAM, that this pin is turned to them and what the
 # REAM protects, and no acceptance of their own.  The note gives no reason:
 # a reference size made to its mates carries no band to answer for, and
@@ -43,15 +42,9 @@ from pd_transgear_pin_spec import (
 # carried it, so the member made last printed no range): the least the
 # reamer and the shank model to the most the arm traveler's .127 set pin
 # accepts (pd_transgear_pin_spec.BOND_CLEARANCE_PRINTED), inside the
-# compound's gap.  The ring groove's Ø, width and floor corners
-# name their ring once, in note 2 (rule 4); the corners' one limit, the
-# ring maker's largest bottom radius (pd_transgear_pin_spec
-# .GROOVE_CORNER_R_MAX), prints on its own model dimension, GrooveCornerR,
-# never in the note.  Kept here, not in the widely
-# imported spec, so the wording re-keys only this part.
+# compound's gap.  Kept here, not in the widely imported spec, so the
+# wording re-keys only this part.
 SHANK_FIT_NOTE = 1
-RING_GROOVE_NOTE = 2
-SHIM_NUMBER = _config.parts("pd-vn-transgear-cluster-shim")["number"]
 SHANK_ACCEPTANCE = "EACH TURNS FREE, NO SHAKE"
 BOND_ACCEPTANCE = "SLIDES IN BY HAND"
 BOND_CLEARANCE_TEXT = (
@@ -60,24 +53,22 @@ BOND_CLEARANCE_TEXT = (
 )
 DRAWING_NOTES = "\n".join((
     f"{SHANK_FIT_NOTE}. SHANK: TURN LAST TO BORES OF {', '.join(RUNNING_MATES)}:",
-    f"    {SHANK_ACCEPTANCE}; SHIM {SHIM_NUMBER} SLIDES ON.",
+    f"    {SHANK_ACCEPTANCE}.",
     f"    BONDED IN {ARM_NUMBER}, {RETAINING_COMPOUND}, CLEARANCE {BOND_CLEARANCE_TEXT}:",
     f"    {BOND_ACCEPTANCE}.",
-    f"{RING_GROOVE_NOTE}. RING GROOVE Ø, WIDTH AND CORNERS: FOR RING",
-    f"    {RING_NUMBER} (McMASTER {RING.SKU}).",
     "1/4 IN BAR STOCK OK.",
 ))
 
 TEXT_PREFIX = 1  # swDimensionTextPrefix
 TEXT_SUFFIX = 2  # swDimensionTextSuffix
-CALLOUT_ABOVE = 3  # swDimensionTextCalloutAbove
 CALLOUT_BELOW = 4  # swDimensionTextCalloutBelow
 
-# The ring the groove takes is named once, in note 2, which the groove's
-# catalogue bands, Ø and width, and its corners' single limit link to (rule
-# 4: one feature with several tight dimensions names its mate once, on one
-# note linked to all).
-GROOVE_CALLOUT = f"SEE NOTE {RING_GROOVE_NOTE}"
+# The tail's reference Ø carries its thread (owner ruling 2026-11-30, #3902,
+# design F): #4-40 UNC-2A, die-cut to the shoulder (the die's incomplete
+# turns at the shoulder are the thread's runout, pd_transgear_pin_spec
+# .TAIL_THREAD_RUNOUT).  The class 2A major governs the blank, so the Ø
+# prints as a reference (the knob shaft's "THREAD TO RELIEF" precedent).
+TAIL_CALLOUT = f"{TAIL_THREAD} {TAIL_THREAD_CLASS}\nTHREAD TO SHOULDER"
 # The shank's reference Ø links its fits in numbered note 1 (rule 7: a
 # callout carries at most two lines of words; the fit route is the note's).
 # Under the link, the running fit's clearance as a reference (owner ruling
@@ -86,7 +77,7 @@ GROOVE_CALLOUT = f"SEE NOTE {RING_GROOVE_NOTE}"
 # mate print it beside the acceptance by feel.  It is the modelled result
 # the stacks read (pd_transgear_pin_spec.RUNNING_CLEARANCE: the one
 # reamer's analysis band on the shank's), rounded outward; it prints on
-# this sheet only, never on the three bores (limits are not printed on
+# this sheet only, never on the two bores (limits are not printed on
 # both members of a pair).  It is a reference, not an acceptance: the
 # acceptance is note 1's, by feel.
 RUNNING_CLEARANCE_PLACES = 4
@@ -97,44 +88,35 @@ RUNNING_CLEARANCE_TEXT = (
     " REF)"
 )
 SHANK_CALLOUT = f"SEE NOTE {SHANK_FIT_NOTE}\n{RUNNING_CLEARANCE_TEXT}"
-# The +/-.001 groove station prints value and band only (rule 7: a location
-# dimension carries no label; final farm run on 237cdfc514): the stack it
-# sets, the ring that stops the front bushing and the sleeve
-# (``transgear_cluster_fit.SLEEVE_REAR_FORWARD_CHAIN``), is necessity N-03's
-# reason in cad/config/necessity/pd-transgear-pin.yaml.
+# The tail's shoulder station prints value only (rule 7: a location
+# dimension carries no label): the chains it must suit, the nut's thread on
+# full tail thread and the sleeve's bore clear of the tail
+# (``transgear_cluster_fit.NUT_REAR_STATION_RANGE`` and
+# ``NOSE_STATION_FORWARD_MAX``), are checked in pd_transgear_front_nut_spec.
 
 # lane -> (feature, dimension) -> text.
 CALLOUTS: dict[int, dict[tuple[str, str], str]] = {
-    CALLOUT_ABOVE: {("PinProfile", "GrooveDia"): GROOVE_CALLOUT},
     CALLOUT_BELOW: {
         ("PinProfile", "ShankDia"): SHANK_CALLOUT,
-        ("PinProfile", "GrooveWidth"): GROOVE_CALLOUT,
-        ("GrooveCornerFillet", "GrooveCornerR"): GROOVE_CALLOUT,
+        ("PinProfile", "TailDia"): TAIL_CALLOUT,
     },
     # The root radius is a single limit, its own one-line "R.005 MAX" (a
     # local MAX under the title block's inside corner needs no reason): the
     # modelled size IS the max, and the part authors the MAX (SolidWorks'
-    # native swTolMAX prints "max.").  The groove's floor corners print the
-    # same way, the ring maker's R.005 MAX, linked to note 2.
-    TEXT_SUFFIX: {
-        ("SeatFillet", "SeatRadius"): SEAT_FILLET_SUFFIX,
-        ("GrooveCornerFillet", "GrooveCornerR"): SEAT_FILLET_SUFFIX,
-    },
+    # native swTolMAX prints "max.").
+    TEXT_SUFFIX: {("SeatFillet", "SeatRadius"): SEAT_FILLET_SUFFIX},
 }
-if any("\n" in text for text in CALLOUTS[CALLOUT_ABOVE].values()):
-    raise AssertionError("an above-callout with a line break never prints")
 
-# The dome heights follow from each radius on its land's Ø, and the land
-# ahead of the groove from the tip apex's station, the load wall's and the
-# tip dome: all three print as REFERENCES, "(.03)", "(.04)", "(.12)"
-# (rules 10 and 11: the land ends at the dome's junction, which the shop
-# cannot pick up).  The shank's Ø is a reference too, "(Ø.125)": it is made
-# to fit its mates' reamed bores (note 1), and the fit is the requirement.
+# The dome heights follow from each radius on its end's Ø: both print as
+# REFERENCES, "(.03)" each (rule 10).  The shank's Ø is a reference
+# too, "(Ø.125)": it is made to fit its mates' reamed bores (note 1), and
+# the fit is the requirement.  The tail's Ø is the thread's blank, a
+# reference, "(Ø.112)", under the thread the callout names.
 REFERENCE_TEXT: dict[tuple[str, str], dict[int, str]] = {
     ("HeadDomeProfile", "HeadDomeSagDim"): {TEXT_PREFIX: "(", TEXT_SUFFIX: ")"},
     ("TipDomeProfile", "TipDomeSagDim"): {TEXT_PREFIX: "(", TEXT_SUFFIX: ")"},
-    ("PinProfile", "FrontLand"): {TEXT_PREFIX: "(", TEXT_SUFFIX: ")"},
     ("PinProfile", "ShankDia"): {TEXT_PREFIX: "(<MOD-DIAM>", TEXT_SUFFIX: ")"},
+    ("PinProfile", "TailDia"): {TEXT_PREFIX: "(<MOD-DIAM>", TEXT_SUFFIX: ")"},
 }
 
 

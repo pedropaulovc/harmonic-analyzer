@@ -15,7 +15,6 @@ import draw_pd_transgear_pin as drawing
 import pd_transgear_arm_geometry as arm
 import pd_transgear_pin_callouts as callouts
 import pd_transgear_pin_spec as spec
-import pd_vn_transgear_retaining_ring_spec as ring
 from _drawing_contract import PRECISION_MIGRATED_DRAWINGS, model_toleranced_dimensions
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_types import DrawingLayout
@@ -26,7 +25,6 @@ from _printed_tolerance import (
     printed_band_mm,
 )
 from _surface_finish import MACHINED_UM
-from pd_cluster_stack_band import FIT_LENGTH_BAND_IN
 
 
 def test_required_drawing_paths() -> None:
@@ -53,52 +51,61 @@ def test_every_marked_dimension_prints_once_with_model_places() -> None:
     }
 
 
-def test_only_the_ring_groove_and_its_station_carry_model_bands() -> None:
-    """The groove's catalogue Ø and width, and the groove station (a
-    disc-cluster stack term) carry native bands; the shank prints a
-    reference Ø with no band (made to fit, fit audit 2026-11-23); the head
-    land and the tip apex's station print .XX, and every other size its
-    places under the title block."""
-    assert model_toleranced_dimensions(part) == {
-        ("PinProfile", "GrooveDia"): "*deviations(GROOVE_DIA_BAND)",
-        ("PinProfile", "GrooveWidth"): "*deviations(GROOVE_WIDTH_BAND)",
-        ("PinProfile", "GrooveStation"): "GROOVE_STATION_BAND",
-    }
-    assert spec.GROOVE_STATION_BAND == FIT_LENGTH_BAND_IN
+def test_no_dimension_carries_a_model_band() -> None:
+    """With the ring groove retired (owner ruling 2026-11-30, #3902), no
+    dimension carries a native band: the shank prints a reference Ø (made
+    to fit, fit audit 2026-11-23), the tail a reference Ø under its thread,
+    and the stations and the head land their places under the title
+    block."""
+    assert model_toleranced_dimensions(part) == {}
     assert spec.DRAWING_PRECISION_BY_NAME["ShankDia"] == 3
-    assert spec.DRAWING_PRECISION_BY_NAME["GrooveStation"] == 3
+    assert spec.DRAWING_PRECISION_BY_NAME["TailDia"] == 3
+    assert spec.DRAWING_PRECISION_BY_NAME["TailShoulderStation"] == 2
     assert spec.DRAWING_PRECISION_BY_NAME["TipDomeZ"] == 2
     assert spec.DRAWING_PRECISION_BY_NAME["HeadLand"] == 2
 
 
-def test_the_front_land_holds_the_wall_target_at_the_worst_case() -> None:
-    """Review of e0ac6477e (blocker): the land in front of the groove is a
-    wall held to the .080 target (three groove depths, .045, is the weaker
-    bound).  ENFORCE run 20261024T034648173Z: the land's end at the tip
-    dome's junction cannot be picked up, so the tip apex prints from the
-    head seat and the land is a reference.  Its worst case is then the apex
-    at its printed lower limit, the load wall at its ±band's upper, and the
-    deepest dome on the shank: a hemisphere."""
-    tip_places = spec.DRAWING_PRECISION_BY_NAME["TipDomeZ"]
-    dome_r_places = spec.DRAWING_PRECISION_BY_NAME["TipDomeR"]
-    # At its printed lower limit the R is smaller than the rim: the deepest
-    # real dome on the largest shank is the hemisphere.
-    assert spec.TIP_DOME_R - printed_band_mm(dome_r_places, unit=spec.UNIT) < (
-        spec.DIA_MAX / 2.0
+def test_the_tail_is_a_die_cut_4_40_under_the_shank() -> None:
+    """Owner ruling 2026-11-30, #3902, design F: the tail is turned to the
+    #4-40 die's major from the shoulder to the tip, under the shank's least
+    Ø so the cluster slides on over it; the shoulder stands outside the
+    arm; the full thread starts one runout ahead of the shoulder and leaves
+    at least one runout's length before the tip dome."""
+    assert spec.TAIL_THREAD == "#4-40" and spec.TAIL_THREAD_CLASS == "UNC-2A"
+    assert spec.TAIL_DIA == pytest.approx(0.112 * 25.4)
+    assert spec.TAIL_DIA < spec.DIA_MIN
+    assert spec.TAIL_SHOULDER_STATION == pytest.approx(1.52 * 25.4)
+    assert spec.TIP_STATION == pytest.approx(1.85 * 25.4)
+    assert spec.TIP_DOME_R == pytest.approx(0.07 * 25.4)
+    assert spec.TAIL_THREAD_RUNOUT >= 1.5 * spec.TAIL_THREAD_PITCH - 1e-9
+    low, high = spec.TAIL_FULL_THREAD_RANGE
+    assert high - low >= spec.TAIL_THREAD_RUNOUT
+    assert spec.TAIL_SHOULDER_STATION - spec.TAIL_SHOULDER_STATION_BAND > (
+        arm.THICKNESS + arm.THICKNESS_BAND
     )
-    lower = (
-        spec.TIP_STATION
-        - printed_band_mm(tip_places, unit=spec.UNIT)
-        - (spec.GROOVE_STATION + spec.GROOVE_STATION_BAND)
-        - spec.DIA_MAX / 2.0
+    # The die's major band: the requirement the traveler binds.
+    step = _requirements()["step"]
+    lo, hi = step.fields["dia"][0]
+    assert lo / 25.4 == pytest.approx(0.1061) and hi / 25.4 == pytest.approx(0.1112)
+    assert step.fields["thread"][0] == "#4-40 UNC"
+    assert step.fields["thread_process"][0] == "die"
+    # The model's cosmetic thread runs from the tip dome back to the runout.
+    assert part.TIP_ROOT_STATION == pytest.approx(spec.TIP_STATION - spec.TIP_DOME_SAG)
+    assert part.V_PROFILE == pytest.approx(
+        math.pi
+        * (
+            (spec.HEAD_DIA / 2.0) ** 2 * spec.HEAD_LAND
+            + (spec.DIA / 2.0) ** 2 * spec.TAIL_SHOULDER_STATION
+            + (spec.TAIL_DIA / 2.0) ** 2
+            * (part.TIP_ROOT_STATION - spec.TAIL_SHOULDER_STATION)
+        )
     )
-    assert spec.FRONT_LAND_MIN == pytest.approx(lower)
-    assert lower >= WALL_TARGET_MM
-    assert lower >= spec.EDGE_MARGIN_MIN
-    assert spec.LENGTH == spec.TIP_STATION
-    assert spec.FRONT_LAND == pytest.approx(
-        spec.TIP_STATION - spec.GROOVE_STATION - spec.TIP_DOME_SAG
-    )
+
+
+def _requirements():
+    from _feature_requirements import requirements_for
+
+    return requirements_for(drawing)
 
 
 def test_the_head_land_holds_the_wall_target_at_its_printed_lower_limit() -> None:
@@ -145,30 +152,27 @@ def test_the_arm_rear_mouth_clears_the_seat_root_at_every_limit() -> None:
     assert high == pytest.approx(edge_break_chamfer_mm(unit=spec.UNIT))
 
 
-def test_the_groove_holds_the_ring_at_every_printed_limit() -> None:
-    """The ring grips at the groove's largest Ø and still clears the shank;
-    the ring's thickness never binds in the narrowest groove."""
-    groove_max = spec.GROOVE_DIA + spec.GROOVE_DIA_BAND[0]
-    groove_min = spec.GROOVE_DIA + spec.GROOVE_DIA_BAND[1]
-    assert ring.FREE_DIA < groove_min
-    assert groove_max < spec.DIA_MIN
-    assert spec.GROOVE_WIDTH + spec.GROOVE_WIDTH_BAND[1] > (
-        ring.THICKNESS + ring.THICKNESS_TOL
-    )
-
-
 def _below(name: str) -> str:
     return callouts.callouts_by_lane(callouts.CALLOUT_BELOW)[name]
 
 
-def test_the_groove_names_its_ring_once_in_a_note_both_bands_link() -> None:
-    """Rule 4: the groove's Ø and width name their ring once, in a numbered
-    note linked from both; an above-callout with a line break never prints."""
-    (text,) = callouts.CALLOUTS[callouts.CALLOUT_ABOVE].values()
-    assert text == callouts.GROOVE_CALLOUT == f"SEE NOTE {callouts.RING_GROOVE_NOTE}"
-    assert _below("GrooveWidth") == callouts.GROOVE_CALLOUT
-    assert callouts.DRAWING_NOTES.count(spec.RING_NUMBER) == 1
-    assert ring.SKU in callouts.DRAWING_NOTES
+def test_the_tail_prints_its_thread_under_a_reference_diameter() -> None:
+    """The tail's Ø is the thread's blank: a reference under the #4-40
+    UNC-2A callout, die-cut to the shoulder (the knob shaft's THREAD TO
+    RELIEF precedent); no groove, ring or shim survives on the sheet."""
+    assert _below("TailDia") == "#4-40 UNC-2A\nTHREAD TO SHOULDER"
+    assert callouts.REFERENCE_TEXT[("PinProfile", "TailDia")] == {
+        callouts.TEXT_PREFIX: "(<MOD-DIAM>",
+        callouts.TEXT_SUFFIX: ")",
+    }
+    text = "\n".join(
+        Path(module.__file__).read_text(encoding="utf-8")
+        for module in (part, drawing, callouts)
+    )
+    for retired in ("GROOVE", "Groove", "RING_NUMBER", "SHIM_NUMBER"):
+        assert retired not in text, retired
+    assert "RING" not in callouts.DRAWING_NOTES
+    assert "SHIM" not in callouts.DRAWING_NOTES
 
 
 def test_the_part_authors_every_callout_on_a_marked_dimension() -> None:
@@ -193,16 +197,14 @@ def test_the_part_authors_every_callout_on_a_marked_dimension() -> None:
     assert "author_dimension_callouts" in _calls(part.__file__)
 
 
-def test_the_groove_width_band_stands_clear_of_its_extension_lines() -> None:
-    """Rule 14: the width's text centre stands far enough toward the head
-    that the rear wall's and the load wall's extension lines miss the text
-    block."""
-    x, _ = drawing.SIDE_KEEP["GrooveWidth"]
-    assert x - 0.028 > drawing.GROOVE_REAR_X > drawing.LOAD_WALL_X
-    # The shank Ø's dimension line (and its arrow below the shank) passes
-    # right of the width's text and ring callout, not through its limits.
-    shank_x, _ = drawing.SIDE_KEEP["ShankDia"]
-    assert shank_x > x + 0.035
+def test_the_tail_diameter_clears_the_shank_diameter_callout() -> None:
+    """The shank's and the tail's reference Ø each stand over their own
+    length, far enough apart that their two-row callouts do not meet."""
+    shank_x, shank_y = drawing.SIDE_KEEP["ShankDia"]
+    tail_x, tail_y = drawing.SIDE_KEEP["TailDia"]
+    assert drawing.TIP_X < tail_x < drawing.SHOULDER_X < shank_x < drawing.SEAT_X
+    assert shank_x - tail_x > 0.060
+    assert tail_y == pytest.approx(shank_y)
 
 
 def test_the_part_notes_carry_no_assembly_step() -> None:
@@ -214,69 +216,62 @@ def test_the_part_notes_carry_no_assembly_step() -> None:
     ("station", "machine_z"),
     [
         (0.0, -114.888),
-        (spec.GROOVE_STATION, -163.7322),
-        (spec.LENGTH, -167.72),
+        (spec.TAIL_SHOULDER_STATION, -153.496),
+        (spec.LENGTH, -161.878),
     ],
 )
 def test_the_pin_sits_at_its_machine_stations(station: float, machine_z: float) -> None:
     assert spec.HEAD_SEAT_MACHINE_Z - station == pytest.approx(machine_z, abs=1e-9)
+    assert spec.TAIL_SHOULDER_MACHINE_Z == pytest.approx(-153.496, abs=1e-9)
 
 
-def test_the_functional_station_runs_from_the_head_seat_to_the_load_wall() -> None:
-    """The station's extension lines rise from the seat and the groove's
-    FRONT wall (paper-left of the rear wall), not from its rear wall."""
-    x, _ = drawing.SIDE_KEEP["GrooveStation"]
-    assert x == pytest.approx((drawing.SEAT_X + drawing.LOAD_WALL_X) / 2.0)
-    assert drawing.LOAD_WALL_X < drawing.GROOVE_REAR_X < drawing.SEAT_X
-
-
-def test_the_station_prints_value_and_band_and_the_register_names_its_stack() -> None:
-    """Rule 7 (final farm run on 237cdfc514, the machinist's one gating
-    finding): the groove's ±.001 location prints value and band only; the
-    stack it sets is necessity N-03's reason, by drawing number."""
+def test_the_shoulder_station_runs_from_the_head_seat() -> None:
+    """The shoulder's station prints from the seat, value only (rule 7), and
+    no necessity register is left: every band under the title block that
+    needed one was the retired groove's."""
     import machinist_necessity
-    import transgear_cluster_fit as fit
 
-    assert "GrooveStation" not in callouts.callouts_by_lane(callouts.CALLOUT_BELOW)
-    assert not hasattr(callouts, "GROOVE_STATION_CALLOUT")
-    assert spec.DRAWING_PRECISION_BY_NAME["GrooveStation"] == 3
-    assert fit.GS[1:] == (spec.GROOVE_STATION, spec.GROOVE_STATION_BAND)
-    entries = machinist_necessity.load_necessity(
-        Path(_config.__file__).resolve().parents[1] / "config", "pd_transgear_pin"
+    x, _ = drawing.SIDE_KEEP["TailShoulderStation"]
+    assert x == pytest.approx((drawing.SEAT_X + drawing.SHOULDER_X) / 2.0)
+    assert "TailShoulderStation" not in callouts.authored_by_name()
+    assert (
+        machinist_necessity.load_necessity(
+            Path(_config.__file__).resolve().parents[1] / "config", "pd_transgear_pin"
+        )
+        == ()
     )
-    (station,) = [entry for entry in entries if "1.923 ±.001" in entry.feature]
-    assert station.kind == "gap"
-    assert "MHA-PD-10" in station.reason and spec.FRONT_BUSHING_NUMBER in station.reason
 
 
 def test_the_dome_heights_and_the_overall_print_as_references() -> None:
     """Rule 10: the overall and both dome heights read off the sheet, as
-    references the radii and lands already set."""
+    references the radii already set."""
     assert callouts.REFERENCE_TEXT == {
         **{
             (feature, name): {callouts.TEXT_PREFIX: "(", callouts.TEXT_SUFFIX: ")"}
             for feature, name in (
                 ("HeadDomeProfile", "HeadDomeSagDim"),
                 ("TipDomeProfile", "TipDomeSagDim"),
-                ("PinProfile", "FrontLand"),
             )
         },
         # Fit audit 2026-11-23: the shank is made to fit its mates' reamed
-        # bores (note 1); its Ø is a reference.
-        ("PinProfile", "ShankDia"): {
-            callouts.TEXT_PREFIX: "(<MOD-DIAM>",
-            callouts.TEXT_SUFFIX: ")",
+        # bores (note 1); its Ø is a reference.  The tail's Ø is its
+        # thread's blank.
+        **{
+            ("PinProfile", name): {
+                callouts.TEXT_PREFIX: "(<MOD-DIAM>",
+                callouts.TEXT_SUFFIX: ")",
+            }
+            for name in ("ShankDia", "TailDia")
         },
     }
     assert spec.DRAWING_PRECISION["HeadDomeProfile"]["HeadDomeSagDim"] == 2
     assert spec.DRAWING_PRECISION["TipDomeProfile"]["TipDomeSagDim"] == 2
     assert spec.DRAWING_REFERENCE_PRECISION == 2
-    # The overall's row stands under the station's callout.
-    assert drawing.OVERALL_TEXT_XY[1] < drawing.SIDE_KEEP["GrooveStation"][1] - 0.020
-    # The land's (.12) ends left of the tip apex's extension line that the
-    # 2.02 and the overall share.
-    land_x, _ = drawing.SIDE_KEEP["FrontLand"]
-    assert land_x + 0.0057 < drawing.TIP_X - 0.001
+    # The overall's row stands under the stations' rows.
+    assert (
+        drawing.OVERALL_TEXT_XY[1]
+        < drawing.SIDE_KEEP["TailShoulderStation"][1] - 0.020
+    )
 
 
 def test_the_shank_carries_the_one_machined_finish() -> None:
@@ -284,7 +279,7 @@ def test_the_shank_carries_the_one_machined_finish() -> None:
     assert shank.key == "journal"
     assert shank.roughness_um == MACHINED_UM
     assert shank.face.diameter_mm == spec.DIA
-    assert 0.0 < shank.face.contains_z_mm < spec.GROOVE_REAR_STATION
+    assert 0.0 < shank.face.contains_z_mm < spec.TAIL_SHOULDER_STATION
 
 
 def test_notes_fit_the_sheet_limits() -> None:
@@ -299,8 +294,10 @@ def test_the_one_diameter_shank_is_bonded_in_the_arm_and_runs_in_its_mates() -> 
     """Owner ruling 2026-11-24, fit audit question 4: the pin has one
     diameter under its head, a slip fit bonded in the arm's ream with the
     retaining compound the note names; nothing presses.  The gap sits inside
-    the compound's fill, the bond's derated capacity covers the ring's rated
-    thrust and twice its face drag, and the literals are the repository's."""
+    the compound's fill, the bond's derated capacity covers the 60 lbf
+    handling push and twice the drag the sleeve's nose passes the loose
+    washer at the boss's largest radius (owner ruling 2026-11-30, #3902,
+    design F), and the literals are the repository's."""
     import dt_pinion_arbor_geometry as arbor
     import sm_gooseneck_spring_joint as gooseneck
 
@@ -338,6 +335,9 @@ def test_the_one_diameter_shank_is_bonded_in_the_arm_and_runs_in_its_mates() -> 
         * spec.BOND_LENGTH_MIN
     )
     assert spec.BOND_AXIAL_CAPACITY_N > spec.BOND_AXIAL_DEMAND_N
+    assert spec.BOND_TORQUE_DEMAND_NMM == pytest.approx(
+        spec.BOND_FACE_FRICTION * spec.BOND_AXIAL_DEMAND_N * spec.BOND_DRAG_RADIUS
+    )
     assert (
         spec.BOND_TORQUE_CAPACITY_NMM
         >= spec.BOND_TORQUE_MARGIN_MIN * spec.BOND_TORQUE_DEMAND_NMM
@@ -362,7 +362,7 @@ def test_the_one_diameter_shank_is_bonded_in_the_arm_and_runs_in_its_mates() -> 
 
 def test_the_shank_is_made_to_fit_and_prints_no_limits() -> None:
     """Fit audit 2026-11-23 (rule 4, made to fit): the shank's sentence in
-    note 1 names the three mates and the acceptance by feel, and carries no
+    note 1 names the two mates and the acceptance by feel, and carries no
     size and no reason (machinist review r1 of the fit batch, rule 7: the
     reference size has no band to answer for; the bores' REAM callouts
     carry the necessity answers); the modelled clearance is an analysis
@@ -374,8 +374,8 @@ def test_the_shank_is_made_to_fit_and_prints_no_limits() -> None:
     notes = " ".join(line.strip() for line in callouts.DRAWING_NOTES.splitlines())
     shank = notes[notes.index("SHANK:") : notes.index(" BONDED IN")]
     assert shank == (
-        "SHANK: TURN LAST TO BORES OF MHA-PD-10, MHA-PD-24, MHA-PD-25: "
-        "EACH TURNS FREE, NO SHAKE; SHIM MHA-PD-VN-68 SLIDES ON."
+        "SHANK: TURN LAST TO BORES OF MHA-PD-10, MHA-PD-24: "
+        "EACH TURNS FREE, NO SHAKE."
     )
     assert not re.search(r"\d*\.\d", shank)
     assert "KEEPS" not in callouts.DRAWING_NOTES
@@ -403,18 +403,17 @@ def test_the_shank_is_made_to_fit_and_prints_no_limits() -> None:
         assert "pd_transgear_feed_pinion_spec" not in Path(module.__file__).read_text(
             encoding="utf-8"
         )
-    # Printed on the pin only: none of the three bores repeats the range.
+    # Printed on the pin only: neither bore's mate repeats the range.
     import pd_transgear_feed_pinion_callouts as sleeve_callouts
-    import pd_transgear_front_bushing_spec as front_bushing
     import pd_transgear_rear_bushing_spec as rear_bushing
 
     for text in (
-        front_bushing.BORE_CALLOUT,
         rear_bushing.BORE_CALLOUT,
         *(value for value in vars(sleeve_callouts).values() if isinstance(value, str)),
     ):
         assert "CLEARANCE" not in text, text
-    # Its top is the bought shims' smallest bore.
+    # Its top is the top of the shank's modelled band (owner ruling
+    # 2026-11-24, fit audit question 5: "pin +0/-.0005").
     assert spec.DIA_MAX == pytest.approx(0.1250 * 25.4)
 
 
@@ -437,25 +436,3 @@ def _calls(path: str) -> dict[str, ast.Call]:
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
     }
 
-
-def test_groove_corners_print_a_maximum_the_ring_seats_past() -> None:
-    # Owner audit 2026-11-29 (inside-corner seats): the MHA-PD-VN-61 ring
-    # seats on the groove's floor and wall, so both floor corners print
-    # R.005 MAX (the grooving tool's ground corners) on their own model
-    # dimension, linked to note 2, leaving a flat floor at the narrowest
-    # groove; no value is typed into the note (Codjiflo r1 on #3838).
-    assert spec.GROOVE_CORNER_R_MAX == pytest.approx(0.005 * 25.4)
-    assert spec.GROOVE_FLOOR_FLAT_MIN > 0.0254
-    assert spec.DRAWING_DIMENSIONS["GrooveCornerFillet"] == {"GrooveCornerR"}
-    assert spec.DRAWING_PRECISION["GrooveCornerFillet"] == {"GrooveCornerR": 3}
-    lanes = callouts.authored_by_name()["GrooveCornerR"]
-    assert lanes == {callouts.TEXT_SUFFIX: " MAX", callouts.CALLOUT_BELOW: "SEE NOTE 2"}
-    assert "GrooveCornerR" in drawing.SIDE_KEEP
-    note = callouts.DRAWING_NOTES.splitlines()[4]
-    assert note == "2. RING GROOVE Ø, WIDTH AND CORNERS: FOR RING"
-    r, c = spec.GROOVE_DIA / 2.0, spec.GROOVE_CORNER_R_MAX
-    spandrel = c * c * (1.0 - math.pi / 4.0)
-    centroid = c * (10.0 - 3.0 * math.pi) / (3.0 * (4.0 - math.pi))
-    assert part.V_GROOVE_FILLETS == pytest.approx(
-        2.0 * 2.0 * math.pi * (r + centroid) * spandrel
-    )

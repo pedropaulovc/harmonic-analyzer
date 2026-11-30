@@ -3,19 +3,19 @@ r"""Create the MHA-PD-23 transgear pin manufacturing drawing.
 The SLDPRT remains authoritative.  A turned pin carries no datum and no
 geometric-control frame (drawing-guidelines.md rule 5 (avoid excessive GD&T)): the turned shank prints its
 reference Ø, linked by SEE NOTE 1 to the numbered note giving its fits (made
-to fit its mates' reamed bores; bonded in the arm), and one bearing-surface finish; the
-MHA-PD-VN-61 ring groove its catalogue Ø and width bands, and every other
-size is an ordinary model dimension at its part-authored places.
+to fit its mates' reamed bores; bonded in the arm), and one bearing-surface
+finish; the tail prints its reference Ø under the #4-40 UNC-2A thread the
+MHA-PD-29 front nut runs on (owner ruling 2026-11-30, #3902, design F), and
+every other size is an ordinary model dimension at its part-authored places.
 
 The pin axis is model +Z, so the ``*Right`` view lays it horizontal as it
 sits in the lathe: model +Z runs to paper-LEFT, putting the domed tip on the
 left and the head on the right.  Every feature is visible, so the side view
 removes hidden lines.  The head's underside (its seat on the MHA-PD-18 arm) is
-the one origin: the groove's load wall, the pin's functional station, and the
-tip's apex are dimensioned from it, and the head land runs back from it.  The
-land ahead of the groove, the dome heights and the apex-to-tip overall print
-as references.  The sheet prints decimal inch (the part's ``drawing_unit``);
-the model keeps its millimetre nominals.
+the one origin: the tail's shoulder and the tip's apex are dimensioned from
+it, and the head land runs back from it.  The dome heights and the
+apex-to-tip overall print as references.  The sheet prints decimal inch (the
+part's ``drawing_unit``); the model keeps its millimetre nominals.
 
 Run with SolidWorks open::
 
@@ -74,15 +74,6 @@ from pd_transgear_pin_spec import (
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
     DRAWING_REFERENCE_PRECISION,
-    FRONT_LAND,
-    GROOVE_CORNER_R_MAX,
-    GROOVE_DIA,
-    GROOVE_DIA_BAND,
-    GROOVE_REAR_STATION,
-    GROOVE_STATION,
-    GROOVE_STATION_BAND,
-    GROOVE_WIDTH,
-    GROOVE_WIDTH_BAND,
     HEAD_DIA,
     HEAD_DOME_R,
     HEAD_DOME_SAG,
@@ -90,11 +81,13 @@ from pd_transgear_pin_spec import (
     HEAD_LAND,
     LENGTH,
     OVERALL_LENGTH,
-    RING_NUMBER,
     RUNNING_CLEARANCE,
     RUNNING_MATES,
     SEAT_FILLET_R,
     SURFACE_FINISHES,
+    TAIL_DIA,
+    TAIL_SHOULDER_STATION,
+    TAIL_THREAD,
     TIP_DOME_R,
     TIP_DOME_SAG,
     TIP_STATION,
@@ -116,7 +109,7 @@ PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
 # The side view prints at the sheet scale, so it needs no caption.  3:1 lays
-# the 2.14 in pin 163 mm long and the .020 groove 1.5 mm wide.
+# the 1.97 in pin 150 mm long and the Ø.112 tail 8.5 mm across.
 SHEET_SCALE = (3.0, 1.0)
 VIEW_SCALE = (3, 1)
 _S = SHEET_SCALE[0] / SHEET_SCALE[1]
@@ -139,50 +132,41 @@ def _sheet_y(radius_mm: float) -> float:
 HEAD_APEX_X = _sheet_x(-HEAD_HEIGHT)
 HEAD_BACK_X = _sheet_x(-HEAD_LAND)
 SEAT_X = _sheet_x(0.0)
-GROOVE_REAR_X = _sheet_x(GROOVE_REAR_STATION)
-LOAD_WALL_X = _sheet_x(GROOVE_STATION)
-FRONT_END_X = _sheet_x(GROOVE_STATION + FRONT_LAND)
+SHOULDER_X = _sheet_x(TAIL_SHOULDER_STATION)
 TIP_X = _sheet_x(LENGTH)
 HEAD_TOP_Y = _sheet_y(HEAD_DIA / 2.0)
 SHANK_TOP_Y = _sheet_y(DIA / 2.0)
-GROOVE_MID_X = (GROOVE_REAR_X + LOAD_WALL_X) / 2.0
-SHANK_MID_X = (SEAT_X + GROOVE_REAR_X) / 2.0
+SHANK_MID_X = (SEAT_X + SHOULDER_X) / 2.0
+TAIL_MID_X = (SHOULDER_X + _sheet_x(LENGTH - TIP_DOME_SAG)) / 2.0
 HEAD_LAND_MID_X = (HEAD_BACK_X + SEAT_X) / 2.0
 
-# Axial tiers below the profile: row 1 carries groove station (head seat to
-# load wall), reference front land, and head land; row 2 carries tip apex
-# station from the seat; row 3 carries reference overall length. Groove width
-# sits between row 1 and the profile toward the head (clear of rear-wall and
-# load-wall witnesses), with head-dome height at the same level right of the
-# head. Diameters sit above the profile; seat-root R MAX sits left of the seat.
+# Axial tiers below the profile: row 1 carries the tail's shoulder station
+# (head seat to shoulder) and the head land; row 2 carries the tip apex
+# station from the seat; row 3 carries the reference overall length.  The
+# head-dome height sits right of the head.  Diameters sit above the profile,
+# the shank's and the tail's each over its own length with its two-row
+# callout; seat-root R MAX sits left of the seat.
 _ROW_Y = SIDE_CENTER[1] - 0.036
 SIDE_KEEP = {
-    "GrooveStation": ((SEAT_X + LOAD_WALL_X) / 2.0, _ROW_Y),
-    # Left of the tip apex extension line shared by TipDomeZ and overall.
-    "FrontLand": (TIP_X - 0.008, _ROW_Y),
+    "TailShoulderStation": ((SEAT_X + SHOULDER_X) / 2.0, _ROW_Y),
     "HeadLand": (HEAD_APEX_X + 0.010, _ROW_Y),
-    "GrooveWidth": (GROOVE_MID_X + 0.032, SIDE_CENTER[1] - 0.016),
     "HeadDia": (HEAD_LAND_MID_X, HEAD_TOP_Y + 0.010),
-    # At shank mid-length so the lower arrow clears the groove-width callout
-    # and the two-row callout clears the Ra symbol and head Ø.
+    # At shank mid-length so the two-row callout clears the Ra symbol and
+    # head Ø.
     "ShankDia": (SHANK_MID_X, SHANK_TOP_Y + 0.046),
-    # Above ShankDia's block with shoulder ending left of ShankDia's tolerance.
-    "GrooveDia": (GROOVE_MID_X, SHANK_TOP_Y + 0.072),
+    # Over the tail, its thread callout under the reference Ø, right of the
+    # tip dome's height.
+    "TailDia": (TAIL_MID_X, SHANK_TOP_Y + 0.046),
     "HeadDomeR": (HEAD_APEX_X + 0.012, SIDE_CENTER[1] + 0.006),
     "HeadDomeSagDim": (HEAD_APEX_X + 0.012, SIDE_CENTER[1] - 0.016),
     "TipDomeR": (TIP_X - 0.012, SIDE_CENTER[1] - 0.016),
     "TipDomeSagDim": (TIP_X - 0.012, SIDE_CENTER[1] + 0.016),
-    # Tip apex from the head seat (the pin's faced origin), below the station
-    # callout.
+    # Tip apex from the head seat (the pin's faced origin), below the
+    # shoulder's station.
     "TipDomeZ": ((SEAT_X + TIP_X) / 2.0, _ROW_Y - 0.027),
     # Seat-root R MAX under the shank, 40 mm left of the seat so its shelf
     # stays clear of the seat extension line.
     "SeatRadius": (SEAT_X - 0.040, SIDE_CENTER[1] - 0.016),
-    # The groove's floor corners, R.005 MAX over SEE NOTE 2 (owner audit
-    # 2026-11-29): up and right of the groove, over open sheet between the
-    # groove Ø's block (above) and the shank's outline, left of the shank
-    # Ø's dimension line; its leader runs down-left onto a floor corner.
-    "GrooveCornerR": (GROOVE_MID_X + 0.030, SHANK_TOP_Y + 0.022),
 }
 # Callouts and dome-height REF parentheses are authored on the part
 # (pd_transgear_pin_callouts); the sheet verifies they arrived.
@@ -200,7 +184,7 @@ NOTES_XY = (0.016, 0.070)
 # Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
 # part frame (revolve about +Z; z = 0 is the head underside / seat). Domed ends
 # sit at z = -HEAD_HEIGHT (datum end) and z = LENGTH (far end), overall is REF.
-# Head land, groove load wall, and tip apex station from the seat. The shank
+# Head land, tail shoulder and tip apex station from the seat. The shank
 # prints as REF made-to-fit (note 1); ``dia`` and ``diametral_clearance`` carry
 # spec analysis values (DIA_BAND) because prechips' turned_shaft adapter needs
 # a band to size cuts and diagrams. Each ``span`` is a model-Z extent.
@@ -210,6 +194,9 @@ _SELF = "draw_pd_transgear_pin"
 _KEEP = (_SELF, "SIDE_KEEP")
 _NOTES = ("pd_transgear_pin_callouts", "DRAWING_NOTES")
 _TIP_ROOT = LENGTH - TIP_DOME_SAG
+# #4-40 UNC-2A major diameter limits, ASME B1.1 (draw_mg_wheel_axle and
+# mg_rod_clamp_joint state the same pair): the die-cut tail's band.
+THREAD_MAJOR_2A_IN = (0.1061, 0.1112)
 part_metadata(
     model_sources=(
         "LENGTH",
@@ -219,9 +206,8 @@ part_metadata(
         "HEAD_DOME_R",
         "TIP_DOME_R",
         "DIA",
-        "GROOVE_STATION",
-        "GROOVE_DIA",
-        "GROOVE_WIDTH",
+        "TAIL_DIA",
+        "TAIL_SHOULDER_STATION",
         "SEAT_FILLET_R",
     ),
     precision_sources=("DRAWING_PRECISION_BY_NAME", "DRAWING_REFERENCE_PRECISION"),
@@ -322,15 +308,12 @@ requirement(
 requirement(
     "outer",
     kind="diameter",
-    faces=(
-        CylinderFace(DIA, contains_z_mm=GROOVE_REAR_STATION / 2.0),
-        CylinderFace(DIA, contains_z_mm=(GROOVE_STATION + _TIP_ROOT) / 2.0),
-    ),
+    faces=(CylinderFace(DIA, contains_z_mm=TAIL_SHOULDER_STATION / 2.0),),
     requirements=("dia", "diametral_clearance"),
     fields={
         "axis": ([0.0, 0.0, 1.0], ("DIA",)),
         "at": ([0.0, 0.0, 0.0], ("DIA",)),
-        "span": ([0.0, _TIP_ROOT], ("LENGTH", "TIP_DOME_SAG")),
+        "span": ([0.0, TAIL_SHOULDER_STATION], ("TAIL_SHOULDER_STATION",)),
         "dia": (
             limits(DIA, _ANALYSIS_PLACES, DIA_BAND, unit=UNIT),
             ("DIA", "DIA_BAND", "UNIT", _NOTES),
@@ -349,63 +332,47 @@ requirement(
     },
     precision={"dia": _ANALYSIS_PLACES},
 )
-# The ring groove, with its two floor corners: the ring maker's largest
-# bottom radius, R.005 MAX, on its own model dimension (SIDE_KEEP
-# "GrooveCornerR"), linked to note 2, which names the ring.  The corners are
-# the groove's ``corner_radius_max`` (prechips' turned_shaft reads every
-# ``groove*`` feature as a groove, so they cannot stand alone).
+# The tail (owner ruling 2026-11-30, #3902, design F): turned Ø.112 from the
+# shoulder (SIDE_KEEP "TailShoulderStation", from the seat) to the tip dome
+# and die-cut #4-40 UNC-2A to the shoulder (SIDE_KEEP "TailDia", its
+# reference Ø under the thread).  Its ``dia`` is the class 2A major the die
+# is started on.
 requirement(
-    "groove",
-    kind="groove",
+    "step",
+    kind="diameter",
     faces=(
-        CylinderFace(GROOVE_DIA),
-        PlanarFace((0.0, 0.0, -1.0), -GROOVE_STATION),
-        PlanarFace((0.0, 0.0, 1.0), GROOVE_REAR_STATION),
-        TorusFace(GROOVE_DIA / 2.0 + GROOVE_CORNER_R_MAX, GROOVE_CORNER_R_MAX),
+        CylinderFace(
+            TAIL_DIA, contains_z_mm=(TAIL_SHOULDER_STATION + _TIP_ROOT) / 2.0
+        ),
     ),
-    requirements=("dia", "width", "station", "corner_radius_max"),
+    requirements=("dia", "thread", "station"),
     fields={
-        "axis": ([0.0, 0.0, 1.0], ("GROOVE_DIA",)),
-        "at": ([0.0, 0.0, 0.0], ("GROOVE_DIA",)),
+        "axis": ([0.0, 0.0, 1.0], ("TAIL_DIA",)),
+        "at": ([0.0, 0.0, 0.0], ("TAIL_DIA",)),
         "span": (
-            [GROOVE_REAR_STATION, GROOVE_STATION],
-            ("GROOVE_STATION", "GROOVE_WIDTH"),
+            [TAIL_SHOULDER_STATION, _TIP_ROOT],
+            ("TAIL_SHOULDER_STATION", "LENGTH", "TIP_DOME_SAG"),
         ),
         "dia": (
-            limits(GROOVE_DIA, _P["GrooveDia"], GROOVE_DIA_BAND, unit=UNIT),
-            ("GROOVE_DIA", "GROOVE_DIA_BAND", "UNIT", _KEEP),
+            [round(value * 25.4, 12) for value in THREAD_MAJOR_2A_IN],
+            ((_SELF, "THREAD_MAJOR_2A_IN"),),
         ),
-        "dia_nominal": (GROOVE_DIA, ("GROOVE_DIA",)),
-        "width": (
-            limits(GROOVE_WIDTH, _P["GrooveWidth"], GROOVE_WIDTH_BAND, unit=UNIT),
-            ("GROOVE_WIDTH", "GROOVE_WIDTH_BAND", "UNIT", _KEEP),
-        ),
-        "width_nominal": (GROOVE_WIDTH, ("GROOVE_WIDTH",)),
+        "dia_nominal": (TAIL_DIA, ("TAIL_DIA",)),
+        "thread": (f"{TAIL_THREAD} UNC", ("TAIL_THREAD",)),
+        "thread_end": ("far_end", ("TAIL_THREAD",)),
+        "thread_process": ("die", ("TAIL_THREAD",)),
         "station": (
-            limits(
-                GROOVE_STATION,
-                _P["GrooveStation"],
-                (GROOVE_STATION_BAND, -GROOVE_STATION_BAND),
-                unit=UNIT,
-            ),
-            ("GROOVE_STATION", "GROOVE_STATION_BAND", "UNIT", _KEEP),
+            limits(TAIL_SHOULDER_STATION, _P["TailShoulderStation"], unit=UNIT),
+            ("TAIL_SHOULDER_STATION", "UNIT", _KEEP),
         ),
-        "station_nominal": (GROOVE_STATION, ("GROOVE_STATION",)),
+        "station_nominal": (TAIL_SHOULDER_STATION, ("TAIL_SHOULDER_STATION",)),
         "station_from": ("shoulder", (_KEEP,)),
-        "station_to": ("far_wall", (_KEEP,)),
-        "ring": (RING_NUMBER, ("RING_NUMBER", _NOTES)),
-        "corner_radius_max": (GROOVE_CORNER_R_MAX, ("GROOVE_CORNER_R_MAX", _KEEP)),
         "callout": (
-            callouts.GROOVE_CALLOUT,
-            (("pd_transgear_pin_callouts", "GROOVE_CALLOUT"), _NOTES),
+            callouts.TAIL_CALLOUT,
+            (("pd_transgear_pin_callouts", "TAIL_CALLOUT"),),
         ),
     },
-    precision={
-        "dia": _P["GrooveDia"],
-        "width": _P["GrooveWidth"],
-        "station": _P["GrooveStation"],
-        "corner_radius_max": _P["GrooveCornerR"],
-    },
+    precision={"dia": 4, "station": _P["TailShoulderStation"]},
 )
 requirement(
     "fillet_seat",
@@ -460,22 +427,21 @@ def _assert_part_authored_text(adapter: Any, annotations: list[Any]) -> None:
         )
 
 
-def _dress_root_radii(adapter: Any, annotations: list[Any]) -> None:
-    """The seat root's and the groove corners' R MAX print radial, and each
-    leader stops at its corner: ``ArcExtensionLineOrOppositeSide`` False
-    keeps it from running on through the arc centre (draw_pn_pen_rod's
-    shoulder)."""
-    for name in ("SeatRadius", "GrooveCornerR"):
-        found = [a for a in annotations if dimension_name(adapter, a) == name]
-        if len(found) != 1:
-            raise RuntimeError(f"expected one {name} on the side view, found {len(found)}")
-        annotation = _early_bound(found[0], "IAnnotation")
-        display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
-        if bool(display.Diametric):
-            raise RuntimeError(f"the imported {name} is not radial")
-        display.ArcExtensionLineOrOppositeSide = False
-        if display.ArcExtensionLineOrOppositeSide is not False:
-            raise RuntimeError(f"{name} leader still runs to the opposite side")
+def _dress_seat_radius(adapter: Any, annotations: list[Any]) -> None:
+    """The seat root's R MAX prints radial, and its leader stops at the
+    corner: ``ArcExtensionLineOrOppositeSide`` False keeps it from running
+    on through the arc centre (draw_pn_pen_rod's shoulder)."""
+    name = "SeatRadius"
+    found = [a for a in annotations if dimension_name(adapter, a) == name]
+    if len(found) != 1:
+        raise RuntimeError(f"expected one {name} on the side view, found {len(found)}")
+    annotation = _early_bound(found[0], "IAnnotation")
+    display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
+    if bool(display.Diametric):
+        raise RuntimeError(f"the imported {name} is not radial")
+    display.ArcExtensionLineOrOppositeSide = False
+    if display.ArcExtensionLineOrOppositeSide is not False:
+        raise RuntimeError(f"{name} leader still runs to the opposite side")
 
 
 def _shank_finish_pick(adapter: Any, side: Any) -> tuple[Any, tuple[float, float]]:
@@ -593,7 +559,7 @@ def build(adapter: Any) -> dict[str, str]:
             0: "Transgear Pin Manufacturing Drawing",
             1: "Harmonic Analyzer hobby-machinist book drawing",
             2: "Harmonic Analyzer Project",
-            3: "transgear pin; turned steel; ring groove",
+            3: "transgear pin; turned steel; #4-40 UNC-2A tail",
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
@@ -612,7 +578,7 @@ def build(adapter: Any) -> dict[str, str]:
     )
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
     _assert_part_authored_text(adapter, annotations)
-    _dress_root_radii(adapter, annotations)
+    _dress_seat_radius(adapter, annotations)
     _overall_reference(adapter, side)
 
     add_view_centerline(
