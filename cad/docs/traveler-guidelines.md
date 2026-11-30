@@ -731,8 +731,10 @@ time, but yes I would like a standard when it does matter."
 - **The standard.** The finished reference face against the fixed jaw; a rod
   (or round) at the moving jaw whenever it bears on an unfinished or
   non-parallel face; where parallelism matters, the next side faced with the
-  previous finished side down, tapped down on the parallels. The rod lies on
-  a third stack against the moving jaw, so the stack under the work stays
+  previous finished side down, tapped down on the parallels. The rod is the
+  vise rod, 6 in of the shop's 1/8 in O1 drill rod (plain, never a drill's
+  flutes, and the jaw's width, so a long bar stays clamped along it); it lies
+  on a third stack against the moving jaw, so the stack under the work stays
   under it (pd-platen-bottom-guide Setup 3).
 - **Where it is decided.** A setup that applies the standard names the
   requirement that drives it in one clause in a plan comment, never on the
