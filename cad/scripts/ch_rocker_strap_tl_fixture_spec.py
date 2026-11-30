@@ -180,7 +180,7 @@ WASHER_BORE_NO_GO_TEXT = washer.inch_text(WASHER_BORE_NO_GO, 3)
 BOM_DESCRIPTIONS: dict[str, str] = {
     PLATE: "STRAP SUB-PLATE, FENCE AND END STOP INTEGRAL",
     WASHER: f"SAE WASHER NO. 10, McMASTER-CARR {WASHER_SKU}, SELECTED",
-    CLAMP: f"EDGE CLAMP, MITEE-BITE {CLAMP_SKU}, WITH ITS SCREW",
+    CLAMP: f"EDGE CLAMP, MITEE-BITE {CLAMP_SKU}, WITH ITS SCREW AND O-RING",
     SCREW: f"BUTTON HEAD SCREW {HUB_SCREW_THREAD}, McMASTER-CARR {HUB_SCREW_SKU}",
 }
 # One row per screw: the screw schedule the steps cite. The clamp's screw is
@@ -226,7 +226,8 @@ _STEPS: tuple[str, ...] = (
 _TOP_CHECK = len(_STEPS)
 # The plate's back edge seats on the fixed jaw each time the vise closes, so
 # tapping the plate round cannot square the fence (panel review 2026-11-30):
-# the remedy squares the jaw, then shims behind the plate's high end.
+# the remedy shims between the fixed jaw and the plate's high end (one
+# remedy per step, machinist review 2026-11-30).
 _STEPS += (
     f"IF STEP {_TOP_CHECK} FAILS, A FEELER LEAF BETWEEN THE PARALLELS AND ITEM "
     f"{_P}'S LOW END; REPEAT FROM STEP 2.",
@@ -235,8 +236,8 @@ _STEPS += (
 )
 _CHECK_STEP = len(_STEPS)
 _STEPS += (
-    f"IF STEP {_CHECK_STEP} FAILS, SQUARE THE VISE'S FIXED JAW; STILL OVER, A "
-    f"FEELER LEAF BEHIND ITEM {_P}'S HIGH END. REPEAT FROM STEP 1.",
+    f"IF STEP {_CHECK_STEP} FAILS, A FEELER LEAF BETWEEN THE FIXED JAW AND "
+    f"ITEM {_P}'S HIGH END; REPEAT FROM STEP 1.",
     "SET THE WORK ZERO: X0 ON THE END-STOP FACE, Y0 ON THE FENCE FACE OPPOSITE "
     "THE HUB HOLE, Z0 ON THE PLATE TOP.",
     f"SET EACH ITEM {_C} IN ITS POCKET, CLAMPING EDGE TOWARD THE FENCE, BACK "
