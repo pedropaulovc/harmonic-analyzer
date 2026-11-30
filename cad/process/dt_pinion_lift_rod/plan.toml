@@ -174,6 +174,16 @@ id = "em-eighth"
 name = "1/8 in carbide end mill"
 ref = "endmill-carbide-3fl-1-8"
 
+[[tools]]
+id = "feelers"
+name = "Feeler gauges"
+ref = "feeler-gauges"
+
+[[tools]]
+id = "dead-centre"
+name = "MT3 dead centre"
+ref = "dead-centre-mt3"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
@@ -258,7 +268,7 @@ instruction = "Spindle stopped: clamp the ball turner's 3/8 shank in an AXA No. 
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Set the bit to R{{cad.dome_far_form_radius_in:.4dot}}: lay a 1-2-3 block's ground edge across the inner frame's edges and read the bit's tip from it with the calipers' depth rod: {{process.ball_turner_rule_in:.4dot}} (the radius plus the maker's 3/16 from the frame's end to the pivot). Tighten the bit's set screw."
+instruction = "Set the bit to R{{cad.dome_far_form_radius_in:.4dot}}: lay a 1-2-3 block's ground edge across the inner frame's edges and read the bit's tip from it with the calipers' depth rod: {{process.ball_turner_rule_in:.4dot}} (the radius plus the turner's 3/16 from the frame's end to the pivot). Tighten the bit's set screw."
 
 [[setups.operations]]
 cut_kind = "other"

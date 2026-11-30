@@ -70,7 +70,7 @@ title = "This job"
 rows = [
   ["Finished", "Finished {{cad.broad_face_b_thickness_min_in:.3dot}}–{{cad.broad_face_b_thickness_max_in:.3dot}} thick (face A to face B)."],
   ["To buy", "Setups 1, 4 and 5: the Class ZZ .157 plus and .160 minus pins; Setup 5: the air chamfer tool's steel inserts."],
-  ["Bought, not received", "Setup 2: the 1/2 in carbide end mill and the .2510 reamer; Setup 5: the air chamfer tool."],
+  ["Bought, not received", "Setup 2: the 1/2 in carbide end mill and the .2510 reamer."],
 ]
 
 [cad]
@@ -211,7 +211,7 @@ vise_blank_inset_mm = -20.28
 vise_strap_inset_mm = -57.84
 # dt-pinion-bracket-02-flat's Z0 touch-off: the 1/2 in end mill on face B (as bought) on the
 # blank's centre line near its left end, wholly on the blank; Z set to the
-# micrometer's reading there (Op 20). cam.py checks it.
+# micrometer's reading there (Op 30). cam.py checks it.
 z_touch_x_mm = 10.0
 z_touch_y_mm = -15.875
 # dt-pinion-bracket-02-flat's edge-finder tip depth below the blank's top: below the jaw tops
@@ -294,7 +294,6 @@ status = "to_order"
 id = "air-chamfer"
 name = "Air chamfer tool"
 ref = "air-chamfer-tool"
-status = "not_received"
 [[tools]]
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
@@ -328,9 +327,13 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "File the burr off both ends and the four long edges so the blank seats flat on the parallels. Mark face A (either broad face, left as bought) with marking fluid and an A; keep it free of dings: it is the strap's face A. Mic the thickness at both ends; mark one end L on face B and write its reading beside the L (Setup 2 loads that end at the LEFT and sets Z0 from it)."
+instruction = "File the burr off both ends and the four long edges so the blank seats flat on the parallels. Mark face A (either broad face, left as bought) with marking fluid and an A; keep it free of dings: it is the strap's face A."
 feed = "hand"
-inspection = "Thickness at both ends {{process.blank_z_min_in:.3dot}}–{{process.blank_z_max_in:.3dot}}, micrometers (face B's one level at .360 then takes .010–.020 off it). Outside: stop and tell the owner."
+
+[[setups.operations]]
+instruction = "Mic the thickness at both ends; mark one end L on face B and write its reading beside the L (Setup 2 loads that end at the LEFT and sets Z0 from it)."
+feed = "hand"
+inspection = "Thickness at both ends {{process.blank_z_min_in:.3dot}}–{{process.blank_z_max_in:.3dot}}, micrometers (face B's one level at .360 then takes .010–.020 off it). Outside: measure again; still outside, saw another blank."
 gauge_checks = [
   { gauge = "micrometers", band_mm = ["{{process.blank_z_min_mm}}", "{{process.blank_z_max_mm}}"] },
 ]
@@ -344,7 +347,7 @@ gauge_checks = [
 feed = "hand"
 
 [[setups.operations]]
-instruction = "This sheet accepts a seat its GO pin enters and its NO-GO pin does not: GO reading ≤ seat < NO-GO reading. With the pins at their size limits only {{process.seat_go_pin_max_in:.4dot}}–{{process.seat_nogo_pin_min_in:.4dot}} is sure to pass; a good seat within .0002 of a band limit may be refused (owner ruling 2026-11-23)."
+instruction = "This sheet accepts a seat its GO pin enters and its NO-GO pin does not: GO reading ≤ seat < NO-GO reading. With the pins at their size limits only {{process.seat_go_pin_max_in:.4dot}}–{{process.seat_nogo_pin_min_in:.4dot}} is sure to pass; a good seat within .0002 of a band limit may be refused."
 feed = "hand"
 
 [[setups]]
@@ -353,12 +356,16 @@ title = "Face B, both straps' bores and outlines"
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The 1 in and the 1/2 in parallels of the 4 in long, 1/8 in thick parallel set (LMS 6745) stacked against each jaw (1.5 in), both stacks centred along the jaws (their ends level with each other). The blank lying flat on them along the jaws, face A down, gripped across the bar's two 1-1/4 in edges, centred on the jaws over the stacks, the end marked L at the LEFT: check with the rule that it overhangs the stacks' ends equally, at least {{process.overhang_min_mm:in.3dot}} each end, so the micrometer's .250 anvil reaches under each end for the thickness check. Tap it down onto both stacks while closing the vise. Face B stands {{process.blank_top_mm:in.3dot}} above the stacks, the lower {{process.grip_mm:in.3dot}} of it in the jaws."
+holding = "The 1 in and the 1/2 in parallels of the 4 in long, 1/8 in thick parallel set (LMS 6745) stacked against each jaw (1.5 in), both stacks centred along the jaws, their ends level with each other. The blank flat on them along the jaws, face A down, gripped across the bar's two 1-1/4 in edges, the end marked L at the LEFT. Face B stands {{process.blank_top_mm:in.3dot}} above the stacks, the lower {{process.grip_mm:in.3dot}} of it in the jaws."
 datum = "Program dt-pinion-bracket-02-flat (cam:dt_pinion_bracket). G54: X0 the blank's LEFT end, Y0 the fixed jaw's face, Z0 face A on the stacks' top, set from face B and the blank's thickness; +Y toward the fixed jaw. Pivot bores at X {{process.pivot_1_x_mm:in.3f}} and {{process.pivot_2_x_mm:in.3f}} in, arbor bores at X {{process.arbor_1_x_mm:in.3f}} and {{process.arbor_2_x_mm:in.3f}} in, all on the blank's centre line."
 diagram = { file = "diagrams/flat.svg", alt = "dt-pinion-bracket-02-flat T1, to scale: plan from above, the blank on the stacks between the jaws, the L end at the left, the fixed jaw at the top; the 1/2 end mill on its fourth pass at Y-.5965 travelling −X, with the six pass lanes dashed. Below, a section seen from the right end, the fixed jaw at the right: the end mill's end at Z {{cad.broad_face_b_thickness_mm:in.4dot}}, face B skimmed {{process.face_b_skim_mm:in.3dot}}." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.blank_x_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.blank_top_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.arbor_drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_long_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.blank_x_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.blank_top_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_blank_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.blank_length_max_mm}}"], section_mm = { y = "{{cad.blank_x_mm}}", z = "{{cad.broad_face_b_thickness_mm}}" }, vise_left = "start" }
+
+[[setups.operations]]
+instruction = "Load the blank centred on the stacks: check with the rule that it overhangs the stacks' ends equally, at least {{process.overhang_min_mm:in.3dot}} each end, so the micrometer's .250 anvil reaches under each end for the thickness check. Tap it down onto both stacks while closing the vise."
+feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 X0 the blank's left end, Y0 the fixed jaw's face: edge finder (900 rpm)."
@@ -455,7 +462,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Still clamped, chips cleared and the bores oiled: try the MHA-DT-19 shaft in each pivot bore (the reamed bores' gauge; fit audit F16). It enters and turns by hand in every one: unclamp."
+instruction = "Still clamped, chips cleared and the bores oiled: try the MHA-DT-19 shaft in each pivot bore (the reamed bores' gauge). It enters and turns by hand in every one: unclamp."
 inspection = "MHA-DT-19 enters each pivot bore and turns by hand. Arbor bores 5/16 drilled, bright, no tears or chatter (Ra {{cad.arbor_bore_finish_ra_printed}} µin); the MHA-DT-22 journals are turned to them."
 gauge_checks = "other"
 
@@ -464,7 +471,7 @@ instruction = "The shaft refused: clear the chips and oil. Console M6 T5 (.2510,
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Still refused (a reamer cannot be made to cut larger): stop and tell the owner."
+instruction = "Still refused (a reamer cannot be made to cut larger): that strap is scrap; make another from Setup 1."
 feed = "hand"
 
 [[setups]]
@@ -492,21 +499,21 @@ drilling = "none"
 sizing = "other"
 instruction = "File each bridge's stub back to the arbor end's round, following the milled arc on either side of it; deburr the slot's exit edges on face A and the bores' mouths, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. Keep the seat flank and the far flank free of dings: the far flank seats on the parallels in Setup 4 and the seat flank takes the seat."
 feed = "hand"
-inspection = "Each strap, the filed arbor end's radius {{cad.arbor_end_radius_min_in:.3dot}}–{{cad.arbor_end_radius_max_in:.3dot}}: the calipers' jaw tips closed on the wall between the arbor bore and the end's apex, plus half the bore (.3125). Over: file again. Under: stop and tell the owner."
+inspection = "Each strap, the filed arbor end's radius {{cad.arbor_end_radius_min_in:.3dot}}–{{cad.arbor_end_radius_max_in:.3dot}}: the calipers' jaw tips closed on the wall between the arbor bore and the end's apex, plus half the bore (.3125). Over: file again. Under: measure again; still under, that strap is scrap; make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.arbor_end_radius_band_mm}}" },
 ]
 
 [[setups.operations]]
 instruction = "Each strap: measure the pivot end's radius and write it on the strap's face B to .001 (Setup 4 sets X0 and checks the seat from it)."
-inspection = "Pivot end's radius {{cad.pivot_end_radius_min_in:.3dot}}–{{cad.pivot_end_radius_max_in:.3dot}}: the calipers' jaw tips closed on the wall between the pivot bore and the end's apex, plus half the bore (.2510). Outside: stop and tell the owner."
+inspection = "Pivot end's radius {{cad.pivot_end_radius_min_in:.3dot}}–{{cad.pivot_end_radius_max_in:.3dot}}: the calipers' jaw tips closed on the wall between the pivot bore and the end's apex, plus half the bore (.2510). Outside: measure again; still outside, that strap is scrap; make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.pivot_end_radius_band_mm}}" },
 ]
 
 [[setups.operations]]
 instruction = "Strap 1 only (the program holds it on both): check the bore centres."
-inspection = "Bore centres {{cad.arbor_bore_center_distance_min_in:.3dot}}–{{cad.arbor_bore_center_distance_max_in:.3dot}}: the calipers' inside jaws across both bores, far wall to far wall, less half of each. Outside: stop and tell the owner."
+inspection = "Bore centres {{cad.arbor_bore_center_distance_min_in:.3dot}}–{{cad.arbor_bore_center_distance_max_in:.3dot}}: the calipers' inside jaws across both bores, far wall to far wall, less half of each. Outside: measure again; still outside, both straps are scrap (the program made them alike); check the Setup 2 zeros and make two more from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.arbor_bore_center_distance_band_mm}}" },
 ]
@@ -581,7 +588,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "GO pin refused: clear the chips and gauge again; still refused, the NO-GO pin entering (no cut remedies it), or the depth outside: stop and tell the owner before the second strap."
+instruction = "GO pin refused: clear the chips and gauge again. Still refused, the NO-GO pin entering (no cut remedies it), or the depth outside: that strap is scrap (make another from Setup 1); check the seat drill and Z0 before the second strap."
 feed = "hand"
 
 [[setups.operations]]
@@ -608,18 +615,19 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Inspect each strap: the seat's station from face A."
-inspection = "Seat station {{cad.follower_seat_station_min_in:.3dot}}–{{cad.follower_seat_station_max_in:.3dot}} from face A: the calipers' jaw tips closed on the wall between face A and the seat on the seat flank, plus half the GO pin's written reading. Out: stop and tell the owner."
+inspection = "Seat station {{cad.follower_seat_station_min_in:.3dot}}–{{cad.follower_seat_station_max_in:.3dot}} from face A: the calipers' jaw tips closed on the wall between face A and the seat on the seat flank, plus half the GO pin's written reading. Out: measure again; still out, that strap is scrap; make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.follower_seat_station_band_mm}}" },
 ]
 
 [[setups.operations]]
 instruction = "Each strap: check the seat's height from the pivot bore's axis."
-inspection = "The seat's height {{cad.follower_seat_height_min_in:.3dot}}–{{cad.follower_seat_height_max_in:.3dot}}, the drawing's {{cad.follower_seat_height_in:.3dot}} from the pivot bore's axis: the calipers' outside jaws from the pivot end's apex to the far side of the .157 GO pin standing in the seat, less half its written reading and the pivot end's radius written on face B. Out: stop and tell the owner."
+inspection = "The seat's height {{cad.follower_seat_height_min_in:.3dot}}–{{cad.follower_seat_height_max_in:.3dot}}, the drawing's {{cad.follower_seat_height_in:.3dot}} from the pivot bore's axis: the calipers' outside jaws from the pivot end's apex to the far side of the .157 GO pin standing in the seat, less half its written reading and the pivot end's radius written on face B. Out: measure again; still out, that strap is scrap; make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.follower_seat_height_band_mm}}" },
 ]
 
+# The cross hole is match-drilled at assembly (owner ruling 2026-11-21).
 [[setups.operations]]
-instruction = "Wipe every face and bore with a film of ISO VG 32 machine oil (finish: {{cad.finish}}). Bag the two straps together, tagged {{cad.drawing_number}} NO CROSS HOLE: the drawing's 1/16 cross hole is match-drilled through each strap and the MHA-DT-19 shaft together at assembly, MHA-DT-00 STEP 16 (owner ruling 2026-11-21); this traveler does not drill it."
+instruction = "Wipe every face and bore with a film of ISO VG 32 machine oil (finish: {{cad.finish}}). Bag the two straps together, tagged {{cad.drawing_number}} NO CROSS HOLE: the drawing's 1/16 cross hole is match-drilled through each strap and the MHA-DT-19 shaft together at assembly, MHA-DT-00 STEP 16; this traveler does not drill it."
 feed = "hand"

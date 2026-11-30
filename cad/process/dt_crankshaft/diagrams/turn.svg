@@ -33,5 +33,5 @@
   <line class="leader" x1="110" y1="284" x2="161.68" y2="223.8"/>
   <circle class="leader-dot" cx="161.68" cy="223.8" r="2"/>
   <text class="label" x="20" y="296">part-off line: blade face</text>
-  <text class="label" x="20" y="312">at Z-{{process.part_z_in:.3dot}} (Op 290)</text>
+  <text class="label" x="20" y="312">at Z-{{process.part_z_in:.3dot}} (Op 300)</text>
 </svg>

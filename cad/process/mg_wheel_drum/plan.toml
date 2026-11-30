@@ -30,7 +30,7 @@ title = "Magnifying Wheel Drum"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "C36000 free-machining brass round bar, 7/8 in"
-stock = "Lot: {{process.quantity:d}} drum. Ø{{process.stock_dia_in:.3dot}} bar, on hand (a {{process.bar_length_in:g}} in piece); the drum takes {{cad.pitch_in:.2dot}} in of it."
+stock = "Lot: {{process.quantity:d}} drum. Ø{{process.stock_dia_in:.3dot}} bar (a {{process.bar_length_in:g}} in piece); the drum takes {{cad.pitch_in:.2dot}} in of it."
 shop = "../shop"
 stock_refs = ["c360-round-7-8"]
 material_key = "lathe-c360"
@@ -243,19 +243,21 @@ diagram = { file = "diagrams/inspect.svg", alt = "The finished drum: its {{cad.l
 vise_hold = "other"
 beam = "other"
 
+# Drawn {{cad.chamfer_bore_leg_min_in}} MIN: it clears MHA-MG-05's spigot root;
+# the title block's chamfer max caps it.
 [[setups.operations]]
 speed_kind = "other"
 tool = "hand-countersink"
 drilling = "none"
 sizing = "other"
-instruction = "Chamfer both bore mouths by hand, {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45° (drawn {{cad.chamfer_bore_leg_min_in:.3dot}} MIN: it clears MHA-MG-05's spigot root; the title block's chamfer {{cad.chamfer_bore_leg_max_in:.3dot}} max caps it): the drum on a face on the bench, the RD16.5 RotoDrive countersink (deburring set) square in the bore, a few light turns clockwise with even pressure; blow out and check. Repeat in light turns until in band, then turn the drum over and chamfer the other mouth the same way."
+instruction = "Chamfer both bore mouths by hand, {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45°: the drum on a face on the bench, the RD16.5 RotoDrive countersink (deburring set) square in the bore, a few light turns clockwise with even pressure; blow out and check. Repeat until in band, then turn the drum over and do the other mouth the same way."
 feed = "hand"
 inspection = "Each mouth {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45°: the calipers' inside jaws read the bore just inside the mouth, then the mouth's rim at the face; the rim reads twice the leg over the bore."
 gauge_checks = "other"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "A rim under twice the least leg over the bore: more light turns, then check again. Over twice the greatest: stop and tell the owner." },
+  { kind = "stop", text = "A rim under twice the least leg over the bore: more light turns, then check again. Over twice the greatest: scrap the drum and make another from Setup 1." },
 ]
 feed = "hand"
 

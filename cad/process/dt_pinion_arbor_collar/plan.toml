@@ -34,7 +34,7 @@ title = "Pinion Arbor Retention Collar"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "1018 cold-finished steel, 5/8 in round (drawing: {{cad.material_name}})"
-stock = "Qty {{process.quantity:g}}. {{process.bar_dia_in:fraction}} in round bar on hand: one blank {{process.blank_length_in:.2f}} in long, and a 1 in offcut for the mill setup's spacer."
+stock = "Qty {{process.quantity:g}}. {{process.bar_dia_in:fraction}} in round bar: one blank {{process.blank_length_in:.2f}} in long, and a 1 in offcut for the mill setup's spacer."
 shop = "../shop"
 stock_refs = ["1018-round-5-8"]
 material_key = "lathe-1018-cold-finished"
@@ -209,6 +209,11 @@ id = "lathe-file"
 name = "Smooth file"
 ref = "jig-files"
 
+[[tools]]
+id = "feelers"
+name = "Feeler gauges"
+ref = "feeler-gauges"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
@@ -364,8 +369,13 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the blank's 5/8 end, the turned end out, {{process.part_off_stickout_mm:in.2f}} in out of the jaw fronts (the turned shoulder .15 in out of them)."
 datum = "DRO Z set on face F (Op 20's datum end) through the blade, as Op 140 says: the collar is parted .66 from it."
-diagram = { file = "diagrams/part-off.svg", alt = "Op 140, to scale: the blank back in the 3-jaw, the turned end out; the P1 blade parts the collar off {{cad.far_end_length_in:.2dot}} from face F." }
+diagram = { file = "diagrams/part-off.svg", alt = "Op 150, to scale: the blank back in the 3-jaw, the turned end out; the P1 blade parts the collar off {{cad.far_end_length_in:.2dot}} from face F." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.part_off_stickout_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face."
+feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -373,7 +383,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.far_end_length_in:.3dot}}, steady hand feed, cutting oil; the blade breaks into the bore, so no pip is left. Hands clear: let the collar fall; pick it up from the bed or the chip tray only after the spindle has stopped."
+instruction = "Part off with that face at Z-{{cad.far_end_length_in:.3dot}}, steady hand feed, cutting oil; the blade breaks into the bore, so no pip is left. Hands clear: let the collar fall; pick it up from the bed or the chip tray only after the spindle has stopped."
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
@@ -397,13 +407,13 @@ instruction = "File the parting burr off the parted face flat on the smooth file
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Length: calipers across face F and the parted face. Bore: the telescoping gauge at both ends, read on the micrometers. Pin hole: an MHA-DT-VN-63 pin, tried by hand at each end, does not enter (it must be driven at assembly; fit audit F15). Station: the 1/16 drill's shank through the hole, calipers from face F to the shank's far side, {{process.station_far_side_min_in:.4dot}}–{{process.station_far_side_max_in:.4dot}} for a {{process.shank_in:.4dot}} shank (the station plus half the shank; a smaller shank reads half its shortfall less)."
+instruction = "Length: calipers across face F and the parted face. Bore: the telescoping gauge at both ends, read on the micrometers. Pin hole: an MHA-DT-VN-63 pin, tried by hand at each end, does not enter (it must be driven at assembly). Station: the 1/16 drill's shank through the hole, calipers from face F to the shank's far side, {{process.station_far_side_min_in:.4dot}}–{{process.station_far_side_max_in:.4dot}} for a {{process.shank_in:.4dot}} shank (the station plus half the shank; a smaller shank reads half its shortfall less)."
 inspection = "Length {{cad.far_end_length_min_in:.2dot}}–{{cad.far_end_length_max_in:.2dot}}; bore Ø{{process.bore_print_min_in:.3dot}}–{{process.bore_print_max_in:.3dot}}; MHA-DT-VN-63 does not enter the pin hole by hand; pin hole {{cad.pin_hole_station_min_in:.2dot}}–{{cad.pin_hole_station_max_in:.2dot}} from face F."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.far_end_length_band_mm}}" }, { gauge = "telescoping-gauges-starrett-s579gz", band_mm = ["{{process.bore_print_min_mm}}", "{{process.bore_print_max_mm}}"] }, { gauge = "calipers", band_mm = "{{cad.pin_hole_station_band_mm}}" }]
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Out of any limit in Op 160: scrap the collar and make another from Setup 1. Over-long only: face the parted end on the lathe (3-jaw over a brass shim wrap, face F in) into the band, break the re-faced end's outer edge and bore mouth again as in Op 150, then read Op 160 again."
+instruction = "Out of any limit in Op 170: scrap the collar and make another from Setup 1. Over-long only: face the parted end on the lathe (3-jaw over a brass shim wrap, face F in) into the band, break the re-faced end's outer edge and bore mouth again as in Op 160, then read Op 170 again."
 feed = "hand"
 
 [[setups.operations]]

@@ -44,7 +44,7 @@
 title = "Magnifying clamp"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "Brass hex, 1/2 in across flats (alloy not on record; a piece at least 1.25 in long is on hand, owner 2026-11-17)"
+material = "Brass hex, 1/2 in across flats (alloy not on record; a piece at least 1.25 in long)"
 stock = "{{process.blank_af_in:.3dot}} in hex bar; {{process.quantity:d}} × {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in length."
 shop = "../shop"
 stock_refs = ["c360-hex-1-2"]
@@ -60,7 +60,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.block_height_min_in:.3dot}}–{{cad.block_height_max_in:.3dot}} long."],
-  ["Finish", "Brass black, the last setup, once the Brass Black is bought (owner 2026-11-17): machined now, blackened later; until then the clamp is tagged AWAITING BRASS BLACK."],
+  ["Finish", "Brass black, the last setup, once the Brass Black is bought: machined now, blackened later; until then the clamp is tagged AWAITING BRASS BLACK."],
   ["To buy", "Setup 3: the pin gauges; Setup 6: Birchwood Casey Brass Black, Cleaner-Degreaser and Barricade oil."],
   ["Bought, not received", "Setups 2 and 4: the spring tap guide; Setups 2–4: the 1/2 in carbide end mill."],
 ]
@@ -212,6 +212,32 @@ name = "Pin gauges (Class ZZ set)"
 ref = "pin-gauges"
 status = "to_order"
 
+[[tools]]
+id = "deburr"
+name = "Deburring set"
+ref = "deburring-set"
+
+[[tools]]
+id = "feelers"
+name = "Feeler gauges"
+ref = "feeler-gauges"
+
+[[tools]]
+id = "sanding-roll"
+name = "220 sanding roll"
+ref = "sanding-roll-220"
+
+[[tools]]
+id = "oil"
+name = "Barricade oil"
+ref = "barricade-birchwood-casey"
+status = "to_order"
+
+[[tools]]
+id = "square"
+name = "Combination square"
+ref = "combination-square-starrett-c11h-12"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
@@ -227,9 +253,13 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Caliper the piece on hand. {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long: use it as it is. Longer: saw it to that length, the hex lying on a flat in the saw's vise. Shorter than {{process.blank_length_min_in:.2f}}: stop, it is too short. File the burr off both ends and the corners so it seats flat on the parallels; mark one flat A with the blue marking fluid; mic across flat A and its opposite and write the reading down: Setups 2–4 grip that pair, flat A to the fixed jaw, and set Y0 from it."
+instruction = "Caliper the piece. {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long: use it as it is. Longer: saw it to that length, the hex lying on a flat in the saw's vise. Shorter than {{process.blank_length_min_in:.2f}}: it is too short; use another piece."
 feed = "hand"
-inspection = "Blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long; across flat A {{process.blank_af_min_in:.3dot}}–{{process.blank_af_max_in:.3dot}}. Outside either: stop, every program assumes this blank."
+
+[[setups.operations]]
+instruction = "File the burr off both ends and the corners so it seats flat on the parallels; mark one flat A with the blue marking fluid; mic across flat A and its opposite and write the reading down: Setups 2–4 grip that pair, flat A to the fixed jaw, and set Y0 from it."
+feed = "hand"
+inspection = "Blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long; across flat A {{process.blank_af_min_in:.3dot}}–{{process.blank_af_max_in:.3dot}}. Outside either: use another piece; every program assumes this blank."
 gauge_checks = [
   { gauge = "calipers", band_mm = ["{{cad.blank_length_min_mm}}", "{{cad.blank_length_max_mm}}"] },
   { gauge = "micrometers", band_mm = [12.573, 12.827] },
@@ -338,7 +368,7 @@ title = "Cross bore through the corners"
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Same two 1 in parallels against the jaws ({{cad.cross_parallel_gap_mm:in.3dot}} gap between them), slid LEFT so their RIGHT ends reach only {{process.cross_parallel_end_mm:in.3dot}} in under the clamp from its bottom end, the rest of them out to the left. The clamp lies along the jaws, a corner straight UP and one DOWN, the faced bottom end to the LEFT: its two lower diagonal flats rest on the parallels' inner top edges (the lower corner {{cad.cross_corner_drop_mm:in.3dot}} below their tops, between them), gripped on the two vertical flats ({{cad.flat_width_mm:in.3dot}} tall), flat A to the fixed jaw. Under the bore nothing but air: the parallels stop {{cad.cross_parallel_clear_mm:in.3dot}} short of the drill. Tap it down onto both edges while closing the vise; the top corner level by eye along the jaws. The jaw tops stand above the clamp: mg-magnifying-clamp-03-cross-bore moves between holes above them."
+holding = "Same two 1 in parallels against the jaws ({{cad.cross_parallel_gap_mm:in.3dot}} gap between them), slid LEFT so their RIGHT ends reach only {{process.cross_parallel_end_mm:in.3dot}} in under the clamp from its bottom end; under the bore nothing but air (they stop {{cad.cross_parallel_clear_mm:in.3dot}} short of the drill). The clamp along the jaws, a corner straight UP and one DOWN, the faced bottom end to the LEFT, flat A to the fixed jaw: its two lower diagonal flats on the parallels' inner top edges (the lower corner {{cad.cross_corner_drop_mm:in.3dot}} below their tops), gripped on the two vertical flats ({{cad.flat_width_mm:in.3dot}} tall)."
 datum = "Program mg-magnifying-clamp-03-cross-bore. G54: X0 the faced bottom end, +X toward the top end; Y0 the hex axis, +Y toward the fixed jaw; Z0 the top corner."
 diagram = { file = "diagrams/cross.svg", alt = "The clamp lying along the jaws, corner up, its lower diagonal flats on the parallels' inner edges at the bottom end; the centre drill spots the top corner and the F drill drills through both corners {{cad.bore_height_in:.2dot}} from the bottom end, into air below." }
 envelope = { x_span_mm = ["{{cad.block_height_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.af_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.cross_top_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.cross_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_f_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
@@ -347,6 +377,10 @@ beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.block_height_mm}}"],
 
 [[setups.operations]]
 instruction = "Bore gauges, before the setup: mic the F drill's shank, .2570–.2575 makes it the GO; mic the G drill's shank, .2600–.2610 makes it the NO-GO (each sits inside the band, as fixed gauges do; no pin gauges are owned). F under .2570: no GO; write BORE MIN NOT GAUGED on a tag on the clamp now, and gauge with the NO-GO only."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "Tap the clamp down onto both edges while closing the vise; the top corner level by eye along the jaws. The jaw tops stand above the clamp: mg-magnifying-clamp-03-cross-bore moves between holes above them."
 feed = "hand"
 
 [[setups.operations]]
@@ -522,15 +556,15 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand: all to buy, none on record (the chemical-resistant gloves, apron and goggles are on hand). Until then the clamp stays bare, tagged AWAITING BRASS BLACK."
+instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand: all to buy, none on record. Until then the clamp stays bare, tagged AWAITING BRASS BLACK."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Chemical-resistant gloves, apron and goggles on (the label: severe skin burns and eye damage; P280: protective gloves, protective clothing, eye and face protection). Clean the clamp with the Cleaner-Degreaser."
+instruction = "Gloves, apron and goggles on. Clean the clamp with the Cleaner-Degreaser."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Scuff the outside faces lightly with the 220 sanding roll for soft metals (the maker: 00 steel wool or abrasive paper). Not in the bore or the tapped holes."
+instruction = "Scuff the outside faces lightly with the 220 sanding roll for soft metals. Not in the bore or the tapped holes."
 feed = "hand"
 
 [[setups.operations]]
@@ -538,17 +572,17 @@ instruction = "Degrease again with the Cleaner-Degreaser and rinse with clear wa
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Swab or brush the Brass Black on every surface, into the bore and the tapped holes; let it act about one minute (the maker's time). Rinse in cold water; pat dry."
+instruction = "Swab or brush the Brass Black on every surface, into the bore and the tapped holes; let it act about one minute. Rinse in cold water; pat dry. One coat only."
+feed = "hand"
+
+# One coat is this traveler's finish: the maker's darker repeat needs 0000
+# steel wool, not on record. The maker scuffs with 00 steel wool or abrasive
+# paper (the 220 sanding roll stands in) and ends with Barricade oil wiped on
+# and off.
+[[setups.operations]]
+instruction = "Wipe on Barricade oil; leave it overnight, then wipe off the excess."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "One coat is this traveler's finish: the maker's darker repeat needs 0000 steel wool, not on record. Solution and rinse waste to local rules, not down the drain (label: very toxic to aquatic life)."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "Wipe on Barricade oil; leave it overnight, then wipe off the excess (the maker's step)."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "Fits after blackening: a 4-40 screw runs into each tapped hole by hand; if the MHA-MG-03 lever is at hand, its 1/4 in body still slides through the bore. Tight: stop and tell the owner; do not re-tap or ream."
+instruction = "Fits after blackening: a 4-40 screw runs into each tapped hole by hand; if the MHA-MG-03 lever is at hand, its 1/4 in body still slides through the bore. Tight: wipe the hole out with the Cleaner-Degreaser and try again; still tight, do not re-tap or ream: the clamp is scrap; note it in the logbook and make another."
 feed = "hand"

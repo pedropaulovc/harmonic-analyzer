@@ -77,8 +77,10 @@ def test_the_bush_is_cut_from_the_brass_bar_on_hand(stem: str) -> None:
     assert STOCK[BUSH_STOCK]["status"] == "on_hand"
     assert STOCK[BUSH_STOCK]["dia_in"] == [plan["parameters"]["bush_dia_in"]]
     if stem in BOUGHT:
+        # The bar's ownership is the inventory's (asserted above); the sheet
+        # prints no "on hand" (owner 2026-11-29: no printed provenance).
         assert "stock_refs" not in plan
-        assert "C360 brass bar on hand" in plan["stock"]
+        assert "C360 brass bar." in plan["stock"]
     else:
         assert BUSH_STOCK in plan["stock_refs"]
 

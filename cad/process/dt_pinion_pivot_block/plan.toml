@@ -76,7 +76,7 @@ rows = [
   ["Finished", "Finished {{cad.east_end_width_min_in:.3dot}}–{{cad.east_end_width_max_in:.3dot}} wide (west end W to east end E), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (bottom face B to the top), {{cad.front_face_depth_min_in:.3dot}}–{{cad.front_face_depth_max_in:.3dot}} deep (back face K, left as bought, to the front face)."],
   ["Marks", "K the back face, E the east bar edge (later the east end), B the bottom face; keep them readable until Setup 7."],
   ["To buy", "Setup 7: the air chamfer tool's steel inserts; Setup 8: #0 steel wool, alcohol and cotton swabs."],
-  ["Bought, not received", "Setups 2–6: the 1/2 in carbide end mill; Setup 6: the .2510 reamer; Setup 7: the Class ZZ minus pin-gauge set and the air chamfer tool."],
+  ["Bought, not received", "Setups 2–6: the 1/2 in carbide end mill; Setup 6: the .2510 reamer; Setup 7: the Class ZZ minus pin-gauge set."],
 ]
 
 [cad]
@@ -253,12 +253,16 @@ status = "not_received"
 id = "air-chamfer"
 name = "Air chamfer tool"
 ref = "air-chamfer-tool"
-status = "not_received"
 [[tools]]
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
 status = "to_order"
+
+[[tools]]
+id = "sanding-roll"
+name = "220 sanding roll"
+ref = "sanding-roll-220"
 
 [[setups]]
 machine_kind = "other"
@@ -271,7 +275,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Mike the bar before sawing: width (the 2-1/4) {{process.blank_width_min_in:.3dot}}–{{process.blank_width_max_in:.3dot}} and thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}} where the blanks come from. Outside either: stop and tell the owner (the programs are proved for these)."
+instruction = "Mike the bar before sawing: width (the 2-1/4) {{process.blank_width_min_in:.3dot}}–{{process.blank_width_max_in:.3dot}} and thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}} where the blanks come from. Outside either: do not saw there; take the blanks from a stretch of bar inside both (the programs are proved for these)."
 inspection = "Bar width {{process.blank_width_min_in:.3dot}}–{{process.blank_width_max_in:.3dot}} and thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}, micrometers."
 gauge_checks = [
   { gauge = "micrometers", band_mm = ["{{process.blank_width_min_mm}}", "{{process.blank_width_max_mm}}"] },
@@ -378,7 +382,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A sawn patch left on the top: stop and tell the owner (the blank was too short)."
+instruction = "A sawn patch left on the top: the blank was too short; the block is scrap: make another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]
@@ -449,7 +453,7 @@ inspection = "Still clamped: no bar-edge patch left on the faced end, by eye."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "A patch of E left: stop and tell the owner (the hold-downs count from it)."
+instruction = "A patch of E left: the block is scrap (the hold-downs count from the faced end; a deeper skim moves them): make another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]
@@ -502,7 +506,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Every block: unclamp, file the burr off W's four edges with the smooth file (W goes against the fixed jaw in Setup 6), then check both hold-downs' stations from W before going on."
-inspection = "West hold-down {{cad.west_hold_down_x_from_west_min_in:.3dot}}–{{cad.west_hold_down_x_from_west_max_in:.3dot}} and east {{cad.east_hold_down_x_from_west_min_in:.3dot}}–{{cad.east_hold_down_x_from_west_max_in:.3dot}} from W, on the top: the calipers from W over the #9 drill's shank in the hole, less half the shank's miked Ø. Outside: stop and tell the owner."
+inspection = "West hold-down {{cad.west_hold_down_x_from_west_min_in:.3dot}}–{{cad.west_hold_down_x_from_west_max_in:.3dot}} and east {{cad.east_hold_down_x_from_west_min_in:.3dot}}–{{cad.east_hold_down_x_from_west_max_in:.3dot}} from W, on the top: the calipers from W over the #9 drill's shank in the hole, less half the shank's miked Ø. Outside: measure again; still outside, the block is scrap: make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.west_hold_down_x_from_west_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.east_hold_down_x_from_west_band_mm}}" },
@@ -523,7 +527,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.east_end_width_mm}}", 
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.top_face_height_mm}}"], clamp_mm = [0, "{{cad.top_face_height_mm}}"], section_mm = { y = "{{cad.east_end_width_mm}}", z = "{{process.front_top_max_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Start only with the .2510 reamer in hand and an MHA-DT-19 pinion pivot shaft beside the mill: the shaft is the pivot bore's gauge (fit audit F25)."
+instruction = "Start only with the .2510 reamer in hand and an MHA-DT-19 pinion pivot shaft beside the mill: the shaft is the pivot bore's gauge."
 feed = "hand"
 
 [[setups.operations]]
@@ -628,7 +632,7 @@ gauge_checks = "other"
 feed = "hand"
 
 [[setups.operations]]
-instruction = "The shaft still refused after the re-ream (a reamer cannot be made to cut larger): the block is scrap; stop and tell the owner before reaming the other block."
+instruction = "The shaft still refused after the re-ream (a reamer cannot be made to cut larger): the block is scrap: make another from Setup 1. Mike the reamer before reaming the other block."
 feed = "hand"
 
 [[setups]]
@@ -651,7 +655,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Bore positions, one bore at a time, a pin from the pin-gauge set in the bore: the .250 in the pivot bore, the .257 in the lift bore, each miked first (P). Each reading the calipers' outside jaws from the face to the far side of the pin, less P/2. Pivot bore from W and from B; lift bore from W."
-inspection = "Pivot bore from W {{cad.pivot_bore_x_from_west_min_in:.3dot}}–{{cad.pivot_bore_x_from_west_max_in:.3dot}} and from B {{cad.pivot_bore_height_min_in:.3dot}}–{{cad.pivot_bore_height_max_in:.3dot}}. Spacing along the width, the pivot bore's reading from W less the lift bore's: {{cad.lift_bore_spacing_min_in:.3dot}}–{{cad.lift_bore_spacing_max_in:.3dot}}. The pivot bore as left by the reamer, the lift bore by the F drill (the drawing's Ra): no tears or chatter marks. Outside any: stop and tell the owner."
+inspection = "Pivot bore from W {{cad.pivot_bore_x_from_west_min_in:.3dot}}–{{cad.pivot_bore_x_from_west_max_in:.3dot}} and from B {{cad.pivot_bore_height_min_in:.3dot}}–{{cad.pivot_bore_height_max_in:.3dot}}. Spacing along the width, the pivot bore's reading from W less the lift bore's: {{cad.lift_bore_spacing_min_in:.3dot}}–{{cad.lift_bore_spacing_max_in:.3dot}}. The pivot bore as left by the reamer, the lift bore by the F drill (the drawing's Ra): no tears or chatter marks. Outside any: measure again; still outside, the block is scrap: make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.pivot_bore_x_from_west_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.pivot_bore_height_band_mm}}" },
@@ -661,18 +665,18 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Rise of the lift bore over the pivot bore: the block on B on the surface plate, the height gauge on top of each bore's pin in turn, less half that pin's reading; the lift bore's reading less the pivot bore's."
-inspection = "Rise {{cad.lift_bore_rise_min_in:.3dot}}–{{cad.lift_bore_rise_max_in:.3dot}}. Outside: stop and tell the owner."
+inspection = "Rise {{cad.lift_bore_rise_min_in:.3dot}}–{{cad.lift_bore_rise_max_in:.3dot}}. Outside: measure again; still outside, the block is scrap: make another from Setup 1."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.lift_bore_rise_band_mm}}" }]
 feed = "hand"
 
 [[setups.operations]]
 instruction = "Every block: hold-downs from the front face, on the top; the #9 drill's shank (miked) in each hole as the pin, the calipers from the front face over the shank, less half its Ø."
-inspection = "Each hold-down {{cad.west_hold_down_z_from_front_min_in:.3dot}}–{{cad.west_hold_down_z_from_front_max_in:.3dot}} from the front face. Outside: stop and tell the owner."
+inspection = "Each hold-down {{cad.west_hold_down_z_from_front_min_in:.3dot}}–{{cad.west_hold_down_z_from_front_max_in:.3dot}} from the front face. Outside: measure again; still outside, the block is scrap: make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.west_hold_down_z_from_front_band_mm}}" }]
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Fit, if the MHA-DT-17 pinion lift rod is at hand: it slides and turns freely in the lift bore. Tight: stop and tell the owner."
+instruction = "Fit, if the MHA-DT-17 pinion lift rod is at hand: it slides and turns freely in the lift bore. Tight: mike the rod and gauge the bore with the .257 pin; the one outside its drawing is scrap: make it again."
 feed = "hand"
 
 [[setups.operations]]
@@ -690,31 +694,31 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brownells Oxpho-Blue (on hand; owner ruling 2026-11-28: accepted as the drawing's black oxide), by its maker's sheet 076-200-546, \"To Re-Blue Entire Gun\", as below. Before the first real part, do this whole setup once on a 1018 offcut."
+instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Chemical-resistant gloves, apron and goggles on (the maker's sheet 076-200-546: \"Wear rubber gloves, apron and goggles\"; phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the block clean with alcohol to take off the oil. Hold it by its edges from here on."
+instruction = "Gloves, apron and goggles on. Wipe the block clean with alcohol to take off the oil. Hold it by its edges from here on."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Brighten the outside faces lightly with the 220 sanding roll (the maker's step 1: brighten with abrasive), keeping the faces flat. Not in the bores or the holes. Wipe it with alcohol again."
+instruction = "Brighten the outside faces lightly with the 220 sanding roll, keeping the faces flat. Not in the bores or the holes. Wipe it with alcohol again."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover every surface, dipping at each pass, into both bores and both hold-down holes. A spot that will not darken: #0 steel wool, then the solution again (the maker's step 2)."
+instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover every surface, dipping at each pass, into both bores and both hold-down holes. A spot that will not darken: #0 steel wool, then the solution again."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Let it work 60 seconds without drying, then wipe the block nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool and blow the strands out of the bores and holes (the maker's steps 3 and 4)."
+instruction = "Let it work 60 seconds without drying, then wipe the block nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool and blow the strands out of the bores and holes."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until the block is an even blue-black (the maker's steps 5 to 7)."
+instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until the block is an even blue-black."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "Seal: wipe on the stone lubricant, leave it a few minutes, wipe off the excess."
 feed = "hand"
-inspection = "An even blue-black all over, no bare spot and no coating wiping off. Fits after blackening: MHA-DT-19 still enters the pivot bore and turns by hand. Tight: stop and tell the owner; do not re-ream."
+inspection = "An even blue-black all over, no bare spot and no coating wiping off. Fits after blackening: MHA-DT-19 still enters the pivot bore and turns by hand. Tight: wipe the bore clean and try again; still tight, do not re-ream: the block is scrap; note it in the logbook and make another."
 gauge_checks = "other"

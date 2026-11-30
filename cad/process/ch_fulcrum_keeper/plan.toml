@@ -73,7 +73,7 @@ rows = [
   ["Finished", "{{cad.far_side_width_min_in:.3dot}}–{{cad.far_side_width_max_in:.3dot}} wide (F to N), {{cad.foot_tip_length_min_in:.3dot}}–{{cad.foot_tip_length_max_in:.3dot}} long (I to the foot tip); the lug {{cad.lug_outer_face_thickness_min_in:.3dot}}–{{cad.lug_outer_face_thickness_max_in:.3dot}} thick (I to its outer face O), the foot {{cad.foot_top_height_min_in:.3dot}}–{{cad.foot_top_height_max_in:.3dot}} high (the seat to the foot top)."],
   ["Zeros", "Each blank gets its own zeros (no vise stop): in every mill setup, repeat the edge-finder and Z touch-off ops for each blank clamped, before its run."],
   ["To buy", "Setup 8: the air chamfer tool's steel inserts; Setup 9: #0 steel wool, alcohol and cotton swabs."],
-  ["Bought, not received", "Setups 2–7: the 1/2 in carbide end mill; Setup 7: the spring tap guide; Setup 8: the air chamfer tool."],
+  ["Bought, not received", "Setups 2–7: the 1/2 in carbide end mill; Setup 7: the spring tap guide."],
 ]
 
 [cad]
@@ -319,12 +319,27 @@ ref = "jig-files"
 id = "air-chamfer"
 name = "Air chamfer tool"
 ref = "air-chamfer-tool"
-status = "not_received"
 [[tools]]
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
 status = "to_order"
+[[tools]]
+id = "deburr"
+name = "Deburring scraper set"
+ref = "deburring-set"
+[[tools]]
+id = "feelers"
+name = "Feeler gauges"
+ref = "feeler-gauges"
+[[tools]]
+id = "sanding-roll"
+name = "220 sanding roll"
+ref = "sanding-roll-220"
+[[tools]]
+id = "square"
+name = "12 in combination square"
+ref = "combination-square-starrett-c11h-12"
 
 [[setups]]
 machine_kind = "other"
@@ -526,7 +541,7 @@ feed = "hand"
 # is listened to.
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "First blank only: these crown cuts at 2650 rpm have not been chatter-tested on this end mill (owner's test list #3427): the finish pass {{process.arch_depth_mm:in.3dot}} deep × {{process.arch_finish_stock_mm:in.3dot}} wide, the rough levels {{process.arch_rough_level_mm:in.3dot}} deep × up to {{process.arch_rough_woc_mm:in.3dot}} wide. Listen through the crown; on chatter, feed hold, stop the spindle and tell the owner." },
+  { kind = "stop", text = "First blank only: these crown cuts at 2650 rpm have not been chatter-tested on this end mill: the finish pass {{process.arch_depth_mm:in.3dot}} deep × {{process.arch_finish_stock_mm:in.3dot}} wide, the rough levels {{process.arch_rough_level_mm:in.3dot}} deep × up to {{process.arch_rough_woc_mm:in.3dot}} wide. Listen through the crown. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start and note the cut and rpm in the logbook." },
 ]
 feed = "hand"
 
@@ -546,7 +561,7 @@ milling_cuts = [
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "A step where the crown meets a side: do not go on (no spot or drill); stop the file and tell the owner with the blank's number." },
+  { kind = "stop", text = "A step where the crown meets a side: do not go on (no spot or drill): Reset; the part is scrap. Note its number in the logbook and check Y0 on the fixed jaw before the next blank." },
 ]
 feed = "hand"
 
@@ -589,7 +604,7 @@ peck = "none"
 milling_cuts = [
   { name = "bore open", kind = "drill", phase = "finish", cutter_dia_mm = 6.5278, flutes = 2, rpm = 969, feed_mm_min = "{{process.bore_open_feed_per_min_mm}}", stations_mm = "{{cad.bore_height_mm}}" },
 ]
-inspection = "Still clamped, the first part before the second is drilled: the 1/4 in ground bar offcut (the MHA-CH-04 bar) slides through the bore by hand. Tight: stop and tell the owner."
+inspection = "Still clamped, the first part before the second is drilled: the 1/4 in ground bar offcut (the MHA-CH-04 bar) slides through the bore by hand. Tight: mic T5 (the F drill, .257); change a wrong or worn drill, run it through this bore again (M6 T5) and try again; still tight, the part is scrap."
 gauge_checks = "other"
 
 [[setups]]
@@ -625,7 +640,7 @@ feed = "hand"
 # listened to.
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "First blank only: these ch-fulcrum-keeper-05-step cuts at 2650 rpm have not been chatter-tested on this end mill (owner's test list #3427, #3428): the wall pass .330 deep × {{process.wall_finish_woc_mm:in.3dot}} wide, the foot-tip and step passes {{process.face_step_max_mm:in.3dot}} and {{process.step_level_mm:in.3dot}} deep × .142 wide. Listen through the run; on chatter, feed hold, stop the spindle and tell the owner." },
+  { kind = "stop", text = "First blank only: these ch-fulcrum-keeper-05-step cuts at 2650 rpm have not been chatter-tested on this end mill: the wall pass .330 deep × {{process.wall_finish_woc_mm:in.3dot}} wide, the foot-tip and step passes {{process.face_step_max_mm:in.3dot}} and {{process.step_level_mm:in.3dot}} deep × .142 wide. Listen through the run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start and note the cut and rpm in the logbook." },
 ]
 feed = "hand"
 
@@ -634,7 +649,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-fulcrum-keeper-05-step (M6 T1; set 2650): face the foot tip down to Z {{cad.foot_tip_length_mm:in.4dot}} across the whole part in two {{process.face_step_max_mm:in.3dot}} levels, then the step down to Z {{cad.lug_outer_face_thickness_mm:in.4dot}} in {{process.step_level_mm:in.4dot}} levels, each in passes along the part from beside the crown end to the foot top and back; then one full-depth pass along the foot top, from F to N (climb), takes off the {{process.wall_finish_woc_mm:in.3dot}} scallops the stepovers left on it. The step cuts the waste under the bore and the foot hole away: both open."
+instruction = "Run ch-fulcrum-keeper-05-step (M6 T1; set 2650): face the foot tip to Z {{cad.foot_tip_length_mm:in.4dot}} in two {{process.face_step_max_mm:in.3dot}} levels, then the step to Z {{cad.lug_outer_face_thickness_mm:in.4dot}} in {{process.step_level_mm:in.4dot}} levels, each in passes along the part from beside the crown end to the foot top and back; then one full-depth climb pass along the foot top, F to N, takes off the {{process.wall_finish_woc_mm:in.3dot}} scallops. The step opens the bore and the foot hole."
 settings = "endmill-carbide-3fl-1-2-1018-cf"
 milling_cuts = [
   { name = "foot end", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.step_stepover_max_mm}}", traverse_mm = [0, "{{process.blank_length_max_mm}}"] },
@@ -653,15 +668,15 @@ gauge_checks = [
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Any of the three under its band: the part is scrap. Foot over its band: stop and tell the owner (the X of the last pass sets it; a Z drop cannot). Lug over: the drop d = the lug reading − {{cad.lug_outer_face_thickness_mm:in.4dot}}; d shortens the length too (one Z0): if the length reading − d would fall under {{cad.foot_tip_length_min_in:.3dot}}, stop and tell the owner."
+instruction = "Any of the three under its band: the part is scrap. Foot over its band (the X of the last pass sets it; a Z drop cannot): in the re-cut below, after the X0 pick-up, G10 L20 P1 X(the DRO X + the excess) moves X0 toward −X by it. Lug over: the drop d = the lug reading − {{cad.lug_outer_face_thickness_mm:in.4dot}}; d shortens the length too (one Z0): if the length reading − d would fall under {{cad.foot_tip_length_min_in:.3dot}}, the part is scrap."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Only the length over: d = the length reading − {{cad.foot_tip_length_mm:in.3dot}}, but never more than the lug reading − {{cad.lug_outer_face_thickness_min_in:.4dot}} − .001 (the lug stays in its band). If that cap leaves the length over, stop and tell the owner."
+instruction = "Only the length over: d = the length reading − {{cad.foot_tip_length_mm:in.3dot}}, but never more than the lug reading − {{cad.lug_outer_face_thickness_min_in:.4dot}} − .001 (the lug stays in its band). If that cap leaves the length over, the part is scrap."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Re-cut by d: reclamp as before; pick up X0 (the seat) and Y0 (the fixed jaw) again with the edge finder as at this setup's start (Z0 stays the stacks' top). With the axes stopped, G10 L20 P1 Z(the DRO Z + d) lowers Z0 by d. Run ch-fulcrum-keeper-05-step again (its upper levels cut air) and check again: lug, length, foot."
+instruction = "Re-cut by d (only the foot over: d = 0, Z0 unchanged): reclamp as before; pick up X0 (the seat) and Y0 (the fixed jaw) again with the edge finder as at this setup's start (Z0 stays the stacks' top). With the axes stopped, G10 L20 P1 Z(the DRO Z + d) lowers Z0 by d. Run ch-fulcrum-keeper-05-step again (its upper levels cut air) and check again: lug, length, foot."
 feed = "hand"
 
 [[setups]]
@@ -770,7 +785,11 @@ speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer .010 max: the air chamfer tool on the outside edges (steel inserts, depth 0.2 mm, tried on a scrap edge first), the scraper from the deburring set on the bore's, the foot hole's and the crown hole's mouths (no countersink). Leave the inside corner of the step as cut (R{{cad.inside_corner_radius_max_in:.2dot}} max: the end mill's sharp corner; do not file a radius into it). Keep I and the lug's outer face O flat: stone them lightly on a flat stone. Wash off the oil."
+instruction = "Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer .010 max: the air chamfer tool on the outside edges (steel inserts, depth 0.2 mm, tried on a scrap edge first), the scraper from the deburring set on the bore's, the foot hole's and the crown hole's mouths (no countersink)."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "Leave the inside corner of the step as cut (R{{cad.inside_corner_radius_max_in:.2dot}} max: the end mill's sharp corner; do not file a radius into it). Keep I and the lug's outer face O flat: stone them lightly on a flat stone. Wash off the oil."
 feed = "hand"
 inspection = "I down on the surface plate: it does not rock. The combination square's blade on edge across O, along and across it (the foot stands past that face, so it cannot go down on the plate): no light under the blade. No burr stands proud."
 gauge_checks = "other"
@@ -807,7 +826,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.crown_tap_station_band_mm
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Any reading outside its band: stop and tell the owner with the keeper's number and the reading." },
+  { kind = "stop", text = "Any reading outside its band: the keeper is scrap: note its number and the reading in the logbook and make another." },
 ]
 feed = "hand"
 
@@ -826,27 +845,27 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brownells Oxpho-Blue (on hand; owner ruling 2026-11-28: accepted as the drawing's black oxide), by its maker's sheet 076-200-546, \"To Re-Blue Entire Gun\", as below. Before the first real part, do this whole setup once on a 1018 offcut."
+instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Chemical-resistant gloves, apron and goggles on (the maker's sheet 076-200-546: \"Wear rubber gloves, apron and goggles\"; phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the keeper clean with alcohol to take off the oil. Hold it by its edges from here on."
+instruction = "Gloves, apron and goggles on. Wipe the keeper clean with alcohol to take off the oil. Hold it by its edges from here on."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Brighten the outside faces lightly with the 220 sanding roll (the maker's step 1: brighten with abrasive), keeping I and O flat. Not in the bore or the holes. Wipe it with alcohol again."
+instruction = "Brighten the outside faces lightly with the 220 sanding roll, keeping I and O flat. Not in the bore or the holes. Wipe it with alcohol again."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover every surface, dipping at each pass, into the bore and the foot and crown holes. A spot that will not darken: #0 steel wool, then the solution again (the maker's step 2)."
+instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover every surface, dipping at each pass, into the bore and the foot and crown holes. A spot that will not darken: #0 steel wool, then the solution again."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Let it work 60 seconds without drying, then wipe the keeper nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool and blow the strands out of the holes (the maker's steps 3 and 4)."
+instruction = "Let it work 60 seconds without drying, then wipe the keeper nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool and blow the strands out of the holes."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until the keeper is an even blue-black (the maker's steps 5 to 7)."
+instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until the keeper is an even blue-black."
 feed = "hand"
 
 [[setups.operations]]
@@ -857,6 +876,6 @@ gauge_checks = "other"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "The offcut or the screw tight after blackening: stop and tell the owner; do not open the bore or re-tap." },
+  { kind = "stop", text = "The offcut or the screw tight after blackening: do not open the bore or re-tap. Blow the bore and the hole clean of steel wool strands and try again; still tight, the keeper is scrap: make another." },
 ]
 feed = "hand"

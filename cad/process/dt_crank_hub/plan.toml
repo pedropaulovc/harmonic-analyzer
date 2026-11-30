@@ -46,7 +46,7 @@ title = "Crank Hub"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "1018 cold-finished steel, 1 in round (drawing: {{cad.material_spec}})"
-stock = "Lot: {{process.quantity:d}} hub. Ø{{process.bar_dia_in:.3dot}} bar, on hand; Setup 1 takes about {{process.bar_use_in:.2dot}} in of it: saw a 3 in piece off it for the lathe (1.25 out of the jaws, .50 in them), never the whole bar (it would run out past the spindle's rear end)."
+stock = "Lot: {{process.quantity:d}} hub. Ø{{process.bar_dia_in:.3dot}} bar; Setup 1 takes about {{process.bar_use_in:.2dot}} in of it: saw a 3 in piece off it for the lathe (1.25 out of the jaws, .50 in them), never the whole bar (it would run out past the spindle's rear end)."
 shop = "../shop"
 stock_refs = ["1018-round-1"]
 material_key = "lathe-1018-cold-finished"
@@ -190,6 +190,11 @@ name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
 status = "to_order"
 
+[[tools]]
+id = "feelers"
+name = "Feeler gauges"
+ref = "feeler-gauges"
+
 [[setups]]
 machine_kind = "lathe"
 title = "Bar: turn the barrel and relief, part off long"
@@ -305,7 +310,7 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "Square the shoulder's root with the sharp-nose tool: the AR's R1/64 nose left a corner the arm's inboard chamfer does not clear. Spindle stopped: the nose under the loupe, sharp and unchipped (it leaves the root R{{cad.shoulder_corner_radius_max_mm:in.3dot}} MAX). Mike the seat just fitted; write it as D. This tool takes its own zeros (the AR's do not carry over), spindle running, each a light touch: its point on the front face, set DRO Z0 there; on the seat, set the cross-slide DRO to D; on the shoulder, write the Z reading as Zs (Op 90's shoulder, −T to −(T − .010)). Cut at the cross-slide reading D, never below it (no undercut): feed toward the chuck to Zs, no farther, then out across the shoulder about .03 a side at Zs: the root squared, the shoulder left where Op 90 put it."
+instruction = "The sharp-nose tool, its nose sharp and unchipped under the loupe (it leaves R{{cad.shoulder_corner_radius_max_mm:in.3dot}} MAX). Mike the seat: D. Its zeros, spindle running, light touches: point on the front face, DRO Z0; on the seat, cross-slide DRO to D; on the shoulder, note Z as Zs. At D, never below it: feed toward the chuck to Zs, then out across the shoulder about .03 a side. The shoulder stays where Op 90 put it."
 rpm = 400
 feed = "hand, light"
 inspection = "The arm slides on again by hand and its inboard face meets the shoulder all round, no light under it; touch the sharp-nose tool on the shoulder: the DRO still reads −T to −(T − .010)."
@@ -354,7 +359,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1 in parallel, 1/8 in thick, against each jaw. The hub lying along the jaws, centred on them, front face to the LEFT, its barrel on the parallels' inner top edges and gripped by the jaws; the seat and relief hang clear of both. Between the parallels a {{process.cross_parallel_gap_mm:in.3dot}} gap: the #14 runs out into it. Tap the barrel down onto both edges while closing the vise."
-datum = "Program dt-crank-hub-01-pin-hole (cam:dt_crank_hub). G54: X0 the front face, +X toward the rear face; Y0 the barrel's axis, +Y toward the fixed (rear) jaw; Z0 the barrel's top line; the jaw tops stand {{process.cross_jaw_top_mm:in.3dot}} above Z0. After homing again (the standing page says when), the hub not disturbed: check X0, Y0 and Z0 as Ops 150–170 set them (once the hole is spotted, Op 170's leaf on the top line beside the hole, not over it). One off, or the hub disturbed once cutting has begun: stop and tell the owner. The hub disturbed before any cut: seat it again and repeat Ops 150–170."
+datum = "Program dt-crank-hub-01-pin-hole (cam:dt_crank_hub). G54: X0 the front face, +X toward the rear face; Y0 the barrel's axis, +Y toward the fixed (rear) jaw; Z0 the barrel's top line; the jaw tops stand {{process.cross_jaw_top_mm:in.3dot}} above Z0. After homing again (the standing page says when): check X0, Y0 and Z0 as Ops 150–170 set them (once the hole is spotted, Op 170's leaf on the top line beside the hole, not over it); one off, set it again the same way. The hub disturbed before any cut: seat it again and repeat Ops 150–170; once cutting has begun: scrap it and make another from Setup 1."
 diagram = { file = "diagrams/cross.svg", alt = "dt-crank-hub-01-pin-hole T2, to scale: a section at the hole seen from the rear face, the fixed jaw at the right: the barrel on the inner top edges of two 1 in parallels against the jaws; the #14 down through the barrel and the bore, its point at Z-.9741 in the gap between the parallels. Beside it, from the front, the front face at the left: the hole {{cad.pin_hole_station_min_in:.2dot}}–{{cad.pin_hole_station_max_in:.2dot}} from it." }
 envelope = "other"
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.barrel_dia_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{cad.barrel_dia_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [-66.7639, -66.7639], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "rod" }

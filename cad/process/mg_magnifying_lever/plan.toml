@@ -37,7 +37,7 @@
 # owner; the steady rest leaves 1 in free past it with no carriage clearance
 # on record. The stub carries the centre and is cut off: the lever leaves
 # with no feature the drawing does not show. End B's face is cut in the same
-# hold (Op 190), so no setup holds the threaded end out of the jaws. Route
+# hold (Op 200), so no setup holds the threaded end out of the jaws. Route
 # chosen by the agent and approved by Main 2026-11-21 (the owner corrects
 # afterwards), over the steady rest, a follow rest, a chuck-only hold .95
 # out, a centre in end B and a die.
@@ -65,7 +65,7 @@ title = "Magnifying Lever"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "C36000 free-machining brass rod, 1/4 in (drawing: brass)"
-stock = "Qty {{process.quantity:g}}. Ø{{process.stock_dia_in:.3dot}} C360 rod, 360-H02 extruded, the 48 in bar on hand (Online Metals part 1257); one blank {{process.blank_length_in:.2dot}} in long and a {{process.trial_offcut_in:.2dot}} in trial offcut for the ball turner. Before sawing, mike the bar at three places along the blank: every reading .248–.250 (the lever's O.D. is the bar as bought; with the MHA-MG-02 bore accepted at .257–.261 on its own traveler, that is the drawing's .007–.013 sliding clearance); then slide the MHA-MG-02 clamp (made first) along it: it slides without catching. Either fails: do not cut that bar, order another."
+stock = "Qty {{process.quantity:g}}. Ø{{process.stock_dia_in:.3dot}} C360 rod, 360-H02 extruded, a 48 in bar; one blank {{process.blank_length_in:.2dot}} in long and a {{process.trial_offcut_in:.2dot}} in trial offcut for the ball turner. Before sawing, mike the bar at three places along the blank: every reading .248–.250 (the lever's O.D. is the bar as bought; with the MHA-MG-02 bore accepted at .257–.261 on its own traveler, that is the drawing's .007–.013 sliding clearance); then slide the MHA-MG-02 clamp (made first) along it: it slides without catching. Either fails: do not cut that bar, order another."
 shop = "../shop"
 stock_refs = ["c360-round-1-4"]
 material_key = "lathe-c360"
@@ -129,7 +129,7 @@ thread_start_z_in = 0.4
 end_stickout_in = 0.4
 # Setup 3: end A's .60 in the jaws, the rest out to the dead centre.
 centre_stickout_mm = 167.0
-# Op 190: the 1/16 P1 cutoff blade plunges at Z+.100 and Z+.050 first, then
+# Op 200: the 1/16 P1 cutoff blade plunges at Z+.100 and Z+.050 first, then
 # at Z0 (end B's face) last, each down to a Ø.06 neck (each under one blade
 # width apart, no web): each plunge cuts on the chuck side of any neck already
 # cut, so its cutting torque never passes through the Ø.06 neck; the stub
@@ -207,6 +207,16 @@ id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
 status = "to_order"
+
+[[tools]]
+id = "v-blocks"
+name = "V-blocks"
+ref = "v-blocks"
+
+[[tools]]
+id = "square"
+name = "Combination square"
+ref = "combination-square-starrett-c11h-12"
 
 [[setups]]
 machine_kind = "other"
@@ -352,11 +362,16 @@ instruction = "The point sits (Op 170): take a .001–.002 compound pass as Op 1
 
 [[setups.operations]]
 cut_kind = "other"
+instruction = "The cutoff blade on centre height, square: touch its chuck-side face on the pilot's shoulder, just gripping a cigarette paper, and set DRO Z+.301 (the paper)."
+feed = "hand"
+
+[[setups.operations]]
+cut_kind = "other"
 speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "The cutoff blade on centre height, square: touch its chuck-side face on the pilot's shoulder, just gripping a cigarette paper, and set DRO Z+.301 (the paper). Plunge at Z+.100, then at Z+.050, each to a Ø{{process.neck_dia_in:.2dot}} neck; then at DRO Z0 (its chuck-side face on end B's plane) to the same neck, last: a groove about .16 wide with the {{process.blade_width_in:.4dot}} blade, room for the saw. Back out for chips; the dead centre stays in."
+instruction = "Plunge at Z+.100, then at Z+.050, each to a Ø{{process.neck_dia_in:.2dot}} neck; then at DRO Z0 (its chuck-side face on end B's plane) to the same neck, last: a groove about .16 wide with the {{process.blade_width_in:.4dot}} blade, room for the saw. Back out for chips; the dead centre stays in."
 diagram = { file = "diagrams/centres-part.svg", alt = "To scale: the 1/16 cutoff blade's last plunge, its chuck-side face on end B's plane, down to the Ø.06 neck; the dead centre still in the stub." }
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
@@ -370,14 +385,14 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/saw-stub.svg", alt = "The rod on the saw, the stub beyond the blade: sawn through the Op 190 neck." }
+diagram = { file = "diagrams/saw-stub.svg", alt = "The rod on the saw, the stub beyond the blade: sawn through the Op 200 neck." }
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw through the Ø{{process.neck_dia_in:.2dot}} neck mid-way along the Op 190 groove, so the kerf clears end B's face on one side and the stub on the other; let the stub drop and pick up the lever only after the blade has stopped."
+instruction = "Saw through the Ø{{process.neck_dia_in:.2dot}} neck mid-way along the Op 200 groove, so the kerf clears end B's face on one side and the stub on the other; let the stub drop and pick up the lever only after the blade has stopped."
 feed = "hand"
 
 [[setups]]
@@ -405,10 +420,10 @@ inspection = "Thread length {{cad.thread_length_min_in:.2dot}}–{{cad.thread_le
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.thread_length_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Over {{cad.thread_length_max_in:.2dot}} with end B flat: file end B back a few strokes at a time, square to the rod (the combination square's blade along the rod), reading Op 220 between; end A's allowance takes it up. Break end B's edge again as Op 210."
+instruction = "Over {{cad.thread_length_max_in:.2dot}} with end B flat: file end B back a few strokes at a time, square to the rod (the combination square's blade along the rod), reading Op 230 between; end A's allowance takes it up. Break end B's edge again as Op 220."
 
 [[setups.operations]]
-instruction = "Under {{cad.thread_length_min_in:.2dot}} at Op 220, or the run-out over {{cad.thread_incomplete_max_in:.3dot}}: scrap the lever and make another from Setup 1."
+instruction = "Under {{cad.thread_length_min_in:.2dot}} at Op 230, or the run-out over {{cad.thread_incomplete_max_in:.3dot}}: scrap the lever and make another from Setup 1."
 
 [[setups]]
 machine_kind = "lathe"
@@ -417,7 +432,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over the brass shim wrap on the trial offcut, {{process.end_stickout_in:.2dot}} in out of the jaw fronts."
-datum = "Z0 (carriage DRO) the offcut's end, faced in Op 250, touched with the ball turner's tip in Op 290."
+datum = "Z0 (carriage DRO) the offcut's end, faced in Op 260, touched with the ball turner's tip in Op 300."
 diagram = { file = "diagrams/trial.svg", alt = "The trial offcut in the 3-jaw over the shim wrap, its end faced; the ball turner's pivot on the axis one radius behind the faced end, its bit swept from the apex toward you." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
@@ -447,7 +462,7 @@ instruction = "Spindle stopped: clamp the ball turner's 3/8 shank in an AXA No. 
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Set the bit to R{{cad.dome_datum_form_radius_in:.3dot}}: lay a 1-2-3 block's ground edge across the inner frame's edges and read the bit's tip from it with the calipers' depth rod: {{process.ball_turner_rule_in:.4dot}} (the radius plus the maker's 3/16 from the frame's end to the pivot). Tighten the bit's set screw."
+instruction = "Set the bit to R{{cad.dome_datum_form_radius_in:.3dot}}: lay a 1-2-3 block's ground edge across the inner frame's edges and read the bit's tip from it with the calipers' depth rod: {{process.ball_turner_rule_in:.4dot}} (the radius plus the turner's 3/16 from the frame's end to the pivot). Tighten the bit's set screw."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -455,7 +470,7 @@ instruction = "Inner frame parallel to the axis: bring the carriage up until the
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: run the cross slide out until the bit clears the end through the whole sweep. Swing the frame through the sweep and turn the chuck one full turn by hand: the jaws must miss the outer frame's arms (they reach .19 either side of the pivot). Any touch: the offcut stands short; chuck it again {{process.end_stickout_in:.2dot}} in out of the jaw fronts on the rule and repeat from Op 250."
+instruction = "Spindle stopped: run the cross slide out until the bit clears the end through the whole sweep. Swing the frame through the sweep and turn the chuck one full turn by hand: the jaws must miss the outer frame's arms (they reach .19 either side of the pivot). Any touch: the offcut stands short; chuck it again {{process.end_stickout_in:.2dot}} in out of the jaw fronts on the rule and repeat from Op 260."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -479,7 +494,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Light at the leaf's ends (too round): loosen the bit's set screw and set the tip .005 further out on the depth rod; light at its middle, or a ridge at the O.D. (too flat): .005 further in; tighten. Draw the offcut out to {{process.end_stickout_in:.2dot}} in again, face the dome off (Op 250), chamfer (Op 260), then repeat Ops 290–330. Under .30 in left in the jaws: saw a new trial offcut. Once it passes, leave the set screw alone until the lever's tip is cut."
+instruction = "Light at the leaf's ends (too round): loosen the bit's set screw and set the tip .005 further out on the depth rod; light at its middle, or a ridge at the O.D. (too flat): .005 further in; tighten. Draw the offcut out to {{process.end_stickout_in:.2dot}} in again, face the dome off (Op 260), chamfer (Op 270), then repeat Ops 300–340. Under .30 in left in the jaws: saw a new trial offcut. Once it passes, leave the set screw alone until the lever's tip is cut."
 
 [[setups]]
 machine_kind = "lathe"
@@ -488,7 +503,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Turned round: 3-jaw over the shim wrap on plain rod, end A's faced plane {{process.end_stickout_in:.2dot}} in out of the jaws (the sawn end about .085 beyond it); the threaded end back through the jaws into the spindle bore."
-datum = "End A's length is read with the height gauge (Op 360). For the tip the DRO Z is zeroed with the ball turner's tip on the faced end in Op 390."
+datum = "End A's length is read with the height gauge (Op 370). For the tip the DRO Z is zeroed with the ball turner's tip on the faced end in Op 400."
 diagram = { file = "diagrams/end-a.svg", alt = "To scale: the rod turned round in the 3-jaw over a shim wrap, end A .40 out, the AR tool facing it to length; the SR.125 tip to come." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
@@ -498,7 +513,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face end A square in light skims toward {{cad.faced_length_in:.2dot}}, reading the length between them (Op 360); stop inside {{cad.faced_length_min_in:.2dot}}–{{cad.faced_length_max_in:.2dot}}."
+instruction = "Face end A square in light skims toward {{cad.faced_length_in:.2dot}}, reading the length between them (Op 370); stop inside {{cad.faced_length_min_in:.2dot}}–{{cad.faced_length_max_in:.2dot}}."
 settings = "lathe-ar-c360"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
@@ -518,17 +533,17 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Compound at 45°: rough end A's corner off as Op 260, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
+instruction = "Compound at 45°: rough end A's corner off as Op 270, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
 settings = "lathe-ar-c360"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Ball turner in its holder, bit as set in Op 280 (set screw untouched), inner frame parallel to the axis: bring the carriage up until the tip just touches end A's faced end; lock the carriage and zero the DRO Z. It stays locked until the dome is done."
+instruction = "Ball turner in its holder, bit as set in Op 290 (set screw untouched), inner frame parallel to the axis: bring the carriage up until the tip just touches end A's faced end; lock the carriage and zero the DRO Z. It stays locked until the dome is done."
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: cross slide out until the bit clears end A through the whole sweep. Swing the frame through it and turn the chuck one full turn by hand: the jaws must miss the outer frame's arms. Any touch: unlock the carriage, chuck the lever again with end A's faced plane {{process.end_stickout_in:.2dot}} in out of the jaw fronts on the rule and repeat from Op 390."
+instruction = "Spindle stopped: cross slide out until the bit clears end A through the whole sweep. Swing the frame through it and turn the chuck one full turn by hand: the jaws must miss the outer frame's arms. Any touch: unlock the carriage, chuck the lever again with end A's faced plane {{process.end_stickout_in:.2dot}} in out of the jaw fronts on the rule and repeat from Op 400."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -553,11 +568,11 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A flat at the tip: the pivot is short of the axis: one more sweep with the cross slide in .001 (Op 410), then Op 430 again. A ring or point at the tip, or a step or ridge at the rod: scrap the lever and make another from Setup 1."
+instruction = "A flat at the tip: the pivot is short of the axis: one more sweep with the cross slide in .001 (Op 420), then Op 440 again. A ring or point at the tip, or a step or ridge at the rod: scrap the lever and make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Read the length over the tip as Op 360."
+instruction = "Read the length over the tip as Op 370."
 inspection = "Length over the tip {{cad.faced_length_min_in:.2dot}}–{{cad.faced_length_max_in:.2dot}}."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.faced_length_band_mm}}" }]
 

@@ -83,7 +83,7 @@ title = "Transgear Pin"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "AISI 1018 cold-finished round, 1/4 in (drawing: Plain Carbon Steel)"
-stock = "Ø{{process.stock_dia_in:.4dot}} × {{process.bar_length_in:g}} in blank sawn off the 72 in 1018 bar on hand; the pin takes {{cad.pitch_in:.2dot}} in of it. For the split bush that holds it: a {{process.bush_length_in:.2dot}} in piece of the Ø{{process.bush_dia_in:.2dot}} C360 brass bar on hand."
+stock = "Ø{{process.stock_dia_in:.4dot}} × {{process.bar_length_in:g}} in blank sawn off the 72 in 1018 bar; the pin takes {{cad.pitch_in:.2dot}} in of it. For the split bush that holds it: a {{process.bush_length_in:.2dot}} in piece of the Ø{{process.bush_dia_in:.2dot}} C360 brass bar."
 shop = "../shop"
 stock_refs = ["1018-round-1-4", "c360-round-1-2"]  # owner 2026-11-19: the owned 1018 bar (registry alloy text: #3124); the brass is the split bush's (#3500)
 material_key = "lathe-1018-cold-finished"
@@ -305,7 +305,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The .126 pin does not enter the MHA-PD-18 pin bore, or the .127 pin does: the bore is outside the bond's clearance. Stop: make no pin for that arm and tell the owner."
+instruction = "The .126 pin does not enter the MHA-PD-18 pin bore, or the .127 pin does: the bore is outside the bond's clearance. Make no pin for that arm: note the readings in the logbook and send the arm back to its own traveler's pin-bore check."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -412,7 +412,7 @@ speed_kind = "spindle"
 tool = "groove"
 drilling = "none"
 sizing = "other"
-instruction = "Grooving tool, its width miked: with its tip clear of the journal, spindle stopped, bring its chuck-side edge onto the seat face until it just traps a cigarette paper (.001); set DRO Z there to its width + .001. The DRO then reads its tailstock-side edge: move that edge to Z+{{cad.groove_station_in:.3dot}}, the load wall. Zero the cross-slide on the journal and plunge (the miked Ø − .096)/2 on the radius. The tool's ground corners, no rounder than R.005, leave the root's two corners: the sheet's note 2, R.005 MAX."
+instruction = "Grooving tool, its width miked. Spindle stopped: its chuck-side edge onto the seat face, trapping a cigarette paper (.001); DRO Z there to its width + .001 (it reads the tailstock-side edge). That edge to Z+{{cad.groove_station_in:.3dot}} (the load wall). Cross-slide zeroed on the journal; plunge (the miked Ø − .096)/2 on the radius. Its ground corners (R.005 max) leave the root's corners, the sheet's note 2."
 diagram = { file = "diagrams/bar-groove.svg", alt = "To scale: the .020 grooving tool, its tailstock-side edge on the load wall {{cad.groove_station_in:.3dot}} from the seat, plunged to Ø.096; the dead centre in the stub." }
 settings = "lathe-groove-1018"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
@@ -439,7 +439,7 @@ speed_kind = "spindle"
 tool = "blade"
 drilling = "none"
 sizing = "other"
-instruction = "Lower the blade to about Ø.16, clear of the journal; bring the blade's chuck-side face onto the seat face and set DRO Z there to 0: the DRO then reads the blade's chuck-side face. Cut in with that face at Z+{{process.tip_cut_in:.3dot}} to about Ø.04, the centre still in; withdraw the tailstock and finish the cut. The stub drops off; Setup 4 faces the tip to its station. Spindle stopped, stone the burr off the cut end and the groove's two edges."
+instruction = "Lower the blade to about Ø.16, clear of the journal; bring its chuck-side face onto the seat face and set DRO Z there to 0. Cut in with that face at Z+{{process.tip_cut_in:.3dot}} to about Ø.04, the centre still in; withdraw the tailstock and finish the cut. The stub drops off; Setup 4 faces the tip to its station. Spindle stopped, stone the burr off the cut end and the groove's two edges."
 diagram = { file = "diagrams/bar-tip.svg", alt = "To scale: the 1/16 P1 blade, its chuck-side face {{process.tip_cut_in:.3dot}} from the seat, cut in to about Ø.04 with the centre still in; the stub beyond it waste." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
@@ -462,7 +462,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Op 210 fails (the journal is tapered or bent), or every mate shakes in Op 190 (the journal is small): cut the piece off, scrap it, and start again from Op 40, the blank rechucked as in Setup 1's Holding. One mate alone shakes while the others turn free: its bore is the odd one; set that mate aside, tell the owner, and go on."
+instruction = "Op 210 fails (the journal is tapered or bent), or every mate shakes in Op 190 (the journal is small): cut the piece off, scrap it, and start again from Op 40, the blank rechucked as in Setup 1's Holding. One mate alone shakes while the others turn free: its bore is the odd one; set that mate aside, note it in the logbook for remaking on its own traveler, and go on."
 
 [[setups.operations]]
 cut_kind = "other"
