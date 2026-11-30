@@ -14,7 +14,7 @@ checks:
     check: "HEAD_RADIAL_CLEARANCE_MIN"
     kind: gap
     reason: "a guide-screw head fouls its counterbore wall"
-    source: "drawing-guidelines.md rule 3 (a wizard counterbore Ø with no band of its own is .XX, ±.01: Ø.26 is .25 at least); head Ø.183 (sh_vn_brass_fillister_screw_spec.HEAD_DIA) on a .112 shank in the #4 loose Ø.144 at DRILLED HOLES +.004/0 (float .018); leaves .0155 a side; the .001 in floor is what the shop reads"
+    source: "drawing-guidelines.md rule 3 (a wizard counterbore Ø with no band of its own is .XX, ±.01: Ø.26 is .25 at least); head Ø.183 (sh_vn_brass_fillister_screw_spec.HEAD_DIA) on the #4-40 shank at its class 2A minimum major .1061 (ASME B1.1, _external_thread_limits; owner ruling 2026-11-29 (Pedro): head floats take the thread class minimum major, not the nominal .112) in the #4 loose Ø.144 at DRILLED HOLES +.004/0 (float .0210); leaves .0125 a side; the .001 in floor is what the shop reads"
     basis: worst_case
   - id: C-03
     check: "CBORE_FLOOR_ACCEPTED_MIN"
@@ -26,7 +26,7 @@ checks:
     check: "CBORE_CORNER_R_MAX"
     kind: gap
     reason: "a guide-screw head rides its floor corner; paper lifts"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): edge break + gap >= corner radius; the stock MHA-SH-VN-51 (90114A511) head has no catalogue edge break (0), so R.010 MAX must not exceed HEAD_RADIAL_CLEARANCE_MIN (.0155); leaves .0055"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): edge break + gap >= corner radius; the stock MHA-SH-VN-51 (90114A511) head has no catalogue edge break (0), so R.010 MAX must stand .001 under HEAD_RADIAL_CLEARANCE_MIN (.0125 with the shank at its 2A minimum major, owner ruling 2026-11-29 (Pedro)); leaves .0025"
     basis: worst_case
   - id: C-05
     check: "CBORE_FLOOR_LAND_MIN"

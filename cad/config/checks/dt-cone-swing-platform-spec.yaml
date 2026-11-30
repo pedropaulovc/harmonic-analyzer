@@ -11,3 +11,9 @@ checks:
     reason: "the relief's floor corner lifts MHA-DT-VN-52's head"
     source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): the head's unstated under-head edge taken sharp; the corner stays within the head's least radial gap (smallest .XX relief, head nominal, shoulder float spent)"
     basis: worst_case
+  - id: C-03
+    check: "HOLDDOWN_CORNER_HEAD_LIFT_ACCEPTED"
+    kind: gap
+    reason: "the hold-down head lifts past the accepted .005"
+    source: "owner ruling 2026-11-29 (Pedro), DT-20 option A: accept up to .005 lift with the thinnest screw fully pushed (the head only clamps; the tip dowel MHA-DT-VN-69 locates); computed by HOLDDOWN_CORNER_HEAD_LIFT (cone_land_key.seat_lift_mm): the #4-40 at its class 2A minimum major floats .00895 in the largest #4 close hole, past the .0085 side gap, so the sharp-edged 91251A108 head lies on the wall and R.005 lifts it .005"
+    basis: worst_case

@@ -878,9 +878,21 @@ cite = ["Inventory at 45952b66bc, cad/process/shop/inventory.toml tools.turning-
 
 [tools.lathe-ar.members]
 AR = { note = "Right-hand: turns toward the chuck. Shipped with a TCMT21.52 (R1/32, uncoated carbide, LMS 3417); the plans fit the Haas inserts below." }
-AL = { note = "Left-hand: turns toward the tailstock. Shipped with a TCMT21.52. No plan names it: no operation turns toward the tailstock." }
+AL = { note = "Left-hand: turns toward the tailstock. Shipped with a TCMT21.52. MHA-DT-VN-61's plan names it (tools.lathe-al below): the head's under-head edge faces the chuck." }
 E = { note = "Neutral 60° threading holder. Shipped with a TCMT21.51. No plan names it: the threads are cut with tools.threading-bits-lms-6685 and dies." }
 spare-insert = { note = "The set's spare TCMT21.52 insert. Unused: the plans name the Haas R1/64 inserts." }
+
+# The set's AL holder on its own key, as the shop directory's tool record
+# names it (cad/process/shop/lathe.toml tools.lathe-al): MHA-DT-VN-61's
+# head-edge chamfer (owner ruling 2026-11-29 (Pedro), DT-05 counterbores
+# option C). Owned as a member of tools.lathe-ar; not a second purchase.
+[tools.lathe-al]
+name = "A R Warner AL left-hand turning holder, 3/8 in shank (the LMS 4132 set's)"
+kind = "insert_holders"
+sku = "4132"
+status = "on_hand"
+pieces = 1
+cite = ["Member AL of tools.lathe-ar: inventory at 45952b66bc, cad/process/shop/inventory.toml tools.turning-tools-warner-lms-4132, styles AR/E/AL, by photo + LMS package", "LittleMachineShop 4132 listing, read live 2026-11-29: \"AR and AL tool holders with TCMT21.52 inserts\""]
 
 # The AR's inserts (owner ruling 2026-11-29 (Pedro): buy both packs; the Haas
 # Winner's Circle price the site shows is the price paid). Their prechips

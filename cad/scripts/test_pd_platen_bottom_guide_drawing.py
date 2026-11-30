@@ -16,9 +16,10 @@ import pd_platen_bottom_guide_spec as spec
 import pd_platen_guide_spec as top_spec
 from _drawing_contract import PRECISION_MIGRATED_DRAWINGS
 from _gtol_face import FaceGeometry
+from _external_thread_limits import THREAD_MAJOR_MIN_2A_MM
 from _hole_spec import THREAD_MAJOR_MM
 from _inch_wall_limits import WALL_FLOOR_MM
-from _mcmaster_91794a060 import HEAD_DIA, SHANK_DIA
+from _mcmaster_91794a060 import HEAD_DIA, SHANK_DIA, THREAD
 from pd_platen_spec import GUIDE_HOLE_X, GUIDE_HOLE_Y, PLATE_WIDTH
 
 
@@ -199,11 +200,11 @@ def test_the_counterbore_prints_the_owners_bands_in_two_word_lines() -> None:
     # corners' limit shares the stated wall's line (R.040 seat audit).
     assert drawing.SCREW_CALLOUT_BELOW.splitlines() == [
         "TRANSFER FROM MHA-PD-26 AT ASSEMBLY",
-        "FLOOR CORNERS R.008 MAX, WALL .044 MIN TO FRONT FACE",
+        "FLOOR CORNERS R.005 MAX, WALL .044 MIN TO FRONT FACE",
     ]
     assert "ENGAGEMENT" in drawing.HEIGHT_CALLOUT
     # The worst cases at the printed bands, inch. The tip margin is ZERO.
-    assert spec.SCREW_HEAD_ENTRY_MIN / 25.4 == pytest.approx(0.022, abs=1e-4)
+    assert spec.SCREW_HEAD_ENTRY_MIN / 25.4 == pytest.approx(0.0143, abs=1e-4)
     assert rack.SCREW_TIP_MARGIN == pytest.approx(0.0, abs=1e-12)
     assert rack.ENGAGEMENT_WORST >= _in(0.032)
     assert rack.ENGAGEMENT_STATEMENT == "ENGAGEMENT .032 MIN (0.54D)"
@@ -336,22 +337,28 @@ def test_rail_feature_bands_are_the_printed_ones() -> None:
     assert features["rack_screw_hole_1"]["cbore_dia"] == pytest.approx(
         [_in(0.125), _in(0.130)], abs=1e-3
     )
-    assert features["rack_screw_hole_1"]["floor_corner_r_max"] == pytest.approx(_in(0.008))
+    assert features["rack_screw_hole_1"]["floor_corner_r_max"] == pytest.approx(_in(0.005))
 
 
 def test_rack_screw_heads_seat_flat_clear_of_the_floor_corners() -> None:
     # Owner audit 2026-11-29 (inside-corner seats): the stock 91794A060 head
     # has no catalogue edge break, so it seats flat only when the corner's
     # fillet ends short of its rim with the shank pushed its full float
-    # toward the narrowest counterbore's wall (edge break 0 + gap >= R).
+    # toward the narrowest counterbore's wall (edge break 0 + gap >= R +
+    # .001). The float takes the #51 at its DRILLED HOLES largest (.071) and
+    # the #0-80 at its class 2A minimum major (.0563; owner ruling
+    # 2026-11-29 (Pedro)): at the R.008 it replaced the gap fell .00085 short.
+    assert THREAD_MAJOR_MIN_2A_MM[THREAD] == pytest.approx(_in(0.0563))
+    float_max = (_in(0.067 + 0.004) - THREAD_MAJOR_MIN_2A_MM[THREAD]) / 2.0
+    assert spec.SCREW_HEAD_FLOAT_RADIAL == pytest.approx(float_max, abs=_in(1e-5))
     gap = (
-        spec.SCREW_CBORE_DIA + spec.SCREW_CBORE_DIA_BAND[1] - spec.SCREW_HOLE_DIA
-        + SHANK_DIA - HEAD_DIA
-    ) / 2.0
-    assert gap == pytest.approx(spec.SCREW_HEAD_ENTRY_MIN / 2.0)
-    assert spec.SCREW_CBORE_CORNER_R_MAX == pytest.approx(_in(0.008))
-    assert gap - spec.SCREW_CBORE_CORNER_R_MAX == pytest.approx(_in(0.003), abs=_in(1e-4))
+        spec.SCREW_CBORE_DIA + spec.SCREW_CBORE_DIA_BAND[1] - HEAD_DIA
+    ) / 2.0 - float_max
+    assert gap == pytest.approx(spec.SCREW_HEAD_ENTRY_MIN / 2.0, abs=_in(1e-5))
+    assert _in(0.008) + _in(0.001) > gap
+    assert spec.SCREW_CBORE_CORNER_R_MAX == pytest.approx(_in(0.005))
+    assert gap - spec.SCREW_CBORE_CORNER_R_MAX == pytest.approx(_in(0.00215), abs=_in(1e-5))
     # A flat floor stays between the #51 mouth's break and the corner.
     assert spec.SCREW_CBORE_FLOOR_LAND_MIN == pytest.approx(
-        _in(0.0625 - 0.008 - (0.071 / 2.0 + 0.010)), abs=_in(1e-4)
+        _in(0.0625 - 0.005 - (0.071 / 2.0 + 0.010)), abs=_in(1e-4)
     )

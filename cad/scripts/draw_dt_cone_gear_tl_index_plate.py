@@ -90,13 +90,20 @@ HEAD_NOTE_XY = (0.315, 0.090)
 # face and edge views; plate, bore, and mounting sizes sit left and below.
 _FX, _FY = FACE_CENTER
 FACE_KEEP = {
-    "PlateDia": (_FX - 0.080, _FY + 0.093),
+    # Below the plate, right of the 3X EQ SP ON callout and left of the title
+    # block; its near-side arrow lands on the rim's lower right.
+    "PlateDia": (_FX + 0.045, _FY - 0.105),
     part.PRINTED_HOLE: (_FX + 0.110, _FY + 0.098),
     "Ring57Pcd": (_FX + 0.115, _FY + 0.050),
     "Ring51Pcd": (_FX + 0.115, _FY + 0.008),
     # Near-side leader lands at -12.8 deg, clear of the 51X and 3X callouts.
     "Ring24Pcd": (_FX + 0.110, _FY - 0.025),
-    "MountHoleDia": (_FX - 0.095, _FY + 0.030),
+    # Upper left, its counterbore line (.150 +.010/-.005) below the bore
+    # callout's text: the strip left of the rim is too narrow for that line
+    # (farm machinist review: past the border and onto the rim), and from
+    # below the plate its leader struck datum A's box or crossed the 3X EQ SP
+    # ON leader. From here it drops straight onto the upper-left counterbore.
+    "MountHoleDia": (_FX - 0.0846, _FY + 0.080),
     # Above the plate so the leader drops onto the bore's upper left, clear of
     # datum A's leader on the lower left.
     "BoreDia": (_FX - 0.030, _FY + 0.100),

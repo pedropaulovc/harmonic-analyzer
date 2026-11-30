@@ -45,4 +45,4 @@ necessity:
     feature: "sheet 1, section C-C, hold-down counterbore CORNER R.005 MAX"
     kind: gap
     reason: "a larger corner radius lifts the hold-down screw head"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_cone_swing_platform_spec.HOLDDOWN_CBORE_CORNER_R_MAX"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_cone_swing_platform_spec.HOLDDOWN_CBORE_CORNER_R_MAX, the 1/8 square end mill's own corner; owner ruling 2026-11-29 (Pedro), DT-20 option A: the thinnest MHA-DT-VN-60 screw fully pushed lies against the counterbore wall and R.005 lifts that side of its head up to .005, accepted (HOLDDOWN_CORNER_HEAD_LIFT): the head only clamps, the tip dowel MHA-DT-VN-69 locates the block; at R.040 the lift was .040"

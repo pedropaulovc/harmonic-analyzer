@@ -5,11 +5,11 @@ checks:
     check: "FOOT_HEAD_LUG_CLEARANCE_MM"
     kind: gap
     reason: "the foot-screw head hits the lug's outer face"
-    source: "owner ruling 2026-11-26 (Pedro), issue #3744 (Panel F)"
+    source: "owner ruling 2026-11-26 (Pedro), issue #3744 (Panel F); the shank's shift at the #2-56 class 2A minimum major .0813 (ASME B1.1, _external_thread_limits; owner ruling 2026-11-29 (Pedro): head floats take the thread class minimum major): .0416"
     basis: worst_case
   - id: C-02
     check: "CORNER_R_MAX"
     kind: gap
     reason: "a larger corner radius lifts the foot-screw head"
-    source: "owner ruling 2026-11-26 (Pedro), issue #3744 (Panel F)"
+    source: "owner ruling 2026-11-26 (Pedro), issue #3744 (Panel F); R.02 MAX against FOOT_HEAD_LUG_CLEARANCE_MM .0416 (shank at its 2A minimum major, owner ruling 2026-11-29 (Pedro)): .0216 to spare"
     basis: worst_case

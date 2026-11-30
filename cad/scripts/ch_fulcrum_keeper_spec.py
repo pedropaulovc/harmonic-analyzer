@@ -26,6 +26,7 @@ from __future__ import annotations
 from math import radians, sqrt, tan
 
 import _config
+from _external_thread_limits import THREAD_MAJOR_MIN_2A_MM
 from _hole_spec import THREAD_MAJOR_MM, HoleSpec, blind_cut_dia_mm
 from _inch_wall_limits import WALL_TARGET_MM
 from _package_units import drawing_unit
@@ -80,6 +81,9 @@ FOOT_UNSTEPPED_H = 7.874  # .310: flush head-top envelope height
 FOOT_SCREW_HEAD_H_MM = 2.1082  # .083 (ch_vn_frame_side_screw_spec.HEAD_H)
 FOOT_SCREW_HEAD_DIA_MM = 3.556  # .140 (ch_vn_frame_side_screw_spec.HEAD_DIA)
 FOOT_SCREW_SHANK_DIA_MM = 2.1844  # .086 (ch_vn_frame_side_screw_spec.SHANK_DIA)
+FOOT_SCREW_THREAD = "#2-56"  # ch_vn_frame_side_screw_spec.THREAD
+if abs(THREAD_MAJOR_MM[FOOT_SCREW_THREAD] - FOOT_SCREW_SHANK_DIA_MM) > 1e-3:
+    raise AssertionError("MHA-CH-VN-52's shank is not the #2-56 basic major")
 FOOT_H = 5.7658  # .227 stepped foot height; the bracket seats on y=0
 if abs(FOOT_UNSTEPPED_H - FOOT_SCREW_HEAD_H_MM - FOOT_H) > 1e-9:
     raise AssertionError("stepped foot height drifted from .310 less the .083 head")
@@ -282,15 +286,17 @@ if FOOT_TIP_WALL_MM < WALL_TARGET_MM:
     )
 # Worst-case clearance from the MHA-CH-VN-52 Ø.140 fillister head to the lug's
 # outer face on the open .227 foot step: shortest .65 overall, thickest .32 lug,
-# farthest .18 hole station from the tip, and full radial shift of the .086 shank
-# toward the lug in the .098 max hole.
+# farthest .18 hole station from the tip, and full radial shift toward the lug
+# of the shank at its class 2A minimum major (.0813; owner ruling 2026-11-29
+# (Pedro), counterbore floors with the head pushed to the wall) in the .098
+# max hole.
 FOOT_HEAD_LUG_CLEARANCE_MM = (
     (OVERALL_LENGTH - _BAND_BY_PLACES[OVERALL_LENGTH_PLACES])
     - (2.0 * LUG_HALF_T + _LUG_T_BAND)
     - (SCREW_FROM_TIP + _BAND_BY_PLACES[2])
     - FOOT_SCREW_HEAD_DIA_MM / 2.0
-    - (_HOLE_MAX_RADIUS - FOOT_SCREW_SHANK_DIA_MM / 2.0)
-)  # 1.1174 (.0440)
+    - (_HOLE_MAX_RADIUS - THREAD_MAJOR_MIN_2A_MM[FOOT_SCREW_THREAD] / 2.0)
+)  # 1.0577 (.0416)
 if FOOT_HEAD_LUG_CLEARANCE_MM <= 0.0:
     raise AssertionError("the foot-screw head runs into the lug's outer face")
 # Foot-to-lug inside corner (drawing-guidelines.md rule 16; owner ruling

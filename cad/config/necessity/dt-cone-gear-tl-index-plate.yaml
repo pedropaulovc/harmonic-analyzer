@@ -16,4 +16,9 @@ necessity:
     feature: "sheet 1, face view, 3X counterbore FLOOR R.005 MAX"
     kind: gap
     reason: "a larger corner radius lifts the screw head"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_cone_gear_tl_index_plate_spec.CBORE_FLOOR_R_AIR_MIN"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_cone_gear_tl_index_plate_spec.CBORE_FLOOR_HEAD_LIFT: a screw pushed its .023 float lies on the counterbore wall and R.005 lifts that side of its head .005 (R.040 would lift it .040); owner ruling 2026-11-29 (Pedro), TL-01 option A: the .005 accepted, the plate seats on its back face and the screws only clamp"
+  - id: N-03
+    feature: "sheet 1, face view, 3X counterbore depth .150 +.010/-.005"
+    kind: gap
+    reason: "a shallower counterbore leaves the lifted head proud"
+    source: "owner ruling 2026-11-29 (Pedro), TL-01 option A: print the depth .150 +.010/-.005; dt_cone_gear_tl_index_plate_spec.HEAD_BELOW_FACE_MIN: at .145 the .138 head, lifted .005 on its wall side, stays .002 under the face the sector arms pass over (at .140 it stood .003 proud); the +.010 keeps the .080 seat at .16 in the .24 plate"

@@ -194,10 +194,13 @@ WEB_FLOOR_MM = WALL_FLOOR_MM
 # seats): MHA-DT-VN-61's fillister head seats on each floor, and the post
 # turns on its screws in the letter-M holes, so a head can lie against the
 # counterbore wall.  The title block's INSIDE CORNERS R.040 MAX would let the
-# floor corner hold the head's edge off the floor (the vendor's head states
-# no edge break).  The 1/4 square end mill that interpolates the counterbore
-# leaves its own sharp corner, so the corner prints R.005 MAX under the
-# native hole callout.
+# floor corner hold the head's edge off the floor.  The 1/4 square end mill
+# that interpolates the counterbore leaves its own sharp corner, so the
+# corner prints R.005 MAX under the native hole callout.  The head's
+# under-head edge is MHA-DT-VN-61's own HEAD UNDERSIDE EDGE .006 MIN X 45°
+# (owner ruling 2026-11-29 (Pedro), DT-05 counterbores option C; the vendor
+# states none), which clears this corner by .001 with the head against the
+# wall: dt_vn_post_mount_screw_spec.HEAD_EDGE_CORNER_MARGIN_MM.
 MOUNT_CBORE_CORNER_R_MAX = 0.127  # .005
 MOUNT_CBORE_CORNER_NOTE = (
     f"FLOOR CORNERS R.{round(MOUNT_CBORE_CORNER_R_MAX / 25.4 * 1000.0):03d} MAX"

@@ -1,0 +1,22 @@
+# MHA-DT-VN-61's numeric checks on its head (tolerance-policy.md, "Checks in
+# spec modules and tests"; cad/scripts/check_register.py). Owner ruling
+# 2026-11-29 (Pedro), DT-05 counterbores option C.
+checks:
+  - id: C-01
+    check: "HEAD_EDGE_CORNER_MARGIN_MM"
+    kind: gap
+    reason: "MHA-DT-05's floor corner lifts the pushed head"
+    source: "owner ruling 2026-11-29 (Pedro), DT-05 counterbores option C: the .006 MIN X 45° head edge against MHA-DT-05's FLOOR CORNERS R.005 MAX (dt_cone_pivot_post_spec.MOUNT_CBORE_CORNER_R_MAX), the head against the counterbore wall (gap 0), at the shop's .001 margin (tolerance-policy.md); the lift it leaves (cone_land_key.seat_lift_mm) is 0"
+    basis: worst_case
+  - id: C-02
+    check: "HEAD_BEARING_CENTRED_MM"
+    kind: joint
+    reason: "the head's ring on MHA-DT-05's floor too narrow to clamp"
+    source: "owner ruling 2026-11-29 (Pedro), DT-05 counterbores option C (\"bearing ring ~.037 checked\"): MSC 40923906 drawing's least head Ø.389 less the title block's .010 chamfer, over the letter-M hole at DRILLED HOLES +.004 with the post title block's .010 mouth break; the 0.5 mm a side MHA-DT-20's hold-down heads bear on (dt_cone_swing_platform_spec.HOLDDOWN_HEAD_BEARING)"
+    basis: worst_case
+  - id: C-03
+    check: "HEAD_PUSHED_OVERHANG_ARC_DEG"
+    kind: joint
+    reason: "the pushed head tips into the hole's mouth"
+    source: "owner ruling 2026-11-29 (Pedro), DT-05 counterbores option C (the pushed head): the ring of C-02 with the shank at its class 2A minimum major across the largest letter-M hole (_external_thread_limits.shank_float_max_mm); the arc over the mouth must stay under half a turn so the head bears both sides of its axis"
+    basis: worst_case

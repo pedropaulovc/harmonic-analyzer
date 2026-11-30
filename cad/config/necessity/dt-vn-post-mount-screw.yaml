@@ -1,0 +1,9 @@
+# Why the MIN under the title block stays on MHA-DT-VN-61 (drawing-guidelines
+# rule 4). Read by the machinist review only. Owner ruling 2026-11-29 (Pedro),
+# DT-05 counterbores option C.
+necessity:
+  - id: N-01
+    feature: "head, leader note HEAD UNDERSIDE EDGE .006 MIN X 45°"
+    kind: gap
+    reason: "a smaller edge rides MHA-DT-05's floor corner, lifting the head"
+    source: "owner ruling 2026-11-29 (Pedro), DT-05 counterbores option C: the head against the counterbore wall (gap 0), the least edge over MHA-DT-05's FLOOR CORNERS R.005 MAX by the shop's .001 (dt_vn_post_mount_screw_spec.HEAD_EDGE_CORNER_MARGIN_MM); the title block's .010 chamfer caps it"

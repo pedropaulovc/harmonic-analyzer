@@ -38,8 +38,8 @@
 # 4132 listing, read live 2026-11-29: "Turning Tools, 3/8" Indexable, 3 Piece
 # Set"; the AR and AL ship with TCMT21.52 inserts, the E with TCMT21.51).
 # The set's AL (left-hand, toward the tailstock) and E holders are on hand
-# too; no operation turns toward the tailstock or profiles with them, so no
-# plan names them and they carry no record here.
+# too; the E profiles nothing, so it carries no record here. The AL's record
+# follows the AR's tools below (MHA-DT-VN-61's head edge).
 [tools.lathe-ar]
 name = "Warner AR"
 description = "A R Warner AR right-hand turning holder, 3/8 in shank, TCMT/TCGT 21.5x (ISO 1102) screw-on seat (LMS 4132)"
@@ -102,6 +102,23 @@ description = "AR turning tool"
 holder = "lathe-ar"
 insert = "insert-tcmt-21-51-hfp"
 
+# The AL, the 4132 set's left-hand holder: it turns toward the tailstock, so
+# its nose reaches an edge that faces the chuck. MHA-DT-VN-61's plan
+# chamfers the head's under-head edge with it, the shank in the 3-jaw and the
+# head out (owner ruling 2026-11-29 (Pedro), DT-05 counterbores option C).
+# Ownership: cad/config/shop-equipment/tools-cutting.toml tools.lathe-al,
+# same key. Same seat as the AR's, so the same steel insert.
+[tools.lathe-al]
+name = "Warner AL"
+description = "A R Warner AL left-hand turning holder, 3/8 in shank, TCMT/TCGT 21.5x (ISO 1102) screw-on seat (LMS 4132)"
+hand = "left"
+inserts = ["TCMT1102", "TCGT1102"]
+
+[tools.lathe-al-tcmt-hfp]
+description = "AL turning tool, Warner AL holder, Haas TCMT-21.51 HFP HTP15 insert (1018)"
+holder = "lathe-al"
+insert = "insert-tcmt-21-51-hfp"
+
 # Every turned plan parts off with the P1 HSS T-type blade, on every material
 # (owner 2026-11-21: "p1 hss and 0.252\""). Ownership: cad/config/
 # shop-equipment/tools-cutting.toml, same key (1/16 in nominal width, the
@@ -121,6 +138,12 @@ description = "AXA (series 100) wedge-type quick-change tool post set, LMS 2280:
 
 [settings.lathe-ar-1018]
 tool = "lathe-ar-tcmt-hfp"
+material = "lathe-1018-cold-finished"
+sfm = 800
+feed_mm_rev = 0.1016
+
+[settings.lathe-al-1018]
+tool = "lathe-al-tcmt-hfp"
 material = "lathe-1018-cold-finished"
 sfm = 800
 feed_mm_rev = 0.1016

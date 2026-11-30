@@ -38,7 +38,9 @@ from _mcmaster_91794a060 import HEAD_DIA as RACK_SCREW_HEAD_DIA
 from _wizard_pocket_band import WIZARD_POCKET_BAND_MM
 from sh_vn_brass_fillister_screw_spec import HEAD_DIA as GUIDE_SCREW_HEAD_DIA
 from sh_vn_brass_fillister_screw_spec import HEAD_H as GUIDE_SCREW_HEAD_H
-from sh_vn_brass_fillister_screw_spec import SHANK_DIA as GUIDE_SCREW_SHANK_DIA
+from sh_vn_brass_fillister_screw_spec import THREAD as GUIDE_SCREW_THREAD
+from _external_thread_limits import THREAD_MAJOR_MIN_2A_MM
+from _mcmaster_91794a060 import THREAD as RACK_SCREW_THREAD
 
 INCH = 25.4
 TOL = 1e-9
@@ -140,8 +142,11 @@ def test_platen_guards_hold_at_the_printed_bands() -> None:
     floor = thickness_min - depth_max
     assert platen.CBORE_FLOOR_MIN <= floor + TOL
     assert floor / INCH == pytest.approx(0.027, abs=1e-6)
-    # The head in the narrowest pocket, the shank anywhere in the largest hole.
-    radial = (dia_min - GUIDE_SCREW_HEAD_DIA) / 2.0 - (hole_max - GUIDE_SCREW_SHANK_DIA) / 2.0
+    # The head in the narrowest pocket, the shank at its class 2A minimum
+    # major anywhere in the largest hole (owner ruling 2026-11-29).
+    radial = (dia_min - GUIDE_SCREW_HEAD_DIA) / 2.0 - (
+        hole_max - THREAD_MAJOR_MIN_2A_MM[GUIDE_SCREW_THREAD]
+    ) / 2.0
     assert platen.HEAD_RADIAL_CLEARANCE_MIN <= radial + TOL
     assert radial > 0.0254
 
@@ -152,11 +157,15 @@ def test_bottom_guide_guards_hold_at_the_printed_bands() -> None:
     height_min, height_max = features["top_face"]["height"]
     dia_min, dia_max = hole["cbore_dia"]
     depth_min, depth_max = hole["cbore_depth"]
-    # The head enters the narrowest pocket (the spec's float bounds the
-    # transfer the head follows).
-    entry = dia_min - 2.0 * guide.SCREW_FLOAT_RADIAL - RACK_SCREW_HEAD_DIA
+    # The head enters the narrowest pocket with the shank at its class 2A
+    # minimum major anywhere in the largest #51 (the float bounds the
+    # transfer the head follows; owner ruling 2026-11-29).
+    entry = (
+        dia_min - (hole["dia"][1] - THREAD_MAJOR_MIN_2A_MM[RACK_SCREW_THREAD])
+        - RACK_SCREW_HEAD_DIA
+    )
     assert guide.SCREW_HEAD_ENTRY_MIN <= entry + TOL
-    assert entry / INCH == pytest.approx(0.022, abs=1e-4)
+    assert entry / INCH == pytest.approx(0.0143, abs=1e-4)
     # The floor between the pocket and the underside, both its printed ends.
     floor_min = height_min - depth_max
     floor_max = height_max - depth_min
@@ -218,7 +227,7 @@ def test_support_bar_round_counterbores_hold_at_the_printed_bands() -> None:
     from _inch_wall_limits import WALL_TARGET_MM
     from _paths import CAD_ROOT
     from _printed_tolerance import printed_deviations
-    from sh_vn_clamp_screw_spec import HEAD_DIA, HEAD_H, SHANK_DIA
+    from sh_vn_clamp_screw_spec import HEAD_DIA, HEAD_H
 
     shop_reads = 0.001 * INCH
     lower, upper = bar_sheet.CLAMP_CBORE_DIA_LIMITS
@@ -238,17 +247,17 @@ def test_support_bar_round_counterbores_hold_at_the_printed_bands() -> None:
         ), name
         dia_min = hole["cbore_dia"][0]
         depth_min, depth_max = hole["cbore_depth"]
-        float_max = (hole["dia"][1] - SHANK_DIA) / 2.0
+        # The shank at its class 2A minimum major (owner ruling 2026-11-29).
+        float_max = (hole["dia"][1] - THREAD_MAJOR_MIN_2A_MM["#8-32"]) / 2.0
         # The head, its shank floated across the widest hole, in the
-        # narrowest pocket: +.007 at .320. The builder's guard floats it in
+        # narrowest pocket: +.0035 at .320. The builder's guard floats it in
         # the printed .196's limits, the export in the model's .19598's.
         radial = (dia_min - HEAD_DIA) / 2.0 - float_max
         assert bar.clamp_round_head_clearance() == pytest.approx(radial, abs=5e-4)
         assert radial >= shop_reads - TOL
-        assert radial / INCH == pytest.approx(0.007, abs=1e-5)
-        # The same at the wizard's .XX on the three printed places (.320,
-        # .310 at least): the head clears by .002, under the R.005 floor
-        # corners and the .001 the shop reads (checks C-02).
+        assert radial / INCH == pytest.approx(0.00355, abs=1e-5)
+        # At the wizard's .XX on the three printed places (.320, .310 at
+        # least) the head would not clear at all: the band of its own holds.
         row_lower, _ = printed_deviations(
             bar.CLAMP_CBORE_DIA,
             3,
@@ -256,8 +265,7 @@ def test_support_bar_round_counterbores_hold_at_the_printed_bands() -> None:
             unit="in",
         )
         row = (bar.CLAMP_CBORE_DIA + row_lower - HEAD_DIA) / 2.0 - float_max
-        assert row / INCH == pytest.approx(0.002, abs=1e-5)
-        assert row < bar_sheet.CLAMP_CBORE_CORNER_R_MAX + shop_reads
+        assert row < 0.0
         # The head below the front face the platen slides across, and the
         # floor under the deepest pocket in the thinnest bar.
         assert depth_min - HEAD_H >= shop_reads - TOL
