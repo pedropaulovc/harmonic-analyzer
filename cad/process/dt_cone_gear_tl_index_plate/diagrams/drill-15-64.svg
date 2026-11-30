@@ -18,6 +18,7 @@
   <line class="datum" x1="675" y1="124.43" x2="710" y2="124.43"/>
   <text class="label" x="714" y="128.43">Z0</text>
   <path class="cutter" d="M311.33 54.43L311.33 149.29L321.74 155.55L332.16 149.29L332.16 54.43L326.95 50.43L321.74 54.43L316.53 50.43Z"/>
+  <line class="arrow" x1="339.74" y1="64.43" x2="339.74" y2="99.43"/>
   <line class="leader" x1="330" y1="62" x2="309.74" y2="84.43"/>
   <circle class="leader-dot" cx="309.74" cy="84.43" r="2"/>
   <text class="label" x="40" y="66">15/64, to scale, through into the spoil plate</text>
