@@ -43,8 +43,8 @@
 # the packing between the plates and the moving jaw, and one of the owned
 # HHIP screw jacks under the strap's free end
 # (fixtures.screw-jacks-hhip-3901-0076). The mill is tied up for the 24 h
-# cure (Setups 5-6), 48 h if the 638 is still wet at 24 h (owner ruling
-# 2026-11-29): plan it for days the mill is not needed.
+# cure (Setups 5-6), 48 h if the 638 is still wet at 24 h (Owner (Pedro)
+# ruling 2026-11-29, relayed by Main): plan it for days the mill is not needed.
 #
 # FLAGGED: to buy: the Birchwood Casey Cleaner-Degreaser
 # (consumables.cleaner-degreaser-birchwood-casey, to_order), needed from
@@ -639,7 +639,7 @@ gauge_checks = "other"
 instruction = "After 1 h: slide the 1.000 block out gently, without disturbing the plates or the strap, and peel its paper off; paper held at the joint line: tear it away and scrape the residue off the foot end and the lower plate's outer face with the deburring tool, keeping them flush. Wipe the gauge stack and the block with the degreaser, then oil them. Leave the vise closed and untouched for the rest of the 24 h cure."
 feed = "hand"
 
-# Owner ruling 2026-11-29 (#3870 failure actions): wet at 24 h waits
+# Owner (Pedro) ruling 2026-11-29, relayed by Main (#3870 failure actions): wet at 24 h waits
 # another 24 h, then the same check. 638 is anaerobic: what stays wet in air
 # at a held joint's edge never cures (Loctite 638 TDS), so a plate held fast
 # with no gap goes on.
@@ -652,16 +652,18 @@ gauge_checks = "other"
 instruction = "Only if still wet, or a gap: open the vise .02 and push each plate along the strap with a finger. Held, no gap: the wet is 638 left in air at the edge, which never cures: wipe it off, close the vise snug, both plates' outer sides on the fixed jaw, and go on to Setup 6. A plate that moves: lift it off, scrape both faces clean and bond it again from this setup's degreasing on, the strap and a held plate left in place. Held with a gap: part that plate hot (the next three ops)."
 feed = "hand"
 
-# Owner ruling 2026-11-29: a heat gun is on hand (inventory tools.heat-gun);
+# Owner (Pedro) ruling 2026-11-29, relayed by Main: a heat gun is on hand (inventory tools.heat-gun);
 # it is not a torch (#2435). Loctite 638 TDS (May 2024): "apply localized
 # heat to the assembly to approximately 250 °C and disassemble while hot".
 # No thermometer is on record: the temper colour on the plate's bright
 # machined edge reads the heat (dark straw about 240 °C, brown about 255 °C,
-# blue about 300 °C, bright 1018). Owner 2026-11-29: heat-resistant gloves
-# on (consumables.heat-gloves-leather, to buy), and the pliers move the hot
-# parts; both are left to cool before bare hands touch them.
+# blue about 300 °C, bright 1018). Owner (Pedro) ruling 2026-11-29, relayed
+# by Main: heat-resistant gloves on (consumables.heat-gloves-leather, to
+# buy), and the pliers move the hot parts; both cool before bare hands touch
+# them. The jaw pads are offcuts of the strap's bar, not paper: the strap's
+# top end is only 3.5-4.5 in from the upper plate's joint.
 [[setups.operations]]
-instruction = "Only if a plate must come off hot (here, or as a later setup says): the hanger out of the mill vise, lifted by the strap. Grip the strap's top end across its faces in the bench vise, a folded paper on each face, the plates up and clear of the jaws. Heat only with a fan running or the door open, heat-resistant gloves and safety glasses on, nothing that burns within a foot of the nozzle."
+instruction = "Only if a plate must come off hot (here, or as a later setup says): the hanger out of the mill vise, lifted by the strap. Grip the strap's top end across its faces in the bench vise, an offcut of the 1/8 x 1-1/2 bar on each face (no paper: it burns), the plates up and clear of the jaws. Heat only with a fan running or the door open, heat-resistant gloves and safety glasses on, nothing that burns within a foot of the nozzle."
 feed = "hand"
 
 [[setups.operations]]
@@ -710,12 +712,13 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Only if the rise or the drop is outside. Either over, neither under: unclamp, file the strap's top end back square by the excess, at most .005 (the screw hole's drop shrinks with it), clamp it again as Holding says, take X0 and Y0 again and read both again. The drop still out, the rise in band: part the upper plate hot as in Setup 5 and bond it again there. The rise under: the strap is short: part both plates hot as in Setup 5 and bond them to a new strap (Setup 1, its blank; Setup 2; Setup 4)."
+instruction = "Only if the rise or the drop is outside. The rise over by .005 at most, the drop not under: unclamp, file the top end back square by the rise's excess (the screw hole's drop shrinks with it), clamp it again as Holding says, take X0 and Y0 again and read both again. The rise in band, the drop out: part the upper plate hot as in Setup 5 and bond it again there. The rise still out (under, over by more than .005, or over with the drop under): part both plates hot as in Setup 5 and bond them to a new strap (Setups 1, 2 and 4)."
 feed = "hand"
 
 # Z0 half the difference below the higher end puts each slot within half
 # of it of the .420 drawn depth: .018 apart leaves both .001 inside the
-# drawing's ±.010 (owner ruling 2026-11-29: rework inside the drawing).
+# drawing's ±.010 (Owner (Pedro) ruling 2026-11-29, relayed by Main: rework
+# inside the drawing).
 [[setups.operations]]
 instruction = "`G54` Z0 the plates' far ends: console `M6 T3` (1/8 in end mill, at least .55 in out of the collet, so its nose clears the packing block, whose top stands about .03 above the plates' ends); spindle stopped, its tip just dragging a .002 feeler leaf on each plate's far end in turn; Z0 on the higher one."
 instruction_detailed = "Console `M6 T3`. Spindle stopped, the T3 tip just dragging a .002 feeler leaf on the lower plate's far end: note the machine Z; the same on the upper plate's: note it. On the higher one: `G10 L20 P1 Z.0020`."
@@ -774,8 +777,9 @@ gauge_checks = [
 instruction = "Only if a check above is outside. A slot shallow, the other with that much room under {{cad.slots_depth_max_in:.3dot}}: clamp the hanger again as Setup 6's Holding says, take its X0, Y0 and Z0 again (Z0 as before), lower Z0 by the shortfall and run pn-pen-hanger-03-slots again; measure again. Otherwise the slots are cut: new plates on this strap: part both plates hot as in Setup 5, saw two plate blanks (Setup 1), run Setup 3 again, inspect them as Setup 4 says and bond them from Setup 5."
 feed = "hand"
 
-# Delegated ruling 2026-11-26 (Main), owner review #2144 (D54; #3646): a
-# plate that moves after the cure is not held. Owner ruling 2026-11-29: the
+# Delegated ruling 2026-11-26 (Main), no precedent; owner review #2144 (D54;
+# #3646): a plate that moves after the cure is not held. Owner (Pedro)
+# ruling 2026-11-29, relayed by Main: the
 # heat gun (not a torch, #2435) parts cured 638; slots cut in line cannot
 # be cut again on re-bonded plates, so the strap takes two new plates.
 [[setups.operations]]

@@ -103,7 +103,8 @@ wrap_max_deg = 100.0
 # A trial springback over springback_max_deg: the form's plates are made again
 # with the back edge at this angle above the arc's quarter (cove to 108°,
 # wrap_max 106, springback to 14°; front margin .733 in) before any part is
-# bent (Main's ruling 2026-11-29, option A; the programs for it: #3885).
+# bent. Delegated ruling 2026-11-29 (Main), no precedent; owner review #2144;
+# the programs for it: #3885.
 recut_back_edge_angle_deg = 42.0
 # --- The bend form (plate A's frame: X0 Y0 the arc's centre, Z0 its top) ---
 # The tail the form holds (owner, the fixture record's "a tail"): 2 in.
@@ -398,7 +399,7 @@ diagram = { file = "diagrams/form_a-groove.svg", alt = "Plan of plate A, to scal
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "The file has ended, the ball raised clear, the plate still clamped. Scrape the burr off the groove's edges; lay the trial piece (Setup 1's rest) in A's channel, its end on the channel's closed end." },
+  { kind = "action", text = "The file has ended, the ball raised clear. Take the waste's strap, block and cut-free corner off; the form's two straps stay tight (Z0 stands for a re-run). Scrape the groove's burr; lay the trial piece in A's channel, its end on the closed end." },
   { kind = "check", text = "It lies down in the channel its full length and does not rock." },
   { kind = "stop", text = "It rides on a ridge or burr: stone the groove's edge and lay it in again. It will not go in at all: the next op." },
 ]
@@ -409,11 +410,15 @@ instruction = "Only if the trial piece will not go in: the calipers' depth rod d
 feed = "hand"
 
 [[setups.operations]]
+instruction = "Only if the channel reads {{process.groove_radius_mm:in.3dot}} deep or more and the trial piece still will not go in: mike the ball end mill across its ball. Under {{process.ball_cutter_dia_mm:in.4dot}}: it cut the channel narrow: fit one that mikes it, run the file again from its start and lay the trial piece in again. It mikes right: blow the chips out, stone any ridge left between the ball's steps and lay it in again; still not: re-cut this plate (Setup 2, then this setup)."
+feed = "hand"
+
+[[setups.operations]]
 speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Unclamp. Waste aside. Deburr the cut edges and both stud holes."
+instruction = "Unclamp the form. Deburr the cut edges and both stud holes."
 feed = "hand"
 
 # --- Setup 4: plate B (plate A mirrored) -------------------------------------
@@ -477,14 +482,14 @@ diagram = { file = "diagrams/form_b-groove.svg", alt = "Plan of plate B, to scal
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "The file has ended, the ball raised clear; the plate still clamped. Scrape only the burr off the groove's edges, as plate A's. Lay the trial piece in B's channel, its end on the channel's closed end." },
+  { kind = "action", text = "The file has ended, the ball raised clear. The waste off as plate A's; the form's two straps stay tight. Scrape the groove's burr; lay the trial piece in B's channel, its end on the closed end." },
   { kind = "check", text = "It lies down in the channel its full length and does not rock." },
   { kind = "stop", text = "It rides on a ridge or burr: stone the groove's edge and lay it in again. It will not go in at all: the next op." },
 ]
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Only if the trial piece will not go in: the channel's depth as plate A's. Under {{process.groove_radius_mm:in.3dot}} by d: with the axes stopped, `G10 L20 P1 Z(the DRO Z + d)` lowers Z0 by d; run sm-gooseneck-02-form-b again from its start (T1 retraces its cuts) and lay the trial piece in again."
+instruction = "Only if the trial piece will not go in: the channel's depth as plate A's. Under {{process.groove_radius_mm:in.3dot}} by d: with the axes stopped, `G10 L20 P1 Z(the DRO Z + d)` lowers Z0 by d; run sm-gooseneck-02-form-b again from its start (T1 retraces its cuts) and lay the trial piece in again. {{process.groove_radius_mm:in.3dot}} or more: the ball end mill and the ridges as plate A's; still not: re-cut this plate (Setup 2, then this setup)."
 feed = "hand"
 
 [[setups.operations]]
@@ -492,7 +497,7 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Unclamp. Waste aside. Deburr the cut edges and both stud holes."
+instruction = "Unclamp the form. Deburr the cut edges and both stud holes."
 feed = "hand"
 
 # --- Setup 5: the bend --------------------------------------------------------
