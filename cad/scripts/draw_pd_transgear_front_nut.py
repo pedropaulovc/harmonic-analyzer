@@ -320,15 +320,15 @@ for _index, _angle in enumerate(SPANNER_HOLE_ANGLES_DEG, 1):
             "count": (len(SPANNER_HOLE_ANGLES_DEG), ("SPANNER_HOLE_ANGLES_DEG",)),
             "od_wall_min": (
                 SPANNER_HOLE_TO_OD_WORST,
-                ("SPANNER_HOLE_TO_OD_WORST", (_SELF, "SPANNER_WALL_TEXT")),
+                ("SPANNER_HOLE_TO_OD_WORST", "SPANNER_WALL_TEXT"),
             ),
             "lip_wall_min": (
                 SPANNER_HOLE_LIP_WORST,
-                ("SPANNER_HOLE_LIP_WORST", (_SELF, "SPANNER_WALL_TEXT")),
+                ("SPANNER_HOLE_LIP_WORST", "SPANNER_WALL_TEXT"),
             ),
             "thread_wall_min": (
                 SPANNER_HOLE_TO_THREAD_WORST,
-                ("SPANNER_HOLE_TO_THREAD_WORST", (_SELF, "SPANNER_WALL_TEXT")),
+                ("SPANNER_HOLE_TO_THREAD_WORST", "SPANNER_WALL_TEXT"),
             ),
         },
         precision={"dia": 3, "bolt_circle_dia": _P["SpannerCircle"]},
@@ -363,7 +363,7 @@ requirement(
         "angle_deg": (SET_SCREW_AZIMUTH_DEG, ("SET_SCREW_AZIMUTH_DEG",)),
         "wall_min": (
             SET_SCREW_TAP_TO_BEVEL_WORST,
-            ("SET_SCREW_TAP_TO_BEVEL_WORST", (_SELF, "SET_SCREW_WALL_TEXT")),
+            ("SET_SCREW_TAP_TO_BEVEL_WORST", "SET_SCREW_WALL_TEXT"),
         ),
     },
     precision={"dia": 4, "station": _P["SetScrewStation"]},
