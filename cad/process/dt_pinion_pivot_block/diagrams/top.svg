@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- 4 px/mm. Across the jaws seen from the right end, the block's front face (+X): +Y (toward the fixed jaw, E) right, +X out of the page. The 1/2 in end mill (50.8 px, 113.8 px out of the collet, 12 % end arc) on dt-pinion-pivot-block-02-top-holds's first level, Z 27.178 (1.016 under the longest blank's top, edge_top_max_mm 28.194), on the pass at Y -22.538 (wholly over the blank, clear of both jaws), entering at K (X0), +X (NC line 33). The hold-down holes are drilled in Op 160 (its own picture); centre lines only here. -->
+  <!-- 4 px/mm. Across the jaws seen from the right end, the block's front face (+X): +Y (toward the fixed jaw, E) right, +X out of the page. The 1/2 in end mill (50.8 px, 113.8 px out of the collet, 12 % end arc) on dt-pinion-pivot-block-02-top-holds's first level, Z 27.178 (1.016 under the longest blank's top, edge_top_max_mm 28.194), on the pass at Y -22.538 (wholly over the blank, clear of both jaws), entering at K (X0), +X (NC line 33). The hold-down holes are drilled in Op 160 (its own picture) and are not drawn here. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <text class="title" x="20" y="22">Setup 3 (dt-pinion-pivot-block-02-top-holds), 4 px/mm: on edge, B down, jaws on the bar edges; face the top to the height</text>
   <text class="title" x="40" y="50">Across the jaws, from the right end, the front face (+X toward you)</text>
@@ -21,8 +21,6 @@
   <rect class="part-removed" x="140" y="185.6" width="228.6" height="12.2"/>
   <rect class="part-waste" x="140" y="197.8" width="58.9" height="100.6"/>
   <rect class="part-waste" x="358.4" y="197.8" width="10.2" height="100.6"/>
-  <line class="centre-line" x1="269.0" y1="200" x2="269.0" y2="315"/>
-  <line class="centre-line" x1="336.1" y1="200" x2="336.1" y2="315"/>
   <text class="label-halo" x="170" y="252" text-anchor="middle">west</text>
   <text class="label-halo" x="170" y="268" text-anchor="middle">waste</text>
   <path class="cutter" d="M303.85 183.59L303.85 75.89L253.05 75.89L253.05 183.59A25.4 6.1 0 0 0 303.85 183.59Z"/>
@@ -32,8 +30,8 @@
   <text class="label" x="20" y="122">down to the height</text>
   <line class="leader" x1="200" y1="130" x2="252.45" y2="150"/>
   <circle class="leader-dot" cx="252.45" cy="150" r="2"/>
-  <text class="label" x="432" y="334">hold-downs: Op 160</text>
-  <text class="label" x="432" y="350">(centre lines)</text>
+  <text class="label" x="432" y="334">the #9 drill:</text>
+  <text class="label" x="432" y="350">its own picture</text>
   <rect class="clamp" x="510" y="115" width="150" height="25"/>
   <rect class="clamp" x="510" y="368.6" width="150" height="25"/>
   <rect class="part-kept" x="560" y="140" width="50.8" height="228.6"/>
@@ -47,11 +45,7 @@
   <text class="label-halo" x="616" y="344">west waste</text>
   <text class="label-on-clamp" x="585" y="132" text-anchor="middle">fixed jaw (E)</text>
   <text class="label-on-clamp" x="585" y="386" text-anchor="middle">moving jaw</text>
-  <circle class="hidden" cx="582.4" cy="172.5" r="9.96"/>
-  <circle class="hidden" cx="582.4" cy="239.6" r="9.96"/>
   <circle class="cutter" cx="560" cy="230.15" r="25.4"/>
   <line class="arrow" x1="590" y1="290" x2="640" y2="290"/>
   <text class="label" x="616" y="284">+X</text>
-  <text class="label" x="616" y="177">east hold-down</text>
-  <text class="label" x="616" y="244">west hold-down</text>
 </svg>

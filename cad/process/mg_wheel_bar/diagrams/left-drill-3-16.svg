@@ -39,10 +39,10 @@
   <rect class="clamp" x="471" y="280" width="156.2" height="30"/>
   <rect class="clamp" x="471" y="331" width="156.2" height="30"/>
   <rect class="part-kept" x="460" y="310" width="232.3" height="21"/>
-  <circle class="holes" cx="465" cy="314.9" r="2.25"/>
   <circle class="cutter" cx="520" cy="314.9" r="2.34"/>
   <line class="datum" x1="460" y1="290" x2="460" y2="306"/>
   <text class="datum-label" x="432" y="300">X0</text>
   <line class="leader" x1="520" y1="318" x2="560" y2="385"/>
-  <text class="label" x="564" y="390">the 3/16 in the axle bore</text>
+  <text class="label" x="564" y="390">the 3/16 in the axle bore,</text>
+  <text class="label" x="564" y="406">X {{cad.axle_bore_station_mm:in.4f}} from X0</text>
 </svg>

@@ -283,7 +283,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The {{process.bar_length_in:g}} in blank, sawn off the bar with the metal-cutting saw, in the 3-jaw {{cad.stickout_in:.2dot}} in out of the jaw fronts (the pin, its kerf, the jaws' clearance and the {{process.centre_stub_in:.2dot}} in stub), the rest inside the chuck: nothing projects past the spindle's rear end. A restart pulls what is left out to {{cad.stickout_in:.2dot}} again; with under {{process.chuck_grip_in:.2dot}} + {{cad.stickout_in:.2dot}} in left a new blank is sawn. The tailstock dead centre, greased, in the stub's centre hole from Op 60 until the stub is cut off in Op 180."
 datum = "Z0 (carriage DRO) the tip plane, {{process.centre_stub_in:.3dot}} in back from the bar end faced in Op 40; the sharp-nose tool is set on that faced end (Op 100); the grooving tool and the blade are set on the seat or the cut tip end as their ops say."
-diagram = { file = "diagrams/bar.svg", alt = "To scale: the 1/4 in bar in the 3-jaw, the tip end {{cad.stickout_in:.2dot}} out; the AR tool facing the bar end to the stub's end, Z+{{process.centre_stub_in:.2dot}}, the dead centre backed off; hatched, the rest of the setup's removal: the journal, the head, the groove, the tip cut and the part-off; the stub dotted, waste." }
+diagram = { file = "diagrams/bar.svg", alt = "To scale: the 1/4 in bar in the 3-jaw, the tip end {{cad.stickout_in:.2dot}} out; the AR tool facing the bar end to the stub's end, Z+{{process.centre_stub_in:.2dot}}, the dead centre backed off; hatched, the face it takes off; the stub dotted, waste. The journal, the head, the groove, the tip cut and the part-off come later." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.groove_dia_min_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = "{{cad.jaw_z_mm}}", centre_z_mm = "{{process.centre_stub_mm}}" }
 
@@ -478,7 +478,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "A {{process.bush_length_in:.2dot}} in piece sawn off the Ø{{process.bush_dia_in:.2dot}} brass bar with the metal-cutting saw, in the 3-jaw on {{process.bush_grip_in:.2dot}} in, the rest out of the jaw fronts. The pin's Ø.125 shank is under the 3-jaw's least grip (Ø.175): this bush holds it in Setups 3 and 4."
 datum = "None read: the hole is drilled and reamed from the tailstock, on the spindle's axis, right through the piece."
-diagram = { file = "diagrams/bush.svg", alt = "To scale: the 1/2 in brass piece in the 3-jaw on {{process.bush_grip_in:.2dot}}, a nick on its rim at jaw 1; the AR tool facing its end; hatched, the hole drilled #31 and reamed .1260 right through." }
+diagram = { file = "diagrams/bush.svg", alt = "To scale: the 1/2 in brass piece in the 3-jaw on {{process.bush_grip_in:.2dot}}, a nick on its rim at jaw 1; the AR tool facing its end. The hole is drilled and reamed later, each in its own picture." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.bush_stickout_mm}}", minimum_diameter_mm = "{{process.bush_dia_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -548,7 +548,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The pin's shank in the split bush, the head out {{cad.outer_stickout_datum_mm:in.2dot}} in from the bush's front face; the bush in the 3-jaw on {{process.bush_grip_in:.2dot}} in, its nick at jaw 1, the jaws closed until the pin cannot be turned by hand. The rest of the pin runs on through the bush into the chuck. The jaws never touch the pin."
 datum = "DRO Z0 the head's faced end (Op 290, the AR tool); the dome's steps (Op 310) are read from it."
-diagram = { file = "diagrams/head.svg", alt = "To scale: the pin's shank in the split bush, the bush in the 3-jaw with its nick at jaw 1, the head {{cad.outer_stickout_datum_mm:in.2dot}} out; the AR tool facing the head; hatched, the R.18 dome's corners, stepped and filed after." }
+diagram = { file = "diagrams/head.svg", alt = "To scale: the pin's shank in the split bush, the bush in the 3-jaw with its nick at jaw 1, the head {{cad.outer_stickout_datum_mm:in.2dot}} out; the AR tool facing the head; the R.18 dome's steps have their own picture." }
 # The jaws hold the bush (grip and stock its Ø.50); the pin's shank is the
 # least diameter the stick-out is screened on.
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{cad.outer_stickout_datum_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
@@ -576,6 +576,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Step the R.18 dome with the AR tool, Z0 the faced head end: at each line, carriage at the Z, face from the Ø out to the head's O.D.: Z{{cad.dome_datum_step_3_end_z_mm:in.4dot}} from Ø{{cad.dome_datum_step_3_dia_in:.3dot}}; Z{{cad.dome_datum_step_2_end_z_mm:in.4dot}} from Ø{{cad.dome_datum_step_2_dia_in:.3dot}}; Z{{cad.dome_datum_step_1_end_z_mm:in.4dot}} from Ø{{cad.dome_datum_step_1_dia_in:.3dot}}. The dome meets the O.D. about Z−{{cad.dome_datum_height_in:.3dot}}."
+diagram = { file = "diagrams/head-dome.svg", alt = "To scale: the head faced, in the split bush; hatched, the three steps the AR tool faces off its end, each from its diameter out to the O.D., the tool at the last one." }
 settings = "lathe-ar-1018"
 cut_diameter_mm = "{{cad.step_head_dia_mm}}"
 
@@ -612,7 +613,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Take the bush out and the pin out of it; thread the pin tip first through the bush from behind (the head will not pass through it), the tip out {{cad.outer_stickout_far_mm:in.2dot}} in from the bush's front face, the groove clear of the bush. The bush back in the 3-jaw on {{process.bush_grip_in:.2dot}} in, its nick at jaw 1, the jaws closed until the pin cannot be turned by hand; the head hangs behind the bush inside the chuck. The jaws never touch the pin."
 datum = "DRO Z0 the tip's faced end (Op 350, the AR tool); the dome's steps (Op 370) are read from it."
-diagram = { file = "diagrams/tip.svg", alt = "To scale: the pin's journal in the split bush, the tip {{cad.outer_stickout_far_mm:in.2dot}} out, the groove clear of the bush; the AR tool facing the tip; hatched, the R.07 dome's corners, stepped and filed after." }
+diagram = { file = "diagrams/tip.svg", alt = "To scale: the pin's journal in the split bush, the tip {{cad.outer_stickout_far_mm:in.2dot}} out, the groove clear of the bush; the AR tool facing the tip; the R.07 dome's steps have their own picture." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.groove_dia_min_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -638,6 +639,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Step the R.07 dome with the AR tool, Z0 the faced tip: at each line, carriage at the Z, face from the Ø out to the journal's O.D.: Z{{cad.dome_far_step_3_end_z_mm:in.4dot}} from Ø{{cad.dome_far_step_3_dia_in:.3dot}}; Z{{cad.dome_far_step_2_end_z_mm:in.4dot}} from Ø{{cad.dome_far_step_2_dia_in:.3dot}}; Z{{cad.dome_far_step_1_end_z_mm:in.4dot}} from Ø{{cad.dome_far_step_1_dia_in:.3dot}}. The dome meets the O.D. about Z−{{cad.dome_far_height_in:.3dot}}."
+diagram = { file = "diagrams/tip-dome.svg", alt = "To scale: the tip faced, in the split bush; hatched, the three steps the AR tool faces off its end, each from its diameter out to the O.D., the tool at the last one." }
 settings = "lathe-ar-1018"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 

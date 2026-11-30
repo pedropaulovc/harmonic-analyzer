@@ -1,38 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 740" width="900" height="740" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 50 px/in (1.969 px/mm), plan and section, from the platen's 10.62 x 5.31 (length_target_mm, height_target_mm) and the bar's 18 x 6 x 1/2 in; the tape stack drawn thicker. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), drawn 1 in out (half_mill_projection_min_mm 25.4, a least stick-out) to a break line, the collet not drawn; its square end drawn as the near half of its end face, an arc 12 % of its diameter deep whose lowest point is the true end. Drawn on pd-platen-04-platen's first cut, the thickness: its pass Y-63.849 (+X), a middle pass, at X136, Z3.861 (thickness_target_mm, Z0 the underside), the same place in both views. The holes and the edges come later in the same file: the holes are drawn dashed for their places (sockets A1-A4 over their relief pockets, guide holes B1-B10 with their counterbores). The blank's margin hatched: it goes to chips with the edges. The screw jacks' and the step clamps' sizes are not on record: schematic. The 1-2-3 blocks are 1 x 2 x 3 in, lying flat (block_height_mm 25.4), 2 in along X. -->
+  <!-- Hand picture, to scale at 50 px/in (1.969 px/mm), plan and section, from the platen's 10.62 x 5.31 (length_target_mm, height_target_mm) and the bar's 18 x 6 x 1/2 in; the tape stack drawn thicker. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), drawn 1 in out (half_mill_projection_min_mm 25.4, a least stick-out) to a break line, the collet not drawn; its square end drawn as the near half of its end face, an arc 12 % of its diameter deep whose lowest point is the true end. Drawn on pd-platen-04-platen's first cut, the thickness: its pass Y-63.849 (+X), a middle pass, at X136, Z3.861 (thickness_target_mm, Z0 the underside), the same place in both views. The blank drawn whole, the face skim hatched over all of it: the edges and the holes come later in the same file, each in its own picture, and are not drawn here; the bar's relief pockets (Setup 2) under the plate as centre-line circles. The screw jacks' and the step clamps' sizes are not on record: schematic. The 1-2-3 blocks are 1 x 2 x 3 in, lying flat (block_height_mm 25.4), 2 in along X. -->
   <rect class="paper" x="0" y="0" width="900" height="740"/>
   <text class="title" x="20" y="24">pd-platen-04-platen: P up, faced to the thickness, the first cut of Setup 6 (to scale, 1 in = 50 px)</text>
   <rect class="fixture-plate" x="5.5" y="102.75" width="900" height="300"/>
+  <rect class="part-kept" x="180.55" y="102.75" width="550" height="300"/>
   <rect class="part-removed" x="180.55" y="102.75" width="550" height="300"/>
-  <rect class="part-kept" x="190" y="120" width="531" height="265.5"/>
   <circle class="centre-line" cx="198.5" cy="235.04" r="12.5"/>
-  <circle class="hidden" cx="198.5" cy="235.04" r="1.75"/>
   <circle class="centre-line" cx="198.5" cy="371.24" r="12.5"/>
-  <circle class="hidden" cx="198.5" cy="371.24" r="1.75"/>
   <circle class="centre-line" cx="712.29" cy="235.04" r="12.5"/>
-  <circle class="hidden" cx="712.29" cy="235.04" r="1.75"/>
   <circle class="centre-line" cx="712.29" cy="371.24" r="12.5"/>
-  <circle class="hidden" cx="712.29" cy="371.24" r="1.75"/>
-  <circle class="hidden" cx="243.1" cy="147.67" r="6.5"/>
-  <circle class="hidden" cx="243.1" cy="147.67" r="3.6"/>
-  <circle class="hidden" cx="243.1" cy="214.6" r="6.5"/>
-  <circle class="hidden" cx="243.1" cy="214.6" r="3.6"/>
-  <circle class="hidden" cx="349.25" cy="147.67" r="6.5"/>
-  <circle class="hidden" cx="349.25" cy="147.67" r="3.6"/>
-  <circle class="hidden" cx="349.25" cy="214.6" r="6.5"/>
-  <circle class="hidden" cx="349.25" cy="214.6" r="3.6"/>
-  <circle class="hidden" cx="455.4" cy="147.67" r="6.5"/>
-  <circle class="hidden" cx="455.4" cy="147.67" r="3.6"/>
-  <circle class="hidden" cx="455.4" cy="214.6" r="6.5"/>
-  <circle class="hidden" cx="455.4" cy="214.6" r="3.6"/>
-  <circle class="hidden" cx="561.55" cy="147.67" r="6.5"/>
-  <circle class="hidden" cx="561.55" cy="147.67" r="3.6"/>
-  <circle class="hidden" cx="561.55" cy="214.6" r="6.5"/>
-  <circle class="hidden" cx="561.55" cy="214.6" r="3.6"/>
-  <circle class="hidden" cx="667.7" cy="147.67" r="6.5"/>
-  <circle class="hidden" cx="667.7" cy="147.67" r="3.6"/>
-  <circle class="hidden" cx="667.7" cy="214.6" r="6.5"/>
-  <circle class="hidden" cx="667.7" cy="214.6" r="3.6"/>
   <circle class="cutter" cx="457.72" cy="245.69" r="12.5"/>
   <line class="arrow" x1="473.72" y1="245.69" x2="527.72" y2="245.69"/>
   <text class="label-halo" x="475.72" y="275.69">1/2 in end mill, pd-platen-04-platen's pass Y-2.5137, +X</text>
@@ -50,13 +26,9 @@
   <text class="datum-label" x="308.11" y="114">Y0, the bottom edge as drawn (at the back)</text>
   <line class="leader" x1="150" y1="340" x2="205.5" y2="241.04"/>
   <circle class="leader-dot" cx="205.5" cy="241.04" r="2"/>
-  <text class="label" x="20" y="344">sockets A1–A4 over</text>
-  <text class="label" x="20" y="360">their relief pockets</text>
-  <text class="label" x="20" y="376">(dashed: drilled later)</text>
-  <line class="leader" x1="360" y1="360" x2="355.25" y2="218.6"/>
-  <circle class="leader-dot" cx="355.25" cy="218.6" r="2"/>
-  <text class="label" x="364" y="364">guide holes B1–B10, counterbored from P (dashed: later)</text>
-  <text class="label" x="20" y="424">Hatched: the blank's margin, all to chips with the edges. Back of the table at the top: the drawing's bottom edge is at the back.</text>
+  <text class="label" x="20" y="344">the bar's relief pockets</text>
+  <text class="label" x="20" y="360">under the plate (Setup 2)</text>
+  <text class="label" x="20" y="424">Hatched: the face skim over the whole blank; the edges and holes come later (own pictures). Back of the table at the top.</text>
   <text class="title" x="20" y="460">Section across the bar at X5.3543, seen from the left end (1 in = 50 px): back on the left</text>
   <line class="fixture-table" x1="150" y1="720" x2="600" y2="720"/>
   <rect class="fixture-support" x="275" y="670" width="150" height="50"/>
@@ -64,14 +36,14 @@
   <rect class="fixture-support" x="240" y="670" width="20" height="50"/>
   <rect class="fixture-plate" x="200" y="645" width="300" height="25"/>
   <rect class="bond" x="200" y="641" width="300" height="4"/>
-  <rect class="part-removed" x="200" y="631.88" width="300" height="9.13"/>
-  <rect class="part-kept" x="217.25" y="633.4" width="265.5" height="7.6"/>
+  <rect class="part-kept" x="200" y="633.4" width="300" height="7.6"/>
+  <rect class="part-removed" x="200" y="631.88" width="300" height="1.52"/>
   <path class="cutter" d="M355.44 630.4L355.44 583.4L351.27 586.4L347.1 583.4L342.94 586.4L338.77 583.4L334.6 586.4L330.44 583.4L330.44 630.4A12.5 3 0 0 0 355.44 630.4Z"/>
   <line class="centre-line" x1="342.94" y1="573.4" x2="342.94" y2="641.4"/>
   <line class="leader" x1="576" y1="556" x2="492.84" y2="637.2"/>
   <circle class="leader-dot" cx="492.84" cy="637.2" r="2"/>
-  <text class="label" x="580" y="560">P up, faced to {{process.thickness_target_mm:in.3dot}} over Z0; hatched:</text>
-  <text class="label" x="580" y="576">what comes off, and the margin</text>
+  <text class="label" x="580" y="560">P up, faced to {{process.thickness_target_mm:in.3dot}} over Z0;</text>
+  <text class="label" x="580" y="576">hatched: what comes off</text>
   <line class="leader" x1="576" y1="600" x2="492.84" y2="643"/>
   <circle class="leader-dot" cx="492.84" cy="643" r="2"/>
   <text class="label" x="580" y="604">tape stack: Z0 the plate's underside on it</text>

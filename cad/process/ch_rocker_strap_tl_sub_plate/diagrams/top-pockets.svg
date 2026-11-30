@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" font-family="sans-serif" font-size="13">
+  <!-- Setup 3, plan (top), 2 px/mm, fixed jaw at the top, as top.svg: X0 Y0 (the stop and fence faces) at (65.4, 85.4); the jaws 6.247 in wide (vise_jaw_width_mm), the plate centred on them; a jack under each end (schematic). The moment: ch-rocker-strap-tl-sub-plate-02-top's T2, the 1/8 in carbide end mill (Ø3.175 mm, drawn 6.35 px), in clamp pocket 1 at X 1.000 (cad.pocket_stations_in; the NC cuts pocket 1 first), drawn at the pocket's centre. Done before it, drawn as cut: the fence and end-stop tops, the plate top to Z0, the stop and fence faces, the hub counterbore (the 1/2 in end mill's plunge, Ø12.7 at X 6.000, Y -2.000 from cad.hub_x_in / cad.hub_y_in) and the two fence notches (top-notch.svg). Hatched: the four clamp pockets this op cuts, 14.22 x 9.525 mm (cad.pocket_length_in, cad.pocket_width_mm) at X 1.000, 4.250, 7.750, 11.000. The clamp holes, the hub hole and the threads come later, each in its own picture, and are not drawn. -->
+  <rect class="paper" x="0" y="0" width="760" height="320"/>
+  <text class="title" x="20" y="24">Setup 3, ch-rocker-strap-tl-sub-plate-02-top T2, the 1/8 in end mill: the clamp pockets (plan, 2 px/mm)</text>
+  <rect class="clamp" x="211.5" y="30" width="317.4" height="30"/>
+  <rect class="clamp" x="211.5" y="212.4" width="317.4" height="30"/>
+  <rect class="part-kept" x="40" y="60" width="660" height="152.4"/>
+  <path class="part-kept" d="M40 60L700 60L700 76.76L628.26 76.76L628.26 85.4L112.14 85.4L112.14 76.76L65.4 76.76L65.4 212.4L40 212.4Z"/>
+  <circle class="holes" cx="370.2" cy="136.2" r="12.7"/>
+  <rect class="part-removed" x="101.98" y="161.6" width="28.44" height="19.05"/>
+  <rect class="part-removed" x="267.08" y="161.6" width="28.44" height="19.05"/>
+  <rect class="part-removed" x="444.88" y="161.6" width="28.44" height="19.05"/>
+  <rect class="part-removed" x="609.98" y="161.6" width="28.44" height="19.05"/>
+  <circle class="fixture-support" cx="65.4" cy="136.2" r="12.7"/>
+  <circle class="fixture-support" cx="674.6" cy="136.2" r="12.7"/>
+  <circle class="cutter" cx="116.2" cy="171.13" r="3.18"/>
+  <line class="datum" x1="65.4" y1="72" x2="65.4" y2="100"/>
+  <line class="datum" x1="52" y1="85.4" x2="80" y2="85.4"/>
+  <text class="datum-label" x="70" y="104">X0 Y0</text>
+  <text class="label-halo" x="130" y="78">fence</text>
+  <line class="leader" x1="50" y1="46" x2="50" y2="70"/>
+  <circle class="leader-dot" cx="50" cy="70" r="2"/>
+  <text class="label" x="20" y="42">end stop</text>
+  <line class="leader" x1="398" y1="136.2" x2="383" y2="136.2"/>
+  <circle class="leader-dot" cx="383" cy="136.2" r="2"/>
+  <text class="label-halo" x="400" y="140">counterbore (cut)</text>
+  <line class="leader" x1="62" y1="222" x2="65.4" y2="150"/>
+  <circle class="leader-dot" cx="65.4" cy="150" r="2"/>
+  <text class="label" x="20" y="234">jack (schematic) on a</text>
+  <text class="label" x="20" y="250">1-2-3 block lying flat</text>
+  <line class="leader" x1="672" y1="222" x2="674.6" y2="150"/>
+  <circle class="leader-dot" cx="674.6" cy="150" r="2"/>
+  <text class="label" x="740" y="234" text-anchor="end">jack (schematic) on a</text>
+  <text class="label" x="740" y="250" text-anchor="end">1-2-3 block on its 2 in side</text>
+  <line class="leader" x1="228" y1="282" x2="118.5" y2="174"/>
+  <circle class="leader-dot" cx="118.5" cy="174" r="2"/>
+  <text class="label" x="230" y="290">1/8 in end mill, to scale, in clamp pocket 1 (X 1.0000)</text>
+  <line class="leader" x1="600" y1="66" x2="624" y2="166"/>
+  <circle class="leader-dot" cx="624" cy="166" r="2"/>
+  <text class="label" x="560" y="42">hatched: the clamp pockets</text>
+  <text class="label" x="560" y="58">this op cuts</text>
+</svg>

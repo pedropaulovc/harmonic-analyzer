@@ -143,7 +143,7 @@ holding = "A {{process.bush_length_in:.2dot}} in piece sawn off the Ø{{process.
 datum = "None read: the hole is drilled from the tailstock right through the piece."
 # Independent jaws set by hand (shop workholding.chuck-4jaw-6).
 lathe_hold = "other"
-diagram = { file = "diagrams/bush.svg", alt = "To scale: the 1/2 in brass piece in the 4-jaw on the front step, its face .10 out of the jaw fronts; the AR tool facing it; hatched, the E hole drilled right through." }
+diagram = { file = "diagrams/bush.svg", alt = "To scale: the 1/2 in brass piece in the 4-jaw on the front step, its face .10 out of the jaw fronts; the AR tool facing it. The E hole is drilled later, in its own picture." }
 
 [[setups.operations]]
 cut_kind = "other"

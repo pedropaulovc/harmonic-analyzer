@@ -359,7 +359,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Turned round: the 4-jaw on the flats over the same packing strips, the sawn pivot end {{process.pivot_stickout_in:.2dot}} + (L − {{process.overall_in:.2dot}}) in out of the jaw fronts (L from Op 120), set with the calipers' depth rod, the beam's end on the jaw fronts, so the faced end stands {{process.pivot_stickout_in:.2dot}} out; the tapped end back through the spindle bore; indicated again as Setup 2 to {{process.indicate_tir_in:.3dot}} TIR."
 datum = "Z0 (carriage DRO) the pivot end's finished plane, {{process.overall_in:.3dot}} from the top face: the DRO preset from L (Op 120) in Op 150, the blade touched on it again in Op 190. The shoulder at Z−{{process.pivot_len_in:.3dot}}."
-diagram = { file = "diagrams/pivot.svg", alt = "The square turned round in the 4-jaw, the pivot end .60 in out: the AR tool faces it to Z0; the Ø.125 x .41 pivot and the groove it and the blade cut next hatched. Drawn to scale but for the chuck and the tool." }
+diagram = { file = "diagrams/pivot.svg", alt = "The square turned round in the 4-jaw, the pivot end .60 in out: the AR tool faces it to Z0, the sawn excess hatched. Drawn to scale but for the chuck and the tool." }
 lathe_hold = "other"
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{process.jaw_front_z_mm}}" }
 
@@ -420,7 +420,7 @@ sizing = "other"
 instruction = "Shoulder, R{{cad.pivot_corner_radius_max_mm:in.3dot}} MAX corner: the blade on centre height, square to the axis. Spindle stopped: with the .002 feeler leaf on the faced end, touch the blade's chuck-side face on it and set DRO Z to +.002. Bring the blade's chuck-side face on Z−{{process.pivot_len_in:.3dot}}, lock the carriage. Spindle on: plunge to the pivot's O.D., stopping as it marks: the shoulder face square, its corner sharp."
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{process.square_corners_mm}}"
-diagram = { file = "diagrams/pivot-blade.svg", alt = "To scale: the 1/16 P1 blade's chuck-side face on the shoulder at Z−.4100, plunged to the Ø.125 pivot's O.D.; the groove it plunges next hatched, .165–.315 from the shoulder." }
+diagram = { file = "diagrams/pivot-blade.svg", alt = "To scale: the 1/16 P1 blade's chuck-side face on the shoulder at Z−.4100, plunged to the Ø.125 pivot's O.D." }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -439,6 +439,7 @@ tool = "part"
 drilling = "none"
 sizing = "other"
 instruction = "Groove, three plunges with the {{process.blade_width_in:.4dot}} blade to a floor of Ø{{process.groove_aim_dia_in:.3dot}}: zero the cross-slide dial with the blade's tip on the pivot. Its chuck-side face {{process.groove_plunge_1_in:.4dot}}, then {{process.groove_plunge_2_in:.4dot}}, then {{process.groove_plunge_3_in:.4dot}} toward the end from the shoulder (DRO Z−({{process.pivot_len_in:.3dot}} − each)); lock the carriage and plunge (the miked pivot − {{process.groove_aim_dia_in:.3dot}})/2 in on the radius each time, backing out for chips. The DRO holds the groove's stations."
+diagram = { file = "diagrams/pivot-groove.svg", alt = "To scale: the 1/16 P1 blade at the groove's first station, plunged to the floor; the groove hatched, .165–.315 from the shoulder." }
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{process.pivot_aim_dia_mm}}"
 

@@ -14,8 +14,7 @@
   <path class="cutter" d="M520 180L530 206L530 270L523 267L516 270L509 267L502 270L502 200Z"/>
   <line class="arrow" x1="550" y1="176" x2="550" y2="148"/>
   <text class="label" x="560" y="110">F: faced {{process.face_allowance_in:.2dot}}, square,</text>
-  <text class="label" x="560" y="126">to the centre with no pip;</text>
-  <text class="label" x="560" y="142">centre-drilled next (Op 30)</text>
+  <text class="label" x="560" y="126">to the centre with no pip</text>
   <line class="leader" x1="556" y1="116" x2="518.8" y2="120"/>
   <circle class="leader-dot" cx="518.8" cy="120" r="2"/>
   <text class="label" x="560" y="230">AR tool (schematic), feeding</text>

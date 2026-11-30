@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 466" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale, from above at 3.5 px/mm, the hold and frame as bond-corners.svg: the fixed jaw at the top, X0 Y0 at K (376, 166), +Y up the page; the blank on the taped spoil block, the jaws drawn short. Done before this op, drawn as cut: K reamed .4385, the two screw holes and their countersinks' rims, and the R end's corners the half circle cleared (bond-corners.svg). Hatched: what the end round, the tapers and the top edge take off, outside the plate's outline. The outline from bond.svg's plan (1.4 px/mm) scaled up: the end round R12.44 mm about K (62.2 px) from (5.44, -11.19) to (5.44, +11.19), the tapers to (-10.73, -19.05) and (-10.73, +19.05), the side edges along Y -19.05 and +19.05 (not touched), the top edge from (-40.89, +19.05) to (-42.42, -19.05). The 3/8 in end mill (Ø9.525, r 23.81 px) drawn beside the end round at its X+ point, the plate on its left (conventional), fed +Y. -->
+  <rect class="paper" x="0" y="0" width="760" height="466"/>
+  <text class="title" x="20" y="22">Setup 2, pd-transgear-arm-plate-03-outline, the end mill: the end round, the tapers, the top edge (3.5 px/mm)</text>
+  <rect class="clamp" x="113.5" y="57.33" width="420" height="42"/>
+  <rect class="clamp" x="113.5" y="366.02" width="420" height="42"/>
+  <rect class="fixture-plate" x="161.8" y="99.32" width="311.15" height="266.7"/>
+  <rect class="bond" x="183.99" y="99.32" width="266.7" height="184.03"/>
+  <path class="part-removed" d="M210.8 99.32L394.08 99.32A69.08 69.08 0 0 1 428.5 121.09L428.5 210.9A69.08 69.08 0 0 1 394.08 232.67L210.8 232.67Z"/>
+  <path class="part-kept" d="M227.53 232.67L338.44 232.67L395.04 205.16A43.54 43.54 0 0 0 395.04 126.84L338.44 99.32L232.88 99.32Z"/>
+  <circle class="holes" cx="376" cy="166" r="19.5"/>
+  <circle class="holes" cx="268.44" cy="204.05" r="13.86"/>
+  <circle class="holes" cx="268.44" cy="204.05" r="10.15"/>
+  <circle class="holes" cx="268.44" cy="151.55" r="13.86"/>
+  <circle class="holes" cx="268.44" cy="151.55" r="10.15"/>
+  <circle class="cutter" cx="436.21" cy="166" r="16.67"/>
+  <line class="arrow" x1="462.8" y1="187" x2="462.8" y2="145"/>
+  <line class="datum" x1="369" y1="166" x2="383" y2="166"/>
+  <line class="datum" x1="376" y1="159" x2="376" y2="173"/>
+  <text class="label-on-clamp" x="323.5" y="81.3">fixed jaw</text>
+  <text class="label-on-clamp" x="145" y="390">moving jaw</text>
+  <text class="label-halo" x="250" y="117">X0 Y0 at K</text>
+  <line class="leader" x1="320" y1="413.8" x2="436.2" y2="183.5"/>
+  <circle class="leader-dot" cx="436.2" cy="183.5" r="2"/>
+  <text class="label" x="54" y="425">3/8 in end mill, its side on the end round, the plate on its left (conventional),</text>
+  <text class="label" x="54" y="441">the same {{process.outline_levels:d}} levels down to {{process.outline_bottom_mm:in.3dot}} under face A</text>
+  <line class="leader" x1="475.4" y1="117" x2="404" y2="110"/>
+  <circle class="leader-dot" cx="404" cy="110" r="2"/>
+  <text class="label" x="478.2" y="116">hatched: what</text>
+  <text class="label" x="478.2" y="132">the outline</text>
+  <text class="label" x="478.2" y="148">takes off</text>
+  <text class="label" x="54" y="457">Each pass enters and leaves in air past a side edge; the side edges are not touched.</text>
+</svg>

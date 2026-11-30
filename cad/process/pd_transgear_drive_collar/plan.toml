@@ -287,7 +287,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.bar_dia_in:.3dot}} bar, {{process.stickout_mm:in.2dot}} in out of the jaw fronts (rule)."
 datum = "Z0 (carriage DRO): the bar end faced in Op 10, the pilot's front face."
-diagram = { file = "diagrams/bar.svg", alt = "To scale: the 7/8 in bar in the 3-jaw; the AR tool facing the end to Z0, the pilot's front face; hatched, the rest of the setup's removal: the outside Ø.687, the pilot Ø.390 .140 long and the parting kerf, {{process.part_off_in:.3dot}} from Z0. No hole: the bore is drilled in Setup 2, last." }
+diagram = { file = "diagrams/bar.svg", alt = "To scale: the 7/8 in bar in the 3-jaw; the AR tool facing the end to Z0, the pilot's front face; hatched, the face it takes off. The outside, the pilot and the part-off come later; no hole: the bore is drilled in Setup 2, last." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 22.225, stock_diameter_mm = 22.225, stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{cad.pilot_dia_least_mm}}", support = "none" }
 
 [[setups.operations]]

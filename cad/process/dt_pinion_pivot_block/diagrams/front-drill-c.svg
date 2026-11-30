@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- As Setup 6's picture (plan 6 px/mm; section 4 px/mm from the top face, +X out of the page). The C drill, cutter_dia_mm 6.1468 (24.6 px in the section, 36.9 px in the plan), 118 deg point, in the pivot bore (X 16.732, Y -25.908, NC line 95) at the bottom of its one feed: point Z -2.847 (bore_tip_height_mm), full diameter drill_past_mm 1.0 past K, between the stacks. Drawn short to a break (stick-out not on record). The lift bore not yet drilled (dashed). -->
+  <!-- As Setup 6's picture (plan 6 px/mm; section 4 px/mm from the top face, +X out of the page). The C drill, cutter_dia_mm 6.1468 (24.6 px in the section, 36.9 px in the plan), 118 deg point, in the pivot bore (X 16.732, Y -25.908, NC line 95) at the bottom of its one feed: point Z -2.847 (bore_tip_height_mm), full diameter drill_past_mm 1.0 past K, between the stacks. Drawn short to a break (stick-out not on record). The lift bore, drilled next by the F drill (its own picture), is not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <text class="title" x="20" y="22">Op 340, C drill (dt-pinion-pivot-block-05-front-bores T4): the pivot bore, through past K between the stacks</text>
   <text class="title" x="40" y="48">Plan, 6 px/mm (fixed jaw at the top)</text>
@@ -11,8 +11,6 @@
   <rect class="hidden" x="100" y="310.2" width="150.9" height="19.1"/>
   <line class="centre-line" x1="170" y1="245.4" x2="232" y2="245.4"/>
   <line class="centre-line" x1="200.4" y1="214" x2="200.4" y2="277"/>
-  <line class="centre-line" x1="183" y1="134.4" x2="244" y2="134.4"/>
-  <line class="centre-line" x1="213.4" y1="103" x2="213.4" y2="166"/>
   <line class="datum" x1="86" y1="90" x2="114" y2="90"/>
   <line class="datum" x1="100" y1="76" x2="100" y2="104"/>
   <text class="datum-label" x="104" y="104">X0 Y0</text>
@@ -20,9 +18,7 @@
   <text class="label-on-clamp" x="175" y="349" text-anchor="middle">moving jaw: east end E</text>
   <text class="label-halo" x="94" y="178" text-anchor="end">B</text>
   <text class="label-halo" x="256" y="220">top</text>
-  <text class="label-halo" x="236" y="128">lift bore</text>
   <text class="label-halo" x="224" y="268">pivot bore</text>
-  <circle class="hidden" cx="213.4" cy="134.4" r="19.1"/>
   <rect class="fixture-vise" x="400" y="420" width="300" height="14"/>
   <rect class="clamp" x="420" y="240.2" width="50" height="179.8"/>
   <rect class="clamp" x="629.5" y="240.2" width="50" height="179.8"/>
