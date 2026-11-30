@@ -615,7 +615,7 @@ tool = "drill-47"
 drilling = "twist_drill"
 sizing = "other"
 instruction = "Same file, `M6 T4`: the #47 drill through the strap, one plunge, its full diameter {{process.rod_drill_past_mm:in.3dot}} past the underside; set 2800. Cutting oil."
-diagram = { file = "diagrams/second-end-drill-47.svg", alt = "Section along the strap at the rod-pin hole: the #47 drill, to scale, through the strap, its point in the air just short of the tip block." }
+diagram = { file = "diagrams/second-end-drill-47.svg", alt = "Section along the strap at the rod-pin hole: the right gap block under the strap at the left with the step clamp's toe over it, the strap in the air past its end, the #47 drill, to scale, through the strap, its point in the air just short of the tip block." }
 rpm = 2800
 feed = "{{process.rod_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{cad.strap_thickness_mm}}"

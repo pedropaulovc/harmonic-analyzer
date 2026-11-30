@@ -39,7 +39,7 @@
   <line class="leader" x1="270" y1="370" x2="360" y2="370"/>
   <text class="label" x="364" y="366">both 1 + 1/2 in stacks at the moving jaw,</text>
   <text class="label" x="364" y="382">under B, inside the jaws' sides</text>
-  <!-- Plan, fixed jaw at the top, 1 in = 25 px. -->
+  <!-- Plan, fixed jaw at the top, 1 in = 25 px: X0 the milled left end at x 461.5, T at y 140; the hanger taps and the axle bore on the row .197 from T. -->
   <text class="title" x="430" y="60">Plan (fixed jaw at the top, 1 in = 25 px)</text>
   <rect class="clamp" x="472.5" y="110" width="156.2" height="30"/>
   <rect class="clamp" x="472.5" y="161" width="156.2" height="30"/>

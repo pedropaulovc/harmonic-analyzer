@@ -617,7 +617,7 @@ title = "Deburr and inspect"
 uses = ["air-chamfer-steel"]
 machine = "Bench"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished bar, back face toward the viewer, T up, the LEFT end on the left: the hanger hole, the drilled axle bore and the two clamp holes on one row .197 below the top face, at their stations from the left end; the edges broken." }
+diagram = { file = "diagrams/inspect.svg", alt = "The finished bar, back face toward the viewer, T up, the LEFT end on the left: the two hanger taps, the drilled axle bore and the two clamp holes on one row .197 below the top face, at their stations from the left end; the edges broken." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"

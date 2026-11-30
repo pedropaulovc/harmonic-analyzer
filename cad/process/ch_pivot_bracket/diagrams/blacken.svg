@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 9: the finished bracket, every surface blackened. -->
+  <!-- Setup 9: the finished bracket, every surface blackened. As inspect.svg shifted (+20, -20) and (+10, -20): 7 px/mm, the side view's I at x 480, the hold-down hole 12.700 from I at x 568.9. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="20">Setup 9: blacken every surface with the Oxpho-Blue</text>
   <path class="part-kept" d="M113.1 340 V151.53 A56.9 56.9 0 0 1 226.9 151.53 V340 Z"/>
@@ -15,12 +15,12 @@
   <text class="label" x="266.9" y="98.64">the 4-40 hole's mouth</text>
   <polygon class="part-kept" points="480,340 604.46,340 604.46,297.33 536.9,297.33 536.9,94.64 480,94.64"/>
   <polygon class="active-face" fill="none" points="480,340 604.46,340 604.46,297.33 536.9,297.33 536.9,94.64 480,94.64"/>
-  <rect class="holes" x="551.12" y="297.33" width="32" height="42.67"/>
+  <rect class="holes" x="552.9" y="297.33" width="32" height="42.67"/>
   <rect class="holes" x="480" y="140.85" width="56.9" height="45.5"/>
   <rect class="part-threads" x="500.54" y="94.64" width="15.82" height="47.96"/>
   <text class="label" x="480" y="50">Side:</text>
-  <line class="leader" x1="567.12" y1="318.66" x2="624.46" y2="273.33"/>
-  <circle class="leader-dot" cx="567.12" cy="318.66" r="2"/>
+  <line class="leader" x1="568.9" y1="318.66" x2="624.46" y2="273.33"/>
+  <circle class="leader-dot" cx="568.9" cy="318.66" r="2"/>
   <text class="label" x="624.46" y="277.33">the hold-down hole</text>
   <text class="label" x="20" y="385">Every face, edge and hole: cleaned, brightened (not the bore or the holes), swabbed, burnished, oiled.</text>
 </svg>

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" font-family="sans-serif" font-size="12">
-  <!-- Setup 6: the finished arm, every surface blackened. Plan, 1 in = 55 px. -->
+  <!-- Setup 6: the finished arm, every surface blackened. Plan, 1 in = 55 px, X0 Y0 the hub's axis at (380, 130), +Y up the page, as first-end.svg. -->
   <rect class="paper" x="0" y="0" width="760" height="260"/>
   <text class="title" x="20" y="20">Setup 6: blacken every surface with the Oxpho-Blue</text>
   <path class="part-kept" d="M63.9 83.0 A1731.5 1731.5 0 0 0 696.1 83.0 L696.1 118.2 A1766.2 1766.2 0 0 1 63.9 118.2 Z"/>

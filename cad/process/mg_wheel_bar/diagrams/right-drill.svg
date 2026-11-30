@@ -35,11 +35,12 @@
   <text class="label" x="356" y="106">its full diameter {{process.drill_past_mm:in.3dot}} past F, beside the stacks;</text>
   <text class="label" x="356" y="122">drawn in clamp hole 1; hole 2 the same</text>
   <text class="title" x="430" y="270">Plan, fixed jaw at the top (1 in = 25 px)</text>
-  <!-- Plan, fixed jaw at the top, 1 in = 25 px: X0 the milled left end. -->
+  <!-- Plan, fixed jaw at the top, 1 in = 25 px: X0 the milled left end at x 460, the row .197 from T at y 314.9. Setup 3's two #4-40 hanger taps (X .185 and .585, drawn at the tap's .112 major) and 3/16 axle bore (X 2.401); the #9 in clamp hole 1 (X 7.382), clamp hole 2 (X 8.760) already drilled. -->
   <rect class="clamp" x="525.3" y="280" width="156.2" height="30"/>
   <rect class="clamp" x="525.3" y="331" width="156.2" height="30"/>
   <rect class="part-kept" x="460" y="310" width="230" height="21"/>
-  <circle class="holes" cx="465" cy="314.9" r="2.25"/>
+  <circle class="holes" cx="464.62" cy="314.9" r="1.4"/>
+  <circle class="holes" cx="474.62" cy="314.9" r="1.4"/>
   <circle class="holes" cx="520" cy="314.9" r="2.33"/>
   <circle class="holes" cx="679" cy="314.9" r="2.45"/>
   <circle class="cutter" cx="644.6" cy="314.9" r="2.45"/>
