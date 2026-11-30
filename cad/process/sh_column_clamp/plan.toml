@@ -519,12 +519,12 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_section_mm}}
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.blank_length_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{process.blank_section_mm}}", y = "{{process.blank_section_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
-instruction = "Every blank, clamped, before its touch-offs: stand the 1-2-3 block on both jaw tops on a 1 x 2 in face (3 in tall, the 2 in across the jaws) and slide it along them until it touches the blank's LEFT face above the jaws."
-inspection = "A .002 feeler leaf does not enter between the block and the blank's LEFT face, at the jaw tops or at the blank's top: the blank stands square to the bed, so the first end is faced square to its sides."
+instruction = "Every blank, before its touch-offs, the vise closed snug, not yet tight: stand the 1-2-3 block on both jaw tops on a 1 x 2 in face (3 in tall, the 2 in across the jaws) and slide it along them until it touches the blank's LEFT face above the jaws. Then lift the block off and close the vise tight."
+inspection = "Before the block comes off: a .002 feeler leaf does not enter between the block and the blank's LEFT face, at the jaw tops or at the blank's top. The blank stands square to the bed, so the first end is faced square to its sides. Enters: the next op, before the block comes off."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Only if the leaf enters: loosen the vise a little, tap the blank's top so the gap closes (toward the block if the gap is at the top, away from it if at the jaw tops), close the vise and check again. Then lift the block off."
+instruction = "Only if the leaf enters: the vise still snug, tap the blank's top so the gap closes (toward the block if the gap is at the top, away from it if at the jaw tops), its foot kept on the work stop's rod (each later blank), and check again with the block; then lift the block off and close the vise tight."
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0 the bar's axis: 3D probe on the left and right faces and on the fixed jaw."
