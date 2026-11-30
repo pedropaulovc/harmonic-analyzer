@@ -1,0 +1,55 @@
+name: Offline gates
+
+# SolidWorks-free doit gates on a Windows runner. Advisory for now (owner ruling
+# 2026-11-29): not a required check; a red run must be explained in the PR.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: offline-gates-${{ github.event.pull_request.number || github.ref }}
+  # Cancel superseded PR runs; let every push to main finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      # Never pull from or publish to the shared Azure artefact cache; CI holds
+      # no Azure credentials. The test suite's own cloud guard (conftest.py)
+      # stays active underneath.
+      HARMONIC_REMOTE_CACHE_MODE: 'off'
+      # No collector on the runner: the OTLP exporters' loopback probe finds
+      # none and disables them (fail silent); JSONL capture stays in cad/out.
+      PYTHONUTF8: '1'
+    steps:
+      # No submodules: `references` is excluded from builds (.farm-sources.json).
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: uv sync
+        run: uv sync --frozen
+      - name: Offline gates
+        shell: pwsh
+        run: >-
+          uv run --frozen python -m doit --continue -n $env:NUMBER_OF_PROCESSORS
+          check:recipe check:graph check:config check:math check:undefined_names
+          check:inert check:cache check:nameplate check:numerals check:telemetry
+          check:watchdog check:flagonly check:partiso check:budget
+      - name: Upload logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: offline-gates-logs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: cad/out/logs/
+          if-no-files-found: warn
