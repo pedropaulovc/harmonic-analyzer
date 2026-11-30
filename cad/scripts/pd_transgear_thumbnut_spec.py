@@ -80,7 +80,7 @@ NECK_RADIUS_PLACES = 2
 # The arc's centre stands NECK_RADIUS outside the waist, at the waist's
 # station: (WAIST_DIA / 2 + NECK_RADIUS, WAIST_Y) in (radius, y).
 NECK_CENTRE = (WAIST_DIA / 2.0 + NECK_RADIUS, WAIST_Y)
-if not _NECK_DEPTH < NECK_RADIUS and NECK_RADIUS > WAIST_Y:
+if not (_NECK_DEPTH < NECK_RADIUS and NECK_RADIUS > WAIST_Y):
     raise AssertionError("MHA-PD-13 neck arc does not reach the seat and the cap")
 # Dished front face: a conical recess from the rim's Ø down to a flat floor,
 # centred on the axis; the front countersink is cut in that floor.  The
