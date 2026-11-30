@@ -104,8 +104,9 @@ insert = "insert-tcmt-21-51-hfp"
 
 # The AL, the 4132 set's left-hand holder: it turns toward the tailstock, so
 # its nose reaches an edge that faces the chuck. MHA-DT-VN-61's plan
-# chamfers the head's under-head edge with it, the shank in the 3-jaw and the
-# head out (owner ruling 2026-11-29 (Pedro), DT-05 counterbores option C).
+# chamfers the head's under-head edge with it, the screw in a threaded split
+# bush in the 3-jaw and the head out (owner ruling 2026-11-29 (Pedro), DT-05
+# counterbores option C).
 # Ownership: cad/config/shop-equipment/tools-cutting.toml tools.lathe-al,
 # same key. Same seat as the AR's, so the same steel insert.
 [tools.lathe-al]

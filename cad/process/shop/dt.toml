@@ -380,6 +380,10 @@ diameter_mm = 5.6134
 # shop-equipment/ fixtures.dt-pinion-spring-drill-cover.
 [tools.dt-pinion-spring-drill-cover]
 description = "Drill cover: a 1 in length of the 1/2 x 3/4 in 6061 bar, bonded on its 1/2 in face over the strip"
+# Shop-made in the MHA-DT-VN-61 traveler's Setup 1 from the owned 1/2 in C360
+# bar; ownership: shop-equipment/ fixtures.dt-post-mount-screw-thread-bush.
+[tools.dt-post-mount-screw-thread-bush]
+description = "Threaded split bush: Ø.50 x .45 C360 brass, tapped 1/4-20 through and slit, a nick on its rim for jaw 1"
 # The #30 hole through the full-hard strip under its 6061 cover (program
 # dt-pinion-spring-01-hole). Machinery's Handbook 27th ed. Table 19, Feeds and Speeds for
 # Drilling, Reaming, and Threading Stainless Steels (PDF1388/p1067), row

@@ -8,31 +8,42 @@
 # clears that corner by .001 (dt_vn_post_mount_screw_spec
 # HEAD_EDGE_CORNER_MARGIN_MM), the title block's .010 chamfer its cap.
 # On the manual lathe (owner ruling 2026-11-21: turned parts get lathe
-# travelers, no NC). One chucking per screw: the plain shank in the 6 in
-# 3-jaw (cad/process/shop/common.toml workholding.chuck-3jaw-6, least grip
-# Ø.1750 measured; the shank is Ø.24-.25), the head toward the tailstock with
-# its under-head face .45 out of the jaw fronts and the rest of the shank in
-# the chuck and spindle bore. The thread starts 2.50 under the head (MSC's
-# 1.500 thread on the 4 in screw), behind the jaws, so the jaws hold only the
-# plain shank. The under-head edge faces the chuck, so the left-hand AL
-# holder of the owned Warner set (lathe.toml tools.lathe-al) cuts it with
-# its nose, the compound at 45°, in light passes checked between them with
-# the calipers' jaws flat on the under-head face (the hub plug's chamfer
-# check, ch_rocker_strap_tl_hub_plug). The .45 stand-out leaves the AL's
-# insert about .075 off the jaw fronts and the work's stick-out (.687 to the
-# head's top) under three times the shank's least Ø (lathe_holding).
+# travelers, no NC).
+#
+# The screw is threaded full length (_msc_40923906: MSC's own product
+# photograph of 40923906 and the maker's 1464MSL "Fully Threaded" listings,
+# read 2026-11-30; the MSC drawing's 1.500 thread is ASME B18.6.3's minimum
+# full thread). There is no plain shank for the jaws: the hardened 3-jaw
+# would crush the crests (owner 2026-11-30: "won't Setup 1 damage the screw
+# thread?"). So the jaws grip a brass split bush tapped 1/4-20, and the bush
+# holds the screw by its own thread form, as the split bushes of the small
+# DT lathe parts hold theirs (dt_crank_pinion_pin, #3498; the bush goes back
+# in by a nick at jaw 1). Setup 1 makes the bush once for the lot from the
+# 1/2 in C360 bar on hand (stock-bought.toml c360-round-1-2): faced, drilled
+# #7 and tapped 1/4-20 through from the tailstock (the owned tap in the
+# T-handle wrench on the MT3 dead centre, as pd_transgear_thumbnut taps), then
+# slit. It is recorded as shop-made workholding (cad/config/shop-equipment/
+# fixtures.toml dt-post-mount-screw-thread-bush). Every tool is on hand; no
+# nut or collet is bought. Setup 2, per screw: the screw run into the bush
+# from its face until the under-head face stands .25 off it, the bush in the
+# 3-jaw on .25 with .20 out; the jaws close the slit, the bush's thread holds
+# the screw's flanks over the bush's length, and the jaws never touch the
+# screw. The thread the bush holds lies .25-.70 under the head, in the post's
+# clearance hole at assembly, far from the .25 the plate's tap engages at the
+# cut end.
 #
 # Bought, not stock (owner ruling 2026-11-20, #2368, as MHA-DT-09 and
 # MHA-DT-39; stock_bom: a -vn- part with an enrolled plan is a modified
 # bought part, owner ruling 2026-11-29 (Pedro), DT-05 option C): no stock
-# row; the stock BOM reads the registry SKU. The cut to length is not this
-# traveler's: each screw is cut to its own hole at MHA-DT-00 (the sheet's
-# note 1).
+# row; the stock BOM reads the registry SKU, which a stock_refs entry would
+# replace, so the bush's brass is named in the stock line only (the
+# dt_cone_tip_end_screw precedent). The cut to length is not this traveler's:
+# each screw is cut to its own hole at MHA-DT-00 (the sheet's note 1).
 title = "Cone Pivot Post Mount Screw"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "Plain carbon steel, SAE J82 / ASME B18.6.3, zinc plated: MSC 40923906 (1/4-20 x 4 in slotted fillister head screw), as supplied"
-stock = "Lot: {{process.quantity:d}} screws, bought: MSC 40923906, used as supplied but for the head's under-head edge."
+material = "Plain carbon steel, SAE J82 / ASME B18.6.3, zinc plated: MSC 40923906 (1/4-20 x 4 in slotted fillister head screw, threaded full length), as supplied"
+stock = "Lot: {{process.quantity:d}} screws, bought: MSC 40923906, used as supplied but for the head's under-head edge. For the split bush that holds them: a {{process.bush_length_in:.2dot}} in piece of the Ø{{process.bush_dia_in:.2dot}} C360 brass bar."
 shop = "../shop"
 # Plain low-carbon screw steel: the 1018 rows.
 material_key = "lathe-1018-cold-finished"
@@ -45,7 +56,8 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["As bought", "The screw's thread, slot, head and length are left as bought: only the head's under-head edge is cut here."],
+  ["As bought", "The screw's thread, slot, head and length are left as bought: only the head's under-head edge is cut here. The screw is threaded right up to the head."],
+  ["The thread", "No jaw ever touches the screw: it is held by its own thread in a brass bush tapped 1/4-20 (Setup 1), and the jaws grip the bush."],
   ["Cut to fit", "Each screw is cut to its own hole at MHA-DT-00 (the drawing's note 1), not on this traveler."],
 ]
 
@@ -61,16 +73,80 @@ quantity = 2
 blank_x_in = 0.414
 blank_y_in = 4.237
 blank_z_in = 0.414
-# The under-head face's stand-out from the jaw fronts: room for the AL's
-# insert (its 1/4 IC triangle reaches .375 toward the chuck from the nose).
-head_out_in = 0.45
-# lathe_holding: the work out of the jaws, the stand-out plus the head's .237
-# (MSC's largest), (.45 + .237) x 25.4.
-stickout_mm = 17.4498
-# The jaws grip the plain shank at the screw's 1/4 size; its least is the
-# class 2A minimum major, .2408 (ASME B1.1; _external_thread_limits).
-shank_dia_mm = 6.35
-shank_dia_min_mm = 6.11632
+# The threaded split bush (Setup 1): a piece of the 1/2 in C360 bar on hand.
+# .45 long so the owned 1/4-20 hand tap's full thread runs out of its back
+# face even if the tap is a taper: a regular 1/4-20 hand tap has 1.00 of
+# thread (ICS Cutting Tools' tap dimension table and Redline's tap pages,
+# read 2026-11-30; the owned tap's own length is not on record, so Op 40
+# checks it) and a taper's lead takes up to .50 of it, leaving .50 of full
+# thread. In the 3-jaw on .25, .20 out of the jaw fronts, in both setups.
+bush_dia_in = 0.5
+bush_dia_mm = 12.7
+bush_length_in = 0.45
+bush_length_mm = 11.43
+bush_grip_in = 0.25
+bush_out_in = 0.2
+bush_stickout_mm = 5.08
+# The tap's pencil mark, from the top of its lead: at the bush's face, the
+# full thread has run .05 past the back face.
+tap_mark_in = 0.5
+# Setup 2: the under-head face .25 off the bush's face (set .23-.27 with the
+# calipers' inside jaws), so .45 off the jaw fronts: the AL's insert reaches
+# .375 back toward the chuck from its nose (its 1/4 IC triangle) and its
+# holder stays clear of the jaws by about .075. The bush's face at .25 is
+# clear of the insert's trailing edge: that edge, at 30° to the axis, stands
+# .204 + .25 x tan 30° = .348 off the axis there, over the bush's .25 radius.
+head_gap_in = 0.25
+head_gap_min_in = 0.23
+head_gap_max_in = 0.27
+# lathe_holding: the screw out of the bush, the gap's .27 most plus the
+# head's .237 (MSC's largest), (.27 + .237) x 25.4.
+stickout_mm = 12.8778
+# The least section in that stick-out is the thread's minor: the class 2A
+# UNR minor .1876 (ASME B1.1, ref) less the pitch-diameter tolerance .0037
+# (.2164-.2127), .1839 x 25.4; three times it is 14.01, over the stick-out.
+thread_minor_min_mm = 4.67106
+
+[[tools]]
+id = "ar"
+name = "AR turning tool"
+ref = "lathe-ar-tcgt-hal"
+
+[[tools]]
+id = "centre"
+name = "No. 1 centre drill"
+ref = "centre-drills-carbide-60"
+
+[[tools]]
+id = "drill-7"
+name = "#7 drill (.201)"
+ref = "jig-drill-7"
+
+[[tools]]
+id = "tap"
+name = "1/4-20 tap; T-handle tap wrench with a centre hole in its top, for the MT3 dead centre"
+ref = "jig-tap-1-4-20-plug"
+
+[[tools]]
+id = "centre-dead"
+name = "MT3 dead centre"
+ref = "dead-centre-mt3"
+
+[[tools]]
+id = "saw"
+name = "14 in metal-cutting saw"
+ref = "saw-evolution-14"
+
+[[tools]]
+id = "hacksaw"
+name = "Junior hacksaw, 32 TPI"
+ref = "junior-hacksaw"
+
+[[tools]]
+id = "bush"
+name = "Threaded split bush"
+ref = "dt-post-mount-screw-thread-bush"
+description = "The Ø.50 x .45 brass bush tapped 1/4-20 and slit, made in Setup 1, its nick at jaw 1"
 
 [[tools]]
 id = "al"
@@ -84,14 +160,89 @@ ref = "jig-files"
 
 [[setups]]
 machine_kind = "lathe"
-title = "3-jaw on the plain shank: chamfer the head's under-head edge"
+title = "Split bush, once for the lot: face, drill, tap 1/4-20, slit"
+uses = ["saw", "centre-dead"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The screw's plain shank in the 6 in 3-jaw, the head toward the tailstock, its under-head face {{process.head_out_in:.2dot}} in out of the jaw fronts; the rest of the shank runs into the chuck and the spindle bore. The jaws hold the plain shank only: the thread starts 2.50 in under the head, behind them. Jaws tightened with the chuck key."
+holding = "A {{process.bush_length_in:.2dot}} in piece sawn off the Ø{{process.bush_dia_in:.2dot}} brass bar with the metal-cutting saw, in the 3-jaw on {{process.bush_grip_in:.2dot}} in, its sawn face {{process.bush_out_in:.2dot}} in out of the jaw fronts. One bush holds both screws in Setup 2."
+datum = "None read: the hole is drilled and tapped from the tailstock, on the spindle's axis, right through the piece."
+diagram = { file = "diagrams/bush.svg", alt = "To scale: the 1/2 in brass piece in the 3-jaw on {{process.bush_grip_in:.2dot}}, {{process.bush_out_in:.2dot}} out of the jaw fronts, a nick on its rim at jaw 1; the AR tool facing its end. The hole is drilled and tapped later; the tap has its own picture." }
+lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.bush_stickout_mm}}", minimum_diameter_mm = "{{process.bush_dia_mm}}", support = "none" }
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Face the piece's end square in a light skim. Spindle stopped, file a nick on its rim in line with jaw 1: the bush goes back into the chuck with the nick at jaw 1 every time."
+settings = "lathe-ar-c360"
+cut_diameter_mm = "{{process.bush_dia_mm}}"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "centre"
+drilling = "none"
+sizing = "other"
+instruction = "Spot the centre from the tailstock with the No. 1 centre drill, only the point's cone, about Ø.12 across: under the #7 drill, so the drill removes it."
+settings = "lathe-centre-c360"
+cut_diameter_mm = 3.0
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "drill-7"
+drilling = "twist_drill"
+sizing = "other"
+instruction = "Drill #7 right through the piece from the tailstock, pecking: about .20 a peck, the drill drawn clear of the hole each time to shed its chips."
+rpm = 2000
+feed = "tailstock quill by hand, light and steady, dry"
+cut_diameter_mm = 5.1054
+hole_depth_mm = "{{process.bush_length_mm}}"
+peck = { step_mm = 5.1054, retract = "full" }
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "other"
+tool = "tap"
+drilling = "none"
+sizing = "other"
+instruction = "Spindle off, in its lowest back-gear range so the chuck is stiff to turn. Caliper the 1/4-20 tap from the top of its lead (where its threads reach full size) to the end of its threads: it must be {{process.tap_mark_in:.2dot}} or more, so its full thread runs through the bush. Pencil-mark it {{process.tap_mark_in:.2dot}} above the top of its lead and fit it in the T-handle tap wrench (centre hole in its top); the MT3 dead centre in the tailstock, its point in the wrench's centre hole to keep the tap on axis."
+feed = "by hand, T-handle tap wrench"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "other"
+tool = "tap"
+drilling = "none"
+sizing = "other"
+instruction = "Holding the chuck by hand against the wrench, start the 1/4-20 tap and turn on, backing off every half turn, a drop of oil on it, advancing the quill to follow; stop when the mark reaches the bush's face (the full thread has then run out of the back face into the chuck's bore) and back the tap out."
+diagram = { file = "diagrams/bush-tap.svg", alt = "To scale: the 1/4-20 tap from the tailstock right through the brass piece, its lead out of the back face into the chuck's bore, its pencil mark at the face; the T-handle wrench on the MT3 dead centre." }
+feed = "by hand, T-handle tap wrench"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "other"
+tool = "hacksaw"
+drilling = "none"
+sizing = "other"
+instruction = "Take the piece out. In the bench vise, saw one slit along its whole length with the junior hacksaw, through one wall into the hole, directly opposite the nick (midway between the other two jaws when the nick is at jaw 1). Break the slit's edges and the hole's mouths with the smooth file, and run the tap through again by hand to clear the slit's burr from the thread. Wipe the bush clean."
+inspection = "A screw runs into the bush by hand, the thread catching nowhere."
+gauge_checks = "other"
+
+[[setups]]
+machine_kind = "lathe"
+title = "3-jaw on the threaded split bush: chamfer the head's under-head edge"
+uses = ["bush"]
+machine = "PM-1127VF-LB lathe"
+indexing = "none"
+machine_ref = "pm-1127vf-lb"
+holding = "Off the lathe, run the screw's tip into the split bush's faced end and turn the bush up the thread by hand until the under-head face stands {{process.head_gap_in:.2dot}} in off the bush's face ({{process.head_gap_min_in:.2dot}}–{{process.head_gap_max_in:.2dot}}, the calipers' inside jaws in the gap). The bush in the 6 in 3-jaw on {{process.bush_grip_in:.2dot}} in, its nick at jaw 1, its face {{process.bush_out_in:.2dot}} in out of the jaw fronts; the rest of the screw runs back through the chuck into the spindle bore. Jaws tightened with the chuck key until the head cannot be turned by hand: the jaws close the slit and the bush grips the thread. The jaws never touch the screw."
 datum = "None set: the chamfer is cut to the head's own edge and checked by its legs."
-diagram = { file = "diagrams/lathe.svg", alt = "Op 10, to scale: the bought screw's plain shank in the 3-jaw, the head toward the tailstock, its under-head face .45 out of the jaw fronts; the AL's nose on the near side of the under-head edge, the compound at 45°." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.shank_dia_mm}}", stock_diameter_mm = "{{cad.head_dia_ref}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{process.shank_dia_min_mm}}", support = "none" }
+diagram = { file = "diagrams/lathe.svg", alt = "Op 70, to scale: the bought screw in the threaded split bush, the bush in the 3-jaw on .25 with .20 out, the under-head face .25 off the bush's face; the AL's nose on the near side of the under-head edge, the compound at 45°." }
+lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{process.thread_minor_min_mm}}", support = "none" }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -99,7 +250,7 @@ speed_kind = "spindle"
 tool = "al"
 drilling = "none"
 sizing = "other"
-instruction = "Compound at 45°, parallel to the chamfer: its feed runs out from the axis and toward the tailstock. Spindle stopped: rock the chuck by hand to see the insert and holder clear the jaws. Spindle running: from the under-head face just inside the edge, feed the compound out past the head Ø; between passes move the carriage .002 toward the head, to a {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}} × 45° chamfer, aiming at {{cad.head_chamfer_in:.3dot}}."
+instruction = "Compound at 45°, parallel to the chamfer: its feed runs out from the axis and toward the tailstock. Spindle stopped: rock the chuck by hand to see the insert and holder clear the bush and the jaws. Spindle running: from the under-head face just inside the edge, feed the compound out past the head Ø; between passes move the carriage .002 toward the head, to a {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}} × 45° chamfer, aiming at {{cad.head_chamfer_in:.3dot}}."
 settings = "lathe-al-1018"
 cut_diameter_mm = "{{cad.head_dia_ref}}"
 inspection = "Chamfer {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}} × 45°, spindle stopped: the leg is half of the head Ø less the flat (the calipers' jaws flat on the under-head face either side of the shank, closed onto the chamfer). Small: another light pass; over {{cad.head_chamfer_max_in:.3dot}}: scrap the screw; make another."
@@ -111,4 +262,4 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped, take the screw out. Rub any burr off the chamfer's edges with the smooth file without touching the under-head face's flat (it seats on MHA-DT-05's floor). Wipe the screw and oil the chamfer, bare steel through the zinc, as the drawing's finish says."
+instruction = "Spindle stopped, take the bush out of the chuck and turn the screw out of it by its head. Rub any burr off the chamfer's edges with the smooth file without touching the under-head face's flat (it seats on MHA-DT-05's floor). Wipe the screw and oil the chamfer, bare steel through the zinc, as the drawing's finish says. Keep the bush for the second screw."
