@@ -37,12 +37,6 @@ turning_material = "brass"
 
 standing = true
 
-[[notes]]
-title = "This job"
-rows = [
-  ["To buy", "Setups 2 and 3: the AR's TCGT-21.51 HAL inserts; Setup 3: the mandrel's 3/8-16 x 1-1/2 in fully threaded hex bolt, its nut and two 3/8 x 1-1/2 in OD fender washers (none on record); Setup 4: the .377 and .381 pin gauges."],
-]
-
 [cad]
 file = "../../out/features/dt_cylinder_end_disc/features.toml"
 adapter = "turned_bush"
@@ -78,7 +72,6 @@ ref = "saw-evolution-14"
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
-status = "to_order"
 
 [[tools]]
 id = "dead-centre"
@@ -104,7 +97,11 @@ ref = "jig-files"
 id = "pin-gauges"
 name = "Pin gauges .377 and .381"
 ref = "pin-gauges"
-status = "to_order"
+
+[[tools]]
+id = "mandrel-bolt"
+name = "Mandrel bolt set: 3/8-16 x 1-1/2 in fully threaded hex bolt, its nut and two 3/8 x 1-1/2 in OD fender washers"
+ref = "mandrel-bolt-set-3-8-16"
 
 [[setups]]
 machine_kind = "other"
@@ -142,6 +139,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "lathe"
 title = "4-jaw: face to thickness, drill V"
+uses = ["dead-centre"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -193,6 +191,7 @@ peck = "none"
 [[setups]]
 machine_kind = "lathe"
 title = "Bolt mandrel: turn the outside"
+uses = ["mandrel-bolt"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"

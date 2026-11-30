@@ -579,3 +579,18 @@ supply = "shop_made"
 purchase = "Saw a 1 in length off the owned 1/2 x 3/4 in 6061-T6511 bar (stock.6061-flat-1-2x3-4, OnlineMetals 1164; shared with fixtures.dt-arbor-pedestal-strap-pad) with the 12 in hacksaw (tools-hand.toml hacksaw-12) and file the sawn ends' burrs off. Nothing else: its faces stay as supplied."
 note = "Not made: shop-made from owned stock. Bonded on its 1/2 in face over the MHA-DT-24 strip piece with consumables.hold-painters-tape-ca, so the #30 drill enters aluminium and leaves the .015 strip backed on both faces: the tool audit's (2026-11-23, row drill-30-cobalt) strip clamped between two scrap plates, with no breakthrough grab and no lobing; the spoil plate is the lower plate. Miked across its 3/4 in height before use (the traveler's gate)."
 pieces = 1
+
+# --- MHA-DT-35 cylinder end disc: the Setup 3 bolt mandrel (cad/process/dt_cylinder_end_disc/plan.toml)
+[fixtures.mandrel-bolt-set-3-8-16]
+name = "Mandrel bolt set: a 3/8-16 x 1-1/2 in fully threaded hex bolt, its nut and two 3/8 x 1-1/2 in OD fender washers"
+kind = "fixture"
+status = "to_order"
+note = "Not owned (none on record): to buy. MHA-DT-35 Setup 3: the blank clamped between the two washers on the bolt, the bolt's shank in the 3-jaw."
+
+# --- MHA-PN-03 pen hanger: the slots are tried on a finished pen rod (cad/process/pn_pen_hanger/plan.toml)
+[fixtures.pn-pen-rod-try-rod]
+name = "Pen rod MHA-PN-04, made first by its own traveler"
+kind = "fixture"
+status = "to_make"
+supply = "shop_made"
+note = "Not made: the MHA-PN-04 pen rod (cad/process/pn_pen_rod/plan.toml). MHA-PN-03 Setups 7 and 8 try the hanger's slots on it."

@@ -73,7 +73,6 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.right_face_width_min_in:.3dot}}–{{cad.right_face_width_max_in:.3dot}} wide (L, the left face, to the right face), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (B, the bottom end with the tap, to T, the top end), {{cad.back_face_depth_min_in:.3dot}}–{{cad.back_face_depth_max_in:.3dot}} deep (back face to front face)."],
   ["Coolant", "Brass: no coolant on the end mills."],
-  ["Bought, not received", "Setups 2–7: the 1/2 in carbide end mill; Setup 8: the spring tap guide."],
 ]
 
 [cad]
@@ -237,7 +236,6 @@ tap_wrench_reach_max_mm = 182.11
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "em-eighth"
 name = "1/8 in carbide end mill"
@@ -254,7 +252,6 @@ ref = "jig-drill-43"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "tap-4-40"
 name = "4-40 plug tap"
@@ -291,6 +288,7 @@ ref = "feeler-gauges"
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
+uses = ["files"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "From above, to scale: the 3/8 × 1-1/4 in brass bar, its long end in the saw's vise, the blade in its .125 kerf; one blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long off its end." }
@@ -320,6 +318,7 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "Top end T"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -354,6 +353,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Bottom end B to the height"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -393,6 +393,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Left face L"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -427,6 +428,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Right face to the width"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -461,6 +463,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Back face"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -495,6 +498,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Front face to the depth; the window"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -572,6 +576,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Bottom end: drill and tap the thumb-screw hole"
+uses = ["feelers", "square"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -662,6 +667,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr, inspect"
+uses = ["deburr", "files"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished frame: the window, its four rails and the tapped hole in the bottom end B breaking into the window." }

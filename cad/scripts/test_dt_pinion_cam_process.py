@@ -22,12 +22,24 @@ import _gcode
 import _process_plans
 import cam_nc
 import export_features
+import stock_bom
 
 STEM = "dt_pinion_cam"
 PLAN = tomllib.loads(_process_plans.plan_path(STEM).read_text(encoding="utf-8"))
 SHOP = _process_plans.load_shop()
 RECIPE = _cam_programs.load_recipe(STEM)
 FEATURES = export_features.requirement_manifest(STEM)
+
+
+def _statuses() -> dict[str, str]:
+    """Inventory key -> status of each item the plan's setups use, as the
+    sheet's availability rows (prechips) and the stock list read them."""
+    return stock_bom.plan_availability(
+        PLAN,
+        _process_plans.load_shop(),
+        stock_bom._shop_equipment.load(),
+        stock_bom.load_stock(),
+    )
 
 
 def _context(plan: dict = PLAN) -> dict:
@@ -106,7 +118,7 @@ def test_the_plan_is_an_enrolled_traveler_and_cam_stem() -> None:
     assert PLAN["revision"] != "placeholder"
     assert STEM in _process_plans.enrolled_stems()
     tools = {t["id"]: t for t in PLAN["tools"]}
-    assert tools["reamer"].get("status") == "not_received"  # the Shars 404-7303 set
+    assert _statuses()[tools["reamer"]["ref"]] == "not_received"  # the Shars 404-7303 set
     # Fit audit F19: the MHA-DT-17 rod gauges the bore; no Class ZZ pins.
     assert "pins" not in tools
     assert not {t["ref"] for t in PLAN["tools"]} & {"zz-pins-2510-2515"}

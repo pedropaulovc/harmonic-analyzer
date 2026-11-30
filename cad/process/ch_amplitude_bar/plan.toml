@@ -147,8 +147,6 @@ rows = [
   ["Finished", "{{cad.top_end_length_min_in:.2f}}–{{cad.top_end_length_max_in:.2f}} long, foot end to top end."],
   ["Faces", "The drawing names none; this traveler names them L, F, R and B and marks them on each blank in Setup 1 (Op 20). L carries the foot notch's ledge (Detail A, .073), R the top notch's ledge (Detail B, .063), and B is the face the pin hole is located from (View C, .125). Keep the marks readable."],
   ["Overhang", "The bars hang about 25 in past the vise: before every X move, check nothing stands in their sweep beside the table."],
-  ["To buy", "Setups 1, 4 and 5: the 48 in steel rule; Setup 5: the .0775 reamer."],
-  ["Bought, not received", "Setups 2, 3 and 5: the 1/2 in carbide end mill; Setup 5: the .077 minus pin gauge."],
 ]
 
 [cad]
@@ -497,7 +495,6 @@ reamer_oal_mm = 63.5
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "saw"
 name = "2-3/4 x .064 HSS slitting saw, 1 in hole, on the R8 stepped saw arbor"
@@ -538,7 +535,6 @@ ref = "drill-49"
 id = "reamer-0775"
 name = ".0775 reamer"
 ref = "reamer-0775"
-status = "to_order"
 [[tools]]
 id = "cutoff-saw"
 name = "Evolution miter saw"
@@ -547,7 +543,6 @@ ref = "saw-evolution-14"
 id = "rule"
 name = "48 in steel rule, 1/64 in (Insize 7110-1200)"
 ref = "steel-rule-48"
-status = "to_order"
 [[tools]]
 id = "arbor-press"
 name = "Arbor press"
@@ -559,9 +554,8 @@ ref = "jig-files"
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauge .077 from the .061-.500 set"
-ref = "pin-gauges"
-status = "not_received"
-description = "One pin of the .001-step minus set on order: the .077 stands in the reamed hole for the drop and place readings"
+ref = "pin-gauges-minus"
+description = "One pin of the .001-step minus set: the .077 stands in the reamed hole for the drop and place readings"
 [[tools]]
 id = "feelers"
 name = "Feeler gauges"
@@ -574,6 +568,7 @@ ref = "v-blocks"
 [[setups]]
 machine_kind = "other"
 title = "Saw, mic, bow-check and straighten the blanks; saw the riser"
+uses = ["feelers"]
 machine = "Saw / bench / surface plate / arbor press"
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "A 72 in length of the 1/4 in square bar with two blanks marked off it, a kerf after each, the bar in the saw's vise; below, a blank on the surface plate with a .005 feeler leaf at its side face." }
@@ -588,7 +583,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Saw {{process.quantity:d}} blanks {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} long, two from each 72 in length, the bar flat in the saw's vise, each marked off with the 48 in rule. File the burrs off both ends."
 feed = "hand"
-inspection = "Each blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} long: the 48 in rule (to buy; 1/64 in graduations). Shorter: scrap it (another length); longer: saw it again."
+inspection = "Each blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} long: the 48 in rule (1/64 in graduations). Shorter: scrap it (another length); longer: saw it again."
 gauge_checks = [{ gauge = "steel-rule-48", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
 
 [[setups.operations]]
@@ -696,6 +691,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.riser_height_min_
 [[setups]]
 machine_kind = "other"
 title = "Foot ends and foot notches"
+uses = ["feelers", "torque-wrench", "square", "hex-bit-5mm"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -866,6 +862,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Compare each bar's length with bar 1"
+uses = ["v-blocks"]
 machine = "Bench / surface plate"
 indexing = "none"
 diagram = { file = "diagrams/measure.svg", alt = "Bar 1 and another bar side by side on the surface plate, their foot ends against a 1-2-3 block as the stop; at the top ends the calipers' beam end on the end that stands out, the depth rod run out to the other end." }
@@ -904,6 +901,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Top ends to length, top notches, pin holes"
+uses = ["feelers", "pin-gauges"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"

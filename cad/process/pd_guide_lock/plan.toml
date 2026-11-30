@@ -19,7 +19,7 @@ title = "Guide Lock"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "Low-carbon steel, AISI 1018 (one of the drawing's grades), bought as 1/16 × 5/8 cold-drawn strip; the drawing's sheet thickness is the strip's, as supplied"
-stock = "Qty {{process.quantity:g}} and one spare. {{process.blank_thickness_in:fraction}} × {{process.blank_width_in:fraction}} in 1018 strip (McMaster-Carr 7702N136, to order, not on hand); five pieces {{process.blank_length_in:.2dot}} long."
+stock = "Qty {{process.quantity:g}} and one spare. {{process.blank_thickness_in:fraction}} × {{process.blank_width_in:fraction}} in 1018 strip (McMaster-Carr 7702N136); five pieces {{process.blank_length_in:.2dot}} long."
 shop = "../shop"
 stock_refs = ["1018-strip-1-16x5-8"]
 
@@ -31,8 +31,6 @@ standing = true
 title = "This job"
 rows = [
   ["Not made here", "The two Ø.125 holes are drilled at assembly, not here."],
-  ["To buy", "Setup 2: the bench vise's aluminium soft jaws; Setup 3: #0 steel wool, alcohol and cotton swabs."],
-  ["Bought, not received", "Setup 2: the radius gauges (Haas 09-0241)."],
 ]
 
 [cad]
@@ -74,7 +72,6 @@ ref = "combination-square-starrett-c11h-12"
 id = "radius"
 name = "Radius gauges"
 ref = "radius-gauges"
-status = "not_received"
 
 [[tools]]
 id = "deburr"
@@ -93,7 +90,21 @@ ref = "sharpening-stone-two-grit"
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-status = "to_order"
+
+[[tools]]
+id = "steel-wool"
+name = "#0 steel wool"
+ref = "steel-wool-0000"
+
+[[tools]]
+id = "alcohol"
+name = "Denatured alcohol"
+ref = "denatured-alcohol"
+
+[[tools]]
+id = "swabs"
+name = "Cotton swabs"
+ref = "cotton-swabs"
 
 [[setups]]
 machine_kind = "other"
@@ -123,6 +134,7 @@ instruction = "Saw the strip's end square (a skim). Then scribe {{process.blank_
 [[setups]]
 machine_kind = "other"
 title = "File the outline and corners, deburr, inspect"
+uses = ["stone", "soft-jaws"]
 machine = "Bench vise, aluminium soft jaws"
 indexing = "none"
 holding = "The aluminium soft jaws, on their flat faces: the piece flat between them with the edge or end being filed standing just above the jaws' top (no more than .06 out, so the thin plate does not chatter)."
@@ -183,6 +195,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Black oxide: blacken with Oxpho-Blue, oil"
+uses = ["steel-wool", "alcohol", "swabs"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/blacken.svg", alt = "The finished plate face on, blackened all over: both faces, every edge and the four corners; no holes yet (drilled at assembly)." }
@@ -191,7 +204,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "To buy before this setup (none on record): #0 steel wool, alcohol and cotton swabs."
+instruction = "Have #0 steel wool, alcohol and cotton swabs at hand."
 feed = "hand"
 
 [[setups.operations]]

@@ -55,12 +55,6 @@ turning_material = "brass"
 # and the bench op ("leave the body's O.D. ... untouched").
 standing = true
 
-[[notes]]
-title = "This job"
-rows = [
-  ["To buy", "Setups 2–4: the AR's TCGT-21.51 HAL inserts; Setups 3 and 4: the ball turner (LMS 2569); Setup 5, if the rod needs the vise: the bench vise's aluminium soft jaws."],
-]
-
 [cad]
 file = "../../out/features/mg_magnifying_vertical_rod/features.toml"
 adapter = "turned_shaft"
@@ -129,7 +123,6 @@ ref = "saw-evolution-14"
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
-status = "to_order"
 
 [[tools]]
 id = "centre-drill"
@@ -161,7 +154,6 @@ ref = "cutoff-blade-p1"
 id = "ball"
 name = "Ball turner (LittleMachineShop 2569)"
 ref = "ball-radius-turner-lms-2569"
-status = "to_order"
 description = "LittleMachineShop 2569 Small Ball and Radius Turning Tool, 3/8 shank in the AXA No. 1 holder: its HSS bit, on an inner frame swung by hand about a vertical pivot, sweeps the convex R.13 dome"
 
 [[tools]]
@@ -173,7 +165,6 @@ ref = "jig-files"
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-status = "to_order"
 
 [[setups]]
 machine_kind = "other"
@@ -205,6 +196,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "lathe"
 title = "Tip end: thread blank on the centre, tip chamfer, thread, relief"
+uses = ["dead-centre", "die-stock"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -353,6 +345,7 @@ instruction = "Relief floor over {{cad.groove_dia_max_in:.3dot}}: plunge again a
 [[setups]]
 machine_kind = "lathe"
 title = "Trial offcut: set the ball turner's radius"
+uses = ["dead-centre"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -507,6 +500,7 @@ instruction = "Under {{cad.shoulder_min_in:.2dot}}: a carriage moved during a sw
 [[setups]]
 machine_kind = "other"
 title = "Bench: deburr, bag"
+uses = ["soft-jaws"]
 machine = "Bench"
 holding = "In the hand; the bench vise with aluminium soft jaws over the shim wrap on the body if needed."
 indexing = "none"

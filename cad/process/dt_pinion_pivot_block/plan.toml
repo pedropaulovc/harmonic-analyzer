@@ -75,8 +75,6 @@ title = "This job"
 rows = [
   ["Finished", "Finished {{cad.east_end_width_min_in:.3dot}}–{{cad.east_end_width_max_in:.3dot}} wide (west end W to east end E), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (bottom face B to the top), {{cad.front_face_depth_min_in:.3dot}}–{{cad.front_face_depth_max_in:.3dot}} deep (back face K, left as bought, to the front face)."],
   ["Marks", "K the back face, E the east bar edge (later the east end), B the bottom face; keep them readable until Setup 7."],
-  ["To buy", "Setup 7: the air chamfer tool's steel inserts; Setup 8: #0 steel wool, alcohol and cotton swabs."],
-  ["Bought, not received", "Setups 2–6: the 1/2 in carbide end mill; Setup 6: the .2510 reamer; Setup 7: the Class ZZ minus pin-gauge set."],
 ]
 
 [cad]
@@ -208,7 +206,6 @@ reamer_oal_mm = 152.4
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -230,7 +227,6 @@ ref = "jig-drill-f"
 id = "reamer"
 name = ".2510 reamer"
 ref = "reamer-2510"
-status = "not_received"
 [[tools]]
 id = "saw"
 name = "Evolution miter saw"
@@ -246,8 +242,7 @@ ref = "feeler-gauges"
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauge set, class ZZ minus"
-ref = "pin-gauges"
-status = "not_received"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "air-chamfer"
@@ -257,16 +252,31 @@ ref = "air-chamfer-tool"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
-status = "to_order"
 
 [[tools]]
 id = "sanding-roll"
 name = "220 sanding roll"
 ref = "sanding-roll-220"
 
+[[tools]]
+id = "steel-wool"
+name = "#0 steel wool"
+ref = "steel-wool-0000"
+
+[[tools]]
+id = "alcohol"
+name = "Denatured alcohol"
+ref = "denatured-alcohol"
+
+[[tools]]
+id = "swabs"
+name = "Cotton swabs"
+ref = "cotton-swabs"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blanks"
+uses = ["files"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "The 1/2 x 2-1/4 in flat bar with {{process.quantity:d}} blanks {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long marked off its end, a saw kerf between them." }
@@ -304,6 +314,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bottom face B"
+uses = ["feelers", "files"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -348,6 +359,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Top face to the height; drill both hold-down holes"
+uses = ["feelers", "files"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -419,6 +431,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "East end"
+uses = ["feelers", "files"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -463,6 +476,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "West end to the width"
+uses = ["feelers", "files"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -516,6 +530,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Front face to the depth; drill both bores, ream the pivot bore"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -638,6 +653,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr, inspect"
+uses = ["files", "pin-gauges", "air-chamfer-steel"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished block, front face up: the two bores with their stations from the west end and heights from B, their spacing and rise; the hold-down holes on the top, their stations from W and distance from the front face." }
@@ -686,6 +702,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Blacken with Oxpho-Blue (the drawing's black oxide)"
+uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/blacken.svg", alt = "The finished block, every surface to be blackened: the six faces, both bores and both hold-down holes." }

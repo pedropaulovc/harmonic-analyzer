@@ -65,8 +65,6 @@ standing = true
 title = "This job"
 rows = [
   ["Finish", "As machined."],
-  ["To buy", "Setup 1: the AR's TCGT-21.51 HAL inserts; Setups 1 and 4: the #4-40 bottoming tap."],
-  ["To make", "Setup 1: the R.024 form tool (shop-made)."],
 ]
 
 [cad]
@@ -151,12 +149,10 @@ drill_f_feed_per_min_mm = 243.84
 id = "turn"
 name = "AR carbide turning tool"
 ref = "lathe-ar-tcgt-hal"
-status = "to_order"
 [[tools]]
 id = "form"
 name = "R.024 full-radius groover (about .048 wide)"
 ref = "form-tool-r024"
-status = "to_make"
 [[tools]]
 id = "centre"
 name = "Carbide 60° centre drill, size 1"
@@ -177,7 +173,6 @@ ref = "jig-tap-4-40-plug"
 id = "tap-bottoming"
 name = "4-40 bottoming tap"
 ref = "tap-4-40-bottoming"
-status = "to_order"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -207,6 +202,7 @@ ref = "feeler-gauges"
 [[setups]]
 machine_kind = "lathe"
 title = "Spigot end: face, turn, groove, drill and tap"
+uses = ["dead-centre"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -336,6 +332,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Cross bore through the corners, on the bar"
+uses = ["feelers", "drill-g"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"

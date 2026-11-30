@@ -61,8 +61,6 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "Finished Ø{{cad.cam_od_dia_min_in:.3dot}}–{{cad.cam_od_dia_max_in:.3dot}} × {{cad.cam_od_length_min_in:.3dot}}–{{cad.cam_od_length_max_in:.3dot}} long; the bore Ø{{cad.bore_dia_min_in:.4dot}}–{{cad.bore_dia_max_in:.4dot}} {{cad.bore_eccentricity_min_in:.3dot}}–{{cad.bore_eccentricity_max_in:.3dot}} off the O.D. axis (thin wall {{cad.bore_thin_wall_min_mm:in.4dot}} min); the #2-56 set-screw hole opposite the thin side, {{cad.set_screw_tap_station_min_in:.3dot}}–{{cad.set_screw_tap_station_max_in:.3dot}} from the front face."],
-  ["To buy", "Setup 1: the AR's TCMT-21.51 HFP inserts."],
-  ["Bought, not received", "Setups 2 and 4: the .2510 reamer; Setup 3: the spring tap guide."],
 ]
 
 [cad]
@@ -177,7 +175,6 @@ tap_wrench_reach_max_mm = 208.78
 id = "turn"
 name = "AR carbide turning tool"
 ref = "lathe-ar-tcmt-hfp"
-status = "to_order"
 [[tools]]
 id = "cutoff"
 name = "P1 HSS cutoff blade"
@@ -194,7 +191,6 @@ ref = "drill-c"
 id = "reamer"
 name = ".2510 reamer"
 ref = "reamer-2510"
-status = "not_received"
 [[tools]]
 id = "drill-50"
 name = "#50 drill"
@@ -203,7 +199,6 @@ ref = "drill-50"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "tap-2-56"
 name = "#2-56 plug tap"
@@ -313,6 +308,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.cam_od_length_band_mm}}" 
 [[setups]]
 machine_kind = "other"
 title = "Ream the eccentric bore"
+uses = ["feeler"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -324,7 +320,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.cam_od_dia_mm}}", alon
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.envelope_z_mm}}"], clamp_mm = [0, "{{process.bore_grip_mm}}"], section_mm = { diameter = "{{cad.cam_od_dia_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
-instruction = "Start only with the .2510 reamer (bought, not received) and an MHA-DT-17 rod (or a length of its 1/4 ground stock) in hand. Mike each cam's O.D. and write it on a tag with the cam."
+instruction = "Start only with the .2510 reamer and an MHA-DT-17 rod (or a length of its 1/4 ground stock) in hand. Mike each cam's O.D. and write it on a tag with the cam."
 feed = "hand"
 
 [[setups.operations]]
@@ -389,6 +385,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Drill and tap the set-screw hole"
+uses = ["square"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"

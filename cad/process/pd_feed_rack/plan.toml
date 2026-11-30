@@ -127,7 +127,7 @@ title = "Feed Rack"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "{{cad.material_spec}}"
-stock = "Qty {{process.quantity:d}}. One {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in piece of the SDP/SI A 1B12-Y324 rack (to order: 48 in, four pieces)."
+stock = "Qty {{process.quantity:d}}. One {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in piece of the SDP/SI A 1B12-Y324 rack (48 in, four pieces)."
 shop = "../shop"
 stock_refs = ["sdp-rack-a-1b12-y324"]
 material_key = "rack-brass"
@@ -145,8 +145,6 @@ rows = [
   ["X0 onto a hole", "X0 on the LEFT end, the axes stopped: MDI `G53 G0 Z0`, then `G0 X(the hole's E + t)`; the DRO X reads that E + t, the spindle over the hole's tooth. Then `G10 L20 P1 X0`: X0 is on the tooth, the DRO X reads 0.0000."],
   ["X0 back to the LEFT end", "Over the hole: MDI `G53 G0 Z0`, then `G0 X0`, the DRO X reading 0.0000; then `G10 L20 P1 X(the hole's E + t)`: X0 is on the LEFT end again, the DRO X reads that E + t."],
   ["Rack spares", "The rack gives four 10.75 pieces: the part and three spares. A hole off its tooth scraps the piece (about $63 of rack): saw another and start again at Setup 2."],
-  ["To buy", "Setup 1: the SDP/SI A 1B12-Y324 rack, 48 in ($252.94, 11 weeks) and the bench vise's aluminium soft jaws."],
-  ["Bought, not received", "Setup 3: the spring tap guide."],
 ]
 
 [cad]
@@ -314,7 +312,6 @@ ref = "drill-3-64"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "rod"
 name = "#49 drill, its shank the rod"
@@ -343,7 +340,6 @@ ref = "deburring-set"
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-status = "to_order"
 
 [[tools]]
 id = "feelers"
@@ -358,6 +354,7 @@ ref = "combination-square-starrett-c11h-12"
 [[setups]]
 machine_kind = "other"
 title = "Saw the piece"
+uses = ["soft-jaws", "square"]
 machine = "Bench"
 holding = "The bench vise with aluminium soft jaws, the rack flat top up on their flat faces."
 indexing = "none"
@@ -384,6 +381,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Ends to the length; measure each tap's tooth"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -514,6 +512,7 @@ table = { columns = ["Tap", "d from the LEFT end", "d − d1", "Band"], rows = [
 [[setups]]
 machine_kind = "other"
 title = "Spot, drill and tap the four holes, each on its tooth"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"

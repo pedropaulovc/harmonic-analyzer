@@ -59,7 +59,6 @@ standing = true
 title = "This job"
 rows = [
   ["Make first", "Make MHA-PD-08 first: Op 70 accepts the pilot on its finished journal. That journal is turned last to the MHA-PD-28 bush's bore, which MHA-PD-00 step 11 reams in the MHA-PD-19 plate, so this cup is made after that ream."],
-  ["To buy", "Setups 1 and 2: the AR's TCGT-21.51 HAL inserts; Setups 1 and 3: the .113, .117 and .250–.254 pin gauges."],
 ]
 
 [cad]
@@ -116,7 +115,6 @@ touch_leaf_in = 0.002
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
-status = "to_order"
 
 [[tools]]
 id = "centre"
@@ -152,7 +150,6 @@ ref = "feeler-gauges"
 id = "pins"
 name = "Pin gauges .113, .117 and .250–.254"
 ref = "pin-gauges"
-status = "to_order"
 
 [[tools]]
 id = "file"
@@ -270,6 +267,7 @@ cut_diameter_mm = "{{cad.outside_dia_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Turned round: face the rear to length, plunge the head pocket"
+uses = ["feelers"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"

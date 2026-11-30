@@ -30,7 +30,6 @@ ref = "drill-27-64"
 id = "reamer-4385"
 name = ".4385 reamer (7/16 over)"
 ref = "reamer-4385"
-status = "to_order"
 
 [[tools]]
 id = "endmill-carbide-3fl-1-4"

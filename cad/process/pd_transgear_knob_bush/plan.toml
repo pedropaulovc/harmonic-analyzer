@@ -81,7 +81,6 @@ standing = true
 title = "This job"
 rows = [
   ["Made first", "MHA-PD-19, the plate this bush is pressed into, is made first and is at the lathe."],
-  ["To buy", "Setups 1–3: the AR's TCMT-21.51 HFP inserts; Setup 2: the minus pin gauges for the B hole."],
 ]
 
 [cad]
@@ -161,7 +160,6 @@ press_over_pilot_min_in = 0.0007
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcmt-hfp"
-status = "to_order"
 
 [[tools]]
 id = "centre"
@@ -187,7 +185,6 @@ ref = "feeler-gauges"
 id = "pins"
 name = "Minus pin gauges (the size the B hole takes)"
 ref = "pin-gauges"
-status = "to_order"
 
 [[tools]]
 id = "dti"
@@ -439,6 +436,7 @@ cut_diameter_mm = "{{cad.outer_dia_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Turned round: face the hub face to the shoulder station"
+uses = ["feelers"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"

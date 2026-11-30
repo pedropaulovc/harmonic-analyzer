@@ -17,7 +17,7 @@ title = "Crank Pin Ring"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "{{cad.material_spec}}, annealed (soft) as bought"
-stock = "Qty {{process.quantity:g}} and one spare. Ø{{process.stock_dia_in:.3dot}} C26000 wire, soft (to order, not on hand); two pieces {{process.blank_length_in:.2dot}} long."
+stock = "Qty {{process.quantity:g}} and one spare. Ø{{process.stock_dia_in:.3dot}} C26000 wire, soft; two pieces {{process.blank_length_in:.2dot}} long."
 shop = "../shop"
 stock_refs = ["c260-wire-040"]
 
@@ -25,12 +25,6 @@ stock_refs = ["c260-wire-040"]
 # route and the last op the finish, so nothing else in the old note was only
 # this ring's.
 standing = true
-
-[[notes]]
-title = "This job"
-rows = [
-  ["To buy", "Setups 1 and 2: the bench vise's aluminium soft jaws."],
-]
 
 [cad]
 file = "../../out/features/dt_crank_pin_ring/features.toml"
@@ -71,11 +65,11 @@ ref = "feeler-gauges"
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-status = "to_order"
 
 [[setups]]
 machine_kind = "other"
 title = "Cut the wire to the developed length, ends square"
+uses = ["soft-jaws", "pliers"]
 machine = "Bench vise, aluminium soft jaws"
 indexing = "none"
 holding = "The wire upright between the aluminium soft jaws, on their flat faces, the end to be filed level with the jaws' top: the jaws back the wire right at the file."
@@ -133,6 +127,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Wind on the mandrel, butt the ends, inspect"
+uses = ["soft-jaws"]
 machine = "Bench vise, aluminium soft jaws"
 indexing = "none"
 holding = "The 27/64 drill gripped by its flutes in the aluminium soft jaws, the plain shank standing up out of the jaws."

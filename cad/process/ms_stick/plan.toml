@@ -107,8 +107,6 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.zero_end_length_min_in:.2f}}–{{cad.zero_end_length_max_in:.2f}} long, {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}} wide, {{cad.back_face_thickness_min_in:.3dot}}–{{cad.back_face_thickness_max_in:.3dot}} thick as the brass bar comes (never machined)."],
   ["Names", "RULED FACE (engraved; up on the mill), BACK (taped down), RULED EDGE (the ticks run off it; toward you on the mill), PLAIN EDGE (toward the fixed jaw), DATUM END (the end nearest the 10, on the right on the mill: every graduation station counts from it), ZERO END."],
-  ["To buy", "Setup 6: 600-grit wet-or-dry paper, Simichrome polish and, if none is on the shelf, Flat Black 376855 enamel."],
-  ["Bought, not received", "Setups 2 and 3: the 1/2 in carbide end mill."],
 ]
 
 [cad]
@@ -277,7 +275,6 @@ engraver_projection_mm = 15.24
 id = "em-half"
 name = "T1 1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "engraver"
 name = "T2 30° V engraving bit, 0.1 mm tip, ESAO"
@@ -316,9 +313,20 @@ id = "air-chamfer"
 name = "Air chamfer tool"
 ref = "air-chamfer-tool"
 
+[[tools]]
+id = "enamel"
+name = "Rust-Oleum Flat Black 376855 enamel"
+ref = "black-alkyd-enamel"
+
+[[tools]]
+id = "wetordry"
+name = "600-grit wet-or-dry paper"
+ref = "wetordry-paper-600"
+
 [[setups]]
 machine_kind = "other"
 title = "Blank"
+uses = ["files"]
 machine = "Bench / saw"
 indexing = "none"
 diagram = { file = "diagrams/blank.svg", alt = "The 1/8 × 3/8 in brass bar with a {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} in blank marked off its end; the blank's faces and ends named: ruled face, back, datum end with its arrow; the 1-2-3 block it is scribed against and the saw's vise and scrap board named, not drawn." }
@@ -413,6 +421,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bond the blank; outline"
+uses = ["accelerator"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -605,6 +614,7 @@ gauge_checks = [{ gauge = "mill-x-dro", band_mm = [2.515, 2.565] }]
 [[setups]]
 machine_kind = "other"
 title = "Free, clean, deburr, inspect"
+uses = ["deburr", "files"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished stick, ruled face up: length from the datum end, width, thickness; the graduations from the 10 near the datum end to the 0, with their three lengths and the numerals." }
@@ -666,6 +676,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Black-fill and polish"
+uses = ["enamel", "wetordry"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/fill.svg", alt = "Section through a filled groove: enamel wiped into the V and across the face, then the face rubbed on 600-grit paper on the surface plate until only the grooves stay black." }

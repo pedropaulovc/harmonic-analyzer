@@ -53,8 +53,6 @@ rows = [
   ["Finished", "{{cad.minus_x_side_width_min_in:.3dot}}–{{cad.minus_x_side_width_max_in:.3dot}} wide (S end to N end), {{cad.bottom_face_height_min_in:.3dot}}–{{cad.bottom_face_height_max_in:.3dot}} high (underside U to the top seat A), {{cad.back_face_depth_min_in:.3dot}}–{{cad.back_face_depth_max_in:.3dot}} deep (back face K to front face F)."],
   ["Hard bar", "The bar is pre-hardened (28-32 HRC): every speed here is about half the 1018 jobs'; do not raise them."],
   ["Marks", "A the top seat (datum A), U the underside, F the front face, K the back face, S the end nearest the small hole (datum B), N the other end."],
-  ["To buy", "Setup 1: the bar; Setups 7 and 9: the minus and plus pin-gauge sets; Setups 8 and 9: the Class ZZ .4985 plus and .500 minus pins."],
-  ["Bought, not received", "Setups 2–8: the 1/2 in carbide end mill; Setup 7: the spring tap guide; Setup 8: the .4990 reamer."],
 ]
 
 [cad]
@@ -236,7 +234,6 @@ tap_wrench_reach_max_mm = 187.96
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -260,12 +257,10 @@ ref = "drill-31-64"
 id = "reamer-4990"
 name = ".4990 reamer, Shars 404-7571"
 ref = "reamer-4990"
-status = "not_received"
 [[tools]]
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "tap-plug"
 name = "#10-24 plug tap"
@@ -299,14 +294,12 @@ ref = "feeler-gauges"
 id = "pins-4985"
 name = "Class ZZ pins: .4985 plus (GO) and .500 minus (NO-GO)"
 ref = "zz-pins-4985-5000"
-status = "to_order"
 # Datum B's stand-in for the position checks: the largest pin of the
 # .001-step sets that enters the #30 hole (to order with the sets).
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauge sets, .061-.250 minus and plus"
 ref = "pin-gauges"
-status = "to_order"
 
 [[setups]]
 machine_kind = "other"
@@ -352,6 +345,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Back face K"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -396,6 +390,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Front face F to the depth"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -441,6 +436,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Underside U"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -485,6 +481,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "S end"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -539,6 +536,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "N end to the width"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -584,6 +582,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Top seat A to the height; datum B drilled, the #10-24 drilled and tapped"
+uses = ["feelers", "pin-gauges"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -743,6 +742,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Knife bore: drill 31/64 and ream .4990 through"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -849,6 +849,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr, inspect, oil"
+uses = ["pin-gauges"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished block from the front and from above: the bore .824 from A and .300 from B, B .200 from S and .275 from F, the tap .300 from B; where each is measured from." }

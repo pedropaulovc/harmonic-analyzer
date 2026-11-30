@@ -48,7 +48,7 @@ title = "Pivot Shaft"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "AISI 1018 cold-finished steel, precision-ground round, 1/4 in"
-stock = "Ø{{process.stock_dia_in:.4dot}} ground bar (to order, not on hand); one blank {{process.blank_length_in:.2dot}} in long and one {{process.trial_offcut_in:.2dot}} in trial offcut (allow two saw kerfs)."
+stock = "Ø{{process.stock_dia_in:.4dot}} ground bar; one blank {{process.blank_length_in:.2dot}} in long and one {{process.trial_offcut_in:.2dot}} in trial offcut (allow two saw kerfs)."
 shop = "../shop"
 stock_refs = ["1018-ground-round-1-4"]  # 1/4 GROUND STOCK OK (owner ruling 2026-11-20, #2346)
 material_key = "lathe-1018-cold-finished"
@@ -64,7 +64,6 @@ standing = true
 title = "This job"
 rows = [
   ["O.D.", "The O.D. is left as supplied: grip it over a brass shim wrap (lathe) and never cut it."],
-  ["To buy", "Setups 2–5: the AR's TCMT-21.51 HFP inserts; Setups 3–5: the ball turner (LMS 2569)."],
 ]
 
 [cad]
@@ -153,13 +152,11 @@ ref = "saw-evolution-14"
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcmt-hfp"
-status = "to_order"
 
 [[tools]]
 id = "ball"
 name = "Ball turner (LittleMachineShop 2569)"
 ref = "ball-radius-turner-lms-2569"
-status = "to_order"
 description = "Ball and radius turning tool, small: a bit on an inner frame swung by hand about a vertical pivot; it sweeps each .06 dome"
 
 [[tools]]
@@ -227,6 +224,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Trial offcut: set the ball turner's radius"
+uses = ["dead-centre"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -430,6 +428,7 @@ instruction = "Length under {{cad.faced_length_min_in:.3dot}}, a flat, ring or p
 [[setups]]
 machine_kind = "other"
 title = "Mill the datum-end flat"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -472,6 +471,7 @@ instruction = "Across outside the band: the shaft is scrap; make another from Se
 [[setups]]
 machine_kind = "other"
 title = "Mill the far-end flat, in line with the datum-end one"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"

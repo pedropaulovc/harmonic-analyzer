@@ -72,8 +72,6 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.far_side_width_min_in:.3dot}}–{{cad.far_side_width_max_in:.3dot}} wide (F to N), {{cad.foot_tip_length_min_in:.3dot}}–{{cad.foot_tip_length_max_in:.3dot}} long (I to the foot tip); the lug {{cad.lug_outer_face_thickness_min_in:.3dot}}–{{cad.lug_outer_face_thickness_max_in:.3dot}} thick (I to its outer face O), the foot {{cad.foot_top_height_min_in:.3dot}}–{{cad.foot_top_height_max_in:.3dot}} high (the seat to the foot top)."],
   ["Zeros", "Each blank gets its own zeros (no vise stop): in every mill setup, repeat the edge-finder and Z touch-off ops for each blank clamped, before its run."],
-  ["To buy", "Setup 8: the air chamfer tool's steel inserts; Setup 9: #0 steel wool, alcohol and cotton swabs."],
-  ["Bought, not received", "Setups 2–7: the 1/2 in carbide end mill; Setup 7: the spring tap guide."],
 ]
 
 [cad]
@@ -276,7 +274,6 @@ tap_wrench_reach_max_mm = 189.992
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -301,7 +298,6 @@ ref = "drill-1-16"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "tap-1-72"
 name = "#1-72 plug tap"
@@ -323,7 +319,6 @@ ref = "air-chamfer-tool"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
-status = "to_order"
 [[tools]]
 id = "deburr"
 name = "Deburring scraper set"
@@ -341,9 +336,25 @@ id = "square"
 name = "12 in combination square"
 ref = "combination-square-starrett-c11h-12"
 
+[[tools]]
+id = "steel-wool"
+name = "#0 steel wool"
+ref = "steel-wool-0000"
+
+[[tools]]
+id = "alcohol"
+name = "Denatured alcohol"
+ref = "denatured-alcohol"
+
+[[tools]]
+id = "swabs"
+name = "Cotton swabs"
+ref = "cotton-swabs"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blanks"
+uses = ["files"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "The 3/4 in square bar with {{process.quantity:d}} blanks about {{process.blank_length_nominal_in:.2f}} in long marked off its end, a saw kerf between them." }
@@ -370,6 +381,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Far side F"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -414,6 +426,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Near side N to the width"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -448,6 +461,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Seat; foot hole from the seat"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -514,6 +528,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Crown and bore"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -610,6 +625,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Foot tip and the L step"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -682,6 +698,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Crown hole; tap #1-72 into the bore"
+uses = ["feelers", "square"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -765,6 +782,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr and inspect"
+uses = ["deburr", "square", "air-chamfer-steel"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished keeper from the side and from above: the seat, the stepped foot top with its drilled foot hole, the crown with its tapped hole, the F-drilled bore, and where each is measured from." }
@@ -837,6 +855,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Blacken with Oxpho-Blue (the drawing's black oxide)"
+uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/blacken.svg", alt = "The finished keeper, every surface to be blackened: the faces, the crown, the bore, the foot hole and the crown hole." }

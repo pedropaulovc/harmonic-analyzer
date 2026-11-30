@@ -60,7 +60,7 @@ revision = "{{cad.revision}}"
 material = "{{cad.material_spec}}"
 material_key = "c260-h02"
 milling_material = "brass"
-stock = "Qty {{process.quantity:g}}. C26000 H02 brass strip, .032 x 2 x 12 in (McMaster-Carr 8859K86, two strips to order, not on hand): two {{process.blank_length_in:.2dot}} in blanks sawn off one end of the first strip; the rest of it (over 4.7 in after the two saw cuts) is MHA-PD-14's, whose blank is 4.08 in. The second strip is the spare: any new blank for this part comes from it."
+stock = "Qty {{process.quantity:g}}. C26000 H02 brass strip, .032 x 2 x 12 in (McMaster-Carr 8859K86, two strips): two {{process.blank_length_in:.2dot}} in blanks sawn off one end of the first strip; the rest of it (over 4.7 in after the two saw cuts) is MHA-PD-14's, whose blank is 4.08 in. The second strip is the spare: any new blank for this part comes from it."
 shop = "../shop"
 stock_refs = ["c260-h02-strip-032x2"]
 
@@ -290,9 +290,15 @@ id = "feelers"
 name = "Feeler gauges"
 ref = "feeler-gauges"
 
+[[tools]]
+id = "pin-gauges"
+name = "Pin gauges"
+ref = "pin-gauges"
+
 [[setups]]
 machine_kind = "other"
 title = "Bench: check the strip, saw two blanks"
+uses = ["plate"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"
@@ -339,6 +345,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "CNC mill: bond the blanks to the spoil plate; cut the clips and the former"
+uses = ["feelers", "plate", "accelerator"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -484,6 +491,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bench: free the parts, deburr, check the first clip"
+uses = ["feelers", "plate"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The first clip, flat, to scale: its length over the rail ends (the calipers' jaws on the rail), the rail's width, the overall width from the rail edge to the spring edge, and its two holes, with the pins each takes: the .116 pin goes in, the .120 pin does not." }
@@ -556,6 +564,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Vise, spindle off: press the bows; check each clip"
+uses = ["plate"]
 machine = "PM-30MV vise, spindle off"
 indexing = "none"
 diagram = { file = "diagrams/form.svg", alt = "End view in the vise: a 1/2 in parallel stood against each jaw on the bed; the four male die halves stacked flat on the moving jaw's parallel, the four female halves on the fixed jaw's, profiles facing; the clip on edge between them, its finger level with the stacks and its rail hanging down between the parallels. Below, the calipers across one bow: one jaw on the crest, the other across the flats either side." }

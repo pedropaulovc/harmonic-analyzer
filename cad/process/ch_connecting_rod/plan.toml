@@ -129,8 +129,6 @@ rows = [
   ["Faces", "D, the datum face (the fork's near face), stays as bought; F, the fork's far face, is skimmed in Setup 2. Mark D on each blank in Setup 1 and keep it readable."],
   ["`G54` X and Y", "Pick up `G54` X once, in Setup 2, and Y0 on the fixed jaw's face with the edge finder: the vise, the parallels and the plate stay put, so X carries through Setups 2 to 6. Setup 3 touches the jaw again before each load goes in, Y0 shifted by that load's width (the pair turned over as one stack); Setup 4 touches it again unshifted, as in Setup 2, and that Y carries through Setups 4 to 6."],
   ["Order", "Setups 2 and 3 each run for all the loads in turn before the next; Setups 4, 5 and 6 are one clamping, run through on each load before the next load is clamped."],
-  ["To buy", "Setups 5 and 7: the .0775 reamer; Setup 7: the air chamfer tool's steel inserts; Setup 8: #0 steel wool, alcohol and cotton swabs."],
-  ["Bought, not received", "Setups 2–4: the 1/2 in carbide end mill."],
 ]
 
 [cad]
@@ -545,7 +543,6 @@ reamer_oal_mm = 63.5
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "em-eighth"
 name = "1/8 in carbide end mill"
@@ -562,7 +559,6 @@ ref = "drill-49"
 id = "reamer-0775"
 name = ".0775 reamer"
 ref = "reamer-0775"
-status = "to_order"
 [[tools]]
 id = "saw"
 name = "2-3/4 x .064 HSS slitting saw, 1 in hole, on the R8 stepped saw arbor"
@@ -612,7 +608,6 @@ ref = "air-chamfer-tool"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
-status = "to_order"
 [[tools]]
 id = "deburr"
 name = "Deburring tool"
@@ -627,9 +622,25 @@ id = "sanding-roll"
 name = "220 sanding roll"
 ref = "sanding-roll-220"
 
+[[tools]]
+id = "steel-wool"
+name = "#0 steel wool"
+ref = "steel-wool-0000"
+
+[[tools]]
+id = "alcohol"
+name = "Denatured alcohol"
+ref = "denatured-alcohol"
+
+[[tools]]
+id = "swabs"
+name = "Cotton swabs"
+ref = "cotton-swabs"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw, mic and pair the blanks; the support plate"
+uses = ["files"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "A 72 in length of the 1/4 x 2 in flat marked into nine 7.42–7.48 in blanks with kerfs between; beside it the 1/2 x 6 in aluminium flat with a 4 in piece marked off its end." }
@@ -666,6 +677,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Face F: skim and rough"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -765,6 +777,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Face D: rough, reseat, finish"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -869,6 +882,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Face F: finish, end, bore"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -969,6 +983,7 @@ gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad
 [[setups]]
 machine_kind = "other"
 title = "Face F: fork slot and pin hole"
+uses = ["feelers", "torque-wrench", "square", "hex-bit-5mm"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -1180,6 +1195,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Break out, deburr and inspect"
+uses = ["hacksaw", "feelers", "files", "air-chamfer-steel"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "A finished rod: the ring with its bore, the stepped-down shank, the fork with its slot through the thickness and the pin hole across both tines." }
@@ -1236,6 +1252,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Black oxide: blacken with Oxpho-Blue"
+uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished rod, as inspected, to be blackened all over: the ring, the shank, the fork, the bore, the slot and the pin hole." }

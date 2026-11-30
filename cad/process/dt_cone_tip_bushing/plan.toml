@@ -36,12 +36,6 @@ turning_material = "brass"
 # speeds, coolant); This job says what only this bushing needs.
 standing = true
 
-[[notes]]
-title = "This job"
-rows = [
-  ["To buy", "Setup 1: the .0615 reamer; Setups 1 and 2: the AR's TCGT-21.51 HAL inserts."],
-]
-
 [cad]
 file = "../../out/features/dt_cone_tip_bushing/features.toml"
 adapter = "turned_bush"
@@ -88,7 +82,6 @@ bore_break_max_in = 0.008
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
-status = "to_order"
 
 [[tools]]
 id = "centre"
@@ -104,7 +97,6 @@ ref = "drill-53"
 id = "reamer"
 name = ".0615 chucking reamer"
 ref = "reamer-0615"
-status = "to_order"
 
 [[tools]]
 id = "cutoff"
