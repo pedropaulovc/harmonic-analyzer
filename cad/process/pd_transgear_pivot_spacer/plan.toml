@@ -34,7 +34,7 @@ title = "Transgear Pivot Spacer"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "C36000 free-machining brass round bar, 1/2 in"
-stock = "Lot: {{process.quantity:d}} spacer. Ø{{process.stock_dia_in:.3dot}} bar, shared with MHA-PD-24, MHA-PD-25 and MHA-MG-11: saw a {{process.bar_length_in:g}} in working piece and a 1 in piece for the pusher of Op 130 off it with the 12 in hacksaw before Setup 1. The spacer takes {{cad.pitch_in:.2dot}} in of the working piece, and the stub mandrel of Setup 2 is turned on the end left in the chuck: the piece stays in the jaws from Setup 1 to the end of Setup 2."
+stock = "Lot: {{process.quantity:d}} spacer. Ø{{process.stock_dia_in:.3dot}} bar, shared with MHA-PD-24, MHA-PD-25 and MHA-MG-11."
 shop = "../shop"
 stock_refs = ["c360-round-1-2"]
 material_key = "lathe-c360"
@@ -43,6 +43,12 @@ turning_material = "brass"
 # The shop's standing page carries what every traveler shares (units, speeds,
 # coolant). The note's screw sentence prints at Op 60, where the screw is used.
 standing = true
+
+[[notes]]
+title = "This job"
+rows = [
+  ["Saw first", "Before Setup 1, saw a {{process.bar_length_in:g}} in working piece and a 1 in piece (the pusher of Op 130) off the bar with the 12 in hacksaw. The spacer takes {{cad.pitch_in:.2dot}} in of the working piece; Setup 2's stub mandrel is turned on the end left in the chuck."],
+]
 
 [cad]
 file = "../../out/features/pd_transgear_pivot_spacer/features.toml"
@@ -294,6 +300,7 @@ instruction = "The pusher: the 1 in piece sawn off the bar before Setup 1 (stock
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Spindle stopped: start the spacer on the pilot, front face first (the face faced in Setup 1). Bring the pusher's flat end onto the parted face (the pilot's tip stands about .07 below it, so only the spacer is pushed) and wind the quill until the spacer seats on the shoulder; withdraw the tailstock."
+diagram = { file = "diagrams/pusher.svg", alt = "To scale: the spacer on the stub mandrel's pilot, seated on the shoulder; the flat pusher, the 1 in piece of the bar, in the tailstock drill chuck, its flat end on the parted face, wound toward the chuck." }
 inspection = "Seated: a {{process.seat_leaf_in:.3dot}} leaf does not enter between the spacer and the shoulder."
 gauge_checks = "other"
 
@@ -316,7 +323,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A reading over {{cad.length_max_in:.3dot}} in Op 160: wipe the pilot, the shoulder and the front face clean and push the spacer on again as Op 140. Touch the AR on the rear face and feed in by the amount the largest reading stands over {{cad.length_in:.3dot}}; face, then push off and mike again as Op 160. A reading under {{cad.length_min_in:.3dot}}: make another from Setup 1."
+instruction = "If a reading is over {{cad.length_max_in:.3dot}} in Op 160: wipe the pilot, the shoulder and the front face clean and push the spacer on again as Op 140. Touch the AR on the rear face and feed in by the amount the largest reading stands over {{cad.length_in:.3dot}}; face, then push off and mike again as Op 160. If a reading is under {{cad.length_min_in:.3dot}}: make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
