@@ -68,14 +68,16 @@ OUTPUTS = DrawingOutputs(
 # Sheet metres. The 2.98 arbor at 3:1 spans 227 mm of the B sheet, its grip
 # end right; the end view from the thread end stands left of it at the same
 # scale and height (third-angle), the keyseat's width between the two.
-# Detail A (_arbor_root_detail) stands right of the grip's end over the
+# The two views stand .011 further apart than for the 2.58 arbor, so the
+# end view's keyseat callouts clear the thread end (Codjiflo round 1 on
+# #3940). Detail A (_arbor_root_detail) stands right of the grip's end over the
 # isometric, which sits above the title block, the note block lower left.
 # Nothing stands in the field below the title block's top (0.066).
 SHEET_SCALE = (3.0, 1.0)
 SIDE_SCALE = (3, 1)
 ISO_SCALE = (1, 1)
-SIDE_CENTER = (0.2083, 0.170)
-END_CENTER = (0.045, 0.170)
+SIDE_CENTER = (0.2133, 0.170)
+END_CENTER = (0.039, 0.170)
 ISO_CENTER = (0.375, 0.105)
 NOTES_XY = (0.020, 0.060)
 ISO_NOTE_XY = (0.345, 0.080)
@@ -84,7 +86,7 @@ DETAIL = RootDetail(
     spec=spec,
     source=str(SOURCE),
     scale=(4, 1),
-    center=(0.366, 0.222),
+    center=(0.368, 0.230),
     side_scale=SIDE_SCALE[0] / SIDE_SCALE[1],
 )
 
@@ -149,7 +151,7 @@ LENGTH_TIER = 0.009
 # outside, right of the floor's.
 END_S_DROP = 0.014
 END_S_TEXT = 0.026
-END_WIDTH_RUN = 0.015
+END_WIDTH_RUN = 0.012
 END_WIDTH_RISE = 0.012
 END_WIDTH_TEXT = 0.027
 # The witness flat's across (.560 over SEE NOTE 2): above the end view, its
