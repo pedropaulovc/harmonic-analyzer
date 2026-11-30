@@ -1,31 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" width="760" height="500" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, the vise from the front (looking +Y): +X right, +Z up, the fixed jaw behind the bar; the moving jaw, in front, is not drawn. To scale at 150 px/in: the 3/8 bar (process.bar_dia_mm) on the 1 in x 4 in parallel on edge (process.riser_height_mm, process.parallel_length_mm), its left end flush with the jaws' left face; the cutting end .75 past it (process.end_overhang_mm); the jaw tops process.jaw_top_over_bar_mm over Z0; the #30 drill (Ø3.2639 mm) at X .34 (cad.cross_hole_station_in), its point at Z process.drill_tip_mm, in air under the bar; the bar and the jaw run on to break lines. -->
-  <rect class="paper" x="0" y="0" width="760" height="500"/>
-  <text class="title" x="20" y="22">Setup 4, dt-cone-tip-gear-tl-cutter-bar-01-cross-hole T2: the #30 pecks the cross hole through, from the front (150 px/in)</text>
-  <path class="clamp" d="M282.5 110.82L745 110.82L742 145.75L745 180.68L742 215.61L745 250.54L742 285.47L745 320.39L742 355.32L745 390.25L282.5 376.25Z"/>
-  <rect class="fixture-support" x="282.5" y="226.25" width="457.5" height="150"/>
-  <rect class="fixture-vise" x="282.5" y="376.25" width="462.5" height="14"/>
-  <rect class="part-kept" x="170" y="170" width="375" height="56.25"/>
-  <rect class="holes" x="211.36" y="170" width="19.28" height="56.25"/>
-  <path class="cutter" d="M211.36 40L211.36 232.16L221 237.95L230.64 232.16L230.64 40Z"/>
-  <line class="arrow" x1="237" y1="50" x2="237" y2="90"/>
-  <line class="datum" x1="170" y1="120" x2="170" y2="386.25"/>
-  <text class="datum-label" x="164" y="402.25" text-anchor="end">X0 the cutting end</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, the vise from the front (looking +Y): +X right, +Z up, the fixed jaw behind the bar; the moving jaw, in front, is not drawn. To scale at 100 px/in: the 3/8 bar (process.bar_dia_mm) on the 1 in x 4 in parallel on edge (process.riser_height_mm, process.parallel_length_mm), its left end flush with the jaws' left face, the 1 in spacer of the same bar on its right end (process.spacer_length_mm); the cutting end .75 past it (process.end_overhang_mm); the jaw tops process.jaw_top_over_bar_mm over Z0; the #30 drill (Ø3.2639 mm) at X .34 (cad.cross_hole_station_in), its point at Z process.drill_tip_mm, in air under the bar; the bar and the jaw run on to break lines. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 4, dt-cone-tip-gear-tl-cutter-bar-01-cross-hole T2: the #30 pecks the cross hole through, from the front (100 px/in)</text>
+  <path class="clamp" d="M245 130.55L745 130.55L742 154.42L745 178.29L742 202.16L745 226.03L742 249.89L745 273.76L742 297.63L745 321.5L245 307.5Z"/>
+  <rect class="fixture-support" x="245" y="207.5" width="400" height="100"/>
+  <rect class="part-rest" x="545" y="170" width="100" height="37.5"/>
+  <rect class="fixture-vise" x="245" y="307.5" width="500" height="14"/>
+  <rect class="part-kept" x="170" y="170" width="250" height="37.5"/>
+  <rect class="holes" x="197.57" y="170" width="12.85" height="37.5"/>
+  <path class="cutter" d="M197.57 40L197.57 211.44L204 215.3L210.43 211.44L210.43 40Z"/>
+  <line class="arrow" x1="220" y1="50" x2="220" y2="90"/>
+  <line class="datum" x1="170" y1="120" x2="170" y2="317.5"/>
+  <text class="datum-label" x="164" y="333.5" text-anchor="end">X0 the cutting end</text>
   <line class="datum" x1="100" y1="170" x2="230" y2="170"/>
   <text class="datum-label" x="96" y="174" text-anchor="end">Z0 bar top</text>
   <text class="label" x="260" y="40">#30 at .34 from the cutting end, on the axis,</text>
   <text class="label" x="260" y="56">pecked through into air</text>
-  <line class="leader" x1="260" y1="60" x2="230.64" y2="70"/>
-  <circle class="leader-dot" cx="230.64" cy="70" r="2"/>
-  <text class="label" x="300" y="486">1 in x 4 in parallel on edge, its left end flush with the jaws</text>
-  <line class="leader" x1="300" y1="474" x2="402.5" y2="366.25"/>
-  <circle class="leader-dot" cx="402.5" cy="366.25" r="2"/>
-  <text class="label-on-clamp" x="470" y="130.82">fixed jaw (behind);</text>
-  <text class="label-on-clamp" x="470" y="146.82">the moving jaw, in front, not drawn</text>
-  <line class="dims" x1="170" y1="426.25" x2="282.5" y2="426.25"/>
-  <line class="dims" x1="170" y1="418.25" x2="170" y2="434.25"/>
-  <line class="dims" x1="282.5" y1="418.25" x2="282.5" y2="434.25"/>
-  <text class="label" x="20" y="456">.75 past the jaws' left face</text>
-  <line class="leader" x1="20" y1="444" x2="226.25" y2="428.25"/>
-  <circle class="leader-dot" cx="226.25" cy="428.25" r="2"/>
+  <line class="leader" x1="260" y1="60" x2="210.43" y2="70"/>
+  <circle class="leader-dot" cx="210.43" cy="70" r="2"/>
+  <text class="label" x="250" y="388">1 in x 4 in parallel on edge, left end flush with the jaws</text>
+  <line class="leader" x1="250" y1="376" x2="365" y2="297.5"/>
+  <circle class="leader-dot" cx="365" cy="297.5" r="2"/>
+  <text class="label" x="560" y="350">1 in spacer of the same bar,</text>
+  <text class="label" x="560" y="366">on the parallel's right end</text>
+  <line class="leader" x1="560" y1="338" x2="595" y2="200"/>
+  <circle class="leader-dot" cx="595" cy="200" r="2"/>
+  <text class="label-on-clamp" x="470" y="148.55">fixed jaw (behind); the moving jaw,</text>
+  <text class="label-on-clamp" x="470" y="162.55">in front, not drawn</text>
+  <line class="dims" x1="170" y1="357.5" x2="245" y2="357.5"/>
+  <line class="dims" x1="170" y1="349.5" x2="170" y2="365.5"/>
+  <line class="dims" x1="245" y1="349.5" x2="245" y2="365.5"/>
+  <text class="label" x="20" y="388">.75 past the jaws' left face</text>
+  <line class="leader" x1="20" y1="376" x2="207.5" y2="359.5"/>
+  <circle class="leader-dot" cx="207.5" cy="359.5" r="2"/>
 </svg>

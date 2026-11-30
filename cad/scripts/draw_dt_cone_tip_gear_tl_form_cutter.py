@@ -158,7 +158,7 @@ requirement(
             part.SIDE_CLEARANCE_DEG,
             ((_SPEC, "SIDE_CLEARANCE_DEG"),),
         ),
-        "hardened_length_max": (
+        "hardened_length_max_mm": (
             part.HARDENED_LENGTH_MAX,
             ((_SPEC, "HARDENED_LENGTH_MAX"),),
         ),

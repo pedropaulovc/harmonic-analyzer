@@ -2,7 +2,7 @@
   <!-- Hand picture, to scale at 10 px/mm, two views: from the front (looking +Y; +X right, +Z up) and from above (+Y up the page). The 1/8 O1 blank (process.rod_dia_mm), its tip end (X0) .30 past the V-block's left face (process.tip_overhang_mm), in the V-block (block 2 in long, process.v_block_length_mm; its top process.v_block_top_over_rod_mm over the rod at most; the V and the block's height schematic), the clamp at its right end (schematic); the vise jaws, their tops at or under the block's, not drawn. T1 the 1/8 end mill (Ø3.175) on its second level at Z process.face_z_mm, its centre at X process.flat_end_x_mm, sweeping along Y; the flat from X0 to process.flat_end_in, P1 process.tip_stock_mm from X0. -->
   <rect class="paper" x="0" y="0" width="760" height="520"/>
   <text class="title" x="20" y="22">Setup 2, dt-cone-tip-gear-tl-form-cutter-01-flat-form T1: the end mill sweeps the flat, front and above (10 px/mm)</text>
-  <path class="fixture-support" d="M226.2 90L734.2 90L731.2 117.5L734.2 145L731.2 172.5L734.2 200L731.2 227.5L734.2 255L731.2 282.5L734.2 310L226.2 310Z"/>
+  <path class="fixture-support" d="M226.2 90L734.2 90L731.2 110L734.2 130L731.2 150L734.2 170L731.2 190L734.2 210L731.2 230L734.2 250L226.2 250Z"/>
   <rect class="clamp" x="607.2" y="76" width="127" height="14"/>
   <path class="part-kept" d="M150 205.75L175.4 205.75L175.4 190L731.2 190L731.2 221.75L150 221.75Z"/>
   <rect class="part-removed" x="150" y="190" width="25.4" height="15.75"/>

@@ -425,7 +425,8 @@ feed_unit = "in/min"
 tool = "jig-drill-43"
 material = "lathe-1018-cold-finished"
 sfm = 60
-feed = "tailstock quill by hand, pecking every .06, Viper's Venom cutting oil"
+feed = "tailstock quill by hand, pecking every .06"
+fluid = "drill"
 
 # --- MHA-DT-37-TL-01 form-cutter bit (cad/process/dt_cone_tip_gear_tl_form_cutter/plan.toml)
 # The bench heat-treat kit and the loupe (inventory tools-hand.toml, heat

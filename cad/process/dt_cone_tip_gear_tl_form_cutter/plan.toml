@@ -36,7 +36,7 @@ material = "AISI O1 drill rod, 1/8 in, annealed as supplied (drawing: {{cad.mate
 stock = "Qty {{process.quantity:g}}. 1/8 in O1 drill rod: one blank {{process.blank_x_in:g}} in long."
 shop = "../shop"
 stock_refs = ["drill-rod-1-8"]
-material_key = "mill-o1-annealed"
+material_key = "lathe-o1-drill-rod"
 milling_material = "steel_o1"
 
 standing = true
@@ -46,7 +46,6 @@ title = "This job"
 rows = [
   ["Tip end", "TIP END: the blank's sawn end the form is made on (Setups 2-4); P1, the form's tip centre, is .02 in back from it until Setup 3 files that stock away. FACE: the milled flat, the cutting face."],
   ["The form", "The face form is MHA-DT-37 sheet 2's tooth space (the bit's note 1). Print sheet 2 at 20:1 for Setup 3; the scribed line is its outline on the face, .002 in outside it."],
-  ["Cutting oil", "Viper's Venom cutting oil on the end mill; the engraving bit runs dry."],
 ]
 
 [cad]
@@ -106,28 +105,29 @@ shoulder_in = 0.0337
 shoulder_width_in = 0.0876
 # The 1/8 in end mill (shop tools.endmill-carbide-3fl-1-8.diameter_mm);
 # cam.py checks it. Speed authored, no source on record: the 1018 setting's
-# 2800 rpm (common.toml endmill-carbide-3fl-1-8-1018-cf) at two thirds of its
-# .0006 in/tooth for the harder annealed O1 (about 200 HB against 1018 CF's
-# 126): .0004 × 3 × 2800 = 3.4 in/min. The scribe's 1.0 in/min: ms.toml's
+# 2800 rpm (common.toml endmill-carbide-3fl-1-8-1018-cf; the PM-30MV's top
+# speed, about 92 ft/min, under carbide's range for annealed O1) at .001
+# in/tooth, the first row of prechips' feed-factor table: .001 × 3 × 2800 =
+# 8.4 in/min, in .031 in levels. The scribe's 1.0 in/min: ms.toml's
 # brass engraving feed (2.8 in/min at 2800 rpm) cut for annealed O1.
 endmill_dia_mm = 3.175
 endmill_rpm = 2800
-endmill_feed_per_min_mm = 86.36
+endmill_feed_per_min_mm = 213.36
 # The scribe: the engraving bit .001 in under the face; its 0.1 mm tip and
 # 30° V cut a line 0.114 mm wide there, run with its inner edge on the form
 # (the path 0.057 mm outside it).
 scribe_depth_mm = 0.0254
 scribe_offset_mm = 0.0568
 scribe_rpm = 2800
-scribe_feed_per_min_mm = 25.4
-scribe_plunge_per_min_mm = 12.7
+scribe_feed_per_min_mm = 71.12
+scribe_plunge_per_min_mm = 35.56
 # Setup 2's X0: the 3D probe's effective ball radius (as dt_crank_pin); its
 # Y pick-ups and Z0 touch in the overhang, past the flat's end.
 probe_radius_mm = 1.395
 probe_x_mm = 4.5
 # Setup 5: the length's cut, a little long; filed back to BitLength.
 cut_off_in = 0.47
-# Setup 4: hardened from the tip back at most cad.flat_hardened_length_max;
+# Setup 4: hardened from the tip back at most cad.flat_hardened_length_max_mm;
 # the temper colour is run from about .3 in back.
 temper_heat_in = 0.3
 
@@ -242,9 +242,9 @@ uses = ["v-blocks", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "One V-block stood on a parallel in the PM 6 in vise, its V up and running along the jaws, its top at or above the jaw tops, gripped on its sides. The blank in the V, the tip end to the LEFT, {{process.tip_overhang_mm:in.2f}} in out past the block's left end face (calipers' depth rod), never under .27 nor over .33; the V-block's clamp tightened over the blank at the block's right end. Nothing under the overhang."
+holding = "One V-block stood on a parallel in the PM 6 in vise, its V up and running along the jaws, its top at or above the jaw tops, gripped on its sides. The blank in the V, the tip end to the LEFT, {{process.tip_overhang_mm:in.2dot}} in out past the block's left end face (calipers' depth rod), never under .27 nor over .33; the V-block's clamp tightened over the blank at the block's right end. Nothing under the overhang."
 datum = "Program dt-cone-tip-gear-tl-form-cutter-01-flat-form (`cam:dt_cone_tip_gear_tl_form_cutter`). `G54`: X0 the tip end, +X along the blank toward the block; Y0 the blank's axis, +Y toward the fixed jaw; Z0 the blank's top. The file starts with an `M6` for the end mill."
-diagram = { file = "diagrams/mill.svg", alt = "dt-cone-tip-gear-tl-form-cutter-01-flat-form, to scale, from the front and from above: the blank in the V-block, the tip end {{process.tip_overhang_mm:in.2f}} in out past its left face; T1 mills the flat from the tip end back {{process.flat_end_in:.2dot}}; T2 scribes the form's outline on it, P1 {{process.tip_stock_mm:in.2dot}} back from the end." }
+diagram = { file = "diagrams/mill.svg", alt = "dt-cone-tip-gear-tl-form-cutter-01-flat-form, to scale, from the front and from above: the blank in the V-block, the tip end {{process.tip_overhang_mm:in.2dot}} in out past its left face; T1 mills the flat from the tip end back {{process.flat_end_in:.2dot}}; T2 scribes the form's outline on it, P1 {{process.tip_stock_mm:in.2dot}} back from the end." }
 envelope = "other"
 vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, 76.2], clamp_mm = ["{{process.tip_overhang_mm}}", 50.8], section_mm = { diameter = "{{process.rod_dia_mm}}" } }
@@ -263,22 +263,24 @@ instruction_detailed = "MDI `G0 X{{process.probe_x_mm:in.4dot}} Y0.000`: over th
 
 [[setups.operations]]
 speed_kind = "spindle"
+fluid = "mill"
 tool = "endmill"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-gear-tl-form-cutter-01-flat-form (`M6 T1`, the 1/8 in end mill at least {{process.tool_projection_min_mm:in.2f}} in out of the collet; set {{process.endmill_rpm:g}}): it sweeps across the blank along Y, {{process.flat_levels:g}} levels to Z{{process.face_z_mm:in.4dot}}, milling the flat from the tip end back {{process.flat_end_in:.2dot}}. Viper's Venom cutting oil on the blank."
+instruction = "Run dt-cone-tip-gear-tl-form-cutter-01-flat-form (`M6 T1`, the 1/8 in end mill at least {{process.tool_projection_min_mm:in.2dot}} in out of the collet; set {{process.endmill_rpm:g}}): it sweeps across the blank along Y, {{process.flat_levels:g}} levels to Z{{process.face_z_mm:in.4dot}}, milling the flat from the tip end back {{process.flat_end_in:.2dot}}."
 rpm = 2800
 feed = "{{process.endmill_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
-  { name = "flat", kind = "end", phase = "finish", cutter_dia_mm = "{{process.endmill_dia_mm}}", flutes = 3, rpm = 2800, feed_mm_min = "{{process.endmill_feed_per_min_mm}}", axial_doc_mm = "{{process.flat_doc_mm}}", radial_woc_mm = "{{process.flat_woc_mm}}", traverse_mm = [-3.675, 3.675] },
+  { name = "flat", kind = "end", phase = "finish", cutter_dia_mm = "{{process.endmill_dia_mm}}", flutes = 3, rpm = 2800, feed_mm_min = "{{process.endmill_feed_per_min_mm}}", axial_doc_mm = "{{process.flat_doc_mm}}", radial_woc_mm = "{{process.flat_woc_mm}}", traverse_mm = [0, "{{process.flat_woc_mm}}"] },
 ]
 
 [[setups.operations]]
 speed_kind = "spindle"
+fluid = "mill"
 tool = "engraver"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T2` (the engraving bit, at least {{process.tool_projection_min_mm:in.2f}} in out of the collet; set {{process.scribe_rpm:g}}): it scribes the form's outline on the flat, {{process.scribe_depth_mm:in.3dot}} in deep, dry, the line just outside the form: from the rod's edge along one shoulder, round the tip and back to the other edge."
+instruction = "Same file, `M6 T2` (the engraving bit, at least {{process.tool_projection_min_mm:in.2dot}} in out of the collet; set {{process.scribe_rpm:g}}): it scribes the form's outline on the flat, {{process.scribe_depth_mm:in.3dot}} in deep, dry, the line just outside the form: from the rod's edge along one shoulder, round the tip and back to the other edge."
 rpm = 2800
 feed = "{{process.scribe_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -349,14 +351,14 @@ speed_kind = "other"
 tool = "torch"
 drilling = "none"
 sizing = "other"
-instruction = "Brush anti-scale paste on the last .25 of the tip. Hold the tip in the chamber's mouth; play the flame on only the last {{cad.flat_hardened_length_max:in.2dot}}, from below and the shank side, never on the edge, until the magnet no longer pulls the tip, then about 10 s more to soak."
+instruction = "Brush anti-scale paste on the last .25 of the tip. Hold the tip in the chamber's mouth; play the flame on only the last {{cad.flat_hardened_length_max_mm:in.2dot}}, from below and the shank side, never on the edge, until the magnet no longer pulls the tip, then about 10 s more to soak."
 
 [[setups.operations]]
 instruction = "Plunge the tip straight down into the quench oil at once, point first, and stir it in small circles until it is cool. Wipe it clean."
 
 [[setups.operations]]
 instruction = "Quench test: a file run lightly along a flank's wall, below the face and away from the edge, skates without biting; on the round shank .35 in back it bites."
-inspection = "Tip file-hard over at most {{cad.flat_hardened_length_max:in.2dot}} in; the shank soft where the set screw bears ({{cad.finish}})."
+inspection = "Tip file-hard over at most {{cad.flat_hardened_length_max_mm:in.2dot}} in; the shank soft where the set screw bears ({{cad.finish}})."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -367,7 +369,7 @@ speed_kind = "other"
 tool = "torch"
 drilling = "none"
 sizing = "other"
-instruction = "Without an oven, temper by colour: rub the face bright on the hone, then heat the shank gently about {{process.temper_heat_in:.1f}} in back from the tip, watching the face: when light straw reaches the tip, quench at once."
+instruction = "Without an oven, temper by colour: rub the face bright on the hone, then heat the shank gently about {{process.temper_heat_in:.2dot}} in back from the tip, watching the face: when light straw reaches the tip, quench at once."
 
 [[setups.operations]]
 instruction = "Past straw at the tip (brown or blue), or a file that bites the tip: harden again from this setup's first op."
@@ -382,7 +384,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/finish.svg", alt = "To scale: the blank in the soft jaws, the face up; the hone flat on the face, its edge at the flat's end; the cut-off mark {{process.cut_off_in:.2f}} in from P1." }
+diagram = { file = "diagrams/finish.svg", alt = "To scale: the blank in the soft jaws, the face up; the hone flat on the face, its edge at the flat's end; the cut-off mark {{process.cut_off_in:.2dot}} in from P1." }
 
 [[setups.operations]]
 speed_kind = "other"
@@ -401,7 +403,7 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw the blank {{process.cut_off_in:.2f}} in back from P1, on the handle side of the mark."
+instruction = "Saw the blank {{process.cut_off_in:.2dot}} in back from P1, on the handle side of the mark."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -416,4 +418,4 @@ inspection = "P1 to shank end {{cad.rod_length_min_in:.2dot}}–{{cad.rod_length
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rod_length_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Wipe on WD-40 against rust. Bag the bit with its number, the tip in a short length of tube."
+instruction = "Wipe on {{fluid.rust}} against rust. Bag the bit with its number, the tip in a short length of tube."
