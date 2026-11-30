@@ -1166,7 +1166,18 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Too little off (at either end, depth over {{cad.depth_max_in:.3dot}} or offset under {{cad.grip_offset_min_in:.3dot}}): reclamp as before (Z0 stands); with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the largest, over both ends, of the depth reading − {{cad.depth_mm:in.3dot}} and {{cad.grip_offset_mm:in.3dot}} − that end's offset))` lowers Z0 by that largest; run sh-column-clamp-back-13-face-off again and re-check. Too much off (at either end, depth under {{cad.depth_min_in:.3dot}} or offset over {{cad.grip_offset_max_in:.3dot}}), or one band short and the other full: scrap the pair (the face is cut away; the bore was cut in the pair) and make another pair from Setup 1."
+instruction = "Too little off on a back not written SHORT (at either end, depth over {{cad.depth_max_in:.3dot}} or offset under {{cad.grip_offset_min_in:.3dot}}): reclamp as before (Z0 stands); with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the largest, over both ends, of the depth reading − {{cad.depth_mm:in.3dot}} and {{cad.grip_offset_mm:in.3dot}} − that end's offset))` lowers Z0 by that largest; run sh-column-clamp-back-13-face-off again and re-check."
+feed = "hand"
+
+# A SHORT back aims at short_face_off_mm, not the drawing's .020 / .590
+# (codjiflo round 1 on #3876): the .020 target would take a .596 back's
+# depth under .580. The cut is checked against the depth floor first.
+[[setups.operations]]
+instruction = "Too little off on a SHORT back (at either end, depth over {{cad.depth_max_in:.3dot}} or offset under {{cad.grip_offset_min_in:.3dot}}): reclamp as before (Z0 stands). The cut is the largest, over both ends, of {{process.short_face_off_mm:in.3dot}} − that end's offset; either end's depth reading less it under {{cad.depth_min_in:.3dot}}: do not cut. Otherwise, with the axes stopped, `G10 L20 P1 Z(the DRO Z + that cut)` lowers Z0 by it; run sh-column-clamp-back-13-face-off again and re-check."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "Too much off (at either end, depth under {{cad.depth_min_in:.3dot}} or offset over {{cad.grip_offset_max_in:.3dot}}), one band short and the other full, or a SHORT back's cut that would leave a depth under {{cad.depth_min_in:.3dot}}: scrap the pair (the face is cut away; the bore was cut in the pair) and make another pair from Setup 1."
 feed = "hand"
 
 [[setups]]

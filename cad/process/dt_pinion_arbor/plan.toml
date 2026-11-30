@@ -1109,7 +1109,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Drum: slide the MHA-DT-01 drum on from the back crown by hand, its marked front end leading, over the back journal and on until its front end stands 2.40 or less from the head's rear face (the calipers' depth rod from the head's rear face to the drum's front end); slide it off again."
-inspection = "MHA-DT-01 slides on by hand over both journals (note 1). A stop on a bond land: chuck the arbor again as in Setup 7 and skim that land to D − {{process.land_clearance_aim_in:.3dot}}. A stop on the front journal: open the drum's front end as in Setup 7. A stop on the back journal: mike it; over AB, chuck again as in Setup 7 and skim it to AB; within AB, the drum is tight inside: open its whole bore as in Setup 7 to AB + {{process.mate_ream_under_strap_in:.4dot}} and try again."
+inspection = "MHA-DT-01 slides on by hand over both journals (note 1). A stop on a bond land: chuck the arbor again as in Setup 7 and skim that land to D − {{process.land_clearance_aim_in:.3dot}}. A stop on the front journal: open the drum's front end as in Setup 7. A stop on the back journal: mike it; over AB, chuck again as in Setup 7 and skim it to AB; within AB, the drum is tight inside: open its whole bore as in Setup 7 to D (its written reading: AB + {{process.journal_drum_clearance_in:.4dot}} at least, never past {{process.drilled_bore_max_in:.4dot}}) and try again."
 gauge_checks = "other"
 feed = "hand"
 

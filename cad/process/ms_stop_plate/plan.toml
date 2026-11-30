@@ -444,5 +444,9 @@ inspection = "Both screws enter by hand and seat; the plate lies flat on the blo
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Only if still tight: try each screw alone in its block tap; it binds there: the block's thread, MHA-MS-02's Setup 15. It runs alone: run the #41 (the drill that cut the hole, nothing larger) through each plate hole by hand, check the #40 shank still does not enter (Op 190), brush Brass Black into the holes, rinse, oil, and try the pair again. Still tight: scrap the plate and make another from Setup 1; pair it with this block in Setups 3–5 (the #49 runs in the block's tapped holes and cuts only the plate; the block is not tapped again)."
+instruction = "Only if still tight: try each screw alone in its block tap; it binds there: the block's thread, MHA-MS-02's Setup 15. It runs alone: run the #41 (the drill that cut the hole, nothing larger) through each plate hole by hand, check the #40 shank still does not enter (Op 190), brush Brass Black into the holes, rinse, oil, and try the pair again. Still tight: scrap the plate and make another from Setup 1; it pairs with this tapped block as the next op says."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "A plate made again for a block already tapped: Setup 3 as written, but the #49 stays out of the block's threads. Run ms-stop-plate-01-pair-pilot to its `M6 T2` stop and Reset there: the plate is spotted. With the axes stopped, `G10 L20 P1 Z(the DRO Z − .3000)` raises Z0 .300; run the file again from its start: the spot cuts air and the #49's full diameter stops at the block face, its point only in the tapped holes' mouths. Skip Ops 130–140; Setups 4 and 5 as written, the pair mark scribed anew; the block is not tapped again."
 feed = "hand"

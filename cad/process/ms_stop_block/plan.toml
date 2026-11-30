@@ -580,7 +580,7 @@ instruction = "Height under {{cad.rebate_floor_rebate_height_min_in:.3dot}}, the
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Any other miss (the height over its band, the roof under, the rebate deeper than its band, the back wall under {{cad.back_face_back_wall_min_in:.3dot}}, or the height under and the roof over at once): the brass is gone: note the readings in the logbook; scrap it and saw another slice (Setup 1)."
+instruction = "Any other miss (the height over its band, the roof under, the rebate deeper than its band, the back wall under {{cad.back_face_back_wall_min_in:.3dot}}, or the roof over by more than the height has left under {{cad.rebate_floor_rebate_height_max_in:.3dot}}): the brass is gone: note the readings in the logbook; scrap it and saw another slice (Setup 1)."
 feed = "hand"
 
 [[setups]]

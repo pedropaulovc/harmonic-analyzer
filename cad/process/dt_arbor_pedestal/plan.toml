@@ -664,8 +664,8 @@ instruction_detailed = "Before the first part goes in, the stacks in place and t
 feed = "hand"
 
 [[setups.operations]]
-instruction = "The part clamped as Holding says: `G54` X0 the seat (the RIGHT end), Y0 the fixed jaw's face (W): edge finder (900 rpm). A part marked s (Setup 3): Z0 lowered by s for this part only."
-instruction_detailed = "The part clamped as Holding says. Edge finder (900 rpm): on the fixed jaw's face beside the part, `G10 L20 P1 Y-.1000`; on the seat (the part's RIGHT end) from the right, `G10 L20 P1 X.1000` (plus: the finder's centre is right of the end). A part marked s (Setup 3): with the axes stopped, `G10 L20 P1 Z(the DRO Z + s)` lowers Z0 by s; once this part is done, `G10 L20 P1 Z(the DRO Z − s)` raises Z0 back by s."
+instruction = "The part clamped as Holding says: `G54` X0 the seat (the RIGHT end), Y0 the fixed jaw's face (W): edge finder (900 rpm). A part marked s (Setup 3): Z0 lowered by s; this setup's last op puts it back."
+instruction_detailed = "The part clamped as Holding says. Edge finder (900 rpm): on the fixed jaw's face beside the part, `G10 L20 P1 Y-.1000`; on the seat (the part's RIGHT end) from the right, `G10 L20 P1 X.1000` (plus: the finder's centre is right of the end). A part marked s (Setup 3): with the axes stopped, `G10 L20 P1 Z(the DRO Z + s)` lowers Z0 by s; write t = s on the sheet (t = 0 unmarked)."
 feed = "hand"
 
 [[setups.operations]]
@@ -729,13 +729,19 @@ gauge_checks = [
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Strap or foot over its band: reclamp as before (Z0 is the stacks' top) and pick X0 up again on the seat, as the setup's first op, the foot's excess right of the seat; lower `G54` Z by the strap's excess; run dt-arbor-pedestal-04-step-bore to the `M6 T2` (its upper levels cut air). Mic and measure again."
-instruction_detailed = "Strap or foot over: reclamp; edge finder on the seat from the right, `G10 L20 P1 X(.1000 − e)`, e the foot's reading less {{cad.foot_top_height_mm:in.4dot}} (0 with the foot in band): X0 moves e toward +X, the step's wall e toward the seat. With the axes stopped, `G10 L20 P1 Z(the DRO Z + (the strap reading − {{process.step_floor_mm:in.4dot}}))` lowers Z0 by the excess (s less on a part marked s; the strap in band: skip it). Run dt-arbor-pedestal-04-step-bore; feed hold at the `M6 T2` and reset (the bore is already drilled)."
+# The strap's target on a part marked s is step_floor_mm − s (Z0 was
+# lowered s), so its excess is the reading less that target: a further
+# lowering from where this part's Z0 stands (codjiflo #3876 r1 P1). Every
+# lowering adds to t, which the setup's last op takes back before the next
+# pedestal: Z0 is set on the stacks only before the first part.
+instruction = "Strap or foot over its band: reclamp as before (Z0 stays where this part left it) and pick X0 up again on the seat, as the setup's first op, the foot's excess right of the seat; lower `G54` Z by the strap's excess over its target; run dt-arbor-pedestal-04-step-bore to the `M6 T2` (its upper levels cut air). Mic and measure again."
+instruction_detailed = "Strap or foot over: reclamp; edge finder on the seat from the right, `G10 L20 P1 X(.1000 − e)`, e the foot's reading less {{cad.foot_top_height_mm:in.4dot}} (0 with the foot in band): X0 moves e toward +X, the step's wall e toward the seat. The strap's target: {{process.step_floor_mm:in.4dot}} less s (s = 0 unmarked). Axes stopped, `G10 L20 P1 Z(the DRO Z + (the strap reading − the target))` lowers Z0 by the excess; add it to t (the strap in band: skip it). Run dt-arbor-pedestal-04-step-bore; feed hold at the `M6 T2` and reset (the bore is drilled)."
 feed = "hand"
 
 [[setups.operations]]
 steps = [
   { kind = "stop", text = "Strap under {{process.step_floor_min_mm:in.4dot}} (s less on a part marked s), or the foot under {{cad.foot_top_height_min_in:.3dot}}: the part is scrap (cut away); note the reading in the logbook." },
+  { kind = "action", text = "Every part, kept or scrap, before the next goes in: with the axes stopped, `G10 L20 P1 Z(the DRO Z − t)` raises Z0 back by t, all this part lowered it: Z0 is the stacks' top again." },
 ]
 feed = "hand"
 

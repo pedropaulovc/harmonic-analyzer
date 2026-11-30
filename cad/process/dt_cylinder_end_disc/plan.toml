@@ -63,16 +63,17 @@ bolt_dia_mm = 9.525
 mandrel_stickout_mm = 21.0
 bolt_root_mm = 7.5
 # Setup 2, a jaw in the AR tool's way at Ø2.20 too (the jaws' step depth is
-# not on record): the blank is lifted off the jaw steps on a spacer
-# face_spacer_over_jaw_in thicker than the most any jaw's front stands proud
-# of the out face (p, the calipers' depth rod), so the out face stands that
-# much clear of the jaws and the jaws still grip the blank's sawn edges over
-# the flat's .125 less it (.105). Feeler leaves (shop feeler-gauges) on each
-# jaw step; past .125, a 1/8 in parallel of the set (fixtures.parallels-lms-
-# 6745, 1/8 thick, 4 long) lying flat across each two neighbouring jaws'
-# steps, a chord .88 in off the centre (the steps at about 1.25 in), clear of
-# the V drill's breakthrough, with leaves on it for the rest.
-face_spacer_over_jaw_in = 0.02
+# not on record): nothing goes behind the blank (a loose spacer would spin).
+# The blank is brought out off the jaw steps until its out face stands
+# face_proud_in proud of the jaw fronts (the calipers' depth rod), gripped
+# on its four sawn edges over the flat's .125 less that, face_grip_in, on
+# the jaws' faces (each at least .125 + p long, p the jaw front's stand
+# beyond the out face on the steps); trued to the dead centre and with the
+# DTI on the out face, the jaws tightened. The light facing skims and the V
+# drill push it toward the steps: at worst it seats back on them, the face
+# already done, the hole's place free on the disc (Setup 3 turns the O.D.
+# round it).
+face_proud_in = 0.02
 face_grip_in = 0.105
 
 [[tools]]
@@ -107,9 +108,9 @@ name = "Smooth file"
 ref = "jig-files"
 
 [[tools]]
-id = "feelers"
-name = "Feeler gauges"
-ref = "feeler-gauges"
+id = "dti"
+name = "Lever indicator on the magnetic base"
+ref = "dti"
 
 [[tools]]
 id = "pin-gauges"
@@ -173,12 +174,12 @@ feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A jaw in the way at Ø2.20 too: read how far each jaw's front stands proud of the out face, the calipers' depth rod, the beam's end on the jaw's front face: p, the largest. Unchuck the blank. A spacer p + {{process.face_spacer_over_jaw_in:.2dot}} thick goes under it: feeler leaves on each jaw step; over .125, a 1/8 in parallel of the set lying flat across each two neighbouring jaws' steps, clear of the centre, with leaves on it for the rest."
+instruction = "A jaw in the way at Ø2.20 too: loosen the jaws and bring the blank out off the jaw steps until its out face stands {{process.face_proud_in:.2dot}} proud of every jaw front (the calipers' depth rod, the beam on the jaw front), the jaws on its four sawn edges {{process.face_grip_in:.3dot}} deep. Nothing goes behind it. The dead centre back in the punch mark; snug the jaws."
 feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Chuck and true the blank on the spacer as in the holding, the dead centre in its mark: its out face now stands {{process.face_spacer_over_jaw_in:.2dot}} clear of the jaws, still gripped {{process.face_grip_in:.3dot}} deep on its edges. Turn the chuck a full turn by hand with the tool's tip at Ø2.25 again: nothing touches."
+instruction = "The DTI on its magnetic base on the carriage, its tip on the out face at Ø2.1: turn the chuck by hand and tap the blank with a soft hammer until it reads within .001; tighten the jaws a pair at a time and read again. Withdraw the tailstock. The tool's tip at Ø2.25, turn the chuck a full turn by hand: nothing touches."
 feed = "hand"
 
 [[setups.operations]]

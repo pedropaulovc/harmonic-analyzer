@@ -132,11 +132,13 @@ bore_ream_tip_height_mm = -2.0
 bore_ream_r_plane_mm = 14.97           # The depth plus 1.0 (cam.py SAFE_MM); cam.py checks it.
 bore_ream_clear_mm = 18.97             # The depth plus 5.0 (cam.py CLEAR_MM); cam.py checks it.
 bore_ream_feed_per_min_mm = 19.304    # The .4990 reamer's setting (190 × 2 × .0508); cam.py checks it.
-# Re-drilling a shallow B or tap drill by MDI, still clamped (Setup 7): the
-# start plane 1.0 mm (cam.py SAFE_MM) over A, the height 29.718 (the tip
-# heights above plus each depth and point); the feeds the shop settings'
-# (riser-drill-30-4140-ht 1050 × .002 = 2.1 in/min, drill-25-4140-ht 900 ×
-# .002 = 1.8 in/min).
+# Re-drilling a shallow B or tap drill by MDI, still clamped (Setup 7): XY
+# moves at the clear plane 5.0 mm (cam.py CLEAR_MM) over A, B's pin out;
+# the drill then drops to the start plane 1.0 mm (cam.py SAFE_MM) over A, the
+# height 29.718 (the tip heights above plus each depth and point); the feeds
+# the shop settings' (riser-drill-30-4140-ht 1050 × .002 = 2.1 in/min,
+# drill-25-4140-ht 900 × .002 = 1.8 in/min).
+redrill_clear_mm = 34.718
 redrill_r_plane_mm = 30.718
 redrill_30_feed_per_min_mm = 53.34
 redrill_25_feed_per_min_mm = 45.72
@@ -683,7 +685,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Still clamped, every blank: blow both holes out. Datum B's depth: the #30 drill's shank end down in B, its length less what stands above A (calipers). Its size is the drill's (the title block's DRILLED HOLES row): no gauge."
-inspection = "B depth {{cad.dowel_hole_depth_min_in:.3dot}}–{{cad.dowel_hole_depth_max_in:.3dot}}. Shallow: re-drill it after the tap drill's check (the MDI there). Deep: scrap it and make another from Setup 1."
+inspection = "B depth {{cad.dowel_hole_depth_min_in:.3dot}}–{{cad.dowel_hole_depth_max_in:.3dot}}. Shallow: re-drill it after the tap drill's check (the op there). Deep: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.dowel_hole_depth_band_mm}}" },
 ]
@@ -704,7 +706,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "The tap drill, every blank: the #25 drill's shank end down in it, its length less what stands above A (calipers). The first blank only, its spacing to B: calipers outside over B's pin and the #25 shank, less half the sum of the pin's written size and .1495. The tap's position (the drawing's Ø.005 to A|B|C) is held by the program, B and the tap drilled in this one clamping: the spacing catches a gross error only."
-inspection = "Tap drill full Ø depth {{cad.stud_tap_drill_depth_min_in:.3dot}}–{{cad.stud_tap_drill_depth_max_in:.3dot}}; on the first blank, B to the tap hole {{process.tap_from_b_min_mm:in.4dot}}–{{process.tap_from_b_max_mm:in.4dot}}. Tap drill shallow: the next op re-drills it. Deep, or the spacing outside (the hole is out of place): scrap it and make another from Setup 1."
+inspection = "Tap drill full Ø depth {{cad.stud_tap_drill_depth_min_in:.3dot}}–{{cad.stud_tap_drill_depth_max_in:.3dot}}; on the first blank, B to the tap hole {{process.tap_from_b_min_mm:in.4dot}}–{{process.tap_from_b_max_mm:in.4dot}}. Tap drill shallow: the op after next re-drills it. Deep, or the spacing outside (the hole is out of place): scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.stud_tap_drill_depth_band_mm}}" },
   { gauge = "calipers", band_mm = ["{{process.tap_from_b_min_mm}}", "{{process.tap_from_b_max_mm}}"] },
@@ -712,7 +714,11 @@ gauge_checks = [
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Only if B or the tap drill read shallow, by s (the drawing's depth less the reading), still clamped; cutting oil. MDI:\n1. B: `M6 T3`, `M3 S1050`, `G0 Z{{process.redrill_r_plane_mm:in.4dot}}`, `G0 X{{cad.dowel_hole_side_mm:in.4dot}} Y-{{cad.dowel_hole_row_mm:in.4dot}}`, `G1 Z({{process.dowel_drill_tip_height_mm:in.4dot}} − s) F{{process.redrill_30_feed_per_min_mm:in.1f}}`, `G0 Z{{process.redrill_r_plane_mm:in.4dot}}`, `M5`\n2. The tap drill: `M6 T4`, `M3 S900`, `G0 Z{{process.redrill_r_plane_mm:in.4dot}}`, `G0 X{{process.tap_x_mm:in.4dot}} Y-{{cad.dowel_hole_row_mm:in.4dot}}`, `G1 Z({{process.tap_drill_tip_height_mm:in.4dot}} − s) F{{process.redrill_25_feed_per_min_mm:in.1f}}`, `G0 Z{{process.redrill_r_plane_mm:in.4dot}}`, `M5`\nRead its depth again as above."
+instruction = "Only if B read shallow, by s (the drawing's depth less the reading), still clamped: B's pin out of B. Console `M6 T3`, the #30 back in the drill chuck; set 1050; cutting oil. MDI: `M3 S1050`, `G0 Z{{process.redrill_clear_mm:in.4dot}}`, `G0 X{{cad.dowel_hole_side_mm:in.4dot}} Y-{{cad.dowel_hole_row_mm:in.4dot}}`, `G0 Z{{process.redrill_r_plane_mm:in.4dot}}`, `G1 Z({{process.dowel_drill_tip_height_mm:in.4dot}} − s) F{{process.redrill_30_feed_per_min_mm:in.1f}}`, `G0 Z{{process.redrill_clear_mm:in.4dot}}`, `M5`. Read B's depth again as above; then its pin back in B."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "Only if the tap drill read shallow, by s, still clamped: B's pin out of B (the chuck passes over it). Console `M6 T4`, the #25 back in the drill chuck; set 900; cutting oil. MDI: `M3 S900`, `G0 Z{{process.redrill_clear_mm:in.4dot}}`, `G0 X{{process.tap_x_mm:in.4dot}} Y-{{cad.dowel_hole_row_mm:in.4dot}}`, `G0 Z{{process.redrill_r_plane_mm:in.4dot}}`, `G1 Z({{process.tap_drill_tip_height_mm:in.4dot}} − s) F{{process.redrill_25_feed_per_min_mm:in.1f}}`, `G0 Z{{process.redrill_clear_mm:in.4dot}}`, `M5`. Read its depth again as above; then B's pin back in B."
 feed = "hand"
 
 [[setups.operations]]

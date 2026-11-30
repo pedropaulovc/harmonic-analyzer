@@ -407,7 +407,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A sawn patch left on the top, both height readings over {{cad.top_face_height_min_in:.3dot}}: with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the lower reading − {{cad.top_face_height_min_in:.3dot}} − .001))` lowers Z0 to the band's bottom; run dt-pinion-pivot-block-02-top-holds again from its start. A patch still left there: the blank was too short (no metal under the patch): the block is scrap: make another from Setup 1."
+instruction = "A sawn patch left on the top, the lower height reading more than .001 over {{cad.top_face_height_min_in:.3dot}}: with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the lower reading − {{cad.top_face_height_min_in:.3dot}} − .001))` lowers Z0 to leave the top .001 over the band's bottom; run dt-pinion-pivot-block-02-top-holds again from its start. A patch still left, or the lower reading within .001 of {{cad.top_face_height_min_in:.3dot}}: no metal is left under the patch (the blank was too short): the block is scrap: make another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]

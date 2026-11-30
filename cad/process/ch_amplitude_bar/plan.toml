@@ -679,13 +679,13 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Mic each block's height at its four corners, .10 in in from the chamfers (the micrometer, to .0001)."
-inspection = "Every reading {{process.riser_height_min_mm:in.3dot}}–{{process.riser_height_max_mm:in.3dot}}, all eight within .0005: ch-amplitude-bar-00-riser-face faced both tops at one Z in one clamping, each block on both matched parallels, so they are one plane parallel to their bottoms. Spread over .0005 or a reading over {{process.riser_height_max_mm:in.3dot}}, the highest reading {{process.riser_reface_floor_mm:in.3dot}} or more: do the next op. Otherwise outside: no height left to face: scrap the blocks and make a new riser from Setup 1."
+inspection = "Every reading {{process.riser_height_min_mm:in.3dot}}–{{process.riser_height_max_mm:in.3dot}}, all eight within .0005: ch-amplitude-bar-00-riser-face faced both tops at one Z in one clamping, each block on both matched parallels, so they are one plane parallel to their bottoms. Spread over .0005 or a reading over {{process.riser_height_max_mm:in.3dot}}, with every reading {{process.riser_height_min_mm:in.3dot}} or more and the highest {{process.riser_reface_floor_mm:in.3dot}} or more: do the next op. Otherwise outside (a pass cannot raise a low corner): scrap the blocks and make a new riser from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.riser_height_min_mm}}", "{{process.riser_height_max_mm}}"] }]
 
 [[setups.operations]]
 instruction = "Only if the check above sent you here (otherwise skip): stone the bottoms' burrs, set the blocks back on the parallels and clamp as above, touch off T1 on the higher top again (`G10 L20 P1 Z.0020`) and run ch-amplitude-bar-00-riser-face again ({{process.riser_face_mm:in.3dot}} more). Break the edges again."
 feed = "hand"
-inspection = "Mic again as above: every reading {{process.riser_height_min_mm:in.3dot}}–{{process.riser_height_max_mm:in.3dot}}, all eight within .0005. Spread or a reading still over, the highest {{process.riser_reface_floor_mm:in.3dot}} or more: do this op again. Otherwise outside: scrap the blocks and make a new riser from Setup 1."
+inspection = "Mic again as above: every reading {{process.riser_height_min_mm:in.3dot}}–{{process.riser_height_max_mm:in.3dot}}, all eight within .0005. Spread or a reading still over, with every reading {{process.riser_height_min_mm:in.3dot}} or more and the highest {{process.riser_reface_floor_mm:in.3dot}} or more: do this op again. Otherwise outside: scrap the blocks and make a new riser from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.riser_height_min_mm}}", "{{process.riser_height_max_mm}}"] }]
 
 [[setups]]
