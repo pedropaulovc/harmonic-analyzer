@@ -3595,14 +3595,20 @@ def _step_text(
         # the paper, with nothing else between them (test_pd_paper_drive_
         # assembly_stack). A nip once a disc turn is the disc's mount, re-set
         # as the hub was; a nip all round is the platen's float on its locks.
+        # One action to a sub-step (machinist review of farm run
+        # 20261130T215040293Z, rule 22: 35C held both remedies and the
+        # return): the once-a-turn remedy names the hub's set screw by
+        # number, the hub also carrying the disc's MHA-SH-VN-59 screws.
         "platen-air-accepted": (
             "PUSH THE SLEEVE REARWARD; TURN THE DISC ONE FULL TURN.",
             f"CHECK {row_cite('platen-air')}: A {steps.PLATEN_AIR_LEAF_TEXT} FEELER, "
             "SLIPPED DOWN THE PLATEN'S FACE BEHIND THE DISC'S TOP RIM, PASSES ALL ROUND.",
-            "IF NIPPED ONCE A TURN, SLACKEN THE HUB SCREW, RESEAT AS "
-            f"{s('disc-cluster-assembled', 1)}-{s('disc-cluster-assembled', 3)}; IF ALL "
-            f"ROUND, CHECK THE LOCK GAPS (STEP {steps.step_number('lock-gaps-checked')}); "
-            f"REPEAT FROM {s('platen-air-accepted', 0)}.",
+            f"IF NIPPED ONCE A TURN, SLACKEN THE {hub_screw} HUB SET SCREW.",
+            "IF NIPPED ONCE A TURN, RESEAT THE HUB AS "
+            f"{s('disc-cluster-assembled', 1)}-{s('disc-cluster-assembled', 3)}.",
+            "IF NIPPED ALL ROUND, CHECK THE LOCK GAPS AS STEP "
+            f"{steps.step_number('lock-gaps-checked')}.",
+            f"AFTER EITHER, REPEAT FROM {s('platen-air-accepted', 0)}.",
         ),
         "fitup-accepted": (
             f"CHECK, IN STEP {pose}'S POSE, THE {knob}, HELD BACK ON ITS SEAT: ITS "
@@ -3641,8 +3647,10 @@ def _step_text(
             f"{s('collar-shoulder-seated', 4)}.",
             f"FOR {s('fitup-accepted', 1)}, REPEAT {knob_shaft_refit}, THEN FROM "
             f"STEP {steps.step_number('fitup-accepted')}.",
-            f"IF {s('fitup-accepted', 2)} FAILS, REFIT THE {knob_short} AND THUMBNUT "
-            f"AS {s('collar-shoulder-seated', 19)}-{s('collar-shoulder-seated', 20)}.",
+            # 32V-32W fit the sprocket and run its thumbnut down, so the
+            # sprocket alone is named (one row, for 35's split remedies).
+            f"IF {s('fitup-accepted', 2)} FAILS, REFIT THE {knob_short} AS "
+            f"{s('collar-shoulder-seated', 19)}-{s('collar-shoulder-seated', 20)}.",
             f"IF {s('fitup-accepted', 5)} FAILS, ARM UNLATCHED, DO {pivot_remedied}.",
             f"IF A {s('hanger-pivoted', 12)}-{s('hanger-pivoted', 14)} CHECK THEN FAILS, "
             f"DO {s('collar-disc-air-inspected', 7)}-{s('collar-disc-air-inspected', 9)}, "

@@ -5645,7 +5645,20 @@ def test_the_platen_air_is_accepted_on_a_leaf_that_proves_its_floor() -> None:
     assert platen[0] == "PUSH THE SLEEVE REARWARD; TURN THE DISC ONE FULL TURN."
     assert platen[1].startswith(f"CHECK (ROW {row[0]}, SHEET ")
     assert "A .002 FEELER" in platen[1] and "BEHIND THE DISC'S TOP RIM" in platen[1]
-    assert platen[-1].endswith(f"REPEAT FROM {drawing.sub_step('platen-air-accepted', 0)}.")
+    # Machinist review of farm run 20261130T215040293Z (rule 22): one action
+    # to a remedy, the once-a-turn one naming the hub's set screw (the hub
+    # also carries the disc's screws), then the one return.
+    screw = _number("pd-vn-transgear-hub-set-screw")
+    assert platen[2:] == [
+        f"IF NIPPED ONCE A TURN, SLACKEN THE {screw} HUB SET SCREW.",
+        "IF NIPPED ONCE A TURN, RESEAT THE HUB AS "
+        f"{drawing.sub_step('disc-cluster-assembled', 1)}-"
+        f"{drawing.sub_step('disc-cluster-assembled', 3)}.",
+        "IF NIPPED ALL ROUND, CHECK THE LOCK GAPS AS STEP "
+        f"{steps.step_number('lock-gaps-checked')}.",
+        f"AFTER EITHER, REPEAT FROM {drawing.sub_step('platen-air-accepted', 0)}.",
+    ]
+    assert ";" not in " ".join(platen[2:])
 
 
 def test_the_necessity_register_cites_only_steps_and_rows_the_sheet_prints() -> None:
