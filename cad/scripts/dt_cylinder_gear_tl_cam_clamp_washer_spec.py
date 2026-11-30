@@ -123,7 +123,9 @@ DRAWING_PRECISION_BY_NAME: dict[str, int] = {
 }
 for _feature, _names in DRAWING_DIMENSIONS.items():
     if set(DRAWING_PRECISION[_feature]) != _names:
-        raise AssertionError(f"{_feature}: every marked dimension needs authored places")
+        raise AssertionError(
+            f"{_feature}: every marked dimension needs authored places"
+        )
 # Callouts the PART authors below each value (the drawing imports and reads
 # them back, #1942). The bore is the drill and DRILLED HOLES (rules 3, 12);
 # each three-place size names what it holds, once (rules 3, 7).
@@ -135,7 +137,9 @@ DIMENSION_CALLOUTS: dict[str, dict[str, str]] = {
     BODY: {"WasherThick": f"SETS {SCREW_SHORT} SCREW\nENGAGEMENT"},
 }
 DIMENSION_CALLOUTS_BY_NAME: dict[str, str] = {
-    name: text for callouts in DIMENSION_CALLOUTS.values() for name, text in callouts.items()
+    name: text
+    for callouts in DIMENSION_CALLOUTS.values()
+    for name, text in callouts.items()
 }
 if set(DIMENSION_CALLOUTS_BY_NAME) != set(DRAWING_PRECISION_BY_NAME):
     raise AssertionError("every marked clamp washer dimension carries its callout")

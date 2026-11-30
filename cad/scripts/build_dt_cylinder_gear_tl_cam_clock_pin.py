@@ -88,7 +88,9 @@ def _author_reference_dimensions(adapter) -> None:
                 spec.REFERENCE_PREFIX,
                 spec.REFERENCE_SUFFIX,
             ):
-                raise RuntimeError(f"{name}@{feature}: reference brackets did not persist")
+                raise RuntimeError(
+                    f"{name}@{feature}: reference brackets did not persist"
+                )
 
 
 @_telemetry.traced("part.dimension_callouts")

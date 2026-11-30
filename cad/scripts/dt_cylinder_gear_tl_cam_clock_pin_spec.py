@@ -118,7 +118,9 @@ DRAWING_PRECISION_BY_NAME: dict[str, int] = {
 }
 for _feature, _names in DRAWING_DIMENSIONS.items():
     if set(DRAWING_PRECISION[_feature]) != _names:
-        raise AssertionError(f"{_feature}: every marked dimension needs authored places")
+        raise AssertionError(
+            f"{_feature}: every marked dimension needs authored places"
+        )
 # The one explicit band the model carries; both lengths take the title
 # block's .XXX row and the shank prints REF.
 MODEL_BANDS_MM: dict[tuple[str, str], float] = {
@@ -145,7 +147,9 @@ DIMENSION_CALLOUTS: dict[str, dict[str, str]] = {
     },
 }
 DIMENSION_CALLOUTS_BY_NAME: dict[str, str] = {
-    name: text for callouts in DIMENSION_CALLOUTS.values() for name, text in callouts.items()
+    name: text
+    for callouts in DIMENSION_CALLOUTS.values()
+    for name, text in callouts.items()
 }
 # The sheet prints no manufacturing note: material is the title block's and
 # every requirement is a dimension, its band, its callout or the frame.

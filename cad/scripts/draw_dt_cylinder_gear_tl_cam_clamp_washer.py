@@ -119,7 +119,9 @@ OD_ON_PROFILE = (BEARING_X + OD_BLOCK_HALF_WIDTH + 0.022, PROFILE_CENTER[1])
 MOVED = {"WasherOD": OD_ON_PROFILE}
 if set(FACE_KEEP) | set(PROFILE_KEEP) != set().union(*spec.DRAWING_DIMENSIONS.values()):
     raise AssertionError("the clamp washer sheet does not place every marked dimension")
-if set(MOVED) | set(PROFILE_KEEP) | {"WasherBore"} != set(spec.DRAWING_PRECISION_BY_NAME):
+if set(MOVED) | set(PROFILE_KEEP) | {"WasherBore"} != set(
+    spec.DRAWING_PRECISION_BY_NAME
+):
     raise AssertionError("every clamp washer dimension ends on exactly one view")
 
 # Feature-export declarations (export_features; cad/docs/pipeline/

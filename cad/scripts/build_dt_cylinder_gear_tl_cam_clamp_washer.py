@@ -146,7 +146,9 @@ def build(adapter) -> dict[str, str]:
         _early_bound(adapter.currentModel, "IPartDoc").GetBodies2(0, False) or ()
     )
     if len(bodies) != 1:
-        raise RuntimeError(f"clamp washer: expected one solid body, found {len(bodies)}")
+        raise RuntimeError(
+            f"clamp washer: expected one solid body, found {len(bodies)}"
+        )
 
     apply_material(adapter, MATERIAL)
     report_mass_properties(adapter)
