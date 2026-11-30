@@ -156,6 +156,9 @@ def test_the_saw_and_arbor_sizes_are_their_inventory_records() -> None:
     ):
         assert p[key] == pytest.approx(value * 25.4, abs=1e-4), key
     assert p["saw_teeth"] == saw["teeth"]
+    # The spindle nose the saw's path is swept with is the mill's record.
+    mill = _shop_equipment.load()["machines"]["pm-30mv"]
+    assert p["spindle_nose_dia_mm"] == pytest.approx(mill["spindle_nose_od_in"] * 25.4, abs=1e-4)
     assert arbor["screw_head_past_cap_in"] == "to_measure"
     # The drive is the cap's friction alone, at the record's clamp torque, on
     # the record's thread and its engagement as the owner counted it.
@@ -297,6 +300,13 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
         ("spacer_under_max_mm", 0.02, "spacer_under_max_mm"),
         ("saw_screw_engagement_no_saw_mm", 9.0, "under one diameter of thread"),
         ("saw_nose_above_min_mm", 5.0, "saw_nose_above_min_mm"),
+        # Under W's top + 1 mm at the slit's full depth (the bound is .361).
+        ("saw_nose_above_min_mm", 9.17, "the spindle nose comes within 1.0 mm of the block"),
+        # A nose wide enough that the spacer strip comes under its path: the
+        # strip's top then sets the bound, and .365 is under it.
+        ("spindle_nose_dia_mm", 400.0, "the spindle nose comes within 1.0 mm of the spacer strip"),
+        # A flange too wide to pass beside TOP at the slit's full depth.
+        ("saw_flange_dia_max_mm", 40.0, "saw_flange_dia_max_mm"),
         ("saw_arbor_body_dia_mm", 44.45, "saw_reach_max_mm"),
         ("saw_drive_torque_max_nm", 44.2, "saw_drive_torque_max_nm"),
         ("lying_grip_mm", 8.0, "lying_grip_mm"),
@@ -390,3 +400,30 @@ def test_a_seeded_fault_in_a_program_is_caught(
     seeded = _seed(context, key, pick, change)
     _post(seeded, tmp_path)
     assert check in {finding.check for finding in _findings(seeded, tmp_path)}
+
+
+def test_the_spindle_nose_misses_the_strip_but_a_strip_under_its_path_is_caught(
+    context, tmp_path
+) -> None:
+    """The posted saw file carries the spindle nose's keep-out over every
+    shape in the vise, as cut and as proved in air. Moved under the nose's
+    swept path (over the TOP end), the spacer strip is caught: the .365
+    bound holds only because the strip stands at the jaws' far end."""
+    nose = [
+        kwargs
+        for program, check, kwargs in context["expect"]
+        if check == "keep_out"
+        and any(b["name"].startswith("the spacer strip (the spindle nose") for b in kwargs["boxes"])
+    ]
+    assert len(nose) == 2
+    assert nose[0]["radius"] == pytest.approx(PLAN["parameters"]["spindle_nose_dia_mm"] / 2)
+    seeded = copy.deepcopy(context)
+    for _program, check, kwargs in seeded["expect"]:
+        if check != "keep_out":
+            continue
+        for box in kwargs["boxes"]:
+            if box["name"].startswith("the spacer strip (the spindle nose"):
+                box["x"] = [-10.0, 10.0]
+    _post(seeded, tmp_path)
+    found = [f for f in _findings(seeded, tmp_path) if f.check == "keep_out"]
+    assert any("spacer strip (the spindle nose" in str(f) for f in found)

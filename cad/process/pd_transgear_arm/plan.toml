@@ -114,8 +114,11 @@ drill_14_tip_mm = -2.389
 drill_9_tip_mm = -2.496
 # The rework drill for a pivot bore the .196 pin will not enter (owner
 # ruling 2026-11-29, failure actions): the owned #8 (.199, inside the
-# drawing's .196–.200), its full diameter drill_past_mm past face A.
-drill_8_tip_mm = -2.519
+# drawing's .196–.200), its full diameter at least drill_past_mm past face A.
+# Its point goes to Z-.1000 (-2.54), .0008 deeper than drill_past_mm alone
+# needs (-2.519): a printed Z within .001 of a posted one must equal it
+# (cam_nc printed-coordinate check), and the posted files carry Z-.1000.
+drill_8_tip_mm = -2.54
 drill_32_tip_mm = -1.885
 ream_past_mm = 1.5
 drill_peck_mm = 2.54
