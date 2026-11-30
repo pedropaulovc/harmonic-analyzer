@@ -329,6 +329,29 @@ def test_notes_fit_the_sheet_limits() -> None:
     assert all(len(line) <= 70 for line in lines)
 
 
+def test_note_1_names_each_mate_by_part_name_and_number() -> None:
+    """Machinist review of farm run 20261130T215040293Z (rule 4): note 1
+    named the shank's three mates by number only.  Each mate prints its
+    paper-drive BOM name beside the spec's number, which is the registry's."""
+    import draw_pd_paper_drive_assembly as paper_drive
+
+    for stem, name in callouts.MATE_NAMES.items():
+        assert name == paper_drive.BOM_DESCRIPTIONS[stem].split(",")[0], stem
+    stems = (*callouts.RUNNING_MATE_STEMS, callouts.ARM_STEM)
+    assert set(stems) == set(callouts.MATE_NAMES)
+    numbers = (*spec.RUNNING_MATES, spec.ARM_NUMBER)
+    assert [_config.parts(stem)["number"] for stem in stems] == list(numbers)
+    notes = " ".join(line.strip() for line in callouts.DRAWING_NOTES.splitlines())
+    for stem, number in zip(stems, numbers, strict=True):
+        assert f"{callouts.MATE_NAMES[stem]} {number}" in notes, stem
+    assert callouts.DRAWING_NOTES.splitlines()[:4] == [
+        "1. SHANK: TURN LAST TO BORES OF FEED SLEEVE MHA-PD-10,",
+        "    TRANSGEAR REAR BUSHING MHA-PD-24: EACH TURNS FREE, NO SHAKE.",
+        f"    BONDED IN TRANSGEAR ARM MHA-PD-18, {spec.RETAINING_COMPOUND},",
+        "    CLEARANCE .0010-.0025: SLIDES IN BY HAND.",
+    ]
+
+
 def test_the_one_diameter_shank_is_bonded_in_the_arm_and_runs_in_its_mates() -> None:
     """Owner ruling 2026-11-24, fit audit question 4: the pin has one
     diameter under its head, a slip fit bonded in the arm's ream with the
@@ -390,8 +413,8 @@ def test_the_one_diameter_shank_is_bonded_in_the_arm_and_runs_in_its_mates() -> 
     # Rule 23, on the member made last (fit batch review r2): the bond's
     # diametral clearance, inside the compound's gap, with the trial.
     assert (
-        f"BONDED IN {spec.ARM_NUMBER}, {spec.RETAINING_COMPOUND}, CLEARANCE .0010-.0025: "
-        "SLIDES IN BY HAND."
+        f"BONDED IN TRANSGEAR ARM {spec.ARM_NUMBER}, {spec.RETAINING_COMPOUND}, "
+        "CLEARANCE .0010-.0025: SLIDES IN BY HAND."
     ) in notes
     assert 0.0025 * 25.4 < spec.LOCTITE_638_GAP_MAX
     assert all(number in callouts.DRAWING_NOTES for number in spec.RUNNING_MATES)
@@ -413,8 +436,8 @@ def test_the_shank_is_made_to_fit_and_prints_no_limits() -> None:
     notes = " ".join(line.strip() for line in callouts.DRAWING_NOTES.splitlines())
     shank = notes[notes.index("SHANK:") : notes.index(" BONDED IN")]
     assert shank == (
-        "SHANK: TURN LAST TO BORES OF MHA-PD-10, MHA-PD-24: "
-        "EACH TURNS FREE, NO SHAKE."
+        "SHANK: TURN LAST TO BORES OF FEED SLEEVE MHA-PD-10, "
+        "TRANSGEAR REAR BUSHING MHA-PD-24: EACH TURNS FREE, NO SHAKE."
     )
     assert not re.search(r"\d*\.\d", shank)
     assert "KEEPS" not in callouts.DRAWING_NOTES

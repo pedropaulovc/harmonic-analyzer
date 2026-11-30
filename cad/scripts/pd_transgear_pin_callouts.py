@@ -53,11 +53,33 @@ BOND_CLEARANCE_TEXT = (
     f"{inch_text(inch_floor_mm(min(BOND_CLEARANCE_PRINTED), 4), 4)}-"
     f"{inch_text(inch_ceil_mm(max(BOND_CLEARANCE_PRINTED), 4), 4)}"
 )
+# Each mate by part name beside its number (rule 4: a made-to-fit mate is
+# named by name and full number; machinist review of farm run
+# 20261130T215040293Z: note 1 gave the numbers only).  The names are the
+# paper-drive BOM's (draw_pd_paper_drive_assembly.BOM_DESCRIPTIONS, up to
+# any comma), which the offline test holds these to: importing that script
+# would put its whole import closure in this drawing's key
+# (dodo.module_deps_of).  The numbers are the spec's, which the same test
+# holds to the registry.
+MATE_NAMES = {
+    "pd-transgear-feed-pinion": "FEED SLEEVE",
+    "pd-transgear-rear-bushing": "TRANSGEAR REAR BUSHING",
+    "pd-transgear-arm": "TRANSGEAR ARM",
+}
+# RUNNING_MATES' order, front to rear on the shank.
+RUNNING_MATE_STEMS = ("pd-transgear-feed-pinion", "pd-transgear-rear-bushing")
+ARM_STEM = "pd-transgear-arm"
+_SLEEVE, _BUSHING = (
+    f"{MATE_NAMES[stem]} {number}"
+    for stem, number in zip(RUNNING_MATE_STEMS, RUNNING_MATES, strict=True)
+)
+# With the names each sentence wraps once more, every row within the 70
+# characters the notes field holds; the note keeps its four rows.
 DRAWING_NOTES = "\n".join((
-    f"{SHANK_FIT_NOTE}. SHANK: TURN LAST TO BORES OF {', '.join(RUNNING_MATES)}:",
-    f"    {SHANK_ACCEPTANCE}.",
-    f"    BONDED IN {ARM_NUMBER}, {RETAINING_COMPOUND}, CLEARANCE {BOND_CLEARANCE_TEXT}:",
-    f"    {BOND_ACCEPTANCE}.",
+    f"{SHANK_FIT_NOTE}. SHANK: TURN LAST TO BORES OF {_SLEEVE},",
+    f"    {_BUSHING}: {SHANK_ACCEPTANCE}.",
+    f"    BONDED IN {MATE_NAMES[ARM_STEM]} {ARM_NUMBER}, {RETAINING_COMPOUND},",
+    f"    CLEARANCE {BOND_CLEARANCE_TEXT}: {BOND_ACCEPTANCE}.",
     "1/4 IN BAR STOCK OK.",
 ))
 
