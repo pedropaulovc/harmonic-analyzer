@@ -156,14 +156,34 @@ def test_the_height_is_faced_last_on_the_stacks_its_holes_would_not_clear(ctx) -
         ("parallel_thickness_mm", 5.5, "reaches the stack"),
         ("rough_height_mm", 8.0, "reaches the stack"),
         ("rough_height_mm", 8.9, "top_skim_min_mm"),
+        ("rough_height_min_mm", 8.25, "least rough height"),
         ("stack_exit_clear_mm", 0.56, "stack_exit_clear_mm"),
+        ("height_grip_mm", 6.5, "height_grip_mm"),
         ("height_jaw_clear_mm", 0.6, "height_jaw_clear_mm"),
-        ("jaw_clear_min_mm", 0.6, "jaw_clear_min_mm"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:
     plan = copy.deepcopy(PLAN)
     plan["parameters"][key] = value
+    with pytest.raises(ValueError, match=detail):
+        _context(plan)
+
+
+@pytest.mark.parametrize(
+    ("stack_in", "detail"),
+    [
+        # Setups 2-6's 1.5 in stacks: the last level .0205 over the jaw tops.
+        (1.5, "jaw-clearance floor"),
+        # The set's 1/64 step above 1 17/32 in: the jaws grip under 6 mm.
+        (1 + 35 / 64, "vise_grip_min_mm"),
+    ],
+)
+def test_the_height_stacks_clear_the_jaw_floor_and_still_grip(stack_in, detail) -> None:
+    plan = copy.deepcopy(PLAN)
+    p = plan["parameters"]
+    p["height_stack_mm"] = stack_in * 25.4
+    p["height_grip_mm"] = p["vise_jaw_height_mm"] - p["height_stack_mm"]
+    p["height_jaw_clear_mm"] = p["height_target_mm"] - p["height_grip_mm"]
     with pytest.raises(ValueError, match=detail):
         _context(plan)
 
@@ -230,11 +250,19 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
             lambda line: "G0 X134.823 Y-6.500",
             "keep_out",
         ),
-        # The height's last level dropped onto the jaw tops.
+        # The height's last level dropped under the shop's floor over the
+        # jaw tops.
         (
             "top_face",
             lambda line: line == "G1 Z7.366 F{feed}",
             lambda line: "G1 Z6.500 F{feed}",
+            "jaw_clearance",
+        ),
+        # The height's last level dropped into the jaws.
+        (
+            "top_face",
+            lambda line: line == "G1 Z7.366 F{feed}",
+            lambda line: "G1 Z5.500 F{feed}",
             "keep_out",
         ),
         # A tap stop that holds (M0) instead of ending Idle.

@@ -73,8 +73,6 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.outer_face_length_min_in:.2dot}}–{{cad.outer_face_length_max_in:.2dot}} long (F to O), {{cad.high_side_width_min_in:.2dot}}–{{cad.high_side_width_max_in:.2dot}} wide (L to H); the neck {{cad.neck_inner_face_thickness_min_in:.2dot}}–{{cad.neck_inner_face_thickness_max_in:.2dot}} thick, the foot {{cad.foot_underside_thickness_min_in:.3dot}}–{{cad.foot_underside_thickness_max_in:.3dot}}."],
-  ["To buy", "Setups 8–10: the pin gauges; Setup 9: the air chamfer tool's steel inserts; Setup 10: #0 steel wool, denatured alcohol and cotton swabs."],
-  ["Bought, not received", "Setups 2–5, 7 and 8: the 1/2 in carbide end mill; Setup 8: the spring tap guide."],
 ]
 
 [cad]
@@ -115,6 +113,14 @@ blank_z_in = 4.75
 seat_skim_mm = 0.508
 low_skim_mm = 0.889
 high_level_mm = 11.889
+# A cold-finished patch left on H (Setup 4; owner 2026-11-29: a measured
+# rework inside the drawing before scrap): Z0 lowered .002 at a time and
+# mg-magnifying-bracket-03-notch run again, at most high_relevel_max_mm in all.
+# mg-magnifying-bracket-04-low faces L to the width from H, so L then takes
+# that much less and the mounting holes (posted .2264 from L, band .221-.231)
+# come out up to .004 farther from L: .2304, inside .231. The width, the notch
+# (its halves still overlap) and the lever tap (Setup 8, from L) are unchanged.
+high_relevel_max_mm = 0.1016
 face_step_max_mm = 1.27
 # F (mg-magnifying-bracket-01-width): faced from the widest bar to the foot's length in equal levels.
 width_level_mm = 1.009
@@ -298,7 +304,6 @@ tap_wrench_reach_max_mm = 167.89
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -315,7 +320,6 @@ ref = "jig-drill-7"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "tap-1-4-20"
 name = "1/4-20 plug tap"
@@ -337,12 +341,10 @@ ref = "air-chamfer-tool"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
-status = "to_order"
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges (Class ZZ set)"
 ref = "pin-gauges"
-status = "to_order"
 
 [[tools]]
 id = "deburr"
@@ -359,9 +361,25 @@ id = "sanding-roll"
 name = "220 sanding roll"
 ref = "sanding-roll-220"
 
+[[tools]]
+id = "steel-wool"
+name = "#0 steel wool"
+ref = "steel-wool-0"
+
+[[tools]]
+id = "alcohol"
+name = "Denatured alcohol"
+ref = "denatured-alcohol"
+
+[[tools]]
+id = "swabs"
+name = "Cotton swabs"
+ref = "cotton-swabs"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
+uses = ["files"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "The 1/2 × 2-1/4 in flat bar flat in the saw's vise, its long end in the jaws, with one blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long marked off its end, the saw kerf beside it." }
@@ -401,6 +419,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Free end F: the foot's length"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -441,6 +460,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Seat; the two mounting holes from the seat"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -475,7 +495,11 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A sawn patch left: the blank is scrap; saw another from Setup 1. Do not skim the seat again: on a short blank the waste beyond the notch would be too short to grip."
+# A sawn patch left (owner 2026-11-29, soften scrap): another seat_skim_mm
+# off is safe while the blank, faced seat to sawn end, is still at least
+# blank_length_min_in: it then ends at blank_length_min_in less one skim, the
+# shortest blank the notch's end and the jaws' waste were posted for.
+instruction = "A sawn patch left: unclamp; caliper the blank's length, the faced seat to the sawn end. At least {{process.blank_length_min_in:.2f}}: clamp it again as Holding says and repeat this setup from its first op (the file faces another {{process.seat_skim_mm:in.3dot}} off). Under: the blank is scrap; saw another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]
@@ -508,6 +532,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "High side H and the notch"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -557,12 +582,13 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A cold-finished patch left on H: the part is scrap; make another from Setup 1. Do not lower Z0 and run again: mg-magnifying-bracket-04-low would take less off L and move the holes off their line from L."
+instruction = "A cold-finished patch left on H: still clamped, axes stopped, `G10 L20 P1 Z(the DRO Z + .002)` lowers Z0 .002; run mg-magnifying-bracket-03-notch again. At most {{process.high_relevel_max_mm:in.3dot}} in all: mg-magnifying-bracket-04-low faces L from H, so the mounting holes come out that much farther from L, inside their band. A patch still left: the part is scrap."
 feed = "hand"
 
 [[setups]]
 machine_kind = "other"
 title = "Low side L to the width; the notch through"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -608,6 +634,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Saw off the nose waste"
+uses = ["files"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/cutoff.svg", alt = "The part flat in the saw's vise, the waste block beyond the nose; a saw line {{process.nose_cut_in:.2f}} in from the seat across the neck, the kerf on the waste side." }
@@ -632,6 +659,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Neck to thickness; the inside corner under the foot"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -680,6 +708,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Nose R.217 and the tap drill; tap 1/4-20"
+uses = ["feelers", "pin-gauges"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -759,7 +788,7 @@ feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Either reading outside its band: measure again; still outside, do not tap: the part is scrap; note the readings in the logbook and make another from Setup 1." },
+  { kind = "stop", text = "Either reading outside its band: the hole is out of position; do not tap: the part is scrap." },
 ]
 feed = "hand"
 
@@ -802,6 +831,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr and inspect"
+uses = ["deburr", "files", "air-chamfer-steel"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished bracket from the side and from below: the seat, the foot with its two mounting holes, the neck, the nose with the lever tap, and where each is measured from." }
@@ -836,7 +866,7 @@ gauge_checks = [
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Any reading outside its band: measure again; still outside, the bracket is scrap; note the readings in the logbook and make another from Setup 1." },
+  { kind = "stop", text = "A pin that will not enter: turn the #37 drill through that hole by hand and gauge it again. A screw that binds: run the 1/4-20 tap through again by hand in its wrench, Tapmatic Gold; blow it out and try again. A station or a distance from L outside its band: that hole is out of position: the bracket is scrap." },
 ]
 feed = "hand"
 
@@ -847,6 +877,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Blue with Oxpho-Blue (the drawing's blued)"
+uses = ["sanding-roll", "steel-wool", "alcohol", "swabs", "pin-gauges"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/blue.svg", alt = "The finished bracket, every surface to be blued: the faces, the nose, the mounting holes and the lever tap." }
@@ -855,7 +886,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}, done with Brownells Oxpho-Blue, as below. To buy before this setup: #0 steel wool, denatured alcohol and cotton swabs (none on record)."
+instruction = "The drawing's finish: {{cad.finish}}, done with Brownells Oxpho-Blue, as below. Have #0 steel wool, denatured alcohol and cotton swabs at hand."
 feed = "hand"
 
 [[setups.operations]]
@@ -878,6 +909,6 @@ gauge_checks = "other"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Tight: wipe the hole clean and try again; still tight, do not re-tap or re-drill: the bracket is scrap; note it in the logbook and make another." },
+  { kind = "stop", text = "Tight: run the 1/4-20 tap, or turn the #37 drill, through that hole by hand; blow it out, swab Oxpho-Blue into it as above, wipe it dry and oil it; try again. Still tight: the bracket is scrap." },
 ]
 feed = "hand"

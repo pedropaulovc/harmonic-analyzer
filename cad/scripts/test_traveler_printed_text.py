@@ -17,6 +17,13 @@ Owner feedback (Pedro, 2026-11-29, on the channel lever's traveler):
   is found at the bench. A curated table maps the names a step uses to the
   shop records that satisfy them (best effort: a name not in the table is
   not checked, and no generic word such as "file" is matched).
+- **Availability is derived** (owner direction 2026-11-29). The "To buy",
+  "Bought, not received" and "To make" rows are prechips', from the
+  inventory's one status per item and the setups that use it; no plan writes
+  one, and no plan tool or shop record carries a ``status``. A tool a setup's
+  text names is in that setup's usage: an operation's ``tool``, a check's
+  ``gauge`` or the setup's or an operation's ``uses``, so the row names the
+  setup that waits for it.
 - **Picture leaders draw as lines.** An open ``<path>`` or ``<polyline>``
   fills black unless something sets ``fill="none"``: a bent callout leader
   drawn with the ``arrow`` role (which sets no fill) printed as a black
@@ -40,7 +47,7 @@ import pytest
 import _process_plans
 
 # Fields that hold a key or a path, never printed text.
-IDENTIFIERS = frozenset({"ref", "tool", "settings", "gauge", "file", "shop", "cad"})
+IDENTIFIERS = frozenset({"ref", "tool", "settings", "gauge", "file", "shop", "cad", "uses"})
 
 PROVENANCE = re.compile(
     r"\bruling 20\d\d"
@@ -90,7 +97,8 @@ NAMED_TOOLS: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = tuple(
         (r"\bfollow rest\b", re.I, {"follow-rest-pm-1127"}),
         (r"\bsteady rest\b", re.I, {"steady-rest-pm-1127"}),
         (r"\bdead centre\b", re.I, {"dead-centre-mt3"}),
-        (r"\bknurl", re.I, {"knurl-straight-25tpi"}),
+        # The tool, not the knurled head it leaves.
+        (r"\bknurl(?:ing)? (?:wheel|tool|holder)\b|\bknurl (?:the|it)\b|\bknurl and\b", re.I, {"knurl-straight-25tpi"}),
         (r"\bball turner\b", re.I, {"ball-radius-turner-lms-2569"}),
         (r"\bdie stock\b", re.I, {"die-stock-13-16"}),
         (r"\b48 in (?:steel )?rule\b", re.I, {"steel-rule-48"}),
@@ -98,6 +106,16 @@ NAMED_TOOLS: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = tuple(
         (r"\bradius gauges?\b", re.I, {"radius-gauges"}),
         (r"\btelescoping gauge", re.I, {"telescoping-gauges-starrett-s579gz"}),
         (r"\b(?:lever|test) indicator\b", re.I, {"dti"}),
+        (r"\bsteel wool\b", re.I, {"steel-wool-0"}),
+        (r"\bcotton swabs?\b", re.I, {"cotton-swabs"}),
+        (r"\bClean Metal Primer\b|\b7780830\b", 0, {"rust-oleum-clean-metal-primer"}),
+        (r"\b376855\b|\bblack enamel\b", re.I, {"black-alkyd-enamel"}),
+        (r"\bBrass Black\b", 0, {"brass-black-birchwood-casey"}),
+        (r"\bCleaner-Degreaser\b", 0, {"cleaner-degreaser-birchwood-casey"}),
+        (r"\bwet-or-dry\b|\b600-grit\b", re.I, {"wetordry-paper-600"}),
+        (r"\bmetal polish\b|\bSimichrome\b", re.I, {"metal-polish-simichrome"}),
+        (r"\bfender washers?\b", re.I, {"mandrel-bolt-set-3-8-16"}),
+        (r"\bpen rod MHA-PN-04\b", 0, {"pn-pen-rod-try-rod"}),
     )
 )
 
@@ -234,6 +252,91 @@ def test_a_named_tool_missing_from_the_list_is_caught() -> None:
     ]
     document["tools"].append({"id": "stone", "ref": "sharpening-stone-two-grit"})
     assert unlisted_tools(document, "plan") == []
+
+
+def _setup_usage(document: dict, setup: dict) -> set[str]:
+    """The shop keys one setup uses, as prechips derives availability: its
+    and its operations' ``tool`` and ``uses`` (each plan tool's ``ref``) and
+    the gauges their checks read."""
+    import stock_bom
+
+    view = {"tools": document.get("tools", []), "setups": [setup]}
+    ids = stock_bom._used_tool_ids(view)
+    refs = {tool["ref"] for tool in view["tools"] if tool["id"] in ids and "ref" in tool}
+    return refs | set(stock_bom._gauge_refs(view))
+
+
+def named_outside_usage(document: dict, where: str) -> list[str]:
+    """Each tool a setup's text names that the setup does not use."""
+    missing = []
+    for number, setup in enumerate(document.get("setups", []), 1):
+        usage = _setup_usage(document, setup)
+        texts = list(printed(setup, f"{where}.setups[{number - 1}]"))
+        for pattern, keys in NAMED_TOOLS:
+            hit = next(((w, m) for w, t in texts for m in [pattern.search(t)] if m), None)
+            if hit and not keys & usage:
+                missing.append(
+                    f"{hit[0]}: '{hit[1].group(0)}' needs one of {sorted(keys)} in "
+                    f"Setup {number}'s usage (an operation's tool, a check's gauge, or uses)"
+                )
+    return missing
+
+
+@pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
+def test_every_tool_a_setup_names_is_in_that_setups_usage(stem: str) -> None:
+    missing = named_outside_usage(plan(stem), stem)
+    assert not missing, "\n".join(missing)
+
+
+def test_a_named_tool_outside_its_setups_usage_is_caught() -> None:
+    document = {
+        "tools": [{"id": "stone", "ref": "india-stone-ib8"}, {"id": "tap", "ref": "t"}],
+        "setups": [
+            {"operations": [{"tool": "tap", "instruction": "Tap the hole."}]},
+            {"operations": [{"tool": "tap", "instruction": "Stone the face with the India stone."}]},
+        ],
+    }
+    assert named_outside_usage(document, "plan") == [
+        "plan.setups[1].operations[0].instruction: 'India stone' needs one of "
+        "['india-stone-ib8', 'sharpening-stone-two-grit'] in Setup 2's usage "
+        "(an operation's tool, a check's gauge, or uses)"
+    ]
+    document["setups"][1]["uses"] = ["stone"]
+    assert named_outside_usage(document, "plan") == []
+
+
+# The rows prechips derives from the inventory, and the labels plans used for
+# them before it did.
+DERIVED_ROWS = frozenset({"To buy", "Bought, not received", "To make", "Pins to buy", "Waiting on", "To order"})
+
+
+@pytest.mark.parametrize(
+    "stem", sorted(path.parent.name for path in _process_plans.PROCESS_ROOT.glob("*/plan.toml"))
+)
+def test_no_plan_writes_an_availability_row_or_a_status(stem: str) -> None:
+    document = plan(stem)
+    written = [
+        f"notes[{index}]: {label!r}"
+        for index, block in enumerate(document.get("notes", []))
+        for label, _text in block.get("rows", [])
+        if label in DERIVED_ROWS
+    ] + [
+        f"tools[{index}] ({tool['id']}).status"
+        for index, tool in enumerate(document.get("tools", []))
+        if "status" in tool
+    ]
+    assert not written, "\n".join(written)
+
+
+def test_no_shop_record_carries_a_status() -> None:
+    shop = _process_plans.load_shop()
+    assert [
+        f"{section}.{key}"
+        for section, records in shop.items()
+        if isinstance(records, dict)
+        for key, record in records.items()
+        if isinstance(record, dict) and "status" in record
+    ] == []
 
 
 def filled_open_shapes(root: ET.Element) -> list[str]:

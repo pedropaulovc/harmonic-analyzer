@@ -32,12 +32,6 @@ turning_material = "brass"
 # coolant); This job says what only this ring needs.
 standing = true
 
-[[notes]]
-title = "This job"
-rows = [
-  ["To buy", "Setups 1 and 2: the AR's TCGT-21.51 HAL inserts; Setup 3: the .257 and .261 pin gauges."],
-]
-
 [cad]
 file = "../../out/features/pd_transgear_knob_thrust_ring/features.toml"
 adapter = "turned_bush"
@@ -80,7 +74,6 @@ touch_leaf_in = 0.002
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
-status = "to_order"
 
 [[tools]]
 id = "centre"
@@ -106,7 +99,6 @@ ref = "feeler-gauges"
 id = "pins"
 name = "Pin gauges .257 and .261"
 ref = "pin-gauges"
-status = "to_order"
 
 [[tools]]
 id = "file"
@@ -196,6 +188,7 @@ cut_diameter_mm = "{{cad.outer_dia_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Turned round: face the parted end to length"
+uses = ["feelers"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"

@@ -78,13 +78,6 @@ turning_material = "brass"
 # MHA-MG-02 screw seat.
 standing = true
 
-[[notes]]
-title = "This job"
-rows = [
-  ["To buy", "Setups 2, 3, 6 and 7: the AR's TCGT-21.51 HAL inserts; Setups 5 and 8: the bench vise's aluminium soft jaws; Setups 6 and 7: the ball turner (LMS 2569)."],
-  ["Bought, not received", "Setup 6: the radius gauges (Haas 09-0241)."],
-]
-
 [cad]
 file = "../../out/features/mg_magnifying_lever/features.toml"
 adapter = "turned_shaft"
@@ -161,7 +154,6 @@ ref = "saw-evolution-14"
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
-status = "to_order"
 
 [[tools]]
 id = "thread"
@@ -172,14 +164,12 @@ ref = "threading-bits-lms-6685"
 id = "ball"
 name = "Ball turner (LittleMachineShop 2569)"
 ref = "ball-radius-turner-lms-2569"
-status = "to_order"
 description = "LittleMachineShop 2569 Small Ball and Radius Turning Tool, 3/8 shank in the AXA No. 1 holder: its HSS bit, on an inner frame swung by hand about a vertical pivot, sweeps the convex SR.125 tip"
 
 [[tools]]
 id = "radius"
 name = "Haas Tooling 09-0241 radius gauges"
 ref = "radius-gauges"
-status = "not_received"
 
 [[tools]]
 id = "file"
@@ -206,7 +196,6 @@ ref = "cutoff-blade-p1"
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-status = "to_order"
 
 [[tools]]
 id = "v-blocks"
@@ -282,6 +271,7 @@ cut_diameter_mm = 1.191
 [[setups]]
 machine_kind = "lathe"
 title = "End B: thread between the chuck and the dead centre"
+uses = ["dead-centre"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -398,6 +388,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bench: end B's pip, edge break, thread length"
+uses = ["soft-jaws", "square"]
 machine = "Bench"
 holding = "Bench vise with aluminium soft jaws, the lever gripped lightly over the brass shim wrap on plain rod behind the thread, end B out past the jaws and clear of them."
 indexing = "none"
@@ -428,6 +419,7 @@ instruction = "Under {{cad.thread_length_min_in:.2dot}} at Op 230, or the run-ou
 [[setups]]
 machine_kind = "lathe"
 title = "Trial offcut: set the ball turner's radius"
+uses = ["dead-centre", "radius"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -499,6 +491,7 @@ instruction = "Light at the leaf's ends (too round): loosen the bit's set screw 
 [[setups]]
 machine_kind = "lathe"
 title = "End A: face to length, form its dome"
+uses = ["v-blocks"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -583,6 +576,7 @@ instruction = "Under {{cad.faced_length_min_in:.2dot}}: a carriage moved during 
 [[setups]]
 machine_kind = "other"
 title = "Bench: deburr, try the thread, bag"
+uses = ["soft-jaws"]
 machine = "Bench"
 holding = "Bench vise with aluminium soft jaws, the lever gripped lightly over the brass shim wrap on plain rod near end B, the thread clear of the jaws."
 indexing = "none"

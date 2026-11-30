@@ -93,12 +93,12 @@ materials = ["steel_1018", "steel_o1"]
 # brass split bush it holds its part in: the steel insert faces brass well,
 # and one insert stays in the holder for the whole plan.
 [tools.lathe-ar-tcgt-hal]
-description = "AR turning tool, Warner AR holder, Haas TCGT-21.51 HAL HTSU10 insert (brass, aluminium, 18-8)"
+description = "AR turning tool"
 holder = "lathe-ar"
 insert = "insert-tcgt-21-51-hal"
 
 [tools.lathe-ar-tcmt-hfp]
-description = "AR turning tool, Warner AR holder, Haas TCMT-21.51 HFP HTP15 insert (1018, O1)"
+description = "AR turning tool"
 holder = "lathe-ar"
 insert = "insert-tcmt-21-51-hfp"
 

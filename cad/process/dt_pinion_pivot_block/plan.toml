@@ -75,8 +75,6 @@ title = "This job"
 rows = [
   ["Finished", "Finished {{cad.east_end_width_min_in:.3dot}}–{{cad.east_end_width_max_in:.3dot}} wide (west end W to east end E), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (bottom face B to the top), {{cad.front_face_depth_min_in:.3dot}}–{{cad.front_face_depth_max_in:.3dot}} deep (back face K, left as bought, to the front face)."],
   ["Marks", "K the back face, E the east bar edge (later the east end), B the bottom face; keep them readable until Setup 7."],
-  ["To buy", "Setup 7: the air chamfer tool's steel inserts; Setup 8: #0 steel wool, alcohol and cotton swabs."],
-  ["Bought, not received", "Setups 2–6: the 1/2 in carbide end mill; Setup 6: the .2510 reamer; Setup 7: the Class ZZ minus pin-gauge set."],
 ]
 
 [cad]
@@ -114,6 +112,14 @@ blank_z_in = 0.495
 # faced to size from them in equal levels no deeper than face_step_max_mm.
 bottom_skim_mm = 1.016
 east_skim_mm = 2.54
+# A patch of E left after that skim: one more east_reskim_in. The hold-downs
+# are drilled from E (Setup 3) and W is faced later to the width from E, so
+# they then stand east_reskim_in farther from W: half the drawing's ±.01 on
+# their stations from W.
+east_reskim_in = 0.005
+# The lift bore refusing the .257 pin: the adjustable reamer set to the
+# middle of the drawing's F-drill band (.257-.261).
+lift_bore_ream_in = 0.259
 face_step_max_mm = 1.27
 # Facing: the 1/2 in carbide end mill (shop endmill-carbide-3fl-1-2) at the
 # measured setting em-half-carbide-1018-3439-face (shop common.toml; cad/
@@ -208,7 +214,6 @@ reamer_oal_mm = 152.4
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -230,7 +235,6 @@ ref = "jig-drill-f"
 id = "reamer"
 name = ".2510 reamer"
 ref = "reamer-2510"
-status = "not_received"
 [[tools]]
 id = "saw"
 name = "Evolution miter saw"
@@ -246,8 +250,7 @@ ref = "feeler-gauges"
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauge set, class ZZ minus"
-ref = "pin-gauges"
-status = "not_received"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "air-chamfer"
@@ -257,16 +260,36 @@ ref = "air-chamfer-tool"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
-status = "to_order"
 
 [[tools]]
 id = "sanding-roll"
 name = "220 sanding roll"
 ref = "sanding-roll-220"
 
+[[tools]]
+id = "steel-wool"
+name = "#0 steel wool"
+ref = "steel-wool-0"
+
+[[tools]]
+id = "alcohol"
+name = "Denatured alcohol"
+ref = "denatured-alcohol"
+
+[[tools]]
+id = "swabs"
+name = "Cotton swabs"
+ref = "cotton-swabs"
+
+[[tools]]
+id = "reamer-adj"
+name = "Adjustable reamer set, .250-.375 in (LMS 5948), in a tap wrench"
+ref = "reamers-adjustable-lms-5948"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blanks"
+uses = ["files"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "The 1/2 x 2-1/4 in flat bar with {{process.quantity:d}} blanks {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long marked off its end, a saw kerf between them." }
@@ -304,6 +327,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bottom face B"
+uses = ["feelers", "files"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -348,6 +372,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Top face to the height; drill both hold-down holes"
+uses = ["feelers", "files"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -382,7 +407,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A sawn patch left on the top: the blank was too short; the block is scrap: make another from Setup 1."
+instruction = "A sawn patch left on the top, the lower height reading more than .001 over {{cad.top_face_height_min_in:.3dot}}: with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the lower reading − {{cad.top_face_height_min_in:.3dot}} − .001))` lowers Z0 to leave the top .001 over the band's bottom; run dt-pinion-pivot-block-02-top-holds again from its start. A patch still left, or the lower reading within .001 of {{cad.top_face_height_min_in:.3dot}}: no metal is left under the patch (the blank was too short): the block is scrap: make another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]
@@ -419,6 +444,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "East end"
+uses = ["feelers", "files"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -453,7 +479,7 @@ inspection = "Still clamped: no bar-edge patch left on the faced end, by eye."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "A patch of E left: the block is scrap (the hold-downs count from the faced end; a deeper skim moves them): make another from Setup 1."
+instruction = "A patch of E left: with the axes stopped, `G10 L20 P1 Z(the DRO Z + {{process.east_reskim_in:.4dot}})` lowers Z0 {{process.east_reskim_in:.3dot}}; run dt-pinion-pivot-block-03-east-end again (the hold-downs then stand {{process.east_reskim_in:.3dot}} farther from W, inside their bands). A patch still left: another skim would move them out: the block is scrap: make another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]
@@ -463,6 +489,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "West end to the width"
+uses = ["feelers", "files"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -516,6 +543,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Front face to the depth; drill both bores, ream the pivot bore"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -632,12 +660,17 @@ gauge_checks = "other"
 feed = "hand"
 
 [[setups.operations]]
-instruction = "The shaft still refused after the re-ream (a reamer cannot be made to cut larger): the block is scrap: make another from Setup 1. Mike the reamer before reaming the other block."
+speed_kind = "other"
+tool = "reamer-adj"
+drilling = "none"
+sizing = "other"
+instruction = "The shaft still refused after the re-ream: mike it; set the adjustable reamer's piece that spans it to the shaft + .0005 (micrometer over its blades). Spindle stopped and jogged clear: turn it through the pivot bore by hand in the tap wrench, with cutting oil, and out the same way. Try the shaft again: it enters and turns now (the bore prints no band; the shaft is its gauge). Mike the .2510 reamer before reaming the other block."
 feed = "hand"
 
 [[setups]]
 machine_kind = "other"
 title = "Deburr, inspect"
+uses = ["files", "pin-gauges", "air-chamfer-steel"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished block, front face up: the two bores with their stations from the west end and heights from B, their spacing and rise; the hold-down holes on the top, their stations from W and distance from the front face." }
@@ -676,7 +709,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.west_hold_down_z_from_fro
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Fit, if the MHA-DT-17 pinion lift rod is at hand: it slides and turns freely in the lift bore. Tight: mike the rod and gauge the bore with the .257 pin; the one outside its drawing is scrap: make it again."
+instruction = "Fit, if the MHA-DT-17 pinion lift rod is at hand: it slides and turns freely in the lift bore. Tight: clear the bore and deburr its mouths; try again. Still tight: mike the rod and try the .257 pin in the bore. The pin refused: ream the bore by hand with the adjustable reamer set to {{process.lift_bore_ream_in:.3dot}} (inside its {{cad.lift_bore_dia_min_in:.3dot}}–{{cad.lift_bore_dia_max_in:.3dot}}). The rod over its Ø band, or bent: it goes back to its own traveler to be brought into its band."
 feed = "hand"
 
 [[setups.operations]]
@@ -686,6 +719,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Blacken with Oxpho-Blue (the drawing's black oxide)"
+uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/blacken.svg", alt = "The finished block, every surface to be blackened: the six faces, both bores and both hold-down holes." }
@@ -720,5 +754,5 @@ feed = "hand"
 [[setups.operations]]
 instruction = "Seal: wipe on the stone lubricant, leave it a few minutes, wipe off the excess."
 feed = "hand"
-inspection = "An even blue-black all over, no bare spot and no coating wiping off. Fits after blackening: MHA-DT-19 still enters the pivot bore and turns by hand. Tight: wipe the bore clean and try again; still tight, do not re-ream: the block is scrap; note it in the logbook and make another."
+inspection = "An even blue-black all over, no bare spot and no coating wiping off. Fits after blackening: MHA-DT-19 still enters the pivot bore and turns by hand. Tight: wipe the bore clean and try again; still tight, open it with the adjustable reamer as in Setup 6 (the shaft + .0005), swab the bore with Oxpho-Blue, burnish and seal it as above, and try the shaft again."
 gauge_checks = "other"

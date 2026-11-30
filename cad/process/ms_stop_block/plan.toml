@@ -74,8 +74,6 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.far_end_length_min_in:.3dot}}–{{cad.far_end_length_max_in:.3dot}} long (locating end to far end), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (locating edge to top face), ({{cad.envelope_z_in:.2dot}}) deep (mating face to back face)."],
-  ["To buy", "Setup 6: the pin-gauge set; Setup 15: Birchwood Casey Brass Black, Cleaner-Degreaser and Barricade oil."],
-  ["Bought, not received", "Setups 2–5 and 7–9: the 1/2 in carbide end mill; Setups 10 and 13: the spring tap guide."],
 ]
 
 [cad]
@@ -257,7 +255,6 @@ tap_wrench_reach_max_mm = 195.32
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "em-eighth"
 name = "1/8 in carbide end mill"
@@ -278,7 +275,6 @@ ref = "jig-drill-43"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "tap-4-40"
 name = "4-40 plug tap"
@@ -295,7 +291,6 @@ ref = "tap-2-56-bottoming"
 id = "pins"
 name = "Pin gauges .011-.500"
 ref = "pin-gauges"
-status = "to_order"
 [[tools]]
 id = "saw"
 name = "Evolution miter saw"
@@ -329,7 +324,16 @@ ref = "gauge-blocks-mitutoyo"
 id = "oil"
 name = "Barricade oil"
 ref = "barricade-birchwood-casey"
-status = "to_order"
+
+[[tools]]
+id = "brass-black"
+name = "Birchwood Casey Brass Black"
+ref = "brass-black-birchwood-casey"
+
+[[tools]]
+id = "cleaner-degreaser"
+name = "Birchwood Casey Cleaner-Degreaser"
+ref = "cleaner-degreaser-birchwood-casey"
 
 [[setups]]
 machine_kind = "other"
@@ -362,6 +366,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Back face skim"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -396,6 +401,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Mating face to the depth"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -435,6 +441,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Locating edge skim"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -468,6 +475,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Top face to the height"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -506,6 +514,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Rebate"
+uses = ["feelers", "gauge-blocks"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -563,12 +572,21 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Rebate shallow (under {{cad.rebate_back_rebate_width_min_in:.3dot}}): with the axes stopped, `G10 L20 P1 Z(the DRO Z + ({{process.rebate_depth_aim_mm:in.3dot}} − the reading))` lowers Z0 by the shortfall; run ms-stop-block-05-rebate again. Any other miss (height or roof outside its band, depth over its band, back wall under {{cad.back_face_back_wall_min_in:.3dot}}): note the readings in the logbook; scrap it and saw another slice (Setup 1)."
+instruction = "Rebate shallow (under {{cad.rebate_back_rebate_width_min_in:.3dot}}): with the axes stopped, `G10 L20 P1 Z(the DRO Z + ({{process.rebate_depth_aim_mm:in.3dot}} − the reading))` lowers Z0 by the shortfall; run ms-stop-block-05-rebate again and check it again."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "Height under {{cad.rebate_floor_rebate_height_min_in:.3dot}}, the roof in its band: with the axes stopped, `G10 L20 P1 X(the DRO X − ({{process.rebate_height_aim_mm:in.3dot}} − the reading))` moves X0 toward +X by the shortfall, every cut with it toward the locating edge (only the floor wall cuts). Roof over {{cad.rebate_ceiling_roof_thickness_max_in:.3dot}}, the height under {{cad.rebate_floor_rebate_height_max_in:.3dot}} by more than the excess: `G10 L20 P1 X(the DRO X + (the reading − {{process.roof_aim_mm:in.3dot}}))` moves X0 toward −X by the excess (only the ceiling cuts; the height grows as much). Then run ms-stop-block-05-rebate again and check it again."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "Any other miss (the height over its band, the roof under, the rebate deeper than its band, the back wall under {{cad.back_face_back_wall_min_in:.3dot}}, or the roof over by more than the height has left under {{cad.rebate_floor_rebate_height_max_in:.3dot}}): the brass is gone: note the readings in the logbook; scrap it and saw another slice (Setup 1)."
 feed = "hand"
 
 [[setups]]
 machine_kind = "other"
 title = "Locating end and its roof chamfer"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -607,7 +625,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Same file, `M6 T3` (1/4 in 90° chamfer mill, at least .50 out of its collet; set 2800): one pass along the roof's corner, the edge of the locating end and the top face, its point {{process.chamfer_tip_depth_mm:in.3dot}} below the end and its axis {{process.chamfer_offset_mm:in.3dot}} outside the top face: chamfer {{cad.roof_chamfer_1_size_in:.2dot}} × 45°."
 settings = "stop-chamfer-c360"
-inspection = "Chamfer leg {{cad.roof_chamfer_1_size_min_in:.3dot}}–{{cad.roof_chamfer_1_size_max_in:.3dot}} on the end: unclamped, calipers across the end from the locating edge to the chamfer's edge, taken from the Setup 5 height. Over (the chamfer mill's point is not sharp: replace it) or under: do not re-cut; scrap it and saw another slice (Setup 1). The 45° is the chamfer mill's, not gauged."
+inspection = "Chamfer leg {{cad.roof_chamfer_1_size_min_in:.3dot}}–{{cad.roof_chamfer_1_size_max_in:.3dot}} on the end: unclamped, calipers across the end from the locating edge to the chamfer's edge, taken from the Setup 5 height. Under: clamp it again as Holding says and repeat the edge finder's X0 and Y0 (Z0 stands on the parallels); with the axes stopped, `G10 L20 P1 X(the DRO X − ({{cad.roof_chamfer_1_size_in:.3dot}} − the reading))` moves X0 toward +X by the shortfall, the chamfer mill that far into the corner (the end facing cuts air); run ms-stop-block-06-locating-end again and read the leg again. Over (the chamfer mill's point is not sharp: replace it): the brass is gone: scrap it and saw another slice (Setup 1). The 45° is the chamfer mill's, not gauged."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.roof_chamfer_1_size_band_mm}}" }]
 milling_cuts = [
   { name = "locating chamfer", kind = "side", phase = "finish", cutter_dia_mm = 6.35, axial_doc_mm = "{{process.chamfer_tip_depth_mm}}", radial_woc_mm = "{{process.chamfer_tip_depth_mm}}", stations_mm = "{{process.far_top_mm}}" },
@@ -617,6 +635,7 @@ diagram = { file = "diagrams/chamfer-locating.svg", alt = "From the front: the 9
 [[setups]]
 machine_kind = "other"
 title = "Far end to the length"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -656,6 +675,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.far_end_length_band_mm
 [[setups]]
 machine_kind = "other"
 title = "Far end's roof chamfer"
+uses = ["feelers", "em-half"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -683,7 +703,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run ms-stop-block-08-far-chamfer (`M6 T3`, chamfer mill; set 2800): one pass across the jaws along the roof's far corner, the far end and the top face, its point {{process.chamfer_tip_depth_mm:in.3dot}} below the top face and its axis {{process.chamfer_offset_mm:in.3dot}} outside the far end: chamfer {{cad.roof_chamfer_2_size_in:.2dot}} × 45°."
 settings = "stop-chamfer-c360"
-inspection = "Chamfer leg {{cad.roof_chamfer_2_size_min_in:.3dot}}–{{cad.roof_chamfer_2_size_max_in:.3dot}}, read as in Setup 7 after unclamping. Over or under: do not re-cut; scrap it and saw another slice (Setup 1)."
+inspection = "Chamfer leg {{cad.roof_chamfer_2_size_min_in:.3dot}}–{{cad.roof_chamfer_2_size_max_in:.3dot}}, read as in Setup 7 after unclamping. Under: clamp it again as Holding says and repeat the edge finder's X0 and Y0 (Z0 stands on the stacks); with the axes stopped, `G10 L20 P1 Z(the DRO Z + ({{cad.roof_chamfer_2_size_in:.3dot}} − the reading))` lowers Z0, and the chamfer mill's point, by the shortfall; run ms-stop-block-08-far-chamfer again and read the leg again. Over: the brass is gone: scrap it and saw another slice (Setup 1)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.roof_chamfer_2_size_band_mm}}" }]
 milling_cuts = [
   { name = "far chamfer", kind = "side", phase = "finish", cutter_dia_mm = 6.35, axial_doc_mm = "{{process.chamfer_tip_depth_mm}}", radial_woc_mm = "{{process.chamfer_tip_depth_mm}}", stations_mm = "{{cad.envelope_x_mm}}" },
@@ -692,6 +712,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Thumb hole: drill and tap"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -816,7 +837,7 @@ inspection = "Mating face down on the surface plate: it does not rock and no bur
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Only if it rocks: stone the mating face again and try it on the plate again. Still rocks: scrap it and saw another slice (Setup 1)."
+instruction = "Only if it rocks: stone the mating face again and try it on the plate again. Still rocks: stone on until it does not, then read the rebate's depth from the mating face again (the calipers' depth rod, as Setup 6). Under {{cad.rebate_back_rebate_width_min_in:.3dot}}: the stone took too much: scrap it and saw another slice (Setup 1)."
 feed = "hand"
 
 [[setups.operations]]
@@ -835,6 +856,10 @@ beam = "other"
 
 [[setups.operations]]
 instruction = "MHA-MS-03's traveler, Setup 3: the block lying mating face up, its plate on it, LOCATING ENDS AND EDGES FLUSH, gripped across the .84 length (never across the .56); it spots and drills #49 through the plate into the block, {{cad.plate_tap_1_drill_depth_in:.2dot}} below the mating face ({{cad.plate_tap_1_drill_depth_min_in:.2dot}}–{{cad.plate_tap_1_drill_depth_max_in:.2dot}}). Its Setup 4 opens only the plate's holes; Setup 5 scribes the pair mark across the locating corner onto this mating face. The block comes back piloted; keep it with its plate."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "A block made again, to pair with a plate whose holes are already open: MHA-MS-03's Setup 3 only, that plate on this block as above (its centre drill and #49 pass through the plate's open holes and pilot only this block), then its Op 130 depth check and its Setup 5 pair mark, scribed anew; its Setup 4 is skipped. Then Setup 13 here."
 feed = "hand"
 
 [[setups]]
@@ -904,7 +929,7 @@ inspection = "Each hole takes the screw at least {{cad.plate_tap_1_thread_depth_
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Only if a hole takes less: blow it out and run the bottoming tap to the same DRO Z again, never deeper. Still less: note the depth in the logbook; the block is out of the drawing: scrap it and make another from Setup 1."
+instruction = "Only if a hole takes less: blow it out and run the bottoming tap to the same DRO Z again, never deeper. Still less, by s: read that pilot's depth P as MHA-MS-03's Op 130 does (the #49 dropped in shank end first; the calipers' depth rod). If {{process.plate_tap_reach_mm:in.3dot}} + s + .005 is at most P − .010, run the bottoming tap to the noted Z less that sum and try the screw again. Still less, or no such room: note the depth in the logbook; the block is out of its drawing: scrap it and make another from Setup 1; it pairs with this plate as Setup 12's last op says."
 feed = "hand"
 
 [[setups.operations]]
@@ -940,7 +965,8 @@ feed = "hand"
 
 [[setups]]
 machine_kind = "other"
-title = "Blacken (once the Brass Black is bought)"
+title = "Blacken (once the Brass Black is in hand)"
+uses = ["oil", "brass-black", "cleaner-degreaser", "gauge-blocks"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/surfaces.svg", alt = "The finished block, every surface to be blackened: the six faces, the rebate, the chamfers and the tapped holes." }
@@ -949,7 +975,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand: all to buy before starting. Until then the block stays bare, tagged AWAITING BRASS BLACK."
+instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand. Until then the block stays bare, tagged AWAITING BRASS BLACK."
 feed = "hand"
 
 [[setups.operations]]
@@ -965,5 +991,13 @@ instruction = "Wipe on Barricade oil; leave it overnight, then wipe off the exce
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Fits after blackening: the plate's 2-56 screws and the 4-40 thumbscrew run in by hand; the MHA-MS-01 stick, if at hand, still slides through the rebate. Tight: do not re-tap or re-cut; wash the thread or the rebate with the Cleaner-Degreaser and try again. Still tight: scrap it and make another from Setup 1."
+instruction = "Fits after blackening: the plate's 2-56 screws and the 4-40 thumbscrew run in by hand, each alone in the block; the MHA-MS-01 stick, if at hand, still slides through the rebate. Tight: wash the thread or the rebate with the Cleaner-Degreaser and try again."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "Still tight, a thread: chase it by hand with its tap, nothing larger: the 2-56 bottoming tap marked {{process.plate_tap_reach_mm:in.3dot}} from its point, stopped with the mark at the mating face; the 4-40 plug tap until its point just shows in the rebate, the roof untouched. Brush Brass Black into it, rinse, oil, try again. Still tight: scrap the block and make another from Setup 1; it pairs with the plate as Setup 12's last op says."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "Still tight, the rebate: the {{cad.rebate_floor_rebate_height_min_in:.3dot}} gauge block slips in (Setup 6): it does: the stick is out of its own drawing; it does not: scrape the burr as Setup 11 does and try again. Still not: scrap the block and make another from Setup 1; it pairs with the plate as Setup 12's last op says."
 feed = "hand"

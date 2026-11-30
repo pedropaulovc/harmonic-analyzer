@@ -127,8 +127,6 @@ rows = [
   ["Halves", "The slit (Setup 10) splits the TOP end into the E half and the W half; the pinch hole runs through both."],
   ["Not made here", "The Ø.0620 dowel ream (drawing NOTE 1) is done at assembly (MHA-DT-00), not here."],
   ["Waits", "Setup 8 waits for H, the measured MHA-DT-05 axis height."],
-  ["To buy", "Setup 5: the #4-40 bottoming tap; Setup 10's saw mounting: the bench vise's aluminium soft jaws; Setup 11: the air chamfer tool's steel inserts and the Swiss needle files; Setup 12: #0 steel wool, alcohol and cotton swabs."],
-  ["Bought, not received", "Setups 2–6, 8 and 9: the 1/2 in carbide end mill; Setups 5, 7 and 8: the spring tap guide."],
 ]
 
 [cad]
@@ -445,7 +443,6 @@ adjuster_wrench_reach_max_mm = 198.12
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -470,7 +467,6 @@ ref = "chamfer-mill-carbide-1-4-90"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "slit-saw"
 name = "2-3/4 in × .064 HSS slitting saw, 72 teeth, 1 in hole"
@@ -487,7 +483,6 @@ ref = "jig-tap-4-40-plug"
 id = "tap-4-40-bottoming"
 name = "4-40 bottoming tap"
 ref = "tap-4-40-bottoming"
-status = "to_order"
 [[tools]]
 id = "tap-1-4-28"
 name = "1/4-28 plug tap"
@@ -533,13 +528,11 @@ ref = "air-chamfer-tool"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
-status = "to_order"
 
 [[tools]]
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-status = "to_order"
 
 [[tools]]
 id = "feelers"
@@ -550,12 +543,26 @@ ref = "feeler-gauges"
 id = "needle-files-swiss"
 name = "Swiss needle files"
 ref = "needle-files-swiss"
-status = "to_order"
 
 [[tools]]
 id = "sanding-roll"
 name = "220 sanding roll"
 ref = "sanding-roll-220"
+
+[[tools]]
+id = "steel-wool"
+name = "#0 steel wool"
+ref = "steel-wool-0"
+
+[[tools]]
+id = "alcohol"
+name = "Denatured alcohol"
+ref = "denatured-alcohol"
+
+[[tools]]
+id = "swabs"
+name = "Cotton swabs"
+ref = "cotton-swabs"
 
 [[setups]]
 machine_kind = "other"
@@ -594,6 +601,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "S to the depth"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -648,6 +656,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "E skim"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -684,6 +693,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "TOP skim"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -720,6 +730,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "SEAT to the height; the foot hole"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -751,7 +762,13 @@ drilling = "none"
 sizing = "other"
 instruction = "Run dt-cone-tip-block-04-seat (`M6 T1`; 2450, display near 2485): face the end up down to Z {{process.length_target_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.seat_raw_max_mm:in.3dot}} (the widest bar: a narrower one cuts air first). The file stops at its `M6 T2`."
 settings = "em-half-carbide-1018-3439-face"
-inspection = "At the `M6 T2` stop: SEAT, the face just cut, Ra {{cad.seat_finish_callout}} µin or finer: one even end-mill finish, no tear or chatter, by eye and fingernail. Torn: no stock is left to cut it again; the block is scrap: look at the end mill's edges, then make another from Setup 1."
+# A torn SEAT is not scrap (owner ruling 2026-11-29, failure actions): the
+# seat faces to the middle of the 2.06-2.08 height band, so .010 is left;
+# each skim lowers Z0 .002 (two skims leave 2.066), and the next op's height
+# check still decides. A sharp end mill swapped into T1 is measured by the
+# file's M6 T1 on the tool setter, so Z0 stands: a touch-off on the skimmed
+# SEAT would move Z0 up to it and the file would cut air (codjiflo #3876 r2).
+inspection = "At the `M6 T2` stop: SEAT Ra {{cad.seat_finish_callout}} µin or finer, one even end-mill finish, no tear or chatter, by eye and fingernail. Torn: Reset; axes stopped, `G10 L20 P1 Z(the DRO Z + .0020)` lowers Z0 .002; run dt-cone-tip-block-04-seat again (a .002 skim). Torn again: a sharp end mill in T1 (the file's `M6 T1` measures it; Z0 stands), Z0 .002 lower again the same way, the file again. Still torn: scrap."
 gauge_checks = "other"
 milling_cuts = [
   { name = "seat face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.length_target_mm}}" },
@@ -794,7 +811,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "File ended, still clamped: the foot hole's place, the #43 drill out of its chuck pushed shank-first into the hole."
 instruction_detailed = "File ended, still clamped: take the #43 drill out of its chuck, mic its shank and push it shank-first into the foot hole. Calipers from face E over the shank, less half its miked Ø; then from N over the shank the same way."
-inspection = "{{cad.foot_tap_station_min_in:.3dot}}–{{cad.foot_tap_station_max_in:.3dot}} from E and {{cad.foot_tap_depth_station_min_in:.3dot}}–{{cad.foot_tap_depth_station_max_in:.3dot}} from N. Outside: measure again; still outside, the block is scrap: make another from Setup 1."
+inspection = "{{cad.foot_tap_station_min_in:.3dot}}–{{cad.foot_tap_station_max_in:.3dot}} from E and {{cad.foot_tap_depth_station_min_in:.3dot}}–{{cad.foot_tap_depth_station_max_in:.3dot}} from N. Outside: the block is scrap (a hole cannot move): make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.foot_tap_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.foot_tap_depth_station_band_mm}}" }]
 feed = "hand"
 
@@ -861,6 +878,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "W to the width; the pinch hole"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -952,7 +970,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "File ended, still clamped: the pinch hole's place, the #30 drill out of its chuck pushed shank-first into W's #30."
 instruction_detailed = "File ended, still clamped: take the #30 drill out of its chuck, mic its shank and push it shank-first into the hole in W. Calipers from SEAT over the shank, less half its miked Ø; then from N over the shank the same way."
-inspection = "{{cad.pinch_tap_height_min_in:.3dot}}–{{cad.pinch_tap_height_max_in:.3dot}} from SEAT and {{cad.pinch_tap_depth_center_min_in:.3dot}}–{{cad.pinch_tap_depth_center_max_in:.3dot}} from N. The #30's depth is the program's Z from W, seen at the slit in Setup 10. Outside: measure again; still outside, the block is scrap: make another from Setup 1."
+inspection = "{{cad.pinch_tap_height_min_in:.3dot}}–{{cad.pinch_tap_height_max_in:.3dot}} from SEAT and {{cad.pinch_tap_depth_center_min_in:.3dot}}–{{cad.pinch_tap_depth_center_max_in:.3dot}} from N. The #30's depth is the program's Z from W, seen at the slit in Setup 10. Outside: the block is scrap (a hole cannot move): make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pinch_tap_height_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.pinch_tap_depth_center_band_mm}}" }]
 feed = "hand"
 
@@ -1019,6 +1037,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "The adjuster: drill, countersink N, tap"
+uses = ["feelers", "em-half"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -1098,7 +1117,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "dt-cone-tip-block-08-adjuster ended, still clamped: the adjuster's place across, the #3 drill out of its chuck pushed shank-first into the hole."
 instruction_detailed = "dt-cone-tip-block-08-adjuster ended, still clamped: take the #3 drill out of its chuck, mic its shank and push it shank-first into the adjuster. Calipers from face E over the shank, less half its miked Ø."
-inspection = "{{cad.adjuster_lateral_min_in:.3dot}}–{{cad.adjuster_lateral_max_in:.3dot}} from E. Its height (H from SEAT) is gauged in Setup 11. Outside: measure again; still outside, the block is scrap: make another from Setup 1."
+inspection = "{{cad.adjuster_lateral_min_in:.3dot}}–{{cad.adjuster_lateral_max_in:.3dot}} from E. Its height (H from SEAT) is gauged in Setup 11. Outside: the block is scrap (a hole cannot move): make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.adjuster_lateral_band_mm}}" }]
 feed = "hand"
 
@@ -1144,6 +1163,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Countersink the adjuster at S"
+uses = ["feelers", "em-half"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -1185,6 +1205,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Saw the slit"
+uses = ["feelers", "soft-jaws", "square", "arbor", "hex-bit-5mm", "needle-files-swiss"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off; the 2-3/4 × .064 slitting saw on the R8 stepped saw arbor"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -1213,7 +1234,7 @@ tool = "torque-wrench"
 drilling = "none"
 sizing = "other"
 instruction = "Tighten the cap's screw (M8 × 1.25 countersunk hex socket) to {{process.saw_clamp_torque_nm:g}} N·m (15 ft·lb): the 5 mm hex bit on the torque wrench. No torque wrench covering 15 ft·lb with a 5 mm hex bit to hand: run no saw program until there is one."
-inspection = "The combination square's blade on edge across the cap's face: the screw's head under it or flush; proud, at most {{process.saw_screw_stand_max_mm:in.2dot}} by the calipers' depth rod. Outside: loosen, wipe the screw's head and the cap's countersink, tighten again and check again; still proud, run no saw program and note it in the logbook."
+inspection = "The combination square's blade on edge across the cap's face: the screw's head under it or flush; proud, at most {{process.saw_screw_stand_max_mm:in.2dot}} by the calipers' depth rod. Outside: loosen, wipe the screw's head and the cap's countersink, tighten again and check again. Still proud: the screw is not the arbor's; put an M8 × 1.25 countersunk hex socket screw .635 long in its place, tighten it as above and check again."
 gauge_checks = [{ gauge = "calipers", band_mm = [0, "{{process.saw_screw_stand_max_mm}}"] }]
 feed = "hand"
 
@@ -1306,7 +1327,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "dt-cone-tip-block-11-slit has ended with the spindle stopped (`M5`) and the saw raised clear past TOP; confirm it has stopped. Still clamped: the slit's width with the feeler leaves, at TOP and at the adjuster."
-inspection = "Leaves stacked to {{cad.slit_width_min_in:.3dot}} enter the slit to the adjuster; leaves stacked to {{cad.slit_width_max_in:.3dot}} do not. The slit opens into the adjuster's thread, and W's #30 opens full round into the slit. Outside: measure again; still outside, the block is scrap: make another from Setup 1."
+inspection = "Leaves stacked to {{cad.slit_width_min_in:.3dot}} enter the slit to the adjuster; leaves stacked to {{cad.slit_width_max_in:.3dot}} do not. The slit opens into the adjuster's thread, and W's #30 opens full round into the slit. The {{cad.slit_width_min_in:.3dot}} stack refused: blow the slit out, stroke a fine needle file along it and gauge again. The slit short of the thread: with the axes stopped, `G10 L20 P1 X(the DRO X + .010)` moves X0 .010 toward −X, the saw .010 deeper into TOP; run dt-cone-tip-block-11-slit again from its start. The {{cad.slit_width_max_in:.3dot}} stack enters, or the #30 not full round into the slit: the block is scrap: make another from Setup 1."
 gauge_checks = "other"
 feed = "hand"
 
@@ -1317,6 +1338,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr and inspect"
+uses = ["needle-files-swiss", "air-chamfer-steel"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished block: SEAT down, the slit from TOP into the adjuster with its two countersinks, the pinch hole through both halves, the foot hole in SEAT; the adjuster's height from SEAT read with the height gauge over a 1/4-28 screw." }
@@ -1348,7 +1370,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "The adjuster's height: SEAT down on the surface plate, a 1/4-28 screw through the adjuster. Height gauge over the screw's thread crest twice: resting down, then lifted by hand against the upper flanks. The mean, less half its miked major diameter, is the axis height (the screw's thread play cancels)."
-inspection = "H ±{{cad.adjuster_height_match_max_in:.3dot}} (Setup 8's H). Outside: measure again; still outside, the block is scrap: note the reading in the logbook and make another from Setup 1."
+inspection = "H ±{{cad.adjuster_height_match_max_in:.3dot}} (Setup 8's H). Outside: the block is scrap (the adjuster cannot move): note the reading in the logbook and make another from Setup 1."
 gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{process.adjuster_height_check_min_mm}}", "{{process.adjuster_height_check_max_mm}}"] }]
 feed = "hand"
 
@@ -1361,6 +1383,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Black oxide + oil: blacken with Oxpho-Blue"
+uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/finish.svg", alt = "The finished block, every face, the slit and the three tapped holes swabbed with the Oxpho-Blue, then sealed with oil." }
@@ -1369,7 +1392,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut. To buy before this setup (none on record): #0 steel wool, alcohol and cotton swabs."
+instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut. Have #0 steel wool, alcohol and cotton swabs at hand."
 feed = "hand"
 
 [[setups.operations]]

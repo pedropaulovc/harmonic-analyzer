@@ -24,7 +24,7 @@ title = "Rocker Strap Hub Plug"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "6061-T6511 extruded aluminium round, 9/16 in"
-stock = "Ø{{process.stock_dia_in:.4dot}} 6061-T6511 extruded round, a {{process.bar_length_in:g}} in piece (to order, not on hand); lot: one plug, which takes {{cad.pitch_in:.2dot}} in of it."
+stock = "Ø{{process.stock_dia_in:.4dot}} 6061-T6511 extruded round, a {{process.bar_length_in:g}} in piece; lot: one plug, which takes {{cad.pitch_in:.2dot}} in of it."
 shop = "../shop"
 stock_refs = ["6061-round-9-16"]
 material_key = "lathe-6061"
@@ -33,12 +33,6 @@ turning_material = "aluminum_6061"
 # The shop's standing page carries what every traveler shares (units, lathe
 # speeds, coolant).
 standing = true
-
-[[notes]]
-title = "This job"
-rows = [
-  ["To buy", "Setups 1 and 2: the AR's TCGT-21.51 HAL inserts; Setup 3: the pin gauges."],
-]
 
 [cad]
 file = "../../out/features/ch_rocker_strap_tl_hub_plug/features.toml"
@@ -76,7 +70,6 @@ turn_start_z_mm = 0.5
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
-status = "to_order"
 
 [[tools]]
 id = "centre"
@@ -101,7 +94,6 @@ ref = "jig-files"
 id = "pin-gauges"
 name = "Pin gauges (Class ZZ set)"
 ref = "pin-gauges"
-status = "to_order"
 
 [[setups]]
 machine_kind = "lathe"

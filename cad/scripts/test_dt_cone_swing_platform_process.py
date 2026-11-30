@@ -299,6 +299,62 @@ def test_setup_2_jacks_prop_both_overhangs_clear_of_every_cut(ctx) -> None:
     assert "Lower both jacks, then unclamp" in PLAN["setups"][1]["operations"][-1]["instruction"]
 
 
+def test_setup_2_jack_windows_stay_clear_of_every_cut(ctx, tmp_path) -> None:
+    # A jack the vise keeps from its place moves anywhere in its window
+    # (process.jack_window_*): cam.py's own keep_out, re-run on the posted
+    # dt-cone-swing-platform-01-holes with the jack heads at each window's
+    # corners and middles (the pivot end's at both sawn lengths), finds
+    # nothing; every point keeps the end pass and the pivot within 1 in.
+    p = PLAN["parameters"]
+    _post(ctx, tmp_path)
+    keep = _keep_outs(ctx)
+    proto = keep["dt-cone-swing-platform-01-holes@0"]["circles"][0]
+
+    def grid(lo: float, hi: float) -> list[float]:
+        return [lo * 25.4, (lo + hi) / 2 * 25.4, hi * 25.4]
+
+    def window(end: str) -> list[tuple[float, float]]:
+        insets = grid(p[f"jack_window_{end}_inset_min_in"], p[f"jack_window_{end}_inset_max_in"])
+        from_e = grid(p[f"jack_window_{end}_from_e_min_in"], p[f"jack_window_{end}_from_e_max_in"])
+        lengths = [None] if end == "marked" else [p["blank_length_min_mm"], p["blank_length_max_mm"]]
+        return [
+            (i if length is None else length - i, -e)
+            for i in insets
+            for e in from_e
+            for length in lengths
+        ]
+
+    points = window("marked") + window("pivot")
+    circles = [{**proto, "name": f"jack at {q}", "centre": [round(q[0], 3), round(q[1], 3)]} for q in points]
+    checks = [
+        (name, "keep_out", {**kw, "circles": circles})
+        for name, kw in keep.items()
+        if name.startswith("dt-cone-swing-platform-01-holes@")
+    ]
+    assert len(checks) >= 6
+    assert cam_nc.verify(checks, tmp_path) == []
+    faced = p["faced_length_mm"] + p["south_face_mm"]
+    width = p["blank_width_in"] * 25.4
+    for q in window("marked"):
+        assert ((q[0] - p["south_face_mm"]) ** 2 + (q[1] + width / 2) ** 2) ** 0.5 <= 25.4
+    holes = next(
+        kw["centres"]
+        for name, check, kw in RECIPE.expectations(ctx)
+        if name == "dt-cone-swing-platform-01-holes@1" and check == "holes"
+    )
+    pivot = next(q for q in holes if abs(q[0] - p["pivot_x2_mm"]) < 1e-3)
+    for q in window("pivot"):
+        assert ((q[0] - faced) ** 2 + (q[1] + width / 2) ** 2) ** 0.5 <= 25.4
+        assert ((q[0] - pivot[0]) ** 2 + (q[1] - pivot[1]) ** 2) ** 0.5 <= 25.4
+    # On the vise's base: the jack's 2-1/4 to 3-3/8 in reach, alone or on the
+    # 1 in block, rounded inward.
+    low, high = FIXTURES["jack-screw-set-hhip-3900-0266"]["range_in"]
+    assert low < p["jack_on_base_min_in"] < p["jack_on_base_max_in"] < high
+    assert low + 1 < p["jack_on_base_block_min_in"] < p["jack_on_base_block_max_in"] < high + 1
+    text = PLAN["setups"][1]["operations"][1]["instruction"]
+    assert "jack_window_pivot_from_e_max_in" in text
+
+
 def test_setup_3_screw_jacks_stand_beside_each_l_hole(ctx) -> None:
     # Rigidity (owner ruling 2026-11-29, rule T9): the two small screw jacks
     # under the spoil plate, each within 1 in of its L hole, clear of the L

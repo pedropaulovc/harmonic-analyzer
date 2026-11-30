@@ -44,12 +44,6 @@ turning_material = "brass"
 # coolant). The note's screw sentence prints at Op 60, where the screw is used.
 standing = true
 
-[[notes]]
-title = "This job"
-rows = [
-  ["To buy", "Setup 1: the .191–.196 pin gauges; Setups 1 and 2: the AR's TCGT-21.51 HAL inserts."],
-]
-
 [cad]
 file = "../../out/features/pd_transgear_pivot_spacer/features.toml"
 adapter = "turned_bush"
@@ -114,7 +108,6 @@ seat_leaf_in = 0.002
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
-status = "to_order"
 
 [[tools]]
 id = "centre"
@@ -132,15 +125,9 @@ name = "P1 HSS cutoff blade"
 ref = "cutoff-blade-p1"
 
 [[tools]]
-id = "feelers"
-name = "Feeler gauges"
-ref = "feeler-gauges"
-
-[[tools]]
 id = "pin-gauges"
 name = "Pin gauges, .001 steps: .191 to .196"
 ref = "pin-gauges"
-status = "to_order"
 
 [[tools]]
 id = "file"
@@ -160,6 +147,7 @@ ref = "hacksaw-12"
 [[setups]]
 machine_kind = "lathe"
 title = "Bar: face, turn the outside, drill #11 through, part off long"
+uses = ["pin-gauges", "hacksaw"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"

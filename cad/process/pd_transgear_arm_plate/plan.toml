@@ -15,7 +15,7 @@
 # fixed jaw. pd-transgear-arm-plate-01-holes faces the rear face to the thickness, spots, drills
 # #1 through at K and at both screw holes, opens K with the 27/64 drill and
 # reams it with the over/under set's .4385 reamer; pd-transgear-arm-plate-02-sink countersinks the two screw holes 82° on the rear
-# face (checked, and run again lower if small); pd-transgear-arm-plate-03-outline mills the end
+# face (checked, and a small one sunk again deeper on its own); pd-transgear-arm-plate-03-outline mills the end
 # round, the two tapers and the top edge with the 3/8 in end mill's side,
 # through into the spoil block: the whole waste goes to chips, the side edges
 # stay as supplied. Setup 3, bench: free the plate from the tape, then
@@ -67,7 +67,8 @@
 # long: whatever bow the cut leaves is measured and corrected on the free
 # plate. Setup 3 lays face A on the surface plate once the plate is freed
 # (acceptance: no rock; stop: the straightening op), straightens a bowed
-# plate in the bench vise and checks again (stop: tell the owner); Setup 4
+# plate in the bench vise and checks again (still rocking: Setup 4's form
+# check decides); Setup 4
 # checks the thickness's Rule #1 envelope (perfect form at .202) on the
 # surface plate, as the platen's does. An owner-correctable choice, stated
 # in the PR.
@@ -113,8 +114,6 @@ standing = true
 title = "This job"
 rows = [
   ["Edges", "The two long edges are the bar's, as supplied: no cut touches them."],
-  ["To buy", "Setup 1: the bar and the 48 in steel rule; Setup 2: the 3/8 in 82° countersink; Setup 3's straightening (if face A rocks): the bench vise's aluminium soft jaws; Setup 4: the air chamfer tool's steel inserts."],
-  ["Bought, not received", "Setup 2: the .4385 reamer; Setups 2–4: the Class ZZ minus pin-gauge set."],
 ]
 
 [cad]
@@ -224,9 +223,13 @@ rough_arc_radius_mm = 24.5
 # out. The #1's tip drill_past_mm full diameter under face A, into the spoil
 # block; the reamer's tip ream_past_mm, past its end chamfer plus the shop's
 # margin (cad/config/shop-equipment cnc.toml cnc.ream-full-diameter, D45).
-# Its chamfer is an ESTIMATE (.0352 in, 0.894 mm), and 1.5 is under three
-# times it, so the ream op has the chamfer measured at first use: over .049
-# (1.5 less the 0.25 margin) the full diameter would stop short of face A.
+# Its chamfer is an ESTIMATE (.0352 in, 0.894 mm). The tip passes face A by
+# 2.7 mm, over three times it (2.682), so D45 asks no measurement at first
+# use: any chamfer up to 2.45 mm (.096, 0.22 D, past any chucking reamer's
+# 45° bevel) still takes the full diameter past face A. Owner ruling
+# 2026-11-29 (failure actions): the old first-use check stopped the job with
+# no remedy on a chamfer over .049; the spoil block is 1 in thick, so the
+# file reams deeper instead and the check is gone.
 # The 27/64 opens K to k_drill_past_mm full diameter under face A, past the
 # reamer's tip by drill_past_mm, so the reamer's flat end (Ø.368 at the
 # estimated chamfer) never meets the drill's cone in the solid block: at a
@@ -235,11 +238,22 @@ rough_arc_radius_mm = 24.5
 # thickest (tape_stack_max_mm). cam.py checks the tips.
 spot_dia_mm = 3.048
 drill_past_mm = 0.5
-ream_past_mm = 1.5
-k_drill_past_mm = 2.0
+ream_past_mm = 2.7
+k_drill_past_mm = 3.2
 drill_1_tip_mm = -2.2399
-drill_2764_tip_mm = -5.2193
-ream_tip_mm = -1.5
+drill_2764_tip_mm = -6.4193
+ream_tip_mm = -2.7
+# X0 and Y0 picked up again on K once the outline has begun (owner ruling
+# 2026-11-29, failure actions; Codjiflo r2 on #3876: the outline cuts away
+# the R end and the C edge's stretch beside K that X0 Y0 were set from): the
+# .438 pin standing in K, the edge finder on it from +X and from +Y:
+# plug_radius_mm plus the edge finder's .100 radius, on either axis.
+k_pin_set_mm = 8.1026
+# A countersink sunk again on its own (Setup 2): the screw holes in the
+# bond frame, as cam.py places them (pd-transgear-arm-plate-02-sink).
+screw_x_mm = -30.7277
+screw_1_y_mm = -10.875
+screw_2_y_mm = 4.125
 # The countersinks: the 82° countersink's point on each screw hole's axis
 # sink_tip_mm above face A, its cone reaching Ø.312 (sink_dia_mm) at the
 # faced rear face (cam.py).
@@ -335,12 +349,10 @@ ref = "drill-27-64"
 id = "reamer"
 name = ".4385 over/under set reamer"
 ref = "reamer-4385"
-status = "not_received"
 [[tools]]
 id = "sink"
 name = "3/8 in 82° countersink"
 ref = "riser-countersink"
-status = "to_order"
 [[tools]]
 id = "hand-countersink"
 name = "RD16.5 RotoDrive 90° countersink, deburring set (Noga SP1007)"
@@ -362,13 +374,20 @@ id = "feeler-gauges"
 name = "Feeler gauges"
 ref = "feeler-gauges"
 [[tools]]
+id = "stone"
+name = "Two-grit sharpening stone (320 face)"
+ref = "sharpening-stone-two-grit"
+[[tools]]
+id = "sanding-roll"
+name = "220 sanding roll"
+ref = "sanding-roll-220"
+[[tools]]
 id = "pin-gauges"
 name = "Pin gauges, Class ZZ minus, .061-.500 set"
-ref = "pin-gauges"  # A1-pin-set-061-500-combined
-status = "not_received"
+ref = "pin-gauges-minus"  # A1-pin-set-061-500-combined
 # Traveler review 2026-11-25 on #3569: the row names the whole set to buy
 # and the three pins this traveler uses, with no slug and no plus pair.
-description = "The whole .061-.500 set is bought; this traveler uses three of its pins, each miked before use: the .250 at the countersinks' rim and the .450 at K's chamfer, read with the calipers' depth rod, and the .438 stood in K as the plug the calipers read from"
+description = "This traveler uses three pins of the .061-.500 set, each miked before use: the .250 at the countersinks' rim and the .450 at K's chamfer, read with the calipers' depth rod, and the .438 stood in K as the plug the calipers read from"
 [[tools]]
 id = "tape"
 name = "ScotchBlue 2090 blue painter's tape, 1.41 in"
@@ -393,18 +412,15 @@ ref = "air-chamfer-tool"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
-status = "to_order"
 
 [[tools]]
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-status = "to_order"
 [[tools]]
 id = "steel-rule-48"
 name = "48 in steel rule"
 ref = "steel-rule-48"
-status = "to_order"
 
 [[setups]]
 machine_kind = "other"
@@ -446,13 +462,14 @@ gauge_checks = [
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "A thickness or the width outside: measure again; still outside: scrap the blank and saw no plate from this bar." },
+  { kind = "stop", text = "A thickness under {{process.blank_thickness_min_mm:in.4dot}} but over {{cad.rear_face_thickness_max_in:.3dot}}: go on (the facing takes less off; Z0 comes from the written readings). A thickness over {{process.blank_thickness_max_mm:in.4dot}}, or the width outside: the facing levels and passes are sized to the bar's supplied band; scrap the blank and saw no plate from this bar." },
 ]
 feed = "hand"
 
 [[setups]]
 machine_kind = "other"
 title = "Bonded on the spoil block: thickness, holes, countersinks, outline"
+uses = ["feeler-gauges", "tape", "ca-glue", "ca-accelerator"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -534,17 +551,13 @@ instruction_detailed = "Console `M6 T1` (3/8 in end mill, at least 1.00 in out o
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Only after homing again (the standing page says when): once pd-transgear-arm-plate-03-outline has begun (it cuts away the edges X0 Y0 was set from), scrap the plate and make another from Setup 1. Before that: check that the blank has not moved on its bond, then check `G54` as the next op says."
+instruction = "Only after homing again (the standing page says when): check the blank has not moved on its bond, then check `G54` as the next op says. Once pd-transgear-arm-plate-03-outline has begun (it cuts away the R end and the C edge beside K), set X0 Y0 on the .438 pin stood in K, the edge finder's tip on the pin above the plate: from +Y at X0, `G10 L20 P1 Y{{process.k_pin_set_mm:in.4dot}}`; from +X at Y0, `G10 L20 P1 X{{process.k_pin_set_mm:in.4dot}}`. Pin out."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Only after homing again, `G54` check: the edge finder fitted by hand, as when X0 Y0 was set: the C edge from +Y, 1/2 in in from the R end, reads Y {{process.y_set_mm:in.4dot}}; the R end from +X at mid-width reads X {{process.x_set_mm:in.4dot}}. Console `M6 T1`, then its end on a .002 leaf on the blank's top: Z (the written thickness + {{process.z_leaf_mm:in.4dot}}) before pd-transgear-arm-plate-01-holes has faced it, Z {{process.thickness_target_mm:in.4dot}} + {{process.z_leaf_mm:in.4dot}} once it has."
-inspection = "A zero off: set it again as its op above says. The blank moved: before any cut, peel it off as Setup 3 frees the plate and bond again from this setup's first op; after one, scrap it and make another from Setup 1."
+instruction = "Only after homing again, `G54` check, the edge finder fitted by hand: before pd-transgear-arm-plate-03-outline, the C edge from +Y, 1/2 in in from the R end, reads Y {{process.y_set_mm:in.4dot}} and the R end from +X at mid-width X {{process.x_set_mm:in.4dot}}; once it has begun, the pin in K as the op above. Console `M6 T1`, its end on a .002 leaf on the blank's top: Z (the written thickness + {{process.z_leaf_mm:in.4dot}}) before pd-transgear-arm-plate-01-holes has faced it, Z {{process.thickness_target_mm:in.4dot}} + {{process.z_leaf_mm:in.4dot}} once it has."
+inspection = "A zero off: set it again as its op above says. The blank moved before any hole was drilled: peel it off as Setup 3 frees the plate, mic and write its thickness again, and bond again from this setup's first op. Moved after a hole: the holes are off their places; scrap it and make another from Setup 1."
 gauge_checks = "other"
-feed = "hand"
-
-[[setups.operations]]
-instruction = "The first time the set's .4385 reamer (T5) is used: measure its end chamfer's length along the reamer. Over .049: its full diameter would stop short of face A; do not run pd-transgear-arm-plate-01-holes: note it in the logbook and stop here."
 feed = "hand"
 
 [[setups.operations]]
@@ -613,7 +626,7 @@ tool = "reamer"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.press_hole_dia_band_mm}}" }
 instruction = "Same file, `M6 T5` (the set's .4385 reamer in the drill chuck; set 400, cutting oil on the reamer only, a drop, wiped so none runs to the tape): ream K through, fed in and fed out, spindle running, {{process.ream_past_mm:in.3dot}} under face A. The file ends there. K is not gauged: MHA-PD-28's traveler turns the bush to this hole."
-diagram = { file = "diagrams/bond-ream.svg", alt = "To scale, the same section at K: the .4385 reamer through K, its end {{process.ream_past_mm:in.3dot}} under face A; its lead chamfer drawn schematic (its length an estimate, measured at first use)." }
+diagram = { file = "diagrams/bond-ream.svg", alt = "To scale, the same section at K: the .4385 reamer through K, its end {{process.ream_past_mm:in.3dot}} under face A; its lead chamfer drawn schematic (its length an estimate; the end goes over three times it under face A)." }
 rpm = 400
 feed = "{{process.ream_feed_per_min_mm:in.1f}} in/min, in and out"
 milling_cuts = [
@@ -637,27 +650,27 @@ milling_cuts = [
 instruction = "Still bonded: the .250 pin standing in each countersink, the calipers' depth rod from the rear face beside it to the pin's top, less the pin's miked length, is where the pin's end sits."
 inspection = "The pin's end {{process.sink_pin_depth_min_mm:in.4dot}}–{{process.sink_pin_depth_max_mm:in.4dot}} below the rear face (rim Ø{{cad.screw_hole_1_csk_dia_min_in:.3dot}}–{{cad.screw_hole_1_csk_dia_max_in:.3dot}})."
 gauge_checks = [
-  { gauge = "pin-gauges", band_mm = "{{cad.screw_hole_1_csk_dia_band_mm}}" },
+  { gauge = "pin-gauges-minus", band_mm = "{{cad.screw_hole_1_csk_dia_band_mm}}" },
   { gauge = "calipers", band_mm = ["{{process.sink_pin_depth_min_mm}}", "{{process.sink_pin_depth_max_mm}}"] },
 ]
 feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Both in band: skip the next op. A pin's end higher (rim small): the next op, unless the deeper one's depth plus the shortfall (next op) is over {{process.sink_pin_depth_max_mm:in.4dot}}: then scrap it and make another from Setup 1. Lower (rim large): measure again; still lower: scrap it and make another from Setup 1." },
+  { kind = "stop", text = "Both in band: skip the next op. A pin's end higher (rim small): the next op. Lower (rim large): the countersink is oversize; scrap it and make another from Setup 1." },
 ]
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Only if a rim is small: lower Z0 by the shortfall, run pd-transgear-arm-plate-02-sink again, put Z0 back, then repeat the .250 pin check."
-instruction_detailed = "The shortfall: {{process.sink_pin_depth_mid_mm:in.4dot}} less the shallower pin end's depth below the rear face; write it down. With the axes stopped, `G10 L20 P1 Z(the DRO Z + the shortfall)` lowers Z0 by it. Run pd-transgear-arm-plate-02-sink. The axes stopped again, `G10 L20 P1 Z(the DRO Z − the written shortfall)` raises Z0 back by it before pd-transgear-arm-plate-03-outline."
+instruction = "Only if a rim is small: sink that hole alone deeper by its shortfall, {{process.sink_pin_depth_mid_mm:in.4dot}} less its pin end's depth below the rear face; then repeat the .250 pin check."
+instruction_detailed = "Console `M6 T6`; set 420, `M3`; `G0 Z.5000`, then `G0 X{{process.screw_x_mm:in.4dot}} Y{{process.screw_1_y_mm:in.4dot}}` (the hole farther from the C edge) or `G0 X{{process.screw_x_mm:in.4dot}} Y{{process.screw_2_y_mm:in.4dot}}` (the nearer), `G1 Z({{process.sink_tip_mm:in.4dot}} less the shortfall) F.84`, `G0 Z.5000`, `M5`. Z0 is not moved."
 inspection = "The pin's end {{process.sink_pin_depth_min_mm:in.4dot}}–{{process.sink_pin_depth_max_mm:in.4dot}} below the rear face, both countersinks."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.sink_pin_depth_min_mm}}", "{{process.sink_pin_depth_max_mm}}"] }]
 feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Both in band: go on. Still higher: the previous op again. Lower: scrap it and make another from Setup 1." },
+  { kind = "stop", text = "Both in band: go on. Still higher: the previous op again. Lower: the countersink is oversize; scrap it and make another from Setup 1." },
 ]
 feed = "hand"
 
@@ -690,6 +703,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Free the plate"
+uses = ["soft-jaws", "deburr", "pin-gauges", "stone"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/free.svg", alt = "The plate on the spoil block after pd-transgear-arm-plate-03-outline: its outline cut through into the block, the waste gone; a thin blade worked under the block's tape from the C edge along the plate's length." }
@@ -737,7 +751,7 @@ feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Still rocks after three tries: go on; Setup 4's form check decides. The drill shanks marked the plate: scrap it and make another from Setup 1." },
+  { kind = "stop", text = "Still rocks after three tries: go on; Setup 4's form check decides. The drill shanks marked the plate: stone the marks flush with the 320 face of the two-grit sharpening stone, flat on the face; Setup 4's thickness and form checks decide." },
 ]
 feed = "hand"
 
@@ -754,13 +768,14 @@ gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.chamfer_pin_depth_mi
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "The pin's end higher: more light turns, then the pin check again. Lower: measure again; still lower: scrap it and make another from Setup 1." },
+  { kind = "stop", text = "The pin's end higher: more light turns, then the pin check again. Lower: the chamfer is oversize; scrap it and make another from Setup 1." },
 ]
 feed = "hand"
 
 [[setups]]
 machine_kind = "other"
 title = "Deburr, inspect, oil"
+uses = ["feeler-gauges", "deburr", "air-chamfer-steel", "pin-gauges", "sanding-roll"]
 machine = "Bench, surface plate"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished plate face A up: K with its chamfer, the two screw holes (countersunk on the far face), the end round, the tapers, the top edge; the side-edge and round distances from the .438 pin in K; the screw holes' distances from K." }
@@ -768,12 +783,12 @@ envelope = "other"
 vise_hold = "other"
 beam = "other"
 inspection = [
-  "Thickness {{cad.rear_face_thickness_min_in:.3dot}}–{{cad.rear_face_thickness_max_in:.3dot}}, micrometer, at four places round the plate (it sets the screws' reach into MHA-PD-18). Outside: measure again; still outside: scrap it and make another from Setup 1.",
+  "Thickness {{cad.rear_face_thickness_min_in:.3dot}}–{{cad.rear_face_thickness_max_in:.3dot}}, micrometer, at four places round the plate (it sets the screws' reach into MHA-PD-18). Over: lap the rear face on a strip of the 220 sanding roll laid on the surface plate, figure-eight strokes, even pressure, until it mikes in band; then the .250 pin check of Setup 2 on both countersinks again, either outside: scrap. Under: scrap it and make another from Setup 1.",
   "Form, the thickness's envelope (Rule #1, perfect form at {{cad.rear_face_thickness_max_in:.3dot}}): the plate free on the surface plate, each face down in turn; the largest thickness reading plus the thickest feeler leaf that enters under it anywhere, at most {{cad.rear_face_thickness_max_in:.3dot}}. Over: straighten it as in Setup 3 and check again; still over: scrap it and make another from Setup 1.",
   "K: reamed with the set's .4385 reamer in Setup 2, clean and bright, no gauge. MHA-PD-28's traveler turns the bush to this hole as measured.",
   "K's chamfer: accepted in Setup 3 (the .450 pin check that guides the hand cut).",
-  "Side edges {{cad.outline_edge_right_x_min_in:.3dot}}–{{cad.outline_edge_right_x_max_in:.3dot}} from K: the .438 pin in K, the calipers over the pin and each side edge at the kink and at the top, {{process.side_over_plug_min_mm:in.3dot}}–{{process.side_over_plug_max_mm:in.3dot}}. End round R{{cad.outline_end_r_min_in:.3dot}}–{{cad.outline_end_r_max_in:.3dot}}: over the pin and the round's far point on the centre line, {{process.round_over_plug_min_mm:in.3dot}}–{{process.round_over_plug_max_mm:in.3dot}}. The top edge's corners ({{cad.outline_top_left_y_min_in:.2dot}}–{{cad.outline_top_left_y_max_in:.2dot}} and {{cad.outline_top_right_y_min_in:.2dot}}–{{cad.outline_top_right_y_max_in:.2dot}} from K), the tapers and the kinks are the program's from the same zero as the round, not gauged. Outside: measure again; still outside: scrap it and make another from Setup 1.",
-  "Screw holes Ø{{cad.screw_hole_1_dia_min_in:.3dot}}–{{cad.screw_hole_1_dia_max_in:.3dot}}: as drilled. Positions (BASIC, Ø{{cad.screw_hole_1_position_dia_in:.3dot}} zone): a #1 drill's shank in each hole; the calipers over the .438 pin in K and each shank, less half the shank's miked Ø and half the pin's miked Ø, {{process.screw_1_from_k_min_mm:in.3dot}}–{{process.screw_1_from_k_max_mm:in.3dot}} (the hole farther from the C edge) and {{process.screw_2_from_k_min_mm:in.3dot}}–{{process.screw_2_from_k_max_mm:in.3dot}} (the nearer). Each hole's place round K is the program's, from Setup 2's alignment check on the C edge (process-held). Outside: measure again; still outside: scrap it and make another from Setup 1.",
+  "Side edges {{cad.outline_edge_right_x_min_in:.3dot}}–{{cad.outline_edge_right_x_max_in:.3dot}} from K: the .438 pin in K, the calipers over the pin and each side edge at the kink and at the top, {{process.side_over_plug_min_mm:in.3dot}}–{{process.side_over_plug_max_mm:in.3dot}}. End round R{{cad.outline_end_r_min_in:.3dot}}–{{cad.outline_end_r_max_in:.3dot}}: over the pin and the round's far point on the centre line, {{process.round_over_plug_min_mm:in.3dot}}–{{process.round_over_plug_max_mm:in.3dot}}. The top edge's corners ({{cad.outline_top_left_y_min_in:.2dot}}–{{cad.outline_top_left_y_max_in:.2dot}} and {{cad.outline_top_right_y_min_in:.2dot}}–{{cad.outline_top_right_y_max_in:.2dot}} from K), the tapers and the kinks are the program's from the same zero as the round, not gauged. An edge or the round over: file it back by the excess, strokes along it, never across a face, and check again. Under: scrap it and make another from Setup 1.",
+  "Screw holes Ø{{cad.screw_hole_1_dia_min_in:.3dot}}–{{cad.screw_hole_1_dia_max_in:.3dot}}: as drilled. Positions (BASIC, Ø{{cad.screw_hole_1_position_dia_in:.3dot}} zone): a #1 drill's shank in each hole; the calipers over the .438 pin in K and each shank, less half the shank's miked Ø and half the pin's miked Ø, {{process.screw_1_from_k_min_mm:in.3dot}}–{{process.screw_1_from_k_max_mm:in.3dot}} (the hole farther from the C edge) and {{process.screw_2_from_k_min_mm:in.3dot}}–{{process.screw_2_from_k_max_mm:in.3dot}} (the nearer). Each hole's place round K is the program's, from Setup 2's alignment check on the C edge (process-held). Outside: the hole is off its place or oversize; scrap it and make another from Setup 1.",
 ]
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.rear_face_thickness_band_mm}}" },

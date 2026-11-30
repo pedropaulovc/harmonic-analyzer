@@ -107,8 +107,6 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.zero_end_length_min_in:.2f}}–{{cad.zero_end_length_max_in:.2f}} long, {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}} wide, {{cad.back_face_thickness_min_in:.3dot}}–{{cad.back_face_thickness_max_in:.3dot}} thick as the brass bar comes (never machined)."],
   ["Names", "RULED FACE (engraved; up on the mill), BACK (taped down), RULED EDGE (the ticks run off it; toward you on the mill), PLAIN EDGE (toward the fixed jaw), DATUM END (the end nearest the 10, on the right on the mill: every graduation station counts from it), ZERO END."],
-  ["To buy", "Setup 6: 600-grit wet-or-dry paper, Simichrome polish and, if none is on the shelf, Flat Black 376855 enamel."],
-  ["Bought, not received", "Setups 2 and 3: the 1/2 in carbide end mill."],
 ]
 
 [cad]
@@ -277,7 +275,6 @@ engraver_projection_mm = 15.24
 id = "em-half"
 name = "T1 1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "engraver"
 name = "T2 30° V engraving bit, 0.1 mm tip, ESAO"
@@ -316,9 +313,35 @@ id = "air-chamfer"
 name = "Air chamfer tool"
 ref = "air-chamfer-tool"
 
+[[tools]]
+id = "enamel"
+name = "Rust-Oleum Flat Black 376855 enamel"
+ref = "black-alkyd-enamel"
+
+[[tools]]
+id = "wetordry"
+name = "600-grit wet-or-dry paper"
+ref = "wetordry-paper-600"
+
+[[tools]]
+id = "polish"
+name = "Simichrome polish"
+ref = "metal-polish-simichrome"
+
+[[tools]]
+id = "stone"
+name = "Two-grit sharpening stone, 100/320"
+ref = "sharpening-stone-two-grit"
+
+[[tools]]
+id = "square"
+name = "12 in combination square"
+ref = "combination-square-starrett-c11h-12"
+
 [[setups]]
 machine_kind = "other"
 title = "Blank"
+uses = ["files"]
 machine = "Bench / saw"
 indexing = "none"
 diagram = { file = "diagrams/blank.svg", alt = "The 1/8 × 3/8 in brass bar with a {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} in blank marked off its end; the blank's faces and ends named: ruled face, back, datum end with its arrow; the 1-2-3 block it is scribed against and the saw's vise and scrap board named, not drawn." }
@@ -413,6 +436,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bond the blank; outline"
+uses = ["accelerator"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -533,7 +557,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "ms-stick-02-outline has ended with the spindle stopped, T1 raised. Brush the chips away; the stick stays on its tape. Calipers across the two milled edges at both ends and the middle."
 feed = "hand"
-inspection = "Width {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}} at all three: the stick has stayed on its tape.\nStop: Outside, or the three differ by more than .003: the blank moved. Do not engrave it: scrap it and make another from Setup 1."
+inspection = "Width {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}} at all three: the stick has stayed on its tape.\nStop: Over at all three and within .003 of each other (the blank has not moved): with the axes stopped, `G10 L20 P1 Y(the DRO Y + (the mean reading − {{cad.ruled_edge_width_in:.3dot}}))` moves Y0 toward −Y by the excess, every pass toward you, so only the PLAIN EDGE cuts; run ms-stick-02-outline again, then `G10 L20 P1 Y(the DRO Y − the same)` moves Y0 back toward +Y for Setup 4; measure again. Under, or the three differ by more than .003 (the blank moved): do not engrave it: scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.ruled_edge_width_band_mm}}" }]
 
 [[setups]]
@@ -605,6 +629,7 @@ gauge_checks = [{ gauge = "mill-x-dro", band_mm = [2.515, 2.565] }]
 [[setups]]
 machine_kind = "other"
 title = "Free, clean, deburr, inspect"
+uses = ["deburr", "files", "square", "stone"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished stick, ruled face up: length from the datum end, width, thickness; the graduations from the 10 near the datum end to the 0, with their three lengths and the numerals." }
@@ -612,10 +637,10 @@ envelope = "other"
 vise_hold = "other"
 beam = "other"
 inspection = [
-  "Width {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}}, micrometer, at both ends and the middle (NOTE 1: sliding fit in the MHA-MS-02 rebate). Outside: scrap it and make another from Setup 1.",
+  "Width {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}}, micrometer, at both ends and the middle (NOTE 1: sliding fit in the MHA-MS-02 rebate). Over: stone the PLAIN EDGE only (the ticks run off the RULED EDGE) on the stone's 320 face laid on the surface plate, the stick on edge with its BACK flat against a 1-2-3 block pushed along with it, lengthwise strokes; mic again at the three places and, if the chamfers are cut, read them again. Under: the brass is gone: scrap it and make another from Setup 1.",
   "Thickness: not miked here. It was gated at Op 10 and no face is cut; it is miked after the polish, Op 390.",
-  "Length {{cad.zero_end_length_min_in:.2f}}–{{cad.zero_end_length_max_in:.2f}}, height gauge, the stick stood on its DATUM END on the surface plate against a 1-2-3 block. Outside: scrap it and make another from Setup 1.",
-  "By eye, with the drawing: {{cad.graduations_count_mm:.0f}} ticks; every tenth a long one with its numeral, 0 to 10, the 10 nearest the DATUM END; the one longest tick halfway between the 0 and the 1; every groove clean to its end. A tick or stroke missing or torn: scrap it and make another from Setup 1.",
+  "Length {{cad.zero_end_length_min_in:.2f}}–{{cad.zero_end_length_max_in:.2f}}, height gauge, the stick stood on its DATUM END on the surface plate against a 1-2-3 block. Over: file the ZERO END by the excess (never the DATUM END: every station counts from it), square to the RULED EDGE by the combination square's blade, then measure again. Under: scrap it and make another from Setup 1.",
+  "By eye, with the drawing: {{cad.graduations_count_mm:.0f}} ticks; every tenth a long one with its numeral, 0 to 10, the 10 nearest the DATUM END; the one longest tick halfway between the 0 and the 1; every groove clean to its end. A tick or stroke missing or torn: scrap it and make another from Setup 1 (off its tape, the stick cannot go back under the program at its stations).",
   "Not gauged, held by the program from the zeros of Setup 4: the stations (±.002 from the datum end; X0 found on that face, Op 260, and found unmoved, Op 300); groove width {{cad.graduations_width_min_in:.3dot}}–{{cad.graduations_width_max_in:.3dot}} and depths {{cad.graduations_depth_min_in:.3dot}} and {{cad.numerals_depth_min_in:.3dot}} MIN (the bit's 30° and 0.1 mm tip at the programmed depths, Z0 touched with the bit on the face, Op 270); tick lengths {{cad.graduations_minor_length_in:.2dot}}, {{cad.graduations_full_length_in:.2dot}} and {{cad.graduations_half_length_in:.2dot}} and the numeral height {{cad.numerals_height_in:.2dot}}.",
 ]
 gauge_checks = [
@@ -666,6 +691,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Black-fill and polish"
+uses = ["enamel", "wetordry", "polish"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/fill.svg", alt = "Section through a filled groove: enamel wiped into the V and across the face, then the face rubbed on 600-grit paper on the surface plate until only the grooves stay black." }

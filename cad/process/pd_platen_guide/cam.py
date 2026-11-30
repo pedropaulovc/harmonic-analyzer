@@ -26,8 +26,8 @@ the length with the cutter's side, spots and drills all nine #43 holes
 through from R from one zero; pd-platen-guide-06-tap-1 to pd-platen-guide-14-tap-9 bring the tap guide over each for
 tapping by hand. The holes come before the finished height: at .29 a
 1/8 in parallel under either edge would sit under the hole exits. pd-platen-guide-15-height
-(U down, gripped on F and R on the same stacks) faces the top to the
-height last, its last level .020 over the jaw tops.
+(U down, gripped on F and R on taller stacks, 1 17/32 in) faces the top to
+the height last, its last level clear of the jaw tops by the shop's floor.
 
 Work frames (G54), each set in its setup; X0 is always the finished left
 end (the sawn end plus the left-end skim), +X along the rail:
@@ -607,15 +607,27 @@ def context(
     _agree(plan, "drill_tip_height_mm", tip)
 
     # Vise: lying on the stacked risers, centred on the jaws. In pd-platen-guide-15-height the
-    # finished .29 rail stands least above the jaw tops: its last level must
-    # clear them by jaw_clear_min_mm, the band's floor by more than nothing.
+    # finished .29 rail stands least above the jaw tops: it lies on its own,
+    # taller stacks, so its last level clears them by the shop's floor
+    # (cad/config/shop-equipment cnc.toml) and the jaws still grip the
+    # shop's least (limits.vise_grip_min_mm).
+    import cam_nc
+
     grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
     _agree(plan, "lying_grip_mm", grip)
-    _agree(plan, "height_jaw_clear_mm", height - grip)
-    if height - grip < p["jaw_clear_min_mm"] or g["height_band"][0] <= grip:
+    height_grip = p["vise_jaw_height_mm"] - p["height_stack_mm"]
+    _agree(plan, "height_grip_mm", height_grip)
+    _agree(plan, "height_jaw_clear_mm", height - height_grip)
+    floor = cam_nc.jaw_clearance_min_mm()
+    if height - height_grip < floor:
         raise ValueError(
-            f"pd-platen-guide-15-height's last level stands {height - grip:.3f} over the jaw tops, "
-            f"under process.jaw_clear_min_mm {p['jaw_clear_min_mm']}"
+            f"pd-platen-guide-15-height's last level stands {height - height_grip:.3f} over the jaw tops, "
+            f"under the shop's jaw-clearance floor {floor}"
+        )
+    if height_grip < shop["limits"]["vise_grip_min_mm"]:
+        raise ValueError(
+            f"pd-platen-guide-15-height's stacks leave {height_grip:.3f} in the jaws, "
+            f"under limits.vise_grip_min_mm {shop['limits']['vise_grip_min_mm']}"
         )
     jaw_w = p["vise_jaw_width_mm"]
     _agree(plan, "vise_overhang_mm", (blank_max - jaw_w) / 2)
@@ -707,6 +719,12 @@ def context(
             f"a tap reaches the stack under the rough top ({reach:.3f} <= {stack_edge:.3f})"
         )
     _agree(plan, "stack_exit_clear_mm", reach - stack_edge)
+    # The least rough height Setup 3 lets go on: the stack still clears
+    # every tap's exit there.
+    if not reach > -p["rough_height_min_mm"] + t:
+        raise ValueError(
+            f"a tap reaches the stack under the least rough height {p['rough_height_min_mm']}"
+        )
     finished_clear = min(
         min(tap["height"][0], g["height_band"][0] - tap["height"][1]) - major / 2
         for tap in g["taps"]
@@ -927,7 +945,7 @@ def context(
         "top_skim": jaws(grip, sec_z),
         "front_face": jaws(grip - (z_min - front_skim), rough),
         "rear_face": jaws(grip, rough),
-        "top_face": jaws(grip, depth),
+        "top_face": jaws(height_grip, depth),
     }
     stack = _box(
         "stack under the rough top",

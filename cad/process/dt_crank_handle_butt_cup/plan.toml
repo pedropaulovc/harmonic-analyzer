@@ -42,8 +42,6 @@ standing = true
 title = "This job"
 rows = [
   ["Make first", "Make this cup before the MHA-DT-32 screw, which is fitted to the bonded handle."],
-  ["To buy", "Setups 2 and 3: the AR's TCMT-21.51 HFP inserts."],
-  ["Bought, not received", "Setups 2 and 4: the Class ZZ minus pin-gauge set."],
 ]
 
 [cad]
@@ -91,7 +89,6 @@ ref = "saw-evolution-14"
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcmt-hfp"
-status = "to_order"
 
 [[tools]]
 id = "centre"
@@ -124,8 +121,7 @@ ref = "endmill-carbide-3fl-3-16"
 [[tools]]
 id = "pins"
 name = "Class ZZ minus pin gauges, .061–.500 set"
-ref = "pin-gauges"
-status = "not_received"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "chamfer-mill"
@@ -185,7 +181,13 @@ drilling = "none"
 sizing = "other"
 feed = "hand"
 tool = "telescoping-gauges-starrett-s579gz"
-instruction = "Measure the MHA-DT-08 handle's butt counterbore with a telescoping gauge and the micrometer and write it on this sheet: the body is that counterbore less {{cad.outer_clearance_min_in:.3dot}}–{{cad.outer_clearance_max_in:.3dot}} (drawing note 2), inside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}. A counterbore needing a body outside that band: measure again; still outside, the handle is out of its drawing: turn no body and note the reading in the logbook."
+# A small counterbore is opened, not refused (owner ruling 2026-11-29,
+# failure actions): the handle's drawing prints it (.451) to its mate, and
+# its own work bores it with the lathe boring bar; a large one leaves no
+# body inside the cup's band, so that handle is remade.
+instruction = "Measure the MHA-DT-08 handle's butt counterbore with a telescoping gauge and the micrometer and write it on this sheet: the body is that counterbore less {{cad.outer_clearance_min_in:.3dot}}–{{cad.outer_clearance_max_in:.3dot}} (drawing note 2)."
+inspection = "The body inside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}. A counterbore needing a body under Ø{{cad.outer_dia_min_in:.3dot}}: bore the handle's counterbore larger until it needs a body inside that band, then measure it again. One needing a body over Ø{{cad.outer_dia_max_in:.3dot}}: that handle is scrap; turn the body to the next handle's counterbore."
+gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -289,7 +291,7 @@ cut_diameter_mm = "{{cad.pocket_dia_mm}}"
 cut_kind = "other"
 instruction = "Spindle stopped, the pocket blown clean: try the .270 GO pin and the {{cad.pocket_dia_max_in:.3dot}} NO-GO pin of the set to the bottom of the pocket by hand, clean and dry, no force, and re-check the floor depth at the bored rim with the calipers' depth rod."
 inspection = "Pocket Ø.270–{{cad.pocket_dia_max_in:.3dot}}, depth {{cad.pocket_depth_min_in:.3dot}}–{{cad.pocket_depth_max_in:.3dot}} flat across the floor: the .270 pin bottoms cleanly and the {{cad.pocket_dia_max_in:.3dot}} pin does not enter. Tight (.270 refuses): take a spring pass or .001 radial skim to Z-D as Op 110 and recheck; {{cad.pocket_dia_max_in:.3dot}} enters or depth over {{cad.pocket_depth_max_in:.3dot}}: scrap."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = [6.858, 7.112] }, { gauge = "calipers", band_mm = "{{cad.pocket_depth_band_mm}}" }]
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = [6.858, 7.112] }, { gauge = "calipers", band_mm = "{{cad.pocket_depth_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -371,7 +373,7 @@ feed = "hand"
 [[setups.operations]]
 instruction = "Check the #20 hole: a Ø{{cad.bore_dia_min_in:.3dot}} pin gauge enters and a Ø{{cad.bore_dia_max_in:.3dot}} does not."
 inspection = "Hole Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }]
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.bore_dia_band_mm}}" }]
 feed = "hand"
 
 [[setups.operations]]

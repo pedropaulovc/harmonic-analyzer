@@ -73,8 +73,6 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.east_side_width_min_in:.3dot}}–{{cad.east_side_width_max_in:.3dot}} wide (W to E), {{cad.foot_end_length_min_in:.3dot}}–{{cad.foot_end_length_max_in:.3dot}} long (I to the foot end), {{cad.arch_overall_height_min_in:.3dot}}–{{cad.arch_overall_height_max_in:.3dot}} high (seat to the arch apex); the ear {{cad.outboard_face_thickness_min_in:.3dot}}–{{cad.outboard_face_thickness_max_in:.3dot}} thick (I to the outboard face)."],
   ["Zeros", "Each blank gets its own zeros (no vise stop): in every mill setup, repeat the edge-finder and Z touch-off ops for each blank clamped, before its run."],
-  ["To buy", "Setup 8: the air chamfer tool's steel inserts; Setup 9: #0 steel wool, alcohol and cotton swabs."],
-  ["Bought, not received", "Setups 2–7: the 1/2 in carbide end mill; Setup 7: the spring tap guide."],
 ]
 
 [cad]
@@ -267,7 +265,6 @@ tap_guide_point_dia_mm = 4.7625
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -292,7 +289,6 @@ ref = "jig-drill-43"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "tap-4-40"
 name = "4-40 plug tap"
@@ -314,7 +310,6 @@ ref = "air-chamfer-tool"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
-status = "to_order"
 [[tools]]
 id = "deburr"
 name = "Deburring scraper set"
@@ -331,10 +326,30 @@ ref = "sanding-roll-220"
 id = "square"
 name = "12 in combination square"
 ref = "combination-square-starrett-c11h-12"
+[[tools]]
+id = "stone"
+name = "Two-grit sharpening stone (320 face)"
+ref = "sharpening-stone-two-grit"
+
+[[tools]]
+id = "steel-wool"
+name = "#0 steel wool"
+ref = "steel-wool-0"
+
+[[tools]]
+id = "alcohol"
+name = "Denatured alcohol"
+ref = "denatured-alcohol"
+
+[[tools]]
+id = "swabs"
+name = "Cotton swabs"
+ref = "cotton-swabs"
 
 [[setups]]
 machine_kind = "other"
 title = "Saw the blanks"
+uses = ["files"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "The 3/4 in square bar with {{process.quantity:d}} blanks {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long marked off its end, a saw kerf between them." }
@@ -355,6 +370,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.blank_length_min_mm}
 [[setups]]
 machine_kind = "other"
 title = "West side W"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -399,6 +415,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "East side to the width"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -433,6 +450,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Seat; hold-down hole from the seat"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -500,6 +518,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Arch and bore"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -590,6 +609,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Foot end and the L step"
+uses = ["feelers", "stone"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -648,11 +668,11 @@ gauge_checks = [
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Any of the three under its band: the part is scrap. Foot over its band (the X of the last pass sets it; a Z drop cannot): in the re-cut below, after the X0 pick-up, `G10 L20 P1 X(the DRO X + the excess)` moves X0 toward −X by it. Ear over: the drop d = the ear reading − {{cad.outboard_face_thickness_mm:in.4dot}}; d thins the length too (one Z0): if the length reading − d would fall under {{cad.foot_end_length_min_in:.3dot}}, the part is scrap."
+instruction = "Any of the three under its band: the part is scrap. Foot over its band (the X of the last pass sets it; a Z drop cannot): in the re-cut below, after the X0 pick-up, `G10 L20 P1 X(the DRO X + the excess)` moves X0 toward −X by it. Ear over: the drop d = the ear reading − {{cad.outboard_face_thickness_mm:in.4dot}}; d thins the length too (one Z0). If the length reading − d would fall under {{cad.foot_end_length_min_in:.3dot}}: no drop (d = 0; re-cut only for the foot); rub the outboard face flat on the stone's 320 face until the ear miks in its band."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Only the length over: d = the length reading − {{cad.foot_end_length_mm:in.3dot}}, but never more than the ear reading − {{cad.outboard_face_thickness_min_in:.4dot}} − .001 (the ear stays in its band). If that cap leaves the length over, the part is scrap."
+instruction = "Only the length over: d = the length reading − {{cad.foot_end_length_mm:in.3dot}}, but never more than the ear reading − {{cad.outboard_face_thickness_min_in:.4dot}} − .001 (the ear stays in its band). If that cap leaves the length over: after the re-cut, rub the foot end flat on the stone's 320 face, square to I, until the length miks in its band."
 feed = "hand"
 
 [[setups.operations]]
@@ -662,6 +682,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Apex hole: drill and tap 4-40 into the bore"
+uses = ["feelers", "square", "em-half"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -745,6 +766,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr and inspect"
+uses = ["deburr", "square", "files", "air-chamfer-steel", "stone"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished bracket from the front and the side: the seat, the foot top, the arch with its apex hole, the F-drilled bore, the hold-down hole in the foot, and where each is measured from." }
@@ -777,7 +799,7 @@ gauge_checks = "other"
 [[setups.operations]]
 instruction = "Inspect each bracket; record the readings with its number. Bore: the 1/4 in ground bar offcut, then the F drill's shank in it, its Ø miked."
 feed = "hand"
-inspection = "The offcut slides through by hand. Bore height {{cad.bore_height_min_in:.3dot}}–{{cad.bore_height_max_in:.3dot}}: the bracket on its seat on the surface plate, the height gauge over the shank less half its Ø. Bore from W {{cad.bore_lateral_min_in:.3dot}}–{{cad.bore_lateral_max_in:.3dot}}: calipers from W over the shank, less half its Ø."
+inspection = "The offcut slides through by hand (tight: turn the F drill through it again as above, blow it out and try again). Bore height {{cad.bore_height_min_in:.3dot}}–{{cad.bore_height_max_in:.3dot}}: the bracket on its seat on the surface plate, the height gauge over the shank less half its Ø. Bore from W {{cad.bore_lateral_min_in:.3dot}}–{{cad.bore_lateral_max_in:.3dot}}: calipers from W over the shank, less half its Ø."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = "{{cad.bore_height_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.bore_lateral_band_mm}}" },
@@ -795,7 +817,7 @@ gauge_checks = [
 [[setups.operations]]
 instruction = "Height and the apex hole: the bracket on its seat on the surface plate; run a 4-40 screw into the apex hole by hand until its end shows in the bore."
 feed = "hand"
-inspection = "Height {{cad.arch_overall_height_min_in:.3dot}}–{{cad.arch_overall_height_max_in:.3dot}}: the height gauge on the apex. Arch R{{cad.arch_radius_min_in:.3dot}}–{{cad.arch_radius_max_in:.3dot}}: the program's, not gauged; it blends into both sides with no step. The screw runs in; its centre {{cad.apex_tap_station_min_in:.3dot}}–{{cad.apex_tap_station_max_in:.3dot}} from I by the calipers over the screw less half its Ø."
+inspection = "Height {{cad.arch_overall_height_min_in:.3dot}}–{{cad.arch_overall_height_max_in:.3dot}}: the height gauge on the apex. Arch R{{cad.arch_radius_min_in:.3dot}}–{{cad.arch_radius_max_in:.3dot}}: the program's, not gauged; it blends into both sides with no step. The screw runs in (tight: run the 4-40 tap through again by hand, no deeper than Setup 7 took it, blow it out and try again); its centre {{cad.apex_tap_station_min_in:.3dot}}–{{cad.apex_tap_station_max_in:.3dot}} from I by the calipers over the screw less half its Ø."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = "{{cad.arch_overall_height_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.apex_tap_station_band_mm}}" },
@@ -803,7 +825,7 @@ gauge_checks = [
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Any reading outside its band: the bracket is scrap: note its number and the reading in the logbook and make another." },
+  { kind = "stop", text = "Any reading still outside its band (the bore or a hole out of place, the height off, or still tight): the bracket is scrap: note its number and the reading in the logbook and make another." },
 ]
 feed = "hand"
 
@@ -814,6 +836,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Blacken with Oxpho-Blue (the drawing's black oxide)"
+uses = ["sanding-roll", "steel-wool", "alcohol", "swabs", "stone"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/blacken.svg", alt = "The finished bracket, every surface to be blackened: the faces, the arch, the bore, the hold-down hole and the apex hole." }
@@ -848,5 +871,5 @@ feed = "hand"
 [[setups.operations]]
 instruction = "Seal: wipe on the stone lubricant (a light oil), leave it a few minutes, wipe off the excess."
 feed = "hand"
-inspection = "An even blue-black all over, no bare spot and no coating wiping off. Fits after blackening: the 1/4 in ground bar offcut still slides through the bore and a 4-40 screw still runs into the apex hole by hand. Tight: do not open the bore or re-tap; blow the bore and the hole clean of steel wool strands and try again; still tight, the bracket is scrap: make another."
+inspection = "An even blue-black all over, no bare spot and no coating wiping off. Fits after blackening: the 1/4 in ground bar offcut still slides through the bore and a 4-40 screw still runs into the apex hole by hand. Tight: blow the bore and the hole clean of steel wool strands and try again. Still tight: turn the F drill through the bore, or the 4-40 tap through the hole, by hand as in Setup 8 (never a larger size), blow it out, swab the bare metal with the solution, wipe dry, oil and try again; still tight, the bracket is scrap: make another."
 gauge_checks = "other"

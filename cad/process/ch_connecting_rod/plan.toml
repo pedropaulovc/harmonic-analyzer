@@ -129,8 +129,6 @@ rows = [
   ["Faces", "D, the datum face (the fork's near face), stays as bought; F, the fork's far face, is skimmed in Setup 2. Mark D on each blank in Setup 1 and keep it readable."],
   ["`G54` X and Y", "Pick up `G54` X once, in Setup 2, and Y0 on the fixed jaw's face with the edge finder: the vise, the parallels and the plate stay put, so X carries through Setups 2 to 6. Setup 3 touches the jaw again before each load goes in, Y0 shifted by that load's width (the pair turned over as one stack); Setup 4 touches it again unshifted, as in Setup 2, and that Y carries through Setups 4 to 6."],
   ["Order", "Setups 2 and 3 each run for all the loads in turn before the next; Setups 4, 5 and 6 are one clamping, run through on each load before the next load is clamped."],
-  ["To buy", "Setups 5 and 7: the .0775 reamer; Setup 7: the air chamfer tool's steel inserts; Setup 8: #0 steel wool, alcohol and cotton swabs."],
-  ["Bought, not received", "Setups 2–4: the 1/2 in carbide end mill."],
 ]
 
 [cad]
@@ -545,7 +543,6 @@ reamer_oal_mm = 63.5
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "em-eighth"
 name = "1/8 in carbide end mill"
@@ -562,7 +559,6 @@ ref = "drill-49"
 id = "reamer-0775"
 name = ".0775 reamer"
 ref = "reamer-0775"
-status = "to_order"
 [[tools]]
 id = "saw"
 name = "2-3/4 x .064 HSS slitting saw, 1 in hole, on the R8 stepped saw arbor"
@@ -612,7 +608,6 @@ ref = "air-chamfer-tool"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
-status = "to_order"
 [[tools]]
 id = "deburr"
 name = "Deburring tool"
@@ -626,10 +621,30 @@ ref = "feeler-gauges"
 id = "sanding-roll"
 name = "220 sanding roll"
 ref = "sanding-roll-220"
+[[tools]]
+id = "stone"
+name = "Two-grit sharpening stone (320 face)"
+ref = "sharpening-stone-two-grit"
+
+[[tools]]
+id = "steel-wool"
+name = "#0 steel wool"
+ref = "steel-wool-0"
+
+[[tools]]
+id = "alcohol"
+name = "Denatured alcohol"
+ref = "denatured-alcohol"
+
+[[tools]]
+id = "swabs"
+name = "Cotton swabs"
+ref = "cotton-swabs"
 
 [[setups]]
 machine_kind = "other"
 title = "Saw, mic and pair the blanks; the support plate"
+uses = ["files"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "A 72 in length of the 1/4 x 2 in flat marked into nine 7.42–7.48 in blanks with kerfs between; beside it the 1/2 x 6 in aluminium flat with a 4 in piece marked off its end." }
@@ -666,6 +681,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Face F: skim and rough"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -765,6 +781,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Face D: rough, reseat, finish"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -869,6 +886,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Face F: finish, end, bore"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -963,12 +981,13 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Every load, still clamped: each bore."
-inspection = "Bore Ø{{cad.strap_bore_dia_min_in:.4dot}}–{{cad.strap_bore_dia_max_in:.4dot}}: the telescoping gauge across it at two places 90° apart, each miked; a bright, even wall with no chatter rings or tears, by eye and fingernail (the Ra {{cad.strap_bore_finish_ra_uin:d}} µin finish is held by the finish circle and the spring pass). Under: run ch-connecting-rod-06-bore again, whole file, same tool and set (its levels cut air; the finish circle and the spring pass take the rest), once; still under, or over, or rings: that rod is scrap; look T1's edges over before the next load."
+inspection = "Bore Ø{{cad.strap_bore_dia_min_in:.4dot}}–{{cad.strap_bore_dia_max_in:.4dot}}: the telescoping gauge across it at two places 90° apart, each miked; a bright, even wall with no chatter rings or tears, by eye and fingernail (the Ra {{cad.strap_bore_finish_ra_uin:d}} µin finish is held by the finish circle and the spring pass). Under: run ch-connecting-rod-06-bore again, whole file, same tool and set (its levels cut air; the finish circle and the spring pass take the rest), once. Still under: fit a sharp T1 (the setter measures it at the `M6`), run the file again and measure again. Still under, or over, or rings: that rod is scrap; look T1's edges over before the next load."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.strap_bore_dia_band_mm}}" }]
 
 [[setups]]
 machine_kind = "other"
 title = "Face F: fork slot and pin hole"
+uses = ["feelers", "torque-wrench", "square", "hex-bit-5mm"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -1079,7 +1098,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Every load, after ch-connecting-rod-07-slot ends, spindle stopped, still clamped: the saw's witness lines, and the fork slot of the blank against the fixed jaw (its depth on the first load only: X is not moved after ch-connecting-rod-04-end-trim trims the crown)."
-inspection = "Witness lines unbroken. Width {{cad.fork_slot_width_min_in:.4dot}}–{{cad.fork_slot_width_max_in:.4dot}}: the .1040 gauge block enters the slot, the .1080 does not. First load: depth {{cad.fork_slot_depth_min_in:.3dot}}–{{cad.fork_slot_depth_max_in:.3dot}} from the crown: the calipers' depth rod. Near tine {{cad.fork_slot_near_tine_min_in:.4dot}}–{{cad.fork_slot_near_tine_max_in:.4dot}} and far tine {{cad.fork_slot_far_tine_min_in:.4dot}}–{{cad.fork_slot_far_tine_max_in:.4dot}}: the calipers' outside jaw tips across each tine at the crown. A rod outside: mark it REJECT, scrap it once unclamped and make another. A line broken (the saw slipped in the cut): do the first-load saw ops again before the next load."
+inspection = "Witness lines unbroken. Width {{cad.fork_slot_width_min_in:.4dot}}–{{cad.fork_slot_width_max_in:.4dot}}: the .1040 gauge block enters the slot, the .1080 does not. First load: depth {{cad.fork_slot_depth_min_in:.3dot}}–{{cad.fork_slot_depth_max_in:.3dot}} from the crown: the calipers' depth rod. Near tine {{cad.fork_slot_near_tine_min_in:.4dot}}–{{cad.fork_slot_near_tine_max_in:.4dot}} and far tine {{cad.fork_slot_far_tine_min_in:.4dot}}–{{cad.fork_slot_far_tine_max_in:.4dot}}: the calipers' outside jaw tips across each tine at the crown. Width tight, the near tine in band: still clamped, `G10 L20 P1 Z(the DRO Z − s)` raises Z0 by s = .1040 − the largest set block that enters + .001; run ch-connecting-rod-07-slot again and check again. Depth shallow: `G10 L20 P1 X(the DRO X + the shortfall)` moves X0 toward −X by it; run ch-connecting-rod-07-slot again and check again, then `G10 L20 P1 X(the DRO X − the shortfall)` moves X0 back toward +X before ch-connecting-rod-08-pin. Width over, depth deep or a tine outside (its stock is gone): mark that rod REJECT, scrap it once unclamped and make another. A line broken (the saw slipped in the cut): do the first-load saw ops again before the next load."
 gauge_checks = [
   { gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.fork_slot_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.fork_slot_depth_band_mm}}" },
@@ -1180,6 +1199,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Break out, deburr and inspect"
+uses = ["hacksaw", "feelers", "files", "air-chamfer-steel", "reamer-0775", "stone"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "A finished rod: the ring with its bore, the stepped-down shank, the fork with its slot through the thickness and the pin hole across both tines." }
@@ -1218,7 +1238,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Inspect each rod; the first rod of the batch in full."
-inspection = "Each rod: ring {{cad.ring_far_face_thickness_min_in:.4dot}}–{{cad.ring_far_face_thickness_max_in:.4dot}} thick (the micrometers; its near face and the bore were checked on the mill for every load); no tab stub standing proud. The first rod also: ring Ø{{cad.ring_dia_min_in:.2f}}–{{cad.ring_dia_max_in:.2f}}; shank {{cad.shank_far_face_thickness_min_in:.3dot}}–{{cad.shank_far_face_thickness_max_in:.3dot}} thick and {{cad.shank_right_flank_width_min_in:.2dot}}–{{cad.shank_right_flank_width_max_in:.2dot}} wide; the fork {{cad.fork_width_min_in:.2dot}}–{{cad.fork_width_max_in:.2dot}} wide and its step {{cad.fork_boss_length_min_in:.2dot}}–{{cad.fork_boss_length_max_in:.2dot}} from the crown (the micrometers, the calipers); later rods hold these on the program's path. The shank's four corners at the ring and the fork's step, R{{cad.shank_right_flank_corner_r_min_in:.3dot}}–{{cad.shank_right_flank_corner_r_max_in:.3dot}}: process-held by the 1/8 in end mill's R.0625 in Setup 6. Outside: that rod is scrap; make another."
+inspection = "Each rod: ring {{cad.ring_far_face_thickness_min_in:.4dot}}–{{cad.ring_far_face_thickness_max_in:.4dot}} thick (the micrometers; its near face and the bore were checked on the mill for every load); no tab stub standing proud. The first rod also: ring Ø{{cad.ring_dia_min_in:.2f}}–{{cad.ring_dia_max_in:.2f}}; shank {{cad.shank_far_face_thickness_min_in:.3dot}}–{{cad.shank_far_face_thickness_max_in:.3dot}} thick and {{cad.shank_right_flank_width_min_in:.2dot}}–{{cad.shank_right_flank_width_max_in:.2dot}} wide; the fork {{cad.fork_width_min_in:.2dot}}–{{cad.fork_width_max_in:.2dot}} wide and its step {{cad.fork_boss_length_min_in:.2dot}}–{{cad.fork_boss_length_max_in:.2dot}} from the crown (the micrometers, the calipers); later rods hold these on the program's path. The shank's four corners at the ring and the fork's step, R{{cad.shank_right_flank_corner_r_min_in:.3dot}}–{{cad.shank_right_flank_corner_r_max_in:.3dot}}: process-held by the 1/8 in end mill's R.0625 in Setup 6. Ring over: rub its F face flat on the stone's 320 face (D carries the ring's offset) and mic again. Ring Ø or shank width over: file it back evenly into its band and measure again, and the batch's other rods too. Otherwise outside: that rod is scrap; make another."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.ring_far_face_thickness_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.ring_dia_band_mm}}" },
@@ -1236,6 +1256,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Black oxide: blacken with Oxpho-Blue"
+uses = ["sanding-roll", "steel-wool", "alcohol", "swabs", "stone"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished rod, as inspected, to be blackened all over: the ring, the shank, the fork, the bore, the slot and the pin hole." }

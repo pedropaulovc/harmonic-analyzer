@@ -51,7 +51,6 @@ standing = true
 title = "This job"
 rows = [
   ["As bought", "The screw's thread, head and slot are left as bought."],
-  ["To buy", "Setup 1: the AR's TCGT-21.51 HAL inserts."],
 ]
 
 [cad]
@@ -101,7 +100,6 @@ ref = "drill-1-16"
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
-status = "to_order"
 
 [[tools]]
 id = "drill-e"
@@ -136,6 +134,7 @@ ref = "gauge-blocks-mitutoyo"
 [[setups]]
 machine_kind = "lathe"
 title = "Split bush in the 4-jaw: face, drill, slit"
+uses = ["saw", "file"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -195,6 +194,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "lathe"
 title = "4-jaw on the split bush: dial in, spot and drill the end hole"
+uses = ["gauge-blocks-mitutoyo"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"

@@ -43,9 +43,11 @@ def process(tmp_path, monkeypatch):
 
 def _uv_stub(
     monkeypatch, *, probe=None, traveler=None, standing=None, printed=True, sheets=None, lines=None,
+    availability=None,
 ):
     """Route stubbed ``uv tool run`` calls: the ``@latest`` version probe, then
-    each pinned ``prechips traveler`` run (writes its ``--out`` unless refused:
+    ``prechips availability`` (prints ``availability``, default no items, and
+    is not recorded in the calls returned), each pinned ``prechips traveler`` run (writes its ``--out`` unless refused:
     ``sheets[profile]`` if given, else the profile's name) or ``prechips
     standing`` run. ``traveler(profile)`` and ``standing(cmd)`` return an exit
     code or ``(code, stderr)``. A browser call writes a PDF naming the sheet it
@@ -58,6 +60,9 @@ def _uv_stub(
         if "--dump-dom" in cmd:
             result = json.dumps([["10", 1, 0]] if lines is None else lines)
             return subprocess.CompletedProcess(cmd, 0, f'<pre id="work-lines">{result}</pre>', "")
+        if cmd[0] == _UV and "availability" in cmd:
+            listed = availability if availability is not None else {"items": [], "unused": []}
+            return subprocess.CompletedProcess(cmd, 0, json.dumps(listed), "")
         calls.append(cmd)
         if cmd[0] != _UV:
             if printed:
@@ -580,3 +585,27 @@ def test_standing_tool_changes_row_says_hands_clear():
     page = tomllib.loads((plans.PROCESS_ROOT / "shop" / "standing.toml").read_text(encoding="utf-8"))
     rows = dict(page["notes"]["standing-mill"]["rows"])
     assert rows["Tool changes"].endswith("Press Cycle Start only with hands clear.")
+
+
+def test_a_render_refuses_availability_the_stock_list_reads_otherwise(process, monkeypatch):
+    # prechips availability and stock_bom.plan_availability read the same plan
+    # and inventory: an item they disagree on refuses the render, every
+    # output removed.
+    out, author = process
+    author("smoke_part")
+    listed = {"items": [{"key": "jaws", "status": "to_order"}], "unused": []}
+    _uv_stub(monkeypatch, availability=listed)
+    errors = []
+    monkeypatch.setattr(wrapper._telemetry, "error", lambda message, **_: errors.append(message))
+    assert wrapper.main(["smoke_part", "--out", str(out)]) == 2
+    assert "jaws: prechips to_order vs stock_bom not used" in errors[-1]
+    assert not any(path.exists() for path in plans.traveler_paths("smoke_part", out))
+
+
+def test_an_unreadable_availability_listing_refuses_the_render(process, monkeypatch):
+    out, author = process
+    author("smoke_part")
+    _uv_stub(monkeypatch, availability={"unexpected": []})
+    monkeypatch.setattr(wrapper._telemetry, "error", lambda message, **_: None)
+    assert wrapper.main(["smoke_part", "--out", str(out)]) == 2
+    assert not any(path.exists() for path in plans.traveler_paths("smoke_part", out))

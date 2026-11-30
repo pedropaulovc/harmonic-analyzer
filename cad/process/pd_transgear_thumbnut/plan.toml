@@ -36,12 +36,6 @@ turning_material = "brass"
 # coolant); This job says what only this thumbnut needs.
 standing = true
 
-[[notes]]
-title = "This job"
-rows = [
-  ["To buy", "Setup 1: the straight 25 TPI knurl and its holder; Setups 1 and 2: the AR's TCGT-21.51 HAL inserts."],
-]
-
 [cad]
 file = "../../out/features/pd_transgear_thumbnut/features.toml"
 adapter = "turned_bush"
@@ -174,13 +168,11 @@ turn_start_z_mm = 0.5
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
-status = "to_order"
 
 [[tools]]
 id = "knurl"
 name = "Straight knurl 25 TPI and holder"
 ref = "knurl-straight-25tpi"  # drawing cross-check 2026-11-19: STRAIGHT KNURL 25 TPI
-status = "to_order"
 
 [[tools]]
 id = "cutoff"
@@ -240,6 +232,7 @@ ref = "deburring-set"
 [[setups]]
 machine_kind = "lathe"
 title = "Bar, seat end out: face, turn and knurl the head, turn the flange and waist, drill, countersink and tap through, part off long"
+uses = ["centre-dead", "saw"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -413,6 +406,7 @@ cut_diameter_mm = "{{cad.outer_dia_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Turned round on the head: face to length, cut the dish, countersink the rim end, chase the thread"
+uses = ["feelers", "centre-dead"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"

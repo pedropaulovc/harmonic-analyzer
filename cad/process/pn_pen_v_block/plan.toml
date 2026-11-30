@@ -76,8 +76,6 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.far_end_length_min_in:.3dot}}–{{cad.far_end_length_max_in:.3dot}} long (paper end P to the far end), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (bottom face B to the top), {{cad.body_back_depth_min_in:.3dot}}–{{cad.body_back_depth_max_in:.3dot}} deep (front face to back face)."],
-  ["To buy", "Setup 8: the #4-40 bottoming tap; Setup 9's bore clearing: the bench vise's aluminium soft jaws."],
-  ["Bought, not received", "Setups 2–8: the 1/2 in carbide end mill; Setup 8: the spring tap guide."],
 ]
 
 [cad]
@@ -238,7 +236,6 @@ tap_wrench_reach_max_mm = 197.10
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "chamfer"
 name = "1/4 in 90° carbide chamfer mill"
@@ -263,7 +260,6 @@ ref = "jig-drill-43"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "tap-4-40"
 name = "4-40 plug tap"
@@ -272,7 +268,6 @@ ref = "jig-tap-4-40-plug"
 id = "tap-4-40-bottoming"
 name = "4-40 bottoming tap"
 ref = "tap-4-40-bottoming"
-status = "to_order"
 [[tools]]
 id = "protractor"
 name = "Protractor"
@@ -295,7 +290,6 @@ ref = "air-chamfer-tool"
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-status = "to_order"
 
 [[tools]]
 id = "deburr"
@@ -315,6 +309,7 @@ ref = "combination-square-starrett-c11h-12"
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
+uses = ["files"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "From above, to scale: the 3/4 x 1-1/4 in brass bar in the saw's vise, the blade at the cut; one blank {{process.blank_x_in:.2f}}–{{process.blank_x_max_in:.2f}} in long off its end." }
@@ -351,6 +346,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Paper end P"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -396,6 +392,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Far end to the length"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -436,6 +433,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Back face and back neck step"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -482,6 +480,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Front face to the depth and front neck step"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -519,8 +518,12 @@ instruction = "Depth over {{cad.body_back_depth_max_in:.3dot}}: lower `G54` Z by
 instruction_detailed = "Depth over {{cad.body_back_depth_max_in:.3dot}}: with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.body_back_depth_in:.3dot}}))` lowers Z0 by the excess. Run pn-pen-v-block-04-front again and check again. Under {{cad.body_back_depth_min_in:.3dot}}: the blank is scrap."
 feed = "hand"
 
+# Owner ruling 2026-11-29 (#3870 failure actions): a step face short of
+# its band from P has metal left on it; the file's step pass is one Y pass
+# at a fixed X (cam.py _step) and its face passes start beside P, so X0
+# moved the shortfall toward the far end recuts only the step face.
 [[setups.operations]]
-instruction = "Front step or step face out of its band: scrap it and make another from Setup 1. pn-pen-v-block-04-front cuts both from the front face and P; running it again moves neither."
+instruction = "Step face from P under its band: metal is left on it: with the axes stopped, `G10 L20 P1 X(the DRO X − the shortfall)` moves X0 toward +X (the far end) by the shortfall; run pn-pen-v-block-04-front again (the face passes cut air, the step reaches further) and check again. The step face over, or the front step out: scrap it and make another from Setup 1 (the file cuts the step's depth from the front face: a re-run cannot change it)."
 feed = "hand"
 
 [[setups.operations]]
@@ -535,6 +538,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bottom face B, relief slot, V groove"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -716,12 +720,13 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Either break's leg out of {{cad.neck_edge_breaks_leg_min_in:.3dot}}–{{cad.neck_edge_breaks_leg_max_in:.3dot}}: do not re-cut; scrap it and make another from Setup 1."
+instruction = "Either break's leg out of {{cad.neck_edge_breaks_leg_min_in:.3dot}}–{{cad.neck_edge_breaks_leg_max_in:.3dot}}: do not re-cut (the same file faces the top and chamfers the bore: cut deeper, it moves them too); scrap it and make another from Setup 1."
 feed = "hand"
 
 [[setups]]
 machine_kind = "other"
 title = "Set-screw hole: drill and tap"
+uses = ["feelers", "square", "em-half"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -814,7 +819,7 @@ speed_kind = "other"
 tool = "tap-4-40-bottoming"
 drilling = "none"
 sizing = "other"
-instruction = "Bottoming tap (to buy) in the plug tap's thread, under the tap guide the same way, until the DRO Z, read with the point pushed fully home, reads its noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}): the thread is now full to the bore, where the set screw's cup must reach."
+instruction = "Bottoming tap in the plug tap's thread, under the tap guide the same way, until the DRO Z, read with the point pushed fully home, reads its noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}): the thread is now full to the bore, where the set screw's cup must reach."
 instruction_detailed = "Bottoming tap started by hand in the plug tap's thread, a drop of Tapmatic Gold; jog Z down until the guide's point is pushed fully home. Turn the wrench, a half turn back each turn; the spring follows the tap. To read, push the point fully home again: stop at the noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}); past {{process.tap_reach_max_mm:in.3dot}} the point reaches the bore's far wall."
 feed = "hand"
 
@@ -825,6 +830,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Clean the bore, deburr, inspect"
+uses = ["deburr", "soft-jaws", "files"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished block: the V along the bottom of the neck, the relief slot from the steps to the far end, the drilled pivot bore down from the top into the slot, the set-screw hole from the front face into the bore." }
@@ -869,7 +875,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Any of these out of band: scrap it and make another from Setup 1."
+instruction = "Any of these out of band: the holes are drilled where they are: scrap it and make another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]

@@ -16,8 +16,9 @@
 # under the rough top's edge against the moving jaw (the hole exits fall .14
 # from U, over the fixed jaw's side, clear of it): mill both ends to the
 # length with the cutter's side, spot and drill the nine #43 holes through
-# (pd-platen-guide-05-ends-drill), tap each by hand (pd-platen-guide-06-tap-1 to pd-platen-guide-14-tap-9); Setup 7 U down on the same stacks,
-# face the top to the height (pd-platen-guide-15-height); bench deburr and inspect; black oxide
+# (pd-platen-guide-05-ends-drill), tap each by hand (pd-platen-guide-06-tap-1 to pd-platen-guide-14-tap-9); Setup 7 U down on taller stacks
+# (7/8 + 1/2 + the set's 5/32 shim, 1 17/32 in: the last level clears the jaw
+# tops by the shop's floor), face the top to the height (pd-platen-guide-15-height); bench deburr and inspect; black oxide
 # + oil, in the shop with Brownells Oxpho-Blue (owner ruling 2026-11-28;
 # its supplies are to buy).
 # Why the holes come before the height: at the finished .29 the tap row
@@ -92,8 +93,6 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}} long (left end to right end), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (U, the underside, to the top), {{cad.rear_face_depth_min_in:.3dot}}–{{cad.rear_face_depth_max_in:.3dot}} deep (F, the front face, to R, the rear face)."],
-  ["To buy", "Setup 6: the #4-40 spiral-point tap; Setup 8: the air chamfer tool's steel inserts; Setup 9: #0 steel wool, alcohol and cotton swabs."],
-  ["Bought, not received", "Setups 2–7: the 1/2 in carbide end mill; Setup 6: the spring tap guide."],
 ]
 
 [cad]
@@ -165,6 +164,11 @@ depth_raw_max_mm = 11.4808
 # height for Setup 7 (cam.py checks both).
 rough_height_mm = 8.763
 top_skim_min_mm = 0.127
+# The least rough height Setup 3 lets go on (.331, under its .343-.347
+# band): the rail still faces to the height in Setup 7, and Setup 6's stack
+# under the top's edge still clears every tap's exit, by .005 (cam.py checks
+# it; at .326 the stack would touch).
+rough_height_min_mm = 8.4074
 # Facing: the 1/2 in carbide end mill (shop endmill-carbide-3fl-1-2) at shop
 # settings.em-half-carbide-1018-3439-face, measured stable on the PM-30MV
 # at up to 1.27 mm (.050) deep and 6.4 mm wide, 2420-2490 rpm in the cut
@@ -231,23 +235,30 @@ drill_feed_per_min_mm = 71.12
 # the front face, in the air beside the stack.
 tap_point_depth_mm = 13.97
 # Holding (shop workholding.vise-pm-6 and fixtures.parallels-lms-6745,
-# 1/8 in thick, 4 in long, 1/2-1 in by 1/16): the set's 1 in and 1/2 in
-# parallels stacked (1.5 in), one stack against each jaw in Setups 2-5 and
-# 7; in Setup 6 one stack only, against the moving jaw under the rough
-# top's edge.
+# 1/8 in thick, 4 in long, 1/2-1 in by 1/16, and the set's two shim pairs,
+# 9/64 and 5/32 in high): the 1 in and 1/2 in parallels stacked (1.5 in),
+# one stack against each jaw in Setups 2-5; in Setup 6 one stack only,
+# against the moving jaw under the rough top's edge.
 riser_height_mm = 38.1
 parallel_thickness_mm = 3.175
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
-# Grip: jaw height less the stacks (cam.py checks it). In Setup 7 the
-# finished top stands height_jaw_clear_mm (.020) over the jaw tops: the
-# last level clears them by at least jaw_clear_min_mm (cam.py checks it,
-# and every pd-platen-guide-15-height move against the jaws). A taller stack (the set's next,
-# 1 9/16 in) would leave under the 6 mm minimum grip in the jaws.
+# Grip: jaw height less the stacks (cam.py checks it).
 lying_grip_mm = 6.8453
-height_jaw_clear_mm = 0.5207
-jaw_clear_min_mm = 0.5
+# Setup 7: the 7/8 in and 1/2 in parallels and a 5/32 in shim stacked
+# against each jaw (1 17/32 in). On Setups 2-6's 1.5 in stacks the finished
+# top stood .0205 over the jaw tops, under the shop's jaw-clearance floor
+# (cad/config/shop-equipment cnc.toml cnc.jaw-clearance, 1.0 mm; #3607);
+# the owner (Pedro) asked 2026-11-29 for a hold or route that clears it.
+# The set steps 1/64: 1 33/64 in leaves 0.918 mm over the jaws; 1 35/64 in
+# grips 5.655 mm, under the shop's 6 mm least grip (common.toml
+# limits.vise_grip_min_mm). 1 17/32 in grips height_grip_mm (.238) and the
+# last level clears the jaw tops by height_jaw_clear_mm (.052); cam.py
+# checks both, and every pd-platen-guide-15-height move against the jaws.
+height_stack_mm = 38.89375
+height_grip_mm = 6.05155
+height_jaw_clear_mm = 1.31445
 # Setup 6: the hole exits' clearance to the stack under the rough top
 # (cam.py checks it: the tap's major diameter at the top of its height
 # band).
@@ -284,7 +295,6 @@ tap_wrench_reach_max_mm = 199.644
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -297,12 +307,10 @@ ref = "jig-drill-43"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "tap-4-40"
 name = "#4-40 spiral-point tap"
 ref = "tap-4-40-spiral-point"
-status = "to_order"
 [[tools]]
 id = "saw"
 name = "Evolution miter saw"
@@ -324,7 +332,6 @@ ref = "air-chamfer-tool"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
-status = "to_order"
 [[tools]]
 id = "feelers"
 name = "Feeler gauges"
@@ -338,9 +345,25 @@ id = "square"
 name = "12 in combination square"
 ref = "combination-square-starrett-c11h-12"
 
+[[tools]]
+id = "steel-wool"
+name = "#0 steel wool"
+ref = "steel-wool-0"
+
+[[tools]]
+id = "alcohol"
+name = "Denatured alcohol"
+ref = "denatured-alcohol"
+
+[[tools]]
+id = "swabs"
+name = "Cotton swabs"
+ref = "cotton-swabs"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
+uses = ["square"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "To scale, from above: the 3/8 x 1/2 in flat bar lying flat, one blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long off its end, the saw blade in its {{process.kerf_in:.3dot}} kerf, the rest of the 12 in piece in the saw's vise; the LEFT end marked." }
@@ -367,6 +390,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Underside"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -411,6 +435,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Top face to the rough height"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -445,12 +470,13 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over .347 or a patch left: wipe U and the stacks clean (a chip under it is the usual cause), then repeat this setup from its first op with the new middle reading (it sets Z0 again) and run pd-platen-guide-02-top again. Under .343: scrap it and make another from Setup 1 (Setup 6's stack clearance is set for .345)."
+instruction = "Over .347 or a patch left: wipe U and the stacks clean (a chip under it is the usual cause), then repeat this setup from its first op with the new middle reading (it sets Z0 again) and run pd-platen-guide-02-top again. Under .343, every reading at least {{process.rough_height_min_mm:in.3dot}}: go on (Setup 6's stack still clears the hole exits). A reading under {{process.rough_height_min_mm:in.3dot}}: no 1/8 in stack fits beside the hole exits in Setup 6: scrap it and make another from Setup 1."
 feed = "hand"
 
 [[setups]]
 machine_kind = "other"
 title = "Front face"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -485,6 +511,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Rear face to the depth"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -525,6 +552,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Ends to the length; drill and tap the nine holes"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -596,19 +624,19 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "File done, still clamped: the length, before tapping."
 instruction_detailed = "Edge finder (900 rpm, console) on the right end from the right: the work X DRO reads the length + .100."
-inspection = "Length {{cad.right_end_length_min_in:.3dot}}–{{cad.right_end_length_max_in:.3dot}}: the DRO {{process.length_dro_min_mm:in.3dot}}–{{process.length_dro_max_mm:in.3dot}}. Outside: measure again; still outside: scrap it and make another from Setup 1 (both ends and the holes are the program's from one X0)."
+inspection = "Length {{cad.right_end_length_min_in:.3dot}}–{{cad.right_end_length_max_in:.3dot}}: the DRO {{process.length_dro_min_mm:in.3dot}}–{{process.length_dro_max_mm:in.3dot}}. Over: run pd-platen-guide-05-ends-drill again from its start (set 2650) and Reset at its `M6 T2` stop: the end passes, at the same X, take off what the cutter's spring left; read it again. Under, or still over: scrap it and make another from Setup 1 (both ends and the holes are the program's from one X0)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_end_length_band_mm}}" }]
 feed = "hand"
 
 [[setups.operations]]
 instruction = "Still clamped: hole A1's station from the left end."
 instruction_detailed = "The #43 drill that cut the hole, out of its collet: mic its shank. Its shank in hole A1; the calipers from the left end over the shank, less half its miked Ø."
-inspection = "Hole A1 {{cad.tap_a1_station_min_in:.3dot}}–{{cad.tap_a1_station_max_in:.3dot}} from the left end. The other holes: the program's stations from the same X0, not gauged. Outside: measure again; still outside: scrap it and make another from Setup 1."
+inspection = "Hole A1 {{cad.tap_a1_station_min_in:.3dot}}–{{cad.tap_a1_station_max_in:.3dot}} from the left end. The other holes: the program's stations from the same X0, not gauged. Outside: the holes are out of position: scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.tap_a1_station_band_mm}}" }]
 feed = "hand"
 
 [[setups.operations]]
-instruction = "No #4-40 spiral-point tap in hand (it is to buy): unclamp, tag the rail AWAITING 4-40 TAP and stop here. When it comes: clamp as this setup, edge finder Y0 as before and X0 on the milled left end (`G10 L20 P1 X-.1000`), then go on."
+instruction = "No #4-40 spiral-point tap in hand: unclamp, tag the rail AWAITING 4-40 TAP and stop here. When it comes: clamp as this setup, edge finder Y0 as before and X0 on the milled left end (`G10 L20 P1 X-.1000`), then go on."
 feed = "hand"
 
 [[setups.operations]]
@@ -643,7 +671,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Jog Z up clear, back the tap out by hand and blow the hole out."
-inspection = "A #4-40 screw runs through the thread by hand. Binds: run the tap through again under the tap guide; still binds: scrap it and make another from Setup 1."
+inspection = "A #4-40 screw runs through the thread by hand. Binds: run the tap through again under the tap guide; still binds, the thread is torn: scrap it and make another from Setup 1."
 gauge_checks = "other"
 feed = "hand"
 
@@ -658,14 +686,15 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Top face to the height"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The 1 in and the 1/2 in parallels of the set stacked against each jaw (1.5 in), as in Setups 2-5. The rail lying on them, U down, gripped on F and R: R against the FIXED jaw, the LEFT end still to the left, centred. Tap it down onto both stacks along its length while closing the vise; the lower {{process.lying_grip_mm:in.3dot}} of the rail is in the jaws, and the finished top stands only {{process.height_jaw_clear_mm:in.4dot}} above the jaw tops."
+holding = "The set's 7/8 in and 1/2 in parallels and one of its 5/32 in shims stacked against each jaw (1 17/32 in: on Setups 2-6's 1.5 in stacks the cut passes too close over the jaw tops). The rail lying on them, U down, gripped on F and R: R against the FIXED jaw, the LEFT end still to the left, centred. Tap it down onto both stacks along its length while closing the vise; the lower {{process.height_grip_mm:in.3dot}} of the rail is in the jaws, the finished top {{process.height_jaw_clear_mm:in.3dot}} above the jaw tops."
 datum = "Program pd-platen-guide-15-height. `G54`: X0 the milled LEFT end, Y0 the fixed jaw's face (R), Z0 the stacks' top (U), set from the miked height."
-diagram = { file = "diagrams/height.svg", alt = "To scale, across the jaws and from above: the rail U down on the stacks, gripped on F and R; the 1/2 in end mill on pd-platen-guide-15-height's pass along the rail at its last level, Z {{process.height_target_mm:in.4dot}}, its end {{process.height_jaw_clear_mm:in.4dot}} over both jaw tops and reaching past both jaw faces, drawn true with a detail at the fixed jaw." }
-envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.depth_target_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.rough_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.height_target_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.depth_target_mm}}", along_jaws_mm = "{{process.length_target_mm}}", part_height_mm = "{{process.rough_height_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
+diagram = { file = "diagrams/height.svg", alt = "To scale, across the jaws and from above: the rail U down on the 1 17/32 in stacks, gripped on F and R; the 1/2 in end mill on pd-platen-guide-15-height's pass along the rail at its last level, Z {{process.height_target_mm:in.4dot}}, its end {{process.height_jaw_clear_mm:in.3dot}} over both jaw tops and reaching past both jaw faces, drawn true with a detail at the fixed jaw." }
+envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.depth_target_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.height_stack_mm}}", "{{process.rough_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.height_stack_mm}}", "{{process.height_target_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.depth_target_mm}}", along_jaws_mm = "{{process.length_target_mm}}", part_height_mm = "{{process.rough_height_mm}}", parallel_height_mm = "{{process.height_stack_mm}}", overhang_mm = ["{{process.vise_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.length_target_mm}}"], clamp_mm = ["{{process.vise_overhang_mm}}", "{{process.vise_clamp_end_mm}}"], section_mm = { y = "{{process.depth_target_mm}}", z = "{{process.height_target_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
@@ -691,7 +720,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Do not run this file: its last level passes {{process.height_jaw_clear_mm:in.4dot}} over the jaw tops, under the shop's .039 floor; unclamp, tag the rail AWAITING HEIGHT and note it in the logbook. Run pd-platen-guide-15-height (`M6 T1`; 2450, display near 2485): face the top down from the rough {{process.rough_height_mm:in.3dot}} to Z {{process.height_target_mm:in.4dot}} in equal levels no deeper than {{process.height_step_max_mm:in.3dot}}. Unclamp; mic the height."
+instruction = "Run pd-platen-guide-15-height (`M6 T1`; 2450, display near 2485): face the top down from the rough {{process.rough_height_mm:in.3dot}} to Z {{process.height_target_mm:in.4dot}} in equal levels no deeper than {{process.height_step_max_mm:in.3dot}}. Unclamp; mic the height."
 settings = "em-half-carbide-1018-3439-face"
 inspection = "Height {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}}, U to the top, miked at both ends and the middle."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.top_face_height_band_mm}}" }]
@@ -706,6 +735,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr and inspect"
+uses = ["air-chamfer-steel"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished rail, front face toward the viewer: the nine taps A1-A9 at their stations from the left end and their height from the underside; the edges broken." }
@@ -735,13 +765,14 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Hole A1's height from U: a #4-40 screw run into it from R; the calipers from U over the screw's thread, less half the screw's miked thread diameter."
-inspection = "{{cad.tap_a1_height_min_in:.3dot}}–{{cad.tap_a1_height_max_in:.3dot}} from U. The other holes: the program's Y from the same Y0, not gauged. Outside: measure again; still outside: scrap it and make another from Setup 1."
+inspection = "{{cad.tap_a1_height_min_in:.3dot}}–{{cad.tap_a1_height_max_in:.3dot}} from U. The other holes: the program's Y from the same Y0, not gauged. Outside: the holes are out of position: scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.tap_a1_height_band_mm}}" }]
 feed = "hand"
 
 [[setups]]
 machine_kind = "other"
 title = "Black oxide + oil: blacken with Oxpho-Blue"
+uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/finish.svg", alt = "The finished rail, every face, both ends and the nine taps swabbed with the Oxpho-Blue, then sealed with oil." }

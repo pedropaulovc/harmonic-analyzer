@@ -66,8 +66,6 @@ standing = true
 title = "This job"
 rows = [
   ["O.D.", "The O.D. is left as supplied: the ground rod's own surface is the drawing's Ra 63 cam contact, so hold it only in the brass split bush and never cut, file or stone it."],
-  ["To buy", "Setups 2–5: the AR's TCMT-21.51 HFP inserts; Setups 4 and 5: the ball turner (LMS 2569); Setup 6: the bench vise's aluminium soft jaws."],
-  ["Bought, not received", "Setups 4 and 5: the radius gauges (Haas 09-0241)."],
 ]
 
 [cad]
@@ -123,20 +121,17 @@ ref = "saw-evolution-14"
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcmt-hfp"
-status = "to_order"
 
 [[tools]]
 id = "ball"
 name = "Ball turner (LittleMachineShop 2569)"
 ref = "ball-radius-turner-lms-2569"
-status = "to_order"
 description = "Ball and radius turning tool, small: a bit on an inner frame swung by hand about a vertical pivot; it sweeps the convex R.12 crown"
 
 [[tools]]
 id = "radius"
 name = "Radius gauges"
 ref = "radius-gauges"
-status = "not_received"
 
 [[tools]]
 id = "centre-drill"
@@ -157,7 +152,6 @@ ref = "junior-hacksaw"
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-status = "to_order"
 
 [[tools]]
 id = "file"
@@ -283,6 +277,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Trial offcut: set the ball turner's radius"
+uses = ["dead-centre", "radius"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -345,6 +340,7 @@ instruction = "Light at the leaf's ends (crown too round): reset the bit (Op 120
 [[setups]]
 machine_kind = "lathe"
 title = "End B: face to length, form the crown"
+uses = ["radius"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -423,6 +419,7 @@ instruction = "Repeat Ops 190–290 on the second blank."
 [[setups]]
 machine_kind = "other"
 title = "Bench: break the edge, check, oil"
+uses = ["soft-jaws"]
 machine = "Bench"
 holding = "Bench vise with aluminium soft jaws closed lightly on the split bush, the pin in the bush, the end being filed just clear of the bush's face."
 indexing = "none"

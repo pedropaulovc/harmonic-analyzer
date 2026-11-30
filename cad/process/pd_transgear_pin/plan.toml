@@ -97,9 +97,6 @@ standing = true
 title = "This job"
 rows = [
   ["Made first", "One pin, fitted to the reamed MHA-PD-18 arm and to MHA-PD-10, MHA-PD-24 and MHA-PD-25: make and ream them first."],
-  ["To buy", "Setup 1: the .126 and .127 pin gauges and the sharp-nose HSS tool (LMS 1965); Setups 1–4: the AR's TCMT-21.51 HFP inserts."],
-  ["Bought, not received", "Setup 2: the .1260 reamer; Setups 3 and 4: the radius gauges (Haas 09-0241)."],
-  ["To make", "Setup 1: the .020 grooving tool (shop-made)."],
 ]
 
 [cad]
@@ -209,7 +206,6 @@ head_turn_end_z_mm = -58.166
 id = "pins"
 name = "Pin gauge set, the .126 and .127 pins"
 ref = "pin-gauges"
-status = "to_order"
 
 [[tools]]
 id = "saw"
@@ -225,7 +221,6 @@ ref = "feeler-gauges"
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcmt-hfp"
-status = "to_order"
 
 [[tools]]
 id = "centre-drill"
@@ -241,13 +236,11 @@ ref = "dead-centre-mt3"
 id = "sharp"
 name = "Sharp-nose turning tool, nose R.004 max"
 ref = "lathe-tool-sharp-nose"
-status = "to_order"
 
 [[tools]]
 id = "groove"
 name = "Grooving tool, .020 wide"
 ref = "grooving-tool-020"
-status = "to_make"
 
 [[tools]]
 id = "blade"
@@ -263,7 +256,6 @@ ref = "jig-files"
 id = "radius"
 name = "Haas Tooling 09-0241 radius gauges"
 ref = "radius-gauges"
-status = "not_received"
 
 [[tools]]
 id = "drill-31"
@@ -274,7 +266,6 @@ ref = "drill-31"
 id = "reamer"
 name = ".1260 chucking reamer"
 ref = "reamer-1260"
-status = "not_received"
 
 [[tools]]
 id = "hacksaw"
@@ -284,6 +275,7 @@ ref = "junior-hacksaw"
 [[setups]]
 machine_kind = "lathe"
 title = "Bar: tip end out on the centre; turn, groove, part off"
+uses = ["dead-centre", "saw", "pins"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -305,7 +297,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The .126 pin does not enter the MHA-PD-18 pin bore, or the .127 pin does: the bore is outside the bond's clearance. Make no pin for that arm: note the readings in the logbook and send the arm back to its own traveler's pin-bore check."
+instruction = "The .126 pin does not enter the MHA-PD-18 pin bore (the bore is tight): the arm face A up in the bench vise, run the .1260 reamer through the bore by hand, a tap wrench on its shank, clockwise only, a drop of cutting oil, led by the bore; blow it out and try both pins again. The .127 pin enters (the bore is oversize): that arm is scrap; turn no pin until its own traveler has made another."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -478,6 +470,7 @@ cut_diameter_mm = "{{cad.step_head_dia_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Split bush: face, drill, ream, slit"
+uses = ["saw"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"

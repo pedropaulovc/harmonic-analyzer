@@ -23,12 +23,6 @@ turning_material = "steel_1018"
 
 standing = true
 
-[[notes]]
-title = "This job"
-rows = [
-  ["To buy", "Setups 2 and 3: the AR's TCMT-21.51 HFP inserts."],
-]
-
 [cad]
 file = "../../out/features/dt_pinion_handle/features.toml"
 adapter = "turned_bush"
@@ -59,7 +53,6 @@ ref = "saw-evolution-14"
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcmt-hfp"
-status = "to_order"
 
 [[tools]]
 id = "file"

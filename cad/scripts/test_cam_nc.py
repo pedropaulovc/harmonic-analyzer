@@ -1087,9 +1087,8 @@ def test_verify_applies_the_shop_floor_and_reads_the_known_list(tmp_path):
         cam_nc.verify(lowered, tmp_path, known={})
 
 
-def test_the_known_jaw_clearance_list_names_its_issue():
-    assert cam_nc.KNOWN_JAW_CLEARANCE_VIOLATIONS.keys() == {"pd-platen-guide-15-height.nc"}
-    assert all("#3607" in why for why in cam_nc.KNOWN_JAW_CLEARANCE_VIOLATIONS.values())
+def test_no_posted_file_is_known_under_the_jaw_floor():
+    assert cam_nc.KNOWN_JAW_CLEARANCE_VIOLATIONS == {}
 
 
 def test_cnc_toml_alone_of_the_inventory_is_a_cam_input():

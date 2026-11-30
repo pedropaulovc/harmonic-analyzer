@@ -73,7 +73,6 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.right_face_width_min_in:.3dot}}–{{cad.right_face_width_max_in:.3dot}} wide (L, the left face, to the right face), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (B, the bottom end with the tap, to T, the top end), {{cad.back_face_depth_min_in:.3dot}}–{{cad.back_face_depth_max_in:.3dot}} deep (back face to front face)."],
   ["Coolant", "Brass: no coolant on the end mills."],
-  ["Bought, not received", "Setups 2–7: the 1/2 in carbide end mill; Setup 8: the spring tap guide."],
 ]
 
 [cad]
@@ -237,7 +236,6 @@ tap_wrench_reach_max_mm = 182.11
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "em-eighth"
 name = "1/8 in carbide end mill"
@@ -254,7 +252,6 @@ ref = "jig-drill-43"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "tap-4-40"
 name = "4-40 plug tap"
@@ -291,6 +288,7 @@ ref = "feeler-gauges"
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
+uses = ["files"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "From above, to scale: the 3/8 × 1-1/4 in brass bar, its long end in the saw's vise, the blade in its .125 kerf; one blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long off its end." }
@@ -320,6 +318,7 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "Top end T"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -354,6 +353,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Bottom end B to the height"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -393,6 +393,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Left face L"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -427,6 +428,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Right face to the width"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -461,6 +463,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Back face"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -495,6 +498,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Front face to the depth; the window"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -551,6 +555,9 @@ milling_cuts = [
   { name = "window rough", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.window_cutter_dia_mm}}", axial_doc_mm = "{{process.window_step_mm}}", radial_woc_mm = "{{process.window_cutter_dia_mm}}", traverse_mm = [0, "{{cad.right_face_width_mm}}"] },
 ]
 
+# Owner ruling 2026-11-29 (#3870 failure actions): a window short of its
+# band, or a rail long, has metal left on a wall: filed back inside the
+# drawing (the brass files cleanly); a window over or a rail short has none.
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-eighth"
@@ -558,7 +565,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Same file, no stop. Window finish: walls and corners to size, clockwise, at the slot's levels, taking the {{process.window_finish_stock_mm:in.3dot}} left on the walls and in the corners. Each corner turns on a small arc, so the corners come out round at R.0655 (the cutter's radius plus that stock; the drawing's R.065 allows .060–.070). Then lift the slug out from between the stacks, unclamp, blow the chips out and inspect the window."
 settings = "pn-em-eighth-c360"
-inspection = "Window width {{cad.window_width_min_in:.3dot}}–{{cad.window_width_max_in:.3dot}} and height {{cad.window_height_min_in:.3dot}}–{{cad.window_height_max_in:.3dot}}, the calipers' inside jaws, on both faces. The left rail (L to the window) {{cad.window_left_wall_min_in:.3dot}}–{{cad.window_left_wall_max_in:.3dot}} and the bottom rail (B to the window) {{cad.window_bottom_wall_min_in:.3dot}}–{{cad.window_bottom_wall_max_in:.3dot}}, the calipers' outside jaws across each rail. Outside any: scrap it and make another from Setup 1."
+inspection = "Window width {{cad.window_width_min_in:.3dot}}–{{cad.window_width_max_in:.3dot}} and height {{cad.window_height_min_in:.3dot}}–{{cad.window_height_max_in:.3dot}}, the calipers' inside jaws, on both faces. The left rail (L to the window) {{cad.window_left_wall_min_in:.3dot}}–{{cad.window_left_wall_max_in:.3dot}} and the bottom rail (B to the window) {{cad.window_bottom_wall_min_in:.3dot}}–{{cad.window_bottom_wall_max_in:.3dot}}, the calipers' outside jaws across each rail. Width or height under, or a rail over: file a wall back, straight and square to both faces with a smooth file, the corners' radius left (the wall beside a rail that is over; else the one across from the rail), and measure again. Width or height over, or a rail under: the metal is gone: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.window_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.window_height_band_mm}}" },
@@ -572,6 +579,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Bottom end: drill and tap the thumb-screw hole"
+uses = ["feelers", "square"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -619,7 +627,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "Still clamped: mic the #43 drill's shank and stand it shank-down in the hole. The calipers' outside jaws from L over the shank, less half the shank's Ø: the hole from L. The same from BK (it stands above the fixed jaw) over the shank: the hole from BK."
 feed = "hand"
-inspection = "Hole from L {{cad.thumb_screw_tap_station_min_in:.3dot}}–{{cad.thumb_screw_tap_station_max_in:.3dot}}; from BK {{cad.thumb_screw_tap_depth_station_min_in:.3dot}}–{{cad.thumb_screw_tap_depth_station_max_in:.3dot}} (with the depth inside its band this keeps the thread's wall to each face at least {{process.tap_wall_min_mm:in.3dot}}, the drawing's WALL MIN). Outside either: scrap it and make another from Setup 1."
+inspection = "Hole from L {{cad.thumb_screw_tap_station_min_in:.3dot}}–{{cad.thumb_screw_tap_station_max_in:.3dot}}; from BK {{cad.thumb_screw_tap_depth_station_min_in:.3dot}}–{{cad.thumb_screw_tap_depth_station_max_in:.3dot}} (with the depth inside its band this keeps the thread's wall to each face at least {{process.tap_wall_min_mm:in.3dot}}, the drawing's WALL MIN). Outside either: the hole is drilled off its place: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.thumb_screw_tap_station_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.thumb_screw_tap_depth_station_band_mm}}" },
@@ -662,6 +670,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr, inspect"
+uses = ["deburr", "files"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished frame: the window, its four rails and the tapped hole in the bottom end B breaking into the window." }

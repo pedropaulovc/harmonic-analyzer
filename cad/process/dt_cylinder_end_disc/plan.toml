@@ -37,12 +37,6 @@ turning_material = "brass"
 
 standing = true
 
-[[notes]]
-title = "This job"
-rows = [
-  ["To buy", "Setups 2 and 3: the AR's TCGT-21.51 HAL inserts; Setup 3: the mandrel's 3/8-16 x 1-1/2 in fully threaded hex bolt, its nut and two 3/8 x 1-1/2 in OD fender washers (none on record); Setup 4: the .377 and .381 pin gauges."],
-]
-
 [cad]
 file = "../../out/features/dt_cylinder_end_disc/features.toml"
 adapter = "turned_bush"
@@ -68,6 +62,19 @@ blank_swing_mm = 67.49
 bolt_dia_mm = 9.525
 mandrel_stickout_mm = 21.0
 bolt_root_mm = 7.5
+# Setup 2, a jaw in the AR tool's way at Ø2.20 too (the jaws' step depth is
+# not on record): nothing goes behind the blank (a loose spacer would spin).
+# The blank is brought out off the jaw steps until its out face stands
+# face_proud_in proud of the jaw fronts (the calipers' depth rod), gripped
+# on its four sawn edges over the flat's .125 less that, face_grip_in, on
+# the jaws' faces (each at least .125 + p long, p the jaw front's stand
+# beyond the out face on the steps); trued to the dead centre and with the
+# DTI on the out face, the jaws tightened. The light facing skims and the V
+# drill push it toward the steps: at worst it seats back on them, the face
+# already done, the hole's place free on the disc (Setup 3 turns the O.D.
+# round it).
+face_proud_in = 0.02
+face_grip_in = 0.105
 
 [[tools]]
 id = "saw"
@@ -78,7 +85,6 @@ ref = "saw-evolution-14"
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
-status = "to_order"
 
 [[tools]]
 id = "dead-centre"
@@ -100,11 +106,21 @@ ref = "drill-v"
 id = "file"
 name = "Smooth file"
 ref = "jig-files"
+
+[[tools]]
+id = "dti"
+name = "Lever indicator on the magnetic base"
+ref = "dti"
+
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges .377 and .381"
 ref = "pin-gauges"
-status = "to_order"
+
+[[tools]]
+id = "mandrel-bolt"
+name = "Mandrel bolt set: 3/8-16 x 1-1/2 in fully threaded hex bolt, its nut and two 3/8 x 1-1/2 in OD fender washers"
+ref = "mandrel-bolt-set-3-8-16"
 
 [[setups]]
 machine_kind = "other"
@@ -142,17 +158,28 @@ feed = "hand"
 [[setups]]
 machine_kind = "lathe"
 title = "4-jaw: face to thickness, drill V"
+uses = ["dead-centre", "dti"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "6 in 4-jaw on the blank's four sawn edges, seated flat on the jaw steps, jaws snug only. The MT3 dead centre in the tailstock: run its point into the centre-punch mark, then tighten the jaws in turn, a pair at a time, keeping the point seated in the mark; withdraw the tailstock."
 datum = "The face against the jaw steps; the out face is faced to the thickness from it."
-diagram = { file = "diagrams/block.svg", alt = "Op 50, to scale: a section through the 4-jaw, the sawn blank's back face on the jaw steps; the AR tool faces the out face from the centre out to Ø2.25 (the dead centre that seated the punch mark withdrawn)." }
+diagram = { file = "diagrams/block.svg", alt = "Op 70, to scale: a section through the 4-jaw, the sawn blank's back face on the jaw steps; the AR tool faces the out face from the centre out to Ø2.25 (the dead centre that seated the punch mark withdrawn)." }
 lathe_hold = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle off: set the AR tool's tip on the out face at Ø2.25 and turn the chuck a full turn by hand. No jaw may touch the tool or its holder (the jaws' step depth is not on record). A jaw in the way: try Ø2.20, just over the finished Ø2.18; a jaw in the way there too: do not face; note the jaw's reach in the logbook and work the holding out from the drawing before going on."
+instruction = "Spindle off: set the AR tool's tip on the out face at Ø2.25 and turn the chuck a full turn by hand. No jaw may touch the tool or its holder (the jaws' step depth is not on record). A jaw in the way: try Ø2.20, just over the finished Ø2.18."
+feed = "hand"
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "A jaw in the way at Ø2.20 too: loosen the jaws and bring the blank out off the jaw steps until its out face stands {{process.face_proud_in:.2dot}} proud of every jaw front (the calipers' depth rod, the beam on the jaw front), the jaws on its four sawn edges {{process.face_grip_in:.3dot}} deep. Nothing goes behind it. The dead centre back in the punch mark; snug the jaws."
+feed = "hand"
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "The DTI on its magnetic base on the carriage, its tip on the out face at Ø2.1: turn the chuck by hand and tap the blank with a soft hammer until it reads within .001; tighten the jaws a pair at a time and read again. Withdraw the tailstock. The tool's tip at Ø2.25, turn the chuck a full turn by hand: nothing touches."
 feed = "hand"
 
 [[setups.operations]]
@@ -184,7 +211,7 @@ tool = "drill-v"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
 instruction = "Drill V through from the tailstock, dry, feeding gently as the point breaks through (brass grabs): the hole is the mandrel's in Setup 3."
-diagram = { file = "diagrams/block-drill.svg", alt = "Op 70, to scale: the V drill through the blank from the tailstock, its point breaking through the back face clear of the jaw steps." }
+diagram = { file = "diagrams/block-drill.svg", alt = "Op 90, to scale: the V drill through the blank from the tailstock, its point breaking through the back face clear of the jaw steps." }
 settings = "lathe-drill-v-c360"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
 hole_depth_mm = 6.0
@@ -193,12 +220,13 @@ peck = "none"
 [[setups]]
 machine_kind = "lathe"
 title = "Bolt mandrel: turn the outside"
+uses = ["mandrel-bolt"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "On the 3/8-16 x 1-1/2 in fully threaded bolt, head outboard: head, fender washer, the blank (its V hole on the bolt), fender washer, nut, the nut tight. The bolt's threaded end in the 3-jaw up to the nut, the jaws on the threads."
 datum = "The disc's faces between the washers; only the outside is cut."
-diagram = { file = "diagrams/mandrel.svg", alt = "Op 80, to scale: the blank on the 3/8-16 bolt between fender washers, head outboard, the nut toward the chuck, the bolt's threads in the 3-jaw; the AR tool turns the outside to Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}." }
+diagram = { file = "diagrams/mandrel.svg", alt = "Op 100, to scale: the blank on the 3/8-16 bolt between fender washers, head outboard, the nut toward the chuck, the bolt's threads in the 3-jaw; the AR tool turns the outside to Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bolt_dia_mm}}", stock_diameter_mm = "{{process.blank_swing_mm}}", stickout_mm = "{{process.mandrel_stickout_mm}}", minimum_diameter_mm = "{{process.bolt_root_mm}}", support = "none" }
 
 [[setups.operations]]

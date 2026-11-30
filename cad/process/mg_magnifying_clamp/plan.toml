@@ -60,9 +60,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.block_height_min_in:.3dot}}–{{cad.block_height_max_in:.3dot}} long."],
-  ["Finish", "Brass black, the last setup, once the Brass Black is bought: machined now, blackened later; until then the clamp is tagged AWAITING BRASS BLACK."],
-  ["To buy", "Setup 3: the pin gauges; Setup 6: Birchwood Casey Brass Black, Cleaner-Degreaser and Barricade oil."],
-  ["Bought, not received", "Setups 2 and 4: the spring tap guide; Setups 2–4: the 1/2 in carbide end mill."],
+  ["Finish", "Brass black, the last setup, once the Brass Black is in hand: machined now, blackened later; until then the clamp is tagged AWAITING BRASS BLACK."],
 ]
 
 [cad]
@@ -176,7 +174,6 @@ tap_guide_point_dia_mm = 4.7625
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -193,7 +190,6 @@ ref = "jig-drill-f"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "tap-4-40"
 name = "4-40 plug tap"
@@ -206,12 +202,6 @@ ref = "saw-evolution-14"
 id = "files"
 name = "Files"
 ref = "jig-files"
-[[tools]]
-id = "pin-gauges"
-name = "Pin gauges (Class ZZ set)"
-ref = "pin-gauges"
-status = "to_order"
-
 [[tools]]
 id = "deburr"
 name = "Deburring set"
@@ -231,12 +221,21 @@ ref = "sanding-roll-220"
 id = "oil"
 name = "Barricade oil"
 ref = "barricade-birchwood-casey"
-status = "to_order"
 
 [[tools]]
 id = "square"
 name = "Combination square"
 ref = "combination-square-starrett-c11h-12"
+
+[[tools]]
+id = "brass-black"
+name = "Birchwood Casey Brass Black"
+ref = "brass-black-birchwood-casey"
+
+[[tools]]
+id = "cleaner-degreaser"
+name = "Birchwood Casey Cleaner-Degreaser"
+ref = "cleaner-degreaser-birchwood-casey"
 
 [[setups]]
 machine_kind = "other"
@@ -268,6 +267,7 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "Bottom end: face, drill and tap the rod hole"
+uses = ["feelers", "square"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -333,7 +333,7 @@ instruction = "The 4-40 tap goes in the T-handle tap wrench with the centre hole
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Stop check before the first tap file: measure the 4-40 tap in the T-handle wrench from its point to the wrench's centre hole (calipers, or the combination square's 12 in blade). It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, this clamp, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: stop; do not tap on this setup."
+instruction = "Stop check before the first tap file: measure the 4-40 tap in the T-handle wrench from its point to the wrench's centre hole (calipers, or the combination square's 12 in blade). It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, this clamp, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: do not tap on this setup; fit a shorter tap or the other T-handle wrench and measure again."
 feed = "hand"
 
 [[setups.operations]]
@@ -365,6 +365,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Cross bore through the corners"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -376,7 +377,7 @@ vise_hold = "other"
 beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.block_height_mm}}"], seat = "gripped full length in the vise jaws, the bottom end on the parallels' edges", seat_mm = [0, "{{cad.block_height_mm}}"] }
 
 [[setups.operations]]
-instruction = "Bore gauges, before the setup: mic the F drill's shank, .2570–.2575 makes it the GO; mic the G drill's shank, .2600–.2610 makes it the NO-GO (each sits inside the band, as fixed gauges do; no pin gauges are owned). F under .2570: no GO; write BORE MIN NOT GAUGED on a tag on the clamp now, and gauge with the NO-GO only."
+instruction = "Bore gauges, before the setup: mic the F drill's shank, .2570–.2575 makes it the GO; mic the G drill's shank, .2600–.2610 makes it the NO-GO (each sits inside the band, as fixed gauges do). F under .2570: no GO; write BORE MIN NOT GAUGED on a tag on the clamp now, and gauge with the NO-GO only."
 feed = "hand"
 
 [[setups.operations]]
@@ -430,6 +431,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Top end: face to length, drill and tap the thumb hole"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -520,6 +522,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr, inspect"
+uses = ["deburr"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished clamp: length end to end, the cross bore's height from the bottom end and its offset from a flat parallel to it, the two tapped holes on the axis." }
@@ -547,7 +550,8 @@ feed = "hand"
 
 [[setups]]
 machine_kind = "other"
-title = "Blacken (once the Brass Black is bought)"
+title = "Blacken (once the Brass Black is in hand)"
+uses = ["sanding-roll", "oil", "brass-black", "cleaner-degreaser"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/surfaces.svg", alt = "The finished clamp, every surface to be blackened: both ends, the six flats, the cross bore and the two tapped holes." }
@@ -556,7 +560,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand: all to buy, none on record. Until then the clamp stays bare, tagged AWAITING BRASS BLACK."
+instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand. Until then the clamp stays bare, tagged AWAITING BRASS BLACK."
 feed = "hand"
 
 [[setups.operations]]
@@ -584,5 +588,8 @@ instruction = "Wipe on Barricade oil; leave it overnight, then wipe off the exce
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Fits after blackening: a 4-40 screw runs into each tapped hole by hand; if the MHA-MG-03 lever is at hand, its 1/4 in body still slides through the bore. Tight: wipe the hole out with the Cleaner-Degreaser and try again; still tight, do not re-tap or ream: the clamp is scrap; note it in the logbook and make another."
+# Tight after blackening (owner 2026-11-29, soften scrap): the coat is thin;
+# the same tap or the F drill run through by hand clears it inside the
+# drawing's thread and bore band, and the bare metal is blackened again.
+instruction = "Fits after blackening: a 4-40 screw runs into each tapped hole by hand; if the MHA-MG-03 lever is at hand, its 1/4 in body still slides through the bore. Tight: run the 4-40 tap through that hole again by hand in its wrench, Tapmatic Gold (the blind rod hole only until the tap stops), or turn the F drill through the bore by hand; degrease it, swab Brass Black into it, rinse, oil it and try again. Still tight: the clamp is scrap."
 feed = "hand"

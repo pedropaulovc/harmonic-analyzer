@@ -22,12 +22,24 @@ import _gcode
 import _process_plans
 import cam_nc
 import export_features
+import stock_bom
 
 STEM = "pd_transgear_disc_hub"
 PLAN = tomllib.loads(_process_plans.plan_path(STEM).read_text(encoding="utf-8"))
 SHOP = _process_plans.load_shop()
 RECIPE = _cam_programs.load_recipe(STEM)
 FEATURES = export_features.requirement_manifest(STEM)
+
+
+def _statuses() -> dict[str, str]:
+    """Inventory key -> status of each item the plan's setups use, as the
+    sheet's availability rows (prechips) and the stock list read them."""
+    return stock_bom.plan_availability(
+        PLAN,
+        _process_plans.load_shop(),
+        stock_bom._shop_equipment.load(),
+        stock_bom.load_stock(),
+    )
 
 
 def _context(plan: dict = PLAN, shop: dict = SHOP) -> dict:
@@ -99,14 +111,11 @@ def test_the_plan_is_an_enrolled_traveler_and_cam_stem() -> None:
     assert STEM in _process_plans.enrolled_stems()
     assert STEM in _cam_programs.CAM_STEMS
     tools = {t["id"] for t in PLAN["tools"]}
-    to_order = {t["id"] for t in PLAN["tools"] if t.get("status") == "to_order"}
-    assert {
-        "sharp",
-        "reamer-0615",
-        "zz-3135",
-    } <= to_order
+    by_id = {t["id"]: t for t in PLAN["tools"]}
+    to_order = {key for key, status in _statuses().items() if status == "to_order"}
+    assert {by_id[i]["ref"] for i in ("sharp", "reamer-0615", "zz-3135")} <= to_order
     # #3739: the 1/16 end mill is the owned Kyocera 1800.0625.200 (on_hand).
-    assert "endmill" not in to_order
+    assert by_id["endmill"]["ref"] not in to_order
     endmill = next(t for t in PLAN["tools"] if t["id"] == "endmill")
     assert endmill["ref"] == "endmill-kyocera-1800-1-16"
     assert "(" not in endmill["name"] and ")" not in endmill["name"]
@@ -152,11 +161,11 @@ def test_the_bore_is_hand_reamed_with_the_owned_adjustable_set() -> None:
         {"gauge": "zz-pins-3135-3140", "band_mm": "{{cad.bore_dia_band_mm}}"}
     ]
     # The first op of the setup holds the bore until both pins are in hand;
-    # the GO pin's lead time (to order) is This job's, read before Setup 1.
+    # the GO pin is to buy, so This job's derived "To buy" row names it
+    # under Setup 2, read before Setup 1.
     first = ops[0]["instruction"]
     assert ".3135 plus GO pin" in first and ".314 minus NO-GO" in first
-    (this_job,) = [n for n in PLAN["notes"] if n["title"] == "This job"]
-    assert any(".3135 plus GO pin" in text for label, text in this_job["rows"] if label == "Pins to buy")
+    assert _statuses()["zz-pins-3135-3140"] == "to_order"
     assert "the bore cannot be accepted" in first
     # Codjiflo #3592 r2: a NO-GO entering at the first .3135 pass has no
     # earlier setting to fall back to; the remedy backs off by a stated step.

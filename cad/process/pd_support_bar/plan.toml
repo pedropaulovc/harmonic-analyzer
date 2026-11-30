@@ -87,8 +87,6 @@ rows = [
   ["Finished", "{{cad.far_end_length_min_in:.1f}}–{{cad.far_end_length_max_in:.1f}} long (END A to the far end), {{cad.bottom_face_height_min_in:.3dot}}–{{cad.bottom_face_height_max_in:.3dot}} high (top face to bottom face), {{cad.back_face_depth_min_in:.3dot}}–{{cad.back_face_depth_max_in:.3dot}} thick (the bar's 3/8 as supplied)."],
   ["Slide faces", "Two slide faces, {{cad.front_face_finish_ra_uin:d}} µin Ra: the top face T, milled here, and the front face F, the bar's cold-finished skin, never cut: keep F off chips and grit."],
   ["Not made here", "The 2X #4-40 UNC tapped holes (the drawing: spotted through MHA-PD-14 at assembly)."],
-  ["To buy", "Setup 1: the 3/8 x 1 in bar; Setups 3–6: the pin-gauge set; Setup 6: the air chamfer tool's steel inserts."],
-  ["Bought, not received", "Setups 2 and 3: the 1/2 in carbide end mill; Setup 5: the spring tap guide."],
 ]
 
 [cad]
@@ -316,7 +314,6 @@ tap_wrench_reach_max_mm = 199.898
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -349,7 +346,6 @@ ref = "endmill-carbide-3fl-1-8"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "tap-8-32"
 name = "8-32 plug tap"
@@ -370,7 +366,6 @@ ref = "deburring-set"
 id = "pin-gauges"
 name = "Pin gauges .011-.500"
 ref = "pin-gauges"
-status = "to_order"
 
 [[tools]]
 id = "air-chamfer"
@@ -380,7 +375,6 @@ ref = "air-chamfer-tool"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
-status = "to_order"
 [[tools]]
 id = "feelers"
 name = "Feeler gauges"
@@ -389,10 +383,15 @@ ref = "feeler-gauges"
 id = "square"
 name = "12 in combination square"
 ref = "combination-square-starrett-c11h-12"
+[[tools]]
+id = "stone"
+name = "Two-grit sharpening stone (320 face)"
+ref = "sharpening-stone-two-grit"
 
 [[setups]]
 machine_kind = "other"
 title = "Gate the bar; saw the blank"
+uses = ["feelers", "square", "files", "stone"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "To scale, from above: the 3/8 x 1 in flat bar lying on a 1 in face in the saw's vise, one blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} in long off its end, the saw blade in its kerf (the kerf drawn schematic); the rest of the bar in the vise." }
@@ -421,21 +420,34 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Find the top edge. Stand the blank on each long edge in turn on the clean mill table, along the land between two T-slots. The edge it rocks on (bowed outward) becomes the top face: mark it T with marking fluid. No rock on either edge: mark either one T."
-inspection = "The blank standing on its other edge (T up): the .003 feeler leaf does not enter under its middle. Enters: scrap it and saw another from a new bar (the skim would not clean T's ends)."
+inspection = "The blank standing on its other edge (T up): the .003 feeler leaf does not enter under its middle. Enters: the next op."
 diagram = { file = "diagrams/bow.svg", alt = "The blank standing on its bottom edge on the mill table, seen on F, T up, the bow drawn large: the {{process.bow_max_mm:in.3dot}} feeler leaf at the middle must not enter under it." }
 gauge_checks = "other"
+feed = "hand"
+
+# Bow over the gate (owner 2026-11-29, soften scrap: "bow: straighten and
+# re-check"): three-point bending edgewise in the bench vise, the bar's middle
+# between the jaws, aluminium pads so the as-supplied bottom edge (the
+# height's datum) takes no dent. A blank that will not come straight is
+# scrap: the .003 skim would not clean T's ends.
+[[setups.operations]]
+instruction = "Only if the leaf entered: straighten it edgewise in the bench vise, lying flat, its middle between the jaws: the hollow (bottom) edge on two scrap aluminium pads at the ends of one jaw, the crest (T) on a third pad at the middle of the other. Squeeze a little past straight, release, and do op 30 again. Still enters after a few tries: scrap it and saw another from a new bar (the skim would not clean T's ends)."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "Mark the front face and END A with marking fluid. F, the front face (the counterbores go in it; it slides on MHA-PD-02): the cleaner of the two 1 in faces. END A (every station counts from it): the RIGHT end when you look at F with T up. The other 1 in face is the back face, the other edge the bottom edge, the other end the far end."
 diagram = { file = "diagrams/marks.svg", alt = "To scale, the blank seen on F with T up: T marked on the top edge (the one it rocked on), F on the front face, END A at the right end; the back face is the 1 in face behind F." }
 feed = "hand"
-inspection = "F as supplied is the drawing's {{cad.front_face_finish_ra_uin:d}} µin Ra slide face (any process): the cold-finished skin smooth and bright from end to end, by eye and fingernail, with no rust pit, dent or score the nail catches. Neither 1 in face passes: scrap it and saw another from a new bar."
+# A dent's or score's raised edge is the slide face's real fault: stoned
+# flush, as a finish rework (owner 2026-11-29); a pit or score the nail still
+# catches is metal gone from a face the route never cuts.
+inspection = "F as supplied is the drawing's {{cad.front_face_finish_ra_uin:d}} µin Ra slide face (any process): the cold-finished skin smooth and bright from end to end, by eye and fingernail, with no rust pit, dent or score the nail catches. Neither 1 in face passes: on the better one, stone any raised edge at a dent or score flush on the 320 face of the two-grit sharpening stone, flat along the bar, and look again; still neither passes: scrap it and saw another from a new bar."
 gauge_checks = "other"
 
 [[setups]]
 machine_kind = "other"
 title = "Top face T, on edge"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -475,12 +487,13 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.bottom_face_height_max_in:.3dot}}: wipe the bottom edge and the parallels clean (a chip under the bar is the usual cause), repeat this setup from its second op with the new middle reading and run pd-support-bar-02-top again. Under {{cad.bottom_face_height_min_in:.3dot}}, or marking fluid left on T: scrap it and make another from Setup 1."
+instruction = "Over {{cad.bottom_face_height_max_in:.3dot}}: wipe the bottom edge and the parallels clean (a chip under the bar is the usual cause), repeat this setup from its second op with the new middle reading and run pd-support-bar-02-top again. Marking fluid left on T: the same, but at the Z0 op enter `G10 L20 P1 Z(the reading + .0040)`: the skim goes .002 deeper. Under {{cad.bottom_face_height_min_in:.3dot}}, or fluid still left: T cannot go lower: scrap it and make another from Setup 1."
 feed = "hand"
 
 [[setups]]
 machine_kind = "other"
 title = "END A; clamp holes 1 and 2; the pivot hole"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -599,7 +612,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "File done, still clamped: gauge both clamp holes and clamp hole 1's counterbore."
 instruction_detailed = "File done, still clamped: the pin gauges in both clamp holes; the calipers' inside jaws across clamp hole 1's counterbore and their depth rod on its floor, the calipers' end on F."
-inspection = "Clamp holes Ø{{cad.clamp_hole_1_dia_min_in:.3dot}}–{{cad.clamp_hole_1_dia_max_in:.3dot}}: the .196 pin enters, the .200 does not. Counterbore Ø{{cad.clamp_hole_1_cbore_dia_min_in:.3dot}}–{{cad.clamp_hole_1_cbore_dia_max_in:.3dot}}, {{cad.clamp_hole_1_cbore_depth_min_in:.2dot}}–{{cad.clamp_hole_1_cbore_depth_max_in:.2dot}} deep from F. Outside: measure again; still outside: scrap it and make another from Setup 1."
+inspection = "Clamp holes Ø{{cad.clamp_hole_1_dia_min_in:.3dot}}–{{cad.clamp_hole_1_dia_max_in:.3dot}}: the .196 pin enters, the .200 does not. Counterbore Ø{{cad.clamp_hole_1_cbore_dia_min_in:.3dot}}–{{cad.clamp_hole_1_cbore_dia_max_in:.3dot}}, {{cad.clamp_hole_1_cbore_depth_min_in:.2dot}}–{{cad.clamp_hole_1_cbore_depth_max_in:.2dot}} deep from F. The .196 pin refused: run the #9 drill through by hand. Counterbore small or shallow: the 5/16 end mill tight in its collet, run pd-support-bar-03-end-a again from its start (still clamped: what is cut is only traced again) and gauge again. The .200 pin entering, or the counterbore large or deep: the metal is gone: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "pin-gauges", band_mm = "{{cad.clamp_hole_1_dia_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.clamp_hole_1_cbore_dia_band_mm}}" },
@@ -609,6 +622,7 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "The two clamp slots"
+uses = ["feelers", "files"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -632,7 +646,7 @@ feed = "hand"
 [[setups.operations]]
 instruction = "The length, before the slots are cut: the edge finder on the far end from the left; the work X DRO reads −(the length + .100)."
 instruction_detailed = "Edge finder (900 rpm, console) on the far end from the left, its tip below F: the work X DRO reads −(the length + .100)."
-inspection = "Length {{cad.far_end_length_min_in:.1f}}–{{cad.far_end_length_max_in:.1f}}: the DRO −{{process.length_dro_min_mm:in.3f}} to −{{process.length_dro_max_mm:in.3f}}. Longer: unclamp, file the far end and repeat this setup; shorter: measure again; still short: scrap it and make another from Setup 1."
+inspection = "Length {{cad.far_end_length_min_in:.1f}}–{{cad.far_end_length_max_in:.1f}}: the DRO −{{process.length_dro_min_mm:in.3f}} to −{{process.length_dro_max_mm:in.3f}}. Longer: unclamp, file the far end and repeat this setup; shorter: the far end is gone: scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.far_end_length_band_mm}}" }]
 
 [[setups.operations]]
@@ -669,7 +683,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "File done, still clamped: gauge both slots and slot 4's counterbore."
 instruction_detailed = "File done, still clamped: the pin gauges along both slots; the calipers' inside jaws across slot 4's counterbore and their depth rod on its floor, the calipers' end on F."
-inspection = "Slots {{cad.clamp_slot_3_width_min_in:.3dot}}–{{cad.clamp_slot_3_width_max_in:.3dot}} wide: the .196 pin slides the slot's length, the .200 does not enter. Counterbore {{cad.clamp_slot_4_cbore_width_min_in:.3dot}}–{{cad.clamp_slot_4_cbore_width_max_in:.3dot}} wide, {{cad.clamp_slot_4_cbore_depth_min_in:.2dot}}–{{cad.clamp_slot_4_cbore_depth_max_in:.2dot}} deep from F. Outside: measure again; still outside: scrap it and make another from Setup 1."
+inspection = "Slots {{cad.clamp_slot_3_width_min_in:.3dot}}–{{cad.clamp_slot_3_width_max_in:.3dot}} wide: the .196 pin slides the slot's length, the .200 does not enter. Counterbore {{cad.clamp_slot_4_cbore_width_min_in:.3dot}}–{{cad.clamp_slot_4_cbore_width_max_in:.3dot}} wide, {{cad.clamp_slot_4_cbore_depth_min_in:.2dot}}–{{cad.clamp_slot_4_cbore_depth_max_in:.2dot}} deep from F. A slot or the counterbore narrow, or the counterbore shallow: run pd-support-bar-04-slots again from its start (still clamped: what is cut is only traced again, less the cutter's spring) and gauge again. The .200 pin entering, or the counterbore wide or deep: the metal is gone: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "pin-gauges", band_mm = "{{cad.clamp_slot_3_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.clamp_slot_4_cbore_width_band_mm}}" },
@@ -679,6 +693,7 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "The pivot hole: back countersink and 8-32 thread"
+uses = ["feelers", "square", "pin-gauges"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -721,7 +736,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "The 8-32 plug tap goes in the small T-handle tap wrench with the centre hole in its top (the tap guide's point seats there). Measure it from the tap's point to that hole (calipers, or the combination square's 12 in blade): at most {{process.tap_wrench_reach_max_mm:in.2f}} in, or the guide cannot come down onto it: stop. Mark the tap {{process.tap_point_depth_mm:in.2dot}} up from its point with marking fluid."
+instruction = "The 8-32 plug tap goes in the small T-handle tap wrench with the centre hole in its top (the tap guide's point seats there). Measure it from the tap's point to that hole (calipers, or the combination square's 12 in blade): at most {{process.tap_wrench_reach_max_mm:in.2f}} in, or the guide cannot come down onto it: longer, slide the tap farther into the wrench's chuck and measure again. Mark the tap {{process.tap_point_depth_mm:in.2dot}} up from its point with marking fluid."
 feed = "hand"
 
 [[setups.operations]]
@@ -743,13 +758,14 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Jog Z up clear, back the tap out by hand and blow the hole out."
-inspection = "A #8-32 screw runs through the thread by hand. Binds: run the tap through again under the tap guide; still binds: scrap it and make another from Setup 1."
+inspection = "A #8-32 screw runs through the thread by hand. Binds: run the tap through again under the tap guide and blow it out; still binds: try a second screw (a burred screw binds too); binds on both: the thread is torn: scrap it and make another from Setup 1."
 gauge_checks = "other"
 feed = "hand"
 
 [[setups]]
 machine_kind = "other"
 title = "Deburr and inspect"
+uses = ["files", "air-chamfer-steel", "pin-gauges"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished bar, front face toward the viewer, END A at the right: clamp holes 1 and 2 and the two clamp slots on one row below the top face, counterbored from the front; the tapped pivot hole; the edges broken." }
@@ -779,7 +795,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "The clamp row's height from T: the .196 pin in clamp hole 1, then in slot 4; each time the calipers from T over the pin, less half its Ø (.098)."
-inspection = "{{cad.clamp_hole_1_height_min_in:.3dot}}–{{cad.clamp_hole_1_height_max_in:.3dot}} from T at both (Setup 3's Y0 and Setup 4's). Clamp hole 2, the pivot hole and slot 3: the programs' Y from the same two zeros, not gauged. Outside: measure again; still outside: scrap it and make another from Setup 1."
+inspection = "{{cad.clamp_hole_1_height_min_in:.3dot}}–{{cad.clamp_hole_1_height_max_in:.3dot}} from T at both (Setup 3's Y0 and Setup 4's). Clamp hole 2, the pivot hole and slot 3: the programs' Y from the same two zeros, not gauged. Outside: the row is off its line: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.clamp_hole_1_height_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.clamp_slot_4_height_band_mm}}" },
@@ -787,7 +803,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "The clamp holes' stations from END A: the .196 pin in each in turn; the calipers from END A over the pin, less half its Ø (.098)."
-inspection = "Clamp hole 1 {{cad.clamp_hole_1_station_min_in:.3dot}}–{{cad.clamp_hole_1_station_max_in:.3dot}} and clamp hole 2 {{cad.clamp_hole_2_station_min_in:.3dot}}–{{cad.clamp_hole_2_station_max_in:.3dot}} from END A. The pivot hole (cut from the same X0) and the slots (X0 picked up on END A and checked over clamp hole 2): the programs' stations, not gauged. Outside: measure again; still outside: scrap it and make another from Setup 1."
+inspection = "Clamp hole 1 {{cad.clamp_hole_1_station_min_in:.3dot}}–{{cad.clamp_hole_1_station_max_in:.3dot}} and clamp hole 2 {{cad.clamp_hole_2_station_min_in:.3dot}}–{{cad.clamp_hole_2_station_max_in:.3dot}} from END A. The pivot hole (cut from the same X0) and the slots (X0 picked up on END A and checked over clamp hole 2): the programs' stations, not gauged. Outside: the holes are off their stations: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.clamp_hole_1_station_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.clamp_hole_2_station_band_mm}}" },
@@ -795,7 +811,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "F, the slide face on MHA-PD-02, after the route: look along it and draw a fingernail across it at both ends and the middle."
-inspection = "F smooth from end to end, no dent or score the nail catches, as it was at Setup 1 ({{cad.front_face_finish_ra_uin:d}} µin Ra, as supplied). A dent or score: scrap it and make another from Setup 1."
+inspection = "F smooth from end to end, no dent or score the nail catches, as it was at Setup 1 ({{cad.front_face_finish_ra_uin:d}} µin Ra, as supplied). A dent or score: stone its raised edge flush as Setup 1 does and look again; the nail still catches: scrap it and make another from Setup 1."
 gauge_checks = "other"
 feed = "hand"
 

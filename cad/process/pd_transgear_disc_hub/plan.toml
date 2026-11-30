@@ -119,8 +119,6 @@ standing = true
 title = "This job"
 rows = [
   ["Gauge", "The MHA-PD-VN-69 dowel tries the chord ream."],
-  ["To buy", "Setups 1 and 2: the AR's TCGT-21.51 HAL inserts; Setup 2: the sharp-nose HSS tool (LMS 1965); Setup 2's trial ream if the GO is refused, and Setup 5: the bench vise's aluminium soft jaws; Setup 4: the .0615 reamer."],
-  ["Pins to buy", "Setup 2: the Class ZZ .3135 plus GO pin and the .314 minus pin gauge; Setup 3: the .067 and .071 minus pin gauges; Setups 4 and 5: the .061 minus pin gauge."],
 ]
 
 [cad]
@@ -276,7 +274,6 @@ ream_feed_per_min_mm = 35.56
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
-status = "to_order"
 
 [[tools]]
 id = "cutoff"
@@ -287,7 +284,6 @@ ref = "cutoff-blade-p1"
 id = "sharp"
 name = "Sharp-nose turning tool, nose R.003–.004"
 ref = "lathe-tool-sharp-nose"
-status = "to_order"
 
 [[tools]]
 id = "centre"
@@ -333,19 +329,16 @@ ref = "drill-53"
 id = "reamer-0615"
 name = ".0615 chucking reamer"
 ref = "reamer-0615"
-status = "to_order"
 
 [[tools]]
 id = "pins"
 name = "Pin gauges .061, .067, .071 and .314, Class ZZ minus"
-ref = "pin-gauges"
-status = "to_order"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "zz-3135"
 name = "Class ZZ .3135 plus pin, the bore's GO (MSC 88931357)"
 ref = "zz-pins-3135-3140"
-status = "to_order"
 
 [[tools]]
 id = "files"
@@ -361,7 +354,6 @@ ref = "deburring-set"
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-status = "to_order"
 
 [[tools]]
 id = "feelers"
@@ -431,10 +423,11 @@ cut_diameter_mm = "{{cad.flange_dia_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Turned round: face to length, turn the spigot, face the flange, ream the bore"
+uses = ["soft-jaws", "pins"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Ops 60–100 hold a brass trial piece first (Op 60); it comes out, kept for Op 200, once it passes. Then the hub: 3-jaw over a shim wrap of brass shim on the hub body, the flange's front face pushed flat against the jaw fronts while tightening (the body .30 long, all of it in the jaws); the parted end {{process.regrip_out_mm:in.3dot}} in out. Snug the jaws, put the DTI on the flange's rim, turn the chuck by hand and tap the flange until it runs within .001 TIR, then tighten: the bore reamed here then runs true to the body, which Setup 4 picks X0 from."
+holding = "Ops 60–100 hold a brass trial piece first (Op 60); it comes out once it passes. Then the hub: 3-jaw over a shim wrap of brass shim on the hub body, the flange's front face pushed flat against the jaw fronts while tightening (the body .30 long, all of it in the jaws); the parted end {{process.regrip_out_mm:in.3dot}} in out. Snug the jaws, put the DTI on the flange's rim, turn the chuck by hand and tap the flange until it runs within .001 TIR, then tighten: the bore reamed here then runs true to the body, which Setup 4 picks X0 from."
 datum = "Z0: the spigot's end, faced in Op 110 to {{process.length_target_in:.3dot}} from the hub front face, preset from the length miked there."
 diagram = { file = "diagrams/regrip.svg", alt = "The hub turned round, its body in the jaws over a shim wrap, the flange's front face on the jaw fronts, the parted end out: faced to length, the spigot turned to the flange's rear face, the bore drilled through from the tailstock and reamed through by hand, the reamer's centre on the tailstock centre." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.hub_body_dia_mm}}", stock_diameter_mm = "{{cad.flange_dia_mm}}", stickout_mm = "{{process.regrip_out_mm}}", minimum_diameter_mm = "{{cad.spigot_dia_ref_mm}}", support = "none" }
@@ -573,7 +566,7 @@ feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The GO refused in Op 190: open the reamer {{process.ream_open_step_in:.4dot}}, ream the trial piece with it at the bench (the bench vise's aluminium soft jaws; the tap wrench, clockwise only) and try both pins there. The NO-GO entering the trial piece: no setting fits the bore; scrap it, note both settings in the logbook and make another from Setup 1. The NO-GO still refused there: ream the bore again at that setting as Op 190 and try both pins. The NO-GO entering the bore: scrapped, not reworked; make another from Setup 1."
+instruction = "The GO refused in Op 190: still chucked, spindle stopped, open the reamer {{process.ream_open_step_in:.4dot}} by the micrometer, ream the bore again as Op 190 and try both pins; refused again, repeat. The bore itself is the trial: it cut under the GO at the setting before. The NO-GO entering the bore: scrapped, not reworked; make another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]
@@ -591,11 +584,12 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Drill the three flange holes"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). Against each jaw a stack of the 1 in and the 1/2 in parallels, 1/8 thick ({{process.parallel_stack_mm:in.3f}} tall). The hub upright, the flange's front face down on both stacks' tops, the body hanging in the {{process.flange_parallel_gap_mm:in.3dot}} gap between them, the spigot up; gripped on the flange's rim, centred along the jaws. Tap it down onto both stacks while closing the vise: the jaw tops then stand {{process.flange_jaw_top_mm:in.3dot}} above the flange's rear face."
-datum = "Program pd-transgear-disc-hub-01-flange-holes (`cam:pd_transgear_disc_hub`). `G54`: X0 Y0 the bore's axis, swept with the DTI; Z0 the flange's rear face. The holes on the Ø{{cad.flange_hole_1_bolt_circle_dia_in:.2dot}} circle at 0°, 120° and 240° from +X. After homing again (the standing page says when): a zero off, set it again (Ops 230–240). The hub disturbed before any cut: seat it again and repeat Ops 230–240; once a hole is spotted: scrap it and make another from Setup 1."
+datum = "Program pd-transgear-disc-hub-01-flange-holes (`cam:pd_transgear_disc_hub`). `G54`: X0 Y0 the bore's axis, swept with the DTI; Z0 the flange's rear face. The holes on the Ø{{cad.flange_hole_1_bolt_circle_dia_in:.2dot}} circle at 0°, 120° and 240° from +X. After homing again (the standing page says when): a zero off, set it again (Ops 230–240). The hub disturbed before any cut: seat it again and repeat Ops 230–240. Disturbed once a hole is spotted: seat it again, ease the vise and turn the hub until the centre drill's point, jogged to X{{cad.flange_hole_1_x_mm:in.4dot}} Y0 and lowered, centres in the first hole's spot; close the vise, repeat Ops 230–240 and run the file again."
 diagram = { file = "diagrams/flange.svg", alt = "The hub upright, the flange's front face on two stacked parallels in the vise, the body hanging between them, gripped on the flange's rim; the three #51 holes drilled through the flange on the Ø.75 circle into the gap." }
 envelope = "other"
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.flange_dia_mm}}", along_jaws_mm = "{{cad.flange_dia_mm}}", part_height_mm = "{{cad.flange_length_mm}}", parallel_height_mm = "{{process.parallel_stack_mm}}", overhang_mm = [-66.0019, -66.0019], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "rod" }
@@ -635,7 +629,7 @@ milling_cuts = [
   { name = "flange drill", kind = "drill", phase = "rough", cutter_dia_mm = 1.7018, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_feed_per_min_mm}}", stations_mm = ["{{cad.flange_hole_1_x_mm}}"] },
 ]
 inspection = "Holes Ø{{cad.flange_hole_1_dia_min_in:.3dot}}–{{cad.flange_hole_1_dia_max_in:.3dot}}, the pin-gauge set: the .067 pin enters each hole, the .071 pin enters none."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.flange_hole_1_dia_band_mm}}" }]
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.flange_hole_1_dia_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "A hole the .067 pin does not enter in Op 260: run the #51 through that hole again. The .071 pin entering one: scrapped (the #51 drill is worn or bent); make another from Setup 1 with a new #51."
@@ -645,11 +639,12 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Drill and ream the key pin's chord hole"
+uses = ["feelers", "pins"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). Before clamping, mike the hub body .15 from the hub front face (where the hole goes) and write it on this sheet as D. A 1 in parallel, 1/8 thick, against the fixed jaw only. The hub lying across the jaws, gripped end to end: the hub front face flat on the fixed jaw, the spigot's end on the moving jaw, the body's underside on the parallel, centred along the jaws. Wipe both jaws and both ends clean first; close the vise firmly by hand, no hammer, tapping the body down onto the parallel as it closes. The flange's top then stands {{process.pin_flange_top_mm:in.3dot}} above the hub's axis, the jaw tops {{process.pin_jaw_top_mm:in.3dot}}."
-datum = "Programs pd-transgear-disc-hub-02-pin-hole and pd-transgear-disc-hub-03-pin-ream (`cam:pd_transgear_disc_hub`). `G54`: X0 the hub's axis, +X to the right; Y0 the fixed jaw's face (the hub front face), the hub toward −Y; Z0 the hub's axis. The hole at X{{cad.pin_ream_chord_mm:in.4dot}} Y−{{cad.pin_ream_station_mm:in.4dot}} (.174 right of the axis, .15 from the hub front face), vertical. After homing again (the standing page says when): a zero off, set it again (Ops 280–300). The hub disturbed before any cut: seat it again and repeat Ops 280–300; once cutting has begun: scrap it and make another from Setup 1."
+datum = "Programs pd-transgear-disc-hub-02-pin-hole and pd-transgear-disc-hub-03-pin-ream (`cam:pd_transgear_disc_hub`). `G54`: X0 the hub's axis, +X to the right; Y0 the fixed jaw's face (the hub front face), the hub toward −Y; Z0 the hub's axis. The hole at X{{cad.pin_ream_chord_mm:in.4dot}} Y−{{cad.pin_ream_station_mm:in.4dot}} (.174 right of the axis, .15 from the hub front face), vertical. After homing again (the standing page says when): a zero off, set it again (Ops 280–300). The hub disturbed before any cut: seat it again and repeat Ops 280–300. Disturbed once cutting has begun: seat it again and repeat Ops 280–300; ease the vise and turn the hub on the parallel until the 1/16 end mill, at the hole's X Y and lowered, drops into the flat it cut; close the vise, repeat Op 290 and run both files again from the start."
 diagram = { file = "diagrams/chord.svg", alt = "The hub lying in the vise, gripped end to end between the jaws, its body on a parallel against the fixed jaw; the chord hole drilled down through the body .174 off its axis, .15 from the hub front face, the ream stopping .160 below the axis." }
 envelope = "other"
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", along_jaws_mm = "{{cad.flange_dia_mm}}", part_height_mm = "{{cad.flange_dia_mm}}", parallel_height_mm = "{{process.pin_parallel_height_mm}}", overhang_mm = [-66.0019, -66.0019], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "rod" }
@@ -744,6 +739,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bench: deburr, clear the bore, try the pin's ream, oil"
+uses = ["soft-jaws", "pins"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"
