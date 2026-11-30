@@ -303,7 +303,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/form.svg", alt = "To scale at 40:1: the face with the scribed line just outside the form: the tip (P1, {{process.tip_stock_mm:in.2dot}} back from the end), the flanks run out past P17 to the shoulders {{process.shoulder_in:.4dot}} back from P1 and {{process.shoulder_width_in:.4dot}} apart; the walls fall back {{cad.form_front_clearance_deg:g}}° and in {{cad.form_side_clearance_deg:g}}° under the face." }
+diagram = { file = "diagrams/form.svg", alt = "To scale, enlarged: the face with the scribed line just outside the form: the tip (P1, {{process.tip_stock_mm:in.2dot}} back from the end), the flanks running out to the shoulders {{process.shoulder_in:.4dot}} back from P1 and {{process.shoulder_width_in:.4dot}} apart; the waste between the line and the sawn end." }
 
 [[setups.operations]]
 speed_kind = "other"
@@ -320,7 +320,7 @@ sizing = "other"
 instruction = "File each flank and the tip down to the line, the file's face tilted so the wall leans in {{cad.form_side_clearance_deg:g}}° on the flanks and back {{cad.form_front_clearance_deg:g}}° at the tip under the face: the digital angle gauge stuck on the file's side reads that tilt. Stop when the line just vanishes."
 
 [[setups.operations]]
-instruction = "Looking straight down on the face under the loupe, no wall shows outside the edge; the edge matches the 20:1 print of sheet 2 laid beside it, the flanks running on past P17 to the shoulders."
+instruction = "Looking straight down on the face under the loupe, no wall shows outside the edge; the edge matches the 20:1 print of sheet 2 laid beside it, the flanks running on to the shoulders."
 inspection = "Form: sheet 2's tooth space, to the line; clearances {{cad.form_front_clearance_deg:g}}° front and {{cad.form_side_clearance_deg:g}}° side (the file's tilt, not gauged on the bit). Accepted by the trial cut."
 gauge_checks = "other"
 
