@@ -262,15 +262,18 @@ def test_each_depth_states_its_function_and_each_gear_is_named_once() -> None:
     named = "\n".join((*spec.CALLOUTS_BELOW.values(), *spec.DEPTH_SUFFIX.values()))
     for teeth in spec.GEARS:
         assert named.count(spec.gear_number(teeth)) == 1, teeth
-    assert spec.SHEET_NOTES.splitlines() == [
-        "1. STEPPED ARM'S INNER EDGE, EVERY",
-        "   LEVEL AND THE SEAT: BURRS OFF",
-        "   ONLY, EDGES NOT BROKEN.",
+    assert spec.EDGE_NOTE.splitlines() == [
+        "SEAT AND STEPS: BURRS OFF",
+        "ONLY, NO EDGE BREAK",
     ]
+    # The leader lands on the deepest level, under the note's left end.
+    tip = drawing.front_xy(*spec.EDGE_NOTE_TIP_MM)
+    note = drawing.text_blocks()["edge_note"]
+    assert tip[0] < note[0] and note[1] < tip[1] < note[3] + 0.010
     # No method (rule 7).
     for word in ("MILL", "SAW", "FILE", "SNIP", "PHASE", "BEND", "STONE"):
         assert word not in named
-        assert word not in spec.SHEET_NOTES
+        assert word not in spec.EDGE_NOTE
 
 
 def _apart(a: tuple[float, ...], b: tuple[float, ...]) -> bool:

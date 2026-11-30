@@ -919,11 +919,12 @@ ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 1:2"
 # moves the contact out along the flanks, past the T006 bond clock's few
 # hundred-thousandths of margin (two-model tooling panel 2026-11-30). The
 # stepped arm's inner edge is therefore left sharp, its burr only taken off
-# (necessity register N-01).
-SHEET_NOTES = "\n".join(
-    (
-        "1. STEPPED ARM'S INNER EDGE, EVERY",
-        "   LEVEL AND THE SEAT: BURRS OFF",
-        "   ONLY, EDGES NOT BROKEN.",
-    )
+# (necessity register N-01). The requirement stands at a leader to the
+# deepest level in the slot (machinist review of farm 20261130T212233792Z: a
+# free-standing general note left the builder to find the edges by words).
+EDGE_NOTE = "SEAT AND STEPS: BURRS OFF\nONLY, NO EDGE BREAK"
+# The leader's tip: the deepest level's middle on the stepped arm's inner edge.
+EDGE_NOTE_TIP_MM = (
+    (BLADE_START_MM[GEARS[-1]] + LEVEL_END_MM) / 2.0,
+    -BLADE_DEPTH_MM[GEARS[-1]],
 )
