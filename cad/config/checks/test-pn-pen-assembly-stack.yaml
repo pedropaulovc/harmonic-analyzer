@@ -1,0 +1,27 @@
+# What fails past each numeric check test_pn_pen_assembly_stack asserts
+# (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "head_to_rim_min"
+    kind: gap
+    reason: "fillister screw heads collide with the magnifying-wheel rim"
+    source: "worst-case clearance charging strap stock oversize STRAP_T_STOCK_BAND[0] (> 0)"
+    basis: worst_case
+  - id: C-02
+    check: "screw_back_recess_min"
+    kind: gap
+    reason: "fillister screw tips protrude past the wheel bar back"
+    source: "worst-case BAR_DEPTH_MIN minus screw penetration through thinnest strap (> 0)"
+    basis: worst_case
+  - id: C-03
+    check: "pin_protrusion_max"
+    kind: gap
+    reason: "alignment pins stand proud of adjacent fillister screw heads"
+    source: "worst-case longest pin in shallowest bar hole and thinnest strap (< HEAD_H)"
+    basis: worst_case
+  - id: C-04
+    check: "HANGER_THREAD_ENGAGEMENT_MIN"
+    kind: thread
+    reason: "hanger screws strip in the wheel bar under clamp load"
+    source: "drawing-guidelines.md rule 18: 1.5D full-form thread engagement floor"
+    basis: worst_case

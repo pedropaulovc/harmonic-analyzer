@@ -1,0 +1,45 @@
+# What fails past each numeric check mg_wheel_bar_spec asserts
+# (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "hanger pins top"
+    kind: wall
+    reason: "upper alignment pin hole breaks through bar top face"
+    source: "drawing-guidelines.md rule 17: WALL_FLOOR_MM (.060 in); owner ruling 2026-11-29"
+    basis: worst_case
+  - id: C-02
+    check: "hanger pins bottom"
+    kind: wall
+    reason: "lower alignment pin hole breaks through bar bottom face"
+    source: "drawing-guidelines.md rule 17: WALL_FLOOR_MM (.060 in); owner ruling 2026-11-29"
+    basis: worst_case
+  - id: C-03
+    check: "hanger pins web"
+    kind: wall
+    reason: "vertically stacked alignment pin holes merge into one slot"
+    source: "drawing-guidelines.md rule 17: WALL_FLOOR_MM (.060 in); owner ruling 2026-11-29"
+    basis: worst_case
+  - id: C-04
+    check: "hanger tap to pin web"
+    kind: wall
+    reason: "hanger tap breaks into adjacent alignment pin hole"
+    source: "drawing-guidelines.md rule 17: WALL_FLOOR_MM (.060 in) / WALL_TARGET_MM (.080 in)"
+    basis: worst_case
+  - id: C-05
+    check: "hanger pins back"
+    kind: wall
+    reason: "blind pin drill point punches through bar back face"
+    source: "drawing-guidelines.md rule 17: WALL_FLOOR_MM (.060 in) past 118-deg drill point"
+    basis: worst_case
+  - id: C-06
+    check: "hanger taps end"
+    kind: wall
+    reason: "outer hanger tap breaks through bar free end"
+    source: "drawing-guidelines.md rule 17: WALL_FLOOR_MM (.060 in) / WALL_TARGET_MM (.080 in)"
+    basis: worst_case
+  - id: C-07
+    check: "BORE_ROW_WALLS"
+    kind: wall
+    reason: "axle or clamp bores break through bar top or bottom"
+    source: "drawing-guidelines.md rule 17: WALL_FLOOR_MM (.060 in); owner ruling 2026-10-26 (#1532)"
+    basis: worst_case

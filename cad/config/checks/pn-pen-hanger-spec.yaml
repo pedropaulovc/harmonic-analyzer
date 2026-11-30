@@ -1,0 +1,99 @@
+# What fails past each numeric check pn_pen_hanger_spec asserts
+# (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "PLATEN_TOP_CLEARANCE_MIN"
+    kind: gap
+    reason: "hanger strap foot hits the reciprocating paper platen top"
+    source: "carried-over round clearance margin (2.0 mm over platen top; awaits owner ruling if tightened)"
+    basis: worst_case
+  - id: C-02
+    check: "GUIDE_WEB_FLAT_LEN"
+    kind: joint
+    reason: "U-guide bends overlap leaving no flat web to bond"
+    source: "geometric existence: GUIDE_OUTER_SPAN - 2 * GUIDE_BEND_R_OUT > 0 (owner ruling 2026-11-29)"
+    basis: worst_case
+  - id: C-03
+    check: "GUIDE_ENGAGE_MARGIN"
+    kind: gap
+    reason: "pen rod square leaves a guide slot at travel extreme"
+    source: "carried-over round engagement margin (3.0 mm over full pen travel; awaits owner ruling if tightened)"
+    basis: worst_case
+  - id: C-04
+    check: "GUIDE_BEND_TANGENT_Z"
+    kind: gap
+    reason: "guide slots cut into the bent U-guide corner fillets"
+    source: "geometric clearance: GUIDE_BEND_TANGENT_Z > SLOT_BOTTOM_Z (owner ruling 2026-11-29)"
+    basis: worst_case
+  - id: C-05
+    check: "GUIDE_TILT_MAX"
+    kind: trace
+    reason: "pen rod tilts in slots shifting the recorded pen trace"
+    source: "carried-over rod-lean budget (0.25 deg over 1.69 in guide span -> <= .011 in nib shift over 2.5 in rod overhang; awaits owner ruling if changed)"
+    basis: after_setting
+  - id: C-06
+    check: "SLOT_BOTTOM_GAP_MIN"
+    kind: gap
+    reason: "pen rod back corners bind on slot bottom or fillets"
+    source: "worst-case slot bottom gap over SLOT_CORNER_R_MAX charging .XX and strap stock bands"
+    basis: worst_case
+  - id: C-07
+    check: "GUIDE_ARM_COVER_MIN"
+    kind: gap
+    reason: "guide flange arms stop short of the rod front face"
+    source: "worst-case flange nose over max rod front face charging .XX and strap stock bands"
+    basis: worst_case
+  - id: C-08
+    check: "HANGER_THREAD_ENGAGEMENT_MIN"
+    kind: thread
+    reason: "hanger screws strip in the wheel bar under clamp load"
+    source: "drawing-guidelines.md rule 18: 1.5D full-form thread engagement floor"
+    basis: worst_case
+  - id: C-09
+    check: "hanger screw protrudes past the back of the wheel bar"
+    kind: gap
+    reason: "screw tips protrude past the wheel bar back face"
+    source: "geometric boundary: HANGER_SCREW_LEN - STRAP_T_STOCK_RANGE[0] <= BAR_DEPTH"
+    basis: worst_case
+  - id: C-10
+    check: "SCREW_HEAD_BEARING_MIN"
+    kind: joint
+    reason: "fillister screw head pulls into the max drilled hole"
+    source: "geometric bearing: HANGER_SCREW_HEAD_DIA > SCREW_HOLE_DIA + DRILLED HOLES oversize"
+    basis: worst_case
+  - id: C-11
+    check: "SCREW_RADIAL_CLEARANCE"
+    kind: gap
+    reason: "second screw binds when baseline stations stack at extremes"
+    source: "fixed-fastener stack: (SCREW_HOLE_DIA - HANGER_SCREW_DIA) / 2 > 2 * printed_band_mm(3)"
+    basis: worst_case
+  - id: C-12
+    check: "HANGER_SCREW_HEAD_DIA"
+    kind: gap
+    reason: "fillister screw head overhangs the tapered strap edge"
+    source: "geometric clearance: HANGER_SCREW_HEAD_DIA / 2 < min(SCREW_HOLE_EDGE_DISTANCES)"
+    basis: worst_case
+  - id: C-13
+    check: "NEAR_ARM_MIN"
+    kind: wall
+    reason: "guide slot arms break out at printed worst case"
+    source: "drawing-guidelines.md rule 17: WALL_TARGET_MM (.080 in)"
+    basis: worst_case
+  - id: C-14
+    check: "SCREW_HOLE_WALL_MIN"
+    kind: wall
+    reason: "screw holes break out of the tapered strap edges"
+    source: "drawing-guidelines.md rule 17: WALL_TARGET_MM (.080 in)"
+    basis: worst_case
+  - id: C-15
+    check: "PIN_TO_PIN_WEB_MIN"
+    kind: wall
+    reason: "pin holes break into edges or adjacent holes"
+    source: "drawing-guidelines.md rule 17: WALL_TARGET_MM (.080 in) charging .XXX (+/-.005) pin locations"
+    basis: worst_case
+  - id: C-16
+    check: "_FINISHED_WALL_MIN"
+    kind: wall
+    reason: "edge-broken mounting hole walls drop below .060 floor"
+    source: "drawing-guidelines.md rule 17: WALL_FLOOR_MM (.060 in) after 2x R.010 edge breaks and 0.3 deg drill runoff"
+    basis: worst_case

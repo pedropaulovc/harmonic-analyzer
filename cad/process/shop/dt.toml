@@ -244,8 +244,6 @@ description = "Drill rod (O1 or W1 tool steel, annealed, ground), round bar, 1/8
 description = "AISI O1 drill rod, precision ground, round bar, 5/32 in"
 [stock.taper-pin-no3-1-3-4]
 description = "12L14 carbon steel, ASME B18.8.2 No. 3 x 1-3/4 in taper pin (McMaster-Carr 98390A254)"
-[stock.drill-rod-1-16]
-description = "Drill rod (O1 or W1 tool steel, annealed, ground), round bar, 1/16 in"
 [stock.key-stock-1-16-undersized]
 description = "1008-1045 carbon steel machine key stock, undersized, square bar, 1/16 in"
 

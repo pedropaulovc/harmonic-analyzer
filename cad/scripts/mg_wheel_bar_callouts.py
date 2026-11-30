@@ -7,9 +7,9 @@ the drawing's native save then saves the dirtied part outside its own recipe
 (``cad/docs/pipeline/evidence/vm2-datum-placement/source-hash-cause.md``,
 fleet issue #1942).
 
-The axle's number is a literal so the wheel group and the axle stay out of
-this part's recipe; ``test_mg_wheel_bar_drawing`` pins it to the axle's
-config row.
+The mating numbers are literals so the wheel group, axle and pen hanger stay
+out of this part's recipe; ``test_mg_wheel_bar_drawing`` pins them to their
+config rows.
 """
 
 from __future__ import annotations
@@ -17,41 +17,48 @@ from __future__ import annotations
 from _title_block_units import render_number
 from mg_wheel_bar_spec import WALL_CALLOUT_MIN_IN
 
+CALLOUT_PREFIX = 1  # swDimensionTextPrefix
 CALLOUT_BELOW = 4  # swDimensionTextCalloutBelow
 
 
 def _wall_row(bore: str) -> str:
     """The hole's least wall at the full worst case, an owner-ruled minor
-    (owner ruling 2026-10-26, #1532; mg_wheel_bar_spec.BORE_ROW_WALLS)."""
+    (mg_wheel_bar_spec.BORE_ROW_WALLS)."""
     return f"WALL {render_number(WALL_CALLOUT_MIN_IN[bore], 'in', 3)} MIN"
 
 
 # The 3/16 drilled bore (owner ruling 2026-11-24, fit audit question 18)
 # names its bonded fit on the axle by number with the clearance the drill's
-# DRILLED HOLES row leaves over the drill rod's band (rule 4 form 1 and rule
-# 23: a bonded seat prints its clearance, inside the LOCTITE 638 grade's gap;
-# mg_wheel_group.BAR_BOND_GAP's upper limit, a literal here so the axle stays
-# out of this part's recipe), once, on this sheet. .0042 is inch arithmetic
-# (.1875 + .004 - .1873), not a converted millimetre value; machinist review
-# r2 (run 20261124T094658536Z) gated its absence.
+# DRILLED HOLES row leaves over the drill rod's band.
 AXLE_BORE_CALLOUT = (
     "3/16 DRILL THRU\nBONDED ON MHA-MG-07 (CLEARANCE .0042 MAX)\n"
     + _wall_row("axle bore")
 )
-# The depth's .XXX is a three-place size given a function: it sets the stack
-# that places the pressed axle's end under the back face, so it names that
-# stack once (rules 3 and 4); the end's range is the MHA-MG-00 assembly
-# step's acceptance, not this sheet's. Two short lines keep the text right
-# of the end view's extension lines inside the border (rule 14).
+# The depth's .XXX sets the stack that places the bonded axle's end under
+# the back face.
 BAR_DEPTH_CALLOUT = "SETS MHA-MG-07\nAXLE END STACK"
 # Under the drawing's own native hole callouts (drawing annotations, not
-# imported model dimensions, so the sheet writes them): the hanger hole's
-# least wall; the clamp pair, drilled to the printed stations and row, names
-# the taps it clears, points to note 1's stated screw-line shortfall
-# (mg-wheel-bar RV-08; r2 machinist review: an unlinked note named no
-# feature), and its least wall.
-HANGER_HOLE_CALLOUT = _wall_row("hanger hole")
+# imported model dimensions, so the sheet writes them):
+# - 2X 1/16 x .25 blind alignment pin holes (owner ruling 2026-11-29, operation
+#   video 4/4 at 9:30): native Hole Wizard callout owns Ø.0625 and ↧ .25; below
+#   rows point to Note 2 and state the least pin wall.
+# - 2X #4-40 UNC THRU hanger taps: names the mating pen hanger for the .XXX
+#   baseline stations (.185, .585); all tap walls meet the .080 target.
+# - 2X #8 clamp clearance holes: names the taps it clears, Note 1, and wall.
+# mg-wheel-bar RV-09, RV-10, RV-11 (hanger pin walls below .080 target).
+HANGER_PIN_CALLOUT = "SEE NOTE 2\n" + _wall_row("hanger pins")
+HANGER_TAP_CALLOUT = "MATES MHA-PN-02"
 CLAMP_HOLE_CALLOUT = "CLEARS MHA-SH-02 TAPS, SEE NOTE 1\n" + _wall_row("clamp holes")
+
+SCREW_LINE_NOTE = (
+    "1. EACH .196 HOLE TO ITS MHA-SH-02 TAP:\n"
+    "   OFFSET UP TO .003 OVER #8 SCREW CLEARANCE."
+)
+PIN_HOLE_NOTE = (
+    "2. MATCH-DRILL WITH MHA-PN-02; BOND MHA-PN-08\n"
+    "   (LOCTITE 638, CLEARANCE .0045 MAX)."
+)
+DRAWING_NOTES = f"{SCREW_LINE_NOTE}\n{PIN_HOLE_NOTE}"
 
 # lane -> (feature, dimension) -> text.
 CALLOUTS: dict[int, dict[tuple[str, str], str]] = {

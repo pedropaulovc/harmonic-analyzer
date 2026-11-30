@@ -45,6 +45,9 @@
   <rect class="clamp" x="472.5" y="161" width="156.2" height="30"/>
   <rect class="part-removed" x="460" y="140" width="1.5" height="21"/>
   <rect class="part-kept" x="461.5" y="140" width="232.25" height="21"/>
+  <circle class="holes" cx="466.1" cy="144.9" r="1.4"/>
+  <circle class="holes" cx="476.1" cy="144.9" r="1.4"/>
+  <circle class="holes" cx="521.5" cy="144.9" r="2.3"/>
   <!-- The same end mill, the same place: Ø.5 = 12.5 px. -->
   <circle class="cutter" cx="455.25" cy="150.5" r="6.25"/>
   <line class="arrow" x1="442" y1="115" x2="442" y2="185"/>
@@ -56,5 +59,10 @@
   <line class="dims" x1="472.5" y1="192" x2="472.5" y2="230"/>
   <line class="leader" x1="466" y1="225" x2="530" y2="236"/>
   <text class="label" x="532" y="240">sawn end .50 out past the jaws</text>
-  <text class="label" x="430" y="300">the 3/16 and #15 drills: each its own op's picture</text>
+  <line class="dims" x1="461.5" y1="250" x2="521.5" y2="250"/>
+  <line class="dims" x1="521.5" y1="165" x2="521.5" y2="255"/>
+  <text class="label" x="470" y="268">axle {{cad.axle_bore_station_mm:in.4f}}</text>
+  <text class="label" x="430" y="300">2X hanger #43 at {{cad.hanger_tap_1_station_in:.3f}} &amp; {{cad.hanger_tap_2_station_in:.3f}}; axle 3/16</text>
+  <text class="label" x="430" y="316">at {{cad.axle_bore_station_mm:in.4f}}, from the left end, {{cad.axle_bore_height_in:.3dot}} from T;</text>
+  <text class="label" x="430" y="332">each drill: its own op's picture</text>
 </svg>

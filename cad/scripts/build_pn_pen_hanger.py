@@ -1,19 +1,25 @@
 r"""Reproduction script: pen hanger (book ch. 24, pp. 60-63; engineerguy 4/4
-9:15-10:34).
+9:15-10:34; owner ruling 2026-11-29).
 
-Black tapered strap bolted to the wheel support bar to guide the pen rod:
-1/8 in flat strap tapering .63 -> .48 in wide along the bar front face,
-running 6.38 in down from the bar top, with two bonded U guide plates whose
-slots open forward (-Z) for the square pen rod. The lower plate sits flush
-with the strap bottom. A #8 close-clearance hole near the strap top takes the
-hanger screw entering from behind the bar (the wheel rim passes in front of
-the strap) into a hex nut and jam nut on the strap front.
+The black tapered steel strap mounted to the wheel support bar that guides the
+pen rod: a 1/8 x 1-1/2 1018 CF flat strap tapering .76 -> .48 wide, lying on
+the bar's front face and running 6.38 down from the bar top to above the
+platen, with ONE single bent U-shaped .063 C260 brass sheet-metal guide
+bracket (R.06 inside 90 deg bends, .48 wide, .97 reach, 1.69 outer span)
+bonded face-to-face onto the strap's front face (Loctite 638).  Both slots
+((.201) REF, .42 deep, 2X R.08 MAX corners) are cut in line through the upper
+and lower flanges after the 24 h cure so the square pen rod hangs on its wire
+inside both slots and lifts straight out of them.  The top end mounts to
+MHA-MG-08 with 2x front-driven MHA-SH-VN-52 (#4-40 x 3/8 fillister screws)
+through 2x #4 free-fit (#29) clearance holes (.179/.579 baseline) and 2x vertically
+stacked MHA-PN-08 (1/16 x .37 drill-rod alignment pins) through 2x #52 holes
+match-drilled at assembly.
 
-Layout: origin at the strap's top-right back corner on the bar front face,
-level with the bar top, at the rod line's x (machine ``HANGER_POS``; geometry
-in ``pn_pen_hanger_spec``). Authored machine-handed and placed IDENTITY:
-strap spans y -162.052..0, z -3.175..0 (mm); rod axis is local (0, ., ROD_AXIS_Z).
-Dimensions: ``cad/DIMENSIONS.md`` ch. 24.
+Layout: origin at the strap's top edge on the rod line's x, on the bar's front
+face (machine ``HANGER_POS``; all geometry lives in ``pn_pen_hanger_spec``).
+The part is authored MACHINE-handed and placed IDENTITY, so local axes are
+machine axes: the strap occupies y -162.052..0, z -3.175..0 (mm); the rod axis
+is local (0, ., ROD_AXIS_Z).
 
 Run (SolidWorks already open)::
 
@@ -31,8 +37,8 @@ from _check import check
 from _com import _early_bound
 from _document_units import apply_package_model_units
 from _dimensions import drive_dimension, name_dimensions, set_global
-from _extrude import extrude_at_offset
 from _feature_tree import name_last_feature
+from _named_views import name_octant_views, octant_key
 from _part_checks import report_mass_properties, volume_check
 from _part_save import save_part_and_images
 from _part_properties import part_drawing_unit
@@ -41,11 +47,13 @@ from _session import run_build
 from _sketch import (
     SketchDims,
     add_line_chain,
+    anchor_point_to_origin,
+    blank_sketch,
     dimension_between,
     ensure_fully_defined,
     set_sketch_direct_db,
 )
-from _sketch_chains import define_polygon_chain, define_rectilinear_chain
+from _sketch_chains import define_polygon_chain
 from _drawing_marks import (
     apply_drawing_properties,
     clear_dimensions_for_drawing,
@@ -56,20 +64,31 @@ from _drawing_prefix import set_dimension_prefix
 from _holes import wizard_holes
 from _single_limit_tolerance import set_single_limit
 from pn_pen_hanger_spec import (
+    ARM_WIDTH,
     DIMENSION_PREFIXES,
     DRAWING_DIMENSIONS,
     DRAWING_NOTES,
     DRAWING_PRECISION,
-    GUIDE_PLATE_DROPS,
-    GUIDE_PLATE_T,
+    GUIDE_BEND_R_IN,
+    GUIDE_BEND_R_OUT,
+    GUIDE_FLAT_FLANGE_LEN,
     GUIDE_PLATE_WIDTH,
-    GUIDE_PLATE_YS,
+    GUIDE_SHEET_T,
+    GUIDE_WEB_FLAT_LEN,
+    ISOMETRIC_OCTANT,
     ISOMETRIC_VIEW_NOTE,
+    PIN_DROPS,
+    PIN_FROM_PLUS_X_CORNER,
+    PIN_HOLE_DIA,
+    PIN_HOLES_XY,
+    PIN_X,
     PLATE_FRONT_Z,
     PLATE_REACH,
+    SCREW_FROM_PLUS_X_CORNER,
     SCREW_HOLE_DIA,
     SCREW_HOLE_SPEC,
-    SCREW_HOLE_XY,
+    SCREW_HOLES_XY,
+    SCREW_Y,
     SLOT_BOTTOM,
     SLOT_BOTTOM_Z,
     SLOT_CORNER_R,
@@ -78,120 +97,455 @@ from pn_pen_hanger_spec import (
     SLOT_DEPTH,
     SLOT_WIDTH,
     STRAP_BOT_X,
+    STRAP_BOT_Y,
     STRAP_OUTLINE,
     STRAP_RISE,
     STRAP_T,
+    STRAP_TOP_WIDTH,
     STRAP_TOP_X,
     STRAP_Z,
-    UPPER_PLATE_OVERHANG,
+    UPPER_PLATE_DROP,
 )
 
-import _telemetry
-
 PART_NAME = "pn-pen-hanger"
-MATERIAL = "Plain Carbon Steel"  # black hardware
+MATERIAL = "Plain Carbon Steel"  # black hardware (strap 1018 CF + brass U-guide)
+_SLOT_OVERCUT_MM = 2.0
 
 
-def _volume(adapter) -> float:
-    res = adapter.get_mass_properties()
-    return res.data.volume if res.is_success else float("nan")
-
-
-def _overhang_reference(adapter, plate_back: str, sketch: SketchDims) -> None:
-    """The upper plate's bond station across the strap (pn_pen_hanger_spec
-    UPPER_PLATE_OVERHANG): a construction line along the plate's back edge,
-    from the tapered strap's edge at the plate's top face to the plate's +x
-    back corner, its length driven.  Section A-A prints it from the strap's
-    cut corner; the outline gains no driving constraint."""
-    half_plate, v_back = GUIDE_PLATE_WIDTH / 2.0, -STRAP_Z[0]
-    set_sketch_direct_db(adapter, True)
-    line = check(
-        "upper plate overhang reference",
-        adapter.add_line(
-            half_plate - UPPER_PLATE_OVERHANG, v_back, half_plate, v_back
-        ),
-    )
-    set_sketch_direct_db(adapter, False)
-    segment = _early_bound(adapter._sketch_entities[line], "ISketchSegment")
+def _as_construction(adapter, entity_id: str) -> None:
+    segment = _early_bound(adapter._sketch_entities[entity_id], "ISketchSegment")
     segment.ConstructionGeometry = True
     if not bool(segment.ConstructionGeometry):
-        raise RuntimeError(f"{line} did not take the construction flag")
+        raise RuntimeError(f"{entity_id} did not take the construction flag")
+
+
+def _build_u_guide(adapter) -> list[tuple[str, str]]:
+    """One-piece bent U-guide bracket on the Right plane ((u, v) = (-z, y)),
+    extruded mid-plane along X by GUIDE_PLATE_WIDTH and merged with the strap.
+
+    All four quarter-circle arcs are created counter-clockwise (adapter.add_arc
+    convention): upper outer/inner run 90 -> 180 deg, lower outer/inner run
+    180 -> 270 deg.  Concentric + tangent + equal + collinear constraints reduce
+    the 12-segment profile to exactly 6 driving dimensions (UWebBack,
+    UpperPlateDrop, UGuideFootY, PlateReach, PlateThick, GuideBendRIn).
+    """
+    from solidworks_mcp.adapters.base import ExtrusionParameters
+
+    u_web_out = STRAP_T
+    u_web_in = STRAP_T + GUIDE_SHEET_T
+    u_bend_c = STRAP_T + GUIDE_BEND_R_OUT
+    u_front = STRAP_T + PLATE_REACH
+
+    v_up_out = -UPPER_PLATE_DROP
+    v_up_in = -(UPPER_PLATE_DROP + GUIDE_SHEET_T)
+    v_up_c = -(UPPER_PLATE_DROP + GUIDE_BEND_R_OUT)
+    v_lo_c = STRAP_BOT_Y + GUIDE_BEND_R_OUT
+    v_lo_in = STRAP_BOT_Y + GUIDE_SHEET_T
+    v_lo_out = STRAP_BOT_Y
+
+    sketch = SketchDims()
+    check("create_sketch U-guide", adapter.create_sketch("Right"))
+    set_sketch_direct_db(adapter, True)
+    up_out = check("u_up_out", adapter.add_line(u_front, v_up_out, u_bend_c, v_up_out))
+    arc_up_out = check(
+        "u_arc_up_out",
+        adapter.add_arc(u_bend_c, v_up_c, u_bend_c, v_up_out, u_web_out, v_up_c),
+    )
+    web_out = check(
+        "u_web_out", adapter.add_line(u_web_out, v_up_c, u_web_out, v_lo_c)
+    )
+    arc_lo_out = check(
+        "u_arc_lo_out",
+        adapter.add_arc(u_bend_c, v_lo_c, u_web_out, v_lo_c, u_bend_c, v_lo_out),
+    )
+    lo_out = check("u_lo_out", adapter.add_line(u_bend_c, v_lo_out, u_front, v_lo_out))
+    lo_end = check("u_lo_end", adapter.add_line(u_front, v_lo_out, u_front, v_lo_in))
+    lo_in = check("u_lo_in", adapter.add_line(u_front, v_lo_in, u_bend_c, v_lo_in))
+    arc_lo_in = check(
+        "u_arc_lo_in",
+        adapter.add_arc(u_bend_c, v_lo_c, u_web_in, v_lo_c, u_bend_c, v_lo_in),
+    )
+    web_in = check("u_web_in", adapter.add_line(u_web_in, v_lo_c, u_web_in, v_up_c))
+    arc_up_in = check(
+        "u_arc_up_in",
+        adapter.add_arc(u_bend_c, v_up_c, u_bend_c, v_up_in, u_web_in, v_up_c),
+    )
+    up_in = check("u_up_in", adapter.add_line(u_bend_c, v_up_in, u_front, v_up_in))
+    up_end = check("u_up_end", adapter.add_line(u_front, v_up_in, u_front, v_up_out))
+    set_sketch_direct_db(adapter, False)
+
+    # Straight segment orientations.
+    for line, rel in (
+        (up_out, "horizontal"),
+        (web_out, "vertical"),
+        (lo_out, "horizontal"),
+        (lo_end, "vertical"),
+        (lo_in, "horizontal"),
+        (web_in, "vertical"),
+        (up_in, "horizontal"),
+        (up_end, "vertical"),
+    ):
+        check(f"orient {line}", adapter.add_sketch_constraint(line, None, rel))
+
+    # Closed loop coincident joints (note CCW arc start/end polarity).
+    for first, second in (
+        (f"{up_out}.end", f"{arc_up_out}.start"),
+        (f"{arc_up_out}.end", f"{web_out}.start"),
+        (f"{web_out}.end", f"{arc_lo_out}.start"),
+        (f"{arc_lo_out}.end", f"{lo_out}.start"),
+        (f"{lo_out}.end", f"{lo_end}.start"),
+        (f"{lo_end}.end", f"{lo_in}.start"),
+        (f"{lo_in}.end", f"{arc_lo_in}.end"),
+        (f"{arc_lo_in}.start", f"{web_in}.start"),
+        (f"{web_in}.end", f"{arc_up_in}.end"),
+        (f"{arc_up_in}.start", f"{up_in}.start"),
+        (f"{up_in}.end", f"{up_end}.start"),
+        (f"{up_end}.end", f"{up_out}.start"),
+    ):
+        check(
+            f"close {first}-{second}",
+            adapter.add_sketch_constraint(first, second, "coincident"),
+        )
+
+    # Tangent arc-to-line transitions at all 8 bend tangencies.
+    for arc, line in (
+        (arc_up_out, up_out),
+        (arc_up_out, web_out),
+        (arc_lo_out, web_out),
+        (arc_lo_out, lo_out),
+        (arc_lo_in, lo_in),
+        (arc_lo_in, web_in),
+        (arc_up_in, web_in),
+        (arc_up_in, up_in),
+    ):
+        check(
+            f"tangent {arc}-{line}",
+            adapter.add_sketch_constraint(arc, line, "tangent"),
+        )
+
+    # Concentric inner/outer bend arcs, equal inner bend radii, flush flange tips.
     check(
-        "upper plate overhang reference root",
-        adapter.add_sketch_constraint(
-            f"{line}.end", f"{plate_back}.start", "coincident"
-        ),
+        "upper bend concentric",
+        adapter.add_sketch_constraint(arc_up_in, arc_up_out, "concentric"),
     )
     check(
-        "upper plate overhang reference direction",
-        adapter.add_sketch_constraint(line, None, "horizontal"),
+        "lower bend concentric",
+        adapter.add_sketch_constraint(arc_lo_in, arc_lo_out, "concentric"),
     )
+    check(
+        "equal inner bend radii",
+        adapter.add_sketch_constraint(arc_up_in, arc_lo_in, "equal"),
+    )
+    check(
+        "flush flange free ends",
+        adapter.add_sketch_constraint(up_end, lo_end, "collinear"),
+    )
+
+    # Six driving dimensions (zero over-constraint).
     dimension_between(
         adapter,
-        f"{line}.start",
-        f"{line}.end",
+        "origin",
+        f"{web_out}.start",
         "horizontal_distance",
-        UPPER_PLATE_OVERHANG,
-        "upper plate overhang",
+        STRAP_T,
+        "U-guide web back on strap front",
     )
-    sketch.record(
-        "PlateOverhang",
-        '"PlateWidth" / 2 - "StrapBotHalf" * "UpperPlateDrop" / "StrapRise"',
+    sketch.record("UWebBack", '"StrapThick"')
+    dimension_between(
+        adapter,
+        "origin",
+        f"{up_out}.start",
+        "vertical_distance",
+        UPPER_PLATE_DROP,
+        "upper flange drop from strap top",
     )
+    sketch.record("UpperPlateDrop", '"UpperPlateDrop"')
+    dimension_between(
+        adapter,
+        "origin",
+        f"{lo_out}.end",
+        "vertical_distance",
+        STRAP_RISE,
+        "lower flange flush with strap foot",
+    )
+    sketch.record("UGuideFootY", '"StrapRise"')
+    dimension_between(
+        adapter,
+        f"{web_out}.start",
+        f"{up_end}.end",
+        "horizontal_distance",
+        PLATE_REACH,
+        "U-guide flange reach from strap front",
+    )
+    sketch.record("PlateReach", '"PlateReach"')
+    dimension_between(
+        adapter,
+        f"{up_out}.end",
+        f"{up_in}.start",
+        "vertical_distance",
+        GUIDE_SHEET_T,
+        "U-guide sheet thickness",
+    )
+    sketch.record("PlateThick", '"PlateThick"')
+    check(
+        "inner bend radius",
+        adapter.add_sketch_dimension(arc_up_in, None, "radial", GUIDE_BEND_R_IN),
+    )
+    sketch.record("GuideBendRIn", '"GuideBendRIn"')
+
+    ensure_fully_defined(adapter, "U-guide profile sketch")
+    check("exit_sketch U-guide", adapter.exit_sketch())
+    name_last_feature(adapter, "UGuideProfile")
+    jobs = sketch.apply(adapter, "UGuideProfile")
+
+    check(
+        "extrude U-guide",
+        adapter.create_extrusion(
+            ExtrusionParameters(
+                depth=GUIDE_PLATE_WIDTH,
+                both_directions=True,
+                merge_result=True,
+            )
+        ),
+    )
+    name_last_feature(adapter, "UGuide")
+    width_dim = name_dimensions(adapter, "UGuide", ["PlateWidth"])[0]
+    return [*jobs, (width_dim, '"PlateWidth"')]
 
 
-def _guide_plate(adapter, prefix: str, drop: float) -> list[tuple[str, str]]:
-    """One open U plate: a Top-plane outline ((u, v) = model (x, -z)) extruded
-    down from ``drop`` below the strap top.  Emission (rectilinear chain):
-    slot width, slot depth, right arm, right reach, plate width, left reach,
-    then the slot-bottom-left anchor (x, then the strap-back-face distance);
-    the left arm and the slot's left side close the chain.  The upper plate
-    adds its overhang past the strap (_overhang_reference)."""
-    v_back, v_bot, v_front = -STRAP_Z[0], SLOT_BOTTOM, -PLATE_FRONT_Z
-    half_slot, half_plate = SLOT_WIDTH / 2.0, GUIDE_PLATE_WIDTH / 2.0
-    points = [
-        (-half_slot, v_bot),
-        (half_slot, v_bot),
-        (half_slot, v_front),
-        (half_plate, v_front),
-        (half_plate, v_back),
-        (-half_plate, v_back),
-        (-half_plate, v_front),
-        (-half_slot, v_front),
-    ]
+def _cut_guide_slots(adapter) -> list[tuple[str, str]]:
+    """Cut both aligned pen-rod slots through upper and lower U-guide flanges in
+    one Top-plane cut-extrude ((u, v) = model (x, -z)).
+
+    A construction reference line along the flange front face (v = -PLATE_FRONT_Z,
+    u = +/-PlateWidth/2) anchors SlotDepth and ArmWidth to the exact physical
+    flange edges while the cut rectangle extends _SLOT_OVERCUT_MM into open air
+    so SolidWorks never sees a zero-thickness face coincidence.
+    """
+    from solidworks_mcp.adapters.base import ExtrusionParameters
+
+    half_plate = GUIDE_PLATE_WIDTH / 2.0
+    half_slot = SLOT_WIDTH / 2.0
+    v_bot = SLOT_BOTTOM
+    v_front = -PLATE_FRONT_Z
+    v_cut = v_front + _SLOT_OVERCUT_MM
+
     sketch = SketchDims()
-    check(f"create_sketch {prefix} guide", adapter.create_sketch("Top"))
+    check("create_sketch guide slots", adapter.create_sketch("Top"))
     set_sketch_direct_db(adapter, True)
-    lines = add_line_chain(adapter, points)
+    front_ref = check(
+        "slot front reference",
+        adapter.add_line(-half_plate, v_front, half_plate, v_front),
+    )
+    slot_lines = add_line_chain(
+        adapter,
+        [
+            (-half_slot, v_bot),
+            (half_slot, v_bot),
+            (half_slot, v_cut),
+            (-half_slot, v_cut),
+        ],
+    )
     set_sketch_direct_db(adapter, False)
-    define_rectilinear_chain(
-        adapter, lines, points, label=f"{prefix} guide", dims=sketch,
-        names=["SlotWidth", "SlotDepth", "ArmWidth", "PlateReach",
-               "PlateWidth", "PlateReachLeft", "SlotX", "SlotBottom"],
-        drives=['"SlotWidth"',
-                '"PlateReach" + "StrapThick" - "SlotBottom"',
-                '("PlateWidth" - "SlotWidth") / 2',
-                '"PlateReach"',
-                '"PlateWidth"',
-                '"PlateReach"',
-                '"SlotWidth" / 2',
-                '"SlotBottom"'],
+    _as_construction(adapter, front_ref)
+
+    check("front_ref horizontal", adapter.add_sketch_constraint(front_ref, None, "horizontal"))
+    anchor_point_to_origin(
+        adapter, f"{front_ref}.end", half_plate, v_front, "front_ref anchor"
     )
-    if prefix == "Upper":
-        # lines[4] runs from the plate's +x back corner along its back edge.
-        _overhang_reference(adapter, lines[4], sketch)
-    ensure_fully_defined(adapter, f"{prefix} guide sketch")
-    check(f"exit_sketch {prefix} guide", adapter.exit_sketch())
-    profile = f"{prefix}GuideProfile"
-    name_last_feature(adapter, profile)
-    jobs = sketch.apply(adapter, profile)
-    extrude_at_offset(adapter, GUIDE_PLATE_T, drop, flip=True)
-    feature = f"{prefix}Guide"
-    name_last_feature(adapter, feature)
-    thick, offset = name_dimensions(
-        adapter, feature, ["PlateThick", f"{prefix}PlateDrop"]
+    sketch.record("PlateHalfRef", '"PlateWidth" / 2')
+    sketch.record("FrontRefZ", '"StrapThick" + "PlateReach"')
+    dimension_between(
+        adapter,
+        f"{front_ref}.start",
+        f"{front_ref}.end",
+        "horizontal_distance",
+        GUIDE_PLATE_WIDTH,
+        "front_ref width",
     )
-    return [*jobs, (thick, '"PlateThick"'), (offset, f'"{prefix}PlateDrop"')]
+    sketch.record("PlateWidthRef", '"PlateWidth"')
+
+    for line, rel in zip(
+        slot_lines, ("horizontal", "vertical", "horizontal", "vertical"), strict=True
+    ):
+        check(f"slot {line} {rel}", adapter.add_sketch_constraint(line, None, rel))
+
+    dimension_between(
+        adapter,
+        f"{slot_lines[0]}.start",
+        f"{slot_lines[0]}.end",
+        "horizontal_distance",
+        SLOT_WIDTH,
+        "slot width",
+    )
+    sketch.record("SlotWidth", '"SlotWidth"')
+    dimension_between(
+        adapter,
+        f"{slot_lines[0]}.end",
+        f"{front_ref}.end",
+        "horizontal_distance",
+        ARM_WIDTH,
+        "near arm width",
+    )
+    sketch.record("ArmWidth", '("PlateWidth" - "SlotWidth") / 2')
+    dimension_between(
+        adapter,
+        f"{slot_lines[0]}.start",
+        f"{front_ref}.end",
+        "vertical_distance",
+        SLOT_DEPTH,
+        "slot depth",
+    )
+    sketch.record("SlotDepth", '"SlotDepth"')
+    dimension_between(
+        adapter,
+        f"{front_ref}.end",
+        f"{slot_lines[2]}.start",
+        "vertical_distance",
+        _SLOT_OVERCUT_MM,
+        "slot overcut",
+    )
+    sketch.record("SlotOvercut", None)
+
+    ensure_fully_defined(adapter, "guide slots sketch")
+    check("exit_sketch guide slots", adapter.exit_sketch())
+    name_last_feature(adapter, "GuideSlotsProfile")
+    jobs = sketch.apply(adapter, "GuideSlotsProfile")
+
+    # Top plane normal is +Y; SolidWorks cuts against the sketch normal (-Y)
+    # when reverse_direction=False, plunging cleanly through both flanges.
+    check(
+        "cut guide slots",
+        adapter.create_cut_extrude(
+            ExtrusionParameters(depth=STRAP_RISE + 10.0, reverse_direction=False)
+        ),
+    )
+    name_last_feature(adapter, "GuideSlots")
+    return jobs
+
+
+def _build_hole_pattern_reference(adapter) -> list[tuple[str, str]]:
+    """Hidden Front-plane construction sketch carrying the shop-referenced screw
+    and pin hole dimensions (from the strap's +X top corner and top edge, plus
+    the direct .400 screw pitch) so Detail B imports clean edge-referenced dims.
+    """
+    sketch = SketchDims()
+    check("create_sketch hole pattern ref", adapter.create_sketch("Front"))
+    set_sketch_direct_db(adapter, True)
+    top_edge = check(
+        "ref top edge",
+        adapter.add_line(STRAP_TOP_X[1], 0.0, STRAP_TOP_X[0], 0.0),
+    )
+    screw_row = check(
+        "ref screw row",
+        adapter.add_line(
+            SCREW_HOLES_XY[1][0],
+            SCREW_HOLES_XY[1][1],
+            SCREW_HOLES_XY[0][0],
+            SCREW_HOLES_XY[0][1],
+        ),
+    )
+    pin_col = check(
+        "ref pin col",
+        adapter.add_line(
+            PIN_HOLES_XY[0][0],
+            PIN_HOLES_XY[0][1],
+            PIN_HOLES_XY[1][0],
+            PIN_HOLES_XY[1][1],
+        ),
+    )
+    set_sketch_direct_db(adapter, False)
+
+    for seg in (top_edge, screw_row, pin_col):
+        _as_construction(adapter, seg)
+    check("ref top horizontal", adapter.add_sketch_constraint(top_edge, None, "horizontal"))
+    check("ref screw horizontal", adapter.add_sketch_constraint(screw_row, None, "horizontal"))
+    check("ref pin vertical", adapter.add_sketch_constraint(pin_col, None, "vertical"))
+
+    anchor_point_to_origin(
+        adapter, f"{top_edge}.start", STRAP_TOP_X[1], 0.0, "ref top-right corner"
+    )
+    sketch.record("RefTopRightX", '"StrapTopRightX"')
+    dimension_between(
+        adapter,
+        f"{top_edge}.end",
+        f"{top_edge}.start",
+        "horizontal_distance",
+        STRAP_TOP_WIDTH,
+        "ref top width",
+    )
+    sketch.record("RefTopWidth", '"StrapTopRightX" - "StrapTopLeftX"')
+
+    dimension_between(
+        adapter,
+        f"{screw_row}.start",
+        f"{top_edge}.start",
+        "horizontal_distance",
+        SCREW_FROM_PLUS_X_CORNER[0],
+        "screw 2 from +X corner",
+    )
+    sketch.record("ScrewX1", '"StrapTopRightX" - "Screw2X"')
+    dimension_between(
+        adapter,
+        f"{screw_row}.start",
+        f"{top_edge}.start",
+        "vertical_distance",
+        abs(SCREW_Y),
+        "screw row drop from top",
+    )
+    sketch.record("ScrewY", '-"ScrewY"')
+    dimension_between(
+        adapter,
+        f"{screw_row}.end",
+        f"{top_edge}.start",
+        "horizontal_distance",
+        SCREW_FROM_PLUS_X_CORNER[1],
+        "screw 1 from +X corner",
+    )
+    sketch.record("ScrewX2", '"StrapTopRightX" - "Screw1X"')
+
+    dimension_between(
+        adapter,
+        f"{pin_col}.start",
+        f"{top_edge}.start",
+        "horizontal_distance",
+        PIN_FROM_PLUS_X_CORNER,
+        "pin column from +X corner",
+    )
+    sketch.record("PinX", '"StrapTopRightX" - "PinX"')
+    dimension_between(
+        adapter,
+        f"{pin_col}.start",
+        f"{top_edge}.start",
+        "vertical_distance",
+        PIN_DROPS[0],
+        "upper pin drop",
+    )
+    sketch.record("Pin1Y", '-"Pin1Y"')
+    dimension_between(
+        adapter,
+        f"{pin_col}.end",
+        f"{top_edge}.start",
+        "vertical_distance",
+        PIN_DROPS[1],
+        "lower pin drop",
+    )
+    sketch.record("Pin2Y", '-"Pin2Y"')
+
+    ensure_fully_defined(adapter, "hole pattern reference sketch")
+    check("exit_sketch hole pattern ref", adapter.exit_sketch())
+    name_last_feature(adapter, "HolePatternReference")
+    jobs = sketch.apply(adapter, "HolePatternReference")
+    blank_sketch(adapter, "HolePatternReference")
+    ref_feature = _early_bound(
+        _early_bound(adapter.currentModel, "IPartDoc").FeatureByName(
+            "HolePatternReference"
+        ),
+        "IFeature",
+    )
+    if int(ref_feature.Visible) != 1:  # swVisibilityStateHide
+        raise RuntimeError("HolePatternReference still visible after BlankSketch")
+    return jobs
 
 
 def build(adapter) -> dict[str, str]:
@@ -200,51 +554,61 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable globals (Tools > Equations). Explicit mm suffix is required
-    # because this is an inch document and unsuffixed numbers evaluate in
-    # inches. Strap-edge and screw-hole globals are signed local coords; their
-    # drives negate them for unsigned sketch distances.
+    # Editable globals (Tools > Equations). mm suffix load-bearing on INCH doc.
     set_global(adapter, "StrapTopLeftX", f"{STRAP_TOP_X[0]}mm")
+    set_global(adapter, "StrapTopRightX", f"{STRAP_TOP_X[1]}mm")
     set_global(adapter, "StrapBotHalf", f"{STRAP_BOT_X[1]}mm")
     set_global(adapter, "StrapRise", f"{STRAP_RISE}mm")
     set_global(adapter, "StrapThick", f"{STRAP_T}mm")
-    set_global(adapter, "ScrewHoleX", f"{SCREW_HOLE_XY[0]}mm")
-    set_global(adapter, "ScrewHoleY", f"{SCREW_HOLE_XY[1]}mm")
-    set_global(adapter, "PlateThick", f"{GUIDE_PLATE_T}mm")
+    set_global(adapter, "Screw1X", f"{SCREW_HOLES_XY[0][0]}mm")
+    set_global(adapter, "Screw2X", f"{SCREW_HOLES_XY[1][0]}mm")
+    set_global(adapter, "ScrewY", f"{SCREW_Y}mm")
+    set_global(adapter, "PinX", f"{PIN_X}mm")
+    set_global(adapter, "Pin1Y", f"{PIN_HOLES_XY[0][1]}mm")
+    set_global(adapter, "Pin2Y", f"{PIN_HOLES_XY[1][1]}mm")
+    set_global(adapter, "PinDia", f"{PIN_HOLE_DIA}mm")
+    set_global(adapter, "PlateThick", f"{GUIDE_SHEET_T}mm")
+    set_global(adapter, "GuideBendRIn", f"{GUIDE_BEND_R_IN}mm")
     set_global(adapter, "PlateWidth", f"{GUIDE_PLATE_WIDTH}mm")
     set_global(adapter, "PlateReach", f"{PLATE_REACH}mm")
+    set_global(adapter, "UpperPlateDrop", f"{UPPER_PLATE_DROP}mm")
     set_global(adapter, "SlotWidth", f"{SLOT_WIDTH}mm")
-    set_global(adapter, "SlotBottom", f"{SLOT_BOTTOM}mm")
-    set_global(adapter, "LowerPlateDrop", f"{GUIDE_PLATE_DROPS[0]}mm")
-    set_global(adapter, "UpperPlateDrop", f"{GUIDE_PLATE_DROPS[1]}mm")
+    set_global(adapter, "SlotDepth", f"{SLOT_DEPTH}mm")
     set_global(adapter, "SlotCornerR", f"{SLOT_CORNER_R}mm")
 
-    # Drive equations collected as dims are recorded, applied in one deferred
-    # batch after the whole model + a rebuild exists (every target must resolve).
     drive_jobs: list[tuple[str, str]] = []
 
-    # 1. Tapered strap from the origin corner. Polygon-chain emission order
-    # (anchor vertex 0 on the origin -> no anchor dims): seg0 top run, seg1
-    # (general) taper dx then rise, seg2 bottom width; the closing right edge
-    # is supplied by closure.
+    # 1. Tapered steel strap (Front plane, extruded -Z by STRAP_T).
     strap = SketchDims()
     check("create_sketch strap", adapter.create_sketch("Front"))
     set_sketch_direct_db(adapter, True)
     strap_lines = add_line_chain(adapter, list(STRAP_OUTLINE))
     set_sketch_direct_db(adapter, False)
     define_polygon_chain(
-        adapter, strap_lines, list(STRAP_OUTLINE), label="strap", dims=strap,
-        names=["StrapTopRun", "StrapTaperDx", "StrapRise", "StrapBotWidth"],
-        drives=['-"StrapTopLeftX"',
-                '-"StrapBotHalf" - "StrapTopLeftX"',
-                '"StrapRise"',
-                '2 * "StrapBotHalf"'],
+        adapter,
+        strap_lines,
+        list(STRAP_OUTLINE),
+        label="strap",
+        dims=strap,
+        names=[
+            "StrapTopRightX",
+            "StrapTopRun",
+            "StrapTaperDx",
+            "StrapRise",
+            "StrapBotWidth",
+        ],
+        drives=[
+            '"StrapTopRightX"',
+            '"StrapTopRightX" - "StrapTopLeftX"',
+            '-"StrapBotHalf" - "StrapTopLeftX"',
+            '"StrapRise"',
+            '2 * "StrapBotHalf"',
+        ],
     )
     ensure_fully_defined(adapter, "strap sketch")
     check("exit_sketch strap", adapter.exit_sketch())
     name_last_feature(adapter, "StrapProfile")
     drive_jobs += strap.apply(adapter, "StrapProfile")
-    # Reversed: from the bar seat (z 0) forward to the strap front face (-3).
     check(
         "extrude strap",
         adapter.create_extrusion(
@@ -260,22 +624,24 @@ def build(adapter) -> dict[str, str]:
     v_strap = (top_w + bot_w) / 2.0 * STRAP_RISE * STRAP_T
     vol = volume_check(adapter, "strap", v_strap, 0.002 * v_strap)
 
-    # 2. The two guide plates, each butting the strap front face.
-    v_plate = GUIDE_PLATE_T * (
-        GUIDE_PLATE_WIDTH * PLATE_REACH - SLOT_WIDTH * SLOT_DEPTH
+    # 2. One-piece bent U-guide bracket on the strap front face.
+    drive_jobs += _build_u_guide(adapter)
+    area_u = (
+        2.0 * GUIDE_FLAT_FLANGE_LEN * GUIDE_SHEET_T
+        + GUIDE_WEB_FLAT_LEN * GUIDE_SHEET_T
+        + 2.0 * (math.pi / 4.0) * (GUIDE_BEND_R_OUT**2 - GUIDE_BEND_R_IN**2)
     )
-    for prefix, drop in zip(("Lower", "Upper"), GUIDE_PLATE_DROPS, strict=True):
-        drive_jobs += _guide_plate(adapter, prefix, drop)
-        vol = volume_check(
-            adapter, f"{prefix.lower()} guide plate", vol + v_plate, 0.01 * v_plate
-        )
+    v_u = area_u * GUIDE_PLATE_WIDTH
+    vol = volume_check(adapter, "strap + U-guide", vol + v_u, 0.01 * v_u)
 
-    # 2b. Milled slot bottom corners (drawing-guidelines.md rule 16).
-    # "UpperSlotCorner" fillets the upper plate's -x corner alone so section
-    # A-A attaches the imported 2X radius there (build_pd_guide_lock); the
-    # other three corners share one unprinted fillet driven by SlotCornerR.
-    lower_mid = GUIDE_PLATE_YS[0] + GUIDE_PLATE_T / 2.0
-    upper_mid = GUIDE_PLATE_YS[1] + GUIDE_PLATE_T / 2.0
+    # 3. Both aligned pen-rod slots cut through upper and lower flanges at once.
+    drive_jobs += _cut_guide_slots(adapter)
+    v_slots = 2.0 * GUIDE_SHEET_T * SLOT_WIDTH * SLOT_DEPTH
+    vol = volume_check(adapter, "hanger with slots", vol - v_slots, 0.02 * v_slots)
+
+    # 3b. Four milled vertical slot-bottom corner fillets (R.08 MAX).
+    lower_mid = STRAP_BOT_Y + GUIDE_SHEET_T / 2.0
+    upper_mid = -(UPPER_PLATE_DROP + GUIDE_SHEET_T / 2.0)
     half_slot = SLOT_WIDTH / 2.0
     corner_features = (
         ("UpperSlotCorner", "SlotCornerR", ((-half_slot, upper_mid),)),
@@ -285,7 +651,7 @@ def build(adapter) -> dict[str, str]:
             ((half_slot, upper_mid), (-half_slot, lower_mid), (half_slot, lower_mid)),
         ),
     )
-    v_corner = (SLOT_CORNER_R**2 - math.pi * SLOT_CORNER_R**2 / 4.0) * GUIDE_PLATE_T
+    v_corner = (SLOT_CORNER_R**2 - math.pi * SLOT_CORNER_R**2 / 4.0) * GUIDE_SHEET_T
     for feature, dimension, corners in corner_features:
         edges = [[x, y, SLOT_BOTTOM_Z] for x, y in corners]
         check(f"fillet {feature}", adapter.add_fillet(SLOT_CORNER_R, edges))
@@ -297,45 +663,99 @@ def build(adapter) -> dict[str, str]:
             adapter, f"hanger with {feature}", vol + v_corners, 0.1 * v_corners
         )
 
-    # 3. Native #8 close-clearance hole through the strap, drilled from its
-    # front face (outward normal -Z); the screw enters from behind the bar
-    # through the back face and takes the nuts on the front.
-    screw_dia = SCREW_HOLE_DIA
+    # 4. 2x native #29 (Ø.136) clearance through holes for MHA-SH-VN-52.
+    screw_points = [[x, y, STRAP_Z[0]] for x, y in SCREW_HOLES_XY]
     screw_cut = wizard_holes(
         adapter,
         SCREW_HOLE_SPEC,
-        [[SCREW_HOLE_XY[0], SCREW_HOLE_XY[1], STRAP_Z[0]]],
+        screw_points,
         (0.0, 0.0, -1.0),
-        "hanger-screw hole (#8 clearance)",
-        name="ScrewHole",
+        "hanger-screw holes (2x #29 clearance)",
+        name="ScrewHoles",
         expect_dia_mm=SCREW_HOLE_DIA,
         placement_dims=[
-            (
-                ("ScrewX", '-"ScrewHoleX"'),
-                ("ScrewY", '-"ScrewHoleY"'),
-            )
+            (("Screw1LocX", '-"Screw1X"'), ("Screw1LocY", '-"ScrewY"')),
+            (("Screw2LocX", '"Screw2X"'), ("Screw2LocY", '-"ScrewY"')),
         ],
     )
     drive_jobs += screw_cut.placement_drive_jobs
-    expected = vol - math.pi * (screw_dia / 2.0) ** 2 * STRAP_T
-    vol = _volume(adapter)
-    _telemetry.info(f"volume after screw hole: {vol:.1f} mm^3 (analytic {expected:.1f})")
-    if abs(vol - expected) > 1.0:
-        raise RuntimeError(f"screw hole volume {vol:.1f} != {expected:.1f}")
+    v_screws = 2.0 * math.pi * (SCREW_HOLE_DIA / 2.0) ** 2 * STRAP_T
+    vol = volume_check(adapter, "hanger with screw holes", vol - v_screws, 1.0)
 
-    name_bore_axis(
-        adapter,
-        "Right Plane",
-        SCREW_HOLE_XY[0],
-        "Top Plane",
-        SCREW_HOLE_XY[1],
-        "hanger-screw hole",
+    # 5. 2x #52 (Ø.0635) through alignment pin holes (match-drilled at assembly).
+    # Equal-constrained circles with ONE driving diameter PinHoleDia so Detail B
+    # imports "2X Ø.0635" natively from the model with an attached rim leader.
+    pin_sketch = SketchDims()
+    check("create_sketch pin holes", adapter.create_sketch("Front"))
+    set_sketch_direct_db(adapter, True)
+    try:
+        pin_c1 = check(
+            "pin hole 1 circle",
+            adapter.add_circle(PIN_HOLES_XY[0][0], PIN_HOLES_XY[0][1], PIN_HOLE_DIA / 2.0),
+        )
+        pin_c2 = check(
+            "pin hole 2 circle",
+            adapter.add_circle(PIN_HOLES_XY[1][0], PIN_HOLES_XY[1][1], PIN_HOLE_DIA / 2.0),
+        )
+    finally:
+        set_sketch_direct_db(adapter, False)
+    check("pin circles equal", adapter.add_sketch_constraint(pin_c1, pin_c2, "equal"))
+    check(
+        "pin circles vertical",
+        adapter.add_sketch_constraint(
+            f"{pin_c1}.center", f"{pin_c2}.center", "vertical_points"
+        ),
     )
-    name_last_feature(adapter, "HangerScrewAxis")
+    anchor_point_to_origin(
+        adapter, f"{pin_c1}.center", PIN_HOLES_XY[0][0], PIN_HOLES_XY[0][1], "pin hole 1"
+    )
+    pin_sketch.record("PinHole1X", '-"PinX"')
+    pin_sketch.record("PinHole1Y", '-"Pin1Y"')
+    dimension_between(
+        adapter,
+        "origin",
+        f"{pin_c2}.center",
+        "vertical_distance",
+        abs(PIN_HOLES_XY[1][1]),
+        "pin hole 2 y",
+    )
+    pin_sketch.record("PinHole2Y", '-"Pin2Y"')
+    # Attach PinHoleDia to the LOWER pin circle (pin_c2) so its leader exits
+    # below the right screw hole in Detail B without crossing the screw leader.
+    check(
+        "pin hole diameter",
+        adapter.add_sketch_dimension(pin_c2, None, "diameter", PIN_HOLE_DIA),
+    )
+    pin_sketch.record("PinHoleDia", '"PinDia"')
+    ensure_fully_defined(adapter, "pin holes sketch")
+    check("exit_sketch pin holes", adapter.exit_sketch())
+    name_last_feature(adapter, "PinHolesProfile")
+    drive_jobs += pin_sketch.apply(adapter, "PinHolesProfile")
+    # Front plane normal is +Z; reverse_direction=False cuts -Z through strap.
+    check(
+        "cut pin holes",
+        adapter.create_cut_extrude(
+            ExtrusionParameters(depth=STRAP_T + 5.0, reverse_direction=False)
+        ),
+    )
+    name_last_feature(adapter, "PinHoles")
+    v_pins = 2.0 * math.pi * (PIN_HOLE_DIA / 2.0) ** 2 * STRAP_T
+    vol = volume_check(adapter, "hanger with pin holes", vol - v_pins, 1.0)
 
-    # Apply the deferred drive equations after the model + a rebuild exists, then
-    # re-check neutrality: every equation evaluates to the as-built value, so the
-    # geometry must not move.
+    # 6. Hidden edge-referenced hole-pattern dimensions + assembly bore axes.
+    drive_jobs += _build_hole_pattern_reference(adapter)
+    for idx, (sx, sy) in enumerate(SCREW_HOLES_XY, 1):
+        name_bore_axis(
+            adapter,
+            "Right Plane",
+            sx,
+            "Top Plane",
+            sy,
+            f"hanger-screw hole {idx}",
+        )
+        name_last_feature(adapter, f"HangerScrew{idx}Axis")
+
+    # Apply deferred equations and verify neutrality.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)
@@ -343,12 +763,9 @@ def build(adapter) -> dict[str, str]:
     volume_check(adapter, "driven pen hanger (equations neutral)", vol, 1.0)
 
     apply_material(adapter, MATERIAL)
-    # ch21 p.52 (img03) / ch30 plates: black-oxide steel. PANEL_BLACK hid the
-    # black edges on the 1:1 iso (r12 review, rule 8); BAR_STEEL stays readable.
     apply_color(adapter, BAR_STEEL)
     report_mass_properties(adapter)
     apply_drawing_precision(adapter, DRAWING_PRECISION)
-    # "2X R.08 MAX": the modelled radius is the printed limit (rule 16).
     set_single_limit(
         adapter,
         "UpperSlotCorner",
@@ -369,6 +786,11 @@ def build(adapter) -> dict[str, str]:
             "Manufacturing Notes": DRAWING_NOTES,
             "Isometric View Note": ISOMETRIC_VIEW_NOTE,
         },
+    )
+    name_octant_views(
+        adapter,
+        octants={octant_key(*ISOMETRIC_OCTANT): ISOMETRIC_OCTANT},
+        label=PART_NAME,
     )
     return save_part_and_images(adapter, PART_NAME)
 

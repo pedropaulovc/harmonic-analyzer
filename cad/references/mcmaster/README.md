@@ -30,7 +30,7 @@ recipes:
 | 90145A299 | `sh-vn-pivot-pin` (MHA-SH-VN-58, `RodPin` and `BarPin`; catalogue-only; no vendor model) | 18-8 Stainless Steel Dowel Pin |
 | 90145A414 | `pd-vn-transgear-collar-flat-pin` (MHA-PD-VN-70; catalogue-only; no vendor model) | 18-8 Stainless Steel Dowel Pin |
 | 90231A116 | — (retired TL-VN-85, 2026-11-17: oblique jig deleted; `_mcmaster_90231a116.py` removed) | Brass SAE Washer for Number 8 Screw Size |
-| 90280A108 | `sh-vn-fillister-screw-90280a108` (MHA-SH-VN-52; shared by the dt foot and swing-stop roles and the pd latch-hook screws) | Steel Narrow Fillister Head Slotted Screw |
+| 90280A108 | `sh-vn-fillister-screw-90280a108` (MHA-SH-VN-52; shared by the dt foot and swing-stop roles, the pd latch-hook screws and the pn pen-hanger screws) | Steel Narrow Fillister Head Slotted Screw |
 | 90280A194 | — (a former `ch-vn-frame-side-screw`; diagnostic recipe removed 2026-11-16, #2886) | Steel Narrow Fillister Head Slotted Screw |
 | 90280A196 | `ch-vn-bracket-hold-down-screw` | Steel Narrow Fillister Head Slotted Screw |
 | 90280A197 | `dt-vn-pedestal-hold-down-screw` | Steel Narrow Fillister Head Slotted Screw |
@@ -38,8 +38,8 @@ recipes:
 | 90280A201 | `sh-vn-clamp-screw` (MHA-SH-VN-53; shared by mg and pd) | Steel Narrow Fillister Head Slotted Screw |
 | 90280A203 | `dt-vn-slotted-screw` | Steel Narrow Fillister Head Slotted Screw |
 | 90280A837 | `fr-vn-frame-cross-screw` | Steel Narrow Fillister Head Slotted Screw |
-| 90480A009 | `pn-vn-pen-hanger-nut` (catalogue-only; no vendor model) | Low-Strength Zinc-Plated Steel Hex Nut |
-| 90760A009 | `pn-vn-pen-hanger-jam-nut` (catalogue-only; no vendor model) | Zinc-Plated Steel Narrow-Profile Hex Nut |
+| 90480A009 | — (`pn-vn-pen-hanger-nut` MHA-PN-VN-54 until 2026-11-29, retired; still bought for the standalone `dt-cone-gear-tl-round-arbor` kit, `_mcmaster_90480a009.py` retained) | Low-Strength Zinc-Plated Steel Hex Nut |
+| 90760A009 | — (`pn-vn-pen-hanger-jam-nut` MHA-PN-VN-55 until 2026-11-29; retired) | Zinc-Plated Steel Narrow-Profile Hex Nut |
 | 90760A140 | — (`sm-vn-boss-hook-jam-nut` MHA-SM-VN-55 until 2026-11-09; retired) | Zinc-Plated Steel Narrow-Profile Hex Nut |
 | 91247A720 | — (a former `sm-vn-knife-hanger-stud`; diagnostic recipe removed 2026-11-16, #2886) | Medium-Strength Grade 5 Steel Hex Head Screw |
 | 91251A108 | `dt-vn-cone-tip-block-screw` (catalogue-only; no vendor model) | Black-Oxide Alloy Steel Socket Head Screw |
@@ -104,7 +104,7 @@ recipes:
 | 96659A104 | `sm-vn-knife-hanger-washer` (MHA-SM-VN-54; catalogue-only, no vendor model); `ch-rocker-strap-tl-vn-hub-washer` (MHA-CH-13-TL-VN-52; shop fixture; one washer selected by measurement; tier 1) | 18-8 Stainless Steel SAE Washer for Number 10 Screw Size |
 | 92916A480 | `mg-vn-wheel-axle-back-washer` (catalogue-only; no vendor model) | Brass Washer for Number 10 Screw Size |
 | 93075A194 | — (`pn-vn-hanger-screw` until the 2026-10-14 through-strap nut stack; diagnostic recipe removed 2026-11-16, #2886) | Low-Strength Zinc-Plated Steel Hex Head Screw |
-| 93075A199 | `pn-vn-hanger-screw` | Low-Strength Zinc-Plated Steel Hex Head Screw |
+| 93075A199 | — (`pn-vn-hanger-screw` MHA-PN-VN-50 until 2026-11-29; retired, replaced by 2× `sh-vn-fillister-screw-90280a108` MHA-SH-VN-52) | Low-Strength Zinc-Plated Steel Hex Head Screw |
 | 93585A190 | `dt-vn-cone-lock-knob` | Stainless Steel High-Profile Knurled-Head Thumb Screw |
 | 94025A150 | — (`dt-vn-cone-tip-adjuster` until drawing-guidelines.md rule 18 (thread engagement) E11; diagnostic recipe removed 2026-11-16, #2886) | 18-8 Stainless Steel Slotted Cup-Tip Set Screw |
 | 94025A164 | — (retired MHA-DT-VN-55 `dt-vn-cone-tip-adjuster`, 2026-11-09, owner decision C1 keyed, PR #1992: the MHA-DT-39 end screw replaces it; diagnostic recipe removed) | 18-8 Stainless Steel Slotted Cup-Tip Set Screw |

@@ -1,34 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 3.307 px/mm (the 1/8 in strap 10.5 px). 1/8 in end mill Ø3.175 mm (slot_cutter_dia_mm, shop endmill-carbide-3fl-1-8) at the slots' floor, .420 below Z0 (slot_depth_mm), in the upper plate on its pass along X; its square end drawn as the near half of its end face, arc 12 % of its diameter deep; drawn .55 in out (slot_projection_min_mm 13.97, its least stick-out) to a break line. The screw jack about 4.3 in from the foot (the plan's holding); its size is not on record: schematic. -->
-  <rect class="paper" x="0" y="0" width="760" height="380"/>
-  <text class="title" x="20" y="24">Setup 6 (side view, to scale 3.3 px/mm): pn-pen-hanger-03-slots, the 1/8 in end mill through both plates in line</text>
-  <rect class="fixture-support" x="176.9" y="201.8" width="251.5" height="83.8"/>
-  <rect class="part-kept" x="168.5" y="191.3" width="534.8" height="10.5"/>
-  <rect class="part-kept" x="168.5" y="110.0" width="10.5" height="81.3"/>
-  <rect class="part-kept" x="299.7" y="110.0" width="10.5" height="81.3"/>
-  <rect class="part-removed" x="168.5" y="110.0" width="10.5" height="35.2"/>
-  <rect class="part-removed" x="299.7" y="110.0" width="10.5" height="35.2"/>
-  <rect class="fixture-support" x="168.5" y="107.5" width="251.5" height="83.8" fill="none" stroke-dasharray="4 3"/>
-  <line class="leader" x1="33.2" y1="137.3" x2="554.6" y2="137.3" stroke-dasharray="6 3"/>
-  <text class="label" x="564.5" y="141.3">jaws' top</text>
-  <line class="leader" x1="155.6" y1="145.2" x2="322.9" y2="145.2"/>
-  <line class="leader" x1="467.5" y1="78.0" x2="399.5" y2="107.5"/>
-  <circle class="leader-dot" cx="399.5" cy="107.5" r="2"/>
-  <text class="label" x="471.5" y="70.0">packing block (dashed, in front of the plates):</text>
-  <text class="label" x="471.5" y="86.0">its top {{process.packing_top_mm:in.2dot}} above Z0</text>
-  <path class="cutter" d="M310.20 144.02L310.20 99.08L307.58 101.58L304.95 99.08L302.32 101.58L299.70 99.08L299.70 144.02A5.25 1.26 0 0 0 310.20 144.02Z"/>
-  <line class="arrow" x1="318.0" y1="101.5" x2="372.0" y2="101.5"/>
-  <text class="label" x="20" y="44">1/8 in end mill at the slots' floor, on its pass</text>
-  <text class="label" x="20" y="60">along X through both plates</text>
-  <line class="leader" x1="286" y1="40" x2="310.20" y2="120.0"/>
-  <circle class="leader-dot" cx="310.20" cy="120.0" r="2"/>
-  <rect class="fixture-support" x="519.69" y="201.8" width="20" height="83.8"/>
-  <rect class="fixture-vise" x="150" y="285.6" width="590" height="10"/>
-  <text class="label" x="600" y="218">strap</text>
-  <text class="label-halo" x="240" y="250">support block</text>
-  <text class="label" x="545.69" y="262">screw jack under the strap</text>
-  <text class="label" x="545.69" y="278">(about 4.3 in from the foot)</text>
-  <text class="label" x="20" y="318">Side view from the moving jaw: X0 the foot end (left), Z0 the plates' far ends; slots ({{cad.slots_width_nominal_in:.3dot}}) x {{cad.slots_depth_mm:in.3dot}}</text>
-  <text class="label" x="20" y="334">hatched. Plan as Setup 5 (same clamping); Y0 the fixed jaw; the 1/2 in parallel beside the strap is</text>
-  <text class="label" x="20" y="350">behind it in this view. T3 at least {{process.slot_projection_min_mm:in.2dot}} out; oil brushed on before Cycle Start.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" width="760" height="390" font-family="sans-serif" font-size="13">
+  <!-- Side view at 3.307 px/mm: 1/8 in 3-flute carbide end mill cutting both
+       aligned slots dry along X through the bonded one-piece .063 C260 brass
+       U-guide (pn-pen-hanger-02-slots). Twin packing 1-2-3 blocks sit on
+       1-3/16 in parallel stacks (.060 clear above the strap front, top .0925
+       above Z0). -->
+  <rect class="paper" x="0" y="0" width="760" height="390"/>
+  <text class="title" x="20" y="24">Setup 6 (side view, 3.3 px/mm): pn-pen-hanger-02-slots, 1/8 in end mill through both U-guide flanges</text>
+  <!-- Support 1-2-3 block on vise bed (Z_bed=0..25.4 -> y=206.8..290.6) -->
+  <rect class="fixture-support" x="176.9" y="206.8" width="251.5" height="83.8"/>
+  <!-- Strap (Z_bed=25.4..28.575 -> y=196.3..206.8) -->
+  <rect class="part-kept" x="168.5" y="196.3" width="534.8" height="10.5"/>
+  <!-- Continuous bent .063 brass U-guide (5.3 px thick, Z_bed=28.575..53.213 -> y=115.0..196.3) -->
+  <path class="part-kept" d="M 168.5 115.0 H 173.8 V 186.0 Q 173.8 191.0 178.8 191.0 H 299.9 Q 304.9 191.0 304.9 186.0 V 115.0 H 310.2 V 186.0 Q 310.2 196.3 299.9 196.3 H 178.8 Q 168.5 196.3 168.5 186.0 Z"/>
+  <rect class="part-removed" x="168.5" y="115.0" width="5.3" height="35.2"/>
+  <rect class="part-removed" x="304.9" y="115.0" width="5.3" height="35.2"/>
+  <!-- Twin packing 1-2-3 blocks (dashed, on 1-3/16 in parallel stacks: Z_bed=30.1625..55.5625 -> y=107.2..191.0, .060 clear above strap) -->
+  <rect class="fixture-support" x="168.5" y="107.2" width="251.5" height="83.8" fill="none" stroke-dasharray="4 3"/>
+  <!-- Vise jaw top (Z_bed=44.945 -> y=142.3) -->
+  <line class="leader" x1="33.2" y1="142.3" x2="554.6" y2="142.3" stroke-dasharray="6 3"/>
+  <text class="label" x="564.5" y="146.3">jaws' top</text>
+  <!-- Slot floor -->
+  <line class="leader" x1="155.6" y1="150.2" x2="322.9" y2="150.2"/>
+  <line class="leader" x1="467.5" y1="78.0" x2="399.5" y2="107.2"/>
+  <circle class="leader-dot" cx="399.5" cy="107.2" r="2"/>
+  <text class="label" x="471.5" y="66.0">twin packing 1-2-3 blocks on 1-3/16 in stacks:</text>
+  <text class="label" x="471.5" y="82.0">top {{process.packing_top_mm:in.3dot}} above Z0, bottom .060 above strap</text>
+  <!-- 1/8 in end mill at slot floor -->
+  <path class="cutter" d="M312.8 149.02L312.8 99.08L310.2 101.58L307.6 99.08L304.9 101.58L302.3 99.08L302.3 149.02A5.25 1.26 0 0 0 312.8 149.02Z"/>
+  <line class="arrow" x1="320.0" y1="101.5" x2="374.0" y2="101.5"/>
+  <text class="label" x="20" y="44">1/8 in end mill at slots' floor, cutting dry</text>
+  <text class="label" x="20" y="60">along X through both brass flanges in line</text>
+  <line class="leader" x1="286" y1="40" x2="310.20" y2="125.0"/>
+  <circle class="leader-dot" cx="310.20" cy="125.0" r="2"/>
+  <rect class="fixture-support" x="519.69" y="206.8" width="20" height="83.8"/>
+  <rect class="fixture-vise" x="150" y="290.6" width="590" height="10"/>
+  <text class="label" x="600" y="223">strap</text>
+  <text class="label-halo" x="240" y="255">support block</text>
+  <text class="label" x="545.69" y="267">screw jack under the strap</text>
+  <text class="label" x="545.69" y="283">(about 4.3 in from the foot)</text>
+  <text class="label" x="20" y="324">Side view from moving jaw: X0 foot end (left), Z0 flange free ends; slots ({{cad.slots_width_nominal_in:.3dot}}) x {{cad.slots_depth_mm:in.3dot}}</text>
+  <text class="label" x="20" y="340">hatched, well clear of R.06 bends. Y0 fixed-side packing block inner face (U-guide outer side).</text>
+  <text class="label" x="20" y="356">T4 at least {{process.slot_projection_min_mm:in.2dot}} out (clears packing blocks); cut dry on C260 brass (air blast only, no oil).</text>
 </svg>

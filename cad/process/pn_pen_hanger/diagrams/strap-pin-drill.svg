@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 660" width="760" height="660" font-family="sans-serif" font-size="13">
+  <!-- Plan and section at 3.6 px/mm: 1/16 drill (Ø1.5875 mm = r 2.86 px, 5.72 px wide)
+       pecked 1D through both alignment pin pilot holes into the spoil plate. -->
+  <rect class="paper" x="0" y="0" width="760" height="660"/>
+  <text class="title" x="20" y="24">Setup 2, M6 T3: 1/16 drill on the 2x alignment pin pilot holes (3.6 px/mm)</text>
+  <rect class="clamp" x="74.4" y="47.6" width="571.2" height="32.4"/>
+  <rect class="clamp" x="74.4" y="217.2" width="571.2" height="32.4"/>
+  <rect class="part-rest" x="40.0" y="80.0" width="640.1" height="137.2"/>
+  <path class="part-kept" d="M 68.8 113.8 L 68.8 183.3 L 652.2 163.2 L 652.2 119.3 Z"/>
+  <!-- 2x #29 screw holes already drilled -->
+  <circle class="holes" cx="86.8" cy="130.2" r="6.22"/>
+  <circle class="holes" cx="86.8" cy="166.8" r="6.22"/>
+  <!-- 2x 1/16 pin pilot holes (cutter at pin 1) -->
+  <circle class="cutter" cx="80.2" cy="148.5" r="2.86"/>
+  <circle class="holes" cx="95.8" cy="148.5" r="2.86"/>
+  <text class="label" x="256.0" y="41.6">fixed jaw (Y0); strap +X top edge toward it</text>
+  <text class="label" x="256.0" y="265.6">moving jaw</text>
+  <rect class="hidden" x="49.1" y="84.6" width="548.6" height="128"/>
+  <text class="label" x="20" y="285">1/16 drill pecked through both pin pilots (.379 x .125/.295)</text>
+  <line class="leader" x1="115" y1="268" x2="80.2" y2="151.4"/>
+  <circle class="leader-dot" cx="80.2" cy="151.4" r="2"/>
+  <text class="label" x="470" y="285">spoil plate under the blank (dashed)</text>
+  <line class="leader" x1="580" y1="268" x2="590" y2="210"/>
+  <circle class="leader-dot" cx="590" cy="210" r="2"/>
+  <!-- Section across jaws at pin 1 (X = 11.175 mm = .4399 in), fixed jaw at right -->
+  <rect class="fixture-vise" x="200" y="565" width="237.16" height="12"/>
+  <rect class="clamp" x="200" y="403.2" width="50" height="161.8"/>
+  <rect class="clamp" x="387.16" y="403.2" width="50" height="161.8"/>
+  <rect class="fixture-support" x="250" y="473.56" width="11.43" height="91.44"/>
+  <rect class="fixture-support" x="375.73" y="473.56" width="11.43" height="91.44"/>
+  <rect class="fixture-plate" x="254.57" y="427.84" width="128.02" height="45.72"/>
+  <rect class="part-rest" x="250" y="416.41" width="137.16" height="11.43"/>
+  <!-- 1/16 pin pilot hole at Y = -19.037 mm -> x_sec = 387.16 - 19.037 * 3.6 = 318.63 -->
+  <rect class="part-removed" x="315.77" y="416.41" width="5.72" height="11.43"/>
+  <path class="cutter" d="M321.49 326.0 L321.49 429.64 L318.63 431.36 L315.77 429.64 L315.77 326.0 A2.86 0.8 0 0 1 321.49 326.0 Z"/>
+  <line class="datum" x1="160" y1="427.84" x2="196" y2="427.84"/>
+  <text class="datum-label" x="156" y="432.84" text-anchor="end">Z0</text>
+  <text class="title" x="200" y="312.97">Across the jaws at pin 1 (X.4399), fixed jaw at the right</text>
+  <text class="label" x="449.16" y="519.28">1 in parallel against</text>
+  <text class="label" x="449.16" y="535.28">each jaw</text>
+  <line class="leader" x1="447.16" y1="515.28" x2="381.44" y2="529.28"/>
+  <circle class="leader-dot" cx="381.44" cy="529.28" r="2"/>
+  <text class="label" x="449.16" y="442.7">the spoil plate, {{process.spoil_plate_width_mm:in.2dot}} wide</text>
+  <line class="leader" x1="447.16" y1="438.7" x2="372.76" y2="450.7"/>
+  <circle class="leader-dot" cx="372.76" cy="450.7" r="2"/>
+  <text class="label-on-clamp" x="412.16" y="417.2" text-anchor="middle">fixed</text>
+  <text class="label-on-clamp" x="225" y="417.2" text-anchor="middle">moving</text>
+  <text class="label" x="20" y="604">1/16 drill pecked .063 with full retracts, full diameter {{process.drill_past_mm:in.3dot}} into spoil plate; cutting oil.</text>
+  <text class="label" x="20" y="620">Both 1/16 pilots guide match-drilling MHA-MG-08 at assembly before opening to #52 for MHA-PN-08.</text>
+</svg>

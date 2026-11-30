@@ -967,17 +967,6 @@
       ]
     },
     {
-      "old_stem": "vn-pen-hanger-nut",
-      "old_number": "MHA-VN-063",
-      "new_identities": [
-        {
-          "parent": "pn-pen",
-          "stem": "pn-vn-pen-hanger-nut",
-          "number": "MHA-PN-VN-54"
-        }
-      ]
-    },
-    {
       "old_stem": "vn-pen-marker",
       "old_number": "MHA-VN-065",
       "new_identities": [
@@ -1027,17 +1016,6 @@
           "parent": "pn-pen",
           "stem": "pn-vn-pen-adjust-nut",
           "number": "MHA-PN-VN-53"
-        }
-      ]
-    },
-    {
-      "old_stem": "vn-pen-hanger-jam-nut",
-      "old_number": "MHA-VN-064",
-      "new_identities": [
-        {
-          "parent": "pn-pen",
-          "stem": "pn-vn-pen-hanger-jam-nut",
-          "number": "MHA-PN-VN-55"
         }
       ]
     },
@@ -1255,17 +1233,6 @@
         {
           "stem": "dt-crank-hub",
           "number": "MHA-DT-31"
-        }
-      ]
-    },
-    {
-      "old_stem": "vn-hanger-screw",
-      "old_number": "MHA-VN-007",
-      "new_identities": [
-        {
-          "parent": "pn-pen",
-          "stem": "pn-vn-hanger-screw",
-          "number": "MHA-PN-VN-50"
         }
       ]
     },
@@ -2614,6 +2581,17 @@
           "number": "MHA-PD-VN-71"
         }
       ]
+    },
+    {
+      "old_stem": "pn-pen-hanger-pin",
+      "old_number": null,
+      "introduced": "2026-11-29",
+      "new_identities": [
+        {
+          "stem": "pn-pen-hanger-pin",
+          "number": "MHA-PN-08"
+        }
+      ]
     }
   ],
   "retired_identities": [
@@ -3264,6 +3242,42 @@
           "parent": "pd-paper-drive",
           "stem": "pd-vn-transgear-knob-cup-pin",
           "number": "MHA-PD-VN-62"
+        }
+      ],
+      "status": "retired"
+    },
+    {
+      "old_stem": "vn-hanger-screw",
+      "old_number": "MHA-VN-007",
+      "new_identities": [
+        {
+          "parent": "pn-pen",
+          "stem": "pn-vn-hanger-screw",
+          "number": "MHA-PN-VN-50"
+        }
+      ],
+      "status": "retired"
+    },
+    {
+      "old_stem": "vn-pen-hanger-nut",
+      "old_number": "MHA-VN-063",
+      "new_identities": [
+        {
+          "parent": "pn-pen",
+          "stem": "pn-vn-pen-hanger-nut",
+          "number": "MHA-PN-VN-54"
+        }
+      ],
+      "status": "retired"
+    },
+    {
+      "old_stem": "vn-pen-hanger-jam-nut",
+      "old_number": "MHA-VN-064",
+      "new_identities": [
+        {
+          "parent": "pn-pen",
+          "stem": "pn-vn-pen-hanger-jam-nut",
+          "number": "MHA-PN-VN-55"
         }
       ],
       "status": "retired"

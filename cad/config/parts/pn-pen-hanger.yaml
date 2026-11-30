@@ -1,27 +1,33 @@
 pn-pen-hanger:
   number: MHA-PN-02
-  material: LOW-CARBON STEEL, E.G. 1018 CF
-  material_specification: AISI 1018 CF flat, 1/8 x 3/4 REF
-  # Stock: OnlineMetals 4804, 1/8 x 3/4 in 1018 cold-finish flat, 24 in,
-  # bought for this part in the 2026-11-03 machine stock order (#2436); the
-  # strap and both guide plates come from it.
+  material: "STRAP: 1018 CF; U-GUIDE: C260 BRASS"
+  material_specification: 1/8 x 1-1/2 1018 CF flat (strap) + .063 C260 ultra-formable brass sheet (U-guide)
+  # Stock: strap from 1/8 x 1-1/2 in 1018 cold-finish flat (stock.1018-flat-1-8x1-1-2,
+  # on hand); one-piece bent U-guide bracket from .063 x 6 x 6 in ultra-formable C260
+  # brass sheet (stock.c260-sheet-063-6x6, McMaster 8956K455, on hand).
+  # Owner ruling 2026-11-29 (operation video 4/4 at 9:30): single bent U-shaped
+  # sheet-metal guide bracket bonded face-to-face to the full-length strap front;
+  # top mounted to MHA-MG-08 with 2x front-driven MHA-SH-VN-52 fillister screws
+  # and 2x vertically stacked match-drilled MHA-PN-08 alignment pins.
   # Delegated ruling 2026-11-21 (Main), owner review #2144: no MIL spec on the
-  # finish; the owner ruled cold blackening (Presto Black PC9) acceptable as the
-  # drawing's black oxide.
-  finish: "matte black oxide, oil sealed"
+  # finish; follows the owner precedent ruling cold blackening (Presto Black
+  # PC9) acceptable on steel, extended to chemical blackening on the C260 brass
+  # U-guide (owner ruling 2026-11-29). Specific shop products live in the
+  # traveler only (drawing-guidelines.md rule 7).
+  finish: "matte black oxide on steel, chemically blackened brass, oil sealed"
   quantity: 1
   tolerance_class: machined_block
   fit_class: fastener_clearance
-  process: "machined (steel); guide plates bonded to the strap (LOCTITE 638); slots cut after the 24 h cure with each plate held between parallels or packing blocks on both faces, up to just below its slot, and the slots taken in light passes, so the cutter pushes the plate into the packing and never pries it off the bond; blackened last"
+  process: "CNC milled steel strap (2x #29 clearance holes + 2x 1/16 pin pilot holes at .379, .125/.295 +/-.005); one-piece .063 C260 brass U-guide bracket bent 90 deg (R.06 inside bends) and bonded flat web-to-strap front (LOCTITE 638); both slots cut in line after the 24 h cure with the U-guide clamped square; 2x 1/16 pilot holes guide match-drilling MHA-MG-08 at assembly then open to #52; blackened last (Oxpho-Blue on steel, Brass Black on brass)"
   drawing_unit: in
   machinist_exceptions:
     - id: "RV-01"
       kind: "accept"
-      where: "the hanger-screw #8 close-clearance hole's native Hole Wizard callout only: its hw-diam variable's decimal places, written as 3 at drawing time from draw_pn_pen_hanger.SCREW_HOLE_CALLOUT_PRECISION through _drawing_hole_callout.set_hole_callout_precision (ICalloutLengthVariable.Precision)"
+      where: "the 2x hanger-screw #29 (.136) clearance holes' native Hole Wizard callout only: its hw-diam variable's decimal places, written as 3 at drawing time from draw_pn_pen_hanger.SCREW_HOLE_CALLOUT_PRECISION through _drawing_hole_callout.set_hole_callout_precision (ICalloutLengthVariable.Precision)"
       finding: "a drawing script writes hole callout precision at render time instead of importing part-authored places (drawing-simplicity-policy.md model ownership, rules 3 and 4)"
       reason: "Owner ruling 2026-11-08 (Pedro), #2144 item 1.2: drawing-side ICalloutLengthVariable precision is the established merged pattern. Native experiment run 20261102T230110877Z: part-authored Hole Wizard precision did not reach the callout (read -1, the document default). Owner review #2144. This accepts no other precision, band, callout or package departure."
     - id: "RV-02"
       kind: "accept"
-      where: "note 1 only: the two guide plates' faced ends bonded with LOCTITE 638 across the strap front (a flat metal-to-metal joint clamped square), slotted after the bond and blackened last"
+      where: "note 1 only: the one-piece bent .063 C260 brass U-guide bracket's flat vertical web bonded face-to-face with LOCTITE 638 onto the steel strap front (a flat metal-to-metal lap-shear joint clamped square), slotted after the 24 h cure and blackened last"
       finding: "a sheet-to-metal joint held by an anaerobic retaining compound on a flat face, not one of rule 23's counted means (braze, soft solder on a shear lap, retaining compound for a tube in a sleeve)"
-      reason: "Owner ruling 2026-11-14 (Pedro), #2435: the joint filler is 'loctite': no torch, no solder, no braze. LOCTITE 638 is the shop's owned grade; the joint is metal to metal far inside its 0.25 mm gap, it is rated to 180 C so the part takes the hot black-oxide bath after slotting (TDS May 2024), and the load is a marker's drag. This accepts no other joint, band, callout or package departure. (owner-accepted)"
+      reason: "Owner rulings 2026-11-14 (#2435: loctite, no torch/solder/braze) and 2026-11-29 (operation video 4/4 at 9:30: single bent U-guide bonded to strap front). LOCTITE 638 is the shop's owned grade; the lap-shear web area (0.69 in^2) is metal-to-metal far inside 638's 0.25 mm gap and sees only a marker's drag. This accepts no other joint, band, callout or package departure. (owner-accepted)"

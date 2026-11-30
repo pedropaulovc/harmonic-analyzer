@@ -27,8 +27,7 @@ from pn_pen_assembly_spec import (
     BOM_ORDER,
     FRAME,
     HANGER,
-    HANGER_JAM_NUT,
-    HANGER_NUT,
+    HANGER_PIN,
     HANGER_SCREW,
     MARKER,
     ROD,
@@ -115,9 +114,8 @@ STIRRUP_CLEAR = 32.0
 STIRRUP_OFF = carriage.FRAME_ORIGIN_LOCAL[0] + STIRRUP_CLEAR
 
 EXPLODE_STEPS: tuple[ExplodeStep, ...] = (
-    ("hanger jam nut off", (HANGER_JAM_NUT,), "z", -26.0),
-    ("hanger nut off", (HANGER_NUT,), "z", -14.0),
-    ("hanger screw out behind", (HANGER_SCREW,), "z", 22.0),
+    ("hanger screws out front", (HANGER_SCREW,), "z", -22.0),
+    ("hanger pins out back", (HANGER_PIN,), "z", 20.0),
     # Up off the eye, then an equal +X/-Z pair: to the reader's left in the
     # exploded view, clear of the rod and stud. Left in place, its
     # run read through hanger nut 13 (machinist review r3); lifted 60 instead,

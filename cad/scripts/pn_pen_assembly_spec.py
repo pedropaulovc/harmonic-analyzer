@@ -55,9 +55,8 @@ FRAME = "pn-pen-frame"
 THUMB_SCREW = "pn-vn-pen-set-screw"
 MARKER = "pn-vn-pen-marker"
 WIRE = "sh-vn-music-wire"
-HANGER_SCREW = "pn-vn-hanger-screw"
-HANGER_NUT = "pn-vn-pen-hanger-nut"
-HANGER_JAM_NUT = "pn-vn-pen-hanger-jam-nut"
+HANGER_SCREW = "sh-vn-fillister-screw-90280a108"
+HANGER_PIN = "pn-pen-hanger-pin"
 
 # Component inventory: builder placement, explode moves, and drawing BOM all
 # match this list. BOM_ORDER is the builder insertion order (hanger, rod,
@@ -75,10 +74,11 @@ BOM_ORDER = (
     STUD_NUT,
     WIRE,
     HANGER_SCREW,
-    HANGER_NUT,
-    HANGER_JAM_NUT,
+    HANGER_PIN,
 )
-QUANTITIES = {stem: 1 for stem in BOM_ORDER}
+QUANTITIES = {
+    stem: 2 if stem in (HANGER_SCREW, HANGER_PIN) else 1 for stem in BOM_ORDER
+}
 
 
 # Exploded view camera (explode steps live in pn_pen_explode_spec).
@@ -318,5 +318,5 @@ assert (
     <= 0.5 * 25.4 / 10**TRAVEL_PRECISION
 )
 assert (
-    TRAVEL_REFERENCE - TRAVEL_TOLERANCE_MM > hanger.GUIDE_PITCH + hanger.GUIDE_PLATE_T
+    TRAVEL_REFERENCE - TRAVEL_TOLERANCE_MM > hanger.GUIDE_PITCH + hanger.GUIDE_SHEET_T
 )

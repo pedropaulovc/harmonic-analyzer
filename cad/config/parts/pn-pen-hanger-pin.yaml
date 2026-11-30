@@ -1,0 +1,11 @@
+pn-pen-hanger-pin:
+  title: Pen Hanger Alignment Pin
+  number: MHA-PN-08
+  description: "PEN HANGER ALIGNMENT PIN"
+  material: AISI O1 or W1 drill rod, 1/16 in
+  material_specification: AISI O1 or W1 drill rod, 1/16 in
+  finish: bare steel; protect with ISO VG 32 machine-oil film
+  quantity: 2
+  tolerance_class: machined_block
+  process: "cut from 1/16 in drill rod; bonded in MHA-MG-08 blind holes and slip fit in MHA-PN-02 at assembly"
+  drawing_unit: in

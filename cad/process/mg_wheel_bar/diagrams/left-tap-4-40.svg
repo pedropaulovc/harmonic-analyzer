@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 430" font-family="sans-serif" font-size="13">
+  <rect class="paper" x="0" y="0" width="780" height="430"/>
+  <text class="title" x="20" y="20">Setup 3, #4-40 hand tap under spring guide (spindle stopped): section at tap 1 (1 in = 100 px)</text>
+  <line class="fixture-table" x1="60" y1="400" x2="380" y2="400"/>
+  <path class="hidden" d="M131 223 H191 V400 H131 Z"/>
+  <path class="hidden" d="M287.5 223 H347.5 V400 H287.5 Z"/>
+  <text class="label" x="137" y="390">moving</text>
+  <text class="label" x="297" y="390">fixed</text>
+  <rect class="part-kept" x="203.5" y="212.5" width="84" height="37.5"/>
+  <!-- Spring tap guide (1/2 in = 50 px shank, class="cutter", shallow round-end arcs + pilot point) -->
+  <path class="cutter" d="M242.8 44 A25 3.5 0 0 1 292.8 44 L292.8 82 A25 3.5 0 0 1 242.8 82 Z"/>
+  <path class="cutter" d="M263.8 85 L271.8 85 L267.8 103 Z"/>
+  <!-- T-handle tap wrench (class="cutter") between spring guide point and tap -->
+  <path class="cutter" d="M206 105 L329.6 105 A5 5.5 0 0 1 329.6 116 L206 116 A5 5.5 0 0 1 206 105 Z"/>
+  <path class="cutter" d="M255.8 116 L279.8 116 L279.8 140 A12 2.2 0 0 1 255.8 140 Z"/>
+  <!-- #4-40 hand tap (Ø.112 in = 11.2 px, shallow arc on chamfered end) -->
+  <path class="cutter" d="M273.4 142 L273.4 256 L271.0 264 A3.2 1.2 0 0 1 264.6 264 L262.2 256 L262.2 142 A5.6 1.2 0 0 1 273.4 142 Z"/>
+  <line class="centre-line" x1="267.8" y1="84" x2="267.8" y2="290"/>
+  <line class="datum" x1="80" y1="250" x2="125" y2="250"/>
+  <text class="datum-label" x="30" y="246">Z0 (F)</text>
+  <line class="datum" x1="287.5" y1="190" x2="287.5" y2="216"/>
+  <text class="datum-label" x="352" y="214">Y0 (T)</text>
+  <line class="leader" x1="292.8" y1="64" x2="352" y2="64"/>
+  <text class="label" x="356" y="68">spring tap guide in 1/2 in R8 collet (spindle stopped)</text>
+  <line class="leader" x1="334.6" y1="110" x2="352" y2="110"/>
+  <text class="label" x="356" y="114">T-handle tap wrench + #4-40 UNC-2B hand tap, cutting oil:</text>
+  <text class="label" x="356" y="130">1/4 turn forward, back to break chip, through into air</text>
+  <text class="label" x="356" y="146">at X {{cad.hanger_tap_1_station_in:.3f}} and X {{cad.hanger_tap_2_station_in:.3f}} (both #43 holes)</text>
+  <line class="leader" x1="267.8" y1="266" x2="267.8" y2="410"/>
+  <text class="label" x="261.8" y="422" text-anchor="end">tap exits into open air</text>
+  <text class="title" x="430" y="270">Plan, fixed jaw at the top (1 in = 25 px)</text>
+  <rect class="clamp" x="471" y="280" width="156.2" height="30"/>
+  <rect class="clamp" x="471" y="331" width="156.2" height="30"/>
+  <rect class="part-kept" x="460" y="310" width="232.3" height="21"/>
+  <circle class="holes" cx="520" cy="314.9" r="2.33"/>
+  <circle class="cutter" cx="464.6" cy="314.9" r="1.4"/>
+  <circle class="holes" cx="474.6" cy="314.9" r="1.4"/>
+  <line class="datum" x1="460" y1="290" x2="460" y2="306"/>
+  <text class="datum-label" x="432" y="300">X0</text>
+  <line class="leader" x1="469.6" y1="318" x2="505" y2="385"/>
+  <text class="label" x="509" y="390">2X #4-40 UNC-2B THRU (.400 pitch)</text>
+</svg>

@@ -1086,3 +1086,7 @@ description = "C36000 free-machining brass (360-H02, extruded), round bar, 1/2 i
 description = "C36000 free-machining brass (360-H02, extruded), round bar, 1/4 in"
 [stock.c360-round-7-8]
 description = "C36000 free-machining brass (360-H02, extruded), round bar, 7/8 in"
+# Moved here from dt.toml (2026-11-29): shared by dt_pinion_lever_pin (MHA-DT-30)
+# and pn_pen_hanger_pin (MHA-PN-08), both sawn from the on-hand 3 ft O1 rod.
+[stock.drill-rod-1-16]
+description = "Drill rod (O1 or W1 tool steel, annealed, ground), round bar, 1/16 in"

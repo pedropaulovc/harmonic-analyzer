@@ -1,13 +1,4 @@
-"""The pen hanger's CAM recipe agrees with its model and plan.
-
-``cad/process/pn_pen_hanger/cam.py`` writes every path itself; its
-``context`` runs here on the drawing's requirement manifest (the features the
-``flat_bar`` adapter binds) with no FreeCAD and no SolidWorks, and refuses
-any plan number that disagrees with the model, the shop or the holding. The
-posted programs are stood in for by the recipe's own section lines under the
-grbl post's tool-change block, so every check the recipe declares runs on
-them, and seeded faults show each check catches what it guards.
-"""
+"""The pen hanger's CAM recipe agrees with its model and plan."""
 
 from __future__ import annotations
 
@@ -40,9 +31,6 @@ def ctx() -> dict:
 
 
 def _post(ctx: dict, out: Path) -> None:
-    """Each program as the runtime posts it: the grbl preamble, then per
-    section an M6 block (M5, the operator's %msg, M6, M3) and its lines, the
-    feeds in in/min."""
     sections = {op[0]: job for job in ctx["jobs"] for op in job["ops"]}
     lines_of = {op[0]: op[2] for job in ctx["jobs"] for op in job["ops"]}
     for name, groups in RECIPE.PROGRAMS:
@@ -74,7 +62,9 @@ def _post(ctx: dict, out: Path) -> None:
                 ),
             ]
         text += ["M5", "G17 G90", "M2"]
-        (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, text)) + "\n", encoding="utf-8")
+        (out / f"{name}.nc").write_text(
+            "\n".join(map(_gcode.to_inches, text)) + "\n", encoding="utf-8"
+        )
 
 
 def _findings(ctx: dict, out: Path) -> list:
@@ -90,36 +80,25 @@ def _expect(ctx: dict, program: str, check: str) -> dict:
 
 
 def test_context_numbers_the_tools_and_places_the_cuts(ctx) -> None:
-    assert ctx["numbers"] == {"spot": 1, "drill-15": 2, "em-eighth": 3}
-    assert "pn-em-3-16-1018-cf" not in SHOP["settings"]
-    assert "endmill-hss-tin-2fl-3-16" not in SHOP["tools"]
-    assert "lathe-plunge-3-16-c360" not in SHOP["settings"]
-    # The screw hole 5.0 mm below the strap's top end (X0 + .315 in) and
-    # 6.80 mm in from its outer top corner, the strap centred on the bar.
+    assert ctx["numbers"] == {"spot": 1, "drill-29": 2, "drill-1-16": 3, "em-eighth": 4}
     spot = _expect(ctx, "pn-pen-hanger-01-strap@0", "holes")
     drill = _expect(ctx, "pn-pen-hanger-01-strap@1", "holes")
-    assert spot["centres"] == drill["centres"] == [[13.0, -20.895]]
-    # The #15's full diameter .5 mm into the spoil plate; the spot on the
-    # thinnest bar's top.
-    assert drill["z_bottom"] == -1.874
-    assert spot["z_bottom"] == 1.18
-    # Fourteen tabs on the strap, four on each plate, all .050 thick on the
-    # bar's underside.
-    strap = _expect(ctx, "pn-pen-hanger-01-strap@2", "outline")
-    plates = _expect(ctx, "pn-pen-hanger-02-plates", "outline")
+    pin_drill = _expect(ctx, "pn-pen-hanger-01-strap@2", "holes")
+    assert drill["centres"] == [[13.0, -24.117], [13.0, -13.957]]
+    assert pin_drill["centres"] == [[11.175, -19.037], [15.493, -19.037]]
+    assert spot["centres"] == [*drill["centres"], *pin_drill["centres"]]
+    assert drill["z_bottom"] == -1.538
+    assert pin_drill["z_bottom"] == -0.977
+    assert spot["z_bottom"] == 1.684
+    strap = _expect(ctx, "pn-pen-hanger-01-strap@3", "outline")
     assert len(strap["tabs"]) == 14
-    assert len(plates["tabs"]) == 8
-    assert {
-        (t["top"], t["floor"], t["thickness"]) for t in strap["tabs"] + plates["tabs"]
-    } == {(1.27, 0.0, 1.27)}
-    # The outlines' four levels from the thickest bar's top to .010 into
-    # the spoil plate.
+    assert {(t["top"], t["floor"], t["thickness"]) for t in strap["tabs"]} == {
+        (1.27, 0.0, 1.27)
+    }
     assert strap["passes"][0]["levels"] == [2.375, 1.499, 0.622, -0.254]
-    # The slots: 22 levels to the drawn depth, two passes .9652 either side
-    # of the plates' centre line.
     slots = _lines(ctx, "slots")
     assert slots.count("G1 Z-10.668 F{feed}") == 1
-    assert sum(line.startswith("G1 Z") for line in slots) == 22
+    assert sum(line.startswith("G1 Z") for line in slots) == 46
     assert {line.split()[2] for line in slots if line.startswith("G1 X")} == {
         "Y-7.061",
         "Y-5.131",
@@ -141,15 +120,14 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ({"bar_edge_offset_mm": 15.0}, "bar_edge_offset_mm"),
         ({"spoil_plate_width_mm": 40.0}, "narrower than the bar"),
         ({"jaw_top_mm": 7.0}, "jaw_top_mm"),
-        ({"spot_dia_mm": 4.8}, "under the #15"),
+        ({"spot_dia_mm": 1.7}, "under the 1/16 pin pilot drill"),
         ({"tab_station_7_mm": 168.0}, "corners at the strap's ends"),
         ({"tab_station_4_mm": 100.0}, "tab_pitch_max_mm"),
-        ({"plate_end_waste_mm": 8.0}, "plate_end_waste_mm"),
-        ({"plate_tab_station_1_mm": 20.0}, "plate_tab_station_1_mm"),
         ({"plate_gap_mm": 36.0}, "plate_gap_mm"),
         ({"slot_offset_mm": 1.1, "slot_width_mm": 5.375}, "inside its band"),
         ({"slot_levels": 20, "slot_level_mm": 0.5334}, "slot_level_max_mm"),
-        ({"slot_projection_min_mm": 13.0}, "gripped on its flutes"),
+        ({"slot_projection_min_mm": 13.0}, "collet reaches the packing block"),
+        ({"packing_support_mm": 28.575, "packing_top_mm": 0.762}, "clear the thickest strap"),
         ({"packing_block_mm": 19.05}, "packing_top_mm"),
         ({"em_feed_per_min_mm": 250.0}, "em_feed_per_min_mm"),
     ],
@@ -162,8 +140,6 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(changes, detail) -> None
 
 
 def _seed(ctx: dict, key: str, pick, change) -> dict:
-    """``ctx`` with the first line of operation ``key`` that ``pick`` accepts
-    replaced by ``change(line)``."""
     seeded = copy.deepcopy(ctx)
     lines = _lines(seeded, key)
     index = next(i for i, line in enumerate(lines) if pick(line))
@@ -174,35 +150,24 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
 @pytest.mark.parametrize(
     ("key", "pick", "change", "check"),
     [
-        # A strap tab cut through: the hop's lift left at the level below it.
         (
             "strap_outline",
             lambda line: line == "G1 Z1.270 F{feed}",
             lambda line: "G1 Z0.622 F{feed}",
             "outline",
         ),
-        # A plate tab cut thin: the hop too low.
-        (
-            "plate_outline",
-            lambda line: line == "G1 Z1.270 F{feed}",
-            lambda line: "G1 Z1.000 F{feed}",
-            "outline",
-        ),
-        # The #15 stopped short of the spoil plate.
         (
             "strap_drill",
-            lambda line: line == "G1 Z-1.874 F{feed}",
+            lambda line: line == "G1 Z-1.538 F{feed}",
             lambda line: "G1 Z0.500 F{feed}",
             "holes",
         ),
-        # A slot pass run .3 mm off line, into the upper plate's outer arm.
         (
             "slots",
             lambda line: line == "G1 X46.013 Y-5.131 F{feed}",
             lambda line: "G1 X46.013 Y-4.831 F{feed}",
             "keep_out",
         ),
-        # The slots' last level left .37 mm short of the drawn depth.
         (
             "slots",
             lambda line: line == "G1 Z-10.668 F{feed}",

@@ -1,25 +1,30 @@
-r"""Create the curated machinist drawing for the pen hanger.
+r"""Create the curated machinist drawing for the pen hanger (MHA-PN-02).
 
-The SLDPRT remains authoritative.  This recipe supplies only the hanger's views,
-the placement of its imported model dimensions, the hanger-screw hole callout,
-the slots' shared centreline and the property-linked notes; sheet/template and
-export behavior lives in ``_drawing_common``.  Dimension import and curation
-live in ``_drawing_dimension_import``; places and bands are authored on the
-part.
+The SLDPRT remains authoritative.  This recipe supplies the hanger's views,
+the placement of its imported model dimensions, the native 2x #4-clearance
+Hole Wizard callout, the 2x #52 assembly pin-hole callout, the slots' shared
+centreline and the property-linked notes; sheet/template and export behavior
+lives in ``_drawing_common``.
 
-The pen hanger is a black tapered steel strap (1/8 flat, .63 -> .48 wide,
-6.38 tall; decimal-inch sheet) with two open U guide plates bonded across its
-front face; the pen rod
-hangs in both slots.  The front view (1:1, ``*Back``: looking at the strap's
-front face and the plates from the machine front, as note 1 names it) carries
-the strap outline, the screw-hole station, the upper plate's drop, the
-plates' bar-stock thickness (a reference, SEE NOTE 1) and the
-centreline both slots share; section A-A (2:1) cuts the strap just above the
-upper plate and looks down onto its U, carrying the slot (its depth and the
-plate's reach both from the plate's free end), its corner radius, the strap's
-bar-stock thickness (a reference) and the plate's overhang past the strap's
-edge (its bond station across the strap); the shaded isometric (1:1) fills
-the right of the sheet.
+The pen hanger is a tapered 1/8 in 1018 CF steel strap (.76 -> .48 wide,
+6.38 tall) with ONE single bent U-shaped .063 in C260 brass sheet-metal guide
+bracket (R.06 inside 90 deg bends, .48 wide, .97 reach, 1.69 outer span)
+bonded face-to-face onto the strap front, both slots cut in line after the
+24 h cure.  Views on Sheet 1:
+- Front (``*Back``, 1:1): overall strap outline, slots' shared centreline,
+  Section A-A cut line and Detail B circle.
+- Right side (``*Left``, 1:1, third-angle projected right of Front): upper
+  flange drop, flange reach and Detail C circle on the upper 90 deg bend.
+- Detail B (3:1): top mounting pattern — 2x #4 free-fit (#29) clearance holes
+  (.179 and .579 baseline from corner, .197 drop) and 2x alignment pin holes
+  (.379 baseline, .125/.295 drops, .XXX +/-.005; 1/16 pilot thru in Setup 2,
+  match-drilled into MHA-MG-08 and opened to #52 at assembly, SEE NOTE 3).
+- Detail C (2:1): upper U-guide bend — (.063) SHEET (SEE NOTE 1)
+  and 2X R.06 inside bend radius.
+- Section A-A (2:1): upper flange slot — (.201) REF clearance on MHA-PN-04
+  (SEE NOTE 2), .14 arm, .48 width, .42 depth, 2X R.08 MAX corners and
+  (.125) 1/8 CF FLAT strap thickness.
+- Shaded Isometric (1:1) on the far right.
 
 Run with SolidWorks open::
 
@@ -33,6 +38,7 @@ import math
 import sys
 from typing import Any
 
+from solidworks_mcp.adapters import sw_type_info as _sw_type_info
 from solidworks_mcp.adapters.com_variant import double_array
 from solidworks_mcp.adapters.solidworks.drawing import (
     auto_center_marks,
@@ -53,6 +59,7 @@ from _drawing_common import (
 )
 from _drawing_detail_projection import settle_detail_projection
 from _drawing_dimension_import import curate_view_dimensions
+import _drawing_hidden_sketches as hidden_sketches
 from _drawing_dimensions import (
     assert_imported_precision,
     offset_dimension_text,
@@ -71,6 +78,7 @@ from _printed_limits import drilled_limits, limits
 from _drawing_sections import create_section_view
 from _drawing_view_display import set_hidden_lines_removed
 from _machinist_review_mode import MachinistReviewMode
+from _named_views import octant_view_name
 from _paths import CAD_ROOT
 from _section_axis import position_section_caption
 from _session import run_build
@@ -82,15 +90,30 @@ from pn_pen_hanger_spec import (
     DRAWING_NOTES,
     DRAWING_PRECISION_BY_NAME,
     FLAT_BAR_T_RANGE,
-    GUIDE_PLATE_T,
+    GUIDE_BEND_R_IN,
+    GUIDE_BEND_R_OUT,
+    GUIDE_OUTER_SPAN,
     GUIDE_PLATE_WIDTH,
     GUIDE_PLATE_YS,
+    GUIDE_SHEET_T,
+    GUIDE_SHEET_T_RANGE,
+    ISOMETRIC_OCTANT,
     ISOMETRIC_VIEW_NOTE,
+    PIN_DROPS,
+    PIN_FROM_PLUS_X_CORNER,
+    PIN_HOLE_CALLOUT,
+    PIN_HOLE_DIA,
+    PIN_HOLES_XY,
+    PIN_PILOT_DIA,
+    PIN_X,
     PLATE_FRONT_Z,
     PLATE_REACH,
     REFERENCE_DIMENSIONS,
+    SCREW_FROM_PLUS_X_CORNER,
+    SCREW_HOLE_CALLOUT_BELOW,
     SCREW_HOLE_DIA,
-    SCREW_HOLE_XY,
+    SCREW_HOLES_XY,
+    SCREW_Y,
     SLOT_BOTTOM,
     SLOT_BOTTOM_Z,
     SLOT_CORNER_R,
@@ -106,7 +129,6 @@ from pn_pen_hanger_spec import (
     STRAP_Z,
     UNIT,
     UPPER_PLATE_DROP,
-    UPPER_PLATE_OVERHANG,
 )
 
 
@@ -125,22 +147,27 @@ SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
-SHEET_SCALE = (1.0, 1.0)  # the 6.38-tall strap fits the sheet at full size
+SHEET_SCALE = (1.0, 1.0)
 FRONT_SCALE = (1, 1)
-SECTION_SCALE = (2, 1)  # the slot's three-place REF and its corner radius need room
-# At 1:1 the strap's edges, slots and plates read in the empty right half of
-# the sheet (the 1:2 iso read as a silhouette).  No drawing-view-only
-# lighting exists, so the part's own colour (BAR_STEEL, not PANEL_BLACK:
-# build_pn_pen_hanger) is what keeps the shaded faces lighter than the edges.
+SIDE_SCALE = (1, 1)
+DETAIL_B_SCALE = (3, 1)
+DETAIL_C_SCALE = (2, 1)
+SECTION_SCALE = (2, 1)
 ISO_SCALE = (1, 1)
+
 _FRONT_M_PER_MM = FRONT_SCALE[0] / FRONT_SCALE[1] / 1000.0
+_SIDE_M_PER_MM = SIDE_SCALE[0] / SIDE_SCALE[1] / 1000.0
+_DETAIL_B_M_PER_MM = DETAIL_B_SCALE[0] / DETAIL_B_SCALE[1] / 1000.0
+_DETAIL_C_M_PER_MM = DETAIL_C_SCALE[0] / DETAIL_C_SCALE[1] / 1000.0
 _SECTION_M_PER_MM = SECTION_SCALE[0] / SECTION_SCALE[1] / 1000.0
 
-# Model extents (local mm) of the front (X-Y) silhouette.
+# Model extents (local mm).
 _X = (min(STRAP_TOP_X[0], STRAP_BOT_X[0]), max(STRAP_TOP_X[1], GUIDE_PLATE_WIDTH / 2.0))
 _Y = (STRAP_BOT_Y, 0.0)
+_Z = (PLATE_FRONT_Z, STRAP_Z[1])
 _CX = (_X[0] + _X[1]) / 2.0
 _CY = (_Y[0] + _Y[1]) / 2.0
+_CZ = (_Z[0] + _Z[1]) / 2.0
 _HALF_PLATE = GUIDE_PLATE_WIDTH / 2.0
 
 
@@ -153,15 +180,10 @@ def _strap_x_at(y_mm: float) -> tuple[float, float]:
     )
 
 
-_UPPER_TOP_Y = GUIDE_PLATE_YS[1] + GUIDE_PLATE_T
+_UPPER_TOP_Y = -UPPER_PLATE_DROP
 
-# Section A-A: a horizontal cutting plane just above the upper plate, looking
-# down (-y) onto it: the strap's cut is hatched and the plate's U prints
-# below it as visible outline (the lower plate, alike and in line, hides
-# behind it).  The plane clears the plate's top face by SECTION_ABOVE_PLATE,
-# so the heavy cutting line does not overprint the 1.5 plate on the 1:1
-# front view, yet stays close enough that the strap edge it cuts reads the
-# plate's overhang at the plate to the printed place (guarded below).
+# Section A-A: horizontal cutting plane just above the upper flange, looking
+# down (-y) onto its U-slot.
 SECTION_ABOVE_PLATE = 0.8
 SECTION_Y = _UPPER_TOP_Y + SECTION_ABOVE_PLATE
 _STRAP_CUT_X = _strap_x_at(SECTION_Y)
@@ -169,52 +191,50 @@ _SECTION_X = (min(_STRAP_CUT_X[0], -_HALF_PLATE), max(_STRAP_CUT_X[1], _HALF_PLA
 _SECTION_Z = (PLATE_FRONT_Z, STRAP_Z[1])
 _SX = (_SECTION_X[0] + _SECTION_X[1]) / 2.0
 _SZ = (_SECTION_Z[0] + _SECTION_Z[1]) / 2.0
-# The plate's +x edge past the strap's cut edge: the overhang the section
-# prints from the strap's cut corner, the same .XX value as at the plate's
-# top face.
-_OVERHANG_AT_CUT = _HALF_PLATE - _STRAP_CUT_X[1]
-_OVERHANG_PLACES = DRAWING_PRECISION_BY_NAME["PlateOverhang"]
-if round(_OVERHANG_AT_CUT / 25.4, _OVERHANG_PLACES) != round(
-    UPPER_PLATE_OVERHANG / 25.4, _OVERHANG_PLACES
-):
-    raise AssertionError(
-        "section A-A sits too far above the plate to read its overhang"
-    )
-# Cutting-line overrun clears both arrow letters (5.5 mm wide) from the
-# slanted strap edge (~1.3 mm each side) and from StrapTaperDx's extension
-# line on -x (the 6.38 strap of #748 tapers more steeply, so 3.5 would collide).
 SECTION_LINE_OVERRUN = 3.2
 SECTION_LINE_MODEL_MM = (
     (_SECTION_X[1] + SECTION_LINE_OVERRUN, SECTION_Y, 0.0),
     (_SECTION_X[0] - SECTION_LINE_OVERRUN, SECTION_Y, 0.0),
 )
 
-# Sheet layout (metres): front view on the left, screw-hole callout in the
-# gap to its right, section A-A centred with width rows and caption below,
-# slot-width block to its right, notes below the caption, isometric on right.
-FRONT_CENTER = (0.075, 0.150)
-SECTION_CENTER = (0.230, 0.195)
-# 1:1 isometric (~42 x 158 mm) sits between the top border and its note,
-# ~17 mm right of the slot width's text block.
-ISO_CENTER = (0.362, 0.166)
-# Note top-left centred under the iso (~2.5 mm/char), 12 mm above title block.
-ISO_NOTE_XY = (ISO_CENTER[0] - len(ISOMETRIC_VIEW_NOTE) * 0.0025 / 2.0, 0.080)
-NOTES_XY = (0.110, 0.094)
-# Text centre: leader exits the hole's right rim and drops right across only
-# the tapered strap edge and StrapTaperDx's extension line.
-CALLOUT_XY = (0.137, 0.215)
-# Native Hole Wizard Ø variable of the #8 close clearance callout.
+# Detail B (3:1): top mounting end (2x #29 clearance holes + 2x #52 pin holes).
+# Centred slightly above the screw row with R 11.8 mm so both +X and -X top
+# datum corners (10.64 and 10.66 mm away) fall cleanly inside the crop circle.
+DETAIL_B_ANCHOR_MM = (PIN_X, -4.5, STRAP_Z[0])
+DETAIL_B_RADIUS_MM = 11.8
+
+# Detail C (2:1): upper U-guide 90 deg bend (sheet thickness + R.06 inside bend).
+DETAIL_C_ANCHOR_MM = (
+    0.0,
+    -(UPPER_PLATE_DROP + GUIDE_BEND_R_OUT),
+    STRAP_Z[0] - GUIDE_BEND_R_OUT,
+)
+DETAIL_C_RADIUS_MM = 8.0
+
+# Sheet layout (metres, B-size 431.8 x 279.4 mm).
+FRONT_CENTER = (0.058, 0.165)
+SIDE_CENTER = (0.118, 0.165)
+DETAIL_B_CENTER = (0.254, 0.204)
+DETAIL_B_CAPTION_XY = (0.256, 0.161)
+DETAIL_C_CENTER = (0.312, 0.140)
+SECTION_CENTER = (0.164, 0.122)
+ISO_CENTER = (0.382, 0.172)
+ISO_NOTE_XY = (ISO_CENTER[0] - len(ISOMETRIC_VIEW_NOTE) * 0.0025 / 2.0, 0.082)
+NOTES_XY = (0.016, 0.044)
+
+# Callout target coordinates (Detail B, 3:1).
+SCREW_CALLOUT_XY = (0.326, 0.234)
+PIN_CALLOUT_XY = (0.320, 0.192)
+
+# Native Hole Wizard Ø variable of the 2x #29 (.136) clearance callout.
 SCREW_HOLE_CALLOUT_PRECISION = {"hw-diam": 3}
-# Callout reads size, process, extent (rules 12 and 26): DRILL follows the
-# native diameter variable rather than prefixing it.
 SCREW_HOLE_PROCESS = "DRILL"
 _SCREW_HOLE_DIAMETER = "<hw-diam>"
-# swDimensionTextParts_e: each definition part and the part SetText writes.
 _DEFINITION_TO_WRITABLE = {5: 1, 6: 2, 7: 3, 8: 4}
 
 
 def _fx(model_x_mm: float) -> float:
-    # *Back looks along +z at the strap front: model +x prints to the left.
+    # *Back looks along +z at the strap front: model +x prints LEFT.
     return FRONT_CENTER[0] - (model_x_mm - _CX) * _FRONT_M_PER_MM
 
 
@@ -222,65 +242,97 @@ def _fy(model_y_mm: float) -> float:
     return FRONT_CENTER[1] + (model_y_mm - _CY) * _FRONT_M_PER_MM
 
 
+def _sz_side(model_z_mm: float) -> float:
+    # *Left looks along +x from -x: model +z (strap back) prints RIGHT.
+    return SIDE_CENTER[0] + (model_z_mm - _CZ) * _SIDE_M_PER_MM
+
+
+def _sy_side(model_y_mm: float) -> float:
+    return SIDE_CENTER[1] + (model_y_mm - _CY) * _SIDE_M_PER_MM
+
+
+def _bx(model_x_mm: float) -> float:
+    # Detail B is derived from *Back: model +x prints LEFT.
+    return DETAIL_B_CENTER[0] - (model_x_mm - DETAIL_B_ANCHOR_MM[0]) * _DETAIL_B_M_PER_MM
+
+
+def _by(model_y_mm: float) -> float:
+    return DETAIL_B_CENTER[1] + (model_y_mm - DETAIL_B_ANCHOR_MM[1]) * _DETAIL_B_M_PER_MM
+
+
+def _cz_det(model_z_mm: float) -> float:
+    # Detail C is derived from *Left: model +z prints RIGHT.
+    return DETAIL_C_CENTER[0] + (model_z_mm - DETAIL_C_ANCHOR_MM[2]) * _DETAIL_C_M_PER_MM
+
+
+def _cy_det(model_y_mm: float) -> float:
+    return DETAIL_C_CENTER[1] + (model_y_mm - DETAIL_C_ANCHOR_MM[1]) * _DETAIL_C_M_PER_MM
+
+
 def _ax(model_x_mm: float) -> float:
-    # Section A-A looks down (-y) with the strap back face up: model +x prints
-    # to the left, matching the front view above.
+    # Section A-A looks down (-y) with strap back up: model +x prints LEFT.
     return SECTION_CENTER[0] - (model_x_mm - _SX) * _SECTION_M_PER_MM
 
 
 def _az(model_z_mm: float) -> float:
-    # The strap back face (z 0) at the top, the plate front at the bottom.
     return SECTION_CENTER[1] + (model_z_mm - _SZ) * _SECTION_M_PER_MM
 
 
-# Front view: the screw-hole station and the strap's top run stacked above it
-# (the station's value left of the origin corner, outside the run's extension
-# lines); the hole height, the upper plate's drop and the strap's rise stacked
-# left, shortest nearest; the lower plate's thickness at the bottom left, its
-# value under the plate, far from section A-A's cutting line just above the
-# upper plate; the strap's bottom width and its taper under the view, so the
-# taper's long extension line drops from the top outer corner outside the
-# tapered edge instead of running down through the strap.
 FRONT_KEEP = {
-    "ScrewX": (_fx(0.0) - 0.006, _fy(0.0) + 0.010),
-    "StrapTopRun": (_fx(STRAP_TOP_X[0] / 2.0), _fy(0.0) + 0.020),
-    "ScrewY": (_fx(_X[1]) - 0.008, _fy(SCREW_HOLE_XY[1] / 2.0)),
-    "UpperPlateDrop": (_fx(_X[1]) - 0.018, _fy(_UPPER_TOP_Y / 2.0)),
-    "StrapRise": (_fx(_X[1]) - 0.030, _fy(_CY)),
-    # SolidWorks shelves the 3-row block left of the 1.5 mm dimension line;
-    # dropping 11.7 mm below the foot keeps its top clear of StrapRise's
-    # extension/arrowhead and its right side clear of StrapBotWidth.
-    "PlateThick": (_fx(_X[1]) - 0.012, _fy(STRAP_BOT_Y) - 0.0117),
-    "StrapBotWidth": (_fx(0.0), _fy(STRAP_BOT_Y) - 0.010),
+    "StrapTopRun": (_fx((STRAP_TOP_X[0] + STRAP_TOP_X[1]) / 2.0), _fy(0.0) + 0.011),
+    "StrapRise": (_fx(_X[1]) - 0.022, _fy(_CY)),
+    "StrapBotWidth": (_fx(0.0), _fy(STRAP_BOT_Y) - 0.009),
     "StrapTaperDx": (
-        _fx((STRAP_TOP_X[0] + STRAP_BOT_X[0]) / 2.0),
-        _fy(STRAP_BOT_Y) - 0.020,
+        _fx(STRAP_TOP_X[0]) + 0.009,
+        _fy(STRAP_BOT_Y) - 0.017,
     ),
 }
-# Section A-A: widths stack 9 mm apart under the plate front (slot, arm, then
-# plate width outermost so extension lines never cross dimension lines, rule 14).
-# Slot width's callout is offset right (SLOT_WIDTH_TEXT_XY). Slot depth and
-# plate reach stack left (shortest nearest); strap stock thickness sits right;
-# corner radius sits up-right of the -x corner so its leader clears all ink.
+
+SIDE_KEEP = {
+    "UpperPlateDrop": (_sz_side(0.0) + 0.012, _sy_side(_UPPER_TOP_Y / 2.0)),
+    "PlateReach": (
+        _sz_side((STRAP_Z[0] + PLATE_FRONT_Z) / 2.0),
+        _sy_side(STRAP_BOT_Y) - 0.009,
+    ),
+}
+
+_DETAIL_B_TOP = DETAIL_B_CENTER[1] + DETAIL_B_RADIUS_MM * _DETAIL_B_M_PER_MM
+DETAIL_B_KEEP = {
+    # All three horizontal baseline stations sit above the Detail B boundary
+    # circle so no arc crosses text or arrowheads (rule 14).
+    "ScrewX1": (_bx((STRAP_TOP_X[1] + SCREW_HOLES_XY[1][0]) / 2.0), _DETAIL_B_TOP + 0.005),
+    "PinX": (_bx((STRAP_TOP_X[1] + PIN_X) / 2.0), _DETAIL_B_TOP + 0.013),
+    "ScrewX2": (_bx((STRAP_TOP_X[1] + SCREW_HOLES_XY[0][0]) / 2.0), _DETAIL_B_TOP + 0.021),
+    "Pin1Y": (_bx(STRAP_TOP_X[1]) - 0.012, _by(-PIN_DROPS[0] / 2.0)),
+    "ScrewY": (_bx(STRAP_TOP_X[1]) - 0.025, _by(SCREW_Y / 2.0)),
+    "Pin2Y": (_bx(STRAP_TOP_X[1]) - 0.039, _by(-PIN_DROPS[1] / 2.0)),
+    "PinHoleDia": PIN_CALLOUT_XY,
+}
+
+DETAIL_C_KEEP = {
+    "PlateThick": (
+        _cz_det(STRAP_Z[0] - GUIDE_BEND_R_OUT),
+        _cy_det(_UPPER_TOP_Y - GUIDE_SHEET_T / 2.0),
+    ),
+    "GuideBendRIn": (
+        _cz_det(STRAP_Z[0] - GUIDE_BEND_R_OUT) - 0.024,
+        _cy_det(_UPPER_TOP_Y - GUIDE_BEND_R_OUT - 3.5),
+    ),
+}
+_PLATE_THICK_TEXT_HALF_WIDTH = 0.020
+PLATE_THICK_TEXT_XY = (
+    _cz_det(STRAP_Z[0]) + 0.024,
+    _cy_det(_UPPER_TOP_Y) + 0.010,
+)
+
 _PLATE_FRONT_SHEET_Y = _az(PLATE_FRONT_Z)
-# Dimension-line rows below plate front; single-line text centres ~2.7 mm above.
 SECTION_ROW_Y = {
     "SlotWidth": _PLATE_FRONT_SHEET_Y - 0.0065,
     "ArmWidth": _PLATE_FRONT_SHEET_Y - 0.0155,
     "PlateWidth": _PLATE_FRONT_SHEET_Y - 0.0245,
 }
 _VALUE_ABOVE_LINE = 0.0027
-# Slot width's position fixes its dimension line before text offset; a two-row
-# stacked value centres ~5 mm above its line.
 _BANDED_VALUE_ABOVE_LINE = 0.005
-# The overhang (rule 10: the upper plate's bond station across the strap),
-# from the strap's cut corner to the plate's +x back corner: its row 6 mm
-# above the strap back face; its value left of the plate edge's extension
-# line (the 3 mm span holds no text), as the arm width's sits.  The plate
-# edge's extension line rises past the strap foot, where the plate reach's
-# root extension line leaves the same edge (rule 14: conventional).
-_OVERHANG_ROW_Y = _az(STRAP_Z[1]) + 0.006
-OVERHANG_TEXT_XY = (_ax(_HALF_PLATE) - 0.0085, _OVERHANG_ROW_Y + _VALUE_ABOVE_LINE)
 SECTION_KEEP = {
     "SlotWidth": (_ax(0.0), SECTION_ROW_Y["SlotWidth"] + _BANDED_VALUE_ABOVE_LINE),
     "ArmWidth": (
@@ -289,39 +341,24 @@ SECTION_KEEP = {
     ),
     "PlateWidth": (_ax(0.0), SECTION_ROW_Y["PlateWidth"] + _VALUE_ABOVE_LINE),
     "SlotDepth": (
-        _ax(_HALF_PLATE) - 0.008,
+        _ax(_HALF_PLATE) - 0.010,
         _az((PLATE_FRONT_Z + SLOT_BOTTOM_Z) / 2.0),
     ),
-    "PlateReach": (
-        _ax(_HALF_PLATE) - 0.020,
-        _az((PLATE_FRONT_Z + STRAP_Z[0]) / 2.0),
-    ),
-    "PlateOverhang": OVERHANG_TEXT_XY,
     "StrapThick": (_ax(_SECTION_X[0]) + 0.008, _az((STRAP_Z[0] + STRAP_Z[1]) / 2.0)),
-    # Shift centre 4 mm right for "2X R.08 MAX" (~30 mm) to keep ~4 mm off -x edge.
     "SlotCornerR": (_ax(-_HALF_PLATE) + 0.019, _az(SLOT_BOTTOM_Z) + 0.012),
 }
-# Slot-width offset text block (~75 x 16 mm, REF value + 2 fit rows): left
-# edge sits 4 mm right of the strap end, centred just below the slot row so
-# the leader runs nearly level, crossing only the plate's -x extension line.
 _SLOT_TEXT_HALF_WIDTH = 0.0375
 SLOT_WIDTH_TEXT_XY = (
     _ax(_SECTION_X[0]) + 0.004 + _SLOT_TEXT_HALF_WIDTH,
     SECTION_ROW_Y["SlotWidth"] - 0.004,
 )
-# Strap stock offset block ("(.125)" over 1/8 CF FLAT, ~30 x 8 mm): sits
-# level with the strap, 4 mm right of the dimension line, crossing nothing.
 _STRAP_THICK_TEXT_HALF_WIDTH = 0.015
 STRAP_THICK_TEXT_XY = (
     SECTION_KEEP["StrapThick"][0] + 0.004 + _STRAP_THICK_TEXT_HALF_WIDTH,
     SECTION_KEEP["StrapThick"][1],
 )
-# The native SECTION A-A / SCALE 2 : 1 caption's top centre, under the plate
-# width row.
-SECTION_CAPTION_XY = (SECTION_CENTER[0], SECTION_ROW_Y["PlateWidth"] - 0.012)
-# The slots' shared centreline (rule 26) in the front view: on the slots'
-# axis (model x 0), from below the lower plate to above the upper one, run
-# ASME Y14.2's uniform 3 mm on paper past both plates.
+SECTION_CAPTION_XY = (SECTION_CENTER[0], SECTION_ROW_Y["PlateWidth"] - 0.010)
+
 CENTERLINE_OVERSHOOT_MM = 3.0 / (FRONT_SCALE[0] / FRONT_SCALE[1])
 CENTERLINE_Y_MM = (
     GUIDE_PLATE_YS[0] - CENTERLINE_OVERSHOOT_MM,
@@ -331,7 +368,7 @@ _SW_LINE_CENTER = 4  # swLineStyles_e.swLineCENTER
 
 
 def _create_section(adapter: Any, front: Any) -> Any:
-    """Section A-A just above the upper plate, looking down onto it."""
+    """Section A-A just above the upper flange, looking down onto its slot."""
     line = [
         model_point_in_view(
             adapter,
@@ -349,24 +386,19 @@ def _create_section(adapter: Any, front: Any) -> Any:
         view_xy=SECTION_CENTER,
         section_label="A",
         scale=SECTION_SCALE,
-        label="upper guide plate section",
+        label="upper guide flange section",
     )
     native = _early_bound(section, "IView")
     cut = _early_bound(native.GetSection(), "IDrSection")
-    # The plate lies below the cut: it must print as visible outline beyond
-    # it, so the section may not be a surface cut only.  R2026x declares the
-    # setter void; only the getter is tested.
     if bool(cut.GetDisplayOnlySurfaceCut()):
         cut.SetDisplayOnlySurfaceCut(False)
-        rebuild_drawing(adapter, label="hanger section shows the plate below")
+        rebuild_drawing(adapter, label="hanger section shows the flange below")
         if bool(cut.GetDisplayOnlySurfaceCut()):
-            raise RuntimeError("hanger section A-A hides the plate beyond the cut")
+            raise RuntimeError("hanger section A-A hides the flange beyond the cut")
     ratio = tuple(float(value) for value in native.ScaleRatio)
     if not math.isclose(ratio[0] / ratio[1], SECTION_SCALE[0] / SECTION_SCALE[1]):
         raise RuntimeError(f"hanger section A-A scale did not persist: {ratio}")
     _orient_section(adapter, native, cut)
-    # A section shows no hidden lines (rule 9); set before centring so the
-    # display change cannot shift the placed ink.
     set_hidden_lines_removed(adapter, section)
     _centre_section(adapter, native)
     return section
@@ -375,7 +407,6 @@ def _create_section(adapter: Any, front: Any) -> Any:
 def _section_axes(
     adapter: Any, native: Any
 ) -> tuple[tuple[float, float], tuple[float, float]]:
-    """Sheet directions of model -x and +z (1 mm each) in section A-A."""
     native.UpdateViewDisplayGeometry()
     origin, minus_x, plus_z = model_points_in_view(
         adapter,
@@ -395,13 +426,6 @@ def _section_axes(
 
 
 def _orient_section(adapter: Any, native: Any, cut: Any) -> None:
-    """Look down on the U: model -x to sheet right, the strap back face up.
-
-    Looking along -y with +z up puts -x on the right, a right-handed pair on
-    the sheet; a left-handed pair is the cut looking UP, so the cut direction
-    is reversed.  The view then turns until -x reads right (draw_fr_top_frame
-    ``_orient_cut_section``).
-    """
     right, up = _section_axes(adapter, native)
     if right[0] * up[1] - right[1] * up[0] < 0.0:
         reversed_cut = not bool(cut.GetReversedCutDirection())
@@ -423,17 +447,9 @@ def _orient_section(adapter: Any, native: Any, cut: Any) -> None:
         raise RuntimeError(
             f"hanger section A-A is not looking down on the U: {right=}, {up=}"
         )
-    _telemetry.info(f"hanger section A-A angle={float(native.Angle):.6f} rad")
 
 
 def _centre_section(adapter: Any, native: Any) -> None:
-    """Land the section's silhouette centre on SECTION_CENTER.
-
-    Placed by projection, not by outline: whatever the outline of a cut-only
-    section boxes, every SECTION_KEEP position is computed from where the
-    cut face's own centre projects.  ``SetViewPosition`` moves the ink by the
-    difference from the Position it reads (draw_pd_transgear_thumbnut).
-    """
     anchor = (_SX / 1000.0, SECTION_Y / 1000.0, _SZ / 1000.0)
     for attempt in range(4):
         native.UpdateViewDisplayGeometry()
@@ -459,15 +475,106 @@ def _centre_section(adapter: Any, native: Any) -> None:
     )
 
 
-def _add_slot_centerline(adapter: Any, front: Any) -> None:
-    """Draw the centreline both slots share through the front view.
+def _create_detail_view(
+    adapter: Any,
+    parent: Any,
+    *,
+    anchor_mm: tuple[float, float, float],
+    radius_mm: float,
+    parent_m_per_mm: float,
+    center_xy: tuple[float, float],
+    scale: tuple[int, int],
+    letter: str,
+    label: str,
+) -> Any:
+    """Create a scaled circular detail view and settle its projection."""
+    model = adapter.currentModel
+    drawing = _early_bound(model, "IDrawingDoc")
+    parent_native = _early_bound(parent, "IView")
+    parent_native.UpdateViewDisplayGeometry()
+    anchor_m = tuple(v / 1000.0 for v in anchor_mm)
+    cx, cy = model_point_in_view(adapter, parent, anchor_m, label=f"{label} centre")
+    if not drawing.ActivateView(view_name(adapter, parent)):
+        raise RuntimeError(f"failed to activate parent view for {label}")
+    model.ClearSelection2(True)
+    sketch = _early_bound(parent_native.GetSketch(), "ISketch")
+    transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
+    utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
+    r_m = radius_mm * parent_m_per_mm
+    pts = []
+    for sx, sy in ((cx, cy), (cx + r_m, cy)):
+        pt = _early_bound(
+            utility.CreatePoint(double_array([sx, sy, 0.0])), "IMathPoint"
+        ).MultiplyTransform(transform)
+        pts.append(tuple(_early_bound(pt, "IMathPoint").ArrayData))
+    mgr = _early_bound(model.SketchManager, "ISketchManager")
+    prev = bool(mgr.AddToDB)
+    mgr.AddToDB = True
+    try:
+        circle = mgr.CreateCircle(*pts[0], *pts[1])
+    finally:
+        mgr.AddToDB = prev
+    if circle is None:
+        raise RuntimeError(f"failed to sketch detail circle for {label}")
+    selection_manager = _early_bound(model.SelectionManager, "ISelectionMgr")
+    selection_data = selection_manager.CreateSelectData()
+    selection_data.View = parent_native
+    seg = _sw_type_info.early_bound_or_flag(circle, "ISketchSegment", "Select4")
+    if not seg.Select4(False, selection_data):
+        raise RuntimeError(f"failed to select detail circle for {label}")
+    detail = drawing.CreateDetailViewAt4(
+        float(center_xy[0]),
+        float(center_xy[1]),
+        0.0,
+        0,  # swDetViewStyle_e.swDetViewSTANDARD
+        float(scale[0]),
+        float(scale[1]),
+        letter,
+        1,  # swDetCircleShowType_e.swDetCircleCIRCLE
+        True,  # FullOutline
+        False,  # JaggedOutline
+        False,  # NoOutline
+        5,
+    )
+    model.ClearSelection2(True)
+    if detail is None:
+        raise RuntimeError(f"CreateDetailViewAt4 failed for {label}")
+    set_hidden_lines_removed(adapter, detail)
+    detail_native = _sw_type_info.early_bound_or_flag(
+        detail, "IView", "SetViewPosition", "Position"
+    )
+    rebuild_drawing(adapter, label=f"create detail view {letter}")
+    landed = center_xy
+    for _attempt in range(4):
+        outline = tuple(float(v) for v in detail_native.GetOutline())
+        landed = ((outline[0] + outline[2]) / 2.0, (outline[1] + outline[3]) / 2.0)
+        anchor = tuple(float(v) for v in detail_native.Position)
+        if max(abs(landed[0] - center_xy[0]), abs(landed[1] - center_xy[1])) < 0.0002:
+            break
+        moved = (
+            anchor[0] + center_xy[0] - landed[0],
+            anchor[1] + center_xy[1] - landed[1],
+        )
+        if not detail_native.SetViewPosition(double_array(list(moved)), False):
+            raise RuntimeError(f"failed to position detail view ({label})")
+        rebuild_drawing(adapter, label=f"place detail view {letter}")
+    else:
+        raise RuntimeError(
+            f"detail {letter} outline centre stayed at {landed}, requested {center_xy}"
+        )
+    settle_detail_projection(
+        adapter,
+        detail_native,
+        anchor_m,
+        ink_xy=landed,
+        tolerance_xy=(0.0005, 0.0005),
+        label=label,
+    )
+    return detail
 
-    draw_pn_pen_v_block's view-owned recipe (``_add_pivot_axis_centerline``):
-    the model axis is projected through the view, each sheet point mapped
-    through the view sketch's ModelToSketchTransform, the line added straight
-    to the database (an inferred endpoint snaps onto nearby ink), its
-    endpoints read back, black in the CENTER font.
-    """
+
+def _add_slot_centerline(adapter: Any, front: Any) -> None:
+    """Draw the centreline both slots share through the front view."""
     native = _early_bound(front, "IView")
     native.UpdateViewDisplayGeometry()
     ends = [
@@ -490,7 +597,7 @@ def _add_slot_centerline(adapter: Any, front: Any) -> None:
     draw = adapter.currentModel
     drawing = _early_bound(draw, "IDrawingDoc")
     if not drawing.ActivateView(view_name(adapter, front)):
-        raise RuntimeError("failed to activate the front view for the slot centreline")
+        raise RuntimeError("failed to activate front view for slot centreline")
     draw.ClearSelection2(True)
     sketch = _early_bound(native.GetSketch(), "ISketch")
     transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
@@ -555,12 +662,14 @@ def _assert_centreline_placed(
 
 
 def screw_hole_callout_definitions(definitions: dict[int, str]) -> dict[int, str]:
-    """Put DRILL after the screw hole's one native diameter variable."""
+    """Put DRILL after the screw hole's native diameter variable."""
     if set(definitions) != set(_DEFINITION_TO_WRITABLE):
         raise RuntimeError(f"unexpected screw-hole callout parts: {definitions!r}")
     joined = "\n".join(definitions.values())
     if joined.count(_SCREW_HOLE_DIAMETER) != 1 or SCREW_HOLE_PROCESS in joined:
-        raise RuntimeError(f"screw-hole callout lacks one bare diameter: {definitions!r}")
+        raise RuntimeError(
+            f"screw-hole callout lacks one bare diameter: {definitions!r}"
+        )
     return {
         part: text.replace(
             _SCREW_HOLE_DIAMETER, f"{_SCREW_HOLE_DIAMETER} {SCREW_HOLE_PROCESS}"
@@ -570,15 +679,20 @@ def screw_hole_callout_definitions(definitions: dict[int, str]) -> dict[int, str
 
 
 def _set_screw_hole_callout_text(display: Any) -> None:
-    """Write the size-first definitions, prove they persisted and resolved."""
+    """Write the size-first definitions and mating-tap row, prove persistence."""
     native = _early_bound(display, "IDisplayDimension")
     definitions = {
         part: str(native.GetText(part) or "") for part in _DEFINITION_TO_WRITABLE
     }
     updated = screw_hole_callout_definitions(definitions)
+    updated[8] = (
+        f"{updated[8]}\n{SCREW_HOLE_CALLOUT_BELOW}"
+        if updated[8]
+        else SCREW_HOLE_CALLOUT_BELOW
+    )
     for definition_part, writable_part in _DEFINITION_TO_WRITABLE.items():
         if updated[definition_part] != definitions[definition_part]:
-            native.SetText(writable_part, updated[definition_part])  # void return
+            native.SetText(writable_part, updated[definition_part])
     persisted = {
         part: str(native.GetText(part) or "") for part in _DEFINITION_TO_WRITABLE
     }
@@ -589,6 +703,7 @@ def _set_screw_hole_callout_text(display: Any) -> None:
         persisted != updated
         or resolved.count(f" {SCREW_HOLE_PROCESS}") != 1
         or resolved.lstrip().startswith(SCREW_HOLE_PROCESS)
+        or SCREW_HOLE_CALLOUT_BELOW not in resolved
     ):
         raise RuntimeError(
             "screw-hole callout text did not persist size first: "
@@ -598,11 +713,7 @@ def _set_screw_hole_callout_text(display: Any) -> None:
 
 
 # Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame (the build
-# docstring's layout: the origin at the strap's top outer corner, the strap
-# down -Y, its back face on Z0 and its front, which carries the two bonded
-# guide plates, at -Z). A band is the dimension's own native band, else the
-# title block's row for its printed places. The declarations print nothing.
+# features-travelers.md).
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pn_pen_hanger"
 _UNIT = "UNIT"
@@ -613,8 +724,9 @@ def _plane(axis: str, value: float) -> dict[str, Any]:
     return {"frame": "model", "axis": axis, "value": value}
 
 
-def _edge_normal(start: tuple[float, float], end: tuple[float, float]) -> tuple[float, float, float]:
-    """Outward normal of one straight strap edge (the outline runs anticlockwise)."""
+def _edge_normal(
+    start: tuple[float, float], end: tuple[float, float]
+) -> tuple[float, float, float]:
     dx, dy = end[0] - start[0], end[1] - start[1]
     length = math.hypot(dx, dy)
     return (dy / length, -dx / length, 0.0)
@@ -625,8 +737,7 @@ _RIGHT_N = _edge_normal(STRAP_OUTLINE[3], STRAP_OUTLINE[0])
 _TOP_RUN = STRAP_TOP_X[1] - STRAP_TOP_X[0]
 _TAPER_DX = STRAP_BOT_X[0] - STRAP_TOP_X[0]
 _BOT_WIDTH = STRAP_BOT_X[1] - STRAP_BOT_X[0]
-_SCREW_X = abs(SCREW_HOLE_XY[0])
-_SCREW_Y = abs(SCREW_HOLE_XY[1])
+_SCREW_Y_ABS = abs(SCREW_Y)
 _SLOT_HALF = SLOT_WIDTH / 2.0
 
 part_metadata(
@@ -638,11 +749,6 @@ part_metadata(
         (_SELF, "SCREW_HOLE_CALLOUT_PRECISION"),
     ),
 )
-# The strap: the 1/8 flat's faces as supplied ((.125) 1/8 CF FLAT, a
-# reference), its top end (the hole and the upper plate are set from it), the
-# foot 6.38 below it, flush with the lower plate's foot (note 1), and the two
-# tapered edges: .63 across the top, the inner edge's .39 run in to the foot,
-# .48 across the foot (FRONT_KEEP).
 requirement(
     "strap_back",
     kind="face",
@@ -657,7 +763,10 @@ requirement(
     requirements=("thickness_as_supplied",),
     fields={
         "plane": (_plane("z", STRAP_Z[0]), (_FRAME, "STRAP_Z")),
-        "thickness_as_supplied": (STRAP_T, ("STRAP_T", "FLAT_BAR_T", "REFERENCE_DIMENSIONS")),
+        "thickness_as_supplied": (
+            STRAP_T,
+            ("STRAP_T", "FLAT_BAR_T", "REFERENCE_DIMENSIONS"),
+        ),
         "thickness_band_mm": (list(FLAT_BAR_T_RANGE), ("FLAT_BAR_T_RANGE",)),
         "thickness_from": ("strap_back", ((_SELF, "SECTION_KEEP"),)),
         "callout": (DIMENSION_CALLOUTS["StrapThick"], ("DIMENSION_CALLOUTS",)),
@@ -696,7 +805,10 @@ requirement(
             ("STRAP_BOT_X", _UNIT, (_SELF, "FRONT_KEEP")),
         ),
         "bottom_width_nominal": (_BOT_WIDTH, ("STRAP_BOT_X",)),
-        "note": (DRAWING_NOTES.splitlines()[1].strip(), ("DRAWING_NOTES",)),
+        "note": (
+            " ".join(line.strip() for line in DRAWING_NOTES.splitlines()[0:2]),
+            ("DRAWING_NOTES",),
+        ),
     },
     precision={"rise": _P["StrapRise"], "bottom_width": _P["StrapBotWidth"]},
 )
@@ -704,8 +816,12 @@ requirement(
     "strap_edges",
     kind="profile",
     faces=(
-        PlanarFace(_LEFT_N, sum(a * b for a, b in zip(_LEFT_N, (*STRAP_OUTLINE[1], 0.0)))),
-        PlanarFace(_RIGHT_N, sum(a * b for a, b in zip(_RIGHT_N, (*STRAP_OUTLINE[0], 0.0)))),
+        PlanarFace(
+            _LEFT_N, sum(a * b for a, b in zip(_LEFT_N, (*STRAP_OUTLINE[1], 0.0)))
+        ),
+        PlanarFace(
+            _RIGHT_N, sum(a * b for a, b in zip(_RIGHT_N, (*STRAP_OUTLINE[0], 0.0)))
+        ),
     ),
     requirements=("taper_dx",),
     fields={
@@ -718,51 +834,106 @@ requirement(
         "inner_foot_at": ([STRAP_BOT_X[0], STRAP_BOT_Y, 0.0], ("STRAP_OUTLINE",)),
         "outer_top_at": ([STRAP_TOP_X[1], 0.0, 0.0], ("STRAP_OUTLINE",)),
         "outer_foot_at": ([STRAP_BOT_X[1], STRAP_BOT_Y, 0.0], ("STRAP_OUTLINE",)),
-        "extent_x": ([STRAP_TOP_X[0], STRAP_BOT_X[1]], ("STRAP_OUTLINE",)),
+        "extent_x": ([STRAP_TOP_X[0], STRAP_TOP_X[1]], ("STRAP_OUTLINE",)),
         "extent_y": ([STRAP_BOT_Y, 0.0], ("STRAP_OUTLINE",)),
     },
     precision={"taper_dx": _P["StrapTaperDx"]},
 )
-# The #8 close-clearance screw hole, DRILL THRU (its native callout, three
-# places): .27 in from the top outer corner and .20 down from the top end.
-requirement(
-    "screw_hole",
-    kind="hole",
-    faces=(CylinderFace(SCREW_HOLE_DIA),),
-    requirements=("dia", "thru", "process", "x_from_corner", "drop"),
-    fields={
-        "at": ([SCREW_HOLE_XY[0], SCREW_HOLE_XY[1], 0.0], ("SCREW_HOLE_XY",)),
-        "axis": ((0.0, 0.0, -1.0), (_FRAME,)),
-        "dia": (
-            drilled_limits(SCREW_HOLE_DIA, SCREW_HOLE_CALLOUT_PRECISION["hw-diam"], unit=UNIT),
-            ("SCREW_HOLE_DIA", _UNIT, (_SELF, "SCREW_HOLE_CALLOUT_PRECISION")),
+# 2x #29 (Ø.136) clearance through holes for MHA-SH-VN-52, both baseline-
+# dimensioned from the strap's +X top corner (.179 and .579, .XXX +/-.005).
+for _idx, (_sx, _sy) in enumerate(SCREW_HOLES_XY, 1):
+    # SCREW_HOLES_XY[0] is Screw 1 (-X, .579 = ScrewX2); SCREW_HOLES_XY[1] is Screw 2 (+X, .179 = ScrewX1).
+    _dist_from_corner = (
+        SCREW_FROM_PLUS_X_CORNER[1] if _idx == 1 else SCREW_FROM_PLUS_X_CORNER[0]
+    )
+    _dim_key = "ScrewX2" if _idx == 1 else "ScrewX1"
+    requirement(
+        f"screw_hole_{_idx}",
+        kind="hole",
+        faces=(CylinderFace(SCREW_HOLE_DIA, contains_x_mm=_sx, contains_y_mm=_sy),),
+        requirements=("dia", "thru", "process", "x_from_corner", "drop"),
+        fields={
+            "at": ([_sx, _sy, 0.0], ("SCREW_HOLES_XY",)),
+            "axis": ((0.0, 0.0, -1.0), (_FRAME,)),
+            "dia": (
+                drilled_limits(
+                    SCREW_HOLE_DIA, SCREW_HOLE_CALLOUT_PRECISION["hw-diam"], unit=UNIT
+                ),
+                ("SCREW_HOLE_DIA", _UNIT, (_SELF, "SCREW_HOLE_CALLOUT_PRECISION")),
+            ),
+            "nominal_dia": (SCREW_HOLE_DIA, ("SCREW_HOLE_DIA",)),
+            "thru": (True, ((_SELF, "SCREW_CALLOUT_XY"),)),
+            "process": ("drill", ((_SELF, "SCREW_HOLE_PROCESS"),)),
+            "callout": (SCREW_HOLE_CALLOUT_BELOW, ("SCREW_HOLE_CALLOUT_BELOW",)),
+            "x_from_corner": (
+                limits(_dist_from_corner, _P[_dim_key], unit=UNIT),
+                ("SCREW_FROM_PLUS_X_CORNER", _UNIT, (_SELF, "DETAIL_B_KEEP")),
+            ),
+            "drop": (
+                limits(_SCREW_Y_ABS, _P["ScrewY"], unit=UNIT),
+                ("SCREW_Y", _UNIT, (_SELF, "DETAIL_B_KEEP")),
+            ),
+            "drop_from": ("top_end", ((_SELF, "DETAIL_B_KEEP"),)),
+        },
+        precision={
+            "dia": SCREW_HOLE_CALLOUT_PRECISION["hw-diam"],
+            "x_from_corner": _P[_dim_key],
+            "drop": _P["ScrewY"],
+        },
+    )
+# 2x alignment pin holes: CNC-drilled 1/16 pilot thru in Setup 2 at the
+# toleranced .XXX (+/-.005) stations (.379, .125/.295) so the strap serves as
+# the match-drill guide for MHA-MG-08, then opened to #52 (Ø.0635) at assembly.
+for _idx, ((_px, _py), _drop) in enumerate(zip(PIN_HOLES_XY, PIN_DROPS, strict=True), 1):
+    _drop_key = f"Pin{_idx}Y"
+    requirement(
+        f"pin_hole_{_idx}",
+        kind="hole",
+        faces=(CylinderFace(PIN_HOLE_DIA, contains_x_mm=_px, contains_y_mm=_py),),
+        requirements=(
+            "dia",
+            "pilot_dia",
+            "thru",
+            "process",
+            "x_from_corner",
+            "drop",
+            "final_dia_made_at",
         ),
-        "nominal_dia": (SCREW_HOLE_DIA, ("SCREW_HOLE_DIA",)),
-        "thru": (True, ((_SELF, "CALLOUT_XY"),)),
-        "process": ("drill", ((_SELF, "SCREW_HOLE_PROCESS"),)),
-        "x_from_corner": (
-            limits(_SCREW_X, _P["ScrewX"], unit=UNIT),
-            ("SCREW_HOLE_XY", _UNIT, (_SELF, "FRONT_KEEP")),
-        ),
-        "x_from_corner_nominal": (_SCREW_X, ("SCREW_HOLE_XY",)),
-        "drop": (
-            limits(_SCREW_Y, _P["ScrewY"], unit=UNIT),
-            ("SCREW_HOLE_XY", _UNIT, (_SELF, "FRONT_KEEP")),
-        ),
-        "drop_nominal": (_SCREW_Y, ("SCREW_HOLE_XY",)),
-        "drop_from": ("top_end", ((_SELF, "FRONT_KEEP"),)),
-    },
-    precision={
-        "dia": SCREW_HOLE_CALLOUT_PRECISION["hw-diam"],
-        "x_from_corner": _P["ScrewX"],
-        "drop": _P["ScrewY"],
-    },
-)
-# The two guide plates alike, the 1/8 flat as supplied ((.125), note 1),
-# bonded across the strap front: .48 wide, reaching .97 from the strap
-# front; the upper plate's top 4.69 below the strap top, its outer edge .06
-# past the strap's outer edge; the lower plate flush with the foot and both
-# its corners (note 1).
+        fields={
+            "at": ([_px, _py, 0.0], ("PIN_HOLES_XY",)),
+            "axis": ((0.0, 0.0, -1.0), (_FRAME,)),
+            "dia": (
+                drilled_limits(PIN_HOLE_DIA, _P["PinHoleDia"], unit=UNIT),
+                ("PIN_HOLE_DIA", _UNIT, (_SELF, "DETAIL_B_KEEP")),
+            ),
+            "nominal_dia": (PIN_HOLE_DIA, ("PIN_HOLE_DIA",)),
+            "pilot_dia": (
+                drilled_limits(PIN_PILOT_DIA, 4, unit=UNIT),
+                ("PIN_PILOT_DIA", _UNIT, "DRAWING_NOTES", "PIN_NOTE"),
+            ),
+            "pilot_nominal_dia": (PIN_PILOT_DIA, ("PIN_PILOT_DIA",)),
+            "thru": (True, ("PIN_HOLE_CALLOUT",)),
+            "process": ("drill", ("PIN_HOLE_CALLOUT",)),
+            "x_from_corner": (
+                limits(PIN_FROM_PLUS_X_CORNER, _P["PinX"], unit=UNIT),
+                ("PIN_FROM_PLUS_X_CORNER", _UNIT, (_SELF, "DETAIL_B_KEEP")),
+            ),
+            "drop": (
+                limits(_drop, _P[_drop_key], unit=UNIT),
+                ("PIN_DROPS", _UNIT, (_SELF, "DETAIL_B_KEEP")),
+            ),
+            "drop_from": ("top_end", ((_SELF, "DETAIL_B_KEEP"),)),
+            "final_dia_made_at": ("assembly", ("DRAWING_NOTES", "PIN_NOTE")),
+            "callout": (PIN_HOLE_CALLOUT, ("PIN_HOLE_CALLOUT",)),
+        },
+        precision={
+            "dia": _P["PinHoleDia"],
+            "pilot_dia": 4,
+            "x_from_corner": _P["PinX"],
+            "drop": _P[_drop_key],
+        },
+    )
+# One-piece bent .063 C260 brass U-guide bracket bonded to the strap front.
 requirement(
     "guide_plates",
     kind="profile",
@@ -770,8 +941,20 @@ requirement(
         PlanarFace((-1.0, 0.0, 0.0), GUIDE_PLATE_WIDTH / 2.0),
         PlanarFace((1.0, 0.0, 0.0), GUIDE_PLATE_WIDTH / 2.0),
         PlanarFace((0.0, 0.0, -1.0), -PLATE_FRONT_Z),
+        PlanarFace((0.0, 0.0, -1.0), STRAP_T + GUIDE_SHEET_T),
+        PlanarFace((0.0, 1.0, 0.0), -UPPER_PLATE_DROP),
+        PlanarFace((0.0, -1.0, 0.0), UPPER_PLATE_DROP + GUIDE_SHEET_T),
+        PlanarFace((0.0, 1.0, 0.0), STRAP_BOT_Y + GUIDE_SHEET_T),
+        CylinderFace(2.0 * GUIDE_BEND_R_IN),
+        CylinderFace(2.0 * GUIDE_BEND_R_OUT),
     ),
-    requirements=("width", "reach", "upper_drop", "upper_overhang", "thickness_as_supplied"),
+    requirements=(
+        "width",
+        "reach",
+        "upper_drop",
+        "bend_radius_in",
+        "thickness_as_supplied",
+    ),
     fields={
         "width": (
             limits(GUIDE_PLATE_WIDTH, _P["PlateWidth"], unit=UNIT),
@@ -780,44 +963,46 @@ requirement(
         "width_nominal": (GUIDE_PLATE_WIDTH, ("GUIDE_PLATE_WIDTH",)),
         "reach": (
             limits(PLATE_REACH, _P["PlateReach"], unit=UNIT),
-            ("PLATE_REACH", _UNIT, (_SELF, "SECTION_KEEP")),
+            ("PLATE_REACH", _UNIT, (_SELF, "SIDE_KEEP")),
         ),
         "reach_nominal": (PLATE_REACH, ("PLATE_REACH",)),
-        "reach_from": ("strap_front", ((_SELF, "SECTION_KEEP"),)),
+        "reach_from": ("strap_front", ((_SELF, "SIDE_KEEP"),)),
         "upper_drop": (
             limits(UPPER_PLATE_DROP, _P["UpperPlateDrop"], unit=UNIT),
-            ("UPPER_PLATE_DROP", _UNIT, (_SELF, "FRONT_KEEP")),
+            ("UPPER_PLATE_DROP", _UNIT, (_SELF, "SIDE_KEEP")),
         ),
         "upper_drop_nominal": (UPPER_PLATE_DROP, ("UPPER_PLATE_DROP",)),
-        "upper_drop_from": ("top_end", ((_SELF, "FRONT_KEEP"),)),
-        "upper_overhang": (
-            limits(UPPER_PLATE_OVERHANG, _P["PlateOverhang"], unit=UNIT),
-            ("UPPER_PLATE_OVERHANG", _UNIT, (_SELF, "SECTION_KEEP")),
+        "upper_drop_from": ("top_end", ((_SELF, "SIDE_KEEP"),)),
+        "outer_span_nominal": (GUIDE_OUTER_SPAN, ("GUIDE_OUTER_SPAN",)),
+        "bend_radius_in": (
+            limits(GUIDE_BEND_R_IN, _P["GuideBendRIn"], unit=UNIT),
+            ("GUIDE_BEND_R_IN", _UNIT, (_SELF, "DETAIL_C_KEEP")),
         ),
-        "upper_overhang_nominal": (UPPER_PLATE_OVERHANG, ("UPPER_PLATE_OVERHANG",)),
-        "upper_overhang_from": ("strap_edges", ((_SELF, "SECTION_KEEP"),)),
-        "thickness_as_supplied": (GUIDE_PLATE_T, ("GUIDE_PLATE_T", "REFERENCE_DIMENSIONS")),
+        "bend_radius_in_nominal": (GUIDE_BEND_R_IN, ("GUIDE_BEND_R_IN",)),
+        "thickness_as_supplied": (
+            GUIDE_SHEET_T,
+            ("GUIDE_SHEET_T", "REFERENCE_DIMENSIONS"),
+        ),
+        "sheet_thickness_band_mm": (
+            list(GUIDE_SHEET_T_RANGE),
+            ("GUIDE_SHEET_T_RANGE",),
+        ),
         "plate_ys": (list(GUIDE_PLATE_YS), ("GUIDE_PLATE_YS",)),
         "bond": (
             " ".join(line.strip() for line in DRAWING_NOTES.splitlines()[:2]),
             ("DRAWING_NOTES", "BOND_NOTE"),
         ),
         "callout": (DIMENSION_CALLOUTS["PlateThick"], ("DIMENSION_CALLOUTS",)),
-        "extent_z": ([PLATE_FRONT_Z, STRAP_Z[1]], ("PLATE_FRONT_Z", "STRAP_Z")),
+        "extent_z": ([PLATE_FRONT_Z, STRAP_Z[0]], ("PLATE_FRONT_Z", "STRAP_Z")),
     },
     precision={
         "width": _P["PlateWidth"],
         "reach": _P["PlateReach"],
         "upper_drop": _P["UpperPlateDrop"],
-        "upper_overhang": _P["PlateOverhang"],
+        "bend_radius_in": _P["GuideBendRIn"],
     },
 )
-# The two slots, one in each plate, cut together after the bond's 24 h cure
-# and in line (note 2): (.201) REF, made to the pen rod (its clearance on the
-# rod the acceptance), .42 deep from the plates' free end, the near arm .14,
-# each slot's two floor corners R.08 MAX (SECTION_KEEP).  The width's limits
-# are the analysis band every stock rod accepts (SLOT_WIDTH_LIMITS), not a
-# printed band.
+# Both aligned slots cut in line through the two U-guide flanges after 24 h cure.
 requirement(
     "slots",
     kind="slot",
@@ -834,8 +1019,6 @@ requirement(
             ("SLOT_WIDTH", "SLOT_WIDTH_LIMITS", (_SELF, "SECTION_KEEP")),
         ),
         "width_nominal": (SLOT_WIDTH, ("SLOT_WIDTH",)),
-        # The callout's clearance on the rod, the leaf that must not enter
-        # beside it.
         "fit_feeler": (SLOT_FIT_FEELER, ("SLOT_FIT_FEELER", "DIMENSION_CALLOUTS")),
         "depth": (
             limits(SLOT_DEPTH, _P["SlotDepth"], unit=UNIT),
@@ -853,7 +1036,7 @@ requirement(
         "callout": (DIMENSION_CALLOUTS["SlotWidth"], ("DIMENSION_CALLOUTS",)),
         "corner_callout": (DIMENSION_CALLOUTS["SlotCornerR"], ("DIMENSION_CALLOUTS",)),
         "after_bond": (
-            " ".join(line.strip() for line in DRAWING_NOTES.splitlines()[2:]),
+            DRAWING_NOTES.splitlines()[2].strip(),
             ("DRAWING_NOTES", "SLOTS_NOTE"),
         ),
     },
@@ -870,8 +1053,9 @@ def build(adapter: Any) -> dict[str, str]:
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
 
     check("open pen-hanger source", adapter.open_model(str(SOURCE)))
+    part_model = adapter.currentModel
     read_required_properties(
-        adapter.currentModel,
+        part_model,
         (
             "Number",
             "Revision",
@@ -905,21 +1089,64 @@ def build(adapter: Any) -> dict[str, str]:
             0: "Pen Hanger Manufacturing Drawing",
             1: "Harmonic Analyzer hobby-machinist book drawing",
             2: "Harmonic Analyzer Project",
-            3: "pen hanger; tapered strap; two open U pen-rod guide plates",
+            3: "pen hanger; tapered strap; bent U-guide brass bracket; 2 screws and 2 alignment pins",
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
-    # *Back looks at the strap's front face from the machine front: the plates
-    # face the reader and note 1's FRONT FACE is the face the view shows.
     front = place_view(adapter, str(SOURCE), "*Back", *FRONT_CENTER, scale=FRONT_SCALE)
     set_hidden_lines_removed(adapter, front)
+    side = place_view(adapter, str(SOURCE), "*Left", *SIDE_CENTER, scale=SIDE_SCALE)
+    set_hidden_lines_removed(adapter, side)
+    with hidden_sketches.part_sketches_shown(
+        adapter,
+        part_model,
+        ("HolePatternReference",),
+        label="top mounting hole pattern detail B",
+        base_view=front,
+    ):
+        detail_b = _create_detail_view(
+            adapter,
+            front,
+            anchor_mm=DETAIL_B_ANCHOR_MM,
+            radius_mm=DETAIL_B_RADIUS_MM,
+            parent_m_per_mm=_FRONT_M_PER_MM,
+            center_xy=DETAIL_B_CENTER,
+            scale=DETAIL_B_SCALE,
+            letter="B",
+            label="top mounting hole pattern detail B",
+        )
+        detail_b_annotations = hidden_sketches.curate_view_dimensions(
+            adapter,
+            detail_b,
+            keep=DETAIL_B_KEEP,
+            view_label="detail B",
+            dimensions_by_feature=DRAWING_DIMENSIONS,
+        )
+    position_section_caption(
+        adapter, detail_b, DETAIL_B_CAPTION_XY, label="hanger detail B"
+    )
+    detail_c = _create_detail_view(
+        adapter,
+        side,
+        anchor_mm=DETAIL_C_ANCHOR_MM,
+        radius_mm=DETAIL_C_RADIUS_MM,
+        parent_m_per_mm=_SIDE_M_PER_MM,
+        center_xy=DETAIL_C_CENTER,
+        scale=DETAIL_C_SCALE,
+        letter="C",
+        label="upper U-guide bend detail C",
+    )
     section = _create_section(adapter, front)
     position_section_caption(
         adapter, section, SECTION_CAPTION_XY, label="hanger section A-A"
     )
-    iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=ISO_SCALE)
-    # Toggle iso through HLR first: a new view already reads Shaded With Edges,
-    # making finalize_drawing's SetDisplayMode4 a no-op that leaves draft quality.
+    iso = place_view(
+        adapter,
+        str(SOURCE),
+        octant_view_name(*ISOMETRIC_OCTANT),
+        *ISO_CENTER,
+        scale=ISO_SCALE,
+    )
     set_hidden_lines_removed(adapter, iso)
 
     annotations = [
@@ -932,23 +1159,37 @@ def build(adapter: Any) -> dict[str, str]:
         ),
         *curate_view_dimensions(
             adapter,
+            side,
+            keep=SIDE_KEEP,
+            view_label="right side",
+            dimensions_by_feature=DRAWING_DIMENSIONS,
+        ),
+        *detail_b_annotations,
+        *curate_view_dimensions(
+            adapter,
+            detail_c,
+            keep=DETAIL_C_KEEP,
+            view_label="detail C",
+            dimensions_by_feature=DRAWING_DIMENSIONS,
+        ),
+        *curate_view_dimensions(
+            adapter,
             section,
             keep=SECTION_KEEP,
             view_label="section A-A",
             dimensions_by_feature=DRAWING_DIMENSIONS,
         ),
     ]
-    # Offset slot-width and strap-stock text while each is still a bare value
-    # so the dimension line stays put and callout rows grow the offset block.
     offset_dimension_text(
         adapter,
         annotations,
-        {"SlotWidth": SLOT_WIDTH_TEXT_XY, "StrapThick": STRAP_THICK_TEXT_XY},
+        {
+            "SlotWidth": SLOT_WIDTH_TEXT_XY,
+            "StrapThick": STRAP_THICK_TEXT_XY,
+            "PlateThick": PLATE_THICK_TEXT_XY,
+        },
     )
     set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS)
-    # The strap's and the guide plates' thickness is the bar stock's, each
-    # printed as a reference (no band) over its 1/8 CF FLAT callout row; the
-    # slot width a reference too, the slots made to the rod.
     references = [
         (dimension_name(adapter, item), item)
         for item in annotations
@@ -960,30 +1201,27 @@ def build(adapter: Any) -> dict[str, str]:
         )
     for name, item in references:
         set_reference_dimension(adapter, item, label=f"{name} reference")
-    # Places (and so each dimension's tolerance) are authored on the part; the
-    # sheet only proves the import kept them.
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
     _add_slot_centerline(adapter, front)
-    if not auto_center_marks(adapter, front, holes=True, size=0.0025):
-        raise RuntimeError("failed to add ASME center mark to the hanger-screw hole")
+    if not auto_center_marks(adapter, detail_b, holes=True, size=0.0025):
+        raise RuntimeError("failed to add ASME center marks in Detail B")
 
-    # Pick the hole's rim on its sheet-right side (model -x under *Back), not
-    # the hole centre: the leader leaves toward CALLOUT_XY without crossing
-    # the dimensions stacked left of the strap.
+    # Attach native Hole Wizard callout to Screw 1 (-X, sheet-right rim) in Detail B.
     screw_callout = add_native_hole_callout(
         adapter,
-        front,
+        detail_b,
         edge_xy=(
-            _fx(SCREW_HOLE_XY[0] - SCREW_HOLE_DIA / 2.0),
-            _fy(SCREW_HOLE_XY[1]),
+            _bx(SCREW_HOLES_XY[0][0] - SCREW_HOLE_DIA / 2.0),
+            _by(SCREW_HOLES_XY[0][1]),
         ),
-        callout_xy=CALLOUT_XY,
-        label="hanger-screw clearance hole",
+        callout_xy=SCREW_CALLOUT_XY,
+        label="hanger-screw clearance holes",
     )
     _set_screw_hole_callout_text(screw_callout)
-    # The #15 drill's Ø prints .XXX (+.004/0 from the title block).
     set_hole_callout_precision(
-        screw_callout, SCREW_HOLE_CALLOUT_PRECISION, label="hanger-screw clearance hole"
+        screw_callout,
+        SCREW_HOLE_CALLOUT_PRECISION,
+        label="hanger-screw clearance holes",
     )
 
     add_property_linked_note(adapter, "Manufacturing Notes", *NOTES_XY)

@@ -123,8 +123,8 @@ _INSERTED_SOURCES = {
     "mg_magnifying_bracket mg_vn_magnifying_bracket_screw mg_magnifying_clamp mg_magnifying_lever mg_magnifying_vertical_rod "
     "mg_magnifying_wheel mg_output_fixture sh_vn_thumb_screw mg_wheel_axle mg_wheel_axle_spacer mg_vn_wheel_axle_back_washer "
     "mg_vn_wheel_axle_front_washer mg_vn_wheel_axle_nut mg_wheel_bar mg_wheel_drum",
-    "pn_pen": "pn_vn_hanger_screw pn_pen_adjust_screw pn_vn_pen_adjust_nut pn_pen_frame pn_pen_hanger "
-    "pn_vn_pen_hanger_jam_nut pn_vn_pen_hanger_nut pn_vn_pen_marker "
+    "pn_pen": "sh_vn_fillister_screw_90280a108 pn_pen_adjust_screw pn_vn_pen_adjust_nut pn_pen_frame pn_pen_hanger "
+    "pn_pen_hanger_pin pn_vn_pen_marker "
     "pn_pen_rod sh_vn_arbor_set_screw pn_vn_pen_set_screw pn_pen_v_block sh_vn_music_wire",
     "pd_paper_drive": "pd_vn_chain_connecting_link sh_vn_chain_link sh_vn_clamp_screw "
     "sh_column_clamp_back sh_column_clamp_front sh_vn_brass_fillister_screw pd_guide_lock pd_vn_guide_lock_screw pd_latch_hook "
@@ -166,7 +166,7 @@ def test_all_assembly_references_match_inserted_source_manifests(assembly):
     [
         ("sh_vn_chain_link", {"pd_paper_drive"}),
         ("sh_vn_brass_fillister_screw", {"fr_frame", "pd_paper_drive"}),
-        ("sh_vn_fillister_screw_90280a108", {"dt_drive_train", "pd_paper_drive"}),
+        ("sh_vn_fillister_screw_90280a108", {"dt_drive_train", "pd_paper_drive", "pn_pen"}),
         ("sh_vn_clamp_screw", {"mg_magnifier", "pd_paper_drive"}),
         (
             "sh_vn_arbor_set_screw",
