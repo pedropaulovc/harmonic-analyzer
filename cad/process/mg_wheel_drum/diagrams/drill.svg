@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Setup 1, Op 60. Side elevation from the operator's side, to scale at 250 px/in, held as in Op 10, the outside turned (Ø.770 to Z-.44). The 1/2 drill (Ø.500 = 125 px, 118 deg point) from the tailstock at the end of its feed: quill scale .44 (cad.run_in) from the lips on the V pilot's edge puts its point .553 deep and its full diameter .403 deep, past the drum's parted face at Z-.364. Drawn short to a break line (its length is not on record). The parting line dashed. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 1, Op 60: the 1/2 drill opens the bore past the parting line (to scale, 250 px/in)</text>
+  <rect class="part-rest" x="90" y="90.6" width="217.5" height="218.8"/>
+  <rect class="part-rest" x="307.5" y="103.75" width="110" height="192.5"/>
+  <rect class="fixture-vise" x="40" y="30" width="50" height="340"/>
+  <rect class="clamp" x="90" y="60.6" width="187.5" height="30"/>
+  <rect class="clamp" x="90" y="309.4" width="187.5" height="30"/>
+  <line class="hidden" x1="326.5" y1="103.75" x2="326.5" y2="296.25"/>
+  <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
+  <path class="datum" d="M411 104.3L417.5 104.3L417.5 110.8Z"/>
+  <text class="datum-label" x="425" y="100">Z0</text>
+  <path class="cutter" d="M740 137.5L316.8 137.5L279.25 200L316.8 262.5L740 262.5L736 231L740 200L736 169Z"/>
+  <line class="arrow" x1="720" y1="115" x2="650" y2="115"/>
+  <text class="label" x="520" y="300">1/2 drill, quill scale to {{cad.run_in:.2dot}}</text>
+  <line class="leader" x1="580" y1="288" x2="620" y2="262.5"/>
+  <circle class="leader-dot" cx="620" cy="262.5" r="2"/>
+  <text class="label" x="200" y="384">parting line, Z-{{cad.part_off_in:.4dot}}</text>
+  <line class="leader" x1="290" y1="372" x2="326.5" y2="290"/>
+  <circle class="leader-dot" cx="326.5" cy="290" r="2"/>
+</svg>

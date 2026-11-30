@@ -1,3 +1,23 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- The 7/8 in brass bar in the 3-jaw: face, turn the outside, centre, drill V and 1/2, part off long. Shell: prechips.bush_diagrams; styles: prechips.palette. -->
-<svg xmlns="http://www.w3.org/2000/svg" data-cad-template="turned-bush" data-hold="bar" data-out="datum" data-work="face turn centre drill part"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Setup 1, Op 10. Side elevation from the operator's side (chuck left, tailstock right, cross-slide at the bottom), to scale at 250 px/in: the Ø.875 bar (process.stock_dia_in, 218.75 px) .75 in the jaws (process.chuck_grip_in, 187.5 px), .56 out of the jaw fronts once faced (cad.stickout_in, 140 px); the .02 facing allowance (5 px) hatched. Jaws and the chuck's body schematic (sizes not on record). The AR tool schematic, its point at the bar's rim at the start of the pass, fed in to the centre. The turning, drills and parting blade have their own pictures (Ops 20, 50, 60, 70). -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 1, Op 10: the AR tool faces the bar end, Z0 (to scale, 250 px/in)</text>
+  <rect class="part-rest" x="90" y="90.6" width="327.5" height="218.8"/>
+  <rect class="part-removed" x="417.5" y="90.6" width="5" height="218.8"/>
+  <rect class="part-arriving" x="90" y="90.6" width="332.5" height="218.8"/>
+  <rect class="fixture-vise" x="40" y="30" width="50" height="340"/>
+  <rect class="clamp" x="90" y="60.6" width="187.5" height="30"/>
+  <rect class="clamp" x="90" y="309.4" width="187.5" height="30"/>
+  <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
+  <path class="datum" d="M411 91.2L417.5 91.2L417.5 97.7Z"/>
+  <text class="datum-label" x="400" y="82">Z0</text>
+  <path class="cutter" d="M418.5 306L450 318L450 385L424 385L424 328Z"/>
+  <line class="arrow" x1="470" y1="330" x2="470" y2="240"/>
+  <text class="label" x="484" y="300">AR fed in to the centre,</text>
+  <text class="label" x="484" y="316">{{process.face_allowance_in:.2dot}} off the end</text>
+  <line class="dims" x1="277.5" y1="45" x2="417.5" y2="45"/>
+  <line class="dims" x1="277.5" y1="37" x2="277.5" y2="53"/>
+  <line class="dims" x1="417.5" y1="37" x2="417.5" y2="53"/>
+  <text class="label" x="430" y="50">{{cad.stickout_in:.2dot}} out of the jaw fronts, faced</text>
+  <text class="label" x="100" y="384">3-jaw on {{process.chuck_grip_in:.2dot}} of the Ø{{process.stock_dia_in:.3dot}} bar</text>
+</svg>

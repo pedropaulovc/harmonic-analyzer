@@ -1,3 +1,31 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- The drum turned round, the faced end in the jaws over a shim wrap with nothing behind it: Z0 on the parted end, faced to length from the miked length. Shell: prechips.bush_diagrams; styles: prechips.palette. -->
-<svg xmlns="http://www.w3.org/2000/svg" data-cad-template="turned-bush" data-hold="regrip" data-out="far" data-grip="outer" data-holes="bore" data-work="face" data-seat="none" data-z0="out"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Setup 2, Op 80. Side elevation from the operator's side, to scale at 300 px/in: the drum (Ø.770 = 231 px, .364 long as parted = 109.2 px) turned round, .20 of its outside in the jaws (process.regrip_grip_in, 60 px) over the brass shim wrap (drawn 4 px, schematic), nothing behind it; the parted end .16 out of the jaw fronts (cad.outer_stickout_far_mm). The Ø.500 bore (150 px) hidden. The .02 to face off (6 px) hatched; Z0 on the faced end, .344 (cad.length_nominal_in) from the faced end in the jaws. Jaws and the chuck's body schematic. The AR tool schematic at the rim at the start of the skim, fed in to the bore. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 2, Op 80: the parted end faced to length (to scale, 300 px/in)</text>
+  <rect class="fixture-vise" x="40" y="30" width="50" height="340"/>
+  <rect class="part-kept" x="150" y="84.5" width="103.2" height="231"/>
+  <rect class="part-removed" x="253.2" y="84.5" width="6" height="231"/>
+  <rect class="part-arriving" x="150" y="84.5" width="109.2" height="231"/>
+  <line class="hidden" x1="150" y1="125" x2="259.2" y2="125"/>
+  <line class="hidden" x1="150" y1="275" x2="259.2" y2="275"/>
+  <rect class="part-rest" x="150" y="80.5" width="60" height="4"/>
+  <rect class="part-rest" x="150" y="315.5" width="60" height="4"/>
+  <rect class="clamp" x="90" y="50" width="120" height="30.5"/>
+  <rect class="clamp" x="90" y="319.5" width="120" height="30.5"/>
+  <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
+  <path class="datum" d="M246.7 85L253.2 85L253.2 91.5Z"/>
+  <text class="datum-label" x="262" y="80">Z0</text>
+  <path class="cutter" d="M253.8 312L285 324L285 385L259 385L259 334Z"/>
+  <line class="arrow" x1="300" y1="345" x2="300" y2="285"/>
+  <text class="label" x="314" y="300">AR, light skims, fed in to the bore</text>
+  <text class="label" x="330" y="56">brass shim wrap under the jaws, closed lightly</text>
+  <line class="leader" x1="328" y1="52" x2="190" y2="82"/>
+  <circle class="leader-dot" cx="190" cy="82" r="2"/>
+  <text class="label" x="20" y="384">{{process.regrip_grip_in:.2dot}} in the jaws; nothing behind the drum</text>
+  <line class="leader" x1="60" y1="372" x2="120" y2="250"/>
+  <circle class="leader-dot" cx="120" cy="250" r="2"/>
+  <text class="label" x="330" y="150">{{process.regrip_allowance_in:.2dot}} faced off to length</text>
+  <text class="label" x="330" y="166">{{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}</text>
+  <line class="leader" x1="328" y1="156" x2="257" y2="170"/>
+  <circle class="leader-dot" cx="257" cy="170" r="2"/>
+</svg>

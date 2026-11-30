@@ -1,3 +1,32 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- The spacer turned round, the faced end in the jaws over a shim wrap with nothing behind it: Z0 on the parted end, faced to length from the miked length. Shell: prechips.bush_diagrams; styles: prechips.palette. -->
-<svg xmlns="http://www.w3.org/2000/svg" data-cad-template="turned-bush" data-hold="regrip" data-out="far" data-grip="outer" data-holes="bore" data-work="face" data-seat="none" data-z0="out"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Setup 2, Op 60. Side elevation from the operator's side, to scale at 400 px/in: the spacer (Ø.4375 = 175 px, .752 long as parted = 300.8 px) turned round, its Setup 1 faced end .40 in the jaws (process.regrip_grip_in, 160 px) over the brass shim wrap (drawn 4.5 px thick, schematic), nothing behind it; the parted end .35 out of the jaw fronts (cad.outer_stickout_far_mm). The #10 hole (Ø.1935 = 77.4 px) hidden. The .02 to face off (process.regrip_allowance_in, 8 px) hatched; Z0 on the faced end, .732 (cad.length_nominal_in) from the faced end in the jaws. Jaws and the chuck's body schematic. The AR tool schematic, its point at the rim at the start of the skim, fed in to the centre. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 2, Op 60: the parted end faced to length (to scale, 400 px/in)</text>
+  <rect class="fixture-vise" x="40" y="40" width="50" height="320"/>
+  <rect class="part-kept" x="140" y="112.5" width="292.8" height="175"/>
+  <rect class="part-removed" x="432.8" y="112.5" width="8" height="175"/>
+  <rect class="part-arriving" x="140" y="112.5" width="300.8" height="175"/>
+  <line class="hidden" x1="140" y1="161.3" x2="440.8" y2="161.3"/>
+  <line class="hidden" x1="140" y1="238.7" x2="440.8" y2="238.7"/>
+  <rect class="part-rest" x="140" y="108" width="160" height="4.5"/>
+  <rect class="part-rest" x="140" y="287.5" width="160" height="4.5"/>
+  <rect class="clamp" x="90" y="74" width="210" height="34"/>
+  <rect class="clamp" x="90" y="292" width="210" height="34"/>
+  <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
+  <path class="datum" d="M426.3 113L432.8 113L432.8 119.5Z"/>
+  <text class="datum-label" x="420" y="104">Z0</text>
+  <path class="cutter" d="M433.5 284L465 296L465 380L439 380L439 306Z"/>
+  <line class="arrow" x1="482" y1="335" x2="482" y2="245"/>
+  <text class="label" x="496" y="300">AR, light skims</text>
+  <text class="label" x="496" y="316">fed in to the centre</text>
+  <text class="label" x="440" y="60">brass shim wrap under the jaws</text>
+  <line class="leader" x1="438" y1="56" x2="260" y2="110"/>
+  <circle class="leader-dot" cx="260" cy="110" r="2"/>
+  <text class="label" x="20" y="384">{{process.regrip_grip_in:.2dot}} in the jaws; nothing behind the spacer</text>
+  <line class="leader" x1="80" y1="372" x2="115" y2="250"/>
+  <circle class="leader-dot" cx="115" cy="250" r="2"/>
+  <text class="label" x="540" y="140">{{process.regrip_allowance_in:.2dot}} faced off to</text>
+  <text class="label" x="540" y="156">length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}</text>
+  <line class="leader" x1="538" y1="146" x2="437" y2="170"/>
+  <circle class="leader-dot" cx="437" cy="170" r="2"/>
+</svg>

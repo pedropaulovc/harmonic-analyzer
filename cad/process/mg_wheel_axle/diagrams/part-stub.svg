@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Setup 2, Op 90. Detail at the tip as in Op 80, to scale at 1200 px/in: the dome's steps cut; the .020 grooving tool (24 px), its chuck-side edge at Z0, fed in to the centre, parting the stub (waste) off; the stub stays on the dead centre's point. Removed hatched. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 2, Op 90: the grooving tool parts the stub off at Z0 (detail, 1200 px/in)</text>
+  <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
+  <rect class="part-waste" x="404" y="135.2" width="156" height="129.6"/>
+  <rect class="part-removed" x="380" y="163.4" width="24" height="36.6"/>
+  <rect class="part-removed" x="380" y="200" width="24" height="36.6"/>
+  <path class="part-kept" d="M140 135.2L354.8 135.2L354.8 140L363.2 140L363.2 149.6L371.6 149.6L371.6 163.4L380 163.4L380 236.6L371.6 236.6L371.6 250.4L363.2 250.4L363.2 260L354.8 260L354.8 264.8L140 264.8L132 232.4L140 200L132 167.6Z"/>
+  <path class="part-rest" d="M476.9 200L632.7 110L740 110L736 155L740 200L736 245L740 290L632.7 290Z"/>
+  <path class="cutter" d="M380 204L404 204L404 385L392 381L380 385Z"/>
+  <line class="arrow" x1="422" y1="370" x2="422" y2="260"/>
+  <text class="label" x="450" y="345">grooving tool, chuck-side edge at Z0,</text>
+  <text class="label" x="450" y="361">fed in to the centre: the stub parts off</text>
+  <line class="leader" x1="446" y1="341" x2="404" y2="330"/>
+  <circle class="leader-dot" cx="404" cy="330" r="2"/>
+  <text class="label" x="560" y="60">the stub stays on the dead centre</text>
+  <line class="leader" x1="600" y1="64" x2="640" y2="110"/>
+  <circle class="leader-dot" cx="640" cy="110" r="2"/>
+  <path class="datum" d="M373.5 163.9L380.5 163.9L380.5 170.4Z"/>
+  <text class="datum-label" x="350" y="151.4">Z0</text>
+</svg>

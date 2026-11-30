@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Setup 1, Op 20. Side elevation from the operator's side, to scale at 250 px/in, held as in Op 10: the outside turned from Z0 back to Z-.44 (cad.run_end_z_mm, 110 px), Ø.875 down to Ø.770 (cad.outer_dia_mm, 192.5 px); the removed skin hatched. The AR tool schematic on the operator's side, mid-pass at the turned diameter, fed toward the chuck. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 1, Op 20: the AR tool turns the outside to Z-.4400 (to scale, 250 px/in)</text>
+  <rect class="part-rest" x="90" y="90.6" width="217.5" height="218.8"/>
+  <rect class="part-kept" x="307.5" y="103.75" width="110" height="192.5"/>
+  <rect class="part-removed" x="307.5" y="90.6" width="110" height="13.15"/>
+  <rect class="part-removed" x="307.5" y="296.25" width="110" height="13.15"/>
+  <rect class="fixture-vise" x="40" y="30" width="50" height="340"/>
+  <rect class="clamp" x="90" y="60.6" width="187.5" height="30"/>
+  <rect class="clamp" x="90" y="309.4" width="187.5" height="30"/>
+  <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
+  <path class="datum" d="M411 104.3L417.5 104.3L417.5 110.8Z"/>
+  <text class="datum-label" x="425" y="100">Z0</text>
+  <path class="cutter" d="M370 296.5L400 308L400 385L376 385L376 318Z"/>
+  <line class="arrow" x1="360" y1="350" x2="315" y2="350"/>
+  <text class="label" x="420" y="340">AR toward the chuck to Z{{cad.run_end_z_mm:in.4dot}},</text>
+  <text class="label" x="420" y="356">rough, then finish to Ø{{cad.outer_dia_mm:in.3dot}}</text>
+  <text class="label" x="100" y="384">3-jaw as in Op 10</text>
+</svg>

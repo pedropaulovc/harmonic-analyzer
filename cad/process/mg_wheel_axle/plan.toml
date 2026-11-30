@@ -3,19 +3,21 @@
 # speed, the registry's order (thread blank and domed tip turned; die-cut
 # #4-40; thread relief turned after the thread): the shank is the 3/16 drill
 # rod as supplied (its Ø3/16 REF; the press and running fits come off the
-# rod's own limits). Saw a blank a little long, with a .10 in centre stub
-# beyond the tip; in the 3-jaw over a shim wrap, the tip end out: face it,
-# centre-drill the stub and turn the #4-40 blank on the tailstock dead centre
-# (the .35 in of Ø.11 is over 3 × Ø out of the jaws, so it is not turned
-# from the chuck alone); withdraw the centre, face the stub off to the tip,
-# step the R.07 dome from a Z/Ø table and file it, run the die on to the
-# shoulder by hand, groove the relief at the shoulder (these run without the
-# centre, as the form tool's plunge did before: the stub facing and the die
-# load the end along its axis, the dome's steps are three light cuts .007
-# long at the tip, the file is hand pressure only, and the relief sits at
-# the shoulder, the jaws' end of the Ø.11); turn it round, the shank in the jaws: face the back
-# end to the 1.85 shank length. Pressed into MHA-MG-08 at assembly
-# (MHA-MG-00).
+# rod's own limits; the Stock line carries the rod's spec, so no op mikes it).
+# Saw a blank a little long, with a .15 in centre stub beyond the tip; in the
+# 3-jaw over a shim wrap, the tip end .30 out: face it and centre-drill the
+# stub (rigid at 1.6 x Ø), then pull it out to .65 and turn the #4-40 blank on
+# the tailstock dead centre (the .35 in of Ø.11 is over 3 × Ø out of the
+# jaws, so it is not turned from the chuck alone). With the centre still in,
+# the .020 grooving tool plunges the R.07 dome's three steps from the Z/Ø
+# table and parts the stub off at Z0 to the centre (traveler review
+# 2026-11-30, rule T9: no turning or parting cut runs on the Ø.11 end without
+# the tailstock; the stub stays on the centre's point). Then, the centre
+# withdrawn, the dome is filed (hand pressure only), the die run on to the
+# shoulder by hand, squared by the quill, and the relief grooved at the
+# shoulder, .15 from the jaw fronts. Turn it round, the shank in the jaws:
+# face the back end to the 1.85 shank length. Bonded in MHA-MG-08 at
+# assembly (MHA-MG-00).
 #
 # The dome (owner ruling 2026-11-23, tool audit Q5, option D: "buy the
 # LittleMachineShop 'Ball and Radius Turning Tool, Small' (SKU 2569, $124.95;
@@ -24,8 +26,8 @@
 # reachable before buying."). Reach test, from the spec (dome-pattern,
 # 2026-11-23): convex, R.07 (.XX, R.06-.08) through the #4-40 blank's
 # Ø.1061-.1112 major edge, ball Ø.14 under the tool's .75; but the die starts
-# on the dome, so the dome is cut before the thread and the relief, with no
-# centre (the dome end is never on a centre), on the slender end: the
+# on the dome, so the dome is cut before the thread and the relief, on the
+# slender end (the ball turner would sweep it with no centre): the
 # Ø.11 blank stands .352 out of the Ø.1875 shoulder (.324 thread + .028
 # dome) even with the shoulder at the jaw fronts, over the shop's 3 × Ø
 # unsupported rule (lathe_holding) on its least Ø, 3 × .1061 = .318, which
@@ -68,29 +70,29 @@ part = "mg-wheel-axle"
 [parameters]
 quantity = 1
 stock_dia_in = 0.1875
-# The rod's upper limit behind the printed fits (mg_wheel_axle_callouts
-# PIN_LIMITS[1]; the feature export carries only the lower,
-# cad.outer_stock_dia_min); test_turned_shaft_process.py checks it.
-stock_dia_max_in = 0.1877
-stock_dia_max_mm = 4.76758
+# The rod is the bought 3/16 ground drill rod: its limits are the Stock
+# line's spec, not re-miked (rule T4).
 # Sawn over the 2.20 REF: about .03 in to face off each end plus the
-# .10 in centre stub beyond the tip.
-blank_length_in = 2.36
+# .15 in centre stub beyond the tip.
+blank_length_in = 2.41
 # The tip's finished plane out of the jaw fronts while the tip end is worked:
 # the .35 in threaded end plus about .15 in clear of the jaws for the
 # grooving tool.
 end_stickout_in = 0.5
+# Out of the jaw fronts for the first facing and the centre drill only.
+face_stickout_in = 0.3
 # Beyond the tip while the blank is turned: a stub for the tailstock centre,
-# faced off before the dome is formed (authored).
-tip_stub_in = 0.1
-tip_stub_mm = 2.54
+# parted off at Z0 on the centre once the dome's steps are cut (authored;
+# .15 keeps the centre hole's bottom, about .08 deep, clear of the plunges).
+tip_stub_in = 0.15
+tip_stub_mm = 3.81
 # Pulled out of the jaw fronts: end_stickout_in + tip_stub_in.
-tip_pull_in = 0.6
-tip_pull_mm = 15.24
+tip_pull_in = 0.65
+tip_pull_mm = 16.51
 # Left on the thread blank's diameter by the rough pass, per side.
 finish_allowance_in = 0.001
 # The turning passes start just short of the centre's point, in the stub.
-turn_start_z_mm = 2.3
+turn_start_z_mm = 3.5
 # Light passes on the Ø.11 blank (turning_deflection), at the settings'
 # .004 in/rev feed.
 rough_radial_doc_mm = 0.15
@@ -174,22 +176,15 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
+holding = "The rod along the saw bed, clamped in the saw's vise; the blank's end out past the blade, the scribe at the blade."
 diagram = { file = "diagrams/saw.svg", alt = "The 3/16 in drill rod on the saw: one blank sawn a little over the axle's length." }
-
-[[setups.operations]]
-instruction = "Mike the rod over the length you will cut: every reading {{cad.outer_stock_dia_min_in:.4dot}}–{{process.stock_dia_max_in:.4dot}} (the shank is left as supplied; its fits come off the rod's own limits)."
-inspection = "Rod Ø{{cad.outer_stock_dia_min_in:.4dot}}–{{process.stock_dia_max_in:.4dot}}."
-gauge_checks = [{ gauge = "micrometers", band_mm = ["{{cad.outer_stock_dia_min_mm}}", "{{process.stock_dia_max_mm}}"] }]
-
-[[setups.operations]]
-instruction = "A reading outside {{cad.outer_stock_dia_min_in:.4dot}}–{{process.stock_dia_max_in:.4dot}}: mark that length scrap and mike the next length of the rod."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Scribe {{process.blank_length_in:.2dot}} in from the rod end and saw on the waste side of the scribe. Deburr both sawn ends with the file."
+instruction = "Scribe {{process.blank_length_in:.2dot}} in from the rod end and saw on the waste side of the scribe."
 feed = "saw arm lowered by hand"
 
 [[setups]]
@@ -199,9 +194,9 @@ uses = ["dead-centre", "die-stock"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a brass shim wrap on the rod, the tip end out {{process.tip_pull_in:.2dot}} in from the jaw fronts (the tip {{process.end_stickout_in:.2dot}} in out plus the {{process.tip_stub_in:.2dot}} in centre stub); the rest of the blank back in the jaws. The tailstock dead centre, a dab of {{fluid.centre}} on its point, in the stub's centre hole for Ops 60–80; the tailstock backed off for Ops 100–140 and brought up again, its centre out, to square the die in Op 150."
-datum = "Z0 (carriage DRO) the tip's finished plane: set {{process.tip_stub_in:.3dot}} in back from the stub's faced end in Op 40, faced to in Op 100; the dome's steps (Op 110) are read from it."
-diagram = { file = "diagrams/tip.svg", alt = "The blank in the 3-jaw, the tip end out: the #4-40 blank turned on the tailstock centre in a stub beyond the tip; the stub faced off, the R.07 dome stepped and filed, the thread die-cut and the relief grooved at the shoulder." }
+holding = "3-jaw over a brass shim wrap on the rod: the tip end {{process.face_stickout_in:.2dot}} in out of the jaw fronts for Ops 20–30, then pulled out to {{process.tip_pull_in:.2dot}} in (the tip {{process.end_stickout_in:.2dot}} in out plus the {{process.tip_stub_in:.2dot}} in centre stub); the rest of the blank back in the jaws. The tailstock dead centre in the stub's centre hole for Ops 40–90; the tailstock backed away for Ops 100–120 and brought up again, its centre out, to square the die in Op 130."
+datum = "Z0 (carriage DRO) the tip's finished plane: set {{process.tip_stub_in:.3dot}} in back from the stub's faced end in Op 40; the dome's steps (Op 80) are read from it and the stub is parted off to it (Op 90)."
+diagram = { file = "diagrams/tip.svg", alt = "The rod in the 3-jaw over the shim wrap, {{process.face_stickout_in:.2dot}} out of the jaw fronts: the AR tool faces the end, fed in to the centre." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.tip_pull_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = "{{cad.end_jaw_z_mm}}", centre_z_mm = "{{process.tip_stub_mm}}" }
 
@@ -211,7 +206,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the tip end square, about .03 in off, to the centre with no pip. Set the DRO Z to +{{process.tip_stub_in:.3dot}} on it: Z0 is the tip's finished plane, the {{process.tip_stub_in:.2dot}} in beyond it a stub for the centre."
+instruction = "Face the tip end square, about .03 in off, to the centre with no pip."
 settings = "lathe-ar-o1"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
@@ -222,13 +217,14 @@ speed_kind = "spindle"
 tool = "centre-drill"
 drilling = "none"
 sizing = "other"
-instruction = "Centre-drill the stub's end with the size 1 centre drill from the tailstock chuck, to about Ø.08 at the countersink: the hole stays inside the stub."
+instruction = "Centre-drill the end with the size 1 centre drill from the tailstock chuck, to about Ø.08 at the countersink: the hole stays inside the stub."
 settings = "lathe-centre-o1"
 cut_diameter_mm = 1.191
+diagram = { file = "diagrams/centre.svg", alt = "The size 1 centre drill from the tailstock chuck, fed into the faced end to Ø.08 at the countersink." }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Swap the drill chuck for the dead centre, a dab of {{fluid.centre}} on its point; bring it into the centre hole just snug and lock the tailstock and quill. Recheck it snug before each pass: the rod lengthens as it warms."
+instruction = "Loosen the jaws and pull the rod out to {{process.tip_pull_in:.2dot}} in (a pencil line that far from its end at the jaw fronts); tighten. Touch the AR on the faced end and set DRO Z to +{{process.tip_stub_in:.3dot}}: Z0 is the tip's finished plane. Swap the drill chuck for the dead centre, a dab of {{fluid.centre}} on its point, snug in the centre hole; lock the tailstock and quill. Recheck it snug before each pass: the rod lengthens as it warms."
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
@@ -243,6 +239,7 @@ instruction = "Rough the thread blank from the stub's end to the shoulder at Z{{
 settings = "lathe-ar-o1"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
+diagram = { file = "diagrams/turn.svg", alt = "The rod {{process.tip_pull_in:.2dot}} out on the dead centre in the stub; the AR tool turning the thread blank toward the shoulder at Z{{cad.step_far_out_far_z_mm:in.3dot}}." }
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
@@ -262,29 +259,29 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Blank under {{cad.step_dia_min_in:.4dot}}: scrap the blank and make another from Setup 1. Over {{cad.step_dia_max_in:.4dot}}: another light pass."
+instruction = "If the blank is over {{cad.step_dia_max_in:.4dot}}: another light pass, then mike again. If under {{cad.step_dia_min_in:.4dot}}: scrap the blank and make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
 speed_kind = "spindle"
-tool = "ar"
+tool = "groove"
 drilling = "none"
 sizing = "other"
-instruction = "Withdraw the tailstock. Face the stub off in light skims, from the O.D. to the centre, down to Z0: the centre hole goes with it."
-settings = "lathe-ar-o1"
-power_feed = "cross"
+instruction = "The centre still in. Touch the .020 grooving tool's chuck-side edge on the shoulder face and set DRO Z to {{cad.step_far_out_far_z_mm:in.3dot}}: the DRO reads that edge. Zero the cross-slide dial with its tip on the blank's O.D. Step the R.07 dome: at each line, that edge at the Z, plunge to the Ø ((the miked blank − Ø)/2 on the dial): Z{{cad.dome_far_step_1_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_1_dia_in:.3dot}}; Z{{cad.dome_far_step_2_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_2_dia_in:.3dot}}; Z{{cad.dome_far_step_3_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_3_dia_in:.3dot}}."
+settings = "lathe-groove-o1"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
+diagram = { file = "diagrams/dome.svg", alt = "Detail at the tip: the grooving tool's third plunge, its chuck-side edge at Z{{cad.dome_far_step_3_end_z_mm:in.4dot}}, the stub still on the dead centre." }
 
 [[setups.operations]]
 cut_kind = "other"
 speed_kind = "spindle"
-tool = "ar"
+tool = "groove"
 drilling = "none"
 sizing = "other"
-instruction = "Step the R.07 dome with the AR tool, Z0 the faced tip: at each line, carriage at the Z, face from the Ø out to the blank's O.D.: Z{{cad.dome_far_step_3_end_z_mm:in.4dot}} from Ø{{cad.dome_far_step_3_dia_in:.3dot}}; Z{{cad.dome_far_step_2_end_z_mm:in.4dot}} from Ø{{cad.dome_far_step_2_dia_in:.3dot}}; Z{{cad.dome_far_step_1_end_z_mm:in.4dot}} from Ø{{cad.dome_far_step_1_dia_in:.3dot}}. The dome meets the O.D. about Z−{{cad.dome_far_height_in:.3dot}}."
-settings = "lathe-ar-o1"
-feed = "cross-slide handwheel"
+instruction = "The chuck-side edge at Z0: plunge to the centre, steady: the stub parts off and stays on the dead centre's point. Spindle stopped, back the tailstock away and pick the stub off the centre."
+settings = "lathe-groove-o1"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
+diagram = { file = "diagrams/part-stub.svg", alt = "Detail at the tip: the grooving tool's chuck-side edge at Z0, fed in to the centre, parting the stub off onto the dead centre." }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -292,7 +289,7 @@ speed_kind = "spindle"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle at the low range: file the steps off the dome with the smooth file, stroking from the apex out to the rim, blending the Ø{{cad.dome_far_step_3_dia_in:.2dot}} face left at the apex into the dome, until the step corners are just gone. Light strokes: the end has no centre."
+instruction = "Spindle at the low range, the tailstock away: file the steps off the dome with the smooth file, stroking from the apex out to the rim, blending the Ø{{cad.dome_far_step_3_dia_in:.2dot}} face left at the apex into the dome, until the step corners are just gone. Light strokes: the end has no centre."
 rpm = 200
 
 [[setups.operations]]
@@ -307,7 +304,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The {{process.leaf_radius_max_in:fraction}} leaf showing light at the apex, a flat or a step (the rim still full): file again from the rim inward and screen again. The {{process.leaf_radius_min_in:fraction}} leaf touching at the apex (filed too far at the rim): scrap the blank and make another from Setup 1."
+instruction = "If the {{process.leaf_radius_max_in:fraction}} leaf shows light at the apex, a flat or a step (the rim still full): file again from the rim inward, then screen again as Op 110. If the {{process.leaf_radius_min_in:fraction}} leaf touches at the apex (filed too far at the rim): scrap the blank and make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -318,6 +315,7 @@ sizing = "other"
 instruction = "Spindle stopped, in low range: take the dead centre out of the quill and bring the tailstock up. The #4-40 die in the die stock, lettered face toward the tip, its back squared against the quill's face. Start it on the filed dome, turning the die stock by hand, a half turn forward and a quarter back, the quill following; run it on until it stops at the shoulder. Back it off and back the tailstock away."
 feed = "by hand, die stock"
 fluid = "thread"
+diagram = { file = "diagrams/die.svg", alt = "The #4-40 die in its die stock mid-run on the tip end, turned by hand, squared by the tailstock quill's face; spindle stopped." }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -325,9 +323,10 @@ speed_kind = "spindle"
 tool = "groove"
 drilling = "none"
 sizing = "other"
-instruction = "Relief, with the .020 grooving tool (mike its width): find the shoulder by touch, the tool's chuck-side edge just touching the shoulder face (a new tool: its edge is found by touch, not by the DRO), and zero the DRO Z there. Zero the cross-slide dial with its tip touching the thread blank's O.D. Plunge (the miked blank − {{cad.groove_dia_in:.3dot}})/2 in on the radius, to Ø{{cad.groove_dia_min_in:.3dot}}–{{cad.groove_dia_max_in:.3dot}}."
+instruction = "Relief: mike the grooving tool's width; touch its chuck-side edge on the shoulder face again and zero the DRO Z there. Zero the cross-slide dial with its tip touching the thread blank's O.D. Plunge (the miked blank − {{cad.groove_dia_in:.3dot}})/2 in on the radius, to Ø{{cad.groove_dia_min_in:.3dot}}–{{cad.groove_dia_max_in:.3dot}}."
 settings = "lathe-groove-o1"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
+diagram = { file = "diagrams/relief.svg", alt = "The grooving tool, its chuck-side edge on the shoulder face, plunged in from the operator's side to the relief's root." }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -347,7 +346,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.groove_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Relief root over {{cad.groove_dia_max_in:.3dot}}: plunge again. Root under {{cad.groove_dia_min_in:.3dot}}: scrap the blank and make another from Setup 1. A nut that binds: close the split die a little with its adjusting screw and run it over once more as Op 150; still binding: scrap the blank."
+instruction = "If the relief root is over {{cad.groove_dia_max_in:.3dot}}: plunge again, then read it again. If under {{cad.groove_dia_min_in:.3dot}}: scrap the blank and make another from Setup 1. If the nut binds: close the split die a little with its adjusting screw, run it over once more as Op 130, then try the nut again; still binding: scrap the blank."
 
 [[setups]]
 machine_kind = "lathe"
@@ -357,7 +356,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Turned round: 3-jaw over the shim wrap on the shank, the threaded end back in the jaws clear of them, the back end {{process.end_stickout_in:.2dot}} in out."
 datum = "DRO Z0 the back end (the drawing's datum end), touched again with the facing tool each time the axle is chucked; the shank length is read to the shoulder face from Setup 2, the axle out of the chuck."
-diagram = { file = "diagrams/back.svg", alt = "The axle turned round, the shank in the jaws over a shim wrap: the back end faced to the 1.85 shank length." }
+diagram = { file = "diagrams/back.svg", alt = "The axle turned round, the shank {{process.end_stickout_in:.2dot}} out of the jaw fronts over the shim wrap: the AR tool faces the back end, fed in to the centre." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -366,7 +365,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the back end square in light skims, to the centre with no pip, reading the shank length (Op 210) between them, to {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}}."
+instruction = "Face the back end square in light skims, to the centre with no pip, reading the shank length (Op 190) between them, to {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}}."
 settings = "lathe-ar-o1"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
@@ -379,7 +378,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.shoulder_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Shank under {{cad.shoulder_min_in:.3dot}}: scrap the axle and make another from Setup 1."
+instruction = "If the shank is under {{cad.shoulder_min_in:.3dot}}: scrap the axle and make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -404,7 +403,7 @@ inspection = "Shoulder to apex {{process.thread_apex_min_in:.4dot}}–{{process.
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.thread_apex_min_mm}}", "{{process.thread_apex_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "Shoulder to apex out of its band, or a mark on the shank you can feel: scrap the axle and make another from Setup 1."
+instruction = "If shoulder to apex is out of its band, or the shank has a mark you can feel: scrap the axle and make another from Setup 1."
 
 [[setups.operations]]
-instruction = "Wipe the axle with {{fluid.finish}} (FINISH: bright, oiled). MHA-MG-00 presses it into MHA-MG-08 to its gauge."
+instruction = "Wipe the axle with {{fluid.finish}} (FINISH: bright, oiled)."

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Setup 3, Op 100. Section through the drum's axis, to scale at 400 px/in: the drum (Ø.770 = 308 px, .344 long = 137.6 px) lying on one face on the bench, the Ø.500 bore (200 px) upright. The RD16.5 90 deg countersink (16.5 mm max = .650 in, 260 px across its top; drawn to that size) square in the upper bore mouth, its cone on the mouth's edge at the .005 MIN leg (the leg itself, 2 px, is too small to show apart from the cone's edge); the RotoDrive handle schematic, drawn short to a break line. Turned clockwise seen from above. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 3, Op 100: the hand countersink chamfers the upper bore mouth (to scale, 400 px/in)</text>
+  <rect class="fixture-table" x="100" y="300" width="560" height="30"/>
+  <rect class="section" x="226" y="162.4" width="54" height="137.6"/>
+  <rect class="section" x="480" y="162.4" width="54" height="137.6"/>
+  <line class="centre-line" x1="380" y1="40" x2="380" y2="320"/>
+  <path class="cutter" d="M250 135.2L510 135.2L380 265.2Z"/>
+  <path class="cutter" d="M335 135.2L335 70L345 64L355 70L365 64L375 70L385 64L395 70L405 64L415 70L425 64L425 135.2Z"/>
+  <path class="arrow" fill="none" d="M470 96A92 18 0 0 1 290 96"/>
+  <text class="label" x="530" y="100">countersink square in the bore,</text>
+  <text class="label" x="530" y="116">a few light turns clockwise</text>
+  <line class="leader" x1="528" y1="110" x2="470" y2="140"/>
+  <circle class="leader-dot" cx="470" cy="140" r="2"/>
+  <text class="label" x="560" y="200">chamfer {{cad.chamfer_bore_leg_min_in:.3dot}} MIN × 45°</text>
+  <line class="leader" x1="556" y1="196" x2="482" y2="165"/>
+  <circle class="leader-dot" cx="482" cy="165" r="2"/>
+  <text class="label" x="100" y="360">the drum on one face on the bench; turn it over for the other mouth</text>
+  <line class="leader" x1="200" y1="348" x2="240" y2="290"/>
+  <circle class="leader-dot" cx="240" cy="290" r="2"/>
+</svg>
