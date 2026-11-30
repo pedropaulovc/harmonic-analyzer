@@ -95,6 +95,29 @@ def test_a_hole_breaking_out_of_a_planar_side_wall_is_a_side_hazard():
     assert (hazard.condition, hazard.into) == ("side", ("side_face",))
 
 
+def test_a_hole_beside_a_slot_narrower_than_it_is_closed_by_the_far_wall():
+    # A 1 mm slot (X 1 to 2) and, in solid beside it, a Ø3 hole at X−1 (0.5 mm
+    # of wall to the slot): the far wall's face is within one diameter of the
+    # hole, but past the near wall the metal starts again.
+    near = drill_entry.Plane("HAF_F0001", (1.0, 0, 0), (1.0, 0, 0), (1.0, -10, 0), (1.0, 10, 10))
+    far = drill_entry.Plane("HAF_F0002", (-1.0, 0, 0), (2.0, 0, 0), (2.0, -10, 0), (2.0, 10, 10))
+    hole = Cylinder("hole", "hole", (-1.0, 0, 0), _Z, 1.5, 0.0, 10.0)
+    assert drill_entry.hazards("p", [hole], [near, far]) == []
+    # Moved to break into the slot, it is open to it, one-sided.
+    into = Cylinder("hole", "hole", (0.0, 0, 0), _Z, 1.5, 0.0, 10.0)
+    hazard = _only(drill_entry.hazards("p", [into], [near, far], {"HAF_F0001": "slot", "HAF_F0002": "slot"}))
+    assert (hazard.condition, hazard.into) == ("side", ("slot",))
+
+
+def test_a_step_wall_alongside_the_hole_is_a_side_not_an_entry():
+    # A Ø3 hole whose top 5 mm runs beside a step's wall (56% open, constant),
+    # then into the wider base: an open side, which no spot or flat answers.
+    step = drill_entry.Plane("HAF_F0001", (1.0, 0, 0), (0.0, 0, 0), (0.0, -10, 5.0), (0.0, 10, 10))
+    hole = Cylinder("hole", "hole", (0.3, 0, 0), _Z, 1.5, 0.0, 10.0)
+    hazard = _only(drill_entry.hazards("p", [hole], [step], {"HAF_F0001": "step"}))
+    assert (hazard.condition, hazard.into) == ("side", ("step",))
+
+
 def test_a_hole_drilled_at_assembly_is_not_the_traveler_s():
     cylinders = _collar()
     cylinders[2] = Cylinder(**{**cylinders[2].__dict__, "made_at": "assembly"})
@@ -195,19 +218,23 @@ def _drilled_first(plan: str = COLLAR) -> dict:
     }
 
 
-def _ops_loading(plan: dict, tool: str) -> list[tuple[int, int]]:
-    return [
-        (s, o) for s, setup in enumerate(plan["setups"])
-        for o, op in enumerate(setup.get("operations", ())) if op.get("tool") == tool
-    ]
-
-
 def test_drilled_first_refuses_the_bore_drilled_before_the_flat_pin_hole():
     # The pre-#3897 order: the #11 bore drilled before the #53 beside it.
     plan = copy.deepcopy(_plan(COLLAR))
     plan["setups"][0]["operations"].insert(0, {"tool": "drill-11", "drilling": "twist_drill"})
     problems = drill_entry.verify(_drilled_first(), plan)
     assert problems and all("comes before" in p and "'drill-11'" in p for p in problems)
+
+
+def test_drilled_first_refuses_a_drill_named_before_itself():
+    plan = {"setups": [{"operations": [{"tool": "drill-53", "drilling": "twist_drill"}]}]}
+    problems = drill_entry.verify({**_drilled_first(), "before": ["drill-53"]}, plan)
+    assert problems and "comes before" in problems[0]
+
+
+def test_a_setup_must_be_a_setup_number_not_a_flag():
+    declared = {**_drilled_first(), "setup": True}
+    assert "is not one of the plan's" in drill_entry.verify(declared, _plan(COLLAR))[0]
 
 
 def test_drilled_first_needs_a_non_empty_before():

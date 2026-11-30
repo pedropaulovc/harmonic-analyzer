@@ -137,6 +137,9 @@ _EPS_MM = 1e-3
 # A planar face bounds the outside within its box, grown by this (mm).
 _BOX_GROW_MM = 0.01
 _PARALLEL = 1e-6
+# An entry tapers: across a slope or a curve about half its run is at least
+# half open; a step's wall alongside the hole holds it open all the way.
+_ENTRY_HELD = 0.75
 
 
 @dataclass(frozen=True)
@@ -309,27 +312,42 @@ def _open(
             found[1].add(other.name)
             outside |= hit
     depth = 2 * hole.radius
+    planes = list(planes)
     for plane in planes:
         normal = np.asarray(plane.normal)
         past = (points - np.asarray(plane.point)) @ normal
-        foot = points - past[..., None] * normal
-        within = np.all(
-            (foot >= np.asarray(plane.low) - _BOX_GROW_MM) & (foot <= np.asarray(plane.high) + _BOX_GROW_MM),
-            axis=-1,
-        )
-        hit = within & (past > _EPS_MM) & (past < depth)
+        hit = _covers(points, plane, past) & (past > _EPS_MM) & (past < depth)
+        # Across a slot or slit narrower than the hole, the opposing wall's
+        # face bounds the air: a point past it is back in solid metal.
+        for wall in planes:
+            gap = float((np.asarray(wall.point) - np.asarray(plane.point)) @ normal)
+            if wall is plane or float(np.asarray(wall.normal) @ normal) > _PARALLEL - 1 or not 0 < gap < depth:
+                continue
+            beyond = (points - np.asarray(wall.point)) @ np.asarray(wall.normal)
+            hit &= ~(_covers(points, wall, beyond) & (beyond < -_EPS_MM))
         if hit.any():
             found[2].add(plane.label)
             outside |= hit
     return void, outside, found
 
 
+def _covers(points: np.ndarray, plane: Plane, past: np.ndarray) -> np.ndarray:
+    """Per point: whether its foot on ``plane`` (``past`` along its normal)
+    lies within the face's box."""
+    foot = points - past[..., None] * np.asarray(plane.normal)
+    return np.all(
+        (foot >= np.asarray(plane.low) - _BOX_GROW_MM) & (foot <= np.asarray(plane.high) + _BOX_GROW_MM),
+        axis=-1,
+    )
+
+
 def _entry_runs(fraction: np.ndarray, past: np.ndarray) -> np.ndarray:
     """The stations of each end's entry: from either end, past any stations
     open all round (``fraction``), the run partly open past the outside
     (``past``: the share of the wall past it, voids aside) that starts with at
-    least half the wall past it and closes (nothing past it) before the hole's
-    other end."""
+    least half the wall past it, tapers (no more than :data:`_ENTRY_HELD` of
+    it at half or more: a slope or a curve, not a step's wall alongside) and
+    closes (nothing past it) before the hole's other end."""
     runs = np.zeros(fraction.shape, bool)
     for order in (range(len(fraction)), range(len(fraction) - 1, -1, -1)):
         stations = list(order)
@@ -340,7 +358,10 @@ def _entry_runs(fraction: np.ndarray, past: np.ndarray) -> np.ndarray:
         while k < len(stations) and 0 < past[stations[k]] < 1:
             run.append(stations[k])
             k += 1
-        if run and past[run[0]] >= 0.5 and k < len(stations) and past[stations[k]] == 0:
+        if (
+            run and past[run[0]] >= 0.5 and k < len(stations) and past[stations[k]] == 0
+            and (past[run] >= 0.5).sum() <= _ENTRY_HELD * len(run)
+        ):
             runs[run] = True
     return runs
 
@@ -506,7 +527,9 @@ def verify(declaration: Mapping[str, Any], plan: Mapping[str, Any]) -> list[str]
     ops = _operations(plan, declaration.get("part"))
     setups = [setup for setup in plan.get("setups", ())]
     named_setup = declaration.get("setup")
-    if named_setup is not None and not (isinstance(named_setup, int) and 1 <= named_setup <= len(setups)):
+    if named_setup is not None and not (
+        isinstance(named_setup, int) and not isinstance(named_setup, bool) and 1 <= named_setup <= len(setups)
+    ):
         return [f"{where}: setup {named_setup!r} is not one of the plan's 1..{len(setups)}"]
     drill = declaration["drill"]
     loading = [
@@ -529,7 +552,7 @@ def verify(declaration: Mapping[str, Any], plan: Mapping[str, Any]) -> list[str]
                 first = next((n for n, _s, o in ops if o.get("tool") == tool), None)
                 if first is None:
                     problems.append(f"{where}: no operation loads tool {tool!r}")
-                elif first < number:
+                elif first <= number:
                     problems.append(
                         f"{where}: Op {10 * first} ({tool!r}) comes before Op {10 * number} "
                         f"({drill!r}): the hole is drilled beside what is already cut"
