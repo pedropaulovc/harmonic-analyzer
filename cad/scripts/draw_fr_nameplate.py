@@ -98,20 +98,16 @@ SECTION_SCALE = (8, 1)
 SECTION_LABEL = "A"
 _M_PER_MM = SHEET_SCALE[0] / SHEET_SCALE[1] / 1000.0
 
-# Sheet layout (metres).  At 2:1 the face is 200.7 x 90.9 mm, x 0.050..0.251,
-# y 0.125..0.215.  Third angle: the .063 edge view stands right of it, the
-# isometric top-right, removed section A-A bottom-right above the title
-# block (its crop centred on SECTION_CENTER, its caption hung below-left of
-# it), the notes bottom-left below the face's dimensions.
+# Sheet layout (m). At 2:1 the face spans 200.7 x 90.9 mm (x 0.050..0.251,
+# y 0.125..0.215). Third-angle: .063 edge view sits right, isometric top-right,
+# removed section A-A bottom-right above the title block, notes bottom-left.
 FRONT_CENTER = (0.150, 0.170)
 RIGHT_CENTER = (0.276, 0.170)
 ISO_CENTER = (0.366, 0.222)
 ISO_NOTE_XY = (0.330, 0.183)
 NOTES_XY = (0.030, 0.085)
-# The stated worst-case minimums (fr-nameplate machinist exceptions RV-05 and
-# RV-03), two rows a line below the two DXF rows (whose second row ends near
-# y 0.075), in the empty bottom-left. The screws' row names the screw and the
-# receiver it threads into by drawing number (rule 4).
+# Stated worst-case minimums (fr-nameplate RV-05, RV-03) sit below the DXF
+# notes in the bottom-left, referencing the screw and receiver drawing numbers.
 _SCREW_NUMBER = _config.parts("sh-vn-brass-fillister-screw")["number"]
 _BASE_NUMBER = _config.parts("fr-harmonic-base")["number"]
 MINIMUM_NOTES = "\n".join(
@@ -142,23 +138,15 @@ _RIGHT, _TOP = _front_xy(PLATE_WIDTH, PLATE_HEIGHT)
 TOP_LEFT = SCREW_XY[2]
 HOLE_R = SCREW_HOLE_DIA / 2.0
 
-# Imported model dimensions on the decorated face. The Hole Wizard's S0X/S0Z
-# place the bottom-left hole from the part origin, the plate's lower-left
-# corner (text clear of the extension lines, the S0Z text below the top
-# station's); FaceReference carries the outline's width and height and the
-# right column's and the top row's stations from the right and top edges,
-# each "2X".  The edge view carries the thickness with its reason over it.
-# The .063 plate prints 3.2 mm wide, narrower than its value: centred, both
-# extension lines ran up into the digits (ENFORCE review r1/r3, rule
-# 14). The text stands left of the left arrow's tail, on the dimension line
-# carried out (draw_ch_rocker_strap's thickness), its reason above it still
-# clear of the face view's top-right corner.
+# Front view model dimensions: S0X/S0Z locate the bottom-left hole from the
+# lower-left corner; FaceReference gives plate width/height and 2X right/top
+# hole stations. Edge view carries plate thickness with text placed left of the
+# left arrow tail (the 3.2 mm width is too narrow for centered digits).
 FRONT_KEEP = {
     "S0X": (_LEFT + 0.025, _BOTTOM - 0.012),
     "S0Z": (_LEFT - 0.010, _BOTTOM + 0.018),
     "PlateWidth": (FRONT_CENTER[0], _BOTTOM - 0.022),
-    # r2 audit: at _LEFT - 0.022 its line crossed both "2X" station
-    # texts, which print left of their own dimension lines.
+    # Offset left so its line clears both "2X" station texts.
     "PlateHeight": (_LEFT - 0.029, FRONT_CENTER[1]),
     "RightHoleStation": (_RIGHT - 0.022, _BOTTOM - 0.012),
     "TopHoleStation": (_LEFT - 0.010, _TOP - 0.024),
@@ -167,11 +155,8 @@ RIGHT_KEEP = {"PlateThick": (RIGHT_CENTER[0] - 0.016, _TOP + 0.012)}
 HOLE_CALLOUT_XY = (_LEFT + 0.045, _TOP + 0.021)
 # The native Hole Wizard diameter prints .XXX (.120), like the pilot's.
 HOLE_CALLOUT_PRECISION = {"hw-diam": 3}
-# The fit-up route under the native size row (rule 19; run 20261107T102146937Z
-# found a tapped mate held by loose edge bands): MHA-FR-01's #4-40 taps are
-# spotted through this finished plate's holes at assembly, owner-ratified as
-# fr-harmonic-base machinist exception RV-01, so the plate's stations need
-# hold no stack against them.
+# Fit-up route under the hole size row: MHA-FR-01 #4-40 taps are spotted
+# through this plate at assembly (owner-ratified fr-harmonic-base RV-01).
 HOLE_CALLOUT_ROUTE = f"{_BASE_NUMBER} TAPS SPOTTED THROUGH AT ASSEMBLY"
 
 
@@ -202,16 +187,11 @@ def _hole_rim_edge(edges: ViewEdges, hole: tuple[float, float]) -> Any:
     return max(rims, key=lambda item: item.circle[2]).edge
 
 
-# Section A-A: a short cut at SECTION_Y (plate-local, the spec's), in the gap
-# between the CHICAGO row and the scroll ornament, across only what the
-# section shows (rule 9: a partial section's plane crosses its feature, not
-# the whole part): it starts SECTION_OVERRUN outside the left edge, so that
-# arrow and letter print off the plate (r2 review C3), and ends
-# SECTION_FIELD_RUN past the crop's right edge, on the etched field.  The
-# removed section is cropped to SECTION_CROP (plate x, z corners): the raised
-# border (x 0..3.60) and the etched field.  The depth is SectionReference's
-# model dimension, on its own dimension line from the decorated face (the
-# raised border top), its text above the cut.
+# Partial section A-A at SECTION_Y (between CHICAGO and the scroll ornament):
+# starts SECTION_OVERRUN outside the left edge so the arrow and letter clear
+# the plate, and ends SECTION_FIELD_RUN into the etched field. Removed section
+# is cropped to SECTION_CROP (raised border x 0..3.60 and etched field) and
+# carries SectionReference's FieldDepth above the cut.
 SECTION_OVERRUN = 3.0
 SECTION_FIELD_RUN = 2.0
 SECTION_CROP = ((-0.6, 0.6), (8.0, -(PLATE_THICKNESS + 0.6)))
@@ -222,11 +202,8 @@ _SECTION_CROP_CENTER = (
     (SECTION_CROP[0][1] + SECTION_CROP[1][1]) / 2.0,
 )
 _SECTION_M_PER_MM = SECTION_SCALE[0] / SECTION_SCALE[1] / 1000.0
-# r4 review: the fragment's open right end read as no end at all. A long-break
-# line (thin, one Z) stands on the crop's right edge across the cut there,
-# the field's floor down to the back face, overrunning both by
-# _SECTION_BREAK_OVERRUN; the Z sits mid-thickness, one tip each side of the
-# edge (plate x, z in mm).
+# Thin long-break line (single Z at mid-thickness) marks the cropped right edge
+# across the cut from field floor to back face, overrunning by _SECTION_BREAK_OVERRUN.
 _SECTION_BREAK_X = SECTION_CROP[1][0]
 _SECTION_BREAK_OVERRUN = 0.35
 _SECTION_BREAK_MID = -(FIELD_DEPTH + PLATE_THICKNESS) / 2.0
@@ -391,8 +368,7 @@ def _crop_section(adapter: Any, view: Any) -> None:
         f"section A-A Crop2 status {status}: outline {before!r} -> {outline!r}, "
         f"fence corners {sheet_corners!r}"
     )
-    # r3: a 68.8 mm fence read back an 88.0 mm outline (from 811 mm), so the
-    # outline carries a margin past the fence; the proof is the shrink.
+    # SolidWorks pads the cropped outline past the crop fence; verify the shrink.
     width = (SECTION_CROP[1][0] - SECTION_CROP[0][0]) * _SECTION_M_PER_MM
     if (
         status != 1
@@ -558,15 +534,14 @@ def build(adapter: Any) -> dict[str, str]:
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
-    # Explicit per-view scale: a view placed without one can silently
-    # auto-scale, which shifts every coordinate-based pick on it.
+    # Explicit per-view scale prevents auto-scaling that shifts coordinate picks.
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=VIEW_SCALE)
     right = place_view(adapter, str(SOURCE), "*Right", *RIGHT_CENTER, scale=VIEW_SCALE)
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=ISO_SCALE)
     for view in (front, right, iso):
         set_hidden_lines_removed(adapter, view)
 
-    # Places live on the part; the sheet only proves the import kept them.
+    # Decimal places are authored on the part; verify import preserved them.
     annotations = [
         *curate_view_dimensions(
             adapter,

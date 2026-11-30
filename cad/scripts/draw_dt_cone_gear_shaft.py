@@ -133,117 +133,61 @@ PNG = OUTPUTS.png
 SHEET_SCALE = (1.0, 1.0)
 SIDE_SCALE = (1, 1)
 ISO_SCALE = (1, 2)
-# One sheet: the tip-side lengths run from the collar's tip-side face (rule
-# 11, round 6), so the old setup sheet's references from that face would only
-# repeat them.
+# Single sheet: tip-side lengths run directly from the collar's tip-side face.
 SHEET_NAMES = ("Shaft Controls",)
 
 
-# Landscape sheet, 0.4318 x 0.2794 m, title block bottom right (x > ~0.216,
-# y < ~0.066).  The spec-derived shaft at 1:1 ends at BIG_END_X, leaving the
-# right third for the pictorial (top) over section A-A.  The group sits
-# just below mid-height so the baseline stack below and the diameters above
-# share the field with the note block in the lower left (review 2026-09-23:
-# at 0.170 rows A-B stood empty but for the note).  The view is placed by its
-# large end: every dimension below is laid out from that datum face, so a
-# change at the tip (C1 keyed ends the shaft inside T024's bore) moves only
-# the tip.
+# Landscape sheet (0.4318 x 0.2794 m; title block bottom right, x > ~0.216,
+# y < ~0.066). Shaft at 1:1 ends at BIG_END_X, leaving the right third for iso
+# over section A-A and lower left for notes. Placed from the large end datum so
+# tip-length changes move only the tip.
 BIG_END_X = 0.2526
 SIDE_CENTER = (BIG_END_X - SHAFT_LENGTH / 2000.0, 0.150)
 TIP_END_X = BIG_END_X - SHAFT_LENGTH / 1000.0
-# 10 mm right of round 2's (0.363): the collar's two-line callout, its limits
-# now at the feature, reaches x ~0.330 under the pictorial's low end.
+# Far enough right to clear the collar's two-line callout (~x = 0.330).
 ISO_CENTER = (0.373, 0.232)
 # At the left frame, as the other part sheets' note blocks: the note lines
 # run up to 72 characters before the title block.
 NOTES_XY = (0.020, 0.060)
-# Off-sheet-left donor: the land diameters are model dimensions of circular
-# profile sketches, so they can only be IMPORTED into a view that faces those
-# circles.  They are imported here, dragged onto the shoulder each one
-# belongs to, and this view is then deleted.
+# Temporary end-on donor view: circular profile diameters only import into a
+# view facing the circles. Import them here, drag onto the side view, then delete.
 DONOR_CENTER = (0.360, 0.090)
 
-# Lengths, one origin per chucking (rule 11, round 6): the collar's thrust
-# face at sheet x 0.2096 for the journal (to the right) and the collar web,
-# both on the first tier; its tip-side face, one web left, for the land step
-# and the tip (#917 R5 (a)), baseline below the shaft, one tier each, the
-# shorter nearer the part.  Every tier is one line of text.  The
-# front-to-tip overall, a reference, hangs lowest, above the title block.
-# A station's text is centred in its span when it fits there with
-# STATION_TEXT_CLEARANCE to spare; the web's 3.18 span is narrower than its
-# text, so the text stands LEFT of the collar's north witness line (the 916a
-# render had the web text touch that line).  The one radius rides
-# above the 3/8-to-1/4 in step it attaches to (the fillet's first edge),
-# right of the Ø.2500 line.  With its stacked +.000/-.002 band its text is
-# 23.4 mm wide and its shoulder 25.4 mm, so it stands 0.4 mm nearer that line
-# than the bare MAX text did.  PR 2 r2 (967cedb) measured it 0.0862..0.1122
-# x 0.1612..0.1647: 4.1 mm short of section A-A's upper arrow with A cut
-# A_CUT_FROM_STEP_MM from the step (1.1 mm at 25, under the proof's 2 mm),
-# and its shoulder 1.3 mm right of the Ø.2500 line (r16 crossed it at +0.0085).
-# PR 2 r3 (2aeedb78) measured the shoulder 0.0846..0.1130 at y 0.1612 about
-# its 0.0996 position, 2.4 mm wider than r2's, crossing the Ø.2500 line
-# (x 0.0849, 0.1532..0.1740).  Land 2 is too short to move that line left of
-# the shoulder, so the radius moves 2.8 mm right (shoulder from ~0.0874,
-# 2.5 mm right of the line) and A's cut 3 mm north to keep its arrow clear.
+# Lengths use one origin per chucking: collar thrust face (x = 0.2096) for
+# journal and collar web on tier 1; collar tip-side face for land step and tip
+# (#917 R5(a)) baselined below, shortest nearest the part, with overall ref
+# lowest above the title block. Web text sits left of its north witness (3.18
+# span is too narrow). ShoulderR sits above the 3/8-to-1/4 step, offset right
+# of the Ø.2500 line and clear of section A-A's upper arrow.
 SIDE_KEEP = {
     "CollarWidth": (0.1740, 0.1355),
     "Sec0End": (0.2311, 0.1355),
-    # Its " SEE NOTE 2" flag (round 4) widens the text to ~37 mm; 12 mm right
-    # of the bare value's centre it starts right of section A's lower letter
-    # (x <= 0.1409 with A cut 31 mm from the step), one tier above it.
+    # Shifted right so the ~37 mm " SEE NOTE 2" flag clears section A's lower
+    # letter (x <= 0.1409) one tier above it.
     "Sec1End": (0.1620, 0.1275),
     "Sec2End": (0.1464, 0.1195),
     "ShoulderR": (BIG_END_X - SECTION_ENDS[1] / 1000.0 + 0.0124, 0.1640),
-    # The keyseat end's centre from the collar face (machinist review of
-    # 06460fb; .05 since Codjiflo #2331 4521933063).  Its 1.3 mm span puts both
-    # arrows outside; it hangs below the shaft from land 1's lower corner,
-    # where the collar diameter's line (x 0.2088, down to y 0.1357) and the
-    # collar web's witnesses (down to 0.1323) end above its line: its right
-    # arrow (to x ~0.213) crosses neither.  PR 1 r8 (1b3d39ffbd16) measured
-    # the ".05" text box 2.8 mm left, 3.0 mm right, 1.8 mm under and 1.7 mm
-    # over its (0.1965, 0.1308) position, its line 2.8 mm under it, and the
-    # web's outside left arrow (0.1999..0.2062 at y 0.1327, 0.76 mm wide)
-    # 0.41 mm from that box (layout audit arrow-near-text, gating; same on
-    # PR 2 r5).  Here the box (~0.1917..0.1975 x 0.1275..0.1310) keeps 2.7 mm
-    # of that arrow, its line (~0.1265) 1.8 mm over Sec1End's (0.1247) and
-    # its text 2.8 mm over it, and the web's text (ends 0.1913, from 0.1337
-    # up) 2.7 mm away.
+    # Keyseat end setback from collar face (.05, #2331). Placed below land 1
+    # with arrows outside, clearing the collar web's outside left arrow above
+    # and Sec1End's line below.
     "Sec1KeyseatEndSet": (0.1945, 0.1293),
 }
 OVERALL_REFERENCE_TEXT_XY = (0.1515, 0.0795)
-# Sheet width of one length digit or point at the dimension font (the 916a
-# render measured "10.781" at 13.4 mm, 2.2 mm a character), and the ink every
-# length text keeps from any extension line crossing its tier.
+# Approximate character widths at the dimension font and clearance from crossing
+# extension lines.
 LENGTH_CHAR_WIDTH = 0.0023
-# One capital letter of callout or suffix text: "EDGE BREAK 0.1 MAX" read
-# 47.3 mm on the r1 render (20261018T054926125Z), 2.6 mm a character.
+# Approximate width of one capital letter in callout/suffix text.
 CALLOUT_CHAR_WIDTH = 0.0026
 STATION_TEXT_CLEARANCE = 0.002
-# Diameters, imported on the donor and dragged onto the side view.  A vertical
-# linear dimension's line sits at its text x and the text hangs to the RIGHT
-# of that line (~32 mm wide with its stacked band, and its mate suffix
-# after it), so each x lies INSIDE the land it measures; land 2's line
-# follows its end stations, one third of its length back from the tip.  Ø12.231 stands just off the faced end, its text and
-# two mate lines above the journal's extension lines, 4 mm nearer the end
-# than r2's so its widest mate line ends clear of section A-A's dimensions.
-# Its text's lower-left corner is where the dimension line turns, so the
-# block stands 3.5 mm higher than r4b's: there the shelf sat on the
-# extension line and the 3 mm arrow rose into "MHA-DT-05" (machinist
-# review r4b, 20261018T072511131Z).  Land 2's text, with its suffix, ends
-# left of land 1's line; Ø9.525 stands right of it, its mate line centred on
-# it clear above A-A's letter.
+# Diameters imported on the donor view and dragged onto the side view. Each
+# vertical dimension line sits at its text x with text hanging right (~32 mm
+# wide), so each x stays inside its land: Ø12.231 off the faced end above the
+# extension lines, land 2 one-third back from the tip, land 1 right of it clear
+# above section A-A's letter.
 SIDE_DIAMETERS = {
-    # The journal's text stands just off the faced end, where rounds 1 and 2
-    # proved it hangs RIGHT of its line (r2 render 20261107T104940656Z: ink
-    # from 0.2575).  Dragged onto the journal instead (round 3, 0.2190) the
-    # proof's box hung LEFT, 0.1325..0.2041, onto section A's lower letter.
-    # Its widest line, "RUNNING FIT TO MHA-DT-05", boxes 24 x 2.17 mm in the
-    # proof's estimator (round 3: 33 characters 0.0716 wide), so the block
-    # ends ~0.310, 4.5 mm short of section A-A's box (x 0.3141).  The round 3
-    # box stood 10.1 mm below and 9.1 mm above the text position over four
-    # rows; at 0.1785 a fifth row of 5.3 mm, grown either way, stays 7 mm
-    # above the journal's upper extension line (0.1561) and 7 mm below the
-    # collar callout (bottom ~0.200 on round 2).
+    # Just off the faced end so the text hangs right (clear of section A-A on
+    # the right) and stays between the journal extension line below and the
+    # collar callout above.
     "Sec0Dia": (0.2575, 0.1785),
     "Sec1Dia": (0.1600, 0.1800),
     "Sec2Dia": (BIG_END_X - (2.0 * SECTION_ENDS[2] + SECTION_ENDS[1]) / 3000.0, 0.1785),
@@ -260,29 +204,18 @@ NEAR_SIDE_DIAMETERS = ("CollarDia",)
 REFERENCE_DIAMETERS = ("CollarDia",)
 # Sheet width of one diameter text with its stacked band, for the layout test.
 DIAMETER_TEXT_WIDTH = 0.032
-# One-line suffixes after a dimension's value: land 2's flag to the bond
-# note, and the stack's three-place lengths' flag to the stack note (round 4
-# review: a note naming the mates must be linked at each callout it serves,
-# rule 7).  The tip station Sec2End is one of them: its .XXX band is what
-# keeps the shaft's end inside T024's bore, so T018 butts T024 and not the
-# shaft (the recess proof in dt_cone_gear_shaft_spec; at .XX the end could
-# stand 0.10 mm proud of T024's north face).  PR 2 r4 review (7522757):
-# unflagged, it read as a three-place length with no function.  Other
-# lengths carry their value and band only.
+# One-line suffixes linking land 2 to the bond note and three-place stack
+# lengths (including Sec2End, whose .XXX band keeps the shaft tip recessed
+# inside T024's bore so T018 butts T024) to the stack note.
 STACK_FLAG_SUFFIX = f" SEE NOTE {STACK_NOTE}"
 STACK_LENGTHS = ("Sec1End", "Sec2End", "CollarWidth")
 DIMENSION_SUFFIXES = {
     **SEAT_MATE_SUFFIXES,
     **{name: STACK_FLAG_SUFFIX for name in STACK_LENGTHS},
 }
-# The collar prints its reference diameter over the stock line with its mates
-# and the thrust-face line with its edge break and root limits, lines as wide
-# as "5/8 BAR AS SUPPLIED" or wider.  At LENGTH_CHAR_WIDTH a line
-# that long is wider than the whole journal land, so hanging right from its
-# rim arrow the block ran under the pivot-journal finish and that finish's
-# leader crossed it (final877 eye pass).  The build lifts the block above the
-# finish symbol, from its measured ink (_clear_collar_callout); the dimension
-# line stays on the ring and simply runs longer.
+# Collar callout lines ("5/8 BAR AS SUPPLIED", etc.) are wider than the journal
+# land, so _clear_collar_callout lifts the block above the pivot-journal finish
+# symbol's measured ink while keeping the leader anchored on the collar rim.
 COLLAR_CALLOUT_LINES = ("(Ø5/8 in)", *COLLAR_STOCK_CALLOUT.split("\n"))
 COLLAR_CALLOUT_WIDTH = max(len(line) for line in COLLAR_CALLOUT_LINES) * LENGTH_CHAR_WIDTH
 # A measured block narrower than this is a misread (a box around the value
@@ -299,29 +232,17 @@ DIMENSION_CALLOUTS = {
     "CollarDia": COLLAR_STOCK_CALLOUT,
     **SEAT_MATE_CALLOUTS,
 }
-# The pivot-journal finish symbol, above whose ink the collar's text must
-# stand; its leader lands on the journal's top flank
-# PIVOT_FINISH_ATTACH_INSET in from the faced end (round 2's placement, left
-# of the journal's text).
+# Pivot-journal finish symbol (collar callout lifts above its ink); leader
+# lands on the top flank PIVOT_FINISH_ATTACH_INSET from the faced end.
 PIVOT_FINISH_XY = (0.2400, 0.1800)
 PIVOT_FINISH_ATTACH_INSET = 0.020
 
 
-# The tip end view (drawing-guidelines.md rules 9 and 12): the reamed socket
-# is a standard blind ream, fully defined by its callout, so it needs no
-# section.  The view looks at the tip end face (*Front looks along model -Z,
-# the shaft's tip end on its +Z), projected LEFT of the side view in third
-# angle at the sheet scale, on the side view's axis, so it needs no label.
-# Its outline is the collar's Ø5/8 circle; TIP_END_VIEW_GAP leaves the axis
-# overrun and the collar circle 12 mm apart.  SocketDia is imported there,
-# where its circle faces the viewer, its text up and left of the view
-# (the field the stepped-tip detail used to take), clear of land 2's
-# diameter text, which hangs right of its line inside land 2.  The text's box
-# was measured on the PR 2 farm proof (6fda5a4): its callout rows make it
-# 43.1 mm wide, 16.3 mm left and 26.8 mm right of its position, 10.1 mm
-# under and 9.1 mm over (0.0037..0.0468 x 0.1749..0.1941 at (0.020, 0.185),
-# 9 mm through the left frame).  At x 0.033 it spans 0.0167..0.0598: 4 mm
-# inside the frame, 25 mm left of land 2's line.
+# Tip end view (*Front looking along -Z) projected left of the side view at
+# sheet scale on the shared axis (no label needed). SocketDia imports here
+# facing its circle, placed up-left (~43 mm wide) clear of the left frame and
+# land 2's diameter line. TIP_END_VIEW_GAP keeps 12 mm between axis overrun and
+# the collar's Ø5/8 circle.
 TIP_END_VIEW_GAP = 0.020
 TIP_END_VIEW_CENTER = (TIP_END_X - TIP_END_VIEW_GAP, SIDE_CENTER[1])
 TIP_END_VIEW_KEEP = {"SocketDia": (0.033, 0.185)}
@@ -341,37 +262,14 @@ class DSection(NamedTuple):
     scale: tuple[int, int]
 
 
-# Land 1's keyseat (owner decision 2026-11-09, C1 keyed, PR #1992), on the
-# shaft's +X.  The side view looks straight at it, so its size is only
-# readable end-on: the land is cut across and shown cut-only (nothing beyond
-# the plane prints), enlarged 2:1.  A-A cuts land 1 on the side view, left of
-# the Ø9.525 line.  Its lower letter's top stands 4.8..6.3 mm above the
-# line's end, by seat (6.3 on swmaker00000a in the 19e33c6c2 build, where a
-# 12.5 mm reach left it 1.4 mm under land 1); the 15 mm reach leaves the
-# worst 3.9 mm under the land.  The section stands right of the side view,
-# under the pictorial, over its caption.  It prints the keyseat's S
-# (Sec1KeyseatS, horizontal, centred over the section) and its width
-# (Sec1KeyseatWidth, vertical, the land-note flag after it) above that on the
-# keyseat's own side, placed at build time once the section reports which
-# side +X lands on.  A's line is wider than its section: r3
-# (20261018T065854075Z) and #290 batch 0 placed it 2.9 mm left of the
-# frame-bound column, with Ø12.2555 (SIDE_DIAMETERS) 4.5 mm left to keep
-# A's box clear of it.  The cutting line stands A_CUT_FROM_STEP_MM north of
-# land 1's step: at 25 mm its upper arrow, 0.1133..0.1287 with the proof's
-# 1.7 mm pad, stood 1.1 mm right of the R.004 text's 0.1122 (PR 2 r2,
-# 967cedb).  At 28 mm the arrows started 0.1163.  r3's wider radius text
-# moved 2.8 mm right (SIDE_KEEP), so at 31 mm the arrows start 0.1193, 3.5 mm
-# clear of its shoulder's right end (~0.1158); its letters (0.1285..0.1349 at
-# 25 mm) move to 0.1345..0.1409, and Sec1End's text (SIDE_KEEP) moves 6 mm
-# right with them.
+# Land 1 keyseat section A-A (owner decision 2026-11-09, C1 keyed, PR #1992):
+# cut-only 2:1 cross section right of the side view under the iso. Cut sits
+# A_CUT_FROM_STEP_MM north of land 1's step (left of Ø9.525, arrows clear of
+# ShoulderR); 15 mm cutting-line reach keeps the lower letter clear under land 1.
+# Prints Sec1KeyseatS above the cut and Sec1KeyseatWidth on the +X keyseat side.
 A_CUT_FROM_STEP_MM = 31.0
-# A-A's centre x: the journal's running-fit callout (Sec0Dia, its mate and
-# clearance on two rows since round 1 of the fit audit) prints wider than the
-# proof's estimate.  Machinist review r2 (farm run 20261124T125542720Z,
-# clarity, gating) read its "MHA-DT-05" row running into the S value: the row
-# inked 0.2579..0.3175 and S's block started ~0.317, hiding S's decimal
-# point.  At 0.3451 (8 mm right of 0.3371) S's block starts 0.3250, 7.5 mm
-# clear of that row; the width's text ends ~0.387, inside the frame.
+# Far enough right that Sec1KeyseatS clears Sec0Dia's wide MHA-DT-05 row while
+# Sec1KeyseatWidth stays inside the right frame.
 A_SECTION_CENTRE_X = 0.3451
 D_SECTIONS = (
     DSection(1, "A", SECTION_ENDS[1] - A_CUT_FROM_STEP_MM, 0.0150, (A_SECTION_CENTRE_X, 0.165), (2, 1)),
@@ -385,49 +283,20 @@ D_SECTION_KEEP = {
     SECTION_DIMENSION_NAMES[section.land][0]: (section.centre[0], section.centre[1] + 0.017)
     for section in D_SECTIONS
 }
-# A-A's S text steps KEYSEAT_S_SHIFT away from the keyseat, and its arrows
-# stand inside its extension lines (swDimensionArrowsSide_e.swDimArrowsInside),
-# so the keyseat width's dimension line, rising at the keyseat's edge, crosses
-# neither the S text nor its dimension line.  Machinist review of PR 1
-# 5a4e41cb5f r3 (clarity, gating) and its layout audit measured the
-# collision: the width line at x 0.3466 ran through the S band text
-# (0.3227..0.3501, 14.4 mm left and 13.0 mm right of its 0.3371 position) and
-# its outside arrow's line out to 0.3513.  At 7.0 mm off, the S text ends
-# 0.3431, 3.5 mm short of the width line; inside arrows end its dimension line
-# at the floor's extension line, 0.3449.  Its left end, 0.3157, stays clear of
-# the Ø.4825 block (~0.307).
+# Shift S away from the keyseat with inside arrows (swDimArrowsInside) so the
+# vertical keyseat-width line clears S's text and dimension line, while S stays
+# right of the Ø.4825 block.
 KEYSEAT_S_SHIFT = 0.0070
-# S's text block (value, stacked band, and the NOTE flag above them) stands
-# centred on its position, so the flag's row pushed the value DOWN: PR 1 r9
-# (9b8efb7876) measured the block 0.3170..0.3424 x 0.1747..0.1872 about
-# (0.3301, 0.182), 7.3 mm under and 5.2 mm over, its foot 0.2 mm off the
-# face (top 0.1745; r8 without the flag: value foot 0.1775).  Lifting it
-# KEYSEAT_S_FLAG_LIFT puts the foot at 0.1777, CLEAR_GAP_M plus 1.2 mm off
-# the face, and its top 0.1902, 9.9 mm under the pictorial (0.2001); the
-# block keeps its x, 2.6 mm right of the Ø.4825 text (to 0.3144) and 4.2 mm
-# left of the width's line (0.3466).
+# Lift S to compensate for the NOTE flag row above its centered text block,
+# keeping S clear above the section face and below the iso.
 KEYSEAT_S_FLAG_LIFT = 0.0030
 ARROWS_INSIDE = 0  # swDimensionArrowsSide_e.swDimArrowsInside
-# The keyseat width's text: KEYSEAT_WIDTH_RISE above the section centre, at
-# the keyseat side's sheet x.  A vertical dimension's line stands at its
-# text's left edge, so the text runs right from the keyseat, 46.1 mm wide:
-# the PR #2331 proof (head 7f1dedc) measured it to 0.3927 from ~0.3466, wider
-# than A-A's cell.  It rides one row above the section (PR #2331's farm fix,
-# 5994f29c83), its own box in the layout proof, not inside A's cell.  That row
-# is measured (5994f29 r2): A-A's S text top 0.1855, the pictorial's outline
-# bottom 0.2001, and the text's box 4.5 mm under and 3.5 mm over its position
-# (0.1905..0.1985 at 0.195, where it crowded the pictorial).  The rise centres
-# it in that 14.6 mm row: 3.3 mm clear of each, 1.3 mm over CLEAR_GAP_M.
+# Keyseat width text (~46 mm wide, extending right of its vertical line) sits
+# centered in the ~14.6 mm band between section A-A's S block and the iso above
+# (PR #2331).
 KEYSEAT_WIDTH_RISE = 0.0283
-# A-A's S flags the land note like its width (PR 2 r5 machinist review,
-# clarity: the depth lacked the width's flag).  Above, not after: an
-# after-suffix would run the S line ~18 mm right, through the width's
-# dimension line at the keyseat's edge (0.3466), and the Ø.4825 block (to
-# 0.3144) holds its left (PR 2 r5, 20261110T081142602Z, as PR 1 r8).
-# Centred on the S text, it joins S's block (KEYSEAT_S_FLAG_LIFT has the
-# r9 measurement), 4.2 mm left of the width's line and shelf (from 0.3466
-# at y 0.1888).  One line: a line break in the above compartment never
-# prints.
+# Land-note flag above Sec1KeyseatS (an after-suffix would cross the keyseat
+# width line). Must be single-line: SolidWorks drops line breaks in above text.
 SECTION_ABOVE_CALLOUTS = {"Sec1KeyseatS": f"NOTE {LAND_NOTE}"}
 # The keyseat's floor-corner limit (KEYSEAT_FLOOR_CORNER_NOTE): a one-row
 # leader note whose tip is the keyseat's lower floor corner on A-A, its text
@@ -457,21 +326,15 @@ def _set_dimension_suffixes(
         raise RuntimeError(f"dimension suffixes not applied: {sorted(remaining)}")
 
 
-# A native "SECTION A-A / SCALE 2 : 1" caption measured 45.4 x 17.0 mm (leaf
-# for c8b0aad); it is hung SECTION_CAPTION_GAP under its section's ink.
+# Approximate "SECTION A-A / SCALE 2 : 1" caption box, hung SECTION_CAPTION_GAP
+# under section ink.
 SECTION_CAPTION_SIZE = (0.046, 0.017)
 SECTION_CAPTION_GAP = 0.003
-# A caption lands within this of its target (its anchor is not its box).  A
-# note's extent reads on a grid that differs by session: on two seats (leaves
-# 20260930T011635Z-1-c8539f7a, 20260930T011941Z-1-30339b73) a caption top
-# settled 0.30 mm under the target and another 0.31 mm over the same y, both
-# to the micron on both seats, so 0.3 mm was half a step.  At 0.6 mm the
-# caption still stands 2.4 mm or more under its face.  The layout proof
-# measures the placed box, so the slack costs no clearance.
+# Caption placement snap tolerance (SolidWorks note extents quantize by ~0.3 mm
+# across seats; the layout proof still checks the actual placed box).
 CAPTION_SETTLE_M = 0.0006
-# A full section is given a centre mark, which is deleted so the section
-# reads as the cut face alone (machinist review r7, 20261018T084331898Z).
-# swAnnotationType_e.swCenterMarkSym:
+# swAnnotationType_e.swCenterMarkSym: deleted on full sections so only the cut
+# face prints.
 _CENTER_MARK_ANNOTATION = 13
 # An arrowhead's half-width across its shaft (the audit's 12.1 x 3.4 mm head).
 SECTION_ARROW_HALF_WIDTH = 0.0017
@@ -614,8 +477,7 @@ def _add_shaft_axis(adapter: Any, view: Any) -> None:
     )
     if centerline is None:
         raise RuntimeError("failed to sketch the shaft axis centreline")
-    # A sheet sketch line prints in the under-defined sketch blue (run
-    # f2e72b0f); colour it black, as draw_top_frame's owned centrelines are.
+    # Force black (COLORREF 0) so the sheet sketch line does not print blue.
     segment = _early_bound(centerline, "ISketchSegment")
     segment.Color = 0
     if int(segment.Color) != 0:
@@ -1005,8 +867,7 @@ def _add_d_sections(adapter: Any, side: Any, sign: int) -> list[PlacedSection]:
             (section.centre[0], face[1] - SECTION_CAPTION_GAP),
             label=f"section {section.label} caption",
         )
-        # The keyseat width prints as a reference (machinist review r1, farm
-        # run 20261124T110807008Z); its suffix below closes the parenthesis.
+        # Keyseat width prints as a reference; suffix below closes the paren.
         for name, dimension in zip(names, kept):
             if name in KEYSEAT_REFERENCES:
                 set_reference_dimension(
@@ -1362,14 +1223,9 @@ def _prove_section_layout(
     )
 
 
-# swUserPreferenceDoubleValue_e.swDetailingWitnessLineExtension, the extension
-# lines' run past the dimension line (read from swconst.tlb), document scope
-# (swDetailingNoOptionSpecified).  The project standard runs them 0.9 mm past
-# (r4b, 20261018T072511131Z: A-A's dimension line at y 174.7 mm, its
-# extension lines to 175.6, the text's foot at 175.7), and every across-flat's
-# text is wider than its flat, so the lines' ends struck the band and the gear
-# names in all four sections (machinist review r2 and r4b).  0.4 mm past keeps
-# a visible overrun and leaves the text's foot 0.6 mm clear.
+# swUserPreferenceDoubleValue_e.swDetailingWitnessLineExtension (document scope):
+# shorten extension-line overrun from 0.9 mm to 0.4 mm so extension tips do not
+# strike wider-than-flat section dimension text.
 _PREF_WITNESS_LINE_EXTENSION = 14
 _PREF_OPTION_NONE = 0
 WITNESS_LINE_EXTENSION = 0.0004
@@ -1452,8 +1308,8 @@ def build(adapter: Any) -> dict[str, str]:
     pivot_face = _cylindrical_face(adapter, side, JOURNAL_DIA)
     _add_shaft_axis(adapter, side)
 
-    # The donor is curated FIRST so the diameters cannot be claimed (and then
-    # deleted) by a view that cannot show them.
+    # Curate the donor first so diameters are not claimed and deleted by views
+    # that cannot display them.
     donor_annotations = curate_view_dimensions(
         adapter,
         donor,
@@ -1524,9 +1380,8 @@ def build(adapter: Any) -> dict[str, str]:
     _set_dimension_suffixes(adapter, annotations, DIMENSION_SUFFIXES)
     sign = _axis_sign(adapter, side)
     sections = _add_d_sections(adapter, side, sign)
-    # Precision hidden-lines-removed on every section, after its dimensions
-    # are attached: left on its parent's display, a section printed its round
-    # as visible straight segments (machinist review r1, r2, r4b).
+    # Force high-quality HLR on every section after attaching dimensions so
+    # circular rounds do not facet into straight segments.
     for placed in sections:
         set_hidden_lines_removed(adapter, placed.view)
     overall = _add_overall_reference(adapter, side)
@@ -1544,8 +1399,8 @@ def build(adapter: Any) -> dict[str, str]:
             f"the {len(annotations) - 1} beside the collar uniquely"
         )
 
-    # Leader anchor for the land that RUNS (sheet metres): the journal's top
-    # flank, PIVOT_FINISH_ATTACH_INSET in from the faced end.
+    # Leader anchor for the running journal (sheet m): top flank,
+    # PIVOT_FINISH_ATTACH_INSET in from the faced end.
     big_end_x = SIDE_CENTER[0] + SHAFT_LENGTH / 2000.0
     pivot_top = (
         big_end_x - PIVOT_FINISH_ATTACH_INSET,

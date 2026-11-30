@@ -130,15 +130,9 @@ SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
-# Rule-23 retention, owner ruling 2026-11-07 (MHA-DT-00 rubric sample, PR
-# #2248); owner ruling 2026-11-24, fit audit question 11.  The drilled
-# hole's callout, under its untoleranced size on the bottom view: the drill
-# and its depth (rule 12; no view shows the blind hole's floor, hidden lines
-# removed and no section cut, so the depth rides the callout at its .XX
-# with the native depth symbol), the +X web's shortfall under the .080
-# target (rule 20), then the flag to the numbered note that carries the
-# rest.  Machinist review of round 6: depth in words (#3), and "TO FLOOR",
-# an assembly instruction that the MHA-DT-00 step already states (#1).
+# Rule-23 retention (owner rulings 2026-11-07, PR #2248; 2026-11-24, fit audit
+# Q11). Bottom-view dowel callout: drill + blind depth symbol (HLR with no
+# section), +X web shortfall under .080, and note flag.
 DOWEL_PIN_NUMBER = _config.parts("dt-vn-locating-pin")["number"]
 PLATFORM_NUMBER = _config.parts("dt-cone-swing-platform")["number"]
 TIP_GEAR_NUMBER = _config.parts("dt-cone-tip-gear")["number"]
@@ -158,15 +152,9 @@ DOWEL_HOLE_CALLOUT = "\n".join(
 # The callout as it prints (the native token is one depth glyph), for its
 # ink estimate.
 DOWEL_HOLE_CALLOUT_PRINTED = DOWEL_HOLE_CALLOUT.replace("<HOLE-DEPTH>", "\u21a7")
-# The numbered note the callout flags: the bond, its grade and its clearance
-# (rule 23: a bonded joint prints its clearance on the part sheet), and
-# where and through what the hole is match-drilled (the lift rod's
-# made-at-assembly precedent, dt_pinion_lift_rod_spec.PIN_HOLE_CALLOUT;
-# MHA-DT-00 step end-play-set points back at this callout).  Round 7
-# (#0, #1): the note is the requirement only, four rows at most (rule 7),
-# clear of the border.  Wrapped to a hanging indent under its number, at
-# most DOWEL_NOTE_WIDTH characters a row; the step reference never breaks
-# across rows.
+# Note 1: bonded fit grade/clearance and match-drilling at MHA-DT-00
+# (step end-play-set). Wrapped to hanging indent <= DOWEL_NOTE_WIDTH chars
+# without splitting the step reference.
 DOWEL_NOTE_WIDTH = 30
 _NBSP = "\u00a0"
 DOWEL_NOTE = textwrap.fill(
@@ -178,14 +166,9 @@ DOWEL_NOTE = textwrap.fill(
     subsequent_indent="   ",
     break_on_hyphens=False,
 ).replace(_NBSP, " ")
-# Owner decision 2026-11-09 (C1 keyed, via ImplementC1KeyedOpus; rule 19's
-# matched route): T006's pivot runs in the end screw's reamed hole, so the
-# adjuster axis is made to the measured MHA-DT-05 journal-axis height above
-# MHA-DT-20 within the match residual (dt_cone_tip_block_spec).  The
-# AxisHeight value keeps its general band (the absolute range the matched
-# value takes) and flags this note, worded like the cone gear's MADE TO THE
-# MEASURED LAND.  The location carries only the flag (rule 7; machinist
-# review of PR 2's farm proof read "MATCHED," on it as words on a location).
+# Owner decision 2026-11-09 (C1 keyed): adjuster axis height is matched to
+# the measured MHA-DT-05 journal height above MHA-DT-20 within match residual.
+# AxisHeight carries only the note flag.
 AXIS_MATCH_NOTE_NUMBER = 2
 AXIS_HEIGHT_CALLOUT = f"SEE NOTE {AXIS_MATCH_NOTE_NUMBER}"
 AXIS_MATCH_NOTE = textwrap.fill(
@@ -206,23 +189,15 @@ DRAWING_NOTES = "\n".join((DOWEL_NOTE, AXIS_MATCH_NOTE))
 # bottom view under the front view carries the tap.
 SHEET_SCALE = (2.0, 1.0)
 _S = SHEET_SCALE[0] / SHEET_SCALE[1] / 1000.0
-# The 52.66 block (38.100 common cone-axis height) prints 105 mm tall: the
-# front row rises 3 mm and everything above it 7.8 mm over the 47.93 block's
-# layout, so every gap above the row keeps its measured air, and the bottom
-# view drops 1.8 mm.  The plan rides 9.7 mm higher again (machinist review
-# of d84a42ca7): PassageCenter's function line stands over its value, with
-# the view-crowding air (the shorter box's height) under the cutting-plane
-# letter the plan then carried.  Section A-A is gone (machinist review of
-# f86ff6bf8: its cut clipped the hold-down tap drill into an unexplained
-# sliver, and every hole it showed is fully defined by its callout, rule 1),
-# and the plan keeps its place so every other gap keeps its measured air.
+# 52.66 tall block (38.100 common cone-axis height) prints 105 mm tall at 2:1.
+# Plan sits above the front elevation with clearance for PassageCenter; bottom
+# view sits below carrying the foot tap and locating dowel. No section view is
+# needed because every hole is fully defined by its callout.
 FRONT_CENTER = (0.072, 0.132)
 TOP_CENTER = (FRONT_CENTER[0], 0.2395)
 BOTTOM_CENTER = (FRONT_CENTER[0], 0.0382)
-# The right view and the removed VIEW B stand on the front view's projection
-# row; their x follows from the adjuster callout between the front and right
-# views (RIGHT_CENTER, below).
-# The 2:1 isometric (38 x 108 mm) stands right of the row, past its top.
+# Right view and removed VIEW B share the front projection row (x set from
+# the adjuster callout below); 2:1 isometric (38 x 108 mm) sits right of the row.
 ISO_CENTER = (0.365, 0.209)
 # Every view centres on the prism, whose centre is the model origin.
 Z_NORTH = BLOCK_Z / 2.0
@@ -248,55 +223,28 @@ def _right_x(model_z: float) -> float:
     return RIGHT_CENTER[0] - model_z * _S
 
 
-# Imported value text measured on run 5637ac42: a four-character value
-# ("1.20", "7.50") prints ~9.1 mm wide, a three-character one ("6.0", "7.5")
-# ~6.4 mm, and a native arrowhead ~3.4 mm long.  Main's eye-pass of that run
-# found values printed across their own witness lines and a hole centreline
-# (d976281d ruling: no text on a line), so the values below are placed from
-# these sizes rather than centred on a feature.
+# Measured native ink sizes (sheet m): 4-char value ~9.1 mm, 3-char ~6.4 mm,
+# arrowhead ~3.4 mm long. Used to place values clear of witness/centre lines.
 VALUE_TEXT_HALF_WIDTH = 0.0046
 VALUE_TEXT_HALF_HEIGHT = 0.0019
 # A value's glyph, from the four-character value's measured width.
 _VALUE_GLYPH_WIDTH = 2.0 * VALUE_TEXT_HALF_WIDTH / 4.0
 ARROW_LENGTH = 0.0034
-# An inside arrowhead is about 0.6 mm across (287c).
+# Inside arrowhead half-width (~0.6 mm across).
 ARROW_HALF_WIDTH = 0.0003
 TEXT_CLEARANCE = 0.0015
 # Clearances are rounded outward by this much, so a placement derived to one
 # does not stand exactly on the audit's limit.
 ROUND_OUT = 0.0001
 
-# The adjuster's hole callout stands between the adjuster elevation and the
-# right view.  #946 / MHA-DT-21: at 9a0f50b1c it stood below-right of the hole
-# and its leader climbed ~28 mm over the front view to the rim, ~16 mm
-# further than the hole's approach from the right face, reading as an edge of
-# the part.  The short way in is from the right face, so the callout stands
-# right of the hole with the shaft-tip flag over it (review: named above
-# the thread callout it describes): the flag's top keeps the height it took
-# an arrow clearance (plus half an arrowhead) under the slit floor's depth
-# witness, which no longer prints (machinist review of e04fd60ab: the floor
-# stands inside the bore, dt_cone_tip_block_spec), so the right-hand views
-# keep their measured places, and the callout a text clearance under the
-# name.  Its leader leaves the shoulder's left end at
-# ADJUSTER_LEADER_ANGLE: at 45 deg the run over the part is 4.4 mm longer
-# than the hole's approach, past Main's ~4 mm brief (swing's RD2 fix,
-# 4dda16fd5, left 3.8); at 3:2, 40 deg made it 3.2.  At 2:1 the hole's
-# approach from the right face grows to 13.8 mm and 40 deg runs 4.25 over it,
-# so the leader drops to 37 deg (3.5).  Every degree shallower slides the
-# right-hand views ~1.2 mm further right.  Hole callouts' extents (every
-# line plus the shoulder) are measured on the I31 render like the rest of the
-# sheet's ink (see "Sheet ink audit"), except the right end: on the c289ee94
-# render the shoulder ran 29.0 mm right of the callout's point, 1.2 mm past
-# I31's 27.8, and stopped 0.3 mm short of the right view's north face.
+# Adjuster hole callout sits between front elevation and right view (#946).
+# Leader enters from the right face at ADJUSTER_LEADER_ANGLE (37 deg at 2:1)
+# to keep the run over the part short. Extent is (left, down, right, up) from
+# the commanded anchor, including shoulder.
 ADJUSTER_CALLOUT_EXTENT = (0.0295, 0.0086, 0.0290, 0.0078)
-# The callout's shoulder keeps the place it was proven at when a function
-# flag stood over it ("IN LINE WITH MHA-DT-05", 55.1 x 3.6 mm from its
-# upper-left corner).  #2697: the bore's location prints .34 at .XX (the
-# post's letter M holes leave its turn 2.5 mm past the tip's print-worst lateral
-# error, build_dt_drive_train_assembly TIP_LATERAL_ERROR_MM 6.76 against
-# TIP_LATERAL_CAPACITY_MM 9.24), so it holds no tight band and needs no
-# reason; machinist review of 0613bba70 read the flag as a location given in
-# words (rule 26), and it is gone.  The height is made to MHA-DT-05 (note 2).
+# Retained shoulder clearance geometry (#2697: lateral bore position is .34 at
+# .XX with ample post travel, so no function flag prints; height matches
+# MHA-DT-05 per note 2).
 ADJUSTER_ENTRY_EXTENT = (0.0, 0.0036, 0.0551, 0.0)
 ADJUSTER_LEADER_ANGLE = math.radians(37.0)
 ADJUSTER_FLOOR_GAP = _drawing_leaders.ARROW_TEXT_CLEARANCE + ARROW_HALF_WIDTH + ROUND_OUT
@@ -314,13 +262,8 @@ _ADJUSTER_SHOULDER_DX = (
 ) / math.tan(ADJUSTER_LEADER_ANGLE)
 ADJUSTER_CALLOUT_DX = _ADJUSTER_SHOULDER_DX + ADJUSTER_CALLOUT_EXTENT[0]
 ADJUSTER_CALLOUT_Y = ADJUSTER_SHOULDER_Y + ADJUSTER_CALLOUT_EXTENT[1]
-# The right view's north face stands ADJUSTER_VIEW_AIR past the callout's
-# right end.  (I31, 7ab69742b: at x 0.166 the callout's longest line ran over
-# that face; the right view slid 5 mm then, the removed views with it.  Blind
-# machinist review of c289ee94: a text clearance of air read as the callout
-# pressing against the view, so the air is 3 mm.)  The removed views B and C
-# keep the row's 72 mm pitch, so the gaps to their right keep their measured
-# air.
+# 3 mm gap between adjuster callout's right end and the right view's north face;
+# removed views preserve the 72 mm row pitch.
 ADJUSTER_VIEW_AIR = 0.003
 _RIGHT_NORTH_FACE_X = (
     FRONT_CENTER[0]
@@ -332,53 +275,31 @@ _RIGHT_NORTH_FACE_X = (
 VIEW_ROW_PITCH = 0.072
 RIGHT_CENTER = (_RIGHT_NORTH_FACE_X + Z_NORTH * _S, FRONT_CENTER[1])
 LEFT_CENTER = (RIGHT_CENTER[0] + VIEW_ROW_PITCH, FRONT_CENTER[1])
-# The 1.2 slot prints 2.4 mm wide, narrower than its value, so the arrows
-# stand outside the slot walls and the text sits right of the right arrow's
-# tail on the extended dimension line.  Right, because on the adjuster
-# elevation PassageCenter's span from the -X face (r3) occupies the slot's
-# left.  Its one-line SLOT INTO BORE row above the value is wider than the
-# value, so the text block's left edge stands a text clearance past the
-# right arrow's tail (an outside arrow runs 6.4 mm past its extension line,
-# OUTSIDE_ARROW_RUN below), which also clears PassageCenter's outside tail
-# over the slot centre.  The line stands 8 mm over the block's top, so the
-# row prints under PassageCenter's line with text clearance between them.
+# The 1.2 slot (2.4 mm on sheet) uses outside arrows with text right of the
+# right arrow tail (PassageCenter occupies the left), 8 mm above the block top
+# so SLOT INTO BORE sits clear below PassageCenter's line.
 SLIT_LINE_RISE = 0.008
 SLIT_ROW_LEFT = SLIT_W * _S / 2.0 + 0.0064 + TEXT_CLEARANCE + ROUND_OUT
-# Machinist review of d84a42ca7 (rules 3/4): a three-place size given a
-# function names its mate and what it holds at its own dimension.  Above a
-# value the text keeps to one line (SolidWorks drops multi-line text placed
-# above a dimension); below it, the full mate number gets its own row.
+# Above-value callouts must be single-line (SolidWorks drops multi-line text
+# in the above compartment); below-value callouts put mate numbers on their own
+# row.
 DIMENSION_CALLOUTS = {
-    # The depth prints .43 at the title block's .XX (machinist review of PR
-    # 2's farm proof, rules 3 and 19): a general size with no band of its own
-    # carries no reason (rule 7); its value stands on a native offset shelf
-    # right of the plan.
-    # The matched axis height (AXIS_MATCH_NOTE).
+    # Matched axis height (AXIS_MATCH_NOTE); Depth (.43 at .XX) carries no note.
     "AxisHeight": AXIS_HEIGHT_CALLOUT,
-    # Rule-23 retention, owner ruling 2026-11-07 (MHA-DT-00 rubric sample, PR
-    # #2248): the locating dowel's drilled hole -- its drill and depth, its
-    # web, and the flag to the bonded-fit note.
+    # Rule-23 retention (owner ruling 2026-11-07, PR #2248): locating dowel's
+    # drill/depth, web shortfall, and bonded-fit note flag.
     "DowelHoleDia": DOWEL_HOLE_CALLOUT,
 }
 DIMENSION_CALLOUTS_ABOVE = {
-    # The +X face stands over the platform's narrow west edge
-    # (build_dt_drive_train_assembly's print-worst containment): no fit, so
-    # rule 4's few words of reason name the edge it keeps inside (machinist
-    # review of c4c0e848a: "STAYS ON" named no feature).
+    # +X face stays inside MHA-DT-20's west edge.
     "Width": "WITHIN MHA-DT-20 EDGE",
-    # Screen review (dt-fab-4): a location carries its value only.
-    # Machinist review of e04fd60ab (clarity, gating): the slit depth's floor
-    # stands inside the Ø4.04 bore, so its lower extension line ended on no
-    # drawn edge and its 15.2 read against 52.7 - 38.10 = 14.6 to the bore
-    # centre.  The slit only has to open into the bore, so the part no longer
-    # marks its depth and the slot width states the extent.
+    # Slit floor ends inside the Ø4.04 bore with no visible edge, so state the
+    # extent on SlitW instead of dimensioning slit depth.
     "SlitW": "SLOT INTO BORE",
 }
-# Callout text measured on the d84a42ca7 render: SLOT DEPTH's ten glyphs
-# print 25.3 mm wide, and each row stacks 4.55 mm (the 15.2 over SLOT
-# DEPTH).  A value and its rows centre on the dimension's point; a
-# horizontal dimension with a row over its value prints its line 4.5 mm
-# under that point (the 3.97's stacked deviations, 287c).
+# Approximate callout glyph width (2.53 mm) and row pitch (4.55 mm). A
+# horizontal dimension with a row above its value prints its line 4.5 mm under
+# the commanded anchor.
 CALLOUT_GLYPH_WIDTH = 0.00253
 TEXT_ROW_HEIGHT = 0.00455
 TWO_ROW_LINE_DROP = 0.0045
@@ -394,11 +315,8 @@ def _callout_half_width(text: str) -> float:
 # the sheet border.
 AXIS_HEIGHT_LINE_DX = 0.031
 BLOCK_HEIGHT_LINE_DX = 0.052
-# The width's value and its function line are wider than its span, so they
-# stand right of the +X extension line on the extended dimension line, 3.5
-# mm under the bottom view's south edge.  Round-1 farm review (dt-fab-4):
-# the width moved off the front view's foot, which now carries the seat's
-# finish symbol; the base sketch's width reads in the view of the foot.
+# Width and its function line sit right of the +X extension line, 3.5 mm below
+# the bottom view's south edge (front foot edge carries the Ra symbol).
 WIDTH_LINE_DROP = 0.0035
 FRONT_KEEP = {
     "BlockHt": (FRONT_CENTER[0] - BLOCK_HEIGHT_LINE_DX, FRONT_CENTER[1]),
@@ -414,20 +332,12 @@ FRONT_KEEP = {
 # both.  A single-row value prints its line 2.8 mm under it
 # (HORIZONTAL_LINE_DROP, defined with the ink audit below).
 PASSAGE_CENTER_RISE = 0.0212 + 0.0028
-# swDimensionArrowsSide_e, set rather than left to the document's smart
-# arrows: swDimArrowsOutside = 1, swDimArrowsInside = 0.  The 4.875's short
-# span leaves no room for inside arrows (d84a42ca7: the 4.875's line and
-# arrows struck its "5"); outside, a vertical dimension prints no line
-# between them.
+# swDimensionArrowsSide_e: swDimArrowsOutside = 1, swDimArrowsInside = 0.
+# Force outside on narrow spans where inside arrows strike text; outside
+# vertical dimensions print no line between arrows.
 ARROWS_OUTSIDE = ("SlitW", "FootTapZ")
-# The pinch depth's span holds its two 3.4 mm
-# arrows: with no outside tail right of the hole-centre witness, the pinch
-# clearance callout's leader passes there (leader-crosses-line, af13c8ff8).
-# The width and FootTapX hold theirs inside too, so no tail runs toward the
-# bottom view's callout.  The plan depth's text stands on its offset shelf,
-# so its 19.3 mm span holds both arrows and the line joining them, which the
-# shelf's leader meets (machinist review of PR 2107: with outside arrows the
-# leader ended in empty space between the witnesses).
+# Force inside arrows on wider spans so outside tails do not cross adjacent
+# callout leaders and Depth's offset-shelf leader joins a solid dimension line.
 ARROWS_INSIDE = (
     "PinchHeight",
     "PinchDepthCenter",
@@ -438,11 +348,8 @@ ARROWS_INSIDE = (
 )
 _DIM_ARROWS_OUTSIDE = 1
 _DIM_ARROWS_INSIDE = 0
-# The 9.750 value and its three mate/function rows are almost as tall as
-# the depth's 19.5 mm printed span.  Outside arrows alone still strike the
-# first and last rows (PR1709's reviewed PDF).  Put the dimension right of
-# the plan, then use native OffsetText so moving the complete text block
-# onto its right-hand shelf cannot drag the witnesses through it again.
+# Place Depth right of the plan with native OffsetText so the text block moves
+# onto a right-hand shelf without dragging witnesses through it.
 _PLAN_RIGHT = TOP_CENTER[0] + BLOCK_X * _S / 2.0
 PLAN_DEPTH_LINE_X = _PLAN_RIGHT + 0.010
 TOP_KEEP = {
@@ -456,14 +363,9 @@ TOP_TEXT_OFFSETS = {
         _plan_y(0.0),
     ),
 }
-# The half-block station below runs from the north face to the pinch-hole
-# centre, so its value sits midway along its span.  Centred on the hole (run
-# 5637ac42), the witness and centreline ended in the decimal point; at +0.003
-# its dimension line printed on the block's top edge.
-#
-# r3: the pinch-hole height from the foot stands past the block's south face,
-# on the right; both witnesses leave the south face, whose outline hides the
-# model's reference line (build_cone_tip_block, PinchHeightReference).
+# PinchDepthCenter sits midway along its north-face-to-hole span (clear of
+# the hole witness and top edge); PinchHeight sits east of the south face so
+# both witnesses leave the south face.
 PINCH_HEIGHT_LINE_X = _right_x(Z_SOUTH) + 0.010
 RIGHT_KEEP = {
     "PinchDepthCenter": (
@@ -476,26 +378,17 @@ RIGHT_KEEP = {
     ),
 }
 LEFT_KEEP: dict[str, tuple[float, float]] = {}
-# The bottom view: the hold-down tap's two stations, each from the face the
-# model locates it from -- across from the -X face (the PassageCenter datum)
-# above the view, along the axis from the north face (the view's upper edge)
-# left of it.  Both witnesses leave the tap's centre.
+# Bottom view: hold-down tap stations from the -X face (above the view) and the
+# north face (left of it), both witnesses leaving the tap centre.
 _BOTTOM_LEFT = BOTTOM_CENTER[0] - BLOCK_X * _S / 2.0
 _BOTTOM_RIGHT = BOTTOM_CENTER[0] + BLOCK_X * _S / 2.0
 FOOT_TAP_CENTER = (_BOTTOM_LEFT + FOOT_TAP_X * _S, _bottom_y(Z_NORTH - FOOT_TAP_Z))
 FOOT_TAP_X_RISE = 0.0078
 FOOT_TAP_Z_LINE_X = _BOTTOM_LEFT - 0.013
-# Rule-23 retention, owner ruling 2026-11-07 (MHA-DT-00 rubric sample, PR
-# #2248): the locating dowel's drilled hole, on the tap's line.  Machinist
-# review of round 6, #9: its station is a baseline from the -X face (the
-# FootTapX datum), printed as a reference.  Its line runs 1.5 mm under the
-# view's south edge, 2 mm over the width's line (round-1 farm review,
-# dt-fab-4: the width reads under this view, where the BOTTOM VIEW caption
-# stood); inside its span the value would stand on that edge.  Its value
-# hangs LEFT of the view, past FootTapZ's line and that line's lower outside
-# arrow by an arrow's clearance, so the space right of the view is the
-# width's and the hole callout's (round 6, #4: on the r6 render the ream's
-# leader ran through the old ".228 ±.01" value and its line).
+# Rule-23 locating dowel (owner ruling 2026-11-07, PR #2248): REF station from
+# the -X face sits 1.5 mm below the bottom view's south edge (above Width),
+# with its value hung left past FootTapZ so the right side stays open for Width
+# and the hole callout.
 DOWEL_CENTER = (_BOTTOM_LEFT + DOWEL_X * _S, FOOT_TAP_CENTER[1])
 DOWEL_X_EXTENT = (
     len(DOWEL_X_PRINTED_TEXT) * _VALUE_GLYPH_WIDTH / 2.0,
@@ -510,12 +403,8 @@ DOWEL_X_TEXT_RIGHT = (
     - ROUND_OUT
 )
 DOWEL_X_TEXT_RISE = 0.0013
-# The hole's size and its callout rows, measured on the r6 render (run
-# 20261107T030627004Z): its callout rows printed 2.71 mm a glyph and 5.3 mm
-# a line, and SolidWorks centred the block, from the last row's underline to
-# the size's top, on the dimension's point.  The size row is one line (the
-# drilled hole prints no band; the r6 ream's stacked band took two).  The
-# leader leaves that underline's near (left) end.
+# Dowel callout ink sizing: ~2.71 mm/glyph, 5.3 mm line pitch, block centered
+# on anchor with leader leaving the underline's left end.
 DOWEL_CALLOUT_GLYPH_WIDTH = 0.00271
 DOWEL_CALLOUT_LINE_PITCH = 0.0053
 _DOWEL_HOLE_HALF_WIDTH = max(
@@ -552,12 +441,9 @@ BOTTOM_KEEP = {
         _bottom_y(Z_SOUTH) + DOWEL_X_TEXT_RISE,
     ),
 }
-# Round-1 farm review (dt-fab-4, rule 7): VIEW B's far-jaw thread is located
-# in its own view by two driven drawing dimensions that mirror the right
-# view's stations: from the north face (VIEW B's right edge, as it looks from
-# -X) and from the foot, both to the hole's centre.  The depth's value stands
-# over the view as the right view's does; the height's line stands right of
-# the view, clear of the thread callout's leader from the upper left.
+# VIEW B far-jaw thread is located by two driven dimensions mirroring the right
+# view: depth from north face (right edge) above the view, height from foot on
+# the right clear of the upper-left thread callout leader.
 _LEFT_NORTH_X = LEFT_CENTER[0] + Z_NORTH * _S
 VIEW_B_DIMENSIONS = {
     "ViewBPinchDepth": (
@@ -572,18 +458,11 @@ VIEW_B_DIMENSIONS = {
 # VIEW B's letter caption sits just under its foot; the projected right and
 # bottom views carry none (rule 9).
 CAPTION_Y = _elevation_y(0.0, FRONT_CENTER) - 0.004
-# A one-line "VIEW B": six glyphs at the 287c captions' 2.6 mm pitch, rounded
-# out.  An estimate until a render measures it.
+# Estimated "VIEW B" caption box (6 glyphs at ~2.6 mm pitch).
 VIEW_CAPTION_EXTENT = (0.0, 0.0036, 0.0160, 0.0)
-# Review C1: the left view sits right of the right view, out of third-angle
-# order, so it is a removed view named by a letter arrow on the view that
-# shows the face it looks at.  VIEW B looks at the -X (pinch-thread) face:
-# the arrow meets the front view's left edge between the axis-height and
-# block-top extension lines.  The pair is (note upper-left, leader tip),
-# sheet metres.  The letter is ~5 mm (run 6cab17f6) and sits square to its
-# face, level with its tip, so the leader reads as a viewing arrow.  Round-1
-# farm review (dt-fab-4): the rear view (VIEW C) repeated the front view's
-# outline and through bore, so it and its arrow are gone.
+# Left view sits right of the right view (out of third-angle order), so it is a
+# removed VIEW B identified by a ~5 mm letter + horizontal viewing arrow on the
+# front view's -X edge. Pair is (note upper-left, leader tip) in sheet m.
 VIEW_LETTER_HEIGHT = 0.005
 _VIEW_B_TIP_Y = _elevation_y((ADJUSTER_AXIS_HEIGHT + BLOCK_HEIGHT) / 2.0, FRONT_CENTER)
 VIEW_B_ARROW = (
@@ -593,31 +472,11 @@ VIEW_B_ARROW = (
     ),
     (FRONT_CENTER[0] - BLOCK_X * _S / 2.0, _VIEW_B_TIP_Y),
 )
-# The adjuster's hole callout is placed with the view row (ADJUSTER_CALLOUT_*,
-# above).
-# The pinch clearance callout stands above the right view.  At
-# (x - 0.033, 0.1735) its text printed over the 6.0 (I31); raised to 0.178
-# (287c) its leader still dropped almost straight down beside the pinch
-# depth's hole-centre witness and crossed its dimension line.  r3 moved it
-# far left, but the north-face witness rises from the hole's height, not the
-# block's top (af13c8ff8 print), so that leader crossed it
-# (leader-crosses-line).  At 2:1 the pinch depth's line spans far enough
-# that a leader from the text's right end still crossed it, so the text
-# reaches past the hole centre: its leader drops from the shoulder's right
-# end to the hole, right of the hole-centre witness and the line's arrow.
-# Blind machinist review of e2cfa0d03: 3.5 mm past the centre the leader
-# fell 8 deg off vertical, on the hole's vertical centreline, and read as
-# it.  The shoulder's right end now stands far enough right that the leader
-# meets the rim PINCH_CLEARANCE_LEADER_ANGLE off vertical (17.4 mm past the
-# centre); it still enters through the view's top, under a millimetre
-# longer over the part than the hole's approach from the south face.
-#
-# Round 8 (fit-up route): the callout gains the joint drill's line over its
-# own and "THIS JAW " in its own.  On the round-8 render (run
-# 20261107T184300356Z) the callout glyphs printed 2.35 mm wide and its rows
-# 5.7 mm apart; SolidWorks centres a callout's lines on the commanded point.
-# The point rises half a row and slides left half the growth so the
-# shoulder's right end, where the leader leaves, keeps its place.
+# Pinch clearance callout above the right view: leader drops from shoulder's
+# right end at PINCH_CLEARANCE_LEADER_ANGLE off vertical (clear of the hole's
+# vertical centreline and PinchDepthCenter). SolidWorks centers callout rows on
+# the commanded anchor (~2.35 mm/glyph, 5.7 mm pitch), so anchor offsets keep
+# the shoulder's right end fixed.
 CALLOUT_TEXT_GLYPH = 0.00235
 CALLOUT_TEXT_ROW = 0.0057
 _PINCH_CLEARANCE_GROWTH = 0.0196 + len("THIS JAW ") * CALLOUT_TEXT_GLYPH
@@ -637,14 +496,9 @@ PINCH_CLEARANCE_CALLOUT_XY = (
     _right_x(PINCH_Z) + _PINCH_CLEARANCE_SHOULDER_DX - PINCH_CLEARANCE_CALLOUT_EXTENT[2],
     PINCH_CLEARANCE_CALLOUT_Y,
 )
-# The pinch thread callout stands above VIEW B, its shoulder's left end left
-# of the hole so the leader drops steeply through the 2:1 view's top.  Its
-# shoulder (0.0085 under its point) stands a text clearance over VIEW B's own
-# depth value (round-1 farm review, dt-fab-4), whose line and arrows run
-# right of the hole's centre.  Round 8: its longest line grows from "4-40 UNC
-# - 2B TO SLOT" to "Ø .089 DRILL THRU BOTH JAWS", six glyphs; the point slides
-# right half that so the shoulder's left end, where the leader leaves, keeps
-# its place.
+# Pinch thread callout above VIEW B: shoulder clears VIEW B's depth value with
+# leader dropping from the shoulder's left end; anchor shifts right by half
+# the 6-glyph line growth to hold the shoulder's left end fixed.
 _PINCH_THREAD_GROWTH = 6 * CALLOUT_TEXT_GLYPH
 PINCH_THREAD_CALLOUT_EXTENT = (
     0.0322 + _PINCH_THREAD_GROWTH / 2.0,
@@ -660,37 +514,22 @@ PINCH_THREAD_CALLOUT_XY = (
     + ROUND_OUT
     + PINCH_THREAD_CALLOUT_EXTENT[1],
 )
-# The hold-down tap's two lines: the tap drill and its depth, the thread and
-# its full-thread depth.  Owner ruling 2026-11-20 (#2726): with the 3/4 end
-# screw and the .44 block the tap's station along the block prints .22 at
-# .XX, so it needs no reason; the former mate line under the thread
-# ("SETS MHA-DT-39 REACH", which the .215's third place carried, and the
-# delegated RV-02 accepting it) is gone, and the two-line block's measured
-# extent from 80240ed427 returns.
+# Hold-down tap two-line callout (owner ruling 2026-11-20, #2726: .22 at .XX
+# needs no mate line): tap drill + depth, thread + full-thread depth.
 FOOT_TAP_CALLOUT_EXTENT = (0.0280, 0.0060, 0.0280, 0.0055)
-# The hold-down tap's callout stands above the bottom view, right of the
-# FootTapX value and under the front view's foot finish, so its leader drops
-# steeply through the view's north edge.  With the tap 1.00 toward -X
-# (2026-09-29) a callout right of the view ran 5.4 mm longer over the part
-# than the tap's shortest approach.  SolidWorks centres the block on the
-# point; the two-line block 6.6 mm over the north edge clears it (80240ed427).
+# Above the bottom view (right of FootTapX, under front foot finish) so the
+# leader enters steeply through the north edge and clears it by 6.6 mm.
 FOOT_TAP_CALLOUT_XY = (FOOT_TAP_CENTER[0] + 0.035, _bottom_y(Z_NORTH) + 0.0066)
-# The locating foot's finish symbol, on the front view's foot edge (round-1
-# farm review, dt-fab-4: the seat that stands on MHA-DT-20).  The width
-# dimension that once ran under that foot reads in the bottom view, so the
-# leader reaches the foot edge-on with nothing dimensioned under it.  Blind
-# machinist review of c289ee94: 11.5 mm under the foot left ~2.5 mm from the
-# symbol's top to the foot; C1 keyed's .430 depth (owner decision
-# 2026-11-09, PR #1992) lifts the bottom view's foot-tap callout, so the
-# symbol rises 1.1 mm to stay TEXT_CLEARANCE over it (~1.4 mm under the foot).
+# Locating-foot Ra symbol on the front view's foot edge (MHA-DT-20 seat),
+# keeping TEXT_CLEARANCE above the bottom view's foot-tap callout (PR #1992).
 FOOT_FINISH_DX = 0.034
 FOOT_FINISH_DROP = 0.0104
 
 
 def _adjuster_axis_keep() -> dict[str, tuple[float, float]]:
     """The adjuster-axis values, kept on the front view."""
-    # r3: PassageCenter measures from the -X face (PASSAGE_CENTER_DATUM), so
-    # its value stands over the front view's -X (left) half.
+    # PassageCenter measures from the -X face (PASSAGE_CENTER_DATUM), so its
+    # value sits over the front view's -X (left) half.
     return {
         "AxisHeight": (
             FRONT_CENTER[0] - AXIS_HEIGHT_LINE_DX,
@@ -711,35 +550,19 @@ def _sheet_notes() -> tuple[tuple[str, float, float], ...]:
     return (
         # The removed view's caption is its letter, centred under it.
         ("VIEW B", LEFT_CENTER[0] - VIEW_CAPTION_EXTENT[2] / 2.0, CAPTION_Y),
-        # The hole callout's SEE NOTE 1 (round 6, #2).
+        # Dowel callout note (SEE NOTE 1).
         (DOWEL_NOTE, *DOWEL_NOTE_XY),
         (AXIS_MATCH_NOTE, *AXIS_MATCH_NOTE_XY),
     )
 
 
 # ---------------------------------------------------------------------------
-# Sheet ink audit
+# Offline sheet ink audit
 #
-# Main's eye-pass of the I31 farm render (7ab69742b) found three collisions no
-# gate saw: two plan values run into each other (value text on value text),
-# the pinch clearance callout printed over the right view's pinch depth
-# (callout text on value text), and the adjuster callout's THRU ALL / BOTH
-# ENDS printed over the right view's north face (callout text on a view's
-# model outline), its shoulder also crossed by an outside arrow (callout text
-# on a dimension line).  The element audit of the time boxed every display
-# dimension and hole callout as a nominal 8 mm square it never compared, and
-# it has since been retired for the PDF-ink audit (_layout_audit).
-#
-# So the sheet audits its own ink before it opens a document: every text
-# block it places, boxed from where it places it and how large that text
-# printed, against every other text block, every view's model silhouette, and
-# the outside-arrow dimension lines that stand in the gaps between the views.
-#
-# Extents are (left, down, right, up) of the printed ink from the point the
-# module commands, in sheet metres, measured on the I31 render's 300 dpi PNG
-# (11.81 px/mm) by connected-component ink boxes and rounded outward to
-# 0.1 mm.  A single value uses the module's value-text half sizes (4.6 x 1.9
-# mm, over the 4.3 x 1.7 mm a four-character value measured).
+# Checks every placed text block, view silhouette, and outside-arrow dimension
+# line against collisions before opening SolidWorks. Extents are (left, down,
+# right, up) from each commanded anchor in sheet m, measured from 300 dpi PNG
+# ink boxes rounded outward to 0.1 mm. Single values use 4.6 x 1.9 mm half-size.
 _VALUE_EXTENT = (
     VALUE_TEXT_HALF_WIDTH,
     VALUE_TEXT_HALF_HEIGHT,
@@ -791,21 +614,9 @@ _VALUE_EXTENTS = {
         )
     },
 }
-# Hole callouts: every line plus the shoulder the leader leaves from
-# (ADJUSTER_CALLOUT_EXTENT is with the adjuster callout's placement, the
-# pinch callouts' with theirs).  r3: "Ø 3.26 ↓ 6.9" measured 28.5 mm of text
-# (I31); "Ø 2.26 TO SLOT" on the same sheet 33.7 mm; "DRILL " added 19.6 mm,
-# the 0.0196 in the pinch clearance callout's growth.
-# The locating dowel's hole callout (rule-23 retention, owner ruling
-# 2026-11-07 (MHA-DT-00 rubric sample, PR #2248)).  Right of the bottom view
-# the width's value and row (round-1 farm review, dt-fab-4) stand under the
-# hold-down tap's callout, leaving 15 mm between them, too little for the
-# callout's block.  So the block stands right of the tap's callout, a text
-# clearance past it, and its leader -- from the underline's left end --
-# runs midway between the width's row and the tap callout's shoulder, under
-# the view's +X face, to the rim right of the station's dowel witness: it
-# crosses no text and no dimension line.  Placed once the texts it clears
-# are boxed, hence after BOTTOM_KEEP.
+# Dowel hole callout (owner ruling 2026-11-07, PR #2248): placed right of the
+# foot-tap callout so its leader passes cleanly between Width and the tap
+# callout shoulder to the hole rim without crossing text or dimension lines.
 DOWEL_HOLE_TEXT_LEFT = (
     FOOT_TAP_CALLOUT_XY[0] + FOOT_TAP_CALLOUT_EXTENT[2] + TEXT_CLEARANCE + ROUND_OUT
 )
@@ -819,14 +630,9 @@ BOTTOM_KEEP["DowelHoleDia"] = (
     DOWEL_HOLE_TEXT_LEFT + DOWEL_HOLE_EXTENT[0],
     DOWEL_HOLE_LEADER_Y + DOWEL_HOLE_EXTENT[1],
 )
-# The hole's numbered note (DOWEL_NOTE), by its upper-left corner.  The
-# sheet's free-note text prints 2.64 mm a glyph and 4.05 mm a row (the old
-# captions' measured extents).  The note is 79 mm wide: no gap beside the
-# hole's block or under the view row holds it short of the title block, so
-# it stands in the open field over the title block, right of VIEW B's
-# height dimension and under the isometric, with room right and below for
-# an estimate that prints wide or tall (draw_pd_transgear_knob_shaft's
-# notes field).
+# Note 1 (DOWEL_NOTE) upper-left corner (~2.64 mm/glyph, 4.05 mm row pitch):
+# placed in the open field above the title block, right of VIEW B and below the
+# isometric.
 NOTE_GLYPH_WIDTH = 0.00264
 NOTE_ROW_HEIGHT = 0.00405
 DOWEL_NOTE_XY = (0.300, 0.125)
@@ -853,25 +659,19 @@ _NOTE_EXTENTS = {
     DOWEL_NOTE: DOWEL_NOTE_EXTENT,
     AXIS_MATCH_NOTE: AXIS_MATCH_NOTE_EXTENT,
 }
-# The locating-foot finish symbol: its leader lands midway along the right
-# half of the foot edge; measured on the 287c render, its ink (shoulder,
-# triangle, arm and "Ra 3.2") spans this far round the commanded point and
-# its leader leaves from the shoulder's left end.
+# Locating-foot finish symbol extent around commanded anchor; leader lands
+# midway along the foot edge's right half and leaves the shoulder's left end.
 FOOT_FINISH_EXTENT = (0.0072, 0.0003, 0.0178, 0.0087)
 FOOT_FINISH_LEADER_DX = -0.0067
-# A view letter's ink from its note's upper-left corner (287c: B 48.3-52.8 x
-# 150.7-155.5 mm); its leader leaves its right side level with the tip.
+# View-letter ink box from upper-left anchor; leader leaves right side level
+# with tip.
 VIEW_LETTER_EXTENT = (0.0, 0.0053, 0.0051, 0.0)
 VIEW_B_LEADER_DX = 0.0058
 
-# Dimension ink, measured on the 287c render (run mha092-287c): a horizontal
-# dimension's line prints 2.7-2.8 mm under its value's centre (4.5 mm under
-# the 3.97's, whose deviations stack above it); a vertical one's value sits
-# on its line.  Extension lines start 0.5-1.1 mm off the feature and run
-# 1.0-1.3 mm past the line.  An outside arrow's arrowhead and tail run
-# 6.3-6.4 mm past its extension line; an inside arrowhead is 3.4 mm long and
-# about 0.6 mm across.  A vertical dimension with its arrows outside prints
-# no line between them (the 12.0, 8.42, 10.7, 5.56, 3.50, 15.2 on 287c).
+# Native dimension ink geometry (sheet m): horizontal line sits 2.7-2.8 mm
+# under value centre (4.5 mm with stacked deviations); vertical value sits on
+# its line (no line between outside vertical arrows); outside arrow+tail runs
+# 6.4 mm past extension line; inside arrow is 3.4 x 0.6 mm.
 OUTSIDE_ARROW_RUN = 0.0064
 HORIZONTAL_LINE_DROP = 0.0028
 EXTENSION_GAP = 0.0005
@@ -879,13 +679,10 @@ EXTENSION_OVERSHOOT = 0.0013
 LINE_PAST_TEXT = 0.0013
 # A text block may not come nearer a view's model outline than this.
 OUTLINE_CLEARANCE = 0.0005
-# Main's eye-pass of 287c: an arrowhead or its tail within 0.2-0.4 mm of
-# foreign text reads as part of it; _drawing_leaders keeps 2 mm between them.
+# Minimum gap between arrowheads/tails and foreign text (2 mm).
 ARROW_TEXT_CLEARANCE = _drawing_leaders.ARROW_TEXT_CLEARANCE
-# Two dimensions' parallel lines nearer than this read as one: 287c ran the
-# 3.97's line 0.52 mm off the 10.7's witness from the slot centre.  The 1.20
-# slot's walls stand 0.9 mm either side of the 7.50's slot-centre witness,
-# which reads as three lines.  Collinear lines (a shared witness) are one.
+# Minimum spacing between non-collinear parallel dimension/extension lines so
+# distinct lines do not visually merge.
 LINE_SEPARATION = 0.0008
 COLLINEAR = 0.00005
 
@@ -1069,8 +866,7 @@ def sheet_dimension_ink() -> dict[str, DimensionInk]:
     texts = sheet_text_boxes()
     keeps = _sheet_keeps()
     half_x = BLOCK_X * _S / 2.0
-    # Each spec's side is the smart side it printed on 287c, unless the
-    # module sets it.
+    # Arrow side defaults to smart placement unless explicitly overridden.
     out, inside = ArrowSide.OUTSIDE, ArrowSide.INSIDE
     set_sides = {
         **{name: ArrowSide.OUTSIDE for name in ARROWS_OUTSIDE},
@@ -1117,8 +913,7 @@ def sheet_dimension_ink() -> dict[str, DimensionInk]:
             PLAN_DEPTH_LINE_X,
             inside,
         ),
-        # The north-face witness leaves the face at the hole centre's height
-        # (af13c8ff8 print: from 1.0 mm above it), not at the block's top.
+        # North-face witness starts ~1.0 mm above hole centre height.
         "PinchDepthCenter": (
             h,
             (north, _right_x(PINCH_Z)),
@@ -1197,10 +992,8 @@ def sheet_dimension_ink() -> dict[str, DimensionInk]:
         set_sides["FootTapZ"],
         texts["FootTapZ"],
     )
-    # The locating dowel's REF station from the -X face: the -X witness runs
-    # down the face from the tap's line, the dowel's from its centre, the
-    # value left of the span (rule-23 retention, owner ruling 2026-11-07
-    # (MHA-DT-00 rubric sample, PR #2248); round 6, #9).
+    # Dowel REF station from -X face (owner ruling 2026-11-07, PR #2248):
+    # -X witness from tap line, dowel witness from centre, value left of span.
     ink["DowelX"] = _dimension_ink(
         h,
         (_BOTTOM_LEFT, DOWEL_CENTER[0]),
@@ -1257,8 +1050,7 @@ def sheet_leaders() -> dict[str, Leader]:
             FOOT_TAP_CENTER,
             FOOT_BORE_DIA * _S / 2.0,
         ),
-        # The hole's diameter: SolidWorks runs its leader from the near end of
-        # the underline under its last row (r6 render) to the rim.
+        # Leader runs from the near end of the bottom-row underline to the rim.
         "DowelHoleDia": _leader_to_circle(
             (
                 BOTTOM_KEEP["DowelHoleDia"][0] - DOWEL_HOLE_EXTENT[0],
@@ -1602,12 +1394,9 @@ def _add_view_b_pinch_dimensions(adapter: Any, view: Any, thread_edge: Any) -> N
     rebuild_drawing(adapter, label="VIEW B pinch stations")
 
 
-# Round-8 farm review (dt-fab-4, rules 4/19): the clearance and the tap are
-# one feature on one axis.  Their .19/1.85 stations stay loose; the fit-up
-# route at both callouts holds the axes together: one Ø tap-drill hole drilled
-# through both jaws in one pass, the near jaw opened to clearance up to the
-# slot, the far jaw tapped up to the slot.  Both callouts name the joint
-# drill by the same words, and each keeps to two lines (rule 7).
+# Pinch clearance and tap share one axis: drill tap-drill through both jaws in
+# one pass, then open near jaw to clearance TO SLOT and tap far jaw TO SLOT.
+# Both callouts state the joint drill in two lines.
 PINCH_JOINT_DRILL_TEXT = "DRILL THRU BOTH JAWS"
 PINCH_TAP_EXTENT_TEXT = "TAP TO SLOT"
 # Hole-callout order: drill line, then thread line.  VIEW B's own driven
@@ -1658,11 +1447,9 @@ def _pinch_thread_callout_definitions(
     return updated
 
 
-# r3 blocker: the near jaw is drilled full diameter until it opens into the
-# slit, so the native blind depth ("<HOLE-DEPTH> <hw-depth>") becomes the
-# instruction; the diameter stays the Hole Wizard variable.  Round 8: the
-# joint drill's line stands over it, its Ø the tap drill's (the clearance
-# hole's Hole Wizard has no tap-drill variable, so it prints from the spec).
+# Near jaw opens to clearance up to the slot (replacing native blind depth).
+# Joint tap-drill line sits above it from spec (clearance Hole Wizard has no
+# tap-drill variable).
 PINCH_CLEARANCE_EXTENT_TEXT = "DRILL THIS JAW TO SLOT"
 _BLIND_DEPTH_TOKENS = re.compile(r"<HOLE-DEPTH>\s*<hw-depth>")
 
@@ -1753,11 +1540,8 @@ def _pinch_thread_callout_resolved(resolved_parts: dict[int, str]) -> bool:
     )
 
 
-# drawing-guidelines.md rule 12 (hole and slot callouts say what to do): a blind tap states its full-thread depth, and here its
-# tap-drill depth too, which sets the lead the tap needs past the thread.
-# Both print at FOOT_DEPTH_PLACES, the general band the spec's reach and lead
-# stacks read, as does the tap drill's size: every Hole Wizard callout prints
-# three inch places (#290).
+# Blind foot tap states both tap-drill and full-thread depths at
+# FOOT_DEPTH_PLACES; Hole Wizard callouts print 3 inch places (#290).
 HOLE_CALLOUT_PLACES = 3
 FOOT_TAP_DEPTH_PRECISION = {
     "hw-tapdrldia": HOLE_CALLOUT_PLACES,
@@ -1869,18 +1653,12 @@ def _set_pinch_thread_callout_text(display: Any) -> None:
         )
 
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, beside the constants of the
-# code that prints it, in the part frame (build_dt_cone_tip_block: plan
-# centred on the origin, +X west across the shaft, +Y up from the foot, +Z
-# north along the adjuster axis). Bands are the title block's rows at the
-# places the part authors (DRAWING_PRECISION_BY_NAME), the width its one-sided
-# BLOCK_WIDTH_BAND, the tap drills and the clearance the DRILLED HOLES row at
-# the callouts' three places. The adjuster axis's absolute height keeps its
-# .XX band and is made to the measured MHA-DT-05 journal axis height within
-# AXIS_HEIGHT_MATCH_RESIDUAL_MM (note 2). The locating dowel's hole is
-# match-drilled through MHA-DT-20 at MHA-DT-00 (note 1), so a traveler that
-# makes the block leaves it. The declarations print nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame: plan centred on origin, +X west across shaft, +Y up from foot,
+# +Z north along adjuster axis. Bands follow printed precision rows,
+# BLOCK_WIDTH_BAND, and DRILLED HOLES (3 places). Adjuster axis height keeps
+# .XX and matches MHA-DT-05 within AXIS_HEIGHT_MATCH_RESIDUAL_MM (note 2);
+# dowel hole is match-drilled at MHA-DT-00 (note 1).
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_cone_tip_block"
 _FRAME = "__frame__"
@@ -2028,9 +1806,7 @@ requirement(
         ),
         "csk_angle_deg": (90.0, ((_SELF, "ADJUSTER_CSK_QUALIFIER"),)),
         "csk_ends": ("both", ((_SELF, "ADJUSTER_CSK_QUALIFIER"),)),
-        # The axis height prints (1.50) REF: note 2's match to the measured
-        # MHA-DT-05 journal height is its one requirement (machinist review
-        # r1, farm run 20261124T110807008Z).
+        # Axis height prints (1.50) REF; note 2's match to MHA-DT-05 controls.
         "height_ref": (
             ADJUSTER_AXIS_HEIGHT,
             ("ADJUSTER_AXIS_HEIGHT", (_SELF, "_adjuster_axis_keep")),
@@ -2406,12 +2182,9 @@ def build(adapter: Any) -> dict[str, str]:
         center_y_mm=0.0,
         label="hold-down foot tap",
     )
-    # Views that dimension part-hidden reference sketches (995a7c94) import
-    # through the opt-in helper, which shows each owner sketch in that view
-    # only: the front view's AxisHeight/PassageCenter, the right view's pinch
-    # stations and the bottom view's tap stations.  The plan's depth is the
-    # block's own edge, and VIEW B keeps no model dimension (its stations are
-    # driven, _add_view_b_pinch_dimensions).
+    # Views dimensioning part-hidden reference sketches import via
+    # hidden_sketches so each owner sketch shows only in its target view.
+    # Plan depth is a model edge; VIEW B uses driven stations.
     front_annotations = hidden_sketches.curate_view_dimensions(
         adapter,
         front,
@@ -2456,8 +2229,7 @@ def build(adapter: Any) -> dict[str, str]:
     ]
     set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS)
     set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS_ABOVE, location="above")
-    # The locating dowel's station from the -X face is a reference (round 6,
-    # #9): the hole is match-drilled from MHA-DT-20, so it carries no band.
+    # Dowel station is REF (match-drilled from MHA-DT-20 at assembly).
     dowel_station = [
         item for item in bottom_annotations if dimension_name(adapter, item) == "DowelX"
     ]
@@ -2466,10 +2238,8 @@ def build(adapter: Any) -> dict[str, str]:
     set_reference_dimension(
         adapter, dowel_station[0], label="locating dowel reference station"
     )
-    # The adjuster axis height is made to the measured MHA-DT-05 journal
-    # height within ±.003 (note 2, register N-01), so its 1.50 prints as a
-    # reference (machinist review r1, farm run 20261124T110807008Z: a plain
-    # 1.50 was a second controlling value).
+    # Axis height prints as (1.50) REF so note 2 (register N-01, matched to
+    # MHA-DT-05 within ±.003) is the sole controlling requirement.
     axis_height = [
         item for item in annotations if dimension_name(adapter, item) == "AxisHeight"
     ]
@@ -2508,10 +2278,9 @@ def build(adapter: Any) -> dict[str, str]:
         callout_xy=ADJUSTER_CALLOUT_XY,
         label="through adjuster thread",
     )
-    # These four render-time precision writes are the declared exception
-    # RV-01 in cad/config/parts/dt-cone-tip-block.yaml (Owner ruling
-    # 2026-11-08 (Pedro), #2144 item 1.2): a part-authored precision does not
-    # reach the callout (run 20261102T230110877Z).
+    # Declared exception RV-01 in cad/config/parts/dt-cone-tip-block.yaml
+    # (owner ruling 2026-11-08, Pedro, #2144 item 1.2): part-authored precision
+    # does not propagate to native hole callouts.
     set_hole_callout_precision(
         adjuster_callout, THRU_TAP_DRILL_PRECISION, label="through adjuster thread"
     )
@@ -2550,18 +2319,16 @@ def build(adapter: Any) -> dict[str, str]:
     )
     _check_foot_tap_callout(foot_tap_callout)
     _audit_isometric_annotation_provenance(adapter, iso)
-    # Main eye-pass af561fa7: the shaded pictorial carries no thread ink.
+    # Hide cosmetic threads on the shaded pictorial.
     _hide_cosmetic_threads(adapter, iso, label="isometric")
 
     for text, x, y in _sheet_notes():
         if add_note(adapter, text, x, y) is None:
             raise RuntimeError(f"failed to add the {text.lower()!r} note")
-    # C1 verdict (2026-09-23): the native projected-view arrow is not
-    # switchable through the documented API -- IProjectionArrow.Visible is
-    # get-only and no document preference or IView member sets it; only the
-    # PropertyManager "Arrow" box does.  Untested: an IProjectionArrow.SetLabel
-    # side effect, a PropertyManager RunCommand route.  So the removed view
-    # is named by a letter note whose straight leader is the viewing arrow.
+    # Native projected-view arrow visibility is not writable via documented COM
+    # (IProjectionArrow.Visible is read-only; untested: SetLabel side effect or
+    # PropertyManager RunCommand). Draw VIEW B's arrow as a letter note with a
+    # straight leader instead.
     text_xy, tip_xy = VIEW_B_ARROW
     note = add_leader_note(
         adapter,
@@ -2587,8 +2354,8 @@ def build(adapter: Any) -> dict[str, str]:
         raise RuntimeError("view B arrow tip moved when its letter was sized")
 
     foot_edge = _foot_edge(adapter, front)
-    # Onto the foot edge itself, midway along its right half: at the corner
-    # vertex (run 6cab17f6) it could name the side face as well as the seat.
+    # Anchor on the foot edge's right-half midpoint (not the corner vertex,
+    # which reads ambiguously as the side face).
     foot_symbol, foot_right = _foot_finish_placement()
     foot_finish = add_surface_finish(
         adapter,
@@ -2633,9 +2400,8 @@ def build(adapter: Any) -> dict[str, str]:
         pdf_title="Cone Tip Block Manufacturing Drawing",
         scale=SHEET_SCALE,
         layout=SPEC.layout,
-        # SolidWorks auto-inserts one descriptive "... Tapped Hole" note per
-        # tapped Hole Wizard hole it shows: the adjuster's and the hold-down
-        # foot tap's (run 66084ed9 counted the same two).
+        # Strip SolidWorks' auto-inserted "... Tapped Hole" notes (adjuster and
+        # foot taps); native hole callouts already cover them.
         redundant_note_substrings=("Tapped Hole",),
         expected_redundant_notes=2,
     )

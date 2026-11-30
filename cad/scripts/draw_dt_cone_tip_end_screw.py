@@ -88,40 +88,28 @@ OUTPUTS = DrawingOutputs(
 # 21.9 long over a Ø10.5 head at 4:1 reads 88 x 42 on the sheet.
 SHEET_SCALE = (4.0, 1.0)
 VIEW_SCALE = (4, 1)
-# The end view stands far enough right that the hole's callout fits on its
-# left, at mid height (below).
+# End view offset right so the hole callout fits on its left at mid-height.
 END_CENTER = (0.110, 0.165)
 SECTION_CENTER = (0.215, 0.165)
 ISO_CENTER = (0.365, 0.215)
 CAPTION_XY = (0.200, 0.110)
-# The isometric's label directly under the pictorial (machinist review of farm
-# run 20261110T001845485Z: the hole callout had pushed between them).
+# Isometric label directly under the pictorial.
 ISO_NOTE_POS = (0.340, 0.176)
 NOTES_XY = (0.030, 0.085)
 
 _S = VIEW_SCALE[0] / VIEW_SCALE[1] / 1000.0  # model mm -> sheet m
 HEAD_R = HEAD_RADIUS * _S
-# The section lays the axis horizontal, centred on the screw's length: as for
-# the ferrule's A-A (its arrows point right), the end toward the end view's
-# viewer, the threaded end, is the section's right edge.
+# Section lays the axis horizontal, centered on the screw length; arrows point
+# right, so the threaded end facing the end view is on the right edge.
 TIP_X = SECTION_CENTER[0] + (OVERALL_LENGTH / 2.0) * _S
 HOLE_FLOOR_X = TIP_X - END_HOLE_DEPTH * _S
 if not SECTION_CENTER[0] < HOLE_FLOOR_X < TIP_X:
     raise AssertionError("MHA-DT-39 hole lies outside its section's right half")
 
-# The hole's diameter (PR 2 r7 machinist review, clarity: the depth belongs
-# in the hole's callout, rule 26) is imported in the end view, which faces
-# its rim, and its text stands left of the view at mid height, its leader
-# running right to the rim: the cutting line's arrows and letters stand above
-# and below the view, right of the line, so the leader crosses neither.  The
-# model dimension prints the drill's size at its four places, no band (r8: a
-# native cut-extrude hole callout printed two); the drill, the depth and two
-# lines of words ride below it.  The widest row is the fit's, 19 characters,
-# under the 24 at ~2.48 mm the block was sized on (r7's 30-character fit row,
-# 74.4 mm): ~60 mm at most, so the block spans about
-# 0.017..0.077 about END_KEEP, inside the frame (0.0124) and short of the
-# head's outline (END_CENTER - HEAD_R, 0.089).  The section carries no
-# dimension.
+# Hole diameter and depth callout are imported in the end view (facing the rim)
+# and placed left at mid-height so the leader clears the cutting-line arrows
+# and letters. The model dimension prints the 4-place drill size cleanly
+# (native cut-extrude hole callouts truncated to 2 places). Section is unannotated.
 END_KEEP = {"EndHoleDia": (0.047, 0.172)}
 CALLOUT_HALF_WIDTH = 0.0305
 DIMENSION_CALLOUTS = {"EndHoleDia": END_HOLE_CALLOUT}
@@ -131,15 +119,11 @@ CUT_START = (END_CENTER[0], END_CENTER[1] - HEAD_R - 0.006)
 CUT_END = (END_CENTER[0], END_CENTER[1] + HEAD_R + 0.006)
 
 # Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame (the
-# stock fillister frame, build_dt_cone_tip_end_screw: axis +Y, head up, the
-# under-head face at y = 0, the threaded end face TipFace at y =
-# -SHANK_LEN). The one shop feature is the 1/16 drilled hole from TipFace: its
-# drill's size at four places, its depth at the title block's .XX row and the
-# wall to the thread root it holds (the floored MIN its callout prints). The
-# head is the stock's own, printed nowhere (note 2: undimensioned purchased
-# geometry is reference): declared as the catalogue's reference size, the
-# outside a lathe holds it by. The declarations print nothing.
+# features-travelers.md) in the stock fillister frame (axis +Y, head up,
+# under-head at y = 0, TipFace at y = -SHANK_LEN). Shop feature: 1/16" drilled
+# hole from TipFace (4-place drill size, .XX depth, floored MIN wall to thread
+# root). Undimensioned stock head is declared as catalog reference for lathe
+# workholding.
 DRAWING_NOTES = STOCK_NOTE
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_cone_tip_end_screw"
@@ -279,8 +263,7 @@ def build(adapter: Any) -> dict[str, str]:
         view_label="end",
         dimensions_by_feature=DRAWING_DIMENSIONS,
     )
-    # Places are authored on the part; the sheet only
-    # proves the import kept them.
+    # Decimal places are authored on the part; verify import preserved them.
     assert_imported_precision(
         adapter,
         annotations,

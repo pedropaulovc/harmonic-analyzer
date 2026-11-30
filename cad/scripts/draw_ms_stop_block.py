@@ -73,8 +73,8 @@ SLDDRW, PDF, PNG = OUTPUTS.slddrw, OUTPUTS.pdf, OUTPUTS.png
 SHEET_SCALE = (4.0, 1.0)
 FRONT_CENTER = (0.155, 0.185)
 RIGHT_CENTER = (0.315, FRONT_CENTER[1])
-# 7 mm lower than the original 0.080 so the cover-tap callout's rows clear
-# the underside view's top edge and its extension line.
+# Placed low enough for the cover-tap callout rows to clear the underside view
+# and its extension line.
 BOTTOM_CENTER = (FRONT_CENTER[0], 0.073)
 # Native 2:1 outline is 56.4 x 60.3 mm; fit above the title and below the end
 # view, right of the four-line rebate callout.

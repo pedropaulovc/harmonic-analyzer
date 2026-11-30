@@ -98,16 +98,11 @@ from _gtol_planar import PlanarFace
 from _gtol_sphere import SphereFace
 from _printed_limits import limits
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame
-# (build_mg_wheel_axle: axis +Y, back end y = BACK_Y, the shank to the step
-# at STEP_Y, the relief, the #4-40 blank to THREAD_END_Y and the R.07 dome to
-# TIP_Y). The datum end is the back end, the shank length runs from it to the
-# step face. The shank is the drill rod as bought (its Ø3/16 REF, the
-# supplier's limits: callouts.PIN_LIMITS); the thread blank carries the
-# #4-40 UNC-2A major limits (THREAD_MAJOR_2A_IN) the title block's class
-# implies; the relief's root rounds print R.008 MAX. The declarations print
-# nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (axis +Y: back end at BACK_Y is the length datum, shank to STEP_Y,
+# relief, #4-40 blank to THREAD_END_Y, R.07 dome to TIP_Y). Shank is stock Ø3/16
+# drill rod (REF, callouts.PIN_LIMITS); thread blank carries ASME B1.1 #4-40
+# UNC-2A major limits; relief root rounds print R.008 MAX.
 _P = DRAWING_PRECISION["PinProfile"]
 _SELF = "draw_mg_wheel_axle"
 _CALLOUTS = "mg_wheel_axle_callouts"
@@ -245,17 +240,13 @@ SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
-# Every full view prints at the sheet scale, so none needs a caption. 3:1
-# lays the pin (about 56 with the MHA-MG-11 spacer's length in it) about
-# 168 mm long, its 3/16 shank 14 mm across, and keeps the isometric (model +Y
-# up the sheet, about 137 mm tall) inside the border; 4:1 ran both off the
-# sheet.
+# 3:1 fits the ~56 mm pin (168 mm on sheet) and isometric (~137 mm tall)
+# inside the border at sheet scale so full views need no scale caption.
 SHEET_SCALE = (3.0, 1.0)
 VIEW_SCALE = (3, 1)
 _S = SHEET_SCALE[0] / SHEET_SCALE[1]
-# One side view: the *Front view (parallel to the profile sketch, so its
-# dimensions import), turned so the pin lies horizontal, back end left. It
-# stands 15 mm higher than before the relief so detail A fits under its rows.
+# *Front view (parallel to profile sketch for dimension import) rotated
+# horizontal with back end left, raised to leave room for detail A below.
 SIDE_CENTER = (0.160, 0.185)
 SIDE_VIEW_ANGLE = -math.pi / 2.0  # model +Y (back end -> tip) to paper right
 ISO_CENTER = (0.335, 0.185)
@@ -273,30 +264,22 @@ STEP_X = _sheet_x(STEP_Y)
 THREAD_END_X = _sheet_x(THREAD_END_Y)
 TIP_X = _sheet_x(TIP_Y)
 
-# Rows below the profile (drawing-guidelines.md rule 11 (turned parts read like the lathe)): the shank and the thread both
-# baseline from the gauged step (the press gauge's face), each with the
-# dimension-origin circle on the step's extension line, then the overall as
-# a reference. The thread's block is its value and band on one line.
+# Rows below the profile: shank and thread baseline from the gauged step
+# (ASME dimension-origin circles on the step extension line), with overall REF
+# below. Thread value and band sit on one line.
 _ROW_Y = (SIDE_CENTER[1] - 0.032, SIDE_CENTER[1] - 0.0588, SIDE_CENTER[1] - 0.0800)
-# The thread length spans about 25 mm of sheet, its ~26 mm text about as
-# wide: the text stands wholly left of the step's extension line (4 mm air,
-# room for the origin circle there), clear of the overall's extension line
-# dropping from the tip on the right.
+# Thread text (~26 mm) sits left of the step extension line (4 mm clearance for
+# the origin circle) and clear of the overall extension line on the right.
 _THREAD_BLOCK_HALF = 0.014
-# The overall reference's value sits in a break of its dimension line: on
-# the unbroken line the parentheses' tails touched it (run
-# 20261027T030250671Z review; draw_ch_channel_assembly #1660 r8).
+# Break the overall reference's dimension line so parentheses clear the line.
 BROKEN_LINE_DIMENSIONS = ("PinLength",)
 BROKEN_LINE_ALIGNED_TEXT = 3  # swDisplayDimensionLeaderText_e.swBrokenLeaderAlignedText
 SIDE_KEEP = {
     "ShankLength": ((BACK_X + STEP_X) / 2.0, _ROW_Y[0]),
     "ThreadLength": (STEP_X - 0.004 - _THREAD_BLOCK_HALF, _ROW_Y[1]),
     "PinLength": ((BACK_X + TIP_X) / 2.0, _ROW_Y[2]),
-    # The shank's dimension line crosses the shank near the step; its text
-    # runs left from the line, the stock fraction over the two fit lines, so
-    # the block stands high enough to keep them off the shank and over the
-    # Ra, yet its fraction's numerator keeps about 8 mm under the top border
-    # (run 20261101T025747277Z: 4 mm at +.061, the Ra 16 mm below).
+    # High enough to clear the shank and Ra symbol below while keeping the
+    # fraction numerator ~8 mm below the top border.
     "PinDia": (STEP_X - 0.030, SIDE_CENTER[1] + 0.057),
     # Above-right of the tip: the leader lands on the dome's upper half, clear
     # of the overall's extension line dropping from the tip, and under the
@@ -316,15 +299,10 @@ DETAIL_LETTER = "A"
 DETAIL_LABEL_TEXT = (
     f"DETAIL {DETAIL_LETTER}\nSCALE {DETAIL_SCALE[0]} : {DETAIL_SCALE[1]}"
 )
-# The fence, model mm (x = radius, y = axial): mid-relief, 0.6 off the axis
-# on the -x side (up the sheet). Farm run 20261024T140241347Z attached the
-# imported ReliefRootR to the root on that side of the axis (the revolve's
-# mirror silhouette, not the sketch's +x half), so the fence frames that
-# side: its step face out to the shank's corner (1.86 off), the floor, both
-# roots and the flank to the thread major. Radius 2.0 also holds the axis
-# and the +x floor (1.62 off), so whichever floor silhouette a linear
-# dimension takes stays inside: a crop drops a dimension whose reference it
-# cuts away.
+# Fence focus (model mm, x = radius, y = axial): mid-relief on the -x side
+# (up on sheet), where SolidWorks attaches ReliefRootR on the revolved mirror
+# silhouette. Radius 2.0 also encloses the axis and +x floor so cropping does
+# not drop either linear dimension reference.
 DETAIL_FOCUS_MM = (-0.6, STEP_Y + RELIEF_WIDTH / 2.0)
 _DETAIL_FOCUS_M = (DETAIL_FOCUS_MM[0] / 1000.0, DETAIL_FOCUS_MM[1] / 1000.0, 0.0)
 DETAIL_RADIUS_MM = 2.0
@@ -359,23 +337,12 @@ RELIEF_ROOT_CENTRES_MM = tuple(
 )
 ROOT_TIP_TOL_M = 0.0002
 DETAIL_KEEP = {
-    # Under the crop: its extension lines fall from the floor's two ends
-    # through the groove's air; its LIMIT pair stands wholly right of the
-    # crop circle (rightmost x ~0.100), so a taller pair cannot reach the
-    # circle, and right of the flank's extension line (run
-    # 20261027T030250671Z: centred between the extension lines, both struck
-    # every line of it).
+    # Below the crop, offset right of the crop circle and flank extension line
+    # so neither strikes the stacked limit text.
     "ReliefWidth": (0.1295, _DETAIL_BOTTOM - 0.010),
-    # Over the crop: its line runs between the two floors 0.7 (7 mm of sheet)
-    # from the step, inside the flat floor (the flank's root starts 0.89 from
-    # it) and
-    # right of the radius's leader, then rises through the groove's open
-    # mouth; its text stands over the radius's block, so the radius's leader
-    # meets neither the line nor the text on either side of the line (run
-    # 20261027T064924192Z: at 0.3 the leader crossed this line, rule 14).
-    # #2399: its function rides one callout row under the value, so the text
-    # stands 5 mm higher than the bare MAX did, the row ~4 mm over the
-    # radius's block and the value ~3 mm under the overall row.
+    # Above the crop (#2399): dimension line sits 7 mm right of the step inside
+    # the flat floor (clear of ReliefRootR's leader), with the two-line text
+    # stacked between ReliefRootR and the overall row above.
     "ReliefDia": (
         _detail_xy(0.0, STEP_Y + 0.7)[0],
         _DETAIL_TOP + 0.020,
@@ -400,9 +367,8 @@ DRAWING_PRECISION_BY_NAME = {
     for names in DRAWING_PRECISION.values()
     for name, places in names.items()
 }
-# The thread callout's leader lands on the thread's major-diameter silhouette
-# midway along the threaded length; the note stands up and right so the
-# leader leans back onto it, clear of the dome.
+# Thread callout leader lands on major-diameter silhouette mid-thread; note sits
+# up-right clear of the dome.
 THREAD_PICK = (
     (STEP_X + THREAD_END_X) / 2.0,
     SIDE_CENTER[1] + THREAD_MAJOR / 2.0 * _S / 1000.0,
@@ -414,9 +380,9 @@ THREAD_NOTE_XY = (THREAD_END_X + 0.012, SIDE_CENTER[1] + 0.042)
 ORIGIN_DIMENSIONS = ("ShankLength", "ThreadLength")
 _ORIGIN_ARROWHEAD = 4  # swArrowStyle_e.swORIGIN_ARROWHEAD
 _CLOSED_ARROWHEAD = 1  # swArrowStyle_e.swCLOSED_ARROWHEAD
-# The journal's finish (drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates)) lands on the shank's top silhouette
-# between the Ø line and the step, where the wheel runs (the Ø callout names
-# it); the symbol stands just above, left of the thread callout's leader.
+# Journal finish (running surface for the wheel) lands on the top shank
+# silhouette between the Ø line and step, symbol just above left of the thread
+# leader.
 JOURNAL_FINISH_PICK = (STEP_X - 0.012, SIDE_CENTER[1] + PIN_DIA / 2.0 * _S / 1000.0)
 JOURNAL_FINISH_SYMBOL = (STEP_X - 0.010, SIDE_CENTER[1] + 0.020)
 FINISH_CHAR_HEIGHT = 0.0025
@@ -1050,9 +1016,8 @@ def build(adapter: Any) -> dict[str, str]:
     for view in (side, iso):
         set_hidden_lines_removed(adapter, view)
 
-    # Detail A is placed and dimensioned FIRST: its dimensions live in
-    # PinProfile with the side view's, and a dimension already on the sheet
-    # is never imported again, so the side view's import skips them.
+    # Place and dimension Detail A first: its dimensions share PinProfile with
+    # the side view, and SolidWorks skips already-imported dimensions later.
     detail = _placed_detail_view(adapter)
     set_hidden_lines_removed(adapter, detail)
     detail_annotations = _dimension_then_crop_detail(adapter, detail)
@@ -1120,11 +1085,9 @@ def build(adapter: Any) -> dict[str, str]:
     _mark_detail_on_side(adapter, side)
     _label_detail(adapter, detail, side, spt(*PARENT_LETTER_XY))
 
-    # The shaded isometric shows the #4-40 the callout names; imported before
-    # finalize's note cleanup, so its label is counted rather than first
-    # appearing at the native save (draw_pn_pen_hanger). The side view shows
-    # its minor-Ø lines too (final machinist review), imported after every
-    # side-view pick so none lands on them.
+    # Import cosmetic threads on iso (before finalize cleanup so its label is
+    # accounted for) and on side (after all coordinate picks so none land on
+    # the minor-Ø lines).
     for view, label in ((iso, "isometric"), (side, "side")):
         thread_seeds, thread_instances = import_cosmetic_threads(adapter, view)
         if (thread_seeds, thread_instances) != (1, 1):

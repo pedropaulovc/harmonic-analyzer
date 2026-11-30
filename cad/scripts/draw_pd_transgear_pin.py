@@ -149,54 +149,34 @@ GROOVE_MID_X = (GROOVE_REAR_X + LOAD_WALL_X) / 2.0
 SHANK_MID_X = (SEAT_X + GROOVE_REAR_X) / 2.0
 HEAD_LAND_MID_X = (HEAD_BACK_X + SEAT_X) / 2.0
 
-# One axial row under the profile: the functional station (head seat to the
-# groove's load wall, naming the stack it sets), the reference land off that
-# wall, and the head land off the seat with its text right of the head.  The
-# tip apex's station from the seat runs in a second row below the station's
-# callout, the reference overall apex to tip in a third.  The groove width
-# hangs between the row and the profile, its text
-# and ring callout toward the head, clear of the groove's rear-wall extension
-# line (at +0.016 that line struck the 0.737, run 20261024T022718524Z) and of
-# the station's load-wall extension line; the head dome's reference height
-# sits at the same height right of the head.  The diameters
-# stand above the profile, each on its own section: the shank Ø's SEE NOTE 1
-# under its value, the groove Ø above it with the ring's name above its
-# value.  The tip dome's reference height stands above the tip.  The seat
-# root's R MAX stands left of the seat, under the shank.
+# Axial tiers below the profile: row 1 carries groove station (head seat to
+# load wall), reference front land, and head land; row 2 carries tip apex
+# station from the seat; row 3 carries reference overall length. Groove width
+# sits between row 1 and the profile toward the head (clear of rear-wall and
+# load-wall witnesses), with head-dome height at the same level right of the
+# head. Diameters sit above the profile; seat-root R MAX sits left of the seat.
 _ROW_Y = SIDE_CENTER[1] - 0.036
 SIDE_KEEP = {
     "GrooveStation": ((SEAT_X + LOAD_WALL_X) / 2.0, _ROW_Y),
-    # Left of the tip apex's extension line (shared by the 51.35 and the
-    # overall), which ran through the ')' at FRONT_END_X - 0.010 (layout
-    # audit text-on-line, run 20261024T060429646Z).
+    # Left of the tip apex extension line shared by TipDomeZ and overall.
     "FrontLand": (TIP_X - 0.008, _ROW_Y),
     "HeadLand": (HEAD_APEX_X + 0.010, _ROW_Y),
     "GrooveWidth": (GROOVE_MID_X + 0.032, SIDE_CENTER[1] - 0.016),
     "HeadDia": (HEAD_LAND_MID_X, HEAD_TOP_Y + 0.010),
-    # At the shank's middle: its dimension line, and the arrow below the
-    # shank, stand clear right of the groove width's text and ring callout
-    # (34 mm left of here the lower arrow struck the +0.0762, run
-    # 20261024T030409384Z).  The callout under the value, two rows (the
-    # note's link and the running clearance's reference), runs right from
-    # the line, high enough that it clears the Ra symbol and the head Ø.
+    # At shank mid-length so the lower arrow clears the groove-width callout
+    # and the two-row callout clears the Ra symbol and head Ø.
     "ShankDia": (SHANK_MID_X, SHANK_TOP_Y + 0.046),
-    # Above the shank Ø's whole block, with a text gap past the audit's
-    # 3.57 mm (+0.068 left 2.80 to the shank Ø's 0.000): its shoulder, as
-    # wide as the ring callout, ends left of the shank Ø's +0.000.
+    # Above ShankDia's block with shoulder ending left of ShankDia's tolerance.
     "GrooveDia": (GROOVE_MID_X, SHANK_TOP_Y + 0.072),
     "HeadDomeR": (HEAD_APEX_X + 0.012, SIDE_CENTER[1] + 0.006),
     "HeadDomeSagDim": (HEAD_APEX_X + 0.012, SIDE_CENTER[1] - 0.016),
     "TipDomeR": (TIP_X - 0.012, SIDE_CENTER[1] - 0.016),
     "TipDomeSagDim": (TIP_X - 0.012, SIDE_CENTER[1] + 0.016),
-    # The tip apex from the head seat, the pin's one faced origin (rule 11):
-    # the one controlled length at that end, under the station's three-row
+    # Tip apex from the head seat (the pin's faced origin), below the station
     # callout.
     "TipDomeZ": ((SEAT_X + TIP_X) / 2.0, _ROW_Y - 0.027),
-    # The seat root's one-line R MAX under the shank, 40 mm left of the seat
-    # (where it stood beside the #2415 land): the 23 mm text and its shelf
-    # stay clear of the seat's extension line (the 1.923's, 2.08's and
-    # .09's), where run 20261111T193324863Z printed it crossed
-    # (text-on-line).  Its leader rises steeply to the lower seat corner.
+    # Seat-root R MAX under the shank, 40 mm left of the seat so its shelf
+    # stays clear of the seat extension line.
     "SeatRadius": (SEAT_X - 0.040, SIDE_CENTER[1] - 0.016),
     # The groove's floor corners, R.005 MAX over SEE NOTE 2 (owner audit
     # 2026-11-29): up and right of the groove, over open sheet between the
@@ -204,19 +184,12 @@ SIDE_KEEP = {
     # Ø's dimension line; its leader runs down-left onto a floor corner.
     "GrooveCornerR": (GROOVE_MID_X + 0.030, SHANK_TOP_Y + 0.022),
 }
-# The callouts and the dome heights' reference parentheses are authored on
-# the part's dimensions (``pd_transgear_pin_callouts``); the sheet only
-# proves they arrived.
+# Callouts and dome-height REF parentheses are authored on the part
+# (pd_transgear_pin_callouts); the sheet verifies they arrived.
 OVERALL_TEXT_XY = (SIDE_CENTER[0], _ROW_Y - 0.047)
-# The shank's finish: the part-owned ``journal`` control's ONE Ø.125
-# cylinder, resolved on the part the side view references and attached as
-# that model FACE, its leader landing on the upper outline 35 mm ahead of the
-# seat, right of the shank Ø's dimension line.
-# Not a SILHOUETTE pick: on farm runs 20261111T181535941Z and
-# 20261111T190609060Z ISilhouetteEdge::GetFace failed IsSame against the
-# picked silhouette's (same_entity=False, dangling=False), with or without a
-# selection-point landing (draw_mg_magnifying_lever's rod finish; the face is
-# proven by IsSame and the landing readback pins the flank and station).
+# Shank finish attaches as the model FACE of the journal cylinder (35 mm ahead
+# of the seat, right of ShankDia). Avoid SILHOUETTE picks: ISilhouetteEdge::
+# GetFace fails IsSame against the resolved cylinder face.
 FINISH_STATION_MM = 0.035 * 1000.0 / _S
 FINISH_SYMBOL = (_sheet_x(FINISH_STATION_MM), SHANK_TOP_Y + 0.008)
 # A point on the shank face, clear of the Ø dimension line.
@@ -224,25 +197,13 @@ CENTERLINE_PICK = (SHANK_MID_X + 0.010, SIDE_CENTER[1] + 0.001)
 ISO_NOTE_XY = (ISO_CENTER[0] - 0.030, ISO_CENTER[1] - 0.040)
 NOTES_XY = (0.016, 0.070)
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame
-# (pd_transgear_pin_spec: one revolve about local +Z; z = 0 is the head's
-# underside, the seat).  The domed ends are the part's ends: the head's apex
-# (datum end, z = -HEAD_HEIGHT) and the tip's (far end, z = LENGTH), the
-# overall between them a reference.  The seat is the pin's one faced origin
-# (rule 11): the head land, the groove's load wall
-# and the tip apex are stationed from it (``station_from = "shoulder"``; the
-# head land runs back to the head dome's root).  The shank is ONE diameter
-# from the seat to the tip dome's root; it prints a reference Ø made to fit
-# (note 1) and no band.  The ``dia`` and ``diametral_clearance`` declared
-# for it are the spec's ANALYSIS numbers (pd_transgear_pin_spec.DIA_BAND,
-# the shank the fit is modelled to produce, and the clearance it gives),
-# bound only because the traveler's turned_shaft adapter sizes its cuts and
-# draws its diagrams from a band (prechips has no made-to-fit form: its REF
-# form prints the clearance and its labels overrun the diagram).  No
-# traveler step quotes them as an acceptance: the acceptance is the mates
-# tried on the journal.  Each ``span`` is a feature's
-# model-Z extent.  The declarations print nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (revolve about +Z; z = 0 is the head underside / seat). Domed ends
+# sit at z = -HEAD_HEIGHT (datum end) and z = LENGTH (far end), overall is REF.
+# Head land, groove load wall, and tip apex station from the seat. The shank
+# prints as REF made-to-fit (note 1); ``dia`` and ``diametral_clearance`` carry
+# spec analysis values (DIA_BAND) because prechips' turned_shaft adapter needs
+# a band to size cuts and diagrams. Each ``span`` is a model-Z extent.
 _ANALYSIS_PLACES = 4
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pd_transgear_pin"

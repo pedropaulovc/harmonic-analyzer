@@ -99,39 +99,30 @@ PNG = OUTPUTS.png
 SHEET_SCALE = (4.0, 1.0)
 VIEW_SCALE = (4, 1)
 ISO_SCALE = (2, 1)
-# 20 left of iteration 1, so the OD's seven-row block (both stated walls)
-# clears the end view's centre-mark tails (~10 past its edge).
+# Left-shifted so the OD seven-row callout clears the end view center-mark tails.
 END_CENTER = (0.065, 0.165)
 SECTION_CENTER = (0.215, 0.165)
 ISO_CENTER = (0.365, 0.205)
 CAPTION_XY = (0.195, 0.113)
-# Moved 10 right of iteration 1 so the bore's block, set right of the
-# chamfer's dimension line, keeps clear of it; 10 more for the bore's
-# matched-fit route row.
+# Placed right of the bore and chamfer callouts with room for the matched-fit row.
 ISO_NOTE_POS = (0.355, 0.160)
-# Note 1 stands under the views, left of the title block.
+# Note 1 sits under the views, left of the title block.
 NOTES_XY = (0.030, 0.085)
 
 OUTER_R = OUTER_DIA * VIEW_SCALE[0] / 2000.0  # 0.030
 HALF_LENGTH = LENGTH * VIEW_SCALE[0] / 2000.0  # 0.014
-# A-A's arrows point right, so the section looks along model -Z: local +X
-# runs right and the seat face (x=LENGTH) is the section's right edge.
+# A-A arrows point right (looking along model -Z): local +X runs right and the
+# seat face (x=LENGTH) is the section's right edge.
 SEAT_FACE_X = SECTION_CENTER[0] + HALF_LENGTH  # 0.229
 BORE_TOP_Y = SECTION_CENTER[1] + BORE_DIA * VIEW_SCALE[0] / 2000.0  # 0.1804
 
-# The OD stands left of the section and the bore right of it; the length
-# above.  The cutting line runs vertically through the end view's centre.
-# Each block is its value plus callout rows at 5.55 pitch, ~2.75 per
-# character, centred on its keep point.
+# OD sits left of the section, bore right of it, length above; cutting line
+# bisects the end view vertically. Blocks center on keep points (5.55 mm row
+# pitch, ~2.75 mm/char).
 SECTION_KEEP = {
-    # "(Ø14.29)" over seven rows, the widest 27 chars: 74.3 x 38.9, so x
-    # 0.1209-0.1951 and y 0.1456-0.1844.  It clears the section's left edge
-    # (x 0.201) by 5.9, the OD's extension lines (y 0.136, 0.194) by 9, and
-    # the end view's centre-mark tail (~x 0.104) by 17.
+    # Seven-row OD block centered between end-view center-mark tail and section left edge.
     "OuterDia": (0.158, SECTION_CENTER[1]),
-    # "Ø7.70 ±0.1" over three rows, the widest 25 chars: 68.8 x 22.2, so x
-    # 0.2626-0.3314 and y 0.1539-0.1761, between the bore's extension lines
-    # (y 0.1496, 0.1804); the isometric note (x 0.345) stands 13.6 clear.
+    # Three-row bore block between bore extension lines, clear of isometric note on right.
     "BoreDia": (SEAT_FACE_X + 0.068, SECTION_CENTER[1]),
     "Length": (SECTION_CENTER[0], SECTION_CENTER[1] + OUTER_R + 0.012),
 }
@@ -139,15 +130,10 @@ CUT_START = (END_CENTER[0], END_CENTER[1] - OUTER_R - 0.006)
 CUT_END = (END_CENTER[0], END_CENTER[1] + OUTER_R + 0.006)
 
 # Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame
-# (build_dt_crank_handle_ferrule: one revolve about model +X; the arm-bearing
-# face at x = 0, the datum end the length runs from; the seat face at x =
-# LENGTH). The O.D. is the 9/16 rod as supplied (a REF, skimmed at
-# MHA-DT-08, note 1); the hole is the N drill's at DRILLED HOLES (codjiflo
-# 3548-1, rule 3), and names its bonded
-# tenon; the length the .XX row. Each ``span`` is a diameter's model-X
-# extent. The declarations
-# print nothing.
+# features-travelers.md) in part frame (revolve about +X; arm-bearing datum
+# face at x=0, seat face at x=LENGTH). OD is 9/16 rod REF (skimmed at MHA-DT-08,
+# note 1); bore is N drill at DRILLED HOLES naming its bonded tenon; length uses
+# .XX. Each ``span`` is a diameter's model-X extent. Prints nothing.
 _P = DRAWING_PRECISION_BY_NAME
 _NOTES = "dt_crank_handle_ferrule_notes"
 _SELF = "draw_dt_crank_handle_ferrule"

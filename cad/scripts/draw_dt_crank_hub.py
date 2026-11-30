@@ -114,20 +114,15 @@ PNG = OUTPUTS.png
 SHEET_SCALE = (2.0, 1.0)
 VIEW_SCALE = (2, 1)
 _S = VIEW_SCALE[0] / 1000.0  # sheet metres per model millimetre
-# Turned part, laid as it sits in the lathe (drawing-guidelines.md rule 11 (turned parts read like the lathe)): the *Right view
-# rotated a quarter turn so the axis is horizontal, inboard end on the left
-# and the faced outboard end on the right.  +90 degrees sends model +Y to
-# paper-left and model +Z (the six-o'clock MHA-DT-VN-59 seam) to paper-down.  The
-# outboard end view is the *Bottom orientation turned half a turn, which is
-# exactly the third-angle RIGHT view of that profile: it sits on the profile's
-# axis to its right, with the seam at six o'clock as the notes call it.
+# Lathe orientation: *Right rotated +90 deg puts axis horizontal, inboard end
+# left, outboard end right, and +Z (MHA-DT-VN-59 seam) down. *Bottom rotated
+# 180 deg forms the aligned third-angle right (outboard end) view with the
+# seam at six o'clock.
 SIDE_VIEW_ANGLE = math.pi / 2.0
 END_VIEW_ANGLE = math.pi
 SIDE_CENTER = (0.200, 0.160)
 END_CENTER = (0.295, SIDE_CENTER[1])
-# 4 mm higher than farm run 20261101T035809796Z, with its label: the
-# four-line pin-proud block stacks up from its dimension line and its value
-# overlapped the label by 0.49 mm.
+# Raised 4 mm so ISO_NOTE clears the four-line pin-proud block below.
 ISO_CENTER = (0.380, 0.232)
 
 
@@ -157,45 +152,24 @@ SERVICE_PIN_TOP_RIM = (
 )
 BARREL_TOP = _sheet_y(-HUB_BARREL_DIA / 2.0)
 BARREL_BOTTOM = _sheet_y(HUB_BARREL_DIA / 2.0)
-# Pick the barrel's cylindrical face between the rear relief and the MHA-DT-09
-# cross-hole, above the axis.  The through hole is seen end-on here, so a pick
-# inside its circle sees no face (run 20260923T023246758Z-97bfca38).
+# Pick the barrel cylinder between the rear relief and the MHA-DT-09 cross
+# hole, above the axis (picking inside the end-on hole circle misses the face).
 BARREL_FACE_PICK = ((RELIEF_X + SERVICE_PIN_CENTER[0]) / 2.0, SIDE_CENTER[1] + 0.015)
-# Every size and callout sits outside the silhouettes.
-# - Lengths: the MHA-DT-09 station from the faced outboard end (the
-#   machinist's baseline; its ligament to the shoulder is drawing-guidelines.md
-#   rule 17 (walls and webs)) and the relief from the rear face on
-#   rows below the profile; the toleranced overall, front face to rear
-#   face, on the row below them.  The barrel is the remainder, not printed.
-#   The banded lengths print their value and band only (rule 7: a reason on
-#   an overall or plain length is narration).  The seat length is a plain
-#   reference: its value prints right of the outboard end, short of the end
-#   view.  The
-#   seat and station row stands above the relief's: the overall's stacked
-#   +/- band reached the shared row's extension lines (farm run
-#   20261031T205208603Z).  The overall's text stands clear under the
-#   relief's dimension line, which read into it (machinist review, farm run
-#   20261031T233549214Z).
-# - Relief and barrel diameters: left of the inboard end, the relief nearer.
-#   Seat diameter: between the profile and the end view, its value and
-#   light-press callout above.
-# - Cross-hole callout: above the barrel, its leader rising almost straight
-#   from the hole's top rim, clear of the barrel diameter's extension lines.
-#   It flags numbered note 1, which states the matched taper ream and its
-#   acceptance; the note block stands bottom left, under the side view and
-#   left of the title block.
-# - Bore callout: right of the end view, its leader entering the bore from the
-#   right, clear of the six-o'clock seam; the seam callout below the end view.
+# Dimension layout outside silhouettes:
+# - Below side view: SeatLength (REF, right of outboard end), ServicePinStation
+#   and ReliefLength on upper rows, toleranced HubLength below them.
+# - Left of inboard end: ReliefDia and BarrelDia. Right of outboard end: SeatDia.
+# - Above barrel: MHA-DT-09 cross-hole callout referencing note 1 (notes at
+#   bottom left, clear of the title block).
+# - End view: BoreDia to the right, MHA-DT-VN-59 seam callout below.
 _ROW_Y = (0.120, 0.090)
 _STATION_ROW_Y = _ROW_Y[0] + 0.006
 END_KEEP = {
     "BoreDia": (END_CENTER[0] + 0.070, END_CENTER[1] - 0.020),
 }
-# The seat length is a reference (the seat length is the arm's thickness as
-# made; owner ruling 2026-11-01 on the r9 review) flagged to numbered note 2,
-# so nothing chains through it: the cross-hole station prints from the faced
-# outboard end.  The seam depth prints in the seam callout (rule 26), so its
-# native side-view dimension is a reference too.
+# SeatLength is a reference matching arm thickness (owner ruling 2026-11-01,
+# note 2), so ServicePinStation runs from the outboard face. SeamDepth also
+# prints as reference because the seam callout specifies depth.
 REFERENCE_LENGTHS = ("SeatLength", "SeamDepth")
 # The hub's half of the seam is the arc bulging from the seat edge toward the
 # bore; the callout attaches 45 degrees up its right flank.
@@ -204,16 +178,11 @@ SEAM_EDGE_PICK = (
     SEAM_CENTER[0] + AXIAL_PIN_DIA / 2.0 * _S * math.cos(math.pi / 4.0),
     SEAM_CENTER[1] + AXIAL_PIN_DIA / 2.0 * _S * math.sin(math.pi / 4.0),
 )
-# Below the end view with its LEFT end just right of the seam, so the leader
-# drops almost straight to it; a block centred under the view attached at its
-# far end and crossed both its own text and the bore leader (run a2e1cd67).
+# Left edge sits just right of the seam so the leader drops cleanly without
+# crossing its own text or the bore leader.
 SEAM_CALLOUT_XY = (0.303, 0.105)
-# The seam's radial station: a vertical dimension from the bore's axis to the
-# seam's centre (rule 10: from a real feature; rule 26: a location is a
-# dimension), picked on the bore 135 degrees round, clear of the centre mark
-# and of the bore callout's leader entering from the right, and on the seam
-# arc where its callout attaches.  The text stands left of the end view,
-# right of the seat diameter's dimension line (OUTBOARD_X + 0.020).
+# Seam radial station: vertical dimension from bore center (picked at 135 deg)
+# to seam arc center; text sits left of the end view, right of SeatDia's line.
 BORE_EDGE_PICK = (
     END_CENTER[0] - HUB_BORE_DIA / 2.0 * _S * math.cos(math.pi / 4.0),
     END_CENTER[1] + HUB_BORE_DIA / 2.0 * _S * math.sin(math.pi / 4.0),
@@ -223,31 +192,16 @@ SEAM_STATION_TEXT_XY = (0.262, (END_CENTER[1] + SEAM_CENTER[1]) / 2.0)
 # default new_project_drawing sets): the seam station is a .XX location.
 SEAM_STATION_PLACES = 2
 SIDE_KEEP = {
-    # Right of the seat diameter's dimension line (OUTBOARD_X + 0.020), which
-    # crossed its text there (farm run 20261101T074739942Z), so none of it
-    # sits under the line's lower arrow (Opus review at 7fe9d97bd), and short
-    # of the end view.
+    # Right of SeatDia's dimension line (OUTBOARD_X + 0.020) and short of end view.
     "SeatLength": (OUTBOARD_X + 0.034, _STATION_ROW_Y),
-    # The station from the faced outboard end, on its own row under the seat
-    # length's (farm run 20261101T234626714Z: .53 sat on that dimension line
-    # at 0.113) (machinist review of the inch sheet: no chain through the
-    # shoulder).
+    # From outboard face (no chain through shoulder), on its own row below SeatLength.
     "ServicePinStation": ((OUTBOARD_X + SERVICE_PIN_CENTER[0]) / 2.0, 0.104),
-    # The seam's depth from the faced outboard end, level with the notch the
-    # seam cuts in the seat's bottom edge.  A reference: the seam callout
-    # carries the depth (rule 26).  "(.17)" is wider than its 8.6-mm span and
-    # sat struck by both extension lines (round-2 review, 2 of 3 runs), so it
-    # prints right of the outboard end, the dimension line running out to it,
-    # short of the seat diameter's dimension line (OUTBOARD_X + 0.020).
+    # Reference depth from outboard face; text sits right of outboard end because
+    # "(.17)" exceeds the 8.6 mm span between extension lines.
     "SeamDepth": (OUTBOARD_X + 0.010, SEAT_BOTTOM - 0.007),
-    # The toleranced .990 and its two-line stack callout filled the span
-    # between its extension lines and sat on its own dimension line
-    # (machinist review of the inch sheet, r2): they print right of the
-    # outboard face instead, the dimension line running out to them, clear
-    # of the seam callout.
+    # Text sits right of outboard face so the two-line callout clears its span.
     "HubLength": (OUTBOARD_X + 0.032, _ROW_Y[1]),
-    # Its text prints outside the span, left of the rear face, the dimension
-    # line running out to it.
+    # Text sits left of rear face outside the narrow relief span.
     "ReliefLength": (INBOARD_X - 0.030, _ROW_Y[0]),
     "ReliefDia": (INBOARD_X - 0.012, SIDE_CENTER[1]),
     "BarrelDia": (INBOARD_X - 0.034, SIDE_CENTER[1]),
@@ -260,11 +214,8 @@ SIDE_KEEP = {
 }
 HOLE_CALLOUT_XY = (0.150, 0.222)
 ISO_NOTE_XY = (0.345, 0.195)
-# The isometric is drawn at the sheet's 2:1, so its label states no scale
-# (rule 9: a view prints its scale only where it differs; integration proof
-# 20261109T105251629Z, 3 of 3 runs).  The part's "Isometric View Note"
-# property still reads SCALE 2:1: dt_crank_hub_spec is in every crank part's
-# closure, so the sheet prints its own label rather than re-key them.
+# Isometric uses the 2:1 sheet scale, so omit scale from its label. Set
+# locally instead of editing dt_crank_hub_spec to avoid re-keying all crank parts.
 ISO_NOTE = "ISOMETRIC VIEW"
 # The numbered notes' top-left corner: under the overall's row (y 0.090) and
 # left of the title block (x 0.216).
@@ -277,18 +228,12 @@ DIMENSION_CALLOUTS = {
     "ShoulderR": SHOULDER_ROOT_CALLOUT,
 }
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame
-# (build_dt_crank_hub: one revolve about model +Y, the faced outboard (front)
-# face at y = 0, +Y inboard to the rear face at y = HUB_LENGTH; the seam at
-# +Z; the MHA-DT-09 pilot radial along X). The seat is a REF turned to the
-# measured MHA-DT-06 bore for the stated interference, its length the arm's
-# measured thickness +.000/-.002 (note 2); the barrel, relief and their
-# lengths take the title block's .XX row; the overall its +.004/-.010; the
-# bore the 3/8 drill's DRILLED HOLES row (D27); the #14 pilot the same row,
-# stationed .XX from the front face and taper-reamed at assembly (note 1); the seam is
-# match-reamed at assembly, never by the part's traveler. The declarations
-# print nothing.
+# Feature-export declarations in model frame (revolve about +Y, outboard front
+# face at y = 0, rear face at y = HUB_LENGTH, seam at +Z, MHA-DT-09 pilot
+# along X). Seat is REF turned to MHA-DT-06 bore (length matched to arm per
+# note 2); barrel/relief use .XX; overall uses +.004/-.010; bore and #14 pilot
+# use DRILLED HOLES (pilot taper-reamed at assembly, note 1); seam is
+# match-reamed at assembly.
 DRAWING_NOTES = SHEET_NOTES
 _P = HUB_DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_crank_hub"
@@ -458,11 +403,9 @@ requirement(
     fields={
         "at": ([0.0, 0.0, 0.0], ("__frame__",)),
         "axis": ([0.0, 1.0, 0.0], ("__frame__",)),
-        # The sheet prints the 3/8 drill's Ø.375 under DRILLED HOLES (rule 3;
-        # D27, delegated ruling 2026-11-25 (Main), precedent: the fit-necessity
-        # rule of the owner-approved fit policy (owner ruling 2026-11-24);
-        # owner review #2144); MHA-DT-11's shank is turned to
-        # the measured bore.
+        # 3/8 drill Ø.375 under DRILLED HOLES (D27, delegated ruling
+        # 2026-11-25, fit policy owner ruling 2026-11-24, #2144); MHA-DT-11
+        # shank is turned to the measured bore.
         "dia": (
             drilled_limits(HUB_BORE_DIA, _P["BoreDia"], unit=UNIT),
             ((_GEOM, "HUB_BORE_DIA"), (_GEOM, "UNIT"), (_SELF, "END_KEEP")),

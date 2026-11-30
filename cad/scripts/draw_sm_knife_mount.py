@@ -152,19 +152,16 @@ _CENTER_MARK_ANNOTATION = 13  # swAnnotationType_e.swCenterMarkSym
 SHEET_SCALE = (2.0, 1.0)
 _BLOCK_CY = (BLK_TOP + BLK_BOT) / 2.0  # block centre height (model mm)
 
-# The front and right views stand 15 mm under their former 0.140 (owner
-# ruling 2026-10-24, T+H3): the band between the front and top views takes
-# the tap's callout, left of the top view (it stood under the former datum-C
-# slot frame, deleted by Owner ruling 2026-11-08 (Pedro), #2144 item 11.3;
-# the band is left as it was).  The 25.4 under the front view stays ~67 mm
-# over the border.
+# Front and right views sit at y=0.125 (owner ruling 2026-10-24, T+H3) so the
+# band between front and top views holds the tap callout left of the top view
+# (the former datum-C slot frame was removed by owner ruling 2026-11-08, #2144
+# item 11.3).
 FRONT_CENTER = (0.115, 0.125)
 RIGHT_CENTER = (0.220, 0.125)
 TOP_CENTER = (0.115, 0.235)
 ISO_CENTER = (0.345, 0.210)
-# Section A-A stands right of the right view and under the isometric, clear
-# of the title block (x > 0.216 below y 0.066): the block spans sheet y
-# 0.0955..0.1545 at 2:1 and its label hangs under it.
+# Section A-A sits right of the right view and under the isometric, clear of the
+# title block (x > 0.216 below y 0.066), with its label below it.
 SECTION_CENTER = (0.300, 0.125)
 # The cutting line (model z = 0, through the tap and dowel axes) runs this
 # far past each block face in the top view.
@@ -194,22 +191,13 @@ def _sheet_x(model_x_mm: float) -> float:
     return FRONT_CENTER[0] + model_x_mm * SHEET_SCALE[0] / 1000.0
 
 
-# The 29.6 height's dimension line stands at sheet x 0.024, 65.6 mm off the
-# block's -X face (its text 6 mm inside the border), and the bore's Ø, its
-# bored band and its three callout
-# rows (REAM THRU, then the knife seat's mate, BORE_CALLOUT below) sit in
-# the band between them: the 5ff8fba5d render ran the
-# height line (then x 0.063) 3.62 mm through the Ø (text 58.5..75.3 mm).
-# BORE_DIA_TEXT_HALF_WIDTH is half the widest row, "MHA-SM-03 TRUNNION": 18
-# capitals at the ~2.52 mm a character the tap callout's 31-character reason
-# row printed (78 mm, run 20261024T081603839Z), 45.4 mm.
+# BlockHeight's dimension line sits at x=0.024 (6 mm inside border) so BoreDia's
+# 5-row block (REAM THRU + mate callout, widest row "MHA-SM-03 TRUNNION" ~45.4 mm)
+# fits cleanly between it and the -X face.
 BORE_DIA_TEXT_HALF_WIDTH = 0.0227
-# SolidWorks centres the five rows (+0.03 / Ø12.00 0.00 / three callout rows)
-# on the text position: farm run 20261024T114146582Z printed the top row
-# 12.8 mm over a position 30 mm above the bore centre, through the block
-# top's 29.6 extension line (sheet y 169.6, text-on-line).  At 23 mm the
-# top row stands ~164.2, 5.4 mm under that line, and the bottom row stays
-# above the bore centre so the leader descends to the upper-left rim.
+# SolidWorks centers the 5-row block on the anchor (~12.8 mm top reach); placing
+# it 23 mm above bore center keeps the top row clear below BlockHeight's upper
+# extension line while the leader descends to the upper-left rim.
 BORE_DIA_TEXT_RISE = 0.023
 BORE_DIA_TEXT_TOP_REACH = 0.0128
 FRONT_KEEP = {
@@ -217,35 +205,18 @@ FRONT_KEEP = {
     "BlockHeight": (FRONT_CENTER[0] - 0.091, FRONT_CENTER[1]),
     "BoreDia": (FRONT_CENTER[0] - 0.0565, _front_y(BORE_CY) + BORE_DIA_TEXT_RISE),
 }
-# B's full-diameter depth stands right of the section, its witness lines off
-# the cut top seat and the full diameter's end over the drill point (owner
-# decision 2026-11-19, #3124 item 4), its value alone.  The
-# dimension line stands at BLK_HALF_X + 12.0, x
-# 349.4 mm (farm run 20261027T175429300Z), 14.9 mm right of the 7.632
-# BASIC's shoulder end (x 334.5 mm, farm run 20261027T133857303Z); its
-# witness lines run to x 350.4.  Left in line, the value and its rows
-# printed the value across the top seat's witness and the dimension line's
-# outer tail (y 152.9..156.4 mm, run 20261027T175429300Z:
-# extension-through-own-text, dim-line-through-own-text), so the text
-# parks on a jog right of the witness lines' ends, draw_fr_top_frame's
-# HANGER_PIN_DEPTH_OFFSET_XY form.  That form's three-row callout (value,
-# "4X FLAT BOTTOM,", "CORNER R0.1 MAX") printed in run 20261027T175429300Z
-# with every row centred on the offset x, the value's baseline 2.78 mm over
-# the offset y and the rows' 5.56 mm under each other, 3.5 mm tall, the
-# widest 41.94 mm; the leader left the dimension line's midpoint for the
-# underline's left end, the underline under the last row.  This block's
-# one row keeps that 42 mm band centred on the same x.
+# Datum B's full-diameter depth sits right of section A-A (top seat to full-dia
+# end above drill point, owner decision 2026-11-19, #3124 item 4), with its
+# dimension line at BLK_HALF_X + 12.0. To prevent text from crossing the top-seat
+# witness and outer dimension line, the text is offset onto a jogged leader right
+# of the witness ends (matching draw_fr_top_frame's HANGER_PIN_DEPTH_OFFSET_XY).
 DEPTH_VALUE_RISE = 0.00278
 DEPTH_ROW_PITCH = 0.00556
 DEPTH_TEXT_HEIGHT = 0.0035
 DEPTH_TEXT_ROWS = 1
 DEPTH_ROW_HALF_WIDTH = 0.021
-# The underline's left end 5.9 mm right of the dimension line (the F-F
-# jog's 5.88), 4.9 mm past the witness lines' ends; the block's rows centred
-# on the hole's mid-depth, between the witness lines, so the leader falls
-# 7.3 mm to the underline and crosses nothing.  The block's right end,
-# ~397.3 mm, stands 21.8 mm inside the border, under the isometric's caption
-# (y 170.5 mm) by 17.8 mm.
+# Leader jogs 5.9 mm right of the dimension line (4.9 mm past witness ends) with
+# text centered on hole mid-depth, well inside the right border and below the iso caption.
 DEPTH_LEADER_RUN = 0.0059
 PIN_DEPTH_LINE_X = SECTION_CENTER[0] + (BLK_HALF_X + 12.0) * SHEET_SCALE[0] / 1000.0
 _PIN_DEPTH_MID_Y = _section_y(BLK_TOP - PIN_HOLE_DEPTH / 2.0)
@@ -260,45 +231,24 @@ PIN_DEPTH_OFFSET_XY = (
 )
 # Datum A's tag on the front view's top edge, 8 mm right of centre (build()).
 DATUM_A_X = FRONT_CENTER[0] + 0.008
-# The bore frame references A|B, its vertical centre plane BASIC from datum
-# B's axis through the tap axis, so the tap axis stands BASIC .300 from B
-# (blind machinist review, 2026-10-10: the implied
-# centre left the tap and bore with no explicit horizontal location).  It is
-# dimensioned in section A-A, the one view that cuts the tap, the bore and
-# B's hole together, between two owned axes: the tap's, run on down through
-# the bore's centre so one axis carries both, and B's.  Each starts
-# SECTION_AXIS_OVERRUN_MM above the top seat and ends SECTION_AXIS_TAIL_MM
-# past its feature (the bore's bottom, the hole's drill-point tip), inside
-# the block.
+# Bore frame references A|B with its vertical center plane BASIC .300 from datum
+# B through the tap axis, dimensioned in section A-A between owned tap/bore and
+# dowel axes. Each axis extends SECTION_AXIS_OVERRUN_MM above the top seat and
+# SECTION_AXIS_TAIL_MM past its feature inside the block.
 SECTION_AXIS_OVERRUN_MM = 2.0
 SECTION_AXIS_TAIL_MM = 1.0
-# The dimension line stands 8 mm over the cut top seat, in the open band
-# under the isometric's caption.  Its boxed value (~14 mm) all but fills the
-# 15.3 mm between the axes, so it parks on a leader right of B's axis
-# (draw_fr_top_frame's F-F station precedent: text past the arrows
-# otherwise rides the dimension line), over the depth's top witness line.
+# Dimension line sits 8 mm above the cut top seat below the iso caption; the
+# boxed BASIC value (~14 mm) nearly fills the 15.3 mm span, so it offsets onto a
+# leader right of B's axis above the depth witness line.
 TAP_STATION_TEXT_XY = (_section_x(PIN_HOLE_X / 2.0), _section_y(BLK_TOP) + 0.008)
 TAP_STATION_OFFSET_XY = (_section_x(PIN_HOLE_X) + 0.012, TAP_STATION_TEXT_XY[1])
 RIGHT_KEEP: dict[str, tuple[float, float]] = {}
 TOP_HALF_Z = SUPPORT_Z_THICK / 2.0 * SHEET_SCALE[0] / 1000.0
-# Datum B's Ø and its three callout lines park in the open band right of
-# and below the top view (drawing-guidelines.md rule 14 (keep text off the
-# part): callout text outside the silhouette, no text on a line).
-# SolidWorks hangs the block left of its text position by half the widest
-# line plus the shoulder's overhang, centres the rows on that position and
-# runs the shoulder under the last line; its leader leaves the shoulder's
-# near end radially for the hole's centre (farm run 20261014T010316127Z: a
-# shoulder at (146.4, 222.2) mm landed the arrow at -38.6 deg).  The dda9a33a8
-# render measured a 5-row label at 84.5 mm wide, its shoulder 1.6 mm past it
-# and 12.86 mm under the text position; each row fewer stands a half row
-# (~2.1 mm) less.  The widest row was "REAM ↧ (.37) FLAT BOTTOM", 24
-# characters at ~2.52 mm (60 mm); with B drilled #30 (owner ruling
-# 2026-11-24, fit audit OQ19) the label is three rows, the Ø and "#30 DRILL
-# ↧ (.37)" over "MHA-SM-VN-53 DOWEL", 18 characters (45 mm), its shoulder
-# ~8.6 mm under the text position.  The shoulder starts 22 mm under the hole
-# row, so the leader rises at ~-58 deg into the hole across the front-face
-# edge inside the block (x 139.1 mm), under the B row's 7.0 and its witness
-# line.
+# Datum B's diameter and 3-row callout (#30 drill per owner ruling 2026-11-24,
+# fit audit OQ19: Ø, "#30 DRILL ↧ (.37)", "MHA-SM-VN-53 DOWEL", ~45 mm wide) sit
+# below-right of the top view. SolidWorks centers rows on the anchor with the
+# shoulder ~8.6 mm below; starting the shoulder 22 mm below the hole row routes
+# the leader at ~-58 deg into the hole clear of the front-face dimension.
 PIN_CALLOUT_HALF_WIDTH = 0.0227
 PIN_CALLOUT_SHOULDER_OVERHANG = 0.0016
 PIN_CALLOUT_SHOULDER_DROP = 0.0086
@@ -334,19 +284,11 @@ TOP_KEEP = {
     ),
     "HoleRowFace": ROW_FACE_TEXT_XY,
 }
-# The knife bore is reamed (Ra 63 µin, +.0015/0 band): the process is stated
-# (blind machinist review, 2026-10-09: a bare THRU left drill or ream open),
-# and the band's mate and fit under it (rule 4): the summing lever's hex
-# trunnion, whose top ridge rocks on the bore's crown.  The mate's number is
-# drawing text only, read here, not in sm_knife_mount_spec: the spec is in
-# MHA-FR-02's and the frame assembly's import closure, which must not key on
-# the lever's registry row.  Datum B's slip hole is a #30 drill (owner
-# ruling 2026-11-24, fit audit OQ19: no reamer, the title block's DRILLED
-# HOLES row accepts it), named with the MHA-SM-VN-53 dowel it takes, the
-# Q20 precedent's "#30 DRILL THRU / MHA-PN-04 PIVOT" (draw_pn_pen_v_block);
-# its depth prints as REF, which the section's floor depth controls (rule
-# 26: a depth is never deferred to a view).  These rows are drawing text,
-# so the frame's import closure keeps its key.
+# Knife bore is reamed (Ra 63 µin, +.0015/0) for a running fit on the summing
+# lever trunnion; LEVER_NUMBER is read here (not in sm_knife_mount_spec) so the
+# frame's import closure does not key on the lever's registry row. Datum B is
+# drilled #30 for MHA-SM-VN-53 (owner ruling 2026-11-24, fit audit OQ19, DRILLED
+# HOLES row), with depth printed as REF here and controlled in section A-A.
 LEVER_NUMBER = str(_config.parts("sm-summing-lever")["number"])
 # The bore is reamed to size in the supplied 28-32 HRC condition (Owner
 # ruling 2026-11-10 (Pedro), #2334 option B1): the .4990 chucking reamer
@@ -364,19 +306,10 @@ DIMENSION_CALLOUTS = {
 _GTOL_ROW = 0.007
 DATUM_TAG_BOX = 0.007
 DATUM_TAG_STEM = 0.004
-# Datum B's hole carries ⊥Ø0.015 to A (owner ruling 2026-10-27, #2016), and
-# datum B's symbol hangs under that frame (ASME Y14.5: the datum feature
-# symbol on the feature's frame).  The frame stands in the band between the
-# top and front views, right of the tap frame's leader and under the Ø
-# callout's shoulder (y 198.36 mm from x 151.74): ⊥ 8.4 + Ø0.015 ~18.7 +
-# A 6.3, ~33.4 mm wide.  Its leader leaves a 6.35 shoulder off the frame's
-# left end and lands on B's lower-left rim PIN_FRAME_RIM_DEG round from the
-# view's +X, wholly left of the frame (so SolidWorks leaves the left end),
-# ~2.5 mm left of B's vertical centre line (the centre mark's arm and the
-# 14.40's witness line, x 130.26 mm) and ~4 mm round the rim from the Ø's
-# arrow (131.9, 232.2 mm).  B's symbol hangs under the frame's middle on a
-# stem 1 mm shorter than the default, its box (178..185 mm) left of the bore
-# frame (x from 150.0, top 173.62 mm).
+# Datum B carries ⊥Ø0.015|A (owner ruling 2026-10-27, #2016) with datum B's tag
+# hanging below the frame's center on a shortened stem. The frame sits between
+# the top and front views, right of the tap frame leader and below B's Ø shoulder,
+# with its leader landing on B's lower-left rim at PIN_FRAME_RIM_DEG.
 PIN_FRAME_XY = (0.1295, 0.195)
 PIN_FRAME_SIZE = (0.0334, _GTOL_ROW)
 PIN_FRAME_RIM_DEG = -140.0
@@ -385,53 +318,20 @@ PIN_DATUM_B_XY = (
     PIN_FRAME_XY[0] + PIN_FRAME_SIZE[0] / 2.0,
     PIN_FRAME_XY[1] - PIN_FRAME_SIZE[1] - PIN_DATUM_B_STEM - DATUM_TAG_BOX,
 )
-# The #10-24 tap is stated once, on its Hole Wizard callout in the top view
-# (fr-top-frame's KEEPER TAP precedent), not in a note.  Its drill row names
-# the pilot by its drill, ``#25 DRILL`` (sm_knife_mount_spec.TAP_DRILL_CALLOUT),
-# written in the native size token's place once the Hole Wizard's own drill
-# Ø reads back as the #25's 3.797 (_prove_tap_drill): blind machinist review
-# R4 read a three-place Ø3.797 as a precision no drill holds.  The named
-# drill takes the title block's DRILLED HOLES row
-# (sm_knife_mount_spec.STUD_TAP_DIA_BAND, indexed, not printed), and the
-# thread its UNC with no class, the title block's thread row's 2B
-# (drawing-guidelines.md rule 2 (the title block is the general
-# specification)).  The full thread prints .375 bare, taking the title
-# block's three-place .XXX +/-.005 (sm_knife_mount_spec.STUD_TAP_THREAD_DEPTH_BAND),
-# and the drill depth .438 with an explicit +/-.002, the
-# band the crown web and the tap's runout leave between them
-# (sm_knife_mount_spec.STUD_TAP_DRILL_DEPTH_BAND).  The drill row also
-# dimensions the drill's point -- SolidWorks' drill-angle variable after the
-# drill depth, ``X 118°`` -- so the title block's angular band governs the
-# point the crown web charges (sm_knife_mount_spec.STUD_TAP_POINT_ANGLE_MIN_DEG).
-# Three printed rows: the drill row, the thread, and under it the reason the
-# thread's band is there, naming the bolt
-# (sm_knife_mount_spec.TAP_CALLOUT_REASON, in the below definition; no tap
-# tool is named, rule 7); both bands are symmetric,
-# printed inline, so none stacks a row of its own.  Farm build
-# 20261013T225639.450330Z (c673e62ee) printed five, the pilot's stacked
-# +0.10 and the mate each a row of its own (tall-block), at anchor (58.6,
-# 209.0) mm: block x 20.0..97.1 (77.1 wide, the drill row the widest), top
-# 217.4 (the +0.10 row 213.8..217.4), and RD4's (the 7.0's) outside tail
-# (77.6, 221.0)->(77.6, 214.7) ran through that top row (text-on-line).  The
-# four rows stand inside that envelope whichever way SolidWorks restacks
-# them, so the block moved down by 6.0 mm: the top stays at or under 211.4,
-# 3.3 mm under the tail's end (arrow-near-text gates under
-# ARROW_TEXT_CLEARANCE_M, 2 mm).  The reason
-# row, 16.13 em of Century Gothic, prints ~78 mm at the 4.83 mm an em the
-# drill row's 15.97 em and 77.1 mm give: the widest row, inside the 88 mm the
-# half width allows, its left end ~19.6 mm, 6.9 mm inside the 12.7 mm inner
-# border (drawing-guidelines.md rule 13 (stay inside the border)), its right
-# end, where the leader leaves, ~97.6.
+# #10-24 tap is stated once via its top-view Hole Wizard callout (3 rows):
+# - Drill row: "#25 DRILL" replaces the native size token after verifying 3.797 mm
+#   readback (DRILLED HOLES row), with drill depth .438 +/-.002 and drill-point
+#   angle "X 118°" (SolidWorks drill-angle variable, title-block angular band).
+# - Thread row: 10-24 UNC (class 2B owned by title block) to .375 (title-block
+#   .XXX +/-.005, no explicit band).
+# - Below row: TAP_CALLOUT_REASON naming the bolt (symmetric bands print inline).
+# Positioned inside the inner border (~78 mm max width) with top clear of RD4's tail.
 TAP_CALLOUT_HALF_WIDTH = 0.044
 TAP_CALLOUT_TOP_REACH = 0.0084
-# T+H3 (2026-10-24): 20 mm lower again, over the lowered front view's top
-# edge (it cleared the former datum-C tag, bottom ~196 mm).
+# T+H3 (2026-10-24): lowered over the front view's top edge.
 TAP_CALLOUT_XY = (_sheet_x(-BLK_HALF_X) - 0.031, TOP_CENTER[1] - TOP_HALF_Z - 0.038)
-# Each native length the callout prints and its own band, (upper, lower) mm,
-# or None where the title block's .XXX row is the band: the full thread's
-# +/-.005 is that row, so it prints none of its own (rule 2; machinist review
-# round 3, farm run 20261107T121714736Z: ".375±.005" restated the title
-# block).  The drill depth keeps its symmetric +/-.002.
+# Native callout lengths and explicit (upper, lower) mm bands; None defers to
+# the title block's .XXX +/-.005 row (full thread), while drill depth keeps +/-.002.
 TAP_CALLOUT_BANDS: dict[str, tuple[float, tuple[float, float] | None]] = {
     "hw-threaddepth": (STUD_TAP_THREAD_DEPTH, None),
     "hw-tapdrldepth": (
@@ -483,45 +383,23 @@ TAP_POINT_ANGLE_VARIABLE = "hw-drlang"
 TAP_POINT_ANGLE_TOKEN = f"<{TAP_POINT_ANGLE_VARIABLE}>"
 _CALLOUT_ANGLE_VARIABLE = 2  # swCalloutVariableType_e.swCalloutVariableType_Angle
 _DRILL_ANGLE_VARIABLE = 16  # swCalloutVariable_e.swCalloutVariable_Drill_Angle
-# The tap's position frame, ⌖Ø.005|A|B|C▷ (Owner ruling 2026-11-10 (Pedro),
-# #2334, S1: cut on the part, clocked by the bore, datum C), stands in the
-# open band between the top view's bottom edge (y ~221 mm) and the
-# callout's top row (y ~194 mm), left of the callout's leader: its top
-# 7 mm under the view, its left end 38 mm in.  The two leaders land on the
-# tap's two lower rims: the frame's, leaving its right end, on the
-# lower-left, the callout's on the lower-right, so the frame's leader stays
-# left of the callout's all the way up (crossed rims would cross them, the
-# leader-crosses-leader of farm run 20261009T164113078Z).
+# Tap position frame ⌖Ø.005|A|B|C▷ (owner ruling 2026-11-10, #2334 S1) sits
+# between the top view and the tap callout, left of the callout leader. Frame
+# leader lands on the tap's lower-left rim and callout leader on lower-right so
+# leaders never cross.
 TAP_FRAME_XY = (0.038, 0.214)
 TAP_FRAME_RIM_SIDE = -1.0
 TAP_CALLOUT_RIM_SIDE = 1.0
-# The bore's frames (Owner ruling 2026-11-08 (Pedro), #2144 item 11.3):
-# ⌖Ø.008|A|B and ∥.002|A -- two frames, each with its own leader to the
-# bore's crown, because a stacked lower frame takes its upper's Ø
-# (_drawing_gdt.add_feature_control_frame) and an axis held parallel to a
-# datum plane takes a two-plane zone, not a Ø.  The ⌖ frame stands above
-# the block's upper-right corner, right of the datum-A tag, where the former
-# two-row composite frame stood (farm run 20261027T154115830Z: x
-# 150.0..191.6 mm, y 166.6..173.6, its leader off the left end at y 170.1).
-# The ∥ frame cannot share that side: one row under it at the same x its
-# leader ran flatter, 36.7 mm over the part, 11.5 mm past the crown's 25.2
-# mm approach (integration farm run 20261109T062834910Z, leader-over-part,
-# limit 10); 9 mm left, its 6.4 mm leader shoulder crossed the ⌖ leader
-# (farm run 20261109T082115744Z, leader-crosses-leader).  So it stands
-# mirrored, left of the datum-A tag (x 118..126.5), one row under the ⌖ frame:
-# its left edge at x 78, its right end (about x 106..109) and shoulder stop
-# short of the tag's stem, and its leader drops almost plumb to the crown
-# (about 29 mm over the part, a 4 mm detour).  Its bottom, y 159.6, stands
-# 9.6 mm over the ream note (top y 150, right end x 84) and its top, y
-# 166.6, 5 mm under the tap callout's last row (bottom about y 172).
+# Bore GD&T frames (owner ruling 2026-11-08, #2144 item 11.3): ⌖Ø.008|A|B and
+# ∥.002|A use separate leaders to the bore crown because a stacked lower frame
+# inherits the upper frame's Ø symbol (parallelism to a plane uses a two-plane
+# zone). The ⌖ frame sits upper-right of the datum-A tag; the ∥ frame sits one
+# row lower on the left side of the tag so its leader drops nearly plumb to the
+# crown without crossing the ⌖ leader or running flat across the part.
 BORE_FRAME_XY = (FRONT_CENTER[0] + 0.035, _front_y(BLK_TOP) + 0.019)
-# The ⌖ frame is 34.6 mm wide: a tag on it is held to its mid-width, and
-# farm build 20261110T203215.766406Z printed datum C's letter at x 165.57
-# mm, its mid-width 167.3 (the letter 1.73 left of the box's middle).
-# Datum C (Owner ruling 2026-11-10 (Pedro), #2334: the bore clocks the
-# tap's frame) hangs under its middle on datum B's shortened stem, its box
-# (about y 157..164 mm) over the block's corner-to-.824 witness (y 155) and
-# right of the .824 BASIC's witness end (x ~155).
+# Datum C (owner ruling 2026-11-10, #2334: bore clocks the tap frame) hangs from
+# the middle of the 34.6 mm ⌖ frame on a shortened stem, clear of the .824 BASIC
+# witness below.
 BORE_FRAME_SIZE = (0.0346, _GTOL_ROW)
 BORE_DATUM_C_XY = (
     BORE_FRAME_XY[0] + BORE_FRAME_SIZE[0] / 2.0,
@@ -539,10 +417,8 @@ RIGHT_HALF_Y = (BLK_TOP - BLK_BOT) / 2.0 * SHEET_SCALE[0] / 1000.0
 # symbol a short leader up and right of it.
 TOP_SEAT_FINISH_EDGE_XY = (RIGHT_CENTER[0] - 0.006, RIGHT_CENTER[1] + RIGHT_HALF_Y)
 TOP_SEAT_FINISH_XY = (RIGHT_CENTER[0] + 0.004, RIGHT_CENTER[1] + RIGHT_HALF_Y + 0.010)
-# The bore's Ra 1.6 lands on the rim 30 deg below the centre line: at 0 deg
-# its leader left the rim on the 20.616's centre-height witness line and
-# crossed it 0.6 mm out (layout audit leader-crosses-line, run
-# 20261010T022724164Z).
+# Bore Ra 1.6 lands 30 deg below the horizontal centerline so its leader clears
+# the center-height witness line.
 BORE_FINISH_RIM_DEG = -30.0
 BORE_FINISH_RIM_XY = (
     FRONT_CENTER[0]
@@ -551,19 +427,12 @@ BORE_FINISH_RIM_XY = (
     + R_BORE * math.sin(math.radians(BORE_FINISH_RIM_DEG)) * SHEET_SCALE[0] / 1000.0,
 )
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, beside the constants of the
-# code that prints it, in the part frame (build_sm_knife_mount: the origin on
-# the knife-edge contact ridge, the bore's crown line; +Y up to the top seat,
-# datum A, at BLK_TOP and down to the bottom at BLK_BOT; X across the block,
-# +-BLK_HALF_X, datum B on the +X side; the block a mid-plane extrude along Z,
-# the front face at +SUPPORT_Z_THICK / 2, which B's row runs from). The knife
-# bore runs along Z; datum B's slip hole and the #10-24 tap run down -Y from
-# the top seat. A band is the title block's row for the places the sheet
-# prints (DRAWING_PRECISION_BY_NAME, DRAWING_REFERENCE_PRECISION) on the
-# printed nominal, or the part's explicit band. The GD&T frames bind as
-# their zone and datums, their BASIC locations as numbers. The declarations
-# print nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (origin on knife-edge contact ridge at bore crown; +Y up to top
+# seat datum A at BLK_TOP, down to BLK_BOT; X across +-BLK_HALF_X with datum B
+# on +X; mid-plane Z extrude with front face at +SUPPORT_Z_THICK / 2). Bore runs
+# along Z; datum B slip hole and #10-24 tap run -Y from top seat. Bands follow
+# printed precision or explicit part bands; GD&T frames bind zone/datums and BASICs.
 _P = DRAWING_PRECISION_BY_NAME
 _REF = DRAWING_REFERENCE_PRECISION
 _SELF = "draw_sm_knife_mount"
@@ -1192,13 +1061,9 @@ def _prove_tap_point(raw: Any) -> None:
         )
 
 
-# Section A-A cuts the tap on its axis: SolidWorks' cosmetic-thread
-# annotation printed its major Ø there dashed, as a hidden thread (blind
-# machinist review, 2026-10-09).  It moves onto a visible thin continuous
-# layer, the section's own thread line.  The front and right views are
-# drawn hidden-lines-removed, which does not touch the annotation (the
-# draw_fr_top_frame._hide_cosmetic_threads measurement), so their threads,
-# hidden in both, move onto an invisible layer.
+# Move section A-A's cosmetic thread to a visible thin continuous layer (by
+# default SolidWorks draws it dashed like a hidden thread). Because HLR does not
+# hide cosmetic-thread annotations, move front/right threads to a hidden layer.
 SECTION_THREAD_LAYER = "TAP-THREAD-SECTION"
 HIDDEN_THREAD_LAYER = "TAP-THREAD-HIDDEN"
 _COSMETIC_THREAD_ANNOTATION = 1  # swAnnotationType_e.swCosmeticThread
@@ -1338,11 +1203,8 @@ def build(adapter: Any) -> dict[str, str]:
     )
     _look_section_along_minus_z(adapter, section)
     set_hidden_lines_removed(adapter, section)
-    # Every view is drawn hidden-lines-removed (2026-10-10 ruling): the top
-    # view's dashed cross-bore restated the front view's bore, and the front
-    # view's dashed tap and dowel holes restated their callouts and section
-    # A-A, which cuts both on their axes (machinist reviews r3/r4); the right
-    # view's dashed tap, dowel and bore restated all three (2026-10-09).
+    # All views use HLR (2026-10-10 ruling): hidden lines in top, front, and
+    # right would only duplicate the front bore, tap callout, and section A-A.
     for view in (iso, right, front, top):
         set_hidden_lines_removed(adapter, view)
 
@@ -1382,8 +1244,7 @@ def build(adapter: Any) -> dict[str, str]:
     # the import kept them.
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
     set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS)
-    # The depth's value and two rows park on a jog right of its witness
-    # lines' ends (PIN_DEPTH_OFFSET_XY).
+    # Offset depth value and callout onto a jogged leader right of its witnesses.
     offset_dimension_text(adapter, annotations, {"PinHoleDepth": PIN_DEPTH_OFFSET_XY})
     if not _layer_cosmetic_threads(
         adapter,
@@ -1401,13 +1262,9 @@ def build(adapter: Any) -> dict[str, str]:
             visible=False,
             label=f"{view_label} view hidden tap thread",
         )
-    # SolidWorks pins its own raw "#10-24 Tapped Hole" note to a view that
-    # imports from the tapped part (the dda9a33a8 render put it on the top
-    # view, through the dowel callout).  The tap is stated once, on its hole
-    # callout below (drawing-guidelines.md rule 7 (notes: few, flagged, never a method)), so every such note goes.  Which views receive
-    # one is SolidWorks' choice (draw_fr_top_frame._auto_tapped_hole_notes),
-    # so the count is logged, not gated; finalize_drawing then proves none is
-    # left.
+    # Remove any auto-added "#10-24 Tapped Hole" notes (tap is stated once on its
+    # hole callout). Log count since SolidWorks picks which views get one;
+    # finalize_drawing verifies none remain.
     removed_tap_notes = remove_notes_matching(adapter, TAPPED_HOLE_NOTE)
     _telemetry.info(f"removed {removed_tap_notes} automatic tapped-hole note(s)")
     tap_rim = _tap_lower_rim(adapter, top, TAP_CALLOUT_RIM_SIDE)
@@ -1432,10 +1289,8 @@ def build(adapter: Any) -> dict[str, str]:
     if len(bore_dia) != 1:
         raise RuntimeError(f"expected one BoreDia dimension, found {len(bore_dia)}")
     set_near_side_diameter(bore_dia[0], "knife-bore diameter")
-    # The template centre-marks every hole as each view is placed (the top
-    # view's two holes and section A-A carry marks no call asked for), so an
-    # explicit AutoInsertCenterMarks2 on the front view printed the bore's
-    # mark twice (DetailItem346/352 at one point; #913).  Prove the one mark.
+    # Template auto-centermarks holes on view placement; adding another mark on
+    # front duplicates the bore center mark (#913). Verify exactly one exists.
     marks = (
         _early_bound(front, "IView").GetAnnotationsByType(_CENTER_MARK_ANNOTATION) or ()
     )
@@ -1454,11 +1309,9 @@ def build(adapter: Any) -> dict[str, str]:
     )
     _set_sheet_precision(depth, label="block-depth overall")
 
-    # Datum B (the round slip hole) on the block's outside faces (blind
-    # machinist review, 2026-10-09): across X, its axis from the +X side face,
-    # at general tolerance; across Z, the part's own HoleRowFace (TOP_KEEP).
-    # The side face is picked off the cutting line, the hole on its upper
-    # outer rim at 45 deg.
+    # Locate datum B from the +X side face (general tolerance) and front face
+    # (HoleRowFace in TOP_KEEP), picking the side face off the cutting line and
+    # the hole rim at 45 deg.
     pin_rim_mm = PIN_HOLE_DIA / 2.0 / math.sqrt(2.0)
     b_pick = max(
         (
@@ -1568,13 +1421,8 @@ def build(adapter: Any) -> dict[str, str]:
     )
     set_basic_dimension(adapter, station, label="dowel hole from tap axis")
 
-    # Datum A = the block top seat (clamped to the top-frame casting underside;
-    # carries the #10-24 knife-hanger-bolt tap and the MHA-SM-VN-53 slip
-    # hole), tagged DATUM_A_X right of the view's centre: on the centre,
-    # the tap frame's leader, climbing past at x ~114 mm from the lowered
-    # frame to the tap's rim, ran through its box (layout audit, farm run
-    # 20261027T030041319Z).  Ra 1.6 (MACHINED_UM) on the bore's working upper
-    # wall, tagged on the bore rim (a real circular edge).
+    # Datum A (top seat) tagged at DATUM_A_X right of view center so the tap
+    # frame leader clears its box; Ra 1.6 lands on the bore rim circular edge.
     add_datum_feature(
         adapter,
         front,
@@ -1583,12 +1431,9 @@ def build(adapter: Any) -> dict[str, str]:
         datum="A",
         label="block top seat",
     )
-    # Datum B = the round slip hole (owner ruling 2026-10-24, T+H3), its axis
-    # ⊥Ø0.015 to A (owner ruling 2026-10-27, #2016) on a frame whose leader
-    # lands on the hole's lower-left rim at PIN_FRAME_RIM_DEG, clear of the
-    # Ø's leader; B's symbol hangs on that frame (add_frame_datum_feature).
-    # No other edge stands within the pick there: the centre mark is an
-    # annotation, not an edge.
+    # Datum B slip hole (owner ruling 2026-10-24, T+H3): ⊥Ø0.015|A (owner ruling
+    # 2026-10-27, #2016) leadered to lower-left rim at PIN_FRAME_RIM_DEG, with
+    # datum B attached to the frame.
     b_frame_angle = math.radians(PIN_FRAME_RIM_DEG)
     pin_hole_r_mm = PIN_HOLE_DIA / 2.0
     b_frame_rim = min(
@@ -1627,12 +1472,9 @@ def build(adapter: Any) -> dict[str, str]:
         symbol_xy=PIN_DATUM_B_XY,
         label="datum B slip hole",
     )
-    # The bore (Owner ruling 2026-11-08 (Pedro), #2144 item 11.3): ⌖Ø.008|A|B
-    # locates it and a separate ∥.002|A under it holds its axis parallel to
-    # the top seat; its yaw about B is set at MHA-SM-00 by the gauge bar, not
-    # by this part.  Its centre is BASIC under A; across, BASIC .300 from
-    # B's axis.  Its frame carries datum C, which clocks the tap's frame
-    # (Owner ruling 2026-11-10 (Pedro), #2334, S1).
+    # Bore frames (owner ruling 2026-11-08, #2144 item 11.3): ⌖Ø.008|A|B and a
+    # separate ∥.002|A below it (yaw about B is set at assembly by the gauge bar).
+    # Bore frame carries datum C clocking the tap (owner ruling 2026-11-10, #2334 S1).
     bore_crown = (FRONT_CENTER[0], _front_y(BORE_CY) + R_BORE * SHEET_SCALE[0] / 1000.0)
     bore_frame = add_feature_control_frame(
         adapter,
@@ -1708,10 +1550,8 @@ def build(adapter: Any) -> dict[str, str]:
         # is the dimension height, and Ra 1.6 printed twice the sheet's notes.
         char_height=0.0025,
     )
-    # The top seat, datum A (machinist review r3, 2026-10-10: the dowelled
-    # seat the screw clamps had no finish).  Tagged on the right view's top
-    # edge, the open band over that bare view, clear of the front view's
-    # datum-A tag and the bore and tap frames.
+    # Datum A top-seat finish tagged on the right view's top edge, clear of
+    # front-view datum and GD&T frames.
     add_surface_finish(
         adapter,
         right,

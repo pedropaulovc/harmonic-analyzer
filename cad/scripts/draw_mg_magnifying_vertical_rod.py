@@ -92,18 +92,11 @@ from _printed_limits import limits
 import mg_rod_clamp_joint as joint
 from mg_magnifying_vertical_rod_geom import ROD_DIA_BAND
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame
-# (mg_magnifying_vertical_rod_geom: axis +X, the thread tip at x = 0, the
-# #4-40 end and its relief to the shoulder at SHOULDER_X, the as-bought body
-# to the hemisphere's tip at ROD_LENGTH). The datum end is the thread tip;
-# the shoulder, the seat both printed lengths baseline from, is stationed
-# from the dome's tip (the body length) and the thread length runs from it
-# to the tip. The body is the 1/4 bar as bought (its Ø1/4 REF, the
-# supplier's limits: ROD_DIA_BAND); the thread blank carries the #4-40
-# UNC-2A major limits (mg_rod_clamp_joint.THREAD_MAJOR_2A); the relief prints
-# its Ø as the single limit .072 MAX and its two roots R.008 MAX. The
-# declarations print nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (axis +X, thread tip at x = 0 datum end, shoulder seat at
+# SHOULDER_X, dome tip at ROD_LENGTH). Body is as-bought 1/4 bar REF
+# (ROD_DIA_BAND); thread blank uses #4-40 UNC-2A major limits; relief uses
+# .072 MAX and 2X R.008 MAX.
 _P = DRAWING_PRECISION["RodProfile"]
 _GEOM = "mg_magnifying_vertical_rod_geom"
 _JOINT = "mg_rod_clamp_joint"
@@ -163,7 +156,7 @@ requirement(
         "length_from": ("datum_end", ((_GEOM, "ROD_LENGTH"),)),
         "radius": (limits(DOME_R, _P["DomeR"], unit=UNIT), ((_GEOM, "DOME_R"), "UNIT")),
         "radius_nominal": (DOME_R, ((_GEOM, "DOME_R"),)),
-        # The sheet's TANGENT HEMISPHERE: the dome stands its radius high.
+        # TANGENT HEMISPHERE: the dome height equals its radius.
         "height_ref": (DOME_R, ((_GEOM, "DOME_R"),)),
     },
     precision={"radius": _P["DomeR"]},
@@ -232,8 +225,7 @@ requirement(
             [RELIEF_START_X, SHOULDER_X],
             ((_GEOM, "RELIEF_START_X"), (_GEOM, "SHOULDER_X")),
         ),
-        # "Ø.072 MAX": swTolMAX prints the model value, so the model IS the
-        # limit and any smaller relief is accepted.
+        # "Ø.072 MAX": swTolMAX prints the model value as the upper limit.
         "dia_max": (
             RELIEF_DIA,
             ((_JOINT, "RELIEF_DIA"), (_JOINT, "RELIEF_DIA_TOL_TYPE")),
@@ -295,11 +287,9 @@ DOME_TIP_X = _sheet_x(ROD_LENGTH)
 DOME_R_TEXT_DX = 0.032
 DOME_R_TEXT_HALF_WIDTH = 0.0225
 
-# Side view (drawing-guidelines.md rule 11, turned parts read like the lathe):
-# the body length baselines from the shoulder, its origin circle on the
-# shoulder's extension line, on the row under the rod; the overall reference
-# runs outermost under it, left of the body length's text and clear of the
-# title block (top 0.066 right of 0.216).
+# Side view: body length baselines from the shoulder (origin circle on its
+# extension line) below the rod; overall REF runs outermost under it, clear of
+# the title block (top 0.066, right of 0.216).
 SIDE_KEEP = {
     "BodyLength": ((SHOULDER_SHEET_X + DOME_TIP_X) / 2.0, SIDE_CENTER[1] - 0.012),
     "OverallLength": (_sheet_x(0.25 * ROD_LENGTH), SIDE_CENTER[1] - 0.027),
@@ -307,11 +297,8 @@ SIDE_KEEP = {
     # rod, clear of detail A's rows and of the body length's text; the
     # as-bought rod's supplier REF fraction, its stock band below it.
     "RodDia": (_sheet_x(0.75 * ROD_LENGTH), SIDE_CENTER[1] + 0.020),
-    # Right of the dome's end, the whole "R.13 / TANGENT HEMISPHERE" block
-    # right of the tip: the leader from its near end runs down-left onto the
-    # hemisphere's own upper-right quarter. Centred 12 mm right of the tip,
-    # the block's left end stood left of the dome centre and the arrow fell
-    # on an arc extension past the top tangent line (final2 review).
+    # Right of the dome tip so the entire "R.13 / TANGENT HEMISPHERE" block
+    # stays right of the dome centre and the leader lands on the upper-right arc.
     "DomeR": (DOME_TIP_X + DOME_R_TEXT_DX, SIDE_CENTER[1] + 0.014),
 }
 
@@ -351,23 +338,16 @@ def _detail_xy(x_mm: float, y_mm: float) -> tuple[float, float]:
 _DETAIL_TOP = DETAIL_CENTER[1] + DETAIL_CROP_RADIUS
 _DETAIL_BOTTOM = DETAIL_CENTER[1] - DETAIL_CROP_RADIUS
 DETAIL_SHOULDER_X = _detail_xy(SHOULDER_X, 0.0)[0]
-# The radius lands on its first pick's edge (build_mg_magnifying_vertical_rod)
-# under the axis, as the filing stud's did: the shoulder's lower root, its
-# arc the up-right quarter round this centre (model mm; sheet 0.1484, 0.1920).
-# Its text stands opposite that quarter, so the arrow lands on the root
-# circle's down-left side, on the arc's extension (farm r4, 0676a2115: tip
-# (0.14757, 0.19063), R 1.6 mm off the centre).
+# Lower shoulder relief root (model mm; sheet 0.1484, 0.1920): its arc is the
+# up-right quadrant around this centre, so placing text opposite puts the arrow
+# on the down-left extension of the root circle.
 RELIEF_ROOT_CENTRE_MM = (
     SHOULDER_X - RELIEF_ROOT_R,
     -(RELIEF_DIA / 2.0 + RELIEF_ROOT_R),
 )
-# SolidWorks may instead land the inserted radius on the mirror-image upper
-# root (farm 20261031T211631726Z, 8fda8c86e: tip (0.14784, 0.20841), on the
-# upper root's circle). Its arc is the down-right quarter; text under the
-# thread would run the leader across the relief, so UPPER_ROOT_KEEP stands it
-# over the body, just right of the shoulder: the leader drops near-vertical
-# to the circle's top, ~2.4 mm left of the shoulder's top corner and ~5 mm
-# right of the Ø's line, crossing nothing.
+# SolidWorks may alternatively attach ReliefRootR to the mirror-image upper
+# root (down-right quadrant). UPPER_ROOT_KEEP places its text above the body
+# right of the shoulder so the leader drops cleanly without crossing the relief.
 UPPER_RELIEF_ROOT_CENTRE_MM = (RELIEF_ROOT_CENTRE_MM[0], -RELIEF_ROOT_CENTRE_MM[1])
 ROOT_TIP_TOL_M = 0.0002
 DETAIL_KEEP = {
@@ -381,11 +361,8 @@ DETAIL_KEEP = {
     "ReliefWidth": (DETAIL_SHOULDER_X + 0.013, _DETAIL_BOTTOM - 0.003),
     # The next row down: the thread end from the shoulder to the tip.
     "ThreadLength": (_detail_xy(SHOULDER_X / 2.0, 0.0)[0], _DETAIL_BOTTOM - 0.020),
-    # "2X / R.008 MAX" under the thread, opposite its arc: x ~0.108-0.128,
-    # 22 mm under the thread's silhouette and ~7 mm over the thread length's
-    # text. Its leader rises up-right at ~51 deg through the root centre
-    # to the arc, crossing only the relief width's thread-end extension line
-    # (y ~0.179) and passing ~3.5 mm under the Ø's lower arrow stub.
+    # "2X / R.008 MAX" under the thread, opposite the lower root arc (~7 mm
+    # above ThreadLength), leader rising at ~51 deg clear of ReliefDia's arrow.
     "ReliefRootR": (DETAIL_SHOULDER_X - 0.032, _DETAIL_BOTTOM + 0.003),
 }
 # Upper root: "2X / R.008 MAX" (x ~0.146-0.168) 9 mm over the body's top
@@ -397,11 +374,11 @@ UPPER_ROOT_KEEP = {
         _detail_xy(SHOULDER_X, ROD_DIA / 2.0)[1] + 0.009,
     ),
 }
-# The thread callout's leader lands on the major-diameter silhouette mid-
-# thread; the note stands up and left of the crop.
+# Thread callout leader lands mid-thread on the major-diameter silhouette;
+# note sits up-left of the crop.
 THREAD_PICK = _detail_xy((TIP_CHAMFER + RELIEF_START_X) / 2.0, THREAD_MAJOR / 2.0)
 THREAD_NOTE_XY = (0.030, DETAIL_CENTER[1] + 0.036)
-# The mate is named once, here (rule 4); the lengths carry their values only.
+# Mate named once here; the length dimensions carry values only.
 THREAD_NOTE_TEXT = f"{THREAD_CALLOUT}\nMATES MHA-MG-02 CLAMP\nTIP 45° CHAMFER TO MINOR Ø"
 # Under detail A's lower-left, left of the thread length's tip extension
 # line (sheet x 0.090), so the label reads with its view.
@@ -414,10 +391,9 @@ DRAWING_PRECISION_BY_NAME = {
     for names in DRAWING_PRECISION.values()
     for name, places in names.items()
 }
-# Each length carries its value only (rule 7): its origin circle on the
-# shoulder's extension line shows the face it reads from.
+# Lengths carry values only; origin circles on the shoulder mark their datum.
 DIMENSION_CALLOUTS = {"DomeR": "TANGENT HEMISPHERE"}
-# The roots' count stands above their one radius.
+# 2X count sits above the root radius.
 DIMENSION_CALLOUTS_ABOVE = {"ReliefRootR": RELIEF_ROOTS_CALLOUT}
 # ASME Y14.5 dimension origin (swArrowStyle_e): both lengths read from the
 # shoulder, the seating face that plumbs the rod.
@@ -871,9 +847,8 @@ def build(adapter: Any) -> dict[str, str]:
     for view in (side, iso):
         set_hidden_lines_removed(adapter, view)
 
-    # Detail A is placed and dimensioned FIRST: its three dimensions live in
-    # RodProfile with the side view's, and a dimension already on the sheet
-    # is never imported again, so the side view's import skips them.
+    # Place and dimension detail A first: its dimensions share RodProfile with
+    # the side view, and SolidWorks skips dimensions already imported on a sheet.
     detail = _placed_detail_view(adapter)
     set_hidden_lines_removed(adapter, detail)
     detail_annotations = _dimension_then_crop_detail(adapter, detail)

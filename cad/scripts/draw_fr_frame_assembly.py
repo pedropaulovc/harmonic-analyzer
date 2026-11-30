@@ -165,8 +165,7 @@ INSET_PLACES = 2
 # centre line (z 0). The first station whose ray meets an edge chooses it; the
 # dimension's pick points project from the first station.
 NAMEPLATE_INSET_PICK_Z_M = (0.025, 0.020, 0.030, 0.015, 0.035)
-# How far (model mm) the chosen edge's ends may read from the target machine
-# x. r6 (run 20261015T051440407Z) dimensioned a line 1.334 mm off its target.
+# Max distance (model mm) allowed between the picked edge's ends and target x.
 NAMEPLATE_INSET_PICK_TOLERANCE_MM = 0.05
 # swSelectType_e.swSelEDGES
 _SW_SEL_EDGES = 1
@@ -192,34 +191,24 @@ if SPEC.layout is not SHEET_LAYOUTS[SHEET_NAMES[0]]:
     raise AssertionError("the frame package primary sheet must remain landscape")
 SHEET_SCALE = (1.0, 8.0)
 WORKING_FRONT_CENTER = (0.053763, 0.163612)
-# The two joint sections stand right of the 1:8 view's height dimensions,
-# which stand right of the A/B cutting-plane arrows and letters. Those letters
-# reach CUTTING_LETTER_REACH_M past the view's flange edge: on the r4 render
-# (run 20261015T235155114Z) they ended at 92.9 mm against the flange's
-# 82.3 mm, and the (41.134) line at 92.0 mm struck the right-hand "B". Each
-# height line keeps HEIGHT_LINE_CLEARANCE_M from the letters, from its
-# neighbour and from section A-A's flange edge. Between the overall line and
-# A-A's flange edge there is VIEW_GAP_M or more, so the dimensions read as the
-# front view's (PR #1468 r6 review: at 2.4 mm the lines pressed against A-A).
-# Both sections move right for that gap, B-B's right edge 2.5 mm inside the
-# border and the two sections still over 6 mm apart.
+# Joint sections sit right of the 1:8 view's height dimensions, which sit
+# right of the A/B cutting letters (extending CUTTING_LETTER_REACH_M past the
+# flange). Height lines clear the letters and each other by
+# HEIGHT_LINE_CLEARANCE_M and keep at least VIEW_GAP_M from section A-A so
+# they read as belonging to the front view; B-B stays inside the right border.
 BASE_SECTION_CENTER = (0.181714, 0.1823453)
 TOP_SECTION_CENTER = (0.340290, 0.1815266)
 VIEW_GAP_M = 0.007
 CUTTING_LETTER_REACH_M = 0.0106
 HEIGHT_LINE_CLEARANCE_M = 0.002
-# The height dimensions' lines stand at their texts' x: the top cross-bore
+# The height dimensions' lines sit at their texts' x: the top cross-bore
 # axis innermost, the overall reference outside it.
 TOP_AXIS_HEIGHT_TEXT_XY = (0.0950, 0.254)
 OVERALL_HEIGHT_TEXT_XY = (0.0980, 0.244)
 JOINT_SECTION_SCALE = (1.0, 3.0)
 EXPLODED_ISO_CENTER = (0.140, 0.198)
-# 1:8, not 1:7: at 1:7 the balloon ring's apex (outline + 12 mm margin) sat at
-# y=328 mm, and a balloon near it (item 10 on af13c8ff8, item 6 on earlier runs)
-# printed 1.2-1.4 mm INTO the BOM table, whose bottom rule is at 331.6 mm. The
-# table already runs to 5 mm under the top border, so it cannot rise with any air
-# left, and the caption and title block sit 7 mm under the lowest balloons, so
-# the view cannot drop. 1:8 pulls the ring apex in by ~15 mm at both ends.
+# 1:8 scale gives the balloon ring ~15 mm extra clearance below the BOM table
+# (near the top border) and above the caption and title block.
 EXPLODED_ISO_SCALE = (1.0, 8.0)
 # Sheet 3 holds only the finished isometric: centred across the landscape
 # sheet (0.4318 m), its height unchanged (rule 15).
@@ -233,11 +222,8 @@ SHEET_SCALES = {
     SHEET_NAMES[1]: EXPLODED_ISO_SCALE,
     SHEET_NAMES[2]: ASSEMBLY_ISO_SCALE,
 }
-# Sheet 1's setting table (fr_frame_assembly_sheet: the values no model
-# dimension carries) sits under the working front view, left of the title
-# block. R5's lower cutting letters A end 82.8 mm above the sheet's bottom
-# edge, so the title's top stands 7.8 mm under them; the five columns run
-# about 191 mm from x 17 mm, clear of the title block's left edge (216 mm).
+# Sheet 1's setting table (fr_frame_assembly_sheet) sits under the working
+# front view's lower cutting letters and left of the title block (x=0.216).
 SETTING_TABLE_SHEET = SHEET_NAMES[SETTING_TABLE_SHEET_NUMBER - 1]
 SETTING_TABLE_XY = (0.017, 0.075)
 SETTING_TABLE_CLEARANCE_M = 0.003
@@ -304,13 +290,9 @@ class DeckDetail:
         )
 
 
-# At 1:8 the base deck's small hardware prints as specks and the support
-# stands behind a column (machinist review, run 20261103T090647187Z), so the
-# column between the BOM and the right border enlarges both deck clusters,
-# exploded and isolated. Each circle is centred on its cluster's exploded
-# mid-height and holds the projected box of the parts it enlarges: the
-# support's feet and its four lifted hold-down screws (the support's upper
-# frame runs off the circle), and the nameplate under its four lifted screws.
+# At 1:8 the base deck's small hardware is tiny and the support sits behind a
+# column, so the right-hand column enlarges both deck clusters (exploded and
+# isolated): support feet + hold-down screws, and nameplate + its four screws.
 DECK_DETAIL_X = 0.230
 DETAIL_LABEL_GAP_M = 0.004
 _LAG_SCREW_UNDER_HEAD_Y = STACK_HEIGHT + SUPPORT_FOOT_THICKNESS + LAG_BEARING_OFFSET
@@ -332,10 +314,8 @@ SUPPORT_DETAIL = DeckDetail(
     centre=(DECK_DETAIL_X, 0.270),
     stems=("fr-rocker-arm-support", "fr-vn-lag-screw"),
     crop_radius_mm=80.0,
-    # Left of the circle, just past the support casting's outer edge, clear of
-    # the casting, the front-west column and the item 3 and 4 leaders. At the
-    # circle's upper-left corner the letter sat on the casting's outline
-    # (machinist review and layout audit, run 20261103T171906452Z).
+    # Left of the circle, past the support casting's outer edge and clear of
+    # the casting, front-west column, and item 3/4 leaders.
     letter_offset=(-0.0164, 0.0025),
 )
 NAMEPLATE_DETAIL = DeckDetail(
@@ -359,9 +339,7 @@ NAMEPLATE_DETAIL = DeckDetail(
     centre=(DECK_DETAIL_X, 0.168),
     stems=("fr-nameplate", "sh-vn-brass-fillister-screw"),
     crop_radius_mm=68.0,
-    # Above the circle, between the two east columns and above the deck's
-    # back edge. At the upper-left corner it sat on the deck under a column
-    # (run 20261103T171906452Z).
+    # Above the circle, between the two east columns and clear of the deck.
     letter_offset=(-0.0014, 0.0135),
 )
 DECK_DETAILS = (SUPPORT_DETAIL, NAMEPLATE_DETAIL)
@@ -1579,8 +1557,7 @@ def _bind_left_column_balloon(
 def _exposed_top_casting_edge(
     adapter: Any, view: Any, components: Sequence[tuple[Any, Any]]
 ) -> Any:
-    # Every linear edge's two ends go through ONE projection call: the view
-    # does not move while its edges are ranked (~210 edges, 420 points).
+    # Batch all linear edge endpoints (~210 edges) into one projection call.
     lines = []
     points = []
     names = []
@@ -1679,34 +1656,12 @@ def _bind_frame_balloon(
     return note, annotation, points[-3:]
 
 
-# Half the sheet square the short-leader placement runs zoomed onto: a
-# balloon ring (9.5 mm) and its leader's start. Fit to the sheet, the ring
-# GetDisplayData reports is the one the seat's window rendered, at 0.68 mm a
-# pixel on an 820-high window and 0.94 on a 640-high one. Placing from it,
-# item 5's anchor sat at (154.4, 283.6) mm on swmaker000004/6 and up to
-# (156.2, 283.8) on swmaker000005/7/8 for the same target, and only builds on
-# the small windows printed a short leader through its own ring (399c05283,
-# 8bd440ca7). Zoomed, a pixel is under 0.06 mm on every seat, and the zoomed
-# read is the ring the PDF prints: on swmaker000008 (run 20260928T141421973Z)
-# items 2, 5 and 9 read (93.61, 249.03), (159.11, 282.43), (91.71, 270.84)
-# zoomed and printed at (93.52, 249.06), (158.93, 282.50), (91.50, 270.74),
-# 0.10, 0.19 and 0.23 mm apart. On swmaker000005 (run 20260928T142458776Z)
-# the same SetPosition for item 2, (89.32, 250.85), read at fit after the
-# rebuild put the ring at (92.85, 249.98), 1.14 mm off that print, so a fit
-# read is no check of where the ring prints.
-#
-# Zoomed, GetDisplayData snaps the ring's centre to the window's pixel rows.
-# position_bom_balloon takes the anchor-to-ring offset from the read before
-# SetPosition; read inside the window, that offset differs from the placed
-# ring's only by which of the two rows bracketing the target it snaps to,
-# under a pixel. Items 2 and 5 start some 50 mm above the window, where the
-# offset read up to two rows off: item 5 landed 1.59 px high twice
-# (swmaker00000F/A, 2026-10-01) and 1.89 px high once (swmaker00000F, run
-# 20261010T073339590Z, its start moved 1.7 mm by the raised base deck).
-# Placed at fit first, every ring starts inside the zoom: items 2, 5 and 9
-# then landed 0.89, -0.11 and -0.11 px from target on swmaker00000a and
-# swmaker000004; all 168 placements made at fit, both reads inside the
-# window, stayed under a pixel.
+# Half-width (m) of the zoomed window for short-leader balloon placement.
+# At fit-to-sheet, GetDisplayData quantises ring centres to viewport pixels
+# (~0.7-0.9 mm on low-res seats), which can land a short leader across its own
+# ring. Placing at fit first brings the ring inside the zoom window; zooming to
+# this half-width keeps pixel size <0.06 mm so GetDisplayData matches the PDF
+# to within one pixel.
 _SHORT_BALLOON_ZOOM_HALF = 0.012
 # How far the rebuild may move the balloon's SetPosition anchor: a model
 # value, not a rendered one, so any move is the rebuild's.
@@ -1823,8 +1778,8 @@ def _short_frame_balloon(
     if before["failed_checks"]:
         raise RuntimeError(f"frame balloon {item} has invalid placement input: {before!r}")
     leader = before["actual_leader_points"]
-    # Native readback: the FIRST point meets the balloon; the LAST is the rim/
-    # face arrowtip. Sheet XY determines placement and length; Z is view depth.
+    # Native readback: first point meets the balloon; last is the arrowtip.
+    # Sheet XY determines placement and length; Z is view depth.
     target = (leader[-3] + offset[0], leader[-2] + offset[1])
     _telemetry.event("drawing.frame_short_balloon_before", item=item, target=target, **before)
     # To within a fit pixel, so the zoomed placement starts from a ring inside
@@ -2105,12 +2060,9 @@ def _reattach_frame_balloons(
         adapter, view, notes[item], face, item
     )
 
-    # Offsets are sheet metres from each balloon's native attachment. Items 2
-    # and 9 attach 7 mm apart on the upper-left column/casting corner: at
-    # (-18, -12) and (-16, -8) mm their circles printed 1.50 mm apart, under the
-    # audit's 0.5 x text-height clearance (1.74 mm); 9 now rises above the
-    # screw instead. Item 5 at (+14, +10) mm printed onto the rear-right
-    # MHA-FR-VN-54 cap; (+8, +16) mm clears it above the rear rail.
+    # Offsets in sheet metres from each balloon's native attachment. Item 9
+    # rises above its screw to keep clearance from item 2 on the same corner;
+    # item 5 clears the rear-right MHA-FR-VN-54 cap above the rear rail.
     short = {
         item_by_stem["fr-tube-frame"]: (-0.018, -0.012),
         item_by_stem["fr-top-frame"]: (0.008, 0.016),
@@ -2375,8 +2327,7 @@ def _place_package(adapter: Any, step: Callable[[str], None]) -> Callable[[], No
         scale=SHEET_SCALE,
     )
     # Hidden lines removed: A-A and B-B show the joints' interiors, and both
-    # heights land on visible lines (the base's underside and the cap tops);
-    # dashed column bores here read as clutter (dfm-2340 r12: 3/3 runs).
+    # heights land on visible edges (base underside and cap tops).
     set_hidden_lines_removed(adapter, front)
     # Before the dimensions and sections bind to it: the 1:8 view prints the
     # teeth/thread-free configuration, and the A-A/B-B sections follow it.
@@ -2401,10 +2352,9 @@ def _place_package(adapter: Any, step: Callable[[str], None]) -> Callable[[], No
     # Configuration, then its own explode, then the BOM and balloons bind.
     _configure_view(adapter, exploded, exploded=True, label="exploded isometric")
     step("exploded configuration")
-    # Every other view is placed, configured, exploded, isolated and cropped
-    # before the BOM exists, as on the drive-train sheet: DETAIL C's exploded
-    # configuration, made after insert_bom_table, dirtied the released source
-    # (#1364, farm run 20261120T205805100Z-5f74988800f64531a1a449cce22dfcd7).
+    # Place, configure, explode, isolate, and crop every view before inserting
+    # the BOM table: changing a view's exploded configuration after
+    # insert_bom_table dirties the released source assembly (#1364).
     details = []
     for detail in DECK_DETAILS:
         label = f"frame {detail.title}"
@@ -2503,9 +2453,8 @@ def _assert_inset_dimension_settled(
             label=f"nameplate end inset after {phase}", entities=edges,
         )
         annotation = _early_bound(display.GetAnnotation(), "IAnnotation")
-        # On the native screen positive control and both mapped variants,
-        # GetAttachedEntityTypes was empty despite two exact live attachments.
-        # Query the actual attached objects, not that legacy summary array.
+        # GetAttachedEntityTypes can return empty despite live attachments;
+        # query the attached objects directly.
         attached_types = tuple(
             int(_early_bound(entity, "IEntity").GetType())
             for entity in (annotation.GetAttachedEntities3() or ())

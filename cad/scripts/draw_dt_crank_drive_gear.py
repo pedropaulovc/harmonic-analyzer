@@ -102,12 +102,8 @@ FRONT_CENTER = (0.135, 0.145)
 SECTION_CENTER = (0.290, 0.145)
 ISO_CENTER = (0.365, 0.150)
 GEAR_DATA_POS = (0.016, 0.262)
-# The property-linked block hangs down from GEAR_DATA_POS one 2.5 mm note line
-# per row: on farm run 20261001T110844152Z the 15 rows' cap tops ran 261.7 to
-# 212.8 mm (3.50 mm pitch) and the last row's descenders reached 208.9 mm.
-# The tooth-edge requirement is one of its rows, not a free-floating note
-# (machinist review r1 of #1641); the only other note is the keyed bore's
-# numbered fit note (NOTES_XY).
+# Property-linked gear data block hangs down from GEAR_DATA_POS at 3.50 mm/row
+# (including the tooth-edge row); the only separate note is NOTES_XY.
 GEAR_DATA_LINE_PITCH = 0.0035
 GEAR_DATA_BOTTOM = GEAR_DATA_POS[1] - len(GEAR_DATA.splitlines()) * GEAR_DATA_LINE_PITCH
 
@@ -115,66 +111,35 @@ GEAR_DATA_BOTTOM = GEAR_DATA_POS[1] - len(GEAR_DATA.splitlines()) * GEAR_DATA_LI
 # radius and the section's half-height, which every dimension is placed clear
 # of.
 HALF_OD = OUTSIDE_DIA * VIEW_SCALE[0] / (VIEW_SCALE[1] * 2000.0)
-# Half the printed face width: the section's half-WIDTH, so the three views
-# can be proven not to overlap offline.
+# Half the printed face width (section half-width) for offline overlap checks.
 FACE_WIDTH_HALF = FACE_WIDTH * VIEW_SCALE[0] / (VIEW_SCALE[1] * 2000.0)
 
-# End view: round diameter on the lower left, keyway T in the lane right of
-# the tooth tips, keyway width under the teeth, and tip diameter above.
-# Dimension text centres on its keep point. The A-A cutting line crosses the
-# face on the bore axis, below the tip leader and above the bore leader; only
-# T's witness lines, which start on the axis, meet it. The keyway width is a
-# vertical dimension whose extension lines run along the cutting line, one
-# either side of it: carried out past the teeth they struck the A-A arrow's
-# stem (farm proof of #2331 at 7f1dedc). So its dimension line stands just
-# off the keyway top, its extension lines end well inside the arrow, and the
-# dimension line runs down across the face to the value under the teeth,
-# its shelf and text to the right of the line and right of the numbered
-# notes. Between its two outside arrows the line has no ink, so the cutting
-# line passes through that gap untouched.
-# The keyway itself appears on local +X in the face view.
-#
-# The tip text sits up and right of the teeth, right of every gear-data row
-# that reaches its height and under the face-width block, so its callout can
-# name the mesh its band serves (machinist review r1 of #1641: the mate was
-# named only in GEAR DATA).
+# End view (keyway on local +X): bore diameter lower-left, keyway T right of
+# teeth, tip diameter upper-right (naming the mesh mate, clear of gear data and
+# face width). Keyway width sits near the keyway top so its extension lines end
+# inside the A-A arrows while the dimension line runs down to text below the
+# teeth; outside arrows leave a clear gap for the horizontal A-A cutting line.
 TIP_DIA_CALLOUT = "FIXED-CENTRE MESH\nWITH MHA-DT-10"
-# The T block's widest line is its value; it stands in the lane right of
-# the tooth tips, over 3 mm beyond the padded front-view clearance guard and
-# over 14 mm to the padded section, without moving its model anchors or the
-# chamfer below it.
+# Keyway T sits in the lane right of the tooth tips, clearing both the padded
+# front view (>3 mm) and the padded section (>14 mm).
 FRONT_KEEP = {
     "OutsideDia": (FRONT_CENTER[0] + 0.055, FRONT_CENTER[1] + 0.067),
     "BoreDia": (FRONT_CENTER[0] - 0.078, FRONT_CENTER[1] - 0.062),
     "KeywayT": (FRONT_CENTER[0] + 0.099, FRONT_CENTER[1] + 0.028),
     "KeywayWidth": (FRONT_CENTER[0] + 0.013, FRONT_CENTER[1] - 0.072),
 }
-# Longitudinal centre section A-A instead of a plain side view: the south
-# bore chamfer is internal, and a targeted import delivers the chamfer's
-# size only into a section whose plane holds the keyway. Probe run
-# 20260929T113615557Z-0f9264a5 (223e44d) imported BoreSouthChamfer into each
-# candidate view before any other view held it: the cut along +X gave
-# BoreSouthChamferSize, while the cut along +Y, *Right and *Back gave
-# nothing. Farm run 20260929T064504232Z (525b753) printed FaceWidth alone
-# from the +Y cut, and the hidden-line side view did the same at 70d2e52.
-# The line runs left to right through the bore axis, and the view is turned
-# (``_turn_section_axis_across``) so the gear axis reads left to right like
-# the side view it replaces: the chamfered south face on the left, toward
-# the face view, and the +Z (north) face on the right.
+# Center section A-A replaces a plain side view: SolidWorks only imports the
+# internal BoreSouthChamferSize into a section plane containing the keyway (+X
+# cut; +Y cuts and standard side views omit it). The horizontal cut is rotated
+# 90° CCW (_turn_section_axis_across) so the gear axis runs left to right
+# (chamfered south face left, +Z north face right).
 SECTION_LINE_OVERRUN = 0.005
-# The native caption's top centre, under the section and above the title block.
+# Native caption top center, under the section and above the title block.
 SECTION_CAPTION_XY = (SECTION_CENTER[0], 0.085)
-# The native caption's fields: name and letter only, no scale compartment.
+# Native caption fields: name and letter only (section uses sheet scale 3:2).
 SECTION_CAPTION_TEXT = "<VLNAME> <VLLABEL>"
-# The cut runs along the face view's horizontal centre line, so A-A projects
-# with the keyway to the right; ``_turn_section_axis_across`` turns it 90° CCW
-# so the gear axis reads across the sheet. The native caption reads SECTION
-# A-A only: the section is drawn at the sheet's 3:2, so it prints no scale
-# (drawing-guidelines.md rule 9: a scale equal to the sheet's restates the
-# title block). The turn prints in a note centred under the caption, as
-# draw_mg_magnifying_wheel labels its turned section, and the turn proves the
-# direction (machinist review r3 of #1641: a turned section with no rotation
-# label).
+# _turn_section_axis_across rotates the projected section 90° CCW so the axis
+# reads horizontally; this note prints centered beneath the SECTION A-A caption.
 ROTATION_NOTE = "ROTATED 90\N{DEGREE SIGN} CCW"
 # Top-left anchored, capitals about 2.6 mm a character, its top 9 mm under
 # the caption's (a one-line caption's 6.35 mm SECTION letters above it).
@@ -184,55 +149,28 @@ ROTATION_NOTE_XY = (
     SECTION_CAPTION_XY[0] - len(ROTATION_NOTE) * ROTATION_NOTE_CHAR / 2.0,
     ROTATION_NOTE_TOP,
 )
-# Face width up and left of the section, its dimension line run out past the
-# south witness line so neither witness line strikes the text (machinist
-# review r1 of #1641); the chamfer's leg dimension runs left off the south
-# face into the lane under the T callout, as RimChamferSize does.
+# Face width extends past the south witness line so witnesses do not cross text;
+# chamfer leg runs left off the south face into the lane under keyway T.
 SECTION_KEEP = {
     "FaceWidth": (SECTION_CENTER[0] - 0.040, SECTION_CENTER[1] + HALF_OD + 0.016),
     "BoreSouthChamferSize": (SECTION_CENTER[0] - 0.028, SECTION_CENTER[1] - 0.005),
 }
-# The face width's +/-.001 is the gear's term in the solid cone-gear stack
-# on the cone gear shaft (dt_cone_gear_stack); rule 4 asks that the stack be
-# named where the band prints. Below the value: r3 of #1641 set it above, and
-# the above lane neither broke its lines nor printed (layout audit
-# text-unmatched), while the native below lane prints on every sheet.
+# Face width (+/-.001) sets the solid cone-gear stack (dt_cone_gear_stack).
+# Placed below the value because SolidWorks' above-text lane failed to wrap/print.
 FACE_WIDTH_CALLOUT = "SETS CONE GEAR STACK\nON MHA-DT-04"
 
-# The round bore comes off the owned .3760 over reamer and prints its size
-# with no band (fit audit 2026-11-23, MHA-DT-07.bore; drawing-guidelines rule
-# 4: a reamed hole's mate is the gauge). The keyway's width comes off the
-# stock 1/16 A broach and prints as a reference, the key the gauge: KEY
-# MHA-DT-VN-71 SLIDES IN THE KEYWAY is its requirement (rule 4 form 3; machinist
-# review r1, farm run 20261124T110807008Z: the .0625 +.002/.000 band's
-# register reason, the 64T clocking on the key, is not a kind rule 4 names,
-# and its side play only shifts the crank index, error_budget.phase_profiles,
-# so no check fails without it; drawing-guidelines rule 4's necessity test).
-# Its keyway T keeps cone_land_key's band (register N-03). The fit is named
-# once, in numbered note 1 that the bore and keyway dimensions link (rule 4:
-# one feature with several dimensions names its mate once): MHA-DT-04's
-# land is the member made last and is turned to the reamed bore, not the
-# bore to the land (the note had it backwards: a fixed reamer cannot be
-# made to a measured land). The round bore's callout carries REAM, rule 12's
-# process for a fit bore (no flat left for a reamer to cut away, so
-# dt-crank-drive-gear.yaml RV-01 is retired). Why the ream and the T band
-# stay is in cad/config/necessity/dt-crank-drive-gear.yaml, not on the sheet.
-# The mate's name lives here, not beside its number in
-# crank_drive_gear_notes, which is in the part's rebuild closure;
-# test_dt_crank_drive_gear_drawing checks it against the registry.
+# Bore is reamed with the owned .3760 over reamer (fit audit 2026-11-23,
+# MHA-DT-07.bore; no printed band); keyway width is a 1/16 A broach reference
+# gauged by MHA-DT-VN-71; keyway T keeps cone_land_key's band (register N-03).
+# Note 1 names the fit once: MHA-DT-04's land is turned last to this reamed bore.
+# Necessity rationale lives in cad/config/necessity/dt-crank-drive-gear.yaml.
+# SHAFT_MATE_NAME lives here (outside crank_drive_gear_notes / part cache key).
 SHAFT_MATE_NAME = "CONE GEAR SHAFT"
 KEY_MATE_NAME = "KEY"
 BORE_FIT_NOTE_NUMBER = 1
-# The land is named by its diameter, as MHA-DT-03's keyed sheets name theirs
-# (draw_dt_cone_gear._land_text; "LAND 1" was a label no sheet defined,
-# machinist review run 20261110T001845485Z, rule 26). Form 2 of rule 4: the
-# land is turned last to this bore, so the acceptance and the clearances
-# print once, on MHA-DT-04's note 1 ("TURNED LAST TO MHA-DT-03 30T-120T AND
-# MHA-DT-07 BORES, EACH SLIDES ON, NO SHAKE"); this note names the mates
-# only, in MHA-DT-03's words. BORE_DIAMETRAL_CLEARANCE and cone_land_key's
-# keyway side clearance stay as the analysis bands (the necessity register
-# and the stacks), printed nowhere. Each line stays no longer than 51
-# characters, left of the keyway width's text above it.
+# Land is identified by diameter (matching draw_dt_cone_gear._land_text);
+# MHA-DT-04 note 1 carries full acceptance for turning the land to these bores.
+# Keep lines <= 51 chars to stay left of keyway width text above.
 BORE_FIT_NOTE = "\n".join(
     (
         f"{BORE_FIT_NOTE_NUMBER}. SLIDING FIT: {SHAFT_MATE_NAME} {SHAFT_MATE_NUMBER}",
@@ -246,11 +184,8 @@ BORE_FIT_NOTE = "\n".join(
 SHEET_NOTES = BORE_FIT_NOTE
 NOTES_XY = (0.016, 0.060)
 BORE_CALLOUT = f"REAM THRU\nSEE NOTE {BORE_FIT_NOTE_NUMBER}"
-# The keyway's width and T print their value and flag only, as the keyed
-# cone gears' do (draw_dt_cone_gear: the machinist review of the C1-keyed
-# sheets dropped KEYWAY TO FAR SIDE; rule 25, sheets agree); the width's
-# value is a reference (REFERENCE_DIMENSIONS). T reads from its witnesses:
-# the keyway top and the far side of the bore.
+# Keyway width (reference) and T print value and note flag only, matching
+# draw_dt_cone_gear; T reads directly from its keyway-top and far-bore witnesses.
 REFERENCE_DIMENSIONS = ("KeywayWidth",)
 KEYWAY_WIDTH_CALLOUT = f"SEE NOTE {BORE_FIT_NOTE_NUMBER}"
 KEYWAY_T_CALLOUT = f"SEE NOTE {BORE_FIT_NOTE_NUMBER}"
@@ -260,13 +195,8 @@ DIMENSION_CALLOUTS = {
     "KeywayWidth": KEYWAY_WIDTH_CALLOUT,
     "KeywayT": KEYWAY_T_CALLOUT,
     "FaceWidth": FACE_WIDTH_CALLOUT,
-    # The leg is native and prints under the title block's .XX band; the
-    # chamfer feature is 45° on the model. The callout says why the chamfer
-    # is there; the leader shows which end (fan-out r1: "THIS END" made a
-    # third row of words, rule 7). SolidWorks sets the block's widest line
-    # against the leg's own dimension line, whose extension lines overrun it
-    # by 1 mm: two trailing spaces on every line keep that ink clear (r3 of
-    # #1641 printed RUNOUT's T on the line).
+    # 45° chamfer leg under .XX title-block band. Two trailing spaces per line
+    # keep the widest row clear of SolidWorks' 1 mm extension-line overrun.
     "BoreSouthChamferSize": (
         " X 45\N{DEGREE SIGN}  \nCLEARS COLLAR ROOT  \nOF MHA-DT-04  "
     ),
@@ -277,9 +207,8 @@ DIMENSION_CALLOUTS = {
 BORE_SHEET_RADIUS = BORE_DIA * VIEW_SCALE[0] / (VIEW_SCALE[1] * 2000.0)
 # Past the bore's own radius, only the leaders that land on it arrive.
 TIP_DIA_KEEP_OUT = 2.0 * BORE_SHEET_RADIUS
-# Where each leader must END, from the gear centre (sheet metres): the tip
-# diameter on the tip circle, the bore callout on the bore rim.
-# A reading outside its band means the segments are not sheet metres.
+# Expected leader endpoint radius from gear center (sheet m): tip on tip circle,
+# bore on bore rim. Values outside these bands indicate non-sheet-meter units.
 TIP_DIA_LANDING = (0.8 * HALF_OD, 1.2 * HALF_OD)
 BORE_LANDING = (0.5 * BORE_SHEET_RADIUS, 1.5 * BORE_SHEET_RADIUS)
 # The cutting line's strokes end past the tooth tips.
@@ -412,9 +341,8 @@ def _bore_leaders_clear(adapter: Any, front: Any, annotations: list[Any]) -> Non
     dimension touches the A-A cutting line."""
     tip = _named(adapter, annotations, "OutsideDia")
     set_near_side_diameter(tip, "tip diameter")
-    # Native, the bore diameter's line runs rim to rim through the centre,
-    # across the centre cut (run 20260929T120308584Z); one arrow on the
-    # lower-left rim keeps it below the line, as draw_crank_arm's hub seat.
+    # Use a single near-side arrow on the lower-left bore rim so the dimension
+    # line stays below the horizontal A-A cutting line.
     bore = _named(adapter, annotations, "BoreDia")
     set_near_side_diameter(bore, "bore diameter")
     rebuild_drawing(adapter, label="tip and bore diameter near-side leaders")

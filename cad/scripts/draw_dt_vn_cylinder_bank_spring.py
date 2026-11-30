@@ -85,8 +85,7 @@ SHEET_SPEC = SimpleNamespace(
 ID_NAME = SUPPLIER_DIMENSION_NAMES["ID"]
 OD_NAME = SUPPLIER_DIMENSION_NAMES["OD"]
 FREE_HEIGHT_NAME = SUPPLIER_DIMENSION_NAMES["FREE_HEIGHT"]
-# The diagram sketches this sheet shows: the OD x free-height envelope and
-# the ID/OD plan. Not the strip (``DiscSupplierStrip``).
+# Diagram sketches shown on this sheet: OD x free-height envelope and ID/OD plan.
 SHEET_FEATURES = {
     "free_front": ("DiscSupplierHeight",),
     "free_top": ("DiscSupplierPlan",),
@@ -105,16 +104,10 @@ TEXT_SIDES = {
 # imported them, before their style and text move.
 HEIGHT_STATION_M = 0.010
 DIAMETER_IMPORT_M = 0.018
-# Ruling (release manager, 2026-10-27, applying the owner's rule that a vn
-# sheet carries only replacement-critical sizes and that simplifying beats
-# adding native machinery; PR #1896): the size texts take these fixed,
-# spec-derived places, and the sheet has no runtime own-ink, own-arrowhead or
-# settled-clearance check. The shared finaliser and layout audit stay the
-# guards. Natively measured own-arrowhead-to-text clearance at these places:
-# 2.73-3.23 mm (run 20261027T155633803Z-efb1e66b, 380ee131).
-# Native geometry of this sheet's size dimensions, identical on runs
-# fa43a1a5 (ec339f3d) and ae121732 (d179e35b):
-# the witnesses run 1 mm past the station, away from the diagram;
+# Ruling (release manager 2026-10-27, PR #1896): fixed spec-derived text
+# positions without custom runtime clearance checks; the shared finaliser and
+# layout audit guard overlaps. Native witness/arrowhead geometry below:
+# witnesses extend 1 mm past the station away from the diagram;
 WITNESS_OVERSHOOT_M = 0.001
 # every arrowhead is 3.556 mm long and 0.762 mm wide (GetArrowHeadAtIndex2);
 ARROW_LENGTH_M = 0.003556
@@ -126,14 +119,9 @@ HEIGHT_TEXT_WIDTH_M = 0.0201493
 DIAMETER_TEXT_WIDTH_M = 0.0030139 + 0.0052784 + 0.0300417
 # swLeaderLineVisibility_e.swLeaderLineNone.
 LEADER_LINE_NONE = 3
-# The free height's witnesses start this far off the envelope's near (OD)
-# end: at the document's zero gap they overlaid the ring's outline and ran on
-# from it in one unbroken line (round 2 review, run
-# 20261107T130047431Z-91b02fb2). Natively each witness starts at the
-# envelope's FAR end: a bare 1.5 mm gap moved that start only from x 1403 px
-# to 1421 px, under the outline (round 3 PNG, run 20261107T175747102Z), so the
-# gap spans the envelope's OD length too (``witness_gap``), and a settled
-# check reads the witnesses back off the envelope.
+# Free-height witnesses start at the far end of the envelope in SolidWorks, so
+# witness_gap spans the envelope OD plus this clearance to keep witnesses off
+# the ring outline.
 WITNESS_GAP_M = 0.0015
 
 
@@ -332,10 +320,7 @@ def place_size_texts(
         set_near_side_diameter(
             displays[name].GetAnnotation(), f"{supplier_spec.SKU} {name}"
         )
-        # The near-side style still drew the OD's diametral line from its
-        # pick point out under its text (inch sheet, probe runs
-        # 20261101T080511257Z / 20261101T085835012Z); none keeps the arrow,
-        # bend and shelf.
+        # Suppress the diametral leader line while keeping arrow, bend, and shelf.
         _early_bound(displays[name], "IDisplayDimension").LeaderVisibility = (
             LEADER_LINE_NONE
         )

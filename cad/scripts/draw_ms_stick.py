@@ -78,7 +78,7 @@ SHEET_NAMES = ("BAR", "GRADUATIONS", "TICK LENGTHS", "ENGRAVING")
 SHEET_SCALE = (1.0, 1.0)
 FRONT_CENTER = (0.155, 0.175)
 TOP_CENTER = (FRONT_CENTER[0], 0.110)
-# r2-r3 sheet 1: the 8.00 dimension line's tail touched the isometric at x 0.335.
+# Right of the 8.00 dimension line tail.
 ISO_CENTER = (0.355, 0.145)
 # Upper-left of sheet 1's numbered notes: under the bottom view and the
 # isometric label, the four lines ending above the title block.
@@ -87,36 +87,28 @@ NOTES_XY = (0.020, 0.092)
 # label's upper-left sits this far left of and below the copy's centre, so
 # the label centres under the bar, clear of its edge (rule 9).
 PARENT_LABEL_OFFSET = (-0.024, -0.004)
-# A detail letter's centre stands this far above whichever is higher, its
-# fence or the copy's upper edge, so it reads as the fence's letter (the
-# letters print about 7 mm tall).
+# A detail letter's centre sits this far above the higher of its fence or the
+# copy's upper edge (letters print ~7 mm tall).
 DETAIL_LETTER_GAP = 0.0045
 DETAIL_PARENT_CENTER = (0.230, 0.245)
 DETAIL_CENTER = (0.180, 0.140)
 DETAIL_SCALE = (6.0, 1.0)
 DETAIL_RADIUS_MM = 9.0
-# r1-r3 sheet 4: at 6:1 the 0.40 x 0.50 groove could not be read; 15:1 can.
+# 15:1 keeps the 0.40 x 0.50 groove legible.
 DEPTH_CENTER = (0.375, 0.120)
 DEPTH_SCALE = (15.0, 1.0)
 DEPTH_RADIUS_MM = 1.6
 NUMERAL_PARENT_CENTER = (0.130, 0.210)
-# Third-angle bottom view of sheet 4's front copy: straight below it (rule
-# 15; run 20261111T180258983Z-3467590b flagged it beside the front copy), its
-# B letter under the front copy's label and its own label above detail F's
-# NUMERAL HEIGHT dimension line. At 0.192 the letter sat 1.33 mm under that
-# label (layout audit needs 1.78; run 20261111T185346013Z-fd4d7b02).
+# Third-angle bottom view directly below sheet 4's front copy, leaving >=1.8 mm
+# between the B letter and the front copy's label above detail F.
 DEPTH_PARENT_CENTER = (NUMERAL_PARENT_CENTER[0], 0.1895)
-# r4 sheet 4: full-tick-end callout starts 62 mm left of its placement.
-# The detail/dimension group sits as far left as its 10X/11X texts allow, so
-# the NUMERALS V callout fits between its circle and G-G.
+# Placed as far left as the 10X/11X callouts allow so the NUMERALS V callout
+# fits between detail F's circle and section G-G.
 NUMERAL_CENTER = (0.153, 0.135)
 # The fence includes the real full-tick endpoint and both numeral gap anchors.
 NUMERAL_RADIUS_MM = 7.0
-# Detail H, on the same parent: the 10 sits on the -X side of the last full
-# tick, so its tick-edge gap gets its own detail (rule 26: a location is a
-# dimension). The fence holds the whole 10, the tick's end and the gap; the
-# detail sits in the free corner under detail F's dimensions, its SCALE line
-# clear of the border (round 1 put it on the border).
+# Detail H on the same parent shows the 10 on the -X side of the last full tick
+# and its tick-edge gap, tucked under detail F's dimensions inside the border.
 NUMERAL_10_MODEL_CENTER = (
     part.SCALE_START_X + part.SCALE_SPAN - 1.2,
     part.BODY_WIDTH - part.TICK_LENGTH - part.NUMERAL_GAP_MM - 0.6,
@@ -134,22 +126,16 @@ SECTION_PARENT_NOTE_XY = (0.310, 0.257)
 NUMERAL_PROFILE_CENTER = (0.283, 0.125)
 # The .016 V must read as a profile; 10:1 keeps the full bar section on sheet.
 NUMERAL_PROFILE_SCALE = (10.0, 1.0)
-# Through the zero's two straight side strokes (they cross the cut square),
-# clear of every tick: midway between the first minor tick's far wall and
-# where the zero's sides turn into its end facets (gen_ms_stick_numerals_dxf
-# ends them at 0.84 of the stroke-centre height). At the zero's mid-height the
-# cut ran 0.10 off that tick wall and read as lying on it, with no tick in
-# G-G (machinist review, run 20261031T070419538Z-20ea55fe).
+# Cut through the zero's straight side strokes, midway between the first minor
+# tick's far wall and the end-facet transition (0.84 of stroke-centre height)
+# so the cut stays cleanly clear of the tick.
 _MINOR_TICK_FAR_WALL = part.SCALE_START_X + part.MINOR_SPACING + part.TICK_WIDTH / 2.0
 _ZERO_SIDE_END = (part.SCALE_START_X + part.TICK_WIDTH / 2.0 + part.NUMERAL_GAP_MM
                   + part.NUMERAL_STROKE_WIDTH_MM / 2.0
                   + 0.84 * (part.NUMERAL_HEIGHT_MM - part.NUMERAL_STROKE_WIDTH_MM))
 NUMERAL_SECTION_X = (_MINOR_TICK_FAR_WALL + _ZERO_SIDE_END) / 2.0
-# r1-r3 sheet 4: at 1.5 mm the G letters sat on their arrows and the outline.
-# Each G prints from 1.4 mm below to 5.0 mm above its arrow (308 sheet 4, as
-# pd_support_bar's r7 letters): past the ruled edge (sheet top on the unturned
-# parent) 4.0 leaves the upper G 2.6 mm clear; 6.5 below the bar leaves the
-# lower G 1.5 mm clear of the bar's edge.
+# Each G letter prints 1.4 mm below to 5.0 mm above its arrow; these overshoots
+# keep both G letters clear of the arrows and bar edges on the unturned parent.
 NUMERAL_SECTION_OVERSHOOT_MM = 4.0
 NUMERAL_SECTION_FOOT_OVERSHOOT_MM = 6.5
 # The 10 tick's land (reference) from the end face nearest the 10: arrows
@@ -165,24 +151,18 @@ DETAIL_KEEP = {
     "FullTickPitch": (0.180, 0.218),
     "MinorTickPitch": (0.075, 0.085),
 }
-# Sheet 2's station table, right of detail A and under the parent's label:
-# the title's upper-left, then one note per column (upper-left corners),
-# all columns starting on the same line so their rows align. Round 3 printed
-# NUMERAL against +0 at 22 mm: the heading prints about 3.1 mm a character,
-# so the first value column starts a clear 3 mm past it.
+# Sheet 2 station table (right of detail A, under the parent label): title and
+# one note per column sharing the same top-left y so rows align, with the first
+# value column starting 3 mm past the NUMERAL heading (~3.1 mm/char).
 STATION_TITLE_XY = (0.245, 0.232)
 STATION_COLUMNS_TOP = 0.212
 STATION_NUMERAL_COLUMN_X = 0.245
 STATION_HEADING_CHAR_WIDTH = 0.0031
 STATION_FIRST_VALUE_X = 0.271
 STATION_COLUMN_PITCH = 0.0145
-# Local fences keep extension lines beside their tick. D sits between the
-# first two minor ticks, 0.7 inside the ruled edge, model radius 1.8: both
-# minor ticks and a plain stretch of edge show, and tick zero and the next
-# tick stay outside. It is authored exactly (EXACT_FENCES): with sketch
-# inference its fence snapped to the tick profile corner and shrank,
-# clipping tick zero and leaving the edge a stub (machinist review run
-# 20261024T101144897Z-358edb75; measured from that run's PDF vectors).
+# Local fences keep extension lines beside their tick. Detail D is authored
+# with sketch inference off (EXACT_FENCES) at model radius 1.8 between the
+# first two minor ticks so inference cannot snap to a tick corner and shrink it.
 LENGTH_DETAILS = (
     ("C", (0.100, 0.245), (0.105, 0.155),
      (part.SCALE_START_X, part.BODY_WIDTH - part.TICK_LENGTH / 2.0),
@@ -200,11 +180,8 @@ NUMERAL_KEEP = {
     "NumeralXGap": (0.088, 0.170),
     "NumeralYGap": (0.088, 0.155),
 }
-# Text centre high enough that the shoulder under its last line clears the
-# top of SECTION G-G (machinist review, run 20261023T231808846Z-1d2625e9).
-# The V groove's depth dimension runs its callout block right from this
-# point (run 20261111T180258983Z-3467590b: 0.380 put it 35 mm past the
-# border), so the point sits one block width inside the right border.
+# High enough that the shoulder clears SECTION G-G and far enough left that the
+# right-running V-groove callout block stays inside the right border.
 DEPTH_KEEP = {"TickDepth": (0.330, 0.188)}
 # Text centre: the block ends left of G-G, its underside dimension line at the V.
 NUMERAL_DEPTH_KEEP = {"NumeralDepth": (0.229, 0.138)}
@@ -219,17 +196,11 @@ SECTION_KEEP = {**NUMERAL_DEPTH_KEEP, "RuledEdgeChamferSize": (0.252, 0.168)}
 # the drawing, so the part's recipe does not re-key on them.
 DRAWING_NOTES = callouts.DRAWING_NOTES
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what the four sheets print, in the part frame
-# (build_ms_stick: the bar along +X from the end nearest the 0, x = 0, to the
-# end face nearest the 10, x = BODY_LENGTH, the graduations' datum; Y across
-# the width, the ticks hanging from the ruled edge at y = BODY_WIDTH; Z
-# through the thickness, the ruled face at z = 0, engraved into +Z). The
-# graduations are one feature: 101 V grooves whose floors all lie at the
-# tick depth, tick i at SCALE_START_X + i * MINOR_SPACING, each station from
-# the datum end at +/-.002 (the station table, note 2); the numerals another,
-# their single-stroke floors at the numeral depth. The declarations print
-# nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame: bar along +X from x = 0 (near 0) to x = BODY_LENGTH (near 10,
+# graduations datum), ticks hanging from y = BODY_WIDTH, ruled face at z = 0
+# engraved into +Z. Graduations are 101 V grooves (+/-.002 from datum end per
+# note 2); numerals are a separate single-stroke V-engraved feature.
 _P = part.DRAWING_PRECISION_BY_NAME
 _SELF = "draw_ms_stick"
 _GEOM = "ms_stick_geom"
@@ -722,9 +693,8 @@ def build(adapter: Any) -> dict[str, str]:
         raise RuntimeError("failed to activate stick envelope sheet")
     front = place_view(adapter, str(SOURCE), "*Back", *FRONT_CENTER, scale=SHEET_SCALE)
     top = place_view(adapter, str(SOURCE), "*Top", *TOP_CENTER, scale=SHEET_SCALE)
-    # Built-in *Isometric showed only the plain back face (machinist review,
-    # run 20261027T054106110Z-752837f3): place the part's ruled-face octant
-    # and turn it like the front view so ticks and numerals read.
+    # Built-in *Isometric shows only the plain back face; use the ruled-face
+    # octant and rotate it like the front view so ticks and numerals read.
     iso = place_view(adapter, str(SOURCE), octant_view_name(*callouts.RULED_FACE_ISOMETRIC_OCTANT),
                      *ISO_CENTER, scale=(1.0, 2.0))
     _rotate_ruled_face(adapter, front)
@@ -814,9 +784,8 @@ def build(adapter: Any) -> dict[str, str]:
         annotations += curate_view_dimensions(
             adapter, numeral_10, keep=NUMERAL_10_KEEP, view_label="numeral 10 detail",
             dimensions_by_feature=part.DRAWING_DIMENSIONS)
-    # Unturned, unlike the other ruled-face parents: SolidWorks lays the
-    # cutting-line letters out in the parent's own frame, so turned 180 degrees
-    # each G printed back across its own arrowhead (v46 and 308 sheet 4).
+    # Keep unturned: SolidWorks places section letters in the parent's frame,
+    # so rotating 180 deg prints each G back across its own arrowhead.
     profile_parent = place_view(
         adapter, str(SOURCE), "*Back", *NUMERAL_PROFILE_PARENT_CENTER, scale=SHEET_SCALE)
     set_hidden_lines_removed(adapter, profile_parent)

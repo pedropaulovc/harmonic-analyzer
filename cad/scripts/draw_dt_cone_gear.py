@@ -161,71 +161,42 @@ SHEET_SCALES = {f"T{teeth:03d}": _SCALE_BY_TEETH[teeth] for teeth in CONFIGURATI
 SHEET_SCALE = SHEET_SCALES[SHEET_NAMES[0]]
 
 FRONT_CENTER = (0.105, 0.150)
-# Projection-aligned with the front view's bore axis (codex, 2026-09-23: the
-# 0.140 offset that cleared FaceWidth from Gear Data broke the alignment).
-# x 0.246: the #1038 face (7.4528) is 0.58 mm wider each side at T084's 2:1,
-# and the thickness shelf keeps its 3 mm off the view's left edge there.
+# Projection-aligned with the front bore axis; x = 0.246 gives the #1038 face
+# width room at T084's 2:1 while keeping 3 mm between the thickness shelf and
+# the view's left edge.
 RIGHT_CENTER = (0.246, FRONT_CENTER[1])
 ISO_CENTER = (0.355, 0.150)
-# The keyed bore (T030..T120) prints in its own enlarged view: a *Front model
-# view of the sheet's configuration, cropped by a circle round the bore (the
-# MHA-DT-VN-61 pattern of draw_amplitude_bar and draw_pinion_arbor; their
-# native detail views would not take moved or imported dimensions).  The view
-# sits lower left, under the front view and left of the thickness callout,
-# and carries every keyed-bore dimension: diameter, keyway width and T.
-# A plain round bore (T012..T024) has no shape to enlarge: its diameter reads
-# on the front view (``front_bore_dia_xy``; round 2 machinist review of the
-# C1-keyed sheets, rule 1).
-# The layout audit compares view OUTLINES, not circles: GetOutline pads the
-# front view ~5.5 mm and a cropped view 10.1-10.75 mm past its crop circle
-# (farm run 20260929T061328212Z at 70d2e52: T084's front box [54.8, 99.8, 155.2,
-# 200.2] met this view's [15.2, 29.2, 88.8, 102.8] when it stood at y 0.066
-# with a 7 mm margin). At y 0.060 with 3 mm the box clears T120's, the
-# largest tip circle on the set, by ~4 mm and the title stays above the
-# 12.7 mm zone band.
+# Enlarged cropped *Front view for keyed bores (T030..T120), placed lower-left
+# to carry diameter, keyway width, and T (native detail views reject moved or
+# imported dimensions). Plain round bores (T012..T024) dimension on the front
+# view. GetOutline pads the front view ~5.5 mm and a cropped view ~10.5 mm past
+# its crop circle; y = 0.060 clears T120's front box by ~4 mm and keeps the
+# title above the 12.7 mm zone band.
 BORE_VIEW_CENTER = (0.052, 0.060)
-# Each sheet takes the smallest useful ladder ratio above its own, reading the
-# current web-qualified terminal land rather than assuming the old 1/16 seat.
+# Smallest ladder ratio above the sheet's own scale for the terminal land.
 BORE_VIEW_BORE_MIN = 0.028
 BORE_VIEW_SCALE_LADDER = (
     (4.0, 1.0), (5.0, 1.0), (10.0, 1.0), (20.0, 1.0), (40.0, 1.0),
 )
-# Gear body kept round the bore inside the crop circle, sheet metres. The
-# crop prints no outline (``_crop_bore_view``): drawn, its circle stood 3 mm
-# outside the bore and the diameter's outside arrow spanned exactly that
-# ring, so the Ø read as landing on the unlabelled circle (ENFORCE round 1
-# of #971). Unprinted, the ring only spaces the bore from its callouts.
+# Gear body kept around the bore inside the crop circle (sheet metres). Crop
+# outline is hidden (#971) so diameter arrows cannot appear to land on an
+# unlabelled ring; the margin only spaces the bore from its callouts.
 BORE_VIEW_CROP_MARGIN = 0.0015
-# Where the crop circle's rim point is picked, degrees from the keyway's +X
-# centreline: up and left, the bore's arc 4.5 mm inside it on paper and no
-# model point on its ray (the keyway top's midpoint stands 1.7 mm inside the
-# circle on +X; the arc's own midpoint is on -X).
+# Rim pick angle (deg from keyway +X): upper-left diagonal has no model vertex
+# along the ray, keeping the bore arc 4.5 mm inside on paper.
 BORE_VIEW_CROP_RIM_ANGLE_DEG = 135.0
-# The view's title stands this far under the crop circle, below the
-# across-flat callout's dimension line, the block's bottom edge. The block is
-# centred on its SetPosition point, ~5.3 mm a row; the flag's line under
-# BORE ACROSS FLAT adds one, so the point drops half a row less than the
-# 5 mm it stood at and the bottom stays put.
+# Drop under the crop circle for across-flat text (~5.3 mm/row centred on
+# SetPosition); accounts for the note-flag line under BORE ACROSS FLAT.
 BORE_VIEW_AF_DROP = 0.0025
-# The view's title stands this far under the crop circle: a keyway's T text
-# stands right of it, so the title rises under T's dimension line instead of
-# under its text, the larger crop circle (the keyway's corners) would
-# otherwise push it into the sheet's zone band.
+# Title drop under the crop circle: T text sits to the right, so the title
+# tucks under T's dimension line above the sheet zone band.
 KEYED_BORE_VIEW_LABEL_DROP = 0.0135
-# The diameter's text stands this far above the crop circle (6 mm with the
-# value alone): the block is centred there, and the lines under the value
-# (two with the mate, one with the note flag) would lower the leader
-# shoulder under it ~2.7 mm a line, onto the bore.
+# Diameter lift above the crop circle: clears the leader shoulder (~2.7 mm per
+# line below the value) from landing on the bore.
 BORE_VIEW_DIA_LIFT = 0.0115
-# The across-flat text stands OUTSIDE its witnesses, right of the flat's, as
-# MHA-DT-07's does. Centred between them, its lines (~2.65 mm a character in
-# the #1128 full-5 render) ran wider than the 29-35 mm witness span on every
-# sheet, so both witness lines crossed the callout, and its tolerance stack
-# sat on the diameter leader's lower end (machinist review of full-5).
-# BORE_VIEW_AF_HALF_WIDTH is half the widest line it was sized for, the
-# 20-character SLIDES ON MHA-DT-04 (now in note 1), rounded up; the narrower
-# BORE ACROSS FLAT keeps more air. The text's left edge clears the flat's
-# witness by BORE_VIEW_AF_GAP.
+# Across-flat text sits outside its witnesses, right of the flat witness by
+# BORE_VIEW_AF_GAP, to clear both witnesses and the diameter leader.
+# BORE_VIEW_AF_HALF_WIDTH budgets half of a 20-char line (~2.65 mm/char).
 BORE_VIEW_AF_GAP = 0.004
 BORE_VIEW_AF_HALF_WIDTH = 0.027
 # The bore axis must land within 0.1 mm of BORE_VIEW_CENTER after the move
@@ -234,35 +205,25 @@ BORE_VIEW_POSITION_TOL_M = 1e-4
 CROP_NO_ERROR = 1  # swCropViewErrors_e.swCropViewErrors_NoError
 CENTER_MARK_SINGLE = 2  # swCenterMarkStyle_e.swCenterMark_Single
 
-# Top-aligned with the numbered notes: the 14-line block (header + 13
-# rows) measured 49.1 mm tall natively (e91d2581 layout audit), 3.51 mm a
-# line; the 15-line block ends ~52.6 mm down, still above the largest side
-# view (top 0.197) with FaceWidth below it.
+# Top-aligned with numbered notes: 15 lines at ~3.51 mm/line (~52.6 mm) stay
+# above the tallest side view (top y = 0.197) with FaceWidth below.
 GEAR_DATA_POS = (0.215, 0.263)
 # Rendered height budget of the Gear Data block, for the layout test.
 GEAR_DATA_HEIGHT = 0.056
-# The numbered notes (``sheet_notes``) are the sheet's only notes, top-left,
-# above the front view's dimensions; their ~100 characters (1.79 mm each at
-# 2.5 mm) end left of Gear Data. The part's "Manufacturing Notes" property
-# (QTY) is not printed: the title block gives quantity (rule 7, round 4 of
-# the fan-out).
+# Numbered notes sit top-left (~100 chars at 1.79 mm/char, ending left of Gear
+# Data). Part "Manufacturing Notes" (QTY) is omitted since the title block
+# already carries quantity.
 NUMBERED_NOTES_POS = (0.015, 0.263)
 
 
-# Each fit names its mate (drawing-guidelines rule 4; ENFORCE round 1 of
-# #971 found them only in Gear Data, or nowhere). A mate serving several
-# dimensions is named once, in one numbered note those dimensions flag (rule
-# 4; screen of f21dfcdd2ba7): note 1 holds the bore's fit (bonded on
-# MHA-DT-37's spigot, T012/T018; bonded on MHA-DT-04's land 2, T024; sliding
-# on MHA-DT-04's land 1 and the MHA-DT-VN-71 key, T030..T120), note 2 the
-# teeth's mesh with MHA-DT-12 (``sheet_notes``).  Every bore is reamed and
-# prints its reamer's size with no band; its mate is turned to it last, so
-# the acceptance (and a bond's clearance, rule 23) prints once, on the mate's
-# sheet (rule 4, form 2; fit audit 2026-11-23).  The compound is MHA-DT-00's
-# bonding step's.
+# Multi-dimension mates are stated once in numbered notes (#971): note 1 covers
+# the bore fit (bonded on MHA-DT-37 spigot for T012/T018, bonded on MHA-DT-04
+# land 2 for T024, sliding on MHA-DT-04 land 1 + MHA-DT-VN-71 key for
+# T030..T120); note 2 covers tooth mesh with MHA-DT-12. Bores print reamer size
+# without a band (fit audit 2026-11-23); mate sheets carry turning acceptance
+# and MHA-DT-00 owns the bonding compound.
 SHAFT_MATE = "MHA-DT-04"
-# A matched pair names its mate by name and number (rule 4; round-1 review
-# of the fan-out: note 1 named MHA-DT-04 by number only, and no land).
+# Matched mates print both title and part number.
 SHAFT_NAME = str(_config.parts("dt-cone-gear-shaft")["title"]).upper()
 _TIP_GEAR = _config.parts("dt-cone-tip-gear")
 TIP_GEAR_MATE = str(_TIP_GEAR["number"]).strip().upper()  # MHA-DT-37
@@ -276,47 +237,31 @@ TEETH_NOTE_NUMBER = 2
 BORE_NOTE_FLAG = f"SEE NOTE {BORE_NOTE_NUMBER}"
 TEETH_NOTE_FLAG = f"SEE NOTE {TEETH_NOTE_NUMBER}"
 DIMENSION_CALLOUTS = {
-    # Every bore is round and reamed (owner decision 2026-11-09: no D-bore
-    # remains, so the 2026-09-29 no-process-word ruling, which applied to the
-    # D-bores only, no longer bears on this part): REAM (rule 7), the flag
-    # under the value.
+    # All bores are round and reamed (owner decision 2026-11-09 dropped D-bores).
     "BoreCutDia": f"REAM THRU\n{BORE_NOTE_FLAG}",
-    # The keyed bore (T030..T120) is round, so it takes the fit bore's REAM
-    # (rule 7).  The keyway's width prints (.0625) REF: the standard 1/16 A
-    # broach cuts it and the bought key MHA-DT-VN-71 is the gauge (note 1;
-    # drawing-guidelines rule 4, form 3: error_budget closes at a .010 key
-    # play, scatter MAE .2243 against .2195 at the broach's .004, machinist
-    # review r1, farm run 20261124T110807008Z).  T reads from its witnesses
-    # (keyway top, far side of the bore): a size carries its value, band and
-    # flag (machinist review of the C1-keyed sheets dropped KEYWAY TO FAR
-    # SIDE).
+    # Keyed bore (T030..T120) is reamed round; keyway width prints (.0625) REF
+    # cut by a standard 1/16 A broach with MHA-DT-VN-71 as gauge (error_budget
+    # closes up to .010 key play). T prints value, band, and note flag only.
     "KeyedBoreDia": f"REAM THRU\n{BORE_NOTE_FLAG}",
     "KeywayWidth": BORE_NOTE_FLAG,
     "KeywayT": BORE_NOTE_FLAG,
 
-    # The text is the same on every sheet: offset (OffsetText), the imported
-    # model dimension printed the LAST sheet's below-text on all of them (T006
-    # printed T120's "ON PITCH CIRCLE Ø63.500", farm runs of 746809f62 and
-    # 5000ea76b), so no per-configuration size can ride on it. The name
-    # stands over the value (CALLOUTS_ABOVE) and GEAR DATA prints the pitch
-    # diameter it is measured on: the callout keeps two lines of words
-    # (rule 7; screen of f21dfcdd2ba7 counted three). The short flag is the
-    # bottom row, so the shelf's leader closes on the block clear of it.
+    # Kept identical across all sheets: SolidWorks shares OffsetText below-text
+    # from the last sheet across every sheet. Name sits above (CALLOUTS_ABOVE)
+    # and GEAR DATA gives pitch diameter; short flag stays at the bottom so the
+    # shelf leader closes clear of it.
     "ToothThickness": TEETH_NOTE_FLAG,
-    # The origin circle is an inspection witness, not the off-centre root arc.
+    # Origin circle is an inspection witness rather than the off-centre root arc.
     "FloorDia": f"ROOT ENVELOPE\n{TEETH_NOTE_FLAG}",
-    # The cone set is a solid stack on the shaft; each gear's width sets the
-    # stations (user ruling 2026-09-28, spec FACE_WIDTH).
+    # Solid 20-gear stack on the shaft sets stations (user ruling 2026-09-28).
     "FaceWidth": f"20-GEAR STACK\nON {SHAFT_MATE}",
-    # RV-03's accepted T012 web (cad/config/parts/dt-cone-gear.yaml): what the
-    # single limit bounds, at the value.
+    # RV-03 accepted T012 web minimum (cad/config/parts/dt-cone-gear.yaml).
     "WebMin": "WEB, BORE TO ROOT",
 }
 
 
-# Text over the value. One line each: SOLIDWORKS drops a multi-line callout
-# above a value from the print (ENFORCE round 2 of #971: every two-line one
-# went unmatched in the PDF; draw_ch_amplitude_bar r1).
+# Above-value callouts must be single-line: SolidWorks drops multi-line above
+# callouts on print (#971).
 CALLOUTS_ABOVE = {
     "ToothThickness": "CIRCULAR TOOTH THICKNESS",
     "BlankDia": TEETH_NOTE_FLAG,
@@ -368,9 +313,7 @@ def bonded_fit_note(teeth: int) -> str:
     prints its own band (form 4; D50, D51 as amended, 2026-11-26).  T012's
     adds its bore edges' break (ROOT_SEAT_BREAK_LINE)."""
     if teeth in SPIGOT_TEETH:
-        # The clearance is derived from the reamed bore and the spigot's
-        # printed band, so it prints as REF (DT-03 machinist review, farm run
-        # 20261126T152648224Z: the note gave no clearance).
+        # Derived from the reamed bore and spigot band, so it prints as REF.
         mate = f"{TIP_GEAR_NAME} {TIP_GEAR_MATE} SPIGOT"
         low, high = dt_cone_gear_spec.bond_clearance_mm(teeth)
         clearance = f"{inch_text(low, 4)}-{inch_text(high, 4)}"
@@ -408,9 +351,8 @@ def sheet_notes(teeth: int) -> str:
         )
     else:
         fit = (bonded_fit_note(teeth),)
-    # "BY FEEL" read as a private phrase (machinist review of #3324 r1, 2 of
-    # 3 runs): the assembly acceptance is the function itself, turning with
-    # no bind (owner direction 2026-11-11, #2416).
+    # Functional acceptance: turns freely with no bind (owner direction
+    # 2026-11-11, #2416).
     return "\n".join((
         *fit,
         f"{TEETH_NOTE_NUMBER}. TEETH MESH WITH {CYLINDER_MATE}: ACCEPT OVER PINS PER GEAR DATA,",
@@ -451,9 +393,8 @@ def floor_dia_y(teeth: int) -> float:
     )
 
 
-# RV-03's T012 web text sits on its own dimension line, carried outboard past
-# the tip circle by this much (sheet metres).  Offset square to the line
-# (r3, r4 reviews), the extension lines ran through the text.
+# RV-03 T012 web text sits outboard past the tip circle on its dimension line
+# (sheet metres) so the extension lines do not strike the text.
 WEB_MIN_TEXT_OUTBOARD = 0.012
 
 
@@ -492,15 +433,10 @@ def front_keep(teeth: int) -> dict[str, tuple[float, float]]:
     return keep
 
 
-# The round bore's callout block (Ø, value and band over REAM THRU and the
-# flag) round its SetPosition point, measured on T012..T024 in the round-2
-# farm run 20261110T035403233Z: x -16.3..+16.3 mm, y -10.1..+9.0 mm, its
-# leader shoulder along the bottom edge. The block's lower-right corner stands
-# FRONT_BORE_DIA_REACH outside the tip circle at FRONT_BORE_DIA_ANGLE_DEG,
-# the one front-view diagonal no line takes (the centre mark runs square, the
-# root envelope's leader comes in from the upper right, T012's web runs down
-# left and the thickness witnesses run right): the radial leader crosses the
-# teeth to the bore's rim and nothing else.
+# Round-bore callout block extent around SetPosition (x -16.3..+16.3 mm,
+# y -10.1..+9.0 mm, leader shoulder along bottom edge). Lower-right corner sits
+# FRONT_BORE_DIA_REACH outside the tip circle at FRONT_BORE_DIA_ANGLE_DEG (the
+# open upper-left diagonal), so the radial leader reaches the bore rim cleanly.
 FRONT_BORE_DIA_TEXT_HALF_WIDTH = 0.0165
 FRONT_BORE_DIA_TEXT_DROP = 0.0101
 FRONT_BORE_DIA_REACH = 0.005
@@ -549,13 +485,9 @@ def bore_view_crop_radius(teeth: int) -> float:
 
 
 
-# The keyway's width (T030..T120) prints right of the crop circle under the
-# axis: its dimension line stands at the text, its witnesses run right from
-# the keyway top's corners. Its block (value and band over the note flag,
-# two rows) stands KEYWAY_WIDTH_TEXT_GAP right of the crop circle and its
-# top KEYWAY_WIDTH_TEXT_DROP + ARROW_TEXT_CLEARANCE under the lower witness,
-# where every keyed sheet has printed it; T's text then stands right of it,
-# so T's dimension line runs on under it.
+# Keyway width (T030..T120) sits right of the crop circle below the lower
+# witness (KEYWAY_WIDTH_TEXT_GAP right, KEYWAY_WIDTH_TEXT_DROP + arrow clearance
+# down); T's text sits further right so T's dimension line runs underneath.
 KEYWAY_WIDTH_TEXT_HALF_WIDTH = 0.014
 KEYWAY_WIDTH_TEXT_HALF_HEIGHT = 0.006
 KEYWAY_WIDTH_TEXT_GAP = 0.002
@@ -576,8 +508,7 @@ def bore_view_keep(teeth: int) -> dict[str, tuple[float, float]]:
         return {}
     x, y = BORE_VIEW_CENTER
     crop = bore_view_crop_radius(teeth)
-    # 3 mm right of x - 0.022: the inch seat band (+0.04572/+0.0254)
-    # ran the text 1.6 mm past the left inner border (#290 batch 0).
+    # Shifted 3 mm right so the inch seat band clears the left inner border.
     diameter = (x - 0.019, y + crop + BORE_VIEW_DIA_LIFT)
     ratio = _bore_view_ratio(teeth)
     top = keyway_top_offset_mm(teeth) * ratio / 1000.0
@@ -598,10 +529,8 @@ def bore_view_keep(teeth: int) -> dict[str, tuple[float, float]]:
     }
 
 
-# Rule 9: an enlarged view carries a letter, and its boundary, with the same
-# letter, sits on its parent (screen of f21dfcdd2ba7: "BORE PROFILE" was
-# named in prose only). DETAIL A is the bore view, its boundary ringing the
-# bore on the front view.
+# DETAIL A is the enlarged bore view; its lettered boundary rings the bore on
+# the front view.
 BORE_DETAIL_LETTER = "A"
 
 
@@ -614,16 +543,11 @@ def bore_view_label_top(teeth: int) -> float:
     return BORE_VIEW_CENTER[1] - bore_view_crop_radius(teeth) - KEYED_BORE_VIEW_LABEL_DROP
 
 
-# A's boundary stands this far outside the keyway's corners on paper, inside
-# the web: at .8 mm T030's letter (3:1) would not fit the web between that
-# ring and the root envelope.
+# Boundary margin outside the keyway corners on paper (kept tight so T030's
+# letter fits inside the web at 3:1).
 KEYED_BORE_DETAIL_MARGIN = 0.0006
-# A's letter stands down and right of the bore, the one diagonal no front-
-# view line takes: the centre mark runs square, the root envelope's
-# near-side leader comes in from the upper right, T012's web runs down left
-# (WEB_REFERENCE_ANGLE_DEG) and the thickness witnesses run right from the
-# 3 o'clock tooth. Where the web is narrower than the letter's reach, the
-# letter centres in the web.
+# Letter sits down-right of the bore (the open front-view diagonal), or
+# centred in the web where the web is narrower than the letter's reach.
 BORE_LETTER_ANGLE_DEG = -45.0
 
 
@@ -666,13 +590,9 @@ def front_detail_on_sheet(
     )
 
 
-# Sheet width of the face-width text block: the stack's "20-GEAR STACK" row
-# is wider than the banded value, 36.0 mm on every sheet of the ENFORCE
-# round-3 render. Where the face spans less than the text plus a clearance
-# each side, the text crowds its extension lines (#834 machinist review,
-# sheets 5-20; ENFORCE round 3, sheets 3-20, with the 29 mm the value alone
-# had measured): the text then stands outside, right of the view, on the
-# extended dimension line.
+# Width of the "20-GEAR STACK" face-width block (36 mm). When the scaled face
+# width is narrower than this plus margins (#834), the text moves outside right
+# on the extended dimension line.
 FACE_WIDTH_TEXT_WIDTH = 0.036
 FACE_WIDTH_TEXT_CLEARANCE = 0.002
 
@@ -684,17 +604,11 @@ def face_width_text_inside(teeth: int) -> bool:
     )
 
 
-# The face width's block is centred on its point, 12 mm under the side view
-# with the value alone (T084, ENFORCE round-1 render: block y 88-99 mm, view
-# bottom 104.5 mm). The stack's two lines under the value would raise its top
-# ~5 mm, onto the view, so the point drops by as much.
+# Drop under the side view for FaceWidth (12 mm for the value plus ~5 mm for
+# the two stack rows so the block clears the view bottom).
 FACE_WIDTH_DROP = 0.017
-# The tip diameter goes across the side view, beside the face width (rule 11;
-# repeat review of 218c85b6: a leader on the end view). Its extension lines
-# leave the front face at the tip radius; the text stands right of the view
-# at mid-height, between the arrows, the dimension line through it. The
-# block -- SEE NOTE 2 over the value and its band, 31 mm wide on the round-2
-# T120 ink -- clears the face by the gap and the iso view by 20 mm or more.
+# Tip diameter sits across the side view right of the face at mid-height
+# (SEE NOTE 2 over value/band, ~31 mm wide), clearing the face and iso view.
 BLANK_DIA_TEXT_HALF_WIDTH = 0.016
 BLANK_DIA_TEXT_GAP = 0.004
 
@@ -799,11 +713,9 @@ def _configure_views(
     bound_views = tuple(_early_bound(view, "IView") for view in views)
     for view in bound_views:
         view.ReferencedConfiguration = configuration
-    # The common drawing chokepoint deliberately does not treat EditRebuild3's
-    # BOOL as the sole health signal.  Exact configuration readback is followed
-    # by model-dimension import and configuration-qualified native bore-edge
-    # validation below.  IView.GetOutline cannot validate nominal geometry: the
-    # adapter contract records that SolidWorks pads that box with whitespace.
+    # EditRebuild3's bool is not a sufficient health signal; follow rebuild
+    # with configuration readback and native bore-edge validation. IView.
+    # GetOutline pads with whitespace and cannot validate nominal geometry.
     rebuild_drawing(adapter, label=f"{configuration} view configuration")
     for view in bound_views:
         observed = str(view.ReferencedConfiguration)
@@ -1053,23 +965,12 @@ def _check_exported_pdf(phase: str) -> None:
         assert_tooth_thickness_text_air(PDF)
 
 
-# The front view's bore centre mark draws the clock: its +X line is the
-# centreline the keyway (T030..T120) and the phase-0 tooth share, so their 0 deg
-# holds to the title block's angle (rule 26: features in line share a drawn
-# centreline; error_budget.yaml cone_flat_clock) and no sheet
-# dimensions it (machinist review of the C1-keyed sheets, PR 2 round 2: a
-# ±.25° clock in DETAIL A named a tooth that view does not draw). The line
-# runs from the bore's rim through that tooth to CENTRE_LINE_OVERRUN past
-# the tip, stopping CENTRE_LINE_DIMENSION_AIR short of the thickness
-# dimension's line: that line's midpoint, on the bore axis, starts the leader
-# to the thickness text's shelf, whose block straddles the axis 6.5 mm on.
-# The template already draws every line CENTRE_MARK_LINE_BASE_MM (model) past
-# the rim (the r3 print, every sheet 2.49-2.54 mm at its own scale), and
-# ICenterMark.SetExtendedLength adds its model length to that (PR 1's r4: its
-# T006 sheet asked 1.948 mm and printed the line to rim + (2.5 + 1.948) x 8,
-# 0.81 mm under the C of CIRCULAR). Where the base already passes the tip
-# the line keeps the template's length. swCenterMarkHandle_e Right 3
-# (draw_ch_rocker_strap); the other arms keep the template's.
+# Front bore centre mark +X arm (swCenterMarkHandle_e Right = 3) carries the
+# shared keyway / phase-0 tooth clock (error_budget.yaml cone_flat_clock; held
+# by title-block angle, undimensioned). Extend it CENTRE_LINE_OVERRUN past the
+# tip while stopping CENTRE_LINE_DIMENSION_AIR short of the thickness line.
+# Note: the template already draws CENTRE_MARK_LINE_BASE_MM past the rim, and
+# ICenterMark.SetExtendedLength adds to that base.
 CENTRE_LINE_OVERRUN = 0.0015
 CENTRE_LINE_DIMENSION_AIR = ARROW_TEXT_CLEARANCE
 CENTRE_MARK_LINE_BASE_MM = 2.5
@@ -1351,12 +1252,8 @@ def build(adapter: Any) -> dict[str, str]:
         _hide_tangent_edges(front, configuration)
         _assert_tooth_geometry(front, configuration, teeth)
 
-        # The bore view imports FIRST, while it is uncropped: a model
-        # dimension already on the sheet is not imported again, and no other
-        # view keeps the bore sketch's dimensions.  The sketch (BoreProfile,
-        # or KeyedBoreProfile on T030..T120) is consumed by its cut, so it
-        # imports without being shown (_drawing_hidden_sketches r21); a round
-        # bore's imports with the front view's.
+        # Import bore view first while uncropped (consumed bore sketch imports
+        # without being shown; round bores import with the front view).
         bore_annotations: list[Any] = []
         if bore_view is not None:
             _center_bore_view(adapter, bore_view, configuration)
@@ -1369,8 +1266,7 @@ def build(adapter: Any) -> dict[str, str]:
                 dimensions_by_feature=DRAWING_DIMENSIONS,
             )
             _crop_bore_view(adapter, bore_view, configuration, teeth, set(bore_keep))
-            # The keyway width is REF; note 1's broach and key trial govern
-            # (machinist review r1, farm run 20261124T110807008Z).
+            # Keyway width is REF; note 1's broach and key trial govern.
             width = [
                 item
                 for item in bore_annotations
@@ -1384,11 +1280,8 @@ def build(adapter: Any) -> dict[str, str]:
                 set_reference_dimension(
                     adapter, item, label=f"{configuration} keyway width reference"
                 )
-        # The part saves its authoring sketches hidden; the front view shows
-        # the tooth and floor ones again for their dimensions, the side view
-        # the tip-diameter witness (the iso view shows the part as saved).
-        # The targeted import still delivers the dimensions on every sheet
-        # after the first (probe 834-gapfloor-c301).
+        # Authoring sketches are saved hidden; show tooth/floor sketches in
+        # front view and tip-diameter witness in side view for targeted import.
         front_annotations = hidden_sketches.curate_view_dimensions(
             adapter,
             front,
@@ -1396,12 +1289,8 @@ def build(adapter: Any) -> dict[str, str]:
             view_label=f"{configuration} front",
             dimensions_by_feature=DRAWING_DIMENSIONS,
         )
-        # ENFORCE round 4 of #971: the root envelope's dimension line crossed
-        # the centre and the bore; its leader stops on its near rim. Through
-        # the centre it also crossed T012's web dimension line (screen of
-        # f21dfcdd2ba7, rule 14) and ran through DETAIL A's boundary. A round
-        # bore's diameter on the front view stops on its near rim likewise,
-        # clear of the centre mark and the web.
+        # Stop FloorDia (and round BoreCutDia) on the near rim (#971) so
+        # diameter lines do not cross the centre mark, DETAIL A, or T012's web.
         near_side = ("FloorDia",) if keyed(teeth) else ("FloorDia", "BoreCutDia")
         for name in near_side:
             found = [

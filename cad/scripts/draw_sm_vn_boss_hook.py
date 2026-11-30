@@ -74,21 +74,16 @@ INK_CELL_YMIN = 0.0651
 # clear the notes below it.
 FRONT_CENTER = (0.100, 0.175)
 ISO_CENTER = (0.310, 0.213)
-# The cut-end deburr is dimensioned on the 4:1 front view itself (its .04 leg
-# prints 4 mm long); a magnified detail added nothing a machinist needs.
+# Cut-end deburr is dimensioned directly on the 4:1 front view (.04 leg is 4 mm).
 FRONT_KEEP = {
     "FinishedOverall": (0.040, 0.175),
     "ChamferWidth": (0.150, 0.089),
     "ChamferAngle": (0.132, 0.106),
 }
-# The lead-in carries the title block's band: even its short leg brings the cut
-# end under the #25 tap drill, so the cut thread starts in the lever's tap. A
-# plain chamfer callout needs no reason or mate under it (rule 7).
+# Lead-in chamfer uses title-block tolerance; its short leg clears the #25 tap drill.
 NOTES_Y = 0.076
-# The footer's one general note, printed literally: the 1.59 overall is the
-# trimmed length by its own .XX band, so a note naming it the acceptance size
-# was narration (rule 7, novice-rubric screen). The source's Manufacturing
-# Notes property keeps the older text; the part is not re-keyed for it.
+# General note printed literally; the part's Manufacturing Notes property keeps
+# older text without re-keying the part.
 GENERAL_NOTE = "UNDIMENSIONED PURCHASED GEOMETRY IS REFERENCE."
 EXPECTED_CONTROLS = {
     "FinishedOverall": (
@@ -256,8 +251,7 @@ def build(adapter: Any) -> dict[str, str]:
     for view in (front, iso):
         view = _early_bound(view, "IView")
         view.ReferencedConfiguration = finished_configuration
-    # Hidden lines removed: the helix's back side, dashed, told the machinist
-    # nothing about a purchased thread and cluttered the cut end.
+    # Hidden lines removed: dashed back-side helix lines clutter the cut end.
     set_hidden_lines_removed(adapter, front)
     annotations = curate_view_dimensions(
         adapter, front, keep=FRONT_KEEP, view_label="finished overall and cut end",

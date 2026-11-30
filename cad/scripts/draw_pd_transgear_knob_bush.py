@@ -108,13 +108,12 @@ PNG = OUTPUTS.png
 SHEET_SCALE = (3.0, 1.0)
 VIEW_SCALE = (3, 1)
 _S = SHEET_SCALE[0] / SHEET_SCALE[1]
-# The face view upper left, A-A in the middle, the isometric lower left
-# under the hub Ø, clear of the title block (farm r6: lower right it
-# intruded 8 mm into it).
+# Face view upper left, A-A centred, isometric lower left under hub Ø to keep
+# clear of the title block.
 FACE_CENTER = (0.060, 0.200)
 SECTION_CENTER = (0.200, 0.170)
 ISO_CENTER = (0.110, 0.064)
-# The isometric's extent, read off r6: 39.6 x 92.2 mm about its centre.
+# Measured isometric bounding size (m) about its centre.
 ISO_SIZE_M = (0.0396, 0.0922)
 # Half the bush's hub, press and bore Ø and its length on the sheet, and the
 # cutting line's overrun past the hub.
@@ -141,21 +140,11 @@ REAR_FACE_X = SECTION_CENTER[0] + HALF_LENGTH
 # below datum A's tag.  Its scale row is dropped (``_drop_caption_scale``).
 CAPTION_XY = (SECTION_CENTER[0], SECTION_CENTER[1] - HALF_HUB - 0.045)
 
-# Section A-A's dimension texts.  Each diameter's text sits between its own
-# extension lines, so no dimension line runs out across another's extension
-# line (farm r6: the bore's, nested inside the hub's, crossed it; the bore
-# now prints on the face view).  Left of the hub face the hub Ø, far enough
-# out that the hub face's finish and caption stand between it and the part;
-# right of the rear face the press Ø, its block beyond the rear face's
-# finish and caption; its arrows stand outside its extension lines
-# (``_press_arrows_outside``).  Above: the hub station, then the overall
-# length over it.  The root radius' leader runs through the arc's centre, which lies
-# outside the part above and right of the upper root (r9: with the text
-# below the part it ran 37 mm through both walls and the bore to reach it).
-# Its text (24.8 mm) stands just right of the overall's rear extension line,
-# over the press Ø's upper extension line, so the leader rises 13 degrees
-# from the root clear over the press Ø and crosses only that one extension
-# line (rule 14).
+# Section A-A dimensions: each diameter sits between its own extension lines
+# (hub Ø left of hub face past its finish/caption; press Ø right of rear face
+# with outside arrows). Hub station and overall length stack above. Root
+# radius sits upper-right of the overall's rear witness so its leader rises
+# 13 deg clear of press Ø and crosses only that one extension line (rule 14).
 SECTION_KEEP = {
     "HubDia": (HUB_FACE_X - 0.060, SECTION_CENTER[1]),
     "HubLength": (
@@ -166,43 +155,30 @@ SECTION_KEEP = {
     "PressDia": (REAR_FACE_X + 0.108, SECTION_CENTER[1]),
     "ShoulderR": (REAR_FACE_X + 0.0175, SECTION_CENTER[1] + HALF_PRESS + 0.0085),
 }
-# The face view's bore Ø: its block centred above the view and right of the
-# bore's centre, so SolidWorks runs the leader from the shelf's LEFT end
-# (the end on the circle's side, as MHA-PD-25's end view lands its right
-# end) down onto the bore's upper-left quarter, left of the cutting line,
-# the block's shelf clear above the line's top letter.
+# Face-view bore Ø sits above and right of the bore centre so SolidWorks
+# drops the leader from the shelf's left end onto the upper-left quarter,
+# clear of the cutting line and its top letter.
 FACE_KEEP = {
     "BoreDia": (FACE_CENTER[0] + 0.015, FACE_CENTER[1] + HALF_HUB + 0.0265),
 }
 _ARROWS_OUTSIDE = 1  # swDimensionArrowsSide_e.swDimArrowsOutside
-# The bore's block, read off r6's A-A: 96 mm wide (its 37-character process
-# line, the longest the callout may carry), 25 mm from shelf to top.
+# Measured bore callout block size (m): 37-char max process row, 25 mm tall.
 BORE_BLOCK_SIZE_M = (0.096, 0.025)
 BORE_BLOCK_LINE_MAX = 37
-# The bore's numbered note (its top-left corner): in the open sheet right of
-# the SECTION caption and above the title block (its top at 0.066), under
-# the press Ø's lower arrow (r1: its tail ends at 0.148).  At most
-# BORE_NOTE_WIDTH characters a line, about 2.85 mm each, ends left of the
-# right border.
+# Bore note top-left: right of SECTION caption, above the title block (0.066)
+# and below press Ø's lower arrow tail (y ~0.148), clear of the right border.
 BORE_NOTE_XY = (0.290, 0.110)
 
-# A surface finish's ink, read off r6 relative to its symbol point: the
-# leader leaves 6.3 mm right of it, the symbol stands up to 7.2 mm above it,
-# its text 5.3-13.7 mm right and 4.3-6.8 mm up; a caption's two rows hang
-# 8.1 mm under its point and run 37.5 mm right.  So a leader that leaves
-# level or downward clears its own text (r6's face-view leader rose through
-# it), and each symbol sits ABOVE its landing.
+# Measured surface-finish ink relative to symbol point: leader leaves 6.3 mm
+# right, symbol rises 7.2 mm, caption hangs 8.1 mm below (37.5 mm wide). Keep
+# each symbol above its landing so the leader exits level/down clear of text.
 FINISH_LEADER_DX_M = 0.0063
 FINISH_SYMBOL_HEIGHT_M = 0.0072
 FINISH_TEXT_BOX_M = (0.0053, 0.0043, 0.0137, 0.0068)
 CAPTION_SIZE_M = (0.0375, 0.0081)
-# Each thrust face's pick lies on its cut edge on the lower half, midway
-# between the bore and its outer Ø.  Its symbol stands just above the pick's
-# height outboard of the face, inside that end's diameter's extension lines,
-# the leader falling to the face under the symbol; the caption over the
-# symbol.  Nothing crosses the hub Ø's or press Ø's extension lines (r6: the
-# symbols above the part had their leaders and captions on them and on the
-# lengths' extension lines).
+# Thrust-face picks lie on the lower cut edges midway between bore and OD;
+# symbols sit slightly above and outboard inside each end's Ø witnesses with
+# captions above them, crossing no diameter or length extension lines.
 _HUB_PICK = (HUB_FACE_X, SECTION_CENTER[1] - (BORE_DIA + HUB_DIA) / 4.0 * _S / 1000.0)
 _REAR_PICK = (
     REAR_FACE_X,
@@ -222,28 +198,16 @@ FACE_FINISHES = {
         (REAR_FACE_X + 0.004, _REAR_SYMBOL[1] + 0.019),
     ),
 }
-# Datum A rides the shoulder face's line, extended below the part, attached
-# to the shoulder's lower cut line in A-A (``_shoulder_cut_line``).  An
-# edge-attached tag re-solves to the foot of its leader on the edge's line,
-# the leader square to it (r6: the tag at (206.2, 128.2) landed at
-# (206.1, 153.3), straight above), so the tag stands left of the line at a
-# height below the hub: the triangle sits on the shoulder's extension, clear
-# under the hub Ø's lower extension line, its leader level.  r6 picked the 3 mm shoulder line by sheet
-# point and caught a neighbour instead, its leader crossing the hub Ø's
-# extension line; r8 asked for the shoulder's outer rim, which A-A does not
-# show (the cut face's own lines cover it, the bore's wall hides the rest).
+# Datum A attaches to the shoulder's lower cut line in A-A (outer rim is
+# hidden/overdrawn in the section). Edge-attached tags re-solve square to the
+# edge line, so placing the tag left of the line below the hub puts the
+# triangle on the shoulder's extension clear under hub Ø's lower witness.
 DATUM_A_XY = (SHOULDER_X - 0.012, SECTION_CENTER[1] - HALF_HUB - 0.010)
 
-# The face view's bore: the cutting line A runs vertically through its
-# centre, with its arrows and letters on the right (toward A-A), so the
-# frame, the finish and the Ø's leader all land on the bore's left half
-# (farm r5: the finish's leader ran through the lower letter, the frame's
-# crossed the line).  The frame (its top-left corner) is FRAME_WIDTH_M wide,
-# measured on r5 (its leader left the right end 37.2 mm from the corner): it
-# stands below the view at the sheet's left note column, its right end short
-# of the line, its leader rising to the bore's lower-left.  The finish
-# symbol stands left of the view above the horizontal centre line, its
-# leader falling onto the bore facing it.
+# Cutting line A runs vertically with arrows/letters on the right, so bore
+# FCF, finish, and Ø leader all land on the bore's left half. The FCF
+# (width FRAME_WIDTH_M) sits below left, leader rising to lower-left bore;
+# the finish symbol sits left above centre, leader falling onto the bore.
 FRAME_WIDTH_M = 0.0375
 FRAME_HEIGHT_M = 0.007
 FRAME_XY = (0.016, FACE_CENTER[1] - HALF_HUB - 0.012)
@@ -263,9 +227,8 @@ SECTION_POSITION_TOL_M = 1e-4
 # thrust face, at y = LENGTH). The hub takes the title block's .XX row; the
 # press prints (Ø.4385) REF, turned to the measured MHA-PD-19 hole for the
 # stated interference (its callout; declared as that reference and the
-# interference, the MHA-CH-12 land's form, so the traveler's pictures print
-# the fit to the measured mate and no analysis band: traveler review r2);
-# the shoulder's station its ±.001 and its root the printed R.005 MAX; the
+# interference, so the traveler prints the fit to the measured mate with no
+# analysis band); the shoulder's station its ±.001 and its root R.005 MAX; the
 # length its ±.002; the bore its H7 band, reamed through after pressing in
 # MHA-PD-19 (MHA-PD-00), square to A, under the stated wall. Each ``span``
 # is a diameter's model-Y extent. The sheet's one numbered note is the

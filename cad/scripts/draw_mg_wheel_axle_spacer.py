@@ -67,11 +67,8 @@ SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
-# A Ø.44 sleeve, its length set by the pen line (about .73), at 3:1: the face
-# view, the side view and the isometric on one row midway between the top
-# border and the title block (the mg-wheel-drum sheet's layout), with no
-# general note (drawing-guidelines.md rule 7 (notes: few, flagged, never a
-# method)).
+# Ø.44 sleeve at 3:1: front, side, and isometric aligned on one row between
+# the top border and title block, with no general note.
 SHEET_SCALE = (3.0, 1.0)
 VIEW_SCALE = (3, 1)
 FRONT_CENTER = (0.090, 0.155)
@@ -85,13 +82,9 @@ DRAWING_PRECISION_BY_NAME = {
     for name, digits in names.items()
 }
 
-# Both diameters import on the face view, where every diameter line runs
-# through the centre: two would cross there.  The bore keeps the face view,
-# its one-line callout up and right of it; the O.D. is a donor there and
-# moves onto the side view, right of the sleeve (drawing-guidelines.md rule
-# 11 (turned parts read like the lathe)).  The length and its two-line
-# callout hang under the side view, centred between its extension lines;
-# each callout line stays narrower than that span (spec LENGTH_CALLOUT).
+# Bore stays on the front view; OD imports there as a donor and moves to the
+# side view so two diameter lines do not cross at the center. Length sits
+# centered below the side view between its extension lines.
 FRONT_KEEP = {
     "SpacerOd": (0.050, 0.100),
     "SpacerBore": (0.130, 0.205),
@@ -100,24 +93,18 @@ RIGHT_KEEP = {
     "SpacerLength": (RIGHT_CENTER[0], RIGHT_CENTER[1] - OD / 2.0 * _S - 0.022),
 }
 OD_ON_SIDE = (RIGHT_CENTER[0] + LENGTH / 2.0 * _S + 0.030, RIGHT_CENTER[1])
-# The bore is a drilled clearance (rule 12 (hole and slot callouts say what to
-# do)). The length takes the title block's .XXX: MHA-MG-00 gauges the pin's
-# press from the spacer's outer face (owner ruling 2026-11-21), so it leaves
-# the nut stack; its callout names the function the three places carry, the
-# wheel on the pen line (rule 3; machinist review of 09dd163236).
+# Bore is a drilled clearance. Length uses .XXX precision because MHA-MG-00
+# gauges the pin press from the spacer's outer face (owner ruling 2026-11-21);
+# its callout identifies the wheel-to-pen-line locating function.
 DIMENSION_CALLOUTS = {
     "SpacerBore": BORE_CALLOUT,
     "SpacerLength": LENGTH_CALLOUT,
 }
 
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame
-# (build_mg_wheel_axle_spacer: axis +Z through the origin, the bar-side face
-# at z = 0, the datum end the length runs from; the washer face at z =
-# LENGTH). The length takes the title block's .XXX row (LENGTH_LIMITS); the
-# O.D. the title block's .XX row; the bore the DRILLED HOLES row. Each ``span`` is a
-# diameter's model-Z extent. The declarations print nothing.
+# Feature-export declarations in model frame (axis +Z, bar-side datum face at
+# z = 0, washer face at z = LENGTH; spans are model-Z extents). Length uses
+# .XXX, OD uses .XX, and bore uses the DRILLED HOLES tolerance row.
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_mg_wheel_axle_spacer"
 part_metadata(

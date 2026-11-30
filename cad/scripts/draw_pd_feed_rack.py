@@ -97,7 +97,7 @@ PNG = OUTPUTS.png
 SHEET_SCALE = (1.0, 1.0)
 VIEW_SCALE = (1, 1)
 FRONT_CENTER = (0.190, 0.205)
-# Third-angle: the view of the flat top (local -Y) stands under the front.
+# Third-angle: view of the flat top (local -Y) sits below the front.
 BOTTOM_CENTER = (FRONT_CENTER[0], 0.180)
 END_CENTER = (0.355, 0.120)
 END_SCALE = (4, 1)
@@ -107,9 +107,8 @@ _LEFT_END_X = FRONT_CENTER[0] - BAR_LENGTH / 2000.0
 FRONT_KEEP = {
     "Length": (FRONT_CENTER[0], 0.225),
 }
-# The tap stations run under the bottom view, the first two on one line
-# (TapStart ends where TapStation2 begins), the longer two stepped below;
-# the tap's place across the strip stands left of the first tap.
+# Tap stations sit under the bottom view (first two on one line, longer two
+# stepped below); TapFromFront sits left of the first tap.
 BOTTOM_KEEP = {
     "TapStart": (_LEFT_END_X + 0.026, 0.170),
     "TapStation2": (_LEFT_END_X + 0.080, 0.170),
@@ -126,15 +125,11 @@ GEAR_DATA_XY = (0.020, 0.254)
 # Under the isometric's label, left of the title block (x 0.216) and above
 # the border.
 NOTES_XY = (0.020, 0.064)
-# Rule 7: the part facts the views cannot carry; the mesh is set by the
-# MHA-PD-00 assembly steps, not on this part sheet. Rule 20: the taps' walls
-# to the strip's faces and to the tooth root (RV-03).
+# Sheet notes for facts outside views (mesh is set in MHA-PD-00 assembly,
+# tap wall minimums per RV-03).
 NOTES_TEXT = f"END TOOTH PHASE NOT CONTROLLED.\n{TAP_FACE_WALL_STATEMENT}"
-# The tap callout (~69 x 21 mm, centred here) stands right of the bottom
-# view's right end (x 324.8) and above VIEW A, its leader on the fourth tap.
-# At (0.330, 0.192) its top came 1.9 mm under VIEW A's letter and the audit
-# read them as one block (r6), so it sits 4 mm lower, wholly right of the
-# bottom view: its top ~6 mm under the letter, clear of the border.
+# Tap callout (~69 x 21 mm) sits right of the bottom view and above VIEW A
+# (~6 mm below the letter, clear of the border), leader on the fourth tap.
 TAP_CALLOUT_XY = (0.365, 0.188)
 # Rule 7/20: each tap's limit about its tooth centre and its engagement
 # (RV-02), worded in pd_feed_rack_callouts.
@@ -156,15 +151,12 @@ _SW_SHADED = 3
 _SHADED_MODES = (3, 7)
 
 # Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, beside the constants of the
-# code that prints it, in the part frame (pd_feed_rack_spec: length +X from
-# the left cut end, the flat top at Y=0 with the teeth toward +Y, the front
-# face at Z=0). Bands are the title block's rows at the places the sheet
-# prints (DRAWING_PRECISION_BY_NAME), TapStart its native symmetric band
-# (DRAWING_SYMMETRIC_BANDS_MM), the tap drill the DRILLED HOLES row and both
-# depths the callout's three places (TAP_CALLOUT_PRECISION). The section and
-# the teeth are the purchased strip's, printed (.1875) REF with the gear
-# data. The declarations print nothing.
+# features-travelers.md) in the part frame (pd_feed_rack_spec: length +X from
+# left cut end, flat top at Y = 0 with teeth toward +Y, front face at Z = 0).
+# Bands come from title-block rows (DRAWING_PRECISION_BY_NAME), TapStart's
+# symmetric band (DRAWING_SYMMETRIC_BANDS_MM), DRILLED HOLES for tap drill,
+# and TAP_CALLOUT_PRECISION for depths. Section and teeth are purchased (.1875)
+# REF. Print-free metadata only.
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pd_feed_rack"
 _CALLOUTS = "pd_feed_rack_callouts"
@@ -600,13 +592,10 @@ def build(adapter: Any) -> dict[str, str]:
     # attached after placement can leave a view's edge set unregenerated.
     for view in (front, bottom, end, iso):
         set_hidden_lines_removed(adapter, view)
-    # On this part every SetDisplayMode4 leaves the views' cosmetic threads at
-    # draft quality and only the cosmetic-thread import's rebuild lifts them to
-    # precise (farm probe 959ae11: True after the import, False again after
-    # the HLR loop and after a shaded transition, on the octant and the
-    # standard isometric alike; r2-r5 failed finalize on it). So the isometric
-    # goes Shaded With Edges first and the import follows; finalize's own
-    # SetDisplayMode4 then finds the mode already set and leaves the threads.
+    # SetDisplayMode4 drops cosmetic threads on this part to draft quality; only
+    # importing cosmetic threads lifts them back to precise. Switch iso to
+    # Shaded With Edges first, then import, so finalize sees the mode already
+    # set and preserves precise threads.
     _set_shaded_with_edges(iso)
     import_cosmetic_threads(adapter, iso)
     # SolidWorks pins its own "Tapped Hole" note beside a tap's native callout

@@ -74,12 +74,9 @@ SECTION_LINE = (
     (FRONT_CENTER[0], FRONT_CENTER[1] - HALF_OD - 0.005),
     (FRONT_CENTER[0], FRONT_CENTER[1] + HALF_OD + 0.005),
 )
-# The .11 thickness sits right of the 2.8 mm-wide extension-line pair on the
-# extended dimension line: centred over the lines, their overshoot struck its
-# text (machinist review, 2026-10-23).  It prints its value alone: a reason on
-# a size with no band of its own is narration (drawing-guidelines.md rule 7),
-# and the disc's thickness is measured and compensated where the pedestal is
-# located, so it sets no printed stack.
+# Offset the .11 thickness right of the 2.8 mm extension-line pair so their
+# overshoot does not strike the text. Prints value alone (compensated at
+# pedestal installation).
 SECTION_KEEP = {
     "DiscDia": (0.195, 0.175),
     "BoreDia": (0.270, 0.175),

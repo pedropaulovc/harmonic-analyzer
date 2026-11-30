@@ -97,13 +97,10 @@ SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
-# Machinist review of 7f7fc1717: the end view sat beside a vertical
-# elevation, out of projection, and alone carried the diameter.  The *Right
-# side view now lays the pin as it is turned (model +Z to the left: the crown
-# on the left, the seated end on the right) and its Right-plane profiles put
-# the diameter, the length and the crown radius on it.  Third angle: the
-# *Front end view looks at the crown end, so it projects to the LEFT and
-# shares the side view's Y station.  Its bbox centre is the pin's mid-length.
+# *Right side view lays the pin as turned (model +Z left: crown left, seated
+# end right) and carries diameter, length, and crown radius. Third-angle:
+# *Front looks at the crown end, projecting left at the same Y; bbox centre is
+# mid-length.
 SHEET_SCALE = (8.0, 1.0)
 _S = SHEET_SCALE[0] / 1000.0
 OVERALL = PIN_LEN + CAP_SAG
@@ -119,37 +116,29 @@ def side_view_x(z_mm: float) -> float:
     return RIGHT_CENTER[0] - (z_mm - OVERALL / 2.0) * _S
 
 
-# Both lengths sit ABOVE the side view (Depth inner, the reference overall
-# outer), so every extension line runs up and the crown's radius leader
-# reaches it from the lower left without crossing one.  The diameter sits
-# below, its dimension line right of centre so the axis-centerline pick at
-# the view's middle lands on bare face.  The shank's roughness symbol sits
-# above the shank between the crown-root extension line and the Depth text.
+# Both lengths sit above the side view (Depth inner, REF overall outer) so
+# extension lines run up and the crown radius leader reaches from lower left
+# clear of them. Diameter sits below, offset right of centre so the axis pick
+# lands on bare face; shank roughness symbol sits above the shank under Depth.
 RIGHT_KEEP = {
     "PinDia": (RIGHT_CENTER[0] + 0.040, RIGHT_CENTER[1] - HALF_DIA - 0.030),
-    # 39 mm above the shank (was 31): the shank's CAM CONTACT finish symbol
-    # sits between it and the shank, and the crowding gap must exceed the
-    # symbol's 11.5 mm height (machinist review r5 of #1009).
+    # 39 mm above shank to clear the 11.5 mm-tall CAM CONTACT finish symbol.
     "Depth": (RIGHT_CENTER[0], RIGHT_CENTER[1] + HALF_DIA + 0.039),
     # Lower left, on the line from the crown centre through its lower flank,
     # so the radius leader lands on the crown below the axis.
     "CapR": (0.105, 0.110),
 }
 OVERALL_TEXT_XY = (RIGHT_CENTER[0], RIGHT_CENTER[1] + HALF_DIA + 0.067)
-# The shank is the drill rod as received, so its size prints REF beside the
-# stock (rule 4: a diameter bought to size and never cut prints the stock;
-# dt_pinion_cam_pin_spec.PIN_DIA_CALLOUT), and the fit by its standard name,
-# bonded with its LOCTITE grade (U27, #290).  The length and the crown
-# radius carry their values only (rule 7).
+# As-received drill rod prints REF beside stock (PIN_DIA_CALLOUT) and standard
+# fit bonded with its LOCTITE grade (U27, #290). Length and crown radius print
+# values only.
 DIMENSION_CALLOUTS = {
     "PinDia": PIN_DIA_CALLOUT,
 }
 
-# A representative station on the exposed shank identifies the whole
-# cylindrical finish face, not a restricted operating-contact band.  The
-# finish leader falls to the right below the target and Ra text.  Assembly
-# axis-distance geometry, not the unused free crown, establishes the contact
-# surface (test_the_cam_rides_the_shank_short_of_the_crown).
+# Representative station on the exposed shank (identifies the full cylindrical
+# face; cam rides the shank per test_the_cam_rides_the_shank_short_of_the_crown).
+# Finish leader falls down-right below the target and Ra text.
 CAM_CONTACT_FROM_SEATED_END_MM = 15.0
 SHANK_FINISH_SYMBOL_XY = (0.168, RIGHT_CENTER[1] + HALF_DIA + 0.006)
 # End A's chamfer (END_A_CHAMFER_NOTE): a leader note on the side view, its
@@ -308,11 +297,8 @@ def _shank_face(view: Any) -> Any:
     return resolve_faces(document, {control.key: control.face})[control.key]
 
 
-# swAnnotationType_e.swCenterMarkSym.  The template centre-marks the end
-# view's circle as it is placed; an unconditional auto_center_marks printed a
-# second identical mark over it (layout audit duplicate-annotation,
-# DetailItem347/348 on r1-r2 of #1009), so the sheet adds one only if the
-# template did not, and proves exactly one.
+# swAnnotationType_e.swCenterMarkSym. The template auto-marks the end circle
+# on placement, so only add a center mark if missing and verify count == 1.
 _CENTER_MARK_ANNOTATION = 13
 
 

@@ -68,20 +68,14 @@ _SUPPLIER_LANES = {
     "collar_diameter": ("right", 0.040),
     "thread_diameter": ("right", 0.012),
 }
-# Native 9aae text is 3.5 mm high; its line sits 2.7781 mm below the requested
-# annotation point. These separated lanes need 16/20 mm below/above the actual
-# padded outline, not the old stacked 24/34 mm. Fitting still measures every
-# native scale: the observed 11.4028 mm fixed outline padding is not scaled.
-# Preserve the native-observed text envelope during the initial view fit:
-# head text reaches 14.0069 mm left and diameter text reaches 25.4278 mm right.
-# The conservative 66.5 mm right reserve permits 4:1. Final diameter lanes
-# are placed from measured witness lines and text bounds, not this budget.
+# Initial text envelope for view fit (measured native text is 3.5 mm high,
+# line 2.78 mm below anchor, 11.4 mm unscaled outline padding, head text
+# ~14.0 mm left, diameter text ~25.4 mm right). Final diameter lanes are
+# placed from measured witness lines and text bounds after import.
 _SUPPLIER_TEXT_ROOM = {"left": 0.0145, "bottom": 0.008, "right": 0.0265, "top": 0.004}
 _POSITION_TOLERANCE_M = 1e-5  # Same 10 um as imported-dimension placement readback.
-# Printed thread-diameter ink tops sit 1.06 mm above the native text box (farm
-# audit 20261031T195237722Z): at the bare 2.2 mm drop the collar witness stood
-# 1.14 mm from the ink and the thread line crossed it within half a text height.
-# The extra 1.5 mm leaves ~2.6 mm printed clearance on both counts.
+# Printed thread-diameter ink rises ~1.06 mm above the native text box; add
+# 1.5 mm drop so text and thread line keep ~2.6 mm clearance from the collar witness.
 _THREAD_TEXT_DROP_M = 0.0015
 SUPPLIER_MARGINS = {
     "*Front": tuple(
@@ -326,10 +320,9 @@ def _short_native_geometry(record: Mapping[str, Any]) -> dict[str, Any]:
         raise RuntimeError(
             "short thumb supplier dimension lost a tip-incident native line"
         )
-    # Offset text can draw an unregistered connector and underline. When these
-    # become collinear with the physical line they are also classified dim-line,
-    # but neither has an endpoint at a physical arrow tip (native 012dd).
-    # They remain in the full raw-path ink audit, never in the physical tail reach.
+    # Offset text can draw an unregistered connector and underline collinear
+    # with the dimension line, but neither ends at a physical arrow tip. Keep
+    # them in the raw-path ink audit, excluded from physical tail reach.
     reach = [
         x
         for segment in (
@@ -644,9 +637,8 @@ def _shelf_short_text(
             raise RuntimeError(
                 f"{name}: short supplier line was not placed before offset mode"
             )
-        # Native 012dd made the offset-mode line pass through the old annotation
-        # anchor, not its text baseline. Seed that anchor from BOTH measured
-        # arrow tips before changing mode; never guess the font-dependent gap.
+        # Offset-mode lines pass through the prior annotation anchor rather than
+        # the text baseline; seed that anchor from both measured arrow tips first.
         left, right = expected[name]["tips"]
         if abs(left[1] - right[1]) > _POSITION_TOLERANCE_M:
             raise RuntimeError(

@@ -73,45 +73,22 @@ SPEC = DRAWINGS_BY_NAME["ch_vn_spring_hook"]
 MACHINIST_REVIEW = MachinistReviewMode.ENFORCE
 SOURCE = SPEC.source
 OUTPUTS = DrawingOutputs(**SPEC.outputs)
-# The finished part is 25.4 x 12.7 mm (1.00 in overall), its shank cut to keep
-# full thread through the coefficient plate: 5:1 keeps the front view
-# inside the counter anchor's 4:1 sheet band, raised so the cut end's deburr
-# dimensions clear the notes.  The deburr is dimensioned on the front view
-# itself, as on the counter anchor: machinist review r7 found a 20:1 detail for
-# a plain end chamfer added nothing a machinist needs.
+# Finished part is 25.4 x 12.7 mm (1.00 in overall), shank cut for full thread
+# through the coefficient plate. At 5:1 the front view sits clear of the notes,
+# with the plain end deburr dimensioned directly on it.
 SHEET_SCALE = (5.0, 1.0)
 ISO_SCALE = (3.0, 1.0)
-# The view centres on its outline. The settled 31.3 mm part (run 0c4519c5
-# read y 0.1014..0.2711 at centre 0.18625, a 0.0848 half-height) stood centred
-# at 0.1805 with its cut end at 0.1023; each shorter part drops the centre by
-# half its on-sheet shortening to keep the cut end there. The deburr ink below
-# was settled on the 30.734 mm part centred at 0.1791 (cut end 0.1032). The
-# 25.400 mm part, 26.67 mm shorter on the sheet than that one, centres at
-# 0.1664, 0.6 mm above the strict half-shortening (0.16577), so its cut end
-# stands about 0.1038 and the outline spans about 0.1038..0.2308, clear of the
-# 0.0651 notes band; CHAMFER_VERTEX carries that 0.6 mm to the deburr texts.
+# Front view is centered on its outline, shifted up 0.6 mm from the 30.734 mm
+# baseline half-shortening so the cut end stays near y = 0.1038 (clear of the
+# 0.0651 notes band); CHAMFER_VERTEX carries that offset to the deburr text.
 FRONT_CENTER = (0.100, 0.1664)
 ISO_CENTER = (0.310, 0.209)
-# The settled isometric outline is 0.0543 half-height about its centre (run
-# 80ff6d1a read y 0.1587..0.2673 at centre 0.213, 0.6 mm past the border);
-# centred at 0.209 its top is 0.2633 and its bottom 0.1547.
-# Deburr texts, settled on the 30.734 mm part with its .018 leg (FRONT_CENTER
-# keeps its cut end where runs fa43a1a5, ae121732 read it, above), whose 45
-# deg vertex -- where the chamfer meets the cut end -- stood at (106.5, 103.2)
-# mm; SolidWorks runs the angle's arc through its text
-# and breaks it at the text box. Parked at radius 22.3 next to the 45 deg ray
-# it sat on its own chamfer extension line and arc arrowhead (machinist
-# b344192, rule 14), so the text is centred on the bisector (22.5 deg) at
-# radius 26. Settled native ink (run boxes at SolidWorks' widths): the 45
-# deg's arrowheads stand 3.6 and 4.8 mm off its text, its extension lines 6.0
-# and 7.2 mm, its lower arrowhead 4.5 mm off the width block, and no own line
-# runs inside any control's text. The width block stands right of the shank,
-# clear of its own extension lines (review r8: centred under the 2.3 mm leg
-# they were struck) and ~6 mm above the notes. A longer trim grows the
-# centred outline at the cut end, which drops by half the growth, a lower
-# FRONT_CENTER drops it by as much, and a longer leg moves the vertex inboard;
-# the deburr texts follow the vertex so that settled ink keeps its
-# clearances. The shared layout audit, not a sheet check, guards the ink.
+# Isometric outline half-height is 0.0543 m (y = 0.1547..0.2633 at center 0.209).
+# SolidWorks runs the 45 deg chamfer angle arc through its text box; centering
+# the angle text on the 22.5 deg bisector at radius 26 mm keeps its arrowheads
+# and extension lines clear. Width text sits right of the shank above the notes.
+# Deburr positions track CHAMFER_VERTEX (where chamfer meets cut end) so trim or
+# leg changes preserve clearances; the shared layout audit enforces ink bounds.
 _SETTLED_OVERALL_MM = 30.734
 _SETTLED_FRONT_CENTER_Y = 0.1791
 _SETTLED_CUT_END_Y = 0.1032
@@ -133,10 +110,8 @@ FRONT_KEEP = {
         CHAMFER_VERTEX[1] + _ANGLE_TEXT_RADIUS * math.sin(_ANGLE_TEXT_BEARING),
     ),
 }
-# The deburr prints under the title block's .XX (#2314), so like the overall
-# and the counter anchor's deburr it carries no reason (rule 7): its stack
-# (short leg under the #6-32 tap drill, long leg charged below the plate so
-# full thread spans it) is ch_vn_spring_hook_spec's.
+# Deburr uses title-block .XX (#2314), so it carries no note reason; the
+# tolerance stack lives in ch_vn_spring_hook_spec.
 EXPECTED_CONTROLS = {
     "FinishedOverall": (
         FINISHED_OVERALL_MM / 1000,
@@ -300,8 +275,8 @@ def build(adapter: Any) -> dict[str, str]:
     for view in (front, iso):
         view = _early_bound(view, "IView")
         view.ReferencedConfiguration = finished_configuration
-    # Hidden lines removed: the helix's back side, dashed, told the machinist
-    # nothing about a purchased thread and cluttered the cut end (review r7).
+    # Hidden lines removed so back-side purchased thread helices do not clutter
+    # the cut end.
     set_hidden_lines_removed(adapter, front)
     annotations = curate_view_dimensions(
         adapter, front, keep=FRONT_KEEP, view_label="finished overall and cut end",
@@ -310,9 +285,8 @@ def build(adapter: Any) -> dict[str, str]:
     set_dimension_precision(adapter, annotations, DIMENSION_PRECISION)
     _verify_controls(annotations)
     refs = _supplier_references(adapter, front)
-    # Footer notes belong to the sheet. The curates leave the front view
-    # active, and a note added there is view-owned ink its cell polices (the
-    # Supplier row at y 0.060 sits below the 0.0651 cell floor).
+    # Footer notes belong to the sheet; curating leaves the front view active,
+    # where view-owned notes would trip the 0.0651 view cell floor.
     drawing = _early_bound(draw, "IDrawingDoc")
     drawing.ActivateView("")  # False is documented for sheet context.
     if drawing.GetEditSheet() is not True or drawing.ActiveDrawingView is not None:

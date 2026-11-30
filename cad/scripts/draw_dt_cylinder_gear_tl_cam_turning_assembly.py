@@ -128,24 +128,11 @@ BOM_DESCRIPTIONS = {
 BOM_COMPONENT_IDENTITIES: dict[str, tuple[str, str | None]] = {
     stem: (stem, None) for stem in BOM_COMPONENTS
 }
-# Items 1 and 2 balloon in the front view, items 3-5 in the shaded
-# isometric, each walking its own body (no computed anchor). A side view
-# sees every round item's rims edge-on, each drawn as one line across the
-# item's axis, and on a short line no computed anchor held: frozen points
-# on those rims probed as no edge at all (run 20261113T012650242Z, item 5's
-# head top; run 20261113T042822797Z, item 2's top rim .025 short of the
-# line's end). Item 1's walked point landed where asked in every side view
-# since. Item 2 walked in the isometric landed on the washer's rim beside
-# item 4 (run 20261114T221042598Z's review), so it walks in the front view
-# at 1:1 with items 4 and 5 hidden there, as in the top view, so nothing
-# stands on its top end; run 20261114T225432834Z's walk landed it on that
-# end (then under the washer) and the ring put its circle on the top view's
-# Ø3.25 outline (balloon box x 96.8-107.2, y 159.7-170.2 mm), so its circle
-# is moved to STUB_BALLOON_XY, its leader left on the walked landing. The
-# isometric draws items 3-5's rims as ellipses
-# (run 20261113T085510850Z placed all four bought items there), as the fly
-# cutter's set screw does on its end-on bottom view
-# (draw_dt_cone_tip_gear_tl_cutter_assembly).
+# Items 1 and 2 balloon in the front view (walked on body geometry); items 3-5
+# balloon in the shaded isometric, where circular rims project as ellipses
+# instead of short edge-on lines where computed anchors fail. Items 4 and 5 are
+# hidden in front/top so item 2's top end is exposed; item 2's circle moves to
+# STUB_BALLOON_XY (keeping its walked leader) to clear the top view outline.
 BALLOON_ANCHORS = {stem: BalloonAnchor() for stem in BOM_COMPONENTS}
 FRONT_ITEMS = (BODY, STUB)
 ISO_ITEMS = (CLOCK_PIN, WASHER, SCREW_STEM)
@@ -159,24 +146,11 @@ def _kit(body_xyz: tuple[float, float, float]) -> tuple[float, float, float]:
     return tuple(value / 1000.0 for value in fixture.kit_point(body_xyz))
 
 
-# Sheet metres, sheet 1. The top view and the front view are one third-angle
-# pair at the sheet's 1:1: each is placed by the register's face centre at
-# the same x, so the top view projects straight up off the front view (run
-# 20261113T085510850Z's review: a 1:1 top view over a 2:1 right view turned
-# 90 deg is no projected pair). The front view shows the clock pin behind
-# the stub; sheet 2's exploded right view shows it. The isometric sits
-# under them with its balloon ring inside the left border and clear of the
-# title block (x >= 0.216 m, y <= 0.066 m): run 20261113T085510850Z rang
-# items 2 and 4 outside the border from x .045; run 20261113T171903296Z,
-# from (.060, .052), still put item 2's circle 1.67 mm over it (left edge
-# x 11.0 mm) and item 5's 1.38 mm from the front view's item 1. The
-# isometric moved 14 mm right and 5 mm down (item 2's edge at about 25 mm,
-# 12 mm inside) and the front view 15 mm up (items 1 and 5 about 15 mm apart,
-# centre to centre), every view and balloon translating with its view. The
-# front view's caption sits under it, right of item 1's leader. The BOM and
-# the one numbered sequence fill the right half, the steps under the BOM's
-# two-line rows (run 20261113T085510850Z printed them over rows 4 and 5 from
-# y .214) and above the title block.
+# Sheet 1 layout (sheet m). Top and front form a 1:1 third-angle pair aligned
+# on the register face center X; the clock pin sits behind the stub here and is
+# shown on sheet 2's exploded right view. Isometric sits below with its balloon
+# ring inside the left border and clear of the title block (x >= 0.216,
+# y <= 0.066). BOM and numbered steps fill the right half above the title block.
 TOP_CENTER = (0.090, 0.200)
 FRONT_CENTER = (TOP_CENTER[0], 0.135)
 ISO_CENTER = (0.074, 0.047)
@@ -195,26 +169,18 @@ TOP_CAPTION = "TOP VIEW\nITEMS 4 AND 5 OFF"
 FRONT_CAPTION = "FRONT VIEW\nITEMS 4 AND 5 OFF"
 ISO_NOTE = f"ISOMETRIC VIEW SCALE {ISO_SCALE[0]:g}:{ISO_SCALE[1]:g}"
 
-# Kit-frame radii and heights the exploded view and its labels use. The top
-# view carries no dimensions: the throw and pin station are item 1's own
-# geometry, printed on its sheet, and the throw is set on item 2 by indicator
-# (run 20261113T204849556Z's review: over-specification).
+# Kit-frame radii and heights for the exploded view and labels. Top view carries
+# no dimensions: throw and pin station live on item 1's sheet, and throw is
+# dial-indicated on item 2 during setup.
 _R = fixture.BODY_DIA / 2.0
 _STUB_R = fixture.DOWEL_DIA / 2.0
 _STUB_TOP = fixture.THICKNESS + fixture.STUB_STAND
 _PIN_TOP = fixture.THICKNESS + fixture.PIN_STAND
 
-# One numbered sequence (rule 22; the arbor kit's dt_cone_gear_tl_arbor_
-# assembly_spec): the kit's one-time presses and set-up, then the steps for
-# each gear, each check straight after the work it verifies (run
-# 20261114T231845023Z's review: a separate CHECKS block was out of step with
-# the work). Each press has its slip-fit branch (rule 23): a press that
-# slides in by hand means item 1's ream misses its callout's press fit, so
-# item 1 is rejected and the kit restarted (run 20261114T234325728Z's review:
-# a fallback bond lacked rule 23's bonded-joint items). The throw is set on
-# item 2 before any gear goes on, by the jaws in line with it, and its remedy
-# is the same adjustment: no rework loop. The turning direction before
-# clamping is CUT_TURNS_GEAR_CLOCKWISE's (spec).
+# One numbered sequence: one-time kit presses and setup, then per-gear steps,
+# with each check immediately after its operation. Slip-fit press branch rejects
+# item 1 (missed press ream) and restarts the kit. Throw is set by chuck jaws on
+# item 2 before mounting any gear; turning direction matches CUT_TURNS_GEAR_CLOCKWISE.
 
 
 def _slip_reject(item: int, pressed: str) -> str:
@@ -252,9 +218,8 @@ _KIT += (
     f"{fixture.THROW_READING_BAND_TEXT} OF ZERO (SETTING TABLE, SHEET 2).",
 )
 THROW_CHECK_STEP = len(_KIT)
-# Moving the pair leaves all four jaws tight, so the check that follows is
-# the check of the fixture as it is left. The repeat starts where item 2 is
-# turned back toward the indicator, not at the zero (Codjiflo, #2712).
+# Moving the jaw pair leaves all four jaws tight so the check measures the final
+# fixture state; repeat starts turning item 2 back toward the indicator (#2712).
 _KIT += (
     f"IF STEP {THROW_CHECK_STEP} FAILS, LOOSEN ONE JAW OF THE PAIR IN LINE WITH "
     f"ITEM 2, TIGHTEN THE OTHER, AND REPEAT FROM STEP {THROW_ZERO_STEP - 1}.",
@@ -271,8 +236,7 @@ _GEAR: tuple[str, ...] = (
 )
 FIRST_GEAR_STEP = len(_KIT) + 1
 STEPS: tuple[str, ...] = (*_KIT, *_GEAR)
-# Characters a printed line: about 2.45 mm each from x .219 (run
-# 20261113T171903296Z's render), 78 ending some 8 mm inside the right border.
+# Wrap at 78 chars (~2.45 mm/char from x=0.219, ~8 mm inside the right border).
 STEP_WIDTH = 78
 
 
@@ -310,11 +274,10 @@ if not fixture.CUT_TURNS_GEAR_CLOCKWISE or not any(
 ):
     raise AssertionError("the gear must be turned the way the cut pushes it")
 
-# --- sheet 2: the exploded view ----------------------------------------------
-# The kit's right view at 2:1 with items 1-3 seated; the phantom gear, item 4
-# and item 5 drawn off item 2's axis in fitting order, each GAP above the
-# last. Kit-frame millimetres: the right view's horizontal is kit Z, its
-# vertical kit Y; item 2's axis stands at kit z = +STUB_OFFSET.
+# --- sheet 2: exploded view --------------------------------------------------
+# Right view at 2:1 with items 1-3 seated; phantom gear, item 4, and item 5
+# stack off item 2's axis in fitting order by GAP. Kit-frame mm: horizontal is
+# kit Z, vertical is kit Y; item 2's axis sits at kit z = +STUB_OFFSET.
 EXPLODED_CENTER = (0.120, 0.100)
 GAP = 8.0
 AXIS_Z = fixture.STUB_OFFSET
@@ -413,10 +376,8 @@ LABEL_TIPS: dict[str, Point3] = {
     PIN_LABEL: _yz(_PIN_TOP, -fixture.PIN_Y),
     BODY_LABEL: _yz(fixture.THICKNESS / 2.0, -_R),
 }
-# Sheet metres: every label stands in one column right of the view, its
-# rows in the tips' top-to-bottom order, at least a label's height apart;
-# the caption top-left, the steps for each gear under it, both above the
-# view (item 5's head stands at about y .185, run 20261115T062946929Z).
+# Sheet m: labels stack in one column right of the view in top-to-bottom tip
+# order; caption and per-gear steps sit top-left above the view (item 5 head ~y=0.185).
 LABEL_COLUMN_X = 0.300
 CAPTION_XY = (0.030, 0.255)
 GEAR_STEPS_XY = (0.030, 0.244)
@@ -424,15 +385,10 @@ LABEL_GAP = 0.006
 CHAR_WIDTH = 0.00255  # default-format note text, per character
 LINE_PITCH = 0.0046
 
-# Rule 22: the two measurable kit settings, item 2's stand (step 1) and its
-# throw (steps 9-14), print in a setting table as well as in the steps
-# (run 20261118T083019774Z's review: printed only in step text). Sheet 1 is
-# full, so the table stands at sheet 2's top right: right of the steps for
-# each gear (78 characters from x .030 end by about x .221), above the label
-# column (item 5's label at about y .19), inside the right border. The
-# helper cuts each column to its longest cell at 2.8 mm a character; a cell
-# that prints wider wraps onto a taller row, which this table's 60 mm of
-# free height absorbs, and the read-back box is checked.
+# Summary table for the two measurable kit settings (item 2 stand and throw)
+# at sheet 2 top-right, right of the 78-char per-gear steps (x <= 0.221) and
+# above the label column (y ~ 0.19). Columns size at 2.8 mm/char with 60 mm of
+# vertical headroom for any wrapped cell; read-back bbox is verified.
 SETTING_TABLE_XY = (0.228, 0.262)
 SETTING_TABLE_FLOOR = 0.200
 SETTING_TABLE_CLEARANCE = 0.003

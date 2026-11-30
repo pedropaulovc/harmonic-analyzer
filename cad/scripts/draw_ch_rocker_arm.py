@@ -196,8 +196,8 @@ part_metadata(
 )
 
 FRONT_CENTER = (0.180, 0.175)
-# View F (3:1) stands alone in the free band left of the front view, between
-# the 292.5 row's left witness (x 0.107) and the border, above the notes.
+# View F (3:1) sits in the free band left of the front view, between the
+# 292.5 left witness (x 0.107) and the border, above the notes.
 RIGHT_CENTER = (0.074, 0.195)
 RIGHT_SCALE = (rocker_notes.RIGHT_VIEW_SCALE, 1)
 ISO_CENTER = (0.345, 0.205)
@@ -225,8 +225,7 @@ END_SCALE = (2.0, 1.0)
 # D's letter sits below-right of its small parent fence around A, clear of the
 # R800/R816 texts below the strap's left half; DETAIL_STYLE leads it to the fence.
 DETAIL_LETTER_XY = {"D": (0.188, 0.161), "E": (0.264, 0.155)}
-# Both enlarged views print their boundary circle on the front (rule 9:
-# ch-fab-2 r3, 2/3 runs read D, a leader and letter alone, as unlabelled).
+# Print parent boundary circles on the front view for both details D and E.
 DETAIL_NO_OUTLINE = {"D": False, "E": False}
 # swDetViewStyle_e. D's fence is close to the hub OD on the 1:2 front;
 # a free letter made it read as a third concentric circle. Both letters sit
@@ -236,13 +235,9 @@ DETAIL_STYLE = {"D": 2, "E": 2}  # swDetViewLEADER
 # DOT on the printed south centre-mark arm, at the actual hole's south rim.
 # Keep the circular model edge attached; never move an FCF attachment by setter.
 FCF_XY = (0.262, 0.1001)
-# Datum C's symbol hangs under the rod-pin frame at the middle of its width
-# (Y14.5 puts a feature of size's datum feature symbol on its frame; a tag on
-# the hole callout attaches to nothing -- _drawing_gdt.add_frame_datum_feature).
-# v43 printed ⌖|Ø0.20|A|B|C as 7.0+16.3+6.2+5.6+6.6 mm cells, one 7.0 mm row:
-# without C the frame is ~35.1 mm wide. The helper holds x to the frame and
-# fails the sheet past 3 mm; 5 mm of stem stand above the 7 mm letter box,
-# whose bottom middle this is.
+# Datum C hangs under the rod-pin position frame at mid-width (Y14.5 attaches a
+# feature-of-size datum to its frame; _drawing_gdt.add_frame_datum_feature).
+# Frame is ~35.1 x 7.0 mm without C; 5 mm stem sits above the 7 mm letter box.
 ROD_FRAME_SIZE = (0.0351, 0.0070)
 DATUM_TAG_BOX = 0.007
 ROD_DATUM_C_XY = (
@@ -251,21 +246,14 @@ ROD_DATUM_C_XY = (
 )
 # Short leftward hole leader exits E without tracing the tapered material edge.
 ROD_CALLOUT_XY = (0.279, 0.115)
-# The iso caption's top-left, under the iso's right half and right of the end
-# view. Beside the end view (0.315, 0.150) it read as that
-# view's label, 0.4 mm from HubLength's "+0.05" (r743-p1s-B2 render). Raised
-# from 0.183: the r1 render put the strap thickness value on its baseline.
+# Iso caption top-left, under the iso's right half, clear of HubLength and
+# strap thickness.
 ISO_CAPTION_XY = (0.325, 0.189)
-# View F's own label (Opus review #1020: unlabeled at a scale other than the
-# sheet's): under the view, below the hub width's row.
+# View F label below the hub-width row (scale differs from sheet scale).
 RIGHT_CAPTION_XY = (0.052, 0.119)
-# Its viewing arrow (Opus #1020 r1: an enlarged view off the 1:2 front's
-# projection line reads as a removed view only with one): a letter note whose
-# straight leader points -X at the rod tip's radial land, level with the
-# land's midpoint, the tip just outside E's parent circle (right edge ~0.255
-# at that level). The letter (centred on that level, ~0.181) sits over the
-# 8.46 pin witness (~0.176) and left of the 8.46 dimension line (PIN_Y_TEXT_XY
-# x): r4's leader, from right of that line, crossed its outside-arrow tail.
+# Viewing arrow for removed View F: straight leader points -X at the rod-tip
+# radial land midpoint just outside E's circle (~0.255); letter sits above the
+# 8.46 witness and left of PIN_Y_TEXT_XY so its leader clears the arrow tail.
 VIEW_ARROW_TEXT_X = 0.2625
 VIEW_ARROW_TIP_GAP = 0.0035
 VIEW_LETTER_HEIGHT = 0.005
@@ -294,41 +282,26 @@ ARC_PROFILE_DATUMS = ("A", "B", "C")
 # 132.76 R816/TAPER row; its leader rises left of the frame to R816.
 ARC_PROFILE_FRAME_XY = {
     "TopRadius": (0.130, 0.211),
-    # 10 mm left of the mm seat: Detail E's letter leader crossed the inch
-    # frame's C cell (inch r1 Opus). Its stub and rise from x 0.197 crossed
-    # the lower .315's dimension line (x 0.196) twice (fab-2 r4); at x 0.206
-    # E's leader (x 254.4-255.9 mm across the frame's height, r5 render) ran
-    # down its right edge (fab-2 r5). Measured on the r5 render: the frame
-    # prints 50.0 mm wide from x request - 0.1 mm, its stub 6.35 mm long. At
-    # 0.202 the right edge is ~2.5 mm left of E's leader, and the stub ends
-    # ~3 mm right of the .315 line, now at x 0.1925 (~3 mm right of D's tag).
-    # The pick keeps its 3 mm offset right of the frame's left edge.
+    # Frame prints 50.0 mm wide with a 6.35 mm stub; x = 0.202 keeps ~2.5 mm
+    # left of Detail E's letter leader and ~3 mm right of the lower .315 line.
     "BottomRadius": (0.202, 0.163),
 }
 ARC_PROFILE_PICK_X_MM = {"TopRadius": -130.0, "BottomRadius": 50.0}
 # Both arcs keep the exterior radius-leader dressing.
 ARC_RADIUS_NAMES = ("TopRadius", "BottomRadius")
-# The lower frame's between symbol: its zone runs from the top-arc end at -X
-# (J), down the land and taper, along R816, and up to the top-arc end at +X (K).
-# Both letters point at their corners in the front view, the frame's view.
-# Sheet offsets from the projected corner (v43 render): J sits left of the
-# (292.51) witness. K's outboard side is view F's arrow letter: any K text right
-# of its corner puts K's leader box over F's (main-r1 farm audit, 0.9 mm), so K
-# sits above its corner, centred between the 133.07 and (292.51) extension
-# lines (2.2 mm each side) and 2 mm above the E circle.
+# Lower-frame between endpoints: J at the -X top-arc end, K at +X, pointing at
+# their front-view corners. J sits left of the (292.51) witness; K sits above
+# its corner between the 133.07 and (292.51) witnesses (2 mm over E's circle)
+# so K clears View F's arrow letter.
 PROFILE_BETWEEN = ("J", "K")
 BETWEEN_POINT_OFFSET = {"J": (-0.007, 0.002), "K": (-0.0039, 0.008)}
-# Sheet-layout clearance, NOT a manufacturing tolerance. SIDE_SMART may put
-# the native junction on either frame edge; prove its rebuilt route, not a
-# junction inferred from the requested top-left or a fixed frame width.
+# Sheet-layout clearance, not a manufacturing tolerance. SIDE_SMART may put
+# the native junction on either frame edge; verify the rebuilt route directly.
 ARC_PROFILE_TEXT_CLEARANCE_M = 0.001
 
-# General notes. The linked block renders ~4.1 mm a line, so its 18 lines run
-# ~75 mm. Anchored by its top at y 0.082, the last two ran past the bottom
-# border into the zone band (r743-p1s-B2 render). The block is now seated from
-# its MEASURED extent: rendered bottom NOTES_BORDER_CLEARANCE above the
-# sheet's drawable region, left edge on NOTES_LEFT. A block that then reaches
-# NOTES_CEILING, reserved below the front-view callouts, fails the build.
+# General notes (~4.1 mm/line): seated from measured extent so rendered bottom
+# sits NOTES_BORDER_CLEARANCE above the drawable border and left on NOTES_LEFT;
+# reaching NOTES_CEILING (below front-view callouts) fails the build.
 NOTES_LEFT = 0.020
 NOTES_BORDER_CLEARANCE = 0.003
 NOTES_CEILING = 0.110
@@ -339,8 +312,8 @@ NOTES_SEAT_SETTLE = 0.00005
 # Below any note text height this sheet prints (the linked block pitches ~4.1).
 NOTES_MIN_LINE_PITCH = 0.0025
 
-# Tip-face midpoint (model mm): the top-arc endpoint pushed half the tip face
-# outward along the end radius -- on the +Z land edge detail E's 5.59 measures.
+# Tip-face midpoint (model mm): top-arc endpoint pushed half the tip face
+# outward along the end radius, on the +Z land edge measured by Detail E's 5.59.
 _TIP_FACE_MID_X = TOP_END_X + (TIP_FACE / 2.0) * (TOP_END_X / R_TOP)
 _TIP_FACE_MID_Y = TOP_END_Y - (TIP_FACE / 2.0) * math.cos(TOP_ARC_LEN / 2.0 / R_TOP)
 _ROD_TIP_Y = TOP_END_Y - TIP_FACE * math.cos(_ALPHA_TOP)
@@ -352,18 +325,13 @@ _BOT_END_Y = CENTER_Y - math.sqrt(R_BOTTOM**2 - BOT_END_X**2)
 # below the R800/R816 texts.
 # The longest dimension is outermost (#1440), above both BASIC land locators.
 OVERALL_WIDTH_TEXT_XY = (FRONT_CENTER[0], 0.254)
-# Right taper: its BASIC box at 0.132 printed 1.6 mm into Detail D's view box
-# (r3 layout audit; D's top ~0.1309); at 0.137 it clears it.
-# Left taper: its native BASIC box reaches y ~0.1498, not the request y.
-# R800 therefore uses one below-text row above it; a two-row block would
-# route the radius shoulder through this box (PR #1746 native-audit review).
+# Right taper clears Detail D's top (~0.1309). Left taper's BASIC box reaches
+# y ~0.1498, so R800 uses a single below-text row above it (PR #1746).
 TAPER_INTERSECTION_TEXT_XY = (0.219, 0.137)
-# 6.5 mm right of its R816-era seat: the wider inch qualifier's left end
-# cleared the taper witness only from x 0.1335 (inch r1 Opus).
+# Shifted right so the inch qualifier clears the taper witness.
 LEFT_TAPER_TEXT_XY = (0.1335, 0.142)
 LAND_LOCATION_TEXT_XY = (0.219, 0.242)
-# The J land's row mirrors the K land's about A (FRONT_CENTER x 0.180): both
-# ends are dimensioned on the view, not left to a mirror note (main-r1 Opus).
+# Mirrors K land about A (x 0.180) so both ends are dimensioned directly.
 LEFT_LAND_LOCATION_TEXT_XY = (0.141, 0.242)
 PIN_X_TEXT_XY = (0.219, 0.197)
 # Its dimension line runs at the text's x, right of the view-F letter.
@@ -471,7 +439,7 @@ for _name, _sign, _face in (("tip_land_pos_x", 1, _RIGHT[0]), ("tip_land_neg_x",
             "dimension_type": ("basic", (("draw_ch_rocker_arm", "_dress_detail_dimensions"),)),
             "radial_tip_end": ([_sign * _TIP[0], _TIP[1]], ("ROD_TIP_X", "TOP_END_Y", "TIP_FACE", ("_rocker_interface", "CURVE_RADIUS"), ("_rocker_interface", "CENTER_Y"))),
             "top_edge_feature": ("top_edge", (("draw_ch_rocker_arm", "_dress_detail_dimensions"),)),
-            # Each land's own BASIC LAND row from A (the J row, main-r1 Opus).
+            # Each land's BASIC LAND row from A.
             "station": (rocker.ROD_TIP_X, ("ROD_TIP_X", ("draw_ch_rocker_arm", "_add_rocker_outline_dimensions"))),
             "station_nominal": (rocker.ROD_TIP_X, ("ROD_TIP_X",)),
             # The land angle is read across the shortest land the zones allow.
@@ -508,10 +476,8 @@ def _outline(view: Any, *, label: str) -> tuple[float, float, float, float]:
     return outline
 
 
-# R12 native caption air read 22.761 -> 3.221 -> 3.221 -> 2.745 mm:
-# GetExtent moved by 0.476569 mm, one pixel at the logged 2.098 px/mm.
-# Aim at 4 mm so that readback quantization cannot chase the 3 mm hard guard.
-# Half the extra 1 mm permits one-pixel ink settling, not less required air.
+# GetExtent quantizes in ~0.477 mm steps (1 px at 2.098 px/mm). Target 4 mm air
+# so quantization stays above the 3 mm guard, with 0.5 mm settle allowance.
 _DETAIL_CAPTION_TARGET_AIR_M = 0.004
 _DETAIL_CAPTION_SETTLE_M = (_DETAIL_CAPTION_TARGET_AIR_M - 0.003) / 2.0
 # Leave the native land-angle witness clear of Detail E's linked caption.
@@ -602,8 +568,7 @@ def _detail_crop(adapter: Any, view: Any, *, label: str) -> tuple[float, float, 
         raise RuntimeError(f"{context}: native detail scale/independence changed: {ratio!r}")
     (physical,) = _project(adapter, view, (centre,), label=f"detail {label} actual physical centre")
     magnification = scale / parent_scale
-    # Independent R18-proven formula validates the NEW parent view inverse hop
-    # in both directions, rather than trusting a generic box that merely fits.
+    # Check the parent-view inverse transform in both directions.
     crop_centre = tuple(physical[i] + (parent_centre[i] - expected_parent_centre[i]) * magnification
                         for i in range(2))
     radius = parent_radius * magnification
@@ -862,7 +827,7 @@ def _record_detail_caption(adapter: Any, view: Any, sheet: Any, *, label: str, s
             before_display = dict(reader.errors)
             display = _dump_display(reader, data)
             # Font/spacing are optional to the shared audit, but native fields
-            # in THIS probe must not turn a None answer into "" or zero.
+            # in this probe must not coerce None to "" or zero.
             bound_data = reader.bind(data, "IDisplayData")
             for index, fragment in enumerate(display.get("texts", [])):
                 fragment["font"] = reader.need(lambda i=index: bound_data.GetTextFontAtIndex(i))
@@ -893,8 +858,8 @@ def _record_detail_caption(adapter: Any, view: Any, sheet: Any, *, label: str, s
             )
             entry["native_display_fragment_positions"] = [fragment["pos"] for fragment in fragments]
             entry["native_display_position_basis"] = "offsets from DisplayData origin per API; not measured sheet glyph bounds"
-            # Deliberately omit note.GetExtent from the decoder input: otherwise
-            # the free-note branch would just echo it as an "exact" text box.
+            # Omit note.GetExtent from decoder input so the free-note branch
+            # cannot echo it as an "exact" text box.
             record = {"type": 6, "name": f"detail {label} caption", "display": display}
             advance = calibrate_sheet_advance((record,)) if not display_errors else None
             geometry = (annotation_geometry(record, owner=f"detail {label}", advance=advance)
@@ -1182,8 +1147,8 @@ def _require_detail_circle_display_heights(front: Any, height: float) -> None:
         if next_index > size:
             raise RuntimeError(f"detail D/E: truncated native circle arrow record: circle_index={number}, info={info!r}")
         index = next_index
-    # The official example checks count/allocated size and loops declared
-    # records only. R16 observed unused allocation; accept only exact zeroes.
+    # Official API example loops declared records only; require exact zeroes
+    # in any unused trailing allocation.
     if any(info[unused] != 0 for unused in range(index, size)):
         raise RuntimeError(f"detail D/E: nonzero unused native circle display data={info!r}")
     decoded = _detail_circles(info)
@@ -1902,15 +1867,11 @@ def _require_datum_on_bore(app: Any, tag: Any, bore_edge: Any) -> None:
         raise RuntimeError("datum A is dangling")
 
 
-# Every marked model dimension has exactly one face-view owner.
-# The radius texts sit below the strap's left half, outside both parent
-# circles, between the left taper row and the strap: R816's leader lands on
-# the lower arc well left of A's centreline (Opus #1020 review). R800 has one
-# below-text row and sits 40 mm left of R816's two-row block; its extra 4 mm
-# height keeps the shoulder above the left taper's native BASIC box.
-# The lower arc's BASIC from A sits right of A under the strap, clear of
-# D's tag (left) and left of the lower profile frame's leader (right). Its
-# text sits under the frame's bottom (~0.156) with ~4 mm of air.
+# Every marked model dimension has one face-view owner. R800/R816 sit below the
+# strap's left half between the left taper row and the strap (R800 sits 4 mm
+# higher with one below-text row so its shoulder clears the left taper box).
+# Lower-arc BASIC from A sits right of A under the strap, between D's tag and
+# the lower profile frame leader, ~4 mm below the frame bottom (~0.156).
 FRONT_KEEP = {
     "TopRadius": (0.120, 0.160),
     "BottomRadius": (0.160, 0.156),
@@ -1977,59 +1938,37 @@ HUB_OD = requirement(
         "position_datums": (["A"], (("draw_ch_rocker_arm", "_hub_position_frame"),)),
     }, precision={"dia": _P, "coaxiality_dia": _FRAME_P},
 )
-# The Ø10.20's attached position frame takes its leader shoulder and lifts the
-# value ~11 mm above the requested point (main-r1 farm screen: from 0.122 onto
-# the 132.76 R816/TAPER row). Requested lower, the stack lands in the free
-# band right of D's crop and under that dimension line (~0.131) either way.
+# Ø10.20's attached position frame lifts the value ~11 mm above its request;
+# requesting lower keeps the stack right of D's crop under y ~0.131.
 HUB_KEEP = {
-    # The fit's (CLEARANCE ... REF) row is the widest (~71 mm ink); at x 0.117
-    # it touched D's crop (ch-fab-2 r2: 0.0 mm air, 1.0 required), so 5 mm
-    # further west leaves ~3.5 mm.
+    # Clears D's crop by ~3.5 mm for the ~71 mm (CLEARANCE ... REF) row.
     "PivotDia": (0.112, 0.086),
     "HubDia": (0.212, 0.108),
 }
-# The 2X 5.59 box sits between its own witnesses: the upper one passes its
-# top-left corner (0.05 mm at the plain 5.59, main-r1 PDF), so the widened
-# text is requested 2 mm lower, centred in the 124.0-133.4 mm clear band.
+# Centred in the 124.0-133.4 mm clear band so the widened 2X 5.59 clears its
+# upper witness.
 END_KEEP = {
     "RodTipLen": (0.377, 0.128),
     "TipLandAngle": (0.372, 0.082),
 }
-# View F at 3:1 (RIGHT_CENTER; strap faces x 0.0703/0.0777, hub ends
-# 0.0634/0.0846 at the .278 hub, part y 0.151-0.239, hub y 0.160-0.190). Native centres each
-# value-plus-three-row block on its request and runs the dimension line under
-# the block (r4: the 2.500 line at the block's bottom, 158 mm, through the
-# hub). Both blocks sit left of the view, clear of the border (0.0125):
-# * the strap thickness with its fork-fit rows high, so its line (~0.214,
-#   model y ~21) crosses the strap alone, above the hub (Opus #1020 r2 C3);
-#   its position frame to G hangs under that line, over the hub;
-# * the hub length low, its line (~0.142) under the strap's bottom edge.
-# The root fillets' single limit reads left of the view between the two
-# blocks, under the strap's position frame and over the hub, its leader short
-# down-right to the +Z hub-root corner it measures (r3 run: requested right of
-# the view, the leader crossed the strap to that corner).
+# View F at 3:1 (strap faces x 0.0703/0.0777, hub ends 0.0634/0.0846, part
+# y 0.151-0.239, hub y 0.160-0.190). SolidWorks centres each multi-row block on
+# its request and draws the dimension line underneath. Stacked left of the view:
+# * strap thickness high (line ~0.214 above hub), position frame to G below it;
+# * root fillets in the middle, short leader down-right to the +Z hub root;
+# * hub length low (line ~0.142 below strap bottom).
 STRAP_THICKNESS_TEXT_XY = (0.044, 0.2246)
-# The hub width names what it does (rule 4): it keeps the neighbouring arms
-# apart on the shaft they all float on (#3114). The part sheet adds no
-# assembly reference (rule 7).
+# Hub width names its spacer role on the shaft (#3114); no assembly reference.
 HUB_LENGTH_TEXT = rocker_notes.HUB_LENGTH_CALLOUT
-# Two rows under the value: one row lower than the four-row block's seat keeps
-# its line (~0.142) where it was, under the strap's bottom edge.
+# Two rows under the value keep its line at ~0.142 below the strap bottom.
 HUB_LENGTH_TEXT_XY = (0.039, 0.1519)
-# The value plus two rows (#2136 r3: with three rows its top met the strap's
-# position frame), centred under that frame and left of the hub end.
+# Value plus two rows, centred under the strap position frame left of the hub.
 HUB_ROOT_TEXT_XY = (0.039, 0.199)
-# Datum G is the hub's -Z end face (#1579 owner ruling, option 1): a face
-# that stops the neighbouring arm (#3114), one a shop can set up on, where the
-# hub-width centre plane it replaces could only be derived. The strap frame's
-# ⌖0.10|G holds the strap's centre plane at a BASIC from that face to view
-# F's centreline. Both stand in the view's one free column, right of the -Z
-# face (x ~0.0846: view F stands 1 mm left of 0.075, set when the hub was
-# .300 long and the BASIC a boxed .1500, r1 leaf 20261111T225635Z; the .278
-# hub and its .139 leave more room) and short of the front view's 132.8 left witness
-# (FRONT_LEFT_WITNESS_X): G's triangle on the face's lower half, its box
-# straight out right; the BASIC's line above the hub (top ~0.190), its boxed
-# text out right of the face.
+# Datum G is the hub's -Z end face (#1579 owner ruling, option 1; stops the
+# neighbouring arm, #3114). Strap frame ⌖0.10|G locates the strap centre plane
+# via a BASIC from G to view F's centreline. Both sit in the free column right
+# of the -Z face (x ~0.0846) and left of FRONT_LEFT_WITNESS_X: G on the lower
+# hub half, BASIC line above the hub (top ~0.190).
 HUB_FACE_DATUM_LANDING_Y_MM = rocker_interface.PIVOT_MID_Y - rocker.HUB_DIA / 4.0
 HUB_FACE_DATUM_STANDOFF_M = 0.0075
 HUB_FACE_BASIC_TEXT_XY = (0.0945, 0.199)
@@ -2077,11 +2016,10 @@ STRAP_DATUM_B = requirement(
         "datum": ("B", (("draw_ch_rocker_arm", "build"),)),
     }, precision={"thickness": _STRAP_P},
 )
-# The hub-to-strap root fillets, both strap faces: a torus about the pivot
-# axis whose tube centre stands HUB_ROOT_RADIUS_MAX off the hub wall and off
-# the strap face. View F prints the single limit "2X R0.2 MAX", so the band
-# runs from sharp to the modelled radius, and that radius is the largest
-# corner the work may leave there (prechips corner_radius_max_design).
+# Hub-to-strap root fillets on both strap faces: a torus about the pivot axis
+# whose tube centre sits HUB_ROOT_RADIUS_MAX off the hub wall and strap face.
+# View F prints "2X R0.2 MAX" (sharp to modelled radius, prechips
+# corner_radius_max_design).
 _ROOT_P = rocker_notes.DRAWING_PRECISION["HubRoot"]["HubRootRadius"]
 _ROOT_SOURCES = ("HUB_ROOT_RADIUS_MAX", ("ch_rocker_arm_notes", "HUB_ROOT_R_TOL_TYPE"), ("draw_ch_rocker_arm", "_dress_hub_root"))
 HUB_ROOT = requirement(
@@ -2209,8 +2147,7 @@ def _dress_detail_dimensions(
         if name == "RodTipLen":
             # The land runs inside the J↔K profile: BASIC, the zone is its band.
             set_basic_dimension(adapter, display, label="tip land length")
-            # Both tip lands are this BASIC: the J land is counted here, not
-            # left to a mirror note (main-r1 Opus).
+            # Counts both tip lands directly on the view.
             display.SetText(1, rocker_notes.TIP_LAND_PREFIX)
             if str(display.GetText(1) or "") != rocker_notes.TIP_LAND_PREFIX:
                 raise RuntimeError("tip land length lost its 2X count")
@@ -2445,9 +2382,8 @@ PIVOT_CENTRE_MARK_ARMS_MM = {
     2: PIVOT_MID_Y - PIVOT_HOLE_DIA / 2.0 + PIVOT_CENTRELINE_OVERRUN_MM,
     3: PIVOT_CENTRELINE_OVERRUN_MM,
 }
-# A centre mark's annotation anchor stands off its hole's centre (r1 farm:
-# 2.6 mm from A on the 1:2 front), so the pivot's mark is the one nearest A,
-# within this sheet distance; the rod-pin hole's stands ~66 mm away.
+# Centre-mark anchors sit off the hole centre (~2.6 mm at 1:2); match the mark
+# nearest A within this distance (rod-pin hole sits ~66 mm away).
 _MARK_MATCH_M = 0.005
 
 
@@ -3319,8 +3255,8 @@ def _r24_record(adapter: Any, annotation: Any, *, label: str) -> tuple[dict[str,
                 or (width is not None and (not _native_finite_scalar(width) or width < 0.0))):
             raise RuntimeError(f"{label}: invalid native text scalar at {index}")
         native_text = {"t": text, "pos": position, "h": height, "ang": angle, "ref": anchor}
-        # This reports table-cell text-in-box width, NOT glyph ink. Legitimate
-        # zero (styleNone) retains the existing calibrated advance estimate.
+        # Reports table-cell text-in-box width, not glyph ink; zero retains the
+        # calibrated advance estimate.
         if width:
             native_text["w"] = width
         raw_texts.append(native_text)
@@ -3567,7 +3503,7 @@ def _require_rod_tip_endpoints(
         raise RuntimeError("detail E 5.59: unreadable native arrow footprint")
     observed_gaps, used_arrows, witnesses = [], set(), []
     for index, point in enumerate(endpoints):
-        # Exact persisted circle containment; NO display-census ULP here.
+        # Exact persisted circle containment; no display-census ULP allowance.
         if math.dist(point, circle[:2]) > circle[2]:
             raise RuntimeError(f"detail E 5.59: actual end-face endpoint {index} outside unchanged crop")
         candidates = []
@@ -3786,8 +3722,8 @@ def _require_arc_profile_clearance(
         for record in records:
             if record.get("owner_type") == 2 or record.get("visible") in (2, 3):
                 continue
-            # Construction marks carry no callout text; every other annotation
-            # must be measurable, rather than quietly dropping a foreign box.
+            # Construction marks carry no callout text; all other annotations
+            # must be measurable rather than dropped.
             if record.get("type") in (1, 13, 15):
                 continue
             try:
@@ -3984,17 +3920,14 @@ def build(adapter: Any) -> dict[str, str]:
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
-    # Detail D's small circles printed as polygons at the default curve
-    # resolution (machinist review r1, #2108 batch B).
+    # Avoid polygonal small circles in Detail D at default curve quality (#2108).
     set_precise_curve_quality(adapter, label="rocker-arm")
 
     # Explicit per-view scale (an auto-scaled view shifts every coordinate pick).
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=(1, 2))
-    # View F, the 3:1 removed right end view: the 2.50 x ~29 strap section --
-    # prints the strap thickness, the hub width, datum G on the hub's -Z end
-    # face with its BASIC to the strap's centre plane, and the hub-root
-    # fillets, gives the through direction, and carries datum B (the broad
-    # face) so the rod-pin position frame has an orientation datum.
+    # View F (3:1 removed right end view): carries strap thickness, hub width,
+    # datum G on the -Z hub face with its BASIC to the strap centre plane,
+    # hub-root fillets, and datum B (broad face) for the rod-pin position frame.
     right = place_view(adapter, str(SOURCE), "*Right", *RIGHT_CENTER, scale=RIGHT_SCALE)
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=(1, 4))
     for view in (right, iso):
@@ -4045,11 +3978,8 @@ def build(adapter: Any) -> dict[str, str]:
     except Exception as exc:  # noqa: BLE001 - the imported native drawing still exists
         _capture_layout_failure(adapter, phase, exc)
         raise
-    # The hub length and the strap thickness only show in the end view; the
-    # front looks down their direction. Codex #936 (PRRT_kwDOPHDy386mRk__):
-    # RIGHT_KEEP was declared but never curated, so the +0.05/0 band that sets
-    # all 20 channel stations never printed. Targeted by feature, so only
-    # Hub's and Strap's dimensions arrive, each selected by its feature name.
+    # Hub length and strap thickness only show in the end view (#936); target
+    # by feature so only Hub and Strap dimensions import.
     right_annotations = curate_view_dimensions(
         adapter,
         right,
@@ -4073,10 +4003,9 @@ def build(adapter: Any) -> dict[str, str]:
             "TipLandAngle": rocker_notes.DRAWING_PRECISION["StrapProfile"]["TipLandAngle"],
         },
     )
-    # Each band names what it serves (Opus #1020): hub length keeps the
-    # neighbouring arms apart; the strap's thickness is the rod fork's side clearance.
-    # Both multi-row callouts sit below their values: above-text line breaks
-    # print as one run.
+    # Each band names its function: hub length spaces neighbouring arms, strap
+    # thickness sets rod-fork side clearance. Multi-row callouts sit below
+    # their values because above-text line breaks print as one run.
     set_dimension_callouts(
         adapter, right_annotations, {
             "HubLength": HUB_LENGTH_TEXT,
@@ -4123,8 +4052,7 @@ def build(adapter: Any) -> dict[str, str]:
         )
     _extend_pivot_centreline(adapter, front)
 
-    # E's native wizard-hole callout keeps the source through condition; its
-    # first row names the pin that runs in it (Opus #1020 r3 C5).
+    # E's native wizard-hole callout keeps THRU and names its mating pin on row 1.
     rod_hole_edge = visible_circle_edge(adapter, end, _ROD_HOLE_DIA)
     rod_callout = add_native_hole_callout(
         adapter,
@@ -4156,20 +4084,17 @@ def build(adapter: Any) -> dict[str, str]:
         datum=PIVOT_BORE.fields["datum"][0], label="pivot bore cylindrical datum feature", shoulder=True,
     )
     _require_datum_on_bore(adapter.swApp, datum_a, pivot_bore_edge)
-    # The hub OD's coaxiality to A rides its own Ø10.20 in D (regate-r1 #2).
+    # Hub OD coaxiality to A rides its Ø10.20 in Detail D.
     try:
         (hub_dia,) = [ann for ann in hub_annotations if dimension_name(adapter, ann) == "HubDia"]
         _hub_position_frame(adapter, hub, hub_dia)
     except Exception as exc:  # noqa: BLE001 - the imported native drawing still exists
         _capture_layout_failure(adapter, "detail D hub OD position frame", exc)
         raise
-    # Then a position FCF tying the rod-pin hole to A|B: B (broad face, on the
-    # end view) orients the hole axes, and the BASIC X/Y above hold its 133.34
-    # from A. Rotation about A is free -- the hole itself is datum C, which
-    # clocks the profile frames (Pedro, option 4).
-    # Datum B on the strap's broad face in view F, picked ABOVE the hub band
-    # (the O10 hub hides the flank over y 3..13 since 2026-09-02) and above the
-    # thickness block's line, projected natively at the view's 3:1.
+    # Position FCF ties the rod-pin hole to A|B (B orients the axes; BASIC X/Y
+    # hold its 133.34 from A; rotation is free because the hole is datum C,
+    # Pedro option 4). Pick datum B on the broad face in View F above the hub
+    # band (y > 13 mm) and above the thickness block.
     (broad_face,) = _project(
         adapter, right,
         ((0.0, DATUM_B_PICK_MODEL_Y / 1000.0, ARM_THICKNESS / 2000.0),),
@@ -4223,7 +4148,7 @@ def build(adapter: Any) -> dict[str, str]:
     add_property_linked_note(adapter, "Right View Note", *RIGHT_CAPTION_XY)
     _place_detail_letters(adapter, front)
     _normalize_detail_caption_styles(adapter, front, hub, end, caption_font_source)
-    # Record BOTH native labels before D can abort and discard E's evidence.
+    # Record both native labels before D can abort and discard E's evidence.
     _record_detail_caption(adapter, hub, sheet, label="D", stage="before either caption guard")
     _record_detail_caption(adapter, end, sheet, label="E", stage="before either caption guard")
     _seat_detail_caption(adapter, hub, sheet, label="D")

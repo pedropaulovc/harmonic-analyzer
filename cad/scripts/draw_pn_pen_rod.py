@@ -138,20 +138,15 @@ STUD_TAP_PRECISION = {
     "hw-threaddepth": STUD_TAP_DEPTH_PLACES,
 }
 
-# Rule 15: at 1:1 the side view stood 5 mm tall in the top half of the sheet
-# (final review 2026-10-14); 2:1 lays the rod 245 mm long and 10 mm tall.
+# At 2:1 the rod lays out 245 mm long and 10 mm tall.
 SHEET_SCALE = (2.0, 1.0)
 SIDE_SCALE = (2, 1)
-# The 5 mm square's end at 5:1 (25 mm) holds the SQ size's four-row block
-# BETWEEN its extension lines with air; at 4:1 (20 mm) the 19.1 mm block's
-# bottom row sat on the lower one (final review: read as an underline).
+# 5:1 (25 mm) leaves clearance for the SQ callout block between extension lines.
 END_SCALE = (5, 1)
-ISO_SCALE = (1, 1)  # 115 mm tall; labelled, as the fleet labels its isos
-# The rod is modelled axis-along-+Y (its assembly pose), so the side view is
-# "*Front" turned -90 deg before any import (IView.Angle,
-# draw_dt_cylinder_gear_shaft's PROFILE_ROTATION): model +Y -> sheet +x,
-# model +X -> sheet -y.  Pivot end left, tapped top face right; the shoulder
-# (model y 0) both axial dimensions start from is near the left end.
+ISO_SCALE = (1, 1)  # 115 mm tall; labelled like the rest of the fleet
+# Rod is modeled along +Y; rotate *Front -90 deg before import (IView.Angle) so
+# model +Y runs sheet +x and model +X runs sheet -y (pivot left, tapped top
+# right, shoulder at y = 0).
 SIDE_ROTATION = -math.pi / 2.0
 _SIDE_K = SIDE_SCALE[0] / SIDE_SCALE[1] / 1000.0
 
@@ -160,11 +155,9 @@ _SIDE_K = SIDE_SCALE[0] / SIDE_SCALE[1] / 1000.0
 # back before anything is placed by it.
 _CY = (SQUARE_LENGTH - PIVOT_LENGTH) / 2.0
 
-# Sheet layout (meters; border 0.0127, title block x >= 0.2155, y <= 0.0655).
-# The 2:1 side view spans the sheet's left three quarters on y 0.170, its
-# dimension rows and pin callout above, the R MAX below; the labelled 5:1
-# end view fills the lower-left field under it; the 1:1 isometric stands
-# at the right, its note under it.
+# Sheet layout (m; border 0.0127, title block x >= 0.2155, y <= 0.0655).
+# 2:1 side view spans the upper-left at y = 0.170 (axial rows and pin callout
+# above, R MAX below); 5:1 end view sits lower-left; 1:1 isometric sits right.
 SIDE_CENTER = (0.205, 0.170)
 END_CENTER = (0.080, 0.075)
 ISO_CENTER = (0.380, 0.175)
@@ -192,69 +185,31 @@ def _end_y(center: tuple[float, float], model_z_mm: float) -> float:
 _HALF = ROD_SECTION / 2.0
 _END_HALF_M = _HALF * END_SCALE[0] / END_SCALE[1] / 1000.0
 
-# Side view stations: pivot end x 0.0825, shoulder x 0.1035, top face
-# x 0.3275; square y 0.165..0.175, pivot flanks y 0.166/0.174.
-#
-# A vertical dimension whose text stands off its span runs its line to a
-# shoulder under the text's bottom row, the block hanging to ONE side of
-# that line with its edge ON it (farm audit 20261014T045316872Z, PivotDia
-# keep (0.084, 0.142): line x 0.0840, "MHA-PN-05 PIVOT BORE" 0.02821 +
-# 0.05579 = 0.0840, shoulder y 0.13192 = keep y - 0.0101, top row's top
-# ~0.152 = keep y + 0.010).  Text BELOW its span therefore has the line run
-# up the block's whole edge (the review's "E struck by the line"); text
-# ABOVE meets it only at the shoulder's end, as every side-view diameter
-# of draw_dt_cone_gear_shaft does.
-#
-# Above the rod, three rows baselined from the shoulder / end faces, each
-# sharing its extension lines with the row below at the common face (text
-# offsets are sheet millimetres, as on the green 1:1 sheet):
-#   row 1 (y 0.1845, 9.5 mm over the square): 4.41, shoulder to top face,
-#     text mid-span (x 0.2155);
-#   row 2 (y 0.1945): .41, pivot end to shoulder.  At 2:1 the span is
-#     21 mm, so the ~11.6 mm text stands centred over it (x 0.0872..0.0988,
-#     4.7 mm from each extension line), its arrows FORCED inside
-#     (ARROW_SIDES) so no outside tail runs left toward the Ø's line;
-#   row 3 (y 0.2045): the (4.82) reference, end face to end face, its line
-#     at y ~0.2017 and its text ~0.2026..0.2061 (audit offsets).
-# (Ø.126) REF over SEE NOTE 1 between the pivot flanks: its line stands
-#   5.75 mm left of the pivot end (x 0.07675), the flanks' extension lines
-#   reaching it, so it rises past every row clear of their lines (all start
-#   at the pivot end or right of it) to its block centred at y 0.2225.  The
-#   keep was laid out for the four-row ~56 x 20 mm block of the banded
-#   diameter it replaced (fit audit 2b-final, rule 4 form 2): shoulder y
-#   ~0.2124 (6.3 mm over the (4.82) text), top ~0.2325, hanging left x
-#   0.0210..0.0768 (8.3 mm inside the border), hanging right 0.0768..0.1326;
-#   the two rows stand inside that envelope, and only the bottom row's end
-#   meets the line, at the shoulder.  Under the rod its outside-arrow tail
-#   (6.35 mm) runs to y ~0.1597 at x 0.0768, where nothing else is.
-# Below the rod, where the ShoulderRadius's arc is (model +X, the root the
-# vertical layout's leader found):
-#   R.008 MAX / SEATS ON PEN V-BLOCK / MHA-PN-05 down-right of the root:
-#     farm audit 20261014T053239477Z drew that block x keep-0.0281..
-#     keep+0.0265 with its shoulder 8.35 mm under the anchor, so at
-#     (0.16925, 0.1475) it spans x 0.1412..0.1958, y 0.1392..0.1559 (9.1 mm
-#     under the square), its leader from the shoulder's left end up-left at
-#     ~35 deg to the root (0.1035, 0.1656), over everything else below the
-#     rod (the end view's tap callout tops out at y 0.1135, x <= 0.1248).
+# Side view stations: pivot end x 0.0825, shoulder x 0.1035, top face x 0.3275;
+# square y 0.165..0.175, pivot flanks y 0.166/0.174.
+# SolidWorks runs an off-span vertical dimension line to a shoulder under the
+# bottom text row, so text placed above the span meets the line only at the
+# shoulder (below the span, the line runs along the block edge).
+# Above the rod: 3 baselined rows from shoulder/end faces (Length at y 0.1845,
+# PivotLength at y 0.1945 with inside arrows, (4.82) REF at y 0.2045) plus
+# PivotDia left of pivot end rising above all rows to y 0.2225.
+# Below the rod: ShoulderRadius R.008 MAX down-right of the root, clear of the
+# end view's tap callout below it.
 SIDE_KEEP = {
     "Length": (_sx(SQUARE_LENGTH / 2.0), _sy(-_HALF) + 0.0095),
     "PivotLength": (_sx(-PIVOT_LENGTH / 2.0), _sy(-_HALF) + 0.0195),
     "PivotDia": (_sx(-PIVOT_LENGTH) - 0.00575, _sy(-_HALF) + 0.0475),
     "ShoulderRadius": (_sx(0.0) + 0.06575, _sy(_HALF) - 0.0175),
 }
-# swDimensionArrowsSide_e (swDimArrowsInside 0, swDimArrowsOutside 1), read
-# back (draw_dt_cone_tip_block's _set_arrow_sides): the .41's inside its
-# 21 mm span; the SQ size's outside its 25 mm span, so only its text stands
-# between the extension lines (the green 4:1 sheet drew them outside too).
+# swDimensionArrowsSide_e (0 = inside, 1 = outside): PivotLength arrows inside
+# its 21 mm span; Depth arrows outside its 25 mm span so only text sits between
+# extension lines.
 ARROW_SIDES = {"PivotLength": 0, "Depth": 1}
 OVERALL_REF_XY = (_sx(_CY), _sy(-_HALF) + 0.0295)
-# Picks are ENTITIES from the side view's edge scan, not sheet hit-tests:
-# the pivot end is a circular edge seen edge-on, and a SelectByID2 point on
-# it found nothing (farm leaf 20261014T002718Z: "failed to select pen-rod
-# overall length reference edge 1 at sheet (0.069, 0.08875)").  The top face's
-# near edge is the visible straight edge across the square at y 112; the
-# pivot end is the circle of the pivot's diameter about the rod axis at
-# y -PIVOT_LENGTH.  The sheet points passed beside them only document the layout.
+# Pick edges by entity from the side-view scan (SelectByID2 sheet hit-tests
+# miss the edge-on circular pivot rim). Top face is the visible straight edge
+# at y = 112; pivot end is the circular edge at y = -PIVOT_LENGTH. Sheet points
+# below are for documentation only.
 OVERALL_TOP_SHEET_XY = (_sx(SQUARE_LENGTH), _sy(-_HALF + 1.0))
 OVERALL_END_SHEET_XY = (_sx(-PIVOT_LENGTH), _sy(-PIVOT_DIA / 2.0 + 1.0))
 _EDGE_TOL_MM = 1e-4
@@ -263,24 +218,10 @@ _EDGE_TOL_MM = 1e-4
 _FRAME_TOL_M = 2.5e-4
 _CENTER_MARK_ANNOTATION = 13  # swAnnotationType_e.swCenterMarkSym
 
-# End view (5:1, square 0.0675..0.0925 x 0.0625..0.0875).  The SQ size's
-# block centres on its dimension line.  The keep was laid out for the
-# four-row block of the banded size it replaced (audit 20261014T053239477Z:
-# rows 66.6 mm wide at most, from keep y - 10.08 to keep y + 9.06 mm); the
-# REF's three rows, no wider (fit audit 2b-final, rule 4: stock AS
-# SUPPLIED), stand inside it.  Keep y = centre + 0.51 mm centred that
-# block: y 0.0654..0.0846, 2.9 mm inside each extension line
-# (0.0625/0.0875).  Its line 52 mm right of the centre puts the block at x
-# 0.0987..0.1653, 6.2 mm right of the square and ~3 mm past the centre
-# mark's extended arm.  The tap callout keeps the
-# green sheet's offsets from the hole (text centred on keep x, 45.6 mm wide,
-# shoulder 5.6 mm under keep y): x 0.0792..0.1248, y 0.1044..0.1135, 17 mm
-# over the square, 18 mm over the block, 7 mm left of the SQ line's upper
-# arrow piece (x 0.132, to y ~0.0939); its leader drops almost straight to
-# the drill rim.  The view label (anchored top-left, text 4.5 mm under its
-# anchor, END_NOTE_WIDTH long at the scale note's ~2.5 mm a character)
-# centred 7 mm under the square, left of the SQ line's lower arrow piece
-# (x 0.132, to y ~0.0561).
+# End view (5:1, square 0.0675..0.0925 x 0.0625..0.0875): SQ size block sits
+# right of the square centered between extension lines (y offset +0.51 mm);
+# tap callout sits above the square with leader dropping to the drill rim;
+# view label sits centered 7 mm below the square.
 END_KEEP = {
     "Depth": (END_CENTER[0] + 0.052, END_CENTER[1] + 0.00051),
     "TapWallMin": (
@@ -288,17 +229,9 @@ END_KEEP = {
         _end_y(END_CENTER, TAP_WALL_START_R + TAP_WALL_MIN_MM / 2.0),
     ),
 }
-# RV-01's tap wall (.067 MIN over TAP WALL) stands left of the square, the
-# one empty side: its reference line runs from the thread's rim straight
-# down the vertical centreline toward the bottom flat (sheet y ~0.0712 to
-# ~0.0627), so its extension lines run left from the centreline, under the
-# centre mark's horizontal arm and clear of the tap callout's leader (which
-# drops onto the rim from above), to its line 10 mm left of the square.
-# The 8.5 mm run cannot hold the ~21 x 9 mm two-row text, so native
-# OffsetText parks it on a leader further left (draw_pn_pen_frame's
-# TAP_WALL_TEXT_XY): x ~0.027..0.052, its right edge ~4.5 mm clear of the
-# extension lines' ends and ~7 mm over the view label's top.  The anchor is
-# the value row's bottom centre.
+# RV-01 tap wall (.067 MIN) sits left of the square with extension lines running
+# left below the center mark arm. Native OffsetText places the 2-row block
+# further left on a leader (the 8.5 mm span is too narrow for centered text).
 TAP_WALL_TEXT_XY = (END_CENTER[0] - _END_HALF_M - 0.028, END_KEEP["TapWallMin"][1])
 _TEXT_SETTLE_M = 0.0005
 TAP_CALLOUT_XY = (END_CENTER[0] + 0.022, END_CENTER[1] + 0.035)
@@ -307,13 +240,9 @@ END_NOTE_XY = (
     END_CENTER[0] - END_NOTE_WIDTH / 2.0,
     END_CENTER[1] - _END_HALF_M - 0.007,
 )
-# VIEW A's viewing arrow (rule 9): a letter note whose straight leader is the
-# arrow (draw_fr_top_frame._add_view_arrow; the native projected-view arrow
-# is not switchable through the API), level on the rod axis and pointing
-# left onto the tapped top face it looks at, its tip 3.5 mm off that face,
-# the 5 mm letter 10 mm right of the tip: x ~0.331..0.345 on y 0.170, in
-# the 43 mm field between the top face's extension lines and the isometric
-# (x 0.3709).
+# VIEW A arrow: letter note with straight leader (native projected-view arrow is
+# not API-switchable), pointing left at the tapped top face between the side
+# view extension lines and the isometric.
 VIEW_LETTER_HEIGHT = 0.005
 VIEW_ARROW_TIP_GAP = 0.0035
 VIEW_ARROW_RUN = 0.010
@@ -322,12 +251,8 @@ VIEW_A_ARROW = (
     (_VIEW_A_TIP[0] + VIEW_ARROW_RUN, _VIEW_A_TIP[1] + VIEW_LETTER_HEIGHT / 2.0),
     _VIEW_A_TIP,
 )
-# Notes 1 (the pivot's mate, two lines of at most ~53 characters) and 2 (the
-# groove's screw, one ~51-character line), ~125 x 14 mm at ~2.35 mm a
-# character, anchored top-left, in the empty field under the side view:
-# x 0.135..0.260, y ~0.114..0.128, 11 mm under the R MAX block (bottom
-# 0.139), 10 mm right of the stud tap's callout (x <= 0.1248) and 7 mm left
-# of DETAIL B's crop.
+# Notes 1 (pivot mate) and 2 (groove screw), top-left anchored in the open field
+# under the side view between the stud tap callout and DETAIL B.
 NOTES_XY = (0.135, 0.128)
 
 # --- DETAIL B: the set-screw relief groove at 5:1 (#2439) -------------------
@@ -372,17 +297,10 @@ _DETAIL_FAR_WALL_X = _detail_xy(0.0, -groove.GROOVE_FAR_STATION)[0]  # 0.270
 _DETAIL_GROOVE_MID_X = _detail_xy(
     0.0, -(groove.GROOVE_NEAR_STATION + groove.GROOVE_FAR_STATION) / 2.0
 )[0]  # 0.2795
-# Over the crop, both walls baselined from the shoulder (rule 10), each
-# value over SEE NOTE 2:
-#   GrooveStation (y 0.140): the 21 mm span cannot hold its ~25 mm block, so
-#     the text stands right of the shoulder's extension line (x ~0.315..
-#     0.340), clear of the isometric's note (x >= 0.350);
-#   GrooveEndStation (y 0.152): the 40 mm span holds its block centred
-#     between the far wall's and the shoulder's extension lines, 8 mm under
-#     the side view's square (y 0.165) and over the first row's line.
-# Under the crop, GrooveDia: its line runs between the two floors at
-# mid-groove and drops through the groove's lower mouth to its block
-# (y ~0.073..0.083), over the title block (y 0.0655).
+# Above the crop, both groove walls baselined from the shoulder over SEE NOTE 2:
+# GrooveStation text sits right of the shoulder extension (21 mm span is narrow),
+# GrooveEndStation centered in its 40 mm span. GrooveDia sits below the crop
+# above the title block.
 DETAIL_KEEP = {
     "GrooveStation": (_DETAIL_SHOULDER_X + 0.017, DETAIL_CENTER[1] + 0.030),
     "GrooveEndStation": (
@@ -391,28 +309,21 @@ DETAIL_KEEP = {
     ),
     "GrooveDia": (_DETAIL_GROOVE_MID_X, DETAIL_CENTER[1] - 0.032),
 }
-# Left of the crop, its top 16 mm under note 2's line (farm r1 placed it 0.105,
-# 5 mm under, where it read as a third note) and clear over GrooveDia's
-# block (top ~0.083).
+# Left of the crop, well below note 2 so it stays visually distinct, and above
+# GrooveDia's block.
 DETAIL_LABEL_XY = (0.235, DETAIL_CENTER[1] - 0.011)
-# The mark's letter on the side view, under-left of the mark circle round
-# the groove (x 0.0863..0.1047, y 0.1608..0.1792), clear of the Ø.1260's
-# outside-arrow tail (x 0.0768, to y ~0.1597).
+# Side-view mark letter sits lower-left of the detail circle, clear of PivotDia's
+# outside arrow tail.
 PARENT_LETTER_XY = (0.087, 0.158)
-# The isometric (1:1 outline 18.2 x 115.3 mm: x 0.3709..0.3891, y
-# 0.1174..0.2327, 43 mm right of the top face's extension lines) takes its
-# ~60 mm scale note 8 mm under it: x 0.350..0.410, y ~0.1050..0.1085.
+# Isometric scale note sits 8 mm below the 1:1 isometric outline.
 ISO_NOTE_XY = (ISO_CENTER[0] - 0.030, ISO_CENTER[1] - 0.0577 - 0.008)
 
 # Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, beside the constants of the
-# code that prints it, in the part frame (pn_pen_rod_spec: the origin on the
-# rod axis at the shoulder, the square running +Y to its tapped top face,
-# its flats square to X and Z; the pivot running -Y).  The square is bought
-# key stock left as supplied, printed (.197) REF; its across-flats limits
-# are SECTION_BAND, the analysis band the catalogue section lies in (the
-# traveler's receiving check), not a printed band.  The shoulder root's
-# R.008 MAX rides on the pivot.  The declarations print nothing.
+# features-travelers.md) in the part frame (origin on rod axis at shoulder,
+# square along +Y with flats square to X/Z, pivot along -Y). Square is bought
+# key stock left as supplied ((.197) REF); SECTION_BAND is the catalog analysis
+# band for receiving inspection. Shoulder root R.008 MAX rides on the pivot.
+# Print-free metadata only.
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pn_pen_rod"
 _GROOVE = "pn_pen_rod_groove_spec"
@@ -1136,9 +1047,7 @@ def _overall_reference(adapter: Any, side: Any) -> None:
         p1=OVERALL_END_SHEET_XY,
         text_xy=OVERALL_REF_XY,
         label=label,
-        # SHEET horizontal: the turned view's axis runs along sheet x (a
-        # turned view's vertical measured its sheet-vertical model +Z in
-        # draw_mg_magnifying_bracket's _arm_end_reference).
+        # Sheet horizontal: the turned view's axis runs along sheet x.
         orientation="horizontal",
         entities=picks,
     )
@@ -1219,24 +1128,18 @@ def build(adapter: Any) -> dict[str, str]:
     _prove_side_view_frame(adapter, side)
     end = place_view(adapter, str(SOURCE), "*Top", *END_CENTER, scale=END_SCALE)
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=ISO_SCALE)
-    # The iso too: a new view already reads Shaded With Edges, so
-    # finalize_drawing's SetDisplayMode4 is a no-op that leaves its cosmetic
-    # threads at draft quality (farm c0b95549c readback cosmetic_threads=False).
-    # From HLR the shading call really changes the mode and takes precision.
+    # Switch iso to HLR first so finalize_drawing's Shaded With Edges transition
+    # forces precise cosmetic threads (new views default to draft shaded).
     for view in (side, end, iso):
         set_hidden_lines_removed(adapter, view)
 
-    # DETAIL B is placed and dimensioned FIRST: the groove's dimensions live
-    # in a Front-plane sketch the side view would import too, and a dimension
-    # already on the sheet is never imported again (draw_mg_wheel_axle).
+    # Place and dimension DETAIL B first so it claims the Front-plane groove
+    # dimensions before the side view imports them (duplicates are skipped).
     detail = _placed_detail_view(adapter)
     set_hidden_lines_removed(adapter, detail)
     detail_annotations = _dimension_then_crop_detail(adapter, detail)
 
-    # PivotDia imports straight into the side view: every farm leaf of the
-    # vertical layout logged its targeted *Front import delivering it
-    # (unrequested, then deleted), so the turned pivot's diameter is
-    # dimensioned between its flanks where the lathe reads it (rule 11).
+    # Import PivotDia directly into the side view between its turned flanks.
     annotations = [
         *detail_annotations,
         *curate_view_dimensions(
@@ -1276,14 +1179,11 @@ def build(adapter: Any) -> dict[str, str]:
         )
     _dress_shoulder_radius(adapter, annotations)
     _set_arrow_sides(adapter, annotations)
-    # Places (and so each dimension's tolerance) are authored on the part; the
-    # sheet only proves the import kept them.
+    # Decimal places are authored on the part; verify import preserved them.
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
     _offset_tap_wall_text(adapter, annotations)
-    # The template may centre-mark the tap as the view is placed: farm run
-    # 20261023T212137739Z's layout audit found two identical marks on it
-    # (duplicate-annotation, fleet issue #913) after the explicit call.  Mark
-    # only a bare view, then prove the tap carries exactly one.
+    # Template may auto-insert a center mark on the tap (#913); only add one if
+    # absent, then verify count == 1.
     if _center_mark_count(end) == 0 and not auto_center_marks(
         adapter, end, holes=True, size=0.0025
     ):

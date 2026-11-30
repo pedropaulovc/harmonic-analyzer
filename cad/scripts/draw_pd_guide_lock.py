@@ -88,12 +88,9 @@ PNG = OUTPUTS.png
 
 SHEET_SCALE = (4.0, 1.0)
 
-# Sheet layout (meters).  The front view's model bbox is 22.6 x 11.4 (the plate
-# face); at 4:1 the view is 90 x 45.7 mm, x 0.105..0.195, y 0.152..0.198.
-# Third angle: the right view (the 1/16 sheet edge-on) sits to its right,
-# past the hole callout; the isometric rides top-right.  The whole group sits
-# centred between the border and the title block (it sat 25 mm low and 15 mm
-# left under an empty upper field, machinist review of 40e51b9a7).
+# Sheet layout (metres): 22.6 x 11.4 plate face at 4:1 is 90 x 45.7 mm
+# (x 0.105..0.195, y 0.152..0.198). Third-angle right view sits past the hole
+# callout, isometric top-right; group centred between border and title block.
 FRONT_CENTER = (0.150, 0.175)
 RIGHT_CENTER = (0.280, 0.175)
 ISO_CENTER = (0.355, 0.225)
@@ -118,36 +115,14 @@ HOLE_R_SHEET = blind_cut_dia_mm(HOLE_SPEC) * SHEET_SCALE[0] / 2000.0
 HOLE_Y_SHEET = _sheet_y(HOLE_XY[0][1])
 HOLE_2_X_SHEET = _sheet_x(HOLE_XY[1][0])
 
-# Per-view survivors of the marked-dimension import: parametric name -> sheet
-# position.  Width stacks below the front view under the two hole X
-# coordinates, the 4.000's text outboard of the plate's left edge (between
-# its extension lines the hole's own extension cut through it); the shared
-# hole Y stands left of the plate, its text under the plate's bottom-left
-# corner, and Height outboard of it (smaller dimension nearer the part), its
-# value mid-way between the top and bottom extension lines and left of the
-# hole Y dimension line, where the hole Y extension stops (inboard of it, the
-# value sat on the top extension line, machinist review of 1c9f9b2a6); the 4X
-# corner radius stands off the top-right corner, its leader landing on that
-# arc clear of the Height's extension lines on the left and the hole callout
-# below; the sheet thickness rides above the right view, its value outboard
-# right of the view's extension lines (centred between them, the lines struck
-# its digits, machinist review ENFORCE r1-r3) and its one-line as-supplied
-# stock callout in the clear field above the value.
-# The three hole coordinates carry three-row blocks (value plus the mate
-# callout below it). SolidWorks centres a block on its text position and
-# hangs the dimension's shelf from its last row, about 8.3 mm below that
-# position, its first row's top about 7.3 mm above (layout audit of farm run
-# 20261024T123122680Z). Kept at the one-row positions, the hole Y's line ran
-# down through the 4.000 and the 4.000's line fell onto the 18.000's
-# (machinist review r1-r3 of bef0d46b6). So the hole Y's line stands at
-# 68 mm, its block left of it and below the Height's bottom arrow; the 4.000's
-# block stands right of that line, its shelf (the 4.000's dimension line)
-# 6 mm above the 18.000's and its top clear of the Height's extension line.
-# The 18.000's text rises by the block's extra rows so its shelf keeps the
-# one-row line's place; the block stands under the plate between hole 1's and
-# hole 2's extension lines, right of where the 4.000's line ends.
-# The blocks under the plate hang from its bottom edge, so they follow the
-# plate's height (.45 since the .29 rails, owner ruling 2026-11-01).
+# Surviving marked dimensions (parametric name -> sheet XY): Width sits below
+# the front view under the two hole Xs; Hole1Y sits left at x = 68 mm with
+# Height outboard; 4X CornerR sits off the top-right arc; Depth sits above and
+# right of the edge-on right view. SolidWorks centres multi-row blocks on the
+# anchor with the shelf ~8.3 mm below and top ~7.3 mm above, so the hole-X
+# blocks stagger vertically between the plate and Width. Lower dimensions track
+# BOTTOM_EDGE_Y to follow the plate height (.45 since .29 rails, owner ruling
+# 2026-11-01).
 FRONT_KEEP = {
     "Width": (FRONT_CENTER[0], BOTTOM_EDGE_Y - 0.0302),
     "Height": (0.057, FRONT_CENTER[1]),
@@ -156,56 +131,37 @@ FRONT_KEEP = {
     "Hole1Y": (0.068, BOTTOM_EDGE_Y - 0.0142),
     "CornerR": (0.215, 0.211),
 }
-# The thickness value stands right of the edge-on view's extension lines and
-# left of the isometric's lower edge; its REF and supplier band widen it, so it
-# stands 13 mm farther right than the bare fraction did.
+# Placed right of the edge-on view's extension lines and left of the isometric,
+# leaving room for the widened REF stock callout.
 RIGHT_KEEP = {"Depth": (RIGHT_CENTER[0] + 0.036, 0.209)}
-# Both holes stand on the one Y coordinate the part prints (Hole1Y); the one
-# printed fillet stands for all four equal corners (CornerR). A custom prefix
-# replaces SolidWorks' own radius "R", so it carries it ("4X 1.8" printed
-# without, farm run 20261012T061737079Z).
+# Hole1Y covers both holes; CornerR covers all four corners. A custom prefix
+# replaces SolidWorks' automatic "R", so CornerR includes it explicitly.
 DIMENSION_PREFIXES = {"Hole1Y": "2X ", "CornerR": "4X R"}
 DIMENSION_CALLOUTS = {"Depth": LOCK_STOCK_CALLOUT}
-# The 1/16 sheet's thickness is stock: a fraction REF whose supplier band
-# governs without being printed (drawing-guidelines.md; #290; machinist
-# review round 2 asked for the decimal beside the bare fraction, round 15
-# for no band on the REF).
+# 1/16 stock thickness prints as fraction plus decimal REF (#290); the supplier
+# band governs without printing.
 THICKNESS_DIMENSION = "Depth"
 THICKNESS_PREFIX = "1/16 ("
 THICKNESS_SUFFIX = ") REF"
 # The 1/8 drill's Ø prints .XXX, as every native Hole Wizard length.
 HOLE_CALLOUT_PRECISION = {"hw-diam": HOLE_LOCATION_PLACES}
-# The bent leader elbows at the text's LEFT end and enters hole 2 from its
-# upper-right quadrant, crossing only the plate's right edge; the text stands
-# between that edge and the right view.
+# Bent leader elbows at the text's left end into hole 2's upper-right quadrant;
+# text sits between the plate's right edge and the right view.
 HOLE_CALLOUT_XY = (0.230, 0.185)
-# Size, then process, then depth (rule 26): the native through extent
-# becomes DRILL THRU.
+# Rewrite native through extent to DRILL THRU.
 HOLE_EXTENT_TEXT = "DRILL THRU"
-# The hole coordinates print plain at the title block's .XXX: the pattern
-# callout names the route that sets them, the holes transferred from the
-# platen guide's #4-40 taps at assembly (MHA-PD-00 step; delegated ruling
-# 2026-11-07 (Main), no precedent; owner review #2144; pending owner
-# confirmation), so the lock-screw shanks clear in their holes
-# (pd_vn_guide_lock_screw_spec.LOCK_SET_OFFSET) and the .XXX row only places
-# the holes from the plate's edges (pd_guide_lock_spec.HOLE_PLACEMENT_BAND).
-# It names that mate once (rule 4: a mate serving several features is named
-# on the pattern callout, never on each location); its second row states the
-# holes' finished wall to the edges, under the .080 target (rule 20;
-# pd-guide-lock.yaml RV-01).  Two rows of words (rule 7), each at most 23
-# characters so the block keeps between the plate and the right view.
+# Hole coordinates print at title-block .XXX; the pattern callout names the
+# assembly transfer from the platen guide's #4-40 taps (MHA-PD-00; delegated
+# ruling 2026-11-07, no precedent; owner review #2144) and states the finished
+# edge wall (pd-guide-lock.yaml RV-01). Kept to two lines (<= 23 chars each) to
+# fit between the front and right views.
 GUIDE_NUMBER = _config.parts("pd-platen-guide")["number"]
 HOLE_CALLOUT_BELOW = "\n".join((f"TRANSFER FROM {GUIDE_NUMBER}", HOLE_WALL_TEXT))
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame
-# (build_pd_guide_lock: the plate's corner at the origin, width along +X,
-# height along +Y from the guide-side edge, the sheet extruded +Z). The
-# width, height and corner radius take their .XX places; the thickness is the
-# 1/16 sheet's REF, its supplier band governing; the screw holes are
-# transferred from the guide's taps and drilled at assembly (the pattern
-# callout), so they are declared for their size and route only. The
-# declarations print nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (plate corner at origin, width +X, height +Y from guide-side edge,
+# extruded +Z). Width, height, and corner radius use .XX; thickness is 1/16
+# stock REF; screw holes are transferred and drilled at assembly (size + route).
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pd_guide_lock"
 _HOLE_DIA = blind_cut_dia_mm(HOLE_SPEC)
@@ -454,8 +410,7 @@ def build(adapter: Any) -> dict[str, str]:
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
-    # Explicit per-view scale: a view placed without one can silently
-    # auto-scale, which shifts every coordinate-based pick on it.
+    # Explicit per-view scale: omitting it lets SolidWorks auto-scale and shift picks.
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=(4, 1))
     right = place_view(adapter, str(SOURCE), "*Right", *RIGHT_CENTER, scale=(4, 1))
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=(2, 1))
@@ -463,19 +418,16 @@ def build(adapter: Any) -> dict[str, str]:
     # edge-on needs no hidden bores.
     for view in (front, right, iso):
         set_hidden_lines_removed(adapter, view)
-    # Seen edge-on, the corner fillets' tangent edges drew as two solid lines
-    # across the sheet's thickness that read as steps (machinist review
-    # ENFORCE r1); the plain plate needs none of them.
+    # Hide corner-fillet tangent edges on the edge-on view so they do not read
+    # as steps across the sheet thickness.
     right.SetDisplayTangentEdges2(0)  # swTangentEdgesHidden
     if int(right.GetDisplayTangentEdges2()) != 0:
         raise RuntimeError("failed to hide the right view's tangent edges")
     right.UpdateViewDisplayGeometry()
 
-    # The places are authored on the part (the paper-drive lock-station sweep
-    # and the screw set window read the same spec); the sheet only proves the
-    # import kept them. The hole coordinates carry no band of their own (the
-    # title block's .XXX). The sheet thickness prints as its stock fraction,
-    # REF. The hole size ships as a native wizard callout below.
+    # Precision is authored on the part; verify import preserved it. Hole
+    # locations use title-block .XXX, thickness prints as stock fraction REF,
+    # and hole size is added as a Hole Wizard callout below.
     annotations = [
         *curate_view_dimensions(adapter, front, keep=FRONT_KEEP, view_label="front"),
         *curate_view_dimensions(adapter, right, keep=RIGHT_KEEP, view_label="right"),

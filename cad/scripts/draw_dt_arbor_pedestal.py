@@ -101,17 +101,10 @@ PNG = OUTPUTS.png
 SHEET_SCALE = (2.0, 1.0)  # 2.18 in tall; 2:1 keeps the strap and bore legible
 _S = SHEET_SCALE[0] / 1000.0  # sheet meters per model mm
 
-# The part spans model y 0 (foot seat) to 55.45 (dome top); centre the front
-# elevation on that midpoint. Third-angle projection keeps the plan aligned
-# above the elevation; the isometric balances the aligned group from the
-# right. The elevation sits low so the 1.10-deep plan (2.20 on the sheet) clears
-# the crown band and still leaves two dimension lanes above itself under the
-# sheet border: lateral-location lane 0.045, elevation 0.055..0.165, crown
-# text ~0.173, plan 0.186..0.242, hole lateral lane 0.250, foot-width lane
-# 0.259, hold-down hole callout left of the plan at 0.238. The 1.75 common
-# cone-axis bore height grew the elevation 9.5 mm on the sheet; it grows
-# downward, so the crown-to-plan band the apex tap callout sits in keeps its
-# height.
+# Model y spans 0 (foot seat) to 55.45 (dome top). Third-angle layout: plan
+# aligned above elevation, iso to the right. Elevation sits low so the 1.10-deep
+# plan clears the crown/apex-tap band while leaving two dimension lanes above
+# the plan under the top border.
 _PART_MID_Y = (
     BORE_HEIGHT + TOP_RADIUS
 ) / 2.0  # foot 0 .. dome top (bore + dome radius)
@@ -144,46 +137,34 @@ def _top_y(model_z: float) -> float:
 BORE_LATERAL_XY = (FRONT_CENTER[0] - FOOT_WIDTH / 4.0 * _S, _front_y(0.0) - 0.010)
 HOLE_LATERAL_XY = (TOP_CENTER[0] - FOOT_WIDTH / 4.0 * _S, _top_y(FOOT_NEAR_Z) + 0.008)
 
-# The elevation carries the height chain off the foot seat plus the fitted
-# bore; the plan carries the foot rectangle, the strap band and the hold-down
-# hole. Nested left lanes work outward from the shorter span (journal axis,
-# then overall reference) off the one datum a machinist actually clamps to --
-# the seat; the foot height sits east of the elevation, off the same seat.
+# Elevation carries heights off the foot seat and the bore; plan carries the
+# foot rectangle, strap band, and hold-down hole. Left lanes nest outward from
+# the seat datum (journal axis, then overall ref); foot height sits east.
 FRONT_KEEP = {
-    # Right of the elevation: the model dimension's upper witness leaves the
-    # foot corner at the east taper kink. From a left lane that witness ran
-    # across the whole upright face and read as a visible edge (ENFORCE r2).
+    # East of the elevation so the upper witness leaves from the east taper
+    # kink rather than crossing the upright face from a left lane.
     "FootHt": (
         FRONT_CENTER[0] + FOOT_WIDTH * _S / 2.0 + 0.016,
         _front_y(FOOT_HEIGHT / 2.0),
     ),
     "BoreHeight": (FRONT_CENTER[0] - 0.046, _front_y(BORE_HEIGHT / 2.0)),
-    # Right of the elevation, far enough out that the three-line callout's
-    # widest row ("ARBOR MHA-DT-13 ENTERS BY HAND,", ~81 mm, centred on this
-    # x) clears the tapered flank.  Machinist review r1 (farm run
-    # 20261124T110807008Z, measured on r1's crop 560-720 x 660-725): at +0.050
-    # the row started 13.1 mm west of the flank's outer ink and the flank
-    # struck ARBOR and CLAMPED; +0.067 leaves 3.9 mm of air.
+    # East of the elevation with clearance for the ~81 mm widest callout row
+    # ("ARBOR MHA-DT-13 ENTERS BY HAND,") off the tapered flank.
     "BoreDia": (FRONT_CENTER[0] + 0.067, _front_y(BORE_HEIGHT) - 0.010),
     "BoreLateral": BORE_LATERAL_XY,
     # Crown: the model's radius (_show_crown_radius), up and right of the dome.
     "DomeRadius": (0.178, _front_y(BORE_HEIGHT + TOP_RADIUS) + 0.008),
 }
 TOP_KEEP = {
-    # ABOVE the plan, outside the hole lateral lane. Below it (0.183) the
-    # apex tap callout's leader -- which can only leave the plan downward,
-    # because the hold-down, set-screw, strap and depth lines all span the tap's
-    # station -- crossed this dimension line (2026-10-18 ENFORCE r1, rule 14
-    # (keep text off the part)). Up here its witnesses run the plan's full
-    # height along the side edges; the hold-down callout's leader crosses the
-    # west one, which rule 14 calls conventional.
+    # Above the plan, outside the hole lateral lane, so the apex tap leader
+    # leaving downward does not cross the width dimension line.
     "Width": (TOP_CENTER[0], _top_y(FOOT_NEAR_Z) + 0.017),
     # Outer right lane, outboard of the strap band and set-screw station
     # nested inside it. On the left (0.067) its far-face witness was the
     # line the apex tap callout's leader had to cross.
     "Depth": (TOP_CENTER[0] + 0.065, TOP_CENTER[1]),
-    # Both plan depths work off the foot's far face -- the one face the strap
-    # is flush with, so a shop can set the whole Z chain from a single edge.
+    # Both plan depths work off the foot's far face (flush with the strap) so
+    # the Z chain runs from a single edge.
     "HoldDownLocation": (
         TOP_CENTER[0] - 0.036,
         _top_y((STRAP_INNER_Z + SCREW_Z) / 2.0),
@@ -200,18 +181,11 @@ TOP_KEEP = {
     ),
     "HoleLateral": HOLE_LATERAL_XY,
 }
-# X on this part starts on a FEATURE, never the symmetry axis (drawing-guidelines.md rule 10 (dimension from a real feature)):
-# the bore in the elevation and the hold-down hole in the plan are both
-# dimensioned from the foot's west side face, so the two views share one
-# origin the shop can touch off.
+# X dimensions reference the foot's west side face in both views so the shop
+# shares one touch-off datum rather than the symmetry axis.
 
-# The arbor (MHA-DT-13) is what the drilled bore takes: it enters by hand,
-# the front pedestal's apex screw locks it, and the back pedestal slides
-# along it while its strap is set off the bank's north spring blade
-# (cylinder_bank_layout), then its own screw clamps it.  Nothing turns in
-# the bore, so it is drilled V (.377), no band (fit audit F01, its
-# recommended callout; rule 4 (tighten only for function, and name the
-# mate)).
+# Arbor MHA-DT-13 enters by hand and is clamped by the apex screw (nothing
+# turns in the bore), so it is drilled V (.377) with no band (fit audit F01).
 ARBOR_NUMBER = str(_config.parts("dt-cylinder-gear-shaft")["number"])
 SET_SCREW_NUMBER = str(_config.parts("sh-vn-arbor-set-screw")["number"])
 DIMENSION_CALLOUTS = {
@@ -221,13 +195,9 @@ DIMENSION_CALLOUTS = {
     ),
 }
 CROWN_CALLOUT = "SIDES TANGENT"
-# The flanks run straight from the .20 foot top, at the foot's full width, up
-# to tangency with the crown.  The words alone left the taper unprinted: the
-# fan-out local repeat of e308920ca9 (2 of 3 runs) asked for the side angle
-# off a line the shop can touch.  A driven angle between the seat and the
-# east flank prints it as a reference (the .94 width, .20 step, 1.75 axis and
-# R.43 crown already fix the flank); measured on the open side, it reads just
-# over a right angle.
+# Flanks run straight from the .20 foot top tangent to the R.43 crown. A driven
+# reference angle from seat to east flank (just over 90 deg) gives the taper
+# explicitly off the seat datum.
 _FLANK_RUN_PER_RISE = (FOOT_WIDTH / 2.0 - TAPER_TANGENT_X) / (
     TAPER_TANGENT_Y - FOOT_HEIGHT
 )
@@ -245,30 +215,18 @@ FLANK_ANGLE_XY = (
     FRONT_CENTER[0] + FOOT_WIDTH * _S / 2.0 + 0.020,
     _front_y(FOOT_HEIGHT) + 0.036,
 )
-# Owner ruling 2026-11-20 on #2372 ("Follow recommendations unless noted
-# otherwise"; the recommendation: "Allow parallel sides as an option."): the
-# flank's 1.47 deg lean is the casting's draft, cosmetic on a part cut from
-# bar, so the reference angle carries the option below it.  Parallel sides
-# stay tangent to the R.43 crown (SIDES TANGENT), so no printed size moves:
-# the strap then rises from the foot top .04 inside each side of the foot.
+# Owner ruling 2026-11-20 (#2372): allow parallel sides as an option (1.47 deg
+# draft is cosmetic on bar stock). Parallel sides stay tangent to R.43 so no
+# printed dimension changes.
 FLANK_ANGLE_CALLOUT = "PARALLEL\nSIDES OK"
-# The apex tap runs down to the arbor bore and stops there; the MHA-SH-VN-54 cup
-# point's spot is drilled into the arbor at fit-up through this hole. Both
-# native extents (the tap drill's and the thread's ``<hw-thru>``) say TO BORE,
-# so neither can read as a drill carried on past the bore into the strap
-# (2026-10-18 ENFORCE r1: "Ø2.26 THRU / TAP TO BORE ... THRU" gave two
-# extents), and the thread class goes: the title block states it (rule 2 (the
-# title block is the general specification)). Same rewrite as the MHA-CH-05
-# pivot bracket's apex tap. Digit-free words (rule 7 (notes: few, flagged,
-# never a method)); the plan already shows the hole at the apex, so the words
-# do not repeat it: v37's "..., AT CROWN APEX" ran the callout 22.6 mm past
-# the zone frame.
+# Apex tap stops at the arbor bore (MHA-SH-VN-54 spot is drilled through this
+# hole at fit-up). Rewrite both native ``<hw-thru>`` extents to TO BORE and
+# drop the thread class (covered by title block). Keep text concise so it stays
+# inside the border.
 SET_SCREW_PROCESS = "TAP"
 # Hole Wizard drill sizes print .XXX on the inch sheet, by native variable.
 HOLD_DOWN_PRECISION = {"hw-diam": HOLE_CALLOUT_PRECISION}
-# The hold-down hole reads size, then process, then extent (rule 26 (standard
-# forms only)): DRILL follows the native diameter variable instead of a prefix
-# ahead of it (fan-out screen 20261107T081227004Z: "DRILL Ø .180 THRU ALL").
+# Order: size, process (DRILL), then extent.
 HOLD_DOWN_PROCESS = "DRILL"
 _HOLD_DOWN_DIAMETER = "<hw-diam>"
 SET_SCREW_PRECISION = {"hw-tapdrldia": HOLE_CALLOUT_PRECISION}
@@ -276,32 +234,19 @@ SET_SCREW_EXTENT = "TO BORE"
 _THREAD_CLASS = re.compile(r"\s*(?:-\s*)?<hw-threadclass>\s*", re.IGNORECASE)
 # The overall height's lane, left of the elevation.
 OVERALL_HEIGHT_XY = (FRONT_CENTER[0] - 0.058, FRONT_CENTER[1])
-# Sheet Y of the elevation's crown apex and of the plan's far face: the tap
-# callout sits in the band between them, left of the hole, so its leader
-# drops left out of the plan under the left lane instead of crossing the
-# right-hand strap and set-screw dimensions. Its shoulder (the bottom row,
-# ~5.6 mm under the centre) stands above the elevation's padded outline
-# (apex + 5.6 mm). Centred mid-band, the shoulder ran inside that outline
-# (leader-crosses-view).
+# Tap callout sits between crown apex and plan, left of the hole so its leader
+# clears the right-hand strap/set-screw lanes and its bottom row clears the
+# elevation's padded outline (apex + 5.6 mm).
 _CROWN_APEX_Y = _front_y(BORE_HEIGHT + TOP_RADIUS)
 _PLAN_FAR_Y = _top_y(STRAP_INNER_Z)
 SET_SCREW_CALLOUT_XY = (TOP_CENTER[0] - 0.055, _CROWN_APEX_Y + 0.0114)
-# The hold-down hole's callout: text CENTRE (the row runs ~50 mm) left of
-# the plan and above the hold-down station's lane, its leader dropping right
-# to the hole's upper-west rim. The leader crosses only the plan's west edge
-# (and the foot-width witness on it); it stays above the hole-station
-# extension line and west of the strap depth's. Above the plan its leader
-# crossed the foot width's dimension line once that lane moved up
-# (TOP_KEEP["Width"]).
+# Hold-down callout (text centre, ~50 mm wide) sits left of the plan above the
+# hole-station lane, leader dropping to the upper-west rim clear of Width above.
 _HOLD_DOWN_RIM = SCREW_HOLE_DIA / 2.0 * _S * sqrt(0.5)
 HOLD_DOWN_EDGE_XY = (TOP_CENTER[0] - _HOLD_DOWN_RIM, _top_y(SCREW_Z) + _HOLD_DOWN_RIM)
 HOLD_DOWN_CALLOUT_XY = (TOP_CENTER[0] - 0.055, _top_y(FOOT_NEAR_Z) - 0.004)
-# The plan's two holes -- the Ø.180 hold-down and the apex 4-40 tap -- both
-# sit on the foot's mid-width, and the .47 lateral runs to the hold-down's
-# centre alone. Their own centre marks stop short of each other, so nothing
-# tied the tap to that .47 (v49 ENFORCE r2, 2 of 2 runs, rule 26: holes in
-# line share a drawn centreline). One centreline, part-frame mm, runs from
-# past the hold-down's far rim to past the tap's, through both centres.
+# Shared plan centreline (part-frame mm) linking the hold-down and apex 4-40
+# tap on the foot's mid-width so the .47 lateral locates both holes.
 _PLAN_CENTRELINE_OVERRUN_MM = 1.5
 PLAN_HOLE_CENTRELINE_MM = (
     (
@@ -318,20 +263,12 @@ PLAN_HOLE_CENTRELINE_MM = (
     ),
 )
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, beside the constants of the
-# code that prints it, in the part frame (build_dt_arbor_pedestal: origin on
-# the foot seat, X centred on the foot's .94 width, +Y up the strap to the
-# crown, Z along the arbor; the strap inner face -- the foot's far face, flush
-# with it -- at Z = STRAP_INNER_Z and the hold-down ledge running -Z to
-# FOOT_NEAR_Z). The arbor bore and the crown run along Z at BORE_HEIGHT; the
-# hold-down hole and the apex tap run along Y on the X = 0 centreline. A band
-# is the title block's row for the places the sheet prints
-# (DRAWING_PRECISION_BY_NAME) on the printed nominal; the arbor bore's V
-# drill, the hold-down drill and the tap drill take the DRILLED HOLES row
-# (the bore at its .377 nominal, the others at HOLE_CALLOUT_PRECISION). Every Z location runs
-# off the far face and every X location off the west side face, as the plan
-# and elevation print them. The declarations print nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame: origin on foot seat, X centred on .94 width, +Y up strap to crown,
+# Z along arbor (far face flush with strap inner face at STRAP_INNER_Z, ledge
+# toward -Z to FOOT_NEAR_Z). Arbor bore/crown run along Z at BORE_HEIGHT;
+# hold-down and apex tap along Y at X = 0. Bands follow printed precision rows
+# and DRILLED HOLES; Z runs off far face, X off west side face.
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_arbor_pedestal"
 _HALF_WIDTH = FOOT_WIDTH / 2.0
@@ -756,9 +693,8 @@ def _set_reference_precision(display: Any, label: str) -> None:
     """
     places = DRAWING_REFERENCE_PRECISION[label]
     display = _early_bound(display, "IDisplayDimension")
-    # -1: swDimensionPrecisionSettings_e do-not-change for the dual and both
-    # tolerance places -- the part owns those too. The subscript is written
-    # out again because _drawing_contract only accepts a spec lookup here.
+    # -1: swDimensionPrecisionSettings_e do-not-change for dual/tolerance
+    # places. Keep the subscript literal so _drawing_contract sees the spec lookup.
     display.SetPrecision3(DRAWING_REFERENCE_PRECISION[label], -1, -1, -1)
     applied = int(display.GetPrimaryPrecision2())
     if applied != places:
@@ -842,21 +778,14 @@ def _show_crown_radius(adapter: Any, annotations: list[Any]) -> None:
         display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
         if bool(display.Diametric):
             raise RuntimeError("the imported crown dimension is not radial")
-        # The crown is what places the tapered flanks: each side runs from
-        # the .20 foot top up to tangency with this radius, whose centre is
-        # the bore's (the shared centre mark says so). The words say the
-        # flanks are tangent; the reference flank angle (_add_flank_angle)
-        # prints their lean. Words only -- every digit on this sheet is a
-        # dimension.
+        # Label flank tangency (words only; reference flank angle prints lean).
         display.SetText(4, CROWN_CALLOUT)
         # The leader runs from the text toward the crown centre; with the
         # default "extend to the opposite side" it kept going through the bore
         # and crossed the Ø9.55 dimension at the centre. Stop it at the arc.
         display.ArcExtensionLineOrOppositeSide = False
-        # Arrow OUTSIDE the arc (swDimArrowsOutside): the leader runs from the
-        # text to the crown and stops there. Inside, the dimension line ran
-        # from the arc to the centre, straight through the bore (810-l4afp-1
-        # eye pass).
+        # Arrow outside the arc (swDimArrowsOutside) so the leader terminates at
+        # the crown instead of running through the bore to the centre.
         display.ArrowSide = _ARROWS_OUTSIDE
         if (
             bool(display.Diametric)
@@ -1290,9 +1219,8 @@ def build(adapter: Any) -> dict[str, str]:
     # unregenerated, and only a real mode change rebuilds it.
     for view in (front, top):
         set_hidden_lines_removed(adapter, view)
-    # The part authored every imported dimension's decimal places; prove the
-    # import kept them instead of falling back to the sheet's two-place
-    # default (drawing-simplicity-policy.md `How the repository implements the guidelines` -- the sheet may not rewrite them).
+    # Verify part-authored decimal places survived import (not overwritten by
+    # sheet default).
     assert_imported_precision(adapter, imported_annotations, DRAWING_PRECISION_BY_NAME)
     return finalize_drawing(
         adapter,
@@ -1300,10 +1228,8 @@ def build(adapter: Any) -> dict[str, str]:
         pdf_title="Cylinder-Arbor Pedestal Manufacturing Drawing",
         scale=SHEET_SCALE,
         layout=SPEC.layout,
-        # SolidWorks pins its own "#4-40 Tapped Hole" note to the tap; the
-        # native callout already says everything it does (v37 printed it
-        # over the plan's 24.0). One tap, one note: the v37 sheet carried
-        # exactly one.
+        # Strip SolidWorks' auto-inserted "#4-40 Tapped Hole" note; the native
+        # hole callout already covers it.
         redundant_note_substrings=("Tapped Hole",),
         expected_redundant_notes=1,
     )

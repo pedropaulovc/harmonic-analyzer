@@ -65,12 +65,9 @@ SHEET_SCALE = (2.0, 1.0)
 VIEW_SCALE = (2, 1)
 RATIO = VIEW_SCALE[0] / VIEW_SCALE[1]
 _S = RATIO / 1000.0
-# The cutting end's centre (the model origin) on each view.  Each view is
-# turned so model +Y (toward the collet end) runs to the sheet's left: the
-# front view (*Front, model +X up); the top view above it (*Right, the view
-# from +X, model -Z up, so the front view's viewer is toward it); the end
-# view of the cutting end right of the front view (*Bottom, the view from -Y,
-# model +X up and -Z to the right).  The isometric in the free upper right.
+# Cutting-end center (model origin) per view. Views are rotated so model +Y
+# (toward collet end) points left: *Front (+X up), *Right above it (-Z up),
+# *Bottom right of front (+X up, -Z right), and isometric in the upper right.
 FRONT_ORIGIN = (0.200, 0.110)
 TOP_ORIGIN = (FRONT_ORIGIN[0], 0.190)
 END_ORIGIN = (0.260, FRONT_ORIGIN[1])
@@ -87,9 +84,8 @@ ISO_NOTE = "ISOMETRIC VIEW"
 ISO_NOTE_XY = (0.290, 0.150)
 _R = part.BAR_RADIUS
 
-# Front view: the Ø above the bar at 0.6 of its length from the cutting end,
-# the length below it.  Top view: the cross hole's callout up and left of the
-# hole, its station above the view, both clear of the front view's Ø.
+# Front view: BarDia above the bar at 0.6 length from cutting end, length below.
+# Top view: cross-hole callout upper-left and its station above, clear of BarDia.
 FRONT_KEEP = {
     "BarDia": (
         FRONT_ORIGIN[0] - part.BAR_LENGTH * 0.6 * _S,
@@ -112,15 +108,13 @@ TOP_KEEP = {
 }
 _TAP_R = part.TAP_DRILL_DIA / 2.0 * _S
 TAP_EDGE_XY = (END_ORIGIN[0] + _TAP_R, END_ORIGIN[1])
-# The callout's two lines (at most 27 characters, "Ø.089 DRILL INTO CROSS
-# HOLE", about 70 mm wide) centre here, below and right of the end view's
-# circle and above the title block, so only the leader crosses the outline
-# (farm run 20261113T012650242Z printed TAP 4-40 across the circle).
+# Center the two-line callout ("Ø.089 DRILL INTO CROSS HOLE", ~70 mm wide)
+# below-right of the end-view circle and above the title block so only the
+# leader crosses the outline.
 TAP_CALLOUT_XY = (END_ORIGIN[0] + (_R + 22.0) * _S, END_ORIGIN[1] - (_R + 6.0) * _S)
 TAP_PRECISION = {"hw-tapdrldia": part.HOLE_CALLOUT_PRECISION}
 DRILL_PROCESS = "DRILL"
-# Both native ``<hw-thru>`` extents name where the hole ends, the cross hole
-# it breaks into (draw_pn_pen_v_block's set-screw tap INTO PIVOT BORE).
+# Native <hw-thru> extents name the cross hole this tap breaks into.
 TAP_END = "INTO CROSS HOLE"
 _THRU_TOKEN = "<hw-thru>"
 _THREAD_CLASS = re.compile(r"\s*(?:-\s*)?<hw-threadclass>\s*", re.IGNORECASE)
@@ -278,11 +272,9 @@ def build(adapter: Any) -> dict[str, str]:
     ):
         _turn_view(adapter, view, name)
         _place_point(adapter, view, origin, target, label=label)
-    # The iso too (draw_pn_pen_rod): a new view already reads Shaded With
-    # Edges, so finalize_drawing's SetDisplayMode4 is a no-op that leaves the
-    # tap's cosmetic thread at draft quality (farm run 20261112T203021325Z:
-    # readback cosmetic_threads=False). From HLR the shading call really
-    # changes the mode and takes precision.
+    # Include the iso view (see draw_pn_pen_rod): new views start as Shaded With
+    # Edges, making finalize_drawing's SetDisplayMode4 a no-op that leaves draft
+    # cosmetic threads; switching to HLR first forces a real mode transition.
     for view in (front, top, end, iso):
         set_hidden_lines_removed(adapter, view)
 
@@ -306,9 +298,8 @@ def build(adapter: Any) -> dict[str, str]:
     assert_imported_precision(adapter, annotations, part.DRAWING_PRECISION_BY_NAME)
     set_dimension_callouts(adapter, annotations, part.DIMENSION_CALLOUTS)
 
-    # The set-screw tap, end-on in the end view: the native up-to-next
-    # callout in standard form, Ø DRILL INTO CROSS HOLE over the thread INTO
-    # CROSS HOLE.
+    # Set-screw tap in the end view: native callout formatted as Ø DRILL INTO
+    # CROSS HOLE over the thread INTO CROSS HOLE.
     adapter.currentModel.GraphicsRedraw2()
     tap_callout = add_native_hole_callout(
         adapter,
@@ -334,11 +325,9 @@ def build(adapter: Any) -> dict[str, str]:
     _early_bound(drawing, "IDrawingDoc").EditSheet()
     if add_note(adapter, ISO_NOTE, *ISO_NOTE_XY) is None:
         raise RuntimeError("failed to add the fly-cutter bar's isometric scale note")
-    # Materialize the iso's cosmetic thread before the strict final note
-    # cleanup (draw_fr_rocker_arm_support), so any "#4-40 Tapped Hole" label
-    # SolidWorks pins to it exists when it is counted rather than first
-    # appearing during the native save. The tap is stated once, on its native
-    # callout, so any such label goes and the count is logged.
+    # Materialize the iso cosmetic thread before final note cleanup so any
+    # auto-added "#4-40 Tapped Hole" label is present and removed now instead of
+    # appearing on save (the tap is already called out natively).
     import_cosmetic_threads(adapter, iso)
     removed_tap_labels = remove_notes_matching(adapter, "Tapped Hole")
     _telemetry.info(f"removed {removed_tap_labels} automatic tapped-hole label(s)")
@@ -348,8 +337,7 @@ def build(adapter: Any) -> dict[str, str]:
         pdf_title="Cone Tip Gear Fly Cutter Bar Drawing",
         scale=SHEET_SCALE,
         layout=SPEC.layout,
-        # The sweep stays, so a label that appears after the removal above
-        # fails the count instead of printing.
+        # Keep the sweep so any label regenerated after cleanup fails the check.
         redundant_note_substrings=("Tapped Hole",),
         expected_redundant_notes=0,
     )

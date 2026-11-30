@@ -72,16 +72,11 @@ PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
 SHEET_SCALE = (1.0, 1.0)
-# The side view is "*Right": the axis horizontal, as the bar sits in the lathe.
-# Model -Z runs to the sheet's right: the north end (the part origin) is on
-# the LEFT, the south end on the right. It carries the diameter and the
-# overall length, tip to tip (drawing-guidelines.md rule 11 (turned parts read like the lathe)), both authored on
-# Right-plane sketches, so the view imports them natively, both flats edge-on
-# on its top silhouette. An end view would carry nothing, so this sheet has
-# none; the north end's flat and dome go to DETAIL A, and the bar is the same
-# either way round, so they print once for BOTH ENDS.
-# Left of 0.150 so the 6.85 bar (#1038 .300 pitch) keeps its diameter
-# callout, east of the south end, short of DETAIL A's fence.
+# Side view (*Right): horizontal lathe orientation, model -Z running right so
+# the north end (origin) is left and south end right. Carries diameter and
+# tip-to-tip length natively; symmetric flats and domes print once in DETAIL A.
+# Shifted left of 0.150 so the 6.85 bar (#1038 .300 pitch) keeps its east
+# diameter callout clear of DETAIL A's fence.
 PROFILE_CENTER = (0.144, 0.190)
 _MM = SHEET_SCALE[0] / 1000.0
 # The view centres on the bar's bounding box, domes included.
@@ -89,19 +84,14 @@ _OVERALL = PIVOT_SHAFT_LENGTH + 2.0 * DOME_HEIGHT
 NORTH_END_X = PROFILE_CENTER[0] - (_OVERALL / 2.0 - DOME_HEIGHT) * _MM
 SOUTH_END_X = NORTH_END_X + PIVOT_SHAFT_LENGTH * _MM
 SHAFT_FLANK_Y = PROFILE_CENTER[1] + SHAFT_DIA * _MM / 2.0
-# The 160 shaft's isometric silhouette is a slender bar taller than the
-# drawable band at 1:1, so the pictorial renders at 1:2 and says so. It
-# stands in the open field under the profile, right of the notes (x <= 0.105)
-# and left of the title block (x 0.216), so DETAIL A can take the right side.
+# Isometric renders at 1:2 (labeled) to fit under the profile, between the
+# notes (x <= 0.105) and title block (x = 0.216), leaving the right side for DETAIL A.
 ISO_CENTER = (0.165, 0.115)
 ISO_SCALE = (1, 2)
 ISO_NOTE_XY = (0.135, 0.092)
 
-# A short dimension's callout is far wider than the span it measures, so its
-# text stands OUTSIDE the witness pair, clear of both lines, and the dimension
-# line runs out under it: centred between them, both witnesses crossed "1.5
-# BOTH ENDS" (r743-3 eye pass). Callout text runs ~2.75 mm a character at the
-# template's dimension height (r743-3 render: "BOTH ENDS" 24.5 mm).
+# Short dimensions place text outside their witness lines so leaders do not cross
+# wide callouts (~2.75 mm/char at template dimension height).
 CALLOUT_CHAR_WIDTH = 0.00275
 CALLOUT_WITNESS_GAP = 0.003
 
@@ -149,20 +139,16 @@ for _side, _station in zip(("south", "north"), bank.PIVOT_SHAFT_FLAT_STATIONS, s
         }, precision={"across": _P["FlatAF"], "length": _P["FlatLength"], "station": _P["FlatStation"]},
     )
 
-# The O.D. is the bought 1/4 ground rod, never cut: it prints the stock as a
-# fraction reference with this line under it, not limits of size
-# (drawing-guidelines.md rule 4; owner ruling 2026-11-20, #2346: buy ground
-# rod). The rocker and bracket bores name this shaft as their mate (owner
-# ruling 2026-11-24, fit audit question 1), so it carries no fit statement.
+# Bought 1/4 ground rod, never cut: printed as a fraction reference with its
+# stock callout (owner ruling 2026-11-20, #2346). Mating bores name this shaft
+# (owner ruling 2026-11-24, fit audit Q1), so no fit statement prints here.
 SHAFT_DIA_CALLOUT = "GROUND ROD, AS SUPPLIED"
 
 PROFILE_KEEP = {
     # Over the bar, centred: the overall length, tip to tip.
     "OverallLength": (PROFILE_CENTER[0], 0.242),
-    # Right of the south end and under the bar's lower flank: inside the
-    # witness pair the text and its callout sat on the lower extension line
-    # (baseline machinist review). Low enough that the callout passes under
-    # DETAIL A's fence.
+    # Right of the south end and below the lower flank so the callout clears
+    # the lower extension line and passes under DETAIL A's fence.
     "ShaftDia": (SOUTH_END_X + 0.030, PROFILE_CENTER[1] - 0.020),
 }
 
@@ -179,13 +165,9 @@ requirement(
     }, precision={"dia_ref": _P["ShaftDia"]},
 )
 
-# DETAIL A: the north flat (.24 long, .04 deep), its station and the dome are
-# 1.5-6 mm features. At 1:1 their dimensions crammed the north end, text on
-# the witness lines and against the dome (PR #1317 eye pass), so a native 5:1
-# detail carries them. The fence centres on the axis midway between the dome
-# tip and the flat's far end and takes in both; the detail stands right of
-# the profile's diameter callout (x <= 0.33 with its ground-stock route row),
-# clear of the right border (0.419) with its dimensions.
+# DETAIL A (5:1): enlarges the north flat (.24 long, .04 deep), station, and
+# dome. Fence centers on the axis midway between dome tip and flat far end;
+# view sits right of the shaft diameter callout and inside the right border (0.419).
 DETAIL_SCALE = (5, 1)
 DETAIL_RADIUS_MM = 6.0
 DETAIL_CENTER = (0.355, 0.185)
@@ -200,10 +182,8 @@ if DETAIL_RADIUS_MM <= abs(DOME_HEIGHT - DETAIL_FENCE_Z_MM) or DETAIL_RADIUS_MM 
     raise AssertionError("DETAIL A's fence must take in the dome tip and the whole flat")
 # The label anchors at its top centre, under the dome's callout.
 DETAIL_LABEL_XY = (DETAIL_CENTER[0], DETAIL_CENTER[1] - _DETAIL_FENCE_R - 0.027)
-# The circle's letter on the profile: up-left of the 6 mm circle, left of the
-# north tip's witness line (the overall length starts there), 2 mm or more
-# off both whichever corner SolidWorks anchors. Left where SolidWorks put it,
-# the 6.35 mm "A" sat on the bar (cd4151166 render).
+# Place circle letter "A" up-left of the detail circle and left of the north
+# tip witness line (SolidWorks' default placement puts it on top of the bar).
 DETAIL_LETTER_XY = (NORTH_END_X - 0.014, PROFILE_CENTER[1] + 0.010)
 
 
@@ -213,10 +193,8 @@ def _detail_x(z_mm: float) -> float:
 
 
 DETAIL_KEEP = {
-    # The station and the flat's length stack above the fence. The length is
-    # centred over the flat; the station's text, with its BOTH ENDS callout,
-    # stands left of the tip's witness: centred on its span it sat on the
-    # flat's near witness (cd4151166 render).
+    # Stack station and flat length above the fence; keep the station callout
+    # left of the tip witness so it stays clear of the flat's near witness.
     "FlatStation": (
         _left_of_witness(_detail_x(DOME_HEIGHT), FLAT_STATION_CALLOUT),
         DETAIL_CENTER[1] + _DETAIL_FENCE_R + 0.008,
@@ -492,10 +470,8 @@ def build(adapter: Any) -> dict[str, str]:
         face_xy=(PROFILE_CENTER[0] - 0.030, PROFILE_CENTER[1]),
         label="pivot shaft axis centerline",
     )
-    # Re-assert the detail's hidden-lines-removed display now its annotations
-    # have landed: left as placed, the 5:1 dome printed as straight segments
-    # (machinist review; draw_dt_cone_gear_shaft does the same for its
-    # sections).
+    # Re-assert hidden-lines-removed after annotations settle; otherwise SolidWorks
+    # tessellates the 5:1 dome arc into visible straight facets.
     set_hidden_lines_removed(adapter, detail)
 
     # 0.020: a note is left-aligned on its anchor, so the ink starts here. The

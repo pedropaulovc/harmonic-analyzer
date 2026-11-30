@@ -195,9 +195,7 @@ DETAIL_CENTER = (0.115, 0.150)
 DETAIL_SCALE = (10.0, 1.0)
 DETAIL_RADIUS_MM = 6.0
 DETAIL_LABEL_XY = (0.115, 0.071)
-# R11's left-facing D shoulder crossed ReceiverX0 at (365,180) mm.
-# Target (400,170), right of its text and below its Y173 mm underline,
-# keeping the shoulder-to-circle route below that dimension.
+# Target (400, 170) mm, right of ReceiverX0 and below its Y173 mm underline;
 # SetLabelPosition leaves the source circle and datum A unchanged.
 DETAIL_LETTER_OFFSET = (0.085, 0.020)
 KNIFE_SKETCHES = ("KnifeEnvelopeReference",)
@@ -527,10 +525,8 @@ def _detail_view(
         projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
         points.append(tuple(float(value) for value in projected.ArrayData))
     manager = _early_bound(draw.SketchManager, "ISketchManager")
-    # Direct to the database: inferred, the centre snapped onto the
-    # hexagon's left flat and the rim point onto its right flat (farm r4
-    # 2026-10-16: a fence of radius HEX_W centred 3.8 model mm off the axis,
-    # clipping the hexagon's right shoulders).
+    # Write directly to the database so sketch inference cannot snap the fence
+    # centre or rim onto the hex flats.
     previous_add_to_db = bool(manager.AddToDB)
     manager.AddToDB = True
     try:
@@ -791,7 +787,7 @@ def _assert_spring_row_locators(adapter: Any, annotations: list[Any]) -> None:
             raise RuntimeError(f"{name} prefix {prefix!r} is not {wanted!r}")
 
 
-# Datum A's box stands above the actual ridge round in Detail D.
+# Datum A's box sits above the actual ridge round in Detail D.
 RIDGE_DATUM_RISE = 0.001
 
 
@@ -1109,8 +1105,8 @@ def _place_flank_text(
     display.OffsetText = False
     if display.OffsetText is not False:
         raise RuntimeError(f"{name}: inherited text offset could not be reset")
-    # Set rather than left smart: smart drew the lower corner's arrows
-    # outside with no arc between them (run 20261109T204025899Z).
+    # Force arrows inside: smart placement draws the lower corner's arrows
+    # outside with no arc between them.
     display.ArrowSide = 0  # swDimensionArrowsSide_e.swDimArrowsInside
     if int(display.ArrowSide) != 0:
         raise RuntimeError(f"{name}: arrows did not stay inside the exterior arc")
@@ -1249,7 +1245,7 @@ def _plate_thickness_check(
                 entry = {"count": count, "rows": []}
                 if type(count) is int and count >= 0:
                     # A single thickness callout has only a few rows. Bound a
-                    # corrupt census without silently presenting it as complete.
+                    # corrupt census without presenting it as complete.
                     entry["rows"] = [
                         observe(lambda index=index: getattr(data, getter)(index))
                         for index in range(min(count, 128))
@@ -1322,8 +1318,8 @@ def _plate_thickness_check(
         _telemetry.error(
             f"{label}: native geometry refusal", failure=str(failure), geometry=evidence,
         )
-        # The task log is the only surviving r5 artifact. Preserve the same
-        # unrounded evidence there even when structured logs are unavailable.
+        # Include unrounded evidence in the exception so task logs retain it
+        # even when structured logs are unavailable.
         return RuntimeError(f"{failure}; native_geometry={evidence!r}")
 
     def geometry() -> tuple[tuple[float, float], tuple[float, float]]:
@@ -2067,9 +2063,8 @@ def build(adapter: Any) -> dict[str, str]:
     check_boss_faces = _boss_face_location_check(adapter, front)
     _plate_top_datum(adapter, front)
     _clear_plate_width_witnesses(adapter, top, top_annotations)
-    # The boss's Ø19.05 takes one arrow on its near rim, no line through the
-    # centre: there it crossed the anchor tap callout's leader, which runs
-    # through the tap's centre (machinist review r13, rule 14).
+    # Single near-rim arrow on boss Ø19.05 so its line does not cross the
+    # anchor-tap callout leader through the tap centre.
     [boss_dia] = [
         annotation
         for annotation in top_annotations
@@ -2077,13 +2072,9 @@ def build(adapter: Any) -> dict[str, str]:
     ]
     set_near_side_diameter(boss_dia, "boss diameter")
 
-    # Counter-anchor tap native callout (thread + depth) in the top plan.  Pick
-    # a point on the hole rim (not its centre) so SolidWorks catches the
-    # circular edge: its left quadrant, the leader then running up-left to
-    # text between the boss and the Ø19.05's text -- up-left over the mid
-    # rib it ran through that rib's two-line callout (farm r1 2026-10-16,
-    # leader-through-text), and down-left its text took the room the boss's
-    # Z location needs (machinist review r4 B3).
+    # Counter-anchor tap callout in top plan: pick the circular rim (left
+    # quadrant, not centre) so the leader runs up-left between the boss and
+    # Ø19.05, clear of the mid-rib callout and boss Z location.
     anchor_tap_edge = _top_xy(TIP_X - COUNTER_R, 0.0)
     anchor_callout = add_native_hole_callout(
         adapter,
@@ -2110,13 +2101,8 @@ def build(adapter: Any) -> dict[str, str]:
     finish_ridge = top_edges.exact_line_through(
         (ridge_x, ridge_y, stub_mid_plus), label="+Z knife-edge ridge round"
     )
-    # The ridge lands in a pocket closed by the 76.20 extension line (left),
-    # the 76.20/39.85 dimension line (below) and the plate (above); the default
-    # 43 mm body cannot fit, so the 2.5 mm body sits inside it (layout audit:
-    # the old leader crossed 76.20's extension line and datum B's leader).
-    # Its V stands 4 mm right of the 5.08 rib thickness's lower arrow (at
-    # 0.208 it overprinted it, machinist review r9), the text ending 2.4 mm
-    # short of the stub.
+    # Use the compact 2.5 mm finish body inside the lower pocket (between the
+    # 76.20 witness, 76.20/39.85 line, and plate), clear of the 5.08 arrow and stub.
     add_surface_finish(
         adapter,
         top,
@@ -2127,13 +2113,8 @@ def build(adapter: Any) -> dict[str, str]:
         label="knife-edge ridge finish",
         char_height=0.0025,
     )
-    # Both knife edges seat (Detail D's 2X), so the -Z ridge carries the same
-    # grade through its own part control (machinist review r11, rule 6: one
-    # symbol left the other edge open to as-cast).
-    # It stands over the -Z stub: right of 21.72's upper dimension line (x
-    # 0.2235), its text 3 mm over the F arrow's letter and 2 mm under the
-    # 20X position frame (20.7 mm over the -Z end); its leader enters the
-    # stub's right side.
+    # Both knife edges seat, so the -Z ridge carries the same finish above the
+    # -Z stub (right of the 21.72 line, between the F arrow and 20X frame).
     add_surface_finish(
         adapter,
         top,
@@ -2184,27 +2165,14 @@ def build(adapter: Any) -> dict[str, str]:
         entity_types=ridge_entity_types,
     )
 
-    # Anchor-tap pattern control: datum B on the plate end the seed hole is
-    # located from, BASIC row-X / start-Z / pitch coordinates off A|B, datum C
-    # (VIEW G) clocking the pattern about A, a native thread callout, and a
-    # 20X position frame -- the inspectable
-    # pattern definition (the notes no longer carry these numbers as prose).
-    # The plan prints model +Z DOWN the sheet, so the end at the bottom of the
-    # view is the +Z end: the seed hole (HOLE_Z_LAST, HOLE_END_OFFSET_LAST off
-    # that end) is the bottom hole of the column.
-    # Hang B's tag straight down right of the +Z trunnion stub, between it and
-    # the 39.85 extension line: left of the stub it sat in the finish leader's
-    # only path (layout audit); the 20X callout now hangs on the middle hole,
-    # well away from this tag.  It stands 10.2 mm right of the pick, clear of
-    # VIEW G's letter beside the stub (at 9.0 its frame touched the letter,
-    # farm r16).
-    # Every datum and dimension here names its entities: a coordinate
-    # hit-test on the plate corner resolved to the rib flange 5.08 mm inboard
-    # (datum B on the flange, start Z reading 3.35 for 8.43 -- #1105), and a
-    # value check alone cannot tell the seed rim from the nineteen others at
-    # the same X or any equal-pitch pair. The picks below are the rims'
-    # model positions (the hole wizard's seed at HOLE_Z_LAST, the pattern
-    # marching -Z by CHANNEL_PITCH; build_summing_lever).
+    # Anchor-tap pattern control: datum B on the +Z plate end (bottom of view,
+    # since Top view maps +Z down; seed hole is HOLE_Z_LAST marching -Z by
+    # CHANNEL_PITCH), BASIC row-X / start-Z / pitch off A|B, datum C clocking,
+    # native thread callout, and 20X position frame.
+    # Datum B sits right of the +Z stub (10.2 mm right of pick, clear of VIEW G).
+    # Select entities explicitly: coordinate hit-testing at the plate corner
+    # can resolve to the rib flange 5.08 mm inboard (#1105), and equal-pitch
+    # holes are indistinguishable by value alone.
     plate_end_edge = _top_xy(10.0, -PLATE_Z_PLUS)
     end_edge = _end_face_edge(top_edges, x_mm=10.0)
     add_datum_feature(
@@ -2215,13 +2183,9 @@ def build(adapter: Any) -> dict[str, str]:
         datum="B",
         label="plate +Z end face",
     )
-    # Z location of the anchor boss (machinist review r4 B3: the plan located
-    # it only in X): datum B to the tap's centre, 3.00 in (the body's -Z end
-    # stands .25 farther from it, #1038 owner ruling 4).  The
-    # pick sits at the end line's inboard end (the rib's top edge at the
-    # cylinder), so the extension line runs left under the web's lower arc,
-    # not along the outline; the text stands in the span left of the boss,
-    # under the anchor tap's callout and right of the Ø19.05's leader.
+    # Boss Z location from datum B (3.00 in; -Z end extends .25 farther per
+    # #1038 owner ruling 4). Pick the inboard end-line corner so the witness
+    # runs under the lower web arc, with text left of the boss.
     boss_z_pick = _top_xy(
         min(point[0] for point in end_edge.line) + 1.0, -PLATE_Z_PLUS
     )
@@ -2276,14 +2240,10 @@ def build(adapter: Any) -> dict[str, str]:
         spring_callout, SPRING_TAP_PRECISION, label="spring-hole pattern"
     )
     _set_callout_below(spring_callout, SPRING_TAP_CALLOUT_BELOW, label="spring-hole pattern")
-    # The Top view reverses model Z, so -HOLE_Z_FIRST prints the seed hole at
-    # the TOP of the column. The frame sits above the +Z trunnion stub with
-    # its right stub ending over the rim, so the leader drops just past the
-    # receiver rib's end and runs only ~5 mm over the plate (the diagonal
-    # from 0.175 crossed the stub and flange: leader-over-part, 24 mm).  The
-    # seed rim is named by entity and the arrow set on its upper-left
-    # quadrant: a hit-test at its left quadrant landed the arrow on the
-    # rib's end corner 1 mm left of the hole (machinist review r9).
+    # Top view reverses model Z, putting -HOLE_Z_FIRST at the top of the column.
+    # Place the frame above the +Z stub so the leader drops cleanly over ~5 mm
+    # of plate. Select the seed rim by entity at its upper-left quadrant so
+    # hit-testing cannot snap onto the adjacent rib corner.
     seed_rim = top_edges.circle_at(
         (HOLE_X, COEFFICIENT_TOP_Y, HOLE_Z_FIRST),
         HOLE_DIA / 2.0,
@@ -2331,9 +2291,8 @@ def build(adapter: Any) -> dict[str, str]:
     ):
         detail = _knife_detail(adapter, back)
         _hidden_lines_removed_without_greyed_pass(detail)
-        # End-on, the stub-root blends' seams radiate from the apex and struck
-        # datum A's box (machinist review, run 20261109T194558640Z). They
-        # are tangent edges; Detail D needs none of them.
+        # Hide stub-root blend tangent edges so radiating seams do not strike
+        # datum A's box in Detail D.
         detail_view = _early_bound(detail, "IView")
         detail_view.SetDisplayTangentEdges2(0)  # swTangentEdgesHidden
         if int(detail_view.GetDisplayTangentEdges2()) != 0:

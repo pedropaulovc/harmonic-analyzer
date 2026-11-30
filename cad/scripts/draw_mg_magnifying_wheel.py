@@ -154,75 +154,37 @@ PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
 SHEET_SCALE = (1.0, 1.0)
-# The face stands far enough left that the rim's two Ø lines
-# (SECTION_DIAMETER_KEEP) run left of A-A clear of the face's right-hand
-# callouts; its leftmost texts (TIE 1's Y, the bore's block) keep their air
-# to the border.
+# Face view sits left so section A-A's rim diameters clear the face's right
+# callouts while TIE 1's Y and the bore block still clear the left border.
 FRONT_CENTER = (0.100, 0.150)
-# Section A-A stands right of the face, 15 mm above its axis (it is placed
-# unaligned, so its y is set here): its native SECTION A-A caption is tall
-# and needs the room between the hub's axial rows and the title block.
+# Section A-A sits unaligned, 15 mm above the face axis, leaving room for its
+# tall SECTION A-A caption between the hub axial rows and the title block.
 SECTION_CENTER = (0.255, 0.165)
-# The isometric stands right of the section's groove and spigot Ø texts,
-# ISO_CLEAR off them, and above the spigot length's row, whose one-line
-# callout names the drum by number and runs right past the section.
+# Isometric sits ISO_CLEAR right of section Ø texts and above the spigot
+# length callout row.
 ISO_CENTER = (0.372, 0.200)
 ISO_CLEAR = 0.005
 
 _RIM_R = RIM_OUTER_DIA * SHEET_SCALE[0] / 2000.0
-# HubFrontZ's centre-plane extension line ends on the lower groove's bottom,
-# inside the notch, so the .61 visibly lands on the groove it locates: with
-# the line stopping a gap short of the OD, integration proof
-# 20261109T105251629Z (r1) read every axial dimension as ending at a rim
-# face and the groove as unlocated.
+# HubFrontZ's extension line terminates on the lower groove bottom inside the
+# notch so the .61 visibly locates the groove rather than a rim face.
 _GROOVE_BOTTOM_R = GROOVE_BOTTOM_DIA * SHEET_SCALE[0] / 2000.0
-# The cutting line runs the face view's full width along the horizontal
-# centreline, through the bore and the 0 and 180 deg spokes, this far past
-# the OD at each end, clear of the tip width's extension lines; the A-A
-# caption's top centre stands under the section's axial rows, above the
-# title block.
+# Cutting line spans the face view along the horizontal centreline (through
+# bore and 0/180 deg spokes), extending past the OD clear of tip-width lines.
 SECTION_LINE_OVERRUN = 0.008
 SECTION_LINE_LANDING = (0.0, _RIM_R + SECTION_LINE_OVERRUN + 0.005)
 SECTION_CAPTION_XY = (SECTION_CENTER[0], 0.088)
-# The turn's label stands centred under the caption (top-left anchored,
-# capitals about 2.6 mm a character), above the title block.
+# Rotation label centred under the caption (top-left anchored, ~2.6 mm/char).
 ROTATION_NOTE_TOP = SECTION_CAPTION_XY[1] - 0.009
 ROTATION_NOTE_CHAR = 0.0026
 _SECTION_PLACEMENT_TOL = 1e-5
 
-# TIE 1's #50 counter-drill from the drum face (owner ruling on #2406) is
-# out of sight from the face view, so its Ø and depth print on removed
-# partial section B-B through TIE 1's axis, parallel to A-A (its profile's
-# plane, build_mg_magnifying_wheel._tie1_counter_drill): the key pin's
-# chord hole on draw_pd_transgear_disc_hub's section is the precedent for a
-# drilled hole's Ø imported in a section under its "#nn DRILL" process.
-# The Ø reads the whole callout on one line, size, process, then the depth
-# as REF (drawing-guidelines.md rule 26: "a depth is never deferred to a
-# view"; the REF is complete because B-B's .32 locates the shoulder, as
-# draw_fr_harmonic_base's spotface). The face view's TIE 1 callout names
-# the #50 and points at B-B for its Ø and depth, typing neither (Codjiflo
-# r1 of #3529: the simplicity policy forbids hard-coded text standing for
-# a native dimension, and B-B prints both associatively).
-# The cutting line runs along TIE 1's row from just outside the spigot
-# (whose chord on that row would stand a sliver over the drum face, under
-# the Ø's line) out past the boss into the 300-360 spoke window's air, drawn
-# left to right so its arrows point down, away from A-A: SolidWorks sights a
-# section to the right of its line as drawn (drawn right to left in run
-# 20261122T184921959Z, B-B's projection looked along +y, its arrows up
-# across A-A's line; drawn left to right in run 20261122T203050502Z, they
-# print down).  The arrows print at the chain's ends
-# (_section_lines._printed_arrow), each letter under its arrow: the
-# bore-side one down the 270 deg spoke window, clear of TIE 1, its Ø leader
-# and its X extension line, the window-side one short of the spoke root
-# width's leader, which crosses TIE 1's row at x 23.7.  Along its row
-# the line lies on TIE 1's Y extension line.  The section stands at 2:1,
-# unturned (TIE 1's axis upright, the drum face up), in the field right of
-# the section's drum row and under the isometric; the slab's centre is
-# placed at TIE1_SECTION_CENTER.  The isometric's box reaches down to y 129.2
-# mm (run 20261122T201547057Z), and the Ø's line tops out 11.75 mm over the
-# slab's top, so the centre sits at 99 to keep the text 5 mm clear of it
-# with 1 mm to spare; the caption, about 29 mm under the centre, stays 4 mm
-# over the title block's top (65.4).
+# TIE 1's #50 counter-drill from the drum face (owner ruling #2406) is hidden
+# on the face view, so its Ø and depth print associatively on removed partial
+# section B-B (parallel to A-A, 2:1 unturned, drum face up; rule 26). The
+# cutting line runs left-to-right along TIE 1's row from outside the spigot
+# into the 300-360 window so SolidWorks points its arrows downward, away from
+# A-A. Placed at y=99 mm under the isometric, clearing both iso and title block.
 TIE1_SECTION_SCALE = (2, 1)
 TIE1_SECTION_CENTER = (0.380, 0.099)
 _BOSS_EDGE_X = math.sqrt((HUB_DIA / 2.0) ** 2 - TIE1_Y**2)
@@ -237,11 +199,8 @@ _TIE1_SLAB_MM = tuple(
     for x in (TIE1_SECTION_LINE_MM[0][0], _BOSS_EDGE_X)
     for z in (HUB_STEP_Z, HUB_BACK_Z)
 )
-# Text points in model mm: the Ø on TIE 1's axis 5 mm out from the drum face
-# (10 on the sheet: the one-line callout is wider than the slab, and the
-# depth's upper arrow stands 6.3 mm over the face beside it, run
-# 20261122T203050502Z); the depth 3 mm beyond the boss's O.D., midway down the
-# counter-drill.
+# Text points (model mm): Ø 5 mm above the drum face (clears the depth arrow
+# beside it); depth 3 mm past the boss O.D., midway down the counter-drill.
 TIE1_SECTION_TEXT_MM = {
     "Tie1CdrillDia": (TIE1_X, TIE1_Y, HUB_STEP_Z - 5.0),
     "Tie1CdrillDepth": (
@@ -260,8 +219,7 @@ TIE1_SECTION_CENTRELINE = {
         (TIE1_X, TIE1_Y, HUB_BACK_Z + 1.0),
     )
 }
-# The caption's top stands this far under the lowest of the slab and the Ø's
-# line (3.5 mm text, 1.75 mm each side of the text point's line).
+# Caption top sits this far below the lowest of the slab and the Ø line.
 _TIE1_CAPTION_GAP = 0.004
 _TIE1_DIA_BLOCK_BELOW = 0.00175
 
@@ -271,23 +229,12 @@ DRAWING_PRECISION_BY_NAME = {
     for name, digits in names.items()
 }
 
-# Face view.  The sheet's front view is the model's XY plane at 1:1 (sheet x
-# = model x), so each text point below is derived from the feature it names.
-# Every text and finish symbol stands outside the rim's silhouette
-# (drawing-guidelines.md rule 14 (keep text off the part)), and no leader or
-# shoulder may cross another's line: a native rim Ø line would run rim to rim
-# through the centre, under the shoulders.  The bore's Ø takes one arrow on
-# its near rim (set_near_side_diameter), so only the bore's leader, its
-# finish's and the spoke root's offset-text leader cross the face; the rim's
-# two Ø print on A-A (rule 11).  The A-A cutting line runs along the
-# horizontal centreline (y = 0): its arrows point up (the section looks along
-# +Y) with their letters beyond the tips, so every face leader leaves its
-# feature above or below it and none crosses it.
-#
-# A dimension's position is its text block's mid-height above the point its
-# leader or shoulder meets (a one-line shoulder runs 2.8 mm under its point,
-# a two-line one 5.6 mm; a multi-line callout stands on one shoulder under
-# its last line), and its text runs away from the feature it measures.
+# Face view (1:1 XY, sheet x = model x). Every text and finish symbol sits
+# outside the rim silhouette (rule 14), with no crossing leaders. The bore Ø
+# uses a single near-side arrow, rim Øs print on A-A (rule 11), and all face
+# leaders clear A-A's horizontal cutting line (y = 0, arrows pointing up).
+# Dimension position is text-block mid-height above the leader shoulder
+# (2.8 mm for one line, 5.6 mm for two).
 _TEXT_LINE = 0.0056
 # A leadered Ø callout's shoulder starts this far (mm) left of its point, and
 # its stacked tolerance tops out this far over it.
@@ -348,24 +295,15 @@ _RIM_FILLET = _printed_fillet(
     RIM_INNER_DIA / 2.0, RIM_FILLET_R, False, RIM_FILLET_PRINTED
 )
 _TIE1 = _polar((0.0, 0.0), clock_to_local_deg(TIE1_CLOCK_DEG), TIE1_R)
-# TIE 2's clock is the spoke reference's driven angle from the 180 deg
-# spoke's centreline (on A-A's cutting line) to the hole's radial
-# axis (outward at 223 deg), its vertex on the bore axis (drawing-guidelines.md
-# rule 10: dimension from a real feature).  Its text stands
-# _TIE2_CLOCK_TEXT_R out on the sector's bisector, past the OD: its arc
-# crosses TIE 1's lower Y extension line well inside that line's end
-# (78 mm out), and its text stands clear of the rim and of the Y's text.
+# TIE 2's clock is the driven angle from the 180 deg spoke centreline (on A-A)
+# to the radial hole axis (223 deg), vertex on the bore axis (rule 10). Text
+# sits _TIE2_CLOCK_TEXT_R out on the bisector, clear of the rim and TIE 1's Y.
 _TIE2_OUTWARD = clock_to_local_deg(TIE2_CLOCK_DEG) % 360.0
 _TIE2_CLOCK_SECTOR = (_TIE2_OUTWARD - TIE2_FROM_SPOKE_DEG, _TIE2_OUTWARD)
 _TIE2_CLOCK_TEXT_R = 64.0
-# TIE 2 runs inside the rim, so the hidden-lines-removed face view draws
-# none of it.  A broken-out window on its axis cuts the rim at the wheel's
-# mid-plane, the plane of TIE 2's axis and of the sketch its Ø and angle
-# dimension, so both stand on the hole's cut walls (drawing-guidelines.md
-# rule 9 (never dimension to a hidden line)).  The window is (s, t) mm about
-# the hole: s out along its axis, t across it along _TIE2_ACROSS (sheet
-# down-right).  It runs from the rim bore's air past the OD and stays narrow
-# across the axis, so the clock's legs cross no hatch.
+# Broken-out section cuts the rim at the wheel mid-plane so TIE 2's Ø and
+# clock land on cut walls rather than hidden lines (rule 9). Window (s, t) mm
+# runs along the hole axis past the OD and stays narrow so clock legs stay off hatch.
 _TIE2_ALONG = (
     math.cos(math.radians(_TIE2_OUTWARD)),
     math.sin(math.radians(_TIE2_OUTWARD)),
@@ -395,11 +333,9 @@ def tie2_window_point(s: float, t: float) -> tuple[float, float]:
     )
 
 
-# A leader-borne radius's shoulder starts this far (mm) from its text's
-# centre, on the leader's side (an "R.12 ±.03" block).  SolidWorks draws the
-# leader on the ray from the arc's centre through that shoulder end, and
-# lands its arrow where the ray meets the arc: each shoulder stands on a ray
-# through its own fillet's arc.  The shoulder runs on under the whole text.
+# Radius leader shoulder offset from text centre (mm). SolidWorks draws the
+# leader along the ray from the arc centre through the shoulder end, so each
+# shoulder sits on a ray intersecting its fillet arc.
 _RADIUS_SHOULDER_LEFT = 11.3
 
 
@@ -414,21 +350,11 @@ def _out_to(
     return _polar(centre, bearing_deg, reach)
 
 
-# Both fillet R's print above A-A's cutting line, each arrow outside its
-# arc on the ray from the arc's centre through its shoulder, the leader
-# reaching it from the material side.  The hub fillet R's arc (the 120 deg
-# spoke's, facing the 120-180 window) opens toward the hub, so its leader
-# runs right at 10 deg over the 120 deg spoke's root, the hub's top and the
-# 60 deg spoke's root, through the 0-60 window above the spoke widths'
-# lines and the rim, to a shoulder right of the wheel above the A-A arrow's
-# letter, its text right of the shoulder.  (An arrow from inside on the
-# opposite side, which would let the leader come from the window, stays on
-# the circle's undrawn near side: runs 20261107T101438062Z and
-# 20261107T103514893Z, tip at 20 deg with the solid leader on or off.)  The
-# rim fillet R's leader leaves the 60 deg spoke's 60-120 rim fillet through
-# the rim on a ray parallel to the spoke pitch's 60 deg extension line,
-# 6.7 mm left of it, to a shoulder above the wheel, its text left of the
-# shoulder under the pitch's arc.
+# Both fillet R callouts sit above A-A with outside arrows from the material
+# side (an inside arrow from the opposite side lands on the undrawn near side
+# of the fillet circle). Hub fillet leader exits right at 10 deg above the
+# spoke widths to a shoulder right of the wheel; rim fillet leader exits
+# parallel to the 60 deg spoke pitch line (6.7 mm left) to a shoulder above.
 _HUB_FILLET_LEADER = 10.0
 _HUB_FILLET_SHOULDER = _out_to(
     _HUB_FILLET[0], _HUB_FILLET_LEADER, RIM_OUTER_DIA / 2.0 + 6.0
@@ -437,23 +363,13 @@ _RIM_FILLET_LEADER = 60.0
 _RIM_FILLET_SHOULDER = _out_to(
     _RIM_FILLET[0], _RIM_FILLET_LEADER, RIM_OUTER_DIA / 2.0 + 8.0
 )
-# The mates the tight bands and the tie holes name (drawing-guidelines.md
-# rule 4 (tighten only for function, and name the mate)), by drawing number.
+# Mates named by drawing number on tight bands and tie holes (rule 4).
 AXLE_NUMBER = str(_config.parts("mg-wheel-axle")["number"])
 DRUM_NUMBER = str(_config.parts("mg-wheel-drum")["number"])
 WIRE_NUMBER = str(_config.parts("sh-vn-music-wire")["number"])
-# The tie holes are named plainly at their callouts (drawing-guidelines.md
-# rule 26: WIRE TIE HOLE, no coined labels).  TIE 2's says where it runs:
-# radial, from the groove's bottom (the groove sits on A-A's drawn
-# centreline) through to the rim bore, clocked by its 43° from the
-# horizontal.  Each takes at most two lines of words under its process
-# (rule 7).  TIE 1's #60 names its drill (rule 12; dt_crank_pin's "#45 DRILL
-# THRU"); its #50 counter-drill from the far (drum) side is defined once,
-# by section B-B's own native callout (size, process, depth REF) and depth
-# dimension.  The front callout names no part of it: a line naming the
-# drill and sending the reader to B-B for its size and depth deferred them
-# to another view (rules 9 and 26; machinist review r1 and r2, farm run
-# 20261125T172832344Z); B-B's cutting line through the hole links the two.
+# Plain tie-hole callouts (rule 26, at most two lines under process per rule 7).
+# TIE 1's #50 counter-drill from the drum face is defined once on section B-B
+# (linked via B-B's cutting line) so the front view does not defer a depth.
 TIE1_CALLOUT = "#60 DRILL THRU\nWIRE TIE HOLE"
 TIE2_CALLOUT = "DRILL THRU\nRADIAL WIRE TIE HOLE\nFROM GROOVE BOTTOM"
 # Each side of a centred tie block past the DRILL THRU line's half-width
@@ -475,11 +391,9 @@ _TIE_BLOCK_WIDEN = (
 # its callout keeps the process and the link, so the block stays narrow left
 # of the wheel.
 BORE_CALLOUT = f"REAM THRU\nSEE NOTE {BORE_FIT_NOTE}"
-# The bore's block: its widest line sets its width (2.45 mm a character);
-# the block stands left of the wheel on a shoulder 38 mm above the axis,
-# over the bore finish's symbol, its right end where a 145 deg ray from the
-# axis meets that height, so the bore's leader runs out through the 120-180
-# window.
+# Bore block sits left of the wheel on a shoulder 38 mm above the axis, over
+# the bore finish symbol, so the leader exits on a 145 deg ray through the
+# 120-180 window (widest line sets width at ~2.45 mm/char).
 _BORE_SHOULDER_Y = 38.0
 _BORE_LEADER_BEARING = 145.0
 _BORE_BLOCK_HALF = max(len(line) for line in BORE_CALLOUT.splitlines()) * 2.45 / 2.0
@@ -511,23 +425,13 @@ FRONT_KEEP = {
     # neither's extension lines reach the other's line.
     "SpokeRootWidth": _face(SPOKE_X0 + 4.5, 0.0),
     "SpokeTipWidth": _over((RIM_OUTER_DIA / 2.0 + 3.0, -22.0), 2),
-    # TIE 1's two coordinates from the bore centre.  The Y between its own
-    # extension lines, which run left from the bore's and the hole's centres
-    # past the OD, its text off the lower one, 26 mm outside the rim, below
-    # the A-A arrow (the lines stand only 5.6 apart); the X below the wheel,
-    # its extension lines down from the bore's centre and the hole's, its
-    # text left of the bore's under the wheel and right of TIE 2's block.
+    # TIE 1 coordinates from bore centre: Y left of the rim below the A-A arrow
+    # (5.6 mm span), X below the wheel between TIE 2's block and the bore line.
     "Tie1Y": _face(-(RIM_OUTER_DIA / 2.0 + 26.0), _TIE1[1] - 5.4),
     "Tie1X": _face(-9.0, -RIM_OUTER_DIA / 2.0 - 16.0),
-    # The two tie Ø callouts hang off the face, the block's leader from its
-    # shoulder's near end (the shoulder runs 7.3 mm under the point).  Each
-    # reads size, then process, then its plain name (rule 26), centred on
-    # the point.  TIE 1's block stands below the wheel, its top 3.2 mm under
-    # the OD, its shoulder's near end 20 mm right of the bore's centre (its
-    # widest line, "#60 DRILL THRU", widens the block _TIE_BLOCK_WIDEN each
-    # side past the DRILL THRU width the 15.3 mm shoulder offset was set
-    # for), so the leader runs down-right from the hole, away from the X's
-    # extension line, and the block stays left of the section's overall row.
+    # Tie Ø callouts hang outside the rim (shoulder 7.3 mm under point). TIE 1
+    # sits below the OD, shoulder 20 mm right of bore centre (widened for "#60
+    # DRILL THRU") so the leader exits down-right away from Tie1X and clear of A-A.
     "Tie1HoleDia": _face(
         20.0 + _CALLOUT_SHOULDER_LEFT + _TIE_BLOCK_WIDEN,
         -RIM_OUTER_DIA / 2.0
@@ -538,23 +442,16 @@ FRONT_KEEP = {
     "Tie2Clock": _face(
         *_polar((0.0, 0.0), sum(_TIE2_CLOCK_SECTOR) / 2.0, _TIE2_CLOCK_TEXT_R)
     ),
-    # TIE 2's Ø is a linear width across the radial hole: its extension lines
-    # run out along the hole's axis to the dimension line's foot, ~1 mm past
-    # the text's projection onto the axis, so a block on that foot would sit
-    # on both lines: the block stands 23.6 mm off the axis on the side away
-    # from the clock, its projection 81.5 mm out (past the clock's arc,
-    # which ends on the hole's axis between the lines); its wide name line
-    # keeps it left of TIE 1's X and above the notes.
+    # TIE 2's Ø is a linear width across the radial hole: place the block
+    # 23.6 mm off the axis away from the clock (81.5 mm out) so it clears both
+    # extension lines, Tie1X, and the notes below.
     "Tie2HoleDia": _face(
         *_polar(_polar((0.0, 0.0), _TIE2_OUTWARD, 81.5), _TIE2_OUTWARD + 90.0, 23.6)
     ),
 }
-# The spoke root's text hangs off its dimension line on an OffsetText leader
-# (as the retired gooseneck spring-screw sheet did): the leader runs down-right across the
-# 300-360 window and the rim to the LEFT end of the callout line, one text
-# line under the point the value centres on.
-# That end stands under the tip width's line, 14 mm below its block's foot:
-# the block sits outside the OD, right of TIE 1's block and left of A-A.
+# Spoke root text hangs on an OffsetText leader down-right across the 300-360
+# window to the left end of the callout line, below SpokeTipWidth and outside
+# the OD between TIE 1's block and A-A.
 _ROOT_CALLOUT = "6X ROOT"
 SPOKE_ROOT_TEXT_XY = _face(
     RIM_OUTER_DIA / 2.0 + 3.0 + len(_ROOT_CALLOUT) * 2.45 / 2.0,
@@ -589,10 +486,8 @@ CENTRE_MARK_ARM = 0.0025
 _CENTER_MARK_ANNOTATION = 13  # swAnnotationType_e.swCenterMarkSym
 _MARK_ON_HOLE = 0.0005
 # Section A-A looks along +Y; _orient_section turns it so sheet right =
-# model -Z (the pen side, where the spigot stands) and model +X (the seed
-# spoke) up, proves both, and puts the hub's back face on the axis at
-# _section_x(HUB_BACK_Z), so the section centres on the part's axial extent
-# and each hub face's sheet x follows from its z.
+# model -Z (pen/spigot side) and model +X (seed spoke) is up, centring the
+# section on the part's axial extent.
 _SIDE_MID_Z = (HUB_BACK_Z + HUB_FRONT_Z) / 2.0
 
 
@@ -613,45 +508,28 @@ def _beside(face_x: float, side: int, chars: int, y: float) -> tuple[float, floa
     return (face_x + side * (_TEXT_OFF_LINE + chars * _TEXT_CHAR / 2.0), y)
 
 
-# Section text points: a size whose text stands between
-# its extension lines prints it centred on the point, breaking its line round
-# it; one whose text stands outside hangs it off the line's end, centred on
-# the point (axial) or running from the point away from the view (diameters).
-# A one-line text's point stands _ONE_LINE_UP over its dimension line, a
-# stacked tolerance's _STACK_UP; the line runs 6.3 mm past the extension line
-# away from its text.
+# Section text points: text inside extension lines breaks the dimension line;
+# text outside hangs off the line end. A one-line point sits _ONE_LINE_UP
+# above its line, a stacked tolerance _STACK_UP above.
 _ONE_LINE_UP = 0.0028
 _STACK_UP = 0.0045
 # Measured text half-widths: the boss Ø's value, centred on its line, and
 # the groove bottom's block ("PEN-WIRE SEAT").
 _HUB_DIA_TEXT_HALF = 0.0098
 _GROOVE_BLOCK_HALF = 0.0165
-# Left of the view the Ø stack outward from the part, smallest nearest, so
-# no extension line crosses another size's line and none runs over the
-# isometric (rule 11's side view takes the rim's Ø too).  The boss Ø prints
-# BETWEEN its extension lines, centred on the hub, its line _TEXT_OFF_LINE
-# plus half its text left of the back face; the rim bore's between its own,
-# under the hub, its line as far again left; the groove bottom's block up
-# between the hub and the rim bore, under the rim bore's upper extension
-# line, its line half the block and _TEXT_OFF_LINE left of the rim bore's;
-# the rim OD outermost, _TEXT_OFF_LINE left of that block, its block BETWEEN
-# its extension lines at the hub's height, breaking its own line, so it reads
-# with A-A and not among the front view's annotations (machinist review of
-# 84ed4d1fc: the block hung left over the rim read as a front-view size).
+# Diameters stack outward left of A-A (smallest nearest) so no extension
+# lines cross and none enter the isometric (rule 11). Boss Ø, rim bore Ø, and
+# rim OD break their own lines between witnesses (keeping rim OD attached to
+# A-A rather than floating near the front view); groove bottom Ø sits between
+# hub and rim bore.
 _HUB_DIA_X = _section_x(HUB_BACK_Z) - _TEXT_OFF_LINE - _HUB_DIA_TEXT_HALF
 _RIM_BORE_DIA_X = _HUB_DIA_X - _HUB_DIA_TEXT_HALF - _TEXT_OFF_LINE
 _GROOVE_DIA_X = _RIM_BORE_DIA_X - _TEXT_OFF_LINE - _GROOVE_BLOCK_HALF
 _RIM_OD_DIA_X = _GROOVE_DIA_X - _GROOVE_BLOCK_HALF - _TEXT_OFF_LINE
-# A-A cuts the 0 and 180 deg spokes, so the hatch runs from the hub to the
-# rim on both; no dimension line runs over it (owner review 2026-11-07:
-# solid from dimension lines at a glance).  Above the rim, three rows left
-# of the rim's back face, the smallest span nearest the part: the spokes'
-# back face from the rim's (".08", SpokeFaceOffset, imported from the
-# hidden DIAMETER_REFERENCE sketch), then the spokes' thickness (".16"),
-# whose extension lines start where the spoke meets the rim bore
-# (_set_section_witnesses), as the ".08"'s spoke-side line does, then the
-# rim's width (".31", added below).  Every line runs from the part leftward
-# to its text.
+# Keep dimension lines off the hatched 0/180 deg spokes (owner review
+# 2026-11-07). Above the rim, three rows stack left of the rim back face,
+# smallest span nearest: spoke face offset (.08), spoke thickness (.16), and
+# rim width (.31), with spoke witnesses anchored at the rim bore.
 _SPOKE_FACE_ROW = SECTION_CENTER[1] + _RIM_R + 0.006
 _SPOKE_ROW = _SPOKE_FACE_ROW + 0.0055
 _RIM_WIDTH_ROW = _SPOKE_ROW + 0.0055
@@ -660,29 +538,12 @@ SPOKE_FACE_TEXT_XY = _beside(
 )
 # The spigot Ø's dimension line, 7.2 mm past the spigot end.
 _SPIGOT_DIM_X = _section_x(HUB_FRONT_Z) + 0.0072
-# The hub's three axial sizes below the rim, one row each, all from the
-# spigot's faced front end (drawing-guidelines.md rule 11 (turned parts read like the lathe)) and all texts right of it except
-# the overall's; each text OUTSIDE its span so no extension line runs
-# through a text.
-# Nearest the part the spigot length (".354", the title block's .XXX), whose
-# third place keeps the drum from standing proud (DRUM_RECESS); then the web's centre plane
-# (".61"), which the rim and its groove share, its extension line rising
-# toward the groove (_set_section_witnesses) on the drawn centreline that
-# plane is (WEB_CENTRELINES), left of the spigot step's, so the row above
-# stops short of it; last the overall (".772 ±.004"), which holds the
-# axle's nut stack, left of the back face above the A-A caption.  Each
-# length's need stands over its value (CALLOUTS_ABOVE); the .61, a location,
-# prints its value and band alone (drawing-guidelines.md rule 7).  Each
-# text is centred clear of the face it leaves.  The two right-hand sizes
-# keep their arrows inside their spans, so no tail reaches a neighbouring
-# extension line.
-#
-# _HUB_ROWS are the dimension lines.  A text block centres on its point, so
-# a callout over the value lifts the point half a line more than
-# _ONE_LINE_UP / _STACK_UP.  The overall's row stands over the caption; the
-# plane's runs 5.4 mm above it; the spigot length's stands 11.9 mm over the
-# plane's, so its block clears the plane's one-line value by more than the
-# layout audit's text separation (3.57 mm).
+# Three hub axial rows below the rim, all from the faced spigot end (rule 11)
+# with text outside each span: spigot length (.354, keeps drum recessed),
+# shared web/groove centre plane (.61, witness on WEB_CENTRELINES), and
+# overall (.772 ±.004, axle locknut stack) above the A-A caption. Spigot and
+# overall carry CALLOUTS_ABOVE (lifting the text centre by _ABOVE_UP); both
+# right-hand dims force arrows inside so tails clear adjacent witnesses.
 _ABOVE_UP = _TEXT_LINE / 2.0
 _HUB_ROWS = tuple(
     SECTION_CENTER[1] - _RIM_R - drop for drop in (0.0050, 0.0184, 0.0238)
@@ -699,20 +560,11 @@ HUB_LENGTH_CALLOUT = f"{AXLE_NUMBER} LOCKNUT STACK"
 # names it (drawing-guidelines.md rule 4: a mate serving several features
 # is named once, in one flagged note linked to the features).
 GROOVE_CALLOUT = f"SEE NOTE {GROOVE_SEAT_NOTE}"
-# The .61 is the groove's one axial location: it runs from the spigot face
-# to the centre plane the groove, rim and spokes share, its extension line
-# ending on the lower groove's bottom.  Reviews that looked only at the
-# upper groove (the R's) found no dimension on its centreline and read the
-# groove as unlocated (integration proofs 20261109T105251629Z,
-# 20261112T153723793Z); a "CENTRED ON RIM" line on the R then read as a
-# second, prose location (release v49 run 20261113T004939203Z, 2 of 3
-# runs; rule 26: a location is a dimension, not a sentence).  So the R
-# carries its note link alone, and the plane is drawn as ONE centreline
-# (WEB_CENTRELINES) from past the upper groove through the hub to past the
-# lower one, where the .61's extension line runs on it: the line through
-# each groove leads to the .61.
-# The web plane's value is ".61 ±.03": its text is centred this many
-# characters (with the margin) right of the spigot face.
+# .61 is the groove's axial location from the spigot face to the shared
+# groove/rim/spoke mid-plane. One continuous centreline (WEB_CENTRELINES)
+# spans both grooves to the .61 extension line, so GrooveR carries only its
+# note link (rule 26: locate with a dimension, not prose).
+# ".61 ±.03" is centred this many chars (+ margin) right of the spigot face.
 _PLANE_VALUE_CHARS = 8
 # Capitals print wider than _TEXT_CHAR (about 2.6 mm a character), so a
 # callout's span is estimated two characters wide.
@@ -721,9 +573,7 @@ _CALLOUT_MARGIN_CHARS = 2
 # character: its span is estimated at that pitch so it clears the spigot
 # face's shared extension line.
 _DRUM_CALLOUT_CHAR = 0.00302
-# The spoke pitch's arc spans its two extension lines: outside, its 60 deg
-# arrow's tail would stand within the layout audit's arrow-near-text gap of
-# the rim OD's text.
+# Keep SpokePitch arrows inside so the 60 deg arrow tail clears rim OD text.
 ARROWS_INSIDE = ("SpigotLength", "HubFrontZ", "SpokePitch")
 _DIM_ARROWS_INSIDE = 0  # swDimensionArrowsSide_e.swDimArrowsInside
 SECTION_KEEP = {
@@ -796,20 +646,11 @@ SECTION_DIAMETER_KEEP = {
     "RimOuterDiaDim": (_RIM_OD_DIA_X, SECTION_CENTER[1]),
     "SpokeFaceOffset": SPOKE_FACE_TEXT_XY,
 }
-# The rim-bore round's R is a sheet radial on its cut arc: A-A cannot import
-# a fillet radius whose arc IS the cut (neither the targeted import nor
-# DragModelDimension lands CastRoundR there).  It takes the arc at the rim's
-# front (sheet-right, model -Z) inner corner over the seed spoke, the
-# circle's centre one R in from the bore and the side face.  A cut-face arc
-# lies in the cut plane, so its axis is the cut's normal (model Y); the
-# round's tangent circles beyond the cut keep the wheel's Z, and the axis
-# keeps the pick off them.  Its callout stands right, between the spigot's
-# Ø block and the groove's R: the value over its one callout line, the
-# shoulder under it (5.6 mm a line), the block centred on its point.  The
-# shoulder runs 4.3 mm under the arc's centre and 8 mm right, so the radial
-# leader lands on the arc about 28 deg below the side face's tangent and
-# crosses the rim's front face under the rim width's extension line, which
-# rises from the OD.  The groove bottom's Ø holds the left.
+# Rim-bore round R is added as a sheet radial on its cut arc (A-A cannot
+# import CastRoundR where the arc lies in the section cut). Pick the front
+# inner corner over the seed spoke (axis = model Y to avoid tangent circles).
+# Text sits right between SpigotDia and GrooveR, leader landing ~28 deg below
+# the side-face tangent under the rim-width extension line.
 _ROUND_ARC_CENTER = (
     RIM_INNER_DIA / 2.0 + CAST_ROUND_R,
     0.0,
@@ -823,15 +664,9 @@ ROUND_TEXT_XY = (
 ROUND_CALLOUT = "2X RIM BORE EDGES"
 
 
-# The two matched fits (drawing-guidelines.md rule 4 (tighten only for
-# function, and name the mate)): each Ø is a reference nominal
-# (REFERENCE_DIMENSIONS), and its callout links the numbered note that names
-# the standard fit and the mate, the clearance or interference the finished
-# pair makes as REF (mg_magnifying_wheel_spec.DRAWING_NOTES): the bore is
-# reamed to run on the finished axle, and the spigot turned to press into
-# the drum's finished reamed bore.  The groove's two three-place sizes link their one
-# note; the tie holes read size, then process, then their plain name
-# (drawing-guidelines.md rule 26).
+# Matched fits (rule 4): bore and spigot Ø print as reference nominals linked
+# to notes naming the fit and mate (bore reamed for axle, spigot pressed into
+# drum). Groove sizes link their shared note; tie holes follow rule 26.
 DIMENSION_CALLOUTS = {
     "BoreDiaDim": BORE_CALLOUT,
     "SpigotDia": f"SEE NOTE {SPIGOT_FIT_NOTE}",
@@ -844,7 +679,7 @@ DIMENSION_CALLOUTS = {
     "Tie1HoleDia": TIE1_CALLOUT,
     "Tie2HoleDia": TIE2_CALLOUT,
 }
-# Each axial length's need stands over its value.
+# Each axial length's callout sits over its value.
 CALLOUTS_ABOVE = {
     "SpigotLength": SPIGOT_LENGTH_CALLOUT,
     "HubLength": HUB_LENGTH_CALLOUT,
@@ -856,37 +691,26 @@ if any("\n" in text for text in CALLOUTS_ABOVE.values()):
 # The notes, top-left anchored, under the two tie blocks and left of the
 # title block.
 NOTES_XY = (0.020, 0.062)
-# drawing-guidelines.md rule 26: the spokes' clocking and the plane the .61
-# locates are drawn lines, not sentences.  On the face, A-A's cutting line
-# runs through the bore's axis and the two spokes on it (the seed spoke on
-# local +X).  On A-A, the groove, web and rim's shared mid-plane (model
-# z = 0, the plane HubFrontZ dimensions) as one line across the whole cut,
-# through the hub, CENTRELINE_OVERRUN past the OD at each groove, so the
-# line through the R's (upper) groove runs on to the .61's extension line
-# at the lower one.  Model mm.
+# Shared groove/web/rim mid-plane (z = 0, dimensioned by HubFrontZ) drawn as
+# one centreline across A-A extending CENTRELINE_OVERRUN (mm) past the OD at
+# each groove (rule 26).
 CENTRELINE_OVERRUN = 2.0
 _CENTRELINE_REACH = RIM_OUTER_DIA / 2.0 + CENTRELINE_OVERRUN
 WEB_CENTRELINES = {
     "web": ((_CENTRELINE_REACH, 0.0, 0.0), (-_CENTRELINE_REACH, 0.0, 0.0)),
 }
 
-# The rim's axial width spans its two side faces where A-A cuts them over
-# the seed spoke: at the rim's top each is a straight cut-face line at
-# z = +/-RIM_AXIAL/2, running from the rim-bore round's tangent
-# (r = RIM_INNER_DIA/2 + CAST_ROUND_R) to the OD, picked through its
-# midpoint as a native entity.  The section's scan holds no OD corner circle
-# (r = 50, z = +/-4): edge-on, each lies under the cut face's boundary and
-# the round's tangent circle, which A-A draws instead.  The OD is no single
-# line to measure either: the groove splits it into two lands.
+# Rim axial width spans the cut-face lines at z = +/-RIM_AXIAL/2 over the
+# seed spoke, picked as native entities at their midpoints (A-A's edge scan
+# omits the edge-on OD corner circles, and the groove splits the OD).
 _RIM_SIDE_Y = (RIM_INNER_DIA / 2.0 + CAST_ROUND_R + RIM_OUTER_DIA / 2.0) / 2.0
 _RIM_SIDE_POINTS = tuple(
     (_RIM_SIDE_Y, 0.0, z) for z in (RIM_AXIAL / 2.0, -RIM_AXIAL / 2.0)
 )
 # A failed section pick names every scanned edge passing this near its point.
 _PICK_INVENTORY_MM = 6.0
-# The bore's finish symbol stands outside the OD left of the wheel, under
-# the bore's block; its leader lands on the bore on that bearing, clear
-# below the bore's Ø leader and above the A-A arrow's letter.
+# Bore finish symbol sits outside the OD left of the wheel under the bore
+# block, leader landing clear between the bore Ø leader and the A-A arrow.
 _BORE_FINISH_BEARING = 158.0
 BORE_FINISH_SYMBOL = _face(
     *_polar((0.0, 0.0), _BORE_FINISH_BEARING, RIM_OUTER_DIA / 2.0 + 21.2)
@@ -1823,10 +1647,9 @@ def build(adapter: Any) -> dict[str, str]:
     )
 
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=(1, 1))
-    # A-A is cut, and curated, while the part shows the rim's diameter
-    # reference (draw_pd_platen's floor section): a section takes a hidden
-    # sketch as the part stands when it is cut.  The spoke reference stays
-    # hidden there: the face view's curate shows it in that view alone.
+    # A-A is cut and curated while the rim diameter reference sketch is shown
+    # on the part; the spoke reference stays hidden here and is shown only for
+    # the face view's curate.
     with _drawing_hidden_sketches.part_sketches_shown(
         adapter,
         source_model,
@@ -1925,10 +1748,9 @@ def build(adapter: Any) -> dict[str, str]:
     _near_side_diameters(adapter, annotations, axis=axis)
     _trim_centre_marks(adapter, front, {"bore": axis, "tie 1": tie1})
 
-    # drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates): the bore is a running fit (the general machined grade),
-    # authored on the part and read back here.  The spigot is pressed into
-    # the drum and the boss step is the drum's register face: neither takes
-    # a symbol.
+    # Rule 6: surface finish only on running/sliding/locating surfaces. Bore
+    # is a running fit (authored on part); pressed spigot and register step
+    # take no symbol.
     bore_finish = add_surface_finish(
         adapter,
         front,

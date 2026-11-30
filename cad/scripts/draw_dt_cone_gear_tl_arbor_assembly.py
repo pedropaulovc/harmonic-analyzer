@@ -103,22 +103,11 @@ if set(WORKING) | set(SPARES) != set(BOM_COMPONENTS):
     raise AssertionError("every kit part is in the working pose or a spare collar")
 
 # --- Sheet 1 (sheet metres) ----------------------------------------------------
-# The side view's model origin (the grip's end-face centre) top left, the
-# 2.58 arbor running 131 mm left of it, the Ø1.75 collar 89 mm tall and the
-# 64T blank's phantom 142 mm; the isometric under it; the parts list and the
-# setup table in the right half, above the title block (x >= 0.216 m,
-# y <= 0.066 m). The parts list's template columns print 196.6 mm wide, so
-# from x 0.219 it ends inside the right border
-# (draw_dt_cone_gear_tl_indexing_assembly); its six rows end by about y 0.189
-# (farm 20261113T071241685Z). Under it the setup table: its two-line title,
-# then a native general table (draw_ch_rocker_arm_tl_oblique_jig_assembly's
-# setting tables: each column cut to its longest cell, the BOM's 5.5 mm
-# rows), its 18 rows ending over the title block. Its cells print up to
-# 3.2 mm a character (farm 20261113T234307484Z: "CCW FROM CHAMFERED BORE"
-# spanned 73.6 mm, so the 64T's direction wrapped onto the row lines at 2.8
-# mm a character, rule 14); at that width it starts left of the parts list,
-# in the empty band between the side view's grip end (x 0.180) and the
-# title block's left edge, and still ends inside the right border.
+# Side view top-left (origin at grip end-face center; 2.58 arbor extends 131 mm
+# left, Ø1.75 collar 89 mm tall, 64T blank phantom 142 mm), isometric below.
+# Right half above title block (x >= 0.216, y <= 0.066): 6-row BOM (196.6 mm
+# wide from x=0.219) over an 18-row native setup table (5.5 mm rows, 3.2 mm/char
+# column sizing, starting at x=0.205 left of the BOM to stay inside right border).
 SIDE_ORIGIN = (0.180, 0.190)
 ISO_CENTER = (0.105, 0.085)
 ISO_POINT_MM = (0.0, 0.0, arbor.ARBOR_END_Z / 2.0)
@@ -163,13 +152,10 @@ if _planned[2] > SHEET_INNER_RIGHT - SHEET_CLEARANCE:
 if _planned[1] < TITLE_BLOCK_TOP + SHEET_CLEARANCE:
     raise AssertionError("the setup table runs into the title block")
 
-# --- The 64T blank in phantom (spec.SHOWN_BLANK) ----------------------------------
-# Drawn in the views' own sketches as MHA-DT-03-TL-00's sheets draw the
-# dividing head (thin phantom, swLineStyles_e 2 / swLineWeights_e 0): its
-# edge-view outline, faces and rim, where it seats (sheet 1) and where it
-# stands exploded (sheet 2). Its label names it and its facing; the label's
-# tip on the face nearer the grip, BLANK_TIP_SHARE of its radius out, clear
-# of item 2's and item 1's own ink.
+# --- 64T blank in phantom (spec.SHOWN_BLANK) ------------------------------------
+# Drawn in view sketches (thin phantom: swLineStyles_e=2, swLineWeights_e=0)
+# seated on sheet 1 and exploded on sheet 2. Leader lands on the grip-side face
+# at BLANK_TIP_SHARE of its radius, clear of items 1 and 2.
 PHANTOM_STYLE, PHANTOM_WIDTH = 2, 0
 _BLANK_R = spec.SHOWN_BLANK_OD / 2.0
 BLANK_TIP_SHARE = {"sheet 1": 0.85, "sheet 2": -0.6}
@@ -199,19 +185,10 @@ def blank_tip_mm(sheet: str, near_z: float) -> Point3:
 BLANK_LABEL_PLACES = {"sheet 1": (1.0, 0.0128), "sheet 2": (1.0, -0.016)}
 
 BALLOON_ANCHORS = {stem: BalloonAnchor() for stem in BOM_COMPONENTS}
-# The side view sees every turned edge edge-on, one line across the axis. A
-# leader asked on such a line near its end lands ON the end: farm
-# 20261113T042822797Z walked the arbor to its thread end's rim at part
-# (1.133, 2.966, 65.532), 0.42 mm (sheet) in from the line's end, and the
-# leader read back on the end (_assert_leader_lands, limit 0.2 mm); the
-# collars' walks that stood far from their ends were not snapped. The oblique
-# jig's form (draw_ch_rocker_arm_tl_oblique_jig_assembly: KP08_RIM_DEG,
-# STUD_RIM_DEG): a rim point RIM_DEG round from the viewer's +X toward +Y, so
-# it stands mid-line, on the viewer's half of a real circular edge. The
-# arbor's is the grip step's outer rim (Ø.62 at the grip step, clear of every
-# kit part), 7.9 mm (sheet) from either end of its line and 4.8 from the
-# standoff's silhouette; the Ø1.00 collar's walk stood 1.7 mm from its line's
-# end, so its rim is frozen the same way, on the face its walk found drawn.
+# Turned edges appear edge-on in the side view, and SolidWorks snaps a leader
+# near a line endpoint onto the endpoint itself. Picking a rim point RIM_DEG
+# from +X toward +Y keeps each anchor mid-line on the viewer's half of the
+# circular edge (used for the Ø.62 grip step and Ø1.00 collar).
 RIM_DEG = 30.0
 
 
@@ -231,15 +208,12 @@ BALLOON_ANCHORS[_C100] = BalloonAnchor(
     )
 )
 
-# --- Sheet 2: the exploded side view (rule 22) ---------------------------------
-# One side view per item at 1:1, each isolated to its item, placed where its
-# explode offset lands in item 1's view (the side view prints model z to the
-# left, y up). Item 5 stays seated in item 1 (bonded first, steps 1-6). The
-# 64T blank's phantom (item 1's view) stands off the thread end by
-# EXPLODE_GAP, item 2 the same beyond it, item 6 beyond item 2: the order
-# they go on. Items 3 and 4, which take item 2's place per the setup table,
-# stand under item 2, item 3 centred under it, item 4 SPARE_SPREAD toward the
-# thread end, each SPARE_DROP clear. Assembly mm.
+# --- Sheet 2: exploded side view -----------------------------------------------
+# Isolated 1:1 side view per item positioned by explode offset in assembly mm
+# (model +Z runs left, +Y up). Item 5 stays bonded in item 1; 64T blank phantom,
+# item 2, and item 6 step outward by EXPLODE_GAP in assembly order. Alternate
+# collars (items 3 and 4) sit below item 2, dropped by SPARE_DROP and spaced by
+# SPARE_SPREAD.
 EXPLODED_ORIGIN = (0.193, 0.200)  # item 1's grip end-face centre, sheet m
 EXPLODE_GAP = 20.0
 SPARE_DROP = 30.0
@@ -292,14 +266,11 @@ LABEL_TIPS_MM: dict[str, tuple[float, float, float]] = {
     KIT_COLLAR: (0.0, 0.6 * _R[KIT_COLLAR], spec.BLANK_FACE_Z + collar.LENGTH / 2.0),
     spec.NUT: (0.0, nut.ACROSS_FLATS / 4.0, spec.COLLAR_FAR_Z + nut.THICKNESS / 2.0),
 }
-# Each label stands wholly to one side of its tip, LABEL_RUN clear, so its
-# leader leaves the text's near end and never starts on the text; (side, the
-# label's top over its tip, sheet m). All stand above the stack, items 1 and
-# 5 toward the head (item 5's over item 1's by more than the layout audit's
-# row pitch, farm 20261113T090619426Z: 4.79 mm read as one block), items 2
-# and 6 toward the thread, off the blank's phantom. No owned centreline runs
-# through the stack: one in item 1's view grew its outline over items 2 and
-# 6 and their labels' leaders.
+# Labels sit wholly to one side of their tip by LABEL_RUN so leaders exit the
+# near end without crossing text: (side, top above tip, sheet m). Items 1 and 5
+# stack toward the head with clear row separation; items 2 and 6 sit toward the
+# thread off the blank phantom. No owned centerline runs through the stack
+# because it expands item 1's view bounding box over items 2 and 6.
 LABEL_RUN = 0.004
 TOWARD_HEAD = 1.0
 TOWARD_THREAD = -1.0

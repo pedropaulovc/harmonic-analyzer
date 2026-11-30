@@ -122,9 +122,9 @@ PNG = OUTPUTS.png
 
 SHEET_SCALE = (2.0, 1.0)
 
-# Sheet layout (meters). The third-angle left view belongs to the LEFT of the
-# front view. That leaves the lane between them for the follower-seat location,
-# while the bore sizes and radii remain outside the front silhouette.
+# Sheet layout (meters). Third-angle left view sits left of the front view,
+# leaving the lane between them for the follower-seat location while bore sizes
+# and end radii stay outside the front silhouette.
 FRONT_BBOX_CY = (C2C + 2.0 * R_END) / 2.0 - R_END
 FRONT_CENTER = (0.210, 0.150)
 LEFT_CENTER = (0.080, 0.150)
@@ -214,15 +214,10 @@ def _center_mark_count(view: Any) -> int:
     )
 
 
-# Each R.30 end radius is concentric with a bore, so its dimension line runs
-# to the bore centre, where the bore's Ø callout drew its diametral line
-# (#2106 r3 machinist review: two leaders meeting at each centre).  The radius
-# line keeps reaching the centre whatever its arrow side (r7 read-back; the
-# arbor pedestal's crown prints the same), so each Ø callout is dressed as
-# draw_fr_tube_frame's cross hole: a diametric callout on a broken, non-solid
-# leader with one outside arrow and its leader-line pair hidden, which leaves
-# the shoulder run and the arrow at the rim (measured there through
-# GetDisplayData).  Nothing but the R.30 line then reaches either centre.
+# Each R.30 end radius is concentric with a bore and always draws its line to
+# the bore centre. To avoid two leaders colliding at each centre (#2106), dress
+# the bore Ø callouts with a broken horizontal leader, outside arrow, and
+# LeaderVisibility = swLeaderLineNone so only the rim arrow and shoulder print.
 RIM_ONLY_DIAMETERS = ("ArborBoreDia", "PivotBoreDia")
 _ARROWS_OUTSIDE = 1  # swDimensionArrowsSide_e.swDimArrowsOutside
 _BROKEN_LEADER_HORIZONTAL = 2  # swDimensionBrokenLeader: horizontal shoulder
@@ -274,8 +269,7 @@ def _rim_only_bore_callouts(adapter: Any, annotations: list[Any]) -> None:
 FRONT_KEEP = {
     "ArborBoreDia": (0.260, 0.214),
     "ArborBoreCz": (0.240, 0.151),
-    # r6 eye-pass: at (0.250, 0.080) it overprinted the pivot bore's REAM
-    # THRU; the lower-left field is clear of the title block.
+    # Lower-left field clears PivotBoreDia and the title block.
     "BottomCapRadius": (0.170, 0.072),
     "TopCapRadius": (0.188, 0.245),
     # Five rows with its mate and fit: right of the face view's outline, its
@@ -285,52 +279,29 @@ FRONT_KEEP = {
 # The seat's own plane: its mouth circle is solid here, so its size and its
 # station through the bar are dimensioned on real geometry.
 LEFT_KEEP = {
-    # Under the 7.000 at the top, inside the 4.50 station (r1: 9.0 at y 0.212
-    # had no room for the station's two callout rows beneath it).
+    # Above the 4.50 station with room for its callout rows beneath.
     "Depth": (0.080, 0.222),
-    # Its function rows hang below the lower witness line: between the two
-    # witnesses they would run through the lower one.
+    # Function rows hang below the lower witness line to stay clear of it.
     "PinSeatCy": (0.130, 0.108),
-    # r6 eye-pass: beside the view its widest callout line ran across the
-    # flank.  Converged-r7: above the view the leader crossed the 9.0 thickness
-    # dimension.  pc-ra eye pass (Main, nit C): below-right, its leader ran
-    # a few pixels from the cross-hole callout's and grazed the cross hole's
-    # rim, so the callout sits up-right in the lane between the views, above
-    # the 7.000 and under the arbor finish leader, and its leader comes down
-    # onto the seat from the upper right.  r1 machinist review (#1007, #1217):
-    # that leader crossed the (43.0) dimension line, so the (43.0) moved to
-    # the view's left and the callout shifted left, clear of the face view.
+    # Upper-right of the lane between views, above PinSeatCy and below the
+    # arbor finish leader, clear of the flank and face view.
     "PinSeatDia": (0.145, 0.170),
-    # Option E-a: the cross-hole mouth sits on the flank at the pivot-bore
-    # axis height, below the seat.  pc-ea eye pass: left of the view its
-    # 32-character line ran off the sheet's left border, so the callout sits
-    # in the clear field under the view and its leader rises to the mouth.
-    # r2 review (rule 14 polish): from under the view its leader rose almost
-    # along the 4.50's hole witness, past that dimension's arrowhead, so it
-    # sits down-right, under the 7.000, and its leader climbs at a slant,
-    # right of the witness and clear of the 4.50 dimension line.
+    # Option E-a cross-hole mouth at pivot-axis height. Placed below-right of
+    # the view so the 32-char line clears the left border and the slanted
+    # leader clears the PinSeatCz witness and dimension line.
     "CrossHoleDia": (0.125, 0.078),
-    # Codex #858 P2, user ruling (a): the seat's through-thickness station
-    # runs from broad face A (the view's left edge), above the view, under the
-    # 9.0; the cross hole shares its centreline, so it prints no station of
-    # its own (fan-out round 1: the .18 beside the .180 located one line
-    # twice).  pc-ra eye pass: centred between its witnesses the seat's 4.50
-    # was cut by the seat-axis witness, so its text sits left of face A,
-    # outside the extension lines, its right end short of face A.
+    # User ruling (a) (#858): through-thickness station from face A (left edge)
+    # above the view; cross hole shares its centreline. Text sits left of face
+    # A outside the witnesses so the seat-axis witness does not cut it.
     "PinSeatCz": (0.043, 0.2055),
 }
 SECTION_CENTER = (0.350, 0.115)
-# The cut's B labels hang under its ends.  Ending at the 28.00's dimension
-# line (x 0.240) hung the right B on that dimension's lower arrow (layout
-# audit, text-on-line); 0.250 puts it past the arrow and the extension line's
-# end.
+# Cut B labels hang below the ends; x = 0.250 clears the 28.00 lower arrow.
 SECTION_LINE_X = (0.180, 0.250)
-# The seat depth's bare value stands between the seat's witness lines, above
-# the section (the callout rows it once carried moved to the seat callout).
+# Bare seat-depth value between witnesses above the section.
 SECTION_KEEP = {"PinSeatDepth": (0.333, 0.158)}
-# The flank's top and bottom edges are the strap's two extreme lines.  The
-# overall sits on the view's clear left: on its right the follower-seat
-# leader crossed its dimension line (r1 machinist review, rule 14).
+# Overall reference on the clear left of the flank view, away from the
+# follower-seat leader.
 OVERALL_XY = (0.040, 0.150)
 # The arbor symbol has a short leader to the bore's unobstructed left edge.
 ARBOR_FINISH_EDGE = (_front_x(-ARBOR_BORE / 2.0), _front_y(C2C))
@@ -338,37 +309,18 @@ ARBOR_FINISH_XY = (0.155, 0.205)
 # Note 1 (the follower seat's bond, #3693): the clear field below the views
 # and the cross-hole and cap callouts, left of the title block.
 NOTES_XY = (0.020, 0.050)
-# A callout says only what a dimension cannot: how the feature is made, where
-# it stops, what it mates with and the fit it needs (rule 4).  The seat's
-# mate, grade and clearance are note 1's, which its size callout flags.  The
-# seat's depth rides its callout as REF
-# (rule 26: never deferred to a view) while Section B-B's .16 controls the
-# floor; the floor-corner allowance is what the 1/8 end mill that finishes the
-# seat leaves (rule 16; tool audit Q8).  The pivot bore is reamed .2510 with
-# no band, the MHA-DT-19 shaft its gauge (fit audit F16): the strap goes onto
-# the shaft for fit-up, then is pinned (option E-a).  The arbor bores are
-# drilled 5/16 and the MHA-DT-22 journals are turned to them, so this sheet
-# names the mate and that it is made to the bore; MHA-DT-22's note 1 prints
-# the acceptance (owner ruling 2026-11-24, fit audit question 12).  The
-# follower stud slips into its seat and is bonded (LOCTITE 638,
-# dt_pinion_cam_pin_spec's bond gap).  Both seat stations print bare (rule 7):
-# their .XXX bands (the follower height on the MHA-DT-23 cam, and owner
-# ruling (a) for the seat's webs to the broad faces) are accepted in the
-# part's machinist_exceptions (RV-01, RV-02), since neither has a mate to
-# name and the .XX row would thin a web under its floor (fan-out round 4).
-# The set-pin cross hole is match-drilled at assembly through the strap and
-# MHA-DT-19 together (owner ruling 2026-11-21, Pedro: "Pinion bracket cross
-# hole: match-drill at assembly; fix the traveler and the sheet."); MHA-DT-00
-# SHAFT DRILL SET names the drill.  The pin is its own BOM line
-# (MHA-DT-VN-63), so the callout names it instead of supplying one loose with
-# each strap; test_dt_pinion_bracket_drawing keeps both numbers in step with
-# the parts registry.  The band is tighter than DRILLED HOLES: it is ASME
-# B18.8.2's recommended hole, which the slotted pin grips by compression, so
-# the pin is its own gauge (fit audit F15: "MHA-DT-VN-63 MUST DRIVE, NOT
-# ENTER BY HAND"; drawing-guidelines rule 4, form 2: on a match-drilled
-# hole the row reads "MHA-DT-VN-63 MUST DRIVE", keeping rule 7's process line
-# and two lines of words (machinist review, farm run 20261121T170909507Z:
-# four lines gated), as MHA-DT-19's own pin-hole callout words it.
+# Callouts state process, stop/depth, mate, and fit acceptance:
+# - Pivot bore: reamed .2510, MHA-DT-19 shaft is gauge (fit audit F16), pinned
+#   at fit-up (option E-a).
+# - Arbor bore: drilled 5/16; MHA-DT-22 journals turn to fit (owner ruling
+#   2026-11-24, fit audit Q12; MHA-DT-22 note 1 gives acceptance).
+# - Follower seat: bonded slip fit on MHA-DT-25 (LOCTITE 638, note 1, #3693),
+#   floor-corner allowance from 1/8 end mill (tool audit Q8); depth is REF here
+#   and controlled by Section B-B. Seat stations print bare at .XXX (RV-01,
+#   RV-02, user ruling (a)) to protect the web under the seat floor.
+# - Set-pin cross hole: match-drilled at assembly with MHA-DT-19 (owner ruling
+#   2026-11-21, Pedro; drill named by MHA-DT-00) for BOM pin MHA-DT-VN-63
+#   (ASME B18.8.2 press fit, fit audit F15).
 CROSS_HOLE_CALLOUT = "MATCH-DRILL THRU\nWITH MHA-DT-19 AT ASSEMBLY\nMHA-DT-VN-63 MUST DRIVE"
 DIMENSION_CALLOUTS = {
     "PivotBoreDia": "REAM THRU\nMHA-DT-19 ENTERS,\nTURNS BY HAND",
@@ -377,17 +329,11 @@ DIMENSION_CALLOUTS = {
     "CrossHoleDia": CROSS_HOLE_CALLOUT,
 }
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, beside the constants of the
-# code that prints it, in the part frame (build_dt_pinion_bracket: the pivot
-# bore's axis is model Z through the origin, the arbor bore's at (0, C2C); the
-# strap runs up +Y between the two R.30 ends centred on those bores, its
-# straight flanks at X = +/-R_END, broad face A on Z = 0 and the far broad
-# face at Z = THICKNESS; the blind follower seat and the set-pin cross hole run
-# along X, entering the -X flank).  A band is the title block's row for the
-# places the sheet prints (DRAWING_PRECISION_BY_NAME) on the printed nominal,
-# or the fit band the part authors on its exact model nominal.  The
-# declarations print nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame: pivot bore on Z at origin, arbor bore at (0, C2C), strap along +Y
+# between R.30 ends, flanks at X = +/-R_END, broad face A at Z = 0, far face at
+# Z = THICKNESS; blind follower seat and cross hole enter the -X flank along X.
+# Bands come from title-block precision or part-authored fit bands.
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_pinion_bracket"
 _GEOM = "dt_pinion_bracket_geometry"
@@ -500,23 +446,18 @@ for _name, _y, _extreme_y, _radius, _extra, _extra_precision in (
         },
         precision={"radius": _P[_radius], **_extra_precision},
     )
-# The reamed pivot bore and the drilled arbor bore, entered from face A, each
-# with its mate callout (DIMENSION_CALLOUTS): the pivot bore at the .2510
-# reamer's size, the MHA-DT-19 shaft its gauge (fit audit F16), and the arbor
-# bore drilled 5/16, the MHA-DT-22 journals turned to it (owner ruling
-# 2026-11-24, fit audit question 12), its Ra (SURFACE_FINISHES "arbor_bore")
-# and the 1.10 centre distance from the pivot bore (FRONT_KEEP
-# "ArborBoreCz").  The pivot bore's ``dia`` is the spec's ANALYSIS band (what
-# the reamer is modelled to cut), not a requirement.
+# Reamed pivot bore (.2510 reamer, MHA-DT-19 shaft gauge, fit audit F16) and
+# drilled 5/16 arbor bore (MHA-DT-22 journals turned to fit, owner ruling
+# 2026-11-24, fit audit Q12; Ra on arbor_bore; 1.10 C2C from pivot bore).
+# Pivot bore ``dia`` carries the spec analysis band.
 _BORE_CALLOUTS = ((_SELF, "DIMENSION_CALLOUTS"),)
 requirement(
     "pivot_bore",
     kind="hole",
     faces=(CylinderFace(PIVOT_BORE),),
-    # ``dia`` (the reamer's ANALYSIS band) stays a traveler requirement, as
-    # #3492's MHA-PD-18 bore keeps it: prechips' drilled_block adapter refuses
-    # a hole without one ("pivot_bore.dia: missing drawing requirement"). The
-    # sheet prints the reamer's size and no band.
+    # ``dia`` (reamer analysis band) stays in requirements as in #3492:
+    # prechips' drilled_block adapter requires a bore ``dia`` field even when
+    # the sheet prints the reamer size without a band.
     requirements=("dia", "thru", "process", "mate"),
     fields={
         "at": ([0.0, 0.0, 0.0], (_FRAME,)),
@@ -717,7 +658,7 @@ def _overall_reference(adapter: Any, left: Any) -> None:
         adapter, display.GetAnnotation(), label="overall length reference"
     )
     # A derived reference has no part-side precision to import; the spec owns
-    # the digit (drawing-simplicity-policy.md `How the repository implements the guidelines`).
+    # the digit (drawing-simplicity-policy.md).
     display.SetPrecision3(DRAWING_REFERENCE_PRECISION, -1, -1, -1)
     if int(display.GetPrimaryPrecision2()) != DRAWING_REFERENCE_PRECISION:
         raise RuntimeError("overall length reference precision did not persist")
@@ -804,10 +745,8 @@ def build(adapter: Any) -> dict[str, str]:
         scale=(3.0, 1.0),
         label="follower seat depth section",
     )
-    # drawing-guidelines.md rule 9 (show internal shape in solid lines): every view is hidden-lines-removed.  The two reamed
-    # through-bores are fully defined by their callouts and the blind seat by
-    # its callout plus Section B-B, so no dashed line carries information here
-    # (converged-r7 Fable delta, reviewfirst).
+    # All views are hidden-lines-removed: through-bores are defined by callout
+    # and the blind seat by callout plus Section B-B.
     for view in (front, left, iso, seat_section):
         set_hidden_lines_removed(adapter, view)
 
@@ -826,11 +765,8 @@ def build(adapter: Any) -> dict[str, str]:
         dimensions_by_feature=DRAWING_DIMENSIONS,
     )
     _overall_reference(adapter, left)
-    # #913: the template marks the holes as each view is placed, and the
-    # explicit AutoInsertCenterMarks2 then printed every mark twice (v43
-    # layout audit: DetailItem347/351, 348/352 on the face, 349/353 on the
-    # flank).  Add marks only to a bare view, then prove exactly one per hole:
-    # both bores on the face, the follower-seat mouth on the flank.
+    # #913: the template auto-marks holes on view placement, so only run
+    # AutoInsertCenterMarks2 on a bare view, then verify one mark per hole.
     for view, label, expected in (
         (front, "strap face", FRONT_CENTER_MARKS),
         (left, "seat flank", LEFT_CENTER_MARKS),

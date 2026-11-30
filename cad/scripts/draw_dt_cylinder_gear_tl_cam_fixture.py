@@ -71,13 +71,10 @@ EDGE_CENTER = (0.300, FACE_CENTER[1])
 ISO_CENTER = (0.385, 0.205)
 ISO_NOTE_XY = (0.350, 0.160)
 
-# Dimension text positions (sheet metres, the text's centre). The register
-# stands 82.5 mm (sheet) from the centre, so the disc spans x .042-.208; the
-# stub sits 17 mm below the centre and the pin 48 mm above. Every text stands
-# outside the disc (rule 14; run 20261113T012650242Z's review read all three
-# stations inside it): the two vertical stations in one chain from the
-# centre, right of the disc and left of the edge view (x .275); the pin's
-# .0704 over the disc's top; each ream size on a leader outside the disc.
+# Dimension text centers (sheet m). Register radius is 82.5 mm on sheet (disc
+# x 0.042-0.208), stub 17 mm below center, pin 48 mm above. All text sits
+# outside the disc: vertical stations chained right of the disc (left of edge
+# view x=0.275), pin X offset above the disc, ream callouts on outside leaders.
 _FX, _FY = FACE_CENTER
 _S = VIEW_SCALE[0] / VIEW_SCALE[1] / 1000.0  # sheet metres per model mm
 _DISC_RIGHT = _FX + part.BODY_DIA / 2.0 * _S

@@ -62,9 +62,8 @@ OUTPUTS = DrawingOutputs(
 )
 MEMBER_SHEETS = dict(zip(spec.SHEET_NAMES, spec.CONFIGURATIONS, strict=True))
 
-# Every sheet at 2:1: the Ø1.75 end view spans 89 mm, the side view stands
-# right of it in line, the isometric right of the side view with its label
-# under it, both clear above the title block's top (0.066).
+# 2:1 across all members: Ø1.75 end view (89 mm), side view, and iso
+# left-to-right above the title block (y = 0.066).
 SHEET_SCALE = (2.0, 1.0)
 VIEW_SCALE = (2, 1)
 ISO_SCALE = (1, 1)
@@ -73,12 +72,9 @@ SIDE_CENTER = (0.240, 0.165)
 ISO_CENTER = (0.340, 0.150)
 NOTE_XY = (0.030, 0.060)
 ISO_NOTE_XY = (0.305, 0.110)
-# Both diameters import on the end view, where every diameter line runs
-# through the centre: two crossed there (machinist review r1-r3 of farm
-# 20261113T042822797Z). The bore keeps the end view, its callout up and right
-# of it; the outside diameter is a donor there and moves onto the side view,
-# right of the collar (rule 11: turned parts read like the lathe), the
-# wheel-axle spacer's recipe (draw_mg_wheel_axle_spacer).
+# Both diameters import on the end view, where two diameter lines would cross
+# at the centre. Keep the bore on the end view (callout upper-right) and move
+# the OD onto the side view, right of the collar.
 OD_DONOR_RISE = 0.012
 OD_SIDE_RUN = 0.020
 BORE_RUN = 0.030
@@ -86,22 +82,17 @@ BORE_RUN = 0.030
 # horizontal centreline on the smallest member.
 BORE_RISE_MIN = 0.015
 LENGTH_DROP = 0.014
-# The outside diameter's text on the side view: right of the collar at its
-# axis, so its dimension line stands off the part.
+# OD text on the side view, right of the collar at its axis.
 OD_ON_SIDE = (
     SIDE_CENTER[0] + spec.LENGTH * VIEW_SCALE[0] / 2000.0 + OD_SIDE_RUN,
     SIDE_CENTER[1],
 )
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what the member sheets print, in the part frame
-# (build_dt_cone_gear_tl_arbor_collar: axis +Z through the origin; the face
-# on the blank at z = 0, the datum end the length runs from; the face under
-# the nut at z = LENGTH). Every member shares the bore and the length; each
-# outside diameter is round bar left at stock (STOCK_CALLOUT), so it carries
-# no band. The saved default member (C175) owns the shared faces; the other
-# members name only their own outside diameter (their member STEPs). Each
-# ``span`` is a diameter's model-Z extent. The declarations print nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (axis +Z through origin; blank face at z = 0 is the length datum;
+# nut face at z = LENGTH). All members share the bore and length; each OD is
+# round bar stock (STOCK_CALLOUT, no band). Default member C175 owns the shared
+# faces; other members declare only their OD. Each ``span`` is a model-Z extent.
 _P = spec.DRAWING_PRECISION_BY_NAME
 _DEFAULT = spec.CONFIGURATIONS[0]
 part_metadata(

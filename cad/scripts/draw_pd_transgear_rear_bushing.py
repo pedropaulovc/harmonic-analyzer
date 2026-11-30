@@ -98,8 +98,7 @@ _S = SHEET_SCALE[0] / SHEET_SCALE[1] / 1000.0  # model mm -> sheet m
 # The *Top view turned -90 degrees: model +Z runs to paper-left.
 PROFILE_ANGLE = -math.pi / 2.0
 PROFILE_CENTER = (0.200, 0.170)
-# Third angle: the end view seen from the +Z end sits LEFT of the profile, on
-# its axis.
+# Third angle: end view from +Z sits left of the profile on its axis.
 END_CENTER = (0.090, PROFILE_CENTER[1])
 ISO_CENTER = (0.340, 0.190)
 
@@ -108,12 +107,9 @@ _PROFILE_SLEEVE_X = PROFILE_CENTER[0] - LENGTH * _S / 2.0  # z LENGTH, left end
 _PROFILE_TOP = PROFILE_CENTER[1] + OD * _S / 2.0
 _PROFILE_BOTTOM = PROFILE_CENTER[1] - OD * _S / 2.0
 
-# The bore stays on the end view, where it is a circle: a reamed through
-# hole, fully defined by its callout (drawing-guidelines.md rule 12 (hole and slot callouts say what to do)), it needs no section, and the
-# profile is hidden-lines-removed (a dimension never lands on a hidden line).
-# The O.D. arrives there too and is moved onto the profile below.  The bore's
-# callout is centred 6 mm right of where its 30-character block stood: its
-# mate row is 32 characters.
+# Bore stays on the end view where it appears as a solid circle; the profile
+# is hidden-lines-removed, and RingOd moves onto the profile below. BoreDia is
+# shifted right to fit its 32-character mate row inside the border.
 END_KEEP = {
     "BoreDia": (0.066, 0.225),
     "RingOd": (0.045, 0.120),  # donor: moved onto the profile
@@ -122,17 +118,15 @@ DIMENSION_CALLOUTS = {
     "BoreDia": BORE_CALLOUT,
     "RingLength": LENGTH_CALLOUT,
 }
-# The length under the profile.  Its block is wider than the 6.0 between its
-# extension lines, so it stands off to the right, under the O.D. dimension,
-# where no extension line runs through it.
+# Length below the profile, offset right under the O.D. callout so its block
+# stays clear of the 6.0 mm extension lines.
 PROFILE_KEEP = {
     "RingLength": (_PROFILE_ARM_X + 0.045, _PROFILE_BOTTOM - 0.022),
 }
 OD_ON_PROFILE = (_PROFILE_ARM_X + 0.040, PROFILE_CENTER[1])
 
-# The thrust face's pick lies on its edge line between the bore and O.D.
-# radii; its symbol stands above-left, clear of every dimension, and the
-# reason sits just above the symbol.
+# Thrust-face pick on the edge between bore and O.D. radii; symbol and label
+# sit above-left, clear of dimensions.
 _FACE_PICK_UP = PROFILE_CENTER[1] + (BORE_DIA + OD) / 4.0 * _S
 FACE_FINISHES = {
     "sleeve_face": (
@@ -146,20 +140,12 @@ THRUST_CAPTION_XY = (
 )
 ISO_NOTE_XY = (0.315, 0.145)
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame
-# (build_pd_transgear_rear_bushing: one extrusion along model +Z).  The
-# sleeve's thrust face at z = LENGTH is the datum end the length runs from,
-# so the bar's faced end takes the finish; the arm face at z = 0 is the far
-# end.  The O.D. takes the title block's .XX row and the length its .XXX
-# row.  The bore prints the reamer's size, REAM and its acceptance by the
-# MHA-PD-23 pin, no band: its ``dia`` field is the spec's ANALYSIS band
-# (what the reamer is modelled to cut), carried only because the traveler's
-# adapter needs a band to bind; it is not a requirement and no step quotes
-# it as an acceptance.  Each ``span`` is a diameter's model-Z extent.
-# The declarations print nothing.
-# The sheet prints no manufacturing note: every requirement is a dimension,
-# its band or its native callout, so the feature manifest's notes are empty.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (single extrusion along +Z). Sleeve thrust face at z = LENGTH is
+# the datum end carrying the surface finish; arm face is z = 0. O.D. uses .XX,
+# length uses .XXX, and bore prints the reamer size, REAM, and MHA-PD-23 pin
+# acceptance (``dia`` carries the spec analysis band for the traveler adapter).
+# Each ``span`` is a diameter's model-Z extent. No sheet notes are printed.
 DRAWING_NOTES = ""
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pd_transgear_rear_bushing"

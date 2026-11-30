@@ -108,25 +108,20 @@ PNG = OUTPUTS.png
 SHEET_SCALE = (1.0, 1.0)
 VIEW_SCALE = (1, 1)
 FRONT_CENTER = (0.220, 0.175)
-# Section A-A stands where the edge view stood and reads like it: model +Y
-# up, model -Z right, so the clamped front face (z = 0) is its right face.
+# Section A-A replaces the edge view and matches its orientation: model +Y up,
+# model -Z right, so the clamped front face (z = 0) is its right face.
 SECTION_CENTER = (0.320, 0.175)
-ISO_CENTER = (0.383, 0.210)  # 0.388 clipped the zone border right by 1.4 mm
-# The bore is a static seat (clamped to the MHA-PD-17 flange): no finish
-# symbol (machinist review, rule 6).
+ISO_CENTER = (0.383, 0.210)  # clears the right zone border
+# Static bore seat (clamped to MHA-PD-17 flange): no finish symbol.
 # The GEAR DATA block is the sheet's (pd_rack_pinion_callouts.GEAR_DATA_NOTE:
 # the part's cutting rows, the mate and its backlash acceptance), top-left.
 GEAR_DATA_XY = (0.018, 0.262)
 GEAR_DATA_CHAR_HEIGHT = 0.0022
-# The numbered notes the bore and tap callouts link stand in the clear
-# lower-left lane: under the tap callout's shoulder, left of the title
-# block (x 0.216), at the document's note font (about 2.6 mm a character,
-# 69 characters: x 0.020-0.200).
+# Numbered notes sit in the lower-left lane under the tap callout shoulder and
+# left of the title block (x=0.216).
 NOTES_XY = (0.020, 0.080)
-# Three rows use the clear upper-right lane, above all physical gear views.
-# x 0.262, not 0.230: run 12's leader from 0.230 down to the gap-18 flank
-# (237.7, 201.5 mm) ran 3.6 mm through the ToothSpan text [228-245, 226-230
-# mm]; from 0.262 it passes that text 3 mm to its right.
+# Three rows sit in the upper-right lane above the gear views; x=0.262 routes
+# the leader to gap 18 cleanly right of the ToothSpan text.
 TOOTH_SPACE_CALLOUT_XY = (0.262, 0.260)
 TOOTH_SPACE_CALLOUT_CHAR_HEIGHT = 0.0035  # standard note font
 TOOTH_SPACE_GAP_INDEX = 18  # actual upper-right flank under the control-note lane
@@ -147,13 +142,10 @@ SECTION_LINE_MODEL_M = tuple(
 # from y 0.066 up only).
 SECTION_CAPTION_XY = (SECTION_CENTER[0], 0.100)
 
-# DETAIL B: at 1:1 the .010 chamfer is a quarter-millimetre of A-A, so a
-# native 10:1 detail of the bore's upper front corner shows it
-# (draw_dt_crank_handle's detail of a section) and a leadered note sizes it.
-# The fence, in the cut plane x = 0 (model mm as (x, y, z)), takes in the
-# chamfer's two ends, the bore wall behind it and the front face above it.
-# No model dimension is imported: farm r3 found a chamfer feature's size
-# undetectable in the detail (its owner is no sketch).
+# DETAIL B: 10:1 native detail of A-A's upper front bore corner showing the
+# .010 chamfer, sized by a leadered note (SolidWorks chamfer features have no
+# sketch to import into a detail). Fence encloses both chamfer ends, bore wall,
+# and front face.
 DETAIL_LETTER = "B"
 DETAIL_SCALE = (10, 1)
 _DS = DETAIL_SCALE[0] / DETAIL_SCALE[1] / 1000.0
@@ -175,15 +167,11 @@ if any(
 DETAIL_CENTER = (0.050, 0.178)
 DETAIL_CROP_RADIUS = DETAIL_RADIUS_MM * _DS
 DETAIL_LABEL_XY = (DETAIL_CENTER[0], DETAIL_CENTER[1] - DETAIL_CROP_RADIUS - 0.004)
-# The fence on A-A sits on the bore's upper front corner (x ~0.321,
-# y ~0.182); its letter stands up-left of it in the gap between the face
-# view's rim (x <= 0.261) and A-A.
+# Detail-B fence letter sits up-left of the fence in the gap between the face
+# view's rim and section A-A.
 DETAIL_LETTER_XY = (0.304, 0.194)
-# The note's top-left stands up-right of the chamfer's mid-point as the
-# detail projects it (x ~0.056, y ~0.177): three rows ending ~42 mm right,
-# x ~0.070..0.112, y ~0.190..0.177, right of the circle (x <= 0.064), above
-# its label and left of the bore's text (x >= 0.139); the straight leader
-# runs down-left into the circle onto the chamfer.
+# Chamfer note sits up-right of the detail circle, above its label and left of
+# the bore text, with a straight leader down-left onto the chamfer.
 CHAMFER_NOTE_OFFSET = (0.014, 0.013)
 _CHAMFER_MID_M = (
     0.0,
@@ -191,25 +179,19 @@ _CHAMFER_MID_M = (
     BORE_FRONT_CHAMFER / 2000.0,
 )
 
-# The bore's and the blank's diameters print near-side: one arrow on the rim
-# nearest the text, no line through the centre (machinist review: their
-# native rim-to-rim lines, and the root REF's, which no longer prints, met
-# the bore's leader at the bore).  Each leader leaves its block's lower
-# corner on the part's side (SolidWorks' shoulder), so each block is placed
-# by that corner; each *_TEXT_BLOCK is the block's estimated (width, height).
+# Bore and blank diameters print near-side (single arrow, no line through
+# centre). Leaders leave each block's lower part-side corner, so blocks are
+# positioned by that shoulder using estimated (width, height) below.
 BORE_TEXT_BLOCK = (0.032, 0.021)
 OD_TEXT_BLOCK = (0.035, 0.0138)
-# The bore's text stands left of the face view, its shoulder 15° above the
-# horizontal through the centre: its leader crosses the rim to the bore's
-# 165° point, clear of datum A below and the 120° tap above.
+# Bore text sits left of the face view, shoulder 15° above horizontal: leader
+# crosses the rim to the bore's 165° point, clear of datum A and the 120° tap.
 _BORE_SHOULDER = (
     FRONT_CENTER[0] - 0.048,
     FRONT_CENTER[1] + 0.048 * math.tan(math.radians(15.0)),
 )
-# The blank's text stands below the face view, right of the tap's leader,
-# its shoulder on the -80° ray, far enough out that the block clears the
-# rim: its leader rises to the rim's -80° point, clear of the tap's leader
-# (left of it) and far from the span's upper-right extension lines.
+# Blank text sits below the face view, right of the tap's leader, shoulder on
+# the -80° ray clear of the rim, tap leader, and span extension lines.
 _OD_SHOULDER = (
     FRONT_CENTER[0] + 0.065 * math.cos(math.radians(-80.0)),
     FRONT_CENTER[1] + 0.065 * math.sin(math.radians(-80.0)),
@@ -224,45 +206,30 @@ FRONT_KEEP = {
         _OD_SHOULDER[0] + OD_TEXT_BLOCK[0] / 2.0,
         _OD_SHOULDER[1] + OD_TEXT_BLOCK[1] / 2.0,
     ),
-    # Above the cutting line's upper arrow (y ~0.220): the value rows and
-    # the one-line route above them stand y ~0.229..0.243, under the
-    # tooth-space control (y >= 0.250) and left of its leader.
+    # Above the cutting line's upper arrow (y ~0.220): value rows and the
+    # route line above them sit at y ~0.229..0.243, under the tooth-space
+    # control and left of its leader.
     "ToothSpan": (FRONT_CENTER[0], FRONT_CENTER[1] + 0.061),
 }
-# Below the cut disc, clear of the isometric to the right; the whole text
-# block (value and its ~.046-wide callout) stands right of the front face's
-# extension line, so neither extension line nor the dimension line strikes
-# it (machinist review, r3: centred on the line, the callout straddled both
-# extension lines).
+# Below the cut disc, clear of the isometric; text sits right of the front
+# face extension line so extension and dimension lines do not strike it.
 SECTION_KEEP = {
     "FaceWidth": (FRONT_FACE_X + 0.028, SECTION_CENTER[1] - HALF_OD - 0.012),
 }
-# The chamfer has no dimension: its size is CHAMFER_NOTE on detail B.
-# The bore's process and its note link stand under its size, on the bore
-# dimension's own leader: a separate fit-note leader converged on the small
-# bore with the size, datum, diameter and finish leaders (machinist review,
-# stack6: clarity).  The tip and the span link the GEAR DATA block, which
-# names their one mate (rule 4); the span's above its value, clear of the rim
-# below.  The thickness names the screw engagement its .XXX band holds.
+# Chamfer is sized by CHAMFER_NOTE on detail B. Bore process and note link
+# ride under its size on the bore's own leader to avoid converging leaders.
+# Tip and span link GEAR DATA; thickness states the screw engagement.
 DIMENSION_CALLOUTS = {
     "BoreDia": BORE_CALLOUT,
     "OutsideDia": MESH_CALLOUT,
 }
 DIMENSION_CALLOUTS_ABOVE = {"ToothSpan": SPAN_CALLOUT}
 SECTION_DIMENSION_CALLOUTS = {"FaceWidth": FACE_WIDTH_CALLOUT}
-# Lower-left of the face view, off the rim: the leader rises almost straight
-# to the lower-left tap from the block's lower-right corner, left of the
-# tap's centre, so it crosses neither the OD's line (lower right) nor datum
-# A's leader (machinist review: from the block's right end past the tap, it
-# crossed the OD's line).  The pick is on that tap's drill circle at 225°
-# about its centre, off the centre-mark lines.  The face view is symmetric
-# about its horizontal axis, so the sheet's lower-left tap is the model's
-# x < 0 centre drawn under the axis whichever way the view mirrors.
-# (19e33c6c2 let visible_circle_edge break the tie between the two x < 0
-# taps on float noise: it took the upper one and the leader crossed the bore.)
-# Four rows (the native drill and thread lines and TAP_CALLOUT_LINES): the
-# block grows upward from the fixed shoulder, well under the tip circle; its
-# widest line, the mouth breaks', sets its width.
+# Lower-left tap callout: leader rises from the block's lower-right corner to
+# the lower-left tap's drill circle at 225° (off centre-mark lines), clear of
+# the OD and datum A leaders. Pick the lower x < 0 tap explicitly rather than
+# letting tie-breaking pick the upper one across the bore. Four-row block grows
+# upward from the shoulder under the tip circle.
 TAP_TEXT_BLOCK = (0.100, 0.0215)
 _TAP_SHOULDER = (FRONT_CENTER[0] - 0.015, FRONT_CENTER[1] - 0.085)
 TAP_CALLOUT_XY = (
@@ -472,8 +439,8 @@ def _chamfer_detail(adapter: Any, section: Any) -> Any:
         )
         projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
         points.append(tuple(float(value) for value in projected.ArrayData))
-    # Straight to the database: an inferred circle snaps onto nearby section
-    # edges (draw_dt_pinion_lever r2), so the fence is read back before use.
+    # Add directly to the sketch DB so SolidWorks does not snap the circle to
+    # nearby section edges; read the fence back before creating the detail.
     manager = _early_bound(draw.SketchManager, "ISketchManager")
     previous_add_to_db = bool(manager.AddToDB)
     manager.AddToDB = True

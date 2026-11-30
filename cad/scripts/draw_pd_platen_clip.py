@@ -157,32 +157,16 @@ PROFILE_BOTTOM_Y = _profile_y(-SHEET_T)
 PROFILE_TOP_Y = _profile_y(ARCH_RISE)
 HOLE_FAR_X = CLIP_LENGTH - HOLE_INSET
 
-# Per-view survivors of the marked-dimension import: parametric name -> sheet
-# position (each text block's centre).  Plan: the two hole stations stack
-# below it from the near end; above it the bridge's two ends and the overall
-# length stack from the near end (smallest nearest), the slit's text offset
-# beneath them.  Left of it, from the outer edge, the hole row's height, the
-# screw rail's width and the overall width stand in their own columns
-# (smallest nearest), the spring rail's width in a column of its own beside
-# its span.  Each of those texts stands past its own span's end, so no
-# dimension or extension line runs through it: the screw rail's below the
-# plan, the hole row's below that, the spring rail's and the overall width's
-# above the plan.  A vertical dimension's text stands left of its own
-# dimension line on a shoulder that runs from the line to the text's far end
-# (r5: the hole row's "2X 3.300" spans 21 mm), so each column is its text's
-# right end.  The screw rail's widest line ("HOLE WALLS .060 MIN", ~45 mm)
-# needs its column at .062 to clear the left border (20261103T093232922Z
-# review: at .042 it ran through the border); its line then falls inside
-# the hole row's text span, so the hole row's block stands under the screw
-# rail's, where the screw rail's line stops above it.  The spring rail's
-# column is right of the overall width's text, and the overall width's
-# inside the border.  The outer and the slit-side corner radii stand off the
-# right end.
+# Per-view survivors of marked-dimension import: name -> text centre.
+# Plan: hole stations stack below; bridge ends and length stack above (slit
+# text offset beneath them). Vertical dimensions sit in staggered columns left
+# of the plan with text past each span's end (screw rail below, hole row below
+# that, spring rail and overall width above). Because vertical text hangs left
+# of its dimension line, screw-rail's column sits at x=0.062 so its ~45 mm
+# callout clears the left border. Corner radii sit off the right end.
 _BELOW_PLAN_ROWS = (0.116, 0.110)
-# The length's text block carries the FORMED line above its value, so its
-# dimension line runs a line lower than its centre (r8a audit: at 0.184 that
-# line, y 0.1784, ran through the bridge end's text); its row stands that
-# much higher.
+# Length carries the FORMED line above its value, shifting its dimension line
+# below its text centre; raise the top row so it clears the bridge-end text.
 _ABOVE_PLAN_ROWS = (0.172, 0.178, 0.189)
 _HOLE_ROW_COLUMN = 0.0725
 _RAIL_COLUMN = 0.062
@@ -198,7 +182,7 @@ FRONT_KEEP = {
     "RailWidth": (_RAIL_COLUMN, 0.1025),
     "SpringRailWidth": (_SPRING_RAIL_COLUMN, 0.1652),
     "OverallWidth": (_OVERALL_COLUMN, 0.1625),
-    # The slit's dimension line stands inside the slit just short of its
+    # The slit's dimension line sits inside the slit just short of its
     # rounded end at the bridge; its text is offset above the plan.
     "SlitWidth": (
         _plan_x(BRIDGE_X0) - 0.003,
@@ -207,27 +191,21 @@ FRONT_KEEP = {
     "EndR1": (0.345, 0.112),
     "SlitCornerR1": (0.355, 0.158),
 }
-# swDimensionArrowsSide_e.swDimArrowsInside (draw_fr_harmonic_base's form):
-# left to the document's smart arrows, the near hole station's outside arrow
-# tail ran left of the plan's near end, across the hole row's 2X 3.300
-# dimension line on its way down to its text (reviewfix-r3 machinist
-# review).  The station's 21.6 mm span holds its value and both arrows.
+# swDimensionArrowsSide_e.swDimArrowsInside: smart outside arrows on LeftX ran
+# left of the plan across the 2X 3.300 hole-row line; its 21.6 mm span fits
+# both arrows and text inside.
 ARROWS_INSIDE = ("LeftX",)
 _DIM_ARROWS_INSIDE = 0
-# Profile: the four bow stations (where the bows leave and rejoin the flat)
-# stack below it from the near end, smallest nearest, so no station's
-# extension line crosses another's dimension line; each value stands just
-# short of its own station, its arrows outside, clear of the previous
-# station's outside arrow.  The developed finger stands above it, the bend
-# radius above the far crown (its leader stops on the crown), the rise off the
-# far end and the sheet off the near end.
+# Profile: the four bow stations stack below from the near end (smallest
+# nearest) so extension lines never cross; each value sits just short of its
+# station with arrows outside. Developed finger and bend radius sit above,
+# rise off the far end, and sheet thickness off the near end.
 _STATION_ROW_PITCH = 0.008
 _STATION_ROWS = tuple(
     PROFILE_BOTTOM_Y - 0.0075 - _STATION_ROW_PITCH * index
     for index in range(len(DRAWN_TANGENT_STATIONS))
 )
-# A reference station's printed width ("(3.007)", r4's audit) and the air
-# between its right end and its own station.
+# Estimated character width for station text (e.g. "(3.007)") and right gap.
 _STATION_CHAR_WIDTH = 0.00205
 _STATION_TEXT_GAP = 0.001
 
@@ -254,10 +232,9 @@ OFFSET_TEXT = {
     "CrestRise": (RIGHT_EDGE_X + 0.024, 0.2515),
     "SheetDepth": (0.040, 0.2515),
 }
-# Native prefix and suffix per imported dimension: one printed size stands
-# for its equal set ("2X", "6X") and the references print parenthesised, the
-# count outside the parentheses.  A custom prefix replaces SolidWorks' own
-# radius "R", so a radius's prefix carries it.
+# Native prefix and suffix per imported dimension: one printed size represents
+# its equal set ("2X", "6X") and references print parenthesised with the count
+# outside. A custom prefix replaces SolidWorks' "R", so radial prefixes keep it.
 _COUNTS = {
     "LeftZ": "2X ",
     "SlitWidth": "2X ",
@@ -277,12 +254,9 @@ DIMENSION_AFFIXES = {
     )
     for name in sorted({*_COUNTS, *REFERENCE_DIMENSIONS})
 }
-# What each callout-bearing size is for.  The hole row's .XXX location
-# carries its value only (rule 7): the hole callout names the platen whose
-# taps the pattern matches (pd-platen-clip RV-01).  The sheet is the stock's;
-# the slit and the spring rail end in full rounds; the developed finger is
-# measured along the bows from the bridge to the tip, not across the formed
-# profile (r2 read it as a span); the rise is each bow's crest height.
+# Callout text per dimension. Hole-row .XXX prints value only (the hole
+# callout names the mating platen, pd-platen-clip RV-01). Developed finger is
+# measured along the bows from bridge to tip; rise is each bow's crest height.
 DIMENSION_CALLOUTS = {
     # The holes' finished walls at the floor (rule 20; pd-platen-clip RV-02).
     "RailWidth": f"SCREW RAIL\n{HOLE_WALL_TEXT}",
@@ -292,20 +266,16 @@ DIMENSION_CALLOUTS = {
     "FlatFinger": "DEVELOPED FINGER LENGTH\nBRIDGE TO TIP, ALONG BOWS",
     "CrestRise": "BOW RISE",
 }
-# The plan is the formed clip, not the blank (r7 review): the length says so,
-# and that the spring tips stand flush with the rail ends there; the blank's
-# fingers are the profile's developed length.
+# Clarify that the plan shows the formed clip with spring tips flush with the
+# rail ends; blank fingers use the profile's developed length.
 DIMENSION_CALLOUTS_ABOVE = {"Length": "FORMED, SPRING TIPS FLUSH WITH RAIL ENDS"}
-# The bend radius's arrow stands outside its arc with no line on to the
-# centre, which lies below the views: drawn to it, the leader crossed every
-# station and the plan (r2).
+# Bend radius arrow sits outside the arc with no line to the centre below the
+# views, avoiding crossings through the stations and plan.
 RADIUS_LEADER_OUTSIDE = "BendR5"
 
-# The callout rides the far hole, its leader dropping from the rim to text
-# below the clip's right end, left of the outer radius's centre so it
-# crosses neither that radius's line (r2) nor the overall length's
-# extension line up the right end; it names the platen whose taps the .XXX
-# hole pattern matches.
+# Hole callout attaches to the far hole, leader dropping below the right end
+# left of the outer radius centre so it crosses neither that radius nor the
+# length extension line.
 _DIAG = math.sqrt(0.5)
 HOLE_R_SHEET = HOLE_DIA / 2.0 * _S
 HOLE_EDGE_XY = (
@@ -713,9 +683,8 @@ def build(adapter: Any) -> dict[str, str]:
     # seen edge-on needs no hidden lines.
     for view in (front, top, iso):
         set_hidden_lines_removed(adapter, view)
-    # The plan reads as one flat outline: the bows' tangent lines and the
-    # split between the bridge web and the spring rail read as cuts there
-    # (r2); the profile locates the tangents.
+    # Hide tangent edges on the plan so bow tangents and the bridge/spring-rail
+    # transition do not read as cuts; the profile locates the tangents.
     front.SetDisplayTangentEdges2(0)  # swTangentEdgesHidden
     if int(front.GetDisplayTangentEdges2()) != 0:
         raise RuntimeError("failed to hide the plan's tangent edges")

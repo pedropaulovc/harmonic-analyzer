@@ -131,8 +131,7 @@ ISO_SCALE = (4, 1)
 # Third angle: the end view left of the section looks at the chamfered
 # floor face (*Left), not the counterbore mouth on the opposite end.
 END_CENTER = (0.074, 0.165)
-# 10 mm right of the r1 sheet: the body-fit callout needs the room between the
-# floor-hole dimension and the section.
+# Room between the end view and section for the floor-hole and body-fit callouts.
 SECTION_CENTER = (0.225, 0.165)
 ISO_CENTER = (0.368, 0.215)
 # Below the floor end, clear of the floor-hole callout.
@@ -149,28 +148,11 @@ HALF_LENGTH = OVERALL_LENGTH * _S / 2.0  # 0.0216
 # convention), so the face is the right edge and the floor the left.
 FACE_X = SECTION_CENTER[0] + HALF_LENGTH
 
-# The pocket opens right; the smaller floor-hole dimension nests closest to
-# the floor end, with the body diameter outboard.  Keep the overall below
-# the section and the pocket-depth row: its upper witnesses otherwise strike
-# the three-row functional radius callout.  The radius owns the open upper
-# corridor, above the independent outer-chamfer block, with its native leader
-# still pointing to the real quarter arc.  No model dimension or fit changes.
-#
-# Retained sheet-mm solve from the 22821a1d2 native r2 findings (2026-10-19):
-# - PocketDepth's upper row [268.8,140.2]..[286.9,143.8] met PocketDia's
-#   outside-arrow tail x284.2, y142.9..149.2.  Lower the whole depth block
-#   3.5: its top is y140.3, 2.6 below the tail, including its far endpoint.
-# - The 031202 native floor-hole keep (136.75,141) put DRILL THRU on a
-#   shoulder at keep_y-5.583, with its main glyph top at keep_y+3.5267.
-#   Keep the same below-witness/hung-text regime (keep_y <154.5), but nest
-#   its column at x201.75, 3 left of the floor, instead of crossing BodyDia's
-#   x166.75 column.  For 2 mm air above BodyDia's y144.5 lower witness and
-#   3.57 mm below its r2 y160.4 text-break boundary, the keep-Y range is
-#   152.083..153.3033; choose 152.5.  The shoulder is then y146.917 and the
-#   main glyph top y156.0267, 4.3733 below BodyDia's lower row.  DRILL THRU's
-#   full 24.0285 mm row hangs LEFT of keep X, so all text ends at x201.75,
-#   3 mm from the actual floor silhouette x204.75, not on the section.
-# Rounded r2 coordinates have 0.05 mm uncertainty; offline contracts retain it.
+# Pocket opens right; floor-hole diameter nests closest to the floor end (hung
+# two-row text clear of BodyDia's lower witness and 3 mm left of the floor),
+# with BodyDia outboard. Overall length sits below PocketDepth (clear of
+# PocketDia's arrow tail) so upper witnesses stay clear of the functional radius
+# callout in the upper corridor above the outer-chamfer block.
 SECTION_KEEP = {
     "PocketDia": (FACE_X + 0.039, SECTION_CENTER[1] + 0.001),
     "BodyDia": (SECTION_CENTER[0] - HALF_LENGTH - 0.038, SECTION_CENTER[1] + 0.001),
@@ -227,19 +209,15 @@ if any(
 DETAIL_CENTER = (0.345, 0.115)
 DETAIL_CROP_RADIUS = DETAIL_RADIUS_MM * _DS
 DETAIL_LABEL_XY = (DETAIL_CENTER[0], DETAIL_CENTER[1] - DETAIL_CROP_RADIUS - 0.005)
-# The circle's letter on section A-A stands in the open pocket, up-right of
-# the mouth corner and under the pocket-floor radius's leader.
+# Circle letter on section A-A sits in the open pocket, up-right of the mouth
+# corner and under the pocket-floor radius leader.
 DETAIL_LETTER_XY = (FACE_X - POCKET_DEPTH * _S + 0.007, SECTION_CENTER[1] + 0.011)
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame
-# (build_dt_crank_handle_butt_cup: one revolve about model +X; the outer face
-# at x = 0, where the pocket opens, is the datum end the overall length and
-# the pocket depth run from; the body and floor run toward -X). The body is a
-# .XXX size turned to the measured MHA-DT-08 counterbore (note 2); the pocket
-# a REF nominal bored to the measured MHA-DT-32 head (note 1) under its
-# largest-bore cap; the floor hole the DRILLED HOLES row. Each ``span`` is a
-# diameter's model-X extent. The declarations print nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (revolve about +X; open pocket face at x = 0 is the length/depth
+# datum, body and floor toward -X). Body is .XXX turned to MHA-DT-08 (note 2);
+# pocket is REF bored to MHA-DT-32 head (note 1) under its max-bore cap; floor
+# hole uses DRILLED HOLES. Each ``span`` is a model-X extent.
 _P = DRAWING_PRECISION_BY_NAME
 _NOTES = "dt_crank_handle_butt_cup_notes"
 _SEAT = "dt_crank_handle_butt_cup_seat_spec"
@@ -430,15 +408,9 @@ def _detail_xy(model_x_mm: float, model_y_mm: float) -> tuple[float, float]:
     )
 
 
-# The break's axial leg, as the screw's head break (draw_dt_crank_handle_
-# pivot_screw DETAIL_B_KEEP): its MIN limit, then its three callout rows,
-# with the dimension line under the last row (5.1 mm from the keep to the
-# value, rows 5.5 mm apart, the line 2.5 mm under the last: 13.5 mm from the
-# keep to the line).  The line runs 4 mm over the circle's top; the block
-# stands right of both extension lines, its 17-character rows (43 mm at
-# 2.55 mm a character) starting 4 mm right of the floor-side line, so no
-# line strikes the text (farm run 20261112T185221266Z r1-r3: the radial
-# leg's dimension line ran through its centred block).
+# Axial leg of the mouth break: MIN limit plus three callout rows over a
+# dimension line 4 mm above the crop circle. The block sits 4 mm right of both
+# extension lines so neither line strikes the text.
 FLOOR_HOLE_CHAMFER_TEXT_WIDTH = 0.044
 FLOOR_HOLE_CHAMFER_LINE_DROP = 0.0135
 DETAIL_KEEP = {
@@ -502,8 +474,8 @@ def _mouth_break_detail(adapter: Any, section: Any) -> Any:
         )
         projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
         points.append(tuple(float(value) for value in projected.ArrayData))
-    # Straight to the database: an inferred circle snaps onto nearby section
-    # edges (draw_dt_pinion_lever r2), so the fence is read back before use.
+    # Add directly to DB: inferred sketch circles snap onto nearby section
+    # edges, so verify the circle radius/center by readback before use.
     manager = _early_bound(draw.SketchManager, "ISketchManager")
     previous_add_to_db = bool(manager.AddToDB)
     manager.AddToDB = True
@@ -743,8 +715,8 @@ def build(adapter: Any) -> dict[str, str]:
     # mouth break the detail holds.
     detail = _mouth_break_detail(adapter, section)
     set_hidden_lines_removed(adapter, detail)
-    # The pocket-floor round's wall-side tangent edge would print as a second
-    # floor line 2 mm inside the pocket at 20:1 (farm run 20261112T185221266Z).
+    # Hide tangent edges: at 20:1 the pocket-floor round's wall tangent edge
+    # prints as a confusing second floor line 2 mm inside the pocket.
     detail.SetDisplayTangentEdges2(0)
     if int(detail.GetDisplayTangentEdges2()) != 0:
         raise RuntimeError("failed to hide MHA-DT-35 detail B tangent edges")

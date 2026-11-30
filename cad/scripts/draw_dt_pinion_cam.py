@@ -97,13 +97,12 @@ PNG = OUTPUTS.png
 
 SHEET_SCALE = (3.0, 1.0)
 
-# Front view (XY): the collar circle is centred ECC BELOW the origin and the
-# bore is ON the origin, so the view's bbox is the collar circle itself.
+# Front view (XY): the collar circle is centred ECC below the origin and the
+# bore sits on the origin, so the view bbox is the collar circle itself.
 FRONT_BBOX_CY = ((CAM_OD / 2.0 - ECC) + (-(ECC + CAM_OD / 2.0))) / 2.0
 FRONT_CENTER = (0.105, 0.150)
-# Third angle: the right-side profile projects to the right of the front
-# view.  The rotated set-screw end view is deliberately offset from that
-# projection.
+# Third angle: right-side profile projects right of the front view; the
+# set-screw end view is offset from that projection.
 SIDE_CENTER = (0.260, 0.150)
 ISO_CENTER = (0.365, 0.165)
 BOTTOM_CENTER = (0.320, 0.105)
@@ -119,38 +118,26 @@ def _front_y(model_y_mm: float) -> float:
 OD_R_SHEET = CAM_OD * SHEET_SCALE[0] / 2000.0
 _SQRT_HALF = 0.5**0.5
 
-# Diameters go on the view that shows them as a SOLID edge: the OD as the
-# profile view's width, the tapped hole on its end view, and the bore on the
-# circular view where it is the only diagonal (its and the OD's diagonals both
-# pass through nearly the same centre, so the two cannot share a view without
-# crossing -- machinist round 2).
-# RV-01's accepted thin-side wall (rule 20): the part's native ".0797 MIN"
-# reference up the wall over the bore, its text above the OD's top between
-# the bore and eccentricity callouts.
+# Each diameter goes on a view showing it as a solid edge: OD on the profile
+# view (sharing the front view with the bore crosses their diagonals), tapped
+# hole on its end view, and bore on the front view. RV-01 thin-side wall
+# (".0797 MIN") sits above the OD between the bore and eccentricity callouts.
 FRONT_KEEP = {
     # Centred right of 0.055 so the bore callout's widest line, the fit
     # name, stays 3 mm inside the left border.
     "BoreDia": (0.058, 0.180),
     "CollarCy": (0.150, 0.200),
-    # Farm r5 36077d60b3 (3 of 3 runs): at y 0.195 "THIN-SIDE WALL" printed
-    # on the bore callout's stacked "+.0005"; 9 mm higher both rows clear it.
+    # High enough for both rows to clear the bore callout's stacked "+.0005".
     "ThinWallMin": (FRONT_CENTER[0], 0.204),
 }
 SIDE_KEEP = {
     "Depth": (SIDE_CENTER[0], SIDE_CENTER[1] + 0.055),
-    # ENFORCE r2: at +0.035 the follower-pin line ran back over the right
-    # face; +0.051 centres the callout between the profile and the
-    # isometric view boxes.
+    # Centred between the profile and isometric views, clear of the right face.
     "CollarOd": (SIDE_CENTER[0] + 0.051, SIDE_CENTER[1]),
 }
-# The tap-drill callout sits LEFT of the end view, under the profile view:
-# placed right of it, its diameter line ran out past the view (render r1).
-# ENFORCE r2: far enough left that its leader passes above the rotated
-# view's title.
-# The set-screw station stays on the view along the screw axis, where the
-# hole is drawn solid with its centre mark (ENFORCE r3/r4: moved to the
-# profile, its hole-axis witness either ran the full height of the plain
-# cylinder or floated below it with nothing drawn where it ended).
+# Tap-drill callout sits left of the end view so its leader clears the view
+# title and diameter line. Set-screw station stays on VIEW A where the hole is
+# solid with its centre mark.
 BOTTOM_KEEP = {
     "TapDrillDia": (0.215, 0.100),
     "TapCz": (BOTTOM_CENTER[0] + 0.036, BOTTOM_CENTER[1] + 0.007),
@@ -162,11 +149,8 @@ DIMENSION_CALLOUTS = {
     "TapDrillDia": TAP_DRILL_CALLOUT,
     "ThinWallMin": THIN_WALL_CALLOUT,
 }
-# The view along the set-screw axis is a removed view: lettered, with its
-# viewing arrow on the front view square onto the tap's mouth at the bottom
-# of the OD, looking up the tap (rule 9; fan-out screen 20261107T081227004Z:
-# the prose-named view had no letter and no arrow).  It is drawn as seen
-# along that arrow, so it is not rotated.
+# Removed view along the set-screw axis: lettered, with its viewing arrow on
+# the front view looking up into the tap mouth at the bottom of the OD.
 SET_SCREW_VIEW_LETTER = "A"
 SET_SCREW_VIEW_LABEL = f"VIEW {SET_SCREW_VIEW_LETTER}"
 SET_SCREW_VIEW_LABEL_XY = (BOTTOM_CENTER[0] - 0.009, 0.082)
@@ -181,17 +165,12 @@ SET_SCREW_VIEW_ARROW = (
 # Decimal places are the part's (dt_pinion_cam_spec.DRAWING_PRECISION, applied
 # by build_dt_pinion_cam).  The sheet only reads them back.
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, beside the constants of the
-# code that prints it, in the part frame (build_dt_pinion_cam: the bore axis is
-# model Z through the origin and the collar runs Z 0..CAM_LEN from the front
-# face, the Front plane the tap station runs from; the OD's axis sits ECC below
-# the bore, at -Y, so the thin wall is +Y and the heavy side -Y; the radial
-# #2-56 tap enters at the OD's lowest line on the X = 0 Right plane and runs +Y
-# into the bore). The OD and eccentricity bands are the part's native +/-.002
-# on the exact model nominal (it prints rounded, .575 and .079); the length
-# and station take the title block's .XX row on their printed nominal; the tap
-# drill the DRILLED HOLES row. The declarations print nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame: bore axis on model Z through the origin, collar Z 0..CAM_LEN from
+# the front face (tap station datum), OD axis at -Y by ECC (thin wall +Y, heavy
+# side -Y), radial #2-56 tap entering at the OD bottom on X = 0 toward +Y. OD
+# and eccentricity carry native +/-.002 on exact nominals; length and station
+# use the .XX title-block row; tap drill uses DRILLED HOLES.
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_pinion_cam"
 _GEOM = "dt_pinion_cam_geometry"
@@ -251,15 +230,11 @@ requirement(
     },
     precision={"dia": _P["CollarOd"], "length": _P["Depth"], "finish_ra": 1},
 )
-# The eccentric bore on the origin, reamed through from the front face
-# (FRONT_KEEP "BoreDia" with BORE_CALLOUT: the .2510 reamer's size, no band,
-# the MHA-DT-17 rod sliding in by hand its acceptance, fit audit F19; ``dia``
-# and the slip clearance are the reamer's ANALYSIS band). The eccentricity
-# .079 (FRONT_KEEP "CollarCy", the title block's +/-.005, fit audit S3)
-# locates it from the OD's axis along Y; the thin-side wall over it prints as
-# the single limit .0752 MIN (FRONT_KEEP "ThinWallMin", owner minor RV-01):
-# the least wall the OD, bore and eccentricity limits leave, not a band of
-# its own.
+# Eccentric bore on the origin, reamed through from the front face (BoreDia:
+# .2510 reamer, MHA-DT-17 rod hand-slide acceptance, fit audit F19; ``dia`` and
+# slip clearance carry the reamer analysis band). Eccentricity .079 (CollarCy,
+# +/-.005, fit audit S3) locates it along Y; thin-side wall prints as a minimum
+# limit .0752 MIN (ThinWallMin, owner minor RV-01).
 requirement(
     "bore",
     kind="hole",
@@ -304,13 +279,10 @@ requirement(
         "thin_wall_min": _P["ThinWallMin"],
     },
 )
-# The radial #2-56 set-screw tap (BOTTOM_KEEP "TapDrillDia" with
-# TAP_DRILL_CALLOUT: its #50 drill at .XXX, DRILLED HOLES row, through the
-# heavy wall to the bore) at .16 from the front face (BOTTOM_KEEP "TapCz", on
-# VIEW A). It enters at the OD's lowest line, on the centreline through the
-# bore and OD axes opposite the thin side: the front view draws it there
-# hidden and VIEW A's arrow looks up it. That 180 deg is drawn, not
-# dimensioned. Note 2 supplies its loose set screw.
+# Radial #2-56 set-screw tap (#50 drill, DRILLED HOLES row, through heavy wall
+# to bore) at .16 from the front face on VIEW A. Enters at the OD bottom on the
+# bore/OD centreline opposite the thin wall (shown hidden on front view and
+# directly on VIEW A). Note 2 supplies its loose set screw.
 _TAP_ENTRY = [0.0, -(ECC + CAM_OD / 2.0), SET_SCREW_Z]
 _TAP_FROM_THIN_SIDE_DEG = math.degrees(math.atan2(_TAP_ENTRY[0], _TAP_ENTRY[1]))
 _TAP_ENTRY_SOURCES = (_FRAME, (_BUILD, "_TAP_PLANE_Y"), (_BUILD, "build"))
@@ -447,17 +419,13 @@ def build(adapter: Any) -> dict[str, str]:
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=(3, 1))
     side = place_view(adapter, str(SOURCE), "*Right", *SIDE_CENTER, scale=(3, 1))
     bottom = place_view(adapter, str(SOURCE), "*Bottom", *BOTTOM_CENTER, scale=(3, 1))
-    # The built-in isometric looks from +Y, which hides the set-screw hole --
-    # the part's one additional feature -- behind the collar, because the hole
-    # opens at -Y.  The FRONT-BOTTOM-RIGHT octant the PART names shows the
-    # tapped opening (machinist round 2).
+    # Built-in isometric looks from +Y and hides the -Y set-screw opening; use
+    # the front-bottom-right octant so the tapped opening is visible.
     iso = place_view(
         adapter, str(SOURCE), octant_view_name(1, -1, 1), *ISO_CENTER, scale=(2, 1)
     )
-    # The front view keeps its hidden lines: they are the only place the tap
-    # drill shows WHICH side of the eccentric it enters -- the heavy side,
-    # opposite the bore offset (drawing-guidelines.md rule 9 (show internal shape in solid lines)'s cross-hole-through-a-wall case;
-    # Fable review r4 blocker).
+    # Keep hidden lines on the front view to show the tap entering the heavy
+    # wall opposite the bore offset.
     set_hidden_lines_visible(adapter, front)
     for view in (side, bottom, iso):
         set_hidden_lines_removed(adapter, view)
@@ -494,10 +462,8 @@ def build(adapter: Any) -> dict[str, str]:
         0.008,
     )
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
-    # No explicit centre marks: the template marks every hole as each view is
-    # placed, and AutoInsertCenterMarks2 printed a second, identical mark on
-    # the bore and the tap (layout audit duplicate-annotation, ENFORCE r2; as
-    # draw_mg_wheel_drum, #913).
+    # Skip explicit centre marks: the template auto-marks each hole on view
+    # placement, and AutoInsertCenterMarks2 would duplicate them (#913).
 
     # Cam-OD roughness (the follower's running surface): the lower-right OD
     # rim, clear of the bore callout's upper-left diagonal and of the tap

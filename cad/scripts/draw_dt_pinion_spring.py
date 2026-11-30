@@ -131,36 +131,25 @@ PNG = OUTPUTS.png
 SHEET_SCALE = (2.0, 1.0)
 _S = SHEET_SCALE[0] / 1000.0
 
-# Front view (XY): the profile -- the foot along the bottom running right to
-# its free end, the blade rising at the left and leaning back over the bend.
-# Views centre on their bounding boxes; the profile spans the crest's outer
-# face to the foot's free end and the foot's underside to the free tip.
+# Front view (XY): foot along the bottom running right to its free end, blade
+# rising left and leaning back over the bend. Views centre on bounding boxes.
 _PROFILE_MIN_X = KINK_C[0] - (R_KINK + THICK)
 FRONT_BBOX_CX = (_PROFILE_MIN_X + FOOT_END[0]) / 2.0
 FRONT_BBOX_CY = (FLAT_TIP[1] + THICK) / 2.0
 FRONT_CENTER = (0.110, 0.118)
-# Third-angle projection: the top view sits ABOVE the front and shares its X
-# station (both views span the same model x range), so the pad and hole read
-# straight up from the profile's free end.
+# Third-angle top view sits above the front view at the same X so the pad and
+# hole project straight up from the profile's free end.
 TOP_CENTER = (FRONT_CENTER[0], 0.228)
 ISO_CENTER = (0.350, 0.150)
-# Detail A is a cropped 5:1 *Front MODEL view, not a native detail view.  The
-# native detail's targeted import of SpringProfile brought FlatLen in pc-r11
-# and pc-r12 but only KinkR in pc-r13 (leaf 20260927T001822Z-1-ba1f4546),
-# with the same script and a dimensionally identical part; a cropped model
-# view takes a targeted import like any principal view (MHA-DT-22's detail A,
-# 522920510; draw_crank_arm's top view).  Its crop circle's centre is where
-# pc-r12 printed the native detail's.
+# Detail A is a cropped 5:1 *Front model view; native detail views drop
+# targeted SpringProfile dimensions inconsistently, whereas a cropped model
+# view imports like any principal view.
 DETAIL_CENTER = (0.240, 0.184)
 DETAIL_SCALE = (5, 1)
 DETAIL_RATIO = DETAIL_SCALE[0] / DETAIL_SCALE[1]
-# The kink detail's fence takes both crests: the phantom free crest, whose
-# kink angle prints between its drawn blade and flat (machinist review
-# 69eda6e4c: at 2:1 the 155 deg vertex floated on a faint phantom and its
-# extension lines followed no drawn edge), and the installed crest with its
-# radius and flat.  Centred between the free vertex and the installed crest's
-# centre, it holds both, the free legs out past the angle's arc and the
-# installed flat's tip (test_kink_crop_holds_its_dimensions_and_labels...).
+# Detail A fence covers both the phantom free crest (so the 155 deg kink angle
+# prints between drawn legs) and the installed crest with its radius and flat.
+# Centred between the free vertex and installed crest centre.
 DETAIL_FOCUS = (
     (FREE_KINK_VERTEX[0] + KINK_C[0]) / 2.0,
     (FREE_KINK_VERTEX[1] + KINK_C[1]) / 2.0,
@@ -168,9 +157,8 @@ DETAIL_FOCUS = (
 DETAIL_RADIUS_MM = 5.0
 DETAIL_CROP_RADIUS = DETAIL_RATIO * DETAIL_RADIUS_MM / 1000.0
 DETAIL_LETTER = "A"
-# A model view has no native label the API can show, so the label is a note
-# the view owns, in the native detail label's words, its top edge this far
-# under the crop circle (where pc-r12's native label sat).
+# Cropped model views have no native detail label, so place a view-owned note
+# in the standard detail-label format below the crop circle.
 DETAIL_LABEL_TEXT = (
     f"DETAIL {DETAIL_LETTER}\nSCALE {DETAIL_SCALE[0]} : {DETAIL_SCALE[1]}"
 )
@@ -179,11 +167,8 @@ DETAIL_LABEL_XY = (
     DETAIL_CENTER[0],
     DETAIL_CENTER[1] - DETAIL_CROP_RADIUS - DETAIL_LABEL_DROP,
 )
-# The fence's "A" goes EAST of the fence, level with its centre: above it,
-# it sat on the FREE, TO KINK TANGENT row (stacktop-dbe47ae3, spring-r1);
-# west, the free-form phantom ran under it (PR #1675 review r1).  East of the
-# fence is the open bay between the blade and the hole axis's extension line
-# up to FreeKinkH's row, which the letter stays 2 mm west of.
+# Place detail letter "A" east of the fence at its vertical centre, in the open
+# bay between the blade and the hole-axis extension line (2 mm west of it).
 PARENT_LETTER_OFFSET = (DETAIL_RADIUS_MM * _S + 0.0025, 0.002)
 # swCropViewErrors_e.swCropViewErrors_NoError
 CROP_NO_ERROR = 1
@@ -206,27 +191,18 @@ _PROFILE_TOP = _front_y(max(FLAT_TIP[1], FREE_FLAT_TIP[1]))
 _PAD_EAST = _front_x(FOOT_END[0])
 # The pad hole's axis, the profile's and the wing's datum (the screw).
 _HOLE_AXIS_X = _front_x(FOOT_END[0] - HOLE_FROM_END)
-# Half the printed width of each dimension's text (sheet metres, 11.8 px/mm
-# as pc-r12's render measured them).  A text wider than its own dimension
-# goes east of the hole axis's extension line, which the FootLen and FreeKinkH
-# rows share: centred between the extension lines, pc-r12 printed those lines
-# through the text.  A bare value (".538 ±.020") prints narrower than any
-# former qualifier row; a one-word qualifier under it, narrower still.
+# Half-width of dimension text in sheet metres (~11.8 px/mm). Wide rows go east
+# of the hole-axis extension line shared by FootLen and FreeKinkH so extension
+# lines do not strike the text.
 VALUE_HALF_WIDTH = 0.012
 FREE_STATE_CALLOUT = "FREE"
 QUALIFIER_HALF_WIDTH = {
     PAD_LEN_CALLOUT: 0.024,
     FREE_STATE_CALLOUT: 0.006,
 }
-# The +/-.020 formed bands are wider than the title-block .XXX row, so they
-# need neither mate nor reason (drawing-guidelines.md rule 4).  The crest's
-# two locations on the FreeForm phantom say the state they hold in, FREE:
-# the loose spring is formed and checked to them, and unlabelled a reviewer
-# read them as on the installed solid (v49 machinist review r2).  Every
-# other formed dimension (the foot, both radii, the flat, the kink angle) is
-# the same on either form.  The wing, located from the hole's axis at .XX,
-# clears the bend at FootLen's low limit, and the web it leaves the hole is
-# stated (rule 20; Codex, PR #1675; owner ruling RV-01).
+# FreeForm phantom locations print FREE to distinguish formed loose-spring
+# inspection from the installed solid; all other formed dimensions match both
+# forms. PadLen states the hole-to-edge web (PR #1675; owner ruling RV-01).
 DIMENSION_CALLOUTS = {
     "PadLen": PAD_LEN_CALLOUT,
     "FreeKinkH": FREE_STATE_CALLOUT,
@@ -247,12 +223,9 @@ def callout_half_width(name: str) -> float:
 
 TEXT_TO_EXTENSION_GAP = 0.003
 _KINK_TEXT_X = _HOLE_AXIS_X + TEXT_TO_EXTENSION_GAP + callout_half_width("FreeKinkH")
-# The kink angle's text (and so its arc) this far from the free vertex in
-# detail A (sheet metres, 2.2 model mm at 5:1), down the bisector of the
-# segments' own included wedge, between the blade running down and the flat
-# running up: the arc ends ON both drawn phantom legs (past the flat's start,
-# short of its tip), so it needs no extension line, and "155°" stands in the
-# open bay between the free crest and the installed one.
+# Kink-angle text and arc radius from the free vertex in detail A (2.2 model mm
+# at 5:1) along the included-wedge bisector: the arc ends directly on both
+# drawn phantom legs and "155°" sits in the open bay between the two crests.
 KINK_ANGLE_TEXT_RADIUS = 0.011
 # The legs' included wedge opens away from the crest's convex side.
 KINK_ARC_BISECTOR = (-FREE_KINK_INCLUDED_BISECTOR[0], -FREE_KINK_INCLUDED_BISECTOR[1])
@@ -279,9 +252,8 @@ FRONT_KEEP = {
     # The free locations, on the FreeForm phantom.  FreeKinkV's dimension
     # line runs where its text sits, east of the foot end.
     "FreeKinkV": (_KINK_TEXT_X, _front_y(FREE_KINK_START[1] / 2.0)),
-    # East of the hole axis on the outer row: the kink row's text does not
-    # fit between its extension lines.  The top view stands clear above it
-    # (spring r1: the row's text met the pad's edge).
+    # East of the hole axis on the outer row (too wide between its witnesses),
+    # clear below the top view's pad edge.
     "FreeKinkH": (_KINK_TEXT_X, _PROFILE_TOP + 0.032),
 }
 # The vertical extension lines each qualified row's text sits among: its own
@@ -291,18 +263,15 @@ FRONT_ROW_EXTENSION_X = {
     "FreeKinkV": (_HOLE_AXIS_X,),
     "FreeKinkH": (_front_x(FREE_KINK_START[0]), _HOLE_AXIS_X),
 }
-# Top view (third-angle: model +z, forward, runs DOWN the sheet).  The view
-# centres on the pad, so the hole centre is level with TOP_CENTER, the strip's
-# aft edge (flush with the pad's) 9.5 mm (sheet) above it, the strip's forward
-# edge 3.2 below and the pad's forward edge 9.5 below.
+# Top view (third-angle: model +z forward runs down the sheet), centred on the
+# pad so the hole aligns with TOP_CENTER.
 _TOP_AFT = TOP_CENTER[1] + (PAD_Z + WIDTH / 2.0) * _S
 _TOP_STRIP_FWD = TOP_CENTER[1] + (PAD_Z - WIDTH / 2.0) * _S
 _TOP_PAD_FWD = TOP_CENTER[1] - PAD_WIDTH / 2.0 * _S
 _WING_WEST = _front_x(FOOT_END[0] - PAD_WING_LEN)
 TOP_KEEP = {
-    # Below the pad, east of the hole axis's extension line: its text centred
-    # between its extension lines was struck by them, and the relief's leader
-    # ran into it (spring r13).
+    # Below the pad, east of the hole-axis extension line so witnesses and the
+    # relief leader stay clear of the text.
     "PadLen": (
         _HOLE_AXIS_X + TEXT_TO_EXTENSION_GAP + callout_half_width("PadLen"),
         _TOP_PAD_FWD - 0.009,
@@ -327,9 +296,8 @@ def _detail_xy(model_mm: tuple[float, float]) -> tuple[float, float]:
 _DETAIL_KINK_C = _detail_xy(KINK_C)
 _DETAIL_FREE_VERTEX = _detail_xy(FREE_KINK_VERTEX)
 DETAIL_KEEP = {
-    # The flick turns right (east) in this view: the radius leader goes
-    # upper-left of the fence, the flat's length to its right, each where
-    # 69eda6e4c printed it relative to the installed crest.
+    # Flick turns east in detail A: KinkR leader goes upper-left of the fence
+    # and FlatLen sits to its right.
     "KinkR": (_DETAIL_KINK_C[0] - 0.0405, _DETAIL_KINK_C[1] + 0.056),
     "FlatLen": (_DETAIL_KINK_C[0] + 0.0365, _DETAIL_KINK_C[1] + 0.024),
     # The free crest's included angle, between its drawn legs.
@@ -342,34 +310,25 @@ HOLE_END_TEXT_XY = (_front_x(FOOT_END[0] - HOLE_FROM_END / 2.0), _TOP_AFT + 0.00
 # East of the pad, inboard of PadWidth: west, its extension lines ran from the
 # hole through the wing and the strip.
 HOLE_EDGE_TEXT_XY = (_PAD_EAST + 0.007, (_TOP_PAD_FWD + TOP_CENTER[1]) / 2.0 - 0.0016)
-# The strip's width, picked on the free flat's two edges (the flat, topmost
-# in this view, runs straight across the crest's top), printed west of the
-# crest: east of the pad its extension lines were witnessed at nothing
-# (spring r1).
+# Strip width picked on the free flat's two top edges and placed west of the
+# crest so extension lines attach to visible edges.
 STRIP_PICK_X = (KINK_EXIT[0] + FLAT_TIP[0]) / 2.0
 STRIP_PICK_Y = (KINK_EXIT[1] + FLAT_TIP[1]) / 2.0
 STRIP_WIDTH_TEXT_XY = (
     _front_x(_PROFILE_MIN_X) - 0.011,
     (_TOP_AFT + _TOP_STRIP_FWD) / 2.0,
 )
-# Above-left of the pad: below it the leader crossed the front view's FREE,
-# TO TIP row (spring r1).  The note centres on this point; its leader lands
-# on the hole's upper-left rim, west of the 4.50's extension line at the
-# hole centre.  The 4.50's arrows stand inside its span: left smart, its
-# outside tail ran west past the hole axis's extension line, and this leader
-# crossed it (spring r15).
+# Above-left of the pad to clear the front view's FREE rows; leader lands on
+# the hole's upper-left rim west of the 4.50 witness, whose arrows stay inside
+# so its outside tail does not cross this leader.
 HOLE_CALLOUT_XY = (_front_x(FOOT_END[0] - HOLE_FROM_END) - 0.040, _TOP_AFT + 0.0165)
 _DIM_ARROWS_INSIDE = 0  # swDimensionArrowsSide_e.swDimArrowsInside
 # The #4 normal clearance (3.264 mm = 0.1285 in) is a No. 30 drill; the shop
 # reaches for the number, the native size compartment still prints the diameter.
 HOLE_PROCESS = "#30 DRILL"
-# The pad hole where build_pinion_spring's Hole Wizard puts it (model mm): on
-# the foot's top face, centred across the pad, which stands PAD_Z off the
-# strip's centre plane.  The callout picks its rim upper-left (-x, -z: aft is
-# up the sheet), off the centre mark's arms.  pc-r11 (0c5636eab) picked z
-# HOLE_DIA/2, the rim while the pad was centred on the strip; once 6c9d4f476
-# moved the pad, that point sat 0.06 mm from the hole's centre, and
-# SelectByID2 found no edge there.
+# Pad hole centre (model mm) on the foot's top face, offset by PAD_Z from the
+# strip centre plane. Pick the upper-left rim (-x, -z) off the centre-mark arms
+# relative to PAD_Z so SelectByID2 hits the actual hole edge.
 HOLE_CENTER = (FOOT_END[0] - HOLE_FROM_END, THICK, PAD_Z)
 _RIM_DIAGONAL = HOLE_DIA / 2.0 / math.sqrt(2.0)
 HOLE_EDGE_PICK = (
@@ -392,19 +351,12 @@ TOP_HOLE_AXIS_ENDS = (
     (HOLE_CENTER[0], THICK, PAD_Z + PAD_WIDTH / 2.0 + HOLE_AXIS_OVERSHOOT),
 )
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame
-# (dt_pinion_spring_geometry: the foot along +x to its free end, the strip's
-# thickness along +y up from the base top, its width across z, the pad
-# widening toward +z). The leaf is one strip blank, drilled, cut to its
-# outline and formed. The solid is the INSTALLED shape; the maker forms and
-# checks the FREE one, everything past the bend turned PRESET_DEG further
-# toward the strap about the bend's centre, so the foot bend's formed angle
-# is the installed 90 - BLADE_LEAN_DEG less the preset, and the kink's is the
-# same on either form. The developed length is the FREE form's mid-surface:
-# the installed inside-surface path less the arc the preset takes off the
-# foot bend, the model's wall lying outside that path, so each arc adds its
-# angle times half the thickness. The declarations print nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (foot along +x, thickness along +y from base top, width across z,
+# pad widening toward +z). The solid is the installed shape; the free form
+# rotates everything past the bend by PRESET_DEG (free bend = 90 -
+# BLADE_LEAN_DEG - PRESET_DEG; kink angle unchanged). Developed length is the
+# free form's mid-surface path (each arc adds angle * THICK / 2).
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_pinion_spring"
 _GEOM = "dt_pinion_spring_geometry"
@@ -1473,21 +1425,14 @@ def build(adapter: Any) -> dict[str, str]:
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=(2, 1))
     top = place_view(adapter, str(SOURCE), "*Top", *TOP_CENTER, scale=(2, 1))
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=(1, 1))
-    # drawing-guidelines.md rule 9 (show internal shape in solid lines): nothing on this part is communicated by a hidden line -- the
-    # hole is defined by its callout -- so every view is hidden-lines-removed.
+    # Hidden lines off everywhere; the hole is fully defined by its callout.
     for view in (front, top, iso):
         set_hidden_lines_removed(adapter, view)
 
-    # The kink detail is created and dimensioned FIRST, while nothing is on
-    # the sheet: KinkR and FlatLen live in SpringProfile with the profile's
-    # FootLen and BendR, and the free kink angle in FreeForm with FreeKinkH
-    # and FreeKinkV, so the targeted import delivers those too.  pc-r10
-    # (37495ac47) ran the profile first and deleted the pair; the detail's
-    # import then brought KinkR back but not FlatLen.  A dimension already on
-    # the sheet is never imported again (the arbor's detail A imports first
-    # for the same reason), so the profile's import now skips what the detail
-    # holds and takes back what the detail deleted.  The detail is
-    # dimensioned uncropped and cropped after (_placed_kink_view says why).
+    # Create and dimension detail A first: KinkR/FlatLen share SpringProfile
+    # with the front view and FreeKinkAngle shares FreeForm. SolidWorks skips
+    # dimensions already on the sheet, so importing detail A first prevents
+    # deletion/re-import loss on FlatLen. Crop after dimensioning.
     detail = _placed_kink_view(adapter)
     set_hidden_lines_removed(adapter, detail)
     detail_annotations = _dimension_then_crop_kink_view(adapter, detail)
@@ -1540,10 +1485,9 @@ def build(adapter: Any) -> dict[str, str]:
         label="spring pad clearance hole",
         process=HOLE_PROCESS,
     )
-    # This render-time precision write is the declared exception RV-02 in
-    # cad/config/parts/dt-pinion-spring.yaml (Owner ruling 2026-11-08
-    # (Pedro), #2144 item 1.2): a part-authored precision does not reach the
-    # callout (run 20261102T230110877Z).
+    # Render-time precision write (declared exception RV-02 in
+    # cad/config/parts/dt-pinion-spring.yaml; owner ruling 2026-11-08, #2144
+    # item 1.2): part-authored precision does not propagate to the callout.
     set_hole_callout_precision(
         hole_callout, {"hw-diam": HOLE_CALLOUT_PRECISION}, label="spring pad clearance hole"
     )

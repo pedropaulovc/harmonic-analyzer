@@ -107,13 +107,10 @@ SHEET_NAMES = (
 if SPEC.layout is not DrawingLayout.PORTRAIT:
     raise AssertionError("the complete-machine primary sheet must stay portrait")
 SHEET_LAYOUTS = dict.fromkeys(SHEET_NAMES, DrawingLayout.PORTRAIT)
-# The machine is 1360 tall: 1:5 holds it on a portrait sheet at a scale the
-# fitter can read. The explode's isometric outline (SolidWorks' projected
-# model box, about twice the ink) is 2.41 x 2.94 m (r5 audit: 161 x 196 mm at
-# 1:15, the ink only ~82 x 125 mm, leaving most of the sheet empty). 1:12
-# keeps that outline (201 x 245 mm) inside the border and between the BOM and
-# the title block, the ink ~1.25x larger. The integration steps and checks
-# print in the release's ASSEMBLY.md (#2889).
+# Assembled views at 1:5 fit the 1360 mm machine on portrait sheets. The
+# exploded isometric uses 1:12 so its 201 x 245 mm SolidWorks model outline
+# fits between the BOM and title block. Integration steps live in ASSEMBLY.md
+# (#2889).
 ASSEMBLED_SCALE = (1.0, 5.0)
 EXPLODED_SCALE = (1.0, 12.0)
 SHEET_SCALES = dict(zip(SHEET_NAMES, (ASSEMBLED_SCALE, ASSEMBLED_SCALE, EXPLODED_SCALE)))
@@ -128,36 +125,21 @@ _BORDER = 0.0127
 _PORTRAIT = DRAWING_TEMPLATES[DrawingLayout.PORTRAIT]
 _PORTRAIT_USABLE_Y = (_PORTRAIT.title_block_top_m, _PORTRAIT.height_m - _BORDER)
 
-# Sheet 1: front (paper side) and the crank-side view to its right, one row,
-# the front's left edge set in far enough for the bar-height dimension and its
-# callout, which stand wholly west of the front view's ink (r3: at 0.040 the
-# callout crossed the left border by 9 mm and ran into the west column; the
-# outline carries ~7 mm of padding west of the ink). The crank-side outline
-# then ends ~7 mm inside the right border. The note sits under the views,
-# above the title block.
+# Sheet 1: front (paper side) and crank-side view in one row. Front left edge
+# leaves room west of the view for the bar-height dimension while keeping the
+# crank-side outline inside the right border. Notes sit below, above the title block.
 ASSEMBLED_ROW_Y = 0.252
 FRONT_LEFT_X = 0.052
 VIEW_GAP_X = 0.015
 BAR_DIMENSION_TEXT_DX = -0.016  # left of the front view's outline
-# The stud-drop text stands outside the east column (viewer's right), in the
-# strip between the front view's ink and the crank-side view, the extension
-# lines carried across the column to it (r3: beside the rod it sat across the
-# rod and the wheel rim; r4: inside the frame, pressed against the pen
-# hanger). Model x of the text centre: the east column's outer face is at
-# x = -(197.0024 + 12.7), the 7.756 column line (fr_top_frame_spec.COLUMN_X,
-# fr_tube_frame_spec.OUTER_DIA; pinned by the test); the 7-character callout
-# is ~80 mm of model wide at 1:5, so its west end clears the column by ~15 mm
-# of model (3 mm of sheet) and its east end stays ~10 mm of sheet short of the
-# crank-side view's crank handle.
+# Stud-drop text sits outside the east column (outer face at x = -(197.0024 +
+# 12.7) mm) in the gap between the front and crank-side views, keeping ~3 mm
+# clear of the column and ~10 mm clear of the crank handle at 1:5.
 STUD_DIMENSION_TEXT_MODEL_X_MM = -265.0
-# The bar-height setting's construction line lies on the west front column's
-# axis (ha_harmonic_analyzer_assembly_spec.BAR_HEIGHT_X), shown in the front
-# view for its dimension to import (_drawing_hidden_sketches, r21). The
-# column's own centreline makes that chain read as the axis it lies on (the
-# mg-magnifier precedent, 1d6de0958). Picked on the axis halfway between the
-# bar top and the top-frame screw: clear of the bar clamp, the top frame and
-# the chain itself, which stops at the bar top. Metres; the front view
-# projects along z, so z is immaterial.
+# Bar-height construction line lies on the west front column axis
+# (ha_harmonic_analyzer_assembly_spec.BAR_HEIGHT_X). Pick halfway between the
+# bar top and top-frame screw so the column centreline clears clamps and chain
+# (metres; z is projected out in front view).
 BAR_COLUMN_PICK_M = (
     spec.BAR_HEIGHT_X / 1000.0,
     (spec.WHEEL_BAR_TOP_Y + TOP_SCREW_Y) / 2000.0,
@@ -165,14 +147,9 @@ BAR_COLUMN_PICK_M = (
 )
 ASSEMBLED_NOTE_XY = (0.020, 0.100)
 ASSEMBLED_NOTE_WIDTH = 84  # characters; default-format note text
-# Sheet 1's setting table (notes.SETTING_TABLE_*): its title and native
-# general table (_general_table) in the band over the views. R5 of main
-# 67ba11bf1a printed the views' ink no higher than 387.6 mm (the gooseneck and
-# the crank-side rod), the inner border at 419.1 mm. Rows print 5.5 mm apart
-# (the one-row proof, run 20261117T133205408Z: title text 411.7-415.3 mm under
-# a 416 mm top, header text from 408.5 mm, row text from 403.0 mm); the
-# read-back box must stay inside the border and above SETTING_TABLE_FLOOR,
-# 2.4 mm over that ink.
+# Sheet 1 setting table (notes.SETTING_TABLE_*) in the band above the views
+# (ink ceiling ~387.6 mm, inner border 419.1 mm, row pitch 5.5 mm). Read-back
+# box must stay inside the border and above SETTING_TABLE_FLOOR.
 SETTING_TABLE_XY = (0.020, 0.4175)
 SETTING_TABLE_ROW_PITCH = 0.0055
 SETTING_TABLE_FLOOR = 0.390
@@ -188,7 +165,7 @@ BOM_COLUMN_WIDTHS = {
     "description": 0.125,
     "quantity": 0.012,
 }
-# ~2.7 mm per BOM character (r3: 0.100 wrapped five of the eight rows)
+# ~2.7 mm per BOM character; avoids wrapping description rows.
 BOM_DESCRIPTION_MAX_CHARS = 46
 BOM_ROW_HEIGHT = 0.006
 BOM_ANCHOR = ((_PORTRAIT.width_m - sum(BOM_COLUMN_WIDTHS.values())) / 2.0, 0.405)
@@ -198,14 +175,9 @@ EXPLODED_CENTER = (
     _PORTRAIT.width_m / 2.0,
     (_PORTRAIT.title_block_top_m + _BOM_BOTTOM_Y) / 2.0,
 )
-# The spare sprocket's label (notes.SPARE_SPROCKET_LABEL): candidate places
-# for its top-left corner, sheet metres from its leader tip, tried in order.
-# The balloons ring the view by their own rule and move whenever an anchor or
-# explode re-keys: run 20261028T091118034Z (1e2b7b540) put item 7's balloon
-# inside the first place, its leader 4.56 mm through the text. So the label
-# takes the first place whose read-back text and leader clear every balloon
-# circle and leader by SPARE_LABEL_CLEARANCE. All lie in the open sheet west
-# of the paper drive, the tip to their right.
+# Candidate top-left offsets (sheet metres from leader tip) for the spare
+# sprocket label, tried in order until text and leader clear every balloon
+# and leader by SPARE_LABEL_CLEARANCE. All sit west of the paper drive.
 SPARE_LABEL_OFFSETS = (
     (-0.058, -0.004),  # below-left of the tip, beside it (#2010)
     (-0.058, -0.024),  # one label lower
@@ -1010,10 +982,8 @@ def _place_exploded_sheet(adapter: Any) -> Callable[[], None]:
         label="complete-machine",
     )
     rows = _validate_bom(adapter, table)
-    # The paper drive's loose spare sprocket, beside item 7's group: labelled
-    # with its number and its row, the step that places it (r1/r2 on 5bca52e13).
-    # Its tip is read before the balloons exist, so they bind after any
-    # explode read-back this does on the source.
+    # Loose spare sprocket beside item 7's group: read its tip before placing
+    # balloons so balloons bind after any explode read-back on the source.
     if dict(rows)[notes.PAPER_DRIVE] != notes.PAPER_DRIVE_ITEM:
         raise RuntimeError(
             f"complete-machine paper drive is item {dict(rows)[notes.PAPER_DRIVE]}, "

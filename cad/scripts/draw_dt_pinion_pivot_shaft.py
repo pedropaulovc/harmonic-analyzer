@@ -93,12 +93,9 @@ PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
 SHEET_SCALE = (1.0, 1.0)
-# The side view is "*Right": the axis horizontal, as the bar sits in the
-# lathe. Model -Z runs to the sheet's right, so the FRONT end (the part
-# origin) is on the RIGHT and the body runs left. Every printed dimension is
-# authored on a Right-plane sketch, so the view imports them natively
-# (drawing-guidelines.md rule 11 (turned parts read like the lathe)). An end
-# view would carry nothing, so this sheet has none.
+# Side view (*Right): axis horizontal as turned in the lathe. Model -Z runs
+# right, so the front end (part origin) is on the right and the body runs left.
+# All dimensions live on a Right-plane sketch and import natively; no end view.
 PROFILE_CENTER = (0.170, 0.200)
 _MM = SHEET_SCALE[0] / 1000.0
 # The view centres on the bar's bounding box, crowns included.
@@ -108,30 +105,22 @@ BACK_END_X = FRONT_END_X - SHAFT_LEN * _MM
 FRONT_PIN_X = FRONT_END_X - PIN_HOLE_Z[0] * _MM
 SHAFT_LOWER_FLANK_Y = PROFILE_CENTER[1] - SHAFT_DIA * _MM / 2.0
 SHAFT_UPPER_FLANK_Y = PROFILE_CENTER[1] + SHAFT_DIA * _MM / 2.0
-# 1:2: at 1:1 the ~190 mm isometric bar runs over the drawable band, so the
-# pictorial is halved and says so. It stands in the open field under the
-# profile, right of the notes and left of the title block (x 0.216).
+# 1:2 isometric (1:1 runs ~190 mm and exceeds the band), below the profile
+# between the notes and title block (x = 0.216).
 ISO_CENTER = (0.150, 0.110)
 ISO_SCALE = (1, 2)
 ISO_NOTE_XY = (0.115, 0.082)
 
-# The O.D. is the bought ground bar's band (fit audit F22: kept as bought).
-# Its callout names the mate it runs in (drawing-guidelines.md rule 4 (tighten
-# only for function, and name the mate)).  The MHA-DT-18 bores are reamed
-# .2510 with this shaft as their gauge (owner ruling 2026-11-24, fit audit
-# question 12, option B), so the acceptance prints once, on that sheet, and
-# this one prints no matched fit or clearance.
+# O.D. keeps the bought ground bar's band (fit audit F22) and names its mate.
+# MHA-DT-18 bores are reamed .2510 using this shaft as gauge (owner ruling
+# 2026-11-24, fit audit question 12, option B), so clearance prints on that sheet.
 _BLOCK = _config.parts("dt-pinion-pivot-block")
 SHAFT_FIT_CALLOUT = (
     f"RUNS IN {_BLOCK['number']} "
     f"{str(_BLOCK['title']).upper().removeprefix('PINION ')} BORES"
 )
-# The spring pin's +.0025/0 band is the pin's hole (ASME B18.8.2's
-# recommended hole): the callout names the pin as its own gauge (fit audit
-# F15; drawing-guidelines rule 4, form 2: "MUST DRIVE" on a
-# match-drilled hole) and the match-drill with its strap, in two lines of
-# words (rule 7).  The drilling set-up is MHA-DT-00's step, which names the
-# hole, so the part sheet carries no pointer to it.
+# Spring-pin hole (+.0025/0 per ASME B18.8.2): callout names the pin as gauge
+# (fit audit F15) and the match-drill with the strap; MHA-DT-00 owns the setup.
 STRAP_NUMBER = _config.parts("dt-pinion-bracket")["number"]
 STRAP_PIN_NUMBER = _config.parts("dt-vn-pinion-strap-pin")["number"]
 PIN_HOLE_CALLOUT = "\n".join(
@@ -147,14 +136,11 @@ DIMENSION_CALLOUTS = {
     "PinHoleDia": PIN_HOLE_CALLOUT,
 }
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame
-# (build_dt_pinion_pivot_shaft: axis Z, the cylindrical body z 0..SHAFT_LEN,
-# a CAP_SAG crown past each end). The datum end is the z = 0 crown, its apex
-# plane the end's plane. The body length and the crown height read the .XX
-# row; the overall and the sphere radius are references. The two spring-pin
-# holes are match-drilled at assembly with no printed station (the straps set
-# it). The declarations print nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (axis Z, cylindrical body z = 0..SHAFT_LEN, CAP_SAG crown at each
+# end, z = 0 crown apex is the datum end). Body length and crown height use
+# .XX; overall and sphere radius are REF. Spring-pin holes are match-drilled at
+# assembly with no printed station.
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_pinion_pivot_shaft"
 _TIP_Z = (-CAP_SAG, SHAFT_LEN + CAP_SAG)
@@ -250,29 +236,23 @@ PROFILE_KEEP = {
     # the body length under it, end face to end face.
     "OverallLength": (PROFILE_CENTER[0], 0.252),
     "ShaftLength": (PROFILE_CENTER[0], 0.234),
-    # Right of the front end, outside the witness pair, over DETAIL A (which
-    # stands lower): the two fit lines run ~90 mm.  Under the front end the
-    # pin-hole leader crossed its dimension line (round 1 review), and left
-    # of the back end (r3) the callout ran over the inner border.
+    # Right of the front end, outside the witness pair and above DETAIL A so
+    # the ~90 mm fit callout clears both the pin-hole leader and the left border.
     "ShaftDia": (FRONT_END_X + 0.012, PROFILE_CENTER[1] - 0.012),
-    # Option E-a: the set-pin holes read as solid circles in the side view.
-    # Only the size prints; the match-drill callout carries the location.
-    # Under the bar, LEFT of the front hole, so the leader leaves the text
-    # block's right end and rises onto the hole clear of the lettering (r3:
-    # centred under the hole, the leader struck its own text).
+    # Set-pin holes show as solid circles in the side view; only size prints
+    # (match-drill callout sets location). Placed left of the front hole so the
+    # leader leaves the right end of the text block cleanly.
     "PinHoleDia": (PROFILE_CENTER[0] - 0.005, PROFILE_CENTER[1] - 0.028),
 }
 
-# DETAIL A: the crown is a 1.2 mm feature. At 1:1 its height, its sphere and
-# the overall and body witnesses all crowd the same 1.2 mm, so a native 5:1
-# detail of the front end carries the crown, once, for BOTH ENDS. The fence
-# centres on the axis just inside the end face and takes in the apex and the
-# rim; the detail stands right of the profile, clear of the right border.
+# DETAIL A (5:1): the 1.2 mm crown crowds the overall and body witnesses at 1:1,
+# so a front-end detail dimensions it once for "BOTH ENDS". Fence centres just
+# inside the end face covering apex and rim, placed right of the profile.
 DETAIL_SCALE = (5, 1)
 DETAIL_RADIUS_MM = 5.0
 DETAIL_FENCE_Z_MM = 1.0
-# Round 2: 60 mm lower than the bar, so the journal's two fit lines run over
-# it, right of the front end; its label still clears the title block's top.
+# Placed 60 mm below the bar so the journal fit lines clear above it and the
+# detail label clears the title block below.
 DETAIL_CENTER = (0.355, 0.140)
 _DETAIL_MM = DETAIL_SCALE[0] / DETAIL_SCALE[1] / 1000.0
 _DETAIL_FENCE_R = DETAIL_RADIUS_MM * _DETAIL_MM
@@ -282,14 +262,12 @@ if DETAIL_RADIUS_MM <= abs(
     raise AssertionError("DETAIL A's fence must take in the crown's apex and its rim")
 # The label anchors at its top centre, under the crown's callout.
 DETAIL_LABEL_XY = (DETAIL_CENTER[0], DETAIL_CENTER[1] - _DETAIL_FENCE_R - 0.032)
-# The circle's letter on the profile: up-left of the front end, left of its
-# two length witness lines, as on MHA-CH-05. Up-right (r4) the diameter's
-# upper dimension line ran onto its foot.
+# Detail circle letter up-left of the front end, left of the length witnesses
+# and clear of the diameter's upper dimension line.
 DETAIL_LETTER_XY = (FRONT_END_X - 0.010, PROFILE_CENTER[1] + 0.012)
 
-# A short dimension's callout is far wider than the span it measures, so its
-# text stands OUTSIDE the witness pair. Callout text runs ~2.75 mm a character
-# at the template's dimension height (MHA-CH-05 r743-3 render).
+# Place short-dimension callouts outside the witness pair; template dimension
+# text averages ~2.75 mm per character.
 CALLOUT_CHAR_WIDTH = 0.00275
 CALLOUT_WITNESS_GAP = 0.003
 
@@ -318,15 +296,10 @@ DETAIL_KEEP = {
     ),
 }
 
-# Ra on the running face, the body both pivot-block bores run on. The symbol
-# is attached to that controlled cylindrical model FACE, resolved on the
-# referenced part, and its leader lands on the upper flank: a hit-tested
-# flank SILHOUETTE re-solved onto another face after insertion on both
-# flanks (r2 lower, swmaker000005; the .36-strap shaft's upper, #2106 r3,
-# swmaker00000f; same_entity=False), as on MHA-DT-27's shank. Left of the
-# body length's callout and right of the back pin hole. Note text height, as
-# on the other part sheets: at the template default the symbol printed about
-# twice the text height (#1015).
+# Ra on the running journal: attach to the controlled cylindrical model face
+# (a hit-tested flank silhouette can re-solve onto another face after insertion)
+# with the leader on the upper flank between the back pin hole and body-length
+# callout. Explicit char height avoids oversized template defaults (#1015).
 FINISH_CHAR_HEIGHT = 0.0025
 BEARING_FINISH_EDGE = (PROFILE_CENTER[0] - 0.055, SHAFT_UPPER_FLANK_Y)
 BEARING_FINISH_SYMBOL = (BEARING_FINISH_EDGE[0], SHAFT_UPPER_FLANK_Y + 0.013)
@@ -526,8 +499,8 @@ def build(adapter: Any) -> dict[str, str]:
     )
     set_dimension_callouts(adapter, profile_annotations, DIMENSION_CALLOUTS)
     set_dimension_callouts(adapter, detail_annotations, {"CapFrontSag": CROWN_CALLOUT})
-    # The overall length is the two crowns on the body: a reference. A plain
-    # "(189.4)": the plural helper's "(<MOD-DIAM>" printed "(Ø189.4)" (r3).
+    # Overall length (body plus both crowns) is reference; plain "(189.4)"
+    # because the diameter helper's "(<MOD-DIAM>" prefix inserts a Ø symbol.
     overall = [
         annotation
         for annotation in profile_annotations

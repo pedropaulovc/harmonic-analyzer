@@ -40,19 +40,16 @@ VIEW_LAYOUT = "standard"
 SUPPLIER_MARGINS = {"*Right": (0.020, 0.020, 0.060, 0.012)}
 DIAMETER_LANE = 0.014  # vertical diameter lines, out from the head / thread end
 LENGTH_LANE = 0.008  # horizontal length lines, out from the head's rim
-# The shoulder Ø's value and callout shelve right of its dimension line, at
-# the axis, clear of its short 7.9 mm span.  The (.375) shoulder length's
-# value shelves right of the shoulder step, over the thread: left of its
-# witnesses it stood over the head and its line ran across the (Ø.375) HEAD
-# dimension line (integration review, rule 14).
+# Shoulder Ø shelves right of its dimension line at the axis (clear of the
+# 7.9 mm span). Shoulder length shelves right of the step over the thread so
+# it stays clear of the (Ø.375) HEAD dimension line.
 SHELVES = {
     "SupplierShoulderDiameter": (False, "right"),
     "SupplierShoulderLength": (True, "right"),
 }
-# Note anchors are their text's top-left corner.  The thread note stands below
-# the head's rim, its left edge just past the shoulder step, so its leader
-# rises almost straight onto the thread's lower silhouette; the shelved
-# shoulder length keeps the lane above the thread (rule 14).
+# Note anchors are top-left. Thread note sits below the head rim just past the
+# shoulder step so its leader rises nearly straight to the thread silhouette,
+# leaving the lane above the thread for the shelved shoulder length.
 THREAD_NOTE_RIGHT = 0.003  # right of the shoulder step
 THREAD_NOTE_DROP = 0.008  # below the head rim
 THREAD_LANDING = 0.3  # of the thread length, from the shoulder

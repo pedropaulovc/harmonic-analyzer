@@ -92,40 +92,30 @@ SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
-# A Ø.400 x .32 hub at 4:1: the face view, the side view and the land's
-# two-row callout right of it share one row midway between the top border and
-# the title block; the isometric stands above-right of that callout.
+# Ø.400 x .32 hub at 4:1: face and side views share one row midway between the
+# top border and the title block; isometric sits lower right.
 SHEET_SCALE = (4.0, 1.0)
 VIEW_SCALE = (4, 1)
 FRONT_CENTER = (0.065, 0.175)  # face view: the land and bore circles
 RIGHT_CENTER = (0.160, 0.175)  # side view: the hub along its axis
-# Lower right, between the title block and the land's callout, which hangs
-# east of its dimension line above the side view (round 6: at y .205 the
-# pictorial sat under that block).
+# Lower right, between the title block and the land callout above the side view.
 ISO_CENTER = (0.360, 0.125)
 NOTES_XY = (0.020, 0.090)  # left of the title block, below the views
 _S = VIEW_SCALE[0] / VIEW_SCALE[1] / 1000.0
 HALF_DIA = LAND_DIA / 2.0 * _S  # 0.0203
 HALF_LEN = SUPPLY_LENGTH_MIN / 2.0 * _S  # 0.0163
 
-# Both diameters import on the face view, where every diameter line runs
-# through the centre: two would cross there. The bore keeps the face view, its
-# value and two rows up-right of the circles; the land is a donor there
-# (parked left, clear of the bore's leader) and moves onto the side view,
-# right of the hub, where its callout block (~115 mm wide at its route row)
-# clears both the hub and the isometric. Its text stands above the land's
-# upper extension line, so the dimension line runs up to the block instead of
-# through it (fan-out local repeat after round 5: between the arrows the
-# lower half of the line struck the '(' of the REF row). The supply length
-# hangs under the side view.
+# Bore stays on the face view (up-right of the circles); the land O.D. imports
+# there as a donor and moves right of the side view so diameter lines do not
+# cross. Placing the land text above its upper extension line keeps the
+# dimension line clear of the callout block (~115 mm wide); supply length sits
+# below the side view.
 FRONT_KEEP = {
     "SupplyBore": (FRONT_CENTER[0] + 0.040, FRONT_CENTER[1] + HALF_DIA + 0.022),
     "LandDia": (FRONT_CENTER[0] - 0.030, FRONT_CENTER[1] - HALF_DIA - 0.020),
 }
-# "SUPPLY .32 MIN" outruns the 32.5 mm hub: centred (r1) it sat on
-# both extension lines, so it stands right of the right one, the dimension
-# line carried out to it, below the land's lower extension line; its note
-# link hangs under it.
+# "SUPPLY .32 MIN" exceeds the 32.5 mm hub, so place it right of the right
+# extension line, below the land's lower extension line.
 RIGHT_KEEP = {
     "SupplyLength": (
         RIGHT_CENTER[0] + HALF_LEN + 0.028,
@@ -139,15 +129,10 @@ DIMENSION_CALLOUTS = {
     "SupplyLength": SUPPLY_LENGTH_CALLOUT,
 }
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame
-# (build_ch_rocker_hub: the hub axis is model Z through the origin, the
-# annulus extruded mid-plane, so the two end faces sit at z = -/+ half the
-# supply length). The end at -Z is the datum end the turned-part stations run
-# from; each ``span`` is a diameter's model-Z extent. The land prints its Ø
-# as a reference and the bond clearance that governs; the supply bore
-# the title block's DRILLED HOLES row; the supply length a single MIN limit.
-# The declarations print nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (hub axis is model Z through origin, mid-plane extrusion, -Z face
+# is the datum end). Land prints as REF with bond clearance, bore uses DRILLED
+# HOLES, supply length is a MIN limit; span is model-Z extent.
 _P = DRAWING_PRECISION_BY_NAME
 _HALF = SUPPLY_LENGTH_MIN / 2.0
 _NOTES = "ch_rocker_hub_notes"
@@ -324,8 +309,7 @@ def build(adapter: Any) -> dict[str, str]:
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=VIEW_SCALE)
     right = place_view(adapter, str(SOURCE), "*Right", *RIGHT_CENTER, scale=VIEW_SCALE)
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=VIEW_SCALE)
-    # The bore reads as its circle on the face view; hidden lines off
-    # everywhere (drawing-guidelines.md rule 9).
+    # Bore reads as its circle on the face view; hidden lines off everywhere.
     for view in (front, right, iso):
         set_hidden_lines_removed(adapter, view)
 
@@ -361,8 +345,7 @@ def build(adapter: Any) -> dict[str, str]:
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
     _assert_reference_brackets(adapter, annotations)
     set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS)
-    # The template centre-marks the face view's circles as the view is placed
-    # (draw_mg_wheel_drum: a second AutoInsertCenterMarks2 printed a duplicate).
+    # Template auto-places face-view centre marks; AutoInsertCenterMarks2 duplicates them.
     add_view_centerline(
         adapter,
         right,

@@ -97,9 +97,8 @@ TAPER_SILHOUETTE_PICK = (
     BIG_END_EDGE[0] + TAPER_PICK_X * SHEET_SCALE[0] / 1000.0,
     FRONT_CENTER[1] + _TAPER_PICK_R * SHEET_SCALE[0] / 1000.0,
 )
-# The fit callout's top-left corner: above the pin and just right of the
-# leader tip, so the leader leaves the start of the first line down-left,
-# outside the text block (round 2 had it run back through all four lines).
+# Top-left corner of the fit callout, above and right of the leader tip so
+# the leader exits down-left without crossing the text block.
 TAPER_NOTE_XY = (TAPER_SILHOUETTE_PICK[0] + 0.006, FRONT_CENTER[1] + 0.063)
 # The numbered notes: under the side view, left of the title block (x 0.218).
 NOTES_XY = (0.020, 0.120)
@@ -112,16 +111,10 @@ RING_HOLE_CENTER = (
 # A point on the conical face, clear of the cross-hole, for the axis.
 AXIS_FACE_PICK = (FRONT_CENTER[0] + 0.020, FRONT_CENTER[1] + 0.002)
 
-# The .15 station's text cannot fit between its extension lines, 7.62 mm
-# apart at 2:1 (its test still budgets the 9.05 mm the template's "3.70"
-# measured). Put the text outboard right, clear of the outside arrow's
-# 6.35-mm tail and left of the taper-note leader.
-# Below the hole: its Ø callout, its widest row (the keeper-ring row) wholly
-# right of the hole so the leader leaves the shoulder's left end and climbs to
-# the hole without striking a letter, and its top row clear of the pin's
-# lower outline (machinist review of b8fab08f4e: the leader crossed the
-# row's F).  The bought pin's length and ends are reference (note 1), so
-# nothing else is dimensioned.
+# RingHoleX (.15) sits outboard right (clear of outside arrows and the taper
+# leader) since 7.62 mm at 2:1 is too narrow for the text. RingHoleDia sits
+# below and wholly right of the hole so its leader climbs clear of the text
+# and silhouette. Bought pin length and ends are reference only (note 1).
 FRONT_KEEP = {
     "RingHoleX": (
         RING_HOLE_CENTER[0] + 0.014,

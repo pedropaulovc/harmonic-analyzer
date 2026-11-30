@@ -208,17 +208,13 @@ DETAIL_POSITION_TOL_M = 1e-4
 NOTE_CENTRING_TOL_M = 0.001
 NOTE_CENTRING_PASSES = 2
 
-# At 1:4 an end is under two millimetres wide on the sheet, so each end's
-# notch prints in a 4:1 detail (Main ruling 2026-09-27). Each is a cropped
-# *Front model view, dimensioned while uncropped and cropped after: r743-6
-# (d92938949, leaf 20260927T020523Z-1-e3f9f1f7) showed a native detail of the
-# front view refusing the targeted import (available=[]). The same pattern serves
-# current MHA-DT-VN-61 / MHA-DT-22 / MHA-DT-24 (pc-r15 detail, d6b8ed93f). A crop
-# drops any dimension whose reference lies outside it, so every printed
-# edge's ends stay inside the circle (test_cropped_views_frame_their_ends...).
-# The foot's views run along the bottom of the sheet, the top end's along the
-# top: DETAIL A and the foot isometric; DETAIL B, its right side and the top
-# isometric.
+# At 1:4 each end is under 2 mm wide on the sheet, so each notch prints in a
+# 4:1 detail (Main ruling 2026-09-27). Each detail is a *Front model view
+# dimensioned while uncropped and cropped afterward (native detail views
+# refuse targeted dimension import; cropping drops dimensions whose
+# references fall outside the circle). Foot views sit along the bottom
+# (DETAIL A, foot isometric); top views along the top (DETAIL B, VIEW C,
+# top isometric).
 DETAIL_A = CroppedView(
     "A",
     "DETAIL A",
@@ -228,14 +224,11 @@ DETAIL_A = CroppedView(
     7.5,
     (0.150, 0.100),
     letter="A",
-    # East of centre: the width row's right witness runs down past the
-    # circle, and a centred label stood in its path (r1, 64ebba372).
+    # Shifted east so the centered label clears BottomNotchWidth's right witness.
     label_dx=0.016,
 )
-# DETAIL B and its right side frame the top end down to the .55 notch roof
-# (#1038 option 2 deepened it from 1/2); the bar's top edge stays where it
-# printed on the sheet before, and the label stays clear of DETAIL A's
-# four-line depth stack.
+# DETAIL B and VIEW C frame the top end down to the .55 notch roof (#1038
+# option 2), keeping the label clear of DETAIL A's depth callout stack.
 DETAIL_B = CroppedView(
     "B",
     "DETAIL B",
@@ -246,12 +239,9 @@ DETAIL_B = CroppedView(
     (0.150, 0.196),
     letter="B",
 )
-# DETAIL B's right side, on its row at its scale: the reamed pin hole,
-# located from the back end of the bar's top edge, and that edge's length --
-# the square stock. Machinist round 1 (#1293): the hole was a note. A view of
-# a detail is not a projected principal view, so it is VIEW C, named by a
-# viewing arrow on DETAIL B (rule 9; fan-out screen 2026-11-07 named the
-# prose title "RIGHT SIDE OF DETAIL B").
+# Right side of DETAIL B at 4:1 (VIEW C, named by a viewing arrow on DETAIL B,
+# #1293): shows the reamed pin hole located from the top edge and back face,
+# plus the square stock section.
 VIEW_C_LETTER = "C"
 TOP_SIDE = CroppedView(
     "B right side",
@@ -262,8 +252,7 @@ TOP_SIDE = CroppedView(
     8.5,
     (0.255, DETAIL_B.centre[1]),
 )
-# The pictorials: each end at 3:1 (machinist round 1, #1293: the full bar at
-# 1:8 was an unreadable sliver). The finalizer shades every *Isometric.
+# End pictorials at 3:1 (#1293); finalize_drawing shades every *Isometric.
 TOP_ISO = CroppedView(
     "top isometric",
     "ISOMETRIC, TOP END",
@@ -284,31 +273,24 @@ FOOT_ISO = CroppedView(
 )
 CROPPED_VIEWS = (DETAIL_A, DETAIL_B, TOP_SIDE, TOP_ISO, FOOT_ISO)
 
-# A callout's text stands this far outside DETAIL A's fence; a ledge row this
-# far outside the bar's end.
+# Text gap outside DETAIL A's crop fence; row gap outside each bar end.
 DETAIL_A_FENCE_TEXT_GAP = 0.020
 DETAIL_ROW_GAP = 0.012
 # DETAIL A's width row hangs under its ledge row.
 DETAIL_A_WIDTH_ROW_GAP = 0.032
-# A width's text block (value, its one-sided band stack, two callout lines)
-# prints ~50 mm wide, far wider than a mouth at 4:1 (the top's 12.6 mm, the
-# foot's 10.6 mm since #3114): centred on the mouth it
-# straddled both extension lines, and in DETAIL A the Ra leader ran through it
-# (r743-6b, 64fedd3cc). So each width's text stands west of the bar, its centre
-# this far out from the bar's edge, clear of the bar and its own witnesses, and
-# the dimension line runs out to it.
+# Width callout blocks (~50 mm wide) exceed the 4:1 notch mouths (12.6 mm top,
+# 10.6 mm foot, #3114), so each width text sits west of the bar, clear of
+# witnesses and DETAIL A's Ra leader.
 WIDTH_TEXT_OFFSET = 0.030
-# A depth's ROOTS callout (~40 mm) rides one line over its value; the top
-# notch's depth stands this far east of the bar so the callout clears it and
-# VIEW C's arrow and letter fit between the bar and its dimension line.
+# Top-notch depth sits east of the bar so its ROOTS callout clears the bar
+# and leaves room for VIEW C's arrow between bar and dimension line.
 DETAIL_B_DEPTH_TEXT_GAP = 0.028
-# The foot depth's text stands this far over the notch floor, outside its
-# 9.5 mm span: inside it, the ROOTS line sat on the floor's witness (r1).
+# Foot-notch depth text sits above the notch floor, outside its 9.5 mm span,
+# so the ROOTS line clears the floor witness.
 DETAIL_A_DEPTH_TEXT_RISE = 0.008
-# Text set outside a vertical span hangs WEST of its dimension line, right
-# end on it (r2: the ~40 mm ROOTS block centred 20 mm west of the x asked for
-# and printed over the front view's bar). So the foot depth's line stands
-# just west of the fence and the block hangs from it.
+# SolidWorks places text outside a vertical span to the west of its dimension
+# line, so the foot depth line sits just west of the fence to keep text clear
+# of the front view.
 DETAIL_A_DEPTH_LINE_GAP = 0.002
 _DETAIL_A_FENCE_X = DETAIL_A.centre[0] - DETAIL_A.radius_mm * DETAIL_A.mm
 _DETAIL_A_TEXT_X = _DETAIL_A_FENCE_X - DETAIL_A_FENCE_TEXT_GAP
@@ -331,10 +313,8 @@ DETAIL_A_KEEP = {
         _DETAIL_A_WIDTH_ROW_Y,
     ),
 }
-# The ledge's text stands wholly east of the bar's right-face witness (r6,
-# c8fafeb80: centred 10 mm out, that witness struck the leading '1' of 1.60):
-# the value's half-width plus a 2 mm gap. The value and its band print as
-# ten characters (.XXX, a space, the ± band).
+# Ledge text sits east of the bar's right-face witness by half its 10-char
+# width (value + ± band) plus 2 mm gap.
 LEDGE_TEXT_CHARS = 10
 _DETAIL_B_TEXT_X = (
     DETAIL_B.sheet_xy(BAR_WIDTH, 0.0)[0]
@@ -382,20 +362,13 @@ TOP_SIDE_KEEP = {
         TOP_SIDE.sheet_xy(0.0, BAR_LENGTH - TOP_PIN_DROP, 0.0)[1] - 0.017,
     ),
 }
-# Callouts that stack over their value; the rest hang under it. SOLIDWORKS
-# drops a multi-line callout above a value from the print (r1: the two-line
-# TopNotchWidth callout never reached the PDF), so these are one line each.
+# Single-line callouts placed above their value (SolidWorks omits multi-line
+# above-callouts from PDF output).
 CALLOUTS_ABOVE = frozenset({"BottomNotchHeight", "BarSection", "TopPinX"})
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, beside the constants of the
-# code that prints it, in the part frame (CroppedView: bar width along X from
-# the origin corner, length along Y from the foot end, depth along Z from the
-# back face; the top notch at +Y, its pin hole along X through both cheeks).
-# A band is the dimension's own native band, else the title block's row for
-# the places the sheet prints (DRAWING_PRECISION_BY_NAME); the 1/4 square's
-# two sides print once, as the reference stock section, and carry the
-# stock's +0/-.002 band. The declarations print nothing.
+# Feature-export declarations in model frame (+X width from origin corner,
+# +Y length from foot end, +Z depth from back face; top notch at +Y with pin
+# hole along X). Stock section prints once as reference (+0/-.002 both sides).
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_ch_amplitude_bar"
 _SPEC = "ch_amplitude_bar_spec"
@@ -632,12 +605,9 @@ requirement(
         "depth": _P["BottomNotchHeight"],
     },
 )
-# The reamed press hole across the top notch, through both cheeks
-# (TOP_SIDE_KEEP): the .0775 reamer's size, no band, and REAM THRU / SEE NOTE
-# 1 callout (owner ruling 2026-11-24, fit audit question 3), its offset from
-# the back face (.XXX, HOLE WALL MIN) and its drop from the top end. "dia" is
-# the spec's ANALYSIS band (what the reamer is modelled to cut), not a
-# printed limit.
+# Reamed press hole across the top notch cheeks (.0775 reamer, REAM THRU /
+# SEE NOTE 1 per owner ruling 2026-11-24, fit audit Q3), located from back
+# face (.XXX) and top end. "dia" is the modeled analysis band, not printed.
 _HOLE_SOURCES = ((_NOTES, "DIMENSION_CALLOUTS"), (_SELF, "TOP_SIDE_KEEP"))
 requirement(
     "top_pin_hole",
@@ -681,10 +651,8 @@ requirement(
     },
 )
 
-# VIEW C's viewing arrow on DETAIL B: level, looking -X onto the bar's right
-# face (the *Right view's direction), its tip just off the face between the
-# notch floor's witness and the depth's text, its letter at the tail
-# (draw_fr_top_frame._add_view_arrow, mirrored: the letter stands east).
+# VIEW C viewing arrow on DETAIL B: horizontal looking -X onto the bar's right
+# face, tip between notch-floor witness and depth text, letter at the east tail.
 VIEW_LETTER_HEIGHT = 0.005
 VIEW_ARROW_TIP_GAP = 0.0035
 VIEW_ARROW_LENGTH = 0.010
@@ -701,28 +669,21 @@ VIEW_C_ARROW = (
 # label, right of the front view's foot, left of the title block (upper-left).
 NOTES_XY = (0.075, 0.046)
 
-# The foot notch floor's Ra (Main ruling B, 2026-09-27). The symbol is ~17 mm
-# wide at the fleet's 2.5 mm height, wider than the 10.6 mm mouth, so it
-# stands under the right cheek, inside the fence, and its bent leader climbs
-# through the mouth to the floor. With the width row hanging under the mouth,
-# a leader out of it must cross a witness or the dimension line; it crosses
-# only the right witness, between the bar's end and the row (an extension
-# line may be crossed; a dimension line should not be). The leader lands
-# 0.5 mm west of the floor's middle: from the east half of the .104 floor
-# (#3114) it left the mouth within 0.5 mm of the right cheek's corner.
+# Foot notch floor Ra (Main ruling B, 2026-09-27). The ~17 mm symbol exceeds
+# the 10.6 mm mouth (#3114), so it sits under the right cheek inside the fence
+# with a bent leader crossing only the right witness to land 0.5 mm west of
+# floor center.
 FLOOR_FINISH_ATTACH = DETAIL_A.sheet_xy(BAR_WIDTH / 2.0 - 0.5, BOTTOM_NOTCH_HEIGHT)
 FLOOR_FINISH_SYMBOL = (
     DETAIL_A.sheet_xy(BAR_WIDTH / 2.0, 0.0)[0] + 0.0163,
     DETAIL_A.sheet_xy(0.0, 0.0)[1] - 0.017,
 )
 FINISH_CHAR_HEIGHT = 0.0025
-# The bent leader's shoulder runs this far from the symbol's vertex toward the
-# attach point before it turns (measured on the pivot-shaft sheet, r743-5).
+# Bent-leader shoulder length from symbol vertex to turn point (m).
 FINISH_SHOULDER = 0.0063
 
 
-# The cropped-view helpers below are copied from draw_pinion_spring's pc-r15
-# kink detail (d6b8ed93f); a shared crop module is #1036, after the release.
+# Cropped-view helpers shared pattern (tracked for extraction in #1036).
 
 
 def _activate_view(adapter: Any, view: Any, *, label: str) -> str:
@@ -1128,23 +1089,17 @@ def build(adapter: Any) -> dict[str, str]:
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
-    # The pin hole is small enough that the default curve resolution drew it
-    # as a polygon in every view (machinist review of main 31cea0b73).
+    # Increase curve quality so the small pin hole renders round, not polygonal.
     set_precise_curve_quality(adapter, label="amplitude-bar")
 
     # The front view goes on first: the first view is the title block's
     # property view.
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=(1, 4))
 
-    # The cropped views are placed and dimensioned before the front view's
-    # import, one at a time, each while it is uncropped, then cropped. The
-    # profile owns every notch dimension, so a targeted import of it delivers
-    # the whole set; a dimension already on the sheet is never imported again,
-    # while a deleted one is. Detail A keeps the foot's three and deletes the
-    # rest, detail B takes the top's three back, the right side takes the pin
-    # hole's sketch, and the front view's import then brings only the length
-    # (r743-6: front first, its deletions and a native detail left detail A
-    # nothing). The isometrics carry no dimensions.
+    # Place, dimension, and crop detail views before importing front-view
+    # dimensions. SolidWorks will not re-import a dimension already on the
+    # sheet (only deleted ones re-import), so each detail keeps its own notch
+    # dimensions and leaves only BarLength for the front view.
     annotations: list[Any] = []
     views = {}
     keeps = {

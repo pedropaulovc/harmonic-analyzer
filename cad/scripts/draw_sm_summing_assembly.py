@@ -108,14 +108,9 @@ if SPEC.layout is not DrawingLayout.LANDSCAPE:
 SHEET_LAYOUTS = {name: DrawingLayout.LANDSCAPE for name in SHEET_NAMES}
 ASSEMBLED_SCALE = (1.0, 5.0)
 EXPLODED_SCALE = (1.0, 4.0)
-# The finished isometric is centred over the usable field above the title
-# block at the largest standard scale whose native outline fits it with
-# FINISHED_CLEARANCE all round (machinist review of farm runs
-# 20261117T143446475Z-fdea6028 and 20261117T150253462Z-123d40fd: at 1:5 it
-# sat small in an empty sheet; at 1:3 left of the title block it was bunched
-# against one edge). Its native outline, 113.7 x 206.2 mm at 1:3 (run
-# 20261117T150253462Z-123d40fd's layout report), overfills the 200.7 mm
-# field at 1:3; at 1:4 it is 85.3 x 154.7.
+# Finished isometric sits centered above the title block at 1:4 (~85.3 x 154.7 mm),
+# the largest standard scale that fits the 200.7 mm field height with
+# FINISHED_CLEARANCE (1:3 overflows at 206.2 mm).
 FINISHED_SCALE = (1.0, 4.0)
 FINISHED_CLEARANCE = 0.010
 SHEET_SCALES = dict(zip(SHEET_NAMES, (ASSEMBLED_SCALE, EXPLODED_SCALE, FINISHED_SCALE)))
@@ -138,40 +133,25 @@ TITLE_BLOCK = (
 )
 
 # --- Sheet 1 ------------------------------------------------------------------
-# Front and right at 1:5 across the upper left, the 1:1 knife-edge detail to
-# their right, the notes under the front view. All three stand 6 mm lower
-# than before the setting table's fifth row (the lever level, #3124), so the
-# table keeps SETTING_TABLE_VIEW_GAP over them (at 4 mm the 5.5 mm row left
-# 3.0 mm: farm leaf 20261120T000055Z).
+# Front and right at 1:5 across the upper left, 1:1 knife-edge detail on the
+# right, notes below front. Positioned 6 mm lower for the 5-row setting table
+# (#3124) to preserve SETTING_TABLE_VIEW_GAP.
 FRONT_CENTER = (0.068, 0.162)
 RIGHT_CENTER = (0.185, 0.162)
-# The screw height's dimension line stands this far outboard of the knife
-# contact, on the side away from the gooseneck.
+# Screw-height dimension line offset outboard of the knife contact, away from gooseneck.
 COUNTER_TEXT_OFFSET = 0.030
-# DETAIL A's dowel proud (owner decision 2026-11-19, #3124 item 3).  Its
-# dimension line stands DOWEL_PROUD_LINE_OFFSET right of the front mount's
-# dowel axis, 2.9 mm clear of the mount's +X face (5.08 right of the axis).
-# Its 7.1 mm span cannot hold the value and its three callout rows, which
-# printed across both extension lines and the dimension line in farm run
-# 20261119T202848942Z (machinist review, rule 14), so the text parks on a
-# leader right of the line (offset_dimension_text, draw_fr_top_frame's
-# HANGER_PIN_DEPTH_OFFSET_XY form): rows centred on the offset x, the value
-# 2.78 mm over the offset y and the rows 5.56 mm apart under it; the widest
-# row ("CROSSBAR UNDERSIDE", ~45 mm) starts 6 mm right of the line, about
-# 2.5 mm past the end of either extension line: at 3 mm its 'C' touched the
-# lower (dowel-end) extension line (machinist review, farm run
-# 20261119T233258920Z).
+# DETAIL A dowel proud (owner decision 2026-11-19, #3124 item 3): dimension line
+# sits 8 mm right of the front mount's dowel axis (2.9 mm clear of the +X face).
+# Because the 7.1 mm span cannot hold the value plus 3 callout rows, OffsetText
+# places the block on a leader 6 mm right of the line (~2.5 mm clear of extension
+# line ends for the ~45 mm "CROSSBAR UNDERSIDE" row).
 DOWEL_PROUD_LINE_OFFSET = 0.008
 DOWEL_PROUD_TEXT_DX = 0.0285
 DOWEL_PROUD_TEXT_DY = 0.006
-# The proud's free end sits inside the mount's round hole, so a plain view
-# can only draw it hidden (machinist review of the same run, rule 9: never
-# dimension to a hidden line).  A broken-out window over the dowel's proud
-# length, inside the mount's +X face and below its top seat, cuts the front
-# mount to its mid-plane, the dowel's axis, so the free end prints as a
-# visible edge.  The window's depth is measured from the view's nearest
-# face, the lever's front trunnion end (HEX_DEPTH / 2 in front of the
-# mount's mid-plane; nothing else in the assembly stands further +Z).
+# The dowel's free end sits inside the mount's hole, so a broken-out section
+# cuts the front mount to its mid-plane (dowel axis) to expose a visible edge
+# for dimensioning. Depth is measured from the nearest view face, the lever's
+# front trunnion end (HEX_DEPTH / 2 ahead of the mount mid-plane).
 DOWEL_PROUD_WINDOW_HALF_WIDTH_MM = 3.0
 DOWEL_PROUD_WINDOW_TOP_INSET_MM = 1.2
 DOWEL_PROUD_WINDOW_BOTTOM_OVERRUN_MM = 1.5
@@ -195,21 +175,14 @@ DETAIL_LABEL_GAP = 0.005
 DETAIL_LABEL_INSET = 0.040
 CROP_NO_ERROR = 1  # swCropViewErrors_e.swCropViewErrors_NoError
 DETAIL_POSITION_TOL_M = 1e-4
-# DETAIL A's boundary on the 1:5 front view: black like the outlines, its
-# letter centred under the circle in the open sheet below the lever, so no
-# line (the circle, the knife-mount bolt) strikes it (farm r1: lettered at
-# the upper right, the circle and the bolt ran through it). A note's
-# position is its text's upper-left corner.
+# DETAIL A boundary on the 1:5 front view: black outline with letter centered
+# below the circle in open space (note position is upper-left corner).
 DETAIL_BOUNDARY_COLOR = 0  # COLORREF black
 DETAIL_LETTER_GAP = 0.002
 DETAIL_LETTER_HALF_WIDTH = 0.0013
-# The setting table (rule 22: settings and acceptances no visible model
-# dimension carries) runs along the top border, above every view on the sheet.
-# Its TABLE's top sits SETTING_TABLE_TOP_INSET under the inner border and its
-# title rides _general_table.TABLE_TITLE_DROP over it: the rows' bottom read
-# 228.55 mm, 0.55 mm over the 4 mm guard on DETAIL A (run
-# 20261117T155408788Z), so a grown title drop raises the title instead (its
-# top 3.2 mm under the border at the 7.79 mm drop; title extent 4.8 mm tall).
+# Setting table runs along the top border above all views, anchored
+# SETTING_TABLE_TOP_INSET below the inner border with its title raised by
+# _general_table.TABLE_TITLE_DROP so the table bottom clears DETAIL A by >= 4 mm.
 SETTING_TABLE_INSET = 0.004
 SETTING_TABLE_TOP_INSET = 0.010525
 SETTING_TABLE_VIEW_GAP = 0.004
@@ -277,13 +250,9 @@ BOM_IDENTITY_ALIASES = {number: stem for stem, number in BOM_PART_NUMBERS.items(
 BOM_NORMALIZED_ALIASES = {
     alias.casefold(): stem for alias, stem in BOM_IDENTITY_ALIASES.items()
 }
-# One balloon per BOM row, each on its own family's visible edge: every family
-# is separated from its neighbours in the explode. The eyebolt's walked
-# anchor was its shank's cut end, beside the since-retired jam nut's leader
-# (machinist review on main and #1945); it is pinned to the open eye
-# instead: the eye tip's dome-root circle, on its +Z side, which faces the
-# +X+Y+Z isometric viewer (the eyebolt is placed unrotated, so part and
-# machine axes agree).
+# One balloon per BOM row on a visible edge of its family. Pin the eyebolt
+# balloon to the +Z dome-root circle of the open eye (facing the +X+Y+Z iso
+# viewer; eyebolt is unrotated) instead of the shank cut end (#1945).
 EYEBOLT_BALLOON_POINT_MM = (
     ANCHOR_9490T1.eye_open_tip_mm[0],
     ANCHOR_9490T1.eye_open_tip_mm[1],

@@ -180,46 +180,33 @@ if round(_OVERHANG_AT_CUT / 25.4, _OVERHANG_PLACES) != round(
     raise AssertionError(
         "section A-A sits too far above the plate to read its overhang"
     )
-# The cutting line overruns that silhouette so each arrow's letter (5.5 mm
-# wide, 15-20 mm under the line on the 20261014T002650255Z sheet) stands
-# clear of the slanted strap edge below it: about 1.3 mm on the +x side,
-# and on the -x side 1.3 mm from the strap edge and 1.3 mm from the
-# StrapTaperDx extension line beyond it (the 6.38 strap of #748 tapers more
-# steeply, so 3.5 would put that letter on the extension line).
+# Cutting-line overrun clears both arrow letters (5.5 mm wide) from the
+# slanted strap edge (~1.3 mm each side) and from StrapTaperDx's extension
+# line on -x (the 6.38 strap of #748 tapers more steeply, so 3.5 would collide).
 SECTION_LINE_OVERRUN = 3.2
 SECTION_LINE_MODEL_MM = (
     (_SECTION_X[1] + SECTION_LINE_OVERRUN, SECTION_Y, 0.0),
     (_SECTION_X[0] - SECTION_LINE_OVERRUN, SECTION_Y, 0.0),
 )
 
-# Sheet layout (meters).  The tall front view hugs the left margin (its
-# stacked top dimensions under the border, its bottom pair over its label);
-# the screw-hole callout sits right of its top, in the gap before section
-# A-A; the section stands right of the callout with its width rows and native
-# caption stacked below it and the slot width's text block parked right of
-# it, the notes under the caption clear of the title block; the isometric to
-# the right.
+# Sheet layout (metres): front view on the left, screw-hole callout in the
+# gap to its right, section A-A centred with width rows and caption below,
+# slot-width block to its right, notes below the caption, isometric on right.
 FRONT_CENTER = (0.075, 0.150)
 SECTION_CENTER = (0.230, 0.195)
-# The 1:1 iso is about 42 wide x 158 tall on the sheet (twice the 1:2 view's
-# 21 x 76 on the 20261014T010321468Z sheet): centred at y 0.166 it spans
-# y 0.087..0.245, under the top border (0.267) and above its note; its left
-# edge (x 0.341) stands ~17 mm right of the slot width's text block (x ~0.324).
+# 1:1 isometric (~42 x 158 mm) sits between the top border and its note,
+# ~17 mm right of the slot width's text block.
 ISO_CENTER = (0.362, 0.166)
-# The note's top-left: its line (~2.5 mm a character) centres under the iso
-# and stands 12 mm above the title block's top edge (y 0.065 for x >= 0.216).
+# Note top-left centred under the iso (~2.5 mm/char), 12 mm above title block.
 ISO_NOTE_XY = (ISO_CENTER[0] - len(ISOMETRIC_VIEW_NOTE) * 0.0025 / 2.0, 0.080)
 NOTES_XY = (0.110, 0.094)
-# Text centre: the leader leaves the hole's rim on the sheet-right side and
-# drops gently right, crossing only the strap's tapered edge and the
-# StrapTaperDx extension line beside it -- no dimension line lies there.
+# Text centre: leader exits the hole's right rim and drops right across only
+# the tapered strap edge and StrapTaperDx's extension line.
 CALLOUT_XY = (0.137, 0.215)
-# The native Hole Wizard Ø variable of the #8 close clearance callout.
+# Native Hole Wizard Ø variable of the #8 close clearance callout.
 SCREW_HOLE_CALLOUT_PRECISION = {"hw-diam": 3}
-# The callout reads size, then process, then extent (drawing-guidelines.md
-# rules 12 and 26): DRILL follows the native diameter variable instead of
-# leading the callout as a prefix (fan-out screen 20261107T081227004Z:
-# "DRILL Ø .180 THRU ALL"; draw_dt_arbor_pedestal's hold-down recipe).
+# Callout reads size, process, extent (rules 12 and 26): DRILL follows the
+# native diameter variable rather than prefixing it.
 SCREW_HOLE_PROCESS = "DRILL"
 _SCREW_HOLE_DIAMETER = "<hw-diam>"
 # swDimensionTextParts_e: each definition part and the part SetText writes.
@@ -227,7 +214,7 @@ _DEFINITION_TO_WRITABLE = {5: 1, 6: 2, 7: 3, 8: 4}
 
 
 def _fx(model_x_mm: float) -> float:
-    # *Back looks along +z at the strap front: model +x prints to the LEFT.
+    # *Back looks along +z at the strap front: model +x prints to the left.
     return FRONT_CENTER[0] - (model_x_mm - _CX) * _FRONT_M_PER_MM
 
 
@@ -237,7 +224,7 @@ def _fy(model_y_mm: float) -> float:
 
 def _ax(model_x_mm: float) -> float:
     # Section A-A looks down (-y) with the strap back face up: model +x prints
-    # to the LEFT, as in the front view above it.
+    # to the left, matching the front view above.
     return SECTION_CENTER[0] - (model_x_mm - _SX) * _SECTION_M_PER_MM
 
 
@@ -260,18 +247,9 @@ FRONT_KEEP = {
     "ScrewY": (_fx(_X[1]) - 0.008, _fy(SCREW_HOLE_XY[1] / 2.0)),
     "UpperPlateDrop": (_fx(_X[1]) - 0.018, _fy(_UPPER_TOP_Y / 2.0)),
     "StrapRise": (_fx(_X[1]) - 0.030, _fy(_CY)),
-    # The 1.5 span holds no text, so SolidWorks shelves the two-row block
-    # just left of the dimension line, centred on the keep's height
-    # (20261014T024823419Z: keep 4 under the foot put the block at
-    # y 0.0554..0.0661, x 0.0232..0.0507, its "(1.5)" struck by the StrapRise
-    # foot extension line at y 0.065 and the 170.0 arrowhead).  Keep 9 under
-    # the foot dropped the ~10.7 mm two-row block to about y 0.050..0.061:
-    # its top ~4 mm under that extension line and the 170.0 arrowhead.  The
-    # third row (SEE NOTE 1, ~5 mm) moves the keep 2.7 mm lower so that top
-    # stays put, the shelf now ~5 mm under the StrapBotWidth row (y 0.0522),
-    # whose line starts at x 0.058, ~7 mm right of the block.  The line stays
-    # 12 mm left of the plate edge; its downward tail to the shelf crosses no
-    # other line.
+    # SolidWorks shelves the 3-row block left of the 1.5 mm dimension line;
+    # dropping 11.7 mm below the foot keeps its top clear of StrapRise's
+    # extension/arrowhead and its right side clear of StrapBotWidth.
     "PlateThick": (_fx(_X[1]) - 0.012, _fy(STRAP_BOT_Y) - 0.0117),
     "StrapBotWidth": (_fx(0.0), _fy(STRAP_BOT_Y) - 0.010),
     "StrapTaperDx": (
@@ -279,36 +257,21 @@ FRONT_KEEP = {
         _fy(STRAP_BOT_Y) - 0.020,
     ),
 }
-# Section A-A: the U's widths stacked under its plate front, rows 9 mm apart
-# (drawing-guidelines.md rule 14): the slot nearest,
-# the arm next (its value left of the U), the plate width outermost with its
-# value centred between the plate's extension lines, which no other line
-# reaches -- the slot's extension lines stop at the slot row, the arm's at
-# the arm row.  The plate edges' extension lines run past the inner rows
-# OUTSIDE their spans, so no extension line crosses a dimension line.  The
-# slot width's 10 mm span cannot hold its REF value and fit callout, so
-# its text is offset onto a leader, right of the section beyond every
-# extension line (SLOT_WIDTH_TEXT_XY).  On the left, the slot depth and,
-# outside it, the plate reach, both from the plate's free end: shortest
-# nearest, so the slot bottom's extension line stops short of the reach's
-# dimension line.  The
-# strap stock thickness right of the strap end; the corner radius's text
-# up-right of the -x corner it is attached to, so its leader leaves the arc
-# outward through the arm and crosses no other ink.
+# Section A-A: widths stack 9 mm apart under the plate front (slot, arm, then
+# plate width outermost so extension lines never cross dimension lines, rule 14).
+# Slot width's callout is offset right (SLOT_WIDTH_TEXT_XY). Slot depth and
+# plate reach stack left (shortest nearest); strap stock thickness sits right;
+# corner radius sits up-right of the -x corner so its leader clears all ink.
 _PLATE_FRONT_SHEET_Y = _az(PLATE_FRONT_Z)
-# Dimension-line rows below the plate front.  A single-line value prints
-# with its centre 2.7 mm above its line (native sheet run
-# 20261013T234201871Z: 2.5 and 10.0 each read 2.7-2.8 mm above).
+# Dimension-line rows below plate front; single-line text centres ~2.7 mm above.
 SECTION_ROW_Y = {
     "SlotWidth": _PLATE_FRONT_SHEET_Y - 0.0065,
     "ArmWidth": _PLATE_FRONT_SHEET_Y - 0.0155,
     "PlateWidth": _PLATE_FRONT_SHEET_Y - 0.0245,
 }
 _VALUE_ABOVE_LINE = 0.0027
-# The slot width's position fixes its dimension line before its text is
-# offset; its banded value stacks two rows, so its centre stands about 5 mm
-# above its line (the 20261013T234201871Z block centre stood 10.5 mm above
-# with two callout rows under the value).
+# Slot width's position fixes its dimension line before text offset; a two-row
+# stacked value centres ~5 mm above its line.
 _BANDED_VALUE_ABOVE_LINE = 0.005
 # The overhang (rule 10: the upper plate's bond station across the strap),
 # from the strap's cut corner to the plate's +x back corner: its row 6 mm
@@ -335,30 +298,19 @@ SECTION_KEEP = {
     ),
     "PlateOverhang": OVERHANG_TEXT_XY,
     "StrapThick": (_ax(_SECTION_X[0]) + 0.008, _az((STRAP_Z[0] + STRAP_Z[1]) / 2.0)),
-    # "2X R.08 MAX" (~30 mm) is wider than the 24.5 mm EACH SLOT row that set
-    # the block's width on the 20261024T091056564Z sheet, so the centre moves
-    # 4 mm right of the bare radius's and the left end keeps ~4 mm off the
-    # plate's -x edge.
+    # Shift centre 4 mm right for "2X R.08 MAX" (~30 mm) to keep ~4 mm off -x edge.
     "SlotCornerR": (_ax(-_HALF_PLATE) + 0.019, _az(SLOT_BOTTOM_Z) + 0.012),
 }
-# The slot width's offset text block (REF value and two callout rows -- the
-# clearance on its mate, then the mate and SEE NOTE 2 -- kept at the 75 x
-# 16 mm the old 27-character fit row set, ~2.76 mm a character as the
-# 17-character rows measured 47 mm on run 20261113T084036645Z's sheet; the
-# longest row now 24 characters; positioned by its centre): its left end
-# 4 mm right of the section's rightmost ink (the strap end), centred just
-# below the slot row so the leader runs nearly level to the dimension line,
-# crossing only the plate's -x extension line.
+# Slot-width offset text block (~75 x 16 mm, REF value + 2 fit rows): left
+# edge sits 4 mm right of the strap end, centred just below the slot row so
+# the leader runs nearly level, crossing only the plate's -x extension line.
 _SLOT_TEXT_HALF_WIDTH = 0.0375
 SLOT_WIDTH_TEXT_XY = (
     _ax(_SECTION_X[0]) + 0.004 + _SLOT_TEXT_HALF_WIDTH,
     SECTION_ROW_Y["SlotWidth"] - 0.004,
 )
-# The strap stock's offset text block ("(.125)" over 1/8 CF FLAT, about
-# 30 x 8 mm, positioned by its centre): its two rows cannot sit in the 6 mm
-# span, so the block stands level with the strap, its left end 4 mm right of
-# the dimension line (8 mm right of the strap end), and the leader runs level
-# to that line, crossing nothing.
+# Strap stock offset block ("(.125)" over 1/8 CF FLAT, ~30 x 8 mm): sits
+# level with the strap, 4 mm right of the dimension line, crossing nothing.
 _STRAP_THICK_TEXT_HALF_WIDTH = 0.015
 STRAP_THICK_TEXT_XY = (
     SECTION_KEEP["StrapThick"][0] + 0.004 + _STRAP_THICK_TEXT_HALF_WIDTH,
@@ -966,10 +918,8 @@ def build(adapter: Any) -> dict[str, str]:
         adapter, section, SECTION_CAPTION_XY, label="hanger section A-A"
     )
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=ISO_SCALE)
-    # The iso too: a new view already reads Shaded With Edges, so
-    # finalize_drawing's SetDisplayMode4 is a no-op that leaves the view at
-    # draft quality (farm c0b95549c readback).  From HLR the shading call
-    # really changes the mode and takes precision.
+    # Toggle iso through HLR first: a new view already reads Shaded With Edges,
+    # making finalize_drawing's SetDisplayMode4 a no-op that leaves draft quality.
     set_hidden_lines_removed(adapter, iso)
 
     annotations = [
@@ -988,9 +938,8 @@ def build(adapter: Any) -> dict[str, str]:
             dimensions_by_feature=DRAWING_DIMENSIONS,
         ),
     ]
-    # Offset the slot width's and the strap stock's text while each is still
-    # the bare value: its dimension line stays put, and the callout rows added
-    # next grow the parked block, not the span between its extension lines.
+    # Offset slot-width and strap-stock text while each is still a bare value
+    # so the dimension line stays put and callout rows grow the offset block.
     offset_dimension_text(
         adapter,
         annotations,

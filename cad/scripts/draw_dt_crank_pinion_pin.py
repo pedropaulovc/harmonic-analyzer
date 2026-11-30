@@ -85,11 +85,9 @@ ISO_CENTER = (0.360, 0.150)
 HALF_DIA = PIN_DIA * VIEW_SCALE[0] / 2000.0  # 0.0127
 HALF_LEN = PIN_LEN * VIEW_SCALE[0] / 2000.0  # 0.054
 
-# Side view (a *Right view lays model +Z to the left; a plain pin has no end
-# to prefer): the diameter above the view, its dimension line left of centre
-# so the axis-centerline pick at the view's middle lands on bare face; the
-# length below. The diameter's callout line hangs under its value, so the
-# value stands higher than the length's offset.
+# Side view (*Right lays model +Z left): diameter above (dimension line left
+# of centre so the axis-centerline pick hits bare face), length below. The
+# diameter sits higher because its callout line hangs under the value.
 RIGHT_KEEP = {
     "PinDia": (RIGHT_CENTER[0] - 0.030, RIGHT_CENTER[1] + HALF_DIA + 0.022),
     "PinLen": (RIGHT_CENTER[0], RIGHT_CENTER[1] - HALF_DIA - 0.016),
@@ -200,7 +198,7 @@ def build(adapter: Any) -> dict[str, str]:
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=VIEW_SCALE)
     right = place_view(adapter, str(SOURCE), "*Right", *RIGHT_CENTER, scale=VIEW_SCALE)
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=VIEW_SCALE)
-    # A solid pin has nothing inside: hidden lines off everywhere (drawing-guidelines.md rule 9 (show internal shape in solid lines)).
+    # Solid pin: hidden lines off in every view (drawing-guidelines.md rule 9).
     for view in (front, right, iso):
         set_hidden_lines_removed(adapter, view)
 
@@ -234,8 +232,8 @@ def build(adapter: Any) -> dict[str, str]:
     )
     if not auto_center_marks(adapter, front, holes=True, size=0.0025):
         raise RuntimeError("failed to add ASME center mark to the pin end view")
-    # The side view is a rectangle: its axis centerline says which pair of
-    # edges is the faced ends (drawing-guidelines.md rule 11 (turned parts read like the lathe), turned parts).
+    # Axis centerline distinguishes the faced ends from the cylindrical edges
+    # (drawing-guidelines.md rule 11).
     add_view_centerline(
         adapter,
         right,

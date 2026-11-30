@@ -226,48 +226,30 @@ PIN_NUMBER = _config.parts("sh-vn-pivot-pin")["number"]
 SPRING_NUMBER = _config.parts("ch-vn-channel-spring-installed")["number"]
 STATIONS = _config.machine("channels", "count")
 
-# The bar-to-hub roots print their own 2X R.065 (owner ruling 2026-11-23,
-# tool audit Q9: over the title block's INSIDE CORNERS R.040 MAX), so the
-# radius names why nothing needs them small. A hole location carries its
-# value and band only (rule 7): each drilled hole's mate rides its own hole
-# callout. The fulcrum bore is drilled F at the DRILLED HOLES row (owner
-# ruling 2026-11-24, fit audit question 1): its callout names the drill and
-# the shaft it runs on, and prints no number of its own (rule 4, form 1).
+# Bar-to-hub roots print 2X R.065 (owner ruling 2026-11-23, tool audit Q9: over
+# the title block's R.040 max inside corner). The fulcrum bore is drilled F
+# (owner ruling 2026-11-24, fit audit Q1) and names its shaft mate on the callout.
 FRONT_CALLOUTS = {
     "FulcrumDia": f"{drill_process(PIVOT_HOLE_SPEC)} THRU\nRUNNING CLEARANCE ON {SHAFT_NUMBER}",
-    # The taper is drawn and dimensioned, not narrated (#3113 r4 review): the
-    # .37 sits on the kink and the kink has its own location. The radius
-    # prints three places for the #21 hole's wall, so it states that wall
-    # once (rules 3 and 20; MHA-CH-02 RV-04).
+    # Tip radius prints three places to state the #21 hole wall once (MHA-CH-02 RV-04).
     "TipRadius": f"TANGENT TO EDGES\n{TIP_WALL_TEXT}",
     "RootCornerR": ROOT_CORNER_REASON,
 }
-# What engages each drilled hole rides its own hole callout (machinist r5:
-# on the arm's location it did not say the hole is a running bore).
+# Each drilled hole names its mating part on its own hole callout.
 HOLE_MATES = {
     "bar-pin hole": f"RUNS ON PIN\n{PIN_NUMBER}",
     # The two arms' ratio is the channel's lever ratio (error_budget gain).
     "spring-eye hole": f"HOOKS {SPRING_NUMBER};\nSETS LEVER RATIO",
 }
-# Each drilled hole's native size prints the exact decimal of its named drill
-# (rule 3: #47 is .0785, #21 is .159).
+# Print each drilled hole's native size at its drill's decimal places (#47=.0785, #21=.159).
 HOLE_PRECISION = {"bar-pin hole": {"hw-diam": 4}, "spring-eye hole": {"hw-diam": 3}}
-# The hub length's +.001/.000 is narrower than the shop's turned-length row
-# (+/-.001); it names the stack it sets (rule 4) and nothing more. The 20-hub
-# stack's length and end play between the MHA-CH-07 keepers are the channel
-# assembly's acceptance (MHA-CH-00), not this part's (machinist r1: a second
-# line here was assembly narration), and the band is accepted on RV-03.
-# The plate's .091 +/-.002 offset in the hub is a tight band, so it names
-# what it serves (rule 4; ch-fab-2 r2: 3/3 runs asked for the mate, and a
-# second reason on the .118 read as narration): each bar rides its lever's
-# plate, so the offset spaces neighbouring bars in the stack
-# (sh_vn_pivot_pin_bar_spec). The offset is a location, so its dimension
-# carries only a flag to the numbered note that names the mate (rule 7;
-# dfm-2340 r12: 2/3 runs).
+# Hub length (+.001/.000, tighter than turned-length +/-.001) names only the stack
+# it sets (RV-03); 20-hub stack play belongs on MHA-CH-00. Plate offset (.091 +/-.002)
+# spaces adjacent bars in the stack (sh_vn_pivot_pin_bar_spec) via a flagged note.
 PLATE_OFFSET_NOTE_NUMBER = 1
 PLATE_OFFSET_NOTE = f"{PLATE_OFFSET_NOTE_NUMBER}. SPACES {BAR_NUMBER} BARS IN STACK."
-# The sheet's one numbered note, as the feature export reads it: kept here,
-# not in ch_channel_lever_notes, which the part build imports.
+# Kept here for feature export so ch_channel_lever_notes (imported by the part build)
+# stays free of drawing-only note text.
 DRAWING_NOTES = PLATE_OFFSET_NOTE
 TOP_CALLOUTS = {
     "LeverThick": f"SLIDING FIT IN NOTCH\nOF {BAR_NUMBER}",
@@ -280,44 +262,30 @@ FRONT_KEEP = {
     # left rim, clear of the overall length's extension line below the hub
     # and of the drill leader, which lands from the upper right.
     "HubDia": (0.033, 0.165),
-    # The F drill's three rows centre on this point, ~87 mm wide (widest,
-    # RUNNING CLEARANCE ON MHA-CH-04; measured on run 6586e65b). At x .050
-    # the row and its shelf began at x 6.6 mm, left of the inner border at
-    # 12.7 (rule 13); at .059 they begin 15.6 mm, 2.9 mm inside, and end at
-    # ~103 mm, 50 mm short of the #47 callout. 2 mm higher, the leader still
-    # lands on the upper-right rim.
+    # F-drill callout (~87 mm wide) centered here to clear the left inner border
+    # (12.7 mm) and stay well left of the #47 callout; leader lands upper-right.
     "FulcrumDia": (0.059, 0.192),
-    # Above the bar on the taper start it measures, so its extension lines are
-    # the kink's own vertices (#3113 r4 review: offset, it read as measured on
-    # the slope), clear of the #47 leader to its left and the #21 leader's
-    # shelf above.
+    # Above the bar at the taper kink so extension lines attach to the kink
+    # vertices, clear of the #47 leader on the left and #21 shelf above.
     "BarHeight": (_sheet_x(TAPER_START_X), 0.168),
-    # Right of and below the #21 callout's shelf (the three-line text grows
-    # up from here; at (0.272, 0.172) the shelf ran into "R.167", R.167
-    # review 3/3), clear of the spring-hole location's extension line below
-    # the tip (#3113 r3) and of the isometric label to its right.
+    # Right of and below the #21 shelf (three-line text grows upward), clear
+    # of the spring-hole extension line below and the isometric label on the right.
     "TipRadius": (0.285, 0.166),
     "BarPinCx": (_sheet_x(BAR_PIN_X / 2.0), 0.126),
-    # The taper start's row between the bar-pin and spring-hole rows.
+    # Taper start row between the bar-pin and spring-hole rows.
     "TaperStartX": (_sheet_x(TAPER_START_X / 2.0), 0.115),
     "SpringCx": (_sheet_x(LEVER_SPRING_X / 2.0 + 25.0), 0.104),
-    # The root corners' 2X R.065 below the bar, right of the hub and
-    # above the 5.000 row, its leader up-left to the bottom root (the
-    # fillet's first edge, build_ch_channel_lever): the drill leader runs
-    # through the top root, so the bottom one carries the radius.
+    # Below the bar with leader up-left to the bottom root (first edge of the
+    # fillet in build_ch_channel_lever); the drill leader crosses the top root.
     "RootCornerR": (0.143, 0.1405),
 }
 TOP_KEEP = {
     # Above the plate: its arrows come in from outside the 3.00 span.
     "LeverThick": (0.264, TOP_CENTER[1] + 0.032),
-    # Both above the hub, their lines just right of it (left of the hub there
-    # is no room inside the border).  Each text runs right from its own line
-    # (r2 render), so the outer (right) line carries the lower text and
-    # neither line runs through the other's text.
+    # Both sit right of the hub (no room left of the hub inside the border);
+    # the outer line carries the lower text so neither line crosses the other.
     "HubLength": (0.075, TOP_CENTER[1] + 0.032),
-    # Its value row sits under the hub length's shelf (ch-fab-2 r3: at +0.018
-    # that shelf struck the offset value); its one row of words and its shelf still
-    # stand ~4 mm above its own arrows over the plate.
+    # Below the hub length shelf to avoid overlap while staying ~4 mm above arrows.
     "PlateOffset": (0.095, TOP_CENTER[1] + 0.014),
 }
 OVERALL_TEXT_XY = (FRONT_CENTER[0], 0.082)
@@ -715,8 +683,7 @@ def build(adapter: Any) -> dict[str, str]:
             **DRAWING_PRECISION["PlateOffsetReference"],
         },
     )
-    # Native, the Ø.48 line runs rim to rim through the hub centre and
-    # crosses the drill leader there (review r3): one arrow on the near rim.
+    # Use one arrow on the near rim so the Ø.48 line does not cross the drill leader.
     hub_dia = [a for a in front_annotations if dimension_name(adapter, a) == "HubDia"]
     if len(hub_dia) != 1:
         raise RuntimeError(f"expected one HubDia dimension, found {len(hub_dia)}")
@@ -726,13 +693,9 @@ def build(adapter: Any) -> dict[str, str]:
     set_dimension_callouts(adapter, front_annotations, FRONT_CALLOUTS)
     set_dimension_callouts(adapter, top_annotations, TOP_CALLOUTS)
 
-    # Overall length over the hub and the full-round tip, for the stock cut:
-    # a reference (the hub, the spring-hole location and the bar's full round
-    # set it).  Both ends are arcs in the front view, each selected as its own
-    # edge on the part's geometry (the tip is concentric with the #21 hole and
-    # just outside its rim, so a sheet pick hit-tests the hole: #3113 first
-    # farm run) and re-anchored to its extreme (an arc dimension resolves to
-    # the centre by default and would read the 175.05 spring arm).
+    # Overall length reference over the hub and full-round tip for stock cut.
+    # Select each arc edge directly (sheet pick near the tip hits the concentric
+    # #21 hole) and re-anchor to extremes so SolidWorks does not dimension centers.
     front_edges = scan_view_edges(front, label="channel lever front")
     hub_arc = front_edges.circle_at(
         (0.0, 0.0, HUB_LENGTH / 2.0), _HUB_R, axis=(0.0, 0.0, 1.0), label="hub circle"
@@ -766,10 +729,9 @@ def build(adapter: Any) -> dict[str, str]:
     )
     set_reference_dimension(adapter, overall.GetAnnotation(), label="overall length")
 
-    # Hole callouts (bar-pin #47, spring-eye #21) say DRILL ahead of the native
-    # size.  Pick a point ON each hole's rim, not its centre: edge selection
-    # only catches the circular edge within tolerance of the rim.  The spring
-    # eye is picked at 9 o'clock, clear of the concentric full-round tip.
+    # Hole callouts (#47 bar-pin, #21 spring-eye) prefix DRILL onto native sizes.
+    # Pick a point on each rim (not center) so edge hit-testing catches the circle;
+    # pick the spring eye at 9 o'clock to stay clear of the concentric tip arc.
     bar_pin_edge = model_point_in_view(
         adapter, front, (BAR_PIN_X / 1000.0, _BAR_PIN_DIA / 2000.0, 0.0),
         label="bar-pin hole rim",

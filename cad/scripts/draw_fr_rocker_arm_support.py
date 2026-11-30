@@ -153,69 +153,44 @@ ISO_CENTER = (0.350, 0.201)
 # overall size above, nested pocket sizes below, radii beside their corners.
 FRONT_KEEP = {
     "Depth": (0.105, 0.258),
-    # Its leader's shelf stands 7 mm above the pocket's bottom wall, whose
-    # PocketBottomStation extension line runs out left under it (r6 render:
-    # at 0.150 the shelf sat 0.8 mm above that line).
+    # Leader shelf sits 7 mm above the pocket's bottom wall, clear of the
+    # PocketBottomStation extension line below it.
     "PocketRadius": (0.035, 0.157),
-    # CornerFillet's dimension belongs to the cavity's top-right corner (the
-    # fix3 render), so the text sits up-right of that corner, on the arc's
-    # own bisector. From the left column its leader crossed the whole cavity
-    # and landed on the far side of the fillet's circle, off the arc.
+    # CornerFillet's dimension attaches to the cavity's top-right corner, so
+    # place text up-right on the arc's bisector so the leader lands on the arc.
     "CavityRadius": (0.1625, 0.240),
-    # Each stacked width prints its text just above its own dimension line,
-    # so the lower one needs a full band: at 0.118 the 127.0 line ran
-    # through "165.1" (fix3 render).
+    # Stacked widths print text above their dimension lines; leave a full band
+    # between WinWidth and CavWidth.
     "WinWidth": (0.105, 0.110),
     "CavWidth": (0.105, 0.128),
     # RimChamfer's size lands on its first edge, the +X end face's foot edge,
     # which the front view sees end-on at its bottom-right outside corner
-    # (build_fr_rocker_arm_support.CHAMFER_EDGES). The dimension line stands
-    # just outside that corner; the text rides an OffsetText leader up into
-    # the lane between the front view and the section.
+    # (build_fr_rocker_arm_support.CHAMFER_EDGES). The dimension line sits just
+    # outside that corner; text rides an OffsetText leader up between front and
+    # section.
     "RimChamferSize": (
         FRONT_CENTER[0] + BOSS_DEPTH / 2.0 * VIEW_SCALE / 1000.0 + 0.0025,
         FRONT_CENTER[1] - HALF_Y * VIEW_SCALE / 1000.0 - 0.0025,
     ),
-    # The cavity's and the pockets' locations (CavityLocationReference, blanked
-    # in the part) stand above the view's left end, clear of the R6.35 low
-    # left: from the -X end face, the pocket wall's .53 on the inner band
-    # (its text outside left, its pocket-wall extension line stopping below
-    # the outer band) and the cavity wall's 1.28 on the outer one, under the
-    # 7.56; from the top face, the cavity's top wall left of the view. The
-    # .53's BOTH SIDES stands left of the 1.00's dimension line and its line
-    # above the 1.00's outside arrow tail (r9 review: the tail struck the
-    # callout's E and crossed the pocket station's line). The 7.56 length
-    # (#1038) put the -X end face 2.8 mm further left than the 7.12 did, so
-    # the 1.00 and the .53 moved left with it to keep the 1.00's text off
-    # the end face.
+    # Cavity and pocket locations (CavityLocationReference, hidden in part) sit
+    # above the left end: .53 inner band and 1.28 outer band off the -X end
+    # face, 1.00 CavityTopStation left of the view. .53 BOTH SIDES sits left of
+    # 1.00's line and above its outside arrow tail; shifted left for 7.56 (#1038).
     "PocketEndStation": (0.0345, 0.244),
     "CavityEndStation": (0.0668, 0.249),
     "CavityTopStation": (0.0505, 0.2231),
-    # The pockets' bottom wall up from the mounting face (r6 review: the
-    # pocket had no vertical location). Its 6.35 spans only 3.2 mm of sheet,
-    # so its dimension line runs on down past the mounting face's extension
-    # line, and SolidWorks stands the text block, BOTH SIDES under it, LEFT of
-    # that line, its right edge on it. At x 0.036 the block's left edge
-    # crossed the sheet's left inner border by 1.6 mm (r7 review and layout
-    # audit), so the line stands 10 mm further in, still left of the view and
-    # of the 165.1's extension line and below the R6.35's leader.
+    # Pocket bottom wall up from the mounting face. At 3.2 mm span, SolidWorks
+    # places BOTH SIDES text left of the extended dimension line; x=0.046 keeps
+    # the block inside the left border while staying clear of the view.
     "PocketBottomStation": (0.046, 0.132),
 }
 # The cavity corner CornerFillet's dimension attaches to, as sheet signs.
 CAVITY_RADIUS_CORNER = (1, 1)
-# RimChamfer is ONE model feature: .06 x 45 on every edge of the two slant
-# faces and on both end faces' foot edges (ten of the twelve outside edges
-# plus both pocket rims) and on the cavity rims on both web faces. The end
-# faces' top edges, under the MHA-CH-08 bracket feet, keep the title block's
-# edge break: the leg there cut the bracket seats' end wall under the floor
-# (#1038; build_fr_rocker_arm_support.CHAMFER_EDGES). Its one size sits on an
-# outside corner; drawn outside chamfers with no size read as breaks past the
-# title block's edge break (machinist review, MHA-FR-05). The r7 review's
-# "delete the chamfer" (over_spec) was rejected by Main: the callout stays.
-# The edges it governs are too long a list for the callout's two word lines
-# in the lane between the front view and the section (rule 7), so they move
-# to numbered note 1, linked by SEE NOTE 1; the note's exception takes its
-# own line.
+# RimChamfer is one model feature: .06 x 45 on every slant-face edge, both
+# end-face foot edges, and pocket/cavity rims. End-face top edges keep the
+# title block's edge break to preserve bracket-seat end wall (#1038). The
+# governed edge list moves to note 1 (SEE NOTE 1) with its exception on a
+# separate line.
 CHAMFER_NOTE_NUMBER = 1
 CHAMFER_NOTE = (
     f"{CHAMFER_NOTE_NUMBER}. CHAMFER ON ALL OUTSIDE EDGES AND ON THE POCKET AND CAVITY RIMS,\n"
@@ -229,8 +204,7 @@ CHAMFER_NOTE_XY = (0.022, 0.033)
 DIMENSION_CALLOUTS = {
     "PocketRadius": "8X",
     "CavityRadius": "4X",
-    # One SQ size covers both opposed pockets; the front view shows only the
-    # near one (r6 machinist review).
+    # One SQ size covers both opposed pockets; front view shows the near one.
     "WinWidth": "SQ POCKET BOTH SIDES",
     "CavWidth": "SQ CAVITY THRU",
     "RimChamferSize": f" X 45<MOD-DEG>\nSEE NOTE {CHAMFER_NOTE_NUMBER}",
@@ -243,10 +217,9 @@ DIMENSION_CALLOUTS = {
     # rocker_bracket_seat_layout's stack) is design rationale, not printed.
     "TopFlatPlusZStation": "BOTH SIDES",
 }
-# The sheet's own places. RimChamferSize's, the seat REF
-# stations' and the locations' are the PART's
-# (build_fr_rocker_arm_support.DRAWING_PRECISION): read back
-# (PART_PRECISION), never set here.
+# The sheet's own places. RimChamferSize's, the seat REF stations', and the
+# locations' are the part's (build_fr_rocker_arm_support.DRAWING_PRECISION):
+# read back (PART_PRECISION), never set here.
 # Decimal inch: every size .XX (the 7.56 length's half locates the cavity
 # and the pockets at .XX).
 DIMENSION_PRECISION = {
@@ -294,11 +267,9 @@ def _assert_part_precision(adapter: Any, annotations: list[Any], kept: Any) -> N
     )
 
 
-# The bracket seats print as ONE native Hole Wizard callout (Codex #936,
-# PRRT_kwDOPHDy386mRSOJ): SolidWorks reads the count, thread and both depths
-# from BracketSeats, so a model change moves the print. Only the transfer
-# instruction is text, and its closing line break puts the native size on a
-# row of its own (13be2ca03).
+# Bracket seats print as one native Hole Wizard callout so count, thread, and
+# depths track BracketSeats automatically; trailing newline puts native size
+# on its own row.
 SEAT_CALLOUT_PROCESS = (
     f"TRANSFER FROM {_config.parts('ch-pivot-bracket')['number']}\nAT ASSEMBLY;\n"
 )
@@ -309,18 +280,10 @@ SEAT_CALLOUT_PRECISION = {
     "hw-threaddepth": 2,
 }
 SEAT_CALLOUT_X_MM = max(SEAT_LOCAL_X)
-# The seats are drilled from the rail top, which no principal view shows, so
-# they get VIEW B (Main's ruling): a partial top view of the rail strip,
-# relocated to the band below Section A-A and right of the bottom view, named
-# by a letter arrow looking down on the front view's top edge. The crop keeps
-# the rail top (half-width NARROW) and stops short of the foot holes the view
-# sees through the cavity: at 16 mm it cut them, leaving half hole symbols on
-# its edges (r743-p1s-B2 render). The callout text sits right of VIEW B,
-# between the hole table and the title block; its rows centre on its y.
-# The 7.56 length (#1038) grew VIEW B 5.6 mm on the sheet: between the
-# bottom view's and the hole table's 10 mm lanes it fits at 211.2 only with
-# the table 3.5 mm further right than for the 7.12, which also gives the
-# east REF station room left of the table.
+# VIEW B (Main's ruling): partial top view of the rail strip showing the
+# bracket seats, relocated below Section A-A and right of the bottom view.
+# Crop keeps the rail top (half-width NARROW) short of the foot holes seen
+# through the cavity; hole table shifts right for the 7.56 length (#1038).
 VIEW_B_CENTER = (0.2112, 0.108)
 VIEW_B_CROP_HALF_Z_MM = 12.0
 FOOT_HOLE_INNER_Z = min(abs(z) for _, z in HOLES) - HOLE_DIA / 2.0
@@ -336,7 +299,7 @@ VIEW_B_CAPTION_XY = (
 )
 SEAT_CALLOUT_XY = (0.300, 0.081)
 # The seats' REF stations (SeatStationReference, blanked in the part): each
-# text stands just above VIEW B's fence, outboard of its end face, so its
+# text sits just above VIEW B's fence, outboard of its end face, so its
 # dimension line runs from the seat's centre mark out past the end line. The
 # east text clears the hole table's left edge; the west one the front view's
 # pocket-width extension lines and the section label.
@@ -352,15 +315,13 @@ VIEW_B_KEEP = {
     )
     for name, sign in (("SeatEastStation", 1), ("SeatWestStation", -1))
 }
-# Each REF text then leaves its dimension line on a leader (machinist review
-# of the #3114 sheet: at VIEW_B_KEEP the end face's extension line and the
-# dimension line struck the parentheses). It stands VIEW_B_REF_TEXT_LIFT
-# above the line, over the same x, clear of the extension-line tops.
+# Offset each REF text above its dimension line on a leader so the extension
+# and dimension lines do not strike the parentheses.
 VIEW_B_REF_TEXT_LIFT = 0.005
 VIEW_B_REF_TEXT_XY = {
     name: (x, y + VIEW_B_REF_TEXT_LIFT) for name, (x, y) in VIEW_B_KEEP.items()
 }
-# The letter matches the section's A (~5 mm) and stands square above its
+# The letter matches the section's A (~5 mm) and sits square above its
 # tip, clear of the section line (the cone-tip-block pattern). VIEW_B_ARROW
 # is (note upper-left, leader tip) in sheet metres.
 VIEW_LETTER_HEIGHT = 0.005
@@ -371,28 +332,16 @@ VIEW_B_ARROW = (
     ),
     (FRONT_CENTER[0] - 0.020, FRONT_CENTER[1] + HALF_Y * VIEW_SCALE / 1000.0),
 )
-# The web thickness text sits right of the section, clear of the slanted
-# wall and of the 177.8 dimension line at x 0.240; at x 0.221 it printed
-# across the wall line (fix3 render).
+# Web thickness text sits right of the section, clear of the slanted wall and
+# the 177.8 dimension line at x=0.240.
 WEB_TEXT_XY = (RIGHT_CENTER[0] + 0.026, RIGHT_CENTER[1] - 0.0122)
-# The foot's 6.35 spans only 3.2 mm of sheet, too little for its text: at
-# y 0.142 the text sat between the extension lines with its own dimension
-# line through it (fix4 render). It prints just above the foot's top
-# extension line instead, in the gap between the front view and the
-# section's slanted wall.
+# Foot's 3.2 mm span is too narrow for text between extension lines; place it
+# above the foot's top extension line between front view and slanted wall.
 FOOT_TEXT_XY = (RIGHT_CENTER[0] - 0.025, RIGHT_CENTER[1] - 0.0365)
-# PocketFloorFillet prints no size: the title block's INSIDE CORNERS R1.0 MAX
-# governs the pocket floor corners (ENFORCE review 2026-10-23: a local R0.8
-# MAX named no mate or function). One top-flat edge prints off its
-# nearer web face (WebLocationReference, blanked in the part; owner Q13d),
-# its BOTH SIDES covering the other (r6 review), on the row above the
-# section: the span is only about 1 mm of sheet, so its text stands outboard
-# of the +Z edge, its reason rows hanging below the value. The 63.5 prints
-# right of the web face's extension line WebFaceStation runs down to just
-# above it, its row no lower than r8's (r10 review: 1 mm lower, its left
-# extension line's overshoot struck the SECTION A-A label's E).
-# WebFaceStation (to the web's face) measures from the base's -Z edge, the
-# section's left.
+# PocketFloorFillet prints no size (title block INSIDE CORNERS governs). One
+# top-flat edge prints off its nearer web face (WebLocationReference, owner
+# Q13d) with BOTH SIDES outboard of the +Z edge. FootSpan (63.5) sits right
+# of WebFaceStation's extension line and high enough to clear SECTION A-A.
 RIGHT_KEEP = {
     "WallHeight": (0.256, 0.185),
     "FootSpan": (0.2125, 0.133),
@@ -408,10 +357,8 @@ RIM_CHAMFER_TEXT_XY = (0.1717, 0.190)
 # remaining clear of the isometric and title block.
 HOLE_TABLE_ANCHOR = (0.2735, 0.130)
 HOLE_TABLE_DATUM_XZ_MM = (-BOSS_DEPTH / 2.0, -WIDE)
-# Native hole tags land up-right of their holes. At the bottom view's right
-# end that printed A3 and A4 across the pocket's hidden end lines (fix3
-# render), so both move to the mirror spot left of their holes: twice the
-# 4.6 mm hole-to-tag gap plus the 5.8 mm tag width, measured on A4 there.
+# Native hole tags land up-right; shift A3 and A4 to the mirrored left side
+# of their holes to clear the pocket's end lines.
 RIGHT_END_HOLE_TAGS = ("A3", "A4")
 HOLE_TAG_MIRROR_SHIFT = -0.0150
 # The LOC cells print .XXX in the sheet's inch: X from the -X end face
@@ -422,17 +369,12 @@ EXPECTED_HOLE_TABLE_LOCATIONS_MM = tuple(
     for sz in (1, -1)
     for sx in (1, -1)
 )
-# The SIZE cells are generated from FootClearanceHoles and are not
-# text-editable, so they print "Ø .313 THRU ALL" with no process; the
-# machinist could not tell whether the title block's DRILLED HOLES row or the
-# .XXX band governs them (ENFORCE review, rule 12). The header names the
-# process, so each row reads DRILL Ø.313 THRU ALL; size and depth stay native.
+# Native SIZE cells are read-only ("Ø .313 THRU ALL"), so rename the column
+# header to DRILL to specify the process while keeping size and depth native.
 HOLE_TABLE_SIZE_COLUMN = 3
 HOLE_TABLE_SIZE_HEADING = "DRILL"
-# The four foot clearances match the base's hold-down taps (machinist review
-# b2: the .XXX table named no mate). MHA-FR-01's own hole table tags those
-# taps C2-C5 at the same 4.750 x 1.374 pattern. Rule 10: the table names the
-# mate in its own MATE column, not in a free note beside it.
+# Foot clearances match MHA-FR-01 hold-down taps (C2-C5, 4.750 x 1.374);
+# add a MATE column to the hole table directly.
 HOLE_TABLE_MATE_HEADING = "MATE"
 HOLE_TABLE_MATE = _config.parts("fr-harmonic-base")["number"]
 _INSERT_COLUMN_AFTER = 3  # swTableItemInsertPosition_After
@@ -572,7 +514,7 @@ requirement(
 # The two slant faces of the trapezoidal wall, each a plane through the foot
 # edge WIDE off the centre plane and the top-flat edge NARROW off it, run the
 # whole length. Each is located at its foot line (the section's 2.50 foot,
-# RIGHT_KEEP "FootSpan", across the two), and each top-flat edge stands .08
+# RIGHT_KEEP "FootSpan", across the two), and each top-flat edge sits .08
 # off its nearer web face (RIGHT_KEEP "TopFlatPlusZStation", BOTH SIDES): a
 # station from an edge, so it binds by its band. ``corners`` are the face's
 # four model corners before the rim chamfer: the box a slant face bounds.
@@ -694,7 +636,7 @@ requirement(
     precision={"thickness": _P["WebThickness"]},
 )
 # The two opposed pockets, one 6.50 SQ callout BOTH SIDES (FRONT_KEEP
-# "WinWidth"): their walls stand square to the web from its faces to the
+# "WinWidth"): their walls sit square to the web from its faces to the
 # slant faces, the corners R.25 8X ("PocketRadius"); located .53 off the -X
 # end face ("PocketEndStation") and .25 up from the foot
 # ("PocketBottomStation"), both BOTH SIDES. ``at`` is the +Z pocket's
@@ -1036,9 +978,8 @@ def _name_hole_table_process(adapter: Any, table: Any) -> None:
     _telemetry.info(f"hole-table process header {heading!r} over sizes {sizes!r}")
 
 
-# Inch sheets drop the leading zero (ASME Y14.5); the hole table's own
-# document option followed the template and printed 0.563 (machinist review,
-# non-gating). Document Properties > Tables > Hole > Leading zeroes.
+# Inch sheets drop leading zeros (ASME Y14.5); set Document Properties >
+# Tables > Hole > Leading zeroes to match the sheet.
 HOLE_TABLE_LEADING_ZERO = "swLeadingZero_DoNotShow"
 HOLE_TABLE_LOC_COLUMNS = (1, 2)
 
@@ -1112,11 +1053,8 @@ def _crop_view_b_to_rail(adapter: Any, view: Any) -> None:
     draw = adapter.currentModel
     ddoc = _early_bound(draw, "IDrawingDoc")
     native_view = _early_bound(view, "IView")
-    # The positive control (draw_pinion_arbor's cropped 2:1 *Top, 3107bfa95)
-    # rebuilds after placing and locates the fence from the view's own model
-    # transform. r743-p1s-A did neither, and its crop did not take. So: rebuild,
-    # then prove where the part landed (origin on VIEW_B_CENTER, +X running
-    # along the sheet at 1:2) and fence around THAT, not an assumed centre.
+    # Rebuild after placing so the view's model transform is live, then verify
+    # where the part landed and build the crop fence from that actual position.
     rebuild_drawing(adapter, label="VIEW B placement")
     half_len = (BOSS_DEPTH / 2.0 + 2.0) * VIEW_SCALE / 1000.0
     half_z = VIEW_B_CROP_HALF_Z_MM * VIEW_SCALE / 1000.0
@@ -1161,10 +1099,8 @@ def _crop_view_b_to_rail(adapter: Any, view: Any) -> None:
         f"fence corners in view-sketch space={corners!r}"
     )
     sketch_manager = _early_bound(draw.SketchManager, "ISketchManager")
-    # Direct to the database, past sketch inference: the fence's east corner
-    # stands 1 mm of sheet off the rail's end, and r7 printed VIEW B with no
-    # east end line (its west end, drawn first, kept it) -- the signature of
-    # a corner snapped onto the end edge, which the crop then trims away.
+    # Add directly to the sketch DB so SolidWorks does not snap the fence's
+    # east corner onto the rail end edge (which Crop2 would then trim away).
     previous_add_to_db = bool(sketch_manager.AddToDB)
     sketch_manager.AddToDB = True
     try:
@@ -1175,9 +1111,8 @@ def _crop_view_b_to_rail(adapter: Any, view: Any) -> None:
         sketch_manager.AddToDB = previous_add_to_db
     if len(segments) != 4:
         raise RuntimeError(f"VIEW B crop fence has {len(segments)} segments, not 4")
-    # Crop2 consumes the selected closed profile. A circle stays selected once
-    # sketched (the positive control); whether all four rectangle lines do is
-    # unproven, so select them all and log what Crop2 is handed.
+    # Crop2 consumes the selected closed profile; select all four rectangle
+    # segments explicitly and log the selection count.
     for segment in segments:
         if not _early_bound(segment, "ISketchSegment").Select4(True, None):
             raise RuntimeError("failed to select the VIEW B crop fence")
@@ -1196,11 +1131,8 @@ def _crop_view_b_to_rail(adapter: Any, view: Any) -> None:
         raise RuntimeError("VIEW B did not retain its crop")
     outline = tuple(float(value) for value in native_view.GetOutline())
     _telemetry.info(f"VIEW B outline after crop: {outline!r}")
-    # r743-p1s-A read 0.116 x 0.035 here with Crop2 = 1 and IsCropped true:
-    # larger than the 0.089 x 0.032 top view, so neither flag proves a fence
-    # took. The crop is proved against the same view's outline before it:
-    # narrower across the rail (the fence runs 2 mm past each end, so the
-    # length is not compared) and still centred on the part.
+    # Crop2 == 1 and IsCropped do not guarantee the fence took; verify the
+    # post-crop outline is narrower across the rail and remains centred.
     centre = ((outline[0] + outline[2]) / 2.0, (outline[1] + outline[3]) / 2.0)
     if (
         len(outline) != 4
@@ -1441,10 +1373,8 @@ def build(adapter: Any) -> dict[str, str]:
     # Explicit per-view scale: a view placed without one can silently
     # auto-scale, which shifts every coordinate-based pick on it.
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=(1, 2))
-    # WebLocationReference lies in A-A's cutting plane, saved hidden: a
-    # derived view takes it from the part as it stands when it is cut and
-    # selects it through its base view, so the section is cut and curated
-    # while the part shows it (draw_fr_nameplate's recipe).
+    # WebLocationReference lies in A-A's cut plane and is saved hidden; show
+    # it on the part while cutting and curating A-A so the section imports it.
     with part_sketches_shown(
         adapter,
         source_model,
@@ -1472,9 +1402,8 @@ def build(adapter: Any) -> dict[str, str]:
         )
     bottom = place_view(adapter, str(SOURCE), "*Bottom", *BOTTOM_CENTER, scale=(1, 2))
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=(1, 2))
-    # Every view hides its hidden edges: Section A-A shows the pockets, web
-    # and cavity, and View B the seats, so dashed lines in the front and the
-    # hole-table view only buried the A1-A4 holes (r4 machinist review).
+    # Hide hidden edges in all views: A-A shows pockets/web/cavity and View B
+    # shows seats, keeping A1-A4 holes uncluttered.
     for view in (front, bottom, iso):
         set_hidden_lines_removed(adapter, view)
 
@@ -1517,7 +1446,7 @@ def build(adapter: Any) -> dict[str, str]:
         end_xy=(0.0, HALF_Y / 1000.0),
         label="section web",
     )
-    # Pick the two cut pocket floors in the LOWER web band, between the cavity
+    # Pick the two cut pocket floors in the lower web band, between the cavity
     # and the foot. HLR ensures the selected edges are visible section edges.
     web_y = RIGHT_CENTER[1] - (BIG + CAV) / 2.0 * VIEW_SCALE / 1000.0
     half_web = WEB * VIEW_SCALE / 1000.0
@@ -1571,10 +1500,8 @@ def build(adapter: Any) -> dict[str, str]:
     if not auto_center_marks(adapter, bottom, holes=True, size=0.0025):
         raise RuntimeError("failed to add ASME center marks to bottom view")
 
-    # The mounting face is the trapezoid's visible bottom edge in section A-A.
-    # Keep the symbol near the foot while clearing the 63.5 width dimension.
-    # The leader lands 8 mm of sheet in from the foot's sharp: at 2 mm it hit
-    # the corner where the rim chamfer meets the face (r5 review, minor).
+    # Mounting face is the trapezoid's bottom edge in section A-A. Land the
+    # leader 8 mm in from the foot corner to clear the rim chamfer and 63.5.
     seat_y = RIGHT_CENTER[1] - HALF_Y * VIEW_SCALE / 1000.0
     seat_half_w = WIDE * VIEW_SCALE / 1000.0
     add_surface_finish(
@@ -1598,11 +1525,8 @@ def build(adapter: Any) -> dict[str, str]:
         ),
         label="rocker-arm-support lower-left theoretical corner",
     )
-    # No position frame on this part (drawing-guidelines.md rule 5 (avoid excessive GD&T)), so the hole
-    # coordinates are ordinary .XXX dimensions under the title block's
-    # ±.005, the base's matching pattern named beside the table — NOT basic:
-    # a basic dimension is toleranced only by the frame it feeds, and
-    # without one it has no tolerance at all.
+    # No position FCF on this part, so hole-table coordinates stay ordinary
+    # .XXX dimensions under the title block's ±.005 (not basic).
     _drop_hole_table_leading_zeros(adapter)
     hole_table = insert_hole_table(
         adapter,
@@ -1667,20 +1591,12 @@ def build(adapter: Any) -> dict[str, str]:
         seat_callout, SEAT_CALLOUT_PRECISION, label="rocker-bracket transfer seats"
     )
 
-    # Materialize the iso's cosmetic threads before the strict final note
-    # cleanup, so any descriptive BracketSeats label exists when it is counted
-    # rather than first appearing during the native drawing save.
-    # VIEW B shows the same seats face-on, so its cosmetic threads are
-    # imported too (the thread circles print; nothing is left for the save to
-    # add). r743-p1s-B showed the import brings NO label in that top view.
+    # Import cosmetic threads on iso and VIEW B before note cleanup so any
+    # auto-generated BracketSeats label is caught before saving.
     import_cosmetic_threads(adapter, iso)
     import_cosmetic_threads(adapter, view_b)
-    # Whether the iso draws BracketSeats' "#8-32 Tapped Hole" label is
-    # SolidWorks' choice: on part key 40ff46054ba2 the q12q13-r3 render counted
-    # none and the stack-top build one, past the right border. The tap is
-    # stated once, on its hole callout, so any such label goes and the count
-    # is logged, not gated (draw_sm_knife_mount); finalize_drawing then proves
-    # none is left.
+    # SolidWorks may emit a duplicate "#8-32 Tapped Hole" note on the iso;
+    # remove any matching labels and let finalize_drawing verify none remain.
     removed_tap_labels = remove_notes_matching(adapter, "Tapped Hole")
     _telemetry.info(f"removed {removed_tap_labels} automatic tapped-hole label(s)")
 

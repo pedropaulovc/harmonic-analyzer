@@ -136,9 +136,8 @@ FACE_CENTER = (0.290, 0.175)
 FACE_VIEW_ANGLE = math.pi / 2.0
 ISO_CENTER = (0.385, 0.205)
 ISO_NOTE_XY = (0.352, 0.180)
-# Ear-height text centre off the face view's centre (sheet m): the bottom-face
-# witness stands ARC_HEIGHT / 2 at 2:1 = 0.016 off it, the widest callout
-# line is ~0.040 wide, so 0.040 leaves ~4 mm between text and witness.
+# Ear-height text offset from face view center (sheet m): bottom-face witness
+# sits 0.016 off center and widest line is ~0.040, leaving ~4 mm clearance.
 EAR_HEIGHT_TEXT_OFFSET = 0.040
 
 
@@ -147,24 +146,13 @@ def _face_xy(y_mm: float, z_mm: float) -> tuple[float, float]:
     return (FACE_CENTER[0] - y_mm * _M, FACE_CENTER[1] - z_mm * _M)
 
 
-# Per-view survivors of the marked-dimension import: parametric name -> sheet
-# position.  Top view (the block and bore sketches lie on the Top plane): the
-# depth above the view, the width left of it, the bore axis to the near (+Z)
-# side face on a dimension line right of the split face with its value on that
-# line, the grip offset (split face to bore axis) under the view, and the
-# bore's reference Ø leadered in through the upper half of the open mouth
-# from above right, clear of both (the axis witnesses run right and down from
-# the axis, so nothing crosses the leader).  Split-face view: the ear-hole
-# station from the bore centerline right of it; under the view, the ears'
-# shared height off the bottom face
-# (EarHoleHeight, from the part's hidden EarHeightReference sketch: its
-# witnesses leave the bottom face and ear 1's centre), and the height below
-# it.  The ears' height spans only 16 mm of sheet between its witnesses, far
-# short of its ~40 mm callout block, so that block stands OUTSIDE them, past
-# the bottom-face witness (which the height shares) and off the part, its
-# dimension line run out under it as GripOffset's is: no witness, ear
-# centreline or part edge crosses the text (farm round 20261015T1724 audit
-# and machinist review, rule 14).
+# Per-view survivors of marked-dimension import: parametric name -> sheet xy.
+# Top view: depth above, width left, bore-to-near-side (+Z) right of split face,
+# grip offset below, and reference bore Ø leadered from upper-right clear of axis
+# witnesses. Split-face view: ear-hole station right of bore centerline; ear
+# height (EarHoleHeight, hidden EarHeightReference sketch) and overall height
+# below. Ear height spans 16 mm vs ~40 mm text, so its block sits outside the
+# bottom-face witness with extended dimension line clear of witnesses and edges.
 TOP_KEEP = {
     "Depth": (TOP_CENTER[0], 0.240),
     "GripOffset": (0.236, 0.104),
@@ -178,30 +166,20 @@ FACE_KEEP = {
     "EarHoleHeight": (FACE_CENTER[0] + EAR_HEIGHT_TEXT_OFFSET, 0.113),
 }
 
-# Both ear holes stand on the one station and the one height the part prints
-# (EarHole1Z, EarHoleHeight).
+# Both ear holes share the printed station and height (EarHole1Z, EarHoleHeight).
 DIMENSION_PREFIXES = {"EarHole1Z": "2X ", "EarHoleHeight": "2X "}
-# The bands that are tighter than the title block name their mate once
-# (drawing-guidelines.md rules 4 and 7): the bore is a sliding fit matched to
-# the purchased column, its clearance the acceptance (sh_column_clamp_fit);
-# the ear stations and height name the front arc's holes once, on the tap
-# callout (HOLE_CALLOUT_BELOW); the grip offset, a location, carries only its
-# value and cites note 1 for its mate.  The bore's fit names its mate by
-# number and name and says which clearance (rule 4); that is more than two
-# lines of words in the narrow lane between the plan and the split-face view
-# (rule 7; farm rounds 2 and 3), so the bore cites flag note 2.  Its short
-# block keeps its left end right of the split face, so the diameter line
-# through the bore centre runs diagonally (farm round 2, 20261107T123928892Z:
-# a 31-character row ran it down the split face).  All under the value:
-# SOLIDWORKS prints nothing of an above-callout holding a line break
-# (draw_dt_cone_gear_shaft._printable_above_callouts).  The notes and their
-# numbers live in sh_column_clamp_back_notes, which the feature export reads.
+# Tighter-than-title-block features name their mates once: bore cites note 2
+# (sliding fit matched to purchased column, sh_column_clamp_fit; kept compact so
+# the bore leader stays diagonal right of the split face); grip offset cites
+# note 1; ear holes name the front arc once on HOLE_CALLOUT_BELOW. All callouts
+# sit below the value because SolidWorks drops multi-line above-callouts
+# (draw_dt_cone_gear_shaft._printable_above_callouts). Notes live in
+# sh_column_clamp_back_notes for feature export.
 DIMENSION_CALLOUTS = {
     "BoreDia": f"SEE NOTE {BORE_NOTE}",
     "GripOffset": f"SEE NOTE {GRIP_NOTE}",
 }
-# The notes (DRAWING_NOTES) stand in the open lower-left field, left of the
-# title block (x 0.216, up to y 0.070), where the front arc's notes stand.
+# Notes (DRAWING_NOTES) sit lower-left, left of title block (x=0.216, y<=0.070).
 NOTES_XY = (0.020, 0.070)
 HOLE_CALLOUT_BELOW = f"MATCHES {FRONT_ARC_MATE} EAR HOLES"
 
@@ -355,10 +333,8 @@ requirement(
     },
     precision={"width": _P["Width"]},
 )
-# The relief, through the height and open to the split face (the bore's
-# segment past the split face's chord): its (Ø1.008) prints as a REFERENCE
-# citing note 2, the matched diametral clearance on the column
-# (sh_column_clamp_fit), so it carries that acceptance, not a size band;
+# Relief through the height, open to the split face: (Ø1.008) prints as a
+# reference citing note 2 (matched clearance on column, sh_column_clamp_fit);
 # AnchorZ .945 +/-.010 locates its axis from the near side face.
 requirement(
     "bore",
@@ -576,8 +552,8 @@ def build(adapter: Any) -> dict[str, str]:
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
-    # Explicit per-view scale: a view placed without one can silently
-    # auto-scale, which shifts every coordinate-based pick on it.
+    # Explicit per-view scale prevents SolidWorks auto-scaling from shifting
+    # coordinate-based picks on this view.
     top = place_view(adapter, str(SOURCE), "*Top", *TOP_CENTER, scale=(2, 1))
     face = place_view(adapter, str(SOURCE), "*Right", *FACE_CENTER, scale=(2, 1))
     _turn_face_view(adapter, drawing_model, face)
