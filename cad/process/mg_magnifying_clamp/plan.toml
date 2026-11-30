@@ -455,7 +455,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Length over {{cad.block_height_max_in:.3dot}}: abort, lower `G54` Z by the reading less {{cad.block_height_mm:in.3dot}}, run mg-magnifying-clamp-04-top again and re-check. Under {{cad.block_height_min_in:.3dot}}: the clamp is scrap."
-instruction_detailed = "Length over {{cad.block_height_max_in:.3dot}}: abort; with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.block_height_mm:in.3dot}}))` lowers Z0 by the excess: a 1.174 reading lowers it .014. Run mg-magnifying-clamp-04-top again and check the length again at its `M6 T2` stop. Under {{cad.block_height_min_in:.3dot}}: the clamp is scrap."
+instruction_detailed = "Length over {{cad.block_height_max_in:.3dot}}: abort; `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.block_height_mm:in.3dot}}))`. Run mg-magnifying-clamp-04-top again and check the length again at its `M6 T2` stop. Under {{cad.block_height_min_in:.3dot}}: the clamp is scrap."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -538,7 +538,7 @@ instruction = "Tag the clamp AWAITING BRASS BLACK unless Setup 6 follows now."
 machine_kind = "other"
 title = "Blacken (once the Brass Black is in hand)"
 uses = ["sanding-roll", "oil", "brass-black", "cleaner-degreaser"]
-machine = "Bench, ventilated"
+machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/surfaces.svg", alt = "The finished clamp, every surface to be blackened: both ends, the six flats, the cross bore and the two tapped holes." }
 envelope = "other"
@@ -549,7 +549,7 @@ beam = "other"
 instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand. Until then the clamp stays bare, tagged AWAITING BRASS BLACK."
 
 [[setups.operations]]
-instruction = "Gloves, apron and goggles on. Clean the clamp with the Cleaner-Degreaser."
+instruction = "Clean the clamp with the Cleaner-Degreaser."
 
 [[setups.operations]]
 instruction = "Scuff the outside faces lightly with the 220 sanding roll for soft metals. Not in the bore or the tapped holes."

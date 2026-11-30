@@ -470,7 +470,7 @@ steps = [
 # drawing's high limit on the fence and end stop.
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "First blank only, before it goes in: prove ch-rocker-strap-01-rough-faces to ch-rocker-strap-04-outline in air. Axes stopped: `G10 L20 P1 Z(the DRO Z − 1.0000)` raises Z0 1.0000. Run each file single block through its first plunges. Then, axes stopped, `G10 L20 P1 Z(the DRO Z + 1.0000)` lowers Z0 1.0000 back." },
+  { kind = "action", text = "First blank only, before it goes in: prove ch-rocker-strap-01-rough-faces to ch-rocker-strap-04-outline in air. `G10 L20 P1 Z(the DRO Z − 1.0000)`. Run each file single block through its first plunges. Then, `G10 L20 P1 Z(the DRO Z + 1.0000)`.0000 back." },
 ]
 
 [[setups.operations]]

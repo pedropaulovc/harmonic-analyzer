@@ -679,7 +679,7 @@ gauge_checks = "other"
 machine_kind = "other"
 title = "Blacken with Oxpho-Blue (the drawing's black oxide)"
 uses = ["steel-wool", "alcohol", "swabs", "stone"]
-machine = "Bench, ventilated"
+machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/blacken.svg", alt = "The finished arm, every surface to be blackened: the strap, the hub's outside and ends, the F bore and the #47 hole." }
 envelope = "other"
@@ -690,7 +690,7 @@ beam = "other"
 instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut. Have #0 steel wool, alcohol and cotton swabs at hand."
 
 [[setups.operations]]
-instruction = "Gloves, apron and goggles on. Wipe the arm clean with alcohol to take off the oil. Hold it by its tips from here on."
+instruction = "Wipe the arm clean with alcohol to take off the oil. Hold it by its tips from here on."
 
 [[setups.operations]]
 speed_kind = "other"

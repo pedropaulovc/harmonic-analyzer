@@ -396,7 +396,7 @@ inspection = "Still clamped: no unfaced patch left on the top, by eye."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "An unfaced patch left: with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0100)` lowers Z0 .010. Run sm-knife-mount-01-back again."
+instruction = "An unfaced patch left: `G10 L20 P1 Z(the DRO Z + .0100)`. Run sm-knife-mount-01-back again."
 
 [[setups.operations]]
 instruction = "Unclamp; mark this face K. Next piece: this setup again from its probe touches."
@@ -439,7 +439,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Over {{cad.back_face_depth_max_in:.3dot}}: lower `G54` Z by the reading less {{cad.back_face_depth_in:.3dot}} and run sm-knife-mount-02-front again. Under {{cad.back_face_depth_min_in:.3dot}}: the piece is scrap (the coupon: saw another from the bar)."
-instruction_detailed = "Over {{cad.back_face_depth_max_in:.3dot}}: with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.back_face_depth_in:.3dot}}))` lowers Z0 by the excess. Run sm-knife-mount-02-front again and check again. Under {{cad.back_face_depth_min_in:.3dot}}: the piece is scrap (the coupon: saw another from the bar)."
+instruction_detailed = "Over {{cad.back_face_depth_max_in:.3dot}}: `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.back_face_depth_in:.3dot}}))`. Run sm-knife-mount-02-front again and check again. Under {{cad.back_face_depth_min_in:.3dot}}: the piece is scrap (the coupon: saw another from the bar)."
 
 [[setups.operations]]
 instruction = "Unclamp; mark this face F, and write the piece's number (1, 2 or T) on it again: facing F took the first one off. The coupon T is done until Setup 8. Next piece: this setup again from its probe touches."
@@ -572,7 +572,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Over {{cad.minus_x_side_width_max_in:.3dot}}: lower `G54` Z by the reading less {{cad.minus_x_side_width_in:.3dot}} and run sm-knife-mount-05-width again. Under {{cad.minus_x_side_width_min_in:.3dot}}: the blank is scrap."
-instruction_detailed = "Over {{cad.minus_x_side_width_max_in:.3dot}}: with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.minus_x_side_width_in:.3dot}}))` lowers Z0 by the excess. Run sm-knife-mount-05-width again and check again. Under {{cad.minus_x_side_width_min_in:.3dot}}: the blank is scrap."
+instruction_detailed = "Over {{cad.minus_x_side_width_max_in:.3dot}}: `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.minus_x_side_width_in:.3dot}}))`. Run sm-knife-mount-05-width again and check again. Under {{cad.minus_x_side_width_min_in:.3dot}}: the blank is scrap."
 
 [[setups.operations]]
 instruction = "Unclamp; mark the faced end N."
@@ -613,7 +613,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Height over {{cad.bottom_face_height_max_in:.3dot}}: stop the file there. With the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.bottom_face_height_mm:in.4dot}}))` lowers Z0 by the excess. Run sm-knife-mount-06-top-holes again from its start and re-check. Under {{cad.bottom_face_height_min_in:.3dot}}: the blank is scrap."
+instruction = "Height over {{cad.bottom_face_height_max_in:.3dot}}: stop the file there. `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.bottom_face_height_mm:in.4dot}}))`. Run sm-knife-mount-06-top-holes again from its start and re-check. Under {{cad.bottom_face_height_min_in:.3dot}}: the blank is scrap."
 
 [[setups.operations]]
 speed_kind = "spindle"

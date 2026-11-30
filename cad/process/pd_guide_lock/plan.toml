@@ -191,7 +191,7 @@ gauge_checks = "other"
 machine_kind = "other"
 title = "Black oxide: blacken with Oxpho-Blue, oil"
 uses = ["steel-wool", "alcohol", "swabs"]
-machine = "Bench, ventilated"
+machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/blacken.svg", alt = "The finished plate face on, blackened all over: both faces, every edge and the four corners; no holes yet (drilled at assembly)." }
 envelope = "other"
@@ -205,7 +205,7 @@ instruction = "Have #0 steel wool, alcohol and cotton swabs at hand."
 instruction = "The drawing's finish, {{cad.finish}}: here the whole plate is blackened and sealed with {{fluid.steel.finish}} (its holes are drilled at assembly and left bare and wiped with {{fluid.steel.finish}} there). Blacken it with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut."
 
 [[setups.operations]]
-instruction = "Gloves, apron and goggles on. Wipe the plates clean with alcohol to take off the oil and filings. Hold each by its edges from here on. No sanding: the filed edges and the strip's faces are bright metal already."
+instruction = "Wipe the plates clean with alcohol to take off the oil and filings. Hold each by its edges from here on. No sanding: the filed edges and the strip's faces are bright metal already."
 
 [[setups.operations]]
 instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover both faces and every edge of each plate, dipping at each pass. A spot that will not darken: #0 steel wool, then the solution again."

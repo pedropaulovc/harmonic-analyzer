@@ -354,7 +354,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "`G54` X0 {{process.left_end_skim_mm:in.3dot}} right of the LEFT end, Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe, spindle off: touch the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; touch the blank's LEFT end toward +X, `G10 L20 P1 X-.1149` (its .0549 radius plus the {{process.left_end_skim_mm:in.3dot}} end skim: X0 is the finished end)."
+instruction_detailed = "3D probe: touch the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; touch the blank's LEFT end toward +X, `G10 L20 P1 X-.1149` (its .0549 radius plus the {{process.left_end_skim_mm:in.3dot}} end skim: X0 is the finished end)."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the skimmed underside, the top's high point less the {{process.underside_skim_mm:in.3dot}} skim."
@@ -365,7 +365,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-platen-bottom-guide-01-underside (`M6 T1`, 1/2 in end mill; set 2450: the display rests near 2485, not 2380): skim the top face at Z0, in passes along the rail no wider than {{process.face_stepover_max_mm:in.3dot}}. A cold-finished patch left: with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0100)` lowers Z0 .010; run it again. Unclamp; mark this face U (the underside) with marking fluid."
+instruction = "Run pd-platen-bottom-guide-01-underside (`M6 T1`, 1/2 in end mill; set 2450: the display rests near 2485, not 2380): skim the top face at Z0, in passes along the rail no wider than {{process.face_stepover_max_mm:in.3dot}}. A cold-finished patch left: `G10 L20 P1 Z(the DRO Z + .0100)`; run it again. Unclamp; mark this face U (the underside) with marking fluid."
 settings = "em-half-carbide-1018-3439-face"
 milling_cuts = [
   { name = "underside", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = ["{{process.left_end_skim_mm}}", "{{process.right_end_station_mm}}"] },
@@ -646,7 +646,7 @@ instruction = "Not made here: the five #4-40 platen taps (transferred from MHA-P
 machine_kind = "other"
 title = "Black oxide + oil: blacken with Oxpho-Blue"
 uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
-machine = "Bench, ventilated"
+machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/finish.svg", alt = "The finished rail, every face, both ends and the four lock taps swabbed with the Oxpho-Blue, then sealed with {{fluid.finish}}." }
 envelope = "other"
@@ -657,7 +657,7 @@ beam = "other"
 instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut. Have #0 steel wool, alcohol and cotton swabs at hand."
 
 [[setups.operations]]
-instruction = "Gloves, apron and goggles on. Wipe the rail clean with alcohol, into the four taps, to take off the oil. Hold it by its ends from here on."
+instruction = "Wipe the rail clean with alcohol, into the four taps, to take off the oil. Hold it by its ends from here on."
 
 [[setups.operations]]
 instruction = "Brighten every face lightly with the 220 sanding roll, keeping the faces flat. Not in the taps. Wipe it with alcohol again."

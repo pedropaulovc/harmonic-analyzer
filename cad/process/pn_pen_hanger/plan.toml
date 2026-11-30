@@ -459,7 +459,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Gloves and goggles on. Degrease the strap front (lower 1.75 in) and the U-guide's outer flat web with Birchwood Casey Cleaner-Degreaser; let dry."
+instruction = "Degrease the strap front (lower 1.75 in) and the U-guide's outer flat web with Birchwood Casey Cleaner-Degreaser; let dry."
 
 [[setups.operations]]
 instruction = "Dry-fit the support block, four 1-3/16 parallel stacks, twin packing blocks, strap, U-guide, and parchment-wrapped foot end-stop. Check lower flange flush with foot, square over corners, open air under packing blocks, zero rock."
@@ -548,7 +548,7 @@ gauge_checks = [
 machine_kind = "other"
 title = "Blacken steel strap (Oxpho-Blue) and brass U-guide (Brass Black)"
 uses = ["steel-wool", "alcohol", "swabs", "pen-rod", "brass-black"]
-machine = "Bench, ventilated"
+machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "Finished hanger blackened all over: Oxpho-Blue on 1018 steel strap, Brass Black on C260 brass U-guide." }
 envelope = "other"
@@ -556,6 +556,6 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Gloves, apron, and goggles on. Degrease with alcohol. Blacken the 1018 steel strap with Brownells Oxpho-Blue (apply 60 s, wipe, burnish with #0 steel wool, repeat for even blue-black) and the C260 brass U-guide with Birchwood Casey Brass Black (apply ~1 min, cold-water rinse, pat dry, repeat for deep black). Seal all over with {{fluid.finish}} and wipe the excess."
+instruction = "Degrease with alcohol. Blacken the 1018 steel strap with Brownells Oxpho-Blue (apply 60 s, wipe, burnish with #0 steel wool, repeat for even blue-black) and the C260 brass U-guide with Birchwood Casey Brass Black (apply ~1 min, cold-water rinse, pat dry, repeat for deep black). Seal all over with {{fluid.finish}} and wipe the excess."
 inspection = "Even black finish on both steel strap and brass U-guide; pen rod MHA-PN-04 still slides freely under its own weight; U-guide does not move by hand. Tight: blow steel wool strands out of the slots and retry; still tight or U-guide moves: scrap the hanger as in Setup 7."
 gauge_checks = "other"

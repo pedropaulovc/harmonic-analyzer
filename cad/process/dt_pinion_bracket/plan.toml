@@ -389,7 +389,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Thickness over {{cad.broad_face_b_thickness_max_in:.3dot}} at either end: stop the file at its `M6 T2` stop. Keep `G54` as it is: no new touch-offs (face B is already cut). With the axes stopped, `G10 L20 P1 Z(the DRO Z + (the larger end reading − {{cad.broad_face_b_thickness_mm:in.3dot}}))` lowers Z0 by the excess; run dt-pinion-bracket-02-flat again from its start. Under {{cad.broad_face_b_thickness_min_in:.3dot}}: the blank is scrap."
+instruction = "Thickness over {{cad.broad_face_b_thickness_max_in:.3dot}} at either end: stop the file at its `M6 T2` stop. Keep `G54` as it is: no new touch-offs (face B is already cut). `G10 L20 P1 Z(the DRO Z + (the larger end reading − {{cad.broad_face_b_thickness_mm:in.3dot}}))`; run dt-pinion-bracket-02-flat again from its start. Under {{cad.broad_face_b_thickness_min_in:.3dot}}: the blank is scrap."
 
 [[setups.operations]]
 fluid = "drill"
@@ -593,7 +593,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "GO pin refused: clear the chips and gauge again. Still refused, or the depth short: with the axes stopped, `G10 L20 P1 Z(the DRO Z + the depth's shortfall)` lowers Z0 by it (skip this for the GO pin alone); run dt-pinion-bracket-04-edge again from its start: the end mill's second circles take out what sprang back. Gauge again."
+instruction = "GO pin refused: clear the chips and gauge again. Still refused, or the depth short: `G10 L20 P1 Z(the DRO Z + the depth's shortfall)` (skip this for the GO pin alone); run dt-pinion-bracket-04-edge again from its start: the end mill's second circles take out what sprang back. Gauge again."
 
 [[setups.operations]]
 instruction = "The NO-GO pin entering or the seat too deep (the metal is gone), or the GO pin still refused after the second run (the program's circle cuts no larger): that strap is scrap; make another from Setup 1. Check the seat drill and Z0 before the second strap."

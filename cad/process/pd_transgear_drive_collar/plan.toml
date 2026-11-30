@@ -380,7 +380,7 @@ beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.outer_dia_mm}}"], se
 
 [[setups.operations]]
 instruction = "`G54` Y0 midway between the jaw faces, X0 midway across the outside: the 3D probe."
-instruction_detailed = "3D probe in, spindle off, its ball about .10 below the jaw tops, about 1 in clear of the collar along X: touch the fixed jaw's face toward +Y, `G10 L20 P1 Y0`; jog across and touch the moving jaw's face toward −Y, `G10 L20 P1 Y(half the DRO's work Y)`. Raise Z clear of the work; jog to Y0 beside the collar. Its ball .10 below the rear face, between the jaws: touch the outside toward +X, `G10 L20 P1 X0`; raise Z clear of the work, cross over, lower and touch toward −X, `G10 L20 P1 X(half the DRO's work X)`. Both jaws grip the turned outside, so X0 Y0 is its axis, the axis the pilot was turned on; the bore is drilled there in Op 180."
+instruction_detailed = "3D probe in, its ball about .10 below the jaw tops, about 1 in clear of the collar along X: touch the fixed jaw's face toward +Y, `G10 L20 P1 Y0`; jog across and touch the moving jaw's face toward −Y, `G10 L20 P1 Y(half the DRO's work Y)`. Raise Z clear of the work; jog to Y0 beside the collar. Its ball .10 below the rear face, between the jaws: touch the outside toward +X, `G10 L20 P1 X0`; raise Z clear of the work, cross over, lower and touch toward −X, `G10 L20 P1 X(half the DRO's work X)`. Both jaws grip the turned outside, so X0 Y0 is its axis, the axis the pilot was turned on; the bore is drilled there in Op 180."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the rear face, the 3D probe."

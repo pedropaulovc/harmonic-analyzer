@@ -41,6 +41,13 @@ Owner feedback (Pedro, 2026-11-29, on the channel lever's traveler):
   fills black unless something sets ``fill="none"``: a bent callout leader
   drawn with the ``arrow`` role (which sets no fill) printed as a black
   triangle on the lever's saw picture.
+- **Nothing the standing page says, re-worded** (rule T18; the traveler
+  review of 2026-11-30 confirmed each across several sheets):
+  ``printed_text.STANDING_REPEATS`` refuses the finishing chemicals'
+  protective gear and air, "axes stopped" and the sign's effect on a
+  ``G10 L20 P1`` shift, a unit reminder, a list of when to home again, and
+  the 3D probe's "spindle off" and "radius short". A step's own value and its
+  departure pass.
 
 The printed text is every string of an enrolled plan (its ``[cad]`` binding
 and the identifier fields ``ref``, ``tool``, ``settings`` and ``gauge`` hold
@@ -59,7 +66,7 @@ from collections.abc import Iterator
 import pytest
 
 import _process_plans
-from printed_text import OWNER, PROVENANCE, bare_hand, findings
+from printed_text import OWNER, PROVENANCE, STANDING_REPEATS, bare_hand, findings
 
 # Fields that hold a key or a path, never printed text.
 IDENTIFIERS = frozenset({"ref", "tool", "settings", "gauge", "file", "shop", "cad", "uses", "fluid"})
@@ -200,6 +207,70 @@ def test_no_op_says_a_speed_is_untested_or_what_to_do_on_chatter(stem: str) -> N
         "printed chatter / untested-speed text (the standing page's Chatter row and the ✓ "
         "prechips derives from measured_cuts say it):\n" + "\n".join(found)
     )
+
+
+@pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
+def test_no_step_re_words_the_standing_page(stem: str) -> None:
+    found = [
+        f"{row}: {hit}" for pattern, row in STANDING_REPEATS for hit in _found(pattern, printed(plan(stem), stem))
+    ]
+    assert not found, "says again what the standing page says (keep the step's own value):\n" + "\n".join(found)
+
+
+def test_each_standing_repeat_names_a_standing_row() -> None:
+    shop = _process_plans.load_shop()
+    labels = [label for key in shop["standing"]["notes"] for label, _ in shop["notes"][key]["rows"]]
+    for _, row in STANDING_REPEATS:
+        name = row.partition(" (")[0]
+        assert any(label.startswith(name) for label in labels), row
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Gloves, apron and goggles on. Wipe the levers clean with alcohol.",
+        "Gloves and goggles on. Degrease the strap front.",
+        "hold by its edges after degreasing; gloves, apron, goggles on",
+        "Bench, ventilated",
+        "A sawn patch left: with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0100)`; run it again.",
+        "Torn: Reset; axes stopped, `G10 L20 P1 Z(the DRO Z + .0020)`; run the file again.",
+        "Then `G10 L20 P1 Z(the DRO Z − the written excess)`, the axes stopped, back for the next blank.",
+        "`G10 L20 P1 Z(the DRO Z + (the reading − .3000))`, which lowers Z0 by the excess; run it again.",
+        "`G10 L20 P1 Z(the DRO Z + .0100)` lowers Z0 .010; run it again.",
+        "shallow: `G10 L20 P1 X(the DRO X + the shortfall)` (X0 toward −X), the file again",
+        "`G10 L20 P1 X(the DRO X + s)` moves X0 toward −X by s; rerun the file",
+        "G10 L20 P1 Z(the DRO Z + .0100) lowers Z0 .010; run it again.",
+        "Every value in inches (mm = in × 25.4).",
+        "After homing again here (a power cycle, an E-stop, an alarm or a crash), look at the blank.",
+        "since T1 parked (a controller reset, an alarm, a stall or an E-stop): from the homed Z",
+        "`G10 L20 P1 Y-.0549` (the ball's centre stops its radius short of Y0)",
+        "3D probe in, spindle off, its ball level with the shaft's axis.",
+        "3D probe, spindle off: touch the fixed jaw's face.",
+    ],
+)
+def test_a_standing_repeat_is_caught(text: str) -> None:
+    assert any(pattern.search(text) for pattern, _ in STANDING_REPEATS)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "A sawn patch left: `G10 L20 P1 Z(the DRO Z + .0100)`; run it again.",
+        "Then `G10 L20 P1 Z(the DRO Z − the written excess)`: Z0 goes back for the next blank.",
+        "`G10 L20 P1 Z(the DRO Z − s)`, s = .1040 − the largest block that enters + .001; run it again.",
+        "`G10 L20 P1 Y(−.0549 + (W − 4.0000))`, which moves Y0 4.0000 − W toward +Y from the jaw's face.",
+        "on the foot end toward +X: `G10 L20 P1 X-.0749` (the probe's radius .0549 plus the .020 skim to its left)",
+        "From here to the end of ms-stop-block-04-height do not home.",
+        "Only after homing (`$H`) since T1 parked: from the homed Z, MDI `G0 X1.0000`.",
+        "the tap guide in the 1/2 in collet, pointed end out, spindle off",
+        "Spray outdoors or in a well-ventilated space, at 50–90 °F.",
+        "read the highest point on the lever indicator (mm ÷ 25.4)",
+        "X0 on the LEFT end, the axes stopped: MDI `G53 G0 Z0`, then `G0 X1.0000`.",
+        "Bench",
+    ],
+)
+def test_a_steps_own_value_or_departure_passes(text: str) -> None:
+    assert not any(pattern.search(text) for pattern, _ in STANDING_REPEATS)
 
 
 def test_the_standing_page_says_chatter_once_and_the_footnote_points_to_it() -> None:

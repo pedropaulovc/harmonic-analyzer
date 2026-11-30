@@ -532,12 +532,12 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "First load only: unclamp, lift out the blank against the fixed jaw (the load's lowest number), mic it near its left end, write the reading H on its A face beside its number, then put it back flush and clamp again."
-inspection = "Hub thickness {{cad.hub_far_face_length_min_in:.4dot}}–{{cad.hub_far_face_length_max_in:.4dot}} (every blank is faced across its whole B face). In the band: straight on to ch-channel-lever-02-pocket-b, skipping the next op. Over .3010: the next op. Under .3000: this load's four are scrap; with the axes stopped, `G10 L20 P1 Z(the DRO Z − ({{process.hub_thickness_mm:in.4dot}} − the reading))`, which raises Z0 by the shortfall, then load four new blanks (Op 190)."
+inspection = "Hub thickness {{cad.hub_far_face_length_min_in:.4dot}}–{{cad.hub_far_face_length_max_in:.4dot}} (every blank is faced across its whole B face). In the band: straight on to ch-channel-lever-02-pocket-b, skipping the next op. Over .3010: the next op. Under .3000: this load's four are scrap; `G10 L20 P1 Z(the DRO Z − ({{process.hub_thickness_mm:in.4dot}} − the reading))`, then load four new blanks (Op 190)."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.hub_far_face_length_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "First load only, once, and only when the op before read over .3010: lower Z0 by the excess and run ch-channel-lever-01-face-b again."
-instruction_detailed = "With the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{process.hub_thickness_mm:in.4dot}}))`, which lowers Z0 by the excess: a reading of .3015 lowers Z0 .0010. Run ch-channel-lever-01-face-b again. The corrected Z0 stays for ch-channel-lever-02-pocket-b onward, for every later load and for side A."
+instruction_detailed = "`G10 L20 P1 Z(the DRO Z + (the reading − {{process.hub_thickness_mm:in.4dot}}))`. Run ch-channel-lever-01-face-b again. The corrected Z0 stays for ch-channel-lever-02-pocket-b onward, for every later load and for side A."
 
 [[setups.operations]]
 instruction = "Only after the Z0 correction: unclamp, mic the same blank again near its left end, write this reading over H, put it back flush and clamp again."
@@ -572,7 +572,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "First load only, still clamped: the pocket's floor, on the blank against the fixed jaw (the one carrying H): the calipers' depth rod from the hub across to the floor beside it. Write the reading O beside H."
-inspection = "Web near face {{cad.plate_near_face_offset_min_in:.3dot}}–{{cad.plate_near_face_offset_max_in:.3dot}} below the hub's B face. Outside: measure again on the slot's far side. Still under: `G10 L20 P1 Z(the DRO Z + s)` lowers Z0 by s = {{process.plate_offset_mm:in.3dot}} − O; run ch-channel-lever-02-pocket-b again, then `G10 L20 P1 Z(the DRO Z − s)` raises Z0 back; measure again. Still over (the floor cut too deep): this load's four are scrap; check Z0 (Op 170) before four new blanks go in."
+inspection = "Web near face {{cad.plate_near_face_offset_min_in:.3dot}}–{{cad.plate_near_face_offset_max_in:.3dot}} below the hub's B face. Outside: measure again on the slot's far side. Still under: `G10 L20 P1 Z(the DRO Z + s)`, s = {{process.plate_offset_mm:in.3dot}} − O; run ch-channel-lever-02-pocket-b again, then `G10 L20 P1 Z(the DRO Z − s)`; measure again. Still over (the floor cut too deep): this load's four are scrap; check Z0 (Op 170) before four new blanks go in."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.plate_near_face_offset_band_mm}}" }]
 
 [[setups.operations]]
@@ -747,7 +747,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "First load only, still clamped: the pocket's depth on the blank carrying H and O (the load's lowest number, now against the moving jaw), the calipers' depth rod from the hub's A face down to the pocket's floor (the web .114–.120 on this blank)."
-inspection = "H − O − .120 to H − O − .114; at H .3005 and O .091: .0895–.0955. Outside: remeasure on the slot's far side. Still under: `G10 L20 P1 Z(the DRO Z + s)` lowers Z0 by s = H − O − {{process.plate_thickness_mm:in.3dot}} − the reading; rerun ch-channel-lever-05-pocket-a, then `G10 L20 P1 Z(the DRO Z − s)` raises Z0 back; remeasure. Still over: this load's four are scrap; do not run ch-channel-lever-06-outline on them; check Z0 before the next load."
+inspection = "H − O − .120 to H − O − .114; at H .3005 and O .091: .0895–.0955. Outside: remeasure on the slot's far side. Still under: `G10 L20 P1 Z(the DRO Z + s)`, s = H − O − {{process.plate_thickness_mm:in.3dot}} − the reading; rerun ch-channel-lever-05-pocket-a, then `G10 L20 P1 Z(the DRO Z − s)`; remeasure. Still over: this load's four are scrap; do not run ch-channel-lever-06-outline on them; check Z0 before the next load."
 gauge_checks = [{ gauge = "calipers", band_mm = [2.2733, 2.4257] }]
 
 [[setups]]
@@ -843,7 +843,7 @@ gauge_checks = [
 machine_kind = "other"
 title = "Black oxide: blacken with Oxpho-Blue"
 uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
-machine = "Bench, ventilated"
+machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished lever, as inspected, to be blackened all over: the hub, the bar, the bore and the holes." }
 envelope = "other"
@@ -854,7 +854,7 @@ beam = "other"
 instruction = "The drawing's finish: {{cad.finish}}, all over (no masking). Done in the shop with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut."
 
 [[setups.operations]]
-instruction = "Gloves, apron and goggles on. Wipe the levers clean with alcohol to take off the oil and the marker numbers. Hold each by its edges from here on."
+instruction = "Wipe the levers clean with alcohol to take off the oil and the marker numbers. Hold each by its edges from here on."
 
 [[setups.operations]]
 instruction = "No sanding: the machined faces are bright metal already, and the hub and web are at their final thickness. A rust spot or stain only: touch that spot lightly with the 220 roll, never on the hub faces. Wipe it with alcohol again."

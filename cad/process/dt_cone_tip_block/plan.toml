@@ -79,7 +79,7 @@
 # M0 leaves (wiki.fluidnc.com/en/features/single_block_mode), so each tap
 # stop is its own file ending M30 over its hole (dt-cone-tip-block-05-foot-tap, dt-cone-tip-block-07-pinch-tap, dt-cone-tip-block-09-adjuster-tap).
 #
-# Zeroing: every X/Y and Z zero is the 3D probe, spindle off (the standing
+# Zeroing: every X/Y and Z zero is the 3D probe (the standing
 # page's touch), but the saw's: dt-cone-tip-block-11-slit loads no tool, so
 # the saw's tooth itself is touched off on W on a .002 feeler leaf.
 #
@@ -696,7 +696,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-02-east (`M6 T1`; 2450, display near 2485): skim the face up at Z0. A sawn patch left: with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0100)` lowers Z0 .010; run it again. Unclamp; file the burr off the skimmed face's edges; mark this face E again."
+instruction = "Run dt-cone-tip-block-02-east (`M6 T1`; 2450, display near 2485): skim the face up at Z0. A sawn patch left: `G10 L20 P1 Z(the DRO Z + .0100)`; run it again. Unclamp; file the burr off the skimmed face's edges; mark this face E again."
 settings = "em-half-carbide-1018-3439-face"
 inspection = "E cut clean end to end, no sawn patch left, by eye."
 gauge_checks = "other"
@@ -777,7 +777,7 @@ settings = "em-half-carbide-1018-3439-face"
 # check still decides. A sharp end mill swapped into T1 is measured by the
 # file's M6 T1 on the tool setter, so Z0 stands: a touch-off on the skimmed
 # SEAT would move Z0 up to it and the file would cut air (codjiflo #3876 r2).
-inspection = "At the `M6 T2` stop: SEAT Ra {{cad.seat_finish_callout}} µin or finer, even, no tear or chatter (eye, fingernail). Torn: Reset; axes stopped, `G10 L20 P1 Z(the DRO Z + .0020)` lowers Z0; run the file again. Torn again: a sharp end mill in T1 (Z0 stands), Z0 .002 lower again, the file again. Still torn: scrap."
+inspection = "At the `M6 T2` stop: SEAT Ra {{cad.seat_finish_callout}} µin or finer, even, no tear or chatter (eye, fingernail). Torn: Reset; `G10 L20 P1 Z(the DRO Z + .0020)`; run the file again. Torn again: a sharp end mill in T1 (Z0 stands), Z0 .002 lower again, the file again. Still torn: scrap."
 gauge_checks = "other"
 milling_cuts = [
   { name = "seat face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.length_target_mm}}" },
@@ -1105,7 +1105,7 @@ instruction = "Same file, `M6 T6` (1/4 in 90° chamfer mill, at least .50 out of
 diagram = { file = "diagrams/adjuster-csk.svg", alt = "As Setup 8's picture: the 1/4 in 90° chamfer mill in the adjuster's mouth at N, its point {{process.csk_tip_depth_mm:in.3dot}} down, on its one circle: the countersink Ø{{cad.adjuster_csk_dia_in:.3dot}} × 90°." }
 rpm = 1400
 feed = "{{process.chamfer_feed_per_min_mm:in.1f}} in/min"
-inspection = "Ø{{cad.adjuster_csk_dia_min_in:.3dot}}–{{cad.adjuster_csk_dia_max_in:.3dot}} at N: calipers' inside jaws across the rim, two places 90° apart. Under: axes stopped, `G10 L20 P1 Z(the DRO Z + .0020)` lowers Z0; run dt-cone-tip-block-08-adjuster again whole. Over: scrap; make another from Setup 1."
+inspection = "Ø{{cad.adjuster_csk_dia_min_in:.3dot}}–{{cad.adjuster_csk_dia_max_in:.3dot}} at N: calipers' inside jaws across the rim, two places 90° apart. Under: `G10 L20 P1 Z(the DRO Z + .0020)`; run dt-cone-tip-block-08-adjuster again whole. Over: scrap; make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.adjuster_csk_dia_band_mm}}" }]
 milling_cuts = [
   { name = "north countersink", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, rpm = 1400, feed_mm_min = "{{process.chamfer_feed_per_min_mm}}", axial_doc_mm = "{{process.csk_tip_depth_mm}}", radial_woc_mm = "{{process.csk_tip_depth_mm}}", stations_mm = "{{cad.adjuster_height_ref}}" },
@@ -1187,7 +1187,7 @@ sizing = "other"
 instruction = "Run dt-cone-tip-block-10-south-csk (`M6 T6`, chamfer mill; set 1400): its point fed {{process.csk_tip_depth_mm:in.3dot}} down the adjuster's axis, once round the circle of radius {{process.csk_orbit_mm:in.4dot}}: countersink Ø{{cad.adjuster_csk_dia_in:.3dot}} × 90° at S."
 rpm = 1400
 feed = "{{process.chamfer_feed_per_min_mm:in.1f}} in/min"
-inspection = "Ø{{cad.adjuster_csk_dia_min_in:.3dot}}–{{cad.adjuster_csk_dia_max_in:.3dot}} at S, as at N, round on the thread. Under: axes stopped, `G10 L20 P1 Z(the DRO Z + .0020)` lowers Z0; run dt-cone-tip-block-10-south-csk again. Over, or the rim offset (D not set): scrap; make another from Setup 1."
+inspection = "Ø{{cad.adjuster_csk_dia_min_in:.3dot}}–{{cad.adjuster_csk_dia_max_in:.3dot}} at S, as at N, round on the thread. Under: `G10 L20 P1 Z(the DRO Z + .0020)`; run dt-cone-tip-block-10-south-csk again. Over, or the rim offset (D not set): scrap; make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.adjuster_csk_dia_band_mm}}" }]
 milling_cuts = [
   { name = "south countersink", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, rpm = 1400, feed_mm_min = "{{process.chamfer_feed_per_min_mm}}", axial_doc_mm = "{{process.csk_tip_depth_mm}}", radial_woc_mm = "{{process.csk_tip_depth_mm}}", stations_mm = "{{cad.adjuster_height_ref}}" },
@@ -1310,7 +1310,7 @@ steps = [
   { kind = "check", text = "Leaves stacked to {{cad.slit_width_min_in:.3dot}} enter the slit to the adjuster; stacked to {{cad.slit_width_max_in:.3dot}} they do not." },
   { kind = "stop", text = "The {{cad.slit_width_min_in:.3dot}} stack refused: blow the slit out, stroke a fine needle file along it, gauge again." },
 ]
-inspection = "The slit opens into the adjuster's thread; W's #30 opens full round into it. Slit short of the thread: axes stopped, `G10 L20 P1 X(the DRO X + .010)` moves X0 toward −X, the saw .010 deeper into TOP; run dt-cone-tip-block-11-slit again from its start. The {{cad.slit_width_max_in:.3dot}} stack enters, or the #30 not full round: the block is scrap; make another from Setup 1."
+inspection = "The slit opens into the adjuster's thread; W's #30 opens full round into it. Slit short of the thread: `G10 L20 P1 X(the DRO X + .010)`, the saw .010 deeper into TOP; run dt-cone-tip-block-11-slit again from its start. The {{cad.slit_width_max_in:.3dot}} stack enters, or the #30 not full round: the block is scrap; make another from Setup 1."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -1362,7 +1362,7 @@ gauge_checks = "other"
 machine_kind = "other"
 title = "Black oxide: blacken with Oxpho-Blue, seal with {{fluid.finish}}"
 uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
-machine = "Bench, ventilated"
+machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/finish.svg", alt = "The finished block, every face, the slit and the three tapped holes swabbed with the Oxpho-Blue, then sealed with {{fluid.finish}}." }
 envelope = "other"
@@ -1373,7 +1373,7 @@ beam = "other"
 instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut. Have #0 steel wool, alcohol and cotton swabs at hand."
 
 [[setups.operations]]
-instruction = "Gloves, apron and goggles on. Wipe the block clean with alcohol, into the slit and the holes, to take off the oil. Hold it by its ends from here on."
+instruction = "Wipe the block clean with alcohol, into the slit and the holes, to take off the oil. Hold it by its ends from here on."
 
 [[setups.operations]]
 instruction = "Brighten every face except SEAT lightly with the 220 sanding roll, keeping the faces flat; SEAT only wiped clean. Not in the holes or the slit. Wipe it with alcohol again."

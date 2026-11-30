@@ -1219,7 +1219,7 @@ instruction = "Take the .0930 plus pin out of the drive-pin hole."
 
 [[setups.operations]]
 instruction = "`G54` Y0 the stub's axis: 3D probe."
-instruction_detailed = "3D probe in, spindle off, its ball level with the stub's axis, on the stub between the spigot and the dome: from the −Y side, `G10 L20 P1 Y0`; jog Z up clear of the stub, then from the +Y side `G10 L20 P1 Y(half the DRO's work Y reading)`."
+instruction_detailed = "3D probe in, its ball level with the stub's axis, on the stub between the spigot and the dome: from the −Y side, `G10 L20 P1 Y0`; jog Z up clear of the stub, then from the +Y side `G10 L20 P1 Y(half the DRO's work Y reading)`."
 
 [[setups.operations]]
 instruction = "`G54` X0 F: 3D probe toward −X, .098 off the axis (off F's centre hole)."

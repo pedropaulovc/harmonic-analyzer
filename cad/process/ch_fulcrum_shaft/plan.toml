@@ -439,7 +439,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], 
 
 [[setups.operations]]
 instruction = "`G54` Y0 the shaft's axis and X0 the datum tip: 3D probe."
-instruction_detailed = "3D probe in, spindle off, its ball level with the shaft's axis. Y: touch the O.D. toward +Y from the moving-jaw side, left of the jaws: `G10 L20 P1 Y-{{process.y0_probe_mm:in.4dot}}` (the supplied Ø{{process.stock_dia_in:.4dot}} ground rod's radius plus the probe's; the rod is not miked, it is used as bought). X: touch the datum tip toward +X at Y0: `G10 L20 P1 X-{{process.probe_radius_mm:in.4dot}}`."
+instruction_detailed = "3D probe in, its ball level with the shaft's axis. Y: touch the O.D. toward +Y from the moving-jaw side, left of the jaws: `G10 L20 P1 Y-{{process.y0_probe_mm:in.4dot}}` (the supplied Ø{{process.stock_dia_in:.4dot}} ground rod's radius plus the probe's; the rod is not miked, it is used as bought). X: touch the datum tip toward +X at Y0: `G10 L20 P1 X-{{process.probe_radius_mm:in.4dot}}`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the top of the O.D., touched with the 3D probe over the axis."

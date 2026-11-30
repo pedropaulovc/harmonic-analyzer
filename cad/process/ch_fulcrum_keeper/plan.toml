@@ -412,7 +412,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A cold-finished patch left: with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0100)` lowers Z0 .010; run ch-fulcrum-keeper-01-far again and check again."
+instruction = "A cold-finished patch left: `G10 L20 P1 Z(the DRO Z + .0100)`; run ch-fulcrum-keeper-01-far again and check again."
 
 [[setups.operations]]
 instruction = "Unclamp; mark this face F (marking fluid and a scribed F)."
@@ -448,7 +448,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.far_side_width_max_in:.3dot}}: reclamp as before; pick up X0 (the left end) and Y0 (the fixed jaw) again with the 3D probe as at this setup's start (Z0 stays the stacks' top); with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.far_side_width_mm:in.3dot}}))`, which lowers Z0 by the excess; run ch-fulcrum-keeper-02-width again and mic again. Under {{cad.far_side_width_min_in:.3dot}}: the blank is scrap."
+instruction = "Over {{cad.far_side_width_max_in:.3dot}}: reclamp as before; pick up X0 (the left end) and Y0 (the fixed jaw) again with the 3D probe as at this setup's start (Z0 stays the stacks' top); `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.far_side_width_mm:in.3dot}}))`; run ch-fulcrum-keeper-02-width again and mic again. Under {{cad.far_side_width_min_in:.3dot}}: the blank is scrap."
 
 [[setups]]
 machine_kind = "other"
@@ -486,7 +486,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A sawn patch left: abort the file; with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0100)` lowers Z0 .010; run ch-fulcrum-keeper-03-seat again from the start and check again at its `M6 T2` stop."
+instruction = "A sawn patch left: abort the file; `G10 L20 P1 Z(the DRO Z + .0100)`; run ch-fulcrum-keeper-03-seat again from the start and check again at its `M6 T2` stop."
 
 [[setups.operations]]
 fluid = "drill"
@@ -658,13 +658,13 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Any of the three under its band: the part is scrap. Foot over its band (the X of the last pass sets it; a Z drop cannot): in the re-cut below, after the X0 pick-up, `G10 L20 P1 X(the DRO X + the excess)` moves X0 toward −X by it. Lug over: the drop d = the lug reading − {{cad.lug_outer_face_thickness_mm:in.4dot}}; d shortens the length too (one Z0). If the length reading − d would fall under {{cad.foot_tip_length_min_in:.3dot}}: no drop (d = 0; re-cut only for the foot); rub O flat on the stone's 320 face until the lug miks in its band."
+instruction = "Any of the three under its band: the part is scrap. Foot over its band (the X of the last pass sets it; a Z drop cannot): in the re-cut below, after the X0 pick-up, `G10 L20 P1 X(the DRO X + the excess)`. Lug over: the drop d = the lug reading − {{cad.lug_outer_face_thickness_mm:in.4dot}}; d shortens the length too (one Z0). If the length reading − d would fall under {{cad.foot_tip_length_min_in:.3dot}}: no drop (d = 0; re-cut only for the foot); rub O flat on the stone's 320 face until the lug miks in its band."
 
 [[setups.operations]]
 instruction = "Only the length over: d = the length reading − {{cad.foot_tip_length_mm:in.3dot}}, but never more than the lug reading − {{cad.lug_outer_face_thickness_min_in:.4dot}} − .001 (the lug stays in its band). If that cap leaves the length over: after the re-cut, rub the foot tip flat on the stone's 320 face, square to I, until the length miks in its band (Setup 8 reads the foot hole from it)."
 
 [[setups.operations]]
-instruction = "Re-cut by d (only the foot over: d = 0, Z0 unchanged): reclamp as before; pick up X0 (the seat) and Y0 (the fixed jaw) again with the 3D probe as at this setup's start (Z0 stays the stacks' top). With the axes stopped, `G10 L20 P1 Z(the DRO Z + d)` lowers Z0 by d. Run ch-fulcrum-keeper-05-step again (its upper levels cut air) and check again: lug, length, foot."
+instruction = "Re-cut by d (only the foot over: d = 0, Z0 unchanged): reclamp as before; pick up X0 (the seat) and Y0 (the fixed jaw) again with the 3D probe as at this setup's start (Z0 stays the stacks' top). `G10 L20 P1 Z(the DRO Z + d)`. Run ch-fulcrum-keeper-05-step again (its upper levels cut air) and check again: lug, length, foot."
 
 [[setups]]
 machine_kind = "other"
@@ -812,7 +812,7 @@ instruction = "In band: go on to the blackening. If it must wait, wipe each keep
 machine_kind = "other"
 title = "Blacken with Oxpho-Blue (the drawing's black oxide)"
 uses = ["sanding-roll", "steel-wool", "alcohol", "swabs", "stone"]
-machine = "Bench, ventilated"
+machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/blacken.svg", alt = "The finished keeper, every surface to be blackened: the faces, the crown, the bore, the foot hole and the crown hole." }
 envelope = "other"
@@ -823,7 +823,7 @@ beam = "other"
 instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut."
 
 [[setups.operations]]
-instruction = "Gloves, apron and goggles on. Wipe the keeper clean with alcohol to take off the oil. Hold it by its edges from here on."
+instruction = "Wipe the keeper clean with alcohol to take off the oil. Hold it by its edges from here on."
 
 [[setups.operations]]
 instruction = "Brighten the outside faces lightly with the 220 sanding roll, keeping I and O flat. Not in the bore or the holes. Wipe it with alcohol again."

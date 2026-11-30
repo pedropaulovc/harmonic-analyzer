@@ -495,7 +495,7 @@ sizing = "other"
 instruction = "Run pd-platen-01-bar-skim (`M6 T1`, 1/2 in end mill; set 2800): skim the bar top at Z0 where the blank goes, passes along X no wider than {{process.face_stepover_max_mm:in.3dot}}."
 rpm = 2800
 feed = "{{process.bar_skim_feed_per_min_mm:in.1f}} in/min"
-inspection = "The whole patch is freshly cut. A dull island left: with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0100)` lowers Z0 .010; run pd-platen-01-bar-skim again."
+inspection = "The whole patch is freshly cut. A dull island left: `G10 L20 P1 Z(the DRO Z + .0100)`; run pd-platen-01-bar-skim again."
 gauge_checks = "other"
 milling_cuts = [
   { name = "bar skim", kind = "end", phase = "finish", material = "aluminum_6061", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.bar_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", rpm = 2800, feed_mm_min = "{{process.bar_skim_feed_per_min_mm}}", traverse_mm = ["{{process.bar_skim_left_mm}}", "{{process.bar_skim_right_mm}}"] },
@@ -516,7 +516,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Only if the mill was homed again in this setup (a power cycle, an E-stop, an alarm or a crash). Before pd-platen-01-bar-skim has cut: repeat this setup's first two operations. After, the bar not moved: the 3D probe touched on the skimmed top reads Z.0000. Stopped part-way through the skim, Z off, or the bar moved: set X0 and Y0 again as the first operation, Z0 .010 under the skimmed top (the probe on it: `G10 L20 P1 Z.0100`), and run both files again."
+instruction = "Only after homing again in this setup. Before pd-platen-01-bar-skim has cut: repeat this setup's first two operations. After, the bar not moved: the 3D probe touched on the skimmed top reads Z.0000. Stopped part-way through the skim, Z off, or the bar moved: set X0 and Y0 again as the first operation, Z0 .010 under the skimmed top (the probe on it: `G10 L20 P1 Z.0100`), and run both files again."
 
 [[setups.operations]]
 instruction = "Brush the chips off. Scribe a line across the bar top {{process.blank_left_mm:in.2f}} in from its left end, with the combination square against the bar's front edge: the blank's left end goes on it."
@@ -737,7 +737,7 @@ instruction = "`G54` Z0: the plate's underside, from Setup 5's reading and the 3
 instruction_detailed = "3D probe in (console `M6 T99`), Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}` (the miked spot: the middle of the FRONT edge, {{process.z_touch_inset_in:fraction}} in in), ball over P: `G10 L20 P1 Z(the reading)`. Probe out."
 
 [[setups.operations]]
-instruction = "Only if the mill was homed again in this setup (a power cycle, an E-stop, an alarm or a crash): check that the plate has not moved on its bond. Moved before the edges are cut: free it as Setup 3's last three operations and bond it again from this setup's first operation; moved after: what was cut while it moved is out of place: scrap it and make another from Setup 1. Edges not yet cut: `G54` X and Y on the fixture bar, as Setup 3's Datum says."
+instruction = "Only after homing again in this setup: check that the plate has not moved on its bond. Moved before the edges are cut: free it as Setup 3's last three operations and bond it again from this setup's first operation; moved after: what was cut while it moved is out of place: scrap it and make another from Setup 1. Edges not yet cut: `G54` X and Y on the fixture bar, as Setup 3's Datum says."
 
 [[setups.operations]]
 instruction = "Only in the op before's case, Z: the 3D probe, ball over a faced part of P: `G10 L20 P1 Z{{process.thickness_target_mm:in.4dot}}` (nothing faced yet: the Z0 operation again). The four edges cut: X and Y from the platen, with the probe: its left edge toward +X `G10 L20 P1 X{{process.edge_x_set_mm:in.4dot}}`, its back edge toward −Y `G10 L20 P1 Y{{process.edge_y_set_mm:in.4dot}}`."
@@ -956,7 +956,7 @@ instruction = "Peel the bar's tape and wipe the bar (acetone for CA spots). Uncl
 machine_kind = "other"
 title = "Blacken (once the Brass Black is in hand)"
 uses = ["sanding-roll", "oil", "brass-black", "cleaner-degreaser"]
-machine = "Bench, ventilated"
+machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/finish.svg", alt = "The finished platen, every surface to be blackened: both faces, the four edges, the fourteen holes and the ten counterbores." }
 envelope = "other"
@@ -967,7 +967,7 @@ beam = "other"
 instruction = "The drawing's finish: {{cad.finish}}. Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand. Until then the platen stays bare, tagged AWAITING BRASS BLACK."
 
 [[setups.operations]]
-instruction = "Gloves, apron and goggles on. Clean the platen with the Cleaner-Degreaser."
+instruction = "Clean the platen with the Cleaner-Degreaser."
 
 [[setups.operations]]
 instruction = "Scuff both faces and the four edges lightly with the 220 sanding roll for soft metals. Not in the holes or the counterbores."

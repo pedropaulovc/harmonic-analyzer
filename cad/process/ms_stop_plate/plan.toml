@@ -336,7 +336,7 @@ inspection = "Each pilot {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.clearance_hole_1_pair_pilot_depth_in_mate_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Only if Op 130 found a pilot short: put the plate back on the block and reclamp as this setup (pilots aligned: a #49 shank through both), repeat its X/Y/Z touch-offs, then, with the axes stopped, enter `G10 L20 P1 Z(the DRO Z + .0100)`, which lowers Z0 .010. Run the whole ms-stop-plate-01-pair-pilot again (the deeper spot stays under the #41 that opens the plate), unclamp and repeat Op 130."
+instruction = "Only if Op 130 found a pilot short: put the plate back on the block and reclamp as this setup (pilots aligned: a #49 shank through both), repeat its X/Y/Z touch-offs, then enter `G10 L20 P1 Z(the DRO Z + .0100)`. Run the whole ms-stop-plate-01-pair-pilot again (the deeper spot stays under the #41 that opens the plate), unclamp and repeat Op 130."
 
 [[setups]]
 machine_kind = "other"
@@ -415,7 +415,7 @@ instruction = "Pair mark: with the plate on the block, pilots aligned (a #49 sha
 machine_kind = "other"
 title = "Blacken (once the Brass Black is in hand)"
 uses = ["oil", "brass-black", "cleaner-degreaser"]
-machine = "Bench, ventilated"
+machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/blacken.svg", alt = "The finished plate held by its edges: both faces, the edges, the chamfers and both holes blackened." }
 envelope = "other"
@@ -426,7 +426,7 @@ beam = "other"
 instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand. Until then the plate stays bare, tagged AWAITING BRASS BLACK with its pair mark."
 
 [[setups.operations]]
-instruction = "Gloves, apron and goggles on. Clean the plate with the Cleaner-Degreaser, then rinse with clear water. Hold it by its edges from here on."
+instruction = "Clean the plate with the Cleaner-Degreaser, then rinse with clear water. Hold it by its edges from here on."
 
 [[setups.operations]]
 instruction = "Swab or brush the Brass Black on both faces, the edges and into both holes; let it act about one minute. Rinse in cold water; pat dry."
@@ -443,4 +443,4 @@ gauge_checks = "other"
 instruction = "Only if still tight: try each screw alone in its block tap; it binds there: the block's thread, MHA-MS-02's Setup 15. It runs alone: run the #41 (the drill that cut the hole, nothing larger) through each plate hole by hand, check the #40 shank still does not enter (Op 190), brush Brass Black into the holes, rinse, wipe on Barricade oil, and try the pair again. Still tight: scrap the plate and make another from Setup 1; it pairs with this tapped block as the next op says."
 
 [[setups.operations]]
-instruction = "A plate made again for a block already tapped: Setup 3 as written, but the #49 stays out of the block's threads. Run ms-stop-plate-01-pair-pilot to its `M6 T2` stop and Reset there: the plate is spotted. With the axes stopped, `G10 L20 P1 Z(the DRO Z − .3000)` raises Z0 .300; run the file again from its start: the spot cuts air and the #49's full diameter stops at the block face, its point only in the tapped holes' mouths. Skip Ops 130–140; Setups 4 and 5 as written, the pair mark scribed anew; the block is not tapped again."
+instruction = "A plate made again for a block already tapped: Setup 3 as written, but the #49 stays out of the block's threads. Run ms-stop-plate-01-pair-pilot to its `M6 T2` stop and Reset there: the plate is spotted. `G10 L20 P1 Z(the DRO Z − .3000)`; run the file again from its start: the spot cuts air and the #49's full diameter stops at the block face, its point only in the tapped holes' mouths. Skip Ops 130–140; Setups 4 and 5 as written, the pair mark scribed anew; the block is not tapped again."

@@ -21,8 +21,10 @@ and the text of every picture beside it,
   modal G20 inches, so "G10 L2 P1 Z(that Z − d)" would mix them. A zero is
   shifted instead at the stopped tool with ``G10 L20 P1 Z(the DRO Z + d)``,
   the DRO being CNCjs's work position, which it shows in the modal units
-  (Main 2026-11-29, option B); each such step names its own effect ("lowers
-  Z0", "raises Z0", "moves X0 toward +X"), and its sign must agree with it
+  (Main 2026-11-29, option B). The standing page's "Shifting a zero" row
+  says which way the sign moves the zero, and a step does not say it again
+  (rule T18, ``printed_text.STANDING_REPEATS``); an effect printed anywhere
+  must agree with the sign
   (:func:`test_a_g10_l20_shift_moves_the_zero_the_way_l2_did`).
 - every feed prechips prints from a shop setting is in inches (a per-rev
   feed ``in/rev``, a per-tooth one ``in/min``), and every lathe op fed per
@@ -48,7 +50,7 @@ import _shop_equipment
 UNIT_WORD = re.compile(r"\bG2[01]\b")
 # FluidNC's offsets report and the offset set from it.
 OFFSET_READ = re.compile(r"\$#|\bG10 L2 ")
-# A zero shifted at the stopped tool: G10 L20 P1 A(the DRO A ± d), then the
+# A zero shifted at the stopped tool: G10 L20 P1 A(the DRO A ± d), then any
 # effect it names in the same string.
 SHIFT = re.compile(r"G10 L20 P1 ([XYZ])\(the DRO \1 ([+−-]) ")
 SHIFT_EFFECT = re.compile(r"\b(lowers|raises) Z0\b|\b[XY]0 (?:\S+ )?toward ([+−-])[XY]\b")
@@ -175,9 +177,7 @@ def findings(texts: Iterator[tuple[str, str]], markings: dict[str, str] | None =
             # "+ d" makes the stopped tool read d higher: the zero moved d
             # toward −: Z0 lower, X0 toward −X.
             wanted = ("lowers", "−") if m[2] == "+" else ("raises", "+")
-            if effect is None:
-                found.append(f"{where}: {m[0]}…) names no effect (lowers/raises Z0, X0/Y0 toward ±)")
-            elif (effect[1] or effect[2].replace("-", "−")) not in wanted:
+            if effect is not None and (effect[1] or effect[2].replace("-", "−")) not in wanted:
                 found.append(f"{where}: {m[0]}…) {effect[0]}: the sign moves the zero the other way")
     return found
 
@@ -260,8 +260,14 @@ def test_a_g10_l20_shift_moves_the_zero_the_way_l2_did(offset: float, machine: f
         "plan.instruction: $# reads or sets G54 in FluidNC's report units (mm)",
         "plan.instruction: G10 L2 reads or sets G54 in FluidNC's report units (mm)",
         "plan.instruction: G10 L20 P1 Z(the DRO Z − …) lowers Z0: the sign moves the zero the other way",
-        "plan.instruction: G10 L20 P1 Y(the DRO Y + …) names no effect (lowers/raises Z0, X0/Y0 toward ±)",
     ]
+    # The standing page names the effect once, and FluidNC agrees with it.
+    shop = _process_plans.load_shop()
+    rows = {label: text for key in shop["standing"]["notes"] for label, text in shop["notes"][key]["rows"]}
+    row = next(text for label, text in rows.items() if label.startswith("Shifting a zero"))
+    assert SHIFT.search(row) and SHIFT_EFFECT.search(row)
+    # Only the sign: its "Never `$#`" states the rule, it does not use one.
+    assert [f for f in findings([("standing", row)]) if "the other way" in f] == []
 
 
 def test_every_listed_marking_is_in_its_plan() -> None:

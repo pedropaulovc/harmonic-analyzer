@@ -679,7 +679,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Counterbore shallow, its Ø inside the band: with the axes stopped, `G10 L20 P1 Z(the DRO Z + the shortfall)` lowers Z0 by it (no touch-off); run dt-cone-swing-platform-01-holes again from its start (its other cuts meet air or their own holes) and measure again. Its Ø under the band: run it again as it is. Ø over the band or too deep: the metal is gone: scrap the blank and make another from Setup 1."
+instruction = "Counterbore shallow, its Ø inside the band: `G10 L20 P1 Z(the DRO Z + the shortfall)` (no touch-off); run dt-cone-swing-platform-01-holes again from its start (its other cuts meet air or their own holes) and measure again. Its Ø under the band: run it again as it is. Ø over the band or too deep: the metal is gone: scrap the blank and make another from Setup 1."
 
 [[setups.operations]]
 instruction = "Stop check before the tap files: measure the 1/4-20 tap in the T-handle wrench from its point to the wrench's centre hole (calipers). It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, the bar, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: stop; do not tap on this setup."
@@ -946,7 +946,7 @@ inspection = "Swings free with no tight spot and no axial shake felt (drawing no
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "FIT branch, tight only: VN-52 out; the platform back on its post screws, E trammed as above, hold-down screw in. T1 out of its collet, its 1/4 in shank stood down in the bore: pick up `G54` X/Y on it as above; shank and probe out, T1 back. With the axes stopped, `G10 L20 P1 Z(the DRO Z + .0005)` lowers Z0 .0005 (no touch-off). Run dt-cone-swing-platform-09-relief again (its `M6 T1` measures T1); repeat the swing test."
+instruction = "FIT branch, tight only: VN-52 out; the platform back on its post screws, E trammed as above, hold-down screw in. T1 out of its collet, its 1/4 in shank stood down in the bore: pick up `G54` X/Y on it as above; shank and probe out, T1 back. `G10 L20 P1 Z(the DRO Z + .0005)` (no touch-off). Run dt-cone-swing-platform-09-relief again (its `M6 T1` measures T1); repeat the swing test."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1000,7 +1000,7 @@ gauge_checks = [
 machine_kind = "other"
 title = "Black oxide: blacken with Oxpho-Blue"
 uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
-machine = "Bench, ventilated"
+machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/bench.svg", alt = "The finished platform, as inspected, to be blackened all over: faces, edges, the bore, the holes and the relief." }
 envelope = "other"
@@ -1011,7 +1011,7 @@ beam = "other"
 instruction = "The drawing's finish: {{cad.finish}}: all over, no masking (the #52 hole is made after, at assembly). Done in the shop with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut. Have #0 steel wool, alcohol and cotton swabs at hand."
 
 [[setups.operations]]
-instruction = "Gloves, apron and goggles on. Wipe the platform clean with alcohol to take off the oil and the marker. Hold it by its edges from here on."
+instruction = "Wipe the platform clean with alcohol to take off the oil and the marker. Hold it by its edges from here on."
 
 [[setups.operations]]
 instruction = "No sanding: the machined edges are bright metal already, and the faces are the bar's as supplied. A rust spot or stain only: touch that spot lightly with the 220 roll, never on the underside. Wipe it with alcohol again."

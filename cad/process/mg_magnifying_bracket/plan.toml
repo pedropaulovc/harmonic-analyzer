@@ -443,7 +443,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.outer_face_length_max_in:.3dot}}: reclamp as before; with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.outer_face_length_in:.3dot}}))` lowers Z0 by the excess; run mg-magnifying-bracket-01-width again and measure again. Under {{cad.outer_face_length_min_in:.3dot}}: the blank is scrap; saw another from Setup 1."
+instruction = "Over {{cad.outer_face_length_max_in:.3dot}}: reclamp as before; `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.outer_face_length_in:.3dot}}))`; run mg-magnifying-bracket-01-width again and measure again. Under {{cad.outer_face_length_min_in:.3dot}}: the blank is scrap; saw another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -562,7 +562,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A cold-finished patch left on H: still clamped, axes stopped, `G10 L20 P1 Z(the DRO Z + .002)` lowers Z0 .002; run mg-magnifying-bracket-03-notch again; look again. At most {{process.high_relevel_max_mm:in.3dot}} in all: mg-magnifying-bracket-04-low faces L from H, so the mounting holes come out that much farther from L, inside their band. A patch still left: the part is scrap; make another from Setup 1."
+instruction = "A cold-finished patch left on H: still clamped, `G10 L20 P1 Z(the DRO Z + .002)`; run mg-magnifying-bracket-03-notch again; look again. At most {{process.high_relevel_max_mm:in.3dot}} in all: mg-magnifying-bracket-04-low faces L from H, so the mounting holes come out that much farther from L, inside their band. A patch still left: the part is scrap; make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -602,7 +602,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.high_side_width_max_in:.3dot}}: reclamp as before. Pick up X0 again, 3D probe on O (the RIGHT side) toward −X, its ball .10 below the blank's top: `G10 L20 P1 X.0549`. With the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.high_side_width_in:.3dot}}))` lowers Z0 by the excess; run mg-magnifying-bracket-04-low again and measure again. Under {{cad.high_side_width_min_in:.3dot}}: the part is scrap; make another from Setup 1."
+instruction = "Over {{cad.high_side_width_max_in:.3dot}}: reclamp as before. Pick up X0 again, 3D probe on O (the RIGHT side) toward −X, its ball .10 below the blank's top: `G10 L20 P1 X.0549`. `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.high_side_width_in:.3dot}}))`; run mg-magnifying-bracket-04-low again and measure again. Under {{cad.high_side_width_min_in:.3dot}}: the part is scrap; make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -668,7 +668,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.neck_inner_face_thickness_max_in:.3dot}}: reclamp as before. Pick up X0 again, 3D probe on the seat (the LEFT end) toward +X, its ball .50 below the foot's top: `G10 L20 P1 X-.0549`. With the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.neck_inner_face_thickness_in:.3dot}}))` lowers Z0 by the excess; run mg-magnifying-bracket-05-neck again and measure again. Under {{cad.neck_inner_face_thickness_min_in:.3dot}}: the part is scrap; make another from Setup 1."
+instruction = "Over {{cad.neck_inner_face_thickness_max_in:.3dot}}: reclamp as before. Pick up X0 again, 3D probe on the seat (the LEFT end) toward +X, its ball .50 below the foot's top: `G10 L20 P1 X-.0549`. `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.neck_inner_face_thickness_in:.3dot}}))`; run mg-magnifying-bracket-05-neck again and measure again. Under {{cad.neck_inner_face_thickness_min_in:.3dot}}: the part is scrap; make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -818,7 +818,7 @@ instruction = "In band: go on to the bluing. If it must wait, wipe it with {{flu
 machine_kind = "other"
 title = "Blue with Oxpho-Blue (the drawing's blued)"
 uses = ["sanding-roll", "steel-wool", "alcohol", "swabs", "pin-gauges"]
-machine = "Bench, ventilated"
+machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/blue.svg", alt = "The finished bracket, every surface to be blued: the faces, the nose, the mounting holes and the lever tap." }
 envelope = "other"
@@ -829,7 +829,7 @@ beam = "other"
 instruction = "The drawing's finish: {{cad.finish}}, done with Brownells Oxpho-Blue, as below. Have #0 steel wool, denatured alcohol and cotton swabs at hand."
 
 [[setups.operations]]
-instruction = "Gloves, apron and goggles on. Brighten the faces with the 220 sanding roll, keeping the seat flat; then wipe the bracket clean with alcohol. Hold it by its edges from here on."
+instruction = "Brighten the faces with the 220 sanding roll, keeping the seat flat; then wipe the bracket clean with alcohol. Hold it by its edges from here on."
 
 [[setups.operations]]
 instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover the whole bracket, dipping at each pass, into the holes and the thread. A spot that will not darken: #0 steel wool, then the solution again."
