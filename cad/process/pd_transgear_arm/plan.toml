@@ -325,7 +325,7 @@ inspection = "Blank {{process.blank_length_min_mm:in.2f}}–{{process.blank_leng
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "Mark one wide face A with marking fluid; the other is the rear face. Mic the blank's thickness at both ends and the middle; write each reading on the rear face over its spot (it stays up and is never cut): the middle one is T."
+instruction = "Mark one wide face A with marking fluid; the other is the rear face. Mic the blank's thickness at both ends and the middle; write each reading on the rear face beside its spot, each end's within 1/4 in of that end (clear of the spot face, cut .30–.80 from the left end): the middle one is T."
 inspection = "Every reading {{cad.rear_face_thickness_stock_min_in:.4dot}}–{{cad.rear_face_thickness_stock_max_in:.4dot}} (the drawing's ground stock, kept as supplied). Outside: the bar is off its ground size and the faces are never machined; scrap the blank and make no arm from this bar."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.rear_face_thickness_stock_band_mm}}" }]
 
@@ -548,7 +548,7 @@ milling_cuts = [
 instruction = "The #10-32 plug tap goes in the T-handle tap wrench with the centre hole in its top: the tap guide's point seats in that hole."
 
 [[setups.operations]]
-instruction = "Stop check before pd-transgear-arm-03-tap-pivot: measure the #10-32 tap and then the #4-40 tap in the T-handle wrench from the point to the wrench's centre hole (calipers, or the combination square's 12 in blade)."
+instruction = "Stop check before pd-transgear-arm-03-tap-pivot: measure the #10-32 tap in the T-handle wrench from the point to the wrench's centre hole (calipers, or the combination square's 12 in blade); swap the wrench to the #4-40 tap and measure it the same way; then put the #10-32 back in the wrench."
 inspection = "Each at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, the sub-plate, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: tap that hole with the plate out of the vise, flat on the table beside it (3.9 in more room), held by hand against the turn, the guide jogged over the hole; then clamp the plate again as in Holding and set `G54` Z0, Y0 and X0 again as in Op 160."
 gauge_checks = "other"
 

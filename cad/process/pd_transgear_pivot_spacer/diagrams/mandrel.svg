@@ -22,13 +22,6 @@
   <text class="label" x="520" y="380">AR facing, the last skim .001, outside in</text>
   <line class="leader" x1="518" y1="376" x2="486" y2="355"/>
   <circle class="leader-dot" cx="486" cy="355" r="2"/>
-  <text class="label" x="20" y="44">stub mandrel on the bar's end (Ops 90–110): body Ø{{process.mandrel_body_dia_in:.2dot}},</text>
-  <text class="label" x="20" y="60">pilot {{process.pilot_length_in:.2dot}} long in the spacer's hole, root relief Ø{{process.relief_dia_in:.2dot}}</text>
-  <line class="leader" x1="120" y1="60" x2="371.2" y2="135"/>
-  <circle class="leader-dot" cx="371.2" cy="135" r="2"/>
-  <text class="label" x="20" y="372">3-jaw, not opened since Setup 1</text>
-  <line class="leader" x1="120" y1="360" x2="294.2" y2="329"/>
-  <circle class="leader-dot" cx="294.2" cy="329" r="2"/>
   <text class="label" x="560" y="150">the spacer, its front face</text>
   <text class="label" x="560" y="166">on the shoulder; its rim</text>
   <text class="label" x="560" y="182">overhangs the body all round</text>
