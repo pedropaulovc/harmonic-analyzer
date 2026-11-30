@@ -383,7 +383,7 @@ drilling = "none"
 sizing = "other"
 steps = [
   { kind = "action", text = "Thick CA on the plate's tape in the marked corner, a zigzag bead about 1/16 wide from 1/8 in inside the piece's place to 1/4 in short of its far end; mist accelerator on the piece's underside tape, two or three sprays." },
-  { kind = "action", text = "Within about 10 seconds: lower the piece onto the marks, left end and back edge on the lines; press its whole face down with a flat block for 1 minute." },
+  { kind = "action", text = "Within 10 seconds: the piece onto the marks, left end and back edge on the lines; press it flat with a block for 1 minute." },
 ]
 feed = "hand"
 
