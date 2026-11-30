@@ -1223,7 +1223,7 @@ with change gears, so the BS-0 cannot index them on its stock plates.
 | `dt-cone-gear` T030 | 30 | #4 | 1 turn + 5 on 15 |
 | `dt-cone-gear` T036 | 36 | #3 | 1 turn + 2 on 18 |
 | `dt-cone-gear` T042 | 42 | #3 | 20 on 21 |
-| `dt-cone-gear` T048 | 48 | #3 | 15 on 18 |
+| `dt-cone-gear` T048 | 48 | #3 | 20 on 24 (MHA-DT-03-TL-01) |
 | `dt-cone-gear` T054 | 54 | #3 | 20 on 27 |
 | `dt-cone-gear` T060 | 60 | #2 | 10 on 15 |
 | `dt-cone-gear` T066 | 66 | #2 | 20 on 33 |
@@ -1235,7 +1235,7 @@ with change gears, so the BS-0 cannot index them on its stock plates.
 | `dt-cone-gear` T102 | 102 | #2 | 20 on 51 (MHA-DT-03-TL-01) |
 | `dt-cone-gear` T108 | 108 | #2 | 10 on 27 |
 | `dt-cone-gear` T114 | 114 | #2 | 20 on 57 (MHA-DT-03-TL-01) |
-| `dt-cone-gear` T120 | 120 | #2 | 5 on 15 |
+| `dt-cone-gear` T120 | 120 | #2 | 6 on 18 |
 | `dt-cylinder-gear` ×20 | 120 | #2 | 5 on 15 |
 | `dt-alignment-pinion` | 32 | #4 | 1 turn + 4 on 16 |
 
@@ -1254,6 +1254,11 @@ index arm reaches
 ([#2157](https://github.com/pedropaulovc/harmonic-analyzer/issues/2157)). Differential indexing on a
 universal head with change gears is the alternative. Those tooth counts did not change with the
 pitch, so this was already true of the old train.
+
+Each keyed blank's first index (MHA-DT-03-TL-05's setup table, half a tooth from the key) is half
+its index per tooth on the same circle, so the head is never re-plated between the first index and
+the cut: T048 is indexed 20 on 24 and T120 6 on 18 for that reason (15 on 18 and 5 on 15 halve to
+no whole hole; two-model tooling panel 2026-11-30).
 
 Each gear is modelled as the gap its stock cutter makes: the tooth of the lowest count in the
 cutter's range. Each cone is cut at standard depth, so the cutter's pitch line sits on the cone's
