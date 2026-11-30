@@ -610,7 +610,10 @@ gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.end_face_station_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.end_face_width_band_mm}}" },
 ]
-feed = "hand"
+settings = "endmill-carbide-3fl-1-4-1018-cf"
+milling_cuts = [
+  { name = "square end cut-back", kind = "side", phase = "finish", cutter_dia_mm = 6.35, axial_doc_mm = 9.8044, radial_woc_mm = 0.254, stations_mm = "{{process.arm_length_mm}}" },
+]
 
 # --- Setup 4 ------------------------------------------------------------------
 [[setups]]

@@ -383,7 +383,7 @@ feed = "hand"
 [[setups.operations]]
 steps = [
   { kind = "check", text = "After homing again in this setup (a power cycle, an E-stop, an alarm or a crash): the blank has not moved or lifted on its bond." },
-  { kind = "stop", text = "A zero off, or the plate moved (the blank still fast on it): seat the plate back on the fixed jaw and the parallels and set `G54` again (ops 50 and 130); once the outline has begun, run the file again from its start: it retraces its cut at size. The blank moved on its bond before the outline: free and bond it again as op 150 says; once the outline has begun, scrap it and snip another (Setup 1)." },
+  { kind = "stop", text = "A zero off, or the plate moved with the blank still fast: seat the plate back and set `G54` again (ops 50 and 130); a started outline is run again from its start (it retraces at size). The blank moved on its bond: before the outline, free and bond it again (op 150); after, scrap it and snip another (Setup 1)." },
 ]
 feed = "hand"
 
