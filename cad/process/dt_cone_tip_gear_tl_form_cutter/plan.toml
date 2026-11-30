@@ -349,14 +349,14 @@ speed_kind = "other"
 tool = "torch"
 drilling = "none"
 sizing = "other"
-instruction = "Brush anti-scale paste on the last .25 of the tip. Hold the tip in the chamber's mouth; play the flame on only the last {{cad.flat_hardened_length_max_in:.2dot}}, from below and the shank side, never on the edge, until the magnet no longer pulls the tip, then about 10 s more to soak."
+instruction = "Brush anti-scale paste on the last .25 of the tip. Hold the tip in the chamber's mouth; play the flame on only the last {{cad.flat_hardened_length_max:in.2dot}}, from below and the shank side, never on the edge, until the magnet no longer pulls the tip, then about 10 s more to soak."
 
 [[setups.operations]]
 instruction = "Plunge the tip straight down into the quench oil at once, point first, and stir it in small circles until it is cool. Wipe it clean."
 
 [[setups.operations]]
 instruction = "Quench test: a file run lightly along a flank's wall, below the face and away from the edge, skates without biting; on the round shank .35 in back it bites."
-inspection = "Tip file-hard over at most {{cad.flat_hardened_length_max_in:.2dot}} in; the shank soft where the set screw bears ({{cad.finish}})."
+inspection = "Tip file-hard over at most {{cad.flat_hardened_length_max:in.2dot}} in; the shank soft where the set screw bears ({{cad.finish}})."
 gauge_checks = "other"
 
 [[setups.operations]]
