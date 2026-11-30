@@ -23,7 +23,7 @@
   <line class="leader" x1="292.8" y1="64" x2="352" y2="64"/>
   <text class="label" x="356" y="68">spring tap guide in 1/2 in R8 collet (spindle stopped)</text>
   <line class="leader" x1="334.6" y1="110" x2="352" y2="110"/>
-  <text class="label" x="356" y="114">T-handle tap wrench + #4-40 UNC-2B hand tap, cutting oil:</text>
+  <text class="label" x="356" y="114">T-handle tap wrench + #4-40 UNC-2B hand tap, {{fluid.tap}}:</text>
   <text class="label" x="356" y="130">1/4 turn forward, back to break chip, through into air</text>
   <text class="label" x="356" y="146">at X {{cad.hanger_tap_1_station_in:.3f}} and X {{cad.hanger_tap_2_station_in:.3f}} (both #43 holes)</text>
   <line class="leader" x1="267.8" y1="266" x2="267.8" y2="410"/>

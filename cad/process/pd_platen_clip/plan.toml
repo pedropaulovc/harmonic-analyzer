@@ -457,6 +457,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run pd-platen-clip-01-sheet (`M6 T1`: set 2800, then Cycle Start; about 34 min). Each hole is plunged near its centre at a quarter of the feed and opened by one circle; then each clip is cut round; then each lamination round and split along its bow profile. Two levels each, the last {{process.sheet_tip_into_plate_mm:in.3dot}} into the spoil plate."
 settings = "endmill-carbide-3fl-1-16-downcut-c260"
+fluid = "mill"
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{process.blank_length_mm}}"], seat = "spoil plate", seat_mm = ["{{process.plate_from_x_mm}}", "{{process.plate_to_x_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "clip", kind = "part", area_mm2 = "{{process.clip_bond_area_mm2}}", width_mm = "{{process.clip_finger_width_mm}}" }, { name = "male die half", kind = "part", area_mm2 = "{{process.male_bond_area_mm2}}", width_mm = "{{process.lamination_flat_mm}}" }, { name = "female die half", kind = "part", area_mm2 = "{{process.female_bond_area_mm2}}", width_mm = "{{process.female_least_width_mm}}" }, { name = "waste A", kind = "waste", area_mm2 = "{{process.waste_a_bond_area_mm2}}" }, { name = "waste B", kind = "waste", area_mm2 = "{{process.waste_b_bond_area_mm2}}" }] } }
 milling_cuts = [
   { name = "sheet", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.sheet_cutter_dia_mm}}", axial_doc_mm = "{{process.level_depth_mm}}", radial_woc_mm = "{{process.sheet_cutter_dia_mm}}", traverse_mm = ["{{process.sheet_from_x_mm}}", "{{process.sheet_to_x_mm}}"] },
@@ -464,7 +465,7 @@ milling_cuts = [
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "While pd-platen-clip-01-sheet runs, dry: air blast the chips off as it goes; no flood or mist coolant and no water (the paper tape soaks and lets go)." },
+  { kind = "action", text = "While pd-platen-clip-01-sheet runs, air blast the chips off as it goes; no flood or mist coolant and no water (the paper tape soaks and lets go)." },
   { kind = "stop", text = "The cut smokes or smells hot (CA softens with heat): Feed Hold, then Reset (the spindle stops); jog Z up clear and wait until the blank is cool to a finger." },
 ]
 

@@ -57,6 +57,7 @@ feed = "6 in/min"
 # chattered at 2.2 mm, so keep off that band. 2250 * 2 * .0035 = 15.75 in/min
 # (the report's 400 mm/min).
 [settings.em-half-hss-6061-v11-wide]
+fluid = "mill_hss"
 tool = "basebar-em-half"
 material = "6061-t6511"
 rpm = 2250
@@ -66,6 +67,7 @@ feed = "15.75 in/min"
 # belt covers 100–2800 rpm, so they take the measured 2250 (owner ruling
 # 2026-11-16). 2250 * 2 * .0035 = 15.75 in/min.
 [settings.em-half-hss-6061-v11-narrow]
+fluid = "mill_hss"
 tool = "basebar-em-half"
 material = "6061-t6511"
 rpm = 2250
@@ -233,6 +235,7 @@ description = "Fixture MHA-CH-13-TL-00: sub-plate TL-01 with its hub plug, washe
 # (machines.pm-30mv), 92 ft/min. Chip load at the table's chip-load factor
 # 1.0 (50 % radial engagement and more): 2800 × 3 × .0011 = 9.2 in/min.
 [settings.endmill-carbide-3fl-1-8-6061]
+fluid = "mill"
 tool = "endmill-carbide-3fl-1-8"
 material = "6061-t6511"
 rpm = 2800

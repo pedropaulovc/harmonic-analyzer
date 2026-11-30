@@ -1,0 +1,153 @@
+# Cutting fluids and lubricants: which product each material takes for each
+# operation (owner 2026-11-30: "should any traveler change to use a different
+# lubricant or cutting fluid?"). prechips resolves an operation's or a
+# setting's `fluid = "<operation>"` (and a `{{fluid.<operation>}}` token in
+# plan text) through the group holding the plan's material_key and prints the
+# product, so no traveler types a product name. Ownership of each product is
+# cad/config/shop-equipment/consumables.toml, same key; the printed `name` is
+# the only field here.
+#
+# Evidence (read 2026-11-30):
+# - Viper's Venom: LittleMachineShop 6362 listing, "Superior high-sulfur
+#   cutting oil", "For cutting all ferrous metals", "Ideal for tapping,
+#   threading, reaming and lathe work", "fortified with sulfur and chlorine";
+#   its SDS (LittleMachineShop sds5848.pdf, Viper International): dark brown,
+#   sulfur odour, mineral oil 60-100 %. The maker names ferrous metals only.
+# - Machinery's Handbook (references/machinerys-handbook, printed pp.
+#   1145-1148): copper alloys "are stained when exposed to cutting oils
+#   containing active sulfur and chlorine; thus, sulfurized and
+#   sulfochlorinated oils should not be used"; steels: tapping, threading and
+#   reaming take sulfurized or sulfochlorinated mineral-fatty oils, stainless
+#   steel the sulfochlorinated; "Turning, boring, and similar operations on
+#   lathes using carbides are performed dry or with the help of soluble oil",
+#   an unsteady coolant flow cracks the carbide, and "carbide milling
+#   operations should be performed dry"; aluminium is "frequently machined
+#   dry. When a cutting fluid is used it should be selected for its ability to
+#   act as a coolant"; free-machining brass is the shop's dry metal
+#   (lathe.toml, parting).
+# - Tap Magic Aluminum (tapmagic.com product page): "the cutting fluid of
+#   choice for any work on aluminum, brass, copper, and other soft metals.
+#   Unlike some other fluids on soft metals, it will not stain the surface of
+#   the work"; "All cuts on aluminum ... Drilling, tapping milling".
+# - Sta-Lube Sta-Plex EP red grease SL3191 (CRC product data sheet):
+#   lithium-complex NLGI 2, EP and anti-wear additives, drop point 500 °F:
+#   the dead centre's point, which runs hot under end load.
+# - WD-40 Multi-Use (wd40.com product page): it "protects metal from rust and
+#   corrosion, penetrates stuck parts, displaces moisture and lubricates": a
+#   part waiting between setups, washed off with alcohol before its finish.
+# - ISO VG 32 machine oil: the drawings' oil film ("protect with ISO VG 32
+#   machine-oil film"; "oiled", "oil sealed") and the assembly sheets' OIL
+#   (ha_assembly_package.py TOOLS maps both to consumables.oil-iso-vg32). Not
+#   owned: to buy.
+# Not used here, on hand: LPS Tapmatic #1 Gold (no sulfur or chlorinated
+# paraffins, "all metals"; the steel taps now take Viper's Venom, the brass
+# and aluminium taps Tap Magic Aluminum, which states it does not stain),
+# Anchorlube, South Bend way oil (the lathe's ways) and the stone lubricant
+# (the sharpening stones).
+#
+# Operations:
+#   drill   twist, centre and spot drills, any machine
+#   ream    machine and hand reamers
+#   tap     hand taps
+#   thread  threading dies
+#   turn    carbide-insert turning and facing on the lathe
+#   form    one-edge HSS lathe tools: parting blade, grooving tool,
+#           sharp-nose tool, ball turner
+#   knurl   the knurling wheel
+#   mill    carbide end mills, chamfer mills and fly-cutter inserts, on the
+#           mill or from the tailstock
+#   mill_hss  HSS end mills (the LMS 6784 set and its kin)
+#   saw     slitting and slotting saws on the mill
+#   centre  the tailstock dead centre's point
+#   fit     a bore or pin oiled for a trial fit
+#   rust    a part oiled against rust while it waits for a later setup that
+#           washes it off
+#   finish  the drawing's oil film ("oiled", "oil sealed", "machine-oil film")
+
+[fluids.vipers-venom]
+name = "Viper's Venom"
+
+[fluids.tap-magic-aluminum]
+name = "Tap Magic Aluminum"
+
+[fluids.grease-sta-plex-red]
+name = "Sta-Plex red grease"
+
+[fluids.wd-40]
+name = "WD-40"
+
+[fluids.oil-iso-vg32]
+name = "ISO VG 32 machine oil"
+
+# Steels, stainless included: the high-sulfur oil wherever HSS cuts; carbide
+# turns and mills dry.
+[cutting_fluids.steel]
+materials = [
+  "lathe-1018-cold-finished",
+  "rocker-1018-cold-finished",
+  "mill-12l14",
+  "4140-ht-28-32-hrc",
+  "lathe-o1-drill-rod",
+  "mill-17-7-ph-c",
+  "lathe-18-8",
+  "sus304",
+]
+drill = "vipers-venom"
+ream = "vipers-venom"
+tap = "vipers-venom"
+thread = "vipers-venom"
+turn = "dry"
+form = "vipers-venom"
+knurl = "vipers-venom"
+mill = "dry"
+mill_hss = "vipers-venom"
+saw = "vipers-venom"
+centre = "grease-sta-plex-red"
+fit = "wd-40"
+rust = "wd-40"
+finish = "oil-iso-vg32"
+
+# Brass and copper: never a sulfurized oil (it stains them). Cut dry; the
+# taps, dies and knurl take the non-staining aluminium fluid.
+[cutting_fluids.copper_alloys]
+materials = [
+  "lathe-c360",
+  "c260-h02",
+  "clamp-brass-hex",
+  "ms-stick-brass",
+  "ms-stop-plate-brass-sheet",
+  "platen-c360",
+  "pn-c360-flat",
+  "rack-brass",
+  "stop-c360",
+]
+drill = "dry"
+ream = "dry"
+tap = "tap-magic-aluminum"
+thread = "tap-magic-aluminum"
+turn = "dry"
+form = "dry"
+knurl = "tap-magic-aluminum"
+mill = "dry"
+mill_hss = "dry"
+saw = "dry"
+centre = "grease-sta-plex-red"
+fit = "wd-40"
+finish = "oil-iso-vg32"
+
+# 6061: Tap Magic Aluminum for every cut.
+[cutting_fluids.aluminium]
+materials = ["6061-t6511", "lathe-6061"]
+drill = "tap-magic-aluminum"
+ream = "tap-magic-aluminum"
+tap = "tap-magic-aluminum"
+thread = "tap-magic-aluminum"
+turn = "tap-magic-aluminum"
+form = "tap-magic-aluminum"
+knurl = "tap-magic-aluminum"
+mill = "tap-magic-aluminum"
+mill_hss = "tap-magic-aluminum"
+saw = "tap-magic-aluminum"
+centre = "grease-sta-plex-red"
+fit = "wd-40"
+finish = "oil-iso-vg32"

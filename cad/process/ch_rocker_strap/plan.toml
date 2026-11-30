@@ -572,6 +572,7 @@ steps = [
 # Hub hole, over the plate's counterbore: the blank spans it as a short beam
 # between its edges; the drill and reamer push down on it.
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -593,9 +594,10 @@ speed_kind = "spindle"
 tool = "hub-drill"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T4`: 25/64 drill through into the counterbore, no peck; set 600. Cutting oil."
+instruction = "Same file, `M6 T4`: 25/64 drill through into the counterbore, no peck; set 600."
 rpm = 600
 feed = "{{process.hub_drill_feed_per_min_mm:in.1f}} in/min"
+fluid = "drill"
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{cad.blank_length_mm}}"], supports_mm = "{{cad.hub_relief_x_mm}}", section_mm = { y = "{{cad.blank_width_mm}}", z = "{{cad.thickness_mm}}" } }
 hole_depth_mm = "{{cad.thickness_mm}}"
 peck = "none"
@@ -608,10 +610,11 @@ speed_kind = "spindle"
 tool = "hub-reamer"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.hub_dia_band_mm}}" }
-instruction = "Same file, `M6 T5`: ream through, .4000 reamer in the drill chuck; set 400. Cutting oil. The file feeds the reamer in and feeds it back out, spindle running: no rapid leaves the bore. Leave the blank clamped for the check."
+instruction = "Same file, `M6 T5`: ream through, .4000 reamer in the drill chuck; set 400. The file feeds the reamer in and feeds it back out, spindle running: no rapid leaves the bore. Leave the blank clamped for the check."
 inspection = "Still clamped: the .400 minus pin of the pin-gauge set enters the hub hole by hand. Every hole; the first blank's before reaming any other."
 rpm = 400
 feed = "{{process.hub_ream_feed_per_min_mm:in.1f}} in/min, in and out"
+fluid = "ream"
 gauge_checks = "other"
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{cad.blank_length_mm}}"], supports_mm = "{{cad.hub_relief_x_mm}}", section_mm = { y = "{{cad.blank_width_mm}}", z = "{{cad.thickness_mm}}" } }
 # No reamer kind: its thrust is analysed as a two-lip twist drill's at the
@@ -726,7 +729,7 @@ instruction = "The marked washer TL-VN-52 on the blank, centred on the hub hole 
 
 # Cut cautions for the bond, real for CA and paper tape (brief step 8).
 [[setups.operations]]
-instruction = "For all of ch-rocker-strap-04-outline: cut dry, or with a light air blast. No flood or mist coolant and no water: paper tape soaks and lets go. No oil on the work."
+instruction = "For all of ch-rocker-strap-04-outline: a light air blast at most. No flood or mist coolant and no water: paper tape soaks and lets go. No oil on the work."
 
 [[setups.operations]]
 instruction = "CA softens with heat; never touch the work while ch-rocker-strap-04-outline runs. If the slot smokes or chips come off blue: Feed Hold, then Reset (the spindle stops). Jog Z up until T2 clears the blank top and the screw head, the spindle stopped; only then touch the blank. When it is cool enough to hold a finger on, run ch-rocker-strap-04-outline again from its start: the levels already cut pass in air."
@@ -741,6 +744,7 @@ sizing = "other"
 instruction = "Run ch-rocker-strap-04-outline (`M6 T2`: 1/8 in end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out of the collet; set 2800). One run, no stop: the next four ops are its stages. Each depth level starts with a straight plunge. First blank: watch the first level pass outside the washer."
 rpm = 2800
 feed = "{{process.outline_plunge_feed_per_min_mm:in.1f}} in/min plunge"
+fluid = "mill"
 milling_cuts = [
   { name = "outline plunge", kind = "plunge", phase = "rough", cutter_dia_mm = "{{process.outline_cutter_dia_mm}}", flutes = 3, rpm = 2800, feed_mm_min = "{{process.outline_plunge_feed_per_min_mm}}", traverse_mm = "{{cad.outline_x_mm}}" },
 ]
@@ -752,6 +756,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Same file, no stop. Fence sliver: inside both fence notches the strip of blank between the outline and the fence ({{cad.fence_margin_mm:in.3dot}} at its thinnest) is milled away, levels ≤ {{process.fence_sliver_step_mm:in.3dot}}, before the outline is cut."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
+fluid = "mill"
 milling_cuts = [
   { name = "fence sliver", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.outline_cutter_dia_mm}}", axial_doc_mm = "{{process.fence_sliver_step_mm}}", radial_woc_mm = "{{process.outline_cutter_dia_mm}}", stations_mm = "{{cad.fence_notch_x_mm}}" },
 ]
@@ -767,6 +772,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Same file, no stop. Outline rough: a slot {{process.outline_finish_stock_mm:in.3dot}} outside the strap's edge, full perimeter, levels ≤ {{process.outline_rough_step_mm:in.3dot}}, down to a skin {{process.outline_skin_mm:in.3dot}} thick."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
+fluid = "mill"
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"], seat = "faced sub-plate", seat_mm = "{{cad.plate_x_mm}}", bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "strap", kind = "part", area_mm2 = "{{cad.strap_bond_area_mm2}}", width_mm = "{{cad.width_mm}}" }, { name = "fence-side waste", kind = "waste", area_mm2 = "{{cad.fence_waste_area_mm2}}" }, { name = "front waste", kind = "waste", area_mm2 = "{{cad.front_waste_area_mm2}}" }] } }
 milling_cuts = [
   { name = "outline rough", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.outline_cutter_dia_mm}}", axial_doc_mm = "{{process.outline_rough_step_mm}}", radial_woc_mm = "{{process.outline_cutter_dia_mm}}", traverse_mm = "{{cad.outline_x_mm}}" },
@@ -779,6 +785,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Same file, no stop. Outline finish: the edge itself, {{process.outline_finish_stock_mm:in.3dot}} radial, one level down to the skin."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
+fluid = "mill"
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"], seat = "faced sub-plate", seat_mm = "{{cad.plate_x_mm}}", bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "strap", kind = "part", area_mm2 = "{{cad.strap_bond_area_mm2}}", width_mm = "{{cad.width_mm}}" }, { name = "fence-side waste", kind = "waste", area_mm2 = "{{cad.fence_waste_area_mm2}}" }, { name = "front waste", kind = "waste", area_mm2 = "{{cad.front_waste_area_mm2}}" }] } }
 milling_cuts = [
   { name = "outline finish", kind = "side", phase = "finish", cutter_dia_mm = "{{process.outline_cutter_dia_mm}}", axial_doc_mm = "{{cad.outline_wall_depth_mm}}", radial_woc_mm = "{{process.outline_finish_stock_mm}}", traverse_mm = "{{cad.part_x_mm}}" },
@@ -791,6 +798,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Same file, no stop. Outline through: the skin, at the finished size, one level {{cad.outline_through_depth_mm:in.3dot}} deep, to {{process.outline_breakthrough_mm:in.3dot}} below the strap's nominal underside, into the tape stack; the cutter does not reach the plate."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
+fluid = "mill"
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"], seat = "faced sub-plate", seat_mm = "{{cad.plate_x_mm}}", bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "strap", kind = "part", area_mm2 = "{{cad.strap_bond_area_mm2}}", width_mm = "{{cad.width_mm}}" }, { name = "fence-side waste", kind = "waste", area_mm2 = "{{cad.fence_waste_area_mm2}}" }, { name = "front waste", kind = "waste", area_mm2 = "{{cad.front_waste_area_mm2}}" }] } }
 milling_cuts = [
   { name = "outline through", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.outline_cutter_dia_mm}}", axial_doc_mm = "{{process.outline_through_step_mm}}", radial_woc_mm = "{{process.outline_cutter_dia_mm}}", traverse_mm = "{{cad.part_x_mm}}" },

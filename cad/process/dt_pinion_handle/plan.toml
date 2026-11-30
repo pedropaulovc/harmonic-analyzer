@@ -149,4 +149,4 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 instruction = "Over {{cad.length_max_in:.2dot}}: face it again as in Setup 3, then repeat Ops 40 and 50. Under {{cad.length_min_in:.2dot}}: scrap it, not reworked; make another by repeating Setups 1 to 3 on the bar."
 
 [[setups.operations]]
-instruction = "Wipe the rod with an ISO VG 32 machine-oil film (FINISH: mill bright, oil film) and bag it with its number."
+instruction = "Wipe the rod with a film of {{fluid.finish}} (FINISH: mill bright, oil film) and bag it with its number."

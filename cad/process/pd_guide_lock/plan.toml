@@ -202,7 +202,7 @@ beam = "other"
 instruction = "Have #0 steel wool, alcohol and cotton swabs at hand."
 
 [[setups.operations]]
-instruction = "The drawing's finish, {{cad.finish}}: here the whole plate is blackened and oiled (its holes are drilled at assembly and left bare and oiled there). Blacken it with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut."
+instruction = "The drawing's finish, {{cad.finish}}: here the whole plate is blackened and sealed with {{fluid.steel.finish}} (its holes are drilled at assembly and left bare and wiped with {{fluid.steel.finish}} there). Blacken it with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut."
 
 [[setups.operations]]
 instruction = "Gloves, apron and goggles on. Wipe the plates clean with alcohol to take off the oil and filings. Hold each by its edges from here on. No sanding: the filed edges and the strip's faces are bright metal already."
@@ -217,6 +217,6 @@ instruction = "Let it work 60 seconds without drying, then wipe the plate nearly
 instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool; repeat until each plate is an even blue-black."
 
 [[setups.operations]]
-instruction = "Oil: wipe on the stone lubricant (a light oil), leave it a few minutes, wipe off the excess. Bag the four plates and the spare together, labelled with the drawing number."
+instruction = "Oil: wipe on {{fluid.steel.finish}}, leave it a few minutes, wipe off the excess. Bag the four plates and the spare together, labelled with the drawing number."
 inspection = "An even blue-black all over each plate, no bare spot and no coating wiping off."
 gauge_checks = "other"

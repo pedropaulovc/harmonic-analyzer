@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="16" y="22">Setup 12: black oxide + oil (Oxpho-Blue)</text>
+  <text class="title" x="16" y="22">Setup 12: black oxide (Oxpho-Blue), sealed</text>
   <rect class="part-kept" x="160.0" y="80.0" width="51.1" height="157.7"/>
   <rect class="holes" x="183.2" y="80.0" width="4.6" height="45.4"/>
   <circle class="holes" cx="185.5" cy="123.4" r="9.8"/>
@@ -12,11 +12,11 @@
   <text class="label" x="440.0" y="70.0">every face swabbed black, into the slit</text>
   <line class="leader" x1="436.0" y1="66.0" x2="185.5" y2="110.0"/>
   <circle class="leader-dot" cx="185.5" cy="110.0" r="2.5"/>
-  <text class="label" x="440.0" y="110.0">the three tapped holes blackened and oiled</text>
+  <text class="label" x="440.0" y="110.0">the three tapped holes blackened and sealed</text>
   <line class="leader" x1="436.0" y1="106.0" x2="185.5" y2="123.4"/>
   <circle class="leader-dot" cx="185.5" cy="123.4" r="2.5"/>
   <text class="label" x="440.0" y="150.0">SEAT wiped, not brightened</text>
   <line class="leader" x1="436.0" y1="146.0" x2="185.5" y2="237.7"/>
   <circle class="leader-dot" cx="185.5" cy="237.7" r="2.5"/>
-  <text class="label" x="16.0" y="406.0">Wipe, burnish, then the stone lubricant wiped over and off.</text>
+  <text class="label" x="16.0" y="406.0">Wipe, burnish, then {{fluid.finish}} wiped over and off.</text>
 </svg>

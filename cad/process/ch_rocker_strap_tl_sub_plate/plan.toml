@@ -369,6 +369,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "mill_hss"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -468,6 +469,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "mill_hss"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -501,6 +503,7 @@ milling_cuts = [
 # centre, each right-notch level at the notch's closed end, and the hub
 # tap's spot is one; half the setting's chip load.
 [[setups.operations]]
+fluid = "mill"
 speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
@@ -528,6 +531,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -544,10 +548,11 @@ speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-4-40" }
-instruction = "Same file, `M6 T4` (#43 drill; set 2800): the {{cad.pocket_count:d}} clamp holes through the plate, full-retract pecks every {{process.peck_43_mm:in.3dot}}. Cutting oil."
+instruction = "Same file, `M6 T4` (#43 drill; set 2800): the {{cad.pocket_count:d}} clamp holes through the plate, full-retract pecks every {{process.peck_43_mm:in.3dot}}."
 diagram = { file = "diagrams/top-drill-43.svg", alt = "Section across the jaws at clamp hole 2, inside the jaws: the #43 drill, to scale, through the pocket floor, its full diameter past the underside, between the parallels. The NC drills hole 1 first, at X 1.0000 in the overhang past the left jaw, then holes 2, 3 and 4." }
 rpm = 2800
 feed = "{{process.drill_43_feed_per_min_mm:in.1f}} in/min"
+fluid = "drill"
 hole_depth_mm = "{{process.clamp_hole_depth_mm}}"
 peck = { step_mm = "{{process.peck_43_mm}}", retract = "full" }
 milling_cuts = [
@@ -559,10 +564,11 @@ speed_kind = "spindle"
 tool = "drill-21"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-10-32" }
-instruction = "Same file, `M6 T5` (#21 drill; set 2800): the hub hole through from the counterbore floor, in the 1/8 in end mill's spot, no peck. Cutting oil."
+instruction = "Same file, `M6 T5` (#21 drill; set 2800): the hub hole through from the counterbore floor, in the 1/8 in end mill's spot, no peck."
 diagram = { file = "diagrams/top-drill-21.svg", alt = "Section across the jaws at the hub hole: the #21 drill, to scale, through from the counterbore floor, its full diameter past the underside, between the parallels." }
 rpm = 2800
 feed = "{{process.drill_21_feed_per_min_mm:in.1f}} in/min"
+fluid = "drill"
 hole_depth_mm = "{{process.hub_hole_depth_mm}}"
 peck = "none"
 milling_cuts = [
@@ -590,7 +596,7 @@ instruction = "Run ch-rocker-strap-tl-sub-plate-03-tap-clamp-1, ch-rocker-strap-
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
-instruction = "4-40 tap in the T-handle wrench in the hole, tap fluid; jog Z down until the guide's point is in the wrench's centre hole and pushed fully home."
+instruction = "4-40 tap in the T-handle wrench in the hole; jog Z down until the guide's point is in the wrench's centre hole and pushed fully home."
 diagram = { file = "diagrams/top-tap-clamp.svg", alt = "Section across the jaws at clamp hole 2, inside the jaws: the 4-40 tap, to scale across, in the T-handle wrench in the hole, the tap guide's 1/2 in shank in the collet, its spring point in the wrench's centre hole, all in the tool colour. ch-rocker-strap-tl-sub-plate-03-tap-clamp-1 taps hole 1 first, at X 1.0000 in the overhang past the left jaw." }
 
 [[setups.operations]]
@@ -600,6 +606,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Tap by hand under the tap guide, spindle off, backing off to clear chips, until the tap is through: the spring keeps the point in the wrench and the tap square as it feeds, up to 1/2 in; should the point run out, jog Z down to push it home again. Back the tap out; jog Z up clear of the wrench before loading the next file."
 feed = "by hand, T-handle tap wrench"
+fluid = "tap"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -609,6 +616,7 @@ sizing = "other"
 instruction = "Load and run ch-rocker-strap-tl-sub-plate-07-tap-hub: the same, the #10-32 tap in the hub hole from the counterbore floor, under the tap guide, its point pushed fully home in the wrench. Jog Z up clear of the wrench at the end."
 diagram = { file = "diagrams/top-tap-hub.svg", alt = "Section across the jaws at the hub hole: the #10-32 tap, to scale across, in the T-handle wrench from the counterbore floor, under the tap guide, its spring point in the wrench's centre hole, all in the tool colour." }
 feed = "by hand, T-handle tap wrench"
+fluid = "tap"
 
 [[setups.operations]]
 instruction = "Before unclamping: pick up X0 and Y0 again on the cut stop and fence faces (edge finder: they stand only .074 over the plate, too low for the probe's ball): the drawing dimensions the walls and hub from them."

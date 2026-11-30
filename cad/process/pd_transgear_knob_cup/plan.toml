@@ -347,4 +347,4 @@ inspection = "The journal's end enters to the floor at all three places and pin 
 gauge_checks = [{ gauge = "pin-gauges", band_mm = [6.35, 6.4516] }]
 
 [[setups.operations]]
-instruction = "Finish (drawing: {{cad.finish}}): wipe the cup clean and oil its outside lightly; keep the pilot dry and oil-free for its LOCTITE 641 bond on {{cad.pilot_mate}} at MHA-PD-00 step 24, which also faces the front face to the fitted pilot depth."
+instruction = "Finish (drawing: {{cad.finish}}): wipe the cup clean and give its outside a light coat of {{fluid.finish}}; keep the pilot dry and oil-free for its LOCTITE 641 bond on {{cad.pilot_mate}} at MHA-PD-00 step 24, which also faces the front face to the fitted pilot depth."

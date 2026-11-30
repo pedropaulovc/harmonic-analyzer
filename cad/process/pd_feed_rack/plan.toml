@@ -569,7 +569,8 @@ speed_kind = "spindle"
 tool = "drill-3-64"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-0-80-plug" }
-instruction = "Still clamped, for each hole: X0 onto it from the same E + t (This job), the spindle over its spot, run pd-feed-rack-04-drill (`M6 T3`, the 3/64 at least {{process.drill_3_64_projection_min_mm:in.2dot}} out of the chuck; set 2800): pecks of {{process.peck_mm:in.3dot}}, full retract, to {{cad.tap_1_drill_depth_in:.3dot}} at full diameter. Dry. Then X0 back to the LEFT end."
+instruction = "Still clamped, for each hole: X0 onto it from the same E + t (This job), the spindle over its spot, run pd-feed-rack-04-drill (`M6 T3`, the 3/64 at least {{process.drill_3_64_projection_min_mm:in.2dot}} out of the chuck; set 2800): pecks of {{process.peck_mm:in.3dot}}, full retract, to {{cad.tap_1_drill_depth_in:.3dot}} at full diameter. Then X0 back to the LEFT end."
+fluid = "drill"
 peck = { step_mm = "{{process.peck_mm}}", retract = "full" }
 peck_reason = "a 3/64 drill 2.8 diameters deep in brass: each retract clears the chips before they pack round so small a drill and snap it"
 hole_depth_mm = "{{cad.tap_1_drill_depth_mm}}"
@@ -599,8 +600,9 @@ speed_kind = "other"
 tool = "tap-0-80-plug"
 drilling = "none"
 sizing = "other"
-instruction = "Plug-tap {{cad.tap_1_thread}} in all four holes under the guide, spindle off, dry: a quarter turn at a time, backing off when it stiffens, the last turn an eighth at a time. Stop at the plug's stop, read with the point pushed home. Jog Z up clear; back the tap out by hand. Holes 2, 3 and 4: X0 back to the LEFT end from the hole just tapped, then onto the next (This job), the guide over it, and tap the same way."
+instruction = "Plug-tap {{cad.tap_1_thread}} in all four holes under the guide, spindle off: a quarter turn at a time, backing off when it stiffens, the last turn an eighth at a time. Stop at the plug's stop, read with the point pushed home. Jog Z up clear; back the tap out by hand. Holes 2, 3 and 4: X0 back to the LEFT end from the hole just tapped, then onto the next (This job), the guide over it, and tap the same way."
 feed = "by hand, T-handle tap wrench"
+fluid = "tap"
 
 [[setups.operations]]
 instruction = "The bottoming tap in the wrench, chucked once for all four holes. Hole 1 again: X0 back to the LEFT end from hole 4, then onto hole 1 (This job), the guide over it; Zb beside it as Zp was."
@@ -612,6 +614,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Bottom-tap all four holes the same way, each to the bottoming tap's stop: the full thread {{cad.tap_1_thread_depth_min_in:.3dot}}–{{cad.tap_1_thread_depth_max_in:.3dot}} deep. Holes 2, 3 and 4: X0 back to the LEFT end, then onto the next, as for the plug tap. Blow each hole out."
 feed = "by hand, T-handle tap wrench"
+fluid = "tap"
 inspection = "In each hole a #0-80 screw (the MHA-SH-VN-59 fillister) runs in by hand to the thread's bottom. Binds: blow the hole out and run the bottoming tap again to its stop; still binds: try a second screw; binds on both (the thread is torn): scrap it and saw another piece (Setup 1)."
 gauge_checks = "other"
 

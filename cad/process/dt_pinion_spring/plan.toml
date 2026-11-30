@@ -413,8 +413,10 @@ sizing = "other"
 # Lubrication: the tool audit's "slow speed, cutting oil" (2026-11-23, row
 # drill-30-cobalt) against the taped hold's "no flood or mist coolant and no
 # water (the paper tape soaks and lets go)" (pd_platen_clip, Setup 2): one
-# drop of cutting oil brushed on the drill, none on the tape.
-instruction = "Brush one drop of cutting oil on the #30's point and flutes, none on the tape; no flood or mist coolant (the tape soaks and lets go). Run dt-pinion-spring-01-hole (`M6 T1`: set 600, then Cycle Start; about 2 min): the #30 pecks {{process.hole_peck_mm:in.3dot}} in at a time through the cover and the strip, full retract between, its point to Z {{process.hole_tip_z_mm:in.3dot}}, in the plate."
+# drop of the steel drill fluid (shop fluids.toml, `fluid = "drill"`)
+# brushed on the drill, none on the tape.
+instruction = "Brush one drop on the #30's point and flutes only, none on the tape; no flood or mist coolant (the tape soaks and lets go). Run dt-pinion-spring-01-hole (`M6 T1`: set 600, then Cycle Start; about 2 min): the #30 pecks {{process.hole_peck_mm:in.3dot}} in at a time through the cover and the strip, full retract between, its point to Z {{process.hole_tip_z_mm:in.3dot}}, in the plate."
+fluid = "drill"
 settings = "dt-pinion-spring-drill-30"
 peck = { step_mm = "{{process.hole_peck_mm}}", retract = "full" }
 hole_depth_mm = "{{process.hole_depth_mm}}"

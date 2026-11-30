@@ -62,7 +62,7 @@ import _process_plans
 from printed_text import OWNER, PROVENANCE, bare_hand, findings
 
 # Fields that hold a key or a path, never printed text.
-IDENTIFIERS = frozenset({"ref", "tool", "settings", "gauge", "file", "shop", "cad", "uses"})
+IDENTIFIERS = frozenset({"ref", "tool", "settings", "gauge", "file", "shop", "cad", "uses", "fluid"})
 
 # A cut's speed not proven on the machine, and what to do on chatter: the
 # standing page's one "Chatter / untested feeds and speeds" row says it, and

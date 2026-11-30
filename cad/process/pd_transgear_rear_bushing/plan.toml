@@ -236,4 +236,4 @@ gauge_checks = "other"
 instruction = "A bushing failing the length check in Op 100, or with chatter rings or tears in its bore in Op 110, is scrapped, not reworked: make another from Setup 1."
 
 [[setups.operations]]
-instruction = "Finish (drawing: bright machined, oiled): wipe the bushing clean and give it, bore included, a light coat of light machine oil."
+instruction = "Finish (drawing: bright machined, oiled): wipe the bushing clean and give it, bore included, a light coat of {{fluid.finish}}."

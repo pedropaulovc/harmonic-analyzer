@@ -23,33 +23,39 @@ short = "lever indicator"
 tool = "jig-drill-f"
 material = "lathe-c360"
 sfm = 160
-feed = "tailstock quill by hand, steady, dry"
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
 # MHA-PD-20's #11 DRILL THRU, a short hole drilled in one feed (D17, Q7b).
 [settings.spacer-lathe-drill-11-c360]
 tool = "drill-11"
 material = "lathe-c360"
 sfm = 160
-feed = "tailstock quill by hand, steady, dry"
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
 [settings.lathe-drill-b-1018]
 tool = "drill-b"
 material = "lathe-1018-cold-finished"
 sfm = 60
-feed = "tailstock quill by hand, pecking, cutting oil; back fully out to clear chips"
+feed = "tailstock quill by hand, pecking; back fully out to clear chips"
+fluid = "drill"
 [settings.lathe-drill-b-c360]
 tool = "drill-b"
 material = "lathe-c360"
 sfm = 160
-feed = "tailstock quill by hand, steady, dry"
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
 [settings.lathe-drill-33-c360]
 tool = "drill-33"
 material = "lathe-c360"
 sfm = 160
-feed = "tailstock quill by hand, light and steady, dry"
+feed = "tailstock quill by hand, light and steady"
+fluid = "drill"
 [settings.lathe-plunge-1-4-c360]
 tool = "endmill-hss-2fl-1-4"
 material = "lathe-c360"
 sfm = 160
-feed = "tailstock quill by hand, slow, dry; back out to clear chips every .03"
+feed = "tailstock quill by hand, slow; back out to clear chips every .03"
+fluid = "mill_hss"
 
 # --- Placeholder process plans' tools (quotes-2026-11-17-rev3.xlsx) ----------
 # The tools the placeholder plans name (cad/process/<stem>/plan.toml with
@@ -137,30 +143,34 @@ description = "Shop-made work arbor with two backing discs for cutting the MHA-P
 tool = "drill-31"
 material = "lathe-c360"
 sfm = 160
-feed = "tailstock quill by hand, light and steady, dry"
+feed = "tailstock quill by hand, light and steady"
+fluid = "drill"
 [settings.lathe-ream-1260-c360]
 tool = "reamer-1260"
 material = "lathe-c360"
 sfm = 160
-feed = "tailstock quill by hand, slow and light, dry; withdraw with the spindle running"
+feed = "tailstock quill by hand, slow and light; withdraw with the spindle running"
+fluid = "ream"
 
 # --- MHA-PD-23 transgear pin (cad/process/pd_transgear_pin) -----------------
 # Turned from the 1/4 in 1018 bar. Speeds: lathe.toml header (LittleMachineShop
 # "Cutting Speeds", read live 2026-11-21), low end of each 1018 range:
 # turning HSS 125, carbide 800 ft/min; the grooving tool takes the
-# parting rule there (300 rpm, fed by hand, cutting oil). The Ø.1248-.1250
+# parting rule there (300 rpm, fed by hand). The Ø.1248-.1250
 # journal, about 2.1 in between the chuck and the tailstock centre, is roughed
 # with the AR at .002 in/rev and finished with the sharp-nose tool at .001
 # in/rev, in the passes turning_deflection's 0.10 and 0.005 mm screens allow
 # (the plan's rough_radial_doc_mm and finish_radial_doc_mm); every speed
 # clamps to the lathe's 2200 rpm top speed at these diameters.
 [settings.lathe-ar-light-1018]
+fluid = "turn"
 tool = "lathe-ar-tcmt-hfp"
 material = "lathe-1018-cold-finished"
 sfm = 800
 feed_mm_rev = 0.0508
 feed_unit = "in/rev"
 [settings.lathe-sharp-nose-1018]
+fluid = "form"
 tool = "lathe-tool-sharp-nose"
 material = "lathe-1018-cold-finished"
 sfm = 125
@@ -170,7 +180,8 @@ feed_unit = "in/rev"
 tool = "grooving-tool-020"
 material = "lathe-1018-cold-finished"
 rpm = 300
-feed = "cross-slide handwheel, light and steady, cutting oil"
+feed = "cross-slide handwheel, light and steady"
+fluid = "form"
 
 # --- MHA-PD-13 transgear thumbnut (cad/process/pd_transgear_thumbnut) ---------
 # The #29 tap drill and the 90° chamfer mill's countersinks from the tailstock
@@ -181,12 +192,14 @@ feed = "cross-slide handwheel, light and steady, cutting oil"
 tool = "jig-drill-29"
 material = "lathe-c360"
 sfm = 160
-feed = "tailstock quill by hand, pecking, dry"
+feed = "tailstock quill by hand, pecking"
+fluid = "drill"
 [settings.lathe-csk-c360]
 tool = "chamfer-mill-330ch-1-4-90"
 material = "lathe-c360"
 sfm = 160
-feed = "tailstock quill by hand, light, dry; a turn's dwell at depth"
+feed = "tailstock quill by hand, light; a turn's dwell at depth"
+fluid = "mill"
 # Straight knurling the Ø.81 head: Accu-Trak "Speeds & Feeds for Knurling"
 # (https://accu-trak.com/speeds-feeds-for-knurling, read 2026-11-22) caps form
 # knurling at about 150 ft/min and its "Knurling Tips" start slow with a firm
@@ -195,7 +208,8 @@ feed = "tailstock quill by hand, light, dry; a turn's dwell at depth"
 tool = "knurl-straight-25tpi"
 material = "lathe-c360"
 sfm = 50
-feed = "cross slide by hand, one firm plunge, then the carriage along by hand; oiled"
+feed = "cross slide by hand, one firm plunge, then the carriage along by hand"
+fluid = "knurl"
 
 # --- MHA-PD-03 platen clip (cad/process/pd_platen_clip/plan.toml) ---
 # The clip's 1/16 downcut end mill and its C26000 setting are in common.toml
@@ -222,31 +236,37 @@ feed = "cross slide by hand, one firm plunge, then the carriage along by hand; o
 #   and 23 ft/min), at the 1/16 in column's .001 in/rev: 1.4 in/min, fed in
 #   and fed out.
 [settings.pd-collar-spot-c360]
+fluid = "drill"
 tool = "jig-spot"
 material = "lathe-c360"
 rpm = 2800
 feed = "2.8 in/min"
 [settings.pd-collar-drill-43-c360]
+fluid = "drill"
 tool = "jig-drill-43"
 material = "lathe-c360"
 rpm = 2800
 feed = "2.8 in/min"
 [settings.pd-collar-drill-53-c360]
+fluid = "drill"
 tool = "drill-53"
 material = "lathe-c360"
 rpm = 2800
 feed = "2.8 in/min"
 [settings.pd-collar-ream-0930-c360]
+fluid = "ream"
 tool = "reamer-0930"
 material = "lathe-c360"
 rpm = 1400
 feed = "1.4 in/min"
 [settings.pd-collar-ream-0615-c360]
+fluid = "ream"
 tool = "reamer-0615"
 material = "lathe-c360"
 rpm = 1400
 feed = "1.4 in/min"
 [settings.pd-collar-drill-11-c360]
+fluid = "drill"
 tool = "drill-11"
 material = "lathe-c360"
 rpm = 2800
@@ -264,6 +284,7 @@ feed = "8.4 in/min"
 # longitudinal_feed_mm_rev), whose cusp the hub plan charges against the
 # spigot's band (Codjiflo #3407 P2).
 [settings.lathe-sharp-nose-c360]
+fluid = "form"
 tool = "lathe-tool-sharp-nose"
 material = "lathe-c360"
 sfm = 300
@@ -274,11 +295,13 @@ feed_unit = "in/rev"
 # rpm, so 2800; the AutoDrill 1/16 in column's .001 in/rev (the #56 under
 # the first column takes it): 2.8 in/min.
 [settings.pd-hub-drill-51-c360]
+fluid = "drill"
 tool = "drill-51"
 material = "lathe-c360"
 rpm = 2800
 feed = "2.8 in/min"
 [settings.pd-hub-drill-56-c360]
+fluid = "drill"
 tool = "drill-56"
 material = "lathe-c360"
 rpm = 2800
@@ -302,6 +325,7 @@ diameter_mm = 1.5875
 flute_length_mm = 5.08
 helix_deg = 30
 [settings.pd-hub-plunge-1-16-c360]
+fluid = "mill"
 tool = "endmill-kyocera-1800-1-16"
 material = "lathe-c360"
 rpm = 2800
@@ -351,6 +375,7 @@ description = "Brass gear rack, 32 DP 20° PA, 3/16 x 3/16 in, 48 in, commercial
 # SFM is 3056 rpm on the 1/2 in and 6112 on the 1/4 in: both run at the
 # spindle's 2800 (367 and 183 ft/min).
 [settings.platen-em-half-c360]
+fluid = "mill"
 tool = "endmill-carbide-3fl-1-2"
 material = "platen-c360"
 rpm = 2800
@@ -358,6 +383,7 @@ chip_load_mm_per_tooth = 0.10668  # .0042 in; 2800 × 3 × .0042 = 35.3 in/min
 flutes = 3
 feed_unit = "in/min"
 [settings.platen-em-quarter-c360]
+fluid = "mill"
 tool = "endmill-carbide-3fl-1-4"
 material = "platen-c360"
 rpm = 2800
@@ -384,16 +410,19 @@ feed_unit = "in/min"
 #   its jaw side, one hold per end, a cantilever of about 7 mm on the 3/16
 #   square strip; the plan's beam check (prechips milling_deflection) passes.
 [settings.rack-spot-brass]
+fluid = "drill"
 tool = "centre-drills-carbide-60"
 material = "rack-brass"
 rpm = 2800
 feed = "2.8 in/min"
 [settings.rack-drill-3-64-brass]
+fluid = "drill"
 tool = "drill-3-64"
 material = "rack-brass"
 rpm = 2800
 feed = "2.8 in/min"
 [settings.rack-em-quarter-brass]
+fluid = "mill"
 tool = "endmill-carbide-3fl-1-4"
 material = "rack-brass"
 rpm = 2800

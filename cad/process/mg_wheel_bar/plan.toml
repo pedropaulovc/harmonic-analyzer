@@ -424,6 +424,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -440,7 +441,8 @@ speed_kind = "spindle"
 tool = "drill-3-16"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.axle_bore_dia_band_mm}}" }
-instruction = "Same file, `M6 T3`: 3/16 drill through the axle bore, its full diameter {{process.drill_past_mm:in.3dot}} past F, beside the stacks, no peck; set 1292 (a spindle stop). Cutting oil."
+instruction = "Same file, `M6 T3`: 3/16 drill through the axle bore, its full diameter {{process.drill_past_mm:in.3dot}} past F, beside the stacks, no peck; set 1292 (a spindle stop)."
+fluid = "drill"
 diagram = { file = "diagrams/left-drill-3-16.svg", alt = "Section at the axle bore from the right end: the 3/16 drill, to scale, through the bar, its full diameter .039 past F into the air beside the stacks at the moving jaw. From above: the drill in the axle bore." }
 rpm = 1292
 feed = "{{process.drill_3_16_feed_per_min_mm:in.1f}} in/min"
@@ -455,7 +457,8 @@ speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-4-40" }
-instruction = "Same file, `M6 T4`: #43 drill through both hanger tap holes, pecks of {{process.drill_43_peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past F; set 2600. Cutting oil."
+instruction = "Same file, `M6 T4`: #43 drill through both hanger tap holes, pecks of {{process.drill_43_peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past F; set 2600."
+fluid = "drill"
 diagram = { file = "diagrams/left-drill-43.svg", alt = "Section at the hanger taps from the right end: the #43 drill pecked through the bar into the air beside the stacks." }
 rpm = 2600
 feed = "{{process.drill_43_feed_per_min_mm:in.1f}} in/min"
@@ -477,9 +480,10 @@ speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
-instruction = "Still clamped, spindle stopped: load the spring tap guide in the 1/2 in R8 collet, jog over each #43 hole in turn, and hand-tap both #4-40 UNC-2B THRU with cutting oil (1/4 turn forward, back to break the chip)."
+instruction = "Still clamped, spindle stopped: load the spring tap guide in the 1/2 in R8 collet, jog over each #43 hole in turn, and hand-tap both #4-40 UNC-2B THRU (1/4 turn forward, back to break the chip)."
 diagram = { file = "diagrams/left-tap-4-40.svg", alt = "Section at hanger tap 1 from the right end: #4-40 hand tap guided straight by the spring tap guide in the stopped spindle through the #43 hole into open air." }
 feed = "by hand, T-handle tap wrench"
+fluid = "tap"
 inspection = "A #4-40 screw runs freely through both holes by hand. Binds: re-run the tap under the guide; still binds: scrap it and make another from Setup 1."
 gauge_checks = "other"
 
@@ -532,6 +536,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -548,7 +553,8 @@ speed_kind = "spindle"
 tool = "drill-9"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.clamp_hole_1_dia_band_mm}}" }
-instruction = "Same file, `M6 T5`: #9 drill through both clamp holes, its full diameter {{process.drill_past_mm:in.3dot}} past F, beside the stacks, no peck; set 1150. Cutting oil."
+instruction = "Same file, `M6 T5`: #9 drill through both clamp holes, its full diameter {{process.drill_past_mm:in.3dot}} past F, beside the stacks, no peck; set 1150."
+fluid = "drill"
 diagram = { file = "diagrams/right-drill.svg", alt = "Section at clamp hole 1 from the right end: the #9 drill, to scale, through the bar, its full diameter .039 past F into the air beside the stacks. From above: the drill in clamp hole 1; hole 2 the same." }
 rpm = 1150
 feed = "{{process.drill_9_feed_per_min_mm:in.1f}} in/min"
@@ -653,4 +659,4 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Wipe every face and the holes with a film of light machine oil against rust in storage (the drawing's finish: {{cad.finish}}). Tag the bar {{cad.drawing_number}}."
+instruction = "Wipe every face and the holes with a film of {{fluid.finish}} against rust in storage (the drawing's finish: {{cad.finish}}). Tag the bar {{cad.drawing_number}}."

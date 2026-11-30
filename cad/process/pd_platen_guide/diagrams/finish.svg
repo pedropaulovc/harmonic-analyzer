@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 220" font-family="sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="780" height="220"/>
-  <text class="title" x="20" y="20">Black oxide + oil: Oxpho-Blue swabbed on, wiped, burnished, sealed with oil</text>
+  <text class="title" x="20" y="20">Black oxide + oil: Oxpho-Blue swabbed on, wiped, burnished, sealed with {{fluid.finish}}</text>
   <rect class="clamp" x="40" y="90" width="700.9" height="19.1"/>
   <circle class="hole" cx="110.1" cy="99.8" r="2.8"/>
   <circle class="hole" cx="232.0" cy="99.8" r="2.8"/>

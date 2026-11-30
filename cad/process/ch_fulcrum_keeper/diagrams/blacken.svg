@@ -22,5 +22,6 @@
   <line class="leader" x1="563.6" y1="312" x2="611" y2="275"/>
   <circle class="leader-dot" cx="563.6" cy="312" r="2"/>
   <text class="label" x="615.57" y="279">the foot hole</text>
-  <text class="label" x="20" y="385">Every face, edge and hole: cleaned, brightened (not the bore or the holes), swabbed, burnished, oiled.</text>
+  <text class="label" x="20" y="368">Every face, edge and hole: cleaned, brightened (not the bore or the holes), swabbed, burnished,</text>
+  <text class="label" x="20" y="385">sealed with {{fluid.finish}}.</text>
 </svg>

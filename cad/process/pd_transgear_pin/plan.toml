@@ -281,7 +281,7 @@ uses = ["dead-centre", "saw", "pins"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The {{process.bar_length_in:g}} in blank, sawn off the bar with the metal-cutting saw, in the 3-jaw {{cad.stickout_in:.2dot}} in out of the jaw fronts (the pin, its kerf, the jaws' clearance and the {{process.centre_stub_in:.2dot}} in stub), the rest inside the chuck: nothing projects past the spindle's rear end. A restart pulls what is left out to {{cad.stickout_in:.2dot}} again; with under {{process.chuck_grip_in:.2dot}} + {{cad.stickout_in:.2dot}} in left a new blank is sawn. The tailstock dead centre, greased, in the stub's centre hole from Op 60 until the stub is cut off in Op 180."
+holding = "The {{process.bar_length_in:g}} in blank, sawn off the bar with the metal-cutting saw, in the 3-jaw {{cad.stickout_in:.2dot}} in out of the jaw fronts (the pin, its kerf, the jaws' clearance and the {{process.centre_stub_in:.2dot}} in stub), the rest inside the chuck: nothing projects past the spindle's rear end. A restart pulls what is left out to {{cad.stickout_in:.2dot}} again; with under {{process.chuck_grip_in:.2dot}} + {{cad.stickout_in:.2dot}} in left a new blank is sawn. The tailstock dead centre, a dab of {{fluid.centre}} on its point, in the stub's centre hole from Op 60 until the stub is cut off in Op 180."
 datum = "Z0 (carriage DRO) the tip plane, {{process.centre_stub_in:.3dot}} in back from the bar end faced in Op 40; the sharp-nose tool is set on that faced end (Op 100); the grooving tool and the blade are set on the seat or the cut tip end as their ops say."
 diagram = { file = "diagrams/bar.svg", alt = "To scale: the 1/4 in bar in the 3-jaw, the tip end {{cad.stickout_in:.2dot}} out; the AR tool facing the bar end to the stub's end, Z+{{process.centre_stub_in:.2dot}}, the dead centre backed off; hatched, the face it takes off; the stub dotted, waste. The journal, the head, the groove, the tip cut and the part-off come later." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.groove_dia_min_mm}}", support = "tailstock" }
@@ -299,7 +299,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The .126 pin does not enter the MHA-PD-18 pin bore (the bore is tight): the arm face A up in the bench vise, run the .1260 reamer through the bore by hand, a tap wrench on its shank, clockwise only, a drop of cutting oil, led by the bore; blow it out and try both pins again. The .127 pin enters (the bore is oversize): that arm is scrap; turn no pin until its own traveler has made another."
+instruction = "The .126 pin does not enter the MHA-PD-18 pin bore (the bore is tight): the arm face A up in the bench vise, run the .1260 reamer through the bore by hand, a tap wrench on its shank, clockwise only, a drop of {{fluid.ream}}, led by the bore; blow it out and try both pins again. The .127 pin enters (the bore is oversize): that arm is scrap; turn no pin until its own traveler has made another."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -325,7 +325,7 @@ cut_diameter_mm = 1.191
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Swap the drill chuck for the dead centre, a dab of grease on its point; bring it into the centre hole just snug and lock the tailstock and quill. Recheck it snug before each pass: the bar lengthens as it warms."
+instruction = "Swap the drill chuck for the dead centre, a dab of {{fluid.centre}} on its point; bring it into the centre hole just snug and lock the tailstock and quill. Recheck it snug before each pass: the bar lengthens as it warms."
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
@@ -445,7 +445,7 @@ cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped, the pin still on the bar. Wipe the journal and the bores clean; a drop of oil on the journal. By hand, never forced, slide on up to the seat, one at a time: each of {{cad.outer_mates}} (turn it, and rock it at both ends of the journal), one MHA-PD-VN-68 shim, then the MHA-PD-18 pin bore. Wipe the oil off the pin and out of the MHA-PD-18 bore: it is bonded there."
+instruction = "Spindle stopped, the pin still on the bar. Wipe the journal and the bores clean; a drop of {{fluid.fit}} on the journal. By hand, never forced, slide on up to the seat, one at a time: each of {{cad.outer_mates}} (turn it, and rock it at both ends of the journal), one MHA-PD-VN-68 shim, then the MHA-PD-18 pin bore. Wipe the oil off the pin and out of the MHA-PD-18 bore: it is bonded there."
 inspection = "Drawing note 1: each mate enters by hand, turns free along the whole journal, and has no shake you can feel when rocked; the shim slides on; the arm slides on by hand up to the seat. No reading accepts the journal: the mates do."
 gauge_checks = "other"
 
@@ -494,10 +494,12 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the piece's end square in a light skim. Spindle stopped, file a nick on its rim in line with jaw 1: the bush goes back into the chuck with the nick at jaw 1 every time."
 rpm = 1200
-feed = "by hand, a light skim, dry"
+feed = "by hand, a light skim"
+fluid = "copper_alloys.turn"
 cut_diameter_mm = "{{process.bush_dia_mm}}"
 
 [[setups.operations]]
+fluid = "copper_alloys.drill"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "centre-drill"
@@ -517,7 +519,8 @@ sizing = "other"
 instruction = "Drill #31 right through the piece from the tailstock, pecking: about .12 a peck, the drill drawn clear of the hole each time to shed its chips."
 diagram = { file = "diagrams/bush-drill.svg", alt = "To scale: the #31 drill from the tailstock right through the brass piece, into the chuck's bore." }
 rpm = 2000
-feed = "tailstock quill by hand, light and steady, dry"
+feed = "tailstock quill by hand, light and steady"
+fluid = "copper_alloys.drill"
 cut_diameter_mm = 3.048
 hole_depth_mm = "{{process.bush_length_mm}}"
 peck = { step_mm = 3.048, retract = "full" }
@@ -531,7 +534,8 @@ sizing = "other"
 instruction = "Ream .1260 right through from the tailstock, spindle running, in one slow feed; withdraw with the spindle still running."
 diagram = { file = "diagrams/bush-ream.svg", alt = "To scale: the .1260 reamer from the tailstock right through the #31 hole; its lead chamfer drawn schematic." }
 rpm = 600
-feed = "tailstock quill by hand, slow and light, dry; withdraw with the spindle running"
+feed = "tailstock quill by hand, slow and light; withdraw with the spindle running"
+fluid = "copper_alloys.ream"
 cut_diameter_mm = 3.2004
 
 [[setups.operations]]
@@ -694,4 +698,4 @@ gauge_checks = "other"
 instruction = "A mark you can feel, or a mate tried in Op 420 that binds or shakes: scrap the pin and make another from Op 40, the blank rechucked as in Setup 1's Holding."
 
 [[setups.operations]]
-instruction = "Wipe the pin with machine oil (FINISH: oiled; MHA-PD-00 degreases it before the bond). Keep it with MHA-PD-18, MHA-PD-10, MHA-PD-24 and MHA-PD-25, the parts it was fitted to."
+instruction = "Wipe the pin with {{fluid.finish}} (FINISH: oiled; MHA-PD-00 degreases it before the bond). Keep it with MHA-PD-18, MHA-PD-10, MHA-PD-24 and MHA-PD-25, the parts it was fitted to."

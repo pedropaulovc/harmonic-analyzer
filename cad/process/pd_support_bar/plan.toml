@@ -534,6 +534,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -550,7 +551,8 @@ speed_kind = "spindle"
 tool = "drill-9"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.clamp_hole_1_dia_band_mm}}" }
-instruction = "Same file, `M6 T3`: #9 drill through clamp holes 1 and 2, its full diameter {{process.drill_past_mm:in.3dot}} past the back face, between the stacks, no peck; set 1150. Cutting oil."
+instruction = "Same file, `M6 T3`: #9 drill through clamp holes 1 and 2, its full diameter {{process.drill_past_mm:in.3dot}} past the back face, between the stacks, no peck; set 1150."
+fluid = "drill"
 diagram = { file = "diagrams/drill-9.svg", alt = "To scale, a section across the jaws at clamp hole 1: the #9 drill through F and the back face, its point at Z{{process.drill_9_tip_mm:in.3dot}}, in the air between the stacks; the .125 pin on the outer stack under the moving jaw." }
 rpm = 1150
 feed = "{{process.drill_9_feed_per_min_mm:in.2f}} in/min"
@@ -565,7 +567,8 @@ speed_kind = "spindle"
 tool = "cbore"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T4` (5/16 in 2-flute end mill, in the 3/8 collet: its shank is 3/8; its corners sharp, not worn or rounded): counterbore clamp holes 1 and 2, fed straight down the #9 holes to {{cad.clamp_hole_1_cbore_depth_mm:in.3dot}} below F, then at each floor one circle {{process.cbore_orbit_mm:in.3dot}} off centre, clockwise (conventional), opening it to Ø{{cad.clamp_hole_1_cbore_dia_min_in:.3dot}}–{{cad.clamp_hole_1_cbore_dia_max_in:.3dot}}; its square corner leaves the floor's corners R{{cad.clamp_hole_1_floor_corner_r_max_mm:in.3dot}} MAX; set 750. Cutting oil."
+instruction = "Same file, `M6 T4` (5/16 in 2-flute end mill, in the 3/8 collet: its shank is 3/8; its corners sharp, not worn or rounded): counterbore clamp holes 1 and 2, fed straight down the #9 holes to {{cad.clamp_hole_1_cbore_depth_mm:in.3dot}} below F, then at each floor one circle {{process.cbore_orbit_mm:in.3dot}} off centre, clockwise (conventional), opening it to Ø{{cad.clamp_hole_1_cbore_dia_min_in:.3dot}}–{{cad.clamp_hole_1_cbore_dia_max_in:.3dot}}; its square corner leaves the floor's corners R{{cad.clamp_hole_1_floor_corner_r_max_mm:in.3dot}} MAX; set 750."
+fluid = "mill_hss"
 diagram = { file = "diagrams/cbore.svg", alt = "To scale, a section across the jaws at clamp hole 1: the 5/16 in end mill down the #9 hole, its end at the counterbore's floor {{cad.clamp_hole_1_cbore_depth_mm:in.3dot}} below F." }
 rpm = 750
 feed = "{{process.cbore_feed_per_min_mm:in.1f}} in/min"
@@ -579,7 +582,8 @@ speed_kind = "spindle"
 tool = "drill-29"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-8-32" }
-instruction = "Same file, `M6 T5`: #29 drill through the pivot hole (the 8-32 tap drill), its full diameter {{process.drill_past_mm:in.3dot}} past the back face, no peck; set 1700. Cutting oil."
+instruction = "Same file, `M6 T5`: #29 drill through the pivot hole (the 8-32 tap drill), its full diameter {{process.drill_past_mm:in.3dot}} past the back face, no peck; set 1700."
+fluid = "drill"
 diagram = { file = "diagrams/drill-29.svg", alt = "To scale, a section across the jaws at the pivot hole: the #29 drill through F and the back face, its point at Z{{process.drill_29_tip_mm:in.3dot}}, in the air between the stacks." }
 rpm = 1700
 feed = "{{process.drill_29_feed_per_min_mm:in.1f}} in/min"
@@ -590,6 +594,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "mill"
 speed_kind = "spindle"
 tool = "chamfer"
 drilling = "none"
@@ -652,7 +657,8 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = { kind = "band", band_mm = ["{{process.slot_cutter_min_mm}}", "{{process.slot_cutter_max_mm}}"] }
-instruction = "Run pd-support-bar-04-slots (`M6 T7`; set 2800): slot 3, then slot 4, each through the bar: the cutter ramps round the slot's racetrack clockwise (the wall on its left, conventional with `M3`), {{process.slot_step_max_mm:in.3dot}} deeper each lap, to {{process.slot_past_mm:in.3dot}} past the back face, then one level lap. Cutting oil; brush the chips clear."
+instruction = "Run pd-support-bar-04-slots (`M6 T7`; set 2800): slot 3, then slot 4, each through the bar: the cutter ramps round the slot's racetrack clockwise (the wall on its left, conventional with `M3`), {{process.slot_step_max_mm:in.3dot}} deeper each lap, to {{process.slot_past_mm:in.3dot}} past the back face, then one level lap. Brush the chips clear."
+fluid = "mill"
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
   { name = "slot", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.slot_cutter_dia_mm}}", axial_doc_mm = "{{process.slot_step_max_mm}}", radial_woc_mm = "{{process.slot_cutter_dia_mm}}", stations_mm = ["{{cad.clamp_slot_3_station_mm}}", "{{process.slot_far_station_mm}}"] },
@@ -710,6 +716,7 @@ instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{process.z_touch_c_
 instruction = "Pickup check before cutting: MDI `G0 Z.1969`, then `G0 X{{cad.pivot_tap_station_mm:in.4dot}} Y-{{cad.pivot_tap_height_mm:in.4dot}}` and `G0 Z.0394`: the chamfer mill's point stands centred over the pivot hole (look across it from the front and from the side). Off by a visible amount: stop and set X0 again."
 
 [[setups.operations]]
+fluid = "mill"
 speed_kind = "spindle"
 tool = "chamfer"
 drilling = "none"
@@ -737,7 +744,8 @@ speed_kind = "other"
 tool = "tap-8-32"
 drilling = "none"
 sizing = "other"
-instruction = "Tap {{cad.pivot_tap_thread}} through by hand under the tap guide, spindle off, cutting oil: the tap's point in the hole, jog Z down until the guide's point is pushed fully home in the wrench. Turn the wrench, a half turn back each turn; jog the guide down again before the tap has gone 1/2 in. Stop when the tap's mark reaches the back face: the full thread is through F."
+instruction = "Tap {{cad.pivot_tap_thread}} through by hand under the tap guide, spindle off, a drop on the tap's flutes: the tap's point in the hole, jog Z down until the guide's point is pushed fully home in the wrench. Turn the wrench, a half turn back each turn; jog the guide down again before the tap has gone 1/2 in. Stop when the tap's mark reaches the back face: the full thread is through F."
+fluid = "tap"
 diagram = { file = "diagrams/pivot-tap.svg", alt = "Section at the pivot hole, the bar and the tap to scale: the 8-32 plug tap in the T-handle wrench in the hole, the tap guide in the spindle, its spring point in the wrench's centre hole; the tap's point {{process.tap_point_depth_mm:in.2dot}} below the back face when its mark reaches it, through F, between the stacks. The wrench and the tap's length schematic." }
 feed = "by hand, T-handle tap wrench"
 
@@ -797,4 +805,4 @@ inspection = "F smooth from end to end, no dent or score the nail catches, as it
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Wipe every face and the holes with a film of light machine oil against rust in storage (the drawing's finish: {{cad.finish}}). Tag the bar {{cad.drawing_number}}."
+instruction = "Wipe every face and the holes with a film of {{fluid.finish}} against rust in storage (the drawing's finish: {{cad.finish}}). Tag the bar {{cad.drawing_number}}."

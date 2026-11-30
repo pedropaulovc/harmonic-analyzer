@@ -25,7 +25,8 @@
   <path class="cutter" d="M379.34 56L379.34 213.15L375.34 217.15L333.21 217.15L329.21 213.15L329.21 56L336.37 53L343.53 56L350.69 53L357.86 56L365.02 53L372.18 56Z"/>
   <line class="arrow" x1="308.27" y1="76" x2="308.27" y2="110"/>
   <text class="label" x="20" y="74">the .4385 reamer, fed in and out, its end</text>
-  <text class="label" x="20" y="90">{{process.ream_past_mm:in.3dot}} under face A; a drop of oil, wiped</text>
+  <text class="label" x="20" y="90">{{process.ream_past_mm:in.3dot}} under face A;</text>
+  <text class="label" x="20" y="106">a drop of {{fluid.ream}}, wiped</text>
   <line class="leader" x1="250" y1="88" x2="326.27" y2="120"/>
   <circle class="leader-dot" cx="326.27" cy="120" r="2"/>
   <rect class="clamp" x="520" y="106.53" width="168" height="16.8"/>

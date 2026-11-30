@@ -41,8 +41,10 @@
 # - Work stop: tools.work-stop-hhip-3900-2125 (common.toml); the clamp
 #   family's touch-off rule (CodeRabbit on #3510, 2026-11-24: a rod left locked
 #   from the setup before can lie under the end mill at the next Z0 touch).
-# - Coolant: the lathe plans' notes (oil on steel, stainless and aluminium;
-#   brass dry).
+# - Fluids: none here. cad/process/shop/fluids.toml (owner 2026-11-30, the
+#   fluids review) gives each operation's product by material and operation,
+#   and every cutting operation's settings print it (or Dry), so the page
+#   adds nothing; the lathe's old "Coolant" row is gone with it.
 # The running header every traveler page and this page carry (owner
 # 2026-11-25: "all traveler pages must have header and footer with most info
 # from drawing title bar"): the project title as the drawings' title block
@@ -140,5 +142,4 @@ rows = [
 title = "PM-1127VF-LB lathe"
 rows = [
   ["Speeds", "Belt A 70–380, belt B 380–2200 rpm; the speed knob to the rpm on the readout."],
-  ["Coolant", "Cutting oil on steel, stainless and aluminium; brass is cut dry."],
 ]

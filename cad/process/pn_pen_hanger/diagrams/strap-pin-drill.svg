@@ -45,6 +45,6 @@
   <circle class="leader-dot" cx="372.76" cy="450.7" r="2"/>
   <text class="label-on-clamp" x="412.16" y="417.2" text-anchor="middle">fixed</text>
   <text class="label-on-clamp" x="225" y="417.2" text-anchor="middle">moving</text>
-  <text class="label" x="20" y="604">1/16 drill pecked .063 with full retracts, full diameter {{process.drill_past_mm:in.3dot}} into spoil plate; cutting oil.</text>
+  <text class="label" x="20" y="604">1/16 drill pecked .063 with full retracts, full diameter {{process.drill_past_mm:in.3dot}} into spoil plate; {{fluid.drill}}.</text>
   <text class="label" x="20" y="620">Both 1/16 pilots guide match-drilling MHA-MG-08 at assembly before opening to #52 for MHA-PN-08.</text>
 </svg>

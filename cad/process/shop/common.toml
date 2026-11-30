@@ -362,7 +362,7 @@ diameter_mm = 7.9375
 # the ch plans named above use it); MHA-PD-07's plan plunges its round
 # counterbores with it too (#2422).
 [tools.basebar-counterbore]
-description = "5/16 in centre-cutting 2-flute end mill"
+description = "5/16 in centre-cutting 2-flute HSS end mill"
 short = "5/16 end mill"
 diameter_mm = 7.9375
 
@@ -490,6 +490,7 @@ chip_load_mm_per_tooth = 0.01524  # .0006 in; 2800 × 3 × .0006 = 5.0 in/min
 flutes = 3
 feed_unit = "in/min"
 [settings.endmill-carbide-3fl-1-4-1018-cf]
+fluid = "mill"
 tool = "endmill-carbide-3fl-1-4"
 material = "rocker-1018-cold-finished"
 rpm = 2800
@@ -497,6 +498,7 @@ chip_load_mm_per_tooth = 0.04318  # .0017 in; 2800 × 3 × .0017 = 14.3 in/min
 flutes = 3
 feed_unit = "in/min"
 [settings.endmill-carbide-3fl-3-8-1018-cf]
+fluid = "mill"
 tool = "endmill-carbide-3fl-3-8"
 material = "rocker-1018-cold-finished"
 rpm = 2800
@@ -504,6 +506,7 @@ chip_load_mm_per_tooth = 0.0635  # .0025 in; 2800 × 3 × .0025 = 21.0 in/min
 flutes = 3
 feed_unit = "in/min"
 [settings.endmill-carbide-3fl-1-2-1018-cf]
+fluid = "mill"
 tool = "endmill-carbide-3fl-1-2"
 material = "rocker-1018-cold-finished"
 rpm = 2650
@@ -552,6 +555,7 @@ feed_unit = "in/min"
 # does not take it. At 3.2 mm deep the one pass, 2350 rpm 3.0 mm wide, was
 # aborted as chatter. 2400 × 3 × .0028 = 20.2 in/min.
 [settings.em-half-carbide-1018-v6-deep]
+fluid = "mill"
 tool = "endmill-carbide-3fl-1-2"
 material = "rocker-1018-cold-finished"
 rpm = 2400
@@ -597,6 +601,7 @@ feed_unit = "in/min"
 # where 3.4 mm chattered). rpm stays 2450: it is the speed in the cut, which
 # the feed is computed for.
 [settings.em-half-carbide-1018-3439-face]
+fluid = "mill"
 tool = "endmill-carbide-3fl-1-2"
 material = "rocker-1018-cold-finished"
 rpm = 2450
@@ -615,6 +620,7 @@ feed_unit = "in/min"
 # is not extended without a source, so the strap's outline runs at this
 # setting; HA #3050 measures it. 2800 rpm as the 6G setting (92 ft/min).
 [settings.endmill-carbide-3fl-1-8-1018-cf-tru-edge]
+fluid = "mill"
 tool = "endmill-carbide-3fl-1-8"
 material = "rocker-1018-cold-finished"
 rpm = 2800
@@ -1008,6 +1014,7 @@ maker_chip_load_source = "Harvey Tool SF_896200 (8962xx downcut), uncoated, Bras
 # Delegated ruling 2026-11-22 (Main, owner review #2144): never above the
 # maker's published chip load without a measurement.
 [settings.endmill-carbide-3fl-1-16-downcut-c260]
+fluid = "mill"
 tool = "endmill-carbide-3fl-1-16-downcut"
 material = "c260-h02"
 rpm = 2800
@@ -1032,6 +1039,7 @@ short = "1/2 end mill"
 diameter_mm = 12.7
 flute_length_mm = 15.875
 [settings.basebar-slot-rough-6061-t6511]
+fluid = "mill_hss"
 tool = "basebar-em-half"
 material = "6061-t6511"
 rpm = 1250

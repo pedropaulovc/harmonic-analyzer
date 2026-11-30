@@ -62,11 +62,19 @@ name = "Degreaser"
 kind = "solvent"
 status = "to_order"
 
+# The drawings' oil film ("protect with ISO VG 32 machine-oil film" on the
+# DT pinion parts, the PD transgear arm, plate and knob bush and the PN hanger
+# pin; "oiled" and "oil sealed" elsewhere) and the assembly sheets' OIL
+# (cad/scripts/ha_assembly_package.py TOOLS). The travelers' finish oil
+# (cad/process/shop/fluids.toml, operation finish). Still to buy: nothing
+# owned is ISO VG 32 (the South Bend way oil below is ISO 68, tackified for
+# ways).
 [consumables.oil-iso-vg32]
 name = "ISO VG 32 machine oil"
 kind = "oil"
 status = "to_order"
-note = "The archived inventory listed it only as an illustrative example item."
+spec = "ISO VG 32 (32 cSt at 40 °C) rust- and oxidation-inhibited (R&O) mineral machine or spindle oil, no tackifier; a small needle-spout oiler bottle (4-16 fl oz); any maker."
+note = "Not owned: to buy. The archived inventory listed it only as an illustrative example item."
 
 # --- Frame paint (#2394) -----------------------------------------------------
 
@@ -427,8 +435,11 @@ source = "https://littlemachineshop.com/products/cutting-oil-vipers-venom-12-oz"
 sku = "6362"
 status = "on_hand"
 pieces = 1
-note = "High-sulfur, sulfur- and chlorine-fortified cutting oil for ferrous metals: tapping, threading, reaming and lathe work. Slightly stains ferrous metals."
-cite = ["LittleMachineShop, Cutting Oil, Vipers Venom, 12 oz., SKU 6362 (https://littlemachineshop.com/products/cutting-oil-vipers-venom-12-oz), read 2026-11-30: 'Superior high-sulfur cutting oil', 'For cutting all ferrous metals', 'Ideal for tapping, threading, reaming and lathe work', 'It is fortified with sulfur and chlorine to reduce metal pick-up, galling, and welding', 'It will cause only slight staining of ferrous metals'", "Owner (Pedro) 2026-11-30: \"add as also on hand\""]
+note = "High-sulfur, sulfur- and chlorine-fortified cutting oil for ferrous metals: tapping, threading, reaming and lathe work. Slightly stains ferrous metals. Never on brass, bronze or copper (cad/process/shop/fluids.toml keeps it off the copper_alloys group)."
+# Read by cad/scripts/test_traveler_fluids.py: no copper-alloy operation may
+# resolve to a fluid that stains copper alloys.
+stains_copper_alloys = true
+cite = ["LittleMachineShop, Cutting Oil, Vipers Venom, 12 oz., SKU 6362 (https://littlemachineshop.com/products/cutting-oil-vipers-venom-12-oz), read 2026-11-30: 'Superior high-sulfur cutting oil', 'For cutting all ferrous metals', 'Ideal for tapping, threading, reaming and lathe work', 'It is fortified with sulfur and chlorine to reduce metal pick-up, galling, and welding', 'It will cause only slight staining of ferrous metals'", "Viper International, Viper's Venom safety data sheet (https://littlemachineshop.com/cdn/shop/files/sds5848.pdf), read 2026-11-30: mineral oil 64742-52-5 60-100 %; clear, dark brown liquid; sulfur odor; combustion releases sulfur oxides and hydrogen chloride", "Machinery's Handbook (references/machinerys-handbook/corpus/pages/1466.md, printed p. 1145), Copper Alloys: 'Most brasses, bronzes, and copper are stained when exposed to cutting oils containing active sulfur and chlorine; thus, sulfurized and sulfochlorinated oils should not be used.'", "Owner (Pedro) 2026-11-30: \"add as also on hand\""]
 
 [consumables.tap-magic-aluminum]
 name = "Tap Magic 20016A aluminum cutting fluid, 16 fl oz (454 ml), spout can"
@@ -438,8 +449,8 @@ sku = "20016A"
 source = "https://www.amazon.com/dp/B00065VEUO"
 status = "on_hand"
 pieces = 1
-note = "Low-viscosity fluid for aluminium and other soft metals (non-staining); the page also says it serves drilling, tapping and milling on all metals."
-cite = ["Amazon B00065VEUO (https://www.amazon.com/dp/B00065VEUO), read 2026-11-30: 'Tap Magic 20016A' aluminum fluid with spout, 454 ml; Material 'Petroleum Distillate, Methyl Laurate, vegetable oil, Essential'; Viscosity 'Low viscosity'; 'Tap Magic Aluminum Cutting Fluid is an efficient choice for any work on aluminum. Unlike some other fluids on soft metals, it will not stain the surface of the work.'", "Owner (Pedro) 2026-11-30: \"add as also on hand\""]
+note = "Low-viscosity fluid for aluminium and other soft metals (non-staining); the maker names aluminum, brass, copper and other soft metals, all cuts."
+cite = ["Amazon B00065VEUO (https://www.amazon.com/dp/B00065VEUO), read 2026-11-30: 'Tap Magic 20016A' aluminum fluid with spout, 454 ml; Material 'Petroleum Distillate, Methyl Laurate, vegetable oil, Essential'; Viscosity 'Low viscosity'; 'Tap Magic Aluminum Cutting Fluid is an efficient choice for any work on aluminum. Unlike some other fluids on soft metals, it will not stain the surface of the work.'", "Tap Magic, Tap Magic Aluminum (https://tapmagic.com/product/tap-magic-aluminum/), read 2026-11-30: 'Tap Magic Aluminum is the cutting fluid of choice for any work on aluminum, brass, copper, and other soft metals. Unlike some other fluids on soft metals, it will not stain the surface of the work.'; 'All cuts on aluminum, magnesium and other soft metals. Drilling, tapping milling'", "Owner (Pedro) 2026-11-30: \"add as also on hand\""]
 
 [consumables.grease-sta-plex-red]
 name = "Sta-Lube Sta-Plex Extreme Pressure premium red grease, 14 oz can"
@@ -449,7 +460,7 @@ sku = "3191"
 source = "https://www.amazon.com/dp/B000M8O056"
 status = "on_hand"
 pieces = 1
-cite = ["Amazon B000M8O056 (https://www.amazon.com/dp/B000M8O056), read 2026-11-30: 'Sta-Lube Sta-Plex Extreme Pressure - 14-Ounce Can Premium Red Grease, 3191', Brand Sta-Lube", "Owner (Pedro) 2026-11-30: \"add as also on hand\""]
+cite = ["Amazon B000M8O056 (https://www.amazon.com/dp/B000M8O056), read 2026-11-30: 'Sta-Lube Sta-Plex Extreme Pressure - 14-Ounce Can Premium Red Grease, 3191', Brand Sta-Lube", "CRC Industries product data sheet, Sta-Plex Extreme Pressure Premium Red Grease 14 wt oz, SL3191 (https://cdn.mscdirect.com/global/images/ProductDataSheet/pds_sku_1252775_technicaldatasheet_technicalspecifications_spec.pdf), read 2026-11-30: lithium complex, NLGI 2, extreme pressure, anti-wear and anti-oxidation additives, drop point 500 °F, -20 to 325 °F", "Owner (Pedro) 2026-11-30: \"add as also on hand\""]
 
 [consumables.way-oil-south-bend-sb1365]
 name = "South Bend SB1365 way oil for lathes, 12 oz, AMGA #2 (ISO 68 equivalent)"
@@ -466,5 +477,5 @@ name = "WD-40"
 kind = "penetrating_oil"
 make = "WD-40"
 status = "on_hand"
-note = "The owner named only the product; no size, variant or count is recorded."
-cite = ["Owner (Pedro) 2026-11-30: \"also on hand ... wd-40\""]
+note = "The owner named only the product; no size, variant or count is recorded. The travelers' rust hold between setups (cad/process/shop/fluids.toml, operations rust and fit)."
+cite = ["Owner (Pedro) 2026-11-30: \"also on hand ... wd-40\"", "WD-40 Company, WD-40 Multi-Use Product pages (https://www.wd40.com/products/smart-straw-12-oz/), read 2026-11-30: 'WD-40 Multi-Use Product protects metal from rust and corrosion, penetrates stuck parts, displaces moisture and lubricates almost anything.'"]

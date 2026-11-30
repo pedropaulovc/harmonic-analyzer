@@ -128,10 +128,12 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the piece's end square in a light skim. Spindle stopped, file a nick on its rim in line with jaw 1: the bush goes back into the chuck with the nick at jaw 1 every time."
 rpm = 1200
-feed = "by hand, a light skim, dry"
+feed = "by hand, a light skim"
+fluid = "copper_alloys.turn"
 cut_diameter_mm = "{{process.bush_dia_mm}}"
 
 [[setups.operations]]
+fluid = "copper_alloys.drill"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "centre-drill"
@@ -151,7 +153,8 @@ sizing = "other"
 instruction = "Drill #31 right through the piece from the tailstock, pecking: about .12 a peck, the drill drawn clear of the hole each time to shed its chips."
 diagram = { file = "diagrams/bush-drill.svg", alt = "To scale: the #31 drill from the tailstock right through the brass piece, into the chuck's bore." }
 rpm = 2000
-feed = "tailstock quill by hand, light and steady, dry"
+feed = "tailstock quill by hand, light and steady"
+fluid = "copper_alloys.drill"
 cut_diameter_mm = 3.048
 hole_depth_mm = "{{process.bush_length_mm}}"
 peck = { step_mm = 3.048, retract = "full" }
@@ -165,7 +168,8 @@ sizing = "other"
 instruction = "Ream .1260 right through from the tailstock, spindle running, in one slow feed; withdraw with the spindle still running."
 diagram = { file = "diagrams/bush-ream.svg", alt = "To scale: the .1260 reamer from the tailstock right through the #31 hole; its lead chamfer drawn schematic." }
 rpm = 600
-feed = "tailstock quill by hand, slow and light, dry; withdraw with the spindle running"
+feed = "tailstock quill by hand, slow and light; withdraw with the spindle running"
+fluid = "copper_alloys.ream"
 cut_diameter_mm = 3.2004
 
 [[setups.operations]]
@@ -267,4 +271,4 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 instruction = "Over {{cad.length_max_in:.2dot}}: face it again as in Setup 4, then repeat Ops 90 and 100. Under {{cad.length_min_in:.2dot}}: scrap it, not reworked; make another by repeating Setups 2 to 4 on the rest of the rod (the split bush is reused)."
 
 [[setups.operations]]
-instruction = "Wipe the pin with a light machine-oil film (FINISH: bright, oiled) and bag it with its number."
+instruction = "Wipe the pin with a light film of {{fluid.finish}} (FINISH: bright, oiled) and bag it with its number."

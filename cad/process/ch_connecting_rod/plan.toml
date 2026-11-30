@@ -1038,9 +1038,10 @@ speed_kind = "spindle"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-connecting-rod-07-slot (the saw; set 100): first one light pass along +Y across the whole load, {{process.slot_light_mm:in.3dot}} into both forks' crowns, the saw's lower face {{process.saw_low_mm:in.4dot}} above Z0 (conventional: clockwise right of the forks, each tooth cuts from the floor outward; fed the other way the saw would climb and turn on the arbor). Cutting oil on the saw. The file then stops (`M0`): spindle off, the saw raised clear past the fixed jaw."
+instruction = "Run ch-connecting-rod-07-slot (the saw; set 100): first one light pass along +Y across the whole load, {{process.slot_light_mm:in.3dot}} into both forks' crowns, the saw's lower face {{process.saw_low_mm:in.4dot}} above Z0 (conventional: clockwise right of the forks, each tooth cuts from the floor outward; fed the other way the saw would climb and turn on the arbor). The file then stops (`M0`): spindle off, the saw raised clear past the fixed jaw."
 rpm = 100
 feed = "{{process.saw_feed_per_min_mm:in.1f}} in/min"
+fluid = "saw"
 milling_cuts = [
   { name = "fork slot light", kind = "side", phase = "rough", cutter_dia_mm = "{{process.saw_dia_mm}}", flutes = 72, rpm = 100, feed_mm_min = "{{process.saw_feed_per_min_mm}}", axial_doc_mm = "{{process.saw_thickness_mm}}", radial_woc_mm = "{{process.slot_light_mm}}", stations_mm = "{{process.slot_mid_x_mm}}" },
 ]
@@ -1058,6 +1059,7 @@ sizing = "other"
 instruction = "Same file, after Cycle Start: six more passes along +Y into both forks' crowns and the waste strips beside them, in three steps of {{process.slot_step_mm:in.3dot}} to {{cad.fork_slot_depth_in:.3dot}}: three with the saw's lower face {{process.saw_low_mm:in.4dot}} above Z0 (the near tine's wall), three with it {{process.saw_high_mm:in.4dot}} above Z0, its upper face making the far tine's wall."
 rpm = 100
 feed = "{{process.saw_feed_per_min_mm:in.1f}} in/min"
+fluid = "saw"
 milling_cuts = [
   { name = "fork slot", kind = "side", phase = "finish", cutter_dia_mm = "{{process.saw_dia_mm}}", flutes = 72, rpm = 100, feed_mm_min = "{{process.saw_feed_per_min_mm}}", axial_doc_mm = "{{process.saw_thickness_mm}}", radial_woc_mm = "{{process.slot_step_mm}}", stations_mm = "{{process.slot_mid_x_mm}}" },
 ]
@@ -1083,6 +1085,7 @@ instruction = "Jog Z only, up (X and Y untouched), until the clamped saw clears 
 instruction = "`G54` Z0 again for T3, the #1 centre drill: 3D probe, ball over the fork's F face of the blank against the fixed jaw ({{process.fork_thickness_mm:in.4dot}} above the plate): `G10 L20 P1 Z{{process.fork_thickness_mm:in.4dot}}`."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -1099,10 +1102,11 @@ speed_kind = "spindle"
 tool = "drill-49"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T4`: #49 drill through both tines of each fork, pecks of .050 with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past face D into the air past the plate's end; set 2800. Cutting oil."
+instruction = "Same file, `M6 T4`: #49 drill through both tines of each fork, pecks of .050 with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past face D into the air past the plate's end; set 2800."
 diagram = { file = "diagrams/fork-drill.svg", alt = "Section along fork 1: the #49 drill, to scale, through both tines either side of the slot, its point just under face D, in the air. From above: the drill in fork 1's pin hole." }
 rpm = 2800
 feed = "{{process.drill_feed_per_min_mm:in.1f}} in/min"
+fluid = "drill"
 hole_depth_mm = "{{process.fork_thickness_mm}}"
 peck = { step_mm = 1.27, retract = "full" }
 milling_cuts = [
@@ -1114,10 +1118,11 @@ speed_kind = "spindle"
 tool = "reamer-0775"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.pin_hole_dia_band_mm}}" }
-instruction = "Same file, `M6 T5`: ream each hole through with the .0775 reamer, in and out at feed, its tip {{process.ream_past_mm:in.3dot}} past face D (its full diameter through); set 2000. Cutting oil."
+instruction = "Same file, `M6 T5`: ream each hole through with the .0775 reamer, in and out at feed, its tip {{process.ream_past_mm:in.3dot}} past face D (its full diameter through); set 2000."
 diagram = { file = "diagrams/fork-ream.svg", alt = "Section along fork 1: the .0775 reamer, to scale, through both tines either side of the slot, its tip just under face D, in the air. From above: the reamer in fork 1's pin hole." }
 rpm = 2000
 feed = "{{process.ream_feed_per_min_mm:in.1f}} in/min, in and out"
+fluid = "ream"
 milling_cuts = [
   { name = "pin ream", kind = "drill", phase = "finish", cutter_dia_mm = 1.9685, flutes = 4, rpm = 2000, feed_mm_min = "{{process.ream_feed_per_min_mm}}", stations_mm = "{{process.pin_x_mm}}" },
 ]
@@ -1250,6 +1255,6 @@ instruction = "Let it work 60 seconds without drying, then wipe the rod nearly d
 instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until each rod is an even blue-black."
 
 [[setups.operations]]
-instruction = "Seal: wipe on the stone lubricant (a light oil), leave it a few minutes, wipe off the excess."
+instruction = "Seal: wipe on {{fluid.finish}}, leave it a few minutes, wipe off the excess."
 inspection = "An even blue-black all over each rod, no bare spot and no coating wiping off."
 gauge_checks = "other"

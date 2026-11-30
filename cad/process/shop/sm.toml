@@ -53,6 +53,7 @@ helix_deg = 30
 # 3.82 × 500 / .25 = 7640 rpm, over the PM-30MV's 2800 (machines.pm-30mv):
 # run at 2800 at the chart's chip load, 2800 × 2 × .0022 = 12.32 in/min.
 [settings.ball-endmill-carbide-2fl-1-4-6061-t6511]
+fluid = "mill"
 tool = "ball-endmill-carbide-2fl-1-4"
 material = "6061-t6511"
 rpm = 2800
@@ -92,6 +93,7 @@ description = "4140/4142 HT alloy steel, pre-hardened 28-32 HRC as supplied, fla
 # engagement and more); its Mild 4140 row (annealed) is not used. The
 # Hardened row's own 200 SFM ceiling is above the handbook's 170.
 [settings.endmill-carbide-3fl-1-2-4140-ht]
+fluid = "mill"
 tool = "endmill-carbide-3fl-1-2"
 material = "4140-ht-28-32-hrc"
 rpm = 1300
@@ -111,6 +113,7 @@ feed_unit = "in/min"
 # two-lip drill: rpm × 2 × chip load is the feed per minute.
 # #2 centre drill, its 3/16 body: 35 × 3.82 / .1875 = 713, set 700; .001 in/rev.
 [settings.jig-spot-4140-ht]
+fluid = "drill"
 tool = "jig-spot"
 material = "4140-ht-28-32-hrc"
 rpm = 700
@@ -120,6 +123,7 @@ feed_unit = "in/min"
 # #30 (.1285, MHA-SM-02 datum B, owner ruling 2026-11-24, fit audit OQ19):
 # 35 × 3.82 / .1285 = 1040, set 1050; .002 in/rev (1/8-1/4 in).
 [settings.riser-drill-30-4140-ht]
+fluid = "drill"
 tool = "riser-drill-30"
 material = "4140-ht-28-32-hrc"
 rpm = 1050
@@ -128,6 +132,7 @@ flutes = 2
 feed_unit = "in/min"
 # #25 (.1495): 35 × 3.82 / .1495 = 894, set 900; .002 in/rev.
 [settings.drill-25-4140-ht]
+fluid = "drill"
 tool = "drill-25"
 material = "4140-ht-28-32-hrc"
 rpm = 900
@@ -142,6 +147,7 @@ feed_unit = "in/min"
 # 31/64 (.4844): 35 × 3.82 / .4844 = 276, set 275 (275 × .4844 / 3.82 =
 # 34.9 ft/min); .004 in/rev.
 [settings.drill-31-64-4140-ht]
+fluid = "drill"
 tool = "drill-31-64"
 material = "4140-ht-28-32-hrc"
 rpm = 275
@@ -150,6 +156,7 @@ flutes = 2
 feed_unit = "in/min"
 # .4990 reamer: 25 × 3.82 / .499 = 191, set 190; .004 in/rev (1/4-1/2 in).
 [settings.reamer-4990-4140-ht]
+fluid = "ream"
 tool = "reamer-4990"
 material = "4140-ht-28-32-hrc"
 rpm = 190
@@ -179,11 +186,12 @@ description = "Class ZZ pins for .4985-.5000: GO .4985 plus (single), NO-GO .500
 # root (R.004 MAX; owner audit 2026-11-29, inside-corner seats), on the
 # 1018 plug. The plunge is a form cut across the root that must stop dead at
 # the miked spigot Ø, so it takes the parting rule pd.toml's grooving tool
-# takes (lathe-groove-1018): 300 rpm, fed by hand, cutting oil, well under
+# takes (lathe-groove-1018): 300 rpm, fed by hand (fluid `form`), well under
 # the turning HSS chart speed in 1018 (lathe.toml header, LittleMachineShop
 # "Cutting Speeds", 125 ft/min, about 1300 rpm on the Ø.37 spigot).
 [settings.sm-end-plug-sharp-nose-1018]
 tool = "lathe-tool-sharp-nose"
 material = "lathe-1018-cold-finished"
 rpm = 300
-feed = "by hand on the cross-slide handwheel, light and steady, cutting oil; stop at the DRO X reading"
+feed = "by hand on the cross-slide handwheel, light and steady; stop at the DRO X reading"
+fluid = "form"
