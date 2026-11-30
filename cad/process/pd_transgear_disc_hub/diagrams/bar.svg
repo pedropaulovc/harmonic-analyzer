@@ -1,36 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 1, section through the axis, 200 px to the inch: the 1-1/8 in bar .80 out of the 3-jaw (jaw fronts at x 150); Z0 the faced hub front face at x 310; the body Ø.44 back .185 to x 273, the step Ø.54 back .335 to x 243, the flange Ø.84 back past the parting line at x 198.2. Styles: prechips.palette. -->
+  <!-- Setup 1, section through the axis, 200 px to the inch: the 1-1/8 in bar .80 out of the 3-jaw (jaw fronts at x 150); Z0 the faced hub front face at x 310; the step Ø.54 back .150 to x 280, the flange Ø.84 back past the parting line at x 235.2. Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 1: the 1-1/8 bar in the 3-jaw; Z0 the hub front face; flange, step and body turned, hub parted off long</text>
+  <text class="title" x="20" y="22">Setup 1: the 1-1/8 bar in the 3-jaw; Z0 the hub front face; flange and step turned, hub parted off long</text>
   <rect class="fixture-vise" x="30" y="60" width="80" height="280"/>
   <rect class="clamp" x="110" y="57" width="40" height="30"/>
   <rect class="clamp" x="110" y="313" width="40" height="30"/>
-  <rect class="part-rest" x="110" y="87.5" width="73" height="225"/>
+  <rect class="part-rest" x="110" y="87.5" width="110" height="225"/>
   <rect class="part-removed" x="178" y="87.5" width="136" height="28.5"/>
   <rect class="part-removed" x="178" y="284" width="136" height="28.5"/>
-  <rect class="part-removed" x="243" y="116" width="71" height="30"/>
-  <rect class="part-removed" x="243" y="254" width="71" height="30"/>
-  <rect class="part-removed" x="273" y="146" width="41" height="10"/>
-  <rect class="part-removed" x="273" y="244" width="41" height="10"/>
-  <rect class="part-removed" x="310" y="156" width="4" height="88"/>
-  <rect class="part-waste" x="183" y="116" width="15" height="168"/>
-  <polygon class="part-kept" points="198,116 243,116 243,146 273,146 273,156 310,156 310,244 273,244 273,254 243,254 243,284 198,284"/>
+  <rect class="part-removed" x="280" y="116" width="34" height="30"/>
+  <rect class="part-removed" x="280" y="254" width="34" height="30"/>
+  <rect class="part-removed" x="310" y="146" width="4" height="108"/>
+  <rect class="part-waste" x="220" y="116" width="15" height="168"/>
+  <polygon class="part-kept" points="235,116 280,116 280,146 310,146 310,254 280,254 280,284 235,284"/>
   <line class="centre-line" x1="100" y1="200" x2="560" y2="200"/>
-  <line class="active-face" x1="310" y1="156" x2="310" y2="244"/>
-  <line class="active-face" x1="243" y1="116" x2="243" y2="146"/>
-  <line class="active-face" x1="273" y1="146" x2="273" y2="156"/>
-  <rect class="cutter" x="183" y="290" width="15" height="52"/>
+  <line class="active-face" x1="310" y1="146" x2="310" y2="254"/>
+  <line class="active-face" x1="280" y1="116" x2="280" y2="146"/>
+  <rect class="cutter" x="220" y="290" width="15" height="52"/>
   <line class="leader" x1="310" y1="190" x2="420" y2="186"/>
   <text class="datum-label" x="424" y="190">Z0: the hub front face, faced in Op 10</text>
-  <line class="leader" x1="220" y1="116" x2="300" y2="56"/>
+  <line class="leader" x1="250" y1="116" x2="300" y2="56"/>
   <text class="label" x="304" y="52">flange Ø{{cad.flange_dia_min_in:.3dot}}–{{cad.flange_dia_max_in:.3dot}}, back past the parting line</text>
-  <line class="leader" x1="258" y1="146" x2="420" y2="86"/>
+  <line class="leader" x1="295" y1="146" x2="420" y2="86"/>
   <text class="label" x="424" y="82">step Ø{{cad.step_dia_min_in:.3dot}}–{{cad.step_dia_max_in:.3dot}}, to the flange's front face (Op 30)</text>
-  <line class="leader" x1="290" y1="156" x2="420" y2="118"/>
-  <text class="label" x="424" y="114">body Ø{{cad.hub_body_dia_min_in:.3dot}}–{{cad.hub_body_dia_max_in:.3dot}}, {{cad.hub_body_length_mm:in.3dot}} long (Op 40)</text>
-  <line class="leader" x1="243" y1="135" x2="420" y2="150"/>
-  <text class="label" x="424" y="154">the flange's front face, faced square in Op 30</text>
-  <line class="leader" x1="198" y1="342" x2="240" y2="372"/>
-  <text class="label" x="244" y="376">blade's tailstock-side face at Z-{{process.part_off_in:.3dot}}</text>
+  <line class="leader" x1="280" y1="135" x2="420" y2="122"/>
+  <text class="label" x="424" y="126">the flange's front face, faced square in Op 30</text>
+  <line class="leader" x1="235" y1="342" x2="270" y2="372"/>
+  <text class="label" x="274" y="376">blade's tailstock-side face at Z-{{process.part_off_in:.3dot}}</text>
   <text class="label" x="34" y="356">3-jaw</text>
 </svg>

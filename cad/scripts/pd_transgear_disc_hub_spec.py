@@ -4,8 +4,12 @@ Owner ruling 2026-11-29 (#3902, operation video 2:07/3:35; H2: video-faithful
 disc hub, accept thin walls).  The turned hub is stepped as the video shows
 it (t215 at 3:35 face-on, scaled from the disc OD 3.166; t141 at 2:21 and
 t194 at 3:14 for the radial hole): a Ø.84 × .060 flange on the disc's front
-face, a Ø.54 base step to .21 from the flange's rear face, and a Ø.44 body
-forward to the hub front face, with a Ø.477 REF rear spigot.  The plain round
+face and a Ø.54 base step to the hub's front face, .210 from the flange's
+rear face, with a Ø.477 REF rear spigot.  Owner ruling 2026-11-30 (#3902,
+design F, hub re-read): the Ø.44 "body" the video shows ahead of the step
+is the stationary MHA-PD-29 front nut, so the hub ends at the step (overall
+.539 to .354).  The
+plain round
 bore is reamed through with the .3135 over reamer, no band printed; the
 pinion sleeve's (MHA-PD-10) boss is turned last to it, a sliding fit by
 feel.  The spigot is turned to the reducer disc's (MHA-PD-06) reamed .480
@@ -20,45 +24,46 @@ holes at assembly, R9-9), their heads wholly on the flange.  One #0-80 ×
 base step on local -Y cups onto the sleeve's D-flat and drives the hub
 (the MHA-PD-VN-69 chord key pin is retired, #3896): the disc's torque runs
 disc → disc screws → hub flange → set screw → flat → sleeve.  The spigot's
-end seats on the step, and the MHA-PD-25 front bushing, held by the
-MHA-PD-VN-61 ring, traps hub and disc forward.  The hub's printed overall
+end seats on the step, and the MHA-PD-30 thrust washer, on the
+MHA-PD-29 nut, traps hub and disc forward.  The hub's printed overall
 leaves its front face ``transgear_cluster_fit.RECESS_RANGE`` behind the
-sleeve's nose (never proud at the worst case), so the bushing, whose rear
-face covers the hub's front face, bears on the steel nose and never thrusts
-on the brass (R9-5).  The bore is datum A; the flange's rear face and the
-spigot's end are held square to it, all turned in one setup.  A #57 radial
-oil hole on +Y, opposite the set screw on its station, reaches the bore
-through the base step; it is drilled through the hub wall and the sleeve's
-boss in one operation at assembly (R9-8), so the sheet carries a
-match-drill callout, not a free drilled hole.
+sleeve's nose (never proud at the worst case), so the washer bears on the
+steel nose and never thrusts on the brass (R9-5).  The bore is datum A; the
+flange's rear face and the spigot's end are held square to it, all turned
+in one setup.  A #57 radial oil hole on +Y, opposite the set screw on its
+station, reaches the bore through the base step; it is drilled through the
+hub wall and the sleeve's boss in one operation at assembly (R9-8), so the
+sheet carries a match-drill callout, not a free drilled hole.
 
 Sizes (drawing-guidelines.md rule 17 (walls and webs)): the video's
-proportions leave five shortfalls the owner accepted as thin walls
-(OWNER_ACCEPTED_SHORTFALLS below; pd-transgear-disc-hub.yaml RV-05..RV-09):
-the body's finished wall over the bore at the hub front face, the #51
+proportions leave four shortfalls the owner accepted as thin walls
+(OWNER_ACCEPTED_SHORTFALLS below; pd-transgear-disc-hub.yaml RV-06..RV-09):
+the #51
 holes' finished wall to the flange rim, the set-screw tap's and the oil
 hole's ligaments to the base step's front face, and the disc-screw heads'
-air to the base step.  Each sheet value states its shortfall (rule 20).
+air to the base step (the body wall over the bore, RV-05, went with the
+body).  The shortened nose adds a fifth, the oil hole's ligament to it
+(RV-10, delegated ruling 2026-11-30 (Main), #3902, on RV-08's precedent).
+Each sheet value states its shortfall (rule 20).
 The set screw keeps 1.5D of full thread (rule 18), and the heads stay
 wholly on the flange: Ø.84 is the smallest flange at the video's Ø.70
 circle that keeps the heads on it and the holes off its rim (2026-11-29).
 
 Printed lengths, from the spigot's end and the flange's rear face: the
 overall, spigot end to hub front face (a term of the disc cluster's stack,
-+/-.001 for the recess; the shims set the end float, owner ruling
-2026-11-01, #2124; ``transgear_cluster_fit`` owns it), the spigot .144, a
-term of the same stack at the title block's .XXX row
-(``pd_transgear_disc_hub_geometry``), the flange .060 .XXX (the
-screw-tip-to-platen stack reads it), the base step's front face .21 and the
-set screw's station .135.  The hub body's own length is the remainder and
-is not printed.  Decimal inch (#290): every nominal is the exact millimetre
-value of its printed inch.
++/-.001 for the recess and the collar air; ``transgear_cluster_fit`` owns
+it), the spigot .144, a term of the same stack at the title block's .XXX
+row (``pd_transgear_disc_hub_geometry``), the flange .060 .XXX (the
+screw-tip-to-platen stack reads it) and the set screw's station .135.  The
+base step's own length, flange rear face to hub front face, is the overall
+less the spigot and is not printed.  Decimal inch (#290): every nominal is
+the exact millimetre value of its printed inch.
 
 Local frame (the build's, and the one the assembly mates): the gear axis is
 Z through the origin (``Axis1``).  ``Front Plane`` (z = 0) is the flange's
 rear face, the face that clamps the disc's front face; the spigot runs
-z = 0..+SPIGOT_LENGTH, the flange z = -FLANGE_THICK..0, the base step
-down to z = -STEP_LENGTH and the hub body down to the front face, so local
+z = 0..+SPIGOT_LENGTH, the flange z = -FLANGE_THICK..0 and the base step
+down to the front face at z = -STEP_LENGTH, so local
 -Z is the machine's -Z (toward the operator).  Screw 0° is local +X, angles
 counter-clockwise seen from +Z; the set screw's tap is radial on -Y (over
 the sleeve's flat) and the oil hole on +Y, both at z = SET_SCREW_Z.
@@ -130,7 +135,7 @@ SCREW_MAJOR_DIA, SCREW_LENGTH, SCREW_HEAD_H, SCREW_HEAD_DIA, _SCREW_PITCH = (
 # Head diameter allowance over the catalogue size (contract §8, "head +0.05").
 SCREW_HEAD_DIA_ALLOWANCE = 0.05
 
-# --- turned body ------------------------------------------------------------
+# --- turned profile ---------------------------------------------------------
 # Owner ruling 2026-11-29 (#3902, H2: video-faithful disc hub, accept thin
 # walls; the proportions scaled from t215 at 3:35, the disc OD 3.166 the
 # scale).  Every turned diameter but the spigot prints .XX.  The flange is
@@ -146,22 +151,19 @@ FLANGE_THICK = 1.524  # .060
 FLANGE_THICK_PLACES = 3  # the screw-tip-to-platen stack reads it (R9-5)
 # The base step carries the set screw's tap and the oil hole: Ø.54 holds
 # the set screw's 1.5D of full thread over the bore (rule 18,
-# SET_SCREW_ENGAGEMENT_WORST); its front face stands .21 from the flange's
-# rear face (.15 of step on the .060 flange, the video's ≈.15).
+# SET_SCREW_ENGAGEMENT_WORST); it runs to the hub's front face (.15 of step
+# on the .060 flange, the video's ≈.15; owner ruling 2026-11-30, #3902,
+# design F: the Ø.44 body ahead of it was the nut).
 STEP_DIA = 13.716  # .54
 STEP_DIA_PLACES = 2
-STEP_LENGTH = 5.334  # .21, flange rear face to the step's front face
-STEP_LENGTH_PLACES = 2
-HUB_DIA = 11.176  # .44, the video's ≈.43 body
-HUB_DIA_PLACES = 2
 # The spigot (``pd_transgear_disc_hub_geometry``): made to the disc's bore,
 # its size REF and its clearance the requirement; the band is the analysis
 # band of that fit, its length's the title block's row.
 SPIGOT_DIA_MIN = SPIGOT_DIA + SPIGOT_DIA_BAND[1]
 SPIGOT_LENGTH_MIN = SPIGOT_LENGTH - SPIGOT_LENGTH_BAND
 SPIGOT_LENGTH_MAX = SPIGOT_LENGTH + SPIGOT_LENGTH_BAND
-if not HUB_DIA < STEP_DIA < FLANGE_DIA:
-    raise AssertionError("MHA-PD-17's body, base step and flange do not step out")
+if not STEP_DIA < FLANGE_DIA:
+    raise AssertionError("MHA-PD-17's base step and flange do not step out")
 
 # --- overall: +/-.001 (owner ruling 2026-11-01, #2124) ----------------------
 # Spigot end (on the step) to hub front face, a term of the disc cluster's
@@ -172,17 +174,13 @@ HUB_LENGTH_BAND = FIT.LENGTH_BAND
 HUB_LENGTH_MIN = HUB_LENGTH - HUB_LENGTH_BAND
 HUB_LENGTH_MAX = HUB_LENGTH + HUB_LENGTH_BAND
 HUB_LENGTH_PLACES = FIT.LENGTH_PLACES
-if HUB_LENGTH_MIN <= SPIGOT_LENGTH_MAX + STEP_LENGTH + printed_band_mm(
-    STEP_LENGTH_PLACES, unit=UNIT
-):
-    raise AssertionError("MHA-PD-17 has no body between its base step and the nose")
-if not FLANGE_THICK + printed_band_mm(
-    FLANGE_THICK_PLACES, unit=UNIT
-) < STEP_LENGTH - printed_band_mm(STEP_LENGTH_PLACES, unit=UNIT):
+# The base step, flange rear face to hub front face: the overall less the
+# spigot, never printed (the overall and the spigot are).  Its shortest is
+# the shortest overall on the longest spigot.
+STEP_LENGTH = HUB_LENGTH - SPIGOT_LENGTH  # .210
+STEP_LENGTH_MIN = HUB_LENGTH_MIN - SPIGOT_LENGTH_MAX
+if not FLANGE_THICK + printed_band_mm(FLANGE_THICK_PLACES, unit=UNIT) < STEP_LENGTH_MIN:
     raise AssertionError("MHA-PD-17's base step vanishes into its flange")
-# The hub body (base step's front face to hub front face) is the remainder
-# of the lengths; it is modelled, never printed.
-HUB_BODY_LENGTH = HUB_LENGTH - SPIGOT_LENGTH - STEP_LENGTH
 # Local z of the hub's front face (the spigot's end is z = +SPIGOT_LENGTH).
 HUB_FRONT_Z = SPIGOT_LENGTH - HUB_LENGTH
 STEP_FRONT_Z = -STEP_LENGTH
@@ -431,7 +429,7 @@ SET_SCREW_STATION_RANGE = (
 )
 SET_SCREW_Z = -SET_SCREW_STATION
 _FLANGE_FRONT_MAX = FLANGE_THICK + _BAND[FLANGE_THICK_PLACES]
-_STEP_LENGTH_MIN = STEP_LENGTH - _BAND[STEP_LENGTH_PLACES]
+_STEP_LENGTH_MIN = STEP_LENGTH_MIN
 if not _FLANGE_FRONT_MAX < SET_SCREW_STATION_RANGE[0] < SET_SCREW_STATION_RANGE[1] < (
     _STEP_LENGTH_MIN
 ):
@@ -564,12 +562,6 @@ WALL_FLOOR = WALL_TARGET_MM
 HEAD_AIR_MIN = max(1.0, INSIDE_CORNER_RADIUS_MAX)
 
 
-def body_wall_worst(hub_dia: float) -> float:
-    """The wall over the round bore at the thinnest body the .XX row allows,
-    over the bore at its largest."""
-    return (hub_dia - _BAND[HUB_DIA_PLACES]) / 2.0 - _BORE_MAX / 2.0
-
-
 def head_air_worst(bolt_circle_dia: float, step_dia: float) -> float:
     """Air from the largest head, on the circle's nearest hole position, to
     the largest base step."""
@@ -604,8 +596,6 @@ def heads_on_flange_worst(flange_dia: float, bolt_circle_dia: float) -> float:
     )
 
 
-HUB_WALL_NOMINAL = (HUB_DIA - BORE_DIA) / 2.0
-HUB_WALL_WORST = body_wall_worst(HUB_DIA)
 STEP_WALL_WORST = _STEP_R_MIN - _BORE_R_MAX
 SPIGOT_WALL_NOMINAL = (SPIGOT_DIA - BORE_DIA) / 2.0
 SPIGOT_WALL_WORST = (SPIGOT_DIA_MIN - _BORE_MAX) / 2.0
@@ -651,8 +641,8 @@ OIL_HOLE_TO_STEP_FACES_WORST = (
     _STEP_LENGTH_MIN - SET_SCREW_STATION_RANGE[1] - _OIL_HOLE_MAX_R,
     SET_SCREW_STATION_RANGE[0] - _FLANGE_FRONT_MAX - _OIL_HOLE_MAX_R,
 )  # (front face, step root)
-# The oil hole's ligament to the sleeve's nose (the sleeve's wall, judged
-# against its .080 target): the shortest sleeve less the station's furthest.
+# The oil hole's ligament to the sleeve's nose (the sleeve's wall): the
+# shortest sleeve less the station's furthest.
 OIL_HOLE_TO_NOSE = SLEEVE.OVERALL_LENGTH - OIL_HOLE_SLEEVE_Z - OIL_HOLE_DIA / 2.0
 OIL_HOLE_TO_NOSE_WORST = (
     _SLEEVE_LENGTH_MIN - SET_SCREW_SLEEVE_Z_RANGE[1] - _OIL_HOLE_MAX_R
@@ -682,27 +672,25 @@ for _label, _wall, _floor in (
     ("base step wall over the bore", STEP_WALL_WORST, WALL_FLOOR),
     ("spigot wall over the bore", SPIGOT_WALL_WORST, WALL_FLOOR),
     ("screw hole to bore", HOLE_TO_BORE_WORST, WALL_FLOOR),
-    ("oil hole to the sleeve nose", OIL_HOLE_TO_NOSE_WORST, SLEEVE.WALL_TARGET),
 ):
     if _wall < _floor - 1e-9:
         raise AssertionError(f"MHA-PD-17 {_label}: {_wall:.3f} worst < floor {_floor}")
 
 # Finished, the walls over the bore also pay the title block's .010 break at
 # both edges of their exposed end (Codjiflo, #2124; the flange rim's
-# pattern): the body's at the hub front face (the OD's rim and the bore's
-# mouth), the spigot's at its end on the step.  The spigot's (the MHA-PD-06
-# bore's fit) lands between the .060 floor and the .080 target; the body's
-# is an owner-accepted shortfall below.  The bore's callout states the
-# least (rule 20; pd-transgear-disc-hub.yaml).
+# pattern): the base step's at the hub front face (the O.D.'s rim and the
+# bore's mouth), the spigot's at its end on the step.  The spigot's (the
+# MHA-PD-06 bore's fit) lands between the .060 floor and the .080 target;
+# the bore's callout states the least (rule 20; pd-transgear-disc-hub.yaml).
+# The Ø.44 body's wall, the owner-accepted RV-05, went with the body (owner
+# ruling 2026-11-30, #3902, design F).
 BORE_WALLS_FINISHED = {
-    "hub wall over the bore": HUB_WALL_WORST - 2.0 * EDGE_BREAK_MAX,
+    "base step wall over the bore": STEP_WALL_WORST - 2.0 * EDGE_BREAK_MAX,
     "spigot wall over the bore": SPIGOT_WALL_WORST - 2.0 * EDGE_BREAK_MAX,
 }
-if BORE_WALLS_FINISHED["spigot wall over the bore"] < WALL_FLOOR_MM - 1e-9:
-    raise AssertionError(
-        "MHA-PD-17 spigot wall over the bore: "
-        f"{BORE_WALLS_FINISHED['spigot wall over the bore']:.3f} finished < floor"
-    )
+for _label, _wall in BORE_WALLS_FINISHED.items():
+    if _wall < WALL_FLOOR_MM - 1e-9:
+        raise AssertionError(f"MHA-PD-17 {_label}: {_wall:.3f} finished < floor")
 BORE_WALL_FINISHED_MIN = min(BORE_WALLS_FINISHED.values())
 
 
@@ -723,11 +711,6 @@ BORE_WALL_TEXT = f"WALL {inch_text(_floored_in(BORE_WALL_FINISHED_MIN), 3)} MIN"
 # the value the exception quotes, and over zero (no breakout).
 OWNER_ACCEPTED_SHORTFALLS: dict[str, tuple[str, float, float]] = {
     # label: (exception id, worst case mm, accepted value mm as printed)
-    "hub body wall over the bore at the hub front face, finished": (
-        "RV-05",
-        BORE_WALLS_FINISHED["hub wall over the bore"],
-        0.038 * MM_PER_IN,
-    ),
     "#51 disc-screw hole to the flange rim, finished": (
         "RV-06",
         HOLE_TO_RIM_WORST,
@@ -736,17 +719,25 @@ OWNER_ACCEPTED_SHORTFALLS: dict[str, tuple[str, float, float]] = {
     "#0-80 set-screw tap major to the base step's faces": (
         "RV-07",
         min(SET_SCREW_TAP_TO_STEP_FACES_WORST),
-        0.029 * MM_PER_IN,
+        0.033 * MM_PER_IN,
     ),
     "#57 oil hole to the base step's faces": (
         "RV-08",
         min(OIL_HOLE_TO_STEP_FACES_WORST),
-        0.036 * MM_PER_IN,
+        0.040 * MM_PER_IN,
     ),
     "disc-screw head air to the base step": (
         "RV-09",
         HEAD_TO_STEP_WORST,
         0.021 * MM_PER_IN,
+    ),
+    # Owner ruling 2026-11-30 (#3902, design F, hub re-read): the nose ends
+    # with the hub's front face, so the match-drilled oil hole keeps the
+    # same ligament to it as to that face (RV-08's, the same station).
+    "#57 oil hole to the MHA-PD-10 nose": (
+        "RV-10",
+        OIL_HOLE_TO_NOSE_WORST,
+        0.042 * MM_PER_IN,
     ),
 }
 for _label, (_id, _worst, _accepted) in OWNER_ACCEPTED_SHORTFALLS.items():
@@ -829,6 +820,10 @@ SCREW_HOLE_CALLOUT_BELOW = "\n".join(
 OIL_HOLE_WALL_TEXT = (
     f"WALL {inch_text(_floored_in(min(OIL_HOLE_TO_STEP_FACES_WORST)), 3)} MIN"
 )
+# RV-10 on the sleeve's sheet, which carries the match-drilled hole's note.
+OIL_HOLE_NOSE_WALL_TEXT = (
+    f"WALL {inch_text(_floored_in(OIL_HOLE_TO_NOSE_WORST), 3)} MIN TO NOSE"
+)
 OIL_HOLE_CALLOUT_BELOW = "\n".join(
     (
         f"MATCH-DRILL WITH {SLEEVE_NUMBER}",
@@ -852,24 +847,24 @@ REFERENCE_SKETCHES = ("SetScrewReference",)
 
 # Marked model dimensions and the places the model authors on them (policy
 # drawing-simplicity-policy.md `How the repository implements the
-# guidelines`).  Edge view: the turned profile's four diameters, the
-# spigot's, flange's and step's lengths from the flange's rear face, the
-# overall, the set screw's station on the axis it shares with the oil hole,
-# and the oil hole's size (drawing-guidelines.md rule 12 (hole and slot
-# callouts say what to do)); face view: the bore, and the screw holes on
-# their bolt circle; VIEW A (along +Y, from -Y): the set screw's tap by its
-# drill and its own station from the flange's rear face (the tap's sketch
-# dimension, driven by the same global as the edge view's: machinist review,
-# farm run 20261130T103659311Z, a blocker in three runs of three: the tap's
-# axial place stood on no dimension).  The overall prints the disc
-# cluster's +/-.001; the spigot's length the title block's row.
+# guidelines`).  Edge view: the turned profile's three diameters, the
+# spigot's and flange's lengths from the flange's rear face, the overall,
+# the set screw's station on the axis it shares with the oil hole, and the
+# oil hole's size (drawing-guidelines.md rule 12 (hole and slot callouts say
+# what to do)); face view: the bore, and the screw holes on their bolt
+# circle; VIEW A (along +Y, from -Y): the set screw's tap by its drill and
+# its own station from the flange's rear face (the tap's sketch dimension,
+# driven by the same global as the edge view's: machinist review, farm run
+# 20261130T103659311Z, a blocker in three runs of three: the tap's axial
+# place stood on no dimension).  The overall prints the disc cluster's
+# +/-.001; the spigot's length the title block's row.  The base step's
+# length, the overall less the spigot, is not marked (owner ruling
+# 2026-11-30, #3902: the step runs to the hub's front face).
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "HubProfile": {
         "FlangeDia",
         "FlangeThick",
         "StepDia",
-        "StepLength",
-        "HubDia",
         "HubLength",
         "SpigotDia",
         "SpigotLength",
@@ -885,8 +880,6 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
         "FlangeDia": FLANGE_DIA_PLACES,
         "FlangeThick": FLANGE_THICK_PLACES,
         "StepDia": STEP_DIA_PLACES,
-        "StepLength": STEP_LENGTH_PLACES,
-        "HubDia": HUB_DIA_PLACES,
         "HubLength": HUB_LENGTH_PLACES,
         "SpigotDia": SPIGOT_DIA_PLACES,
         "SpigotLength": SPIGOT_LENGTH_PLACES,

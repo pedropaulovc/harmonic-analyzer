@@ -260,12 +260,12 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
 @pytest.mark.parametrize(
     ("key", "value", "detail"),
     [
-        ("stickout_mm", 15.0, "stickout_mm"),
+        ("stickout_mm", 14.0, "stickout_mm"),
         ("part_off_in", 0.55, "part_off_in"),
         ("flange_front_z_mm", 7.6, "flange_front_z_mm"),
         ("regrip_out_mm", 6.5, "regrip_out_mm"),
         ("bar_use_in", 0.5, "bar_use_in"),
-        ("flange_run_in", 0.6, "flange_run_in"),
+        ("flange_run_in", 0.4, "flange_run_in"),
         ("flange_parallel_gap_mm", 9.0, "flange_parallel_gap_mm"),
         ("parallel_thickness_mm", 6.35, "flange_parallel_gap_mm"),
         ("flange_jaw_top_mm", -2.0, "flange_jaw_top_mm"),

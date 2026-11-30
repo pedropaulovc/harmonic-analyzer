@@ -4,7 +4,7 @@
 part's exported ``features.toml`` and the plan/shop TOML, then runs
 :func:`build` inside headless FreeCAD (``freecadcmd``) with that context and
 checks the posted G-code against :func:`expectations`. The hub's sizes come
-from the feature export (the flange, the base step, the hub body, the
+from the feature export (the flange, the base step, the
 spigot, the faces' planes, the flange holes' centres, the set-screw tap's
 station, azimuth and reach); the parallels, the spots, the runs past the
 faces, the pecks and the feeds from ``plan.toml`` ``[parameters]`` and
@@ -254,7 +254,7 @@ def _pecked(
 
 def _geometry(features: dict[str, Any]) -> dict[str, Any]:
     """The hub as the route assumes it: on the model Z axis, the flange's
-    rear face at z = 0, the spigot toward +Z, the base step, the body and
+    rear face at z = 0, the spigot toward +Z, the base step to
     the hub front face toward -Z; the flange holes through along Z on one
     circle; the set-screw tap radial from the step's O.D. into the bore on
     the model's -Y, stationed from the flange's rear face."""
@@ -270,17 +270,13 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
         plane("flange_front_face"),
         plane("spigot_end"),
     )
-    step, body, tap = f["step"], f["hub_body"], f["set_screw_tap"]
-    if step["length_from"] != "flange_rear_face":
-        raise ValueError("step: expected its length from the flange's rear face")
-    step_front = -step["length_nominal"]
-    if not front < step_front < flange_front < 0.0 < spigot_end:
-        raise ValueError(
-            "faces: expected front, step front, flange front, rear, spigot end up Z"
-        )
-    if not math.isclose(front + body["length_nominal"], step_front, abs_tol=1e-6):
-        raise ValueError("hub_body: expected from the front face to the step's front face")
-    for name in ("flange", "step", "spigot", "hub_body", "bore"):
+    step, tap = f["step"], f["set_screw_tap"]
+    step_front = step["at"][2]
+    if not math.isclose(step_front, front, abs_tol=1e-6):
+        raise ValueError("step: expected to run to the hub's front face")
+    if not front < flange_front < 0.0 < spigot_end:
+        raise ValueError("faces: expected front, flange front, rear, spigot end up Z")
+    for name in ("flange", "step", "spigot", "bore"):
         feature = f[name]
         if feature["at"][:2] != [0.0, 0.0] or abs(feature["axis"][2]) != 1.0:
             raise ValueError(f"{name}: expected on the model Z axis")
@@ -323,8 +319,6 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
         "spigot_dia": f["spigot"]["dia_ref"],
         "step_dia": step["nominal_dia"],
         "step_band": step["dia"],
-        "body_band": body["dia"],
-        "body_length": body["length_nominal"],
         "bore_dia": f["bore"]["nominal_dia"],
         "overall": f["spigot_end"]["length_nominal"],
         "holes": holes,
@@ -434,8 +428,8 @@ def context(
     # on the stacks, gripped across the step; Z0 the flange's rear face. ----
     _agree(plan, "flange_parallel_gap_mm", g["step_dia"] - 2 * thickness)
     # The hub front face seats on both stacks' tops, between the bore's edge
-    # and the least body.
-    if g["body_band"][0] / 2 - max(step_r - thickness, g["bore_dia"] / 2) < SEAT_MIN_MM:
+    # and the least step.
+    if g["step_band"][0] / 2 - max(step_r - thickness, g["bore_dia"] / 2) < SEAT_MIN_MM:
         raise ValueError("the hub's front face does not seat on the stacks")
     flange_jaw_top = g["front"] + p["vise_jaw_height_mm"] - p["parallel_stack_mm"]
     _agree(plan, "flange_jaw_top_mm", flange_jaw_top)

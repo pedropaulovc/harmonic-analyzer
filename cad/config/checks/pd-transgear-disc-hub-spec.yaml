@@ -48,7 +48,7 @@ checks:
     check: "OWNER_ACCEPTED_SHORTFALLS"
     kind: wall
     reason: "a thin wall breaks out under the drill or screw"
-    source: "owner ruling 2026-11-29 (#3902): video-faithful disc hub, accept thin walls; each worst case is held at or above the value its pd-transgear-disc-hub.yaml exception quotes (RV-05 body .038 finished, RV-06 hole to rim .004, RV-07 tap to step faces .029, RV-08 oil hole to step faces .036, RV-09 head air to step .021) and above zero"
+    source: "owner ruling 2026-11-29 (#3902): video-faithful disc hub, accept thin walls; each worst case is held at or above the value its pd-transgear-disc-hub.yaml exception quotes (RV-06 hole to rim .004, RV-07 tap to step faces .033, RV-08 oil hole to step faces .040, RV-09 head air to step .021, RV-10 oil hole to the MHA-PD-10 nose .042, delegated ruling 2026-11-30 (Main), #3902) and above zero"
     basis: worst_case
   - id: C-09
     check: "MHA-PD-17's flange is not the smallest that holds the heads"

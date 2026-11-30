@@ -94,7 +94,6 @@ from pd_transgear_disc_hub_spec import (
     FLANGE_THICK,
     FLANGE_THICK_CALLOUT,
     GEOMETRIC_TOLERANCES_IN,
-    HUB_DIA,
     HUB_FRONT_Z,
     HUB_LENGTH_CALLOUT,
     OIL_HOLE_CALLOUT_BELOW,
@@ -110,7 +109,6 @@ from pd_transgear_disc_hub_spec import (
     SPIGOT_LENGTH_CALLOUT,
     STACK_TEXT,
     STEP_DIA,
-    STEP_LENGTH,
 )
 
 
@@ -129,7 +127,7 @@ SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
-# A Ø.84 × .539 part: 3:1 keeps the #0-80 holes and tap, the #57 oil hole
+# A Ø.84 × .354 part: 3:1 keeps the #0-80 holes and tap, the #57 oil hole
 # and the thin flange legible with three views across the landscape sheet.
 SHEET_SCALE = (3.0, 1.0)
 VIEW_SCALE = (3, 1)
@@ -158,7 +156,6 @@ def _side_x(z_mm: float) -> float:
 
 HUB_FRONT_X = _side_x(HUB_FRONT_Z)
 SPIGOT_END_X = _side_x(SPIGOT_LENGTH)
-STEP_FRONT_X = _side_x(-STEP_LENGTH)
 _STATION_X = _side_x(SET_SCREW_Z)
 _FLANGE_R = FLANGE_DIA / 2.0 * _S
 _STEP_R = STEP_DIA / 2.0 * _S
@@ -221,26 +218,25 @@ NOTES_XY = (0.020, 0.262)
 #   extends left from the shoulder, left of VIEW A and well clear of the
 #   title block.  VIEW A's viewing arrow points right onto the flange's
 #   rim on the horizontal centreline, left of the view.
-# - Edge view: the hub body's and then the base step's diameters inline
-#   left of the hub front face, the step's outermost so the body's
-#   extension lines end inside it; the spigot's and then the flange's
+# - Edge view: the base step's diameter inline left of the hub front face
+#   (its front face); the spigot's and then the flange's
 #   inline right of the spigot's end, the flange's outermost so the
 #   spigot's extension lines end inside it, the spigot's callout under its
 #   text, clear of the part, the block set a little low between its
 #   extension lines to leave the spigot end's frame room above it.  The
 #   lengths run from the flange's rear face in rows above the part, the
 #   shorter inside: on the first row the radial holes' station, its text
-#   left of the base step's extension line in the air before the hub front
-#   face's, and the spigot's length, at the title block's row, its text
-#   right of the spigot, its whole callout block (the stack note's link)
-#   right of the spigot end's extension line (the overall's rises through
-#   that row) and so clear of the flange's dimension line; on the second
-#   the base step's length, its text between its extension lines; the
-#   overall, printed to the disc cluster stack's band, on the third row,
-#   outermost, its text and stack callout right of the spigot end's
-#   extension line.  Its ends are the spigot's and the hub's +X corners, so
-#   from a row above its extension lines rise off the part; from below they
-#   ran down across the hub front and the spigot end.  Below the part: the
+#   left of the hub front face's extension line (the .075 between it and
+#   the station's own is too short for it), and
+#   the spigot's length, at the title block's row, its text right of the
+#   spigot, its whole callout block (the stack note's link) right of the
+#   spigot end's extension line (the overall's rises through that row) and
+#   so clear of the flange's dimension line; the overall, printed to the
+#   disc cluster stack's band, on the second row, outermost, its text and
+#   stack callout right of the spigot end's extension line.  Its ends are
+#   the spigot's and the hub's +X corners, so from a row above its
+#   extension lines rise off the part; from below they ran down across the
+#   hub front and the spigot end.  Below the part: the
 #   flange's thickness, its text and reach callout wholly right of the
 #   flange's extension lines (machinist review: they ran through the text),
 #   under the flange's frame; and the oil hole's size with its match-drill
@@ -283,17 +279,14 @@ END_KEEP = {
 # thickness's (three rows) text blocks (3.5 mm caps, 2.61 mm advance).
 OIL_HOLE_TEXT_BLOCK = (0.076, 0.023)
 FLANGE_THICK_TEXT_BLOCK = (0.047, 0.017)
-# The hub body's and the base step's sizes, one row each, inline in the
-# lane between the face view's datum tag and the hub: the body's 5 mm
-# clear of the hub's front face, the step's 6 mm left of the body's.
+# The base step's size, one row, inline in the lane between the face
+# view's datum tag and the hub, 5 mm clear of the hub's front face.
 DIA_TEXT_WIDTH = 0.0105
-_HUB_DIA_X = HUB_FRONT_X - 0.005 - DIA_TEXT_WIDTH / 2.0
-_STEP_DIA_X = _HUB_DIA_X - DIA_TEXT_WIDTH - 0.006
+_STEP_DIA_X = HUB_FRONT_X - 0.005 - DIA_TEXT_WIDTH / 2.0
 # The length rows above the part, from the flange's Ø's upper extension line.
-_LENGTH_ROWS = tuple(AXIS_Y + _FLANGE_R + rise for rise in (0.009, 0.019, 0.030))
+_LENGTH_ROWS = tuple(AXIS_Y + _FLANGE_R + rise for rise in (0.009, 0.020))
 _OIL_HOLE_SHOULDER = (_STATION_X - 0.008, AXIS_Y - _FLANGE_R - 0.033)
 SIDE_KEEP = {
-    "HubDia": (_HUB_DIA_X, AXIS_Y),
     "StepDia": (_STEP_DIA_X, AXIS_Y),
     "SpigotDia": (SPIGOT_END_X + 0.040, AXIS_Y - 0.003),
     # Clear the spigot's whole fit-callout box, not just its dimension line.
@@ -302,12 +295,11 @@ SIDE_KEEP = {
         _side_x(0.0) + 0.004 + FLANGE_THICK_TEXT_BLOCK[0] / 2.0,
         AXIS_Y - _FLANGE_R - 0.014,
     ),
-    # Midway between the hub front face's and the base step's extension
-    # lines, which rise past this row.
-    "SetScrewStation": ((HUB_FRONT_X + STEP_FRONT_X) / 2.0, _LENGTH_ROWS[0]),
+    # Left of the hub front face's extension line, which rises past this
+    # row, in the air before the hub.
+    "SetScrewStation": (HUB_FRONT_X - 0.004 - DIA_TEXT_WIDTH / 2.0, _LENGTH_ROWS[0]),
     "SpigotLength": (SPIGOT_END_X + 0.026, _LENGTH_ROWS[0]),
-    "StepLength": ((STEP_FRONT_X + _side_x(0.0)) / 2.0, _LENGTH_ROWS[1]),
-    "HubLength": (SPIGOT_END_X + 0.056, _LENGTH_ROWS[2]),
+    "HubLength": (SPIGOT_END_X + 0.056, _LENGTH_ROWS[1]),
     "OilHoleDia": (
         _OIL_HOLE_SHOULDER[0] - OIL_HOLE_TEXT_BLOCK[0] / 2.0,
         _OIL_HOLE_SHOULDER[1] + OIL_HOLE_TEXT_BLOCK[1] / 2.0,
@@ -356,7 +348,7 @@ VIEW_A_LABEL_XY = (VIEW_A_CENTER[0] - 0.016, VIEW_A_CENTER[1] - _FLANGE_R - 0.00
 # right of the view and under it: the block's lower-left corner is its
 # shoulder, and the leader rises from it steeply to the tap, entering
 # through the base step's underside short of the step's front corner so it
-# crosses neither the hub body's line nor the flange's.
+# crosses neither the hub front face's line nor the flange's.
 SET_SCREW_TAP_TEXT_BLOCK = (0.038, 0.0235)
 _SET_SCREW_TAP_SHOULDER = (VIEW_A_CENTER[0] + 0.011, 0.024)
 # The tap's station from the flange's rear face, the same .XXX the edge
@@ -417,19 +409,19 @@ CENTER_LINE_WEIGHT = 0  # swLineWeights_e.swLW_THIN
 # Feature-export declarations (export_features; cad/docs/pipeline/
 # features-travelers.md): what this sheet prints, in the part frame
 # (build_pd_transgear_disc_hub: the gear axis on model Z, the flange's rear
-# face at z = 0, the spigot toward +Z, the flange, the base step and the hub
-# body toward -Z; screw 0° on +X; the set screw's tap on -Y and the oil hole
+# face at z = 0, the spigot toward +Z, the flange and the base step toward
+# -Z; screw 0° on +X; the set screw's tap on -Y and the oil hole
 # on +Y, both at the station from the flange's rear face).  The bore is
 # reamed through, datum A; the flange's rear face and the spigot's end are
 # square to it; the overall prints the disc cluster stack's band (note 1);
-# the flange, the base step, the hub, the spigot's length, the flange
-# thickness, the step's length, the station and the bolt circle the title
-# block's rows; the screw holes and the tap drill its DRILLED HOLES row.
+# the flange, the base step, the spigot's length, the flange thickness,
+# the station and the bolt circle the title block's rows; the screw holes
+# and the tap drill its DRILLED HOLES row.
 # The tap's clocking is the face view's: on the horizontal centreline
 # (VIEW A's arrow), 90° from the 0° screw hole on the vertical one.  The
 # oil hole is match-drilled with MHA-PD-10 at assembly, never by the part's
-# traveler.  The hub body and the base step are plain "diameter"s, not
-# outside cylinders: the screw holes run past the flange beside the step,
+# traveler.  The base step is a plain "diameter", not an outside
+# cylinder: the screw holes run past the flange beside the step,
 # never along it.  The declarations print nothing.
 DRAWING_NOTES = NOTES_TEXT
 _P = DRAWING_PRECISION_BY_NAME
@@ -441,7 +433,6 @@ part_metadata(
     model_sources=(
         (_GEOM, "SPIGOT_LENGTH"),
         "FLANGE_THICK",
-        "STEP_LENGTH",
         "HUB_LENGTH",
         "HUB_FRONT_Z",
         "SET_SCREW_Z",
@@ -598,14 +589,14 @@ requirement(
     },
     precision={"dia_ref": _P["SpigotDia"], "length": _P["SpigotLength"]},
 )
-# The base step, from its own front face back to the flange's front face:
-# it carries the radial tap and the oil hole; its length, its front face's
-# distance from the flange's rear face, is read from ``at`` (hub_body's way).
+# The base step, from the hub front face back to the flange's front face:
+# it carries the radial tap and the oil hole; its length is the overall
+# less the spigot and is not printed.
 requirement(
     "step",
     kind="diameter",
     faces=(CylinderFace(STEP_DIA),),
-    requirements=("dia", "length"),
+    requirements=("dia",),
     fields={
         "at": ([0.0, 0.0, _spec.STEP_FRONT_Z], ("STEP_FRONT_Z",)),
         "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
@@ -614,32 +605,9 @@ requirement(
             ("STEP_DIA", (_GEOM, "UNIT"), (_SELF, "SIDE_KEEP")),
         ),
         "nominal_dia": (STEP_DIA, ("STEP_DIA",)),
-        "length": (
-            limits(STEP_LENGTH, _P["StepLength"], unit=_UNIT),
-            ("STEP_LENGTH", (_GEOM, "UNIT"), (_SELF, "SIDE_KEEP")),
-        ),
-        "length_nominal": (STEP_LENGTH, ("STEP_LENGTH",)),
-        "length_from": ("flange_rear_face", ((_SELF, "SIDE_KEEP"),)),
+        "length_nominal": (_spec.STEP_LENGTH, ("STEP_LENGTH",)),
     },
-    precision={"dia": _P["StepDia"], "length": _P["StepLength"]},
-)
-# The hub body, from the base step's front face to the hub front face.
-requirement(
-    "hub_body",
-    kind="diameter",
-    faces=(CylinderFace(HUB_DIA),),
-    requirements=("dia",),
-    fields={
-        "at": ([0.0, 0.0, HUB_FRONT_Z], ("HUB_FRONT_Z",)),
-        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
-        "dia": (
-            limits(HUB_DIA, _P["HubDia"], unit=_UNIT),
-            ("HUB_DIA", (_GEOM, "UNIT"), (_SELF, "SIDE_KEEP")),
-        ),
-        "nominal_dia": (HUB_DIA, ("HUB_DIA",)),
-        "length_nominal": (_spec.HUB_BODY_LENGTH, ("HUB_BODY_LENGTH",)),
-    },
-    precision={"dia": _P["HubDia"]},
+    precision={"dia": _P["StepDia"]},
 )
 # The bore, datum A: reamed through, a sliding fit on the MHA-PD-10 boss.
 # The sheet prints the reamer's size and no band: ``dia`` and the clearance

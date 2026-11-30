@@ -258,11 +258,13 @@ def test_the_overall_length_fails_the_pilot_stack_at_the_title_block_band() -> N
 
 def test_the_hub_station_stays_tight_by_ruling_not_by_the_necessity_test() -> None:
     """The collar air is one shared budget (delegated ruling D21, 2026-11-25,
-    Main): the MHA-PD-17 spigot length spent it at the title block, so the
-    hub station .002 looser alone still holds the floor (rule 4's test
-    fails) but at the title block's ±.005 it does not.  The ±.001 the sheet
-    prints therefore has no register entry and stands on accept entry RV-05,
-    whose numbers test_pd_collar_air_necessity derives."""
+    Main).  Since design F (owner ruling 2026-11-30, #3902) the MHA-PD-29
+    nut's setting is accepted by MHA-PD-00's collar feeler, so the hub
+    station alone holds the floor even at the title block's ±.005: rule 4's
+    test fails for it.  The ±.001 the sheet prints therefore has no register
+    entry and stands on accept entry RV-05 (the station opened together with
+    the seat and the sleeve bore), whose numbers test_pd_collar_air_necessity
+    derives."""
     import pd_cluster_air as air
 
     title_block = _printed_tolerance.printed_band_mm(3, unit=BUSH.UNIT)
@@ -284,9 +286,9 @@ def test_the_hub_station_stays_tight_by_ruling_not_by_the_necessity_test() -> No
     at_title_block = collar_air(title_block)
     assert printed == pytest.approx(air.COLLAR_AIR.air_mm("statistical"))
     assert (printed, loose, at_title_block) == pytest.approx(
-        (0.1391, 0.1252, 0.1000), abs=5e-4
+        (0.2111, 0.1991, 0.1768), abs=5e-4
     )
-    assert at_title_block < air.COLLAR_AIR_MIN < loose < printed
+    assert air.COLLAR_AIR_MIN < at_title_block < loose < printed
     registry = yaml.safe_load(
         (_config.CONFIG_DIR / "necessity" / "pd-transgear-knob-bush.yaml").read_text(
             encoding="utf-8"

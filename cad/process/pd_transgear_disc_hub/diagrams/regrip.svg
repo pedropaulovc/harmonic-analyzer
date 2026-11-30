@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 2, section through the axis, 200 px to the inch: the hub turned round, its step in the 3-jaw over a shim wrap, the flange's front face on the jaw fronts at x 250, the body inside the jaws, the hub front face at x 183; Z0 the spigot's end at x 290.8. Styles: prechips.palette. -->
+  <!-- Setup 2, section through the axis, 200 px to the inch: the hub turned round, its step in the 3-jaw over a shim wrap, the flange's front face on the jaw fronts at x 250, the hub front face (the step's) at x 220 inside the jaws; Z0 the spigot's end at x 290.8. Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 2: turned round, the step in the jaws; faced to length, spigot turned, flange faced, bore reamed through</text>
   <rect class="fixture-vise" x="100" y="60" width="80" height="280"/>
@@ -8,14 +8,14 @@
   <rect class="part-removed" x="262" y="116" width="32.8" height="36.3"/>
   <rect class="part-removed" x="262" y="247.7" width="32.8" height="36.3"/>
   <rect class="part-removed" x="290.8" y="152.3" width="4" height="95.4"/>
-  <polygon class="part-kept" points="183,156 220,156 220,146 250,146 250,116 262,116 262,152.3 290.8,152.3 290.8,247.7 262,247.7 262,284 250,284 250,254 220,254 220,244 183,244"/>
-  <rect class="holes" x="183" y="168.65" width="107.8" height="62.7"/>
+  <polygon class="part-kept" points="220,146 250,146 250,116 262,116 262,152.3 290.8,152.3 290.8,247.7 262,247.7 262,284 250,284 250,254 220,254"/>
+  <rect class="holes" x="220" y="168.65" width="70.8" height="62.7"/>
   <line class="centre-line" x1="150" y1="200" x2="600" y2="200"/>
   <line class="active-face" x1="290.8" y1="152.3" x2="290.8" y2="247.7"/>
   <line class="active-face" x1="262" y1="116" x2="262" y2="152.3"/>
   <line class="active-face" x1="262" y1="247.7" x2="262" y2="284"/>
   <!-- The adjustable reamer (reamers-adjustable-lms-5948) set to .3135 (ream_second_set_in), to scale across (62.7 px), from the tailstock through the bore, its end square with the 12 % round cue just past the hub front face; its blades' length and the tap wrench on its square are not on record: the length is schematic, drawn short to a break line, the wrench and the tailstock centre not drawn. The facing, turning and drilling before it are not drawn. -->
-  <path class="cutter" d="M184.72 168.65L470 168.65L473 172.57L470 176.49L473 180.41L470 184.32L473 188.24L470 192.16L473 196.08L470 200L473 203.92L470 207.84L473 211.76L470 215.68L473 219.59L470 223.51L473 227.43L470 231.35L184.72 231.35A7.52 31.35 0 0 1 184.72 168.65Z"/>
+  <path class="cutter" d="M221.72 168.65L470 168.65L473 172.57L470 176.49L473 180.41L470 184.32L473 188.24L470 192.16L473 196.08L470 200L473 203.92L470 207.84L473 211.76L470 215.68L473 219.59L470 223.51L473 227.43L470 231.35L221.72 231.35A7.52 31.35 0 0 1 221.72 168.65Z"/>
   <line class="leader" x1="290.8" y1="160" x2="420" y2="120"/>
   <text class="datum-label" x="424" y="116">Z0: the spigot's end, faced to {{process.length_target_in:.3dot}} overall</text>
   <line class="leader" x1="276" y1="152.3" x2="420" y2="84"/>

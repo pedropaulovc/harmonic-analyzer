@@ -75,7 +75,11 @@ import pd_paper_drive_assembly_steps as assembly_steps
 import pd_transgear_feed_pinion_callouts as callouts
 from paper_drive_stock_drawing import add_toothspace_callout, require_source_control
 from pd_rack_pinion_spec import inch_text
-from pd_transgear_disc_hub_spec import OIL_HOLE_DIA, OIL_HOLE_SLEEVE_Z
+from pd_transgear_disc_hub_spec import (
+    OIL_HOLE_DIA,
+    OIL_HOLE_NOSE_WALL_TEXT,
+    OIL_HOLE_SLEEVE_Z,
+)
 from pd_transgear_feed_pinion_spec import (
     BORE_DATUM,
     BORE_DIA,
@@ -231,16 +235,18 @@ _FACE_WIDTH_TEXT_WIDTH = 0.0627
 _FLAT_END_TEXT_WIDTH = 0.0131
 # The boss's fit rows (the standard fit name and the mate's name and number,
 # the route and the clearance REF) are the sheet's widest: centred this far
-# out, the text starts right of VIEW E's letter and ends inside the border.
-BOSS_TEXT_OFFSET = 0.0825
+# out, the text starts right of VIEW E's letter and ends inside the border
+# (it holds its x from before the overall shortened to .892, design F).
+BOSS_TEXT_OFFSET = 0.0896
 RIGHT_KEEP: dict[str, tuple[float, float]] = {
     # 4 mm farther out than run 20261027T064211655Z, whose "RACK" touched
     # the bore dimension's lower extension line (r1, r3).
     "OutsideDia": (_REAR_X - 0.044, RIGHT_CENTER[1]),
     "BossDia": (_NOSE_X + BOSS_TEXT_OFFSET, RIGHT_CENTER[1]),
     # 4 mm right of its r1 place: the 32-character mate row stands off the
-    # gear data block on its left.
-    "BoreDia": (_REAR_X - 0.006, _SIDE_TOP + 0.040),
+    # gear data block on its left and, 13 mm left of the rear face since the
+    # overall shortened to .892, off VIEW E on its right.
+    "BoreDia": (_REAR_X - 0.013, _SIDE_TOP + 0.040),
     # The tooth length's band and its mate's row make a two-row text,
     # centred on its point.
     "FaceWidth": (_left_of(_REAR_X, _FACE_WIDTH_TEXT_WIDTH), _SIDE_BOTTOM - 0.0099),
@@ -273,12 +279,15 @@ RIGHT_KEEP: dict[str, tuple[float, float]] = {
 # level with the foot of the overall's nose extension line (B-B, x 271.0
 # mm), so it starts right of it (run 20261120T234009484Z, text-on-line,
 # 6 mm left of here).
-LEFT_CENTER = (0.394, 0.120)
+# The view stands by its rear face, where it stood before the overall
+# shortened to .892 (owner ruling 2026-11-30, #3902, design F): the crop,
+# the caption and the cutter rows all hang off that face.
+_LEFT_REAR_X = 0.3529663
+LEFT_CENTER = (_LEFT_REAR_X + OVERALL_LENGTH / 2.0 * VIEW_SCALE[0] / 1000.0, 0.120)
 LEFT_CAPTION = f"VIEW {OUTSIDE_VIEW_LETTER}"
 # The caption's estimated width (the drawing test's 3.5 mm text box).
 _LEFT_CAPTION_WIDTH = 0.016
 TANGENT_EDGES_HIDDEN = 0  # swDisplayTangentEdges_e.swTangentEdgesHidden
-_LEFT_REAR_X = LEFT_CENTER[0] - OVERALL_LENGTH / 2.0 * VIEW_SCALE[0] / 1000.0
 _LEFT_BOTTOM = LEFT_CENTER[1] - HALF_OD
 # The view is cropped just past the cutter's run-out limit: it exists for
 # the teeth, and the section shows the boss.  Uncropped, runs
@@ -462,10 +471,13 @@ VIEW_E_ARROW = (
 # end view (layout audit).  It is match drilled with the hub seated, so the
 # note names the hub once; the hub's sheet sets its position (2026-11-07
 # screen: a second statement of the hub was narration).  Size first, then
-# the process (rule 26).
+# the hole's least ligament to the nose (rule 20: the owner-accepted RV-10,
+# pd-transgear-disc-hub.yaml; the nose ends with the hub's front face,
+# delegated ruling 2026-11-30 (Main), #3902), then the process (rule 26).
 OIL_HOLE_NOTE = "\n".join(
     (
         f"\u00d8{inch_text(OIL_HOLE_DIA, 3)} INTO BORE",
+        OIL_HOLE_NOSE_WALL_TEXT,
         f"MATCH-DRILL AT ASSY WITH {HUB_NUMBER}",
     )
 )

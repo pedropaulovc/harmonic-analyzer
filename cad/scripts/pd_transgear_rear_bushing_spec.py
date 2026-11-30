@@ -1,14 +1,16 @@
 r"""MHA-PD-24 transgear-rear-bushing: the brass spacer behind the disc cluster (R9-68).
 
 PURE DATA, no SolidWorks/COM calls and no ``build_*`` module in its import
-closure.  A turned brass ring on the MHA-PD-23 pin between the MHA-PD-VN-68
-shims on the MHA-PD-18 arm's front face and the MHA-PD-10 sleeve's rear face.
-Its length only sets the disc's end float, which the shims close at assembly
-(owner ruling 2026-11-01, #2124): ``transgear_cluster_fit.REAR_BUSHING_LENGTH``
-keeps the unshimmed float over ``transgear_cluster_fit.END_FLOAT_MIN`` at the
-worst case at the title block's .XXX, which only moves the shim count.  It
-runs free on the pin; the MHA-PD-10 sleeve's rear face turns on its front
-face.  #290: the sheet prints decimal inch; every length is the exact
+closure.  A turned brass ring on the MHA-PD-23 pin between the MHA-PD-18
+arm's front face and the MHA-PD-10 sleeve's rear face.  Owner ruling
+2026-11-30 (#3902, design F): the MHA-PD-29 front nut sets the cluster's end
+float, and the MHA-PD-VN-68 shims that sat under this bushing are retired,
+so its length now sets the disc's station, cluster rearward (the platen
+air) and, through the nut's setting, cluster forward (the collar air).  It
+prints +/-.001 with the cluster's other stack lengths
+(``transgear_cluster_fit.REAR_BUSHING_LENGTH``, ``pd_cluster_stack_band``).
+It runs free on the pin; the MHA-PD-10 sleeve's rear face turns on its
+front face.  #290: the sheet prints decimal inch; every length is the exact
 millimetre value of its inch nominal.
 
 Part frame: axis local +Z through the origin (``Axis1``); faces at z = 0
@@ -26,7 +28,7 @@ from _inch_wall_limits import WALL_TARGET_MM
 from _package_units import drawing_unit
 from _printed_tolerance import edge_break_chamfer_mm, printed_band_mm
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
-from pd_cluster_stack_band import STACK_NAME, STACK_SHEET
+from pd_cluster_stack_band import STACK_NAME
 
 UNIT = drawing_unit(
     "parts/pd-transgear-rear-bushing", _config.parts("pd-transgear-rear-bushing")
@@ -60,15 +62,15 @@ if WALL_WORST < WALL_TARGET_MM:
 # What the fit protects.  With the cluster forward the bushing is loose in
 # the sleeve's end float and can cock on the pin as far as its bore lets it;
 # cocked, it takes up its largest O.D. times that angle of the float.  At
-# the modelled fit (clearance to .0025) that is .0049 of the .008 least
-# float, so it never wedges between the arm's shims and the turning sleeve.
-# Rule 4's own test: .002 looser (.0045) takes up .0088, more than the
-# float (it goes whole at .0041), so the REAM answers the test itself and
-# needs no exception; the next form down, a drilled #30 (.1285 +.004/0,
-# clearance to .0080 on this pin), would take up .0157.
+# the modelled fit (clearance to .0025) that is about .005 of the .008 least
+# float, so it never wedges between the arm and the turning sleeve.
+# Rule 4's own test: .002 looser (.0045) takes up about .009, more than the
+# float, so the REAM answers the test itself and needs no exception; the
+# next form down, a drilled #30 (.1285 +.004/0, clearance to .0080 on this
+# pin), would take up about .016.
 BORE_COCK_SPAN_MIN = (
     FIT.REAR_BUSHING_LENGTH
-    - FIT.REAR_BUSHING_LENGTH_BAND
+    - FIT.LENGTH_BAND
     - 2.0 * edge_break_chamfer_mm(unit=UNIT)
 )
 
@@ -79,22 +81,27 @@ def bore_cock_take_up(clearance: float) -> float:
 
 
 BORE_COCK_TAKE_UP = bore_cock_take_up(FIT.BORE_DIAMETRAL_CLEARANCE[1])
-if BORE_COCK_TAKE_UP >= FIT.RING_FLOAT_RANGE[0]:
+if BORE_COCK_TAKE_UP >= FIT.FLOAT_RANGE[0]:
     raise AssertionError(
         f"MHA-PD-24 cocked on the pin takes up {BORE_COCK_TAKE_UP:.4f} of the "
-        f"sleeve's {FIT.RING_FLOAT_RANGE[0]} least end float"
+        f"sleeve's {FIT.FLOAT_RANGE[0]} least end float"
     )
 
-# --- Length: title block (owner ruling 2026-11-01, #2124) -----------------------
-# The shims under it set the disc's end float, so its .XXX band only moves
-# the shim count (transgear_cluster_fit.SHIM_COUNT_RANGE).
-LENGTH = FIT.REAR_BUSHING_LENGTH  # .209
+# --- Length: +/-.001 (owner ruling 2026-11-30, #3902, design F) ----------------
+# With the shims retired the length is the disc's station off the arm, a
+# term of the collar and platen air stacks (transgear_cluster_fit,
+# pd_cluster_air); its necessity is in
+# cad/config/necessity/pd-transgear-rear-bushing.yaml.
+LENGTH = FIT.REAR_BUSHING_LENGTH  # .219
+LENGTH_BAND = FIT.LENGTH_BAND
 LENGTH_PLACES = FIT.LENGTH_PLACES
-# Rule 4: the length names the stack it serves and where it is shimmed.
-LENGTH_CALLOUT = f"{STACK_NAME},\nSHIMMED AT {STACK_SHEET}"
+DISC_NUMBER = _config.parts("pd-rack-pinion")["number"]
+# Rule 4: the length names the stack it serves and what it sets.
+LENGTH_CALLOUT = f"{STACK_NAME}:\nSETS {DISC_NUMBER} POSITION"
 
 # The sleeve's rear face turns on the front face and thrusts on it, cluster
-# rearward; the arm face only seats on the shims, at the title block's finish.
+# rearward; the rear face only seats on the arm's front face, at the title
+# block's finish.
 SLEEVE_NUMBER = _config.parts("pd-transgear-feed-pinion")["number"]
 THRUST_FACE_CAPTION = f"THRUST FACE AGAINST\n{SLEEVE_NUMBER}"
 SURFACE_FINISHES = (

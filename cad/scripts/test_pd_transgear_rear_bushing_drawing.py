@@ -41,11 +41,11 @@ def test_every_marked_dimension_has_one_view_and_model_places() -> None:
     assert set(drawing.PROFILE_KEEP) == {"RingLength"}
 
 
-def test_the_bore_prints_no_band_and_the_length_the_title_block() -> None:
+def test_the_bore_prints_no_band_and_the_length_its_stack_band() -> None:
     """Fit audit 2026-11-23: the reamed bore prints the reamer's size with
-    no band (the pin is turned last to it); the length only feeds the
-    shimmed end float (#2124)."""
-    assert model_toleranced_dimensions(part) == {}
+    no band (the pin is turned last to it); the length prints +/-.001, the
+    disc's station (owner ruling 2026-11-30, #3902, design F)."""
+    assert model_toleranced_dimensions(part) == {("Ring", "RingLength"): "LENGTH_BAND"}
     assert spec.BORE_PLACES == 3
 
 
@@ -70,26 +70,29 @@ def test_the_bore_runs_on_the_pin_and_names_it() -> None:
     assert "NO SHAKE" in pin_callouts.SHANK_ACCEPTANCE
     # Rule 4's own criterion, .002 in looser than the modelled fit: with the
     # running clearance to .0025 (owner ruling 2026-11-24, fit audit
-    # question 5) the cocked bushing takes the whole float up (.0088 of
-    # .0080), so the REAM answers the necessity test itself and the
-    # delegated exception RV-01 (Codjiflo r1 on #3492, .0070 at .0017) is
-    # gone; the next form down, a drilled #30 (.1285 +.004/0 on the smallest
-    # pin), takes up .0157.
-    least_float = fit.RING_FLOAT_RANGE[0]
+    # question 5) the cocked bushing takes the whole least nut gap up
+    # (.0082 of .0080), so the REAM answers the necessity test itself; the
+    # next form down, a drilled #30 (.1285 +.004/0 on the smallest pin),
+    # takes up .0145.
+    least_float = fit.FLOAT_RANGE[0]
     assert spec.BORE_COCK_TAKE_UP == spec.bore_cock_take_up(high) < least_float
-    assert spec.BORE_COCK_TAKE_UP / 25.4 == pytest.approx(0.0049, abs=5e-5)
+    assert spec.BORE_COCK_TAKE_UP / 25.4 == pytest.approx(0.0045, abs=5e-5)
     loose = spec.bore_cock_take_up(high + 0.002 * 25.4)
-    assert loose / 25.4 == pytest.approx(0.0088, abs=5e-5)
+    assert loose / 25.4 == pytest.approx(0.0082, abs=5e-5)
     assert loose > least_float
     drilled = spec.bore_cock_take_up((0.1285 + 0.004) * 25.4 - pin.DIA_MIN)
-    assert drilled / 25.4 == pytest.approx(0.0157, abs=5e-5)
+    assert drilled / 25.4 == pytest.approx(0.0145, abs=5e-5)
     assert "machinist_exceptions" not in _config.parts("pd-transgear-rear-bushing")
-    (entry,) = yaml.safe_load(
-        (_config.CONFIG_DIR / "necessity" / "pd-transgear-rear-bushing.yaml").read_text(
-            encoding="utf-8"
-        )
-    )["necessity"]
-    assert ".0088" in entry["source"] and ".0157" in entry["source"]
+    entries = {
+        entry["id"]: entry
+        for entry in yaml.safe_load(
+            (_config.CONFIG_DIR / "necessity" / "pd-transgear-rear-bushing.yaml").read_text(
+                encoding="utf-8"
+            )
+        )["necessity"]
+    }
+    assert ".0082" in entries["N-01"]["source"] and ".0145" in entries["N-01"]["source"]
+    assert "2026-11-30" in entries["N-02"]["source"]
 
 
 def test_wall_holds_the_target_at_the_printed_worst_case() -> None:
@@ -101,21 +104,22 @@ def test_wall_holds_the_target_at_the_printed_worst_case() -> None:
     assert worst >= WALL_TARGET_MM
 
 
-def test_the_title_block_length_leaves_the_float_open_for_the_shims() -> None:
-    """#2124: at the title block's .XXX the shortest bushing leaves the
-    unshimmed float over the floor and the longest gap takes the most shims
-    the fit-up allows."""
-    assert spec.LENGTH == fit.REAR_BUSHING_LENGTH
-    assert fit.REAR_BUSHING_LENGTH_BAND == printed_band_mm(3, unit=spec.UNIT)
+def test_the_length_sets_the_disc_station_at_its_stack_band() -> None:
+    """Owner ruling 2026-11-30 (#3902, design F): with the cluster shims
+    retired the length is the disc's station off the arm, .219 +/-.001
+    under the stack callout."""
+    assert spec.LENGTH == fit.REAR_BUSHING_LENGTH == pytest.approx(0.219 * 25.4)
+    assert spec.LENGTH_BAND == fit.LENGTH_BAND == pytest.approx(0.001 * 25.4)
+    assert spec.LENGTH_BAND < printed_band_mm(3, unit=spec.UNIT)
     assert spec.DRAWING_PRECISION_BY_NAME["RingLength"] == fit.LENGTH_PLACES == 3
-    assert fit.UNSHIMMED_FLOAT_RANGE[0] >= fit.END_FLOAT_MIN
-    assert fit.SHIM_COUNT_RANGE[1] <= fit.SHIM_COUNT_MAX
+    assert ("MHA-PD-24 rear bushing length", spec.LENGTH_BAND) in fit.STEP_TERMS
+    assert spec.LENGTH_CALLOUT == "DISC CLUSTER STACK:\nSETS MHA-PD-06 POSITION"
     assert drawing.DIMENSION_CALLOUTS["RingLength"] == spec.LENGTH_CALLOUT
 
 
 def test_only_the_sleeve_thrust_face_carries_a_finish() -> None:
     """The MHA-PD-10 sleeve turns on the front face; the arm face seats on
-    the shims at the title block's finish."""
+    the MHA-PD-18 arm at the title block's finish."""
     (control,) = spec.SURFACE_FINISHES
     assert control.key == "sleeve_face"
     assert control.roughness_um == MACHINED_UM

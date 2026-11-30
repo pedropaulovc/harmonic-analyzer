@@ -88,10 +88,12 @@ if len(SCREW_ANGLES_DEG) != SCREW_COUNT:
 # step: a term of the disc cluster's stack (transgear_cluster_fit.SP, and
 # the disc front's station, pd_transgear_feed_pinion_spec.
 # DISC_FRONT_STATION_BAND) that spends the collar-to-disc air.  It prints
-# plain at three places, so its band is the title block's .XXX row: there
-# the statistical collar air (pd_cluster_air.COLLAR_AIR) still clears its
-# floor (delegated ruling D21, 2026-11-25; it printed +/-.001, the shims
-# setting the end float, owner ruling 2026-11-01, #2124).
+# plain at three places, so its band is the title block's .XXX row (delegated
+# ruling D21, 2026-11-25): there the statistical collar air
+# (pd_cluster_air.COLLAR_AIR) clears its floor, and the third place is
+# functional because the length places the set-screw and oil-hole station
+# on MHA-PD-10: at .XX the oil hole thins under RV-10's .042 to the nose
+# (pd_transgear_disc_hub_spec.OIL_HOLE_TO_NOSE_WORST).
 SPIGOT_DIA = 12.1158  # .477 REF
 SPIGOT_CLEARANCE = (0.0762, 0.127)  # printed (least, greatest) diametral: .003-.005
 SPIGOT_DIA_BAND = (0.0508, -0.0508)  # analysis (upper, lower) deviations: +.002/-.002

@@ -9,11 +9,11 @@ and drives the hub (``pd_transgear_disc_hub_spec``,
 ``pd_transgear_disc_hub_geometry``).
 
 Layout:
-* Spigot (z = 0..SPIGOT_LENGTH), flange (z = -FLANGE_THICK..0), base step
-  (z = -STEP_LENGTH..-FLANGE_THICK) and hub body are one Top-plane revolved
-  profile ((u, v) = model (X, -Z)) so the side view shows all turned
-  diameters (``drawing-guidelines.md`` rule 11). ``Front Plane`` (z = 0) is
-  the flange rear clamping face.
+* Spigot (z = 0..SPIGOT_LENGTH), flange (z = -FLANGE_THICK..0) and base
+  step (z = HUB_FRONT_Z..-FLANGE_THICK, to the hub's front face) are one
+  Top-plane revolved profile ((u, v) = model (X, -Z)) so the side view
+  shows all turned diameters (``drawing-guidelines.md`` rule 11).
+  ``Front Plane`` (z = 0) is the flange rear clamping face.
 * Reamed through bore on Front plane; three screw holes on the Ø.70
   construction bolt circle.
 * ``SetScrewReference`` carries the radial holes' shared station from the
@@ -78,8 +78,6 @@ from pd_transgear_disc_hub_spec import (
     DRAWING_PRECISION,
     FLANGE_DIA,
     FLANGE_THICK,
-    HUB_BODY_LENGTH,
-    HUB_DIA,
     HUB_FRONT_Z,
     HUB_LENGTH,
     HUB_LENGTH_BAND,
@@ -101,7 +99,6 @@ MATERIAL = "Brass"  # C36000 free-machining brass (the registry row names it)
 
 FLANGE_R = FLANGE_DIA / 2.0
 STEP_R = STEP_DIA / 2.0
-HUB_R = HUB_DIA / 2.0
 BORE_R = BORE_DIA / 2.0
 SPIGOT_R = SPIGOT_DIA / 2.0
 SCREW_HOLE_R = SCREW_HOLE_DIA / 2.0
@@ -131,7 +128,6 @@ def radial_hole_volume(radius: float, inner: float, outer: float) -> float:
 V_SPIGOT = math.pi * SPIGOT_R**2 * SPIGOT_LENGTH
 V_FLANGE = math.pi * FLANGE_R**2 * FLANGE_THICK
 V_STEP = math.pi * STEP_R**2 * (STEP_LENGTH - FLANGE_THICK)
-V_HUB_BODY = math.pi * HUB_R**2 * HUB_BODY_LENGTH
 V_BORE = math.pi * BORE_R**2 * HUB_LENGTH
 # Both bore mouths' .006 MIN X 45° chamfers: a 45° ring of leg c on a bore
 # of radius r removes pi * c^2 * (r + c / 3).
@@ -146,7 +142,6 @@ V_FINAL = (
     V_SPIGOT
     + V_FLANGE
     + V_STEP
-    + V_HUB_BODY
     - V_BORE
     - V_BORE_MOUTHS
     - V_SCREW_HOLES
@@ -155,9 +150,8 @@ V_FINAL = (
 )
 
 # The Top-plane sketch's (u, v) is model (X, -Z): the spigot's end at
-# v = -SPIGOT_LENGTH, the base step's front face at v = STEP_LENGTH, the hub
-# front face at v = -HUB_FRONT_Z, the radial holes' station at
-# v = -SET_SCREW_Z.
+# v = -SPIGOT_LENGTH, the hub front face (the base step's front face) at
+# v = -HUB_FRONT_Z, the radial holes' station at v = -SET_SCREW_Z.
 _SPIGOT_END_V = -SPIGOT_LENGTH
 _HUB_FRONT_V = -HUB_FRONT_Z
 _STATION_V = -SET_SCREW_Z
@@ -309,8 +303,6 @@ def build(adapter) -> dict[str, str]:
         ("FlangeDia", FLANGE_DIA),
         ("FlangeThick", FLANGE_THICK),
         ("StepDia", STEP_DIA),
-        ("StepLength", STEP_LENGTH),
-        ("HubDia", HUB_DIA),
         ("HubLength", HUB_LENGTH),
         ("SpigotDia", SPIGOT_DIA),
         ("SpigotLength", SPIGOT_LENGTH),
@@ -327,11 +319,10 @@ def build(adapter) -> dict[str, str]:
 
     # Turned profile about the gear axis, Top-plane (u, v) = model (X, -Z):
     # spigot end, spigot O.D., flange rear face (on the Front Plane), flange
-    # O.D., flange front face, base step O.D., base step front face, hub
-    # O.D., hub front face.  The spigot's, the flange's and the base step's
-    # lengths run from the flange's rear face; the overall runs from the
-    # spigot's end (R9-68); the hub body's own length is the remainder, never
-    # printed.
+    # O.D., flange front face, base step O.D., hub front face.  The spigot's
+    # and the flange's lengths run from the flange's rear face; the overall
+    # runs from the spigot's end (R9-68); the base step's own length is the
+    # remainder, never printed.
     profile = SketchDims()
     check("create_sketch hub profile", adapter.create_sketch("Top"))
     set_sketch_direct_db(adapter, True)
@@ -346,9 +337,7 @@ def build(adapter) -> dict[str, str]:
         (FLANGE_R, 0.0),
         (FLANGE_R, FLANGE_THICK),
         (STEP_R, FLANGE_THICK),
-        (STEP_R, STEP_LENGTH),
-        (HUB_R, STEP_LENGTH),
-        (HUB_R, _HUB_FRONT_V),
+        (STEP_R, _HUB_FRONT_V),
         (0.0, _HUB_FRONT_V),
     ]
     lines = add_line_chain(adapter, points)
@@ -389,18 +378,10 @@ def build(adapter) -> dict[str, str]:
         adapter,
         axis,
         lines[5],
-        (STEP_R + 4.0, (FLANGE_THICK + STEP_LENGTH) / 2.0),
+        (STEP_R + 4.0, (FLANGE_THICK + _HUB_FRONT_V) / 2.0),
         "StepDia",
     )
     profile.record("StepDia", '"StepDia"')
-    add_diametric_linear_dimension(
-        adapter,
-        axis,
-        lines[7],
-        (HUB_R + 4.0, (STEP_LENGTH + _HUB_FRONT_V) / 2.0),
-        "HubDia",
-    )
-    profile.record("HubDia", '"HubDia"')
     check(
         "spigot length",
         adapter.add_sketch_dimension(lines[1], None, "linear", SPIGOT_LENGTH),
@@ -411,24 +392,12 @@ def build(adapter) -> dict[str, str]:
         adapter.add_sketch_dimension(lines[3], None, "linear", FLANGE_THICK),
     )
     profile.record("FlangeThick", '"FlangeThick"')
-    # The base step's front face from the flange's rear face (the flange's
-    # outer rear corner and the step's outer front corner, where the
-    # drawing's extension lines rise).
-    dimension_between(
-        adapter,
-        f"{lines[3]}.start",
-        f"{lines[6]}.start",
-        "vertical_distance",
-        STEP_LENGTH,
-        "base step length from the flange rear face",
-    )
-    profile.record("StepLength", '"StepLength"')
     # The overall, spigot end to hub front face (outer corners, where the
     # drawing's extension lines rise).
     dimension_between(
         adapter,
         f"{lines[1]}.start",
-        f"{lines[8]}.start",
+        f"{lines[6]}.start",
         "vertical_distance",
         HUB_LENGTH,
         "hub overall length",
@@ -440,16 +409,14 @@ def build(adapter) -> dict[str, str]:
     drive_jobs += profile.apply(adapter, "HubProfile")
     check("revolve hub", adapter.create_revolve(RevolveParameters(angle=360.0)))
     name_last_feature(adapter, "HubBody")
-    v_body = V_SPIGOT + V_FLANGE + V_STEP + V_HUB_BODY
-    volume_check(
-        adapter, "spigot + flange + base step + hub body", v_body, 0.005 * v_body
-    )
+    v_body = V_SPIGOT + V_FLANGE + V_STEP
+    volume_check(adapter, "spigot + flange + base step", v_body, 0.005 * v_body)
     bbox_extent_check(adapter, "overall length", "z", HUB_LENGTH)
     bbox_extent_check(adapter, "flange O.D.", "x", FLANGE_DIA)
     _check_z_span(adapter)
 
     # The reamed bore: one round Front-plane cut, mid-plane, through spigot,
-    # flange, step and body at once.
+    # flange and step at once.
     bore = SketchDims()
     check("create_sketch bore", adapter.create_sketch("Front"))
     define_circle(

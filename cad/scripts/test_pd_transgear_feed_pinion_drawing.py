@@ -94,7 +94,7 @@ def test_part_authors_every_callout_on_a_marked_dimension() -> None:
     assert below["ToothSpan"] == callouts.SPAN_CALLOUT
     assert "MATCHED FIT" in callouts.SPAN_CALLOUT and "SEE GEAR DATA" in callouts.SPAN_CALLOUT
     assert spec.PIN_NUMBER not in below["OverallLength"]
-    assert "MHA-PD-25" in below["OverallLength"]
+    assert spec.HUB_NUMBER in below["OverallLength"]
     # The disc cluster stack is named once, on the overall (r8 review, rule
     # 7): the tooth length names only the spigot it seats.
     assert STACK_NAME in below["OverallLength"]
@@ -463,7 +463,7 @@ def test_flat_volume_is_the_boss_segment() -> None:
 def test_bore_runs_on_the_pin() -> None:
     """Fit audit 2026-11-23: the bore is the set reamer's, printed with no
     band; the pin's shank is turned last to it by feel.  The bands here are
-    ANALYSIS numbers (what the reamer and the bought shims' bore model), and
+    ANALYSIS numbers (what the reamer's bore models), and
     the clearance they give is the stack's input, not a printed limit."""
     import pd_transgear_pin_spec as pin
 
@@ -534,12 +534,16 @@ def test_sheet_text_names_the_right_parts() -> None:
     for stem, number in numbers.items():
         assert _config.parts(stem)["number"] == number, stem
     note = drawing.OIL_HOLE_NOTE
-    hole, drill = note.split("\n")
+    hole, wall, drill = note.split("\n")
     printed = re.match(r"\u00d8(\d*\.\d+) INTO BORE$", hole)
     assert printed is not None
     assert float(printed.group(1)) * 25.4 == pytest.approx(hub.OIL_HOLE_DIA)
     # The leader leaves the last row's end, so that row is the longer.
-    assert len(hole) < len(drill) <= 70
+    assert len(hole) < len(drill) <= 70 and len(wall) < len(drill)
+    # Rule 20: the hole states its least ligament to the nose, the
+    # owner-accepted RV-10 (delegated ruling 2026-11-30 (Main), #3902).
+    assert wall == "WALL .042 MIN TO NOSE"
+    assert hub.OIL_HOLE_TO_NOSE_WORST >= 0.042 * 25.4
     # The match drill names the hub once; the hub's sheet locates the hole
     # at its printed station (2026-11-07 screen: a second mention was
     # narration).
@@ -549,7 +553,6 @@ def test_sheet_text_names_the_right_parts() -> None:
     assert hub.OIL_HOLE_SLEEVE_Z == pytest.approx(0.814 * 25.4)
     assert "SetScrewStation" in hub.DRAWING_PRECISION_BY_NAME
     assert f"{spec.PIN_NUMBER} IS TURNED TO THIS BORE" in callouts.BORE_FIT_CALLOUT
-    assert _config.parts("pd-transgear-front-bushing")["number"] == "MHA-PD-25"
 
 
 def test_part_record_and_finish() -> None:
@@ -570,8 +573,12 @@ _LINE_SPACING = 16.8 * 25.4 / 72.0 / 3.5
 # it: from the note's last row down to its landing on the hole's edge, with
 # the hole then at .924.  Note and landing are placed from the hole's edge,
 # so #3902's move to .814 carries the whole leader left by the station's
-# change at the section's 3:1 (not yet re-measured on a leaf).
-_OIL_HOLE_SHIFT_X = (0.814 - 0.924) * 25.4 * drawing.VIEW_SCALE[0] / 1000.0
+# change at the section's 3:1, and design F's .892 overall (from 1.077, the
+# section centred on it) carries its rear face, and the hole, right by half
+# the change (not yet re-measured on a leaf).
+_OIL_HOLE_SHIFT_X = (
+    (0.814 - 0.924) + (1.077 - 0.892) / 2.0
+) * 25.4 * drawing.VIEW_SCALE[0] / 1000.0
 _OIL_HOLE_LEADER = (
     (0.2568 + _OIL_HOLE_SHIFT_X, 0.2500),
     (0.2610 + _OIL_HOLE_SHIFT_X, 0.1683),
@@ -1326,9 +1333,11 @@ def test_view_c_caption_stands_under_its_view_clear_of_everything() -> None:
     for margin, seen in zip(margins, measured, strict=True):
         assert seen <= margin < seen + 0.0002, (margin, seen)
     # The fence the drawing crops at is the one round 3 logged, moved with
-    # the view since (#2423: 4 mm up, for the run-out's second callout row,
-    # and 6 mm right, so the rack row clears the overall's extension line).
-    shift_x = drawing.LEFT_CENTER[0] - _R3_LEFT_CENTER[0]
+    # the view's rear face since (#2423: 4 mm up, for the run-out's second
+    # callout row, and 6 mm right, so the rack row clears the overall's
+    # extension line); the rear face held its place when the overall
+    # shortened to .892 (design F).
+    shift_x = drawing._LEFT_REAR_X - (_R3_FENCE[0] + 0.004)
     raise_y = drawing.LEFT_CENTER[1] - _R3_LEFT_CENTER[1]
     assert (shift_x, raise_y) == pytest.approx((0.006, 0.004), abs=1e-9)
     fence = (

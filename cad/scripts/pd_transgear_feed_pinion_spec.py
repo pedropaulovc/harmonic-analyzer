@@ -7,10 +7,11 @@ The brass hub's round bore slides on the boss; its rear spigot pilots the 120T
 disc (MHA-PD-06) and seats on the step face, making the step the rear stop for
 hub and disc. The hub drives via its MHA-PD-VN-73 radial set screw, its cup
 on the boss's D-flat ahead of the flat's end wall (#3902). The hub stays recessed
-behind the nose (``transgear_cluster_fit.RECESS_RANGE``) so the MHA-PD-25
-front bushing bears on the nose and traps hub and disc against the step. The
-rear face runs on the MHA-PD-24 rear bushing; assembly shims set cluster end
-float (#2124, ``transgear_cluster_fit``).
+behind the nose (``transgear_cluster_fit.RECESS_RANGE``) so the MHA-PD-30
+thrust washer bears on the steel nose and traps hub and disc against the
+step. The rear face runs on the MHA-PD-24 rear bushing; the MHA-PD-29 front
+nut, set at assembly, sets the cluster's end float (owner ruling 2026-11-30,
+#3902, design F; ``transgear_cluster_fit``).
 
 Local frame: origin on axis at the sleeve's rear face, +Z toward machine
 front. Teeth span z = 0..FACE_WIDTH, boss FACE_WIDTH..OVERALL_LENGTH, D-flat
@@ -231,10 +232,9 @@ RACK_AXIS_DISTANCE = PITCH_DIA / 2.0 + RACK_MESH_EXTENSION
 
 # --- axial stations from the rear face (z 0) -----------------------------------
 # The overall and the tooth length are terms of the disc cluster's stack
-# (transgear_cluster_fit): the overall sets the hub's recess behind the nose,
-# the tooth length's end is the step face the hub's spigot seats on.  The
-# shims set the end float (owner ruling 2026-11-01, #2124); the recess still
-# needs both, so they print +/-.001.
+# (transgear_cluster_fit): the overall sets the hub's recess behind the nose
+# and, with the cluster forward, the collar air, the tooth length's end is
+# the step face the hub's spigot seats on, so they print +/-.001.
 # STATION_TOL is the allowance the flat's reach and the hub set screw's
 # flat-end check keep on the sleeve's other stations (R9-5's former overall
 # band).
@@ -243,7 +243,9 @@ STATION_PLACES = 3
 FACE_WIDTH = 13.589  # .535, the tooth length: rear face to the step onto the boss
 FACE_WIDTH_PLACES = 3
 FACE_WIDTH_BAND = FIT_LENGTH_BAND_IN
-OVERALL_LENGTH = 27.3558  # 1.077
+# Owner ruling 2026-11-30 (#3902, design F, hub re-read): the nose shortens
+# by the .185 the hub loses (1.077 to .892), the recess kept.
+OVERALL_LENGTH = 22.6568  # .892
 OVERALL_LENGTH_BAND = FIT_LENGTH_BAND_IN
 
 # --- diameters -----------------------------------------------------------------
@@ -326,11 +328,11 @@ FLAT_END_STATION = 16.002  # .63
 FLAT_END_MIN = 13.97  # .55
 FLAT_END_PLACES = 2
 FLAT_END_TOL_TYPE = 3  # swTolType_e.swTolLIMIT
-FLAT_LENGTH = OVERALL_LENGTH - FLAT_END_STATION  # .447
+FLAT_LENGTH = OVERALL_LENGTH - FLAT_END_STATION  # .262
 # The reach the end mill's flutes must cover: the flat cut to its MAX
 # station on the longest sleeve.  Stopping there is always accepted; a
 # longer flat, toward the MIN, is the shop's choice of a longer cutter.
-FLAT_REACH = OVERALL_LENGTH + STATION_TOL - FLAT_END_STATION  # .449
+FLAT_REACH = OVERALL_LENGTH + STATION_TOL - FLAT_END_STATION  # .267
 FLAT_CUTTER_FLUTE_MIN = 12.0
 if FLAT_CUTTER_FLUTE_MIN < FLAT_REACH + 0.5:
     raise AssertionError("the flat's end mill cannot reach the end wall on its flutes")

@@ -36,7 +36,6 @@ from pd_transgear_feed_pinion_spec import (
     TOOTHSPACE_GAUGE_DIA_MM,
     TOOTH_SPACE_RUNOUT_TIR_MM,
 )
-from pd_transgear_pin_spec import FRONT_BUSHING_NUMBER
 
 # The screwed feed rack (#2410), read from its registry row.  It lives here,
 # not in the spec, so naming it re-keys only this sheet; the spec's unread
@@ -101,10 +100,12 @@ FLAT_CALLOUT = "\n".join(("SET SCREW", HUB.SET_SCREW_NUMBER))
 # (RECESS_RANGE; .004 proud at the title block's ±.005), the reason its
 # necessity file gives.  The row names the mate the step seats.
 FACE_WIDTH_CALLOUT = f"SEATS {HUB_NUMBER} SPIGOT"
-# The overall sets the hub's recess behind the nose and carries the front
-# bushing's thrust: a term of the disc cluster's printed stack
-# (transgear_cluster_fit.OL).
-OVERALL_CALLOUT = "\n".join((f"SETS {HUB_NUMBER}, {FRONT_BUSHING_NUMBER}", STACK_NAME))
+# The overall sets the hub's recess behind the nose, which the MHA-PD-30
+# washer bears on (owner ruling 2026-11-30, #3902, design F): a term of the
+# disc cluster's printed stack (transgear_cluster_fit.OL).  It names the
+# hub alone: the .892 overall's extension lines leave no room for a second
+# mate on the row.
+OVERALL_CALLOUT = "\n".join((f"SETS {HUB_NUMBER}", STACK_NAME))
 # The cutter stations name themselves under their values: neither ends at an
 # edge of the section, which cuts through teeth, so they print on view C.
 # The full depth's teeth cover the rack's whole reach
