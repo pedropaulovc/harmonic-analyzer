@@ -161,8 +161,8 @@ def build(adapter) -> dict[str, str]:
     drive_jobs = _profile(adapter)
     volume_check(adapter, "brass ring", V_RING, 0.005 * V_RING)
     bbox_extent_check(adapter, "bushing length", "x", LENGTH)
-    # Both O.D. corners in one native 45 deg chamfer (the
-    # pd_transgear_front_bushing recipe; one pick on each face's O.D. edge).
+    # Both O.D. corners in one native 45 deg chamfer (one pick on each
+    # face's O.D. edge).
     check(
         "chamfer both O.D. corners",
         adapter.add_chamfer(

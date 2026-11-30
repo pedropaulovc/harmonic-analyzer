@@ -352,8 +352,8 @@ def _author_dimension_text(
     limit: float | None = None,
 ) -> None:
     """Author ``text`` on one lane of ``dimension_name@feature_name``, a
-    dimension with no native tolerance (build_pd_transgear_front_bushing's
-    " MAX" suffix): a single limit's " MIN" suffix (lane 2,
+    dimension with no native tolerance (as a single " MAX" limit's suffix
+    is authored): a single limit's " MIN" suffix (lane 2,
     swDimensionTextSuffix: swTolMIN prints a lowercase "min."), whose model
     value must be the printed ``limit`` mm, or the counterbore symbol as the
     prefix (lane 1, swDimensionTextPrefix).  The drawing imports the text

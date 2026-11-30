@@ -222,9 +222,9 @@ if abs(STEP_FORWARD_OF_ARM_FRONT - 0.14 * 25.4) > 0.005 * 25.4 + 1e-9:
 # root's radius, so all print on the axial section (rule 11).  The stub
 # (shoulder to rear face) and the Ø.64 section's own length follow from them
 # and are not printed.  The reamed bore is its own Top-plane circle, so its Ø and
-# callout print on the face view, where the bore is a circle (rule 12; the
-# MHA-PD-25 bushing's end view): in A-A its dimension line, nested inside
-# the hub Ø's extension lines, had to cross one to reach its block (farm r6).
+# callout print on the face view, where the bore is a circle (rule 12): in
+# A-A its dimension line, nested inside the hub Ø's extension lines, had to
+# cross one to reach its block (farm r6).
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "BoreSketch": {"BoreDia"},
     "BushProfile": {
