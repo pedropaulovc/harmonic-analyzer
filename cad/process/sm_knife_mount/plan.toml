@@ -353,7 +353,7 @@ inspection = "Each piece {{process.blank_length_min_in:.2f}}–{{process.blank_l
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "Shorter: saw another piece from the bar; longer: saw it again. Every program assumes this length."
+instruction = "Shorter: saw another piece from the bar; longer: saw it again. Then Op 20's check again: every program assumes this length."
 
 [[setups.operations]]
 instruction = "With marking fluid on each piece: its number (1, 2 or T) on a 1-1/4 in wide face; A on one bar edge (the narrow 5/8 face along the length; it becomes the top seat A). Then, the numbered face toward you and A on top: S on the sawn end at your RIGHT (it becomes the end nearest datum B). Every later setup's holding depends on this hand."
@@ -658,8 +658,8 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Still clamped, every blank: blow both holes out. Datum B's depth: the #30 drill's shank end down in B, its length less what stands above A (calipers). Its size is the drill's (the title block's DRILLED HOLES row): no gauge."
-inspection = "B depth {{cad.dowel_hole_depth_min_in:.3dot}}–{{cad.dowel_hole_depth_max_in:.3dot}}. Shallow: re-drill it after the tap drill's check (the op there). Deep: scrap it and make another from Setup 1."
+instruction = "Still clamped, every blank: blow both holes out. The first blank only (the program holds it for the next), datum B's depth: the #30 drill's shank end down in B, its length less what stands above A (calipers). Its size is the drill's (the title block's DRILLED HOLES row): no gauge."
+inspection = "First blank: B depth {{cad.dowel_hole_depth_min_in:.3dot}}–{{cad.dowel_hole_depth_max_in:.3dot}}. Shallow: re-drill it after the tap drill's check (the op there). Deep: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.dowel_hole_depth_band_mm}}" },
 ]
@@ -668,8 +668,8 @@ gauge_checks = [
 instruction = "Datum B's pin, every blank: the largest pin of the minus and plus pin-gauge sets that enters B to the bottom. Write its size on this sheet beside the blank's number; it stands in B for this setup's checks; keep it with the blank for Setup 9's bore from B."
 
 [[setups.operations]]
-instruction = "Datum B's stations, B's pin standing in B: calipers outside from S over the pin, less half the pin's written size; then from F the same way. Write each blank's B-from-S reading on this sheet beside its number: Setup 8 places the bore .300 from it. B's squareness to A (the drawing's ⊥) is held by this setup, not measured: A is faced and B drilled in the one clamping."
-inspection = "B from S {{cad.dowel_hole_side_min_in:.3dot}}–{{cad.dowel_hole_side_max_in:.3dot}}, from F {{cad.dowel_hole_row_min_in:.3dot}}–{{cad.dowel_hole_row_max_in:.3dot}}. Outside either: scrap it and make another from Setup 1."
+instruction = "Datum B's stations, B's pin standing in B: calipers outside from S over the pin, less half the pin's written size; on the first blank also from F the same way (the program holds it for the next). Write each blank's B-from-S reading on this sheet beside its number: Setup 8 places the bore .300 from it. B's squareness to A (the drawing's ⊥) is held by this setup, not measured: A is faced and B drilled in the one clamping."
+inspection = "B from S {{cad.dowel_hole_side_min_in:.3dot}}–{{cad.dowel_hole_side_max_in:.3dot}}; on the first blank, from F {{cad.dowel_hole_row_min_in:.3dot}}–{{cad.dowel_hole_row_max_in:.3dot}}. Outside either: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.dowel_hole_side_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.dowel_hole_row_band_mm}}" },
