@@ -245,10 +245,11 @@ def test_every_marked_dimension_has_a_place_and_callouts_name_their_mates() -> N
     assert f"PRESS FIT ON {stub}" in spec.CALLOUTS_BELOW["StubHoleDia"]
     assert spec.CALLOUTS_BELOW["StubHoleDia"].endswith("\nDOES NOT TURN BY HAND")
     assert spec.PIN_HOLE_DEPTH_TEXT in spec.CALLOUTS_BELOW["PinHoleDia"]
-    # The clock pin is bonded (owner ruling 2026-11-30, A); its slip fit's
-    # acceptance prints once, on TL-02.
+    # The clock pin is bonded (owner ruling 2026-11-30, A); TL-02 is made to
+    # this hole (rule 4, form 2), so its acceptance prints once, on TL-02.
     assert spec.CALLOUTS_BELOW["PinHoleDia"].endswith(
-        f"\n{spec.kit_short_form(spec.CLOCK_PIN_NUMBER)} BONDED IN, LOCTITE 638"
+        f"\n{spec.kit_short_form(spec.CLOCK_PIN_NUMBER)} IS TURNED TO THIS HOLE,\n"
+        "BONDED WITH LOCTITE 638"
     )
     assert not hasattr(spec, "FUNCTION_NOTE")
     assert set(spec.GLOBALS) >= marked

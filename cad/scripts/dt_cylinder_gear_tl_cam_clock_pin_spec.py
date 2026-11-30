@@ -150,7 +150,10 @@ GEAR_NUMBER = str(_config.parts("dt-cylinder-gear")["number"])
 DIMENSION_CALLOUTS: dict[str, dict[str, str]] = {
     PROFILE: {
         "ShankDia": (f"SLIDES INTO {FIXTURE_SHORT_FORM} CAM\nFIXTURE BODY, NO SHAKE"),
-        "TipDia": f"LOCATES IN {GEAR_NUMBER} GEAR'S\nNOTCHED TOOTH SPACE",
+        # Not a fit (machinist review r4): the tip's size sets where each gear
+        # seats on its flank, the cam phase a trial in the space cannot read
+        # (necessity register N-01), so it keeps its band.
+        "TipDia": f"SETS {GEAR_NUMBER} CAM PHASE\nIN THE NOTCHED TOOTH SPACE",
     },
 }
 if any(text.count("\n") > 1 for text in DIMENSION_CALLOUTS[PROFILE].values()):

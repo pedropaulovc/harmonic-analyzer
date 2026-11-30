@@ -817,7 +817,8 @@ CALLOUTS_BELOW: dict[str, str] = {
     # 2026-11-24 (Main), no precedent; owner review #2144).
     "PinHoleDia": (
         f"REAM <HOLE-DEPTH> {PIN_HOLE_DEPTH_TEXT}\n"
-        f"{kit_short_form(CLOCK_PIN_NUMBER)} BONDED IN, LOCTITE 638"
+        f"{kit_short_form(CLOCK_PIN_NUMBER)} IS TURNED TO THIS HOLE,\n"
+        "BONDED WITH LOCTITE 638"
     ),
 }
 ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 1:2"

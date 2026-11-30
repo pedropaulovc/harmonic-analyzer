@@ -9,10 +9,10 @@
 # entry.
 necessity:
   - id: N-01
-    feature: "sheet 1, side view, tip Ø.0375 ±.0010"
+    feature: "sheet 1, side view, tip Ø.0375 ±.0010 (SETS MHA-DT-12 CAM PHASE IN THE NOTCHED TOOTH SPACE)"
     kind: trace
-    reason: "tip play in the tooth space sets cam phase"
-    source: "dt_cylinder_gear_tl_cam_fixture_spec.PIN_DIA_MIN, PIN_DIA_MAX in PHASE_TOTAL_WORST_DEG (.692 of MHA-DT-12's ±.7°)"
+    reason: "tip size sets seated cam phase; no trial reads it"
+    source: "dt_cylinder_gear_tl_cam_fixture_spec.PIN_DIA_MIN, PIN_DIA_MAX and SEATED_HALF_PLAY_DEG in PHASE_TOTAL_WORST_DEG (.692 of MHA-DT-12's ±.7°): the tip locates on one flank of the notched space, not in a fit, so entering the space does not check the diameter the pin's clocking assumes; form 4, the turned-diameter row"
   - id: N-02
     feature: "sheet 1, side view, tip circular runout .001 to datum A (the shank)"
     kind: trace

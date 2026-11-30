@@ -134,7 +134,7 @@ def test_printed_places_bands_references_and_callouts_are_the_parts() -> None:
     )
     assert spec.DIMENSION_CALLOUTS_BY_NAME == {
         "ShankDia": "SLIDES INTO TL-01 CAM\nFIXTURE BODY, NO SHAKE",
-        "TipDia": "LOCATES IN MHA-DT-12 GEAR'S\nNOTCHED TOOTH SPACE",
+        "TipDia": "SETS MHA-DT-12 CAM PHASE\nIN THE NOTCHED TOOTH SPACE",
     }
     for text in spec.DIMENSION_CALLOUTS_BY_NAME.values():
         assert len(text.splitlines()) <= 2
@@ -220,8 +220,8 @@ def _sheet_boxes() -> dict[str, Box]:
         # (Ø.0615) over SLIDES INTO TL-01 CAM / FIXTURE BODY, NO SHAKE,
         # ~56 mm wide.
         "shank dia": _text(keep["ShankDia"], 0.028, rows=3),
-        # Ø.0375±.0010 over LOCATES IN MHA-DT-12 GEAR'S / NOTCHED TOOTH
-        # SPACE, ~68 mm wide.
+        # Ø.0375±.0010 over SETS MHA-DT-12 CAM PHASE / IN THE NOTCHED TOOTH
+        # SPACE, ~66 mm wide.
         "tip dia": _text(keep["TipDia"], 0.034, rows=3),
         "shank length": _text(keep["ShankLength"], 0.006),
         "overall length": _text(keep["PinLength"], 0.006),
