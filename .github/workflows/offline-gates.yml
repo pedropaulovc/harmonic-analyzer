@@ -11,8 +11,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: offline-gates-${{ github.event.pull_request.number || github.ref }}
-  # Cancel superseded PR runs; let every push to main finish.
+  # Cancel superseded PR runs. Pushes to main group by commit, so every one
+  # runs and none waits in (or is dropped from) a shared pending slot.
+  group: offline-gates-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -44,11 +45,13 @@ jobs:
         run: uv sync --frozen
       - name: Offline gates
         shell: pwsh
-        run: >-
-          uv run --frozen python -m doit --continue -n $env:NUMBER_OF_PROCESSORS
-          check:recipe check:graph check:config check:math check:undefined_names
-          check:inert check:cache check:nameplate check:numerals check:telemetry
-          check:watchdog check:flagonly check:partiso check:budget
+        # Every-build gates come from dodo._CHECK_NAMES, so a new one is picked
+        # up here. check:recipe (the long pole) is scheduled first.
+        run: |
+          $gates = uv run --frozen python -c "import dodo; names = sorted(dodo._CHECK_NAMES, key=lambda n: n != 'recipe'); print(' '.join(f'check:{n}' for n in names))"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Write-Output "gates: $gates"
+          uv run --frozen python -m doit --continue -n $env:NUMBER_OF_PROCESSORS @($gates -split ' ')
       - name: Upload logs
         if: failure()
         uses: actions/upload-artifact@v7
