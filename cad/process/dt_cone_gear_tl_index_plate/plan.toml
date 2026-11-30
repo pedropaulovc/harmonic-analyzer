@@ -317,7 +317,7 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T4` (1/4 end mill, {{process.em_projection_min_mm:in.2dot}}–{{process.em_projection_max_mm:in.2dot}} out of the collet, set 2800): each counterbore once round at its depth; then the bore, {{process.level_count:g}} levels each {{process.level_depth_mm:in.3dot}} deeper, and once round at size."
+instruction = "Same file, `M6 T4` (1/4 end mill, {{process.em_projection_min_mm:in.2dot}}–{{process.em_projection_max_mm:in.2dot}} out of the collet, set 2800): each counterbore once round at its depth; then the bore, {{process.level_count:g}} levels each {{process.level_depth_mm:in.3dot}} deeper, and once round at size. At the stop, Tap Magic Aluminum on the four 15/64 holes."
 diagram = { file = "diagrams/cbore.svg", alt = "Section across the jaws through the plate's centre: the 1/4 end mill, to scale, at the floor of the counterbore on the moving jaw's side, the bore's 15/64 centre hole beside it." }
 settings = "endmill-carbide-3fl-1-4-6061"
 # The drills' thrust goes into the spoil plate (the setup's solid seat); a
@@ -352,7 +352,7 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-gear-tl-index-plate-03-outline (`M6 T4`, set 2800): the OD anticlockwise, {{process.level_count:g}} levels each {{process.level_depth_mm:in.3dot}} deeper; the last lifts over four tabs, {{process.tab_width_mm:in.2dot}} wide. Plunges at {{process.plunge_feed_per_min_mm:in.1f}} in/min."
+instruction = "Run dt-cone-gear-tl-index-plate-03-outline (`M6 T4`, set 2800): the OD anticlockwise, {{process.level_count:g}} levels each {{process.level_depth_mm:in.3dot}} deeper; the last lifts over four tabs, {{process.tab_width_mm:in.2dot}} wide. Plunges at {{process.plunge_feed_per_min_mm:in.1f}} in/min. At the stop, Tap Magic Aluminum round the OD's line."
 diagram = { file = "diagrams/outline.svg", alt = "Plan: the OD's cutter path round the plate with the four tabs at the plate's left, right, back and front; the 1/4 end mill, to scale, lifting over the tab toward the fixed jaw on the last level. Section through it: the tab left standing on the spoil plate, the end mill's end at the tab's top." }
 settings = "endmill-carbide-3fl-1-4-6061"
 # The drills' thrust goes into the spoil plate (the setup's solid seat); a

@@ -672,45 +672,12 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
     return {"ops": ops}
 
 
-# The as-machined report (``cad/scripts/_as_machined.py``) only reports: it
-# never fails the task.
-AS_MACHINED_MODE = "report"
-
-
-def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
-    """The sawn blank in the vise, its top at Z0, the bar's thickness at the
-    drawing's band (the plate keeps it). Expected: the four tabs the OD
-    leaves standing (sawn off at the bench). The spring pass runs only on a
-    small bore and cuts what -01- already cut."""
-    f = inputs.features["features"]
-    lo, hi = f["front_face"]["thickness"]
-    nominal = f["front_face"]["thickness_nominal"]
-    x, y, _z = ctx["jobs"][0]["stock"]
-    p_r = None
-    for program, check, kwargs in ctx["expect"]:
-        if check == "outline":
-            p_r = kwargs
-    assert p_r is not None
-    expected = []
-    for tab in p_r["tabs"]:
-        expected.append(
-            {
-                "name": tab["name"],
-                "kind": "left",
-                "within": [list(tab["x"]), list(tab["y"]), [-hi - 0.01, tab["top"] + 0.01]],
-                "reason": "the OD's last level lifts over the tab; the bench saws it and files the stub flush",
-            }
-        )
-    return {
-        "parts": {
-            "": {
-                "blank": {
-                    "frame": "plate",
-                    "box": [list(x), list(y), [-nominal, 0.0]],
-                    "length": {"axis": "z", "keep": "max", "mm": {"nominal": nominal, "min": lo, "max": hi}},
-                },
-                "expected": expected,
-            }
-        },
-        "skip": {SPRING: "run only on a bore read under its window; it retraces -01-'s last pass"},
-    }
+# The as-machined report (``cad/scripts/_as_machined.py``) cannot hold this
+# part: declared with the four tabs as its expected difference, its FreeCAD
+# distance query failed on the cut plate (RuntimeError:
+# BRepExtrema_DistShapeShape failed, every blank variant, 2026-11-30).
+AS_MACHINED_NOT_COVERED = (
+    "the report's OCC distance query (BRepExtrema_DistShapeShape) fails on the"
+    " plate's cut solid; the programs' checks above cover every hole, the"
+    " counterbores, the bore and the OD on its tabs"
+)
