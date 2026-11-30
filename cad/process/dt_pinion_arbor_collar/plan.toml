@@ -406,6 +406,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Clear the pin hole's breakthrough burr inside the bore: turn the 5/16 drill through the bore and out again."
 feed = "by hand, T-handle tap wrench"
+fluid = "drill"
 
 [[setups.operations]]
 instruction = "Length: calipers across face F and the parted face. Bore: the telescoping gauge at both ends, read on the micrometers."
