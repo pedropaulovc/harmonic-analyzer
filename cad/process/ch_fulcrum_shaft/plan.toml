@@ -55,7 +55,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["O.D.", "The O.D. is left as supplied: grip it over a brass shim wrap (lathe) and never cut it."],
+  ["Route", "Setup 2 faces the datum end. Setup 3 sets the ball turner's radius once, on the trial offcut; its set screw then stays untouched for both domes. Setup 4 faces the far end to length and domes it, Setup 5 domes the datum end, Setup 6 mills both flats (ch-fulcrum-shaft-01-flats)."],
 ]
 
 [cad]
@@ -200,7 +200,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over a brass shim wrap on the ground O.D., {{process.end_stickout_in:.2dot}} in out of the jaw fronts; the rest of the blank back in the spindle bore."
 datum = "Z0 (carriage DRO) the datum end, faced in Op 20."
-diagram = { file = "diagrams/end-a.svg", alt = "The blank in the 3-jaw, the datum end out a half inch: faced square." }
+diagram = { file = "diagrams/end-a.svg", alt = "The blank in the 3-jaw over the shim wrap, the datum end out a half inch: faced square." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -223,7 +223,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over the brass shim wrap on the trial offcut, {{process.end_stickout_in:.2dot}} in out of the jaw fronts."
 datum = "Z0 (carriage DRO) the offcut's end, faced in Op 30, touched with the ball turner's tip in Op 70."
-diagram = { file = "diagrams/trial.svg", alt = "The trial offcut in the 3-jaw over the shim wrap, its end faced; the ball turner's pivot on the axis one radius behind the faced end, its bit swept from the apex toward you." }
+diagram = { file = "diagrams/trial.svg", alt = "The trial offcut in the 3-jaw over the shim wrap, its end faced square with the turning tool." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -270,13 +270,12 @@ speed_kind = "spindle"
 tool = "ball"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle on. Cross slide in until the bit just touches the corner somewhere in the sweep. Sweep the frame from parallel to the axis round toward you to {{cad.dome_far_form_sweep_deg:.0f}}°, never toward the chuck; cross slide in .003 at most, sweep again. The last sweeps take .001."
+instruction = "Spindle on. Cross slide in until the bit just touches the corner somewhere in the sweep. Sweep the frame from parallel to the axis round toward you to {{cad.dome_far_form_sweep_deg:.0f}}°, never toward the chuck; cross slide in .003 at most, sweep again. The last sweeps take .001; between them, spindle stopped, look at the apex under a loupe."
+inspection = "Stop feeding in when the flat left at the apex just vanishes: the pivot is then on the axis. Never further: past the axis the bit leaves a ring or a point."
+gauge_checks = "other"
 settings = "lathe-ball-turner-1018"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Between the last sweeps, spindle stopped, look at the apex under a loupe. Stop feeding in when the flat left at the apex just vanishes: the pivot is then on the axis. Never further: past the axis the bit leaves a ring or a point."
+diagram = { file = "diagrams/trial-dome.svg", alt = "The trial offcut, faced: the ball turner seen from above, its pivot on the axis one radius behind the faced end, its bit swept from the apex toward you." }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -286,7 +285,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Light at the leaf's ends (too round): set the bit (Op 60) .001 longer on the depth rod; light at its middle or a ridge at the O.D. (too flat): .001 shorter. Face the dome off (Op 30), draw the offcut back out to {{process.end_stickout_in:.2dot}} in, repeat Op 40 and Ops 70–110; under .30 in the jaws, saw a new offcut. Once it passes, leave the set screw alone."
+instruction = "Light at the leaf's ends (too round): set the bit (Op 60) .001 longer on the depth rod; light at its middle or a ridge at the O.D. (too flat): .001 shorter. Face the dome off (Op 30), draw the offcut back out to {{process.end_stickout_in:.2dot}} in, repeat Op 40 and Ops 70–100; under .30 in the jaws, saw a new offcut. Once it passes, leave the set screw alone."
 
 [[setups]]
 machine_kind = "lathe"
@@ -295,8 +294,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Reversed end for end: 3-jaw over the shim wrap, {{process.end_stickout_in:.2dot}} in out, the datum end back in the spindle bore."
-datum = "DRO Z touched on the far end with the facing tool before each skim (Op 140), and with the ball turner's tip in Op 160."
-diagram = { file = "diagrams/end-b.svg", alt = "The shaft reversed end for end, the far end out: faced to the 7.01 length, then domed by the ball turner swept about its pivot on the axis." }
+datum = "DRO Z touched on the far end with the facing tool before each skim (Op 130), and with the ball turner's tip in Op 150."
+diagram = { file = "diagrams/end-b.svg", alt = "The shaft reversed end for end over the shim wrap, the far end out: faced to the 7.01 length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -341,23 +340,22 @@ speed_kind = "spindle"
 tool = "ball"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep. Sweep from parallel to the axis round toward you to {{cad.dome_far_form_sweep_deg:.0f}}°, never toward the chuck; cross slide in .003 at most, sweep again. The last sweeps take .001."
+instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep; then sweep and feed in as Op 90, to {{cad.dome_far_form_sweep_deg:.0f}}°."
+inspection = "As Op 90: stop when the flat at the apex just vanishes."
+gauge_checks = "other"
 settings = "lathe-ball-turner-1018"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
+diagram = { file = "diagrams/end-b-dome.svg", alt = "The far end, faced to length: the ball turner seen from above, its pivot on the axis one radius behind the faced end, its bit swept from the apex toward you." }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Between the last sweeps, spindle stopped, look at the apex under a loupe. Stop feeding in when the flat left at the apex just vanishes. Never further: past the axis the bit leaves a ring or a point."
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Spindle stopped: look at the far dome under the loupe, all round. Its SR is a REF size, set by the trial (Op 110): no leaf check here."
+instruction = "Spindle stopped: look at the far dome under the loupe, all round. Its SR is a REF size, set by the trial (Op 100): no leaf check here."
 inspection = "No pip, flat or ring at the tip; no step or ridge where the dome meets the O.D."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A flat at the tip: the pivot is short of the axis: one more sweep with the cross slide in .001 (Op 180), then Op 200 again. A ring or point at the tip, or a step or ridge at the O.D.: scrap the shaft and make another from Setup 1."
+instruction = "A flat at the tip: the pivot is short of the axis: one more sweep with the cross slide in .001 (Op 170), then Op 180 again. A ring or point at the tip, or a step or ridge at the O.D.: scrap the shaft and make another from Setup 1."
 
 [[setups]]
 machine_kind = "lathe"
@@ -366,8 +364,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Reversed end for end again: 3-jaw over the shim wrap, {{process.end_stickout_in:.2dot}} in out, the far dome back in the spindle bore."
-datum = "DRO Z zeroed with the ball turner's tip on the datum end (faced in Op 20) in Op 230."
-diagram = { file = "diagrams/end-a-dome.svg", alt = "The shaft reversed end for end again, the datum end out: domed by the ball turner swept about its pivot on the axis." }
+datum = "DRO Z zeroed with the ball turner's tip on the datum end (faced in Op 20) in Op 210."
+diagram = { file = "diagrams/end-a-dome.svg", alt = "The shaft reversed end for end again over the shim wrap, the datum end out: its corner roughed off at 45° with the turning tool." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -395,13 +393,12 @@ speed_kind = "spindle"
 tool = "ball"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep. Sweep from parallel to the axis round toward you to {{cad.dome_datum_form_sweep_deg:.0f}}°, never toward the chuck; cross slide in .003 at most, sweep again. The last sweeps take .001."
+instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep; then sweep and feed in as Op 90, to {{cad.dome_datum_form_sweep_deg:.0f}}°."
+inspection = "As Op 90: stop when the flat at the apex just vanishes."
+gauge_checks = "other"
 settings = "lathe-ball-turner-1018"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Between the last sweeps, spindle stopped, look at the apex under a loupe. Stop feeding in when the flat left at the apex just vanishes. Never further: past the axis the bit leaves a ring or a point."
+diagram = { file = "diagrams/end-a-sweep.svg", alt = "The datum end: the ball turner seen from above, its pivot on the axis one radius behind the faced end, its bit swept from the apex toward you." }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -411,11 +408,11 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A flat at the tip: one more sweep with the cross slide in .001 (Op 250), then Op 270 again. A ring or point at the tip, or a step or ridge at the O.D.: scrap the shaft and make another from Setup 1."
+instruction = "A flat at the tip: one more sweep with the cross slide in .001 (Op 230), then Op 240 again. A ring or point at the tip, or a step or ridge at the O.D.: scrap the shaft and make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Take the shaft out, stand it on the datum tip on the surface plate against the 1-2-3 block as Op 140, and read the far tip with the height gauge: each tip stayed on its faced plane."
+instruction = "Take the shaft out, stand it on the datum tip on the surface plate against the 1-2-3 block as Op 130, and read the far tip with the height gauge: each tip stayed on its faced plane."
 inspection = "Length tip to tip {{cad.faced_length_min_in:.3dot}}–{{cad.faced_length_max_in:.3dot}}."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.faced_length_band_mm}}" }]
 
@@ -450,7 +447,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-fulcrum-shaft-01-flats (`M6 T1`, 1/8 in end mill; set 2800): each flat ramped in across its width, then cut {{process.flat_depth_mm:in.3dot}} deep in passes across it, the datum flat {{process.flat_datum_from_mm:in.3dot}}–{{process.flat_datum_to_mm:in.3dot}} and the far flat {{process.flat_far_from_mm:in.3dot}}–{{process.flat_far_to_mm:in.3dot}} from the datum tip."
+instruction = "Run ch-fulcrum-shaft-01-flats (`M6 T1`, 1/8 in end mill .75–1.00 out of the collet, so the collet nut stays over the jaw tops; set 2800): each flat ramped in across its width, then cut {{process.flat_depth_mm:in.3dot}} deep in passes across it, the datum flat {{process.flat_datum_from_mm:in.3dot}}–{{process.flat_datum_to_mm:in.3dot}} and the far flat {{process.flat_far_from_mm:in.3dot}}–{{process.flat_far_to_mm:in.3dot}} from the datum tip."
 settings = "endmill-carbide-3fl-1-8-lathe-1018"
 milling_cuts = [
   { name = "flat_datum", kind = "end", phase = "finish", cutter_dia_mm = "{{process.em_eighth_dia_mm}}", axial_doc_mm = "{{process.flat_depth_mm}}", radial_woc_mm = "{{process.flat_stepover_max_mm}}", traverse_mm = ["{{process.flat_datum_from_mm}}", "{{process.flat_datum_to_mm}}"] },
@@ -483,7 +480,7 @@ sizing = "other"
 instruction = "Break the flats' edges with the smooth file, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the O.D. and the domes untouched."
 
 [[setups.operations]]
-instruction = "Datum flat: read with the calipers from the datum tip to the flat's nearer end, and the flat's length. Far flat: read from the far tip to the far flat's end nearer the far tip, and its length; its station from the datum tip is the Op 290 length less those two readings."
+instruction = "Datum flat: read with the calipers from the datum tip to the flat's nearer end, and the flat's length. Far flat: read from the far tip to the far flat's end nearer the far tip, and its length; its station from the datum tip is the Op 260 length less those two readings."
 inspection = "Datum flat from the datum tip {{cad.flat_datum_station_min_in:.2dot}}–{{cad.flat_datum_station_max_in:.2dot}}, far flat from the datum tip {{cad.flat_far_station_min_in:.2dot}}–{{cad.flat_far_station_max_in:.2dot}}; each {{cad.flat_datum_length_min_in:.2dot}}–{{cad.flat_datum_length_max_in:.2dot}} long."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flat_datum_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_datum_length_band_mm}}" }]
 

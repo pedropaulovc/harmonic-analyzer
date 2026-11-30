@@ -15,6 +15,14 @@
 # block-em-half-long): no catalogue or measurement states a helix, so their
 # cuts keep prechips' configured axial_ratio 1.0 (owner ruling 2026-11-16,
 # #2873).
+
+# The owner's indicator arm for the mill (cad/config/shop-equipment/
+# tools-hand.toml tools.tramming-indicator-holder, to buy): ch_amplitude_bar's
+# seat sweeps hold the lever indicator (gauges.dti) on it from the R8 collet.
+[tools.tramming-indicator-holder]
+description = "Zero Set universal test indicator holder, stepped 1/4-3/8-1/2 in post"
+short = "indicator holder"
+
 [tools.basebar-em-face]
 description = "3/4 in 4-flute end mill"
 diameter_mm = 19.05

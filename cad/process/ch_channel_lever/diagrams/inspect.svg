@@ -9,5 +9,5 @@
 <circle class="holes" cx="600.2" cy="80" r="6.4"/>
 <rect class="part-kept" x="20.9" y="157.8" width="38.2" height="24.4"/>
 <rect class="part-kept" x="59.1" y="165.2" width="554.6" height="9.6"/>
-<text class="label" x="80" y="204">hub .300–.301 (B faced); web .116–.120, near face .089–.093 from B</text>
+<text class="label" x="80" y="204">hub {{cad.hub_far_face_length_min_in:.3dot}}–{{cad.hub_far_face_length_max_in:.3dot}} (B faced); web {{cad.plate_far_face_thickness_min_in:.3dot}}–{{cad.plate_far_face_thickness_max_in:.3dot}}, near face {{cad.plate_near_face_offset_min_in:.3dot}}–{{cad.plate_near_face_offset_max_in:.3dot}} from B</text>
 </svg>

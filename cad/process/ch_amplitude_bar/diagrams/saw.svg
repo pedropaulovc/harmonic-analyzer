@@ -12,6 +12,10 @@
   <line class="leader" x1="380" y1="100" x2="342" y2="64"/>
   <circle class="leader-dot" cx="342" cy="64" r="2"/>
   <text class="label" x="384" y="104">saw vise (schematic), the next cut at its left</text>
+  <rect class="cutter" x="290.5" y="28" width="5" height="38"/>
+  <line class="leader" x1="380" y1="118" x2="296" y2="62"/>
+  <circle class="leader-dot" cx="296" cy="62" r="2"/>
+  <text class="label" x="384" y="122">miter saw blade (schematic), lowered</text>
   <line class="dims" x1="20" y1="64" x2="290" y2="64"/>
   <line class="dims" x1="20" y1="58" x2="20" y2="70"/>
   <line class="dims" x1="290" y1="58" x2="290" y2="70"/>

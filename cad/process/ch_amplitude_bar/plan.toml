@@ -88,7 +88,8 @@
 # 1 in parallels, the two side by side along the jaws, their tops over the
 # jaw tops: one Z, one clamping, edge to
 # edge wherever they stand along the jaws, so their tops are one plane at one
-# height (miked: all eight corners within .0005); every faced top edge is
+# height (miked: all eight corners within .001, the shop's milled row; every
+# load's seat sweep then holds each bar to .0005 of P1); every faced top edge is
 # then broken with a .03 x 45° chamfer. In use they stand end to end
 # on the vise bed (3 + 3 in under the 6.247 in jaws, neither past a jaw
 # side), their sawn faces against the fixed jaw, not clamped: the jaws grip
@@ -147,7 +148,6 @@ rows = [
   ["Section", "The bar's section is the stock's, {{cad.front_face_section_min_in:.3dot}}–{{cad.front_face_section_max_in:.3dot}} square, never cut."],
   ["Finished", "{{cad.top_end_length_min_in:.2f}}–{{cad.top_end_length_max_in:.2f}} long, foot end to top end."],
   ["Faces", "The drawing names none; this traveler names them L, F, R and B and marks them on each blank in Setup 1 (Op 20). L carries the foot notch's ledge (Detail A, .073), R the top notch's ledge (Detail B, .063), and B is the face the pin hole is located from (View C, .125). Keep the marks readable."],
-  ["Overhang", "The bars hang about 25 in past the vise: before every X move, check nothing stands in their sweep beside the table."],
 ]
 
 [cad]
@@ -518,8 +518,12 @@ name = "12 in combination square: its blade as straightedge"
 ref = "combination-square-starrett-c11h-12"
 [[tools]]
 id = "dti"
-name = "Lever indicator, 0.001 mm, on the magnetic base"
+name = "Lever indicator, 0.001 mm"
 ref = "dti"
+[[tools]]
+id = "dti-holder"
+name = "Test indicator holder (Zero Set), its 3/8 in post in the 3/8 in R8 collet"
+ref = "tramming-indicator-holder"
 [[tools]]
 id = "dial-indicator"
 name = ".001 in dial indicator on the magnetic base"
@@ -613,6 +617,7 @@ sizing = "other"
 instruction = "Straighten a bowed blank: two pieces of bar stock on the press bed about 6 in apart under the high spot, the bow up, a short piece of bar on top under the ram; press in small steps, a little past straight, and recheck on the plate after each. Work along the blank in steps."
 inspection = "Rechecked as above: the .005 leaf does not enter. Still bowed after three tries, or kinked: scrap it and saw another."
 gauge_checks = "other"
+diagram = { file = "diagrams/press.svg", alt = "From the front: a bowed blank on two pieces of bar stock about 6 in apart on the arbor press's bed, the bow up, a short piece of bar on top under the ram, the ram pressed down." }
 
 [[setups.operations]]
 speed_kind = "other"
@@ -679,12 +684,12 @@ instruction = "ch-amplitude-bar-00-riser-face has ended with the spindle stopped
 
 [[setups.operations]]
 instruction = "Mic each block's height at its four corners, .10 in in from the chamfers (the micrometer, to .0001)."
-inspection = "Every reading {{process.riser_height_min_mm:in.3dot}}–{{process.riser_height_max_mm:in.3dot}}, all eight within .0005. Spread over .0005 or a reading over {{process.riser_height_max_mm:in.3dot}}, with every reading {{process.riser_height_min_mm:in.3dot}} or more and the highest {{process.riser_reface_floor_mm:in.3dot}} or more: do the next op. Otherwise (a pass cannot raise a low corner): scrap the blocks and make a new riser from Setup 1."
+inspection = "Every reading {{process.riser_height_min_mm:in.3dot}}–{{process.riser_height_max_mm:in.3dot}}, all eight within .001 (each load's seat sweep then takes the bars' own seating). Spread over .001 or a reading over {{process.riser_height_max_mm:in.3dot}}, with every reading {{process.riser_height_min_mm:in.3dot}} or more and the highest {{process.riser_reface_floor_mm:in.3dot}} or more: do the next op. Otherwise (a pass cannot raise a low corner): scrap the blocks and make a new riser from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.riser_height_min_mm}}", "{{process.riser_height_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "Only if the check above sent you here (otherwise skip): stone the bottoms' burrs, set the blocks back on the parallels and clamp as above, Z0 again with the 3D probe on the higher top (`G10 L20 P1 Z0`) and run ch-amplitude-bar-00-riser-face again ({{process.riser_face_mm:in.3dot}} more). Break the edges again."
-inspection = "Mic again as above: every reading {{process.riser_height_min_mm:in.3dot}}–{{process.riser_height_max_mm:in.3dot}}, all eight within .0005. Spread or a reading still over, with every reading {{process.riser_height_min_mm:in.3dot}} or more and the highest {{process.riser_reface_floor_mm:in.3dot}} or more: do this op again. Otherwise outside: scrap the blocks and make a new riser from Setup 1."
+instruction = "Only if the check above sent you here (otherwise skip): stone the bottoms' burrs, brush the parallels and the vise bed, set the blocks back on the parallels and clamp as above, tapping each down. Z0 again with the 3D probe on the higher top (`G10 L20 P1 Z0`) and run ch-amplitude-bar-00-riser-face again ({{process.riser_face_mm:in.3dot}} more). Break the edges again."
+inspection = "Mic again as above: every reading {{process.riser_height_min_mm:in.3dot}}–{{process.riser_height_max_mm:in.3dot}}, all eight within .001. Spread or a reading still over, with every reading {{process.riser_height_min_mm:in.3dot}} or more and the highest {{process.riser_reface_floor_mm:in.3dot}} or more: do this op again. Otherwise outside: scrap the blocks and make a new riser from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.riser_height_min_mm}}", "{{process.riser_height_max_mm}}"] }]
 
 [[setups]]
@@ -694,7 +699,7 @@ uses = ["feelers", "torque-wrench", "square", "hex-bit-5mm", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The riser (made in Setups 1 and 2, then kept): its two blocks end to end on the vise bed, never clamped: the jaws close on the bars above it. Four blanks of any numbers side by side across the jaws on the riser, in positions P1 (against the fixed jaw) to P4 (against the moving jaw), each on its L face, its F face toward the fixed jaw, foot ends {{process.end_protrusion_mm:in.2dot}} past the left jaw side. The rest of each blank, about 25 in, hangs past the right jaw side."
+holding = "The riser (made in Setups 1 and 2, then kept): its two blocks end to end on the vise bed, never clamped: the jaws close on the bars above it. Four blanks of any numbers side by side across the jaws on the riser, in positions P1 (against the fixed jaw) to P4 (against the moving jaw), each on its L face, its F face toward the fixed jaw, foot ends {{process.end_protrusion_mm:in.2dot}} past the left jaw side. The rest of each blank, about 25 in, hangs past the right jaw side: before every X move, check nothing stands in its sweep beside the table."
 datum = "Programs ch-amplitude-bar-01-foot-end (end mill) and ch-amplitude-bar-02-foot-notch (saw). `G54`: X0 the faced foot end, Y0 the fixed jaw's face, Z0 the bars' down face (on the riser). +X toward the jaws, +Y toward the fixed jaw."
 diagram = { file = "diagrams/foot.svg", alt = "From the front: the four bars on the riser, L face down, foot ends past the left jaw side; the 1/2 in end mill, to scale, beside the ends, its side on X0 and its tip just under L. From above: the end mill at the ends of the four bars, fed along −Y; the 1-2-3 block that set the ends flush is taken away." }
 # The saw arbor is now the shortest tool: its saw's lower face is at least
@@ -713,7 +718,8 @@ gauge_checks = "other"
 instruction = "Every load: lay the four blanks on the riser as in Holding. Hold a 1-2-3 block's 2 in face across the four foot ends and its 1 in face along the P4 bar, and push the ends against it so they are flush; then slide the four together until the foot ends stand {{process.end_protrusion_mm:in.2dot}} past the left jaw side (the calipers' depth rod). Tap each blank down onto the riser while closing the vise."
 
 [[setups.operations]]
-instruction = "Every load, clamped as above, the seat sweep: spindle stopped, the DTI in the collet. Its tip on the P1 bar's top .20 in in from its foot end, preloaded to mid-range; zero the dial there."
+instruction = "Every load, clamped as above, the seat sweep: spindle stopped, the lever indicator on the test indicator holder, its post in the 3/8 in collet. Its tip on the P1 bar's top .20 in in from its foot end, preloaded to mid-range; zero the dial there."
+uses = ["dti", "dti-holder"]
 
 [[setups.operations]]
 instruction = "Jog Y only (X and Z stay) to the middle of the P2, P3 and P4 bars and write each reading in mm, + up, then back to P1: it must read 0 ±{{process.sweep_zero_return_mm:.3f}} mm, or the zero slipped: zero it there again and repeat the sweep. For each bar: d = its reading ÷ 25.4 − (its foot-end L-to-R reading − P1's)."
@@ -807,12 +813,8 @@ fluid = "saw"
 milling_cuts = [
   { name = "foot notch light", kind = "side", phase = "rough", cutter_dia_mm = "{{process.saw_dia_mm}}", flutes = 72, rpm = 100, feed_mm_min = "{{process.saw_feed_per_min_mm}}", axial_doc_mm = "{{process.saw_thickness_mm}}", radial_woc_mm = "{{process.foot_notch_light_mm}}", stations_mm = 0 },
 ]
-
-[[setups.operations]]
-instruction = "At ch-amplitude-bar-02-foot-notch's `M0` stop, the spindle stopped: look at both witness lines on the saw."
-inspection = "Both unbroken: Cycle Start (the file restarts the spindle; 100 still set). A line broken: the saw has slipped on the arbor: do not restart; Reset, do the first-load saw ops and the Z0 touch-off again, then run the file again from its start."
+inspection = "At the `M0`, spindle stopped: both witness lines on the saw unbroken: Cycle Start (100 still set). A line broken (the saw slipped on the arbor): Reset, redo the first-load saw ops and the Z0 touch-off, then run the file again from its start."
 gauge_checks = "other"
-
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "saw"
@@ -892,7 +894,7 @@ uses = ["feelers", "pin-gauges", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The riser as left in Setup 3, unclamped and brushed clean. The four bars of one load (sorted by x in Setup 4, any blank numbers) side by side across the jaws on the riser in positions P1 (against the fixed jaw) to P4 (against the moving jaw), each on its R face, its B face toward the fixed jaw, top ends {{process.end_protrusion_mm:in.2dot}} past the right jaw side: each bar as in Setup 3, rolled over about its length (L face up) and slid left along the jaws."
+holding = "The riser as left in Setup 3, unclamped and brushed clean. The four bars of one load (sorted by x in Setup 4, any blank numbers) side by side across the jaws on the riser in positions P1 (against the fixed jaw) to P4 (against the moving jaw), each on its R face, its B face toward the fixed jaw, top ends {{process.end_protrusion_mm:in.2dot}} past the right jaw side: each bar as in Setup 3, rolled over about its length (L face up) and slid left along the jaws. Now the rest of each bar hangs about 25 in past the left jaw side: before every X move, check nothing stands in its sweep beside the table."
 datum = "Programs ch-amplitude-bar-03-top-end (end mill), ch-amplitude-bar-04-top-notch (saw), ch-amplitude-bar-05-pin-hole (centre drill, drill, reamer). `G54`: X0 the top end at the length, Y0 the fixed jaw's face, Z0 the bars' down face (R, on the riser). +X toward the top ends, +Y toward the fixed jaw."
 diagram = { file = "diagrams/top.svg", alt = "From the front: the four bars on the riser, R face down, top ends past the right jaw side; the 1/2 in end mill, to scale, on its last pass, its side on X0 (the length) and its tip just under R. From above: the end mill at the four top ends, fed along +Y." }
 envelope = { x_span_mm = ["{{process.saw_dia_mm}}", "{{process.top_notch_depth_mm}}", 5.0], y_span_mm = ["{{process.saw_dia_mm}}", "{{process.load_width_mm}}", 4.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_max_mm}}", "{{cad.envelope_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_min_mm}}", "{{process.drill_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = "{{process.saw_thickness_mm}}" }
@@ -903,7 +905,8 @@ beam = { axis = "x", hold = "cantilever", extent_mm = ["{{process.top_extent_sta
 instruction = "Every load: lay the four bars on the riser as in Holding. At the far (foot) ends, beyond the table, hold the 1-2-3 block's 2 in face across the four foot ends and its 1 in face along the P4 bar, and push the ends flush against it; slide the four together until the top ends stand {{process.end_protrusion_mm:in.2dot}} past the right jaw side. Tap each down onto the riser while closing the vise."
 
 [[setups.operations]]
-instruction = "Every load, clamped as above, the seat sweep: spindle stopped, the DTI in the collet. Its tip on the P1 bar's top .20 in in from its top end, preloaded to mid-range; zero the dial there."
+instruction = "Every load, clamped as above, the seat sweep: spindle stopped, the lever indicator on the test indicator holder in the collet, as in Setup 3. Its tip on the P1 bar's top .20 in in from its top end, preloaded to mid-range; zero the dial there."
+uses = ["dti", "dti-holder"]
 
 [[setups.operations]]
 instruction = "Jog Y only (X and Z stay) to the middle of the P2, P3 and P4 bars and write each reading in mm, + up, then back to P1: it must read 0 ±{{process.sweep_zero_return_mm:.3f}} mm, or the zero slipped: zero it there again and repeat the sweep. For each bar: d = its reading ÷ 25.4 − (its top-end L-to-R reading − P1's)."
@@ -942,7 +945,7 @@ inspection = "Each bar {{process.length_rule_min_mm:in.3f}}–{{process.length_r
 gauge_checks = [{ gauge = "steel-rule-48", band_mm = ["{{process.length_rule_min_mm}}", "{{process.length_rule_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "Only if the four read over {{process.length_rule_max_mm:in.3f}} (otherwise skip): the X0 was set from a wrong x. Check the x written on the bar it was picked on against its e and L1. `G10 L20 P1 X(the DRO X + (the right x − the x entered))`; run ch-amplitude-bar-03-top-end again."
+instruction = "If a bar read over {{process.length_rule_max_mm:in.3f}}: rule it again. The four are faced to one X0, so only all four over means the X0 was set from a wrong x: check the x written on the bar it was picked on against its e and L1. `G10 L20 P1 X(the DRO X + (the right x − the x entered))`; run ch-amplitude-bar-03-top-end again."
 inspection = "Rule the four again: each {{process.length_rule_min_mm:in.3f}}–{{process.length_rule_max_mm:in.3f}} is accepted (±1/32 only, as above). Still over, or no wrong x found: rule bar 1 and compare these four with it again (Setup 4), then set X0 from the x found and run the file again."
 gauge_checks = [{ gauge = "steel-rule-48", band_mm = ["{{process.length_rule_min_mm}}", "{{process.length_rule_max_mm}}"] }]
 
@@ -982,12 +985,8 @@ fluid = "saw"
 milling_cuts = [
   { name = "top notch light", kind = "side", phase = "rough", cutter_dia_mm = "{{process.saw_dia_mm}}", flutes = 72, rpm = 100, feed_mm_min = "{{process.saw_feed_per_min_mm}}", axial_doc_mm = "{{process.saw_thickness_mm}}", radial_woc_mm = "{{process.top_notch_light_mm}}", stations_mm = 0 },
 ]
-
-[[setups.operations]]
-instruction = "At ch-amplitude-bar-04-top-notch's `M0` stop, the spindle stopped: look at both witness lines on the saw."
-inspection = "Both unbroken: Cycle Start (the file restarts the spindle; 100 still set). A line broken: the saw has slipped on the arbor: do not restart; Reset, do Setup 3's first-load saw ops and the Z0 touch-off again, then run the file again from its start."
+inspection = "At the `M0`, spindle stopped: both witness lines on the saw unbroken: Cycle Start (100 still set). A line broken (the saw slipped on the arbor): Reset, redo Setup 3's first-load saw ops and the Z0 touch-off, then run the file again from its start."
 gauge_checks = "other"
-
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "saw"

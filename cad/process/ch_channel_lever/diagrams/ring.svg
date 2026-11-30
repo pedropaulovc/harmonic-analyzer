@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Op 230: one blank at its left end at 6.5 px/mm (the Setup 2 picture's detail, B up, slot and arc cut by T1): T2 (eighth_cutter_dia_mm, 20.6 px) at the end of the inner ring's +55 deg sweep round the hub, fed round the hub. Styles: prechips.palette. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 230" width="700" height="230" font-family="sans-serif" font-size="12">
+<rect class="paper" width="700" height="230"/>
+<text class="title" x="20" y="18">Op 230, the rings: one blank at its left end (2.5 x)</text>
+<g transform="translate(0 -400)">
+<rect class="part-kept" x="40" y="425" width="364.0" height="165.1" stroke="none"/>
+<line x1="40.0" y1="425.0" x2="404.0" y2="425.0" stroke="#111" stroke-width="1.6"/>
+<line x1="40.0" y1="590.1" x2="404.0" y2="590.1" stroke="#111" stroke-width="1.6"/>
+<line x1="40.0" y1="425.0" x2="40.0" y2="590.1" stroke="#111" stroke-width="1.6"/>
+<rect class="part-removed" x="196.8" y="466.3" width="207.2" height="82.5"/>
+<path class="part-removed" d="M226.1 560.2 A121.3 121.3 0 0 0 226.1 454.8 L151.7 490.7 A38.8 38.8 0 0 1 151.7 524.4 Z"/>
+<circle class="part-removed" cx="188.9" cy="472.8" r="41.3"/>
+<circle class="part-removed" cx="188.9" cy="542.3" r="41.3"/>
+<path class="part-removed" d="M160.0 569.2 A75.3 75.3 0 0 0 160.0 445.8 L139.0 475.8 A38.8 38.8 0 0 1 139.0 539.3 Z"/>
+<circle class="part-removed" cx="144.9" cy="467.3" r="10.3"/>
+<circle class="part-removed" cx="144.9" cy="547.8" r="10.3"/>
+<circle class="part-removed" cx="154.1" cy="454.3" r="10.3"/>
+<circle class="part-removed" cx="154.1" cy="560.8" r="10.3"/>
+<line class="centre-line" x1="34" y1="507.5" x2="410.0" y2="507.5"/>
+<circle class="cutter" cx="144.9" cy="467.3" r="10.32"/>
+<path class="arrow" d="M160 478 A44 44 0 0 1 166 500" fill="none"/>
+<path class="leader" d="M426.0 449.0 L152.0 460.0"/>
+<circle class="leader-dot" cx="152.0" cy="460.0" r="2"/>
+<text class="label" x="430.0" y="453.0">T2, 1/8 in, on the inner ring, round the hub</text>
+<text class="label" x="430.0" y="471.0">two rings ±55°, levels to the web's near face</text>
+</g>
+</svg>

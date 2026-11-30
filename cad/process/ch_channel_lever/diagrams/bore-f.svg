@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ch-channel-lever-03-bore, the F drill (Op 280). Section across the jaws at 2.6 px/mm from the plan's [parameters], as the Setup 2 picture: the 15/16 in parallels (parallel_height_mm), the plate faced to .583 (spoil_plate_thickness_mm), the jaws, four blanks faced to hub_thickness_mm; the pocket floor pocket_b_floor_mm. The drill to scale (cam.py tools), its point where cam.py stops it: drill_past_mm plus the 118 deg point. Drawn short above the work (break). Styles: prechips.palette. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 430" width="640" height="430" font-family="sans-serif" font-size="12">
+<rect class="paper" width="640" height="430"/>
+<text class="title" x="20" y="22">ch-channel-lever-03-bore, the F drill: section across the jaws at the hubs, from the left end</text>
+<rect class="fixture-vise" x="50.00" y="350.41" width="324.16" height="14"/>
+<rect class="clamp" x="64.40" y="233.51" width="15.6" height="116.9"/>
+<rect class="clamp" x="344.16" y="233.51" width="15.6" height="116.9"/>
+<rect class="fixture-support" x="80.00" y="288.50" width="8.25" height="61.91"/>
+<rect class="fixture-support" x="332.60" y="288.50" width="8.25" height="61.91"/>
+<rect class="fixture-plate" x="80.00" y="250.00" width="260.86" height="38.50"/>
+<rect class="part-kept" x="80.00" y="230.15" width="66.04" height="19.85"/>
+<rect class="part-kept" x="146.04" y="230.15" width="66.04" height="19.85"/>
+<rect class="part-kept" x="212.08" y="230.15" width="66.04" height="19.85"/>
+<rect class="part-kept" x="278.12" y="230.15" width="66.04" height="19.85"/>
+<path class="cutter" d="M104.53 70.00L118.11 73.00L114.72 70.00L111.32 73.00L107.93 70.00L104.53 73.00L121.51 70.00L121.51 251.30L113.02 256.40L104.53 251.30Z"/>
+<line class="arrow" x1="90.53" y1="110" x2="90.53" y2="160"/>
+<line class="centre-line" x1="113.02" y1="55" x2="113.02" y2="276.40"/>
+<line class="datum" x1="30.00" y1="250.00" x2="62.00" y2="250.00"/>
+<text class="datum-label" x="28.00" y="254.00" text-anchor="end">Z0</text>
+<text class="label" x="137.51" y="60">T7, F drill (drawn short), fed down</text>
+<text class="label" x="137.51" y="76">through the D hole in one feed, its full</text>
+<text class="label" x="137.51" y="92">diameter {{process.drill_past_mm:in.3dot}} into the spoil plate</text>
+<line class="leader" x1="135.51" y1="98" x2="121.51" y2="118"/>
+<circle class="leader-dot" cx="121.51" cy="118" r="2"/>
+<text class="label" x="60.40" y="228.41" text-anchor="end">fixed jaw</text>
+<text class="label" x="363.76" y="228.41">moving jaw</text>
+<text class="label" x="20" y="386.41">The F drill opens each D hole in turn, drawn in blank 1.</text>
+</svg>

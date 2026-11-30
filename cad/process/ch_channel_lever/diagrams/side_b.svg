@@ -131,6 +131,9 @@
 <rect class="part-removed" x="700" y="208.96" width="264.16" height="0.79"/>
 <path class="cutter" d="M980.5 205.79L980.5 135.75L976.4 138.75L972.3 135.75L968.1 138.75L964 135.75L959.9 138.75L955.8 135.75L951.6 138.75L947.5 135.75L947.5 205.79A16.5 3.96 0 0 0 980.5 205.79Z"/>
 <text class="label" x="940" y="160" text-anchor="end">T1, 1/2 in: ch-channel-lever-01-face-b faces B</text>
+<circle class="leader" cx="930" cy="181" r="5" fill="none"/>
+<path class="leader" d="M926.5 177.5L933.5 184.5M933.5 177.5L926.5 184.5"/>
+<text class="label" x="920" y="185" text-anchor="end">zigzag rows along X, into and out of the view</text>
 <line class="datum" x1="662" y1="229.6" x2="684" y2="229.6"/>
 <text class="datum-label" x="682" y="225" text-anchor="end">Z0</text>
 <text class="label" x="684.4" y="204">fixed jaw</text>

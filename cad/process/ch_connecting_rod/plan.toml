@@ -128,7 +128,7 @@ standing = true
 title = "This job"
 rows = [
   ["Faces", "D, the datum face (the fork's near face), stays as bought; F, the fork's far face, is skimmed in Setup 2. Mark D on each blank in Setup 1 and keep it readable."],
-  ["`G54` X and Y", "Pick up `G54` X once, in Setup 2, and Y0 on the fixed jaw's face with the 3D probe: the vise, the parallels and the plate stay put, so X carries through Setups 2 to 6. Setup 3 touches the jaw again before each load goes in, Y0 shifted by that load's width (the pair turned over as one stack); Setup 4 touches it again unshifted, as in Setup 2, and that Y carries through Setups 4 to 6."],
+  ["`G54` X and Y", "X0 is picked up once, in Setup 2, and kept through Setup 6 while the vise, parallels and plate stay put; Y0 is touched on the fixed jaw again in Setups 3 and 4 (see each Datum)."],
   ["Order", "Setups 2 and 3 each run for all the loads in turn before the next; Setups 4, 5 and 6 are one clamping, run through on each load before the next load is clamped."],
 ]
 
@@ -709,18 +709,18 @@ beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_pitch_mm
 # parallels, the edge .39-.56 over the blocks (the edge_* parameters above).
 [[setups.operations]]
 instruction = "Once per batch, before the first load. Mill one long edge of the new support plate (this op and the next two): first stand it on edge on the vise bed between two 1-2-3 blocks a side on parallels."
-instruction_detailed = "The 1 in pair out of the vise. Calipers across the new support plate's width at its LEFT end: W. On the vise bed, the set's 1/2 in pair at the fixed jaw and its 9/16 in pair at the moving jaw; on each pair two 1-2-3 blocks on end (3 in up, 1 in across the jaws, 2 in along X), end to end and centred on the jaws, each block on both parallels of its pair. Stand the plate on one long edge on the vise bed between the blocks, LEFT end to the left, its ends 1 in past the blocks; tap it and the blocks down while closing the vise on the blocks: they clamp the plate from about .5 to 3.5 in up, and once milled its top .39–.45 over the blocks' tops."
+instruction_detailed = "The 1 in pair out of the vise. Calipers across the new support plate's width at its LEFT end: P. On the vise bed, the set's 1/2 in pair at the fixed jaw and its 9/16 in pair at the moving jaw; on each pair two 1-2-3 blocks on end (3 in up, 1 in across the jaws, 2 in along X), end to end and centred on the jaws, each block on both parallels of its pair. Stand the plate on one long edge on the vise bed between the blocks, LEFT end to the left, its ends 1 in past the blocks; tap it and the blocks down while closing the vise on the blocks: they clamp the plate from about .5 to 3.5 in up, and once milled its top .39–.45 over the blocks' tops."
 diagram = { file = "diagrams/plate-edge.svg", alt = "Section across the jaws from the LEFT end: the support plate on one long edge on the vise bed between two 1-2-3 blocks standing on end, the fixed jaw's blocks on the 1/2 in pair of parallels, the moving jaw's on the 9/16 in pair, one parallel under each long edge of a block; the jaws closed on the blocks and parallels, the blocks clamping the plate from about .5 to 3.5 in up; the milled edge 3.95 up, .39–.45 over the blocks' tops; T1, to scale, on the first pass, its centre over the plate's back face. From the front, the moving jaw drawn as an outline: the two front blocks end to end (4 in) on their parallel, centred on the 6 in plate, its ends 1 in past them; T1 crossing the plate from its RIGHT end to its LEFT." }
 
 [[setups.operations]]
-instruction = "Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). Spindle stopped, touch the T1 tip on the plate's top edge at the LEFT end over a .002 feeler leaf and note Z; lift, pull the leaf, jog clear past the plate's RIGHT end, set 2650 and start the spindle; bring Z to the noted Z less (.002 + W − 3.950)."
+instruction = "Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). Spindle stopped, touch the T1 tip on the plate's top edge at the LEFT end over a .002 feeler leaf and note Z; lift, pull the leaf, jog clear past the plate's RIGHT end, set 2650 and start the spindle; bring Z to the noted Z less (.002 + P − 3.950)."
 
 [[setups.operations]]
 instruction = "Take the top edge by hand jog in three passes along X, each with the table moving right (the cutter crossing the plate from its RIGHT end to its LEFT, the uncut edge in front of the cutter's centre: conventional), at most 10 in/min, the cutter running off both ends: first with its centre over the edge's back face, then .250 nearer you, then .250 nearer again; lift and return past the RIGHT end between passes. The plate is then 3.950 wide. Lift Z clear and stop the spindle."
 
 [[setups.operations]]
 instruction = "Once per batch: open the vise, lift the plate out and take the four blocks and both pairs out; the plate's width."
-inspection = "3.940–3.960, the calipers at both ends and the middle: under the narrowest pair (3.990), and at least .061 onto the 1/8 in moving parallel on the widest (4.004). Over 3.960: set the pairs and blocks back, stand the plate between them and take the edge again as in the three ops before, the LEFT-end reading in place of W; recheck. Under 3.940: saw a new plate and start again from milling its edge."
+inspection = "3.940–3.960, the calipers at both ends and the middle: under the narrowest pair (3.990), and at least .061 onto the 1/8 in moving parallel on the widest (4.004). Over 3.960: set the pairs and blocks back, stand the plate between them and take the edge again as in the three ops before, the LEFT-end reading in place of P; recheck. Under 3.940: saw a new plate and start again from milling its edge."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.support_plate_width_min_mm}}", "{{process.support_plate_width_max_mm}}"] }]
 
 [[setups.operations]]
@@ -1185,7 +1185,7 @@ speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr the edges, the slot's and the pin hole's mouths: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), the mouths with the smooth file and a scraper; clear the slot's burrs inside the pin hole with the reamer by hand. The bore's mouths are chamfered next. Wash off the oil."
+instruction = "Deburr the edges, the slot's and the pin hole's mouths: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), the mouths with the smooth file and a scraper; clear the slot's burrs inside the pin hole with the reamer by hand. The bore's mouths are chamfered next."
 inspection = "Each rod: the edges, the slot's and the pin hole's mouths broken, no burr left in the slot or the pin hole."
 gauge_checks = "other"
 
@@ -1207,13 +1207,12 @@ gauge_checks = "other"
 steps = [
   { kind = "action", text = "Inspect each rod; the first rod of the batch in full." },
   { kind = "check", text = "Each rod: ring {{cad.ring_far_face_thickness_min_in:.4dot}}–{{cad.ring_far_face_thickness_max_in:.4dot}} thick (micrometers; its near face and bore were checked on the mill); no tab stub standing proud." },
-  { kind = "check", text = "First rod also (later rods hold these on the program's path): ring Ø{{cad.ring_dia_min_in:.2f}}–{{cad.ring_dia_max_in:.2f}}; shank {{cad.shank_far_face_thickness_min_in:.3dot}}–{{cad.shank_far_face_thickness_max_in:.3dot}} thick, {{cad.shank_right_flank_width_min_in:.2dot}}–{{cad.shank_right_flank_width_max_in:.2dot}} wide; fork {{cad.fork_width_min_in:.2dot}}–{{cad.fork_width_max_in:.2dot}} wide, its step {{cad.fork_boss_length_min_in:.2dot}}–{{cad.fork_boss_length_max_in:.2dot}} from the crown (micrometers, calipers)." },
+  { kind = "check", text = "First rod also (later rods hold these on the program's path): ring Ø{{cad.ring_dia_min_in:.2f}}–{{cad.ring_dia_max_in:.2f}}; shank {{cad.shank_right_flank_width_min_in:.2dot}}–{{cad.shank_right_flank_width_max_in:.2dot}} wide; fork {{cad.fork_width_min_in:.2dot}}–{{cad.fork_width_max_in:.2dot}} wide, its step {{cad.fork_boss_length_min_in:.2dot}}–{{cad.fork_boss_length_max_in:.2dot}} from the crown (micrometers, calipers)." },
 ]
 inspection = "The shank's four corners at the ring and the fork's step, R{{cad.shank_right_flank_corner_r_min_in:.3dot}}–{{cad.shank_right_flank_corner_r_max_in:.3dot}}: process-held by the 1/8 in end mill's R.0625 in Setup 6. Ring over: rub its F face flat on the stone's 320 face and mic again. Ring Ø or shank width over: file it back evenly into its band, measure again, and the batch's other rods too. Otherwise outside: that rod is scrap; make another."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.ring_far_face_thickness_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.ring_dia_band_mm}}" },
-  { gauge = "micrometers", band_mm = "{{cad.shank_far_face_thickness_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.shank_right_flank_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.fork_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.fork_boss_length_band_mm}}" },
