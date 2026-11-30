@@ -47,7 +47,6 @@ title = "This job"
 rows = [
   ["As bought", "The screw's thread, slot, head and length are left as bought: only the head's under-head edge is cut here."],
   ["Cut to fit", "Each screw is cut to its own hole at MHA-DT-00 (the drawing's note 1), not on this traveler."],
-  ["To buy", "The AL's Haas TCMT-21.51 HFP insert, the one the steel plans' AR takes."],
 ]
 
 [cad]
@@ -77,7 +76,6 @@ shank_dia_min_mm = 6.11632
 id = "al"
 name = "AL turning tool"
 ref = "lathe-al-tcmt-hfp"
-status = "to_order"
 
 [[tools]]
 id = "file"
