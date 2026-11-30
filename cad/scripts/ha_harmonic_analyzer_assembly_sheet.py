@@ -170,6 +170,12 @@ SM_LAST_BENCH_STEP = "8G"
 # as SM_LAST_BENCH_STEP is and held to
 # the MHA-MS-00 sequence by test_ha_assembly_package.
 MS_SETTING_STEPS = "11-13A"
+# MHA-PN-00's step 7 hangs its hanger on the bar at this level: steps 7-7C
+# screw it, 7D-7W pin it. The pen step cites each run as its own sub-step
+# (rule 22; #3935), stated as SM_LAST_BENCH_STEP is and held to the
+# MHA-PN-00 sequence by test_ha_assembly_package.
+PN_SCREWED_STEPS = "7-7C"
+PN_PINNED_STEPS = "7D-7W"
 # Steps 1, 2 and 4 print the master build order (ha_build_sequence, #2391):
 # the sub-assembly sheets' own steps in runs, the frame apart from MHA-FR-00's
 # drilling lift until the mill work on MHA-FR-01 and MHA-FR-02 is done.
@@ -307,8 +313,10 @@ _STEP_TEXT: dict[str, tuple[str, ...]] = {
     ),
     "pen-hung": (
         "PEN: HANG MHA-PN-00 FROM THE MHA-MG-08 BAR.",
-        "FASTEN WITH 2X MHA-SH-VN-52 FILLISTER SCREWS AND MATCH-DRILL/BOND "
-        f"2X MHA-PN-08 ALIGNMENT PINS PER MHA-PN-00 STEP 7 ({INSTRUCTIONS}).",
+        "FASTEN THE MHA-PN-02 HANGER TO THE BAR WITH 2X MHA-SH-VN-52 FILLISTER "
+        f"SCREWS PER MHA-PN-00 STEPS {PN_SCREWED_STEPS} ({INSTRUCTIONS}).",
+        "PIN THE MHA-PN-02 HANGER TO THE BAR WITH 2X MHA-PN-08 ALIGNMENT PINS "
+        f"PER MHA-PN-00 STEPS {PN_PINNED_STEPS} ({INSTRUCTIONS}).",
     ),
     # The wrap follows mg_wheel_group (PEN_WIRE_WRAP_DEG: from the right-hand
     # tangent counter-clockwise, up over the top, to the rim's radial wire tie
@@ -319,8 +327,9 @@ _STEP_TEXT: dict[str, tuple[str, ...]] = {
         "MHA-MG-05 RIM GROOVE AT ITS RIGHT-HAND TANGENT (FRONT VIEW).",
         "WRAP THE WIRE COUNTERCLOCKWISE (FRONT VIEW) UP OVER THE TOP, LESS THAN "
         "ONE FULL TURN, TO THE RADIAL WIRE TIE HOLE IN THE MHA-MG-05 RIM.",
-        "PASS THE WIRE THROUGH THE HOLE AND DRAW IT UNTIL THE MHA-PN-07 STUD "
-        "HEAD TOP HANGS THE SHEET 1 DROP BELOW THE MHA-MG-08 BAR TOP.",
+        "PASS THE WIRE THROUGH THE HOLE INTO THE RIM.",
+        "DRAW THE WIRE IN UNTIL THE MHA-PN-07 STUD HEAD TOP HANGS THE SHEET 1 "
+        "DROP BELOW THE MHA-MG-08 BAR TOP.",
         "KNOT THE WIRE INSIDE THE RIM AT THAT DROP ROUND A SHORT OFFCUT OF "
         "THE WIRE LAID ACROSS THE HOLE.",
         "CHECK: THE KNOT DOES NOT SLIP UNDER A LIGHT PULL BY HAND.",

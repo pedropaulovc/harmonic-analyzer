@@ -152,6 +152,34 @@ def test_summing_lever_step_stops_before_its_final_assembly_step():
     assert not any("FINAL ASSEMBLY" in step for step in sm_sheet.ASSEMBLY_STEPS[: last + 1])
 
 
+def test_pen_step_cites_the_pen_sheets_screwing_and_pinning_runs():
+    """#3935: HA-00 screws the MHA-PN-02 hanger and pins it as two sub-steps
+    (rule 22), each citing its own run of MHA-PN-00 step 7: the screws are
+    tightened at the end of the first, the pins match-drilled at the start of
+    the second, which runs to the last sub-step of step 7."""
+    import ha_harmonic_analyzer_assembly_sheet as ha_sheet
+    import pn_pen_assembly_sheet as pn_sheet
+
+    steps = pn_sheet.STEP_SECTIONS[-1][1]
+    heads = [step.split(". ", 1)[0] for step in steps]
+    screwed_first, screwed_last = ha_sheet.PN_SCREWED_STEPS.split("-")
+    pinned_first, pinned_last = ha_sheet.PN_PINNED_STEPS.split("-")
+    assert heads.index(screwed_first) == 0
+    assert heads.index(pinned_first) == heads.index(screwed_last) + 1
+    assert "TIGHTEN BOTH FILLISTER SCREWS" in steps[heads.index(screwed_last)]
+    assert "MATCH-DRILL" in steps[heads.index(pinned_first)]
+    step_seven = [head for head in heads if head.rstrip("ABCDEFGHJKLMNPQRSTUVWXYZ") == "7"]
+    assert pinned_last == step_seven[-1]
+    lines = ha_sheet.step_lines("pen-hung")
+    (screwed,) = (
+        i for i, line in enumerate(lines) if f"STEPS {ha_sheet.PN_SCREWED_STEPS} " in line
+    )
+    (pinned,) = (
+        i for i, line in enumerate(lines) if f"STEPS {ha_sheet.PN_PINNED_STEPS} " in line
+    )
+    assert screwed < pinned
+
+
 def test_bar_zero_step_cites_the_measuring_stick_setting_steps():
     """#2434: HA-00 sets every bar to zero by MHA-MS-00's in-use steps, whose
     numbers HA-00 states; they must be that section's first and last, and
