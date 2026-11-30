@@ -8,7 +8,7 @@
   <rect class="clamp" x="90" y="188.12" width="150" height="30"/>
   <rect class="cutter" x="300" y="60" width="10.5" height="200"/>
   <line class="arrow" x1="324.5" y1="70" x2="324.5" y2="110"/>
-  <text class="label-on-clamp" x="165" y="93.88" text-anchor="middle">saw vise (schematic)</text>
+  <text class="label" x="165" y="93.88" text-anchor="middle">saw vise (schematic)</text>
   <text class="label" x="330" y="52">blade, on the waste side of the mark</text>
   <line class="leader" x1="330" y1="56" x2="305.25" y2="75"/>
   <circle class="leader-dot" cx="305.25" cy="75" r="2"/>

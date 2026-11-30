@@ -9,7 +9,7 @@
   <rect class="holes" x="229.15" y="132.5" width="25.7" height="75"/>
   <line class="centre-line" x1="20" y1="170" x2="740" y2="170"/>
   <rect class="holes" x="242" y="161.1" width="68" height="17.8"/>
-  <path class="cutter" d="M242 163.8L234 170L242 176.2L242 181.2L490 181.2L490 158.8L242 158.8Z"/>
+    <path class="cutter" d="M 490 158.8 L 236.69 158.8 Q 231.31 170 236.69 181.2 L 490 181.2 Z"/>
   <rect class="cutter" x="490" y="100" width="24" height="140"/>
   <path class="cutter" d="M514 156L560 156L560 184L514 184Z"/>
   <path class="cutter" d="M560 140L560 200L630 200L630 140Z"/>
@@ -18,7 +18,7 @@
   <text class="label" x="430" y="316">the MT3 dead centre in its centre hole following</text>
   <line class="leader" x1="430" y1="288" x2="410" y2="181.2"/>
   <circle class="leader-dot" cx="410" cy="181.2" r="2"/>
-  <text class="label-on-clamp" x="75" y="320" text-anchor="middle">3-jaw (schematic)</text>
+  <text class="label" x="75" y="320" text-anchor="middle">3-jaw (schematic)</text>
   <line class="dims" x1="160" y1="267.5" x2="310" y2="267.5"/>
   <line class="dims" x1="160" y1="259.5" x2="160" y2="275.5"/>
   <line class="dims" x1="310" y1="259.5" x2="310" y2="275.5"/>

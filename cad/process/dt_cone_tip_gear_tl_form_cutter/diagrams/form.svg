@@ -1,13 +1,134 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, the face from above (the bit's tip to the LEFT), to scale at 140 px/mm: the 1/8 rod's edges (cad.rod_dia_ref), the sawn end process.tip_stock_mm left of P1; the form's outline (cad.form_outline) from the export, the tongue kept, the waste outside it (red) to the sawn end and the rod's edges; the scribed line (dimension-line style) .002 (process.scribe_offset_mm) outside the form; a needle file (schematic size) on the upper flank, filing toward the line. -->
+  <!-- Hand picture, the face from above (the bit's tip to the LEFT), to scale at 140 px/mm: the 1/8 rod's edges (cad.rod_dia_ref), the sawn end process.tip_stock_mm left of P1; the form's outline (cad.form_outline) from the export, the form kept, the waste outside it (hatched) to the sawn end and the rod's edges; the scribed line (dimension-line style) .002 (process.scribe_offset_mm) outside the form; a needle file (schematic size) on the upper flank, filing toward the line. -->
   <rect class="paper" x="0" y="0" width="760" height="560"/>
   <text class="title" x="20" y="22">Setup 3: file to the scribed line; the face from above, enlarged (to scale, 140 px/mm)</text>
   <rect class="part-removed" x="488.88" y="67.75" width="190.92" height="444.5"/>
   <path class="part-kept" d="M679.8 67.75L679.8 134.25L677.85 142.71L675.67 150.8L673.27 158.53L670.68 165.89L667.93 172.88L665.03 179.48L662 185.71L658.9 191.57L655.72 197.05L652.48 202.16L649.24 206.91L645.99 211.29L642.75 215.34L639.58 219.02L636.44 222.38L633.4 225.4L630.46 228.12L627.65 230.53L624.97 232.66L622.47 234.5L620.13 236.09L617.97 237.43L616.03 238.55L614.31 239.46L609.83 239.15L605.5 239.05L601.31 239.17L597.3 239.45L593.46 239.91L589.78 240.55L586.28 241.35L582.97 242.29L579.85 243.38L576.94 244.6L574.22 245.94L571.7 247.4L569.41 248.95L567.31 250.59L565.45 252.31L563.79 254.1L562.37 255.95L561.15 257.86L560.17 259.79L559.41 261.75L558.88 263.72L558.57 265.7L558.5 267.66L558.64 269.6L558.87 271.3L559.06 272.99L559.23 274.68L559.4 276.38L559.54 278.09L559.66 279.78L559.76 281.49L559.85 283.18L559.92 284.89L559.96 286.6L559.99 288.29L560 290L559.99 291.71L559.96 293.4L559.92 295.11L559.85 296.82L559.76 298.51L559.66 300.22L559.54 301.91L559.4 303.62L559.23 305.32L559.06 307.01L558.87 308.7L558.64 310.4L558.5 312.34L558.57 314.3L558.88 316.28L559.41 318.25L560.17 320.21L561.15 322.14L562.37 324.05L563.79 325.9L565.45 327.69L567.31 329.41L569.41 331.05L571.7 332.6L574.22 334.06L576.94 335.4L579.85 336.62L582.97 337.71L586.28 338.65L589.78 339.45L593.46 340.09L597.3 340.55L601.31 340.83L605.5 340.95L609.83 340.85L614.31 340.54L616.03 341.45L617.97 342.57L620.13 343.91L622.47 345.5L624.97 347.34L627.65 349.47L630.46 351.88L633.4 354.6L636.44 357.62L639.58 360.98L642.75 364.66L645.99 368.71L649.24 373.09L652.48 377.84L655.72 382.95L658.9 388.43L662 394.29L665.03 400.52L667.93 407.12L670.68 414.11L673.27 421.47L675.67 429.2L677.85 437.29L679.8 445.75L679.8 512.25L740 512.25L740 67.75Z"/>
-  <path class="dims" d="M671.85 67.75L671.85 134.04L670.14 140.78L668.03 148.59L665.72 156.03L663.23 163.11L660.58 169.82L657.81 176.15L654.91 182.12L651.94 187.71L648.91 192.94L645.84 197.79L642.76 202.3L639.68 206.44L636.63 210.26L633.66 213.71L630.72 216.85L627.89 219.67L625.17 222.18L622.58 224.4L620.13 226.35L617.87 228.01L615.79 229.42L613.88 230.61L612.18 231.59L613.54 231.55L610.19 231.21L605.49 231.1L600.93 231.22L596.55 231.53L592.3 232.04L588.21 232.76L584.31 233.64L580.58 234.71L577.01 235.95L573.65 237.36L570.47 238.93L567.49 240.65L564.74 242.52L562.16 244.53L559.82 246.69L557.72 248.97L555.87 251.37L554.25 253.9L552.91 256.55L551.85 259.27L551.1 262.07L550.66 264.94L550.55 267.8L550.73 270.39L550.97 272.27L551.16 273.84L551.32 275.47L551.48 277.1L551.61 278.71L551.73 280.3L551.82 281.91L551.9 283.54L551.97 285.15L552.01 286.76L552.03 288.39L552.05 290L552.03 291.61L552.01 293.24L551.97 294.85L551.9 296.46L551.82 298.09L551.73 299.7L551.61 301.29L551.48 302.9L551.32 304.53L551.16 306.16L550.97 307.73L550.73 309.61L550.55 312.2L550.66 315.06L551.1 317.93L551.85 320.73L552.91 323.45L554.25 326.1L555.87 328.63L557.72 331.03L559.82 333.31L562.16 335.47L564.74 337.48L567.49 339.35L570.47 341.07L573.65 342.64L577.01 344.05L580.58 345.29L584.31 346.36L588.21 347.24L592.3 347.96L596.55 348.47L600.93 348.78L605.49 348.9L610.19 348.79L613.54 348.45L612.18 348.41L613.88 349.39L615.79 350.58L617.87 351.99L620.13 353.65L622.58 355.6L625.17 357.82L627.89 360.33L630.72 363.15L633.66 366.29L636.63 369.74L639.68 373.56L642.76 377.7L645.84 382.21L648.91 387.06L651.94 392.29L654.91 397.88L657.81 403.85L660.58 410.18L663.23 416.89L665.72 423.97L668.03 431.41L670.14 439.22L671.85 445.96L671.85 512.25"/>
+  <line class="datum" x1="671.85" y1="67.75" x2="671.85" y2="134.04"/>
+  <line class="datum" x1="671.85" y1="134.04" x2="670.14" y2="140.78"/>
+  <line class="datum" x1="670.14" y1="140.78" x2="668.03" y2="148.59"/>
+  <line class="datum" x1="668.03" y1="148.59" x2="665.72" y2="156.03"/>
+  <line class="datum" x1="665.72" y1="156.03" x2="663.23" y2="163.11"/>
+  <line class="datum" x1="663.23" y1="163.11" x2="660.58" y2="169.82"/>
+  <line class="datum" x1="660.58" y1="169.82" x2="657.81" y2="176.15"/>
+  <line class="datum" x1="657.81" y1="176.15" x2="654.91" y2="182.12"/>
+  <line class="datum" x1="654.91" y1="182.12" x2="651.94" y2="187.71"/>
+  <line class="datum" x1="651.94" y1="187.71" x2="648.91" y2="192.94"/>
+  <line class="datum" x1="648.91" y1="192.94" x2="645.84" y2="197.79"/>
+  <line class="datum" x1="645.84" y1="197.79" x2="642.76" y2="202.3"/>
+  <line class="datum" x1="642.76" y1="202.3" x2="639.68" y2="206.44"/>
+  <line class="datum" x1="639.68" y1="206.44" x2="636.63" y2="210.26"/>
+  <line class="datum" x1="636.63" y1="210.26" x2="633.66" y2="213.71"/>
+  <line class="datum" x1="633.66" y1="213.71" x2="630.72" y2="216.85"/>
+  <line class="datum" x1="630.72" y1="216.85" x2="627.89" y2="219.67"/>
+  <line class="datum" x1="627.89" y1="219.67" x2="625.17" y2="222.18"/>
+  <line class="datum" x1="625.17" y1="222.18" x2="622.58" y2="224.4"/>
+  <line class="datum" x1="622.58" y1="224.4" x2="620.13" y2="226.35"/>
+  <line class="datum" x1="620.13" y1="226.35" x2="617.87" y2="228.01"/>
+  <line class="datum" x1="617.87" y1="228.01" x2="615.79" y2="229.42"/>
+  <line class="datum" x1="615.79" y1="229.42" x2="613.88" y2="230.61"/>
+  <line class="datum" x1="613.88" y1="230.61" x2="612.18" y2="231.59"/>
+  <line class="datum" x1="612.18" y1="231.59" x2="613.54" y2="231.55"/>
+  <line class="datum" x1="613.54" y1="231.55" x2="610.19" y2="231.21"/>
+  <line class="datum" x1="610.19" y1="231.21" x2="605.49" y2="231.1"/>
+  <line class="datum" x1="605.49" y1="231.1" x2="600.93" y2="231.22"/>
+  <line class="datum" x1="600.93" y1="231.22" x2="596.55" y2="231.53"/>
+  <line class="datum" x1="596.55" y1="231.53" x2="592.3" y2="232.04"/>
+  <line class="datum" x1="592.3" y1="232.04" x2="588.21" y2="232.76"/>
+  <line class="datum" x1="588.21" y1="232.76" x2="584.31" y2="233.64"/>
+  <line class="datum" x1="584.31" y1="233.64" x2="580.58" y2="234.71"/>
+  <line class="datum" x1="580.58" y1="234.71" x2="577.01" y2="235.95"/>
+  <line class="datum" x1="577.01" y1="235.95" x2="573.65" y2="237.36"/>
+  <line class="datum" x1="573.65" y1="237.36" x2="570.47" y2="238.93"/>
+  <line class="datum" x1="570.47" y1="238.93" x2="567.49" y2="240.65"/>
+  <line class="datum" x1="567.49" y1="240.65" x2="564.74" y2="242.52"/>
+  <line class="datum" x1="564.74" y1="242.52" x2="562.16" y2="244.53"/>
+  <line class="datum" x1="562.16" y1="244.53" x2="559.82" y2="246.69"/>
+  <line class="datum" x1="559.82" y1="246.69" x2="557.72" y2="248.97"/>
+  <line class="datum" x1="557.72" y1="248.97" x2="555.87" y2="251.37"/>
+  <line class="datum" x1="555.87" y1="251.37" x2="554.25" y2="253.9"/>
+  <line class="datum" x1="554.25" y1="253.9" x2="552.91" y2="256.55"/>
+  <line class="datum" x1="552.91" y1="256.55" x2="551.85" y2="259.27"/>
+  <line class="datum" x1="551.85" y1="259.27" x2="551.1" y2="262.07"/>
+  <line class="datum" x1="551.1" y1="262.07" x2="550.66" y2="264.94"/>
+  <line class="datum" x1="550.66" y1="264.94" x2="550.55" y2="267.8"/>
+  <line class="datum" x1="550.55" y1="267.8" x2="550.73" y2="270.39"/>
+  <line class="datum" x1="550.73" y1="270.39" x2="550.97" y2="272.27"/>
+  <line class="datum" x1="550.97" y1="272.27" x2="551.16" y2="273.84"/>
+  <line class="datum" x1="551.16" y1="273.84" x2="551.32" y2="275.47"/>
+  <line class="datum" x1="551.32" y1="275.47" x2="551.48" y2="277.1"/>
+  <line class="datum" x1="551.48" y1="277.1" x2="551.61" y2="278.71"/>
+  <line class="datum" x1="551.61" y1="278.71" x2="551.73" y2="280.3"/>
+  <line class="datum" x1="551.73" y1="280.3" x2="551.82" y2="281.91"/>
+  <line class="datum" x1="551.82" y1="281.91" x2="551.9" y2="283.54"/>
+  <line class="datum" x1="551.9" y1="283.54" x2="551.97" y2="285.15"/>
+  <line class="datum" x1="551.97" y1="285.15" x2="552.01" y2="286.76"/>
+  <line class="datum" x1="552.01" y1="286.76" x2="552.03" y2="288.39"/>
+  <line class="datum" x1="552.03" y1="288.39" x2="552.05" y2="290"/>
+  <line class="datum" x1="552.05" y1="290" x2="552.03" y2="291.61"/>
+  <line class="datum" x1="552.03" y1="291.61" x2="552.01" y2="293.24"/>
+  <line class="datum" x1="552.01" y1="293.24" x2="551.97" y2="294.85"/>
+  <line class="datum" x1="551.97" y1="294.85" x2="551.9" y2="296.46"/>
+  <line class="datum" x1="551.9" y1="296.46" x2="551.82" y2="298.09"/>
+  <line class="datum" x1="551.82" y1="298.09" x2="551.73" y2="299.7"/>
+  <line class="datum" x1="551.73" y1="299.7" x2="551.61" y2="301.29"/>
+  <line class="datum" x1="551.61" y1="301.29" x2="551.48" y2="302.9"/>
+  <line class="datum" x1="551.48" y1="302.9" x2="551.32" y2="304.53"/>
+  <line class="datum" x1="551.32" y1="304.53" x2="551.16" y2="306.16"/>
+  <line class="datum" x1="551.16" y1="306.16" x2="550.97" y2="307.73"/>
+  <line class="datum" x1="550.97" y1="307.73" x2="550.73" y2="309.61"/>
+  <line class="datum" x1="550.73" y1="309.61" x2="550.55" y2="312.2"/>
+  <line class="datum" x1="550.55" y1="312.2" x2="550.66" y2="315.06"/>
+  <line class="datum" x1="550.66" y1="315.06" x2="551.1" y2="317.93"/>
+  <line class="datum" x1="551.1" y1="317.93" x2="551.85" y2="320.73"/>
+  <line class="datum" x1="551.85" y1="320.73" x2="552.91" y2="323.45"/>
+  <line class="datum" x1="552.91" y1="323.45" x2="554.25" y2="326.1"/>
+  <line class="datum" x1="554.25" y1="326.1" x2="555.87" y2="328.63"/>
+  <line class="datum" x1="555.87" y1="328.63" x2="557.72" y2="331.03"/>
+  <line class="datum" x1="557.72" y1="331.03" x2="559.82" y2="333.31"/>
+  <line class="datum" x1="559.82" y1="333.31" x2="562.16" y2="335.47"/>
+  <line class="datum" x1="562.16" y1="335.47" x2="564.74" y2="337.48"/>
+  <line class="datum" x1="564.74" y1="337.48" x2="567.49" y2="339.35"/>
+  <line class="datum" x1="567.49" y1="339.35" x2="570.47" y2="341.07"/>
+  <line class="datum" x1="570.47" y1="341.07" x2="573.65" y2="342.64"/>
+  <line class="datum" x1="573.65" y1="342.64" x2="577.01" y2="344.05"/>
+  <line class="datum" x1="577.01" y1="344.05" x2="580.58" y2="345.29"/>
+  <line class="datum" x1="580.58" y1="345.29" x2="584.31" y2="346.36"/>
+  <line class="datum" x1="584.31" y1="346.36" x2="588.21" y2="347.24"/>
+  <line class="datum" x1="588.21" y1="347.24" x2="592.3" y2="347.96"/>
+  <line class="datum" x1="592.3" y1="347.96" x2="596.55" y2="348.47"/>
+  <line class="datum" x1="596.55" y1="348.47" x2="600.93" y2="348.78"/>
+  <line class="datum" x1="600.93" y1="348.78" x2="605.49" y2="348.9"/>
+  <line class="datum" x1="605.49" y1="348.9" x2="610.19" y2="348.79"/>
+  <line class="datum" x1="610.19" y1="348.79" x2="613.54" y2="348.45"/>
+  <line class="datum" x1="613.54" y1="348.45" x2="612.18" y2="348.41"/>
+  <line class="datum" x1="612.18" y1="348.41" x2="613.88" y2="349.39"/>
+  <line class="datum" x1="613.88" y1="349.39" x2="615.79" y2="350.58"/>
+  <line class="datum" x1="615.79" y1="350.58" x2="617.87" y2="351.99"/>
+  <line class="datum" x1="617.87" y1="351.99" x2="620.13" y2="353.65"/>
+  <line class="datum" x1="620.13" y1="353.65" x2="622.58" y2="355.6"/>
+  <line class="datum" x1="622.58" y1="355.6" x2="625.17" y2="357.82"/>
+  <line class="datum" x1="625.17" y1="357.82" x2="627.89" y2="360.33"/>
+  <line class="datum" x1="627.89" y1="360.33" x2="630.72" y2="363.15"/>
+  <line class="datum" x1="630.72" y1="363.15" x2="633.66" y2="366.29"/>
+  <line class="datum" x1="633.66" y1="366.29" x2="636.63" y2="369.74"/>
+  <line class="datum" x1="636.63" y1="369.74" x2="639.68" y2="373.56"/>
+  <line class="datum" x1="639.68" y1="373.56" x2="642.76" y2="377.7"/>
+  <line class="datum" x1="642.76" y1="377.7" x2="645.84" y2="382.21"/>
+  <line class="datum" x1="645.84" y1="382.21" x2="648.91" y2="387.06"/>
+  <line class="datum" x1="648.91" y1="387.06" x2="651.94" y2="392.29"/>
+  <line class="datum" x1="651.94" y1="392.29" x2="654.91" y2="397.88"/>
+  <line class="datum" x1="654.91" y1="397.88" x2="657.81" y2="403.85"/>
+  <line class="datum" x1="657.81" y1="403.85" x2="660.58" y2="410.18"/>
+  <line class="datum" x1="660.58" y1="410.18" x2="663.23" y2="416.89"/>
+  <line class="datum" x1="663.23" y1="416.89" x2="665.72" y2="423.97"/>
+  <line class="datum" x1="665.72" y1="423.97" x2="668.03" y2="431.41"/>
+  <line class="datum" x1="668.03" y1="431.41" x2="670.14" y2="439.22"/>
+  <line class="datum" x1="670.14" y1="439.22" x2="671.85" y2="445.96"/>
+  <line class="datum" x1="671.85" y1="445.96" x2="671.85" y2="512.25"/>
   <line class="centre-line" x1="458.88" y1="290" x2="740" y2="290"/>
   <line class="datum" x1="488.88" y1="37.75" x2="488.88" y2="542.25"/>
-  <text class="datum-label" x="482.88" y="556.25" text-anchor="end">sawn end</text>
+  <text class="label" x="482.88" y="556.25" text-anchor="end">sawn end</text>
   <circle class="leader-dot" cx="560" cy="290" r="3"/>
   <text class="label" x="360" y="330">P1, the form's tip centre</text>
   <line class="leader" x1="360" y1="318" x2="560" y2="290"/>
@@ -15,13 +136,17 @@
   <path class="cutter" d="M573.46 79.91L589.46 233.91L623.46 219.91L607.46 65.91Z"/>
   <line class="arrow" x1="533.46" y1="199.91" x2="563.46" y2="229.91"/>
   <text class="label" x="40" y="60">needle file (schematic), its face tilted 3° on the flanks, 10° at the tip;</text>
-  <text class="label" x="40" y="76">file the waste (red) until the scribed line just vanishes</text>
+  <text class="label" x="40" y="76">file the waste (hatched) until the scribed line just vanishes</text>
   <line class="leader" x1="40" y1="80" x2="583.46" y2="139.91"/>
   <circle class="leader-dot" cx="583.46" cy="139.91" r="2"/>
-  <text class="label" x="380" y="520">scribed line, .002 outside the form</text>
-  <line class="leader" x1="380" y1="508" x2="605.49" y2="348.9"/>
+  <text class="label" x="400" y="470">scribed line, .002 outside the form</text>
+  <line class="leader" x1="400" y1="458" x2="605.49" y2="348.9"/>
   <circle class="leader-dot" cx="605.49" cy="348.9" r="2"/>
-  <text class="label" x="440" y="110">shoulders, .0337 back from P1</text>
-  <line class="leader" x1="440" y1="98" x2="679.8" y2="101"/>
+  <text class="label" x="330" y="160">shoulders, .0337 back from P1, .0876 apart</text>
+  <line class="leader" x1="330" y1="148" x2="679.8" y2="101"/>
   <circle class="leader-dot" cx="679.8" cy="101" r="2"/>
+  <text class="label" x="40" y="534">Sheet 2 gives the form at the gear's OD, (.0768) wide and (.0323) back from P1;</text>
+  <text class="label" x="40" y="550">its flanks run on past the OD to the shoulders.</text>
+  <line class="arrow" x1="690" y1="506" x2="740" y2="506"/>
+  <text class="label" x="686" y="510" text-anchor="end">soft jaws 1 in back from the tip end, off the picture</text>
 </svg>

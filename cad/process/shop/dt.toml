@@ -23,7 +23,7 @@ diameter_mm = 9.5504
 # side of the joint on its Ø.43 ID. The owned pliers (inventory tools.pliers)
 # are of no recorded type, so the pair is to buy.
 [tools.pliers-chain-nose-smooth]
-description = "Chain-nose pliers, smooth (unserrated) jaws, fine tips, about 5 in long: two pairs, one for each side of the joint"
+description = "Chain-nose pliers, smooth (unserrated) jaws, fine tips, about 5 in long"
 short = "chain-nose pliers"
 
 # --- Placeholder process plans' tools (quotes-2026-11-17-rev3.xlsx) ----------
