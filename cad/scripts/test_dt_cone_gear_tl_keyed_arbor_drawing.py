@@ -98,10 +98,15 @@ def test_the_note_names_every_mate_by_its_drawing_number() -> None:
         ), blank.tag
         assert blank.number in (row[0] for row in kit.SETUP_TABLE_ROWS), blank.tag
     assert (
-        f"KEY {spec.KEY_NUMBER} SLIDES IN, BONDED WITH {spec.KEY_BOND}, CLEARANCE .000-.004."
+        f"KEYSEAT: CUT TO KEY {spec.KEY_NUMBER}, CLEARANCE .0000-.0005, BONDED WITH "
+        f"{spec.KEY_BOND}."
     ) in note
     assert f"COAT ITEM 5 WITH {spec.KEY_BOND}." in kit.ASSEMBLY_STEPS
-    assert len(spec.SHEET_NOTES.splitlines()) <= 4
+    # Rule 7's four lines a note; note 2 ties the witness flat to the keyseat.
+    first, second = spec.SHEET_NOTES.split(f"\n{spec.FLAT_NOTE_NUMBER}. ")
+    assert len(first.splitlines()) <= 4
+    assert second == "FLAT: IN THE KEYSEAT'S SETUP."
+    assert spec.CALLOUTS_BELOW["WitnessFlatAcross"] == spec.FLAT_NOTE_FLAG
     assert max(map(len, spec.SHEET_NOTES.splitlines())) <= 72
     # The pilot only carries the loose collars: a clearance size at the title
     # block's .XXX band, never a fit name.
@@ -218,6 +223,25 @@ def test_the_key_carries_the_clock_and_lies_under_every_blank() -> None:
     assert spec.KEYSEAT_FLOOR_MIN > (spec.PILOT_DIA + XXX) / 2.0
     assert spec.KEYSEAT_WIDTH == cone_land_key.KEYSEAT_WIDTH_MM
     assert spec.KEYSEAT_S == cone_land_key.KEYSEAT_S_MM
+
+
+def test_the_witness_flat_is_wider_than_its_sweep_and_clear_of_jaws_and_neck() -> None:
+    """Owner ruling A2 (2026-11-30): .05 deep on the Ø.61 from 1.29 to the
+    neck's step; at every printed limit it stays wider than the kit's .25
+    sweep, above the neck it runs out at, and past the 3-jaw's face; the
+    keyseat cut to the key stays inside its analysis band."""
+    assert spec.WITNESS_FLAT_DEPTH == pytest.approx(0.05 * INCH)
+    assert spec.WITNESS_FLAT_ACROSS == pytest.approx(0.56 * INCH)
+    assert spec.WITNESS_FLAT_START_Z == pytest.approx(1.29 * INCH)
+    assert spec.WITNESS_FLAT_START_Z + spec.WITNESS_FLAT_LENGTH == pytest.approx(
+        spec.GRIP_LENGTH
+    )
+    assert spec.WITNESS_FLAT_WIDTH_MIN > spec.WITNESS_FLAT_SWEEP + 0.02 * INCH
+    assert spec.WITNESS_FLAT_X > spec.STANDOFF_DIA / 2.0
+    jaw_face_max = spec.SHOULDER_Z + XX - spec.CHUCK_STANDOFF_SET
+    assert spec.WITNESS_FLAT_START_Z - XX > jaw_face_max
+    assert spec.DRAWING_PRECISION_BY_NAME["WitnessFlatAcross"] == 3
+    assert spec.KEY_CLEARANCE_MM == pytest.approx((0.0, 0.0005 * INCH))
 
 
 def test_the_stations_and_volume_close_on_the_sections() -> None:

@@ -121,6 +121,10 @@ DIA_TEXT: dict[str, tuple[float, float, float]] = {
 # review of farm 20261129T171344244Z), just over the grip's top.
 KEYSEAT_END_SET_RUN = 0.0075
 KEYSEAT_END_SET_RISE = 0.006
+# The witness flat's length: its text over the flat at the same low rise,
+# under the standoff's Ø text and clear of the keyseat end's set by the
+# shoulder.
+FLAT_LENGTH_RISE = 0.006
 # Below the arbor: every length a baseline from the grip's end face, the
 # shortest nearest, each text at its span's middle (a longer span's
 # extension line ends above a nearer tier, so none strikes a text).
@@ -148,6 +152,9 @@ END_S_TEXT = 0.026
 END_WIDTH_RUN = 0.015
 END_WIDTH_RISE = 0.012
 END_WIDTH_TEXT = 0.027
+# The witness flat's across (.560 over SEE NOTE 2): above the end view, its
+# stacked callout clear of the grip's outline.
+END_ACROSS_RISE = 0.014
 # The keyseat's floor corners (2X R.004 MAX): below the width's text, right
 # of the end view's outer circle and left of the tail centre's line.
 END_CORNER_RUN = 0.026
@@ -185,6 +192,7 @@ def _side_keep(adapter: Any, side: Any) -> dict[str, tuple[float, float]]:
         "head": (0.0, 0.0, 0.0),
         "tail": (0.0, 0.0, spec.ARBOR_END_Z),
         "keyend": (0.0, 0.0, spec.KEY_END_Z),
+        "flat": (0.0, 0.0, (spec.WITNESS_FLAT_START_Z + spec.GRIP_LENGTH) / 2.0),
         "shoulder": (0.0, 0.0, spec.SHOULDER_Z),
     }
     sheet = _sheet_points(adapter, side, points, "keyed arbor side stations")
@@ -205,14 +213,16 @@ def _side_keep(adapter: Any, side: Any) -> dict[str, tuple[float, float]]:
         sheet["shoulder"][0] + outward * KEYSEAT_END_SET_RUN,
         top_y + KEYSEAT_END_SET_RISE,
     )
+    keep["WitnessFlatLength"] = (sheet["flat"][0], top_y + FLAT_LENGTH_RISE)
     if set(keep) & set(DETAIL_NAMES):
         raise AssertionError("a detail-A dimension is laid out in the side view")
     return keep
 
 
 def _end_keep(adapter: Any, end: Any) -> dict[str, tuple[float, float]]:
-    """The keyseat's S under the end view, its width toward the side view and
-    its floor corners' radius under the width."""
+    """The keyseat's S under the end view, its width toward the side view,
+    its floor corners' radius under the width, the witness flat's across
+    above the view."""
     radius = spec.SEAT_DIA / 2.0
     z = spec.SEAT_END_Z
     sheet = _sheet_points(
@@ -224,6 +234,9 @@ def _end_keep(adapter: Any, end: Any) -> dict[str, tuple[float, float]]:
             "floor": (spec.KEYSEAT_FLOOR_OFFSET, 0.0, z),
             "centre": (0.0, 0.0, z),
             "bottom": (0.0, -spec.GRIP_DIA / 2.0, z),
+            "top": (0.0, spec.GRIP_DIA / 2.0, z),
+            "flat": (spec.WITNESS_FLAT_X, 0.0, z),
+            "grip_far": (-spec.GRIP_DIA / 2.0, 0.0, z),
         },
         "end view keyseat",
     )
@@ -244,6 +257,10 @@ def _end_keep(adapter: Any, end: Any) -> dict[str, tuple[float, float]]:
         "KeyseatCornerR": (
             sheet["keyseat"][0] + END_CORNER_RUN,
             sheet["centre"][1] - END_CORNER_DROP,
+        ),
+        "WitnessFlatAcross": (
+            (sheet["flat"][0] + sheet["grip_far"][0]) / 2.0,
+            sheet["top"][1] + END_ACROSS_RISE,
         ),
     }
 

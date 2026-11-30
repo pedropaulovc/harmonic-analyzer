@@ -150,21 +150,21 @@ def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None
         "CHECK: EACH READS .0005 TOTAL OR LESS",
         f"IF STEP {spec.RUNOUT_CHECK_STEP} FAILS, SHIM THE JAW",
         f"FOR AN {spec.SHOWN_BLANK.number} BLANK, GO TO STEP {spec.LOCK_STEP}",
-        f"UNTIL ITEM {k} POINTS AWAY FROM THE CUTTER, ROUGHLY LEVEL",
-        f"ZERO A TEST INDICATOR, HELD IN THE MILL SPINDLE, ON ITEM {k}'S UPPER SIDE FACE",
-        "NOTE THE Z DRO READING",
-        "TURN THE DIVIDING HEAD 180°.",
-        f"CARRY THE INDICATOR OVER ITEM {a}",
+        f"UNTIL ITEM {a}'S FLAT FACES THE CUTTER, ROUGHLY UPRIGHT",
+        "ZERO A TEST INDICATOR, HELD IN THE MILL SPINDLE, ON THE FLAT .125 ABOVE ITS "
+        "MIDDLE",
+        "MOVE THE INDICATOR .250 DOWN THE FLAT BY Z ONLY",
         f"CHECK: THE INDICATOR READS ZERO WITHIN "
-        f"{arbor.inch_text(spec.KEY_SIDE_READING, 3)}",
+        f"{arbor.inch_text(spec.FLAT_SWEEP_READING, 4)}",
         f"IF STEP {spec.CHECK_STEP} FAILS",
-        f"IF ITEM {k} POINTS AWAY FROM THE CUTTER, TURN THE DIVIDING HEAD 180°",
         "LOCK THE DIVIDING HEAD'S SPINDLE",
         "SLIDE THE BLANK ONTO",
         "COLLAR (SETUP TABLE)",
         f"TIGHTEN ITEM {n} AGAINST THE COLLAR TO {spec.NUT_TORQUE_IN_LB} IN-LB, DRY",
         "RUN THE TAILSTOCK CENTRE INTO ITEM",
         "CHECK: THE BLANK DOES NOT TURN OR SLIDE BY HAND",
+        f"CHECK: STEPS {spec.ZERO_STEP} AND {spec.ZERO_STEP + 1} REPEATED",
+        f"IF STEP {spec.RECHECK_STEP} FAILS, LOOSEN ITEM {n}",
         "UNLOCK THE DIVIDING HEAD'S SPINDLE",
         "FIRST INDEX (SETUP TABLE)",
     ]
@@ -178,14 +178,14 @@ def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None
     assert not re.search(r"(?<!DIVIDING )HEAD\b", spec.ASSEMBLY_STEPS.replace("\n", " "))
     assert " THE SPINDLE" not in " ".join(spec.ASSEMBLY_STEPS.split())
     assert len(steps) == spec.INDEX_STEP
-    # The step numbers the steps cite are the zeroing, the DRO and the check.
+    # The step numbers the steps cite are the zeroing and the two checks.
     assert "ZERO A TEST INDICATOR" in flat[spec.ZERO_STEP - 1]
-    assert flat[spec.DRO_STEP - 1] == f"{spec.DRO_STEP}. NOTE THE Z DRO READING."
-    assert (
-        f"BACK AT THE STEP {spec.DRO_STEP} Z DRO READING" in flat[spec.CHECK_STEP - 2]
-    )
     assert flat[spec.CHECK_STEP - 1].startswith(f"{spec.CHECK_STEP}. CHECK:")
     assert flat[spec.CHECK_STEP].endswith(f"REPEAT FROM STEP {spec.ZERO_STEP}.")
+    assert f"{spec.RECHECK_STEP}. FOR AN {spec.CONE_NUMBER} BLANK, CHECK:" in (
+        flat[spec.RECHECK_STEP - 1]
+    )
+    assert flat[spec.RECHECK_STEP].endswith(f"REPEAT FROM STEP {spec.ZERO_STEP}.")
     # The 64T (not clocked) skips the key's level to the spindle lock; the
     # runout's remedy repeats its own reading.
     assert (
@@ -211,120 +211,131 @@ def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None
     assert tail > next(i for i, s in enumerate(flat) if f"TIGHTEN ITEM {n}" in s)
 
 
-def _upper_face_height(key_deg: float, station: float) -> float:
-    """Height over the head's axis of the key's upper side face at horizontal
-    ``station`` (toward the operator +), the key pointing ``key_deg`` about
-    the axis (0 at the operator, 90 up): the face lies half the key's width
-    off its centre plane, which holds the axis."""
-    phi = math.radians(key_deg)
-    normal = (-math.sin(phi), math.cos(phi))
-    if normal[1] < 0.0:
-        normal = (-normal[0], -normal[1])
-    return (key.SIZE / 2.0 - station * normal[0]) / normal[1]
+def _flat_at(flat_deg: float, height: float) -> float:
+    """Where item 1's witness flat stands toward the operator at ``height``
+    over the head's axis, its normal turned ``flat_deg`` up from the
+    operator (0: facing the cutter, upright)."""
+    phi = math.radians(flat_deg)
+    return (arbor.WITNESS_FLAT_X - height * math.sin(phi)) / math.cos(phi)
 
 
-def _turn_until(height: float, key_deg: float, station: float) -> float:
-    """Where the head stands once the upper side face at ``station`` reads
-    ``height`` (bisection within 10° of ``key_deg``)."""
-    low, high = key_deg - 10.0, key_deg + 10.0
-    rising = _upper_face_height(high, station) > _upper_face_height(low, station)
+def _turn_until(position: float, flat_deg: float, height: float) -> float:
+    """Where the head stands once the flat at ``height`` reads ``position``
+    (bisection within 10° of ``flat_deg``)."""
+    low, high = flat_deg - 10.0, flat_deg + 10.0
+    rising = _flat_at(high, height) > _flat_at(low, height)
     for _ in range(80):
         mid = (low + high) / 2.0
-        if (_upper_face_height(mid, station) < height) == rising:
+        if (_flat_at(mid, height) < position) == rising:
             low = mid
         else:
             high = mid
     return (low + high) / 2.0
 
 
-def _run_clock_steps(start_error_deg: float) -> float:
-    """Act out the printed steps on item 5's two side faces, the head first
-    turned ``start_error_deg`` off the pointing its step names, and return
-    where item 5 points when the index step starts (degrees)."""
-    k, a = spec.BOM_ITEMS[spec.KEY], spec.BOM_ITEMS[spec.ARBOR]
+def _run_clock_steps(start_error_deg: float) -> tuple[float, int]:
+    """Act out the printed steps on item 1's witness flat, the head first
+    turned ``start_error_deg`` off upright, and return where the flat (and
+    the key in the keyseat it is square to) points when the index step
+    starts (degrees) and how many sweeps it took."""
+    a = spec.BOM_ITEMS[spec.ARBOR]
     steps = [_flat(step).split(". ", 1)[1] for step in _steps()]
-    lever = spec.KEY_SIDE_LEVER_MIN
-    key_deg = zero = station = noted = reading = math.nan
+    above = spec.FLAT_SWEEP_SPAN / 2.0
+    flat_deg = zero = height = reading = math.nan
     passed = locked = False
+    sweeps = 0
     index = 0
     for _ in range(200):
         step = steps[index]
         index += 1
-        rough = re.fullmatch(
-            rf"TURN THE DIVIDING HEAD UNTIL ITEM {k} POINTS (.+), ROUGHLY LEVEL\.", step
-        )
-        if rough:
-            key_deg = spec.POINTING_DEG[rough[1]] + start_error_deg
+        if step == f"TURN THE DIVIDING HEAD UNTIL ITEM {a}'S FLAT FACES THE CUTTER, ROUGHLY UPRIGHT.":
+            flat_deg = start_error_deg
         elif step.startswith("ZERO A TEST INDICATOR"):
-            station = lever * math.cos(math.radians(key_deg))
-            zero = _upper_face_height(key_deg, station)
-        elif step == "NOTE THE Z DRO READING.":
-            noted = station
-        elif step == "TURN THE DIVIDING HEAD 180°.":
-            assert not locked
-            key_deg += 180.0
-        elif step.startswith(f"CARRY THE INDICATOR OVER ITEM {a}"):
-            # Y and Z only, back at the noted height: the mirrored station.
-            station = -noted
-            reading = _upper_face_height(key_deg, station) - zero
+            assert f"ON THE FLAT {arbor.inch_text(above, 3)} ABOVE ITS MIDDLE" in step
+            height = above
+            zero = _flat_at(flat_deg, height)
+        elif step.startswith("MOVE THE INDICATOR"):
+            assert f"{arbor.inch_text(spec.FLAT_SWEEP_SPAN, 3)} DOWN THE FLAT BY Z" in step
+            height -= spec.FLAT_SWEEP_SPAN
+            reading = _flat_at(flat_deg, height) - zero
+            sweeps += 1
         elif step.startswith("CHECK: THE INDICATOR READS ZERO"):
-            passed = abs(reading) <= spec.KEY_SIDE_READING
+            passed = abs(reading) <= spec.FLAT_SWEEP_READING
         elif step.startswith(f"IF STEP {spec.CHECK_STEP} FAILS") and not passed:
-            key_deg = _turn_until(zero + reading / 2.0, key_deg, station)
-            index = spec.ZERO_STEP - 1
-        elif step == f"IF ITEM {k} POINTS AWAY FROM THE CUTTER, TURN THE DIVIDING HEAD 180°.":
             assert not locked
-            away = spec.POINTING_DEG["AWAY FROM THE CUTTER"]
-            if math.cos(math.radians(key_deg - away)) > 0:
-                key_deg += 180.0
+            flat_deg = _turn_until(zero + reading / 2.0, flat_deg, height)
+            index = spec.ZERO_STEP - 1
+        elif step.startswith(f"FOR AN {spec.CONE_NUMBER} BLANK, CHECK: STEPS"):
+            # Item 6 tight: nothing turned, so the repeated sweep reads as before.
+            reading = _flat_at(flat_deg, above - spec.FLAT_SWEEP_SPAN) - _flat_at(
+                flat_deg, above
+            )
+            passed = abs(reading) <= spec.FLAT_SWEEP_READING
+        elif step.startswith(f"IF STEP {spec.RECHECK_STEP} FAILS") and not passed:
+            locked = False
+            index = spec.ZERO_STEP - 1
         elif step == "LOCK THE DIVIDING HEAD'S SPINDLE.":
             locked = True
         elif step == "UNLOCK THE DIVIDING HEAD'S SPINDLE.":
             locked = False
         elif step.startswith("TURN THE DIVIDING HEAD BY THE BLANK'S FIRST INDEX"):
             assert not locked
-            return key_deg
+            return flat_deg, sweeps
         else:
             assert step.startswith("IF STEP") or not step.startswith("TURN THE DIVIDING HEAD")
     raise AssertionError("the clocking steps never reach the index")
 
 
 def test_the_printed_steps_leave_the_key_on_the_cutters_radius() -> None:
-    """Codjiflo P1s on #2664: the key is clocked bare, before the blank
-    covers it, and a key whose side faces read level points along the
-    cutter's radius or opposite it, never a quarter turn off. Acting out the
-    printed steps on the key's side faces, from the head first set off level
-    by hand either way, leaves item 5 pointing at the cutter (the machine
-    arrangement machining-dfm.md states: the cutter on the vertical spindle,
-    cutting on the operator's side of the blank) within the clock its
-    reading band holds, inside the arbor's setting allowance, and the head
+    """Codjiflo P1s on #2664 and owner ruling A2 (2026-11-30): the key is
+    clocked bare, before the blank covers it, on item 1's witness flat, milled
+    square to the keyseat in the keyseat's setup. Acting out the printed
+    steps on the flat, from the head first set off upright by hand either
+    way, leaves the flat (and so the key) facing the cutter within the clock
+    its reading holds, inside the arbor's setting allowance, and the head
     does not turn while the blank goes on."""
-    assert spec.POINTING_DEG["AT THE CUTTER"] == spec.CUTTER_SIDE_DEG
-    assert spec.POINTING_DEG["AWAY FROM THE CUTTER"] == spec.CUTTER_SIDE_DEG + 180.0
     for start_error in (-3.0, -0.4, 0.0, 0.4, 3.0):
-        pointing = _run_clock_steps(start_error)
-        off = math.remainder(pointing - spec.CUTTER_SIDE_DEG, 360.0)
-        assert abs(off) <= spec.KEY_CLOCK_FROM_READING_DEG * 1.01, start_error
-        assert abs(off) < arbor.KEY_SETTING_ALLOWANCE_DEG / 2.0
-    # The key is bare while it is touched: the blank goes on after the clock,
-    # and covers it from then on.
+        pointing, sweeps = _run_clock_steps(start_error)
+        assert abs(pointing) <= spec.KEY_CLOCK_FROM_FLAT_DEG * 1.01, start_error
+        assert abs(pointing) < arbor.KEY_SETTING_ALLOWANCE_DEG / 2.0
+        assert sweeps <= 4, start_error
+    # The key is bare while the flat is set: the blank goes on after the
+    # clock, and covers it from then on.
     flat = [_flat(step) for step in _steps()]
     blank = next(i for i, s in enumerate(flat) if "SLIDE THE BLANK ONTO" in s)
     assert blank > spec.CHECK_STEP
     assert key.END_Z_MM + key.LENGTH < spec.BLANK_FACE_Z
 
 
-def test_the_side_face_reading_holds_the_keys_clock() -> None:
-    """Turned by a small angle, both side faces move the same way by their
-    radius times it: the two readings part by twice that at the least lever
-    a side face shows (the keyseat's edge), well inside the allowance."""
-    lever = spec.KEY_SIDE_LEVER_MIN
-    assert arbor.SEAT_DIA / 2.0 > lever > arbor.KEYSEAT_FLOOR_MAX
-    half_width = arbor.KEYSEAT_WIDTH / 2.0
-    assert lever <= math.sqrt((arbor.SEAT_DIA / 2.0) ** 2 - half_width**2)
-    turned = math.radians(spec.KEY_CLOCK_FROM_READING_DEG)
-    assert 2.0 * lever * turned == pytest.approx(spec.KEY_SIDE_READING)
+def test_the_flat_reading_holds_the_keys_clock() -> None:
+    """The sweep reads span * tan(lean); the key stands off the flat's clock
+    by at most half its clearance in a keyseat cut to it, at the least bore
+    radius; the two stay inside half the setting allowance, and the flat is
+    wider than the sweep at every printed limit."""
+    lean = math.radians(spec.KEY_CLOCK_FROM_FLAT_DEG)
+    assert spec.FLAT_SWEEP_SPAN * math.tan(lean) == pytest.approx(spec.FLAT_SWEEP_READING)
+    assert spec.FLAT_SWEEP_READING == pytest.approx(0.0003 * spec.INCH)
+    assert spec.KEY_CLOCK_FROM_CENTRING_DEG == pytest.approx(
+        math.degrees(arbor.KEY_CLEARANCE_MM[1] / arbor.BORE_MIN_MM)
+    )
     assert spec.KEY_CLOCK_FROM_READING_DEG < arbor.KEY_SETTING_ALLOWANCE_DEG / 2.0
+    assert arbor.WITNESS_FLAT_WIDTH_MIN > spec.FLAT_SWEEP_SPAN
+
+
+def test_every_cut_cone_gears_keyway_clock_closes_inside_its_angle() -> None:
+    """Owner, 2026-11-30: the whole keyway-to-tooth stack of every keyed cone
+    gear (blank play on the key, key setting, first index, the blank's
+    centre floating in the seat's play, cutter centring) sums inside the
+    title block's angle, with the largest at the largest gear (the seat
+    float's term grows with pitch radius faster than centring's falls)."""
+    stack = spec.CONE_CLOCK_STACK_DEG
+    assert set(stack) == set(cone.KEYED_TEETH)
+    assert max(stack.values()) <= arbor.KEY_CLOCK_TOLERANCE_DEG
+    assert max(stack, key=stack.get) == max(cone.KEYED_TEETH)
+    floor = (
+        arbor.KEY_CLOCK_PLAY_DEG + spec.KEY_CLOCK_FROM_READING_DEG + spec.INDEX_CLOCK_DEG
+    )
+    assert all(value > floor for value in stack.values())
 
 
 def test_the_setup_table_names_every_blank_its_collar_and_index() -> None:
