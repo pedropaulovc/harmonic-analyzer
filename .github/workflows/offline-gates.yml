@@ -26,7 +26,8 @@ jobs:
       HARMONIC_REMOTE_CACHE_MODE: 'off'
       # No collector on the runner: the OTLP exporters' loopback probe finds
       # none and disables them (fail silent); JSONL capture stays in cad/out.
-      PYTHONUTF8: '1'
+      # Name every skipped test and its reason in the log.
+      PYTEST_ADDOPTS: '-rs'
     steps:
       # No submodules: `references` is excluded from builds (.farm-sources.json).
       - uses: actions/checkout@v4
