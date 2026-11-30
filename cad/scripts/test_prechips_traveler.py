@@ -56,7 +56,7 @@ def _uv_stub(
 
     def run(cmd, **kwargs):
         if "--dump-dom" in cmd:
-            result = json.dumps(lines or [["10", 1]])
+            result = json.dumps([["10", 1]] if lines is None else lines)
             return subprocess.CompletedProcess(cmd, 0, f'<pre id="work-lines">{result}</pre>', "")
         calls.append(cmd)
         if cmd[0] != _UV:
