@@ -127,11 +127,11 @@
   <line class="datum" x1="670.14" y1="439.22" x2="671.85" y2="445.96"/>
   <line class="datum" x1="671.85" y1="445.96" x2="671.85" y2="512.25"/>
   <line class="centre-line" x1="458.88" y1="290" x2="740" y2="290"/>
-  <line class="datum" x1="488.88" y1="37.75" x2="488.88" y2="542.25"/>
-  <text class="label" x="482.88" y="556.25" text-anchor="end">sawn end</text>
+  <line class="datum" x1="488.88" y1="67.75" x2="488.88" y2="512.25"/>
+  <text class="label" x="488.88" y="59.75" text-anchor="middle">sawn end</text>
   <circle class="leader-dot" cx="560" cy="290" r="3"/>
-  <text class="label" x="360" y="330">P1, the form's tip centre</text>
-  <line class="leader" x1="360" y1="318" x2="560" y2="290"/>
+  <text class="label" x="40" y="360">P1, the form's tip centre</text>
+  <line class="leader" x1="40" y1="348" x2="560" y2="290"/>
   <circle class="leader-dot" cx="560" cy="290" r="2"/>
   <path class="cutter" d="M573.46 79.91L589.46 233.91L623.46 219.91L607.46 65.91Z"/>
   <line class="arrow" x1="533.46" y1="199.91" x2="563.46" y2="229.91"/>
@@ -139,14 +139,14 @@
   <text class="label" x="40" y="76">file the waste (hatched) until the scribed line just vanishes</text>
   <line class="leader" x1="40" y1="80" x2="583.46" y2="139.91"/>
   <circle class="leader-dot" cx="583.46" cy="139.91" r="2"/>
-  <text class="label" x="400" y="470">scribed line, .002 outside the form</text>
-  <line class="leader" x1="400" y1="458" x2="605.49" y2="348.9"/>
-  <circle class="leader-dot" cx="605.49" cy="348.9" r="2"/>
-  <text class="label" x="330" y="160">shoulders, .0337 back from P1, .0876 apart</text>
-  <line class="leader" x1="330" y1="148" x2="679.8" y2="101"/>
-  <circle class="leader-dot" cx="679.8" cy="101" r="2"/>
-  <text class="label" x="40" y="534">Sheet 2 gives the form at the gear's OD, (.0768) wide and (.0323) back from P1;</text>
+  <text class="label" x="40" y="250">scribed line, .002 outside the form</text>
+  <line class="leader" x1="40" y1="238" x2="613.54" y2="231.55"/>
+  <circle class="leader-dot" cx="613.54" cy="231.55" r="2"/>
+  <text class="label" x="40" y="440">shoulders, .0337 back from P1, .0876 apart</text>
+  <line class="leader" x1="40" y1="444" x2="679.8" y2="479"/>
+  <circle class="leader-dot" cx="679.8" cy="479" r="2"/>
+  <text class="label" x="40" y="534">MHA-DT-37 sheet 2 gives the form at the gear's OD, (.0768) wide and (.0323) back from P1;</text>
   <text class="label" x="40" y="550">its flanks run on past the OD to the shoulders.</text>
-  <line class="arrow" x1="690" y1="506" x2="740" y2="506"/>
-  <text class="label" x="686" y="510" text-anchor="end">soft jaws 1 in back from the tip end, off the picture</text>
+  <line class="arrow" x1="690" y1="536" x2="740" y2="536"/>
+  <text class="label" x="686" y="540" text-anchor="end">soft jaws, 1 in back</text>
 </svg>

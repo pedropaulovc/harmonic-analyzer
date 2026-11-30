@@ -9,7 +9,7 @@
   <line class="arrow" x1="316" y1="60" x2="316" y2="100"/>
   <path class="part-kept" d="M305 127.5L700 127.5L697 130.62L700 133.75L697 136.88L700 140L697 143.12L700 146.25L697 149.38L700 152.5L305 152.5Z"/>
   <text class="label" x="145" y="89.5" text-anchor="middle">soft jaws (schematic)</text>
-  <text class="label" x="420" y="60">the 3 in blank; both sawn ends filed square by eye</text>
-  <line class="leader" x1="420" y1="64" x2="600" y2="127.5"/>
+  <text class="label" x="300" y="60">the 3 in blank; the tip end filed square by eye, burrs off both ends</text>
+  <line class="leader" x1="300" y1="64" x2="600" y2="127.5"/>
   <circle class="leader-dot" cx="600" cy="127.5" r="2"/>
 </svg>

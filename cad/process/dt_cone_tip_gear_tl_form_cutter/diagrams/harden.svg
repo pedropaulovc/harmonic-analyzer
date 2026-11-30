@@ -2,9 +2,9 @@
   <!-- Hand picture, from the side, the near wall not drawn, to scale at 40 px/in: the chamber of soft firebricks (2.5 x 4.5 x 9 in, tools.firebricks-soft-k23): the far wall on edge (9 long, 4.5 high) and the roof across the walls, the back brick at the left, open at the front (right), on the non-combustible surface; the 1/8 O1 blank (3 in, process.blank_x_in) in from the open front, its tip just inside the mouth, held 2 in back in the chain-nose pliers (schematic); the last .15 (cad.flat_hardened_length_max_mm) the hardened zone; the torch's nozzle and flame (schematic) from below; the magnet (schematic) beside the tip. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 4: the tip just inside the chamber's open front, heated until the magnet no longer pulls it (to scale, 40 px/in)</text>
-  <rect class="fixture-support" x="60" y="170" width="100" height="180"/>
-  <rect class="fixture-support" x="160" y="170" width="360" height="180"/>
-  <rect class="fixture-support" x="60" y="70" width="460" height="100"/>
+  <rect class="part-rest" x="60" y="170" width="100" height="180"/>
+  <rect class="part-rest" x="160" y="170" width="360" height="180"/>
+  <rect class="part-rest" x="60" y="70" width="460" height="100"/>
   <line class="datum" x1="30" y1="350" x2="740" y2="350"/>
   <text class="datum-label" x="740" y="366" text-anchor="end">non-combustible surface</text>
   <path class="part-kept" d="M508 251.5L628 251.5L628 256.5L508 256.5Z"/>

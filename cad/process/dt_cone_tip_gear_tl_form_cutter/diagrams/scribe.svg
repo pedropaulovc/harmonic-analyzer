@@ -139,5 +139,5 @@
   <text class="label" x="360" y="300">P1, the form's tip centre</text>
   <line class="leader" x1="360" y1="288" x2="560" y2="260"/>
   <circle class="leader-dot" cx="560" cy="260" r="2"/>
-  <text class="label" x="482.88" y="506.25" text-anchor="end">sawn end</text>
+  <text class="label" x="488.88" y="500.25" text-anchor="middle">sawn end</text>
 </svg>

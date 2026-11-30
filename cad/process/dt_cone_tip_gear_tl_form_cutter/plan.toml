@@ -33,7 +33,7 @@ title = "Cone Tip Gear Fly Cutter Bit"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "AISI O1 drill rod, 1/8 in, annealed as supplied (drawing: {{cad.material_spec}})"
-stock = "Qty {{process.quantity:g}}. 1/8 in O1 drill rod: one blank {{process.blank_x_in:g}} in long."
+stock = "Qty {{process.quantity:g}}. 1/8 in O1 drill rod: one blank {{process.blank_x_in:g}} in long. The soft trial cut: 1/4 in C360 rod, about 1 in per trial blank."
 shop = "../shop"
 stock_refs = ["drill-rod-1-8"]
 material_key = "lathe-o1-drill-rod"
@@ -44,8 +44,9 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Tip end", "TIP END: the blank's sawn end the form is made on (Setups 2-4); P1, the form's tip centre, is .02 in back from it until Setup 3 files that stock away. FACE: the milled flat, the cutting face."],
-  ["The form", "The face form is MHA-DT-37 sheet 2's tooth space (the bit's note 1). Print sheet 2 at 20:1 for Setup 3; the scribed line is its outline on the face, .002 in outside it."],
+  ["Tip end", "TIP END: the blank's sawn end the form is made on (Setups 2-4); P1, the form's tip centre, is .02 in back from it until Setup 3 files that stock away."],
+  ["Face", "FACE: the milled flat, the cutting face."],
+  ["The form", "The face form is MHA-DT-37 sheet 2's tooth space (the bit's note 1). Print MHA-DT-37 sheet 2 at 20:1 for Setup 3; the scribed line is its outline on the face, .002 in outside it."],
 ]
 
 [cad]
@@ -131,11 +132,10 @@ cut_off_in = 0.47
 # the temper colour is run from about .3 in back.
 temper_heat_in = 0.3
 # The as-quenched file test: hard at the flank wall, soft on the round
-# .20 back (the hard limit .15 plus .05 of transition). The set screw bears
+# just behind the drawing's .15 hard limit, marked with the calipers. The set screw bears
 # on the shank at the bar's axis: P1 is the assembly's .100 stick-out
 # (dt_cone_tip_gear_tl_cutter_spec.STICK_OUT, .080-.120) plus the bar's
 # .1875 radius in front of it, about .29 back.
-file_bite_in = 0.20
 screw_station_in = 0.29
 # The soft trial cut's floor: MHA-DT-37's floor Ø.0840-.0867 at its
 # largest (dt_cone_tip_gear_spec.FLOOR_LIMITS_MM), the shallowest legal
@@ -335,17 +335,23 @@ speed_kind = "other"
 tool = "needle-files"
 drilling = "none"
 sizing = "other"
-instruction = "File each flank and the tip down to the line, the wall leaning in {{cad.flat_side_clearance_deg:g}}° on the flanks and back {{cad.flat_front_clearance_deg:g}}° at the tip under the face (the digital angle gauge stuck on the file's side reads the tilt). Stop when the line just vanishes: under the loupe, straight down, no wall shows outside the edge and the edge matches the 20:1 print of sheet 2, the flanks running on to the shoulders."
-inspection = "Form: sheet 2's tooth space, to the line; clearances {{cad.flat_front_clearance_deg:g}}° front and {{cad.flat_side_clearance_deg:g}}° side (the file's tilt, not gauged on the bit). Accepted by the trial cut."
+instruction = "File each flank and the tip down to the line, the wall leaning in {{cad.flat_side_clearance_deg:g}}° on the flanks and back {{cad.flat_front_clearance_deg:g}}° at the tip under the face (the digital angle gauge stuck on the file's side reads the tilt). Stop when the line just vanishes: under the loupe, straight down, no wall shows outside the edge and the edge matches the 20:1 print of MHA-DT-37 sheet 2, the flanks running on to the shoulders."
+inspection = "Form: MHA-DT-37 sheet 2's tooth space, to the line; clearances {{cad.flat_front_clearance_deg:g}}° front and {{cad.flat_side_clearance_deg:g}}° side (the file's tilt, not gauged on the bit). Accepted by the trial cut."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Trial, soft: fit the bit in MHA-DT-37-TL-02 by the MHA-DT-37-TL-00 fitting sheet. Turn a trial blank of the 1/4 C360 rod to the MHA-DT-37 OD .1696 and cut two opposite spaces in it as the MHA-DT-37 traveler cuts its gear, to its floor Ø{{process.trial_floor_in:.4dot}} (the floor's largest). Over two Ø.047 pins: harden (Setup 4)."
+instruction = "Trial, soft: fit the blank's tip in MHA-DT-37-TL-02 by the MHA-DT-37-TL-00 fitting sheet."
+
+[[setups.operations]]
+instruction = "On the lathe, as the MHA-DT-37 traveler turns its gear blank: turn a trial blank of the 1/4 C360 rod to the MHA-DT-37 OD .1696."
+
+[[setups.operations]]
+instruction = "On the mill, as the MHA-DT-37 traveler cuts its gear: cut two opposite spaces in the trial blank with this bit, to its floor Ø{{process.trial_floor_in:.4dot}} (the floor's largest). Over two Ø.047 pins: harden (Setup 4)."
 inspection = "Trial over pins .2023–.2048 (MHA-DT-37 gear data); no rub marks behind the edge on a marker-inked flank."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Over .2048 at Ø{{process.trial_floor_in:.4dot}}: the form is narrow; saw a new blank (Setup 1). Under .2023: file the form's flanks a little narrower to the print, then Op 110 again on a new trial blank. Rub marks: file that wall's lean deeper, then Op 110 again."
+instruction = "Over .2048 at Ø{{process.trial_floor_in:.4dot}}: the form is narrow; saw a new blank (Setup 1). Under .2023: file the form's flanks a little narrower to the print, then Op 120 again on a new trial blank. Rub marks: file that wall's lean deeper, then Op 120 again."
 
 [[setups]]
 machine_kind = "other"
@@ -367,12 +373,12 @@ sizing = "other"
 instruction = "Brush anti-scale paste on the last .25 of the tip. Hold the tip in the chamber's mouth; play the flame on only the last {{cad.flat_hardened_length_max_mm:in.2dot}}, from below and the shank side, never on the edge, until the magnet no longer pulls the tip, then about 10 s more to soak."
 
 [[setups.operations]]
-instruction = "Plunge the tip straight down into the quench oil at once, point first, and stir it in small circles until it is cool. Wipe it clean. As quenched, a file run lightly along a flank's wall, below the face and away from the edge, skates; on the round {{process.file_bite_in:.2dot}} in back from the tip it bites (the set screw bears about {{process.screw_station_in:.2dot}} back)."
+instruction = "Plunge the tip straight down into the quench oil at once, point first, and stir it in small circles until it is cool. Wipe it clean. As quenched, a file run lightly along a flank's wall, below the face and away from the edge, skates; mark {{cad.flat_hardened_length_max_mm:in.2dot}} back from the tip with the calipers: on the round just behind the mark it bites (the set screw bears about {{process.screw_station_in:.2dot}} back)."
 inspection = "As quenched: tip file-hard over at most {{cad.flat_hardened_length_max_mm:in.2dot}} in; the shank soft where the set screw bears ({{cad.finish}})."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "The file skates on the flank wall but also {{process.file_bite_in:.2dot}} back: the hard zone is too long. Heat the last .4 to red in the mouth, close the mouth with a brick and let it cool there (annealed), then harden again from Op 130 with the flame on a shorter zone. The file bites the flank: harden again from Op 130."
+instruction = "The file skates behind the {{cad.flat_hardened_length_max_mm:in.2dot}} mark: the hard zone is too long. Heat the last .4 to red in the mouth, close the mouth with a brick and let it cool there (annealed), then harden again from Op 150 with the flame on a shorter zone. The file bites the flank: harden again from Op 150."
 
 [[setups.operations]]
 instruction = "Temper at once, as soon as the blank is cool enough to hold: rub the face bright on the hone, lay the blank on a baking tray in a kitchen oven at 400 °F for 2 hours, then let it cool in air. The face comes out light straw; the file still skates on the flank wall."
@@ -385,7 +391,7 @@ sizing = "other"
 instruction = "Without an oven, temper by colour: rub the face bright on the hone, then heat the shank gently about {{process.temper_heat_in:.2dot}} in back from the tip, watching the face: when light straw reaches the tip, quench at once."
 
 [[setups.operations]]
-instruction = "Past straw at the tip (brown or blue), or a file that bites the flank wall after tempering: harden again from Op 130."
+instruction = "Past straw at the tip (brown or blue), or a file that bites the flank wall after tempering: harden again from Op 150."
 
 [[setups]]
 machine_kind = "other"

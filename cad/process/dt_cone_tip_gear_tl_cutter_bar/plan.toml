@@ -425,12 +425,12 @@ machine_kind = "other"
 title = "Bench: clear the cross hole, check, oil"
 uses = ["soft-jaws"]
 machine = "Bench"
-holding = "Bench vise with aluminium soft jaws on the bar's last .5 in at the collet end, the cross hole upright."
+holding = "Bench vise with aluminium soft jaws, the bar in their horizontal V-groove, the cutting end .50 in past the jaws' ends, the cross hole upright and clear of them."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/inspect.svg", alt = "To scale: the finished bar, Ø.375 x {{cad.bar_length_in:.2f}}, its collet end in the soft jaws, the cross hole upright; the #30 drill in the T-handle wrench turned through the cross hole {{cad.cross_hole_station_in:.2dot}} from the cutting end; the #4-40 tapped hole from the cutting end into it (hidden)." }
+diagram = { file = "diagrams/inspect.svg", alt = "To scale: the finished bar, Ø.375 x {{cad.bar_length_in:.2f}}, held in the soft jaws' V-groove, the cutting end .50 past them, the cross hole upright; the #30 drill in the T-handle wrench turned through the cross hole {{cad.cross_hole_station_in:.2dot}} from the cutting end; the #4-40 tapped hole from the cutting end into it (hidden)." }
 
 [[setups.operations]]
 speed_kind = "other"
@@ -456,7 +456,7 @@ sizing = "other"
 instruction = "Deburr the tapped hole's mouth in the cutting end with the deburring set's countersink, a few turns by hand: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, the face itself untouched."
 
 [[setups.operations]]
-instruction = "Push the 6 in 1/8 O1 vise rod kept with the mill vise (the bit's own stock) through the cross hole by hand. Mike it; with it in the hole, read with the calipers from the cutting end to the rod's far side. The station is the reading less half the miked rod; write both."
+instruction = "Push the 6 in 1/8 O1 vise rod kept with the mill vise (the same 1/8 O1 stock as MHA-DT-37-TL-01) through the cross hole by hand. Mike it; with it in the hole, read with the calipers from the cutting end to the rod's far side. The station is the reading less half the miked rod; write both."
 inspection = "The 1/8 rod passes through by hand; station {{cad.cross_hole_station_min_in:.2dot}}–{{cad.cross_hole_station_max_in:.2dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.cross_hole_station_band_mm}}" }]
 
