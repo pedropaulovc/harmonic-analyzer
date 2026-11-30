@@ -9,8 +9,8 @@ on the tail is drilled at assembly (MHA-PD-00), not here.
 Layout:
 * ``NutProfile``: one Top-plane half-section ((u, v) = model (X, -Z))
   revolved about the axis: rear face on the Front Plane (z = 0), the O.D.,
-  the front bevel as a cone (its axial leg and its angle to the axis), the
-  front face at z = LENGTH.
+  the front bevel as a cone (its axial leg and its angle to the O.D. line,
+  which runs parallel to the axis), the front face at z = LENGTH.
 * ``ThreadBore``: native Hole Wizard #4-40 UNC-2B tapped through from the
   rear face.
 * ``SpannerDrills``: native Hole Wizard Ø1/16 blind holes on local ±X in the
@@ -32,6 +32,8 @@ from __future__ import annotations
 
 import math
 import sys
+
+import _telemetry
 
 from _appearance import apply_material
 from _bore_axis import name_bore_axis
@@ -77,7 +79,6 @@ from pd_transgear_front_nut_spec import (
     BEVEL_RADIAL,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
-    FACE_DIA,
     ISOMETRIC_VIEW_NOTE,
     LENGTH,
     OD,
@@ -108,12 +109,18 @@ _SAVED_DRAWING_PROPERTIES = (
 REFERENCE_SKETCHES = ("SpannerHoles", "SetScrewTap")
 
 OD_R = OD / 2.0
-FACE_R = FACE_DIA / 2.0
 TAP_R = TAP_DRILL_DIA / 2.0
 SPANNER_R = SPANNER_CIRCLE_DIA / 2.0
 _BEVEL_FOOT_V = -(LENGTH - BEVEL_AXIAL)
 _FRONT_V = -LENGTH
 _STATION_V = -SET_SCREW_STATION
+# The front face's edge, drawn from the bevel's own legs so the profile
+# stands at the spec's angle exactly when its angle is dimensioned.
+_BEVEL_EDGE_U = OD_R - BEVEL_RADIAL
+# The bevel angle's sketch text point: on the bisector of the 20° wedge
+# between the bevel and the O.D. line run on past the bevel's foot, a little
+# ahead of the front face (only the wedge it falls in matters).
+_BEVEL_ANGLE_TEXT_RADIUS = 2.0 * LENGTH
 
 V_CYLINDER = math.pi * OD_R**2 * LENGTH
 # The bevel: a right triangle of legs BEVEL_AXIAL x BEVEL_RADIAL revolved at
@@ -129,6 +136,58 @@ V_SET_SCREW = (
     - cross_hole_volume_mm3(SET_SCREW_TAP_DRILL_DIA, TAP_DRILL_DIA)
 ) / 2.0
 V_TOTAL = V_BODY - V_THREAD - V_SPANNER - V_SET_SCREW
+
+
+def _add_driving_bevel_angle(adapter, bevel: str, outside: str) -> None:
+    """The bevel's angle to the O.D. line, a driving angular dimension.
+
+    The adapter's ``"angular"`` route needs two segments sharing a vertex
+    with the wanted angle between them; the bevel and the axis share none
+    (farm run 20261130T193011330Z: "Unsupported or ambiguous dimension
+    placement"), and the bevel and the O.D. meet at the foot at 160°.
+    Follows ``build_pn_pen_v_block._add_driving_flank_angle`` and
+    ``build_dt_cone_pivot_post._add_driving_plan_incline``: selects both
+    lines as segments, puts the text point on the 20° wedge's bisector
+    (ahead of the foot, between the bevel and the O.D. run on) passing
+    sketch v in both the y and -z slots so it lands in that wedge whether
+    SolidWorks reads sketch or model space on the Top plane, and verifies the
+    angle before switching it to driving so a supplement cannot swing the
+    bevel.
+    """
+    from solidworks_mcp.adapters import sw_type_info as _sw_type_info
+    from solidworks_mcp.adapters.solidworks.sketch import _select_sketch_entities
+
+    half = math.radians(BEVEL_ANGLE_DEG / 2.0)
+    u = (OD_R - _BEVEL_ANGLE_TEXT_RADIUS * math.sin(half)) / 1000.0
+    v = (_BEVEL_FOOT_V - _BEVEL_ANGLE_TEXT_RADIUS * math.cos(half)) / 1000.0
+    model = adapter.currentModel
+    model.ClearSelection2(True)
+    _select_sketch_entities(adapter, [bevel, outside], 0)
+    extension = _sw_type_info.early_bound_or_flag(
+        model.Extension, "IModelDocExtension", "AddSpecificDimension"
+    )
+    display, status = extension.AddSpecificDimension(
+        u,
+        v,
+        -v,
+        3,  # swDimensionType_e.swAngularDimension
+        0,
+    )
+    model.ClearSelection2(True)
+    if display is None:
+        raise RuntimeError(f"bevel angle: AddSpecificDimension(angular) failed ({status})")
+    display = _early_bound(display, "IDisplayDimension")
+    dimension = _early_bound(display.GetDimension2(0), "IDimension")
+    actual_rad = abs(float(dimension.SystemValue))
+    if abs(actual_rad - math.radians(BEVEL_ANGLE_DEG)) > 1e-8:
+        raise RuntimeError(
+            f"bevel angle: measured {math.degrees(actual_rad):.6f} deg, "
+            f"expected {BEVEL_ANGLE_DEG:.6f} deg"
+        )
+    dimension.DrivenState = 2  # swDimensionDrivenState_e.swDimensionDriving
+    if int(dimension.DrivenState) != 2:
+        raise RuntimeError("bevel angle: angular dimension did not become driving")
+    _telemetry.success(f"driving bevel angle: {BEVEL_ANGLE_DEG:g} deg")
 
 
 def _as_construction(adapter, entity_id: str) -> None:
@@ -152,7 +211,7 @@ def _profile(adapter) -> list[tuple[str, str]]:
         (0.0, 0.0),
         (OD_R, 0.0),
         (OD_R, _BEVEL_FOOT_V),
-        (FACE_R, _FRONT_V),
+        (_BEVEL_EDGE_U, _FRONT_V),
         (0.0, _FRONT_V),
     ]
     lines = add_line_chain(adapter, points)
@@ -197,10 +256,7 @@ def _profile(adapter) -> list[tuple[str, str]]:
         "bevel axial leg",
     )
     profile.record("BevelAxial", '"BevelAxial"')
-    check(
-        "bevel angle to the axis",
-        adapter.add_sketch_dimension(bevel, axis, "angular", BEVEL_ANGLE_DEG),
-    )
+    _add_driving_bevel_angle(adapter, bevel, outside)
     profile.record("BevelAngle", '"BevelAngle"')
     ensure_fully_defined(adapter, "nut profile")
     check("exit_sketch nut profile", adapter.exit_sketch())

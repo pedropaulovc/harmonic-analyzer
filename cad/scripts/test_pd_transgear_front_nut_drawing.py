@@ -72,6 +72,19 @@ def test_the_bevel_is_a_20_degree_cone_printed_by_its_axial_leg() -> None:
     assert spec.DRAWING_PRECISION_BY_NAME["BevelAxial"] == 2
 
 
+def test_the_bevel_angle_is_drawn_exact_and_printed_in_its_own_wedge() -> None:
+    """The profile's face edge stands at the spec's angle (the driving angle
+    is verified against it), and the sheet's text sits in the wedge between
+    the bevel and the O.D. run on past its foot, not in the supplement's."""
+    drawn = math.degrees(math.atan2(part.OD_R - part._BEVEL_EDGE_U, spec.BEVEL_AXIAL))
+    assert drawn == pytest.approx(spec.BEVEL_ANGLE_DEG, abs=1e-9)
+    foot_x = drawing.profile_x(spec.LENGTH - spec.BEVEL_AXIAL)
+    x, y = drawing.PROFILE_KEEP["BevelAngle"]
+    below_od = math.degrees(math.atan2(drawing._PROFILE_TOP - y, foot_x - x))
+    assert 0.0 < below_od < spec.BEVEL_ANGLE_DEG
+    assert x < drawing._PROFILE_FRONT_X
+
+
 def test_holes_are_native_wizard_specs() -> None:
     assert (spec.TAP_SPEC.kind, spec.TAP_SPEC.size, spec.TAP_SPEC.end) == (
         "tapped",

@@ -140,10 +140,18 @@ _PROFILE_REAR_X = profile_x(0.0)
 _PROFILE_FRONT_X = profile_x(LENGTH)
 _PROFILE_TOP = PROFILE_CENTER[1] + OD * _S / 2.0
 _PROFILE_BOTTOM = PROFILE_CENTER[1] - OD * _S / 2.0
+# The bevel's foot on the top edge, where its angle to the O.D. line has its
+# vertex (the part's driving angle, bevel to O.D.).  The angle's text sits
+# on the bisector of the wedge between the bevel and the O.D. line run on
+# ahead of the front face, so the sheet reads the bevel's own angle, not its
+# supplement.
+_BEVEL_FOOT_X = profile_x(LENGTH - BEVEL_AXIAL)
+_BEVEL_ANGLE_TEXT_R = 0.018
+_BEVEL_HALF = math.radians(BEVEL_ANGLE_DEG / 2.0)
 
 # The profile carries every turned size and the set screw's station: the
 # length and station under it, the O.D. right of the rear face, the bevel's
-# leg and angle above its corner.
+# leg above its corner and its angle ahead of the front face.
 PROFILE_KEEP = {
     "NutLength": (PROFILE_CENTER[0], _PROFILE_BOTTOM - 0.022),
     "SetScrewStation": (
@@ -155,7 +163,10 @@ PROFILE_KEEP = {
         profile_x(LENGTH - BEVEL_AXIAL / 2.0),
         _PROFILE_TOP + 0.012,
     ),
-    "BevelAngle": (_PROFILE_FRONT_X - 0.012, _PROFILE_TOP + 0.010),
+    "BevelAngle": (
+        _BEVEL_FOOT_X - _BEVEL_ANGLE_TEXT_R * math.cos(_BEVEL_HALF),
+        _PROFILE_TOP - _BEVEL_ANGLE_TEXT_R * math.sin(_BEVEL_HALF),
+    ),
 }
 # The spanner circle on the end view, above its centre.
 END_KEEP = {"SpannerCircle": (END_CENTER[0], END_CENTER[1] + 0.045)}
