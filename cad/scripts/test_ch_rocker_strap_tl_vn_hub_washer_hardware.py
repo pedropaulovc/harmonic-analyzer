@@ -143,7 +143,7 @@ def test_pushed_to_one_side_the_selected_washer_stays_inside_the_guarded_radius(
     # cutter passes its whole 0.5 mm off.
     assert spec.REACH_CENTRED_MAX <= spec.PLAN_FLANGE_DIA / 2.0
     text = PLAN.read_text(encoding="utf-8")
-    assert "centred on the hub hole by eye" in text
+    assert "centred on the hub hole: its rim even all round the hole" in text
     assert "watch the first level pass outside the washer" in text
     # An unselected washer (the standard's largest OD and bore) would not.
     worst = DIMS.od_max / 2.0 + (DIMS.id_max - screw.MAJOR_DIA_MIN) / 2.0

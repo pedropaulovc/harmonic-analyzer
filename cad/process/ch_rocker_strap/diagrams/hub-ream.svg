@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- Setup 4, the hub ream. The same section as hub-drill.svg (X 152.400, 5 px/mm, Z0 at y 250). The .4000 chucking reamer to scale (hub_reamer_dia_mm 10.16), its 45 deg lead chamfer schematic (no size on record), its end at Z -4.0 (ream_tip_z_mm), in the drilled hole over the counterbore. Drawn short to a break line. Generated once from these numbers; nothing reads it back. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="24">Setup 4, T5, the .4000 reamer: section across the jaws at the hub hole (5 px/mm)</text>
+  <text class="title" x="20" y="24">Setup 4, T5, the .4000 reamer: section across the jaws at the hub hole</text>
   <rect class="clamp" x="139" y="205.11" width="40" height="177.72"/>
   <rect class="clamp" x="560" y="205.11" width="40" height="177.72"/>
   <path class="fixture-support" d="M194.88 302.83L194.88 382.83L190.91 385.83L186.94 382.83L182.97 385.83L179 382.83L179 302.83Z"/>

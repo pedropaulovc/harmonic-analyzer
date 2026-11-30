@@ -684,7 +684,7 @@ uses = ["stone", "feelers", "tape", "ca-glue", "gauge-blocks", "fixture", "ca-ac
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Blank bonded to the plate under its whole face: blue painter's tape on the plate and on the blank's face 1, GH1200 thick CA glue between (the stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, miked). Face 1 down, the reamed hub hole over the plate's empty counterbore (tape cut away there), the same long edge against the fence and the end mark on the end stop, as in ch-rocker-strap-03-finish-face-2-hub; screwed down at the hub: the #10-32 × 5/8 button-head screw TL-VN-51 through the marked washer TL-VN-52, centred by eye, into the plate. Edge clamps out of their pockets."
+holding = "Blank bonded to the plate under its whole face: blue painter's tape on the plate and on the blank's face 1, GH1200 thick CA glue between (the stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, miked). Face 1 down, the reamed hub hole over the plate's empty counterbore (tape cut away there), the same long edge against the fence and the end mark on the end stop, as in ch-rocker-strap-03-finish-face-2-hub; screwed down at the hub: the #10-32 × 5/8 button-head screw TL-VN-51 through the marked washer TL-VN-52, centred on the hole, into the plate. Edge clamps out of their pockets."
 # Re-homed with a blank bonded on: the fence face is notched back outside
 # X .92-11.08 (ch_rocker_strap_tl_sub_plate_spec), so all the face Y0 is
 # set on lies behind the blank, and the bonded blank covers the hub
@@ -740,17 +740,24 @@ steps = [
 ]
 
 # The glue, the accelerator and the seating run inside the accelerator's
-# 10 seconds: one op.
+# 10 seconds: one op. The press and the wait finish the bond, so the push
+# test that accepts it closes that op (traveler review r4, T12).
 [[setups.operations]]
 steps = [
   { kind = "action", text = "GH1200 thick CA (1500 cps) on the plate's tape: a zigzag bead about 1/16 wide, lines about 3/4 apart, 1/4 inside the blank's place, clear of the counterbore, about 20 in in all; none on bare metal." },
   { kind = "action", text = "Mist Starbond accelerator on the blank's tape (the face with no glue), two or three sprays." },
   { kind = "action", text = "Within about 10 seconds: lower the blank face 1 down, the FENCE edge on the fence and the end mark on the end stop, as in Setup 4. The glue grabs at once: no sliding after." },
-  # The glue cures in seconds with accelerator (the maker); the 1 + 5 minutes is the shop's margin.
-  { kind = "action", text = "Press it down by hand over its whole face with a flat block, for 1 minute. Then wait 5 minutes." },
 ]
 inspection = "The end mark is on the end stop, and a .002 feeler leaf enters neither between the blank's long edge and the fence nor between its end and the end stop: the hub hole is back where ch-rocker-strap-03-finish-face-2-hub drilled it. Otherwise: peel the blank off, clean both faces, re-tape and re-bond from the degrease."
 gauge_checks = "other"
+
+[[setups.operations]]
+steps = [
+  # The glue cures in seconds with accelerator (the maker); the 1 + 5 minutes is the shop's margin.
+  { kind = "action", text = "Press the blank down by hand over its whole face with a flat block, for 1 minute. Then wait 5 minutes." },
+  { kind = "check", text = "Push test: with the heel of the hand push the blank hard along and across; try to lift each corner with a thumbnail. No movement, no creak, no lifted corner." },
+  { kind = "stop", text = "Any movement: peel the blank off, clean both faces, re-tape and re-bond from the degrease. This test accepts the hold: there is no pull test." },
+]
 
 # The stack: the mill's own Z, read with the .200 gauge block under a
 # stopped cutter (a reading at three places, not a zero). Work Z read there
@@ -762,13 +769,7 @@ inspection = "Stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack
 gauge_checks = "other"
 
 [[setups.operations]]
-steps = [
-  { kind = "check", text = "Push test: with the heel of the hand push the blank hard along and across; try to lift each corner with a thumbnail. No movement, no creak, no lifted corner." },
-  { kind = "stop", text = "Any movement: peel the blank off, clean both faces, re-tape and re-bond from the degrease. This test accepts the hold: there is no pull test." },
-]
-
-[[setups.operations]]
-instruction = "The marked washer TL-VN-52 on the blank, centred on the hub hole by eye; the button-head screw TL-VN-51 through it into the plate, snug. Look again after snugging: the washer's rim even all round the hole."
+instruction = "The marked washer TL-VN-52 on the blank, centred on the hub hole: its rim even all round the hole. The button-head screw TL-VN-51 through it into the plate, snug. Look again after snugging: the rim still even all round."
 
 # Cut cautions for the bond, real for CA and paper tape (brief step 8).
 [[setups.operations]]
