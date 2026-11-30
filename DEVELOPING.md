@@ -2146,6 +2146,42 @@ and grants `Storage Blob Data Contributor` to the signed-in operator and the
 `vm-solidworks` managed identity. Run it once with `az` logged into the Dev/Test
 subscription.
 
+### CI read access (GitHub Actions OIDC)
+
+The `cam` job in `.github/workflows/offline-gates.yml` restores feature
+bundles from the cache with no stored secret. GitHub's OIDC token is federated
+to the user-assigned managed identity `id-harmonic-ci-cache-reader`
+(`RG-SOLIDWORKS-DEV`). That identity holds one role, `Storage Blob Data Reader`
+on the `buildcache` container. The role has no write or delete data action. Its
+management actions are container read and user-delegation keys, and any SAS
+signed with such a key is limited to read. ABAC prefix scoping is not used:
+archives are content-addressed (`<2 hex>/<key>.tar.gz`), so the blob path
+does not identify a task family. The job runs
+`.github/scripts/cache_reader_probe.ps1` as that identity and fails unless
+list returns 200 while write and delete return 403. Run from a writer identity
+(any operator), the same probe fails on both. The commands (2026-11-29):
+
+```bash
+RG=RG-SOLIDWORKS-DEV; ID=id-harmonic-ci-cache-reader
+az identity create -g $RG -n $ID -l eastus2
+az identity federated-credential create -g $RG --identity-name $ID -n github-pull-request \
+  --issuer https://token.actions.githubusercontent.com \
+  --subject repo:pedropaulovc/harmonic-analyzer:pull_request --audiences api://AzureADTokenExchange
+az identity federated-credential create -g $RG --identity-name $ID -n github-main \
+  --issuer https://token.actions.githubusercontent.com \
+  --subject repo:pedropaulovc/harmonic-analyzer:ref:refs/heads/main --audiences api://AzureADTokenExchange
+az role assignment create --assignee-object-id "$(az identity show -g $RG -n $ID --query principalId -o tsv)" \
+  --assignee-principal-type ServicePrincipal --role "Storage Blob Data Reader" \
+  --scope "$(az storage account show -g $RG -n stswbuildcache07aba2 --query id -o tsv)/blobServices/default/containers/buildcache"
+```
+
+The job sets `HARMONIC_REMOTE_CACHE_MODE=ro` and
+`HARMONIC_EXECUTOR=restore-only`. In that mode `_com_seat` refuses: a COM leaf
+that the cache does not restore fails with `[restore-only miss] <label>` and
+the `farm_build.py run` command that publishes it. Nothing is built locally or
+dispatched to the farm. The job checks out the PR head, not the merge commit,
+so the keys it computes match the author's farm build of that commit.
+
 ### Caveats
 
 - The `rw` default means *any* clone attempts a push. Safe (RBAC denies an
