@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- To scale, 200 px/in: the finished arbor from the side, the grip end at x=100, the thread end at x=612 (OVERALL_LENGTH 2.56); the smooth file schematic (not on record), flat on the thread end's face. -->
+  <!-- To scale, 200 px/in: the finished arbor from the side, the grip end at x=100, the thread end at x=612 (OVERALL_LENGTH 2.56); the smooth file schematic (not on record), at 45° on the thread end's edge. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 4, Op 220: the smooth file on the thread end; the finished arbor (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">Setup 4, Op 240: the smooth file breaks the thread end's edge; the finished arbor (to scale, 200 px/in)</text>
   <rect class="part-kept" x="100" y="139" width="254" height="122"/>
   <rect class="part-kept" x="354" y="160" width="96" height="80"/>
   <rect class="part-kept" x="450" y="174.9" width="48" height="50.2"/>
@@ -13,12 +13,12 @@
   <rect class="part-threads" x="546" y="183.6" width="66" height="4.4"/>
   <rect class="part-threads" x="546" y="212" width="66" height="4.4"/>
   <line class="centre-line" x1="10" y1="200" x2="750" y2="200"/>
-  <path class="cutter" d="M612 110L630 110L630 300L624 304L618 300L612 304Z"/>
-  <line class="arrow" x1="642" y1="160" x2="642" y2="240"/>
-  <text class="label" x="740" y="340" text-anchor="end">smooth file flat on the thread end:</text>
-  <text class="label" x="740" y="356" text-anchor="end">the pip filed flush, the edge broken</text>
-  <line class="leader" x1="621" y1="326" x2="621" y2="300"/>
-  <circle class="leader-dot" cx="621" cy="300" r="2"/>
+  <path class="cutter" d="M548.36 119.96L675.64 247.24L685.54 237.34L558.26 110.06Z"/>
+  <line class="arrow" x1="682" y1="113.6" x2="642" y2="153.6"/>
+  <text class="label" x="740" y="340" text-anchor="end">smooth file at 45° on the thread end:</text>
+  <text class="label" x="740" y="356" text-anchor="end">the edge broken so the nut starts</text>
+  <line class="leader" x1="654.43" y1="326" x2="654.43" y2="226.03"/>
+  <circle class="leader-dot" cx="654.43" cy="226.03" r="2"/>
   <text class="label" x="250" y="330">shoulder groove and seat-end root</text>
   <text class="label" x="250" y="346">left as turned</text>
   <line class="leader" x1="452" y1="316" x2="452" y2="224"/>
