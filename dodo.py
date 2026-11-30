@@ -233,6 +233,13 @@ def _clear_seat_holder(holder: str) -> None:
         pass
 
 
+# HARMONIC_EXECUTOR value for a seatless runner that restores COM leaves from the
+# remote cache and never builds or dispatches one (_com_seat refuses); the CAM CI
+# job finds each failure by the marker.
+RESTORE_ONLY_EXECUTOR = "restore-only"
+RESTORE_ONLY_MISS = "[restore-only miss]"
+
+
 @contextlib.contextmanager
 def _com_seat(label: str):
     """Hold the single SolidWorks seat for the duration of a COM subprocess.
@@ -258,7 +265,18 @@ def _com_seat(label: str):
     Callers get the wait handed back so the task span can still carry it as a
     ``seat_wait_s`` attribute, and release logs the seat's TOTAL elapsed time.
 
-    Yields the seconds spent blocked (0.0 when the seat was free)."""
+    Yields the seconds spent blocked (0.0 when the seat was free).
+
+    Under ``HARMONIC_EXECUTOR=restore-only`` (the seatless CI runner) there is no
+    seat: a leaf the remote cache did not restore fails here, before any build,
+    naming the farm run that would publish it."""
+    if os.environ.get("HARMONIC_EXECUTOR") == RESTORE_ONLY_EXECUTOR:
+        raise RuntimeError(
+            f"{RESTORE_ONLY_MISS} {label}: not restored from the remote cache (a miss, "
+            "or a cache error logged above) and this runner builds nothing. Build it "
+            f"from this commit first: uv run --frozen python farm_build.py run {label} "
+            '--display-name "<you> - <reason>" --leaf-timeout 90'
+        )
     _COM_LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
     holder = f"{label} pid={os.getpid()}"
     entered = time.monotonic()

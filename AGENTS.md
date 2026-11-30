@@ -194,6 +194,7 @@ During the rolling-main trial, authors prove their own changes before merge.
 Except for the narrowly generated-only post-release PR defined below, each PR
 must satisfy all requirements here within the CAD scope stated above. An
 individual PR or stack does not need a successful full `build` before merging.
+The `Offline gates` GitHub Actions run on Windows is advisory for now, and a red run must be explained in the PR. It has two jobs: `check` runs the SolidWorks-free `check:*` gates, and `cam` posts every `cam:<stem>` under FreeCAD from feature bundles restored from the remote cache at the PR head's keys. `cam` fails when a leaf it needs is not in the cache; its summary names the `farm_build.py run package:features:<stem>` command to run first.
 
 1. **Focused proof:** run the source checks appropriate to the change and the
    affected native leaves when SolidWorks behavior or saved artifacts change.

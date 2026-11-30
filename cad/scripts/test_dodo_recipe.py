@@ -2332,6 +2332,23 @@ def test_com_seat_acquires_sets_env_and_releases(tmp_path, monkeypatch):
     assert "HARMONIC_COM_SEAT" not in os.environ
 
 
+def test_restore_only_executor_refuses_the_seat_before_locking(tmp_path, monkeypatch):
+    """A seatless CI runner (``HARMONIC_EXECUTOR=restore-only``) never builds a
+    leaf the cache missed: ``_com_seat`` refuses before taking the lock, and the
+    message carries the marker the CI job collects plus the farm command."""
+    monkeypatch.setenv("HARMONIC_COM_LOCK", str(tmp_path / "seat.lock"))
+    dodo = _load_dodo()
+    monkeypatch.setenv("HARMONIC_EXECUTOR", dodo.RESTORE_ONLY_EXECUTOR)
+    with pytest.raises(RuntimeError) as refused:
+        with dodo._com_seat("package:features:ms_stick"):
+            pytest.fail("restore-only took the seat")
+    message = str(refused.value)
+    assert message.startswith(f"{dodo.RESTORE_ONLY_MISS} package:features:ms_stick:")
+    assert "farm_build.py run package:features:ms_stick" in message
+    assert not dodo._COM_LOCK.is_locked
+    assert not (tmp_path / "seat.lock").exists()
+
+
 def test_com_seat_wait_gets_its_own_top_level_span(tmp_path, monkeypatch):
     """A busy-seat poll is BOTH a log per poll and its own ``com.seat.wait <label>``
     span. That span is top-level and ends at acquisition, so the caller's ``task``
