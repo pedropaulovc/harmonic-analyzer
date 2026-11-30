@@ -339,7 +339,7 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Only on a bore under {{process.bore_min_mm:in.4dot}}: run dt-cone-gear-tl-index-plate-02-bore-spring (`M6 T4`, set 2800): once round the bore again at size."
+instruction = "Only on a bore under {{process.bore_min_mm:in.4dot}}: run dt-cone-gear-tl-index-plate-02-bore-spring (`M6 T4`, set 2800): once round the bore again at size, then op 120 again."
 settings = "endmill-carbide-3fl-1-4-6061"
 # The drills' thrust goes into the spoil plate (the setup's solid seat); a
 # side or slot cut's cross force and lift bend the blank between the jaws.
@@ -371,7 +371,7 @@ machine_kind = "other"
 title = "Bench: saw the tabs, deburr, inspect"
 machine = "Bench, bench vise"
 indexing = "none"
-diagram = { file = "diagrams/tabs.svg", alt = "Front view: the blank upright in the bench vise, front face toward the viewer, the frame's edge nearest the tab being sawn .25 in into the jaws; the plate inside the frame on its four tabs; the hacksaw's blade level in the slot against the plate's edge at that tab, its strokes along the slot." }
+diagram = { file = "diagrams/tabs.svg", alt = "From above: the blank flat, front face up, its left edge in the bench vise; the plate inside the frame on its four tabs; the hacksaw blade on the straight line along the plate's edge at the left tab, .02 outside it, across the whole blank, sawing down through the frame and the tab." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -381,14 +381,14 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "The blank upright in the bench vise, front face toward you, the frame's edge nearest the tab .25 in into the jaws: the slot just above them. Saw through it, the blade level and square to the faces, in the slot against the plate's edge, teeth toward the back face; strokes of 2 in at most (the slot's straight length there); never pry. Re-grip by the edge nearest each tab in turn; hold the plate as the last one parts."
+instruction = "The blank flat, front face up, an uncut edge .25 in into the bench vise, the tab next to it. Saw straight across the blank along the plate's edge at that tab, .02 outside it, down through the frame and the tab; hold the rest as the cut parts it. Turn the rest 90°, grip it by the next uncut edge and saw the next tab the same way; the fourth cut frees the plate."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "File each tab's stub flush with the OD, then break the OD's edges on both faces, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
+instruction = "File each tab's stub (.02) flush with the OD, then break the OD's edges on both faces, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
 
 [[setups.operations]]
 speed_kind = "other"
