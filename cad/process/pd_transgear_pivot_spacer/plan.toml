@@ -161,7 +161,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts. Leave the bar in the jaws after Op 80: Setup 2 turns its mandrel on it."
 datum = "Z0 (carriage DRO) the bar end faced in Op 10."
-diagram = { file = "diagrams/bar.svg", alt = "The 1/2 in bar in the 3-jaw: the end faced, the outside turned, the hole spotted and drilled #11 through past the parting line; the spacer parted off .02 long." }
+diagram = { file = "diagrams/bar.svg", alt = "The 1/2 in bar in the 3-jaw: the AR tool facing the end to Z0." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
 
@@ -187,6 +187,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Turn the outside from Z0 back past the parting line to Z{{cad.run_end_z_mm:in.2dot}}: rough to Ø{{cad.outer_rough_dia_mm:in.3dot}}, then finish in light passes of .001–.002 a side, miking between them, to Ø{{cad.outer_dia_mm:in.3dot}} (the band's middle)."
+diagram = { file = "diagrams/bar-turn.svg", alt = "The AR tool turning the outside back past the parting line, the end faced." }
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
@@ -195,7 +196,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Outside over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another finish pass and mike again. Under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
+instruction = "If the outside is over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another finish pass, then Op 20's check again. If under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -204,6 +205,7 @@ tool = "centre"
 drilling = "none"
 sizing = "other"
 instruction = "Spot the centre from the tailstock with the No. 1 centre drill, about Ø.10 across the countersink: under the #11 drill, so the drill removes it."
+diagram = { file = "diagrams/bar-centre.svg", alt = "The No. 1 centre drill from the tailstock spotting the faced end." }
 settings = "lathe-centre-c360"
 cut_diameter_mm = 1.191
 
@@ -214,6 +216,7 @@ tool = "drill-11"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
 instruction = "Feed the #11 drill in until its lips just touch the spot's rim; zero the tailstock quill scale. Drill in one steady feed until the scale reads {{cad.run_in:.2dot}}: its full diameter then runs through the spacer and past the parting line. The #11 drill is the bore (drawing: #11 DRILL THRU); drilled in the chucking that turned the outside in Op 20, it holds the drawing's .016 runout of the outside to the bore (not gauged)."
+diagram = { file = "diagrams/bar-drill.svg", alt = "The #11 drill from the tailstock through, past the parting line." }
 settings = "spacer-lathe-drill-11-c360"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
 hole_depth_mm = "{{cad.run_mm}}"
@@ -227,7 +230,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A shoulder that will not enter in Op 60: break the burr at the hole's mouth, clear the chips and try again. Clearance outside {{process.bond_clearance_min_in:.4dot}}–{{process.bond_clearance_max_in:.4dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10 with a #11 drill that mikes .191 across its lands."
+instruction = "If the shoulder will not enter in Op 60: break the burr at the hole's mouth, clear the chips and try again. If the clearance is outside {{process.bond_clearance_min_in:.4dot}}–{{process.bond_clearance_max_in:.4dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10 with a #11 drill that mikes .191 across its lands."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -235,7 +238,8 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.3dot}} over length, for Setup 2. Hands clear: let the spacer fall; pick it up from the bed or the chip tray only after the spindle has stopped. Leave the bar in the jaws."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.3dot}} over length, for Setup 2. Leave the bar in the jaws."
+diagram = { file = "diagrams/bar-part.svg", alt = "The P1 blade parting the spacer off .02 long." }
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 

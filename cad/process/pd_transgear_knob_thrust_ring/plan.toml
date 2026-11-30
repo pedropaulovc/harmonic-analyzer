@@ -120,7 +120,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
 datum = "Z0 (carriage DRO) the bar end faced in Op 10: the ring's front face."
-diagram = { file = "diagrams/bar.svg", alt = "The 5/8 in bar in the 3-jaw: the end faced, the outside turned, the F hole spotted and drilled through past the parting line; the ring parted off .02 long." }
+diagram = { file = "diagrams/bar.svg", alt = "The 5/8 in bar in the 3-jaw: the AR tool facing the end to Z0." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
 
@@ -146,6 +146,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Turn the outside from Z0 back past the parting line to Z{{cad.run_end_z_mm:in.2dot}}: rough to Ø{{cad.outer_rough_dia_mm:in.3dot}}, then finish in light passes of .001–.002 a side, miking between them, to Ø{{cad.outer_dia_mm:in.3dot}} (the band's middle)."
+diagram = { file = "diagrams/bar-turn.svg", alt = "The AR tool turning the outside back past the parting line, the end faced." }
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
@@ -163,6 +164,7 @@ tool = "centre"
 drilling = "none"
 sizing = "other"
 instruction = "Spot the centre from the tailstock with the No. 3 centre drill, about Ø.18 across the countersink: under the F drill, so the drill removes it."
+diagram = { file = "diagrams/bar-centre.svg", alt = "The No. 3 centre drill from the tailstock spotting the faced end." }
 settings = "lathe-centre-c360"
 cut_diameter_mm = 2.778
 
@@ -173,6 +175,7 @@ tool = "drill-f"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
 instruction = "Feed the F drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill in one steady feed until the scale reads {{cad.run_in:.2dot}}: the drill's full diameter then runs through the ring and past the parting line. The F drill is the bore (drawing: DRILL THRU, Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}})."
+diagram = { file = "diagrams/bar-drill.svg", alt = "The F drill from the tailstock through, past the parting line." }
 settings = "lathe-drill-f-c360"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
 hole_depth_mm = "{{cad.run_mm}}"
@@ -185,6 +188,7 @@ tool = "cutoff"
 drilling = "none"
 sizing = "other"
 instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 2."
+diagram = { file = "diagrams/bar-part.svg", alt = "The P1 blade parting the ring off .02 long." }
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
