@@ -4,6 +4,8 @@
   <text class="title" x="20" y="22">Setup 1: the 5.00 in blank and the 4.875 in spoil plate off the bars' ends</text>
   <rect class="part-rest" x="20" y="50" width="288" height="120"/>
   <rect class="part-kept" x="20" y="50" width="120" height="120"/>
+  <rect class="cutter" x="140" y="44" width="3" height="132"/>
+  <rect class="cutter" x="137" y="204" width="3" height="98.4"/>
   <circle class="leader-dot" cx="44" cy="59.6" r="3"/>
   <circle class="leader-dot" cx="44" cy="110" r="3"/>
   <circle class="leader-dot" cx="44" cy="160.4" r="3"/>
@@ -16,5 +18,5 @@
   <text class="label" x="320" y="240">1/2 x 6 in 6061 bar: the spoil plate</text>
   <text class="label" x="320" y="256">{{process.spoil_width_in:.3dot}} long (4.85–4.90) off its end</text>
   <text class="label" x="320" y="272">(its 6 in width drawn short)</text>
-  <text class="label" x="20" y="345">File the burr off every sawn edge of both pieces.</text>
+  <text class="label" x="20" y="345">Each bar flat on the saw's bed, a long edge against the fence; the blade (tool colour) at the cut.</text>
 </svg>

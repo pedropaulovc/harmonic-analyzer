@@ -189,7 +189,9 @@
   <text class="label" x="75.5" y="720">1 in parallels against both jaws; the spoil plate on them, .05–.08 short of each jaw</text>
   <line class="leader" x1="95.5" y1="708" x2="161.06" y2="679"/>
   <circle class="leader-dot" cx="161.06" cy="679" r="2"/>
-  <path class="cutter" d="M552.88 484.42L552.88 562.21L575.11 562.21L575.11 484.42L569.55 480.42L564 484.42L558.44 480.42Z"/>
+  <path class="cutter" d="M552.88 484.42L552.88 559.54A11.11 2.67 0 0 0 575.11 559.54L575.11 484.42L569.55 480.42L564 484.42L558.44 480.42Z"/>
+  <line class="arrow" x1="544" y1="524.42" x2="544" y2="494.42"/>
+  <text class="label" x="538" y="488.42" text-anchor="end">up over the tab</text>
   <text class="label" x="40" y="750">Toward the fixed jaw the tab, .04–.06 thick, under the end mill; toward the moving jaw the slot</text>
   <text class="label" x="40" y="766">still .18 deep, its last level to come.</text>
 </svg>

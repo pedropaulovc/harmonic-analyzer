@@ -146,14 +146,14 @@
   <line class="dims" x1="39.89" y1="210" x2="39.89" y2="388.11"/>
   <line class="dims" x1="340.11" y1="210" x2="340.11" y2="388.11"/>
   <text class="label" x="190" y="402.11" text-anchor="middle">OD {{cad.outside_dia_min_in:.2dot}}–{{cad.outside_dia_max_in:.2dot}}: calipers, three places</text>
-  <line class="leader" x1="400" y1="110" x2="242.91" y2="186"/>
-  <circle class="leader-dot" cx="242.91" cy="186" r="2"/>
+  <line class="leader" x1="400" y1="110" x2="242.91" y2="182"/>
+  <circle class="leader-dot" cx="242.91" cy="182" r="2"/>
   <text class="label" x="404" y="106">counterbore depth {{cad.counterbores_depth_min_in:.3dot}}–{{cad.counterbores_depth_max_in:.3dot}}: the depth</text>
   <text class="label" x="404" y="122">rod from the front face, each of three</text>
-  <line class="leader" x1="400" y1="190" x2="194" y2="78.31"/>
-  <circle class="leader-dot" cx="194" cy="78.31" r="2"/>
-  <text class="label" x="404" y="186">one hole on each circle: the .120 minus pin</text>
-  <text class="label" x="404" y="202">enters, the .125 does not</text>
+  <line class="leader" x1="400" y1="190" x2="267.04" y2="136.96"/>
+  <circle class="leader-dot" cx="267.04" cy="136.96" r="2"/>
+  <text class="label" x="404" y="186">on the head: the index pin, set to each</text>
+  <text class="label" x="404" y="202">circle, drops into the holes all round</text>
   <line class="leader" x1="400" y1="270" x2="212.11" y2="232.11"/>
   <circle class="leader-dot" cx="212.11" cy="232.11" r="2"/>
   <text class="label" x="404" y="266">bore: on the BS-0 head the hub enters, no shake</text>

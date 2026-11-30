@@ -181,6 +181,7 @@
   <line class="leader" x1="95.5" y1="708" x2="161.06" y2="679"/>
   <circle class="leader-dot" cx="161.06" cy="679" r="2"/>
   <path class="cutter" d="M533.06 484.42L533.06 548.71L538.39 551.91L543.73 548.71L543.73 484.42L541.06 480.42L538.39 484.42L535.73 480.42Z"/>
+  <line class="arrow" x1="524.39" y1="494.42" x2="524.39" y2="524.42"/>
   <text class="label" x="230" y="524">#31, to scale, in its spot</text>
   <line class="leader" x1="392" y1="520" x2="532.39" y2="514.42"/>
   <circle class="leader-dot" cx="532.39" cy="514.42" r="2"/>

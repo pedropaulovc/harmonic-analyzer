@@ -20,7 +20,8 @@
   <rect class="part-removed" x="310.63" y="124.43" width="22.22" height="13.56"/>
   <line class="datum" x1="675" y1="124.43" x2="710" y2="124.43"/>
   <text class="label" x="714" y="128.43">Z0</text>
-  <path class="cutter" d="M310.63 54.43L310.63 137.98L332.86 137.98L332.86 54.43L327.3 50.43L321.74 54.43L316.19 50.43Z"/>
+  <path class="cutter" d="M310.63 54.43L310.63 135.32A11.11 2.67 0 0 0 332.86 135.32L332.86 54.43L327.3 50.43L321.74 54.43L316.19 50.43Z"/>
+  <line class="arrow" x1="341.74" y1="64.43" x2="341.74" y2="99.43"/>
   <line class="leader" x1="330" y1="62" x2="307.74" y2="84.43"/>
   <circle class="leader-dot" cx="307.74" cy="84.43" r="2"/>
   <text class="label" x="40" y="66">1/4 end mill, to scale, at the floor: .1525 deep</text>
