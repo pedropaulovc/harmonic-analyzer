@@ -421,6 +421,11 @@ TOOLS: tuple[Tool, ...] = (
         ("shop-equipment:consumables.epoxy-30-minute",),
     ),
     Tool("Paste wax", r"(?:PASTE )?WAX\b", ("shop-equipment:consumables.paste-wax",)),
+    Tool(
+        "Aluminium foil (jaw shims)",
+        r"ALUMINIUM FOIL",
+        ("shop-equipment:consumables.aluminium-foil",),
+    ),
     Tool("Degreaser", r"DEGREASE", ("shop-equipment:consumables.degreaser",)),
     Tool(
         "Machine oil (ISO VG 32 and light)",
@@ -534,7 +539,7 @@ TOOL_WORDS = re.compile(
     r"\b(?:FEELERS?|GAUGES?|GAGES?|INDICATORS?|MICROMETERS?|MIC|MICED|RULE|"
     r"CALIPERS?|PROTRACTOR|TRANSFER[- ]PUNCH(?:ES)?|REAMERS?|TAPER-REAM|"
     r"WRENCH(?:ES)?|HEX KEYS?|PLIERS|MANDREL|V-BLOCKS?|SURFACE PLATE|PARALLELS|"
-    r"STRAIGHTEDGE|EPOXY|LOCTITE|SOLDER|FLUX|WAX|DEGREASE|DEGREASER|SCREWDRIVER|"
+    r"STRAIGHTEDGE|EPOXY|LOCTITE|SOLDER|FLUX|WAX|FOIL|DEGREASE|DEGREASER|SCREWDRIVER|"
     r"SHAFT COLLARS?|"
     r"DRO|MILL|LATHE|TAILSTOCK|EDGE[- ]FIND\w*|IN-LB|TAPE MEASURE|HAMMER|MALLET|"
     r"LB WEIGHTS?|OIL(?! HOLE))\b"
