@@ -23,10 +23,10 @@
   <text class="label" x="540" y="300">station: its chuck-side face</text>
   <text class="label" x="540" y="316">{{process.groove_plunge_1_in:.4dot}} from the shoulder,</text>
   <text class="label" x="540" y="332">plunged to the floor</text>
-  <text class="label" x="566" y="130">hatched: the groove,</text>
-  <text class="label" x="566" y="148">{{cad.groove_station_in:.3dot}}-{{cad.groove_end_station_in:.3dot}} from</text>
-  <text class="label" x="566" y="166">the shoulder,</text>
-  <text class="label" x="566" y="184">floor Ø{{cad.groove_dia_in:.3dot}}</text>
-  <line class="leader" x1="562" y1="150" x2="534" y2="160.7"/>
+  <text class="label" x="618" y="112">hatched: the groove,</text>
+  <text class="label" x="618" y="128">{{cad.groove_station_in:.3dot}}-{{cad.groove_end_station_in:.3dot}} from</text>
+  <text class="label" x="618" y="144">the shoulder,</text>
+  <text class="label" x="618" y="160">floor Ø{{cad.groove_dia_in:.3dot}}</text>
+  <line class="leader" x1="614" y1="108" x2="534" y2="160.7"/>
   <circle class="leader-dot" cx="534" cy="160.7" r="2"/>
 </svg>

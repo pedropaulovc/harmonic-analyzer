@@ -24,7 +24,7 @@ title = "Pen hanger"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "1018 CF steel strap (1/8 x 1-1/2 in flat) + C260 ultra-formable brass U-guide (.063 in sheet)"
-stock = "Strap: {{process.blank_thickness_in:fraction}} x {{process.blank_width_in:.1f}} in 1018 CF flat ({{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} in). U-guide: .063 in C260 brass sheet (3.55 x .60 in strip, developed length 3.41 x .480 in). Spoil plate: 1.35–1.40 x 6 in piece off 1/2 x 6 in 6061 flat."
+stock = "Qty 1. Strap: {{process.blank_thickness_in:fraction}} x {{process.blank_width_in:.1f}} in 1018 CF flat ({{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} in). U-guide: .063 in C260 brass sheet (3.55 x .60 in strip, developed length 3.41 x .480 in). Spoil plate: 1.35–1.40 x 6 in piece off 1/2 x 6 in 6061 flat."
 shop = "../shop"
 stock_refs = ["1018-flat-1-8x1-1-2", "c260-sheet-063-6x6", "6061-flat-1-2x6-54in"]
 material_key = "rocker-1018-cold-finished"
@@ -452,7 +452,7 @@ title = "Bond U-guide web to strap front (Loctite 638), 24 h cure"
 uses = ["feelers", "cleaner-degreaser", "square"]
 machine = "PM-30MV vise, swivel off (no spindle)"
 indexing = "none"
-holding = "Support 1-2-3 block laid flat (1 in high) on the bare vise bed, centred across the jaws, the screw jack under the strap 5.0 in from the foot. Two matched 1-3/16 in parallel stacks on each side of the support block (1/2 + 11/16 in against each jaw; 9/16 + 5/8 in just outside the support block, 1/2 in clear of the strap edges), carrying two packing 1-2-3 blocks (laid flat, 1 in high x 2 in across jaws x 3 in along jaws) whose undersides sit .060 above the strap front so the flared strap edges clear both packing blocks and both vise jaws. Strap FRONT up on the support block, foot end to the left flush against a fourth parchment-wrapped 1-2-3 block end-stop; bent U-guide web down on the strap front between the two packing blocks, its lower flange flush with the strap foot and its sides square over the foot corners; the packing blocks hold it there through the cure."
+holding = "Support 1-2-3 block laid flat (1 in high) on the bare vise bed, centred across the jaws, the screw jack under the strap 5.0 in from the foot, run up to touch its underside without lifting it. Two matched 1-3/16 in parallel stacks on each side of the support block (1/2 + 11/16 in against each jaw; 9/16 + 5/8 in just outside the support block, 1/2 in clear of the strap edges), carrying two packing 1-2-3 blocks (laid flat, 1 in high x 2 in across jaws x 3 in along jaws) whose undersides sit .060 above the strap front so the flared strap edges clear both packing blocks and both vise jaws. Strap FRONT up on the support block, foot end to the left flush against a fourth parchment-wrapped 1-2-3 block end-stop; bent U-guide web down on the strap front between the two packing blocks, its lower flange flush with the strap foot and its sides square over the foot corners; the packing blocks hold it there through the cure."
 datum = "None (no NC). Twin packing 1-2-3 blocks on 1-3/16 in parallel stacks align the U-guide parallel to the jaws and clear of the flared strap edges; parchment-wrapped 1-2-3 end-stop flushes the lower flange with the strap foot."
 diagram = { file = "diagrams/bond.svg", alt = "Strap front up on support 1-2-3 block in vise; bent brass U-guide clamped between two packing 1-2-3 blocks on 1-3/16 in parallel stacks clear above the flared strap edges, Loctite 638 under its flat vertical web." }
 envelope = "other"
@@ -502,8 +502,8 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "`G54` Z0 the flanges' far ends: 3D probe, its ball over the middle of each flange end in turn (clear of the packing blocks); set Z0 on the higher one. Then console `M6 T4` (1/8 in end mill, >= .60 in out of collet)."
-instruction_detailed = "3D probe, ball over the middle of the lower flange end (note machine Z), then of the upper flange end (note Z). On the higher one: `G10 L20 P1 Z0`. Then console `M6 T4` (1/8 in end mill, >= .60 in out of collet)."
+instruction = "`G54` Z0 the flanges' far ends: 3D probe, its ball over the middle of each flange end in turn (clear of the packing blocks); set Z0 on the higher one."
+instruction_detailed = "3D probe, ball over the middle of the lower flange end (note machine Z), then of the upper flange end (note Z). On the higher one: `G10 L20 P1 Z0`."
 inspection = "The two noted flange heights differ by .008 at most (inside {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}}). Over .008: do not cut the slots; scrap the hanger and make a new one from Setup 1."
 gauge_checks = "other"
 
@@ -538,7 +538,7 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr slot edges and flange tips (R{{cad.edge_break_in:.3dot}} / chamfer {{cad.chamfer_max_in:.3dot}} max). Inspect slot depth, outer arm width, bond strength by hand, and fit on pen rod MHA-PN-04 with {{cad.slots_fit_feeler_in:.3dot}} feeler leaf."
+instruction = "Deburr the slot edges, the flange tips and the U-guide's long edges (R{{cad.edge_break_in:.3dot}} / chamfer {{cad.chamfer_max_in:.3dot}} max). Inspect slot depth, outer arm width, bond strength by hand, and fit on pen rod MHA-PN-04 with {{cad.slots_fit_feeler_in:.3dot}} feeler leaf."
 inspection = "Slots {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}} deep from each flange's end (calipers' depth rod), outer arms {{cad.slots_arm_width_min_in:.3dot}}–{{cad.slots_arm_width_max_in:.3dot}} (calipers); U-guide firm by hand; pen rod slides in under its own weight, not with the {{cad.slots_fit_feeler_in:.3dot}} feeler. Tight: deburr again; still tight, loose, or U-guide moves: scrap."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.slots_depth_band_mm}}" },
