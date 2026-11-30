@@ -429,7 +429,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the slug's uncut Ø{{process.bar_dia_in:.3dot}} stub, the collar out, its pilot's front face {{process.partoff_stickout_mm:in.2dot}} in out of the jaw fronts (rule)."
 datum = "Z0 (carriage DRO): the pilot's front face, set with the blade in Op 160."
-diagram = { file = "diagrams/part-off.svg", alt = "Op 160, to scale: the slug's stub in the 3-jaw; the 1/16 P1 blade, its tailstock-side face at Z-{{process.part_off_in:.3dot}}, its tip breaking into the reamed bore; the dowel holes run on past it into the stub." }
+diagram = { file = "diagrams/part-off.svg", alt = "Op 160, to scale: the slug's stub in the 3-jaw; the 1/16 P1 blade, its tailstock-side face at Z-{{process.part_off_in:.3dot}}, its tip breaking into the reamed bore; the dowel holes' ream stops in its kerf, and only the #43 drill runs on into the stub." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 22.225, stock_diameter_mm = 22.225, stickout_mm = "{{process.partoff_stickout_mm}}", minimum_diameter_mm = "{{cad.pilot_dia_least_mm}}", support = "none" }
 
 [[setups.operations]]

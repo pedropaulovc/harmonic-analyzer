@@ -25,8 +25,9 @@
   <text class="label" x="20" y="390">3-jaw on the slug's stub, the pilot {{process.partoff_stickout_mm:in.2dot}} out</text>
   <line class="leader" x1="120" y1="378" x2="355" y2="341.38"/>
   <circle class="leader-dot" cx="355" cy="341.38" r="2"/>
-  <text class="label" x="540" y="104">dowel holes, reamed past</text>
-  <text class="label" x="540" y="120">the kerf into the stub</text>
+  <text class="label" x="540" y="104">dowel holes: the ream stops</text>
+  <text class="label" x="540" y="120">in the kerf; only the #43</text>
+  <text class="label" x="540" y="136">drill runs on into the stub</text>
   <line class="leader" x1="538" y1="108" x2="436.38" y2="141.1"/>
   <circle class="leader-dot" cx="436.38" cy="141.1" r="2"/>
 </svg>
