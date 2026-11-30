@@ -333,14 +333,14 @@ instruction = "3D probe, ball over the bare plate top right of the tape: `G10 L2
 steps = [
   { kind = "action", text = "Check, stack: spindle stopped, the tip dragging a .002 leaf on the blank's top at op 60's three spots; read Z. Stack = reading − .0020 (the leaf) − that spot's op 60 thickness." },
   { kind = "check", text = "Every stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}; the two ends within .002 of each other." },
-  { kind = "stop", text = "Outside the band or ends differing more: Z up, plate left in the vise (`G54` stands); free the blank as ops 190–200 free the comb, peel the plate's tape; ops 70–110, then this op again." },
+  { kind = "stop", text = "Outside the band or ends differing more: Z up, plate left in the vise (`G54` stands); free the blank as ops 200–210 free the comb, peel the plate's tape; ops 70–110, then this op again." },
 ]
 
 [[setups.operations]]
 steps = [
   { kind = "action", text = "Check, push test: jog Z up 1 in clear. With the heel of the hand push the blank hard along and across; try to lift each corner with a thumbnail." },
   { kind = "check", text = "No movement, no creak, no lifted corner." },
-  { kind = "stop", text = "Any movement: the plate left in the vise, free the blank as ops 190–200 free the comb, peel the plate's tape, then ops 70–110 and ops 130–140 again." },
+  { kind = "stop", text = "Any movement: the plate left in the vise, free the blank as ops 200–210 free the comb, peel the plate's tape, then ops 70–110 and ops 130–140 again." },
 ]
 
 # Two levels, each one pass at the finished size, entered from the air
@@ -409,6 +409,9 @@ gauge_checks = [
 instruction = "Plate out of the vise, on the bench. No solvent soak: the comb comes off by peeling. Waste first: slide a thin blade (single-edge razor or .010 feeler) flat under the plate's tape at the waste's front edge, work it along, and peel the waste off with its tape, its tongue drawn out of the U's slot."
 
 [[setups.operations]]
+instruction = "The comb still on the tape: read its grip span with the inside jaws (the second inspection line) and write it down. The tape holds the spring arm still here; free, the arm gives under the jaws' pressure."
+
+[[setups.operations]]
 instruction = "The comb: slide the blade flat under the plate's tape at the comb's back edge (the stepped arm's) and work it along the whole length a little at a time, then under the spring arm from the closed end toward the open end, so the tape, not the comb, bends. Never lever the comb up from one end; never lift it by an edge or an arm while any tape still holds it."
 
 [[setups.operations]]
@@ -427,7 +430,7 @@ inspection = "Flat on the bare plate top: no arm rocks or stands up when pressed
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Measure the U with calipers: the setup's first three inspection lines."
+instruction = "Measure the U with calipers: the setup's first three inspection lines, the grip span as read on the tape."
 
 [[setups.operations]]
 instruction = "Measure the blade steps with calipers: each riser from the open end along the stepped arm; each level's depth as the stepped arm's width at that level less its width at the MHA-DT-03-T030 seat (the seat line is the stepped arm's inner edge at the open end): the setup's last two inspection lines."
