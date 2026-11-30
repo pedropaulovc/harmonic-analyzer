@@ -473,7 +473,7 @@ def test_a_dowel_that_slides_into_the_arm_is_bonded() -> None:
     renewed = (
         f"REPEAT {s('knob-stack-fitted', 0)}-{s('knob-stack-fitted', 7)} ON A NEW CUP "
         f"AND SCREW, THEN "
-        f"{s('collar-shoulder-seated', 5)}-{s('collar-shoulder-seated', 20)}"
+        f"{s('collar-shoulder-seated', 6)}-{s('collar-shoulder-seated', 20)}"
     )
     assert any(renewed in row for row in texts["fitup-accepted"])
     for key in ("fitup-mesh-remedied", "fitup-accepted"):

@@ -2344,10 +2344,11 @@ def _step_text(
     )
     knob_shaft_out = f"DRAW THE {n['pd-transgear-knob-shaft']} SHAFT OUT FORWARD."
     # The shaft back in and the cup faced again and bonded, after the cup
-    # came off.
+    # came off: 24A-24B refit the shaft, so the bond picks up after 32F's
+    # refit (Codjiflo r1 P2 on #3914, as 32U's return).
     knob_shaft_refit = (
         f"{s('knob-stack-fitted', 0)}-{s('knob-stack-fitted', 7)} ON A NEW CUP AND "
-        f"SCREW, THEN {s('collar-shoulder-seated', 5)}-{s('collar-shoulder-seated', 20)}"
+        f"SCREW, THEN {s('collar-shoulder-seated', 6)}-{s('collar-shoulder-seated', 20)}"
     )
     knurl_interference = steps.inch_window(knob_shaft.KNURL_INTERFERENCE, 4, " TO ")
     # The bonded spacer holds the arm captive on the shoulder, so the arm
