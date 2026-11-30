@@ -839,5 +839,5 @@ instruction = "Darken: a thin coat with a small cotton pad dampened in the solut
 
 [[setups.operations]]
 instruction = "Seal: wipe on {{fluid.finish}}, leave it a few minutes, wipe off the excess. Then try the 1/4 in ground bar offcut through the bore and a #1-72 screw into the crown hole by hand."
-inspection = "An even blue-black all over, no bare spot, no coating wiping off; the offcut slides through, the screw runs in. Tight: blow the bore and the hole clean of steel wool strands and try again. Still tight: by hand, the F drill through the bore or the #1-72 tap through the hole as in Setup 8 (never a larger size); blow it out, swab the bare metal with the solution, wipe dry, wipe on {{fluid.finish}} and try again; still tight, the keeper is scrap: make another."
+inspection = "An even blue-black all over, no bare spot, no coating wiping off; the offcut slides through, the screw runs in. Tight: blow the bore and the hole clean of steel wool strands and try again. Still tight: by hand, the F drill through the bore or the #1-72 tap through the hole as in Setup 8 (never a larger size); blow it out, blacken and seal the bare metal as above, try again; still tight, the keeper is scrap: make another."
 gauge_checks = "other"
