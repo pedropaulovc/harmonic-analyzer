@@ -1,23 +1,13 @@
-"""Read-back ink boxes for laying drawing annotations out clear of each other.
+"""Read-back ink boxes for placing drawing annotations clear of each other.
 
-The layout audit (``_layout_audit``) measures every annotation on the
-exported PDF, but only after the sheet is finished: a feature-control frame
-parked on a neighbouring dimension's callout text would fail the leaf with no
-way to move it.  It happened on MHA-DT-19 (pc-r7 eye pass): the cylindricity
-frame sat on the match-drill callout's "STRAPS" and "0.45", and the Ra 1.6 bar
-sat on the callout's shoulder.
+Measures rendered leadered dimension callouts and GD&T symbols directly from
+SolidWorks display data so recipes can position annotations before PDF export
+and verify clearance afterwards.
 
-This module measures a leadered dimension callout and GD&T symbols from what
-SolidWorks renders, and places a sheet's annotations from those measured
-boxes.  It asserts the result, so a longer callout cannot quietly re-collide.
-
-A leadered dimension's text block sits on its shoulder, a horizontal line of
-``IDisplayDimension::GetDisplayData`` (sheet space).  The shoulder runs under
-the full text width, and the text is centred on the annotation's
-``GetPosition``.  The block is therefore the shoulder's x-span, from the
-shoulder up to the mirror of the shoulder about that centre.  The other display
-lines are the leader, kept apart as segments so a frame beside a sloped leader
-is not reported as overlapping its whole bounding box.
+A leadered dimension's text sits on its horizontal shoulder line in
+``IDisplayDimension::GetDisplayData`` and is centred on ``GetPosition``. Its
+text box spans the shoulder width from the shoulder up to its mirror about that
+centre; remaining lines are returned separately as leader segments.
 """
 
 from __future__ import annotations
@@ -46,19 +36,16 @@ _ANNOT_SFSYM = 7
 _GDT_TYPES = frozenset({_ANNOT_DATUM, _ANNOT_GTOL, _ANNOT_SFSYM})
 _SEL_DIMENSION = 14  # swSelectType_e.swSelDIMENSIONS
 
-# Fallback only, for a GD&T symbol whose geometry cannot be read. Every symbol
-# that CAN be measured is (see _measured_gdt_box) -- a fixed square is wrong
-# for an FCF by construction, since its width tracks its compartments.
+# Fallback half-size when a GD&T symbol's geometry cannot be read; measured
+# boxes (_measured_gdt_box) are used otherwise because FCF width varies with
+# compartment count.
 _NOMINAL_GDT_HALF_M = 0.008
 
-# A SURFACE-FINISH symbol is NOT centred on its anchor. ``GetPosition`` returns
-# the LEADER'S ATTACHMENT POINT -- the bottom vertex of the check-mark triangle
-# -- and the whole body draws UP and to the RIGHT of it: triangle
-# x [ax-0.006, ax+0.006] y [ay, ay+0.011]; the "Ra 1.6" text
-# x [ax+0.013, ax+0.039] y [ay+0.010, ay+0.017]; the arm at y ~= ay+0.018.
-# Measured independently on 3+ sheets by three agents; every sample draws
-# up-right regardless of which side the target sits on, so the offsets are
-# orientation-stable for ``add_surface_finish``'s SetLeader3(BENT, SMART) call.
+# A surface-finish symbol is not centred on its anchor. GetPosition returns the
+# bottom vertex of the check-mark triangle, and the body draws up and right:
+# triangle x [ax-0.006, ax+0.006], y [ay, ay+0.011]; "Ra 1.6" text
+# x [ax+0.013, ax+0.039], y [ay+0.010, ay+0.017]; arm at y ~= ay+0.018.
+# Measured on 3+ sheets; offsets stay up-right regardless of target side.
 _SF_BOX_LEFT_M = 0.008
 _SF_BOX_RIGHT_M = 0.039
 _SF_BOX_UP_M = 0.018
@@ -161,28 +148,19 @@ def _datum_is_dimension_attached(annotation: Any) -> bool:
     """
     try:
         attachment_types = annotation.GetAttachedEntityTypes() or ()
-    except Exception:  # noqa: BLE001 -- unreadable means not dimension-attached
+    except Exception:  # noqa: BLE001 (unreadable means not dimension-attached)
         return False
     return _SEL_DIMENSION in (int(value) for value in attachment_types)
 
 
 def _measured_gdt_box(adapter: Any, annotation: Any, kind: int, *, name: str) -> Box | None:
-    """Box a datum tag or feature-control frame from the ink it renders.
+    """Box a datum tag or feature-control frame from ``IAnnotation::GetDisplayData``.
 
-    ``IAnnotation::GetDisplayData`` (``annotation_display``): lines, arcs,
-    triangles and text runs where SolidWorks draws them, leader included. NOT
-    the ``IGtol`` / ``IDatumTag`` primitives (``GetLineAtIndex`` and kin) -- on
-    MHA-DT-19 at 4:1 (pc-gdt-ink-diag, a89a13a7a) a leadered FCF's primitives
-    are a crossed 2h x 2h placeholder square at the leader's far end plus the
-    leader's last run, never the frame, and a datum tag's box lies about
-    (-9.9, -5.0) mm off its ink. The display data is where the PDF prints:
-    knife-mount's datum A and its leadered three-compartment FCF match their PDF
-    glyphs within 0.15 mm (layoutcal d09c2b9eb).
-
-    ``None``, with a ``gdt_box.fallback`` event naming the symbol and the
-    reason, when there is nothing to read. A DATUM attached to a display
-    dimension is one such case: whether its display data is sheet space is
-    unmeasured, so it keeps the nominal box.
+    Uses display data (which matches PDF glyphs within 0.15 mm) instead of
+    ``IGtol``/``IDatumTag`` primitives (which return a placeholder square for
+    leadered FCFs and offset datum tags by ~(-9.9, -5.0) mm on MHA-DT-19).
+    Returns ``None`` and emits ``gdt_box.fallback`` if unreadable or for a
+    dimension-attached datum (whose display space is unverified).
     """
     if kind == _ANNOT_DATUM and _datum_is_dimension_attached(annotation):
         reason = "dimension-attached datum"
@@ -204,17 +182,14 @@ def _measured_gdt_box(adapter: Any, annotation: Any, kind: int, *, name: str) ->
 
 
 def gdt_box(adapter: Any, annotation: Any, *, label: str) -> Box:
-    """A GD&T symbol's box from its rendered geometry where possible.
+    """Return a GD&T symbol's bounding box from its rendered geometry.
 
-    Datum tags and feature-control frames are MEASURED (``_measured_gdt_box``):
-    an FCF's anchor is its frame's TOP-LEFT corner and its width grows with
-    compartment count (41.6 mm for "Ø0.20|A|B|C" vs 32.2 mm for "0.10|A|B",
-    both 7.0 mm tall), so no fixed box can be right. A surface-finish symbol
-    keeps its measured ``_SF_BOX_*`` constants: its "Ra 1.6" text overhangs
-    the bar drawn above it by ~1.3 mm and is not among the primitives, so a
-    geometry-derived box would clip it. A symbol with no readable geometry
-    falls back to a nominal square, which still catches one placed clear off
-    the sheet.
+    Datum tags and feature-control frames use ``_measured_gdt_box`` because FCF
+    width scales with compartment count (e.g., 41.6 mm vs 32.2 mm, both 7.0 mm
+    tall, anchored top-left). Surface-finish symbols use the measured
+    ``_SF_BOX_*`` offsets since "Ra 1.6" text overhangs the bar by ~1.3 mm and
+    is omitted from display primitives. Unreadable symbols fall back to a
+    nominal square.
     """
     annotation = _sw_type_info.early_bound_or_flag(
         annotation, "IAnnotation", "GetType", "GetName", "GetPosition", "GetAttachedEntityTypes"
@@ -238,11 +213,10 @@ def gdt_box(adapter: Any, annotation: Any, *, label: str) -> Box:
 
 
 def leader_segments_of(annotation: Any, *, label: str, kind: str, owner: str) -> list[LeaderSegment]:
-    """Every straight run of ``annotation``'s registered leader(s), in sheet meters.
+    """Return all straight runs of ``annotation``'s registered leaders in sheet meters.
 
-    ``GetLeaderPointsAtIndex`` returns a flat x,y,z triple stream in sheet
-    space; consecutive points are joined, so a bent leader yields its elbow AND
-    its tail.
+    Joins consecutive xyz triples from ``GetLeaderPointsAtIndex``, so a bent
+    leader yields both its elbow and tail segments.
     """
     annotation = _sw_type_info.early_bound_or_flag(
         annotation, "IAnnotation", "GetLeaderCount", "GetLeaderPointsAtIndex"
@@ -341,14 +315,11 @@ def place_callout_clear(
 ) -> CalloutInk:
     """Move a leadered dimension callout clear of its neighbours, then prove it.
 
-    ``below`` are symbols the callout's shoulder must clear from above: their
-    lane runs under the text.  ``beside`` are symbols the text must clear from
-    the right.  The zone frame's left edge is always one of them.  The move is
-    computed from the read-back boxes, so a longer callout moves further rather
-    than re-colliding.  A move clears each neighbour by CLEAR_GAP_M plus
-    PLACE_SETTLE_M.  After the move the callout is read back again: its text
-    must clear every neighbour by CLEAR_GAP_M, its leader must not run through
-    any of them, and it must stay inside the zone frame.
+    ``below`` lists symbols the shoulder must clear from above; ``beside`` lists
+    symbols the text must clear from the right (along with the zone frame's left
+    edge). Moves are computed from read-back boxes to clear each neighbour by
+    ``CLEAR_GAP_M + PLACE_SETTLE_M``, then re-read to verify text clearance,
+    leader clearance, and sheet containment.
     """
     rebuild_drawing(adapter, label=f"measure {label}")
     region = sheet_region(adapter)

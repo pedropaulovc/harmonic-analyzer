@@ -1,50 +1,12 @@
-"""Sketch definition, anchoring and dimension records.
+"""Sketch definition, anchoring, and dimension recording for part recipes.
 
-Separate module so edits affect only recipes that use this scope.
-
-Shared infrastructure for the part reproduction scripts.
-
-Every part/assembly in ``cad/out`` is built by a ``build_<part>.py`` script in
-this directory that drives SolidWorks through the ``PyWin32Adapter`` of the
-vendored ``solidworks_mcp`` package in this directory.
-
-Conventions (see cad/DIMENSIONS.md for the dimension source of truth):
-
-* All sketch geometry is in millimetres; dimension constants are declared at
-  the top of each script and traceable to a DIMENSIONS.md row.
-* Every sketch must pass ``check_sketch_fully_defined`` before it is consumed
-  by a feature — use :func:`ensure_fully_defined`.
-
-Fully-defined recipes (probed live on SW 2026; semantic anchoring via point
-refs ``"<EntityId>.center/.start/.end"`` + ``"origin"`` and point-to-point
-driving dims, SolidworksMCP-python PRs #55/#56):
-
-* **Circles**: :func:`define_circle` anchors the centre point semantically —
-  coincident-to-origin at (0,0), an alignment relation plus one distance dim
-  on-axis, two distance dims in general position — then adds a DRIVING
-  diameter (or radius, ``size_dimension="radius"``). ``fix`` is never used.
-* **Line chains**: consecutive ``add_line`` calls sharing exact endpoint
-  coordinates get merged/coincident vertices; anchor ONE vertex with
-  :func:`anchor_point_to_origin`, then horizontal/vertical constraints and
-  per-segment length dimensions fully define the chain. Never anchor a
-  second vertex of the same chain — the dims already determine it through
-  the merged vertices and the sketch goes over-defined. For closed
-  axis-parallel chains :func:`define_rectilinear_chain` applies the whole
-  recipe (skipping the one redundant dim per direction that closure
-  implies); for closed sloped chains use :func:`define_polygon_chain`.
-  Revolve profiles whose closing segment lies on the axis need no extra
-  treatment: the merged-in centerline carries no constraints of its own.
-* **Unsigned distance dims keep the current side**: geometry is created at
-  its final coordinates and the dims match, so the solver keeps negative-
-  quadrant centres on the negative side through ``ForceRebuild3`` (probed).
-* **Over-defined triage**: ``adapter.get_over_defining_relations()`` names
-  the conflicting relations; drop the redundant anchor dim, keep the
-  semantic relation.
-* **fix is a last resort** for reference geometry that genuinely cannot be
-  dimensioned (currently only the equation-driven spring-hook curves, which
-  have no free endpoints). Every surviving ``fix`` needs an inline comment
-  justifying it.
-
+Sketch geometry is authored in millimetres (dimensions traceable to
+``cad/DIMENSIONS.md``) and checked with :func:`ensure_fully_defined` before
+feature consumption. Use :func:`define_circle` for circles,
+:func:`define_rectilinear_chain` or :func:`define_polygon_chain` for closed
+line chains (anchoring one vertex via :func:`anchor_point_to_origin` so merged
+endpoints stay non-redundant), and reserve ``fix`` for equation-driven curves
+with an inline justification.
 """
 
 from __future__ import annotations
@@ -199,18 +161,12 @@ def ensure_fully_defined(
 ) -> None:
     """Assert the active sketch is fully defined.
 
-    Raises when the sketch is under- or over-defined. On over-defined, the
-    error includes ``get_over_defining_relations()`` so the redundant anchor
-    is identifiable without opening SolidWorks; every failure also logs the
-    native relation inventories at ERROR.
-
-    ``fix_entities`` + ``allow_fix_escalation=True`` enable the fix-escalation
-    loop with a loud WARN. The only legitimate users are the whitelisted
-    equation-driven gear-gap sketches (_gear.cut_tooth_gap and its cone/
-    removable/stock-form variants): those curves re-solve from equation
-    globals on configuration changes, so no static relation/dimension scheme
-    can define them without breaking regeneration. Everything else anchors
-    points to the origin with semantic relations/dims.
+    Raises on under- or over-defined sketches and logs native relation
+    inventories (including ``get_over_defining_relations()`` on over-defined).
+    ``fix_entities`` with ``allow_fix_escalation=True`` enables progressive
+    fixing with a warning, reserved for whitelisted equation-driven gear-gap
+    sketches (``_gear.cut_tooth_gap`` and variants) that re-solve across
+    configurations.
     """
 
     def _state() -> str | None:
@@ -285,10 +241,10 @@ def anchor_point_to_origin(
     """Fully anchor a sketch point at (x, y) relative to the sketch origin.
 
     * (0, 0): coincident to the origin (safe even when creation-time
-      inference already snapped it — probed live).
+      inference already snapped it, probed live).
     * On-axis: an alignment relation supplies the zero coordinate (zero-
       valued dims are invalid) plus one distance dim for the other.
-    * General: horizontal + vertical distance dims (absolute values — the
+    * General: horizontal + vertical distance dims (absolute values; the
       solver keeps the side the geometry was created on, probed live).
 
     Sub-nanometre coordinates snap to zero (as in :func:`anchor_point_to_point`):
@@ -338,7 +294,7 @@ def anchor_point_to_point(
 ) -> None:
     """Pin ``ref2`` at offset (dx, dy) from ``ref1``: an alignment relation
     supplies a zero component (zero-valued dims are invalid), distance dims
-    the rest. Offsets are unsigned at the dim level — the solver keeps the
+    the rest. Offsets are unsigned at the dim level: the solver keeps the
     side the geometry was created on (probed live). Sub-nanometre offsets
     snap to zero: trig-derived polygon vertices land within ulps of the
     axes, and a 1e-16 dim is as invalid as a zero one."""
@@ -371,22 +327,14 @@ def anchor_point_to_point(
 
 
 class SketchDims:
-    """Ordered record of the friendly name + optional driving equation for each
-    dimension a ``define_*`` helper creates, captured AS the dim is created so
-    naming and driving never re-derive creation order downstream.
+    """Ordered record of friendly names and driving equations for sketch dimensions.
 
-    This replaces the old, fragile pattern of a hand-written positional list far
-    from the geometry (``RECT_DIMS = ["Width", "Depth", ...]``) cross-fingered to
-    match whatever order the helper happened to emit. The emitting helper owns
-    the order -- crucially, it also owns the count: an on-axis circle centre is
-    ONE dim, an off-axis centre is TWO (see :func:`anchor_point_to_origin`), so a
-    script that hard-codes three-per-circle silently mis-maps the moment a circle
-    sits on an axis. The helper knows ``x``/``y``, so it records exactly the dims
-    it emitted.
-
-    Pass one instance per sketch into the ``define_*`` helpers; after
-    ``exit_sketch`` + :func:`name_sketch`, call :meth:`apply` to rename the dims
-    and collect their (deferred) drive jobs."""
+    ``define_*`` helpers record each dimension as they emit it (e.g., one dim
+    for an on-axis circle centre vs two off-axis), keeping naming aligned with
+    creation order without positional hand-written lists. Pass one instance per
+    sketch, then call :meth:`apply` after ``exit_sketch`` + :func:`name_sketch`
+    to rename dimensions and collect deferred equation jobs.
+    """
 
     def __init__(self) -> None:
         self._rows: list[tuple[str | None, str | None]] = []
@@ -403,7 +351,7 @@ class SketchDims:
         equation target resolves after a final rebuild.
 
         Asserts the recorded count equals the feature's actual display-dimension
-        count -- the structural guard that fails loud (naming the sketch) if a
+        count, the structural guard that fails loud (naming the sketch) if a
         helper's emission ever drifts from what it recorded, instead of silently
         mis-naming."""
         feat = _feature_by_name(adapter, feature_name)
@@ -444,7 +392,7 @@ def _record_origin_anchor(
 ) -> None:
     """Record into ``dims`` exactly the centre/anchor dims that
     :func:`anchor_point_to_origin` emits for ``(x, y)``: none at the origin, one
-    on an axis, two in general -- so the record mirrors the geometry."""
+    on an axis, two in general, so the record mirrors the geometry."""
     if dims is None:
         return
     sx = 0.0 if abs(x) < 1e-9 else x
@@ -460,19 +408,11 @@ def add_line_chain(
 ) -> list[str]:
     """Draw consecutive lines through ``points`` and return their entity IDs.
 
-    The raw segments are placed with sketch inference SUPPRESSED
-    (``SketchManager.AddToDB``); the horizontal/vertical/dimension relations
-    are added afterwards by :func:`define_rectilinear_chain` /
-    :func:`define_polygon_chain` (or the caller's explicit constraints). Drawing
-    through the inference engine is nondeterministic and purely harmful here: it
-    snaps a not-quite-axis-parallel segment to an auto relation, or collapses a
-    vertex onto a neighbour/axis -- the documented cause of vanished hex
-    vertices (a 2/3-volume head) and intermittent "failed to create line" when a
-    segment runs near existing geometry. Exact-coordinate endpoints still merge
-    in the sketch DB, so the loop closes regardless. The adapter's ``add_line``
-    already authors direct-to-DB and restores ``AddToDB``; this wrap and the
-    :func:`set_sketch_direct_db` wraps some callers use are redundant and nest
-    harmlessly (retirement tracked in #3001)."""
+    Places segments with ``SketchManager.AddToDB = True`` to prevent inference
+    snaps or collapsed vertices (exact endpoints still merge in the sketch DB);
+    constraints are added afterwards by ``define_*`` helpers. Redundant with
+    ``adapter.add_line``'s own direct-to-DB wrap (retirement tracked in #3001).
+    """
     vertices = list(points) + ([points[0]] if close else [])
     sketch_mgr = adapter.currentSketchManager
     prev_add_to_db = bool(sketch_mgr.AddToDB)
@@ -490,9 +430,7 @@ def add_line_chain(
 def blank_sketch(adapter: Any, sketch_name: str) -> None:
     """Hide (blank) a sketch so it stops rendering in assemblies.
 
-    Unabsorbed sketches default to SHOWN and render in every assembly
-    instance (caught as floating tick rows above the top frame: 20 helix
-    seed circles + 20 orphan pin-hole circles, one per channel station).
+    Unabsorbed sketches default to shown and render in every assembly instance.
     """
     from solidworks_mcp.adapters.pywin32_adapter import null_callout
 
@@ -538,7 +476,7 @@ def set_sketch_direct_db(adapter: Any, enabled: bool) -> None:
     """Toggle ``SketchManager.AddToDB`` around non-axis-parallel geometry.
 
     With inferencing on (the default), a nearly-horizontal sloped line gets
-    snapped to an automatic ``horizontal`` relation — a tapered revolve
+    snapped to an automatic ``horizontal`` relation: a tapered revolve
     profile silently flattens into a rectangle (caught live on the crank
     pin: the frustum came back as a perfect cylinder; on the channel lever
     a step profile picked up redundant auto-relations and went straight to
@@ -551,17 +489,13 @@ def set_sketch_direct_db(adapter: Any, enabled: bool) -> None:
         lambda: bool(_read_member(manager, "AddToDB")), default=None
     )
     manager.AddToDB = enabled
-    # AddToDB is SESSION state on a seat that outlives this leaf, and no user
-    # preference reflects it, so the transition is recorded: a leaf that dies
-    # between an ``enabled=True`` and its matching ``False`` hands the next leaf
-    # on this seat a different authoring mode with nothing on disk to show it.
+    # AddToDB is seat session state that outlives this leaf, so record every
+    # transition to detect an earlier leaf that died before resetting it.
     _telemetry.event(
         "seat.sketch_add_to_db", enabled=enabled, previous=_scalar(previous)
     )
     if enabled and previous:
-        # Already ON before this build turned it on: nothing in a healthy
-        # sequence leaves it that way, so the seat carried it in from a leaf
-        # that died between its True and its matching False.
+        # Already enabled before this build turned it on (leaked by a prior leaf).
         _telemetry.warn(
             "sketch AddToDB was already True before this build set it -- a "
             "previous leaf on this seat left its session state behind",

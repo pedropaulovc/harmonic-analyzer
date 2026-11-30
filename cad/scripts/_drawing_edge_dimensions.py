@@ -35,16 +35,16 @@ def add_edge_dimension(
 
     The adapter's ``add_overall_dimension`` derives its picks from
     ``IView.GetOutline``, which pads the geometry with a whitespace margin, so
-    its coordinate picks can miss.  Recipes know their layout exactly — the
+    its coordinate picks can miss.  Recipes know their layout exactly: the
     explicit sheet-meter points make the pick deterministic. Revolved outlines
-    are drawing silhouettes rather than model edges, so callers must request
+    are drawing silhouettes instead of model edges, so callers must request
     ``SILHOUETTE`` for those flanks. Fails loud on either pick or dimension
     creation.
 
     ``orientation`` pins the measured direction: ``"smart"`` (default) lets
     SolidWorks infer from the picks and text position, while ``"horizontal"`` /
-    ``"vertical"`` force the X/Y component — required when a hole is located by
-    coordinate components off a datum rather than a slant centre distance (a
+    ``"vertical"`` force the X/Y component, required when a hole is located by
+    coordinate components off a datum instead of a slant centre distance (a
     slant reads ambiguous for holes not collinear with their datum).
 
     ``"angular"`` explicitly requests swAngularDimension through the documented
@@ -140,7 +140,7 @@ def add_edge_dimension(
         raise ValueError(f"unknown dimension orientation {orientation!r}")
     draw.ClearSelection2(True)
     # No rebuild here: ``Add*Dimension2`` returns an evaluated display
-    # dimension (its value, text and position read back at once -- every
+    # dimension (its value, text and position read back at once; every
     # ``_checked_dimension`` proves the value straight after this call), and
     # at ~0.45 s per ``EditRebuild3`` the per-dimension rebuild was 26 of
     # top-frame's 104 rebuilds. The finalizer rebuilds once before the
@@ -201,8 +201,8 @@ def assert_dimension_measures(
     coordinate hit-test lands on the neighbouring line the sheet prints a
     wrong locating number with no error (summing-lever's spring-hole start
     read 3.35 off the rib flange instead of 8.43 off the plate end, #1105).
-    The value alone is a weak proof -- a 20-hole row has nineteen pairs at
-    the same pitch and twenty rims at the same row X -- so the dimension's
+    The value alone is a weak proof (a 20-hole row has nineteen pairs at
+    the same pitch and twenty rims at the same row X), so the dimension's
     attached entities (``IAnnotation::GetAttachedEntities3``) must be the
     two the recipe named, each by ``_is_same_attachment``, and only then is
     ``IDimension.SystemValue`` checked against the spec constant. Returns the

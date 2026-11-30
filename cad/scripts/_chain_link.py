@@ -4,11 +4,11 @@ A roller chain is alternating INNER links (2 inner plates + 2 bushings) and
 OUTER links (2 outer plates + 2 pins). Both are an obround side-plate pair
 spanning one LINK_PITCH (pin centres at local x=0 and x=P) plus two round
 bodies at the pin stations; only the plate z, the plate hole, and the round
-body (bored bushing vs solid pin) differ -- so one builder takes the deltas.
+body (bored bushing vs solid pin) differ, so one builder takes the deltas.
 
 Each link is authored in its own frame: plates in the Front (XY) plane, the
-pin axis along local Z. Two named reference axes -- Axis1 at the x=0 station,
-Axis2 at the x=P station -- are the chain pattern's PathLink1/PathLink2 (their
+pin axis along local Z. Two named reference axes (Axis1 at the x=0 station,
+Axis2 at the x=P station) are the chain pattern's PathLink1/PathLink2 (their
 spacing IS the pattern pitch). See _chain.py for the clearance rationale (all
 gaps >= 0.25 mm; the links float as disconnected multibody solids).
 
@@ -112,7 +112,7 @@ def _sketch_plate(adapter: Any, hole_r: float) -> None:
     holep = check("plate hole P", adapter.add_circle(p, 0.0, hole_r))
     set_sketch_direct_db(adapter, False)
     # Outline: both end-arc centres anchored, both radii, all 4 junction
-    # tangents (the proven chain-loop recipe -- tangency makes the two lines
+    # tangents (the proven chain-loop recipe: tangency makes the two lines
     # the circles' common external tangents, i.e. horizontal).
     anchor_point_to_origin(adapter, f"{arc_left}.center", 0.0, 0.0, "left arc")
     anchor_point_to_origin(adapter, f"{arc_right}.center", p, 0.0, "right arc")
@@ -143,7 +143,7 @@ def _sketch_plate(adapter: Any, hole_r: float) -> None:
 
 
 def _sketch_round_bodies(adapter: Any, outer_r: float, bore_r: float | None) -> None:
-    """Front-plane circles at both pin stations -- a bored tube (bushing) when
+    """Front-plane circles at both pin stations: a bored tube (bushing) when
     ``bore_r`` is given (nested circle = even-odd hole), else a solid disc."""
     p = LINK_PITCH
     check("create_sketch bodies", adapter.create_sketch("Front"))

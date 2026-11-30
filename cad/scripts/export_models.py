@@ -1,82 +1,16 @@
-"""Export one complete recipe-keyed neutral cache: STL + STEP + scene + GLB.
+"""Export the recipe-keyed neutral cache: STL, STEP, scene JSON, and GLB.
 
-doit task: ``export`` (on the COM spine). Normally invoked via ``doit export``
-or as a prerequisite of ``doit release``; runnable standalone too.
+doit task ``export`` (also standalone). Writes per-part AP214 STEP, binary mm
+STL (colours in ``cad/out/stl/colors.json``), and isometric PNGs certified in
+``reports/release-neutral.json``, plus per-assembly boxes/scene JSON (#338) and
+GLB (threaded stock fasteners unthreaded via ``unthread_stock_fasteners``).
+Enrolled parts (``export_features.SUPPORTED_PARTS``) copy labelled STEPs from
+``package:features:<stem>``; heterogeneous purchased parts stage certified
+STEPs/PNGs from ``part:<stem>`` under ``part-neutral/``.
 
-
-For every built part: AP214 STEP, per-part STL, and the build-owned isometric
-PNG certified in ``reports/release-neutral.json``. The STEP of every part in
-``export_features.SUPPORTED_PARTS`` is copied byte-for-byte from its previously
-produced feature bundle; full export never reloads its drawing declarations.
-For every built assembly:
-a boxes/scene JSON and a composed glTF binary. The release task validates and
-stages that complete set without reopening native documents. This is also the
-offline-render feed consumed by render_offline.py —
-
-* parts: fine binary STL in MILLIMETRES, untranslated (cad/out/stl/<dashed>.STL)
-  plus an appearance colour in cad/out/stl/colors.json;
-* assemblies: cad/out/gltf/<dashed>.glb — SolidWorks' own glTF exporter
-  (SaveAs3, format inferred from the .glb extension; SW2023+), which carries
-  metre units, per-component nodes named after the components, and the
-  appearance colours as glTF materials; threaded stock fasteners appear
-  unthreaded (``unthread_stock_fasteners``), gears keep their teeth — plus
-  cad/out/boxes/<dashed>.json with
-  per-component bounding boxes (framing) and a scene graph: one entry per
-  visible leaf component with its part stem, assembly-space transform
-  (IMathTransform.ArrayData, row-vector convention, translation in
-  millimetres) and RGB. The old monolithic per-assembly STL SaveAs3 is
-  retired — nothing ever read its mesh bytes, and the GLB carries colours +
-  component identity it never had. (The scene JSON is slated to be retired in
-  favour of reading the GLB directly — issue #338.) Every referenced part gets
-  its own STL, shared across assemblies and instanced by the Blender worker
-  (so 20 cone gears cost one mesh). STL geometry is in millimetres (mesh
-  units == the scene-graph transform units, so they pair directly).
-
-Colours cascade: component-level override -> part doc colour -> the
-material-name table below (the build scripts only ever assign database
-materials) -> gray.
-
-Run after any --rebuild so the render cache tracks geometry:
-
-    uv run python cad\\scripts\\export_models.py
-
-The comparison gallery (Blender, no SolidWorks) is a SEPARATE stage -- this
-module's ``--comparisons`` mode, wired as the ``gallery`` doit task -- so the
-export above can run on a SolidWorks farm worker that has no renderer:
-
-    uv run python cad\\scripts\\export_models.py --comparisons
-
-``--features <stem> ...`` is the separate feature-bundle producer
-(the doit ``package:features:<stem>`` leaves, aggregated by ``package:features``).
-For each supported part it writes ONLY ``cad/out/features/<stem>/<dashed>.STEP``
-(every face labelled; the default-configuration ``SaveAs3`` export full export
-consumes), one ``<dashed>-<configuration>.STEP`` per configuration its spec lists
-in ``FEATURE_STEP_CONFIGURATIONS``, one ``<dashed>--<member>.STEP`` per
-non-default registry member, and beside each STEP its ``.faces.json`` face
-inventory. ``features.toml`` is bound to them later without SolidWorks
-(``export_features.py``, the ``package:manifest:<stem>`` task). It never touches
-the global STEP/STL/PNG, colour, source-digest or release-neutral files:
-
-    uv run python cad\\scripts\\export_models.py --features ch_rocker_arm ch_pivot_shaft
-
-Full export requires every enrolled STEP and inventory to exist and agree before
-copying any STEP. Missing or unbound ones fail loudly; run the corresponding
-``package:features:<stem>`` tasks first. Full export reads no manifest.
-
-Heterogeneous purchased parts declare ``configuration_quantities`` and
-``default_configuration`` in their registry row. Their changed ``part:<stem>``
-task owns all member PNG files, member STEPs under ``part-neutral/<stem>/`` and an
-execution-bound ``reports/part-neutral`` certificate. First members InnerLink,
-LeverWire and HoldDownStud use bare physical STEP/PNG names; remaining members use
-the same lowercase ``--configuration`` suffix as scene STL keys. Bare files never
-represent the whole SKU. Full export validates these immutable inputs and stages
-the exact certified STEP bytes into ``step/`` even under ``--force``, except where
-a feature bundle owns that neutral STEP (HoldDownStud: the labelled bundle STEP).
-Missing/stale bytes require rebuilding their part task, not another export
-producer. All seven member STLs remain
-scene-driven and are mandatory release inventory. No aggregate export is needed
-to qualify the changed parts' STEP/PNG outputs.
-"""
+Modes: default exports the neutral cache; ``--comparisons`` (``gallery`` task)
+renders the Blender gallery off-seat; ``--features <stem>...`` writes labelled
+STEPs and ``.faces.json`` inventories under ``cad/out/features/``."""
 
 from __future__ import annotations
 
@@ -133,17 +67,12 @@ OUT_PNG = CAD_ROOT / "out" / "png"
 # ``--features`` owns features/<underscore-stem>/{<dashed>[-<cfg>].STEP, features.toml}.
 OUT_FEATURES = CAD_ROOT / "out" / "features"
 COLORS = OUT_STL / "colors.json"
-# Per-output source-recipe digests: ``mesh|dashed-assembly -> digest`` recorded at
-# export time so a re-export fires iff the SOURCE's recipe changed. Keyed on doit's
-# churn-immune ``_stable_artefact_digest`` (below), NOT the .SLDPRT/.SLDASM mtime,
-# which SolidWorks bumps on every save-cascade / cache-restore and made every export
-# look stale each release.
+# Per-output source-recipe digests (`mesh|dashed-assembly -> digest`) keyed on
+# doit's `_stable_artefact_digest`, not .SLDPRT/.SLDASM mtimes which SolidWorks
+# bumps on save cascades and cache restores.
 SRC_DIGESTS = OUT_STL / "export-src.json"
-# Sentinel key in that file recording the EXPORTER's own version (this module's
-# source). The per-source recipe digest is blind to the export/format/scene/colour
-# logic here, so without this a change to the exporter would leave every output
-# looking fresh and ship stale STEP/STL/scene JSON (codex review). A sentinel
-# mismatch invalidates the whole cache -> full regeneration through the new logic.
+# Sentinel key recording this exporter's own digest so exporter/format changes
+# invalidate the cache even when part recipes are unchanged (codex review).
 _EXPORTER_KEY = "__exporter__"
 NEUTRAL_MANIFEST = CAD_ROOT / "out" / "reports" / "release-neutral.json"
 NEUTRAL_SCHEMA = "harmonic-analyzer/release-neutral@4"
@@ -173,23 +102,12 @@ MATERIAL_RGB = {
 }
 DEFAULT_RGB = (0.55, 0.55, 0.55)
 
-# Declared baseline for every neutral export this module writes: a fine BINARY
-# STL in millimetres at the model origin (byte-identical to the part build's own
-# STL, which _part_save.export_part_stl enforces from the same ids) and STEP AP214
-# so the .step carries colours, face names and split periodic faces. Full export
-# and ``--features`` enforce this one spec; enrolled STEPs are copied from the
-# scoped producer, not written again. SHOW_INFO -> False because
-# every export would otherwise block an unattended run on the per-file
-# "Save <name>.STL?" modal.
-#
-# ENFORCED, never saved-and-restored: the old set_export_prefs/
-# restore_export_prefs pair captured the seat's OBSERVED values and handed them
-# back in a ``finally``, so a leaf dying inside the export (crash, COM
-# disconnect, or one of our own watchdog os._exit paths, which skip ``finally``
-# by construction) stranded the mutated values on a seat that lives on -- and the
-# next run captured the stranded value as "the original" and restored it forever.
-# Nothing downstream wants any other value, so the state is asserted at the start
-# of the export and deliberately left in place. See _preferences.enforce_preferences.
+# Baseline neutral export preferences: fine binary mm STL at model origin
+# (matching _part_save.export_part_stl), STEP AP214 (colours, face names, split
+# periodic faces), and SHOW_INFO=False so STL export never pops a modal dialog.
+# Enforced unconditionally at export start instead of save-and-restored in
+# finally, because crashes or watchdog os._exit skip finally and strand bad
+# seat preferences for later runs (see _preferences.enforce_preferences).
 STEP_EXPORT_PREFERENCES = step_export_preferences()
 EXPORT_PREFERENCES = PreferenceSpec(
     label="neutral-export",
@@ -314,8 +232,8 @@ def doc_rgb(doc: Any) -> tuple[float, float, float]:
 def comp_rgb(comp: Any) -> tuple[float, float, float] | None:
     """Component-level appearance override, or None when unset.
 
-    Most components carry NO override (SolidWorks displays the part-doc
-    colour cascade), so None is the common case — the scene writer fills it
+    Most components carry no override (SolidWorks displays the part-doc
+    colour cascade), so None is the common case: the scene writer fills it
     from the part-doc colours after the part exports refresh them."""
     try:
         return _valid_rgb(comp.GetMaterialPropertyValues2(1, None) or ())
@@ -346,7 +264,7 @@ def scan_assembly(adapter: Any, part_colors: dict) -> tuple[list, list, set[tupl
     """(boxes, scene components, referenced (stem, cfg, mesh) keys).
 
     The SolidWorks API reports boxes and transforms in metres (system units);
-    they are scaled to MILLIMETRES here so the persisted scene graph matches the
+    they are scaled to millimetres here so the persisted scene graph matches the
     millimetre STL meshes it is rendered against."""
     model = _early_bound(adapter.currentModel, "IAssemblyDoc")  # IAssemblyDoc for GetComponents (same dispatch)
     # Name order, never the seat's (issue #2686): the scene lists the same order.
@@ -390,9 +308,8 @@ def scan_assembly(adapter: Any, part_colors: dict) -> tuple[list, list, set[tupl
         mesh = mesh_key(stem, cfg)
         if mesh not in part_colors:
             # Opportunistic part-doc read: GetModelDoc2 returns None for a
-            # LIGHTWEIGHT component — seed nothing then, so a lightweight scan
-            # can't pollute colors.json with defaults; the scene writer fills
-            # missing colours from the part exports' authoritative doc reads.
+            # lightweight component; seed nothing then so missing colours get
+            # filled from the part exports' authoritative doc reads.
             try:
                 doc = comp.GetModelDoc2()
                 if doc:
@@ -455,18 +372,14 @@ def _exporter_digest() -> str:
 
 
 def load_src_digests() -> dict[str, str]:
-    """Recorded source digests -- but ONLY if written by this same exporter version.
-    A changed exporter (its ``__exporter__`` sentinel no longer matches) invalidates
-    the whole cache, so every output regenerates through the new format logic."""
+    """Return recorded source digests if written by this exporter version, else {}."""
     if not SRC_DIGESTS.exists():
         return {}
     try:
         data = dict(json.loads(SRC_DIGESTS.read_text(encoding="utf-8")))
     except Exception:
-        # ANY unusable sidecar -- unreadable, invalid JSON, or valid-but-not-an-object
-        # (`null`/`0` -> dict() TypeError) from an interrupted save / partial copy --
-        # must not abort the export. Return {} so the untrusted/force path regenerates
-        # and rewrites a valid file (mirrors exporter_untrusted's broad guard).
+        # Treat any unreadable or malformed sidecar as empty so the untrusted
+        # force path regenerates and rewrites a valid file.
         return {}
     if data.pop(_EXPORTER_KEY, None) != _exporter_digest():
         return {}
@@ -481,16 +394,12 @@ def save_src_digests(digests: dict[str, str]) -> None:
 
 
 def exporter_untrusted() -> bool:
-    """True when the existing outputs are NOT known to have been produced by THIS
-    exporter version -- the ``export-src.json`` sentinel is absent (first run, or the
-    cache was deleted) OR does not match the current exporter/helper closure.
-    ``load_src_digests`` already empties the digest map on a mismatch, which re-exports
-    every DECLARED target (its recipe digest no longer matches ``{}``) -- but an
-    UNDECLARED target (a generated stretch-spring mesh, ``src_digest`` -> None) is
-    mtime-gated and ignores the map, so an old STL newer than its ``.SLDPRT`` would still
-    read fresh. main() folds this into ``force`` so an untrusted cache regenerates EVERY
-    mesh through the current logic (codex review). A missing sentinel counts as untrusted
-    because pre-sentinel outputs carry no proof of which exporter made them."""
+    """True when ``export-src.json`` is missing or mismatches this exporter version.
+
+    ``load_src_digests`` clears declared targets on mismatch, while undeclared
+    mtime-gated meshes (e.g. stretch springs) ignore the map. Folding this into
+    ``force`` in ``main()`` regenerates every mesh through the current exporter
+    (codex review)."""
     if not SRC_DIGESTS.exists():
         return True
     try:
@@ -504,7 +413,7 @@ def _import_dodo() -> Any:
     """dodo.py (repo root, off cad/scripts' path) is doit's build graph plus the
     exact recipe digest its ContentChecker + remote-cache key use. Reusing it makes
     export's staleness immune to SolidWorks' save-metadata byte churn and cache-restore
-    mtime churn -- so a
+    mtime churn, so a
     part/assembly re-exports iff doit itself would consider it rebuilt. export_models.py
     always runs as its own process, so this never races the orchestrator."""
     repo_root = str(CAD_ROOT.parent)
@@ -517,7 +426,7 @@ def _import_dodo() -> Any:
 
 def src_digest(src: Path) -> str | None:
     """Churn-immune recipe digest of a built ``.SLDPRT``/``.SLDASM`` (``None`` when it
-    is not a declared build target -- the caller then falls back to mtime)."""
+    is not a declared build target; the caller then falls back to mtime)."""
     try:
         return _import_dodo()._stable_artefact_digest(str(src.resolve()))
     except Exception:
@@ -929,13 +838,10 @@ def stage_release_neutral(stage: Path) -> dict[str, int]:
 
 
 def _save_as(doc: Any, out: Path) -> int:
-    """SaveAs3 to ``out``, guaranteeing THIS call produced a REAL file: remove any prior
-    output first, so a SaveAs3 that fails (a locked / read-only path) leaves NO file and
-    raises -- instead of silently leaving a stale export that the existence check would
-    pass and a fresh digest would then stamp current. Also reject a zero-byte placeholder
-    (SolidWorks can drop one before an export failure) -- the release exporter already
-    treats size 0 as a failed save; the digest-cached path must too, or the empty output
-    gets recorded fresh (codex review). Returns the SaveAs3 status for logging."""
+    """SaveAs3 to ``out``, removing any prior output first and rejecting empty files.
+
+    Avoids mistaking a stale or zero-byte placeholder for a successful save on
+    the digest-cached path (codex review). Returns the SaveAs3 status."""
     with _telemetry.span(
         "export.save_as",
         output=str(out),
@@ -1011,17 +917,13 @@ def _switch_configuration(adapter: Any, doc: Any, stem: str, cfg: str) -> bool:
     return True
 
 
-# The GLB alone shows threaded stock fasteners unthreaded (#2886): their swept
-# ThreadGroove is invisible in the simulator but dominates the GLB. Each such part
-# carries a ``<cfg> Simplified`` child suppressing that groove alone
-# (_stock_fastener._save_stock_part passes (THREAD_FEATURE,)). The assembly
-# ``Default Simplified`` cannot be exported instead: it also strips gear teeth.
-# So after the scene, PNG and every neutral export have read Default, only those
-# components are re-pointed in the open, never-saved assembly and every loaded
-# subassembly document, and the leaf closes without saving.
+# GLB export alone shows threaded stock fasteners unthreaded (#2886): swept
+# ThreadGroove bloats the GLB while assembly `Default Simplified` also strips
+# gear teeth. After scene/PNG/neutral reads finish on Default, re-point those
+# components to `<cfg> Simplified` in memory and close without saving.
 def threaded_stock_parts(stems: Iterable[str]) -> frozenset[str]:
     """Dashed stems whose builder imports a ``stock_recipe(..., threaded=True)``
-    recipe -- the declaration ``_stock_fastener`` validates before saving."""
+    recipe (the declaration ``_stock_fastener`` validates before saving)."""
     scripts = Path(__file__).resolve().parent
     threaded: set[str] = set()
     for stem in stems:
@@ -1117,7 +1019,7 @@ def _effective_tex_coord(info: dict[str, Any]) -> int:
     ``KHR_texture_transform`` extension's ``texCoord`` overrides the slot's own
     ``texCoord`` (default 0) on every consumer that supports the extension, and
     the exporter writes the same set in both places when it has no separate
-    pre-transform UV set -- so the override, when present, is the one that
+    pre-transform UV set, so the override, when present, is the one that
     decides whether a dropped ``TEXCOORD_N`` orphans the slot."""
     transform = info.get("extensions", {}).get("KHR_texture_transform", {})
     if isinstance(transform, dict) and "texCoord" in transform:
@@ -1126,23 +1028,14 @@ def _effective_tex_coord(info: dict[str, Any]) -> int:
 
 
 def sanitize_glb(path: Path) -> list[dict[str, Any]]:
-    """Repair a SolidWorks-exported glTF binary in place so Blender can import it.
+    """Repair SolidWorks glTF binaries in place so Blender can import them.
 
-    SolidWorks' glTF exporter (``SOLIDWORKSGLTF``) can write a primitive whose
-    ``TEXCOORD_0`` accessor has a DIFFERENT element count from its ``POSITION``
-    accessor (seen on textured cast-iron faces: harmonic-base 850 UVs / 450
-    positions, top-frame 576 / 580 in the v31 bundle). Blender's importer
-    indexes the UV array by the vertex indices and dies with
-    ``IndexError: index 576 is out of bounds for axis 0 with size 576`` --
-    which meshprobe then surfaced as a worker timeout. The spec requires every
-    attribute accessor of a primitive to share one count, so the mismatched
-    attribute is dropped (its buffer bytes stay, unreferenced); a texture slot
-    whose EFFECTIVE UV set (``KHR_texture_transform.texCoord`` when the slot
-    carries that extension, else ``textureInfo.texCoord``) was dropped is
-    removed on a clone of the material (slots on surviving sets keep their
-    textures) so the file stays valid. Returns one record per dropped attribute (empty when the
-    file was already clean) -- the caller logs them; a clean file is not
-    rewritten at all."""
+    SolidWorks' glTF exporter can write primitives whose ``TEXCOORD_0`` count
+    differs from ``POSITION`` (seen on cast-iron faces in v31: harmonic-base
+    850/450, top-frame 576/580), causing Blender ``IndexError``. Drops mismatched
+    attributes and clones materials to strip only texture slots referencing
+    dropped UV sets (honouring ``KHR_texture_transform.texCoord``). Returns
+    dropped attribute records; clean files are not rewritten."""
     with path.open("rb") as fh:
         magic, version, _length = struct.unpack("<III", fh.read(12))
         json_len, json_type = struct.unpack("<II", fh.read(8))
@@ -1182,9 +1075,8 @@ def sanitize_glb(path: Path) -> list[dict[str, Any]]:
                     removed_uv_sets.add(int(key.split("_", 1)[1]))
             if not removed_uv_sets or "material" not in prim:
                 continue
-            # Only the texture slots whose EFFECTIVE UV set was removed lose
-            # their texture; a slot on a surviving set (e.g. texCoord 1 when
-            # only TEXCOORD_0 was dropped) keeps it.
+            # Strip only texture slots whose effective UV set was dropped; slots
+            # on surviving sets (e.g. texCoord 1 when TEXCOORD_0 dropped) stay.
             src = prim["material"]
             source = materials[src]
             pbr_src = source.get("pbrMetallicRoughness", {})
@@ -1253,11 +1145,9 @@ def export_build_png(adapter: Any, stem: str) -> None:
 def validated_outputs(
     parts: list[str], assemblies: list[str], scene_assemblies: set[str] | None = None,
 ) -> set[Path]:
-    """Every render-cache output whose freshness THIS run establishes for the current
-    manifest: each manifest part's STL + STEP; each manifest assembly's boxes JSON +
-    composed GLB and every part-mesh STL its scene references; plus the colours /
-    digests sidecars. Only existing files are returned. Used to SCOPE the stamp so it
-    can't refresh a non-manifest leftover (a stale subassembly scene) it never checked."""
+    """Return existing render-cache outputs validated by this run for the current
+    manifest (part STL/STEP, assembly boxes/GLB, referenced scene STLs, colours,
+    and digests). Scopes timestamp refresh so unchecked leftovers are untouched."""
     out: set[Path] = {COLORS, SRC_DIGESTS}
     for m in parts:
         d = m.replace("_", "-")
@@ -1281,15 +1171,12 @@ def validated_outputs(
 
 
 def stamp_render_cache_current(outputs: set[Path]) -> None:
-    """Downstream freshness guards (``render_offline``, ``cut_release``) assert each
-    render-cache output is no OLDER than its SolidWorks source BY MTIME. But the remote
-    cache restore bumps a restored native's mtime to now (safety), so a legitimately
-    fresh, digest-unchanged output we (correctly) did NOT rewrite can look older and
-    trip those guards. A SUCCESSFUL export means the render cache is current, so re-stamp
-    the outputs THIS run proved fresh / regenerated to now -- a truthful post-condition,
-    not a rebuild. Scoped to ``outputs`` (see :func:`validated_outputs`), NOT a blanket
-    glob, so a non-manifest leftover this run never checked is never falsely refreshed
-    (codex review). Best-effort: a utime failure never fails the export."""
+    """Bump mtimes of validated ``outputs`` to now (best-effort).
+
+    Downstream freshness guards (``render_offline``, ``cut_release``) check mtime
+    against SolidWorks natives, whose mtimes advance on remote-cache restore.
+    Restamping only the outputs this run proved fresh avoids false staleness
+    without refreshing unchecked non-manifest leftovers (codex review)."""
     now = time.time()
     for f in outputs:
         try:
@@ -1302,13 +1189,10 @@ def stamp_render_cache_current(outputs: set[Path]) -> None:
 def _source_changed(stem: str, mesh: str, digests: dict[str, str]) -> bool:
     """True when ``<stem>``'s recipe digest differs from the one ``mesh`` was exported
     at. Falls back to STL-vs-SLDPRT mtime only when the part is not a declared target
-    (digest unavailable) -- churn-immune otherwise."""
+    (digest unavailable); churn-immune otherwise."""
     src = OUT_SLDPRT / f"{stem}.SLDPRT"
-    # A vanished native is STALE, never fresh: the recipe digest is content-free (it
-    # would still resolve for a declared target whose .SLDPRT was deleted), so without
-    # this a matching recorded digest reports fresh and the old STL gets stamped
-    # current -- then render_offline fails on the missing part source. Stale -> the
-    # export tries to open it and fails loud instead (codex review).
+    # Missing native is always stale: recipe digests still resolve for a deleted
+    # .SLDPRT, so reject here before stamping an orphaned STL fresh (codex review).
     if not src.exists():
         return True
     cur = src_digest(src)
@@ -1323,7 +1207,7 @@ def asm_source_changed(
 ) -> bool:
     """True when the assembly's recipe digest differs from the one its boxes/scene were
     exported at. Falls back to boxes-JSON-vs-SLDASM mtime only when the digest is
-    unavailable (dodo import failed) -- so a broken import degrades to the old behaviour,
+    unavailable (dodo import failed), so a broken import degrades to the old behaviour,
     never a silent skip."""
     if not src.exists():  # vanished native -> stale, never a silent fresh (see above)
         return True
@@ -1341,10 +1225,10 @@ def asm_source_changed(
 
 
 def part_stl_stale(stem: str, mesh: str, colors: dict, digests: dict[str, str]) -> bool:
-    """Referenced-part STL freshness: the STL is present, its colour is cached, and the
-    source part's recipe is unchanged. Referenced-only parts get NO per-part STEP (only
-    manifest parts + assemblies do), so a STEP is NOT required here -- requiring one made
-    every referenced part re-export forever once the manifest held only the assembly."""
+    """Referenced-part STL freshness (STL present, colour cached, recipe unchanged).
+
+    Referenced-only parts do not get per-part STEPs (only manifest parts do), so
+    a STEP is not required here."""
     stl = OUT_STL / f"{mesh}.STL"
     return (not _nonempty(stl) or mesh not in colors
             or _source_changed(stem, mesh, digests))
@@ -1377,7 +1261,7 @@ def assert_configs_distinct(stem: str, crc_by_mesh: dict[str, int]) -> None:
     """Every configuration of a multi-config part is distinct geometry by design
     (the cone-gear / transgear tooth counts all differ). Two configs sharing a
     byte-identical STL means the per-config export captured a stale, un-rebuilt
-    configuration — fail loud rather than ship a mislabelled mesh (the
+    configuration; fail loud instead of shipping a mislabelled mesh (the
     non-deterministic lazy-regenerate race that shipped --t18 as 12-tooth in
     v0.5.1; see build_cone_gear's ForceRebuild3 note)."""
     if len(crc_by_mesh) < 2:
@@ -1527,12 +1411,8 @@ def _rendered_pair_ids(lines: list[str]) -> set[str]:
 
 
 def _prune_stale_gallery() -> None:
-    """Delete generated gallery artefacts (render/composite/ref files + scores
-    entries) whose pair id is no longer in the manifest, so a removed/renamed
-    pair leaves nothing stale for the release to stage and ``len(scores)`` stays
-    honest. TARGETED -- it keeps the current pairs, so it does NOT force a full
-    re-render; ``render_offline --stale-only`` then re-renders only the pairs
-    whose geometry actually changed."""
+    """Delete generated gallery files and scores for pair ids removed from the
+    manifest while keeping current pairs intact for ``render_offline --stale-only``."""
     manifest = json.loads((COMPARISONS_DIR / "manifest.json").read_text(encoding="utf-8"))
     ids = {p["id"] for p in manifest.get("pairs", [])}
     expected: set[str] = set()
@@ -1567,23 +1447,13 @@ def _prune_stale_gallery() -> None:
 
 
 def assert_gallery_inputs_current(manifest: dict) -> None:
-    """Fail LOUD when the STL/scene inputs the gallery renders are not this model's.
+    """Verify exported STL/scene inputs match the current model's recipe digests.
 
-    The renderer cannot check this itself: it runs under its own PEP 723 metadata,
-    so `uv run render_offline.py` gets an ephemeral pillow-only env with neither
-    `dodo` nor this module importable. And mtimes are meaningless here -- `export`'s
-    outputs arrive by remote-cache RESTORE, in arbitrary order, carrying the
-    archive's timestamps. So the check belongs HERE, in the project env, right
-    before the renderer is launched.
-
-    Compare what the exporter RECORDED for each mesh/scene against that artefact's
-    current churn-immune recipe digest (the same `_stable_artefact_digest` doit and
-    the remote cache key use). It is COMPARATIVE where it can be: an unrecorded key,
-    an undeclared target (`src_digest` -> None) or a model with no built artefact
-    cannot decide staleness and is skipped -- a foreign ledger already forces a full
-    re-export, and a missing model is the renderer's own error to raise. A missing
-    COMPONENT source is fatal here: the digest is recipe-derived, so it matches for
-    a source that no longer exists.
+    ``render_offline.py`` runs in an isolated PEP 723 env without ``dodo``, and
+    cache-restored mtimes are unreliable, so this check runs here before launch.
+    Compares recorded digests against ``_stable_artefact_digest`` where available
+    (skipping unrecorded/undeclared targets); any missing component native fails
+    here because its recipe digest would still match the ledger.
     """
     recorded = load_src_digests()
     models = sorted({p["model"] for p in manifest.get("pairs", []) if p.get("model")})
@@ -1603,11 +1473,8 @@ def assert_gallery_inputs_current(manifest: dict) -> None:
             continue
         for key, src in targets:
             if not src.is_file():
-                # `_stable_artefact_digest` is RECIPE-derived, so it happily
-                # digests a declared target whose file is gone -- and that digest
-                # can match the ledger. The renderer used to catch this with its
-                # `src.stat()`; now that it only checks the output exists, an
-                # orphaned STL would render and ship unless this rejects it.
+                # `_stable_artefact_digest` is recipe-derived and still matches
+                # if the native .SLDPRT is missing; reject orphaned STLs here.
                 raise FileNotFoundError(
                     f"gallery source {src} is missing but {key} claims to come "
                     f"from it — re-run export"
@@ -1627,19 +1494,13 @@ def assert_gallery_inputs_current(manifest: dict) -> None:
 
 
 def refresh_comparison_gallery() -> None:
-    """Produce the offline comparison gallery from the exported STLs.
+    """Build or refresh the offline comparison gallery from exported STLs.
 
-    Runs render_offline (Blender, no SolidWorks) ``--stale-only`` when the
-    content-keyed gallery inputs are unchanged, so only pairs whose geometry
-    changed re-render. A manifest/reference/tool change forces a full render
-    because render_offline's own stale predicate does not include renderer code.
-    The renderer already composites every pair it renders; a separate full
-    composite pass is needed only when outputs remain incomplete. Gallery HTML
-    is rebuilt only when renders or gallery inputs changed.
-
-    This is the whole of ``--comparisons`` (the ``gallery`` doit task), so every
-    failure is FATAL: a missing renderer or a failed render/scoring step must
-    fail the task rather than let the release bundle a stale gallery.
+    Runs ``render_offline`` (Blender, no SolidWorks) with ``--stale-only`` when
+    content-keyed gallery inputs are unchanged, or a full render when manifest,
+    references, or renderer code changed. Runs a full composite pass only if
+    outputs remain incomplete and rebuilds HTML on any change; all failures abort
+    the ``gallery`` task so releases never ship stale comparisons.
     """
     with _telemetry.span("export.comparisons") as sp:
         manifest = json.loads(
@@ -1681,11 +1542,8 @@ def refresh_comparison_gallery() -> None:
             _stamp_gallery_outputs_current(manifest)
             _telemetry.info("comparison gallery already current")
             _telemetry.event("comparisons.current", pairs=pair_count)
-        # ``outputs_complete`` was measured BEFORE composite/gallery ran, and
-        # ``_run_tool`` only proves exit 0. A tool that exits clean without
-        # writing its outputs would stamp the input digest anyway, so the next
-        # build -- and the release staging that trusts this certificate --
-        # would treat a hollow gallery as current (CodeRabbit, PR #770).
+        # Re-check completeness after composite/gallery ran so a tool exiting 0
+        # without writing outputs cannot stamp an incomplete gallery current (PR #770).
         if not _gallery_outputs_complete(manifest):
             raise RuntimeError(
                 "comparison gallery tools exited 0 without producing every "
@@ -1818,17 +1676,12 @@ def main() -> int:
     producers = stage_neutral_producers(parts)
     producer_outputs = set(producers)
 
-    # An untrusted cache (sentinel absent or mismatched) forces a FULL export so even
-    # mtime-gated undeclared targets regenerate through the current logic, not just the
-    # digest-gated declared ones (codex review).
+    # Untrusted cache (missing/mismatched sentinel) forces a full export across
+    # both digest-gated and mtime-gated meshes (codex review).
     force = args.force or exporter_untrusted()
-    # Only RECORD source digests when the caller vouches the natives are current --
-    # i.e. the doit ``export`` task, which runs on the COM spine AFTER every part /
-    # assembly is (re)built (dodo passes ``--record-digests``). A bare standalone run
-    # may export a not-yet-rebuilt native, so stamping its recipe digest would make a
-    # later same-recipe build's fresh geometry look already-exported and get skipped
-    # (codex review). Standalone still READS the cache (fast "all fresh"); it just
-    # never writes, so it can never poison it.
+    # Record digests only when the caller vouches natives are current (`doit
+    # export` passes `--record-digests` after builds). Standalone runs read the
+    # cache but never write it, so unbuilt natives cannot poison it (codex review).
     record = args.record_digests
     colors = load_colors()
     digests = load_src_digests()
@@ -1841,7 +1694,7 @@ def main() -> int:
         return _certified_output_changed(path, certified, certified_drift)
 
     assemblies = list(ASSEMBLY_ORDER)
-    # Every assembly is scene-bearing (boxes/scene JSON + composed GLB) — the
+    # Every assembly is scene-bearing (boxes/scene JSON + composed GLB); the
     # comparison manifest no longer scopes which assemblies get a scene.
     scene_assemblies = set(assemblies)
 
@@ -1936,15 +1789,10 @@ def main() -> int:
                 src = OUT_SLDASM / f"{dashed}.SLDASM"
                 check(f"open {src.name}", adapter.open_model(str(src)))
                 doc = adapter.currentModel
-                # Assembly STEP is deliberately omitted: native Pack-and-Go plus
-                # the scene graph + glTF cover assembly consumption, while
-                # assembly STEP was the dominant export cost (413 s top, 379 s frame
-                # in v0.20.0). Part STEP remains the archival exact-BREP surface.
-                # The old monolithic assembly STL is retired too (nothing read its
-                # mesh bytes) — assemblies export SolidWorks' own glTF binary
-                # instead: metre units, per-component named nodes (pattern-
-                # generated instances lose their friendly name — SW exporter
-                # quirk), appearance materials.
+                # Omit assembly STEP (Pack-and-Go + scene + glTF cover assembly
+                # consumers; assembly STEP cost 413 s top / 379 s frame in v0.20.0)
+                # and monolithic assembly STL. Export glTF binary instead (metre
+                # units, named nodes except SW-patterned instances, materials).
                 (OUT_STEP / f"{dashed}.STEP").unlink(missing_ok=True)
                 (OUT_STL / f"{dashed}.STL").unlink(missing_ok=True)
                 # Fresh cache: only resolved-component doc reads land in
@@ -2058,10 +1906,8 @@ def main() -> int:
                 d = src_digest(OUT_SLDASM / f"{dashed}.SLDASM") if record else None
                 if d is not None:
                     digests[dashed] = d
-            # Persist the digest cache + exporter sentinel ONLY on a fully successful
-            # export -- inside the `finally` a partial failure would stamp the current
-            # sentinel, so the next run's exporter_untrusted() goes false and skips the
-            # not-yet-regenerated fallback meshes (codex review).
+            # Persist digest cache and exporter sentinel only on full success;
+            # writing in `finally` would mark partial exports trusted (codex review).
             if record:
                 save_src_digests(digests)
             return done

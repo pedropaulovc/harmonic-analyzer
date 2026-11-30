@@ -1,25 +1,13 @@
-"""Four-view purchased-part reference sheets, linked to the native source part.
+"""Four-view purchased-part reference sheets linked to the native source part.
 
-Every view is hidden-lines-removed. Optional native supplier references use
-explicit annotation margins reserved before fitting. Front/Top/Right share
-the largest fitting standard scale, projected from Front; when only Top's
-band is short, Top takes spare height from the Front/Right row. Isometric has
-its own fitting scale and stays unannotated. All supplier dimensions are
-reference-only, not fabrication controls or claims that nominal envelopes
-survive every physical feature.
+Places hidden-lines-removed Front/Top/Right views at the largest shared
+standard scale plus an unannotated Isometric view; optional supplier dimensions
+are reference-only and reserve explicit pre-fit margins.
 
-Supplier sources are opened read-only and observed through view creation,
-formatting, export and close, with a final SHA-256 guard on error paths too.
-These checks detect mutation; read-only-at-open does not guarantee native source
-preservation. Native outline fitting uses refreshed display geometry and records
-each real candidate without replay; custom readers retain their own contract.
-
-The footer, bottom-left above the border and left of the title block, reads
-top to bottom: the part's own notes (installation, or a spring's acceptance
-data), one general line, then ITEM (the catalogue designation in plain text,
-passed by each drawing script), SUPPLIER and SKU (linked to the source part).
-The title block alone gives material and finish (rule 2), so the supplier's
-stock name, which restates the material, is read and checked but not printed.
+Supplier sources are opened read-only and checked with a SHA-256 guard across
+view creation, formatting, export, and close (including error paths) to detect
+mutation. The bottom-left footer lists part notes, a general line, ITEM,
+SUPPLIER, and SKU; material and finish stay in the title block (rule 2).
 """
 
 from __future__ import annotations
@@ -252,7 +240,7 @@ def _supplier_source_checkpoint(
     evidence: list[dict[str, Any]],
     configuration: str | None = None,
 ) -> Callable[[str], None]:
-    """Observe the original native part, not just a same-named loaded document.
+    """Observe the original native part instead of a same-named loaded document.
 
     Read-only-at-open is not a persistence guarantee. Dirty presentation is
     diagnostic only, as is comparison between the different source/drawing
@@ -671,11 +659,9 @@ def fastener_view_cells(
 def _project_from_front(cells: tuple) -> tuple:
     """Fit Right in Front's row and Top in Front's column (third angle).
 
-    Each view centres on its own fit cell, and supplier lanes inset the cells
-    differently, so RIGHT sat about 3 mm below FRONT and TOP up to 51.5 mm
-    beside it (the dowels' application lane). Front and Right project the same
-    model height, Front and Top the same width, so fitting each pair in the
-    overlap of its cells keeps them aligned at any scale.
+    Supplier lanes inset cells differently, so centring each view in its own
+    cell misaligned Right and Top relative to Front. Fitting each pair inside
+    the overlap of their cells keeps third-angle alignment at any scale.
     """
     boxes = {name: cell for name, _, cell in cells}
     if not {"*Front", "*Top", "*Right"} <= set(boxes):
@@ -1553,28 +1539,15 @@ def build_purchased_fastener_drawing(
 ) -> dict[str, str]:
     """Export Front/Top/Right plus Isometric without fabrication dimensions or PMI.
 
-    ``item`` is the catalogue designation printed on the ITEM row, e.g.
-    ``#4-40 x 1/4 SOCKET SET SCREW, CUP POINT``; without one the row prints
-    the registry stock name (pd_vn_transgear_pivot_screw, reworked in PR #1477).
-    ``cut_to_suit`` marks a fastener its registry installation note cuts at
-    assembly.  ``number_fit`` opts a sheet whose registry number overruns the
-    DWG. NO. cell into the measured fit (:func:`_fit_number`).
-    ``general_text`` overrides only the footer's general line (the same
-    reserved line and native text/extent readbacks); None keeps the
-    ``cut_to_suit``-selected default.
-    ``title_block_setup`` formats existing linked title notes and returns their
-    mandatory final-rebuild check, as for purchased-part reference sheets.
-    ``view_placement`` optionally translates fitted views before their origin
-    snapshot and returns a mandatory final-rebuild proof. It must preserve
-    scales, sources and orientations; final cell/ink checks remain unchanged.
-    ``view_layout="supplier_top"`` reserves the supplier screw family's Top
-    annotation lanes; ``"tall_top"`` gives a longer axial Top view. Neither
-    changes annotation margins or the standard-scale fitting contract.
-    Supplier hooks import native reference sizes after fitting; explicit margins
-    reserve their annotation space before scale selection. Pass the same mutable
-    settled-check list the hook populates, or a predeclared read-only assertion.
-    Final checks run after the finalizer's last rebuild, without refitting.
-    ``unit`` is the part's ``drawing_unit`` (``new_project_drawing``).
+    ``item`` sets the ITEM row designation (defaulting to the registry stock
+    name, PR #1477); ``cut_to_suit`` and ``general_text`` control the footer
+    general line; ``number_fit`` enables measured shrinking (:func:`_fit_number`)
+    when a registry number overruns the DWG. NO. cell. ``title_block_setup``
+    and ``view_placement`` run optional formatting/translation hooks returning
+    mandatory post-rebuild checks. ``view_layout`` selects standard,
+    ``"supplier_top"``, or ``"tall_top"`` view cells; ``supplier_dimensions``
+    imports reference sizes after fitting with space reserved by
+    ``supplier_margins``. ``unit`` sets ``new_project_drawing``'s length unit.
     """
     stock = fastener(spec.artifact_stem)
     source = spec.source
@@ -1873,8 +1846,8 @@ def _build_reference_sheet(
                     raise RuntimeError(
                         f"{view.GetOrientationName()}: supplier configuration did not persist"
                     )
-        # Later insertions may auto-adjust the sheet scale. Pin all views only
-        # after insertion so the measurement pass is genuinely at native 1:1.
+        # Later insertions may auto-adjust the sheet scale; pin all views after
+        # insertion so the measurement pass runs at native 1:1.
         for view in views:
             view.UseSheetScale = 0
             view.ScaleRatio = double_array([1.0, 1.0])
@@ -1988,13 +1961,10 @@ def _build_reference_sheet(
                 caption += f"  {view_scale[0]}:{view_scale[1]}"
             if spring and name == "*Front":
                 caption += "  (SHOWN AT INSTALLED LENGTH)"
-            # Under the view itself, not the cell's floor: a short view in a
-            # tall cell (the counter spring's TOP) left its caption stranded
-            # mid-field (r4 review, rule 15). The fit keeps outlines in cells,
-            # so this only ever lifts a caption toward its own view. A view
-            # with a centre mark keeps the cell floor: the mark's scaled cross
-            # reaches past the outline and struck lifted captions (r5, 8:1
-            # pins, rule 14).
+            # Place captions under the view outline instead of the cell floor so
+            # short views (e.g., counter spring Top) do not leave captions
+            # stranded (rule 15); keep the cell floor when centre marks are
+            # present so crosses do not strike lifted captions (rule 14).
             floor = cell[1]
             annotated = (
                 supplier_dimensions is not None

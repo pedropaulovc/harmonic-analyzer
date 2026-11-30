@@ -1,56 +1,13 @@
-"""Test-only: the rule-22 step-structure lint for an assembly package's steps.
+"""Test-only linter for drawing-guidelines rules 22 and 23 on printed assembly steps.
 
-drawing-guidelines rule 22: a step does one thing and is at most six printed
-lines; a check and its remedy are separate steps; directions and codes are
-ones the sheet defines.  An assembly drawing's focused tests call
-``step_structure_violations`` on the note blocks exactly as they print (after
-the drawing's own wrapping) and assert it returns nothing.
-
-A block is printed note text: heading and preamble lines, then steps.  A step
-starts at a line whose first token is a head (``12.`` or ``12A.``; I and O are
-never sub-step letters) and runs to the next head, a blank line or the end.
-
-What "one action" means here, deterministically:
-
-* one sentence, and no ``;`` joining two clauses;
-* no imperative verb (``IMPERATIVE_VERBS``) opens a second clause: after the
-  first action, a verb following ``,``, ``:``, ``AND`` or ``THEN`` is a second
-  action.  The first may follow a leading condition or label (``IF IT BINDS,
-  STONE ...``, ``COSINES: TURN ...``).  A verb that is also a common noun or
-  adjective (``AMBIGUOUS_VERBS``: the BACK STATIONS, the CONE SET) counts only
-  when an object follows it (THE, EACH, IT, a part number...).  The hole
-  operations in ``COMPOUND_ACTIONS`` (``DRILL AND TAP``, ``DRILL AND REAM``)
-  make one hole to its callout and count once;
-* no gerund clause does a second thing (``..., SQUARING BOTH ...``);
-* no absolute phrase states a second condition to establish in the action
-  (``..., BANK CLOSED UP, ...``: a comma, a few words, then a participle in
-  -ED or CLEAR / FREE / FLUSH ending the phrase).  An acceptance after the
-  action's colon (``TAP IT IN: FLUSH BOTH SIDES``) is the action's own stop,
-  as rule 23 asks, and is not read;
-* no design reason rides along (``SO IT ...``, ``IT HOLDS ...``,
-  ``BECAUSE``, ``WHICH``).
-
-A check and its remedy: ``IF`` opens a step (the remedy) or not at all, and a
-remedy follows a check or another remedy of the same numbered step.  A check
-is a step led by a check verb, or one stating its acceptance (``ACCEPT``,
-``MUST``, ``DOES NOT``, ``PASSES``...), or a declarative line with no
-imperative at all (a functional check).
-
-A press and its slip fit (rule 23: "a press whose part slides in by hand is
-a slip fit; the step says what to do then"): a step led by a ``PRESS_VERBS``
-verb is followed, in its own numbered step, by a check and then by a remedy
-(``4. PRESS ...``, ``4A. CHECK THAT NEITHER ... PULLS OUT BY HAND``, ``4B. IF
-ONE DOES, BOND IT IN ...``).
-
-Codes and directions: a lettered step reference (``AS 8S``, ``4K-4P``,
-``STEP 18D``, ``CHECKS 4-7``) names a printed head; a short code such as
-``HD1`` or ``T120`` is one the caller declares defined (the BOM or a labelled
-table defines it); compass words are refused; FRONT, BACK, LEFT, RIGHT and
-CLOCKWISE are used only when the caller's direction key prints them.
-
-A step the rules over-reach on is allowlisted per (namespace, head, rule) with
-a written reason; an allowlist entry that no longer matches a violation is
-itself reported, so the list cannot rot.
+Parses wrapped note blocks into numbered steps (heads like ``12.`` or ``12A.``,
+excluding I/O) and checks: at most ``MAX_STEP_LINES`` (6) lines and one action
+per step (no semicolons, second imperative/gerund/absolute clauses outside
+``COMPOUND_ACTIONS``, or design rationale); checks and ``if`` remedies in
+separate steps (with ``PRESS_VERBS`` requiring a hand check and slip-fit
+remedy, rule 23); valid step references, defined short codes, no compass words,
+and directional words backed by the sheet direction key; and allowlist entries
+carrying a reason and matching a live violation.
 """
 
 from __future__ import annotations
@@ -306,7 +263,7 @@ def step_structure_violations(
     blocks numbered in it; ``reference_kinds`` maps the reference words
     ``STEP`` and ``CHECK`` to a namespace.  ``defined_codes`` are regular
     expressions for the short codes the sheet defines.  ``allow`` maps
-    (namespace, head, rule) to the reason the step stands as printed.
+    (namespace, head, rule) to the reason the step remains as printed.
     """
     allow = dict(allow or {})
     for key, reason in allow.items():

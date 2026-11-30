@@ -1,24 +1,12 @@
 """Reusable ``IDrawingDoc`` COM helpers for building engineering drawings.
 
-Generic, project-agnostic primitives that turn an already-open model into a
-multi-view engineering drawing, driven through the same raw-COM surface as the
-rest of the PyWin32 adapter (``adapter._attempt`` / ``adapter.swApp`` /
-``adapter.currentModel`` / ``adapter._get_attr_or_call``). Any COM-capable
-project can import these.
+Primitives that turn an open model into a multi-view drawing through the
+PyWin32 adapter's COM surface (``adapter._attempt``, ``swApp``,
+``currentModel``, ``_get_attr_or_call``).
 
-Design note — these are **module-level functions, not an adapter mixin**, on
-purpose. Nothing in a part/assembly build graph imports this module (only a
-drawing build script does), so editing it cannot change any part's or
-assembly's geometry. That is what lets the harmonic-analyzer recipe digest
-exclude ``adapters/solidworks/drawing.py`` from every part *and* assembly cache
-key: the exclusion is safe precisely because the module is never imported —
-hence never called — by any build script other than a drawing one. Wiring these
-as a mixin on ``PyWin32Adapter`` would instead pull the module into every
-adapter import and force a one-time whole-fleet rebuild, which we avoid.
-
-All helpers take the live ``adapter`` first and run their COM inline (the same
-threading context every ``_common`` build helper uses); they are null-checked
-and fail loud only where a missing result means the drawing is unusable.
+Kept as module-level functions instead of a ``PyWin32Adapter`` mixin so part
+and assembly build scripts never import this module; the recipe digest can
+therefore exclude ``drawing.py`` from part and assembly cache keys.
 """
 
 from __future__ import annotations
@@ -36,22 +24,20 @@ logger = logging.getLogger(__name__)
 
 # swUserPreferenceStringValue_e template slots. The adapter's create_drawing uses
 # slot 1 (the ASSEMBLY template) by mistake, so NewDocument returns null; the
-# correct drawing slot is 10 (part=8, assembly=9, drawing=10 — matching the
+# correct drawing slot is 10 (part=8, assembly=9, drawing=10, matching the
 # create_part/create_assembly probes in io.py).
 _SW_PREF_TEMPLATE_PART = 8
 _SW_PREF_TEMPLATE_DRAWING = 10
 
-# --- swconst values used below (documented inline; this module stays free of a
-# hard dependency on the generated swconst wrapper so it imports on any seat). --
+# swconst values kept inline so this module imports without a generated swconst wrapper.
 _SW_DWG_TEMPLATE_NONE = 13  # swDwgTemplates_e.swDwgTemplateNone
 _SW_DWG_TEMPLATE_ASIZE = 0  # swDwgTemplates_e.swDwgTemplateAsize (11x8.5 landscape)
 _SW_DWG_TEMPLATE_BSIZE = 2  # swDwgTemplates_e.swDwgTemplateBsize (17x11 landscape)
 _SW_PAPER_USER_DEFINED = 12  # swDwgPaperSizes_e.swDwgPapersUserDefined
-# swDwgTemplates_e and swDwgPaperSizes_e share the same ints for the standard sizes
-# (Asize=0, Bsize=2, ...), so a standard-size sheet setup passes ``template`` for BOTH
-# the size template AND the paper size — see setup_sheet.
-# Public size selectors for setup_sheet(template=...). NONE = a blank sheet (no
-# stock border/title-block); pair it with paper_width/paper_height for a custom size.
+
+# swDwgTemplates_e and swDwgPaperSizes_e share ints for standard sizes (Asize=0,
+# Bsize=2, ...), so setup_sheet passes ``template`` for template and paper size.
+# NONE selects a blank sheet; pair with paper_width/paper_height for custom size.
 SW_DWG_TEMPLATE_NONE = _SW_DWG_TEMPLATE_NONE
 SW_DWG_TEMPLATE_ASIZE = _SW_DWG_TEMPLATE_ASIZE
 SW_DWG_TEMPLATE_BSIZE = _SW_DWG_TEMPLATE_BSIZE
@@ -62,11 +48,9 @@ _SW_INSERT_DIMS_NOTMARKED = 0x80000  # swInsertAnnotation_e.swInsertDimensionsNo
 # not reliably flagged "marked for drawing", so the marked-only mask misses them.
 _SW_INSERT_DIMS_ALL = _SW_INSERT_DIMS_MARKED | _SW_INSERT_DIMS_NOTMARKED
 _SW_INSERT_HOLE_CALLOUT = 0x100000  # swInsertAnnotation_e.swInsertholeCallout
-# swInsertAnnotation_e.swInsertHoleWizardLocationDimensions — the LOCATION dims of a
-# Hole Wizard hole live on its absorbed positioning sketch, which the marked/unmarked
-# masks (even with HiddenFeatureDims) never pull; this dedicated bit is the ONLY way
-# to import them, so a dimensioned wizard-hole position shows its X/Y locators on the
-# drawing (verified live — without it the front view drops the set-screw locators).
+# swInsertAnnotation_e.swInsertHoleWizardLocationDimensions: Hole Wizard
+# location dims live on the absorbed positioning sketch, which marked/unmarked
+# masks (even with HiddenFeatureDims) miss; this bit imports those X/Y locators.
 _SW_INSERT_HOLE_WZD_LOCATION = 0x20000
 _SW_CM_TYPE_HOLE = 0x1  # swAutoInsertCenterMarkTypes_e.swAutoInsertCenterMarkType_Hole
 _SW_CM_TYPE_SLOTS = 0x4  # swAutoInsertCenterMarkTypes_e.swAutoInsertCenterMarkType_Slots
@@ -110,7 +94,7 @@ _SW_PREF_UNITS_LINEAR_DP = 49  # swUserPreferenceIntegerValue_e.swUnitsLinearDec
 _SW_DOC_DRAWING = 3  # swDocumentTypes_e.swDocDRAWING
 
 # Dimension text parts (swDimensionTextParts_e) + dimension type (swDimensionType_e).
-_SW_DIM_TEXT_ALL = 0  # swDimensionTextAll (whole string incl. value — SetText only)
+_SW_DIM_TEXT_ALL = 0  # swDimensionTextAll (whole string incl. value, SetText only)
 _SW_DIM_TEXT_PREFIX = 1  # swDimensionTextPrefix (leftmost, before the Ø/value)
 _SW_DIM_TEXT_BELOW = 4  # swDimensionTextCalloutBelow
 _SW_DIM_TYPE_DIAMETER = 6  # swDiameterDimension
@@ -131,7 +115,7 @@ TOL_BLOCK = 10
 def _draw(adapter: Any) -> Any:
     """Return the active drawing document (``IDrawingDoc``/``IModelDoc2``).
 
-    Raises if there is no active model — every helper here needs one, and a
+    Raises if there is no active model: every helper here needs one, and a
     silent ``None`` would only defer the failure to a more confusing COM error.
     """
     model = getattr(adapter, "currentModel", None)
@@ -141,14 +125,13 @@ def _draw(adapter: Any) -> Any:
 
 
 def _ddoc(adapter: Any) -> Any:
-    """The active drawing rebound to ``IDrawingDoc`` for its doc-type members.
+    """The active drawing rebound to ``IDrawingDoc`` for drawing-specific members.
 
-    ``currentModel`` is always ``IModelDoc2`` (``io._bind_document``), which does
-    NOT declare the drawing verbs (``ActivateView``/``ActivateSheet``/
-    ``GetCurrentSheet``/``SetupSheet6``/``InsertModelAnnotations3``/
-    ``GetFirstView``/``CreateDrawViewFromModelView3`` …); those live on
-    ``IDrawingDoc``. Use this for those members and plain :func:`_draw` for the
-    ``IModelDoc2`` members (``EditRebuild3``/``ClearSelection2``).
+    ``currentModel`` is bound to ``IModelDoc2`` (``io._bind_document``), which
+    omits drawing verbs (``ActivateView``, ``SetupSheet6``,
+    ``InsertModelAnnotations3``, ``CreateDrawViewFromModelView3``, ...). Use
+    this helper for ``IDrawingDoc`` calls and :func:`_draw` for ``IModelDoc2``
+    calls (``EditRebuild3``, ``ClearSelection2``).
     """
     return _sw_type_info.early_bound(_draw(adapter), "IDrawingDoc")
 
@@ -177,14 +160,14 @@ def read_custom_properties(
 ) -> dict[str, str]:
     """Read file-level custom properties off a model by name.
 
-    Drives ``IModelDoc2.GetCustomInfoValue("", name)`` — the resolved-value read
-    the build's ``apply_custom_properties`` verifies its writes through — for each
+    Drives ``IModelDoc2.GetCustomInfoValue("", name)`` (the resolved-value read
+    the build's ``apply_custom_properties`` verifies its writes through) for each
     requested name against ``model`` (defaults to ``adapter.currentModel``). Only
     non-empty values land in the returned dict, so a caller can tell a stamped
     property from a blank/absent one and fail loud on a missing make-critical field.
 
     Read the SOURCE model (e.g. the ``.SLDPRT`` right after ``open_model``, while it
-    is still current) rather than the drawing: the drawing carries no custom
+    is still current) instead of the drawing: the drawing carries no custom
     properties of its own until they are linked, but the part it references does.
     """
     doc = model if model is not None else adapter.currentModel
@@ -299,17 +282,12 @@ def setup_sheet(
 ) -> bool:
     """Configure the active drawing's first sheet via ``SetupSheet6``.
 
-    Defaults to ASME **third-angle** projection (``first_angle=False``) on an
-    A-size landscape sheet at the given ``scale`` (numerator, denominator); pass
-    ``template=_SW_DWG_TEMPLATE_BSIZE`` for a 17x11 B-size sheet. ``property_view``
-    names the model view whose custom properties feed ``$PRPSHEET`` title-block
-    links. Follows the API remark by issuing a ``ForceRebuild3`` afterward so the
-    projection change takes effect.
-
-    The paper size tracks ``template``: a standard size template (Asize/Bsize/...)
-    passes its own int as the ``swDwgPaperSizes_e`` paper too (the enums align), so
-    the sheet is that physical size — NOT hard-wired to A, which silently shrank a
-    B-size setup back to 11x8.5.
+    Defaults to ASME third-angle projection (``first_angle=False``) on an
+    A-size landscape sheet at ``scale`` (numerator, denominator); pass
+    ``template=_SW_DWG_TEMPLATE_BSIZE`` for 17x11 B-size. ``property_view``
+    feeds ``$PRPSHEET`` title-block links. Runs ``ForceRebuild3`` afterward so
+    the projection change takes effect. Passes ``template`` as the matching
+    ``swDwgPaperSizes_e`` int for standard sizes so B-size does not shrink to A.
     """
     draw = _draw(adapter)
     name = adapter._get_attr_or_call(_ddoc(adapter), "GetCurrentSheet")
@@ -343,7 +321,7 @@ def setup_sheet(
 def set_units_mm(adapter: Any, *, decimals: int = 2) -> None:
     """Set the active document's linear units to millimeters (MMGS).
 
-    The parts are inch documents, so a fresh drawing inherits inch display — set
+    The parts are inch documents, so a fresh drawing inherits inch display; set
     mm here so every dimension reads in mm (matching the general note). Call
     before inserting dimensions. Select MMGS last because explicit component
     unit writes can switch the unit system to Custom.
@@ -439,23 +417,16 @@ class _RawDispatch:
 def raw_visible_entities(
     view: Any, component: Any, entity_kind: int
 ) -> tuple[Any, ...]:
-    """``IView.GetVisibleEntities2`` WITHOUT pywin32 wrapping each element.
+    """Call ``IView.GetVisibleEntities2`` without pywin32 wrapping every element.
 
-    The makepy wrapper returns the array through ``_ApplyTypes_``, which runs
-    ``Dispatch()`` on EVERY element: remote ``GetTypeInfo``/``GetTypeAttr``
-    round-trips, ~30 ms apiece. On a 22,486-edge engraved nameplate that wrapped
-    call took 674 s; this ``InvokeTypes`` fetch took 2-4 s and returned the same
-    elements in the same order. Elements come back as bare ``PyIDispatch``; bind
-    only the ones you use with :func:`bind_view_entity`.
+    The makepy wrapper runs ``Dispatch()`` (~30 ms each) on every returned item
+    (674 s on a 22,486-edge nameplate vs 2-4 s here). Elements return as bare
+    ``PyIDispatch``; bind only needed ones via :func:`bind_view_entity`.
 
-    What this does NOT remove: every element is still a cross-process proxy, and
-    dropping the last reference to one costs a ``Release`` round-trip (5-9 ms
-    measured; 117-206 s for that nameplate's tuple). Fetching the array at all
-    pays it, so a caller that needs one element of a large component should find
-    it by a narrower query instead.
-
-    The dispid comes from the live object's name table, never hard-coded. A test
-    double (no ``_oleobj_``) is called directly, as ``early_bound`` does.
+    Dropping each proxy still costs a cross-process ``Release`` (5-9 ms each,
+    117-206 s for that nameplate), so prefer narrower queries when only one
+    element is needed. Resolves dispid from the live object's name table, and
+    calls test doubles (without ``_oleobj_``) directly.
     """
     bound_view = _sw_type_info.early_bound(view, "IView")
     oleobj = getattr(bound_view, "_oleobj_", None)
@@ -530,13 +501,13 @@ def set_view_position(
 ) -> bool:
     """Move ``view`` so its geometric center sits at sheet ``(x, y)`` in meters.
 
-    Uses ``IView::SetViewPosition`` (a method — reliable under late binding, unlike
+    Uses ``IView::SetViewPosition`` (a method, reliable under late binding, unlike
     the ``Position`` property once the view is flagged). ``move_children`` drags an
     aligned view group along. Followed by ``EditRebuild3`` so the sheet updates.
     """
     draw = _draw(adapter)
-    # The position MUST be a typed VT_ARRAY|VT_R8 VARIANT; a bare Python list
-    # marshals as VT_ARRAY|VT_VARIANT, which SolidWorks silently ignores.
+    # Position must be a typed VT_ARRAY|VT_R8 VARIANT; a bare Python list
+    # marshals as VT_ARRAY|VT_VARIANT, which SolidWorks ignores.
     ok = adapter._attempt(
         lambda: view.SetViewPosition(double_array([float(x), float(y)]), bool(move_children)),
         default=False,
@@ -556,7 +527,7 @@ def place_view(
 ) -> Any:
     """Place a standard model view on the current sheet and return the ``IView``.
 
-    ``view_name`` is a SolidWorks named view — e.g. ``"*Front"``, ``"*Top"``,
+    ``view_name`` is a SolidWorks named view such as ``"*Front"``, ``"*Top"``,
     ``"*Right"``, ``"*Isometric"`` (the leading ``*`` is part of the name).
     ``x``/``y`` are the view-center position on the sheet, in METERS.
     ``scale`` (num, den) overrides the sheet scale for this view.
@@ -680,7 +651,7 @@ def get_view_scale(adapter: Any, view: Any) -> tuple[int, int] | None:
     """Return a view's scale as an ``(num, den)`` integer ratio, or None.
 
     Standard views auto-scale to fit the sheet, so read the resulting ratio back
-    (rather than assuming) to keep the title-block SCALE honest.
+    instead of assuming it to keep the title-block SCALE honest.
     """
     val = adapter._get_attr_or_call(view, "ScaleRatio")
     if not val or isinstance(val, str):
@@ -737,7 +708,7 @@ def insert_model_dims(
     if not selected:
         logger.warning("view %r not selected for annotation insert", name)
     types = _SW_INSERT_DIMS_MARKED if marked_only else _SW_INSERT_DIMS_ALL
-    # Always pull Hole Wizard LOCATION dims — they sit on the wizard's absorbed
+    # Always pull Hole Wizard LOCATION dims; they sit on the wizard's absorbed
     # positioning sketch, which no marked/unmarked mask reaches; this is a no-op
     # when the model has no (dimensioned) wizard holes.
     types |= _SW_INSERT_HOLE_WZD_LOCATION
@@ -761,7 +732,7 @@ def insert_model_dims(
 def _delete_annotation(adapter: Any, annotation: Any) -> bool:
     """Select and delete one annotation (``IAnnotation``) from the drawing.
 
-    Uses ``IAnnotation::Select2(Append, Mark)`` — it selects with a plain bool +
+    Uses ``IAnnotation::Select2(Append, Mark)``: it selects with a plain bool +
     long and needs no ``ISelectData``. (``Select3`` wants a real SelectData
     object; ``CreateSelectData`` marshals to null under this late-binding seat,
     so ``Select3`` silently returns False and selects nothing.) ``EditDelete``
@@ -780,7 +751,7 @@ def _note_text(adapter: Any, annotation: Any) -> str:
 
     ``GetSpecificAnnotation`` -> ``INote`` for a note; other annotation kinds
     (display dimensions, callouts) either lack a zero-arg ``GetText`` or raise,
-    so this returns ``""`` for them — exactly the filter we want when hunting a
+    so this returns ``""`` for them, which is the filter we want when hunting a
     stray descriptive note.
     """
     spec = adapter._attempt(lambda a=annotation: a.GetSpecificAnnotation(), default=None)
@@ -795,8 +766,8 @@ def remove_notes_matching(adapter: Any, substring: str) -> int:
     """Delete every NOTE on the sheet whose text contains ``substring``.
 
     SolidWorks auto-inserts a descriptive hole-callout note for a Hole Wizard
-    feature (e.g. ``"#5-40 Tapped Hole"``) alongside the leadered thread callout
-    — a duplicate on an ASME print. This removes those notes by text match.
+    feature (e.g. ``"#5-40 Tapped Hole"``) alongside the leadered thread callout,
+    creating a duplicate on an ASME print. This removes those notes by text match.
     Returns the number deleted. Case-insensitive.
     """
     target = substring.lower()
@@ -824,28 +795,16 @@ def annotate_holes_thru(
     consolidate: bool = True,
     thread_map: dict[float, str] | None = None,
 ) -> int:
-    """Turn the inserted diameter dims into ASME hole callouts (``NX Ø.. / THRU``).
+    """Turn inserted diameter dims into ASME hole callouts (``NX Ø.. / THRU``).
 
-    A bare ``Ø8`` doesn't tell the machinist whether the hole goes through or is
-    blind; ASME hole callouts carry that. For every DIAMETER dimension in
-    ``annotations`` (as returned by :func:`insert_model_dims`) this appends
-    ``text`` below the value, so a through-bore reads ``Ø8.00 / THRU``.
+    Appends ``text`` below each diameter dimension in ``annotations``. With
+    ``consolidate`` (default), identical-diameter holes collapse into one
+    ``NX`` callout and duplicate dims are deleted (center marks stay).
 
-    With ``consolidate`` (default), identical-diameter holes are collapsed to a
-    single callout carrying an ``NX`` instance prefix (``2X Ø8.00 / THRU``) and
-    the redundant duplicate dimensions are deleted — the ASME convention for a
-    repeated feature (their center marks, inserted separately, remain on every
-    instance).
-
-    ``thread_map`` maps a hole's nominal diameter **in millimeters** to a thread
-    spec (e.g. ``{2.5: "M3X0.5"}``): a tapped hole is modeled at its tap-drill
-    diameter, so its callout must read the THREAD, not the drill Ø. A matched
-    hole's whole callout is replaced with the spec (``M3X0.5 / THRU``). Matching
-    is on the diameter in SYSTEM units (meters, via ``SystemValue``) so it is
-    independent of the document's display units. Returns surviving callout count.
-
-    Only pass annotations whose holes really are ``THRU``; for blind features use
-    a per-hole ``"<depth> DEEP"`` callout instead.
+    ``thread_map`` maps nominal diameter in mm to a thread spec (e.g.
+    ``{2.5: "M3X0.5"}``) to replace tap-drill Ø callouts; matching uses
+    ``SystemValue`` (meters). Pass only through-hole annotations; use
+    ``"<depth> DEEP"`` for blind holes. Returns surviving callout count.
     """
     # Gather every diameter display-dimension with its diameter in meters.
     diam: list[tuple[Any, Any, float | None]] = []  # (annotation, disp, dia_m)
@@ -869,7 +828,7 @@ def annotate_holes_thru(
         if dim:
             dim = _sw_type_info.early_bound_or_flag(dim, "IDimension")
             # SystemValue is meters regardless of document units (unlike Value,
-            # which reports the model's display units — inches here).
+            # which reports the model's display units, inches here).
             raw = adapter._get_attr_or_call(dim, "SystemValue")
             try:
                 dia_m = round(float(raw), 6)
@@ -878,7 +837,7 @@ def annotate_holes_thru(
         diam.append((ann, disp, dia_m))
 
     # Group identical diameters (by meters); an unreadable value groups alone, so
-    # it still gets a plain THRU rather than a wrong NX merge.
+    # it still gets a plain THRU instead of a wrong NX merge.
     groups: dict[Any, list[tuple[Any, Any, float | None]]] = {}
     for idx, item in enumerate(diam):
         key: Any = item[2] if (consolidate and item[2] is not None) else ("solo", idx)
@@ -892,8 +851,8 @@ def annotate_holes_thru(
         _, keep_disp, dia_m = members[0]
         n = len(members)
         spec = thread_m.get(dia_m) if dia_m is not None else None
-        # Set the WHOLE callout text absolutely (idempotent) rather than prepending
-        # a prefix (which accumulates — "2X 2X 2X" — if the write runs more than
+        # Set the full callout text absolutely (idempotent) instead of prepending
+        # a prefix (which accumulates, e.g. "2X 2X 2X", if the write runs more than
         # once, e.g. an adapter retry). ``<MOD-DIAM>`` is SolidWorks' Ø tag.
         if spec:
             # Tapped hole: modeled Ø is the tap drill; show the thread instead.
@@ -914,7 +873,7 @@ def dimension_name(adapter: Any, annotation: Any) -> str:
 
     Returns e.g. ``"TopRun"`` / ``"Bore1Z"`` (``IDimension::Name``), or ``""`` if the
     annotation is not a model dimension. Curation keys on this STABLE per-feature name
-    rather than the DISPLAYED value: values like ``6.00`` / ``4.00`` recur across
+    instead of the DISPLAYED value: values like ``6.00`` / ``4.00`` recur across
     unrelated features (chamfer legs, slit floor, hole locators), so a value match
     would delete or move the wrong dimension. (``FullName`` would be
     ``"Name@Feature@Model"``; ``Name`` is just the leading token.)
@@ -937,7 +896,7 @@ def dimension_full_name(adapter: Any, annotation: Any) -> str:
     Returns e.g. ``"D2@Hole Thread1@pen-v-block.Part"`` (``IDimension::FullName``),
     or ``""`` if the annotation is not a model dimension. Unlike
     :func:`dimension_name` (the leading token only), this carries the FEATURE the
-    dimension belongs to — the reliable way to assert that a specific feature's
+    dimension belongs to, making it the reliable way to assert that a specific feature's
     callout made it onto the sheet (e.g. a cosmetic-thread ``Hole Thread`` callout,
     whose rendered "#5-40 UNC" text lives in the un-readable calculated-value part).
     """
@@ -960,22 +919,15 @@ def curate_dimensions(
     delete: tuple[str, ...] | frozenset[str] = (),
     reposition: dict[str, tuple[float, float]] | None = None,
 ) -> list[Any]:
-    """Prune / relocate auto-inserted model dimensions by PARAMETRIC NAME.
+    """Prune or relocate auto-inserted model dimensions by parametric name.
 
-    ``insert_model_dims(marked_only=False)`` pulls EVERY driven model dim, which
-    over-dimensions an ASME print (a redundant intermediate an overall already fixes,
-    a duplicated centreline on repeated features). Curate that result:
+    ``insert_model_dims(marked_only=False)`` pulls all driven dims, which can
+    over-dimension a print. Matches on :func:`dimension_name`:
+    - ``delete``: redundant dim names to remove.
+    - ``reposition``: ``{name: (x, y)}`` sheet positions in meters (bottom-left
+      origin, via ``IAnnotation::SetPosition``).
 
-    - ``delete`` — dim names to remove (e.g. a duplicate hole-centreline, or an
-      intermediate run an overall already sets). The feature stays fully defined by
-      the survivors; deleting an OVER-constraining dim is an ASME cleanup, not a loss
-      of information.
-    - ``reposition`` — ``{name: (x, y)}`` sheet positions (meters, sheet origin
-      bottom-left, via ``IAnnotation::SetPosition``) to move a crowded dim's text/
-      leader clear of its neighbours.
-
-    Matching is on :func:`dimension_name`. Returns the annotations that SURVIVE
-    (deleted ones dropped), so a caller can keep threading the curated list.
+    Returns the surviving annotations.
     """
     delete_set = set(delete)
     moves = reposition or {}
@@ -1002,19 +954,12 @@ def curate_dimensions(
 def add_overall_dimension(
     adapter: Any, view: Any, *, vertical: bool = True, offset: float = 0.012
 ) -> Any:
-    """Add an explicit overall (bounding) linear dimension across a view's extremes.
+    """Add an explicit overall linear dimension across a view's extreme edges.
 
-    Auto-inserted model dims can leave a direction defined only by an internal chain
-    (e.g. side-wall height + chamfer leg) with no single overall figure — ASME wants
-    an overall size in each direction. This selects the view's two extreme edges
-    (bottom+top for ``vertical``, else left+right; picked by sheet coordinate from the
-    view outline) and dimensions across them with ``AddDimension2``, placing the text
-    ``offset`` meters outside the view box.
-
-    Best-effort: returns the new dimension, or None if the coordinate-based edge
-    selection did not resolve two edges — the direction stays defined by its existing
-    chain, so this only ever ADDS an overall, never removes a definition. Activate/
-    select happen here; call after the views are placed and dims inserted.
+    Selects the view's bottom+top edges (``vertical``) or left+right edges from
+    the view outline and calls ``AddDimension2``, placing text ``offset`` meters
+    outside the view box. Best-effort: returns the new dimension or ``None`` if
+    edge selection fails. Call after views are placed and model dims inserted.
     """
     draw = _draw(adapter)
     box = view_outline(adapter, view)
@@ -1054,21 +999,11 @@ def add_third_angle_symbol(
 ) -> bool:
     """Draw the ASME/ISO third-angle projection symbol centred near ``(cx, cy)``.
 
-    The symbol is the truncated-cone glyph: two concentric circles (the cone seen
-    end-on) beside a trapezoid (the cone seen in profile), with the cone's NARROW
-    end pointing TOWARD the circles — the defining feature of THIRD-angle
-    projection (first-angle points the narrow end away). ``size`` is the outer
-    circle radius (meters); the trapezoid sits to the right of the circles.
-
-    Drawn as sheet sketch geometry on a dedicated solid-black PRINTING layer, so
-    the glyph renders crisp (a default sketch layer can export faint/blue); the
-    default layer is restored afterward. Draw it while the SHEET is active (e.g.
-    right after sheet setup): inserting dimensions leaves a drawing VIEW active,
-    and sheet sketch geometry drawn then lands inside that view instead.
-
-    ``cx``/``cy``/``size`` are true SHEET positions/size (meters): sheet sketch
-    geometry is authored in SHEET-SCALE space, so the inputs are divided by the
-    sheet's scale here to land the glyph where asked regardless of that scale.
+    Draws two concentric circles (outer radius ``size`` in meters) with a
+    trapezoid to the right whose narrow end points toward the circles. Uses a
+    solid-black printing layer (restored afterward) so export is crisp. Call
+    while the sheet is active (before inserting dims leaves a view active);
+    inputs are true sheet meters and are divided by sheet scale internally.
     """
     draw = _draw(adapter)
     sm = adapter._attempt(lambda: draw.SketchManager)
@@ -1109,7 +1044,7 @@ def add_third_angle_symbol(
     adapter._attempt(lambda: sm.CreateCircle(cx, cy, 0.0, cx + r, cy, 0.0))
     adapter._attempt(lambda: sm.CreateCircle(cx, cy, 0.0, cx + r / 2.0, cy, 0.0))
     # Trapezoid (cone side view) to the right: short (narrow) edge nearest the
-    # circles, tall (wide) edge far — narrow end points back at the circles.
+    # circles, tall (wide) edge far (narrow end points back at the circles).
     lx = cx + r + r * 0.6          # near (narrow) edge x
     rx = lx + 2.0 * r              # far (wide) edge x
     _sheet_line(adapter, sm, lx, cy - r / 2.0, lx, cy + r / 2.0)   # narrow edge
@@ -1316,7 +1251,7 @@ def delete_all_tables(adapter: Any) -> int:
     (``IView::GetTableAnnotations``) AND on the sheet node itself, so this scans the
     sheet (``GetFirstView``) plus every real view; each table is removed via its
     ``IAnnotation`` (``ITableAnnotation::GetAnnotation`` -> Select2 + EditDelete).
-    Generic — a caller that wants to KEEP the title-block table should strip
+    This is generic: a caller that wants to KEEP the title-block table should strip
     selectively instead (by ``ITableAnnotation::Type``).
     """
     draw = _draw(adapter)

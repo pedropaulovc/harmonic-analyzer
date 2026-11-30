@@ -104,48 +104,11 @@ def _create_extrusion_impl(
 ) -> AdapterResult[SolidWorksFeature]:
     """Create a boss-extrude feature from the active sketch profile.
 
-    Attempts the modern ``FeatureExtrusion3`` COM call first; falls back to the
-    legacy ``FeatureExtrusion2`` signature when the newer overload is absent.
-    When ``params.thin_feature`` is truthy, the thin-wall variants
-    (``FeatureExtrusionThin2`` / ``FeatureExtruThin2``) are used instead.
-
-    All depth and thickness values are provided in millimetres and converted
-    to metres internally.
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter`` instance.  Must have a
-            non-``None`` ``currentModel`` and a valid ``FeatureManager``.
-        params: Extrusion parameter bag.  Relevant fields:
-            - ``depth`` (float): Extrude depth in mm.
-            - ``draft_angle`` (float): Draft angle in degrees.  Default 0.
-            - ``reverse_direction`` (bool): Flip the extrusion direction.
-            - ``thin_feature`` (bool): Produce a thin-wall body.
-            - ``thin_thickness`` (float | None): Wall thickness in mm when
-              ``thin_feature`` is ``True``.
-            - ``merge_result`` (bool): Merge with existing bodies.  Default
-              ``True``.
-            - ``both_directions`` (bool): Extrude symmetrically in both
-              directions from the sketch plane.
-            - ``auto_fillet_corners`` (bool): Round sharp thin-wall corners.
-            - ``fillet_corners_radius`` (float): Corner fillet radius in mm.
-
-    Returns:
-        AdapterResult[SolidWorksFeature]: On success, ``data`` is a
-        ``SolidWorksFeature`` whose ``type`` is ``"Extrusion"``.  On failure,
-        ``status`` is ``ERROR`` and ``error`` contains a descriptive message.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when the COM
-            call returns ``None`` for the created feature object.
-
-    Example::
-
-        from solidworks_mcp.adapters.base import ExtrusionParameters
-        from solidworks_mcp.adapters import pywin32_feature_ops
-
-        params = ExtrusionParameters(depth=25.0, draft_angle=2.0)
-        result = pywin32_feature_ops.create_extrusion(adapter, params)
-        print(result.data.name)  # e.g. "Boss-Extrude1"
+    Tries ``FeatureExtrusion3`` first, falling back to ``FeatureExtrusion2``
+    (or ``FeatureExtrusionThin2`` / ``FeatureExtruThin2`` when
+    ``params.thin_feature`` is set). Depth, thickness, and corner fillet radii
+    are mm (converted to m); draft angle is degrees. Returns
+    ``SolidWorksFeature`` with ``type == "Extrusion"``.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -325,41 +288,11 @@ def _create_extrusion_impl(
 def _create_revolve_impl(
     adapter: Any, params: RevolveParameters
 ) -> AdapterResult[SolidWorksFeature]:
-    """Create a revolve feature from the active sketch profile around a centre axis.
+    """Create a revolve feature from the active sketch via ``FeatureRevolve2``.
 
-    Uses ``FeatureRevolve2`` from the SolidWorks COM API.  The sketch must
-    already contain a centre-line that SolidWorks will use as the rotation axis.
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter`` with a non-``None``
-            ``currentModel``.
-        params: Revolve parameter bag.  Relevant fields:
-            - ``angle`` (float): Revolve angle in degrees.  Use 360 for a
-              full revolution.
-            - ``reverse_direction`` (bool): Flip the revolve direction.
-            - ``both_directions`` (bool): Revolve symmetrically in both
-              directions.
-            - ``thin_feature`` (bool): Produce a thin-wall body.
-            - ``thin_thickness`` (float | None): Wall thickness in mm.
-            - ``merge_result`` (bool): Merge with existing bodies.
-
-    Returns:
-        AdapterResult[SolidWorksFeature]: On success, ``data`` is a
-        ``SolidWorksFeature`` whose ``type`` is ``"Revolve"``.  On failure,
-        ``status`` is ``ERROR``.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when
-            ``FeatureRevolve2`` returns ``None``.
-
-    Example::
-
-        from solidworks_mcp.adapters.base import RevolveParameters
-        from solidworks_mcp.adapters import pywin32_feature_ops
-
-        params = RevolveParameters(angle=360.0, merge_result=True)
-        result = pywin32_feature_ops.create_revolve(adapter, params)
-        print(result.data.name)  # e.g. "Revolve1"
+    Requires a centreline in the sketch as the rotation axis. ``params.angle``
+    is degrees (360 for full revolution); ``thin_thickness`` is mm. Returns
+    ``SolidWorksFeature`` with ``type == "Revolve"``.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -473,30 +406,12 @@ def _select_named_feature(
     mark: int,
     append: bool,
 ) -> bool:
-    """Select a named feature under a specific selection mark via ``Select2``.
+    """Select a named feature via ``FeatureByName`` + ``IFeature::Select2(append, mark)``.
 
-    Sweep and loft rely on selection marks to tell SolidWorks which selection
-    is the profile (1), guide curve (2), or sweep path (4).  We resolve the
-    feature with ``IModelDoc2::FeatureByName`` and select it with
-    ``IFeature::Select2(append, mark)``.  This is preferred for *named* entities
-    (sketches, planes, reference curves such as a helix) because it needs no
-    entity-type string and no coordinate.  ``IModelDocExtension::SelectByID2``
-    is the right tool for *geometric* entities that have no name (faces, edges
-    by coordinate) — see :func:`_select_by_point`.  (Note: late-bound
-    ``SelectByID2`` is not broken on this build; the ``Type mismatch`` once
-    blamed on it was a bare-``None`` ``Callout`` argument — see
-    :func:`solidworks_mcp.adapters.com_variant.null_callout`.)
-
-    Args:
-        adapter: A connected adapter with a valid ``currentModel``.
-        name: Feature name (e.g. ``"Sketch1"`` or ``"Helix/Spiral1"``).  Any
-            ``@document`` qualifier is stripped before lookup.
-        mark: Selection mark — 1=profile, 2=guide curve, 4=sweep path.
-        append: ``True`` to add to the current selection set, ``False`` to
-            replace it.
-
-    Returns:
-        bool: ``True`` when the feature was found and selected.
+    Strips any ``@document`` qualifier from ``name``. Used for named entities
+    (sketches, planes, helices) with marks like 1=profile, 2=guide curve,
+    4=sweep path; unnamed faces/edges use :func:`_select_by_point`. Returns
+    ``True`` when found and selected.
     """
     bare = name.split("@", 1)[0]
     feature = adapter._attempt(
@@ -517,39 +432,14 @@ def _select_by_point(
     *,
     geometric: bool = True,
 ) -> bool:
-    """Select a geometric entity (face/edge) by a point lying on it.
+    """Select a geometric entity (``"FACE"``/``"EDGE"``) by ``point_mm`` (mm).
 
-    Faces and edges have no caller-stable name, so the caller locates them with
-    a point on the entity. Selection goes through ``SelectByID2`` with an empty
-    name and the point in **metres** (the caller passes millimetres). The
-    optional ``Callout`` argument is a typed-null VARIANT — passing bare
-    ``None`` raises ``Type mismatch`` under pywin32 late binding (see
-    :func:`solidworks_mcp.adapters.com_variant.null_callout`).
-
-    ``SelectByID2`` is **view-dependent**: SolidWorks picks at the point's
-    screen projection, so an entity hidden behind the body or off screen in
-    the current view fails to select (verified live on SW 2026: in the default
-    trimetric view the box vertex at the far-lower corner and its adjacent
-    hidden edges return ``False`` while all visible ones succeed; on the farm
-    the same leaf's edge pick missed on one seat and hit on another). So an
-    ``"EDGE"`` or ``"FACE"`` the pick misses is then selected by geometry
-    (:func:`_select_entity_geometric`, same ``mark`` and ``append``), which
-    no view can hide. Only a part's bodies are searched; in an assembly, and
-    for other entity types, a miss stays a miss.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        entity_type: ``SelectByID2`` entity-type string, e.g. ``"FACE"`` or
-            ``"EDGE"``.
-        point_mm: ``[x, y, z]`` in millimetres on the target entity.
-        mark: Selection mark.
-        append: ``True`` to add to the current selection set, ``False`` to
-            replace it.
-        geometric: Fall back to geometry when the pick misses. ``False`` for
-            a caller that runs its own geometric pass.
-
-    Returns:
-        bool: ``True`` when an entity at that point was selected.
+    Calls ``SelectByID2`` with coordinates in metres and a typed-null
+    ``Callout`` VARIANT (bare ``None`` raises ``Type mismatch`` under late
+    binding; see ``com_variant.null_callout``). Because ``SelectByID2`` is
+    view-dependent and misses occluded or off-screen entities, part-doc
+    ``"EDGE"``/``"FACE"`` misses fall back to :func:`_select_entity_geometric`
+    unless ``geometric=False``.
     """
     if len(point_mm) != 3:
         return False
@@ -568,20 +458,10 @@ def _select_by_point(
 
 
 def _flag_feature_methods(obj: Any, interface: str, *fallback_methods: str) -> Any:
-    """Prefer a generated COM wrapper, selectively flagging as fallback.
+    """Bind ``obj`` to a generated COM wrapper for ``interface``, or flag ``fallback_methods``.
 
-    Generated wrappers invoke known DISPIDs directly.  If makepy data is not
-    available, only ``fallback_methods`` are flagged; callers that omit them
-    retain the legacy whole-interface fallback.  Plain test doubles pass
-    through unchanged.
-
-    Args:
-        obj: The COM object (or test double) to flag.
-        interface: SolidWorks interface name (e.g. ``"IFeature"``).
-        *fallback_methods: Exact names to flag when early binding is unavailable.
-
-    Returns:
-        The generated wrapper, or the original object on fallback.
+    If makepy data is unavailable, flags only ``fallback_methods`` (or the full
+    interface when omitted). Plain test doubles pass through unchanged.
     """
     try:
         from solidworks_mcp.adapters import sw_type_info
@@ -595,23 +475,11 @@ def _flag_feature_methods(obj: Any, interface: str, *fallback_methods: str) -> A
 
 
 def _read_member(obj: Any, name: str) -> Any:
-    """Read a COM member that pywin32 may expose as a property *or* a method.
+    """Read a COM member that pywin32 may expose as either a property or a method.
 
-    Late-bound pywin32 dispatches are inconsistent: an unflagged zero-arg
-    accessor may come back as a bound method (needing a call) *or* as the
-    already-resolved value — and when that value is itself a COM object it is
-    also callable, so a naive "call if callable" check wrongly invokes its
-    default dispatch (``Member not found``).  This helper calls the member and
-    falls back to the raw member if the call raises, so it yields the value in
-    every case (flagged method, unflagged method, property-returning-object,
-    or plain test double).
-
-    Args:
-        obj: The COM object (or test double) to read from.
-        name: Member name.
-
-    Returns:
-        Any: The member's value, or ``None`` when the attribute is absent.
+    Because a COM object returned by a property is also callable (raising
+    ``Member not found`` on default dispatch), this tries calling the member
+    and falls back to the raw attribute on error. Returns ``None`` if absent.
     """
     member = getattr(obj, name, None)
     if not callable(member):
@@ -649,20 +517,12 @@ def _report_tree_path(lookup: str, path: str) -> None:
 
 
 def _iter_features(adapter: Any):
-    """Yield the active doc's top-level features in tree order, RAW.
+    """Yield the active doc's top-level features in tree order as bare ``PyIDispatch``.
 
-    ``FirstFeature`` → ``GetNextFeature`` through :func:`_com._com_invoke`:
-    one round trip per step, and each feature stays a bare ``PyIDispatch``.
-    The wrapped walk this replaces paid three more round trips per feature it
-    stepped over (``GetTypeInfo``/``GetTypeAttr`` when pywin32 wraps the
-    returned object, a ``QueryInterface`` when it is bound to ``IFeature``) —
-    ~1.2-1.9 s per ``create_plane`` on a 40-feature part, which walks twice.
-    :func:`_com._bind` the feature you keep.
-
-    A walk that cannot finish RAISES — a ``FirstFeature``/``GetNextFeature``
-    that fails, or more than ``_TREE_WALK_LIMIT`` features — so no caller can
-    mistake a truncated walk for the whole tree. Callers that only want what
-    the walk reached (a sketch lookup) catch it themselves.
+    Walks ``FirstFeature`` -> ``GetNextFeature`` via :func:`_com._com_invoke`
+    (1 round trip/step vs 4 for wrapped walks; ~1.2-1.9 s saved per
+    ``create_plane`` on a 40-feature part). Bind any kept feature with
+    :func:`_com._bind`. Raises if the walk fails or exceeds ``_TREE_WALK_LIMIT``.
     """
     feat = _com._com_invoke(adapter.currentModel, "IModelDoc2", "FirstFeature")
     for _ in range(_TREE_WALK_LIMIT):
@@ -675,14 +535,11 @@ def _iter_features(adapter: Any):
 
 
 def _iter_features_newest_first(adapter: Any):
-    """Yield top-level features newest first, RAW; stops when the seat does
-    not answer, so callers fall back to :func:`_iter_features`.
+    """Yield top-level features newest first as bare dispatches, stopping if unsupported.
 
-    ``IModelDoc2.FeatureByPositionReverse(n)`` counts back from the end of the
-    same order ``FirstFeature``/``GetNextFeature`` walk, ZERO-based: ``0`` is
-    the last feature (SOLIDWORKS API help). One round trip per step; a
-    just-created feature is at or near the end, so a newest-first search stops
-    after a step or two instead of walking the whole tree.
+    ``IModelDoc2.FeatureByPositionReverse(n)`` is 0-based from the end of the
+    feature tree (``0`` is newest), taking one round trip per step so recent
+    features resolve without walking the full tree.
     """
     model = adapter.currentModel
     for position in range(5000):
@@ -701,19 +558,10 @@ def _is_profile(feat: Any) -> bool:
 
 
 def _profile_feature_names(adapter: Any) -> list[str]:
-    """Return sketch (``ProfileFeature``) names in feature-tree order.
+    """Return ``ProfileFeature`` sketch names in feature-tree order (earliest first).
 
-    Walks the top-level tree (:func:`_iter_features`) reading ``GetTypeName2``
-    and collecting features whose type is ``"ProfileFeature"`` (a 2D/3D
-    sketch). ``GetTypeName2`` and ``Name`` go by dispid, so neither can
-    resolve as a bound method and silently fail the type comparison.
-
-    Args:
-        adapter: A connected adapter with a valid ``currentModel``.
-
-    Returns:
-        list[str]: Bare sketch names, earliest first.  Empty when the walk
-        finds no sketches or the tree is inaccessible.
+    Walks :func:`_iter_features` reading ``GetTypeName2`` and ``Name`` by
+    dispid so neither resolves as a bound method. Returns ``[]`` if unreadable.
     """
     names: list[str] = []
     try:
@@ -749,46 +597,11 @@ def _last_profile_feature_name(adapter: Any) -> str | None:
 def _create_sweep_impl(
     adapter: Any, params: SweepParameters
 ) -> AdapterResult[SolidWorksFeature]:
-    """Create a swept boss/protrusion from a profile sketch along a path sketch.
+    """Create a swept boss via ``IFeatureManager::InsertProtrusionSwept4``.
 
-    Uses ``IFeatureManager::InsertProtrusionSwept4``.  Two sketches are
-    required in the active part: a closed **profile** sketch and an open
-    **path** sketch named by ``params.path``.  The path is selected under
-    mark 4 and the profile under mark 1, per the SolidWorks selection-mark
-    contract for sweeps.
-
-    Because :class:`SweepParameters` only names the path, the profile is
-    inferred as the first ``ProfileFeature`` sketch in the feature tree whose
-    name is **not** the path.  In the common "draw profile, draw path, sweep"
-    workflow this is unambiguous (exactly two sketches exist).
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter`` with a non-``None``
-            ``currentModel``.
-        params: Sweep parameter bag.  Relevant fields:
-            - ``path`` (str): Name of the path sketch (e.g. ``"Sketch2"``).
-            - ``twist_along_path`` (bool): Apply a constant twist along the
-              path.
-            - ``twist_angle`` (float): Twist angle in **degrees** (used only
-              when ``twist_along_path`` is true).
-            - ``merge_result`` (bool): Merge with existing bodies.
-
-    Returns:
-        AdapterResult[SolidWorksFeature]: On success, ``data`` is a
-        ``SolidWorksFeature`` whose ``type`` is ``"Sweep"``.  On failure,
-        ``status`` is ``ERROR`` with a descriptive message.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when the
-            profile/path cannot be selected or the COM call returns ``None``.
-
-    Example::
-
-        from solidworks_mcp.adapters.base import SweepParameters
-
-        params = SweepParameters(path="Sketch2", merge_result=True)
-        result = adapter.create_sweep(params)
-        print(result.data.name)  # e.g. "Sweep1"
+    Selects ``params.path`` under mark 4 and infers the closed profile as the
+    first other ``ProfileFeature`` in the tree (mark 1). ``twist_angle`` is in
+    degrees (when ``twist_along_path`` is set). Returns ``type == "Sweep"``.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -906,42 +719,12 @@ def _create_sweep_impl(
 def _create_loft_impl(
     adapter: Any, params: LoftParameters
 ) -> AdapterResult[SolidWorksFeature]:
-    """Create a lofted boss/protrusion between two or more profile sketches.
+    """Create a lofted boss via ``IFeatureManager::InsertProtrusionBlend2``.
 
-    Uses ``IFeatureManager::InsertProtrusionBlend2``.  Each profile named in
-    ``params.profiles`` is selected under mark 1 (in order — the selection
-    order determines the loft direction), and any ``params.guide_curves`` are
-    selected under mark 2.  Because a solid is produced, every profile must be
-    a closed contour.
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter`` with a non-``None``
-            ``currentModel``.
-        params: Loft parameter bag.  Relevant fields:
-            - ``profiles`` (list[str]): Ordered profile sketch names; at least
-              two are required.
-            - ``guide_curves`` (list[str] | None): Optional guide curve names.
-            - ``start_tangent`` / ``end_tangent`` (str | None): ``"normal"``
-              tangency at the start/end profile, anything else / ``None`` →
-              no tangency.
-            - ``merge_result`` (bool): Merge with existing bodies.
-
-    Returns:
-        AdapterResult[SolidWorksFeature]: On success, ``data`` is a
-        ``SolidWorksFeature`` whose ``type`` is ``"Loft"``.  On failure,
-        ``status`` is ``ERROR`` with a descriptive message.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when a profile
-            cannot be selected or the COM call returns ``None``.
-
-    Example::
-
-        from solidworks_mcp.adapters.base import LoftParameters
-
-        params = LoftParameters(profiles=["Sketch1", "Sketch2"])
-        result = adapter.create_loft(params)
-        print(result.data.name)  # e.g. "Loft1"
+    Selects ``params.profiles`` (>= 2 closed sketches, in loft order) under
+    mark 1 and optional ``guide_curves`` under mark 2. ``start_tangent`` /
+    ``end_tangent`` accept ``"normal"`` (anything else means no tangency).
+    Returns ``SolidWorksFeature`` with ``type == "Loft"``.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -1035,51 +818,14 @@ def _create_loft_impl(
 def _create_cut_extrude_impl(
     adapter: Any, params: ExtrusionParameters
 ) -> AdapterResult[SolidWorksFeature]:
-    """Create a cut-extrude feature from the active sketch profile.
+    """Create a cut-extrude feature from the active or latest sketch profile.
 
-    The function first attempts to locate and select the sketch profile that
-    should be cut.  It walks the feature tree looking for the most recent
-    ``ProfileFeature``; if that fails, it falls back to the ``_last_sketch_name``
-    tracker and then to an enumerated ``Sketch<N>`` name search.
-
-    Three COM API variants are attempted in order of preference:
-
-    1. ``FeatureCut4`` ΓÇö most modern (SolidWorks 2015+).
-    2. ``FeatureCut3`` modern signature ΓÇö SolidWorks 2010ΓÇô2014.
-    3. ``FeatureCut3`` legacy argument order ΓÇö older installs.
-
-    All depth values are in millimetres and converted to metres internally.
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter`` with a non-``None``
-            ``currentModel``.
-        params: Extrusion parameter bag reused for cut parameters:
-            - ``depth`` (float): Cut depth in mm.
-            - ``draft_angle`` (float): Draft angle in degrees.
-            - ``reverse_direction`` (bool): Flip the cut direction.
-            - ``end_condition`` (str): ``"Blind"`` (default) or
-              ``"ThroughAll"`` / ``"through_all"``.
-            - ``feature_scope`` (bool): Limit cut to selected bodies.
-            - ``auto_select`` (bool): Auto-select bodies in scope.
-
-    Returns:
-        AdapterResult[SolidWorksFeature]: On success, ``data`` is a
-        ``SolidWorksFeature`` whose ``type`` is ``"Cut-Extrude"``.  On
-        failure, ``status`` is ``ERROR`` and ``error`` lists every API
-        variant that was tried.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when all
-            three COM variants fail.
-
-    Example::
-
-        from solidworks_mcp.adapters.base import ExtrusionParameters
-        from solidworks_mcp.adapters import pywin32_feature_ops
-
-        params = ExtrusionParameters(depth=10.0, end_condition="ThroughAll")
-        result = pywin32_feature_ops.create_cut_extrude(adapter, params)
-        print(result.data.name)  # e.g. "Cut-Extrude1"
+    Selects the newest ``ProfileFeature`` (falling back to ``_last_sketch_name``
+    and ``Sketch<N>``), then tries ``FeatureCut4`` (SW 2015+), ``FeatureCut3``
+    modern (SW 2010-2014), and ``FeatureCut3`` legacy in order. ``depth`` is in
+    mm (converted to m); ``draft_angle`` in degrees; ``end_condition`` is
+    ``"Blind"`` or ``"ThroughAll"`` / ``"through_all"``. Returns
+    ``SolidWorksFeature`` with ``type == "Cut-Extrude"``.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -1160,12 +906,9 @@ def _create_cut_extrude_impl(
                     f"points {normalized.selected_contours!r}"
                 )
 
-        # Select the profile to cut: the LAST unconsumed top-level sketch
-        # (``ProfileFeature``), by its CURRENT name, read live by dispid
-        # (:func:`_last_profile_feature_name`, newest first). So this is
-        # rename-proof: a renamed sketch is still found and selected by its live
-        # name, where the cached ``_last_sketch_name`` string (fallback below)
-        # goes stale on rename.
+        # Select the profile to cut: the newest unconsumed top-level
+        # ``ProfileFeature`` by its live name (:func:`_last_profile_feature_name`),
+        # so renamed sketches still resolve (``_last_sketch_name`` goes stale).
         target = (
             None
             if normalized.selected_contours
@@ -1412,31 +1155,16 @@ class _TreeSnapshot(NamedTuple):
 
 
 def _feature_at_reverse(adapter: Any, position: int) -> Any:
-    """``IModelDoc2.FeatureByPositionReverse(position)`` as a RAW dispatch
-    (``None`` past the start of the tree)."""
+    """Return ``FeatureByPositionReverse(position)`` as an unwrapped dispatch (``None`` past start)."""
     return _com._com_invoke(adapter.currentModel, "IModelDoc2", "FeatureByPositionReverse", position)
 
 
 def _tree_snapshot(adapter: Any) -> _TreeSnapshot:
-    """Record the feature tree before a creation call, for :func:`_resolve_feature`.
+    """Snapshot top-level feature names before a creation call for :func:`_resolve_feature`.
 
-    One raw forward walk (:func:`_iter_features`) reads every feature's
-    ``Name``. A walk that fails part way, or a feature whose ``Name`` cannot be
-    read, leaves the snapshot INCOMPLETE (``error`` set) rather than silently
-    short: diffing against a partial before-set would report an old feature
-    the walk never reached as the new one. The snapshot is taken before the
-    call knows whether it will need a diff (most calls return their feature),
-    so the refusal happens only when the diff is actually needed.
-
-    Two probes check that ``FeatureByPositionReverse`` enumerates the same
-    ``count`` features (``count - 1`` exists, ``count`` does not); only then
-    are the added features counted and found from the end of the tree.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-
-    Returns:
-        _TreeSnapshot: The before-state of the tree.
+    Marks ``error`` if the walk fails or a name is unreadable so callers never
+    diff against a truncated snapshot. Probes ``FeatureByPositionReverse`` at
+    ``count - 1`` and ``count`` to verify reverse indexing matches the tree.
     """
     names: set[str] = set()
     count = 0
@@ -1461,18 +1189,12 @@ def _tree_snapshot(adapter: Any) -> _TreeSnapshot:
 
 
 def _added_features(adapter: Any, before: _TreeSnapshot) -> list[tuple[str, Any]]:
-    """``(name, RAW feature)`` for every top-level feature added since
-    ``before``, in tree order (newest last).
+    """Return ``(name, bare_feature)`` for top-level features added since ``before`` (newest last).
 
-    A creation call only adds top-level features, so every feature whose name
-    is not in ``before.names`` is new (an unreadable ``Name`` is reported as
-    ``""``). With a positional snapshot the added features are COUNTED (probe
-    ``FeatureByPositionReverse`` upward from ``before.count`` to the new end of
-    the tree) and found newest first, stopping once all of them are seen: a
-    few round trips instead of a second whole-tree walk, and still complete
-    wherever a rollback bar put them. Otherwise, or when the positional
-    answer is inconsistent, a full forward walk finds them; a walk that cannot
-    finish raises.
+    When ``before`` has positional indexing, probes ``FeatureByPositionReverse``
+    from ``before.count`` to count added features and collects them newest first
+    instead of walking the whole tree; falls back to a full forward walk if
+    inconsistent, raising on incomplete walks.
     """
     if before.positional:
         try:
@@ -1517,38 +1239,15 @@ def _resolve_feature(
     *,
     expect_many: bool = False,
 ) -> Any:
-    """Return a usable ``IFeature`` for a just-created feature.
+    """Return a usable ``IFeature`` for a newly created feature, or ``None`` if none added.
 
-    Prefers the value the COM call returned when it exposes a readable
-    ``Name``.  Some calls instead return a non-feature (``FeatureFillet3``
-    returns an ``int`` on this build, ``InsertRefPlane`` an ``IRefPlane``) or
-    ``None`` on success (``InsertFeatureShell``); then the new feature is the
-    one added feature (:func:`_added_features`) whose ``GetTypeName2`` is in
-    ``feature_types``. A call may add auxiliary features too, so the type
-    decides, never tree position.
-
-    Fails closed: an incomplete ``before`` snapshot, added features none of
-    which has an expected type, or (unless ``expect_many``) more than one
-    that does all raise, naming what was found.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        returned: Whatever the feature-creation COM call returned.
-        before: The tree captured before the call (:func:`_tree_snapshot`).
-        feature_types: ``IFeature.GetTypeName2`` values the created feature
-            may have (e.g. ``{"RefPlane"}``).
-        expect_many: The call may legitimately create several features of
-            ``feature_types`` (evenly distributed reference points); the
-            newest one in tree order is returned instead of raising.
-
-    Returns:
-        Any: A feature object exposing ``Name``, or ``None`` when the call
-        added no feature at all.
-
-    Raises:
-        RuntimeError: The before-snapshot is incomplete, or the added
-            features contain no ``feature_types`` feature, or more than one
-            when ``expect_many`` is false.
+    Prefers ``returned`` when it exposes a readable ``Name``. When a COM call
+    returns a non-feature (``FeatureFillet3`` returns an ``int``,
+    ``InsertRefPlane`` an ``IRefPlane``) or ``None`` (``InsertFeatureShell``),
+    diffs against ``before`` and matches ``GetTypeName2`` against
+    ``feature_types``. Raises ``RuntimeError`` on an incomplete snapshot, no
+    matching type, or multiple matches unless ``expect_many`` is true (newest
+    returned).
     """
     if returned and _read_member(returned, "Name") is not None:
         return returned
@@ -1579,13 +1278,11 @@ def _resolve_feature(
 
 
 def _body_entities(adapter: Any, member: str) -> list[Any]:
-    """Every ``IBody2.<member>`` entity (``GetEdges``/``GetFaces``) of every
-    solid body in the active model, as RAW dispatches in body order.
+    """Return all ``IBody2.<member>`` entities (``GetEdges``/``GetFaces``) as unwrapped dispatches.
 
-    Fetched through :func:`_com._com_invoke`, so pywin32 does not wrap each
-    element (``GetTypeInfo``/``GetTypeAttr``) and nothing binds it
-    (``QueryInterface``) — the scorers call one ``GetClosestPointOn`` per
-    entity, and only the winner is bound, to ``IEntity``, for ``Select2``.
+    Fetched via :func:`_com._com_invoke` to avoid per-element ``GetTypeInfo``
+    and ``QueryInterface`` round trips; only the winning entity is bound to
+    ``IEntity`` for ``Select2``.
     """
     model = _sw_type_info.early_bound(adapter.currentModel, "IPartDoc")  # GetBodies2
     bodies = adapter._attempt(lambda: model.GetBodies2(0, True), default=None) or []
@@ -1601,7 +1298,7 @@ def _body_entities(adapter: Any, member: str) -> list[Any]:
 
 
 def _all_body_edges(adapter: Any) -> list[Any]:
-    """Every edge of every solid body in the active model (RAW dispatches)."""
+    """Return all solid-body edges in the active model as unwrapped dispatches."""
     return _body_entities(adapter, "GetEdges")
 
 
@@ -1612,11 +1309,7 @@ def _nearest_entity(
     point_m: tuple[float, float, float],
     tol_m: float,
 ) -> Any:
-    """The RAW entity whose ``<interface>.GetClosestPointOn`` lands nearest
-    ``point_m`` (metres), closer than ``tol_m``; ``None`` when none does.
-
-    One raw ``GetClosestPointOn`` per entity; an entity that does not answer
-    is skipped."""
+    """Return the unwrapped entity whose ``GetClosestPointOn`` is nearest ``point_m`` within ``tol_m`` (or ``None``)."""
     px, py, pz = point_m
     best, best_d = None, tol_m
     for entity in entities:
@@ -1637,25 +1330,11 @@ def _nearest_entity(
 def _select_edges_geometric(
     adapter: Any, edge_points: list[list[float]], tol_mm: float = 0.5
 ) -> bool:
-    """Select edges by matching a point on each to the body's actual edges.
+    """Select edges view-independently by matching ``edge_points`` (mm) against body edges.
 
-    Unlike :func:`_select_by_point` (which drives ``SelectByID2`` and is
-    therefore **view-dependent** -- it picks at the screen projection, so an edge
-    hidden behind the body in the active view silently fails to select), this
-    resolves each target point against the geometry directly: it walks every body
-    edge, asks ``IEdge.GetClosestPointOn`` for the nearest point on that edge, and
-    selects (``IEntity.Select2``) the one within ``tol_mm``. View orientation is
-    irrelevant, so all of a fillet's/chamfer's edges resolve in one pass even when
-    half of them face away from the camera.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        edge_points: Points ``[x, y, z]`` (mm), one per edge to select.
-        tol_mm: Max distance (mm) from the point to an edge to count as a hit.
-
-    Returns:
-        bool: ``True`` only when every point resolved to an edge and was
-        selected; ``False`` on the first miss (caller may fall back).
+    Walks solid-body edges via ``IEdge.GetClosestPointOn`` and selects matches
+    within ``tol_mm`` via ``IEntity.Select2``, avoiding ``SelectByID2``'s
+    camera-occlusion misses. Returns ``True`` only if every point selects.
     """
     edges = _all_body_edges(adapter)
     if not edges:
@@ -1678,42 +1357,17 @@ def _select_edges_geometric(
 def _select_direction_edge(
     adapter: Any, point_mm: list[float], direction_vector: list[float], mark: int
 ) -> bool:
-    """Select a straight body edge along ``direction_vector`` as a pattern direction.
+    """Select a straight body edge parallel to ``direction_vector`` nearest ``point_mm`` (mm).
 
-    The view-independent replacement for a point pick of a pattern direction.
-    ``SelectByID2`` picks at the point's screen projection, so the entity it lands
-    on depends on the active view: measured live on the platen rack, a top view
-    picked the top edge (whose parameter runs -X) and an isometric view fell
-    through to the back face, and either way every instance missed the body.
-    This walks every body edge instead, keeps the ones whose curve is a line
-    (``ICurve.IsLine``) and runs parallel to ``direction_vector``, and selects
-    (``IEntity.Select2``) the one nearest (``IEdge.GetClosestPointOn``)
-    ``point_mm``. Any such edge gives the same direction; the point only makes
-    the choice deterministic.
+    View-independent direction pick for linear patterns (avoids ``SelectByID2``
+    screen-projection misses). Queries unwrapped edges from
+    :func:`_all_body_edges` via :func:`_com._com_invoke` (``ICurve.IsLine``,
+    ``GetClosestPointOn``, ``GetCurveParams2``) and binds only the winner to
+    ``IEntity`` for ``Select2(mark)``.
 
-    The edges are RAW dispatches (:func:`_all_body_edges`), so every per-edge
-    query goes through :func:`_com._com_invoke` and only the winner is bound,
-    to ``IEntity``, for ``Select2``. A raw dispatch has no named members: a
-    by-name call on one raises, and the ``_attempt`` around it would drop every
-    edge as "not a line".
-
-    The pattern marches along the edge's own start->end sense (as reported by
-    ``IEdge.GetCurveParams2``) unless ``FlipDir1`` reverses it, so the caller
-    passes the returned flag as ``FlipDir1``.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        point_mm: ``[x, y, z]`` in millimetres on or near the wanted edge.
-        direction_vector: ``[x, y, z]`` sense the instances should march in.
-        mark: Selection mark to apply.
-
-    Returns:
-        bool: ``FlipDir1`` -- ``True`` when the selected edge runs against
-        ``direction_vector``.
-
-    Raises:
-        Exception: When the inputs are not 3-vectors, the vector is zero, no
-            straight body edge runs along it, or the edge fails to select.
+    Returns ``FlipDir1`` (``True`` if the edge's start->end sense opposes
+    ``direction_vector``). Raises if inputs are invalid or no matching edge
+    selects.
     """
     if len(point_mm) != 3 or len(direction_vector) != 3:
         raise Exception(
@@ -1779,34 +1433,18 @@ def _select_direction_edge(
 
 
 def _all_body_faces(adapter: Any) -> list[Any]:
-    """Every face of every solid body in the active model (RAW dispatches)."""
+    """Return all solid-body faces in the active model as unwrapped dispatches."""
     return _body_entities(adapter, "GetFaces")
 
 
 def _select_faces_geometric(
     adapter: Any, face_points: list[list[float]], append: bool, tol_mm: float = 5.0
 ) -> bool:
-    """Select whole faces by matching a point on each to the body's actual faces.
+    """Select faces view-independently by matching ``face_points`` (mm) via ``IFace2.GetClosestPointOn``.
 
-    The geometric, view-independent analogue of :func:`_select_edges_geometric`
-    for faces: it walks every body face, asks ``IFace2.GetClosestPointOn`` for the
-    nearest point on that face, and selects (``IEntity.Select2``, mark 0) the one
-    closest to each target point. Selecting a *face* for a chamfer/fillet breaks
-    **all** of that face's edges -- the way a hand-built feature picks "this whole
-    window-surround face" rather than naming each rim edge.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        face_points: Points ``[x, y, z]`` (mm), one per face to select.
-        append: When ``True``, add to the current selection (so faces stack onto
-            already-selected edges); when ``False``, the first face replaces it.
-        tol_mm: Max distance (mm) from the point to a face to count as a hit; a
-            little slack absorbs bbox-centre points that sit just off a tilted
-            or curved face.
-
-    Returns:
-        bool: ``True`` only when every point resolved to a face and was selected;
-        ``False`` on the first miss.
+    Selects each nearest face within ``tol_mm`` under mark 0 (``append=True``
+    stacks onto prior selections). Selecting a face for chamfer/fillet breaks
+    all edges of that face. Returns ``True`` only if every point selects.
     """
     faces = _all_body_faces(adapter)
     if not faces:
@@ -1839,34 +1477,12 @@ def _select_entity_geometric(
     append: bool,
     tol_mm: float = 0.5,
 ) -> bool:
-    """Select the body edge or face nearest a point on it, whatever the view.
+    """Select the part-doc ``"EDGE"`` or ``"FACE"`` nearest ``point_mm`` (mm) within ``tol_mm``.
 
-    :func:`_select_by_point`'s fallback for one ``"EDGE"`` or ``"FACE"``: it
-    scores every body entity of that kind by ``GetClosestPointOn`` and selects
-    the nearest one within ``tol_mm`` (``IEntity.Select2(append, mark)``).
-    ``SelectByID2`` picks at the point's screen projection, so a point that
-    lies on the entity still misses when the view puts it off screen or behind
-    the body -- in a fresh part the view scale is whatever the template and
-    the seat's window size give. A model whose bodies cannot be read selects
-    nothing, so the caller reports its own miss.
-
-    Parts only: the bodies are read with ``IPartDoc.GetBodies2``. An assembly's
-    geometry lives in its components' bodies, each in its component's space,
-    and ``SelectByID2`` picks it through the component-context entity; this
-    does not enumerate those, so on any document other than a part it logs a
-    warning and selects nothing.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        entity_type: ``"EDGE"`` or ``"FACE"``; any other type selects nothing.
-        point_mm: ``[x, y, z]`` in millimetres on the target entity.
-        mark: Selection mark.
-        append: ``True`` to add to the current selection set, ``False`` to
-            replace it.
-        tol_mm: Max distance (mm) from the point to the entity.
-
-    Returns:
-        bool: ``True`` when an entity was found and selected.
+    View-independent fallback for :func:`_select_by_point` via
+    ``GetClosestPointOn`` + ``IEntity.Select2(append, mark)``. Parts only
+    (reads ``IPartDoc.GetBodies2``); on assemblies or other doc types, logs a
+    warning and returns ``False``.
     """
     kind = _BODY_ENTITY_MEMBERS.get(entity_type.upper())
     if kind is None or len(point_mm) != 3:
@@ -1898,19 +1514,11 @@ def _select_entity_geometric(
 
 
 def _select_edge_points(adapter: Any, edge_points: list[list[float]]) -> None:
-    """Clear the selection, then select each edge located by a point on it.
+    """Clear selection and select each edge at ``edge_points`` (mm).
 
-    Prefers view-independent geometric resolution
-    (:func:`_select_edges_geometric`); falls back to view-dependent
-    :func:`_select_by_point` picking when the geometric pass can't enumerate
-    bodies (e.g. test doubles).
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        edge_points: Points ``[x, y, z]`` (mm), one per edge to select.
-
-    Raises:
-        Exception: When an edge cannot be selected at a given point.
+    Prefers :func:`_select_edges_geometric`, falling back to
+    :func:`_select_by_point` when bodies cannot be enumerated (e.g. test doubles).
+    Raises if any edge fails to select.
     """
     if _select_edges_geometric(adapter, edge_points):
         return
@@ -1926,35 +1534,12 @@ def _add_fillet_impl(
     edge_points: list[list[float]],
     propagate: bool = True,
 ) -> AdapterResult[SolidWorksFeature]:
-    """Create a constant-radius fillet on edges located by coordinate.
+    """Create a constant-radius fillet via ``FeatureFillet3`` on edges at ``edge_points`` (mm).
 
-    Each edge is located by a point on it (millimetres) and selected with
-    ``SelectByID2`` — SolidWorks edges have no caller-stable name (the
-    ``"Edge<1>"`` form is not a valid ``SelectByID2`` identifier on this build).
-    After all edges are selected, ``IModelDoc2::FeatureFillet3`` (constant-size
-    form) builds the round.
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter`` with a non-``None``
-            ``currentModel``.
-        radius: Fillet radius in **millimetres**.  Converted to metres before
-            the COM call.
-        edge_points: Points ``[x, y, z]`` in mm, one per edge to fillet.
-        propagate: Propagate to tangent faces (the UI default). On a CLOSED
-            tangent-continuous edge loop (e.g. a rounded-triangle rim: lines
-            tangent to arcs all the way around) propagation cannot close and
-            ``FeatureFillet3`` returns null for ANY seed on the loop — pass
-            ``False`` and list every loop edge in ``edge_points`` instead
-            (verified on SW 2026, McMaster 91247A720 logo-ring rims).
-
-    Returns:
-        AdapterResult[SolidWorksFeature]: On success, ``data`` is a
-        ``SolidWorksFeature`` whose ``type`` is ``"Fillet"``.  On failure,
-        ``status`` is ``ERROR``.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when an edge
-            cannot be selected or the fillet feature is not created.
+    ``radius`` is in mm (converted to m). Set ``propagate=False`` and list all
+    edges explicitly on closed tangent-continuous loops (e.g. rounded-triangle
+    rims): tangent propagation fails and returns null on SW 2026 (verified on
+    McMaster 91247A720 logo-ring rims). Returns ``type == "Fillet"``.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -1968,7 +1553,7 @@ def _add_fillet_impl(
         before = _tree_snapshot(adapter)
         _select_edge_points(adapter, edge_points)
 
-        # IModelDoc2.FeatureFillet3 constant-radius form (9 args) — verified on
+        # IModelDoc2.FeatureFillet3 constant-radius form (9 args), verified on
         # SW 2025 and 2026.  NRadii=0 applies R1 (metres) to every selected
         # edge.  (The old IFeatureManager 16-arg branch had the wrong arity and
         # the old SelectByID2-by-name path could never select an edge live.)
@@ -2012,39 +1597,13 @@ def _add_chamfer_impl(
     face_points: list[list[float]] | None = None,
     tangent_propagation: bool = False,
 ) -> AdapterResult[SolidWorksFeature]:
-    """Create an angle-distance (45°) chamfer on edges and/or whole faces.
+    """Create a 45° equal-leg chamfer via ``InsertFeatureChamfer``.
 
-    Each edge is located by a point on it (millimetres) and resolved
-    view-independently (:func:`_select_edge_points`).  ``face_points`` selects
-    **whole faces** (:func:`_select_faces_geometric`); a face in a chamfer breaks
-    *all* of that face's edges -- the way a hand-built feature picks a
-    window-surround face instead of naming every rim edge.
-
-    ``IFeatureManager.InsertFeatureChamfer(Options, ChamferType, Width, Angle,
-    ...)`` builds the feature: ``ChamferType = swChamferAngleDistance`` and a 45°
-    angle yields equal legs of ``distance``.  ``tangent_propagation`` sets the
-    ``swFeatureChamferTangentPropagation`` (0x4) option bit so the chamfer runs
-    around tangent-connected edges, matching the GUI's default.  (The 3-arg
-    ``IModelDoc2.FeatureChamfer`` form cannot take faces or propagation.)
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter`` with a non-``None``
-            ``currentModel``.
-        distance: Chamfer leg length in **millimetres**.  Converted to metres.
-        edge_points: Points ``[x, y, z]`` in mm, one per edge to chamfer.
-        face_points: Points ``[x, y, z]`` in mm, one per face whose edges are all
-            chamfered.  ``None``/empty chamfers only the listed edges.
-        tangent_propagation: When ``True``, propagate the chamfer along
-            tangent-connected edges.
-
-    Returns:
-        AdapterResult[SolidWorksFeature]: On success, ``data`` is a
-        ``SolidWorksFeature`` whose ``type`` is ``"Chamfer"``.  On failure,
-        ``status`` is ``ERROR``.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when an edge or
-            face cannot be selected or the chamfer feature is not created.
+    ``distance`` (leg length) and ``edge_points`` / ``face_points`` are in mm.
+    Faces selected via :func:`_select_faces_geometric` chamfer all of their
+    edges; ``tangent_propagation`` sets ``swFeatureChamferTangentPropagation``
+    (0x4) (3-arg ``FeatureChamfer`` lacks face and propagation support).
+    Returns ``SolidWorksFeature`` with ``type == "Chamfer"``.
     """
     import math
 
@@ -2113,23 +1672,11 @@ def _select_reference_point(
     mark: int,
     entity_types: tuple[str, ...] = ("EDGE", "AXIS", "FACE"),
 ) -> str | None:
-    """Select a direction/axis reference located by a point on it.
+    """Select a direction/axis reference at ``point_mm`` (mm) under ``mark``.
 
-    A pattern's direction (linear) or axis (circular) can be a linear edge, a
-    reference axis, or a cylindrical/planar face.  The caller points at one;
-    this tries each entity type at that point and returns the type that
-    selected, or ``None``. Every type's point pick runs first, in order; only
-    when all miss is an ``"EDGE"``/``"FACE"`` found by geometry, so a view
-    that hides nothing picks exactly what it did before.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        point_mm: ``[x, y, z]`` in millimetres on the reference entity.
-        mark: Selection mark to apply.
-        entity_types: ``SelectByID2`` entity types to try, in order.
-
-    Returns:
-        str | None: The entity type that selected, or ``None`` if none matched.
+    Tries point picking for each type in ``entity_types`` in order; if all miss,
+    falls back to geometric lookup for ``"EDGE"``/``"FACE"``. Returns the
+    matched entity type or ``None``.
     """
     for entity_type in entity_types:
         if _select_by_point(
@@ -2189,21 +1736,10 @@ def _selected_direction(adapter: Any, mark: int) -> str:
 def _mirror_feature_impl(
     adapter: Any, params: MirrorFeatureParameters
 ) -> AdapterResult[SolidWorksFeature]:
-    """Mirror one or more named features about a plane via ``InsertMirrorFeature2``.
+    """Mirror named features about a plane via ``InsertMirrorFeature2``.
 
-    Features to mirror are selected by name under mark 1; the mirror plane (a
-    reference plane or planar face) is selected by name under mark 2.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        params: Mirror parameters (plane name, feature names, options).
-
-    Returns:
-        AdapterResult[SolidWorksFeature]: ``data.type == "Mirror"`` on success.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` on selection
-            failure or when the mirror feature is not created.
+    Selects features by name under mark 1 and the mirror plane under mark 2.
+    Returns ``SolidWorksFeature`` with ``type == "Mirror"``.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -2265,25 +1801,11 @@ def _mirror_feature_impl(
 def _circular_pattern_impl(
     adapter: Any, params: CircularPatternParameters
 ) -> AdapterResult[SolidWorksFeature]:
-    """Circular-pattern named features about an axis via ``FeatureCircularPattern5``.
+    """Circular-pattern named features via ``FeatureCircularPattern5``.
 
-    The rotation axis is selected under mark 1 — by feature name when
-    ``params.axis_name`` is given (a reference axis, robust), otherwise by a
-    point on the reference (a cylindrical face or a linear edge; the point
-    pick projects through the view, so it fails on axes hidden inside solid
-    material). The seed features are selected by name under mark 4.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        params: Circular-pattern parameters.
-
-    Returns:
-        AdapterResult[SolidWorksFeature]: ``data.type == "CircularPattern"`` on
-        success.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` on selection
-            failure or when the pattern feature is not created.
+    Selects the axis under mark 1 (preferring ``params.axis_name`` over a
+    view-dependent point pick) and seed features under mark 4. Returns
+    ``SolidWorksFeature`` with ``type == "CircularPattern"``.
     """
     import math
 
@@ -2379,26 +1901,12 @@ def _circular_pattern_impl(
 def _linear_pattern_impl(
     adapter: Any, params: LinearPatternParameters
 ) -> AdapterResult[SolidWorksFeature]:
-    """Linear-pattern named features along a direction via ``FeatureLinearPattern5``.
+    """Linear-pattern named features via ``FeatureLinearPattern5``.
 
-    The direction edge is resolved geometrically (see
-    :func:`_select_direction_edge`) and selected under mark 1, with ``FlipDir1``
-    set so the instances march along ``params.direction_vector`` whatever the
-    active view; the seed features are selected by name under mark 4.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        params: Linear-pattern parameters.
-
-    Returns:
-        AdapterResult[SolidWorksFeature]: ``data.type == "LinearPattern"`` on
-        success.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` on selection
-            failure, when the pattern feature is not created, or when a
-            pattern of more than one instance owns no faces (every instance
-            missed the body).
+    Selects the direction edge geometrically (:func:`_select_direction_edge`,
+    mark 1) with ``FlipDir1`` aligned to ``params.direction_vector``, and seed
+    features by name under mark 4. Raises if a multi-instance pattern owns no
+    faces. Returns ``SolidWorksFeature`` with ``type == "LinearPattern"``.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -2522,20 +2030,9 @@ def _shell_impl(
 ) -> AdapterResult[SolidWorksFeature]:
     """Hollow the solid body via ``IModelDoc2::InsertFeatureShell``.
 
-    Faces to remove are selected by a point on each (mark 1).  An empty
-    ``face_points`` shells the body closed (no opening).  ``InsertFeatureShell``
-    returns ``void``, so the created feature is recovered from the tree.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        params: Shell parameters (thickness, faces to remove, direction).
-
-    Returns:
-        AdapterResult[SolidWorksFeature]: ``data.type == "Shell"`` on success.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` on selection
-            failure or when the shell feature is not created.
+    Selects faces to remove under mark 1 (empty ``face_points`` creates a
+    closed shell). ``InsertFeatureShell`` returns void, so the ``Shell``
+    feature is recovered by tree diff.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -2584,19 +2081,8 @@ def _draft_impl(
 ) -> AdapterResult[SolidWorksFeature]:
     """Apply a neutral-plane draft via ``IFeatureManager::InsertMultiFaceDraft``.
 
-    The neutral plane is selected by name under mark 1; faces to draft are
-    selected by a point on each under mark 2.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        params: Draft parameters (angle, neutral plane, faces, direction).
-
-    Returns:
-        AdapterResult[SolidWorksFeature]: ``data.type == "Draft"`` on success.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` on selection
-            failure or when the draft feature is not created.
+    Selects the neutral plane by name under mark 1 and faces to draft by point
+    under mark 2. Returns ``SolidWorksFeature`` with ``type == "Draft"``.
     """
     import math
 

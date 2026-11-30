@@ -1,46 +1,14 @@
-r"""Pack-and-Go the native SolidWorks release tree -- the release's only COM work.
+r"""Pack-and-Go the native SolidWorks release tree (``package:release`` task).
 
-doit task: ``package:release``. Runnable standalone:
+Usage: ``uv run python cad\scripts\package_native.py [--out <dir>]``
 
-    uv run python cad\scripts\package_native.py [--out <dir>]
-
-``cut_release.py`` publishes a release from a machine with NO SolidWorks seat, so
-every SolidWorks document a release opens is opened HERE, on the COM seat (a farm
-worker under ``--executor farm``). This script produces a PREPARED native tree
-the publisher only has to COPY into its stage:
-
-    <out>/solidworks/          the flat deduped native model set -- the top
-                               assembly's Pack-and-Go, merged with every
-                               drawing's Pack-and-Go (the drawing documents ride
-                               along, as they do in the shipped bundle)
-    <out>/slddrw/              each drawing document plus the models it references
-    <out>/native-package.json  the COM-derived facts the publisher cannot obtain
-                               off-seat: SolidWorks revision, referenced-document
-                               count, per-drawing members and original sources
-
-``<out>`` is wiped and recreated on every run, so a rerun can never inherit a
-stale member, and the transient Pack-and-Go ``.zip`` archives are deleted again:
-the prepared tree, not the zips, is the artefact.
-
-EVERY path inside ``native-package.json`` is a POSIX path RELATIVE TO THE
-REPOSITORY ROOT (``cad/out/release/native/solidworks/ha-harmonic-analyzer.SLDASM``),
-never absolute -- the file is written on a farm worker and read on the submitter,
-whose checkout lives elsewhere. ``out_dir`` records the prepared tree's own
-repo-relative directory, so the publisher turns any member path into the
-stage-relative one with ``relative_to(out_dir)``.
-
-The seat is left EMPTY on every exit path (``_release_seat``): a document still
-resident here share-locks its ``cad/out`` file past this COM session, and the NEXT
-task's remote-cache restore runs OUTSIDE the seat -- it would fail with
-``PermissionError(13)`` (AGENTS.md, "the holder leaves the seat EMPTY").
-And the seat's own WORKING DIRECTORY is parked outside every checkout: Pack-and-Go
-opens documents from ``cad/out``, SolidWorks parks its process current directory
-in the directory it last opened, and Windows refuses to remove a directory that
-is any process's cwd -- which on a farm worker is how an unrelated leaf's source
-root cleanup fails with ``WinError 32``.
-
-Requires SolidWorks already open (3DEXPERIENCE Platform shortcut) and NOTHING
-else driving it -- single STA COM server.
+Runs the release's only COM work so ``cut_release.py`` can publish off-seat.
+Wipes and rebuilds ``<out>`` with ``solidworks/`` (deduped top-assembly and
+drawing Pack-and-Go), ``slddrw/`` (per-drawing models), and
+``native-package.json`` (SW revision, counts, repo-relative POSIX paths),
+deleting transient zips. Requires an open 3DEXPERIENCE SolidWorks seat;
+``_release_seat`` closes all docs and parks SolidWorks' cwd outside the
+checkout on every exit (avoids ``PermissionError(13)`` / ``WinError 32``).
 """
 
 from __future__ import annotations
@@ -88,25 +56,13 @@ SW_OPEN_SILENT = 1  # swOpenDocOptions_e.swOpenDocOptions_Silent
 # SolidWorks Pack-and-Go (COM via comtypes)
 # --------------------------------------------------------------------------- #
 def _close_active_documents(sw: Any) -> None:
-    """Close every open document WITHOUT a "Save Modified Documents" prompt.
+    """Close every open document without triggering a save prompt.
 
-    Close the active doc by its TITLE, not the empty string: although
-    ``CloseDoc("")`` is documented to close the active doc, in 3DX R2026x it
-    silently NO-OPS on any assembly that has loaded components (it only closes a
-    standalone part) -- so an export that relied on it left every assembly + its
-    components resident. ``CloseDoc(GetTitle())`` closes the assembly AND its
-    hidden components (document count drops to 0), and ``CloseDoc`` still discards
-    a dirty document without saving, so no save modal appears. Loop until no
-    document is active; bounded so a misbehaving session can't spin, and RAISE
-    on exhaustion -- returning
-    normally would make a still-occupied seat indistinguishable from an empty
-    one, hand a resident document to ``CloseAllDocuments(True)`` (the modal path
-    this function exists to avoid), and let ``_release_seat`` log "seat
-    released" over an occupied seat.
-
-    Refuse an empty title: ``CloseDoc("")`` is the very no-op trap above, so
-    falling back to it would silently spin this loop and leave the doc resident.
-    Fail loud instead of regressing invisibly.
+    Closes each active doc by ``GetTitle()``: in 3DX R2026x, ``CloseDoc("")``
+    no-ops on assemblies with loaded components, whereas ``CloseDoc(title)``
+    discards dirty assemblies and hidden components without a save modal.
+    Raises on an empty title or after 500 iterations so an occupied seat is
+    never reported released or handed to ``CloseAllDocuments(True)``.
     """
     context: dict[str, Any] = {}
     api = "ISldWorks.IActiveDoc2"
@@ -169,15 +125,11 @@ def _close_active_documents(sw: Any) -> None:
 
 
 def _discard_open_documents(sw: Any) -> None:
-    """Close every open document WITHOUT a "Save Modified Documents" prompt.
+    """Close all open documents without a save prompt.
 
-    ``CloseAllDocuments(True)`` still pops that modal in 3DX R2026x when an open
-    assembly has a DIRTY referenced child -- e.g. after a ``verify.py --suite
-    motion`` run re-solved a child, or an interrupted build left a doc un-saved.
-    Headless, that modal hangs the release forever.
-
-    Discard the active docs first (above), then ``CloseAllDocuments(True)`` as a
-    backstop -- with nothing dirty left, it has nothing to prompt about.
+    In 3DX R2026x, ``CloseAllDocuments(True)`` pops a save modal when an open
+    assembly has a dirty child (e.g. after ``verify.py --suite motion``), which
+    hangs headless runs. Discards active docs first, then calls it as backstop.
     """
     _close_active_documents(sw)
     _telemetry.info("package close: closing remaining hidden documents")
@@ -186,25 +138,18 @@ def _discard_open_documents(sw: Any) -> None:
 
 
 def _release_seat(sw: Any) -> None:
-    """Leave the seat EMPTY -- load-bearing, see the module docstring.
+    """Close all open documents and move SolidWorks' cwd out of the checkout.
 
-    Called on EVERY exit path: a document left resident here share-locks its
-    ``cad/out`` file past this COM session, and the next task's remote-cache
-    restore runs outside the seat.
-
-    Empty of DIRECTORIES too: Pack-and-Go opens documents from ``cad/out``, so
-    the seat's own current directory ends up inside this checkout -- which, on a
-    farm worker, is a source root the agent later removes. Warn-only, unlike the
-    close above: a `cwd` this session cannot move is the next leaf's hazard, and
-    failing a finished release over it would be worse than reporting it.
+    Called on every exit path so open documents do not share-lock ``cad/out``
+    during the next task's out-of-seat cache restore, and a stale process cwd
+    does not block farm source-root cleanup (cwd failure logs a warning only).
     """
     try:
         _discard_open_documents(sw)
         log("seat released: no document left open")
     finally:
-        # In a ``finally``, so a close that RAISES still re-points: an exit that
-        # dies mid-teardown is exactly the one that leaves a seat parked in a
-        # source root, and the raising close propagates either way.
+        # Kept in finally so a failing close still moves SolidWorks' cwd out of
+        # the source root while letting the close exception propagate.
         try:
             left = _seat_forensics.release_seat_working_directory(sw)
         except Exception as error:  # noqa: BLE001
@@ -217,13 +162,10 @@ def _release_seat(sw: Any) -> None:
 def attach_solidworks() -> tuple[Any, str]:
     """Attach to the running SolidWorks via comtypes; return (ISldWorks, revision).
 
-    Uses comtypes, NOT the pywin32 adapter: ``GetPackAndGo`` returns an
-    ``[out, retval] IPackAndGo**`` param that win32com cannot marshal (it returns
-    null across every invocation style -- pywin32 issues #1303/#622), whereas
-    comtypes generates correct [out,retval] handling straight from the typelib.
-    GetActiveObject attaches to the SW instance the user already launched from the
-    3DEXPERIENCE Platform shortcut (never start sldworks.exe -- the Makers seat
-    rejects a COM-launched instance as unlicensed).
+    Uses comtypes instead of pywin32 because ``GetPackAndGo`` returns an
+    ``[out, retval] IPackAndGo**`` parameter that win32com cannot marshal
+    (pywin32 issues #1303/#622). Attaches via GetActiveObject to the user's
+    3DEXPERIENCE Platform instance (Makers rejects COM-launched sldworks.exe).
     """
     import comtypes
     import comtypes.client
@@ -267,8 +209,8 @@ def _pack_and_go_document(
     if pg is None:
         raise RuntimeError("GetPackAndGo returned None")
 
-    # Bundle exactly the CAD: no drawings/sim/toolbox, but DO include components
-    # suppressed in the active config so no part is dropped from the archive.
+    # Bundle CAD only (no drawings/sim/toolbox), including suppressed components
+    # so nothing is dropped from the archive.
     pg.IncludeDrawings = False
     pg.IncludeSimulationResults = False
     pg.IncludeToolboxComponents = False
@@ -401,12 +343,10 @@ def _merge_pack_and_go_zip(
 # Prepared native tree
 # --------------------------------------------------------------------------- #
 def _repo_relative(path: Path) -> str:
-    """Repo-relative POSIX path -- the ONE path convention of the sidecar.
+    """Return a repo-relative POSIX path for ``native-package.json``.
 
-    An absolute path would be meaningless to the submitter that reads the sidecar
-    (this runs on a farm worker whose checkout lives somewhere else), so a
-    document outside the repository is a hard failure rather than a leaked
-    machine path.
+    Farm workers and the submitter use different checkout roots, so paths
+    outside the repository fail instead of leaking a machine-local path.
     """
     resolved = path.resolve()
     try:
@@ -437,10 +377,9 @@ def prepare_out(out: Path) -> None:
 def package_top_assembly(sw: Any, out: Path) -> tuple[Path, ...]:
     """Pack-and-Go the top assembly and lay its flat member set down first.
 
-    The top-assembly set has precedence: every later drawing Pack-and-Go merges
-    INTO this directory without overwriting a native model that is already there
-    (Pack-and-Go rewrites reference paths, so the drawing's copy of a model has
-    different bytes for the same original source).
+    The top-assembly set takes precedence: later drawing Pack-and-Go runs merge
+    into this directory without overwriting an existing model (Pack-and-Go
+    rewrites reference paths, so bytes differ for the same original source).
     """
     top = OUT_SLDASM / f"{TOP_ASSEMBLY}.SLDASM"
     archive = RELEASE_DIR / f"_{TOP_ASSEMBLY}-packandgo.zip"
@@ -594,10 +533,9 @@ def main() -> int:
     opts = ap.parse_args()
 
     out = opts.out.resolve()
-    # prepare_out() rmtree's this directory, so containment in the repo is NOT
-    # enough: `--out .` or `--out cad/out` would pass that check and delete
-    # tracked sources or every build output. Accept only the dedicated
-    # NATIVE_DIR, or a path under RELEASE_DIR that does not exist yet.
+    # prepare_out() runs rmtree on this path, so repo containment alone is not
+    # safe (`--out .` or `--out cad/out` would wipe sources or build outputs).
+    # Allow only NATIVE_DIR or a new path under RELEASE_DIR.
     native = NATIVE_DIR.resolve()
     release = RELEASE_DIR.resolve()
     if out != native:

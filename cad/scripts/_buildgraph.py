@@ -41,23 +41,18 @@ ASSEMBLY_CONTRACT_PY = (SCRIPTS_DIR / "_assembly_contract.py").resolve()
 ASSEMBLY_CONTRACTS_TOKEN = "assemblies/*"
 REFERENCES_DIR = SCRIPTS_DIR.parent / "references"
 
-# Vendored input artefacts (DXF/DWG) a build imports at run time. A build that
-# imports one (e.g. build_fr_nameplate -> fr-nameplate-field.dxf) must depend on the
-# FILE so an edit rebuilds the part and busts its remote-cache key -- see
-# data_deps_of, honored by dodo._part_file_deps.
+# Vendored DXF/DWG inputs imported at run time (e.g. build_fr_nameplate ->
+# fr-nameplate-field.dxf). Tracked as file deps so edits rebuild the part and
+# bust its cache key (see data_deps_of and dodo._part_file_deps).
 _DATA_EXTENSIONS = (".dxf", ".dwg")
 _DATA_LITERAL_RE = re.compile(r"""["']([^"']+\.(?:dxf|dwg))["']""", re.IGNORECASE)
 
-# Sub-assemblies in build order; the top-level harmonic-analyzer references the
-# eight machine subs, so it is last. doit derives ordering from file_dep, but
-# this tuple still enumerates the assembly tasks. The former monolithic
-# ``output`` is split by function into summing -> magnifier -> pen (the value
-# chain) + paper-drive; the measuring stick + its clamped stop form their own
-# sub (MS, 2026-10-09). Shop-fixture assemblies (``is_shop_fixture``: the
-# cone tip gear's fly cutter, TL-00, the cone gear's keyed cutting arbor
-# kit, TL-05, the rocker strap's sub-plate fixture, TL-00, and the cylinder
-# gears' cam turning fixture, TL-00) build here too but never enter the
-# machine tree: ``MACHINE_ASSEMBLIES`` excludes them.
+# Sub-assemblies in build order, ending with ha_harmonic_analyzer. doit derives
+# ordering from file_dep, while this tuple enumerates the assembly tasks.
+# Output splits by function into summing -> magnifier -> pen + paper-drive,
+# with measuring-stick as its own sub (MS, 2026-10-09). Shop-fixture assemblies
+# (is_shop_fixture: TL-00/TL-05 tooling kits) build here too, but
+# MACHINE_ASSEMBLIES excludes them from the machine tree.
 ASSEMBLY_ORDER = (
     "fr_frame",
     "dt_drive_train",
@@ -87,20 +82,14 @@ def is_shop_fixture(stem: str) -> bool:
 # The machine's own assemblies: the harmonic-analyzer and the subs it places.
 MACHINE_ASSEMBLIES = tuple(a for a in ASSEMBLY_ORDER if not is_shop_fixture(a))
 
-# Scripts that match build_*.py but produce no .SLDPRT part in the SolidWorks
-# queue -- excluded from the part list: diagnostic probes that consume the saved
-# assemblies. None builds the machine.
+# Diagnostic build_*.py scripts that consume saved assemblies and produce no
+# .SLDPRT part, excluded from the SolidWorks part queue.
 NON_PART_SCRIPTS = frozenset({"build_kinematic_probe.py"})
 
-# Post-assembly hooks: scripts that mutate an already-built assembly IN PLACE (no
-# new artefact), run after their base assembly rather than in the part queue.
-# Keyed by assembly stem; run in listed order.
-#
-# Empty: the engagement-CONFIGURATION mutators (cone_disengaged / operating) were
-# removed -- every assembly now carries its Default configuration plus the derived
-# drawing configuration "Default Simplified" that the shared save path authors
-# (_assembly.sync_simplified_configuration). Re-add a stem -> (script, ...) entry
-# here if a future in-place post-build step is needed.
+# Post-assembly hooks: scripts that mutate an already-built assembly in place
+# after its base assembly runs. Keyed by assembly stem; run in listed order.
+# Currently empty: every assembly carries Default plus the derived drawing
+# configuration "Default Simplified" (_assembly.sync_simplified_configuration).
 POST_ASSEMBLY: dict[str, tuple[str, ...]] = {}
 _POST_SCRIPT_NAMES = frozenset(s for v in POST_ASSEMBLY.values() for s in v)
 
@@ -865,7 +854,7 @@ def references_of(asm_stem: str) -> list[str]:
 # Observation-only modules no recipe folds in: an edit to one re-keys nothing.
 # Each is imported by tracked code (``_session`` imports ``_seat_forensics``) but
 # can never change a saved artefact, which ``check:inert`` (test_recipe_inert.py)
-# enforces -- pinned call sites, no COM mutator before a save -- and derives its
+# enforces (pinned call sites, no COM mutator before a save) and derives its
 # scope from this constant. See AGENTS.md, "Recipe-inert modules".
 RECIPE_INERT_MODULES = frozenset({"_seat_forensics.py"})
 
@@ -933,9 +922,8 @@ def _local_modules() -> dict[str, Path]:
         ):
             continue
 
-        # Descendants are importable only through actual packages.  Deliberately
-        # do not treat arbitrary folders as namespace packages: that would make
-        # external/tooling trees appear to be geometry dependencies.
+        # Only traverse real Python packages; skip arbitrary folders so
+        # external or tooling trees do not become geometry dependencies.
         if any(
             not (SCRIPTS_DIR.joinpath(*directories[:depth]) / "__init__.py").is_file()
             for depth in range(1, len(directories) + 1)
@@ -948,12 +936,10 @@ def _local_modules() -> dict[str, Path]:
             else relative.with_suffix("").parts
         )
         if module_parts:
-            # Deliberately the LEXICAL path, not ``path.resolve()``. Callers that
-            # need the canonical path resolve at the point of use: resolving here
-            # would both freeze a symlink's target for the process and rewrite
-            # ``Path.name``, so a symlinked ``pkg/__init__.py`` would stop
-            # matching the package test in ``_direct_local_imports`` and silently
-            # drop the package initialiser from a closure.
+            # Keep the lexical path instead of path.resolve(). Callers resolve
+            # at point of use; resolving here would freeze symlink targets and
+            # rewrite Path.name, breaking the __init__.py check in
+            # _direct_local_imports and dropping package initializers.
             out[".".join(module_parts)] = path
     return out
 
@@ -964,28 +950,18 @@ def _module_by_path() -> dict[Path, str]:
     return {path.resolve(): name for name, path in _local_modules().items()}
 
 
-# --- Machine-wide store of pure syntax facts -------------------------------------
-# Every doit graph load parses and walks each local module up to three times
-# (imports, config reads, drawing-registry reads): ~1400 parses, measured as most
-# of the load once path resolution was memoized. A farm leaf loads the graph twice
-# (prepare's export and execute's ``build.py run``) and the submitter once per
-# command, and between loads almost no source changes. These facts are pure
-# functions of a file's TEXT, so they are kept across processes keyed by the
-# SHA-256 of that text -- plus the SHA-256 of this analyzer, which names the
-# store file, so any change to the analysis starts an empty store. A stale answer
-# is therefore impossible by construction: a different text is a different key.
-# The store lives OUTSIDE the checkout (a farm root is ``clean -ffdx``-ed on every
-# leaf) and is best-effort: an unreadable, foreign or corrupt store is an empty
-# one, and a failed write only costs the next process a parse.
-# ``HARMONIC_BUILDGRAPH_CACHE`` overrides the directory; ``off`` disables it.
+# --- Machine-wide syntax-fact cache ---------------------------------------------
+# Graph loads parse each local module up to three times (~1400 parses per load).
+# Facts depend only on source text, so we cache them across processes keyed by
+# the text SHA-256 in a store file named by this analyzer's SHA-256. Stored
+# outside the checkout (farm workspaces run clean -ffdx) and best-effort;
+# HARMONIC_BUILDGRAPH_CACHE overrides the directory or disables it ("off").
 _FACTS_ENV = "HARMONIC_BUILDGRAPH_CACHE"
 # Beyond this many entries a save keeps only what this process used, so a
-# long-lived store sheds the facts of source versions nothing reads any more
-# (~700 modules x 3 analyzers per source version; ~0.6 MB per 2k entries).
+# long-lived store sheds old source versions (~0.6 MB per 2k entries).
 _FACTS_MAX_ENTRIES = 20_000
-# Bump when the ENCODED shape of a stored fact changes without _buildgraph.py
-# itself changing (it always does today, which already renames the store; the
-# constant makes the contract explicit rather than incidental).
+# Bump when the encoded shape of a stored fact changes without _buildgraph.py
+# itself changing.
 _FACTS_SCHEMA = 1
 
 
@@ -1355,7 +1331,7 @@ _SOURCE_TEXT: dict[Path, tuple[tuple[int, int], str]] = {}
 # A file modified within this window of the read is "racily clean": a second
 # same-size write inside one file-time tick (~15.6 ms on NTFS, 2 s on FAT)
 # leaves (mtime_ns, size) unchanged, so its stamp cannot vouch for the text.
-# Such reads are never memoized -- git's racy-git rule. The window assumes the
+# Such reads are never memoized (git's racy-git rule). The window assumes the
 # file clock and this process's clock agree to well under it (a local disk);
 # a skewed network filesystem is not a supported checkout location.
 _RACY_NS = 2_000_000_000
@@ -1414,19 +1390,12 @@ def clear_import_caches() -> None:
 
 
 # --- Syntax digests of recipe sources ---------------------------------------
-# Recipe code reaches a build only as the program the interpreter runs, so the
-# cache keys fold each local module by its syntax tree rather than its bytes:
-# comments, blank lines, line breaks, quoting and number spelling move no key.
-# Docstrings are dropped as well, except in a module whose own text names
-# ``__doc__`` (``argparse.ArgumentParser(description=__doc__)``): that module
-# can read them, so it keeps them. Positions are dropped, so a leaf whose
-# OUTPUT holds source lines or source bytes (the ``cam`` manifest, the
-# text-reading ``check:*`` gates) must also fold the text:
-# ``dodo._source_text_dep``.
-#
-# Part of every digest, so changing what the tree keeps moves every COM leaf
-# key once and nothing else (the cache epoch would also move the machinist
-# review keys and orphan their carry index).
+# Cache keys hash each local module's AST instead of raw bytes so comments,
+# whitespace, and formatting do not move keys. Docstrings are dropped unless
+# the module references __doc__ (e.g. argparse description=__doc__). Line
+# numbers are dropped too, so leaves whose output includes source lines or
+# bytes (cam manifest, text-reading check:* gates) also fold dodo._source_text_dep.
+# Bumping this constant moves COM leaf keys once without shifting review keys.
 SOURCE_DIGEST_SCHEME = "python-ast-1"
 _DOCSTRING_OWNERS = (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
 
@@ -2041,32 +2010,17 @@ def _data_literals(text: str) -> tuple[str, ...]:
     return tuple(_DATA_LITERAL_RE.findall(text))
 
 
-# --- Per-script CONFIG read-set: which cad/config FILES a build script actually
-# reads, so doit can depend each part/assembly on ONLY those files instead of the
-# blanket "every *.yaml is a dep of every build". A whole-config dep meant one
-# value edit to any YAML (e.g. machine channels.active_count, one part's registry
-# row, or even the 98 KB narrative dimensions.yaml that NO part reads) marked all
-# ~76 parts stale -> a ~25 min full rebuild on the single SolidWorks seat.
-#
-# Machine, part-registry and tolerance data are SPLIT into per-concern files
-# (see _config.py, which re-aggregates them transparently), so dependencies can
-# be per-subsystem, per-part or per-fit-group rather than per-document:
-# ``config_files_of`` returns config-relative TOKENS: a concrete path
-# (``"channels.yaml"``, ``"machine/gear_train.yaml"``, ``"parts/dt-cone-gear.yaml"``)
-# or dynamic tokens -- ``"machine/*"`` (whole machine family, for a dynamic
-# subsystem), ``"tolerances/*"`` (whole tolerance family for dynamic/unknown fit
-# groups or escaped fit references), ``"parts/*"`` (whole registry, for the part
-# name in ``_part_properties.part_properties``), ``"assemblies/*"`` (the
-# per-assembly contracts, for any closure reaching ``_assembly_contract``),
-# ``"**"`` (whole config, the fallback). dodo.py expands these, narrowing
-# ``"parts/*"`` per task: a part to its OWN row, an assembly to the rows it
-# actually stamps; and ``"assemblies/*"`` to an assembly's OWN contract (see
-# _config_deps in dodo.py).
+# --- Per-script config read-set ---------------------------------------------
+# Maps each build script to only the cad/config YAML files it reads, avoiding
+# full rebuilds on unrelated config edits (like active_count or dimensions.yaml).
+# Machine, part-registry, and tolerance configs are split per concern (_config.py
+# re-aggregates them). config_files_of returns concrete paths or wildcard tokens
+# ("machine/*", "tolerances/*", "parts/*", "assemblies/*", or "**" fallback);
+# dodo._config_deps narrows "parts/*" and "assemblies/*" to each task's own files.
 
-# Accessors that read a FIXED file (no argument resolution needed). Derived from
-# _config.py; kept in sync by test_config_accessor_coverage. Note active_count
-# reads machine("channels", ...) -> machine/channels.yaml (the machine subsystem),
-# which is a DIFFERENT file from the top-level channels.yaml (the channel table).
+# Accessors reading a fixed file (kept in sync with _config.py by
+# test_config_accessor_coverage). Note active_count reads machine/channels.yaml,
+# distinct from top-level channels.yaml.
 _FIXED_ACCESSOR_TOKENS: dict[str, frozenset[str]] = {
     "channels": frozenset({"channels.yaml"}),
     "cone_teeth": frozenset({"channels.yaml"}),
@@ -2079,11 +2033,11 @@ _FIXED_ACCESSOR_TOKENS: dict[str, frozenset[str]] = {
     "materials": frozenset({"materials.yaml"}),
     "palette": frozenset({"materials.yaml"}),
 }
-# Accessors whose file(s) are named by their FIRST positional argument:
+# Accessors whose file(s) come from their first positional argument:
 #   machine(<subsystem>, ...) -> machine/<subsystem>.yaml   (dynamic -> machine/*)
 #   parts(<dashed-name>)      -> parts/<name>.yaml+_defaults (dynamic -> parts/*)
-#   fit(<group>, ...)        -> tolerances/<group>.yaml (dynamic -> tolerances/*)
-#   provenance/_doc(<doc>)    -> that doc's file family      (dynamic -> "**")
+#   fit(<group>, ...)         -> tolerances/<group>.yaml    (dynamic -> tolerances/*)
+#   provenance/_doc(<doc>)    -> that doc's file family     (dynamic -> "**")
 _FAMILY_ACCESSORS: frozenset[str] = frozenset(
     {"machine", "parts", "fit", "provenance", "_doc"}
 )
@@ -2176,9 +2130,7 @@ def _family_tokens(accessor: str, arg: str | None) -> frozenset[str]:
     return fam
 
 
-# The config-accessor modules the read-set analysis tracks. (``_config_asm``,
-# the assembly-only module that held the M6.8 ``placement`` accessor, was
-# deleted with the mirror layer -- #151.)
+# Config-accessor modules tracked by the read-set analysis (#151).
 _CONFIG_MODULES: frozenset[str] = frozenset({"_config"})
 
 
@@ -2307,8 +2259,8 @@ def config_files_of(script: Path) -> frozenset[str]:
             tokens |= _config_tokens_in_source(src)
         except (_UnknownConfigUse, SyntaxError, OSError):
             return frozenset({"**"})  # conservative: the whole config
-    # The per-assembly contracts are read by stem at run time (the building
-    # assembly activates its own), so the closure edge IS the read-set edge.
+    # Per-assembly contracts are read by stem at run time, so importing
+    # _assembly_contract implies reading the assembly's contract.
     if ASSEMBLY_CONTRACT_PY in sources:
         tokens.add(ASSEMBLY_CONTRACTS_TOKEN)
     return frozenset(tokens)

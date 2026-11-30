@@ -164,10 +164,8 @@ def _feature_by_dimension_name(
 ) -> dict[str, str]:
     """Invert a part spec's ``DRAWING_DIMENSIONS`` to ``{dimension: feature}``.
 
-    ``_dimensions.name_dimensions`` names a dimension per OWNING feature, so the
-    inverse is total and unambiguous by construction.  A name claimed by two
-    features is a spec bug, not a runtime condition — it would make the
-    targeted import silently depend on feature order — so it raises here.
+    ``_dimensions.name_dimensions`` names each dimension under one owning
+    feature; raises ``ValueError`` if two features claim the same name.
     """
     owner: dict[str, str] = {}
     for feature, names in dimensions_by_feature.items():
@@ -199,14 +197,11 @@ def _features_owning(
 
 
 def _drawing_component_name(adapter: Any, view: Any) -> str:
-    """Name of the model instance a drawing view shows, e.g. ``"fr-tube-frame-2"``.
+    """Return the model instance name shown in ``view`` (e.g., ``"fr-tube-frame-2"``).
 
-    ``SelectByID2`` wants it as the middle qualifier of a model item's name, and
-    it is NOT derivable from the part's file name: SolidWorks numbers one
-    instance per view (``fr-tube-frame-1`` in the first view, ``-2`` in the
-    second), so it is read back per view from
-    ``IView::RootDrawingComponent2`` — ``InChildContext=False`` for this view's
-    own root component — rather than guessed.
+    SolidWorks numbers one instance per view, so the middle qualifier for
+    ``SelectByID2`` cannot be derived from the file name and is read from
+    ``IView::RootDrawingComponent2(False)``.
     """
     root = _early_bound(view, "IView").RootDrawingComponent2(False)
     name = _early_bound(root, "IDrawingComponent").Name if root else None
@@ -219,24 +214,12 @@ def _drawing_component_name(adapter: Any, view: Any) -> str:
 
 
 def _model_item_paths(adapter: Any, view: Any) -> tuple[tuple[str, str], ...]:
-    """The ``@component@view`` qualifiers a model item of ``view`` answers to.
+    """Return ``(component, view)`` qualifiers for selecting model items in ``view``.
 
-    A projected view answers to its own name.  A DERIVED view does not.  On
-    top_frame's Section View A-A, every combination of
-    ``"CapRecessProfile@fr-top-frame-7@Section View A-A"`` with SKETCH,
-    BODYFEATURE, "" and SOLIDBODY refuses -- for instance suffixes 1..20
-    (``RootDrawingComponent2(True)`` reads 'top-frame-16', which refuses too)
-    and for the sheet-qualified view name -- while the section itself selects
-    fine as a DRAWINGVIEW and the same two features resolve through its BASE
-    view, whose component name it happens to share.
-
-    Naming a feature through the base view does NOT import into the base view:
-    ``InsertModelAnnotations3`` follows the SELECTED drawing view, so with the
-    section selected the section is what gains the dimensions (measured: A-A's
-    census gained a second CapRecessDepth and CapRecessDia, the base view
-    gained none).  The base-view chain is therefore walked as a fallback, each
-    name paired with the component name THAT view reports (SolidWorks numbers
-    one instance per view), and the first qualifier that resolves wins.
+    Derived views (such as sections) reject ``SelectByID2`` feature names
+    qualified with their own view name, but resolve them through their base
+    view while ``InsertModelAnnotations3`` still imports into the selected
+    derived view. Walks the base-view chain as fallback qualifiers.
     """
     paths = [(_drawing_component_name(adapter, view), view_name(adapter, view))]
     seen = {paths[0][1]}
@@ -257,17 +240,9 @@ def _select_model_feature(
 ) -> str:
     """Append one model feature of a drawing view to the selection list.
 
-    A feature is addressed from the drawing as
-    ``"<feature>@<drawing component>@<view>"`` — the form
-    ``IModelDocExtension::SelectByID2`` documents for model items seen through a
-    view (``"Sketch1@model-7@Drawing View1"``, from the "Reset Visibility of
-    Sketches in Drawing View" example).  The Type filter must name the real
-    kind: a driving dimension's owner is usually a profile ``"SKETCH"`` but can
-    be a ``"BODYFEATURE"`` (an extrude, a chamfer, a fillet), and an empty Type
-    resolves NEITHER here, so both are tried and the winner is returned.
-
-    ``paths`` are :func:`_model_item_paths`' qualifiers, the view's own first
-    and then its base views' -- a derived view answers to none of its own.
+    Addresses features as ``"<feature>@<component>@<view>"`` using ``paths``
+    from :func:`_model_item_paths`. Empty ``SelectByID2`` types fail here, so
+    both ``"SKETCH"`` and ``"BODYFEATURE"`` are tried in order.
     """
     draw = adapter.currentModel
     for component, in_view in paths:
@@ -295,30 +270,16 @@ def _select_model_feature(
 def insert_feature_dimensions(
     adapter: Any, view: Any, features: Sequence[str]
 ) -> list[tuple[str, Any]]:
-    """Import only ``features``' marked dimensions into ``view``.
+    """Import marked dimensions only for ``features`` into ``view``.
 
-    ``InsertModelAnnotations3`` imports for the current SELECTION, so selecting
-    the view plus the owning features and passing ``swImportModelItemsSource_e``
-    ``swImportModelItemsFromSelectedFeature`` (1) rather than
-    ``swImportModelItemsFromEntireModel`` (0) delivers exactly the recipe's ink
-    — no whole-model marked set to select and ``EditDelete`` afterwards.  The
-    mask still applies: the selected-feature import honours
-    ``swInsertDimensionsMarkedForDrawing``.
+    Selects ``view`` first, appends each feature, and calls
+    ``InsertModelAnnotations3`` with ``swImportModelItemsFromSelectedFeature``
+    (1) in a single call. Selecting features without the view first returns
+    nothing, and option 2 (``swImportModelItemsFromSelectedComponent``) also
+    imports nothing (verified on tube-frame).
 
-    The selection list is the whole contract, and it is asymmetric: the view
-    goes in FIRST (the method "inserts model annotations into this drawing
-    document's currently selected drawing view") and every feature is APPENDED
-    to it.  With the features alone selected the call silently imports nothing —
-    it returns an empty array and no annotation reaches any view — and Option 2
-    (``swImportModelItemsFromSelectedComponent``, which the pre-2008-SP3 help
-    mislabelled "selected feature") imports nothing either way.  All of that is
-    measured on tube-frame by ``diagnostics/probe_targeted_model_items.py``.
-    Every feature rides in ONE selection list and ONE import call.
-
-    Returns ``(parametric name, annotation)`` pairs — the import already reads
-    every name to log what arrived, so handing them back spares the caller a
-    second ``IDimension::Name`` walk over the same annotations.  An annotation
-    that is not a model dimension pairs with ``""``.
+    Returns ``(parametric_name, annotation)`` pairs (``""`` for non-dimensions)
+    so callers do not repeat ``IDimension::Name`` reads.
     """
     draw = adapter.currentModel
     ddoc = _early_bound(
@@ -463,27 +424,14 @@ def curate_view_dimensions(
 ) -> list[Any]:
     """Import a view's marked model dimensions and keep exactly ``keep``.
 
-    ``keep`` maps each surviving dimension's parametric name to its sheet
-    position (meters).  A missing expected dimension fails loud — the print
-    must carry every manufacturing dimension the recipe promises.
+    ``keep`` maps surviving parametric names to sheet positions (metres);
+    missing dimensions raise. When ``dimensions_by_feature`` (the part spec's
+    ``DRAWING_DIMENSIONS``) is passed, only owning features are imported;
+    otherwise falls back with a warning to an entire-model import and delete.
 
-    ``dimensions_by_feature`` is the source part spec's ``DRAWING_DIMENSIONS``
-    (``{feature: {dimension names}}``).  Given it, only the features that own
-    ``keep`` are selected and imported, so nothing arrives that must be deleted
-    again and an empty ``keep`` costs no COM call at all.  Without it the view
-    falls back to the entire-model import plus deletion sweep: the same ink for
-    many times the round trips, so the fallback WARNS and names the view, which
-    keeps every recipe still on it visible in the build log.
-
-    The kept dimensions are positioned again when the first pass deleted some
-    (a delete can shift a survivor the same pass already placed: top_frame
-    ``Width`` 6.97 mm, ``RibWidth`` 0.63 mm) or when one reads back off its
-    requested point after that pass's rebuild.  Otherwise the second pass is
-    skipped: after a reposition-only pass it moved nothing and changed no PDF
-    pixel on any of 9 views (diag branch pedro/drawing-step-snapshots-diag,
-    a0e136c66, leaves cone_pivot_post/pinion_arbor/top_frame) and cost ~0.65 s
-    each (one ``EditRebuild3`` plus a name read and ``SetPosition`` per
-    dimension); the readback costs one ``GetPosition`` per kept dimension.
+    Re-runs positioning after rebuild only when the first pass deleted extra
+    dimensions (which can shift survivors, e.g., top_frame ``Width`` by 6.97 mm)
+    or when ``GetPosition`` readback drifts past ``_REPOSITION_DRIFT_TOLERANCE_M``.
     """
     if dimensions_by_feature is None:
         _telemetry.warn(

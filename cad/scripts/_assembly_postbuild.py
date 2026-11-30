@@ -1,21 +1,11 @@
-"""Transient free-DOF drive replay, split out of _assembly.py so its churn does
-not re-key the 8-assembly BUILD cache.
+"""Transient free-DOF drive replay for verify and diagnostics paths.
 
-These functions run ONLY on the verify/diagnostics path -- NEVER on the assembly
-BUILD path (no build_<stem>_assembly.py imports them), so they are deliberately
-OUTSIDE the assembly recipe/helper closure: load the recorded free-DOF manifest
-(``.<stem>.dof.json``, written by ``_assembly.write_dof_manifest``) and author
-its drive mates TRANSIENTLY on a reopened model, so verify:kinematics can sweep
-the mechanism (the pen Fourier sweep, the magnifier chain proof). Callers MUST
-discard the mutated document unsaved (``_session.discard_open_documents``).
-
-Because this module is on NO assembly build closure, a change to it does not bump
-any .SLDASM digest -- so verify: tasks depend on it DIRECTLY (see POSTBUILD_PY in
-dodo.py) to stay fresh. (The incremental-REFRESH helpers, which ARE build-path,
-live in _assembly.py where they ride the assembly recipe -- codex #193.)
-
-Dependencies point ONE way: this module imports helpers from _assembly; _assembly
-never imports this module.
+Kept outside ``_assembly.py`` so edits here do not re-key the 8-assembly build
+cache (``verify:`` tasks depend on it directly via ``POSTBUILD_PY`` in
+``dodo.py``; build-path incremental refresh helpers stay in ``_assembly.py``,
+codex #193). Loads ``.<stem>.dof.json`` and authors transient ``DRIVE_*`` mates
+on a reopened model; callers must discard the document unsaved via
+``_session.discard_open_documents``. Imports from ``_assembly`` one-way only.
 """
 from __future__ import annotations
 
@@ -64,15 +54,12 @@ def _rename_drive_mate(adapter: Any, mate: Any, key: str) -> str:
 
 
 def author_dof_drives(adapter: Any, specs: list[dict[str, Any]]) -> list[str]:
-    """Author the given free-DOF drive specs on the ACTIVE assembly and rename
-    each ``DRIVE_<key>``; return the new names.
+    """Author transient ``DRIVE_<key>`` mates on the active assembly and rebuild.
 
-    Used by verify:kinematics (and the mobility/motion diagnostics) to pin or
-    sweep a freed operational DOF on a reopened model -- TRANSIENTLY, the caller
-    discards the document unsaved. Reconstructs each :class:`MateEntityRef` from
-    the recorded fields and authors the exact mate on the RECORDED side
-    (``spec["flip"]`` -- the build's sign-derived seat, #185), with the original
-    flip-recovery ``verify`` target as the safety net, then re-solves."""
+    Reconstructs each :class:`MateEntityRef` on its recorded ``flip`` side
+    (#185) with optional ``verify``/``witness`` targets (#154). Callers must
+    discard the modified document unsaved.
+    """
     from solidworks_mcp.adapters.base import MateEntityRef
 
     names: list[str] = []

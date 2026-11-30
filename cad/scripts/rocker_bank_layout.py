@@ -1,38 +1,15 @@
 r"""Axial (machine-z) layout of the rocker-arm bank on the pivot shaft
-(issue #743 PR2; #3114) -- one source for the channel assembly, the pivot
-shaft and the bracket stations.
+(#743 PR2, #3114) for the channel assembly, pivot shaft, and bracket stations.
 
-GEOMETRY ONLY, like ``cylinder_bank_layout``: no drawing notes, no drawing
-specs, no title-block reads. It reads the channel stations and ONE datum it
-shares with the cylinder bank: the arm plane IS the cam plane
-(``cam_plane.CAM_MID_DZ``), because each connecting rod is flat -- its ring
-rides the cam and its fork straddles the arm in that one plane. That leaf
-reads only the MHA-DT-12 gear spec (and the gear-train config it reads), so
-a cylinder-gear spec change re-keys the pivot parts; the cylinder bank's
-pedestals, arbor, washers, spring and bank pitch do not reach them.
-
-The arms FLOAT on the shaft (owner ruling 2026-11-18, #3114, replacing the
-preloaded face-to-face hub stack of #948 ruling R): each MHA-CH-06 arm is
-located along the bank by its own connecting rod, whose ring slides between
-the two tooth discs of its cam slot and whose fork carries the arm's strap.
-
-* Each hub is shorter than the station pitch (``ch_rocker_arm_spec``), so
-  neighbouring hubs stand apart at the nominal stations and no run of hubs
-  can hold a rod off its cam slot (``test_channel_axial_budget``). A hub only
-  bounds how close two neighbours can come.
-* There is no preload spring and there are no thrust washers: nothing bears
-  on an ear. Each ear stands END_FLOAT clear of its end hub's nominal face,
-  and the end arms, following their rods, never reach an ear
-  (END_CLEARANCE_MIN).
-* The NORTH bracket is DRO-located at fit-up (NORTH_EAR_LOCATE_BAND) and the
-  SOUTH bracket is set from it to the ears' inner-face span (EAR_INNER_SPAN,
-  +/-EAR_SPAN_BAND, the title block's .XXX). The ears stand within .008 of
-  where the retired preloaded stack put them, and the shaft keeps its
-  printed length.
-* The shaft is a plain rod whose cylinder spans both ears' outer faces, each
-  end domed proud of its ear. One #4-40 set screw down through each ear's
-  arch apex bites a flat milled on the shaft at that ear's mid-plane, so the
-  screws hold the shaft both axially and in rotation, flats up.
+Geometry only (like ``cylinder_bank_layout``): no drawing notes, drawing specs,
+or title-block reads. Reads channel stations and ``cam_plane.CAM_MID_DZ``
+(MHA-DT-12 spec + gear-train config) because each flat connecting rod puts the
+arm plane on the cam plane without re-keying pivot parts on cylinder-bank
+hardware. Arms float on the shaft (owner ruling 2026-11-18, #3114): each
+MHA-CH-06 arm is located by its rod, hubs are shorter than pitch (no washers or
+preload spring; ``test_channel_axial_budget``), the north bracket is DRO-located
+with south set to ``EAR_INNER_SPAN`` (+/-``EAR_SPAN_BAND``), and each ear's apex
+#4-40 set screw bites a shaft flat to hold the shaft axially and in rotation.
 """
 
 from __future__ import annotations
@@ -47,10 +24,9 @@ from ch_rocker_arm_spec import HUB_LENGTH, HUB_LENGTH_MAX
 COUNT = 20  # the full bank (the brackets never follow active_count)
 
 # --- stations ----------------------------------------------------------------
-# The ONE station source for the bank (#743 (d), #914 option 1): fit-up sets
-# the north bracket in the drive-train step-9 setup off the LOCATED drum bank
-# (9A), whose nominal cam stations are these channel stations. Taking the
-# bank's as-set Z instead is a change to this line alone.
+# Single station source for the bank (#743 (d), #914 option 1): fit-up sets
+# the north bracket in drive-train step 9A off the located drum bank, whose
+# nominal cam stations are these channel stations.
 STATION_Z0 = _config.machine("channels", "station_z0_mm")  # channel 0 gear plane
 PITCH = _config.machine("channels", "station_pitch_mm")
 # Arm/bar/lever mid-planes, the rod-pin plane and the spring stations sit on
@@ -74,12 +50,8 @@ RUNNING_FLOOR = 0.10  # least running air between oiled steel faces
 MARGIN_SPARE = 0.25  # novice spare over every floor (pinion_rig_layout rule)
 
 # --- the ears ------------------------------------------------------------------
-# Each ear's inner face from its end arm's nominal mid-plane: .189 north and
-# .205 south, on the inch grid so the ears' inner-face span prints 6.094.
-# The retired preloaded stack had them at .181 (half a pitch-long hub and a
-# .031 washer) and .2046 (that and the spring's 0.60 set): the north ear
-# moves .008 out to give the floating end arm its room, and the shaft's
-# printed 6.85 still spans both ears.
+# Inner face standoff from each end arm's nominal mid-plane (.189 north, .205
+# south on the inch grid -> 6.094 printed span; 6.85 shaft spans both ears).
 NORTH_EAR_STANDOFF = 4.8006  # .189
 SOUTH_EAR_STANDOFF = 5.207  # .205
 # Nominal end faces of the two end hubs, and the ears' faces.
@@ -94,34 +66,20 @@ END_FLOAT = (
     HUB0_SOUTH_FACE_Z - SOUTH_EAR_INNER_Z,
     NORTH_EAR_INNER_Z - HUB19_NORTH_FACE_Z,
 )
-# Fit-up: the north ear's inner face is DRO-located off the located drum bank;
-# the south bracket is then set to the ears' inner-face span at the title
-# block's .XXX, +/-.005 in: delegated ruling 2026-11-25 (Main), precedent:
-# the fit-necessity rule of the owner-approved fit policy
-# (drawing-simplicity-policy.md; owner ruling 2026-11-24): a band stays
-# tighter than the title block only when a named check fails at the looser
-# size; changes the owner's 2026-10-18 X1+B1 number (+/-.004), #2144
-# (rulings.md D20).
-# The DRO locate is booked at the title block's .010 window (MHA-DT-00
-# setting row 5 prints 2.631-2.641: rule 4 opens it to the title block, since
-# no check it feeds falls under D28's 0.03 mm margin; END_CLEARANCE_MIN is
-# (0.528, 0.249) mm, south and north, against the 0.10 floor). The nominal is
-# off the .001 grid, so the band is .0052 to print the title block's full .010
-# window (Codjiflo 3550-r5). It is this row's own band, not
-# cylinder_bank_layout's FRONT_STRAP_LOCATE_BAND (row 2, kept at 0.10 by
-# necessity N-01).
+# North ear inner face is DRO-located off the drum bank at the title block's .010
+# window (MHA-DT-00 row 5: 2.631-2.641; .0052 band off .001 grid, Codjiflo 3550-r5).
+# South bracket sets EAR_INNER_SPAN at +/-.005 in (.XXX, delegated ruling 2026-11-25
+# under drawing-simplicity-policy.md rule 4 / 2026-11-24; replaces +/-.004 #2144 D20).
+# Separate from FRONT_STRAP_LOCATE_BAND (0.10, N-01); END_CLEARANCE_MIN (0.528, 0.249).
 NORTH_EAR_LOCATE_BAND = 0.132  # DRO edge-find on the ear's inner face, +/-.0052
 EAR_INNER_SPAN = NORTH_EAR_INNER_Z - SOUTH_EAR_INNER_Z
 EAR_SPAN_BAND = 0.127  # +/-.005, the title block's .XXX
 # Each ear's inner face off its nominal station, (south, north).
 EAR_LOCATE_BAND = (NORTH_EAR_LOCATE_BAND + EAR_SPAN_BAND, NORTH_EAR_LOCATE_BAND)
-# How far an END arm's hub mid-plane may stand off its nominal station while
-# it follows its rod (.034): the cam bank's datum chain and stack to that
-# slot, the ring's float in the slot, the rod's ring-to-fork bands, the
-# fork's float on the strap and the strap's symmetry to its hub. This layout
-# cannot read the cylinder bank (the pivot parts would re-key on it), so the
-# allowance is declared here and test_channel_axial_budget holds both end
-# stations' stacks inside it.
+# Max end-arm hub mid-plane offset while following its rod (.034): cam-bank
+# stack, ring/fork float, rod bands, and strap symmetry. Declared here so pivot
+# parts do not re-key on the cylinder bank; test_channel_axial_budget checks
+# both end stations against it.
 END_ARM_FOLLOW_MAX = 0.8636
 # Least air between each end hub and its ear at that worst case, (south, north).
 END_CLEARANCE_MIN = tuple(
@@ -176,8 +134,8 @@ if abs(PIVOT_SHAFT_NORTH_Z - PIVOT_BRACKET_Z[1] - _shaft.NORTH_FLAT_STATION) > 1
     raise AssertionError("the north flat is not under the north ear's set screw")
 # Where each flat may sit off its screw at fit-up: the shaft's north tip set
 # by depth gauge, and at the south ear the span's set band, which moves the
-# south ear along the shaft. The shaft is set on the north ear's OUTBOARD
-# face, while the south ear is set from the north ear's INBOARD face, so the
+# south ear along the shaft. The shaft is set on the north ear's outboard
+# face, while the south ear is set from the north ear's inboard face, so the
 # north ear's thickness band also moves the south flat off its ear.
 SHAFT_TIP_SET_BAND = 0.254  # ±.010 in
 SOUTH_EAR_SET_RANGE = (-EAR_SPAN_BAND, EAR_SPAN_BAND)
@@ -207,11 +165,9 @@ SOUTH_APEX_REACH_MAX = (
     + max(abs(v) for v in SOUTH_EAR_SET_RANGE)
 )
 # How far a flat may run from its ear's mid-plane before a hub's bore rides
-# over its edge: half the thinnest ear and the least air to its end hub
-# (END_CLEARANCE_MIN, which already carries the ear's own location). Under
-# the ear the flat is harmless (the ear does not run on the shaft). The north
-# flat is set from the ear's OUTBOARD face (the shaft's set tip), so the
-# inboard face closes by the whole ear-thickness band, not half of it.
+# over its edge: half the thinnest ear plus END_CLEARANCE_MIN (which already
+# includes ear location). The north flat is set from the ear's outboard face,
+# so the inboard face closes by the full ear-thickness band, not half of it.
 FLAT_RUN_MAX = (
     (_bracket.EAR_T - _bracket.EAR_T_BAND) / 2.0 + END_CLEARANCE_MIN[0],
     _bracket.EAR_T / 2.0 - _bracket.EAR_T_BAND + END_CLEARANCE_MIN[1],

@@ -1,9 +1,8 @@
-"""Config loader — the YAML files in ``cad/config/`` are the source of truth.
+"""Config loader for the YAML source-of-truth files in ``cad/config/``.
 
-Build scripts import from here instead of hardcoding parametrics, fits and
-materials. Derived geometry (centre distances, cam grids, incline trig) is still
-computed in the build scripts from these inputs — only the genuinely tabular
-data lives in YAML.
+Build scripts import parametrics, fits, and materials from here; derived
+geometry (centre distances, cam grids, incline trig) stays in the build scripts
+and only tabular inputs live in YAML.
 
     from _config import channels, machine, fit, cone_teeth
     DP = machine("gear_train", "diametral_pitch")
@@ -99,22 +98,19 @@ def channels() -> list[dict[str, Any]]:
 
 
 def active_count() -> int:
-    """How many channels the build PHYSICALLY instantiates (machine.yaml).
+    """Number of channels instantiated in CAD (from ``machine/channels.yaml``).
 
-    A BUILD-SPEED KNOB: drop it below 20 to cut build/refresh time during
-    debugging iterations (each channel adds a cylinder gear + cam-follower to
-    drive-train and a rocker/amplitude-bar/top-lever/spring to channel); set
-    it back to 20 — the full machine, the default — for validation and
-    release. Caps the per-channel mechanism to the FIRST ``active_count``
-    channels; the 20 cone gears and all 20 channels.yaml rows (gear law,
-    ratios, synthesis truth model) are ALWAYS kept. See the
-    channels.active_count note in machine/channels.yaml.
+    Lower this below 20 to speed up debug builds (each channel adds a cylinder
+    gear, cam-follower, rocker, amplitude bar, top lever, and spring). Reset to
+    20 for validation and release. Limits only the per-channel mechanism to the
+    first ``active_count`` channels; all 20 cone gears and all 20
+    ``channels.yaml`` rows (gear law, ratios, synthesis truth model) remain.
     """
     return int(machine("channels", "active_count"))
 
 
 def active_channels() -> list[dict[str, Any]]:
-    """The first ``active_count`` channel rows — the physically-built channels."""
+    """The first ``active_count`` channel rows (channels built in CAD)."""
     return channels()[: active_count()]
 
 
@@ -171,11 +167,11 @@ def title_block(kind: str, *, unit: str = "mm") -> dict[str, Any]:
 def provenance(doc: str, *keys: str) -> dict[str, Any]:
     """The ``source``/``confidence``/``notes`` triple for a config node.
 
-    Provenance is preserved INLINE in the YAML (rather than regenerated into
-    DIMENSIONS.md, which stays the curated narrative). This reads it back so the
-    Part D custom-property writer can stamp ``Source``/``Confidence``/``Notes``
-    onto the parts. ``doc`` is the file stem; ``keys`` walk into it (empty = the
-    file's top-level provenance, as on channels.yaml).
+    Provenance stays inline in the YAML (DIMENSIONS.md is the curated
+    narrative) so the Part D custom-property writer can stamp ``Source``,
+    ``Confidence``, and ``Notes`` onto parts. ``doc`` is the file stem and
+    ``keys`` walk into it (empty returns file-level provenance, as on
+    channels.yaml).
 
         provenance("machine", "cone_incline")   # -> {source, confidence, notes}
         provenance("channels")                  # -> file-level triple
@@ -216,11 +212,10 @@ def _parts_registry() -> dict[str, Any]:
 
 
 def parts(stem: str | None = None) -> dict[str, Any]:
-    """The part registry (parts.yaml), each row's ``material_family`` expanded
-    to the family's ``material`` / ``material_specification``
-    (``material_families:`` in parts/_defaults.yaml — one approved wording
-    serving every part that names it). With ``stem``, one part's record merged
-    over the file ``defaults:`` (so revision/confidence fall through)."""
+    """Part registry from ``parts.yaml``, with each ``material_family`` expanded
+    to ``material`` and ``material_specification`` from ``parts/_defaults.yaml``.
+    When ``stem`` is given, returns that part's record merged over ``defaults:``.
+    """
     registry = _parts_registry()
     if stem is None:
         return {name: dict(row) for name, row in registry.items()}

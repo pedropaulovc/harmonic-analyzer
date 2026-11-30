@@ -1,39 +1,15 @@
-"""Observation-only seat code: provenance, failure forensics and seat teardown.
+"""Observation-only seat provenance, failure forensics, and seat teardown.
 
-RECIPE-INERT. This module is in ``_buildgraph._local_modules``' skip set (see
-``_buildgraph.RECIPE_INERT_MODULES``), like ``_telemetry`` and ``_watchdog``: no
-part, assembly or drawing folds its content into its cache key, so an edit here
-re-keys nothing. That is sound only because nothing here can change a saved
-artefact, which ``check:inert`` (``test_recipe_inert.py``) enforces:
+Recipe-inert (listed in ``_buildgraph.RECIPE_INERT_MODULES`` and enforced by
+``check:inert`` in ``test_recipe_inert.py``): edits here do not re-key any part,
+assembly, or drawing because nothing here can alter a saved artefact. Tracked
+code reaches this module only through pinned call sites, and the only COM
+mutators allowed are failure exports (``SaveAs3`` copies, ``SaveBMP`` without
+moving the camera) and teardown's ``SetCurrentWorkingDirectory``.
 
-- Tracked code reaches this module only through pinned call sites: connect-time
-  provenance and the post-save teardown in ``_session.run_build``,
-  ``package_native``'s
-  teardown, the missing-property capture behind
-  ``_drawing_common.read_required_properties``, the pick-miss capture behind
-  ``_drawing_selection._select_view_entity`` (it always raises), and
-  ``capture_com_failure`` as a terminal failure call (it always raises).
-- No document/seat COM mutator runs here except the pinned failure exports
-  (``SaveAs3`` copies and ``SaveBMP`` without moving the camera) and teardown's
-  ``SetCurrentWorkingDirectory``.
-- This module reads ``_com``, ``_paths``, ``_preferences``, ``_rebuild``,
-  ``_session`` and ``_sketch_closure`` through pinned module attributes only,
-  keeping reads cycle-safe when these modules import the forensic hooks.
-
-A change that makes any of this untrue (a verdict a build raises on, a write
-into the model before its save) belongs in a tracked module instead: the
-sketch-closure verdict lives in ``_sketch_closure`` for exactly that reason.
-The one raise here that is not a failure capture is the connect-time startup
-gate (:func:`await_seat_startup`), and it is a seat-health abort, not a
-verdict on the model: it runs before any document is opened and ends the
-process with no artefact, like ``_watchdog``'s aborts.
-
-Everything else here is BEST-EFFORT by construction. Forensics that can fail a
-build, or that can replace a clear geometry failure with an unrelated crash, is
-worse than no forensics: it moves the diagnosis further away. The startup gate
-fails a build only on a seat positively observed not ready for its whole bound
-(False, or calls rejected as busy, or a read that never returns); a seat
-without the member, or with an unintelligible answer, is released at once.
+Everything here is best-effort so forensics cannot mask a geometry failure. The
+only non-capture raise is :func:`await_seat_startup`, which aborts before any
+document opens when a seat stays not-ready for the full timeout.
 """
 
 from __future__ import annotations
@@ -62,11 +38,9 @@ import _sketch_closure
 import _telemetry
 import _watchdog
 
-# Forensic artefacts of a failed COM build step: a saved copy of the failing
-# document, a BMP of the seat, an opt-in drawing-sheet PNG and the capture.json,
-# one directory per failure label AND per capture instant -- a retried failure must
-# not erase the evidence of the failure it is retrying (see
-# :func:`capture_com_failure`).
+# Forensic artefacts of a failed COM step (document copy, seat BMP, optional
+# drawing PNG, capture.json), stored per failure label and timestamp so retries
+# cannot overwrite earlier evidence (see :func:`capture_com_failure`).
 OUT_FAILURES = Path(__file__).resolve().parents[1] / "out" / "reports" / "failures"
 
 
@@ -77,21 +51,12 @@ def _normal_path(path: str | Path) -> Path:
 
 
 def _seat_park_directory() -> Path:
-    """An existing directory no build owns, for the seat to sit in.
+    """Return an existing directory outside this checkout and ``FARM_WORK_ROOT``.
 
-    The system temp directory is the intent, but ``tempfile.gettempdir()`` is
-    not a constant: it takes ``TMPDIR``/``TEMP``/``TMP`` from the environment
-    and, with none of them usable, falls back to the PROCESS CURRENT DIRECTORY
-    -- which under the farm helper IS the workspace being torn down. Parking
-    there would make this helper a silent no-op for exactly the bug it guards,
-    so every candidate is checked and a drive root, which no checkout can be,
-    is the last resort.
-
-    Disposable means this checkout AND every sibling checkout: a farm worker
-    keeps several source roots under one work root and removes them with the
-    same housekeeping, so parking in a sibling only moves which leaf fails.
-    ``FARM_WORK_ROOT`` is the worker's own name for that tree and reaches the
-    helper in its environment.
+    ``tempfile.gettempdir()`` falls back to the process cwd when temp env vars
+    are unusable, which under the farm worker is the workspace being torn down.
+    Every candidate is checked against both the current checkout and sibling
+    checkouts under ``FARM_WORK_ROOT``, falling back to the drive root.
     """
 
     checkout = _normal_path(_paths.CAD_ROOT.parent)
@@ -117,40 +82,17 @@ def _seat_park_directory() -> Path:
 
 
 def release_seat_working_directory(sw: Any) -> str | None:
-    """Park the seat's working directory where nothing is disposable; return it.
+    """Park the seat's cwd outside disposable workspaces and return it.
 
-    SolidWorks follows the documents it opens: after a build that saved into
-    ``cad/out/sldprt``, the seat's own PROCESS current directory IS that
-    directory, and Windows refuses to remove a directory that is any process's
-    current directory. Closing documents does not release it -- the directory
-    is the process's, not a document's -- so only a re-point clears it.
+    SolidWorks tracks the directory of opened/saved documents as its process
+    cwd; closing documents does not release that lock, causing Windows
+    ``WinError 32`` during farm workspace cleanup (observed 2026-09-18 on
+    swmaker000006). Runs unconditionally at teardown so a seat left in a
+    sibling checkout from an earlier crashed leaf is also released.
 
-    Off the farm that is invisible (the checkout outlives the seat). On a farm
-    worker the checkout is a disposable source root the agent removes between
-    leaves and evicts to bound the disk, so a seat parked inside one makes an
-    UNRELATED leaf's housekeeping fail: observed 2026-09-18 on swmaker000006,
-    where ``sldworks.exe`` held
-    ``C:\\harmonic\\work\\sources\\6621e07a...\\workspace\\cad\\out\\sldprt``
-    from an earlier drawing leaf and the release's first farm ``export`` leaf
-    failed three times with ``WinError 32`` before it ran a line.
-
-    Parked UNCONDITIONALLY, not only when the seat sits in *this* checkout: a
-    worker keeps several source roots, and the seat this session inherited may
-    still be parked in a SIBLING root whose own leaf died before its teardown
-    (that is exactly the shape above -- the failing leaf's root was not the
-    pinned one). Re-pointing only out of our own checkout would leave that root
-    pinned until the seat itself died; re-pointing always heals it.
-
-    Teardown, not connect: the seat drifts back into a workspace on the next
-    open/save, so a session that re-points only at startup ends parked again.
-
-    Takes the raw ``ISldWorks`` (``adapter.swApp``, or ``package_native``'s
-    comtypes pointer), so both COM entrypoints share this one implementation.
-
-    Returns the directory the seat was left in, or ``None`` when it was already
-    there. Raises when the seat will not move -- the caller decides what that is
-    worth (both callers warn: it is the NEXT leaf's hazard, not this build's
-    failure).
+    Accepts raw ``ISldWorks`` (``adapter.swApp`` or ``package_native`` comtypes
+    pointer). Returns the new directory, ``None`` if already parked, or raises
+    if the seat refuses to move.
     """
 
     target = _seat_park_directory()
@@ -161,12 +103,8 @@ def release_seat_working_directory(sw: Any) -> str | None:
         return None
     if sw.SetCurrentWorkingDirectory(str(target)) is not True:
         raise RuntimeError(f"seat refused working directory {target}")
-    # A True answer is not evidence: the readback is. Anything else and the
-    # caller must not report a directory the seat never took. Emptiness is
-    # refused BEFORE normalizing, because ``os.path.realpath("")`` is the
-    # PROCESS current directory -- so a seat that answers nothing would
-    # normalize onto ``target`` itself whenever this helper runs from there,
-    # and an unreadable seat would be reported as parked.
+    # Verify via readback. Reject empty strings before normalizing because
+    # os.path.realpath("") resolves to our own process cwd.
     after = sw.GetCurrentWorkingDirectory()
     if type(after) is not str or not after:
         raise RuntimeError(f"seat working directory unreadable after move: {after!r}")
@@ -175,26 +113,12 @@ def release_seat_working_directory(sw: Any) -> str | None:
     return after
 
 
-# ---------------------------------------------------------------------------
-# Seat provenance + COM failure forensics
-#
-# A leaf that fails once and passes on retry is "transient" only while nothing
-# recorded WHICH seat ran it and WHAT that seat looked like when it failed. On
-# 2026-09-17 `logo ring extrude failed` (FeatureExtrusion3 -> None) failed one
-# leaf on swmaker000005@5 and passed on retry, having passed twice earlier the
-# same day; neither the trace nor the log could say which sldworks.exe had run
-# it, how old that seat was, or what the seat's sketch-authoring preferences
-# were -- the three facts that separate "the geometry is wrong" from "this seat
-# authors sketches differently". Both gaps are closed here: every session
-# records its seat's provenance, and a null COM return captures the seat's state
-# before it raises.
-#
-# Everything below is BEST-EFFORT by construction. Forensics that can fail a
-# build, or that can replace a clear geometry failure with an unrelated crash,
-# is worse than no forensics: it moves the diagnosis further away.
-# ---------------------------------------------------------------------------
+# Seat provenance and best-effort COM failure forensics.
+# Captures which sldworks.exe ran a leaf, its age, and its authoring state
+# (added after the 2026-09-17 swmaker000005@5 logo ring extrude failure).
+# Every probe here is best-effort so forensics cannot mask a geometry failure.
 
-# ``PROCESS_QUERY_LIMITED_INFORMATION`` -- enough for the start time, memory and
+# ``PROCESS_QUERY_LIMITED_INFORMATION``: enough for the start time, memory and
 # session of a process this one did not create, and granted where the full
 # ``PROCESS_QUERY_INFORMATION`` right is not.
 _PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
@@ -293,17 +217,14 @@ def _sldworks_pids() -> set[int]:
     return set(solidworks_mcp.adapters.sw_recovery.pids_of_image("sldworks.exe"))
 
 
-# Seats already running when this process began connecting, so a seat THIS build
-# started can be told from one it attached to. ``None`` means the sample never
-# ran (or failed), which is recorded as ``unknown`` rather than guessed: COM
-# starts SolidWorks when none is running, and a seat on its first document of the
-# process is the leading suspect in any first-run-only failure.
+# Seats running before connect, distinguishing attached vs. newly started seats.
+# None means the pre-connect scan did not run (recorded as "unknown").
 _seat_pids_at_start: frozenset[int] | None = None
 _seat_identity: dict[str, Any] = {}
 
 
 def note_seats_before_connect() -> None:
-    """Sample the running seats BEFORE connecting (see ``_seat_pids_at_start``)."""
+    """Sample running SolidWorks PIDs before connecting."""
     global _seat_pids_at_start
     try:
         _seat_pids_at_start = frozenset(_sldworks_pids())
@@ -323,7 +244,7 @@ def _seat_identity_of(adapter: Any) -> dict[str, Any]:
     )
     if pid is None:
         # No ``ISldWorks.GetProcessID`` answer: one running seat is unambiguous,
-        # several are not -- and a wrong pid is worse than no pid.
+        # several are not, and a wrong pid is worse than no pid.
         running = sorted(_sldworks_pids())
         pid = running[0] if len(running) == 1 else None
         ident["seat_pid_source"] = "image-scan" if pid is not None else "unresolved"
@@ -359,16 +280,11 @@ def _seat_identity_of(adapter: Any) -> dict[str, Any]:
 
 
 def _seat_working_directory(adapter: Any) -> dict[str, Any]:
-    """The directory the SEAT is sitting in, re-read per call.
+    """Re-read the seat's current working directory.
 
-    ``sldworks.exe`` moves its own working directory as documents are opened and
-    saved, and a seat parked inside a leaf's workspace PINS that directory: the
-    pool's source-root eviction then fails ``os.rmdir`` with a sharing violation
-    on a directory whose files all deleted fine, and the leaf dies with
-    ``(log: None)`` -- an infrastructure failure carrying no log at all. That
-    happened tonight on the ``export`` leaf and was identified only by probing
-    every process's PEB for its current directory over run-command. Recording
-    the seat's own answer makes the next one readable off the artefact.
+    SolidWorks moves its process cwd as documents open/save; a seat parked
+    inside a farm workspace blocks ``os.rmdir`` with a sharing violation during
+    source-root eviction.
     """
     sw = getattr(adapter, "swApp", None)
     if sw is None:
@@ -380,7 +296,7 @@ def _seat_working_directory(adapter: Any) -> dict[str, Any]:
 
 
 def _seat_liveness(pid: Any, started: Any) -> dict[str, Any]:
-    """How old and how big the seat is RIGHT NOW (re-read on every call)."""
+    """Current seat uptime and memory counters, re-read on each call."""
     live: dict[str, Any] = {}
     if not isinstance(pid, int):
         return live
@@ -395,14 +311,10 @@ def _seat_liveness(pid: Any, started: Any) -> dict[str, Any]:
 
 
 def seat_provenance(adapter: Any) -> dict[str, Any]:
-    """WHICH ``sldworks.exe`` this session drives, how old it is and how big.
+    """Flat ``seat_*`` attributes identifying the SolidWorks process and its liveness.
 
-    Flat ``seat_*`` keys, so the whole set can ride as span attributes (OTel
-    attribute values are scalars) and one filter over ``traces.jsonl`` /
-    ``logs.jsonl`` finds every one of them. The immutable half is resolved once
-    per process and cached; uptime, memory and the seat's working directory are
-    re-read per call, so a failure capture records the seat as it was at the
-    moment it failed.
+    Immutable fields (PID, start time, revision) are cached once per process;
+    uptime, memory, working directory, and WTS session state are re-read per call.
     """
     global _seat_identity
     if not _seat_identity:
@@ -432,25 +344,14 @@ def seat_provenance(adapter: Any) -> dict[str, Any]:
 
 
 def record_seat_provenance(adapter: Any) -> dict[str, Any]:
-    """Resolve the seat's provenance, hold the session until the seat has
-    finished starting (:func:`await_seat_startup`), publish both, and return
-    them for the caller to hang on the build PHASE span.
+    """Resolve seat provenance, wait for :func:`await_seat_startup`, and publish both.
 
-    The startup gate lives here because this is the one connect-time call that
-    runs before any document is opened -- ``run_build`` calls it right after
-    ``connect`` and before the discard, the template pin and the build.
-
-    Published three ways, because each answers a different question: a
-    ``seat.provenance`` span event (WHEN in the session the seat was identified),
-    one INFO log record (so the entries with no phase span -- verify, export, the
-    ``diagnostics/`` probes -- are still attributable in ``logs.jsonl``), and a
-    push into the watchdog so a fatal crash/timeout abort names the seat it killed
-    rather than just the exit code. The gate's ``seat_startup_*`` record rides
-    all three, and the returned provenance.
+    Called right after ``connect`` before any document opens. Publishes to the
+    ``seat.provenance`` span event, an INFO log line (for tasks without a phase
+    span), and the watchdog so crash/timeout aborts name the seat.
     """
     prov = seat_provenance(adapter)
-    # The watchdog learns the seat BEFORE the gate: an abort during it (a seat
-    # that dies or wedges while starting) must still name the seat it killed.
+    # Register seat with the watchdog before awaiting startup so startup aborts name it.
     _watchdog.set_seat_provenance(prov)
     try:
         await_seat_startup(adapter, prov)
@@ -468,7 +369,7 @@ def record_seat_provenance(adapter: Any) -> dict[str, Any]:
         _watchdog.set_seat_provenance(prov)
         _telemetry.event("seat.provenance", **prov)
         # Best-effort: a log handler that raises here would replace a pending
-        # SeatNotReady with an ordinary exception -- exit 1, never retried.
+        # SeatNotReady with an ordinary exception (exit 1, never retried).
         with contextlib.suppress(Exception):
             _telemetry.info(
                 "seat "
@@ -481,52 +382,14 @@ def record_seat_provenance(adapter: Any) -> dict[str, Any]:
     return prov
 
 
-# ---------------------------------------------------------------------------
-# Seat startup gate
-#
-# ``ISldWorks.StartupProcessCompleted`` (propget, dispid 311 in the R2026x
-# typelib): "Gets whether the SOLIDWORKS startup process, including loading all
-# startup add-ins, has completed ... call this property before calling
-# ISldWorks::OpenDoc6 in an out-of-process add-in application." Every COM build
-# is such a client, and the adapter's own readiness probe only proves the server
-# answers ``RevisionNumber``. Drawing leaves that were the FIRST job on a seat
-# about 20 s old opened their source part and read every custom property empty:
-# drawing:crank_hub (swmaker000008, pid 7204, uptime 20.0 s, sw.connect 14.8 s,
-# 2026-09-28 04:38Z), drawing:cone_pivot_post (swmaker000005, pid 15124, uptime
-# 21.8 s, 07:37Z) and drawing:pinion_handle (swmaker000005, sw.connect 41 s,
-# 2026-09-17). The same cached SLDPRTs passed on warm seats and on those same
-# seats minutes later; their opens took 5.0 s and 5.5 s against 1.1-1.8 s warm.
-#
-# A gate, not a mutator: it reads one property, then either returns -- and the
-# build runs exactly as it would have on a ready seat -- or ends the process
-# with exit 89 before any document is opened, so with no artefact. Either way
-# no saved byte can depend on this code, the same argument that keeps
-# ``_watchdog``'s aborts out of every cache key.
-#
-# The OBSERVED flag decides, not the seat's age: a seat that says False is
-# held whatever its uptime or origin (those ride the span for analysis). It
-# ends the process only on a seat positively seen not ready -- False, or a
-# call it rejects as busy -- and never since seen True, for the whole bound.
-# Once a seat has been seen not ready, a later read that fails or answers
-# something unintelligible is no evidence that it finished starting: it is
-# logged and polled again. A seat whose interface lacks the member, or whose
-# FIRST answer is unintelligible, is recorded and released at once: nothing was
-# observed to be wrong, and polling it for the bound would only burn a minute
-# and then build unprotected anyway.
-# ---------------------------------------------------------------------------
-
-# The bound on the wait, on the monotonic clock (a worker's wall clock
-# corrected mid-wait neither extends nor cuts it). A seat still starting after
-# this long is not going to be a good seat for this leaf: recover it (exit 89)
-# rather than wait on. The failing seats were 20 s old at connect; the
-# crank_hub seat drew its next source part cleanly at 52.6 s. Not tied to the
-# watchdog's op timeout: every poll emits a log record, which is the
-# watchdog's heartbeat, so a wait longer than that timeout is not idle.
+# Seat startup gate via ISldWorks.StartupProcessCompleted (dispid 311, R2026x).
+# Cold seats (~20 s uptime) returned empty custom properties on OpenDoc6
+# (crank_hub/cone_pivot_post/pinion_handle, Sept 2026) while add-ins loaded.
+# Exits 89 only if observed not-ready/busy for the full timeout without ever
+# returning True; missing or initially unreadable members proceed immediately.
 _STARTUP_WAIT_S = 60.0
 _STARTUP_POLL_S = 0.5
-# Past the bound by this much and still inside the gate means a read has not
-# returned: ``_watchdog.deadline`` hard-exits 89 rather than leave it to the
-# 900 s op timeout. The loop's own timeout fires first on any read that returns.
+# Watchdog deadline grace past _STARTUP_WAIT_S for a hung COM read (hard-exits 89).
 _STARTUP_HANG_GRACE_S = 5.0
 
 # The connect-time startup record, kept for a later failure capture in this
@@ -567,27 +430,13 @@ def _startup_state(adapter: Any) -> str:
 
 
 def await_seat_startup(adapter: Any, prov: dict[str, Any]) -> dict[str, Any]:
-    """Hold the seat until it reports ``StartupProcessCompleted``, bounded.
+    """Wait for ``StartupProcessCompleted`` up to ``_STARTUP_WAIT_S``.
 
-    Always reads the flag, inside a ``sw.startup_wait`` span (``uptime_s``,
-    ``seat_origin``, ``waited_s``, ``outcome``, ``reads``), so a warm seat
-    records ``already_ready`` and a failure has a success to compare against.
-    Outcomes:
-
-    - ``already_ready``: the first read said True.
-    - ``ready_after_wait``: False or busy first, True within the bound.
-    - ``timeout``: False or busy first, and no True for the whole bound (a
-      later unreadable or missing read does not release the seat): raises
-      :class:`_watchdog.SeatNotReady` (exit 89, recover + retry). A read that
-      never returns is cut off by ``_watchdog.deadline``, also exit 89.
-    - ``unsupported``: the seat has no such member; warn, proceed at once.
-    - ``unreadable``: a first answer that is neither a bool nor a rejected
-      call; warn, proceed at once.
-
-    Returns flat ``seat_startup_*`` keys for the provenance and the seat line:
-    ``seat_startup`` (the outcome), ``seat_startup_completed`` (the last
-    answer: ``True``/``False``, or ``"unknown"`` when the seat gave none) and
-    ``seat_startup_wait_s``.
+    Records a ``sw.startup_wait`` span and returns ``seat_startup``,
+    ``seat_startup_completed``, and ``seat_startup_wait_s``. Outcomes are
+    ``already_ready``, ``ready_after_wait``, ``timeout`` (raises
+    :class:`_watchdog.SeatNotReady`, exit 89), ``unsupported``, or
+    ``unreadable`` (both warn and proceed immediately).
     """
     global _seat_startup
     uptime = prov.get("seat_uptime_s")
@@ -682,15 +531,11 @@ _CUSTOM_INFO_GET_RESULT = {0: "CachedValue", 1: "NotPresent", 2: "ResolvedValue"
 def _property_manager_state(
     model: Any, configuration: str, names: Sequence[str]
 ) -> dict[str, Any]:
-    """One ``ICustomPropertyManager``'s view of ``names``: how many properties
-    the manager holds, their names, and ``Get6``'s result code and value for
-    each asked name.
+    """Read property count, names, and ``Get6`` results from ``ICustomPropertyManager``.
 
-    ``Get6(name, UseCached=True)``: on the file-level manager and on the ACTIVE
-    configuration that is the up-to-date value, and it never loops through the
-    other configurations (``UseCached=False`` may, and may leave a different
-    configuration active). The ``[out]`` values ride the return tuple (early
-    binding, see ``_early_bound``).
+    Uses ``UseCached=True`` (current on the file-level and active-configuration
+    managers) so SolidWorks does not switch configurations. Early-bound ``[out]``
+    values return as a tuple.
     """
     extension = _com._read_member(model, "Extension")
     manager = _com._early_bound(
@@ -722,20 +567,12 @@ def capture_missing_properties(
     values: Mapping[str, str],
     load: Mapping[str, Any],
 ) -> NoReturn:
-    """Name the document, configuration, API and seat behind an empty
-    custom-property read, then raise ``RuntimeError(message)``.
+    """Log document, configuration, property-manager, and seat state, then raise ``RuntimeError(message)``.
 
-    ``values`` are what ``IModelDoc2.GetCustomInfoValue("", name)`` returned
-    for every name the caller read; ``load`` is the caller's document-load
-    observation (``IsOpenedViewOnly`` and any wait on it). The capture adds the
-    same names read through ``ICustomPropertyManager`` -- the file-level
-    manager and the active configuration's -- so a reader can tell a property
-    SET that did not load (``count`` 0 everywhere) from properties that exist
-    but read empty, or that live on a configuration only; plus the seat's age
-    and its connect-time startup record.
-
-    Every probe is guarded, and the reporting is too: the caller's message and
-    exception type always survive (see :func:`capture_com_failure`).
+    Cross-checks ``GetCustomInfoValue`` against both file-level and
+    active-configuration ``ICustomPropertyManager`` instances so empty property
+    sets can be distinguished from blank or config-only values. All probes are
+    guarded so the caller's ``RuntimeError`` always propagates.
     """
     report: dict[str, Any] = {
         "api": 'IModelDoc2.GetCustomInfoValue(Configuration="")',
@@ -793,30 +630,19 @@ def capture_missing_properties(
     raise RuntimeError(message)
 
 
-# The seat user preferences that govern SKETCH AUTHORING. A profile authored from
-# bare ``CreateLine``/``Create3PointArc`` calls closes into an extrudable contour
-# only if the seat merges exactly-coincident endpoints, which is application
-# state: inference and automatic relations persist across leaves on the same seat,
-# so a leaf that turns them off and dies before its ``finally`` restores them
-# poisons that seat for every later leaf -- deterministic per seat, random-looking
-# across a fleet. Every name below is a verified member of
-# ``swUserPreferenceToggle_e`` / ``swUserPreferenceIntegerValue_e`` (swconst
-# R2026x), and is resolved to its id AT RUNTIME by name: the ids move between
-# releases while the member names do not, and the captured id is recorded next to
-# the value so an id can be confirmed rather than assumed. The baseline the farm
-# ENFORCES lives in the pool repo (``agent/seat_settings.py``); this list is what
-# a failure READS.
+# Seat sketch-authoring preferences (swUserPreferenceToggle_e / IntegerValue_e,
+# swconst R2026x), resolved by name at runtime because numeric IDs shift across
+# SolidWorks releases. Application-scoped inference/relation settings persist
+# across leaves on the same seat; the farm enforces its baseline in
+# agent/seat_settings.py and this list is what failure captures read.
 SKETCH_AUTHORING_TOGGLE_NAMES = (
-    # Inference, automatic relations and the solver: what merges coincident
-    # endpoints into a closed loop when the recipe adds no explicit relations.
+    # Inference, automatic relations, and solver: merges coincident endpoints.
     "swSketchInference",
     "swSketchAutomaticRelations",
     "swSketchInferFromModel",
     "swSketchNoSolveMove",
     "swFullyConstrainedSketchMode",
-    # Snapping: which existing entity a new endpoint may land on. The
-    # quadrant/nearest snaps are the "circle-snap hazard" a raw-primitive
-    # profile has to reason about.
+    # Snapping targets (quadrant/nearest snaps drive the circle-snap hazard).
     "swSnapToPoints",
     "swSketchSnapsPoints",
     "swSketchSnapsCenterPoints",
@@ -824,15 +650,11 @@ SKETCH_AUTHORING_TOGGLE_NAMES = (
     "swSketchSnapsQuadrantPoints",
     "swSketchSnapsIntersections",
     "swSketchSnapsNearest",
-    # Grid snapping quantizes coordinates AT CREATION -- the one snap preference
-    # with a direct "silently moves scripted geometry" mechanism (SeatSettings
-    # pins this one to False for exactly that reason).
+    # Grid snapping quantizes coordinates at creation (SeatSettings pins False).
     "swSketchSnapsGrid",
-    # Autosolve/undo mode: swSketchTurnOffAutomaticSolveModeAndUndo decides
-    # whether the solver runs at all as segments are added.
+    # Controls whether the solver runs automatically as segments are added.
     "swSketchTurnOffAutomaticSolveModeAndUndo",
-    # Dimension entry: a seat that pops the dimension box, or rescales a sketch
-    # on its first dimension, authors different geometry from one that does not.
+    # Dimension entry dialogs and first-dimension sketch rescaling.
     "swInputDimValOnCreate",
     "swSketchAcceptNumericInput",
     "swSketchCreateDimensionOnlyWhenEntered",
@@ -842,12 +664,8 @@ SKETCH_AUTHORING_TOGGLE_NAMES = (
 
 SKETCH_AUTHORING_INTEGER_NAMES = ("swSketch_Auto_Solve_Threshold",)
 
-# Preferences that wedge a seat with a modal dialog instead of failing it: a
-# ``#32770`` parked over the graphics area makes a leaf log healthy heartbeats
-# and no progress, and no COM read can see it. Captured because "leaf stalled,
-# no error" is otherwise indistinguishable from slow work (see the pool's
-# diagnose-wedged-solidworks-seat / unwedge-3dexperience-connector-modal
-# playbooks, and SeatSettings' baseline, which PINS these).
+# Modal-dialog preferences that can stall a headless seat with a #32770 dialog
+# invisible to COM reads (pinned by SeatSettings).
 MODAL_HAZARD_TOGGLE_NAMES = (
     "swSketchPromptToCloseSketch",
     "swSketchOverdefiningDimsPromptToSetState",
@@ -860,38 +678,26 @@ MODAL_HAZARD_TOGGLE_NAMES = (
     "swOpenLastUsedDocumentAtStart",
 )
 
-# Per-DOCUMENT toggles, read through ``IModelDocExtension`` and reported in their
-# own bucket. These are not "preferences SolidWorks ignores on write": SolidWorks'
-# own option-to-API mapping (docs/swconst/ToolsSketchEntitiesRectangle.md:11,14)
-# documents both members on ``IModelDocExtension::Get/SetUserPreferenceToggle``
-# and NOT on ``ISldWorks``, so reading them through the system accessor is a
-# category error -- which is exactly why one worker read system=False while its
-# active document read True in the same pass. They are also HALF A RADIO PAIR
-# each (From Midpoint / From Corner), so a snapshot naming only one describes
-# half a control.
+# Document-scoped toggles read via IModelDocExtension (not ISldWorks; see
+# docs/swconst/ToolsSketchEntitiesRectangle.md:11,14). Reading via ISldWorks
+# returns stale system values; both radio members are read together.
 DOCUMENT_SCOPE_TOGGLE_NAMES = (
     "swSketchAddConstToRectEntity",  # Rectangle Type > Add construction lines > From Midpoint
     "swSketchAddConstLineDiagonalType",  # ... > From Corner (id 585, verified in swconst)
 )
 
-# The SolidWorks default-template preferences (``swUserPreferenceStringValue_e``
-# member names): the part template sets the document's INITIAL VIEW SCALE, which
-# is a load-bearing input to any inference-dependent sketch (see
-# :func:`display_geometry`), so "which template" is part of the geometry's
-# provenance, not mere configuration.
+# Default template paths (swUserPreferenceStringValue_e). The part template sets
+# the initial view scale, which affects inference-dependent sketch snapping.
 TEMPLATE_PREFERENCE_NAMES = ("swDefaultTemplatePart", "swDefaultTemplateAssembly")
 
 
 def sketch_authoring_preferences(adapter: Any) -> dict[str, Any]:
-    """The seat's CURRENT values for the preferences that govern sketch authoring.
+    """Read current seat values for sketch-authoring and modal-hazard preferences.
 
-    ``"unresolved"`` = the name is not in this seat's swconst (so nothing was
-    read); ``"unreadable"`` = the seat refused the read. Both are recorded rather
-    than dropped -- and neither is reported as ``False``, because
-    ``GetUserPreferenceToggle`` answers an unknown id with a plausible-looking
-    ``False`` and a silent one of those would send the next investigation the
-    wrong way. ``preference_ids`` carries the id each name resolved to, so the
-    id/member pairing can be confirmed against the type library.
+    Unknown names are recorded as ``"unresolved"`` and failed reads as
+    ``"unreadable"`` instead of ``False``, since ``GetUserPreferenceToggle``
+    returns ``False`` for unknown IDs. ``preference_ids`` records the resolved
+    type-library IDs.
     """
     sw = adapter.swApp
     snapshot: dict[str, Any] = {}
@@ -920,12 +726,10 @@ def sketch_authoring_preferences(adapter: Any) -> dict[str, Any]:
 def _document_scope_preferences(
     adapter: Any, ids: dict[str, int]
 ) -> dict[str, Any]:
-    """Per-DOCUMENT toggles, read through the document's own accessor.
+    """Read document-scoped toggles via ``IModelDocExtension`` into a separate bucket.
 
-    Kept in a separate bucket, explicitly labelled: the system accessor answers
-    these with a value that does not govern the active document (system=False
-    while the document reads True, observed on worker 4), so folding them into
-    the system snapshot logs a misleading number.
+    System-level reads return stale values that do not govern the active
+    document (observed on worker 4).
     """
     model = adapter.currentModel
     extension = _com._read_member(model, "Extension") if model is not None else None
@@ -947,20 +751,11 @@ def _document_scope_preferences(
 
 
 def sketch_manager_state(adapter: Any) -> dict[str, Any]:
-    """``ISketchManager``'s STICKY per-session state.
+    """Read sticky per-session ``ISketchManager`` flags (``AddToDB``, etc.).
 
-    This is a second state bag that ``Get/SetUserPreferenceToggle`` cannot see,
-    and it overrides the preferences: with ``AddToDB=True`` a new segment
-    bypasses inference relations at creation time no matter what
-    ``swSketchInference`` says (that is exactly why
-    :func:`set_sketch_direct_db` exists). A snapshot that reads only user
-    preferences therefore reports a perfectly healthy seat while the thing that
-    actually governs endpoint merging sits in here -- which is what "the log was
-    clean and the failure still happened" looked like on 2026-09-17.
-
-    It is per SESSION, not per document, so a leaf that sets ``AddToDB`` and dies
-    before restoring it hands the next leaf on that seat a different authoring
-    mode, with nothing on disk to show it.
+    These override ``Get/SetUserPreferenceToggle`` (e.g. ``AddToDB=True``
+    bypasses inference relations regardless of ``swSketchInference``) and
+    persist across leaves on the same seat if a crashing task skips cleanup.
     """
     manager = adapter.currentSketchManager
     if manager is None:
@@ -983,24 +778,18 @@ class _Rect(ctypes.Structure):
     )
 
 
-# GetSystemMetrics indices: primary screen pixels and monitor count. A session
-# whose RDP client disconnected reports a degenerate or stale desktop, which is
-# the documented "live frame froze after someone RDP'd in" shape -- and worker 5's
-# seat was hand-launched over RDP 54 min before the 2026-09-17 failure.
+# GetSystemMetrics indices for primary screen pixels and monitor count.
 _SM_CXSCREEN, _SM_CYSCREEN, _SM_CMONITORS = 0, 1, 80
-# A sketch-inference snap is a SCREEN-SPACE hit test of a few pixels. 8 px is the
-# pessimistic end of SolidWorks' observed 5-8 px tolerance, so
-# ``snap_floor_mm`` = 8 / (px per mm) is the model distance below which two
-# DISTINCT points stop being separately clickable -- compare it against the
-# profile's nearest non-coincident competitor (0.400 mm for the 91247A720 logo
-# ring) to decide whether that geometry could author correctly at all.
+# Upper end of SolidWorks' observed 5-8 px sketch-inference snap radius.
+# snap_floor_mm = 8 / (px_per_mm) gives the model distance below which two
+# points cannot be distinguished (e.g. 0.400 mm on the 91247A720 logo ring).
 _SNAP_TOLERANCE_PX = 8
 
 # Win32 prototypes for the display probes. An undeclared ``argtypes`` marshals a
 # Python int as a 32-bit C int, which on win64 truncates the HWND before
 # ``GetWindowRect`` ever sees it; an undeclared ``restype`` defaults to
-# ``c_int`` -- harmless for these BOOL/int returns, declared anyway so the
-# contract is explicit (audit-native-binding-contracts). ``GetSystemMetrics``
+# ``c_int`` (harmless for these BOOL/int returns, declared anyway so the
+# contract is explicit, per audit-native-binding-contracts). ``GetSystemMetrics``
 # is int(int).
 _USER32_PROTOTYPES: tuple[tuple[str, tuple[Any, ...], Any], ...] = (
     ("GetWindowRect", (wintypes.HWND, ctypes.POINTER(_Rect)), wintypes.BOOL),
@@ -1022,7 +811,7 @@ def _user32() -> Any:
     """``user32`` with every function the display probes call prototyped.
 
     Resolved through ``ctypes.windll`` each call (the function objects are
-    cached on the loaded DLL, so re-declaring is idempotent) rather than a
+    cached on the loaded DLL, so re-declaring is idempotent) instead of a
     module-level ``WinDLL``: the probes' tests substitute ``windll.user32``.
     """
     user32 = ctypes.windll.user32
@@ -1034,25 +823,11 @@ def _user32() -> Any:
 
 
 def _frame_geometry(adapter: Any) -> dict[str, Any]:
-    """The SolidWorks main window's pixel rect -- the term the 2026-09-17
-    investigation had to reconstruct by hand and could not.
+    """Read the SolidWorks main window's numeric pixel rect, area, and state.
 
-    RootCause's verdict refuted preference drift by measurement (45 shared
-    sketch/snap/inference preference names, ZERO differences across workers
-    4/5/6) and landed on this instead: the failing seat's main window was
-    1024x640 against 1278x750 and 1296x816 on the two that passed -- 0.620 of
-    the area, monotonic with the outcome. Nothing recorded it. The live
-    dashboard frames are capped and unversioned and the published PNGs are a
-    forced 1600x1000 (they measure the EXPORT, not the window), so the rect at
-    04:59:56Z is permanently unrecoverable.
-
-    Recorded as INTEGERS, not a "1024x640" label: width/height/left/top plus the
-    derived area are what a later comparison across seats needs, and the
-    maximised/minimised state says whether an operator had hand-arranged the
-    window (which is how w5 got its size -- launched over RDP, then ``tscon``'d
-    to the console). SeatSettings records the same fields on every periodic seat
-    check, including clean seats; this is the failure-time half of the pair, and
-    the field names match theirs so both halves join on one query.
+    Field names match SeatSettings' periodic checks so clean and failure-time
+    snapshots join on one query (window size 1024x640 vs. 1278x750+ was the
+    root cause of the 2026-09-17 inference snap failure).
     """
     hwnd = _frame_hwnd(adapter)
     if not hwnd:
@@ -1127,17 +902,11 @@ def _foreground_window(user32: Any, frame_hwnd: int) -> dict[str, Any]:
 
 
 def _projected_px_per_mm(adapter: Any, view: Any) -> dict[str, Any]:
-    """MEASURE pixels-per-millimetre by projecting model points to the screen.
+    """Measure pixels per millimetre via ``IModelView.ProjectModelPoint``.
 
-    ``IModelView.ProjectModelPoint`` is the only route that answers the governing
-    quantity directly instead of requiring ``Scale2`` to be interpreted: project
-    the origin and a point 1 mm along each axis, and the pixel distance IS px/mm
-    for that direction. The axes are reported separately because a rotated view
-    foreshortens them differently, and the maximum is the one a snap in the
-    sketch plane sees.
-
-    ``[out]`` params ride the return tuple (early binding; see
-    :func:`_early_bound`).
+    Projects the origin and 1 mm along each axis; reports per-axis values and
+    their maximum (the unforeshortened sketch-plane scale) plus
+    ``snap_floor_mm``. Early-bound ``[out]`` values return in a tuple.
     """
     typed = _com._early_bound(view, "IModelView")
     project = getattr(typed, "ProjectModelPoint", None)
@@ -1172,23 +941,11 @@ def _projected_px_per_mm(adapter: Any, view: Any) -> dict[str, Any]:
 
 
 def display_geometry(adapter: Any) -> dict[str, Any]:
-    """The SCREEN-SPACE state an inference-dependent sketch is authored under.
+    """Capture screen-space window, display, and view scale state for sketch hit tests.
 
-    Sketch inference snapping is a pixel hit test, so the authoring-time view
-    scale and the window's pixel size decide whether two points 0.4 mm apart are
-    distinguishable at all. Nothing in the build path fits or orients the view
-    before authoring (the only ``ViewZoomtofit2``/``ShowNamedView2`` calls on the
-    whole path are inside the adapter's screenshot helper), so this state is
-    INHERITED from the document template and the window size and was, until now,
-    never recorded -- which is why a run that produced correct geometry and one
-    that did not could not be compared.
-
-    Recorded: ``Scale2`` and the visible model box (the raw inputs, each
-    uninterpretable without the other), the main window's numeric rect, area and
-    state (:func:`_frame_geometry` -- the measured root cause of the 2026-09-17
-    failure), the measured px/mm with the per-axis values behind it, the
-    resulting snap floor in millimetres, and the interactive session's screen
-    metrics.
+    Records the main window rect/state (:func:`_frame_geometry`), screen
+    metrics, active view ``Scale2``, visible viewport box, projected px/mm, and
+    derived ``snap_floor_mm``.
     """
     geometry: dict[str, Any] = dict(_frame_geometry(adapter))
     user32 = _user32()
@@ -1218,16 +975,11 @@ def display_geometry(adapter: Any) -> dict[str, Any]:
 
 
 def _model_view_window(adapter: Any, view: Any) -> dict[str, Any]:
-    """The document window a hit test runs in, in pixels.
+    """Read the document graphics viewport size in pixels.
 
-    ``_frame_geometry`` measures the MAIN window; a coordinate pick runs in the
-    document's own graphics window inside it, which a docked task pane or tree
-    narrows. ``IModelView.GetVisibleBox`` is documented as four longs, the
-    visible graphics area in screen pixels less anything the FeatureManager
-    tree covers. It was read here as six model-space metres until 2026-09-29,
-    so no seat ever recorded it: every authoring record in the fleet carried no
-    ``visible_box_*`` key. ``FrameWidth``/``FrameHeight``/``FrameState`` are
-    the document window's frame, in client-area pixels.
+    ``IModelView.GetVisibleBox`` returns four screen-pixel longs for the
+    graphics area excluding docked panes/FeatureManager; ``FrameWidth``,
+    ``FrameHeight``, and ``FrameState`` give the document child frame.
     """
     window: dict[str, Any] = {}
     box = adapter._attempt(
@@ -1249,11 +1001,9 @@ def _model_view_window(adapter: Any, view: Any) -> dict[str, Any]:
     return window
 
 
-# ``WTS_INFO_CLASS.WTSConnectState``, and the ``WTS_CONNECTSTATE_CLASS`` names in
-# enum order. An interactive session left DISCONNECTED by RDP can freeze the
-# pool's screen capture while ``GetSystemMetrics`` still reports the old desktop
-# (swmaker00000a@10, 2026-09-29). WTS records connection state, not seat health:
-# session 0 is a noninteractive service session, not a disconnected RDP desktop.
+# WTS_INFO_CLASS.WTSConnectState and WTS_CONNECTSTATE_CLASS enum names.
+# Disconnected RDP sessions can freeze screen capture while GetSystemMetrics
+# stays stale (swmaker00000a@10, 2026-09-29); session 0 is a noninteractive service.
 _WTS_CONNECT_STATE = 8
 _WTS_CONNECT_STATES = (
     "active",
@@ -1340,22 +1090,11 @@ def capture_pick_miss(
     entity_type: str,
     sheet_xy: Sequence[float],
 ) -> NoReturn:
-    """Name the window a sheet-coordinate pick missed in, then raise
-    ``RuntimeError(message)``.
+    """Capture viewport/display state and a desktop PNG on a missed pick, then raise ``RuntimeError(message)``.
 
-    A ``SelectByID2`` that returns False at a point says nothing about why: the
-    point may be off the drawn entity, or the seat's hit test may not see an
-    entity that is there. The second is seat state (the graphics window's pixel
-    size and zoom, the session's display), which the model cannot show and the
-    leaf log did not record; this capture records it at the miss.
-    Every probe is guarded; the caller's message always survives. This capture
-    never returns, but a caller can catch the RuntimeError and retry another
-    pick. The forensic line is therefore WARN, not a terminal-failure verdict.
-
-    The capture also lands as files under ``failures/`` (``capture.json`` and
-    a grab of the session's desktop), which the farm uploads beside the leaf
-    log. Until #1667 it wrote none, so every pick miss's leaf log said "no
-    forensic artefacts captured" and nothing was uploaded.
+    Writes ``capture.json`` and a desktop screenshot under ``failures/`` (#1667)
+    and logs at WARN level since callers may catch ``RuntimeError`` and retry
+    another pick coordinate. All probes are guarded.
     """
     display, seat = _display_bags(adapter)
     slug = _slug(f"pick-miss {view}")
@@ -1429,7 +1168,7 @@ def _write_artefacts(
 
 
 def _grab_screen(target: Path, *, window: int | None = None) -> str:
-    """Save the session's desktop -- or, given ``window``, that window alone --
+    """Save the session's desktop (or, given ``window``, that window alone)
     as a PNG at ``target``, read from pixels already on screen."""
     from PIL import ImageGrab  # only on a miss: no build pays the import
 
@@ -1446,10 +1185,8 @@ def _grab_screen(target: Path, *, window: int | None = None) -> str:
 
 
 _SAVE_AS_CURRENT_VERSION = 0  # swSaveAsVersion_e.swSaveAsCurrentVersion
-# swSaveAsOptions_e.swSaveAsOptions_Silent | swSaveAsOptions_Copy: silent so a
-# headless leaf can never block on a save dialog, and a COPY so the live document
-# keeps its own path -- a rename would repoint the session at cad/out/reports and
-# lie to run_build's teardown scan of resident cad/out documents.
+# swSaveAsOptions_Silent | swSaveAsOptions_Copy: avoids modal save dialogs and
+# keeps the live document's path unchanged for run_build's teardown scan.
 _SAVE_AS_SILENT_COPY = 1 | 2
 _DOC_SUFFIX = {1: ".SLDPRT", 2: ".SLDASM", 3: ".SLDDRW"}
 
@@ -1460,16 +1197,10 @@ def _slug(label: str) -> str:
 
 
 def _capture_step(report: dict[str, Any], name: str, probe: Callable[[], Any]) -> None:
-    """Run ONE capture: record its result -- or its own failure -- in ``report``
-    and as a single ``com.failure.<name>`` span event.
+    """Run one guarded capture probe and emit a ``com.failure.<name>`` span event.
 
-    Individually guarded, and one event per STEP rather than per captured item:
-    a step that cannot read the seat must not stop the steps that can, and a
-    census of a 40-segment sketch must not arrive as 40 span events. The
-    REPORTING is guarded too: the value is already in ``report``, so a telemetry
-    failure must not cost the artefact (it did, for one round of this change: a
-    captured ``name`` key collided with ``event``'s own parameter and aborted the
-    whole capture before it could write capture.json).
+    Both the probe and telemetry emission are guarded so one failing step cannot
+    block later steps or prevent ``capture.json`` from being written.
     """
     try:
         value = probe()
@@ -1486,16 +1217,12 @@ def _capture_step(report: dict[str, Any], name: str, probe: Callable[[], Any]) -
 
 
 def _seat_error_state(adapter: Any) -> dict[str, Any]:
-    """SolidWorks' own error surface: the What's Wrong table and the session
-    message stack.
+    """Read the active document's What's Wrong table and session message stack.
 
-    Both take ``[out]`` params that ride the RETURN TUPLE under early binding --
-    call them bare and unpack (a byref VARIANT stays unwritten and reads as "no
-    errors"; see ``_early_bound`` and ``test_out_param_binding``).
-    ``GetErrorMessages`` is read-AND-CLEAR and keeps only the last 20 messages,
-    which is safe exactly here: this is the failure path, and draining the stack
-    into the capture is strictly better than leaving it to be discarded with the
-    session.
+    Early-bound ``[out]`` parameters return as a tuple (byref VARIANTs stay
+    unwritten; see ``_early_bound`` and ``test_out_param_binding``).
+    ``GetErrorMessages`` clears the last-20 message stack, which is fine on the
+    terminal failure path.
     """
     state: dict[str, Any] = {}
     sw = adapter.swApp
@@ -1577,16 +1304,10 @@ def _save_failure_document(
     sheet_png: bool = False,
     sheet_pdf: bool = False,
 ) -> dict[str, Any]:
-    """Save a COPY of the failing document into the failure directory.
+    """Save a silent copy of the active document (or drawing PNG/PDF) into ``out_dir``.
 
-    The document is the evidence: with it, the profile can be opened and the
-    failing feature retried on any seat. Saved as a silent copy in the live
-    document's own format (the extension comes from the document, so a part,
-    assembly and drawing each land native). ``sheet_png`` and ``sheet_pdf``
-    reuse this same extension-driven SaveAs3 export, as ``save_drawing`` does
-    for PNG and PDF, but only for an active drawing. They are sheet evidence,
-    not SaveBMP's viewport capture. Every format uses Silent|Copy, keeping the
-    live document's path unchanged.
+    Uses ``SaveAs3`` with ``Silent|Copy`` so the live document path stays
+    unchanged. ``sheet_png`` and ``sheet_pdf`` require an active drawing.
     """
     model = adapter.currentModel
     sheet = ".png" if sheet_png else ".pdf" if sheet_pdf else None
@@ -1633,7 +1354,7 @@ def _save_seat_image(
     """Capture the seat's current viewport with ``IModelDoc2.SaveBMP``.
 
     No dialog, no camera move and no zoom-to-fit, so the image shows the seat
-    exactly as it sat when the call failed -- and shows a modal box parked over
+    exactly as it sat when the call failed, including any modal box parked over
     the graphics area, which is invisible to every COM read. (``export_image``
     would have re-oriented the view and destroyed that evidence.) A ``size``
     of ``(0, 0)`` renders at the window's own size.
@@ -1654,7 +1375,7 @@ def _save_seat_image(
 
 
 def _write_failure_report(out_dir: Path, report: dict[str, Any]) -> dict[str, Any]:
-    """Write ``capture.json`` -- the index of everything captured."""
+    """Write ``capture.json``, the index of everything captured."""
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / "capture.json"
     target.write_text(
@@ -1679,79 +1400,23 @@ def capture_com_failure(
     retained_artifacts: Mapping[str, Path] | None = None,
     **context: Any,
 ) -> NoReturn:
-    """Capture the seat's state behind a COM call that returned ``None``, then raise.
+    """Capture seat, document, and sketch forensics on a COM failure, then raise.
 
-    A feature-creation API that hands back ``None`` says only "no feature". The
-    state that decides WHY -- which seat, which document, whether the profile
-    closed, what the seat's sketch-authoring preferences were -- lives in a
-    session that is about to be torn down, so a bare ``raise`` throws the
-    diagnosis away and leaves "transient" as the only available verdict. Use this
-    instead of ``raise`` at such a site::
+    Every capture step is guarded so ``exception`` (or ``exc_type(message)``)
+    always propagates unchanged. Emits ``com.failure.<step>`` span events, one
+    ERROR log with the full JSON report, and timestamped files under
+    ``cad/out/reports/failures/<label>/<UTC timestamp>/``.
 
-        if feat is None:
-            capture_com_failure(
-                adapter,
-                "logo-ring-extrude",
-                "logo ring extrude failed",
-                api="IFeatureManager.FeatureExtrusion3",
-                sketch="LogoProfile",
-            )
-
-    Three guarantees, in order of importance:
-
-    1. It ALWAYS raises the supplied ``exception`` unchanged, or
-       ``exc_type(message)`` when omitted. Every capture step is guarded
-       individually and the capture as a whole is guarded again, so forensics
-       can neither mask the failure nor convert it into an unrelated crash.
-    2. Everything captured lands as ``com.failure.<step>`` span events on a
-       ``com.failure <label>`` span AND in exactly ONE ERROR log record (the
-       whole capture as JSON), so the evidence reaches App Insights and
-       ``logs.jsonl`` -- not just a disposable worker's disk.
-    3. The artefacts (a copy of the failing document, a BMP of the seat,
-       opt-in native drawing-sheet PNG, ``capture.json``) land under
-       ``cad/out/reports/failures/<label>/<UTC timestamp>/``. The timestamp
-       directory is not cosmetic: on 2026-09-17 the successful RETRY overwrote
-       the failing attempt's leaf log, and the whole diagnosis had to be
-       reconstructed from traces. A retry must never erase the evidence of the
-       failure it is retrying.
-
-    Captured, in this order: the seat (:func:`seat_provenance`), the
-    sketch-authoring and modal-hazard preferences with their per-document bucket,
-    ``ISketchManager``'s sticky session state (which OVERRIDES those
-    preferences), the screen-space view geometry that decides whether a snap can
-    resolve at all (:func:`display_geometry`), SolidWorks' own error surface, the
-    document, the sketch census, then the artefacts.
-
-    ``sketch`` selects the sketch to census: a name, a live dispatch, or omitted
-    for the document's last profile sketch. ``expected_points`` is the number of
-    DISTINCT sketch points the author expects when every coincident endpoint
-    merged (9 for the 91247A720 logo ring, 18 if nothing merged); passing it lets
-    the artefact state the discrepancy instead of leaving the reader to count.
-    Extra keyword arguments are recorded as attributes on the span, the events
-    and the log record.
-
-    ``sheet_png`` is opt-in for a drawing guard that failed BEFORE normal
-    export. It saves the still-active partial sheet under the failure namespace;
-    no approved output is written, and no layout/rebuild guard is re-entered.
-    Its failure is a separate capture step and cannot prevent the native copy.
-
-    ``adapter=None`` explicitly selects NO-FOLLOW-UP-COM capture. Use it after
-    a server fault when only previously observed caller context is safe to
-    retain (for example, comtypes Pack-and-Go document cleanup). It captures
-    those context values, a non-COM desktop image and the report only, plus
-    explicitly supplied ``retained_artifacts`` (slddrw/pdf/png/layout_json).
-    These are diagnostic copies of existing files, never native exports or
-    approved outputs. Their generation is unproven: a file may predate this
-    attempt. Pre-copy size and modification time are recorded, not treated as
-    proof of current-run export. Missing files are recorded, not manufactured. No source
-    SLDPRT is accepted and no existing file is overwritten. This path never
-    attaches an adapter, reads the document or invokes a COM export. An unreadable
-    desktop/report still cannot replace the supplied original exception.
+    With ``adapter=None`` (no follow-up COM after a server fault), saves only
+    caller context, a desktop PNG, ``capture.json``, and diagnostic copies of
+    ``retained_artifacts`` (slddrw/pdf/png/layout_json, never source SLDPRTs,
+    generation unproven). ``sheet_png`` exports a partial drawing PNG; ``sketch``
+    and ``expected_points`` configure the sketch closure census.
     """
     slug = _slug(label)
     stamp = datetime.now(UTC)
     out_dir = OUT_FAILURES / slug / stamp.strftime("%Y%m%dT%H%M%SZ")
-    # Caller context, with any key the telemetry helpers own renamed rather than
+    # Caller context, with any key the telemetry helpers own renamed instead of
     # dropped (see _attributes_of).
     extra = _session._attributes_of(context)
     report: dict[str, Any] = {
@@ -1778,8 +1443,7 @@ def capture_com_failure(
                 _capture_step(
                     report, "preferences", lambda: sketch_authoring_preferences(adapter)
                 )
-                # Read BEFORE the document/sketch probes touch anything: these two
-                # bags are what a preference-only snapshot misses entirely.
+                # Read before document/sketch probes touch anything.
                 _capture_step(
                     report, "sketch_manager", lambda: sketch_manager_state(adapter)
                 )
@@ -1872,16 +1536,11 @@ def _describe_rows(rows: list[dict[str, Any]]) -> str:
 
 
 def capture_rebuild_failure(adapter: Any, message: str) -> NoReturn:
-    """Name the features behind a refused rebuild, capture the seat, then raise.
+    """Emit a ``rebuild.failed`` event with What's Wrong features, then run :func:`capture_com_failure`.
 
-    ``ForceRebuild3`` answers only "Failed to rebuild model".  part:crank_pinion
-    failed that way five times on four workers with nothing else in the log
-    (#906, 2026-09-26), and the cause (a hub boss silently dropped, so the pin
-    hole and two tooth cuts lost their geometry) was only found by a diagnostic
-    leaf that read What's Wrong by hand.  So the failing features ride a
-    ``rebuild.failed`` event on the caller's span first; the full capture
-    (:func:`capture_com_failure`: What's Wrong again, the session messages, the
-    document copy) follows and raises ``RuntimeError(message)``.
+    ``ForceRebuild3`` only reports a generic failure (#906, 2026-09-26); pulling
+    the fault/warning rows up front surfaces the failing features directly in
+    telemetry before raising ``RuntimeError(message)``.
     """
     rows: list[dict[str, Any]] = []
     with contextlib.suppress(Exception):
@@ -1912,23 +1571,12 @@ def capture_rebuild_failure(adapter: Any, message: str) -> NoReturn:
 
 
 def teardown_seat(adapter: Any) -> None:
-    """Leave the seat holding no ``cad/out`` document and no checkout directory,
-    then disconnect. Runs after the build, whether it succeeded or not.
+    """Close ``cad/out`` documents, park the seat's cwd, and disconnect.
 
-    SolidWorks keeps every document the build touched resident after the COM
-    session ends -- a part after its own build, the (hidden) referenced models
-    behind a closed drawing, the reopened assembly and its children -- and each
-    holds a share lock on its file. The next task's cache restore runs BEFORE any
-    COM session (outside the seat, so before the connect-time
-    CloseAllDocuments) and its extract then fails with PermissionError, falling
-    through to a local rebuild whose exact ``.execution`` token no peer can
-    reproduce: on a farm worker that silently forks every dependent's cache key
-    off the submitter's (observed 2026-09-17: worker 4 rebuilt measuring_stick
-    behind the open top-assembly drawing and `cache_missing`-failed the leaf).
-
-    Every step is warn-only: a document that refuses to close, or a seat that
-    will not move, is a hazard for the NEXT task, not a failure of this one, and
-    connect re-checks loud.
+    SolidWorks keeps touched documents resident with file share locks after a
+    COM session ends, which causes the next task's pre-COM cache restore to fail
+    with ``PermissionError`` (observed 2026-09-17 on worker 4). Every step is
+    warn-only since failures affect the next task, not this one.
     """
     try:
         _session.discard_open_documents(adapter)
@@ -1942,15 +1590,8 @@ def teardown_seat(adapter: Any) -> None:
             _telemetry.success("all documents closed (seat left clean)")
     except Exception as exc:  # noqa: BLE001
         _telemetry.warn(f"teardown close failed: {exc}")
-    # ... and holding NO directory of this checkout either. The seat's own current
-    # directory follows the documents it opened, and on a farm worker this
-    # checkout is a source root the agent removes between leaves: a seat parked in
-    # cad/out makes an unrelated leaf's cleanup fail with WinError 32 (see
-    # release_seat_working_directory).
-    #
-    # The readback is emitted under the same ``seat_working_directory`` key the
-    # seat provenance uses, which samples at CONNECT: one query then reads both
-    # ends -- where a leaf left the seat, and where the next leaf found it.
+    # Also move the seat cwd out of cad/out so farm workspace cleanup does not
+    # fail with WinError 32; log under seat_working_directory to pair with connect.
     try:
         left = release_seat_working_directory(adapter.swApp)
         if left is not None:

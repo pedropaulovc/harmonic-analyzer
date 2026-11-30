@@ -1,18 +1,12 @@
 """Per-assembly build contracts: ``cad/config/assemblies/<dashed-stem>.yaml``.
 
-Data that belongs to ONE assembly -- its learned flip-seed polarities and its
-free-DOF contract (freed DOF count, required and allowed under-constrained
-families) -- used to live in shared module-level tables in ``_assembly.py`` and
-``verify.py``. Every assembly's recipe carries the former and every soundness
-gate the latter, so a one-line seed for drive-train re-keyed all eight
-assemblies and every gate downstream of them. One file per assembly lets
-``dodo.py`` depend each assembly task (and its soundness gate) on its OWN file
-only: any script
-whose import closure reaches this module gets the ``"assemblies/*"`` config
-token, which dodo narrows to the task's own row (see ``_config_deps``).
+Each file holds one assembly's flip-seed polarities and free-DOF contract
+(freed DOF count, required and allowed under-constrained families), so
+``dodo.py`` narrows the ``"assemblies/*"`` config token to the task's own file
+instead of re-keying all assemblies when one changes (see ``_config_deps``).
 
-Deliberately NOT an accessor in ``_config``: editing ``_config.py`` re-keys
-every part in the fleet, and no part reads this data.
+Kept separate from ``_config.py`` because parts do not read this data and
+editing ``_config.py`` re-keys every part in the build.
 """
 
 from __future__ import annotations
@@ -45,22 +39,15 @@ _KNOWN_KEYS = _REQUIRED_KEYS | {
 class AssemblyContract:
     """One assembly's contract, loaded from its YAML file.
 
-    ``flip_invert``: ``_assembly._flip_sig`` signatures (plus any ``@<diag>``
-    orientation suffix) whose distance drivers seat on the side OPPOSITE the
-    plain sign rule -- exactly the signatures THIS assembly's build queries. A
-    signature two assemblies both exercise is listed in both files.
-    ``allowed_free_stems``: the exact component families allowed to read
-    under-constrained (freed operational DOF plus everything coupled to them),
-    shared by the incremental refresh and the ``verify:soundness`` gate.
-    ``required_free_stems``: one family per freed DOF that must ITSELF read
-    under-constrained (the necessity direction of the soundness gate).
-    ``free_dof`` (+ ``free_dof_per_active_channel`` x the active channel count):
-    the operational DOF the saved model ships free.
-    ``carries_chain``: the assembly wraps the roller chain, so its soundness
-    interference gate gets the authored wheel mounts as its build does
-    (541011de0); otherwise every link-on-sprocket mesh reads as interference.
-    ``drawing_unit``: the unit the assembly's sheet, TOL_* stamps and model
-    units use (``_package_units``; ``"mm"`` when undeclared).
+    ``flip_invert``: ``_assembly._flip_sig`` signatures (with optional ``@<diag>``)
+    whose distance drivers seat opposite the plain sign rule; shared signatures are
+    listed in each assembly file that queries them.
+    ``allowed_free_stems`` / ``required_free_stems``: families allowed vs required to
+    read under-constrained during incremental refresh and ``verify:soundness``.
+    ``free_dof`` (+ ``free_dof_per_active_channel`` x active channels): freed DOF in
+    the saved model. ``carries_chain``: passes authored wheel mounts to soundness
+    interference (541011de0) so chain-on-sprocket mesh is not flagged.
+    ``drawing_unit``: sheet, TOL_* stamp, and model unit (default ``"mm"``).
     """
 
     stem: str
@@ -76,7 +63,7 @@ class AssemblyContract:
 
 
 def contract_path(stem: str) -> Path:
-    """The contract file of a DASHED assembly stem (``"drive-train"``)."""
+    """Return the contract file path for a dashed assembly stem (e.g. ``"drive-train"``)."""
     return CONTRACT_DIR / f"{stem}.yaml"
 
 
@@ -109,9 +96,11 @@ def _flag(path: Path, key: str, value: object) -> bool:
 
 @functools.lru_cache(maxsize=None)
 def assembly_contract(stem: str) -> AssemblyContract:
-    """Load and validate one assembly's contract. A missing file RAISES: an
-    empty seed set would seat every inverted reference on the wrong side and
-    fail its mates with a misleading message."""
+    """Load and validate one assembly's contract.
+
+    Raises if the file is missing, because an empty seed set would seat inverted
+    references on the wrong side and fail mates with a misleading error.
+    """
     path = contract_path(stem)
     if not path.is_file():
         raise FileNotFoundError(

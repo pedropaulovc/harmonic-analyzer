@@ -48,9 +48,8 @@ from _visibility import assert_reference_geometry_hidden, blank_reference_geomet
 def assembly_title_properties(assembly_name: str) -> dict[str, str]:
     """Return title-block properties for an assembly document.
 
-    Assembly drawings use the tracked next release revision, not a per-part
-    registry row, so native assemblies and their linked title blocks stay in
-    lockstep with leaf parts.  The TOL_* rows print in the contract's
+    Assembly drawings use the tracked next release revision so native assemblies
+    and linked title blocks match leaf parts. ``TOL_*`` rows use the contract's
     ``drawing_unit``.
     """
     contract = assembly_contract(assembly_name)
@@ -116,12 +115,11 @@ def _ensure_assembly_title(adapter: Any, asm_name: str, model: Any = None) -> bo
     return True
 
 
-# Chain mesh is an assembly-only policy: a configuration identifies a tooth
-# count, not a mounted wheel. A loose spare can have the SAME configuration as
-# either active wheel, so only the authored mount's root-world pose and selected
-# configuration qualify. The chain-carrying assemblies pass that authority in
-# (``_chain_mounts.mounted_wheels()``); importing it here would put the cone
-# line and channel table on every assembly's recipe.
+# Chain mesh is an assembly-only policy: a configuration names a tooth count,
+# not a mounted wheel, and a loose spare can share the same configuration.
+# Only the authored mount's root-world pose and selected configuration qualify;
+# chain-carrying assemblies pass ``_chain_mounts.mounted_wheels()`` in so the
+# cone line and channel table stay out of other assemblies' recipes.
 _CHAIN_SPROCKET_PREFIXES = ("pd-transgear-removable",)
 # Exact native member identities; Name2 basenames are allocator-controlled and
 # cannot prove that an occurrence is a chain link.
@@ -131,7 +129,7 @@ _CHAIN_LINK_IDENTITIES = {
 }
 
 
-# COM readback tolerances, NOT manufacturing allowances: 0.00001 mm for the
+# COM readback tolerances (not manufacturing allowances): 0.00001 mm for the
 # authored centre/band, 0.00000001 for a rigid unit-scale rotation.
 _CHAIN_MOUNT_READBACK_MM = 1e-5
 _CHAIN_MOUNT_READBACK_UNIT = 1e-8
@@ -224,7 +222,7 @@ def _mounted_chain_sprocket(component: Any, configuration: str, mounts: Any) -> 
         and abs(x + centre[0]) <= mm_tol
         and abs(y - centre[1]) <= mm_tol
     ]
-    # Check physical ambiguity BEFORE selection: even unequal selections must
+    # Check physical ambiguity before selection: even unequal selections must
     # not choose a role when the two centre readback windows coincide.
     return len(mounted) == 1 and configuration == mounted[0]
 
@@ -241,27 +239,17 @@ def insert_sketch_text(
     alignment: int = 0,
     label: str = "text",
 ) -> Any:
-    """Insert sized sketch text into the OPEN 2D sketch; return the ISketchText.
+    """Insert sized sketch text into the open 2D sketch and return the ISketchText.
 
-    Raw-COM helper (``IModelDoc2::InsertSketchText`` to place the glyph
-    contours, then ``ISketchText::GetTextFormat`` + ``ITextFormat::CharHeight``
-    + ``ISketchText::SetTextFormat`` to size them) -- the MCP adapter wraps no
-    text primitive, so engraved lettering reaches past it the same way
-    :func:`insert_helix` / :func:`extrude_at_offset` reach ``InsertHelix`` /
-    ``FeatureExtrusion3``. The caller owns the sketch: open it (``create_sketch``)
-    before, ``exit_sketch`` + ``create_cut_extrude`` after to incise the glyphs.
+    Uses raw COM (``IModelDoc2::InsertSketchText`` plus ``GetTextFormat`` /
+    ``CharHeight`` / ``SetTextFormat``) because the adapter has no text primitive.
+    The caller opens the sketch before and runs ``exit_sketch`` +
+    ``create_cut_extrude`` after.
 
-    ``x_mm``/``y_mm`` are the text-block insertion point in the Front-sketch
-    frame (= model X/Y for the origin sketch this project authors on). Without a
-    selected guide curve ``alignment`` is ignored and the block is left-anchored
-    at the insertion point (SOLIDWORKS API remark) -- callers centre by pre-
-    computing the left x. ``height_mm`` is the cap height; ``width_pct`` evenly
-    widens each glyph (6..1667), ``space_pct`` the inter-character spacing.
-
-    NOTE: not yet exercised on the SolidWorks COM seat (this repo runs the build
-    on Windows); the call shapes follow the 2023 API reference verbatim. Treat
-    the first live run as the validation pass, same posture as the other raw-COM
-    stopgaps here.
+    ``x_mm``/``y_mm`` are the insertion point in the Front-sketch frame (model X/Y).
+    Without a guide curve SolidWorks ignores ``alignment`` and left-anchors the
+    block, so callers precompute left X to center. ``height_mm`` is cap height;
+    ``width_pct`` (6..1667) and ``space_pct`` scale glyph width and spacing.
     """
     model = adapter.currentModel
     sketch_mgr = adapter.currentSketchManager
@@ -307,7 +295,7 @@ def add_ellipse(
     ry_mm: float,
     label: str = "ellipse",
 ) -> Any:
-    """Add a full ellipse to the OPEN 2D sketch; return the sketch segment.
+    """Add a full ellipse to the open 2D sketch; return the sketch segment.
 
     Raw-COM (``ISketchManager::CreateEllipse``: centre + a point on each axis,
     metres). ``rx_mm``/``ry_mm`` are the semi-axes along sketch X/Y. Inference is
@@ -345,14 +333,14 @@ def apply_component_color(
     name: str,
     rgb: tuple[float, float, float],
 ) -> None:
-    """Per-INSTANCE component display colour in an assembly.
+    """Set per-instance component display color in an assembly.
 
     A part colour cannot tint one instance of a multi-config part differently
     from another: a per-config part colour loses to the part's material
     appearance, and a body colour is global to the part document. The component
     instance appearance sits above both and is per-occurrence, so the four
     muntz_yellow cone tip-gear instances tint without touching the brass part or
-    the other 16 cone gears. It is also exactly what the render pipeline reads
+    the other 16 cone gears. It is also what the render pipeline reads
     (export_models comp_rgb -> IComponent2.GetMaterialPropertyValues2).
 
     Sets via IComponent2.SetMaterialPropertyValues2(values, swThisConfiguration,
@@ -363,8 +351,8 @@ def apply_component_color(
     comp = _early_bound(adapter.currentModel, "IAssemblyDoc").GetComponentByName(name)
     if comp is None:
         raise RuntimeError(f"component not found for colour: {name!r}")
-    # No flag: Set/GetMaterialPropertyValues2 are both called WITH args, so late
-    # binding dispatches them as methods unambiguously (issue #87).
+    # No flag: Set/GetMaterialPropertyValues2 take arguments, so late binding
+    # dispatches them as methods unambiguously (issue #87).
     values = double_array([*rgb, 1.0, 1.0, 0.3, 0.31, 0.0, 0.0])
     # [R,G,B, ambient, diffuse, specular, shininess, transparency, emission]
     comp.SetMaterialPropertyValues2(values, 1, None)  # swThisConfiguration
@@ -425,19 +413,12 @@ def part_path(part: str) -> str:
     return str(path)
 
 
-# As-authored pose ledger (the foundational placement gate, 2026-07-05).
-# ``place_component`` and ``place_components_batch`` record every inserted
-# component's final (mirrored) world position AND rotation rows;
-# ``save_assembly_and_images`` re-verifies ALL of them after the LAST solve,
-# just before saving. Rationale: the per-mate ``verify=`` reads run
-# mid-build -- a later re-solve can still hop an unsigned distance-mate
-# branch (the 16T crank pinion rendered floating ~200 mm off its seat with
-# every gate green: mates satisfied, nothing interfering). Rotation is
-# checked too (Codex, 2026-07-05): a component can spin about its placed
-# origin -- e.g. the lift rod / cam collars on the freed pinion_cam DOF --
-# leaving the translation clean while the rest pose is visibly wrong.
-# Builds never actuate the freed operational DOF, so the as-saved pose must
-# equal the authored rest pose for every component -- drift IS a defect.
+# As-authored pose ledger (2026-07-05): ``place_component`` and
+# ``place_components_batch`` record every component's world position and
+# rotation rows, and ``save_assembly_and_images`` re-verifies all of them after
+# the final solve. Mid-build checks miss later re-solves that hop a distance
+# branch (16T crank pinion floated ~200 mm) or spin a component about its origin
+# (Codex, 2026-07-05). Builds never actuate freed DOF, so any drift is a defect.
 _POSE_LEDGER: dict[str, tuple[list[float], list[float]]] = {}
 
 
@@ -474,15 +455,12 @@ def _rebuilt_component_name(previous: str, current: str) -> str:
 
 
 def reledger_to_solved(adapter: Any, name: str) -> None:
-    """Re-anchor a placed component's pose-ledger entry to its CURRENT solved pose.
+    """Re-anchor a placed component's pose-ledger entry to its current solved pose.
 
-    For a component whose final orientation is DELEGATED to a feature solved
-    AFTER it is placed -- a chain-component-pattern seed, whose tangent alignment
-    the pattern owns and re-solves off the provisional authored chord angle (the
-    pin-spacing chord is shorter than the wrap arc, so the two pin axes pull the
-    seed straight) -- the place-time pose is not the invariant; the post-feature
-    solved pose is. Call after the owning feature is built so assert_pose_ledger
-    checks the pose that is actually intended to persist, not the placeholder.
+    Use for components whose final orientation is owned by a feature solved after
+    placement (e.g., a chain-component-pattern seed pulled straight onto the wrap
+    chord by its two pin axes), so ``assert_pose_ledger`` checks the intended
+    post-feature pose instead of the placeholder.
     """
     array = component_transform(adapter, name)
     _ledger_record(
@@ -606,8 +584,8 @@ def component_named_ref(
 def bore_axis_ref(point_mm: list[float], entity_type: str = "FACE") -> Any:
     """A ``MateEntityRef`` selecting a cylindrical face/axis by a point on it.
 
-    ``point_mm`` is in the FINAL (mirrored) machine frame -- the same frame the
-    component occupies after :func:`place_component` -- so concentric /
+    ``point_mm`` is in the final (mirrored) machine frame (the same frame the
+    component occupies after :func:`place_component`), so concentric /
     coincident selections land on the as-built geometry. Use a point on the
     bore wall at mid-depth; ``entity_type="AXIS"`` with a name is the fallback
     when no stable face point exists.
@@ -650,13 +628,12 @@ def _add_mate(
 
 
 def _mate_hard_error(adapter: Any, name: str) -> int:
-    """The named mate feature's HARD ``swFeatureError_e`` code (0 if clean or
-    only a warning). SW can create a mate in an ERROR state (e.g. 47 "cannot
-    be solved -- dimension flipped") WITHOUT moving anything, so a motion-based
-    readback alone misses a wrong-side add -- the magnifier wire-swing park
-    replay authored "OK", left the wire at pose, and the closure gate found the
-    corpse (2026-07-05). One FeatureByName + GetErrorCode2 per mate; warnings
-    (e.g. legitimate over-define co-flags) stay tolerated."""
+    """Return the mate feature's hard ``swFeatureError_e`` code (0 if clean or warning).
+
+    SolidWorks can create a mate in an error state (e.g., 47, "dimension flipped")
+    without moving the part, which motion readback misses (magnifier wire-swing
+    park replay, 2026-07-05). Warnings stay tolerated.
+    """
     if not name:
         return 0
     model = _early_bound(
@@ -666,7 +643,7 @@ def _mate_hard_error(adapter: Any, name: str) -> int:
     if feat is None:
         return 0
     # Early-bound IFeature::GetErrorCode2 returns the [out] IsWarning in the tuple
-    # (code, is_warning) -- pass nothing, consume the tuple. The old byref-VARIANT
+    # (code, is_warning); pass nothing and consume the tuple. The old byref-VARIANT
     # arg is a dynamic-dispatch idiom; under InvokeTypes the call returns the tuple
     # regardless, so int(result) would crash on it.
     feat = _early_bound(feat, "IFeature")
@@ -679,40 +656,25 @@ def _mate_hard_error(adapter: Any, name: str) -> int:
     return code
 
 
-# --- Deterministic flip seeding for distance drivers ------------------------
-# A distance mate is two-sided: abs(d) fixes the gap, `flip` picks the side. The
-# correct side is a function of the SIGN of the (signed) target coordinate the
-# build already computed -- a part at z=-40 sits on the far side of the datum
-# from one at z=+40 -- so `flip = (signed < 0)` lands the great majority on-
-# target in ONE solve, no delete-and-re-add. A minority of references have their
-# default side inverted relative to the coordinate's + direction (the part
-# plane's normal opposes the datum's); those signatures live in the building
-# assembly's contract (``flip_invert`` in cad/config/assemblies/<stem>.yaml, see
-# ``_assembly_contract``) and XOR the rule. The set is DETERMINED ONCE during
-# development: build with it empty, and every mate that lands on the wrong side
-# fails with its signature (see `_mate`); add those signatures to the file and
-# rebuild -> zero flips. The readback guard in `_mate` stays as the safety net
-# AND regression alarm: a flip in a normal build means this heuristic broke for
-# that mate -- re-learn its side.
-#
-# The seeds are PER ASSEMBLY so a seed edit re-keys only that assembly. A
-# signature two assemblies both query sits in both files (the reverted #193
-# split was a DISJOINT partition and starved drive-train of a shared seed).
-# ``_seed_flip`` records every signature it queries, and the save chokepoint
-# runs ``audit_flip_seeds``: it logs the queried set and warns on contract
-# entries no mate queried, so every full build proves the mapping.
+# Deterministic flip seeding for distance drivers: ``flip = (signed < 0)``
+# picks the correct side for most mates in one solve. Signatures whose default
+# plane normal opposes the datum live in the assembly's contract
+# (``flip_invert`` in ``cad/config/assemblies/<stem>.yaml``) and XOR that rule.
+# Contracts are per assembly (shared signatures appear in each querying file;
+# the reverted #193 disjoint split starved drive-train). ``_mate`` fails loud on
+# a miss, and ``audit_flip_seeds`` warns on unused contract entries at save time.
 _ACTIVE_CONTRACT: AssemblyContract | None = None
 # signature (+ orientation suffix) -> whether it was inverted, this build.
 _SEED_QUERIES: dict[str, bool] = {}
 
 
 def activate_assembly_contract(stem: str) -> AssemblyContract:
-    """Select the contract of the DASHED assembly ``stem`` for this process.
+    """Select the contract of the dashed assembly ``stem`` for this process.
 
     Every ``build_<stem>_assembly.build()`` calls this first, with its own stem
     (``check:recipe`` pins that), because dodo narrows the assembly's recipe to
-    exactly that contract file. Resets the seed-query record so a multi-build
-    process never leaks one assembly's audit into the next."""
+    that contract file. Resets the seed-query record so a multi-build process
+    never leaks one assembly's audit into the next."""
     global _ACTIVE_CONTRACT
     _ACTIVE_CONTRACT = assembly_contract(stem)
     _SEED_QUERIES.clear()
@@ -736,9 +698,9 @@ def _contract_location() -> str:
 
 
 def allowed_free_stems(stem: str) -> tuple[str, ...]:
-    """The exact under-constrained families the DASHED assembly ``stem`` may
+    """Return the under-constrained families the dashed assembly ``stem`` may
     ship with. Shared by incremental refresh and verify:soundness so neither
-    path can save/approve a stray freedom the other rejects."""
+    path can save or approve a stray freedom the other rejects."""
     return assembly_contract(stem).allowed_free_stems
 
 
@@ -748,7 +710,7 @@ def audit_flip_seeds(asm_name: str) -> None:
 
     Raises if the active contract is not ``asm_name``'s (the recipe would not
     carry the file the seeds came from). Logs every queried signature with its
-    polarity -- the empirical per-assembly mapping, visible in the task log --
+    polarity (the empirical per-assembly mapping, visible in the task log)
     and warns (plus a ``flip_seeds.dead`` span event) on contract entries no
     mate queried, so dead seeds cannot silently accumulate. A queried signature
     that seeded the wrong side never reaches here: ``_mate`` raises on the miss.
@@ -783,15 +745,14 @@ def audit_flip_seeds(asm_name: str) -> None:
 
 
 def _flip_sig(label: str) -> str:
-    """Canonical, index/coordinate-free signature of a driver ``label``.
+    """Canonical, index- and coordinate-free signature of a driver ``label``.
 
-    Strips the volatile per-instance parts -- the ``-> x,y`` target, the
-    ``d=<dist>`` distance, and every digit-bearing token (channel/tooth indices
-    like ``-7``, ``ch16``, ``T120``, ``J4``) -- leaving the structural descriptor
-    (``"spring hook datum y"``). Mates that share a signature are the same seat
-    stamped across a pattern, so they share one flip polarity. Keys the
-    contract's ``flip_invert``; generated with the SAME transform over the mined
-    flip logs, so seeds and runtime signatures match by construction."""
+    Strips volatile per-instance parts (``-> x,y`` target, ``d=<dist>``, and
+    digit-bearing tokens like ``-7``, ``ch16``, ``T120``, ``J4``), leaving the
+    structural descriptor (e.g. ``"spring hook datum y"``) shared across pattern
+    instances. Keys the contract's ``flip_invert`` using the same transform as
+    mined flip logs.
+    """
     s = re.sub(r"\s*->.*$", "", label)
     s = re.sub(r"\bd=[+-]?[0-9.]+", "", s)
     s = re.sub(r"\b\w*\d\w*\b", " ", s)
@@ -802,17 +763,13 @@ def _flip_sig(label: str) -> str:
 def _orient_suffix(adapter: Any, comp_name: str) -> str:
     """Orientation fingerprint of a component, disambiguating a flip signature.
 
-    A datum-plane distance mate's correct side depends on which way the part's
-    same-name plane normal points, and a FIXED rotation of the part flips it: the
-    NORTH arbor pedestal is the SOUTH casting rotated 180 deg about Y, so its Right
-    (X) and Front (Z) plane normals invert while Top (Y) is unchanged -- the two
-    pedestals need OPPOSITE flip on X/Z. They share one :func:`_flip_sig` (the
-    instance index is stripped so a 20-channel pattern collapses to one entry), so
-    without this they collide on a single polarity. Tag the signature with the sign
-    of the component's rotation-matrix diagonal (``ppp`` = identity, dropped; the
-    ry180 twin is ``npn``): same-oriented instances still share one entry, while a
-    rotation/mirror twin gets its own -- learned independently. Empty for a missing
-    name (a driver without a ``verify`` component)."""
+    A fixed rotation flips a part's plane normals (e.g. the north arbor pedestal
+    is the south casting rotated 180 deg about Y, inverting its X/Z normals), so
+    siblings sharing a :func:`_flip_sig` need opposite flips. Appends ``@<signs>``
+    from the rotation-matrix diagonal (omitted for identity ``ppp``; ry180 is
+    ``npn``) so identically oriented instances share one entry while rotated or
+    mirrored twins get separate ones. Empty if ``comp_name`` is empty.
+    """
     if not comp_name:
         return ""
     xf = component_transform(adapter, comp_name)
@@ -821,12 +778,10 @@ def _orient_suffix(adapter: Any, comp_name: str) -> str:
 
 
 def _seed_flip(label: str, signed: float, suffix: str = "") -> bool:
-    """The deterministic first-solve side for a distance driver: the sign of the
-    signed target coordinate, XOR the reference's learned polarity in the active
-    assembly contract. ``suffix`` is the caller's orientation fingerprint
-    (:func:`_orient_suffix`), appended to the signature so a rotation/mirror twin
-    is disambiguated from its sibling. Records the query for
-    :func:`audit_flip_seeds`."""
+    """Return the first-solve side for a distance driver: ``(signed < 0)`` XOR
+    the reference's polarity in the active assembly contract. ``suffix`` is the
+    caller's orientation fingerprint (:func:`_orient_suffix`) to separate rotated
+    or mirrored siblings. Records the query for :func:`audit_flip_seeds`."""
     sig = _flip_sig(label) + suffix
     inverted = sig in _active_contract().flip_invert
     _SEED_QUERIES[sig] = inverted
@@ -834,11 +789,11 @@ def _seed_flip(label: str, signed: float, suffix: str = "") -> bool:
 
 
 def witness_from_ledger(comp_name: str, local_mm: list[float]) -> list[float]:
-    """The AUTHORED world position (mm) of a component-local point, from the pose
-    ledger -- the placed pose IS the design pose by construction (components are
-    inserted on-solution), so this is the ground-truth target for an off-origin
-    mate witness (issue #154). Raises for a component that was never placed
-    through :func:`place_component` / :func:`place_components_batch`."""
+    """Return the authored world position (mm) of a component-local point from the
+    pose ledger. Because components are inserted on-solution, this gives the
+    target for an off-origin mate witness (issue #154). Raises if the component
+    was not placed through :func:`place_component` or :func:`place_components_batch`.
+    """
     if comp_name not in _POSE_LEDGER:
         raise RuntimeError(
             f"witness_from_ledger: {comp_name!r} has no pose-ledger entry -- "
@@ -861,42 +816,23 @@ def _mate(
     flip: bool = False,
     **kw: Any,
 ) -> Any:
-    """Add a mate and ``check`` it; FAIL LOUD on a far-side flip when ``verify`` set.
+    """Add a mate, ``check`` it, and raise on a wrong-side flip when ``verify`` is set.
 
-    ``verify=(comp_name, target_origin_mm)`` enables the readback GUARD: after
-    the mate solves, the component origin must stay within ``_MATE_TOL_MM`` of
-    ``target_origin_mm`` (it was inserted there); otherwise the mate landed on
-    the WRONG side. A mate created in a HARD error state (``_mate_hard_error``)
-    is the same failure even when nothing moved -- SW's wrong-side add can fail
-    IN PLACE. Returns the mate result data.
+    ``verify=(comp_name, target_origin_mm)`` checks that the component origin
+    stays within ``_MATE_TOL_MM`` after solving and that ``_mate_hard_error`` is 0
+    (SolidWorks can create a wrong-side mate in error state without moving the part).
 
-    ``witness=(local_mm, expected_world_mm)`` extends the guard with an
-    OFF-ORIGIN point of the ``verify`` component (issue #154): an angle/parallel
-    mate has two solutions, and for a component whose origin sits ON the mate's
-    rotation axis the origin does not move under a branch flip -- the origin
-    readback is structurally blind. The witness point (component-local, off the
-    axis) separates the branches; its authored world position comes from the
-    pose ledger (:func:`witness_from_ledger`) at build time and is persisted in
-    the DOF-manifest spec for the transient kinematics replay. Requires
-    ``verify``.
+    ``witness=(local_mm, expected_world_mm)`` (issue #154; requires ``verify``)
+    checks an off-origin point for angle/parallel mates whose rotation axis passes
+    through the component origin.
 
-    ``flip`` seeds the solve's side. The correct side is DETERMINISTIC per mate
-    (the sign rule XOR the reference's contract ``flip_invert`` polarity -- see
-    ``_seed_flip``), so a caller that seeds it right lands on-target in ONE solve.
-    A wrong seed does NOT self-heal: this used to delete + re-add flipped, but
-    that inefficient reflip fired every build for an unseeded reference and is
-    exactly what the seeding system exists to kill. Detection stays, but a miss
-    now RAISES, naming the exact signature to toggle in the contract so the
-    fix is a one-line seed change, not a silent per-build reflip.
+    ``flip`` seeds the solve side deterministically (:func:`_seed_flip`). A miss
+    raises with the exact ``flip_invert`` signature to toggle instead of reflips.
     """
     if witness is not None and verify is None:
         raise RuntimeError(f"{label!r}: witness requires verify (the component name)")
-    # Span every mate (the single chokepoint all mate helpers funnel through),
-    # so the full-build waterfall stays contiguous between part spans instead of
-    # leaving the mate time as a gap. NAME the span
-    # for the caller's descriptive ``label`` (e.g. "mate top@crank_pin <-> ...")
-    # rather than the generic mate ``kind`` -- a waterfall of 40 identical
-    # "mate distance" rows is unreadable; the mate TYPE stays as an attribute.
+    # Span every mate here so the build waterfall stays contiguous. Use the
+    # caller's descriptive ``label`` as the span name and keep ``kind`` as an attribute.
     with _telemetry.span(label, kind=kind, label=label) as msp:
         res = check(label, _add_mate(adapter, kind, entities, flip=flip, **kw))
         err = _mate_hard_error(adapter, res.get("name", ""))
@@ -917,9 +853,8 @@ def _mate(
         if moved <= _MATE_TOL_MM and w_moved <= _MATE_TOL_MM and not err:
             return res
         if w_moved > _MATE_TOL_MM >= moved and not err:
-            # The origin held but the witness point moved: the mate solved the
-            # WRONG BRANCH about an axis through the component origin -- the
-            # failure mode the origin readback is structurally blind to (#154).
+            # Origin held but witness moved: solved the opposite branch about an
+            # axis through the component origin (#154).
             msp.set_attribute("witness_miss", True)
             _telemetry.event(
                 "mate.witness_miss", label=label, moved_mm=round(w_moved, 3)
@@ -932,11 +867,8 @@ def _mate(
                 f" angle/alignment or restore the ordering that pinned it."
             )
         msp.set_attribute("flip_miss", True)
-        # The mate landed on the WRONG side. This is a deterministic seeding
-        # bug, not a coin flip -- record the moment on the span, then FAIL LOUD
-        # naming the exact signature to toggle. We do NOT self-heal by re-adding
-        # flipped: that reflip fired every build for an unseeded reference and is
-        # precisely the inefficiency the seeding system exists to eliminate.
+        # Mate landed on the wrong side (deterministic seeding bug): record the
+        # event and raise with the exact contract signature to toggle.
         _telemetry.event(
             "mate.flip_miss", label=label, moved_mm=round(moved, 3), error=err
         )
@@ -963,28 +895,14 @@ def plane_distance_mate(
     distance: float,
     target_origin: list[float],
 ) -> Any:
-    """Place ``comp_plane`` at a SIGNED offset from the base datum, flip-free.
+    """Place ``comp_plane`` at a signed offset from ``base_plane``, flip-free.
 
-    The structural-placement workhorse: three orthogonal calls fully define a
-    grounded part against the reference part's principal planes. The reference
-    part (``base_name``) is the assembly's origin-fixed first component, so its
-    principal planes coincide with the assembly datum planes -- offsetting from
-    ``base_plane`` (an assembly datum) is geometrically the base part's plane.
-
-    ``distance`` is SIGNED and its sign alone selects the side (a positive offset
-    steps along ``+base_plane`` normal), so there is no mate flip and no
-    delete-and-re-add recovery. For a non-zero offset we build ONE assembly
-    reference plane at ``create_plane(base_plane, offset=distance)`` -- the signed
-    offset lands it on the correct side in a single shot -- and mate
-    ``comp_plane`` COINCIDENT to it. For ``distance == 0`` the datum itself is the
-    target, so ``comp_plane`` is mated coincident straight to ``base_plane@base_name``.
-
-    A coincident cannot put the part on the wrong distance-side the way a distance
-    mate's ambiguous side once did (the offset plane fixes the position;
-    ``alignment="closest"`` keeps the inserted orientation). ``target_origin``
-    still feeds the readback guard in :func:`coincident_mate`, now a pure
-    tripwire: a correct signed offset lands on-target in one solve, so the guard
-    confirms rather than recovers.
+    Grounds a part against the assembly's origin-fixed ``base_name`` principal
+    planes. For non-zero ``distance``, creates a hidden offset reference plane
+    along ``base_plane`` (sign alone picks the side) and mates ``comp_plane``
+    coincident to it; for ``distance == 0``, mates coincident directly to
+    ``base_plane@base_name``. ``target_origin`` feeds the readback guard in
+    :func:`coincident_mate`.
     """
     label = f"mate {comp_plane}@{comp_name} <-> {base_plane}@{base_name} d={distance:g}"
     if abs(distance) <= 1e-9:
@@ -1066,16 +984,12 @@ def parallel_mate(
     verify: tuple[str, list[float]] | None = None,
     witness_local: list[float] | None = None,
 ) -> Any:
-    """Parallel mate between two planes / faces; pins ONE rotational DOF.
+    """Parallel mate between two planes or faces; pins one rotational DOF.
 
-    The distance-free way to pin a leftover rotation (e.g. the immaterial spin of
-    a concentric-/collinear-mated solid of revolution) -- coincident would force
-    the planes flush (an unwanted translation), parallel only kills the spin.
-
-    ``witness_local`` (issue #154): a component-local point OFF the pinned
-    rotation's axis, for a ``verify`` component whose origin sits ON it -- the
-    two parallel solutions leave the origin fixed, so only an off-origin point
-    separates them. Expected world position derives from the pose ledger.
+    Pins spin on a concentric or collinear solid without forcing planes flush.
+    ``witness_local`` (issue #154) is a component-local point off the rotation
+    axis for a ``verify`` component whose origin lies on it; its expected world
+    position comes from the pose ledger.
     """
     witness = None
     if witness_local is not None:
@@ -1104,19 +1018,12 @@ def distance_driver(
     free_dof_key: str | None = None,
     flip: bool | None = None,
 ) -> Any:
-    """A distance mate used as a driving dimension pinning one slide DOF.
+    """Distance mate driving one slide DOF.
 
-    ``distance`` is SIGNED: its magnitude is the gap, and its SIGN selects the
-    mate side deterministically -- ``flip`` defaults to :func:`_seed_flip` (the
-    sign of ``distance`` XOR the reference's learned polarity), so the part lands
-    on-target in ONE solve with no delete-and-re-add flip recovery. Pass an
-    explicit ``flip`` to override the sign rule. (Callers that pass a bare
-    magnitude get ``flip=False``, the historic behaviour.)
-
-    ``free_dof_key`` marks this as a *freed operational DOF* (see the Kinematic
-    DOF manifest section): the mate is NOT authored -- the slide stays free --
-    and its resolved spec is RECORDED into the DOF manifest for the transient
-    verify:kinematics replays. ``None`` is a hard pin, authored as before.
+    ``distance`` is signed: its magnitude sets the gap and its sign selects the
+    side via :func:`_seed_flip` (override with an explicit ``flip``). Passing
+    ``free_dof_key`` skips authoring the mate so the slide stays free and
+    records the resolved spec into the DOF manifest for ``verify:kinematics``.
     """
     label = label or f"distance driver d={distance:g}"
     if flip is None:
@@ -1146,19 +1053,14 @@ def angle_driver(
     free_dof_key: str | None = None,
     witness_local: list[float] | None = None,
 ) -> Any:
-    """An angle mate used as a driving dimension pinning one rotational DOF.
+    """Angle mate driving one rotational DOF.
 
-    ``free_dof_key`` marks this as a *freed operational DOF*: the mate is NOT
-    authored (the rotation stays free) and its resolved spec is RECORDED into
-    the DOF manifest. See :func:`distance_driver` and the Kinematic DOF
-    manifest section.
-
-    ``witness_local`` (issue #154): an angle mate is satisfied at EITHER of two
-    leans, and for a ``verify`` component whose origin sits ON the rotation axis
-    the origin readback cannot tell them apart. Pass a component-local point off
-    the axis; its authored world position (pose ledger) becomes the branch
-    witness, checked when the driver is authored AND recorded into the DOF
-    manifest so the transient replay is guarded the same way.
+    Passing ``free_dof_key`` skips authoring the mate so the rotation stays free
+    and records the spec into the DOF manifest (see :func:`distance_driver`).
+    ``witness_local`` (issue #154) is a component-local point off the rotation
+    axis to separate the two angle-mate leans when the component origin lies on
+    the axis; its pose-ledger world position is checked at build and recorded
+    for transient replay.
     """
     label = label or f"angle driver a={angle:g}"
     witness = None
@@ -1189,24 +1091,14 @@ def spin_driver(
     verify: tuple[str, list[float]] | None = None,
     free_dof_key: str | None = None,
 ) -> Any:
-    """Pin a revolute's spin via a distance from an off-pivot bore to a plane.
+    """Pin a revolute's spin via the distance from an off-pivot bore to a plane.
 
-    ``free_dof_key`` forwards to the underlying :func:`distance_driver` so the
-    spin becomes a *freed operational DOF*: recorded into the DOF manifest, not
-    authored. The resolved plane + target distance ARE the recorded spec, so a
-    transient replay re-authors the same pin without re-deriving the
-    sensitivity choice.
-
-    A plane-plane *angle* mate is unreliable here: a mirrored part flips its
-    plane normals, so the true dihedral is ``180 - tilt`` and both flip
-    solutions miss. Instead lock the better-conditioned in-plane coordinate of
-    a bore that is offset from the rotation axis (``off_axis_ref``, a named
-    AXIS): a Z-parallel axis's distance to the Top plane is its ``y``, to the
-    Right plane its ``x``. Rotating by ``dφ`` moves the bore's ``x`` by
-    ``-Δy·dφ`` and its ``y`` by ``+Δx·dφ`` (Δ = bore − pivot), so pin ``y``
-    (Top) when the offset is mostly horizontal (``|Δx| ≥ |Δy|``), else ``x``
-    (Right) -- whichever has the larger rotation sensitivity. ``target_xy`` is
-    the bore's on-solution assembly position (see :func:`world_point`).
+    Avoids plane-plane angle mates, which fail when mirrored parts flip plane
+    normals. Locks whichever coordinate of ``off_axis_ref`` (a Z-parallel named
+    ``AXIS``) has higher rotation sensitivity: ``y`` to ``Top Plane`` when
+    ``|Δx| >= |Δy|`` (Δ = ``target_xy - pivot_xy``), else ``x`` to ``Right Plane``.
+    ``free_dof_key`` forwards to :func:`distance_driver` so the resolved plane
+    and target distance are recorded into the DOF manifest instead of authored.
     """
     dx = target_xy[0] - pivot_xy[0]
     dy = target_xy[1] - pivot_xy[1]
@@ -1219,10 +1111,8 @@ def spin_driver(
         adapter,
         off_axis_ref,
         named_ref(plane, "PLANE"),
-        target,  # SIGNED: distance_driver abs()es the mate value but needs the
-        # sign to seed the seat side (which side of the plane the off-axis bore
-        # is on). Passing abs() defeated the seeding -> every deferred rod_swing
-        # replay flipped (108.95 mm each) in the preflight (2026-07-05).
+        target,  # signed: distance_driver uses the sign to seed the seat side
+        # (passing abs() broke rod_swing replay seeding by 108.95 mm, 2026-07-05).
         label=label,
         verify=verify,
         free_dof_key=free_dof_key,
@@ -1352,22 +1242,13 @@ def place_component(
     component_reference: str = "",
     label: str = "",
 ) -> str:
-    """Insert a part at its exact final machine transform and assert it.
+    """Insert a part at its machine-frame transform and verify placement.
 
-    ``position``/``rotation``/``rows`` ARE the machine-frame pose -- the crank
-    at machine -X, the output side -Z (#151 re-authored the derivation
-    machine-handed; the M6.8 ``mirror_placement`` reflection layer is gone).
-
-    ``ground=True`` fixes the component (structure: shafts, mounts, bushings,
-    supports, frame, fasteners, cosmetic springs). ``ground=False`` leaves it
-    free for the caller's mates to constrain -- the moving parts whose DOF are
-    driven from the crank. ``configuration`` selects a part configuration (the
-    cone-gear tooth counts, the transgear-removable wheels). Either way the
-    part is inserted on-solution so mate flip-recovery has a clean reference
-    and the read-back assert holds.
-
-    Omitting a shared vendor configuration permits only native ``Default``;
-    a heterogeneous file's active member is never an implicit selection.
+    ``position``/``rotation``/``rows`` are in machine coordinates (crank at -X,
+    output side at -Z, #151). ``ground=True`` fixes structural parts;
+    ``ground=False`` leaves moving parts free for mates. ``configuration`` picks
+    a part configuration (omitting it on a shared vendor part permits only
+    native ``Default``). Parts are inserted on-solution so mate readback holds.
     """
     from solidworks_mcp.adapters.base import (
         ComponentRefParameters,
@@ -1376,9 +1257,7 @@ def place_component(
 
     label = label or part
     expected_configuration = _inserted_configuration(part, configuration)
-    # One span per part: insert + (fix) + placement assert for THIS component, so
-    # the full-build waterfall shows where each part's time went and a failed
-    # insert/mate is attributed to the part by name.
+    # One span per component covering insert, optional fix, and placement assert.
     with _telemetry.span(
         f"part {label}",
         part=part,
@@ -1448,14 +1327,11 @@ def place_component(
 def _placement_transform(
     rows: list[list[float]], position_mm: list[float]
 ) -> list[float]:
-    """The 16-double ``IMathTransform`` for a component at ``rows``/``position_mm``.
+    """Return the 16-double ``IMathTransform`` for ``rows`` and ``position_mm``.
 
-    Matches the ``Transform2.ArrayData`` layout SolidWorks reports (and that
-    :func:`component_transform` / :func:`assert_component_placed` already
-    validate): the 3x3 rotation row-major in [0:9], the translation (METRES) in
-    [9:12], the scale (1.0) at [12], the last three unused. Feeding
-    ``AddComponents3`` this exact layout makes the read-back assert hold by
-    construction -- the same matrix SW would have produced via per-part insert.
+    Matches SolidWorks ``Transform2.ArrayData`` layout: 3x3 rotation row-major
+    in [0:9], translation in metres in [9:12], scale 1.0 at [12], three trailing
+    zeros.
     """
     flat_rows = [c for row in rows for c in row]
     return [
@@ -1476,51 +1352,17 @@ def place_components_batch(
     *,
     label: str = "batch",
 ) -> list[str]:
-    """Insert many components in ONE ``AddComponents3`` call, then fix
-    the grounded ones (``Select2`` each, then ONE ``FixComponent``) -- the COM-call-
-    cheap path for repeated GROUNDED structure (cosmetic springs, shaft bushings)
-    that carries no mates.
+    """Insert multiple components in one ``AddComponents3`` call and fix grounded ones.
 
-    Each ``spec`` is a dict:
+    Fast COM path for repeated grounded parts (cosmetic springs, bushings); moving
+    parts use :func:`place_component`. Each ``spec`` dict takes ``part``,
+    ``position`` (mm), ``rows``, optional ``rotation``, ``ground`` (default True),
+    ``configuration``, ``component_reference``, and optional ``label``.
 
-      * ``part`` -- part stem (``<part>.SLDPRT`` under the part-output dir),
-      * ``position`` -- origin (mm) in the machine frame,
-      * ``rows`` -- rotation rows (images of the part X/Y/Z axes), machine frame,
-      * ``rotation`` -- Euler angles (optional; carried only for parity with
-        :func:`place_component`, the transform is built from ``rows``),
-      * ``ground`` -- fix the component (default ``True``),
-      * ``configuration`` -- explicit member, set and read back after insertion,
-      * ``component_reference`` -- stable shared role and local ordinal,
-      * ``label`` -- log label (optional).
-
-    An omitted shared vendor configuration is valid only when the native
-    component actually references ``Default``. Every explicit selection and
-    every shared Default is read back again after the batch rebuild.
-
-    Why this is safe to batch where :func:`place_component` is not: these parts
-    are GROUND (no mates) and inserted at an exact transform, so there is no mate
-    flip to recover and no insertion-pose coupling -- the placement IS the final
-    pose. The moving parts (rocker/rod/bar/lever) keep the per-part
-    :func:`place_component` path because their insertion pose seeds mate
-    flip-recovery (see ``_revolute`` / ``_pin_design_pose`` in the channel build).
-
-    A read-back assert runs per component (reading the returned ``IComponent2``'s
-    own ``Transform2``, with NO ``GetComponentByName`` round-trip): it matches each
-    component to its spec by ORIGIN (bijective, so it tolerates ``AddComponents3``
-    returning the array in a different order than ``Names`` rather than
-    false-failing on identical repeated parts -- the 19 bushings), then asserts
-    BOTH the translation and the rotation (``array[0:9]`` vs the spec's rows --
-    the same check the per-part ``assert_component_placed`` runs) so a
-    misoriented or mislanded part fails loud immediately. The SAME origin match
-    drives the per-spec ``ground`` flag and the returned ``Name2`` order, so a
-    reorder can never fix/return the wrong component. Returns the component
-    ``Name2`` list in ``specs`` order.
-
-    The ``AddComponents3`` arrays cross the pywin32 late-binding boundary
-    VARIANT-wrapped (the SAFEARRAY rule): ``VT_ARRAY|VT_BSTR``
-    names/coord-system-names, ``VT_ARRAY|VT_R8`` transforms. The grounded
-    components are then fixed via per-component ``Select2`` + one ``FixComponent``
-    (see the selection block below for why not ``MultiSelect2``/``Select4``).
+    Matches returned components to specs bijectively by origin (tolerating
+    reordering), verifies translation, rotation, and configuration/reference
+    after rebuild, fixes grounded parts via ``Select2`` + one ``FixComponent``,
+    and returns ``Name2`` in ``specs`` order.
     """
     import pythoncom
     from win32com.client import VARIANT
@@ -1577,24 +1419,12 @@ def place_components_batch(
             )
         _telemetry.debug(f"{label}: AddComponents3 inserted {len(comps)} components")
 
-        # Match each returned component to its spec by ORIGIN (bijective, 0.5 mm
-        # tol), then derive the ground flag + name + rotation assert from the
-        # MATCHED spec. AddComponents3 may return the array in a different order
-        # than Names, so zip(comps, specs) is unsafe: a reorder would fix the wrong
-        # component (leaving the intended grounded one floating) and scramble
-        # out_names. One Transform2 read/comp feeds the match AND the placement
-        # assert (translation in [9:12] + rotation in [0:9], same check the per-part
-        # assert_component_placed runs -- a bad AddComponents3 rotation/mirror
-        # packing lands the origin right but the orientation wrong, e.g. spring
-        # eye/threading pose). The pose is set at insert, so reading it before the
-        # fix is correct (FixComponent only pins the current pose).
-        #
-        # NB: deliberately NO per-component _flag(comp, "IComponent2"). Flagging the
-        # whole interface is 165 _FlagAsMethod GetIDsOfNames round-trips PER
-        # component (~0.45 s each -> ~26 s for the 58-part bank) and we need none of
-        # it: Name2/Transform2/ArrayData are property reads and Select2 is a method
-        # called WITH args (late binding dispatches it as a method unambiguously, no
-        # flag). Verified placing + selecting N/N with zero flagging.
+        # Match each returned component to its spec bijectively by origin (0.5 mm
+        # tol) because AddComponents3 may reorder its return array. One Transform2
+        # read covers both matching and rotation verification before FixComponent.
+        # Skip per-component _flag(comp, "IComponent2") (~165 GetIDsOfNames calls
+        # each, ~26 s across 58 parts): Name2/Transform2/ArrayData are properties
+        # and Select2 takes args, so late binding dispatches them directly.
         with _telemetry.span("batch.readback", count=len(comps)):
             used = [False] * len(specs)
             for comp in comps:
@@ -1654,7 +1484,7 @@ def place_components_batch(
                 out_names[best_i] = str(_read_member(comp, "Name2"))
                 # Same save-time pose guarantee as the per-part path: batched
                 # components (grounded or not) enter the ledger too (Codex,
-                # 2026-07-05 -- the channel build batches ground=False banks).
+                # 2026-07-05; the channel build batches ground=False banks).
                 _POSE_LEDGER[out_names[best_i]] = (
                     list(finals[best_i]),
                     list(expected_rows[best_i]),
@@ -1721,15 +1551,10 @@ def place_components_batch(
             if ground
         ]
 
-        # Append every grounded component to the selection (IComponent2::Select2,
-        # one cheap call per component -- no mate solve), then fix the WHOLE
-        # selection in ONE FixComponent -> ONE solve, vs. one solve per part.
-        # Select2 is called on each raw dispatch directly. The alternatives fail
-        # under the adapter's forced late binding: MultiSelect2 silently selects 0
-        # (a SAFEARRAY of late-bound dispatch wrappers does not marshal -- raw
-        # _oleobj_ pointers raise "Type mismatch" too), and Select4 raises "Type
-        # mismatch" on its ISelectData arg. Select2(Append, Mark) takes only
-        # bool/int -- nothing to marshal -- so it is the late-binding-safe path.
+        # Select all grounded components via raw IComponent2::Select2(Append, Mark)
+        # and pin them in one FixComponent solve. Under late binding, MultiSelect2
+        # silently selects 0 (SAFEARRAY of dispatch wrappers fails to marshal) and
+        # Select4 raises "Type mismatch" on ISelectData.
         if grounded_comps:
             with _telemetry.span("batch.fix", grounded=len(grounded_comps)):
                 adapter._attempt(lambda: model_doc.ClearSelection2(True), default=None)
@@ -1774,17 +1599,14 @@ def assert_components_fully_defined(adapter: Any, *, resolve: bool = True) -> No
     ``IComponent2::GetConstrainedStatus`` returns swConstrainedStatus_e
     (2 = under, 3 = fully, 4 = over constrained). Component-pattern
     instances (chain pattern beads) report under-constrained even though
-    the owning feature drives their transforms -- ``IsPatternInstance``
-    exempts them; their actual positions are gate-asserted by the pattern
+    the owning feature drives their transforms; ``IsPatternInstance``
+    exempts them, and their actual positions are gate-asserted by the pattern
     creator. ``GetComponents`` hands back transient dispatches, so each is
     wrapped as ``IComponent2`` before its zero-argument methods are invoked.
     """
     asm = adapter.currentModel
-    # Inserting/fixing a component marks the mate solver dirty: until the
-    # assembly is rebuilt, GetConstrainedStatus returns a STALE swNoSolution
-    # (5) for every mated part even though the mates are consistent and the
-    # parts have not moved (probed live -- a ForceRebuild3 restores the true
-    # status). Re-solve before reading any constrained status.
+    # Inserting/fixing dirties the solver so GetConstrainedStatus can report a
+    # stale swNoSolution (5) until ForceRebuild3 runs.
     problems = []
     with _telemetry.span("gate.dof") as gsp:
         asm_h = _early_bound(
@@ -1792,23 +1614,17 @@ def assert_components_fully_defined(adapter: Any, *, resolve: bool = True) -> No
         )  # IAssemblyDoc for GetComponents; keep `asm` for ForceRebuild3
 
         def _collect() -> list[tuple[str, Any]] | None:
-            # None = enumeration FAILED, never "an empty assembly": a failed
-            # read must not certify zero free DOF.
+            # None means enumeration failed, not an empty assembly; never certify 0 DOF.
             with _telemetry.span("dof.collect_components"):
                 found = adapter._attempt(lambda: asm_h.GetComponents(True), default=None)
             return None if found is None else by_name(found)
 
         components = _collect()
-        # Only GetConstrainedStatus goes stale before a solve; IsFixed and
-        # IsPatternInstance are component properties the solver never writes.
-        # When every top-level component is fixed or a pattern instance (the
-        # top assembly: nine fixed components), no status is read, so the deep
-        # re-solve cannot change the verdict and is skipped -- it measured 133 s
-        # median there, and the component collect after it another 24 s. A
-        # failed or empty enumeration proves nothing, so it re-solves and
-        # re-collects exactly as before the skip existed.
-        # ``resolve=False`` means soundness already performed its single shared
-        # ``verify.rebuild``; do not emit a misleading rebuild span then.
+        # IsFixed and IsPatternInstance do not go stale before a solve, so skip
+        # the deep ForceRebuild3 when every top-level component is already fixed
+        # or patterned (saves ~133 s rebuild + 24 s collect on the top assembly).
+        # Empty or failed enumerations still rebuild. With ``resolve=False``,
+        # soundness already ran its shared ``verify.rebuild``.
         rebuilt = False
         if resolve and (
             not components
@@ -1825,13 +1641,9 @@ def assert_components_fully_defined(adapter: Any, *, resolve: bool = True) -> No
         gsp.set_attribute("rebuild_skipped", resolve and not rebuilt)
         gsp.set_attribute("components", len(components))
         log(f"checking {len(components)} components for free DOF ...")
-        # NO span per component. A span per component floods the trace with one
-        # near-instant (~50 ms) "OK" leaf span EACH -- 144 of them for `channel`,
-        # 335 across a soundness pass -- drowning the few spans that carry signal.
-        # The per-component status stays a debug log line (live console detail);
-        # the gate.dof span carries the aggregate verdict (fixed / pattern /
-        # offending counts), and any offender is named in the raised error, which
-        # this gate's span records. Same de-noising as health.whats_wrong below.
+        # Keep per-component status in debug logs instead of opening a leaf span
+        # per component (144 for channel, 335 across soundness). The gate.dof span
+        # carries aggregate counts and any offender appears in the raised error.
         fixed = pattern = 0
         for comp_name, component in components:
             # Bound as IComponent2 by by_name, so both zero-arg methods invoke
@@ -1865,28 +1677,13 @@ def assert_components_fully_defined(adapter: Any, *, resolve: bool = True) -> No
         raise RuntimeError("components not fully defined: " + ", ".join(problems))
 
 
-# ---------------------------------------------------------------------------
-# Kinematic DOF manifest -- freed operational DOF, recorded not authored
-# ---------------------------------------------------------------------------
-# The build leaves every OPERATIONAL degree of freedom (crank spin, rocker
-# swing, carriage travel, ...) genuinely FREE: no driver mate is authored for
-# it, because each part is inserted on its exact Python-solved transform and
-# the real contact mates hold it there -- the saved pose is deterministic
-# without full definition. What the build DOES record is a manifest entry per
-# freed DOF (``free_dof_key`` on the ``*_driver`` helpers): the driving entity
-# refs, rest value and resolved mate side, persisted as a ``.<stem>.dof.json``
-# sidecar. That manifest is the machine-readable answer to "which entity
-# drives this DOF at what rest value" -- ``verify:kinematics`` replays entries
-# TRANSIENTLY (``_assembly_postbuild.author_dof_drives``) to sweep the
-# mechanism (the pen Fourier sweep, the magnifier chain proof), always
-# discarding the model unsaved.
-#
-# (History: this used to be the two-sided "park driver" machinery -- deferred
-# PARK_* mates, a `locked` build mode authoring them engaged, and a release
-# 0-DOF closure proof. Killed 2026-07-09: placement already makes the build
-# deterministic, the closure re-proved what insertion fixed, and the replay
-# path was a recurring bug source. Soundness now proves the free-DOF SET
-# exactly instead -- see ``assert_free_dof_necessity``.)
+# Kinematic DOF manifest: builds leave operational DOF (crank spin, rocker
+# swing, carriage travel) free instead of authoring driver mates, relying on
+# exact placement plus contact mates for a deterministic rest pose. Each freed
+# ``*_driver`` records its entity refs, rest value, and flip side into a
+# ``.<stem>.dof.json`` sidecar that ``verify:kinematics`` replays transiently
+# (``_assembly_postbuild.author_dof_drives``) without saving. Soundness checks
+# the free-DOF set via ``assert_free_dof_necessity``.
 _DOF_SPECS: list[dict[str, Any]] = []
 
 
@@ -1911,22 +1708,14 @@ def _record_dof_spec(
     flip: bool = False,
     **params: Any,
 ) -> None:
-    """Record one freed operational DOF as a machine-independent drive spec
-    (entity refs by name + geometry-derived scalars + the resolved mate SIDE),
-    for transient replay by the verify:kinematics sweeps.
+    """Record one freed operational DOF drive spec for ``verify:kinematics`` replay.
 
-    ``flip`` is the sign-derived seat side the driver helper already resolved
-    (:func:`_seed_flip` for distance/spin drivers; ``False`` for angle drivers).
-    Recording it lets :func:`_assembly_postbuild.author_dof_drives` re-author on
-    the SAME side in one solve (#185's flip-free seeding, extended to the replay
-    path -- the wire-swing replay hit a hard error-47 far-side add before this,
-    2026-07-05).
-
-    ``witness`` (issue #154) is the resolved off-origin branch witness
-    ``(local_mm, expected_world_mm)`` -- persisted so the transient replay of a
-    flip-ambiguous angle driver is guarded exactly like the build would be (the
-    replay runs in a fresh process with no pose ledger, so the expected world
-    position must ride the spec)."""
+    Stores entity refs by name, geometry scalars, and the resolved ``flip`` side
+    (:func:`_seed_flip` for distance/spin; ``False`` for angle) so transient
+    replay lands on the same side in one solve (#185; fixed wire-swing error 47
+    on 2026-07-05). Persists ``witness`` ``(local_mm, expected_world_mm)`` (#154)
+    so fresh-process angle replays are branch-guarded without a pose ledger.
+    """
     _DOF_SPECS.append(
         {
             "key": key,
@@ -1963,13 +1752,12 @@ def _driver_or_record(
     flip: bool = False,
     **params: Any,
 ) -> Any:
-    """Author a driver mate, OR (a ``free_dof_key``) record it into the DOF
-    manifest and skip -- the DOF stays free in the saved model.
+    """Author a driver mate, or record it into the DOF manifest when ``free_dof_key``
+    is set so the DOF stays free in the saved model.
 
-    Returns the mate result dict when authored; a ``{"free_dof": key}`` sentinel
-    when recorded. ``flip`` seeds the authored mate's side (see :func:`_mate`)
-    AND is recorded in the spec, so a transient replay re-authors on the same
-    resolved side (flip-free, like the build)."""
+    Returns the mate result dict when authored, or a ``{"free_dof": key}``
+    sentinel when recorded. ``flip`` seeds the authored mate side (see
+    :func:`_mate`) and is saved in the spec for flip-free transient replay."""
     if free_dof_key is not None:
         _record_dof_spec(
             free_dof_key,
@@ -2055,12 +1843,9 @@ def assert_manifest_dof_state(
 
 
 def _under_constrained_components(adapter: Any, *, resolve: bool = True) -> list[str]:
-    """Re-solve and return the non-fixed, non-pattern top-level components that read
-    UNDER-constrained (status 2) -- i.e. carry a real free DOF. Mirrors the status
-    read in :func:`assert_components_fully_defined` but collects the free ones.
-
-    ``resolve=False`` skips the rebuild when the caller already re-solved (the
-    soundness suite's single shared rebuild)."""
+    """Return non-fixed, non-pattern top-level components that read under-constrained
+    (status 2). Mirrors :func:`assert_components_fully_defined`; ``resolve=False``
+    skips the rebuild when the caller already solved (soundness shared rebuild)."""
     asm = adapter.currentModel
     if resolve:
         adapter._attempt(lambda: asm.ForceRebuild3(False), default=None)
@@ -2093,40 +1878,17 @@ def assert_free_dof_necessity(
     required_instances: tuple[str, ...] = (),
     allowed_stems: tuple[str, ...] = (),
 ) -> None:
-    """Build/soundness DOF gate for a model with freed operational DOF.
+    """Verify the free-DOF set for an assembly with freed operational DOF.
 
-    The freed DOF have no driver mates in the saved model (see the Kinematic
-    DOF manifest section), so the gate reads the component constrained-status
-    walk and proves the free SET from both directions:
-
-    * NECESSITY: at least ``expected_count`` top-level components read
-      under-constrained, i.e. the operational DOF genuinely ARE free (a mate
-      did not silently freeze one).
-
-    The aggregate count alone cannot tell WHICH DOF is free -- the crank spin
-    alone under-constrains several crank-chain components, so a count check
-    passes even with a second freed DOF accidentally pinned (codex review
-    2026-07-04). ``required_stems`` therefore names one component family per
-    freed DOF (instance suffixes stripped) that MUST read under-constrained.
-
-    ``required_instances`` names EXACT component instances (no stem-collapse) that
-    must read under-constrained -- use it when several instances share a stem and
-    only a SPECIFIC one carries the freed DOF (e.g. paper-drive has three
-    ``transgear-removable`` instances -- T12 crank, T24 knob, T18 spare -- but only
-    the T12 crank spin is the operational DOF; a stem check would pass if the T24
-    were free and the T12 pinned, codex #189). Pass the runtime instance name.
-
-    * EXACT SET (``allowed_stems``): every under-constrained component's stem
-      must be in ``allowed_stems`` -- the exhaustive list of families expected
-      to move (the freed DOF's own parts PLUS everything coupled to them).
-      This is the sufficiency direction the retired release park-closure used
-      to prove by authoring drivers to 0 DOF: an UNINTENDED freedom (a
-      forgotten mate on a structural part) now fails here, in every soundness
-      pass, instead of only at release. Omit it to skip the exact-set check
-      (necessity only).
-
-    ``expected_count == 0`` reduces to :func:`assert_components_fully_defined`.
-    ``resolve=False`` skips the rebuild (soundness re-solved once after open)."""
+    Checks necessity (at least ``expected_count`` components read
+    under-constrained) plus specific targets because one crank DOF can free
+    multiple linked parts (codex 2026-07-04): ``required_stems`` requires each
+    listed family to be free, and ``required_instances`` requires exact instance
+    names when siblings share a stem (e.g. paper-drive T12 crank vs T24/T18,
+    codex #189). When ``allowed_stems`` is given, also rejects any stray
+    under-constrained family outside that set. ``expected_count == 0`` delegates
+    to :func:`assert_components_fully_defined`; ``resolve=False`` skips rebuild.
+    """
     if expected_count == 0:
         assert_components_fully_defined(adapter, resolve=resolve)
         return
@@ -2235,29 +1997,15 @@ def check_no_interference(
 ) -> None:
     """Run interference detection on the active assembly; raise on any hit.
 
-    Raw-COM stopgap until the MCP adapter implements ``check_interference``
-    (``IAssemblyDoc::InterferenceDetectionManager``; the tool-layer call
-    currently returns a simulated result without adapter support).
-    Coincident/tangent contact is not treated as interference.
+    Uses raw ``IAssemblyDoc::InterferenceDetectionManager`` because the adapter
+    has no native implementation. Coincident and tangent contacts are ignored.
 
-    ``allowed_pairs`` maps an exact two-component name set to the largest
-    intentional overlap volume permitted in mm^3.  This is for modeled
-    interference fits whose nominal CAD solids genuinely overlap: both the
-    pair identity and the measured volume must match, so a neighbouring clash
-    or an unexpectedly deep overlap remains a hard fault.  The volume is the
-    pair's TOTAL over every interference body SolidWorks reports for it: a
-    thread annulus comes back as a dozen slivers, each far under a limit the
-    sum can exceed (#853).
-
-    Chain-internal contact (a pair of roller-chain links touching each other)
-    is allowed and reported separately, not raised: a chain is an articulating
-    connected mechanism whose links are in contact at every joint, so on the
-    tight wraps the rigid links unavoidably touch their neighbours (the same
-    way the gate already tolerates face-flush and tangent contacts). Link contact
-    with a selected, physically mounted removable is intended chain mesh; any
-    other link/non-link overlap, including a same-configuration spare, is a fault.
-    Only an assembly that passes ``chain_mounts`` (``_chain_mounts.mounted_wheels()``)
-    can have chain mesh at all.
+    ``allowed_pairs`` maps a two-component name set to its max intentional fit
+    overlap in mm^3, summed across all reported interference bodies for that
+    pair (e.g. thread annulus slivers, #853). Link-to-link roller-chain contact
+    is tolerated; link-to-sprocket mesh is allowed only against mounted wheels
+    supplied in ``chain_mounts`` (``_chain_mounts.mounted_wheels()``), never
+    against a spare.
     """
     asm = _early_bound(adapter.currentModel, "IAssemblyDoc")
     selector_names = bind_component_selectors(
@@ -2433,19 +2181,13 @@ def assert_model_healthy(
     deep: bool = True,
     rebuilt: Any = _REBUILD_UNSET,
 ) -> None:
-    """Force-rebuild and raise on any ERROR-state feature/mate -- fail fast.
+    """Force-rebuild and raise on any error-state feature or mate.
 
-    The motion build mutates the assembly (float, flexible, suppress, cross-sub
-    mates, motor); a single failed step leaves a component with a red rebuild
-    error (the drive-train red-X) that otherwise survives silently into the
-    study and only surfaces as garbage motion. This names the culprit the
-    instant it appears.
-
-    A non-warning What's Wrong entry, or ``ForceRebuild3`` returning False, is a
-    hard fault and raises. Warnings (under-defined flexible subs, etc.) are
-    logged, not raised. With ``deep`` each top-level component's own document is
-    also checked -- a flexible subassembly's internal mate error does NOT appear
-    in the parent's What's Wrong, only in the sub document's.
+    A non-warning What's Wrong entry or ``ForceRebuild3`` returning ``False``
+    raises immediately (warnings are logged only). With ``deep=True``, each
+    top-level component's document is also checked because a flexible
+    subassembly's internal mate errors do not appear in the parent's What's
+    Wrong.
     """
     raw_model = model or adapter.currentModel
     model_doc = _early_bound(raw_model, "IModelDoc2")
@@ -2489,11 +2231,8 @@ def assert_model_healthy(
 
         errors: list[str] = []
         warnings: list[str] = []
-        # ONE span around the WHOLE What's Wrong sweep, not one per target. A span
-        # per target floods the trace with up to N (144 for `channel`, 343 across a
-        # soundness pass) near-instant "OK" leaf spans printed back-to-back -- the
-        # "multiple whats_wrong calls in sequence" noise. The target count is an
-        # attribute; any real error/warning is surfaced in the log + raised error.
+        # Wrap the whole What's Wrong sweep in one span instead of one per
+        # target (up to 144 for channel, 343 across soundness).
         with _telemetry.span("health.whats_wrong", targets=len(targets)) as wsp:
             for tlabel, doc in targets:
                 for name, code, warn in whats_wrong(adapter, doc):
@@ -2524,8 +2263,8 @@ def body_faults(adapter: Any, model: Any) -> list[tuple[str, int]]:
 
     ``IBody2.Check3`` -> ``IFaultEntity`` flags degenerate geometry (touching
     edge vertices, sub-tolerance faces/edges, poorly defined curves) that a
-    rebuild can leave behind after a boolean on a near-singular feature -- the
-    on-axis-revolve / 0.00 mm^3 sliver failure class. Catches part-level
+    rebuild can leave behind after a boolean on a near-singular feature (the
+    on-axis-revolve / 0.00 mm^3 sliver failure class). Catches part-level
     corruption that What's Wrong (feature/mate state) does not. Empty = clean.
     """
     model = _early_bound(model, "IPartDoc")  # IPartDoc for GetBodies2 (same dispatch)
@@ -2550,18 +2289,13 @@ def body_faults(adapter: Any, model: Any) -> list[tuple[str, int]]:
 
 
 def remap_front_to_machine_front(adapter: Any) -> None:
-    """Redefine the active document's standard views so SolidWorks ``Front``
-    shows the MACHINE front (the paper/output side at -Z).
+    """Redefine standard views so SolidWorks ``Front`` shows the machine front (-Z).
 
-    The machine is authored in machine coordinates with the output side at -Z
-    (see build_harmonic_analyzer_assembly), so SolidWorks' native Front view --
-    which looks toward -Z from the +Z side -- renders the BACK. The machine front
-    is exactly what SolidWorks currently calls the Back view (camera on the -Z
-    side, crank at the viewer's right). ``IModelDocExtension.UpdateStandardViews``
-    re-bases the whole orthographic set so that orientation becomes Front; NO
-    geometry moves, so the comparison-render euler azimuth convention (az 0 = +Z)
-    is untouched -- only the named standard views and the interactive open-on-Front
-    change. Leaves Front active so the saved document opens on the machine front.
+    The machine's output side sits at -Z (see ``build_harmonic_analyzer_assembly``),
+    so SolidWorks' native Front view shows the back. Calls
+    ``IModelDocExtension.UpdateStandardViews`` from Back so Front faces -Z with
+    the crank on the right; no geometry moves and comparison-render azimuth
+    (az 0 = +Z) is unchanged. Leaves Front active.
     """
     SW_FRONT, SW_BACK = 1, 2  # swStandardViews_e
     model = _early_bound(adapter.currentModel, "IModelDoc2")
@@ -2579,15 +2313,9 @@ def _export_assembly_images(
 ) -> dict[str, str]:
     """Export PNG views to ``cad/out/png/<asm>`` (gitignored build output).
 
-    Factored out of :func:`save_assembly_and_images` so the refresh primitive
-    (:func:`refresh_assembly`) shares the exact same export tail. Returns
-    ``{<view>: path}``; the caller adds the assembly path.
-
-    Does NOT touch the committed ``cad/docs/images`` README renders -- those are
-    refreshed from a pinned release via ``python cad/scripts/trim_renders.py
-    --release-root cad/out/release/harmonic-analyzer-vNN`` or installed by the
-    publisher only after publication. A model build never dirties tracked images
-    (which would otherwise block ``doit release``'s clean-tree preflight).
+    Shared by :func:`save_assembly_and_images` and :func:`refresh_assembly`.
+    Returns ``{<view>: path}``. Does not touch tracked ``cad/docs/images``
+    renders, which are updated from a release via ``trim_renders.py``.
     """
     png_dir = OUT_PNG / asm_name
     png_dir.mkdir(parents=True, exist_ok=True)
@@ -2605,7 +2333,7 @@ def _export_assembly_images(
                 # painted viewport even after ShowNamedView2/ZoomToFit. SaveBMP
                 # then captures large black tiles; reopening the saved copy
                 # fixes it only because activation forces a repaint. Stage and
-                # redraw the view here, then ask the adapter to capture CURRENT
+                # redraw the view here, then ask the adapter to capture "current"
                 # so it does not change orientation again after the repaint.
                 view_constants = {
                     "front": 1,
@@ -2646,30 +2374,17 @@ def _export_assembly_images(
 def sync_simplified_configuration(
     adapter: Any, asm_name: str, *, verify: bool = True
 ) -> int:
-    """Ensure ``Default Simplified`` (derived from ``Default``) points every
+    """Ensure ``Default Simplified`` (derived from ``Default``) points each
     top-level component at its ``<referenced> Simplified`` configuration.
 
-    Every assembly-drawing view at 1:2 or smaller that inks edges references
-    it, so modeled gear teeth and screw threads do not print black
-    (``_simplified_names``). The rule is the
-    uniform ``<parent> Simplified`` name, so a subassembly's own ``Default
-    Simplified`` is picked up the same way as a part's ``T24 Simplified``; a
-    component whose model has no such configuration keeps its parent one.
-    Default itself is untouched (proven: every component and mate unchanged).
+    Drawing views at 1:2 or smaller reference this configuration so modeled
+    teeth and threads do not print solid black (``_simplified_names``);
+    components without a simplified configuration keep their parent one.
 
-    Returns how many things changed (configuration created, components
-    re-pointed, identity comment rewritten), so an in-place refresh knows it
-    must re-save. The comment fingerprints every component's referenced
-    configuration and THAT configuration's comment (a part's suppressed
-    features, a subassembly's own fingerprint), so a child whose simplified
-    geometry changed while Default did not still forces the save -- the
-    geometry digest reads Default only. With ``verify`` the simplified
-    configuration is force-rebuilt and must read What's Wrong clean; a caller
-    that rebuilds every configuration next passes False. The rest
-    configuration is re-activated before returning, not rebuilt: both callers
-    run ``final_rebuild_before_save`` next (ForceRebuild3, NeedsRebuild2 must
-    read 0), and ``reconcile_saved_rebuild_state`` rebuilds and persists every
-    configuration of the saved file.
+    Returns the count of changes (config created, components re-pointed, or
+    fingerprint comment updated) so refreshes know when to re-save. The comment
+    hashes each referenced configuration and its comment. When ``verify=True``,
+    force-rebuilds and checks What's Wrong, then re-activates ``Default``.
     """
     model = _early_bound(adapter.currentModel, "IModelDoc2")
     names = [str(name) for name in (model.GetConfigurationNames() or ())]
@@ -2761,8 +2476,8 @@ def author_in_drawing_configurations(
 
     An exploded view belongs to one configuration, and a drawing view shows
     the explode of the configuration it references (``IView.ShowExploded``),
-    so the small exploded drawing views -- which reference ``Default
-    Simplified`` -- need the same steps authored there. The simplified
+    so the small exploded drawing views (which reference ``Default
+    Simplified``) need the same steps authored there. The simplified
     configuration is created first, before anything configuration-owned
     exists to be copied into it; ``author`` receives the active
     configuration's name. ``Default`` is active again on return.
@@ -2858,12 +2573,12 @@ def save_assembly_and_images(
         _run_solved_gates(adapter, asm_name, solved_gates)
     # Fail fast: never save a broken assembly. Catches mate errors (e.g. a gear
     # mate whose entity went suppressed = the silent drive-train corruption) that
-    # the DOF and interference gates miss -- a fixed/grounded component passes
-    # the DOF gate even with broken mates. deep=True also inspects each
+    # the DOF and interference gates miss, because a fixed/grounded component
+    # passes the DOF gate even with broken mates. deep=True also inspects each
     # subassembly's own document, where a sub's internal mate errors live.
     assert_model_healthy(adapter, label=asm_name, deep=True, rebuilt=True)
-    # ... and never save a solver-drifted one: every placed component must
-    # still sit at its authored pose after the FINAL solve (see _POSE_LEDGER).
+    # Verify every placed component still sits at its authored pose after the
+    # final solve (see _POSE_LEDGER).
     assert_pose_ledger(adapter)
     # Every driver is authored by now: prove the contract's flip seeds against
     # the signatures this build actually queried.
@@ -2874,14 +2589,13 @@ def save_assembly_and_images(
     OUT_SLDASM.mkdir(parents=True, exist_ok=True)
     asm_path = (OUT_SLDASM / f"{asm_name}.SLDASM").resolve()
     sidecar = _massprops_sidecar(asm_name)
-    # A full build replaces the assembly bytes. Strictly retire proof for the
-    # previous bytes before replacement; an unlink failure aborts the save.
+    # Retire mass-properties proof before replacing the assembly bytes; an
+    # unlink failure aborts the save.
     _invalidate_massprops_proof(sidecar)
     if dof_manifest:
         dof_manifest_path(asm_name).unlink(missing_ok=True)
-    # Save on isometric so the .SLDASM opens isometric; runs AFTER any
-    # remap_front_to_machine_front (which re-bases the standard views) so the
-    # re-based Front/Back/etc. used by the gallery stay correct.
+    # Save on isometric so the .SLDASM opens isometric; runs after
+    # remap_front_to_machine_front so re-based standard views stay intact.
     set_isometric_view(adapter)
     # View setup dirties the document so the camera persists, but does not dirty
     # the solve state. Avoid repeating the 7-32 s deep rebuild unless SolidWorks
@@ -2897,11 +2611,10 @@ def save_assembly_and_images(
         artefacts.update(_export_assembly_images(adapter, asm_name, views))
     finally:
         _discard_copy_source(adapter)
-    # Reopen the just-saved artifact and reconcile its persisted rebuild mark
-    # (issue #267): the ForceRebuild3(False) above dirtied every referenced child
-    # part IN MEMORY, so the copy-save recorded a rebuild stamp absent from the
-    # on-disk parts and a fresh open would report NeedsRebuild2 != 0. Runs after
-    # the copy source is discarded so the reopen loads clean children from disk.
+    # Reopen and reconcile the persisted rebuild mark (issue #267):
+    # ForceRebuild3(False) dirtied referenced child parts in memory, so the
+    # copy-save recorded rebuild stamps absent on disk. Runs after discarding
+    # the copy source so the reopen loads clean children from disk.
     reconcile_saved_rebuild_state(adapter, asm_name, asm_path)
     if asm_name in ("ch-channel", "sm-summing"):
         if native_contact_check is None:
@@ -2924,16 +2637,12 @@ def _run_solved_gates(
     *,
     trigger: str = "final_rebuild",
 ) -> None:
-    """Run builder gates on the model a deep rebuild just solved.
+    """Run builder gates on the collapsed model a deep rebuild just solved.
 
-    They must certify the state that is SAVED: the collapsed working model (an
-    exploded presentation moves components off their operational poses), and a
-    solve state no later rebuild replaces. A gate that dirties the solve state
-    would otherwise hand ``rebuild_if_needed_before_save`` a deep rebuild AFTER
-    certification, so a dirty model is re-solved and every gate re-run on the
-    result; still dirty after that, the save is refused. ``trigger`` names the
-    rebuild being certified (save runs the gates again after its chokepoint
-    rebuild, when a later health/view step dirtied the model).
+    Verifies the model is not exploded, runs ``gates(adapter)``, and confirms
+    ``NeedsRebuild2 == 0`` afterward. If a gate dirtied solve state, re-solves
+    and re-runs ``gates`` once; if still dirty, refuses the save. ``trigger``
+    tags the telemetry span.
     """
     model = adapter.currentModel
     with _telemetry.span("assembly.solved_gates", asm=label, trigger=trigger) as sp:
@@ -3011,17 +2720,12 @@ def _mark_assembly_display_data(adapter: Any, model: Any, asm_name: str) -> None
 def _save_new_assembly_as_copy(adapter: Any, asm_path: Any) -> None:
     """Save a freshly built assembly without rewriting referenced artifacts.
 
-    Creating a native component pattern marks its seed component document dirty.
-    A plain ``SaveAs3(..., options=0)`` then raises the blocking "Component
-    documents must be saved" dialog. Save the new assembly as a copy with
-    Silent (1) | Copy (2) | AvoidRebuildOnSave (8): Copy writes the assembly
-    while leaving the dirty seed documents alone, and the assembly task never
-    rewrites artifacts owned by part or child-assembly tasks. The full-build path
-    always owns a new, unsaved assembly document; refreshes use
-    :func:`save_assembly_in_place` instead.
-
-    ``SaveAs3``'s integer return is unreliable across late-bound COM, so success
-    is gated on this call producing a new, non-empty target file.
+    Native component patterns mark their seed documents dirty, causing a plain
+    ``SaveAs3(..., options=0)`` to show a blocking save dialog. Saves as a copy
+    with Silent (1) | Copy (2) | AvoidRebuildOnSave (8) so dirty seeds stay
+    untouched (refreshes use :func:`save_assembly_in_place`). Because
+    ``SaveAs3``'s return code is unreliable over late-bound COM, verifies that
+    a non-empty target file was written.
     """
     _ensure_assembly_identity(adapter, asm_path.stem)
     # The PART cell prints the bare slug; the frozen 000 Number marks an assembly.
@@ -3063,22 +2767,18 @@ def _discard_copy_source(adapter: Any) -> None:
 
 
 def _massprops_sidecar(asm_name: str):
-    """Sidecar holding the last-saved resolved-geometry fingerprint of an assembly.
+    """Return the sidecar path holding an assembly's resolved-geometry fingerprint.
 
-    A parent assembly's doit dependency on a child is the child ``.SLDASM``'s md5,
-    and SolidWorks rewrites a ``.SLDASM`` with fresh save metadata (new bytes -> new
-    md5) on EVERY in-place save. So an unconditional re-save of an *unchanged*
-    assembly bumps its md5 and spuriously invalidates the parent, which then
-    re-saves and invalidates ITS parent -- a no-op "reconciliation" refresh that
-    cascades up the whole tree one level per ``doit`` run (the post-release
-    not-a-no-op). Gating the re-save on a real change to THIS fingerprint keeps a
-    no-op refresh byte-stable, so the build reaches a true fixpoint. Lives under the
-    gitignored ``cad/out/sldasm`` next to the recipe sidecar."""
+    SolidWorks updates save metadata (and therefore md5) on every in-place save,
+    which would cascade no-op refreshes up parent assemblies in doit. Gating
+    re-saves on this fingerprint keeps unchanged assemblies byte-stable. Stored
+    under gitignored ``cad/out/sldasm``.
+    """
     return OUT_SLDASM / f".{asm_name}.massprops.sha"
 
 
 def _invalidate_massprops_proof(sidecar: Any) -> None:
-    """Strictly revoke persisted-save proof before replacing or certifying it."""
+    """Revoke persisted mass-properties proof before replacing or certifying it."""
     sidecar.unlink(missing_ok=True)
 
 
@@ -3155,37 +2855,18 @@ def _save_native_assembly(
 def reconcile_saved_rebuild_state(
     adapter: Any, asm_name: str, asm_path: Any
 ) -> None:
-    """Prove saved rebuild state and part display flags without writing children.
+    """Reconcile saved rebuild state and display flags without writing children.
 
-    Clean, complete artifacts remain byte-identical. Display data is requested
-    before native serialization; supported zero flags fail the saved-data gate.
+    ``ForceRebuild3(False)`` dirties referenced child parts in memory, causing
+    a copy or in-place save to write rebuild stamps absent from disk so a fresh
+    open reports ``NeedsRebuild2 != 0`` (proven by ``probe_rebuild_matrix.py``
+    and ``probe_child_dirty.py``). Reopening from disk leaves children clean,
+    and ``EditRebuild3`` does not dirty them.
 
-    Root cause (proven by ``diagnostics/probe_rebuild_matrix.py`` /
-    ``probe_child_dirty.py``): ``final_rebuild_before_save`` and the deep health
-    gate each ``ForceRebuild3(False)`` -- a DEEP rebuild that descends into every
-    subassembly and marks every referenced child part document dirty IN MEMORY
-    (``GetSaveFlag`` -> True). The ensuing copy/in-place save then records rebuild
-    stamps that don't exist on the untouched on-disk parts, so a later fresh open
-    reports ``NeedsRebuild2 != 0`` even though geometry is correct and nothing is
-    faulted (``GetWhatsWrong`` clean, all components fully constrained). Neither
-    ``EditRebuild3`` nor ``ForceRebuild3(True)`` (TopOnly) dirties the children, so
-    reopening from disk (children clean) + ``EditRebuild3`` reconciles the assembly,
-    and the in-place ``Save3`` persists the clean mark WITHOUT rewriting any part
-    file. A post-``ForceRebuild3(False)`` rebuild in the SAME document instance
-    cannot un-dirty it -- the reopen is required.
-
-    Rebuilding the active configuration alone stopped holding once assemblies
-    carried ``Default Simplified`` (``sync_simplified_configuration``):
-    paper-drive (c85a21ec4) logged "reconciled ... was 1", read NeedsRebuild2=0
-    in memory after its Save3, and still opened with NeedsRebuild2=1 for
-    ``verify:soundness``'s ``saved-rebuild-clean`` gate, while every earlier
-    build's reconcile held. So every other configuration is shown and
-    ``EditRebuild3``-ed first and the rest configuration last, each marked for
-    rebuild-save and read back (the part-side finalization,
-    ``_simplified_part.persist_configurations_in_place``), before the one
-    ``Save3``. The saved file is then reopened the way that gate opens it and
-    must read clean, so an artifact that would fail it is never cached; a dirty
-    reopen raises naming each configuration's saved state.
+    Every non-rest configuration is shown, ``EditRebuild3``-ed, and marked with
+    ``AddRebuildSaveMark`` before the rest configuration (needed once
+    ``Default Simplified`` existed, paper-drive c85a21ec4), followed by one
+    ``Save3`` and a clean reopen check. Clean artifacts stay byte-identical.
     """
     assert_saved_display_data(asm_path)
     adapter._attempt(lambda: adapter.swApp.CloseAllDocuments(True), default=None)
@@ -3252,12 +2933,11 @@ def reconcile_saved_rebuild_state(
 
 
 def rebuild_if_needed_before_save(adapter: Any, label: str, model: Any = None) -> bool:
-    """Rebuild at the save chokepoint only when the solve state became dirty;
+    """Rebuild at the save chokepoint only if ``NeedsRebuild2`` is non-zero;
     return whether it rebuilt.
 
-    ``GetSaveFlag`` is deliberately not consulted: changing the active view sets
-    that flag because the camera must be saved, but it does not invalidate model
-    geometry. ``NeedsRebuild2`` is the authoritative geometry/solve signal.
+    Ignores ``GetSaveFlag`` because camera changes set it without invalidating
+    model geometry.
     """
     target = adapter.currentModel if model is None else model
     status = saved_rebuild_status(adapter, target)
@@ -3271,27 +2951,16 @@ def rebuild_if_needed_before_save(adapter: Any, label: str, model: Any = None) -
 
 
 def _solved_mass_properties(adapter: Any, span: Any) -> Any:
-    """Mass properties of the active model WITHOUT a redundant deep rebuild.
+    """Read mass properties of the active model without a redundant deep rebuild.
 
-    ``adapter.get_mass_properties()`` opens with ``ForceRebuild3(False)``: a deep
-    rebuild that re-solves every subassembly and regenerates every part (the
-    ``geometry_digest.mass_properties`` span measured median 169 s on the top
-    assembly, 79 s on drive-train, 30 days to 2026-09-27). Every digest caller has
-    already established the solved state it reads -- the full build reopened the
-    reconciled saved artifact, the refresh ran ``final_rebuild_before_save``, a
-    multi-config switch ran ``activate_resolved`` -- so that rebuild re-solved an
-    already-solved model. ``NeedsRebuild2 == 0`` is SolidWorks' own statement
-    that nothing is stale; only then read ``CreateMassProperty`` directly, with
-    the adapter's exact unit conversions so the digest value is unchanged. Any
-    other state (dirty model, no mass-property object) takes the adapter path,
-    rebuild included, exactly as before.
+    ``adapter.get_mass_properties()`` calls ``ForceRebuild3(False)`` (median
+    169 s on top assembly, 79 s on drive-train, 30 days to 2026-09-27). When
+    ``NeedsRebuild2 == 0``, reads ``CreateMassProperty`` directly using the
+    adapter's unit conversions; falls back to ``adapter.get_mass_properties()``
+    if dirty or unavailable.
 
-    An incomplete fast read (a raising or non-finite / malformed Volume,
-    SurfaceArea, Mass, CenterOfMass or GetMomentOfInertia) RAISES. It must not
-    be zero-filled: the digest decides whether a refresh skips the DOF,
-    interference and health gates, so two placeholder digests would match and
-    certify an unmeasured model. Falling back is no cure -- the adapter path
-    zero-fills the same two reads (``io.get_mass_properties``).
+    Raises on any incomplete or non-finite read instead of zero-filling, so two
+    placeholder digests can never falsely match and skip refresh gates.
     """
     from solidworks_mcp.adapters.base import (
         AdapterResult,
@@ -3367,51 +3036,26 @@ def _fast_mass_properties(adapter: Any, mass_props: Any) -> dict[str, Any]:
 
 @_telemetry.traced("assembly.geometry_digest", label_param="asm_name")
 def assembly_geometry_digest(adapter: Any, asm_name: str) -> str:
-    """A deterministic fingerprint of an assembly's RESOLVED geometry across every
-    configuration: exact-BREP mass properties (mass / volume / surface area / centre
-    of mass / moments of inertia) PLUS every top-level component's rounded pose (the
-    aggregates alone are blind to a light component re-solving elsewhere -- codex
-    #241). It changes iff a component's geometry changed or moved >= 0.1 mm and
-    is immune to SolidWorks' volatile save metadata (unlike the ``.SLDASM`` bytes) and
-    to tessellation noise (unlike an STL hash). Leaves the doc on the rest pose.
+    """Deterministic fingerprint of resolved assembly geometry across non-simplified configs.
 
-    Used to decide whether an in-place refresh actually changed anything: a part edit
-    that re-solves the assembly shifts the mass properties (so the parent must rebuild
-    -> bump the md5), while a pure reload of unchanged parts does not (keep the file
-    byte-stable -> no phantom cascade).
+    Hashes exact-BREP mass properties plus every top-level component's rounded
+    pose (aggregates alone miss light components shifting, codex #241). Changes
+    when geometry changes or a part moves >= 0.1 mm, while ignoring save metadata
+    and PID churn on from-scratch part rebuilds (codex #83; observed pivot-shaft
+    61710 -> 61000 B). Leaves the rest configuration active.
 
-    Why NOT hash the referenced part files instead (codex review on #83): a
-    from-scratch part rebuild regenerates the part's persistent reference IDs, so its
-    ``.SLDPRT`` bytes differ for byte-IDENTICAL geometry (observed: pivot-shaft
-    61710 -> 61000 B on a no-change rebuild). A content-hash key would therefore flag
-    every PID-churn-only rebuild as "changed" and force-save -> the very parent-md5
-    cascade this fingerprint exists to suppress. A geometry-derived key is the point.
-
-    Known residual gap (accepted, narrow): a part-APPEARANCE-only edit (a part-level
-    display colour with no geometry change) leaves these values fixed, so it does not
-    bump the .SLDASM md5. The immediate assembly still re-renders (refresh always
-    re-exports its PNGs), but ANCESTOR renders won't auto-regenerate. In practice the
-    colours that matter are applied at assembly scope via ``apply_component_color``
-    (the FULL path -> recipe change -> save), so this only bites a bare part recolour;
-    force a rebuild (delete the .SLDASM target) if one must propagate up.
-
-    ``Default Simplified`` is not fingerprinted here: resolving it would double
-    the top assembly's ~80-160 s configuration switch on every refresh. Its
-    identity rides its configuration comment instead
-    (``sync_simplified_configuration``): a re-pointed component, or a child
-    whose own simplified configuration changed (a part suppressing different
-    features, a subassembly whose fingerprint moved), forces the re-save
-    through ``refresh_assembly`` even when Default's geometry is unchanged."""
+    Part-level appearance-only edits do not change this digest (re-render
+    ancestors by deleting the target). ``Default Simplified`` is tracked via its
+    configuration comment in ``sync_simplified_configuration`` to avoid doubling
+    the ~80-160 s config switch on every refresh.
+    """
     configs = [
         cfg
         for cfg in check("list configurations", adapter.list_configurations())
         if not is_simplified(cfg)
     ]
     rest = "Default" if "Default" in configs else (configs[0] if configs else None)
-    # Only switch configs for a genuinely multi-config assembly. A config switch
-    # regenerates the whole model (~80-160 s each on the 122-component top), so for
-    # the single-config case (the rest pose is already active after the gates) we
-    # read mass properties in place and never activate/re-activate.
+    # Skip config switching for single-config assemblies (~80-160 s on top).
     multi = len(configs) > 1
 
     def activate_resolved(cfg: str) -> None:
@@ -3467,23 +3111,12 @@ def assembly_geometry_digest(adapter: Any, asm_name: str) -> str:
                 ),
             )
         )
-        # Per-top-level-component POSE rows (codex #241): the aggregates above
-        # are blind to a LIGHT component moving -- a 10 g screw re-solving 5 mm
-        # over shifts the whole-assembly COM by ~10 um, far under the 1e-4
-        # rounding -- exactly the branch-flip class the refresh gates exist to
-        # catch. Folding each top-level component's rounded pose makes any
-        # >= 0.1 mm rigid re-solve flip the fingerprint (-> gates + save),
-        # while a reload of unchanged parts re-solves to identical poses
-        # (solver noise ~1e-12 is absorbed by the rounding), so a true no-op
-        # stays byte-stable. Child-INTERNAL motion is gated by the child's own
-        # refresh; the residual cross-child clash a child-internal move could
-        # introduce at an unchanged child pose is caught loud by
-        # verify:soundness, which reopens every saved assembly on every build.
-        # ONE GetComponents walk reading Name2 + Transform2 off each live
-        # component -- a per-name component_transform() loop pays an O(n)
-        # GetComponentByName scan per component (measured ~140 s for the 122
-        # top-level components; this walk is ~seconds). Row shape and sort
-        # match the per-name form exactly, so the digest VALUE is unchanged.
+        # Fold rounded top-level component poses into the digest (codex #241) so
+        # light-part branch flips (>= 0.1 mm) invalidate the fingerprint while
+        # ~1e-12 solver noise stays absorbed. Child-internal clashes are caught
+        # by verify:soundness. Use one GetComponents walk instead of per-name
+        # component_transform() lookups (~140 s on 122 parts vs ~seconds) with
+        # identical row shape and sorting.
         asm = _early_bound(
             adapter.currentModel, "IAssemblyDoc"
         )  # IAssemblyDoc for GetComponents (same dispatch)
@@ -3514,12 +3147,10 @@ def assembly_geometry_digest(adapter: Any, asm_name: str) -> str:
 
 
 def select_mates_folder(adapter: Any, model: Any = None) -> bool:
-    """Select the active assembly's Mates folder -- the precondition for
-    ``IAssemblyDoc.AutoMateRepair``. The folder is a ``MateGroup`` feature that sits
-    at/near the END of the top-level tree, so scan from the back (a couple of COM
-    round-trips) instead of walking all ~150 component features forward (~50 s).
-    Falls back to a full forward walk if an in-context feature pushed it off the
-    tail."""
+    """Select the active assembly's Mates folder (``MateGroup``) for ``AutoMateRepair``.
+
+    Scans from the end of the feature tree first (usually the last feature),
+    falling back to a full forward walk if an in-context feature pushed it back."""
     if model is None:
         model = adapter.currentModel
     model = _early_bound(model, "IModelDoc2")
@@ -3562,15 +3193,11 @@ def _rebuild_faults(adapter: Any) -> list[str]:
 
 
 def repair_dangling_mates(adapter: Any, model: Any = None) -> int:
-    """Auto-heal mates whose referenced topology was re-IDed by a from-scratch part
-    rebuild (the "sharp edge"): ``IAssemblyDoc.AutoMateRepair`` re-binds the broken
-    mates in place (~5 s) instead of a ~500 s full re-insert/re-mate.
+    """Run ``IAssemblyDoc.AutoMateRepair`` to re-bind mates dangling after a part rebuild.
 
-    Returns the count AutoMateRepair reports as repaired. Its own return code is
-    ADVISORY ONLY -- it returns PartialSuccess with a large FailedMates array (the
-    assembly's already-valid mates, which it cannot "re-repair") even on a fully
-    successful heal -- so the CALLER must judge success from a fresh ``whats_wrong``
-    + the standard DOF/interference/health gates, never from this code.
+    Returns the reported repaired count. Its return code is advisory (it
+    reports ``PartialSuccess`` with already-valid mates in ``FailedMates``),
+    so callers must check a fresh ``whats_wrong`` and the standard gates.
     """
     raw_model = adapter.currentModel if model is None else model
     asm = _early_bound(raw_model, "IAssemblyDoc")
@@ -3578,7 +3205,7 @@ def repair_dangling_mates(adapter: Any, model: Any = None) -> int:
         log("AutoMateRepair: could not select the Mates folder -- skipping repair")
         return 0
     # Early-bound IAssemblyDoc::AutoMateRepair returns its two [out] arrays in the
-    # tuple (retval, processed, failed) -- pass nothing, consume the tuple.
+    # tuple (retval, processed, failed); pass nothing and consume the tuple.
     result = adapter._attempt(lambda: asm.AutoMateRepair(), default=None)
     ret, processed, failed = result if result else (-1, None, None)
     n_proc = len(list(processed or [])) if processed is not None else 0
@@ -3599,46 +3226,16 @@ def save_assembly_in_place(
 ) -> bool:
     """Save ``<asm_name>.SLDASM`` in place with a silent ``ModelDoc2.Save3``.
 
-    For an assembly OPENED from its own path (a refresh or a config-hook reopen)
-    the active doc IS the file, so the correct save is an in-place
-    ``Save3(swSaveAsOptions_Silent | AvoidRebuildOnSave, &err, &warn)`` -- NOT the
-    adapter's ``save_file``, both of whose branches are wrong for an
-    opened-in-place doc:
+    Bypasses ``adapter.save_file`` because ``save_file(path)`` closes and
+    deletes an opened-in-place doc (destroyed ``dt-drive-train.SLDASM`` twice),
+    and ``save_file()`` passes ``None`` for byref args and falls back to the
+    blocking ``Save()`` modal. Uses ``Silent (1) | AvoidRebuildOnSave (8)``
+    with literal 0 for the two [out] slots (proven by ``repro_inplace_save.py``)
+    and omits ``SaveReferenced (4)`` so referenced parts are never rewritten.
 
-      * ``save_file(PATH)`` -> SaveAs branch does ``CloseDoc(PATH)`` +
-        ``os.remove(PATH)`` before ``SaveAs3``; when the active doc IS that path
-        this disconnects the doc and deletes the file -- it destroyed
-        dt-drive-train.SLDASM twice.
-      * ``save_file()`` (no path) -> ``Save3(1, None, None)``; ``None`` for the
-        two [out] byref params fails the COM call, so it falls through to the
-        blocking parameterless ``Save()`` "Component documents must be saved"
-        modal.
-
-    The early-bound makepy call returns ``(retval, errors, warnings)``; passing
-    literal zero for the two [out] slots avoids unwritten BYREF VARIANTs.
-    The option mask is
-    ``swSaveAsOptions_Silent (1) | swSaveAsOptions_AvoidRebuildOnSave (8)`` -- the
-    canonical bitmask, NOT ``SaveReferenced`` (which is **4**, long mislabeled as 8
-    here and in the MCP adapter's ``io.py``): ``Silent`` suppresses the save
-    dialogs; ``AvoidRebuildOnSave`` skips the redundant save-time rebuild (the
-    health/DOF/interference gates already ``ForceRebuild3``'d the model, so the
-    in-memory geometry is current) and thereby avoids a save-triggered rebuild
-    re-dirtying the referenced parts. ``SaveReferenced`` (4) is DELIBERATELY
-    omitted: the referenced ``.SLDPRT``/sub-``.SLDASM`` files are the authoritative
-    outputs of their own ``part:``/``assembly:`` tasks, and an assembly save must
-    never rewrite them -- that is the parent-md5 byte-churn the build-idempotency
-    keying in ``dodo.ContentChecker`` exists to neutralise. The mtime assertion
-    proves the file was rewritten (never deleted). Proven by
-    ``repro_inplace_save.py`` (ret=True, err=0, warn=0, the active config persists
-    on reopen).
-
-    ``geometry_changed``, a stale Number/Revision or a stale summary Title gates the
-    bump. Every in-place
-    ``Save3`` rewrites fresh save metadata -> a new md5, and the parent's doit dep
-    is this file's md5. When neither changed, the save is skipped so a no-op
-    refresh leaves the ``.SLDASM`` byte-identical. When either changed, we force
-    the rewrite even if SolidWorks reports the doc clean: ``SetSaveFlag`` +
-    ``Save3`` push the new geometry or metadata md5 to the parent.
+    Skips saving when ``geometry_changed``, Number/Revision, and Title are all
+    unchanged so no-op refreshes stay byte-identical; otherwise forces a rewrite
+    via ``SetSaveFlag`` + ``Save3`` and asserts mtime advanced.
     """
     asm = _early_bound(adapter.currentModel if model is None else model, "IModelDoc2")
     identity_changed = _ensure_assembly_identity(adapter, asm_name, asm)
@@ -3647,8 +3244,7 @@ def save_assembly_in_place(
     sldasm = OUT_SLDASM / f"{asm_name}.SLDASM"
     if not must_save:
         assert_saved_display_data(sldasm)
-        # No-op refresh: resolved geometry, Number, Revision and Title are identical to
-        # the last save. Do NOT rewrite -- a fresh md5 would invalidate the parent.
+        # No-op refresh: geometry and metadata match last save; skip rewrite to keep md5.
         log(
             f"{sldasm.name}: geometry, Number, Revision and Title unchanged -- .SLDASM left "
             "intact (no md5 bump)"
@@ -3690,32 +3286,17 @@ def refresh_assembly(
     *,
     native_contact_check: Callable[[Any, str], None] | None = None,
 ) -> dict[str, str]:
-    """Reload an assembly's parts in place -- the cheap incremental rebuild.
+    """Reload an assembly's referenced parts in place (incremental rebuild).
 
-    A ``.SLDASM`` is a thin reference layer over its part files (component refs +
-    mates + transforms, not baked geometry), so when only a referenced
-    ``.SLDPRT``/sub-``.SLDASM`` changed, reopening the assembly + per-config
-    ``ForceRebuild3`` loads the new geometry WITHOUT re-inserting/re-mating the
-    ~122 components a from-scratch ``create_assembly`` costs (~500 s). This is the
-    cheap path of the incremental build graph (see ``dodo.py``).
+    Reopens the ``.SLDASM`` and force-rebuilds every configuration to pick up
+    updated parts without a ~500 s from-scratch rebuild. If What's Wrong reports
+    a non-warning fault (e.g. a mate dangling after part re-IDing), runs
+    ``AutoMateRepair`` and re-checks before raising.
 
-    Self-healing, then fail loud. Every configuration is force-rebuilt. A
-    non-warning What's Wrong fault -- typically a mate dangled because a
-    from-scratch part rebuild re-IDed the face it selected -- first triggers an
-    in-place ``AutoMateRepair`` (the broken mates re-bind in ~5 s instead of a
-    ~500 s full re-insert/re-mate); only if the re-read is STILL faulted does the
-    refresh raise, naming the config + the broken feature/mate. Then the
-    rest/export pose is re-activated and, when the refresh actually changed
-    the resolved geometry (mass-properties fingerprint moved, or a mate was
-    auto-repaired), the standard broad gates run: ``assert_components_fully_defined``
-    (free DOF), ``check_no_interference`` (overlaps), ``assert_model_healthy``
-    (deep mate health). Any gate raises a ``RuntimeError`` naming the culprit.
-    Channel and summing assemblies additionally run strict static native spring
-    contact after their final reconciliation on every refresh, even when the
-    0.1-mm-rounded geometry fingerprint is unchanged. A failure leaves the
-    relevant proof marker invalid and never rewrites a no-op ``.SLDASM``. The
-    caller escalates to a full from-scratch rebuild via the ``full`` escape
-    (delete the target + ``doit assembly:<stem>``).
+    When the geometry fingerprint moved, a mate was repaired, or metadata
+    changed, runs the DOF, interference, and deep-health gates and re-saves.
+    Channel and summing assemblies also run static native spring contact on
+    every refresh because its bounds are finer than the 0.1 mm pose rounding.
     """
     if asm_name in ("ch-channel", "sm-summing") and native_contact_check is None:
         raise ValueError(f"{asm_name} assembly requires native_contact_check")
@@ -3737,10 +3318,8 @@ def refresh_assembly(
     # top-level assembly references, and the DOF gate runs on it.
     rest = "Default" if "Default" in configs else (configs[0] if configs else None)
 
-    # Per-config rebuild: load the new part geometry into EVERY configuration so a
-    # config-specific break (a config whose mesh entity moved) is caught here, not
-    # silently saved. Any under-defined-by-design config is NOT a fault --
-    # whats_wrong reports feature/mate rebuild errors, not free DOF.
+    # Force-rebuild every configuration to catch config-specific breaks;
+    # intentional free DOF are not What's Wrong faults.
     repaired_any = False
     with _telemetry.span("rebuild_configs", count=len(configs)):
         for cfg in configs:
@@ -3754,11 +3333,9 @@ def refresh_assembly(
                 )
                 faults = _rebuild_faults(adapter)
                 if faults:
-                    # The sharp edge: a from-scratch part rebuild re-IDs the faces
-                    # its mates selected, dangling them. Auto-heal in place with
-                    # AutoMateRepair before failing, then rebuild + re-read. Success
-                    # is judged by the CLEAN re-read below + the standard gates --
-                    # not by AutoMateRepair's own return code.
+                    # A from-scratch part rebuild can re-ID faces its mates
+                    # selected. Auto-heal with AutoMateRepair and verify via
+                    # the re-read below plus the standard gates.
                     log(
                         f"refresh {asm_name}: configuration {cfg!r} has {len(faults)} "
                         f"rebuild fault(s) (dangling mate / re-IDed face?); auto-healing ..."
@@ -3787,14 +3364,11 @@ def refresh_assembly(
     # chokepoint performs one final idempotent rebuild after those reads.
     final_rebuild_before_save(adapter, asm_name)
 
-    # Fingerprint before the broad gates (v0.18 perf finding 4): it decides
-    # whether an in-place Save3 is required and whether the expensive DOF,
-    # interference, and deep-health checks need repeating. A successful
-    # AutoMateRepair forces that changed path even on a PID-only rebuild.
-    # Static spring contact is deliberately excluded from this shortcut: its
-    # calibrated distances are nanometre-scale, far below the component-pose
-    # fingerprint's 0.1 mm rounding, so channel/summing run that gate below
-    # after the final save/reconciliation on both changed and unchanged paths.
+    # Fingerprint before the broad gates (v0.18 perf finding 4) to skip
+    # Save3 and broad DOF/interference/health gates on unchanged geometry
+    # (AutoMateRepair still forces the changed path). Static spring contact
+    # always runs below for channel/summing because its calibrated bounds are
+    # finer than the 0.1 mm pose rounding.
     digest = assembly_geometry_digest(adapter, asm_name)
     sidecar = _massprops_sidecar(asm_name)
     try:
@@ -3817,18 +3391,16 @@ def refresh_assembly(
         _invalidate_massprops_proof(sidecar)
 
     if geometry_changed:
-        # Gates -- each already raises a RuntimeError naming the culprit. No
+        # Gates: each already raises a RuntimeError naming the culprit. No
         # fallback: a failure leaves the .SLDASM untouched (the save below
         # never runs).
         # The explicit final rebuild immediately above established the solved
         # state. Reuse it across the read-only gates instead of paying two more
         # whole-model ForceRebuild3 calls (issue #326).
         assert_manifest_dof_state(adapter, asm_name, resolve=False)
-        # allowed_pairs is threaded in by the refresh ENTRYPOINT
-        # (refresh_assembly.py) rather than looked up here: importing
-        # any _<stem>_interference table in this common helper would fold the
-        # press-fit contract modules (and the geometry constants they pull in)
-        # into every assembly script's recipe closure (codex #359).
+        # allowed_pairs is threaded in by refresh_assembly.py instead of looked
+        # up here so press-fit contract modules stay out of every assembly
+        # script's recipe closure (codex #359).
         check_no_interference(adapter, allowed_pairs=allowed_pairs)
         assert_model_healthy(adapter, label=asm_name, deep=True, rebuilt=True)
     else:
@@ -3851,7 +3423,7 @@ def refresh_assembly(
     # Same #267 reconcile the full-build path runs: the in-place Save3 followed a
     # final_rebuild_before_save (ForceRebuild3(False)) that dirtied the children in
     # memory, so a fresh open would report needs-rebuild. Only when we actually
-    # re-saved -- a no-op reload leaves the reconciled artifact byte-stable.
+    # re-saved: a no-op reload leaves the reconciled artifact byte-stable.
     if saved:
         reconcile_saved_rebuild_state(adapter, asm_name, asm_path)
 

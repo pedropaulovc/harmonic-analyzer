@@ -20,7 +20,7 @@ from _fit_shaft_h import SHAFT_H
 UNIT = drawing_unit("parts/dt-cone-gear-shaft", _config.parts("dt-cone-gear-shaft"))
 
 # Diameter bands, one NAMED class per land, applied to the model dimension
-# by build_dt_cone_gear_shaft -- never "+0.00/-0.02" typed as sheet callout text.
+# by build_dt_cone_gear_shaft, never "+0.00/-0.02" typed as sheet callout text.
 #
 # The pivot journal RUNS and keeps the shared ground-shaft h band.
 RUNNING_DIA_BAND = SHAFT_H
@@ -28,7 +28,7 @@ RUNNING_DIA_BAND = SHAFT_H
 # slid on against the stack (gear_seat_fit).  The upper limit stays at
 # nominal, so every gear still passes down its land to its station; the
 # -.0020 in lower limit holds the gear within about .002 in radially with its
-# bore band -- a small fraction of the ~0.51 mm module, so mesh runout does
+# bore band, a small fraction of the ~0.51 mm module, so mesh runout does
 # not suffer.  2.5x the h band, which a micrometer holds on a manual lathe.
 # Spec-local on purpose: _fit_shaft_h is imported by every ground-shaft
 # h-band user.
@@ -38,9 +38,9 @@ GEAR_SEAT_BAND = (0.0, -0.0508)
 # land 2.  The tip lands 3 and 4 are gone: T018 and T012 ride T006's spigot,
 # bonded in a socket in land 2's end.  That decision supersedes the user
 # ruling 2026-09-28 (one D-flat per gear land, every gear on a D-bore; no
-# keys, no solder, no retaining compound, no gear bonded) -- no flat remains
-# on the shaft -- and U40 (2026-09-23: the slender terminal tip land turned
-# with tailstock support), retired with land 4.
+# keys, no solder, no retaining compound, no gear bonded), leaving no flat on
+# the shaft, and U40 (2026-09-23: the slender terminal tip land turned with
+# tailstock support), retired with land 4.
 SECTION_DIA_BANDS: tuple[tuple[float, float], ...] = (
     RUNNING_DIA_BAND,  # Sec0: pivot journal
     GEAR_SEAT_BAND,  # Sec1: 64T + T030-T120, keyed

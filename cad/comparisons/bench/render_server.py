@@ -13,7 +13,7 @@ A model-proposed T2 correction is untrusted input (run.py clamps it, but defense
 in depth): a degenerate camera can make Blender's rasterizer stall far past a
 normal 1-2 s render. Every request therefore has a timeout; a request that blows
 it (or a dead pipe) KILLS AND RESTARTS the Blender process (paying the ~40 s
-reload once) rather than wedging every other caller queued behind the shared
+reload once) instead of wedging every other caller queued behind the shared
 render lock forever.
 """
 
@@ -54,14 +54,14 @@ class RenderServer:
         """(Re)spawn the worker and BLOCK until it signals READY.
 
         Called from __init__ (no concurrent callers yet) and from
-        _restart_locked (caller already holds self._lock) -- either way,
+        _restart_locked (caller already holds self._lock). Either way,
         blocking here means no render() request can reach the fresh process
-        before its cold-load (importing every part STL, building the scene
-        graph -- can run well past a request timeout under CPU contention with
-        no GPU) has actually finished. Skipping this handshake was the earlier
+        before its cold-load (importing every part STL and building the scene
+        graph, which can exceed a request timeout under CPU contention with
+        no GPU) has finished. Skipping this handshake was the earlier
         bug: a restart's replacement got hit with the next queued request
         immediately, timed out again before finishing its own reload, and
-        restarted again -- a livelock that never completed a single render.
+        restarted again in a livelock that never completed a single render.
         """
         _src, geom = ro.model_paths(self.model)
         jobf = self.tmp / "serve_job.json"

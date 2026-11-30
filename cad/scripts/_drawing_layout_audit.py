@@ -1,33 +1,14 @@
 """Live collection for the unified drawing layout audit (``_layout_audit``).
 
-``finalize_drawing`` calls :func:`run_layout_audit` once the PDF is exported,
-with the finished document still open. For every sheet it records, WITHOUT
-activating the sheet (``IDrawingDoc::GetViews`` returns one row per sheet, led
-by the sheet's own view):
+``finalize_drawing`` calls :func:`run_layout_audit` after PDF export while the
+document is still open. Without activating sheets, it reads each sheet's views,
+annotations (display primitives, leaders, note/dim/datum metadata), layer
+visibility/printability, section lines, detail circles, tables, sheet geometry,
+and exported PDF ink (``_pdf_ink``).
 
-* every annotation's rendered primitives (``IAnnotation::GetDisplayData``:
-  lines, arcs, arrowheads, polylines, polygons, triangles, text runs with
-  their lower-left positions, heights, angles, fonts), its registered leaders,
-  and per type: a note's text/extent/balloon flag, a display dimension's
-  hole-callout flag and its own ``IDisplayDimension::GetDisplayData``, a datum
-  origin's ``GetAxisPoints2`` and labels;
-* the Visible/Printable state of each layer those annotations sit on: an
-  annotation on a layer that does not print is left out of the audit and
-  counted per sheet in the report's summary (``hidden_layer``);
-* every view's outline and orientation;
-* section lines (``IDrSection`` line, arrows, label origins, text height) and
-  detail circles (``IView::GetDetailCircleInfo2``);
-* tables, boxed from anchor + row/column spans;
-* the sheet size, zone margins and title-block keep-out;
-* the sheet's page of the exported PDF (``_pdf_ink``): every text object with
-  its tight glyph box, and every black stroke with its width and dash. The
-  PDF is where text and model edges are measured; COM says what each is.
-
-The dumps are audited by the SolidWorks-free ``_layout_audit.audit_dump`` and
-written, with every finding, to the drawing's report
-(``_drawing_types.layout_report_path``), a declared task target that rides
-the remote cache: the offline calibration and tests replay exactly what the
-building seat saw, whether the leaf was built or restored.
+Dumps are audited by the SolidWorks-free ``_layout_audit.audit_dump`` and saved
+to ``_drawing_types.layout_report_path`` so offline calibration and tests can
+replay exact seat captures.
 """
 
 from __future__ import annotations
@@ -139,31 +120,20 @@ def _shaped(
 
 
 def _round(values: Any) -> list[float]:
-    """Floats rounded to 0.1 um -- far below ink, and a third of the JSON."""
+    """Floats rounded to 0.1 um: far below ink, and a third of the JSON."""
     return [round(float(value), 7) for value in (values or ())]
 
 
 class _Reader:
-    """Tolerant COM reads: an accessor that does not apply returns ``default``.
+    """Tolerant COM reader that tracks accessor timing and refused reads.
 
-    Every getter whose answer the audit consumes is ``need``: a scalar, count
-    or geometry read answering None is a refusal. ``call`` is left only where
-    None is the documented empty answer (``GetAnnotations``,
+    Use ``need`` for getters consumed by the audit (a ``None`` answer counts as
+    a refusal since SolidWorks often returns ``None`` on failure). Use ``call``
+    only where ``None`` is a documented empty answer (``GetAnnotations``,
     ``GetSectionLines``, ``GetTableAnnotations``, ``GetDetailCircleInfo2``,
-    ``GetSplitInformation`` on an unsplit table), where the value is not
-    consumed by the audit (font, line spacing, scale, display mode,
-    datum-origin axes and labels), where the default is the conservative
-    answer (an annotation's layer name, or a layer ``GetLayer`` cannot
-    resolve: its annotations are audited as printed), where SolidWorks
-    answers None for a whole kind (``GetPosition`` of a cosmetic thread or
-    a centerline, ``_ANCHORLESS``), or where a fallback
-    read follows (``GetName2`` before ``Name``).
-
-    Every refusal is counted per sheet under the accessor's name. A refused
-    read can drop an annotation's ink or text from the audit, so any count is
-    a gating ``com-read-errors`` finding. A read the audit cannot do without
-    (``need``) also counts a ``None`` answer: SolidWorks often fails that way
-    instead of raising.
+    ``GetSplitInformation``), unused metadata, conservative defaults (layer
+    lookups), anchorless types (``_ANCHORLESS``), or fallback chains. Any
+    recorded refusal becomes a gating ``com-read-errors`` finding.
     """
 
     def __init__(self, adapter: Any) -> None:
@@ -215,13 +185,11 @@ class _Reader:
             self._spent(_accessor(fn), started)
 
     def first(self, fns: list[Callable[[], Any]], *, name: str) -> Any:
-        """The first of some ARRAY-returning overloads that answers (a scalar 0
-        or False would read as empty: never route a scalar getter here); one
-        refusal counted only when all do
-        (``GetLineAtIndex3`` refusing before ``GetLineAtIndex2`` answers is the
-        expected path, not a lost primitive). An empty answer falls through to
-        the next overload, but is returned, uncounted, when none answers with
-        data; only raising or None from every overload is a refusal."""
+        """Return the first array-returning overload that produces data.
+
+        Do not pass scalar getters here (0 or False looks empty). Counts a
+        refusal only when every overload raises or returns None.
+        """
         empty = None
         for position, fn in enumerate(fns):
             # Cost per overload position: ``name#0`` refusing on every row
@@ -327,9 +295,8 @@ def _dump_display(reader: _Reader, data: Any) -> dict[str, Any]:
                 "ls": round(float(reader.call(lambda i=index: data.GetTextLineSpacingAtIndex(i), 0.0)), 7),
             }
         )
-        # The run's own width (MHA-DT-19, gdtdiag2: "BOTH CROWNS" 34.1 mm, as
-        # printed). Its GetTextInBoxHeightAtIndex twin read 0.0 there, so the
-        # height stays GetTextHeightAtIndex.
+        # Reported run width (e.g., 34.1 mm on MHA-DT-19); GetTextInBoxHeightAtIndex
+        # returned 0.0 there, so height stays on GetTextHeightAtIndex.
         width = reader.optional(lambda i=index: data.GetTextInBoxWidthAtIndex(i))
         if width:
             texts[-1]["w"] = round(float(width), 7)
@@ -356,13 +323,9 @@ def _dump_annotation(reader: _Reader, raw: Any) -> dict[str, Any] | None:
         return None
     owner_type = int(reader.need(lambda: annotation.OwnerType, -1))
     if owner_type == _OWNER_DRAWING_TEMPLATE:
-        # The title block's and sheet format's own notes, which the sheet
-        # view's GetAnnotations returns beside the drawing's (~40 a B sheet).
-        # No check reads anything of them but their owner (``sheet_owned``
-        # drops them everywhere), so nothing else is read: in full they were
-        # ~66% of the collector's COM reads, at ~2.8 ms a read. Replaying the
-        # 147 sheets of the 111 cached drawing reports of 2026-09-27 with
-        # them reduced to this record changes no finding, summary or advance.
+        # Skip title-block and sheet-format notes (~40 per B sheet, ~66% of COM
+        # reads): sheet_owned drops them everywhere, and replay across 147 sheets
+        # confirmed this stub leaves all findings and summaries unchanged.
         reader.dumped(f"owner{owner_type}", started)
         return {"owner_type": owner_type, "display": {}}
     kind = int(reader.need(lambda: annotation.GetType(), 0))
@@ -566,7 +529,7 @@ def _collect_com(
 ) -> list[dict[str, Any]]:
     ddoc = _early_bound(adapter.currentModel, "IDrawingDoc")
     # GetViews' sheet order is undetermined; the PDF prints GetSheetNames order.
-    # Both are read strictly: a tolerant empty answer would audit no sheet and
+    # Read both without fallbacks: an empty answer would audit zero sheets and
     # cache a clean report.
     page_of = {str(name): page for page, name in enumerate(ddoc.GetSheetNames() or ())}
     if not page_of or len(pages) != len(page_of):

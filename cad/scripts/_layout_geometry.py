@@ -1,25 +1,13 @@
-"""Sheet-space geometry for the drawing layout audit.
+"""Sheet-space geometry for the drawing layout audit and placement helpers.
 
-The audit's findings are only visible in the exported PDF: dimension TEXT
-sitting on a dimension LINE, two callouts printing on top of each other, a
-leader driven across a neighbouring view.  This module supplies the geometry
-for auditing them (``_layout_audit``) and for the drawing recipes that place
-annotations clear of each other, and is deliberately SolidWorks-free so the
-math is unit-testable without a COM seat.  Everything here is SHEET space in
-METRES (the unit every SolidWorks annotation API returns); findings are
-reported in millimetres because that is what an author types back into
-``IAnnotation::SetPosition2``.
+SolidWorks-free so the math is unit-testable without a COM seat. All inputs are
+sheet-space metres (matching SolidWorks annotation APIs); findings report
+millimetres for ``IAnnotation::SetPosition2``.
 
-Two kinds of crossing test live here and answer different questions:
-
-* Leader-vs-view-outline and leader-vs-leader crossings
-  (:func:`segment_crosses_box`, :func:`find_leader_leader_crossings`) are
-  booleans: does this leader enter that padded view box, do these two leaders
-  cross transversally.
-* A segment/box overlap LENGTH (:func:`segment_box_overlap_length`) for text:
-  a text box is an EXACT extent a few millimetres wide, so the question is how
-  much ink actually runs through it -- a line clipping a glyph corner by 20 um
-  is not a collision, a line crossing the middle of the string is.
+Provides boolean crossing tests for leaders against view boxes and other
+leaders (:func:`segment_crosses_box`, :func:`find_leader_leader_crossings`),
+and segment/box overlap length (:func:`segment_box_overlap_length`) for text
+collisions.
 """
 
 from __future__ import annotations
@@ -41,10 +29,8 @@ class DrawableRegion:
     (the ``A``/``B`` row labels and ``1``..``4`` column labels) and the border
     frame.  Content may not cross into it.
 
-    Built by :meth:`from_margins` out of values QUERIED from the live sheet
-    (``ISheet::GetZoneMargin``), so it follows the template rather than
-    duplicating it -- edit the zone margins in the DRWDOT and the gate moves
-    with them, no constant to re-measure.
+    Built by :meth:`from_margins` from live ``ISheet::GetZoneMargin`` queries
+    so changes to DRWDOT zone margins propagate automatically.
     """
 
     xmin: float
@@ -75,7 +61,7 @@ class DrawableRegion:
 
     @classmethod
     def whole_sheet(cls, sheet_width: float, sheet_height: float) -> "DrawableRegion":
-        """The full sheet -- the region when a sheet declares no zone margins."""
+        """The full sheet, used when a sheet declares no zone margins."""
         return cls(0.0, 0.0, sheet_width, sheet_height)
 
 
@@ -84,8 +70,8 @@ class LeaderSegment:
     """One straight run of an annotation's leader, in sheet meters.
 
     A bent leader is two segments (elbow + tail); a straight leader is one.
-    ``owner`` is the view the annotation points at -- the leader is EXPECTED to
-    land there, so that view is exempt.
+    ``owner`` is the view the annotation points at, which is exempt from
+    foreign-view crossing checks.
     """
 
     label: str
@@ -102,9 +88,8 @@ def segment_crosses_box(
 ) -> bool:
     """True if ``segment`` passes through ``box``, shrunk by ``inset``.
 
-    Liang-Barsky clipping.  The box is INSET so a leader that merely grazes a
-    neighbouring view's padded ``GetOutline`` whitespace is not reported -- only
-    a genuine run through the view's interior is.
+    Liang-Barsky clipping with an inset so grazing a neighbouring view's padded
+    ``GetOutline`` whitespace is ignored.
     """
     xmin, ymin, xmax, ymax = box
     xmin, ymin = xmin + inset, ymin + inset
@@ -143,35 +128,15 @@ def segment_crosses_box(
 # centimetres.
 DEFAULT_CROSSING_INSET_M = 0.002
 
-# Two leaders that merely TOUCH are not a crossing, and the distinction has to
-# be geometric rather than a fudge factor: a BENT leader's elbow and tail share
-# an endpoint BY CONSTRUCTION, and two arrows landing on one edge is a stacking
-# question, not a crossing.  Only a TRANSVERSAL crossing -- each segment
-# strictly separating the other's endpoints -- is reported.
-#
-# The tolerance is a DISTANCE, not a raw cross-product.  The orientation
-# determinant is twice a triangle's AREA, so its magnitude scales with segment
-# length: one fixed area epsilon would be strict on a 5 mm leader and slack on a
-# 200 mm one, and this sheet carries both.  Dividing by the segment length makes
-# 0.1 mm mean 0.1 mm everywhere.  0.1 mm is also below the 300 dpi render's own
-# resolution (1/300 in = 0.085 mm), so anything reported is ink a reader can see.
+# Perpendicular-distance threshold (0.1 mm, near 300 dpi = 0.085 mm) separating
+# a touch (such as a bent leader's shared elbow) from a transversal crossing.
+# Normalized by segment length so the tolerance is uniform on 5 mm and 200 mm
+# leaders alike.
 _CROSSING_TOUCH_TOL_M = 1e-4
 
-# Two leaders that CONVERGE ON THE SAME ATTACHMENT POINT are STACKED, not
-# crossing, and must not be reported here.  Arrowheads render ~2.4 mm long, so
-# the last fraction of a millimetre before a shared terminus is buried under
-# them: whatever the segments do in there, no reader can see a crossing.
-#
-# The threshold is MEASURED, not tuned.  Across the five crossings the gate found
-# on its first fleet-wide sweep (2026-07-16), the distance between the nearest
-# endpoint of one leader and the nearest of the other was:
-#     platen-guide  0.2 mm   <- both leaders end at x=0.3650, 0.2 mm apart in y
-#     pen-assembly  4.7 mm / 11.6 mm / 29.2 mm
-#     pen-rod      10.3 mm
-# The one false positive sits at 0.2 mm and the tightest TRUE positive at 4.7 mm,
-# so 1 mm splits them with ~5x margin on the real side and ~5x on the artefact
-# side.  If a future sheet legitimately crosses two leaders within 1 mm of a
-# shared terminus, that crossing is invisible anyway and the stack is the finding.
+# Two leaders converging within 1 mm of a shared attachment point are stacked
+# under ~2.4 mm arrowheads, not visibly crossing. Set between the 0.2 mm
+# platen-guide false positive and 4.7 mm tightest true crossing (2026-07-16 sweep).
 _SHARED_TERMINUS_M = 1e-3
 
 
@@ -180,12 +145,9 @@ def _crossing_is_under_a_shared_terminus(
 ) -> bool:
     """True if the crossing at ``(x, y)`` is buried under a shared arrowhead.
 
-    Testing "do they share an endpoint?" ALONE is not sound: two segments whose
-    ends are a hair apart still cross once, and that crossing can be anywhere
-    along the runs.  ``(0,0)->(10,0)`` and ``(0,0.0009)->(10,-0.0009)`` start
-    0.9 mm apart (inside ``tol``) yet cross at ``(5, 0)``, 5 mm away (Codex
-    #3601319580).  So the crossing POINT must itself be at the shared terminus,
-    which is what "buried under the arrowhead" actually means.
+    Checks that the crossing point itself lies within ``tol`` of the shared
+    endpoints, since segments starting 0.9 mm apart can still cross 5 mm away
+    (Codex #3601319580).
     """
     for pa in ((a.x0, a.y0), (a.x1, a.y1)):
         for pb in ((b.x0, b.y0), (b.x1, b.y1)):
@@ -218,15 +180,13 @@ def proper_crossing(
     d2 = _side(b.x0, b.y0, b.x1, b.y1, a.x1, a.y1)
     d3 = _side(a.x0, a.y0, a.x1, a.y1, b.x0, b.y0)
     d4 = _side(a.x0, a.y0, a.x1, a.y1, b.x1, b.y1)
-    # Any endpoint sitting ON the other line (within tol) is a touch, not a
-    # crossing -- this is what exempts a bent leader's shared elbow, and it is
-    # deliberately the CONSERVATIVE call: a T-junction is ambiguous drafting and
-    # a wrong failure here is worse than no call.
+    # Any endpoint within tol of the other line is treated as a touch, not a
+    # crossing, exempting bent-leader elbows and conservative T-junctions.
     if min(abs(d1), abs(d2), abs(d3), abs(d4)) < tol:
         return None
     if (d1 > 0) == (d2 > 0) or (d3 > 0) == (d4 > 0):
         return None
-    # d3/d4 straddle line a with opposite signs, so this lands strictly inside b.
+    # d3/d4 have opposite signs, so the intersection lands inside b.
     s = d3 / (d3 - d4)
     return (b.x0 + s * (b.x1 - b.x0), b.y0 + s * (b.y1 - b.y0))
 
@@ -261,13 +221,10 @@ def find_leader_leader_crossings(
     tol: float = _CROSSING_TOUCH_TOL_M,
     shared_terminus: float = _SHARED_TERMINUS_M,
 ) -> list[LeaderCrossing]:
-    """Every pair of leaders that cross each other.
+    """Return every pair of leaders from distinct annotations that cross.
 
-    ASME leaders may not cross (pen-rod's ``Ra 1.6`` crossing its own
-    perpendicularity frame's leader, 2026-07-16).  Segments of the SAME
-    annotation are skipped: a bent leader is two segments that meet at an
-    elbow, and an annotation cannot cross itself.  Leaders converging on a
-    SHARED terminus are skipped too -- see :data:`_SHARED_TERMINUS_M`.
+    Skips segments of the same annotation (bent-leader elbows) and leaders
+    converging on a shared terminus (:data:`_SHARED_TERMINUS_M`).
     """
     crossings: list[LeaderCrossing] = []
     for a, b in combinations(segments, 2):
@@ -276,8 +233,8 @@ def find_leader_leader_crossings(
         point = proper_crossing(a, b, tol=tol)
         if point is None:
             continue
-        # Locate the crossing BEFORE exempting it: a shared terminus only excuses
-        # a crossing that happens AT that terminus.
+        # Locate the crossing first: a shared terminus only excuses a crossing
+        # at that terminus.
         if _crossing_is_under_a_shared_terminus(
             a, b, *point, tol=shared_terminus
         ):
@@ -287,43 +244,26 @@ def find_leader_leader_crossings(
 
 
 # Two drawing views' footprints may touch but not interpenetrate deeper than
-# this on BOTH axes.  ``GetOutline`` pads a view by a few millimetres of
-# whitespace, so two legitimately adjacent views can overlap by the padding;
-# ~1.5 mm clears that while a view dropped onto another penetrates by
-# centimetres (the retired element audit's measured tolerance).
+# this on both axes (~1.5 mm clears GetOutline padding while catching overlaps).
 VIEW_OVERLAP_TOL_M = 0.0015
 
-# How much of a line has to run through a text box before it is reported.  A
-# 300 dpi render resolves 1/300 in = 0.085 mm, so anything below that is ink no
-# reader can see; 0.15 mm gives that a factor of ~1.8 of margin while still
-# catching a witness line grazing a digit.
+# Minimum segment length through a text box to report (0.15 mm, ~1.8x a 300 dpi
+# pixel of 0.085 mm).
 DEFAULT_TEXT_TOUCH_TOL_M = 0.00015
 
-# Two text boxes must penetrate each other by more than this on BOTH axes.  Text
-# boxes are exact extents (notes) or width-estimated extents (dimensions), so
-# the slack only has to swallow the estimate's error near a legitimate tight
-# stack -- 0.3 mm, well under the ~2 mm a genuine text-on-text collision shows.
+# Two text boxes must overlap deeper than 0.3 mm on both axes to report.
 DEFAULT_TEXT_OVERLAP_TOL_M = 0.0003
 
-# Extra air added to a suggested move, so the nudge clears the obstacle instead
-# of landing flush against it: 2 mm reads as deliberate separation at 1:1 and
-# still leaves a 3.5 mm text box room on a dense sheet.
+# Extra clearance (2 mm) added to suggested moves so nudges clear obstacles cleanly.
 DEFAULT_MOVE_CLEARANCE_M = 0.002
 
-# An arrowhead, or an outside arrow's tail, nearer another annotation's text
-# than this reads as part of that text (MHA-DT-21 round 2: the 5.56's arrow
-# 0.4 mm from "Ra 3.2", the 10.7's inside the 3.97's tolerance stack). The
-# fleet rule: the layout audit gates on it, and ``_drawing_leaders`` checks
-# placed sheets against it -- one constant, so the two cannot drift.
+# Minimum gap between an arrowhead (or outside arrow tail) and foreign text;
+# shared by _layout_audit and _drawing_leaders.
 ARROW_TEXT_CLEARANCE_M = 0.002
 
-# Fallback glyph advance as a fraction of cap height, used to estimate a text
-# box's WIDTH: no SolidWorks API returns the rendered width of annotation text
-# (``IDisplayData::GetTextInBoxWidthAtIndex`` is table cells only and returns 0
-# for everything else).  0.62 is the ratio measured across the shipped sheets'
-# notes, whose exact box IS available from ``INote::GetExtent``.  Whenever such
-# notes are on the sheet, :func:`calibrate_advance_ratio` replaces this constant
-# with the live measurement, so the estimate tracks the template's font.
+# Fallback glyph advance as a fraction of cap height for width estimates
+# (measured across shipped sheet notes; overridden per sheet by
+# calibrate_advance_ratio whenever INote::GetExtent samples exist).
 DEFAULT_ADVANCE_RATIO = 0.62
 
 # Bounds on a calibrated ratio.  A condensed font runs ~0.45, a wide monospace
@@ -449,7 +389,7 @@ def clip_segment_to_box(segment: Segment, box: Box) -> tuple[float, float] | Non
     """The ``[t0, t1]`` parameter range of ``segment`` that lies inside ``box``.
 
     Liang-Barsky slab clipping.  Returns None when the segment misses the box,
-    and a degenerate range when it merely grazes a face -- callers gate on the
+    and a degenerate range when it merely grazes a face; callers gate on the
     resulting LENGTH, not on intersection, so grazing is not a finding.
     """
     t0, t1 = 0.0, 1.0
@@ -473,8 +413,8 @@ def clip_segment_to_box(segment: Segment, box: Box) -> tuple[float, float] | Non
 def segment_box_overlap_length(segment: Segment, box: Box) -> float:
     """How much of ``segment``, in metres, runs THROUGH ``box``.
 
-    A run lying exactly on a box edge has zero depth -- a witness line ending
-    along the text's edge, a leader tangent to a note -- and reads 0.0, the same
+    A run lying exactly on a box edge has zero depth (a witness line ending
+    along the text's edge, a leader tangent to a note) and reads 0.0, the same
     as a perpendicular touch, so ``find_text_on_line`` cannot report it as ink
     through the text (CodeRabbit, #754).
     """
@@ -645,14 +585,10 @@ def calibrate_advance_ratio(
     *,
     default: float = DEFAULT_ADVANCE_RATIO,
 ) -> float:
-    """Measure the font's glyph advance from text whose box IS exact.
+    """Measure the font's glyph advance ratio from exact ``INote::GetExtent`` boxes.
 
-    A note reports BOTH its string and its true sheet extent
-    (``INote::GetExtent``), so the sheet carries its own calibration for the one
-    quantity :func:`estimate_text_box` cannot query.  Samples are
-    ``(text, cap_height, exact_box)``; the median keeps one leader-polluted
-    extent from moving the ratio, and out-of-range results fall back to
-    ``default`` rather than poisoning every dimension box on the sheet.
+    Samples are ``(text, cap_height, exact_box)``. Uses the median to resist
+    leader-polluted extents and falls back to ``default`` if out of bounds.
     """
     ratios = []
     for text, height, box in samples:
@@ -770,12 +706,10 @@ class Finding:
 
 
 def _free_direction_mm(box: Box, obstacle: Box) -> tuple[float, float]:
-    """Where to move ``box`` (in sheet mm) to clear ``obstacle`` the cheapest way.
+    """Suggest the shortest sheet-mm move for ``box`` to clear ``obstacle``.
 
-    The four escapes are "push out past each of the obstacle's faces"; the
-    shortest wins.  This is advice for the author, not a placement algorithm --
-    it turns a finding into a concrete ``SetPosition2`` starting point instead
-    of another round of guessing.
+    Tests pushing past each of the four obstacle faces and returns the shortest
+    escape as a starting point for ``SetPosition2``.
     """
     depth_x, depth_y = box.penetration(obstacle)
     moves = {
@@ -832,7 +766,7 @@ def find_text_on_line(
     annotation's dimension line, witness lines and leader come back from
     ``IDisplayDimension::GetDisplayData`` as real rendered segments, so a
     callout parked on a neighbour's extension line is a measurable overlap
-    length rather than something only the PDF can show.
+    length instead of something only the PDF can show.
     """
     findings: list[Finding] = []
     grid = SegmentGrid(
@@ -874,11 +808,9 @@ def find_text_on_line(
 
 
 def find_border_breaches(sheet: SheetGeometry) -> list[Finding]:
-    """Annotations crossing the inner border or landing in a keep-out.
+    """Find annotations crossing the inner border or intruding into a keep-out.
 
-    Notes / tables / dimension text are EXACT or width-estimated extents, not
-    padded view outlines, so they get no outward allowance here: an allowance
-    for ``IView::GetOutline`` padding would hide a real clip on text.
+    Uses exact or width-estimated extents with no outward padding allowance.
     """
     findings: list[Finding] = []
     for annotation in sheet.annotations:
@@ -927,13 +859,11 @@ def find_border_breaches(sheet: SheetGeometry) -> list[Finding]:
 def find_leader_crossings(
     sheet: SheetGeometry, *, inset: float = DEFAULT_CROSSING_INSET_M
 ) -> list[Finding]:
-    """Leaders crossing a foreign view outline, or each other.
+    """Find leaders crossing a foreign view outline or each other.
 
-    An annotation's leader must reach its own view (``owner``), so that view is
-    skipped; any OTHER view's interior, inset by ``inset`` for ``GetOutline``'s
-    padding, is off limits. PICTORIAL views are skipped: an isometric view's
-    axis-aligned outline is mostly EMPTY diagonal space, so its box is not
-    evidence of ink (codex #334).
+    Skips each annotation's own view (``owner``) and pictorial views (whose
+    axis-aligned outline is mostly empty diagonal space, codex #334); other
+    views are inset by ``inset`` to clear ``GetOutline`` padding.
     """
     segments = [
         LeaderSegment(

@@ -2,10 +2,10 @@
 
 ``convert()`` NEGATES roll because meshprobe's ``view-orbit --roll`` turns the
 camera the opposite way to blender_worker's ``roll_deg``. That is a claim about
-two renderers' conventions, so it gets a re-runnable check rather than a comment:
+two renderers' conventions, so it gets a re-runnable check instead of a comment:
 
 * ``test_roll_is_negated`` pins the conversion itself (pure, always runs).
-* ``test_rendered_tilt_matches_blender`` is the empirical half — it measures the
+* ``test_rendered_tilt_matches_blender`` is the empirical half: it measures the
   dominant vertical-line tilt in the meshprobe render and the Blender render of
   the SAME pair and asserts they agree in sign and magnitude. It SKIPS unless
   both renders exist, since it needs a Blender seat + a meshprobe run:
@@ -29,7 +29,7 @@ MESHPROBE_PNG = REPO / "cad" / "comparisons" / "render" / "meshprobe" / f"{PAIR}
 BLENDER_JPG = REPO / "cad" / "comparisons" / "render" / f"{PAIR}.jpg"
 
 # A level camera (el=0) renders parallel verticals, so one tilt angle describes
-# the whole frame — that is why this pair is the fixture.
+# the whole frame, which is why this pair is the fixture.
 ROLL_DEG = -1.81
 BBOX = ((-200.0, -300.0, -150.0), (250.0, 400.0, 200.0), 700.0, [])
 
@@ -57,7 +57,7 @@ def test_zero_roll_stays_zero():
 
 
 def test_roll_does_not_leak_into_framing():
-    """Only the emitted angle flips — the framing axes still use the MODEL roll,
+    """Only the emitted angle flips; the framing axes still use the MODEL roll,
     so target/distance are identical either way."""
     a = p2m.convert(_pair(ROLL_DEG), BBOX, 2240, 1793)
     b = p2m.convert(_pair(-ROLL_DEG), BBOX, 2240, 1793)
@@ -66,7 +66,7 @@ def test_roll_does_not_leak_into_framing():
 
 
 # --------------------------------------------------------------------------- #
-# empirical half — measure the tilt actually rendered
+# empirical half: measure the tilt actually rendered
 # --------------------------------------------------------------------------- #
 def dominant_vertical_tilt(path: Path, lo: float = -8.0, hi: float = 8.0,
                            step: float = 0.02) -> float:
@@ -115,8 +115,8 @@ def dominant_vertical_tilt(path: Path, lo: float = -8.0, hi: float = 8.0,
 def test_rendered_tilt_matches_blender():
     """The meshprobe render leans the same way as the Blender render it mirrors.
 
-    Un-negated, these come out at -1.813 vs +1.812 — equal magnitude, opposite
-    sign — which is the bug this test exists to catch.
+    Un-negated, these come out at -1.813 vs +1.812 (equal magnitude, opposite
+    sign), which is the bug this test exists to catch.
     """
     mp = dominant_vertical_tilt(MESHPROBE_PNG)
     bl = dominant_vertical_tilt(BLENDER_JPG)

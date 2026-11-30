@@ -1,4 +1,4 @@
-"""Blender headless worker — renders comparison pairs from the STL cache.
+"""Blender headless worker: renders comparison pairs from the STL cache.
 
 Runs INSIDE Blender's bundled Python (no repo imports; stdlib + bpy only):
 
@@ -19,14 +19,14 @@ and boxes are scaled to the same millimetres, so component transforms
 (IMathTransform.ArrayData: row-vector convention, 9 rotation + 3
 translation + scale) place instanced part meshes exactly in assembly
 space, and component boxes need no normalisation. (Framing is unit-agnostic
-anyway — it derives from bbox ratios — but mesh and transform units must
+anyway, since it derives from bbox ratios, but mesh and transform units must
 agree, and now both are mm.)
 
 Camera convention matches the comparison manifest: model space has +Y
 up, az 0 / el 0 looks from +Z (SolidWorks Front), +az moves the camera
 toward +X. Orthographic by default; a pair whose camera.perspective is set
 (focal_length_mm = the book's 100 mm lens, or a raw object_sizes_away) renders
-with a matching perspective camera — see lens_params(), which orients the DX
+with a matching perspective camera; see lens_params(), which orients the DX
 long edge to the canvas so both engines reproduce the same lens.
 Pairs with camera.frame_components replicate resolve_framing(): centre on the
 matched components' union box, zoom = clamp(0.75 * whole/box, 1, 15).
@@ -49,12 +49,12 @@ DEFAULT_RGB = (0.55, 0.55, 0.55)
 # "DX" sensor 23.6 x 15.8 mm, Tokina 100 mm macro. Blender is a true
 # focal-length camera, so a perspective pair renders the real lens: lens =
 # focal_length_mm with the DX long edge (23.6 mm) oriented to the canvas long
-# edge -- a portrait canvas (the tall machine, ch30 ~675x1600) rotates the
+# edge: a portrait canvas (the tall machine, ch30 ~675x1600) rotates the
 # camera just as the photographer did. The manifest is the canonical
 # long edge (ObjectSizesAway = f / long_edge), so both engines reproduce the
 # lens's long-axis angle of view (~13.5 deg at 100 mm).
 DX_SENSOR_MM = (23.6, 15.8)
-DX_SENSOR_LONG_MM = DX_SENSOR_MM[0]              # 23.6 mm -- long edge
+DX_SENSOR_LONG_MM = DX_SENSOR_MM[0]              # 23.6 mm (long edge)
 DEFAULT_OBJECT_SIZES_AWAY = 4.0
 
 
@@ -211,10 +211,10 @@ def resolve_framing(cam, boxes, mesh_lo, mesh_hi):
 
 
 def compute_framing(c, boxes, mesh_lo, mesh_hi, ext, w, h, frozen=None):
-    """Framing scalars for camera spec ``c`` — bpy-free, so probe + render share it.
+    """Framing scalars for camera spec ``c`` (bpy-free, so probe + render share it).
 
-    ``frozen`` (bench fixed-frame mode, cad/comparisons/bench) pins ``need_w`` — the
-    projected world width the fit is derived from — to a value computed ONCE from
+    ``frozen`` (bench fixed-frame mode, cad/comparisons/bench) pins ``need_w`` (the
+    projected world width the fit is derived from) to a value computed ONCE from
     the family's unperturbed camera, so an az/el/roll perturbation reuses the base
     framing instead of silently re-fitting to its own projected bbox. ``target``
     still comes from ``c`` (a target-perturbation case moves the aim point) and
@@ -248,7 +248,7 @@ def aim_camera(cam, cam_data, c, boxes, mesh_lo, mesh_hi, ext, w, h, frozen=None
     interactive pose_studio.py so a pose adjusted in the viewport reproduces
     1:1 on the next render_offline.py run. Returns (target, zoom, cam_dist)
     for callers that want to invert/inspect the framing. ``frozen`` (bench)
-    pins the fit basis — see compute_framing.
+    pins the fit basis; see compute_framing.
     """
     f = compute_framing(c, boxes, mesh_lo, mesh_hi, ext, w, h, frozen)
     r, u, o = f["r"], f["u"], f["o"]
@@ -311,13 +311,13 @@ def main():
     scene.camera = cam
 
     # Serve mode (bench T2 closed loop): keep the assembly loaded and render one
-    # camera per stdin JSON line {id,camera,width,height,frozen,out} — avoids the
+    # camera per stdin JSON line {id,camera,width,height,frozen,out}, avoiding the
     # ~40 s reload per round. Prints "SERVED <id>" per frame; blank line exits.
     if job.get("serve"):
         import sys as _sys
         # Cold-load (importing all N part STLs + building the scene graph) can run
         # well past a request's own render timeout under CPU contention (no GPU on
-        # this seat -- WORKBENCH falls back to software rasterization). Emit a
+        # this seat; WORKBENCH falls back to software rasterization). Emit a
         # readiness sentinel the CLIENT waits on BEFORE issuing any request, so a
         # request's timeout measures only the render step, never the reload.
         print("READY", flush=True)

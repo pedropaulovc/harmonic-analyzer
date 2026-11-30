@@ -24,18 +24,18 @@ RELATION_NAME_MAP: dict[str, int] = {
     "perpendicular": 8,
     "coincident": 9,  # accepts point refs, e.g. ("Circle_1.center", "origin")
     "concentric": 10,
-    "symmetric": 11,  # swConstraintType_SYMMETRIC — requires entity3 (centerline)
-    "midpoint": 12,  # swConstraintType_ATMIDDLE — point + segment
+    "symmetric": 11,  # swConstraintType_SYMMETRIC (requires entity3 centerline)
+    "midpoint": 12,  # swConstraintType_ATMIDDLE (point + segment)
     "equal": 14,  # swConstraintType_SAMELENGTH
     "fix": 17,  # swConstraintType_FIXED
-    "horizontal_points": 25,  # swConstraintType_HORIZPOINTS — two points
-    "vertical_points": 26,  # swConstraintType_VERTPOINTS — two points
+    "horizontal_points": 25,  # swConstraintType_HORIZPOINTS (two points)
+    "vertical_points": 26,  # swConstraintType_VERTPOINTS (two points)
     "collinear": 27,  # swConstraintType_COLINEAR (single-l spelling)
-    "coradial": 28,  # swConstraintType_CORADIAL — two arcs/circles
-    "merge": 42,  # swConstraintType_MERGEPOINTS — two points; the absorbed
+    "coradial": 28,  # swConstraintType_CORADIAL (two arcs/circles)
+    "merge": 42,  # swConstraintType_MERGEPOINTS (two points; the absorbed
     # point's COM dispatch dies ("disconnected from its clients"), so point
-    # refs must be re-resolved after a merge — which lazy resolution does.
-    "intersection": 56,  # swConstraintType_INTERSECTION — point + two segments
+    # refs must be re-resolved after a merge, which lazy resolution does.)
+    "intersection": 56,  # swConstraintType_INTERSECTION (point + two segments)
 }
 
 # Relations that take a third entity: the centerline of symmetry for
@@ -46,15 +46,15 @@ _THREE_ENTITY_RELATIONS: frozenset[str] = frozenset({"symmetric", "intersection"
 
 # Point refs: ``"<EntityID>.<suffix>"`` resolves a sketch point belonging to
 # a registered segment, and the reserved ref ``"origin"`` resolves the sketch
-# origin's external sketch point. Resolution is lazy — the ISketchPoint
+# origin's external sketch point. Resolution is lazy: the ISketchPoint
 # dispatch is fetched from the live segment handle at constraint/dimension
 # time and never stored, so refs cannot go stale across sketch-registry
 # resets or a ``merge`` relation (which destroys the absorbed point's
-# dispatch — probed live on SW 2026).
+# dispatch, probed live on SW 2026).
 POINT_REF_SUFFIXES: dict[str, str] = {
     "center": "GetCenterPoint2",  # circles, arcs, ellipses
     "start": "GetStartPoint2",  # lines, arcs, splines (circumference point
-    "end": "GetEndPoint2",  # on full circles — rarely what you want)
+    "end": "GetEndPoint2",  # on full circles, rarely what you want)
 }
 ORIGIN_REF = "origin"
 
@@ -70,7 +70,7 @@ def _resolve_origin_point(adapter: Any) -> Any:
 
     Selects ``"Point1@Origin"`` as ``EXTSKETCHPOINT`` and recovers the
     dispatch from the selection manager. The ``Callout`` argument must be
-    the typed null from :func:`null_callout` — a bare ``None`` makes
+    the typed null from :func:`null_callout`; a bare ``None`` makes
     ``SelectByID2`` return ``False`` for every name (probed live on
     SW 2026). Falls back to an empty-name location select at (0, 0, 0).
 
@@ -144,7 +144,7 @@ def _resolve_entity_ref(adapter: Any, ref: str) -> Any:
 
     Plain IDs return the registered segment dispatch unchanged. Point refs
     fetch the ISketchPoint freshly from the live segment (method-flagged
-    call — probed to resolve as a method, not a property, on SW 2026).
+    call, probed to resolve as a method, not a property, on SW 2026).
     """
     if ref == ORIGIN_REF:
         return _resolve_origin_point(adapter)
@@ -176,13 +176,10 @@ def _resolve_entity_ref(adapter: Any, ref: str) -> Any:
         )
 
     # Registry entries are heterogeneous (lines, arcs, ellipses, splines).
-    # ``concrete_sketch_segment`` re-binds a segment from the base
-    # ``ISketchSegment`` makepy wraps create-call returns in to its derived
-    # ``ISketchLine``/``ISketchArc``/… class, where ``GetStartPoint2``/etc. are
-    # declared DISPID methods. Segments are already re-bound at registration
-    # (register_entity), so this is normally a no-op; re-bind defensively here
-    # too — the call is idempotent — in case a dispatch reached the registry by
-    # another path.
+    # Re-bind from base ``ISketchSegment`` to the derived interface
+    # (``ISketchLine``, ``ISketchArc``, ...) for DISPID access to
+    # ``GetStartPoint2`` etc. Idempotent safeguard in case a dispatch bypassed
+    # ``register_entity``.
     from .. import sw_type_info as _sw_type_info
 
     typed = _sw_type_info.concrete_sketch_segment(entity)
@@ -199,7 +196,7 @@ def _resolve_entity_ref(adapter: Any, ref: str) -> Any:
 
 
 # swConstrainedStatus_e values (SolidWorks.Interop.swconst) returned by
-# ``ISketch::GetConstrainedStatus`` — the authoritative sketch definition
+# ``ISketch::GetConstrainedStatus``, the authoritative sketch definition
 # probe. Maps raw value -> (definition_state, is_fully_defined).
 CONSTRAINED_STATUS_MAP: dict[int, tuple[str, bool | None]] = {
     1: ("unknown", None),  # swUnknownConstraint
@@ -389,39 +386,12 @@ class SolidWorksSketchMixin:
 def _create_sketch_impl(adapter: Any, plane: str) -> AdapterResult[str]:
     """Open a new sketch on a named reference plane.
 
-    The function resolves English short-hand names (``"Top"``, ``"Front"``,
-    ``"Right"``, ``"XY"``, ``"XZ"``, ``"YZ"``) to their full SolidWorks plane
-    names and also tries Spanish locale aliases (``"Planta"``, ``"Alzado"``,
-    ``"Vista lateral"``).  If named lookup fails, ``Extension.SelectByID2``
-    with entity type ``"PLANE"`` is attempted with three different callout
-    variants.
-
-    When the sketch is successfully opened, ``adapter.currentSketchManager``,
-    ``adapter.currentSketch``, ``adapter._sketch_count``, and
-    ``adapter._last_sketch_name`` are updated.
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter`` with a non-``None``
-            ``currentModel``.
-        plane: Reference-plane identifier.  Accepts short English names
-            (``"Top"``, ``"Front"``, ``"Right"``, ``"XY"``, ``"XZ"``,
-            ``"YZ"``) or the exact SolidWorks plane name as it appears in
-            the FeatureManager tree.
-
-    Returns:
-        AdapterResult[str]: On success, ``data`` is the sketch name string
-        (e.g. ``"Sketch1"``).  On failure, ``status`` is ``ERROR``.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when no plane
-            candidate can be selected.
-
-    Example::
-
-        from solidworks_mcp.adapters import pywin32_sketch_ops
-
-        result = pywin32_sketch_ops.create_sketch(adapter, "Front")
-        print(result.data)  # "Sketch1"
+    Resolves shorthand names (``"Top"``, ``"Front"``, ``"Right"``, ``"XY"``,
+    ``"XZ"``, ``"YZ"``), Spanish aliases (``"Planta"``, ``"Alzado"``,
+    ``"Vista lateral"``), or exact FeatureManager plane names, falling back to
+    ``SelectByID2`` callout variants. Updates ``currentSketchManager``,
+    ``currentSketch``, ``_sketch_count``, and ``_last_sketch_name``. Returns
+    the sketch name (e.g. ``"Sketch1"``).
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -536,7 +506,7 @@ def _create_sketch_impl(adapter: Any, plane: str) -> AdapterResult[str]:
         if not adapter.currentSketch:
             # Prefer the method-flagged ``currentModel`` dispatch: a bare
             # ``swApp.ActiveDoc`` is not flagged, so its ``GetActiveSketch2``
-            # resolves to a non-callable and silently yields ``None`` — which
+            # resolves to a non-callable and silently yields ``None``, which
             # forces the synthetic ``Sketch_N`` fallback name and makes the
             # sketch unselectable by later features.
             adapter.currentSketch = adapter._attempt(
@@ -563,32 +533,10 @@ def _create_sketch_impl(adapter: Any, plane: str) -> AdapterResult[str]:
 def _add_line_impl(
     adapter: Any, x1: float, y1: float, x2: float, y2: float
 ) -> AdapterResult[str]:
-    """Add a straight line segment to the active sketch.
+    """Add a straight line segment (mm) via ``SketchManager.CreateLine``.
 
-    Calls ``SketchManager.CreateLine`` and registers the resulting entity in
-    the adapter\'s internal sketch-entity registry so it can be referenced by
-    subsequent dimension and constraint calls.
-
-    Args:
-        adapter: A ``PyWin32Adapter`` with an open sketch
-            (``currentSketchManager`` must be non-``None``).
-        x1: Start X coordinate in **millimetres**.
-        y1: Start Y coordinate in **millimetres**.
-        x2: End X coordinate in **millimetres**.
-        y2: End Y coordinate in **millimetres**.
-
-    Returns:
-        AdapterResult[str]: On success, ``data`` is the registered entity ID
-        string (e.g. ``"Line_1"``).  On failure, ``status`` is ``ERROR``.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when
-            ``CreateLine`` returns ``None``.
-
-    Example::
-
-        result = pywin32_sketch_ops.add_line(adapter, 0, 0, 50, 0)
-        print(result.data)  # "Line_1"
+    Registers the entity in the sketch-entity registry and returns its ID
+    (e.g. ``"Line_1"``).
     """
     if not adapter.currentSketchManager:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active sketch")
@@ -615,20 +563,13 @@ def _add_line_impl(
 def _create_direct_to_db(
     adapter: Any, operation_name: str, operation: Any
 ) -> AdapterResult[str]:
-    """Run one entity-creating closure with ``SketchManager.AddToDB`` on.
+    """Run one entity-creating closure with ``SketchManager.AddToDB`` enabled.
 
-    With ``AddToDB`` off, SolidWorks places each new entity through the
-    interactive inference engine: an endpoint within the on-screen snap
-    radius of another entity, grid point or the origin moves onto it and an
-    automatic relation is added. The radius is in screen pixels, so whether a
-    point snaps depends on the seat's window size and zoom, and the same
-    recipe authored different geometry on different seats. ``AddToDB`` writes
-    the entity at its exact coordinates instead; exactly coincident endpoints
-    still merge in the sketch database. Relations a profile needs must be
-    added explicitly. The previous value is restored, so a caller that turned
-    it on around several entities keeps its own setting.
-    ``DisplayWhenAdded`` is left alone: it only defers drawing the entity on
-    screen and SolidWorks' default (``True``) is not changed anywhere.
+    With ``AddToDB`` off, SolidWorks snaps endpoints within a screen-pixel
+    radius (dependent on window size/zoom) and inserts automatic relations.
+    ``AddToDB`` writes exact coordinates instead (coincident endpoints still
+    merge; relations must be added explicitly) and restores the prior flag
+    afterward. Leaves ``DisplayWhenAdded`` unchanged.
     """
 
     def direct() -> str:
@@ -648,28 +589,9 @@ def _create_direct_to_db(
 def _add_circle_impl(
     adapter: Any, center_x: float, center_y: float, radius: float
 ) -> AdapterResult[str]:
-    """Add a circle to the active sketch defined by centre and radius.
+    """Add a circle by centre and radius (mm) via ``CreateCircleByRadius``.
 
-    Calls ``SketchManager.CreateCircleByRadius`` and registers the entity.
-
-    Args:
-        adapter: A ``PyWin32Adapter`` with an open sketch.
-        center_x: Circle centre X coordinate in **millimetres**.
-        center_y: Circle centre Y coordinate in **millimetres**.
-        radius: Circle radius in **millimetres**.
-
-    Returns:
-        AdapterResult[str]: On success, ``data`` is the registered entity ID
-        (e.g. ``"Circle_2"``).  On failure, ``status`` is ``ERROR``.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when
-            ``CreateCircleByRadius`` returns ``None``.
-
-    Example::
-
-        result = pywin32_sketch_ops.add_circle(adapter, 25.0, 0.0, 10.0)
-        print(result.data)  # "Circle_2"
+    Registers the entity and returns its ID (e.g. ``"Circle_2"``).
     """
     if not adapter.currentSketchManager:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active sketch")
@@ -698,30 +620,10 @@ def _add_circle_impl(
 def _add_rectangle_impl(
     adapter: Any, x1: float, y1: float, x2: float, y2: float
 ) -> AdapterResult[str]:
-    """Add a corner-defined rectangle to the active sketch.
+    """Add a corner-defined rectangle (mm) via ``CreateCornerRectangle``.
 
-    Calls ``SketchManager.CreateCornerRectangle`` which returns an array of
-    four line entities.  The array is registered as a single composite entity.
-
-    Args:
-        adapter: A ``PyWin32Adapter`` with an open sketch.
-        x1: First corner X coordinate in **millimetres**.
-        y1: First corner Y coordinate in **millimetres**.
-        x2: Opposite corner X coordinate in **millimetres**.
-        y2: Opposite corner Y coordinate in **millimetres**.
-
-    Returns:
-        AdapterResult[str]: On success, ``data`` is the composite entity ID
-        (e.g. ``"Rectangle_3"``).  On failure, ``status`` is ``ERROR``.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when
-            ``CreateCornerRectangle`` returns ``None``.
-
-    Example::
-
-        result = pywin32_sketch_ops.add_rectangle(adapter, 0, 0, 40, 20)
-        print(result.data)  # "Rectangle_3"
+    Registers the returned four-line array as one composite entity and returns
+    its ID (e.g. ``"Rectangle_3"``).
     """
     if not adapter.currentSketchManager:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active sketch")
@@ -742,7 +644,7 @@ def _add_rectangle_impl(
             raise Exception("Failed to create rectangle")
         entity_id = cast(str, adapter._register_sketch_entity("Rectangle", lines))
         # Like polygons, rectangles register as a SAFEARRAY tuple of segment
-        # handles — no single dispatch ``GetCenterPoint`` to recover the
+        # handles, with no single dispatch ``GetCenterPoint`` to recover the
         # geometric centre from later. Stash it now so the rectangle ID is a
         # valid seed for ``sketch_circular_pattern``.
         adapter._sketch_entity_centers[entity_id] = (
@@ -763,38 +665,9 @@ def _add_arc_impl(
     end_x: float,
     end_y: float,
 ) -> AdapterResult[str]:
-    """Add a circular arc to the active sketch.
+    """Add a CCW circular arc (coords in mm, Z=0) via ``SketchManager.CreateArc``.
 
-    Calls ``SketchManager.CreateArc`` with a counter-clockwise direction
-    flag (``1``).  All coordinates must lie in the sketch plane; the Z
-    component is always forced to ``0``.
-
-    Args:
-        adapter: A ``PyWin32Adapter`` with an open sketch.
-        center_x: Arc centre X in **millimetres**.
-        center_y: Arc centre Y in **millimetres**.
-        start_x: Arc start point X in **millimetres**.
-        start_y: Arc start point Y in **millimetres**.
-        end_x: Arc end point X in **millimetres**.
-        end_y: Arc end point Y in **millimetres**.
-
-    Returns:
-        AdapterResult[str]: On success, ``data`` is the registered entity ID
-        (e.g. ``"Arc_4"``).  On failure, ``status`` is ``ERROR``.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when
-            ``CreateArc`` returns ``None``.
-
-    Example::
-
-        result = pywin32_sketch_ops.add_arc(
-            adapter,
-            center_x=0, center_y=0,
-            start_x=10, start_y=0,
-            end_x=0, end_y=10,
-        )
-        print(result.data)  # "Arc_4"
+    Registers the entity and returns its ID (e.g. ``"Arc_4"``).
     """
     if not adapter.currentSketchManager:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active sketch")
@@ -830,35 +703,10 @@ def _add_arc_impl(
 def _add_spline_impl(
     adapter: Any, points: list[dict[str, float]]
 ) -> AdapterResult[str]:
-    """Add a NURBS spline through the supplied control points.
+    """Add a NURBS spline via ``CreateSpline2(points, simulateNaturalEnds=False)``.
 
-    Calls ``SketchManager.CreateSpline2(points, simulateNaturalEnds=False)``
-    with a flattened XYZ coordinate list. Each point dict must contain
-    ``"x"`` and ``"y"`` keys; the Z component is forced to ``0``.
-
-    Args:
-        adapter: A ``PyWin32Adapter`` with an open sketch.
-        points: Ordered list of control-point dicts with keys ``"x"`` and
-            ``"y"`` (in **millimetres**). Minimum 2 points required by
-            SolidWorks. Example::
-
-                [{"x": 0, "y": 0}, {"x": 25, "y": 10}, {"x": 50, "y": 0}]
-
-    Returns:
-        AdapterResult[str]: On success, ``data`` is the registered entity
-        ID string (e.g. ``"Spline_5"``). On failure, ``status`` is
-        ``ERROR``.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when fewer
-            than two points are supplied or ``CreateSpline2`` returns
-            ``None``.
-
-    Example::
-
-        pts = [{"x": 0, "y": 0}, {"x": 20, "y": 15}, {"x": 40, "y": 0}]
-        result = pywin32_sketch_ops.add_spline(adapter, pts)
-        print(result.data)  # "Spline_1"
+    ``points`` is a list of at least 2 ``{"x", "y"}`` dicts in mm (Z forced to 0).
+    Registers the entity and returns its ID (e.g. ``"Spline_5"``).
     """
     if not adapter.currentSketchManager:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active sketch")
@@ -874,7 +722,7 @@ def _add_spline_impl(
         # pywin32 late binding unpacks a bare list into N positional
         # VARIANTs, so SolidWorks sees 3*N+1 arguments instead of 2 and
         # rejects the call with DISP_E_BADPARAMCOUNT. Wrap the doubles in a
-        # SAFEARRAY VARIANT (VT_ARRAY|VT_R8) — the same lazy-import dance as
+        # SAFEARRAY VARIANT (VT_ARRAY|VT_R8), using the same lazy-import dance as
         # add_sketch_constraint so non-Windows CI still exercises this path.
         try:
             import pythoncom as _pythoncom
@@ -902,33 +750,10 @@ def _add_spline_impl(
 def _add_centerline_impl(
     adapter: Any, x1: float, y1: float, x2: float, y2: float
 ) -> AdapterResult[str]:
-    """Add a construction centre-line to the active sketch.
+    """Add a construction centre-line (mm) via ``SketchManager.CreateCenterLine``.
 
-    Centre-lines are used as rotation axes for revolve features and as
-    mirror lines for symmetric sketches.  Calls
-    ``SketchManager.CreateCenterLine``; the resulting entity is not
-    registered in the entity registry because it cannot be dimensioned
-    independently.
-
-    Args:
-        adapter: A ``PyWin32Adapter`` with an open sketch.
-        x1: Start X in **millimetres**.
-        y1: Start Y in **millimetres**.
-        x2: End X in **millimetres**.
-        y2: End Y in **millimetres**.
-
-    Returns:
-        AdapterResult[str]: On success, ``data`` is a timestamped ID string
-        (e.g. ``"Centerline_9341"``).  On failure, ``status`` is ``ERROR``.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when
-            ``CreateCenterLine`` returns ``None``.
-
-    Example::
-
-        result = pywin32_sketch_ops.add_centerline(adapter, 0, -20, 0, 20)
-        print(result.data)  # "Centerline_9341"
+    Used as a revolve axis or mirror line. Returns an ID string (e.g.
+    ``"Centerline_9341"``).
     """
     if not adapter.currentSketchManager:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active sketch")
@@ -962,42 +787,12 @@ def _add_polygon_impl(
     radius: float,
     sides: int,
 ) -> AdapterResult[str]:
-    """Add a regular polygon inscribed in a circle to the active sketch.
+    """Add a regular polygon inscribed in a circle via ``CreatePolygon``.
 
-    Calls ``SketchManager.CreatePolygon(XC, YC, Zc, Xp, Yp, Zp, Sides,
-    Inscribed)``.  All eight arguments are required by the COM API — passing
-    fewer arguments surfaces a pywin32 ``"Parameter not optional."`` error at
-    the SOLIDWORKS boundary.  The vertex point ``(Xp, Yp, Zp)`` is placed on
-    the positive X axis at ``radius`` from centre, which fixes the polygon's
-    rotation reproducibly.
-
-    Args:
-        adapter: A ``PyWin32Adapter`` with an open sketch.
-        center_x: Polygon centre X in **millimetres**.
-        center_y: Polygon centre Y in **millimetres**.
-        radius: Circumradius in **millimetres** (distance from centre to each
-            vertex). Corresponds to ``CreatePolygon(..., Inscribed=True)``,
-            i.e. the polygon is inscribed in a circle of this radius.
-        sides: Number of polygon sides.  SolidWorks accepts 3–40.
-
-    Returns:
-        AdapterResult[str]: On success, ``data`` is the registered entity ID
-        (e.g. ``"Polygon_3"``).  The ID is stored in
-        ``adapter._sketch_entities`` so it can be passed back to
-        ``sketch_linear_pattern`` / ``sketch_circular_pattern`` /
-        ``sketch_mirror`` / ``sketch_offset``.  On failure, ``status`` is
-        ``ERROR``.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when
-            ``CreatePolygon`` returns ``None``.
-
-    Example::
-
-        result = pywin32_sketch_ops.add_polygon(
-            adapter, center_x=0, center_y=0, radius=15.0, sides=6
-        )
-        print(result.data)  # "Polygon_3"
+    Passes all 8 required COM args (fewer triggers ``Parameter not optional``).
+    Places the vertex on +X at circumradius ``radius`` (mm, ``Inscribed=True``)
+    for deterministic orientation; ``sides`` must be 3-40. Registers in
+    ``adapter._sketch_entities`` and returns the ID (e.g. ``"Polygon_3"``).
     """
     if not adapter.currentSketchManager:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active sketch")
@@ -1024,11 +819,11 @@ def _add_polygon_impl(
         if not polygon:
             raise Exception("Failed to create polygon")
         # Register so the returned ID is usable by sketch_linear_pattern,
-        # sketch_circular_pattern, sketch_mirror, and sketch_offset — without
+        # sketch_circular_pattern, sketch_mirror, and sketch_offset; without
         # this the polygon string is opaque and every downstream op fails
         # with "Unknown sketch entity 'Polygon_*'".
         entity_id = cast(str, adapter._register_sketch_entity("Polygon", polygon))
-        # Polygons register as a SAFEARRAY tuple of segments — there's no
+        # Polygons register as a SAFEARRAY tuple of segments, so there's no
         # single dispatch ``GetCenterPoint`` to recover the center from later.
         # Stash the known center so ``sketch_circular_pattern`` can derive the
         # seed-to-axis offset for polygon seeds.
@@ -1045,41 +840,11 @@ def _add_ellipse_impl(
     major_axis: float,
     minor_axis: float,
 ) -> AdapterResult[str]:
-    """Add an axis-aligned ellipse to the active sketch.
+    """Add an axis-aligned ellipse via ``SketchManager.CreateEllipse``.
 
-    Calls ``SketchManager.CreateEllipse`` with the major-axis endpoint on the
-    positive X direction from the centre and the minor-axis endpoint on the
-    positive Y direction.  The ellipse is therefore axis-aligned and cannot
-    be rotated via this function.
-
-    The created ellipse is registered in the adapter's sketch-entity
-    registry so subsequent constraint and dimension calls can reference it
-    by ID, matching the behaviour of ``add_line`` / ``add_circle`` /
-    ``add_arc`` and the mock adapter.
-
-    Args:
-        adapter: A ``PyWin32Adapter`` with an open sketch.
-        center_x: Ellipse centre X in **millimetres**.
-        center_y: Ellipse centre Y in **millimetres**.
-        major_axis: Full major-axis length in **millimetres** (half is used
-            as the offset from centre).
-        minor_axis: Full minor-axis length in **millimetres** (half is used
-            as the offset from centre).
-
-    Returns:
-        AdapterResult[str]: On success, ``data`` is the registered entity ID
-        (e.g. ``"Ellipse_4"``).  On failure, ``status`` is ``ERROR``.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when
-            ``CreateEllipse`` returns ``None``.
-
-    Example::
-
-        result = pywin32_sketch_ops.add_ellipse(
-            adapter, center_x=0, center_y=0, major_axis=30.0, minor_axis=15.0
-        )
-        print(result.data)  # "Ellipse_4"
+    Centre and full ``major_axis`` / ``minor_axis`` lengths are in mm (major on
+    +X, minor on +Y; not rotatable). Registers the entity and returns its ID
+    (e.g. ``"Ellipse_4"``).
     """
     if not adapter.currentSketchManager:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active sketch")
@@ -1118,49 +883,15 @@ def _add_sketch_constraint_impl(
     relation_type: str,
     entity3: str | None = None,
 ) -> AdapterResult[str]:
-    """Add a geometric relation (constraint) between sketch entities.
+    """Add a geometric relation via ``ISketchRelationManager.AddRelation``.
 
-    Resolves ``entity1`` (and ``entity2``/``entity3`` if provided) against the
-    adapter's sketch-entity registry, then calls
-    ``ISketchRelationManager.AddRelation(entities, relation_type_enum)`` on
-    the active sketch. Entity handles are passed as a
-    ``VARIANT(VT_ARRAY | VT_DISPATCH, [...])`` — pywin32 will not marshal a
-    plain Python list of CDispatch objects to a SAFEARRAY by itself.
+    Uses ``AddRelation`` with ``VARIANT(VT_ARRAY | VT_DISPATCH, [...])``
+    because legacy ``SketchAddConstraints`` no-ops on SW 2026/3DEXPERIENCE and
+    pywin32 cannot marshal a plain list of CDispatch objects.
 
-    The legacy ``IModelDoc2.SketchAddConstraints`` API silently no-ops on
-    SW 2026/3DEXPERIENCE despite accepting the call, so this implementation
-    uses the modern ``ISketchRelationManager.AddRelation`` per the official
-    SolidWorks API docs.
-
-    Supported ``relation_type`` strings (case-insensitive): ``"horizontal"``,
-    ``"vertical"``, ``"parallel"``, ``"perpendicular"``, ``"tangent"``,
-    ``"coincident"``, ``"concentric"``, ``"equal"``, ``"symmetric"``,
-    ``"collinear"``, ``"fix"``.
-
-    ``"symmetric"`` is the only relation that takes a third entity
-    (``entity3`` — the centerline of symmetry). All other relations reject
-    a non-null ``entity3``.
-
-    Args:
-        adapter: A ``PyWin32Adapter`` with an open sketch and a valid
-            ``currentModel``.
-        entity1: Registered entity ID of the primary sketch entity (from a
-            prior ``add_line`` / ``add_circle`` call), a point ref like
-            ``"Circle_1.center"`` / ``"Line_2.start"`` / ``"Line_2.end"``,
-            or ``"origin"`` for the sketch origin.
-        entity2: Registered entity ID or point ref of the secondary sketch
-            entity, or ``None`` for single-entity relations (horizontal,
-            vertical, fix).
-        relation_type: Constraint type string (see above).
-        entity3: Registered ID of a third entity. Only meaningful for
-            ``"symmetric"`` — pass the centerline ID (from ``add_centerline``)
-            as the line of symmetry. Must be ``None`` for every other
-            relation type.
-
-    Returns:
-        AdapterResult[str]: On success, ``data`` is the registered entity ID
-        of the new constraint object (e.g. ``"Constraint_3"``). On failure,
-        ``status`` is ``ERROR``.
+    Entities may be registered IDs, point refs (``"Circle_1.center"``,
+    ``"Line_2.start"``), or ``"origin"``. ``entity3`` is valid only for
+    ``"symmetric"`` (the centerline of symmetry). Returns the constraint ID.
     """
     if not adapter.currentSketchManager:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active sketch")
@@ -1192,7 +923,7 @@ def _add_sketch_constraint_impl(
             )
 
         # Each ref may be a plain registry ID, a "<ID>.<suffix>" point ref,
-        # or "origin" — _resolve_entity_ref raises with a targeted message.
+        # or "origin"; _resolve_entity_ref raises with a targeted message.
         entities = [_resolve_entity_ref(adapter, entity1)]
         if entity2:
             entities.append(_resolve_entity_ref(adapter, entity2))
@@ -1232,7 +963,7 @@ def _add_sketch_constraint_impl(
             raise Exception("Active sketch has no RelationManager")
 
         # pywin32 won't auto-marshal a Python list of CDispatch entities to a
-        # SAFEARRAY — the VT_ARRAY|VT_DISPATCH variant is the shape SolidWorks
+        # SAFEARRAY; the VT_ARRAY|VT_DISPATCH variant is the shape SolidWorks
         # accepts. Mirror the lazy-import dance used for sw_type_info above so
         # non-Windows CI (where pywin32 isn't installed) still exercises this
         # call path; fake adapters used in unit tests accept any sequence.
@@ -1250,7 +981,7 @@ def _add_sketch_constraint_impl(
             )
         elif sys.platform == "win32":
             # On Windows the real adapter feeds entities to a live COM method
-            # that requires the SAFEARRAY shape — fail clearly rather than let
+            # that requires the SAFEARRAY shape. Fail clearly instead of letting
             # AddRelation surface a low-level "server threw an exception" COM
             # error from an unwrappable list argument.
             raise Exception("pywin32 is required for add_sketch_constraint on Windows")
@@ -1351,93 +1082,23 @@ def _add_sketch_dimension_impl(
     dimension_type: str,
     value: float,
 ) -> AdapterResult[str]:
-    """Add a dimension to one or two registered sketch entities.
+    """Add a driving dimension to one or two registered sketch entities.
 
-    Supports linear, angular, radial, diameter, and point-distance
-    dimensions:
+    Supported ``dimension_type`` values (``value`` in mm, or degrees for angular):
+    - ``linear``: single-entity horizontal/vertical smart dim.
+    - ``angular``: angle between two lines sharing a vertex.
+    - ``radial`` / ``diameter``: arc/circle via ``AddRadialDimension2`` /
+      ``AddDiameterDimension2`` (avoids the interactive Modify dialog).
+    - ``horizontal_distance`` / ``vertical_distance`` / ``distance``: between
+      two point refs (``"Circle_1.center"``, ``"Line_2.start"``) or ``"origin"``.
 
-    * **linear** — places a horizontal or vertical smart dimension on a single
-      entity.  The text-placement point is computed by
-      ``adapter._single_line_dimension_placement``.
-    * **angular** — places an angular dimension between two connected line
-      segments sharing a common vertex.  The vertex is found via
-      ``adapter._shared_segment_vertex`` and multiple direction/segment
-      combinations are tried until one succeeds.
-    * **radial** / **diameter** — places a radius or diameter dimension on a
-      selected sketch arc or circle using ``IModelDoc2.AddRadialDimension2`` or
-      ``IModelDoc2.AddDiameterDimension2``.
-    * **horizontal_distance** / **vertical_distance** / **distance** — place a
-      driving dimension between two sketch POINTS via
-      ``IModelDoc2.AddHorizontalDimension2`` / ``AddVerticalDimension2`` /
-      ``AddDimension2`` (aligned). Both entities are required and must be
-      point refs (``"Circle_1.center"``, ``"Line_2.start"``, ``"Line_2.end"``)
-      or ``"origin"`` — the semantic anchor that replaces ``fix`` relations
-      (e.g. dimension a circle's centre from the origin).
-
-    SolidWorks can otherwise enter the interactive ``Modify`` approval flow
-    during sketch dimension creation. The adapter keeps the relevant
-    sketch-input preferences disabled for the full automation session in
-    ``_ComSessionCoordinator.set_automation_preferences`` and uses the dedicated
-    radial/diameter APIs here because that path is more reliable in unattended
-    COM sessions.
-
-    Dimensional values for **linear** and point-distance dimensions are in
-    **millimetres**; for **angular** dimensions they are in **degrees**.
-
-    Args:
-        adapter: A ``PyWin32Adapter`` with an open sketch and a valid
-            ``currentModel`` and ``swApp``.
-        entity1: Registered entity ID of the primary sketch entity, or a
-            point ref / ``"origin"`` for point-distance types.
-        entity2: Registered entity ID or point ref of a secondary sketch
-            entity (required for angular and point-distance dimensions), or
-            ``None``.
-        dimension_type: ``"linear"``, ``"angular"``, ``"radial"``,
-            ``"diameter"``, ``"horizontal_distance"``, ``"vertical_distance"``,
-            or ``"distance"`` (case-insensitive).
-        value: Dimension value. Millimetres for linear, radial, diameter, and
-            point-distance; degrees for angular.
-
-    Returns:
-        AdapterResult[str]: On success, ``data`` is the registered entity ID
-        of the new dimension object.  On failure, ``status`` is ``ERROR``.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when the
-            entity IDs cannot be resolved, the placement cannot be computed,
-            or the SolidWorks ``AddDimension`` call fails.
-
-    Example::
-
-        # Dimension a line to 50 mm
-        result = pywin32_sketch_ops.add_sketch_dimension(
-            adapter, "Line_1", None, "linear", 50.0
-        )
-        print(result.data)  # "Dimension_7"
-
-        # Angular dimension between two intersecting lines
-        result = pywin32_sketch_ops.add_sketch_dimension(
-            adapter, "Line_1", "Line_2", "angular", 45.0
-        )
+    Returns the registered dimension entity ID.
     """
     if not adapter.currentSketchManager:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active sketch")
 
     def _dimension_operation() -> str:
-        """Inner COM closure that resolves entities, places and values the dimension.
-
-        Resolves entity objects from the adapter registry, computes the
-        placement point, suppresses the interactive value dialog, calls
-        ``AddDimension``, then sets the dimensional value via
-        ``SetSystemValue3`` / ``SetSystemValue2`` / ``SystemValue`` fallbacks.
-
-        Returns:
-            str: Registered entity ID for the new dimension display object.
-
-        Raises:
-            Exception: If entity IDs are unknown, placement cannot be
-                determined, or the COM call fails.
-        """
+        """Resolve entities, place the dimension, and set its value via ``SetSystemValue3``/``2``."""
         import math as _math_dim
 
         # Re-assert per-call: SolidWorks resets swInputDimValOnCreate (10)
@@ -1604,7 +1265,7 @@ def _add_sketch_dimension_impl(
             elif dim_type == "distance":
                 # Aligned point-pair dim: swSmartDimensionDirection_e has no
                 # aligned member, so Extension.AddDimension cannot create one
-                # between two points (returns None — verified live on
+                # between two points (returns None, verified live on
                 # SW 2026). AddDimension2 places the classic smart dimension
                 # on the selection, which for two points with the text pushed
                 # along the pair's normal is the aligned distance.
@@ -1664,33 +1325,11 @@ def _add_sketch_dimension_impl(
 
 
 def _select_sketch_entities(adapter: Any, entity_ids: list[str], mark: int) -> None:
-    """Select sketch entities from the registry under a specific mark.
+    """Select registered sketch entities under ``mark`` via ``ISketchSegment.Select4``.
 
-    Resolves each ID against ``adapter._sketch_entities`` and calls
-    ``ISketchSegment.Select4(Append=True, Data)`` on each — with ``Data``
-    being a configured ``ISelectData`` carrying the requested ``mark`` so
-    SolidWorks knows how to interpret the selection (e.g. mark=1 sketch
-    segments + mark=2 centerline for ``SketchMirror``).
-
-    The ``ISelectionMgr`` dispatch needs ``sw_type_info.flag_methods``
-    flagging or pywin32 late binding cannot resolve ``CreateSelectData``
-    and surfaces ``"Member not found."`` from the COM boundary.  This
-    matches the lazy-import dance used by ``add_sketch_constraint``;
-    when ``sw_type_info`` cannot be imported the flagging step is skipped
-    but ``ISelectionMgr.CreateSelectData`` and ``ISketchSegment.Select4``
-    are still invoked.  Callers must therefore not invoke this helper
-    without a live ``ISelectionMgr`` on ``adapter.currentModel``.
-
-    Args:
-        adapter: A ``PyWin32Adapter``.  ``adapter.currentModel`` must be a
-            live ``IModelDoc2`` dispatch.
-        entity_ids: Registry IDs returned by ``add_line`` / ``add_arc`` /
-            etc.  Must be non-empty; resolution failure raises.
-        mark: ``ISelectData.Mark`` value applied to every selection.
-
-    Raises:
-        Exception: If an entity ID is not in the registry or a Select4
-            call returns ``False``.
+    Flags ``ISelectionMgr`` via ``sw_type_info`` so ``CreateSelectData`` does
+    not fail with ``Member not found`` under late binding. Raises if any ID is
+    missing from ``adapter._sketch_entities`` or ``Select4`` returns ``False``.
     """
     try:
         from .. import sw_type_info as _sw_type_info
@@ -1711,24 +1350,14 @@ def _select_sketch_entities(adapter: Any, entity_ids: list[str], mark: int) -> N
                 f"Unknown sketch entity '{ent_id}'. Use IDs returned by "
                 "add_line/add_arc/add_circle/add_spline/add_centerline."
             )
-        # ``ISketchManager::CreatePolygon`` returns the polygon's edges as
-        # a SAFEARRAY, which pywin32 unmarshals to a tuple of
-        # ``ISketchSegment`` handles — there is no single COM object to
-        # ``Select4`` on.  Treat any iterable (tuple/list) as a group of
-        # segments and select each, so a polygon ID can flow into
-        # sketch_linear_pattern / sketch_circular_pattern / sketch_mirror /
-        # sketch_offset the same as any other entity.  Single-segment
-        # entities (lines, arcs, splines, ellipses, centerlines) keep the
-        # original Select4 path.
+        # ``CreatePolygon`` returns a SAFEARRAY (tuple) of segments, not one
+        # dispatch; iterate tuples/lists so group IDs work like single entities.
         if isinstance(entity, (list, tuple)):
             for segment in entity:
-                # ``Select2``/``Select4`` live on ``ISketchSegment`` (and
-                # ``IEntity``); a registered single segment is rebound to a
-                # DERIVED ``ISketchArc``/``ISketchLine`` (which declares neither),
-                # and a polygon-group element is an un-rebound raw dispatch — so
-                # bind to ``ISketchSegment`` for the DISPID-fast select. (NOT
-                # ``IEntity``: its ``Select4`` DISPID 65556 collides with
-                # ``ISketchSegment.Select2``.)
+                # Bind to ``ISketchSegment`` for ``Select4`` (derived
+                # ``ISketchArc``/``ISketchLine`` omit it; avoid ``IEntity``
+                # because its Select4 DISPID 65556 collides with
+                # ``ISketchSegment.Select2``).
                 ok = _sw_type_info.early_bound(segment, "ISketchSegment").Select4(
                     True, select_data
                 )
@@ -1752,48 +1381,12 @@ def _sketch_linear_pattern_impl(
     spacing: float,
     count: int,
 ) -> AdapterResult[str]:
-    """Create a linear sketch pattern from the registered seed entities.
+    """Create a 1D linear sketch pattern via ``CreateLinearSketchStepAndRepeat``.
 
-    Selects ``entities`` then calls
-    ``ISketchManager::CreateLinearSketchStepAndRepeat(NumX, NumY, SpacingX,
-    SpacingY, AngleX, AngleY, DeleteInstances, XSpacingDim, YSpacingDim,
-    AngleDim, CreateNumOfInstancesDimInXDir, CreateNumOfInstancesDimInYDir)``.
-    The COM API expects spacing in metres and angles in radians; this
-    function does both conversions internally.
-
-    The ``(direction_x, direction_y)`` vector defines pattern direction 1
-    (``AngleX``).  Direction 2 (``AngleY``) is set perpendicular so the SW
-    UI shows a clean axis frame, but ``NumY`` stays at 1 so no second-axis
-    instances are produced.
-
-    Args:
-        adapter: A ``PyWin32Adapter`` with an open sketch.
-        entities: Registered entity IDs to pattern.  Must be non-empty.
-        direction_x: Pattern direction X component (unit-less, any non-zero
-            vector is normalised internally via ``atan2``).
-        direction_y: Pattern direction Y component.
-        spacing: Distance between instances in **millimetres**.
-        count: Total number of instances (including the seed).  Must be at
-            least 2.
-
-    Returns:
-        AdapterResult[str]: On success, ``data`` is a synthesised
-        ``"LinearPattern_<count>x<spacing>_<rand>"`` ID — the COM method
-        only returns a boolean, so no usable SW handle exists.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when
-            inputs are invalid, an entity isn't registered, or
-            ``CreateLinearSketchStepAndRepeat`` returns ``False``.
-
-    Example::
-
-        # 5 copies of Line_1 along +X, 15 mm apart
-        result = pywin32_sketch_ops.sketch_linear_pattern(
-            adapter, ["Line_1"], direction_x=1.0, direction_y=0.0,
-            spacing=15.0, count=5
-        )
-        print(result.data)  # "LinearPattern_5x15.0_8765"
+    ``spacing`` is in mm (converted to m); ``(direction_x, direction_y)`` sets
+    ``AngleX`` via ``atan2`` with ``NumY=1`` and ``count >= 2``. Returns a
+    synthesized ``"LinearPattern_<count>x<spacing>_<rand>"`` ID because the COM
+    call only returns a bool.
     """
     if not adapter.currentSketchManager:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active sketch")
@@ -1866,56 +1459,13 @@ def _sketch_circular_pattern_impl(
     angle: float,
     count: int,
 ) -> AdapterResult[str]:
-    """Create a circular sketch pattern from the registered seed entities.
+    """Create a circular sketch pattern about the sketch origin via ``CreateCircularSketchStepAndRepeat``.
 
-    Selects ``entities`` then calls
-    ``ISketchManager::CreateCircularSketchStepAndRepeat(ArcRadius, ArcAngle,
-    PatternNum, PatternSpacing, PatternRotate, DeleteInstances, RadiusDim,
-    AngleDim, CreateNumOfInstancesDim)``.
-
-    ``ArcRadius`` is the radius at which SW places the pattern instances
-    — getting it wrong puts every copy on a tight cluster around the
-    seed rather than the intended ring.  We derive it from the first
-    registered entity's centre (via ``ISketchArc.GetCenterPoint`` once
-    the dispatch is flagged) relative to the sketch origin.  The COM
-    API has no pattern-centre parameter — the rotation axis is implied
-    by ``(ArcRadius, ArcAngle)`` relative to the seed, so the rotation
-    axis is always the **sketch origin**.  Callers who want a different
-    pattern centre must position the seed relative to the desired
-    centre (then translate the sketch as a whole, or use a sketch
-    plane offset).
-
-    ``PatternSpacing`` is the per-instance angle in radians.  For a
-    full 360° pattern we use ``angle / count`` so the last instance
-    lands one slot before the seed (tiles cleanly).  For partial sweeps
-    (< 360°) we use ``angle / (count - 1)`` so the last instance lands
-    at the full requested angle.
-
-    Args:
-        adapter: A ``PyWin32Adapter`` with an open sketch.
-        entities: Registered entity IDs to pattern.  Must be non-empty.
-        angle: Total swept angle in **degrees** (e.g. ``360`` for a full
-            ring or ``180`` for a half-circle).  Must be > 0.
-        count: Total number of instances (including the seed).  Must be
-            at least 2.
-
-    Returns:
-        AdapterResult[str]: On success, ``data`` is a synthesised
-        ``"CircularPattern_<count>x<angle>deg_<rand>"`` ID — the COM
-        method only returns a boolean.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when
-            inputs are invalid, an entity isn't registered, or the COM
-            call returns ``False``.
-
-    Example::
-
-        # 6 evenly-spaced copies of Circle_1 around the origin
-        result = pywin32_sketch_ops.sketch_circular_pattern(
-            adapter, ["Circle_1"], 360.0, 6
-        )
-        print(result.data)  # "CircularPattern_6x360.0deg_4321"
+    Derives ``(ArcRadius, ArcAngle)`` from the first seed's centre relative to
+    the sketch origin (the COM API has no pattern-centre parameter). ``angle``
+    is total sweep in degrees (``angle / count`` for 360°, else
+    ``angle / (count - 1)``), ``count >= 2``. Returns a synthesized ID since
+    the COM call only returns a bool.
     """
     if not adapter.currentSketchManager:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active sketch")
@@ -1940,27 +1490,11 @@ def _sketch_circular_pattern_impl(
         try:
             _select_sketch_entities(adapter, entities, mark=0)
 
-            # The COM API doesn't take pattern-centre coordinates directly.
-            # Instead:
-            #   ``ArcRadius`` = distance from the seed to the rotation axis.
-            #   ``ArcAngle``  = angle (radians) **from the seed toward the
-            #                   rotation axis**, NOT a starting angle. With
-            #                   ArcAngle=0 SW puts the axis at +X relative
-            #                   to the seed.
-            # We recover both by reading the seed's centre via
-            # ``ISketchArc.GetCenterPoint`` (after flagging the dispatch
-            # with sw_type_info — pywin32 late binding otherwise resolves
-            # the method as a tuple-valued property) and computing the
-            # offset to the rotation-axis origin.  Caller-supplied
-            # ``(center_x, center_y)`` is rejected above when non-zero, so
-            # the rotation axis is always at the sketch origin here.
-            #
-            # Without this fix, ArcAngle=0 + ArcRadius=1 mm puts every
-            # instance on a tiny ring beside the seed instead of the
-            # intended pattern (caught by the #17 live screenshot). Falls
-            # back to placing the axis at angle π from the seed if
-            # GetCenterPoint isn't available; that still works when the
-            # user positions the seed on the +X side of the origin.
+            # ArcRadius is the seed-to-axis distance; ArcAngle is the angle (rad)
+            # from the seed toward the axis (not a starting angle; ArcAngle=0 puts
+            # the axis at +X from the seed). Compute both from the seed's centre
+            # relative to the sketch origin (non-zero centers are rejected above;
+            # wrong values collapse instances to a 1 mm ring, see #17).
             try:
                 from .. import sw_type_info as _sw_type_info
             except ImportError:
@@ -1970,20 +1504,13 @@ def _sketch_circular_pattern_impl(
 
             seed_xy: tuple[float, float] | None = None
 
-            # Group entities (polygons via ``CreatePolygon``, rectangles via
-            # ``CreateCornerRectangle``) register as a SAFEARRAY of segments
-            # — a tuple, not a single dispatch — so the ``GetCenterPoint``
-            # path below would silently fall back to a 1 mm placeholder
-            # radius. ``_add_polygon_impl`` / ``_add_rectangle_impl`` stash
-            # the seed centre in ``_sketch_entity_centers`` at register time;
-            # use that. Any future tuple-registering primitive that forgets
-            # to populate the cache falls through to the clear-error branch
-            # below.
+            # Polygons/rectangles register as segment tuples without
+            # GetCenterPoint, so read the centre stashed in _sketch_entity_centers.
             if isinstance(first_entity, (list, tuple)):
                 seed_xy = adapter._sketch_entity_centers.get(entities[0])
                 if seed_xy is None:
                     # Polygons and rectangles always reach the cached branch
-                    # above, so naming them here would be misleading — the
+                    # above, so naming them here would be misleading: the
                     # caller is hitting this with a group seed whose
                     # ``add_*`` writer never stashed a centre. List only the
                     # always-works primitive types.
@@ -1999,26 +1526,16 @@ def _sketch_circular_pattern_impl(
                 and first_entity is not None
                 and _sw_type_info is not None
             ):
-                # GetCenterPoint lives on multiple sketch-entity interfaces
-                # (ISketchArc for arcs/circles, ISketchEllipse for ellipses),
-                # all with the same zero-arg signature. Flag every interface
-                # we might encounter so the lookup works regardless of seed
-                # type — without this, an ellipse seed silently resolves
-                # GetCenterPoint as a property and the pattern is laid out
-                # at a bogus 1 mm radius.
-                # The registry does not retain whether this dispatch is an
-                # ISketchArc or ISketchEllipse; their DISPIDs need not match.
+                # Flag GetCenterPoint by name (shared by ISketchArc and
+                # ISketchEllipse, whose DISPIDs may differ) so pywin32 invokes
+                # it as a method instead of a property.
                 _sw_type_info.flag_method_names(first_entity, "GetCenterPoint")
                 point = adapter._attempt(lambda: first_entity.GetCenterPoint())
                 if point is not None and hasattr(point, "__len__") and len(point) >= 2:
                     seed_xy = (float(point[0]) * 1000.0, float(point[1]) * 1000.0)
 
-            # Single-dispatch seeds without ``GetCenterPoint`` (line, spline,
-            # centerline) used to fall through here with ``seed_xy is None``
-            # and silently produce a 1 mm placeholder pattern at the wrong
-            # radius — same bug class as the polygon/rectangle tuple case,
-            # but quieter because no exception fires. Surface a clear error
-            # naming the offending seed instead.
+            # Reject seeds without GetCenterPoint (lines, splines, centerlines)
+            # instead of falling back to a bogus 1 mm pattern radius.
             if seed_xy is None:
                 raise Exception(
                     f"sketch_circular_pattern can't derive the seed centre "
@@ -2027,7 +1544,7 @@ def _sketch_circular_pattern_impl(
                     f"Use a circle, arc, ellipse, or polygon seed."
                 )
 
-            # Rotation axis is always the sketch origin (0, 0) — SW's
+            # Rotation axis is always the sketch origin (0, 0); SW's
             # ``CreateCircularSketchStepAndRepeat`` has no pattern-centre
             # parameter, so dx/dy from seed to axis is just ``-seed``.
             dx_mm = -seed_xy[0]
@@ -2036,7 +1553,7 @@ def _sketch_circular_pattern_impl(
             arc_angle_rad = math.atan2(dy_mm, dx_mm) if arc_radius_mm > 0 else 0.0
 
             # ``CreateCircularSketchStepAndRepeat`` silently returns False on
-            # negative ``ArcAngle`` values — the bundled VBA/C# examples all
+            # negative ``ArcAngle`` values; the bundled VBA/C# examples all
             # pass positive radians (e.g. ``4.732863934409`` ≈ 271°).  Python's
             # ``atan2`` produces ``-π`` for a seed on the +X axis (because
             # ``-seed_xy[1]`` is ``-0.0``), which is geometrically equivalent
@@ -2045,7 +1562,7 @@ def _sketch_circular_pattern_impl(
                 arc_angle_rad += 2.0 * math.pi
 
             # ``CreateCircularSketchStepAndRepeat`` silently returns False on
-            # negative ``ArcAngle`` values — the bundled VBA/C# examples all
+            # negative ``ArcAngle`` values; the bundled VBA/C# examples all
             # pass positive radians (e.g. ``4.732863934409`` ≈ 271°).  Python's
             # ``atan2`` produces ``-π`` for a seed on the +X axis (because
             # ``-seed_xy[1]`` is ``-0.0``), which is geometrically equivalent
@@ -2060,7 +1577,7 @@ def _sketch_circular_pattern_impl(
             # instances evenly spaced (instance ``count`` would coincide
             # with the seed). For partial sweeps the last instance should
             # land at the full requested angle, so divide by ``count - 1``
-            # instead — otherwise ``angle=180, count=3`` would reach only
+            # instead; otherwise ``angle=180, count=3`` would reach only
             # 120°.
             angle_rad = math.radians(angle)
             if abs(angle - 360.0) < 1e-9:
@@ -2069,8 +1586,8 @@ def _sketch_circular_pattern_impl(
                 pattern_spacing = angle_rad / (count - 1)
 
             ok = adapter.currentSketchManager.CreateCircularSketchStepAndRepeat(
-                arc_radius_m,  # ArcRadius — seed-to-axis distance (metres)
-                arc_angle_rad,  # ArcAngle — direction from seed to axis (radians)
+                arc_radius_m,  # ArcRadius: seed-to-axis distance (metres)
+                arc_angle_rad,  # ArcAngle: direction from seed to axis (radians)
                 count,  # PatternNum
                 pattern_spacing,  # PatternSpacing (radians)
                 True,  # PatternRotate
@@ -2097,37 +1614,11 @@ def _sketch_circular_pattern_impl(
 def _sketch_mirror_impl(
     adapter: Any, entities: list[str], mirror_line: str
 ) -> AdapterResult[str]:
-    """Mirror sketch entities about a registered centreline.
+    """Mirror registered sketch entities about a centreline via ``IModelDoc2::SketchMirror``.
 
-    Selects the ``entities`` under mark **1** and the ``mirror_line``
-    centreline under mark **2** — those are the marks SOLIDWORKS expects
-    per the ``IModelDoc2::SketchMirror`` documentation — then invokes the
-    method with no arguments.  ``SketchMirror`` returns ``void``, so
-    success is reported by the absence of a COM error and the resulting
-    ID is a synthesised ``"Mirror_<mirror_line_id>_<rand>"`` string.
-
-    Args:
-        adapter: A ``PyWin32Adapter`` with an open sketch.
-        entities: Registered entity IDs to mirror.  Must be non-empty.
-        mirror_line: Registered entity ID of the centreline.  Must be a
-            value previously returned by ``add_centerline``.
-
-    Returns:
-        AdapterResult[str]: On success, ``data`` is a synthesised mirror
-        ID.  On failure, ``status`` is ``ERROR`` with the COM error or a
-        validation message describing the problem.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when the
-            inputs are invalid, an entity isn't in the registry, or the
-            COM call raises.
-
-    Example::
-
-        result = pywin32_sketch_ops.sketch_mirror(
-            adapter, ["Line_1", "Line_2"], "Centerline_1"
-        )
-        print(result.data)  # "Mirror_Centerline_1_3456"
+    Selects ``entities`` under mark 1 and ``mirror_line`` (from
+    ``add_centerline``) under mark 2. ``SketchMirror`` returns void, so on
+    success returns a synthesized ``"Mirror_<mirror_line_id>_<rand>"`` ID.
     """
     if not adapter.currentSketchManager:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active sketch")
@@ -2144,17 +1635,10 @@ def _sketch_mirror_impl(
                 f"Unknown mirror_line entity '{mirror_line}'. Use the ID "
                 "returned by add_centerline."
             )
-        # IModelDoc2::SketchMirror specifies that the mirror axis must be
-        # a centreline; selecting any other segment under mark=2 silently
-        # no-ops on SW. ``add_centerline`` returns IDs prefixed with
-        # ``Centerline_``, so reject anything else up front.
-        # TODO(#24-followup): replace the prefix-string parse with a
-        # proper introspection of the entity's ``ConstructionGeometry``
-        # property on the real adapter (still keep the prefix check on
-        # the mock, where there's no real dispatch to inspect). The
-        # prefix parse is brittle if either side renames its ID scheme;
-        # the SW invariant we're really enforcing is "this segment has
-        # construction-geometry flagged".
+        # SketchMirror requires a centreline under mark=2 (any other segment
+        # no-ops). Reject non-Centerline_ IDs up front.
+        # TODO(#24-followup): inspect ConstructionGeometry on the live dispatch
+        # instead of parsing the ID prefix (keep prefix check for mocks).
         if not mirror_line.startswith("Centerline_"):
             raise Exception(
                 f"mirror_line must be a centerline (from add_centerline), "
@@ -2177,7 +1661,7 @@ def _sketch_mirror_impl(
             # Mark 2 for the centreline.
             _select_sketch_entities(adapter, [mirror_line], mark=2)
 
-            # IModelDoc2::SketchMirror is VT_VOID — no return value, so a
+            # IModelDoc2::SketchMirror is VT_VOID (no return value), so a
             # successful invocation is its own success signal.
             adapter.currentModel.SketchMirror()
         finally:
@@ -2197,46 +1681,12 @@ def _sketch_offset_impl(
     offset_distance: float,
     reverse_direction: bool,
 ) -> AdapterResult[str]:
-    """Offset selected sketch entities by a fixed distance.
+    """Offset selected sketch entities via ``ISketchManager::SketchOffset2``.
 
-    Selects ``entities`` then calls
-    ``ISketchManager::SketchOffset2(Offset, BothDirections, Chain, CapEnds,
-    MakeConstruction, AddDimensions)``.
-
-    ``Offset`` is in metres; a negative value flips the offset direction
-    per the COM docs, so ``reverse_direction=True`` is implemented by
-    negating the value rather than relying on ``BothDirections``.
-
-    The remaining flags are pinned to predictable defaults so the call is
-    deterministic for automation: no caps, no auto-conversion to
-    construction geometry, no on-canvas dimension, and ``Chain=False`` so
-    only the supplied entities are offset (rather than the entire
-    contour they belong to).
-
-    Args:
-        adapter: A ``PyWin32Adapter`` with an open sketch.
-        entities: Registered entity IDs to offset.  Must be non-empty.
-        offset_distance: Offset distance in **millimetres**.  Must be > 0
-            — the direction is controlled by ``reverse_direction``, not
-            the sign.
-        reverse_direction: When ``True``, offset in the opposite of SW's
-            default direction (effectively a negated ``Offset`` argument).
-
-    Returns:
-        AdapterResult[str]: On success, ``data`` is a synthesised
-        ``"Offset_<distance>_<direction>_<rand>"`` ID.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when
-            inputs are invalid, an entity isn't registered, or the COM
-            call returns ``False``.
-
-    Example::
-
-        result = pywin32_sketch_ops.sketch_offset(
-            adapter, ["Line_1"], 5.0, reverse_direction=False
-        )
-        print(result.data)  # "Offset_5.0_outward_9876"
+    ``offset_distance`` is in mm (> 0, converted to m; negated when
+    ``reverse_direction`` is true). Pins ``BothDirections=False``,
+    ``Chain=False``, ``CapEnds=False``, ``MakeConstruction=False``, and
+    ``AddDimensions=False``. Returns a synthesized offset ID.
     """
     if not adapter.currentSketchManager:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active sketch")
@@ -2293,21 +1743,9 @@ def _sketch_offset_impl(
 
 
 def _blank_sketch_impl(adapter: Any, sketch: str) -> AdapterResult[None]:
-    """Hide a named sketch via ``IModelDoc2::BlankSketch``.
+    """Hide a named sketch (e.g. a construction path) via ``IModelDoc2::BlankSketch``.
 
-    Construction sketches (e.g. a chain-pattern path spline) are scaffolding that
-    should not render. Selects the sketch by name and blanks it; a sketch that
-    cannot be selected is a failure the caller sees, but blanking itself is a
-    void call. ``BlankSketch`` resolves as a method because the model was flagged
-    for ``IModelDoc2`` at open.
-
-    Args:
-        adapter: A ``PyWin32Adapter`` with a non-``None`` ``currentModel``.
-        sketch: The sketch feature name (e.g. ``"chain-path"``).
-
-    Returns:
-        AdapterResult[None]: SUCCESS once blanked; ERROR if no active model or
-        the sketch cannot be selected.
+    Returns ``ERROR`` if no model is active or the sketch cannot be selected.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -2333,42 +1771,12 @@ def _blank_sketch_impl(adapter: Any, sketch: str) -> AdapterResult[None]:
 
 
 def _exit_sketch_impl(adapter: Any) -> AdapterResult[None]:
-    """Exit any sketch-edit mode the active model is in and reset adapter state.
+    """Exit any active sketch-edit mode on the model and clear adapter sketch state.
 
-    The previous implementation trusted ``adapter.currentSketchManager`` —
-    a Python-side handle populated only by ``create_sketch`` on **this**
-    adapter instance.  A fresh adapter pointing at a SolidWorks process
-    that already has a sketch open (from a crashed prior run, an
-    aborted automation, or a manual user edit) would report
-    ``WARNING: "No active sketch to exit"`` while SW was still sitting
-    in sketch-edit mode — and every subsequent ``create_sketch`` then
-    failed with ``Failed to select plane: Front Plane`` because SW
-    can't open a new sketch while one is already active.
-
-    Now queries ``IModelDoc2.GetActiveSketch2`` to find out what SW
-    actually has open, and toggles ``SketchManager.InsertSketch(True)``
-    when either SW or the adapter thinks a sketch is in edit mode.
-    Adapter-side state is always cleared on success.
-
-    Args:
-        adapter: A ``PyWin32Adapter`` with a non-``None`` ``currentModel``.
-
-    Returns:
-        AdapterResult[None]: On success, ``status`` is ``SUCCESS``.
-        When neither SW nor the adapter has an active sketch,
-        ``status`` is ``WARNING`` (already-exited is not a failure).
-        When ``currentModel`` is ``None``, also returns ``WARNING`` so
-        defensive cleanup callers don't see spurious errors.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when the
-            ``InsertSketch`` call itself raises.
-
-    Example::
-
-        pywin32_sketch_ops.add_line(adapter, 0, 0, 50, 0)
-        pywin32_sketch_ops.exit_sketch(adapter)
-        # adapter.currentSketch is now None and SW is out of sketch-edit mode
+    Queries ``IModelDoc2.GetActiveSketch2`` in addition to checking
+    ``adapter.currentSketchManager`` so sketches left open by prior runs or
+    manual edits are also closed via ``SketchManager.InsertSketch(True)``.
+    Returns ``WARNING`` when no model or sketch is active.
     """
     if adapter.currentModel is None:
         # No document means nothing can be in sketch-edit mode either.
@@ -2387,8 +1795,8 @@ def _exit_sketch_impl(adapter: Any) -> AdapterResult[None]:
 
         # ``GetActiveSketch2`` is a real zero-arg method on IModelDoc2.
         # Without flagging, pywin32 late binding resolves it as a property
-        # and SW returns ``Member not found`` — the same root cause as
-        # the cross-thread bugs in runbook #5.
+        # and SW returns ``Member not found`` (the same root cause as
+        # the cross-thread bugs in runbook #5).
         if _sw_type_info is not None:
             model = _sw_type_info.early_bound_or_flag(
                 adapter.currentModel, "IModelDoc2", "GetActiveSketch2"
@@ -2397,13 +1805,13 @@ def _exit_sketch_impl(adapter: Any) -> AdapterResult[None]:
             model = adapter.currentModel
 
         # Flagged ``currentModel`` first; unflagged ``ActiveDoc`` only as a
-        # fallback (issue #29 — gencache-state-dependent ``Member not found``).
+        # fallback (issue #29: gencache-state-dependent ``Member not found``).
         sw_active = adapter._attempt(
             lambda: model.GetActiveSketch2()
         ) or adapter._attempt(lambda: adapter.swApp.ActiveDoc.GetActiveSketch2())
         adapter_active = adapter.currentSketchManager
 
-        # Already out of sketch-edit mode — clean up adapter state so a
+        # Already out of sketch-edit mode; clean up adapter state so a
         # future create_sketch starts from a known-good baseline, then
         # warn.  Using ``data`` to signal "no_op" lets callers tell the
         # difference between "I exited a sketch" and "nothing was open".
@@ -2452,51 +1860,11 @@ def _check_sketch_fully_defined_impl(
     adapter: Any,
     sketch_name: str | None = None,
 ) -> AdapterResult[dict[str, Any]]:
-    """Check whether a sketch is fully constrained (fully defined).
+    """Check whether ``sketch_name`` (or the last/active sketch) is fully constrained.
 
-    Queries the SolidWorks sketch object through multiple probe methods
-    because different API versions expose this information differently:
-
-    * ``ISketch.IsFullyConstrained`` (SolidWorks 2018+)
-    * ``ISketch.GetStatus`` returning a status integer
-    * ``ISketch.FullyDefined`` property
-
-    All raw values are normalised through ``_probe_to_flag`` which handles
-    bool, int, float, and string representations.  When the targeted sketch
-    cannot be found, the active model\'s current sketch is probed instead.
-
-    Args:
-        adapter: A ``PyWin32Adapter`` with a non-``None`` ``currentModel``.
-        sketch_name: Name of the sketch feature as it appears in the
-            FeatureManager tree (e.g. ``"Sketch1"``).  When ``None``, the
-            adapter\'s ``_last_sketch_name`` is used, then the currently open
-            sketch.
-
-    Returns:
-        AdapterResult[dict[str, Any]]: On success, ``data`` is a dict:
-
-        .. code-block:: python
-
-            {
-                "sketch_name": "Sketch1",
-                "fully_defined": True,          # bool or None
-                "state": "fully_defined",        # or "not_fully_defined" / "unknown"
-                "source_api": "IsFullyConstrained",  # probe that succeeded
-            }
-
-        On failure, ``status`` is ``ERROR``.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` on unexpected
-            COM errors.
-
-    Example::
-
-        result = pywin32_sketch_ops.check_sketch_fully_defined(adapter, "Sketch1")
-        if result.data["fully_defined"]:
-            print("Sketch is fully constrained")
-        else:
-            print("Sketch state:", result.data["state"])
+    Probes ``ISketch.IsFullyConstrained``, ``GetStatus``, and ``FullyDefined``
+    across SW API versions, normalizing via ``_probe_to_flag``. Returns
+    ``{sketch_name, fully_defined, state, source_api}``.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -2556,21 +1924,7 @@ def _check_sketch_fully_defined_impl(
         return None
 
     def _probe_to_flag(source: str, raw: Any) -> bool | None:
-        """Interpret a raw probe result according to the property-name semantics.
-
-        The SolidWorks API uses both positive and negative naming conventions
-        (``IsFullyConstrained`` vs ``IsUnderDefined``) so the source name is
-        used as a hint when interpreting the raw value.
-
-        Args:
-            source: The name of the API attribute that produced ``raw``, e.g.
-                ``"IsFullyConstrained"`` or ``"IsUnderDefined"``.
-            raw: The raw return value from the COM attribute.
-
-        Returns:
-            bool | None: ``True`` if the sketch is fully defined, ``False`` if
-            not, or ``None`` when interpretation is impossible.
-        """
+        """Normalize a raw COM probe value to ``True``/``False``/``None`` using ``source``'s polarity."""
         source_lower = source.lower()
         text_value = str(raw).strip().lower() if raw is not None else ""
         numeric_value = _to_number(raw)
@@ -2694,7 +2048,7 @@ def _check_sketch_fully_defined_impl(
             # as a property instead of a method (verified live on SW 2026:
             # ``GetActiveSketch2`` objects fetched after relations exist on
             # the sketch drift to property resolution even when freshly
-            # flagged — same class as issue #29). Attribute access then
+            # flagged, same class as issue #29). Attribute access then
             # already performs the COM property-get and returns the int, so
             # only call when the member is callable.
             def _read_constrained_status() -> Any:
@@ -2778,7 +2132,7 @@ def _check_sketch_fully_defined_impl(
     )
 
 
-# Reverse of RELATION_NAME_MAP for diagnostics — maps swConstraintType_e
+# Reverse of RELATION_NAME_MAP for diagnostics: maps swConstraintType_e
 # values back to the names accepted by add_sketch_constraint.
 _RELATION_TYPE_NAMES: dict[int, str] = {v: k for k, v in RELATION_NAME_MAP.items()}
 
@@ -2787,31 +2141,11 @@ _SW_OVER_DEFINING_FILTER = 2
 
 
 def _get_over_defining_relations_impl(adapter: Any) -> AdapterResult[dict[str, Any]]:
-    """List the over-defining relations of the active sketch.
+    """List over-defining relations on the active sketch via ``GetRelations(swOverDefining)``.
 
-    Calls ``ISketchRelationManager.GetRelations(swOverDefining)`` on the
-    active sketch and maps each relation's ``GetRelationType()`` back to the
-    name accepted by ``add_sketch_constraint`` (``None`` for types outside
-    ``RELATION_NAME_MAP``). This is the triage tool for over-defined
-    sketches: it tells you which semantic relation or dimension to drop.
-
-    Args:
-        adapter: A ``PyWin32Adapter`` with an active sketch.
-
-    Returns:
-        AdapterResult[dict[str, Any]]: On success, ``data`` is:
-
-        .. code-block:: python
-
-            {
-                "count": 1,
-                "relations": [
-                    {"relation_type": 9, "relation_name": "coincident"},
-                ],
-            }
-
-        ``count == 0`` with an empty list means the sketch has no
-        over-defining relations. On failure, ``status`` is ``ERROR``.
+    Maps each relation's ``GetRelationType()`` to the ``add_sketch_constraint``
+    name (or ``None`` if outside ``RELATION_NAME_MAP``). Returns
+    ``{"count": int, "relations": [{"relation_type": int, "relation_name": str | None}]}``.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")

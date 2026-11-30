@@ -1,32 +1,14 @@
 """Motion-study mixin for PyWin32 SolidWorks operations.
 
-Implements SOLIDWORKS Motion study automation on the active assembly:
-create/activate a study and set its analysis type
-(``IModelDocExtension::GetMotionStudyManager`` →
-``IMotionStudyManager::CreateMotionStudy`` → ``IMotionStudy::StudyType``),
-add a rotary/linear constant-speed motor and gravity
-(``IMotionStudy::CreateDefinition`` → set the
-``ISimulation*FeatureData`` members → ``IMotionStudy::CreateFeature``),
-solve (``IMotionStudy::Calculate``), scrub to a time
-(``IMotionStudy::SetTime`` — moves the components so callers can read each
-one's transform) and export the animation (``IMotionStudy::SaveToAVI``).
+Drives SOLIDWORKS Motion on the active assembly: study setup, motors, gravity,
+springs/dampers/forces, solving (``Calculate``), time scrubbing (``SetTime``),
+and H.264 export (``SaveToAVI``).
 
-It also adds the spring, damper and force feature elements the
-MotionAnalysis solver balances (each via ``CreateDefinition`` → set
-``ISimulation{Spring,Damper,Force}FeatureData`` members → ``CreateFeature``).
-
-Units: gravity strength and the spring constant are SI (m/s², N/m — the
-API's units, passed verbatim); motor speed is passed verbatim to
-``ConstantSpeedMotor`` (RPM for a rotary motor, mm/s for a linear motor —
-converted to m/s for the linear case); spring free length and coil
-dimensions and entity pick points are millimetres (converted to metres);
-spring free angle is degrees (converted to radians).
-
-The Motion interfaces live in the SwMotionStudy type library, not
-sldworks.tlb, so ``sw_type_info.flag_methods`` does not cover them. Their
-zero-argument methods (``Activate``, ``Calculate``, ``CreateMotionStudy``)
-use the cached exact-name fallback in ``sw_type_info.flag_method_names`` so
-pywin32 invokes them instead of mis-resolving them as properties.
+Units: gravity (m/s²), spring constant (N/m), and forces are SI; rotary motor
+is RPM, linear is mm/s (converted to m/s); lengths/points are mm (converted to
+m); spring free angle is degrees (converted to rad). Motion interfaces live in
+``SwMotionStudy`` (not ``sldworks.tlb``), so zero-arg methods use
+``sw_type_info.flag_method_names`` to prevent property-get mis-resolution.
 """
 
 from __future__ import annotations
@@ -68,13 +50,9 @@ except ImportError:  # pragma: no cover
     win32con = SimpleNamespace()
     win32gui = SimpleNamespace()
 
-# swMotionStudyType_e — defined only in the .NET interop, absent from the
-# COM type library, so the values cannot be flagged/resolved at runtime.
-# These are the documented bitmask values; create_motion_study writes the
-# requested type then reads StudyType back to confirm it took (a wrong or
-# unsupported type — e.g. motion_analysis without the SOLIDWORKS Motion
-# add-in — does not stick, and is reported as an error rather than silently
-# degrading to an Animation study).
+# swMotionStudyType_e bitmask (absent from the COM typelib; .NET interop only).
+# create_motion_study reads StudyType back to catch unsupported types (e.g.
+# motion_analysis without the Motion add-in) instead of degrading to Animation.
 _STUDY_TYPES = {
     "animation": 1,
     "physical_simulation": 2,  # Basic Motion
@@ -109,15 +87,11 @@ _FORCE_ACTION_AND_REACTION = 1
 _GRAVITY_AXES = {"x": 0, "y": 1, "z": 2}
 
 # IAVIParameter.OutputType (swAnimationOutputType_e), keyed by file extension.
-#
-# Direct .avi (value 1) is NOT automatable: that path opens the Windows
-# Video-Compression codec dialog, which has no API, so SaveToAVI returns false
-# headlessly (works from the UI only because the user picks a codec there). The
-# modern single-file video formats encode internally with no dialog and write a
-# real, compact H.264 file headlessly — verified live on SW 2026: .mp4/.mkv/.flv
-# all produce a valid ~40 KB H.264 video. .mp4 is the default/recommended.
+# Direct .avi (value 1) opens the interactive Windows codec dialog and fails
+# headlessly. .mp4/.mkv/.flv encode H.264 internally with no dialog (verified
+# live on SW 2026); .mp4 is recommended.
 _VIDEO_OUTPUT_TYPES = {".mp4": 7, ".mkv": 8, ".flv": 9}
-# IAVIParameter.RendererType — swRendererType_Solidworks_Screen grabs the
+# IAVIParameter.RendererType: swRendererType_Solidworks_Screen grabs the
 # graphics framebuffer. The PhotoView/ray-trace renderer (1) needs an active
 # render engine and makes the save return false when one isn't loaded.
 _AVI_RENDERER_SCREEN = 0
@@ -205,38 +179,22 @@ class SolidWorksMotionMixin:
 
 
 def _flag_motion_methods(obj: Any) -> None:
-    """Flag the known Motion methods on a dispatch so pywin32 invokes them.
+    """Flag Motion COM methods on ``obj`` so pywin32 invokes them as methods.
 
-    Several Motion methods (``Calculate``, ``Activate`` …) are dual-marked
-    and pywin32 resolves them as *property gets* — ``study.Calculate()`` then
-    fails with ``TypeError: 'bool' object is not callable`` (the propget runs
-    the method, returns its bool, and Python tries to call the bool).
-    Exact-name flagging forces method dispatch.
-
-    Each name is flagged individually and cached by ``flag_method_names``;
-    unavailable manager-only/study-only names are skipped without preventing
-    valid names such as ``Calculate`` from being registered.
-
-    Args:
-        obj: A Motion COM dispatch (manager or study).
+    Dual-marked methods (``Calculate``, ``Activate``, ...) otherwise resolve as
+    property gets, making ``study.Calculate()`` raise ``TypeError: 'bool'
+    object is not callable``. Each name is flagged individually via
+    ``flag_method_names`` so unavailable manager/study names are skipped.
     """
     sw_type_info.flag_method_names(obj, *_MOTION_METHODS)
 
 
 def _motion_manager(adapter: Any) -> Any:
-    """Return the active document's motion-study manager (or ``None``).
+    """Return the active document's ``IMotionStudyManager`` dispatch (or ``None``).
 
-    ``IModelDocExtension::GetMotionStudyManager`` is present in the type
-    library and vtable but absent from SolidWorks's ``IDispatch`` name table,
-    so a by-name (late-bound) call raises ``com_error 'Member not found'``.
-    The Extension is wrapped in its early-bound interface class
-    (:func:`sw_type_info.early_bound`) so the call dispatches by dispid.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-
-    Returns:
-        Any: ``IMotionStudyManager`` dispatch or ``None``.
+    ``IModelDocExtension::GetMotionStudyManager`` is missing from SolidWorks's
+    ``IDispatch`` name table, so late-bound calls raise ``Member not found``.
+    Wraps Extension via :func:`sw_type_info.early_bound` to dispatch by dispid.
     """
     ext = adapter._attempt(lambda: adapter.currentModel.Extension, default=None)
     if ext is None:
@@ -309,21 +267,11 @@ def _selected_object(adapter: Any, mark: int = 1) -> Any:
 
 
 def _select_two_endpoints(adapter: Any, endpoints: Any) -> tuple[Any, Any]:
-    """Select two force-element endpoints under marks 1 and 2.
+    """Select two force-element endpoints under marks 1 and 2 and return their COM dispatches.
 
-    Mirrors the Add Spring / Add Damper examples: each endpoint is selected
-    with append so both stay in the selection list, then read back by mark
-    for ``SetEndPoints``.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        endpoints: A two-element sequence of ``MateEntityRef``.
-
-    Returns:
-        tuple[Any, Any]: The two selected COM dispatches.
-
-    Raises:
-        Exception: When either endpoint cannot be selected.
+    Selects each ``MateEntityRef`` with append so both stay in the selection
+    list, then reads them back by mark for ``SetEndPoints``. Raises if either
+    endpoint cannot be selected.
     """
     adapter._attempt(lambda: adapter.currentModel.ClearSelection2(True))
     for index, ref in enumerate(endpoints):
@@ -342,17 +290,9 @@ def _create_motion_study_impl(
 ) -> AdapterResult[dict[str, Any]]:
     """Create or re-select a motion study and set its analysis type.
 
-    The study type is written then read back: SolidWorks silently keeps an
-    Animation study when an unsupported type is requested (most commonly
-    ``motion_analysis`` without the SOLIDWORKS Motion add-in), so a
-    read-back mismatch is surfaced as an error.
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter``.
-        params: Study name, type and duration.
-
-    Returns:
-        AdapterResult[dict[str, Any]]: Study name/type or error.
+    Writes ``StudyType`` and reads it back: SolidWorks keeps an Animation study
+    when an unsupported type (such as ``motion_analysis`` without the Motion
+    add-in) is requested, so a read-back mismatch is returned as an error.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -449,7 +389,7 @@ def _ensure_motion_addin_impl(adapter: Any) -> AdapterResult[dict[str, Any]]:
     def _operation() -> dict[str, Any]:
         # The SOLIDWORKS Motion add-in registers under a stable title; the
         # built-in add-ins load by title via LoadAddIn returning a non-zero
-        # error when unavailable. Loading is best-effort — the StudyType
+        # error when unavailable. Loading is best-effort; the StudyType
         # read-back in create_motion_study is the binding check.
         loaded = adapter._attempt(
             lambda: adapter.swApp.LoadAddIn("SOLIDWORKS Motion"), default=None
@@ -552,24 +492,15 @@ def _add_motor_impl(
 
 
 def _resolve_motor_entity(adapter: Any, ref: Any) -> Any:
-    """Resolve the Location/DirectionReference entity for a motor.
+    """Resolve the Location/DirectionReference entity dispatch for a motor (or ``None``).
 
-    For a part nested in a flexible subassembly (``ref.component`` set), map the
-    reference into assembly context and return the dispatch DIRECTLY — its
-    ``Select4`` returns false there but the entity is still valid as a motor
-    reference, and a hand-built selection string would mis-resolve to the top
-    level. With ``name`` the named reference axis (or plane) is mapped via
-    ``GetCorresponding`` (depth-agnostic, no face walk — preferred for a rotary
-    motor on a part's axis); otherwise the largest/nearest cylindrical face is
-    mapped via ``GetCorrespondingEntity``. Without ``component``, select by
-    name/point and read the selection back (the documented motor-dialog flow).
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        ref: A ``MateEntityRef``.
-
-    Returns:
-        Any: The entity dispatch to use for the motor, or ``None``.
+    When ``ref.component`` is set (e.g. a part inside a flexible subassembly),
+    maps the reference into assembly context and returns the dispatch without
+    calling ``Select4`` (which returns false there even though the entity is a
+    valid motor reference). Named axes/planes map via ``GetCorresponding``
+    (depth-agnostic, no face walk); unnamed references map the largest or
+    nearest cylindrical face via ``GetCorrespondingEntity``. Without
+    ``component``, selects by name/point and reads the selection back.
     """
     if ref.component and ref.name:
         return _component_named_feature(adapter, ref.component, ref.name)
@@ -699,7 +630,7 @@ def _set_motion_time_impl(
 ) -> AdapterResult[dict[str, Any]]:
     """Position a calculated motion study at a point in time.
 
-    After this, component transforms reflect the solved pose at ``time`` —
+    After this, component transforms reflect the solved pose at ``time``;
     callers read each component's transform to sample the motion.
 
     Args:
@@ -732,7 +663,7 @@ def _restore_sw_window(adapter: Any) -> None:
     ``RendererType_Solidworks_Screen`` grabs the OpenGL framebuffer; that grab
     yields blank/garbage frames when the window is minimised. Restoring (not
     stealing foreground) is enough. Handle obtained from
-    ``ISldWorks::Frame::GetHWndx64`` — no title guessing. Best-effort: any
+    ``ISldWorks::Frame::GetHWndx64``, with no title guessing. Best-effort: any
     failure is swallowed so export still attempts the render.
     """
     if not hasattr(win32gui, "ShowWindow"):
@@ -778,19 +709,10 @@ def _export_motion_video_impl(
 ) -> AdapterResult[dict[str, Any]]:
     """Export a calculated motion study to a single-file H.264 video.
 
-    The container is inferred from ``params.file_path``'s suffix:
-    ``.mp4`` (recommended), ``.mkv`` or ``.flv``. Legacy ``.avi`` is rejected
-    because SOLIDWORKS only writes ``.avi`` through the interactive
-    Video-Compression codec dialog (no API), so it can't be produced
-    headlessly; the modern formats encode internally with no dialog.
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter``.
-        params: Output path (extension picks the container), study name and
-            frame rate.
-
-    Returns:
-        AdapterResult[dict[str, Any]]: Output path and byte size, or error.
+    Infers the container from ``params.file_path``: ``.mp4`` (recommended),
+    ``.mkv``, or ``.flv``. Rejects ``.avi`` because SolidWorks only writes it
+    through the interactive Video-Compression codec dialog (no API). Returns
+    the output path and byte size.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -893,18 +815,9 @@ def _add_motion_spring_impl(
 ) -> AdapterResult[dict[str, Any]]:
     """Add a spring force element between two endpoints.
 
-    Mirrors the SolidWorks Add Spring flow: create the spring feature data,
-    select and set the two endpoints, set the stiffness/free-length (and
-    optional coil geometry and damper), then create the feature. Lengths are
-    millimetres (converted to the API's metres); the spring constant is SI
-    and passed verbatim.
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter``.
-        params: Spring type, endpoints, stiffness and rest length.
-
-    Returns:
-        AdapterResult[dict[str, Any]]: Created spring feature or error.
+    Creates spring feature data, binds the two endpoints, sets stiffness, free
+    length, and optional coil/damper fields, then calls ``CreateFeature``.
+    Lengths are mm (converted to m); spring constant is SI and passed verbatim.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -1043,19 +956,11 @@ def _add_motion_damper_impl(
 def _add_motion_force_impl(
     adapter: Any, params: MotionForceParameters
 ) -> AdapterResult[dict[str, Any]]:
-    """Add a constant applied force/torque at a location on a component.
+    """Add a constant applied force or torque at a location on a component.
 
-    Mirrors the SolidWorks Create Force flow: create the force feature data,
-    set the action type, select the action-location geometry and set it (plus
-    the owning component as the reference), set a constant function value,
-    then create the feature. Magnitude is SI and passed verbatim.
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter``.
-        params: Force type, action location and magnitude.
-
-    Returns:
-        AdapterResult[dict[str, Any]]: Created force feature or error.
+    Creates force feature data, sets action type, binds the action-location
+    geometry and owning component reference, sets the constant SI magnitude
+    (passed verbatim), then calls ``CreateFeature``.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")

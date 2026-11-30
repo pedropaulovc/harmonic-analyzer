@@ -2,25 +2,25 @@
 
 SolidWorks ships ONE pictorial orientation, ``*Isometric``: the viewer stands
 in the +X+Y+Z octant and sees the Front, Top and Right faces. A print that
-needs to prime its reader from the other side -- a feature on a -Z face, an
-underside gusset -- has no built-in view for it. The standard practice is a
+needs to prime its reader from the other side (a feature on a -Z face, an
+underside gusset) has no built-in view for it. The standard practice is a
 NAMED VIEW on the part (View Orientation > New View in the UI; ``NameView``
 over COM), which a drawing then places exactly like ``*Front`` with
 ``CreateDrawViewFromModelView3``.
 
 This module is the one place the eight octant views are defined:
 
-* :data:`OCTANTS` -- the eight viewer octants, keyed by the ASME face names
+* :data:`OCTANTS`: the eight viewer octants, keyed by the ASME face names
   they show (``"FRONT-TOP-LEFT"``), in Front/Rear, Top/Bottom, Right/Left
   order. ``OCTANT_VIEW_NAMES`` are the model-view names, ``ISO FRONT-TOP-LEFT``.
-* :func:`octant_axes` -- the pure geometry: the view's X/Y/Z axes in model
+* :func:`octant_axes`: the pure geometry: the view's X/Y/Z axes in model
   coordinates for one octant, model +Y kept "up" on the sheet, which is what
-  makes each of them an isometric rather than an arbitrary tilt. Offline
+  makes each of them an isometric instead of an arbitrary tilt. Offline
   testable; ``octant_axes(1, 1, 1)`` reproduces the built-in ``*Isometric``.
-* :func:`name_octant_views` -- the COM entry point a PART BUILD calls before
+* :func:`name_octant_views`: the COM entry point a PART BUILD calls before
   it saves: composes each orientation through ``IModelView::Orientation3``,
-  names it, and reads it back through ``GetNamedViewRotation`` -- all nine
-  values, not the diagonal (a transposed matrix shares its diagonal).
+  names it, and reads it back through ``GetNamedViewRotation`` (all nine
+  values, not the diagonal; a transposed matrix shares its diagonal).
 
 **Opt-in per part build, on purpose.** Calling this from
 ``_part_save.save_part_and_images`` would fold it into every part's recipe
@@ -30,7 +30,7 @@ part whose drawing wants an octant view imports this module and calls
 
 Two SolidWorks facts this rests on, both measured (PR #737, 2026-09-11):
 ``IModelView::RotateAboutAxis`` is display-only and ``NameView`` does NOT
-persist it -- the view had to be composed through ``Orientation3``; and the
+persist it, so the view had to be composed through ``Orientation3``; and the
 matrix convention (whether a row is a view axis in model coordinates or the
 transpose) is not documented, so it is READ off ``GetStandardViewRotation``
 for ``*Isometric`` at run time and every octant is built in whichever
@@ -147,8 +147,8 @@ def name_octant_views(
     utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
 
     # Positive control: the built-in isometric is octant (+1, +1, +1). It is
-    # matched loosely (1e-3): SolidWorks' own *Isometric is not exact -- it
-    # reads 0.57738 where 1/sqrt(3) is 0.57735 (measured 2026-09-16) -- and
+    # matched loosely (1e-3): SolidWorks' own *Isometric is not exact (it
+    # reads 0.57738 where 1/sqrt(3) is 0.57735, measured 2026-09-16), and
     # the control only decides the convention, never a view's numbers. Our
     # own views are read back at _TOLERANCE below.
     isometric = tuple(float(value) for value in model.GetStandardViewRotation(_SW_ISOMETRIC_VIEW))

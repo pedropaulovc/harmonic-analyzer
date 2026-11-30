@@ -42,21 +42,10 @@ _ROUTINE_PART_VIEWS = frozenset(
 def export_part_stl(adapter: Any, out_path: Path) -> None:
     """Write the active part's fine binary STL (mm, model origin) to ``out_path``.
 
-    The assembly build reads these via ``stl_bbox_mm`` to place each
-    bbox-mirrored part, so a part build must emit its STL alongside the SLDPRT --
-    ``export_models.py`` only refreshes the render cache and can't bootstrap a
-    from-empty assembly (its part list is manifest-driven and otherwise needs an
-    already-built assembly to scan).
-
-    The export preferences are ENFORCED, not saved-and-restored (see
-    :func:`enforce_preferences`). The previous version captured the seat's
-    OBSERVED values and restored them in a ``finally``: any death inside the
-    block -- including our own watchdog ``os._exit`` paths, which skip ``finally``
-    by construction -- stranded the mutated values on the seat, and the next run
-    then captured the stranded value as "the original" and restored it forever.
-    Nothing in this repo wants any other STL configuration, so the declared state
-    is asserted and deliberately left in place, which makes stranding impossible
-    rather than unlikely.
+    Emitted during part builds so assembly builds can read ``stl_bbox_mm``
+    without needing a pre-existing assembly manifest. Export preferences are
+    enforced via :func:`enforce_preferences` (not saved and restored) so
+    watchdog ``os._exit`` aborts cannot strand mutated STL settings.
     """
     enforce_preferences(adapter, STL_EXPORT_PREFERENCES)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -150,20 +139,11 @@ def _prune_stale_part_views(
 
 
 def set_isometric_view(adapter: Any) -> None:
-    """Orient the active document to the standard Isometric view (+ zoom to fit).
+    """Orient the active document to standard Isometric (``swIsometricView`` = 7) and zoom to fit.
 
-    Every part/assembly build calls this at the START (right after
-    ``create_part``/``create_assembly``) and the shared save helpers call it again
-    just before writing the document, so every ``.SLDPRT``/``.SLDASM`` OPENS on
-    isometric -- the convention the user asked for. ``ShowNamedView2`` with an
-    empty ``VName`` and ``swIsometricView`` (7) is the documented orient call (see
-    the SolidWorks "Change to Isometric and Zoom to Fit" example); the same
-    ``ShowNamedView2``/``_zoom_to_fit`` pair as :func:`remap_front_to_machine_front`.
-
-    Independent of :func:`remap_front_to_machine_front`'s standard-view re-basing:
-    on the top assembly that runs AFTER the remap, so the file still opens
-    isometric while the gallery's re-based Front/Back/etc. stay correct. Tolerant
-    of an empty just-created document -- the orient + zoom-to-fit are best-effort.
+    Called after document creation and before saving so ``.SLDPRT``/``.SLDASM``
+    files open isometric; runs after :func:`remap_front_to_machine_front` on the
+    top assembly. Best-effort on empty documents.
     """
     SW_ISOMETRIC = 7  # swStandardViews_e.swIsometricView
     model = _early_bound(adapter.currentModel, "IModelDoc2")

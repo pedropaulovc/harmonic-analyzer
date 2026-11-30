@@ -59,7 +59,7 @@ DEFAULT_OBJECT_SIZES_AWAY = 4.0
 
 
 # --------------------------------------------------------------------------- #
-# framing math — MIRROR of blender_worker.py (bpy-free half); keep in sync
+# framing math: MIRROR of blender_worker.py (bpy-free half); keep in sync
 # --------------------------------------------------------------------------- #
 def _cross(a, b):
     return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
@@ -394,7 +394,7 @@ def canvas_for(pair: dict, max_side: int, override) -> tuple[int, int, str]:
 
 
 # --------------------------------------------------------------------------- #
-# GLB resolution — "use latest release"
+# GLB resolution: "use latest release"
 # --------------------------------------------------------------------------- #
 def resolve_glb(model: str, explicit: str | None, fetch: bool, tag: str | None) -> tuple[str, str]:
     dashed = model.replace("_", "-")
@@ -488,7 +488,7 @@ def _gh(args: list[str]) -> str:
 # --------------------------------------------------------------------------- #
 # emission
 # --------------------------------------------------------------------------- #
-# -- shared per-op command lines (session-scoped) --------------------------- #
+# --- shared per-op command lines (session-scoped) -------------------------- #
 def _open_line(mp: list[str], session: str, glb: str, unit_scale: float,
                blender: str | None, aspect: float) -> str:
     cmd = [*mp, "-s", session, "open", glb, "--aspect-ratio", f"{aspect:.5f}"]
@@ -524,11 +524,11 @@ def _render_line(mp: list[str], session: str, cvt: dict, out_dir: str) -> str:
     out_png = str(Path(out_dir) / f"{cvt['id']}.png")
     # screen_edges is meshprobe's own default: a GPU depth/normal edge pass that runs
     # on the graphics device (EEVEE, device=graphics_hardware in the render receipt).
-    # Swap to shaded_edges for extra fidelity — Freestyle traces geometry-aware lines
-    # and separates same-colour adjacent parts far better — but it is CPU-bound and
+    # Swap to shaded_edges for extra fidelity (Freestyle traces geometry-aware lines
+    # and separates same-colour adjacent parts far better), but it is CPU-bound and
     # SINGLE-THREADED, and its cost scales with the visible component count, not the
     # output resolution. Measured on the full machine at 945x2240: screen_edges 7.3 s
-    # vs shaded_edges 31.8 s per frame (plain shaded, no edges at all, 6.8 s) — so the
+    # vs shaded_edges 31.8 s per frame (plain shaded, no edges at all, 6.8 s), so the
     # GPU edge pass is ~free and Freestyle is ~25 s of view-map computation per frame.
     return _fmt([*mp, "-s", session, "render-image", "--style", "screen_edges",
                  "--width", str(cvt["canvas"][0]), "--height", str(cvt["canvas"][1]),

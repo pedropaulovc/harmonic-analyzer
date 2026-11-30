@@ -1,42 +1,18 @@
 # /// script
 # requires-python = ">=3.11"
 # ///
-"""pose_studio.py — interactive Blender studio for posing a comparison pair's
-camera against its book reference, writing the euler pose to
-``cad/comparisons/manifest.json``.
+"""Interactive Blender studio for posing a comparison pair's camera against its
+reference and writing the euler pose to ``cad/comparisons/manifest.json``.
 
-One file, two roles
--------------------
-* **Launcher** (plain uv/system Python, no ``bpy``): finds ``blender.exe`` and
-  relaunches itself *inside* Blender's GUI with the same arguments::
+Run from plain Python (no ``bpy``) to relaunch inside Blender's GUI::
 
-      uv run cad/comparisons/tools/pose_studio.py --pair ch30-p003
+    uv run cad/comparisons/tools/pose_studio.py --pair ch30-p003
 
-  ``--pair`` matches a manifest pair id (full ``harmonic_analyzer--ch30-p003-img01``
-  or any substring). ``--repo`` / ``--blender`` / ``$HARMONIC_BLENDER`` override.
-
-* **Studio** (inside Blender, ``bpy`` present): builds the model + reference
-  scene, registers the "Harmonic" N-panel, and drives
-  ``blender_worker.aim_camera`` live from the sliders.
-
-Why not the old add-on
-----------------------
-The retired ``blender_camera_addon.py`` *locked the viewport to the camera*
-(``space.lock_camera = True``), which hijacked pan/zoom/rotate and gave no way
-to zoom into the reference for fine alignment. This tool leaves the view
-**unlocked**: native orbit/pan work, and scroll-zoom *inside camera view*
-magnifies the framed reference + model together (zoom in to check pixel
-alignment, zoom back out) without moving the camera. Toggle "Lock camera to
-view" only when you want navigation to fly the camera, then "Capture from view"
-bakes the result back into the euler pose.
-
-Pose model (round-trips 1:1 with render_offline.py, all via
-``blender_worker.aim_camera``):
-    az / el / roll  ......  camera orientation (3)
-    target xyz      ......  framing centre / truck-pedestal (3)   -> the 6 axes
-    zoom            ......  framing tightness
-    lens (mm)       ......  perspective focal length (or ortho)
-Reference overlay: opacity, scale, offset x/y.
+``--pair`` matches a manifest pair id or substring (``--repo`` / ``--blender``
+/ ``$HARMONIC_BLENDER`` override). Inside Blender it builds the scene, registers
+the "Harmonic" N-panel, and drives ``blender_worker.aim_camera`` live (az/el/
+roll, target xyz, zoom, lens, and reference overlay). The viewport stays
+unlocked for native orbit and scroll-zoom; use "Capture from view" to bake.
 """
 
 import sys
@@ -51,7 +27,7 @@ def _in_blender() -> bool:
 
 
 # --------------------------------------------------------------------------- #
-# launcher (plain Python) — relaunch inside Blender's GUI
+# launcher (plain Python): relaunch inside Blender's GUI
 # --------------------------------------------------------------------------- #
 def _launch() -> None:
     import argparse
@@ -83,7 +59,7 @@ def _launch() -> None:
         )
     # --factory-startup: skip the user's startup.blend AND addons, so the studio
     # opens the same pristine factory scene render_offline.py renders (it also
-    # passes --factory-startup) — no stray user-startup objects to pose against,
+    # passes --factory-startup): no stray user-startup objects to pose against,
     # and the retired blender_camera_addon can't load and collide.
     cmd = [
         str(blender), "--factory-startup", "--python", str(here), "--",
@@ -99,9 +75,8 @@ if not _in_blender():
     _launch()
 
 
-# =========================================================================== #
-# everything below runs INSIDE Blender
-# =========================================================================== #
+# Everything below runs inside Blender.
+
 import argparse  # noqa: E402
 import json  # noqa: E402
 import math  # noqa: E402
@@ -115,15 +90,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blender_worker as bw  # noqa: E402
 import pose_manifest  # noqa: E402
 
-# The built scene lives in SolidWorks' Y-up frame (blender_worker imports STL raw
-# and camera_axes treats +Y as world up). Blender's viewport turntable orbits
-# about global +Z, so a Y-up scene tumbles when you free-orbit (MMB). We DISPLAY
-# the scene rotated +90 deg about X (+Y -> +Z) so native orbit feels upright,
-# while every bit of pose math (aim_camera, capture, manifest az/el/roll, part
-# deltas) stays in the original Y-up frame — render_offline is untouched and
-# renders byte-identically (the same rigid rotation on both geometry AND camera
-# leaves the camera view unchanged). _VIEW_R maps a Y-up world matrix/point into
-# the displayed Z-up frame; _VIEW_R_INV converts a viewport reading back to Y-up.
+# SolidWorks scenes are Y-up (`blender_worker` imports STL raw and `camera_axes`
+# treats +Y as up), which tumbles under Blender's Z-up turntable orbit. Display
+# rotated +90 deg about X (`_VIEW_R`: +Y -> +Z) so free-orbit feels upright while
+# all pose math stays Y-up (byte-identical to `render_offline`); `_VIEW_R_INV`
+# converts viewport readings back to Y-up.
 _VIEW_R = Matrix.Rotation(math.radians(90.0), 4, "X")
 _VIEW_R_INV = _VIEW_R.inverted()
 
@@ -181,11 +152,11 @@ def _bbox_center() -> tuple[float, float, float]:
 
 
 def _camera_spec(props) -> dict:
-    """Manifest euler camera dict synthesised from the current sliders.
+    """Manifest euler camera dict built from the current sliders.
 
-    ``target_mm`` is emitted only when the user has freed the target off the
-    bbox centre — otherwise it stays null so ``aim_camera`` auto-centres exactly
-    as it did historically (and the render is byte-identical)."""
+    Emits ``target_mm`` only when the user frees the target off bbox centre;
+    otherwise keeps it null so ``aim_camera`` auto-centres identically to
+    ``render_offline``."""
     target = [props.target_x, props.target_y, props.target_z] if props.free_target else None
     return {
         "mode": "euler",
@@ -209,7 +180,7 @@ def _aim(props) -> None:
     )
     # aim_camera placed the camera in the Y-up pose frame; rotate it into the Z-up
     # display frame so it stays consistent with the rotated geometry (the rendered
-    # camera view is unchanged — same rigid transform applied to both).
+    # camera view is unchanged: same rigid transform applied to both).
     cam = _STATE["cam"]
     cam.matrix_world = _VIEW_R @ cam.matrix_world
     _STATE["target"], _STATE["cam_dist"] = target, cam_dist
@@ -219,11 +190,10 @@ def _apply_camera_to_free(space) -> None:
     """Copy ``hac_cam``'s eye position, orientation and FOV onto the free-orbit
     view fields (``RegionView3D.view_rotation/location/distance`` + ``space.lens``).
 
-    Used when LEAVING camera view so the free view starts exactly where the camera
-    is — no jump. Matching eye + orientation removes the position/scale shift; the
-    lens match makes the projected FOV agree. The free viewport meters its lens on
-    a 36 mm sensor along its fit axis, whereas ``aim_camera`` meters the real lens
-    on the DX long edge (``sensor_long``) — hence the 36/long scale."""
+    Used when leaving camera view so the free view starts at the camera's exact
+    vantage with matching FOV. The free viewport meters its lens on a 36 mm
+    sensor along its fit axis, whereas ``aim_camera`` meters the lens on the DX
+    long edge (``sensor_long``), hence the 36/long scale."""
     if os.environ.get("HARMONIC_NO_SYNC") or not _STATE.get("built"):  # baseline: no-op
         return
     cam, cam_data = _STATE["cam"], _STATE["cam_data"]
@@ -237,10 +207,9 @@ def _apply_camera_to_free(space) -> None:
         sensor_long = (cam_data.sensor_height if cam_data.sensor_fit == "VERTICAL"
                        else cam_data.sensor_width)
         space.lens = cam_data.lens * 36.0 / max(sensor_long, 1e-6)
-    # Match the PROJECTION too: a fallback exit (View menu / gizmo, or if the
+    # Match the projection too: a fallback exit (View menu / gizmo, or if the
     # keymap loses) can restore an ORTHO free view, which would render a
-    # perspective camera orthographically — a visible scale jump. Force the
-    # viewport's projection to the camera's regardless of what was restored.
+    # perspective camera orthographically and jump in scale.
     rv3d.view_perspective = "ORTHO" if cam_data.type == "ORTHO" else "PERSP"
 
 
@@ -268,7 +237,7 @@ def _view3d_space(context):
 
 
 def _tag_redraw(context):
-    """Force the 3D viewport(s) to repaint — modal alpha tweaks don't auto-refresh."""
+    """Force the 3D viewport(s) to repaint; modal alpha tweaks don't auto-refresh."""
     for area in context.screen.areas:
         if area.type == "VIEW_3D":
             area.tag_redraw()
@@ -277,7 +246,7 @@ def _tag_redraw(context):
 def _capture_view_into_props(context):
     """Bake the current navigated 3D view into the manifest-facing pose fields.
 
-    Native MMB navigation moves ``RegionView3D`` rather than the pose sliders.
+    Native MMB navigation moves ``RegionView3D`` instead of the pose sliders.
     Saving must therefore capture that view first; otherwise it serialises the
     stale slider values instead of what the user is looking at.
     """
@@ -291,7 +260,7 @@ def _capture_view_into_props(context):
     # Native scroll zoom changes the free viewport's eye-to-pivot distance.
     # ``aim_camera`` puts the eye at cam_dist for the current manifest zoom, so
     # the reciprocal distance ratio is the zoom that reproduces this framing.
-    # Clamp to the slider/manifest contract rather than silently serialising an
+    # Clamp to the slider/manifest contract instead of silently serialising an
     # out-of-range viewport value.
     base_dist = max(float(_STATE.get("cam_dist") or 1.0), 1e-6)
     view_dist = max(float(rv3d.view_distance), 1e-6)
@@ -309,8 +278,8 @@ def _capture_view_into_props(context):
     return az, el, roll, loc, zoom
 
 
-# Last-seen viewport projection, so the watcher fires only on the CAMERA->free EDGE
-# (not continuously — that would yank the user back while they orbit).
+# Last-seen viewport projection, so the watcher fires only on the CAMERA->free
+# transition edge (not continuously while orbiting).
 _LAST_PERSP: dict = {"v": None}
 
 # Guards the hold-Q peek modal against keyboard auto-repeat re-invoking it (which
@@ -319,11 +288,11 @@ _PEEKING: dict = {"on": False}
 
 
 def _camera_exit_watcher():
-    """Persistent poll: whenever the viewport LEAVES camera view — by any route
-    (Numpad 0, the View menu, the gizmo) — drop the free view onto the camera's
-    exact vantage so there's no jump. This is the correctness guarantee that does
-    NOT depend on the Numpad-0 keymap override winning; the override just makes it
-    flicker-free. Only acts on the transition edge, never mid-orbit."""
+    """Poll viewport projection so leaving camera view by any route (Numpad 0,
+    View menu, gizmo) snaps the free view onto the camera's exact vantage.
+
+    Acts only on the CAMERA->free transition edge, ensuring no jump even if
+    the Numpad-0 keymap override does not fire."""
     if not _STATE.get("built"):
         return 0.2
     space = _view3d_space(bpy.context)
@@ -396,7 +365,7 @@ class HACPoseProps(bpy.types.PropertyGroup):
                                     update=_on_pose_update, step=100)
     roll_deg: bpy.props.FloatProperty(name="Roll", update=_on_pose_update, step=100)
 
-    # camera target (framing centre) — the other 3 axes
+    # camera target (framing centre): the other 3 axes
     free_target: bpy.props.BoolProperty(name="Free target", default=False)
     target_x: bpy.props.FloatProperty(name="Target X", update=_on_target_update, step=100)
     target_y: bpy.props.FloatProperty(name="Target Y", update=_on_target_update, step=100)
@@ -440,14 +409,11 @@ _FACTORY_DEFAULT_NAMES = {"Cube", "Camera", "Light", "Lamp"}
 
 
 def _clean_scene():
-    """Remove our own built objects, plus the factory default cube/camera/light
-    the launcher's fresh Blender opens with.
+    """Remove studio-built objects and, when the scene is untouched factory
+    default (Cube/Camera/Light), clear those too.
 
-    We do NOT blind-delete every mesh/camera/light: if this is ever run inside a
-    populated session (e.g. `blender --python` in the user's own file), that would
-    silently wipe their unsaved scene. So the broad sweep runs ONLY when the
-    leftover scene is the pristine factory default (all objects named
-    Cube/Camera/Light); any foreign content is left untouched (with a warning)."""
+    Never blind-deletes foreign objects so running inside a user's populated
+    Blender session leaves existing content intact (with a warning)."""
     for obj in _STATE.get("objs", []) + ([_STATE["cam"]] if _STATE.get("cam") else []):
         try:
             bpy.data.objects.remove(obj, do_unlink=True)
@@ -472,7 +438,7 @@ def _frame_view(context):
     """Re-clip + re-centre the free viewport on the model.
 
     Geometry is in millimetres (~1400 units tall), so Blender's default viewport
-    clip (0.01 .. 1000) SLICES it and the origin-centred orbit pivot flies off
+    clip (0.01 .. 1000) slices it and the origin-centred orbit pivot flies off
     into the grey world background. Match the clip to the model scale and pivot
     the free view on the bbox centre so native orbit/pan/zoom stay on the model."""
     space = _view3d_space(context)
@@ -593,17 +559,14 @@ class HAC_OT_build_scene(bpy.types.Operator):
         props.az_deg = float(c.get("az_deg", 0.0))
         props.el_deg = float(c.get("el_deg", 0.0))
         props.roll_deg = float(c.get("roll_deg", 0.0))
-        # Resolve framing exactly as render_offline will (needs az/el/roll set
-        # first): a frame_components close-up — or an explicit target_mm — yields a
-        # concrete target+zoom, a bare pose falls back to the bbox centre. Seeding
-        # the RESOLVED values means the preview matches the render AND Save Pose
-        # (which drops frame_components) re-writes an explicit target_mm/zoom that
-        # reproduces the same close-up, instead of collapsing it to the full bbox.
+        # Resolve framing as render_offline does (needs az/el/roll set first):
+        # seeding resolved target+zoom ensures Save Pose writes explicit values
+        # when it drops frame_components instead of collapsing to the full bbox.
         explicit = bool(c.get("frame_components")) or c.get("target_mm") is not None
         target, zoom = bw.resolve_framing(c, boxes, mesh_lo, mesh_hi)
-        # Seed the target sliders first — each assignment trips _on_target_update
-        # (which frees the target) — then set free_target LAST so a bbox-centred
-        # pose stays auto-centred (and re-saves as null, not an explicit centre).
+        # Seed target sliders first (each assignment trips _on_target_update and
+        # sets free_target), then set free_target last so bbox-centred poses stay
+        # auto-centred and re-save as null.
         props.target_x, props.target_y, props.target_z = tuple(float(v) for v in target)
         props.free_target = explicit
         props.zoom = float(zoom)
@@ -646,9 +609,9 @@ class HAC_OT_reset_target(bpy.types.Operator):
             return {"CANCELLED"}
         props = context.scene.hac_pose
         cx, cy, cz = _bbox_center()
-        # Set the coords FIRST (each assignment trips _on_target_update, which
-        # re-frees the target), then clear free_target LAST so the pose saves as a
-        # null target_mm and stays auto-centred after a later bbox change.
+        # Set coords first (each assignment trips _on_target_update and re-frees
+        # the target), then clear free_target last so the pose saves target_mm
+        # as null and stays auto-centred after a later bbox change.
         props.target_x, props.target_y, props.target_z = cx, cy, cz
         props.free_target = False
         _aim(props)
@@ -681,11 +644,10 @@ class HAC_OT_toggle_camera(bpy.types.Operator):
         if rv3d.view_perspective != "CAMERA":
             rv3d.view_perspective = "CAMERA"
             return {"FINISHED"}
-        # Leaving camera view: seed the free view from the camera FIRST, then flip
-        # the projection by DIRECT assignment. The stock view3d.view_camera
-        # operator restores its own stored pre-camera rotation (ignoring writes
-        # made while in camera view — verified: loc/dist survive, rotation reverts),
-        # so we bypass it entirely to land jump-free on the camera's vantage.
+        # Leaving camera view: seed free view from camera first, then flip
+        # view_perspective directly. Stock view3d.view_camera restores its own
+        # pre-camera rotation (overwriting rotation edits made in camera view),
+        # so bypass it to exit jump-free.
         _apply_camera_to_free(space)
         cam_data = _STATE.get("cam_data")
         rv3d.view_perspective = "ORTHO" if (cam_data and cam_data.type == "ORTHO") else "PERSP"
@@ -763,12 +725,9 @@ class HAC_OT_save_manifest(bpy.types.Operator):
         if pair is None:
             self.report({"ERROR"}, f"pair {props.pair_id!r} not in manifest")
             return {"CANCELLED"}
-        # The studio previews an EXPLICIT euler target/zoom (it never applies
-        # frame_components). Drop that seed-time auto-frame hint so the offline
-        # render reproduces what was posed here, instead of silently re-deriving
-        # target/zoom from the components and discarding these edits. It also
-        # previews the reference at native scale/offset, so reset any legacy 2-D
-        # transform rather than applying a second zoom/pan in the gallery.
+        # The studio previews an explicit euler target/zoom without applying
+        # frame_components or legacy 2-D align, so drop frame_components and
+        # reset 2-D align so offline renders match what was posed here.
         dropped_frame, reset_align = pose_manifest.update_pair_pose(
             pair,
             az_deg=props.az_deg,
@@ -994,10 +953,8 @@ _KEYMAPS: list = []
 
 
 def _disable_retired_addon():
-    """The retired blender_camera_addon.py registered the SAME `hac.*` operator
-    ids and `Harmonic` panel category. On a seat that still has it enabled it
-    loads first and collides with our register() (and keeps forcing camera-view
-    lock). Disable it defensively before we register. No-op if it's absent."""
+    """Disable retired blender_camera_addon if still enabled on this seat so its
+    ``hac.*`` operators and ``Harmonic`` panel do not collide with register()."""
     try:
         import addon_utils
         addon_utils.disable("blender_camera_addon", default_set=False,
@@ -1066,22 +1023,21 @@ def _run_shots(shot_dir: str) -> None:
         return None, None
 
     def shot(name):
-        # OpenGL-render exactly what the 3D viewport shows (camera or free view) —
-        # geometry only; camera background (the reference overlay) is NOT composited.
+        # OpenGL-render the 3D viewport (geometry only; camera background
+        # reference overlay is not composited).
         area, region = v3d()
         with bpy.context.temp_override(window=win, area=area, region=region):
             bpy.ops.render.opengl(view_context=True)
         bpy.data.images["Render Result"].save_render(filepath=str(out / f"{tag}-{name}.png"))
 
     def winshot(name):
-        # Full-window grab — DOES show the reference background overlay the way the
-        # user sees it while posing (needs the startup splash suppressed first).
+        # Full-window grab: includes the reference background overlay (needs the
+        # startup splash suppressed first).
         bpy.ops.screen.screenshot(filepath=str(out / f"{tag}-{name}.png"))
 
     def toggle():
-        # Always drive the STOCK operator (the exact thing that jumped) — the fixed
-        # run relies on the watcher net to correct it, proving Numpad-0 works even
-        # if the keymap override loses. HARMONIC_NO_SYNC skips the watcher (baseline).
+        # Drive the stock operator so the test proves the watcher fixes exits
+        # even if the keymap override does not fire (HARMONIC_NO_SYNC skips it).
         area, region = v3d()
         with bpy.context.temp_override(window=win, area=area, region=region):
             bpy.ops.view3d.view_camera()
@@ -1136,11 +1092,11 @@ def _auto_build():
 if __name__ == "__main__":
     # --factory-startup restores the factory pref that shows the splash on launch;
     # suppress it so the studio (and the --shots window grabs) open straight to the
-    # scene. Best-effort — never block startup on it.
+    # scene. Best-effort; never block startup on it.
     try:
         bpy.context.preferences.view.show_splash = False
     except Exception:  # noqa: BLE001
         pass
     register()
-    # Build after Blender's UI is ready (context.screen valid) — a one-shot timer.
+    # Build after Blender's UI is ready (context.screen valid) via a one-shot timer.
     bpy.app.timers.register(_auto_build, first_interval=0.25)

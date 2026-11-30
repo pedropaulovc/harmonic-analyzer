@@ -4,24 +4,15 @@
 # ///
 """Multi-model runner for the pose-presentation benchmark (cad/docs/pose-presentation-benchmark.md).
 
-Fans out one fresh-context call per cell x subject model. Two Codex variants
-(gpt-5.5 and gpt-5.6-sol, both high reasoning) via `codex exec` with
-`--output-schema` structured output in a sandbox cwd; Claude Opus via
-`claude -p --model opus` (explicit override) in the same sandbox. Deterministic
-side/order schedules, opaque stimulus ids (the id->delta map stays here, never
-served), N repeats, resumable (answered cells skipped), results appended to
-results.jsonl tagged by model. Ground truth is recorded on each row for the
-scorer but NEVER shown to a subject.
+Fans out one fresh-context call per cell x subject model in an isolated sandbox
+cwd (Codex via `codex exec --output-schema`, Claude Opus via `claude -p`).
+Uses deterministic side/order schedules and opaque stimulus ids; ground truth
+is written to `results.jsonl` for scoring and never shown to subjects. Resumes
+automatically by skipping answered cells.
 
-    uv run cad/comparisons/bench/run.py --task t1 --model codex               # T1, Codex gpt-5.5
-    uv run cad/comparisons/bench/run.py --task t1 --model codex-sol           # T1, Codex gpt-5.6-sol
-    uv run cad/comparisons/bench/run.py --task t1 --model codex-sol --limit 10 --arms P1,P2  # smoke
-    uv run cad/comparisons/bench/run.py --task t3 --model codex-sol
-    uv run cad/comparisons/bench/run.py --task t1 --model opus                # after codex
-    uv run cad/comparisons/bench/run.py --task t1 --model opus-5              # pinned claude-opus-5 (Read-only)
-    uv run cad/comparisons/bench/run.py --task t1 --model opus-5-tools        # side-probe: unrestricted tools
-
-Resume is automatic: rerun the same command; done cells are skipped.
+    uv run cad/comparisons/bench/run.py --task t1 --model codex-sol [--limit 10 --arms P1,P2]
+    uv run cad/comparisons/bench/run.py --task t1 --model opus-5              # Read-only
+    uv run cad/comparisons/bench/run.py --task t1 --model opus-5-tools        # unrestricted tools
 """
 
 import argparse
@@ -47,35 +38,23 @@ import gen_cases as gc  # noqa: E402  (bpy-free camera math: _apply, camera_axes
 OUT = BENCH / "out"
 CASES = BENCH / "cases.jsonl"
 RESULTS = OUT / "results.jsonl"
-# The sandbox is the subject's cwd, so it must NOT sit inside the repo: from
-# out/sandbox/<cell> a relative walk reaches cases.jsonl (the per-case delta =
-# the answer key) and results.jsonl (prior rows), and the benchmark contract is
-# that ground truth is never shown to a subject. No cell has ever read one (0
-# non-jpg reads across 168 transcripts), but the isolation should not rest on
-# the subject's good manners. An opaque temp root also means a relative escape
-# finds nothing worth reading. Override with HARMONIC_BENCH_SANDBOX.
-# ...and it is namespaced per CHECKOUT: a machine-global root would let two
-# worktrees running the same cells (say one pinned to the archived v0.19/
-# c8efcf1e assets and one on current assets) land on the same <sandbox_id> leaf
-# and overwrite each other's stimulus while a subject is mid-read. The per-
-# process collision guard cannot see across processes; distinct roots make it
-# structurally impossible. The hash keeps the parent as opaque as the leaf.
+# Keep the subject's sandbox cwd outside the repo so a relative path walk cannot
+# reach cases.jsonl (ground truth) or results.jsonl. Namespace by checkout hash
+# so concurrent worktrees running the same cells cannot overwrite each other's
+# stimuli mid-read. Override with HARMONIC_BENCH_SANDBOX.
 SANDBOX_ROOT = Path(os.environ.get("HARMONIC_BENCH_SANDBOX")
                     or Path(tempfile.gettempdir())
                     / f"pose-bench-{sha256(str(BENCH).encode()).hexdigest()[:8]}")
-# Harness generation. Rows are stamped with it and `done_keys` counts ONLY the
-# current one: cell keys did not change across the fixes, so a seat still
-# holding a gitignored results.jsonl from the pre-fix run (cwd leaking the
-# delta, ambient CLAUDE.md in context) would otherwise resume as if those cells
-# were done and publish the mixture. Bump this on any change to what a subject
-# sees or is told.
+# Harness generation stamped on each row. `done_keys` counts only the current
+# generation so stale local results.jsonl rows from pre-fix runs do not get
+# skipped on resume. Bump on any change to what a subject sees or is told.
 HARNESS = "h2-safemode-opaque-cwd"
 SCHEMA_DIR = OUT / "schemas"
 SALT = "pose-bench-v1"
 ARMS = P.ARMS
 
 # T1 sub-grid tags (27/pair): rotations +-3/+-15, targets +-15/+-40, both zooms,
-# first 4 mixed, control. Generation renders the FULL 45; the sub-grid is a view.
+# first 4 mixed, control. Generation renders all 45; the sub-grid is a view.
 SUBGRID_TAGS = (
     [f"{p}{s}{v}" for p in ("az", "el", "roll") for s in ("+", "-") for v in (3, 15)]
     + [f"{p}{s}{v}" for p in ("tx", "ty") for s in ("+", "-") for v in (15, 40)]
@@ -191,20 +170,13 @@ def opaque(*parts) -> str:
 
 
 def sandbox_id(cell, model: str) -> str:
-    """The cell's opaque sandbox id -- MUST be unique per cell.
+    """Return a unique opaque sandbox id for ``cell`` and ``model``.
 
-    Two cells sharing a sandbox share filenames, so sibling cells running
-    concurrently overwrite each other's stimulus while a subject is reading it,
-    and an answer gets scored against a delta the subject never saw. T3 is the
-    trap: three `az` and two `ty` entries in T3_PAIRS share a dclass, so keying
-    on the class collapses five cells into two directories (the same collision
-    that bit `cell_key` in #257 -- see memory/bench-opus-run-setup.md). Key on
-    the delta-PAIR. The MODEL is in the key too: the scored `opus-5` run and the
-    `opus-5-tools` side-probe cover the same cells, so without it two concurrent
-    invocations in one checkout share a leaf (the old cell_key-derived path
-    carried the model for free). Stimulus filenames take the same id, for the
-    same reason. Hashing keeps all of it opaque, so nothing here lands back in
-    the subject's cwd. `check_sandbox_ids` enforces uniqueness at run start.
+    Cells running concurrently cannot share a directory or stimulus filename.
+    Keying T3 on the delta pair (not dclass, since three `az` and two `ty` pairs
+    share a dclass, #257; see memory/bench-opus-run-setup.md) and including the
+    model (`opus-5` vs `opus-5-tools`) avoids collisions; hashing keeps the cwd
+    opaque. `check_sandbox_ids` enforces uniqueness at run start.
     """
     task = cell[0]
     if task == "t1":
@@ -228,15 +200,11 @@ def check_sandbox_ids(cells, model: str) -> None:
 
 
 def _sandbox(oid: str) -> Path:
-    """The cell's cwd, named by its OPAQUE id -- never by the cell key.
+    """Return the cell's cwd named by its opaque id instead of the cell key.
 
-    A subject sees its working directory (Claude Code puts it in the prompt
-    context; asked, a probe cell quoted back
-    `/tmp/pose-bench-sandbox/t1_opus-5_..._+az+3_P7_0_0`, read "az+3" out of it
-    AND recognised the directory as an eval harness). Since a T1 cell key
-    embeds the ground-truth delta tag, that path WAS the answer key. The opaque
-    id is the same one the stimulus files already carry, so the cwd now leaks
-    nothing the subject is not meant to see.
+    Claude Code exposes cwd in prompt context, and T1 cell keys embed the
+    ground-truth delta tag (e.g. `az+3`). Reusing the stimulus's opaque hash
+    prevents cwd from leaking the answer key or harness identity.
     """
     sb = SANDBOX_ROOT / oid
     sb.mkdir(parents=True, exist_ok=True)
@@ -251,10 +219,8 @@ def done_keys() -> set:
         if not line.strip():
             continue
         r = json.loads(line)
-        # A row from an older harness is NOT done: it answered a differently
-        # posed question (see HARNESS). Cell keys are stable across generations,
-        # so without this a stale local results.jsonl silently resumes as if the
-        # contaminated cells were finished.
+        # Rows from older harness generations are not done (cell keys stay
+        # stable across generations, so ignore stale local rows).
         if r.get("harness") != HARNESS:
             stale += 1
             continue
@@ -306,8 +272,8 @@ def run_codex(prompt: str, images: list[Path], schema_path: Path, sandbox: Path,
               codex_model: str = "gpt-5.5",
               timeout: int = 240) -> tuple[dict | None, int, str]:
     out_file = sandbox / "codex_out.json"
-    # Prompt goes via STDIN, never as a positional: `-i FILE...` is variadic and
-    # would otherwise swallow a trailing prompt arg as another image path.
+    # Pass prompt on stdin, not positionally: `-i` is variadic and would swallow
+    # a trailing prompt argument as an image path.
     cmd = ["codex", "exec", "--model", codex_model,
            "-c", "model_reasoning_effort=high",
            "--skip-git-repo-check", "--ignore-user-config", "--ignore-rules",
@@ -344,23 +310,16 @@ def run_opus(prompt: str, images: list[Path], sandbox: Path,
            "--output-format", "json",
            "--permission-mode", "bypassPermissions"]
     if allowed_tools:
-        # --tools sets the AVAILABLE built-in set (verified: the subject reports
-        # Read as its only tool). --allowed-tools does NOT work here: it is a
-        # no-prompt allow-list, so under bypassPermissions Bash still runs.
-        # --strict-mcp-config drops the user's MCP servers, which would
-        # otherwise re-open a scripting path. Both in `=` form, never a separate
-        # arg: the flags are variadic and would swallow the trailing prompt
-        # (same trap as codex's `-i`).
+        # `--tools` restricts the built-in tool set (Read only); `--allowed-tools`
+        # is a prompt allow-list that still lets Bash run under bypassPermissions.
+        # `--strict-mcp-config` drops user MCP servers. Use `=` form because these
+        # flags are variadic and would swallow the trailing prompt.
         cmd += [f"--tools={allowed_tools}", "--strict-mcp-config"]
     if hermetic:
-        # Without this the cell inherits the seat's ambient config -- VERIFIED:
-        # asked what it saw, a default cell quoted back both ~/.claude/CLAUDE.md
-        # and the repo's own CLAUDE.md/AGENTS.md, so every subject was reading
-        # the project's instructions alongside the stimulus. --safe-mode drops
-        # CLAUDE.md, skills, plugins, hooks, MCP servers and custom agents while
-        # leaving auth/model/tools/permissions normal (re-asked under it: NONE).
-        # NOT --bare: it also skips keychain reads, so the CLI lands on
-        # "Not logged in - please run /login".
+        # `--safe-mode` drops ambient ~/.claude/CLAUDE.md, repo CLAUDE.md/AGENTS.md,
+        # skills, plugins, hooks, MCP servers, and custom agents while keeping auth,
+        # model, tools, and permissions intact. Do not use `--bare`, which skips
+        # keychain reads and fails login.
         cmd.append("--safe-mode")
     cmd.append(full)
     try:
@@ -384,9 +343,9 @@ def run_opus(prompt: str, images: list[Path], sandbox: Path,
             # Third source, last: the result event's modelUsage is keyed by the
             # model that actually served the turn, so it survives a system event
             # that never arrives. (Measured on CLI 2.1.219 the system event is
-            # always present -- 29/29 rows carried a model_id -- but the pinned
-            # -model guard turns a missing id into a rejected cell, so it is
-            # worth a belt-and-braces read rather than a stalled rerun.)
+            # always present, with 29/29 rows carrying a model_id, but the pinned
+            # -model guard turns a missing id into a rejected cell, so a
+            # belt-and-braces read beats a stalled rerun.)
             if not model_id and e.get("type") == "result" and e.get("modelUsage"):
                 model_id = next(iter(e["modelUsage"]), "")
     except ValueError:
@@ -400,7 +359,7 @@ def run_opus(prompt: str, images: list[Path], sandbox: Path,
 # production pose agent; the two Codex variants are crossed generalization
 # checks, both at high reasoning. Keying each cell by its --model id keeps the
 # three subjects independently resumable and lets a future run reproduce any one
-# exactly from the recorded model_id -- add a variant here (+ argparse choices)
+# exactly from the recorded model_id. Add a variant here (+ argparse choices)
 # and it is a fully-crossed subject with no other change.
 CODEX_MODELS = {
     "codex": "gpt-5.5",          # incumbent second subject
@@ -408,20 +367,12 @@ CODEX_MODELS = {
 }
 # Subjects whose committed archives were collected under the pre-fix harness.
 ARCHIVED_SUBJECTS = ("codex", "codex-sol", "opus")
-# Claude subjects, all at --effort high. The alias "opus" floats with whatever
-# `claude --model opus` resolves to on the day (it recorded claude-opus-4-8 for
-# the archived column), so a NEW generation gets its own pinned id rather than
-# silently reusing that key -- the recorded model_id on each row is what makes a
-# column reproducible.
-#
-# `tools` is the --allowed-tools value, and it is load-bearing: this benchmark
-# measures how well a PRESENTATION conveys pose error to a reader who LOOKS at
-# it. Left unrestricted, claude-opus-5 answers ~6 cells in 7 by shelling out to
-# numpy/PIL (venv + pip install included) to compute the misregistration
-# numerically -- which scores a different question (every arm collapses to the
-# same pixel math) and costs 10+ min/cell against ~30 s for a visual read. So
-# the scored subject is pinned to Read; `opus-5-tools` keeps the unrestricted
-# path as a side-probe that MEASURES that gap instead of assuming it.
+# Claude subjects, all at --effort high. The floating "opus" alias recorded
+# claude-opus-4-8 in the archive, so new generations use pinned ids.
+# `tools` restricts the scored subject to Read: unrestricted claude-opus-5
+# shells out to numpy/PIL on ~6/7 cells (10+ min/cell vs ~30 s visual read),
+# collapsing every arm to pixel math. `opus-5-tools` keeps unrestricted tools
+# as a side-probe to measure that gap.
 CLAUDE_MODELS = {
     "opus": {"model": "opus", "tools": None, "timeout": 240, "hermetic": False},
     # 420 s, not the archived 240: a Read-only claude-opus-5 cell measured
@@ -443,12 +394,9 @@ def invoke(model: str, prompt: str, images: list[Path], schema: dict, sandbox: P
     data, tokens, err, mid = run_opus(prompt, images, sandbox, spec["model"],
                                       spec["tools"], spec["timeout"],
                                       spec["hermetic"])
-    # A pinned column must contain ONLY that model. `report.py` groups by the
-    # subject key, not by model_id, so an automatic model switch or a configured
-    # fallback would silently seat a different model in the opus-5 column under
-    # a cell_key that then counts as done. Reject the row instead: response=None
-    # makes done_keys() retry the cell on the next pass. Only checked for a
-    # concrete id -- the archived "opus" spec is an alias by design.
+    # Pinned columns must contain only that model (`report.py` groups by subject
+    # key, not model_id). Reject mismatches with response=None so done_keys()
+    # retries; skip for the archived floating "opus" alias.
     if data is not None and spec["model"].startswith("claude-") and mid != spec["model"]:
         return None, tokens, f"model-mismatch:{mid or 'unknown'}", mid
     return data, tokens, err, mid
@@ -478,10 +426,8 @@ def t3_cells(cases, pairs, arms, n):
 
 
 def t3_key(model, cell) -> str:
-    # cell = ("t3", pid, dclass, (c1, c2), arm, rep). The key discriminates on the
-    # DELTA-PAIR tag (c1's "az+1"/"az+3"/... suffix), NOT dclass alone -- three az
-    # and two ty pairs share a dclass, so keying on dclass would collide them and a
-    # resumable --limit run would drop the graded-difficulty pairs (see report).
+    # Discriminate on the delta-pair tag (c1's "az+1"/"az+3"/... suffix), not
+    # dclass alone, since three az and two ty pairs share a dclass.
     _t, pid, _dclass, (c1, _c2), arm, rep = cell
     return f"t3:{model}:{pid}:{c1.split('+', 1)[1]}:{arm}:{rep}"
 
@@ -513,7 +459,7 @@ def exec_t1(cases, cell, model):
 def exec_t3(cases, cell, model):
     _t, pid, dclass, (c1, c2), arm, rep = cell
     cell_key = t3_key(model, cell)
-    # opaque cwd -- a t3 cell key names the delta-pair tag (the answer)
+    # opaque cwd: a t3 cell key names the delta-pair tag (the answer)
     sb = _sandbox(sandbox_id(cell, model))
     order = (crc(pid, arm, "t3", dclass) + rep) % 2   # which delta is shown first
     side = crc(pid, arm) % 2                          # arm-internal layout (base-pair keyed)
@@ -544,12 +490,9 @@ def exec_t3(cases, cell, model):
 
 
 # --- T2 closed loop ----------------------------------------------------------
-# A model-proposed correction is untrusted input: an extreme, NaN, or negative
-# value (e.g. zoom_factor=0 or 1e9) can degenerate the camera (zero/huge
-# ortho_scale, near-infinite target) and pathologically stall Blender's
-# rasterizer -- which then wedges the ONE shared render server every other T2
-# loop queues behind. Clamp every field to a generous-but-finite range instead
-# of trusting the schema alone (a JSON Schema "number" has no magnitude bound).
+# Clamp model-proposed corrections to finite bounds: extreme, NaN, or zero
+# values (e.g. zoom_factor=0 or 1e9) degenerate the camera and stall Blender's
+# rasterizer, wedging the shared render server queued behind every T2 loop.
 _CORR_BOUNDS = {"az_deg": 90.0, "el_deg": 90.0, "roll_deg": 90.0,
                "target_x_mm": 500.0, "target_y_mm": 500.0}
 
@@ -613,7 +556,7 @@ def exec_t2(cases, cell, model, server):
     w, h = meta["frozen"]["canvas"]
     bg, align = meta.get("background", "black"), meta.get("align") or {}
     cell_key = f"t2:{model}:{pid}:{start_key}:{arm}"
-    # opaque cwd -- a t2 cell key names the starting perturbation
+    # opaque cwd: a t2 cell key names the starting perturbation
     sb = _sandbox(sandbox_id(cell, model))
     sd = cases[f"{pid}+mix1"]["delta"] if start_delta == "M1" else start_delta
     cur = gc._apply(base, target0, r0, u0, sd, zoom0)
@@ -672,13 +615,9 @@ def main() -> int:
                     help="run a FROZEN archived subject under the current harness")
     args = ap.parse_args()
 
-    # The archived columns were collected under a harness that no longer exists
-    # here: their cells ran with the seat's CLAUDE.md/AGENTS.md in context and
-    # with a repo-local, cell-key-named cwd (i.e. the delta tag was visible in
-    # the working directory). Both are now fixed, so resuming one of those
-    # unfinished columns -- `opus` is only 770/1584 on T3 with T2 unstarted --
-    # would silently append rows from a DIFFERENT harness under the same cell
-    # keys and publish the mixture as one column. Refuse by default.
+    # Archived columns predate `--safe-mode` and opaque sandboxes (their cells
+    # saw ambient CLAUDE.md/AGENTS.md and a delta-tagged cwd). Refuse resuming
+    # them by default so mixed-harness rows are not appended under one key.
     if args.model in ARCHIVED_SUBJECTS and not args.allow_archived_subject:
         print(f"xx `{args.model}` is a FROZEN archived subject: its rows predate the "
               "--safe-mode + opaque-sandbox fixes, so resuming it here would mix two "

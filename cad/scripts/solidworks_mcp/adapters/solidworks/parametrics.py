@@ -77,17 +77,10 @@ def _active_configuration_name(adapter: Any) -> str:
 def _activate_configuration(adapter: Any, name: str) -> None:
     """Make ``name`` the active configuration (no-op when already active).
 
-    ``IModelDoc2::ShowConfiguration2`` returns ``False`` both for unknown
-    configurations and when the requested configuration is **already
-    active** (live-verified on SW 2026), so the already-active case must be
-    short-circuited before treating ``False`` as failure.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        name: Configuration name to activate.
-
-    Raises:
-        Exception: When SolidWorks cannot switch to the configuration.
+    ``IModelDoc2::ShowConfiguration2`` returns ``False`` both for unknown names
+    and when the target configuration is already active (live-verified on SW
+    2026), so short-circuit the already-active case before treating ``False``
+    as failure.
     """
     if _active_configuration_name(adapter) == name:
         return
@@ -122,7 +115,7 @@ def _configuration_scope(configuration: str) -> tuple[int, Any]:
         configuration: Configuration name, or empty for all configurations.
 
     Returns:
-        tuple[int, Any]: ``(WhichConfigurations, ConfigNames)`` —
+        tuple[int, Any]: ``(WhichConfigurations, ConfigNames)``:
         ``swAllConfiguration`` with a typed-null array when empty,
         ``swSpecifyConfiguration`` with a BSTR SAFEARRAY otherwise.
     """
@@ -152,36 +145,17 @@ def _equation_index_by_lhs(manager: Any, lhs: str) -> int:
 
 
 def _upsert_equation(adapter: Any, equation: str, configuration: str) -> dict[str, Any]:
-    """Add the equation, or update it in place when its LHS already exists.
+    """Add an equation, or update it in place when its LHS already exists.
 
-    Four live-verified quirks of the equation manager (SW 2026) shape this
-    flow:
-
-    1. ``Add3`` returns -1 on a model with a single configuration regardless
-       of arguments — ``Add2`` is the only working add there, so it is the
-       fallback (scope is moot with one configuration).
-    2. Configuration-scoped calls (``swSpecifyConfiguration``) only succeed
-       when the **target configuration is active**, so it is activated first
-       and the manager re-acquired afterwards (required per the API remarks).
-    3. ``SetEquationAndConfigurationOption`` returns -1 with
-       ``swAllConfiguration`` scope — it only works for per-configuration
-       replacement. Unscoped updates go through the ``Equation`` property
-       put instead, which edits in place and cascades re-evaluation to
-       referencing equations.
-    4. ``Delete`` + re-add is NOT a viable update path: once any other
-       equation references the variable, every re-add (``Add2``/``Add3``)
-       returns -1 while the dangling reference exists.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        equation: Full equation text with embedded quoted names.
-        configuration: Configuration scope; empty for all configurations.
-
-    Returns:
-        dict[str, Any]: ``index``, ``equation``, ``updated`` and ``value``.
-
-    Raises:
-        Exception: When SolidWorks rejects the equation.
+    SW 2026 ``IEquationMgr`` quirks handled here:
+    1. ``Add3`` returns -1 on single-config models; fall back to ``Add2``.
+    2. ``swSpecifyConfiguration`` requires the target configuration to be
+       active, and the manager must be re-acquired after switching.
+    3. ``SetEquationAndConfigurationOption`` returns -1 for
+       ``swAllConfiguration``; unscoped updates use ``SetEquation`` instead,
+       which edits in place and cascades re-evaluation.
+    4. ``Delete`` + re-add fails (-1) while another equation references the
+       variable. Returns ``{index, equation, updated, value}``.
     """
     if configuration:
         _activate_configuration(adapter, configuration)
@@ -253,19 +227,10 @@ def _create_equation_driven_curve_impl(
 ) -> AdapterResult[str]:
     """Create an equation-driven curve in the active sketch.
 
-    Calls ``ISketchManager::CreateEquationSpline2``. Expressions and the
-    range are passed verbatim -- lengths evaluate in DOCUMENT units (not
-    metres; see ``CreateEquationCurveParameters``), trig in radians; the
-    rotation/offset legacy parameters are pinned to zero per the API
-    remarks.
-
-    Args:
-        adapter: A ``PyWin32Adapter`` with an open sketch.
-        params: Expressions, range and end-lock flags.
-
-    Returns:
-        AdapterResult[str]: Registered sketch-entity ID (e.g.
-        ``"EquationCurve_1"``) or error.
+    Calls ``ISketchManager::CreateEquationSpline2``. Expressions and range pass
+    through verbatim: lengths evaluate in document units (not metres), trig in
+    radians, and legacy rotation/offset args are pinned to zero per API
+    remarks. Returns the registered sketch-entity ID (e.g. ``"EquationCurve_1"``).
     """
     if not adapter.currentSketchManager:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active sketch")
@@ -278,9 +243,9 @@ def _create_equation_driven_curve_impl(
             params.range_start,
             params.range_end,
             params.is_angle_range,
-            0.0,  # RotationAngle — legacy positioning, unused
-            0.0,  # XOffset — legacy positioning, unused
-            0.0,  # YOffset — legacy positioning, unused
+            0.0,  # RotationAngle: legacy positioning, unused
+            0.0,  # XOffset: legacy positioning, unused
+            0.0,  # YOffset: legacy positioning, unused
             params.lock_start,
             params.lock_end,
         )
@@ -300,19 +265,10 @@ def _create_equation_driven_curve_impl(
 def _set_global_variable_impl(
     adapter: Any, params: SetGlobalVariableParameters
 ) -> AdapterResult[dict[str, Any]]:
-    """Add or update a global variable assignment.
+    """Add or update a global variable assignment (``"name" = expression``).
 
-    Builds the ``"name" = expression`` equation text and upserts it through
-    the equation manager. When ``configuration`` is set, that configuration
-    is **activated** as a side effect (configuration-scoped equation calls
-    only succeed on the active configuration).
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter``.
-        params: Variable name (unquoted), RHS expression, scope.
-
-    Returns:
-        AdapterResult[dict[str, Any]]: Equation index/text/value or error.
+    When ``params.configuration`` is set, that configuration is activated as a
+    side effect because configuration-scoped equation calls require it.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -332,16 +288,8 @@ def _create_equation_impl(
 ) -> AdapterResult[dict[str, Any]]:
     """Add or update a full driving equation.
 
-    When ``configuration`` is set, that configuration is **activated** as a
-    side effect (configuration-scoped equation calls only succeed on the
-    active configuration).
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter``.
-        params: Equation text (quoted names embedded) and scope.
-
-    Returns:
-        AdapterResult[dict[str, Any]]: Equation index/text/value or error.
+    When ``params.configuration`` is set, that configuration is activated as a
+    side effect because configuration-scoped equation calls require it.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -384,8 +332,8 @@ def _create_configuration_impl(
         configuration = manager.AddConfiguration2(
             params.name,
             params.comment,
-            "",  # AlternateName — unused without swConfigOption_UseAlternateName
-            0,  # Options — no suppress/hide/alternate-name behaviour
+            "",  # AlternateName: unused without swConfigOption_UseAlternateName
+            0,  # Options: no suppress/hide/alternate-name behaviour
             params.parent,
             params.description,
             True,  # Rebuild so configured values resolve immediately
@@ -406,20 +354,10 @@ def _set_active_configuration_impl(
 ) -> AdapterResult[dict[str, Any]]:
     """Activate a configuration and force-rebuild the model.
 
-    ``IModelDoc2::ShowConfiguration2`` switches the active configuration;
-    the follow-up rebuild must be ``ForceRebuild3(False)`` — a plain
-    ``EditRebuild3`` only rebuilds features flagged dirty and leaves
-    equation-driven curve geometry (``CreateEquationSpline2`` profiles
-    referencing global variables) at the previous configuration's shape
-    (observed live on SW 2026: the sketch kept stale coordinates and the
-    dependent cut removed nothing until a force rebuild).
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter``.
-        name: Configuration name to activate.
-
-    Returns:
-        AdapterResult[dict[str, Any]]: Activation/rebuild flags or error.
+    Switches via ``IModelDoc2::ShowConfiguration2`` and follows with
+    ``ForceRebuild3(False)``: a plain ``EditRebuild3`` skips clean features and
+    leaves ``CreateEquationSpline2`` profiles referencing global variables at
+    the previous configuration's geometry (observed live on SW 2026).
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")

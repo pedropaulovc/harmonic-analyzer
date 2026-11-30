@@ -1,15 +1,15 @@
 """Shared surface-finish grades for released drawing callouts.
 
-PURE DATA, no SolidWorks/COM imports — the sibling of :mod:`_fit_deviations`, and
+PURE DATA, no SolidWorks/COM imports: the sibling of :mod:`_fit_deviations`, and
 importable from BOTH the part tier and the drawing tier without tripping
 ``check:partiso``.
 
 Every ``add_surface_finish(roughness_ra=...)`` callout must name a grade here
-rather than typing a number.  A literal in a drawing script is a defect for the
+instead of typing a number.  A literal in a drawing script is a defect for the
 same reason a literal fit limit is: the roughness a part is machined to is
 product definition that belongs beside the nominal it qualifies, not beside the
 sheet coordinate that positions its leader.  Before this module the fleet
-carried 42 such literals across 39 sheets — expressing a **two-value**
+carried 42 such literals across 39 sheets, expressing a **two-value**
 vocabulary.
 
 .. warning::
@@ -19,7 +19,7 @@ vocabulary.
    via ``SetText``; SolidWorks never re-renders it when the document's unit
    system changes.  These values are **micrometres** (the ISO/metric
    convention).  Under inch (ips) display the machinist convention is
-   **microinches** — ``Ra 1.6`` on an inch print reads as 1.6 µin, a ~40x finer
+   **microinches**: ``Ra 1.6`` on an inch print reads as 1.6 µin, a ~40x finer
    surface than intended and one no shop process produces.
 
    The title block carries no roughness number at all (its surface row is the
@@ -40,15 +40,15 @@ from _gtol_identity import pmi_annotation_name
 
 # Roughness average (Ra) in MICROMETRES.
 #
-# GROUND — a ground or lapped bearing/register surface: a pivot-screw shoulder
+# GROUND: a ground or lapped bearing/register surface: a pivot-screw shoulder
 # running in its bore, a knife-edge ridge, a ball seat.  The finest grade the
 # project specifies.
 GROUND_UM = 0.8
-# MACHINED — the general turned/milled finish for a located or bearing surface
+# MACHINED: the general turned/milled finish for a located or bearing surface
 # that is not ground: reamed bores, gear seats, journal diameters, register
 # faces.  The project's default whenever a running surface is called out.
 MACHINED_UM = 1.6
-# SEAT — a static mating face that locates the part against its neighbour: a
+# SEAT: a static mating face that locates the part against its neighbour: a
 # pedestal foot on the base, a bolted register.  Nothing runs on it, so the
 # commercial machine finish is enough; it is called out at all only because
 # the title block names no grade ("CAST/MACHINED"), so a seat that MUST be cut
@@ -70,7 +70,7 @@ def ra(grade_um: float, *, unit: DrawingUnit = "mm") -> str:
     """Render a grade as the ``roughness_ra`` string a drawing callout takes.
 
     One decimal, matching the ISO preferred-series spelling (``0.8``, ``1.6``)
-    that every shipped sheet already prints — so adopting this module is a pure
+    that every shipped sheet already prints, so adopting this module is a pure
     refactor with no ink change.  ``grade_um`` is always micrometres; on an
     inch sheet (``unit="in"``) a project grade prints its preferred microinch
     value and any other grade is refused.

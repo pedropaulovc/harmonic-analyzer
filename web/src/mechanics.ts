@@ -41,7 +41,7 @@ const COUNTER_SUPPORT_HALF_INTERVAL = Math.asin(COUNTER_SUPPORT_TUBE_MM / K.loop
 export interface MechanismInput {
   /** Full crank revolutions; source gearing, not an arbitrary animation clock. */
   crankTurns: number
-  /** Physical station order 20..1; [-1,+1] maps to configured nominal ±88 mm, NOT stick 0..10. */
+  /** Physical station order 20..1; [-1,+1] maps to configured nominal ±88 mm, not stick 0..10. */
   amplitudes: Float64Array
   /** Exactly twenty physical cam phase offsets, radians. */
   phases: Float64Array
@@ -85,7 +85,7 @@ export interface SerializedMechanismInput extends Omit<MechanismInput, 'amplitud
 
 /**
  * Counter level calibration cache for the bank described by work.stations and
- * work.phases. 'stale' MUST be set before either cache array changes.
+ * work.phases. Set 'stale' before changing either cache array.
  */
 type CounterCalibration = 'stale' | 'level-at-home'
 
@@ -136,7 +136,7 @@ export interface MechanismPose {
   springHoleM: Float64Array
   springLowerM: Float64Array
   springUpperM: Float64Array
-  /** Catalog inside-hook length, NOT eye-centre distance or coil-body length. */
+  /** Catalog inside-hook length, not eye-centre distance or coil-body length. */
   springLengthsM: Float64Array
   springForcesN: Float64Array
   magnifierClampM: Float64Array

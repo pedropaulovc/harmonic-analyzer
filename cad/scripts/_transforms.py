@@ -50,10 +50,10 @@ def stl_bbox_mm(stem: str) -> tuple[tuple[float, float], ...]:
     # Unit guard: export_models writes mm STLs and stl_bbox_mm consumes them as
     # mm. A stale metres-unit cache (pre the 2026-06 mm normalization, which
     # dropped the *1000 here) yields a ~1000x-too-small bbox, which silently
-    # mis-mirrors STL-bbox-mirrored parts -- platen-rack's z-centre read 0.003
+    # mis-mirrors STL-bbox-mirrored parts: platen-rack's z-centre read 0.003
     # instead of ~3 mm, shifting it ~6 mm into its neighbours. No real machine
     # part spans under a millimetre, so fail loud and force a cache rebuild
-    # rather than place parts a few mm off.
+    # instead of placing parts a few mm off.
     span = max(hi[k] - lo[k] for k in range(3))
     if span < 1.0:
         raise RuntimeError(
@@ -65,7 +65,7 @@ def stl_bbox_mm(stem: str) -> tuple[tuple[float, float], ...]:
 
 def rows_from_euler(rotation_deg: list[float]) -> list[list[float]]:
     """Transform2 rotation rows for adapter euler angles (applied Rx, Ry, Rz
-    to row vectors -- the convention assert_component_placed reads back)."""
+    to row vectors, the convention assert_component_placed reads back)."""
     a, b, g = (math.radians(v) for v in rotation_deg)
     ca, sa, cb, sb, cg, sg = (
         math.cos(a), math.sin(a), math.cos(b), math.sin(b), math.cos(g), math.sin(g),
@@ -95,7 +95,7 @@ def compose_rows(
     a: list[list[float]], b: list[list[float]]
 ) -> list[list[float]]:
     """Rows of the composed placement: rotate a part by ``a``, THEN by ``b``
-    (row-vector convention -- the matrix product ``a @ b``, matching how
+    (row-vector convention: the matrix product ``a @ b``, matching how
     ``rows_from_euler`` chains Rx, Ry, Rz)."""
     return [
         [sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)]
@@ -127,7 +127,7 @@ def euler_from_rows(rows: list[list[float]]) -> list[float]:
 # that nothing could validate (#153) and re-keyed every assembly on each new
 # part's entry (#156). Correctness is arbitrated by assert_component_placed
 # readback + the pose ledger, the zero-interference gate, the analytic gates,
-# and the photo comparison renders -- plus, for the #151 sweep itself, the
+# and the photo comparison renders, plus, for the #151 sweep itself, the
 # as-saved pose equivalence probe (diagnostics/probe_pose_dump.py).
 
 ROT_Y_180 = [[-1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, -1.0]]

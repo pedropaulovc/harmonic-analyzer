@@ -1,49 +1,12 @@
 """Leader geometry read back off a drawing sheet, and a near-side diameter style.
 
-A leader that runs through a hole's centre, or across another annotation's
-leader, is a clarity defect a render shows but no dimension gate catches
-(eye pass of w15-301f4bf4e: MHA-DT-06's hub-seat leader crossed R12.7 at the
-bore centre; on MHA-DT-07 the tip diameter, bore diameter and bore finish
-leaders met at the bore). This module reads each annotation's ink as sheet
-segments so a drawing can fail its build on such a crossing.
+Reads each annotation's display lines and leader segments in sheet metres so
+drawings can fail builds on leader crossings or hole-centre intrusions. Opt-in
+per drawing script to avoid re-keying unrelated sheets when changed.
 
-Opt-in, like ``_drawing_hidden_sketches``: only the drawings that import it
-re-key when it changes; ``_drawing_common`` is in every drawing's key. It is
-the fleet's one leader and dimension-line reader; extend it rather than
-growing another.
-
-What a seat has shown, and what it has not yet:
-
-- Farm run w15-3d3a9d762 (20260925T193429474Z-35f59b07): drawing:dt_crank_arm
-  (15d4e3b95dbf, seat pid 12100, "done in 22.0s") and
-  drawing:dt_crank_drive_gear (d48669b89a14) built and passed
-  ``assert_leaders_clear``. So ``GetLineAtIndex2`` and
-  ``GetLeaderPointsAtIndex`` returned ink for every named annotation (the
-  no-ink branch fails loud).
-- That pass did NOT prove the COORDINATE SPACE: segments in view space would
-  miss every keep-out and crossing vacuously. ``lands_within`` closes that
-  gap (each named annotation must end at its feature, in sheet metres), and
-  the ``leaders clear`` info line puts the segment counts and landing
-  distances in the leaf log.
-- Farm run w15-8c4af0b9f (20260925T194809956Z-4929302b) is the proof. Every
-  landing reads the feature's exact sheet radius, so the segments are sheet
-  metres:
-  - drawing:dt_crank_arm dffdcac16414, seat pid 7484: "crank arm hub seat:
-    leaders clear {'HubSeatDia': '2 seg, lands 19.50 mm', 'BossRadius':
-    '3 seg, lands 0.00 mm'}". Ø19.5 at 2:1 is a 19.50 mm sheet radius, and
-    R12.7 ends at the bore centre.
-  - drawing:dt_crank_drive_gear 1b05750e1716, seat pid 11608: "crank drive gear
-    bore: leaders clear {'OutsideDia': '2 seg, lands 48.86 mm', 'BoreDia':
-    '3 seg, lands 7.14 mm', 'BoreFinish': '2 seg, lands 7.14 mm'}". These are
-    HALF_OD and the bore's sheet radius at 3:2.
-- ``section_line_segments`` (GetSectionLineInfo2) is not seat-proven yet.
-  Its first leaf (drawing:dt_crank_pinion 20260925T210727Z) showed the chain
-  comes back in MODEL space and the arrows on the sheet. Until the chain was
-  mapped through the view's model-to-view transform, every section chain
-  was tested in model metres near the sheet origin, far from every leader,
-  so any earlier section-line crossing result was VACUOUS. That includes
-  8c4af0b9f's pass: it proves the leaders' space, not the section line's.
-  The mapped version's first leaf is the proof.
+Note: ``GetSectionLineInfo2`` returns chain points in model coordinates and
+arrows in sheet coordinates, so ``section_line_segments`` maps chain points
+through ``IView.ModelToViewTransform`` before crossing checks.
 """
 
 from __future__ import annotations
@@ -128,26 +91,13 @@ def parse_section_line_info(
     values: Sequence[float],
     chain_to_sheet: Callable[[Point3], Point] | None = None,
 ) -> list[Segment]:
-    """Section-line strokes from ``IView.GetSectionLineInfo2``'s flat array.
+    """Parse section-line strokes from ``IView.GetSectionLineInfo2``.
 
-    Layout: [count, layer, then per line: nSegments, nSegments x (lineType,
-    start[3], end[3]), arrow1 (start[3], end[3], width, height, style), arrow2
-    (same), text1[3], text2[3], textHeight]. The chain-line segments, both
-    arrow shafts and both arrowheads' outlines come back; the labels' text
-    points do not.
-
-    The array mixes spaces: the chain points are MODEL coordinates and the
-    arrows are sheet coordinates (seat, drawing:dt_crank_pinion leaf
-    20260925T210727Z: chain x 0, y +/-0.0106 against arrows at y 0.120 on a
-    3:1 view at (0.110, 0.150)). ``chain_to_sheet`` maps a chain point onto
-    the sheet (``section_line_segments`` passes the view's model-to-view
-    transform); without it the chain is read as already on the sheet.
-
-    Each head is tipped at the shaft end AWAY from the chain: the tail is the
-    end within ``COLLINEAR_TOLERANCE`` of a chain segment's line and inside
-    its span, give or take ``SECTION_CHAIN_OVERRUN``. That doubles as the
-    transform's proof -- a shaft with neither or both ends on the mapped
-    chain raises with the raw and mapped values, never guesses.
+    Returns chain-line segments, arrow shafts, and arrowhead outlines (not text
+    label points). Chain points come back in model coordinates while arrows are
+    already in sheet coordinates; pass ``chain_to_sheet`` to map the chain onto
+    the sheet. Each arrowhead is tipped at the shaft end away from the chain,
+    raising if neither or both ends sit on the mapped chain.
     """
     values = [float(v) for v in values]
     if not values:
@@ -182,12 +132,9 @@ def parse_section_line_info(
     return segments
 
 
-# How far past a chain segment's end an arrow's tail may sit and still read as
-# on the chain (sheet metres). The seat's chain runs PAST its arrows instead:
-# drawing:crank_pinion leaf 20260925T210727Z mapped the chain end to y
-# 0.118347 and drew arrow 1's tail at 0.120347, 2.00 mm inside. The mirror
-# case is allowed the same 2 mm until a seat shows one; every arrow logs its
-# measured inset so the next run can tighten this with evidence.
+# Allowed overrun (sheet metres) for an arrow tail past a chain segment's end.
+# On dt_crank_pinion the chain extended 2.00 mm past the arrow tail; allow the
+# same 2 mm tolerance in the opposite direction.
 SECTION_CHAIN_OVERRUN = 0.002
 
 
@@ -242,8 +189,8 @@ def arrowhead_outline(shaft: Segment, width: float, height: float) -> list[Segme
     """The outline of an arrowhead whose tip is the shaft's end.
 
     The API names the head's two sizes but not which one runs along the
-    shaft, so both readings are returned -- a head ``width`` long and
-    ``height`` across, and ``height`` long and ``width`` across -- and a
+    shaft, so both readings are returned (a head ``width`` long and
+    ``height`` across, and ``height`` long and ``width`` across), and a
     crossing with either counts.  Each reading is three strokes: the two
     wings from the tip back to the base corners, and the base across the
     shaft between them.
@@ -264,21 +211,13 @@ def arrowhead_outline(shaft: Segment, width: float, height: float) -> list[Segme
 
 
 def section_line_segments(adapter: Any, view: Any) -> list[Segment]:
-    """The cutting-plane strokes a view carries, all in sheet metres.
+    """Return the cutting-plane strokes carried by ``view`` in sheet metres.
 
-    The chain points are mapped through ``IView.ModelToViewTransform`` (the
-    same model-to-sheet projection ``_drawing_projection.model_point_in_view``
-    uses, with SolidWorks doing the matrix product); the arrows already come
-    back on the sheet. ``view`` is the view that CARRIES the section line
-    (the parent), whose model space the chain is in.
-
-    The layout audit dropped ModelToViewTransform (drawing-layout-audit.md:
-    GetPolylines7 edges and IVertex points, mapped by a hand-rolled
-    ArrayData product, missed their strokes by 86-460 mm). Neither of those
-    inputs is used here. A crop hides geometry without moving it. A break
-    DOES move it -- the transform does not know the gap -- so a broken view
-    raises. Any other mismatch leaves the arrows' tails off the mapped chain,
-    which raises in ``parse_section_line_info``.
+    Maps model-space chain points through ``IView.ModelToViewTransform`` (via
+    SolidWorks' matrix multiplication); arrows are already in sheet coordinates.
+    Raises on broken views because ``ModelToViewTransform`` ignores break gaps,
+    and raises in ``parse_section_line_info`` if arrow tails miss the mapped
+    chain.
     """
     view = _sw_type_info.early_bound_or_flag(
         view, "IView", "GetSectionLineInfo2", "ModelToViewTransform", "IsBroken", "GetName2"
@@ -343,7 +282,7 @@ def dimension_text_points(annotation: Any) -> list[Point]:
 
 
 def points_inside(points: Sequence[Point], box: tuple[float, float, float, float]) -> list[Point]:
-    """The points strictly inside ``box`` = (x0, y0, x1, y1)."""
+    """Return points inside the open ``box`` = (x0, y0, x1, y1)."""
     x0, y0, x1, y1 = box
     return [p for p in points if x0 < p[0] < x1 and y0 < p[1] < y1]
 
@@ -404,7 +343,7 @@ def segments_cross(
     """True when the segments intersect, meet in a T or one lies along the other.
 
     Only a shared endpoint (within ``tolerance``) is exempt.  A stroke that
-    ends on another's interior -- a T-junction -- is a crossing unless the
+    ends on another's interior (a T-junction) is a crossing unless the
     caller declares the pair ``touching="allowed"`` (a leader tip landed on
     its own feature line); a proper crossing and a collinear overlap longer
     than ``tolerance`` always count, since the strokes print as one.
@@ -473,7 +412,7 @@ def leader_crossings(
     """Every pair of named annotations whose ink crosses.
 
     ``touching`` lists the pairs (as frozensets of two names) declared to meet
-    in a T -- one's tip landed on the other's line; they still may not cross.
+    in a T (one's tip landed on the other's line); they still may not cross.
     """
     names = list(groups)
     crossings = []
@@ -490,7 +429,7 @@ def leader_crossings(
 
 
 def landing_distance(segments: Sequence[Segment], centre: Point) -> float:
-    """How close the annotation's nearest segment END comes to ``centre``."""
+    """Return the distance from ``centre`` to the nearest segment endpoint."""
     return min(math.dist(end, centre) for segment in segments for end in segment)
 
 

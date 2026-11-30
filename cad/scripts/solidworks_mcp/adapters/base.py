@@ -201,21 +201,9 @@ class SolidWorksFeature(BaseModel):
 class ExtrusionParameters(BaseModel):
     """Parameters for extrusion operations.
 
-    Attributes:
-        auto_select (bool): The auto select value.
-        both_directions (bool): Extrude mid-plane (``swEndCondMidPlane``):
-            ``depth`` is the TOTAL depth, split ``depth/2`` to each side of
-            the sketch plane (live-verified: a 10 mm both-directions cut
-            reaches only 5 mm into a body sitting on one side).
-        depth (float): The depth value.
-        draft_angle (float): The draft angle value.
-        end_condition (str): The end condition value.
-        feature_scope (bool): The feature scope value.
-        merge_result (bool): The merge result value.
-        reverse_direction (bool): The reverse direction value.
-        thin_feature (bool): The thin feature value.
-        thin_thickness (float | None): The thin thickness value.
-        up_to_surface (str | None): The up to surface value.
+    When ``both_directions`` is ``True`` (``swEndCondMidPlane``), ``depth`` is
+    the total depth split ``depth / 2`` to each side of the sketch plane
+    (verified live: a 10 mm mid-plane cut reaches 5 mm into a body on one side).
     """
 
     depth: float
@@ -249,18 +237,10 @@ class ExtrusionParameters(BaseModel):
 class RevolveParameters(BaseModel):
     """Parameters for revolve operations.
 
-    Attributes:
-        angle (float): The angle value.
-        both_directions (bool): The both directions value.
-        is_cut (bool): Revolve as a CUT (material removal) instead of a boss —
-            ``FeatureRevolve2``'s ``IsCut``. Enables oblique cylindrical cuts
-            (a bore at an arbitrary angle: sketch a centreline along the bore
-            axis + a rectangle beside it, revolve-cut 360°) that an extruded
-            cut cannot produce without an angled reference plane.
-        merge_result (bool): The merge result value.
-        reverse_direction (bool): The reverse direction value.
-        thin_feature (bool): The thin feature value.
-        thin_thickness (float | None): The thin thickness value.
+    Set ``is_cut=True`` (``FeatureRevolve2``'s ``IsCut``) to remove material
+    instead of creating a boss, e.g. oblique cylindrical bores without an angled
+    reference plane (sketch a centreline along the bore axis plus a rectangle
+    and revolve-cut 360°).
     """
 
     angle: float
@@ -307,19 +287,13 @@ class LoftParameters(BaseModel):
 
 
 class MirrorFeatureParameters(BaseModel):
-    """Parameters for a 3D mirror-feature operation.
-
-    Mirrors existing features about a reference plane or planar face. Distinct
-    from the sketch-level ``sketch_mirror`` (which reflects 2D sketch entities).
+    """Parameters for a 3D mirror-feature operation (unlike 2D ``sketch_mirror``).
 
     Attributes:
-        plane (str): Name of the mirror plane or planar face (e.g.
-            ``"Right Plane"``). Selected under mark 2.
-        features (list[str]): Names of the features to mirror (e.g.
-            ``["Boss-Extrude1"]``). Selected under mark 1.
-        geometry_pattern (bool): Mirror only the feature geometry rather than
-            re-solving the whole feature.
-        merge (bool): Merge resulting bodies into a single solid.
+        plane: Mirror plane or planar face name (e.g. ``"Right Plane"``), mark 2.
+        features: Feature names to mirror (e.g. ``["Boss-Extrude1"]``), mark 1.
+        geometry_pattern: Mirror feature geometry only instead of re-solving.
+        merge: Merge resulting bodies into a single solid.
     """
 
     plane: str
@@ -332,26 +306,15 @@ class CircularPatternParameters(BaseModel):
     """Parameters for a circular feature-pattern operation.
 
     Attributes:
-        axis_point (list[float]): A point ``[x, y, z]`` in millimetres on the
-            rotation-axis reference — a cylindrical face (uses its axis) or a
-            linear edge. Selected under mark 1. Ignored when ``axis_name`` is
-            given. Point selection projects through the view, so a point on
-            an axis buried inside solid material picks the body face in front
-            of it instead — prefer ``axis_name`` for reference axes.
-        axis_name (str): Name of a reference axis feature (e.g. ``"Axis1"``)
-            to rotate about. Takes precedence over ``axis_point``; the robust
-            choice whenever the axis was created via ``create_axis``.
-        features (list[str]): Names of the seed features to pattern. Selected
-            under mark 4.
-        count (int): Total number of instances, including the seed.
-        angle (float): Total angular span in degrees when ``equal_spacing`` is
-            true, otherwise the spacing between instances in degrees.
-        equal_spacing (bool): Distribute instances equally across ``angle``.
-        geometry_pattern (bool): Copy the seed feature's geometry verbatim
-            instead of re-solving the feature at each instance. Required for
-            reliable instances when the seed profile is equation-driven
-            (per-instance re-solve of global-variable spline profiles produces
-            corrupt slivers — observed live on SW 2026); also faster.
+        axis_point: ``[x, y, z]`` mm on a cylindrical face or linear edge (mark 1;
+            ignored if ``axis_name`` is set). View-projected, so axes buried inside
+            solid material can hit a front face; prefer ``axis_name``.
+        axis_name: Reference-axis feature name (e.g. ``"Axis1"``); takes precedence.
+        features: Seed feature names (mark 4).
+        count: Total instances including the seed.
+        angle: Total span in degrees if ``equal_spacing``, else step spacing.
+        geometry_pattern: Copy seed geometry directly; required for equation-driven
+            spline profiles (re-solving per instance produces corrupt slivers on SW 2026).
     """
 
     axis_point: list[float] = []
@@ -367,18 +330,13 @@ class LinearPatternParameters(BaseModel):
     """Parameters for a linear feature-pattern operation.
 
     Attributes:
-        direction_point (list[float]): A point ``[x, y, z]`` in millimetres on
-            or near the direction edge. Among the body's straight edges
-            parallel to ``direction_vector``, the one nearest this point is
-            selected under mark 1.
-        direction_vector (list[float]): ``[x, y, z]`` giving the sense the
-            instances march in from the seed, e.g. ``[1, 0, 0]`` for +X. Need
-            not be unit length. It fixes both which edge is picked and
-            ``FlipDir1``, so the result never depends on the active view.
-        features (list[str]): Names of the seed features to pattern. Selected
-            under mark 4.
-        count (int): Total number of instances, including the seed.
-        spacing (float): Distance between instances in millimetres.
+        direction_point: ``[x, y, z]`` mm near the direction edge; picks the
+            nearest straight edge parallel to ``direction_vector`` (mark 1).
+        direction_vector: Direction of march (e.g. ``[1, 0, 0]``, need not be
+            unit); sets both edge choice and ``FlipDir1`` independent of view.
+        features: Seed feature names (mark 4).
+        count: Total instances including the seed.
+        spacing: Instance spacing in mm.
     """
 
     direction_point: list[float]
@@ -397,7 +355,7 @@ class ShellParameters(BaseModel):
             one per face to remove (open the shell on). An empty list shells the
             body with no face removed (a closed hollow). Each is selected under
             mark 1.
-        outward (bool): Add the thickness outward (grow the body) rather than
+        outward (bool): Add the thickness outward (grow the body) instead of
             inward.
     """
 
@@ -425,34 +383,18 @@ class DraftParameters(BaseModel):
 
 
 class CreatePlaneParameters(BaseModel):
-    """Parameters for a constraint-based reference-plane operation.
-
-    Exactly one mode is used per call; the other mode's fields are ignored.
+    """Parameters for a constraint-based reference-plane operation (one mode per call).
 
     Attributes:
-        mode (str): One of ``"offset"`` (parallel to ``base_plane`` at
-            ``offset``), ``"angle"`` (rotated ``angle`` about an edge from
-            ``base_plane``), ``"three_point"`` (through three vertices), or
-            ``"parallel_point"`` (parallel to ``base_plane`` through a vertex).
-        base_plane (str): Name of the reference plane or planar face the new
-            plane is built from (``offset``/``angle``/``parallel_point``).
-        offset (float): Signed offset distance in millimetres (``offset``
-            mode); a negative value builds the plane on the far side of
-            ``base_plane`` (the side is carried by the sign, not a separate
-            flag).
-        angle (float): Rotation in degrees (``angle`` mode).
-        edge_point (list[float]): Point ``[x, y, z]`` in millimetres on the
-            pivot edge (``angle`` mode). Coordinate edge selection is
-            VIEW-DEPENDENT (SolidWorks picks at the screen projection), so an
-            edge sharing its projection with another can mis-select — prefer
-            ``pivot_axis`` when a named reference axis is available.
-        pivot_axis (str): Name of a reference-axis FEATURE (e.g. ``"Axis2"``)
-            to rotate about instead of a picked edge (``angle`` mode).
-            Name-based and therefore view-independent; wins over
-            ``edge_point`` when both are given.
-        points (list[list[float]]): Vertex points ``[x, y, z]`` in
-            millimetres — three for ``three_point``, one for
-            ``parallel_point``.
+        mode: ``"offset"``, ``"angle"``, ``"three_point"``, or ``"parallel_point"``.
+        base_plane: Base plane or planar face name (``offset``/``angle``/``parallel_point``).
+        offset: Signed offset in mm (``offset`` mode; sign chooses side).
+        angle: Rotation in degrees (``angle`` mode).
+        edge_point: ``[x, y, z]`` mm on the pivot edge (``angle`` mode). Screen-projected
+            and view-dependent; prefer ``pivot_axis`` when available.
+        pivot_axis: Named reference-axis feature (e.g. ``"Axis2"``) for ``angle`` mode;
+            view-independent and takes precedence over ``edge_point``.
+        points: Vertex ``[x, y, z]`` mm (three for ``three_point``, one for ``parallel_point``).
     """
 
     mode: str
@@ -465,38 +407,16 @@ class CreatePlaneParameters(BaseModel):
 
 
 class ImportDxfDwgParameters(BaseModel):
-    """Parameters for importing a DXF/DWG file into the active part as a sketch.
+    """Parameters for importing a DXF/DWG file as a sketch via ``InsertDwgOrDxfFile2``.
 
-    Wraps ``IFeatureManager::InsertDwgOrDxfFile2`` (import method
-    ``swImportDxfDwg_ImportToExistingPart``): the named plane is selected, then
-    the file's 2D geometry is inserted as a sketch feature on that plane. Import
-    defaults are configured through ``ISldWorks::GetImportFileData`` /
-    ``IImportDxfDwgData`` before the insert.
-
-    Distances are millimetres; ``scale`` and ``position`` map the file's own
-    units onto the model. SolidWorks computes sensible defaults for anything
-    left ``None`` (paper size / sheet scale to fit, length unit from the file
-    header), so a bare ``(file_path, plane)`` import is valid.
-
-    Attributes:
-        file_path (str): Absolute path to the ``.dxf``/``.dwg`` file.
-        plane (str): Reference plane to place the sketch on (``"Front"`` …).
-        scale (float | None): Uniform sheet scale applied to the imported
-            geometry (``IImportDxfDwgData::SetSheetScale``). ``None`` lets
-            SolidWorks fit the sheet to the data.
-        position (list[float] | None): ``[x, y]`` translation in millimetres of
-            the imported geometry's origin on the plane
-            (``IImportDxfDwgData::SetPosition``). ``None`` keeps the file origin.
-        merge_points (bool): Merge coincident endpoints so contours close
-            (``SetMergePoints``); recommended for cut profiles.
-        merge_distance (float): Merge tolerance in millimetres.
-        import_dimensions (bool): Import DXF dimension entities as sketch
-            dimensions. Off by default — the traced artwork carries none.
-        import_hatch (bool): Import hatch fills. Off by default — hatch fills are
-            not cuttable profiles; the outline contours define the cut regions.
-        add_constraints (bool): Let SolidWorks infer sketch relations on the
-            imported geometry. Off by default — inference on many near-collinear
-            traced segments produces spurious horizontal/vertical relations.
+    Uses ``swImportDxfDwg_ImportToExistingPart`` configured through
+    ``IImportDxfDwgData``. Distances are mm; ``None`` for ``scale`` or
+    ``position`` keeps SolidWorks's fit-to-data / file-origin defaults.
+    ``merge_points`` / ``merge_distance`` close endpoints for cut profiles.
+    ``import_dimensions``, ``import_hatch``, and ``add_constraints`` default to
+    ``False`` (traced artwork carries no dimensions, hatch fills are not
+    cuttable profiles, and inferred constraints add spurious H/V relations on
+    near-collinear traced segments).
     """
 
     file_path: str
@@ -529,22 +449,14 @@ class RenameFeatureParameters(BaseModel):
 
 
 class CreateAxisParameters(BaseModel):
-    """Parameters for a reference-axis operation.
-
-    Exactly one mode is used per call; the other mode's fields are ignored.
+    """Parameters for a reference-axis operation (one mode per call).
 
     Attributes:
-        mode (str): One of ``"two_planes"`` (intersection of two planes),
-            ``"cylindrical_face"`` (axis of a cylinder/cone located by a point
-            on it), ``"two_points"`` (through two vertices), or ``"edge"``
-            (along a linear edge located by a point on it).
-        planes (list[str]): Two plane names (``two_planes`` mode).
-        face_point (list[float]): Point ``[x, y, z]`` in millimetres on the
-            cylindrical face (``cylindrical_face`` mode).
-        points (list[list[float]]): Two vertex points ``[x, y, z]`` in
-            millimetres (``two_points`` mode).
-        edge_point (list[float]): Point ``[x, y, z]`` in millimetres on the
-            edge (``edge`` mode).
+        mode: ``"two_planes"``, ``"cylindrical_face"``, ``"two_points"``, or ``"edge"``.
+        planes: Two plane names (``two_planes``).
+        face_point: ``[x, y, z]`` mm on cylindrical/conical face (``cylindrical_face``).
+        points: Two vertex ``[x, y, z]`` mm points (``two_points``).
+        edge_point: ``[x, y, z]`` mm on linear edge (``edge``).
     """
 
     mode: str
@@ -555,26 +467,15 @@ class CreateAxisParameters(BaseModel):
 
 
 class CreateReferencePointParameters(BaseModel):
-    """Parameters for a reference-point operation.
-
-    Exactly one mode is used per call; the other mode's fields are ignored.
+    """Parameters for a reference-point operation (one mode per call).
 
     Attributes:
-        mode (str): One of ``"face_center"`` (center of a face located by a
-            point on it), ``"arc_center"`` (center of a circular edge located
-            by a point on it), or ``"along_curve"`` (one or more points along
-            an edge located by a point on it).
-        face_point (list[float]): Point ``[x, y, z]`` in millimetres on the
-            face (``face_center`` mode).
-        edge_point (list[float]): Point ``[x, y, z]`` in millimetres on the
-            edge (``arc_center``/``along_curve`` modes).
-        along (str): Distribution for ``along_curve`` — ``"distance"`` (at
-            ``distance`` mm from the closer end), ``"percentage"`` (at
-            ``percentage`` % of the length), or ``"evenly"`` (``count``
-            evenly distributed points).
-        distance (float): Distance in millimetres (``along == "distance"``).
-        percentage (float): Percentage 0–100 (``along == "percentage"``).
-        count (int): Number of points (``along == "evenly"``); 1 otherwise.
+        mode: ``"face_center"``, ``"arc_center"``, or ``"along_curve"``.
+        face_point: ``[x, y, z]`` mm on the face (``face_center``).
+        edge_point: ``[x, y, z]`` mm on the edge (``arc_center``/``along_curve``).
+        along: ``along_curve`` distribution: ``"distance"`` (``distance`` mm from
+            closer end), ``"percentage"`` (``percentage`` 0-100), or ``"evenly"``
+            (``count`` points).
     """
 
     mode: str
@@ -603,27 +504,15 @@ class CreateCoordinateSystemParameters(BaseModel):
 class CreateEquationCurveParameters(BaseModel):
     """Parameters for an equation-driven sketch curve.
 
-    Expressions are passed verbatim to SolidWorks (same syntax as the
-    Equation Driven Curve sketch tool); lengths evaluate in **document
-    units** -- NOT metres like the rest of the COM surface (live-verified
-    on SW 2026: with an IPS part template a radius expression of ``0.05``
-    yields a 0.05 in arc, not 50 mm). Trigonometric functions here take
-    **radians**, unlike the equation manager's degree-based parser (see
-    ``SetGlobalVariableParameters``). Expressions may reference equation
-    manager globals by quoted name, e.g. ``"Rb" * (cos(t) + t * sin(t))``.
+    Expressions evaluate in document units (not metres: on an IPS part, ``0.05``
+    is 0.05 in, verified SW 2026) and trig uses radians (unlike the equation
+    manager's degree parser). Globals are quoted, e.g. ``"Rb" * cos(t)``.
 
     Attributes:
-        x_expression (str): ``x(t)`` for a parametric curve; empty string for
-            an explicit ``y = f(x)`` curve.
-        y_expression (str): ``y(t)`` (parametric) or ``f(x)`` (explicit).
-        z_expression (str): ``z(t)`` for a 3D parametric curve; empty for 2D.
-        range_start (str): Start of the ``t`` (or ``x``) range — a string so
-            expressions like ``"-pi/2"`` or dimension names work.
-        range_end (str): End of the range.
-        is_angle_range (bool): ``True`` when the range represents an angle in
-            radians.
-        lock_start (bool): Lock the curve's start point.
-        lock_end (bool): Lock the curve's end point.
+        x_expression: ``x(t)`` for parametric, empty for explicit ``y = f(x)``.
+        y_expression: ``y(t)`` or ``f(x)``; ``z_expression`` is ``z(t)`` for 3D.
+        range_start: Start of ``t``/``x`` range as a string (e.g. ``"-pi/2"``).
+        range_end: End of range; ``is_angle_range`` marks radian-angle ranges.
     """
 
     x_expression: str = ""
@@ -639,20 +528,14 @@ class CreateEquationCurveParameters(BaseModel):
 class SetGlobalVariableParameters(BaseModel):
     """Parameters for adding or updating an equation-manager global variable.
 
-    Equation-manager parser dialect (live-verified on SW 2026):
-    trigonometric functions take **degrees** (``cos(60)`` = 0.5) and
-    inverse trig returns degrees (``atn(1)`` = 45); ``sqr`` is the
-    square ROOT (VBA-style). Length-valued results feed dimensions and
-    equation-driven curves in document units. Note the asymmetry with
-    ``CreateEquationCurveParameters`` expressions, which use radians.
+    Parser dialect (verified SW 2026): trig uses degrees (``cos(60) = 0.5``,
+    ``atn(1) = 45``), ``sqr`` is square root (VBA-style), and lengths use
+    document units. Unlike ``CreateEquationCurveParameters``, which uses radians.
 
     Attributes:
-        name (str): Global variable name without quotes (e.g. ``ToothCount``).
-        expression (str): Right-hand side, e.g. ``"24"`` or
-            ``'"PitchDiameter" / "Module"'`` (referenced names in embedded
-            double quotes).
-        configuration (str): Configuration the assignment applies to; empty
-            string applies it to all configurations.
+        name: Variable name without quotes (e.g. ``ToothCount``).
+        expression: RHS expression; referenced globals use embedded double quotes.
+        configuration: Target configuration name, or empty for all configurations.
     """
 
     name: str
@@ -692,19 +575,12 @@ class CreateConfigurationParameters(BaseModel):
 
 
 class MeasureEntityRef(BaseModel):
-    """One entity to include in a measurement selection.
+    """One entity in a measurement selection, located by ``name`` or ``point``.
 
-    Entities with caller-stable names (reference planes, axes, sketches)
-    are located by ``name``; faces, edges and vertices have no stable name
-    and are located by a ``point`` lying on them.
-
-    Attributes:
-        entity_type (str): ``SelectByID2`` entity-type string, e.g.
-            ``"FACE"``, ``"EDGE"``, ``"VERTEX"``, ``"PLANE"``, ``"AXIS"``.
-        name (str): Entity name for named entities; empty when locating by
-            point.
-        point (list[float]): ``[x, y, z]`` in millimetres on the entity;
-            empty when locating by name.
+    Named entities (planes, axes, sketches) use ``name``; faces, edges, and
+    vertices use ``point`` (``[x, y, z]`` mm). ``entity_type`` is a
+    ``SelectByID2`` type string (``"FACE"``, ``"EDGE"``, ``"VERTEX"``,
+    ``"PLANE"``, ``"AXIS"``).
     """
 
     entity_type: str
@@ -716,10 +592,10 @@ class MeasureParameters(BaseModel):
     """Parameters for a measurement over one or more selected entities.
 
     Attributes:
-        entities (list[MeasureEntityRef]): Entities to measure — one for
+        entities (list[MeasureEntityRef]): Entities to measure: one for
             intrinsic properties (edge length, face area, circle diameter),
             two or more for relational ones (distance, angle).
-        arc_option (str): Distance anchor for arcs/circles — ``"center"``
+        arc_option (str): Distance anchor for arcs/circles: ``"center"``
             (center to center), ``"minimum"`` or ``"maximum"``.
     """
 
@@ -748,19 +624,14 @@ class AddThreadParameters(BaseModel):
     """Parameters for a cosmetic thread on a circular edge.
 
     Attributes:
-        edge_point (list[float]): ``[x, y, z]`` in millimetres on the
-            circular edge of the cylindrical face to thread.
-        standard (str): Thread standard — one of ``"none"``, ``"ansi_inch"``,
-            ``"ansi_metric"``, ``"iso"``, ``"din"``, ``"jis"``, ``"bsi"``,
-            ``"helicoil_inch"``, ``"helicoil_metric"``.
-        standard_type (str): Thread type within the standard, e.g.
-            ``"Machine Threads"``.
-        size (str): Thread size designation, e.g. ``"1/4-20"`` or ``"M6x1.0"``.
-        diameter (float): Thread (minor/drill) diameter in millimetres.
-        end_type (str): ``"blind"``, ``"blind_upto_next"``, ``"through"`` or
-            ``"blind_2dia"``.
-        depth (float): Thread depth in millimetres (blind end types only).
-        note (str): Callout text shown in drawings.
+        edge_point: ``[x, y, z]`` mm on the circular edge to thread.
+        standard: ``"none"``, ``"ansi_inch"``, ``"ansi_metric"``, ``"iso"``,
+            ``"din"``, ``"jis"``, ``"bsi"``, ``"helicoil_inch"``, or ``"helicoil_metric"``.
+        standard_type: Thread type in the standard (e.g. ``"Machine Threads"``).
+        size: Thread size designation (e.g. ``"1/4-20"``, ``"M6x1.0"``).
+        diameter: Minor/drill diameter in mm.
+        end_type: ``"blind"``, ``"blind_upto_next"``, ``"through"``, or ``"blind_2dia"``.
+        depth: Blind thread depth in mm; ``note`` sets the drawing callout text.
     """
 
     edge_point: list[float]
@@ -774,25 +645,17 @@ class AddThreadParameters(BaseModel):
 
 
 class TappedHoleParameters(BaseModel):
-    """Parameters for a Hole Wizard *tapped* hole placed on a face by point.
+    """Parameters for a Hole Wizard tapped hole (``HoleWzd``) placed on a face.
 
-    A real (``HoleWzd``) tapped hole — as opposed to a plain cut + cosmetic
-    thread — so the model itself carries the thread designation and a drawing
-    reads a native hole callout (e.g. ``#5-40 UNC-2B THRU``) with no hard-coded
-    map. The hole is placed at the point on the selected face; ``through_all``
-    drills the full body.
+    Unlike a plain cut + cosmetic thread, a Hole Wizard feature carries the
+    thread designation natively for drawing callouts (e.g. ``#5-40 UNC-2B THRU``).
 
     Attributes:
-        face_point (list[float]): ``[x, y, z]`` in millimetres on the face the
-            hole enters. The hole location is that point's projection.
-        size (str): Fastener size token, exactly as it appears in the Hole
-            Wizard table for the standard (e.g. ``"#5-40"``, ``"1/4-20"``).
-        standard (str): Hole Wizard standard — currently ``"ansi_inch"``.
-        fastener_type (str): Fastener/hole type within the standard — currently
-            ``"tapped_hole"``.
-        end_type (str): ``"through_all"`` (only verified value today).
-        hole_type (str): Generic Hole Wizard type — currently ``"tap"`` (a
-            straight tapped hole).
+        face_point: ``[x, y, z]`` mm on the entry face (projected onto the face).
+        size: Hole Wizard table token (e.g. ``"#5-40"``, ``"1/4-20"``).
+        standard: Hole Wizard standard (currently ``"ansi_inch"``).
+        fastener_type: Fastener type (currently ``"tapped_hole"``).
+        end_type: ``"through_all"`` (only verified value); ``hole_type``: ``"tap"``.
     """
 
     face_point: list[float]
@@ -826,17 +689,12 @@ class InsertComponentParameters(BaseModel):
     """Parameters for inserting a component into the active assembly.
 
     Attributes:
-        file_path (str): Path to the ``.sldprt``/``.sldasm`` file to insert.
-            The file is preloaded (``ISldWorks::OpenDoc6``) because
-            ``IAssemblyDoc::AddComponent5`` requires it in memory.
-        position (list[float]): ``[x, y, z]`` component-origin position in
-            assembly space, millimetres. Applied via an exact component
-            transform (the ``AddComponent5`` coordinates are bounding-box
-            relative and only approximate).
-        rotation (list[float]): ``[rx, ry, rz]`` rotation in degrees applied
-            about the assembly X, then Y, then Z axes.
-        configuration (str): Configuration of the inserted component; empty
-            for its active configuration.
+        file_path: Path to ``.sldprt``/``.sldasm`` (preloaded via ``OpenDoc6``
+            as required by ``AddComponent5``).
+        position: ``[x, y, z]`` mm component-origin position, applied by exact
+            transform (``AddComponent5`` placement is bounding-box approximate).
+        rotation: ``[rx, ry, rz]`` degrees about assembly X, then Y, then Z.
+        configuration: Child configuration name, or empty for active config.
     """
 
     file_path: str
@@ -869,7 +727,7 @@ class ReplaceComponentParameters(BaseModel):
         configuration (str): Configuration of the replacement to use; empty
             lets SolidWorks match configuration names.
         replace_all (bool): Replace every instance of the selected
-            component's model, not just the selected instance.
+            component's model (otherwise only the selected instance).
         reattach_mates (bool): Re-attach existing mates to the replacement.
     """
 
@@ -885,7 +743,7 @@ class MoveComponentParameters(BaseModel):
 
     Attributes:
         name (str): Component name, e.g. ``"shaft-1"``.
-        position (list[float]): ``[x, y, z]`` in millimetres — the target
+        position (list[float]): ``[x, y, z]`` in millimetres: the target
             component-origin position (``relative`` false) or a translation
             delta (``relative`` true). The component's rotation is preserved.
         relative (bool): Interpret ``position`` as a delta from the current
@@ -901,20 +759,14 @@ class RotateComponentParameters(BaseModel):
     """Parameters for rotating a component about an axis in assembly space.
 
     Attributes:
-        name (str): Component name, e.g. ``"shaft-1"``.
-        angle (float): Rotation angle in degrees (right-hand rule about
-            ``axis_vector``).
-        axis_vector (list[float]): Direction of the rotation axis in
-            assembly space (need not be unit length).
-        axis_point (list[float]): ``[x, y, z]`` in millimetres — a point the
-            rotation axis passes through.
-        mode (str): ``"exact"`` sets the final transform directly
-            (``SetTransformAndSolve3``) — mates re-solve but motion does NOT
-            propagate through gear/rack-pinion/screw mates (the solver just
-            accepts the new phase). ``"kinematic"`` additionally walks the
-            assembly's gear mates breadth-first and rotates every coupled
-            component about its own mate axis by the stored inverse ratio —
-            use it to exercise gear trains deterministically.
+        name: Component name (e.g. ``"shaft-1"``).
+        angle: Rotation angle in degrees (right-hand rule about ``axis_vector``).
+        axis_vector: Axis direction in assembly space (need not be unit length).
+        axis_point: ``[x, y, z]`` mm point on the rotation axis.
+        mode: ``"exact"`` sets the transform directly (``SetTransformAndSolve3``;
+            mates re-solve without propagating through gear/rack-pinion/screw
+            mates). ``"kinematic"`` walks gear mates breadth-first and rotates
+            coupled components by their inverse ratios.
     """
 
     name: str
@@ -927,23 +779,16 @@ class RotateComponentParameters(BaseModel):
 class ComponentLinearPatternParameters(BaseModel):
     """Parameters for a local linear component pattern in an assembly.
 
+    Selection marks are swapped vs part patterns: components = 1, direction = 2.
+
     Attributes:
-        components (list[str]): Seed component names, e.g. ``["gear-1"]``.
-            Selected under mark 1 (assembly component patterns use marks
-            swapped versus part feature patterns).
-        count (int): Total number of instances, including the seeds.
-        spacing (float): Distance between instances in millimetres.
-        direction_name (str): Name of a feature usable as the direction
-            reference (reference axis, linear edge owner); selected under
-            mark 2. Takes precedence over ``direction_point``.
-        direction_point (list[float]): ``[x, y, z]`` in millimetres on the
-            direction reference (linear edge or axis); selected under mark 2.
-        flip_direction (bool): Reverse the pattern direction
-            (``FeatureLinearPattern5`` ``FlipDir1``). The direction reference
-            fixes only the LINE; SolidWorks infers the sign, and the
-            inference is not contractual — callers must verify instance
-            transforms and retry flipped when the copies land on the wrong
-            side.
+        components: Seed component names (e.g. ``["gear-1"]``), mark 1.
+        count: Total instances including seeds; ``spacing`` is in mm.
+        direction_name: Reference feature name (mark 2; takes precedence).
+        direction_point: ``[x, y, z]`` mm on direction edge or axis (mark 2).
+        flip_direction: ``FlipDir1`` on ``FeatureLinearPattern5``. SolidWorks
+            infers sign from the line reference, so verify transforms and retry
+            flipped if copies land on the wrong side.
     """
 
     components: list[str]
@@ -958,18 +803,11 @@ class ComponentCircularPatternParameters(BaseModel):
     """Parameters for a local circular component pattern in an assembly.
 
     Attributes:
-        components (list[str]): Seed component names, e.g. ``["gear-1"]``.
-            Selected under mark 1 (assembly component patterns use marks
-            swapped versus part feature patterns).
-        count (int): Total number of instances, including the seeds.
-        angle (float): Total angular span in degrees when ``equal_spacing``
-            is true, otherwise the spacing between instances in degrees.
-        equal_spacing (bool): Distribute instances equally across ``angle``.
-        axis_name (str): Name of a reference-axis feature to rotate about;
-            selected under mark 2. Takes precedence over ``axis_point``.
-        axis_point (list[float]): ``[x, y, z]`` in millimetres on the
-            rotation-axis reference (cylindrical face, linear edge or axis);
-            selected under mark 2.
+        components: Seed component names (mark 1; swapped vs part patterns).
+        count: Total instances including seeds.
+        angle: Total span in degrees if ``equal_spacing``, else step spacing.
+        axis_name: Reference-axis feature name (mark 2; takes precedence).
+        axis_point: ``[x, y, z]`` mm on cylindrical face, edge, or axis (mark 2).
     """
 
     components: list[str]
@@ -981,38 +819,18 @@ class ComponentCircularPatternParameters(BaseModel):
 
 
 class ComponentChainPatternParameters(BaseModel):
-    """Parameters for a chain component pattern (roller chain, belt, etc.).
+    """Parameters for a chain component pattern (``IFeatureManager::FeatureChainPattern``).
 
-    Patterns one or two seed components (alternating, for connected linkage)
-    along a sketch path via ``IFeatureManager::FeatureChainPattern``. The path
-    must be a single connected sketch SEGMENT (e.g. a closed spline) selected as
-    ``EXTSKETCHSEGMENT`` under mark 2 -- selecting the sketch feature yields an
-    invalid definition. Each group's path-link entities are the seed's two pin
-    axes; the alignment plane is a component plane parallel to the chain plane.
+    ``path_segment`` must be a single connected sketch segment (e.g.
+    ``"Spline1@Sketch1"``) selected as ``EXTSKETCHSEGMENT`` under mark 2;
+    selecting the sketch feature itself produces an invalid definition.
 
-    Attributes:
-        path_segment (str): Sketch-segment ref for the path, e.g.
-            ``"Spline1@Sketch1"`` (selected as ``EXTSKETCHSEGMENT``, mark 2).
-        group1_component (str): Group-1 seed component name (mark 1).
-        group1_link1 (str): Group-1 first path-link ref, e.g. ``"Axis1@link-1"``
-            (mark 256).
-        group1_link2 (str): Group-1 second path-link ref (mark 512); required for
-            distance-linkage and connected-linkage pitch methods.
-        group1_plane (str): Group-1 alignment plane ref, e.g.
-            ``"Front Plane@link-1"`` (mark 16384).
-        group2_component (str): Group-2 seed component (mark 2048); connected
-            linkage only. Empty selects a single-group pattern.
-        group2_link1 (str): Group-2 first path-link (mark 4096).
-        group2_link2 (str): Group-2 second path-link (mark 8192).
-        group2_plane (str): Group-2 alignment plane (mark 32768).
-        pitch_method (str): ``"distance"`` | ``"distance_linkage"`` |
-            ``"connected_linkage"``.
-        fill_path (bool): Fill the whole path (SolidWorks computes the count).
-        count (int): Instance count when ``fill_path`` is false.
-        spacing (float): Instance spacing in millimetres (distance methods).
-        align_method (str): ``"tangent"`` (align to the curve) | ``"seed"``.
-        options (str): ``"dynamic"`` (mate instances) | ``"static"``.
-        flip_direction (bool): Reverse the traversal direction along the path.
+    Selection marks: group 1 component=1, link1=256, link2=512 (for linkage
+    methods), plane=16384; optional group 2 (connected linkage only) uses
+    component=2048, link1=4096, link2=8192, plane=32768.
+    ``pitch_method`` is ``"distance"`` | ``"distance_linkage"`` |
+    ``"connected_linkage"``; ``spacing`` is in mm; ``align_method`` is
+    ``"tangent"`` | ``"seed"``; ``options`` is ``"dynamic"`` | ``"static"``.
     """
 
     path_segment: str
@@ -1036,59 +854,16 @@ class ComponentChainPatternParameters(BaseModel):
 class BeltChainParameters(BaseModel):
     """Parameters for a Belt/Chain assembly feature (``swFmBeltAndChain``).
 
-    Creates a SolidWorks Belt/Chain feature coupling two or more pulley/sprocket
-    components: with ``engage_belt`` it adds the belt MATES that constrain the
-    pulleys to rotate together at the ratio their diameters imply (the coupling
-    is only meaningful when the pulleys are FREE, not grounded), plus a belt-path
-    sketch. This is the rotation coupling; the visual chain links are a separate
-    ``ComponentChainPatternParameters`` pattern.
+    Couples two or more free pulleys via belt mates (when ``engage_belt=True``)
+    and a belt-path sketch; visual chain links use ``ComponentChainPatternParameters``.
+    ``pulley_diameters`` and ``belt_thickness`` are in mm; ``location_plane`` is
+    normal to ``pulley_axis`` (``"x"``/``"y"``/``"z"``).
 
-    The pulley member SolidWorks wants is each pulley's cylindrical FACE (its
-    rotation axis), NOT the component object — passing components makes
-    ``CreateFeature`` silently return null. The impl resolves each named
-    component to its largest-radius cylindrical face whose axis is parallel to
-    ``pulley_axis`` (the belt-plane normal).
-
-    Attributes:
-        pulley_components (list[str]): Component names of the pulleys/sprockets
-            in belt order, e.g. ``["transgear-removable-2",
-            "transgear-removable-1"]`` (any ``@assembly`` qualifier is stripped).
-            At least two are required.
-        pulley_diameters (list[float]): Effective (pitch) belt diameter per
-            pulley in MILLIMETRES, same order/length as ``pulley_components``.
-            Sets the coupling ratio independent of the picked face's radius.
-        location_plane (str): Assembly plane the belt lies in (normal to the
-            pulley axes), e.g. ``"Front Plane"``. Resolved to its ``IRefPlane``.
-        pulley_axis (str): ``"x"`` | ``"y"`` | ``"z"`` — the pulleys' shared
-            rotation axis in assembly space; picks each pulley's coaxial
-            cylindrical face. Defaults to ``"z"``.
-        pulley_member_axes (list[str]): Named DATUM-AXIS entities (e.g.
-            ``"Axis1@sprocket-1"``) to use as the pulley members instead of the
-            cylindrical faces, one per pulley. REQUIRED for a correct
-            ``engage_belt`` coupling ratio on toothed wheels: with a FACE
-            member SolidWorks derives the coupling mate's per-pulley diameters
-            from the picked face (the tooth-TIP cylinder) and IGNORES
-            ``pulley_diameters`` for the mate — the definition commits them,
-            the belt PATH honours them, but the ``MateBeltDim``'s dimensions
-            stay face-derived and are not writable (measured live 2026-07-06:
-            PulleyDiameters + ModifyDefinition, ModifyMemberParameters, an
-            EngageBelt re-author, and direct mate-dimension writes all leave
-            the tip ratio). An AXIS member has no diameter to steal, so the
-            typed ``pulley_diameters`` drive the coupling exactly (the mate
-            records them at RADIUS scale — half the typed value — so the
-            post-create check compares ratios, not absolutes). Empty (the
-            default) keeps the face route for plain cylindrical pulleys.
-        flip_sides (list[bool]): Per-pulley belt-side flip; empty defaults to all
-            ``False``. When set, same length as ``pulley_components``.
-        engage_belt (bool): Create the belt coupling mates (the operational
-            point). Defaults to ``True``.
-        create_belt_part (bool): Insert a generated belt part. Defaults to
-            ``False`` (the chain-link pattern is the visual).
-        use_belt_thickness (bool): Honor a belt thickness. Defaults to ``False``.
-        belt_thickness (float): Belt thickness in millimetres when
-            ``use_belt_thickness`` is set.
-        blank_sketch (bool): Hide the generated belt-path sketch after creation.
-            Defaults to ``True`` (the sketch is construction scaffolding).
+    Member entities must be cylindrical faces or datum axes, not components
+    (components make ``CreateFeature`` return null). On toothed wheels, pass
+    named datum axes in ``pulley_member_axes`` (e.g. ``"Axis1@sprocket-1"``):
+    face members lock ``MateBeltDim`` to the tooth-tip cylinder and ignore
+    ``pulley_diameters`` (verified 2026-07-06; axis members record radius = d/2).
     """
 
     pulley_components: list[str]
@@ -1105,32 +880,17 @@ class BeltChainParameters(BaseModel):
 
 
 class MateEntityRef(BaseModel):
-    """A reference to one entity to mate, located by name or by point.
+    """A reference to one entity to mate, located by ``name``, ``point``, or ``component``.
 
     Attributes:
-        entity_type (str): ``SelectByID2`` entity-type string, e.g.
-            ``"FACE"``, ``"EDGE"``, ``"PLANE"``, ``"AXIS"``, ``"VERTEX"``.
-        name (str): Entity name for named entities. Inside a component the
-            qualified form is ``"Plane1@shaft-1@assembly"``; a single
-            ``"name@component"`` gets the assembly qualifier appended
-            automatically. Empty when locating by point.
-        point (list[float]): ``[x, y, z]`` in millimetres on the entity
-            (view-dependent pick); empty when locating by name.
-        mark (int): Explicit selection mark; 0 selects with the mate type's
-            default mark (1 for standard mates, 16 for width, 8 for cam).
-        component (str): Optional component whose geometry the entity belongs
-            to, e.g. ``"drive-train-1/cylinder-gear-1"`` (the ``"sub/part"``
-            slash path). When set, the entity is resolved in the part document
-            and mapped into assembly context — robust for a part nested in a
-            flexible subassembly, where hand-built ``name@a@b@title`` strings
-            are malformed and ``SelectByID2`` silently mis-resolves (named
-            selection works one level deep but fails at depth two). With
-            ``name`` the named reference feature (e.g. ``"Axis3"``, a cam-lobe
-            axis) maps via ``IComponent2.GetCorresponding`` — depth-agnostic
-            and ~600x faster than a cylindrical-face walk on a fine gear.
-            Without ``name`` (motor only) the largest/nearest cylindrical face
-            maps via ``IComponent2.GetCorrespondingEntity`` (``point``
-            disambiguates). Honored by mate entities and by the motor entity.
+        entity_type: ``SelectByID2`` type (``"FACE"``, ``"EDGE"``, ``"PLANE"``, ``"AXIS"``, ``"VERTEX"``).
+        name: Entity name; ``"name@component"`` gets the assembly qualifier appended.
+        point: ``[x, y, z]`` mm pick point (view-dependent); empty when named.
+        mark: Explicit selection mark, or 0 for mate default (1 standard, 16 width, 8 cam).
+        component: Slash path (e.g. ``"drive-train-1/cylinder-gear-1"``) to resolve in
+            the part doc and map into assembly context via ``GetCorresponding`` (with
+            ``name``, ~600x faster than face walks) or ``GetCorrespondingEntity`` (motor
+            only, no ``name``). Avoids depth-two ``SelectByID2`` failures in flexible subs.
     """
 
     entity_type: str
@@ -1143,34 +903,16 @@ class MateEntityRef(BaseModel):
 class AddMateParameters(BaseModel):
     """Parameters for adding a standard or mechanical mate.
 
-    Attributes:
-        mate_type (str): Standard: ``"coincident"``, ``"concentric"``,
-            ``"perpendicular"``, ``"parallel"``, ``"tangent"``,
-            ``"distance"``, ``"angle"``, ``"lock"`` or ``"width"``.
-            Mechanical: ``"cam_follower"``, ``"gear"``, ``"rack_pinion"``
-            or ``"screw"``.
-        entities (list[MateEntityRef]): Entities to mate (two for standard
-            mates; width mates take the two width faces plus the two tab
-            faces).
-        alignment (str): ``"aligned"``, ``"anti_aligned"`` or ``"closest"``.
-        flip (bool): Flip to the other valid mate position (distance/angle).
-        distance (float): Distance value in millimetres (distance mates).
-        distance_limits (list[float]): ``[min, max]`` in millimetres for a
-            limit-distance mate; empty for a fixed distance.
-        angle (float): Angle value in degrees (angle mates).
-        angle_limits (list[float]): ``[min, max]`` in degrees for a
-            limit-angle mate; empty for a fixed angle.
-        lock_rotation (bool): Lock component rotation (concentric mates).
-        gear_ratio (list[float]): ``[numerator, denominator]`` tooth/ratio
-            values for gear mates; empty derives the ratio from the
-            selected geometry.
-        pinion_pitch_diameter (float): Pinion pitch diameter in millimetres
-            (rack_pinion mates); 0 leaves the SolidWorks default.
-        rack_travel_per_revolution (float): Rack travel in millimetres per
-            pinion revolution (rack_pinion mates, alternative to
-            ``pinion_pitch_diameter``); 0 leaves the SolidWorks default.
-        distance_per_revolution (float): Translation in millimetres per
-            revolution (screw mates); 0 leaves the SolidWorks default.
+    Standard ``mate_type``: ``"coincident"``, ``"concentric"``, ``"perpendicular"``,
+    ``"parallel"``, ``"tangent"``, ``"distance"``, ``"angle"``, ``"lock"``,
+    ``"width"`` (four entities: two width faces + two tab faces).
+    Mechanical: ``"cam_follower"``, ``"gear"``, ``"rack_pinion"``, ``"screw"``.
+
+    Distances are mm, angles are degrees; ``alignment`` is ``"aligned"``,
+    ``"anti_aligned"``, or ``"closest"``. Limit mates use ``distance_limits`` /
+    ``angle_limits`` ``[min, max]``. Mechanical parameters (``gear_ratio``,
+    ``pinion_pitch_diameter``, ``rack_travel_per_revolution``,
+    ``distance_per_revolution``) default to SolidWorks's geometry-derived value when 0/empty.
     """
 
     mate_type: str
@@ -1203,27 +945,15 @@ class SuppressMateParameters(BaseModel):
     """Parameters for suppressing or unsuppressing a mate.
 
     Attributes:
-        name (str): Mate feature name, e.g. ``"Coincident1"``.
-        suppress (bool): ``True`` to suppress, ``False`` to unsuppress.
-        component (str): Optional component whose subassembly document owns
-            the mate, e.g. ``"drive-train-1"``. When set, the mate is
-            resolved and suppressed inside that subassembly's model document
-            instead of the top-level tree — the only way to free a
-            driving-dimension mate that lives inside a flexible subassembly
-            (its name, e.g. ``"Distance34"``, is the standalone name in the
-            sub, not a qualified top-level name). The subassembly is not
-            saved, so its on-disk fully-defined state is preserved.
-        configuration (str): Optional configuration name to scope the
-            suppression to. Empty (default) suppresses across **all**
-            configurations (``swAllConfiguration``); a name suppresses only
-            in that configuration (``swSpecifyConfiguration``), leaving the
-            mate's state in every other configuration untouched — the basis
-            for engagement states (``rest``/``cone_disengaged``/
-            ``pinion_engaged``). The named configuration is made active for
-            the ``IsSuppressed`` readback, then the prior active
-            configuration is restored. Not supported together with
-            ``component`` (a sub-document's own configurations are a separate
-            namespace).
+        name: Mate feature name (e.g. ``"Coincident1"``).
+        suppress: ``True`` to suppress, ``False`` to unsuppress.
+        component: Subassembly component (e.g. ``"drive-train-1"``) owning the
+            mate. Suppresses inside the subassembly doc without saving it,
+            freeing driving mates inside flexible subassemblies.
+        configuration: Target configuration (``swSpecifyConfiguration``); empty
+            uses ``swAllConfiguration``. Activates the named config for
+            ``IsSuppressed`` readback and restores the prior config. Cannot be
+            combined with ``component``.
     """
 
     name: str
@@ -1239,10 +969,10 @@ class SetComponentSolvingParameters(BaseModel):
         name (str): Component name with instance suffix, e.g.
             ``"drive-train-1"`` (``"sub-1/inner-1"`` for a nested child).
         solving (str): ``"flexible"`` solves the subassembly's internal mates
-            simultaneously with the parent (its parts move within their DOF —
-            required for a parent motor or cross-assembly mate to drive parts
+            simultaneously with the parent (its parts move within their DOF,
+            which is required for a parent motor or cross-assembly mate to drive parts
             inside it); ``"rigid"`` treats the subassembly as a single solid.
-            A fixed subassembly cannot be flexible — float it first.
+            A fixed subassembly cannot be flexible; float it first.
     """
 
     name: str
@@ -1252,19 +982,12 @@ class SetComponentSolvingParameters(BaseModel):
 class SetComponentConfigurationParameters(BaseModel):
     """Parameters for setting which child configuration a component references.
 
+    Scoped to the assembly's active configuration so one component can point at
+    different child configurations per assembly configuration.
+
     Attributes:
-        name (str): Component name with instance suffix, e.g.
-            ``"drive-train-1"`` (``"sub-1/inner-1"`` for a nested child).
-        configuration (str): Name of the child configuration the component
-            should reference in the assembly's **active** configuration. An
-            empty string restores the component's default referenced
-            configuration. Because the change is scoped to the active assembly
-            configuration, the same component can reference different child
-            configurations per assembly configuration — the basis for
-            top-level engagement states (e.g. ``harmonic-analyzer``'s
-            ``cone_disengaged`` config points ``drive-train-1`` at the
-            drive-train's own ``cone_disengaged`` config, while ``Default``
-            keeps it at ``Default``).
+        name: Component name with instance suffix (``"sub-1/inner-1"`` if nested).
+        configuration: Child configuration name, or empty for the component default.
     """
 
     name: str
@@ -1278,7 +1001,7 @@ class MotionStudyParameters(BaseModel):
         name (str): Study name. Empty creates a new study and uses the
             SolidWorks-assigned name (returned in the result).
         study_type (str): ``"animation"``, ``"physical_simulation"``
-            (Basic Motion) or ``"motion_analysis"`` (SOLIDWORKS Motion —
+            (Basic Motion) or ``"motion_analysis"`` (SOLIDWORKS Motion,
             the only type that solves spring/force/gravity dynamics;
             requires the SOLIDWORKS Motion add-in).
         duration (float): Study duration in seconds.
@@ -1306,17 +1029,11 @@ class MotionMotorParameters(BaseModel):
     """Parameters for adding a motor to a motion study.
 
     Attributes:
-        motor_type (str): ``"rotary"`` or ``"linear"``.
-        entity (MateEntityRef): Face/edge/axis that fixes the motor's
-            location and direction (selected by name or pick point), as in
-            the SolidWorks motor dialog.
-        speed (float): Constant speed — RPM for a rotary motor, millimetres
-            per second for a linear motor.
-        reverse (bool): Reverse the motor direction.
-        component (str): Optional name of the moving component the motor
-            drives (``RelativeComponent``); empty lets SolidWorks infer it
-            from the selected face.
-        study_name (str): Target study name; empty targets the active study.
+        motor_type: ``"rotary"`` or ``"linear"``.
+        entity: Face/edge/axis setting location and direction.
+        speed: Constant speed in RPM (rotary) or mm/s (linear); ``reverse`` flips it.
+        component: Optional moving component (``RelativeComponent``); empty infers.
+        study_name: Target study name, or empty for active study.
     """
 
     motor_type: str = "rotary"
@@ -1363,7 +1080,7 @@ class MotionExportParameters(BaseModel):
     """Parameters for exporting a motion study animation to a video file.
 
     Attributes:
-        file_path (str): Output video path; the suffix picks the container —
+        file_path (str): Output video path; the suffix picks the container:
             ``.mp4`` (recommended), ``.mkv`` or ``.flv``. ``.avi`` is rejected
             (SOLIDWORKS only writes it via the interactive codec dialog).
         study_name (str): Target study name; empty targets the active study.
@@ -1376,34 +1093,17 @@ class MotionExportParameters(BaseModel):
 
 
 class MotionSpringParameters(BaseModel):
-    """Parameters for adding a spring force element to a motion study.
-
-    A motion spring applies a force (linear) or torque (torsional) between
-    two endpoints proportional to its stretch from the free length/angle.
-    Unlike the cosmetic helical part geometry, this is a real force element
-    the MotionAnalysis solver balances.
+    """Parameters for a MotionAnalysis spring force element (``"linear"`` or ``"torsional"``).
 
     Attributes:
-        spring_type (str): ``"linear"`` or ``"torsional"``.
-        endpoints (list[MateEntityRef]): The two endpoint entities (faces,
-            edges or vertices), selected by name or pick point.
-        spring_constant (float): Stiffness k — N/m for a linear spring,
-            N·m/rad for a torsional spring (SI, passed verbatim).
-        free_length (float | None): Linear spring rest length in millimetres
-            (the spring exerts no force at this length); ``None`` keeps the
-            modeled initial distance. Ignored for torsional springs.
-        free_angle (float | None): Torsional spring rest angle in degrees;
-            ``None`` keeps the modeled initial angle. Ignored for linear.
-        damping_constant (float): When > 0, enables the spring's damper and
-            sets its damping coefficient (N·s/m); 0 leaves the damper off.
-        coil_diameter (float): Optional cosmetic mean coil diameter in mm
-            (set when > 0).
-        wire_diameter (float): Optional cosmetic wire diameter in mm
-            (set when > 0).
-        number_of_coils (float): Optional cosmetic active coil count
-            (set when > 0).
-        reverse (bool): Reverse the spring direction.
-        study_name (str): Target study name; empty targets the active study.
+        endpoints: Two endpoint entities (faces, edges, or vertices).
+        spring_constant: Stiffness in SI units (N/m linear, N·m/rad torsional).
+        free_length: Linear rest length in mm (``None`` keeps modeled distance).
+        free_angle: Torsional rest angle in degrees (``None`` keeps modeled angle).
+        damping_constant: Damper coefficient in N·s/m (> 0 enables damper).
+        coil_diameter: Optional cosmetic coil diameter (mm, > 0), with
+            ``wire_diameter`` (mm) and ``number_of_coils``.
+        study_name: Target study name, or empty for active study.
     """
 
     spring_type: str = "linear"
@@ -1429,7 +1129,7 @@ class MotionDamperParameters(BaseModel):
         damper_type (str): ``"linear"`` or ``"torsional"``.
         endpoints (list[MateEntityRef]): The two endpoint entities, selected
             by name or pick point.
-        damping_constant (float): Damping coefficient — N·s/m for a linear
+        damping_constant (float): Damping coefficient: N·s/m for a linear
             damper, N·m·s/rad for a torsional damper (SI, passed verbatim).
         study_name (str): Target study name; empty targets the active study.
     """
@@ -1441,22 +1141,14 @@ class MotionDamperParameters(BaseModel):
 
 
 class MotionForceParameters(BaseModel):
-    """Parameters for adding an applied force/torque to a motion study.
-
-    Applies a constant-magnitude action force (linear) or torque about an
-    axis (torsional) at a location on a component.
+    """Parameters for a constant-magnitude force/torque in a motion study.
 
     Attributes:
-        force_type (str): ``"linear_force"`` or ``"torque"``.
-        action (MateEntityRef): The face/edge/vertex giving the force's
-            action location (and, for a torque, its axis), selected by name
-            or pick point.
-        magnitude (float): Constant magnitude — newtons for a linear force,
-            newton-metres for a torque (SI, passed verbatim).
-        action_only (bool): ``True`` applies the force to one component only;
-            ``False`` applies an action-and-reaction pair.
-        reverse (bool): Reverse the force direction.
-        study_name (str): Target study name; empty targets the active study.
+        force_type: ``"linear_force"`` or ``"torque"``.
+        action: Face/edge/vertex for action location (and axis for torque).
+        magnitude: SI magnitude (N for force, N·m for torque).
+        action_only: ``True`` for one component; ``False`` for action-reaction.
+        study_name: Target study name, or empty for active study.
     """
 
     force_type: str = "linear_force"
@@ -1915,7 +1607,7 @@ class SolidWorksAdapter(ABC):
             entity1 (str): The entity1 value.
             entity2 (str | None): The entity2 value.
             relation_type (str): The relation type value.
-            entity3 (str | None): Third entity ID — only used by the
+            entity3 (str | None): Third entity ID, only used by the
                 ``symmetric`` relation (the centerline of symmetry). All
                 other relation types reject a non-null ``entity3``.
 
@@ -2011,18 +1703,8 @@ class SolidWorksAdapter(ABC):
     ) -> AdapterResult[str]:
         """Create a circular pattern of sketch entities around the sketch origin.
 
-        The rotation axis is always the sketch origin — SW's
-        ``CreateCircularSketchStepAndRepeat`` has no pattern-centre
-        parameter and derives the axis from the seed's geometry. Place
-        the seed entity at the desired radius from the origin.
-
-        Args:
-            entities (list[str]): The entities value.
-            angle (float): The angle value.
-            count (int): The count value.
-
-        Returns:
-            AdapterResult[str]: The result produced by the operation.
+        ``CreateCircularSketchStepAndRepeat`` has no centre parameter and always
+        rotates about the sketch origin, so place the seed at the desired radius.
         """
         return AdapterResult(
             status=AdapterResultStatus.ERROR,
@@ -2127,25 +1809,12 @@ class SolidWorksAdapter(ABC):
         edge_points: list[list[float]],
         propagate: bool = True,
     ) -> AdapterResult[Any]:
-        """Add a fillet feature to edges located by coordinate.
+        """Add a fillet of ``radius`` (mm) to edges located by ``edge_points`` (``[x, y, z]`` mm).
 
-        Rounds edges of the current solid body with the given radius. Each edge
-        is located by a point ``[x, y, z]`` (millimetres) lying on it, since
-        SolidWorks edges have no caller-stable name.
-
-        Args:
-            radius (float): Fillet radius in millimeters.
-            edge_points (list[list[float]]): Points ``[x, y, z]`` in mm, one per
-                edge to fillet.
-            propagate (bool): Propagate the fillet along tangent-continuous
-                edges (the UI default). Pass ``False`` and select every edge
-                explicitly for a closed tangent-continuous loop — propagation
-                fails to close on such loops (``FeatureFillet3`` returns null
-                for any seed on them), while the same fillet succeeds with all
-                loop edges selected and no propagation.
-
-        Returns:
-            AdapterResult: Feature result or error.
+        When ``propagate=True``, the fillet follows tangent-continuous edges.
+        Pass ``propagate=False`` and list every edge explicitly for a closed
+        tangent-continuous loop, where ``FeatureFillet3`` returns null if
+        propagation is enabled.
         """
         return AdapterResult(
             status=AdapterResultStatus.ERROR,
@@ -2159,20 +1828,10 @@ class SolidWorksAdapter(ABC):
         face_points: list[list[float]] | None = None,
         tangent_propagation: bool = False,
     ) -> AdapterResult[Any]:
-        """Add an angle-distance (45°) chamfer to edges and/or whole faces.
+        """Add a 45° chamfer of ``distance`` (mm) to ``edge_points`` and optional ``face_points``.
 
-        Args:
-            distance (float): Chamfer distance in millimeters.
-            edge_points (list[list[float]]): Points ``[x, y, z]`` in mm, one per
-                edge to chamfer.
-            face_points (list[list[float]] | None): Points ``[x, y, z]`` in mm,
-                one per face whose edges are all chamfered. ``None`` chamfers
-                only the listed edges.
-            tangent_propagation (bool): Propagate the chamfer along
-                tangent-connected edges (the GUI default).
-
-        Returns:
-            AdapterResult: Feature result or error.
+        Points are ``[x, y, z]`` in mm; ``face_points`` chamfers all edges of
+        each face. ``tangent_propagation`` follows tangent-connected edges.
         """
         return AdapterResult(
             status=AdapterResultStatus.ERROR,
@@ -2777,20 +2436,7 @@ class SolidWorksAdapter(ABC):
     def set_component_configuration(
         self, params: SetComponentConfigurationParameters
     ) -> AdapterResult[dict[str, Any]]:
-        """Set which child configuration a component references.
-
-        Scoped to the assembly's active configuration, so the same component
-        can reference different child configurations in different assembly
-        configurations.
-
-        Args:
-            params (SetComponentConfigurationParameters): Component name and
-                target child configuration name.
-
-        Returns:
-            AdapterResult[dict[str, Any]]: Resulting referenced configuration
-            or error.
-        """
+        """Set the child configuration referenced by a component in the active assembly config."""
         return AdapterResult(
             status=AdapterResultStatus.ERROR,
             error="set_component_configuration is not implemented by this adapter",

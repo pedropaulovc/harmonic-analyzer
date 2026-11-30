@@ -115,7 +115,7 @@ def set_dimension_text(
 
     This is for associative size callouts whose model parameter is only the
     view carrier.  In particular, a schematic thread-minor cylinder must read
-    as its thread designation rather than masquerading as a manufactured
+    as its thread designation instead of masquerading as a manufactured
     plain-diameter feature.
     """
     remaining = dict(replacement)
@@ -183,14 +183,14 @@ def set_dimension_precision(
 
     The document default (``set_units_mm``) is 2 decimals, which reads as false
     precision on most dims.  A dimension whose value is an exact conversion the
-    notes cite to 3 places — e.g. the crank shaft bore, Ø9.525 = 3/8 in — must
+    notes cite to 3 places (e.g. the crank shaft bore, Ø9.525 = 3/8 in) must
     display 3 so the view matches the note (otherwise 9.53-on-view vs
     9.525-in-note reads as a contradiction).  Keyed on the parametric dimension
     name so a value collision can never repick the wrong dimension.
 
     The span carries how many annotations were SCANNED alongside how many were
     changed: recipes hand this collections of very different sizes, so without
-    the scan count the duration cannot be attributed to its workload -- the same
+    the scan count the duration cannot be attributed to its workload, the same
     distinction the geometry scans in ``_gear_drawing_entities`` record.
     """
     # swDimensionPrecisionSettings_e.swDoNotChangePrecisionSetting: leave the
@@ -222,7 +222,7 @@ def set_dimension_precision(
         if result is None:
             raise RuntimeError(f"failed to set precision on dimension {name!r}")
         # SetPrecision3 reports rejection via its RETURN STATUS, not by raising, so a
-        # None-only check treats a failure code as success -- and the dim would ship
+        # None-only check treats a failure code as success, and the dim would ship
         # at the 2-decimal sheet default (Ø9.53) against a Ø9.525 note (codex #246).
         # The status enum's success value is undocumented, so verify the SIDE EFFECT:
         # read the primary precision back and confirm it took.
@@ -246,7 +246,7 @@ def assert_imported_precision(
     """Prove imported model dimensions kept their PART-authored decimal places.
 
     drawing-simplicity-policy.md `How the repository implements the guidelines` makes the model own display precision, so a migrated sheet
-    may not rewrite it -- but it must still fail loud when an import loses the
+    may not rewrite it, but it must still fail loud when an import loses the
     override, because a dimension that silently falls back to the drawing
     document's two-place default prints a tighter band than anyone specified.
     The read-only mirror of :func:`set_dimension_precision`: same name-keyed
@@ -291,7 +291,7 @@ def set_reference_dimensions(
     A fastener modeled at its thread MINOR diameter carries the real spec in a
     thread callout; the modeled OD is reference geometry, not a controlling
     dimension.  Showing that OD as a hard value contradicts the thread callout
-    (a 5/16-18 thread's Ø6.20 minor cannot grow crests — codex machinist
+    (a 5/16-18 thread's Ø6.20 minor cannot grow crests; codex machinist
     review), so the OD dim is boxed in parentheses: ASME reference-dimension
     notation.  Keyed on the parametric name so a value collision can never
     parenthesize the wrong dimension.  Fails loud if any name is unmatched.
@@ -299,8 +299,8 @@ def set_reference_dimensions(
     ``IDisplayDimension.ShowParenthesis`` only affects "text above the dimension
     line", which a leadered diameter callout does not have (it sets the flag but
     renders nothing), so instead bracket the value with a "(" prefix and ")"
-    suffix via ``SetText`` — the same proven channel ``set_dimension_callouts``
-    uses for the below-text — which renders on any dimension form.
+    suffix via ``SetText`` (the same proven channel ``set_dimension_callouts``
+    uses for the below-text), which renders on any dimension form.
     """
     text_prefix = 1  # swDimensionTextParts_e.swDimensionTextPrefix
     text_suffix = 2  # swDimensionTextParts_e.swDimensionTextSuffix
@@ -428,7 +428,7 @@ def set_arc_endpoints_to_center(adapter: Any, dimension: Any, *, label: str) -> 
     """Re-anchor a dimension's circular endpoint(s) to the arc CENTER.
 
     A line-to-circle dimension keeps SolidWorks' default tangent/min-max arc
-    condition, so the value locates the rim instead of the axis — off by the
+    condition, so the value locates the rim instead of the axis, off by the
     hole radius. Verify each flipped endpoint sticks; fail loud when the
     dimension has no circular endpoint at all.
     """
@@ -443,7 +443,7 @@ def set_arc_endpoints_to_max(adapter: Any, dimension: Any, *, label: str) -> Any
 
     The overall length of a part with a rounded end runs to the arc's extreme,
     not its centre (a centre-anchored "overall" reads short by the radius and
-    gets the stock sawn short -- Harvey #25).  SolidWorks resolves a
+    gets the stock sawn short; Harvey #25).  SolidWorks resolves a
     line-to-arc pick to the centre by default, so the far-tangent condition is
     set explicitly and verified.
     """

@@ -72,10 +72,9 @@ _SEGMENT_PREFIXES = frozenset(
     {"Line", "Arc", "Circle", "Spline", "Centerline", "Ellipse"}
 )
 
-# The DERIVED sketch-segment makepy classes a registered segment is bound to
-# (`register_entity` -> `concrete_sketch_segment`). None of them declare
-# `Select`/`Select2`/`Select4`, so a select must rebind them to `ISketchSegment`.
-# (Sketch POINTS, by contrast, are `ISketchPoint`, which DOES declare them.)
+# Derived sketch-segment makepy classes bound by register_entity -> concrete_sketch_segment.
+# None declare Select/Select2/Select4, so selection rebinds them to ISketchSegment.
+# (Sketch points use ISketchPoint, which declares Select* directly.)
 _DERIVED_SKETCH_SEGMENT_INTERFACES = (
     "ISketchLine",
     "ISketchArc",
@@ -128,19 +127,11 @@ def _parse_vb_module_name(macro_path: str) -> str:
 
 
 class _ComSessionCoordinator:
-    """Coordinate COM apartment initialisation and SolidWorks application lifecycle.
+    """Manage COM apartment lifecycle and SolidWorks application connection.
 
-    This collaborator is responsible for the low-level mechanics of connecting
-    to the SolidWorks COM server: initialising the COM apartment, acquiring the
-    ``SldWorks.Application`` object (with retries), waiting for the server to
-    become ready, toggling automation preferences, and tearing everything down
-    cleanly on disconnect.
-
-    It is instantiated once inside ``PyWin32Adapter.__init__`` and accessed
-    via ``self._com_coordinator``.
-
-    Attributes:
-        _adapter: Back-reference to the owning ``PyWin32Adapter`` instance.
+    Owned by ``PyWin32Adapter`` as ``self._com_coordinator``: initializes the
+    COM apartment, acquires ``SldWorks.Application`` with retries, waits for
+    readiness, sets automation preferences, and tears down on disconnect.
     """
 
     def __init__(self, adapter: "PyWin32Adapter") -> None:
@@ -184,31 +175,15 @@ class _ComSessionCoordinator:
         self._adapter._com_initialized = False
 
     def acquire_solidworks_application(self) -> Any:
-        """Acquire a live SolidWorks COM application object.
+        """Acquire a live ``SldWorks.Application`` COM object and set ``adapter.swApp``.
 
-        Attaching to an already-running instance works for every edition and
-        never raises the 3DEXPERIENCE launch dialog, so that is always tried
-        first.  When nothing is running, the launch strategy is resolved from
-        the installed edition (see :mod:`solidworks_mcp.adapters.sw_install`):
-
-        * **Standard install** — cold-start the ``SldWorks.Application`` COM
-          class through its generated makepy wrapper.
-        * **3DEXPERIENCE / "for Makers" edition** — start through the Platform
-          desktop shortcut (a bare COM/exe cold-start only pops the modal
-          "must be launched from the 3DEXPERIENCE Platform" dialog and exits),
-          then attach over COM.
-        * **Makers edition with no shortcut found** — raise an actionable
-          error rather than triggering that dialog.
-
-        Returns:
-            Any: The live ``SldWorks.Application`` COM object.
-
-        Raises:
-            SolidWorksMCPError: When acquisition fails, or the Makers edition is
-                installed but cannot be started automatically.
-
-        Side Effects:
-            Sets ``adapter.swApp`` to the acquired COM object.
+        Tries attaching to a running instance first (works for all editions and
+        avoids the 3DEXPERIENCE launch dialog). When nothing is running, uses
+        :mod:`solidworks_mcp.adapters.sw_install` to pick the cold-start path:
+        standard installs cold-start via makepy COM; 3DEXPERIENCE/Makers launches
+        through the Platform desktop shortcut (bare COM launch pops the Platform
+        dialog and exits) and then attaches; Makers without a shortcut raises
+        ``SolidWorksMCPError``.
         """
         self._adapter.swApp = None
 
@@ -225,7 +200,7 @@ class _ComSessionCoordinator:
         if sw_install.is_solidworks_process_running():
             return self._await_running_application()
 
-        # No instance is running — validate how this install must be started
+        # No instance is running; validate how this install must be started
         # before blindly cold-starting it.
         strategy, shortcut = sw_install.resolve_launch_strategy()
 
@@ -359,19 +334,10 @@ class _ComSessionCoordinator:
         return None
 
     def wait_for_server_ready(self, app: Any) -> None:
-        """Poll until the SolidWorks COM server is responsive.
+        """Poll ``app.RevisionNumber`` up to 10 times (0.5 s apart) until SolidWorks responds.
 
-        Reads ``app.RevisionNumber`` up to 10 times with 0.5-second pauses
-        between attempts.  This guards against race conditions when SolidWorks
-        is still loading after the COM object is first obtained.
-
-        Args:
-            app: The ``SldWorks.Application`` COM object returned by
-                :meth:`acquire_solidworks_application`.
-
-        Raises:
-            SolidWorksMCPError: If the server does not respond within
-                10 × 0.5 s = 5 seconds.
+        Guards against startup races right after acquiring the COM object;
+        raises ``SolidWorksMCPError`` after 5 seconds without a response.
         """
         if not hasattr(app, "RevisionNumber"):
             return
@@ -392,34 +358,18 @@ class _ComSessionCoordinator:
 
     @staticmethod
     def set_automation_preferences(app: Any, *, interactive: bool) -> None:
-        """Toggle the SolidWorks warning and question dialog preferences.
+        """Toggle SolidWorks popup and sketch-dimension input preferences.
 
-        Sets user preference toggles 150 and 149 to suppress (or restore)
-        popup dialogs during automated workflows. Also manages the
-        sketch-dimension input toggles so sketch dimensions do not require the
-        interactive Modify confirmation while automation is active.
+        Sets user-preference toggles 150 and 149 (warning/question popups) plus
+        the SW 2026 sketch-dimension toggles so dimensions do not open the modal
+        Modify dialog: ``swInputDimValOnCreate`` (10),
+        ``swSketchAcceptNumericInput`` (372),
+        ``swSketchCreateDimensionOnlyWhenEntered`` (520), and
+        ``swScaleSketchOnFirstDimension`` (642).
 
-        Verified against the SolidWorks 2026 constants type library, the
-        relevant sketch-dimension toggles are:
-
-        * ``swInputDimValOnCreate`` = 10
-        * ``swSketchAcceptNumericInput`` = 372
-        * ``swSketchCreateDimensionOnlyWhenEntered`` = 520
-        * ``swScaleSketchOnFirstDimension`` = 642
-
-        These stay disabled for the full automation session instead of being
-        toggled around individual dimension calls, because once SolidWorks
-        enters the modal approval flow, extra COM cleanup chatter tends to make
-        recovery less reliable.
-
-        Should be called with ``interactive=False`` immediately after
-        connecting and ``interactive=True`` before disconnecting.
-
-        Args:
-            app: The live ``SldWorks.Application`` COM object.
-            interactive: When ``False``, dialogs are suppressed for
-                unattended operation.  When ``True``, normal interactive
-                behaviour is restored.
+        Kept disabled for the whole session (``interactive=False`` on connect)
+        instead of toggling per call, because extra COM cleanup chatter makes
+        recovery from a modal approval flow less reliable.
         """
         app.SetUserPreferenceToggle(150, interactive)
         app.SetUserPreferenceToggle(149, interactive)
@@ -430,21 +380,10 @@ class _ComSessionCoordinator:
             app.SetUserPreferenceToggle(642, False)
 
     def connect(self) -> None:
-        """Orchestrate the full SolidWorks connection sequence.
+        """Connect to SolidWorks: init COM, acquire app, wait ready, show window, suppress dialogs.
 
-        Performs in order:
-
-        1. Initialise the COM apartment.
-        2. Acquire the ``SldWorks.Application`` COM object (with retries).
-        3. Wait for the server to become ready.
-        4. Make the application window visible.
-        5. Suppress interactive dialogs for automation.
-
-        On any failure the adapter state is cleaned up (``swApp`` set to
-        ``None``, COM apartment uninitialised) before re-raising.
-
-        Raises:
-            SolidWorksMCPError: Wraps any underlying COM or timeout error.
+        Cleans up ``adapter.swApp`` and uninitializes the COM apartment on
+        failure before raising ``SolidWorksMCPError``.
         """
         try:
             self.initialize_com_apartment()
@@ -458,22 +397,11 @@ class _ComSessionCoordinator:
             raise SolidWorksMCPError(f"Failed to connect to SolidWorks: {exc}") from exc
 
     def disconnect(self) -> None:
-        """Clear session state and release the COM apartment.
+        """Clear session references, sketch registry, and call ``CoUninitialize`` in ``finally``.
 
-        Resets all adapter model/sketch references to ``None`` and always
-        uninitialises the COM apartment via ``finally`` so the apartment is
-        freed even if the SolidWorks process is already unstable.
-
-        Disconnect deliberately avoids additional UI preference COM calls.
-        Real SolidWorks sessions can hit RPC teardown failures when toggles are
-        restored during shutdown, so automation-safe preferences are applied on
-        connect and left untouched during disconnect.
-
-        Side Effects:
-            Sets ``adapter.currentModel``, ``adapter.currentSketch``,
-            ``adapter.currentSketchManager``, and ``adapter.swApp`` to
-            ``None``.  Clears the sketch entity registry.  Calls
-            ``CoUninitialize``.
+        Skips UI preference COM calls on disconnect because restoring toggles
+        during shutdown triggers RPC teardown failures in live SolidWorks
+        sessions; automation preferences stay as applied on connect.
         """
         try:
             self._adapter.currentModel = None
@@ -528,33 +456,13 @@ class _SketchGeometryService:
         self._adapter._sketch_entity_counter = 0
 
     def register_entity(self, prefix: str, entity: Any) -> str:
-        """Store a COM entity handle and return a stable string identifier.
-
-        Increments the counter, derives an ID of the form
-        ``"<prefix>_<counter>"`` (e.g. ``"Line_3"``), stores the entity in
-        ``adapter._sketch_entities``, and returns the ID so callers can
-        reference the entity in later dimension or constraint calls.
-
-        Args:
-            prefix: Descriptor for the entity type, e.g. ``"Line"``,
-                ``"Circle"``, ``"Arc"``, ``"Rectangle"``.
-            entity: Live SolidWorks COM entity object returned by the
-                ``SketchManager`` create call.
-
-        Returns:
-            str: Stable entity ID, e.g. ``"Circle_2"``.
-
-        Example::
-
-            line_id = service.register_entity("Line", sw_line_obj)
-            # line_id == "Line_1"
-        """
+        """Register a sketch COM entity under ``"<prefix>_<counter>"`` and return its ID."""
         self._adapter._sketch_entity_counter += 1
         entity_id = f"{prefix}_{self._adapter._sketch_entity_counter}"
         # Re-bind single segments to their derived interface up front, so every
         # downstream reader (point/dimension/constraint resolution) sees an
         # ISketchLine/ISketchArc/… with its point accessors as declared methods
-        # rather than the base ISketchSegment makepy wraps the create-call return
+        # instead of the base ISketchSegment makepy wraps the create-call return
         # in. Groups (rectangle/polygon -> list) and non-segments (dimension/
         # relation) are stored untouched.
         if prefix in _SEGMENT_PREFIXES and not isinstance(entity, (list, tuple)):
@@ -563,32 +471,16 @@ class _SketchGeometryService:
         return entity_id
 
     def select_entity(self, entity: Any, append: bool) -> bool:
-        """Select a COM entity in the SolidWorks selection manager.
+        """Select ``entity`` in SolidWorks, trying ``Select4``, ``Select2``, then ``Select``.
 
-        Tries three COM selection methods in decreasing API version order:
-        ``Select4`` (modern), ``Select2`` (legacy), ``Select`` (oldest).  The
-        first call that returns a truthy value terminates the search.
-
-        Args:
-            entity: Live SolidWorks COM sketch entity object (line, arc,
-                circle, etc.).
-            append: When ``True``, the entity is added to the existing
-                selection set.  When ``False``, existing selections are
-                cleared first.
-
-        Returns:
-            bool: ``True`` if any of the three select methods succeeded;
-            ``False`` if all failed or raised.
+        Returns ``True`` on the first truthy call, ``False`` if all fail.
+        ``append=False`` clears existing selections first.
         """
-        # Bind to the interface that declares ``Select``/``Select2``/``Select4``
-        # for THIS entity's type, so the select resolves by DISPID:
-        #  - a registered segment is bound to a DERIVED ``ISketchArc``/
-        #    ``ISketchLine``/… (which declares no ``Select*``) -> ``ISketchSegment``
-        #    (``Select4`` DISPID 65562);
-        #  - a sketch POINT already carries them (``ISketchPoint``, ``Select4``
-        #    DISPID 25) and passes through untouched.
-        # NEVER rebind a segment to ``IEntity``: its ``Select4`` (65556) aliases
-        # ``ISketchSegment.Select2`` on the object's dispinterface.
+        # Bind to the interface declaring Select* so selection resolves by DISPID:
+        # derived segment wrappers (ISketchArc/ISketchLine/...) lack Select* ->
+        # rebind to ISketchSegment (Select4 DISPID 65562); ISketchPoint already
+        # carries Select4 (DISPID 25). Do not rebind segments to IEntity: its
+        # Select4 (65556) aliases ISketchSegment.Select2 on the dispinterface.
         target = entity
         if any(
             sw_type_info.is_early_bound(entity, iface)
@@ -617,20 +509,11 @@ class _SketchGeometryService:
         )
 
     def set_display_dimension_value(self, display_dim: Any, value_mm: float) -> None:
-        """Set the numeric value of a display-dimension object.
+        """Set a display dimension's value (mm, converted to metres).
 
-        Converts the value from millimetres to metres and tries three COM
-        paths in order:
-
-        1. ``GetDimension2(0).SetSystemValue3(value_m, 1, None)`` — modern.
-        2. ``GetDimension().SetSystemValue2(value_m, 1)`` — legacy.
-        3. Direct ``SystemValue`` property assignment — oldest.
-
-        Args:
-            display_dim: SolidWorks display-dimension COM object returned by
-                ``Extension.AddDimension``.
-            value_mm: Desired dimension value in **millimetres**.  Converted
-                to metres internally.
+        Tries ``GetDimension2(0).SetSystemValue3(v, 1, None)``,
+        ``GetDimension().SetSystemValue2(v, 1)``, then direct ``SystemValue``
+        assignment.
         """
         value_m = value_mm / 1000.0
         dimension_obj = self._adapter._attempt(
@@ -662,25 +545,7 @@ class _SketchGeometryService:
             dimension_obj.SystemValue = value_m
 
     def point_xyz(self, point_obj: Any) -> tuple[float, float, float] | None:
-        """Extract the XYZ coordinates from a SolidWorks point-like COM object.
-
-        Tries two access patterns:
-
-        1. Direct attribute access — ``point_obj.X``, ``point_obj.Y``,
-           ``point_obj.Z`` (``IMathPoint``, ``IVertex``).
-        2. Method call — ``point_obj.GetCoords()`` returning a sequence of
-           at least three numbers.
-
-        All values are in **metres** (SolidWorks internal units).
-
-        Args:
-            point_obj: Any COM object that might expose XYZ coordinates.
-                ``None`` is accepted and returns ``None`` immediately.
-
-        Returns:
-            tuple[float, float, float] | None: ``(x, y, z)`` in metres, or
-            ``None`` when no coordinate pattern matches.
-        """
+        """Return ``(x, y, z)`` in metres from ``.X/.Y/.Z`` or ``GetCoords()``, or ``None``."""
         if point_obj is None:
             return None
 
@@ -702,22 +567,7 @@ class _SketchGeometryService:
         return None
 
     def set_point_xyz(self, point_obj: Any, x: float, y: float, z: float) -> bool:
-        """Set coordinates on a SolidWorks point-like COM object.
-
-        Tries ``SetCoords(x, y, z)`` first (modern API), then
-        ``SetCoords2(x, y, z)`` (older variant).  All values should be in
-        **metres**.
-
-        Args:
-            point_obj: COM point object to update, or ``None``.
-            x: New X coordinate in metres.
-            y: New Y coordinate in metres.
-            z: New Z coordinate in metres.
-
-        Returns:
-            bool: ``True`` when a setter call succeeded; ``False`` otherwise
-            (including when ``point_obj`` is ``None``).
-        """
+        """Set ``(x, y, z)`` in metres on a COM point via ``SetCoords`` or ``SetCoords2``."""
         if point_obj is None:
             return False
         if (
@@ -735,22 +585,11 @@ class _SketchGeometryService:
     def read_segment_endpoints(
         self, entity: Any
     ) -> tuple[tuple[float, float, float], tuple[float, float, float]] | None:
-        """Read the start and end coordinates of a sketch line or arc segment.
+        """Return ``((x1, y1, z1), (x2, y2, z2))`` in metres for a line or arc, or ``None``.
 
-        Reads ``entity.GetStartPoint`` and ``entity.GetEndPoint``. On an
-        unflagged dispatch these resolve as properties (bare access returns
-        the coordinate tuple); once ``sw_type_info.flag_methods`` has touched
-        the entity — e.g. after a point ref like ``"Line_1.end"`` resolved on
-        it — they resolve as methods and bare access returns a bound method
-        instead (verified live on SW 2026, same drift class as issue #29).
-        Both resolutions are handled.
-
-        Args:
-            entity: SolidWorks ``ISketchLine`` or ``ISketchArc`` COM object.
-
-        Returns:
-            tuple[tuple, tuple] | None: ``((x1, y1, z1), (x2, y2, z2))`` in
-            metres, or ``None`` when the attributes are absent or empty.
+        Handles both property and method resolution for ``GetStartPoint`` /
+        ``GetEndPoint``: unflagged dispatches expose them as properties, while
+        flagged dispatches expose them as callable methods (SW 2026, issue #29).
         """
 
         def _coords(member: str) -> Any | None:
@@ -780,7 +619,7 @@ class _SketchGeometryService:
         """Return the COM point objects at the start and end of a segment.
 
         Unlike :meth:`read_segment_endpoints`, this returns the raw COM
-        objects (``ISketchPoint``) rather than coordinate tuples, so they can
+        objects (``ISketchPoint``) instead of coordinate tuples, so they can
         be used in selection calls for angular dimensioning.
 
         Args:
@@ -814,21 +653,9 @@ class _SketchGeometryService:
     def shared_segment_vertex(
         self, entity1: Any, entity2: Any
     ) -> tuple[Any, Any, Any] | None:
-        """Find a vertex point shared by two sketch segments.
+        """Find a vertex shared by two sketch segments (within 1e-6 m).
 
-        Compares all four endpoint-object pairs (2 from each segment) using a
-        coordinate tolerance of 1e-6 m.  Used by the angular-dimension
-        pipeline to locate the pivot vertex between two lines.
-
-        Args:
-            entity1: First SolidWorks sketch segment COM object.
-            entity2: Second SolidWorks sketch segment COM object.
-
-        Returns:
-            tuple[Any, Any, Any] | None: ``(shared_point_obj, point1_obj,
-            point2_obj)`` where ``shared_point_obj`` is the common vertex
-            (same object as ``point1_obj`` in current implementation), or
-            ``None`` when no shared vertex is found.
+        Returns ``(shared_point, point1, point2)`` or ``None`` if no endpoints match.
         """
         points1 = self.segment_point_objects(entity1)
         points2 = self.segment_point_objects(entity2)
@@ -850,23 +677,7 @@ class _SketchGeometryService:
         return None
 
     def smart_dimension_direction(self, dx: float, dy: float) -> int:
-        """Map a 2-D direction vector to a SolidWorks dimension-direction constant.
-
-        The dominant axis determines horizontal vs vertical; within each axis
-        the sign selects left/right or up/down.
-
-        Args:
-            dx: Horizontal component of the dimension normal vector.
-            dy: Vertical component of the dimension normal vector.
-
-        Returns:
-            int: One of the four ``swSmartDimensionDirection*`` constants
-            from ``adapter.constants``:
-            ``swSmartDimensionDirectionRight``,
-            ``swSmartDimensionDirectionLeft``,
-            ``swSmartDimensionDirectionUp``, or
-            ``swSmartDimensionDirectionDown``.
-        """
+        """Map a 2-D vector ``(dx, dy)`` to the dominant ``swSmartDimensionDirection*`` constant."""
         if abs(dx) >= abs(dy):
             return (
                 self._adapter.constants["swSmartDimensionDirectionRight"]
@@ -882,26 +693,10 @@ class _SketchGeometryService:
     def single_line_dimension_placement(
         self, entity: Any
     ) -> tuple[float, float, float, int] | None:
-        """Compute the text-placement point and direction for a linear dimension.
+        """Compute ``(text_x, text_y, text_z, direction)`` in metres for a linear dimension.
 
-        Reads the segment midpoint, computes the outward normal (perpendicular
-        to the segment direction), offsets the placement point by 35 % of the
-        segment length (clamped to 10–20 mm), and converts the normal to a
-        SolidWorks dimension-direction constant.
-
-        Args:
-            entity: SolidWorks ``ISketchLine`` or ``ISketchArc`` COM object.
-
-        Returns:
-            tuple[float, float, float, int] | None:
-            ``(text_x, text_y, text_z, direction)`` in metres, or ``None``
-            when endpoint data is unavailable.
-
-        Example::
-
-            placement = service.single_line_dimension_placement(line_obj)
-            if placement:
-                text_x, text_y, text_z, direction = placement
+        Offsets from the segment midpoint along the outward normal by 35% of
+        segment length (clamped to 10-20 mm). Returns ``None`` if endpoints are missing.
         """
         endpoints = self.read_segment_endpoints(entity)
         if endpoints is None:
@@ -929,22 +724,10 @@ class _SketchGeometryService:
     def angular_dimension_placement(
         self, entity1: Any, entity2: Any
     ) -> tuple[float, float, float, int] | None:
-        """Compute the text-placement point for an angular dimension between two lines.
+        """Compute ``(text_x, text_y, text_z, direction)`` in metres for an angular dimension.
 
-        Detects the shared vertex, derives the two ray directions, bisects
-        the angle, offsets the placement point by 15–30 mm along the bisector
-        (clamped to 60 % of the shorter leg), and converts the bisector to a
-        dimension-direction constant.
-
-        Args:
-            entity1: First SolidWorks sketch-line COM object.
-            entity2: Second SolidWorks sketch-line COM object (must share a
-                vertex with ``entity1``).
-
-        Returns:
-            tuple[float, float, float, int] | None:
-            ``(text_x, text_y, text_z, direction)`` in metres, or ``None``
-            when no shared vertex is found or segment data is unavailable.
+        Offsets 15-30 mm (clamped to 60% of the shorter leg) along the angle
+        bisector from the shared vertex. Returns ``None`` if no shared vertex exists.
         """
         endpoints1 = self.read_segment_endpoints(entity1)
         endpoints2 = self.read_segment_endpoints(entity2)
@@ -1025,22 +808,7 @@ class _DocumentRoutingService:
         self._adapter = adapter
 
     def document_identity(self, document: Any) -> tuple[str | None, str | None]:
-        """Return the normalised absolute path and display title for a COM document.
-
-        Tries ``document.GetPathName()`` first; falls back to
-        ``getattr(document, 'GetPathName', None)`` for COM objects that expose
-        the path as a property rather than a method.  Applies the same
-        two-step pattern for ``GetTitle``.
-
-        Args:
-            document: A SolidWorks ``IModelDoc2`` COM object, or ``None``.
-
-        Returns:
-            tuple[str | None, str | None]: ``(absolute_path, title)`` where
-            ``absolute_path`` is ``os.path.abspath`` normalised and
-            ``title`` is the raw display title.  Either element is ``None``
-            when the corresponding attribute is absent or empty.
-        """
+        """Return ``(abspath, title)`` for ``document``, handling method or property accessors."""
         if document is None:
             return None, None
 
@@ -1062,20 +830,10 @@ class _DocumentRoutingService:
         return normalized_path, title_value or None
 
     def resolve_export_target_doc(self) -> Any:
-        """Resolve the safest document to use for export operations.
+        """Pick the safest ``IModelDoc2`` to export between ``currentModel`` and ``ActiveDoc``.
 
-        Policy (in order):
-
-        1. If ``adapter.currentModel`` is ``None``, use ``swApp.ActiveDoc``.
-        2. If ``swApp.ActiveDoc`` is ``None``, use ``adapter.currentModel``.
-        3. If both have path strings and the paths match, prefer
-           ``swApp.ActiveDoc`` (it may have a more up-to-date state).
-        4. If both have title strings that match, prefer ``swApp.ActiveDoc``.
-        5. Otherwise fall back to ``adapter.currentModel``.
-
-        Returns:
-            Any: The SolidWorks ``IModelDoc2`` COM object to use for export,
-            or ``None`` when neither ``swApp`` nor ``currentModel`` is set.
+        Prefers ``swApp.ActiveDoc`` when it matches ``currentModel`` by path or
+        title (or when ``currentModel`` is ``None``); otherwise uses ``currentModel``.
         """
         active_doc = (
             getattr(self._adapter.swApp, "ActiveDoc", None)
@@ -1125,49 +883,16 @@ class _FeatureSelectionService:
 
     @staticmethod
     def normalize_feature_name(raw_name: str | None) -> str:
-        """Normalise a feature name for case-insensitive comparison.
-
-        Strips surrounding whitespace and quotes then converts to
-        ``casefold``-lowercase so that mixed-case names such as
-        ``'Boss-Extrude1'``, ``" boss-extrude1 "`` and ``'"Boss-Extrude1"'``
-        all compare equal.
-
-        Args:
-            raw_name: Raw feature name string, or ``None``.
-
-        Returns:
-            str: Normalised name.  Empty string when ``raw_name`` is
-            ``None`` or blank.
-
-        Example::
-
-            svc.normalize_feature_name('"Boss-Extrude1"') == 'boss-extrude1'
-        """
+        """Strip whitespace/quotes and casefold a feature name for comparison."""
         return str(raw_name or "").strip().strip('"').casefold()
 
     def build_feature_candidate_names(
         self, feature_name: str, target_doc: Any
     ) -> list[str]:
-        """Build a list of bare and document-qualified selection candidates.
+        """Return ``[feature_name, ...]`` plus ``<name>@<doc>`` variants for ``SelectByID2``.
 
-        SolidWorks requires the ``"<name>@<document>"`` syntax for
-        ``SelectByID2`` on assembly contexts.  This method tries to read the
-        document title and produces both bare and qualified variants so that
-        callers do not need to duplicate that logic.
-
-        Args:
-            feature_name: The bare feature name as supplied by the caller
-                (e.g. ``"Boss-Extrude1"``).
-            target_doc: SolidWorks ``IModelDoc2`` COM object whose title is
-                used to form the qualified name.  Errors reading the title
-                are silently swallowed.
-
-        Returns:
-            list[str]: Candidate list, always including ``feature_name`` as
-            the first element.  Qualified variants are appended when a non-
-            empty title is available.  Example::
-
-                ["Boss-Extrude1", "Boss-Extrude1@Part1", "Boss-Extrude1@Part1.SLDPRT"]
+        Reads ``target_doc``'s title (ignoring errors) to append assembly-context
+        qualified names alongside the bare ``feature_name``.
         """
         doc_title = ""
         doc_stem = ""
@@ -1192,24 +917,10 @@ class _FeatureSelectionService:
         candidate_names: list[str],
         feature_name: str,
     ) -> dict[str, Any] | None:
-        """Attempt feature selection via ``Extension.SelectByID2``.
+        """Try ``Extension.SelectByID2`` across ``candidate_names`` and common entity types.
 
-        Iterates the Cartesian product of ``candidate_names`` × entity-type
-        strings.  Entity types tried (in order): ``"BODYFEATURE"``,
-        ``"COMPONENT"``, ``"SKETCH"``, ``"PLANE"``, ``"MATE"``, ``""`` (auto).
-        Returns on the first successful selection.
-
-        Args:
-            target_doc: SolidWorks ``IModelDoc2`` COM object.
-            candidate_names: Ordered list of name strings to try (bare and
-                qualified variants from :meth:`build_feature_candidate_names`).
-            feature_name: The original caller-supplied name, included in the
-                result payload for traceability.
-
-        Returns:
-            dict[str, Any] | None: On success, a result dict with keys
-            ``selected``, ``feature_name``, ``selected_name``,
-            ``entity_type``.  ``None`` when all attempts fail.
+        Tries ``BODYFEATURE``, ``COMPONENT``, ``SKETCH``, ``PLANE``, ``MATE``,
+        and ``""`` in order; returns a selection dict on first hit or ``None``.
         """
         entity_types = ["BODYFEATURE", "COMPONENT", "SKETCH", "PLANE", "MATE", ""]
         for candidate in candidate_names:
@@ -1235,31 +946,14 @@ class _FeatureSelectionService:
         candidate_names: list[str],
         feature_name: str,
     ) -> dict[str, Any] | None:
-        """Attempt component selection for assembly-context features.
+        """Select an assembly component via ``GetComponentByName`` and ``Select4``/``Select``/``Select2``.
 
-        Calls ``target_doc.GetComponentByName`` (when available) and then
-        tries three selector methods on the resulting component object:
-        ``Select4(False, None, False)``, ``Select(False,)``, and
-        ``Select2(False, 0)``.
-
-        This path handles assembly components that are not reachable through
-        ``SelectByID2`` alone.
-
-        Args:
-            target_doc: SolidWorks ``IAssemblyDoc`` or ``IModelDoc2`` COM
-                object.
-            candidate_names: List of candidate name strings.  Only the part
-                before the first ``@`` is used as the component name.
-            feature_name: Original caller-supplied name for the result
-                payload.
-
-        Returns:
-            dict[str, Any] | None: Success dict (same schema as
-            :meth:`try_select_by_extension`) or ``None`` when not applicable
-            or all attempts fail.
+        Fallback for assembly components not reachable through ``SelectByID2``.
+        Uses the prefix before ``@`` in ``candidate_names``; returns a selection
+        dict or ``None``.
         """
         # ``GetComponentByName`` is an ``IAssemblyDoc`` member; ``target_doc`` may
-        # be an ``IModelDoc2`` handle. Rebind to the concrete doc interface — an
+        # be an ``IModelDoc2`` handle. Rebind to the concrete doc interface: an
         # assembly resolves to ``IAssemblyDoc`` (has it), a part to ``IPartDoc``
         # (does not), so the ``getattr(..., None)`` guard short-circuits for parts.
         typed_doc = sw_type_info.early_bound_doc(target_doc)
@@ -1301,28 +995,11 @@ class _FeatureSelectionService:
         feature_name: str,
         candidate_names: list[str],
     ) -> dict[str, Any] | None:
-        """Walk the SolidWorks feature tree and select the first matching feature.
+        """Walk ``FirstFeature`` / ``GetNextFeature`` (max 10 000) to select a matching feature.
 
-        Iterates via ``FirstFeature`` / ``GetNextFeature`` (up to 10 000
-        features as a runaway guard) and compares each feature\'s ``Name``
-        attribute against the normalised candidate set.  Matching is
-        case-insensitive and also strips the ``@document`` qualifier.
-
-        This is the most expensive selection strategy and is only attempted
-        after :meth:`try_select_by_extension` and
-        :meth:`try_select_by_component` have both failed.
-
-        Args:
-            target_doc: SolidWorks ``IModelDoc2`` COM object.
-            feature_name: Original caller-supplied name for the result
-                payload.
-            candidate_names: Candidate names used to build the normalised
-                match set.
-
-        Returns:
-            dict[str, Any] | None: Success dict (same schema as
-            :meth:`try_select_by_extension`) with ``entity_type`` set to
-            ``"feature-tree"``, or ``None`` when no match is found.
+        Case-insensitive match (stripping ``@document``) against ``candidate_names``;
+        last-resort fallback after ``SelectByID2`` and component lookup fail.
+        Returns a selection dict with ``entity_type="feature-tree"`` or ``None``.
         """
         normalized_candidates = {
             self.normalize_feature_name(c)
@@ -1469,7 +1146,7 @@ class _FeatureSelectionService:
         count = self._adapter._attempt(
             lambda: int(feature_manager.GetFeatureCount(True) or 0), default=0
         )
-        # FeatureByPositionReverse is ZERO-based: 0 is the last feature.
+        # FeatureByPositionReverse is zero-based: 0 is the last feature.
         for reverse_pos in range(count):
             feature = self._adapter._attempt(
                 lambda pos=reverse_pos: (
@@ -1570,53 +1247,13 @@ class PyWin32Adapter(
     SolidWorksSelectionMixin,
     SolidWorksAdapter,
 ):
-    """SolidWorks adapter using pywin32 COM integration.
+    """SolidWorks adapter backed by pywin32 COM on Windows.
 
-    This adapter provides direct COM integration with SolidWorks using pywin32, enabling
-    real-time automation and control of SolidWorks applications on Windows.
-
-    Args:
-        config (dict[str, Any] | None): Configuration values for the operation. Defaults to
-                                        None.
-
-    Raises:
-        SolidWorksMCPError: PyWin32Adapter requires Windows platform.
-
-    Attributes:
-        constants (Any): The constants value.
-
-    Example:
-                        ```python
-                        adapter = PyWin32Adapter({'timeout': 30})
-                        result = adapter.connect()
-                        if result.status == AdapterResultStatus.SUCCESS:
-                            print("Connected to SolidWorks successfully")
-                        ```
+    Raises ``SolidWorksMCPError`` if instantiated off Windows.
     """
 
     def __init__(self, config: dict[str, Any] | None = None) -> None:
-        """Initialize PyWin32Adapter with configuration.
-
-        Args:
-            config (dict[str, Any] | None): Configuration values for the operation. Defaults to
-                                            None.
-
-        Returns:
-            None: None.
-
-        Raises:
-            SolidWorksMCPError: PyWin32Adapter requires Windows platform.
-
-        Example:
-                            ```python
-                            config = {
-                                "timeout": 30,
-                                "auto_connect": True,
-                                "startup_timeout": 60
-                            }
-                            adapter = PyWin32Adapter(config)
-                            ```
-        """
+        """Initialize the adapter on Windows with optional ``config`` settings."""
         if not PYWIN32_AVAILABLE:  # pragma: no cover
             raise SolidWorksMCPError(
                 "pywin32 is not available. Install with: pip install pywin32"
@@ -1635,8 +1272,8 @@ class PyWin32Adapter(
         self._sketch_count: int = 0  # incremented each time a sketch is created
         self._sketch_entities: dict[str, Any] = {}
         # Cached (center_x_mm, center_y_mm) for entities whose center can't be
-        # recovered via ``GetCenterPoint`` — currently polygons, which register
-        # as a SAFEARRAY of segment handles (no single dispatch to read from).
+        # recovered via ``GetCenterPoint`` (currently polygons, which register
+        # as a SAFEARRAY of segment handles with no single dispatch to read from).
         # ``sketch_circular_pattern`` reads this to derive the seed-to-axis
         # offset for polygon seeds.
         self._sketch_entity_centers: dict[str, tuple[float, float]] = {}
@@ -1740,26 +1377,7 @@ class PyWin32Adapter(
         self._session_coordinator.connect()
 
     def disconnect(self) -> None:
-        """Disconnect from SolidWorks application.
-
-        Properly disconnects from SolidWorks COM interface and cleans up resources. This method
-        should always be called when finished to prevent memory leaks.
-
-        Note: - Clears references to current model and application - Uninitialize COM apartment
-        - Does not close SolidWorks application itself
-
-        Returns:
-            None: None.
-
-        Example:
-                            ```python
-                            try:
-                                adapter.connect()
-                                # ... do work ...
-                            finally:
-                                adapter.disconnect()
-                            ```
-        """
+        """Clear COM references and uninitialize the COM apartment without closing SolidWorks."""
         self._session_coordinator.disconnect()
 
     def is_connected(self) -> bool:
@@ -1779,23 +1397,7 @@ class PyWin32Adapter(
         return self.swApp is not None
 
     def health_check(self) -> AdapterHealth:
-        """Get adapter health status.
-
-        Performs comprehensive health check including connection status, operation metrics, and
-        SolidWorks application responsiveness.
-
-        Returns:
-            AdapterHealth: The result produced by the operation.
-
-        Example:
-                            ```python
-                            health = adapter.health_check()
-                            if health.healthy:
-                                print(f"Adapter healthy, {health.success_count} operations completed")
-                            else:
-                                print(f"Adapter unhealthy: {health.error_count} errors")
-                            ```
-        """
+        """Return connection status, operation metrics, and SolidWorks responsiveness."""
         healthy = self.is_connected()
 
         # Support both callable COM method and property-style RevisionNumber.
@@ -1834,28 +1436,7 @@ class PyWin32Adapter(
         *operation_args: Any,
         **operation_kwargs: Any,
     ) -> AdapterResult[T]:
-        """Helper to handle COM operations with error handling and timing.
-
-        Wraps COM operations with comprehensive error handling, performance metrics, and
-        standardized result formatting. All SolidWorks COM calls should use this.
-
-        Args:
-            operation_name (str): The operation name value.
-            operation_func (Callable[[], T]): The operation func value.
-
-        Returns:
-            AdapterResult[T]: The result produced by the operation.
-
-        Example:
-                            ```python
-                            result = self._handle_com_operation(
-                                "create_sketch",
-                                lambda: self.swApp.ActiveDoc.SketchManager.InsertSketch(True)
-                            )
-                            if result.status == AdapterResultStatus.SUCCESS:
-                                print("Sketch created successfully")
-                            ```
-        """
+        """Run a COM operation with timing, error handling, and ``AdapterResult`` wrapping."""
         start_time = time.time()
 
         try:
@@ -2025,20 +1606,11 @@ class PyWin32Adapter(
                 )
 
     def _activate_target_doc(self, target_doc: Any) -> Any:
-        """Bring ``target_doc``'s window to the foreground before capture.
+        """Bring ``target_doc`` to the foreground before viewport capture.
 
-        Both viewport capture paths (``SaveBMP`` and the ``SaveAs3`` image
-        fallback) render the *active* window. With several documents open,
-        exporting a background document silently yields the foreground
-        document's pixels — including whatever stale view its hidden window
-        last rendered.
-
-        Args:
-            target_doc: SolidWorks model document to activate.
-
-        Returns:
-            The activated document COM object, or ``target_doc`` unchanged
-            when activation is not possible (e.g. identity unknown).
+        ``SaveBMP`` and ``SaveAs3`` both capture the active window; exporting a
+        background document returns the foreground document's pixels instead.
+        Returns the activated COM doc, or ``target_doc`` if activation cannot run.
         """
         import ntpath
 
@@ -2051,7 +1623,7 @@ class PyWin32Adapter(
         # Early-bound ISldWorks::ActivateDoc3 returns (model, errors): pass literal
         # 0 for the [out] Errors and consume the tuple. The retval is a DYNAMIC
         # dispatch (no resultCLSID), so rebind it to IModelDoc2 before handing it to
-        # SaveBMP/SaveAs3 -- a raw tuple here silently defeated the activation this
+        # SaveBMP/SaveAs3; a raw tuple here silently defeated the activation this
         # method exists for.
         result = self._attempt(
             # swRebuildOnActivation_e.swDontRebuildActiveDoc = 1
@@ -2068,22 +1640,12 @@ class PyWin32Adapter(
     def _save_screenshot_with_savebmp(
         self, target_doc: Any, resolved_path: str, width: int, height: int
     ) -> bool:
-        """Capture the current view via ``IModelDoc2::SaveBMP``.
+        """Capture the current view at ``(width, height)`` via ``IModelDoc2::SaveBMP``.
 
-        ``SaveBMP`` is the only screenshot API that honours an explicit pixel
-        size, but it always writes BMP. Non-BMP targets are captured to a
-        temporary ``.bmp`` and converted with Pillow (optional ``vision``
-        extra); without Pillow this returns ``False`` so the caller falls
-        back to ``SaveAs3`` (window-sized render).
-
-        Args:
-            target_doc: SolidWorks model document
-            resolved_path: Full path where to save image
-            width: Image width in pixels
-            height: Image height in pixels
-
-        Returns:
-            True if file was created, False otherwise.
+        ``SaveBMP`` is the only screenshot API that honors pixel dimensions, but
+        writes BMP only. Non-BMP targets go through a temp ``.bmp`` converted
+        with Pillow; returns ``False`` if Pillow is absent so callers fall back
+        to window-sized ``SaveAs3``.
         """
         ext = os.path.splitext(resolved_path)[1].lower()
         if ext == ".bmp":
@@ -2237,21 +1799,12 @@ class PyWin32Adapter(
             yield
 
     def export_image(self, payload: dict) -> AdapterResult[dict]:
-        """Export a screenshot of the current model to a PNG/JPG file.
+        """Export a PNG/JPG screenshot of the current model.
 
-        Payload keys (matching ExportImageInput): file_path (str): Output path including
-        extension. format_type (str): "png" or "jpg". Default "png". width (int): Pixel width.
-        Default 1280. height (int): Pixel height. Default 720. view_orientation (str): "front" |
-        "top" | "right" | "isometric" | "current".
-
-        Args:
-            payload (dict): The payload value.
-
-        Returns:
-            AdapterResult[dict]: The result produced by the operation.
-
-        Raises:
-            RuntimeError: If the operation cannot be completed.
+        Payload keys (``ExportImageInput``): ``file_path``, ``format_type``
+        (``"png"``/``"jpg"``, default ``"png"``), ``width`` (1280), ``height``
+        (720), and ``view_orientation`` (``"front"`` | ``"top"`` | ``"right"`` |
+        ``"isometric"`` | ``"current"``).
         """
         if not self.currentModel:
             return AdapterResult(
@@ -2366,27 +1919,15 @@ class PyWin32Adapter(
     def _save_stl_with_extension(
         self, ext: Any, stl_data: Any | None, resolved_path: str
     ) -> bool:
-        """Attempt STL export using Extension.SaveAs2 with optional ISTLExportData.
+        """Export STL via ``Extension.SaveAs2`` with optional ``ISTLExportData``.
 
-        ``IModelDocExtension::SaveAs2`` takes 8 required parameters:
-        ``(Name, Version, Options, ExportData: IDispatch,
-        ReferencePrefixOrSuffixText: str, AddTextAsPrefix: bool,
-        byref Errors, byref Warnings)``. Under late binding the optional-object
-        and by-reference parameters need typed VARIANTs — bare ``None`` (or a
-        wrong-typed placeholder) marshals as ``VT_NULL`` and SolidWorks rejects
-        the call with ``Type mismatch`` (issue #28, same class as the
-        ``SelectByID2`` Callout fix).
-
-        Tries SaveAs2 with stl_data first (enables body merging); falls back to
-        a typed-null ExportData if marshalling the ISTLExportData pointer fails.
-
-        Args:
-            ext: Extension object from target document
-            stl_data: Optional ISTLExportData configuration
-            resolved_path: Full path where to save STL file
-
-        Returns:
-            True if file was created, False otherwise.
+        ``IModelDocExtension::SaveAs2`` takes 8 parameters: ``(Name, Version,
+        Options, ExportData: IDispatch, ReferencePrefixOrSuffixText: str,
+        AddTextAsPrefix: bool, byref Errors, byref Warnings)``. Under late
+        binding, bare ``None`` marshals as ``VT_NULL`` and raises
+        ``Type mismatch`` (issue #28). Tries ``stl_data`` first (enables body
+        merging), then falls back to ``null_dispatch()``. Returns ``True`` if
+        the file was created.
         """
         from .com_variant import null_dispatch
 
@@ -2510,7 +2051,7 @@ class PyWin32Adapter(
             if os.path.exists(resolved_path):
                 self._attempt(lambda: os.remove(resolved_path))
 
-            # Prefer swApp.ActiveDoc — more reliably typed than the late-bound
+            # Prefer swApp.ActiveDoc: more reliably typed than the late-bound
             # IDispatch reference stored in self.currentModel after OpenDoc6.
             # Use getattr so tests can pass a SimpleNamespace without ActiveDoc.
             target_doc = (
@@ -2533,18 +2074,14 @@ class PyWin32Adapter(
 
                 stl_data = self._prepare_stl_export_data()
                 if not self._save_stl_with_extension(ext, stl_data, resolved_path):
-                    # SaveAs2 didn't produce file — try SaveAs3 fallback
+                    # SaveAs2 didn't produce a file; try SaveAs3 fallback
                     self._save_stl_with_fallback(target_doc, resolved_path)
 
                 return None
 
-            # ----------------------------------------------------------------
-            # All other formats — classic SaveAs3 path.
-            # SaveAs3 signature: SaveAs3(FileName, Version, Options)
-            # Version = 0 means "current version" (swSaveAsCurrentVersion).
-            # SolidWorks infers the export format from the file extension, so
-            # we must NOT pass the format-enum value as the Version argument.
-            # ----------------------------------------------------------------
+            # All other formats use SaveAs3(FileName, Version=0, Options).
+            # Version=0 is swSaveAsCurrentVersion; SolidWorks infers the format
+            # from the file extension (do not pass format_map's enum as Version).
             _ = format_map[format_lower]  # validate format is known; value unused
             logger.debug(
                 "[pywin32.export_file] SaveAs3 {} (version=0, options=Silent)",
@@ -2552,7 +2089,7 @@ class PyWin32Adapter(
             )
             success = target_doc.SaveAs3(
                 resolved_path,
-                0,  # swSaveAsCurrentVersion — format inferred from file extension
+                0,  # swSaveAsCurrentVersion (format inferred from file extension)
                 2,  # swSaveAsOptions_Silent
             )
 

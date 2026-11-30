@@ -18,7 +18,7 @@ def feature_name_by_type(adapter: Any, type_name: str) -> str:
     raw-COM ``InsertHelix`` stopgap used until Phase 3 lands). Searches from
     the newest feature back over raw dispatches (see
     :func:`_iter_features_newest_first`), so finding the sketch or helix just
-    made costs a step or two rather than a wrapped walk of the whole tree.
+    made costs a step or two instead of a wrapped walk of the whole tree.
     """
 
     def matches(feat: Any) -> bool:
@@ -45,15 +45,15 @@ def feature_name_by_type(adapter: Any, type_name: str) -> str:
 # Friendly names: tree (sketches/features) + dimensions, plus globals/equations.
 #
 # The build calls (create_sketch / create_extrusion / add_sketch_dimension)
-# leave SolidWorks' OWN auto names -- ``Sketch1``, ``Boss-Extrude1``,
-# ``D1@Sketch1`` -- so anyone who opens the part to fine-tune it must first
+# leave SolidWorks' OWN auto names (``Sketch1``, ``Boss-Extrude1``,
+# ``D1@Sketch1``), so anyone who opens the part to fine-tune it must first
 # reverse-engineer which "D7" is which. These helpers rename the tree and the
 # driving dimensions to stable, human names AS the part is built, so a GUI edit
 # references ``OuterWidth@OuterProfile``, never ``D3@Sketch1``. They also wrap
 # the equation-manager surface (globals + driving equations) so those named
 # dims can later be re-coupled to a handful of editable globals.
 #
-# All raw COM -- the adapter exposes no rename/enumerate surface. APIs (see the
+# All raw COM; the adapter exposes no rename/enumerate surface. APIs (see the
 # developing-solidworks bundle): IFeature.Name (get/set), IFeature.GetFirst/
 # GetNextDisplayDimension, IDisplayDimension.GetDimension2, IDimension.Name/
 # FullName/SystemValue. A name takes effect immediately for the API; the tree
@@ -67,7 +67,7 @@ def _iter_features(adapter: Any):
     feature they step over (three extra round trips each, ~30 ms a feature on
     a farm seat). No in-place method flagging either: this walks the SHARED
     ``adapter.currentModel``, and ``_FlagAsMethod`` mutates that instance in
-    place -- flipping ``FirstFeature`` to method dispatch would break the
+    place. Flipping ``FirstFeature`` to method dispatch would break the
     adapter's OWN bare property reads (its ``create_cut_extrude`` walks
     ``FirstFeature`` as a property to find the profile to cut)."""
     model = _early_bound(adapter.currentModel, "IModelDoc2")
@@ -104,7 +104,7 @@ def _iter_features_newest_first(adapter: Any):
 
 def _last_feature(adapter: Any) -> Any:
     """The most-recently created top-level feature: a just-exited sketch, or the
-    boss/cut that just consumed it -- the LAST one the forward walk reaches.
+    boss/cut that just consumed it (the LAST one the forward walk reaches).
 
     ``FeatureByPositionReverse(0)`` is that feature when it has no next
     feature (checked: one more round trip); otherwise the forward walk

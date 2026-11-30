@@ -29,12 +29,12 @@ a tracked file drifts or the pinned bbox/volumes in ``ms_stick_spec`` go stale.
 
 Photo derivation (2026-09-02, ch16 page001_img01 at 6x): each full tick carries
 a numeral just past the tick ends, on the +X side of its tick (toward 10), about
-2 mm tall, plain sans-serif -- and TURNED 90 degrees: the digits read upright
+2 mm tall, plain sans-serif, and TURNED 90 degrees: the digits read upright
 when the bar is held vertically with the 10 end UP ("10" stacks a 1 over a 0
 across the bar's width). ``NUMERAL_ROTATION_DEG`` pins that; 0 gives upright
 numerals along the bar instead.
 
-Frames and signs -- the one place they are worked out:
+Frames and signs (the one place they are worked out):
 
 * The build sketches on the Front plane and cuts +Z, so the ruled face is the
   z = 0 BACK face (outward normal -Z). The engraving is therefore SEEN from -Z.
@@ -42,15 +42,15 @@ Frames and signs -- the one place they are worked out:
   ticks hanging from the LOWER edge shown). In that view screen-right = +X and
   screen-up = -Y, so a glyph frame (u along the baseline, v up the glyph) that
   reads correctly on the real face maps to model (x, y) with a y inversion. An
-  un-inverted (as-drawn-from-+Z) import would read mirrored on the face -- the
+  un-inverted (as-drawn-from-+Z) import would read mirrored on the face; the
   inversion is applied HERE, in the files, never at import.
 * Rotation 90 (default): glyph up (v) -> +X (toward 10), baseline (u) -> +Y,
-  i.e. ``x = x0 + v, y = y0 + u`` -- the digit's foot faces the tick it labels
+  i.e. ``x = x0 + v, y = y0 + u``: the digit's foot faces the tick it labels
   (numerals 0..9 sit +X of their tick, the 10 numeral sits -X of its tick
   because tick 10 is only ``SCALE_END_MARGIN`` from the bar end), and the
   string runs from the far edge toward the tick band, its tick-side end
   ``NUMERAL_GAP_MM`` short of the tick ends.
-* Rotation 0: ``x = x0 + u, y = y0 - v`` -- upright in the drawing view, left
+* Rotation 0: ``x = x0 + u, y = y0 - v``: upright in the drawing view, left
   ink edge ``NUMERAL_GAP_MM`` past the tick (10: right edge short of it),
   baseline ``NUMERAL_GAP_MM`` beyond the tick ends toward the far edge.
 

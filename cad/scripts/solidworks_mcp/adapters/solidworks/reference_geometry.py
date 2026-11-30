@@ -53,24 +53,11 @@ _PLANE_MODES = ("offset", "angle", "three_point", "parallel_point")
 
 
 def _offset_plane_distance(offset_mm: float) -> tuple[float, int]:
-    """Resolve a signed offset-plane Distance constraint to ``(distance_m, flip_bits)``.
+    """Convert a signed offset (mm) to ``(distance_m, flip_bits)``.
 
-    ``IFeatureManager.InsertRefPlane``'s Distance constraint takes a positive
-    magnitude; the *side* of the base plane is chosen by the ``OptionFlip`` bit,
-    not by the sign of the distance. Passing a negative distance does not place
-    the plane on the opposite side -- SOLIDWORKS clamps it to 0, collapsing the
-    new plane onto the base. So a negative ``offset`` is converted to a positive
-    magnitude with the ``OptionFlip`` bit set; a positive ``offset`` keeps the
-    near side. The sign of ``offset`` is therefore the single knob that selects
-    the side -- there is no separate ``flip`` flag.
-
-    Args:
-        offset_mm: Signed offset from the base plane, in millimetres. A negative
-            value builds the plane on the far side of ``base_plane``.
-
-    Returns:
-        ``(distance_m, flip_bits)`` -- a non-negative distance in metres and the
-        flip bits to OR into the Distance constraint.
+    ``IFeatureManager.InsertRefPlane`` clamps negative Distance values to 0 and
+    selects the far side via ``OptionFlip`` instead. Negative ``offset_mm``
+    returns a positive magnitude in metres with ``_PLANE_OPTION_FLIP`` set.
     """
     distance_m = float(offset_mm) / 1000.0
     if distance_m < 0.0:
@@ -79,23 +66,10 @@ def _offset_plane_distance(offset_mm: float) -> tuple[float, int]:
 
 
 def _angle_plane_constraint(angle_deg: float) -> tuple[float, int]:
-    """Resolve a signed angle-plane constraint to ``(angle_rad, flip_bits)``.
+    """Convert a signed tilt angle (deg) to ``(angle_rad, flip_bits)``.
 
-    The angled-plane analogue of :func:`_offset_plane_distance`: the *magnitude*
-    of ``angle_deg`` is the tilt about the pivot edge and the *sign* selects
-    which of the two valid angled planes is built. A negative angle sets the
-    ``OptionFlip`` bit (the alternate plane -- exactly what the removed ``flip``
-    flag used to reach for a positive angle); a positive angle keeps the near
-    side. So, as with offset planes, the sign is the single side knob and there
-    is no separate ``flip`` flag.
-
-    Args:
-        angle_deg: Signed tilt from the base plane, in degrees. A negative value
-            builds the alternate angled plane.
-
-    Returns:
-        ``(angle_rad, flip_bits)`` -- a non-negative angle in radians and the
-        flip bits to OR into the Angle constraint.
+    Magnitude is the tilt about the pivot edge in radians; a negative angle
+    sets ``_PLANE_OPTION_FLIP`` to pick the alternate angled plane.
     """
     angle_rad = math.radians(abs(float(angle_deg)))
     if float(angle_deg) < 0.0:
@@ -158,25 +132,12 @@ def _new_reference_feature(
     *,
     expect_many: bool = False,
 ) -> SolidWorksFeature:
-    """Resolve a just-created reference feature and wrap it for the result.
+    """Resolve a newly created reference feature and wrap it as ``SolidWorksFeature``.
 
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        returned: Whatever the creating COM call returned (may be a bool or a
-            non-feature object such as ``IRefPlane``).
-        before: The tree captured before the call (``_tree_snapshot``).
-        type_name: Feature ``type`` label for the result, which is also the
-            ``IFeature.GetTypeName2`` of the feature the call creates.
-        parameters: Input parameters echoed into the result.
-        failure: Error message when no new feature can be resolved.
-        expect_many: The call may create several ``type_name`` features;
-            the newest is wrapped (see ``_resolve_feature``).
-
-    Returns:
-        SolidWorksFeature: Wrapper exposing the new feature's name.
-
-    Raises:
-        Exception: When the feature cannot be resolved in the tree.
+    Matches ``returned`` (which may be a bool or non-feature COM object such as
+    ``IRefPlane``) against the pre-call tree snapshot ``before`` for
+    ``type_name`` (``IFeature.GetTypeName2``). When ``expect_many`` is true,
+    wraps the newest created feature. Raises ``failure`` if unresolved.
     """
     feature = _resolve_feature(
         adapter,
@@ -201,31 +162,14 @@ def _create_plane_impl(
 ) -> AdapterResult[SolidWorksFeature]:
     """Create a constraint-based reference plane via ``InsertRefPlane``.
 
-    Reference entities are selected under marks 0/1/2 (first/second/third)
-    before the call, per the ``IFeatureManager::InsertRefPlane`` contract:
-
-    - ``offset``: ``base_plane`` (mark 0); constraint ``Distance``
-      (``+ OptionFlip`` for a negative, far-side ``offset``).
-    - ``angle``: ``base_plane`` (mark 0) + pivot edge by point (mark 1);
-      constraints ``Angle`` and ``Coincident``.
+    Selects references under marks 0/1/2 before calling ``InsertRefPlane``:
+    - ``offset``: ``base_plane`` (mark 0), ``Distance`` (+ ``OptionFlip`` if < 0).
+    - ``angle``: ``base_plane`` (mark 0) + pivot axis/edge (mark 1), ``Angle`` + ``Coincident``.
     - ``three_point``: three vertices (marks 0/1/2), ``Coincident`` each.
-    - ``parallel_point``: ``base_plane`` (mark 0) + vertex (mark 1);
-      constraints ``Parallel`` and ``Coincident``.
+    - ``parallel_point``: ``base_plane`` (mark 0) + vertex (mark 1), ``Parallel`` + ``Coincident``.
 
-    Distances are millimetres (converted to metres); angles are degrees
-    (converted to radians).
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        params: Plane parameters (mode, references, signed distance/angle).
-
-    Returns:
-        AdapterResult[SolidWorksFeature]: ``data.type == "RefPlane"`` on
-        success.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` on selection
-            failure or when the plane is not created.
+    Inputs are mm (converted to m) and degrees (converted to rad). Returns
+    ``SolidWorksFeature`` with ``type == "RefPlane"``.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -337,20 +281,8 @@ def _create_axis_impl(
 ) -> AdapterResult[SolidWorksFeature]:
     """Create a reference axis via ``IModelDoc2::InsertAxis2``.
 
-    ``InsertAxis2`` consumes the current selection set and returns only a
-    bool, so the new axis is recovered by diffing the feature tree.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        params: Axis parameters (mode and references).
-
-    Returns:
-        AdapterResult[SolidWorksFeature]: ``data.type == "RefAxis"`` on
-        success.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` on selection
-            failure or when the axis is not created.
+    ``InsertAxis2`` consumes the current selection and returns only a bool, so
+    the new ``RefAxis`` feature is recovered by diffing the feature tree.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -434,24 +366,12 @@ def _create_axis_impl(
 def _rename_feature_impl(
     adapter: Any, params: RenameFeatureParameters
 ) -> AdapterResult[SolidWorksFeature]:
-    """Rename a tree feature via ``IFeature::Name`` (a settable property).
+    """Rename a tree feature via ``IFeature::Name``.
 
-    Resolves the feature with ``IModelDoc2::FeatureByName`` (the same lookup
-    :func:`_select_named_feature` uses), then assigns the new name. Used to give
-    auto-named reference planes/axes (``Plane1``/``Axis2`` …) stable, semantic
-    names so assemblies can select them as ``"<new_name>@<component>"``.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        params: Old and new feature names (any ``@document`` qualifier on
-            ``old_name`` is stripped before lookup).
-
-    Returns:
-        AdapterResult[SolidWorksFeature]: ``data.name == new_name`` on success.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when the feature
-            is not found or the rename does not take.
+    Looks up the feature with ``IModelDoc2::FeatureByName`` (stripping any
+    ``@document`` suffix on ``old_name``) and assigns ``new_name``, giving
+    auto-named planes/axes stable names for ``"<new_name>@<component>"``
+    assembly selection.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -495,21 +415,8 @@ def _create_reference_point_impl(
 ) -> AdapterResult[SolidWorksFeature]:
     """Create reference point(s) via ``IFeatureManager::InsertReferencePoint``.
 
-    Distances are millimetres (converted to metres); percentages pass through.
-    ``along_curve`` with ``along == "evenly"`` can create several points —
-    the result wraps the last created feature.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        params: Reference-point parameters (mode, references, distribution).
-
-    Returns:
-        AdapterResult[SolidWorksFeature]: ``data.type == "RefPoint"`` on
-        success.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` on selection
-            failure or when no point is created.
+    Distances are mm (converted to m); percentages pass through. When
+    ``along == "evenly"`` creates multiple points, returns the last ``RefPoint``.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -605,24 +512,11 @@ def _create_reference_point_impl(
 def _create_coordinate_system_impl(
     adapter: Any, params: CreateCoordinateSystemParameters
 ) -> AdapterResult[SolidWorksFeature]:
-    """Create a coordinate system at numeric position/rotation.
+    """Create a coordinate system via ``CreateCoordinateSystemUsingNumericalValues``.
 
-    Uses ``IFeatureManager::CreateCoordinateSystemUsingNumericalValues``,
-    which needs no selections. Position is millimetres (converted to metres);
-    rotation is degrees (converted to radians and normalised into
-    ``[0, 2*pi)`` as the API requires).
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        params: Coordinate-system parameters (position, rotation).
-
-    Returns:
-        AdapterResult[SolidWorksFeature]: ``data.type == "CoordSys"`` on
-        success.
-
-    Raises:
-        Exception: Propagated through ``_handle_com_operation`` when the
-            feature is not created.
+    Requires no selections. Position is mm (converted to m); rotation is
+    degrees (converted to radians and normalized into ``[0, 2*pi)``). Returns
+    ``SolidWorksFeature`` with ``type == "CoordSys"``.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")

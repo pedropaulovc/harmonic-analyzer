@@ -96,7 +96,7 @@ class Nominal:
     pin_x: float  # rod-pin hole along the arm from the pivot bore
     pin_y: float  # rod-pin hole above the pivot-bore centreline
     axis_dx: (
-        float  # cam (drum) shaft axis from the rocker pivot, x -- FIXED by the frame
+        float  # cam (drum) shaft axis from the rocker pivot, x (FIXED by the frame)
     )
     axis_dy: float  # ... y: a part tolerance moves the part, never this axis
     cam_home_deg: (
@@ -117,23 +117,20 @@ class Nominal:
     counter_initial_tension: float  # counter catalog initial tension, N
     sum_hole_x: float  # manufactured hook-row position relative to the knife, mm
     d_max: float  # amplitude-bar full-scale station
-    # -- output chain: summing lever -> magnifying lever -> wheel -> pen --
-    # Clamp knife radii use conservative COMPONENT operating bounds, not the
-    # nominal model's travel. The full directional clamp envelope stays on
-    # cylindrical plain stock between accepted runout and the free hemisphere.
-    # This is not native all-machine clearance proof (#748). What the pen sees
-    # is ``wire_moment_arm``, including the hook offset and installed wire lean.
+
+    # Output chain (summing lever -> magnifying lever -> wheel -> pen).
+    # Clamp radii use conservative component operating bounds on plain stock
+    # (not native all-machine clearance proof, #748); pen sees `wire_moment_arm`.
     lever_r_min: float  # conservative minimum knife -> clamp/bottom-rod axis
     lever_r_built: float  # unchanged model pose (KNIFE_LOCAL_X - CLAMP_LOCAL_X)
     lever_r_max: float  # conservative maximum before the free hemisphere
-    hook_offset_x: float  # wire hook (fixture groove tangent) from the clamp
-    # station along the rod, SIGNED machine x: negative = toward the knife
+    hook_offset_x: float  # wire hook from clamp along rod (signed x, negative toward knife)
+
     wheel_ratio: float  # rim wire pitch radius / drum wire pitch radius
-    pen_half: float  # the pen's physical half-stroke
-    # -- deviation-only axes (0 as designed) --
-    hook_skew: float = 0.0  # rad: hook direction vs fulcrum->bar-pin direction on the
-    # lever part -- what a TANGENTIAL offset of either hole (the drawing's position
-    # zone) amounts to; the radial offsets are bar_pin_arm / hook_arm themselves
+    pen_half: float  # pen physical half-stroke
+
+    # Deviation-only axes (0 as designed): tangential hole offset in radians.
+    hook_skew: float = 0.0
 
 
 def nominal() -> Nominal:
@@ -261,7 +258,7 @@ def pen_gain(nom: Nominal, lever_r: float) -> float:
 
 
 # --------------------------------------------------------------------------
-# Layer 1 -- exact channel kinematics (vectorised over the crank angle)
+# Layer 1: exact channel kinematics (vectorised over the crank angle)
 # --------------------------------------------------------------------------
 
 
@@ -510,7 +507,7 @@ def null_station(nom: Nominal) -> float:
 
 
 # --------------------------------------------------------------------------
-# Readout -- the coefficient a human reads off the trace
+# Readout: the coefficient a human reads off the trace
 # --------------------------------------------------------------------------
 
 THETA_K = np.arange(K_MAX + 1) * math.pi / N_ELEMENTS
@@ -604,13 +601,10 @@ _READ_TABLES: dict[tuple, tuple[np.ndarray, np.ndarray]] = {}
 _CYCLE_TABLES: dict[tuple, "CycleTable"] = {}
 _CYCLE_DERIVATIVES: dict[tuple, dict[str, "CycleTable"]] = {}
 
-# Budget features that perturb the channel's KINEMATICS (the Nominal field each
-# one moves, radially): their deviation changes the hook waveform's shape --
-# eccentricity sets c2/c1 ~ e/L, the pin radius the rocker swing's
-# nonlinearity -- not only its fundamental, so the Monte Carlo samples a
-# linearised deviated cycle for them (``cycle_derivatives``). summing_hook_arm
-# and spring_rate are pure force-balance scalars (they never enter
-# ``hook_displacement``) and stay a gain.
+# Budget features that perturb channel kinematics (Nominal field moved radially):
+# eccentricity sets c2/c1 ~ e/L and pin radius sets rocker nonlinearity, so the
+# Monte Carlo samples linearised deviated cycles (`cycle_derivatives`).
+# summing_hook_arm and spring_rate are pure gain scalars.
 WAVEFORM_FIELDS = {
     "cam_eccentricity": "ecc",
     "rocker_rod_pin_radius": "pin_x",
@@ -712,14 +706,10 @@ def _station_grid(nom: Nominal, step_mm: float) -> np.ndarray:
 
 
 def _cycles_at(stations: np.ndarray, nom: Nominal) -> np.ndarray:
-    # The rocker motion depends on the crank angles and nominal, not the bar
-    # station. Keep its solve local to this table, including deviated nominals.
-    # The one-element rest-contact bisections are all overhead, so every
-    # station's is solved in one elementwise array -- each equals its
-    # single-station solve bit for bit
-    # (test_shared_table_rocker_matches_original_station_loop). The hook
-    # bisection stays per station: it is compute-bound, and a whole
-    # (station x angle) array is slower once it no longer fits in cache.
+    # Rocker motion depends only on crank angles and nominal, not bar station.
+    # Vectorise rest-contact bisections across stations (bit-identical to single-
+    # station solves, test_shared_table_rocker_matches_original_station_loop);
+    # keep hook bisection per station to stay cache-resident.
     stations = np.asarray(stations, dtype=float)
     tr = rocker_angle(_READ_GRID, nom)
     k0x, k0y = _rest_contacts(stations, nom)
@@ -912,7 +902,7 @@ class NominalTrial:
         readings = self.trace(stations, THETA_K + theta_error) - zero
         measured = read_coefficients(readings, x_read, kappa)
         # what the operator subtracts: the known deviation of every channel's
-        # read ordinate from its set ordinate -- the null-lift vector (20*lift
+        # read ordinate from its set ordinate: the null-lift vector (20*lift
         # at k=0, -lift at odd k) or, with a calibrated stick, the table's
         # full per-channel deviation vector.
         return measured - ideal_coefficients(x_read - x)
@@ -1036,7 +1026,7 @@ def nominal_design_errors(
 
 
 # --------------------------------------------------------------------------
-# Layer 2 -- linear sensitivities
+# Layer 2: linear sensitivities
 # --------------------------------------------------------------------------
 
 
@@ -1086,7 +1076,7 @@ def finite_difference_check(
 
 
 # --------------------------------------------------------------------------
-# Layer 3 -- Monte Carlo of the budget's tolerances
+# Layer 3: Monte Carlo of the budget's tolerances
 # --------------------------------------------------------------------------
 
 
@@ -1265,18 +1255,11 @@ def _channel_model(
             # One stop sets every bar: a machine's draw, common to all 20.
             d = np.clip(d + v[..., :1], 0.0, nom.d_max)
         elif key == "station_setting":
-            # A bar can be set neither below the pivot (build_ch_channel_assembly
-            # rejects amplitude_mm < 0) nor past amplitude.max_travel_mm (the
-            # config gate): the setting error at a zero ordinate is one-sided
-            # [0, +tol] and at a full-scale ordinate one-sided [-tol, 0]. Draws
-            # come in uniform on [-tol, +tol]; fold the unreachable half onto the
-            # reachable one at each bound (uniform on the reachable band, mean
-            # +/-tol/2 -- not a clipped point mass with mean tol/4). Each bound's
-            # MEAN is a coherent lift identical in kind to the null lift the
-            # procedure measures on the assembled machine (one bar at the stick
-            # zero / at the stop), so it is subtracted the same way
-            # (setting_bias_station, published in READOUT.md); only the scatter
-            # about it survives.
+            # Bars cannot be set below 0 or past amplitude.max_travel_mm, so
+            # setting error is one-sided [0, +tol] at zero and [-tol, 0] at full
+            # scale. Fold uniform [-tol, +tol] draws onto the reachable half
+            # (mean +/-tol/2); subtract each bound's coherent mean via
+            # setting_bias_station (READOUT.md) so only scatter remains.
             at_zero = (x == 0.0)[None, :]
             at_full = ((x == 1.0) & (scale == 1.0))[None, :]
             v = np.where(at_zero, np.abs(v), np.where(at_full, -np.abs(v), v))
@@ -1296,9 +1279,8 @@ def _channel_model(
     measured = _read_draws(
         x, t, g, phi, d, x_read, kappa, {f: (tables[f], v) for f, v in shape.items()}
     )
-    # the NOMINAL machine through the same sampler (g = 1, phi = 0, bars at
-    # their set stations, the set-station row): its residual is the closure's
-    # separate nominal_residual_mae term, so the scatter scores deviations only
+    # Nominal machine through the same sampler (g = 1, phi = 0, bars at set
+    # stations): its residual is scored separately as nominal_residual_mae.
     base = _read_draws(
         x,
         t,
@@ -1378,10 +1360,9 @@ def monte_carlo(
             f"reference_inputs not defined in error_budget.py: {sorted(unknown)}"
         )
 
-    # ``class: channel`` -- a part's deviation is the machine's: ONE draw per
-    # draw, shared by every trial. ``class: setup`` -- re-introduced every
-    # trial (the operator resets the bars), so each reference input gets its
-    # own draw and the pooled worst coefficient sees independent settings.
+    # `class: channel`: one part-deviation draw per machine shared across trials.
+    # `class: setup`: re-drawn per trial (bars reset between trials) so pooled
+    # worst coefficients see independent settings.
     for key, f in feats.items():
         if f["class"] not in ("channel", "setup"):
             raise ValueError(
@@ -1490,12 +1471,11 @@ def closed_form_terms(
     u_fs = (
         linear_gain(nom) * nom.d_max
     )  # hook displacement of one channel at full station
-    # Mean-line zero removes the stationary spring torque from the trace, but
-    # knife rolling resistance still depends on the bank load.  Load every
-    # included station vector through the same pose/force/moment solver used to
-    # set the CAD's counter spring.  Reference vectors use the actual ordinate
-    # scale selected for that trial; the configured CAD vector is deliberately
-    # full-length and independent of the active_count build-speed knob.
+
+    # Mean-line zero removes stationary spring torque, but knife rolling
+    # resistance still depends on bank load. Evaluate every station vector with
+    # the CAD counter-spring solver (reference vectors at trial ordinate scale;
+    # configured CAD vector full-length regardless of active_count).
     inputs = reference_inputs()
     scored = list(budget["reference_inputs"])
     broad = [n for n in scored if n != "pair_1_20"]
@@ -1638,7 +1618,7 @@ def closed_form_terms(
         "note": "all 20 configured CAD stations and every scaled scored reference are statically balanced with catalog force and pose-dependent physical moment arms; knife stall uses each case's conservative sum of spring-force magnitudes (reported beside the smaller resolved vertical load) over the explicitly neutral small-signal transfer; rest/preload only -- no gravity, writing friction, dynamics, or full-crank sweep; match the channel set, zero by sliding the gooseneck, verify measured force curves, and retain the #748 minimum-magnifier-pose limitation",
     }
     # Lost motion on load reversal: the strap's diametral clearance shifts the
-    # rod by c when the ordinate changes sign -- DC for a fixed-sign station.
+    # rod by c when the ordinate changes sign (DC for a fixed-sign station).
     # Booked at the most the printed bands allow (MHA-CH-03 bore 1.213
     # +.005/0 on the MHA-DT-12 cam 1.205 0/-.002: .015), not the nominals'
     # .008.
@@ -1648,25 +1628,12 @@ def closed_form_terms(
         "dc_step_pct_of_channel_amplitude": 100.0 * strap_c / nom.ecc,
         "note": "constant within a run (mean-line zero removes it) as long as a station keeps its sign",
     }
-    # Ordinate readout. The procedure divides every reading by the k=0 reading
-    # through s = r_0 / (S + C_2) (S = sum x_read, C_2 = sum x_read kappa, both
-    # in the trial's ordinate units), so coefficient k carries TWO independent
-    # reading errors: its own, delta/s = delta (S + C_2)/r_0, and the
-    # normaliser's scaled by the PHYSICAL pre-correction reading ratio
-    # a_k = r_k/r_0. r_0 is the k=0 reading the MagnifierSetup fits to the pen:
-    # stroke_fill x pen_half (the full half-stroke unless even the maximum
-    # magnification cannot fill it). Against the trial's IDEAL greatest term
-    # sum x (what the error is scored on) one reading is therefore
-    # reading/(fill pen_half) x (S + C_2)/sum x -- idle bars read ~0.028/scale
-    # each and the second harmonic rides the k=0 peak, so both inflate it.
-    # Scored as the MAE the benchmark and the other closure terms use: for
-    # independent uniform +/-delta reads, E|delta_k - a_k delta_0| =
-    # delta (1/2 + a_k^2/6) (|a_k| <= 1), averaged over k (k=0 reads as itself:
-    # zero error). The worst single coefficient is reported beside it as its
-    # ABSOLUTE bound, delta (1 + |a_k|) -- both reads extreme and opposing.
-    # Neither that bound nor an RSS of the two half-widths is a percentile of
-    # the sum, so the pair gate does not combine per-source maxima: it draws
-    # every source jointly (``pair_joint_worst``).
+    # Ordinate readout: normalising by k=0 (s = r_0 / (S + C_2), r_0 =
+    # stroke_fill * pen_half) gives each coefficient k two independent uniform
+    # +/-delta reading errors: its own and the normaliser's scaled by a_k = r_k/r_0.
+    # Scored as MAE E|delta_k - a_k delta_0| = delta * (1/2 + a_k^2/6) averaged
+    # over k (k=0 error is 0), with worst single-coefficient bound delta*(1+|a_k|);
+    # the pair gate draws every source jointly (`pair_joint_worst`).
     reading = float(res["readout"]["reading_uncertainty_mm"])
     trial = NominalTrial(nom)
     share = {}
@@ -1710,20 +1677,11 @@ def closed_form_terms(
         "pct_fs": max(mae[n] for n in broad),
         "note": "MAE over k of |own read - a_k * k=0 read|, uniform +/-reading each, a_k the physical r_k/r_0, one reading = reading/(fill x pen_half) x (S + C_2)/sum x; worst-coefficient ABSOLUTE bound reported, not gated -- the pair gate draws the sources jointly",
     }
-    # Timebase: reading at the wrong theta. The budgeted procedure stops the
-    # crank arm pointing straight down (the saved pose, judged by eye) within
-    # +/-index_deg (uniform); one fundamental period
-    # is CRANK_TURNS_PER_PERIOD crank turns (gear k turns k/80 per crank turn).
-    # Scored on the PHYSICAL trace through the shipped procedure
-    # (NominalTrial.readout with theta_error): the pen is read at theta_k +
-    # delta while the operator's corrections -- second harmonic, read-vs-set
-    # -- are still evaluated at theta_k, so the live idle bars, the calibrated
-    # ordinates and the CAD's own 2nd/3rd harmonics all contribute to the
-    # slope, not just the ideal set vector. delta is integrated over the
-    # uniform band by Gauss-Legendre quadrature (RMS over k and delta, % FS),
-    # worst reference input. The analytic ideal-vector slope
-    # -sum i x_i sin(i theta_k) is reported beside it for comparison, as is the
-    # abscissa-reading alternative at the CAD's platen feed.
+    # Timebase: reading at theta_k + delta with crank-arm stop error +/-index_deg
+    # (uniform; CRANK_TURNS_PER_PERIOD turns per fundamental period). Integrated
+    # over delta on the physical trace (NominalTrial.readout) by 8-point
+    # Gauss-Legendre quadrature (RMS % FS, worst input), alongside the ideal
+    # slope -sum i x_i sin(i theta_k) and platen-abscissa reading alternative.
     index_deg = float(res["timebase"]["crank_index_deg"])
     rad_per_crank_turn = 2.0 * math.pi / CRANK_TURNS_PER_PERIOD
     rad_per_0p1mm = (
@@ -1775,13 +1733,10 @@ def closed_form_terms(
         "pct_fs": physical[worst],
         "note": "RMS over k and a uniform +/-index band of the physical trace read off-index through the procedure, worst broad input; ideal-vector slope reported for comparison",
     }
-    # Conservative component operating capacity: the summed full-scale bars
-    # whose k=0 peak just fills the half-stroke at minimum magnification.
-    # Inputs beyond it are scaled down (MagnifierSetup.ordinate_scale < 1),
-    # so setting and knife errors grow. Do not credit nominal model travel or
-    # extra as-made fit-up travel. Stations are clamp/bottom-rod axes; gain
-    # runs on each station's wire moment arm, not the station radius itself.
-    # These component bounds do not establish native assembly clearance (#748).
+    # Conservative component operating capacity: summed full-scale bars whose
+    # k=0 peak fills half-stroke at min magnification (larger inputs scale down).
+    # Gain uses wire moment arm, not clamp station radius; no credit for nominal
+    # or fit-up travel, and bounds do not prove native assembly clearance (#748).
     gain_min = pen_gain(nom, nom.lever_r_min)
     magnifier = {
         "lever_radius_min_mm": nom.lever_r_min,
@@ -1881,7 +1836,7 @@ def pair_joint_worst(
     a = np.asarray(cf["readout"]["normaliser_share_per_input"][pair])
 
     def normalised(half_width: float) -> np.ndarray:
-        # one independent read per COEFFICIENT (k = 0..20), the k=0 read
+        # one independent read per coefficient (k = 0..20), the k=0 read
         # shared as the normaliser
         u = rng.uniform(-1.0, 1.0, size=(draws, a.size))
         return half_width * (u - a[None, :] * u[:, :1])
@@ -1973,13 +1928,9 @@ def build_report(budget: dict[str, Any] | None = None) -> dict[str, Any]:
             ),
         },
         # At crank home every cam lobe stands cam_home_deg off vertical
-        # (channel_frame_geom.CAM_HOME_PHASE_DEG: nil, since MHA-DT-12 cuts its
-        # lobe half a pitch from the crest so the drive train's tooth-in-gap
-        # lock leaves it up, #749). Any phase common to all 20 lobes is one the
-        # crank index cannot absorb (channel i turns i x faster, so no single
-        # crank offset zeroes all 20) and the procedure cannot remove (its
-        # error is h * sum x_i sin(i theta_k), the sine transform the machine
-        # does not read); its residual is the corrected cascade's last column.
+        # (CAM_HOME_PHASE_DEG is 0, #749). Any phase common to all 20 lobes
+        # cannot be zeroed by crank index (channel i turns i* faster) or removed
+        # by readout (sine-transform error h * sum x_i sin(i theta_k)).
         "cam_home_phase": {
             "deg": nom.cam_home_deg,
             # The cam turning fixture's phase common to all 20 lobes
@@ -2146,13 +2097,9 @@ def closure(r: dict[str, Any], budget: dict[str, Any]) -> dict[str, Any]:
         sum(terms[k] ** 2 for k in ("scatter_mae", "readout", "timebase", "knife"))
     )
     terms["total_mae"] = terms["nominal_residual_mae"] + rss
-    # The sparse two-channel trial is gated on its WORST coefficient (the
-    # benchmark's 2 % largest tabulated difference), not the MAE: its own
-    # scatter p99 plus every reserved term evaluated on it, combined the same
-    # way -- the residual's max adds, the rest RSS. Excluding the pair from the
-    # reserved terms (as the MAE closure does, because it is not a broad
-    # input) would let the knife stall it pays most for hide behind a green
-    # scatter number.
+    # Sparse two-channel trial is gated on its worst coefficient (benchmark 2%
+    # max difference), combining scatter p99 and reserved terms evaluated on the
+    # pair (residual max adds, rest RSS) so knife stall is not masked by scatter.
     pair = "pair_1_20"
     pair_terms = {
         "nominal_residual_max": nde[pair]["max"],
@@ -2171,7 +2118,7 @@ def closure(r: dict[str, Any], budget: dict[str, Any]) -> dict[str, Any]:
     )
     # The GATED number is the joint draw (every source together, p99 of the
     # worst coefficient); the RSS of each source's own worst coefficient is
-    # reported beside it as the conservative envelope -- it double-counts,
+    # reported beside it as the conservative envelope; it double-counts,
     # because the sources peak at different k, and the reading term's own
     # envelope is an absolute bound.
     pair_terms["envelope_rss_of_worst"] = pair_terms["nominal_residual_max"] + pair_rss
@@ -2308,7 +2255,7 @@ def readout_procedure(r: dict[str, Any]) -> str:
     )  # the smallest peak the as-built cap can still bring to full stroke
     # The clamp-station table: the pen travel per bar follows the wire moment
     # arm, not the clamp's distance from the knife, so the operator reads the
-    # station off this table rather than scaling the minimum radius by P.
+    # station off this table instead of scaling the minimum radius by P.
     arm_min = wire_moment_arm(nom, nom.lever_r_min)
     stations = sorted(
         {nom.lever_r_min, nom.lever_r_built}

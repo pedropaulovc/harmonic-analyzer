@@ -47,15 +47,11 @@ _SELECT_TYPE_NAMES = {
 def _probe(
     bag: dict[str, Any], key: str, read: Callable[[], Any], *, record: bool = True
 ) -> Any:
-    """Record ONE forensic read in ``bag`` -- its value, or its own failure.
+    """Record a single forensic read in ``bag``, storing exceptions under ``<key>_error``.
 
-    A description that cannot be read must say so under ``<key>_error`` and
-    let the next read run: this executes on the success path of every hole
-    callout (the BEFORE snapshot) and on the failure path after a refusal,
-    and a diagnostic that raises there either fails a good sheet or masks the
-    real failure.
-    ``record=False`` keeps only the failure (for wrapper bindings, whose value
-    is a COM object no telemetry channel can carry).
+    Never raises, since this runs on both the pre-callout snapshot and the
+    post-refusal failure path. Pass ``record=False`` for COM wrapper bindings
+    that cannot be serialized to telemetry.
     """
     try:
         value = read()
@@ -85,24 +81,13 @@ def describe_selected_entity(
     requested_xy: tuple[float, float] | None,
     label: str,
 ) -> dict[str, Any]:
-    """What a drawing-view pick actually resolved to, as scalar telemetry fields.
+    """Describe what a drawing-view pick resolved to as scalar telemetry fields.
 
-    The failure this exists for: ``AddHoleCallout2`` answered ``None`` to a
-    coordinate pick that had succeeded (drawing:ch_rocker_arm, worker5,
-    2026-09-20) and the leaf log could not say whether the selected EDGE was
-    the hole rim, the strap arc 2.3 sheet-mm below it, or the hidden back-face
-    rim under it. Recorded: the view (name, scale, position, outline), the
-    requested sheet point, the selection set (count and every entry's
-    ``swSelectType_e``), and for an edge its curve (circle centre/radius or
-    line endpoints, model mm), its vertices and the feature owning each
-    adjacent face -- which names the hole feature, or does not.
-
-    Called only at the hole-callout boundary (:func:`add_native_hole_callout`),
-    not on every pick: it is ~10 COM reads per call, and a generic pick has
-    nothing to compare them against. Every read is guarded (:func:`_probe`);
-    a value that could not be read is reported as ``<key>_error`` rather than
-    raising. Values are scalars or JSON strings so they ride a span event, a
-    log record and ``capture.json`` unchanged.
+    Captures view metadata, requested sheet point, selection types, and for an
+    edge its curve geometry (model mm) and adjacent face features. Called only
+    at :func:`add_native_hole_callout` (~10 COM reads) to diagnose
+    ``AddHoleCallout2`` refusals; every read is guarded via :func:`_probe` and
+    encoded as scalars or JSON strings.
     """
     bag: dict[str, Any] = {
         "label": label,
@@ -173,8 +158,7 @@ def describe_selected_entity(
     )
     if curve is not None:
         if _probe(bag, "is_circle", lambda: bool(curve.IsCircle())):
-            # CircleParams = (centre xyz, axis xyz, radius), metres -- ONE
-            # property read, then sliced.
+            # CircleParams = (centre xyz, axis xyz, radius) in metres; read once and slice.
             def circle_mm() -> str:
                 params = [float(v) for v in curve.CircleParams]
                 return json.dumps(
@@ -234,32 +218,20 @@ def add_native_hole_callout(
 ) -> Any:
     """Insert an associative Hole Wizard callout on a selected drawing edge.
 
-    ``process`` is the shop instruction a machinist reads first -- ``"DRILL"``,
-    ``"15/64 DRILL"``, ``"REAM"`` -- written into the callout's PREFIX
-    compartment so the sheet reads ``15/64 DRILL <MOD-DIAM>5.95 THRU ALL``
-    (Harvey #13: say drill or ream; drawing-guidelines.md rule 12 (hole and slot callouts say what to do)).  The
-    size and depth stay native and associative; only the prefix is text.
+    ``process`` (e.g., ``"DRILL"``, ``"15/64 DRILL"``, ``"REAM"``) is written
+    into the prefix compartment so size and depth stay native and associative
+    (Harvey #13; drawing-guidelines.md rule 12).
 
-    The callout DISPLAYS the part's hole tolerance; it does not own one. Set the
-    fit on the hole feature in the SLDPRT (``_holes.wizard_holes``'s
-    ``dia_tolerance_mm``) and it renders here as
-    ``<MOD-DIAM>3.05 +0.10/0.00 THRU ALL``. Toleranceing the drawing dimension
-    instead silently does nothing: ``IDimensionTolerance::SetValues`` returns
-    True and stores the value -- ``GetMaxValue2`` reads it right back -- and the
-    callout still prints the bare nominal.
+    Hole tolerances must be set on the SLDPRT hole feature
+    (``_holes.wizard_holes`` ``dia_tolerance_mm``): setting
+    ``IDimensionTolerance::SetValues`` on the drawing dimension returns True
+    but the callout still prints the bare nominal.
     """
     selected = _select_view_entity(
         adapter, view, "EDGE", edge_xy, label=label, entity=edge
     )
-    # Snapshot what AddHoleCallout2 is about to be handed, BEFORE the call: the
-    # API may clear the selection or invalidate the entity, and on a passing
-    # leaf this line is the positive control the failing one is read against.
-    # DEBUG plus the span event: every record reaches OTLP/App Insights
-    # regardless of console verbosity (the OTel handler sits at DEBUG; the
-    # verbosity flag filters only stderr), so this is not a task.log line by
-    # default. One record per callout. Emission is guarded: telemetry must
-    # never fail a sheet (the console formatter prints only the message, hence
-    # the JSON in it).
+    # Snapshot the selection before AddHoleCallout2 in case it clears or
+    # invalidates the entity; guarded so telemetry cannot fail a sheet.
     before = describe_selected_entity(
         adapter, view, selected, entity_type="EDGE", requested_xy=edge_xy, label=label
     )
@@ -275,17 +247,8 @@ def add_native_hole_callout(
     )  # IDrawingDoc view for drawing-only methods (same dispatch)
     display = ddoc.AddHoleCallout2(callout_xy[0], callout_xy[1], 0.0)
     if display is None:
-        # A None here says only "no callout": the seat is about to be torn down
-        # with the drawing unsaved and the selection undescribed (rocker_arm,
-        # worker5, 2026-09-20 -- "no forensic artefacts captured"). Describe the
-        # selection again AFTER the refusal -- kept apart from the BEFORE
-        # snapshot, never overwriting it, so a cleared selection or an
-        # invalidated entity reads as what the API DID, not as what it was
-        # given -- then let the capture save the sheet, the seat image,
-        # SolidWorks' own error stack and the screen-space pick geometry
-        # before raising. Only capture_com_failure raises; the console line
-        # is guarded so a failed sink can neither replace the failure nor
-        # prevent the capture.
+        # Capture post-refusal selection separately from the pre-call snapshot
+        # so cleared/invalidated entities remain visible, then dump forensics.
         after = describe_selected_entity(
             adapter,
             view,
@@ -353,17 +316,13 @@ def add_native_hole_callout(
 def set_hole_callout_precision(
     display: Any, precision: Mapping[str, int], *, label: str
 ) -> None:
-    """Set the decimals of named Hole Wizard length variables, natively.
+    """Set decimal places on named Hole Wizard length variables natively.
 
-    ``precision`` maps a callout variable name (``"hw-tapdrldepth"``,
-    ``"hw-threaddepth"``) to its number of decimals. Per VARIABLE, because
-    ``IDisplayDimension::SetPrecision3`` is per callout ("does not support
-    setting the Primary ... values for hole callouts") and flattening the
-    whole callout would cost the tap-drill DIAMETER its two places; every
-    length token carries its own ``ICalloutLengthVariable::Precision``, so
-    only the named ones change and each value stays the native variable.
-    A blind depth printed ``16.00`` asks the shop for the .XX band; ``16.0``
-    puts it under the general .X tolerance it actually needs.
+    ``precision`` maps variable names (e.g., ``"hw-tapdrldepth"``,
+    ``"hw-threaddepth"``) to decimal counts via ``ICalloutLengthVariable::Precision``.
+    ``IDisplayDimension::SetPrecision3`` does not support hole callouts, and
+    per-variable updates let blind depths use .X general tolerance without
+    altering tap-drill diameter precision.
     """
     from win32com.client.dynamic import Dispatch as dynamic_dispatch  # noqa: PLC0415
 

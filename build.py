@@ -5,17 +5,11 @@ Examples:
     uv run python build.py --verbosity warning
     uv run python build.py --verbosity debug check:math
 
-The wrapper consumes ``--verbosity``, ``--force-cache-refresh`` and
-``--force-cache-refresh-reason``; every other argument goes to ``doit`` unchanged.
-A leading ``--help``/``-h`` (after doit's loader options, as ``DoitMain.run``
-reads them) prints the wrapper's own options and then doit's command list, whose
-``build.py help <command>``/``build.py help <task>`` lines are the route to
-doit's own help. Structured telemetry capture remains full-fidelity.
-
-``build.py`` always runs the local executor: a cache-missing COM task builds on
-this machine's seat. Farm builds go through ``farm_build.py``. The farm worker
-also runs each leaf through this entry point (``--farm-execution-*``, the
-selected canonical closure).
+Consumes ``--verbosity``, ``--force-cache-refresh``, and
+``--force-cache-refresh-reason`` (telemetry capture stays full-fidelity) and
+forwards all other arguments to ``doit``. Always uses the local executor;
+farm builds go through ``farm_build.py``, and farm workers invoke leaves here
+via ``--farm-execution-*``.
 """
 
 from __future__ import annotations
@@ -213,10 +207,10 @@ def main(argv: Sequence[str] | None = None) -> int:
 def _release_refusal(
     doit_args: Sequence[str], executing: tuple[str, int] | None
 ) -> str | None:
-    """Why this command may not run, if it EXECUTES ``release`` with debt left.
+    """Return a refusal reason if this command executes ``release`` with debt left.
 
-    ``info``/``clean``/``forget release`` publish nothing, so only a command
-    doit executes (``_executing_command``) is gated (Codex on #880)."""
+    ``info``/``clean``/``forget release`` publish nothing, so only commands
+    that execute tasks (``_executing_command``) are gated (Codex on #880)."""
     if executing is None or not _selects_release(doit_args):
         return None
     return _visibility_debt()
@@ -233,8 +227,8 @@ def _selects_release(doit_args: Sequence[str]) -> bool:
 def _visibility_debt() -> str | None:
     """Refuse a release whose parts still save reference sketches shown.
 
-    Seat-free and instant, so it runs before any leaf is dispatched rather
-    than after hours of gates (visibility_debt, #880)."""
+    Seat-free and fast, so it fails up front before dispatching leaves
+    (visibility_debt, #880)."""
     sys.path.insert(0, str(REPO_ROOT / "cad" / "scripts"))
     import visibility_debt
 

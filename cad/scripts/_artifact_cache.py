@@ -1,116 +1,15 @@
-r"""Remote build-artefact cache for cache-keyed doit leaves.
+r"""Remote Azure Blob build-artefact cache for cache-keyed doit leaves.
 
-The expensive tasks in this pipeline -- ``part:<stem>`` / ``assembly:<stem>`` /
-``drawing:<stem>`` -- drive a live SolidWorks seat. Their hashed inputs determine
-reusable geometry, not identical native bytes. A part's ``.SLDPRT`` is determined
-by its build script + helper closure + the cad/config files it reads; an
-assembly's ``.SLDASM`` by its recipe files + the recipe-stable referenced CAD
-digests + the exact identities of those referenced artefacts; and a drawing by
-its script/assets plus the exact restored part-identity token. ``dodo.py``
-computes those input sets as each task's ``file_dep``.
-
-This module turns that into a *shared* cache: key a task by the content hash of
-its ``file_dep`` (repo-relative, parsed-YAML-normalised -- identical across
-machines and worktrees), pack its outputs into one ``.tar.gz``, and push/pull it
-through an object store. A machine WITHOUT a SolidWorks seat can then download a
-prebuilt ``.SLDPRT``/``.SLDASM`` for an unchanged input set instead of failing on
-COM; a CI builder with a seat populates the cache for everyone else.
-
-The submitter-only ``check:machinist_review:<stem>`` leaves use the same cache
-to freeze their aggregate verdict and retained evidence for unchanged review
-inputs. They neither need a COM seat nor dispatch to the farm.
-
-Design notes / invariants:
-
-* **Content-addressed, input-keyed.** We key by INPUTS, never by the task's own
-  output bytes. Referenced CAD inputs carry execution tokens that identify the
-  exact artefacts whose PIDs/rebuild stamps the output was authored against; pure
-  parent-save byte churn does not restamp them. Thus two valid outputs may differ
-  in timestamp metadata, while incompatible child identities cannot share a key.
-
-* **Repo-relative keys.** ``_digest_files`` in dodo tags by absolute path (correct
-  for the local .doit.db, wrong for a shared cache). ``cache_key`` here tags by
-  posix path RELATIVE to the repo root, so the same inputs hash equally on every
-  machine.
-
-* **Salt / epoch.** The toolchain (SolidWorks major version, the COM adapter) is
-  NOT in any file_dep, so a SW upgrade that changes geometry would otherwise serve
-  a stale hit. ``_DEFAULT_SALT`` (e.g. ``sw2024-sp3``, overridable by
-  ``HARMONIC_CACHE_SALT``) is mixed into every key; bump it -- or the
-  ``_CACHE_EPOCH`` constant -- to invalidate the whole cache.
-
-* **Zero-config defaults.** The account/container/salt are committed constants
-  (``_DEFAULT_*``), so a machine never has to be told where the cache lives -- it
-  only declares a ROLE. Each is still overridable by the matching
-  ``HARMONIC_CACHE_*`` env var (CI, tests, an unlanded salt bump).
-
-* **Read/write roles.** The role is ``ro`` (pull only), ``rw`` (pull + push), or
-  ``off`` (disabled). It comes from ``HARMONIC_REMOTE_CACHE_MODE`` or, failing
-  that, a gitignored one-line ``.harmonic-remote-cache-mode`` file at the repo
-  root, or finally
-  ``_DEFAULT_MODE`` = ``rw``: both dev seats publish what they build by default,
-  so neither rebuilds an artefact the other already produced. Drop a seat to
-  ``ro``/``off`` via the file or env. A miss -- or an unauthorised ordinary push
-  (RBAC denies a machine without the data-plane role) -- falls through to the
-  real build. Explicit forced refreshes instead require successful publication.
-
-* **Canonical publication.** Ordinary writes create only. After any upload error,
-  a present entry means ``lost``: the action MUST adopt the winner's full archive,
-  or fail. Absent-entry ordinary push failures remain soft. Explicit refresh alone
-  may replace bytes, by CAS against its first pre-work ETag/absence snapshot.
-  Downloads verify atomically committed archive hash/size metadata before unpack.
-  Restores replace only the declared output inventory, including absent optional
-  outputs and whole directory contents. Validate ownership and stage the complete
-  archive before removing anything; a failed replacement is never a cache HIT.
-  Ownership checks ignore Windows case and extended-length path spelling, but
-  reject parent traversal and filesystem aliases (symlinks/junctions), even
-  when an alias points to another output inside ``cad/out``.
-
-* **Observable.** A cache miss must be explainable WITHOUT scrollback archaeology
-  (issue #73). Three knobs, all best-effort and never able to fail a build:
-  ``HARMONIC_CACHE_DEBUG=1`` logs every ``(relpath, digest)`` that feeds a key plus
-  the final key, so a key shift is a readable diff; every restore/store event is
-  appended to ``cad/out/reports/cache.jsonl`` (key + per-dependency inputs on
-  miss/drift + event), so
-  post-hoc debugging reads a file instead of the terminal; and a per-label
-  ``cad/out/reports/cache-keys/<label>.key`` sidecar records the last key and input
-  provenance THIS seat published, so on a HIT under a different key we WARN. This
-  surfaces store-skip-on-hit drift (a HIT returns early and never re-stores, so the
-  seat can serve a key it never published) directly -- but the WARN is reserved for
-  a seat that PUBLISHES what it builds. A submitter under ``--executor farm`` (and
-  a ``ro`` seat) never reaches ``store`` at all, so EVERY key it hits is one it
-  structurally cannot have published; warning there fires on the normal path and
-  teaches the operator to ignore the very signal it exists for. Those hits still
-  emit the ``restore_hit_drift`` event, tagged ``drift_expected`` with the reason,
-  at debug severity. ``cache_status`` (a doit task) prints all of the above per
-  part/assembly in one command.
-
-Backend: an **Azure Blob container** reached over HTTPS (443). Speaks plain object
-storage, so it works from anywhere -- including networks (e.g. residential ISPs)
-that block SMB/445, with no VPN, private endpoint, or mounted drive. A cache entry
-is one ``<key>.tar.gz`` blob under a 2-hex virtual prefix. *Sidecars*
-(:func:`publish_sidecar`) are small create-only blobs published BESIDE the
-archives under their own registered prefixes (``machinist-review/``: the
-reviewed-PDF index of ``_review_carry``), each blob with the cache epoch after
-its prefix (``machinist-review/epoch-<epoch>/...``); they are never part of an
-archive or a key.
-Configure with:
-
-* ``HARMONIC_CACHE_ACCOUNT``   -- storage account name (e.g. ``stswbuildcache07aba2``)
-* ``HARMONIC_CACHE_CONTAINER`` -- container name (default ``buildcache``)
-
-Auth is keyless by default: ``DefaultAzureCredential`` picks up ``az login`` on a
-dev box and the VM's managed identity on the builder (grant it *Storage Blob Data
-Contributor*); ``az`` gets ``_DEVELOPER_CREDENTIAL_TIMEOUT_S`` to answer, not
-azure-identity's 10 s (#3508). For a keyed path (CI without RBAC), set
-``HARMONIC_CACHE_SAS`` to a container SAS token.
-
-Eviction is server-side and MANAGED -- Azure Blob has a native lifecycle policy
-(unlike Azure Files). With account *last-access-time tracking* enabled, a
-``delete daysAfterLastAccessTimeGreaterThan: 7`` rule gives true LRU for free: a
-restore is a blob *read*, which bumps last-access-time, so an artefact still in
-active use is kept alive even when its inputs never change -- no client-side touch
-and no scheduled cleanup job. See ``scripts/azure/provision_build_cache.ps1``.
+Keys each COM or machinist-review leaf by the repo-relative, YAML-normalised
+digest of ``file_dep`` plus ``_CACHE_EPOCH`` and ``HARMONIC_CACHE_SALT``
+(default ``_DEFAULT_SALT``). Ordinary writes are create-only (losers adopt the
+winner's archive); explicit refreshes replace via ETag CAS. Restores verify
+SHA-256/size metadata, stage before replacing, and reject aliases outside
+``cad/out/``. Role comes from ``HARMONIC_REMOTE_CACHE_MODE``,
+``.harmonic-remote-cache-mode``, or ``_DEFAULT_MODE`` (``rw``); auth uses
+``DefaultAzureCredential`` (#3508) or ``HARMONIC_CACHE_SAS``. Eviction is Azure
+Blob server-side LRU; sidecars (:func:`publish_sidecar`) use epoch-prefixed
+namespaces; events log to ``cache.jsonl`` (#73).
 """
 
 from __future__ import annotations
@@ -139,67 +38,38 @@ from enum import Enum
 from pathlib import Path
 from typing import BinaryIO
 
-# Bump to invalidate EVERY cached entry pipeline-wide (e.g. after a change to the
-# packed OUTPUT set, the pack format, or a build-logic change not captured by any
-# file_dep). Combine with the salt for toolchain-version busting.
-#   2 -- part entries gained the .STL sidecar; assembly entries gained the channel
-#        stretch parts + top-level gallery/BOM. Old epoch-1 blobs are incomplete
-#        for the current pipeline, so they MUST NOT be served (codex review).
-#   3 -- assembly entries renamed the free-DOF sidecar .park.json -> .dof.json
-#        (park machinery removal). Epoch-2 assembly blobs carry the old sidecar
-#        name, so a hit would restore no manifest and verify:kinematics would
-#        fail on missing drive specs. (The recipe-digest shift from the same
-#        change already keys new lookups away from old blobs; the bump makes
-#        the archive-contract change explicit and unconditional -- codex #221.)
-#   4 -- canonical first-writer publication with mandatory loser adoption and
-#        atomically committed archive SHA-256/size metadata. No epoch-3 fallback:
-#        old unconditional writers must never overwrite canonical native bytes.
+# Pipeline-wide cache epoch; bump after pack-format or output-inventory changes.
+#   2: added .STL sidecars and assembly stretch/gallery/BOM outputs.
+#   3: renamed free-DOF sidecar .park.json -> .dof.json (codex #221).
+#   4: create-only canonical publication with loser adoption and SHA-256/size metadata.
 _CACHE_EPOCH = "4"
 
-# Project-wide defaults, committed so a machine opts in by setting only a MODE --
-# never by rediscovering where the cache lives. Each is still overridable by the
-# matching HARMONIC_CACHE_* env var (CI, tests, or a salt bump before it lands).
-#   account/container -- not secret (RBAC-gated, public blob access off)
-#   salt -- the toolchain epoch; bump it in the SAME commit that adapts to a new
-#           SolidWorks version, so the cache busts in lockstep with the code.
+# Committed defaults (overridable via HARMONIC_CACHE_* env vars).
+# Bump _DEFAULT_SALT in the same commit that adapts to a new SolidWorks version.
 _DEFAULT_ACCOUNT = "stswbuildcache07aba2"
 _DEFAULT_CONTAINER = "buildcache"
 _DEFAULT_SALT = "sw2024-sp3"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-# A cache archive may write ONLY build outputs, all of which live under cad/out/.
-# Constraining extraction here blocks both path traversal and a poisoned blob from
-# overwriting tracked SOURCE (e.g. cad/scripts/*.py) that a later doit task runs.
+# Restrict extraction to cad/out/ to block path traversal and source overwrites.
 _CACHE_OUTPUT_ROOT = REPO_ROOT / "cad" / "out"
 
-# A machine's role (off | ro | rw). Read from HARMONIC_REMOTE_CACHE_MODE, else this
-# gitignored one-line file at the repo root, else _DEFAULT_MODE. Default is rw:
-# both dev seats build and PUBLISH, so each other's artefacts -- including private
-# / experimental ones (content-addressed, so a unique input set => a unique key
-# that never collides with the canonical cache) -- are pulled instead of rebuilt.
-# Set the file/env to `ro` (pull only) or `off` (disabled) to downgrade a seat.
+# Cache role (off | ro | rw): HARMONIC_REMOTE_CACHE_MODE > _MODE_FILE > _DEFAULT_MODE.
 _MODE_FILE = REPO_ROOT / ".harmonic-remote-cache-mode"
 _DEFAULT_MODE = "rw"
 
-# Observability sinks (issue #73), all under the gitignored cad/out/reports/.
-#   cache.jsonl       -- append-only event log (one JSON object per restore/store)
-#   cache-keys/<l>.key -- the last key THIS seat PUBLISHED for label <l>, so a HIT
-#                         under a different key is flagged as store-skip-on-hit drift
+# Observability sinks under gitignored cad/out/reports/ (issue #73):
+# cache.jsonl (event log) and cache-keys/<label>.key (last published key).
 _REPORTS = REPO_ROOT / "cad" / "out" / "reports"
 _EVENTS_LOG = _REPORTS / "cache.jsonl"
 _KEYDIR = _REPORTS / "cache-keys"
 
-# Per-process provenance carried from cache_key() into restore()/store(). A task
-# computes its key immediately before those calls, so this stays bounded to the
-# current doit process and avoids threading a second return value through dodo.
+# Per-process provenance carried from cache_key() into restore()/store().
 _KEY_INPUTS: dict[tuple[str, str], list[tuple[str, str]]] = {}
 _KEY_CONTEXT: dict[tuple[str, str], tuple[str, str]] = {}
-# Canonical snapshots are private/read-only and shared by telemetry + cache.jsonl.
 _KEY_MANIFESTS: dict[tuple[str, str], tuple[dict, str, dict]] = {}
-# Intentional refresh snapshots are captured at the FIRST probe, before work or
-# seat wait, and never recaptured by an under-seat probe or upload. Alias entries
-# use their root label with their own key. None means the entry was absent.
+# Refresh ETag snapshots captured on first probe (None means entry was absent).
 _REFRESH_ETAGS: dict[tuple[str, str], str | None] = {}
 
 # Azure customDimensions values allow 8192 characters. ASCII JSON fragments keep
@@ -279,12 +149,10 @@ def _warn(msg: str) -> None:
 
 
 def _event(name: str, label: str, key: str, **extra) -> None:
-    """Keep outcome fields stable; emit bounded recipe fragments as DEBUG logs.
+    """Emit a cache outcome event and chunked recipe manifest at DEBUG level.
 
-    No telemetry failure (including an unavailable module or a replaced sink)
-    may turn a successful restore/store into a cache error. A manifest is emitted
-    for misses AND successful hits/stores, so disposable seats need no sidecar
-    to find a previous successful baseline. No dependency gets its own span."""
+    Telemetry failures are swallowed so they cannot affect cache decisions.
+    """
     try:
         import _telemetry
 
@@ -303,7 +171,7 @@ def _event(name: str, label: str, key: str, **extra) -> None:
                 outcome=name, **metadata, chunk_index=index,
                 chunk=payload[index * _MANIFEST_CHUNK_SIZE:(index + 1) * _MANIFEST_CHUNK_SIZE],
             )
-    except Exception:  # noqa: BLE001 -- observability must never change cache decisions
+    except Exception:  # noqa: BLE001 - observability must never change cache decisions
         pass
 
 
@@ -328,35 +196,24 @@ def _container() -> str:
 # Key derivation
 # --------------------------------------------------------------------------- #
 def _rel(path: Path) -> str:
-    """Repo-relative posix path -- the machine-independent identity of an input."""
+    """Repo-relative posix path (the machine-independent identity of an input)."""
     try:
         return path.resolve().relative_to(REPO_ROOT).as_posix()
     except ValueError:
         # Outside the repo (shouldn't happen for tracked inputs): fall back to the
-        # basename so the key stays stable-ish rather than embedding an abs path.
+        # basename so the key stays stable-ish instead of embedding an abs path.
         return path.name
 
 
 def key_inputs(
     file_deps: list[str], digest_one, *, salt: str | None = None
 ) -> tuple[str, list[tuple[str, str]]]:
-    """``(key, [(relpath, digest), ...])`` -- the cache key AND the per-file
-    provenance that produced it, sorted by repo-relative path.
+    """Return ``(key, [(relpath, digest), ...])`` sorted by repo-relative path.
 
-    ``digest_one(path) -> hex`` is dodo's per-file content digest
-    (``ContentChecker._digest``: raw md5 for binaries, PARSED-yaml md5 for configs,
-    the syntax tree for recipe code),
-    passed in so the cache and the doit staleness check fold each file identically
-    -- a comment-only YAML edit must not change the key, exactly as it must not
-    invalidate the file_dep. Each file is tagged by its REPO-RELATIVE path (not
-    absolute, unlike ``_digest_files``) so the key is identical across machines and
-    worktrees. The input list is what ``HARMONIC_CACHE_DEBUG`` / ``cache_status``
-    print so a key shift is a readable per-file diff (issue #73).
-
-    Resolve each dependency's tag once per invocation and reuse it for sorting
-    and provenance; equal tags retain input order, including duplicates. Tags
-    are fresh on the next invocation. This is not an atomic filesystem snapshot:
-    a symlink can still change between tagging and digesting its original path."""
+    ``digest_one`` is dodo's per-file digest (raw md5 for binaries, parsed YAML
+    for configs, AST for recipe code) so cache keys match doit staleness checks.
+    Paths are tagged repo-relatively for cross-machine identity (issue #73).
+    """
     h = hashlib.sha256()
     h.update(f"epoch={_CACHE_EPOCH}\0salt={_salt() if salt is None else salt}\0".encode())
     pairs: list[tuple[str, str]] = []
@@ -376,7 +233,7 @@ def cache_key(file_deps: list[str], digest_one, label: str | None = None) -> str
     """Content hash of a task's ``file_dep`` set -> the cache key (see ``key_inputs``).
 
     With ``HARMONIC_CACHE_DEBUG`` set, logs each ``(digest, relpath)`` feeding the
-    key and the resulting key, tagged by ``label`` -- so a debugger can see exactly
+    key and the resulting key, tagged by ``label``, so a debugger can see exactly
     which dep digest moved when a key shifts (issue #73)."""
     salt = _salt()
     key, pairs = key_inputs(file_deps, digest_one, salt=salt)
@@ -400,14 +257,9 @@ def key_input_paths(label: str, key: str) -> list[str] | None:
     return None if pairs is None else [path for path, _ in pairs]
 
 
-# --------------------------------------------------------------------------- #
-# Pack / unpack -- one gzip tar of a task's outputs, paths stored repo-relative
-# --------------------------------------------------------------------------- #
-# gzip level 6 (zlib's default), not tarfile's 9: the export and package entries
-# (329 MB / 660 MB) spend most of their pack in deflate, and on the real 701 MB
-# export payload level 9 took 25.1 s for 329.1 MB against 12.3 s for 348.1 MB at
-# level 6. SLDPRT/PNG members are already compressed, so their size barely moves.
-# Only the stored bytes change: keys hash inputs, and restore reads any level.
+# Pack/unpack: gzip tar of task outputs stored repo-relative.
+# Level 6 (zlib default) instead of 9: on the 701 MB export payload, level 9
+# took 25.1 s (329.1 MB) vs. 12.3 s (348.1 MB) at level 6.
 _PACK_LEVEL = 6
 
 
@@ -476,8 +328,7 @@ def _safe_member(member: tarfile.TarInfo) -> Path:
 
 
 def _unpack(blob: BinaryIO, outputs: list[Path]) -> None:
-    # Validate EVERY deletion target before touching any of them. Collapsing
-    # overlaps preserves directory ownership without deleting shared parents.
+    # Validate all deletion targets before removing anything; collapse nested paths.
     owned = sorted({_restore_path(Path(output)) for output in outputs})
     roots = [
         path for path in owned
@@ -491,17 +342,14 @@ def _unpack(blob: BinaryIO, outputs: list[Path]) -> None:
         for member in members:
             _safe_member(member)
 
-        # Parse/extract the complete payload BEFORE deleting local outputs. A bad
-        # member or truncated archive must leave the producer's tree untouched.
-        # Same-volume staging lets installation move bytes, not copy them again.
+        # Stage the full archive on the same volume before deleting local outputs.
         _CACHE_OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(
             prefix=".cache-restore-", dir=_CACHE_OUTPUT_ROOT
         ) as temporary:
             staged = Path(temporary)
             tar.extractall(staged, members=members, filter="data")
-            # tar.add recorded the BUILDER's mtimes. Refresh them so downstream
-            # export/release freshness guards see the newly restored geometry.
+            # Refresh mtimes from the builder's timestamps for downstream freshness checks.
             now = time.time()
             for member in members:
                 if member.isreg():
@@ -541,24 +389,12 @@ def _unpack(blob: BinaryIO, outputs: list[Path]) -> None:
                     os.replace(source, dest)
 
 
-# --------------------------------------------------------------------------- #
-# Backend -- Azure Blob container over HTTPS (443)
-# --------------------------------------------------------------------------- #
-# Parallel block transfers for the entries above the single-shot size: the
-# export and package entries. The SDK default moves their 4 MiB blocks one at a
-# time; downloading the 329 MB export entry took 244.3 s serially and 45.8 s at
-# 8. Smaller entries still go in one request.
+# Azure Blob backend over HTTPS (443).
+# Parallel 4 MiB block transfers cut the 329 MB export download from 244.3 s to 45.8 s.
 _TRANSFER_CONCURRENCY = 8
-# One Put Blob up to this size (the SDK's own single-shot default); above it,
-# an archive or a sidecar is staged as _BLOCK_SIZE blocks under writer-unique
-# IDs (``_BlobBackend._put_blocks``).
 _SINGLE_PUT_MAX = 64 * 1024 * 1024
 _BLOCK_SIZE = 4 * 1024 * 1024
-# Sidecar blobs (publish_sidecar): the registered name prefixes -- never the
-# archives' 2-hex shards -- and a size bound that only stops a runaway upload
-# (a reviewed sheet's PDF is a few MB). The blob of a sidecar carries the
-# cache epoch after its prefix (_sidecar_blob). ``machinist-review/`` is the
-# reviewed-PDF index of _review_carry.
+# Registered sidecar prefixes (never 2-hex archive shards) and max size guard.
 _SIDECAR_PREFIXES = ("machinist-review/",)
 _SIDECAR_MAX = 512 * 1024 * 1024
 
@@ -774,7 +610,7 @@ def _local_archive(root: Path, digest: str, size: int) -> tuple[BinaryIO | None,
 
 
 def _evict_archives(root: Path, *, reserve: int = 0, reason: str = "admission") -> bool:
-    """Under the host lock, make room using only unleased NEW regular objects."""
+    """Under the host lock, evict unleased regular objects to free ``reserve`` bytes."""
     objects = _unalias(root / "objects")
     with _phase("cache.local_eviction", reserve_bytes=reserve, reason=reason) as eviction:
         entries = []
@@ -905,8 +741,7 @@ class _BlobBackend:
                 probe.set_attribute("network_bytes", 0)
                 probe.set_attribute("network_bytes_known", True)
                 return None
-            # Identity and prefix belong to the SAME response. The SDK pins its
-            # ETag for every remaining range; no recipe map or second HEAD/GET.
+            # Identity and prefix come from the same response; the SDK pins its ETag.
             properties = download.properties
             metadata = properties.metadata
             size = properties.size
@@ -997,7 +832,7 @@ class _BlobBackend:
                 raise
 
     def exists(self, key: str) -> bool:
-        # Presence check without downloading the blob -- the cache_status diagnostic
+        # Presence check without downloading the blob: the cache_status diagnostic
         # probes every key, so a HEAD (exists) instead of a GET (download) keeps it cheap.
         return self._cc.get_blob_client(self._name(key)).exists()
 
@@ -1124,9 +959,11 @@ class _BlobBackend:
         return data
 
     def list_sidecars(self, prefix: str) -> list[tuple[str, float]]:
-        """``(name, last-modified epoch seconds)`` of EVERY blob under
-        ``prefix``: all pages. Azure lists in name order, so any cut taken
-        here would keep the lowest names, not the newest."""
+        """Return ``(name, last-modified epoch seconds)`` for all blobs under ``prefix``.
+
+        Fetches every page because Azure lists in lexicographical name order,
+        not newest-first.
+        """
         return [
             (blob.name, blob.last_modified.timestamp())
             for blob in self._cc.list_blobs(name_starts_with=prefix)
@@ -1232,8 +1069,8 @@ def writable() -> bool:
 
 
 def _farm_executor() -> bool:
-    """Are this run's cache-missing leaves dispatched to the build farm (rather
-    than executed on this box)? Answered by ``_farm.enabled()`` -- the one
+    """Are this run's cache-missing leaves dispatched to the build farm instead
+    of executed on this box? Answered by ``_farm.enabled()``, the one
     definition of what ``--executor farm`` means, never a second copy of the env
     check. Imported inside the call, like ``_telemetry``, so this module keeps no
     import-time dependency on the farm stack."""
@@ -1243,21 +1080,11 @@ def _farm_executor() -> bool:
 
 
 def _cannot_publish_reason() -> str | None:
-    """Why this process structurally CANNOT publish the artefacts it consumes --
-    or ``None`` when it can, and a HIT under an unpublished key is real drift.
+    """Return why this process cannot publish (``executor=farm`` or ``cache_mode=ro``), or ``None``.
 
-    The store-skip-on-hit warning only carries information for a seat that builds
-    its own leaves AND publishes them: there, a HIT under a key its sidecar never
-    recorded means the seat is trusting an artefact it should have produced itself
-    (the v0.9.0 bug). Two roles can never have published the key they hit:
-
-    * ``executor=farm`` -- the submitter hands every cache-missing leaf to a
-      worker, which builds and publishes the key; ``dodo._farm_build`` returns
-      before the ``cache.store`` phase, so this process never stores anything and
-      EVERY hit is under a worker-published key.
-    * ``cache_mode=ro`` -- a pull-only seat declines to publish by configuration.
-
-    For those the condition is the normal path, so it is logged, not warned."""
+    When this returns a reason, hitting an unpublished key is expected and
+    logged at debug instead of warned as store-skip-on-hit drift (the v0.9.0 bug).
+    """
     if _farm_executor():
         return "executor=farm"
     if not writable():
@@ -1276,19 +1103,10 @@ def config_summary() -> dict:
     }
 
 
-# --------------------------------------------------------------------------- #
-# Provenance sinks -- event log + per-label "last published key" sidecar.
-# Every helper here is BEST-EFFORT: a logging failure must never break a build,
-# so each swallows OSError and returns a benign default.
-# --------------------------------------------------------------------------- #
+# Best-effort provenance sinks (event log + last-published-key sidecar).
+# OSError is swallowed so logging failures never break a build.
 def _record(event: str, label: str, key: str, **extra) -> None:
-    """Append one cache event to cache.jsonl with the same recipe as telemetry.
-    Miss/drift additionally retain the seat's previous published provenance
-    (issue #255); successful hits/stores provide portable historical baselines.
-
-    ``extra`` fields are written verbatim alongside the base record: cache.jsonl is
-    the post-hoc record, so an outcome whose CONSOLE severity was demoted still
-    lands here in full, carrying why it was demoted."""
+    """Append one cache event (plus previous provenance on miss/drift, #255) to cache.jsonl."""
     try:
         _REPORTS.mkdir(parents=True, exist_ok=True)
         provenance, _, metadata = _recipe_manifest(label, key)
@@ -1314,9 +1132,10 @@ def _key_sidecar(label: str) -> Path:
 
 
 def last_stored_key(label: str) -> str | None:
-    """The last key THIS seat actually PUBLISHED for ``label`` (None if never).
-    Updated only by a successful ``store`` -- a HIT does NOT update it, so a HIT
-    under a different key reveals the store-skip-on-hit drift."""
+    """Last key this seat published for ``label``, or ``None``.
+
+    Updated only by ``store`` (not on a hit) so store-skip-on-hit drift is detectable.
+    """
     saved = _stored_provenance(label)
     return saved["key"] if saved else None
 
@@ -1367,7 +1186,7 @@ def _save_stored_key(label: str, key: str) -> None:
 class _Unset:
     """Singleton sentinel marking '_BACKEND not yet initialised'.
 
-    A dedicated class (rather than plain ``object()``) lets pyright understand
+    A dedicated class (instead of plain ``object()``) lets pyright understand
     the three-state union without a blanket ``# type: ignore`` on every access.
     """
 
@@ -1385,16 +1204,11 @@ class _NoSpan:
 
 @contextlib.contextmanager
 def _phase(name: str, **attributes):
-    """A ``build-infra`` span for one phase of a cache transfer. A farm leaf's own
-    ``cache.probe`` (the first in its process) reads 0.90 s p50 for a part against
-    0.15 s for a drawing, whose part dependencies were probed first (14 d, n=3194 /
-    3221) -- with nothing inside it, so the SDK import, the token fetch, the
-    transfer and the unpack each get their own span to say which one that is.
+    """Wrap one cache phase in a ``build-infra`` span if ``_telemetry`` is already loaded.
 
-    Spans only where the telemetry spine is ALREADY loaded (every doit process).
-    The pool's job runner imports this module bare to confirm a publish
-    (``probe``); importing ``_telemetry`` there would configure a whole OTel
-    pipeline in that helper just to time one HEAD."""
+    Skips importing ``_telemetry`` when absent so bare pool probes do not
+    initialize an OTel pipeline just to issue a HEAD request.
+    """
     telemetry = sys.modules.get("_telemetry")
     if telemetry is None:
         yield _NoSpan()
@@ -1578,11 +1392,11 @@ class _ObservedCredentialLink:
 class _SharedTokenCredential:
     """Singleflight token acquisition by interface, scopes and complete options.
 
-    Azure blob clients already share a bearer policy; this proxy additionally
+    Azure blob clients already share a bearer policy; this proxy also
     coordinates concurrent acquisitions and preserves complete token identity.
     Refresh five minutes before expiry, or at ``refresh_on`` if earlier. Only
     typed transient causes of credential unavailability get up to three attempts
-    with 1 s / 2 s backoff; managed identity additionally requires prior success.
+    with 1 s / 2 s backoff; managed identity also requires prior success.
     Authentication failures and unconfigured sources fail fast. Exhaustion
     suppresses retries for 30 s, never fresh acquisition. Concurrent waiters share
     their singleflight Future's exception; subsequent acquisitions never replay it.
@@ -1790,8 +1604,8 @@ def _backend() -> _BlobBackend | None:
     None when unconfigured / SDK absent, so the caller treats it as a miss. The
     first call's SDK import and client construction are ``cache.connect``.
 
-    A :func:`prewarm` still in flight is waited for -- through its warming
-    request, so this call reuses the connection it opened -- for at most
+    A :func:`prewarm` still in flight is waited for (through its warming
+    request, so this call reuses the connection it opened) for at most
     :data:`_PREWARM_WAIT_S`; past that the caller proceeds on its own."""
     global _BACKEND
     warming = _PREWARMED
@@ -1838,7 +1652,7 @@ def _warm() -> None:
             with _BACKEND_LOCK:
                 if not isinstance(_BACKEND, _Unset):
                     return
-            import azure.storage.blob  # noqa: F401 -- absent SDK: stay unset
+            import azure.storage.blob  # noqa: F401 - absent SDK: stay unset
 
             with _phase("cache.connect"):
                 backend = _make_backend(attempts=1)
@@ -1879,19 +1693,13 @@ def _join_prewarm(thread: threading.Thread) -> None:
 
 
 def prewarm() -> threading.Thread | None:
-    """Open the cache connection on a daemon thread while the caller does other work.
+    """Warm the Azure Blob client and TLS connection on a daemon thread during graph load.
 
-    A farm leaf's first ``cache.probe`` measured 0.91 / 0.91 / 0.88 s on three
-    part leaves (2026-09-28, 6a67cdf43): ``cache.connect`` (azure SDK import +
-    client) 0.53 s and a cold ``cache.download`` 0.31-0.34 s -- of which the token
-    was 0.03-0.04 s and the rest the first TLS connection; the same GET on the
-    warm connection (``cache.reprobe``) took 0.07 s. None of that depends on the
-    task, and the leaf spends ~2.7 s loading its graph first.
-
-    Only a farm leaf execution in ``rw`` mode -- the one process certain to probe
-    next -- starts it (:func:`_farm_leaf_execution`); every other graph load
-    (``doit list``, ``check:*``, a submitter, a test) stays off Azure. Best-effort
-    end to end: a thread that cannot start is simply no prewarm."""
+    Runs only on ``rw`` farm leaf executions (:func:`_farm_leaf_execution`),
+    hiding the ~0.9 s cold SDK import and TLS handshake inside the ~2.7 s graph
+    load (measured 2026-09-28, 6a67cdf43). Best-effort; returns ``None`` if not
+    applicable or if thread startup fails.
+    """
     global _PREWARMED
     if not (writable() and _farm_leaf_execution()):
         return None
@@ -1907,9 +1715,11 @@ def prewarm() -> threading.Thread | None:
 
 
 def probe(key: str) -> bool | None:
-    """Is ``key`` present in the backend, WITHOUT downloading it? True/False when the
-    cache is reachable, None when disabled / unconfigured / unreachable. For the
-    cache_status diagnostic -- never raises, never mutates anything."""
+    """Check whether ``key`` exists in the backend without downloading it.
+
+    Returns ``True``/``False`` when reachable, or ``None`` if disabled or
+    unreachable (for ``cache_status``). Never raises.
+    """
     if not enabled():
         return None
     try:
@@ -1923,17 +1733,13 @@ def probe(key: str) -> bool | None:
 
 
 class RestoreLocked(RuntimeError):
-    """A cached build for ``key`` EXISTS but could not be written over the seat's
-    outputs: a share lock (Windows ``PermissionError``) -- SolidWorks still holds
-    the document from an earlier session (a crashed/killed build, or a human with
-    the artefact open in the UI).
+    """Raised when a cached archive exists for ``key`` but unpack hit a Windows share lock.
 
-    Deliberately NOT swallowed like other restore errors: "building locally" here
-    would succeed (SolidWorks can save over its own resident document) and mint a
-    fresh ``.execution`` token no other seat can reproduce -- forking every
-    dependent's cache key off the fleet's (2026-09-17, farm worker 4:
-    ``measuring_stick`` behind the open top-assembly drawing). The caller must
-    release the seat's documents and retry, or fail loud."""
+    Not swallowed like other restore errors: falling back to a local rebuild
+    would mint a new ``.execution`` token and fork downstream cache keys
+    (observed 2026-09-17 on farm worker 4 with ``measuring_stick``). Callers
+    must release the resident SolidWorks document and retry, or fail.
+    """
 
     def __init__(self, label: str, key: str, cause: OSError) -> None:
         self.label = label
@@ -1947,14 +1753,11 @@ class RestoreLocked(RuntimeError):
 
 
 def _note_hit_provenance(label: str, key: str) -> None:
-    """Record a HIT and, when it lands on a key this seat never published, decide
-    how loudly to say so (see :func:`_cannot_publish_reason`).
+    """Record a cache hit and warn on unexpected store-skip-on-hit drift.
 
-    Best-effort like every other provenance sink, and deliberately its OWN guard:
-    this runs after the outputs are already on disk, so an exception escaping into
-    ``restore``'s handler would demote a served HIT to "building locally" -- which
-    mints a fresh ``.execution`` token and forks every dependent's cache key off
-    the fleet's. Bookkeeping must never cost a restore."""
+    Guarded independently so bookkeeping errors never turn an already-unpacked
+    hit into a local rebuild.
+    """
     try:
         prev = last_stored_key(label)
         if not prev or prev == key:
@@ -1974,25 +1777,19 @@ def _note_hit_provenance(label: str, key: str) -> None:
             tags["drift_reason"] = expected
         _event("cache.hit_drift", label, key, prev_key=prev[:12], **tags)
         _record("restore_hit_drift", label, key, **tags)
-    except Exception as exc:  # noqa: BLE001 -- a HIT already succeeded; keep it
+    except Exception as exc:  # noqa: BLE001 - a HIT already succeeded; keep it
         _debug_log(f"{label}: drift check skipped ({exc!r})")
 
 
 def restore(key: str, outputs: list[Path], label: str) -> bool:
-    """Try to download+unpack a cached build for ``key``. Return True on a HIT (the
-    outputs are now on disk and the COM build can be skipped), False on a miss or
-    any error (caller falls through to the real build). Raises
-    :class:`RestoreLocked` -- the ONE non-swallowed failure -- when the HIT's
-    extraction is refused by a share lock on an output (see the class).
+    """Download and unpack the cached archive for ``key``.
 
-    On a HIT under a key this seat never PUBLISHED (its sidecar holds a different
-    one), WARN -- the seat is serving an artefact it should have stored itself: the
-    store-skip-on-hit drift from issue #73. A process that structurally cannot
-    publish (a ``--executor farm`` submitter, a ``ro`` seat; see
-    :func:`_cannot_publish_reason`) hits foreign keys as its NORMAL path, so there
-    the same condition is logged at debug instead of warned. Only the console
-    severity moves: every outcome, demoted drift included (tagged
-    ``drift_expected`` plus the reason), is appended to cache.jsonl."""
+    Returns ``True`` on hit, ``False`` on miss or soft error, and raises
+    :class:`RestoreLocked` if an output file is share-locked. Warns on
+    store-skip-on-hit drift (#73) for publishing seats; logs expected foreign
+    hits (farm submitters and ``ro`` seats) at debug while still recording them
+    in ``cache.jsonl``.
+    """
     if not enabled():
         return False
     blob = None
@@ -2029,7 +1826,7 @@ def restore(key: str, outputs: list[Path], label: str) -> bool:
         return True
     except RestoreLocked:
         raise
-    except Exception as exc:  # noqa: BLE001 -- cache must never break a build
+    except Exception as exc:  # noqa: BLE001 - cache must never break a build
         _warn(f"restore error for {label}: {exc!r} -- building locally")
         _event("cache.restore_error", label, key)
         _record("restore_error", label, key)
@@ -2040,7 +1837,7 @@ def restore(key: str, outputs: list[Path], label: str) -> bool:
 
 
 def store(key: str, outputs: list[Path], label: str) -> str:
-    """Publish canonical outputs, or CAS a previously snapshotted key."""
+    """Publish canonical outputs, or CAS a snapshotted refresh key."""
     replace_etag = None
     if forced_refresh(label) is not None:
         if (label, key) not in _REFRESH_ETAGS:
@@ -2052,18 +1849,13 @@ def store(key: str, outputs: list[Path], label: str) -> str:
 def _store(
     key: str, outputs: list[Path], label: str, *, replace_etag: str | None = None
 ) -> str:
-    """Pack+upload the just-built outputs under ``key``. No-op unless mode=rw.
-    Absent-entry push failures remain soft; a present canonical entry returns
-    ``lost`` for mandatory caller adoption. Records the event in cache.jsonl and
-    stamps the per-label "last published key" sidecar so a later
-    HIT under a shifted key can be flagged as drift.
+    """Pack and upload ``outputs`` under ``key`` when mode is ``rw``.
 
-    RETURNS the outcome (``stored``/``lost``/``skip``/``empty``/``error``/``off``).
-    A lost publication REQUIRES the action to adopt the entire canonical archive;
-    the caller's ``cache.store`` phase span carries the outcome so a publication,
-    a deliberate read-only skip and a failed upload remain distinguishable."""
+    Returns ``stored``, ``lost`` (canonical entry already exists; caller must
+    adopt the winner's archive), ``skip``, ``empty``, ``error``, or ``off``.
+    """
     if not writable():
-        if enabled():  # ro: pulled but deliberately won't publish -- note the skip
+        if enabled():  # ro mode: pull-only, skip upload
             _record("store_skip", label, key)
             return "skip"
         return "off"
@@ -2110,11 +1902,7 @@ def _store(
             blob.close()
 
 
-# --------------------------------------------------------------------------- #
-# Sidecars -- small create-only blobs BESIDE the archives (module docstring).
-# Never an archive member, never a key input, never fatal: every function
-# below returns a benign outcome instead of raising.
-# --------------------------------------------------------------------------- #
+# Sidecars: small create-only blobs stored beside archives (never fatal).
 def _sidecar_name(name: str, *, prefix: bool = False) -> str:
     parts = name.split("/")
     if prefix and len(parts) > 1 and parts[-1] == "":
@@ -2144,9 +1932,10 @@ def _sidecar_of(blob: str) -> str:
 
 
 def publish_sidecar(name: str, data: bytes) -> str:
-    """Create-only upload of ``data`` as sidecar ``name``. Published only in
-    ``rw``, like an archive. RETURNS ``stored``, ``exists`` (another writer was
-    first: its bytes stand), ``skip`` (``ro``), ``off`` or ``error``."""
+    """Create-only upload of ``data`` as sidecar ``name`` (``rw`` mode only).
+
+    Returns ``stored``, ``exists`` (winner stands), ``skip``, ``off``, or ``error``.
+    """
     if not writable():
         return "skip" if enabled() else "off"
     try:
@@ -2164,7 +1953,7 @@ def publish_sidecar(name: str, data: bytes) -> str:
                     raise
                 return "exists"
         return "stored"
-    except Exception as exc:  # noqa: BLE001 -- a sidecar never costs a build
+    except Exception as exc:  # noqa: BLE001 - a sidecar never costs a build
         _warn(f"sidecar {name} not published: {exc!r}")
         return "error"
 
@@ -2183,7 +1972,7 @@ def fetch_sidecar(name: str) -> bytes | None:
             data = backend.get_sidecar(blob)
             span.set_attribute("bytes", 0 if data is None else len(data))
             return data
-    except Exception as exc:  # noqa: BLE001 -- a sidecar never costs a build
+    except Exception as exc:  # noqa: BLE001 - a sidecar never costs a build
         _warn(f"sidecar {name} not fetched: {exc!r}")
         return None
 
@@ -2201,7 +1990,7 @@ def list_sidecars(prefix: str) -> list[tuple[str, float]]:
         with _phase("cache.sidecar.list", prefix=prefix) as span:
             found = backend.list_sidecars(_sidecar_blob(prefix, prefix=True))
             span.set_attribute("count", len(found))
-    except Exception as exc:  # noqa: BLE001 -- a sidecar never costs a build
+    except Exception as exc:  # noqa: BLE001 - a sidecar never costs a build
         _warn(f"sidecars under {prefix} not listed: {exc!r}")
         return []
     return sorted(

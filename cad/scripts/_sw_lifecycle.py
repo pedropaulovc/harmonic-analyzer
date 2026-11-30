@@ -1,37 +1,13 @@
-"""Ensure SolidWorks is up and connector-ready before a COM session.
+"""Ensure SolidWorks is running and connector-ready before a COM session.
 
-Thin pipeline-facing wrapper over ``solidworks_mcp.adapters.sw_recovery`` (the
-Makers/3DEXPERIENCE start/stop/recover library) that applies this repo's policy
-and threads every action through the OpenTelemetry spine (``_telemetry``) instead
-of the library's own loguru logs:
+Wraps ``solidworks_mcp.adapters.sw_recovery`` with repo policy and
+``build-infra`` telemetry spans. Driven from ``dodo.py`` (not COM subprocesses):
+``ensure_ready()`` runs once per worker before the first COM task;
+``force_recover()`` unconditionally stops/restarts SolidWorks between retries
+after watchdog exits (86/87/88) or disconnects.
 
-    Before a COM subprocess connects, make sure SolidWorks is running and the
-    3DEXPERIENCE connector has loaded. Start it when down; recover it when stuck
-    on the "Failed to load Microsoft .NET Framework." splash wedge (which never
-    becomes COM-attachable, so a build would otherwise just block on
-    ``sw.connect``) or otherwise disconnected.
-
-Driven from ``dodo.py``, NOT per COM subprocess:
-
-- ``ensure_ready()`` runs **once per doit worker**, before the first COM task's
-  build (inside ``_exec_com``), so SolidWorks is up before any COM work — SW-free
-  invocations (``doit list`` / ``check:math``) never reach it, so they never start
-  SolidWorks. A no-op fast path when already ``CONNECTED``.
-- ``force_recover()`` is the **reactive retry** path: when a COM subprocess fails
-  in a SolidWorks way (watchdog crash/op-timeout exit 86/87, or SW no longer
-  connected), ``dodo._exec_com`` retries up to 3× with 1/2/4-min backoff, calling
-  ``force_recover`` between attempts. Unlike ``ensure_ready`` it does NOT trust
-  ``detect_state`` — a crashed SW is a zombie process that still reads
-  ``CONNECTED`` — so it always stop→start and first clears the crash handler.
-
-Opt out with ``HARMONIC_SW_AUTOSTART=0`` (hand-manage SolidWorks); tune the
-post-launch connect wait with ``HARMONIC_SW_CONNECT_TIMEOUT`` (seconds).
-
-Telemetry: every operation is a ``build-infra`` span (like the COM seat queue and
-the artefact cache), so a trace answers "did this build have to start or recover
-SolidWorks, and how long did it wait?" in one filter. ``sw.ensure_ready`` carries
-``initial_state`` / ``action`` / ``final_state``; ``sw.start`` / ``sw.stop`` /
-``sw.wait_connected`` time the sub-steps.
+Set ``HARMONIC_SW_AUTOSTART=0`` to opt out, or ``HARMONIC_SW_CONNECT_TIMEOUT``
+(seconds) to tune the connect wait.
 """
 
 from __future__ import annotations
@@ -42,28 +18,14 @@ import _telemetry
 
 _DISABLE_ENV = "HARMONIC_SW_AUTOSTART"
 _CONNECT_TIMEOUT_ENV = "HARMONIC_SW_CONNECT_TIMEOUT"
-# A COLD 3DEXPERIENCE start is far slower than a warm attach: the connector
-# authenticates against the cloud tenant before SolidWorks is COM-attachable.
-# 300 s was calibrated on a warm relaunch and is simply too short for a cold one.
-# Measured across two crash recoveries mid-fleet-pass (2026-07-28), identically:
-#
-#   1st force_recover  307 / 309 s -> final_state=starting   (budget ran out)
-#   2nd force_recover  110 / 114 s -> connected
-#
-# So the seat needs ~420 s to become attachable. Each first attempt then released
-# a retry that died on the adapter's own 60 s attach window ("running but did not
-# become COM-attachable") -- a slot burned on a SolidWorks that could not answer.
-# 900 s matches the COM watchdog's op timeout and clears the measured 420 s with
-# ~2x headroom.
+# Cold 3DEXPERIENCE starts measured ~420 s to become COM-attachable (2026-07-28:
+# 307/309 s + 110/114 s across two crash recoveries). 900 s matches the watchdog
+# op timeout and gives ~2x headroom.
 _DEFAULT_CONNECT_TIMEOUT = 900.0
-# Post-recovery grace window, as a fraction of the connect budget -- see
-# wait_until_ready. A third of 900 s is 300 s, comfortably more than the ~110 s
-# the second force_recover needed in both measured incidents.
+# Post-recovery grace window (1/3 of connect budget = 300 s; see wait_until_ready).
 _READY_GRACE_FRACTION = 1.0 / 3.0
-# The one state value that means "ready to build". Callers compare the state
-# force_recover RETURNS against this rather than re-probing via is_connected():
-# force_recover returns "error" exactly when detect_state() raised, so a second
-# probe would re-raise that failure into the caller and abort the retry path.
+# Callers compare force_recover's return value against CONNECTED_STATE instead
+# of re-probing is_connected(), which would re-raise detect_state() failures.
 CONNECTED_STATE = "connected"
 _INFRA = _telemetry.BUILD_INFRA_SERVICE
 
@@ -85,7 +47,7 @@ def ensure_ready() -> str:
     Returns the final :class:`SolidWorksState` value (a string). Best-effort: any
     failure is logged and swallowed so the caller still proceeds to
     ``adapter.connect()`` (which has its own attach/launch path and the watchdog
-    behind it) rather than turning autostart into a new hard failure mode.
+    behind it) instead of turning autostart into a new hard failure mode.
     """
     from solidworks_mcp.adapters import sw_recovery
     from solidworks_mcp.adapters.sw_recovery import SolidWorksState
@@ -142,13 +104,10 @@ def is_connected() -> bool:
 
 
 def force_recover() -> str:
-    """Unconditional kill → relaunch → wait-connected for the COM-failure retry path.
+    """Unconditionally kill ``sldexitapp.exe``, stop SolidWorks, relaunch, and wait for connect.
 
-    Unlike :func:`ensure_ready`, does NOT trust ``detect_state()`` — a crashed
-    SolidWorks is a zombie process that still reads ``CONNECTED`` — so it always
-    stop→start, and first clears the crash-report handler (``sldexitapp.exe``) so a
-    crashed session's modal can't block the relaunch. Best-effort; returns the final
-    state value.
+    Does not trust ``detect_state()`` because a crashed SolidWorks zombie can
+    still read ``CONNECTED``. Best-effort; returns the final state string.
     """
     from solidworks_mcp.adapters import sw_recovery
 
@@ -169,20 +128,10 @@ def force_recover() -> str:
 
 
 def wait_until_ready() -> str:
-    """Give a still-starting SolidWorks a SHORT grace window, then give up.
+    """Wait a short grace window (``_READY_GRACE_FRACTION`` of connect budget) after ``force_recover``.
 
-    For the retry path after :func:`force_recover` reports anything other than
-    connected. Deliberately a fraction of the connect budget, not another full
-    one: ``force_recover`` has already waited that budget out, and the measured
-    cold start needs ~420 s total, which the 900 s budget covers on its own. This
-    is the safety net for a start slower than anything measured -- so a genuinely
-    DEAD seat costs one extra grace window per retry, not a second full budget.
-    Doubling up would turn a dead seat into ~30 min per retry and ~90 min before
-    the build finally fails, which is worse than the wasted retry it prevents.
-
-    Best-effort like the rest of this module -- returns the final state rather
-    than raising, because a recovery helper that can itself fail the build
-    defeats its own purpose. The caller retries either way.
+    Caps extra wait on a dead seat to one grace window per retry instead of a
+    second full 900 s budget. Best-effort; returns the final state string.
     """
     from solidworks_mcp.adapters import sw_recovery
 
@@ -193,9 +142,7 @@ def wait_until_ready() -> str:
             _wait(sw_recovery, grace)
         except Exception as exc:  # noqa: BLE001 - recovery must never fail the build
             _telemetry.warn(f"[sw] wait_until_ready gave up after {grace:.0f}s ({exc})")
-            # Abandoning the grace is a decision INSIDE this span, and the retry
-            # that follows it will probably fail -- so the trace has to show when
-            # the wait was given up on, not just that the span ran its length.
+            # Emit an explicit event so traces distinguish abandoned grace waits.
             _telemetry.event("sw.grace_abandoned", grace_s=grace, reason=str(exc))
         final = _state_value(sw_recovery)
         span.set_attribute("final_state", final)

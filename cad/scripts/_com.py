@@ -21,13 +21,7 @@ def _read_member(obj: Any, name: str) -> Any:
         return member
 
 
-# ---------------------------------------------------------------------------
-# Assembly helpers (M6)
-# ---------------------------------------------------------------------------
-
-# The MIRROR_PLANE per-part chirality table and its consumer mirror_placement
-# are GONE (#151): every assembly is authored machine-handed and components
-# insert on their exact machine transforms (see _transforms.py).
+# Assembly helpers (M6): assemblies are authored machine-handed on exact transforms (#151).
 
 # swConstrainedStatus_e
 UNDER_CONSTRAINED = 2
@@ -46,43 +40,20 @@ def _flag(obj: Any, interface: str) -> None:
 
 
 def _early_bound(obj: Any, interface: str) -> Any:
-    """Return the generated interface wrapper, or RAISE -- never a raw dispatch.
+    """Return the early-bound makepy wrapper for ``obj`` as ``interface``, or raise.
 
-    Early-bound wrappers invoke known DISPIDs directly and avoid the repeated
-    ``GetIDsOfNames`` calls paid by whole-interface method flagging.
-
-    **This never silently returns the unwrapped object.** It used to
-    (``except Exception: return obj``), and that one line is the root of the
-    ``[out]``-param trap: 542 SolidWorks methods have ``[out]`` params, and
-    which marshalling convention applies depends ENTIRELY on whether the object
-    is early-bound. makepy handles all 542 uniformly -- call bare, read the
-    return tuple -- but on a raw late-bound dispatch that same call needs
-    ``VT_BYREF`` VARIANTs. A silent fallback therefore flipped the convention
-    invisibly, and the failure mode is a WRONG ANSWER, not an error: an
-    unwritten byref reads as "no data" == "no errors found". That cost a full
-    session chasing a non-existent "GetWhatsWrong is blind mid-build" defect.
-
-    So a call site can now TRUST that what it gets back is early-bound, and the
-    single calling convention (consume the tuple) is always correct.
-
-    Two quiet passthroughs remain, both provably not COM: ``None``, and an
-    object with no ``_oleobj_`` (a test double, which never reaches a COM
-    boundary).
-
-    The former ``*method_names`` varargs are GONE, not merely ignored. They only
-    ever fed ``flag_method_names``, the exact-name fallback used when no
-    generated class resolved -- i.e. the silent late-binding path removed above.
-    All 74 call sites that passed them were stripped in the same change, so a
-    lingering name is now a ``TypeError`` at the call site rather than an
-    argument that silently means nothing.
+    Never falls back to a raw late-bound dispatch: 542 SolidWorks methods carry
+    ``[out]`` parameters that return as tuples under early binding but require
+    ``VT_BYREF`` VARIANTs under late binding, where unwritten byrefs read as
+    "no errors". Passes through ``None`` and non-COM test doubles (no ``_oleobj_``).
     """
     from solidworks_mcp.adapters import sw_type_info
 
     if obj is None or getattr(obj, "_oleobj_", None) is None:
-        return obj  # not a COM dispatch -- nothing to bind, nothing to marshal
+        return obj  # not a COM dispatch: nothing to bind, nothing to marshal
 
-    # Raises ValueError on an interface absent from the wrapper -- a typo or a
-    # wrapper that needs regenerating. Let it out; that is a bug, not a mode.
+    # Raises ValueError on an interface absent from the wrapper (a typo or a
+    # wrapper that needs regenerating). Let it propagate; that is a bug.
     typed = sw_type_info.early_bound(obj, interface)
     if sw_type_info.is_early_bound(typed, interface):
         return typed
@@ -136,19 +107,13 @@ def _com_header(interface: str, member: str) -> tuple[Any, ...]:
 
 
 def _com_invoke(obj: Any, interface: str, member: str, *args: Any) -> Any:
-    """Call ``interface.member`` on ``obj``'s RAW dispatch by dispid.
+    """Invoke ``interface.member`` by dispid on ``obj``'s raw dispatch.
 
-    One round trip, and an object result stays a raw ``PyIDispatch``. A
-    generated wrapper instead wraps every object it returns from a method
-    typed ``object`` (``FirstFeature``, ``GetNextFeature``,
-    ``GetFirstSubFeature``, ``GetNextDisplayDimension``, …): pywin32 reads the
-    element's type info (``GetTypeInfo``, ``GetTypeAttr``) and the generated
-    class runs a ``QueryInterface`` in its constructor -- three extra round
-    trips of ~7 ms on a farm seat for each object a walk merely steps over.
-    Walk raw, then :func:`_bind` only the object a caller keeps.
-
-    A test double (no ``InvokeTypes``) answers through its plain Python
-    members, as :func:`_read_member` reads it."""
+    Keeps object results as raw ``PyIDispatch`` to avoid three extra round trips
+    (~7 ms per stepped object) from pywin32's ``GetTypeInfo``/``QueryInterface``
+    wrapping during feature walks; call :func:`_bind` on kept objects. Falls
+    back to normal attribute lookup on test doubles without ``InvokeTypes``.
+    """
     raw = getattr(obj, "_oleobj_", obj)
     invoke = getattr(raw, "InvokeTypes", None)
     if invoke is None:
@@ -158,10 +123,7 @@ def _com_invoke(obj: Any, interface: str, member: str, *args: Any) -> Any:
 
 
 def _com_put(obj: Any, interface: str, member: str, value: Any) -> None:
-    """Set property ``interface.member`` on ``obj``'s RAW dispatch: the one
-    ``Invoke`` the generated wrapper's setter sends, without binding the
-    object first (a :func:`_bind` is a ``QueryInterface`` round trip).
-    A test double is set as a plain attribute."""
+    """Set property ``interface.member`` on ``obj``'s raw dispatch without binding first."""
     raw = getattr(obj, "_oleobj_", obj)
     invoke = getattr(raw, "Invoke", None)
     if invoke is None or not hasattr(raw, "InvokeTypes"):
@@ -190,20 +152,12 @@ def _bind(raw: Any, interface: str) -> Any:
 
 
 def _flag_only(obj: Any, *method_names: str) -> None:
-    """Flag ONLY the named zero-arg methods on ``obj`` -- not its whole
-    interface.
+    """Flag specific zero-arg methods on ``obj`` instead of its whole interface (#87).
 
-    Each ``_FlagAsMethod`` is one ``GetIDsOfNames`` COM round-trip (~3 ms over
-    the out-of-process bridge). ``_flag(comp, "IComponent2")`` flags all ~165
-    IComponent2 methods (~0.45 s) -- a steep tax in a loop over every component
-    when only one or two zero-arg methods are actually called (issue #87). Flag
-    just those instead, so the per-component cost drops to a couple of ms.
-
-    Property reads (``Name2``, ``Transform2`` …) and methods called WITH args
-    (``Select2(True, 0)``, ``GetBox(False, False)``) need NO flagging at all --
-    drop the flag entirely there rather than calling this. ``_FlagAsMethod`` is
-    a pywin32 ``CDispatch`` method, so this needs no gen_py wrapper; unknown
-    names raise inside it and are skipped."""
+    Avoids the ~0.45 s cost of flagging all ~165 ``IComponent2`` methods in
+    per-component loops (~3 ms per ``GetIDsOfNames`` call). Properties and
+    methods called with arguments need no flagging.
+    """
     flag = getattr(obj, "_FlagAsMethod", None)
     if flag is None:
         return
