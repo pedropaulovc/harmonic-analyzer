@@ -602,7 +602,7 @@ peck = "none"
 milling_cuts = [
   { name = "bore open", kind = "drill", phase = "finish", cutter_dia_mm = 6.5278, flutes = 2, rpm = 969, feed_mm_min = "{{process.bore_open_feed_per_min_mm}}", stations_mm = "{{cad.bore_height_mm}}" },
 ]
-inspection = "First part only, still clamped: the 1/4 in ground bar offcut slides through the bore by hand. Tight: mic the F drill (.257); worn or wrong: change it, rerun ch-fulcrum-keeper-04-crown-bore from its start and try again. Still tight: scrap."
+inspection = "First part only, still clamped: an offcut of the MHA-CH-04 shaft's 1/4 in ground bar slides through the bore by hand. Tight: mic the F drill (.257); worn or wrong: change it, rerun ch-fulcrum-keeper-04-crown-bore from its start and try again. Still tight: scrap."
 gauge_checks = "other"
 
 [[setups]]
@@ -775,12 +775,12 @@ sizing = "other"
 instruction = "Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer .010 max: the air chamfer tool on the outside edges (steel inserts, depth 0.2 mm, tried on a scrap edge first), the scraper from the deburring set on the bore's, the foot hole's and the crown hole's mouths (no countersink)."
 
 [[setups.operations]]
-instruction = "Leave the inside corner of the step as cut (R{{cad.inside_corner_radius_max_in:.2dot}} max: the end mill's sharp corner; do not file a radius into it). Stone the burrs off I and the lug's outer face O lightly on a flat stone. Wash off the oil."
+instruction = "Leave the inside corner of the step as cut (R{{cad.inside_corner_radius_max_in:.2dot}} max: the end mill's sharp corner; do not file a radius into it). Stone the burrs off I and the lug's outer face O lightly on a flat stone."
 inspection = "No burr stands proud on I or O."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Inspect each keeper. Bore: the 1/4 in ground bar offcut."
+instruction = "Inspect each keeper. Bore (sliding clearance on MHA-CH-04): an offcut of the MHA-CH-04 shaft's 1/4 in ground bar."
 inspection = "The offcut slides through the bore by hand. Tight: turn the F drill through it again as above, blow it out and try again; still tight: the keeper is scrap."
 gauge_checks = "other"
 
@@ -801,8 +801,8 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Crown hole: run a #1-72 screw in by hand until its end shows in the bore."
-inspection = "The screw runs in. Tight: run the #1-72 tap through again by hand, no deeper than Setup 7 took it, blow it out and try again. Its centre {{cad.crown_tap_station_min_in:.3dot}}–{{cad.crown_tap_station_max_in:.3dot}} from I: calipers over the screw less half its Ø. The crown's FULL R (R{{cad.crown_radius_in:.3dot}}) is a reference: it blends into both sides with no step (Setup 5). Still tight, or the centre out: the keeper is scrap."
+instruction = "Crown hole: run a #1-72 set screw (the MHA-CH-VN-55 it takes) in by hand until its end shows in the bore."
+inspection = "The screw runs in. Tight: run the #1-72 tap through again by hand, no deeper than Setup 7 took it, blow it out and try again. Its centre {{cad.crown_tap_station_min_in:.3dot}}–{{cad.crown_tap_station_max_in:.3dot}} from I: calipers over the screw less half its Ø. Still tight, or the centre out: the keeper is scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.crown_tap_station_band_mm}}" }]
 
 [[setups.operations]]
@@ -838,6 +838,6 @@ instruction = "Let it work 60 seconds without drying, then wipe the keeper nearl
 instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until the keeper is an even blue-black."
 
 [[setups.operations]]
-instruction = "Seal: wipe on {{fluid.finish}}, leave it a few minutes, wipe off the excess. Then try the 1/4 in ground bar offcut through the bore and a #1-72 screw into the crown hole by hand."
+instruction = "Seal: wipe on {{fluid.finish}}, leave it a few minutes, wipe off the excess. Then try the MHA-CH-04 bar offcut through the bore and the MHA-CH-VN-55 set screw into the crown hole by hand."
 inspection = "An even blue-black all over, no bare spot, no coating wiping off; the offcut slides through, the screw runs in. Tight: blow the bore and the hole clean of steel wool strands and try again. Still tight: by hand, the F drill through the bore or the #1-72 tap through the hole as in Setup 8 (never a larger size); blow it out, blacken and seal the bare metal as above, try again; still tight, the keeper is scrap: make another."
 gauge_checks = "other"
