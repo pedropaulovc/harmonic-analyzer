@@ -282,6 +282,7 @@ ref = "jig-tap-4-40-plug"
 [[tools]]
 id = "tap-2-56-plug"
 name = "2-56 plug tap"
+short = "#2-56 plug tap"
 ref = "tap-2-56-plug"
 [[tools]]
 id = "tap-2-56-bottoming"
@@ -308,6 +309,7 @@ ref = "air-chamfer-tool"
 [[tools]]
 id = "deburr"
 name = "Deburring scraper set"
+short = "deburring scraper"
 ref = "deburring-set"
 
 [[tools]]

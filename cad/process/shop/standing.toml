@@ -47,11 +47,17 @@
 [sheet]
 project = "Albert Michelson's Harmonic Analyzer · A Project For Hobby Machinists"
 inventory = "../../config/shop-equipment"
+# The footnote prechips prints once on a sheet with any feed and speed not
+# from a measured setting; a measured one (an inventory measured_cuts record,
+# cad/config/shop-equipment/measured-cuts.toml) prints ✓ (owner 2026-11-29:
+# mark the feed and speed, not an op per untested cut; Main 2026-11-29: the
+# mark is on the proven ones, derived, so a new measured record marks its ops).
+unproven_note = "Feeds and speeds without ✓ are starting values not yet proven on this machine; see the shop instructions, Chatter."
 
 [standing]
 title = "Shop standing instructions"
 intro = "These hold for every traveler in this shop. A traveler does not repeat them; where one of its steps differs, the step says so."
-pointer = "Shop standing instructions apply (shop-standing-instructions.pdf: units, a failed check, homing, Feed Hold, tool changes, proving a file, burrs, the work stop, finishing chemicals, picture colours). Read them before the first setup; this sheet does not repeat them."
+pointer = "Shop standing instructions apply (shop-standing-instructions.pdf: units, a failed check, chatter, homing, Feed Hold, tool changes, proving a file, burrs, the work stop, finishing chemicals, picture colours). Read them before the first setup; this sheet does not repeat them."
 legend = true
 notes = ["standing-every", "standing-mill", "standing-lathe"]
 
@@ -62,6 +68,9 @@ rows = [
   ["A failed check", "Stop with the part where it is and measure again; then do what the step says. Out of the drawing for good: scrap it, make another and note it in the logbook."],
   ["Units", "Inches (`G20`, never `G21`); only a bought tool's own metric marking is in mm."],
   ["Burrs", "File the burr off a milled or turned edge before that face goes down on parallels or against a jaw: a burr under the seat lifts the part and the next cut comes out thin."],
+  # Owner 2026-11-29: the chatter sentence every untested cut's op repeated
+  # moves here, once; the cut's speed is marked instead (unproven_note above).
+  ["Chatter / untested feeds and speeds", "Without ✓, a feed and speed is not yet proven here. Listen through the run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start (lathe: take the cut again) and note the cut and rpm in the logbook."],
   # The finishing chemicals' hazards, once per product (owner 2026-11-29:
   # the maker's safety text belongs here, not in every op; a finishing op
   # prints only "Gloves, apron and goggles on"). Brownells Oxpho-Blue: its

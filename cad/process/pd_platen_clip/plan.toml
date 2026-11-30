@@ -234,6 +234,7 @@ ref = "junior-hacksaw"
 [[tools]]
 id = "file"
 name = "8 in smooth file"
+short = "smooth file"
 ref = "jig-files"
 
 [[tools]]

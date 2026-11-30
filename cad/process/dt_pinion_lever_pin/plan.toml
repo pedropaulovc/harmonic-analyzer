@@ -53,6 +53,7 @@ part_kerf_in = 0.03
 [[tools]]
 id = "file"
 name = "8 in smooth file"
+short = "smooth file"
 ref = "jig-files"
 
 [[tools]]

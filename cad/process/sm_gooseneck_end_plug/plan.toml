@@ -99,6 +99,7 @@ ref = "drill-25"
 [[tools]]
 id = "tap-10-24-plug"
 name = "#10-24 plug tap"
+short = "#10-24 plug tap"
 ref = "tap-10-24-plug"
 
 [[tools]]
@@ -119,6 +120,7 @@ ref = "telescoping-gauges-starrett-s579gz"
 [[tools]]
 id = "file"
 name = "Smooth file"
+short = "smooth file"
 ref = "jig-files"
 
 [[setups]]

@@ -44,11 +44,13 @@ length_band_in = 0.005
 [[tools]]
 id = "files"
 name = "Smooth file"
+short = "smooth file"
 ref = "jig-files"
 
 [[tools]]
 id = "mandrel"
 name = "27/64 drill, its shank the mandrel"
+short = "27/64 drill shank"
 ref = "drill-27-64"
 
 [[tools]]

@@ -275,6 +275,7 @@ assembly_height_mm = 27.813
 [[tools]]
 id = "spot"
 name = "#1 carbide centre drill"
+short = "#1 centre drill"
 ref = "centre-drills-carbide-60"
 [[tools]]
 id = "drill-15"

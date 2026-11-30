@@ -261,7 +261,8 @@ insert's materials, and its operations print the hand, holder and insert.
 `standing.toml` is the shop's **standing instructions** page (owner
 2026-11-25): what is common sense on every traveler (units, speeds, homing
 and the zero re-check, Feed Hold, tool changes, proving a file, burrs, the
-work stop, picture colours, what to do on a failed check, the finishing
+work stop, picture colours, what to do on a failed check and on chatter in a
+cut whose speed is not proven, the finishing
 chemicals' hazards, and that a traveler is
 not approval to machine). `prechips:standing` renders it once and the release
 ships it as `travelers/shop-standing-instructions.pdf`; every traveler review
@@ -298,6 +299,9 @@ written without it):
      a move clears, screw heads included); keep only a proof that departs
      from the row (a partial file, another raise);
    - burrs off before a face seats;
+   - a cut "not chatter-tested" and the chatter sentence ("Listen through
+     the run. On chatter: Feed Hold ..."): delete the op (row Chatter; the
+     speed's missing ✓ marks it);
    - the work stop's rod drawn back before a touch-off.
 3. Keep, at its own step, every departure from a standing row that is true
    only for this part: "do not home from here to the end of ms-stop-block-04-height", "this file
@@ -379,7 +383,16 @@ they need from their process plans. They hold:
   limit holds in (`speed_in_cut_rpm`, `speed_no_load_rpm`), which the test
   checks against that file. The cut direction the
   passes ran (`direction`) is recorded and NOT checked: a cut has no direction
-  field, so a climb pass on a measured setting is not refused;
+  field, so a climb pass on a measured setting is not refused. The records'
+  keys also mark the travelers (prechips reads the inventory's
+  `measured_cuts` keys and nothing else of them): an operation whose rpm and
+  feed come from a measured setting prints ✓ after them, and a sheet with any
+  other speed prints `standing.toml`'s `[sheet] unproven_note` once, under
+  the Tools list, pointing to the standing page's "Chatter / untested feeds
+  and speeds" row (owner 2026-11-29: mark the feed and speed, not an op per
+  untested cut; Main 2026-11-29: derived, the proven ones marked). A new
+  record marks its operations; no plan flags a cut, and no op text says a
+  cut is untested or what to do on chatter (`test_traveler_printed_text.py`);
 - the PM-30MV's spindle speed stops (`machines.pm-30mv`:
   `spindle_speed_step_rpm`, `spindle_speed_steps`, the resting speeds
   observed, and how the head's display reads against the heard speed): the

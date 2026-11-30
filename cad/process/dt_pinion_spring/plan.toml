@@ -213,6 +213,7 @@ ref = "junior-hacksaw"
 [[tools]]
 id = "file"
 name = "8 in smooth file"
+short = "smooth file"
 ref = "jig-files"
 
 [[tools]]
@@ -269,6 +270,7 @@ ref = "sharpening-stone-two-grit"
 [[tools]]
 id = "mandrel"
 name = "#2 drill, 115-piece index; its shank the mandrel"
+short = "#2 drill shank"
 ref = "drill-2"
 
 [[tools]]

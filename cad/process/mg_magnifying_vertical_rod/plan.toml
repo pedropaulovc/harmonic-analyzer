@@ -138,6 +138,7 @@ description = "MT3 dead centre in the lathe tailstock: carries the stub's centre
 [[tools]]
 id = "die"
 name = "#4-40 UNC round die in the 13/16 die stock"
+short = "#4-40 die"
 ref = "dies-zoro-wb7365521946"
 
 [[tools]]
@@ -159,6 +160,7 @@ description = "LittleMachineShop 2569 Small Ball and Radius Turning Tool, 3/8 sh
 [[tools]]
 id = "file"
 name = "Smooth file"
+short = "smooth file"
 ref = "jig-files"
 
 [[tools]]

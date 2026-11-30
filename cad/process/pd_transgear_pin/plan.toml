@@ -225,6 +225,7 @@ ref = "lathe-ar-tcmt-hfp"
 [[tools]]
 id = "centre-drill"
 name = "Centre drill, carbide 60°, size 1"
+short = "#1 centre drill"
 ref = "centre-drills-carbide-60"
 
 [[tools]]
@@ -250,6 +251,7 @@ ref = "cutoff-blade-p1"
 [[tools]]
 id = "file"
 name = "Smooth file"
+short = "smooth file"
 ref = "jig-files"
 
 [[tools]]

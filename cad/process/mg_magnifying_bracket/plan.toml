@@ -563,10 +563,6 @@ feed = "hand"
 # climbs. Owner, Pedro, 2026-11-22: "same log new dechatter issues to try
 # full radial depth but shallow axial".
 [[setups.operations]]
-instruction = "First part only: these cuts at 2650 rpm have not been chatter-tested on this end mill: H's face .037 deep x {{process.face_stepover_max_mm:in.3dot}} wide, the notch {{process.notch_level_mm:in.3dot}} deep x {{process.notch_step_mm:in.3dot}} wide with full-width ({{process.face_cutter_dia_mm:in.3dot}}) stepovers, the foot wall .222 deep x {{process.foot_wall_woc_mm:in.3dot}} wide, climb. Listen through the run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start and note the cut and rpm in the logbook."
-feed = "hand"
-
-[[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -605,10 +601,6 @@ feed = "hand"
 
 # Not chatter-tested (#3428): as mg-magnifying-bracket-03-notch's. Owner, Pedro, 2026-11-22: "same log
 # new dechatter issues to try full radial depth but shallow axial".
-[[setups.operations]]
-instruction = "First part only: these cuts at 2650 rpm have not been chatter-tested on this end mill: L's face {{process.low_skim_mm:in.3dot}} deep x {{process.face_stepover_max_mm:in.3dot}} wide, the notch {{process.notch_level_mm:in.3dot}} deep x {{process.notch_step_mm:in.3dot}} wide with full-width ({{process.face_cutter_dia_mm:in.3dot}}) stepovers, the foot wall .222 deep x {{process.foot_wall_woc_mm:in.3dot}} wide, climb. Listen through the run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start and note the cut and rpm in the logbook."
-feed = "hand"
-
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
@@ -685,10 +677,6 @@ feed = "hand"
 # it was tested at. Owner, Pedro, 2026-11-22: "same log new dechatter issues to
 # try full radial depth but shallow axial".
 [[setups.operations]]
-instruction = "First part only: this cut at 2650 rpm, the end mill {{process.neck_mill_projection_min_mm:in.2dot}}–2.00 out, has not been chatter-tested on this end mill: the neck {{process.neck_level_mm:in.3dot}} deep x .151 wide. Listen through the run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start and note the cut and rpm in the logbook."
-feed = "hand"
-
-[[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -734,10 +722,6 @@ feed = "hand"
 # dechatter issues to try deep axial cuts but with shallow radial depth" and
 # "same log new dechatter issues to try full radial depth but shallow
 # axial".
-[[setups.operations]]
-instruction = "First part only: these cuts at 2650 rpm have not been chatter-tested on this end mill: the nose rough {{process.nose_rough_level_mm:in.3dot}} deep x {{process.nose_rough_woc_mm:in.3dot}} wide, the nose finish {{process.nose_depth_mm:in.3dot}} deep x {{process.nose_finish_stock_mm:in.3dot}} wide. Listen through the run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start and note the cut and rpm in the logbook."
-feed = "hand"
-
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"

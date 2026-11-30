@@ -28,6 +28,8 @@
   <line class="leader" x1="230.1" y1="338.8" x2="309.3" y2="338.8"/>
   <line class="leader" x1="230.1" y1="355.1" x2="309.3" y2="355.1"/>
   <circle class="holes" cx="209.7" cy="347.4" r="12.8"/>
+  <line class="hidden" x1="200.7" y1="260" x2="200.7" y2="338.3"/>
+  <line class="hidden" x1="218.7" y1="260" x2="218.7" y2="338.3"/>
   <line class="centre-line" x1="80" y1="347.4" x2="330" y2="347.4"/>
   <text class="label-halo" x="285" y="322" text-anchor="middle">V</text>
   <text class="label-halo" x="160" y="402" text-anchor="middle">relief slot</text>

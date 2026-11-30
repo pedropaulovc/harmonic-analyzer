@@ -343,6 +343,7 @@ ref = "endmill-carbide-3fl-1-2"
 [[tools]]
 id = "spot"
 name = "#1 carbide centre drill, 60°"
+short = "#1 centre drill"
 ref = "centre-drills-carbide-60"
 [[tools]]
 id = "drill-50"
@@ -371,6 +372,7 @@ ref = "jig-files"
 [[tools]]
 id = "deburring-set"
 name = "Deburring scraper set"
+short = "deburring scraper"
 ref = "deburring-set"
 [[tools]]
 id = "feeler-gauges"

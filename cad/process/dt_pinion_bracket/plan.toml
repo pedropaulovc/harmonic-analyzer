@@ -247,6 +247,7 @@ ref = "endmill-carbide-3fl-1-2"
 [[tools]]
 id = "spot"
 name = "Trade-size 1 carbide centre drill"
+short = "#1 centre drill"
 ref = "centre-drills-carbide-60"
 [[tools]]
 id = "drill-c"

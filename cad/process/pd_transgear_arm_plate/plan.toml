@@ -336,6 +336,7 @@ ref = "endmill-carbide-3fl-3-8"
 [[tools]]
 id = "spot"
 name = "#1 carbide centre drill"
+short = "#1 centre drill"
 ref = "centre-drills-carbide-60"
 [[tools]]
 id = "drill-1"
@@ -356,6 +357,7 @@ ref = "riser-countersink"
 [[tools]]
 id = "hand-countersink"
 name = "RD16.5 RotoDrive 90° countersink, deburring set (Noga SP1007)"
+short = "hand countersink"
 ref = "deburring-set"
 [[tools]]
 id = "cutoff-saw"

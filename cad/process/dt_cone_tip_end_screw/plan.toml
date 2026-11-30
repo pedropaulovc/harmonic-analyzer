@@ -124,6 +124,7 @@ ref = "jig-files"
 [[tools]]
 id = "deburr"
 name = "Deburring countersink"
+short = "hand countersink"
 ref = "deburring-set"
 
 [[tools]]

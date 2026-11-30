@@ -475,7 +475,7 @@ def context(
             f"leaves under 0.5 mm on the right end over the length {length:.3f}"
         )
     _agree(plan, "right_end_station_mm", left_skim + length)
-    # Op 270 reads the length on the work X DRO: the right end touched with
+    # Op 260 reads the length on the work X DRO: the right end touched with
     # the .200 edge finder from the right reads the length plus its radius.
     finder_r = 0.1 * IN
     _agree(plan, "length_dro_min_mm", g["length_band"][0] + finder_r)

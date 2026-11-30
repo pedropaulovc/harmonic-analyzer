@@ -320,6 +320,7 @@ ref = "lathe-tool-sharp-nose"
 [[tools]]
 id = "centre-1"
 name = "No. 1 carbide centre drill"
+short = "#1 centre drill"
 ref = "centre-drills-carbide-60"
 
 [[tools]]
@@ -375,6 +376,7 @@ ref = "soft-jaws-aluminium-5"
 [[tools]]
 id = "lathe-file"
 name = "Smooth file (in the lathe, spindle at the low range)"
+short = "smooth file"
 ref = "jig-files"
 
 [[tools]]

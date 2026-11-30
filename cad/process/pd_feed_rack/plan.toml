@@ -303,6 +303,7 @@ ref = "endmill-carbide-3fl-1-4"
 [[tools]]
 id = "spot"
 name = "#1 carbide centre drill"
+short = "#1 centre drill"
 ref = "centre-drills-carbide-60"
 [[tools]]
 id = "drill-3-64"
@@ -315,10 +316,12 @@ ref = "tap-guide-fisher"
 [[tools]]
 id = "rod"
 name = "#49 drill, its shank the rod"
+short = "#49 drill shank"
 ref = "drill-49"
 [[tools]]
 id = "tap-0-80-plug"
 name = "#0-80 plug tap"
+short = "#0-80 plug tap"
 ref = "tap-0-80-plug"
 [[tools]]
 id = "tap-0-80-bottoming"
@@ -335,6 +338,7 @@ ref = "jig-files"
 [[tools]]
 id = "deburring-set"
 name = "Deburring scraper set"
+short = "deburring scraper"
 ref = "deburring-set"
 [[tools]]
 id = "soft-jaws"
