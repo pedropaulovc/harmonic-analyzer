@@ -139,7 +139,6 @@ rows = [
 [notes.standing-lathe]
 title = "PM-1127VF-LB lathe"
 rows = [
-  ["Speeds", "Belt A 70–380 rpm, belt B 380–2200 rpm. Put the belt where the operation says, then turn the speed knob to its rpm on the readout."],
-  ["Feeds", "In in/rev. A power feed names its motion, longitudinal or cross, and how the gearbox gives it; a hand feed names its handwheel."],
+  ["Speeds", "Belt A 70–380, belt B 380–2200 rpm; the speed knob to the rpm on the readout."],
   ["Coolant", "Cutting oil on steel, stainless and aluminium; brass is cut dry."],
 ]
