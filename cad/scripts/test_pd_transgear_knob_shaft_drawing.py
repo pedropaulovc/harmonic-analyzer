@@ -1036,7 +1036,7 @@ def test_neck_detail_fence_holds_every_detail_reference() -> None:
     assert shoulder_x > landing[0]
     assert frame_top - drawing._FRAME_HEIGHT / 2.0 > landing[1]
     # The box stands over the knurl Ø's block and left of the relief's.
-    assert frame_top - drawing._FRAME_HEIGHT > drawing.KNURL_BLOCK_TOP + 0.010
+    assert frame_top - drawing._FRAME_HEIGHT > drawing.KNURL_BLOCK.ymax + 0.010
     assert frame_x + drawing._FRAME_WIDTH < _dia_block("ReliefDia")[1] - 0.002
     # The Ø's line rises over the straight floor, left of the leader.
     dia_x = drawing.DETAIL_KEEP["FrontReliefDia"][0]
@@ -1094,6 +1094,10 @@ def test_controlled_overall_runs_on_the_last_row_clear_of_the_gear_data() -> Non
     x, y = drawing.SIDE_KEEP["OverallLength"]
     assert drawing.REAR_X - drawing.GEAR_DATA_RIGHT >= 0.003
     assert y == drawing._ROW_Y[5] + drawing._OVERALL_LIFT > 0.0127 + 0.005
+    # Lifted 5 mm over VIEW C's span text, its text still reads apart from
+    # the face width's block over it.
+    face = drawing.text_box("FaceWidth")
+    assert drawing.text_gap(drawing.text_box("OverallLength"), face) >= drawing.TEXT_SEPARATION
     assert drawing.REAR_X < x < drawing.TIP_X
 
 
@@ -1144,34 +1148,24 @@ def test_tip_chamfer_callout_ends_short_of_the_tooth_space_leader() -> None:
 
 
 def _dia_block(name: str) -> tuple[float, float, float, float, float]:
-    """(line x, left, right, bottom, top) of a vertical Ø text, its one-line
-    above callout and its part-authored below-callout rows, if any: left of
-    the view's centre it hangs right of its line, else left (the drawing's
-    DIA_TEXT_* and *_CALLOUT_ROW estimates, run 20261031T205208603Z,
-    draw_dt_cone_gear_shaft)."""
-    x, y = drawing.SIDE_KEEP[name]
-    char_w = drawing.ABOVE_CALLOUT_CHAR_WIDTH
-    above = drawing.DIMENSION_CALLOUTS_ABOVE.get(name, "")
-    below = drawing.PART_DIMENSION_CALLOUTS.get(name, "").splitlines()
-    width = max(len(row) for row in (above, *below)) * char_w
-    left, right = (x, x + width) if x < drawing.SIDE_CENTER[0] else (x - width, x)
-    bottom = y - drawing.DIA_TEXT_BELOW - len(below) * drawing.BELOW_CALLOUT_ROW
-    top = y + drawing.DIA_TEXT_ABOVE + (drawing.ABOVE_CALLOUT_ROW if above else 0.0)
-    return x, left, right, bottom, top
+    """(line x, left, right, bottom, top) of a vertical Ø text with all its
+    rows, as the layout audit read it in run 20261130T103659311Z
+    (drawing.TEXT_EXTENTS)."""
+    box = drawing.text_box(name)
+    return drawing.SIDE_KEEP[name][0], box.xmin, box.xmax, box.ymin, box.ymax
 
 
 def test_vertical_dia_shoulders_cross_no_other_dia_line() -> None:
     # Run 20261031T205208603Z: the journal's shoulder (240.6 -> 136.3 mm at y
     # 182.2) crossed the core's and the relief's lines.  Every above callout
     # prints on one line; no Ø line rises through another's block, no two
-    # blocks overlap, and the blocks stay clear of detail B and the border.
+    # blocks read as one callout, and the blocks stay clear of detail B and
+    # the border.
     above = drawing.DIMENSION_CALLOUTS_ABOVE
     assert all("\n" not in text for text in above.values())
     names = ("JournalDia", "OutsideDia", "KnurlDia", "ReliefDia")
     blocks = {name: _dia_block(name) for name in names}
-    assert blocks["KnurlDia"][1] == pytest.approx(drawing.KNURL_BLOCK_LEFT)
-    assert blocks["KnurlDia"][3] == pytest.approx(drawing.KNURL_BLOCK_BOTTOM)
-    assert blocks["KnurlDia"][4] == pytest.approx(drawing.KNURL_BLOCK_TOP)
+    assert drawing.KNURL_BLOCK == drawing.text_box("KnurlDia")
     feature_r = {
         "JournalDia": spec.JOURNAL_DIA,
         "OutsideDia": spec.OUTSIDE_DIA,
@@ -1187,18 +1181,22 @@ def test_vertical_dia_shoulders_cross_no_other_dia_line() -> None:
             crossed = crosses_x and o_bottom < bottom and o_top > line_bottom
             assert not crossed, (name, other)
     for a, b in itertools.combinations(names, 2):
-        _, al, ar, ab, at = blocks[a]
-        _, bl, br, bb, bt = blocks[b]
-        assert ar < bl or br < al or at + 0.0005 < bb or bt + 0.0005 < ab, (a, b)
+        gap = drawing.text_gap(drawing.text_box(a), drawing.text_box(b))
+        assert gap >= drawing.TEXT_SEPARATION, (a, b)
     center, crop = drawing.DETAIL_CENTER, drawing.DETAIL_CROP_RADIUS
     for _x, left, _r, _b, top in blocks.values():
         assert left > center[0] + crop + 0.002
         assert top < 0.2667 - 0.003
-    # Negative control: the run's journal row and three-line run cross the
-    # knurl's line.
-    char_w = drawing.ABOVE_CALLOUT_CHAR_WIDTH
-    run_right = drawing.SIDE_KEEP["JournalDia"][0] + 80 * char_w
-    assert run_right > drawing.SIDE_KEEP["KnurlDia"][0]
+    # Negative control: run 20261130T103659311Z's relief, 18 mm over the
+    # knurl, stood 3.20 mm off it, under a text height (the audit's
+    # text-separation).
+    knurl_y = drawing.SIDE_KEEP["KnurlDia"][1]
+    run_relief = drawing.text_box(
+        "ReliefDia", (drawing.SIDE_KEEP["ReliefDia"][0], knurl_y + 0.018)
+    )
+    run_gap = drawing.text_gap(run_relief, drawing.text_box("KnurlDia"))
+    assert run_gap == pytest.approx(0.0032, abs=2e-4)  # extents rounded to 0.1 mm
+    assert run_gap < drawing.TEXT_SEPARATION
     # The knurl's line rises from the knurl, the relief's from the relief,
     # 3 mm left of the thread callout's text.
     knurl_x = drawing.SIDE_KEEP["KnurlDia"][0]
@@ -1206,6 +1204,33 @@ def test_vertical_dia_shoulders_cross_no_other_dia_line() -> None:
     assert drawing.NECK_X < knurl_x < drawing.KNURL_END_X
     assert drawing.KNURL_END_X < relief_x < drawing.THREAD_END_X
     assert relief_x < drawing.THREAD_NOTE_XY[0] - 0.003
+
+
+def test_run_103659_journal_root_radius_clears_the_tip_dia() -> None:
+    # Machinist review, run 20261130T103659311Z: "R.004 MAX" [167.9,
+    # 179.6]..[191.1, 183.2] mm printed over the tip Ø's ".3533 -.0015" row
+    # [178.3, 180.1]..[209.5, 183.7], their leader shoulders at 178.7 and
+    # 179.2.  The tip Ø now climbs 7 mm: its block stands a text height
+    # over the radius's, and its shoulder a text height over the radius's.
+    tip, radius = drawing.text_box("OutsideDia"), drawing.text_box("JournalCornerRadius")
+    assert drawing.text_gap(tip, radius) >= drawing.TEXT_SEPARATION
+    assert tip.xmin < radius.xmax  # stacked, not side by side
+    drop = drawing.SHOULDER_DROP
+    tip_shoulder = drawing.SIDE_KEEP["OutsideDia"][1] - drop["OutsideDia"]
+    radius_shoulder = drawing.SIDE_KEEP["JournalCornerRadius"][1] - drop["JournalCornerRadius"]
+    assert tip_shoulder - radius_shoulder >= drawing.TEXT_SEPARATION
+    # The radius keeps its place over the journal, under the tip Ø's block
+    # and right of the journal Ø's, its leader short to the corner.
+    journal_top = drawing._sheet_y(spec.JOURNAL_DIA / 2.0)
+    assert radius.ymin > journal_top + 0.005
+    assert radius.xmax < drawing.PINION_REAR_X
+    # Negative control: the run's tip Ø on the journal's row overprinted it.
+    run_tip = drawing.text_box(
+        "OutsideDia", (drawing.SIDE_KEEP["OutsideDia"][0], drawing._DIA_ROW_Y0)
+    )
+    assert drawing.text_gap(run_tip, radius) < 0.0
+    # The raised block still passes under the knurl's callout.
+    assert drawing.text_gap(tip, drawing.KNURL_BLOCK) >= drawing.TEXT_SEPARATION
 
 
 def test_run_233549_text_clears_the_border_lines_and_labels() -> None:
@@ -1393,16 +1418,42 @@ def test_enlarged_span_stands_out_along_its_bisector_past_the_tips() -> None:
     assert out == pytest.approx(0.026)
     assert out > drawing.ENLARGED_HALF_OD + 0.005
     # The text stands up and right, past the end of the bisector's
-    # construction line (2 blank radii out).  Its block (limits and mate
-    # row) printed 6.7 mm under to 7.3 mm over its point in run
-    # 20261101T210436532Z, where its top stood 1.52 mm under the (70.74)
-    # text (from 77.8 mm; the audit needs 1.78 of air, and 3.57 not to read
-    # the two as one callout: 3.22 in run 20261101T214844567Z).
+    # construction line (2 blank radii out) and over the tooth tips.
     assert along > 0.010
-    assert y + 0.0073 < 0.0778 - 0.0036 - 0.0005
+    box = drawing.SPAN_TEXT_BOX
+    assert box == drawing._span_box(drawing.SPAN_TEXT_EXTENT)
     bisector_end = spec.OUTSIDE_DIA * drawing._ES / 1000.0  # two blank radii
-    assert y - 0.0067 > cy + bisector_end * math.sin(bisector) + 0.002
-    assert y - 0.0067 > cy + drawing.ENLARGED_HALF_OD + 0.005
+    assert box.ymin > cy + bisector_end * math.sin(bisector) + 0.002
+    assert box.ymin > cy + drawing.ENLARGED_HALF_OD + 0.005
+    assert box.xmax < 0.216 - 0.010  # left of the title block
+
+
+def test_run_103659_centre_mark_clears_the_span_text() -> None:
+    # Machinist review, run 20261130T103659311Z: VIEW C's centre mark ran
+    # its vertical line (x 160.0, to 58.8 mm) up through the "A" of the
+    # span's "SEE GEAR DATA" row (57.1-60.7 mm, x 132.3-167.3).  The row now
+    # stands a half text height over the line's end; the overall's
+    # dimension line, lifted with its text, stands that far over the block,
+    # and the two texts no longer read as one callout (3.00 mm apart there).
+    cx, cy = drawing.ENLARGED_CENTER
+    mark_top = cy + drawing.ENLARGED_CENTRE_MARK_REACH
+    assert mark_top == pytest.approx(0.0588)
+    row = drawing.SPAN_LAST_ROW_BOX
+    assert row.xmin < cx < row.xmax  # the row still straddles the line...
+    assert row.ymin - mark_top >= drawing.TEXT_CLEARANCE  # ...over its end
+    overall_line = drawing.SIDE_KEEP["OverallLength"][1] - drawing.OVERALL_LINE_DROP
+    assert overall_line - drawing.SPAN_TEXT_BOX.ymax >= drawing.TEXT_CLEARANCE
+    overall = drawing.text_box("OverallLength")
+    assert drawing.text_gap(drawing.SPAN_TEXT_BOX, overall) >= drawing.TEXT_SEPARATION
+    # Negative control: the run's 18.5 mm along put the row on the line.
+    bisector = drawing.SPAN_BISECTOR_SHEET_RAD
+    run_keep = (
+        cx + 0.026 * math.cos(bisector) + 0.0185 * math.sin(bisector),
+        cy + 0.026 * math.sin(bisector) - 0.0185 * math.cos(bisector),
+    )
+    assert run_keep == pytest.approx((0.14984, 0.06625), abs=1e-4)
+    run_row_bottom = run_keep[1] + drawing.SPAN_LAST_ROW_EXTENT[1]
+    assert run_row_bottom < mark_top
 
 
 def test_enlarged_root_leader_runs_out_along_a_gap_bisector() -> None:

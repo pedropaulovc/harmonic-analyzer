@@ -30,6 +30,7 @@ grade.
 from __future__ import annotations
 
 import argparse
+import itertools
 import math
 import sys
 import textwrap
@@ -84,6 +85,8 @@ import _telemetry
 from paper_drive_stock_drawing import add_toothspace_callout, require_source_control
 import pd_transgear_knob_bush_geometry as BUSH
 from pd_paper_drive_assembly_steps import step_ref
+from _layout_audit import TEXT_CLEARANCE_HEIGHTS, TEXT_SEPARATION_HEIGHTS
+from _layout_geometry import Box
 from pd_transgear_knob_shaft_spec import (
     CUTTER_NUMBER,
     CUTTER_TOOTH_RANGE,
@@ -200,8 +203,9 @@ HALF_OD = OUTSIDE_DIA * _S / 2000.0
 _ABOVE_Y = SIDE_CENTER[1] + HALF_OD + 0.016
 _ROW_PITCH = 0.010
 _ROW_Y = tuple(SIDE_CENTER[1] - HALF_OD - 0.016 - i * _ROW_PITCH for i in range(6))
-# Raise overall text 1.5 mm above its row to clear VIEW C's span text below.
-_OVERALL_LIFT = 0.0015
+# Raise overall text 5 mm above its row so its dimension line stands clear
+# over VIEW C's span text below (SPAN_TEXT_BOX).
+_OVERALL_LIFT = 0.005
 # The face width's value and its two-row stack callout, ~58 mm wide.
 FACE_WIDTH_BLOCK_HALF_WIDTH = 0.029
 # Mates named once at their tight bands (drawing-guidelines rule 4), by the
@@ -292,23 +296,43 @@ ABOVE_CALLOUT_CHAR_WIDTH = 0.1106243 / 40
 # The lowest row of the vertical Ø texts, 3 mm under the first above-row
 # (its shoulder 10 mm over the journal).
 _DIA_ROW_Y0 = _ABOVE_Y - 0.003
-# Estimated: a vertical Ø text runs 7.3 mm under its keep and 5.1 mm over
-# it; a one-line above-callout adds 7.2 mm over it and each below-callout
-# row 4.5 mm under it.
-DIA_TEXT_BELOW = 0.0073
-DIA_TEXT_ABOVE = 0.0051
-ABOVE_CALLOUT_ROW = 0.0072
-BELOW_CALLOUT_ROW = 0.0045
+# The printed text of the side view's vertical Ø dimensions, the journal
+# root's R.004 MAX, the overall and the face width as the layout audit read
+# it on the farm sheet (run 20261130T103659311Z, layout-audit text boxes):
+# (left, bottom, right, top) from each keep, over every row of value,
+# tolerance and callouts.  The knurl's value prints over its callout's
+# three rows.  They hold while the text does.
+TEXT_EXTENTS: dict[str, tuple[float, float, float, float]] = {
+    "OutsideDia": (-0.0351, -0.0064, -0.0001, 0.0062),
+    "KnurlDia": (-0.0942, -0.0106, -0.0002, 0.0101),
+    "ReliefDia": (-0.0685, -0.0046, -0.0002, 0.0045),
+    "JournalDia": (0.0001, -0.0055, 0.0234, 0.0045),
+    "JournalCornerRadius": (-0.0115, -0.0018, 0.0117, 0.0017),
+    "OverallLength": (-0.0057, -0.0027, 0.0056, 0.0018),
+    "FaceWidth": (-0.0287, -0.0077, 0.0287, 0.0073),
+}
+# Each leader shoulder's depth under its keep, same run.
+SHOULDER_DROP = {"OutsideDia": 0.0073, "JournalCornerRadius": 0.0028}
+# The sheet's text rows are 3.57 mm high (same run); the audit's text
+# clearance and separation are fractions of that height.
+TEXT_HEIGHT = 0.00357
+TEXT_CLEARANCE = TEXT_CLEARANCE_HEIGHTS * TEXT_HEIGHT
+TEXT_SEPARATION = TEXT_SEPARATION_HEIGHTS * TEXT_HEIGHT
+# The overall's dimension line runs 2.7 mm under its keep (same run).
+OVERALL_LINE_DROP = 0.0027
 # The knurl's Ø (KNURL_CALLOUT under it, three rows) climbs over the
 # tooth-tip Ø's block and the relief's climbs over the knurl's: each line's
 # left-hanging block passes over the lines to its left.
 _KNURL_DIA_Y = _DIA_ROW_Y0 + 0.038
-_RELIEF_DIA_Y = _KNURL_DIA_Y + 0.018
+_RELIEF_DIA_Y = _KNURL_DIA_Y + 0.019
 # Vertical Ø texts climb in a staircase: journal hangs right of its line
 # (ending left of the pinion's line); all others hang left so lines to the
 # right rise clear of blocks to their left.
 SIDE_KEEP: dict[str, tuple[float, float]] = {
-    "OutsideDia": (F_X - 0.0015, _DIA_ROW_Y0),
+    # 7 mm over the journal's row: its block and shoulder stand clear over
+    # R.004 MAX's (run 20261130T103659311Z: the two overprinted, their
+    # shoulders 0.5 mm apart).
+    "OutsideDia": (F_X - 0.0015, _DIA_ROW_Y0 + 0.007),
     "KnurlDia": ((NECK_X + KNURL_END_X) / 2.0, _KNURL_DIA_Y),
     # Placed 3/4 along the relief so its line rises 3 mm left of the thread
     # callout.
@@ -340,25 +364,44 @@ SIDE_KEEP: dict[str, tuple[float, float]] = {
     "RearChamferSize": (REAR_X + 0.030, _sheet_y(-JOURNAL_DIA / 2.0) - 0.0065),
     # The journal's root at the pinion's rear face (the MHA-PD-15 ring's
     # seat), R.004 MAX: over the journal left of the pinion, right of the
-    # journal Ø's text and under the tooth-tip Ø's shoulder, its leader
+    # journal Ø's text and under the tooth-tip Ø's raised block, its leader
     # down to the corner.
     "JournalCornerRadius": (PINION_REAR_X - 0.016, _sheet_y(JOURNAL_DIA / 2.0) + 0.012),
 }
-# The knurl Ø's block: its rows hang left of its line, the widest a
-# callout row; detail B's crop stands left of it.
-KNURL_BLOCK_LEFT = SIDE_KEEP["KnurlDia"][0] - max(
-    map(len, KNURL_CALLOUT.splitlines())
-) * ABOVE_CALLOUT_CHAR_WIDTH
-KNURL_BLOCK_BOTTOM = (
-    _KNURL_DIA_Y - DIA_TEXT_BELOW - len(KNURL_CALLOUT.splitlines()) * BELOW_CALLOUT_ROW
-)
-KNURL_BLOCK_TOP = _KNURL_DIA_Y + DIA_TEXT_ABOVE
-if KNURL_BLOCK_BOTTOM < _DIA_ROW_Y0 + DIA_TEXT_ABOVE + ABOVE_CALLOUT_ROW + 0.002:
-    raise AssertionError("the knurl Ø's callout runs into the tooth-tip Ø's block")
-if _RELIEF_DIA_Y - DIA_TEXT_BELOW < KNURL_BLOCK_TOP + 0.0005:
-    raise AssertionError("the relief Ø's block runs into the knurl Ø's")
-if _RELIEF_DIA_Y + DIA_TEXT_ABOVE + ABOVE_CALLOUT_ROW > 0.2667 - 0.003:
+
+
+def text_box(name: str, keep: tuple[float, float] | None = None) -> Box:
+    """Sheet box of ``name``'s printed text at ``keep`` (SIDE_KEEP's by
+    default), from TEXT_EXTENTS."""
+    x, y = SIDE_KEEP[name] if keep is None else keep
+    left, bottom, right, top = TEXT_EXTENTS[name]
+    return Box(x + left, y + bottom, x + right, y + top)
+
+
+def text_gap(first: Box, second: Box) -> float:
+    """The layout audit's signed clearance: the largest separating gap,
+    negative when the boxes overlap."""
+    return max(
+        first.xmin - second.xmax, second.xmin - first.xmax,
+        first.ymin - second.ymax, second.ymin - first.ymax,
+    )
+
+
+# No two of the side view's measured texts read as one callout (the audit's
+# text-separation, which also covers its text-clearance), and each leader
+# shoulder over the journal stands a text height off the next (run
+# 20261130T103659311Z: the tip Ø's and R.004 MAX's ran 0.5 mm apart).
+for _first, _second in itertools.combinations(TEXT_EXTENTS, 2):
+    if text_gap(text_box(_first), text_box(_second)) < TEXT_SEPARATION:
+        raise AssertionError(f"{_first}'s text reads as one callout with {_second}'s")
+if (
+    SIDE_KEEP["OutsideDia"][1] - SHOULDER_DROP["OutsideDia"]
+    - (SIDE_KEEP["JournalCornerRadius"][1] - SHOULDER_DROP["JournalCornerRadius"])
+) < TEXT_SEPARATION:
+    raise AssertionError("the tooth-tip Ø's and the journal root's shoulders run together")
+if text_box("ReliefDia").ymax > 0.2667 - 0.003:
     raise AssertionError("the relief Ø's callout runs into the top border")
+KNURL_BLOCK = text_box("KnurlDia")
 # Callouts over the vertical Ø texts (a below-callout there would sit on
 # the Ø's own line unless it starts a space off it, as the journal's rear
 # chamfer row does), each one line.  Every kept tight band prints its
@@ -519,7 +562,7 @@ _DETAIL_FOCUS_M = (0.0, DETAIL_FOCUS_MM[1] / 1000.0, DETAIL_FOCUS_MM[0] / 1000.0
 DETAIL_RADIUS_MM = 3.05
 DETAIL_CROP_RADIUS = DETAIL_RADIUS_MM * _DS / 1000.0
 # Upper left above the rear view and the journal, left of the knurl Ø's
-# left-hanging block (KNURL_BLOCK_LEFT, checked below) and under the top
+# left-hanging block (KNURL_BLOCK, checked below) and under the top
 # border with the neck Ø's text over the crop.
 DETAIL_CENTER = (0.080, 0.225)
 CROP_NO_ERROR = 1  # swCropViewErrors_e.swCropViewErrors_NoError
@@ -580,7 +623,7 @@ if _line < END_CENTER[1] + HALF_OD + 0.005:
     raise AssertionError("the neck width's line runs into the rear view")
 if _left < 0.0127 + 0.005:
     raise AssertionError("the neck width's text runs past the border")
-if DETAIL_CENTER[0] + DETAIL_CROP_RADIUS + 0.002 > KNURL_BLOCK_LEFT:
+if DETAIL_CENTER[0] + DETAIL_CROP_RADIUS + 0.002 > KNURL_BLOCK.xmin:
     raise AssertionError("detail B's crop runs under the knurl Ø's block")
 # Top-left anchors. The label sits left of the crop, under the corner R's
 # text.
@@ -636,13 +679,14 @@ def _enlarged_sheet_angle(model_deg: float) -> float:
 
 
 # Span anvils straddle SPAN_TEETH teeth about their gap bisector (model 36°,
-# sheet 144°). Dimension line sits 26 mm out along the bisector, text 18.5 mm
-# along it so it clears both the overall length above and the construction line.
+# sheet 144°). Dimension line sits 26 mm out along the bisector, text 23 mm
+# along it, clear of VIEW C's centre mark under it and of the overall
+# length's dimension line over it (SPAN_TEXT_BOX, checked below).
 SPAN_BISECTOR_SHEET_RAD = _enlarged_sheet_angle(
     GAP_AZIMUTH_DEG + 180.0 * SPAN_TEETH / TEETH
 )
 _SPAN_LINE_OUT = 0.026
-_SPAN_TEXT_ALONG = 0.0185
+_SPAN_TEXT_ALONG = 0.023
 # Root envelope text sits along sheet 192° (10 mm left of the teeth, under
 # the VIEW C label); its leader runs from the text's right shoulder along
 # the sheet 216° gap bisector onto a gap floor.
@@ -664,6 +708,39 @@ ENLARGED_KEEP: dict[str, tuple[float, float]] = {
         ENLARGED_CENTER[1] + _ROOT_TEXT_OUT * math.sin(ROOT_LEADER_SHEET_RAD),
     ),
 }
+# The span's printed text as the layout audit read it (run
+# 20261130T103659311Z): its whole block, and its last row "SEE GEAR DATA",
+# from the keep.  VIEW C's automatic centre mark runs its vertical line
+# ENLARGED_CENTRE_MARK_REACH over the axis; at 18.5 mm along, that line
+# struck "DATA" (machinist review, same run).  At 23 mm the row stands a
+# half text height over the line's end, and the overall's dimension line,
+# lifted with its text (_OVERALL_LIFT), stands that far over the block.
+SPAN_TEXT_EXTENT = (-0.0211, -0.0091, 0.0210, 0.0101)
+SPAN_LAST_ROW_EXTENT = (-0.0175, -0.0091, 0.0175, -0.0056)
+ENLARGED_CENTRE_MARK_REACH = 0.0228
+
+
+def _span_box(extent: tuple[float, float, float, float]) -> Box:
+    x, y = ENLARGED_KEEP["ToothSpan"]
+    left, bottom, right, top = extent
+    return Box(x + left, y + bottom, x + right, y + top)
+
+
+SPAN_TEXT_BOX = _span_box(SPAN_TEXT_EXTENT)
+SPAN_LAST_ROW_BOX = _span_box(SPAN_LAST_ROW_EXTENT)
+_MARK_TOP = ENLARGED_CENTER[1] + ENLARGED_CENTRE_MARK_REACH
+if (
+    SPAN_LAST_ROW_BOX.xmin < ENLARGED_CENTER[0] < SPAN_LAST_ROW_BOX.xmax
+    and SPAN_LAST_ROW_BOX.ymin - _MARK_TOP < TEXT_CLEARANCE
+):
+    raise AssertionError("VIEW C's centre mark strikes the span's last row")
+if (
+    SIDE_KEEP["OverallLength"][1] - OVERALL_LINE_DROP - SPAN_TEXT_BOX.ymax
+    < TEXT_CLEARANCE
+):
+    raise AssertionError("the overall's dimension line runs into the span's text")
+if text_gap(SPAN_TEXT_BOX, text_box("OverallLength")) < TEXT_SEPARATION:
+    raise AssertionError("the span's text reads as one callout with the overall's")
 
 
 def _activate_view(adapter: Any, view: Any, *, label: str) -> str:
