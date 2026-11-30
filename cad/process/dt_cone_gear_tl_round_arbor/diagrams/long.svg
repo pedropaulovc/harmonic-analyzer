@@ -30,7 +30,7 @@
   <text class="label" x="400" y="346">from Z+.200 to Z-2.7050, past the part-off kerf</text>
   <line class="leader" x1="397" y1="326" x2="368" y2="321"/>
   <circle class="leader-dot" cx="368" cy="321" r="2"/>
-  <text class="label" x="560" y="130" text-anchor="end">stub (dotted): cut off in Op 180</text>
+  <text class="label" x="560" y="130" text-anchor="end">stub (dotted): cut off in Op 190</text>
   <line class="leader" x1="563" y1="126" x2="680" y2="139.5"/>
   <circle class="leader-dot" cx="680" cy="139.5" r="2"/>
 </svg>

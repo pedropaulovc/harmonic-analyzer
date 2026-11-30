@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- To scale, 200 px/in: the arbor's grip Ø.61 (cad.outer_dia_mm) in the 3-jaw over a brass shim wrap, the grip end .25 out of the jaw fronts (grip_stickout_in) at x=600; the rest of the arbor, 2.31 long, back in the jaws and the chuck's bore (dashed, hidden). The 3-jaw schematic; the shim's thickness schematic (not on record); the AR tool schematic, its point on the grip end. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 3, Op 200: the AR tool faces the parted grip end to the 2.56 length (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 220: the AR tool faces the parted grip end to the 2.56 length (to scale, 200 px/in)</text>
   <rect class="fixture-vise" x="200" y="69" width="310" height="262"/>
   <rect class="clamp" x="510" y="106" width="40" height="30"/>
   <rect class="clamp" x="510" y="264" width="40" height="30"/>

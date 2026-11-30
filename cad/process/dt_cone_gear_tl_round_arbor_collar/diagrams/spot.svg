@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- To scale, 400 px/in along and across the axis, from above (the cross-slide at the bottom): Z0 the faced end at x=560; the Ø.375 bar (cad.stock_dia_mm) .49 out of the jaw fronts (cad.stickout_in), .47 once faced (face_allowance_in .02), the jaw fronts at Z-.470; the collar .300 long (cad.part_off_in) behind Z0. The 3-jaw's body and jaws are schematic (not on record); the bar's rest runs on into the chuck. The No. 3 centre drill (centre-drills-carbide-60 member 3: its pilot 7/64, its body 1/4 the trade size's) at the end of its cut, the countersink Ø.18 across at Z0; the tailstock drill chuck schematic (not on record). -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 1, Op 20: the No. 3 centre drill spots the centre to about Ø.18 (to scale, 400 px/in)</text>
+  <rect class="fixture-vise" x="120" y="90" width="212" height="220"/>
+  <rect class="clamp" x="332" y="95" width="40" height="30"/>
+  <rect class="clamp" x="332" y="275" width="40" height="30"/>
+  <path class="part-rest" d="M113 125L372 125L372 275L113 275L110 250L113 225L110 200L113 175L110 150Z"/>
+  <rect class="part-kept" x="372" y="125" width="188" height="150"/>
+  <line class="centre-line" x1="10" y1="200" x2="750" y2="200"/>
+  <path class="cutter" d="M495.4 178.2L535.4 178.2L584.25 150L654.25 150L654.25 130L760 130L760 270L654.25 270L654.25 250L584.25 250L535.4 221.8L495.4 221.8Z"/>
+  <line class="arrow" x1="644.25" y1="320" x2="584.25" y2="320"/>
+  <line class="datum" x1="560" y1="50" x2="560" y2="92"/>
+  <text class="datum-label" x="566" y="60">Z0 the faced end</text>
+  <text class="label" x="120" y="380">3-jaw on the Ø.375 bar</text>
+  <line class="leader" x1="268.2" y1="376" x2="352" y2="297"/>
+  <circle class="leader-dot" cx="352" cy="297" r="2"/>
+  <text class="label" x="740" y="365" text-anchor="end">No. 3 centre drill from the tailstock:</text>
+  <text class="label" x="740" y="381" text-anchor="end">countersink about Ø.18 across</text>
+  <line class="leader" x1="614.25" y1="351" x2="614.25" y2="250"/>
+  <circle class="leader-dot" cx="614.25" cy="250" r="2"/>
+</svg>

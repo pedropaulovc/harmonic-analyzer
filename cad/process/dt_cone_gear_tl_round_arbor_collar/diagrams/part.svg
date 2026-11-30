@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- To scale, 400 px/in along and across the axis, from above (the cross-slide at the bottom): Z0 the faced end at x=560; the Ø.375 bar (cad.stock_dia_mm) .49 out of the jaw fronts (cad.stickout_in), .47 once faced (face_allowance_in .02), the jaw fronts at Z-.470; the collar .300 long (cad.part_off_in) behind Z0. The 3-jaw's body and jaws are schematic (not on record); the bar's rest runs on into the chuck. The P1 blade .0625 wide to scale (blade_width_in), its tailstock-side face at Z-.300, cut in to the #1 hole (hidden, dashed). -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 1, Op 40: the blade parts the collar off, its tailstock-side face at Z-{{cad.part_off_in:.3dot}} (to scale, 400 px/in)</text>
+  <rect class="fixture-vise" x="120" y="90" width="212" height="220"/>
+  <rect class="clamp" x="332" y="95" width="40" height="30"/>
+  <rect class="clamp" x="332" y="275" width="40" height="30"/>
+  <path class="part-rest" d="M113 125L372 125L372 275L113 275L110 250L113 225L110 200L113 175L110 150Z"/>
+  <rect class="part-kept" x="372" y="125" width="188" height="150"/>
+  <rect class="hidden" x="413.6" y="154.4" width="146.4" height="91.2"/>
+  <rect class="part-removed" x="415" y="125" width="25" height="29.4"/>
+  <rect class="part-removed" x="415" y="245.6" width="25" height="29.4"/>
+  <line class="centre-line" x1="10" y1="200" x2="750" y2="200"/>
+  <path class="cutter" d="M415 245.6L440 245.6L440 390L433.75 387L427.5 390L421.25 387L415 390Z"/>
+  <line class="arrow" x1="456" y1="380" x2="456" y2="320"/>
+  <line class="datum" x1="560" y1="50" x2="560" y2="92"/>
+  <text class="datum-label" x="566" y="60">Z0 the faced end</text>
+  <text class="label" x="120" y="380">3-jaw on the Ø.375 bar</text>
+  <line class="leader" x1="268.2" y1="376" x2="352" y2="297"/>
+  <circle class="leader-dot" cx="352" cy="297" r="2"/>
+  <text class="label" x="740" y="330" text-anchor="end">P1 blade: its tailstock-side face</text>
+  <text class="label" x="740" y="346" text-anchor="end">at Z-{{cad.part_off_in:.3dot}}, cut in to the hole</text>
+  <line class="leader" x1="442" y1="352" x2="442" y2="330"/>
+  <circle class="leader-dot" cx="442" cy="330" r="2"/>
+</svg>
