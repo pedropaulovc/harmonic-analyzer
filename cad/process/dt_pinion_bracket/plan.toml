@@ -318,10 +318,6 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-speed_kind = "other"
-tool = "files"
-drilling = "none"
-sizing = "other"
 instruction = "Mark face A (either broad face, left as bought) with marking fluid and an A; keep it free of dings: it is the strap's face A."
 
 [[setups.operations]]
@@ -485,14 +481,14 @@ tool = "files"
 drilling = "none"
 sizing = "other"
 instruction = "File each bridge's stub back to the arbor end's round, following the milled arc on either side of it. Keep the seat flank and the far flank free of dings: the far flank seats on the parallels in Setup 4 and the seat flank takes the seat."
-inspection = "Each strap, the filed arbor end's radius {{cad.arbor_end_radius_min_in:.3dot}}–{{cad.arbor_end_radius_max_in:.3dot}}: the calipers' jaw tips closed on the wall between the arbor bore and the end's apex, plus half the bore (.3125). Over: file again. Under: measure again; still under, that strap is scrap; make another from Setup 1."
+inspection = "Each strap, the filed arbor end's radius {{cad.arbor_end_radius_min_in:.3dot}}–{{cad.arbor_end_radius_max_in:.3dot}}: the calipers' jaw tips closed on the wall between the arbor bore and the end's apex, plus .1563 (half the 5/16 bore). Over: file again. Under: measure again; still under, that strap is scrap; make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.arbor_end_radius_band_mm}}" },
 ]
 
 [[setups.operations]]
 instruction = "Each strap: measure the pivot end's radius and write it on the strap's face B to .001 (Setup 4 sets X0 and checks the seat from it)."
-inspection = "Pivot end's radius {{cad.pivot_end_radius_min_in:.3dot}}–{{cad.pivot_end_radius_max_in:.3dot}}: the calipers' jaw tips closed on the wall between the pivot bore and the end's apex, plus half the bore (.2510). Over: file the end evenly along its milled arc, measure again and write the new reading. Under: measure again; still under, the metal is gone: that strap is scrap; make another from Setup 1."
+inspection = "Pivot end's radius {{cad.pivot_end_radius_min_in:.3dot}}–{{cad.pivot_end_radius_max_in:.3dot}}: the calipers' jaw tips closed on the wall between the pivot bore and the end's apex, plus .1255 (half the .2510 bore). Over: file the end evenly along its milled arc, measure again and write the new reading. Under: measure again; still under, the metal is gone: that strap is scrap; make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.pivot_end_radius_band_mm}}" },
 ]

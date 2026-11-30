@@ -179,7 +179,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Scribe {{process.blank_length_in:.2dot}} in from the rod end and saw on the waste side of the line; let the blank drop clear onto the saw base. Saw the second blank, then a {{process.trial_offcut_in:.2dot}} in trial offcut, the same way. File the burrs off the sawn ends."
+instruction = "Scribe {{process.blank_length_in:.2dot}} in from the rod end and saw on the waste side of the line; let the blank drop clear onto the saw base. Saw the second blank, then a {{process.trial_offcut_in:.2dot}} in trial offcut, the same way."
 feed = "saw arm lowered by hand"
 
 [[setups]]
