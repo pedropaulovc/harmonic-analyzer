@@ -26,10 +26,10 @@ traveler is rendered (``prechips_traveler.py`` runs :func:`check` first):
   cut here, outside an outside cylinder the hole lies partly inside (and
   inside no other), or past a planar face is open;
 - **entry**: from either end, past any stations open all round, a run of
-  stations partly open past the outside (no void in it) that starts with at
-  least half the wall open and closes before the hole's other end, longer
-  than :data:`ENTRY_LENGTH` of the hole's diameter: the drill enters (or
-  leaves) a curved, cornered or inclined face, not a face square to it;
+  stations partly past the outside (voids aside) that starts with at least
+  half the wall past it and closes before the hole's other end, longer than
+  :data:`ENTRY_LENGTH` of the hole's diameter: the drill enters (or leaves) a
+  curved, cornered or inclined face, not a face square to it;
 - **side**: elsewhere along the hole, the wall's open part is one-sided,
   unbalancing the closed wall's normals as much as a one-sided gap of
   :data:`SIDE_FRACTION` of the circumference would, along more than
@@ -324,22 +324,23 @@ def _open(
     return void, outside, found
 
 
-def _entry_runs(fraction: np.ndarray, outside_only: np.ndarray) -> np.ndarray:
+def _entry_runs(fraction: np.ndarray, past: np.ndarray) -> np.ndarray:
     """The stations of each end's entry: from either end, past any stations
-    open all round, the run partly open past the outside (no void in it)
-    that starts with at least half the wall open and closes (the wall whole)
-    before the hole's other end."""
+    open all round (``fraction``), the run partly open past the outside
+    (``past``: the share of the wall past it, voids aside) that starts with at
+    least half the wall past it and closes (nothing past it) before the hole's
+    other end."""
     runs = np.zeros(fraction.shape, bool)
     for order in (range(len(fraction)), range(len(fraction) - 1, -1, -1)):
-        stations = [i for i in order]
+        stations = list(order)
         k = 0
         while k < len(stations) and fraction[stations[k]] >= 1:
             k += 1
         run = []
-        while k < len(stations) and 0 < fraction[stations[k]] < 1 and outside_only[stations[k]]:
+        while k < len(stations) and 0 < past[stations[k]] < 1:
             run.append(stations[k])
             k += 1
-        if run and fraction[run[0]] >= 0.5 and k < len(stations) and fraction[stations[k]] == 0:
+        if run and past[run[0]] >= 0.5 and k < len(stations) and past[stations[k]] == 0:
             runs[run] = True
     return runs
 
@@ -374,22 +375,24 @@ def hazards(part: str, cylinders: Sequence[Cylinder], planes: Sequence[Plane], o
         points = np.asarray(hole.origin) + stations[:, None, None] * axis + ring[None, :, :]
         holding = [c for c in solids if _held(points, c)]
         void, outside, _found = _open(points, hole, voids, holding, solids, planes)
-        opened = void | outside
-        fraction = opened.mean(axis=1)
-        partial = (fraction > 0) & (fraction < 1)
-        entry = _entry_runs(fraction, (outside & ~void).any(axis=1))
+        fraction = (void | outside).mean(axis=1)
+        past = outside.mean(axis=1)
+        entry = _entry_runs(fraction, past)
         if entry.sum() * step > ENTRY_LENGTH * dia:
             names = _names(points[entry], hole, voids, holding, solids, planes, owner, outside_only=True)
             found.append(
-                Hazard(part, hole.name, "entry", dia, float(fraction[entry].max()), float(entry.sum() * step), names)
+                Hazard(part, hole.name, "entry", dia, float(past[entry].max()), float(entry.sum() * step), names)
             )
-        # The closed wall's resultant: zero when the open part is balanced
-        # (a ridge crossed square, a slit along the axis).
+        # Along the entry only a void opens the wall to the side. The closed
+        # wall's resultant: zero when the open part is balanced (a ridge
+        # crossed square, a slit along the axis).
+        opened = void | (outside & ~entry[:, None])
+        share = opened.mean(axis=1)
         imbalance = np.linalg.norm((~opened).astype(float) @ radial, axis=1) / _ANGLES
-        side = partial & ~entry & (imbalance > unbalanced)
+        side = (share > 0) & (share < 1) & (imbalance > unbalanced)
         if side.sum() * step > SIDE_LENGTH * dia:
             names = _names(points[side], hole, voids, holding, solids, planes, owner)
-            found.append(Hazard(part, hole.name, "side", dia, float(fraction[side].max()), float(side.sum() * step), names))
+            found.append(Hazard(part, hole.name, "side", dia, float(share[side].max()), float(side.sum() * step), names))
     return found
 
 
