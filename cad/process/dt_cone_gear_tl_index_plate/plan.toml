@@ -371,7 +371,7 @@ machine_kind = "other"
 title = "Bench: saw the tabs, deburr, inspect"
 machine = "Bench, bench vise"
 indexing = "none"
-diagram = { file = "diagrams/tabs.svg", alt = "From above: the blank flat, front face up, its left edge in the bench vise; the plate inside the frame on its four tabs; the hacksaw blade on the straight line along the plate's edge at the left tab, .02 outside it, across the whole blank, sawing down through the frame and the tab." }
+diagram = { file = "diagrams/tabs.svg", alt = "Front view: the blank upright in the bench vise, front face toward the viewer, an uncut edge in the jaws; the plate inside the frame on its four tabs; the cut line .02 under the plate's edge at the bottom tab; the hacksaw blade level, seen end-on, sawing in from the left end toward the tab." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -381,7 +381,7 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "The blank flat, front face up, an uncut edge .25 in into the bench vise, the tab next to it. Saw straight across the blank along the plate's edge at that tab, .02 outside it, down through the frame and the tab; hold the rest as the cut parts it. Turn the rest 90°, grip it by the next uncut edge and saw the next tab the same way; the fourth cut frees the plate."
+instruction = "The blank upright in the bench vise, front face toward you, an uncut edge .25 in into the jaws, the tab at the bottom. Saw along the line .02 under the plate's edge there, the blade level, strokes through the thickness: in from each end of the line to the tab. Hold the rest as it parts; turn it 90° to the next uncut edge and saw the next tab the same way; the fourth cut frees the plate."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -395,7 +395,7 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Every hole's mouth on both faces, the bore's and the counterbores' edges: a light turn of the countersink, edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
+instruction = "Every small hole's mouth on both faces and the counterbores' edges: a light turn of the countersink; the bore's two edges: the scraper. Edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
 
 [[setups.operations]]
 instruction = "Measure the OD with calipers at three places 60° apart."
