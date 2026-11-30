@@ -63,9 +63,9 @@ no longer occurs, refuses the plan's pictures: exit 2, every output removed,
 each named.
 
 Then ``work_lines.check`` lays the hobby sheet out in the printing browser
-and counts each operation's Work-cell lines (Rule T12): an operation printing
-over six lines, not counting its Check paragraph, refuses the render: exit 2,
-every output removed, each operation named.
+and counts each operation's printed lines (Rule T12): a Work cell over six, or
+the op's Check paragraph over four, refuses the render: exit 2, every output
+removed, each operation named.
 
 The sheet's availability rows ("To buy", "Bought, not received", "To make")
 are prechips' own, derived from the inventory the shop's ``[sheet]
@@ -525,7 +525,7 @@ def main(argv: list[str] | None = None) -> int:
             return _fail(root, args.stem, exc, 1, outputs)
         if walls:
             exc = RuntimeError(
-                f"operations over {work_lines.LIMIT} printed lines on "
+                f"operations over T12's printed-line limits on "
                 f"{sheets[_process_plans.PDF_PROFILE].name} (cad/scripts/work_lines.py; "
                 "split or shorten them):\n  " + "\n  ".join(walls)
             )

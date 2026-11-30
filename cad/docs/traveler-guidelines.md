@@ -1,9 +1,9 @@
 ---
 # Bump major_version when an edit should change traveler machinist-review
 # verdicts; other edits do not re-run cached reviews.
-major_version: 4
+major_version: 5
 ---
-# Traveler guidelines (machinist review v4)
+# Traveler guidelines (machinist review v5)
 
 The standard every process traveler (CNC setup sheet, manual-lathe traveler and
 saw/bench sheet) in this project is written to and reviewed against. Authors
@@ -64,7 +64,8 @@ How `drawing-guidelines.md` applies to a traveler review:
   physical features), rule 25 (every sheet agrees with every other) and rule 26
   (standard shop words and unit discipline).
 - **Applies by analogy:** rule 22's step discipline (concise steps, check and
-  remedy separated, consumables named) and rule 23's requirement to name
+  remedy separated, as a Stop line or a conditional op per rule T12,
+  consumables named) and rule 23's requirement to name
   adhesives and retaining compounds by product and grade.
 - **Does not apply to travelers:** rule 7's ban on methods (methods are the
   traveler's purpose), rules 5–6 and 8–15 on schematic setup pictures (setup
@@ -364,7 +365,9 @@ defect** (`over_specification`, rule T15) just as a broken check is:
 - **In-process gate remedies:** an in-process check happens while the part can
   still be saved or stopped before wasting downstream setups, and states a
   concrete fail action (`stop`, `scrap`, or how to re-skim — never a vague
-  `goes back for a skim` on a fixed-Z file). Keep check and remedy distinct.
+  `goes back for a skim` on a fixed-Z file). Keep check and remedy distinct:
+  the remedy is a Stop line or step in the check's op, or its own conditional
+  remedy op (rule T12).
 
 ### Rule T11 — Instruments stay within the declared shop
 
@@ -384,12 +387,26 @@ defect** (`over_specification`, rule T15) just as a broken check is:
 ### Rule T12 — Operations read cleanly at the machine
 
 - Operations are numbered in execution order (`10, 20, …`). Each numbered op
-  covers **one coherent action group** in **at most six printed lines** on the
-  rendered sheet: the lines of its Work cell, each step of a steps list
-  included, its separate **Check:** paragraph not. Split multi-stage
-  preparation/bonding essays into separate numbered ops. The render measures
-  this in the browser that prints the sheet (`cad/scripts/work_lines.py`) and
-  refuses an op over six; a count from the plan's text cannot see the wrap.
+  covers **one coherent action group** in **at most six printed lines** in
+  its Work cell (each step of a steps list included) and **at most four
+  printed lines** in its own **Check:** paragraph, on the rendered sheet.
+  Split multi-stage preparation/bonding essays into separate numbered ops. The
+  render measures both in the browser that prints the sheet
+  (`cad/scripts/work_lines.py`) and refuses an op over either; a count from
+  the plan's text cannot see the wrap.
+- Do not fragment an op. A fragment is either a lone stop or check (an op
+  that only judges, or stops on, the action of the op before it) split off
+  the op whose action it judges, or a timed sequence (glue, accelerator, then
+  press within 10 seconds) cut across ops. Either is a presentation finding:
+  the stop or check belongs in the op whose action it judges, the sequence in
+  one op. Over a limit, shorten the text, or split between whole actions, each
+  op with its own check.
+- A conditional remedy op is not a fragment. An op the operator runs only when
+  the check before it fails may stand as its own op when it reads as
+  conditional: it opens with its condition and a colon, then gives the rework
+  and where the route goes next (`If over .502: one more light pass, then Op
+  120 again.`). A remedy op with no stated condition, or no way back into the
+  route, is a presentation finding.
 - Program sub-sections that run continuously inside one NC file without operator
   intervention (such as roughing, finishing and cutting through an outline in
   one `Pnn` run) should make clear they are stages of that running file rather

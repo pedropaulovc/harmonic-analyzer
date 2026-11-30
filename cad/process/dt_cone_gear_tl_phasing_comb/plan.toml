@@ -286,7 +286,7 @@ instruction_detailed = "Edge finder (900 rpm). Y: its tip .10 below the jaw top,
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Mike the blank 1/4 in in from its front edge at three spots: 1/2 in in from each end and at the middle. Write the three readings down: op 140 subtracts each from its Z reading to find the tape stack there."
+instruction = "Mike the blank 1/4 in in from its front edge at three spots: 1/2 in in from each end and at the middle. Write the three readings down: op 130 subtracts each from its Z reading to find the tape stack there."
 feed = "hand"
 
 [[setups.operations]]
@@ -326,13 +326,10 @@ tool = "glue"
 drilling = "none"
 sizing = "other"
 steps = [
-  { kind = "action", text = "Glue: thick CA on the plate's tape inside the marked place, a zigzag bead about 1/16 wide, lines about 3/4 in apart, kept 1/4 in inside the marks: about 6 in of bead, .4 sq in. No glue on bare metal." },
-  { kind = "action", text = "Mist the accelerator on the blank's tape (the face with no glue), two or three sprays." },
+  { kind = "action", text = "CA zigzag 1/4 in inside the marks: a 1/16 bead, lines 3/4 in apart, about 6 in (.4 sq in); none on bare metal." },
+  { kind = "action", text = "Mist accelerator on the blank's tape, two or three sprays." },
+  { kind = "action", text = "Within about 10 seconds: the blank tape down, left end and back edge on the marks (no sliding after); press flat with a block 1 minute; wait 5 minutes." },
 ]
-feed = "hand"
-
-[[setups.operations]]
-instruction = "Press, within about 10 seconds of the spray (the glue grabs at once; the blank cannot be slid after): lower the blank, tape down, its left end and back edge on the marks. Press it down over its whole face with a flat block for 1 minute. Then wait 5 minutes."
 feed = "hand"
 
 [[setups.operations]]
@@ -343,7 +340,7 @@ feed = "hand"
 steps = [
   { kind = "action", text = "Check, stack: spindle stopped, the tip dragging the same leaf on the blank's top at op 60's three spots; read Z. Stack = reading − .0020 (the leaf) − that spot's op 60 thickness." },
   { kind = "check", text = "Every stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}; the two ends within .002 of each other." },
-  { kind = "stop", text = "Outside the band or ends differing more: Z up, plate left in the vise (`G54` stands); free the blank as ops 200–210 free the comb, peel the plate's tape; ops 70–120, then this op again." },
+  { kind = "stop", text = "Outside the band or ends differing more: Z up, plate left in the vise (`G54` stands); free the blank as ops 190–200 free the comb, peel the plate's tape; ops 70–110, then this op again." },
 ]
 feed = "hand"
 
@@ -351,7 +348,7 @@ feed = "hand"
 steps = [
   { kind = "action", text = "Check, push test: jog Z up 1 in clear. With the heel of the hand push the blank hard along and across; try to lift each corner with a thumbnail." },
   { kind = "check", text = "No movement, no creak, no lifted corner." },
-  { kind = "stop", text = "Any movement: the plate left in the vise, free the blank as ops 200–210 free the comb, peel the plate's tape, then ops 70–120 and ops 140–150 again." },
+  { kind = "stop", text = "Any movement: the plate left in the vise, free the blank as ops 190–200 free the comb, peel the plate's tape, then ops 70–110 and ops 130–140 again." },
 ]
 feed = "hand"
 
@@ -383,8 +380,9 @@ feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "check", text = "After homing again in this setup (a power cycle, an E-stop, an alarm or a crash): the blank has not moved or lifted on its bond." },
-  { kind = "stop", text = "A zero off, or the plate moved with the blank still fast: seat the plate back and set `G54` again (ops 50 and 130); a started outline is run again from its start (it retraces at size). The blank moved on its bond: before the outline, free and bond it again (op 150); after, scrap it and snip another (Setup 1)." },
+  { kind = "action", text = "After homing again here (a power cycle, an E-stop, an alarm or a crash), before any cut: look at the blank and the plate." },
+  { kind = "check", text = "The blank has not moved or lifted on its bond." },
+  { kind = "stop", text = "A zero off, or the plate moved with the blank fast: reseat the plate, set `G54` again (ops 50 and 120); rerun a started outline from its start (it retraces at size). The blank moved on its bond: before the outline, free and rebond it (op 140); after, scrap it and snip another (Setup 1)." },
 ]
 feed = "hand"
 
@@ -439,13 +437,8 @@ tool = "stone"
 drilling = "none"
 sizing = "other"
 instruction = "Rub each face of the comb flat on the 320-grit face of the two-grit sharpening stone to take the cut's burr off; break the edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the smooth file, every edge, the blade steps' corners included."
-feed = "hand"
-
-[[setups.operations]]
-steps = [
-  { kind = "check", text = "The comb lies flat on the bare plate top: no arm rocks or stands up when pressed at its end, and no light shows under either arm along its length." },
-  { kind = "stop", text = "An arm stands up: press it flat between thumb and plate and check again; then check its grip span and spring width below." },
-]
+inspection = "Flat on the bare plate top: no arm rocks or stands up when pressed at its end, no light under either arm.\nStop: An arm up: press it flat between thumb and plate, check again; then check its grip span and spring width below."
+gauge_checks = "other"
 feed = "hand"
 
 [[setups.operations]]

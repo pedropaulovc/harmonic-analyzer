@@ -243,11 +243,11 @@ speed_kind = "spindle"
 tool = "endmill-1-4"
 drilling = "none"
 sizing = "other"
-instruction = "The pilot: the end mill in the tailstock drill chuck, short. Feed it until its end just touches the faced end and zero the quill scale there. Plunge slowly to {{cad.pilot_depth_in:.3dot}}, backing out to clear chips every .03: its square corner leaves the floor's R{{cad.pilot_corner_radius_max_mm:in.3dot}} MAX and its end the flat floor."
+instruction = "The pilot: the end mill in the tailstock drill chuck, short. Touch its end on the faced end and zero the quill scale. Plunge slowly to {{cad.pilot_depth_in:.3dot}}, backing out every .03 for chips: its square corner leaves the floor's R{{cad.pilot_corner_radius_max_mm:in.3dot}} MAX. Mike the finished {{cad.pilot_mate}} journal's end: J. Try the pins from {{process.pilot_go_pin_in:.3dot}} up: P is the largest that enters. Write J and P down."
 diagram = { file = "diagrams/bar-pilot.svg", alt = "To scale: the 1/4 end mill from the tailstock plunged to the pilot's flat floor, {{cad.pilot_depth_in:.3dot}} from Z0." }
 settings = "lathe-plunge-1-4-c360"
 cut_diameter_mm = "{{process.pilot_cutter_dia_mm}}"
-inspection = "The pilot is accepted on its mate (drawing note 2: clearance {{cad.pilot_diametral_clearance_min_in:.4dot}}–{{cad.pilot_diametral_clearance_max_in:.3dot}} on the {{cad.pilot_mate}} journal). Mike the finished {{cad.pilot_mate}} journal's end: J. The journal's end enters to the floor. Try the pins from {{process.pilot_go_pin_in:.3dot}} up: P is the largest that enters. P less J is {{cad.pilot_diametral_clearance_min_in:.4dot}}–{{process.pilot_pin_over_journal_max_in:.3dot}} (the pilot is under P plus .001); write J and P down. Depth {{cad.pilot_depth_min_in:.3dot}}–{{cad.pilot_depth_max_in:.3dot}} from the faced end, calipers' depth rod beside the #33 hole (a supply size); write it down."
+inspection = "Accepted on its mate (drawing note 2: clearance {{cad.pilot_diametral_clearance_min_in:.4dot}}–{{cad.pilot_diametral_clearance_max_in:.3dot}} on the {{cad.pilot_mate}} journal): the journal's end enters to the floor; P less J {{cad.pilot_diametral_clearance_min_in:.4dot}}–{{process.pilot_pin_over_journal_max_in:.3dot}}. Depth {{cad.pilot_depth_min_in:.3dot}}–{{cad.pilot_depth_max_in:.3dot}} from the faced end, calipers' depth rod beside the #33 hole (a supply size); write it down."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = [6.35, 6.4516] }, { gauge = "micrometers", band_mm = [0.0127, 0.1016] }, { gauge = "calipers", band_mm = "{{cad.pilot_depth_band_mm}}" }]
 
 [[setups.operations]]
@@ -341,18 +341,14 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Web hole: the {{cad.web_hole_dia_min_in:.3dot}} pin enters it and the {{cad.web_hole_dia_max_in:.3dot}} pin does not."
-inspection = "Web hole Ø{{cad.web_hole_dia_min_in:.3dot}}–{{cad.web_hole_dia_max_in:.3dot}}."
+inspection = "Web hole Ø{{cad.web_hole_dia_min_in:.3dot}}–{{cad.web_hole_dia_max_in:.3dot}}. Out: the cup is scrap, not reworked; make another from Setup 1."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.web_hole_dia_band_mm}}" }]
 feed = "hand"
 
 [[setups.operations]]
 instruction = "Pilot again, after Setup 2's jaws held it: the {{cad.pilot_mate}} journal's end still enters to the floor, tried at three places round the mouth (a jaw-pressed wall closes the pilot)."
-inspection = "The journal's end enters to the floor at all three places and pin P of Op 70 still enters."
+inspection = "The journal's end enters to the floor at all three places and pin P of Op 70 still enters. Either refused: the cup is scrap, not reworked; make another from Setup 1."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = [6.35, 6.4516] }]
-feed = "hand"
-
-[[setups.operations]]
-instruction = "A cup failing Op 160 or Op 170 is scrapped, not reworked: make another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]

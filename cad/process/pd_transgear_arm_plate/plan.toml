@@ -441,14 +441,8 @@ drilling = "none"
 sizing = "other"
 instruction = "Saw one blank {{process.blank_length_min_mm:in.2f}}–{{process.blank_length_max_mm:in.2f}} long, aiming at {{process.blank_length_in:.2f}}, off the 1/4 x 1-1/2 in bar, marked off with the steel rule. Saw one spoil block about 3.5 long off the 1 x 3 in 6061 bar. File the burrs off every sawn end."
 feed = "hand"
-inspection = "Blank {{process.blank_length_min_mm:in.2f}}–{{process.blank_length_max_mm:in.2f}} long (steel rule): the 2.16 plate with .10 at the round's end and .14–.24 at the top."
+inspection = "Blank {{process.blank_length_min_mm:in.2f}}–{{process.blank_length_max_mm:in.2f}} long (steel rule): the 2.16 plate with .10 at the round's end and .14–.24 at the top. Shorter: saw another. Longer: saw it back to length."
 gauge_checks = [{ gauge = "steel-rule-48", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
-
-[[setups.operations]]
-steps = [
-  { kind = "stop", text = "A blank shorter: saw another. Longer: saw it back to length." },
-]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Pick the straighter long edge as the C edge (datum C) and mark it C; mark one sawn end R (the round's end). Lay the blank with C away from you and R to the right: the face down is face A, the face up the rear face."
@@ -456,17 +450,11 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Mic the blank's thickness at its middle and 1/2 in in from each end, 1/2 in in from its front edge, and its width at both ends. Write each thickness on the rear face over its spot with marking fluid (face A is degreased and bonded): Setup 2 checks the tape stack from the end ones and sets Z0 from the middle one."
-inspection = "Every thickness reading {{process.blank_thickness_min_mm:in.4dot}}–{{process.blank_thickness_max_mm:in.4dot}} and the width {{process.blank_width_min_mm:in.4dot}}–{{process.blank_width_max_mm:in.4dot}}: the bar as supplied, this traveler's incoming-stock gate (the width sets the side edges)."
+inspection = "Every thickness reading {{process.blank_thickness_min_mm:in.4dot}}–{{process.blank_thickness_max_mm:in.4dot}} and the width {{process.blank_width_min_mm:in.4dot}}–{{process.blank_width_max_mm:in.4dot}}: the bar as supplied (incoming-stock gate). A thickness under {{process.blank_thickness_min_mm:in.4dot}} but over {{cad.rear_face_thickness_max_in:.3dot}}: go on; Z0 comes from the written readings. A thickness over {{process.blank_thickness_max_mm:in.4dot}}, or the width outside: the facing is sized to the supplied band; scrap the blank and saw no plate from this bar."
 gauge_checks = [
   { gauge = "micrometers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] },
   { gauge = "micrometers", band_mm = ["{{process.blank_width_min_mm}}", "{{process.blank_width_max_mm}}"] },
 ]
-
-[[setups.operations]]
-steps = [
-  { kind = "stop", text = "A thickness under {{process.blank_thickness_min_mm:in.4dot}} but over {{cad.rear_face_thickness_max_in:.3dot}}: go on (the facing takes less off; Z0 comes from the written readings). A thickness over {{process.blank_thickness_max_mm:in.4dot}}, or the width outside: the facing levels and passes are sized to the bar's supplied band; scrap the blank and saw no plate from this bar." },
-]
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -499,15 +487,7 @@ instruction = "Burnish both tapes down hard with the round back of a screwdriver
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Stand a 1-2-3 block on the fixed jaw's top, its 3 in face against the spoil block's edge. GH1200 thick (1500 cps) CA on the block's tape: a zigzag bead about 1/16 in wide, its lines about 3/4 in apart, kept 1/4 in inside where the blank goes (about 1 x 2 in, about 4 in of bead). Then mist Starbond accelerator, two or three sprays, on face A's tape. No glue on bare metal."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "Within about 10 seconds of the spray, lower the blank onto the glue, face A down, its C edge against the 1-2-3 block, its R end on the pencil line: the glue grabs at once and the blank cannot be slid afterwards. Press it down by hand over its whole face for 1 minute. Take the 1-2-3 block away."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "Wait 5 minutes before touching the blank (the glue cures in seconds with the accelerator; 1 minute pressed and 5 minutes waited is the shop's margin)."
+instruction = "1-2-3 block on the fixed jaw's top, its 3 in face against the spoil block's edge. GH1200 thick (1500 cps) CA on the block's tape: a zigzag bead about 1/16 in wide, lines about 3/4 in apart, 1/4 in inside the blank's place (about 1 x 2 in, about 4 in of bead); no glue on bare metal. Mist Starbond accelerator, two or three sprays, on face A's tape. Within about 10 seconds lower the blank on, face A down, C edge against the 1-2-3 block, R end on the pencil line: it grabs at once; no sliding. Press it down all over by hand 1 minute; take the 1-2-3 block away. Wait 5 minutes before touching it."
 feed = "hand"
 
 [[setups.operations]]
@@ -537,14 +517,8 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "The blank lies along X: back the edge finder off .10 in +Y; MDI `G0 X−1.2992` (1/2 in in from the far end of the shortest blank), touch the C edge again from +Y and read the work Y. `M5`."
-inspection = "The second C-edge reading within .002 of the first (the blank lies along X)."
+inspection = "The second C-edge reading within .002 of the first (the blank lies along X). More: peel the blank off as Setup 3 frees the plate, clean both faces, and tape and bond again from this setup's first op."
 gauge_checks = "other"
-feed = "hand"
-
-[[setups.operations]]
-steps = [
-  { kind = "stop", text = "More: peel the blank off as Setup 3 frees the plate, clean both faces, and tape and bond again from this setup's first op." },
-]
 feed = "hand"
 
 [[setups.operations]]
@@ -650,7 +624,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Still bonded: the .250 pin standing in each countersink, the calipers' depth rod from the rear face beside it to the pin's top, less the pin's miked length, is where the pin's end sits."
-inspection = "The pin's end {{process.sink_pin_depth_min_mm:in.4dot}}–{{process.sink_pin_depth_max_mm:in.4dot}} below the rear face (rim Ø{{cad.screw_hole_1_csk_dia_min_in:.3dot}}–{{cad.screw_hole_1_csk_dia_max_in:.3dot}})."
+inspection = "The pin's end {{process.sink_pin_depth_min_mm:in.4dot}}–{{process.sink_pin_depth_max_mm:in.4dot}} below the rear face (rim Ø{{cad.screw_hole_1_csk_dia_min_in:.3dot}}–{{cad.screw_hole_1_csk_dia_max_in:.3dot}}). Both in band: skip the next op. A pin's end higher (rim small): the next op. Lower (rim large): the countersink is oversize; scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "pin-gauges-minus", band_mm = "{{cad.screw_hole_1_csk_dia_band_mm}}" },
   { gauge = "calipers", band_mm = ["{{process.sink_pin_depth_min_mm}}", "{{process.sink_pin_depth_max_mm}}"] },
@@ -658,22 +632,10 @@ gauge_checks = [
 feed = "hand"
 
 [[setups.operations]]
-steps = [
-  { kind = "stop", text = "Both in band: skip the next op. A pin's end higher (rim small): the next op. Lower (rim large): the countersink is oversize; scrap it and make another from Setup 1." },
-]
-feed = "hand"
-
-[[setups.operations]]
 instruction = "Only if a rim is small: sink that hole alone deeper by its shortfall, {{process.sink_pin_depth_mid_mm:in.4dot}} less its pin end's depth below the rear face; then repeat the .250 pin check."
 instruction_detailed = "Console `M6 T6`; set 420, `M3`; `G0 Z.5000`, then `G0 X{{process.screw_x_mm:in.4dot}} Y{{process.screw_1_y_mm:in.4dot}}` (the hole farther from the C edge) or `G0 X{{process.screw_x_mm:in.4dot}} Y{{process.screw_2_y_mm:in.4dot}}` (the nearer), `G1 Z({{process.sink_tip_mm:in.4dot}} less the shortfall) F.84`, `G0 Z.5000`, `M5`. Z0 is not moved."
-inspection = "The pin's end {{process.sink_pin_depth_min_mm:in.4dot}}–{{process.sink_pin_depth_max_mm:in.4dot}} below the rear face, both countersinks."
+inspection = "The pin's end {{process.sink_pin_depth_min_mm:in.4dot}}–{{process.sink_pin_depth_max_mm:in.4dot}} below the rear face, both countersinks. Both in band: go on. Still higher: this op again. Lower: the countersink is oversize; scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.sink_pin_depth_min_mm}}", "{{process.sink_pin_depth_max_mm}}"] }]
-feed = "hand"
-
-[[setups.operations]]
-steps = [
-  { kind = "stop", text = "Both in band: go on. Still higher: the previous op again. Lower: the countersink is oversize; scrap it and make another from Setup 1." },
-]
 feed = "hand"
 
 [[setups.operations]]
@@ -736,25 +698,13 @@ drilling = "none"
 sizing = "other"
 instruction = "File flush any fin the tape left at the bottom of the outline and scrape the drill and reamer burrs off K's and the screw holes' face-A mouths (deburring scraper, flush, no chamfer: K's chamfer is the hand countersink op's), so face A seats flat."
 feed = "hand"
-inspection = "Face A lies on the surface plate without rocking."
+inspection = "Face A lies on the surface plate without rocking. Lies flat: skip the next op. Still rocks with the face-A burrs off: the facing's released stress bowed the plate; the next op straightens it."
 gauge_checks = "other"
-
-[[setups.operations]]
-steps = [
-  { kind = "stop", text = "Still rocks with the face-A burrs off: the facing's released stress bowed the plate; the next op straightens it. Lies flat: skip the next op." },
-]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Only if face A rocks: the aluminium soft jaws in the bench vise; the plate standing on a side edge between their flat faces, two 1/8 in drill shanks across it near its ends on the hollow face, one across its middle on the crowned face. Close the vise a little, open it, lay the plate on the surface plate again; repeat in small steps."
-inspection = "Face A lies on the surface plate without rocking."
+inspection = "Face A lies on the surface plate without rocking. Still rocks after three tries: go on; Setup 4's form check decides. The drill shanks marked the plate: stone the marks flush with the 320 face of the two-grit sharpening stone, flat on the face; Setup 4's thickness and form checks decide."
 gauge_checks = "other"
-feed = "hand"
-
-[[setups.operations]]
-steps = [
-  { kind = "stop", text = "Still rocks after three tries: go on; Setup 4's form check decides. The drill shanks marked the plate: stone the marks flush with the 320 face of the two-grit sharpening stone, flat on the face; Setup 4's thickness and form checks decide." },
-]
 feed = "hand"
 
 [[setups.operations]]
@@ -765,14 +715,8 @@ sizing = "other"
 instruction = "Chamfer K's face-A mouth by hand: the plate face A up on the bench, the RD16.5 RotoDrive countersink (deburring set) square in K, a few light turns clockwise with even pressure; blow out, stand the .450 pin in K and check. Repeat in light turns until in band."
 instruction_detailed = "Turn the RD16.5 RotoDrive 90° countersink in K's face-A mouth, aiming at .015 x 45°. Then the .450 pin standing in K, its end on the chamfer: the calipers' depth rod from face A beside it to the pin's top, less the pin's miked length, is where its end sits."
 feed = "hand"
-inspection = "The pin's end {{process.chamfer_pin_depth_min_mm:in.4dot}}–{{process.chamfer_pin_depth_max_mm:in.4dot}} below face A (chamfer {{cad.press_hole_chamfer_leg_min_in:.3dot}}–{{cad.press_hole_chamfer_leg_max_in:.3dot}} x 45°)."
+inspection = "The pin's end {{process.chamfer_pin_depth_min_mm:in.4dot}}–{{process.chamfer_pin_depth_max_mm:in.4dot}} below face A (chamfer {{cad.press_hole_chamfer_leg_min_in:.3dot}}–{{cad.press_hole_chamfer_leg_max_in:.3dot}} x 45°). Higher: more light turns, then the pin check again. Lower: the chamfer is oversize; scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.chamfer_pin_depth_min_mm}}", "{{process.chamfer_pin_depth_max_mm}}"] }]
-
-[[setups.operations]]
-steps = [
-  { kind = "stop", text = "The pin's end higher: more light turns, then the pin check again. Lower: the chamfer is oversize; scrap it and make another from Setup 1." },
-]
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"

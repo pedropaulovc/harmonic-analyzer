@@ -506,8 +506,8 @@ instruction = "Every lot: the 15/16 in pair (4 in long) on the vise bed, one aga
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Every lot, the plate clamped alone on the 15/16 in pair: the jaws' top above its top."
-inspection = "Jaws' top .237–.260 above the plate's top (the calipers' depth rod on the plate beside each jaw, near the jaws' left side and near the plate's right end); a plate faced to .583 reads about .249. Outside, or the four readings more than .002 apart: lift the plate, wipe the parallels, the vise bed and the plate's underside, set it back, clamp it alone and check again. Still outside: check the parallels are the 15/16 in pair and mic the plate again (.578–.588); both right: stone the vise bed's and the parallels' high spots and check again."
+instruction = "Every lot, the plate clamped alone on the 15/16 in pair: the jaws' top above its top, the calipers' depth rod on the plate beside each jaw, near the jaws' left side and near the plate's right end."
+inspection = "Jaws' top .237–.260 above the plate's top; a plate faced to .583 reads about .249. Outside, or the four readings over .002 apart: lift the plate, wipe the parallels, the vise bed and the plate's underside, set it back, clamp it alone and check again. Still outside: check the parallels are the 15/16 in pair and mic the plate again (.578–.588); both right: stone the vise bed's and the parallels' high spots and check again."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.jaw_top_min_mm}}", "{{process.jaw_top_max_mm}}"] }]
 
 [[setups.operations]]
@@ -582,8 +582,8 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "First load only, still clamped: the pocket's floor, on the blank against the fixed jaw (the one carrying H)."
-inspection = "Web near face {{cad.plate_near_face_offset_min_in:.3dot}}–{{cad.plate_near_face_offset_max_in:.3dot}} below the hub's B face: the calipers' depth rod from the hub across to the floor beside it. Write the reading O beside H. Outside: measure again on the slot's far side. Still under: `G10 L20 P1 Z(the DRO Z + s)` lowers Z0 by s = {{process.plate_offset_mm:in.3dot}} − O; run ch-channel-lever-02-pocket-b again, then `G10 L20 P1 Z(the DRO Z − s)` raises Z0 back; measure again. Still over (the floor cut too deep): this load's four are scrap; check Z0 (Op 170) before four new blanks go in."
+instruction = "First load only, still clamped: the pocket's floor, on the blank against the fixed jaw (the one carrying H): the calipers' depth rod from the hub across to the floor beside it. Write the reading O beside H."
+inspection = "Web near face {{cad.plate_near_face_offset_min_in:.3dot}}–{{cad.plate_near_face_offset_max_in:.3dot}} below the hub's B face. Outside: measure again on the slot's far side. Still under: `G10 L20 P1 Z(the DRO Z + s)` lowers Z0 by s = {{process.plate_offset_mm:in.3dot}} − O; run ch-channel-lever-02-pocket-b again, then `G10 L20 P1 Z(the DRO Z − s)` raises Z0 back; measure again. Still over (the floor cut too deep): this load's four are scrap; check Z0 (Op 170) before four new blanks go in."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.plate_near_face_offset_band_mm}}" }]
 
 [[setups.operations]]
@@ -757,8 +757,8 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "First load only, still clamped: the pocket's depth on the blank carrying H and O (the load's lowest number, now against the moving jaw)."
-inspection = "From the hub's A face down to the pocket's floor: H − O − .120 to H − O − .114 (the web .114–.120 on this blank). At H .3005 and O .091: .0895–.0955. The calipers' depth rod. Outside: measure again on the slot's far side. Still under: `G10 L20 P1 Z(the DRO Z + s)` lowers Z0 by s = H − O − {{process.plate_thickness_mm:in.3dot}} − the reading; run ch-channel-lever-05-pocket-a again, then `G10 L20 P1 Z(the DRO Z − s)` raises Z0 back; measure again. Still over (the web cut too thin): this load's four are scrap. Do not run ch-channel-lever-06-outline on them; check Z0 before the next load."
+instruction = "First load only, still clamped: the pocket's depth on the blank carrying H and O (the load's lowest number, now against the moving jaw), the calipers' depth rod from the hub's A face down to the pocket's floor (the web .114–.120 on this blank)."
+inspection = "H − O − .120 to H − O − .114; at H .3005 and O .091: .0895–.0955. Outside: remeasure on the slot's far side. Still under: `G10 L20 P1 Z(the DRO Z + s)` lowers Z0 by s = H − O − {{process.plate_thickness_mm:in.3dot}} − the reading; rerun ch-channel-lever-05-pocket-a, then `G10 L20 P1 Z(the DRO Z − s)` raises Z0 back; remeasure. Still over: this load's four are scrap; do not run ch-channel-lever-06-outline on them; check Z0 before the next load."
 gauge_checks = [{ gauge = "calipers", band_mm = [2.2733, 2.4257] }]
 
 [[setups]]
@@ -848,7 +848,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "The lowest-numbered lever of each load only (the flip's registration and the proved outline): its hub, bar and tip. The other levers are not gauged on these: the proved program's path holds them."
-inspection = "Hub Ø{{cad.hub_dia_min_in:.2dot}}–{{cad.hub_dia_max_in:.2dot}}, bar {{cad.outline_bar_height_min_in:.2dot}}–{{cad.outline_bar_height_max_in:.2dot}} high at 5.50 from the bore's centre (the drawing's station; the bar tapers past it) and the tip's wall round the spring hole at least .060 (the calipers). Outside: measure the load's other three. Hub or bar over: file it back evenly into its band with the smooth file and measure again. Under, or the tip's wall under .060: that lever is scrap. The roots are not gauged: the 1/8 in cutter's own R.0625 holds them in the drawing's R{{cad.outline_root_corner_r_min_in:.3dot}}–{{cad.outline_root_corner_r_max_in:.3dot}}."
+inspection = "Hub Ø{{cad.hub_dia_min_in:.2dot}}–{{cad.hub_dia_max_in:.2dot}}, bar {{cad.outline_bar_height_min_in:.2dot}}–{{cad.outline_bar_height_max_in:.2dot}} high at 5.50 from the bore's centre and the tip's wall round the spring hole at least .060 (the calipers). Outside: measure the load's other three. Hub or bar over: smooth-file it evenly into its band and measure again. Under, or the tip's wall under .060: that lever is scrap. The roots are not gauged: the 1/8 in cutter's own R.0625 holds them in the drawing's R{{cad.outline_root_corner_r_min_in:.3dot}}–{{cad.outline_root_corner_r_max_in:.3dot}}."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.hub_dia_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.outline_bar_height_band_mm}}" },

@@ -156,7 +156,7 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Mark one long face B: it goes down on the arbor's keyseat floor. In the bench vise's soft jaws as in Setup 1, gripped on the faces beside B, B up 1/32 in above the jaw tops. The smooth file at 45° along one long edge of B: a flat chamfer the whole length in light strokes, {{cad.bottom_chamfers_leg_min_in:.3dot}}–{{cad.bottom_chamfers_leg_max_in:.3dot}} × 45° (the keyseat's floor corners are radiused: a mere break rides them)."
-inspection = "The chamfer runs the whole length. Unclamped, lay the calipers' jaws flat on B and close them onto the chamfer and the far edge: the width across the faces beside B (miked in Op 10) less this reading is the leg, {{cad.bottom_chamfers_leg_min_in:.3dot}}–{{cad.bottom_chamfers_leg_max_in:.3dot}}. Write the reading down for Op 90. Small: clamp it again and file again. Large: scrap it and make another by repeating Ops 20 to 80."
+inspection = "Chamfer the whole length. Unclamped, the calipers' jaws flat on B, closed onto the chamfer and the far edge: Op 10's width beside B less the reading is the leg, {{cad.bottom_chamfers_leg_min_in:.3dot}}–{{cad.bottom_chamfers_leg_max_in:.3dot}}; note the reading for Op 90. Small: reclamp, file again. Large: scrap it; make another (Ops 20 to 80)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.bottom_chamfers_leg_band_mm}}" }]
 feed = "hand"
 

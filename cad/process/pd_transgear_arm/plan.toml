@@ -460,12 +460,12 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Still clamped, blow out the chips: the pivot bore."
-inspection = "Pivot bore (drawing: Ø.196, DRILLED HOLES +.004/0): the .196 pin enters by hand and the .200 pin does not. The .196 pin stops: scrape both mouths' burrs and gauge again; still stopping, still clamped: the #8 drill (.199) in T5's chuck, console `M6 T5`; set 1600, `M3`; `G0 Z1.0000` (over the jaws), `G0 X{{process.pivot_from_end_mm:in.4dot}} Y-.5000`, `G0 Z.4000`, `G1 Z{{process.drill_8_tip_mm:in.4dot}} F3.2`, `G0 Z1.0000`, `M5`; gauge again. The .200 pin enters: the bore is oversize; scrap it and make another from Setup 1."
+inspection = "Pivot bore (drawing: Ø.196 +.004/0): the .196 pin enters by hand, the .200 pin does not. .196 stops: scrape both mouths' burrs, gauge again; still stops, still clamped: the #8 drill (.199) in T5's chuck, console `M6 T5`; set 1600, `M3`; `G0 Z1.0000`, `G0 X{{process.pivot_from_end_mm:in.4dot}} Y-.5000`, `G0 Z.4000`, `G1 Z{{process.drill_8_tip_mm:in.4dot}} F3.2`, `G0 Z1.0000`, `M5`; gauge again. .200 enters: oversize; scrap it and make another from Setup 1."
 gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "The pin bore."
-inspection = "Pin bore (drawing: Ø.126 REAM THRU, MHA-PD-23 BONDED, TURNED TO THIS BORE): the pin-gauge set's .127 pin does not enter from either face, by hand, never forced (the upper end of the bond clearance on MHA-PD-23's drawing). The MHA-PD-23 pin is fitted to this bore on its own traveler. Its rear mouth shows an even ring of break all round; the break's .008 ±.002 size is not gauged: held by T7's programmed depth in op 120. The .127 pin enters: the bore is oversize; scrap it and make another from Setup 1."
+inspection = "Pin bore (drawing: Ø.126 REAM THRU, MHA-PD-23 BONDED): the .127 pin does not enter from either face, by hand, never forced. The MHA-PD-23 pin is fitted to this bore on its own traveler. Rear mouth: an even ring of break all round; its .008 ±.002 size is held by T7's depth in op 120, not gauged. .127 enters: oversize; scrap it and make another from Setup 1."
 gauge_checks = "other"
 
 [[setups.operations]]

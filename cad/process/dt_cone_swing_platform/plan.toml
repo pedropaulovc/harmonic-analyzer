@@ -909,7 +909,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Spindle stopped, blow the chips away. T1 out of the spindle, the edge finder in (900 rpm): on the pivot-end edge from +X at Y0. X0 is the pivot's axis, so the DRO X there less .1000 is that edge's station."
-inspection = "Pivot-end edge {{process.north_station_min_mm:in.4dot}}–{{process.north_station_max_mm:in.4dot}} from the pivot's axis: the outline's registration on the pivot. Outside: touch again; still outside, the whole outline stands off the pivot (no cut moves it back): scrap the blank and make another from Setup 1. Not gauged: the rest of the outline and the post, hold-down and wedge holes (dt-cone-swing-platform-01-holes drilled them with the pivot in one program; the paths hold them). Setup 5 checks the relief's and the notch's widths."
+inspection = "Pivot-end edge {{process.north_station_min_mm:in.4dot}}–{{process.north_station_max_mm:in.4dot}} from the pivot's axis. Outside: touch again; still outside, the outline stands off the pivot and no cut moves it back: scrap the blank; make another from Setup 1. Not gauged, held by the paths (dt-cone-swing-platform-01-holes drilled them with the pivot): the rest of the outline, the post, hold-down and wedge holes. Setup 5 checks the relief's and notch's widths."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.north_edge_station_band_mm}}" }]
 
 [[setups.operations]]

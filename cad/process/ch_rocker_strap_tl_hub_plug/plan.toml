@@ -152,7 +152,7 @@ cut_diameter_mm = "{{cad.step_dia_mm}}"
 # (.267 - .170 = .097) to length_max - shoulder_min (.277 - .160 = .117);
 # the .102-.112 aim is that window less .005 each side. Re-derive all three
 # whenever the drawing's shoulder or length band moves.
-inspection = "Pilot Ø{{cad.step_dia_min_in:.3dot}}–{{cad.step_dia_max_in:.3dot}}, by micrometer; over: another light pass; under: scrap. Pilot length (Z0 to the shoulder) by the calipers' depth rod, aiming .102–.112 so Op 80 keeps room on both its shoulder and length bands; under .102: face the shoulder back; .112–.117: carry on, Op 80 decides; over .117 (no facing in Op 80 brings both into band): scrap."
+inspection = "Pilot Ø{{cad.step_dia_min_in:.3dot}}–{{cad.step_dia_max_in:.3dot}}, by micrometer; over: another light pass; under: scrap. Pilot length (Z0 to the shoulder) by the calipers' depth rod, aiming .102–.112; under .102: face the shoulder back; .112–.117: carry on, Op 80 decides; over .117: scrap."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -219,7 +219,7 @@ sizing = "other"
 instruction = "Face the body end in light skims to Z0 by the DRO: the shoulder then stands {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}} from it (calipers between them) with the length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} (micrometer)."
 settings = "lathe-ar-6061"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Shoulder {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}} from the body end; length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}. Either long: another skim (it shortens both by the same amount), as long as neither goes under its minimum. Either short, or one still long when the next skim would take the other under its minimum: scrap and make another."
+inspection = "Shoulder {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}} from the body end; length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}. Either long: another skim (it shortens both alike), while neither goes under its minimum. Either short, or one still long when the next skim would take the other under its minimum: scrap, make another."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.shoulder_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]

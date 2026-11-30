@@ -386,7 +386,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Saw the strap's blank at least {{process.blank_length_in:.2f}} long (aim 7.05) and two plate blanks {{process.plate_blank_length_in:.2f}}–{{process.plate_blank_length_max_in:.2f}} long (aim 1.77) off the end of a 72 in length of the 1/8 x 1-1/2 in flat, each marked off with the tape. File the burrs off every sawn end."
 feed = "hand"
-inspection = "Strap blank at least {{process.blank_length_in:.2f}} long (the tape): the 6.380 strap with .31 at its top end and at least .30 past its foot for the frame. Each plate blank {{process.plate_blank_length_in:.3f}}–{{process.plate_blank_length_max_in:.3f}} (the calipers): pn-pen-hanger-02-plates cuts plate 2 at a fixed place, 1.775 from X0, and the blanks are butted, so blank 1's length sets plate 2's frame ends; inside this band every frame end keeps at least .18 past the cutter. Shorter: saw another; longer: file it down."
+inspection = "Strap blank at least {{process.blank_length_in:.2f}} long (the tape); each plate blank {{process.plate_blank_length_in:.3f}}–{{process.plate_blank_length_max_in:.3f}} (the calipers), so every frame end keeps at least .18 past the cutter. Shorter: saw another; longer: file it down."
 gauge_checks = [
   { gauge = "calipers", band_mm = ["{{process.plate_blank_length_min_mm}}", "{{process.plate_blank_length_max_mm}}"] },
 ]
@@ -623,8 +623,8 @@ instruction = "Stand the plates on their B ends on the strap's front, their oute
 feed = "hand"
 
 [[setups.operations]]
-instruction = "The packing 1-2-3 block on its 2 x 3 face on the strap's front and the parallel, 1 in high (its top about .03 above the plates' far ends), 2 in across the jaws, its 3 in length along the jaws from the foot end (centred along the jaws), against both plates' inner sides. Push the strap's foot end lightly against the 1.000 block (a finger on its top end) and close the vise snug on the packing block."
-inspection = "The lower plate flush with the strap's foot end (the 1.000 block bears on both, no light between) and with both foot corners (a fingernail drawn across each corner feels no step); the foot end on the 1.000 block, which lies flat on the fixed jaw; both plates' outer sides on the fixed jaw; the stack touches both plates' facing faces; the upper plate's overhang: beside its top-end face, a .050 feeler stack enters between the fixed jaw and the strap's outer edge and a .070 stack does not ({{cad.guide_plates_upper_overhang_min_in:.3dot}}–{{cad.guide_plates_upper_overhang_max_in:.3dot}}). Off: loosen, reseat, check again; still off: clean the burr or chip off the stack, paper or B ends and dry fit again."
+instruction = "The packing 1-2-3 block on its 2 x 3 face on the strap's front and the parallel, 1 in high (its top about .03 above the plates' far ends), 2 in across the jaws, its 3 in length along the jaws from the foot end (centred along the jaws), against both plates' inner sides. Push the strap's foot end lightly against the 1.000 block (a finger on its top end) and close the vise snug on the packing block. The overhang: beside the upper plate's top-end face, feeler stacks between the fixed jaw and the strap's outer edge."
+inspection = "The lower plate flush with the foot end (no light at the 1.000 block) and both foot corners (no step to a fingernail); the 1.000 block and both plates' outer sides on the fixed jaw; the stack on both plates' facing faces; overhang {{cad.guide_plates_upper_overhang_min_in:.3dot}}–{{cad.guide_plates_upper_overhang_max_in:.3dot}}: a .050 feeler stack enters, a .070 does not. Off: loosen, reseat, check again; still off: clean the burr or chip off the stack, paper or B ends and dry fit again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -721,7 +721,7 @@ feed = "hand"
 # drawing's ±.010 (Owner (Pedro) ruling 2026-11-29, relayed by Main: rework
 # inside the drawing).
 [[setups.operations]]
-instruction = "`G54` Z0 the plates' far ends: console `M6 T3` (1/8 in end mill, at least .55 in out of the collet, so its nose clears the packing block, whose top stands about .03 above the plates' ends); spindle stopped, its tip just dragging a .002 feeler leaf on each plate's far end in turn; Z0 on the higher one."
+instruction = "`G54` Z0 the plates' far ends: console `M6 T3` (1/8 in end mill, at least .55 in out of the collet, so its nose clears the packing block, whose top stands about .03 above the plates' ends); spindle stopped, its tip just dragging a .002 feeler leaf on each plate's far end in turn; Z0 on the higher one. Note both Z."
 instruction_detailed = "Console `M6 T3`. Spindle stopped, the T3 tip just dragging a .002 feeler leaf on the lower plate's far end: note the machine Z; the same on the upper plate's: note it. On the higher one: `G10 L20 P1 Z.0020`."
 inspection = "The two far ends' heights differ by .008 at most (the two noted Z): the slot .420 deep in the higher plate is then .412 or more in the lower, inside {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}}. More: the next op."
 gauge_checks = "other"
@@ -840,7 +840,7 @@ instruction = "Darken: a thin coat with a small cotton pad dampened in the solut
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Seal: wipe on the stone lubricant (a light oil), leave it a few minutes, wipe off the excess."
+instruction = "Seal: wipe on the stone lubricant (a light oil), leave it a few minutes, wipe off the excess. Then the fit after blackening: the pen rod MHA-PN-04 down through both slots; each plate pushed by hand."
 feed = "hand"
 inspection = "An even blue-black all over, no bare spot and no coating wiping off. Fit after blackening: the pen rod MHA-PN-04 still slides down through both slots under its own weight; neither plate moves by hand. Tight, or a plate moves: the next op."
 gauge_checks = "other"

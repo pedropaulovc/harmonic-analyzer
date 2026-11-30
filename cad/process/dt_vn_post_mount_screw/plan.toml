@@ -102,7 +102,7 @@ sizing = "other"
 instruction = "Compound at 45°, parallel to the chamfer: its feed runs out from the axis and toward the tailstock. Spindle stopped: rock the chuck by hand to see the insert and holder clear the jaws. Spindle running: from the under-head face just inside the edge, feed the compound out past the head Ø; between passes move the carriage .002 toward the head, to a {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}} × 45° chamfer, aiming at {{cad.head_chamfer_in:.3dot}}."
 settings = "lathe-al-1018"
 cut_diameter_mm = "{{cad.head_dia_ref}}"
-inspection = "Chamfer {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}} × 45°, spindle stopped: caliper the head Ø, then lay the calipers' jaws flat on the under-head face, either side of the shank, and close them onto the chamfer; the flat reads the head Ø less twice the leg. Small: another light pass; over {{cad.head_chamfer_max_in:.3dot}}: scrap the screw and make another from a new one."
+inspection = "Chamfer {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}} × 45°, spindle stopped: the leg is half of the head Ø less the flat (the calipers' jaws flat on the under-head face either side of the shank, closed onto the chamfer). Small: another light pass; over {{cad.head_chamfer_max_in:.3dot}}: scrap the screw; make another."
 gauge_checks = "other"
 
 [[setups.operations]]

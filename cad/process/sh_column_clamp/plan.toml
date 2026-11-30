@@ -594,7 +594,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.width_max_in:.3dot}}: lower `G54` Z by the reading less {{cad.width_mm:in.3dot}} and run sh-column-clamp-02-length again; then put `G54` Z back for the next blank. Under {{cad.width_min_in:.3dot}}: the blank is scrap."
+instruction = "Over {{cad.width_max_in:.3dot}}: lower `G54` Z by the reading less {{cad.width_mm:in.3dot}} and run sh-column-clamp-02-length again; measure again; then put `G54` Z back for the next blank. Under {{cad.width_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
 instruction_detailed = "Over {{cad.width_max_in:.3dot}}: write the excess, the reading − {{cad.width_mm:in.3dot}}; with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.width_mm:in.3dot}}))` lowers Z0 by the excess. Run sh-column-clamp-02-length again and check again. Then, the axes stopped, `G10 L20 P1 Z(the DRO Z − the written excess)` raises Z0 by it: Z0 goes back for the next blank. Under {{cad.width_min_in:.3dot}}: the blank is scrap."
 feed = "hand"
 
@@ -691,7 +691,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.height_max_in:.3dot}}: reclamp as before; write the excess, the reading − {{cad.height_mm:in.3dot}}; with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.height_mm:in.3dot}}))` lowers Z0 by the excess; run sh-column-clamp-04-height again. Then, the axes stopped, `G10 L20 P1 Z(the DRO Z − the written excess)` raises Z0 by it: Z0 goes back for the next blank. Under {{cad.height_min_in:.3dot}}: the blank is scrap."
+instruction = "Over {{cad.height_max_in:.3dot}}: reclamp as before; write the excess, the reading − {{cad.height_mm:in.3dot}}; with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.height_mm:in.3dot}}))` lowers Z0 by the excess; run sh-column-clamp-04-height again and measure again. Then, the axes stopped, `G10 L20 P1 Z(the DRO Z − the written excess)` raises Z0 by it: Z0 goes back for the next blank. Under {{cad.height_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
 feed = "hand"
 
 [[setups]]
@@ -747,7 +747,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A cold-finished patch left: with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0100)` lowers Z0 .010; run it again. Then, the axes stopped, `G10 L20 P1 Z(the DRO Z − .0100)` raises Z0 .010: Z0 goes back for the next blank."
+instruction = "A cold-finished patch left: with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0100)` lowers Z0 .010; run it again; look again. Then, the axes stopped, `G10 L20 P1 Z(the DRO Z − .0100)` raises Z0 .010: Z0 goes back for the next blank."
 feed = "hand"
 
 [[setups]]
@@ -1017,9 +1017,9 @@ feed = "hand"
 
 [[setups.operations]]
 part = "back"
-instruction = "Each back: mic the pre-face depth, mating face to outside face, at the N end and at the far end; write both readings, labelled N and far, on this traveler with the back's number (this setup's Y0 and Setup 10 use them)."
+instruction = "Each back: mic the pre-face depth, mating face to outside face, at the N end and at the far end; write both readings, labelled N and far, on this traveler with the back's number (this setup's Y0 and Setup 10 use them). Both under the band but {{process.pre_face_short_min_mm:in.3dot}}–{{process.pre_face_short_max_mm:in.3dot}}: write SHORT too (Setup 10 faces it only {{process.short_face_off_mm:in.3dot}})."
 feed = "hand"
-inspection = "Pre-face depth {{cad.pre_face_depth_min_in:.3dot}}–{{cad.pre_face_depth_max_in:.3dot}} at both ends. Over: stock is left on the outside face: clamp the back again as Setup 8's Holding says, take its X0, Y0 and Z0 again, lower Z0 by the larger reading less {{cad.pre_face_depth_mm:in.4dot}} as Setup 8's depth-over step does, and run sh-column-clamp-back-08-back-drill to its `M6 T2` stop only (Reset there: the holes are tapped); mic again here. Under, both readings {{process.pre_face_short_min_mm:in.3dot}}–{{process.pre_face_short_max_mm:in.3dot}}: go on, and write SHORT by this back's readings: Setup 10 faces it only {{process.short_face_off_mm:in.3dot}}. Under that: the back is scrap (no face-off then leaves its depth and grip offset both in band, and a shim between the halves would close the gap NOTE 1 keeps); make another from Setup 1."
+inspection = "Pre-face depth {{cad.pre_face_depth_min_in:.3dot}}–{{cad.pre_face_depth_max_in:.3dot}} at both ends, or SHORT. Over: clamp the back again as Setup 8's Holding says, X0, Y0 and Z0 again, Z0 lowered by the larger reading less {{cad.pre_face_depth_mm:in.4dot}} (Setup 8's depth-over step); run sh-column-clamp-back-08-back-drill to its `M6 T2` stop only (Reset there: the holes are tapped); mic again. Under SHORT: scrap the back; make another from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.pre_face_depth_band_mm}}" }]
 
 [[setups.operations]]
@@ -1097,8 +1097,8 @@ instruction = "The column under {{process.column_od_min_mm:in.4dot}}, or in that
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Unclamp (the pair still bolted) and gauge the bore again the same two ways: the vise's squeeze may have held it round or oval."
-inspection = "Bore Ø unclamped, across the split line and along it: at least {{cad.bore_clearance_min_in:.3dot}} over the larger column reading and at most {{cad.bore_clearance_max_in:.3dot}} over the smaller. Outside it only now (the vise sprang the pair; do not re-clamp to open it): check the column as the two steps above say; no column it meets: note the readings in the logbook; scrap the pair and make another pair from Setup 1. In band: scribe the pair number on both halves' N ends and record both bore readings, labelled across and along the split line, and both column readings for the pair."
+instruction = "Unclamp (the pair still bolted) and gauge the bore again the same two ways: the vise's squeeze may have held it round or oval. Record both bore readings, labelled across and along the split line, and both column readings for the pair."
+inspection = "Bore Ø unclamped, across and along the split line: at least {{cad.bore_clearance_min_in:.3dot}} over the larger column reading, at most {{cad.bore_clearance_max_in:.3dot}} over the smaller. Outside only now (the vise sprang the pair; do not re-clamp to open it): check the column as the two ops above say; no column meets it: log the readings, scrap the pair, make another pair from Setup 1. In band: scribe the pair number on both halves' N ends."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.bore_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -1185,8 +1185,8 @@ beam = "other"
 
 [[setups.operations]]
 part = "front"
-instruction = "Each front. Inspect first, the bore's edges still sharp (the deburr below breaks them): the bore was accepted in the pair (Setup 9). The ears and the bore's place from N now; under the web or outside a band: the holes and bore are cut where they are: scrap the pair (this front and its back) and make another pair from Setup 1."
-inspection = "Each ear's web to the bore, on the mating face: the calipers' outside jaw tips into the ear hole and the bore, closed on the web: at least {{cad.ear_wall_min_in:.3dot}} (MIN EAR WALL). Each ear's station: that web plus half the largest pin gauge that slips into that ear hole (try it now) plus half the bore's Ø recorded along the split line, {{cad.ear_station_min_in:.3dot}}–{{cad.ear_station_max_in:.3dot}}. The bore's place: the calipers from N to the bore's near edge on the mating face, plus half its Ø recorded along the split line, {{cad.bore_location_min_in:.3dot}}–{{cad.bore_location_max_in:.3dot}}."
+instruction = "Each front, before the deburr below breaks the bore's edges (the bore was accepted in the pair, Setup 9): the ears and the bore's place from N, on the mating face. The calipers' outside jaw tips into each ear hole and the bore, closed on the web; the largest pin gauge that slips into each ear hole (try it now); the calipers from N to the bore's near edge."
+inspection = "Each ear's web at least {{cad.ear_wall_min_in:.3dot}} (MIN EAR WALL). Each ear's station, the web plus half the pin plus half the bore's Ø recorded along the split line: {{cad.ear_station_min_in:.3dot}}–{{cad.ear_station_max_in:.3dot}}. The bore's place, N to its near edge plus half that Ø: {{cad.bore_location_min_in:.3dot}}–{{cad.bore_location_max_in:.3dot}}. Under the web or outside a band: the holes and bore are cut where they are: scrap the pair (this front and its back); make another pair from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = ["{{cad.ear_wall_min_mm}}", "{{cad.ear_wall_best_mm}}"] },
   { gauge = "calipers", band_mm = "{{cad.ear_station_band_mm}}" },

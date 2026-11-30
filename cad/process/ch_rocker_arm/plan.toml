@@ -451,14 +451,8 @@ feed = "hand"
 [[setups.operations]]
 instruction = "Pair each hub with a strap and number both with a marker, hub n and strap n, on the strap's arm and the hub's outside; they stay together from here. Dry fit as in Holding, no compound: hub n into strap n's reamed hole by hand, then standing on its lathe-faced end on the paper, the strap across both shoulders."
 feed = "hand"
-inspection = "Dry fit, the acceptance of the pair that is bonded (the drawing's {{process.bond_clearance_min_in:.4dot}}–{{process.bond_clearance_max_in:.4dot}} clearance): hub n slides into strap n's hole by hand, no force, no shake; the strap rests on both shoulders (no light under either); the hub stands upright on the paper without being held."
+inspection = "Dry fit (the drawing's {{process.bond_clearance_min_in:.4dot}}–{{process.bond_clearance_max_in:.4dot}} clearance): hub n slides into strap n's hole by hand, no force, no shake; the strap rests on both shoulders, no light under either; the hub stands on the paper unheld. Tight or shaking: try it in the next hubless strap of the lot and number the new pair; it fits none: the hub is scrap (its land is not cut again), make another. Never force a hub in; never bond a pair that failed the dry fit."
 gauge_checks = "other"
-
-[[setups.operations]]
-steps = [
-  { kind = "stop", text = "Hub n tight in strap n's hole, or shaking in it: try it in the next strap of the lot that has no hub yet and number the new pair. It fits none: the hub is scrap (its land is not cut again); make another. Never force a hub in, and never bond a pair that failed the dry fit." },
-]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Lift the strap and hub off. Degrease the land and the strap's hub hole with isopropyl alcohol on a clean rag and let them dry; from here on touch neither."
@@ -551,7 +545,7 @@ gauge_checks = "other"
 [[setups.operations]]
 steps = [
   { kind = "stop", text = "An unfaced patch: the strap sits further off the hub's middle than the end's stock allows; do not face deeper: the arm is scrap. Note it in the logbook." },
-  { kind = "action", text = "Unclamp and set the arm aside for Setup 4. The next arm in, from Op 200; Setup 4 starts when every arm of the lot has its first end faced." },
+  { kind = "action", text = "Unclamp and set the arm aside for Setup 4. The next arm in, from Op 190; Setup 4 starts when every arm of the lot has its first end faced." },
 ]
 feed = "hand"
 
@@ -650,14 +644,9 @@ milling_cuts = [
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "First arm only, at the file's end, still clamped, spindle stopped: the .200 edge finder in place of the #47, at 969, down into the F bore below the hub's top; touch the wall at +X, −X, +Y and −Y, reading the `G54` DRO at each." },
-  { kind = "check", text = "Bore offset from X0 Y0, √(dX² + dY²) (dX, dY each pair's mean): {{process.bore_offset_max_mm:in.4dot}} or less, the hub's Ø.40 within its Ø.004 position to the bore (A). Bore Ø (each pair's span + {{process.edge_finder_dia_mm:in.3dot}}): {{process.bore_dro_min_mm:in.4dot}}–{{process.bore_dro_max_mm:in.4dot}}." },
-]
-feed = "hand"
-
-[[setups.operations]]
-steps = [
-  { kind = "stop", text = "Either out: stop before the next arm, find X0 Y0 on the hub again and read the bore again. Still out: the Ø under alone, turn the F drill through by hand and read again; else the arm is scrap: note the readings in the logbook." },
+  { kind = "action", text = "First arm only, at the file's end, still clamped, spindle stopped: the .200 edge finder for the #47, at 969, into the F bore below the hub's top; touch +X, −X, +Y and −Y, reading the `G54` DRO at each." },
+  { kind = "check", text = "Offset √(dX² + dY²) (dX, dY: pair means) ≤ {{process.bore_offset_max_mm:in.4dot}} (Ø.004 position, A); Ø (span + {{process.edge_finder_dia_mm:in.3dot}}) {{process.bore_dro_min_mm:in.4dot}}–{{process.bore_dro_max_mm:in.4dot}}." },
+  { kind = "stop", text = "Either out: before the next arm, re-find X0 Y0 on the hub and reread the bore. Still out: Ø under alone, hand-turn the F drill through and reread; else the arm is scrap: log the readings." },
 ]
 feed = "hand"
 
@@ -686,32 +675,20 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Each arm: hub length across its two ends, micrometer, the anvils on the hub's rim beside the bore. The 1/4 in ground bar offcut slides through the bore by hand."
-inspection = "Hub length {{cad.hub_length_min_in:.3dot}}–{{cad.hub_length_max_in:.3dot}}; the offcut slides through the bore: its running clearance on MHA-CH-05."
+inspection = "Hub length {{cad.hub_length_min_in:.3dot}}–{{cad.hub_length_max_in:.3dot}}; the offcut slides through the bore (its running clearance on MHA-CH-05). Length over: rub the second end (not datum G's) flat on the stone's 320 face and mic again. Offcut tight: turn the F drill through the bore by hand (never a larger size) and try again. Length under, or still out: the arm is scrap."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.hub_length_band_mm}}" }]
 feed = "hand"
 
 [[setups.operations]]
-steps = [
-  { kind = "stop", text = "Hub length over: rub the second end (not datum G's) flat on the stone's 320 face and mic again. The offcut tight: turn the F drill through the bore by hand (never a larger size) and try again. Hub length under, or still out: the arm is scrap." },
-]
-feed = "hand"
-
-[[setups.operations]]
 instruction = "First arm only: the strap's thickness t beside the hub, micrometer. Then strap face 2 down across the two 1-2-3 blocks of Setup 3, each on its 2 × 3 face (1 in up) on the surface plate, the hub between them, end G up; dial height gauge zeroed on face 1 beside the hub, read end G's height h."
-inspection = "h + t/2, the strap's mid-plane from end G, {{process.strap_mid_min_in:.3dot}}–{{process.strap_mid_max_in:.3dot}}: the drawing's .004 position of the strap to G. The other end needs no reading: Op 370's hub length and this mid-plane hold it."
+inspection = "h + t/2, the strap's mid-plane from end G, {{process.strap_mid_min_in:.3dot}}–{{process.strap_mid_max_in:.3dot}}: the drawing's .004 position of the strap to G. The other end needs no reading: Op 350's hub length and this mid-plane hold it. Out: that arm is scrap; before the next arm, find and fix Z0."
 gauge_checks = "other"
 feed = "hand"
 
 [[setups.operations]]
-instruction = "First arm only: the offcut in the bore and the #47 drill's shank in the rod-pin hole; calipers over both, once with the two pressed apart in their holes and once pressed together; the mean of the two readings takes out their slack. Not gauged to its frame: the program's coordinates from the hub's axis place the hole; this reading proves its radius from the bore (X0, Y0 and the program). The tram readings (Op 270) hold its angle."
-inspection = "The mean less .164 (half of .250 plus .0785): {{cad.rod_hole_from_bore_in:.4dot}} within half the drawing's Ø{{cad.rod_hole_position_dia_in:.3dot}} position, along the radius."
+instruction = "First arm only: the offcut in the bore and the #47 drill's shank in the rod-pin hole; calipers over both, once with the two pressed apart in their holes and once pressed together; the mean of the two readings takes out their slack. Not gauged to its frame: the program's coordinates from the hub's axis place the hole; this reading proves its radius from the bore (X0, Y0 and the program). The tram readings (Op 260) hold its angle."
+inspection = "The mean less .164 (half of .250 plus .0785): {{cad.rod_hole_from_bore_in:.4dot}} within half the drawing's Ø{{cad.rod_hole_position_dia_in:.3dot}} position, along the radius. Out: that arm is scrap; before the next arm, find and fix X0, Y0 (the #47)."
 gauge_checks = "other"
-feed = "hand"
-
-[[setups.operations]]
-steps = [
-  { kind = "stop", text = "Either first-arm reading out: that arm is scrap. Before the next arm, find and fix the zero: Z0 (heights) or X0, Y0 (the #47)." },
-]
 feed = "hand"
 
 [[setups]]
@@ -756,11 +733,5 @@ feed = "hand"
 [[setups.operations]]
 instruction = "Seal: wipe on the stone lubricant (a light oil), leave it a few minutes, wipe off the excess."
 feed = "hand"
-inspection = "An even blue-black all over, no bare spot and no coating wiping off. After blackening the 1/4 in ground bar offcut still slides through the bore by hand."
+inspection = "An even blue-black all over, no bare spot, no coating wiping off; the 1/4 in ground bar offcut still slides through the bore by hand. Tight: blow the bore clean of steel wool strands and try again. Still tight: turn the F drill through the bore by hand (never a larger size), blow it out, swab the bare metal with the solution, wipe dry, oil and try again; still tight, the arm is scrap."
 gauge_checks = "other"
-
-[[setups.operations]]
-steps = [
-  { kind = "stop", text = "The offcut tight after blackening: blow the bore clean of steel wool strands and try again. Still tight: turn the F drill through the bore by hand (never a larger size), blow it out, swab the bare metal with the solution, wipe dry, oil and try again; still tight, the arm is scrap." },
-]
-feed = "hand"

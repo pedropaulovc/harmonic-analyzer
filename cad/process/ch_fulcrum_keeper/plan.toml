@@ -373,14 +373,8 @@ drilling = "none"
 sizing = "other"
 instruction = "Saw {{process.quantity:d}} blanks about {{process.blank_length_nominal_in:.2f}} in long off the 3/4 in square 1018 bar, the bar flat in the saw's vise. File the burr off both ends and the four long edges so each blank seats flat on the parallels. On each, mark one cold-finished long face I with marking fluid (the inner face: it is never cut, so keep it free of dings) and the blank's number, 1 or 2, on it."
 feed = "hand"
-inspection = "Each blank's length, calipers: at least {{process.blank_length_min_in:.2f}} (the seat skim {{process.seat_skim_mm:in.3dot}} and the keeper's {{cad.envelope_y_mm:in.3dot}} height must fit in it) and at most {{process.blank_length_max_in:.2f}} (ch-fulcrum-keeper-04-crown-bore's rough crown pass is posted for that blank's corners)."
+inspection = "Each blank's length {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}}, calipers (the {{process.seat_skim_mm:in.3dot}} seat skim and the {{cad.envelope_y_mm:in.3dot}} height fit in the minimum; ch-fulcrum-keeper-04-crown-bore's rough crown pass is posted for the maximum). Over: saw it again. Under: set it aside and saw a new blank."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
-
-[[setups.operations]]
-steps = [
-  { kind = "stop", text = "A blank over its length: saw it again. Under its length: set it aside and saw a new blank." },
-]
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -420,7 +414,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A cold-finished patch left: with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0100)` lowers Z0 .010; run ch-fulcrum-keeper-01-far again."
+instruction = "A cold-finished patch left: with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0100)` lowers Z0 .010; run ch-fulcrum-keeper-01-far again and check again."
 feed = "hand"
 
 [[setups.operations]]
@@ -459,7 +453,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.far_side_width_max_in:.3dot}}: reclamp as before; pick up X0 (the left end) and Y0 (the fixed jaw) again with the edge finder as at this setup's start (Z0 stays the stacks' top); with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.far_side_width_mm:in.3dot}}))`, which lowers Z0 by the excess; run ch-fulcrum-keeper-02-width again. Under {{cad.far_side_width_min_in:.3dot}}: the blank is scrap."
+instruction = "Over {{cad.far_side_width_max_in:.3dot}}: reclamp as before; pick up X0 (the left end) and Y0 (the fixed jaw) again with the edge finder as at this setup's start (Z0 stays the stacks' top); with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.far_side_width_mm:in.3dot}}))`, which lowers Z0 by the excess; run ch-fulcrum-keeper-02-width again and mic again. Under {{cad.far_side_width_min_in:.3dot}}: the blank is scrap."
 feed = "hand"
 
 [[setups]]
@@ -500,7 +494,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A sawn patch left: abort the file; with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0100)` lowers Z0 .010; run ch-fulcrum-keeper-03-seat again from the start."
+instruction = "A sawn patch left: abort the file; with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0100)` lowers Z0 .010; run ch-fulcrum-keeper-03-seat again from the start and check again at its `M6 T2` stop."
 feed = "hand"
 
 [[setups.operations]]
@@ -564,19 +558,13 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 instruction = "Run ch-fulcrum-keeper-04-crown-bore (`M6 T1`, 1/2 in end mill; set 2650): profile the crown R{{cad.crown_radius_in:.3dot}} round the left end, climb, plunging beside a side: two levels {{process.arch_finish_stock_mm:in.3dot}} off the radius, then one full-depth finish pass on it, {{process.arch_depth_mm:in.3dot}} deep from I ({{process.arch_past_mm:in.3dot}} into the waste under the lug). The file stops at `M6 T2`: look at the crown before going on."
-inspection = "At the `M6 T2` stop: the crown blends into both sides with no step."
+inspection = "At the `M6 T2` stop: the crown blends into both sides with no step. A step: do not go on (no spot or drill): Reset; the part is scrap. Note its number in the logbook and check Y0 on the fixed jaw before the next blank."
 gauge_checks = "other"
 settings = "endmill-carbide-3fl-1-2-1018-cf"
 milling_cuts = [
   { name = "arch rough", kind = "side", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.arch_rough_level_mm}}", radial_woc_mm = "{{process.arch_rough_woc_mm}}", traverse_mm = ["{{cad.crown_y_mm}}", "{{process.blank_length_max_mm}}"] },
   { name = "arch finish", kind = "side", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.arch_depth_mm}}", radial_woc_mm = "{{process.arch_finish_stock_mm}}", traverse_mm = ["{{cad.crown_y_mm}}", "{{cad.crown_overall_height_ref}}"] },
 ]
-
-[[setups.operations]]
-steps = [
-  { kind = "stop", text = "A step where the crown meets a side: do not go on (no spot or drill): Reset; the part is scrap. Note its number in the logbook and check Y0 on the fixed jaw before the next blank." },
-]
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -807,13 +795,13 @@ gauge_checks = "other"
 [[setups.operations]]
 instruction = "Inspect each keeper, recording every reading with its number. Bore: the 1/4 in ground bar offcut."
 feed = "hand"
-inspection = "The offcut slides through the bore by hand. Tight: turn the F drill through it again as above, blow it out and try again; still tight: the stop below."
+inspection = "The offcut slides through the bore by hand. Tight: turn the F drill through it again as above, blow it out and try again; still tight: the keeper is scrap: note its number and the reading in the logbook and make another."
 gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Bore height and centring: the keeper on its seat on the surface plate, the F drill's shank in the bore, its Ø miked."
 feed = "hand"
-inspection = "Bore height {{cad.bore_height_min_in:.3dot}}–{{cad.bore_height_max_in:.3dot}}: the height gauge over the shank less half its Ø. Bore on the width's centre within ±{{cad.bore_off_centre_max_in:.3dot}}: calipers from F and from N over the shank, each less half its Ø; half their difference is the offset."
+inspection = "Bore height {{cad.bore_height_min_in:.3dot}}–{{cad.bore_height_max_in:.3dot}}: the height gauge over the shank less half its Ø. Bore on the width's centre within ±{{cad.bore_off_centre_max_in:.3dot}}: calipers from F and from N over the shank, each less half its Ø; half their difference is the offset. Either out: the keeper is scrap: note its number and the reading in the logbook and make another."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = "{{cad.bore_height_band_mm}}" },
   { gauge = "calipers", band_mm = ["{{process.bore_from_f_min_mm}}", "{{process.bore_from_f_max_mm}}"] },
@@ -822,7 +810,7 @@ gauge_checks = [
 [[setups.operations]]
 instruction = "Foot hole: the #41 drill's shank in it, its Ø miked."
 feed = "hand"
-inspection = "The shank slips through. Its centre {{cad.foot_hole_station_min_in:.3dot}}–{{cad.foot_hole_station_max_in:.3dot}} from the foot tip and {{cad.foot_hole_lateral_min_in:.3dot}}–{{cad.foot_hole_lateral_max_in:.3dot}} from F, the face Setup 4 located it from: calipers over the shank less half its Ø."
+inspection = "The shank slips through. Its centre {{cad.foot_hole_station_min_in:.3dot}}–{{cad.foot_hole_station_max_in:.3dot}} from the foot tip and {{cad.foot_hole_lateral_min_in:.3dot}}–{{cad.foot_hole_lateral_max_in:.3dot}} from F, the face Setup 4 located it from: calipers over the shank less half its Ø. Tight: turn the #41 drill through by hand and try again. Still tight, or either out: the keeper is scrap: note its number and the reading in the logbook and make another."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.foot_hole_station_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.foot_hole_lateral_band_mm}}" },
@@ -831,14 +819,8 @@ gauge_checks = [
 [[setups.operations]]
 instruction = "Crown hole: run a #1-72 screw in by hand until its end shows in the bore."
 feed = "hand"
-inspection = "The screw runs in. Tight: run the #1-72 tap through again by hand, no deeper than Setup 7 took it, blow it out and try again; still tight: the stop below. Its centre {{cad.crown_tap_station_min_in:.3dot}}–{{cad.crown_tap_station_max_in:.3dot}} from I: calipers over the screw less half its Ø. The crown's FULL R (R{{cad.crown_radius_in:.3dot}}) is a reference: it blends into both sides with no step (Setup 5)."
+inspection = "The screw runs in. Tight: run the #1-72 tap through again by hand, no deeper than Setup 7 took it, blow it out and try again. Its centre {{cad.crown_tap_station_min_in:.3dot}}–{{cad.crown_tap_station_max_in:.3dot}} from I: calipers over the screw less half its Ø. The crown's FULL R (R{{cad.crown_radius_in:.3dot}}) is a reference: it blends into both sides with no step (Setup 5). Still tight, or the centre out: the keeper is scrap: note its number and the reading in the logbook and make another."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.crown_tap_station_band_mm}}" }]
-
-[[setups.operations]]
-steps = [
-  { kind = "stop", text = "Any reading still outside its band (the bore or a hole out of place, or still tight): the keeper is scrap: note its number and the reading in the logbook and make another." },
-]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "In band: go on to the blackening. If it must wait, oil each keeper lightly against rust (the stone lubricant) and bag it with its number; the next setup washes the oil off."
@@ -880,13 +862,7 @@ instruction = "Darken: a thin coat with a small cotton pad dampened in the solut
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Seal: wipe on the stone lubricant (a light oil), leave it a few minutes, wipe off the excess."
+instruction = "Seal: wipe on the stone lubricant (a light oil), leave it a few minutes, wipe off the excess. Then try the 1/4 in ground bar offcut through the bore and a #1-72 screw into the crown hole by hand."
 feed = "hand"
-inspection = "An even blue-black all over, no bare spot and no coating wiping off. Fits after blackening: the 1/4 in ground bar offcut still slides through the bore and a #1-72 screw still runs into the crown hole by hand."
+inspection = "An even blue-black all over, no bare spot, no coating wiping off; the offcut slides through, the screw runs in. Tight: blow the bore and the hole clean of steel wool strands and try again. Still tight: by hand, the F drill through the bore or the #1-72 tap through the hole as in Setup 8 (never a larger size); blow it out, swab the bare metal with the solution, wipe dry, oil and try again; still tight, the keeper is scrap: make another."
 gauge_checks = "other"
-
-[[setups.operations]]
-steps = [
-  { kind = "stop", text = "The offcut or the screw tight after blackening: blow the bore and the hole clean of steel wool strands and try again. Still tight: turn the F drill through the bore, or the #1-72 tap through the hole, by hand as in Setup 8 (never a larger size), blow it out, swab the bare metal with the solution, wipe dry, oil and try again; still tight, the keeper is scrap: make another." },
-]
-feed = "hand"

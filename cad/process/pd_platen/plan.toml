@@ -574,23 +574,21 @@ tool = "ca-glue"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
-instruction = "GH1200 thick (1500 cps) CA on the bar's tape: a zigzag bead about 1/16 in wide, its lines across the bar about 3/4 in apart, kept 1/4 in inside where the blank goes: about fifteen lines, 80 in of bead. Mist the Starbond accelerator on face P's tape, two or three sprays. No glue on bare metal."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "Within about 10 seconds of the spray, lower the blank, B up (the FRONT edge's arrow pointing up), left end on the scribed line, FRONT edge against the combination square's blade held on the bar's front edge. The glue grabs at once: it cannot be slid after. Press it down all over with both hands for 1 minute; then wait 5 minutes."
+instruction = "Thick CA on the bar's tape: a 1/16 in zigzag bead across the bar, lines 3/4 in apart, 1/4 in inside the blank's place (about 15 lines, 80 in); none on bare metal. Mist the accelerator on P's tape, two or three sprays. Within about 10 seconds lower the blank B up, left end on the scribed line, FRONT edge on the square's blade on the bar's front edge (no sliding after). Press all over, both hands, 1 minute; wait 5 minutes."
 feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "check", text = "Stack: mic over the bar and the blank together at the three marked stations, 3/8 in in from the FRONT edge. Each reading less the bar's and the blank's readings there is the stack: {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, the three within .002 of each other." },
+  { kind = "action", text = "Mic over the bar and the blank together at the three marked stations, 3/8 in in from the FRONT edge." },
+  { kind = "check", text = "Each reading less the bar's and the blank's readings there is the stack: {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, the three within .002 of each other." },
   { kind = "stop", text = "Outside, or more than .002 apart: free the blank as this setup's last three operations, then tape and bond it again." },
 ]
 feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "check", text = "Push test: with the heel of the hand push the blank hard along X and across, then try to lift each corner with a thumbnail. No movement, no creak, no corner lifts." },
+  { kind = "action", text = "Push test: with the heel of the hand push the blank hard along X and across, then try to lift each corner with a thumbnail." },
+  { kind = "check", text = "No movement, no creak, no corner lifts." },
   { kind = "stop", text = "Any movement: free the blank as this setup's last three operations, then tape and bond it again." },
 ]
 feed = "hand"
@@ -643,7 +641,8 @@ feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "check", text = "Stack at the three marked stations, as Setup 3: {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, the three within .002. Push test, as Setup 3: no movement, no creak, no corner lifts." },
+  { kind = "action", text = "Mic the stack at the three marked stations and push-test the blank, as Setup 3." },
+  { kind = "check", text = "Stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, the three within .002; no movement, no creak, no corner lifts." },
   { kind = "stop", text = "Either fails: free the blank as Setup 3's last three operations, then tape and bond it again." },
 ]
 feed = "hand"
@@ -688,7 +687,8 @@ feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "check", text = "Stack at the three marked stations, as Setup 3: {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, the three within .002. Push test, as Setup 3: no movement, no creak, no corner lifts." },
+  { kind = "action", text = "Mic the stack at the three marked stations and push-test the blank, as Setup 3." },
+  { kind = "check", text = "Stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, the three within .002; no movement, no creak, no corner lifts." },
   { kind = "stop", text = "Either fails: free the blank as Setup 3's last three operations, then tape and bond it again." },
 ]
 feed = "hand"
@@ -751,7 +751,8 @@ feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "check", text = "Stack at the three marked stations, as Setup 3: {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, the three within .002 (Z0 below rests on it). Push test, as Setup 3: no movement, no creak, no corner lifts." },
+  { kind = "action", text = "Mic the stack at the three marked stations and push-test the blank, as Setup 3." },
+  { kind = "check", text = "Stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, the three within .002 (Z0 below rests on it); no movement, no creak, no corner lifts." },
   { kind = "stop", text = "Either fails: free the blank as Setup 3's last three operations, then tape and bond it again." },
 ]
 feed = "hand"
@@ -864,7 +865,7 @@ settings = "platen-em-quarter-c360"
 # slipped up its collet cuts shallow). Deep or large: the brass is gone. The
 # counterbore's diameter is gauged here, still bonded, so a small one can be
 # cut again (Setup 7 no longer gauges it: no cut in between changes it).
-inspection = "Still bonded, holes B1 and B10: counterbore depth {{cad.guide_b1_cbore_depth_min_in:.3dot}}–{{cad.guide_b1_cbore_depth_max_in:.3dot}} from P, the calipers' depth rod on the floor; Ø{{cad.guide_b1_cbore_dia_min_in:.2dot}}–{{cad.guide_b1_cbore_dia_max_in:.2dot}}, their inside jaws. Shallow or small: the 1/4 in end mill tight in its collet, run pd-platen-04-platen again from its start (nothing has moved: what is cut is only traced again) and check again. Deep or large: the metal is gone: do not tap it; scrap it and make another from Setup 1."
+inspection = "B1 and B10: counterbore depth {{cad.guide_b1_cbore_depth_min_in:.3dot}}–{{cad.guide_b1_cbore_depth_max_in:.3dot}} from P (depth rod); Ø{{cad.guide_b1_cbore_dia_min_in:.2dot}}–{{cad.guide_b1_cbore_dia_max_in:.2dot}} (inside jaws). Shallow or small: the 1/4 in end mill tight in its collet, run pd-platen-04-platen again from its start; check again. Deep or large: do not tap; scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.guide_b1_cbore_depth_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.guide_b1_cbore_dia_band_mm}}" }]
 milling_cuts = [
   { name = "counterbore wall", kind = "side", phase = "finish", cutter_dia_mm = "{{process.cbore_cutter_dia_mm}}", axial_doc_mm = "{{cad.guide_b1_cbore_depth_mm}}", radial_woc_mm = "{{process.cbore_orbit_mm}}", stations_mm = ["{{cad.guide_b1_station_mm}}", "{{cad.guide_b3_station_mm}}", "{{cad.guide_b5_station_mm}}", "{{cad.guide_b7_station_mm}}", "{{cad.guide_b9_station_mm}}"] },
@@ -873,7 +874,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "File done, still bonded: the length and the height on the DRO, before tapping."
 instruction_detailed = "Edge finder (900 rpm, console), its tip beside the plate's edge and clear of the bar: note the work X DRO on the left edge and on the right edge, then the work Y DRO on the back edge and on the front edge."
-inspection = "Right X − left X − .200 is the length: {{cad.right_edge_width_min_in:.3dot}}–{{cad.right_edge_width_max_in:.3dot}}. Back Y − front Y − .200 is the height: {{cad.top_edge_height_min_in:.3dot}}–{{cad.top_edge_height_max_in:.3dot}}. Over: run pd-platen-04-platen again from its start (nothing has moved: the edges lose what the cutter's spring left, the rest is only traced) and check again; still over: file the right edge (length) or the front edge (height) back square by the excess with the smooth file, in place, and check again. Under: the edge is cut away: do not tap it; scrap it and make another from Setup 1."
+inspection = "Length (right X − left X − .200) {{cad.right_edge_width_min_in:.3dot}}–{{cad.right_edge_width_max_in:.3dot}}; height (back Y − front Y − .200) {{cad.top_edge_height_min_in:.3dot}}–{{cad.top_edge_height_max_in:.3dot}}. Over: run pd-platen-04-platen again from its start, check again; still over: smooth-file the right edge (length) or front edge (height) back square by the excess, in place; check again. Under: do not tap; scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_edge_width_band_mm}}" }, { gauge = "mill-y-dro", band_mm = "{{cad.top_edge_height_band_mm}}" }]
 feed = "hand"
 
@@ -921,14 +922,14 @@ feed = "hand"
 machine_kind = "other"
 title = "Free, deburr, inspect"
 uses = ["feeler-gauges"]
-machine = "PM-30MV table, spindle off (free the platen; the bar stays clamped; the spindle runs only if op 620 skims B), then bench"
+machine = "PM-30MV table, spindle off (free the platen; the bar stays clamped; the spindle runs only if op 610 skims B), then bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished platen seen on its back face, as drawn: sockets A1–A4, guide holes B1–B10 with their counterbores on the far side; the length, the height, B1's station and height from the left and bottom edges." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 inspection = [
-  "Thickness {{cad.back_face_thickness_min_in:.3dot}}–{{cad.back_face_thickness_max_in:.3dot}}, micrometer, at the middle of each long edge and of each end (it sets the clearance to the MHA-PD-06 disc). Over: op 620 skims B by the excess. Under: no stock is left: scrap it and make another from Setup 1.",
+  "Thickness {{cad.back_face_thickness_min_in:.3dot}}–{{cad.back_face_thickness_max_in:.3dot}}, micrometer, at the middle of each long edge and of each end (it sets the clearance to the MHA-PD-06 disc). Over: op 610 skims B by the excess. Under: no stock is left: scrap it and make another from Setup 1.",
   "Form, the thickness's envelope (the drawing is to ASME Y14.5: perfect form at {{cad.back_face_thickness_max_in:.3dot}}): the platen free of all tape on the surface plate, each face down in turn; the largest thickness reading plus the thickest feeler leaf that enters under it anywhere, at most {{cad.back_face_thickness_max_in:.3dot}}. Over: straighten it by hand over the plate's edge and check again; still over: scrap it and make another from Setup 1.",
   "Hole B1 from the left edge {{cad.guide_b1_station_min_in:.3dot}}–{{cad.guide_b1_station_max_in:.3dot}} and from the bottom edge {{cad.guide_b1_height_min_in:.3dot}}–{{cad.guide_b1_height_max_in:.3dot}}: the #27 drill's shank in the hole, the calipers from the edge over the shank, less half its miked Ø. The other holes are the program's from the same zero, not gauged. Outside: scrap it and make another from Setup 1.",
   "Guide holes Ø{{cad.guide_b1_dia_min_in:.3dot}}–{{cad.guide_b1_dia_max_in:.3dot}}: the {{cad.guide_b1_dia_min_in:.3dot}} plus pin enters every hole (GO), the {{cad.guide_b1_dia_max_in:.3dot}} minus pin enters none (NO-GO); Class ZZ pin gauges. GO refused: run the #27 drill through by hand. NO-GO enters: scrap it and make another from Setup 1.",
