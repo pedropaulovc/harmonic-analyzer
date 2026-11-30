@@ -14,13 +14,11 @@ spigot face (x = SPIGOT_FACE_X), flats facing +/-Z, corners on +/-Y.
   vertical through the sketch origin (the bore axis) and its two flats are
   equal, so the rod bore is centred between the flats with no dimension to
   either one.
-* ``TurnedProfile``: the spigot as a Top-plane rectangle from the free end to
-  the spigot face, revolved about local X (inside the hex it adds nothing:
-  its Ø is under the flats).  It carries the rod bore's stations, from the
-  free end (``RodStation``) and to the spigot face (``BoreStation``), the
-  shoulder from the spigot face (``SpigotLength``), ``SpigotDia``, and the
-  overall length as a DRIVEN dimension (``OverallLength``, REF on the sheet).
-  The hex's depth is the equation ``RodStation + BoreStation - SpigotLength``.
+* ``TurnedProfile``: Top-plane spigot rectangle from free end to spigot face,
+  revolved about local X (inside the hex it adds nothing since its Ø is under
+  the flats). Carries ``RodStation``, ``BoreStation``, ``SpigotLength``,
+  ``SpigotDia``, and driven ``OverallLength`` (REF on the sheet). Hex depth
+  is driven by ``RodStation + BoreStation - SpigotLength``.
 * ``ShoulderFillet``: the spigot's internal corner at the hex shoulder,
   ``ShoulderRadius``: one tool-nose radius inside the title block's INSIDE
   CORNERS row, which governs it on the sheet (no local callout).
@@ -184,9 +182,8 @@ def build(adapter) -> dict[str, str]:
     # #290: the registry row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
-    # is an INCH document and the equation manager reads BARE numbers in
-    # document units.
+    # Editable globals (Tools > Equations). Explicit mm suffix is required
+    # because this is an inch document and unsuffixed numbers evaluate in inches.
     for name, value in (
         ("HexAf", HEX_AF),
         ("RodStation", ROD_STATION),
@@ -561,8 +558,8 @@ def _groove_profile(adapter: Any) -> list[tuple[str, str]]:
 
 
 def _make_driven(adapter: Any, dimension_id: str, label: str) -> None:
-    """Turn a just-made sketch dimension into a DRIVEN (reference) one
-    (build_pn_pen_v_block._make_driven)."""
+    """Convert a newly created sketch dimension to driven (reference)
+    (``build_pn_pen_v_block._make_driven``)."""
     display = _early_bound(adapter._sketch_entities[dimension_id], "IDisplayDimension")
     dimension = _early_bound(display.GetDimension2(0), "IDimension")
     dimension.DrivenState = 1  # swDimensionDrivenState_e.swDimensionDriven
@@ -573,11 +570,11 @@ def _make_driven(adapter: Any, dimension_id: str, label: str) -> None:
 def _limit_band(
     adapter: Any, feature: str, dimension_name: str, limits: tuple[float, float]
 ) -> None:
-    """A dimension as a native LIMIT band: SolidWorks prints the upper and
-    lower limits, model value plus each deviation, at the tolerance's places
-    (paper_drive_stock_native.apply_span_limits).  ``SetValues``, not
-    ``SetValues2``: SW2026 rejects the latter on some dimensions (the shared
-    tolerance helper's finding)."""
+    """Apply a native LIMIT tolerance band at the dimension's precision
+    (``paper_drive_stock_native.apply_span_limits``).
+
+    Uses ``SetValues`` because SW2026 rejects ``SetValues2`` on some dimensions.
+    """
     label = f"{dimension_name}@{feature}"
     display, dimension = _named_dimension(adapter, feature, dimension_name)
     lower, upper = limits  # native API order, mm
@@ -624,12 +621,12 @@ def _centroid_x_check(adapter: Any, label: str, expected_x: float) -> None:
 
 
 def _make_hook_point(adapter: Any) -> None:
-    """``HookAnchorPoint``, the lever-wire ball joint's fixture-side anchor.
+    """Create ``HookAnchorPoint`` for the lever-wire ball joint.
 
-    No adapter writer exists for a free-XYZ reference point, so: a hidden
-    Top-plane sketch point (sketch (x, y) is model (X, -Z)) promoted by
-    ``InsertReferencePoint(swRefPointSketchPoint = 7)`` and renamed -- the
-    build_mg_magnifying_wheel WireYokePoint recipe."""
+    Places a hidden Top-plane sketch point (sketch (x, y) = model (X, -Z)) and
+    promotes it with ``InsertReferencePoint(swRefPointSketchPoint=7)`` (same
+    pattern as ``build_mg_magnifying_wheel.WireYokePoint``).
+    """
     x, y = _hook_sketch_xy()
     check("create_sketch hook anchor", adapter.create_sketch("Top"))
     set_sketch_direct_db(adapter, True)
@@ -668,8 +665,8 @@ def _hook_sketch_points(adapter: Any) -> list[Any]:
 
 
 def _make_hook_ref_point(adapter: Any) -> None:
-    """Promote the anchor sketch point to the named ``HookAnchorPoint``
-    reference-point feature (raw COM -- see ``_make_hook_point``)."""
+    """Promote the anchor sketch point to named reference point
+    ``HookAnchorPoint`` via raw COM (see ``_make_hook_point``)."""
     model = adapter.currentModel
     pts = _hook_sketch_points(adapter)
     if len(pts) != 1:
@@ -692,8 +689,7 @@ def _make_hook_ref_point(adapter: Any) -> None:
 
 
 def _assert_hook_point(adapter: Any) -> None:
-    """Fail loud if the (undimensioned, hidden) anchor point drifted from its
-    authored sketch coords -- the ball joint's geometry must stay exact."""
+    """Verify the undimensioned anchor point did not drift across rebuilds."""
     pts = _hook_sketch_points(adapter)
     x_mm = float(_read_member(pts[0], "X")) * 1000.0
     y_mm = float(_read_member(pts[0], "Y")) * 1000.0

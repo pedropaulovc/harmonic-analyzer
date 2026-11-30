@@ -1,28 +1,17 @@
-r"""Reproduction script: crank handle (book ch. 11, pp. 12-15).
+r"""Build the crank handle (book ch. 11, pp. 12-15).
 
-The pear-shaped wooden handle (stained black) that rotates on the crank-arm
-pivot -- the book calls it "a smooth piece of wood ... well-suited for a firm
-grip" (p.12).  User ruling 2026-09-29 (the ch11 p.14/p.15 photographs): the
-bright ring at the crank end is a separate brass ferrule MHA-DT-34 and the
-bright disc at the butt a steel cup MHA-DT-35, so this oak body ends in a turned
-tenon (the ferrule's seat) and a counterbore (the cup's seat).
+Ebonized oak pear-shaped grip rotating on the crank-arm pivot. Per user ruling
+2026-09-29 (ch11 p.14/p.15), the bright brass ferrule (MHA-DT-34) and steel
+butt cup (MHA-DT-35) are separate parts, so the oak body carries a turned tenon
+and butt counterbore. Per user rulings 2026-09-30 (ch30 eight-views-4, CadQuery
+concept v4), five tangent arcs span the grip from the ferrule OD through a
+concave flare, S-curve, Ø21 swell, dome, and end round.
 
-User rulings 2026-09-30 (ch30 eight-views-4 side view, approved CadQuery
-concept v4): five tangent arcs span the wood -- a concave flare from the
-ferrule's OD down to a slim waist, an S-curve (concave then convex) up to the
-Ø21 swell, a dome, and an end round cresting on the flat oak end round the
-cup.  Circumferentially smooth after the revolve.
-
-Layout: handle axis along +X; x=0 is the ferrule's arm face (the handle's
-seat on the arm), so the oak starts at the tenon end, short of it.  One
-revolve carries the tenon, its 45-degree root relief into the shoulder (owner
-ruling 2026-10-24, #1900), the reamed bore, the grip and the counterbore, the
-tenon root and the counterbore's floor corner rounded in the profile to their
-single-limit R.012 MAX (owner ruling A on #1661).  The profile is defined by
-what the sheet prints -- stations from the tenon end face, the shoulder,
-waist, swell and crest diameters and the end round -- with the waist and
-swell centres on their stations; the tangencies fix the other four radii,
-which are driven references.
+Layout: handle axis along +X with x=0 at the ferrule's arm face. A single
+revolve creates the tenon, its 45-degree shoulder root relief (owner ruling
+2026-10-24, #1900), reamed bore, grip, counterbore, and R.012 MAX inside corner
+rounds (owner ruling A on #1661). Driven reference dimensions capture the four
+tangency-determined radii.
 
 Run (SolidWorks already open)::
 
@@ -183,8 +172,8 @@ def _nominal_volume() -> float:
     # The relief turns a right triangle of legs c out of the shoulder at the
     # tenon OD, its centroid c/3 above it: pi c^2 (r + c/3).
     relief = math.pi * TENON_ROOT_RELIEF**2 * (TENON_R + TENON_ROOT_RELIEF / 3.0)
-    # Pappus: each inside corner's fillet adds its spandrel -- the tenon root
-    # in the relief's 45-degree corner, the counterbore's floor corner square.
+    # Pappus: add revolved spandrel volume for both inside-corner fillets
+    # (45-deg tenon root relief corner and 90-deg counterbore floor corner).
     diagonal = 1.0 / math.sqrt(2.0)
     corners = 0.0
     for corner, along in (
@@ -208,8 +197,8 @@ _SAVED_DRAWING_PROPERTIES = (
 
 
 def _make_driven(adapter, dimension_id: str, label: str) -> None:
-    """Turn a just-made sketch dimension into a DRIVEN (reference) one
-    (build_mg_magnifying_vertical_rod._make_driven)."""
+    """Convert a newly created sketch dimension to a driven reference
+    (``build_mg_magnifying_vertical_rod._make_driven``)."""
     display = _early_bound(adapter._sketch_entities[dimension_id], "IDisplayDimension")
     dimension = _early_bound(display.GetDimension2(0), "IDimension")
     dimension.DrivenState = 1  # swDimensionDrivenState_e.swDimensionDriven
@@ -287,9 +276,7 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
-    # is an INCH document and the equation manager reads BARE numbers in
-    # document units.
+    # Editable globals (mm suffixes required in this inch document).
     for name, value in (
         ("FerruleLength", FERRULE_LENGTH),
         ("TenonLength", TENON_LENGTH),
@@ -534,11 +521,9 @@ def build(adapter) -> dict[str, str]:
             adapter, centerline, point, (x, radius + 4.0), name
         )
         profile.record(name, f'"{name}"')
-    # The S-curve's tangent point, where the inflection station ends: the
-    # tangencies fix its diameter, so like the four radii it is made while the
-    # sketch is still free and turned driven at once, a reference the drawing
-    # parenthesizes (MHA-DT-08 machinist review of 69eda6e4c: the turner reads
-    # the template point instead of working it out from tangency).
+    # S-curve inflection diameter: fixed by tangency, created while the sketch
+    # is free and set driven as a reference for turning (MHA-DT-08 machinist
+    # review of 69eda6e4c).
     inflection_dia = add_diametric_linear_dimension(
         adapter,
         centerline,
@@ -645,23 +630,16 @@ def build(adapter) -> dict[str, str]:
     volume_check(
         adapter, "driven crank handle (equations neutral)", V_HANDLE, 0.002 * V_HANDLE
     )
-    # The volume gate cannot tell the root round's 135-degree sweep from its
-    # 225-degree complement (about one revolved inside-corner disk, inside
-    # 0.2 %), so read the saved profile's root arc back after the
-    # equation-driven rebuild (codjiflo on PR #1989).
+    # Verify root arc sweep (135 deg vs 225 deg complement is within 0.2%
+    # volume tolerance; codjiflo on PR #1989).
     _check_root_arc_sweep(adapter)
 
-    # Named bore/central axis for view-independent assembly mate
-    # selection (M6 mated-DOF drive train).
+    # Named central axis for assembly mates (M6).
     name_bore_axis(adapter, "Front Plane", 0.0, "Top Plane", 0.0, "handle axis")
 
-    # Manufacturing drawing support: the model owns every printed band
-    # (drawing-simplicity-policy.md `How the repository implements the guidelines`):
-    # the root relief's, which keeps the root round behind the ferrule's seat
-    # face and the ferrule its shoulder; and the places every mark prints
-    # with.  The reamed bore, the tenon and the counterbore print as
-    # references under their fit callouts; the two inside corners carry their
-    # single MAX limit.
+    # Model-owned drawing tolerances and precision (drawing-simplicity-policy.md):
+    # TenonRootRelief carries its band; bore, tenon, and counterbore print as
+    # fit references; both inside corners use single MAX limits.
     set_dimension_symmetric_tolerance(
         adapter,
         "HandleProfile",
@@ -678,8 +656,7 @@ def build(adapter) -> dict[str, str]:
         _inside_corner_max_limit(adapter, name)
 
     apply_material(adapter, MATERIAL)
-    # ch11 pp.20-21 + ch30 plates: the pear grip is EBONIZED (painted/stained
-    # black, satin); the bright ferrule and cup are their own parts.
+    # ch11 pp.20-21 and ch30 plates: ebonized (satin black) wood grip.
     apply_color(adapter, PANEL_BLACK)
     report_mass_properties(adapter)
     apply_drawing_properties(

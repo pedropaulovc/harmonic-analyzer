@@ -191,13 +191,9 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations): the plate envelope. The mm suffix is
-    # load-bearing -- this is an INCH document and the equation manager reads
-    # BARE numbers in document units (an unsuffixed 269.64 = 269.64 in, blowing the
-    # part up 25.4x). (The old Socket/GuideHole/Cbore dia+depth knobs are gone:
-    # the fastener holes are now native Hole Wizard features whose dimensions
-    # come from the #2-56 / #4 standards + explicit artefact overrides, not
-    # equation-driven sketch dims -- same as harmonic_base's FastenerHoles.)
+    # Global variables (Tools > Equations); explicit mm suffix required in an
+    # inch document because bare numbers parse as inches (fastener holes use
+    # Hole Wizard #2-56 / #4 standards with explicit overrides).
     set_global(adapter, "PlateWidth", f"{PLATE_WIDTH}mm")
     set_global(adapter, "PlateHeight", f"{PLATE_HEIGHT}mm")
     set_global(adapter, "PlateThickness", f"{PLATE_THICKNESS}mm")
@@ -216,10 +212,8 @@ def build(adapter) -> dict[str, str]:
 
     drive_jobs: list[tuple[str, str]] = []
 
-    # Plate outline: a corner-anchored (origin) rectangle, NOT centred, so it
-    # keeps define_rectilinear_chain. Emission order is the per-segment distance
-    # dims skipping the last of each direction (width on L0, height on L1; L2/L3
-    # supplied by closure), THEN the (0, 0) anchor (which emits no dims).
+    # Corner-anchored outline rectangle using define_rectilinear_chain (emits
+    # width on L0 and height on L1; L2/L3 close; (0, 0) anchor emits no dims).
     outline = SketchDims()
     check("create_sketch outline", adapter.create_sketch("Front"))
     plate_rect = [
@@ -248,17 +242,14 @@ def build(adapter) -> dict[str, str]:
     v_plate = PLATE_WIDTH * PLATE_HEIGHT * PLATE_THICKNESS
     volume_check(adapter, "plate", v_plate, 0.005 * v_plate)
 
-    # Verify the user-confirmed 1:2 front-face height BEFORE cutting any holes
-    # (the post-cut view broke the screen-projected face pick live).
+    # Verify the 1:2 front-face height before cutting holes (post-cut views
+    # broke screen-projected face picks live).
     bbox_extent_check(
         adapter, "plate height (1:2 front-face ratio)", "y", PLATE_HEIGHT
     )
 
-    # Clip-screw receivers: ONE native Hole Wizard #2-56 through-tapped
-    # feature (4 points) from the front face. The heads sit on the clip's flat
-    # .032 sheet, so the plate takes the stock shank as thread and its tip
-    # stands proud of the back face (#2411) rather than bottoming in a blind
-    # socket.
+    # Single Hole Wizard #2-56 through-tap feature (4 points) from the front
+    # face; clip screw tips stand proud of the back face (#2411).
     pre = adapter.get_mass_properties()
     sockets = wizard_holes(
         adapter, SOCKET_SPEC,
@@ -280,12 +271,8 @@ def build(adapter) -> dict[str, str]:
     if abs(removed - v_sockets) > 0.02 * v_sockets:
         raise RuntimeError(f"sockets removed {removed:.1f}, expected {v_sockets:.1f}")
 
-    # Guide-screw through-holes + head counterbores: ONE native Hole Wizard
-    # counterbored #4 FILLISTER feature (10 points) from the front face. The
-    # #4 loose shanks pass through into the guide rails and the Ø.26 x .115
-    # counterbores hold the stock heads exactly .008 sub-flush.
-    # The through Ø (#4 loose) and the counterbore Ø.26 are
-    # explicit overrides; the depth follows the exact purchased head.
+    # Single Hole Wizard counterbored #4 fillister feature (10 points) from the
+    # front face; Ø.26 x .115 counterbores seat stock heads .008 sub-flush.
     pre = post
     guide_holes = wizard_holes(
         adapter,
@@ -310,13 +297,10 @@ def build(adapter) -> dict[str, str]:
     if abs(removed - v_guide) > 0.02 * v_guide:
         raise RuntimeError(f"guide holes removed {removed:.1f}, expected {v_guide:.1f}")
 
-    # Drawing-only counterbore-floor reference (the user-accepted rule-17
-    # exception, pd_platen_spec.CBORE_FLOOR): one construction line across the
-    # floor, mid-annulus below the top row's middle guide hole, from the back
-    # face to the counterbore's bottom.  It sits on section A-A's cutting
-    # plane because the drawing's section through that hole prints it (a
-    # reference sketch a derived view imports lies in its cut;
-    # build_pn_pen_v_block).  Section plane (u, v) -> (-Z, Y), as Right.
+    # Drawing-only counterbore-floor reference (rule-17 exception,
+    # pd_platen_spec.CBORE_FLOOR): construction line on section A-A's cutting
+    # plane (build_pn_pen_v_block pattern) from back face to counterbore bottom;
+    # section plane (u, v) maps to model (-Z, Y).
     _cbore_section_plane(adapter)
     floor = SketchDims()
     check(
@@ -366,9 +350,7 @@ def build(adapter) -> dict[str, str]:
     _require_on_section_plane(adapter, "CboreFloorReference")
     drive_jobs += floor.apply(adapter, "CboreFloorReference")
 
-    # Apply the deferred drive equations after the whole model + a rebuild
-    # exists, then re-check neutrality (each equation evaluates to the as-built
-    # value, so the geometry must not move).
+    # Apply deferred equations and confirm volume is unchanged.
     v_final = v_plate - v_sockets - v_guide
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
@@ -379,16 +361,12 @@ def build(adapter) -> dict[str, str]:
     apply_material(adapter, MATERIAL)
     apply_color(adapter, PANEL_BLACK)  # ch30 plates: see _appearance palette
 
-    # Named slide axis (local X through the origin = Front Plane ∩ Top Plane) so
-    # the platen runs as a prismatic joint along the rails in the M6 mated-DOF
-    # assembly: collinear with an assembly axis at the slide line, an angle snap
-    # kills the residual spin, an X distance snapshot pins the feed position.
+    # Named slide axis (local X through origin = Front Plane ∩ Top Plane) for
+    # the prismatic rail joint in the M6 mated-DOF assembly.
     name_bore_axis(adapter, "Front Plane", 0.0, "Top Plane", 0.0, "slide axis")
 
-    # Manufacturing drawing support: every printed dimension's places live on
-    # the model (drawing-simplicity-policy.md `How the repository implements
-    # the guidelines`), then mark exactly the print's dimensions (the drawing
-    # imports the marked set and must find every one) and stamp the view notes.
+    # Author drawing precision and marked dimensions on the model
+    # (drawing-simplicity-policy.md).
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():

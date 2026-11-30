@@ -1,16 +1,16 @@
-r"""Reproduction script: the platen's bottom guide rail, MHA-PD-27.
+r"""Reproduction script: platen bottom guide rail, MHA-PD-27.
 
-Owner rulings 2026-11-13 (#2410): MHA-PD-11's .40-deep black steel section,
-grown downward until its underside seats the MHA-PD-26 feed rack, which is
-screwed to it with four stock #0-80 fillisters. It carries two lock plates
-(build_pd_guide_lock.py) like MHA-PD-11 and is screwed to the platen by its
-lower row of five platen screws.
+Owner rulings 2026-11-13 (#2410): MHA-PD-11's .40-deep black steel section
+extended downward until its underside seats the MHA-PD-26 feed rack, fastened
+with four stock #0-80 fillisters. Carries two lock plates
+(build_pd_guide_lock.py) and fastens to the platen along its lower row of five
+platen screws.
 
-Layout: length along +X, height along +Y from the underside, depth extruded
--Z so native Front looks directly at the platen-mating face (as MHA-PD-11).
-Four #4-40 lock taps THROUGH from the rear face (printed), five #4-40
-platen-screw taps THROUGH from the front face (transferred from MHA-PD-02
-at MHA-PD-00), four counterbored #51 rack-screw holes down from the top face
+Layout: length along +X, height along +Y from the underside, depth extruded -Z
+so native Front views the platen-mating face (matching MHA-PD-11). Features:
+four #4-40 lock taps through from the rear face (printed), five #4-40
+platen-screw taps through from the front face (transferred from MHA-PD-02 at
+MHA-PD-00), and four counterbored #51 rack-screw holes down from the top face
 (struck from MHA-PD-26 at MHA-PD-00).
 
 Run (SolidWorks already open)::
@@ -88,8 +88,8 @@ _TOL_SYMMETRIC = 4  # swTolType_e.swTolSYMMETRIC
 
 
 def _depth_limits(adapter) -> None:
-    """The depth's one-sided band as native LIMITs (.40/.39), as MHA-PD-11
-    prints it (build_pd_platen_guide._depth_limits)."""
+    """Apply the depth's one-sided band as native limit tolerances (.40/.39),
+    matching MHA-PD-11 (build_pd_platen_guide._depth_limits)."""
     label = "Depth@Guide"
     display, dimension = _named_dimension(adapter, "Guide", "Depth")
     lower, upper = deviations(GUIDE_DEPTH_BAND)
@@ -113,16 +113,13 @@ def _depth_limits(adapter) -> None:
 
 
 def _band_rack_screw_counterbores(adapter) -> None:
-    """Put the counterbore's printed bands (owner ruling 2026-11-26, #3738:
-    Ø.125 +.005/-.000 and depth .219 ±.005; SCREW_CBORE_DIA_BAND,
-    SCREW_CBORE_DEPTH_BAND) on the RackScrewHoles Hole Wizard feature's
-    counterbore diameter and depth IN THE PART, so the sheet's native callout
-    displays them (build_ch_fulcrum_keeper._band_foot_counterbore); the
-    drawing sets only their places. Each dimension is the one on the feature
-    equal to SCREW_CBORE_DIA or SCREW_CBORE_DEPTH, and its band is read
-    back. A mirrored band is symmetric so it prints ±.005 as ruled; the
-    one-sided Ø stays bilateral (build_sm_summing_lever's rule). This part's
-    sheet has no hole table, so the feature's band reaches only the callout."""
+    """Author counterbore tolerances on RackScrewHoles (owner ruling 2026-11-26,
+    #3738: Ø.125 +.005/-.000 and depth .219 ±.005) in the part model so the
+    native callout displays them (build_ch_fulcrum_keeper._band_foot_counterbore).
+
+    Matches each dimension by value and verifies readback. Uses symmetric
+    tolerance for ±.005 and bilateral for one-sided Ø (build_sm_summing_lever
+    convention); this sheet has no hole table, so bands appear on the callout."""
     feature = _feature_by_name(adapter, "RackScrewHoles")
     seen = []
     dimensions = []
@@ -181,8 +178,8 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). mm suffix load-bearing (INCH document;
-    # the equation manager reads bare numbers in document units).
+    # Global variables (Tools > Equations); explicit mm suffix required in an
+    # inch document because bare numbers parse as inches.
     set_global(adapter, "GuideLength", f"{GUIDE_LENGTH}mm")
     set_global(adapter, "GuideHeight", f"{GUIDE_HEIGHT}mm")
     set_global(adapter, "GuideDepth", f"{GUIDE_DEPTH}mm")
@@ -224,9 +221,8 @@ def build(adapter) -> dict[str, str]:
     v_rail = GUIDE_LENGTH * GUIDE_HEIGHT * GUIDE_DEPTH
     volume_check(adapter, "bottom guide rail", v_rail, 0.005 * v_rail)
 
-    # Lock-screw receivers: ONE native Hole Wizard #4-40 tapped THROUGH
-    # feature (4 points) from the REAR face (local z=-depth, outward normal
-    # -Z), located for the sheet from the left end and the underside.
+    # Single Hole Wizard #4-40 through-tap feature (4 points) from the rear face
+    # (z=-depth, normal -Z), located from the left end and underside.
     lock = wizard_holes(
         adapter,
         LOCK_TAP_SPEC,
@@ -245,9 +241,8 @@ def build(adapter) -> dict[str, str]:
     )
     volume_check(adapter, "bottom guide with lock taps", v_rail - v_lock, 0.05 * v_lock)
 
-    # Platen-screw receivers: ONE native #4-40 tapped THROUGH feature
-    # (5 points) from the front face, on MHA-PD-02's lower row as transferred
-    # at MHA-PD-00 (no printed location).
+    # Single Hole Wizard #4-40 through-tap feature (5 points) from the front face,
+    # matching MHA-PD-02's lower row (transferred at MHA-PD-00; no printed location).
     wizard_holes(
         adapter,
         PLATEN_TAP_SPEC,
@@ -267,9 +262,8 @@ def build(adapter) -> dict[str, str]:
         adapter, "bottom guide with platen taps", v_taps, 0.05 * (v_lock + v_platen)
     )
 
-    # Rack-screw holes: ONE native counterbored feature (4 points) down from
-    # the top face (outward normal +Y), #51 through, Ø.110 counterbore to the
-    # rack spec's floor; struck from MHA-PD-26 at MHA-PD-00 (no location).
+    # Single Hole Wizard counterbored feature (4 points) from the top face (+Y):
+    # #51 through, Ø.110 counterbore to rack spec floor (struck from MHA-PD-26 at MHA-PD-00).
     wizard_holes(
         adapter,
         SCREW_HOLE_SPEC,
@@ -285,7 +279,7 @@ def build(adapter) -> dict[str, str]:
     v_final = v_taps - v_screws
     volume_check(adapter, "bottom guide with rack-screw holes", v_final, 0.05 * v_screws)
 
-    # Deferred drive equations, then re-check neutrality.
+    # Apply deferred equations and confirm volume is unchanged.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)

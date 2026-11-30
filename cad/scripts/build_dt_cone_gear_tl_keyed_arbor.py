@@ -77,8 +77,8 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
-    # The mm suffix is load-bearing: the equation manager reads bare numbers
-    # in document units (inch here).
+    # Global variables (Tools > Equations). Keep the mm suffix because the
+    # document is in inches.
     for name, value in spec.GLOBALS.items():
         set_global(adapter, name, f"{value}mm")
 
@@ -315,28 +315,17 @@ def _union_volume(sections) -> float:
 
 
 def _cut_centres(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:
-    """Both 60° centre holes in one revolve cut and return the volume removed.
+    """Revolve-cut both 60° center holes and return the volume removed.
 
-    ``build_pd_transgear_thumbnut``'s countersink layout on the Right Plane
-    (model Y, Z): a centreline on the axis from the grip end to the thread end,
-    and per end a triangle -- the cone line, the end-face line from the mouth to
-    the axis, the axis line back to the apex -- sized by its mouth diameter
-    (diametric from the centreline) and its cone depth along the axis, driven
-    as mouth/2 / tan(30°). The grip end's axis point is the origin; the thread
-    end's stands the arbor's length along the axis. Model points map to the
-    sketch through ModelToSketchTransform, which also says which sketch axis
-    runs along the arbor.
+    Right-plane layout (per ``build_pd_transgear_thumbnut``): centerline from
+    grip end (origin) to thread end, with a cone/face/axis triangle at each
+    end mapped through ``ModelToSketchTransform``. Sized by mouth diameter and
+    axial cone depth (``mouth / 2 / tan(30°)``).
 
-    No angular dimension: ``add_sketch_dimension(..., "angular")`` hands
-    ``AddDimension`` a text point in SKETCH coordinates, and SolidWorks picks
-    the measured angle region from that point read in model space (the index
-    plate's ``_add_flank_reference`` note). On the Front Plane the two agree;
-    on this Right Plane (sketch u = -Z) the point lands outside the 30° wedge,
-    so the dimension can take the 150° side and, driven to 30°, solve each
-    apex across its end face into air, leaving the revolve no material to cut
-    (farm run 20261112T203156536Z: "Failed to create revolve feature" with a
-    fully defined sketch). An axial distance keeps the side the apex was
-    drawn on.
+    Axial depth is used instead of an angular dimension because SolidWorks
+    reads ``AddDimension`` text coordinates in model space; on the Right Plane
+    (sketch u = -Z) the point can pick the 150° supplement and invert the apex
+    into air when driven to 30° (farm run 20261112T203156536Z).
     """
     from solidworks_mcp.adapters.base import RevolveParameters
 
@@ -466,17 +455,12 @@ def _cut_centres(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:
 
 
 def _cut_keyseat(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:
-    """Cut the seat's keyseat and return the volume removed
-    (``build_dt_cone_gear_shaft._cut_keyseat`` on this seat).
+    """Cut the seat keyseat on ``SeatEndPlane`` and return the volume removed.
 
-    Sketched on SeatEndPlane, where its sizes lie in the plane a section view
-    shows: a rectangle whose inner edge is the keyseat floor, ``KeyseatWidth``
-    long and centred on the sketch's x axis, its outer edge 1 mm clear of the
-    seat; a construction line along the x axis from the seat's far side
-    (``SeatDia``/2 from the axis) to the floor's midpoint, whose length IS
-    ``KeyseatS`` (ANSI B17.1 S). The cut runs back toward the shoulder by the
-    seat's length less the end radius's set; beyond SeatEndPlane the pilot
-    lies inside the floor, so the rectangle meets no material there.
+    Follows ``build_dt_cone_gear_shaft._cut_keyseat``: rectangle of width
+    ``KeyseatWidth`` centered on sketch x, outer edge 1 mm clear of the seat,
+    plus a construction line along x from the far side (``SeatDia``/2) to the
+    floor midpoint carrying ``KeyseatS`` (ANSI B17.1 S).
     """
     from solidworks_mcp.adapters.base import ExtrusionParameters
 
@@ -570,17 +554,14 @@ def _cut_keyseat(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:
 
 
 def _cut_keyseat_end(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:
-    """Close the keyseat's shoulder end with the end mill's semicircle and
-    return the volume removed (``build_dt_cone_gear_shaft._cut_keyseat_end``).
+    """Close the keyseat's shoulder end with the end-mill semicircle and return
+    the volume removed (per ``build_dt_cone_gear_shaft._cut_keyseat_end``).
 
-    A Ø``KeyseatW`` circle centred on the keyseat's centreline at KEY_END_Z,
-    sketched on a plane parallel to the Right Plane one millimetre outside the
-    seat on the keyseat's +X side, cut mid-plane deep enough to reach the
-    floor. The sketch locates the centre FROM THE SHOULDER, as the sheet
-    does: a construction line standing on the shoulder face from the axis to
-    the seat's round on -Y (``KeyseatShoulderFace`` from the origin, driven by
-    the shoulder's station; ``KeyseatShoulderRise`` = ``SeatDia``/2), and
-    the centre ``KeyseatEndSet`` along the arbor from the line's outer end.
+    Ø``KeyseatW`` circle at ``KEY_END_Z`` on a Right-parallel plane 1 mm
+    outside the +X seat, cut mid-plane to the floor. Locates the center from
+    the shoulder via a construction line on the shoulder face
+    (``KeyseatShoulderFace``, ``KeyseatShoulderRise`` = ``SeatDia``/2) and
+    ``KeyseatEndSet``.
     """
     from solidworks_mcp.adapters.base import CreatePlaneParameters, ExtrusionParameters
 

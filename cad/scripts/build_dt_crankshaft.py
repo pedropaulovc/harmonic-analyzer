@@ -1,18 +1,14 @@
-r"""Build crankshaft MHA-DT-11 with the photographed integral domed nose.
+r"""Build crankshaft MHA-DT-11 with its integral domed nose.
 
-The cylindrical shaft starts at local y=0, the common outboard plane where
-MHA-DT-06 and through hub MHA-DT-31 finish flush.  Only the shaft's same-diameter
-spherical dome projects outboard (negative Y), so the crank can still withdraw
-through the hub bore after removable taper pin MHA-DT-09 is removed.  The shared
-8-mm face shift preserves the established bearing interfaces.  Behind the
-hub, an integral collar's front spigot seats the removable sprocket MHA-PD-09,
-driven by two MHA-DT-VN-67 dowels pressed into blind reamed holes in its face
-(ch. 23; dt_crankshaft_spec owns the seat).  Near
-the far end, the 1/8 in
-straight-pin cross-hole keys the 16T pinion's hub boss to the shaft (ch12
-p.19 page002_img02; dt_crank_pinion_spec owns the pin), its entry turned
-by the qualified selected retention clock from -X toward -Z about the shaft axis so it meets the
-pinion's own -X hole once the assembly seats the pinion rot_z(-seed).
+The cylindrical shaft starts at local y=0 where MHA-DT-06 and through-hub
+MHA-DT-31 finish flush; the same-diameter spherical dome projects toward -Y so
+the crank withdraws through the hub bore once taper pin MHA-DT-09 is pulled
+(preserving the 8-mm face shift and bearing interfaces). Behind the hub, an
+integral collar spigot seats removable sprocket MHA-PD-09, driven by two
+MHA-DT-VN-67 dowels in blind reamed holes (ch. 23; ``dt_crankshaft_spec``).
+Near the far end, a 1/8 in straight-pin cross-hole keys the 16T pinion hub
+(ch12 p.19 page002_img02; ``dt_crank_pinion_spec``), clocked from -X toward -Z
+so it aligns with the pinion's -X hole when assembled at ``rot_z(-seed)``.
 
 Run (SolidWorks already open)::
 
@@ -111,16 +107,10 @@ from crank_native_acceptance import assert_signed_circle_center
 PART_NAME = "dt-crankshaft"
 MATERIAL = "Plain Carbon Steel"  # see _appearance.apply_material docstring
 
-# Dimensions live in dt_crankshaft_spec / dt_crank_hub_geometry. The crank face,
-# collar seat and restored post bore stay fixed; the collar runs back to the
-# post boss's south face and the shaft's north end stands proud of the 16T
-# (owner ruling D1, dt_crankshaft_spec.SHAFT_END_PROUD_RANGE); MHA-DT-09 still
-# crosses the separate hub behind the arm.
-# The pinion's retention-pin cross-hole station: the pinion's own PIN_STATION
-# (from its toothed south face) measured from the SeatPinion datum that face
-# sits on. Machine z = CRANKSHAFT_Z0 + this. The shaft end's stand past the
-# pinion's north face (build_dt_drive_train_assembly asserts it) is
-# SHAFT_LENGTH - SEAT_PINION - OVERALL_LENGTH.
+# Dimensions live in dt_crankshaft_spec and dt_crank_hub_geometry. The collar
+# reaches the post boss south face, the shaft north end stands proud of the 16T
+# (owner ruling D1, SHAFT_END_PROUD_RANGE), and MHA-DT-09 crosses the hub behind
+# the arm. Pinion pin station measures from SeatPinion (machine z = CRANKSHAFT_Z0 + y).
 
 DOME_R = SHAFT_DIA / 2.0
 DOME_SPHERE_R = (DOME_R**2 + SHAFT_DOME_HEIGHT**2) / (2.0 * SHAFT_DOME_HEIGHT)
@@ -175,13 +165,11 @@ def _angled_plane_containing(
     angle_deg: float,
     direction: tuple[float, float, float],
 ) -> None:
-    """Build the angled plane through ``pivot_axis`` that CONTAINS ``direction``.
+    """Build the angled plane through ``pivot_axis`` containing ``direction``.
 
-    ``InsertRefPlane`` has two angled solutions per magnitude and the adapter
-    exposes the choice as the angle's sign, whose meaning nothing documents.
-    The first attempt uses ``+angle_deg``; the plane normal is read back and if
-    ``direction`` does not lie in the plane the attempt is deleted and the
-    mirror (``-angle_deg``) built, then proven the same way.
+    ``InsertRefPlane`` has two solutions per angle magnitude with undocumented
+    sign convention; try ``+angle_deg``, verify its normal is perpendicular to
+    ``direction``, and otherwise delete it and build ``-angle_deg``.
     """
     from solidworks_mcp.adapters.base import CreatePlaneParameters
 
@@ -250,18 +238,12 @@ def _cut_annulus_inboard(
 ) -> float:
     """Turn a ``turned_dia`` section down to ``inner_dia`` inboard of ``start``.
 
-    The annulus from ``inner_dia`` out past ``turned_dia`` is cut from a
-    ``<name>StartPlane`` at ``start``; its profile is ``<name>Profile`` with
-    the printed ``<name>DiaDim``.  A mid-body blind cut defaults back toward
-    its base plane, so running AWAY from Top it takes ``reverse_direction``
-    (memory/solidworks-modeling-pitfalls.md); the caller's volume gate fails
-    loud on the wrong side.  Returns the volume removed.
-
-    ``witness_dim`` adds a construction circle of the uncut core (Ø
-    ``turned_dia``, driven by ``"ShaftDia"``) to the profile, carrying that
-    printed diameter: the cut ignores it, and the drawing drags it onto the
-    bare land that ends at ``start``, where its extension lines stay on that
-    land's silhouette.
+    Cuts the annulus from ``<name>StartPlane`` using ``reverse_direction=True``
+    since mid-body blind cuts default back toward Top
+    (``memory/solidworks-modeling-pitfalls.md``). If ``witness_dim`` is given,
+    adds a construction circle at ``turned_dia`` (driven by ``"ShaftDia"``) so
+    the drawing can import the bare-land diameter onto that shoulder. Returns
+    removed volume.
     """
     from solidworks_mcp.adapters.base import CreatePlaneParameters, ExtrusionParameters
 
@@ -390,11 +372,7 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations): shaft and seat dimensions. The
-    # mm suffix is load-bearing -- this is an
-    # INCH document and the equation manager reads BARE numbers in document units
-    # (an unsuffixed 120 = 120 in, blowing the part up 25.4x). SHAFT_DIA is
-    # already mm (0.375 * IN), so it serialises as its mm value.
+    # Editable globals (mm suffixes required in this inch document).
     set_global(adapter, "ShaftDia", f"{SHAFT_DIA}mm")
     set_global(adapter, "ShaftLength", f"{SHAFT_LENGTH}mm")
     set_global(adapter, "JournalDia", f"{JOURNAL_DIA}mm")
@@ -424,8 +402,7 @@ def build(adapter) -> dict[str, str]:
 
     drive_jobs: list[tuple[str, str]] = []
 
-    # Shaft: on-axis circle (centre at the origin), so define_circle emits only
-    # the diameter dim -- the two centre slots are ignored.
+    # On-axis shaft circle (define_circle emits only the diameter dimension).
     shaft = SketchDims()
     check("create_sketch shaft", adapter.create_sketch("Top"))
     define_circle(
@@ -630,9 +607,8 @@ def build(adapter) -> dict[str, str]:
         drive_jobs=drive_jobs,
     )
     volume_check(adapter, "journal relief", v_with_seat, 0.005 * v_with_seat)
-    # The Ø9.0 pinion seat (RULING (b)): the same cut from the seat step to
-    # the far end face.  Its profile also carries the loose Ø9.5 the drawing
-    # prints on the inboard neck, the bare land that ends at this step.
+    # Ø9.0 pinion seat (ruling (b)) from the seat step to the far end; profile
+    # also carries NeckDiaDim (Ø9.5) for the bare inboard neck.
     v_with_seat -= _cut_annulus_inboard(
         adapter,
         "PinionSeat",
@@ -676,36 +652,24 @@ def build(adapter) -> dict[str, str]:
         name="PinHole",
         point_planes=("PinHoleStationPlane", "Front Plane"),
     )
-    # Cross-drill removal = the perpendicular cylinder-cylinder intersection,
-    # integrated numerically (probe-exact; replaces the old ~178 as-built
-    # constant for the retired Ø5.0).
+    # Perpendicular cylinder-cylinder intersection volume.
     v_pin = cross_hole_volume_mm3(pin_hole_dia, SHAFT_DIA)
     v_final = v_with_seat - v_pin
     volume_check(adapter, "shaft + pin hole", v_final, 0.02 * v_pin)
 
-    # Named central axis (shaft axis = local +Y through the origin) so the
-    # crankshaft mates concentric in the pedestal and the crank parts /
-    # pinion / chain wheel lock to it (M6 mated-DOF drive train). Created
-    # BEFORE the pinion-pin hole because that hole's clocking plane pivots on
-    # it; the hole adds no axis of its own, so it stays Axis1.
+    # Named shaft axis (Axis1, local +Y) for concentric pedestal and crank/pinion
+    # mates (M6). Created before the pinion-pin hole so the clocking plane can
+    # pivot on it.
     shaft_axis = name_bore_axis(
         adapter, "Front Plane", 0.0, "Right Plane", 0.0, "shaft axis"
     )
 
-    # Pinion retention-pin cross-hole (ch12 p.19; dt_crank_pinion_spec owns the
-    # pin): the 1/8 in drill through the pinion seat at the pinion's boss
-    # mid-length, match-drilled at assembly with the pinion on its seat -- so
-    # this print's callout says MATCH DRILL WITH THE PINION and the hole is
-    # modelled here only so the assembly is the truth and the shaft's drawing
-    # can show it. Its entry point is turned by the qualified retention clock from -X toward
-    # -Z about the shaft axis: the assembly seats the pinion rot_z(-seed) with
-    # its own hole on its local -X, and this shaft is placed ROT_X_POS90
-    # (local z = machine -y), so the pinion's machine (-cos s, +sin s, 0)
-    # hole axis is local (-cos s, 0, -sin s). The clocking plane is the Front
-    # plane turned about the shaft axis; SolidWorks has two angled planes for
-    # one angle, so the normal is READ BACK and the hole goes in only once the
-    # plane provably contains the entry direction (the other solution is
-    # deleted and the mirror built instead).
+    # Pinion retention-pin cross-hole (ch12 p.19; dt_crank_pinion_spec; print
+    # callout "MATCH DRILL WITH THE PINION"): 1/8 in through the pinion seat.
+    # Because the assembly seats the pinion rot_z(-seed) (hole on local -X) and
+    # this shaft ROT_X_POS90 (local z = machine -y), the entry direction is
+    # (-cos s, 0, -sin s). _angled_plane_containing verifies the plane normal
+    # because InsertRefPlane has two solutions per angle.
     check(
         "create_plane PinionPinStationPlane",
         adapter.create_plane(
@@ -764,12 +728,9 @@ def build(adapter) -> dict[str, str]:
     )
     volume_check(adapter, "shaft + seat collar", v_final, 0.005 * v_final)
 
-    # Two blind, flat-bottomed holes reamed into the seat face for the pressed
-    # MHA-DT-VN-67 dowels, on the wheel's pin circle at local +Z (#1) and -Z (#2);
-    # the Top-parallel sketch reads (u, v) = (x, -z).  A cut from a mid-body
-    # plane runs back toward Top by default -- into air in front of the seat --
-    # so it takes reverse_direction, and the volume gate fails loud on the
-    # wrong side.  The pin holes' rim to the spigot is logged below.
+    # Two blind flat-bottomed holes on SeatCollar for pressed MHA-DT-VN-67
+    # dowels at local +Z (#1) and -Z (#2) (Top-parallel sketch: (u, v) = (x, -z)).
+    # Mid-body cuts default toward Top (into air), so reverse_direction=True.
     pins = SketchDims()
     check("create_sketch drive-pin holes", adapter.create_sketch("SeatCollar"))
     for index, sketch_v in (
@@ -809,12 +770,8 @@ def build(adapter) -> dict[str, str]:
         f" spigot {DRIVE_PIN_SPIGOT_RIM:.2f} nominal,"
         f" {DRIVE_PIN_SPIGOT_RIM_WORST:.2f} at the printed worst case"
     )
-    # The pins' way out (dt_crankshaft_spec DRIVE_PIN_KNOCKOUT_SPEC): ONE
-    # native #54 Hole Wizard feature drilled through-all from the collar's
-    # rear face on each pin's axis.  Past the reamed hole's floor it runs in
-    # that hole's own air, so it removes only the collar between the floor
-    # and the rear face.  On the +Y rear face the placement sketch reads
-    # (x, z) as model (X, +/-Z), the cone pivot post's top-face convention.
+    # Single #54 Hole Wizard knockout feature drilled through from CollarRear
+    # on each pin axis (+Y face sketch reads (x, z) as model (X, +/-Z)).
     knockout = wizard_holes(
         adapter,
         DRIVE_PIN_KNOCKOUT_SPEC,
@@ -875,19 +832,10 @@ def build(adapter) -> dict[str, str]:
         )
         name_last_feature(adapter, axis_name)
 
-    # Drawing-only station reference.  The print baselines every axial
-    # station from the FAR END, the one faced end a machinist zeroes on
-    # (drawing-guidelines.md rule 11 (turned parts read like the lathe)), but the model's features measure from the dome root.
-    # Each construction line's one driving dimension IS the printed value
-    # (drawing-simplicity-policy.md `How the repository implements the guidelines`), driven by the same globals as the features, so no
-    # geometry moves.  The sketch sits on the Right plane because the *Right
-    # side view prints it (every reference sketch that imports natively sits
-    # on the plane of its view -- build_dt_crank_hub's
-    # ServicePinStationReference), on the shaft axis under the view's
-    # centreline so the construction lines add no visible ink.  A
-    # construction arc over the dome silhouette carries its spherical radius.
-    # Right (u, v) -> (-Z, Y); u < 0 is model +Z, the side the rotated side
-    # view prints UP.
+    # Drawing-only station reference on the Right plane (u, v -> -Z, Y; u < 0
+    # prints up in the rotated *Right view). Baselines all axial stations from
+    # the far faced end (drawing-guidelines.md rule 11; drawing-simplicity-policy.md)
+    # on the shaft axis under the centreline, plus a dome-radius arc.
     stations = SketchDims()
     check("create_sketch station reference", adapter.create_sketch("Right"))
     set_sketch_direct_db(adapter, True)
@@ -1041,26 +989,22 @@ def build(adapter) -> dict[str, str]:
             FIDUCIAL_MODEL_Z,
         ),
     )
-    # The shank, the 2X journals and the 16T seat carry no native band: each
-    # is turned to its mate's bore less the running clearance, so it prints
-    # as a REF under its fit callout (fit audit 2026-11-23,
-    # MHA-DT-31.bore__MHA-DT-11.hub_shaft, MHA-DT-11.journals and
-    # MHA-DT-10.bore__MHA-DT-11.pinion_seat).
-    # Both bare necks (2X): the core's .375 at an explicit loose ±.010.
+    # Shank, 2X journals, and 16T seat print as REF turned to their mates with
+    # no band (fit audit 2026-11-23: MHA-DT-31.bore__MHA-DT-11.hub_shaft,
+    # MHA-DT-11.journals, MHA-DT-10.bore__MHA-DT-11.pinion_seat).
+    # Bare necks (2X): .375 at +/-.010.
     set_dimension_symmetric_tolerance(
         adapter, "PinionSeatProfile", "NeckDiaDim", NECK_DIA_TOL,
         places=NECK_DIA_PLACES, display_unit=UNIT,
     )
-    # The length is unilateral (dt_crankshaft_spec.SHAFT_LENGTH_BAND, the hub
-    # air); it prints from the model on the far-end-to-dome-root Depth.
+    # Unilateral shaft length band (SHAFT_LENGTH_BAND, hub clearance).
     set_dimension_bilateral_tolerance(
         adapter, "Shaft", "Depth", *deviations(SHAFT_LENGTH_BAND), display_unit=UNIT
     )
-    # The seat collar's functional bands (dt_crankshaft_spec, drawing-guidelines.md rule 4 (tighten only for function, and name the mate)): the seat
-    # spigot's diameter, and the drive-pin holes' location and depth; the
-    # holes are the .0930 reamer's, no band (fit audit 2026-11-23,
-    # MHA-DT-11.drive_pin_holes).  The two far-end collar stations print at
-    # three places under the title block's .XXX band (#2314).
+    # Collar functional bands (drawing-guidelines.md rule 4): spigot OD and
+    # drive-pin hole offset/depth. Drive-pin diameters print .0930 reamer size
+    # with no band (fit audit 2026-11-23, MHA-DT-11.drive_pin_holes); far-end
+    # collar stations use the title-block .XXX grade (#2314).
     set_dimension_bilateral_tolerance(
         adapter, "SpigotProfile", "SpigotDiaDim", *deviations(SPIGOT_DIA_BAND), display_unit=UNIT
     )
@@ -1130,9 +1074,8 @@ def build(adapter) -> dict[str, str]:
             "Pinion Pin Hole Process": CRANKSHAFT_PIN_HOLE_PROCESS,
         },
     )
-    # The reference sketch owns printed dimensions but no geometry: hide it so
-    # no assembly instance renders it (#880).  The drawing shows it per view
-    # through _drawing_hidden_sketches to import those dimensions.
+    # Hide StationReference so assemblies do not render it (#880); drawings
+    # unhide it per view via _drawing_hidden_sketches.
     blank_sketch(adapter, "StationReference")
     return save_part_and_images(adapter, PART_NAME)
 

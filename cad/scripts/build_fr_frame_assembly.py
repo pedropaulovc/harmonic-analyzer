@@ -1,88 +1,64 @@
 r"""Reproduction script: frame subassembly (book ch. 6 / eight-views).
 
-Static structure of the machine: the stepped cast base, four polished tube
-columns seated 22.4 into blind base sockets, the rocker-arm support, and
-the top-frame casting. Eight stock 90280A837 cross screws enter from the
-front/rear, clear both tube walls, and engage the far casting wall as well as
-the near wall. The visible frame pose and evidence-locked top station remain
-unchanged.
+Static structure of the machine: stepped cast base, four polished tube columns
+seated 22.4 into blind base sockets, rocker-arm support, and top-frame casting.
+Eight stock 90280A837 cross screws enter from front and rear, clear both tube
+walls, and engage the far casting wall.
 
-Layout (from the ch. 6 dimension photo and the ch. 30 eight views; assembly
-axes follow the harmonic-base part: X = 46 cm length, Y = up, Z = 28.7 cm
-flange depth -- the 27.45 cm pad is set by the column stations, not the ch. 6
-"28 cm" callout; see ``fr_harmonic_base_spec.TOP_WIDTH``):
+Layout (ch. 6 dimension photo and ch. 30 eight views; assembly axes follow
+harmonic-base: X = 46 cm length, Y = up, Z = 28.7 cm flange depth; the 27.45 cm
+pad is set by the column stations per ``fr_harmonic_base_spec.TOP_WIDTH``):
 
 * harmonic-base fixed at the origin, deck at Y=50.8, with four 22.4-deep
   sockets opening on the green land at Y=47.8.
-* tube-frame x4 inserted at Y=25.4 near the top-plate corners at
-  x +/-197, z +/-112, preserving the prior visible span.
-* rocker-arm-support x1 (the windowed trapezoidal NORTH support,
-  build_fr_rocker_arm_support.py) at (X, Z) = (+72.9, 0), foot seated on the
-  base top. A 192.0 (7.56 in, #1038) long x 177.8 tall cast plate, 63.5 thick (tapering to 16.76 at the
-  apex), with the central rounded window; its apex carries the north pivot ball
-  mount (ch-channel.SLDASM, at machine z +116.915) and the rocker-pivot SHAFT runs
-  along Z. This REPLACES the rocker-arm-portal casting (north + south unified
-  portal frame) with the faithful reproduction of the original hand-built
-  support -- the NORTH upright ONLY; the south upright and the top/foot rails
-  are not part of this casting.
-
-  The part is authored with its big windowed faces normal to its LOCAL Z (the
-  thin 63.5 axis) and its 177.8 width along local X. In the machine the window
-  must face +/-X -- it reads face-on in the ch. 30 p008 +X side view, exactly
-  like the portal it replaces -- so the casting is turned +90 deg about Y
-  (ROT_Y_POS90): local Z (window normal) -> machine +X, local X (177.8 width)
-  -> machine Z, local Y (height) -> machine Y. The part origin is at the casting
-  centre (bbox +/-88.9 in X and Y), so the turned wall spans machine
-  Y 50.8..228.6 (foot on the base top, apex at the pivot height) and machine
-  Z -88.9..88.9 at its original location. The north pivot ball
-  mount (ch-channel.SLDASM) is recentered to z +84.588, so its narrowed
-  O13 footprint remains fully seated inside the wall's rear edge -- no cantilever.
-  Seat Y = base-top 50.8 + 88.9 (half-height) = 139.7. The pivot x = 72.9, the
-  rocker seesaw's mid-span (ch30 GT arm-end triangulation midpoint +72.5; the
-  reclosed rod-pin hole 125.890 out reaches the cam centre at -52.990, rods plumb; the old
-  "arbor 47.5 + 25.4 rod lever" chain died with the ch30 re-anchor).
-  Inserted at its exact authored transform and fixed (``ground=True``).
-* top-frame x1: the green one-piece casting at mid-plane Y = 1017.9431 (side
-  rails 34.2 wide / front-rear rails 38 wide x 1.437 tall, band
-  y 999.6932..1036.193 = 39.358..40.795; corner bosses Ø45 rise to 1040.765),
-  bored around the four columns; its east rail (-X) carries the gooseneck hub
-  and its west rail top face seats the fulcrum-keeper feet (ch-channel.SLDASM).
-* tube-frame-cap x4: intact stock McMaster 9275K141 push-on caps seated on the
-  square tube ends, with their skirts sheltered by the top-frame recesses.
+* tube-frame x4 at Y=25.4 near the top-plate corners (x +/-197, z +/-112).
+* rocker-arm-support x1 (windowed trapezoidal north upright,
+  ``build_fr_rocker_arm_support.py``) at (X, Z) = (+72.9, 0), foot on base top.
+  Cast plate 192.0 (7.56 in, #1038) long x 177.8 tall x 63.5 thick (tapering to
+  16.76 at apex), rotated +90 deg about Y (``ROT_Y_POS90``) so local Z (window
+  normal) faces machine +X (ch. 30 p008 view), local X maps to machine Z, and
+  local Y maps to machine Y. Spans Y 50.8..228.6 and Z -88.9..88.9; origin at
+  casting centre gives seat Y = 50.8 + 88.9 = 139.7. Pivot x = 72.9 (ch30 GT
+  arm-end midpoint +72.5; rod-pin hole 125.890 out reaches cam centre -52.990).
+  The north pivot ball mount (``ch-channel.SLDASM``) is at z +84.588 so its Ø13
+  footprint sits inside the wall's rear edge without cantilevering. Fixed
+  (``ground=True``).
+* top-frame x1: one-piece green casting at mid-plane Y = 1017.9431 (side rails
+  34.2 wide, front/rear rails 38 wide, 1.437 tall, band y 999.6932..1036.193 =
+  39.358..40.795; corner bosses Ø45 rise to 1040.765). East rail (-X) carries
+  the gooseneck hub; west rail top seats the fulcrum-keeper feet
+  (``ch-channel.SLDASM``).
+* tube-frame-cap x4: stock McMaster 9275K141 push-on caps seated on the square
+  tube ends, with skirts sheltered inside the top-frame recesses.
 * frame-cross-screw x8 + gooseneck-set-screw x1: four lower and four upper
-  casting-to-column retainers plus the top-frame hub fastener (3/4 in, through
-  the hub boss's spot face, head standing proud), each placed at its shared
-  physical station and fixed.
-* nameplate x1: the maker's plate (book ch. 26; user ruling 2026-10-09), laid
-  FLAT on the WEST (+X) end of the black deck, decorated side up and read by
-  an operator west of the machine. Cosmetic; constrained at its shared
-  transform and fixed (see fr_nameplate_spec.MOUNT_POS).
-* fillister-screw x4 (2026-09-02 ch26 p.71 re-derive): the brass slotted
-  round-head screws at the plate's four corners, heads seated on the
-  decorated face, shanks down through the plate's #4 clearance holes into the
-  base's through #4-40 taps (fr_harmonic_base_fasteners NAMEPLATE_SCREW_XZ -- the same
-  fr_nameplate_spec derivation). Fixed like every rigid frame member.
+  column retainers plus the east-hub fastener (3/4 in through the hub spot
+  face, head standing proud), placed and fixed.
+* nameplate x1: maker's plate (book ch. 26; user ruling 2026-10-09), laid flat
+  on the west (+X) end of the black deck, decorated side up, fixed
+  (``fr_nameplate_spec.MOUNT_POS``).
+* fillister-screw x4 (2026-09-02 ch26 p.71): brass slotted round-head screws at
+  the nameplate corners, shanks through the #4 clearance holes into the base's
+  #4-40 taps (``fr_harmonic_base_fasteners.NAMEPLATE_SCREW_XZ`` from
+  ``fr_nameplate_spec``).
 
-Hold-down: four stock 1/4-20 UNC-2A hex-head screws install from the top,
-through the support foot's 5/16 clearance drills, into through 1/4-20 UNC-2B
-seats in the base. The foot pattern transforms from local X +/-2.375,
-Z +/-.687 to machine x 2.183/3.557, z -2.375/+2.375 in (the base's shared
-SUPPORT_HOLD_DOWN_XZ contract). Each McMaster 92240A540 screw bears on the
-bottom of its exact vendor-modeled 0.277813 mm under-head washer transition,
-crosses the 6.35 mm foot, and inserts 12.422187 mm into the base receiver.
-The screws are inserted at exact authored transforms and fixed; they do not
-constrain the support. Every rigid frame member is fixed at its authored
-transform: the frame has no operational DOF, and a lock mate to the fixed base
-would hold only the same pose (it references no part face, so a part edit can
-neither re-pose nor dangle it). Transform readback and the save-time pose
-ledger remain the fail-loud placement tripwires. Final asserts: every
-component fixed or ``swFullyConstrained`` and no uncontracted interference.
+Hold-down: four stock 1/4-20 UNC-2A hex-head screws (McMaster 92240A540) pass
+from the top through the support foot's 5/16 clearance drills into through
+1/4-20 UNC-2B base taps. Foot pattern transforms from local X +/-2.375,
+Z +/-.687 to machine x 2.183/3.557, z -2.375/+2.375 in
+(``SUPPORT_HOLD_DOWN_XZ``). Each screw bears on its 0.277813 mm under-head
+washer transition, crosses the 6.35 mm foot, and inserts 12.422187 mm into the
+base.
+
+Every rigid frame member is fixed at its authored transform: the frame has no
+operational DOF, and lock mates to the fixed base reference no part faces (so
+part edits can neither re-pose nor dangle them). Transform readback and the
+save-time pose ledger guard placement. Final asserts check that every component
+is fixed or ``swFullyConstrained`` with no uncontracted interference.
 
 The 20-channel pitch stations live in the channel subassembly.
 
-Dimensions: cad/DIMENSIONS.md ch. 6 (base/column), ch. 14 layout
-(supports), "Channel & top-frame layout" (top frame); placements
-photo-derived (med).
+Dimensions: cad/DIMENSIONS.md ch. 6 (base/column), ch. 14 layout (supports),
+"Channel & top-frame layout" (top frame); placements photo-derived (med).
 
 Run (SolidWorks already open)::
 
@@ -235,27 +211,18 @@ FRAME_EXPLODED = "FRAME_EXPLODED"
 BASE_TOP_Y = STACK_HEIGHT
 FRONT_COLUMN_Z = FRAME_FRONT_COLUMN_Z
 REAR_COLUMN_Z = FRAME_REAR_COLUMN_Z
-SUPPORT_X = SUPPORT_WORLD_X  # rocker pivot x: the seesaw mid-span (ch30 GT arm-end
-# triangulation midpoint +72.5; M6.8 mirror). Rod-side tip reaches the drum.
+SUPPORT_X = SUPPORT_WORLD_X  # seesaw mid-span (ch30 GT midpoint +72.5; M6.8 mirror)
 SUPPORT_Z = SUPPORT_WORLD_Z
-SUPPORT_SEAT_Y = SUPPORT_WORLD_SEAT_Y  # rocker-arm-support's origin is
-# at the casting centre (bbox Y +/-88.9), so seating its foot on the base top
-# lifts the origin by the 88.9 foot half-height.
-# Turn the support +90deg about Y so its big windowed faces (local Z normal)
-# point along machine +/-X (face-on in the ch. 30 p008 +X side view), matching
-# the portal it replaces; local X (177.8 width) maps to machine Z.
+SUPPORT_SEAT_Y = SUPPORT_WORLD_SEAT_Y  # origin at casting centre (bbox Y +/-88.9)
+# Rotate +90 deg about Y so windowed faces (local Z) point along machine +/-X
+# (ch. 30 p008 view) and local X (177.8 width) maps to machine Z.
 SUPPORT_EULER = [0.0, 90.0, 0.0]
 SUPPORT_ROWS = ROT_Y_POS90
 
-# Rocker-support hold-down: four stock 1/4-20 x 3/4 hex-head screws,
-# coaxial with the support clearance drills and through base taps via authored
-# transforms; one fixed seed and a native grid retain that placement.
-# Stations are the foot pattern in the machine frame: local X +/-60.32,
-# Z +/-17.46 turned +90 degrees about Y -> machine x 55.44/90.36 and
-# z SUPPORT_Z +/-60.32. The screw's actual bearing face lies
-# LAG_BEARING_OFFSET below its model origin. Raising that origin by the exact
-# vendor offset seats the washer face on the support without solid overlap;
-# head remains above +Y and shank/tip along -Y.
+# Support hold-down: four stock 1/4-20 x 3/4 hex-head screws at foot pattern
+# stations (local X +/-60.32, Z +/-17.46 -> machine x 55.44/90.36, z +/-60.32).
+# Raising the model origin by LAG_BEARING_OFFSET seats the vendor washer face
+# on the support foot (head +Y, shank -Y).
 LAG_SCREW_XZ = SUPPORT_HOLD_DOWN_XZ
 LAG_SCREW_UNDER_HEAD_Y = BASE_TOP_Y + LAG_FOOT_THICKNESS + LAG_BEARING_OFFSET
 LAG_SCREW_TIP_Y = LAG_SCREW_UNDER_HEAD_Y - LAG_SHANK_LEN
@@ -276,8 +243,8 @@ if not math.isclose(LAG_BASE_ENGAGEMENT, HOLD_DOWN_ENGAGEMENT, abs_tol=1e-9):
     raise AssertionError(
         "stock hold-down engagement must follow its exact bearing-face geometry"
     )
-# Use the same stock-length/printed-foot window as the base receiver; tip
-# loss remains the harvested source-model geometry, not a stock-tip limit.
+# Match the base receiver's stock-length/printed-foot window; tip loss uses the
+# harvested vendor-model geometry.
 LAG_BASE_THREAD_FITS = tuple(
     require_through_seat_fit(
         "rocker support",
@@ -335,18 +302,12 @@ if not math.isclose(CAP_MOUTH_Y + CAP_INSIDE_HEIGHT, COLUMN_TOP_Y, abs_tol=1e-9)
     raise AssertionError("cap must seat on the tube end, not the recess floor")
 if not math.isclose(CAP_MOUTH_Y + CAP_TOTAL_HEIGHT, CAP_TOP_Y, abs_tol=1e-9):
     raise AssertionError("cap placement does not preserve the finished frame top")
-#
-# gooseneck-set-screw: 1x McMaster 91410A540 1/4-20 x 3/4 square-head cup-point
-# set screw gripping the gooseneck's bare leg through the casting's east-hub boss,
-# axis along X at (y TOP_SCREW_Y, z 3.088 -- the hub/post centreline).
-# Entered through the boss's spot face x -218.08 (21.08 from the bore axis):
-# local +Y -> -X (rot_z_rows(90), euler [0,0,90]) points the exact stock shank
-# inboard while retaining its cup tip at x -203.56, 0.21 clear (outboard) of
-# the gooseneck's Ø12.70 tube surface at x -203.35 (owner ruling 2026-11-08
-# (Pedro), #2315: the 33/64 (Ø.5156) hub bore takes the bare leg). The under-head face
-# is the tip less the shank, x -222.61: the head stands 4.5 proud of the spot
-# face, so the cup point reaches the leg before the head could bottom.
-GOOSENECK_HUB_Z = 3.088  # gooseneck bore centreline (unchanged position)
+# Gooseneck set screw: McMaster 91410A540 (1/4-20 x 3/4 square-head cup-point)
+# along X at (TOP_SCREW_Y, z 3.088) through the east-hub spot face (x -218.08).
+# rot_z_rows(90) maps local +Y -> -X, placing the cup tip at x -203.56 (0.21
+# outboard of the Ø12.70 bare tube at x -203.35; owner ruling 2026-11-08
+# (Pedro), #2315) and the under-head at x -222.61 (head 4.5 proud of spot face).
+GOOSENECK_HUB_Z = 3.088  # gooseneck bore centreline
 SET_SCREW_TUBE_GAP = 0.21  # cup tip outboard of the nominal tube surface
 SET_SCREW_TIP_X = TOP_GOOSENECK_X - GOOSENECK_TUBE_DIA / 2.0 - SET_SCREW_TUBE_GAP
 SET_SCREW_UNDER_HEAD_X = SET_SCREW_TIP_X - GOOSENECK_SHANK_LEN
@@ -355,15 +316,9 @@ if not SET_SCREW_UNDER_HEAD_X < TOP_SET_SPOT_FACE_X < SET_SCREW_TIP_X:
         "gooseneck set screw must cross the spot face with its head proud of it"
     )
 
-# Maker's nameplate (ch.26 p.71; user ruling 2026-10-09): its traced outer edge
-# defines the brass plate, flat on the black deck's WEST (+X) end, decorated up.
-# The transform (NAMEPLATE_POS / _EULER / _ROWS, formerly authored here) now lives
-# in fr_nameplate_spec -- the pure-data contract build_fr_harmonic_base reads to
-# derive the tapped seats under the plate's corner screws -- so the plate, the
-# base taps and the screws below derive from ONE source; the provenance and
-# the axis mapping are documented there. The literal rows are re-proved
-# against the euler at import (rows_from_euler is what assert_component_placed
-# reads back).
+# Maker's nameplate (ch.26 p.71; user ruling 2026-10-09): flat on the west (+X)
+# deck end, decorated side up. Transform lives in fr_nameplate_spec so base taps,
+# plate, and screws share one source; verify MOUNT_ROWS matches MOUNT_EULER.
 if any(
     abs(a - b) > 1e-12
     for ra, rb in zip(rows_from_euler(NAMEPLATE_EULER), NAMEPLATE_ROWS)
@@ -372,20 +327,11 @@ if any(
     raise AssertionError(
         f"fr_nameplate_spec.MOUNT_ROWS {NAMEPLATE_ROWS} != rows_from_euler({NAMEPLATE_EULER})"
     )
-#
-# nameplate screws (2026-09-02 ch26 p.71 re-derive): 4x #4-40 brass
-# fillister-screw, one per plate corner, screwed DOWN into the base's through
-# #4-40 taps (fr_harmonic_base_fasteners NAMEPLATE_SCREW_XZ -- the plate's own
-# DXF-mark holes carried through the shared mount transform). The part is
-# authored axis along local +Z with the origin at the UNDER-HEAD bearing plane,
-# head at -Z. The stock wrapper preserves that frame, so the placement point is
-# the under-head seat on the plate's decorated face (y NAMEPLATE_FRONT_Y) and
-# ROT_X_POS90 (euler [90,0,0]) turns local +Z -> -Y. The stock shank passes
-# through NAMEPLATE_THICKNESS into the existing base threads; the head sits
-# above the decorated face.
-# The under-head plane seats FLUSH on the plate face. The stock external
-# thread engages the matching #4-40 base seat rather than using a
-# tap-drill-sized simplified shank.
+
+# Nameplate screws (2026-09-02 ch26 p.71): four #4-40 brass fillister screws at
+# fr_harmonic_base_fasteners.NAMEPLATE_SCREW_XZ. Local +Z is shank axis with
+# origin at the under-head bearing plane (head at -Z), so ROT_X_POS90 points
+# local +Z -> -Y with the head flush on NAMEPLATE_FRONT_Y.
 NAMEPLATE_SCREW_EULER = [90.0, 0.0, 0.0]
 NAMEPLATE_SCREW_ROWS = ROT_X_POS90
 if NAMEPLATE_SCREW_STATIONS != NAMEPLATE_SCREW_XZ:
@@ -618,16 +564,8 @@ def build(adapter) -> dict[str, str]:
         "tube-frame column grid",
     )
 
-    # Rocker-pivot support: the windowed trapezoidal NORTH support
-    # (build_fr_rocker_arm_support.py), the faithful reproduction of the original
-    # hand-built casting that REPLACES the unified rocker-arm-portal. Turned
-    # +90deg about Y (SUPPORT_ROWS) so its big windowed faces point along
-    # machine +/-X (face-on in the ch. 30 p008 side view), with local X (177.8
-    # width) -> machine Z and the foot on the base top. Its origin is the casting
-    # centre.
-    #
-    # Inserted on-solution (a single machine-handed casting) and fixed. Its
-    # authored transform places the physical foot on the base top.
+    # Rocker-arm north support (build_fr_rocker_arm_support.py), rotated +90 deg
+    # about Y (windowed faces along +/-X, foot on base top) and fixed.
     place_component(
         adapter,
         "fr-rocker-arm-support",
@@ -637,15 +575,9 @@ def build(adapter) -> dict[str, str]:
         label="rocker-arm-support",
     )
 
-    # Hold-down: four stock 1/4-20 hex-head screws install top-down through the
-    # support foot's 5/16 clearance drills into the base's through UNC-2B seats.
-    # The authored support pose seats its foot exactly on the base top at the
-    # derived machine stations. IDENTITY keeps each screw head above the foot,
-    # its shank along -Y, and its vendor-modeled washer face on the support;
-    # there is no underside counterbore. The fixed seed's exact transform carries
-    # physical coaxiality and head-seat position. One seed and one native
-    # two-direction grid populate the other three holes; both spacings derive
-    # from the same foot-pattern constants as the base hole grid.
+    # Four stock 1/4-20 hex-head hold-down screws through support foot into
+    # base taps: one fixed seed (washer face on foot, shank along -Y) plus a
+    # 2x2 native grid matching the foot/base hole pattern.
     bx, bz = LAG_SCREW_XZ[0]
     screw_name = place_component(
         adapter,
@@ -704,9 +636,8 @@ def build(adapter) -> dict[str, str]:
             label=f"tube-frame-cap ({tag})",
         )
 
-    # Maker's nameplate: flat on the WEST end of the black base deck, decorated
-    # face up, centred front-back (see NAMEPLATE_POS / NAMEPLATE_ROWS).
-    # Cosmetic + rigid -> fixed.
+    # Maker's nameplate: flat on the west end of the base deck, decorated face
+    # up, centred front-back (NAMEPLATE_POS / NAMEPLATE_ROWS).
     place_component(
         adapter,
         "fr-nameplate",
@@ -776,10 +707,9 @@ def build(adapter) -> dict[str, str]:
         allowed_pairs=ALLOWED_PAIRS,
     )
     _author_top_axis_setting(adapter)
-    # Title-block identity for the assembly drawing (draw_fr_frame_assembly.py):
-    # assembly_title_properties supplies the Title/Generator and TOL_* cells
-    # finalize_drawing requires without consulting the part registry;
-    # released component drawing (the BOM has no material/finish columns).
+    # Title-block properties for draw_fr_frame_assembly.py (BOM has no
+    # material/finish columns; assembly_title_properties provides Title,
+    # Generator, and TOL_* cells).
     apply_custom_properties(
         adapter,
         {

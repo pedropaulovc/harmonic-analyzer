@@ -1,67 +1,51 @@
 r"""Reproduction script: summing subassembly (book ch. 18-19).
 
-The head of the analyzer's output, where the 20 channel springs converge on
-the summing lever, in machine coordinates (assembly origin = base origin;
-base top y = 50.8; the output side is -Z). The lever rocks on a true knife
-edge carried by two bearing supports, each clamped to the underside of the
-top-frame casting's integral crossbar by one knife-hanger screw and located
-by one pressed dowel, and counter-balanced from above by the
-boss-hook / counter-spring / gooseneck chain.
+Output head where the 20 channel springs converge on the summing lever, in
+machine coordinates (origin = base origin, base top y = 50.8, output side -Z).
+The lever rocks on a knife edge carried by two bearing supports clamped to the
+top-frame crossbar underside, counter-balanced by the boss-hook, counter-spring,
+and gooseneck.
 
-* knife-mount x2 -- the bearing supports, one per hex trunnion, at
-  ``KNIFE_MOUNT_Z_PLUS`` and ``KNIFE_MOUNT_Z_MINUS`` (the trunnions'
-  mid-lengths); each top seat is clamped to the crossbar underside
-  (``MOUNT_GAP`` 0).
-* knife-hanger-stud x2 -- McMaster 92314A253 #10-24 plain hex bolts from
-  2 in stock, each cut at this assembly to the stack measured at its hole
-  plus the .351 +/-.005 in fit-up reach (46.70 mm nominal under the head);
-  each passes the crossbar's #10 clearance hole (E drill) and threads into the
-  knife-mount tap.
-* knife-hanger-washer x2 -- new McMaster 96659A104 18-8 SAE washers,
-  one beneath each hex head, seated on the crossbar's faced top.
-* knife-mount-dowel x2 -- McMaster 98381A473 1/8 x 3/4 dowels, one per
-  knife mount +X of its screw, each pressed into a blind ream in the
-  crossbar's faced underside until it stands its set proud (owner decision
-  2026-11-19, #3124 item 3; knocked out from its faced top; owner ruling
-  2026-10-24, T+H3); the knife mount's blind round hole slips onto it.  Owner ruling 2026-11-08 (Pedro), #2144 item 11.3 (scheme S1): the
-  block may turn about its one dowel; a gauge bar through both
-  mounts' bores sets the front mount's yaw at MHA-SM-00 before its screw is
-  tightened (step 5); the rock gauge sets the rear mount's (6G) before its
-  screw is tightened (6H).
-* summing-lever -- rocks on the knife edge (Axis3 coincident to the support
-  contact ridge); the part the channel + counter springs drive in the M6
-  Motion study. The rock is the sub's single FREED operational DOF: its
-  drive spec is recorded into the DOF manifest, never authored, so the
-  saved model rocks on the knife edge.
-* boss-hook (keyed to the lever's anchor eye, threaded straight into the boss)
-  + counter-spring + gooseneck -- the counter-balance hung from
-  the east column; the gooseneck's bare Ø12.70 leg is the post the top-frame
-  rail hub's set screw grips (no sleeve and no separate clamp part: owner
-  rulings 2026-11-08 (Pedro), #2315, MHA-FR-02's hub bored to the tube).
-* sm-gooseneck-end-plug -- MHA-SM-05, bonded flush into the gooseneck's arm
-  end with LOCTITE 638 (owner rulings 2026-11-08 (Pedro), #2315); its outer
-  face is the end face and it carries the plain blind #10-24 tap.  Fixed,
-  like the gooseneck it is bonded to.
-* sm-vn-gooseneck-shoulder-screw -- purchased MHA-SM-VN-56 slotted shoulder
-  screw, head outboard, its shoulder seated on the end plug's face and its
-  10-24 thread in the plug's plain blind tap.  Owner ruling 2026-11-08
-  (Pedro), #2144 item 11.4, superseding #1951's clamped eye: the supplier
-  upper loop rides free on the shoulder between the end face and the head
-  (bare slotted McMaster 91829A566, washer dropped).  Fixed at its seated
-  pose, with no additional operational DOF.
+* ``knife-mount`` x2: bearing supports at ``KNIFE_MOUNT_Z_PLUS`` and
+  ``KNIFE_MOUNT_Z_MINUS`` (trunnion mid-lengths), top seats clamped flush to
+  the crossbar underside (``MOUNT_GAP`` 0).
+* ``knife-hanger-stud`` x2: McMaster 92314A253 #10-24 plain hex bolts cut from
+  2 in stock at assembly to measured hole stack plus .351 +/-.005 in reach
+  (46.70 mm nominal under head); pass the crossbar E-drill clearance hole into
+  the knife-mount tap.
+* ``knife-hanger-washer`` x2: McMaster 96659A104 18-8 SAE washers seated on the
+  crossbar's faced top beneath each hex head.
+* ``knife-mount-dowel`` x2: McMaster 98381A473 1/8 x 3/4 dowels (+X of each
+  screw), pressed into crossbar underside blind reams to their set proud
+  (owner decision 2026-11-19, #3124 item 3; knocked out from faced top, owner
+  ruling 2026-10-24, T+H3) and slipping into each knife mount's blind round hole.
+  Per owner ruling 2026-11-08 (Pedro), #2144 item 11.3 (scheme S1), each block
+  pivots on its single dowel: a gauge bar through both bores sets front yaw at
+  MHA-SM-00 (step 5), and the rock gauge sets rear yaw (6G) before tightening (6H).
+* ``summing-lever``: rocks on the knife edge (Axis3 coincident to support ridge).
+  Its rock is the subassembly's sole freed operational DOF (recorded in the DOF
+  manifest, never authored) for the M6 Motion study.
+* ``boss-hook`` (threaded into lever anchor eye), ``counter-spring``, and
+  ``gooseneck``: counter-balance hung from the east column; the bare Ø12.70
+  gooseneck leg fits directly in MHA-FR-02's rail-hub bore and is gripped by
+  its set screw (owner rulings 2026-11-08 (Pedro), #2315).
+* ``sm-gooseneck-end-plug`` (MHA-SM-05): bonded flush into the gooseneck arm end
+  with LOCTITE 638 (owner rulings 2026-11-08 (Pedro), #2315), fixed, carrying
+  the plain blind #10-24 tap.
+* ``sm-vn-gooseneck-shoulder-screw`` (MHA-SM-VN-56, McMaster 91829A566): slotted
+  shoulder screw seated on the end-plug face, fixed (no operational DOF). Per
+  owner ruling 2026-11-08 (Pedro), #2144 item 11.4 (superseding #1951), the
+  spring upper loop rides free on the shoulder with no washer.
 
-Cross-subassembly fits (checked at the top level): the channel springs
-(ch-channel.SLDASM) thread the summing-lever plate's O4.5 holes -- gated
-analytically by build_ch_channel_assembly._assert_plate_threading; the knife-
-hanger bolts pass the top-frame crossbar's O6.35 clearance holes and clamp
-through their washers on its faced top; the knife-mount dowels press into
-its blind reams (fr-frame.SLDASM); the gooseneck's bare leg drops
-through the casting's rail-hub bore, gripped by its 1/4-20 set screw.
+Cross-subassembly fits (checked at top level): channel springs thread the
+summing-lever O4.5 holes (gated by build_ch_channel_assembly._assert_plate_threading);
+hanger bolts pass the crossbar O6.35 clearance holes and clamp on washers;
+dowels press into crossbar blind reams (fr-frame.SLDASM); the bare gooseneck leg
+fits the rail-hub bore under its 1/4-20 set screw.
 
-Fix-all strategy (M6.2): every structural component inserted at its exact
-final transform and fixed; the summing lever and boss-hook are left
-free and constrained by mates; transforms asserted by read-back; zero
-interference.
+Fix-all strategy (M6.2): structural parts inserted at final transforms and fixed;
+summing lever and boss-hook left free and mated; transforms verified by readback
+with zero interference.
 
 Dimensions: cad/DIMENSIONS.md ch. 18-19.
 
@@ -146,34 +130,25 @@ from sm_summing_lever_spec import (  # noqa: E402
 KNIFE_MOUNT_Z_PLUS = SUMMING_Z + KNIFE_SEAT_Z_PLUS
 KNIFE_MOUNT_Z_MINUS = SUMMING_Z + KNIFE_SEAT_Z_MINUS
 
-# --- knife-hanger hardware (two #10-24 hex bolts, washers and dowels) ---------
-# The top-frame, knife-mount and purchased hardware specs own every term.
-# The bolt frame has its cut tip at local Y=0, axis +Y. Its under-head face
-# bears on the washer's upper face; the washer's local Y=0 lower bearing face
-# seats on the crossbar's faced top, HANGER_GRIP above the finished underside.
-# The knife mount remains clamped face-to-face to that underside, gap 0,
-# with no bedding allowance. Each dowel (local Y=0 its lower end, axis +Y)
-# is pressed into its crossbar ream (owner ruling 2026-10-24, T+H3) until it
-# stands PROUD below the underside, set at MHA-SM-00 (owner decision
-# 2026-11-19, #3124 item 3), and hangs into the knife mount's round slip hole
-# (datum B).
+# --- knife-hanger hardware (two #10-24 hex bolts, washers, dowels) ------------
+# Bolt frame: cut tip at local Y=0, axis +Y. Under-head bears on washer top;
+# washer local Y=0 seats on the crossbar faced top (HANGER_GRIP above underside).
+# Knife mount clamps flush to underside (gap 0). Each dowel (local Y=0 lower
+# end, axis +Y) presses into its crossbar ream (owner ruling 2026-10-24, T+H3)
+# to stand proud below the underside (owner decision 2026-11-19, #3124 item 3)
+# and slips into the mount's round hole (datum B).
 KNIFE_MOUNT_TOP_Y = CASTING_UNDERSIDE_Y - MOUNT_GAP  # 999.6932: clamped, gap 0
 CROSSBAR_TOP_Y = CASTING_UNDERSIDE_Y + top_frame.RING_HEIGHT  # 1036.193, faced
 HANGER_WASHER_Y = CASTING_UNDERSIDE_Y + top_frame.HANGER_GRIP  # 1036.193, local Y=0
 HANGER_UNDERHEAD_Y = HANGER_WASHER_Y + hanger_washer.THICKNESS  # 1037.4759
 HANGER_STUD_Y = HANGER_UNDERHEAD_Y - hanger_screw.LENGTH  # 990.7759 (cut tip)
-HANGER_REACH = KNIFE_MOUNT_TOP_Y - HANGER_STUD_Y  # 8.9173, the modelled nominal
-# Worst-case stack (drawing-guidelines.md rules 18–19): MHA-SM-00 step 4
-# cuts each bolt to the crossbar-underside-to-washer-top height measured at
-# its own hole plus the fit-up reach, so the printed grip band and the
-# washer's catalogue thickness spread are measured out and only the cut's
-# own band reaches the tap: .346-.356 in, 8.7884..9.0424.
+HANGER_REACH = KNIFE_MOUNT_TOP_Y - HANGER_STUD_Y  # 8.9173, nominal
+# Worst-case stack (drawing-guidelines.md rules 18-19): MHA-SM-00 step 4 cuts
+# each bolt to measured hole stack + fit-up reach, so grip and washer spreads
+# cancel and only the cut band reaches the tap (.346-.356 in, 8.7884..9.0424).
 HANGER_REACH_MIN = spec.HANGER_FIT_REACH - spec.HANGER_FIT_REACH_TOL
 HANGER_REACH_MAX = spec.HANGER_FIT_REACH + spec.HANGER_FIT_REACH_TOL
-# The cut must come out of the 2 in stock and remove its factory end: the
-# longest cut is the thickest printed grip plus the thickest washer plus
-# the longest reach, 47.3202; the shortest is the thinnest of each plus the
-# shortest reach, 46.0756.
+# Cut length bounds from 2 in stock (must remove factory end): 46.0756..47.3202.
 HANGER_CUT_LENGTH_MIN = (
     top_frame.HANGER_GRIP
     - top_frame.HANGER_GRIP_TOL
@@ -186,63 +161,38 @@ HANGER_CUT_LENGTH_MAX = (
     + hanger_washer.THICKNESS_MAX
     + HANGER_REACH_MAX
 )
-# Charge the cut end's maximum incomplete lead, one pitch:
-# 7.7300667 >= 1.5D = 7.239.
+# Charge one pitch of incomplete lead at the cut end: 7.7300667 >= 1.5D (7.239).
 HANGER_ENGAGEMENT_MIN = HANGER_REACH_MIN - hanger_screw.INCOMPLETE_TIP_LEN_MAX
 HANGER_ENGAGEMENT_FLOOR = hanger_screw.ENGAGEMENT_MIN_D * hanger_screw.SHANK_DIA
-# Longest reach under the shallowest full tap: 9.398 - 9.0424 = 0.3556 air.
+# Longest reach under shallowest full tap: 9.398 - 9.0424 = 0.3556 clearance.
 HANGER_TIP_CLEARANCE = knife_mount.STUD_TAP_THREAD_DEPTH_MIN - HANGER_REACH_MAX
-# Modified-part inspection acceptance, not a vendor thread-to-head claim:
-# the useful full-form tail (.418 MIN, 10.6172, less one incomplete pitch)
-# spans 9.0424.
+# Modified-part inspection check: useful full-form tail (.418 MIN = 10.6172,
+# minus one incomplete pitch) must span 9.0424 reach.
 HANGER_THREAD_SPARE = (
     hanger_screw.THREAD_LENGTH_MIN - hanger_screw.INCOMPLETE_TIP_LEN_MAX
 ) - HANGER_REACH_MAX
 HANGER_SCREW_CLEARANCE = top_frame.HANGER_CLEARANCE_DIA_MIN - hanger_screw.SHANK_DIA
-# Each dowel's pressed (chamfered) end, its local Y=0, INSERTION (11.938)
-# up its crossbar ream, short of the ream's drill point, its local +Y turned
-# down (Rx 180): its far end standing the set PROUD (7.112) below the
-# underside into the knife mount's round hole.
+# Dowel pressed end (local Y=0) sits INSERTION (11.938) up the crossbar ream;
+# Rx(180) points local +Y down so the free end stands proud (7.112) in the mount.
 KNIFE_DOWEL_Y = CASTING_UNDERSIDE_Y + knife_dowel.INSERTION
 KNIFE_DOWEL_END_Y = KNIFE_DOWEL_Y - knife_dowel.LENGTH
 KNIFE_DOWEL_ROWS = [[1.0, 0.0, 0.0], [0.0, -1.0, 0.0], [0.0, 0.0, -1.0]]
-# The one dowel's station from the bolt axis, +X (datum B): 7.62 along X
-# (Owner ruling 2026-11-08 (Pedro), #2144 item 11.3).
+# Single dowel offset +7.62 X from bolt axis (owner ruling 2026-11-08 (Pedro), #2144 item 11.3).
 KNIFE_DOWEL_X_OFFSETS = (knife_mount.PIN_HOLE_X,)
-# The bolt must pass the crossbar's #10 clearance hole (an E drill, owner
-# ruling 2026-11-24, fit audit OQ19) at the printed-band
-# worst case (drawing-guidelines.md rule 19 (absorb stacks)) when every
-# station sits at its limit.  Owner ruling 2026-11-08 (Pedro), #2144 item
-# 11.3 (scheme S1): one dowel (pressed into the crossbar, slipping into
-# the block's round hole B) and the bolt hang each block, which so fits one
-# way round only; the block may turn about its dowel, and at MHA-SM-00 the
-# gauge bar sets the front block's turn (step 5), the rock gauge the rear's
-# (6G).
-# Along the dowel line (X): the ream's .XXX station from the screw axis
-# (0.127), the tap's ⌖Ø.005|A|B|C zone radius (0.064; owner ruling
-# 2026-11-10 (Pedro), #2334 option B1, S1: the tap is cut on the part, not
-# spotted through the frame), B's round hole across its loosest slip on its
-# pin (0.046) and B's datum simulator off the pin root (⊥Ø.001|A, t/2 =
-# 0.013; codjiflo round 5, wyUmn: the worst case is the pin leaning
-# parallel to the hole's tilt, which stays within the ream's ⊥, so the pin's
-# own lean adds nothing past the slip): 0.249.  The block cannot slide off
-# its pin, so the bar moves nothing along the line.
-# Across it (Z): the ream's implied-zero .XXX "SAME Z" (0.127), the same
-# three block terms, and the turn the bar gives the block about its dowel:
-# the tap, PIN_HOLE_X from B, moves across by that turn times its reach
-# (KNIFE_BAR_YAW_SHIFT).  The tap's frame is clocked by the bore (datum C),
-# so the bar, which aligns the block to its bore, turns the tap with it: the
-# bore's own yaw inside its zone moves nothing across.  The bar line runs
-# through both bores, each off its station across the line by its #10
-# hole's centring to datum D (⌖.010|D, owner ruling 2026-11-06: 0.127), the
-# ream's .XXX station, B's slip and simulator and the bore's ⌖Ø.008|A|B
-# zone radius (0.102), 0.414, at opposite limits over the stations'
-# spacing (180.47): a 0.26 deg turn, plus the bar's play in the bore below
-# (0.44 deg), moving the tap 0.093.  The
-# rear mount, re-hung on the lever's stub at MHA-SM-00 and swung about its
-# dowel until the rock gauge passes, needs that same turn (the lever's
-# ridge lies along the bar-set front bore); KNIFE_REAR_YAW_RANGE_DEG is the
-# turn its bolt float allows.  hypot(0.249, 0.342) = 0.423.
+# Worst-case clearance stack for the crossbar E-drill hole (owner ruling
+# 2026-11-24, fit audit OQ19; drawing-guidelines.md rule 19). Per owner ruling
+# 2026-11-08 (Pedro), #2144 item 11.3 (scheme S1), each block hangs on one dowel
+# (datum B) + bolt; gauge bar sets front yaw (step 5) and rock gauge sets rear
+# yaw (6G).
+# Along X: ream .XXX station (0.127) + tap ⌖Ø.005|A|B|C radius (0.064; owner
+# ruling 2026-11-10 (Pedro), #2334 option B1) + B max slip/2 (0.046) + B datum
+# simulator ⊥Ø.001|A/2 (0.013; codjiflo round 5, wyUmn: parallel pin lean stays
+# inside ream ⊥) = 0.249.
+# Along Z: ream .XXX "SAME Z" (0.127) + same block terms + tap swing from bar
+# yaw about B (KNIFE_BAR_YAW_SHIFT). Bar line offset sums crossbar centring
+# ⌖.010|D (owner ruling 2026-11-06: 0.127) + ream station + B slip/simulator +
+# bore ⌖Ø.008|A|B radius (0.102) = 0.414 over 180.47 spacing (0.26 deg), plus
+# bar play in bore below (0.424 deg), shifting tap 0.093; hypot(0.249, 0.342) = 0.423.
 _KNIFE_DOWEL_SLIP_MAX = knife_dowel.SLIP_CLEARANCE_MAX
 KNIFE_BLOCK_SHIFT = (
     top_frame.HANGER_PIN_X_TOL
@@ -261,13 +211,9 @@ _KNIFE_STATION_SPACING = top_frame.STUD_Z_REAR - top_frame.STUD_Z_FRONT  # 180.4
 KNIFE_BAR_YAW_DEG = math.degrees(
     math.atan(2.0 * KNIFE_BORE_LINE_OFFSET / _KNIFE_STATION_SPACING)
 )  # 0.263
-# The bar's own diametral clearance in each bore (at most .5000 - .4960 =
-# .0040, the bar's DIA .496 MIN of fit audit S6 in the largest bore) lets
-# each block turn on the bar by that clearance over its shortest bore:
-# atan(0.1016 / 13.716) = 0.424 deg (owner review of #2334
-# asked that the hanger stack count it; it was left out before).  The tap,
-# clocked to the bore, turns with the block by the bar line's yaw plus this
-# play, and the re-hung rear mount must swing as far to follow the front.
+# Bar diametral clearance in largest bore (.5000 - .4960 = .0040, fit audit S6)
+# allows atan(0.1016 / 13.716) = 0.424 deg yaw per block (owner review of #2334).
+# Tap is clocked to bore, so it rotates with bar-line yaw + play.
 KNIFE_BAR_CLEARANCE = 2.0 * knife_mount.BORE_R_MAX - knife_mount.KNIFE_GAUGE_BAR_DIA_MIN
 _KNIFE_BLOCK_DEPTH_MIN = knife_mount.SUPPORT_Z_THICK - knife_mount.BLOCK_SIZE_TOL
 KNIFE_BAR_PLAY_YAW_DEG = math.degrees(
@@ -278,22 +224,16 @@ KNIFE_BAR_YAW_SHIFT = knife_mount.PIN_HOLE_X * math.tan(math.radians(KNIFE_TAP_Y
 HANGER_SCREW_MISMATCH_X = KNIFE_BLOCK_SHIFT
 HANGER_SCREW_MISMATCH_Z = KNIFE_BLOCK_SHIFT + KNIFE_BAR_YAW_SHIFT
 HANGER_SCREW_MISMATCH = math.hypot(HANGER_SCREW_MISMATCH_X, HANGER_SCREW_MISMATCH_Z)
-# The hole is drilled from the finished underside. Prove drift over the FULL
-# crossbar body to the hole's top end at the faced top, at the longest
-# printed grip: tan(0.3 deg) * (36.50 + 0.13) = 0.1918. The #10 E drill
-# hole's 0.762 radial float covers this plus the station mismatch,
-# 0.4924, with 0.0778 spare (HANGER_SCREW_FLOAT_SPARE).
+# Drill drift over full crossbar height at max grip: tan(0.3 deg) * (36.50 + 0.13)
+# = 0.1918; E-drill 0.762 radial float covers mismatch + drift with 0.0778 spare.
 HANGER_SCREW_DRIFT = top_frame.DRILL_DRIFT_PER_MM * (
     top_frame.HANGER_GRIP + top_frame.HANGER_GRIP_TOL
 )
 HANGER_SCREW_FLOAT_SPARE = top_frame.HANGER_SCREW_FLOAT - (
     HANGER_SCREW_MISMATCH + HANGER_SCREW_DRIFT
 )
-# The rear mount's adjust range about its dowel: the largest turn before the
-# bolt's shank meets its clearance hole with every other term at its limit
-# -- the across-line room left inside the float circle, less the drift and
-# the along-line mismatch, over the tap's reach from B.  It must cover the
-# turn the rock gauge can ask for (KNIFE_TAP_YAW_DEG).
+# Max rear-mount yaw about dowel inside bolt clearance float at worst-case
+# mismatch and drift; must cover KNIFE_TAP_YAW_DEG for the rock gauge.
 _KNIFE_FLOAT_LEFT = top_frame.HANGER_SCREW_FLOAT - HANGER_SCREW_DRIFT
 KNIFE_REAR_YAW_RANGE_DEG = math.degrees(
     math.atan(
@@ -304,70 +244,37 @@ KNIFE_REAR_YAW_RANGE_DEG = math.degrees(
         / knife_mount.PIN_HOLE_X
     )
 )
-# Free rock at the printed-band worst case (drawing-guidelines.md rule 19
-# (absorb stacks), and the 2026-10-09 ruling: >=5.0 deg).  Owner ruling
-# 2026-11-08 (Pedro), #2144 item 11.3: the part no longer sets the bore's
-# yaw.  The gauge bar sets the front mount's bore, so its far-end offset t
-# is the bar's diametral clearance in the largest bore, .5000 - .4960 =
-# .0040 (0.1016, the bar's DIA .496 MIN, fit audit S6), and the lever's
-# ridge, spanning both bores, adds its yaw over the shortest mouth-to-mouth
-# run (codjiflo, PR #1978): that clearance walked across the deepest .XX
-# block, 14.224 * 0.1016 / 166.2 = 0.0087.  t 0.110 leaves about 8.53 deg in
-# the smallest Ø.4985 bore (owner ruling 2026-11-23, tool audit Q13; 7.12
-# deg in the former Ø.4720).  The bore's ∥.002|A is its
-# pitch, which the lateral rock model (free_rock_deg) does not read.  The
-# rear mount's yaw is accepted by the rock gauge itself
-# (sm_summing_assembly_spec.BOSS_ROCK_TRAVEL, sheet check 2): the fitter
-# swings it until the boss travels the gauge each way, which is the 5.0 deg
-# floor, so the gauge directly proves the floor for the lever on both
-# mounts; this budget proves the bar-set front mount leaves margin over it.
-# Judge the trunnion in the smallest reamed bore at the shoulder its
-# printed controls allow worst: the ridge farthest from that side face, the
-# flank at its flattest (code review C09:
-# ``sm_summing_lever_spec.KNIFE_SHOULDER_X_MAX`` and
-# ``KNIFE_SHOULDER_DROP_MIN``).
+# Worst-case free rock budget (drawing-guidelines.md rule 19; 2026-10-09 ruling
+# >= 5.0 deg; owner ruling 2026-11-08 (Pedro), #2144 item 11.3). Front mount yaw
+# is set by the gauge bar (clearance .0040 / 0.1016, fit audit S6), plus ridge
+# yaw over the shortest mouth-to-mouth span (codjiflo PR #1978: 14.224 * 0.1016
+# / 166.2 = 0.0087), giving t = 0.110 -> ~8.53 deg in Ø.4985 bore (owner ruling
+# 2026-11-23, tool audit Q13). Rear mount is accepted directly by the 5.0 deg
+# rock gauge (sm_summing_assembly_spec.BOSS_ROCK_TRAVEL). Evaluated at worst-case
+# trunnion shoulder (code review C09: KNIFE_SHOULDER_X_MAX, KNIFE_SHOULDER_DROP_MIN).
 _KNIFE_BLOCK_DEPTH_MAX = knife_mount.SUPPORT_Z_THICK + knife_mount.BLOCK_SIZE_TOL
 KNIFE_RIDGE_MOUTH_SPAN_MIN = _KNIFE_STATION_SPACING - _KNIFE_BLOCK_DEPTH_MAX  # 166.25
-# Owner ruling 2026-11-10 (Pedro), #2334, S2: the gauge bar spans both
-# mounts' outer faces (7.67 in at the thickest .XX blocks) with its 8.0 in.
+# Owner ruling 2026-11-10 (Pedro), #2334, S2: 8.0 in bar spans outer faces (max 7.67 in).
 KNIFE_MOUNT_OUTER_SPAN_MAX = _KNIFE_STATION_SPACING + _KNIFE_BLOCK_DEPTH_MAX  # 194.69
 KNIFE_GAUGE_BAR_LENGTH = knife_mount.KNIFE_GAUGE_BAR_LENGTH_IN * 25.4  # 203.2
 KNIFE_RIDGE_YAW_OFFSET = (
     _KNIFE_BLOCK_DEPTH_MAX * KNIFE_BAR_CLEARANCE / KNIFE_RIDGE_MOUTH_SPAN_MIN
 )
-# The clearance two conforming bores demand of one straight bar (Owner
-# ruling 2026-11-20 (Pedro), #2499: "Follow recommendations unless noted
-# otherwise"; since fit audit S6 a recorded corner, not a printed minimum).
-# Each bore's axis
-# lies in its ⌖Ø.008|A|B cylinder over its full length and rises at most
-# its ∥.002|A over that length (the yaw the bar sets is free, so only the
-# vertical plane binds).  Worst case one bore rises the whole ∥ with its
-# mid-length as high as its zone then allows (⌖/2 - ∥/2), and the other lies
-# level at the bottom of its zone (⌖/2 below): the bar through both
-# mid-lengths slopes (⌖ - ∥/2) over the stations' spacing against the
-# risen bore, so over the longest .XX bore it needs ∥ + L (⌖ - ∥/2) / S =
-# .0020 + .56 x .007 / 7.105 = .00255.  Shifting the bar off a bore's
-# centre costs twice the shift for a slope gain of the shift over S, so no
-# offset helps.  The pitch of the other bore, or less pitch on this one,
-# needs less (d/d∥ = 1 - L / 2S > 0).  Both datum-A seats are taken as one
-# plane, the two ends of MHA-FR-02's one faced underside, which carries no
-# form zone; a relative seat pitch would add itself over L (#3157).
+# Straight-bar clearance across two conforming bores (owner ruling 2026-11-20
+# (Pedro), #2499; recorded corner since fit audit S6). Yaw is free, so only
+# vertical plane binds: one bore rises full ∥.002|A at top of ⌖Ø.008|A|B zone
+# while the other sits level at bottom -> ∥ + L (⌖ - ∥/2) / S = .00255. Assumes
+# both datum-A seats share MHA-FR-02's faced underside plane (#3157).
 KNIFE_BAR_FIT_NEED = (
     knife_mount.KNIFE_BORE_PARALLELISM_TOL
     + _KNIFE_BLOCK_DEPTH_MAX
     * (knife_mount.KNIFE_BORE_POSITION_TOL - knife_mount.KNIFE_BORE_PARALLELISM_TOL / 2.0)
     / _KNIFE_STATION_SPACING
 )  # 0.0648 (.00255)
-# Owner ruling 2026-11-24, fit audit S6: "TURN THE BAR UNTIL IT SLIDES
-# THROUGH BOTH MOUNTS; DIA .496 MIN".  The trial makes the bar pass the
-# pair it is made to; the floor's play in the largest bore is the
-# KNIFE_BAR_CLEARANCE every stack below charges, and each stack guards its own
-# failure.  The corner: a straight bar
-# through the smallest conforming pair is at most .4985 - .00255 = .49595,
-# .00005 under the floor -- below the shop's .001 reading unit (policy
-# #3518: such a margin is evidence neither way; the .4990 reamer's own
-# .4991 least bore leaves +.00055), so the trial governs.  The guard keeps
-# that corner under the reading unit.
+# Owner ruling 2026-11-24, fit audit S6: "TURN THE BAR UNTIL IT SLIDES THROUGH
+# BOTH MOUNTS; DIA .496 MIN". Worst-case straight bar (.4985 - .00255 = .49595)
+# is .00005 under the floor, below the .001 shop reading unit (policy #3518;
+# .4990 reamer yields >= .4991 bore), so trial fit governs; guard keeps shortfall < .001.
 KNIFE_BAR_READING_UNIT_IN = 0.001
 KNIFE_BAR_CORNER_SHORTFALL_IN = knife_mount.KNIFE_GAUGE_BAR_DIA_MIN_IN - (
     2.0 * knife_mount.BORE_R_MIN - KNIFE_BAR_FIT_NEED
@@ -380,35 +287,16 @@ KNIFE_FREE_ROCK_WORST_DEG = knife_mount.free_rock_deg(
     shoulder_drop=KNIFE_SHOULDER_DROP_MIN,
 )
 KNIFE_FREE_ROCK_FLOOR_DEG = spec.KNIFE_FREE_ROCK_FLOOR_DEG
-# The slip fit's angular contract (owner ruling 2026-10-27, #2016 option A).
-# The pressed pin and the block's hole are parallel only to within their
-# perpendicularity controls: the crossbar ream ⊥Ø.001 to the faced
-# underside (owner ruling 2026-11-06) and the block's round hole B ⊥Ø.001
-# to A (Owner ruling 2026-11-08 (Pedro), #2144 item 11.3: the slot and its
-# ⊥ are gone).  Each
-# zone tilts its axis by at most atan(zone / length) over the hole's
-# bearing length: in the crossbar the shortest pressed length less its
-# chamfer (the ream's full diameter runs past the deepest pressed end, owner
-# decision 2026-11-19, #3124 item 3); in the block its shortest printed
-# full-diameter depth (both holes end in drill points, #3124 items 3 and 4)
-# less KNIFE_HOLE_WALL_ALLOWANCE.  The proud pin (PROUD_MAX, set at
-# assembly) bears in the hole over its full-diameter length short of its
-# rounded free end, and the tightest slip takes a relative tilt of at most
-# atan(SLIP_CLEARANCE_MIN / that length) before the pin binds.
-#
-# The wall allowance is conservatism beyond the print, not an admission of
-# an undersize tail: the block hole's #30 drill (owner ruling 2026-11-24,
-# fit audit OQ19) is full size to its printed full-diameter depth.  The
-# proof simply declines to count the last 0.5 of the wall towards the
-# length that limits the tilt (codjiflo round 6, then against a reamer's
-# lead).
+# Dowel slip-fit angular budget (owner ruling 2026-10-27, #2016 option A):
+# crossbar ream ⊥Ø.001 to underside (owner ruling 2026-11-06) over pressed length
+# minus chamfer (#3124 item 3) plus block hole B ⊥Ø.001 to A (owner ruling
+# 2026-11-08 (Pedro), #2144 item 11.3; #3124 item 4) over printed full-diameter
+# depth minus conservative 0.5 mm wall allowance (codjiflo round 6; #30 drill
+# per owner ruling 2026-11-24, fit audit OQ19 is full size to printed depth).
+# Tightest slip allows atan(SLIP_CLEARANCE_MIN / proud bearing length).
 KNIFE_HOLE_WALL_ALLOWANCE = 0.5
-# ASSUMPTION, not a drawing control: the crossbar underside under the
-# block's 25.4 x 14 seat and the block's face-milled top seat conform,
-# clamped, to within 0.01 across the seat's shortest printed depth (14.0 -
-# 0.8), tilting the block against the crossbar by atan(0.01 / 13.2).
-# Neither print bounds that face's form; the charge stands for ordinary
-# face-milled seats drawn flat by the bolt.
+# Assumption (not a drawing control): clamped face-milled seats conform within
+# 0.01 mm across minimum seat depth (13.2 mm), adding atan(0.01 / 13.2) tilt.
 KNIFE_SEAT_CONFORMITY = 0.01
 _KNIFE_SEAT_DEPTH_MIN = knife_mount.SUPPORT_Z_THICK - knife_mount.BLOCK_SIZE_TOL
 KNIFE_DOWEL_TILT_ALLOWED_DEG = math.degrees(
@@ -843,12 +731,9 @@ def build(adapter) -> dict[str, str]:
     check("create_assembly", adapter.create_assembly())
     apply_package_model_units(adapter, assembly_contract(ASM_NAME).drawing_unit, label=ASM_NAME)
 
-    # Two knife bearing supports, one per hex trunnion (overhanging the lever
-    # body at KNIFE_MOUNT_Z_PLUS / _MINUS). The front support is FIRST so the auto-fixed assembly
-    # seed is structure, not the mated summing lever. Each support's circular
-    # bore is much larger than the hex, so only the trunnion's top vertex line
-    # (the knife edge) nears the upper inner wall. The named "knife axis" is that
-    # contact ridge line; the lever's Axis3 (hex ridge) mates coincident to it.
+    # Knife bearing supports (front first so the auto-fixed seed is structure).
+    # Each support's "knife axis" is the upper bore contact line; the lever's
+    # Axis3 (hex top vertex ridge) mates coincident to it.
     km = place_component(
         adapter,
         "sm-knife-mount",
@@ -913,8 +798,7 @@ def build(adapter) -> dict[str, str]:
                 )
             )
 
-    # Count the live top-level instances, not just the placement requests:
-    # Exactly two cut bolts, two new washers and two dowels must survive.
+    # Verify live top-level instance counts for bolts, washers, and dowels.
     live_names = component_names(adapter)
     for stem, inserted, count in (
         ("sm-vn-knife-hanger-stud", hanger_screws, 2),
@@ -968,11 +852,9 @@ def build(adapter) -> dict[str, str]:
                     f"{dowel}: {dowel_o[1] - KNIFE_DOWEL_Y:.6f} mm off its pressed "
                     "height in the crossbar ream"
                 )
-    # Summing lever: knife-edge revolute = coincident axis-to-axis on the knife
-    # line (the bore-bottom rocking edge) + a Front-plane axial distance,
-    # leaving the rock DOF -- the sub's freed operational DOF (its drive spec
-    # recorded into the DOF manifest, never authored). This is the part the
-    # counter spring + channel springs drive in the M6 Motion study.
+    # Summing lever: knife-edge revolute (Axis3 coincident to support ridge)
+    # plus Front-plane axial distance; rock DOF is freed (recorded in DOF
+    # manifest, never authored) for the M6 Motion study.
     sl = place_component(
         adapter,
         "sm-summing-lever",
@@ -982,12 +864,9 @@ def build(adapter) -> dict[str, str]:
         ground=False,
     )
     sl_o = component_origin(adapter, sl)
-    # summing-lever axes (creation order): Axis1 = pivot (cylinder centre),
-    # Axis2 = anchor, Axis3 = knife ridge (hex top vertex). The lever rocks on
-    # the true knife edge: Axis3 mates coincident to the support's contact ridge
-    # ("knife axis" = Axis1@knife-mount). Same pose as the cylinder-centre mate
-    # (ridge is 5.13 above the centre, both collinear along Z), but the freed
-    # rock DOF is now about the knife edge, per the bearing-support design.
+    # Lever axes: Axis1 = pivot cylinder centre, Axis2 = anchor, Axis3 = hex
+    # knife ridge (5.13 above centre). Mate Axis3 to Axis1@knife-mount so the
+    # freed rock DOF pivots on the knife edge.
     coincident_mate(
         adapter,
         named_ref(f"Axis3@{sl}", "AXIS"),
@@ -995,12 +874,7 @@ def build(adapter) -> dict[str, str]:
         label="summing-lever knife pivot",
         verify=(sl, sl_o),
     )
-    # Axial Z-slide pinned by a Front-plane distance (value 0: the lever sits on
-    # the assembly Front plane). Then the rock (Rz about the knife line) is the
-    # suppressible snapshot driver -- an ANGLE between Right planes, NOT the
-    # off-axis spin_driver: the boss "spin ref" sits directly -X of the pivot
-    # (Δy=0), so its distance-to-Top is degenerate and over-defines, whereas the
-    # angle is well-conditioned and (inserted on-solution) holds without a flip.
+    # Pin axial Z-slide with Front-plane distance (0 mm).
     distance_driver(
         adapter,
         named_ref(f"Front Plane@{sl}", "PLANE"),
@@ -1009,11 +883,9 @@ def build(adapter) -> dict[str, str]:
         label="summing-lever axial",
         verify=(sl, sl_o),
     )
-    # The rock about the knife line is the sub's FREED operational DOF: its
-    # drive spec (an ANGLE between Right planes -- the boss "spin ref"
-    # distance-to-Top is degenerate here, see above) is recorded into the DOF
-    # manifest, never authored -- drag the lever and it rocks on the knife
-    # edge, per the magnifier lever_rock idiom.
+    # Freed rock DOF (recorded in DOF manifest, never authored). Uses an angle
+    # between Right planes because the boss spin-ref sits directly -X of the
+    # pivot (Δy=0), making distance-to-Top degenerate.
     angle_driver(
         adapter,
         named_ref(f"Right Plane@{sl}", "PLANE"),
@@ -1087,11 +959,9 @@ def build(adapter) -> dict[str, str]:
         screw_rows,
     )
 
-    # Certify the AS-BUILT model.  The lever rock remains the sole intended
-    # freed DOF; the exact allowed-stem set rejects any free screw, dowel, or
-    # other structural component.  The lock-mated boss-hook MUST read
-    # under-constrained WITH the lever -- a grounded/fixed regression would
-    # freeze the counter-spring anchor while the lever still swings.
+    # Certify as-built DOF: lever rock is the sole freed DOF, and the lock-mated
+    # boss-hook must stay under-constrained with the lever (grounding it would
+    # freeze the anchor while the lever swings).
     lever_riders = ("sm-summing-lever", "sm-vn-boss-hook")
     assert_free_dof_necessity(
         adapter,

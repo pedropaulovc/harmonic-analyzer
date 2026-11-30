@@ -1,87 +1,58 @@
 r"""Reproduction script: maker's nameplate (book ch. 26, pp. 70-71).
 
-The small brass plate screwed to the base dates and attributes the machine.
-The ch.26 p.71 macro shows a rounded-corner brass plate: bright raised border,
-lettering "Wm. Gaertner & Co / Chicago, U. S. A." and a scroll cartouche on a
-dark field. The user ruling of 2026-10-09 (ch.26 p.71; ch.30 p002/p003/p006)
-makes the traced OUTER edge the plate outline, rather than surrounding the
-artwork with the former 100 x 55 plate. The #290 inch rebake scales it to
-3.95 x 1.79 (``fr_nameplate_spec``). The nearby stamped '2' is a separate
-base feature, not modelled here.
+Rounded-corner brass plate screwed to the base: raised polished border,
+lettering "Wm. Gaertner & Co / Chicago, U. S. A.", and scroll cartouche on a
+dark etched field. Under user ruling 2026-10-09 (ch.26 p.71; ch.30
+p002/p003/p006), the traced outer edge defines the plate outline; the #290 inch
+rebake scales it to 3.95 x 1.79 in (``fr_nameplate_spec``). The nearby stamped
+'2' is a separate base feature.
 
-Acid-etched (owner ruling 2026-11-20 (Pedro), #2313: "A" -- etch the field
-~.010 (.008-.012); letters and border proud and polished). The field is
-etched to one time-set depth (``fr_nameplate_drawing_spec.FIELD_DEPTH``,
-printed as its limits); the border and the filled letters and ornament stand
-proud at the plate face. This replaced the engraved plate, whose .016 sunk
-field carried the traced artwork's OUTLINES engraved .012 deeper.
+Acid-etched (owner ruling 2026-11-20 (Pedro), #2313, option A): field etched
+to ~.010 in (.008-.012, ``fr_nameplate_drawing_spec.FIELD_DEPTH``), with the
+border, filled letters, and ornament proud at the plate face.
 
-The lettering and ornament are traced from the photo, not a font. The
-original line-art was buffered into ~0.47 mm closed ribbons and unioned
-offline (shapely), and the 2026-10-09 and #290 rebakes scaled it to the
-plate in final plate-local millimetres (R2010, ``INSUNITS`` mm). The #2313
-one-off derivation (shapely/ezdxf, outside the repo; the engraving DXF it
-read is in git history before this change) filled those traced outlines: a
-letter or ornament is its outline ribbon's outer loop shrunk by half the
-ribbon width (the traced line), less each counter's, shrunk the same way.
-The pinstripe and the eight traced screw-head rings were dropped: the
-border's inner edge is the field loop. The art lives in three files:
+Artwork is traced from the photo and stored in plate-local mm (R2010,
+``INSUNITS`` mm; #2313 derived the filled letter/ornament loops offline from
+the buffered line-art ribbons):
 
-* ``fr-nameplate-field.dxf``, unchanged: the pinstripe's INNER edge, one
-  loop (its corner notches leave generous border lands under the screw
-  heads). Cut ``FIELD_DEPTH`` deep, it sinks the whole field.
-* ``fr-nameplate-letters.dxf``: every letter and ornament loop and every
-  counter. Bossed back up from that floor to the face, the even-odd regions
-  are the proud letters with their counters left etched. ``FIELD_AREA_MM2``
-  less ``LETTERS_AREA_MM2`` is the etched field's net area. One sketch of
-  both files (the field less its islands) was refused as a cut on the seat
-  three times (farm runs 20261120T203523656Z, 20261120T205259953Z,
-  20261120T211405935Z, mid-plane and single-ended alike); the field loop
-  alone is the cut this part has always made.
-* ``fr-nameplate-resist.dxf``, the shop's artwork, named on the sheet: loop
-  0 is the outline, then the finished field eroded by the etch depth, so the
-  resist (border plus letters) is widened by ``FIELD_DEPTH`` per edge for an
-  etch undercutting about 1:1 [INFERENCE in the ruling], and the letters'
-  tops come out at their finished size. Where two features stand closer than
-  twice the depth (the scroll ends at the cartouche), the widened resist
-  bridges them.
-
-``fr-nameplate-outline.dxf`` is the outline alone, imported for the slab.
-``OUTLINE_AREA_MM2`` is its shoelace area. ``CORNER_R`` is the least-squares
-circular radius of the traced lower-left outer corner (maximum radial
-residual below 0.001 mm after scaling); the imported contour, not a fitted
-rounded rectangle, defines the actual outline.
+* ``fr-nameplate-outline.dxf``: slab outline (shoelace area
+  ``OUTLINE_AREA_MM2``). ``CORNER_R`` is a least-squares fit of the lower-left
+  corner (max radial residual < 0.001 mm) for reference only; the imported
+  contour defines the outline.
+* ``fr-nameplate-field.dxf``: inner pinstripe edge (one loop; corner notches
+  keep border lands under the screw heads), cut ``FIELD_DEPTH`` deep.
+* ``fr-nameplate-letters.dxf``: letter/ornament loops and counters, bossed back
+  up from the field floor to the face. Net etched area is ``FIELD_AREA_MM2``
+  minus ``LETTERS_AREA_MM2``. Cutting one combined sketch (field + islands)
+  failed on the seat three times (farm runs 20261120T203523656Z,
+  20261120T205259953Z, 20261120T211405935Z), so the field is cut first and the
+  letters bossed back.
+* ``fr-nameplate-resist.dxf``: shop resist artwork named on the sheet, eroded
+  by ``FIELD_DEPTH`` per edge to compensate for ~1:1 etch undercut [INFERENCE
+  in the ruling]; features closer than twice the depth (scroll ends at the
+  cartouche) bridge in the resist.
 
 The Makers seat ignores ``IImportDxfDwgData::SetPosition`` and
-``SetSheetScale`` for flat modelspace DXFs, so every import uses scale=1,
-position=(0,0). The SolidWorks-free ``test_fr_nameplate_geometry`` guards
-the files, the field/letters/outline/resist areas and nesting, and the screw
-stations against the border.
+``SetSheetScale`` for flat modelspace DXFs, so every import uses scale=1 and
+position=(0, 0). ``test_fr_nameplate_geometry`` checks the DXFs, areas,
+nesting, and screw stations offline.
 
-Mounting (2026-09-02 re-derive off ch26 p.71 ``page001_img01``): FOUR brass
-slotted round-head screws, one per corner, heads riding the border's corner
-lands. They are the shared #4-40 brass ``fr-vn-fillister-screw``
-(``_fastener_catalog``; stock Ø2.8448 major diameter, Ø4.6482 head), so the plate carries
-four #4 CLOSE clearance holes (wizard Ø3.048, the build_pd_guide_lock idiom) and
-the harmonic base carries four blind #4-40 taps under them. The plate envelope,
-the screw stations and the mount transform live in ``fr_nameplate_spec`` (pure
-data) so ``build_fr_harmonic_base`` and ``build_fr_frame_assembly`` derive the tap
-positions and the screw drops from ONE source without importing this build.
+Mounting (2026-09-02 ch26 p.71 ``page001_img01``): four #4-40 brass
+``fr-vn-fillister-screw`` fasteners (``_fastener_catalog``; Ø2.8448 major,
+Ø4.6482 head) at the border corners. The plate takes four #4 close clearance
+holes (wizard Ø3.048, ``build_pd_guide_lock`` idiom); the harmonic base carries
+four #4-40 taps beneath them. Envelope, screw stations, and mount transform
+live in ``fr_nameplate_spec`` for shared use by ``build_fr_harmonic_base`` and
+``build_fr_frame_assembly``.
 
-Layout: width along +X, height along +Y from the origin corner, decorated face on
-the Front plane at z = 0. The body extrudes in -Z (``reverse_direction``) so the
-decorated z=0 face is the EXPOSED FRONT face (outward normal +Z): the traced
-artwork, drawn to read from +Z, then reads correctly on the face you actually
-see, with no mirror. (build_pd_platen is untextured and extrudes +Z; only this
-decorated plate needs the decorated face frontmost.)
+Layout: width along +X, height along +Y from origin corner, decorated face on
+Front plane at z = 0. Extruding in -Z (``reverse_direction``) keeps the
+decorated z=0 face exposed on +Z so the traced artwork reads without mirroring.
 
-Drawing references (``fr_nameplate_drawing_spec``): the outline is an
-imported contour and the etched field's cut is mid-plane, so no feature
-dimension carries the plate's width or height, a far-edge hole station or a
-depth below the decorated face. Two construction-only sketches, saved hidden,
-carry them as driving dimensions the drawing imports: ``FaceReference`` on the
-Front plane (the decorated face) and ``SectionReference`` on
-``SectionAPlane``, section A-A's cutting plane (hidden).
+Drawing references (``fr_nameplate_drawing_spec``): because the outline is
+imported and the field cut is mid-plane, two hidden construction sketches carry
+driving dimensions for the drawing: ``FaceReference`` on the Front plane and
+``SectionReference`` on ``SectionAPlane`` (section A-A cutting plane, hidden).
 
 Run (SolidWorks already open)::
 
@@ -152,39 +123,27 @@ import _telemetry
 PART_NAME = "fr-nameplate"
 MATERIAL = "Brass"  # bright etched brass plate (see _appearance.apply_material)
 
-# Plate dimensions/stations live in the pure-data contract used by base and frame.
-CORNER_R = 4.032846449419005  # mm; measured circular fit, not an outline driver
+# Plate dimensions and stations live in fr_nameplate_spec (shared with base/frame).
+CORNER_R = 4.032846449419005  # mm; measured circular fit for reference
 OUTLINE_DXF = REFERENCES_DIR / OUTLINE_DXF_NAME
 OUTLINE_AREA_MM2 = 4547.480744565876
 
-# The etched field's edge: the notched inner edge of the traced pinstripe
-# (keeping the screw heads on the raised border instead of sinking their
-# bearing lands); FIELD_AREA_MM2 is that one loop's gross area. The letters
-# and ornament bossed back from it, less their etched counters, net
-# LETTERS_AREA_MM2 (the even-odd area of the letters DXF's loops).
+# Etched field loop (notched inner pinstripe edge keeping screw heads on the
+# raised border) and even-odd area of the raised letters/ornament DXF.
 FIELD_DXF = REFERENCES_DIR / FIELD_DXF_NAME
 FIELD_AREA_MM2 = 3665.6669540813814
 LETTERS_DXF = REFERENCES_DIR / LETTERS_DXF_NAME
 LETTERS_AREA_MM2 = 616.9850497085362
 
-# Four corner mounting screws (the shared stock #4-40 brass fillister-screw,
-# Ø2.8448 major diameter) at SCREW_XY in the border band: #4 CLOSE clearance
-# (Ø3.048 -- the same HoleSpec build_pd_guide_lock cuts for the same screw;
-# memory/fastener-policy-us-customary). History: the holes were #2-56 normal
-# fit Ø2.591 from a "#2 screw" guess; the 2026-09-02 p.71 re-read sized the
-# heads (~Ø5.5 on the 100 plate) to the catalog #4-40 fillister, whose Ø2.9
-# nominal / Ø2.845 major would not pass a Ø2.591 hole.
+# Four corner mounting holes for the #4-40 brass fillister screw (Ø2.8448 major;
+# 2026-09-02 ch26 p.71): #4 close clearance (Ø3.048, matching build_pd_guide_lock;
+# memory/fastener-policy-us-customary).
 SCREW_HOLE_SPEC = HoleSpec("clearance", "#4", fit="close")
 SCREW_HOLE_DIA = CLEARANCE_MM[(SCREW_HOLE_SPEC.size, SCREW_HOLE_SPEC.fit)]  # 3.048
 
-# FaceReference's construction chords. Each is REFERENCE_CHORD long (an
-# unprinted length): on a plate edge it starts FACE_EDGE_STATION from the
-# corner, on the edge's straight run (the traced corners round off within
-# 4.02 of each corner), so the width's and the height's extension lines rise
-# from the flats; from a hole centre it stays inside the hole along its centre
-# mark. The right column's station is the bottom-right hole's, the top row's
-# the top-left hole's (SCREW_XY runs bottom-left, bottom-right, top-left,
-# top-right).
+# FaceReference construction chords (unprinted length REFERENCE_CHORD). Edge
+# chords start at FACE_EDGE_STATION (past the ~4.02 corner rounds) on the flat
+# runs; hole chords sit inside the holes. SCREW_XY order: BL, BR, TL, TR.
 REFERENCE_CHORD = 1.0
 FACE_EDGE_STATION = 5.0
 RIGHT_HOLE = SCREW_XY[1]
@@ -441,16 +400,14 @@ def _add_reference_point(adapter, uv: tuple[float, float], label: str) -> str:
 
 
 def _section_reference(adapter) -> None:
-    """The etched field's depth below the face.
+    """Driving sketch for etched field depth below the decorated face.
 
-    On SECTION_PLANE, sketch (u, v) = model (X, -Z), points only and hidden.
-    Each SECTION_REFERENCE_POINTS point lies on a cut-face line section A-A
-    draws: the decorated face and the field's floor. The depth spans the
-    face point to the floor point. Points, not chords: A-A shows this sketch
-    to keep its dimension, and a construction chord on a cut-face line
-    printed grey dashes over the outline (ENFORCE review).
-    2 x 2 DOF less: the face point on the origin's axis (1) at its station
-    (1), and the floor point's depth and station (2) = 0.
+    On SECTION_PLANE, sketch (u, v) = model (X, -Z), hidden. Uses points on the
+    decorated face and field floor (SECTION_REFERENCE_POINTS) rather than
+    construction lines, because A-A shows this sketch to keep its dimension and
+    construction lines on cut-face edges printed grey dashes over the outline
+    (ENFORCE review).
+    DOF: 2x2 - (1 axis + 1 station + 2 floor coords) = 0.
     """
     feature = SECTION_REFERENCE
     dims = SketchDims()
@@ -492,22 +449,17 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Only the screw-coordinate globals drive geometry. The imported outline and
-    # field are fixed photo contours, not editable BorderW/FieldW/FieldH rectangles.
-    # Explicit mm is load-bearing: this is an INCH document, so bare numbers would
-    # evaluate in inches and move the placement sketch by a factor of 25.4.
+    # Only screw-coordinate globals drive geometry (outline and field are fixed
+    # imported contours). Explicit mm suffix is required in this inch document;
+    # bare numbers evaluate in inches and shift placement by 25.4x.
     for n, (x, y) in enumerate(SCREW_XY):
         set_global(adapter, f"Screw{n}X", f"{x}mm")
         set_global(adapter, f"Screw{n}Y", f"{y}mm")
 
-    # The Hole Wizard declares placement dim names + drive equations inline.
-    # Collect its deferred drive jobs for one batch after the finished model's
-    # rebuild, when every dimension target must resolve.
+    # Collect deferred Hole Wizard drive equations for one batch after rebuild.
     drive_jobs: list[tuple[str, str]] = []
 
-    # The slab's contour IS the original outer loop's outer edge, including the
-    # traced corner curvature; importing it avoids approximating the photo with a
-    # native rounded rectangle. Placement/scale are already baked into the file.
+    # Import the traced outer contour (placement and scale baked into DXF).
     if not OUTLINE_DXF.is_file():
         raise RuntimeError(f"outline DXF not found: {OUTLINE_DXF}")
     check(
@@ -526,16 +478,14 @@ def build(adapter) -> dict[str, str]:
         ),
     )
     name_last_feature(adapter, "OutlineProfile")
-    # A boss extrude takes its profile from the open or PRE-SELECTED sketch only
-    # (unlike the cut path, it never looks up the last ProfileFeature), and the
-    # DXF import leaves its sketch closed and unselected: farm leaf 2026-10-10
-    # failed "Failed to create extrusion feature" right here without this select.
+    # Boss extrude requires an open or pre-selected sketch (unlike cut extrude,
+    # it does not fall back to the last ProfileFeature), and DXF import leaves
+    # its sketch closed and unselected (farm leaf 2026-10-10 failed without this).
     check("select outline profile", adapter.select_feature("OutlineProfile"))
     check(
         "extrude plate",
-        # Extrude the body in -Z so the decorated z=0 face (where the field is
-        # etched) is the EXPOSED FRONT face (normal +Z), not buried behind the
-        # body -- the traced lettering then reads correctly with no mirror.
+        # Extrude in -Z so the decorated z=0 face stays on the exposed +Z front
+        # and the traced lettering reads without mirroring.
         adapter.create_extrusion(
             ExtrusionParameters(depth=PLATE_THICKNESS, reverse_direction=True)
         ),
@@ -548,16 +498,11 @@ def build(adapter) -> dict[str, str]:
         adapter, "traced plate slab", OUTLINE_AREA_MM2 * PLATE_THICKNESS, 0.02
     )
 
-    # Four corner screw through-holes: ONE native Hole Wizard clearance
-    # feature (4 placement points) for the #4-40 brass fillister mounting
-    # screws -- #4 CLOSE fit Ø3.048 (SCREW_HOLE_SPEC; memory/fastener-policy-
-    # us-customary). Cut BEFORE the etched field: wizard_holes locates its
-    # face by enumerating every face of the body (COM roundtrips per face),
-    # and the traced artwork explodes the body into thousands of wall faces
-    # -- placing this feature after the former engraving measured >20 min of
-    # face-walk (both runs hung here, front and back face alike). On the bare
-    # slab the pristine back face at z=-PLATE_THICKNESS carries all four
-    # stations and through-all is geometrically identical from either side.
+    # Four corner #4 close clearance holes (Ø3.048, SCREW_HOLE_SPEC;
+    # memory/fastener-policy-us-customary) in one Hole Wizard feature. Cut
+    # before the etched field: wizard_holes enumerates every face of the body
+    # via COM, and the traced artwork creates thousands of faces (>20 min hang
+    # when placed after artwork). Through-all from z=-PLATE_THICKNESS is identical.
     pre = adapter.get_mass_properties()
     screw_drives = tuple((f'"Screw{n}X"', f'"Screw{n}Y"') for n in range(len(SCREW_XY)))
     screw_cut = wizard_holes(
@@ -580,15 +525,9 @@ def build(adapter) -> dict[str, str]:
     if abs(removed - v_holes) > 0.02 * v_holes:
         raise RuntimeError(f"screw holes removed {removed:.1f}, expected {v_holes:.1f}")
 
-    # The etched field (see the module docstring): the field loop cut
-    # FIELD_DEPTH deep, then the letters and ornament bossed back up to the
-    # face, their counters left etched. The field loop is the inner pinstripe
-    # edge, NOT a rectangular inset: its corner notches keep the raised border
-    # lands under all four screw heads. The artwork is traced to read from +Z;
-    # because the body extrudes -Z the decorated z=0 face is the exposed front
-    # (outward normal +Z), so both imports read correctly with no mirror.
-    # Both-directions 2x depth about z=0 lands the cut FIELD_DEPTH into the -z
-    # body; the boss runs FIELD_DEPTH from z=0 in -Z, back to the face.
+    # Etched field: cut the notched inner-pinstripe loop FIELD_DEPTH into the
+    # -Z body (2x mid-plane about z=0), then boss the filled letters/ornament
+    # back up FIELD_DEPTH in -Z to the z=0 face so counters stay etched.
     pre = adapter.get_mass_properties()
     _import_art(adapter, FIELD_DXF, "FieldProfile")
     cut = adapter.create_cut_extrude(
@@ -601,7 +540,7 @@ def build(adapter) -> dict[str, str]:
         )
     name_last_feature(adapter, "EtchedField")
     _import_art(adapter, LETTERS_DXF, "LettersProfile")
-    # A boss takes only the PRE-SELECTED sketch (see the slab above).
+    # Boss extrude requires a pre-selected sketch (see slab above).
     check("select letters profile", adapter.select_feature("LettersProfile"))
     boss = adapter.create_extrusion(
         ExtrusionParameters(depth=FIELD_DEPTH, reverse_direction=True)
@@ -627,11 +566,8 @@ def build(adapter) -> dict[str, str]:
     _section_plane(adapter)
     _section_reference(adapter)
 
-    # Apply the deferred drive equations now -- after the whole model + a rebuild
-    # exists, so every target resolves. Each equation evaluates to the value just
-    # built, so geometry must not move. This part has no single analytic-total
-    # volume_check (its incremental cuts are asserted in place above), so the
-    # neutrality proof captures the as-built volume and re-asserts it unchanged.
+    # Apply deferred drive equations after full rebuild and verify volume is
+    # unchanged (incremental cuts were checked in place above).
     final_volume = float((adapter.get_mass_properties()).data.volume)
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
@@ -641,11 +577,9 @@ def build(adapter) -> dict[str, str]:
         adapter, "driven nameplate (equations neutral)", final_volume, 1e-3 * final_volume
     )
 
-    # Manufacturing drawing support (#628): every printed model dimension's
-    # places live on the part (fr_nameplate_drawing_spec), then the print's
-    # dimensions are marked and the title-block properties stamped. One model
-    # band: the etched field's depth prints its owner-ruled limits (#2313);
-    # every other dimension prints the title block's grade for its places.
+    # Manufacturing drawing support (#628; fr_nameplate_drawing_spec):
+    # FieldDepth prints its owner-ruled limits (#2313); all other dimensions
+    # use title-block tolerances for their decimal places.
     set_limits(
         adapter,
         SECTION_REFERENCE,

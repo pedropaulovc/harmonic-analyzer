@@ -1,47 +1,30 @@
 r"""Reproduction script: connecting rod (book ch. 13 pp. 22-25 / ch. 14 p. 29; 20 used).
 
-Black rod machined from 1/4 x 2 1018 cold-finished flat, converting each cam's
-rotation into the rocker arm's see-saw: a full ring (strap) riding the
-eccentric cam (cast integral with each cylinder gear), a flat shank, and a
-U-shaped FORK (clevis; the Y-shaped upper end of the ch14 fan photo) whose two
-tines straddle the rocker arm's strap and carry the pressed pivot pin
-(MHA-SH-VN-58 RodPin, sh_vn_pivot_pin_rod_spec) through the arm's rod-pin hole near its
-rod-side tip. The centre distance follows the actual phased cam centre and the
-level rocker's pin, including the common raised drive-axis height. The ch14
-end views show the 0-crank tip row level (cos-mode home = top of stroke, cam
-lobe UP); the rod length closes that link without moving the rocker bank.
+Black steel rod machined from 1/4 x 2 1018 cold-finished flat, linking each
+eccentric cam to its rocker arm: a full ring (strap) on the cam, a flat shank,
+and a U-shaped fork (clevis, ch. 14 fan photo) straddling the rocker strap with
+a pressed MHA-SH-VN-58 pivot pin (``RodPin``, ``sh_vn_pivot_pin_rod_spec``).
+Centre distance links the phased cam centre to the level rocker pin at cos-mode
+home (cam lobe up, 0-crank tip row level in ch. 14 end views).
 
-The rod is FLAT: ring and fork share one mid-plane, which is the cam
-plane and the arm plane (rocker_bank_layout.ARM_MID_DZ = CAM_MID_DZ), so the
-arm runs centred in the fork slot. Ring and shank keep the original's
-proportions (owner ruling 2026-11-18, #3114): the ring .170 +/-.002 thick, a
-sliding fit between the two tooth discs of its cam slot, which locates the
-rod along the bank; the shank .13, its near face .05 from the fork's datum
-face (two-place sizes, so its mid-plane stands .005 off the ring's toward
-that face), stepped in on both faces so the ring alone meets the discs. The
-fork is .39 wide with a full-round crown on the
-pin; its two .067 +/-.002 tines straddle a .106 +/-.002 slot (Main ruling
-2026-10, option b): each inter-arm gap holds one tine of each neighbouring
-rod, so tines, slot and the ring's faces are model bands located from one
-finished fork face (#982), and the rocker arm, floating on its shaft, follows
-the fork. The pin is pressed into a
-hole reamed through both tines and dressed flush (user ruling 2026-10-09, PR
-#1292 review F1, reversing the #746 reconstruction choice of peening it into
-countersinks): the photos show two rod cheeks round each rocker, not the
-original fastener.
+Ring and fork share one mid-plane matching the cam and arm planes
+(``rocker_bank_layout.ARM_MID_DZ == CAM_MID_DZ``). Proportions follow owner
+ruling 2026-11-18 (#3114): .170 +/-.002 ring sliding between cylinder-gear
+tooth discs to locate the rod axially, and .13 shank with near face .05 from
+the fork datum face (stepped in on both sides of the ring). The fork is .39
+wide with a full-round crown and two .067 +/-.002 tines straddling a .106
++/-.002 slot (Main ruling 2026-10, option b; #982). Per user ruling 2026-10-09
+(PR #1292 review F1, reversing #746 peening), the pivot pin presses straight
+through reamed tine holes and dresses flush.
 
-Dimensions: cad/config/dimensions.yaml "Chapter 13" rod rows - centre distance
-derived (high), ring bore derived from the cam OD + confirmed on the p.25
-overlay (med), fork proportions photo-scaled vs the 16 mm arm-depth callout
-and sized to the joint budget (sh_vn_pivot_pin_rod_spec), everything else
-photo-scaled (low).
+Dimensions: cad/config/dimensions.yaml "Chapter 13" (centre distance derived,
+high; ring bore from cam OD and p. 25 overlay, med; fork scaled to 16 mm arm
+depth and ``sh_vn_pivot_pin_rod_spec``; remainder photo-scaled, low).
 
-Layout: ring centre at the origin, shank rising +Y to the fork; ring and
-fork centred on the Front plane (z = 0). Build order matters: the ring
-disc, the shank (its foot buried in the ring's wall) and the fork are bossed
-first, the slot is cut through the fork, the inside corners are rounded (the
-shank's two corners onto the fork's step bossed in as the 1/8 in end mill
-leaves them), then the bore and the pin hole.
+Layout: ring centre at origin, shank along +Y to fork, ring and fork centred on
+Front plane (z = 0). Build order: boss ring, shank (foot buried in ring wall),
+and fork; cut fork slot; round inside corners and boss the 1/8" cutter step
+corners; cut ring bore and pin hole.
 
 Run (SolidWorks already open)::
 
@@ -127,28 +110,15 @@ from ch_connecting_rod_spec import (
 )
 
 PART_NAME = "ch-connecting-rod"
-# AISI 1018 CF flat, 1/4 x 2 (the registry row's material_specification);
-# SOLIDWORKS's library carries it as Plain Carbon Steel -- see
-# _appearance.apply_material.
+# AISI 1018 CF flat, 1/4 x 2 (registry material_specification); SolidWorks
+# maps it to Plain Carbon Steel (see _appearance.apply_material).
 MATERIAL = "Plain Carbon Steel"
 
-# Cam ring centre -> rocker pin: the
-# pin rides the arm's rod-pin hole 133.067 out from the pivot, solved plumb
-# over the cam lobe at the drive train's 1.5 deg lock; the lobe is cut on the
-# tooth space so it stands UP at the cos-mode home (#749; shared drive height
-# plus the eccentricity; the Ry180 axial flip preserves local +Y;
-# ch30 photos + GT rocker-corner triangulation put the arm's rod-side end over
-# the drum). Solved so the rocker rests LEVEL (arm tilt 0 -- the ch14 end views
-# show the 0-crank tip row flat at the TOP of the stroke); the rod leans
-# channel_kinematics.ROD_LEAN_DEG (0.082). Supersedes 144.75, the same closure at the
-# pre-ROM-fit lobe-down phase and -7.82 deg tilt. build_ch_channel_assembly
-# imports this as ROD_C2C (imported, NOT copied). Nominal geometry lives in
-# ch_connecting_rod_spec so the part, channel and drawing move as one recipe.
-# The fork (the "Y" upper end of the ch14 fan photo, read as two cheeks round
-# each rocker): a U-shaped clevis whose tines straddle the rocker strap and
-# hold the pressed pivot pin. Its proportions live in ch_connecting_rod_spec;
-# the slot cut runs out SLOT_RUNOUT above the crown so the crown alone shapes
-# the tine tops.
+# Nominal geometry comes from ch_connecting_rod_spec (shared with
+# build_ch_channel_assembly and the drawing). Centre distance links the lobe-up
+# cam at cos-mode home (#749; rod lean 0.082 deg = channel_kinematics.ROD_LEAN_DEG)
+# to the level rocker's pin at 133.067 from the pivot. Slot cut extends
+# SLOT_RUNOUT above the crown so the crown alone shapes the tine tops.
 SLOT_RUNOUT = 1.0  # unprinted
 # The shank's near-face reference runs this far down the shank from the fork
 # root, so its ordinate prints below the fork in its side detail.
@@ -309,13 +279,9 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations) for every module constant; derived spans
-    # (ring outer radius, the shank's foot and root heights, the two near-face
-    # ordinates) are equations of those primitives, so a knob edit keeps the
-    # strap-to-pin geometry consistent. The
-    # mm suffix is load-bearing -- this is an INCH document and the equation
-    # manager reads BARE numbers in document units (an unsuffixed 127 = 127 in,
-    # blowing the part up 25.4x).
+    # Editable globals (Tools > Equations). The mm suffix is required because
+    # this is an inch document and bare numbers evaluate in inches. Derived
+    # spans track the primitives so edits keep strap-to-pin geometry consistent.
     set_global(adapter, "CenterDistance", f"{CENTER_DISTANCE}mm")
     set_global(adapter, "RingBoreDia", f"{RING_BORE_DIA}mm")
     set_global(adapter, "RingWall", f"{RING_WALL}mm")
@@ -341,10 +307,7 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "ShankFaceNear", f"{SHANK_FACE_NEAR}mm")
     set_global(adapter, "ShankFootY", '"RingOuterRadius" - "RingWall" / 2')
 
-    # Each sketch records its dim names + drive equations into a per-sketch
-    # SketchDims in helper emission order; the drives are collected and applied in
-    # one deferred batch at the end (every target resolves against the finished
-    # model).
+    # Deferred dimension equations, applied after the full model is built.
     drive_jobs: list[tuple[str, str]] = []
 
     # Ring: a full disc on the Front plane, extruded mid-plane to the ring's
@@ -373,17 +336,10 @@ def build(adapter) -> dict[str, str]:
     ring_thick_dim = name_dimensions(adapter, "Ring", ["RingThick"])
     drive_jobs.append((ring_thick_dim[0], '"RingThickness"'))
 
-    # Shank: its side section on the Right plane (sketch x = model -Z), a
-    # rectangle the shank's thickness wide from its foot in the ring's wall
-    # up to the fork's root step, extruded mid-plane to the shank's width. Its
-    # near face stands SHANK_FACE_NEAR in from the fork's datum face, so the
-    # rectangle is not centred on the sketch origin. The shank lies inside the
-    # ring on both faces, so the foot is buried in the disc and no flank runs
-    # across a ring face (two coplanar bosses left such seams, #982 review
-    # r2). Sketched from the side so the thickness is a sketch dimension on
-    # the root line, whose ends the fork's side detail shows; the width is the
-    # extrusion's depth. Dim EMISSION ORDER: thickness, root height, near
-    # face z, foot height. 8 DOF (four corners) = 4 relations + 4 dims.
+    # Shank side section on Right plane (sketch x = -Z), extruded mid-plane to
+    # SHANK_WIDTH. Foot sits inside the thicker ring so no seam crosses a ring
+    # face (#982 review r2); near face stands SHANK_FACE_NEAR off the fork datum.
+    # Dims in emission order: thickness, root Y, near-face Z, foot Y (8 DOF).
     shank_sd = SketchDims()
     check("create_sketch shank", adapter.create_sketch("Right"))
     set_sketch_direct_db(adapter, True)
@@ -442,19 +398,10 @@ def build(adapter) -> dict[str, str]:
     v_expected = ring_volume() + shank_volume()
     volume_check(adapter, "ring and shank bosses", v_expected, 0.002 * v_expected)
 
-    # Fork boss: a tombstone outline -- the root step at FORK_BASE_Y, two
-    # vertical sides, and a semicircular crown centred on the pin (R =
-    # ForkWidth/2, tangent to the sides -- add_arc runs CCW start->end, so
-    # right-side-top -> left-side-top bows over the TOP). Because the crown
-    # centre sits on the sketch axis with radius = the side half-width, each
-    # side-top lands on the crown's equator by construction. Extruded mid-plane
-    # to the full fork thickness; the slot cut below splits it into two tines.
-    # Dim EMISSION ORDER (each recorded as its display dim is created): root
-    # width, crown radius, crown-centre height (x on-axis, so
-    # anchor_point_to_origin emits ONE dim), right-side length, right-side x.
-    # Root horizontal + side verticals are RELATIONS: 9 DOF (four corners and
-    # the centre, less the arc's equal radius) = 3 relations + the on-axis
-    # alignment + 5 dims, no redundancy.
+    # Fork boss: tombstone outline (root at FORK_BASE_Y, vertical sides, CCW
+    # semicircular crown of R = ForkWidth/2 centred on the pin), extruded
+    # mid-plane to FORK_THICKNESS. Dims in emission order: root width, crown
+    # radius, crown-centre Y (on-axis), right-side length, right-side X (9 DOF).
     fork_sd = SketchDims()
     check("create_sketch fork", adapter.create_sketch("Front"))
     set_sketch_direct_db(adapter, True)
@@ -531,25 +478,12 @@ def build(adapter) -> dict[str, str]:
     v_expected = boss_volume()
     volume_check(adapter, "ring, shank and fork bosses", v_expected, 0.002 * v_expected)
 
-    # Fork slot: a Right-plane rectangle (sketch x = model -Z) centred on the
-    # rod mid-plane, from the crotch up past the crown, cut through the fork's
-    # width. Every side-view location runs from ONE finished face, the fork's
-    # outer face at sketch +x (model -Z; the left face in the side view): a
-    # construction line on that face, from the fork's root step to its crown
-    # top, carries the boss length and the slot depth from the crown top, the
-    # near tine (face to slot wall) and the near-face ordinate of the shank.
-    # A short construction line on the shank's near face runs down the shank
-    # from the root step, so its ordinate prints below the fork. The ring's
-    # near face is located from the same datum face in its own sketch
-    # (RingFaceReference, below), because the side view prints it and the
-    # fork's detail prints these. Every reference is driven by the same knobs
-    # as the solid features, so it always lies on the modelled face. Dim
-    # EMISSION ORDER: face x and root height (general anchor, TWO dims), boss
-    # length, slot width, cut height, near tine, slot depth, then the shank
-    # face's ordinate and its run.
-    # 16 DOF = face line: vertical + 2 anchor dims + boss length; rectangle:
-    # four relations + 4 dims; the shank-face line: vertical + level with the
-    # face line's root end + ordinate + run.
+    # Fork slot on Right plane (sketch x = -Z), cut through the fork width.
+    # Construction lines on the fork datum face (+x, root to crown) and shank
+    # near face carry the side-detail ordinates (RingFaceNear sits in its own
+    # RingFaceReference sketch for the side view). Dims in emission order:
+    # datum-face X/Y, boss length, slot width, cut height, near tine, slot
+    # depth, shank near-face ordinate, and reference run (16 DOF).
     slot_sd = SketchDims()
     check("create_sketch fork slot", adapter.create_sketch("Right"))
     set_sketch_direct_db(adapter, True)
@@ -659,14 +593,9 @@ def build(adapter) -> dict[str, str]:
     v_expected -= slot_volume()
     volume_check(adapter, "fork slot", v_expected, 0.01 * slot_volume() + 0.05)
 
-    # Every other inside corner an R of this size can seat in gets the one
-    # modelled radius, inside the title block's INSIDE CORNERS R.040 MAX,
-    # which governs it on the print (ch_connecting_rod_spec): the two ledges
-    # where the shank's faces meet the fork's root step, and the slot floor's
-    # two corners. Each ledge fillet ends flush with the flanks' planes. The
-    # two corners where a shank face meets the ring's OD stay sharp
-    # (RING_STEPS). Points are model coordinates: model z is the Right-plane
-    # sketch's -x.
+    # Inside-corner fillets (governed by title-block INSIDE CORNERS R.040 MAX):
+    # the two shank-to-fork-root ledges and two slot-floor corners (ring-to-shank
+    # corners stay sharp per RING_STEPS). Coordinates in model frame (z = -Right x).
     corner_edges = [
         [0.0, FORK_BASE_Y, -SHANK_NEAR_X],
         [0.0, FORK_BASE_Y, -SHANK_FAR_X],
@@ -706,22 +635,11 @@ def build(adapter) -> dict[str, str]:
     v_expected += v_corners
     volume_check(adapter, "shank corner fillets", v_expected, 0.1 * v_corners + 0.05)
 
-    # StepCorners: the shank's two flanks onto the fork's step at the same
-    # radius. The step is narrower than the radius (FORK_STEP), so the 1/8 in
-    # cutter, tangent to the flank, passes through the step's outer corner
-    # (cam.py's outline): its arc runs from the flank straight onto that
-    # corner and no step face is left, which a fillet cannot model. Each
-    # corner is a region bossed through the shank's thickness: the flank from
-    # the arc's tangent point up to the step, the step out to its outer
-    # corner, and the arc back, its radius driven by the "CornerR" global
-    # that ShankCorners carries. The regions are sketched on a plane at the
-    # shank's mid-thickness (SHANK_MID_Z) and bossed mid-plane to the
-    # shank's thickness, so their faces lie in the shank's; the ledge fillets
-    # above stop at the flanks' planes, outside them. The sketch is mirror-
-    # symmetric about the rod's axis. Dim EMISSION ORDER per region (right,
-    # then left): the inside corner's x and y (general anchor, TWO dims), the
-    # step's width, the arc's radius. 14 DOF = per region: flank vertical,
-    # step horizontal, arc tangent to the flank + 4 dims.
+    # StepCorners: 1/8" cutter runout (CornerR) where shank flanks meet the
+    # fork step. Because FORK_STEP < CornerR, the arc runs straight to the step's
+    # outer corner (leaving no flat step face, which a fillet cannot model; see
+    # cam.py). Bossed mid-plane on ShankMidPlane (SHANK_MID_Z) to SHANK_THICKNESS.
+    # Dims per region (right, then left): corner X/Y, step width, radius (14 DOF).
     check(
         "create_plane ShankMidPlane",
         adapter.create_plane(
@@ -849,10 +767,9 @@ def build(adapter) -> dict[str, str]:
         0.1 * RING_BORE_CHAMFER_VOLUME_MM3,
     )
 
-    # Pivot pin hole on the rod axis, reamed through both tines (the slot
-    # between them is air). The pin RUNS in the arm's #47 hole and is PRESSED
-    # here, its ends dressed flush (sh_vn_pivot_pin_rod_spec). No countersink: the
-    # hole runs straight through each tine, so the pin bears on the whole tine.
+    # Pivot pin hole on the rod axis, reamed straight through both tines (the
+    # pin runs in the arm's #47 hole and presses into the tines, dressed flush;
+    # sh_vn_pivot_pin_rod_spec).
     pin_hole = SketchDims()
     check("create_sketch rocker pin hole", adapter.create_sketch("Front"))
     define_circle(
@@ -882,19 +799,11 @@ def build(adapter) -> dict[str, str]:
         adapter, "pin hole through both tines", v_expected, 0.03 * v_pin + 0.05
     )
 
-    # RingFaceReference: the ring's near face from the fork's datum face, in
-    # a sketch of its own on the Right plane (sketch x = model -Z) that no
-    # feature consumes. The side view prints this one ordinate at the ring and
-    # imports this sketch alone; the fork's detail imports ForkSlotProfile
-    # alone. Two construction lines, each lying on a face's edge in the side
-    # view: one on the datum face, running up it from the fork's root step,
-    # and one on the ring's near face, running down the ring's wall to the
-    # ring's bottom. The ordinate runs from the datum line's root end to the
-    # ring line's bottom end, so one witness drops from the fork's root corner
-    # and the other from the ring's bottom corner. Dim EMISSION ORDER: datum
-    # face x and root height (general anchor, TWO dims), the datum line's run,
-    # the ring face's ordinate, its bottom end's depth below the bore axis and
-    # its run. 8 DOF = two lines, each vertical + 3 dims.
+    # RingFaceReference: unconsumed Right-plane (sketch x = -Z) sketch imported
+    # by the side view for the ring's near-face ordinate off the fork datum face
+    # (two construction lines along those faces). Dims in emission order: datum
+    # face X/Y and run, RingFaceNear ordinate, ring-face bottom depth, and run
+    # (8 DOF).
     ring_ref = SketchDims()
     check("create_sketch ring face reference", adapter.create_sketch("Right"))
     set_sketch_direct_db(adapter, True)
@@ -966,10 +875,8 @@ def build(adapter) -> dict[str, str]:
         drive_jobs=drive_jobs,
     )
 
-    # Apply the deferred drive equations after the whole model + a rebuild exists,
-    # so every target resolves. Each equation evaluates to the as-built value, so
-    # the neutrality gate asserts the post-drive volume equals the as-built
-    # volume: geometry must not move.
+    # Apply deferred equations after a full rebuild and verify volume stays
+    # unchanged.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)
@@ -989,16 +896,11 @@ def build(adapter) -> dict[str, str]:
         *deviations(RING_BORE_DIA_BAND),
         display_unit=UNIT,
     )
-    # The fork straddles the rocker strap inside one station pitch (Main
-    # ruling 2026-10, option b), and the ring slides in its cam slot and
-    # carries the fork, and the arm with it, along the bank (#3114,
-    # test_channel_axial_budget): the near tine, the slot and the ring's near
-    # face print natively, located from the fork's datum face, and the ring's
-    # thickness at the ring, each band symmetric so it prints +/-. The fork
-    # over the tines is a reference (two tines and the slot set it). The
-    # shank's near face and thickness carry no model band: they print at
-    # two places and take the title block's .XX
-    # (ch_connecting_rod_spec.SHANK_FACE_BAND, SHANK_THICKNESS_BAND).
+    # Symmetric side-view tolerances (Main ruling 2026-10 option b; #3114,
+    # test_channel_axial_budget) for near tine, slot width, ring near-face
+    # ordinate, and ring thickness. Overall fork thickness prints as reference;
+    # two-place shank dims take title-block .XX (SHANK_FACE_BAND,
+    # SHANK_THICKNESS_BAND).
     tine_lower, tine_upper = deviations(TINE_BAND)
     slot_lower, slot_upper = deviations(FORK_SLOT_BAND)
     face_lower, face_upper = deviations(RING_FACE_BAND)

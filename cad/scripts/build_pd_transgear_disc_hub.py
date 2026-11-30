@@ -1,35 +1,25 @@
-r"""Reproduction script: transgear disc hub (MHA-PD-17; ch. 23; 1 used).
+r"""Build MHA-PD-17 transgear disc hub (book ch. 23; qty 1).
 
-The turned brass hub and flange whose reamed round bore slides on the pinion
-sleeve's (MHA-PD-10) boss. Its rear spigot passes the reducer disc's
-(MHA-PD-06) bore, which it clears, and seats on the sleeve's step; the
-flange's rear face clamps the disc's front face and three #0-80 fillister
-screws (MHA-SH-VN-59 DiscScrew) hold them.  One 1/16 dowel (MHA-PD-VN-69), pressed
-from +X into a .0615 chord ream on local -Y to its stop, lies along the
-sleeve's D-flat and keys the hub in rotation
+Turned brass hub and flange sliding on the pinion sleeve (MHA-PD-10) boss.
+Its rear spigot clears the reducer disc (MHA-PD-06) bore and seats on the
+sleeve step; the flange rear face clamps the disc with three #0-80 fillister
+screws (MHA-SH-VN-59 DiscScrew). A 1/16 dowel (MHA-PD-VN-69) pressed from +X
+into a .0615 chord ream on -Y keys the hub to the sleeve's D-flat
 (``pd_transgear_disc_hub_spec``, ``pd_transgear_disc_hub_geometry``).
 
-Layout (the spec's frame): the spigot, flange and hub body are one turned
-profile on the Top plane, (u, v) = model (X, -Z), revolved about the gear
-axis, so the sheet's edge view carries all three turned diameters (policy
-drawing-guidelines.md rule 11 (turned parts read like the lathe)).  The spigot runs z = 0..SPIGOT_LENGTH, the flange
-z = -FLANGE_THICK..0 and the hub body forward to the hub front face, so
-``Front Plane`` (z = 0) is the flange's rear face, the one that clamps the
-disc, and the spigot's and flange's printed lengths run from it.  The
-overall, spigot end to hub front face, is printed, as is the spigot length,
-both terms of the disc cluster stack.  The bore is one Front-plane round
-cut through the whole part.  The three screw holes lie on a construction
-bolt circle whose driving diameter is the printed Ø.75.  The key pin's
-chord hole is a revolve cut on a hidden plane through its station, parallel
-to local X on -Y: the .0615 ream from past the +X O.D. to its stop, the
-#56 knockout on past the -X O.D., so section A-A, cut on that plane,
-prints its sizes, its chord offset and its stop from the hub axis.  A hidden
-construction reference line on the hub's +X O.D. line carries the station
-from the hub front face for the sheet.  The radial oil hole is a Top-plane
-cut toward +Y through the wall at the same station (R9-60).  ``Axis1``
-is the gear axis (Top
-Plane ∩ Right Plane); the paper-drive assembly mates it to the sleeve's axis
-and the Front Plane to the disc's front face, unrotated.
+Layout:
+* Spigot (z = 0..SPIGOT_LENGTH), flange (z = -FLANGE_THICK..0), and hub body
+  are one Top-plane revolved profile ((u, v) = model (X, -Z)) so the side view
+  shows all turned diameters (``drawing-guidelines.md`` rule 11). ``Front Plane``
+  (z = 0) is the flange rear clamping face.
+* Reamed through bore on Front plane; three screw holes on Ø.75 construction
+  bolt circle.
+* Key-pin chord hole revolved on a blanked plane at its station (section A-A):
+  .0615 ream from +X to stop, #56 knockout past -X. ``KeyPinReference`` carries
+  the axial station from the hub front face.
+* Radial oil hole cut toward +Y from Top plane at the same station (R9-60).
+* ``Axis1`` (Top Plane x Right Plane) is the gear axis; assembly mates it to
+  the sleeve axis and Front Plane to the disc front face.
 
 Run (SolidWorks already open)::
 
@@ -302,13 +292,11 @@ def _key_pin_reference(adapter) -> list[tuple[str, str]]:
 def _sketch_mapper(
     adapter: Any, *, u_axis: int, v_axis: int, label: str
 ) -> Callable[[tuple[float, float, float]], tuple[float, float]]:
-    """Map model points (mm) into the ACTIVE sketch, requiring model axis
-    ``u_axis`` along the sketch's u and ``v_axis`` along its v (either sign).
+    """Map model points (mm) into the active sketch, checking axis alignment.
 
-    An offset plane's sketch axes are SolidWorks' choice; the profile points
-    go through ``ModelToSketchTransform`` so only the orientation (which
-    relations read horizontal/vertical) is assumed, and it is checked here
-    (build_pd_transgear_arm_plate).
+    Requires model ``u_axis`` along sketch u and ``v_axis`` along sketch v
+    (either sign) via ``ModelToSketchTransform``, since SolidWorks chooses
+    offset-plane sketch axes (per build_pd_transgear_arm_plate).
     """
     import pythoncom
     from win32com.client import VARIANT
@@ -480,9 +468,8 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
-    # is an INCH document and the equation manager reads BARE numbers in
-    # document units.
+    # Global variables (Tools > Equations). Keep the mm suffix because the
+    # document is in inches.
     for name, value in (
         ("FlangeDia", FLANGE_DIA),
         ("FlangeThick", FLANGE_THICK),
@@ -787,7 +774,7 @@ def build(adapter) -> dict[str, str]:
     if axis != "Axis1":
         raise RuntimeError(f"gear axis came back {axis!r}, not Axis1")
 
-    # Deferred drive equations, then re-check neutrality.
+    # Apply deferred equations and confirm volume is unchanged.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)
@@ -799,15 +786,10 @@ def build(adapter) -> dict[str, str]:
 
     apply_material(adapter, MATERIAL)
     report_mass_properties(adapter)
-    # The bore and the key-pin ream print their reamers' sizes and no band
-    # (drawing-guidelines.md rule 4: the mate is the gauge); the key pin's
-    # chord carries its own band (it keeps the pin's air to the sleeve's
-    # flat) and its stop the title block's row; the spigot is made to the
-    # disc's bore and prints REF with no band.  The overall carries the disc
-    # cluster stack's printed band; the spigot's length, a term of the same
-    # stack, takes the title block's row.  Every other size is
-    # governed by its places, the holes by the title block's DRILLED HOLES
-    # row (the spec's DRAWING_PRECISION).  All print in inches.
+    # Explicit bands (inches): key-pin chord (flat clearance) and overall hub
+    # length (disc cluster stack). Bore and key-pin ream print reamer sizes
+    # without bands (drawing-guidelines.md rule 4); spigot is made to fit
+    # (REF); remaining sizes use title-block precision (DRAWING_PRECISION).
     set_dimension_symmetric_tolerance(
         adapter,
         "KeyPinProfile",

@@ -1,49 +1,26 @@
-r"""Reproduction script: cone swing platform (book ch. 12, p. 18 "pivot").
+r"""Build the cone swing platform (book ch. 12, p. 18 "pivot").
 
-The wedge-shaped plate the whole cone-gear set rides on. The book's
-top-down photo (p. 18) labels the TIP end "pivot": the merged green
-column (big-end journal + crank pedestal, ONE casting), the cone shaft
-and the tip adjuster-carrier block all stand ON this plate, and the whole unit --
-crank, 16T pinion, chain wheel included -- swings horizontally about a
-vertical axis near the shaft's thin tip to dis/engage the cone set from
-the cylinder set (video 4/4, engage/disengage stills). Swing separation
-grows with distance from the pivot, so pivoting at the TIP gives the
-big-end gears the largest throw.
+Wedge plate carrying the cone pivot post, cone shaft, crank rig, and tip
+adjuster block; the whole unit swings horizontally about a vertical pivot near
+the shaft tip to engage or disengage the cone set from the cylinder set (video
+4/4). At assembly, swing in to mesh feeler clearance and lock with the
+cone-lock-knob; the swing stop screw only limits disengaged travel.
 
-The platform is ADJUSTABLE: at assembly swing it in until the tightest cone
-meets a feeler/backlash, then lock the cone-lock-knob. The swing stop screw
-only limits the disengaged swing and plays no part in meshing.
+Plan shape is an asymmetric wedge (east half-width tapers 16 to 24 mm; west
+flares 8 to 37 mm with an open lock notch in the west edge). Three corners are
+rounded; the south-east corner is chamfered 1.04 x .34 in to clear the green
+column when swung (#1038). Features: Ø6.756 pivot bore over the Ø6.35 shoulder,
+10.50 x 0.25 mm open north top relief (drawing-guidelines.md rule 17 W18, local
+thickness 6.10 mm for 0.25 mm axial clearance), and paired 1/4-20 tapped post
+mounts transformed into the plate's engaged local frame. No crank-gear pocket
+is needed.
 
-Plan shape is the p.18 wedge, ASYMMETRIC about the shaft line: the east
-side tapers 16 -> 24 half-width, the west side flares 8 -> 37 so the
-run from the swing pivot to the cone-lock-knob is SOLID plate (no lobe
-protrusion); the open LOCK NOTCH cuts straight into the west edge. Three
-plan corners are rounded, echoing the hardware each sits beside (pivot
-screw head at the north end, the lock-knob head at the south-west); the
-south-east corner is chamfered 1.04 x .34 so the swung plate clears the
-green column there (#1038). A native close-clearance Ø6.756 pivot
-hole clears the stock Ø6.35 shoulder. A 10.50-wide x 0.25-deep top relief,
-round-ended about the pivot and open through the north edge (drawing-guidelines.md rule 17 (walls and webs) W18),
-reduces only the local bearing thickness to 6.10, preserving 0.25 running
-axial clearance without lowering the plate or its mounted hardware.
-
-The platform envelope and paired 1/4-20 post mounts follow the post spec.
-The post's world-X hole pair is transformed into this plate's engaged local
-frame so the native tapped holes remain coaxial after the configured incline
-rotation. The crank geometry is raised above the unrelieved top face; no
-crank-gear pocket is cut into the platform.
-
-The asymmetric flare keeps the part CHIRAL; the assembly places it at
-Ry(+INCLINE), under which part-local +x tips machine WEST at the engaged
-pose -- the west flare and notch are authored at +x (constants note below).
-
-Named refs for the assembly: "swing pivot" (Axis1, vertical through the
-origin), the CRANK AXIS (Axis2 -- the machine-z crank line the
-crankshaft mates to, built from an angled plane so it swings WITH the
-plate), "PlateTop" (datum plane on the top face -- the riders'
-seat mate), and "tip dowel axis" (vertical through the MHA-DT-VN-69
-locating dowel's ream; rule-23 retention, owner ruling 2026-11-07
-(MHA-DT-00 rubric sample, PR #2248)).
+Placed at Ry(+INCLINE) in the assembly, where part-local +x points machine
+west, so the west flare and lock notch are authored at +x. Named mate
+references: ``swing pivot`` (Axis1), ``crank axis`` (Axis2, from angled planes
+so it swings with the plate), ``PlateTop``, and ``tip dowel axis``
+(MHA-DT-VN-69 ream; rule-23 retention, owner ruling 2026-11-07, MHA-DT-00
+rubric sample, PR #2248).
 
 Run (SolidWorks already open)::
 
@@ -172,16 +149,12 @@ _NOTCH_ANGLE_RAY_MM = 20.0
 def _add_notch_run_angle(
     adapter: Any, run_line: str, vertex: tuple[float, float], dims: SketchDims
 ) -> None:
-    """Author the notch run's plan angle as a driven dimension on its sketch.
+    """Add a driven angular dimension for the notch run angle from a west-going
+    horizontal construction ray at the closed-end corner.
 
-    A horizontal construction ray leaves the run's closed-end corner toward
-    the west; the angle between it and the run is the one the print carries.
-    ``AddSpecificDimension`` picks whichever of the four angle regions holds
-    its text point, so the text goes on the bisector inside the acute wedge,
-    with sketch y in both the y and the -z slots (a Top-plane sketch's y is
-    model -Z, and a z=0 point lands on the sketch x-axis, outside the wedge).
-    The value is checked BEFORE it is made driven, so a supplement fails the
-    build instead of printing 170 degrees.
+    Passes sketch y in both the y and -z slots of ``AddSpecificDimension``
+    (Top-plane sketch y = model -Z; z=0 lands outside the acute wedge) and
+    verifies the acute value before marking the dimension driven.
     """
     from solidworks_mcp.adapters import sw_type_info as _sw_type_info
     from solidworks_mcp.adapters.solidworks.sketch import _select_sketch_entities
@@ -361,19 +334,13 @@ def _corner_fillet_area(label: str, r: float) -> float:
 
 
 def _sketch_tip_dowel(adapter, dims: SketchDims) -> None:
-    """The tip-block locating dowel's slip ream, on the Top plane.
+    """Sketch the tip-block locating dowel slip ream on Top (rule-23 retention,
+    owner ruling 2026-11-07, MHA-DT-00 rubric sample, PR #2248).
 
-    Rule-23 retention, owner ruling 2026-11-07 (MHA-DT-00 rubric sample, PR
-    #2248).  The ream's centre is anchored to the pivot (the sketch origin):
-    TipDowelPivotX across, the drawing's REF station from the pivot-bore
-    axis (machinist review of round 6, #6), and the hold-down's own offset
-    along.  A point on the hold-down hole's centre is then held on the
-    ream's line by relation and dimensioned from it (TipDowelX, the
-    controlling printed station: rule 10, from a real feature; the stack
-    reason is at dt_cone_swing_platform_spec.TIP_DOWEL_STATION_TOL_MM).  Both
-    drive from the same globals, so the point lands on the hold-down hole's
-    centre.  Sketch (x, y) -> part (X, -Z).  Both entities go straight into
-    the sketch DB, so inference cannot snap the circle onto the point's line.
+    Anchors the ream to the pivot origin (``TipDowelPivotX`` REF station per
+    machinist review round 6 #6) and places a hold-down centre point
+    dimensioned by ``TipDowelX`` (rule 10; ``TIP_DOWEL_STATION_TOL_MM``).
+    Sketch (x, y) maps to part (X, -Z); uses AddToDB to prevent snap inference.
     """
     # TipDowelPivotX drives as TipDowelFromHoldDown less HoldDownLateral (the
     # hold-down's unsigned offset): true only with the hold-down east of the
@@ -447,9 +414,7 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
-    # is an INCH document and the equation manager reads BARE numbers in
-    # document units (an unsuffixed 214 = 214 in).
+    # Editable globals (mm suffixes required in this inch document).
     set_global(adapter, "PlateT", f"{PLATE_T}mm")
     set_global(
         adapter, "PivotBearingReliefDia", f"{PIVOT_BEARING_RELIEF_DIAMETER}mm"
@@ -465,8 +430,8 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "NorthOverhang", f"{NORTH_OVERHANG}mm")
     set_global(adapter, "SeChamferRun", f"{SE_CHAMFER_RUN}mm")
     set_global(adapter, "SeChamferRise", f"{SE_CHAMFER_RISE}mm")
-    # The pivot hole remains a native Hole Wizard 1/4 close-clearance feature;
-    # its diameter and callout come from the table rather than a model global.
+    # Pivot hole is a Hole Wizard 1/4 close-clearance feature; diameter and
+    # callout come from the Hole Wizard table.
     set_global(adapter, "SlotW", f"{SLOT_W}mm")
     set_global(adapter, "PostLocalZ", f"{POST_LOCAL_Z}mm")
     set_global(adapter, "PostMountX", f"{POST_MOUNT_X}mm")
@@ -479,12 +444,8 @@ def build(adapter) -> dict[str, str]:
 
     drive_jobs: list[tuple[str, str]] = []
 
-    # Asymmetric trapezoid plan on the Top plane (sketch (x, y) -> part
-    # (X, -Z)). The tapered side lines are sloped, so direct-to-DB keeps
-    # inference from snapping them.  Every lateral corner offset is located
-    # from the PIVOT (the sketch origin); the north station and conspicuous
-    # overall length establish the two end edges without chaining feature
-    # locations around the profile.
+    # Asymmetric trapezoid on Top (sketch (x, y) -> part (X, -Z)), direct-to-DB
+    # so sloped sides do not snap. Lateral offsets baseline from the pivot origin.
     plate = SketchDims()
     check("create_sketch plate", adapter.create_sketch("Top"))
     set_sketch_direct_db(adapter, True)
@@ -566,10 +527,8 @@ def build(adapter) -> dict[str, str]:
     )
     volume = volume_check(adapter, "plate", v_plate, 0.005 * v_plate)
 
-    # Pivot bore at the origin: native Hole Wizard 1/4 drill-size hole with
-    # its diameter overridden to the .2510 reamer (owner ruling 2026-11-24,
-    # fit audit question 10).  No band on the feature: the sheet prints the
-    # reamer's size, REAM and the shoulder as the gauge.
+    # Native Hole Wizard 1/4 drill hole overridden to .2510 reamer (owner
+    # ruling 2026-11-24, fit audit question 10); prints REAM with no band.
     pivot_dia = PIVOT_HOLE_DIA
     wizard_holes(
         adapter,
@@ -644,9 +603,8 @@ def build(adapter) -> dict[str, str]:
         (0.0, -1.0, 0.0),
         "cone-pivot-post-v2 mounts (1/4-20 tapped through)",
         name="PostMountHoles",
-        # Table-derived tap diameters read back as 0.0 on this seat even when
-        # the native feature is exact.  The immediately following measured
-        # volume gate is the hard proof of the 1/4-20 tap-drill geometry.
+        # Table-derived tap diameters read back 0.0 on this seat; the volume
+        # gate below verifies the 1/4-20 tap-drill cut.
         placement_dims=[
             (
                 ("PostMountWestX", '"PostMountX"'),
@@ -717,11 +675,8 @@ def build(adapter) -> dict[str, str]:
         adapter, "tip-block locating dowel ream", volume - v_tip_dowel, 0.02 * v_tip_dowel
     )
 
-    # Lock notch: open-ended channel = rotated rectangle cut (engaged seat ->
-    # past the west edge, opening the mouth) + ONE end-cap circle cut at the
-    # closed engaged end. The mouth crossing is a straight line, so the
-    # in-material rectangle volume is exactly width x NOTCH_EXIT_TRAVEL
-    # (rail crossings symmetric about the chord centreline).
+    # Lock notch: rotated rectangle (engaged seat past the west edge) plus one
+    # closed-end cap circle; in-material rectangle volume is SLOT_W * NOTCH_EXIT_TRAVEL * PLATE_T.
     _dx, _dy = SLOT_TX, -SLOT_TZ
     _nx, _ny = (-_dy * SLOT_W / 2.0, _dx * SLOT_W / 2.0)
     _e = (SLOT_E_X, -SLOT_E_Z)
@@ -755,11 +710,8 @@ def build(adapter) -> dict[str, str]:
         ],
         drives=[None] * 8,
     )
-    # The print locates the notch by its closed-end centre and states its run
-    # as the angle off the east-west line (the run is the chord the lock stud
-    # follows, tangent to the swing arc about the pivot).  A construction ray
-    # from the run's closed-end corner gives that angle a second line; the
-    # angle itself is DRIVEN, so it reports the chord and can never bend it.
+    # Driven notch-run angle off east-west (chord tangent to the swing arc)
+    # measured from a construction ray at the closed-end corner.
     _add_notch_run_angle(adapter, slot_lines[0], slot_pts[0], slot)
     ensure_fully_defined(adapter, "lock notch sketch")
     check("exit_sketch lock notch", adapter.exit_sketch())
@@ -780,7 +732,7 @@ def build(adapter) -> dict[str, str]:
         adapter, "lock notch", volume - v_slot, max(0.01 * v_slot, 0.5)
     )
 
-    # Closed-end cap at the engaged seat (the mouth end is open -- no W cap).
+    # Closed-end cap at the engaged seat (mouth end stays open).
     v_cap = math.pi * (SLOT_W / 2.0) ** 2 / 2.0 * PLATE_T
     cap = SketchDims()
     check("create_sketch notch cap E", adapter.create_sketch("Top"))
@@ -807,14 +759,13 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "LockNotchCapE")
     volume = volume_check(adapter, "notch cap E", volume - v_cap, 0.02 * v_cap)
 
-    # Vertical swing axis through the pivot hole -- Axis1 ("swing pivot").
+    # Vertical swing axis through the pivot hole: Axis1 ("swing pivot").
     swing_axis = name_bore_axis(
         adapter, "Front Plane", 0.0, "Right Plane", 0.0, "swing pivot"
     )
 
-    # Crank-axis construction (see the constants block): a vertical anchor
-    # AXIS through CRANK_SEAT_ANCHOR (name-selected pivot, view-independent),
-    # then the two angled planes rotated about it.
+    # Crank-axis construction: vertical anchor axis through CRANK_SEAT_ANCHOR,
+    # then two angled planes rotated about it.
     anchor_axis = name_bore_axis(
         adapter,
         "Front Plane",
@@ -846,10 +797,8 @@ def build(adapter) -> dict[str, str]:
         ),
     )
     name_last_feature(adapter, "CrankAxisHigh")
-    # Seat plane PERPENDICULAR to the crank axis (Front rotated the same way
-    # about the same anchor): the crankshaft/handle axial distance mates
-    # reference it, so the crank rig's along-axis position rides the swinging
-    # plate instead of a world datum.
+    # Seat plane perpendicular to the crank axis (Front rotated about the
+    # anchor) so crankshaft/handle axial mates ride the swinging plate.
     check(
         "create_plane CrankAxisSeat (angled, perpendicular to the axis)",
         adapter.create_plane(
@@ -874,8 +823,7 @@ def build(adapter) -> dict[str, str]:
     )
     name_last_feature(adapter, "crank axis")
 
-    # Semantic axes let the assembly mate the v2 fasteners without depending
-    # on feature-tree Axis<N> numbering (which changes as construction grows).
+    # Named axes for post-mount fasteners (independent of Axis<N> numbering).
     for axis_name, (mount_x, mount_z) in (
         ("post mount west", POST_MOUNT_WEST_XZ),
         ("post mount east", POST_MOUNT_EAST_XZ),
@@ -884,9 +832,8 @@ def build(adapter) -> dict[str, str]:
             adapter, "Front Plane", mount_z, "Right Plane", mount_x, axis_name
         )
         name_last_feature(adapter, axis_name)
-    # The tip-block locating dowel's axis: the assembly mates MHA-DT-VN-69
-    # on it (rule-23 retention, owner ruling 2026-11-07 (MHA-DT-00 rubric
-    # sample, PR #2248)).
+    # Tip-block locating dowel axis for MHA-DT-VN-69 (rule-23 retention, owner
+    # ruling 2026-11-07, MHA-DT-00 rubric sample, PR #2248).
     name_bore_axis(
         adapter,
         "Front Plane",
@@ -897,14 +844,10 @@ def build(adapter) -> dict[str, str]:
     )
     name_last_feature(adapter, "tip dowel axis")
 
-    # South-east corner chamfer (#1038): a triangle through the sharp corner,
-    # the chamfer's start on the south edge and its end on the east edge,
-    # cut through.  #2697 (machinist review of ecc864e1f, 2 of 3 runs): the
-    # start stands from the pivot-bore axis, the datum every other station of
-    # this edge uses, where its run from the sharp corner chained two bands;
-    # the geometry is unchanged.  The rise is square to the south edge; the
-    # end's set-back along the taper follows by equation, so the triangle's
-    # east side stays on the plate's east edge.  Sketch (x, y) -> part (X, -Z).
+    # South-east corner chamfer (#1038), cut through from Top (sketch (x, y) ->
+    # part (X, -Z)). Start baselines from the pivot axis to avoid chaining
+    # tolerance bands from the sharp corner (#2697, machinist review of ecc864e1f,
+    # 2 of 3 runs); the east-edge setback follows by equation along the taper.
     if SE_CHAMFER_SOUTH_XZ[0] <= 0.0:
         raise AssertionError("the chamfer's start no longer stands west of the pivot axis")
     chamfer = SketchDims()
@@ -957,8 +900,7 @@ def build(adapter) -> dict[str, str]:
         adapter, "south-east chamfer", volume - v_chamfer, 0.01 * v_chamfer
     )
 
-    # Rounded plan corners LAST (they consume the sharp corner edges; the
-    # notch-mouth edges and the axis construction are already in place).
+    # Fillet plan corners last (after notch mouth and axis construction).
     v_fillets = 0.0
     for lbl, cx_a, cz_l, r in ROUNDED_CORNERS:
         check(
@@ -980,17 +922,12 @@ def build(adapter) -> dict[str, str]:
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)
     force_rebuild(adapter)
-    # Decimal places for imported model dimensions live on the PART.  The
-    # Hole Wizard owns the pivot-hole precision and native size callout.
+    # Part-owned decimal places; Hole Wizard owns the pivot-hole callout.
+    # HoldDownZ and post-tap stations print .XXX (+/-.005); HoldDownX prints
+    # .XX (+/-.01 per machinist review r1, 20261124T125542720Z,
+    # HOLDDOWN_LATERAL_TOL_MM). TipDowelX carries its station tolerance for
+    # counterbore and MHA-DT-21 edge webs; the #52 hole prints bare.
     apply_drawing_precision(adapter, DRAWING_PRECISION)
-    # HoldDownZ and the post-tap stations print .XXX at the title block's
-    # +/-.005 (DRAWING_PRECISION); HoldDownX prints .XX at the title block's
-    # +/-.01 (machinist review r1, farm run 20261124T125542720Z: no stack
-    # needs its former +/-.005; dt_cone_swing_platform_spec.
-    # HOLDDOWN_LATERAL_TOL_MM).
-    # The tip-block locating dowel's station carries the hold-down's band
-    # (the webs to its counterbore here and to MHA-DT-21's +X face close on
-    # it); the #52 hole prints its drill, no band.
     set_dimension_symmetric_tolerance(
         adapter,
         "TipDowelProfile",
@@ -1002,9 +939,7 @@ def build(adapter) -> dict[str, str]:
         adapter, "driven platform (equations neutral)", volume, 0.01 * v_hole
     )
 
-    # PlateTop datum: a reference plane ON the top face (+PlateT). The column
-    # and tip block seat COINCIDENT to it (FootSeat/DeckTop pattern) so the
-    # riders' height mates are flip-free and face-pick-free.
+    # Top-face datum plane (+PlateT) for flip-free COINCIDENT rider mates.
     check(
         "create_plane PlateTop (Top Plane, +PLATE_T)",
         adapter.create_plane(

@@ -1,57 +1,44 @@
-r"""Reproduction script: pen v-block (MHA-PN-05), re-derived per
-``pn_pen_v_block_spec``.
+r"""Reproduction script: pen v-block (MHA-PN-05, ``pn_pen_v_block_spec``).
 
-The bright brass block that hangs on the pen rod and carries the marker, a
-"simplified E" in plan: a neck at the paper end that the stirrup straddles,
-with a 90 degree V-groove under it that seats the marker's grip; then a body
-wider by BODY_SIDE_STEP each side, with a flat-roofed relief slot that passes
-the marker's body; the rod's #30 drilled pivot bore from the top face down into the
-relief; and a #4-40 set-screw tap from the body's front face into that bore.
+Brass block that hangs on the pen rod and carries the marker. In plan it has
+a narrow neck at the paper end straddled by the stirrup (with a 90 deg
+V-groove underneath for the marker grip) and a body wider by BODY_SIDE_STEP
+on each side with a flat-roofed relief slot for the marker barrel, a #30
+drilled pivot bore from the top face into the relief, and a #4-40 set-screw
+tap from the body's front face into the bore.
 
-Part frame (the assembly places the part by its origin and Front/Top/Right
-planes, so this is a contract): X 0..BLOCK_LENGTH along the marker, x 0 the
-PAPER end face; Y 0..BLOCK_HEIGHT up, y 0 the bottom face; Z across the depth,
-z 0 the neck's FRONT face (away from the paper), the neck z 0..NECK_DEPTH and
-the body BODY_Z0..BODY_Z1. The origin is the bottom/paper-end/front corner of
-the neck.  The print's depth datum is the body's front face (z BODY_Z0): every
-station across the depth is a baseline from it, so each sketch that prints one
-carries a construction foot on that face.
+Part frame (assembly contract): X 0..BLOCK_LENGTH along the marker (x=0 at
+paper end); Y 0..BLOCK_HEIGHT up (y=0 bottom face); Z across depth (z=0 neck
+front face away from paper, neck 0..NECK_DEPTH, body BODY_Z0..BODY_Z1).
+Origin is the bottom/paper-end/front corner of the neck. Drawing depth
+stations baseline from the body's front face (z=BODY_Z0) via a construction
+foot in each depth-wise sketch.
 
 Features, in tree order:
 
-* ``OutlineProfile`` (Top plane, sketch (u, v) = model (X, -Z)) -> ``Block``:
-  the plan outline, neck and body, extruded +Y by the height.
-* ``VGrooveProfile`` (Right plane, sketch (u, v) = model (-Z, Y)) ->
-  ``VGroove``: the V, each flank's angle to the bottom face, both mouth edges
-  (each from the body's front face) and its apex flat's width driving and the
-  flat's height a driven reference,
-  cut +X from the paper end to ``V_CUT_LENGTH``, one corner radius past the
-  relief's step.
-* ``VApexFillets``: the rounds where the apex flat meets the flanks, at
-  ``V_APEX_FILLET_R``; the sheet prints no radius (the title block's INSIDE
-  CORNERS R.040 MAX governs).
-* ``ReliefProfile`` (Top plane) -> ``Relief``: the slot from ``RELIEF_X0`` to
-  the free end, its two step corners the end mill's ``RELIEF_CORNER_R`` arcs
-  (unprinted, under the same title-block row), cut +Y to the roof.
-* ``PivotBoreProfile`` (Top plane) -> ``PivotBore``: the drilled bore, a
-  sketched through cut; it removes brass only between the top face and the
-  relief roof.  Its diameter takes the title block's DRILLED HOLES row.
-* ``PivotBoreChamfer``: 45 deg on the bore's top edge (it clears the rod's
-  shoulder-root fillet); ``PivotReference`` prints its size, a single MIN limit.
-* ``SetScrewHole``: Hole Wizard #4-40 tap from the body's front face, up to
-  the pivot bore (``through_next``); built after the bore so it stops there.
-* ``SectionAPlane``: parallel to the Right plane through the pivot-bore axis,
-  section A-A's cutting plane (hidden).
-* ``ReliefReference`` / ``PivotReference`` (on ``SectionAPlane``), hidden:
-  construction chords on edges the sheet shows, owning each feature's station
-  across the depth from the body's front face and the relief height from the
-  bottom face to the roof (``pn_pen_v_block_spec`` contract).  Both lie IN
-  the section's cutting plane (the bond cradle's recipe): the drawing cuts the
-  section while the part shows them, which is how a section imports a hidden
-  sketch's dims.
-* ``TapWallReference`` (Front plane, sketch (u, v) = model (X, Y)), hidden:
-  the set-screw tap's wall to the step face (RV-01), a native MIN single
-  limit the front view prints.
+* ``OutlineProfile`` (Top plane, sketch (u, v) = (X, -Z)) -> ``Block``:
+  plan outline extruded +Y.
+* ``VGrooveProfile`` (Right plane, sketch (u, v) = (-Z, Y)) -> ``VGroove``:
+  trapezoidal V cut +X to ``V_CUT_LENGTH`` (one corner radius past the relief
+  step), with flank angles, mouth stations from the body front face, and apex
+  flat width driving; apex flat height is driven/reference.
+* ``VApexFillets``: ``V_APEX_FILLET_R`` rounds at apex-flat/flank corners
+  (governed by title-block INSIDE CORNERS R.040 MAX).
+* ``ReliefProfile`` (Top plane) -> ``Relief``: slot from ``RELIEF_X0`` to
+  free end with ``RELIEF_CORNER_R`` end-mill arcs, cut +Y to roof.
+* ``PivotBoreProfile`` (Top plane) -> ``PivotBore``: drilled through cut
+  between top face and relief roof (governed by title-block DRILLED HOLES).
+* ``PivotBoreChamfer``: 45 deg top-edge chamfer clearing the rod's
+  shoulder-root fillet; ``PivotReference`` prints its MIN single limit.
+* ``SetScrewHole``: Hole Wizard #4-40 tap from body front face ``through_next``
+  into the pivot bore.
+* ``SectionAPlane``: parallel to Right plane through the pivot-bore axis
+  (hidden cutting plane for section A-A).
+* ``ReliefReference`` / ``PivotReference`` (on ``SectionAPlane``, hidden):
+  construction chords in the section plane owning printed depth stations and
+  relief height (``pn_pen_v_block_spec``).
+* ``TapWallReference`` (Front plane, hidden): set-screw tap wall to step face
+  (RV-01), native MIN single limit printed on the front view.
 
 Run (SolidWorks already open)::
 
@@ -215,25 +202,14 @@ V_TOTAL = (
 
 
 def _outline(adapter, dims: SketchDims) -> None:
-    """The plan outline on the Top plane, sketch (u, v) = model (X, -Z).
+    """Plan outline on the Top plane, sketch (u, v) = model (X, -Z).
 
-    Lines L0..L7 run from the origin round the neck and the body: (0,0) ->
-    (X0,0) -> (X0,s) -> (L,s) -> (L,-Z1) -> (X0,-Z1) -> (X0,-N) -> (0,-N),
-    with X0 the step (RELIEF_X0), s the body's side step, Z1 its back face and
-    N the neck's depth.  Relations: L0 starts on the origin; the even lines
-    horizontal, the odd vertical.  Dims: the step's station on both neck faces
-    (unprinted, the "ReliefX0" global: the print states it once, on the slot's
-    step, in line with these), the overall length along the back (printed in
-    the bottom view under it, the outermost of the paper end's baseline row:
-    its extension lines drop from the paper end's and the free end's back
-    corners into the air behind the block, so the air in front of it is free
-    for the relief corner's radius), and the depth-wise faces as baselines
-    from the body's front face at the step (L2's start): the neck's front face
-    and its back face (NeckZ0 / NeckZ1) and the body's back face at the step
-    (Depth), one row printed in the bottom view right of the paper end, where
-    the neck's step is an outline change on both long edges and the overall
-    depth closes the row (blind review final9: without it the neck's back face
-    read as the overall) -- 16 point DOF less 2 + 8 relations + 6 dims = 0.
+    L0..L7 trace neck and body starting at (0, 0), alternating horizontal and
+    vertical. Dimensions: unprinted neck step stations (``ReliefX0``), overall
+    length along the back edge (leaving front air clear for relief corner
+    radius), and depth baselines from the body front face at the step
+    (``NeckZ0``, ``NeckZ1``, ``Depth``; blind review final9 needed ``Depth``
+    in the same row so the neck back face does not read as overall depth).
     """
     step, side = RELIEF_X0, BODY_SIDE_STEP
     points = [
@@ -321,15 +297,11 @@ def _outline(adapter, dims: SketchDims) -> None:
         dims.record(name, drive)
 
 
-# Sketch (u, v) of each flank's angle text point, front then back: it picks
-# the wedge that flank's angle to the bottom face is measured in
-# (AddSpecificDimension takes the region holding its text point).  The front
-# one stands in the groove just over its mouth corner (unprinted).  The
-# printed back one stands in the vertically opposite wedge, under the bottom
-# face and beyond the back mouth corner, between the flank's and the bottom
-# face's continuations past the corner: the same 45 deg, so the drawing keeps
-# the angle's arc out of the view, short, at the corner (blind review final9:
-# in the groove the arc struck its own text).
+# Sketch (u, v) text points for front and back flank angles
+# (AddSpecificDimension measures the wedge holding the text point). The
+# printed back point sits in the vertically opposite 45 deg wedge below the
+# bottom face so the angle arc stays outside the groove and off its text
+# (blind review final9).
 def _flank_angle_text_points() -> tuple[tuple[float, float], tuple[float, float]]:
     return ((-(V_MOUTH_Z0 + 1.5), 0.5), (-(V_MOUTH_Z1 + 1.5), -0.6))
 
@@ -337,17 +309,12 @@ def _flank_angle_text_points() -> tuple[tuple[float, float], tuple[float, float]
 def _add_driving_flank_angle(
     adapter, flank: str, mouth: str, text_point: tuple[float, float], label: str
 ) -> None:
-    """One flank's angle to the mouth line (the bottom face), as a DRIVING
-    dimension.
+    """Add one flank-to-mouth angle as a driving dimension.
 
-    ``build_dt_cone_pivot_post._add_driving_plan_incline``'s recipe: both
-    lines selected as segments (the adapter's "angular" route selects one
-    segment and its vertex and left the farm's first native run, c0b95549c,
-    over-defined), the text point inside the wedge, passed as sketch (u, v)
-    in the x / y slots and as the model point (Z = -u) in the z slot, so it
-    lands in the wedge whichever space SOLIDWORKS reads it in (the Right
-    plane's normal, model X, projects away).  The measured value is checked
-    before the dimension is made driving.
+    Follows ``build_dt_cone_pivot_post._add_driving_plan_incline``: selects
+    both lines as segments (the adapter's "angular" route over-defined run
+    c0b95549c) and passes the text point as (u, v, -u) so it lands in the
+    target wedge in both sketch and model coordinates on the Right plane.
     """
     from solidworks_mcp.adapters import sw_type_info as _sw_type_info
     from solidworks_mcp.adapters.solidworks.sketch import _select_sketch_entities
@@ -384,7 +351,7 @@ def _add_driving_flank_angle(
 
 
 def _make_driven(adapter, dimension_id: str, label: str) -> None:
-    """Turn a just-made sketch dimension into a DRIVEN (reference) one."""
+    """Convert a newly created sketch dimension to driven (reference)."""
     display = _early_bound(adapter._sketch_entities[dimension_id], "IDisplayDimension")
     dimension = _early_bound(display.GetDimension2(0), "IDimension")
     dimension.DrivenState = 1  # swDimensionDrivenState_e.swDimensionDriven
@@ -393,25 +360,13 @@ def _make_driven(adapter, dimension_id: str, label: str) -> None:
 
 
 def _v_groove(adapter, dims: SketchDims) -> None:
-    """The V on the Right plane, sketch (u, v) = model (-Z, Y).
+    """V-groove trapezoid on the Right plane, sketch (u, v) = model (-Z, Y).
 
-    A construction stub stands on the body's front face (the depth datum,
-    beyond the neck in the paper-end view) from its foot on the bottom face:
-    its foot from the origin and its length, unprinted.  The neck's faces and
-    the depth print in the bottom view, from the outline.  The V is a
-    trapezoid: LA runs front mouth -> the flat's front end, LF along the apex
-    flat, LB the flat's back end -> back mouth, LC back mouth -> front mouth
-    along the bottom face.  Relations: the stub's foot on the origin's level
-    and the stub vertical, LC and LF horizontal, the front mouth on the
-    origin's level.  Driving dims: both mouth edges from the datum's foot
-    (real edges on the bottom face, baselines from the face the print locates
-    everything from, so neither is chained from the other and the V is not
-    placed by the depth's symmetry), the flat's width and each flank's angle
-    to LC (the bottom face), so each flank is fixed on its own -- 1 x 4 + 8
-    DOF less 5 relations + 7 dims = 0.  The flat's height is what they leave:
-    a DRIVEN dimension the print shows as a reference.  It is made driven
-    before the angles exist, so the sketch is never over-defined.  The stub
-    is construction geometry: the cut takes only the trapezoid.
+    A vertical construction stub marks the body's front face (depth datum) on
+    the bottom face. Driving dimensions locate both mouth edges from that
+    datum foot, size the apex flat width, and fix each flank angle to the
+    mouth line. Apex flat height (``VFlatY``) is created and made driven
+    before the angles so the sketch never over-defines.
     """
     datum = _construction_chord(
         adapter, "VGrooveProfile", (_DATUM_U, 0.0), (_DATUM_U, _STUB)
@@ -642,13 +597,11 @@ def _neck_breaks(adapter, dims: SketchDims) -> None:
 def _break_runout(
     adapter, label: str, u: float, inward: float, suffix: str
 ) -> list[tuple[str, str]]:
-    """One break's run-out: the chamfer mill's cone where it is fed up, a
-    right triangle on NECK_BREAK_PLANE (sketch (u, v) = model (-Z, Y)) --
-    point, top on its axis, top toward the neck -- revolved whole about a
-    centreline on its axis side.  Relations: the top horizontal, the axis
-    side vertical, the centreline's ends on the point and the top; dims: the
-    point's station and height (the front's station is the origin's) and the
-    top's and axis side's lengths."""
+    """Revolve-cut one chamfer-mill run-out cone on NECK_BREAK_PLANE.
+
+    Right triangle (point, top on axis, top toward neck) in sketch (u, v) =
+    model (-Z, Y), revolved 360 deg about its vertical axis side.
+    """
     from solidworks_mcp.adapters.base import RevolveParameters
 
     feature = f"{suffix or 'Front'}NeckBreakRunoutProfile"
@@ -703,21 +656,12 @@ def _break_runout(
 
 
 def _relief_reference(adapter) -> list[tuple[str, str]]:
-    """The relief's depth-wise walls and height in section A-A.
+    """Hidden construction sketch on SECTION_PLANE for section A-A relief dims.
 
-    On SECTION_PLANE, sketch (u, v) = model (-Z, Y), construction only and
-    hidden.  The relief is cut from a Top-plane profile whose stations across
-    the depth project edge-on in the section, and its cut depth is a vector
-    that ends in air.  A shown reference sketch prints, so its chords lie only
-    on the section's own edges, never across the open mouth: a _STUB up the
-    body's front face from its foot (the depth datum; the origin, the neck's
-    front face, lies inside the near wall here), its foot from the origin;
-    the near wall from its foot to the roof, its foot ReliefZ0 from the front
-    face's foot; and the far wall, whose foot is ReliefZ1 from the same foot
-    (a baseline, not chained from the near wall) and whose height is the
-    printed ReliefHeight (the section draws the far wall on its right, outside
-    the stations under it).  3 x 4 DOF less the three feet's level, the three
-    chords vertical (6) and 6 dims = 0.
+    Sketch (u, v) = model (-Z, Y). Chords lie on section edges only (none
+    across the open mouth): a ``_STUB`` on the body front face (depth datum)
+    plus vertical chords along the near and far relief walls, both baselined
+    from the front face with ``ReliefHeight`` printed on the far wall.
     """
     feature = "ReliefReference"
     z0, z1 = RELIEF_Z0, RELIEF_Z1
@@ -812,20 +756,11 @@ def _relief_reference(adapter) -> list[tuple[str, str]]:
 
 
 def _pivot_reference(adapter) -> list[tuple[str, str]]:
-    """The pivot bore's depth-wise station and top chamfer, in section A-A.
+    """Hidden construction sketch on SECTION_PLANE for section A-A pivot dims.
 
-    On SECTION_PLANE, sketch (u, v) = model (-Z, Y), construction only and
-    hidden.  The bore's own Top-plane station projects edge-on in the section.
-    A shown reference sketch prints, so no chord crosses the bore's open
-    mouth: a _STUB chord down the body's front face (the depth datum) from its
-    top edge, another down the bore axis (the section's centreline) from the
-    top face, PivotZ between their tops; and the chamfer's face on the bore's
-    FAR side, from its rim on the top face to its foot on the bore wall, whose
-    run is the printed chamfer size (its extension lines rise from the
-    chamfer's own vertices, clear of PivotZ's span).  3 x 4 DOF less: both
-    stubs vertical, the axis top and the rim level with the front top (4); and
-    8 dims (the front top's two from the origin, two stub lengths, PivotZ, the
-    foot's offset from the axis, run, drop) = 0.
+    Sketch (u, v) = model (-Z, Y). Vertical ``_STUB`` chords on the body front
+    face and bore axis carry ``PivotZ``; a chord along the far-side chamfer
+    face carries ``PivotChamferSize`` clear of ``PivotZ``.
     """
     feature = "PivotReference"
     radius = PIVOT_BORE_DIA / 2.0
@@ -1038,8 +973,8 @@ def _author_reference_dimensions(adapter) -> None:
             raise RuntimeError(f"{label}: a reference dimension must be driven")
         tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
         tolerance.Type = 0  # swTolType_e.swTolNONE; property put, no success retval
-        # The native prefix/suffix channel around the live model value, not
-        # ShowParenthesis (which brackets above-line text).
+        # Use native prefix/suffix around the live value (ShowParenthesis
+        # brackets above-line text).
         display.SetText(1, "(")
         display.SetText(2, ")")
         if (
@@ -1058,9 +993,8 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
-    # is an INCH document and the equation manager reads BARE numbers in
-    # document units (an unsuffixed 36 = 36 in).
+    # Editable globals (Tools > Equations). Explicit mm suffix is required
+    # because this is an inch document and unsuffixed numbers evaluate in inches.
     for name, value in (
         ("BlockLength", BLOCK_LENGTH),
         ("BlockHeight", BLOCK_HEIGHT),
@@ -1194,16 +1128,10 @@ def build(adapter) -> dict[str, str]:
         0.03 * V_NECK_BREAK_RUNOUTS + 0.05,
     )
 
-    # 3. The body's relief slot, cut +Y (the Top plane's normal) up to its roof.
-    # Sketch (u, v) = model (X, -Z).  Drawn counter-clockwise (add_arc runs
-    # counter-clockwise start -> end) from the back wall's tangent point: back
-    # wall to the free end, the free end, the front wall back to the step,
-    # then the step between the two end-mill corner arcs, whose centres stand
-    # one radius into the slot.  Exact-coordinate endpoints merge in the
-    # sketch DB (inference off).  The front-face corner's radius is the one
-    # the sheet prints ("2X"); the back one is driven by the same global.  The
-    # walls' unprinted stations run from the origin (the neck's front face);
-    # the print's, from the body's front face, are ReliefReference's.
+    # 3. Relief slot, cut +Y on Top plane, sketch (u, v) = model (X, -Z).
+    # Drawn CCW (add_arc sweeps CCW) with exact-coordinate endpoints merging
+    # in the sketch DB. Front-face corner radius is printed ("2X"); depth
+    # stations from the body front face are owned by ReliefReference.
     relief = SketchDims()
     check("create_sketch relief", adapter.create_sketch("Top"))
     z0, z1 = RELIEF_Z0, RELIEF_Z1
@@ -1386,9 +1314,8 @@ def build(adapter) -> dict[str, str]:
     drive_jobs += _pivot_reference(adapter)
     _tap_wall_reference(adapter)
 
-    # Apply the deferred drive equations now -- after the whole model + a rebuild
-    # exists, so every target resolves. Each equation evaluates to the value just
-    # built, so the geometry must not move -- the re-check below is the proof.
+    # Apply deferred equations after full rebuild so all targets resolve.
+    # Equations evaluate to the as-built dimensions; re-check volume neutrality.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)

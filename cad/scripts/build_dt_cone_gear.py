@@ -1,27 +1,23 @@
-r"""Author the cutter-native configured cone family, T012 through T120.
+r"""Build the cutter-native configured cone gear family, T012 through T120.
 
-``dt_cone_gear_spec.stock_form_profile`` is the geometry authority. Each
-configuration has its own finite, literal core equation-curve gap, through cut
-and physical-tooth-count pattern. The other configurations suppress those
-features: below-base templates have eight real curves, above-base templates
-six. No zero-length connector, ideal-N flank or upper continuation is used.
-T006 is its own part (MHA-DT-37, build_dt_cone_tip_gear).
+``dt_cone_gear_spec.stock_form_profile`` defines the tooth geometry. Each
+configuration owns its own finite literal equation-curve gap (8 curves
+below-base, 6 above-base), through cut, and physical-tooth-count pattern, with
+other configurations' tooth features suppressed. T006 is a separate part
+(MHA-DT-37, ``build_dt_cone_tip_gear``).
 
-The common extruded blank and the configured bore retain configuration-owned
-native dimensions: a round reamed bore on T012..T024 (bonded, its band per
-configuration), a round bore with one hub keyway on T030..T120
-(cone_land_key), cut over the round bore, whose "BoreDia" circle is the
-keyed bore's own round part and stays live in every configuration; the keyed
-bore is suppressed on T012..T024. Gap bisectors rotate by pi/N so tooth zero
-and the keyway's centreline remain +X. Native inspection sketches carry the
-actual pitch thickness and functional root-envelope limits; neither sketch
-claims to drive the cutter curves or to depict a circular manufactured floor.
+The extruded blank and configured bores keep configuration-owned native
+dimensions: a round reamed bore on T012..T024 (bonded) and a keyed hub bore on
+T030..T120 (``cone_land_key``) cut over the round bore, which stays live in
+every configuration while the keyed bore is suppressed on T012..T024. Gap
+bisectors rotate by pi/N so tooth 0 and the keyway centreline remain on +X.
+Inspection sketches carry pitch tooth thickness and functional root-envelope
+limits.
 
-Every row checks blank, single-cut and full-pattern volumes against the core's
-Green-area property. Saved configurations retain body, face, pattern, volume,
-rebuild, root-envelope and bore-web guards. All nineteen must be qualified
-before the native build starts; a refused design is not published as partial
-family.
+Every configuration checks blank, single-cut, and full-pattern volumes against
+the core Green-area property, plus saved body, face, pattern, rebuild,
+root-envelope, and bore-web guards. All 19 configurations must qualify before
+the native build starts.
 """
 
 from __future__ import annotations
@@ -140,7 +136,7 @@ from _visibility import (
     blank_reference_geometry,
 )
 
-# Equation-parser/unit guards are reused, not their historical ideal profiles.
+# Reuse only the equation-parser and unit helpers from involute_gear.
 
 import _telemetry
 from involute_gear import (
@@ -152,17 +148,15 @@ from involute_gear import (
 PART_NAME = "dt-cone-gear"
 MATERIAL = "Brass"  # ch. 13 text: polished brass gear stock; cone set matches
 # The three smallest family gears read "more yellow ... a harder metal" (ch.12
-# p.21) -- a high-zinc yellow metal (Muntz/manganese bronze). That muntz_yellow
-# tint is applied at the ASSEMBLY-COMPONENT level on the tip-gear instances
-# (see build_dt_drive_train_assembly.py): a per-config PART colour loses to the
-# brass material appearance and a body colour bleeds across all 19 configs,
-# whereas a component appearance is per-instance and is what the render
-# pipeline reads (export_models comp_rgb -> IComponent2.GetMaterialPropertyValues2).
-# The part itself stays uniformly brass. See cad/config/materials.yaml.
+# p.21), a high-zinc yellow metal (Muntz/manganese bronze). That muntz_yellow
+# tint is applied per component instance in build_dt_drive_train_assembly.py:
+# a per-config part color loses to the brass material appearance and a body
+# color bleeds across all 19 configs, whereas export_models comp_rgb reads
+# IComponent2.GetMaterialPropertyValues2 per instance. See cad/config/materials.yaml.
 
-# The exact-tracking mesh fixes the shaft pitch at Z_PITCH*cos(INCLINE_DEG).
-# The face is that pitch floored to its printed four places
-# (dt_cone_gear_spec.FACE_WIDTH), so neighbouring gears bear on each other.
+# Exact-tracking mesh sets shaft pitch at Z_PITCH*cos(INCLINE_DEG); face width
+# floors that pitch to four decimal places (dt_cone_gear_spec.FACE_WIDTH) so
+# adjacent gears bear on each other.
 
 
 _SET_IN_SPECIFIC_CONFIGURATIONS = 3  # swSetValueInConfiguration_e
@@ -174,18 +168,17 @@ def bore_dia_in(teeth: int) -> float:
 
 
 def floor_dia_in(teeth: int) -> float:
-    """Functional minimum root envelope, not the translated cutter root radius."""
+    """Functional minimum root envelope diameter in inches (distinct from cutter root radius)."""
     return 2.0 * floor_radius_min_mm(teeth) / MM_PER_IN
 
 
 @_telemetry.traced("part.cone_gear.t012_web_reference")
 def _author_web_reference(adapter: Any) -> None:
-    """RV-03's accepted T012 web, stated natively (rule 20): a construction
-    ray from the axis to the largest printed T012 bore, then the web itself,
-    collinear, out to the smallest printed root envelope along a T012 gap
-    bisector.  The web line's driving length prints ".0679 MIN" once
-    set_single_limit types it.  T012 geometry in every configuration: only
-    the T012 sheet imports it, and the part saves the sketch hidden."""
+    """Author RV-03's accepted T012 web natively (rule 20): a construction ray
+    from the axis to the largest printed T012 bore, continued collinearly to
+    the smallest printed root envelope along a T012 gap bisector. Its driving
+    length prints ".0679 MIN" via set_single_limit. Saved hidden; only the
+    T012 sheet imports it."""
     start, web, _band = web_reference_mm()
     angle = math.radians(WEB_REFERENCE_ANGLE_DEG)
     ux, uy = math.cos(angle), math.sin(angle)
@@ -227,26 +220,20 @@ def _author_web_reference(adapter: Any) -> None:
 
 @_telemetry.traced("part.cone_gear.keyed_bore")
 def _author_keyed_bore(adapter: Any) -> SketchDims:
-    """The keyed bore of T030..T120 (owner decision 2026-11-09, C1 keyed,
-    PR #1992): one closed profile, the round bore with one hub keyway on
-    local +X (cone_land_key).
+    """Author the T030..T120 keyed bore (owner decision 2026-11-09, C1 keyed,
+    PR #1992): an origin-centred arc (driving KeyedBoreDia linked to "BoreDia")
+    with one +X hub keyway (cone_land_key).
 
-    The round part is an origin-centred arc, its DRIVING KeyedBoreDia linked
-    to "BoreDia"; the keyway is two horizontal sides from the arc's ends out
-    to a vertical top.  A construction centreline runs from the arc's far
-    (-X) point along the X axis to the top's midpoint, which centres the
-    keyway on +X: its horizontal length is KeywayT, ANSI B17.1's keyway top
-    to the bore's far side.  The top's length is KeywayWidth.  Both are
-    literals, one value in every keyed configuration (the FaceWidth form).
-    The keyway's clock is the drawn +X centreline it shares with the
-    phase-0 tooth, at the title block's angle (error_budget.yaml
-    cone_flat_clock), so it takes no dimension.  No fix anywhere.
+    A construction centreline from the -X arc point through the origin to the
+    keyway top midpoint centres the slot on +X and measures ANSI B17.1 KeywayT;
+    the vertical top measures KeywayWidth. Both stay literal across all keyed
+    configurations. Keyway clocking shares the +X centreline with tooth 0 at
+    the title-block angle (error_budget.yaml cone_flat_clock).
 
     DOF: arc 5 + sides 8 + top 4 + centreline 4 = 21 = centre on origin 2 +
     four corner joins 8 + sides horizontal 2 + top vertical 1 + centreline
-    horizontal 1 + its start on the arc 1 + its start level with the origin
-    1 + its end at the top's midpoint 2 + KeyedBoreDia 1 + KeywayT 1 +
-    KeywayWidth 1.
+    horizontal 1 + start on arc 1 + start level with origin 1 + end at top
+    midpoint 2 + KeyedBoreDia 1 + KeywayT 1 + KeywayWidth 1.
     """
     radius = bore_dia_mm(DEFAULT_TEETH) / 2.0
     half = KEYWAY_HALF_WIDTH_MM
@@ -320,13 +307,11 @@ def _author_keyed_bore(adapter: Any) -> SketchDims:
 
 
 def _set_gap_floor_limits(adapter: Any) -> None:
-    """Store each configuration's printed floor limits on FloorDia (LIMIT).
+    """Store each configuration's printed LIMIT bounds on FloorDia.
 
-    One dimension, nineteen bands: ``SetValues2`` with
-    swSetValue_InSpecificConfigurations and a one-name BSTR array writes a
-    single configuration without activating it.  Probe leaf 834-gapfloor-c301
-    read this form back per configuration after save and reopen, and on two
-    drawing sheets; the configuration sweep reads all nineteen back.
+    ``SetValues2`` with ``swSetValue_InSpecificConfigurations`` and a one-name
+    BSTR array writes a configuration without activating it (verified on probe
+    leaf 834-gapfloor-c301 after save/reopen and across all 19 configs).
     """
     import pythoncom
     from win32com.client import VARIANT
@@ -350,13 +335,10 @@ def _set_gap_floor_limits(adapter: Any) -> None:
 
 
 def _set_keyway_t_limits(adapter: Any, places: int) -> None:
-    """Print KeywayT as stacked limits, .4055 over .3995: the envelope of
-    cone_land_key.KEYWAY_T_BAND, .4025 +/-.003 (a plain inch step; T MAX
-    .001 shallower than RV-07's .4065, so T030's web is thicker).  As
-    +/-.0035 (.4065/.3995, #2519) the band read as a converted value, not an
-    inch step (machinist review of PR #2557 and of main R5), in either form.
-    One SetValues for every configuration, the form
-    set_dimension_symmetric_tolerance used here."""
+    """Set KeywayT as stacked LIMIT bounds (.4055 / .3995) from
+    ``cone_land_key.KEYWAY_T_BAND`` (.4025 +/-.003, a plain inch step; T MAX is
+    .001 shallower than RV-07's .4065, thickening T030's web; see #2519,
+    PR #2557 and main R5 machinist reviews). Applies to all configurations."""
     lower, upper = deviations(cone_land_key.KEYWAY_T_BAND)
     display, dimension = _named_dimension(adapter, KEYED_BORE_SKETCH, "KeywayT")
     tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
@@ -384,17 +366,13 @@ def _set_keyway_t_limits(adapter: Any, places: int) -> None:
 
 
 def _set_configuration_bands(adapter: Any) -> None:
-    """Store each configuration's bilateral bands (``_BANDED_DIMENSIONS``)
-    in every configuration: the blank and tooth-thickness bands.  The bores
-    print no band (fit audit 2026-11-23).
+    """Write per-configuration bilateral bands (``_BANDED_DIMENSIONS``: blank
+    and tooth thickness; bores carry no band per fit audit 2026-11-23).
 
-    The FloorDia form (``_set_gap_floor_limits``): one ``SetValues2`` with
-    swSetValue_InSpecificConfigurations per configuration. No readback here:
-    the just-written tolerance object answers with what was written, not with
-    the active configuration's band (part:dt_cone_gear at 039e557da). The
-    reopened audit reads each back with its configuration active
-    (``_assert_configuration_bands``). Called with T120, the marking
-    configuration, active.
+    Uses ``SetValues2`` with ``swSetValue_InSpecificConfigurations`` while T120
+    is active. Readback is deferred to ``_assert_configuration_bands`` on the
+    reopened part because the just-written tolerance object echoes the last
+    write instead of the active configuration (part:dt_cone_gear at 039e557da).
     """
     import pythoncom
     from win32com.client import VARIANT
@@ -418,12 +396,8 @@ def _set_configuration_bands(adapter: Any) -> None:
 
 
 def _blank_reference_sketches(adapter: Any) -> None:
-    """Save the authoring sketches hidden, and prove it.
-
-    Shown, they render in the part's images and in every assembly that places
-    a gear; the sheet's front view shows them again for their dimensions
-    (``_drawing_hidden_sketches``).
-    """
+    """Hide the reference sketches so they stay out of part/assembly renders.
+    Drawing front views unhide them to import dimensions (``_drawing_hidden_sketches``)."""
     part = _early_bound(adapter.currentModel, "IPartDoc")
     for sketch in REFERENCE_SKETCHES:
         blank_sketch(adapter, sketch)
@@ -522,13 +496,10 @@ def _suppress_in_active_configuration(
 
 
 def _restrict_bores(adapter: Any) -> None:
-    """With each round-bore configuration active, suppress the keyed bore
-    (``foreign_bore_features``), before any per-configuration global moves:
-    every configuration still holds T120's Ø.375, on which both bores solve.
-    The round bore's Ø.0615 configurations would fail the keyed sketch, and
-    the tooth rows are authored with each configuration active. The round
-    bore stays live in every configuration: on the keyed ones it is the keyed
-    bore's own round part."""
+    """Suppress the keyed bore (``foreign_bore_features``) in each round-bore
+    configuration while every configuration still holds T120's Ø.375 bore
+    (Ø.0615 configurations would fail the keyed sketch). The round bore stays
+    live in every configuration as the round portion of the keyed bore."""
     model = _early_bound(adapter.currentModel, "IModelDoc2")
     part = _early_bound(model, "IPartDoc")
     for configuration in [str(name) for name in model.GetConfigurationNames()]:
@@ -543,22 +514,14 @@ def _restrict_bores(adapter: Any) -> None:
 
 
 def _suppress_rows_and_hide_references(adapter: Any, pattern_axis: str) -> None:
-    """With each configuration active, suppress the other rows (and re-prove
-    the foreign bore, ``_restrict_bores``) and hide the construction geometry.
+    """Activate each configuration, suppress foreign tooth rows and bores, and
+    hide construction geometry.
 
-    ``_restrict_to_configuration`` specifies the other configurations from the
-    row being authored. Probe 3 (187ab61f2) read T012..T120 back unsuppressed
-    in T006 after that call returned True, the crank-v4-10 ferrule finding
-    (SetSuppression2 specified from another configuration left the cut live).
-    So, like the ferrule and the tip-collar builds, each configuration is
-    activated and suppresses the foreign rows in this configuration only,
-    dependents before parents, and each state is read back.
-
-    Hide/show is per configuration too: blanked with T120 active only, the
-    pattern axis and the two authoring sketches rendered in T006..T114
-    (7e88be269 farm images), and would in any assembly placing those rows.
-    The probes 7 and 8 that seemed to tie a per-configuration blank to
-    unsuppressed rows read IsSuppressed2(3, [name]), which answers None.
+    ``SetSuppression2`` targeting inactive configurations can return True yet
+    leave cuts live (probe 3, 187ab61f2; crank-v4-10 ferrule finding), so each
+    configuration suppresses foreign features while active (dependents first)
+    and verifies state. Visibility is also per configuration (7e88be269), and
+    ``IsSuppressed2(3, [name])`` returns None.
     """
     model = _early_bound(adapter.currentModel, "IModelDoc2")
     part = _early_bound(model, "IPartDoc")
@@ -602,24 +565,17 @@ def build(adapter) -> dict[str, str]:
     )
 
 
-    # Deferred drive jobs for the ORDINARY (non-tooth) circle dims: each
-    # ``define_*``/``SketchDims.record`` queues a ``(dim@feature, expr)`` here,
-    # applied in one batch after the base model + a rebuild exist (every
-    # equation target must resolve against the finished part). The tooth-gap
-    # profile contributes NOTHING here -- it must mesh with the mating gear, so
-    # its flanks are never pinned to a recorded dim.
+    # Deferred equation bindings for non-tooth dimensions, applied once the
+    # base model and rebuild exist. Tooth-gap curves stay literal.
     drive_jobs: list[tuple[str, str]] = []
     require_complete_stock_family()
 
     check("create_part", adapter.create_part())
-    # #290: the row's inch calculation units, before the first global.
+    # #290: set inch calculation units before creating the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
-    # Configuration-scoped equation updates only work for rows created by
-    # IEquationMgr.Add3. A one-configuration model makes the adapter fall back
-    # to Add2, whose rows later appeared to update transiently but reopened as
-    # 120T in every configuration. Seed T120 before the first equation so every
-    # global is born through Add3; the remaining configurations are added after
-    # the base geometry exists.
+    # Seed T120 before creating globals so equations use IEquationMgr.Add3;
+    # single-config models fall back to Add2, which loses per-config updates
+    # on reopen. Remaining configurations are added after the base geometry.
     name, teeth = CONFIGS[-1]
     check(
         f"create_configuration {name}",
@@ -639,21 +595,14 @@ def build(adapter) -> dict[str, str]:
     ):
         set_global(adapter, global_name, f"{value:.17g}", value)
 
-    # ------------------------------------------------------------------
-    # Blank: disc at tip radius Ra -- a circle made coincident with the origin,
-    # with a DRIVING diameter dimension, extruded. NOT a revolve: a dimension-
-    # driven cut through a revolved body freezes at its creation-time
-    # profile size on SW 2026 (any later change of the cut's dimension --
-    # equation, configured value or plain SystemValue -- makes the cut
-    # solve to NOTHING; minimal repro probe_bore11, extrude counterpart
-    # passes in probe_bore12). The bore cut below needs an extruded blank.
-    # ------------------------------------------------------------------
+    # Extruded blank at tip radius Ra (must be an extrude, not a revolve: on
+    # SW 2026 a dimension-driven cut through a revolved body fails to rebuild
+    # when its diameter changes; see probe_bore11 vs probe_bore12).
     ra_default_mm = profile.blank_radius_mm
     blank = SketchDims()
     check("create_sketch blank", adapter.create_sketch("Front"))
-    # The adapter authors direct-to-DB, so no inference relation ties the
-    # centre to the origin; define_circle adds that coincidence explicitly and
-    # records the driving diameter as "BlankDia" = 2*Ra for ``drive_jobs``.
+    # Direct-to-DB skips inference; define_circle constrains centre to origin
+    # and records BlankDia = 2 * "Ra".
     define_circle(
         adapter,
         0.0,
@@ -680,11 +629,8 @@ def build(adapter) -> dict[str, str]:
         adapter.create_extrusion(ExtrusionParameters(depth=FACE_WIDTH)),
     )
     name_last_feature(adapter, "Blank")
-    # The face width is a size the turner sets, so it prints as a NATIVE model
-    # dimension (drawing-simplicity-policy.md `How the repository implements the guidelines`): name the extrude
-    # depth so it can be marked and given its decimal places like the two
-    # circle dims. It stays a literal (no drive job): FACE_WIDTH is one value
-    # across all 20 configurations.
+    # Name FaceWidth so it prints as a native model dimension
+    # (drawing-simplicity-policy.md). Stays literal (shared across all configs).
     name_dimensions(adapter, "Blank", ["FaceWidth"])
 
     mass = adapter.get_mass_properties()
@@ -704,12 +650,8 @@ def build(adapter) -> dict[str, str]:
         )
     _telemetry.success(f"blank volume {blank_volume:.1f} mm^3 (com z {com_z:.2f})")
 
-    # The blank diameter is now the named dim ``BlankDia@BlankProfile`` (its
-    # 2*Ra drive is queued in ``drive_jobs``, applied in the deferred batch
-    # below). Dimension values evaluate in DOCUMENT units; probe which unit
-    # Parameter().Value reports so the per-config read-back asserts compare in
-    # the right unit. The probe reads the AS-BUILT value, unchanged by the
-    # rename (the drive is geometry-neutral).
+    # Probe whether Parameter().Value reports inches or mm so per-config
+    # dimension assertions compare in the matching unit.
     od_dim = f"BlankDia@{blank_sketch}"
     before = read_dimension(adapter, od_dim)
     ra_in = ra_default_mm / MM_PER_IN
@@ -724,20 +666,11 @@ def build(adapter) -> dict[str, str]:
         )
     _telemetry.debug(f"{od_dim} reads {before:g} (unit factor {dim_unit:g})")
 
-    # ------------------------------------------------------------------
-    # Configured round bore (owner decision 2026-11-09, C1 keyed, PR #1992;
-    # the bore of T012..T024, live in every configuration and marked in
-    # T120): one sketch, one cut.  An origin-centred circle with a DRIVING
-    # diameter BoreCutDia linked to "BoreDia", the gap-floor reference's
-    # form.  Reamed and bonded, so it has no clock: no fix anywhere.
-    #
-    # Both bores MUST precede the circular pattern: cut AFTER the pattern,
-    # the same recipe solves to nothing in every configuration whose
-    # BoreDia differs from the creation-time value (live SW 2026 finding,
-    # probe_bore5/6; the minimal disc+pattern+bore+configs model does NOT
-    # reproduce it, so it is specific to this part's downstream-of-pattern
-    # chain -- pre-pattern placement regenerates correctly).
-    # ------------------------------------------------------------------
+    # Configured round bore (owner decision 2026-11-09, C1 keyed, PR #1992):
+    # live in every configuration, reamed/bonded on T012..T024, marked in T120.
+    # Both bores must precede the circular pattern: cut after the pattern on
+    # SW 2026, BoreDia cuts fail to solve in configs whose diameter differs
+    # from the creation-time value (probe_bore5/6).
     bore_default_in = bore_dia_in(DEFAULT_TEETH)
     set_global(adapter, "BoreDia", f"{bore_default_in:g}", bore_default_in)
     bore = SketchDims()
@@ -768,11 +701,8 @@ def build(adapter) -> dict[str, str]:
         or abs(bore_before - bore_default_in * 25.4) < 1e-4
     ):
         raise RuntimeError(f"{bore_dim} reads {bore_before!r}, not the bore diameter")
-    # The keyed bore, cut over the round one, which is its own round part:
-    # T120 and every keyed configuration (and Default) carry both, and their
-    # union is the keyed bore. ``_restrict_bores`` suppresses the keyed bore
-    # on T012..T024; the round bore stays live everywhere
-    # (``foreign_bore_features``).
+    # Keyed bore cut over the round bore; _restrict_bores suppresses it on
+    # T012..T024 while the round bore stays live everywhere.
     keyed_bore = _author_keyed_bore(adapter)
     keyed_sketch = name_last_feature(adapter, KEYED_BORE_SKETCH)
     drive_jobs += keyed_bore.apply(adapter, keyed_sketch)
@@ -797,14 +727,13 @@ def build(adapter) -> dict[str, str]:
         )
     _telemetry.success(f"bored blank volume {bored_volume:.1f} mm^3")
 
-    # Model-owned inspection dimensions derive from the installed cutter profile;
-    # their construction geometry is volume-neutral and does not drive the flanks.
+    # Model-owned inspection dimensions from the installed cutter profile.
     tooth_reference = _author_tooth_thickness_reference(adapter)
     tooth_sketch = name_last_feature(adapter, TOOTH_REFERENCE_SKETCH)
     thickness_dim = f"ToothThickness@{tooth_sketch}"
     drive_jobs += tooth_reference.apply(adapter, tooth_sketch)
 
-    # Functional MIN/MAX root envelope, not a purported origin-centred BRep floor.
+    # Functional MIN/MAX root envelope (separate from the cutter floor arc).
     floor_default_in = floor_dia_in(DEFAULT_TEETH)
     set_global(adapter, "FloorDia", f"{floor_default_in:.12g}", floor_default_in)
     floor_reference = _author_gap_floor_reference(adapter)
@@ -942,13 +871,10 @@ def build(adapter) -> dict[str, str]:
     _suppress_rows_and_hide_references(adapter, pattern_axis)
     check("activate T120 for the save", adapter.set_active_configuration("T120"))
 
-    # Establish the final path once while T120 is active. The per-configuration
-    # sweep can then use IModelDoc2.Save3 directly; the adapter's in-place save
-    # deliberately adds AvoidRebuildOnSave, which live probes proved does not
-    # persist rebuilt inactive-configuration bodies.  The axis and the two
-    # authoring sketches are already hidden in every configuration; this part
-    # saves itself, so it runs save_part_and_images' check here (T120), and
-    # the saved part, reopened, proves every configuration.
+    # Establish the save path while T120 is active so later saves can call
+    # IModelDoc2.Save3 directly (adapter.save_file passes AvoidRebuildOnSave,
+    # which drops rebuilt inactive-config bodies). Reference geometry is
+    # verified hidden here for T120 and across all configs after reopen.
     assert_reference_geometry_hidden(adapter, PART_NAME)
     OUT_SLDPRT.mkdir(parents=True, exist_ok=True)
     part_path = (OUT_SLDPRT / f"{PART_NAME}.SLDPRT").resolve()
@@ -961,9 +887,8 @@ def build(adapter) -> dict[str, str]:
     png_dir.mkdir(parents=True, exist_ok=True)
     artefacts: dict[str, str] = {}
     volumes: dict[str, float] = {}
-    # The bore's model-owned Ra symbol rendered in the T006 image (7e88be269).
-    # As on the harmonic base, images are taken with model annotations hidden
-    # and the part is saved with them shown.
+    # Hide model annotations during PNG capture (7e88be269 showed the bore Ra
+    # symbol in T006 renders), then restore them before saving.
     _display_model_annotations(adapter, False)
     for name, teeth in CONFIGS:
         activation = adapter.set_active_configuration(name)
@@ -972,11 +897,9 @@ def build(adapter) -> dict[str, str]:
             raise RuntimeError(
                 f"{name}: configuration activation did not rebuild cleanly"
             )
-        # Config switches regenerate LAZILY: get_mass_properties can otherwise
-        # sample a half-regenerated solid. Seen once in a from-empty build_all run
-        # (T006 read 182.7 vs 108.3 -- a partially re-patterned state -- while
-        # standalone it reads 108.2 deterministically). Force a full rebuild so the
-        # gap pattern is fully applied for THIS config before any measurement.
+        # Configuration switches regenerate lazily; force a full rebuild before
+        # measuring (otherwise get_mass_properties can read a partially
+        # re-patterned body, e.g. T006 reading 182.7 vs 108.3 mm^3).
         model = _early_bound(adapter.currentModel, "IModelDoc2")
         if not bool(model.ForceRebuild3(False)):
             raise RuntimeError(f"{name}: ForceRebuild3 reported failure")
@@ -1001,9 +924,8 @@ def build(adapter) -> dict[str, str]:
         volumes[name] = volume
         profile = stock_form_profile(teeth)
 
-        # OD check via the equation-driven diameter dimension (selection-free;
-        # the measure tool's point selection proved unreliable on the
-        # patterned gear -- it kept grabbing gap-wall faces).
+        # Check OD via the equation-driven dimension (selection-free; point
+        # picks on the patterned gear often grab gap-wall faces).
         od = read_dimension(adapter, od_dim)
         expected_od = 2.0 * profile.blank_radius_mm / MM_PER_IN * dim_unit
         if abs(od - expected_od) > 1e-4 * expected_od:
@@ -1090,47 +1012,35 @@ def build(adapter) -> dict[str, str]:
     apply_custom_properties(adapter, {"Description": description})
     report_mass_properties(adapter)
 
-    # Mark the manufacturing model dimensions.  Each carries a band
-    # derived above (FloorDia's per-configuration LIMIT was set before the
-    # sweep); their decimal places live on the model and each configuration
-    # sheet only imports and arranges them.
+    # Mark manufacturing dimensions while T120 is active so every owner feature
+    # is unsuppressed (marks on features suppressed in the active config did
+    # not reach drawings; see 7f1dedc).
     clear_dimensions_for_drawing(adapter)
-    # Every marked owner is live in T120, active here: the round bore
-    # everywhere and the keyed bore on T030..T120 (``foreign_bore_features``).
-    # Marks, bands and places written on an owner suppressed in the active,
-    # saved configuration did not reach the drawing (7f1dedc: T006 imported
-    # none of BoreProfile's three, marked with T024 active and suppressed in
-    # T120).
     if active_configuration_name(adapter) != MARKING_CONFIGURATION:
         raise RuntimeError(f"drawing marks need {MARKING_CONFIGURATION} active")
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)
-    # The bands are physical millimetres; UNIT prints them in decimal inch, at
-    # the nominal's places so a band's fourth place is never dropped.
+    # Bands are mm; UNIT displays them in decimal inches at the nominal places.
     places = {
         name: decimals for names in DRAWING_PRECISION.values() for name, decimals in names.items()
     }
-    # The tip diameter prints off its side-view witness (dt_cone_gear_notes);
-    # BlankProfile's driving circle stays unmarked and unbanded.
+    # Tip diameter prints from the side-view witness; BlankProfile stays unmarked.
     set_dimension_bilateral_tolerance(
         adapter, BLANK_DIA_REFERENCE_SKETCH, "BlankDia", *deviations(BLANK_DIA_BAND),
         places=places["BlankDia"], display_unit=UNIT,
     )
-    # A diametric linear size prints bare (".694" read as a height,
-    # draw_dt_alignment_pinion r6); the model carries SolidWorks' own Ø token.
+    # Linear diameter witnesses print bare unless prefixed with <MOD-DIAM>
+    # (draw_dt_alignment_pinion r6).
     set_dimension_prefix(adapter, BLANK_DIA_REFERENCE_SKETCH, "BlankDia", "<MOD-DIAM>")
     set_dimension_bilateral_tolerance(
         adapter, "Blank", "FaceWidth", *deviations(FACE_WIDTH_BAND),
         places=places["FaceWidth"], display_unit=UNIT,
     )
-    # The bores print their reamer's size with no band (drawing-guidelines
-    # rule 4; fit audit 2026-11-23): MHA-DT-04's lands and MHA-DT-37's spigot
-    # are turned to them, and note 1 names that mate.  Their places are
-    # DRAWING_PRECISION's (apply_drawing_precision below).  The keyway width
-    # carries no band either: the 1/16 A broach cuts it and the bought key is
-    # the gauge (rule 4, form 3; machinist review r1, farm run
-    # 20261124T110807008Z); cone_land_key.KEYWAY_WIDTH_BAND stays the
-    # broach's analysis band.
+    # Bores print reamer size with no band (drawing-guidelines rule 4; fit audit
+    # 2026-11-23; MHA-DT-04 lands and MHA-DT-37 spigot are turned to fit, note 1).
+    # Keyway width also carries no band: cut with a 1/16 A broach and gauged by
+    # the bought key (rule 4, form 3; machinist review r1, 20261124T110807008Z;
+    # cone_land_key.KEYWAY_WIDTH_BAND remains the broach analysis band).
     _set_keyway_t_limits(adapter, places["KeywayT"])
     set_dimension_bilateral_tolerance(
         adapter,
@@ -1206,18 +1116,11 @@ def build(adapter) -> dict[str, str]:
     )
     artefacts["isometric"] = str(image)
     part_path = artefacts["part"]
-    # Each T-configuration's derived "<T> Simplified" (teeth suppressed) is
-    # what the drive-train drawing's small line views print; it inherits the
-    # grouped BOM identity and the per-configuration properties set above.
-    # Only the T-configurations are derived: Default is never placed, and on
-    # farm build 2 of #1102 it read the teeth suppressed beside its derived
-    # child while every T parent kept them (the features were authored with
-    # T120 active, Default a bystander). It is derived on the saved part
-    # reopened from disk (on this authoring document the derivation raised a
-    # modal dialog, c85a21ec4), which is then finalized in place: every
-    # configuration activated and force-rebuilt (the no-switch rebuild-all
-    # verbs left the T00x tooth gaps faulted, cg-fx1), marked for
-    # rebuild-save, and saved in one Save3.
+    # Derive "<T> Simplified" (teeth suppressed) for each placed T-config on
+    # the reopened saved part: authoring-doc derivation raised a modal dialog
+    # (c85a21ec4), and Default is excluded (#1102). Finalize activates and
+    # force-rebuilds each config before Save3 (no-switch rebuild-all left T00x
+    # tooth gaps faulted, cg-fx1).
     placed = [name for name, _teeth in CONFIGS]
     derive_simplified_on_saved_part(
         adapter, PART_NAME, SIMPLIFIED_FEATURES_BY_CONFIGURATION, part_path, placed

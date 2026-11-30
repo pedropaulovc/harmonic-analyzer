@@ -1,54 +1,37 @@
 r"""Reproduction script: knife bearing support (book ch. 18, pp. 42-43).
 
-The hardened-steel bearing block that suspends the summing lever's knife edge from the
-top-frame casting's integral crossbar (clamped to its underside by the MHA-SM-VN-52
-#10-24 plain hex bolt, through a washer on the crossbar's faced top, threaded into
-a bottoming tap in the block top, and located by the one MHA-SM-VN-53 dowel
-pressed into the crossbar, which slips into the block's top-seat round hole,
-datum B; owner ruling 2026-10-24, T+H3).  Owner ruling 2026-11-08 (Pedro),
-#2144 item 11.3 (scheme S1): one dowel and the screw hang the block; its yaw
-about the dowel is set at MHA-SM-00 by a gauge bar through both
-mounts' bores, so the former -X slot (datum C) is gone.
-The lever rocks as a FIRST-CLASS LEVER on the **top vertex line
-of its hexagonal pivot trunnions** (build_sm_summing_lever ``_hex_collar``); each
-trunnion overhangs the lever body into one of these supports.
+Hardened-steel bearing block that suspends the summing lever's knife edge from
+the top-frame casting's integral crossbar. Clamped to the crossbar underside by
+an MHA-SM-VN-52 #10-24 plain hex bolt (through a washer on the crossbar's faced
+top into a bottoming tap in the block top) and located by one MHA-SM-VN-53 dowel
+pressed into the crossbar and slipping into the block's round hole, datum B
+(owner ruling 2026-10-24, T+H3). Per owner ruling 2026-11-08 (Pedro), #2144
+item 11.3 (scheme S1), one dowel and the bolt hang the block and its yaw about
+the dowel is set at MHA-SM-00 with a gauge bar through both mounts' bores.
 
-DESIGN (user direction, 2026-06-17, refs: ch30-p003, bore.png, ch18 p.43 photo):
-a **circular bore around the hex trunnion**, so that *only the top knife edge
-of the trunnion* nears the bore -- the upper inner wall of the bore comes down
-to the hex's top vertex line while every other facet clears. This is the true
-knife-edge suspension: line contact at the ridge, free to rock, replacing the
-M6.4 "diamond knife-bar in the lever tube bore" (which clashed with the lever's
-solid pivot cylinder once the bore was removed). 2026-09-02 user re-read of
-ch18 p.42: the block is an UNPAINTED HEAT-TREATED STEEL block (not brass) with
-a CLOSE bore around the trunnion -- the book's Ø.472 (#290: Ø12 on the inch
-grid) over the 8.080 x 10.268 hex. Owner ruling 2026-11-23, tool audit Q13:
-"dia .4985 +.0015/0 (owner chose against the agent's recommendation to keep
-.4720); no 12 mm reamer": the bore is Ø.4985, 5.6 % larger than the book's,
-so the upper shoulders clear by ~0.99 and the lower ones by ~1.97 (~0.86 and
-~1.5 in the book's Ø.472).
+Design (user direction 2026-06-17; refs: ch30-p003, bore.png, ch18 pp. 42-43;
+2026-09-02 user re-read): unpainted heat-treated steel block with a circular
+bore around the lever's 8.080 x 10.268 hexagonal pivot trunnion so only the top
+vertex ridge contacts the upper bore wall while all other facets clear. Per
+owner ruling 2026-11-23 (tool audit Q13, no 12 mm reamer), the bore is
+Ø.4985 +.0015/0 (rather than the book's Ø.472, #290), giving ~0.99 upper and
+~1.97 lower shoulder clearance. Built once and placed twice (front/back at
+|z| ~ 87).
 
-There are TWO supports, one per trunnion (placed front/back in the assembly at
-|z| ~ 87). This single part is built once and placed twice.
+Layout (part-local): origin at the knife-edge contact line (machine
+(15, 984.827, +-87)), local Z along bore/trunnion axis, +Y up, +X across. Bore
+centre sits R_BORE - TOP_CLEAR below the origin. Block top seats flush against
+the top-frame underside (top_frame_plane, 39.358): #10-24 bottoming tap
+(.375 +/-.005 full thread, .438 drill) on bore centreline leaves >= .080 web
+over the bore crown at worst case (Ø3.924 charged pilot); blind #30 dowel slip
+hole (datum B) sits .300 +X of the tap axis in the 1.00-wide block.
 
-Layout (part-local): origin = the **knife-edge contact line** = the hex top
-vertex ridge (placed at machine (15, 984.827, +-87)); local Z = the bore/trunnion
-axis, +Y up, +X across. The bore centre sits ``R_BORE`` below the origin so the
-bore's upper inner wall lands on the ridge (with a TOP_CLEAR sliver margin). The
-block rises from below the bore up to the top-frame casting's faced underside
-(top_frame_plane, 39.358), its top seat clamped flush to it: the #10-24 bolt
-threads into a .375 +/-.005 full-thread bottoming tap (drill .438) on the bore's
-vertical centreline, whose charged pilot (Ø3.924, past the accepted Ø3.7973-3.8989)
-at its sharpest accepted point leaves the .080 rule-17 target of metal over
-the bore crown at worst case; the dowel's blind #30 drilled round slip hole
-(datum B) sits .300 +X of the tap axis, in a block 1.00 across.
+The named "knife axis" is the contact ridge line at the part origin; the
+assembly mates ``Axis3@sm-summing-lever`` coincident to it so the lever rocks
+about the knife edge.
 
-The named "knife axis" is the contact ridge line itself (part origin); the
-assembly mates the lever's knife ridge (``Axis3@sm-summing-lever``) coincident to
-it, so the lever rocks about the true knife edge (not the cylinder centre).
-
-Dimensions: cad/DIMENSIONS.md ch. 18. Bore/clearance: low confidence (tune vs
-ch30 parity); the only hard constraint is "only the top edge contacts".
+Dimensions: cad/DIMENSIONS.md ch. 18 (bore/clearance low confidence; tune vs
+ch30 parity).
 
 Run (SolidWorks already open)::
 
@@ -129,41 +112,33 @@ from top_frame_plane import KNIFE_Y, TOP_FRAME_UNDERSIDE_Y
 import _telemetry
 
 PART_NAME = "sm-knife-mount"
-# ch18 p.42 (2026-09-02 user re-read): an unpainted HEAT-TREATED steel block,
-# not the brass of the earlier registry/DFM pass.
+# Unpainted heat-treated steel block (ch18 p.42, 2026-09-02 user re-read).
 MATERIAL = "Plain Carbon Steel"
-HARDENED_STEEL = (0.30, 0.30, 0.31)  # dark heat-treated grey, left unpainted
+HARDENED_STEEL = (0.30, 0.30, 0.31)  # dark heat-treated grey, unpainted
 
-# --- knife-edge geometry (kept in sync with the lever's hex trunnion) -------
-RIDGE_Y = HEX_H / 2.0  # hex top vertex above the pivot/cylinder centreline (5.134)
+# --- knife-edge geometry (synced with the lever's hex trunnion) ------------
+RIDGE_Y = HEX_H / 2.0  # hex top vertex above pivot/cylinder centreline (5.134)
 
-# --- bore: close around the hex trunnion, top-edge contact only ------------
-R_BORE = sm_knife_mount_spec.R_BORE  # Ø.4985 bore (owner ruling 2026-11-23,
-# tool audit Q13; the 2026-09-02 ch18 p.42 re-read's close bore was Ø.472);
-# the hex is 8.080 wide x 10.268 tall -> ~0.99 clear at the upper shoulders,
-# ~1.97 at the lower ones, everywhere but the top vertex line
-# Hex top vertex hangs this far below the bore upper inner wall: 0.26735 puts
-# the bore centre's BASIC height under the top seat on the inch grid,
-# 14.866 - 0.26735 + 6.33095 = 20.9296 (.824).
+# --- bore: top-edge contact only around the 8.080 x 10.268 hex trunnion ----
+# Ø.4985 bore (owner ruling 2026-11-23, tool audit Q13; ~0.99 upper and ~1.97
+# lower shoulder clearance).
+R_BORE = sm_knife_mount_spec.R_BORE
+# Top vertex clearance below the bore crown; sets bore centre BASIC height
+# under top seat on the inch grid (14.866 - 0.26735 + 6.33095 = 20.9296, .824).
 TOP_CLEAR = 0.26735
-# Bore centre BELOW the origin so only the upper wall reaches the ridge:
-BORE_CY = TOP_CLEAR - R_BORE  # -6.0636 (bore top inner wall at local y +TOP_CLEAR)
+# Bore centre below origin so only the upper wall approaches the ridge.
+BORE_CY = TOP_CLEAR - R_BORE  # -6.0636 (bore crown at local y +TOP_CLEAR)
 
-# --- block (bearing body, held to the crossbar) ----------------------------
-# SUPPORT_Z_THICK (.55) and BLK_HALF_X (1.00 across) are the spec's: the
-# former dowel pattern's webs sized them, and they stand unchanged (owner
-# ruling 2026-11-08 (Pedro), #2144 item 11.3).
-# The block keeps its 1.17 height under the Ø.4985 bore (owner ruling
-# 2026-11-23, tool audit Q13): 2.45745 of material below it, nominal.
-WALL = 2.45745  # material below the bore: the block 1.17 tall
+# --- block body (clamped to the crossbar) ----------------------------------
+# SUPPORT_Z_THICK (.55) and BLK_HALF_X (1.00 across) come from the spec
+# (owner ruling 2026-11-08 (Pedro), #2144 item 11.3).
+# Keeps 1.17 block height under Ø.4985 bore (owner ruling 2026-11-23, Q13).
+WALL = 2.45745  # nominal material below the bore
 BLK_BOT = BORE_CY - R_BORE - WALL  # -14.852
 
-# Mount: the block top seat is clamped to the top-frame casting underside (the
-# integral crossbar's flush lower face, faced Ra 3.2 with the whole underside
-# plane between the bosses, user ruling 2026-10-12) by the #10-24 knife-hanger
-# bolt threaded into the block top (build_sm_summing_assembly).  The plane is
-# the finished plane: the facing cut comes out of casting allowance.
-# KNIFE_Y: machine y of the pivot centreline (spring_mount_geom KNIFE).
+# Top seat clamps flush to the faced top-frame casting underside (Ra 3.2,
+# user ruling 2026-10-12) via the #10-24 hanger bolt (build_sm_summing_assembly).
+# KNIFE_Y is machine Y of the pivot centreline (spring_mount_geom.KNIFE).
 CASTING_UNDERSIDE_Y = TOP_FRAME_UNDERSIDE_Y  # faced underside (integral crossbar)
 MOUNT_GAP = 0.0  # seat clamped to the faced underside by the #10-24 bolt
 CONTACT_Y = KNIFE_Y + RIDGE_Y  # machine y of the knife-edge contact line (984.8272)
@@ -207,10 +182,9 @@ V_PIN_POINT = drill_point_volume(_R_PIN)
 def cut_pin_hole_point(adapter) -> None:
     """Cut the slip hole's 118° drill point under its full diameter.
 
-    Owner decision 2026-11-19 (#3124, item 4): nothing seats on the floor,
-    so the hole ends in a drill point, not FLAT BOTTOM.  The point's
-    half-section on the Front plane, which holds B's axis (z = 0; sketch
-    u, v = model X, Y), revolved about that axis (``_drill_point_cut``).
+    Owner decision 2026-11-19 (#3124, item 4): ends in a drill point rather than
+    a flat bottom since nothing seats on the floor. Half-section sketched on the
+    Front plane (z = 0, sketch u/v = model X/Y) and revolved about B's axis.
     """
     label = "dowel slip-hole drill point"
     check(f"create_sketch {label}", adapter.create_sketch("Front"))
@@ -299,15 +273,12 @@ def hole_row_reference(adapter) -> list[tuple[str, str]]:
 def _open_top_seat_sketch(
     adapter, stations_x: tuple[float, ...], on_seat: int
 ) -> tuple[list[tuple[float, float]], bool]:
-    """Open a sketch ON the top seat; map points on the dowel line into it.
+    """Open a sketch on the top seat and map dowel-line points into sketch (u, v).
 
-    The MHA-PD-18 latch-pin precedent (``build_pd_transgear_arm``
-    ``_open_end_face_sketch``): a face sketch anchors the blind depth on the
-    real seat edge.  The face's sketch axes are SolidWorks' choice, so the
-    points map through ``ModelToSketchTransform``.  The first ``on_seat``
-    stations lie on the seat and pick it; the rest may stand past its edge.
-    Returns each station's sketch ``(u, v)`` in order and whether the sketch
-    normal points OUT of the seat (+Y).
+    Uses a face sketch (same pattern as build_pd_transgear_arm._open_end_face_sketch)
+    so blind depth anchors on the seat face. Maps points via ModelToSketchTransform
+    because SolidWorks chooses the face sketch axes. First ``on_seat`` stations pick
+    the face; returns mapped (u, v) points and whether sketch normal points +Y (out).
     """
     import pythoncom
     from win32com.client import VARIANT
@@ -367,12 +338,8 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations): the bore radius + its top clearance,
-    # the block half-width / wall / axial thickness, and the local block top. The
-    # derived globals (BoreCy / BlkBot) are equations of the primitives so the
-    # bore centre and block bottom track when a primitive changes. The mm suffix
-    # is load-bearing -- this is an INCH document and the equation manager reads
-    # BARE numbers in document units (an unsuffixed 12.7 = 12.7 in, 25.4x too big).
+    # Editable globals (``mm`` suffix required: inch document parses bare numbers
+    # in inches). BoreCy and BlkBot are derived equations of the primitives.
     set_global(adapter, "RBore", f"{R_BORE}mm")
     set_global(adapter, "TopClear", f"{TOP_CLEAR}mm")
     set_global(adapter, "SupportZThick", f"{SUPPORT_Z_THICK}mm")
@@ -385,20 +352,13 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "BoreCy", '"TopClear" - "RBore"')
     set_global(adapter, "BlkBot", '"BoreCy" - "RBore" - "Wall"')
 
-    # Each sketch records its dim names + drive equations as the define_* helper
-    # emits them; the equations are collected here and applied in one deferred
-    # batch at the end (every target must resolve against the finished model).
+    # Collected drive equations, applied in one batch after full model rebuild.
     drive_jobs: list[tuple[str, str]] = []
 
-    # 1. Bearing block: Front-plane rectangle, mid-plane extrude along Z (the
-    #    bore/trunnion axis), straddling the trunnion mid. Asymmetric in Y (not
-    #    origin-centred), so a generic rectilinear chain, not define_centered_*.
-    #    Emission order (anchor vertex 0 at (BlkHalfX, BlkBot)): the width dim
-    #    (seg 0, the bottom edge), the height dim (seg 1, the -X face), then
-    #    the anchor dims (x, then z).  The height dim is on the -X face, the
-    #    side the drawing prints it: on the +X face its extension lines ran
-    #    across the front view to the left, under the bore's position-frame
-    #    leader (layout audit leader-crosses-line, MHA-SM-02).
+    # 1. Bearing block: asymmetric Front-plane rectangle, mid-plane extrude along Z.
+    # Anchor at (BlkHalfX, BlkBot) puts BlockHeight on the -X face where the
+    # drawing prints it, keeping extension lines clear of the bore position-frame
+    # leader (layout audit leader-crosses-line, MHA-SM-02).
     block_dims = SketchDims()
     check("create_sketch block", adapter.create_sketch("Front"))
     block_rect = [
@@ -486,14 +446,9 @@ def build(adapter) -> dict[str, str]:
                 f"hex shoulder {d:.3f} mm too close to Ø{2 * R_BORE} bore"
             )
 
-    # Hanger-bolt tap: ONE native Hole Wizard #10-24 bottoming tapped hole in
-    # the block top (drill STUD_TAP_DRILL_DEPTH, full thread to the spec's
-    # ThreadDepth override), on the trunnion-axis centreline (both placement
-    # coords are zero -> origin-axis relations, no placement dims). The
-    # analytic expectation subtracts the nominal drill cylinder to its depth
-    # plus its 118 deg point; even the charged pilot envelope at its sharpest
-    # accepted point stops _TAP_WEB_WORST (2.100) above the bore crown, so
-    # none of it overlaps the bore void.
+    # Hanger-bolt tap: native Hole Wizard #10-24 bottoming tap on top centreline
+    # (origin-axis relations, no placement dims). Charged pilot stops _TAP_WEB_WORST
+    # (2.100) above the bore crown.
     wizard_holes(
         adapter,
         STUD_TAP_SPEC,
@@ -501,10 +456,8 @@ def build(adapter) -> dict[str, str]:
         (0.0, 1.0, 0.0),
         f"knife-hanger bolt tapped hole ({STUD_THREAD})",
         name="StudTap",
-        # no expect_dia_mm: a BLIND hole's definition reads 0.0 for both
-        # diameter knobs on this seat (the tripwire is through-hole only);
-        # the pinned dia is what HoleWizard5 was handed, and the volume
-        # gate below proves the cut.
+        # Omit expect_dia_mm: blind hole definitions read 0.0 for diameter on
+        # this seat (through-hole check only); volume check below verifies cut.
     )
     expected -= blind_hole_volume_mm3(STUD_TAP_DIA, STUD_TAP_DRILL_DEPTH)
     vol = _volume(adapter)
@@ -512,13 +465,10 @@ def build(adapter) -> dict[str, str]:
     if abs(vol - expected) > 0.01 * expected:
         raise RuntimeError(f"stud tap volume {vol:.1f} != {expected:.1f}")
 
-    # The MHA-SM-VN-53 slip seat (owner ruling 2026-10-24, T+H3: the dowel
-    # presses into the crossbar and slips into this block): blind along -Y
-    # from the top seat, a round hole PIN_HOLE_X +X of the tap axis (datum B),
-    # its full diameter a plain cut-extrude, then a 118° drill point under it
-    # (owner decision 2026-11-19, #3124 item 4).  Owner ruling 2026-11-08 (Pedro),
-    # #2144 item 11.3: the -X slot (datum C) is deleted.  A second seat point
-    # PIN_HOLE_X -X of the tap axis only orients the face sketch's axes.
+    # MHA-SM-VN-53 slip seat (owner rulings 2026-10-24 T+H3, 2026-11-08 #2144
+    # item 11.3, 2026-11-19 #3124 item 4): blind round hole at +PIN_HOLE_X
+    # (datum B) cut-extruded to full-diameter depth, then 118° drill point.
+    # Second point at -PIN_HOLE_X only orients the face sketch axes.
     before, com_before = _mass(adapter)
     pin = SketchDims()
     (b_uv, ref_uv), normal_out = _open_top_seat_sketch(
@@ -589,9 +539,7 @@ def build(adapter) -> dict[str, str]:
     # assembly mates Axis3@sm-summing-lever (the hex ridge) coincident to it.
     name_bore_axis(adapter, "Top Plane", 0.0, "Right Plane", 0.0, "knife axis")
 
-    # Apply the deferred drive equations after the whole model + a rebuild
-    # exists, then re-check: each equation evaluates to the value just built, so
-    # the geometry must not move -- the re-check below is the proof.
+    # Apply deferred drive equations after full rebuild, then verify volume stays unchanged.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)
@@ -603,8 +551,7 @@ def build(adapter) -> dict[str, str]:
     blank_reference_sketches(adapter, (HOLE_ROW_SKETCH,))
 
     apply_material(adapter, MATERIAL)
-    # ch18 p.42: heat-treated and left unpainted -- a dark grey, not the
-    # database steel's bright render nor the frame's green.
+    # Heat-treated dark grey, unpainted (ch18 p.42).
     apply_color(adapter, HARDENED_STEEL)
     report_mass_properties(adapter)
 

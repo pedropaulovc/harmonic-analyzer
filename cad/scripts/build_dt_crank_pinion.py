@@ -1,23 +1,17 @@
-r"""Reproduction script: crank pinion (book ch. 11/12, pp. 16, 19, 20).
+r"""Build the 16T crank pinion (book ch. 11/12, pp. 16, 19, 20).
 
-The pinion on the crankshaft that meshes the dark steel crank-drive gear
-at the cone set's large end (`build_dt_crank_drive_gear.py`), implementing
-the book-stated 4:1 crank-to-cone reduction (p. 16). The straight 16T uses
-the pair's normal 24DP PA20 system with the finite stock #7/14T master,
-including its actual translated root floor; the 64T carries the inclined teeth.
-A plain hub boss at the tooth root (ch12 p.19 page002_img02 / img06)
-carries the 1/8 in retention pin that keys the pinion to the crankshaft
-through a match-drilled radial cross-hole (dt_crank_pinion_spec).
+Meshes the 64T crank-drive gear (`build_dt_crank_drive_gear.py`) for the 4:1
+crank-to-cone reduction (p. 16), using normal 24DP PA20 teeth from the finite
+stock #7/14T master. A plain hub boss (ch12 p.19 page002_img02 / img06) takes a
+match-drilled 1/8 in radial retention pin (`dt_crank_pinion_spec`).
 
-Dimensions: cad/config/dimensions.yaml ch12 crank-drive gear row +
-Appendix C #9. The 11.6 tooth length runs past the drive gear's 6.6472
-face; the south face stays against its restored MHA-DT-05 boss-side datum.
-The teeth run at full OD for the shoulder length and are turned down north of
-it, so the grown end passes under the inclined T120 (dt_crank_pinion_spec).
+Dimensions: `cad/config/dimensions.yaml` ch12 crank-drive gear row and
+Appendix C #9. Teeth span 11.6 mm (past the 64T's 6.6472 mm face) with the
+south face against MHA-DT-05; north of ``SHOULDER_LENGTH`` the tips are turned
+down to ``TURNED_DIA`` to clear the inclined T120.
 
-Layout: gear axis = Z through the origin, teeth z = 0..FACE_WIDTH (turned to
-TURNED_DIA from SHOULDER_LENGTH), boss z = FACE_WIDTH..OVERALL_LENGTH, pin at
-FACE_WIDTH + BOSS_LENGTH / 2 (W15).
+Layout: gear axis = Z, teeth z = 0..FACE_WIDTH, boss z = FACE_WIDTH..OVERALL_LENGTH,
+pin at FACE_WIDTH + BOSS_LENGTH / 2 (W15).
 
 Run (SolidWorks already open)::
 
@@ -94,21 +88,13 @@ from dt_crank_pinion_spec import (
 PART_NAME = "dt-crank-pinion"
 MATERIAL = "Plain Carbon Steel"  # steel like its mate (p.19/20)
 
-# FACE_WIDTH (the whole tooth length), SHOULDER_LENGTH, TURNED_DIA and
-# BOSS_LENGTH are in dt_crank_pinion_spec. build_dt_drive_train_assembly checks the
-# installed south face, the T120 clearances and the 64T row overlap.
-# The bore at its .3135 reamed size (D19: the owned adjustable reamer set), the
-# lower end of the spec's
-# analysis band over the crankshaft's Ø.3125 seat; it prints that size with
-# no band (fit audit 2026-11-23, MHA-DT-10.bore).
+# Modeled at the .3135 reamed bore size (D19 adjustable reamer set) over
+# crankshaft seat Ø.3125; prints with no band (fit audit 2026-11-23, MHA-DT-10.bore).
 BORE_DIAMETER = BORE_DIA + min(BORE_DIA_BAND)
 
-# The hub boss as the runtime gate reads it (#906 diag v3, d6ca08eb7): a boss
-# revolve coincident with the gap floors' root arcs vanished on a
-# regeneration with the rebuild reporting success and What's Wrong empty, so
-# the gate reads the solid itself. The station sits in the outboard stub,
-# clear of every stock-form tooth and floor; only the boss can reach it.
-# The 1 um tolerance is a native-presence check, not a machining grade.
+# Direct B-rep presence gate for the hub boss (#906 diag v3, d6ca08eb7): a boss
+# revolve coincident with gap-floor root arcs vanished without error on rebuild,
+# so verify the outboard cylinder directly (1 um geometry-presence check).
 BOSS_GATE_TOL_MM = 1e-3
 BOSS_GATE_FACE = CylinderFace(
     BOSS_DIA,
@@ -185,12 +171,8 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations): every length carries the load-bearing
-    # mm suffix (INCH document; the equation manager reads bare numbers in
-    # document units, so an unsuffixed length blows the part up 25.4x).
-    # FaceWidth drives the gear blank's extrude depth, OutsideDia its tip
-    # circle: both are printed dimensions, so both are knobs. The physical
-    # tooth count and actual finite cutter form are owned by STOCK_PROFILE.
+    # Editable globals (mm suffixes required in this inch document). Tooth count
+    # and finite cutter form come from STOCK_PROFILE.
     set_global(adapter, "FaceWidth", f"{FACE_WIDTH}mm")
     set_global(adapter, "OutsideDia", f"{OUTSIDE_DIA}mm")
     set_global(adapter, "BoreDia", f"{BORE_DIAMETER}mm")
@@ -207,15 +189,9 @@ def build(adapter) -> dict[str, str]:
     disc = build_stock_form_gear(adapter, STOCK_PROFILE, FACE_WIDTH)
     volume = disc.volume
 
-    # The shared stock-form helper leaves the blank under adapter default names.
-    # Name the blank extrude and its absorbed
-    # profile sketch here: the two sizes the turner sets before a cutter
-    # touches the part -- face width and outside diameter -- print as NATIVE
-    # model dimensions (drawing-simplicity-policy.md `How the repository implements the guidelines`), which means they
-    # must be named, driven, toleranced and marked like any other. Driving both
-    # is also the guard on these default names: a rename that resolved the
-    # wrong feature would move the blank and the equation-neutral volume gate
-    # below would fail loud instead of printing a dimension of something else.
+    # Rename the blank features left under adapter defaults so FaceWidth and
+    # OutsideDia print as native model dimensions (drawing-simplicity-policy.md).
+    # Driving both also guards the rename via the equation-neutral volume gate.
     _feature_by_name(adapter, "Boss-Extrude1").Name = "GearBlank"
     _telemetry.success("feature 'Boss-Extrude1' -> 'GearBlank'")
     drive_jobs += [
@@ -230,22 +206,12 @@ def build(adapter) -> dict[str, str]:
         )
     ]
 
-    # Hub boss (ch12 p.19): the root-circle cylinder BOSS_LENGTH past the
-    # teeth. Its outboard end is dimensioned from the SAME faced end as the
-    # teeth, so the overall length stays one conspicuous native dimension from
-    # one faced end (drawing-guidelines.md rule 11 (turned parts read like the lathe)). The half-profile starts AT the tooth face,
-    # not at the faced end: a profile run through the toothed length sits
-    # exactly on every relieved gap floor's root arc, and SolidWorks drops
-    # that revolve without a feature error on the next regeneration after the
-    # first (#906 diag v3, d6ca08eb7: the stub vanished on a plain
-    # ForceRebuild3, and PinHole lost its face). Starting at the tooth face
-    # adds the same stub, which the volume gate proves. It is a REVOLVE of a
-    # half-profile on the Right plane (local x -> model -Z, local y -> model Y)
-    # rather than an extruded circle: a turned part prints its diameter beside
-    # its length on the side view (drawing-guidelines.md rule 11 (turned parts read like the lathe)), and only a dimension whose sketch
-    # plane is parallel to that view imports there natively -- the boss
-    # diameter as a doubled centerline-to-outline dim, the overall length
-    # along the outline.
+    # Hub boss (ch12 p.19): revolved half-profile on Right (local x -> model -Z)
+    # so boss diameter and overall length import natively into the side view
+    # (drawing-guidelines.md rule 11). Profile starts at the tooth face: running
+    # it through the toothed length made it coincide with gap-floor root arcs,
+    # causing SolidWorks to drop the boss without error on ForceRebuild3 (#906
+    # diag v3, d6ca08eb7).
     boss = SketchDims()
     check("create_sketch boss", adapter.create_sketch("Right"))
     set_sketch_direct_db(adapter, True)
@@ -253,11 +219,8 @@ def build(adapter) -> dict[str, str]:
         "boss axis centerline",
         adapter.add_centerline(-FACE_WIDTH, 0.0, -OVERALL_LENGTH, 0.0),
     )
-    # The internal shoulder at the tooth face is a tangent arc IN the profile
-    # (dt_crank_pinion_spec.SHOULDER_RADIUS), not a fillet feature: the gap
-    # floors touch the boss circle along that edge, the same coincidence the
-    # #906 note above keeps the profile's start away from. The arc runs CCW
-    # from the boss outline up to the band face; local x -> model -Z.
+    # Include the shoulder radius as a tangent arc in the revolve profile
+    # instead of a fillet feature (avoids the #906 root-arc coincidence).
     rho = SHOULDER_RADIUS
     (boss_face,) = add_line_chain(
         adapter, [(-FACE_WIDTH, 0.0), (-FACE_WIDTH, BOSS_DIA / 2.0 + rho)], close=False
@@ -281,13 +244,8 @@ def build(adapter) -> dict[str, str]:
         close=False,
     )
     boss_lines = [boss_face, *boss_rest]
-    # Construction-only side-view witnesses for the other two turned
-    # diameters.  The gear helper's blank circle and the bore circle must stay
-    # on Front to create their features, but drawing-simplicity-policy.md `How the repository implements the guidelines` permits a construction
-    # reference sketch whose own driving dimension carries the printed value.
-    # Keeping the witnesses in this Right-plane profile lets every turned
-    # diameter import natively beside its axial extent without changing the
-    # solid or showing hidden bore lines.
+    # Construction witnesses on Right so OutsideDia and BoreDia import beside
+    # their axial extents in the side view (drawing-simplicity-policy.md).
     outside_ref = check(
         "outside-diameter reference line",
         adapter.add_line(0.0, OUTSIDE_DIA / 2.0, -FACE_WIDTH, OUTSIDE_DIA / 2.0),
@@ -296,15 +254,10 @@ def build(adapter) -> dict[str, str]:
         "bore-diameter reference line",
         adapter.add_line(0.0, BORE_DIAMETER / 2.0, -OVERALL_LENGTH, BORE_DIAMETER / 2.0),
     )
-    # Construction witnesses along the LOWER half-profile carry the printed
-    # lengths: the faced end at the tip line, the shoulder, the tooth face,
-    # the step down to the boss, the pin station and the boss end.  Their
-    # extension lines then start at the corners they measure on the section's
-    # lower outline and run down to the stack below the view, instead of
-    # crossing the hatch and the bore from the upper outline (machinist
-    # review r1 of #1652).  The pin station is measured from the boss's north
-    # face, the wall the match-drilled hole must keep, and a construction
-    # circle on the hole's axis carries its reference diameter.
+    # Lower-outline construction witnesses carry the axial lengths so extension
+    # lines run down from the lower corners instead of crossing hatch/bore
+    # (machinist review r1 of #1652). Pin station measures from the north boss
+    # face; pin_ref carries its reference diameter.
     lower_pts = [
         (0.0, -OUTSIDE_DIA / 2.0),
         (-SHOULDER_LENGTH, -OUTSIDE_DIA / 2.0),
@@ -437,9 +390,8 @@ def build(adapter) -> dict[str, str]:
         "BossDia",
     )
     boss.record("BossDia", '"BossDia"')
-    # The outside-diameter witness stops at the tooth face, so its axial
-    # attachment says which cylinder the diameter belongs to.  Its span is
-    # definition-only and therefore deliberately stays auto-named/unmarked.
+    # Span stops at the tooth face to clarify which cylinder OutsideDia belongs
+    # to; stays unnamed and unmarked (definition-only).
     dimension_between(
         adapter,
         f"{outside_ref}.start",
@@ -494,15 +446,10 @@ def build(adapter) -> dict[str, str]:
     )
     volume = volume_check(adapter, "hub boss", volume + v_boss, 0.01 * v_boss)
 
-    # Turned band (user ruling c'' variant B, 2026-09-30): north of the
-    # full-OD shoulder the teeth are turned down to TURNED_DIA so the grown
-    # end passes under the inclined T120 rim. A revolve cut of a rectangle on
-    # the Right plane (local x -> model -Z), like the boss: the shoulder
-    # length prints from the same faced end as the face and overall length,
-    # the turned diameter beside it on the side view (drawing-guidelines.md rule 11 (turned parts read like the lathe)). The rectangle
-    # runs on to the part's far end and out past the tip -- above the boss,
-    # so it cuts tooth material alone -- and both of those extents are driven
-    # definition-only dimensions that follow the knobs.
+    # Turned band (user ruling c'' variant B, 2026-09-30): revolve-cut teeth
+    # north of SHOULDER_LENGTH down to TURNED_DIA to clear inclined T120.
+    # Sketched on Right (local x -> model -Z) so TurnedDia imports beside the
+    # side view (drawing-guidelines.md rule 11); outer extents stay above the boss.
     band = SketchDims()
     check("create_sketch turned band", adapter.create_sketch("Right"))
     set_sketch_direct_db(adapter, True)
@@ -588,9 +535,7 @@ def build(adapter) -> dict[str, str]:
     v_band = turned_band_volume_mm3()
     volume = volume_check(adapter, "turned band", volume - v_band, 0.01 * v_band)
 
-    # On-axis bore (centre 0,0) through teeth and boss: define_circle emits
-    # only the diameter dim, so only the "Dia" slot is recorded -- the X/Z
-    # names are ignored.
+    # On-axis through bore (define_circle emits only the diameter dimension).
     bore = SketchDims()
     check("create_sketch bore", adapter.create_sketch("Front"))
     define_circle(
@@ -661,23 +606,15 @@ def build(adapter) -> dict[str, str]:
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)
     force_rebuild(adapter)
-    # A second regeneration is where the old boss profile vanished; take one
-    # and prove the solid kept its boss (the rebuild's own verdict did not).
+    # Second rebuild tests the #906 silent boss-disappearance mode.
     force_rebuild(adapter)
     assert_boss_present(adapter, "driven crank pinion")
-    # The bands are millimetres; UNIT prints them in inches.  The bore
-    # carries none: it is the .3135 reamer's size and MHA-DT-11's seat
-    # is turned to it (fit audit 2026-11-23, MHA-DT-10.bore); the tip
-    # diameter and the turned band take the title block's .XXX row (fit
-    # audit 2026-11-23, MHA-DT-10.outside_dia and .turned_band).  None on the
-    # boss -- nothing runs on it.
-    # The face prints at the title block's .XX row, no band of its own
-    # (machinist review r1, farm run 20261124T110807008Z; dt_crank_pinion_spec
-    # FACE_WIDTH_BAND): the drive train still proves the 64T row engagement at
-    # its short limit and the turned band's T120 clearance at its long one.
-    # The shoulder's +.000/-.010: the drive train proves the T120 air at its
-    # long limit, and the radial clearance at the turned band's title-block
-    # large limit.
+    # Explicit bands (mm, printed in inches via UNIT): ShoulderLength
+    # (+.000/-.010 for T120 clearance), PinFromBossEnd, and ShoulderRadius MAX.
+    # Bore (.3135 reamer, MHA-DT-11 turned to fit), OutsideDia (.XXX),
+    # TurnedDia (.XXX), FaceWidth (.XX per machinist review r1,
+    # 20261124T110807008Z), and BossDia use title-block/reamer rules (fit audit
+    # 2026-11-23: MHA-DT-10.bore, .outside_dia, .turned_band).
     set_dimension_bilateral_tolerance(
         adapter, "BossProfile", "ShoulderLength", *SHOULDER_LENGTH_LIMITS, display_unit=UNIT
     )
@@ -698,10 +635,8 @@ def build(adapter) -> dict[str, str]:
     apply_material(adapter, MATERIAL)
     report_mass_properties(adapter)
 
-    # Mark this part's manufacturing dimensions, author the decimal
-    # places they print with (drawing-simplicity-policy.md `How the repository implements the guidelines`: the model owns both the band and
-    # its spelling -- the drawing only reads them back), and stamp the
-    # title-block + gear-data properties the curated drawing reads.
+    # Mark manufacturing dimensions, apply part-owned decimal places
+    # (drawing-simplicity-policy.md), and write title-block/gear-data properties.
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)

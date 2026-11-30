@@ -9,26 +9,22 @@ Layout (the assembly's contract): origin at the threaded (bottom) end on the
 axis, +Y up the axis, the eye's cross hole along X at y = EYE_Y. Axis1 is the
 stud axis (Front Plane x Right Plane) for the coaxial mate with the rod's tap.
 
-Built as ONE Right-plane half-profile revolved 360 degrees (StudProfile ->
-Stud): the thread's major diameter, its usable full-thread length, the plain
-shank's diameter (PlainDia, driven by ThreadDia and printed as a reference),
-the head's diameter and height and the overall length are its named
-dimensions; the plain shank's length is what is left. The revolve merges the
-collinear thread and plain-shank segments into one cylinder, so a projected
-split line (ThreadLimitSplit, from the Right-plane sketch
-ThreadLimitReference) rings the shank at the thread limit: the side view
-draws a real edge where the full thread stops. The profile sits on the Right
-plane (sketch u -> model -Z, v -> model Y) rather than the Front, so the
-*Right side view -- the one that sees the X cross hole end-on as a circle --
-imports every marked dimension
-(pn_pen_adjust_screw_spec.DRAWING_DIMENSIONS). The #54 eye is a native Hole
-Wizard drill (EyeHole) radially through the head, placed on EyeStationPlane;
-its printed station EyeFromHeadEnd (from the head's faced end) rides the
-hidden Right-plane reference sketch EyeStationReference, because the wizard's
-cylindrical placement sketch carries no dimension. The thread carries a
-blind cosmetic #0-80 over the full-thread length so the isometric matches the
-callout. The shoulder's internal corner carries a modelled fillet
-(ShoulderFillet), its ShoulderRadius printed as a nominal at the .XX band.
+Built as one Right-plane half-profile revolved 360 degrees (``StudProfile`` ->
+``Stud``). Named dimensions cover thread major diameter, full-thread length,
+plain shank diameter (``PlainDia``, driven by ``ThreadDia`` and printed as
+reference), head diameter, head height, and overall length. Because the
+revolve merges collinear thread and plain-shank segments into one cylinder,
+a projected split line (``ThreadLimitSplit`` from ``ThreadLimitReference``)
+marks the thread stop on the side view.
+
+The profile sits on the Right plane (sketch u -> model -Z, v -> model Y) so
+the ``*Right`` side view (which shows the X cross hole end-on) imports every
+marked dimension (``pn_pen_adjust_screw_spec.DRAWING_DIMENSIONS``). The #54
+eye (``EyeHole``) is a Hole Wizard drill on ``EyeStationPlane``, with its
+printed station ``EyeFromHeadEnd`` owned by hidden sketch
+``EyeStationReference`` (cylindrical placement sketches carry no dimension).
+The thread has a blind cosmetic #0-80 over ``FULL_THREAD_LENGTH``, and the
+shoulder carries a modeled fillet (``ShoulderFillet``).
 
 Run (SolidWorks already open)::
 
@@ -264,10 +260,8 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
-    # is an INCH document and the equation manager reads BARE numbers in
-    # document units. Each profile dim below is driven from these via the
-    # deferred drive batch.
+    # Editable globals (Tools > Equations). Explicit mm suffix is required
+    # because this is an inch document and unsuffixed numbers evaluate in inches.
     for name, value in (
         ("ThreadDia", THREAD_MAJOR),
         ("FullThreadLength", FULL_THREAD_LENGTH),
@@ -334,14 +328,10 @@ def build(adapter) -> dict[str, str]:
         adapter.add_sketch_dimension(thread, None, "linear", FULL_THREAD_LENGTH),
     )
     profile.record("FullThreadLength", '"FullThreadLength"')
-    # The plain shank's Ø (the thread blank, printed as a reference): the
-    # ThreadDia recipe on the same axis, picked at the plain segment's
-    # mid-height, but to the segment's top end (the shoulder corner) rather
-    # than the line -- the point form build_mg_magnifying_lever's RodDia and
-    # PressZoneDia use. The segment's start is the thread's end, so a
-    # line-to-axis diameter would restate ThreadDia (over-defined); to the
-    # free end it replaces the segment's vertical relation instead, and
-    # driving it by ThreadDia keeps the two segments collinear.
+    # Plain shank Ø (printed as reference): dimensioned to shank.end rather
+    # than the line (same point form as build_mg_magnifying_lever) because a
+    # line-to-axis diameter would over-define ThreadDia; driving it from
+    # ThreadDia keeps both segments collinear without a vertical relation.
     add_diametric_linear_dimension(
         adapter,
         axis,

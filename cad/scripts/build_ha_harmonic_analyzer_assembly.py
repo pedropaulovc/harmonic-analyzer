@@ -1,53 +1,43 @@
 r"""Reproduction script: ha-harmonic-analyzer.SLDASM (top level, M6.5).
 
-The complete machine: the seven machine subassemblies plus the parked
-measuring stick, mated to the frame. Every machine subassembly is authored in
-MACHINE coordinates (assembly origin = base origin, Y up, base top y 50.8,
-channels along Z, output side -Z), so each one is inserted at the identity
-transform and fixed -- the fix-all strategy of M6.2-M6.4 lifted one level.
-The measuring stick (ms-measuring-stick.SLDASM) is authored in its stop's own
-frame, so it is inserted at the explicit park transform derived below and
-fixed. The output is split by function into the signal-flow chain summing ->
-magnifier -> pen (the value) plus paper-drive (the orthogonal time-base).
+Assembles the seven machine subassemblies and the parked measuring stick. Every
+machine subassembly is authored in machine coordinates (assembly origin = base
+origin, Y up, base top y 50.8, channels along Z, output side -Z), so each is
+inserted at the identity transform and fixed (M6.2-M6.4 fix-all strategy). The
+measuring stick (ms-measuring-stick.SLDASM) is authored in its stop's own frame
+and placed at the park transform below. Output splits by function into the
+signal-flow chain summing -> magnifier -> pen plus paper-drive.
 
-Cross-subassembly fits proven by the top-level interference check:
+Cross-subassembly fits verified by the top-level interference check:
 
-* channel spring anchors (ch-channel.SLDASM) thread DOWN into the 20 #6-32 taps
-  through the summing-lever plate (sm-summing.SLDASM), each eye standing above
-  the plate where the spring's lower eye links on and each trimmed shank
-  stopping 1/16 in above the plate's underside -- gated analytically by
-  build_ch_channel_assembly._assert_spring_mount;
-* cut #10-24 plain hex bolts (sm-summing.SLDASM) pass the top-frame crossbar's
-  O6.350 (letter E drill) clearance holes (fr-frame.SLDASM); each under-head
-  face seats on its new SAE washer, whose lower bearing face seats on the
-  crossbar's faced top 36.50 above the finished underside. Each knife mount's
-  one dowel, pressed into an underside ream, stands in its mount's O3.26
-  slip hole B short of its floor.
-  Knife-mount top seats touch the underside face to face (gap 0); bearing
-  contacts allow zero solid overlap. The casting's set screw grips the
-  gooseneck post at the east-rail hub;
-* column-clamps (magnifier + paper-drive) ride the Ø25.4 columns (frame) with
-  a 25.6 bore;
-* the pen-hanger (pn-pen.SLDASM) clamps the wheel-bar (mg-magnifier.SLDASM), and the
-  wheel rim -> pen-rod wire couples the two;
-* chain sprockets (drive-train crankshaft + paper-drive knob shaft) share the
-  z -155.7 chain plane (_sprocket_seat_geometry.CHAIN_MID_Z);
-* rocker-arm connecting-rod rings (channel) ride the cam lobes integral
-  to the drive-train's cylinder gears;
-* the measuring stick (ms-measuring-stick.SLDASM, stop clamped at the 2.0
-  mark) is parked on the base's green land (y 47.8) east of the deck, the
-  block just above the land and the thumbscrew above the stick. The spare T18
-  transgear-removable, a swap part for the platen drive, rides inside
-  paper-drive (a flat sibling of its mounted T24) rather than floating here --
-  at the top level its leaf name would collide with the T12/T24 instances
-  nested in drive-train / paper-drive.
+* Channel spring anchors (ch-channel.SLDASM) thread down into the 20 #6-32 taps
+  in the summing-lever plate (sm-summing.SLDASM), eyes above the plate and
+  trimmed shanks stopping 1/16 in above its underside (gated analytically by
+  build_ch_channel_assembly._assert_spring_mount).
+* Cut #10-24 plain hex bolts (sm-summing.SLDASM) pass the top-frame crossbar's
+  O6.350 (letter E drill) clearance holes (fr-frame.SLDASM); under-head faces
+  seat on SAE washers on the crossbar's faced top (36.50 above the finished
+  underside). Each knife mount's dowel presses into an underside ream and sits
+  in its O3.26 slip hole B short of the floor. Knife-mount top seats touch the
+  underside face to face (gap 0, zero solid overlap). The casting's set screw
+  grips the gooseneck post at the east-rail hub.
+* Column clamps (magnifier + paper-drive) ride the Ø25.4 frame columns (25.6 bore).
+* Pen-hanger (pn-pen.SLDASM) clamps the wheel-bar (mg-magnifier.SLDASM), coupled
+  by the wheel rim -> pen-rod wire.
+* Chain sprockets (drive-train crankshaft + paper-drive knob shaft) share the
+  z -155.7 chain plane (_sprocket_seat_geometry.CHAIN_MID_Z).
+* Rocker-arm connecting-rod rings (channel) ride the cam lobes integral to the
+  drive-train's cylinder gears.
+* Measuring stick (ms-measuring-stick.SLDASM, stop clamped at 2.0) parks on the
+  base's green land (y 47.8) east of the deck, block above the land and
+  thumbscrew up. The spare T18 transgear-removable rides inside paper-drive
+  (flat sibling of its mounted T24) to avoid leaf-name collisions with the
+  nested T12/T24 instances in drive-train and paper-drive.
 
-The fitter package (draw_ha_harmonic_analyzer_assembly.py, MHA-HA-00) reads
-two things this build authors from ha_harmonic_analyzer_assembly_spec: the
-hidden ``IntegrationSettings`` sketch, whose two driving dimensions are the
-settings only the complete machine makes (wheel-bar top above the deck, pen
-stud head below the bar top), and the named ``HA_EXPLODED`` presentation,
-authored in Default and in Default Simplified and collapsed again before save.
+For draw_ha_harmonic_analyzer_assembly.py (MHA-HA-00), this build authors the
+hidden ``IntegrationSettings`` sketch (wheel-bar top above deck, pen stud head
+below bar top) and the ``HA_EXPLODED`` view in Default and Default Simplified
+(collapsed before save).
 
 Run (SolidWorks already open)::
 
@@ -115,13 +105,11 @@ SUBASSEMBLIES = (
 if (*SUBASSEMBLIES, spec.MEASURING_STICK) != spec.BOM_ORDER:
     raise AssertionError("the drawing's BOM order is the insertion order")
 
-# The measuring stick and its clamped stop are parked thumbscrew-up on the
-# green land, as ruled 2026-10-20. Its own working frame already has +Y up;
-# X (along the stick) maps to machine +Z and Z (toward the cover) to -X.
-# The graduated face stays opposite the screw, now facing down. The full
-# assembly envelope, not the old screw-head datum, locates the parked tool.
-# The land corridor is between the deck's east edge and the east columns'
-# inboard faces. Keep the 202 bar inboard of the column band and centred on Z.
+# Measuring stick + clamped stop parked thumbscrew-up on the green land
+# (owner ruling 2026-10-20). Its working frame has +Y up; X (along stick) maps
+# to machine +Z and Z (toward cover) to -X, leaving the graduated face down.
+# Centered in Z and placed in the land corridor between the deck's east edge
+# and the east columns' inboard faces using the full assembly envelope.
 MS_ROWS = [[0.0, 0.0, 1.0], [0.0, 1.0, 0.0], [-1.0, 0.0, 0.0]]
 MS_EULER = euler_from_rows(MS_ROWS)
 assert all(
@@ -136,9 +124,7 @@ PARK_WEST_LIMIT_X = -184.3  # east columns' inboard faces
 PARK_EAST_LIMIT_X = -fr_harmonic_base_spec.DECK_HALF_X  # the deck's east edge
 PARK_FRONT_LIMIT_Z = -118.0  # front rocker-support band (z <= -118)
 
-# Transform all eight envelope corners; axis extrema cannot be carried over
-# from the old screw-down placement. This also remains correct if the park
-# rotation is changed later.
+# Transform all eight envelope corners so the park bounds stay valid under any rotation.
 _MS_ROTATED_CORNERS = tuple(
     tuple(sum(point[i] * MS_ROWS[i][axis] for i in range(3)) for axis in range(3))
     for point in product(*zip(ms.EXTENT_MIN, ms.EXTENT_MAX, strict=True))
@@ -292,8 +278,7 @@ def build(adapter) -> dict[str, str]:
                 adapter.fix_component(ComponentRefParameters(name=comp)),
             )
         assert_component_placed(adapter, comp, [0.0, 0.0, 0.0], IDENTITY)
-    # The measuring stick and its clamped stop, fixed at the exact park
-    # transform (not the identity: it is authored in its own working frame).
+    # Measuring stick and stop, fixed at their park transform (authored in the stop's frame).
     data = check(
         "insert ms-measuring-stick.SLDASM",
         adapter.insert_component(
@@ -337,13 +322,11 @@ def build(adapter) -> dict[str, str]:
             "Drawn By": DRAWN_BY,
         },
     )
-    # The machine is authored output-side -Z, so SolidWorks' native Front view
-    # shows the BACK. Redefine the document's standard views so Front (and the
-    # eight-views gallery below, which goes through ShowNamedView2) shows the
-    # machine front. The shared save selects its rebased isometric. Geometry is untouched.
+    # Output side is -Z, so SolidWorks' native Front view shows the back.
+    # Remap standard views so Front and the ShowNamedView2 gallery show the
+    # machine front; geometry is unchanged.
     remap_front_to_machine_front(adapter)
-    # Both drawing configurations own the explode: the exploded sheet's 1:10
-    # view references Default Simplified.
+    # Author explode in both drawing configurations (the 1:10 exploded view uses Default Simplified).
     author_in_drawing_configurations(
         adapter,
         ASM_NAME,
@@ -354,10 +337,9 @@ def build(adapter) -> dict[str, str]:
         ASM_NAME,
         solved_gates=lambda current: _assert_ms_working_pose(current, ms_component),
     )
-    # save_assembly_and_images deliberately discards the dirty anonymous source
-    # after its SaveAsCopy.  Reopen the clean copy for the top-only gallery/BOM;
-    # those exports dirty the reopened document, so discard it again without
-    # saving to keep the shipped assembly table-free.
+    # save_assembly_and_images discards the dirty source after SaveAsCopy.
+    # Reopen the saved copy to export the BOM, then discard without saving so
+    # the shipped assembly stays table-free.
     asm_path = (OUT_SLDASM / f"{ASM_NAME}.SLDASM").resolve()
     check(f"reopen {ASM_NAME} for gallery/BOM", adapter.open_model(str(asm_path)))
     try:
@@ -370,12 +352,10 @@ def build(adapter) -> dict[str, str]:
 def export_gallery_and_bom(adapter) -> dict[str, str]:
     """Export the top-level parts-only BOM CSV.
 
-    Factored out of :func:`build` so the cheap REFRESH path (refresh_assembly.py)
-    regenerates them after a subassembly change -- otherwise the generic refresh
-    saves only the .SLDASM + three default views and these top-level deliverables
-    go stale (codex review #6). The standard-view remap is already baked into the
-    saved .SLDASM, so the gallery's ShowNamedView2 views are correct on reopen; the
-    BOM export leaves the doc dirty but the .SLDASM on disk stays table-free."""
+    Factored out of :func:`build` so refresh_assembly.py updates the BOM after
+    a subassembly change (codex review #6). The saved .SLDASM already carries
+    the standard-view remap; the BOM export dirties the reopened doc, leaving
+    the file on disk table-free."""
     artefacts: dict[str, str] = {}
     for stale in OUT_PNG.glob("eight-views-*.png"):
         stale.unlink()

@@ -1,25 +1,22 @@
 r"""Reproduction script: lever fulcrum shaft (MHA-CH-04; book ch. 17; 1 used).
 
-Plain Ø.250 (1/4") steel shaft: the top levers' common fulcrum at machine
+Plain Ø.250 (1/4") steel shaft for the top levers' common fulcrum at machine
 (x, y) = (+199.9, 1061.4) (2026-08-02 top-frame rederive: rail top 1036.2 +
-keeper axis rise 25.2). One diameter full length -- no journals, shoulders or
-steps -- through the reamed bores of the two end keepers (MHA-CH-07). Each
-end stands .040 past its keeper lug's outer face and finishes in a full
-hemisphere (the bright dome of the ch. 17 p. 40 closeup): 7.01 in tip to tip.
-One set-screw flat per end, both on +Y, sits under the keeper's crown tap;
-the two #1-72 cup-point set screws (MHA-CH-VN-55) bearing on them are the
-shaft's only axial and rotational location.
+keeper axis rise 25.2). Constant diameter full length through the reamed bores
+of the two end keepers (MHA-CH-07), with each end .040 proud of its keeper lug
+and finished in a full hemisphere (ch. 17 p. 40 closeup; 7.01 in tip to tip).
+Two +Y set-screw flats sit under the keeper crown taps, where #1-72 cup-point
+set screws (MHA-CH-VN-55) provide axial and rotational retention.
 
 Dimensions: ``ch_fulcrum_shaft_spec`` (derived from ``ch_fulcrum_keeper_spec``);
 cad/DIMENSIONS.md "Channel & top-frame layout".
 
-Layout: shaft axis along Z, centred (tips at z +-89.027); flats face +Y. The
-body is ONE Right-plane half-profile (two quarter-arc domes on a straight
-O.D.) revolved about its on-axis close line (the mg_magnifying_lever capsule
-idiom), so the diameter and tip-to-tip length import into the side view; the
-two flats are one mid-plane cut from a second Right-plane sketch that also
-carries the across-flat size, both flat stations off the -u dome tip and a
-construction arc on that dome for its reference radius.
+Layout: shaft axis centred along Z (tips at z = ±89.027), flats facing +Y. The
+body revolves a Right-plane half-profile (two quarter-arc domes on a straight
+O.D., ``mg_magnifying_lever`` capsule idiom) so diameter and overall length
+import into the side view. A second Right-plane mid-plane cut creates both
+flats and carries the across-flat size, flat stations from the -u dome tip, and
+a reference dome arc.
 
 Run (SolidWorks already open)::
 
@@ -185,21 +182,12 @@ def _shaft_profile(adapter) -> list[tuple[str, str]]:
 
 
 def _flats(adapter) -> list[tuple[str, str]]:
-    """The two set-screw flats: one mid-plane cut from two rectangles on the
-    Right plane, each from the flat (v = FLAT_HEIGHT) up past the O.D.
+    """Cut both set-screw flats with one Right-plane mid-plane cut (v = FLAT_HEIGHT
+    up past O.D.).
 
-    Constraint accounting (16 rectangle + 4 across-flat witness + 4 tip
-    witness + 5 dome arc unknowns = 29): eight rectangle H/V relations; the
-    +u flat's length and rise; the -u flat's length and rise; both stations
-    off the -u dome tip (FlatFromEnd to the -u flat's outer edge,
-    FlatBaseline to the +u flat's inner edge) with flat-line alignment; the
-    construction tip witness along the axis from the origin to the -u tip (on
-    the origin, horizontal, ShaftLength/2 long); the construction witness
-    from the +u flat's -u corner straight down to the far O.D. (vertical,
-    under the corner, its foot ShaftDia/2 below the origin, its top on the
-    axis) whose AcrossFlat dim sets both flats' height; and the construction
-    arc over the -u dome (ending on the tip, centre on the axis, start over
-    the centre) whose DomeRadius is the drawing's reference radius."""
+    Includes construction witnesses for the -u dome tip (baseline for FlatFromEnd
+    and FlatBaseline), the far O.D. (for AcrossFlat), and a construction arc
+    over the -u dome for the drawing's DomeRadius reference (29 DOF total)."""
     dims = SketchDims()
     half = FLAT_LENGTH / 2.0
     station = FLAT_PITCH / 2.0
@@ -402,9 +390,8 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
-    # is an INCH document and the equation manager reads BARE numbers in
-    # document units (an unsuffixed 166.4 = 166.4 in).
+    # Editable globals (Tools > Equations). The mm suffix is required because
+    # this is an inch document and bare numbers evaluate in inches.
     set_global(adapter, "ShaftDia", f"{SHAFT_DIA}mm")
     set_global(adapter, "ShaftLength", f"{SHAFT_LENGTH}mm")
     set_global(adapter, "FlatLength", f"{FLAT_LENGTH}mm")
@@ -436,9 +423,9 @@ def build(adapter) -> dict[str, str]:
 
     apply_material(adapter, MATERIAL)
     report_mass_properties(adapter)
-    # ShaftDia carries no band: the bought ground rod prints as its stock
+    # ShaftDia carries no band: bought ground rod prints as stock
     # (draw_ch_fulcrum_shaft, drawing-guidelines.md rule 4).
-    # Decimal places belong to the model dimension, not to the sheet.
+    # Decimal places are owned by the model dimensions.
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     for (feature_name, dimension_name), prefix in DIMENSION_PREFIXES.items():
         set_dimension_prefix(adapter, feature_name, dimension_name, prefix)

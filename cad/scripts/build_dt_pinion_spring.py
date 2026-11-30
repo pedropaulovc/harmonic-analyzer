@@ -1,35 +1,22 @@
-r"""Reproduction script: pinion return spring (book ch. 25; 1 used).
+r"""Build the pinion return spring (book ch. 25; 1 used).
 
-The leaf spring that holds the alignment-pinion drum disengaged by default
-(p. 68-69 close-ups img01/img03/img04; video frames v4_pinion_013/018/019):
-a 17-7 PH stainless strip screwed to the base EAST of the BACK swing strap,
-outboard, rising in a blade that leans IN toward the strap and bears on its
-east flank 23.0 up from the pivot, 5.0 below the arbor.  Gravity swings the
-cluster east into mesh; the blade pushes the strap top back west onto the
-parked cam, and the lever engages against it.
+17-7 PH stainless leaf spring holding the alignment-pinion drum disengaged
+(p. 68-69 img01/img03/img04; video v4_pinion_013/018/019). Screwed to the base
+east of the back swing strap (per dt-pinion-spring-rederive-20260924; img01's
+far-left screw is the drum/east side), its blade leans west to bear on the
+strap's east flank 23.0 mm above the pivot (5.0 mm below the arbor).
 
-Re-derived 2026-09-24 (handoff dt-pinion-spring-rederive-20260924): the old
-foot ran 35 WEST under the strap and the lift rod, read off img01's far-left
-screw as west -- that side of img01 is the drum side, east.
+Layout: Front-plane sketch placed in the assembly at base top 50.8 with Ry(180)
+so part-local +x points machine east (mid-plane z-extrude makes the z flip
+neutral). The inside-surface path runs from the free tip down (2.0 mm flat,
+R_KINK x 25 deg crest, blade leaning BLADE_LEAN_DEG west of vertical, R_BEND
+bend, and FOOT_LEN foot heading east) so the one-sided thin wall builds right
+of travel (west of blade, under foot). A screw pad (PAD_WIDTH x PAD_LEN) with a
+PAD_RELIEF_R MAX corner fillet extends from the foot end.
 
-Layout (sketch on the Front plane; the assembly seats the part at its machine
-anchor, base top 50.8, with a composed Ry(180), so part-local +x reads machine
-EAST -- direction words below are MACHINE directions; the part is an exact
-mid-plane z-extrude, so the Ry(180)'s z-flip is immaterial): the strip's
-INSIDE-surface path, drawn from the free tip down = a 2.0 flat, an R_KINK x 25
-deg crest turning back west, the straight blade leaning BLADE_LEAN_DEG west of
-vertical, an R_BEND bend, and the FOOT_LEN foot heading EAST to its free end.
-Traced that way the one-sided thin wall lands right of travel -- west of the
-blade, under the foot -- so the blade's west face is the contact face.  The
-pad-merge volume gate proves the foot side and a west-extreme probe the
-blade side.  Thin mid-plane extrude, WIDTH symmetric about z 0, plus a square
-screw pad (PAD_WIDTH x PAD_LEN) at the foot's free end, its wing stopped short
-of the bend with a PAD_RELIEF_R MAX round in its corner, cut with the flat blank.
-
-The model is the INSTALLED, parked shape (O2); the maker forms the free shape,
-PRESET_DEG more bend (dt_pinion_spring_geometry).
-
-Dimensions: cad/config/dimensions.yaml "Chapter 25".
+Models the installed parked shape (O2); the hidden ``FreeForm`` sketch carries
+the formed free shape (``PRESET_DEG`` more bend, ``dt_pinion_spring_geometry``).
+Dimensions: ``cad/config/dimensions.yaml`` "Chapter 25".
 
 Run (SolidWorks already open)::
 
@@ -126,19 +113,13 @@ from dt_pinion_spring_geometry import (
 )
 
 PART_NAME = "dt-pinion-spring"
-# #859 ruling 4: 17-7 PH stainless, Condition C (the registry row carries the
-# stock).  p.68 reads the leaf brass-coloured; Main traded that look for a
-# corrosion-resistant spring that holds the corner gates (ruling 3).  The
-# SolidWorks library material the repo already uses for stainless, "AISI 304",
-# stands in for 17-7 PH (7.81 vs 8.0 g/cc; the part weighs about a gram).
+# #859 rulings 3-4: 17-7 PH Condition C stainless (registry specifies stock;
+# SolidWorks library uses "AISI 304" as a density stand-in, 7.81 vs 8.0 g/cc).
 MATERIAL = "AISI 304"
 
-# Primitive nominals come from the drawing spec (single source of truth shared
-# with the manufacturing print). Design rationale:
-#   FOOT_LEN -- the pad plus a short straight to the bend: the foot heads EAST,
-#               outboard, away from the strap and the lift rod.  The print
-#               locates the bend from the hole's axis (FOOT_FROM_HOLE).
-#   FLAT_LEN -- short on purpose: the flick turns back east, clear of the strap.
+# Nominals come from dt_pinion_spring_spec (shared with the drawing): FOOT_LEN
+# heads east clear of the strap/lift rod (bend located by FOOT_FROM_HOLE), and
+# FLAT_LEN turns back east clear of the strap.
 
 _SAVED_DRAWING_PROPERTIES = (
     "Number",
@@ -232,20 +213,14 @@ def _as_construction(adapter, entity_id: str) -> None:
 
 
 def _driving_kink_angle(adapter, blade: str, flat: str, pts, label: str) -> None:
-    """The kink as the DRIVING included angle between the blade and flat lines.
+    """Create a driving 155 deg included angular dimension between blade and flat.
 
-    Both lines are selected as segments
-    (build_dt_cone_pivot_post._add_driving_plan_incline's recipe), the text
-    point down the bisector of the acute wedge below their crossing
-    (dt_pinion_spring_geometry.KINK_VERTEX); on the Front plane the sketch and
-    model frames coincide, so it goes in model metres.  SOLIDWORKS measures
-    the segments' 155 deg included angle there (spring r3, r7 and r8 leaves),
-    and neither SupplementaryAngle (r6 driving, r7 driven: still 155) nor
-    deleting a misread placement (r8: IAnnotation.Select3 refused in the
-    sketch) gives the 25 deg sweep, so the included angle is the control:
-    read on creation, made driving and read back.  The print turns its arc to
-    the vertically opposite wedge, on the crest's convex side, if need be
-    (draw_dt_pinion_spring._assert_kink_angle_wedge).
+    Places text along the acute bisector below ``KINK_VERTEX`` in model metres
+    (Front sketch matches model coordinates). SolidWorks measures the 155 deg
+    included angle here (spring r3/r6/r7/r8: neither ``SupplementaryAngle`` nor
+    re-placement via ``IAnnotation.Select3`` yields the 25 deg sweep), so the
+    included angle is kept as the driving control; the drawing adjusts the arc
+    wedge if needed (``draw_dt_pinion_spring._assert_kink_angle_wedge``).
     """
     from solidworks_mcp.adapters import sw_type_info as _sw_type_info
     from solidworks_mcp.adapters.solidworks.sketch import _select_sketch_entities
@@ -292,15 +267,12 @@ def _driving_kink_angle(adapter, blade: str, flat: str, pts, label: str) -> None
 def _formed_path(
     adapter, pts: dict[str, tuple[float, float]], *, prefix: str, construction: bool
 ) -> SketchDims:
-    """The strip's inside-surface path in the open Front sketch, fully defined.
-
-    Drawn from the free tip DOWN: flat -> crest (kink) -> blade -> bend ->
-    foot, endpoints merged at creation.  The traversal order sets the
-    one-sided thin wall's side (right of travel: west of the blade, under the
-    foot).  Inference OFF: the foot endpoints sit near the origin.  add_arc
-    runs counter-clockwise start -> end.  ``prefix`` names the dimensions
-    (the free form's are "Free*"); ``construction`` makes every segment
-    construction geometry (the hidden FreeForm reference sketch).
+    """Sketch the strip's inside-surface path in the open Front sketch, traced
+    from free tip down (flat -> kink -> blade -> bend -> foot) so the thin wall
+    lands right of travel (west of blade, under foot). Inference is disabled
+    because foot endpoints sit near the origin; ``add_arc`` sweeps CCW.
+    ``prefix`` prefixes dimension names; ``construction=True`` flags all
+    segments as construction geometry (used for ``FreeForm``).
     """
     dims = SketchDims()
     set_sketch_direct_db(adapter, True)
@@ -341,15 +313,8 @@ def _formed_path(
         for entity in (flat, kink, blade, bend, foot):
             _as_construction(adapter, entity)
 
-    # Shape: the foot is horizontal, each arc is tangent to its neighbouring
-    # line at the merged endpoint. Position: foot free end anchored to the
-    # origin, the hole's axis from it, foot length, both radii, then the kink
-    # start (the two literal lean-dependent dims) and the kink's angle, blade
-    # to flat, which fixes its sweep.
-    # The print baselines the formed profile from the hole's axis (policy
-    # drawing-guidelines.md rule 10 (dimension from a real feature); the screw
-    # fixes the foot there), so the bend and the kink start dimension from
-    # the stub, not the origin; the kink's height is from the foot's surface.
+    # Constrain shape (horizontal foot, tangent arcs) and baseline the bend and
+    # kink start from the screw-hole axis stub (drawing-guidelines.md rule 10).
     check(
         f"{prefix}foot horizontal",
         adapter.add_sketch_constraint(foot, None, "horizontal"),
@@ -439,12 +404,9 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing --
-    # INCH document, the equation manager reads bare numbers in doc units.
-    # StripThickness/StripWidth are the thin-extrude feature parameters
-    # (built with the literals); declared so a GUI edit sees the knobs.
-    # Blade-tilt-dependent endpoint dims stay literal (no trig equations --
-    # the equation manager rejects several dim bindings, probed 2026-07-02).
+    # Editable globals (mm suffixes required in this inch document).
+    # Blade-tilt endpoint dims stay literal because the equation manager
+    # rejects several trig bindings (probed 2026-07-02).
     set_global(adapter, "HoleFromEnd", f"{HOLE_FROM_END}mm")
     set_global(adapter, "BendFromHole", f"{FOOT_FROM_HOLE}mm")
     set_global(adapter, "BendRadius", f"{R_BEND}mm")
@@ -457,7 +419,7 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "PadReliefRadius", f"{PAD_RELIEF_R}mm")
     set_global(adapter, "KinkIncludedAngle", f"{KINK_INCLUDED_DEG}deg")
 
-    # Open inside-surface path, drawn from the free tip DOWN (_formed_path).
+    # Open inside-surface path, traced from the free tip down (_formed_path).
     check("create_sketch spring", adapter.create_sketch("Front"))
     spring = _formed_path(adapter, INSTALLED_PATH, prefix="", construction=False)
 
@@ -466,8 +428,7 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "SpringProfile")
     drive_jobs = spring.apply(adapter, "SpringProfile")
 
-    # Open profile -> thin mid-plane extrude: depth is the TOTAL width
-    # (SolidWorks splits it); the THICK wall lands one-sided, right of travel.
+    # Thin mid-plane extrude: depth is total width, wall builds right of travel.
     check(
         "extrude spring",
         adapter.create_extrusion(
@@ -495,17 +456,11 @@ def build(adapter) -> dict[str, str]:
         )
     _telemetry.success(f"spring wall west of the blade: westmost x {west:.3f}")
 
-    # Screw pad: a PAD_WIDTH-wide wing PAD_WING_LEN in from the foot's free end,
-    # flush with the strip's aft edge, local -z (machine +z once placed
-    # Ry(180)); the Top-plane sketch reads v = -z, so that edge is v = +W/2 and
-    # the pad widens toward -v.  Extruded the strip thickness up from the foot's underside
-    # (y 0, the gated side of the one-sided thin wall) so it merges with the
-    # foot. The volume gate proves the merge: a pad on the wrong side would add
-    # its whole footprint, not just the wing beside the strip.  PadLen runs
-    # along the wing's forward edge, the edge the print can witness (the aft
-    # edge runs on into the strip), from a construction stub on that edge at
-    # the hole's axis -- the wing is located from the screw, as the bend is,
-    # so the hole's own location band does not narrow the web between them.
+    # Screw pad wing flush with the aft edge (local -z = Top sketch v = +W/2;
+    # machine +z after Ry(180)), extruded up THICK from y=0 to merge with the
+    # foot (volume gate catches a wrong-side merge). PadLen locates the wing
+    # edge from a forward-edge hole-axis stub so the hole tolerance does not
+    # narrow the web to the bend.
     pad = SketchDims()
     check("create_sketch pad", adapter.create_sketch("Top"))
     x0 = FOOT_END[0]
@@ -584,12 +539,8 @@ def build(adapter) -> dict[str, str]:
     volume += PAD_VOLUME
     padded = volume_check(adapter, "pad", volume, 0.02 * PAD_VOLUME)
 
-    # Bend relief: the wing's inside corner, where its west edge meets the
-    # strip's forward edge short of the bend (PAD_WING_LEN keeps the round's
-    # end clear of the bend tangent at the printed worst case), rounds at
-    # PAD_RELIEF_R.
-    # The volume gate is on the measured step: the concave round ADDS its
-    # spandrel (a round on a convex edge would remove one).
+    # Inside-corner bend relief fillet (PAD_RELIEF_R); concave spandrel adds
+    # volume (verified below against the measured step).
     check(
         "fillet pad relief",
         adapter.add_fillet(
@@ -607,12 +558,8 @@ def build(adapter) -> dict[str, str]:
         adapter, "pad relief", padded + PAD_RELIEF_VOLUME, 0.5 * PAD_RELIEF_VOLUME
     )
 
-    # Foot screw hole (PR7 item 11): ONE native Hole Wizard #4 clearance feature
-    # (through-all along Y) through the foot strip near its free end, drilled
-    # from the foot's underside (normal -Y). The path is the foot's top face at
-    # y=FOOT_Y and the wall lies under it (the pad gate proved it), so the -Y
-    # face is within the 1.0 mm find_planar_face tolerance of the FOOT_Y point
-    # and the -Y normal filter disambiguates it from the top face.
+    # Foot screw hole (PR7 item 11): Hole Wizard #4 clearance drilled from the
+    # underside (-Y normal disambiguates from the top face within 1.0 mm).
     screw_dia = blind_cut_dia_mm(HOLE_SPEC)
     wizard_holes(
         adapter,
@@ -626,11 +573,9 @@ def build(adapter) -> dict[str, str]:
     volume -= v_hole
     volume_check(adapter, "foot hole", volume, 0.05 * v_hole)
 
-    # O2 (Main, 2026-09-24): the part is the INSTALLED shape; the maker forms
-    # the FREE shape.  A hidden construction-only reference sketch carries the
-    # whole free profile -- the blade turned PRESET_DEG further toward the
-    # strap about the bend centre -- and owns the printed free locations; the
-    # drawing shows it as the phantom (_drawing_hidden_sketches).
+    # O2 (Main, 2026-09-24): hidden construction sketch of the unmounted free
+    # shape (blade rotated PRESET_DEG further toward the strap), shown as a
+    # phantom on the drawing via _drawing_hidden_sketches.
     check("create_sketch free form", adapter.create_sketch("Front"))
     free = _formed_path(adapter, FREE_PATH, prefix="Free", construction=True)
     ensure_fully_defined(adapter, "free-form sketch")

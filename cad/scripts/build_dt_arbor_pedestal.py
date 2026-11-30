@@ -1,29 +1,21 @@
-r"""Reproduction script: cylinder-arbor pedestal (book ch. 13 / video 4).
+r"""Build MHA-DT-02 cylinder-arbor pedestal (book ch. 13 / video 4).
 
-Black tapered bearing post that clamps one end of the stationary
-cylinder arbor (two per machine; the north one is the same casting turned
-180 about Y). The gears spin freely on the arbor (dimensions.yaml
-ch. 13 "M6.2 keyway refutation"), so the post only holds the arbor
-still. Still `t00393` / keyframe `v4_pinion_008` (engineerguy video 4)
-show its true shape -- NOT the old plain green block: a black-finished
-ferrous pedestal, likely steel plate but equally machinable from gray iron,
-with a low rectangular foot flange carrying a thin strap that tapers up to a
-semicircular dome around the arbor clamp bore
+Black-finished ferrous pedestal clamping one end of the stationary cylinder
+arbor (two per machine; the north one is turned 180 deg about Y). Gears spin
+freely on the arbor (dimensions.yaml ch. 13 "M6.2 keyway refutation"). Still
+``t00393`` / keyframe ``v4_pinion_008`` (video 4) show a low rectangular foot
+flange carrying a thin tapered strap up to a semicircular dome around the
+clamp bore (steel plate or gray iron).
 
-Layout: foot flange standing on the Top plane, centred on X in plan
-(X width x Z depth); tapered strap up +Y, FLUSH with the foot's +Z
-(inner) face so the flange extends -Z only -- the casting is an L in side
-view, not an upside-down T (PR7 review item; v4_pinion_008 shows the strap
-rising from one end of the foot with the hold-down screw on the exposed
-flange). The strap band keeps local z -2..+8 about the origin; U34c grew
-the foot OUTBOARD only, to an 18 ledge (local z -20..-2) centred on one
-#8 close-clearance hole (ch12 p.18 img09). Dome + bore along Z at
-y = BORE_HEIGHT.
-The strap profile is a trapezoid + a full circle boss (its upper half
-proud of the trapezoid = the dome) -- no arcs, only proven primitives
-(see build_ch_connecting_rod's head for the anchored-polygon pattern).
+Layout: foot flange on Top plane, centered on X; tapered strap rises +Y flush
+with the foot's +Z (inner) face so the foot forms an L extending toward -Z
+(PR7 review, ``v4_pinion_008``). Strap spans local z = -2..+8; U34c extended
+the outboard foot ledge to z = -20..-2 for one #8 close-clearance hold-down
+hole (ch. 12 p. 18 img09). Dome and clamp bore run along Z at y = BORE_HEIGHT.
+The strap profile combines a trapezoid and a full-circle boss (per
+``build_ch_connecting_rod``).
 
-Dimensions: cad/config/dimensions.yaml ch. 13 "Drive supports".
+Dimensions: ``cad/config/dimensions.yaml`` ch. 13 "Drive supports".
 
 Run (SolidWorks already open)::
 
@@ -98,34 +90,24 @@ PART_NAME = "dt-arbor-pedestal"
 MATERIAL = "Plain Carbon Steel"  # photo-likely steel; gray iron remains permitted
 CAD_APPEARANCE = (0.28, 0.28, 0.30)  # neutral charcoal keeps drawing edges legible
 
-# Geometry comes from dt_arbor_pedestal_spec — the drawing's single source of the
-# marked dimensions — so a spec correction rebuilds the SLDPRT from the same
-# values the print annotates (foot envelope, strap, dome, journal bore).
-#
-# STRAP_T: band local z STRAP_ROOT_Z..STRAP_INNER_Z, the strap inner face at
-# local z +8 as before U34c. The -Z ledge carries a #8 close-clearance hole for the MHA-DT-VN-62
-# #8-32 x 3/4 fillister (McMaster 90280A197); the base seat under it is
-# transfer-punched through this hole at assembly.
-# SCREW_Z (spec): hole centre on the ledge, .75 from the strap inner face.
-# SET_SCREW_Z (spec): the #4-40 apex tap for the MHA-DT-VN-64 set screw (#743),
-# radial through the crown at the strap's mid-depth, .20 from the inner face.
+# Geometry comes from dt_arbor_pedestal_spec (shared with the drawing).
+# STRAP_T spans local z = STRAP_ROOT_Z..STRAP_INNER_Z (inner face at +8).
+# The -Z ledge carries a #8 close-clearance hole for MHA-DT-VN-62 (#8-32 x 3/4
+# fillister, McMaster 90280A197), transfer-punched into the base at assembly.
+# SCREW_Z: ledge hole center, .75 from strap inner face.
+# SET_SCREW_Z: #4-40 radial crown tap for MHA-DT-VN-64 (#743), .20 from inner face.
 
 BORE_RADIUS = BORE_DIA / 2.0
 
-# The dome sketch's driving equations, by dimension: the crown centre on the
-# bore axis and the crown RADIUS (never a diameter the sheet flips radial).
+# Dome sketch equations: bore-axis center and crown radius (dimensioned as a
+# radius directly so the drawing does not need to convert a diameter).
 DOME_DRIVES = {"DomeCy": '"BoreHeight"', "DomeRadius": '"TopRadius"'}
 
-# The five drawing-reference lines (dt_arbor_pedestal_spec.REFERENCE_SKETCHES):
-# (sketch, plane, dimension, start, end, orientation, value, drives). Points
-# are sketch coordinates -- the Top plane's sketch y is machine -Z, the Front
-# plane's is machine +Y. Every line lies on the part outline, so the view
-# that shows its sketch prints no extra line, and each starts on a FEATURE
-# (drawing-guidelines.md rule 10 (dimension from a real feature)): the far face / strap root for the depths, the west side
-# face for the lateral locations. ``drives`` binds, in creation order, the
-# value dimension and then the start point's origin anchors (two for a
-# general point, one for a point on a sketch axis) to the part's globals, so
-# a global edit moves the line with the geometry it restates.
+# Five drawing-reference lines (dt_arbor_pedestal_spec.REFERENCE_SKETCHES):
+# (sketch, plane, dimension, start, end, orientation, value, drives).
+# Top-plane sketch y is machine -Z; Front-plane y is machine +Y. Each line lies
+# on the part outline starting from a real feature (drawing-guidelines.md rule 10).
+# ``drives`` binds the value dimension and start-point origin anchors in creation order.
 REFERENCE_LINES = (
     (
         "StrapDepthReference",
@@ -183,11 +165,7 @@ if tuple(row[0] for row in REFERENCE_LINES) != REFERENCE_SKETCHES:
 
 
 def _as_construction(adapter, entity_id: str) -> None:
-    """Flag a registered sketch line as construction geometry.
-
-    ``ConstructionGeometry`` is declared on the base ISketchSegment, not the
-    derived ISketchLine the entity registry binds -- rebind before the set.
-    """
+    """Flag a registered sketch line as construction geometry via ISketchSegment."""
     segment = _early_bound(adapter._sketch_entities[entity_id], "ISketchSegment")
     segment.ConstructionGeometry = True
     if not bool(segment.ConstructionGeometry):
@@ -197,8 +175,7 @@ def _as_construction(adapter, entity_id: str) -> None:
 def _reference_line(
     adapter, sketch, plane, dimension, start, end, orientation, value, drives
 ) -> list[tuple[str, str]]:
-    """One hidden-reference sketch: a construction line whose driving
-    dimension IS ``value``; returns its deferred drive jobs."""
+    """Build one blanked reference-line sketch whose driving dimension is ``value``."""
     check(f"create_sketch {sketch}", adapter.create_sketch(plane))
     # Direct-to-DB: the line lies on an outline station and runs along a
     # sketch axis direction, so creation-time inference would snap in the
@@ -256,12 +233,9 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations): foot extents, strap thickness, dome
-    # radius, bore diameter + drive-height station. The mm suffix is
-    # load-bearing -- this is an INCH document and the equation manager reads
-    # BARE numbers in document units (an unsuffixed 54 = 54 in). FootHeight and
-    # StrapThickness feed extrude DEPTHS (feature parameters, not sketch dims),
-    # so they carry no drive job; they stay declared knobs like the exemplars.
+    # Global variables (Tools > Equations). Keep the mm suffix because the
+    # document is in inches. FootHeight and StrapThickness remain declared as
+    # globals alongside the sketch-driven parameters.
     set_global(adapter, "FootWidth", f"{FOOT_WIDTH}mm")
     set_global(adapter, "FootDepth", f"{FOOT_DEPTH}mm")
     set_global(adapter, "StrapInnerZ", f"{STRAP_INNER_Z}mm")
@@ -308,7 +282,7 @@ def build(adapter) -> dict[str, str]:
         adapter.create_extrusion(ExtrusionParameters(depth=FOOT_HEIGHT)),
     )
     name_last_feature(adapter, "Foot")
-    # Name the extrude DEPTH so the foot flange height is a markable drawing dim.
+    # Name the extrude depth so foot flange height can be marked for the drawing.
     foot_ht_dim = name_dimensions(adapter, "Foot", ["FootHt"])
     drive_jobs += [(foot_ht_dim[0], '"FootHeight"')]
     v_foot = FOOT_WIDTH * FOOT_DEPTH * FOOT_HEIGHT
@@ -378,8 +352,7 @@ def build(adapter) -> dict[str, str]:
     check("exit_sketch strap", adapter.exit_sketch())
     name_last_feature(adapter, "StrapProfile")
     drive_jobs += strap.apply(adapter, "StrapProfile")
-    # L, not T: the strap band hugs the foot's +Z face, so
-    # the extrude starts at an offset instead of straddling the mid-plane.
+    # Offset extrusion puts the strap flush with the foot's +Z face (L profile).
     extrude_at_offset(adapter, STRAP_T, STRAP_ROOT_Z)
     name_last_feature(adapter, "Strap")
     a_strap = (FOOT_WIDTH + 2.0 * half_tangent) / 2.0 * strap_rise
@@ -440,8 +413,7 @@ def build(adapter) -> dict[str, str]:
     check(
         "cut bore",
         adapter.create_cut_extrude(
-            # Mid-plane TOTAL about the Front sketch plane: the strap band
-            # sits offset from it, so the cut spans generously past it.
+            # Mid-plane cut depth spanning well past the offset strap band.
             ExtrusionParameters(depth=2.0 * FOOT_DEPTH, both_directions=True)
         ),
     )
@@ -449,11 +421,9 @@ def build(adapter) -> dict[str, str]:
     v_bore = math.pi * BORE_RADIUS**2 * STRAP_T
     volume = volume_check(adapter, "bore", volume - v_bore, 0.01 * v_bore)
 
-    # Flange hold-down screw hole (U34c): ONE native Hole Wizard #8 close
-    # clearance feature (through-all along Y) through the exposed -Z ledge at
-    # (x 0, z SCREW_Z), drilled from the foot bottom (y=0) -- the MHA-DT-VN-62
-    # fillister bolts the casting to the base. The foot bottom is a clean rectangle (the
-    # strap/dome/bore are all above it), so find_planar_face resolves cleanly.
+    # Flange hold-down hole (U34c): Hole Wizard #8 close-clearance through hole
+    # on the -Z ledge at (0, SCREW_Z) from the flat foot bottom (y = 0) for the
+    # MHA-DT-VN-62 fillister screw.
     screw_cut = wizard_holes(
         adapter,
         SCREW_HOLE_SPEC,
@@ -463,8 +433,7 @@ def build(adapter) -> dict[str, str]:
         name="ScrewHole",
         placement_dims=[((None, None), ("ScrewZ", '"ScrewZ"'))],
     )
-    # Same constant wizard_holes corrects against, so this can never demand a
-    # precision the wizard declines to deliver (the dead band -- see _holes).
+    # Match wizard_holes' own tolerance band (see _holes).
     if abs(screw_cut.hole_dia_mm - SCREW_HOLE_DIA) > DIAMETER_TOLERANCE_MM:
         raise RuntimeError(
             f"flange hold-down hole cut Ø{screw_cut.hole_dia_mm:.4f} != "
@@ -475,11 +444,8 @@ def build(adapter) -> dict[str, str]:
     v_hole = math.pi * (SCREW_HOLE_DIA / 2.0) ** 2 * FOOT_HEIGHT
     volume = volume_check(adapter, "screw hole", volume - v_hole, 0.02 * v_hole)
 
-    # Apex set-screw tap (#743, user ruling Q3): ONE native #4-40 tapped hole
-    # drilled radially down through the crown at the strap's mid-depth and
-    # stopped at the next surface -- the arbor bore -- so it never runs on
-    # into the strap below. The station plane carries the axial position;
-    # Right Plane clocks it to the apex.
+    # Apex set-screw tap (#743, user ruling Q3): radial #4-40 tapped hole down
+    # through the crown at strap mid-depth, stopped at the arbor bore.
     check(
         "create_plane SetScrewStationPlane",
         adapter.create_plane(
@@ -513,8 +479,7 @@ def build(adapter) -> dict[str, str]:
     for row in REFERENCE_LINES:
         drive_jobs += _reference_line(adapter, *row)
 
-    # Deferred drive equations, then re-check neutrality (each evaluates to the
-    # as-built value, so the geometry must not move).
+    # Apply deferred equations and verify volume is unchanged.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)
@@ -523,8 +488,7 @@ def build(adapter) -> dict[str, str]:
         adapter, "driven pedestal (equations neutral)", v_final, 0.01 * v_bore
     )
     _hide_reference_sketches(adapter)
-    # Decimal places are the tolerance statement, so the PART carries them
-    # (drawing-simplicity-policy.md `How the repository implements the guidelines`); the drawing reads them back instead of rewriting them.
+    # Author decimal-place tolerances on the part (drawing-simplicity-policy.md).
     apply_drawing_precision(adapter, DRAWING_PRECISION)
 
     apply_material(adapter, MATERIAL)

@@ -335,7 +335,7 @@ def _native_select(adapter: Any, entity: Any, interface: str, *, append: bool) -
 
 
 def _has_conversion_source(adapter: Any, segment: Any, source: Any) -> bool:
-    """Require a native external reference, not just equal coordinates."""
+    """Verify a native external reference binds segment to source."""
     native = _early_bound(segment, "ISketchSegment")
     application = _early_bound(adapter.swApp, "ISldWorks")
     for raw_relation in native.GetRelations() or ():
@@ -585,8 +585,8 @@ def _witness_relation_records(relations: Any) -> tuple[list[dict[str, Any]], lis
         row["count"] = len(entities)
         row["definitions_available"] = actual is not None
         row["suppressed"] = capture("suppressed", lambda: relation.Suppressed, mandatory=True)
-        # These optional diagnostics describe GetEntities, NOT the actual
-        # definitions. Their availability must not change relation acceptance.
+        # Optional diagnostics for GetEntities (separate from definition
+        # entities); availability does not affect relation acceptance.
         row["internal_entity_types"] = capture("internal_types", lambda: relation.GetEntitiesType())
         row["internal_count"] = capture("internal_entities", lambda: len(relation.GetEntities()))
         for index, entity in enumerate(entities):
@@ -832,7 +832,7 @@ def _create_tap_projection(adapter: Any, point: Any, circle: Any, name: str) -> 
         raise RuntimeError(f"{name}: native AddToDB state unavailable")
     model.ClearSelection2(True)
     try:
-        manager.AddToDB = True  # Suppress inference; this does NOT prevent exact DB merges.
+        manager.AddToDB = True  # Suppress inference (exact-coord DB merges still occur).
         if manager.AddToDB is not True:
             raise RuntimeError(f"{name}: native inference isolation failed")
         _telemetry.info(f"clamp native measurement line request: name={name}, tap={tap!r}, provisional_seed={seed!r}", operation_stage=f"{name}.create-line-request", actual_tap_sketch_m=tap, provisional_seed_m=seed)
@@ -856,9 +856,8 @@ def _create_tap_projection(adapter: Any, point: Any, circle: Any, name: str) -> 
         raise RuntimeError(f"{name}: native witness endpoints do not match the provisional seed")
     relations = _early_bound(sketch.RelationManager, "ISketchRelationManager")
     for kind, points, segment in ((4, (), line), (26, (start, point), None), (25, (end, center), None), (9, (end,), circle)):
-        # Prove a new constraint on its actual owning entity, not merely a
-        # non-null AddRelation return. R12 returned a USEEDGE handle for a
-        # VERTPOINTS request without ever observing the endpoint's post-state.
+        # Verify the new constraint on its owning entity (R12 returned a
+        # USEEDGE handle for VERTPOINTS without attaching to the endpoint).
         constraint_owner = line if kind == 4 else points[0]
         owner_interface = "ISketchSegment" if kind == 4 else "ISketchPoint"
         native_owner = _early_bound(constraint_owner, owner_interface)
@@ -1142,9 +1141,8 @@ def build(adapter) -> dict[str, str]:
     # The registry row's IPS document units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
-    # is an INCH document and the equation manager reads BARE numbers in
-    # document units.
+    # Editable globals (Tools > Equations). Explicit mm suffix is required
+    # because this is an inch document and unsuffixed numbers evaluate in inches.
     for name, value in (
         ("HexAf", HEX_AF),
         ("BlockHeight", BLOCK_HEIGHT),
@@ -1170,8 +1168,8 @@ def build(adapter) -> dict[str, str]:
     bbox_extent_check(adapter, "hex across the corners", "x", HEX_AC)
 
     # --- Lever bore along X through both corners ---------------------------------
-    # On the hex axis (sketch x = 0 is model Z = 0), so define_circle emits the
-    # height then the diameter -- the x slot is ignored.
+    # On the hex axis (sketch x = 0 is model Z = 0), so define_circle emits
+    # height then diameter and skips the x slot.
     lever = SketchDims()
     check("create_sketch lever bore", adapter.create_sketch("Right"))
     define_circle(
@@ -1251,8 +1249,8 @@ def build(adapter) -> dict[str, str]:
 
     apply_material(adapter, MATERIAL)
     _set_section_hatch(adapter)
-    # ch20 p.47 (img07) + p.46: the clamp block is BLACKENED brass (reads
-    # dark against the bright lever rod and the bright thumb screw).
+    # ch20 p.47 (img07) and p.46: blackened brass against the bright lever rod
+    # and thumb screw.
     apply_color(adapter, PANEL_BLACK)
     report_mass_properties(adapter)
 

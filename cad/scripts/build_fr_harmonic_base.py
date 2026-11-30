@@ -22,8 +22,8 @@ and the underside rim, a C0.79 break on the deck, the R0.50 pad-to-flange
 root fillet note 1 caps, and casting fillets on the pocket's reentrant
 junctions (ch06/ch30 photos: every exposed plate edge reads softened).
 
-Dimensions: cad/DIMENSIONS.md "Chapter 6" — annotated (high) footprint,
-legacy thicknesses (photo-verify note).
+Dimensions: cad/DIMENSIONS.md "Chapter 6" (annotated footprint, legacy
+thicknesses; see photo-verify note).
 
 Layout: plates are centred in X and Z. Top-plane sketches map sketch x,y -> global X,-Z and
 stack along +Y. Top plate boss starts at the bottom plate's upper face via
@@ -217,8 +217,8 @@ import _telemetry
 def _as_construction(adapter, entity_id: str) -> None:
     """Flag a registered sketch line as construction geometry.
 
-    ``ConstructionGeometry`` is declared on the base ISketchSegment, not the
-    derived ISketchLine the entity registry binds -- rebind before the set.
+    ``ConstructionGeometry`` lives on base ISketchSegment rather than the
+    derived ISketchLine in the entity registry, so rebind before setting.
     """
     segment = _early_bound(adapter._sketch_entities[entity_id], "ISketchSegment")
     segment.ConstructionGeometry = True
@@ -227,13 +227,11 @@ def _as_construction(adapter, entity_id: str) -> None:
 
 
 def _verify_named_dimension(adapter, full_name: str, expected_mm: float) -> None:
-    """Prove a renamed dimension is the one the recipe meant.
+    """Verify a renamed dimension holds the expected value.
 
-    ``name_dimensions`` renames by CREATION ORDER, so any feature that emits
-    more than one display dimension can hand the name to the wrong value in
-    silence -- an offset-start boss extrude emits its depth AND its start
-    offset, and the two differ by twenty times here. Cheap to check, and the
-    failure it catches would otherwise surface as a wrong number on a sheet.
+    ``name_dimensions`` renames by creation order, so multi-dimension features
+    (like offset-start extrudes, which emit depth and start offset) can assign
+    a name to the wrong parameter without raising.
     """
     raw = adapter.currentModel.Parameter(full_name)
     if raw is None:
@@ -248,23 +246,18 @@ def _verify_named_dimension(adapter, full_name: str, expected_mm: float) -> None
 PART_NAME = "fr-harmonic-base"
 MATERIAL = "Gray Cast Iron"  # see _appearance.apply_material docstring
 
-# Plate nominal geometry (BOTTOM_*/TOP_*) lives in fr_harmonic_base_spec -- the
-# COM-free contract the drawing shares. DIMENSIONS.md ch6: 46 cm / 28 cm callouts
-# = 18.1 x 11.0 in (annotated); the length keeps the legacy 18.0 in and the
-# thicknesses come from the legacy HarmonicBase.cs (photo-verify M2 note). The
-# DEPTH deliberately no longer follows the 28 cm callout: fr_harmonic_base_spec
-# widens the pad to 10.81 (slab 11.31, same 0.25 in reveal per side) so the
-# socket-to-pad-edge land is equal on both axes to half a .01 step -- asserted below.
+# Plate nominals (BOTTOM_*/TOP_*) live in fr_harmonic_base_spec.
+# DIMENSIONS.md ch6 annotates 46 x 28 cm (18.1 x 11.0 in); length keeps legacy
+# 18.0 in and thicknesses come from HarmonicBase.cs (photo-verify M2 note).
+# Pad width is widened to 10.81 (slab 11.31, 0.25 in reveal/side) so socket-to-
+# pad-edge land matches on both axes within 0.005 in (asserted below).
 IN = 25.4
-# The minimum land between neighbouring cavities, bores and edges (.040).
+# Minimum land between neighbouring cavities, bores, and edges (.040).
 LAND_FLOOR_MM = 1.016
 
-# The four column sockets, their stations and their bore surface finishes now
-# live in fr_harmonic_base_spec: the sheet may only source a surface-finish
-# control from a part SPEC, and the bore size reaches that spec through the
-# leaf module frame_column_stations. Bore diameters remain nominal CAD
-# geometry -- match-fit production sockets to their assigned actual MHA-FR-03
-# tubes, not to a fixed diameter band.
+# Column sockets, stations, and bore finishes live in fr_harmonic_base_spec
+# (bore size from frame_column_stations). Production sockets are match-fit to
+# their assigned MHA-FR-03 tubes; bores remain nominal in CAD.
 BASE_SPOTFACE_PLANE_Z = TOP_WIDTH / 2.0
 BASE_SPOTFACE_DEPTH = BASE_SPOTFACE_PLANE_Z - BASE_SCREW_SEAT_Z
 BASE_SCREW_FACES = (("front", -1.0, True), ("rear", 1.0, False))
@@ -275,62 +268,38 @@ if BASE_SPOTFACE_DEPTH <= 0.0:
 
 HOLE_XZ = SUPPORT_HOLD_DOWN_XZ
 
-# Edge finishing (chamfer external, fillet internal).
-# The machined plate gets 45-degree edge breaks on every external edge: the
-# exposed top rims and the underside rim at .06 legs (single-pass mill/file
-# breaks). The one internal
-# wall junction -- the pad side walls meeting the flange top face -- carries a
-# 0.5 root fillet, which is NOT a print requirement: a 0.5 mm internal root
-# cannot be measured with hobby-shop kit (it needs an optical comparator or a
-# radius gauge under magnification), so the sheet carries no radius callout
-# and the deck cutter's own corner defines it (2026-09 review). Every
-# mechanism hole sits >= 26 from every plate edge; the closest seats to a deck
-# edge are the nameplate taps (NAMEPLATE_SCREW_XZ), about .3 inside the
-# deck's west edge -- clear of its .03 break, so no break touches a seat.
-# Plan corners are ROUNDED, not chamfered (2026-09 photo re-derive): every
-# ch30 plate (p002/p003 front corners, p006 rear) shows the casting's vertical
-# corners as one large radius running the full height, flange and pad
-# together. .88 on the flange; the pad's radius is .25 smaller so the
-# two arcs stay concentric across the .25 reveal.
+# Edge finishing: 45° .06 edge breaks on exposed top and underside rims;
+# 0.5 mm pad-to-flange root fillet is modelled from cutter-corner radius and
+# omitted from the print (2026-09 review). Nearest deck holes are nameplate taps
+# (~.3 inside west edge, clear of .03 break).
+# Full-height rounded plan corners (2026-09 photo re-derive, ch30 p002/p003/p006):
+# R.88 flange and concentric R.63 pad across the .25 reveal.
 FLANGE_CORNER_R = 22.352  # .88
 PAD_CORNER_R = FLANGE_CORNER_R - (BOTTOM_LENGTH - TOP_LENGTH) / 2.0  # .63
 RIM_CHAMFER = 1.524  # .06 legs, top rims + underside rim
 PAD_ROOT_R = 0.5  # pad-to-flange root fillet; modelled, never called out
 
-# Black deck + green land (user ruling 2026-10-09; ch11 p.21, ch13 p.25 and
-# ch30 p002/p003/p006 show a BLACK panel on the green casting top). The raised
-# rim of the 2026-09 re-derive is gone: the panel is a machined pad DECK_RISE
-# proud of the green top, centred on it, so the nameplate and every seat stay
-# on the deck at STACK_HEIGHT while the column sockets open on the green land.
-# The deck face is painted PANEL_BLACK at the FACE level (part and body stay
-# casting green). DECK_* live in fr_harmonic_base_spec.
+# Black deck + green land (user ruling 2026-10-09; ch11 p.21, ch13 p.25, ch30
+# p002/p003/p006): machined pad DECK_RISE above green casting top, painted
+# PANEL_BLACK at face level so nameplate/seats sit at STACK_HEIGHT while column
+# sockets open on the green land. DECK_* constants live in fr_harmonic_base_spec.
 
-# Stamped serial number (2026-09-02, ch26 p.70 page001_img02/03): a hand-stamped
-# "2" on the deck. Cut from the vendored closed-region DXF
-# (gen_base_serial_dxf.py regenerates it from these constants) on a plane at
-# the deck top, SERIAL_DEPTH deep. Since the 2026-10-09 ruling it sits in the
-# deck's north-west (+X, +Z) corner, about 6 mm (.24) in from both deck edges
-# -- clear of the nameplate on the deck's west end and of the corner's break.
-# The stamp prints APPROX AS SHOWN, so its station stays put (and its DXF
-# unchanged) rather than following the deck's inch edges.
+# Stamped serial "2" (2026-09-02, ch26 p.70 page001_img02/03): cut from vendored
+# DXF (gen_base_serial_dxf.py) SERIAL_DEPTH deep into the deck NW corner
+# (+X, +Z, ~6 mm from edges, clear of nameplate and edge break; user ruling
+# 2026-10-09). Prints APPROX AS SHOWN, so station and DXF stay fixed.
 SERIAL_TEXT = "2"
-# Owner decision 2026-11-19 (#3124, item 1): a purchased 1/8 figure stamp
-# set, the nearest standard size to the p.70 macro's small hand stamp; the
-# drawing names the set, not a decimal height.
+# Owner decision 2026-11-19 (#3124, item 1): standard 1/8 figure stamp set.
 SERIAL_HEIGHT_MM = 3.175  # 1/8 in
-SERIAL_DEPTH = 0.3  # a stamp, not an engraving
+SERIAL_DEPTH = 0.3  # stamp depth
 SERIAL_XZ = (161.0, 124.25)
-# Top-sketch (sx, sy) maps to model (sx, STACK_HEIGHT, -sy), and native *Top
-# projects model (X, Z) to paper (X, -Z). Keep glyph +Y along sketch +Y:
-# the native R7 PDF confirmed the former setting vertically reflected the "2".
+# Keep glyph +Y along sketch +Y (native R7 PDF caught vertical reflection).
 SERIAL_MIRROR_Y = True
 SERIAL_DXF = REFERENCES_DIR / "base-serial.dxf"
 SERIAL_AREA_MM2 = 2.5534  # pinned from gen_base_serial_dxf's summary (net glyph area)
 
-# Cone swing hardware, through-tapped from the TOP face. MACHINE-handed coords.
-# The platform recipe owns the shared lock/stop contact calculation; the base
-# supplies its installed pivot station (cone_line.PIVOT_XZ, the swing pivot
-# on the cone journal line) and exact purchased-hardware diameters.
+# Cone swing hardware, through-tapped from top face (machine-handed coords).
+# Pivot station from cone_line.PIVOT_XZ; lock/stop contacts from platform spec.
 SWING_HARDWARE_GEOMETRY = swing_hardware_geometry(
     PIVOT_SCREW_XZ,
     lock_head_dia=LOCK_HEAD_DIA,
@@ -339,9 +308,8 @@ SWING_HARDWARE_GEOMETRY = swing_hardware_geometry(
 LOCK_KNOB_XZ = SWING_HARDWARE_GEOMETRY.lock_xz
 STOP_SCREW_XZ = SWING_HARDWARE_GEOMETRY.stop_xz
 
-# The shoulder screw's unchanged threaded tail enters the through-tapped deck.
-# The stock lock stud inserts 12.70 through the platform, or19.05 in its
-# bare-base fencing pose. Insertion is not synonymous with engaged thread.
+# Shoulder screw tail enters through-tapped deck; stock lock stud inserts
+# 12.70 through platform (19.05 in bare-base pose).
 LOCK_STUD_ENGAGEMENT = LOCK_STUD_LEN - PLATE_T
 
 # Alignment-pinion rig hold-downs: four through #8-32 seats under the two
@@ -438,8 +406,7 @@ PEDESTAL_SCREW_HOLE_DIA = blind_cut_dia_mm(PEDESTAL_SEAT_SPEC)
 NAMEPLATE_SCREW_HOLE_DIA = blind_cut_dia_mm(NAMEPLATE_SEAT_SPEC)
 
 # Socket cylinders occupy Y=1.00..1.88, overlapping the deepest vertical-seat
-# envelopes. Check plan walls against every known base cavity, not just the
-# visually nearest nameplate holes.
+# envelopes; check plan walls against all base cavities.
 COLUMN_SOCKET_NEAREST_OCCUPANT_WALL = min(
     math.dist(socket, occupant) - (COLUMN_SOCKET_DIAMETER + occupant_dia) / 2.0
     for socket in COLUMN_SOCKET_XZ
@@ -459,12 +426,8 @@ if COLUMN_SOCKET_NEAREST_OCCUPANT_WALL < LAND_FLOOR_MM:
     raise AssertionError(
         "base column socket leaves less than .040 wall to another base cavity"
     )
-# Nominal model-space land from each bore to the pad edge, on the green top
-# the sockets open on (user ruling 2026-10-09). Its worst case is proven
-# below. TOP_WIDTH is sized so this land is EQUAL on both axes to half a .01
-# step (.005): the 2026-09 blind machinist review rejected the former 10.5 in
-# pad, whose land in Z could not survive the coordinate stack while every
-# table dimension stayed in tolerance.
+# Nominal bore-to-pad-edge land on the green top (user ruling 2026-10-09).
+# TOP_WIDTH makes both axes equal within .005 in (2026-09 blind machinist review).
 COLUMN_SOCKET_LAND_X = min(
     TOP_LENGTH / 2.0 - abs(x) - COLUMN_SOCKET_DIAMETER / 2.0
     for x, _z in COLUMN_SOCKET_XZ
@@ -490,11 +453,9 @@ COLUMN_SOCKET_DECK_GAP = min(
 if COLUMN_SOCKET_DECK_GAP < LAND_FLOOR_MM:
     raise AssertionError("base column socket crowds the raised deck")
 
-# The finished land between each bore and the pad edge's break must stay
-# .040 wide and continuous (2026-09 blind machinist review). It used to be
-# a sheet note ("MIN ... AFTER MATCHING AND EDGE BREAK"), which put a
-# dimension in a note (hb-render-4 eye pass); the stack below proves every
-# in-tolerance part meets it, so the sheet needs no note.
+# Minimum finished land between bore and pad-edge break (.040 continuous,
+# 2026-09 blind machinist review; verified by stack below so no sheet note is
+# needed, hb-render-4 eye pass).
 COLUMN_SOCKET_LAND_MIN = LAND_FLOOR_MM
 
 
@@ -707,8 +668,7 @@ CROSS_TAP_LUG_SHAPES = tuple(
     for x, z in COLUMN_SOCKET_XZ
 )
 
-# One inventory for all18 unchanged deck stations and their real retained metal.
-# Material contracts include each transfer rectangle, not only nominal axes.
+# Inventory of all 18 deck stations and their retained metal (including transfer envelopes).
 THROUGH_SEAT_GROUPS = (
     ("SupportHoldDownSeats", HOLD_DOWN_SEAT_SPEC, HOLE_XZ, (0.0, 0.0)),
     ("PivotSeat", PIVOT_SEAT_SPEC, (PIVOT_SCREW_XZ,), (0.0, 0.0)),
@@ -726,8 +686,8 @@ THROUGH_SEAT_MATERIAL: dict[str, tuple[ThroughSeatMaterial, ...]] = {
 if sum(len(stations) for _tag, _seat, stations, _envelope in THROUGH_SEAT_GROUPS) != 18:
     raise AssertionError("base must retain all18 deck-seat stations")
 
-# Complete circular exits, not just nominal axes: scan every drill/thread,
-# transfer rectangle, wall, rib, socket, lug and all 28 finite R MAX patches.
+# Check full circular exits across every drill/thread, transfer envelope, wall,
+# rib, socket, lug, and all 28 finite R MAX patches.
 THROUGH_SEAT_POCKET_CLEARANCES = {
     tag: tuple(through_seat_pocket_clearances_mm(seat, xz, envelope_xz=envelope)
                for xz in stations)
@@ -756,11 +716,9 @@ for _tag, _seat, _stations, _envelope in THROUGH_SEAT_GROUPS:
         if _capacity < 1.5 * THREAD_MAJOR_MM[_seat.size] - 1e-9:
             raise AssertionError(f"{_tag}: retained full-form capacity {_capacity:.4f} <1.5D")
 
-# Real stock/source-model overlap, distinct from female capacity. No unprovided
-# supplier tolerances are manufactured from title-block rows. Known printed
-# grips and the stop/foot's qualified same-SKU length limits are included.
-# The pivot retains its existing inspected >=1D acceptance; its vendor
-# shoulder undercut and tip already preclude1.5D before this geometry change.
+# Installed stock/source-model overlap (distinct from female capacity).
+# Uses known printed grips and stop/foot SKU length limits; pivot keeps its
+# inspected >= 1D acceptance (shoulder undercut and tip preclude 1.5D).
 _SPRING_THICKNESS_MAX = SPRING_THICKNESS + deviations(SPRING_THICKNESS_BAND)[1]
 _NOMINAL_STOCK_WINDOWS = (
     ("SupportHoldDownSeats", HOLD_DOWN_INSERTION_MIN_MM,
@@ -793,10 +751,8 @@ require_lock_seat_fit(
     LOCK_SEAT_SPEC, PLATE_T, LOCK_STUD_LEN, material=THROUGH_SEAT_MATERIAL["LockSeat"][0]
 )
 require_stop_seat_fit(STOP_SEAT_SPEC, PLATE_T, material=THROUGH_SEAT_MATERIAL["StopSeat"][0])
-# Nameplate external-thread acceptance remains the existing inspected RV-03
-# contract, evaluated by the frame with its actual .XXX plate limits. This
-# receiver still has the same female capacity/clearance and native readback
-# checks as every other through seat; it does not acquire a new1.5D screw rule.
+# Nameplate external-thread acceptance stays on the inspected RV-03 contract
+# (evaluated by the frame); receiver still gets female capacity and readback checks.
 
 # Every other vertical cavity keeps a full drill diameter of plan wall.
 PIVOT_NEAREST_CAVITY_WALL = min(
@@ -928,8 +884,8 @@ def _plan_perimeter(length: float, width: float, corner_r: float) -> float:
 
 
 def _corner_removal(corner_r: float, height: float) -> float:
-    """Volume four plan-corner fillets of corner_r remove from a height-tall
-    rectangular prism (or ADD when the corners are reentrant)."""
+    """Volume four plan-corner fillets of corner_r remove from a prism of
+    ``height`` (or add for reentrant corners)."""
     return 4.0 * _fillet_section_area(corner_r) * height
 
 
@@ -1085,7 +1041,7 @@ def _clip_to_pocket(rect: PocketShape) -> PocketShape:
 
 
 def _pocket_shape_overlap(a: PocketShape, b: PocketShape) -> float:
-    """Plan area two hanging shapes share INSIDE the pocket opening."""
+    """Plan area two hanging shapes share inside the pocket opening."""
     if a[0] == "disc" and b[0] == "disc":
         if math.dist(a[1:3], b[1:3]) < a[3] + b[3]:
             raise AssertionError(f"round pocket bosses {a} and {b} overlap")
@@ -1128,12 +1084,10 @@ def hanging_volume(
 def _through_holes_volume_mm3(seat: HoleSpec, stations) -> float:
     """Integrate actual retained metal over each circular tap-drill footprint.
 
-    These18 stations and their full transferred envelopes are inside the deck,
-    west of the socket/lug regions. In that domain the only additional metal
-    is perimeter wall, either rib and their square reentrant fillets. Reject a
-    future footprint reaching the socket/lug domain rather than silently using
-    a skin-only approximation there. Gaussian disk quadrature retains partial
-    rib/wall intersections and adds no nonexistent118-degree drill point.
+    All 18 stations and their transfer envelopes lie inside the deck, west of
+    the socket/lug domain, so only perimeter wall, ribs, and square reentrant
+    fillets add metal. Gaussian disk quadrature captures partial intersections
+    with no 118° drill point; rejects any footprint reaching the socket/lug zone.
     """
     radius = blind_cut_dia_mm(seat) / 2.0
     nodes, weights = np.polynomial.legendre.leggauss(256)
@@ -1320,7 +1274,7 @@ def _verify_uncut_material(adapter, tag: str, seat: HoleSpec, stations) -> None:
 
 
 def _verify_through_breakthrough(adapter, tag: str, seat: HoleSpec, stations) -> None:
-    """Prove an open bore and its real retained bounds, not just Wizard flags."""
+    """Verify open bore breakthrough and retained cylinder bounds via native rays."""
     radius = blind_cut_dia_mm(seat) / 2.0
     air_points = tuple(
         (x + scale * radius * math.cos(angle), z + scale * radius * math.sin(angle))
@@ -1677,12 +1631,9 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations): the two plate footprints + thicknesses.
-    # The mm suffix is load-bearing -- this is an INCH document and the equation
-    # manager reads BARE numbers in document units (an unsuffixed 457.2 = 457
-    # inches and blows the part up 25.4x). The thicknesses are extrude/offset
-    # feature parameters (not sketch dims); they are named after the features
-    # are created, then driven in the deferred batch below.
+    # Editable globals (``mm`` suffix required: inch document parses bare numbers
+    # in inches). Extrude/offset thicknesses are named after feature creation and
+    # driven in the deferred batch below.
     set_global(adapter, "BottomLength", f"{BOTTOM_LENGTH}mm")
     set_global(adapter, "BottomWidth", f"{BOTTOM_WIDTH}mm")
     set_global(adapter, "BottomThickness", f"{BOTTOM_THICKNESS}mm")
@@ -1715,10 +1666,7 @@ def build(adapter) -> dict[str, str]:
         set_global(adapter, f"Hole{i}X", f"{x}mm")
         set_global(adapter, f"Hole{i}Z", f"{-z}mm")
 
-    # Each sketch DECLARES its dim names + drive equations inline; a per-sketch
-    # SketchDims records each dim in the helper's emission order. Drive equations
-    # are collected here and applied in one deferred batch at the end (every
-    # target must resolve against the finished model).
+    # Collected drive equations, applied in one batch after full model rebuild.
     drive_jobs: list[tuple[str, str]] = []
     ref_planes: list[str] = []
 
@@ -1781,10 +1729,8 @@ def build(adapter) -> dict[str, str]:
     after = _volume(adapter)
     _telemetry.info(f"volume after top plate: {after:.1f} mm^3")
 
-    # Black deck (user ruling 2026-10-09, see DECK_RISE): a DECK_LENGTH x
-    # DECK_WIDTH pad centred on the pad, boss-extruded from the green land so
-    # its depth dimension IS the printed rise. Every deck seat is cut after it,
-    # so each starts on the deck face.
+    # Black deck (user ruling 2026-10-09): centred boss from GREEN_TOP so its
+    # depth dimension is the printed rise and deck seats start on its top face.
     deck = SketchDims()
     check("create_sketch deck", adapter.create_sketch("Top"))
     _define_fixed_edge_rectangle(
@@ -1842,7 +1788,7 @@ def build(adapter) -> dict[str, str]:
     check("exit_sketch pocket", adapter.exit_sketch())
     name_last_feature(adapter, "PocketProfile")
     drive_jobs += pocket.apply(adapter, "PocketProfile")
-    # The Top plane IS the underside, so the cut runs up (+Y) into the part.
+    # Top plane lies on the underside, so the cut runs +Y into the part.
     check(
         "cut underside pocket",
         adapter.create_cut_extrude(
@@ -1989,11 +1935,9 @@ def build(adapter) -> dict[str, str]:
         dims.record(location[0], location_drives[0])
         dims.record(location[1], location_drives[1])
 
-    # Both ribs keep their full span, RIB_RELIEF clear of the bench and ending
-    # mid-wall. Each is an offset-start boss, so its start offset IS the relief.
-    # Each rib's NW corner is placed from X0 Y0 (CrossRibX locates the cross
-    # rib's west face, LongRibY the long rib's rear face). The cross rib alone
-    # translates by the spec-owned CrossRibCenterX; no local reliefs are cut.
+    # Full-span ribs relieved RIB_RELIEF above bench, ending mid-wall (start
+    # offset equals relief). NW corner located from X0 Y0; CrossRib translates
+    # by CrossRibCenterX.
     for tag, rib_shape, label, names, drives, location_drives in (
         (
             "LongRib",
@@ -2042,8 +1986,7 @@ def build(adapter) -> dict[str, str]:
         drive_jobs += rib.apply(adapter, f"{tag}Profile")
         extrude_at_offset(adapter, POCKET_CEILING_Y - RIB_RELIEF, RIB_RELIEF)
         name_last_feature(adapter, tag)
-        # The sheet's section B-B cuts at constant x and so slices the LONG
-        # rib: that rib carries the printed RibRelief.
+        # Section B-B cuts at constant X, slicing the long rib (owns printed RibRelief).
         relief_name = "RibRelief" if tag == "LongRib" else f"{tag}Relief"
         rib_dims = name_dimensions(adapter, tag, [f"{tag}Height", relief_name])
         _verify_named_dimension(
@@ -2459,15 +2402,11 @@ def build(adapter) -> dict[str, str]:
             0.05 * v_clear + 2.0,
         )
 
-    # Plan corners: one full-height radius per plate. The pad FIRST (one side
-    # face, so one edge from the flange top to the green land) at
-    # PAD_CORNER_R, then the flange's four vertical corner edges at the
-    # concentric FLANGE_CORNER_R -- in that order: the flange arc passes 0.19
-    # inside the pad's square corner, so filleting the flange while the pad
-    # corner is still square has to cut the pad and SolidWorks refuses
-    # ("Failed to create fillet", seat build); rounded first, the pad corner
-    # sits 6.35 inside the flange arc. Then the deck's four corners at
-    # DECK_CORNER_R (the photographed panel reads round-cornered).
+    # Plan corners: round the pad first (PAD_CORNER_R), then the concentric
+    # flange (FLANGE_CORNER_R), then the deck (DECK_CORNER_R). Order matters:
+    # the flange arc passes 0.19 mm inside a square pad corner, causing
+    # SolidWorks to fail ("Failed to create fillet"); rounding the pad first
+    # leaves 6.35 mm clearance.
     check(
         "fillet pad plan corners",
         adapter.add_fillet(
@@ -2610,10 +2549,7 @@ def build(adapter) -> dict[str, str]:
         adapter, "underside edge break", after - v_break, 0.02 * v_break + 5.0
     )
 
-    # Pad root: the one INTERNAL wall junction -- the pad sides meeting the
-    # flange top face -- filleted at the R0.50 note 1 caps (the cutter-corner
-    # radius that machining the reveal leaves anyway). Reentrant: ADDS
-    # material along the pad's rounded base outline.
+    # Pad-to-flange internal root fillet (R0.50 cutter-corner radius); adds material.
     check(
         "fillet pad root",
         adapter.add_fillet(
@@ -2632,10 +2568,8 @@ def build(adapter) -> dict[str, str]:
         adapter, "pad root fillet", after + v_root, 0.05 * v_root + 3.0
     )
 
-    # Stamped serial "2" in the deck's NW corner: import the closed-region DXF
-    # onto a plane at the deck top (STACK_HEIGHT) and cut it mid-plane both
-    # ways (the up side cuts air), removing net-area x SERIAL_DEPTH -- bounded
-    # like the nameplate engraving (no closed form for the traced glyph).
+    # Stamped serial "2" in deck NW corner: import closed DXF on STACK_HEIGHT
+    # plane and cut mid-plane (upward half cuts air), removing net_area * SERIAL_DEPTH.
     if not SERIAL_DXF.is_file():
         raise RuntimeError(f"serial DXF not found: {SERIAL_DXF}")
     serial_plane = check(
@@ -2883,10 +2817,9 @@ def build(adapter) -> dict[str, str]:
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)
-    # Decimal places are the tolerance statement, so they are authored HERE
-    # and the drawing only reads them back (drawing-simplicity-policy.md `How the repository implements the guidelines`). Same for the one
-    # dimension whose band is not the title block's: a spotface may run deep,
-    # never shallow, or the screw head rocks on an unfaced ring.
+    # Decimal places and explicit bands are authored here and read back by the
+    # drawing (drawing-simplicity-policy.md). Spotface depth may run deep,
+    # never shallow (or the screw head rocks on an unfaced ring).
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     # Tolerances print in the sheet's inch at the nominal's places: in mm a
     # .002 band needs four (0.0508), which printed ".483 +-.0020".
@@ -2898,8 +2831,8 @@ def build(adapter) -> dict[str, str]:
         places=DRAWING_PRECISION["BaseSpotFaceRear"]["SpotFaceDepth"],
         display_unit=UNIT,
     )
-    # Every pocket corner fillet prints as one single limit, "R.23 MAX":
-    # swTolMAX prints the nominal then MAX, so the modelled radius IS the max.
+    # Pocket corner fillets print as a single limit ("R.23 MAX"); swTolMAX
+    # prints the nominal value followed by MAX.
     _display, fillet_radius = _named_dimension(
         adapter, "PocketFillets", "PocketFilletRadius"
     )

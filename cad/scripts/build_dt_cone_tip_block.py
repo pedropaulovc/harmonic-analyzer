@@ -1,32 +1,20 @@
-r"""Reproduction script: cone tip block (book ch. 12, p. 18; video 4/4 stills).
+r"""Build the cone tip block (book ch. 12, p. 18; video 4/4 stills).
 
-The small adjuster-support block at the thin end of the cone shaft. It stands
-on the swing platform beside the pivot and carries the end screw (MHA-DT-39,
-a 1/4-28 slotted fillister threaded through it from the north face); the
-screw's end stands proud of the south face, bears on the brass bushing on
-T006's pivot and carries that pivot in its drilled hole, which sets the shaft's
-end play (owner decision C1 keyed, 2026-11-09, PR #1992). The block and whole
-cone set swing as one unit about the platform's pivot axis.
+Adjuster-support block at the thin end of the cone shaft, mounted on the swing
+platform beside the pivot. Carries the 1/4-28 slotted fillister end screw
+(MHA-DT-39) threaded from the north face; the screw end bears on T006's brass
+bushing and sets shaft end play (owner decision C1 keyed, 2026-11-09, PR #1992).
 
-Dimensions estimated from the p.18 top-down and the v4_t00393 still
-(low). The adjuster axis above the block base is ADJUSTER_AXIS_HEIGHT, and
-ADJUSTER_AXIS_HEIGHT + PLATE_T must equal the drive height above the base top
--- asserted module-level in build_dt_drive_train_assembly.
+Dimensions from the p.18 top-down and v4_t00393 still; ``ADJUSTER_AXIS_HEIGHT +
+PLATE_T`` equals the drive height above base top (asserted in
+``build_dt_drive_train_assembly``). Per user ruling (2026-09-29,
+eight-views-4.png lower right), this is a straight prism with one #4-40 blind
+foot tap (``FootBore``) offset ``FOOT_TAP_OFFSET_X`` from the adjuster axis.
 
-User ruling (2026-09-29, eight-views-4.png lower right): a straight prism
-standing directly on the swing platform, with no flange, heel relief, slot or
-shim.  One #4-40 socket head cap screw rises from the platform's underside
-counterbore into a blind tap in the foot (FootBore), FOOT_TAP_OFFSET_X off the
-adjuster axis like the platform's hole off the cone line, so the hole, not a
-fit-up slide, fixes the block's station.
-
-Layout: block standing on the Top plane, plan centred on the origin,
-adjuster axis along Z at y = ADJUSTER_AXIS_HEIGHT (the assembly rotates the
-block about Y to align it with the cone axis). Named "adjuster axis" for the
-view-independent coaxial mate to the end screw, and "dowel axis"
-(vertical through the MHA-DT-VN-69 locating dowel's bonded hole; rule-23
-retention, owner ruling 2026-11-07 (MHA-DT-00 rubric sample, PR #2248)) for
-the dowel's mate.
+Layout: stands on Top centred on origin, adjuster axis along Z at
+``y = ADJUSTER_AXIS_HEIGHT``. Emits named ``adjuster axis`` (end screw mate)
+and ``dowel axis`` (MHA-DT-VN-69 bonded locating dowel; rule-23 retention,
+owner ruling 2026-11-07, MHA-DT-00 rubric sample, PR #2248).
 
 Run (SolidWorks already open)::
 
@@ -121,17 +109,10 @@ REFERENCE_SKETCHES = (
     "DowelXReference",
 )
 
-# Geometry envelope comes from dt_cone_tip_block_spec — the drawing's single
-# source of the marked dimensions — so a spec correction rebuilds the SLDPRT
-# from the same values the print annotates (BLOCK_X/BLOCK_Z/BLOCK_HEIGHT,
-# threads, pinch height, slit width).
-# --- adjuster + pinch lock (item 5, v4_t00471 / 7:49) ------------------------
-# Native 1/4-28 adjuster thread tapped THROUGH the block (drawing-guidelines.md
-# rule 18 (thread engagement) E11/W1). Its tap-drill diameter is manufacturing
-# geometry, distinct from the purchased screw's true major-diameter solid.  The
-# end screw threads through it from the north face.
-# McMaster 91794A112 is a #4-40 screw. The near jaw receives a normal-fit #4
-# clearance hole; the far jaw carries the coaxial #4-40 UNC-2B thread.
+# Envelope and feature parameters come from dt_cone_tip_block_spec (shared with
+# the drawing). Adjuster + pinch lock (item 5, v4_t00471 / 7:49): native 1/4-28
+# through tap (drawing-guidelines.md rule 18 E11/W1) plus McMaster 91794A112
+# #4-40 pinch screw (normal #4 clearance in near jaw, #4-40 UNC-2B in far jaw).
 PINCH_BORE_Y = PINCH_HEIGHT
 # The side face PassageCenter and FootTapX measure from (sketch x on the
 # Front and Top planes, both +X to the right).
@@ -210,12 +191,10 @@ def _author_reference_dimension(
     dimension_name: str,
     drive_expression: str,
 ) -> None:
-    """Author one model-owned drawing location: two sketch points and the
-    one driving dimension between them.  Points, not a construction line:
-    the drawing shows each reference sketch in the view it dimensions, and
-    a line under a face's edge printed grey over the object line (machinist
-    review of cd1153854; #1688; the TL-22 nut bracket's and MHA-DT-16's
-    points-only idiom)."""
+    """Create a two-point reference sketch with one driving dimension. Uses
+    points instead of a construction line because lines under a face edge
+    printed grey over the object outline when unhidden on the sheet (machinist
+    review of cd1153854; #1688)."""
     check(
         f"create_sketch {feature_name}",
         adapter.create_sketch(plane),
@@ -251,12 +230,8 @@ def _author_reference_dimension(
 
 
 def _blank_reference_sketches(adapter, sketches: tuple[str, ...]) -> None:
-    """Hide the reference sketches in the part so no instance renders them.
-
-    Unabsorbed sketches default to SHOWN: 8929d954's drive-train isometric
-    printed these points and dash-dot lines on the slit block.  The drawing
-    still imports their dimensions (hidden-feature dims are included).
-    """
+    """Hide unabsorbed reference sketches so assemblies do not render them
+    (8929d954); drawings still import their dimensions."""
     part_doc = _early_bound(adapter.currentModel, "IPartDoc")
     for sketch in sketches:
         blank_sketch(adapter, sketch)
@@ -271,16 +246,12 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
-    # is an INCH document and the equation manager reads BARE numbers in
-    # document units (an unsuffixed 14 = 14 in).
+    # Editable globals (mm suffixes required in this inch document; adjuster
+    # and pinch tap diameters come from Hole Wizard ANSI-inch tables).
     set_global(adapter, "BlockX", f"{BLOCK_X}mm")
     set_global(adapter, "BlockZ", f"{BLOCK_Z}mm")
     set_global(adapter, "BlockHeight", f"{BLOCK_HEIGHT}mm")
     set_global(adapter, "AdjusterAxisHeight", f"{ADJUSTER_AXIS_HEIGHT}mm")
-    # (The old AdjusterBoreDia/PinchBoreDia knobs are gone: both are now native
-    # Hole Wizard TAPPED features whose diameters come from the ANSI-inch tap
-    # tables, not driven dims.)
     set_global(adapter, "SlitW", f"{SLIT_W}mm")
     set_global(adapter, "SlitDepth", f"{SLIT_DEPTH}mm")
     set_global(adapter, "PinchRise", f"{PINCH_RISE}mm")
@@ -317,18 +288,15 @@ def build(adapter) -> dict[str, str]:
         adapter.create_extrusion(ExtrusionParameters(depth=BLOCK_HEIGHT)),
     )
     name_last_feature(adapter, "Block")
-    # Name the extrude DEPTH so the block height is a markable drawing dimension.
+    # Name the extrude depth so block height can be marked for the drawing.
     block_depth_dim = name_dimensions(adapter, "Block", ["BlockHt"])
     drive_jobs += [(block_depth_dim[0], '"BlockHeight"')]
     v_block = BLOCK_X * BLOCK_Z * BLOCK_HEIGHT
     volume = volume_check(adapter, "block", v_block, 0.005 * v_block)
 
-    # Adjuster interface (v4_t00471 / 7:49; drawing-guidelines.md rule 18 (thread
-    # engagement) E11/W1): ONE native Hole Wizard 1/4-28 TAPPED hole THROUGH the
-    # block on the cone axis.  The end screw threads in from the north face and
-    # stands proud of the south face, where it bears on the tip's bushing.
-    # Drilled while the body is still simple (block only), so the removed
-    # volume is the plain tap-drill cylinder.
+    # Adjuster thread (v4_t00471 / 7:49; drawing-guidelines.md rule 18 E11/W1):
+    # native Hole Wizard 1/4-28 through tap on the cone axis, drilled before
+    # the slit so its removed volume is a clean cylinder.
     adjuster_cut = wizard_holes(
         adapter, ADJUSTER_BORE_SPEC,
         [[0.0, ADJUSTER_AXIS_HEIGHT, BLOCK_Z / 2.0]],
@@ -388,17 +356,10 @@ def build(adapter) -> dict[str, str]:
         adapter, "top slit", volume - _slit_removed(), 0.02 * _slit_removed()
     )
 
-    # Pinch screw cross-bore: native #4-40 tap through both jaws, followed by a
-    # normal-fit #4 clearance through the +X near jaw only. The screw slips
-    # through the head-side jaw and pulls against threads in the far jaw.
-    # Both features run along local X at (y = PINCH_BORE_Y, z = PINCH_Z, .22
-    # from the north face) from the +X block face; the placement's z
-    # dimension holds PINCH_Z's magnitude, driven from PinchDepthCenter.  On
-    # the .44 block (#2726) .22 is the half depth, PINCH_Z is zero and the
-    # point takes a vertical relation to the origin instead (_holes cannot
-    # dimension a zero distance).  The slit splits the cylinder into two
-    # solid halves, so the through cut removes tap-drill area over
-    # (BLOCK_X - SLIT_W) of material.
+    # Pinch screw cross-bore along X from +X face: #4-40 tap through both jaws
+    # (material length BLOCK_X - SLIT_W), then normal #4 clearance through the
+    # +X near jaw. When PINCH_Z == 0 (#2726), omit the z dim since _holes
+    # cannot dimension zero distance and use a vertical relation to origin.
     pinch_cz = (
         (None, None)
         if abs(PINCH_Z) < 1e-12
@@ -455,13 +416,9 @@ def build(adapter) -> dict[str, str]:
     v_foot = blind_hole_volume_mm3(FOOT_BORE_DIA, FOOT_BORE_SPEC.depth_mm)
     volume = volume_check(adapter, "foot tap", volume - v_foot, 0.03 * v_foot)
 
-    # Locating dowel (rule-23 retention, owner ruling 2026-11-07 (MHA-DT-00
-    # rubric sample, PR #2248)): a 1/16 drilled hole
-    # up into the foot, the MHA-DT-VN-69 pin bonded to its floor up
-    # through the platform, on the tap's line DOWEL_FROM_TAP toward +X.
-    # Match-drilled up through MHA-DT-20 at MHA-DT-00 step end-play-set,
-    # modelled at its nominal station.  The Top plane IS the foot, so the cut
-    # runs up (+Y) into the block.
+    # Locating dowel (rule-23 retention, owner ruling 2026-11-07, MHA-DT-00
+    # rubric sample, PR #2248): 1/16 hole cut up (+Y) from Top into the foot,
+    # match-drilled through MHA-DT-20 at step end-play-set for bonded MHA-DT-VN-69.
     dowel = SketchDims()
     check("create_sketch dowel ream", adapter.create_sketch("Top"))
     define_circle(
@@ -490,23 +447,17 @@ def build(adapter) -> dict[str, str]:
     v_dowel = math.pi * (DOWEL_HOLE_DIA / 2.0) ** 2 * DOWEL_HOLE_DEPTH
     volume = volume_check(adapter, "dowel ream", volume - v_dowel, 0.03 * v_dowel)
 
-    # Named bore axis for the view-independent coaxial mate: the shaft tip
-    # positions this block (coaxial + axial distance), no face picks.
+    # Named axes for view-independent assembly mates: adjuster (end screw),
+    # pinch (pinch screw along X), and dowel (vertical, MHA-DT-VN-69).
     name_bore_axis(
         adapter, "Top Plane", ADJUSTER_AXIS_HEIGHT, "Right Plane", 0.0,
         "adjuster axis", drive_a='"AdjusterAxisHeight"', drive_jobs=drive_jobs,
     )
-    # Second named axis (Axis2): the pinch-screw cross-bore, along local X at
-    # the slit -- the assembly locates the pinch screw on it.
     name_bore_axis(
         adapter, "Top Plane", PINCH_BORE_Y, "Front Plane", PINCH_Z, "pinch axis",
         drive_a='"PinchBoreY"', drive_b='"PinchDepthCenter" - "BlockZ" / 2',
         drive_jobs=drive_jobs,
     )
-    # Third axis, NAMED "dowel axis" (the platform's post-mount axes'
-    # pattern): the locating dowel's ream, vertical (Front Plane at the tap's
-    # mid-depth, Right Plane at its station) -- the assembly mates
-    # MHA-DT-VN-69 on it.
     name_bore_axis(
         adapter, "Front Plane", 0.0, "Right Plane", FOOT_TAP_OFFSET_X + DOWEL_FROM_TAP,
         "dowel axis", drive_b='"FootTapOffsetX" + "DowelFromTap"', drive_jobs=drive_jobs,
@@ -538,8 +489,7 @@ def build(adapter) -> dict[str, str]:
         dimension_name="PassageCenter",
         drive_expression='"PassageCenter"',
     )
-    # E11/W1: the axis height, from the foot, once the passage sketch that
-    # carried it was gone.
+    # E11/W1: adjuster axis height from the foot.
     _author_reference_dimension(
         adapter,
         plane="Front",
@@ -564,13 +514,9 @@ def build(adapter) -> dict[str, str]:
         dimension_name="PinchDepthCenter",
         drive_expression='"PinchDepthCenter"',
     )
-    # The pinch-hole centre straight from the foot, on the south face's
-    # outline (the Right plane reads south as sketch +x).  The drawing must
-    # keep this sketch shown in the right view to keep its dimension
-    # (_drawing_hidden_sketches, r21), so its points lie on the face's edge,
-    # as AxisHeight's do on the -X face.  The r3 diagonal from the south
-    # corner to the hole centre printed as a stray line across the view
-    # (machinist review of cc7f631ab, clarity).
+    # Pinch height from the foot along the south-face edge (Right sketch +x is
+    # south). Keeping both points on the edge avoids stray diagonals across the
+    # view when unhidden (_drawing_hidden_sketches r21; machinist review cc7f631ab).
     _author_reference_dimension(
         adapter,
         plane="Right",
@@ -610,12 +556,9 @@ def build(adapter) -> dict[str, str]:
         dimension_name="FootTapZ",
         drive_expression='"FootTapZ"',
     )
-    # The locating dowel's station from the -X face, on the tap's line, a
-    # baseline from FootTapX's datum (rule-23 retention, owner ruling
-    # 2026-11-07 (MHA-DT-00 rubric sample, PR #2248); machinist review of
-    # round 6, #9).  The hole is match-drilled from MHA-DT-20, so the drawing
-    # prints it as a reference with no band; DOWEL_FROM_TAP stays the
-    # relation the cut is placed by.
+    # Locating dowel station from the -X datum (rule-23 retention, owner ruling
+    # 2026-11-07, MHA-DT-00 rubric sample, PR #2248; machinist review round 6 #9).
+    # Prints as a reference with no band since the hole is match-drilled from MHA-DT-20.
     _author_reference_dimension(
         adapter,
         plane="Top",

@@ -171,8 +171,8 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
-    # The mm suffix is load-bearing: the equation manager reads bare numbers in
-    # document units (see build_dt_crankshaft).
+    # Global variables (Tools > Equations). Keep the mm suffix because the
+    # document is in inches (see build_dt_crankshaft).
     for name, value in (
         ("HeadDia", HEAD_DIA),
         ("HeadLength", HEAD_LENGTH),
@@ -395,11 +395,9 @@ def build(adapter) -> dict[str, str]:
     drive_jobs += [(slot_depth_dim[0], '"SlotDepth"')]
     volume_check(adapter, "slotted screw", V_FINAL, 0.02 * V_SLOT)
 
-    # Drawing-only station reference: the overall length, printed as a
-    # reference restatement for stock cut-off.  One construction line on the
-    # axis of the Right plane (the side view's plane) whose single driving
-    # dimension IS the printed value (drawing-simplicity-policy.md `How the repository implements the guidelines`), driven by the same
-    # globals as the profile so no geometry moves.
+    # Reference sketch for stock cut-off overall length (Right plane).
+    # Single construction line on the axis driven by profile globals
+    # (drawing-simplicity-policy.md).
     stations = SketchDims()
     check("create_sketch station reference", adapter.create_sketch("Right"))
     set_sketch_direct_db(adapter, True)
@@ -450,8 +448,7 @@ def build(adapter) -> dict[str, str]:
 
     name_bore_axis(adapter, "Right Plane", 0.0, "Top Plane", 0.0, "screw axis")
 
-    # Apply the deferred drive equations once the whole model exists, then
-    # re-check neutrality: every equation evaluates to its as-built value.
+    # Apply deferred equations and verify volume is unchanged.
     force_rebuild(adapter)
     for dimension, expression in drive_jobs:
         drive_dimension(adapter, dimension, expression)
@@ -488,10 +485,9 @@ def build(adapter) -> dict[str, str]:
         tol_type=UNDER_HEAD_RADIUS_TOL_TYPE,
     )
 
-    # Every model edit -- the material, the appearance, the drawing marks, the
-    # PMI and the hidden reference sketch -- precedes the INSTALLED split, so
-    # the split copies a finished default (the MHA-DT-30 lesson: an edit after
-    # it touches the active configuration only and leaves the other stale).
+    # Author material, appearance, marks, PMI, and blanked sketch before
+    # splitting INSTALLED so both configurations inherit them (MHA-DT-30 lesson:
+    # edits after creating a config only affect the active configuration).
     apply_material(adapter, MATERIAL)
     apply_color(adapter, POLISHED_STEEL)
     clear_dimensions_for_drawing(adapter)

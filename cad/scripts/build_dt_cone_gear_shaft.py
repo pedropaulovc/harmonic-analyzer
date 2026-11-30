@@ -1,46 +1,25 @@
-r"""Reproduction script: cone gear shaft (book ch. 12, pp. 16-21) -- stepped.
+r"""Build the stepped cone gear shaft (book ch. 12, pp. 16-21).
 
-Steel shaft carrying the 20-gear cone set (all gears fixed to and
-rotating with the shaft), with its large-end bearing journal in the green
-pivot post and its tip held through T006's pivot, the brass bushing and the
-end screw in the tip block -- the post and tip block both stand on the swing
-platform, so the whole set pivots out of engagement as one unit (ch. 25;
-p. 18 "pivot").  The book never shows how the gears attach; here (owner
-decision C1 keyed, 2026-11-09, PR #1992; cone_tip_cluster) the 64T and
-T030..T120 slide on the keyed land 1 as a solid touching stack, T024 is
-bonded on the round land 2, and T006's spigot (carrying T018 and T012) is
-bonded in a reamed socket in the shaft's end.
+Carries the 20-gear cone set, rotating in the pivot post journal at the large
+end and supported at the tip through T006's pivot, brass bushing, and tip-block
+end screw so the whole set pivots out of mesh together (ch. 25; p. 18 "pivot").
+Per owner decision C1 keyed (2026-11-09, PR #1992; ``cone_tip_cluster``):
+64T and T030..T120 slide onto keyed land 1 (3/8 in with 1/16 key,
+``cone_land_key``), T024 bonds onto round land 2 (1/4 in), and T006's spigot
+(carrying T018 and T012) bonds into a reamed end socket.
 
-The FRONT STUB end is local z = 0, JOURNAL_PROUD south of the post's front
-face. The integral journal spans the post's derived CONE_BOSS_LENGTH and
-that proud length. The 5/8 bar's as-supplied thrust collar bears on the
-post's north boss face and fills the distance to the 64T's south face.
-The spec derives every downstream station from cone_line, the post, the
-configured cone face/seat pitch and the tip cluster (cone_tip_cluster):
+Local z = 0 is the front stub face, ``JOURNAL_PROUD`` south of the post's front
+face. The integral journal spans ``CONE_BOSS_LENGTH`` plus ``JOURNAL_PROUD`` at
+``JOURNAL_CLEARANCE`` diametral clearance; the 5/8 in thrust collar bears on
+the post's north boss face and spaces the 64T south face. The land step sits
+``SEAT_STEP_SETBACK`` south of T030's north face.
 
-* The journal fits the post at JOURNAL_CLEARANCE diametral clearance.
-* The 3/8 in land carries the 64T and T120..T030 on the 1/16 key
-  (cone_land_key), its keyseat the whole land.
-* The 1/4 in land carries T024 and ends inside its bore; the reamed socket
-  in that end takes T006's spigot.
-
-The land step is SEAT_STEP_SETBACK south of T030's north face.
-
-Dimensions: cad/DIMENSIONS.md "Chapter 12" -- the journal comes from the
-manually rederived v2 post bore and its 42.011 axial body; the gear-seat
-stations and diameters remain the legacy/derived stack (Appendix C #7).
-
-Build: coaxial circles extruded along +Z to each section's end station with
-``merge_result`` -- each smaller cylinder is contained in its larger
-neighbour over the shared length, so the union is exactly the stepped shaft
-(volume check is exact per section).  The keyseat is then cut back from
-land 1's end plane over the land's length, the socket from land 2's end
-plane, and the step root is filleted.
-
-Layout: shaft axis along +Z, large (pivot) end at the origin -- along
-the assembly depth like the gears (`build_dt_cone_gear.py` axis = Z), so
-the drive-train assembly inclines the whole cone set by the configured
-cone-line angle (DIMENSIONS.md ch. 13 drive-train layout).
+Dimensions: ``cad/DIMENSIONS.md`` "Chapter 12" (v2 post bore and 42.011 mm
+axial body; Appendix C #7 gear-seat stack). Coaxial cylinders are extruded
+along +Z with ``merge_result`` so each section's running volume is exact;
+keyseat, end-mill runout, socket, and step-root fillet follow. Shaft axis is +Z
+like ``build_dt_cone_gear.py``; the drive-train assembly inclines the set
+(DIMENSIONS.md ch. 13).
 
 Run (SolidWorks already open)::
 
@@ -115,13 +94,10 @@ MATERIAL = "Plain Carbon Steel"  # see _appearance.apply_material docstring
 # and proud length, and each downstream land follows its gear/tip owner.
 # Diameters agree with the configured gear bores.
 
-# Every length knob and the dimensions it is the ONE owner of (the seat-side
-# gate proves it): SecEnd{i} owns land i's end plane and its depth, SecEnd0
-# the journal and the CollarFace plane, CollarWidth the collar's plane and
-# web (rule 11, round 6: the journal and web run from the collar's thrust
-# face, the gear lands and the tip from its tip-side face, CollarEndPlane),
-# SocketDepth the socket.  The keyseat's length is land 1's, so SecEnd1
-# drives it without owning it.
+# Length globals and the dimensions each singly owns (verified at build end):
+# rule 11 (round 6) splits origins by chucking (SecEnd0 and CollarWidth from
+# CollarFace; SecEnd1 and SecEnd2 from CollarEndPlane). SecEnd1 also drives
+# the keyseat length without exclusively owning it.
 STATION_OWNERS: tuple[tuple[str, float, tuple[str, ...]], ...] = (
     (
         "SecEnd0",
@@ -153,20 +129,10 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations): one diameter + one end station per
-    # section. The mm suffix is load-bearing -- this is an INCH document and the
-    # equation manager reads BARE numbers in document units. The section diameters
-    # come from SECTIONS in inches (the first is the metric v2 journal converted
-    # to inches by the pure-data spec). The end stations are extrude DEPTHS
-    # (feature parameters); each is named Sec{i}End and driven by its SecEnd{i}
-    # global below, so the knobs really reshape the shaft AND the stations are
-    # markable manufacturing dimensions for the drawing. A land sketched on its
-    # own offset plane has that plane's offset driven by the same SecEnd{i}, so
-    # the knob moves the shoulder and the depth back to its origin together.
-    # Rule 11 (round 6): two origins, one per chucking.  SecEnd0 is the
-    # journal (front stub to the collar's thrust face) and CollarWidth the web;
-    # SecEnd1 is the shoulder station and SecEnd2 the tip FROM the collar's
-    # tip-side face.
+    # Editable globals (mm suffixes required because this document uses inches).
+    # Each SecEnd{i} drives both its section extrude depth and offset plane
+    # (rule 11, round 6: SecEnd0 and CollarWidth measure from the collar thrust
+    # face; SecEnd1 and SecEnd2 measure from the collar tip-side face).
     for i, (dia_in, _end_z) in enumerate(SECTIONS):
         set_global(adapter, f"SecDia{i}", f"{dia_in * IN}mm")
         set_global(adapter, f"SecEnd{i}", f"{SECTION_KNOBS[i]}mm")
@@ -180,11 +146,8 @@ def build(adapter) -> dict[str, str]:
 
     drive_jobs: list[tuple[str, str]] = []
 
-    # The collar's south face -- the thrust face the post bears on, the
-    # journal-side origin -- as a named plane, placed from the front face by
-    # the journal and owned like the journal by SecEnd0.  The drive train
-    # seats on it by name: a point pick there is ambiguous (the post face lies
-    # under it).
+    # Named thrust-face plane (journal-side origin, owned by SecEnd0). The
+    # drive train mates to it by name because a point pick hits the post face.
     check(
         "create_plane CollarFace",
         adapter.create_plane(
@@ -196,9 +159,8 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "CollarFace")
     face_dim = name_dimensions(adapter, "CollarFace", ["CollarFaceStation"])
     drive_jobs += [(face_dim[0], '"SecEnd0"')]
-    # The collar's north face, the tip-side origin the gear lands and the tip
-    # are measured from, one web on from the thrust face and owned by
-    # CollarWidth.  The drive train seats the 64T on it by name.
+    # Named tip-side collar plane (gear-land origin, owned by CollarWidth);
+    # the drive train seats the 64T on it by name.
     check(
         "create_plane CollarEndPlane",
         adapter.create_plane(
@@ -221,20 +183,10 @@ def build(adapter) -> dict[str, str]:
             # tip-side face, so the body stays one solid.
             volume = _add_collar(adapter, drive_jobs, volume)
             prev_end = COLLAR_END_STATION
-        # Each land is a cylinder from its origin (the large-end face, or the
-        # collar's tip-side face for the gear-seat lands) to its own end
-        # station, so every smaller land is contained in its larger neighbour
-        # and the running volume stays exact per section.
-        #
-        # WHERE the profile circle sits is a drawing decision: a diameter
-        # dimension can only be dragged into the side view at the station its
-        # sketch occupies.  Sketching every circle on the Front plane put
-        # every diameter at the large-end face, which is why the sheet
-        # used to pile them as leadered callouts beside an end view.  Land 0
-        # is sketched on the Front plane (its circle IS the large-end face);
-        # every other land is sketched on an offset plane AT ITS END STATION
-        # and extruded BACK to its origin, which leaves each diameter on its
-        # own shoulder while the extrude depth is still the station itself.
+        # Land 0 sketches on Front; lands 1+ sketch on offset planes at their
+        # end stations and extrude back to their origin so each diameter
+        # imports onto its own shoulder in the side view while the extrude
+        # depth remains the station length.
         if i == 0:
             plane_name = "Front"
         else:
@@ -250,8 +202,7 @@ def build(adapter) -> dict[str, str]:
             name_last_feature(adapter, plane_name)
             plane_dim = name_dimensions(adapter, plane_name, [f"Sec{i}Station"])
             drive_jobs += [(plane_dim[0], f'"SecEnd{i}"')]
-        # On-axis circle (centre at the origin): define_circle records ONLY the
-        # diameter dim (the X/Z centre slots are relations, not display dims).
+        # On-axis circle: define_circle records only the diameter dimension.
         sec = SketchDims()
         check(f"create_sketch {label}", adapter.create_sketch(plane_name))
         define_circle(
@@ -287,39 +238,27 @@ def build(adapter) -> dict[str, str]:
         adapter, tuple((f"Sec{i}EndPlane", "PLANE") for i in range(1, len(SECTIONS)))
     )
 
-    # The collar's two planes stay as named mate references (the drive train
-    # seats the post's boss face on CollarFace and the 64T on CollarEndPlane,
-    # both by name), so they are hidden, not removed: shown, they would render
-    # in every assembly that places the shaft (#950's save gate).
+    # Hide the collar mate planes so they do not render in assemblies (#950).
     blank_reference_geometry(adapter, (("CollarFace", "PLANE"), ("CollarEndPlane", "PLANE")))
 
-    # Land 1's keyseat (owner decision 2026-11-09, C1 keyed, PR #1992), cut
-    # back from land 1's end plane over the land to one end-mill radius short
-    # of the collar's face, where the end mill's semicircle closes it.  Before
-    # the step root, so the fillet follows the cut.  The cut's own volume, not
-    # the shaft's, sets the gate: run the wrong way off the end plane it meets
-    # only air, since land 2 lies inside the keyseat floor.
+    # Land 1 keyseat (owner decision 2026-11-09, C1 keyed, PR #1992), cut back
+    # from Sec1EndPlane before the step fillet. Gated on the cut's own volume
+    # since a reversed cut meets only air (land 2 sits inside the floor).
     removed = _cut_keyseat(adapter, drive_jobs)
     volume -= removed
     volume_check(adapter, "Sec1 keyseat", volume, 0.1 * removed)
     removed = _cut_keyseat_end(adapter, drive_jobs)
     volume -= removed
-    # The end's own volume, under 1 mm^3, sets its gate: a plunge on the
-    # wrong side of the axis removes a whole fresh disc, twice as much.
+    # Gated on the <1 mm^3 end volume; a wrong-side plunge removes a full disc.
     volume_check(adapter, "Sec1 keyseat end", volume, 0.25 * removed)
-    # The reamed socket for T006's spigot, back from land 2's end plane;
-    # run the wrong way it too meets only air.
+    # Reamed socket for T006's spigot, cut back from Sec2EndPlane.
     removed = _cut_socket(adapter, drive_jobs)
     volume -= removed
     volume_check(adapter, "socket", volume, 0.1 * removed)
 
-    # Step root.  The land-1 to land-2 step is a full circle on land 2 (land
-    # 2 lies inside the keyseat floor), picked once at -X, opposite the
-    # keyseat.  The collar's two roots stay sharp: the post boss and the 64T
-    # bear flat against its faces, and a root radius would stand on the post
-    # bore's and the 64T bore's edges -- the title block's edge break on those
-    # parts is what clears the tool's nose radius.  (The old journal step
-    # edge is buried under the collar.)
+    # Fillet only the land-1 to land-2 step root (picked at -X, opposite the
+    # keyseat). Both collar roots stay sharp so the post boss and 64T seat
+    # flat; their title-block edge breaks clear the tool nose radius.
     check(
         "fillet step root",
         adapter.add_fillet(
@@ -330,8 +269,7 @@ def build(adapter) -> dict[str, str]:
     )
     name_last_feature(adapter, "ShoulderFillets")
     name_dimensions(adapter, "ShoulderFillets", ["ShoulderR"])
-    # An R0.10 root adds a fraction of a mm^3 to the shaft: this checks
-    # that the fillet did not eat a land, not that it moved the number.
+    # Guards against the fillet consuming a land (R0.10 adds <1 mm^3).
     volume_check(adapter, "step fillets", volume, 0.005 * volume)
 
     # Deferred drive equations, then re-check neutrality (each evaluates to the
@@ -351,16 +289,11 @@ def build(adapter) -> dict[str, str]:
 
     apply_material(adapter, MATERIAL)
     report_mass_properties(adapter)
-    # The keyseat's S carries its band on the MODEL dimension, so SolidWorks
-    # renders the limits and re-renders them on a unit change.  The keyseat
-    # width prints (.0625) REF: one pass of a standard 1/16 end mill, key
-    # MHA-DT-VN-71 sliding in (note 1) is its requirement, and
-    # KEYSEAT_WIDTH_BAND stays that cut's analysis band (machinist review r1,
-    # farm run 20261124T110807008Z: band and acceptance on one feature).  The
-    # three turned diameters are made last to their mates and print as
-    # references, and the socket prints its reamer's size: none carries a
-    # band (fit audit 2026-11-23; SECTION_DIA_BANDS stay the stacks'
-    # analysis bands).
+    # Model-owned tolerance bands: Sec1KeyseatS carries its band here. Keyseat
+    # width prints (.0625) REF (1/16 end mill gauged by key MHA-DT-VN-71, note
+    # 1; machinist review r1, 20261124T110807008Z). Turned diameters print as
+    # references matched to their mates and the socket prints its reamer size
+    # with no band (fit audit 2026-11-23; SECTION_DIA_BANDS stay analysis bands).
     for name, band in (("Sec1KeyseatS", cone_land_key.KEYSEAT_S_BAND),):
         set_dimension_bilateral_tolerance(
             adapter,
@@ -370,10 +303,8 @@ def build(adapter) -> dict[str, str]:
             places=DRAWING_PRECISION["Sec1KeyseatProfile"][name],
             display_unit=UNIT,
         )
-    # The step roots' single limit R.004 MAX: the band (0/-R) stays on the
-    # native tolerance as the model's record; swTolMAX prints the model value
-    # then MAX, so the setback books the printed maximum
-    # (build_dt_cylinder_gear._notch_width_max_limit's recipe).
+    # Single limit R.004 MAX on step root (swTolMAX prints nominal + MAX while
+    # retaining the 0/-R deviations on the native tolerance).
     set_dimension_bilateral_tolerance(
         adapter,
         "ShoulderFillets",
@@ -383,13 +314,11 @@ def build(adapter) -> dict[str, str]:
         display_unit=UNIT,
     )
     _shoulder_root_max_limit(adapter)
-    # Display precision is model-owned too (drawing-simplicity-policy.md `How the repository implements the guidelines`).
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)
-    # The land that RUNS carries a roughness symbol.  No datums and no
-    # feature-control frames (drawing-guidelines.md rule 5 (avoid excessive GD&T)).
+    # Running journal carries surface roughness; no datums or FCFs (drawing-guidelines.md rule 5).
     author_part_pmi(adapter, surface_finishes=SURFACE_FINISHES)
     apply_drawing_properties(adapter, PART_NAME, {"Manufacturing Notes": DRAWING_NOTES})
     return save_part_and_images(adapter, PART_NAME)
@@ -409,13 +338,9 @@ def _shoulder_root_max_limit(adapter: Any) -> None:
 def _add_collar(
     adapter: Any, drive_jobs: list[tuple[str, str]], volume: float
 ) -> float:
-    """The thrust collar (#914): the full Ø5/8 disc from CollarEndPlane back
-    onto the collar face, joined to the journal; returns the running volume.
-
-    Built before the gear lands, which start at its tip-side face, so nothing
-    else lies inside it.  CollarWidth drives the plane (above) and the depth,
-    so the knob moves the collar rather than only a depth.
-    """
+    """Extrude the Ø5/8 thrust collar (#914) from CollarEndPlane back to
+    CollarFace and return the running volume. Built before the gear lands so
+    nothing overlaps it; CollarWidth drives both the plane and depth."""
     from solidworks_mcp.adapters.base import ExtrusionParameters
 
     label = f"collar d{COLLAR_DIA:g}mm to z={COLLAR_END_STATION:g}"
@@ -463,21 +388,13 @@ def keyseat_area() -> float:
     return strip - 2.0 * half * floor
 
 
-# Land 1's keyseat is milled with a 1/16 end mill that runs out over land 2
-# and stops short of the collar's tip-side face, leaving its own radius
-# (rule 16; Codjiflo P2 on #2331): the straight keyseat stops at the radius's
-# centre, cone_land_key.KEY_END_SET_MM (.05) north of the collar face (the
-# Sec1KeyseatEndSet knob), and a semicircular end closes it, clear of that face
-# (the 64T's seat) at every printed limit (Codjiflo #2331 4521933063; the
-# shaft spec's KEYSEAT_END_COLLAR_CLEARANCE_MIN_MM).  The key's square south
-# end sits on that line.  The straight cut's length is the land less that
-# set, from the knobs that bound it.
+# Land 1 keyseat ends at a 1/16 end-mill semicircle centred KEY_END_SET_MM
+# (.05 in) north of CollarEndPlane, keeping clearance from the 64T seat face at
+# all printed limits (rule 16; Codjiflo P2 on #2331, 4521933063;
+# KEYSEAT_END_COLLAR_CLEARANCE_MIN_MM).
 KEYSEAT_LENGTH_EXPRESSION = '"SecEnd1" - "Sec1KeyseatEndSet"'
-# The end's sketch locates the radius centre FROM THE COLLAR FACE, where the
-# machinist sets the mill stop (machinist review of 06460fb: the sheet gave
-# no length or end location): a construction line on the collar's tip-side
-# face (its station from the front face, the journal and the web) and the
-# centre KEY_END_SET (Sec1KeyseatEndSet, the sheet's .XX dimension) north of it.
+# Locate the end-mill centre from the collar face for mill stop setup
+# (machinist review of 06460fb).
 KEYSEAT_COLLAR_FACE_EXPRESSION = '"SecEnd0" + "CollarWidth"'
 KEYSEAT_END_SET_EXPRESSION = '"Sec1KeyseatEndSet"'
 KEYSEAT_END_STATION = COLLAR_END_STATION + cone_land_key.KEY_END_SET_MM
@@ -505,19 +422,13 @@ def keyseat_end_volume(steps: int = 4000) -> float:
 
 
 def _cut_keyseat(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:
-    """Cut land 1's keyseat and return the volume removed.
+    """Cut land 1's straight keyseat from Sec1EndPlane and return volume removed.
 
-    Sketched on Sec1EndPlane, where its sizes lie in the plane a section view
-    shows: a rectangle whose inner edge is the keyseat floor, ``Sec1KeyseatWidth`` long and centred on the
-    sketch's x axis, and whose outer edge stands 1 mm clear of the land; a
-    construction line along the x axis from the land's far side (anchored by
-    ``SecDia1``/2 from the axis) to the floor's midpoint, whose length IS
-    ``Sec1KeyseatS`` (ANSI B17.1 S, the across-flat's measurement form).  The
-    cut runs back toward the collar (a blind cut's default, off a plane with
-    material behind it) by the land's length less the end radius's set from
-    the collar face (KEYSEAT_LENGTH_EXPRESSION); _cut_keyseat_end closes it
-    with the end mill's semicircle.  Over that length there is no material
-    outside the land for the rectangle's 1 mm margin to reach.
+    The sketch places a rectangle (inner edge = floor of width
+    ``Sec1KeyseatWidth``, outer edge 1 mm outside land 1) plus a construction
+    line from the far (-X) side to the floor midpoint carrying ANSI B17.1
+    ``Sec1KeyseatS``. Cuts back toward the collar by
+    ``KEYSEAT_LENGTH_EXPRESSION``; ``_cut_keyseat_end`` closes the end radius.
     """
     from solidworks_mcp.adapters.base import ExtrusionParameters
 
@@ -609,28 +520,15 @@ def _cut_keyseat(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:
 
 
 def _cut_keyseat_end(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:
-    """Close the keyseat's collar end with the end mill's semicircle and
-    return the volume removed.
+    """Cut the semicircular end-mill runout at the collar end of land 1's
+    keyseat and return volume removed.
 
-    A Ø``Sec1KeyseatW`` circle centred on the keyseat's centreline at
-    KEYSEAT_END_STATION, sketched on a plane parallel to the Right Plane one
-    millimetre outside land 1 (on the keyseat's +X side), cut mid-plane deep
-    enough to reach the floor: the mid-plane cut needs no direction off the
-    plane, its far half meets only air, and its centre lies where the
-    straight cut stops, so only the collar-side half disc is new.
-
-    The sketch locates the centre from the collar face, as the sheet does:
-    a construction line standing on the collar's tip-side face from the axis
-    to land 1's round on -Y (``Sec1KeyseatCollarFace`` from the origin,
-    driven by the journal and web knobs; ``Sec1KeyseatCollarRise`` =
-    ``SecDia1``/2), the centre on the axis line and ``Sec1KeyseatEndSet``
-    (= KEY_END_SET, the drawing dimension, driven by the ``Sec1KeyseatEndSet``
-    knob) along the shaft from the line's outer end,
-    so its extension lines start at the collar's lower corner in the side
-    view (*Right, model +Y up) and at the centre, and run down to the
-    sheet's length tiers.  Model points map to
-    the sketch through ModelToSketchTransform, which also says which sketch
-    axis runs along the shaft.
+    Sketches a Ø``Sec1KeyseatW`` circle on an offset plane 1 mm outside land 1
+    (+X side) and cuts mid-plane to the keyseat floor so only the collar-side
+    half-disc removes material. A construction line on CollarEndPlane locates
+    the centre by ``Sec1KeyseatEndSet`` so extension lines attach to the lower
+    collar corner in the *Right side view; ``ModelToSketchTransform`` maps
+    model coordinates to the sketch axes.
     """
     from solidworks_mcp.adapters.base import CreatePlaneParameters, ExtrusionParameters
 
@@ -754,12 +652,8 @@ def _sketch_xy_mm(
 
 
 def _cut_socket(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:
-    """Cut the reamed socket for T006's spigot and return the volume removed.
-
-    An on-axis ``SocketDia`` circle on Sec2EndPlane (the shaft's end), cut
-    back into land 2 by ``SocketDepth`` -- the lands' own recipe, so its
-    diameter reads on an end-on view and its depth along the shaft.
-    """
+    """Cut the reamed socket for T006's spigot from Sec2EndPlane and return
+    volume removed."""
     from solidworks_mcp.adapters.base import ExtrusionParameters
 
     label = f"socket d{SOCKET_DIA:g}mm x {SOCKET_DEPTH:g}mm"
@@ -798,13 +692,8 @@ def _as_construction(adapter: Any, entity_id: str) -> None:
 
 
 def _sketch_x_per_model_x(adapter: Any) -> float:
-    """+1 or -1: the active sketch's x per model +X.
-
-    The keyseat's outward normal is the part's +X (the Right plane's normal,
-    the direction the gears' keyways are clocked to); which way a land end plane's
-    sketch x runs is the sketch's to state (ModelToSketchTransform), not ours
-    to assume.
-    """
+    """Return +1 or -1 for the active sketch's x direction along model +X
+    (via ``ModelToSketchTransform``), used to orient the +X keyseat."""
     sketch = _early_bound(adapter.currentModel.SketchManager.ActiveSketch, "ISketch")
     transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
     utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
@@ -846,17 +735,13 @@ _STATION_TOLERANCE_MM = 1e-6
 
 @_telemetry.traced("dim.station_ownership")
 def _assert_stations_single_owned(adapter: Any) -> None:
-    """After the deferred equations and the final rebuild.
+    """Verify after deferred equations and final rebuild that each knob in
+    ``STATION_OWNERS`` singly owns its dimensions (Codex #839; #914).
 
-    Each STATION_OWNERS knob must be the ONE owner of every dimension that
-    carries it (Codex #839; #914 adds the collar face and the collar).  An
-    equation-owned dimension reads DrivenState 1
-    (driven), never 2, so the gate is single ownership: the knob is defined
-    once; each dimension has exactly one equation, whose right-hand side is
-    the knob; the knob's dimensions share one DrivenState; none is a
-    reference dimension; and each still reads the as-built value (the drive
-    is neutral) to the global's 8 inch places.  Each reading is logged, so
-    the leaf log is the evidence.
+    Checks that each knob has one definition, each owned dimension has one
+    equation pointing to that knob, all dimensions for a knob share one
+    ``DrivenState`` (equation-owned dims report 1, driven), none became a
+    reference dimension, and each matches its as-built value within 8 inch places.
     """
     model = _early_bound(adapter.currentModel, "IModelDoc2")
     problems: list[str] = []

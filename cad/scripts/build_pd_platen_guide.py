@@ -1,21 +1,16 @@
 r"""Reproduction script: platen top guide rail (book ch. 22, pp. 54-55).
 
-The top of the two black guide rails screwed across the FULL width of the
-platen back, above the bright wear band where the support bar slides -- the
-platen HANGS on the bar by it; the bottom rail is MHA-PD-27
-(build_pd_platen_bottom_guide.py, #2410). It is fastened by a row of 5 screws
-whose heads show on the platen front (ch22 front photo; counterbored flush so
-the paper lies flat, shanks threading into the rail) and carries 2 lock
-plates (build_pd_guide_lock.py) that bridge behind the bar so the platen cannot
-fall off. 10 deep so the lock plates clear the 9-deep bar.
+Upper black guide rail screwed across the full width of the platen back above
+the support bar wear band; the platen hangs on the bar by this rail (the bottom
+rail is MHA-PD-27, build_pd_platen_bottom_guide.py, #2410). Five counterbored
+screws fasten it from the platen front (ch22 front photo) and two lock plates
+(build_pd_guide_lock.py) mount on its back to retain the platen behind the bar.
 
-Layout: length along +X, height along +Y from the origin corner, depth
-extruded -Z so native Front looks directly at the hole-entry face. The
-assembly seats local z 0 on the platen back and rotates the part 180 about Y
-to preserve the machine-space rail envelope. Five #4-40 guide-screw receivers
-tapped THROUGH from the front face (R9-64) and four lock-screw receivers
-tapped THROUGH from the rear face at the two proportional lock stations
-(R9-48).
+Layout: length along +X, height along +Y from the origin corner, depth extruded
+-Z so native Front views the hole-entry face. The assembly seats local z = 0 on
+the platen back and rotates 180 deg about Y. Features: five #4-40 guide-screw
+through-taps from the front face (R9-64) and four #4-40 lock-screw through-taps
+from the rear face at the two lock stations (R9-48).
 
 Run (SolidWorks already open)::
 
@@ -148,16 +143,12 @@ LOCK_TAP_EXIT_WALL_MIN = (
     - 2.0 * TAP_MOUTH_BREAK
 )
 RECEIVER_WALL_FLOOR = WALL_FLOOR_MM
-# Owner ruling 2026-11-01 (B2): each tap row's wall to the bottom and top
-# faces at the height's printed minimum, the tap's major at the row's
-# .140 ±.005, the shop's drilled-hole location row (integration review
-# 20261109T062834910Z; no fit route on noncritical taps).
-# The finished worst case also pays the title block's outside edge break and
-# the tap's mouth break (Codjiflo, #2124): .079 unbroken, .059 finished, .001
-# under the .060 floor. For this pattern only, RV-01 in pd-platen-guide.yaml
-# accepts .059: Delegated ruling 2026-11-09 (Main), pending owner
-# confirmation; owner review #2144 item 2.3. The sheet states it
-# (TAP_EDGE_WALL_TEXT, rule 20). The floor stays WALL_FLOOR_MM everywhere else.
+# Owner ruling 2026-11-01 (B2): tap wall to top/bottom faces at min height and
+# .140 ±.005 drilled-hole location (integration review 20261109T062834910Z).
+# Including outside edge break and tap mouth break (Codjiflo, #2124) gives .059
+# finished (.079 unbroken). RV-01 in pd-platen-guide.yaml accepts .059 for this
+# pattern only (Delegated ruling 2026-11-09 (Main); owner review #2144 item 2.3),
+# noted on the sheet (TAP_EDGE_WALL_TEXT, rule 20); WALL_FLOOR_MM applies elsewhere.
 _HEIGHT_DEV = printed_deviations(GUIDE_HEIGHT, GUIDE_HEIGHT_PLACES, unit=UNIT)
 _TAP_REACH = THREAD_MAJOR_MM[TAPPED_HOLE_SPEC.size] / 2.0 + TAP_Y_BAND
 _EDGE_BREAK = max(edge_break_radius_mm(unit=UNIT), edge_break_chamfer_mm(unit=UNIT))
@@ -230,9 +221,10 @@ def _apply_drawing_properties(adapter) -> None:
 
 
 def _depth_limits(adapter) -> None:
-    """The depth's one-sided band as native LIMITs (.40/.39): bilateral, its
-    zero upper deviation printed ".00" with no sign (machinist review round
-    4); the limits say the same with nothing to misread
+    """Apply the depth's one-sided band as native limit tolerances (.40/.39).
+
+    Bilateral format printed unsigned ".00" for the zero upper deviation
+    (machinist review round 4); limits avoid ambiguity
     (build_pd_transgear_removable._plate_limits)."""
     label = "Depth@Guide"
     display, dimension = _named_dimension(adapter, "Guide", "Depth")
@@ -263,14 +255,12 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). mm suffix load-bearing (INCH document;
-    # the equation manager reads bare numbers in document units).
+    # Global variables (Tools > Equations); explicit mm suffix required in an
+    # inch document because bare numbers parse as inches.
     set_global(adapter, "GuideLength", f"{GUIDE_LENGTH}mm")
     set_global(adapter, "GuideHeight", f"{GUIDE_HEIGHT}mm")
     set_global(adapter, "GuideDepth", f"{GUIDE_DEPTH}mm")
-    # Both hole families are native #4-40 taps (front bottoming, rear through);
-    # their diameters come from the ANSI-inch table rather than
-    # equation-driven sketch dimensions.
+    # Both #4-40 tap families use ANSI-inch Hole Wizard standards directly.
 
     drive_jobs: list[tuple[str, str]] = []
 
@@ -309,10 +299,8 @@ def build(adapter) -> dict[str, str]:
     v_rail = GUIDE_LENGTH * GUIDE_HEIGHT * GUIDE_DEPTH
     volume_check(adapter, "guide rail", v_rail, 0.005 * v_rail)
 
-    # Lock-screw receivers: ONE native Hole Wizard #4-40 tapped THROUGH
-    # feature (4 points) from the guide's REAR face (local z=-10, outward
-    # normal -Z). The stock 9.525-mm shanks pass through the 1/16 lock plates
-    # and stop inside the rail (R9-48).
+    # Single Hole Wizard #4-40 through-tap feature (4 points) from the rear face
+    # (z=-GUIDE_DEPTH, normal -Z); 9.525 mm shanks through 1/16 lock plates stop inside (R9-48).
     lock_spec = LOCK_TAP_SPEC
     wizard_holes(
         adapter,
@@ -329,10 +317,8 @@ def build(adapter) -> dict[str, str]:
         adapter, "guide with lock receivers", v_rail - v_holes, 0.05 * v_holes
     )
 
-    # Fastening-screw receivers: ONE native Hole Wizard #4-40 tapped THROUGH
-    # feature (5 points) from the front face (R9-64). The deeper stock-head
-    # counterbore leaves 1.0822 mm of platen passage, so the 6.35-mm shank
-    # engages 5.2678 mm of full thread and stops inside the rail.
+    # Single Hole Wizard #4-40 through-tap feature (5 points) from the front face
+    # (R9-64); 6.35 mm shanks engage 5.2678 mm after 1.0822 mm platen passage.
     screw_spec = TAPPED_HOLE_SPEC
     wizard_holes(
         adapter,
@@ -353,8 +339,7 @@ def build(adapter) -> dict[str, str]:
         adapter, "guide with screw receivers", v_final, 0.05 * (v_holes + v_screws)
     )
 
-    # Deferred drive equations, then re-check neutrality (each evaluates to the
-    # as-built value, so the geometry must not move).
+    # Apply deferred equations and confirm volume is unchanged.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)
@@ -363,9 +348,8 @@ def build(adapter) -> dict[str, str]:
         adapter, "driven guide (equations neutral)", v_final, 0.02 * v_holes
     )
 
-    # The depth's one-sided band is the paper-drive lock-station sweep's
-    # (pd_platen_guide_spec), native on the model so the sheet prints it; every
-    # printed dimension's places are authored here too (drawing-simplicity-policy.md `How the repository implements the guidelines`).
+    # Author depth limit tolerance (pd_platen_guide_spec), drawing precision,
+    # and marked dimensions on the model (drawing-simplicity-policy.md).
     _depth_limits(adapter)
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     clear_dimensions_for_drawing(adapter)

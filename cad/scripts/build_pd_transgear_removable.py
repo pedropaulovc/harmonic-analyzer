@@ -1,57 +1,40 @@
-r"""Reproduction script: MHA-PD-09 removable ANSI #25 sprocket (book ch. 23, p. 56-61).
+r"""Build MHA-PD-09 removable ANSI #25 sprocket (book ch. 23, p. 56-61).
 
-Three purchased steel sprockets -- McMaster 6793K4 / 6793K11 / 6793K17,
-12 / 18 / 24 teeth -- with the supplied hub turned off flush with the plate.
-Two are mounted at a time to set the platen speed: one on the crank's seat
-collar, one on the knob shaft's, both in the ONE chain plane (the third is the
-loose spare). One part, three configurations (T12/T18/T24). Every number is
-``pd_transgear_removable_spec``'s; this script only turns them into features.
+Three purchased steel sprockets (McMaster 6793K4 / 6793K11 / 6793K17, 12 / 18 /
+24 teeth) with the supplied hub turned off flush with the plate. Two mount at a
+time in the chain plane (crank and knob-shaft seat collars) to set platen speed;
+the third is a loose spare. One part with three configurations (T12/T18/T24),
+driven by ``pd_transgear_removable_spec``.
 
-Tooth form (spec docstring): the ANSI B29.1 (ACA) #25 standard form -- the
-``SEAT_CURVE_R`` seating arc centred on the pitch circle, the
-``WORKING_CURVE_R`` working arc, the straight yz and the topping arc out to
-the supplied outside diameter. One tooth gap is one sketch of native arcs and
-lines (the in-disc profile, its six joins tangent, closed outside the blank
-by two lines to an apex), every dimension driven by an equation-manager
-global, cut, then circularly patterned.
-``ToothCount`` is the only configuration-specific global; pitch/outside
-radius, the ACA angles A and B and the topping radius F are all equations of
-it (each round-tripped against ``spec.gap_geometry`` at T24), so every
-configuration re-solves its own gap and each configuration's volume is
-checked against ``spec.part_volume``.
+Tooth geometry follows ANSI B29.1 (ACA) #25 (``SEAT_CURVE_R``,
+``WORKING_CURVE_R``, straight flank yz, topping arc to OD). A single gap sketch
+of native arcs and lines (six tangent joins, closed outside the blank to an
+apex) is equation-driven and circularly patterned. ``ToothCount`` is the sole
+configuration-specific global; pitch/outside radii, ACA angles A/B, and topping
+radius F are equations of it (round-tripped against ``spec.gap_geometry`` at
+T24, with each configuration checked against ``spec.part_volume``).
 
-The vendor-supplied teeth, OD and plate are built natively, not imported from
-vendor CAD. One revolved cut of two closed Top-plane triangles reproduces
-the supplied tooth-side chamfers on BOTH faces. Its radial position follows
-``Ra`` and its axial position follows ``Plate``; the radial width and face
-angle are configuration-independent spec values. The hub is absent by
-construction; only the through bore and drive-pin holes are shop operations.
+Teeth, OD, plate, and tooth-side chamfers are built natively. One revolved cut
+of two Top-plane triangles cuts the supplied tooth-side chamfers on both faces
+using ``Ra``, ``Plate``, and the spec chamfer width/angle. After patterning,
+config-independent mounting holes are cut: bore ``BORE_DIA`` and two
+``PIN_HOLE_DIA`` drive-pin holes on ``PIN_CIRCLE_RADIUS`` at
+``PIN_HOLE_ANGLES_DEG`` (local +/-Y). The bore/pin-hole web
+(``seat_geometry.BORE_PIN_WEB``) sits below the rule-17 wall floor under pending
+exception #1377 (``pd_transgear_removable_notes.BORE_PIN_WEB_NOTE``).
 
-Config-independent mounting interface, cut after the tooth pattern: bore
-``BORE_DIA`` and two ``PIN_HOLE_DIA`` drive-pin holes on ``PIN_CIRCLE_RADIUS``
-at ``PIN_HOLE_ANGLES_DEG`` (local +/-Y). The bore/pin-hole web
-(``seat_geometry.BORE_PIN_WEB``) sits below the rule-17 wall floor as a
-pending exception ruling (#1377); the sheet states its printed worst case
-(``pd_transgear_removable_notes.BORE_PIN_WEB_NOTE``).
+Drawing support (``draw_pd_transgear_removable``, decimal inch): marks
+``spec.DRAWING_DIMENSIONS`` at ``spec.DRAWING_PRECISION``, REF plate thickness,
++/-``spec.PIN_LOCATION_TOL`` on pin centers, and per-configuration ``BlankDia``.
+Sprocket data and notes are saved as file properties. Callout text
+(``pd_transgear_removable_callouts``) is authored on the part dimensions because
+text edited from the drawing writes back to the part.
 
-Drawing marks (``draw_pd_transgear_removable``, decimal inch): ``spec.DRAWING_DIMENSIONS`` at
-``spec.DRAWING_PRECISION``, the supplied plate thickness a REF size
-and each pin centre +/-``spec.PIN_LOCATION_TOL``; the outside diameter
-``BlankDia`` is driven per configuration, so each configuration's view prints
-its own.  The sheet's SPROCKET DATA and notes are file properties.  The
-dimensions' callout rows (``pd_transgear_removable_callouts``) are authored
-here, on the source dimensions: the drawing only reads them back, because
-text set from the drawing writes through to the built part.
-
-Part frame: axis Z through the origin, plate z = 0..PLATE (the Front Plane is
-the wheel's FRONT face; ``RearFace`` at z = PLATE seats on the shaft's seat
-collar), a TOOTH centred on local +X, gaps centred at pi/N + k 2pi/N. With
-that one clocking rule T12 and T24 carry a tooth on the +/-Y hole
-centrelines, T18 a gap (90 deg is 4.5 of its pitches).
-
-Named datums, blanked and selectable in every configuration: ``Axis1`` (the
-wheel axis), plane ``RearFace``, axes ``PinHoleAxis1`` (+Y hole) and
-``PinHoleAxis2`` (-Y hole).
+Part frame: Z axis through origin, plate z = 0..PLATE (Front Plane is the front
+face; ``RearFace`` at z = PLATE seats on the shaft collar), tooth centered on
++X, gaps at pi/N + k*2*pi/N (T12/T24 put a tooth on +/-Y; T18 puts a gap).
+Blanked datums in all configurations: ``Axis1``, ``RearFace``,
+``PinHoleAxis1`` (+Y), and ``PinHoleAxis2`` (-Y).
 
 Run (SolidWorks already open)::
 
@@ -164,11 +147,10 @@ def family_bands() -> dict[tuple[str, str], tuple[int, float, float]]:
 
 
 def assert_bands_in_every_configuration(adapter) -> None:
-    """Read the family's bands back in each configuration.
+    """Verify pin-location tolerances in every configuration.
 
-    ``SetValues`` writes them with the default configuration active and names
-    no configuration, so nothing else proves T12 and T18 carry them.  The
-    sheet's views show T24, but the shop makes all three from it.
+    ``SetValues`` writes tolerances with the default configuration active and
+    no explicit config name, so readback confirms T12 and T18 inherit them.
     """
     expected = family_bands()
     for name, _teeth in spec.CONFIGS:
@@ -218,14 +200,10 @@ _SKETCH_STATUS = {
 def log_gap_state(
     adapter, configuration: str, profile: str, features: tuple[str, ...]
 ) -> None:
-    """Log what regenerated in ``configuration`` ahead of its volume check.
+    """Log regenerated gap sketch status, point radial span (mm), and feature error codes.
 
-    The gap sketch's solve status and the radial span of its points off the
-    origin (from the seat's x points out to the apex at ``RClear`` = 2 Ra, so
-    a sketch left at another configuration's gap shows there), and each gap
-    feature's ``GetErrorCode2`` (swFeatureError_e, 0 = clean). Read-only: an
-    unreadable state is logged, never raised -- the volume check stays the
-    gate.
+    Read-only diagnostic run ahead of the volume check; unreadable state is
+    logged without raising so the volume check remains the gate.
     """
     fields: dict[str, str] = {}
     try:
@@ -260,13 +238,12 @@ def log_gap_state(
 
 
 def gap_globals(teeth: int) -> list[tuple[str, str, float]]:
-    """Equation-manager globals of one tooth gap: ``(name, expression, value)``.
+    """Equation-manager globals for one tooth gap: ``(name, expression, value)``.
 
-    Lengths are INCHES (the part template is IPS) and the manager's trig
-    takes DEGREES. ``value`` is the expected evaluation at ``teeth`` from
-    ``spec.gap_geometry`` -- the round trip is the dialect test.
-    ``ToothCount`` is the only configuration-specific one; :data:`GAP_DIMENSIONS`
-    drive the gap sketch from the rest.
+    Lengths are in inches (IPS template) and trig uses degrees. ``value`` is
+    the expected evaluation at ``teeth`` from ``spec.gap_geometry`` for
+    equation-dialect round-trip verification. ``ToothCount`` is the only
+    configuration-specific global; :data:`GAP_DIMENSIONS` drive the sketch.
     """
     g = spec.gap_geometry(teeth)
     return [
@@ -366,11 +343,10 @@ GAP_ENTITIES: dict[str, tuple[str | None, str, str]] = {
 }
 
 # Relations over entity names / ``<entity>.<start|end|center>`` / ``origin``.
-# Shared end points are not related: drawn at identical coordinates with
-# inference off, they merge (the _chain_link obround recipe). With the
-# dimensions below they leave the sketch fully defined (45 entity DOF = 20
-# merged-point + 12 relation + 13 dimension equations). B is not dimensioned:
-# the flank's two tangencies imply it (``TopR`` encodes that tangency).
+# Shared endpoints merge at creation when drawn at identical coordinates with
+# inference off. Together with GAP_DIMENSIONS the sketch is fully defined
+# (45 DOF = 20 merged points + 12 relations + 13 dimensions). Angle B is
+# implied by the flank's two tangencies and TopR.
 GAP_RELATIONS: tuple[tuple[str, str, str], ...] = (
     ("coincident", f"{GAP_AXIS}.start", "origin"),
     ("coincident", "Seat.center", GAP_AXIS),
@@ -691,40 +667,29 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # ------------------------------------------------------------------
-    # Equation-manager globals (trig dialect probe first -- see build_dt_cone_gear).
-    # ------------------------------------------------------------------
+    # Equation-manager globals (trig dialect probe first; see build_dt_cone_gear).
     set_global(adapter, "TrigProbe", "cos(60)", 0.5)
     for name, expression, expected in gap_globals(DEFAULT_TEETH):
         set_global(adapter, name, expression, expected)
     for name, expression, expected in chamfer_globals():
         set_global(adapter, name, expression, expected)
 
-    # Plain length knobs for the config-independent geometry (plate + the
-    # mounting interface). mm suffix is load-bearing -- this is an INCH
-    # document, so a bare number would be read as inches and blow the part up
-    # 25.4x. The blank's outside diameter is NOT a knob here: it is
-    # config-driven by the "Ra" equation link below.
+    # Length globals for config-independent plate and mounting geometry.
+    # Keep the mm suffix because the document is in inches; BlankDia is driven
+    # by "Ra" below.
     set_global_mm(adapter, "Plate", f"{seat_geometry.PLATE}mm")
     set_global_mm(adapter, "BoreDia", f"{spec.BORE_DIA}mm")
     set_global_mm(adapter, "PinHoleDia", f"{spec.PIN_HOLE_DIA}mm")
     set_global_mm(adapter, "PinCircleRadius", f"{seat_geometry.PIN_CIRCLE_RADIUS}mm")
 
-    # Drive equations are recorded per sketch as the dims are created and applied
-    # in one deferred batch once the whole single-config model exists (every
-    # equation target must resolve against a finished, rebuilt model).
+    # Deferred dimension equations applied once the single-config model is built.
     drive_jobs: list[tuple[str, str]] = []
 
-    # ------------------------------------------------------------------
-    # Blank: revolved dimensioned rectangle, its outside diameter equation-linked
-    # to 2 * "Ra" (the canonical configuration pattern from build_dt_cone_gear).
-    # ------------------------------------------------------------------
+    # Revolved blank with OD equation-linked to 2 * "Ra" (per build_dt_cone_gear).
     ra_default_mm = spec.outside_dia(DEFAULT_TEETH) / 2.0
     blank = SketchDims()
     check("create_sketch blank", adapter.create_sketch("Top"))
-    # The axis centerline spans the on-axis edge exactly, so its endpoints merge
-    # into the (0, 0) / (0, -PLATE) corners and the chain's own relations define
-    # it (the build_dt_vn_crank_hub_pin pattern); the diameter is measured from it.
+    # Centerline spans the on-axis edge so its endpoints merge with (0, 0) and (0, -PLATE).
     set_sketch_direct_db(adapter, True)
     axis = check(
         "add_centerline axis",
@@ -748,22 +713,18 @@ def build(adapter) -> dict[str, str]:
         (axis_edge, "vertical"),
     ):
         check(f"blank {relation}", adapter.add_sketch_constraint(ent, None, relation))
-    # The supplied outside diameter, doubled off the axis so the model owns
-    # the diameter a drawing prints (not a radius a sheet would have to double).
+    # Diametric dimension off the axis so the drawing imports the diameter directly.
     add_diametric_linear_dimension(
         adapter, axis, side_line, (ra_default_mm / 2.0, 4.0), "BlankDia"
     )
-    # Record in creation order. The diameter is left UNDRIVEN here (drive None):
-    # it is bound to the config-driving "Ra" global by the explicit create_equation
-    # block below, so adding it to drive_jobs would double-drive it.
+    # Left undriven here; linked to "Ra" via create_equation below.
     blank.record("BlankDia", None)
     check(
         "blank width dim",
         adapter.add_sketch_dimension(side_line, None, "linear", seat_geometry.PLATE),
     )
     blank.record("BlankWidth", '"Plate"')
-    # Pin the (0, 0) corner to the origin explicitly: the h/v relations + the
-    # two dims fix the rectangle's shape but not its position.
+    # Pin (0, 0) corner to origin to fix position.
     check(
         "blank corner -> origin",
         adapter.add_sketch_constraint(f"{radial_line}.start", "origin", "coincident"),
@@ -794,8 +755,7 @@ def build(adapter) -> dict[str, str]:
         )
     _telemetry.success(f"blank volume {blank_volume:.1f} mm^3 (com z {com_z:.2f})")
 
-    # The diameter was renamed D1 -> BlankDia by blank.apply above, so the
-    # captured auto-name "D1@..." would be stale -- reference the new name.
+    # Reference the renamed BlankDia dimension (D1 was renamed by blank.apply).
     od_dim = f"BlankDia@{blank_sketch}"
     od_default_in = 2.0 * ra_default_mm / IN
     before = read_dimension(adapter, od_dim)
@@ -880,11 +840,8 @@ def build(adapter) -> dict[str, str]:
         ),
     )
 
-    # ------------------------------------------------------------------
-    # Supplied tooth-side chamfers: both faces in one native revolve cut.
-    # Cut AFTER the pattern, so the toothed-volume gate includes both cones
-    # intersected with the actual teeth, not a full-disc ring subtraction.
-    # ------------------------------------------------------------------
+    # Supplied tooth-side chamfers on both faces in one revolve cut.
+    # Cut after patterning so the volume check validates the chamfered teeth.
     chamfer_dims = SketchDims()
     check("create_sketch tooth chamfers", adapter.create_sketch("Top"))
     draw_chamfer_sketch(adapter, DEFAULT_TEETH, chamfer_dims)
@@ -898,8 +855,7 @@ def build(adapter) -> dict[str, str]:
     )
     tooth_chamfers = name_last_feature(adapter, "ToothSideChamfers")
 
-    # Fail fast: validate supplied teeth AND both chamfers at the default
-    # count before configuration work (localises tooth-feature failures).
+    # Validate teeth and both chamfers at the default count before creating configs.
     mass = adapter.get_mass_properties()
     if not mass.is_success:
         raise RuntimeError(f"post-chamfer mass properties failed: {mass.error}")
@@ -914,20 +870,15 @@ def build(adapter) -> dict[str, str]:
         )
     _telemetry.success(f"toothed disc volume {toothed:.1f} (analytic {expected_toothed:.1f})")
 
-    # ------------------------------------------------------------------
-    # Mounting interface (config-independent, after the pattern): bore +
-    # two drive-pin holes on the +/-Y axis.
-    # ------------------------------------------------------------------
+    # Config-independent mounting interface: bore and two drive-pin holes on +/-Y.
     bore_pins = SketchDims()
     check("create_sketch bore+pins", adapter.create_sketch("Front"))
-    # Direct-to-DB: creation-time inference must not snap the circles to the
-    # blank's edges on this face -- the auto-relation then makes every driving
-    # point-pair dim fail (diag_onaxis_pin.py scenarios G/H vs I).
+    # Direct-to-DB prevents inference from snapping circles to blank edges, which
+    # causes driving point-pair dims to fail (diag_onaxis_pin.py scenarios G/H vs I).
     set_sketch_direct_db(adapter, True)
-    # Emission order per circle = its non-zero centre coords THEN diameter.
-    # Bore is on-origin -> diameter only. Both pins sit on the +/-Y axis
-    # (x = 0) -> one centre-Y dim each, then diameter. The -Y pin's centre dim
-    # is an UNSIGNED distance, so it drives to the POSITIVE "PinCircleRadius".
+    # define_circle emits non-zero center coords then diameter: bore is at origin
+    # (diameter only); +/-Y pins have one Y distance (unsigned, driven to positive
+    # "PinCircleRadius") and diameter.
     define_circle(
         adapter,
         0.0,
@@ -992,12 +943,7 @@ def build(adapter) -> dict[str, str]:
         )
         name_last_feature(adapter, axis_name)
 
-    # ------------------------------------------------------------------
-    # Deferred drive batch + neutrality re-check (still at DEFAULT_TEETH, no
-    # configs yet): apply every recorded equation after a rebuild, then confirm
-    # the single-config geometry did not move (each equation evaluates to its
-    # as-built value).
-    # ------------------------------------------------------------------
+    # Apply deferred equations at DEFAULT_TEETH and verify volume is unchanged.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)

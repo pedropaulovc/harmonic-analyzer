@@ -1,32 +1,27 @@
 r"""Reproduction script: amplitude bar (book ch. 15, pp. 30-33).
 
-One of the 20 polished-steel bars (~81 cm long, 1/4" square) that set each
-channel's Fourier coefficient. The bottom-end notch rides the rocker arm;
-the deeper top-end notch straddles the channel lever and hangs from the
-MHA-SH-VN-58 bar pivot pin pressed through the top pin hole (M6.3 layout: bars
-run UP the spine from the rocker bank to the top-lever bank).
+One of the 20 polished-steel bars (~81 cm long, 1/4" square) setting each
+channel's Fourier coefficient. The bottom notch rides the rocker arm; the
+deeper top notch straddles the channel lever and hangs from the MHA-SH-VN-58
+bar pivot pin pressed through the top pin hole (M6.3 layout: bars run up the
+spine from the rocker bank to the top-lever bank).
 
-Dimensions: cad/DIMENSIONS.md "Chapter 15" — width 1/4 in is book-annotated,
-length legacy 32" = 812.8 mm SHORTENED at the top by the fulcrum keepers' drop
-from the legacy frame top (2026-08-02 top-frame rederive: 4.5, to 808.3; #290
-plane snap: 808.2932, ch_amplitude_bar_spec); foot/arc contact unchanged,
-d=0 rest pose preserved;
-notch widths are ch_amplitude_bar_spec's (each on the plate it straddles;
-the foot's .104 on the .098 rocker strap, #3114); top pin hole derived (M6.3).
-Audit verdict: PASS. The sheet prints decimal inch (#290, ``drawing_unit:
-in``).
+Dimensions (cad/DIMENSIONS.md "Chapter 15"): 1/4" width is book-annotated; the
+32" (812.8 mm) length is shortened at the top by the fulcrum keepers' drop from
+the legacy frame top (2026-08-02 top-frame rederive: 4.5 mm to 808.3; #290
+plane snap: 808.2932, ch_amplitude_bar_spec), preserving foot/arc contact and
+the d=0 rest pose. Notch widths come from ch_amplitude_bar_spec (foot .104 on
+the .098 rocker strap, #3114); the top pin hole is derived (M6.3). Audit
+verdict: PASS. Sheet prints decimal inch (#290, ``drawing_unit: in``).
 
-Profile (on the Front plane, bar length along +Y, origin at bottom-left
-corner) is a single 12-segment chain; both notches are centred slots in the
-end faces. Extruded by the bar depth (+Z, 0..6.35). The top pin hole -- a
-Ø.0779/.0775 (limits) reamed press hole for the 5/64 pin -- runs along global X
-through the top-slot cheeks at .25 below the bar top, mid-depth
-(Z = 3.175): a Right-plane sketch maps local +X -> global -Z, so the circle
-centre sits at sketch_x = -BarDepth/2 to land inside the body, and the
-removed volume is asserted against analytic so a wrong side fails loud. The
-same sketch carries a construction line along the bar's top edge: the hole
-is dimensioned from it, and its length is the square section, so the print's
-right side view of the top end reads all three from the model.
+Profile (Front plane, length along +Y, origin at bottom-left) is a 12-segment
+chain with centred end slots, extruded +Z (0..6.35). The top pin hole
+(Ø.0779/.0775 limits reamed press hole for the 5/64 pin) runs along global X
+through the top-slot cheeks at .25 below the bar top, mid-depth (Z = 3.175).
+Because a Right-plane sketch maps local +X to global -Z, the circle centre sits
+at ``sketch_x = -BarDepth/2``, and the removed volume is checked against
+analytic. The same sketch carries a construction line along the bar's top edge
+for the hole drop datum and square-section dimension in the right side view.
 
 Run (SolidWorks already open)::
 
@@ -90,16 +85,13 @@ MATERIAL = "Plain Carbon Steel"  # see _appearance.apply_material docstring
 
 BAR_WIDTH = 0.25 * IN  # 6.35   DIMENSIONS.md ch15: annotated (high)
 BAR_DEPTH = 0.25 * IN  # 6.35   DIMENSIONS.md ch15: legacy, square section (med)
-# Notch widths: ch_amplitude_bar_spec derives each from the plate it straddles
-# (was the legacy 1/8" = 3.175; user ruling 2026-09-27, #1038): the top .124
-# on the lever, the foot .104 on the rocker strap (#3114), each centred, so
-# the foot's ledges are .073 and the top's .063.
+# Centred notch widths from ch_amplitude_bar_spec (user ruling 2026-09-27,
+# #1038): top .124 on the lever (ledges .063), foot .104 on the rocker strap
+# (#3114, ledges .073).
 BOTTOM_NOTCH_HEIGHT = 0.09375 * IN  # 2.381  DIMENSIONS.md ch15: legacy 3/32" (med)
-# TOP_NOTCH_HEIGHT (.55, was the legacy 1/2") is the spec's: it clears the
-# lever's lower edge (ch_amplitude_bar_spec).
-# top pin hole: was Ø2.0 drill, then #47 (Ø1.994) Hole Wizard; now the
-# Ø.0779/.0775 (limits) reamed press hole for the MHA-SH-VN-58 pin (a sketch cut:
-# the Hole Wizard has no reamed-size table)
+# TOP_NOTCH_HEIGHT (.55) clears the lever's lower edge (ch_amplitude_bar_spec).
+# Top pin hole: Ø.0779/.0775 (limits) reamed press hole for MHA-SH-VN-58;
+# sketch cut because Hole Wizard has no reamed-size table.
 TOP_PIN_DROP = 0.25 * IN  # 6.35  DIMENSIONS.md ch15: hole centre below bar top (derived)
 THROUGH_CUT_DEPTH = 20.0  # mid-plane total; > the bar width
 
@@ -111,12 +103,9 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations): the bar envelope, both notch sizes,
-    # the top pin hole, and its drop below the bar top. The mm suffix is
-    # load-bearing -- this is an INCH document and the equation manager reads
-    # BARE numbers in document units (an unsuffixed 812.8 = 812.8 in, 25.4x
-    # too big). Each end's NotchOffset is derived (the notches are centred on
-    # the width), so it tracks BarWidth and its own notch width.
+    # Editable globals (Tools > Equations). The mm suffix is required because
+    # this is an inch document and bare numbers evaluate in inches. Each
+    # NotchOffset is derived so the centred notches track BarWidth.
     set_global(adapter, "BarLength", f"{BAR_LENGTH}mm")
     set_global(adapter, "BarWidth", f"{BAR_WIDTH}mm")
     set_global(adapter, "BarDepth", f"{BAR_DEPTH}mm")
@@ -124,7 +113,7 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "BottomNotchHeight", f"{BOTTOM_NOTCH_HEIGHT}mm")
     set_global(adapter, "TopNotchWidth", f"{TOP_NOTCH_WIDTH}mm")
     set_global(adapter, "TopNotchHeight", f"{TOP_NOTCH_HEIGHT}mm")
-    # TopPinDrop stays a live knob: the top-pin bore AXIS drive references it
+    # TopPinDrop is referenced by the top-pin bore axis equation
     # ('"BarLength" - "TopPinDrop"'). TopPinDia is the reamed press hole.
     set_global(adapter, "TopPinDrop", f"{TOP_PIN_DROP}mm")
     set_global(adapter, "TopPinDia", f"{TOP_PIN_HOLE_DIA}mm")
@@ -133,10 +122,8 @@ def build(adapter) -> dict[str, str]:
     )
     set_global(adapter, "TopNotchOffset", '("BarWidth" - "TopNotchWidth") / 2')
 
-    # Each sketch's dim names + drive equations are recorded inline as the dims
-    # are created (a per-sketch SketchDims), then renamed immediately; the drive
-    # equations are collected here and applied in one deferred batch at the end
-    # (every equation target must resolve against the finished model).
+    # Deferred dimension equations, applied in one batch after the model is
+    # complete so every target resolves.
     drive_jobs: list[tuple[str, str]] = []
 
     profile = SketchDims()
@@ -166,14 +153,9 @@ def build(adapter) -> dict[str, str]:
     for ent in vertical:
         check("constraint vertical", adapter.add_sketch_constraint(ent, None, "vertical"))
 
-    # Ten driving dimensions; the last horizontal + closing vertical segment
-    # lengths follow from profile closure. Each is recorded into ``profile`` in
-    # creation order (= emission order) with its friendly name + drive equation;
-    # all ten are positive segment lengths, so the drives evaluate positive (no
-    # unsigned-distance negation needed). The notch ledges/widths/heights all
-    # reference their globals; the repeated spans (notch returns, the two
-    # BottomNotchOffset ledges) reuse the same global, so a single edit moves
-    # both sides together.
+    # Ten driving dimensions in emission order (closure fixes the last two
+    # segments). Repeated spans share globals so paired ledges and returns move
+    # together.
     dims = [
         (lines[0], BOTTOM_NOTCH_OFFSET, "bottom-left ledge", "BottomLeftLedge", '"BottomNotchOffset"'),
         (lines[1], BOTTOM_NOTCH_HEIGHT, "bottom notch height", "BottomNotchHeight", '"BottomNotchHeight"'),
@@ -193,19 +175,16 @@ def build(adapter) -> dict[str, str]:
         )
         profile.record(name, drive)
 
-    # The chain's first vertex sits on the origin; with the h/v relations
-    # and the ten dims (closure covers the last two segment lengths) this
-    # single anchor completes the 24-DOF profile.
+    # Anchor the first vertex at the origin to close the 24-DOF profile.
     check(
         "anchor profile corner",
         adapter.add_sketch_constraint(f"{lines[0]}.start", "origin", "coincident"),
     )
     ensure_fully_defined(adapter, "bar profile")
     check("exit_sketch profile", adapter.exit_sketch())
-    # Name + record-rename the profile BEFORE the extrude absorbs it (an
-    # absorbed sketch drops off the top-level tree the namer walks). The anchor
-    # is a coincident RELATION, not a display dim, so it is not recorded -- the
-    # ten linear dims above are the full count apply() asserts against.
+    # Rename the profile before extrusion absorbs it off the top-level tree.
+    # The coincident origin anchor adds no display dim, so apply() matches the
+    # 10 linear dims above.
     name_last_feature(adapter, "BarProfile")
     drive_jobs += profile.apply(adapter, "BarProfile")
     check(
@@ -213,15 +192,11 @@ def build(adapter) -> dict[str, str]:
         adapter.create_extrusion(ExtrusionParameters(depth=BAR_DEPTH)),
     )
     name_last_feature(adapter, "Bar")
-    # Drive the bar's extrude depth from BarDepth too (D1 is the blind-extrude
-    # depth dim). The top-pin cut is driven to BarDepth/2 and the mate axes below
-    # track BarDepth, so the BODY depth must move with them -- otherwise a GUI
-    # edit of BarDepth leaves the hole/axes referencing a thickness the bar no
-    # longer has. Evaluates to the as-built BAR_DEPTH, so it stays neutral.
+    # Drive the blind-extrude depth (D1@Bar) from BarDepth so GUI edits move
+    # the solid together with the top-pin cut and mate axes.
     drive_jobs.append(("D1@Bar", '"BarDepth"'))
 
-    # Reamed press hole through the top-slot cheeks. The removed volume is
-    # asserted against both cheeks so a misplaced hole fails loud.
+    # Reamed press hole through the top-slot cheeks; verify removed volume.
     res = adapter.get_mass_properties()
     vol_before = res.data.volume
     _telemetry.info(f"volume before top pin hole: {vol_before:.1f} mm^3")
@@ -229,13 +204,9 @@ def build(adapter) -> dict[str, str]:
     expected_removed = (
         math.pi * (TOP_PIN_HOLE_DIA / 2.0) ** 2 * (BAR_WIDTH - TOP_NOTCH_WIDTH)
     )
-    # The hole's sketch on the Right plane (the bar's x = 0 face; sketch x =
-    # model -Z, y = model Y). A construction line runs along the bar's top
-    # edge from the back face (z = 0) to the front: the hole is located from
-    # its back end -- across the depth and down from the top, both inside the
-    # top end's 4:1 right side view -- and its length is the square section.
-    # Both entities go in direct to the sketch DB (no inference relation onto
-    # the bar's own edges); every relation below is explicit.
+    # Right-plane sketch (bar x = 0 face; sketch x = -Z, y = Y). A construction
+    # line along the top edge locates the hole and carries the square section
+    # for the 4:1 right side view. Direct-to-DB prevents inferred relations.
     pin_hole = SketchDims()
     check("create_sketch top pin hole", adapter.create_sketch("Right"))
     set_sketch_direct_db(adapter, True)
@@ -305,16 +276,10 @@ def build(adapter) -> dict[str, str]:
     )
     vol_final = res.data.volume
 
-    # Named axes (parallel to the top-pin bore, view-independent selection):
-    # Axis1 = top-pin bore at (y = pin_y, z = mid-depth) -- the hole runs along
-    # local X, so the axis is (Top + pin_y) ∩ (Front + depth/2); Axis2 = a foot
-    # reference axis at the bar bottom (y = 0), an ~802 mm lever arm from the
-    # top pin that the assembly spin driver uses to pin the bar's swing.
-    # Tie each axis's offset planes to the same globals that drive the bore/body,
-    # so a GUI edit moves the named axes (and the channel-assembly mates to them)
-    # in lockstep. pin_y = BarLength - TopPinDrop; mid-depth = BarDepth / 2. The
-    # foot axis sits on the Top plane (offset 0, no dim to drive). Each equation
-    # equals the as-built offset, so the placement stays neutral.
+    # Named axes parallel to the top-pin bore (local X): Axis1 at the top-pin
+    # bore ((Top + pin_y) ∩ (Front + depth/2)), Axis2 at the foot (y = 0, ~802
+    # mm lever arm for the assembly spin driver). Offset planes track the same
+    # globals as the body and bore.
     name_bore_axis(
         adapter, "Top Plane", pin_y, "Front Plane", BAR_DEPTH / 2.0, "top pin bore",
         drive_a='"BarLength" - "TopPinDrop"', drive_b='"BarDepth" / 2',
@@ -325,14 +290,9 @@ def build(adapter) -> dict[str, str]:
         drive_b='"BarDepth" / 2', drive_jobs=drive_jobs,
     )
 
-    # Mid-width reference plane (local x = BarWidth/2, parallel to the Right
-    # plane). The bar straddles the rocker arm and channel lever symmetrically,
-    # so in the assembly -- placed Ry(90) at z_mid + BarWidth/2 -- THIS plane
-    # lands exactly on the channel mid-plane (z_mid). Naming it lets the channel
-    # assembly seat the bar by a COINCIDENT mate to the rocker/lever mid-plane (a
-    # semantic "same channel slice" contact) instead of a bare distance to the
-    # assembly datum. Driven by "BarWidth"/2 so a GUI width edit moves the plane
-    # -- and the assembly mate to it -- in lockstep.
+    # Mid-width reference plane (x = BarWidth/2, parallel to Right). Placed
+    # Ry(90) at z_mid + BarWidth/2 in the assembly, it lands on the channel
+    # mid-plane z_mid for a coincident mate to the rocker/lever mid-plane.
     from solidworks_mcp.adapters.base import (
         CreatePlaneParameters,
         RenameFeatureParameters,
@@ -355,11 +315,8 @@ def build(adapter) -> dict[str, str]:
     drive_jobs.append(('D1@MidWidth', '"BarWidth" / 2'))
     blank_reference_geometry(adapter, (("MidWidth", "PLANE"),))
 
-    # Apply the deferred drive equations now -- after the whole model + a
-    # rebuild exists, so every target (BarProfile + TopPinProfile) resolves.
-    # Each equation evaluates to the value just built, so the geometry must not
-    # move; the volume re-check is the neutrality proof (vol_final is the
-    # post-cut volume read back above).
+    # Apply deferred equations after a full rebuild and confirm volume stays
+    # unchanged.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)
@@ -373,10 +330,8 @@ def build(adapter) -> dict[str, str]:
 
     # Verify the two book-sourced dims on the built solid (ch. 15).
     bbox_extent_check(adapter, "bar width (annotated 6.35)", "x", BAR_WIDTH)
-    # A point-picked long edge is view-dependent: the back silhouette is hidden
-    # in some SolidWorks sessions and selection then fails before measurement.
-    # The end notches do not change the Y extent, so the bounding box is the
-    # direct, view-independent proof of the book-sourced overall length.
+    # Use the Y bounding box rather than a view-dependent edge pick (which can
+    # miss hidden back silhouettes); end notches do not alter overall Y extent.
     bbox_extent_check(
         adapter,
         "bar length (32 in less the keeper drop = 808.2932)",
@@ -386,13 +341,9 @@ def build(adapter) -> dict[str, str]:
 
     report_mass_properties(adapter)
 
-    # Manufacturing drawing support: the foot notch may only come out shallow
-    # (ch_amplitude_bar_spec.BOTTOM_NOTCH_DEPTH_BAND), natively on its depth;
-    # each notch may only come out wider than the plate it straddles
-    # (BOTTOM_/TOP_NOTCH_WIDTH_BAND, #1038) and is centred by the band on the ledge its
-    # detail prints; author every printed dimension's places, mark exactly
-    # the print's dimensions and stamp the make-critical title-block properties.
-    # The bands are millimetres; UNIT prints them in inches.
+    # Manufacturing drawing tolerances (bands in mm, displayed in UNIT/inches):
+    # shallow-only foot notch depth (BOTTOM_NOTCH_DEPTH_BAND), wide-only notch
+    # widths (#1038), and ledge centring.
     set_dimension_bilateral_tolerance(
         adapter,
         "BarProfile",
@@ -436,7 +387,7 @@ def build(adapter) -> dict[str, str]:
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)
-    # The foot notch floor's roughness lives on the MODEL as a plain annotation.
+    # The foot notch floor roughness sits on the model as a plain annotation.
     author_part_pmi(adapter, surface_finishes=SURFACE_FINISHES)
     apply_drawing_properties(adapter, PART_NAME, {"Manufacturing Notes": DRAWING_NOTES})
     artefacts = save_part_and_images(adapter, PART_NAME)

@@ -1,37 +1,30 @@
-r"""Reproduction script: latch hook (MHA-PD-14; book ch. 23 pp. 58-63; video 4/4).
+r"""Build MHA-PD-14 latch hook (book ch. 23 pp. 58-63; video 4/4).
 
-The "small latch that allows the operator to disengage the gearing from the
-platen" (ch23 text; p.58 "latch" callout): ONE formed .032 in half-hard
-C26000 brass part.  A base lies on the MHA-PD-07 support bar's back face
-under two #4-40 screws (MHA-PD-VN-59); a 90 deg ear rises at its +X end; an arm
-hangs from the ear's lower edge, rolled flatwise until it lies square to
-the MHA-PD-VN-58 latch pin, with the pin hole and a finger tab below it.
-Geometry and frame: ``pd_latch_hook_geometry``; printed bands, walls, notes
-and the marked dimensions: ``pd_latch_hook_spec``.
+Formed .032 in half-hard C26000 brass latch that disengages the gearing from
+the platen (ch. 23, p. 58). Base mounts on MHA-PD-07 support bar with two
+#4-40 screws (MHA-PD-VN-59); a 90 deg ear rises at +X and an arm hangs below,
+rolled square to the MHA-PD-VN-58 latch pin with a pin hole and finger tab
+(``pd_latch_hook_geometry``, ``pd_latch_hook_spec``).
 
-Layout (part frame = machine axes, origin at the ear's outer face x = 0, the
-base's underside z = 0 and the base's low-Y edge y = 0; the assembly places
-the part by translation to ``PART_ORIGIN_MACHINE``):
+Part frame: machine axes, origin at ear outer face (x = 0), base underside
+(z = 0), and base low-Y edge (y = 0); assembly translates by
+``PART_ORIGIN_MACHINE``.
 
-* ``BaseEarProfile``: the L section on the Top Plane (sketch y = model -Z),
-  extruded +Y by the width (``BaseEar``); ``InsideBend`` / ``OutsideBend``
-  the concentric bend radii;
-* ``ArmProfile``: the arm's Front-plane outline -- the ear-high top, the
-  vertical, the roll, the straight (split at the far face where the pin
-  crosses it), the tab and its radial end -- extruded over the arm's z
-  band from a start offset (``Arm``);
-* ``TaperProfile`` / ``Taper``: the front edge's taper out to the low band,
-  through on the Right Plane (sketch x = model -Z);
-* ``RootRelief``: the inside corner where the arm's front edge meets the
-  ear's lower edge;
-* ``RoundProfile`` / ``Round``: the full round at the tip, seen along X;
-* ``ScrewHoleProfile`` / ``ScrewHoles``: the two screw holes, drilled after
-  bending, located from the ear's outer face;
-* ``PinHolePlane`` / ``PinHoleProfile`` / ``PinHole``: the pin hole, a
-  revolve cut about its axis along U at the pin's height;
-* ``FlatBlank``: the flat pattern, a hidden reference sketch on the Right
-  Plane beside the part (the drawing's outline and bend centrelines beside
-  the side view).
+* ``BaseEarProfile`` / ``BaseEar``: Top-plane L section (sketch y = -Z)
+  extruded +Y by width, with concentric ``InsideBend`` / ``OutsideBend`` radii.
+* ``ArmProfile`` / ``Arm``: Front-plane outline (ear-high top, vertical, roll,
+  pin-split straight, tab, radial end) extruded over the arm z band from a
+  start offset.
+* ``TaperProfile`` / ``Taper``: front-edge taper cut through on Right plane
+  (sketch x = -Z).
+* ``RootRelief``: inside fillet where the arm front edge meets the ear.
+* ``RoundProfile`` / ``Round``: full round at tip along X.
+* ``ScrewHoleProfile`` / ``ScrewHoles``: two mounting holes drilled after
+  bending, located from the ear outer face.
+* ``PinHolePlane`` / ``PinHoleProfile`` / ``PinHole``: revolved pin hole cut
+  along U at pin height.
+* ``FlatBlank``: blanked Right-plane flat-pattern reference sketch beside the
+  part for the drawing.
 
 Run (SolidWorks already open)::
 
@@ -185,10 +178,9 @@ _ROUND_C = (-ROUND_C_L[1], ROUND_C_L[0])
 _ROUND_OVERRUN = 1.0  # the cut's margin past the band edges and the tab end
 _ROUND_BOTTOM = min(OUTER_TAB_END[1], INNER_TAB_END[1]) - _ROUND_OVERRUN
 
-# The pin hole's revolve profile, on the plane at the pin's height (sketch
-# (x, y) = (X, Y)): the axis along U through the hole centre, the profile a
-# rectangle from the axis to the hole radius along +N, 2 each way along U --
-# well past the strip it crosses square.
+# Pin-hole revolve profile on PinHolePlane (sketch (x, y) = (X, Y)): axis along
+# U through hole center, rectangle to hole radius along +N, extending 2 mm each
+# way along U to clear the strip.
 _PIN_HALF_RUN = 2.0
 _PIN_AXIS = (
     (
@@ -255,16 +247,13 @@ def _relate(adapter, rows) -> None:
 
 
 def _arm_profile(adapter) -> SketchDims:
-    """The arm's Front-plane outline in the open sketch, fully defined.
+    """Draw and fully define the arm Front-plane outline (48 DOF).
 
-    Direct to the DB at the geometry's exact points, then constrained (48
-    DOF): 11 joins (22); the top horizontal, both verticals (3); six
-    tangencies (6); the outer straight's two halves collinear (1); both arc
-    pairs concentric (4); the inner straight parallel to the outer (1); the
-    end radial through the tab's centre (1); and ten dimensions -- the
-    thickness, the top's height, the roll start, the inside roll radius, the
-    far face's X and Y, the straight's length, the inside tab radius and the
-    tab end's X.  ``add_arc`` runs counter-clockwise from start to end.
+    Constraints: 11 joins (22), horizontal top and two verticals (3), six
+    tangencies (6), collinear outer straight halves (1), concentric arc pairs
+    (4), parallel inner straight (1), radial tab end (1), and ten dimensions
+    (thickness, top height, roll start, inside roll radius, far-face X/Y,
+    straight length, inside tab radius, tab-end X). ``add_arc`` runs CCW.
     """
     dims = SketchDims()
     set_sketch_direct_db(adapter, True)
@@ -635,8 +624,8 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- the
-    # equation manager reads BARE numbers in document units (inch here).
+    # Global variables (Tools > Equations). Keep the mm suffix because the
+    # document is in inches.
     for name, value in (
         ("SheetT", SHEET_T),
         ("Width", WIDTH),
@@ -1003,7 +992,7 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, FLAT_SKETCH)
     drive_jobs += flat.apply(adapter, FLAT_SKETCH)
 
-    # Deferred drive equations, then re-check neutrality.
+    # Apply deferred equations and verify volume is unchanged.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)

@@ -1,37 +1,23 @@
-r"""Reproduction script: crank-drive gear (book ch. 12, p. 20).
+r"""Build the 64T crank-drive gear (book ch. 12, p. 20).
 
-The dark steel gear at the cone set's large end, annotated "This gear
-engages the crank" (p. 20): together with a pinion on the crankshaft
-(`build_dt_crank_pinion.py`) it implements the book-stated 4:1 crank-to-cone
-reduction (p. 16). The 64T:16T pair uses standard normal 24DP PA20 teeth.
-The crank bore's configured height closes the mesh at the physical 64T
-centre without moving the 48DP cone stack or its face/seat datums.
+Dark steel gear at the large end of the cone set meshing the 16T crank pinion
+(``build_dt_crank_pinion.py``) for the 4:1 crank-to-cone reduction (p. 16),
+using standard normal 24DP PA20 teeth. Dimensions: ``cad/config/dimensions.yaml``
+ch12 crank-drive gear row and Appendix C #9.
 
-CROSSED-MESH CUT: the 64T rides the cone shaft while the straight 16T
-spins about machine z. Its teeth are STRAIGHT, inclined to its axis by the
-cone incline, right hand (owner ruling 2026-11-10 on #2332, option A,
-superseding the true helix): each tooth space is the finite normal-24DP PA20
-stock #2/55T form, cut as a straight prism along the tooth line, its centre
-plane crossing the axis TOOTH_SPACE_CROSSING north of the south face
-(straight_gash). Actual crossed-mesh engineering acceptance remains separate
-from this CAD gate (crank_mesh_stack).
+Crossed-mesh cut (owner ruling 2026-11-10 on #2332, option A): straight right-hand
+teeth inclined to the gear axis by the cone incline. Each tooth space cuts the
+finite normal-24DP PA20 stock #2/55T form as a straight prism along the tooth
+line, crossing the axis ``TOOTH_SPACE_CROSSING`` north of the south face
+(``straight_gash``; crossed-mesh acceptance lives in ``crank_mesh_stack``).
 
-Dimensions: cad/config/dimensions.yaml ch12 crank-drive gear row +
-Appendix C #9.
+Attachment (owner decision C1 keyed, 2026-11-09, PR #1992): slides onto
+MHA-DT-04 land 1 with a broached +X keyway for MHA-DT-VN-71 1/16 square key
+(``cone_land_key``). A 45-degree south bore entry chamfer clears the thrust
+collar root; north face butts against T120. No tooth-to-key clock requirement.
 
-ATTACHMENT (owner decision C1 keyed, 2026-11-09, PR #1992): the 64T slides
-onto MHA-DT-04's round land 1 and is driven by the MHA-DT-VN-71 1/16 square
-key in the land's keyseat, through one broached keyway on local +X (the clock
-the retired D-flat held). The round bore band is the gear-seat fit of that
-land; the keyway's width and T come from cone_land_key. Its south bore entry
-has a 45° chamfer on the round edge, clear of the collar's root; the bearing
-annulus remains intact. Its south face butts against the MHA-DT-04 thrust
-collar; the north face touches T120 in the solid cone-gear stack. The 64T
-has no tooth-to-key clock requirement.
-
-Layout: gear axis = Z through the origin, disc z = 0..FACE_WIDTH with the
-SOUTH (collar) face at z = 0; a tooth is centred on +X on the pitch circle at
-mid-face (the assembly's phase math references the mid-face azimuth).
+Layout: gear axis = Z, disc z = 0..FACE_WIDTH (south collar face at z = 0),
+tooth centred on +X at pitch circle mid-face.
 
 Run (SolidWorks already open)::
 
@@ -140,12 +126,9 @@ def _bore_south_chamfer_volume(
 
 
 def _set_keyway_t_limits(adapter) -> None:
-    """Print KeywayT as stacked limits, .4055 over .3995: the envelope of
-    cone_land_key.KEYWAY_T_BAND, .4025 +/-.003 (a plain inch step; T MAX
-    .001 shallower, so the web is thicker).  As +/-.0035 (.4065/.3995,
-    #2519) the band read as a converted value, not an inch step (v49
-    machinist review, 2 of 2 runs, and main R5 on MHA-DT-03's limits); the
-    cone gear's _set_keyway_t_limits prints the same band on MHA-DT-03."""
+    """Set KeywayT as stacked LIMIT bounds (.4055 / .3995) from
+    ``cone_land_key.KEYWAY_T_BAND`` (.4025 +/-.003; see #2519, v49 machinist
+    review, and main R5 on MHA-DT-03)."""
     lower, upper = deviations(KEYWAY_T_BAND)
     display, dimension = _named_dimension(adapter, "BoreProfile", "KeywayT")
     tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
@@ -187,13 +170,8 @@ def _as_construction(adapter, entity_id: str) -> None:
 
 
 def _verify_named_dimension(adapter, full_name: str, expected_mm: float) -> None:
-    """Prove a renamed dimension is the one the recipe meant.
-
-    ``name_dimensions`` renames by CREATION ORDER, so a feature that emits more
-    than one display dimension can hand the name to the wrong value in silence.
-    Cheap to check, and the failure it catches would otherwise surface as a
-    wrong number on a released sheet.
-    """
+    """Verify a renamed dimension's value matches ``expected_mm`` because
+    ``name_dimensions`` assigns names by creation order."""
     raw = adapter.currentModel.Parameter(full_name)
     if raw is None:
         raise RuntimeError(f"no dimension named {full_name}")
@@ -209,10 +187,8 @@ MATERIAL = "Plain Carbon Steel"  # p.20: dark gear, distinct from the brass trai
 # The assembly's coaxial and gear mates select the bore axis by this name.
 BORE_AXIS = "BoreAxis"
 
-# The 64T seats on MHA-DT-04's keyed land 1. Its bore is modelled at the
-# owned .3760 over reamer's size, the lower end of the spec's analysis band
-# about the land's .375 nominal, and prints that size with no band (fit audit
-# 2026-11-23, MHA-DT-07.bore; drawing-guidelines rule 4).
+# Modeled at the .3760 over-reamer size for MHA-DT-04 land 1; prints with no
+# band (fit audit 2026-11-23, MHA-DT-07.bore; drawing-guidelines rule 4).
 BORE_DIAMETER = BORE_DIA + min(BORE_DIA_BAND)
 
 
@@ -222,12 +198,10 @@ def build(adapter) -> dict[str, str]:
     from solidworks_mcp.adapters.base import ExtrusionParameters
 
     check("create_part", adapter.create_part())
-    # #290: the row's inch calculation units, before the first global.
+    # #290: set inch calculation units before creating the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # This INCH document needs explicit mm suffixes in its editable globals.
-    # The face width, round bore, keyway and entry chamfer dimensions are
-    # equation-driven after the full feature tree exists.
+    # Explicit mm suffixes are required in this inch document.
     set_global(adapter, "FaceWidth", f"{FACE_WIDTH}mm")
     set_global(adapter, "BoreDia", f"{BORE_DIAMETER}mm")
     set_global(adapter, "KeywayWidth", f"{KEYWAY_WIDTH}mm")
@@ -236,33 +210,24 @@ def build(adapter) -> dict[str, str]:
 
     drive_jobs: list[tuple[str, str]] = []
 
-    # The shared helper cuts one straight stock-form tooth space through the
-    # full-tip blank, gates its volume and native flanks, then patterns it.
+    # Cut one straight stock-form tooth space, verify volume/flanks, and pattern.
     disc = build_straight_gash_gear(
         adapter, TOOTH_SPACE_FORM, TOOTH_SPACE, TEETH, flank_bound_mm=NATIVE_FLANK_BOUND_MM
     )
     volume = disc.volume
 
-    # The shared stock-form helper leaves the base under adapter default names.
-    # Name it here: the face width is a size
-    # the turner sets, so it prints as a NATIVE model dimension
-    # (drawing-simplicity-policy.md `How the repository implements the guidelines`), which means it must be named,
-    # driven, marked and given its decimal places like any other. Driving it is
-    # also the guard on the default name: a rename that resolved the wrong
-    # feature would move the blank and the equation-neutral volume gate below
-    # would fail loud instead of printing the depth of something else.
+    # Rename the blank extrusion left under adapter defaults so FaceWidth prints
+    # as a native dimension (drawing-simplicity-policy.md) and is guarded by the
+    # equation-neutral volume check.
     _feature_by_name(adapter, "Boss-Extrude1").Name = "GearBlank"
     _telemetry.success("feature 'Boss-Extrude1' -> 'GearBlank'")
     drive_jobs += [
         (name_dimensions(adapter, "GearBlank", ["FaceWidth"])[0], '"FaceWidth"')
     ]
 
-    # Cut one keyed bore through the finished teeth: the bore's major arc
-    # through local -X, closed on +X by the keyway's two sides and top. A
-    # construction witness from the far (-X) arc wall, on the axis, to the
-    # keyway top's midpoint owns the native T measurement (KeywayT, ANSI
-    # B17.1), as the retired D-bore's across-flat witness did, and centres
-    # the keyway on +X; the top's length is KeywayWidth.
+    # Keyed bore on Front: major arc through -X closed on +X by the keyway.
+    # Construction witness from -X arc wall to keyway top midpoint owns ANSI
+    # B17.1 KeywayT and centres the slot on +X.
     bore = SketchDims()
     check("create_sketch bore", adapter.create_sketch("Front"))
     radius = BORE_DIAMETER / 2.0
@@ -358,11 +323,9 @@ def build(adapter) -> dict[str, str]:
     expected -= v_chamfer
     volume_check(adapter, "south bore chamfer", expected, 0.03 * v_chamfer + 0.15)
 
-    # Named bore/central axis for view-independent assembly mate
-    # selection (M6 mated-DOF drive train). Renamed BoreAxis: the tooth cut
-    # creates its own reference axes first, so the default AxisN ordinal the
-    # assembly used to quote (Axis2) now names the tooth space's pivot (farm
-    # run 20261110T211638308Z: '64T coaxial' landed 36.75 mm off).
+    # Named bore axis for coaxial/gear mates (renamed to BoreAxis because the
+    # tooth cut creates earlier axes, colliding with the default Axis2 ordinal;
+    # farm run 20261110T211638308Z).
     bore_axis = name_bore_axis(
         adapter, "Top Plane", 0.0, "Right Plane", 0.0, "bore axis"
     )
@@ -396,12 +359,8 @@ def build(adapter) -> dict[str, str]:
         expected, 0.03 * v_chamfer + 0.15,
     )
 
-    # The actual blank circle, as a REFERENCE sketch. The OD is the first size
-    # the turner sets and the print must carry it as a model dimension, not as
-    # text in the data block (drawing-simplicity-policy.md `How the repository implements the guidelines`'s "model it, even if that takes a hidden reference
-    # sketch whose one driving dimension IS the value"); this sketch owns its
-    # band and callout whatever recipe cuts the teeth. Construction geometry:
-    # its dimension imports onto the sheet, the circle itself is never drawn.
+    # Construction reference circle so OutsideDia prints as a native model
+    # dimension with its crank-mesh tolerance band (drawing-simplicity-policy.md).
     check("create_sketch tip reference", adapter.create_sketch("Front"))
     tip_ref = define_circle(
         adapter, 0.0, 0.0, OUTSIDE_DIA / 2.0, "tip circle reference"
@@ -433,9 +392,8 @@ def build(adapter) -> dict[str, str]:
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     author_part_pmi(adapter, surface_finishes=SURFACE_FINISHES)
     apply_drawing_properties(adapter, PART_NAME, {"Gear Data": GEAR_DATA})
-    # The reference sketch owns printed dimensions but no geometry: hide it so
-    # no assembly instance renders it (#880).  The drawing shows it per view
-    # through _drawing_hidden_sketches to import those dimensions.
+    # Hide OutsideDiaReference so assemblies do not render it (#880); drawings
+    # unhide it per view via _drawing_hidden_sketches.
     blank_sketch(adapter, "OutsideDiaReference")
     return save_simplified_part(adapter, PART_NAME, disc.tooth_features)
 

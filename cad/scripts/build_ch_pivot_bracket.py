@@ -1,52 +1,37 @@
 r"""Reproduction script: rocker pivot bracket (MHA-CH-08; book ch. 14 pp. 26-27; 2 used).
 
-The black steel bracket that carries each end of the rocker pivot shaft on
-the green rocker-arm support (ch14 page002_img01/img02, page002_img07
-"pivot"). 2026-09-02 photo re-derive: it is an L, not a T -- the ear stands
-at one END of the foot, and the foot is only as wide as the support's apex.
-#743 PR2 (Reading 1, user Q4): the bright dome on the ear is the pivot
-shaft's own domed end, not a brazed-on ball, so the ear is a plain plate
-arched EAR_W/2 over the O.257 (F drill) cross-bore, its apex EAR_TOP_Y over the seat
-(#1371: the arch's centre stands ARCH_LIFT over the bore so the apex tap
-keeps 1.5D of full thread). Fit-up locates the north ear's inner face by DRO
-and sets the south one from it to the ears' inner-face span
-(``rocker_bank_layout.EAR_INNER_SPAN``); nothing bears on either face
-(#3114: the rocker arms float). One MHA-CH-VN-53 #4-40 set screw
-drops through each ear's arch apex onto the pivot shaft's flat (user,
-2026-10-10).
+Black steel L-bracket supporting each end of the rocker pivot shaft atop the
+green rocker-arm support (ch14 page002_img01/img02/img07 "pivot"; 2026-09-02
+photo re-derive). Per #743 PR2 (Reading 1, user Q4), the visible dome is the
+pivot shaft's domed end, so the ear is a plain plate arched EAR_W/2 over the
+Ø.257 (F drill) cross-bore with apex at EAR_TOP_Y (#1371: ARCH_LIFT keeps 1.5D
+full thread in the apex tap). Fit-up locates the north ear's inner face by DRO
+and sets the south ear to ``rocker_bank_layout.EAR_INNER_SPAN``; the rocker
+arms float clear of both faces (#3114). One MHA-CH-VN-53 #4-40 set screw drops
+through each arch apex onto the shaft flat (user, 2026-10-10).
 
-The channel assembly inserts the NORTH bracket as IDENTITY and the SOUTH one
-turned Ry(180) about its bore axis, so both feet run OUTBOARD, away from the
-rocker bank (user-approved sketch, 2026-10-09). One part serves both sides
-(#1341, option A): its foot ends flush with the south support end face and
-short of the north one (``ch_pivot_bracket_sides`` derives the foot end
-``FootZ1`` and hole station ``HoleZ`` from both sides).
+The channel assembly places the north bracket as identity and flips the south
+bracket Ry(180) about its bore axis so both feet run outboard (user-approved
+sketch, 2026-10-09). One part serves both sides (#1341, option A), ending flush
+with the south support face and short of the north one (``ch_pivot_bracket_sides``
+derives ``FootZ1`` and ``HoleZ``).
 
-Layout (part frame; the section lives in ``ch_pivot_bracket_spec``): seat face
-at y = 0; origin under the bore, on the seat plane. Foot FOOT_W along X by
-FOOT_H tall by FOOT_Z0..FootZ1 along Z; ear EAR_W (= FOOT_W, so its sides run
-flush with the foot's) wide by EAR_T thick (Z), centred on the origin: a block
-from the foot top to the arch centre (BORE_H + ARCH_LIFT) plus a full
-O EAR_W boss on that centre, whose upper half is the arch (the arbor-pedestal
-crown idiom: no arcs, only proven primitives); O BORE_DIA cross-bore along Z;
-one #4-40 tap down through the arch apex (EAR_TOP_Y) on x = 0, z = 0 into
-the bore (``SetScrewTap``); one hold-down hole through the foot on x = 0 in
-the foot's free run (``ch_pivot_bracket_sides`` places it), its station
-(``HoleStation``) dimensioned from the ear's inboard face at FOOT_Z0; the
-foot-to-ear inside corner filleted at its MAX radius (``CornerFillet``).
+Layout (part frame, section in ``ch_pivot_bracket_spec``): seat at y = 0,
+origin under the bore on the seat plane. Foot is FOOT_W (X) x FOOT_H (Y) over
+FOOT_Z0..FootZ1 (Z); ear is EAR_W (= FOOT_W, flush sides) x EAR_T (Z) centred
+on the origin, built from a block to BORE_H + ARCH_LIFT plus a Ø EAR_W boss
+whose upper half forms the arch (arbor-pedestal crown idiom). Features: Ø
+BORE_DIA cross-bore along Z, #4-40 apex tap into the bore (``SetScrewTap``),
+foot hold-down hole on x = 0 located from FOOT_Z0 (``HoleStation``), and
+foot-to-ear inside fillet at MAX radius (``CornerFillet``).
 
-Drawing contract (``ch_pivot_bracket_drawing_spec``): four blanked
-reference-line sketches carry the bore's and the hold-down hole's lateral
-locations off the west side face, the apex tap's station off the inboard
-face and the overall height off the seat; the build marks the drawing
-dimensions, owns their decimal places and bands, and authors the foot seat's
-finish.
+Drawing contract (``ch_pivot_bracket_drawing_spec``): four hidden reference
+sketches carry lateral bore/hole offsets off the west face, tap station off the
+inboard face, and overall height off the seat; the model owns drawing marks,
+decimal places, tolerances, and seat surface finish.
 
-Volume (``V_TOTAL``): foot FOOT_W * FOOT_H * FOOT_LEN, plus the ear block
-EAR_W * (BORE_H + ARCH_LIFT - FOOT_H) * EAR_T and the arch half-disc
-pi R^2 / 2 * EAR_T, less the bore, the apex tap's drill from the arch down to
-the bore (``V_TAP``) and the hold-down hole, plus the corner fillet's
-spandrel (``V_CORNER``).
+Volume (``V_TOTAL``): foot + ear block + arch half-disc - bore - apex tap drill
+(``V_TAP``) - hold-down hole + corner fillet spandrel (``V_CORNER``).
 
 Run (SolidWorks already open)::
 
@@ -151,18 +136,11 @@ if abs(ARCH_CENTER_Y + EAR_ARCH_R - EAR_TOP_Y) > 1e-9:
 if not 0.0 < ARCH_LIFT < BORE_DIA / 2.0:
     raise AssertionError("the arch centre must stand over the bore, inside it")
 
-# The drawing-reference lines (ch_pivot_bracket_drawing_spec.REFERENCE_SKETCHES):
-# (sketch, plane, dimension, start, end, orientation, value, drives). Points
-# are sketch coordinates -- the Top plane's sketch y is model -Z, the Front
-# plane's is model +Y. The lateral and station lines lie on the part outline,
-# so the view that shows their sketch prints no extra line, and each starts
-# on a FEATURE (drawing-guidelines.md rule 10): the west side face for the
-# lateral locations, the ear's inboard face for the tap station, the seat
-# for the overall height (its line runs up the tap's axis to the apex).
-# ``drives`` binds, in creation order, the value dimension and then the start
-# point's origin anchors (x then y for a general point, one for a point on a
-# sketch axis) to the part's globals, so a global edit moves the line with the
-# geometry.
+# Drawing-reference lines (ch_pivot_bracket_drawing_spec.REFERENCE_SKETCHES):
+# (sketch, plane, dimension, start, end, orientation, value, drives) in sketch
+# coordinates (Top y = -Z, Front y = +Y). Each starts on a real feature
+# (drawing-guidelines.md rule 10: west face, inboard ear face, or seat).
+# ``drives`` binds the value dimension and start-point origin anchors to globals.
 REFERENCE_LINES = (
     (
         "BoreLateralReference",
@@ -213,11 +191,8 @@ if tuple(row[0] for row in REFERENCE_LINES) != REFERENCE_SKETCHES:
 
 
 def _as_construction(adapter, entity_id: str) -> None:
-    """Flag a registered sketch line as construction geometry.
-
-    ``ConstructionGeometry`` is declared on the base ISketchSegment, not the
-    derived ISketchLine the entity registry binds -- rebind before the set.
-    """
+    """Flag a registered sketch line as construction geometry (setter lives on
+    base ISketchSegment, not the derived ISketchLine bound in the registry)."""
     segment = _early_bound(adapter._sketch_entities[entity_id], "ISketchSegment")
     segment.ConstructionGeometry = True
     if not bool(segment.ConstructionGeometry):
@@ -227,9 +202,8 @@ def _as_construction(adapter, entity_id: str) -> None:
 def _reference_line(
     adapter, sketch, plane, dimension, start, end, orientation, value, drives
 ) -> list[tuple[str, str]]:
-    """One hidden-reference sketch: a construction line whose driving
-    dimension IS ``value``; returns its deferred drive jobs
-    (build_dt_arbor_pedestal's idiom)."""
+    """Create a hidden reference sketch with a construction line of length
+    ``value`` and return its deferred drive jobs (build_dt_arbor_pedestal idiom)."""
     check(f"create_sketch {sketch}", adapter.create_sketch(plane))
     # Direct-to-DB: the line lies on an outline edge and runs along a sketch
     # axis direction, so creation-time inference would snap in the relations
@@ -315,7 +289,7 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). mm suffix load-bearing (INCH document).
+    # Editable globals (Tools > Equations); mm suffix required in an inch doc.
     set_global(adapter, "FootW", f"{FOOT_W}mm")
     set_global(adapter, "FootH", f"{FOOT_H}mm")
     set_global(adapter, "FootZ1", f"{FOOT_Z1}mm")
@@ -330,10 +304,8 @@ def build(adapter) -> dict[str, str]:
 
     drive_jobs: list[tuple[str, str]] = []
 
-    # Foot: Top-plane rectangle (sketch y = model -Z) x +-W/2, z FOOT_Z0..
-    # FootZ1, extruded +Y by FOOT_H. Emission: seg0 width, seg1 length, then
-    # the (-W/2, -FootZ1) corner anchor (x then z; the anchor z lands at the
-    # magnitude FootZ1 -- the magnifying-bracket Top-sketch idiom).
+    # Foot: Top-plane rectangle (sketch y = -Z), x in +-W/2, z in FOOT_Z0..FootZ1,
+    # extruded +Y by FOOT_H (magnifying-bracket Top-sketch idiom).
     half_w = FOOT_W / 2.0
     foot_z1 = FOOT_Z1
     foot = SketchDims()
@@ -364,11 +336,8 @@ def build(adapter) -> dict[str, str]:
     expected = V_FOOT
     volume_check(adapter, "foot", expected, 0.005 * expected)
 
-    # Ear block: Front-plane rectangle x +-EAR_W/2, y FOOT_H..the arch centre
-    # (ARCH_LIFT over the bore), extruded both ways (EAR_T total) -- its Z
-    # band is the bore's; its sides lie in the foot's, so the merge leaves one
-    # body. Emission: seg0 width, seg1 rise, then the (-EAR_W/2, FOOT_H)
-    # corner anchor (x, z).
+    # Ear block: Front-plane rectangle x in +-EAR_W/2, y from FOOT_H to
+    # ARCH_CENTER_Y, extruded mid-plane (EAR_T) flush with foot sides.
     half_e = EAR_W / 2.0
     ear = SketchDims()
     check("create_sketch ear", adapter.create_sketch("Front"))
@@ -407,12 +376,9 @@ def build(adapter) -> dict[str, str]:
     expected += V_BLOCK
     volume_check(adapter, "ear block", expected, 0.005 * V_BLOCK)
 
-    # Ear arch: a full O EAR_W boss on the block's top edge (ARCH_LIFT over
-    # the bore), the block's own width, merged over it -- its lower half lies
-    # inside the block, its upper half is the arch (the arbor-pedestal crown
-    # idiom). On-axis in X, so define_circle records the rise + size. The size
-    # is the RADIUS the print gives the arch (a sheet must never flip a model
-    # diameter radial).
+    # Ear arch: full Ø EAR_W boss centred at ARCH_CENTER_Y (arbor-pedestal
+    # crown idiom; lower half merges into the ear block). Sized as a radius so
+    # the drawing imports R directly without flipping diameter to radial.
     arch = SketchDims()
     check("create_sketch arch", adapter.create_sketch("Front"))
     define_circle(
@@ -457,13 +423,10 @@ def build(adapter) -> dict[str, str]:
     expected -= V_BORE
     volume_check(adapter, "shaft bore", expected, 0.02 * V_BORE)
 
-    # Apex set-screw tap (user, 2026-10-10): ONE native #4-40 tapped hole
-    # drilled radially down through the arch apex on the ear's mid-plane and
-    # stopped at the next surface -- the shaft bore -- so it never runs on
-    # into the ear below (build_dt_arbor_pedestal's apex-tap idiom). The arch is the
-    # cylinder the wizard drills: its normal at the apex is -Y, through the
-    # arch's axis and on down through the bore's, ARCH_LIFT below it. Front
-    # Plane holds the point on z = 0, Right Plane clocks it to the apex.
+    # Apex set-screw tap (user, 2026-10-10): native #4-40 tapped hole drilled
+    # radially through the arch apex on z = 0, stopped at the shaft bore
+    # (build_dt_arbor_pedestal apex-tap idiom). Front and Right planes pin the
+    # placement point to the apex.
     wizard_hole_on_cylinder(
         adapter,
         SET_SCREW_HOLE_SPEC,
@@ -543,10 +506,9 @@ def build(adapter) -> dict[str, str]:
     expected -= V_HOLE
     volume_check(adapter, "hold-down hole", expected, 0.02 * V_HOLE)
 
-    # Foot-to-ear inside corner (drawing-guidelines.md rule 16): the edge where
-    # the foot top meets the ear's outboard face, filleted AT the largest
-    # radius the hold-down screw's head clears (CORNER_R_MAX), the radius the
-    # print gives as a single MAX limit.
+    # Foot-to-ear inside corner (drawing-guidelines.md rule 16): filleted at
+    # CORNER_R_MAX (largest radius clearing the hold-down head), printed as a
+    # single MAX limit.
     check(
         "fillet foot-to-ear corner",
         adapter.add_fillet(
@@ -574,17 +536,13 @@ def build(adapter) -> dict[str, str]:
     apply_material(adapter, MATERIAL)
     apply_color(adapter, PANEL_BLACK)
 
-    # Decimal places are the tolerance statement, so the PART carries them
-    # (drawing-simplicity-policy.md `How the repository implements the
-    # guidelines`); the drawing reads them back instead of rewriting them.
+    # Decimal places carry the tolerance statement on the part
+    # (drawing-simplicity-policy.md). Ear thickness, tap station, foot length,
+    # and hold-down station use title-block tolerances (fit audit census,
+    # MHA-CH-08); the F-drilled cross-bore uses DRILLED HOLES (owner ruling
+    # 2026-11-24, fit audit question 1) with no native band.
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     _corner_radius_max_limit(adapter)
-    # The ear thickness, the apex tap's station from the ear's inboard face
-    # (the face fit-up sets and the S4 hold touches Z0 on), the foot length
-    # and the hold-down station ride the title block (fit audit census,
-    # MHA-CH-08 ear thickness). The F-drilled cross-bore takes the DRILLED
-    # HOLES row its set-screw thread is counted at (owner ruling 2026-11-24,
-    # fit audit question 1): no native band.
 
     report_mass_properties(adapter)
     clear_dimensions_for_drawing(adapter)
