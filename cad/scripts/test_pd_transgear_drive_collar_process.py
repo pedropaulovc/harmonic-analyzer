@@ -93,7 +93,7 @@ def _findings(ctx: dict, out: Path) -> list:
 
 
 def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
-    assert ctx["numbers"] == {"spot": 1, "drill-43": 2, "reamer-0930": 3}
+    assert ctx["numbers"] == {"spot-1": 1, "drill-43": 2, "reamer-0930": 3}
     assert RECIPE.LOAD_FIRST_TOOL == ("pd-transgear-drive-collar-01-holes",)
 
 
@@ -137,10 +137,11 @@ def test_the_recipes_program_passes_every_check_it_declares(ctx, tmp_path) -> No
 @pytest.mark.parametrize(
     ("key", "value", "detail"),
     [
-        ("parallel_gap_mm", 12.0, "parallel_gap_mm"),
-        ("parallel_thickness_mm", 6.35, "parallel_gap_mm"),
-        ("rear_over_jaws_mm", 1.5, "rear_over_jaws_mm"),
-        ("vise_jaw_height_mm", 50.0, "rear_over_jaws_mm"),
+        ("seat_over_jaws_mm", 12.5, "seat_over_jaws_mm"),
+        ("vise_jaw_height_mm", 50.0, "seat_over_jaws_mm"),
+        ("parallel_stack_mm", 40.0, "vise limits"),
+        ("parallel_stack_mm", 25.4, "seat_over_jaws_mm"),
+        ("slug_in", 0.45, "slug_in"),
         ("spot_dia_mm", 2.4, "under the drill"),
         ("dowel_drill_tip_mm", -8.5, "dowel_drill_tip_mm"),
         ("drill_past_mm", 2.0, "dowel_drill_tip_mm"),
@@ -151,7 +152,8 @@ def test_the_recipes_program_passes_every_check_it_declares(ctx, tmp_path) -> No
         ("pilot_supply_max_in", 0.15, "part_off_in"),
         ("part_off_in", 0.45, "part_off_in"),
         ("peck_43_mm", 3.0, "peck"),
-        ("tool_out_min_in", 0.4, "tool_out_min_in"),
+        ("tool_out_min_in", 0.6, "tool_out_min_in"),
+        ("spot_out_min_in", 0.3, "spot_out_min_in"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:
@@ -204,10 +206,10 @@ def _seed(ctx: dict, key: str, old: str, new: str) -> dict:
     [
         # A dowel hole drilled off its station.
         ("dowel_drill", "G0 X7.000 Y0.000", "G0 X6.000 Y0.000", "holes"),
-        # A dowel hole's #43 stopped short of the seat face.
-        ("dowel_drill", "G1 Z-6.378 F{feed}", "G1 Z-4.000 F{feed}", "holes"),
-        # A dowel hole moved across into the fixed jaw's parallels.
-        ("dowel_drill", "G0 X7.000 Y0.000", "G0 X7.000 Y5.000", "keep_out"),
+        # A dowel hole's #43 stopped short of the rear face.
+        ("dowel_drill", "G1 Z-7.005 F{feed}", "G1 Z-4.000 F{feed}", "holes"),
+        # A dowel hole moved in onto the pilot standing over the seat face.
+        ("dowel_drill", "G0 X7.000 Y0.000", "G0 X5.000 Y0.000", "keep_out"),
         # The dowel reamer rapided out of its finished hole.
         ("dowel_ream", "G1 Z1.000 F{feed}", "G0 Z1.000", "feed_out"),
     ],
@@ -220,8 +222,12 @@ def test_a_seeded_fault_in_the_program_is_caught(
     assert {finding.check for finding in _findings(seeded, tmp_path)} >= {check}
 
 
+def _lathe_setups() -> list[dict]:
+    return [s for s in PLAN["setups"] if s["machine_kind"] == "lathe"]
+
+
 def _lathe_ops() -> list[dict]:
-    return next(s for s in PLAN["setups"] if s["machine_kind"] == "lathe")["operations"]
+    return _lathe_setups()[0]["operations"]
 
 
 def test_the_lathe_reams_the_bore_in_the_chucking_that_turns_the_outside() -> None:
@@ -247,7 +253,51 @@ def test_the_lathe_reams_the_bore_in_the_chucking_that_turns_the_outside() -> No
         "dowel_drill",
         "dowel_ream",
     ]
-    assert set(RECIPE.CAM_TOOLS) == {"spot", "drill-43", "reamer-0930"}
+    assert set(RECIPE.CAM_TOOLS) == {"spot-1", "drill-43", "reamer-0930"}
+
+
+def test_the_dowels_are_drilled_with_the_collar_still_on_its_slug() -> None:
+    # Farm run 20261130T103659311Z: prechips refused the collar alone in the
+    # vise (vise_holding, a 3.67 mm grip under the shop's 6 mm). Setup 1
+    # parts a slug off, the mill grips its uncut stub, and a second lathe
+    # setup parts the collar off it.
+    kinds = [s["machine_kind"] for s in PLAN["setups"]]
+    assert kinds == ["lathe", "other", "lathe", "other"]
+    p = PLAN["parameters"]
+    slug_part, collar_part = _lathe_setups()[0]["operations"][-1], _lathe_setups()[1]["operations"][0]
+    assert slug_part["tool"] == collar_part["tool"] == "cutoff"
+    assert "Z-{{process.slug_in:.3dot}}" in slug_part["instruction"]
+    assert "Z-{{process.part_off_in:.3dot}}" in collar_part["instruction"]
+    # The vise's grip as prechips reads it: the jaws over the stacks.
+    hold = PLAN["setups"][1]["vise_hold"]
+    assert hold["part_height_mm"] == pytest.approx(p["slug_in"] * 25.4)
+    grip = p["vise_jaw_height_mm"] - p["parallel_stack_mm"]
+    assert grip >= SHOP["limits"]["vise_grip_min_mm"]
+    assert grip >= SHOP["limits"]["vise_grip_fraction_min"] * hold["part_height_mm"]
+    # All of it on the uncut stub, under the turned outside.
+    stub = (p["slug_in"] - p["outer_run_in"]) * 25.4
+    assert grip < stub
+    # The second chucking grips the stub behind the collar's kerf.
+    stickout = p["partoff_stickout_mm"] / 25.4
+    assert p["part_off_in"] + p["part_kerf_in"] < stickout < p["slug_in"]
+
+
+def test_the_jaws_on_the_turned_outside_are_refused() -> None:
+    plan = copy.deepcopy(PLAN)
+    p = plan["parameters"]
+    p["parallel_stack_mm"] = 22.0
+    p["seat_over_jaws_mm"] = 22.0 + (p["slug_in"] - p["pilot_supply_in"]) * 25.4 - p["vise_jaw_height_mm"]
+    with pytest.raises(ValueError, match="reach the turned outside"):
+        _context(plan)
+
+
+def test_the_dowel_reamer_stays_above_the_drills_cone_in_the_stub() -> None:
+    plan = copy.deepcopy(PLAN)
+    p = plan["parameters"]
+    p["ream_past_mm"] = 1.6
+    p["dowel_ream_tip_mm"] = -(p["body_max_in"] * 25.4 + 1.6)
+    with pytest.raises(ValueError, match="flat end goes past"):
+        _context(plan)
 
 
 def test_the_bench_reads_the_bore_between_the_stud_and_the_wall_floor() -> None:

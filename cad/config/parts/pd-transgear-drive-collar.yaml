@@ -7,7 +7,7 @@ pd-transgear-drive-collar:
   quantity: 1
   tolerance_class: machined_block
   drawing_unit: in
-  process: "turned from bar (brass): turn the body and pilot from blanks with the specified facing allowance; drill and ream the bore .2510 through in the same chucking (MHA-PD-08's knurl crests are turned to it as measured); ream the two .0930 drive-pin holes through at their .276 targets (the MHA-SH-VN-60 dowel is the gauge: it does not enter by hand); at assembly all three MHA-PD-09 wheels are tried on the pressed drive pins; face the pilot to the specified sprocket proudness; face the rear to fit before pressing, then press the collar on the MHA-PD-08 knurl until the rear seats on the knob gear front F (the press is for good)"
+  process: "turned from bar (brass): turn the body and pilot from blanks with the specified facing allowance; drill and ream the bore .2510 through in the same chucking (MHA-PD-08's knurl crests are turned to it as measured) and part a slug off, the collar with an uncut stub behind it; with the slug gripped on its stub in the vise, drill and ream the two .0930 drive-pin holes from the seat face at their .276 targets, past the rear face's place (the MHA-SH-VN-60 dowel is the gauge: it does not enter by hand); part the collar off the stub on the lathe; at assembly all three MHA-PD-09 wheels are tried on the pressed drive pins; face the pilot to the specified sprocket proudness; face the rear to fit before pressing, then press the collar on the MHA-PD-08 knurl until the rear seats on the knob gear front F (the press is for good)"
   machinist_exceptions:
     - id: "RV-01"
       kind: "minor"

@@ -10,22 +10,26 @@
 # Ø.378 with an R.004 MAX corner (the 1/4-20 stud).
 # Route, chosen for speed (owner ruling 2026-11-21: the agent picks):
 # - Setup 1, lathe, the bar in the 3-jaw, Z0 the faced pilot end: centre,
-#   drill B and ream .2510 through past the parting line from the tailstock,
-#   then turn the outside Ø.689 back past the parting line, the pilot Ø.398
-#   to its .140 supply length (the shoulder faced square: the seat face), cut
-#   the pilot's root undercut with the sharp-nose tool and part the body off
-#   at its .185 supply length. Bore, outside and pilot are cut in the one
-#   chucking, so the pilot's wall over the bore is the print's. The body
-#   (.175 MIN) and the pilot (.134 MIN) are supplied long: MHA-PD-00 faces
-#   both to fit (sheet notes 5 and 6), the rear before the press, so the
-#   parted rear face is not faced again.
-# - Setup 2, PM-30MV, vise: the collar seat face down on two stacked
-#   parallels against each jaw, the pilot hanging between them, gripped on
-#   the outside; G54 X0 Y0 the turned outside's axis (3D probe on the
-#   outside and the two jaw faces), Z0 the rear face.
+#   drill B and ream .2510 through past the collar's parting line from the
+#   tailstock, then turn the outside Ø.689 back past that line, the pilot
+#   Ø.398 to its .140 supply length (the shoulder faced square: the seat
+#   face), cut the pilot's root undercut with the sharp-nose tool and part
+#   a .95 slug off: the collar and an uncut stub of bar behind it. Bore,
+#   outside and pilot are cut in the one chucking, so the pilot's wall over
+#   the bore is the print's.
+# - Setup 2, PM-30MV, vise: the slug on its parted end on two stacked
+#   parallels, pilot up, gripped on its stub below the turned outside (the
+#   collar alone, .185 long, gave the jaws 3.67 mm, under the shop's 6 mm:
+#   farm run 20261130T103659311Z, prechips vise_holding); G54 X0 Y0 the
+#   turned outside's axis, Z0 the seat face (3D probe).
 #   pd-transgear-drive-collar-01-holes spots, drills #43 and reams the 2X
-#   .0930 dowel holes through.
-# - Setup 3, bench: deburr, gauge the bore with single pins of the .001 set
+#   .0930 dowel holes from the seat face past the rear face's place.
+# - Setup 3, lathe, the stub in the 3-jaw: part the collar off at its .185
+#   body supply length, into the bore. The body (.175 MIN) and the pilot
+#   (.134 MIN) are supplied long: MHA-PD-00 faces both to fit (sheet notes 5
+#   and 6), the rear before the press, so the parted rear face is not faced
+#   again; the reamed holes run full size past the longest body.
+# - Setup 4, bench: deburr, gauge the bore with single pins of the .001 set
 #   and write its size for MHA-PD-08's knurl, oil.
 # Left to MHA-PD-00: the MHA-SH-VN-60 dowel presses, the three MHA-PD-09
 # wheels tried on the dowels, the pilot faced to fit, the rear faced to fit
@@ -63,7 +67,7 @@
 # NC (cad/process/pd_transgear_drive_collar/cam.py): pd-transgear-drive-collar-01-holes. Program
 # names, the [parameters] and the milling_cuts names are a contract with that
 # recipe. Tool numbers are the places in the tools list among the mill's
-# tools: T1 #2 centre drill, T2 #43, T3 .0930 reamer.
+# tools: T1 #1 centre drill, T2 #43, T3 .0930 reamer.
 title = "Transgear Drive Collar"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -96,17 +100,26 @@ part = "pd-transgear-drive-collar"
 [parameters]
 quantity = 1
 bar_dia_in = 0.875
-# Setup 1: .02 faced, the collar's .325 parted length and its kerf.
-bar_use_in = 0.42
+# Setup 1: .02 faced, the .95 slug and its kerf.
+bar_use_in = 1.05
 # The blank a collar is cut from (stock_fit: envelope X, Y, Z): the 7/8 bar,
-# the parted length plus the facing allowance.
+# the slug plus the facing allowance.
 blank_x_in = 0.875
 blank_y_in = 0.875
-blank_z_in = 0.345
-# Setup 1: out of the jaw fronts, the .325 collar, its kerf and room for the
-# blade to clear the jaws.
-stickout_mm = 15.24
+blank_z_in = 0.97
+# Setup 1: out of the jaw fronts, the .95 slug, its kerf and .10 for the
+# blade to clear the jaws: under three times the pilot's least Ø.393, the
+# shop's unsupported stickout (prechips lathe_holding).
+stickout_mm = 29.21
 face_allowance_in = 0.02
+# Setup 1 parts the slug off this far from Z0: the collar and an uncut stub
+# of bar behind its parting kerf, which Setup 2's vise and Setup 3's chuck
+# grip (cam.py checks the stub).
+slug_in = 0.95
+# Setup 3: the slug's stub in the 3-jaw, the jaw fronts this far from the
+# pilot's front face: past the collar's kerf (Z-.400) by .10, the stub .45 in
+# the jaws.
+partoff_stickout_mm = 12.7
 # Supply lengths (the sheet's .134 and .175 MIN, faced to fit at MHA-PD-00):
 # the pilot from the faced end to the seat face, the body from the seat face
 # to the parted rear face. With the part-off fixed at Z-.325, the seat
@@ -132,39 +145,43 @@ undercut_width_in = 0.06
 blade_width_in = 0.0625
 # Parting kerf: the blade's width plus .0125 (authored).
 part_kerf_in = 0.075
-# Setup 1 parts the collar off at the pilot plus the body.
+# Setup 3 parts the collar off at the pilot plus the body.
 part_off_in = 0.325
 # Mill, pd-transgear-drive-collar-01-holes (shop records, as dt_crank_hub): the PM 6 in vise.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
-# Against each jaw a stack of the set's 1 in and 5/8 in parallels, 1/8 in
-# thick (fixtures.parallels-lms-6745, 1/2 to 1 in by 1/16), the seat face on
-# their tops, the pilot hanging between them: the gap between the stacks (at
-# the outside's Ø.687 target) and the rear face over the jaw tops; cam.py
-# recomputes both.
-parallel_stack_mm = 41.275
-parallel_thickness_mm = 3.175
-parallel_gap_mm = 11.0992
-rear_over_jaws_mm = 1.0287
-# Spots with the #2 centre drill: the two dowel holes Ø.030 on its pilot's
-# point, under the #43 (.089). cam.py checks it.
+# Against each jaw a stack of the set's 3/4 in and 5/8 in parallels
+# (fixtures.parallels-lms-6745, 1/2 to 1 in by 1/16), the slug's parted end
+# on their tops: the jaws grip 10.02 mm of the 24.13 mm slug (the shop's
+# 6 mm and one third, limits.vise_grip_*), all on the uncut stub; the jaw
+# tops stand this far under the seat face, 2.68 mm under the turned
+# outside's end. cam.py recomputes it.
+parallel_stack_mm = 34.925
+seat_over_jaws_mm = 10.5537
+# Spots with the #1 centre drill: the two dowel holes Ø.030 on its pilot's
+# point, under the #43 (.089); its 1/8 body passes beside the pilot. cam.py
+# checks both.
 spot_dia_mm = 0.762
-# Dowels: the #43's full diameter 1.0 mm past the seat face, the reamer's end
-# 1.5 mm past it (its full diameter past the face with the 45° bevel lead),
-# both into the gap between the stacks. Pecks under the drill's diameter.
-drill_past_mm = 1.0
-ream_past_mm = 1.5
+# Dowels, from the seat face (Z0): the reamer's end 1.0 mm past the longest
+# body's rear face (.190), its full diameter past it with the 45° bevel
+# lead, and the #43's full diameter 1.5 mm past it, both in the stub; the
+# reamer's flat end stays above the drill's cone. Pecks under the drill's
+# diameter.
+drill_past_mm = 1.5
+ream_past_mm = 1.0
 peck_43_mm = 2.032
 # A chucking reamer cuts full size behind its 45° bevel (taken at most .010,
-# authored): the dowel reamer's run past the seat face must exceed it.
+# authored): the dowel reamer's run past the rear face must exceed it.
 ream_bevel_max_in = 0.01
-# The tips below Z0 (the rear face) the file drills to; cam.py checks each.
-dowel_drill_tip_mm = -6.3782
-dowel_ream_tip_mm = -6.199
-# Each tool at least this far out of the chuck: the deepest tip below Z0
-# (the #43's) plus 5 mm of clearance over the rear face (cam.py checks it).
-tool_out_min_in = 0.45
+# The tips below Z0 (the seat face) the file drills to; cam.py checks each.
+dowel_drill_tip_mm = -7.0052
+dowel_ream_tip_mm = -5.826
+# Each tool at least this far out of the chuck: its deepest tip below Z0
+# plus the pilot's .143 standing over the seat face and 5 mm over that
+# (cam.py checks both).
+tool_out_min_in = 0.65
+spot_out_min_in = 0.4
 # Speeds and feeds: the shop settings (cad/process/shop/pd.toml, the
 # MHA-PD-22 block, sourced there): spot and #43 2800 rpm × .001 in/rev
 # = 2.8 in/min; the .0930 reamer 1400 × .001 = 1.4 in/min. cam.py refuses
@@ -204,9 +221,10 @@ name = "P1 HSS cutoff blade"
 ref = "cutoff-blade-p1"
 
 [[tools]]
-id = "spot"
-name = "#2 centre drill"
-ref = "jig-spot"
+id = "spot-1"
+name = "No. 1 carbide centre drill"
+short = "#1 centre drill"
+ref = "centre-drills-carbide-60"
 
 [[tools]]
 id = "drill-43"
@@ -235,13 +253,13 @@ ref = "touch-probe-3d"
 
 [[setups]]
 machine_kind = "lathe"
-title = "Bar: ream the bore, turn the outside and the pilot, part off"
+title = "Bar: ream the bore, turn the outside and the pilot, part the slug off"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.bar_dia_in:.3dot}} bar, {{process.stickout_mm:in.2dot}} in out of the jaw fronts (rule)."
 datum = "Z0 (carriage DRO): the bar end faced in Op 10, the pilot's front face. The tailstock quill's scale sets the bore's depths."
-diagram = { file = "diagrams/bar.svg", alt = "To scale: the 7/8 in bar in the 3-jaw; the AR tool facing the end to Z0, the pilot's front face; hatched, the face it takes off. The bore, the outside, the pilot and the part-off come later." }
+diagram = { file = "diagrams/bar.svg", alt = "To scale: the 7/8 in bar in the 3-jaw; the AR tool facing the end to Z0, the pilot's front face; hatched, the face it takes off. The bore, the outside, the pilot and the slug's part-off come later." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 22.225, stock_diameter_mm = 22.225, stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{cad.pilot_dia_least_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -271,10 +289,11 @@ speed_kind = "spindle"
 tool = "drill-b"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Feed the B drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill until the scale reads {{process.bore_drill_run_in:.2dot}}, backing fully out to clear chips every .12: the drill's full diameter then runs through the collar and past the parting line. It leaves the reamer about .006 a side."
+instruction = "Feed the B drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill until the scale reads {{process.bore_drill_run_in:.2dot}}: the drill's full diameter then runs through the collar and past its parting line. It leaves the reamer about .006 a side."
 settings = "lathe-drill-b-c360"
 cut_diameter_mm = 6.0452
 hole_depth_mm = 11.43
+peck = "none"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -282,7 +301,7 @@ speed_kind = "spindle"
 tool = "reamer-2510"
 drilling = "none"
 sizing = "other"
-instruction = "Ream .2510 from the tailstock, spindle running: feed the reamer in until its lead chamfer meets the hole's mouth and zero the quill scale there; feed slowly until it reads {{process.bore_ream_run_in:.2dot}} (past the parting line, inside the drill's full diameter), and withdraw with the spindle still running. This is the finished bore (the sheet's REAM THRU); the bench reads its size in Op 190."
+instruction = "Ream .2510 from the tailstock, spindle running: feed the reamer in until its lead chamfer meets the hole's mouth and zero the quill scale there; feed slowly until it reads {{process.bore_ream_run_in:.2dot}} (past the collar's parting line, inside the drill's full diameter), and withdraw with the spindle still running. This is the finished bore (the sheet's REAM THRU); the bench reads its size in Op 200."
 settings = "lathe-ream-2510-c360"
 cut_diameter_mm = 6.3754
 
@@ -334,8 +353,92 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}, the tip on centre height, through to the bore: the body {{process.body_supply_in:.3dot}} long behind the seat face. Hands clear: let the collar fall; pick it up only after the spindle has stopped."
-diagram = { file = "diagrams/bar-part.svg", alt = "To scale: the 1/16 P1 blade, its tailstock-side face at Z-{{process.part_off_in:.3dot}}, its tip breaking into the reamed bore." }
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{process.slug_in:.3dot}}, the tip on centre height: the slug (the collar and its uncut stub) goes to the mill whole. Hands clear: let it fall; pick it up only after the spindle has stopped."
+settings = "lathe-part-c360"
+cut_diameter_mm = 22.225
+
+[[setups]]
+machine_kind = "other"
+title = "Drill and ream the dowel holes, the collar still on its slug"
+uses = ["probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+indexing = "none"
+machine_ref = "pm-30mv"
+holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). Against each jaw a stack of the 3/4 in and the 5/8 in parallels, 1/8 thick ({{process.parallel_stack_mm:in.3f}} tall). The slug stands on its parted end on both stacks' tops, pilot up, the parting pip in the gap between them; gripped on its uncut Ø{{process.bar_dia_in:.3dot}} stub, centred along the jaws. Tap it down onto both stacks while closing the vise: the jaw tops then stand {{process.seat_over_jaws_mm:in.3dot}} below the seat face, under the turned outside."
+datum = "Program pd-transgear-drive-collar-01-holes (`cam:pd_transgear_drive_collar`). `G54`: X0 Y0 the turned outside's axis (3D probe on the outside); Z0 the seat face. The holes lie on the X axis: dowels at X ±{{cad.dowel_a_offset_in:.4f}}. After homing again (the standing page says when): a zero off, set it again (Ops 100–110). The slug disturbed before any cut: seat it again and repeat Ops 100–110. Disturbed once a hole is spotted: seat it again, ease the vise and turn the slug until the centre drill's point, jogged to X{{cad.dowel_a_offset_in:.4f}} Y0 and lowered, centres in that hole's spot or mouth; close the vise, repeat Ops 100–110 and run the file again (the dowel check in Op 140 follows the second ream)."
+diagram = { file = "diagrams/mill.svg", alt = "To scale, a section along the X axis through the slug's axis: the slug on its parted end on the fixed jaw's stack of parallels (the moving jaw's in front of the cut, not drawn), gripped on its stub, the jaw tops under the turned outside; the pilot up, the reamed bore; the #43 drill in dowel hole A at X+{{cad.dowel_a_offset_in:.4dot}}, its full diameter {{process.drill_past_mm:in.3dot}} past the longest body's rear face, in the stub. From above: the drill on the X axis beside the pilot, X0 Y0 the outside's axis." }
+envelope = "other"
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = 22.225, along_jaws_mm = 22.225, part_height_mm = 24.13, parallel_height_mm = "{{process.parallel_stack_mm}}", overhang_mm = [-68.2244, -68.2244], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "rod" }
+beam = { axis = "x", hold = "solid", extent_mm = [0, 22.225], seat = "gripped across the slug's stub in the vise jaws, its parted end on the stacked parallels", seat_mm = [0, 22.225] }
+
+[[setups.operations]]
+instruction = "`G54` X0 Y0: the turned outside's axis, the 3D probe on the outside."
+instruction_detailed = "3D probe in. Raise Z clear of the pilot; jog to X0 about .5 off the outside toward −Y and lower the ball to about .10 below the seat face: touch the outside toward +Y, `G10 L20 P1 Y0`; raise Z clear of the pilot, cross over, lower and touch toward −Y, `G10 L20 P1 Y(half the DRO's work Y)`. Raise Z clear; jog to Y0 about .5 off the outside toward −X, lower: touch toward +X, `G10 L20 P1 X0`; raise, cross over, lower and touch toward −X, `G10 L20 P1 X(half the DRO's work X)`. X0 Y0 is then the turned outside's axis, the axis the bore was reamed on."
+
+[[setups.operations]]
+instruction = "`G54` Z0: the seat face, the 3D probe."
+instruction_detailed = "Raise Z clear of the pilot; MDI `G0 X0 Y.2800` (over the seat face between the pilot and the outside, off the dowels' line). 3D probe, ball over the seat face: `G10 L20 P1 Z0`. Probe out; console `M6 T1` (#1 centre drill), at least {{process.spot_out_min_in:.2dot}} out of the chuck so the chuck clears the pilot."
+
+[[setups.operations]]
+speed_kind = "spindle"
+tool = "spot-1"
+drilling = "none"
+sizing = "other"
+instruction = "Run pd-transgear-drive-collar-01-holes (`M6 T1`, #1 centre drill; set 2800): spot the two dowel holes on the seat face beside the pilot, Ø{{process.spot_dia_mm:in.3dot}} on the drill's pilot point, under the #43."
+settings = "pd-hub-spot-1-c360"
+milling_cuts = [
+  { name = "spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = ["{{cad.dowel_a_offset_mm}}"] },
+]
+
+[[setups.operations]]
+speed_kind = "spindle"
+tool = "drill-43"
+drilling = "twist_drill"
+sizing = "other"
+instruction = "Same file, `M6 T2` (#43, at least {{process.tool_out_min_in:.2dot}} out of the chuck): both dowel holes, the full diameter {{process.drill_past_mm:in.3dot}} past the longest body's rear face, into the stub, pecks of {{process.peck_43_mm:in.3dot}} with full retract; set 2800."
+settings = "pd-collar-drill-43-c360"
+hole_depth_mm = 6.326
+peck = { step_mm = 2.032, retract = "full" }
+peck_reason = "a blind hole into the slug's stub, about 3 diameters deep with its point: a full retract every .080 keeps the #43's brass chips from packing in its flutes"
+milling_cuts = [
+  { name = "dowel drill", kind = "drill", phase = "rough", cutter_dia_mm = 2.2606, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_feed_per_min_mm}}", stations_mm = ["{{cad.dowel_a_offset_mm}}"] },
+]
+
+[[setups.operations]]
+speed_kind = "spindle"
+tool = "reamer-0930"
+drilling = "none"
+sizing = "other"
+instruction = "Same file, `M6 T3` (the .0930 reamer, at least {{process.tool_out_min_in:.2dot}} out of the chuck): ream both dowel holes, its end {{process.ream_past_mm:in.3dot}} past the longest body's rear face, fed in and fed out, no peck; set 1400. The file ends with the spindle stopped and the reamer raised clear: still clamped, offer a MHA-SH-VN-60 dowel to each hole's mouth by hand."
+diagram = { file = "diagrams/mill-ream-dowel.svg", alt = "To scale, the same section: the .0930 reamer in dowel hole A, its end {{process.ream_past_mm:in.3dot}} past the longest body's rear face, above the drill's cone; its lead chamfer drawn schematic." }
+settings = "pd-collar-ream-0930-c360"
+inspection = "Dowel holes: the MHA-SH-VN-60 dowel is the gauge. It does not enter either hole by hand past its lead."
+gauge_checks = "other"
+milling_cuts = [
+  { name = "dowel ream", kind = "drill", phase = "finish", cutter_dia_mm = 2.3622, flutes = 4, rpm = 1400, feed_mm_min = "{{process.ream_feed_per_min_mm}}", stations_mm = ["{{cad.dowel_a_offset_mm}}"] },
+]
+
+[[setups.operations]]
+instruction = "A dowel entering a hole by hand in Op 140 (the hole is oversize; no cut remedies it): the collar is scrap; make another from Setup 1."
+
+[[setups]]
+machine_kind = "lathe"
+title = "Part the collar off its slug"
+machine = "PM-1127VF-LB lathe"
+indexing = "none"
+machine_ref = "pm-1127vf-lb"
+holding = "3-jaw on the slug's uncut Ø{{process.bar_dia_in:.3dot}} stub, the collar out, its pilot's front face {{process.partoff_stickout_mm:in.2dot}} in out of the jaw fronts (rule)."
+datum = "Z0 (carriage DRO): the pilot's front face, set with the blade in Op 160."
+diagram = { file = "diagrams/part-off.svg", alt = "Op 160, to scale: the slug's stub in the 3-jaw; the 1/16 P1 blade, its tailstock-side face at Z-{{process.part_off_in:.3dot}}, its tip breaking into the reamed bore; the dowel holes run on past it into the stub." }
+lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 22.225, stock_diameter_mm = 22.225, stickout_mm = "{{process.partoff_stickout_mm}}", minimum_diameter_mm = "{{cad.pilot_dia_least_mm}}", support = "none" }
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "cutoff"
+drilling = "none"
+sizing = "other"
+instruction = "Bring the blade's chuck-side face onto the pilot's front face and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}, the tip on centre height, through to the bore: the body {{process.body_supply_in:.3dot}} long behind the seat face. Hands clear: let the collar fall; pick it up only after the spindle has stopped."
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
@@ -347,70 +450,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = [4.572, 4.826] }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "B under {{process.body_min_in:.3dot}} in Op 100: scrapped, not reworked (the body is short of its supply); chuck the bar again {{process.stickout_mm:in.2dot}} out and start again at Op 10. B over {{process.body_max_in:.3dot}}: the mill's file still drills past the seat face; carry on."
-
-[[setups]]
-machine_kind = "other"
-title = "Drill and ream the dowel holes"
-uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
-indexing = "none"
-machine_ref = "pm-30mv"
-holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). Against each jaw a stack of the 1 in and the 5/8 in parallels, 1/8 thick ({{process.parallel_stack_mm:in.3f}} tall). The collar seat face down on both stacks' tops, rear face up, the pilot hanging in the gap between them (about {{process.parallel_gap_mm:in.3dot}}); gripped on the outside, centred along the jaws. Tap it down onto both stacks while closing the vise: the rear face then stands {{process.rear_over_jaws_mm:in.3dot}} above the jaw tops."
-datum = "Program pd-transgear-drive-collar-01-holes (`cam:pd_transgear_drive_collar`). `G54`: X0 Y0 the turned outside's axis, Y0 midway between the jaw faces and X0 midway across the outside (3D probe); Z0 the rear face. The holes lie on the X axis: dowels at X ±{{cad.dowel_a_offset_in:.4f}}. After homing again (the standing page says when): a zero off, set it again (Ops 120–130). The collar disturbed before any cut: seat it again and repeat Ops 120–130. Disturbed once a hole is spotted: seat it again, ease the vise and turn the collar until the centre drill's point, jogged to X{{cad.dowel_a_offset_in:.4f}} Y0 and lowered, centres in that hole's spot or mouth; close the vise, repeat Ops 120–130 and run the file again (the dowel check in Op 160 follows the second ream)."
-diagram = { file = "diagrams/mill.svg", alt = "To scale, a section along the X axis through the collar's axis: the collar seat face down on the fixed jaw's stack of parallels (the moving jaw's in front of the cut, not drawn), rear face up, the pilot hanging in the gap, the reamed bore through; the #43 drill through dowel hole A at X+{{cad.dowel_a_offset_in:.4dot}}, its full diameter {{process.drill_past_mm:in.3dot}} past the seat face. From above: the drill on the X axis, X0 Y0 the outside's axis." }
-envelope = "other"
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.outer_dia_mm}}", along_jaws_mm = "{{cad.outer_dia_mm}}", part_height_mm = 4.699, parallel_height_mm = "{{process.parallel_stack_mm}}", overhang_mm = [-70.5869, -70.5869], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "rod" }
-beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.outer_dia_mm}}"], seat = "gripped across the outside in the vise jaws, the seat face on the stacked parallels", seat_mm = [0, "{{cad.outer_dia_mm}}"] }
-
-[[setups.operations]]
-instruction = "`G54` Y0 midway between the jaw faces, X0 midway across the outside: the 3D probe."
-instruction_detailed = "3D probe in, its ball about .10 below the jaw tops, about 1 in clear of the collar along X: touch the fixed jaw's face toward +Y, `G10 L20 P1 Y0`; jog across and touch the moving jaw's face toward −Y, `G10 L20 P1 Y(half the DRO's work Y)`. Raise Z clear of the work; jog to Y0 beside the collar. Its ball .10 below the rear face, between the jaws: touch the outside toward +X, `G10 L20 P1 X0`; raise Z clear of the work, cross over, lower and touch toward −X, `G10 L20 P1 X(half the DRO's work X)`. Both jaws grip the turned outside, so X0 Y0 is its axis, the axis the bore was reamed on."
-
-[[setups.operations]]
-instruction = "`G54` Z0: the rear face, the 3D probe."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X.1969 Y0` (on the rear face, between the bore and the dowel holes). 3D probe, ball over the rear face: `G10 L20 P1 Z0`. Probe out; console `M6 T1` (#2 centre drill), at least {{process.tool_out_min_in:.2dot}} out of the chuck."
-
-[[setups.operations]]
-speed_kind = "spindle"
-tool = "spot"
-drilling = "none"
-sizing = "other"
-instruction = "Run pd-transgear-drive-collar-01-holes (`M6 T1`, #2 centre drill; set 2800): spot the two dowel holes Ø{{process.spot_dia_mm:in.3dot}}, on the drill's pilot point, under the #43."
-settings = "pd-collar-spot-c360"
-milling_cuts = [
-  { name = "spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = ["{{cad.dowel_a_offset_mm}}"] },
-]
-
-[[setups.operations]]
-speed_kind = "spindle"
-tool = "drill-43"
-drilling = "twist_drill"
-sizing = "other"
-instruction = "Same file, `M6 T2` (#43, at least {{process.tool_out_min_in:.2dot}} out of the chuck): both dowel holes through, the full diameter {{process.drill_past_mm:in.3dot}} past the seat face into the gap between the stacks, pecks of {{process.peck_43_mm:in.3dot}} with full retract; set 2800."
-settings = "pd-collar-drill-43-c360"
-hole_depth_mm = 5.699
-peck = { step_mm = 2.032, retract = "full" }
-milling_cuts = [
-  { name = "dowel drill", kind = "drill", phase = "rough", cutter_dia_mm = 2.2606, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_feed_per_min_mm}}", stations_mm = ["{{cad.dowel_a_offset_mm}}"] },
-]
-
-[[setups.operations]]
-speed_kind = "spindle"
-tool = "reamer-0930"
-drilling = "none"
-sizing = "other"
-instruction = "Same file, `M6 T3` (the .0930 reamer): ream both dowel holes through, its end {{process.ream_past_mm:in.3dot}} past the seat face, fed in and fed out, no peck; set 1400. The file ends with the spindle stopped and the reamer raised clear: still clamped, offer a MHA-SH-VN-60 dowel to each hole's mouth by hand."
-diagram = { file = "diagrams/mill-ream-dowel.svg", alt = "To scale, the same section: the .0930 reamer through dowel hole A, its end {{process.ream_past_mm:in.3dot}} past the seat face; its lead chamfer drawn schematic." }
-settings = "pd-collar-ream-0930-c360"
-inspection = "Dowel holes: the MHA-SH-VN-60 dowel is the gauge. It does not enter either hole by hand past its lead."
-gauge_checks = "other"
-milling_cuts = [
-  { name = "dowel ream", kind = "drill", phase = "finish", cutter_dia_mm = 2.3622, flutes = 4, rpm = 1400, feed_mm_min = "{{process.ream_feed_per_min_mm}}", stations_mm = ["{{cad.dowel_a_offset_mm}}"] },
-]
-
-[[setups.operations]]
-instruction = "A dowel entering a hole by hand in Op 160 (the hole is oversize; no cut remedies it): the collar is scrap; make another from Setup 1."
+instruction = "B under {{process.body_min_in:.3dot}} in Op 170: scrapped, not reworked (the body is short of its supply); make another from Setup 1. B over {{process.body_max_in:.3dot}}: carry on; MHA-PD-00 faces the rear to fit, shorter than {{process.body_max_in:.3dot}}, where the reamed holes are full size."
 
 [[setups]]
 machine_kind = "other"
@@ -418,7 +458,7 @@ title = "Bench: deburr, read the bore, oil"
 machine = "Bench"
 envelope = "other"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished collar: the reamed bore through, the 2X dowel holes reamed through at their (.276) targets from the bore's axis; the bore's size read over single pins." }
+diagram = { file = "diagrams/inspect.svg", alt = "The finished collar: the reamed bore through, the 2X dowel holes reamed through the body at their (.276) targets from the bore's axis; the bore's size read over single pins." }
 vise_hold = "other"
 beam = "other"
 
@@ -439,7 +479,7 @@ inspection = "The .249 pin passes; the .252 pin does not enter."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "The .249 pin refused in Op 190: break both mouths again and gauge again. Still refused, or the .252 pin entering: scrapped, not reworked; make another from Setup 1."
+instruction = "The .249 pin refused in Op 200: break both mouths again and gauge again. Still refused, or the .252 pin entering: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined, oiled): wipe the collar clean and give it a light coat of {{fluid.finish}}; wipe the bore and the dowel holes dry for their presses."
