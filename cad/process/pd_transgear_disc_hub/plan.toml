@@ -661,11 +661,15 @@ uses = ["probe", "mandrel"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1 in parallel, 1/8 thick, against each jaw; the flange mandrel standing on both, gripped across its Ø{{process.mandrel_dia_mm:in.3dot}} body, centred along the jaws: tap it down onto both while closing the vise. Op 230 sweeps its pilot with the hub off. Then the hub upright, the spigot up: its bore down over the pilot, its front face on the mandrel's seat; a brass washer on the spigot's end and the #8-32 screw through it into the pilot, snugged with the 9/64 hex key's short arm. The jaw tops stand at Z{{process.flange_jaw_top_mm:in.4dot}}, under the hub's front face; the flange is in the air above them."
+holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1 in parallel, 1/8 thick, against each jaw; the flange mandrel standing on both, gripped across its Ø{{process.mandrel_dia_mm:in.3dot}} body, centred along the jaws. Wipe the body and the jaw faces dry; tap it down onto both while closing the vise, then close it with a full firm pull of the handle and check both parallels are pinned: neither slides under a finger. Op 230 sweeps its pilot with the hub off. Then the hub upright, the spigot up: its bore down over the pilot, its front face on the mandrel's seat; a brass washer on the spigot's end and the #8-32 screw through it into the pilot, snugged with the 9/64 hex key's short arm. The jaw tops stand at Z{{process.flange_jaw_top_mm:in.4dot}}, under the hub's front face; the flange is in the air above them."
 datum = "Program pd-transgear-disc-hub-01-flange-holes (`cam:pd_transgear_disc_hub`). `G54`: X0 Y0 the mandrel's pilot, swept with the DTI before the hub goes on, so the bore's axis; Z0 the flange's rear face. The holes on the Ø{{cad.flange_hole_1_bolt_circle_dia_in:.2dot}} circle at 0°, 120° and 240° from +X. After homing again (the standing page says when): a zero off, set it again (Ops 230–240, the hub off the pilot for Op 230). The hub disturbed before any cut: seat it again, snug the screw and repeat Op 240; the mandrel disturbed: repeat Ops 230–240. The hub disturbed once a hole is spotted: seat it again, ease the screw and turn the hub on the pilot until the centre drill's point, jogged to X{{cad.flange_hole_1_x_mm:in.4dot}} Y0 and lowered, centres in the first hole's spot; snug the screw, repeat Op 240 and run the file again."
 diagram = { file = "diagrams/flange.svg", alt = "The hub upright on the flange mandrel in the vise: the mandrel on the 1 in parallels, gripped across its body, its pilot in the bore and its seat under the hub's front face just above the jaw tops; an #8-32 screw and a brass washer clamp the spigot's end down; the three #51 holes drilled through the flange on the Ø.70 circle into the air over the jaw tops." }
 envelope = "other"
-vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.mandrel_dia_mm}}", along_jaws_mm = "{{process.mandrel_dia_mm}}", part_height_mm = "{{process.mandrel_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [-72.9869, -72.9869], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "rod" }
+# The jaws bear flat on the mandrel's as-bought round body (rule T22: no
+# rod on a round), gripped 19.5 mm of its 20.32 mm body; Holding wipes it
+# dry and closes the vise with a full pull (traveler review campaign,
+# 2026-11-30: a round lightly snugged slips under drill torque).
+vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.mandrel_dia_mm}}", along_jaws_mm = "{{process.mandrel_dia_mm}}", part_height_mm = "{{process.mandrel_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [-72.9869, -72.9869], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.step_dia_mm}}"], seat = "its front face on the flange mandrel's seat, clamped down on the spigot's end, the mandrel gripped in the vise jaws", seat_mm = [0, "{{process.mandrel_dia_mm}}"] }
 
 [[setups.operations]]
@@ -717,11 +721,17 @@ uses = ["pins", "gauge-blocks-mitutoyo", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1 in parallel, 1/8 thick, against each jaw, their left ends flush with the jaws' left face (a rule across both). The hub lying along the jaws, its step on the parallels' inner top edges, gripped across the step; the flange's front face against the jaws' left face, the flange and the spigot out past it. The spacer S (Op 280) across the jaws on the parallels at their right ends, so the moving jaw closes square."
+holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1 in parallel, 1/8 thick, against each jaw, their left ends flush with the jaws' left face (a rule across both). The hub lying along the jaws, its step on the parallels' inner top edges, gripped across the step; the flange's front face against the jaws' left face, the flange and the spigot out past it. The spacer S (Op 280) across the jaws on the parallels at their right ends, so the moving jaw closes square. Wipe the step and the jaw faces dry before loading."
 datum = "Programs pd-transgear-disc-hub-02-set-screw and pd-transgear-disc-hub-03-set-screw-tap. `G54`: X0 the flange's rear face, +X along the hub; Y0 the axis; Z0 the step's top line. The hole at X{{cad.set_screw_tap_station_mm:in.4dot}} Y0, 90° from one flange hole and 30° from the next. The jaw tops stand {{process.cross_jaw_top_mm:in.3dot}} above Z0; moves between cuts run above them."
 diagram = { file = "diagrams/cross.svg", alt = "pd-transgear-disc-hub-02-set-screw T4, to scale: a section at the hole seen from the jaws' left ends, the fixed jaw at the right: the hub's step on the inner top edges of two 1 in parallels, the tap's side up, the orienting pin in the flange hole 30° off the top on the moving-jaw side; the 3/64 down from the step's top line, its full diameter at the bore's axis. Beside it, from the front with the moving jaw removed: the flange's front face on the jaws' left face, X0 the flange's rear face, the hole .135 right of it." }
 envelope = "other"
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.step_dia_mm}}", along_jaws_mm = "{{cad.spigot_end_length_mm}}", part_height_mm = "{{cad.step_dia_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.cross_overhang_mm}}", "rest"], jaw_offset = "balanced", balance = "spacer", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "rod" }
+# The jaws bear flat on the turned step (rule T22: a rod only on an
+# unfinished face where squareness matters). The step lies wholly in the
+# jaws, its top line under the jaw tops, so no lower parallel grips more;
+# against a round slipping under drill and tap torque at a light snug
+# (traveler review campaign, 2026-11-30) Op 320 closes the vise with a
+# full pull once oriented, on faces wiped dry in Holding.
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.step_dia_mm}}", along_jaws_mm = "{{cad.spigot_end_length_mm}}", part_height_mm = "{{cad.step_dia_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.cross_overhang_mm}}", "rest"], jaw_offset = "balanced", balance = "spacer", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.spigot_end_length_mm}}"], clamp_mm = ["{{process.cross_overhang_mm}}", "{{cad.spigot_end_length_mm}}"], section_mm = { diameter = "{{cad.spigot_dia_ref_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
@@ -738,7 +748,7 @@ instruction = "Orient: the largest pin of the set that enters it in the flange h
 instruction = "Average more than {{process.orient_band_mm:in.4dot}} from Y{{process.orient_pin_y_mm:in.4dot}}: loosen, turn the hub a touch by the pin ({{process.orient_band_mm:in.4dot}} of pin movement is 1° of turn), snug, and repeat Op 300."
 
 [[setups.operations]]
-instruction = "Average inside: tighten the vise, touch both sides once more, then pull the pin out of the hole."
+instruction = "Average inside: close the vise with a full firm pull of the handle and check both parallels are pinned, neither sliding under a finger; touch both sides once more, then pull the pin out of the hole."
 inspection = "After tightening: the pin's average Y within {{process.orient_band_mm:in.4dot}} of Y{{process.orient_pin_y_mm:in.4dot}}, either side (the tap 90° from one flange hole ±1°)."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = [0.0, "{{process.orient_band_mm}}"] }]
 
