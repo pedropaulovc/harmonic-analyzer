@@ -151,7 +151,6 @@ KEEPER_INNER_FACE_FROM_FRONT_SOCKET_MM = tuple(
 # McMaster 91794A080, .140 x .083 head, 18-8 stainless). #2 keeps the rule 17
 # ligament on the frame's transferred tap at KEEPER_FITUP_X_FROM_WEB_MM off web
 # centre (build_fr_top_frame). Under-head plane is FOOT_H (#3744 Panel F).
-FOOT_SCREW_THREAD = "#2-56"
 FOOT_SCREW_LENGTH_MM = 11.1125  # 7/16 under the head (ch_vn_frame_side_screw_spec)
 SCREW_FROM_TIP = 4.572  # .18, printed off the foot tip
 SCREW_X = FOOT_TIP_X - SCREW_FROM_TIP  # 7.874 (.31)
