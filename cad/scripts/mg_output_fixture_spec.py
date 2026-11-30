@@ -1,23 +1,18 @@
-r"""MHA-MG-06 output fixture: the drawing contract shared by part and sheet.
+r"""MHA-MG-06 output fixture: drawing contract shared by part and sheet.
 
-PURE DATA, no SolidWorks/COM imports.  The shape is
-``mg_output_fixture_geom``'s (the assembly and the wire read that module, not
-this one); this module adds what the print states about it: the marked model
-dimensions and their places, the walls at the worst case of the title block's
-rows (each holds the .080 in target, so the sheet states none), and the
-sheet's callout text; the sheet carries no general note.  The sheet prints
-decimal inch (``drawing_unit: in``);
-lengths stay physical millimetres.
+Pure data with no SolidWorks/COM imports. Geometry lives in
+``mg_output_fixture_geom`` (imported by the assembly and wire); this module
+adds marked model dimensions, decimal places, worst-case wall proofs (all
+clear the .080 in target, so none print on the sheet), and callout text (no
+general note). Prints decimal inch (``drawing_unit: in``); lengths stay in
+physical millimetres.
 
-Sheet datums: the rod bore is the datum along the hex axis.  The bore is
-dimensioned from the free end and to the spigot face (the thumb screw's
-reach and the tap's wall are one dimension each, not a stack); the lathe's
-own lengths run from the faced spigot end: the shoulder (the spigot's
-length) and the groove.  The overall length is REF.  The rod bore is centred
-on the hex axis: the end view draws its axis through the tap's centre, and
-the walls take the drill's run-off as its only offset from that axis.  The
-stations are dimensions on the model (``build_mg_output_fixture``), so the
-sheet only proves it imported them.
+Sheet datums: the rod bore is the axial datum along the hex axis, dimensioned
+from the free end and to the spigot face so thumb-screw reach and tap wall are
+each a single dimension. Turned lengths (spigot length and groove station) run
+from the faced spigot end; overall length is REF. The rod bore centres on the
+hex axis (only drill run-off offsets it in wall checks). Stations are model
+dimensions on ``build_mg_output_fixture`` imported by the sheet.
 """
 
 from __future__ import annotations
@@ -80,12 +75,9 @@ def _wander(depth_mm: float) -> float:
     return DRILL_WANDER_MAX + depth_mm * math.tan(math.radians(DRILL_WANDER_DEG))
 
 
-# --- Places each printed dimension carries ---------------------------------------
-# Every length and turned Ø prints at the title block's .XX; none carries its
-# own band (drawing-guidelines.md rule 3: the places carry the tolerance).
-# The bar's flats: the exact 7/16 in, printed as the stock's fraction REF
-# (supplier tolerance governs); its places are the model's, unused by a
-# fraction.
+# Decimal places per printed dimension.
+# Lengths and turned Ø print at title-block .XX (drawing-guidelines.md rule 3).
+# Hex flats print as exact 7/16 REF (supplier tolerance governs).
 HEX_AF_PLACES = 3
 HEX_AF_FRACTION_DENOMINATOR = 16
 ROD_STATION_PLACES = 2
@@ -124,20 +116,17 @@ ROD_BORE_DIA_PLACES = 3
 # CORNERS row governs it (ENFORCE review 2026-10-24, rule 4: a bare MAX
 # radius named no mate, and nothing seats on the shoulder).  The model's
 # SHOULDER_FILLET_R is one tool-nose radius inside that row.
-# The tap's drill and thread depths (native Hole Wizard variables): two
-# places, the general .XX.  The drill depth governs; the thread depth is REF
-# -- the callout prints it in parentheses, and the callout's own FULL THREAD
-# TO ROD BORE row governs the thread's extent, not a band.  The tap drill's
-# Ø prints three places (an inch drill size).
+# Native Hole Wizard tap drill and thread depths print .XX: drill depth
+# governs, thread depth prints as (REF), and the FULL THREAD TO ROD BORE
+# callout governs thread extent. Tap drill Ø prints .XXX.
 TAP_DEPTH_PLACES = 2
 TAP_DRILL_DIA_PLACES = 3
-# The overall length is the sum of the bore's two stations: REF, so the sheet
-# never closes a loop of three toleranced lengths.  The flats are the stock's
-# REF (STOCK_REFERENCE_DIMENSION), dressed as a fraction on the sheet.
+# Overall length (sum of the two bore stations) prints REF; hex flats print as
+# a stock fraction REF (STOCK_REFERENCE_DIMENSION).
 REFERENCE_DIMENSIONS = frozenset({"OverallLength"})
 STOCK_REFERENCE_DIMENSION = "HexAf"
 
-# --- Printed limits ----------------------------------------------------------------
+# Printed limits.
 # The supplier's band on the flats, printed under their REF (HEX_AF_CALLOUT):
 # within +/-.005 in of its own 7/16 in stock; this is not the MG-02 clamp's
 # stock size.  Every wall, the spigot's clean-up and the tap's reach below
@@ -243,7 +232,7 @@ SHOULDER_ANNULUS_MIN = (HEX_AF - HEX_STOCK_AF_BAND - SPIGOT_DIA) / 2.0
 if not SHOULDER_FILLET_R < SHOULDER_ANNULUS_MIN:
     raise AssertionError("MHA-MG-06 shoulder radius runs off the shoulder face")
 
-# --- Walls at the printed worst case (drawing-guidelines.md rule 17 (walls and webs)) ----------------------------
+# Walls at printed worst case (drawing-guidelines.md rule 17).
 # (nominal, worst).  Drilled walls take the drill's wander over its depth;
 # turned walls do not.  The bore is centred by the hex sketch's symmetry, with
 # no printed location: its worst offset from the hex axis is the drill's
@@ -289,7 +278,7 @@ for _name, (_nominal, _worst) in WALLS.items():
         )
 
 
-# --- The thumb screw (McMaster 91882A221) ------------------------------------------
+# Thumb screw (McMaster 91882A221).
 # Its tip pushes the rod against the bore's far wall: the reach it needs runs
 # from the spigot face to the rod's near side there.  Its threaded shank must
 # reach it at the deepest bore, largest drilled Ø and thinnest rod stock.
@@ -310,7 +299,7 @@ ENGAGEMENT_WORST = FACE_TO_BORE_AXIS_MIN - ROD_BORE_R_MAX - SCREW_PITCH
 if ENGAGEMENT_WORST < ENGAGEMENT_MIN - 1e-9:
     raise AssertionError("MHA-MG-06 thumb-screw thread under 1.5D")
 
-# --- The tap's reach (drawing-guidelines.md rule 12 (hole and slot callouts say what to do)) -----------------------------------------------
+# Tap reach (drawing-guidelines.md rule 12).
 # FULL THREAD TO ROD BORE asks for a bottoming tap: the #4-40 hand tap's
 # usable length is 9/16 in on a 0.141 in shank (Morse Cutting Tools
 # https://morsecuttingtools.com/catalogue/product/552474; ICS Cutting Tools
@@ -339,7 +328,7 @@ if TAP_REACH_NEEDED > TAP_USABLE_LENGTH + 1e-9:
     raise AssertionError(
         "MHA-MG-06 bottoming tap cannot cut full thread through the wall"
     )
-# On ONE part the near and far walls move together: the tap stops once its
+# On one part the near and far walls move together: the tap stops once its
 # lead has passed into the bore, inside the bore's chord less the lead.
 TAP_STOP_WINDOW = 2.0 * THREAD_HALF_CHORD - BOTTOMING_TAP_LEAD
 if not TAP_STOP_WINDOW > 0.0:
@@ -419,7 +408,7 @@ if abs(HEX_LENGTH - (ROD_STATION + BORE_STATION - SPIGOT_LENGTH)) > 1e-9:
 if abs(FREE_END_X + ROD_STATION) > 1e-9:
     raise AssertionError("MHA-MG-06 rod station does not run free end to bore axis")
 
-# --- Sheet text -------------------------------------------------------------------
+# Sheet text.
 # Under the bore's Ø: how it is made (drilled; the DRILLED HOLES row is its
 # band), across the corners as the end view's centreline draws it.
 ROD_BORE_CALLOUT = "DRILL THRU"

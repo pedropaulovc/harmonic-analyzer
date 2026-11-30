@@ -1,17 +1,15 @@
-r"""Pure-data dimensional contract shared by the pinion return leaf spring and
-its manufacturing drawing.
+r"""Pure-data dimensional contract for the pinion return leaf spring and its
+manufacturing drawing.
 
-PURE DATA, no SolidWorks/COM imports.  The pinion return spring is NOT a coil
-spring: it is a bent 17-7 PH STAINLESS LEAF -- a 0.015 in (0.381) strip formed
-as a flat screw-down foot with a square screw pad at its free end, an R3.3 bend
-up to a blade leaning BLADE_LEAN_DEG west of vertical (in toward the strap),
-then an R3.3 crest turning 25 deg back east to a short free flat.  The nominals drive the part's named equation globals AND the
-drawing's coordinate math; the marked-dimension map keeps the part marks and
-drawing keeps in lockstep (``test_dt_pinion_spring_drawing.py``).
-
-The build re-imports these primitives so the drawing and the drive-train
-assembly (which imports the derived geometry from ``dt_pinion_spring_geometry``)
-read one source of truth.
+No SolidWorks/COM imports. Bent 17-7 PH stainless leaf spring (0.015 in /
+0.381 mm strip): flat screw-down foot with a square pad at its free end, R3.3
+bend up to a blade leaning BLADE_LEAN_DEG west of vertical toward the strap,
+then an R3.3 crest turning 25 deg east to a short free flat. Nominals drive
+the part's equation globals and the drawing's coordinate math;
+``DRAWING_DIMENSIONS`` matches part marks and drawing keeps
+(``test_dt_pinion_spring_drawing.py``). The build re-imports these primitives
+from ``dt_pinion_spring_geometry`` so part, drawing, and drive-train assembly
+share the same values.
 """
 
 from __future__ import annotations
@@ -44,22 +42,19 @@ from dt_pinion_spring_geometry import (
     WIDTH_PLACES as WIDTH_PLACES,
 )
 
-# U27 + Main's r6 ruling (c): the profile is hand-formed.  The five that set
-# the crest's preload on the MHA-DT-14 strap flank
-# (dt_pinion_spring_geometry.FORMED_CONTACT_BANDS) carry a +/-.020 band --
-# looser than a formed leaf could ever be held to +/-.004, tighter than a
-# general row the drive train's preload and stress corner walk would not pass
-# -- and their callouts name the mate (rule 4).  #290: they print at .XXX,
-# because their nominals are the formed spring's millimetre design, kept.
-# FlatLen shapes the flick past the contact, so it rides the title-block .XX
-# row, and the kink's angle the angular row (machinist review, PR #1675).
+# U27 + Main's r6 ruling (c): hand-formed profile. The five dimensions that set
+# crest preload on the MHA-DT-14 strap flank (FORMED_CONTACT_BANDS) carry
+# +/-.020 (wider than an unachievable +/-.004, tighter than a general row that
+# would fail preload/stress corner walks) and name the mate (rule 4). They
+# print at .XXX (#290, kept millimetre design nominals). FlatLen shapes the
+# flick past contact and uses .XX; the kink angle uses the angular row
+# (machinist review, PR #1675).
 FORMED_TOLERANCE_MM = FORMED_BAND_MM
-# O2 (Main, 2026-09-24): the part is modelled INSTALLED; the maker forms the
-# FREE shape.  The hidden construction-only FreeForm sketch carries the free
-# profile, and the print locates the crest and sets the kink angle on it; the
-# shape-invariant length and radii print from the installed profile.  The
-# kink angle prints in place of the tip's location, which it and FlatLen fix
-# (an offset of two general dimensions bounded nothing: machinist review, PR #1675).
+# O2 (Main, 2026-09-24): the part is modeled installed while the maker forms
+# the free shape. Hidden construction-only sketch FreeForm carries the free
+# profile (crest location and kink angle); shape-invariant length and radii
+# print from the installed profile. Kink angle and FlatLen fix the tip
+# (machinist review, PR #1675).
 FREE_FORM_SKETCH = "FreeForm"
 REFERENCE_SKETCHES = (FREE_FORM_SKETCH,)
 FREE_KINK_ANGLE = "FreeKinkAngle"
@@ -90,23 +85,20 @@ PAD_LEN_CALLOUT = (
     f"{render_number(round(PAD_HOLE_WEB_MIN / LENGTH_UNITS[UNIT], 3), UNIT, 3)} MIN"
 )
 
-# Everything the print carries.  The profile is baselined from the pad hole's
-# axis (drawing-guidelines.md rule 10 (dimension from a real feature)): the
-# screw fixes the foot there, so the bend tangent and the FREE kink start are
-# located from it, never from the model origin; the kink's height is from the
-# foot's surface.  The pad, the strip width and the hole location are cut
-# with the flat blank, so they take the title-block .XX row (the wing from the
-# hole's axis too; the relief round is its single MAX limit); the strip width
-# and the hole location are sheet dimensions picked on the blank's edges
-# (draw_dt_pinion_spring._blank_dimensions).
+# Printed dimensions. Profile is baselined from the pad hole axis
+# (drawing-guidelines.md rule 10) because the screw fixes the foot there: bend
+# tangent and free kink start locate from that axis, and kink height from the
+# foot surface. Pad, strip width, and hole location are cut with the flat blank
+# (.XX row; relief round is a single MAX limit). Strip width and hole location
+# are sheet dimensions on blank edges (draw_dt_pinion_spring._blank_dimensions).
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     **FORMED_DIMENSIONS,
     "PadProfile": {"PadWidth", "PadLen"},
     PAD_RELIEF_FEATURE: {PAD_RELIEF_DIMENSION},
 }
 
-# Decimal places ARE the tolerance statement (drawing-simplicity-policy.md `How the repository implements the guidelines`); the model owns
-# them and the drawing reads them back.
+# Decimal places state the tolerance (drawing-simplicity-policy.md); the model
+# owns them and the drawing reads them back.
 _FORMED_PLACES = 3  # the banded, kept millimetre nominals
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "SpringProfile": {
@@ -136,11 +128,11 @@ if set(DRAWING_PRECISION_BY_NAME) != set().union(*DRAWING_DIMENSIONS.values()):
 # sheet's .XXX (#290).
 HOLE_CALLOUT_PRECISION = 3
 
-# The bend coupon qualifies a blank cut along the roll's length, its bends
-# across the rolling direction (cad/docs/tolerance-policy.md); the blank also
-# fits across the roll, so the print names the direction (Codex #859,
-# PRRT_kwDOPHDy386mTtoA).  The notes state requirements, not the sequence of
-# work (machinist review, PR #1675).
+# The bend coupon qualifies a blank cut along the roll length with bends across
+# the rolling direction (cad/docs/tolerance-policy.md); the blank also fits
+# across the roll, so the print specifies the grain direction (Codex #859,
+# PRRT_kwDOPHDy386mTtoA). Notes state requirements only, leaving work sequence
+# to the shop (machinist review, PR #1675).
 DRAWING_NOTES = "\n".join(
     (
         "CUT BLANK ALONG ROLL LENGTH (BENDS ACROSS ROLLING DIRECTION).",

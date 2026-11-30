@@ -176,8 +176,7 @@ _BELOW_GUIDE = (
     f"(ITEMS {_BELOW_GUIDE_ITEMS[0]}-{_BELOW_GUIDE_ITEMS[-1]})"
 )
 
-# --- explode trails (machine mm, exploded): from the moved part back to where it
-# fits, along the move ---------------------------------------------------------------
+# Explode trails (machine mm, exploded): from moved part back to fit location.
 # The rod set screw: from its exploded cup back to its tap's mouth on the
 # exploded block's front face. Along the tap's axis the exploded view draws the
 # screw's way out down-left, off the face's verticals; the trail lands it on
@@ -241,11 +240,10 @@ EXPLODE_TRAILS = {
 
 EXPLODED_CAPTION = f"EXPLODED VIEW - FIT-UP STEPS IN {INSTRUCTIONS}"
 
-# The nib preset's text point, sketch mm: on the side of the marker-axis arm
-# away from the yaw wedge, and beyond the nib tip along the axis, so the
-# three-line callout (about 42 mm wide on the sheet, 21 model mm at 2:1) stands
-# clear outside both extension lines rather than between them (farm run
-# 20261016T071639431Z: the end-face extension line ran through the text there).
+# Nib preset text point (sketch mm): opposite the yaw wedge and past the nib
+# tip so the 3-line callout (~42 mm on sheet, 21 model mm at 2:1) sits outside
+# both extension lines (farm run 20261016T071639431Z: placed between them, the
+# end-face extension line struck the text).
 NIB_TEXT_OFFSET = 10.0
 NIB_TEXT_BEYOND = 13.0
 NIB_TEXT_UV = (
@@ -300,11 +298,10 @@ DIMENSION_CALLOUTS = {
     TRAVEL_DIMENSION: "FREE ROD TRAVEL:\nBLOCK TOP BELOW\nUPPER GUIDE TOP",
 }
 
-# --- fitter text ----------------------------------------------------------------
+# Fitter text
 _STUD_SETTING = f"THE STUD'S MEASURED LENGTH LESS {_STUD_LESS}"
-# The worked example quotes the nominal stud at the setting's three places
-# (1.024, not the stud sheet's two-place 1.02) so the printed numbers add up
-# with the rule and with DETAIL A's native reference (.898): 1.024 - .126.
+# Worked example quotes the nominal stud at three places (1.024) so
+# 1.024 - .126 = .898 matches the rule and DETAIL A's native reference.
 _STUD_LENGTH_TEXT = _decimal(stud.OVERALL_LENGTH, STUD_PRECISION)
 _STUD_HEIGHT_TEXT = _decimal(STUD_HEIGHT, STUD_PRECISION)
 if round(
@@ -326,8 +323,7 @@ _STIRRUP_SETTING = (
     f"{_decimal(STIRRUP_REAR + STIRRUP_TOLERANCE_MM[1], STIRRUP_PRECISION)}"
 )
 
-# --- detail regions (machine mm): what each fitter detail is centred on and how
-# far round it reaches ------------------------------------------------------------
+# Detail regions (machine mm): centre and radius of each fitter detail.
 STUD_DETAIL_CENTRE = (carriage.PEN_ROD_X, STUD_TEXT_POINT[1], carriage.PEN_Z_MID)
 STUD_DETAIL_RADIUS = 14.0
 _BAR_BACK_Z = hanger.HANGER_POS[2] + max(hanger.STRAP_Z) + WHEEL_BAR_DEPTH
@@ -362,11 +358,10 @@ CARRIAGE_TURN_CW_DEG = round(
     6,
 )
 
-# DETAIL D, from the front at 1:1: the stirrup on the block's paper end, its
-# window round the marker grip, and the thumb screw up through the bottom
-# rail's tap to the grip -- what step 3 assembles and the exploded view, with
-# the stirrup and screw slid apart, cannot show in place. Its crop runs from
-# the thumb screw's head up to the block top, centred on the stirrup's depth.
+# DETAIL D, from the front at 1:1: stirrup on the block's paper end, window
+# around the marker grip, and thumb screw through the bottom-rail tap to the
+# grip (step 3 in place, hidden in the exploded view). Crop runs from thumb
+# screw head to block top, centred on the stirrup's depth.
 _THUMB_SCREW_HEAD_LOCAL_Y = carriage.MARKER_BOTTOM_LOCAL_Y - carriage.THUMB_SCREW_REACH
 STIRRUP_DETAIL_CENTRE = carriage.block_to_machine(
     (

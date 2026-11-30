@@ -1,14 +1,11 @@
-r"""McMaster 1330K524 -- music-wire DOUBLE-LOOP extension spring, 12.7 mm OD.
+r"""McMaster 1330K524: music-wire double-loop extension spring, 12.7 mm OD.
 
-Native recipe, decoded feature by feature off the vendor part's own tree
-(harvest ``cad/out/reports/mcmaster-1330K524-dump.json``).  This script
-re-authors that tree; it never loads the dump as geometry (``truth`` is
-accepted for the fleet's builder signature and deliberately unused), and it
-never imports vendor CAD.
+Native recipe decoded from ``cad/out/reports/mcmaster-1330K524-dump.json``.
+``truth`` is accepted for the fleet builder signature and unused; the script
+re-authors the feature tree directly without importing vendor CAD.
 
-Vendor tree (solid-producing features only -- their Sketch1/2/4/5/6/12/27 are
-configurator layout/equation scaffolding and carry no geometry this build
-needs; the decoded constants live in :mod:`counter_spring_stock_geom`)::
+Vendor solid-producing features (Sketch1/2/4/5/6/12/27 are configurator layout
+scaffolding; decoded constants live in :mod:`counter_spring_stock_geom`)::
 
     Plane5   z = -1.640205      (|| Front)        loop helix base
     Plane1   x = -116.7003      (|| Right)        coil helix base
@@ -19,7 +16,7 @@ needs; the decoded constants live in :mod:`counter_spring_stock_geom`)::
                                  rise 3.28041, cw, start 0 deg
     3DSketch1/Spline5            loop -> coil transition, arc 9.665831
     CompCurve1 = Helix3 + Spline5
-    Helix/Spiral2  +X half-turn  0.5 rev, rise 0.8001, cw, REVERSED
+    Helix/Spiral2  +X half-turn  0.5 rev, rise 0.8001, cw, reversed
     3DSketch2/Spline6            arc 9.574238
     Helix/Spiral4  +X loop       1.75 rev, rise 3.28041, cw, start 90 deg
     CompCurve2 = Helix2 + Spline6 + Helix4
@@ -27,67 +24,50 @@ needs; the decoded constants live in :mod:`counter_spring_stock_geom`)::
     Sweep2  same profile along Helix1            (the coil seed body)
     LPattern1  4 instances @ 58.150125 along +X  (128 turns total)
     Sweep3  profile r 0.8001 @ (116.7003, 0, 1.640205) along CompCurve2
-    Combine1  ADD, 5 bodies -- everything EXCEPT Sweep3
+    Combine1  ADD, 5 bodies (everything except Sweep3)
 
-Sweeps are authored with the vendor's read-back option set verbatim through
-the obsolete ``InsertProtrusionSwept4`` (profile mark 1, path mark 4): twist
-control ``swTwistControlFollowPath``, path align ``swMinimumTwist`` (10),
-merge-smooth-faces on, merge OFF (each sweep is its own body), and the
-per-sweep ``AlignWithEndFaces`` / ``EndTangencyType`` pair that decides
-whether each free wire end is capped in the profile plane or perpendicular to
-the path.  Those two flags are why the vendor's 13 faces are
-``4 coil laterals + 2 + 2 caps`` on Combine1 and ``3 laterals + 2 caps`` on the
-uncombined Sweep3, and why the two bodies only TOUCH (coincident wire-section
-disc centred (115.9002, 0, 5.5499) in the plane y = 0) instead of merging.
+Sweeps use ``InsertProtrusionSwept4`` (profile mark 1, path mark 4) with the
+vendor options: ``swTwistControlFollowPath``, ``swMinimumTwist`` (10),
+merge-smooth-faces on, merge off (each sweep stays a separate body), and the
+per-sweep ``AlignWithEndFaces`` / ``EndTangencyType`` flags that determine end
+capping. That produces the vendor's 13 faces (4 coil laterals + 2 + 2 caps on
+Combine1, 3 laterals + 2 caps on Sweep3) with the two bodies touching on the
+coincident wire-section disc centered at (115.9002, 0, 5.5499) in y = 0.
 
-Frame: authored **in the vendor's own frame** -- spring axis +X, eye axes +Z,
-origin at mid-length -- so no ``_mcm_com_map`` is declared and the vendor COM
-gate compares directly.  Plane and sketch frames are read back and asserted
-(``IRefPlane::Transform`` / ``ISketch::ModelToSketchTransform``) because the
-helix start angles below are expressed in those exact frames, and because
-``create_sketch`` silently falls back to the standard planes when a named
+Authored in the vendor frame (spring axis +X, eye axes +Z, origin at
+mid-length), so no ``_mcm_com_map`` is needed. Plane and sketch transforms are
+read back and asserted (``IRefPlane::Transform`` and
+``ISketch::ModelToSketchTransform``) because helix start angles depend on
+those frames and ``create_sketch`` falls back to standard planes if a named
 plane fails to select.
 
-Interface ownership: every COM member below is invoked on the interface that
-DECLARES it, checked one by one against the generated wrapper, and read as a
-plain attribute or call so a mis-binding RAISES.  Two that bite here:
-``IFeatureManager::InsertRefPlane`` returns the reference PLANE
-(``IRefPlane``), not its feature, so the transform is read off the return
-while the feature is claimed from the tree; and ``FeatureByName`` is declared
-on ``IPartDoc``, not ``IModelDoc2``, so named lookups go through the tree
-walk.  An accessor that swallows the resulting error into ``None`` only moves
-the crash three dereferences downstream, which is exactly how the first live
-run failed (``IFeature::GetSpecificFeature2`` invoked on an ``IRefPlane``).
+COM interface notes: ``IFeatureManager::InsertRefPlane`` returns ``IRefPlane``
+(read its transform directly and claim the feature from the tree), and
+``FeatureByName`` belongs to ``IPartDoc`` rather than ``IModelDoc2`` (so named
+lookups walk the feature tree). Calling ``IFeature::GetSpecificFeature2`` on
+an ``IRefPlane`` fails downstream.
 
-Transition splines: the vendor's two 3D splines are undimensioned and
-solver-shaped, but a native detail read (``ISketchSpline`` ->
-``ICurve::GetBCurveParams5``) shows each is a SINGLE CUBIC BEZIER -- order 4,
-non-periodic, 4 control points, knots ``[0,0,0,0,1,1,1,1]`` -- so both are
-re-authored control point for control point through
-``ISketchManager::CreateSplineParamData`` +
-``CreateSplinesByEqnParams2``.  The two interior control points are
-axis-aligned (loop end straight inboard along X, coil end along +Y), which
-leaves a ~3 deg kink against each adjoining helix; that is the vendor's own
-wire and it is replicated, not smoothed.  Their handle lengths are
-asymmetric (2.5536/3.3844 mm at ``-X``, 3.3804/2.1235 mm at ``+X``) and
-reproduce the vendor's separately measured arc lengths (9.665831 /
-9.574238 mm) to 1.5e-7 mm -- asserted at free length -- and every created
-spline's ``ISketchSegment::GetLength`` is checked against its own control
-points to 1e-3 mm.
+Transition splines: native ``ICurve::GetBCurveParams5`` read-back shows each
+3D spline is a single cubic Bezier (order 4, non-periodic, 4 control points,
+knots ``[0,0,0,0,1,1,1,1]``), re-authored via
+``ISketchManager::CreateSplineParamData`` + ``CreateSplinesByEqnParams2``.
+Both interior control points are axis-aligned (loop end along X, coil end
+along +Y), matching the vendor's ~3 deg junction kink. Asymmetric handle
+lengths (2.5536/3.3844 mm at ``-X``, 3.3804/2.1235 mm at ``+X``) reproduce the
+measured arc lengths (9.665831 / 9.574238 mm) to 1.5e-7 mm; each created
+spline's ``ISketchSegment::GetLength`` is checked to 1e-3 mm.
 
-``length_mm`` (catalogue INSIDE-loop length, mm; ``None`` = vendor free
-geometry) stretches only the coil: its axial span, pitch and pattern spacing
-follow the length while wire diameter, turn count and both rigid end loops do
-not, and each end assembly translates by ``(L - 254)/2``.  The domain is the
-catalogue extension range 254 .. 421.6146 mm -- an extension spring has no
-compressed state -- enforced by
-:func:`sm_vn_counter_spring_stock_geom.validate_length_mm`.
+``length_mm`` (catalogue inside-loop length in mm; ``None`` = vendor free
+geometry) stretches only the coil (span, pitch, pattern spacing) while wire
+diameter, turn count, and rigid end loops stay fixed, translating each end by
+``(L - 254)/2``. Valid extension range is 254..421.6146 mm (enforced by
+:func:`sm_vn_counter_spring_stock_geom.validate_length_mm`).
 
 Run standalone (SolidWorks open)::
 
     uv run python cad\scripts\diagnostics\diag_build_1330K524.py
 
-Part of the McMaster replica fleet -- see ``diag_build_mcmaster.py``.
+Part of the McMaster replica fleet (see ``diag_build_mcmaster.py``).
 """
 
 from __future__ import annotations
@@ -117,60 +97,45 @@ from diagnostics.diag_mcmaster_lib import (  # noqa: E402
 
 PART_NO = "1330K524"
 
-#: What this replica still takes on trust, all of it a READ of the vendor part
-#: (``references/mcmaster/1330K524.SLDPRT``, which is not yet staged -- copy it
-#: in before ``render_vendor``/the gate can run).  The transition B-curves are
-#: NO LONGER on this list: they were read natively and are authored exactly.
+#: Remaining vendor-part reads to confirm once ``references/mcmaster/1330K524.SLDPRT``
+#: is staged (transition B-curves have already been read natively):
 #:
-#: 1. ``LPattern1`` -> ``ILinearPatternFeatureData::DirectionReference``: the
-#:    entity the vendor patterned along (their Sketch1 carries an X
-#:    construction line).  This build inserts its own Front/Top axis and
-#:    verifies the marching sense from the body box instead.
+#: 1. ``LPattern1`` -> ``ILinearPatternFeatureData::DirectionReference`` (vendor
+#:    Sketch1 X construction line; this build uses a Front/Top axis and checks
+#:    marching sense from the body box).
 #: 2. ``Plane1``/``Plane3``/``Plane5`` -> ``IRefPlaneFeatureData::Reference``
-#:    plus ``ReverseDirection``: confirms which base plane each offset came
-#:    from and the flip convention.  This build asserts the resolved plane
-#:    normal and origin instead, and retries the flip flag when the plane
-#:    lands on the wrong side.
+#:    and ``ReverseDirection`` (this build asserts plane normal/origin and
+#:    retries flipped if needed).
 #: 3. ``Sweep1``/``Sweep2``/``Sweep3`` -> ``ISweepFeatureData`` start/end
-#:    tangency read back on the rebuilt part, to confirm SolidWorks put the
-#:    caps where the vendor's are (plain wire disc in the profile plane at the
-#:    coil end, normal-to-path at the loop tip).
+#:    tangency read-back (plain disc in profile plane at coil end, normal-to-path
+#:    at loop tip).
 LIVE_READS_NEEDED = (
     "LPattern1 direction reference entity",
     "Plane1/Plane3/Plane5 reference + ReverseDirection",
     "Sweep1/2/3 start+end tangency read-back on the replica",
 )
 
-# swHelixDefinedBy_e.swHelixDefinedByHeightAndRevolution -- the vendor's own
-# definition mode (defined_by 1), so the segment rise stays exact and the
-# pitch is never round-tripped through 6 decimals.
+# swHelixDefinedBy_e.swHelixDefinedByHeightAndRevolution (defined_by = 1) keeps
+# segment rise exact without rounding pitch through 6 decimals.
 SW_HELIX_HEIGHT_AND_REVOLUTION = 1
 
-# Vendor helix start angles, in each base plane's own frame (asserted below).
+# Vendor helix start angles, in each base plane's frame (asserted below).
 COIL_START_ANGLE_DEG = 180.0  # -> (coil_start_x, 0, +R)
 LOOP_NEG_START_ANGLE_DEG = 0.0  # -> (coil_start_x, 0, -1.640205) = wire tip
 LOOP_POS_START_ANGLE_DEG = 90.0  # -> (+122.2502, +R, -1.640205)
 HALF_TURN_START_ANGLE_DEG = 0.0  # -> (+116.7003, 0, -R)
 HALF_TURN_TURNS = 0.5
 
-# The vendor's two transitions, read natively off their 3D sketches
-# (ISketchSpline -> ICurve::GetBCurveParams5): both are SINGLE CUBIC BEZIER
-# segments -- Dimension 3, Order 4, non-periodic, 4 control points, knot
-# vector [0,0,0,0,1,1,1,1] -- so they are re-authored exactly, control point
-# for control point, through ISketchManager::CreateSplinesByEqnParams2.
+# Vendor 3D transition splines read from ISketchSpline -> ICurve::GetBCurveParams5:
+# single cubic Beziers (dim 3, order 4, non-periodic, 4 control points, knots
+# [0,0,0,0,1,1,1,1]), re-authored via CreateSplinesByEqnParams2.
 #
-# Both interior control points are AXIS-ALIGNED off their endpoints: the loop
-# end's handle runs straight inboard along X, the coil end's handle straight
-# along +Y.  That is NOT tangent to the adjoining helices (which leave tilted
-# by their pitch: 3.08 deg at the loop, 2.98 deg at the coil), so the vendor's
-# own wire has a small kink at each junction.  It is replicated, not
-# "corrected": those kinks are exactly why their Sweep3 caps come out
-# 2.1341 / 1.9683 mm2 instead of the plain wire disc 2.0111 mm2.
-#
-# Handle lengths are the read-back derivative magnitudes / 3 (SolidWorks
-# reports 3 * |P1 - P0| for a cubic).  They are asymmetric between the two
-# ends -- vendor solver output, not physics -- and reproduce the vendor's
-# measured arc lengths to 1.5e-7 mm, which is the cross-check below.
+# Both interior control points are axis-aligned (loop handle along X, coil
+# handle along +Y), leaving ~3 deg kinks against the helices (3.08 deg at loop,
+# 2.98 deg at coil). Keep those kinks verbatim so Sweep3 caps match the vendor
+# (2.1341 / 1.9683 mm2 vs 2.0111 mm2 for a plain disc). Handle lengths equal
+# read-back derivative magnitudes / 3 (3 * |P1 - P0| for a cubic) and match
+# the vendor arc lengths to 1.5e-7 mm.
 TRANSITION_ORDER = 4
 TRANSITION_KNOTS = (0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0)
 TRANSITION_NEG_HANDLE_LOOP_MM = 2.553571092655277
@@ -178,8 +143,7 @@ TRANSITION_NEG_HANDLE_COIL_MM = 3.384357528593550
 TRANSITION_POS_HANDLE_LOOP_MM = 3.380410828816682
 TRANSITION_POS_HANDLE_COIL_MM = 2.123539631142306
 
-# ISketchSegment::GetLength off the vendor's own splines, for the free-length
-# consistency assert against the control points above.
+# ISketchSegment::GetLength off the vendor splines for free-length cross-check.
 TRANSITION_ARC_NEG_MM = 9.665831
 TRANSITION_ARC_POS_MM = 9.574238
 TRANSITION_ARC_TOL_MM = 0.001
@@ -188,9 +152,9 @@ TRANSITION_ARC_TOL_MM = 0.001
 _NORMAL_RIGHT = (1.0, 0.0, 0.0)
 _NORMAL_FRONT = (0.0, 0.0, 1.0)
 
-# Sketch frames (columns of ISketch::ModelToSketchTransform.ArrayData[0:9] --
-# the images of model X/Y/Z in sketch space; these are the vendor's own values
-# for Sketch28 (Top), Sketch3 (|| Right) and Sketch24 (|| Front)).
+# Sketch frames (columns of ISketch::ModelToSketchTransform.ArrayData[0:9]:
+# images of model X/Y/Z in sketch space for Sketch28 Top, Sketch3 || Right,
+# and Sketch24 || Front).
 _SKETCH_TOP = ((1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0))
 _SKETCH_RIGHT = ((0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0))
 _SKETCH_FRONT = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
@@ -277,17 +241,12 @@ def _tube_volume_mm3(path_mm: float) -> float:
 
 
 def _check_volume(adapter, label: str, path_mm: float) -> float:
-    """Stage guard: part volume against the ideal tube volume of the wire laid
-    down so far.
+    """Check cumulative part volume against ideal swept-wire volume (2.5% tol).
 
-    The tolerance is deliberately 2.5%: SolidWorks integrates a tightly
-    curved swept tube LIGHT, and the vendor's own bodies show how much --
-    Combine1 9117.4682 mm3 against 9131.1559 ideal (-0.15%, coil-dominated)
-    and Sweep3 174.5288 against 177.2614 (-1.57%, all end geometry, and its
-    surface area is short by half that, exactly the signature of a slightly
-    under-integrated tube radius).  This guard is for gross errors (a missing
-    or doubled feature, a wrong profile radius); the precise instrument is the
-    SolidWorks-against-SolidWorks gate in ``diag_mcmaster_lib``.
+    SolidWorks integrates tightly curved swept tubes slightly light (vendor
+    Combine1: 9117.4682 vs 9131.1559 mm3 ideal, -0.15%; Sweep3: 174.5288 vs
+    177.2614, -1.57%, with half that shortfall in surface area). This catches
+    gross build errors; precise validation lives in ``diag_mcmaster_lib``.
     """
     expected = _tube_volume_mm3(path_mm)
     return volume_check(adapter, label, expected, VOLUME_STAGE_TOL * expected)
@@ -299,16 +258,11 @@ def _frame_dev(got: tuple, want: tuple) -> float:
 
 
 def _plane_frame(ref_plane) -> tuple[tuple, tuple[float, float, float]]:
-    """(columns, origin_mm) of a reference plane, from ``IRefPlane::Transform``.
+    """Return ``(columns, origin_mm)`` from ``IRefPlane::Transform``.
 
-    ``IFeatureManager::InsertRefPlane`` returns the REFERENCE PLANE
-    (``IRefPlane``), NOT its feature -- the API docs' own example casts the
-    return to ``RefPlane`` and fetches the ``Feature`` separately -- so the
-    transform is read straight off it and the feature is taken from the tree.
-    Every member here is called on the interface that DECLARES it (checked
-    against the generated wrapper) and read as a plain attribute: a wrong
-    binding then raises, instead of being swallowed into a ``None`` that only
-    surfaces three dereferences later.
+    ``IFeatureManager::InsertRefPlane`` returns an ``IRefPlane`` rather than
+    an ``IFeature``, so the transform is read here and the feature is fetched
+    separately from the tree.
     """
     plane = _early_bound(ref_plane, "IRefPlane")
     xform = _early_bound(plane.Transform, "IMathTransform")
@@ -348,15 +302,11 @@ def _parallel_plane(
     expect_normal: tuple[float, float, float],
     expect_origin_mm: tuple[float, float, float],
 ) -> str:
-    """Reference plane parallel to ``base``, VERIFIED against its transform.
+    """Create a reference plane parallel to ``base`` and verify its transform.
 
-    ``InsertRefPlane``'s ``OptionFlip`` decides which side of the base plane
-    the offset lands on; the flag that means "the negative side" is not
-    contractual, so the resolved origin is read back and the other flag tried
-    before giving up.  Only the plane NORMAL is asserted here -- SolidWorks
-    picks a derived plane's in-plane axes itself, and those axes are what the
-    helix start angles are written against, so they are checked where they
-    actually bite: on the sketch transform in :func:`_sketch_on`.
+    Retries with flipped ``OptionFlip`` if the offset lands on the wrong side
+    of ``base``. Asserts only the plane normal here; in-plane sketch axes are
+    checked in :func:`_sketch_on`.
     """
     from solidworks_mcp.adapters.pywin32_adapter import null_callout
 
@@ -399,16 +349,13 @@ def _sketch_on(
     expect_frame: tuple,
     expect_origin_mm: tuple[float, float, float],
 ) -> None:
-    """Open a sketch and assert the plane it actually landed on.
+    """Open a sketch and assert the plane orientation and origin.
 
-    ``create_sketch`` falls back to Top/Front/Right when a named plane fails
-    to select, which would silently rebuild the spring around the wrong axis;
-    the sketch transform is the cheapest decisive check.
-
-    ``ModelToSketchTransform`` maps model points to sketch space, so its
-    translation is ``-frame * plane_origin`` -- for the vendor's own sketches
-    on planes parallel to Right at ``x0`` that is ``(0, 0, -x0)``, in the
-    sketch's own (u, v, normal) slots, not ``(-x0, 0, 0)``.
+    ``create_sketch`` falls back to Top/Front/Right if a named plane fails to
+    select. ``ModelToSketchTransform`` maps model points into sketch space, so
+    its translation is ``-frame * plane_origin`` (e.g. ``(0, 0, -x0)`` in
+    sketch ``(u, v, normal)`` coordinates for a plane parallel to Right at
+    ``x0``).
     """
     check(f"create_sketch {label}", adapter.create_sketch(plane))
     model = _early_bound(adapter.currentModel, "IModelDoc2")
@@ -461,10 +408,8 @@ def _helix(
     start_angle_deg: float,
     feature_name: str,
 ) -> str:
-    """``InsertHelix`` on the ACTIVE sketch (it consumes it), height+revolution
-    mode exactly as the vendor defined theirs."""
-    # Declared on IModelDoc2 and typed VOID: the helix is claimed from the
-    # tree, never from a return value.
+    """Run ``InsertHelix`` on the active sketch (consumes it) in height+revolution mode."""
+    # Void method on IModelDoc2; claim the created feature from the tree.
     _early_bound(adapter.currentModel, "IModelDoc2").InsertHelix(
         reverse,
         clockwise,
@@ -507,22 +452,14 @@ def _transition_sketch(
     ctrl_mm: tuple[tuple[float, float, float], ...],
     feature_name: str,
 ) -> str:
-    """3D sketch holding one transition, authored from the vendor B-curve.
+    """Create a 3D sketch holding one transition cubic Bezier.
 
-    ``ISketchManager::CreateSplineParamData`` + ``CreateSplinesByEqnParams2``
-    take the control points and knot vector directly, so the curve is the
-    vendor's curve rather than a fit through sampled points
-    (``CreateSpline2``/``CreateSpline3`` would only interpolate, and
-    ``CreateSplineByEqnParams`` is documented 2D-only).
-
-    The call shape is the one proven live on the sibling 9432K31 replica: a
-    3D sketch is closed by calling ``Insert3DSketch`` a SECOND time (not
-    ``InsertSketch``), and this family writes straight to the database
-    (documented: it ignores ``AddToDB``/``DisplayWhenAdded``), so the model
-    is force-rebuilt before the curve is read back.  The realised segment is
-    then found through the named sketch rather than through the creation
-    return, and its arc length asserted against the analytic length of the
-    same control points.
+    Uses ``CreateSplineParamData`` + ``CreateSplinesByEqnParams2`` to author
+    control points and knots directly (``CreateSpline2``/``CreateSpline3``
+    only interpolate; ``CreateSplineByEqnParams`` is 2D-only). Closes the 3D
+    sketch with a second ``Insert3DSketch`` call (as on 9432K31), force-rebuilds
+    since equation splines write directly to the DB, and checks the rebuilt
+    arc length against the analytic curve length.
     """
     from solidworks_mcp.adapters.com_variant import double_array
 
@@ -620,7 +557,7 @@ def _boss_sweep(
             0.0,
             0,  # thin wall type
             10,  # PathAlign: swMinimumTwist (vendor PathAlignmentType)
-            False,  # Merge -- every vendor sweep is its own body
+            False,  # Merge (each vendor sweep stays a separate body)
             False,  # UseFeatScope
             True,  # UseAutoSelect
             0.0,  # TwistAngle
@@ -652,9 +589,8 @@ def _spring_axis(adapter, name: str) -> str:
     if not model.InsertAxis2(True):
         raise RuntimeError(f"{name}: InsertAxis2 rejected Front x Top")
     model.ClearSelection2(True)
-    # The tree, not the selection: a "PLANE" pick leaves a plane OBJECT in the
-    # selection (it does not answer IFeature), so the axis is claimed as the
-    # feature the insert appended.
+    # Claim from the tree: a "PLANE" selection leaves a plane object that does
+    # not implement IFeature.
     created = _early_bound(_last_feature(adapter), "IFeature")
     kind = str(created.GetTypeName2())
     if kind != "RefAxis":
@@ -755,10 +691,10 @@ def _coil_pattern(
 
 
 def _combine_coil(adapter, length_mm: float, feature_name: str) -> None:
-    """Vendor Combine1: ADD every body EXCEPT the +X loop sweep (5 of 6).
+    """Union every body except the +X loop sweep (5 of 6), matching vendor Combine1.
 
-    The +X loop is the only body that lies entirely outboard of the coil's
-    last turn, so it is identified geometrically rather than by feature name.
+    Identifies the +X loop geometrically as the sole body lying outboard of
+    the coil's last turn.
     """
     import pythoncom
     from win32com.client import VARIANT
@@ -790,21 +726,20 @@ def _combine_coil(adapter, length_mm: float, feature_name: str) -> None:
 
 # ------------------------------------------------------------------ build
 def build_1330K524(adapter, truth=None, *, length_mm: float | None = None):
-    """Re-author the vendor's 1330K524 tree in the EMPTY active part.
+    """Re-author the vendor 1330K524 feature tree in the empty active part.
 
     Args:
-        adapter: Connected adapter whose ``currentModel`` is an empty part.
-            The document is neither created, saved nor closed here.
-        truth: Harvest dict, accepted for the fleet builder signature and
-            unused -- the recipe is native, not a dump replay.
-        length_mm: Catalogue INSIDE-loop length in mm; ``None`` (default)
-            rebuilds the vendor's free geometry exactly, in its own frame.
+        adapter: Connected adapter whose ``currentModel`` is an empty part
+            (not created, saved, or closed here).
+        truth: Unused harvest dict kept for the fleet builder signature.
+        length_mm: Catalogue inside-loop length in mm; ``None`` (default)
+            rebuilds the vendor free geometry in its own frame.
 
     Raises:
         ValueError: If ``length_mm`` is outside the buildable range.
-        RuntimeError: If any feature, frame read-back or geometry check fails.
+        RuntimeError: If any feature, frame read-back, or geometry check fails.
     """
-    del truth  # native recipe: the harvest is gate ground truth, not input
+    del truth  # unused; harvest is gate ground truth
     length = geom.validate_length_mm(length_mm)
     radius = geom.COIL_MEAN_RADIUS_MM
     wire_r = geom.WIRE_RADIUS_MM
@@ -813,7 +748,7 @@ def build_1330K524(adapter, truth=None, *, length_mm: float | None = None):
     segment_rise = geom.coil_segment_rise_mm(length)
     eye_neg, eye_pos = geom.end_centers_mm(length)
     loop_z = geom.LOOP_HALF_RISE_MM
-    envelope = radius + wire_r  # 6.35 -- tube outer radius
+    envelope = radius + wire_r  # 6.35 mm tube outer radius
 
     loop_arc = _helix_arc_mm(radius, geom.LOOP_TURNS, geom.LOOP_RISE_MM)
     coil_arc = _helix_arc_mm(radius, geom.COIL_SEGMENT_TURNS, segment_rise)
@@ -1018,7 +953,7 @@ def build_1330K524(adapter, truth=None, *, length_mm: float | None = None):
             1 + geom.COIL_SEGMENTS,
         )
 
-        # --- +X end sweep (vendor Sweep3, left UNCOMBINED) ----------------
+        # --- +X end sweep (vendor Sweep3, left uncombined) ----------------
         # Profile sits at the +X loop's wire tip, the far end of PathLoopPos.
         _sketch_on(
             adapter, "Top", "+X loop profile", _SKETCH_TOP, (0.0, 0.0, 0.0)
@@ -1067,10 +1002,8 @@ def build_1330K524(adapter, truth=None, *, length_mm: float | None = None):
             2,
         )
         if length_mm is None:
-            # End to end against the vendor's own mass properties.  Loose on
-            # purpose (1%): the fleet gate compares face areas, volume and COM
-            # to 0.02% and owns the verdict -- this only makes a structurally
-            # wrong rebuild fail here, with a readable message.
+            # Coarse 1% sanity check against vendor volume; the fleet gate
+            # enforces 0.02% on volume, surface, face areas, and COM.
             deviation = abs(volume - VENDOR_FREE_VOLUME_MM3)
             if deviation > VENDOR_FREE_VOLUME_TOL * VENDOR_FREE_VOLUME_MM3:
                 raise RuntimeError(

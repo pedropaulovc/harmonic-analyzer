@@ -1,37 +1,31 @@
-r"""Pure-data dimensional contract shared by the feed-pinion sleeve and its drawing.
+r"""Pure-data dimensional contract for the feed-pinion sleeve and its drawing.
 
-The transgear pinion sleeve (MHA-PD-10, R9-68): one turned steel sleeve that
-runs on the MHA-PD-23 pin's 1/8 shank and carries, rear to front, the
-independent 12T 32DP PA20 finite stock-form feed pinion and the Ø.313 boss.
-The pinion meshes the purchased standard platen rack. The brass hub's
-round bore slides on the boss; its rear spigot passes through
-the 120T disc's (MHA-PD-06) bore, which pilots on it, and seats its end on the
-step face, so the step is the rear stop of hub and disc; the hub drives
-through the boss's D-flat, on which the inner end of its MHA-PD-VN-69 key pin
-stops ahead of the flat's end wall (#2409).  The hub's printed overall leaves
-its front face never proud of the nose (``transgear_cluster_fit.RECESS_RANGE``),
-so the MHA-PD-25 front bushing bears on the nose and traps hub and disc
-against the step.  The rear face runs on the MHA-PD-24 rear bushing; both
-bushings and the hub are lengths of the disc cluster's stack, its end float
-shimmed at assembly (#2124; ``transgear_cluster_fit``, which reads this module).
+Transgear pinion sleeve (MHA-PD-10, R9-68): turned steel sleeve running on the
+MHA-PD-23 pin's 1/8 shank, carrying the 12T 32DP PA20 finite stock-form feed
+pinion (meshing the purchased platen rack) and Ø.313 boss from rear to front.
+The brass hub's round bore slides on the boss; its rear spigot pilots the 120T
+disc (MHA-PD-06) and seats on the step face, making the step the rear stop for
+hub and disc. The hub drives via its MHA-PD-VN-69 key pin bearing on the
+boss's D-flat ahead of the flat's end wall (#2409). The hub stays recessed
+behind the nose (``transgear_cluster_fit.RECESS_RANGE``) so the MHA-PD-25
+front bushing bears on the nose and traps hub and disc against the step. The
+rear face runs on the MHA-PD-24 rear bushing; assembly shims set cluster end
+float (#2124, ``transgear_cluster_fit``).
 
-Local frame: origin on the axis at the sleeve's REAR face, +Z toward the
-machine FRONT.  The teeth occupy z 0..FACE_WIDTH, the boss
-FACE_WIDTH..OVERALL_LENGTH; the D-flat (local -Y) runs from the nose back to
-its end wall at FLAT_END_STATION.  Datums: ``RearFace`` is the Front Plane
-(z 0), ``GearFace`` (the step face) an offset plane, ``Axis1`` the tooth
-pattern's Top × Right axis; the sheet's datum A is the bore.
+Local frame: origin on axis at the sleeve's rear face, +Z toward machine
+front. Teeth span z = 0..FACE_WIDTH, boss FACE_WIDTH..OVERALL_LENGTH, D-flat
+(local -Y) from the nose back to FLAT_END_STATION. Datums: ``RearFace`` is
+Front Plane (z=0), ``GearFace`` (step face) is an offset plane, ``Axis1`` is
+Top x Right; drawing datum A is the bore.
 
-PURE DATA, no SolidWorks/COM imports: ``build_pd_transgear_feed_pinion`` marks and
-tolerances exactly ``DRAWING_DIMENSIONS`` / ``DRAWING_PRECISION``;
-``draw_pd_transgear_feed_pinion`` keeps exactly the same names.  Nothing here
-imports ``transgear_cluster_fit``, the hub's spec or a bushing spec (they
-import this; the hub's spec owns the hub-to-sleeve fits and the match-drilled
-oil hole's location); the hub's spigot comes from the joint's pure-data
-``pd_transgear_disc_hub_geometry``.
+SolidWorks-free: ``build_pd_transgear_feed_pinion`` marks and tolerances
+``DRAWING_DIMENSIONS`` / ``DRAWING_PRECISION``, and
+``draw_pd_transgear_feed_pinion`` keeps the same names. Does not import
+``transgear_cluster_fit``, hub, or bushing specs (they import this; hub spigot
+comes from ``pd_transgear_disc_hub_geometry``).
 
-Decimal inch (#290): fabricated nominals are the exact millimetre values of
-their printed inch sizes; the tooth form keeps its gear-derived values.
+Decimal inch (#290): fabricated nominals equal their printed inch sizes in mm;
+tooth form keeps gear-derived values.
 """
 
 from __future__ import annotations
@@ -69,10 +63,9 @@ UNIT = drawing_unit(
     "parts/pd-transgear-feed-pinion", _config.parts("pd-transgear-feed-pinion")
 )
 
-# The part numbers the sheet names.  Hard-coded, not read from ``_config.parts``
-# (dt_crank_pinion_spec's precedent: a registry read would make the part rows
-# rebuild inputs of every importer); test_pd_transgear_feed_pinion_drawing checks
-# them against the registry offline.
+# Hard-coded part numbers keep registry part rows out of importers' rebuild
+# inputs (dt_crank_pinion_spec precedent); verified offline by
+# test_pd_transgear_feed_pinion_drawing.
 SLEEVE_NUMBER = "MHA-PD-10"
 PIN_NUMBER = pd_transgear_pin_spec.PIN_NUMBER
 HUB_NUMBER = "MHA-PD-17"
@@ -82,8 +75,8 @@ if pd_rack_pinion_spec.HUB_NUMBER != HUB_NUMBER:
     raise AssertionError("the disc's fit note names another hub than this sheet")
 
 # --- Independent 12T 32DP PA20 finite stock-form feed pinion -------------------
-# Physical tooth count is NOT the reducer pinion count. The ordinary #8
-# master is translated rigidly; this is not a generated profile shift x.
+# Tooth count is independent of the reducer pinion; the #8 master is rigidly
+# translated (distinct from a generated profile shift x).
 TEETH = 12
 DIAMETRAL_PITCH = 32.0
 PRESSURE_ANGLE_DEG = 20.0
@@ -105,23 +98,20 @@ PITCH_DIA = TEETH * MODULE_MM
 # brings the rack crest nearer the pinion's interference point.
 RADIAL_SETTING = 0.210
 _SPAN_DESIGN_SETTING_BAND = (0.010, -0.010)
-# Gear geometry, kept at its design size and printed at four inch places
-# (.4528, 0.0011 over the former 11.50) so the model is its printed value.
+# Design size printed at four inch places (.4528) so model matches print.
 OUTSIDE_DIA = 11.50112  # .4528
 OUTSIDE_DIA_PLACES = 4
-# Standard tip grade, +0/-.004 (machinist review, stack6: +0/-0.02 on Ø11.500
-# was over-specified). The tip only shortens the path of contact. At the
-# 11.48 MIN of the old grade the rack mesh had CR 1.245, at 11.45 it has 1.234
-# and at 11.40 it has 1.215: still above the 1.2 floor. Backlash, root air
-# (0.499 against 0.25) and the interference margin do not depend on the tip.
+# Standard tip grade +0/-.004 (machinist review, stack6): at 11.40 minimum OD,
+# rack mesh contact ratio is 1.215 (above the 1.2 floor); backlash, root air
+# (0.499 vs 0.25), and interference margin are independent of tip OD.
 GEAR_CONTACT_CLASS = "standard"
 OUTSIDE_DIA_BAND = gear_tip_band_mm(GEAR_CONTACT_CLASS)
 STOCK_PROFILE = StockFormProfile(
     TEETH, CUTTER_TEMPLATE, OUTSIDE_DIA / 2.0, RADIAL_SETTING
 )
-# A real parallel-tangent span controls the manufactured thickness. The
-# provisional ±.010 translation defines the design span; OUTWARD printed
-# limits then define the actual accepted translation family used everywhere.
+# Parallel-tangent span controls tooth thickness: provisional ±.010 translation
+# sets the design span, and outward-rounded printed limits define the accepted
+# translation family used downstream.
 SPAN_TEETH = 2
 SPAN_PLACES = 4
 SPAN_NOMINAL = STOCK_PROFILE.tangent_span_mm(SPAN_TEETH)
@@ -176,7 +166,7 @@ RADIAL_SETTING_BAND = (
 
 
 def manufactured_profiles() -> tuple[StockFormProfile, ...]:
-    """Actual PRINTED-span-derived translation × accepted tip corners."""
+    """Printed-span-derived translation x accepted tip corners."""
     return tuple(
         StockFormProfile(TEETH, CUTTER_TEMPLATE, (OUTSIDE_DIA + tip) / 2.0, setting)
         for setting in RADIAL_SETTING_LIMITS
@@ -227,9 +217,9 @@ for _profile in _PROFILE_CORNERS:
         raise AssertionError("finite ground tip/closure reaches the accepted blank")
 
 
-# This band is a named tooth-centred rack-normal DATUM setup, not all-phase
-# running backlash. Invert the actual translated-profile normal-contact law:
-# b=2(H-r)tan(a)-2s*sin(a+pi/N)/cos(a).
+# Tooth-centred rack-normal datum setup (distinct from all-phase running
+# backlash). Inverts translated-profile normal contact:
+# b = 2(H - r)tan(a) - 2s*sin(a + pi/N)/cos(a).
 RACK_BACKLASH = 0.13
 RACK_BACKLASH_RANGE = (0.12, 0.14)
 _PA = math.radians(PRESSURE_ANGLE_DEG)
@@ -257,16 +247,13 @@ OVERALL_LENGTH = 27.3558  # 1.077
 OVERALL_LENGTH_BAND = FIT_LENGTH_BAND_IN
 
 # --- diameters -----------------------------------------------------------------
-# The boss is the hub's sliding fit, made to fit (drawing-guidelines.md
-# rule 4, form 2): the hub's bore
-# is reamed with the .3135 reamer and the boss is turned LAST to that bore
-# until the hub slides on by hand with no rock, so its size prints REF, at
-# three places and with no limits.  BOSS_DIA_BAND is the ANALYSIS band, the
-# modelled result of that fit under the reamer's (.0000-.0010 diametral
-# clearance, pd_transgear_disc_hub_spec.BOSS_CLEARANCE_LIMITS, which the
-# stacks consume), never a printed limit; it was a printed +.0005/.0000.
-# What fails if the boss is .002 smaller: the hub's rock on it triples and
-# closes the MHA-PD-22 collar's air to the disc (pd_cluster_air.COLLAR_AIR).
+# Boss is made to fit the hub (drawing-guidelines.md rule 4, form 2): hub bore
+# is reamed .3135 and this boss is turned last until the hub slides on by hand
+# with no rock, so it prints REF at three places with no limits. BOSS_DIA_BAND
+# is the analysis band (unprinted; yields .0000-.0010 diametral clearance in
+# pd_transgear_disc_hub_spec.BOSS_CLEARANCE_LIMITS). A boss .002 smaller
+# triples hub rock and closes MHA-PD-22 collar air to the disc
+# (pd_cluster_air.COLLAR_AIR).
 BOSS_DIA = 7.9502  # .313 REF
 BOSS_DIA_BAND = (0.0127, 0.0)  # analysis (upper, lower) deviations: +.0005/.0000
 BOSS_DIA_PLACES = 3
@@ -350,29 +337,19 @@ for _limit in (FLAT_END_MIN, FLAT_END_STATION):
     if not math.isclose(inch_floor_mm(_limit, FLAT_END_PLACES), _limit, abs_tol=1e-9):
         raise AssertionError("a flat end limit does not print at its places")
 
-# The bore the sleeve runs on the MHA-PD-23 pin with: reamed with the set's
-# .1260 reamer and printed at that size with NO band (rule 4, form 2; the
-# modelled cut, +.001, is the owner's ruling of 2026-11-24 on fit audit
-# question 5); the pin's shank is turned last to it, and the
-# acceptance is the pin entering with no shake.  What fails if the fit is
-# .002 looser: the sleeve cocks on the pin and tilts the MHA-PD-06 disc into
-# the MHA-PD-22 collar (pd_cluster_air.COLLAR_AIR, "sleeve cocking on the
-# pin"; the gate is build_pd_paper_drive_assembly's).
-# BORE_DIA_BAND is NOT a printed limit: it is the ANALYSIS band, what the
-# set reamer is modelled to cut (on size to .0010 over), and
-# BORE_DIAMETRAL_CLEARANCE the modelled result of the fit on the pin's
-# analysis band, .0010...0025 (owner ruling 2026-11-24, fit audit question
-# 5: "disc .005 back, pin +0/-.0005, bores +.001").  With the bore to
-# .1270 the D-flat wall's worst case is .0725, still over its printed
-# .072 MIN: the analysis worst case moving inside the printed MIN is not
-# a re-ruling, and RV-03 and the note are unchanged.  The boss wall at the
-# nose prints no MIN; RV-04 is restated from .0733 to .0730 (owner ruling
-# 2026-11-24: "Yes: restate RV-04 to .0730 and build the full form.").
-# pd_transgear_pin_spec owns both, for the three bores the one reamer
-# cuts.  Every stack reads these.
-# The true finite root at every radial-setting corner retains the .080 wall.
-BORE_DIA = pd_transgear_pin_spec.RUNNING_BORE_DIA  # .1260, the reamer's size
-BORE_DIA_BAND = pd_transgear_pin_spec.RUNNING_BORE_DIA_BAND  # ANALYSIS: +.0010/0
+# Running bore on the MHA-PD-23 pin: reamed with the .1260 reamer and printed
+# with no band (rule 4, form 2; owner ruling 2026-11-24, fit audit Q5: "disc
+# .005 back, pin +0/-.0005, bores +.001"). Pin shank is turned last to fit
+# with no shake; .002 looser cocks the sleeve and tilts MHA-PD-06 into the
+# MHA-PD-22 collar (pd_cluster_air.COLLAR_AIR, gated in
+# build_pd_paper_drive_assembly). BORE_DIA_BAND is the analysis band (0 to
+# +.0010), giving .0010-.0025 clearance on the pin (both owned by
+# pd_transgear_pin_spec for all three bores). At .1270 bore, D-flat wall worst
+# case is .0725 (inside printed .072 MIN, RV-03 unchanged); nose boss wall
+# RV-04 is restated to .0730 (owner ruling 2026-11-24). True finite root keeps
+# the .080 wall at every radial-setting corner.
+BORE_DIA = pd_transgear_pin_spec.RUNNING_BORE_DIA  # .1260, reamer size
+BORE_DIA_BAND = pd_transgear_pin_spec.RUNNING_BORE_DIA_BAND  # Analysis: +.0010/0
 BORE_PLACES = 3  # prints Ø.126 REAM THRU
 BORE_DIAMETRAL_CLEARANCE = pd_transgear_pin_spec.RUNNING_CLEARANCE
 if BORE_DIAMETRAL_CLEARANCE[0] <= 0.0:
@@ -396,17 +373,13 @@ if pd_rack_pinion_spec.BORE_DIA_MIN <= OUTSIDE_DIA + OUTSIDE_DIA_BAND[0]:
     raise AssertionError("the disc's bore overlaps the 12T's tips radially")
 
 # --- Physical finite-disc cutter run-out (R9-67) -------------------------------
-# A straight pass from the rear face stops at FULL_DEPTH; the actual disc
-# cutter then leaves its revolved finite ground-form end envelope. The
-# remaining face has partial-depth gaps, not full-depth analytic teeth.
-# CUTTER_RUNOUT_MAX is the retained native maximum station; the geometric
-# endpoint over the boss uses the deepest template X, never a root norm.
-# The full depth has one function, covering the rack (the assembly's
-# RACK_FRONT_FROM_SLEEVE_REAR_WORST), so it prints as a MIN at the modelled
-# station; the run-out MAX caps how deep the cutter may go (2026-10-27
-# ENFORCE review, r1, r3: a three-place hold served nothing).  Any cutter's
-# full depth stands behind its own run-out, so the print bounds it only by
-# that MAX (FULL_DEPTH_MAX, below).
+# Straight pass from the rear face stops at FULL_DEPTH, leaving the revolved
+# disc cutter's partial-depth end envelope across the remaining face.
+# CUTTER_RUNOUT_MAX is the retained maximum station; geometric endpoint over
+# the boss uses deepest template X. FULL_DEPTH prints as MIN covering rack
+# reach (RACK_FRONT_FROM_SLEEVE_REAR_WORST); CUTTER_RUNOUT_MAX caps cutter
+# depth (2026-10-27 ENFORCE review r1, r3), bounding full depth to
+# FULL_DEPTH_MAX below.
 FULL_DEPTH = 10.16  # .400
 FULL_DEPTH_PLACES = 3
 FULL_DEPTH_TOL_TYPE = 5  # swTolType_e.swTolMIN
@@ -417,9 +390,8 @@ CUTTER_RUNOUT_PLACES = 3
 CUTTER_DIA_MAX_IN = 2.25
 CUTTER_DIA_MAX = CUTTER_DIA_MAX_IN * MM_PER_IN
 CUTTER_SKU = "10-289-328"
-# swTolMAX prints the dimension's NOMINAL followed by "MAX", so the witness
-# sits at the limit; its deviations record "anywhere behind the shortest full
-# depth, up to the limit".
+# swTolMAX prints nominal followed by "MAX", so the witness sits at the limit;
+# deviations record the span from FULL_DEPTH_MIN up to the limit.
 CUTTER_RUNOUT_TOL_TYPE = 6  # swTolType_e.swTolMAX
 CUTTER_RUNOUT_DEVIATIONS = (FULL_DEPTH_MIN - CUTTER_RUNOUT_MAX, 0.0)
 FLAT_END_DEVIATIONS = (FLAT_END_MIN - FLAT_END_STATION, 0.0)
@@ -432,11 +404,10 @@ if not math.isclose(
     inch_floor_mm(CUTTER_RUNOUT_MAX, CUTTER_RUNOUT_PLACES), CUTTER_RUNOUT_MAX, abs_tol=1e-9
 ):
     raise AssertionError("the run-out limit does not print at its places")
-# The outside view's cutter-station witnesses run along the floor of the
-# gap that faces it (model 195°, a gap centre, seen from -X): the section
-# B-B plane passes through teeth, so neither station has an edge there.
+# Outside-view cutter-station witnesses run along the facing gap floor (model
+# 195°, seen from -X); section B-B cuts through teeth and has no edge there.
 GAP_FLOOR_WITNESS_Y = -(ROOT_DIA_MIN / 2.0) * math.sin(math.pi / TEETH)
-# Numerical interval widths, not manufacturing tolerance or runout grades.
+# Numerical integration interval widths (distinct from part tolerances).
 ENDCUT_VOLUME_ERROR_MM3 = 0.02
 STEP_SEAT_AREA_ERROR_MM2 = 0.002
 
@@ -459,7 +430,7 @@ def endcut_volume_bounds_mm3(
     overall_length_mm: float = OVERALL_LENGTH,
     absolute_error_mm3: float = ENDCUT_VOLUME_ERROR_MM3,
 ) -> tuple[float, float]:
-    """ONE indexed gap's extra endcut behind its straight axial pass."""
+    """Single indexed gap's extra endcut behind its straight axial pass."""
     if profile.teeth != TEETH or profile.template != CUTTER_TEMPLATE:
         raise ValueError("feed end-envelope requires its declared stock master")
     if not 0.0 < full_depth_mm < face_width_mm < overall_length_mm:
@@ -491,7 +462,7 @@ def step_seat_area_bounds_mm2(
     full_depth_mm: float = FULL_DEPTH,
     absolute_error_mm2: float = STEP_SEAT_AREA_ERROR_MM2,
 ) -> tuple[float, float]:
-    """Retained annular step material after ALL actual finite end-envelope gaps."""
+    """Retained annular step material after all finite end-envelope gaps."""
     if profile.teeth != TEETH or profile.template != CUTTER_TEMPLATE:
         raise ValueError("feed step envelope requires its declared stock master")
     outer = min(outer_radius_mm, profile.blank_radius_mm)
@@ -549,11 +520,10 @@ if CUTTER_RUNOUT_MAX > DISC_REAR_MIN - RUNOUT_DISC_CLEARANCE + 1e-9:
 # (draw_pd_transgear_feed_pinion.OIL_HOLE_NOTE, which reads the hub's size).
 OIL_HOLE_AZIMUTH_DEG = 90.0  # local +Y, opposite the flat
 
-# Tooth phase: the seed gap is centred half a pitch CCW of local +X
-# (involute_gear.gear_facts: (ThetaL + ThetaU) / 2 = Gamma / 2) and the pattern
-# steps a pitch, so gap centres sit at 15° + k·30°.  +Y (90°) is a TOOTH
-# centre; the oil hole is on the boss well in front of the teeth anyway, so
-# no clocking is needed.
+# Tooth phase: seed gap is centered half a pitch CCW of +X
+# (involute_gear.gear_facts: (ThetaL + ThetaU) / 2 = Gamma / 2), so gap centers
+# sit at 15° + k*30° and +Y (90°) is a tooth center. The oil hole sits on the
+# boss well ahead of the teeth, so clocking is unneeded.
 TOOTH_PITCH_DEG = 360.0 / TEETH
 GAP_CENTRE_PHASE_DEG = TOOTH_PITCH_DEG / 2.0
 OIL_HOLE_TOOTH_OFFSET_DEG = (
@@ -657,20 +627,18 @@ for _feature, _dimensions in DRAWING_PRECISION.items():
 # The bands the build applies, by dimension (``(lower, upper)`` deviations).
 STATION_DEVIATIONS = (-STATION_TOL, STATION_TOL)
 OUTSIDE_DIA_DEVIATIONS = deviations(OUTSIDE_DIA_BAND)
-# The root witness's nominal IS the printed physical MIN limit.
+# Root witness nominal equals the printed physical MIN limit.
 ROOT_DIA_DEVIATIONS = (0.0, 0.0)
 RADIAL_SETTING_DEVIATIONS = deviations(RADIAL_SETTING_BAND)
 
 
-# The title block's .010 edge break is 14% of this fine tooth's whole depth,
-# and the tooth ends seat the hub's spigot.  The drawing flags it at the
-# teeth with a leader (rule 7; 2026-10-27 ENFORCE review, r2, r3: loose in
-# the notes block it reached no feature), so the notes block omits it.
+# Title block's .010 edge break is 14% of whole depth and tooth ends seat the
+# hub spigot; flagged at the teeth with a leader (rule 7; 2026-10-27 ENFORCE
+# review r2, r3) instead of in the general notes block.
 TOOTH_EDGE_NOTE = "DO NOT BREAK OR CHAMFER EDGES ON TOOTH FLANKS, TIPS OR ROOTS."
 # Emits approved declaration pd-transgear-feed-pinion RV-03 (owner ruling
-# 2026-10-27, #1378, re-ruled at .072 MIN by delegated ruling 2026-11-11
-# (Main), no precedent; owner review #2144).
-# A shop note states the requirement, not the measuring method or the cutter
-# choice (Main ruling 2026-10-10): the run-out length is dimensioned.
+# 2026-10-27, #1378; re-ruled at .072 MIN by delegated ruling 2026-11-11 Main,
+# no precedent; owner review #2144). Shop note states the requirement only
+# (Main ruling 2026-10-10); run-out length is dimensioned on the view.
 FLAT_WALL_NOTE = f"D-FLAT WALL TO BORE {inch_text(FLAT_WALL_PRINTED, 3)} MIN."
 DRAWING_NOTES = FLAT_WALL_NOTE

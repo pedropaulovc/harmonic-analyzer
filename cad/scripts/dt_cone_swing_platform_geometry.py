@@ -1,14 +1,13 @@
 r"""Plan geometry of the MHA-DT-20 cone swing platform.
 
-PURE, SolidWorks-free: the plate outline, lock-notch seat and chord and the
-base-fixed swing hardware stations. The harmonic base reads these placements
-without the post/shaft/tip-block specifications. It does require the post's
-body envelope: BLOCK_DIA sets PLATE_SOUTH_Z and PLATE_LEN; that length sets
-the notch exit and tapered edge used by ``swing_hardware_geometry`` to
-calculate the base's swing-stop hole. Removing that dependency would duplicate
-the mating platform geometry in the base. Spec-dependent mounting, web and
-manufactured-stop checks live in ``dt_cone_swing_platform_checks``; the fixed
-crank reference lives in ``dt_cone_swing_platform_crank_axis``.
+SolidWorks-free: plate outline, lock-notch seat and chord, and base-fixed
+swing hardware stations. The harmonic base reads these placements without
+importing post, shaft, or tip-block specs. It still depends on the post body
+envelope (`BLOCK_DIA` sets `PLATE_SOUTH_Z` and `PLATE_LEN`, which set the
+notch exit and tapered edge used by ``swing_hardware_geometry`` for the base's
+swing-stop hole). Spec-dependent mounting, web, and manufactured-stop checks
+live in ``dt_cone_swing_platform_checks``; the fixed crank reference lives in
+``dt_cone_swing_platform_crank_axis``.
 """
 
 from __future__ import annotations
@@ -30,11 +29,10 @@ PLATE_T = PLATFORM_THICKNESS_MM  # 1/4" plate
 # The outline prints .XX inch (#290, Main ruling: option (a)), so every
 # printed outline station sits on the .01 in grid.
 _GRID_XX = 0.254
-HALF_WIDTH_N = 16.002  # .63 north (pivot/tip) half-width, EAST side (the
-# lock-slot region keeps its full seat)
-WEST_HALF_N = 7.874  # .31 north half-width, WEST side.  The recentered north
-# arbor pedestal otherwise clips the flared edge; the half-width keeps plan
-# clearance while retaining the close photo relationship in ch12 img09.
+HALF_WIDTH_N = 16.002  # .63 north (pivot/tip) half-width, east side (keeps
+# full lock-slot seat)
+WEST_HALF_N = 7.874  # .31 north half-width, west side (clears recentered
+# north arbor pedestal while matching ch12 img09)
 EAST_HALF_S = 23.876  # .94, widened for the v2 post's casting foot
 WEST_HALF_S = 37.084  # 1.46 west half-width at the south end: the flare that
 # makes the pivot -> lock-knob line solid plate (covers the notch seat + knob
@@ -49,7 +47,7 @@ NORTH_OVERHANG = 7.112  # .28 pivot -> north edge (plate continues past the pivo
 POST_MAIN_DIA = BLOCK_DIA
 POST_LOCAL_Z = POST_STATION - PIVOT_STATION
 POST_SOUTH_MARGIN = 3.175  # 1/8 in least clearance beyond the post's south rim
-# The length rounds UP to the grid so the margin stays at least 1/8 in.
+# Round up to the grid so the south margin stays at least 1/8 in.
 PLATE_LEN = round(
     math.ceil(
         round((NORTH_OVERHANG - POST_LOCAL_Z + POST_MAIN_DIA / 2.0 + POST_SOUTH_MARGIN)
@@ -71,20 +69,16 @@ PLATE_CORNERS = (
 )
 ROUNDED_CORNERS = tuple(corner for corner in PLATE_CORNERS if corner[3] > 0.0)
 # South-east corner chamfer (#1038; delegated ruling 2026-11-11, no precedent,
-# owner review #2144).  With the
-# bank centred the post stands 5.07 nearer the front, and the swung plate's
-# south end passes frame column socket 0: the pivot is 247.305 from the
-# socket's centre, so past the column the plate's outline may not reach beyond
-# 247.305 - 12.751 (socket radius) - 2.0 (running clearance) = 232.55 from
-# the pivot, while the post foot's rim already stands 231.85 out.  At the
-# end of the certified swing the column is 2 deg off the plate's axis, so the
-# south EDGE passes it, not only the corner: a larger corner radius cannot
-# clear it without undercutting the post foot.  The cut is stated by its two
-# legs from the sharp corner: the run along the south edge and the rise
-# square to it up the east edge.  build_dt_drive_train_assembly sweeps the
-# cut outline against the socket; dt_cone_swing_platform_checks keeps the
-# post foot on the plate.  This is the PLATE's clearance only: the crank
-# column the post carries is not in that sweep (#2616).
+# owner review #2144). With the bank centered the post sits 5.07 nearer the
+# front and the swung plate's south end passes frame column socket 0: pivot to
+# socket center is 247.305, limiting outline reach past the column to
+# 247.305 - 12.751 (socket radius) - 2.0 (running clearance) = 232.55, while
+# the post foot rim reaches 231.85. At max certified swing the column is 2 deg
+# off the plate axis so the south edge passes it; a larger corner radius would
+# undercut the post foot. Defined by run along the south edge and rise up the
+# east edge. build_dt_drive_train_assembly sweeps this outline against the
+# socket (plate only; crank column excluded, #2616) and
+# dt_cone_swing_platform_checks keeps the post foot contained on the plate.
 SE_CHAMFER_RUN = 26.416  # 1.04
 SE_CHAMFER_RISE = 8.636  # .34
 _EAST_EDGE_DX_PER_DZ = (EAST_HALF_S - HALF_WIDTH_N) / PLATE_LEN
@@ -101,20 +95,17 @@ PLATE_OUTLINE = (
     ("SE east", *SE_CHAMFER_EAST_XZ),
 )
 
-# The open-ended lock notch cuts from the engaged stud seat straight out
-# through the plate's WEST edge. The cone-lock-knob stud is fixed to the base;
-# on disengage the plate swings until its edge passes the stud and head.
-# Tightened with no plate under it, the head fences the mouth and locks the
-# plate disengaged; tightened on the plate it clamps the engaged pose, which
-# is SET AT ASSEMBLY: swing in until the tightest cone meets a feeler/backlash,
-# then tighten. The knob clamps by friction anywhere along the notch.
-# The notch runs along the swing arc's CHORD: at R~192 over ~3 deg to the
-# mouth the sagitta is ~0.07, absorbed by the O6.35 stud's clearance in SLOT_W.
+# Open-ended lock notch runs from the engaged stud seat out through the plate's
+# west edge. The cone-lock-knob stud is fixed to the base; swinging to
+# disengage clears the stud and head so tightening onto bare base fences the
+# mouth. Engaged pose is set at assembly (swing in to feeler/backlash on the
+# tightest cone, then friction-clamp anywhere along the notch). The notch
+# follows the swing arc's chord: at R ~ 192 over ~3 deg, the ~0.07 sagitta is
+# absorbed by Ø6.35 stud clearance in SLOT_W.
 #
-# LOCAL-FRAME CONVENTION: the assembly places this part at Ry(+INCLINE)
-# (train._plate_local_to_machine), under which local +x maps to machine WEST
-# at the engaged pose -- every west-side feature below (the flare, the lock
-# notch) is authored at local +x, east-side features at local -x.
+# Local frame: the assembly places the plate at Ry(+INCLINE)
+# (train._plate_local_to_machine), mapping local +x to machine west when
+# engaged. West-side features (flare, lock notch) sit at +x; east-side at -x.
 SLOT_W = 7.874  # .31: Ø6.35 stud clearance plus chord-vs-arc slack
 # The notch seat was placed for the former stock O25.4-head knob (91882A425):
 # the northern solution beside the post cleared the post but overlapped the
@@ -143,9 +134,9 @@ SLOT_E_Z = round(
     4,
 )
 SLOT_R = math.hypot(SLOT_E_X, SLOT_E_Z)
-# The plate swings toward disengage (big end away from the drum), so in PLATE
-# coords the fixed stud sweeps the INVERSE rotation: unit direction (-z, x)/R
-# at E -- outward toward the west edge (+x), slightly north (+z).
+# As the plate swings to disengage (big end away from the drum), the fixed stud
+# sweeps the inverse rotation in plate coordinates: unit tangent (-z, x)/R at E,
+# outward toward the west edge (+x) and slightly north (+z).
 SLOT_TX, SLOT_TZ = -SLOT_E_Z / SLOT_R, SLOT_E_X / SLOT_R
 
 
@@ -171,10 +162,9 @@ NOTCH_EXIT_TRAVEL = _chord_exit_travel(SLOT_E_X, SLOT_E_Z)
 _MOUTH_OVERSHOOT = 4.0  # cut ends past the edge so the mouth opens clean
 SLOT_OUT_X = SLOT_E_X + (NOTCH_EXIT_TRAVEL + _MOUTH_OVERSHOOT) * SLOT_TX
 SLOT_OUT_Z = SLOT_E_Z + (NOTCH_EXIT_TRAVEL + _MOUTH_OVERSHOOT) * SLOT_TZ
-# Plan angle of the notch run off the plate's east-west line (the run is the
-# chord the stud follows, so it climbs north as it opens through the west
-# edge).  Printed as a DRIVEN reference on the notch sketch; the chord itself
-# is what the sketch geometry pins.
+# Plan angle of the notch chord from the plate's east-west line (climbs north
+# toward the west edge). Printed as a driven reference; sketch geometry pins
+# the chord itself.
 NOTCH_RUN_DEG = math.degrees(math.atan2(SLOT_TZ, SLOT_TX))
 
 STOP_LOCAL_Z = -105.0

@@ -34,14 +34,14 @@ from dt_crank_drive_gear_spec import inch_text
 import dt_vn_crank_seat_drive_pin_spec
 import _sprocket_seat_geometry as seat_geometry
 from dt_crank_hub_geometry import (
-    FIDUCIAL_MODEL_DEPTH,  # noqa: F401 -- re-exported to the drawing contract
-    FIDUCIAL_MODEL_DIA,  # noqa: F401 -- re-exported to the drawing contract
+    FIDUCIAL_MODEL_DEPTH,  # noqa: F401 (re-exported to drawing contract)
+    FIDUCIAL_MODEL_DIA,  # noqa: F401 (re-exported to drawing contract)
     HUB_LENGTH,
     HUB_LENGTH_BAND,
     SERVICE_PIN_STATION,
     SHAFT_DIA,
     SHAFT_DIA_BAND,
-    SHAFT_FIDUCIAL_RADIUS,  # noqa: F401 -- re-exported to the drawing contract
+    SHAFT_FIDUCIAL_RADIUS,  # noqa: F401 (re-exported to drawing contract)
 )
 
 # The dome is a non-functional end form: .08 at the title block's .XX (the
@@ -183,11 +183,9 @@ if not (
 ):
     raise AssertionError("integral journal and post bore exceed the running-fit clearance band")
 
-# Every axial station prints from the FAR END at two places (.XX +/-.01;
-# drawing-guidelines.md rule 11 (turned parts read like the lathe)), and
-# each one below is chosen to print EXACTLY, so its printed row IS its limit
-# and no rounding of a printed nominal can eat a margin.  Local stations (from
-# the dome root, where the features measure) follow from the far end.
+# All axial stations print from the far end at two places (.XX +/-.01, rule 11)
+# and are chosen on the exact .01-in grid so nominal rounding never eats a
+# margin. Local stations (from dome root) follow from the far end.
 STATION_PLACES = 2
 STATION_ROW = printed_band_mm(STATION_PLACES, unit=UNIT)  # .01 in
 
@@ -197,14 +195,10 @@ def local_station(far_end_station: float) -> float:
     return SHAFT_LENGTH - far_end_station
 
 
-# The outboard journal starts a bare Ø.375 land behind the collar's rear
-# face, inside the post bore: at print-worst (rear face .005 north, journal
-# start a row south) the land still spans the bore mouth's edge break, so the
-# collar's inside corner never rides the bore edge and the rear face seats
-# flat on the boss.
-# The land is also never under .050, so the sheet's native diameter on it
-# keeps both arrowheads on the land.
-# The post's own sheet (still millimetre) sets its bore mouth's edge break.
+# Outboard journal starts past a bare Ø.375 neck behind the collar rear face so
+# the collar root never rides the post bore mouth break at print-worst, and the
+# neck stays >= .050 wide so its native diameter arrows fit.
+# Post sheet sets the bore-mouth edge break.
 BORE_MOUTH_BREAK_MAX = edge_break_chamfer_mm()
 NECK_LAND_MIN = 1.27  # .050
 JOURNAL_START = local_station(
@@ -219,16 +213,10 @@ JOURNAL_START = local_station(
     )
 )
 
-# RULING (b), Main 2026-09-26 (#906): the 16T sits on a Ø.3125 seat (#290;
-# was Ø9.0), a step down from the 3/8 in shaft at the far end's side of the
-# post bore.  The pinion is
-# still set on its feeler and pinned, so the step never locates it; the step
-# only has to stay out from under the pinion's nominal seat.  An accepted step
-# can print a row north of its nominal, and an inside corner up to the sheet's
-# R.010 MAX ceiling (DRAWING_NOTES) stands the pinion's bore edge off it by
-# that much more; together they must stay inside the seat gap's north range
-# (dt_crank_pinion_spec.SEAT_GAP_MAX_MM).  So the step sits south of the
-# seat, not at it.
+# Ruling (b), Main 2026-09-26 (#906): 16T sits on a Ø.3125 step (#290) south of
+# its nominal seat (pinion is set on a feeler and pinned, so the step must stay
+# clear). At print-worst (step one .XX row north plus R.010 MAX inside corner),
+# standoff stays inside the seat gap's north range (SEAT_GAP_MAX_MM).
 PINION_SEAT_DIA = dt_crank_pinion_spec.SEAT_DIA
 PINION_SEAT_DIA_BAND = SHAFT_DIA_BAND  # the through shaft's turned-fit band
 PINION_SEAT_STATION = 22.606  # .89, far end to the step
@@ -303,24 +291,15 @@ if PINION_PIN_EDGE_TO_END_WORST < dt_crank_pinion_spec.PIN_EDGE_MIN_WORST - 1e-9
 PIN_HOLE_SPEC = HoleSpec("drilled_number", "#9")
 PIN_HOLE_HEIGHT = SERVICE_PIN_STATION
 
-# --- ch. 23 crank seat (CONTRACT-crank): the integral collar is one Ø.689
-# seat spigot.  Its front face is MHA-PD-09's seat, at the shared provider's
-# SEAT_FACE_Z, and its rear face bears on the post boss's south face (owner
-# ruling D1, 2026-10-15: no washer).  The #25 plates wrapping the T12 pass
-# over it, in front of the post boss: a bought chain's envelope, floated
-# rearmost on the thinnest wheel (_sprocket_seat_geometry.chain_reach_rear,
-# 3.59 behind the seat), keeps air to the boss at the collar's print-worst
-# length (the drive train asserts it, with the radial air for the CAD link
-# and a real ANSI plate).  The seat diameter is the interface both shafts
-# share, so the pure provider owns it.  #290: .689 +.000/-.004 (fit row
-# D2s); the shared provider carries the band in inch, and this sheet reads
-# it.
+# Ch. 23 crank seat (CONTRACT-crank): integral Ø.689 seat spigot. Front face
+# seats MHA-PD-09 at SEAT_FACE_Z; rear face bears on the post boss south face
+# (owner ruling D1, 2026-10-15: no washer). #25 chain plates wrapping T12 clear
+# the post boss at worst-case collar length (_sprocket_seat_geometry.chain_reach_rear,
+# 3.59 behind seat). Shared interface owns the .689 +.000/-.004 band (#290 D2s).
 SPIGOT_DIA = 17.5006  # .689, seat_geometry.SEAT_SPIGOT_DIA
 SPIGOT_DIA_BAND = seat_geometry.SPIGOT_DIA_BAND
-# Two pressed MHA-DT-VN-67 dowels on the wheel's pin circle at its +/-Y holes,
-# which the placed shaft (local z = machine -y) carries on local -/+Z.  The
-# pins' pressed ends bear on the blind holes' flat floor, so the depth is set
-# by the proud length the wheel needs.
+# Two pressed MHA-DT-VN-67 dowels on the wheel pin circle (+/-Y on wheel ->
+# -/+Z on placed shaft); pressed ends bottom on the flat blind hole floors.
 if seat_geometry.PIN_HOLE_ANGLES_DEG != (90.0, 270.0):
     raise AssertionError("the drive-pin holes are laid out on local +/-Z only")
 DRIVE_PIN_CIRCLE_RADIUS = seat_geometry.PIN_CIRCLE_RADIUS
@@ -336,24 +315,16 @@ _PIN_HOLE_OUTER_R = DRIVE_PIN_CIRCLE_RADIUS + DRIVE_PIN_HOLE_DIA / 2.0
 if not _PIN_HOLE_OUTER_R < SPIGOT_DIA / 2.0:
     raise AssertionError("the spigot must enclose the pin holes")
 
-# Functional bands (drawing-guidelines.md rule 3 (decimal places carry the tolerance)), each at the places that print it:
-# - The two collar faces print from the far end like every station, at three
-#   places: the seat face's station moves it against the hub's rear face (the
-#   contracted air between the hub and the wheel), and the rear face's
-#   station is a link of the shaft end's stand past the 16T
-#   (SHAFT_END_PROUD_RANGE).  Both hold at the title block's .XXX +/-.005
-#   (COLLAR_STATION_TOL; #2314).
-# - The spigot diameter is held under nominal, +.000/-.004 at .XXX: over it
-#   the ANSI #25 plates wrapping the T12, floated off-centre by
-#   WHEEL_SEAT_FLOAT, lose their worst-case radial air; under it the rim to
-#   the pin holes thins (DRIVE_PIN_SPIGOT_RIM_WORST).
-# - The MHA-PD-09 holes (PIN_HOLE_DIA) slip over the pins with diametral
-#   clearance that absorbs the pin spacing error of BOTH parts; each pin's
-#   location band spends half of it here, leaving the wheel the same share.
-# - Pressed to the floor, the pin stands PROUD = LENGTH - depth: the depth
-#   band plus the dowel's +/-.010 in length grade must keep the tip clear
-#   of the crank hub and engaged in the wheel.  The .XXX row's +/-.005,
-#   printed at the hole callout's places (#2314).
+# Functional bands (rule 3):
+# - Collar stations print .XXX (+/-.005, #2314) from far end: seat face sets
+#   hub-to-wheel air, rear face enters SHAFT_END_PROUD_RANGE.
+# - Spigot OD is .689 +.000/-.004: upper limit protects chain radial clearance
+#   at WHEEL_SEAT_FLOAT, lower limit protects DRIVE_PIN_SPIGOT_RIM_WORST.
+# - Drive-pin offset band splits pin-hole slip clearance evenly between shaft
+#   and wheel (MHA-PD-09).
+# - Press depth (+/-.005 at hole-callout precision, #2314) plus dowel length
+#   grade (+/-.010) bounds proud pin height between hub clearance and wheel
+#   engagement.
 SPIGOT_DIA_PLACES = 3
 # The drive-pin holes print through a native callout on their cut-extrude
 # (size and depth stay the model's), not as marked dimensions.  The shared
@@ -453,9 +424,8 @@ _PIN_HOLE_OUTER_R_WORST = (
     + DRIVE_PIN_OFFSET_TOL
     + (DRIVE_PIN_HOLE_DIA + DRIVE_PIN_HOLE_BAND[0]) / 2.0
 )
-# Pin hole to the spigot rim: under the .060 in floor at nominal and at the
-# printed worst case, rounded DOWN to the .001 in it prints at, so a sheet
-# never states more rim than the limits give.
+# Pin hole to spigot rim: below the .060 in floor (RV-02), floored to .001 in
+# so the sheet never overstates worst-case rim thickness.
 DRIVE_PIN_SPIGOT_RIM = seat_geometry.SEAT_SPIGOT_RIM
 DRIVE_PIN_SPIGOT_RIM_WORST = _floor(_SPIGOT_R_WORST - _PIN_HOLE_OUTER_R_WORST, 3, UNIT)
 if DRIVE_PIN_SPIGOT_RIM_WORST >= WALL_FLOOR_MM:
@@ -529,15 +499,12 @@ if not 0.0 < DRIVE_PIN_PROUD_RANGE[0] < DRIVE_PIN_PROUD_RANGE[1]:
     raise AssertionError("a pressed drive pin sinks below the seat face at print-worst")
 
 
-# What the proud tips can meet.  Nothing bears on the T12's front face: the
-# first thing in front of it is the crank hub's rear face (the end face of
-# its Ø16.5 relief, which covers the pin circle), the drive train's gap B
-# away.  The hub is set flush with the dome root, so its rear face sits at
-# local HUB_LENGTH + HUB_LENGTH_BAND.  The longest pin stands past the
-# THINNEST wheel's front face (2.754 > 2.7) into that gap, which is harmless;
-# what must hold is the tip's air to the hub (seat forward, hub long) and,
-# with the thinnest wheel floated forward onto the hub (seat aft, hub short),
-# the shortest pin's reach into the wheel's hole.
+# Front clearance of proud drive-pin tips: crank hub rear face (Ø16.5 relief
+# end, flush with dome root at HUB_LENGTH + HUB_LENGTH_BAND) sits gap B ahead
+# of T12. Longest pin protruding past the thinnest wheel (2.754 > 2.7) into
+# that gap is harmless; check tip-to-hub clearance (seat forward, hub long) and
+# shortest-pin wheel engagement when the thinnest wheel floats forward onto the
+# hub (seat aft, hub short).
 def drive_pin_front_clearances(
     proud_range: tuple[float, float],
     *,
@@ -633,13 +600,11 @@ SURFACE_FINISHES = (
 )
 
 
-# Every printed axial station is a baseline from ONE origin: the FAR END, the
-# one faced end the shop zeroes on (drawing-guidelines.md rule 11 (turned parts read like the lathe)).  The features themselves
-# measure from the dome root, so the far-end stations, the overall and the
-# dome's spherical radius live on a construction-only StationReference sketch
-# driven by the same globals (no geometry).  Depth (far end to dome root) and
-# DomeHeight (.XX, the title block's band) complete the chain; the overall and
-# SR are references.
+# All printed axial stations baseline from the faced far end (rule 11).
+# Features measure from the dome root in CAD, so far-end stations, overall
+# length, and dome spherical radius live on a construction-only StationReference
+# sketch driven by the same globals. Depth and DomeHeight (.XX) complete the
+# chain; overall length and SR are references.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "ShaftProfile": {"ShaftDiaDim"},
     "Shaft": {"Depth"},

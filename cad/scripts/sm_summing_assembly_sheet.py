@@ -103,9 +103,8 @@ if set(BOM_DESCRIPTIONS) != set(QUANTITIES):
     raise AssertionError("summing BOM description coverage is incomplete")
 
 LEVEL_CRITERION = f"LEVEL WITHIN ±{LEVEL_TOLERANCE_DEG:g}°"
-# The cut length prints bare: the title block's three-place band holds it
-# (Delegated ruling 2026-11-07 (Main), no precedent; owner review #2144 --
-# the MHA-MG-08 clamp precedent: a converted band goes to the title block).
+# Cut length prints bare at title-block .XXX (Delegated ruling 2026-11-07
+# (Main), no precedent; owner review #2144, MHA-MG-08 clamp precedent).
 HANGER_FIT_CUT = _length(HANGER_FIT_REACH, HANGER_FIT_REACH_PLACES)
 ROCK_TRAVEL_MIN = f"{_length(BOSS_ROCK_TRAVEL, ROCK_PRECISION)} MIN"
 # The hub set screw bears on the bare .065 wall (owner rulings 2026-11-08
@@ -113,27 +112,15 @@ ROCK_TRAVEL_MIN = f"{_length(BOSS_ROCK_TRAVEL, ROCK_PRECISION)} MIN"
 HUB_SET_SCREW_TORQUE = (
     f"SNUG, {top_frame.SET_SCREW_TORQUE_MAX_IN_LB:g} IN-LB MAX"
 )
-# The knife-mount gauge bar (Owner ruling 2026-11-08 (Pedro), #2144 item
-# 11.3): a tool named in the steps, not a BOM part.  Owner ruling 2026-11-10
-# (Pedro), #2334, S2: an 8.0 in bar, long enough to pass both mounts (outer
-# faces 7.67 apart), not a 2 in class ZZ pin.  No gauge class comes that
-# long, so the bar is made to the mounts it gauges.  Owner ruling 2026-11-24,
-# fit audit S6: its make record (shop-equipment gauges.gauge-bar-0472x8, the
-# tool list's TO MAKE row) reads "TURN THE BAR UNTIL IT SLIDES THROUGH BOTH
-# MOUNTS; DIA .496 MIN", the floor capping the play the rock budget charges
-# (.0040 in the largest bore); the matched .0026-.0041 fit of owner ruling
-# 2026-11-20 (Pedro), #2499 is gone.  Owner, #3203 (2026-11-24): "Accepted
-# when the bar is made; the assembly sheet says nothing more".  The step
-# states no number that needs an
-# instrument, only the fitter's hand check (rule 22; Main on PR #2717's
-# gating clarity finding, 2026-11-13: no gauge ceremony for a setting bar).
-# A bar from Ø.4960 up to just under the largest Ø.5000 bore (owner ruling
-# 2026-11-23, tool audit Q13) floors to (Ø.49) at two places; a (Ø.50)
-# reads as stock 1/2 in rod, which cannot pass a Ø.4985 bore (Codjiflo r1
-# on PR #3444). So the reference is the two places at or under every
-# conforming bar, under the bores' smallest Ø, and it shakes in the bores:
-# the hand check is that it slides through both, not that it does not shake.
-# The sizes run from the floor up to, not including, the largest bore.
+# Knife-mount gauge bar: shop tool named in steps, outside BOM (owner rulings
+# 2026-11-08 #2144 item 11.3; 2026-11-10 #2334 S2: 8.0 in bar spanning 7.67 in
+# outer faces; 2026-11-24 fit audit S6: shop-equipment gauges.gauge-bar-0472x8
+# "TURN THE BAR UNTIL IT SLIDES THROUGH BOTH MOUNTS; DIA .496 MIN", capping
+# play at .0040 in largest bore, replacing #2499's .0026-.0041 matched fit;
+# #3203: accepted at make time, hand slide check only on sheet, PR #2717).
+# Across Ø.4960..Ø.5000 (2026-11-23 tool audit Q13, Ø.4985 min bore) the
+# two-place floor is (Ø.49) (Codjiflo r1 PR #3444: (Ø.50) reads as 1/2 in rod,
+# which will not enter a Ø.4985 bore).
 KNIFE_GAUGE_BAR_SIZES_IN = (KNIFE_GAUGE_BAR_DIA_MIN_IN, 2.0 * KNIFE_BORE_R_MAX / 25.4)
 KNIFE_GAUGE_BAR_REF_DIA_IN = math.floor(KNIFE_GAUGE_BAR_SIZES_IN[0] * 100.0 + 1e-9) / 100.0
 if (
@@ -165,19 +152,12 @@ DIMENSION_CALLOUTS = {
     DOWEL_PROUD_DIMENSION: "SET AT ASSEMBLY:\nDOWEL PROUD OF\nCROSSBAR UNDERSIDE",
 }
 
-# --- Sheet 1 setting table -----------------------------------------------------------
-# Rule 22: a setting or acceptance that no visible single model dimension
-# carries prints here, built from the values the steps use, and the steps
-# and checks cite its row: the bracket transfer's station band, the hanger
-# bolt's cut-to-fit length (the measured stack plus the reach; on DETAIL A
-# the reach ran to the hidden tip inside MHA-SM-02), the top-seat feeler, and
-# the free-rock travel read at the boss (a travel, not a feature: on DETAIL
-# A its upper end landed on nothing). Machinist review of farm run
-# 20261117T143446475Z-fdea6028. Delegated ruling 2026-11-17 (MainBuild), no
-# precedent; owner review #2144: a value no visible single model dimension
-# carries prints as a setting-table row built from the spec/sheet symbols.
-# Check 1 runs once both mounts are tightened (6H), not at 5C, while the
-# rear mount is still finger-tight.
+# Sheet 1 setting table (rule 22; machinist review farm run
+# 20261117T143446475Z-fdea6028; Delegated ruling 2026-11-17 (MainBuild),
+# no precedent; owner review #2144): carries settings and acceptances that have
+# no single visible model dimension (bracket transfer band, cut-to-fit hanger
+# bolt length, top-seat feeler checked at 6H once both mounts are tight, boss
+# free-rock travel).
 SETTING_TABLE_TITLE = f"SETTING TABLE - {INSTRUCTIONS} STEPS CITE EACH ROW"
 SETTING_TABLE_HEADER = (
     "ROW",
@@ -252,7 +232,7 @@ def setting_row(row: str) -> str:
     return f"SETTING TABLE ROW {row}, SHEET 1"
 
 
-# --- Fitter package text ----------------------------------------------------------
+# Fitter package text
 EXPLODED_CAPTION = f"EXPLODED VIEW - FIT-UP STEPS IN {INSTRUCTIONS}"
 ASSEMBLED_NOTES = (
     "NOTES:",
@@ -293,39 +273,27 @@ BOND_NOTE_B = (
     "AND FLUSH ON THE TUBE'S FACED END; CURE 24 H AT ROOM TEMPERATURE BEFORE "
     "STEP 8A. ACCEPT AT STEP 8C."
 )
-# The fitter's order; sm_summing_explode_spec.EXPLODE_STEPS runs it backwards.
-# A step does one thing (rule 22): a numbered step's own sub-steps carry a
-# letter (1A, 1B, ...; no I or O), so the numbers other sheets and
-# joint_retention cite (cut at 4 on MHA-SM-VN-52, hanger joint complete at 6,
-# shoulder screw at 8B, level at 10) stay put. Steps 1-8 are done on the top
-# frame, steps 9-10 at final assembly (MHA-HA-00). Owner ruling 2026-10-24
-# (T+H3): the dowels press into the crossbar before the mounts go on, each
-# to its proud on DETAIL A, not to the ream's drill point (owner decision
-# 2026-11-19, #3124 item 3). Steps
-# 3-3C (sm Q7) transfer the bracket taps through their mate: Delegated
-# ruling 2026-11-07 (Main), no precedent; owner review #2144. They are
-# their own step and the washers seat under step 1 with the dowels (both
-# hanger-hole preparation): machinist review of farm build
-# 20261110T204245.238203Z found the bracket work buried under step 1. Owner ruling
-# 2026-11-10 (Pedro), #2334, S1: each MHA-SM-02 arrives finished, its tap
-# cut on the part, so the former knife-mount transfer (sm Q3: hang it
-# soft, spot, drill, tap, harden) is gone. Owner ruling 2026-11-08 (Pedro),
-# #2144 item 11.3 (scheme S1): one dowel per mount; with both bolts
-# finger-tight a gauge bar through both bores sets the front mount's yaw,
-# its bolt is tightened and the bar must slide out (step 5). The lever's
-# rigid outward stubs cannot enter two fixed bores, so the rear mount comes
-# off to take its stub and is
-# re-hung and swung until the rock gauge passes (step 6;
-# build_sm_summing_assembly's rock and rear-yaw budgets): 6G, not the bar,
-# sets the rear mount, so its bolt stays finger-tight through step 5
-# (Delegated ruling 2026-11-11 (SmGauge2400), no precedent; owner review
-# #2144; #2400: tightening it there was undone at step 6). Owner ruling
-# 2026-11-08 (Pedro), #2144 item 11.4: the upper eye rides free on the
-# shoulder screw (step 8B, check 3), superseding #1951's clamped eye.
-# Owner rulings 2026-11-08 (Pedro), #2315: step 8 bonds the MHA-SM-05 end
-# plug into MHA-SM-01 with LOCTITE 638 (BOND NOTE B; it may be done before
-# step 1 and cures before the shoulder screw goes in at 8A-8B); step 10A
-# tightens the hub set screw on the bare leg, to its limit, on its own.
+# Fitter sequence (sm_summing_explode_spec.EXPLODE_STEPS reverses it). One
+# action per step (rule 22); lettered sub-steps (no I or O) preserve step
+# numbers cited elsewhere (4, 6, 8B, 10). Steps 1-8 run on the top frame;
+# 9-10 run at final assembly (MHA-HA-00).
+# Key rulings:
+# - 1-1N: press dowels to DETAIL A proud before hanging mounts (Owner ruling
+#   2026-10-24 T+H3; Owner ruling 2026-11-19 #3124 item 3); seat washers here
+#   (20261110T204245.238203Z).
+# - 3-3C: transfer bracket taps through MHA-MG-01 (Delegated ruling 2026-11-07
+#   Main, no precedent; owner review #2144, sm Q7).
+# - 5-6H: MHA-SM-02 arrives finished/tapped (Owner ruling 2026-11-10 #2334 S1).
+#   One dowel per mount; gauge bar sets front mount yaw (Owner ruling
+#   2026-11-08 #2144 item 11.3, scheme S1). Rear bolt stays finger-tight through
+#   step 5 (Delegated ruling 2026-11-11 SmGauge2400, no precedent; owner review
+#   #2144, #2400) since step 6 removes the rear mount to load the lever stubs
+#   and swings it to the rock check (6G).
+# - 8-8G: bond MHA-SM-05 into MHA-SM-01 with LOCTITE 638 (BOND NOTE B; Owner
+#   ruling 2026-11-08 #2315); upper eye rides free on shoulder screw at 8B
+#   (Owner ruling 2026-11-08 #2144 item 11.4, replacing #1951).
+# - 10A: hub set screw tightens on bare leg to torque limit (Owner ruling
+#   2026-11-08 #2315).
 ASSEMBLY_STEPS = (
     "1. ON THE TOP FRAME MHA-FR-02, AT EACH HANGER HOLE PRESS ONE MHA-SM-VN-53 "
     "DOWEL (TWO IN ALL), CHAMFER END FIRST, UP INTO THE BLIND HOLE BESIDE IT "

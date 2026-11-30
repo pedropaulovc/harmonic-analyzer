@@ -1,27 +1,22 @@
-r"""McMaster 99607A213 -- #4-40 x 5/8" knurled-head thumb screw, flared shoulder.
+r"""McMaster 99607A213: #4-40 x 5/8" knurled-head thumb screw with flared shoulder.
 
-Vendor tree: shank extrude + tip chamfer P*.75 -> shoulder boss (dia
-5.953125 x 3.175) -> head boss (dia 7.540625 x 3.175) -> Cut-Revolve1
-flare (a chord+arc lens revolved: arc centred over the chord midpoint,
-raised D2 = 0.47625 above the shoulder OD, spanning z 0.635..3.175 --
-vendor equations D1 = ShoulderLen*.2, D2 = D1*.75) -> Chamfer2 =
-HeadDia/16 on BOTH head rims -> split at the shoulder underside ->
-tip-seeded helix (L+P, 26 revs) with the vendor's 6-gon cutter (60-deg
-flanks crossing the major radius exactly at the tip and tip+7P/8, root
-flat P/8 at tip+7P/16, top flat at major+0.254) -> runout boss from the
-split plane, UpToNext with 20-deg draft, Merge re-unites the bodies ->
-knurl: NOT helical -- a diagonal parallelogram stripe (width 0.127)
-sketched on a side plane outside the head, extruded-cut to the head OD
-face OFFSET-FROM-SURFACE 0.127 with TranslateSurface (the groove floor
-is the OD cylinder translated 0.127 along the cut direction), mirrored
-across the x=0 plane, both feature-patterned x36 (10 deg, re-solved,
-not a geometry pattern -- matching the vendor flags).
+Vendor feature sequence: shank extrude + tip chamfer P*0.75 -> shoulder boss
+(dia 5.953125 x 3.175) -> head boss (dia 7.540625 x 3.175) -> Cut-Revolve1
+flare (chord+arc lens, arc centered over chord midpoint, raised D2 = 0.47625
+above shoulder OD, z = 0.635..3.175; vendor equations D1 = ShoulderLen*0.2,
+D2 = D1*0.75) -> Chamfer2 = HeadDia/16 on both head rims -> split at shoulder
+underside -> tip-seeded helix (L+P, 26 revs) with 6-gon cutter (60 deg flanks
+crossing major radius at tip and tip+7P/8, root flat P/8 at tip+7P/16, top flat
+at major+0.254) -> runout boss from split plane (UpToNext, 20 deg draft, Merge)
+-> knurl (diagonal 0.127-wide parallelogram stripe on side plane outside head,
+cut OffsetFromSurface 0.127 with TranslateSurface, mirrored across Front Plane,
+circular-patterned x36 at 10 deg).
 
 Run standalone (SolidWorks open)::
 
     uv run python cad\scripts\diagnostics\diag_build_99607A213.py
 
-Part of the McMaster replica fleet -- see ``diag_build_mcmaster.py``.
+Part of the McMaster replica fleet (see ``diag_build_mcmaster.py``).
 """
 
 from __future__ import annotations
@@ -80,19 +75,13 @@ TS_FLARE_CENTRE = (TS_SH_R + TS_FLARE_D2, (TS_FLARE_Z0 + TS_FLARE_Z1) / 2.0)
 
 
 def flare_profile() -> tuple[Segment, ...]:
-    """The flare lens: the shoulder-OD chord, closed by the dipping arc.
+    """Return the flare-lens profile (shoulder-OD chord closed by a dipping arc).
 
-    The two segments share both endpoints, which are written as the SAME
-    expressions in both, so they are bit-identical doubles and pair exactly.
-
-    The arc is authored by CENTRE, not through a rounded mid-point.  The old
-    three-point form passed ``(2.096452, 1.905)`` as its mid-point -- the
-    true minimum-radius point is ``2.0964519054308415``, so the arc SolidWorks
-    fitted was 9.5e-8 mm off the intended circle and its realised endpoints
-    were re-solved rather than taken verbatim.  Centre + endpoints puts the
-    radius exactly where the vendor equation puts it.
-
-    Pure: no COM, no adapter.
+    Authors the arc from center + endpoints rather than a rounded 3-point
+    midpoint (a rounded ``(2.096452, 1.905)`` midpoint shifted the fitted arc
+    by 9.5e-8 mm vs true minimum-radius ``2.0964519054308415``). Both segments
+    reuse the same endpoint tuples so coordinates are bit-identical. Pure
+    geometry (no COM).
     """
     lower = (TS_SH_R, TS_FLARE_Z0)
     upper = (TS_SH_R, TS_FLARE_Z1)
@@ -176,39 +165,22 @@ def build_99607A213(adapter, truth=None):
                        v_shank + v_sh + v_head, 0.005 * v_head)
 
     # --- flare: revolve-cut the chord+arc lens off the shoulder -------------
-    # Geometry and its derivation: :func:`flare_profile` (module level, so the
-    # offline closure test asserts against the real thing).
-    #
-    # Inference must stay OFF here for a reason this file recorded the hard
-    # way: the lens endpoints lie exactly ON the shoulder-OD silhouette, and
-    # pixel-snapping MOVED the lower one (0.635 became 0.5, observed as a
-    # 1.5 mm^2 torus-area drift).  What this block used to do about the
-    # resulting open profile was merge the endpoints through
-    # ``IModelDoc2.SketchAddConstraints("sgMERGEPOINTS")`` -- which SILENTLY
-    # NO-OPS on SW 2026/3DEXPERIENCE (see the note on
-    # ``_add_sketch_constraint_impl`` in the MCP sketch adapter).  So the
-    # nearest-endpoint search, the selection dance and the constraint call
-    # were all dead code, and the profile closed on coincident coordinates
-    # alone.  That last part turned out to be the mechanism, not the gap:
-    # exact-coordinate endpoints written straight to the sketch DB are welded
-    # there at creation, which is why this closed deterministically on every
-    # worker.  ``draw_closed_profile`` therefore authors the coordinates and
-    # ``assert_profile_closed`` MEASURES the weld, instead of asking for a
-    # relation that a welded pair can only refuse.
+    # Lens endpoints sit on the shoulder-OD silhouette, where inference snapped
+    # 0.635 to 0.5 (1.5 mm^2 torus-area drift). draw_closed_profile writes
+    # exact coordinates via AddToDB (welding endpoints at creation without
+    # sgMERGEPOINTS, which no-ops on SW 2026/3DEXPERIENCE); assert_profile_closed
+    # verifies the weld after exit_sketch.
     check("create_sketch flare", adapter.create_sketch("Front"))
     with no_sketch_inference(adapter):
-        # Revolve axis: raw construction geometry, drawn under the same
-        # suppression as the profile so it cannot snap to the silhouette
-        # either.
+        # Construction revolve axis drawn under inference suppression too.
         if adapter.currentSketchManager.CreateCenterLine(
                 0.0, 0.0, 0.0, 0.0, 1.0 / 1000.0, 0.0) is None:
             raise RuntimeError("flare centerline failed")
     draw_closed_profile(adapter, flare_profile(), label="flare lens", loops=1)
     check("exit_sketch flare", adapter.exit_sketch())
     name_last_feature(adapter, "FlareProfile")
-    # The revolve axis is construction geometry in this same sketch, which is
-    # exactly why the contour COUNT is not allowed to fail a build here -- see
-    # assert_profile_closed.  Zero contours still does.
+    # This sketch also holds the revolve centerline, which is why
+    # assert_profile_closed does not fail on contour-count mismatch alone.
     assert_profile_closed(
         adapter, "flare lens", loops=1, feature="FlareProfile"
     )
@@ -376,13 +348,10 @@ def build_99607A213(adapter, truth=None):
     _telemetry.info(f"one-groove volume: {v_knurl1} "
                     f"(removed {v_after_thread - v_knurl1:.4f})")
 
-    # Mirror across FRONT -- the plane PERPENDICULAR to the cut direction --
-    # not Right.  Both land the mirrored stripe on the 10-deg pattern grid,
-    # but Right keeps the floor's translation direction (-z), so at the
-    # on-grid crossing the two grooves' translated-OD floors COINCIDE and
-    # their fragments fuse (observed: 3 floor faces per groove instead of
-    # the vendor's 4, exactly 72 faces short).  Front flips the translation,
-    # the floors differ everywhere, and the crossings split cleanly.
+    # Mirror across Front Plane (perpendicular to cut direction), not Right
+    # Plane: Right preserves the -z floor translation so crossing grooves share
+    # coincident floors and fuse (3 floor faces per groove instead of 4, 72
+    # faces short). Front flips the translation so crossings split cleanly.
     check("knurl mirror", adapter.mirror_feature(MirrorFeatureParameters(
         plane="Front Plane", features=["KnurlGroove"])))
     name_last_feature(adapter, "KnurlMirror")

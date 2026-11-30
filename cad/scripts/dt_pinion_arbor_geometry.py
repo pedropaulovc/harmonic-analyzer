@@ -1,15 +1,14 @@
-r"""Geometry of the integral MHA-DT-22 pinion arbor: envelope, drum station and
+r"""Geometry of the integral MHA-DT-22 pinion arbor: envelope, drum station, and
 journal-land stack.
 
-GEOMETRY ONLY: no drawing notes, marks or precision maps (the
-``pinion_cam_geometry`` precedent).  The drive train sizes the drum air and
-the land margins from this module, so a print-wording or precision edit in
-``pinion_arbor_spec`` can never re-key it (Main, restricted review of #858).
+Geometry only (no drawing notes, marks, or precision maps, following
+``pinion_cam_geometry``). The drive train sizes drum air and land margins from
+this module so print-wording or precision edits in ``pinion_arbor_spec`` do
+not re-key the assembly (Main, restricted review of #858).
 
-The turned head, neck, and long shaft are deliberately one piece.  This is an
-approved photo-derived reconstruction choice, not proof of the historical
-joint detail.  The exact released external envelope is preserved while the
-former socket and unsupported radial retention pin are removed.
+Turned head, neck, and shaft are one integral piece, a photo-derived
+reconstruction choice that keeps the released external envelope while omitting
+the unverified socket and radial retention pin.
 """
 
 from __future__ import annotations
@@ -59,65 +58,37 @@ SHAFT_LEN = 236.83
 # -.0004/-.0038 in: MHA-DT-33 slides over them.  The middle of the drum's
 # length is relieved (BOND_RELIEF_* below).
 SHAFT_DIA_BAND = (-0.01016, -0.09652)
-# The two bond lands are turned last to the MHA-DT-01 drum bore, drilled
-# 5/16 from both ends (owner ruling 2026-11-24, fit audit question 13: the
-# bore drilled, the bond taking the size): at least .002 under the smaller
-# of its two measured ends, so the drum slides on by hand, and never more
-# than .008 under its larger end, inside LOCTITE 638's gap (made to fit,
-# form 2: drawing-guidelines rule 4's form order, in place of question 13's
-# printed -.0014/-.0048).  The shaft is finished whole length to the
-# journals' aim first; the lands are skimmed only where that aim leaves the
-# drum less than .002.  The sheet prints the size REF and the acceptance
-# (draw_dt_pinion_arbor note 3).  BOND_FIT_CLEARANCE is the fit's own
-# diametral clearance anywhere along the drum; BOND_LAND_DIA_BAND is NOT a
-# printed limit: it is the ANALYSIS band the fit is modelled to produce over
-# the drilled range, .3085-.3121 (its top .0004 under 5/16, as the journals',
-# so the MHA-DT-33 collar still slides over both lands on its way to the
-# head).
+# Bond lands are turned last to the MHA-DT-01 drum bore, drilled 5/16 from both
+# ends (owner ruling 2026-11-24, fit audit question 13; made to fit, form 2 per
+# drawing-guidelines rule 4). Hold at least .002 under the smaller measured end
+# for hand slide-on and at most .008 under the larger end for LOCTITE 638.
+# Finish the shaft to the journal aim first and skim the bond lands only where
+# drum clearance is under .002 (sheet prints size REF and acceptance in
+# draw_dt_pinion_arbor note 3). BOND_FIT_CLEARANCE is the clearance range;
+# BOND_LAND_DIA_BAND is the analysis band over the drilled range (.3085-.3121,
+# top .0004 under 5/16 so the MHA-DT-33 collar slides past).
 BOND_FIT_CLEARANCE = (0.0508, 0.2032)  # .002-.008 in
-BOND_LAND_DIA_BAND = (-0.01016, -0.1016)  # ANALYSIS deviations, -.0004/-.0040 in
-# The two journals are made to fit (owner ruling 2026-11-24, fit audit
-# question 12): turned last to the 5/16 drilled MHA-DT-14 strap bores
-# (.3125-.3165 at the DRILLED HOLES row), clearance .001-.003, and the drum
-# still slides over the back one on its way on.  The sheet prints the size
-# REF and that acceptance (draw_dt_pinion_arbor note 1).  JOURNAL_DIA_BAND is
-# NOT a printed limit: it is the ANALYSIS band, the journal the fit is
-# modelled to produce over the drilled range, .3095-.3121 (its top .0004
-# under 5/16, so the drum and the collar still pass it).
-JOURNAL_DIA_BAND = (-0.01016, -0.0762)  # ANALYSIS deviations, -.0004/-.0030 in
-# The clearance the journals are turned to in the measured strap bores: the
-# fit's own acceptance, the modelled result every running stack reads.
+BOND_LAND_DIA_BAND = (-0.01016, -0.1016)  # Analysis deviations, -.0004/-.0040 in
+# Journals are made to fit (owner ruling 2026-11-24, fit audit question 12):
+# turned last to the 5/16 drilled MHA-DT-14 strap bores (.3125-.3165 at DRILLED
+# HOLES) for .001-.003 clearance, allowing the drum to slide over the back
+# journal (sheet prints size REF and acceptance in draw_dt_pinion_arbor note 1).
+# JOURNAL_DIA_BAND is the analysis band over the drilled range (.3095-.3121,
+# top .0004 under 5/16 so drum and collar pass it).
+JOURNAL_DIA_BAND = (-0.01016, -0.0762)  # Analysis deviations, -.0004/-.0030 in
+# Modelled running clearance read by all running stacks.
 JOURNAL_FIT_CLEARANCE = (0.0254, 0.0762)  # .001-.003 in
 
-# Former handle-body envelope, turned integrally with the arbor.  drawing-guidelines.md rule 17 (walls and webs)
-# (audit W6, 2026-09-23): the Ø6 crossrod hole left 1.50 of wall to each face
-# of the 9.0 head at nominal and -0.10 at the printed worst case (HeadLen and
-# the hole station both .X).  The head grew to 10.5 about the unchanged
-# crossrod station (world z -6.5), and the hole is printed CENTRED on the Ø15
-# cylinder's length rather than located by a .X station, so only the HeadLen
-# band reaches the web.  The machinist review of 7f7fc1717 then flagged that
-# web, (10.5 - 0.8) / 2 - 6.10 / 2 = 1.80, under the novice-machinist 2.0
-# target; Main's ruling (option 2) grows the head to 11.5, again about the
-# crossrod station: 2.30 worst case.  Machinist review r3 of #1685 then
-# asked for a toleranced station in place of CENTRED.  At the 11.5 head only
-# a .XXX station and a .XX HeadLen held the target, and r5 ruled that a
-# band tightened to rescue a wall (drawing-guidelines.md rules 4 and 17).
-# So the head grows forward only, 11.5 -> 12.2: the crossrod station and the
-# rear face stay put, and with the station at 5.75 (.XX) and HeadLen at .X
-# both webs hold the target (CROSS_HOLE_WEB_WORST below).  HEAD_CENTER_Z
-# keeps its name for its consumers but is the crossrod station, 0.35 aft of
-# the head's mid-length.
-#
-# Every station on the print runs from the head rear face, so its position
-# decides which lengths print exactly at .X.  With SHAFT_LEN released, the
-# rear face sits at -0.75, where the back-rim length (227.0) and the overall
-# (243.4) are .X; the neck shoulder moves 0.25 forward, 10.0 -> 9.75, so the
-# neck (10.5, flagged at 11.25) is .X too.  The drum station (61.05) and the
-# crossrod station (5.75) are the .XX lengths.
-# #290 (decimal inch): every printed nominal sits on its .XX grid.  The head
-# rear face moves 0.09 aft (-0.75 -> -0.66) so the drum station, which the
-# drum's world position fixes, prints exactly 2.40, and the crossrod station
-# .23 then puts the crossrod 0.002 forward of its released -6.5.
+# Integral handle-body head. Grown forward to 12.2 mm (.48 in) about the fixed
+# crossrod station (world z -6.5) so both front and rear crossrod webs meet
+# drawing-guidelines.md rule 17's .080 target using ordinary title-block bands
+# without a CENTRED callout or a tightened wall band (audit W6, 2026-09-23;
+# machinist review of 7f7fc1717; Main option 2; #1685 r3/r5; CROSS_HOLE_WEB_WORST
+# below). HEAD_CENTER_Z keeps its name for consumers and holds the crossrod
+# station, 0.35 aft of head mid-length.
+# Under #290 (decimal inch), printed nominals sit on the .XX grid: head rear
+# face sits at -0.66 so the drum station prints 2.40 and crossrod station .23
+# keeps the crossrod 0.002 forward of -6.5.
 HEAD_DIA = 14.986  # .59
 HEAD_LEN = 12.192  # .48
 # The front crown prints its SR.43; its sag follows and prints as a REF.
@@ -138,12 +109,11 @@ HEAD_FRONT_Z = HEAD_REAR_Z - HEAD_LEN
 # land length, strap thickness, drum length, drum-station band) and of the
 # drum's axial float.  The drum station is set at the bond to this .XX-width
 # band, which MHA-DT-00 prints on its drum-station setting
-# (dt_drum_station_setting_spec; the arbor shows the station as a reference); no band is
-# tightened to make it fit (U27, Main 2026-09-24: a longer land rather than a
-# tighter station).  #290: the land keeps its 20 mm, snapped to .79.
-# MHA-DT-14's printed thickness limits (STRAP_T_LIMITS) and the MHA-DT-01 drum length come from
-# their geometry owners, dt_pinion_bracket_geometry and pinion_rig_layout, not
-# their drawing contracts: the drive-train recipe reads this spec.
+# (dt_drum_station_setting_spec; the arbor shows the station as REF). Uses a
+# longer land instead of tightening the station (U27, Main 2026-09-24); #290
+# snaps the 20 mm land to .79. STRAP_T_LIMITS and drum length come from
+# dt_pinion_bracket_geometry and pinion_rig_layout to keep drawing contracts
+# out of the drive-train recipe closure.
 # User ruling 2026-09-24: the drum is bonded 0.3 further aft than the as-built
 # station so MHA-DT-12 gear j=19 reads its full 3.0 face at nominal.
 # The released (pre-ruling) pose, before MECHANISM_Z_SHIFT: the drum front
@@ -298,24 +268,21 @@ NECK_DIA = 10.414  # .41
 NECK_LEN = 10.414  # .41
 NECK_END_Z = HEAD_REAR_Z + NECK_LEN
 EXPOSED_SHAFT_LEN = SHAFT_LEN - NECK_END_Z
-# R1 (U27 precedent, Main 2026-09-24): as-received bar cannot make a press, so
-# MHA-DT-15 is bonded in with Loctite 638.  #290 (owner ruling): the crossrod
-# is 1/4 bar.  Fit audit F14 (drawing-guidelines rule 4, form 3): the hole is reamed
-# with the owned .2510 reamer (inventory tools.reamers "0.2510in") and prints
-# no band, the rod entering by hand its acceptance (".2510 REAM THRU; MHA-DT-15
-# ROD ENTERS BY HAND; BOND LOCTITE 638").  The model nominal is the reamer's
-# size; CROSS_HOLE_DIA_BAND is the ANALYSIS band (what the reamer is modelled
-# to cut, .2510-.2515), not a printed limit.  The bond's two ends still hold:
-# the largest catalogue rod (ROD_DIA_BAND, ASTM A108 1/4 cold-finished)
-# enters with CROSSROD_ENTRY_CLEARANCE, and the loosest pair stays inside
-# Loctite 638's diametral gap ceiling (TDS: 0.25 mm max gap).  A 1/4 drill
-# can cut under the largest rod and an F drill's .261 overruns the gap: the
-# necessity register's N-01.
+# R1 (U27 precedent, Main 2026-09-24): as-received 1/4 bar (#290) cannot hold a
+# press, so MHA-DT-15 is bonded with Loctite 638 (TDS max gap 0.25 mm). Fit
+# audit F14 (drawing-guidelines rule 4, form 3): reamed with the owned .2510
+# reamer (inventory tools.reamers "0.2510in") with no printed band; hand entry
+# of the rod is acceptance (".2510 REAM THRU; MHA-DT-15 ROD ENTERS BY HAND;
+# BOND LOCTITE 638"). CROSS_HOLE_DIA_BAND is the analysis band (.2510-.2515):
+# the largest ASTM A108 1/4 rod (ROD_DIA_BAND) enters with
+# CROSSROD_ENTRY_CLEARANCE and the loosest pair stays within Loctite 638's
+# 0.25 mm gap (necessity register N-01: 1/4 drill can cut undersize, F drill's
+# .261 exceeds the gap).
 OWNED_CROSS_HOLE_REAMER_MM = 0.2510 * 25.4
 CROSS_HOLE_DIA = OWNED_CROSS_HOLE_REAMER_MM  # 6.3754, .2510 reamer
 CROSS_HOLE_DIA_PLACES = 4
 CROSSROD_ENTRY_CLEARANCE = 0.0254  # .001 in over the largest rod
-CROSS_HOLE_DIA_BAND = (0.0127, 0.0)  # ANALYSIS (upper, lower) deviations
+CROSS_HOLE_DIA_BAND = (0.0127, 0.0)  # Analysis (upper, lower) deviations
 RETAINING_COMPOUND = "LOCTITE 638"
 RETAINING_COMPOUND_MAX_GAP_MM = 0.25  # 638 TDS diametral gap limit
 OVERALL_LEN = SHAFT_LEN + BACK_CAP_SAG - (HEAD_FRONT_Z - HEAD_CAP_SAG)
@@ -355,8 +322,8 @@ CROSSROD_MIN_CLEARANCE = (CROSS_HOLE_DIA + CROSS_HOLE_DIA_BAND[1]) - (
 CROSSROD_MAX_CLEARANCE = (CROSS_HOLE_DIA + CROSS_HOLE_DIA_BAND[0]) - (
     ROD_DIA + ROD_DIA_BAND[1]
 )
-# Rule 17 on an inch sheet: .080 in target, .060 in floor.  The machinist
-# review of 7f7fc1717 held this web to the target, not the floor.
+# Rule 17 on an inch sheet: .080 in target, .060 in floor. Machinist review of
+# 7f7fc1717 holds this web to the target.
 CROSS_HOLE_WEB_TARGET = WALL_TARGET_MM
 if CROSS_HOLE_WEB_WORST < CROSS_HOLE_WEB_TARGET:
     raise AssertionError(
@@ -393,11 +360,10 @@ if (
 # 3.0 in through a 5/16 land), so the clearance is turned on the arbor
 # instead: a plain relief between two bond lands.  The drum then bears and
 # bonds only on those lands, and the long shaft no longer has to follow the
-# bore's straightness over its whole length.  The drum is tried on before
-# bonding (note 3's SLIDES ON BY HAND), so a step at the meeting point that
-# would stop it is found then, not at the bond.  The loosest pair is the
-# drill's .3165 top over the smallest land (.3085): .0080 in (0.203 mm),
-# inside LOCTITE 638's 0.25 mm (BOND_GAP_MAX below).
+# bore's straightness over its whole length. Note 3's slide-on trial catches
+# any mid-bore meeting step before bonding. The loosest pair is the drill's
+# .3165 top over the smallest land (.3085): .0080 in (0.203 mm), inside
+# LOCTITE 638's 0.25 mm (BOND_GAP_MAX below).
 #
 # Both relief shoulders are located from the head rear face, the sheet's
 # datum for every station (drawing-guidelines rules 10/11; machinist review
@@ -416,9 +382,9 @@ BOND_RELIEF_Z = HEAD_REAR_Z + BOND_RELIEF_FROM_HEAD_REAR
 # nothing in the middle touches.
 BOND_RELIEF_DIA = 7.112  # .28
 BOND_RELIEF_MIN_RADIAL_AIR = 0.25
-# MHA-DT-01's 5/16 drilled bore, its ANALYSIS band (the DRILLED HOLES row's
-# +.004/0): dt_alignment_pinion_spec.ARBOR_BORE_BAND, which imports nothing
-# from here; test_dt_alignment_pinion_drawing pins the two together.
+# MHA-DT-01's 5/16 drilled bore analysis band (DRILLED HOLES +.004/0): mirrors
+# dt_alignment_pinion_spec.ARBOR_BORE_BAND without importing it; pinned by
+# test_dt_alignment_pinion_drawing.
 DRUM_BORE_BAND = (0.1016, 0.0)
 DRUM_BORE_MIN = SHAFT_DIA + DRUM_BORE_BAND[1]  # .3125
 DRUM_BORE_MAX = SHAFT_DIA + DRUM_BORE_BAND[0]  # .3165
@@ -504,24 +470,14 @@ if (
 # EI is about 12 times the relieved steel's at Ø.27.  The relief carries no
 # torque either: the front land hands it to the drum.
 
-# The bond lands' 5/16 -.0004/-.0038 in is dimensioned on its own flank, from
-# a Top-plane reference sketch like the lands', not off the end-on shaft
-# circle: that circle sits in the neck face on the Front plane, so its
-# witnesses ran along the neck and out through the detail-A fence (run
-# 492a7be5).  The witness station lies on a bond land, clear of the relief
-# and the journal, so the diameter reads as the bond lands'.  Machinist
-# review r1 of #1685 hung the callout below the shaft over the back bond
-# land.  #1038 delegated ruling (b) (machinist reviews of 057ffb6 and
-# 7c26893): the relief's back shoulder prints as a station from the head
-# rear face, which can stand
-# neither above the shaft (the collar pin hole's leader would cross it) nor
-# below with the callout there (its extension would drop through the block).
-# So the witness moves to the front bond land and the callout hangs above
-# the shaft, left of its line, between detail A's label and the front land.
-# At 75.0 (r5, 9dc1a4d) the block ended one character from the label's
-# SCALE 2 : 1 (review, clarity); 69.5, 3.2 off the front land's 2.61 end,
-# stands its line 4.2 mm short of that end and the block ~7 mm clear of the
-# label.
+# The bond lands' 5/16 -.0004/-.0038 in prints from a Top-plane reference
+# sketch on the front bond land (using the Front-plane end-on circle ran
+# witnesses through the detail-A fence, run 492a7be5). Placed above the shaft
+# on the front land so the relief's back-shoulder station (#1038 delegated
+# ruling (b), machinist reviews of 057ffb6 and 7c26893) fits below without
+# crossing leaders or callouts. At 69.5 (3.2 off the front land's 2.61 end),
+# the extension line stops 4.2 mm short of that end and the block stays ~7 mm
+# clear of detail A's SCALE 2 : 1 label (r5, 9dc1a4d).
 BOND_ZONE_DIA_FROM_HEAD_REAR = 69.5
 BOND_ZONE_DIA_Z = HEAD_REAR_Z + BOND_ZONE_DIA_FROM_HEAD_REAR
 BOND_ZONE_LAND_CLEARANCE = 3.0
@@ -536,16 +492,12 @@ if not (
         "front journal and the relief"
     )
 
-# R1a (user, 2026-09-24): the station of the cross hole for the MHA-DT-33
-# collar's spring pin, at the general band from the head rear face (U27:
-# the collar-to-strap gap grows to absorb it, dt_pinion_arbor_collar_spec).  The
-# drive-train assembly reads the station; the hole itself and its clearance
-# proofs live in dt_pinion_arbor_pin_spec.  38.0, not R1a's 39.0: on #858's
-# pinned straps the drum's front air runs to the whole 0.55 of end play and
-# the 11.5 head moved the drum station to 61.05, which closed the worst-case
-# collar-to-strap gap to 0.00 at the mm .X band; one millimetre forward
-# restored it to 1.00, over the 0.25 the novice-margin rule asks
-# (dt_pinion_arbor_collar_spec).  #290: snapped to 1.50 at .XX.
+# R1a (user, 2026-09-24): cross-hole station for the MHA-DT-33 collar's spring
+# pin at the general .XX band from the head rear face (U27; collar-to-strap gap
+# absorbs it in dt_pinion_arbor_collar_spec, hole proofs live in
+# dt_pinion_arbor_pin_spec). Set 1 mm forward of R1a's 39.0 (snapped to 1.50
+# under #290) so the worst-case collar-to-strap gap stays above the 0.25 novice
+# margin with #858's 0.55 drum end play.
 PIN_STATION_FROM_HEAD_REAR = 38.1  # 1.50
 PIN_STATION_BAND = LINEAR_XX_BAND
 PIN_Z = HEAD_REAR_Z + PIN_STATION_FROM_HEAD_REAR

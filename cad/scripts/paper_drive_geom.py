@@ -1,12 +1,12 @@
-"""Paper-feed law of the transgear train -- SolidWorks-free.
+"""Paper-feed law of the transgear train (SolidWorks-free).
 
-Net platen feed per CRANK revolution with the selected crank / knob removables
-mounted: chain (tooth ratio, ``pd_transgear_removable_spec``) x
-knob-shaft pinion/disc reduction x
-feed-pinion reference pitch circumference on the 32DP rack. Every stage is a real mate in
-``build_paper_drive_assembly``. This pure module also owns the canonical
-paper/pen anchors, accepted-source loaded geometry enclosures and quantitative
-ONE-zero transfer reporting; it never replaces total budget qualification.
+Net platen feed per crank revolution with the selected crank and knob
+removables mounted: chain tooth ratio (``pd_transgear_removable_spec``) x
+knob-shaft pinion/disc reduction x feed-pinion reference pitch circumference on
+the 32DP rack. Every stage corresponds to a mate in
+``build_paper_drive_assembly``. This module also provides the paper/pen
+anchors, accepted-source loaded geometry enclosures, and single-zero transfer
+reporting (separate from total budget qualification).
 """
 
 from __future__ import annotations
@@ -39,9 +39,9 @@ from _gear_quality import (
 
 MM_PER_IN = 25.4
 
-# A roller chain advances one tooth per link on both sprockets, so the law is
-# the selected TOOTH ratio, not the #25 pitch-diameter ratio:
-# PD = p / sin(180/N) is not linear in N.
+# A roller chain advances one tooth per link on both sprockets, so the ratio is
+# the selected tooth ratio (not the #25 pitch-diameter ratio, since
+# PD = p / sin(180/N) is nonlinear in N).
 CHAIN_RATIO = (
     pd_transgear_removable_spec.CRANK_TEETH / pd_transgear_removable_spec.KNOB_TEETH
 )  # knob turns per crank turn
@@ -65,19 +65,17 @@ def _trig_range(angle_band: tuple[float, float], function) -> tuple[float, float
 
 
 def _loaded_hanger_bounds() -> tuple[float, float, float]:
-    """Whole seated-latch Jacobian bounds (Y, X, and any-two-state angle).
+    """Seated-latch Jacobian bounds (Y, X, and any-two-state angle).
 
-    The two physical constraints are the shoulder circle and the lower
-    hook-hole bearing edge, not independent pivot/stud displacement circles.
-    For the latch trace, y=P_y+(x_hook-P_x)*tan(theta)+g(theta).
-    The oblique cylindrical pin's swept half-footprint has derivative bounded
-    by r*sec(theta)*abs(tan(theta)) + t*sec(theta)**2/2. This is paid
-    irrespective of which strip face carries; no favourable friction or
-    fixed bearing direction is credited. Implicit differentiation gives
-    theta_x=tan(theta)/D, theta_y=-1/D, D=run*sec(theta)**2+g'.
-    Component gradient norms enclose the entire shoulder disk by the mean
-    value theorem. They are displacement enclosures, NOT a force counterexample
-    or a qualification of the physical contact carrier.
+    Constrained by the shoulder circle and lower hook-hole bearing edge:
+    y = P_y + (x_hook - P_x) * tan(theta) + g(theta). The oblique cylindrical
+    pin's swept half-footprint derivative is bounded by
+    r*sec(theta)*abs(tan(theta)) + t*sec(theta)**2/2 regardless of which strip
+    face carries (crediting no friction or fixed bearing direction). Implicit
+    differentiation gives theta_x = tan(theta)/D, theta_y = -1/D, with
+    D = run*sec(theta)**2 + g'. Component gradient norms enclose the shoulder
+    disk by the mean value theorem (geometric displacement enclosures only, not
+    a force model or contact-carrier qualification).
     """
     clearance_low, clearance_high = arm.PIVOT_BORE_DIAMETRAL_CLEARANCE
     if not 0.0 < clearance_low <= clearance_high:
@@ -114,9 +112,9 @@ def _loaded_hanger_bounds() -> tuple[float, float, float]:
         latch_pin.DIA_MAX / 2.0 * max_tangent / cos_low
         + hook.SHEET_T / (2.0 * cos_low**2)
     )
-    # A tilted seated arm also moves the latch trace in Z. The circular
-    # hook-hole lower edge has |dy/dz|=|z|/sqrt(R²-z²); pay its whole accepted
-    # offset and the complete latch lever rather than a nominal centre slope.
+    # A tilted seated arm also shifts the latch trace in Z; the circular
+    # hook-hole lower edge has |dy/dz| = |z|/sqrt(R^2 - z^2), evaluated at the
+    # full accepted offset and latch lever.
     tilt = spacer.SEATED_FACE_TILT
     # The pin hole is match-drilled at the pin's marked axis: the drilled
     # position's .XX band, plus the as-built stack bands kept conservatively.
@@ -167,15 +165,14 @@ def _rotating_stud_error_change_mm(angle_change: float) -> float:
 
 
 def feed_profilecentre_x_offset_band_mm() -> tuple[float, float]:
-    """Absolute profile-centre X minus ACTUAL running-stud X at feed mid-plane.
+    """Absolute profile-centre X minus actual running-stud X at feed mid-plane.
 
-    The feed gear lies inside the sleeve's running bore, so the full accepted
-    journal radial clearance bounds its local centre. Tooth-space TIR refers
-    to that running bore and contributes half TIR. In a machine-Z plane the
-    section of that transverse offset disk stretches by sec(theta). The
-    actual full feed-axis tilt includes spacer, projected-axis and journal
-    cock. Hanger/pivot motion changes the running axis itself and must NOT
-    be added again to this offset.
+    The feed gear sits inside the sleeve's running bore, so full accepted
+    journal radial clearance bounds its local centre and tooth-space TIR
+    contributes half TIR. In a machine-Z plane the transverse offset disk
+    stretches by sec(theta), using full feed-axis tilt (spacer, projected-axis,
+    and journal cock). Hanger/pivot motion moves the running axis itself and
+    is not added here.
     """
     radius = (
         pd_transgear_feed_pinion_spec.BORE_DIAMETRAL_CLEARANCE[1]
@@ -195,11 +192,11 @@ def feed_running_axis_x_displacement_band_mm() -> tuple[float, float]:
 
 
 def recording_paper_sweep_bands_mm() -> dict[str, tuple[float, float]]:
-    """Accepted FULL located recording sweep, including changing loaded stud X.
+    """Accepted full located recording sweep, including changing loaded stud X.
 
-    Width, installed inset and nib X are independently inspected/rejected.
-    The nominal nib is not the running stud datum: its error also includes
-    accepted static support/S position and the whole loaded axis excursion.
+    Width, installed inset, and nib X are independently inspected. Because the
+    nominal nib is offset from the running stud datum, its error includes
+    accepted static support/S position and the full loaded axis excursion.
     """
     width = recording_paper_width_deviation_mm()
     inset = recording_paper_left_inset_deviation_mm()
@@ -222,17 +219,15 @@ def recording_paper_sweep_bands_mm() -> dict[str, tuple[float, float]]:
 
 
 def feed_service_cocking_lateral_deviation_mm() -> float:
-    """Pay WHOLE journal cocking across the actual accepted rack face.
+    """Full journal cocking across the accepted rack face.
 
     Two bore-end constraint disks limit relative axis slope to clearance/L.
-    General edge breaks remove real bearing length; the oil cross-hole does
-    not remove the end contact rings. No one-time assembled lead inspection
-    is substituted for this service motion. Normal Y skew is converted to
-    the equivalent lateral constraint debit as well as direct X skew. Across
-    the actual machine-Z face, the derivative of transverse axis slope is
-    bounded by sec(theta)**2 times the relative angular excursion. The whole
-    source feed-axis tilt is used, not an assumed world-Z journal.
-    Rigid quasi-static kinematics; elastic compliance excluded by scope.
+    General edge breaks reduce bearing length; the oil cross-hole leaves the
+    end contact rings intact. Normal Y skew converts to equivalent lateral
+    constraint debit alongside direct X skew. Across the machine-Z face, the
+    transverse axis-slope derivative is bounded by sec(theta)**2 times the
+    relative angular excursion, using the full source feed-axis tilt.
+    Rigid quasi-static kinematics (elastic compliance out of scope).
     """
     import pd_feed_rack_spec as rack
 
@@ -246,9 +241,8 @@ def feed_service_cocking_lateral_deviation_mm() -> float:
     if length <= 0.0:
         raise ValueError("feed bore has no positive end-to-end contact span")
     slope = pd_transgear_feed_pinion_spec.BORE_DIAMETRAL_CLEARANCE[1] / length
-    # This is the nominal X-intercept sandwich, not an assumption that the
-    # actual rack normal equals PA. Unknown actual normals are handled by
-    # the full-carrier oracle and its all-native-working-point moment bound.
+    # Nominal X-intercept projection at PA; unknown actual rack normals are
+    # handled by the full-carrier oracle and its working-point moment bound.
     normal_projection = 1.0 / math.cos(
         math.radians(pd_transgear_feed_pinion_spec.PRESSURE_ANGLE_DEG)
     )
@@ -275,7 +269,7 @@ def feed_section_constraint_excursion_mm() -> float:
 
 
 def feed_lateral_deviation_terms_mm() -> dict[str, float]:
-    """Whole incoming form PLUS independent mounted lead and service cock."""
+    """Incoming form plus independent mounted lead and service cock."""
     return {
         "rack_both_flank_full_form_constraints": rack_flank_constraint_deviation_mm(),
         "pinion_local_and_cumulative_index": pinion_pitch_index_deviation_mm(),
@@ -286,21 +280,21 @@ def feed_lateral_deviation_terms_mm() -> dict[str, float]:
 
 
 def feed_lateral_deviation_mm() -> float:
-    """MAX relative offset of ANY TWO active constraints; never a vendor zero.
+    """Max relative offset between any two active constraints.
 
-    Each receiving control is a max-relative range, not +/- coordinates.
-    The independent full-journal service-cock term is added. The finite rack
+    Each receiving control is a max-relative range (never +/- coordinates),
+    summed with the independent full-journal service-cock term. The finite rack
     window reserves this lateral offset beyond one pitch at each cut end.
     """
     return math.nextafter(math.fsum(feed_lateral_deviation_terms_mm().values()), math.inf)
 
 
 def feed_rack_cut_end_section_maxima_mm() -> tuple[float, float]:
-    """Whole actual cut-Y/cut-Z envelope of the bare purchased strip.
+    """Actual cut-Y/cut-Z envelope of the bare purchased strip.
 
-    The purchased strip's HEIGHT and face WIDTH maxima are the room the
-    receiving geometry gives it (pd_feed_rack_spec, #2694); no backer or
-    seam adds to them (owner rulings 2026-11-13, #2410).
+    Uses the purchased strip's maximum height and face width
+    (``pd_feed_rack_spec``, #2694), with no backer or seam added (owner rulings
+    2026-11-13, #2410).
     """
     import pd_feed_rack_spec as rack
 

@@ -1,28 +1,23 @@
-r"""SEAT SPIKE: can the Belt/Chain EngageBelt coupling ratio be forced to the
-PITCH diameters (12:24 = 0.500), or is it stuck on the wrapped tip faces
-(28:52 = 0.538)?
+r"""Seat spike: test whether Belt/Chain EngageBelt coupling can be set to pitch
+diameters (12:24 = 0.500) instead of wrapped tip faces (28:52 = 0.538).
 
-Codex #189 round-5 rejected the belt feature claiming ``EngageBelt`` "silently
-ignores PulleyDiameters". The official API example
-(``Create_Belt_Chain_Feature_Example``) shows diameters being CHANGED after
-creation -- ``GetDefinition`` -> ``AccessSelections`` -> set ``PulleyDiameters``
--> ``ModifyDefinition`` -- where the getters are reliable, so the claim is
-testable. This spike proves it either way on a SCRATCH two-sprocket assembly
-(fast; nothing saved):
+Codex #189 round-5 reported that ``EngageBelt`` ignores ``PulleyDiameters``.
+The official API example (``Create_Belt_Chain_Feature_Example``) modifies
+diameters after creation via ``GetDefinition`` -> ``AccessSelections`` -> set
+``PulleyDiameters`` -> ``ModifyDefinition``. This script tests that path on a
+scratch two-sprocket assembly (discarded unsaved):
 
-1. T12 + T24 removables placed free, each pinned to a revolute (spin free).
-2. ``insert_belt_chain`` (EngageBelt, pitch diameters 24/48 mm requested).
-3. Drive T12 +30 deg (temp angle mate), measure T24: ratio AND sense.
-4. Read back ``PulleyDiameters`` post-create; if not the pitch values, set them
-   via ``AccessSelections``/``ModifyDefinition`` and read back again.
-5. Re-drive and re-measure the ratio + sense.
+1. Place T12 and T24 removables on revolutes (spin free).
+2. Call ``insert_belt_chain`` (EngageBelt, requesting pitch diameters 24/48 mm).
+3. Drive T12 +30 deg with a temporary angle mate and measure T24 ratio and sense.
+4. Read back ``PulleyDiameters``; if not at pitch values, write them via
+   ``AccessSelections``/``ModifyDefinition`` and read back again.
+5. Re-drive and re-measure ratio and sense.
 
-A chain couples both sprockets the SAME direction (a gear mate would reverse),
-so the SENSE is asserted too, not just the magnitude.
+Both sprockets must rotate in the same direction for a chain (unlike a gear
+mate), so both magnitude and sense are checked.
 
-The scratch assembly is DISCARDED unsaved.
-
-Run (SolidWorks already open)::
+Run with SolidWorks open::
 
     uv run python cad/scripts/diagnostics/probe_belt_diameter.py
 """
@@ -58,16 +53,16 @@ activate_assembly_contract("pd-paper-drive")
 from _transforms import IDENTITY, rot_z_rows  # noqa: E402
 from _session import discard_open_documents as _discard_open_documents  # noqa: E402
 
-# Scratch layout: T12 at x -60, T24 at x +60 (free tangent span), both spinning
-# about Z. OFF the global Right Plane on purpose: a component whose Right Plane
-# is COPLANAR with the assembly's makes the temp angle driver degenerate (hard
-# error 1 in place, both flips -- seen live at x = 0). Pitch diameters
-# (module 2): 24 / 48 mm; tip 28 / 52.
+# Scratch layout: T12 at x=-60, T24 at x=+60 (free tangent span), both spinning
+# about Z. Placed off the global Right Plane because a component whose Right
+# Plane is coplanar with the assembly's makes the temp angle driver degenerate
+# (hard error 1 on both flips, seen at x=0). Module-2 pitch diameters: 24/48 mm;
+# tip diameters: 28/52 mm.
 T12_POS = -60.0
 T24_POS = 60.0
 PITCH_DIAMS_MM = [24.0, 48.0]
-TIP_RATIO = 28.0 / 52.0  # 0.538 -- what the wrapped tip faces would couple at
-PITCH_RATIO = 0.5  # 12:24 -- what a roller chain enforces
+TIP_RATIO = 28.0 / 52.0  # 0.538 (wrapped tip-face coupling)
+PITCH_RATIO = 0.5  # 12:24 roller-chain ratio
 DRIVE_DEG = 30.0
 
 
@@ -76,7 +71,7 @@ def _rot(adapter: Any, name: str) -> list[float]:
 
 
 def _rel_z_angle_deg(after: list[float], before: list[float]) -> float:
-    """SIGNED rotation about +Z of ``after @ before^T`` (deg)."""
+    """Signed rotation about +Z of ``after @ before^T`` (deg)."""
     bt = [before[0], before[3], before[6],
           before[1], before[4], before[7],
           before[2], before[5], before[8]]
@@ -132,12 +127,12 @@ def _read_and_fix_diameters(adapter: Any, feat_name: str) -> dict:
         feat = adapter._attempt(lambda: model.FeatureByName(feat_name), default=None)
         if feat is None:
             raise Exception(f"belt feature {feat_name!r} not found")
-        # EARLY-bound: ModifyDefinition mismarshals late-bound (returns False).
+        # Early-bound: ModifyDefinition mismarshals late-bound (returns False).
         feat_t = sw_type_info.early_bound(feat, "IFeature")
 
         def access(d: Any) -> Any:
-            """The getters return NOTHING on an un-accessed definition (read []
-            live), so every read goes through AccessSelections first."""
+            """Getters return empty on an un-accessed definition (observed []),
+            so every read goes through AccessSelections first."""
             t = sw_type_info.early_bound(d, "IBeltChainFeatureData")
             ok = adapter._attempt(lambda: t.AccessSelections(model, None), default=False)
             if not ok:
@@ -182,11 +177,10 @@ def build(adapter: Any) -> dict[str, str]:
 
     check("create scratch assembly", adapter.create_assembly())
     try:
-        # Seed T12 at Rz(15): a plane-plane ANGLE mate has NO first-order
+        # Seed T12 at Rz(15): a plane-plane angle mate has no first-order
         # authority at the 0/180 apex (park-driver-singularities class 1), so a
-        # temp driver authored FROM an exactly-parallel rest pose fails in place
-        # with hard error 1, both flips -- seen live twice. 15 deg puts the rest
-        # dihedral safely off the apex (a spur sprocket's spin pose is cosmetic).
+        # temp driver authored from an exactly parallel rest pose fails with
+        # hard error 1 on both flips. 15 deg keeps the rest dihedral off the apex.
         t12 = place_component(adapter, "pd-transgear-removable", [T12_POS, 0.0, 0.0],
                                     [0.0, 0.0, 15.0], rot_z_rows(15.0),
                                     ground=False, configuration="T12",

@@ -12,10 +12,9 @@ at z=HEAD_LENGTH+SHOULDER_LENGTH, and the threaded section (a thread-relief
 groove against the seat face, then the full thread) to the tip at
 z=OVERALL_LENGTH.
 
-PURE DATA, no SolidWorks/COM imports.  The part build and the drawing both read
-these names; the derived fit facts below are asserted at import so a retune of
-the handle, the arm or this screw that breaks the running fit fails before any
-CAD is built.
+Pure data with no SolidWorks/COM imports. Both part build and drawing read
+these names; import-time assertions catch handle/arm/screw fit regressions
+before any CAD runs.
 
 Issue #290: the sheet prints decimal inch (``drawing_unit: in``).  Every
 nominal is the exact millimetre decimal of its printed inch value; the screw's
@@ -132,76 +131,55 @@ SHOULDER_DIA_BAND = (0.0635, -0.0635)  # .1535-.1585
 # 2026-09-30) and the sheet breaks the seat edge .004 max, as MHA-DT-06 does its
 # tapped mouth.
 SEAT_EDGE_BREAK_MAX = 0.1016  # .004
-# Arm face to the head's underside, which bears on the MHA-DT-35 cup floor.
-# User ruling 2026-09-29 (after the machinist reviews): the shoulder is
-# turned to suit the bonded handle -- its measured length from the ferrule's
-# arm face to the cup floor, plus the end play -- so no part in the handle
-# stack carries a band for it.  The model carries the nominal stack plus the
-# nominal end play, printed as a reference under the to-suit callout.
+# Arm face to head underside (bearing on MHA-DT-35 cup floor). Per user ruling
+# 2026-09-29, the shoulder is turned to suit the bonded handle (measured
+# ferrule arm face to cup floor plus end play), so no handle-stack part carries
+# a band for it. Model holds nominal stack plus nominal end play as a reference.
 END_PLAY_RANGE = (0.254, 1.016)  # .010-.040
 END_PLAY_NOMINAL = 0.508  # .020
-# The cup's face sits on the handle's basic length, so the stack from the
-# ferrule's arm face to the cup floor is that length less the pocket.
+# Cup face sits on handle basic length, so arm face to cup floor is handle
+# length minus pocket depth.
 HANDLE_STACK_NOMINAL = round(HANDLE_LENGTH - CUP_POCKET_DEPTH, 6)
 SHOULDER_LENGTH = round(HANDLE_STACK_NOMINAL + END_PLAY_NOMINAL, 6)
 
-# #4-40 (user ruling 2026-09-30, after #6-32): the thread that leaves the
-# shoulder a seat on the arm.  In the 5/16-in arm it clears the policy's 1.5D
-# engagement at the worst case, so the #8-32's U33b exception (1.26D) stays
-# retired.
+# #4-40 (user ruling 2026-09-30): leaves a shoulder seat on the arm and clears
+# 1.5D engagement in the 5/16-in arm at worst case (U33b exception retired).
 THREAD_SIZE = "#4-40"
-# The threaded section is modelled as a plain cylinder at the basic #4 major
-# diameter, the fleet convention for a stock screw in a tap-drill-modelled hole.
+# Threaded section modeled as a cylinder at basic #4 major diameter.
 THREAD_MODEL_DIA = THREAD_MAJOR_MM[THREAD_SIZE]
-# .38 at the title block's .XX +/-.01 (#2314; the limits of the former .39
-# +.00/-.02): the shortest thread section less the relief and 1.5 pitches
-# of die run-in still carries full thread across the arm's 5/16-in stock
-# thickness, so the ARM governs the worst-case engagement, not the screw (the
-# shorter thread of U33b left the MHA-DT-32 machinist review short).  The tip
-# is cut proud of the arm's inboard face and filed flush at assembly (below).
+# .38 at .XX +/-.01 (#2314): shortest thread minus relief and 1.5 pitches of
+# die run-in still gives full thread across the 5/16-in arm, so arm thickness
+# governs worst-case engagement. Cut proud and filed flush at assembly.
 THREAD_LENGTH = 9.652  # .38
-# 45-degree thread-start chamfer on the tip, inside the thread depth.  Like the
-# relief lead, the model holds the 45 degrees by equation and the print gives
-# the axial leg with an "X 45 DEG" callout.  It prints as the single limit
-# .015 MAX (swTolMAX: the modelled leg IS the limit, inside 17/24 H = .0153):
-# it starts the die and stays inside the thread depth, and a die starts on any
-# lead, so nothing needs a minimum (#290 review of b28d38a16 called the
-# +.002/-.004 band over-specification).
+# 45-deg tip chamfer inside thread depth (45 deg held by equation; axial leg
+# prints .015 MAX via swTolMAX, inside 17/24 H = .0153; #290 review of
+# b28d38a16 dropped the minimum band).
 TIP_CHAMFER = 0.381  # .015
 TIP_CHAMFER_BAND = (0.0, -TIP_CHAMFER)  # sharp up to .015
 TIP_CHAMFER_TOL_TYPE = 6  # swTolType_e.swTolMAX
-# The title block states the UN thread class, so the callout names no class.
+# Title block states UN thread class, so callout omits class.
 THREAD_CALLOUT = f"{THREAD_SIZE} UNC"
 THREADS_PER_IN = 40
 THREAD_PITCH = MM_PER_IN / THREADS_PER_IN
-# #4-40 external minor diameter.  ASSUMPTION, not sourced from ASME B1.1 in
-# this repo: the UN basic profile with its P/8 root flat puts the root at
-# major - 1.5 H = major - 1.299038 P = 2.020 (the same construction gives
-# #10-24's 3.451, the root the McMaster 91829A560 vendor model cuts).  The
-# UNR-2A reference maximum, 2A major max 0.1114 in (0.112 basic less the
-# 0.0006 allowance) less 1.226869 P (17/24 H each side), is 0.0807 in =
-# 2.051.  The relief floor sits at or below the smaller of the two so the
-# die's incomplete threads clear it.
+# #4-40 external minor diameter (assumption, not sourced from ASME B1.1 in repo):
+# basic UN profile with P/8 root flat gives major - 1.299038 P = 2.020 mm;
+# UNR-2A ref max (0.1114 in - 1.226869 P) gives 0.0807 in = 2.051 mm. Relief
+# floor stays at or below the smaller value so die lead clears.
 THREAD_MAJOR_2A_MAX_IN = 0.1114
 THREAD_MINOR_BASIC_ROOT = THREAD_MODEL_DIA - 1.5 * math.sqrt(3.0) / 2.0 * THREAD_PITCH
 THREAD_MINOR_UNR_2A_MAX = (
     THREAD_MAJOR_2A_MAX_IN - 1.226869 / THREADS_PER_IN
 ) * MM_PER_IN
-# The deepest die-cut root the relief must clear (local review of 21bb244c5).
-# ASSUMPTION, not sourced from ASME B1.1 in this repo: the #4-40 UNC-2A pitch
-# diameter minimum is 0.0925 in (Machinery's Handbook), and a root cut a full
-# basic half-depth (0.649519 P) below it is 0.0763 in = 1.937.
+# Deepest die-cut root estimate (local review of 21bb244c5; assumption from
+# Machinery's Handbook #4-40 UNC-2A min pitch dia 0.0925 in minus 0.649519 P):
+# 0.0763 in = 1.937 mm.
 THREAD_PD_2A_MIN_IN = 0.0925
 THREAD_MINOR_2A_MIN_EST = (
     THREAD_PD_2A_MIN_IN - 0.649519 / THREADS_PER_IN
 ) * MM_PER_IN
-# The arm's tapped mouth is printed on MHA-DT-06 as an inspectable maximum
-# (local review of aed772158: an assumed tap major was load-bearing and
-# printed nowhere), and the screw floats off the hole's axis by the 2A/2B
-# pitch-diameter fit.  #4-40 UNC class 2B pitch diameter 0.0958-0.0991 in
-# (ITP class-2B table, Machinery's Handbook; not sourced in this repo): with
-# the 2A minimum 0.0925 in the screw can sit 0.084 mm off axis.  MHA-DT-06
-# prints the mouth .122 MAX.
+# MHA-DT-06 prints tapped mouth .122 MAX (local review of aed772158). Under
+# #4-40 2B pitch dia 0.0958-0.0991 in vs 2A min 0.0925 in (Machinery's
+# Handbook), screw axis float reaches 0.084 mm.
 TAPPED_MOUTH_DIA_MAX = 3.0988  # .122
 THREAD_PD_2B_MAX_IN = 0.0991
 THREAD_FIT_OFFSET_MAX = round(
@@ -550,14 +528,12 @@ for _ok, _what in (
     if not _ok:
         raise AssertionError(f"MHA-DT-32: {_what}")
 
-# Axial locations read from the TIP, the one faced end (MHA-DT-32 re-reviews,
-# 2026-09-29): the seat face is the thread length, whose .XX band the
-# engagement check reads.  The under-head face is the fitted shoulder length from
-# the seat, a reference (the shoulder is turned to suit the bonded handle), and
-# the head face the reference overall, for stock cut-off.  The head length, the
-# slot depth, the relief width, the relief lead's and the tip chamfer's legs are
-# local sizes of their features.  A head-face origin cannot work: the seat is
-# fitted, so the thread length would ride on the handle stack.
+# Axial locations reference the faced tip (MHA-DT-32 re-reviews, 2026-09-29):
+# seat face sits at ThreadLength (.XX), under-head face at reference
+# ShoulderLength (fitted to bonded handle), and head face at reference
+# OverallLength. HeadLength, SlotDepth, ReliefWidth, ReliefLead, and TipChamfer
+# are local feature sizes. (A head-face origin would couple ThreadLength to the
+# fitted handle stack.)
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "ScrewProfile": {
         "HeadDia",
@@ -574,14 +550,11 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "DriverSlot": {"SlotDepth"},
     "StationReference": {"OverallLength"},
 }
-# Decimal places ARE the tolerance (drawing-guidelines.md rule 3 (decimal
-# places carry the tolerance)): the head diameter and length (the cup-floor
-# bearing and recess), the relief diameter, the relief lead and the tip
-# chamfer's single limit at three; the shoulder's limits .1535-.1585 at four
-# (owner ruling 2026-11-24, fit audit question 14); every other
-# size at two, the relief width for the 1.5D engagement rule and the thread
-# length at the title block's .XX band; the fitted shoulder length and the
-# overall are references.
+# Decimal places select the general tolerance (rule 3):
+# - 4 places: ShoulderDia (.1535-.1585 limits, owner ruling 2026-11-24 Q14).
+# - 3 places: HeadDia, HeadLength, ReliefDia, ReliefLead, TipChamfer (MAX).
+# - 2 places: ReliefWidth, ThreadLength, SlotWidth, SlotDepth, and references
+#   (ShoulderLength, OverallLength).
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "ScrewProfile": {
         "HeadDia": 3,

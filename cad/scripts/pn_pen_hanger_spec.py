@@ -1,25 +1,24 @@
-r"""Pure-data contract for the pen hanger: geometry, fit and drawing.
+r"""Dimensional contract for the pen hanger: geometry, fit, and drawing.
 
-PURE DATA, no SolidWorks/COM imports.  ``build_pn_pen_hanger`` models this
-geometry and applies the bands and places below to its model dimensions;
-``draw_pn_pen_hanger`` keeps exactly ``DRAWING_DIMENSIONS`` across its two
-per-view keep maps; ``build_pn_pen_assembly`` places the part at
-``HANGER_POS`` and checks the rod's travel against ``GUIDE_SPAN_Y``.
+Pure data with no SolidWorks/COM imports. ``build_pn_pen_hanger`` models this
+geometry and applies the bands and decimal places below; ``draw_pn_pen_hanger``
+keeps ``DRAWING_DIMENSIONS`` across its two per-view keep maps;
+``build_pn_pen_assembly`` places the part at ``HANGER_POS`` and checks rod
+travel against ``GUIDE_SPAN_Y``.
 
-Frame: origin at the strap's top-right BACK corner -- on the wheel bar's front
-face, level with the bar top, on the rod line's x.  The part is authored
-MACHINE-handed and placed IDENTITY, so local axes are machine axes: the strap
-occupies y -170..0, z -3..0; the rod axis is local (0, ., ``ROD_AXIS_Z``).
-The rod line itself (``_recording_geometry.PEN_ROD_X`` / ``PEN_Z_MID``) is never
-restated here.
+Frame: origin is at the strap's top-right back corner, on the wheel bar's front
+face, level with the bar top, at the rod line's x. Authored machine-handed and
+placed with identity orientation so local axes match machine axes: the strap
+occupies y -170..0, z -3..0, and the rod axis is local (0, ., ``ROD_AXIS_Z``).
+The rod line itself (``_recording_geometry.PEN_ROD_X`` / ``PEN_Z_MID``) is
+imported directly from ``_recording_geometry``.
 
 Issue #290: the sheet prints decimal inch (``drawing_unit: in``). Lengths stay
-physical millimetres, each the exact decimal of the inch value it prints.
-Exempt from the grid: the strap and plate bar-stock thickness (as supplied,
-REF), the #8 hole (Hole Wizard), and the hole's station, which is the wheel
-bar's screw axis (``mg_wheel_bar_geom``) relative to the rod line: it keeps
-its value and prints rounded at the title block's .XX (.27, .20), the model
-inside that band.
+in physical millimetres, each the exact decimal of its printed inch value.
+Exceptions: bar-stock thickness (as supplied, REF), the #8 Hole Wizard hole,
+and the hole station derived from the wheel-bar screw axis
+(``mg_wheel_bar_geom``) relative to the rod line, which prints rounded at the
+title block's .XX (.27, .20) with the model value inside that band.
 """
 
 from __future__ import annotations
@@ -45,25 +44,19 @@ PEN_ROD_NUMBER = _config.parts("pn-pen-rod")["number"]
 # The registry row's drawing_unit (in) is this sheet's unit.
 UNIT = drawing_unit("parts/pn-pen-hanger", _config.parts("pn-pen-hanger"))
 
-# --- Placement: the strap top is flush with the bar top, its back face seats
-# on the bar front face, its top-right corner sits on the rod line's x so the
-# slots centre on local x 0. ---
+# Placement: strap top flush with bar top, back face seated on bar front face,
+# top-right corner on the rod line's x so the slots centre on local x = 0.
 HANGER_POS = (PEN_ROD_X, round(WHEEL_BAR_Y + BAR_TOP_ABOVE_ROW, 6), BAR_FRONT_Z)
 ROD_AXIS_Z = round(PEN_Z_MID - BAR_FRONT_Z, 6)  # local z of the rod line
 
-# --- Strap (photo: tapers 16 -> 10 mm, black, flat on the bar).  Its foot is
-# as wide as the guide plates below (not the photo's narrower foot), so the
-# lower plate sits flush with both foot corners (note 1) and needs no lateral
-# dimension.
-# The strap and both guide plates come from one bar of 1/8 x 3/4 1018
-# cold-finish flat, the stock bought for this part (OnlineMetals 4804, the
-# 2026-11-03 machine stock order; #2436): the strap's .63 top and the plates'
-# .48 width lie across the bar's .75.  The sheet prints the bar's thickness as
-# a reference over its stock name, so the stacks below carry the bar's
-# commercial band instead of a title-block one (Online Metals, Cold Roll Steel
-# Tolerances, https://www.onlinemetals.com/en/cold-roll-steel-tolerances, read
-# 2026-11-13: 1018 cold-finish rectangle bar up to .75 wide, +/-.003, the
-# width's band governing the thickness too).
+# Strap (photo: tapers 16 -> 10 mm, black, flat on the bar). Foot width matches
+# the guide plates (.48) so the lower plate sits flush with both foot corners
+# (note 1) with no lateral dimension needed. Strap and both guide plates cut
+# from one bar of 1/8 x 3/4 1018 cold-finish flat (OnlineMetals 4804,
+# 2026-11-03 stock order; #2436): the .63 top and .48 plate width lie across
+# the .75 bar. Thickness prints as stock REF, so stacks below use the supplier
+# commercial band (+/-.003 for 1018 CF rectangle bar up to .75 wide; Online
+# Metals cold-roll tolerances, read 2026-11-13).
 FLAT_BAR_T = 3.175  # .125, 1/8
 FLAT_BAR_WIDTH = 19.05  # .75, 3/4
 FLAT_BAR_T_RANGE = (round((0.125 - 0.003) * 25.4, 6), round((0.125 + 0.003) * 25.4, 6))
@@ -78,14 +71,12 @@ if not (STRAP_T_STOCK_BAND[1] < 0.0 < STRAP_T_STOCK_BAND[0]):
     raise AssertionError("the strap stock band no longer brackets its bar")
 STRAP_TOP_X = (-16.002, 0.0)  # .63 wide at the bar (low)
 STRAP_BOT_X = (-6.096, 6.096)  # .48 wide at the foot, centred on the rod (low)
-# 6.38 below the bar top: the strap stays flat on the bar plane, which the
-# platen and paper also cross (platen z -142.75..-138.9 mm), so its foot stops
-# above the platen top instead of running past the paper top (photo ~184 mm
-# below the screw; this is 157, inside the photo's +-15 % parallax).  The
-# foot (the lower plate's bottom) stands where the pen carriage's top, at the
-# top of the +-25 mm pen travel (#748 owner ruling 2026-11-20), stays
-# GUIDE_ENGAGE_MARGIN under it: 6.39 would leave 2.998 mm, 6.38 leaves 3.252
-# (pn_pen_carriage_geom.CARRIAGE_TOP_Y; the hanger test asserts it).
+# 6.38 below bar top: the strap stays on the bar plane (which the platen and
+# paper cross at z -142.75..-138.9 mm), so its foot stops above the platen top
+# (157 mm below screw vs ~184 mm in photo, within +-15% parallax). At the top
+# of +-25 mm pen travel (#748 owner ruling 2026-11-20), the carriage top keeps
+# GUIDE_ENGAGE_MARGIN below the lower plate (6.39 would leave 2.998 mm; 6.38
+# leaves 3.252 mm; checked against pn_pen_carriage_geom.CARRIAGE_TOP_Y).
 STRAP_RISE = 162.052  # 6.38
 STRAP_BOT_Y = -STRAP_RISE
 STRAP_OUTLINE = (
@@ -102,34 +93,30 @@ if PLATEN_TOP_CLEARANCE < PLATEN_TOP_CLEARANCE_MIN:
         f"(< {PLATEN_TOP_CLEARANCE_MIN})"
     )
 
-# --- Two open U guide plates, bonded across the strap front with LOCTITE 638
-# (owner ruling 2026-11-14, #2435: no torch, no solder, no braze): plain
-# blanks of the strap's 1/8 flat (printed as a reference), each plate's
-# faced end clamped square on the strap's cold-finished face, so the bond
-# line is metal to metal, far inside 638's 0.25 mm gap (TDS May 2024).  The
-# slots are cut after the bond has cured 24 h (about 90% of full strength on
-# steel, TDS cure-vs-substrate), and the part is blackened last: 638 is
-# rated to 180 C and keeps about 60% of its strength at the hot bath's 141 C
-# (TDS hot strength), so the slot walls take the finish too.
-# Each plate is a web: its thinnest supplied bar keeps rule 17's .080 target.
+# Two open U guide plates bonded across the strap front with LOCTITE 638 (owner
+# ruling 2026-11-14, #2435: no torch, solder, or braze). Plain 1/8 flat blanks
+# (printed REF), faced end clamped square on the cold-finished strap face for a
+# metal-to-metal bond well inside 638's 0.25 mm gap (TDS May 2024). Slots are
+# cut after 24 h cure (~90% strength on steel) and blackened last (638 is rated
+# to 180 C and retains ~60% strength at the 141 C hot bath). Thinnest supplied
+# bar clears rule 17's .080 web target.
 GUIDE_PLATE_T = FLAT_BAR_T
 GUIDE_PLATE_T_STOCK_RANGE = FLAT_BAR_T_RANGE
 if not GUIDE_PLATE_T_STOCK_RANGE[0] < GUIDE_PLATE_T < GUIDE_PLATE_T_STOCK_RANGE[1]:
     raise AssertionError("the guide plate stock band no longer brackets its bar")
 if GUIDE_PLATE_T_STOCK_RANGE[0] < WALL_TARGET_MM:
     raise AssertionError("the thinnest supplied guide plate is under the rule 17 target")
-# The upper plate's top face below the strap top (printed): the plates'
-# pitch follows from it, the rise and the plate stock (photo ~42 mm).  It
-# moves up with the foot (6.69 -> 6.38, 5.00 -> 4.69 for #748's +-25 mm
-# travel), so the pitch, and with it the slots' lean (GUIDE_TILT_MAX, which a
-# shorter pitch would take past its 0.25 deg), stays the same.
+# Upper plate top face below strap top (printed). Pitch follows from this,
+# strap rise, and plate thickness (photo ~42 mm). Moved up with the foot for
+# #748's +-25 mm travel (6.69 -> 6.38, 5.00 -> 4.69) to keep GUIDE_TILT_MAX
+# within its 0.25 deg limit.
 UPPER_PLATE_DROP = 119.126  # 4.69
 GUIDE_PLATE_YS = (STRAP_BOT_Y, -(UPPER_PLATE_DROP + GUIDE_PLATE_T))  # bottom faces
 GUIDE_PITCH = GUIDE_PLATE_YS[1] - GUIDE_PLATE_YS[0]  # lower to upper bottom face
-# Each plate's top face below the strap top edge: the extrude's start offset.
+# Each plate's top face below the strap top edge: extrude start offset.
 GUIDE_PLATE_DROPS = tuple(round(-(y + GUIDE_PLATE_T), 6) for y in GUIDE_PLATE_YS)
-# Wide enough that both slot walls keep rule 17's target at the printed worst
-# case (guarded with the drawing's places below); as wide as the strap's foot.
+# Wide enough for both slot walls to clear rule 17's target at printed worst
+# case; matches the strap foot width.
 GUIDE_PLATE_WIDTH = 12.192  # .48
 if not math.isclose(STRAP_BOT_X[1] - STRAP_BOT_X[0], GUIDE_PLATE_WIDTH):
     raise AssertionError(
@@ -141,53 +128,39 @@ GUIDE_SPAN_Y = (
     round(HANGER_POS[1] + GUIDE_PLATE_YS[0], 6),
     round(HANGER_POS[1] + GUIDE_PLATE_YS[1] + GUIDE_PLATE_T, 6),
 )  # machine y: lower-plate bottom .. upper-plate top
-# The rod's square section must pass both plates by this much at both travel
-# extremes (pn_pen_carriage_geom; asserted by the hanger test and the pen
-# assembly).
+# Rod square section must pass both plates by at least this margin at both
+# travel extremes (pn_pen_carriage_geom; asserted in hanger test and assembly).
 GUIDE_ENGAGE_MARGIN = 3.0
 
-# --- Slot: the rod's only lateral guide.  Width on the rod, bottom just behind
-# the rod's back face, the plate's front arms past the rod's front face. ---
-# Made to the rod (drawing-guidelines.md rule 4, form 2; fit audit
-# 2026-11-23, MHA-PN-02.guide_slots): the width prints as REF (.201) and the
-# fit is the requirement, on this sheet because the slots are cut last,
-# after the bond: the pen rod MHA-PN-04 slides through both under its own
-# weight (note 2), and with a SLOT_FIT_FEELER leaf beside it enters neither
-# (the callout's clearance, read with the owned feelers).  No pin gauges.
-SLOT_WIDTH = 5.1054  # (.201) REF, the traveler's two passes
-# .007, the clearance's upper limit.  It stays a limit: past .0074 the rod's
-# lean (GUIDE_TILT_MAX below) fails its 0.25 deg guard; the reason is in
-# cad/config/necessity/pn-pen-hanger.yaml, not on the sheet.
+# Slot: sole lateral guide for the rod. Made to the rod (drawing-guidelines.md
+# rule 4 form 2; fit audit 2026-11-23, MHA-PN-02.guide_slots): width prints
+# (.201) REF and the fit governs after bonding. Pen rod MHA-PN-04 slides
+# through both under its own weight (note 2) and refuses entry with a
+# SLOT_FIT_FEELER leaf beside it (checked with owned feelers, no pin gauges).
+SLOT_WIDTH = 5.1054  # (.201) REF, traveler's two passes
+# .007 clearance upper limit: past .0074, GUIDE_TILT_MAX exceeds its 0.25 deg
+# guard (rationale in cad/config/necessity/pn-pen-hanger.yaml).
 SLOT_FIT_FEELER = 0.1778
-# The plate's reach (strap front to plate front) and its slot depth, both
-# printed from the plate's free end.  The slots are required in line after
-# the bond cures (note 2); the shop reaches that by cutting both in one
-# setup: with the strap's back face on the mill table the cutter stands
-# square to the strap and one feed along it slots both plates, so the two
-# slots are in line however the bond left the plates, and their fit on the
-# rod rides the mill's travel, not the joint.  The cutter's side push across a
-# standing plate is the largest load the bond ever sees (it pries the butt
-# open), so each plate is packed solid on both faces up to just below its
-# slot and the slots are taken in light passes (the part's `process` record;
-# note 2 prints the cure): the plate bears on the packing, not the bond.
-# Deep enough that the printed reach and slot depth and the strap's stock
-# band, with the corner radius at its printed MAX below, still keep the
-# rod's back corners off the slot-corner fillets (guarded below).
+# Plate reach (strap front to plate front) and slot depth, both printed from
+# the plate's free end. Both slots are cut in one setup after cure (note 2)
+# with the strap back flat on the mill table so slot alignment follows mill
+# travel. Because cutter side force pries the butt joint, each plate is backed
+# solid up to just below the slot and cut in light passes (see process record).
+# Depth keeps the rod's back corners off the R.08 MAX slot-corner fillets at
+# printed worst case including strap stock tolerance (guarded below).
 PLATE_REACH = 24.638  # .97
 SLOT_DEPTH = 10.668  # .42
 PLATE_FRONT_Z = round(STRAP_Z[0] - PLATE_REACH, 6)
 SLOT_BOTTOM_Z = round(PLATE_FRONT_Z + SLOT_DEPTH, 6)
-# The slot bottom from the strap back face (the bar seat): the sketch's anchor.
+# Slot bottom distance from strap back face (bar seat): sketch anchor.
 SLOT_BOTTOM = -SLOT_BOTTOM_Z
-# Nominal, largest rod's back face to slot bottom.
+# Nominal gap from largest rod's back face to slot bottom.
 SLOT_BOTTOM_GAP = round(SLOT_BOTTOM_Z - (ROD_AXIS_Z + ROD_SECTION / 2.0), 6)
-# The plate front edge ahead of the rod axis.
+# Plate front edge ahead of rod axis.
 GUIDE_NOSE = round(ROD_AXIS_Z - PLATE_FRONT_Z, 6)
-# drawing-guidelines.md rule 16: the slot's two milled internal corners carry
-# a radius inside what the rod's corner clearance allows (guarded below),
-# printed as the single limit "R.08 MAX" so the shop picks the cutter.
-# swTolMAX prints the nominal then MAX, so the modelled radius IS the limit;
-# the band runs from sharp up to it.
+# drawing-guidelines.md rule 16: milled internal corners print "R.08 MAX" so
+# the shop picks the cutter. swTolMAX prints nominal then MAX, so the modelled
+# radius is the upper limit and the band runs down to sharp.
 SLOT_CORNER_R = 2.032  # .08
 SLOT_CORNER_R_BAND = (0.0, -SLOT_CORNER_R)  # (upper, lower)
 SLOT_CORNER_R_TOL_TYPE = 6  # swTolType_e.swTolMAX: prints "2X R.08 MAX"
@@ -195,13 +168,10 @@ ARM_WIDTH = (GUIDE_PLATE_WIDTH - SLOT_WIDTH) / 2.0  # .14
 
 _ROD_MAX = ROD_SECTION + ROD_SECTION_BAND[0]
 _ROD_MIN = ROD_SECTION + ROD_SECTION_BAND[1]
-# (tightest, loosest) side-to-side the acceptance passes, on any rod: the rod
-# slides through, the rod and the feeler do not.
+# (tightest, loosest) side-to-side clearance accepted on any rod.
 SLOT_CLEARANCE = (0.0, SLOT_FIT_FEELER)
-# The widths every rod of the stock band accepts (an analysis band, not a
-# printed limit): the traveler cuts SLOT_WIDTH inside it, so the slots fit
-# whichever rod is made.  The widest slot the acceptance passes is the
-# largest rod's plus the feeler (the walls below).
+# Analysis band of slot widths that fit every stock rod (unprinted). The
+# widest accepted slot is _ROD_MAX + SLOT_FIT_FEELER (used for wall checks).
 SLOT_WIDTH_LIMITS = (_ROD_MAX, _ROD_MIN + SLOT_FIT_FEELER)
 SLOT_WIDTH_ACCEPTED_MAX = _ROD_MAX + SLOT_FIT_FEELER
 if not SLOT_WIDTH_LIMITS[0] < SLOT_WIDTH < SLOT_WIDTH_LIMITS[1]:
@@ -238,13 +208,11 @@ GUIDE_ARM_COVER_MIN = GUIDE_NOSE - _ROD_MAX / 2.0 - _XX_BAND + STRAP_T_STOCK_BAN
 if GUIDE_ARM_COVER_MIN <= 0.0:
     raise AssertionError("guide plate arms can stop short of the rod's front face")
 
-# --- M6.10: the selected hanger screw passes through a #8 close-clearance
-# Hole Wizard hole near the strap top, on the bar's screw axis, into the
-# MHA-PN-VN-54 hex nut on the strap front, the MHA-PN-VN-55 jam nut jammed against
-# it (rule 23: the jam nut locks the joint the pen rod's reversing friction
-# loads; rule 18: the nuts, not the .125 strap, carry the thread).  The
-# Hole Wizard's ANSI-inch #8 close row is the #15 drill (.180) of
-# cad/config/tolerances/fastener_clearance.yaml. ---
+# M6.10: hanger screw passes through a #8 close-clearance Hole Wizard hole
+# (#15 drill, .180, cad/config/tolerances/fastener_clearance.yaml) on the bar's
+# screw axis into hex nut MHA-PN-VN-54 and jam nut MHA-PN-VN-55 on the strap
+# front (rule 23: jam nut locks against reversing rod friction; rule 18: nuts
+# carry the thread on the .125 strap).
 SCREW_HOLE_SPEC = HoleSpec("clearance", "#8", fit="close")
 SCREW_HOLE_DIA = blind_cut_dia_mm(SCREW_HOLE_SPEC)
 if SCREW_HOLE_DIA <= HANGER_SCREW_DIA:
@@ -275,15 +243,13 @@ SCREW_HOLE_EDGE_DISTANCE = min(
 if NUT_ACROSS_FLATS / 2.0 >= SCREW_HOLE_EDGE_DISTANCE:
     raise AssertionError("hanger nut flats overhang the strap edge")
 
-# --- Marked-dimension contract: feature -> the parametric dimension NAMES the
-# print shows.  Front view (looking at the plates): the strap outline, the
-# screw-hole station, the upper plate's drop and the (alike) lower plate's
-# thickness.
-# Section A-A just above the upper plate, looking down onto it: its U
-# outline (the slot depth and the reach both from the plate's free end), the
-# plate's overhang past the strap's edge (its bond station across the
-# strap), the slot-corner radius and the strap stock thickness (the lower
-# plate is identical and flush with the strap bottom end -- notes). ---
+# Marked-dimension contract: feature -> parametric dimension names shown on the
+# print. Front view shows the strap outline, screw-hole station, upper plate
+# drop, and lower plate thickness. Section A-A (just above the upper plate,
+# looking down) shows the U outline (slot depth and reach from the plate's free
+# end), plate overhang across the strap, slot-corner radius, and strap stock
+# thickness (the lower plate is identical and flush with the strap bottom end;
+# see notes).
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "StrapProfile": {"StrapTopRun", "StrapTaperDx", "StrapRise", "StrapBotWidth"},
     "Strap": {"StrapThick"},
@@ -349,10 +315,9 @@ def _printed_limits(
     return model + lower, model + upper
 
 
-# drawing-guidelines.md rule 17: both slot walls keep the .080 target at the
-# worst case of the PRINTED bands.  Section A-A prints the plate width, the
-# near (+x) arm and the slot's REF; the far arm is what that chain leaves,
-# with the slot at the widest its acceptance passes.
+# drawing-guidelines.md rule 17: both slot walls clear the .080 target at
+# printed worst case. Section A-A prints plate width, near (+x) arm, and slot
+# REF; far arm is the remainder at the widest accepted slot.
 _plate = _printed_limits(GUIDE_PLATE_WIDTH, "PlateWidth")
 _arm = _printed_limits(ARM_WIDTH, "ArmWidth")
 NEAR_ARM_MIN = _arm[0]
@@ -362,9 +327,9 @@ if min(NEAR_ARM_MIN, FAR_ARM_MIN) < WALL_TARGET_MM:
         f"guide slot walls {NEAR_ARM_MIN:.3f}/{FAR_ARM_MIN:.3f} at the printed "
         f"worst case (< {WALL_TARGET_MM})"
     )
-# Rule 17: the screw hole's wall to the strap's nearest edge keeps the target
-# with the hole at its DRILLED HOLES upper limit and its printed station at
-# the far end of its .XX band (about the printed value, not the model's).
+# Rule 17: screw-hole wall to nearest strap edge clears the target with the
+# hole at its DRILLED HOLES upper limit and its printed station at the far end
+# of its .XX band (about the printed value).
 _station_offset = max(
     abs(deviation)
     for name, model in zip(("ScrewX", "ScrewY"), SCREW_HOLE_XY, strict=True)
@@ -400,34 +365,27 @@ DIMENSION_CALLOUTS: dict[str, str] = {
         f"2X CLEARANCE {_FEELER_TEXT} MAX\n"
         f"ON {PEN_ROD_NUMBER}, SEE NOTE {SLOTS_NOTE}"
     ),
-    # "2X" counts the two corners of one slot, not the two plates.
+    # "2X" counts the two corners of one slot.
     "SlotCornerR": "EACH SLOT",
-    # The strap's and the plates' thickness is the bar's as supplied, not a
-    # machined size: printed as a reference (parenthesised) with the stock
-    # named under it.
+    # As-supplied bar thickness: printed parenthesised as REF with stock named.
     "StrapThick": "1/8 CF FLAT",
     "PlateThick": f"1/8 CF FLAT\nSEE NOTE {BOND_NOTE}",
 }
-# Model dimensions the sheet parenthesises as reference: the stock governs
-# the two thicknesses, the rod the slot (made to it).
+# Model dimensions parenthesised as reference (stock governs thicknesses, rod
+# governs slot width).
 REFERENCE_DIMENSIONS: frozenset[str] = frozenset(
     {"StrapThick", "PlateThick", "SlotWidth"}
 )
-# (feature, dimension) -> native prefix.  A custom radius prefix replaces
-# SolidWorks' own "R", so it carries it: the section's two slot corners.
+# (feature, dimension) -> native prefix. Custom radius prefix replaces
+# SolidWorks' own "R", so it includes "R".
 DIMENSION_PREFIXES: dict[tuple[str, str], str] = {
     ("UpperSlotCorner", "SlotCornerR"): "2X R",
 }
 
-# Note 1 makes the lower plate the upper one's twin (section A-A draws only
-# the upper) and carries the bond's prep and its bench acceptance (rule 23:
-# one note may carry the degrease, apply and cure rules; the joint is made
-# on this part, no assembly step makes it).  Note 2 is the slots'
-# requirement after the cure, with the rod's free fall as its acceptance
-# (rule 7: the plates' support while slotting is method, so it lives in the
-# part's `process` record, above; the shop reaches two slots in line across
-# a bonded joint by cutting both after the cure, drawing-guidelines.md "What
-# the shop holds", #2435).
+# Note 1 ties the lower plate to the upper (section A-A draws the upper only)
+# and gives bond prep and bench acceptance (rule 23: degrease, apply, cure).
+# Note 2 gives post-cure slot alignment and rod free-fall acceptance (rule 7:
+# backing during slotting is shop method in the process record; #2435).
 DRAWING_NOTES = "\n".join(
     (
         f"{BOND_NOTE}. TWO GUIDE PLATES ALIKE, BONDED (LOCTITE 638) TO STRAP FRONT, BOTH FACES",
@@ -436,13 +394,11 @@ DRAWING_NOTES = "\n".join(
         "   FREELY THROUGH BOTH UNDER ITS OWN WEIGHT.",
     )
 )
-# The upper plate's bond station across the strap (rule 10: a location is a
-# dimension, not the centreline alone): its +x edge past the tapered strap's
-# edge at the plate's top face, a model dimension (build_pn_pen_hanger's
-# construction line in the upper guide profile) that section A-A prints at
-# .XX.  The lower plate is fixed by the strap's foot corners (note 1); both
-# slots are then cut through the plates together (note 2), so the plates'
-# relative offset reaches only the lower plate's arms, not the slots' line.
+# Upper plate's bond station across the strap (rule 10): +x edge overhang past
+# the tapered strap edge at the plate's top face (model dimension in
+# build_pn_pen_hanger, printed .XX in section A-A). The lower plate registers
+# on the strap foot corners (note 1) and both slots are cut together (note 2),
+# so relative plate offset affects only the lower plate's arms.
 UPPER_PLATE_OVERHANG = GUIDE_PLATE_WIDTH / 2.0 - (
     STRAP_TOP_X[1]
     + (STRAP_BOT_X[1] - STRAP_TOP_X[1])

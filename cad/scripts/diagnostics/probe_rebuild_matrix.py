@@ -1,22 +1,22 @@
 """Controlled matrix: which {rebuild verb} x {save options} persists NeedsRebuild2=0.
 
-Every trial starts from the SAME pristine-dirty source .SLDASM (a freshly cold-built
-assembly that reopens NeedsRebuild2=1) and NEVER writes it:
+Every trial starts from the same dirty source .SLDASM (a freshly cold-built
+assembly that reopens with NeedsRebuild2=1) and never overwrites it:
 
-  - "saveas" trials open the source, apply a rebuild verb, SaveAs3 to a unique temp
-    target with the trial's options, close everything, reopen the TARGET and read
-    NeedsRebuild2.
+  - "saveas" trials open the source, apply a rebuild verb, SaveAs3 to a unique
+    temp target with the trial's options, close everything, reopen the target,
+    and read NeedsRebuild2.
   - "save3" trials byte-copy the source to a unique temp name in the same folder,
-    open the COPY, apply the verb, Save3(Silent) in place, reopen the copy.
+    open the copy, apply the verb, Save3(Silent) in place, and reopen the copy.
 
-Each trial asserts the source/copy opened with NeedsRebuild2==1 — a trial whose
-source opened clean is marked INVALID (this is the confound that poisoned the
-earlier probes: some of them saved the source in place, cleaning it for later
-trials). The source md5 is checked at start and end.
+Each trial checks that the source/copy opened with NeedsRebuild2==1 and marks a
+trial invalid if the source opened clean (preventing the confound where an
+earlier in-place save cleaned the source for later trials). The source md5 is
+checked at start and end.
 
-Trial ordering doubles as the session-stickiness test: EditRebuild3 runs BEFORE any
-ForceRebuild3 in the session, and again AFTER — if "Force poisons the session", the
-second Edit trial would go dirty.
+Trial ordering also tests session stickiness: EditRebuild3 runs before any
+ForceRebuild3 in the session and again after, checking whether ForceRebuild3
+leaves later EditRebuild3 trials dirty.
 
     HARMONIC_COM_SEAT=1 uv run python cad/scripts/diagnostics/probe_rebuild_matrix.py \
         C:/src/harmonic-analyzer/.claude/worktrees/main_control/cad/out/sldasm/fr-frame.SLDASM
@@ -197,7 +197,7 @@ def main() -> None:
     with _telemetry.span("probe.rebuild_matrix", target=str(src), stem=src.stem):
         adapter.connect()
 
-        # Baseline: open the source, dump state, close WITHOUT saving.
+        # Baseline: open the source, dump state, close without saving.
         model = _open_fresh(adapter, src)
         _telemetry.info(f"[baseline] source opens NeedsRebuild2={_nr(model)}  "
                         f"cfg[{_cfg_state(adapter, model)}]")
@@ -205,27 +205,27 @@ def main() -> None:
 
         B = SILENT | COPY | AVOID  # the build's options
         trials = [
-            # -- stickiness ordering: edit BEFORE any force in this session --
+            # Stickiness ordering: edit before any force in this session.
             ("none", "saveas", B),
             ("edit", "saveas", B),
             ("force", "saveas", B),
-            ("edit", "saveas", B),          # edit AGAIN after force ran in-session
+            ("edit", "saveas", B),          # edit again after force ran in-session
             ("force_then_edit", "saveas", B),
             ("edit_then_force", "saveas", B),
-            # -- all-config verbs --
+            # All-config verbs.
             ("ext_edit_all", "saveas", B),
             ("ext_force_all", "saveas", B),
             ("ext_rebuild_1", "saveas", B),
             ("ext_rebuild_2", "saveas", B),
             ("force_markall", "saveas", B),
-            # -- save-options sweep --
+            # Save-options sweep.
             ("force", "saveas", SILENT),
             ("force", "saveas", SILENT | COPY),
             ("force", "saveas", SILENT | AVOID),
             ("edit", "saveas", SILENT),
             ("edit", "saveas", SILENT | AVOID),
             ("none", "saveas", SILENT),
-            # -- in-place Save3 on byte-copies --
+            # In-place Save3 on byte-copies.
             ("none", "save3", 0),
             ("force", "save3", 0),
             ("edit", "save3", 0),

@@ -1,98 +1,84 @@
-"""Repro: can this seat AUTHOR DimXpert geometric tolerances on a PART?
+"""Probe: can this seat author DimXpert geometric tolerances on a part?
 
-Backs the open question behind the drawing-purity audit: every feature control
-frame the project ships is authored per-SHEET (``_drawing_gdt.
-add_feature_control_frame``, 125 ``tolerance="..."`` literals across 55 drawing
-scripts).  Moving them to model PMI needs FIVE mechanics to hold, none of them
-previously exercised here.  This probe answers each one with a logged return
-value rather than an argument.
+Checks the five mechanics needed to move feature control frames from per-sheet
+drawing scripts (``_drawing_gdt.add_feature_control_frame``, 125
+``tolerance="..."`` literals across 55 drawing scripts) into model PMI:
 
-Q1  ``IModelDocExtension::DimXpertManager(config, True).DimXpertPart`` resolves
-    through LATE binding -- ``IDimXpertPart`` lives in ``swdimxpert.tlb``, which
-    is absent from the vendored ``_generated/sldworks_2026.py`` makepy wrapper,
-    so ``_sw_type_info.early_bound`` cannot reach it.
-Q2  ``InsertDatum`` attaches a datum to a face selected in PART space (the
-    repo's selection machinery is all drawing-view based).
+Q1  ``IModelDocExtension::DimXpertManager(config, True).DimXpertPart`` via late
+    binding (``IDimXpertPart`` lives in ``swdimxpert.tlb``, outside the vendored
+    ``_generated/sldworks_2026.py`` makepy wrapper).
+Q2  ``InsertDatum`` on a face selected in part space (existing repo helpers
+    select inside drawing views).
 Q3  ``InsertGtol(<type>)`` returns an ``IDimXpertAnnotation``.
-Q4  The empty Gtol it creates (documented default: 0.02 for Tolerance 1) can be
-    FILLED.  Two candidate paths, both tried with read-back:
-      * ``IGtolFrame::SetSymbolXml`` -- the current-format path already live and
-        read-back-verified in ``_drawing_gdt.add_feature_control_frame``; and
-      * ``IGtol::SetFrameSymbols2`` / ``SetFrameValues2`` + ``ConvertFormat`` --
-        the path ``InsertGtol``'s own Remarks prescribe, whose docs carry
-        "valid only if this Gtol was created in a version of SOLIDWORKS earlier
-        than 2022".  ``add_feature_control_frame`` already uses exactly this
-        pair to SEED an old-format frame before converting it, so the note means
-        "old-format only", not "removed" -- which is why it is worth trying.
-Q5  Part PMI reaches a SHEET: ``IDrawingDoc::InsertModelAnnotations3`` with the
-    DimXpert filter.  Q1-Q4 are pointless if the annotations never print.
+Q4  Filling the empty Gtol (default 0.02 for Tolerance 1) via two paths, both
+    verified by read-back:
+      * ``IGtolFrame::SetSymbolXml`` (the current-format path used in
+        ``_drawing_gdt.add_feature_control_frame``);
+      * ``IGtol::SetFrameSymbols2`` / ``SetFrameValues2`` + ``ConvertFormat``
+        (prescribed in ``InsertGtol`` Remarks for pre-2022 old-format frames;
+        ``add_feature_control_frame`` seeds old-format frames this way before
+        converting).
+Q5  Part PMI reaches a sheet via ``IDrawingDoc::InsertModelAnnotations3`` with
+    the DimXpert filter.
 
-``swDimXpertGtolType_e`` -- the enum ``InsertGtol``'s only parameter takes -- is
-ABSENT from the offline API-doc bundle, so this probe reads it straight off the
-installed ``swdimxpert.tlb`` (``_gtol_type_map``) and ASSERTS the members it
-uses.  That is the same "read it off the type library, do not guess" move
-``_drawing_common`` documents for the undocumented detailing preferences.  A
-blind ``InsertGtol(t) for t in range(30)`` sweep is NOT needed.
+``swDimXpertGtolType_e`` is absent from the offline API-doc bundle, so
+``_gtol_type_map`` reads it directly from the installed ``swdimxpert.tlb`` and
+asserts the members used (same approach as ``_drawing_common`` for undocumented
+detailing preferences).
 
-Opens a COPY of a built part under the temp dir and closes only that copy, so
-the build artefact is never dirtied.
+Opens a scratch copy of a built part and closes only that copy so the build
+artifact stays untouched.
 
-RESULTS, 2026-07-28 (second session, fresh SolidWorks), R2026x SP3.0 Makers
-===========================================================================
+Results (2026-07-28, second session, fresh SolidWorks R2026x SP3.0 Makers)
+==========================================================================
 
-**ALL FIVE QUESTIONS NOW PASS (Q5 = save; drawing-side import still open).**
-The morning session's InsertDatum wedge DID NOT REPRODUCE against a freshly
-launched SolidWorks — not even in its exact original form (no ``DatumLength``,
-same part, same selector, same VARIANT array; see
-``probe_dimxpert_authoring.py datum-nolength``).  The wedge was a property of
-that session's SolidWorks state, not of the call.  Full verdict trail:
+All five questions pass through Q5 save (drawing-side import remains untested).
+The earlier morning session's ``InsertDatum`` hang did not reproduce on a fresh
+SolidWorks launch, even in its original form without ``DatumLength`` (see
+``probe_dimxpert_authoring.py datum-nolength``), pointing to degraded session
+state rather than the call shape:
 
-* **Positive control** (``probe_dimxpert_authoring.py auto``):
-  ``AutoDimensionScheme`` with default options authors 3 features +
-  3 annotations on this Makers seat (retval ``False`` = partial scheme — a
-  soft signal, not a failure).  DimXpert authoring is NOT licence-gated.
-* **Q2** ``InsertDatum`` returns ``True`` in ~0.5 s, ``Datum19@Plane1(A)``
-  created — with or without the official example's ``DatumLength = 0.06``.
-* **Q3** ``InsertGtol`` creates cylindricity and circular-runout annotations
-  (also with NO preceding datum — the form-control path works).
-* **Q4** The 2026-07-28-morning "GetFrameCount()=0 / GetFormat()=None" reads
-  were a PROBE BUG: ``IDimXpertAnnotation.GetDisplayEntity`` returns the
-  display-side ``IAnnotation``, and the ``IGtol`` is one hop further via
-  ``IAnnotation::GetSpecificAnnotation`` (None would mean PMI-only).  Behind
-  that hop the Gtol is ALREADY current-format (``GetFormat()=2``,
+* Positive control (``probe_dimxpert_authoring.py auto``):
+  ``AutoDimensionScheme`` with default options authors 3 features and 3
+  annotations on this Makers seat (``False`` return means partial scheme, not
+  failure). DimXpert authoring is not license-gated.
+* Q2: ``InsertDatum`` returns ``True`` in ~0.5 s and creates
+  ``Datum19@Plane1(A)``, with or without ``DatumLength = 0.06``.
+* Q3: ``InsertGtol`` creates cylindricity and circular-runout annotations,
+  including without a preceding datum (form-control path).
+* Q4: The earlier morning ``GetFrameCount()=0`` / ``GetFormat()=None`` reads
+  were a probe bug: ``IDimXpertAnnotation.GetDisplayEntity`` returns the
+  display-side ``IAnnotation``, and ``IGtol`` is one hop further via
+  ``IAnnotation::GetSpecificAnnotation`` (``None`` indicates PMI-only). Behind
+  that hop the Gtol is already current-format (``GetFormat()=2``,
   ``GetFrameCount()=1``) and ``IGtolFrame.SetSymbolXml`` applies the same XML
-  payload the drawings use, read-back verified (``GTOL-CYL``/0.01,
-  ``GTOL-SRUN``/0.03).  No old-format migration needed.
-* **Q5** The part saves carrying the DimXpert annotations.  (The DimXpert
-  ``GetAppliedAnnotationCount`` stays 0 for XML-filled gtols — the fill lives
-  on the display annotation, not in DimXpert's feature-association model.)
+  payload drawings use (read-back verified: ``GTOL-CYL``/0.01,
+  ``GTOL-SRUN``/0.03). No old-format migration is needed.
+* Q5: The part saves with the DimXpert annotations intact.
+  ``GetAppliedAnnotationCount`` stays 0 for XML-filled gtols because the fill
+  lives on the display annotation, outside DimXpert's feature-association model.
 
-Binding facts (unchanged, now CODIFIED in ``sw_type_info``): the DimXpert
-dispatches expose NO type info, so ``Dispatch()``/``CastTo()`` silently fall
-back late-bound and property PUTs are refused; the ONLY working binding is the
-makepy class generated from ``swdimxpert.tlb`` constructed around the RAW
-``_oleobj_``.  ``sw_type_info.early_bound`` now serves DimXpert interfaces
-through its auxiliary-typelib registry (lazy ``EnsureModule``, version read
-off the installed tlb), so ``_early_bound(obj, "IDimXpertPart")`` is all a
-call site needs.  ``swDimXpertGtolType_e`` is still absent from the offline
-doc bundle (v3.11.0) and still read off the tlb here (``CircularRunout = 12``
-confirmed).
+Binding notes (codified in ``sw_type_info``): DimXpert dispatches expose no
+type info, so ``Dispatch()`` and ``CastTo()`` fall back to late binding and
+refuse property puts. Wrapping the raw ``_oleobj_`` in the makepy class
+generated from ``swdimxpert.tlb`` works; ``sw_type_info.early_bound`` now
+serves DimXpert interfaces through its auxiliary-typelib registry (lazy
+``EnsureModule``, version read from the installed tlb), so
+``_early_bound(obj, "IDimXpertPart")`` suffices at call sites.
+``swDimXpertGtolType_e`` is still absent from the offline doc bundle (v3.11.0)
+and is read from the tlb here (``CircularRunout = 12`` confirmed).
 
-**Still untested:** ``IDrawingDoc::InsertModelAnnotations3`` with the DimXpert
-filter (does part PMI actually land on a sheet?), and whether the morning
-wedge recurs in long/degraded sessions — treat a recurrence as a session-state
-problem (recover via ``_sw_lifecycle.force_recover``), not a call-shape one.
-
-**Consequence for the drawing-purity work: unchanged.** The unit and drift
-hazards close entirely with the spec relocation; PMI is now PROVEN authorable
-but remains an additional step (blocked only on the sheet-import question),
-not a prerequisite.
+Still untested: ``IDrawingDoc::InsertModelAnnotations3`` with the DimXpert
+filter, and whether the morning hang recurs in long-running sessions (if it
+does, recover with ``_sw_lifecycle.force_recover``). For drawing purity, spec
+relocation already closes the unit and drift hazards; model PMI is authorable
+but remains an optional follow-up blocked on sheet import.
 
 .. warning::
 
-   The 2026-07-28-morning session wedged at Q2 twice (unreproducible since —
-   see RESULTS).  Still: do not run this probe during a build, and if it
-   hangs, recover with ``_sw_lifecycle.force_recover()``.
+   The 2026-07-28 morning session hung at Q2 twice (not reproduced since). Do
+   not run this probe during a build; if it hangs, recover with
+   ``_sw_lifecycle.force_recover()``.
 
     uv run python cad/scripts/diagnostics/probe_dimxpert_gtol.py
 """
@@ -157,14 +143,11 @@ def _swdimxpert_tlb() -> Path:
 
 
 def _gtol_type_map() -> dict[str, int]:
-    """Read ``swDimXpertGtolType_e`` off the installed type library.
+    """Read ``swDimXpertGtolType_e`` from the installed type library.
 
-    The offline API bundle documents ``IDimXpertPart::InsertGtol`` as taking
-    "swDimXpertGtolType_e" but ships no such enum file, and the published help
-    prints no integers.  comtypes' typelib loader recovers every member and its
-    value, so the mapping is SOURCED rather than guessed -- and a SolidWorks
-    upgrade that renumbers it fails this probe instead of silently inserting the
-    wrong characteristic.
+    The offline API bundle omits this enum and the published help lists no
+    integer values. Loading it with comtypes keeps the mapping exact across
+    SolidWorks versions instead of hardcoding magic numbers.
     """
     import comtypes.client
 
@@ -189,12 +172,9 @@ def _close_if_open(adapter: object, title: str) -> None:
 def _long_array(values: list[int]):
     """Wrap ints as a ``VT_ARRAY | VT_I4`` VARIANT.
 
-    ``FeatureSelectorOptions`` is documented as "array of long values".  A bare
-    Python list marshals as ``VT_ARRAY | VT_VARIANT``, which is the same trap
-    ``com_variant.double_array`` / ``bool_array`` exist to avoid for other SW
-    setters -- and here it does not merely fail: it WEDGED SolidWorks (window
-    "Not Responding", seat unrecoverable without a force-restart) on the
-    2026-07-28 run.  Type the array explicitly.
+    ``FeatureSelectorOptions`` expects an array of longs. A plain Python list
+    marshals as ``VT_ARRAY | VT_VARIANT``, which hung SolidWorks ("Not
+    Responding", requiring a force-restart) on the 2026-07-28 run.
     """
     import pythoncom
     from win32com.client import VARIANT
@@ -206,11 +186,10 @@ _FAILED_CHECKS: list[str] = []
 
 
 def _report(label: str, ok: bool, detail: str = "") -> bool:
-    """Log one probe outcome; returns ``ok`` so callers can branch on it.
+    """Log one probe outcome and return ``ok``.
 
-    Failures also accumulate in ``_FAILED_CHECKS`` so ``main`` exits nonzero
-    unless every reported check passed -- a warned-through failure must not
-    record a successful experiment.
+    Failures are recorded in ``_FAILED_CHECKS`` so ``main`` exits nonzero if
+    any check fails.
     """
     emit = _telemetry.success if ok else _telemetry.warn
     emit(f"{label}: {ok}" + (f" -- {detail}" if detail else ""))
@@ -220,14 +199,14 @@ def _report(label: str, ok: bool, detail: str = "") -> bool:
 
 
 def _faces_of_type(adapter: object, model: object, surface_kind: int) -> list:
-    """Every face of the part whose surface identifies as ``surface_kind``.
+    """Return every part face whose surface matches ``surface_kind``.
 
-    swSurfaceTypes_e: 4001 = PLANE, 4002 = CYLINDER.  Walked body-first because
-    DimXpert selects FACES, and the repo's existing pick helpers all resolve
-    entities inside a drawing VIEW, which does not exist in part space.
+    ``swSurfaceTypes_e``: 4001 = plane, 4002 = cylinder. Walks bodies directly
+    because DimXpert selects part faces, while existing repo helpers select
+    inside drawing views.
     """
-    # GetBodies2 is IPartDoc, NOT IModelDoc2 — a part dispatch answers both, but
-    # `early_bound` is strict and refuses off-interface members by design.
+    # GetBodies2 belongs to IPartDoc, not IModelDoc2; early_bound rejects
+    # off-interface calls.
     part = _early_bound(model, "IPartDoc")
     bodies = part.GetBodies2(0, False)  # swBodyType_e.swAllBodies, no visible-only
     faces = []
@@ -268,16 +247,12 @@ def _probe() -> int:
     scratch = Path(tempfile.gettempdir()) / "probe_dimxpert_gtol.SLDPRT"
 
     adapter = PyWin32Adapter({})
-    # The wedge this probe exists to study blocks the COM call itself, so
-    # without the watchdog neither the finally block nor a timeout could ever
-    # run -- arm the same crash/idle guard run_build uses.
+    # Arm the same watchdog run_build uses: a COM hang blocks the finally block.
     _watchdog.start()
     try:
         adapter.connect()
-        # A previous run that raised mid-probe left the scratch part OPEN, and
-        # SolidWorks holds a write lock on an open document -- the copy below
-        # then dies with WinError 32. Close it first so the probe is rerunnable
-        # without hand-clearing the session.
+        # Close any scratch part left open by an earlier aborted run so the
+        # copy below does not hit WinError 32.
         _close_if_open(adapter, scratch.name)
         shutil.copy2(SOURCE_PART, scratch)
         opened = adapter.open_model(str(scratch))
@@ -296,14 +271,10 @@ def _probe() -> int:
             "Q1 DimXpertPart (late-bound, no makepy pass)", dim_part is not None
         ):
             return 1
-        # The DimXpert dispatch exposes NO type info (GetTypeInfo -> "Invalid
-        # index"), so neither Dispatch() nor CastTo() can auto-resolve it -- both
-        # fall back to a late-bound CDispatch, and pywin32 then refuses any
-        # property PUT. sw_type_info's auxiliary-typelib support (added off this
-        # probe's findings) makepy-generates swdimxpert.tlb on first use and
-        # constructs the generated class around the RAW _oleobj_ -- the one
-        # binding that works -- so the ordinary `_early_bound` call now serves
-        # DimXpert interfaces too.
+        # DimXpert dispatches expose no type info (GetTypeInfo -> "Invalid
+        # index"), so Dispatch()/CastTo() fall back to late-bound CDispatch and
+        # refuse property puts. sw_type_info's auxiliary-typelib support
+        # generates swdimxpert.tlb on first use and wraps the raw _oleobj_.
         dim_part = _early_bound(dim_part, "IDimXpertPart")
         _report(
             "Q1 IDimXpertPart early-bound via aux typelib",
@@ -316,7 +287,7 @@ def _probe() -> int:
             f"annotations={dim_part.GetAnnotationCount()}"
         )
 
-        # --- Q2: InsertDatum on a face selected in PART space ---
+        # --- Q2: InsertDatum on a face selected in part space ---
         planes = _faces_of_type(adapter, model, 4001)
         cylinders = _faces_of_type(adapter, model, 4002)
         _telemetry.info(f"part faces: {len(planes)} planar, {len(cylinders)} cylindrical")
@@ -325,8 +296,8 @@ def _probe() -> int:
 
         model.ClearSelection2(True)
         datum_ok = False
-        # Select4 is IEntity, not IFace2, and its ISelectData argument must be a
-        # real null VARIANT -- `None` marshals as a type mismatch.
+        # Select4 belongs to IEntity, not IFace2, and its ISelectData parameter
+        # requires a null VARIANT (plain None raises a type mismatch).
         if _early_bound(planes[0], "IEntity").Select4(False, null_callout()):
             option = _early_bound(dim_part.GetDimOption(), "IDimXpertDimensionOption")
             option.FeatureSelectorOptions = _long_array([SELECTOR_PLANE])
@@ -339,7 +310,7 @@ def _probe() -> int:
                         f"  datum annotation: name={_read_member(annotation, 'Name')!r}"
                     )
 
-        # --- Q3/Q4: InsertGtol, then try to FILL the empty frame ---
+        # --- Q3/Q4: InsertGtol, then fill the empty frame ---
         for characteristic, member, tolerance, datums in PROBE_CONTROLS:
             model.ClearSelection2(True)
             if not _early_bound(cylinders[0], "IEntity").Select4(
@@ -352,14 +323,10 @@ def _probe() -> int:
                 f"Q3 InsertGtol({member}={gtol_types[member]})", annotation is not None
             ):
                 continue
-            # GetDisplayEntity returns the display-side IAnnotation, NOT the
-            # IGtol (the C# Get_and_Set_Datum example casts it to Annotation and
-            # reads GetName). The IGtol is one hop further, via
-            # IAnnotation::GetSpecificAnnotation — which returns None for a
-            # PMI-only annotation, itself a reportable outcome. The 2026-07-28
-            # run treated the display entity AS the IGtol, so its
-            # GetFrameCount()=0 / GetFormat()=None reads were against the wrong
-            # interface and prove nothing.
+            # GetDisplayEntity returns the display-side IAnnotation (as in the
+            # C# Get_and_Set_Datum example). The IGtol is one hop further via
+            # IAnnotation::GetSpecificAnnotation, which returns None for
+            # PMI-only annotations.
             display = _read_member(annotation, "GetDisplayEntity")
             if display is None:
                 _report(f"Q4 reach display IAnnotation behind {characteristic}", False)
@@ -384,11 +351,10 @@ def _probe() -> int:
                 "(2 = swGtolFormatType_e.GTOL_SW2022, the only format "
                 "_drawing_gdt accepts)"
             )
-            # Mirror the PROVEN drawing-side recipe (_drawing_gdt.
-            # add_feature_control_frame): count -> AddFrame if none ->
-            # GetFrame(1); a None frame means an OLD-format Gtol, seeded via
-            # SetFrameSymbols2/SetFrameValues2 then ConvertFormat; finally the
-            # current-format IGtolFrame takes the XML payload.
+            # Mirror _drawing_gdt.add_feature_control_frame: ensure a frame
+            # exists, call GetFrame(1), migrate old-format gtols via
+            # SetFrameSymbols2/SetFrameValues2 + ConvertFormat if None, then
+            # write the XML payload to IGtolFrame.
             frame_count = int(_read_member(gtol, "GetFrameCount") or 0)
             if frame_count == 0 and bool(gtol.AddFrame()):
                 frame_count = int(_read_member(gtol, "GetFrameCount") or 0)
@@ -430,7 +396,7 @@ def _probe() -> int:
                     "GetFrame(1) is None on both the direct and migrated paths",
                 )
 
-            # Whatever path took, does the VALUE read back through DimXpert?
+            # Check whether the value reads back through DimXpert.
             tolerance_obj = _read_member(annotation, "GetAppliedAnnotations")
             _telemetry.info(
                 f"  {characteristic}: DimXpert applied-annotation count="

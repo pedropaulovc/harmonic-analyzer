@@ -1,69 +1,43 @@
 r"""Live sheet-geometry collector for drawing recipes that place annotations.
 
-WHY THIS EXISTS
----------------
-Annotation collisions on a drawing sheet were invisible until the PDF/PNG
-export -- five to thirteen minutes per look -- so six agents in one afternoon
-resorted to rendering the sheet and scoring pixel straddle to find out whether
-a dimension had landed on a line.  Every fact they were guessing at is readable
-from the live document in ten seconds:
+Reads live view boxes, annotation extents, and rendered line/arc/text primitives
+from an open SolidWorks drawing without activating sheets or waiting for PDF
+export:
 
-* ``IView::GetOutline`` -- the view's sheet-space box, metres
-  (``types/IView/GetOutline.md``: "bounding box for a view (sheet or drawing)
-  in meters on the drawing page", ``[xmin, ymin, xmax, ymax]``).
-* ``IAnnotation::GetPosition`` -- the annotation's sheet-space origin, and the
-  documented meaning of that origin per annotation type
-  (``types/IAnnotation/GetPosition.md``: "In a drawing, the x, y, z origin is
-  relative to the origin of the drawing sheet (the lower-left corner)"; notes
-  anchor at the text box's UPPER-LEFT, display dimensions at the "point of
-  leader attachment centered on a text box border / center point of bottom
-  border of text box", GD&T frames at the symbol's upper-left, surface finish
-  at its lower-left).  The same table governs ``SetPosition2``, so a finding's
-  coordinates feed straight back into the fix.
-* ``INote::GetExtent`` -- a note's EXACT box, 6 doubles, lower-left then
-  upper-right, "in sheet space" (``types/INote/GetExtent.md``).  Not valid for
-  invisible documents.
-* ``IAnnotation::GetDisplayData`` -> ``IDisplayData`` -- the annotation's real
-  rendered primitives: ``GetLineCount``/``GetLineAtIndex3``
-  (``[color, lineType, lineStyle, lineWeight, startPt[3], endPt[3]]``,
-  ``types/IDisplayData/GetLineAtIndex3.md``), ``GetArcCount``/
-  ``GetArcAtIndex2``, ``GetArrowHeadCount``/``GetArrowHeadAtIndex2``, and the
-  text items ``GetTextCount`` / ``GetTextAtIndex`` / ``GetTextHeightAtIndex``
-  (metres) / ``GetTextPositionAtIndex`` / ``GetTextRefPositionAtIndex``
-  (``swTextPosition_e`` corner) / ``GetTextAngleAtIndex`` (radians).  This is
-  the dimension LINE and WITNESS LINE geometry that no bounding box exposes.
-* ``ISheet::GetProperties2`` -- ``[paperSize, templateIn, scale1, scale2,
-  firstAngle, width, height, sameCustomProp]`` (``types/ISheet/GetProperties2.md``);
-  ``ISheet::GetZoneMargin(swZoneMargin_e)`` -- the border/zone band the sheet
-  format reserves (12.7 mm on every side of tube-frame's portrait sheet); the
-  side is an ARGUMENT, not four separate getters.
-* ``IDrawingDoc::GetViews`` -- array of arrays, one per sheet, "the first view
-  in the list being the sheet itself" (``types/IDrawingDoc/GetViews.md``), so
-  every sheet is walked WITHOUT activating it.  That first entry names the
-  sheet (``IView::Name``) but its ``IView::Sheet`` is empty, so the ``ISheet``
-  comes from ``IDrawingDoc::Sheet(name)``.
+* ``IView::GetOutline``: view sheet-space bounding box in meters
+  (``[xmin, ymin, xmax, ymax]``).
+* ``IAnnotation::GetPosition``: sheet-space origin relative to lower-left
+  (notes anchor upper-left, display dimensions at leader/text-box border,
+  GD&T frames upper-left, surface finishes lower-left; matches ``SetPosition2``).
+* ``INote::GetExtent``: exact note bounding box (6 doubles, lower-left and
+  upper-right in sheet space; requires visible document).
+* ``IAnnotation::GetDisplayData`` -> ``IDisplayData``: rendered lines
+  (``GetLineCount``/``GetLineAtIndex3``:
+  ``[color, lineType, lineStyle, lineWeight, startPt[3], endPt[3]]``), arcs
+  (``GetArcCount``/``GetArcAtIndex2``), arrowheads, and text items
+  (``GetTextCount`` / ``GetTextAtIndex`` / ``GetTextHeightAtIndex`` /
+  ``GetTextPositionAtIndex`` / ``GetTextRefPositionAtIndex`` /
+  ``GetTextAngleAtIndex``).
+* ``ISheet::GetProperties2`` (``[paperSize, templateIn, scale1, scale2,
+  firstAngle, width, height, sameCustomProp]``) and
+  ``ISheet::GetZoneMargin(swZoneMargin_e)`` (e.g. 12.7 mm on tube-frame's
+  portrait sheet).
+* ``IDrawingDoc::GetViews``: array of arrays per sheet with the sheet itself as
+  the first entry, allowing inactive-sheet traversal (``ISheet`` comes from
+  ``IDrawingDoc::Sheet(name)`` since ``sheet_view.Sheet`` is empty).
 
-Two deliberate non-uses, both documented:
+Avoided APIs:
+* ``IView::GetDimensionDisplayInfo5`` requires the active sheet/view and drops
+  hole callouts.
+* ``IView::GetFirstDisplayDimension5`` requires an active sheet
+  (``GetFirstDisplayDimension6`` supports inactive sheets, but
+  ``IView::GetAnnotations`` covers dimensions, notes, and GD&T in one pass).
 
-* ``IView::GetDimensionDisplayInfo5`` returns per-dimension lines, arcs,
-  arrowheads and text positions in one array -- but only "for the current
-  drawing sheet or the current drawing view", and its remarks state it "does
-  not support hole callouts" (``types/IView/GetDimensionDisplayInfo5.md``).
-  Activating sheets in someone else's live session, and dropping every hole
-  callout, are both worse than walking ``GetAnnotations``.
-* ``IView::GetFirstDisplayDimension5`` needs the sheet active;
-  ``GetFirstDisplayDimension6`` "obsoletes IView::GetFirstDisplayDimension5 by
-  supporting inactive sheets" (``types/IView/GetFirstDisplayDimension6.md``).
-  ``IView::GetAnnotations`` covers dimensions, notes and GD&T in one pass.
-
-WHAT IT IS FOR
---------------
-``collect_document`` reads the adapter's open drawing into
-``_layout_geometry.SheetGeometry`` objects, which a few recipes measure to
-place text clear of dimension lines before export (cone pivot post, cone
-swing platform, pinion arbor). Layout AUDITING is not done here: every
-drawing's sheets are judged on the exported PDF by ``_layout_audit`` from
-``finalize_drawing`` (cad/docs/drawing-layout-audit.md).
+``collect_document`` builds ``_layout_geometry.SheetGeometry`` instances used
+by drawing recipes (cone pivot post, cone swing platform, pinion arbor) to
+place text clear of dimension lines before export. Final sheet layout auditing
+runs on exported PDFs in ``_layout_audit`` from ``finalize_drawing``
+(cad/docs/drawing-layout-audit.md).
 """
 
 from __future__ import annotations
@@ -121,31 +95,22 @@ _TEXT_ANNOTATIONS = {
     _ANNOT_REVISION_CLOUD: "revision-cloud",
 }
 
-# swLineTypes_e values that mark a leader rather than dimension/witness ink.
-# ``IDisplayData::GetLineAtIndex3`` hands back a lineType per line, but the
-# enum does not distinguish "leader" from "extension line" -- SolidWorks
-# reports both as annotation geometry.  The audit therefore classifies by
-# TOPOLOGY: the run that touches the annotation's own text box is its leader,
-# everything else is dimension or witness ink.  See :func:`_classify_segments`.
+# IDisplayData::GetLineAtIndex3 reports both leaders and extension lines as
+# annotation geometry, so _classify_segments identifies leaders by topology
+# (segments touching the annotation's text box).
 _LEADER_ROLE = "leader"
 _LINE_ROLE = "line"
 
 # swDocumentTypes_e.swDocDRAWING
 _SW_DOC_DRAWING = 3
 
-# swAnnotationOwner_e.swAnnotationOwner_DrawingSheet -- excludes the sheet
-# format's own frame / zone labels / title-block notes, which are template ink
-# and not the author's to move.
+# swAnnotationOwner_e.swAnnotationOwner_DrawingSheet (excludes template ink:
+# frame, zone labels, and title-block notes).
 _OWNER_DRAWING_SHEET = 1
 
 
 def _attempt(adapter: Any, call, default=None):
-    """Adapter ``_attempt`` when present, else a local equivalent.
-
-    Most SolidWorks accessors return None / raise for "not applicable to this
-    annotation type" rather than answering, so a tolerant call is required --
-    the project convention is ``adapter._attempt``.
-    """
+    """Call ``adapter._attempt`` when available, else return ``default`` on error."""
     helper = getattr(adapter, "_attempt", None)
     if helper is not None:
         return helper(call, default)
@@ -173,18 +138,11 @@ def _floats(raw: Any) -> list[float]:
 
 
 def _bind(obj: Any, interface: str) -> Any:
-    """Early-bind ``obj`` to ``interface``, as every project COM caller does.
+    """Early-bind ``obj`` to ``interface``, falling back to ``obj`` for test doubles.
 
-    This is not optional bookkeeping.  A document handed back as an
-    ``IModelDoc2`` early-bound wrapper exposes ONLY ``IModelDoc2`` members, so
-    ``GetViews`` (an ``IDrawingDoc`` method on the same dispatch) raises
-    AttributeError and a tolerant reader turns that into "the drawing has no
-    sheets".  Same for ``IView::Sheet`` -> ``ISheet::GetProperties2`` and for
-    ``IAnnotation::GetSpecificAnnotation`` -> ``INote::GetExtent``.
-
-    Falls through unchanged when the project's type info cannot bind the object
-    (a plain test double, or an interface the typelib does not carry), so the
-    collection stays exercisable without a COM seat.
+    Required for COM dispatches because an ``IModelDoc2`` wrapper rejects
+    ``IDrawingDoc::GetViews`` with ``AttributeError`` (and similarly for
+    ``ISheet::GetProperties2`` and ``INote::GetExtent``).
     """
     if obj is None:
         return None
@@ -208,22 +166,16 @@ def _display_data(adapter: Any, annotation: Any) -> Any:
 
 
 def _display_lines(adapter: Any, data: Any, dropped: list[int] | None = None) -> list[Segment]:
-    """Every straight run of the annotation's ink, in sheet metres.
+    """Return rendered line segments in sheet meters.
 
-    ``GetLineAtIndex3`` -> ``[color, lineType, lineStyle, lineWeight,
-    startPt[3], endPt[3]]`` (``types/IDisplayData/GetLineAtIndex3.md``).  The
-    older ``GetLineAtIndex2`` drops lineStyle/lineWeight, shifting the points
-    two slots left, so the index of the start point is read from the array
-    LENGTH rather than assumed.
+    ``GetLineAtIndex3`` returns ``[color, lineType, lineStyle, lineWeight,
+    startPt[3], endPt[3]]``; ``GetLineAtIndex2`` omits ``lineStyle`` and
+    ``lineWeight``, so coordinates are indexed from the end of the array.
 
-    A record whose ends coincide on the sheet draws no ink and is dropped,
-    wherever it lies, and counted into ``dropped`` (``collect_sheet`` puts
-    the sheet's total on its span). Since #906 every linear dimension on
-    cone_pivot_post reads back 15 such records, ``[0, swLF_VISIBLE,
-    swLineHIDDEN, swLW_THIN, (0,0,0), (0,0,0)]``, between its extension and
-    dimension lines (diag/cone-pivot-origin-probe fc2212cd6, leaf run
-    20260926T205141966Z); boxed as ink, each dimension's box ran from the
-    sheet origin.
+    Zero-length records draw no ink and are dropped into ``dropped`` (since
+    #906, linear dimensions on cone_pivot_post emit 15 degenerate ``(0,0,0)``
+    records, verified in diag/cone-pivot-origin-probe fc2212cd6 / leaf run
+    20260926T205141966Z).
     """
     count = int(_get(adapter, data, "GetLineCount", 0) or 0)
     segments: list[Segment] = []
@@ -286,20 +238,12 @@ def _display_arcs(adapter: Any, data: Any) -> list[Segment]:
 def _display_text_boxes(
     adapter: Any, data: Any, *, advance_ratio: float
 ) -> tuple[list[Box], list[tuple[str, float, tuple[float, float], int, float]]]:
-    """Boxes for each text item the annotation renders, plus their raw samples.
+    """Return estimated bounding boxes and raw samples for each display text item.
 
-    ``GetTextPositionAtIndex`` is documented as "offset values from the origin
-    of this display data" (``types/IDisplayData/GetTextPositionAtIndex.md``).
-    On drawing annotations that origin is the sheet origin -- the sibling line
-    primitives come back in sheet space (measured on this project's hole
-    callouts), and a
-    text offset expressed against a different origin than the lines it labels
-    would make the two unusable together.  The audit asserts the consequence
-    rather than the claim: a text box that lands outside the sheet is dropped
-    with a warning instead of producing a phantom finding.
-
-    There is NO API for the text's rendered WIDTH -- see
-    ``_layout_geometry.DEFAULT_ADVANCE_RATIO``.
+    ``GetTextPositionAtIndex`` returns coordinates in sheet space (verified on
+    hole callouts); any box outside the sheet is dropped with a warning.
+    SolidWorks exposes no rendered text-width API (see
+    ``_layout_geometry.DEFAULT_ADVANCE_RATIO``).
     """
     count = int(_get(adapter, data, "GetTextCount", 0) or 0)
     boxes: list[Box] = []
@@ -347,20 +291,11 @@ def _display_text_boxes(
 def _classify_segments(
     segments: list[Segment], text_boxes: list[Box], *, hole_callout: bool = False
 ) -> list[Segment]:
-    """Mark the runs that reach the annotation's own text as its LEADER.
+    """Classify segments touching ``text_boxes`` as leaders.
 
-    ``IDisplayData`` does not label a line's purpose, and the leader is the one
-    run whose routing the leader-crossing audit owns (a witness line is
-    anchored to geometry and cannot be rerouted).  Topology answers it: the
-    leader is what touches the text.  With no text box -- a bare centre mark,
-    a symbol-only annotation -- nothing is promoted, so no phantom leader is
-    fed to the crossing audit.
-
-    A hole callout is not classified here: the attach run from the rim to
-    the shelf need not touch the text (MHA-DT-20 RD1's did not, so a leader
-    crossing it went unreported; swing, #902 case 2), and the shared audit
-    already owns that rule (``_layout_audit.classify_segments``: every line
-    is leader).  This audit has no shoulder role, so the shelf stays leader.
+    Hole callouts delegate to ``_layout_audit.classify_segments`` (all lines
+    treated as leaders), since the attach line from the rim to the shelf need
+    not touch the text box (MHA-DT-20 RD1, #902 case 2).
     """
     if hole_callout:
         return classify_callout_segments(
@@ -395,13 +330,11 @@ def _classify_segments(
 
 
 def _registered_leader_segments(adapter: Any, annotation: Any) -> list[Segment]:
-    """Leaders created by ``SetLeader3``, from ``GetLeaderPointsAtIndex``.
+    """Collect leaders from ``GetLeaderPointsAtIndex`` (created via ``SetLeader3``).
 
-    A flat x,y,z stream per leader; consecutive points are joined so a bent
-    leader yields its elbow AND its tail.  Native hole callouts and datum
-    FEATURE symbols report ``GetLeaderCount() == 0`` even though their leader
-    is drawn -- that ink arrives through ``GetDisplayData`` instead, which is
-    why both sources are collected.
+    Consecutive x,y,z points form elbow and tail segments. Hole callouts and
+    datum feature symbols report ``GetLeaderCount() == 0`` and deliver their
+    leader lines through ``GetDisplayData``, so both sources are collected.
     """
     count = int(_get(adapter, annotation, "GetLeaderCount", 0) or 0)
     segments: list[Segment] = []
@@ -428,7 +361,7 @@ def _is_hole_callout(adapter: Any, annotation: Any) -> bool:
 
 
 def _note_box(adapter: Any, annotation: Any) -> Box | None:
-    """A note's EXACT extent: ``INote::GetExtent`` -> 6 doubles, sheet space."""
+    """Return a note's exact sheet-space extent from ``INote::GetExtent``."""
     note = _bind(
         _attempt(adapter, lambda: annotation.GetSpecificAnnotation()), "INote"
     )
@@ -446,13 +379,10 @@ def _note_box(adapter: Any, annotation: Any) -> Box | None:
 
 
 def _table_geometry(adapter: Any, table: Any) -> AnnotationGeometry | None:
-    """Box a table from its anchor plus its column widths and row heights.
+    """Box a top-left anchored table from its column widths and visible row heights.
 
-    The project's tables are
-    inserted top-left anchored, so ``IAnnotation::GetPosition`` on the table's
-    underlying annotation is the top-left corner and the box grows right and
-    DOWN.  A horizontally split table still reports the source table's total
-    ``RowCount``, so ``GetSplitInformation`` bounds the rows this piece renders.
+    Uses ``GetSplitInformation`` for horizontally split tables because
+    ``RowCount`` still reports the full source table.
     """
     table = _bind(table, "ITableAnnotation")
     inner = _bind(_get(adapter, table, "GetAnnotation"), "IAnnotation")
@@ -508,13 +438,9 @@ def _annotation_geometry(
     kind = _TEXT_ANNOTATIONS.get(kind_code)
     if kind is None:
         return None, []
-    # A hidden annotation renders nothing, so it can collide with nothing.
-    # tube-frame carries exactly one (a swSFSymbol parked at the sheet origin,
-    # ``Visible`` = 3 = swAnnotationHidden per ``enums/
-    # swAnnotationVisibilityState_e.md``); auditing it reported a bogus
-    # 18 mm border breach at (0,0).  ``swAnnotationHalfHidden`` (2) is hidden
-    # once a Hide/Show pass ends, so it is skipped too; 0 (unknown) is kept
-    # because the property cannot see layer or suppression state.
+    # Skip hidden annotations (2 = swAnnotationHalfHidden, 3 = swAnnotationHidden;
+    # tube-frame has a hidden swSFSymbol at (0,0) that caused a bogus 18 mm border
+    # breach). Keep 0 (unknown) since Visible does not reflect layer/suppression.
     if int(_get(adapter, annotation, "Visible", 1) or 1) in (2, 3):
         return None, []
     label = str(_get(adapter, annotation, "GetName", "") or f"annotation{kind_code}")
@@ -539,9 +465,8 @@ def _annotation_geometry(
     if kind_code == _ANNOT_NOTE:
         note_box = _note_box(adapter, annotation)
         if note_box is not None:
-            # A note's own extent supersedes the estimate AND calibrates it:
-            # same font, exact width.  A balloon's extent includes its leader,
-            # so only single-text notes are sampled.
+            # Exact note extent replaces the estimate and calibrates advance_ratio
+            # (single-text notes only, since balloon extents include leaders).
             if len(estimated) == 1:
                 samples.append((estimated[0][0], estimated[0][1], note_box))
             text_boxes = [note_box]
@@ -640,19 +565,16 @@ def _keep_outs(width: float, height: float) -> tuple[tuple[str, Box], ...]:
 def collect_sheet(
     adapter: Any, drawing: Any, sheet_view: Any, views: list[Any]
 ) -> SheetGeometry:
-    """Read one sheet's whole layout from the live document.
+    """Read one sheet's layout from the live document.
 
-    ``sheet_view`` is the sheet's own ``IView`` (the first entry of that
-    sheet's ``IDrawingDoc::GetViews`` row); ``views`` are its drawing views.
-    Notes and tables anchored to the SHEET arrive through ``sheet_view``.
+    ``sheet_view`` is the sheet's ``IView`` (first entry of its
+    ``IDrawingDoc::GetViews`` row) and carries sheet-anchored notes and tables;
+    ``views`` are its drawing views.
     """
     sheet_view = _bind(sheet_view, "IView")
     views = [_bind(view, "IView") for view in views]
-    # The sheet's own view names the sheet (``IView::Name``), but its
-    # ``IView::Sheet`` is None -- that property answers only for DRAWING views,
-    # measured on tube-frame.  ``IDrawingDoc::Sheet(name)`` is the reliable
-    # route, and needs no sheet activation; a drawing view's ``Sheet`` is the
-    # fallback for a document whose sheet names have been re-mapped.
+    # sheet_view.Sheet is None on sheet views (measured on tube-frame), so
+    # resolve ISheet via IDrawingDoc::Sheet(name), falling back to views[0].Sheet.
     name = str(_get(adapter, sheet_view, "Name", "") or "sheet")
     sheet = _bind(_attempt(adapter, lambda: drawing.Sheet(name)), "ISheet")
     if sheet is None and views:
@@ -698,8 +620,8 @@ def collect_sheet(
         owner = geometry.name if geometry is not None else "sheet"
         for annotation in _get(adapter, view, "GetAnnotations") or []:
             if geometry is None:
-                # Sheet-owned annotations only: the sheet FORMAT's frame, zone
-                # labels and title-block notes are template ink.
+                # Keep only sheet-owned annotations (skip sheet-format frame,
+                # zone labels, and title-block notes).
                 owner_type = int(_get(adapter, annotation, "OwnerType", -1) or -1)
                 if owner_type != _OWNER_DRAWING_SHEET:
                     continue

@@ -1,33 +1,21 @@
-r"""Empirical probe: can ``IAssemblyDoc::CopyWithMates2`` replicate a mated
-component per channel station -- and is it faster than authoring the mates?
+r"""Probe: replicate a mated component per channel station with ``CopyWithMates2``.
 
-Motivation (user pointer, 2026-07-09): SolidWorks supports component copies
-that CARRY their mates (the fastener "pattern-driven mates" workflow). The
-channel assembly authors ~450 mates one CreateMate+EditRebuild3 at a time,
-and at the neutral preset channel j's chain differs from channel 0's ONLY in
-its Front-plane Z-station distance -- exactly what ``CopyWithMates2``'s
-``Repeat``/``Values`` arrays substitute per copy. If one call replicates a
-component + its 3 mates (with real, independent copies of the mates), the
-20-channel fan-out could collapse from ~9 authored mates/channel to one
-CopyWithMates2 call per channel.
+Tests whether ``IAssemblyDoc::CopyWithMates2`` can replace per-mate authoring
+in the 20-channel assembly (~450 mates, ~9 per channel), where neutral-preset
+channels differ only in their Front-plane Z station.
 
-Questions this probe answers (transform-judged, never read-backs):
-  Q1  does CopyWithMates2 work at all under pywin32 late binding (array
-      marshaling: components as VT_DISPATCH array, per-mate bool/double
-      arrays)?
-  Q2  do the copies land at the substituted Z station, with REAL new mates
-      (mate count grows by the seed's mate count per copy)?
-  Q3  wall time per copy vs the production 3-mate ``_seat_bushing_on_shaft``
-      path; does per-copy cost also grow with population?
-  Q4  does the copy read the same constraint status as its hand-mated twin?
+Questions tested (verified via component transforms and mate count):
+  Q1  Does ``CopyWithMates2`` work under pywin32 late binding (VT_DISPATCH and
+      per-mate bool/double array marshaling)?
+  Q2  Do copies land at the substituted Z stations with real new mates?
+  Q3  How does per-copy wall time compare with ``_seat_bushing_on_shaft``, and
+      does it grow with population?
+  Q4  Do copies report the same constraint status as hand-mated bushings?
 
-Method (fresh throwaway assembly, NEVER saved): grounded pivot-shaft; seat
-bushing #0 at gap 0 via the production path (timed baseline); seat bushing #1
-at gap 1 the same way (second baseline, population-matched); then
-CopyWithMates2 bushing #0 -> gaps 2..9, Repeat=[True]*3 with the distance
-mate's ``Values`` entry set per gap, timing each call. pywin32 marshaling is
-attempted with plain lists first, then explicit VARIANT arrays -- both
-outcomes are logged (the GetWhatsWrong byref lesson).
+Builds a throwaway assembly (never saved): grounded pivot-shaft, two baseline
+bushings (gaps 0 and 1), then ``CopyWithMates2`` from bushing #0 to gaps 2..9
+with ``Repeat=[True]*3`` and per-gap ``Values``. Tries native VARIANT arrays,
+plain lists, and variant arrays.
 
 Run (SolidWorks open, seat free; ~5-10 min)::
 
@@ -98,33 +86,24 @@ def _seat_baseline(adapter, gap: int) -> tuple[str, float]:
 
 def _copy_with_mates(adapter, comp_name: str, new_z_mm: float,
                      variant: str, flip_override: bool | None = None) -> bool:
-    """One CopyWithMates2 call: repeat every mate, substitute the distance.
+    """Call ``CopyWithMates2`` repeating all 3 mates with a new Z distance.
 
-    Every array maps POSITIONALLY per seed mate, in the seed's mate order
-    (measured 2026-07-09: the value placed at index 0 -- the concentric --
-    was IGNORED and the distance mate copied with its index-1 entry 0.0,
-    landing every copy at Z=0 exactly; the API doc says ``Values`` is
-    "valid for distance, angle, and profile center mates only", i.e. the
-    entry under a dimension-less mate is dead). The seat triple is
-    concentric(0) / Front-plane distance(1) / Top-plane parallel(2), so the
-    Z substitution rides index ``DIST_IDX = 1``. ``variant`` picks the
-    marshaling: 'native' = every array in its native VT with raw
-    ``_oleobj_`` component pointers (the PROVEN contract), 'list' /
-    'variant' = the two known-broken encodings kept as regression probes.
-    Returns the post-call bushing count -- the caller judges success from
-    growth, never from CopyWithMates2's return value (it lies).
+    Arrays map positionally to the seed's mates in tree order: concentric (0),
+    Front-plane distance (1), Top-plane parallel (2). Entries under
+    dimension-less mates are ignored, so Z rides at ``DIST_IDX = 1`` (measured
+    2026-07-09: putting Z at index 0 left index 1 at 0.0 and landed copies at
+    Z=0). ``variant`` selects marshaling: ``'native'`` (typed VARIANT arrays
+    with raw ``_oleobj_`` pointers) vs ``'list'`` and ``'variant'`` (broken
+    encodings kept as regression probes). Returns the resulting bushing count;
+    ignore the bool return value.
     """
     model = adapter.currentModel
     comp = model.GetComponentByName(comp_name)
     if comp is None:
         raise RuntimeError(f"seed component not found: {comp_name!r}")
     repeat = [True] * SEED_MATES
-    # Values carry the POSITIVE magnitude (the seat authored abs(z), the
-    # production distance_driver idiom). The SIDE is INHERITED from the
-    # seed: Q5 measured FlipDimension as a NO-OP under Repeat=True (both
-    # bits land a +20 target at -20, the seed's side), so the bit below is
-    # kept only as the knob Q5 exercises -- never rely on it for side
-    # selection.
+    # Values take positive magnitude; copies inherit the seed's side because
+    # FlipDimension is ignored under Repeat=True (Q5 exercises flip_override).
     values = [0.0] * SEED_MATES
     values[DIST_IDX] = abs(new_z_mm) / 1000.0
     flip_align = [False] * SEED_MATES
@@ -135,10 +114,9 @@ def _copy_with_mates(adapter, comp_name: str, new_z_mm: float,
     orient = [0] * SEED_MATES
 
     if variant == "native":
-        # The PROVEN contract (session 8640c77b, phase W): EVERY array in its
-        # native VT with RAW `_oleobj_` component pointers -- VBA's exact wire
-        # shape. pywin32's plain lists marshal as VT_VARIANT arrays, which SW
-        # half-accepts: component copied, mates SILENTLY dropped.
+        # Native VT arrays with raw _oleobj_ pointers (matching VBA wire shape;
+        # session 8640c77b). Plain Python lists marshal as VT_VARIANT arrays
+        # and cause SolidWorks to copy the component while dropping its mates.
         args = (
             VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_DISPATCH,
                     [comp._oleobj_]),
@@ -166,10 +144,8 @@ def _copy_with_mates(adapter, comp_name: str, new_z_mm: float,
             VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_BOOL, lock_rot),
             VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_I4, orient),
         )
-    # The return value LIES (False even when the copy lands mated -- measured
-    # both ways on this seat), so success is judged by the caller from the
-    # component count/transforms, never from this bool. Span per the
-    # COM-operation invariant (AGENTS.md; codex #220).
+    # CopyWithMates2 returns False even on success; judge from bushing count
+    # and transforms. Wrap in a span for telemetry (codex #220).
     with _telemetry.span("assembly.copy_with_mates", variant=variant,
                          mates=SEED_MATES):
         adapter._attempt(lambda: model.CopyWithMates2(*args), default=None)
@@ -202,18 +178,16 @@ def build(adapter) -> dict[str, str]:
     pre_copy_names = {m["name"]
                       for m in ((adapter.list_mates()).data or [])}
 
-    # Q1: marshaling. The 'native' shape is the proven contract; 'list' and
-    # 'variant' stay as regression probes for the two known-broken encodings.
-    # Success = the bushing count GREW (the returned bool lies), and a failed
-    # shape only condemns THAT shape -- never the API (a working positive
-    # control exists: the UI command and the in-process VBA twin both copy;
-    # see memory/negative-result-positive-control.md).
+    # Q1: marshaling. Try native first, then list/variant regression shapes.
+    # Success means bushing count grew; a failure here indicates a marshaling
+    # bug (UI and VBA positive controls exist; see
+    # memory/negative-result-positive-control.md).
     n_before = len(_bushing_zs(adapter))
     variant = None
     for shape in ("native", "list", "variant"):
         try:
             n_now = _copy_with_mates(adapter, seed, GAP_Z[2], shape)
-        except Exception as exc:  # noqa: BLE001 -- probe reports, never hides
+        except Exception as exc:  # noqa: BLE001 (probe reports all errors)
             log(f"!! {shape} marshaling raised: {exc}")
             continue
         copied = n_now > n_before
@@ -223,16 +197,13 @@ def build(adapter) -> dict[str, str]:
             variant = shape
             break
     if variant is None:
-        # Raise so automation cannot read a marshaling regression as a
-        # passing run (codex #220). It is NOT proof the API is unusable --
-        # re-derive the wire shape against the VBA positive control before
-        # concluding anything.
+        # Raise so automation exits non-zero (codex #220).
         raise RuntimeError(
             "no copy under the shapes tried (native/list/variant) -- a "
             "marshaling regression; re-derive the wire shape against the "
             "VBA positive control")
 
-    # Q3: timed copies across gaps 3..N -- population grows each call.
+    # Q3: timed copies across gaps 3..N as population grows.
     times = []
     for k in range(3, 3 + N_COPIES - 1):
         t0 = time.perf_counter()
@@ -241,14 +212,10 @@ def build(adapter) -> dict[str, str]:
         times.append(dt)
         log(f"copy -> gap {k}: bushings={n_now} {dt:.2f}s")
 
-    # Q2 (informational pre-rebuild read; the GATE is the end-state
-    # validation below). A copy inherits the SEED'S SIDE of the anchor
-    # plane (Q5: FlipDimension is a no-op under Repeat=True), so the
-    # expected station for a copy is -abs(target): the seed sits on the
-    # negative side, and the one ladder target crossing zero (+0.737)
-    # legitimately lands mirrored. Production must therefore anchor
-    # re-valued distances so every station shares the seed's side (e.g.
-    # the neighbour-bushing anchor, PITCH/2 + k*PITCH).
+    # Q2 (pre-rebuild preview): copies inherit the seed's negative side of
+    # Front Plane (Q5: FlipDimension is ignored under Repeat=True), so targets
+    # crossing zero (+0.737) land at -abs(target). Production avoids zero
+    # crossings by anchoring to a neighbor bushing (PITCH/2 + k*PITCH).
     mates_after = _mate_count(adapter)
     zs = _bushing_zs(adapter)
     expected = sorted([GAP_Z[0], GAP_Z[1]]
@@ -262,14 +229,8 @@ def build(adapter) -> dict[str, str]:
         f"(first {times[0]:.2f}s, last {times[-1]:.2f}s -- growth says "
         f"whether the copy also pays the population tax)")
 
-    # Q5: FlipDimension semantics. Pinned 2026-07-09: on the Repeat path a
-    # re-valued dim's flip RESETS (the array is ignored -- both bits land a
-    # +20 target on the SEED's side, -20), and the copy inherits the seed's
-    # side of the anchor. Copy the seed (at Z=-62.77) to an unambiguous
-    # +20 mm target under both flip bits; the landings are asserted at the
-    # end-state validation (a break means the CopyWithMates2 flip contract
-    # CHANGED -- SW upgrade? -- and the seed-side rule must be
-    # re-validated).
+    # Q5: verify FlipDimension is ignored under Repeat=True (2026-07-09). Copy
+    # seed (Z=-62.77) to +20 mm with both flip bits; both should land at -20.
     q5_names: list[str] = []
     for flip in (False, True):
         before = set(component_names(adapter))
@@ -279,16 +240,14 @@ def build(adapter) -> dict[str, str]:
         log(f"Q5 flip={flip}: target +20.0 -> landed "
             f"{[round(component_transform(adapter, n)[11] * 1000.0, 3) for n in new]}")
 
-    # END-STATE VALIDATION (codex #220 rounds 3-5 converged here): every
-    # mutation -- ladder copies AND Q5 copies -- is done, ONE closing
-    # rebuild (asserted) solves the final assembly, and every invariant is
-    # proven on that post-rebuild end state. Nothing mutates after these
-    # checks, so no invariant can be silently invalidated by a later step.
+    # Post-rebuild end-state validation (codex #220 r3-r5): run one closing
+    # rebuild after all ladder and Q5 copies, then verify mate count, stations,
+    # and copied-mate health.
     model = adapter.currentModel
     if not bool(adapter._attempt(lambda: model.EditRebuild3(), default=False)):
         raise RuntimeError(
             "closing EditRebuild3 failed -- end state unproven")
-    # (1) Mate count: ladder copies + the two Q5 copies, all real.
+    # 1. Mate count (ladder + two Q5 copies).
     mates_final = _mate_count(adapter)
     want_final = mates_before + SEED_MATES * (N_COPIES + 2)
     if mates_final != want_final:
@@ -296,7 +255,7 @@ def build(adapter) -> dict[str, str]:
             f"end-state mates {mates_final} != {want_final} "
             f"(baselines {mates_before} + {SEED_MATES}x{N_COPIES} ladder "
             f"+ {SEED_MATES}x2 Q5) -- a copied mate dropped or never landed")
-    # (2) Stations: the ladder AND both Q5 copies at the seed side (-20).
+    # 2. Stations (ladder + both Q5 copies on the seed side at -20).
     zs_final = _bushing_zs(adapter)
     expected_final = sorted(expected + [-20.0, -20.0])
     if (len(zs_final) != len(expected_final)
@@ -305,9 +264,7 @@ def build(adapter) -> dict[str, str]:
         raise RuntimeError(
             f"end-state stations off: {zs_final} != {expected_final} "
             f"(ladder drift, Q5 contract break, or rebuild snap-back)")
-    # (3) Health: every mate any copy added (ladder + Q5) unsuppressed and
-    # error-free -- count/stations can hold while a mate sits suppressed or
-    # hard-errored with its bushing parked at the inserted transform.
+    # 3. Copied-mate health (no suppressed or hard-errored mates).
     unhealthy = []
     for m in ((adapter.list_mates()).data or []):
         if m["name"] in pre_copy_names:

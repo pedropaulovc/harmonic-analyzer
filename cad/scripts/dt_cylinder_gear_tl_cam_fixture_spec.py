@@ -1,90 +1,70 @@
 r"""Pure-data contract for the cylinder gears' cam turning fixture (MHA-DT-12-TL-01).
 
-Shop tooling, not a machine part (cad/docs/subsystem-identities.md), issue
-#2361. Each of the 20 MHA-DT-12 cylinder gears carries an integral eccentric
-cam whose throw is the channel's gain and whose lobe direction, read against
-the alignment notch, is the channel's phase. The gear's bore is reamed, its
-120 teeth and the notch are cut concentric on an arbor first; the cam is
-turned last, on this fixture, so throw and cam-to-notch phase are set once in
-the fixture and repeat over 20 gears without indicating each one.
+Shop tooling (cad/docs/subsystem-identities.md, #2361). Each of the 20
+MHA-DT-12 cylinder gears carries an integral eccentric cam whose throw sets
+channel gain and whose lobe angle relative to the alignment notch sets phase.
+The gear's bore is reamed, and its 120 teeth and notch are cut concentric on
+an arbor first. The cam is turned last on this fixture so throw and phase are
+set once and repeated across all 20 gears without indicating each part.
 
-The fixture is one made part, a round steel body gripped in the lathe's
-4-jaw, its turned register (the OD) indicated true, then the throw SET by the
-two jaws in line with the stub until a wrung gauge-block stack of twice the
-gear's throw (``THROW_STACK``) fills the gap the stub leaves a zeroed test
-indicator in half a turn, and left in the chuck
-for all 20 gears. Its front face carries, all bought
-(``dt_cylinder_gear_tl_vn_cam_*``, the MHA-DT-12-TL-00 kit):
+The fixture is a single round low-carbon steel body (< 3 lb) held in the
+lathe's 4-jaw chuck. Low-carbon steel grips the pressed dowel about three
+times harder than 6061 aluminum at the same interference, wears the small pin
+hole less, and stays round in the chuck jaws. Its OD register is indicated
+true, then the throw is set by moving the jaw pair in line with the stub
+until a wrung gauge-block stack of twice the throw (``THROW_STACK``) fills the
+gap between the stub and a zeroed test indicator after a half turn. The body
+stays in the chuck for all 20 gears. Bought kit components on the front face
+(``dt_cylinder_gear_tl_vn_cam_*``, kit MHA-DT-12-TL-00):
 
-* the stub, a 3/8 pull-out dowel pressed in a reamed hole set off the
-  register axis by the cam throw: the gear's Ø.3760 bore slides on it;
-* the clock pin, a class Z minus gauge pin cut short and pressed in a reamed
-  hole so it stands in ONE tooth space of the gear, the notched space itself
-  (the .016 notch kerf is too narrow for a pin; the pin locates on the two
-  flanks of the tooth space the kerf is sawn into);
-* the clamp, one 10-32 socket head screw and a #10 washer: the screw threads
-  into the dowel's tapped end and the washer bears on the gear's cam face
-  inside the cam circle.
+* stub: 3/8 pull-out dowel pressed in a reamed hole offset from the register
+  axis by the cam throw; the gear's Ø.3760 bore slides on it;
+* clock pin: class Z minus gauge pin cut short and pressed in a reamed hole
+  standing in the notched tooth space (the .016 kerf is too narrow for a pin,
+  so the pin locates on the two tooth-space flanks);
+* clamp: one 10-32 socket head screw and #10 washer threading into the dowel's
+  tapped end, bearing on the gear's cam face inside the cam circle.
 
-Why one centre clamp, not screws on the disc face: the turning tool runs the
-cam OD down to the disc face, so in front of the disc face it sweeps every
-point farther from the lathe axis than the cam radius, and the exposed disc
-face is all farther than that. Nothing may bear there. The washer and screw
-head stay inside the cam circle (``TOOL_SWEEP_MARGIN``). Cutting torque turns
-the gear clockwise seen from the tailstock about the stub, for every
-position of the cut (``CUT_TURNS_GEAR_CLOCKWISE``); the fitter turns the gear
-clockwise onto the pin before tightening, so the cut seats it (TL-00 steps).
+A single center clamp is required because the turning tool turns the cam OD
+down to the disc face, sweeping every point outside the cam radius. The washer
+and screw head stay inside that sweep (``TOOL_SWEEP_MARGIN``). Cutting torque
+turns the gear clockwise about the stub seen from the tailstock at every work
+angle (``CUT_TURNS_GEAR_CLOCKWISE``); the fitter turns the gear clockwise onto
+the clock pin before tightening so the cut seats it (TL-00 steps).
 
-Body material: low-carbon steel, not 6061. The clamp screw's preload pulls
-on the pressed dowel; steel grips the dowel about three times harder than
-aluminium at the same interference, wears the small pin hole less and keeps
-the register round in the jaws. The body still weighs under 3 lb.
-
-Frame (the SolidWorks model): the register axis, which is the lathe axis
-once indicated, is model Z through the origin. The back face (Z0) faces the
-chuck; the front face (Z = THICKNESS) seats the gear's back face. The stub
-stands on -Y so the cam lobe points +Y in this frame. The clock pin is
-clocked about the stub (the gear's bore axis), counter-clockwise of the +Y
-line through it seen from +Z (the tailstock), by ``PIN_PHASE_DEG``: the
-gear's lobe-to-notch phase (``dt_cylinder_gear_phase_band.CAM_NOTCH_PHASE_DEG``,
-the lobe cut half a pitch clockwise of a crest and the notch half a pitch
-counter-clockwise of it, #749) plus the seated half-play
-(``SEATED_HALF_PLAY_DEG``), about 3.19 deg, so a gear turned onto the pin
-seats its notch on the phase. Every number of the gear is imported from
+SolidWorks frame: Z through the origin is the register (lathe) axis. Z=0 faces
+the chuck; Z=THICKNESS seats the gear's back face. The stub sits on -Y so the
+cam lobe points +Y. The clock pin is clocked CCW of +Y about the stub (seen
+from +Z, tailstock) by ``PIN_PHASE_DEG``: ``dt_cylinder_gear_phase_band
+.CAM_NOTCH_PHASE_DEG`` (#749, lobe half a pitch CW of a crest, notch half a
+pitch CCW) plus ``SEATED_HALF_PLAY_DEG`` (~3.19 deg total), placing a seated
+gear's notch on the target phase. Gear dimensions come from
 ``dt_cylinder_gear_spec`` and ``dt_cylinder_gear_phase_band``.
 
-Accuracy (this module asserts only what is true). MHA-DT-12 prints throw
-.3402 +/-.0020 (owner ruling 2026-11-08, #2144 item 8.2) and cam phase
-3.0 +/-.7 deg (``dt_cylinder_gear_phase_band``, band by delegated ruling
-2026-11-17 on #2361); every gear is held to that print.
+Accuracy (MHA-DT-12 prints throw .3402 +/-.0020 per owner ruling 2026-11-08,
+#2144 item 8.2, and cam phase 3.0 +/-.7 deg per delegated ruling 2026-11-17 on
+#2361):
 
-* Throw is set, not cut to a number: a dial test indicator is zeroed on the
-  stub where the stub stands nearest it, the chuck is turned half a turn, and
-  the jaws in line with the stub are moved until the shop's gauge blocks
-  wrung to twice the throw (``THROW_STACK``) read zero within
-  ``THROW_READING_BAND`` between the stub and the stylus. The indicator
-  reads only near its zero, so its error over travel is not in the throw,
-  and the stub hole's station and the register's indication drop out. What
-  is left is ``THROW_GAP_TERMS`` (``THROW_SET_MAX_MM``) plus each gear's
-  bore floating on the stub (``BORE_FLOAT``); ``THROW_ERROR_MAX_MM`` is
-  asserted inside the print.
-* Phase is not set by reading: the pin hole and stub hole stations (+/-.002
-  each), the register's indication and the jaw pair's line put a fixed error
-  of up to ``PHASE_FIXED_WORST_DEG`` (.47 deg) on all 20 gears, and each gear
-  adds its bore float and tooth form (``PHASE_PER_PART_WORST_DEG``, .13 deg).
-  The gear-to-gear part is asserted inside the error budget's per-channel
-  ``cam_phase`` (+/-.25 deg) and the total, ``PHASE_TOTAL_WORST_DEG``
-  (.68 deg), inside the print's +/-.7 deg; the common part is a common cam
-  phase, which error_budget.yaml records and scores. A reading of
-  the phase on the set fixture was weighed and rejected: its baseline is the
-  .34 throw, so a .001 reading moves the phase about .17 deg
-  (``PHASE_PER_THOU_READING_DEG``). Every gear seats on the same flank of the
-  pin (TL-00 step 17), so the pin stands its mean half-play
-  (``SEATED_HALF_PLAY_DEG``, .19 deg) counter-clockwise of the phase and a
-  nominal fixture's common error is nil.
+* Throw is set with a gap check: zero a dial test indicator at the stub's
+  closest point, turn the chuck 180 deg, and adjust the inline jaws until
+  ``THROW_STACK`` reads zero within ``THROW_READING_BAND``. Reading near zero
+  drops indicator travel error, stub-hole station error, and register
+  indication out of the throw. Remaining error is ``THROW_GAP_TERMS``
+  (``THROW_SET_MAX_MM``) plus ``BORE_FLOAT``; ``THROW_ERROR_MAX_MM`` stays
+  inside print.
+* Phase comes from hole stations (+/-.002 each), register indication, and
+  jaw-line alignment, putting up to ``PHASE_FIXED_WORST_DEG`` (.47 deg) common
+  error on all 20 gears (tracked in error_budget.yaml). Per-part bore float
+  and tooth form add ``PHASE_PER_PART_WORST_DEG`` (.13 deg), inside the
+  budget's +/-.25 deg ``cam_phase``; ``PHASE_TOTAL_WORST_DEG`` (.68 deg) stays
+  inside +/-.7 deg. Setting phase by indicator on the fixture was rejected
+  because a .001 error over the .34 throw baseline shifts phase ~.17 deg
+  (``PHASE_PER_THOU_READING_DEG``). Every gear seats on the same pin flank
+  (TL-00 step 17), so offsetting the pin CCW by ``SEATED_HALF_PLAY_DEG``
+  (.19 deg) leaves zero nominal common error.
 
-The hole stations carry the shop table's +/-.002 for a reamed hole from its
-datum and nothing tighter: one tool made once, cut to a number.
+Hole stations use the shop's +/-.002 reamed-hole tolerance with no tighter
+callouts.
 """
 
 from __future__ import annotations
@@ -167,8 +147,8 @@ if BODY_WEIGHT_LB > 3.0:
     raise AssertionError("the fixture body is heavier than it needs to be")
 
 # --- Stub: the pull-out dowel at the throw ------------------------------------------
-# Printed on the .0001 grid at the gear's own printed .3402 (the gear model's
-# 8.64 mm prints at four places; the fixture's print IS its model).
+# Printed on the .0001 grid at the gear's printed .3402 (the gear model's
+# 8.64 mm prints at four places; the fixture's print matches its model).
 POSITION_PLACES = 4
 STUB_OFFSET = round(THROW / INCH, POSITION_PLACES) * INCH
 # +/- on each hole coordinate from the register axis: the shop table's row for
@@ -202,14 +182,12 @@ if STUB_STAND + STUB_STAND_BAND >= GEAR_THICKNESS_MIN:
     raise AssertionError("the stub stands proud of the gear's cam face")
 
 # The clamp pulls the pressed dowel out of the body. TL-00 has item 5
-# tightened snug by hand with the 5/32 hex key held by its SHORT arm, so the
-# torque is that arm times a finger force. The short arm of a 5/32 key is
-# .750-.938 long (ASME B18.3, Unbrako Socket Products Engineering Guide
-# p. 32, https://unbrako.com/docs/engguide.pdf, read 2026-11-14); the finger
-# force at its end, 15 lbf, is an ASSUMPTION, not measured. Preload from
-# T = K D P with K = .20, as-received steel screw into steel (the same guide,
-# p. 62). The press (steel in steel, the least interference, Lamé for a pin
-# in a large body) holds that preload.
+# tightened snug by hand using the short arm of a 5/32 hex key (.750-.938 in
+# per ASME B18.3, Unbrako Socket Products Engineering Guide p. 32,
+# https://unbrako.com/docs/engguide.pdf, read 2026-11-14). Finger force of
+# 15 lbf at the key end is assumed (unmeasured). Preload uses T = K D P with
+# K = .20 for as-received steel screw in steel (same guide, p. 62). The steel
+# press (minimum interference, Lamé for pin in large body) holds that preload.
 _STEEL_E_PSI = 30.0e6
 _FRICTION = 0.15
 KEY_SHORT_ARM_MAX_IN = 0.938
@@ -235,14 +213,13 @@ if STUB_RETENTION_MARGIN < 1.5:
 # the throw off the lathe axis, so the stub hole's station drops out.
 REGISTER_TIR = 0.001 * INCH
 REGISTER_OFFSET = REGISTER_TIR / 2.0
-# The throw is read as a gap, not as a travel. Item 2 orbits the lathe axis,
-# so in half a turn it stands twice the throw farther from an indicator
-# zeroed on it at its nearest; the shop's gauge blocks wrung to that length
-# (cad/config/shop-equipment/ gauges.gauge-blocks-mitutoyo, the 81-piece
-# inch set: .1001-.1009 by .0001, .101-.149 by .001, .050-.950 by .050) must
-# bring the indicator back to zero. A 1 in dial indicator swept over the .68
-# is not used: its error over that many turns of its hand is not known to
-# the shop, and item 2 orbits off its plunger (Codjiflo, #2712).
+# Throw is read as a gap: item 2 orbits the lathe axis, so in half a turn it
+# stands twice the throw farther from an indicator zeroed at its closest point.
+# Shop gauge blocks wrung to that length (cad/config/shop-equipment/
+# gauges.gauge-blocks-mitutoyo, 81-piece inch set: .1001-.1009 by .0001,
+# .101-.149 by .001, .050-.950 by .050) must return the indicator to zero.
+# Sweeping a 1 in dial indicator over .68 is avoided because multi-turn error
+# is unknown and item 2 orbits off the plunger (Codjiflo, #2712).
 THROW_STACK_BLOCKS_IN = (0.1004, 0.130, 0.450)
 THROW_STACK = sum(THROW_STACK_BLOCKS_IN) * INCH
 if abs(THROW_STACK - 2.0 * STUB_OFFSET) > 1e-9:
@@ -264,8 +241,8 @@ THROW_READING_BAND = 0.001 * INCH
 #   found until the reading no longer moves, half a division; three of them
 #   (about 2 deg of chuck each: e(1 - cos 2.2 deg) = .00025).
 # * stack: three shop-grade blocks, each within about .00002 (ASME B89.1.9
-#   grade AS-2 limit deviation up to 1 in); .00003 a block charged with its
-#   wring (an ASSUMPTION: the set's grade certificate is not recorded).
+#   grade AS-2 limit deviation up to 1 in); .00003 per block including wring
+#   (assumed; the set's grade certificate is unrecorded).
 THROW_GAP_TERMS = {
     "band": THROW_READING_BAND,
     "reading": THROW_INDICATOR_DIVISION,
@@ -281,10 +258,9 @@ THROW_SET_MAX_MM = THROW_GAP_ERROR_MAX / 2.0 + abs(STUB_OFFSET - THROW)
 THROW_ERROR_MAX_MM = THROW_SET_MAX_MM + THROW_PER_PART_MAX_MM
 if THROW_ERROR_MAX_MM > THROW_TOLERANCE:
     raise AssertionError("a gear's throw can leave MHA-DT-12's printed band")
-# The jaw pair moves item 1 along its own line; item 2 stands in that line by
-# eye, within JAW_LINE_ERROR_DEG (an ASSUMPTION), so the move it needs (the
-# stub's station error, the register's offset and the .0001 rounding) puts a
-# little of itself across the throw line, a phase term.
+# The jaw pair moves item 1 along its line; item 2 is aligned by eye within
+# JAW_LINE_ERROR_DEG (assumed), projecting part of the adjustment (stub station
+# error, register offset, and .0001 rounding) across the throw line into phase.
 JAW_LINE_ERROR_DEG = 5.0
 THROW_CORRECTION_MAX = abs(STUB_OFFSET - THROW) + POSITION_BAND + REGISTER_OFFSET
 AXIS_LATERAL = REGISTER_OFFSET + THROW_CORRECTION_MAX * math.sin(
@@ -356,14 +332,14 @@ SCREW_ENGAGEMENT_MIN = (
 )
 if SCREW_ENGAGEMENT_MAX >= DOWEL_THREAD_DEPTH_MIN:
     raise AssertionError("the clamp screw bottoms in the dowel's tap")
-# Full thread only (rule 18): the overlap less the screw's chamfered point,
-# which runs slightly below the thread root (ASME B18.3, Unbrako guide p. 13),
-# one external thread height 0.61343P (ASME B1.1) at 45 deg; and less the
-# dowel's tap mouth, taken as a 90 deg countersink to the major diameter, one
-# internal thread depth 0.54127P (ASME B1.1; the catalogue gives no mouth
-# form, so an ASSUMPTION). The least full thread, .12 (0.63D), is printed
-# alone; .12-.21 (0.63D-1.10D) is under rule 18's 1.5D floor, the exception
-# MHA-DT-12-TL-00 RV-01 (cad/config/assemblies).
+# Full thread only (rule 18): overlap minus the screw's 45 deg chamfered point
+# (runs slightly below thread root per ASME B18.3, Unbrako guide p. 13; one
+# external thread height 0.61343P per ASME B1.1) and the dowel's tap mouth
+# (assumed 90 deg countersink to major diameter, one internal thread depth
+# 0.54127P per ASME B1.1, since the catalogue omits mouth form). Least full
+# thread .12 (0.63D) is printed alone; .12-.21 (0.63D-1.10D) is under rule 18's
+# 1.5D floor and covered by exception MHA-DT-12-TL-00 RV-01
+# (cad/config/assemblies).
 SCREW_POINT_INCOMPLETE = 0.61343 * SCREW.pitch
 TAP_MOUTH_INCOMPLETE = 0.54127 * SCREW.pitch
 SCREW_FULL_THREAD_MIN = (
@@ -391,13 +367,11 @@ if not CUT_TURNS_GEAR_CLOCKWISE:
     raise AssertionError("the cut can unseat the gear from the clock pin")
 
 # --- Clock pin: a class Z gauge pin in the notched tooth space ---------------------
-# Printed coordinates from the register axis, on the .0001 grid. The pin
-# stands at radius PIN_RADIUS from the stub, PIN_PHASE_DEG from the throw
-# line: the gear's lobe-to-notch phase (PHASE_DEG) plus the seated half-play
-# (``SEATED_HALF_PLAY_DEG``, below). Its radius is a function, not a number:
-# the pin enters a tooth space only from about 1.260 out (``_play_table``),
-# and the stub and pin stations each move it .002, so it stands .004 farther
-# out than the bare entry radius.
+# Printed coordinates from the register axis on the .0001 grid. The pin sits at
+# radius PIN_RADIUS from the stub and angle PIN_PHASE_DEG from the throw line
+# (PHASE_DEG plus SEATED_HALF_PLAY_DEG below). The pin enters a tooth space
+# only past ~1.260 (``_play_table``), so it stands .004 outside bare entry to
+# absorb +/-.002 on both stub and pin stations.
 PIN_X = -0.0704 * INCH  # -X: counter-clockwise of +Y seen from the tailstock
 PIN_Y = 0.9246 * INCH
 PIN_RADIUS = math.hypot(PIN_X, PIN_Y + STUB_OFFSET)

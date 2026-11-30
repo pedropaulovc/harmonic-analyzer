@@ -29,54 +29,28 @@ from cone_stations import PIVOT_STATION, T006_NORTH_FACE
 UNIT = drawing_unit("parts/dt-cone-tip-block", _config.parts("dt-cone-tip-block"))
 
 
-# Small black-steel clamp block on the swing platform that carries the axial
-# end-play adjuster. See build_dt_cone_tip_block.py for the derivation; this module
-# is the drawing's single source of the marked dimensions.
+# Small black-steel clamp block on the swing platform carrying the axial
+# end-play adjuster (derivation in build_dt_cone_tip_block.py).
 #
-# User ruling (2026-09-29, eight-views-4.png lower right: a plain black
-# rectangular block standing directly on the swing platform, a round-head
-# pinch screw on its side face, the shaft tip entering it): the block is a
-# STRAIGHT PRISM standing on the platform top, held by one #4-40 socket head
-# cap screw rising from under the platform into a blind tapped hole in the
-# foot.  Its station is fixed by that hole, so every fit closes by print
-# tolerance (build_dt_drive_train_assembly proves the cross-part stacks against
-# the bands exported here).
-# U24b (2026-09-23): the adjuster thread's side walls keep the wall target at
-# the printed width and passage-centre bands.
-# r3 (user ruling, Main option (a), 2026-09-25): a width whose lower limit
-# keeps the 5/8 pinch screw (McMaster 91794A112) PINCH_SCREW_RECESS_MM short
-# of the -X face (asserted with the screw below).  #2697: .68, .01 over the
-# narrowest such width, so its half (PassageCenter .34) and the tap's .30
-# stand on the .01 grid and print .XX.
+# User ruling 2026-09-29 (eight-views-4.png lower right): straight rectangular
+# prism standing on the platform top, fastened by a #4-40 SHCS from underneath
+# into a blind foot tap. Cross-part stacks check against the exported bands in
+# build_dt_drive_train_assembly.
+# Width .68 (#2697; U24b 2026-09-23; r3 Main option (a) 2026-09-25): lower
+# limit keeps 5/8 pinch screw (McMaster 91794A112) recessed from -X by
+# PINCH_SCREW_RECESS_MM, and half-width (.34) and foot tap (.30) sit on .01.
 BLOCK_X = 17.272  # .68 plan width across the shaft
-# Plan depth along the shaft: cone_tip_cluster's BLOCK_DEPTH_MM, deep enough
-# for the 1/4-28 end screw's full thread past both mouth countersinks at the
-# printed limits: 1.52 D (END_SCREW_ENGAGEMENT_MIN_MM) at the .XX depth's
-# shallow limit, over the 1.5 D floor (END_SCREW_EMBED_WINDOW below).  It
-# prints .XX: the window holds at the title block's +/-.01 (machinist review
-# of PR 2's farm proof, rule 3: engagement is no clearance, wall or floor,
-# and rule 19: no band tightened to rescue a thread).  Owner ruling
-# 2026-11-20 (#2726): .44, so its half, .22, the foot tap's station
-# (FootTapZ), prints .XX on the .01 grid; the pinch hole stands .22 off the
-# north face, on the half depth.
+# Plan depth along shaft (cone_tip_cluster.BLOCK_DEPTH_MM; owner ruling
+# 2026-11-20 #2726): .44 at .XX (+/-.01; rules 3 and 19, PR 2 machinist review).
+# Keeps 1.52D full thread (1/4-28 end screw) past both countersinks at shallow
+# limit (> 1.5D floor), and places FootTapZ and PinchDepthCenter at .22 on .01.
 BLOCK_Z = cone_tip_cluster.BLOCK_DEPTH_MM  # .440
 
-# Owner decision C1 keyed (2026-11-09, PR #1992): MHA-DT-04 now ends inside
-# T024, so the block moved south to keep the end screw on T006's pivot (the
-# research put its south face .300 off the layout T006 north face).  It stays
-# a straight prism held by one screw in a fixed platform hole under its
-# centre (user ruling 2026-09-29), so the platform's HoldDownZ prints the
-# centre's offset from the pivot, on the .001 in grid so it prints exactly.
-# Owner ruling 2026-11-09 (relayed by ImplementC1KeyedOpus): .738, .033 south
-# of the research's station; #2697: .731.  Owner ruling 2026-11-20 (#2726):
-# with the 3/4 end screw (91794A559) and the .44 block, .654, .077 north of
-# #2697's station, centres the end screw's worst embed stack
-# (build_dt_drive_train_assembly's END_SCREW_EMBED_WORST_MM, the pushed
-# post's one-sided clearance included) in its 1.5 D engagement window: about
-# 1.26 mm a side, at the shallow end to the 1.5 D floor and at the deep end
-# to the head's air off the north face.  The realized south face stands
-# TIP_BLOCK_GAP_MM (.34647) north of the layout T006 north face.  Every
-# consumer reads the block's stations from here.
+# Block station along cone axis (owner decision C1 keyed, 2026-11-09, PR #1992;
+# user ruling 2026-09-29; owner ruling 2026-11-20 #2726): .654 from pivot
+# centers the 3/4 end screw (91794A559) embed stack in its 1.5D engagement
+# window (~1.26 mm margin on both shallow 1.5D and deep head-clearance ends).
+# South face stands TIP_BLOCK_GAP_MM (.34647) north of layout T006 north face.
 TIP_BLOCK_PIVOT_OFFSET = 16.6116  # .654
 TIP_BLOCK_STATION = PIVOT_STATION - TIP_BLOCK_PIVOT_OFFSET
 TIP_BLOCK_NORTH_FACE = TIP_BLOCK_STATION + BLOCK_Z / 2.0
@@ -84,85 +58,54 @@ TIP_BLOCK_SOUTH_FACE = TIP_BLOCK_STATION - BLOCK_Z / 2.0
 TIP_BLOCK_NORTH_FACE_PIVOT_OFFSET = PIVOT_STATION - TIP_BLOCK_NORTH_FACE  # .434
 TIP_BLOCK_GAP_MM = TIP_BLOCK_SOUTH_FACE - T006_NORTH_FACE  # .34647
 
-# The adjuster and cone journal share one height above the platform top.
-# Free material above the slit floor and the pinch screw's rise stay fixed.
+# Adjuster and cone journal share one height above the platform top.
 ADJUSTER_AXIS_HEIGHT = CONE_AXIS_HEIGHT_MM
-# User ruling U24b (2026-09-23, W-target): the pinch screw sits about 8.9 mm
-# above the adjuster axis and the top about 14.5 mm above it, so the slit-mouth
-# web between the pinch clearance hole and the adjuster thread root, and the
-# ligament over the pinch hole, both keep the wall target after edge breaks at
-# the printed limits.
-# r3 (codex FIX review of 72ab, 2026-09-25): the print locates the pinch hole
-# straight from the foot (PinchHeight, .XX) rather than chaining it off the
-# adjuster axis.  PINCH_RISE stays the design offset; it no longer prints.
+# U24b (2026-09-23): pinch screw ~8.9 mm above adjuster axis, top ~14.5 mm
+# above, keeping slit-mouth web and top ligament above wall target after edge
+# breaks. Located directly from the foot as PinchHeight (.XX; r3 codex review
+# of 72ab, 2026-09-25).
 BLOCK_HEIGHT = 52.578  # 2.07
 TOP_ABOVE_AXIS = BLOCK_HEIGHT - ADJUSTER_AXIS_HEIGHT
 PINCH_HEIGHT = 46.99  # 1.85
 PINCH_RISE = PINCH_HEIGHT - ADJUSTER_AXIS_HEIGHT
-# The printed grade of every dimension a stack reads; DRAWING_PRECISION must
-# carry the same (checked at the end of this module).  Every dimension prints
-# the title block's general band for its places (machinist review of
-# d84a42ca7: the former explicit +/-0.10 on the axis height and the tap's
-# stations had no fit the reader could see; the stacks close at .XX and .XXX).
-# The width's band lands on the +X face (PassageCenter and FootTapX locate
-# from the -X face), which stands over the plate's narrow west edge
-# (build_dt_drive_train_assembly's print-worst containment).  Machinist
-# review of 83e3370f9 (rules 4 and 19, gating): a symmetric .XXX band bought
-# that containment with a tight band on a size that only has to stay inside
-# an edge.  The face may only come in, so the width carries a one-sided band
-# under its nominal (rule 3: the band tolerances it, its places only
-# spell it): containment holds at the nominal and the -X-face webs and the
-# pinch screw's tip recess hold at its lower limit.
+# Stack-checked precision grades (verified against DRAWING_PRECISION below;
+# general title-block tolerances per machinist review of d84a42ca7).
+# Width carries a unilateral +.000/-.020 band (machinist review of 83e3370f9,
+# rules 3, 4, 19): PassageCenter and FootTapX reference -X, so width variation
+# lands on +X, keeping the block inside the platform's west edge at nominal
+# while webs and pinch-screw recess hold at the lower limit.
 BLOCK_WIDTH_BAND = (0.0, -0.508)  # +.000/-.020
 BLOCK_WIDTH_PLACES = 2
 BLOCK_DEPTH_PLACES = 2
 BLOCK_HEIGHT_PLACES = 2
-# .XX: the tip's vertical alignment with the post journal
-# (build_dt_drive_train_assembly's vertical take-up) reads this band.
+# .XX: read by build_dt_drive_train_assembly vertical take-up.
 AXIS_HEIGHT_PLACES = 2
 PINCH_HEIGHT_PLACES = 2
-# .XX (#2697): turning the post on its letter M holes takes up the tip's whole
-# lateral error with room to spare (build_dt_drive_train_assembly's
-# TIP_LATERAL_CAPACITY_MM).
+# .XX (#2697): post swivel on letter M holes absorbs lateral error with margin.
 PASSAGE_CENTER_PLACES = 2
-# The pinch hole stands .22 from the north face, on the .01 grid at .XX
-# (machinist review of PR 2's farm proof, rule 3: no function needs a .XXX
-# station), on the .44 block's half depth (#2726); PINCH_Z is its centre off
-# the half depth (model +Z north).
+# Pinch hole .22 from north face at .XX (PR 2 machinist review, rule 3; #2726).
+# PINCH_Z is offset from mid-depth (model +Z north).
 PINCH_DEPTH_CENTER = 5.588  # .22
 PINCH_DEPTH_PLACES = 2
 PINCH_Z = BLOCK_Z / 2.0 - PINCH_DEPTH_CENTER
 SLIT_W_PLACES = 2
-# The slit depth does not print: its modelled floor stands wholly inside the
-# adjuster tap drill (checked below), so the print says SLOT INTO BORE on the
-# slit width instead.  The floor stays 0.65 under the axis: inside the 1/4-28
-# tap drill by the margins checked below.
+# Slit depth is omitted from the drawing (printed as SLOT INTO BORE on SlitW)
+# because the modeled floor sits 0.65 mm below the axis, wholly inside the
+# 1/4-28 tap drill.
 SLIT_FLOOR = ADJUSTER_AXIS_HEIGHT - 0.65
-# Tool-audit ruling Q10 (owner, 2026-11-23, verbatim: "Print .06 (.050-.070)
-# and use the owned 2-3/4 x .064 saw on the 1 in arbor, IF the owned saw's
-# hole is 1 in"; the condition met 2026-11-24, owner: "the larger slitting
-# saws have 1in bore diam"): .06, .050-.070 at the title block's .XX band,
-# so the owned .064 saw cuts it at one width (.05 before, which no owned saw
-# cut).  What the pinch asks of the width: the #4-40 screw draws the two
-# jaws onto the 1/4-28 end screw, by that thread's 2A/2B fit whatever the
-# slit's width, so a wider slit only leaves the jaws more room before they
-# meet (.050 at its narrowest, .040 before), and each jaw is .31 thick at
-# the .68 width (.315 before).  The checks below that read the width, each
-# at its printed limits: the slit-mouth web under the pinch hole (it grows:
-# the wider slit meets the thread root lower), the #30 clearance drilled to
-# the slot without its point scarring the far jaw, and 1.5 D of the pinch
-# screw's thread in the far jaw past the widest slit (2.14 D; 2.19 D
-# before).  The slit's floor does not move.
+# Tool-audit ruling Q10 (owner 2026-11-23 / 2026-11-24, 1 in bore .064 saw):
+# .06 at .XX (.050-.070) so the owned 2-3/4 x .064 saw cuts it in one pass.
+# Leaves .31 jaws at .68 width, >= .050 slit gap, and 2.14D pinch-screw
+# engagement in the far jaw (checks below verify slit-mouth web, drill point
+# clearance at far jaw, and 1.5D thread engagement).
 SLIT_W = 1.524  # .06
 SLIT_DEPTH = BLOCK_HEIGHT - SLIT_FLOOR
-# Owner decision C1 keyed (2026-11-09, PR #1992): the end screw, McMaster
-# 91794A559 (1/4-28 x 3/4 slotted fillister, 18-8, owner ruling 2026-11-20,
-# #2726; MHA-DT-39 with its drilled pivot hole), threads through the block
-# from the north face; its end bears on the brass bushing bonded on T006's
-# pivot and sets the shaft's end play
-# (cone_stack_end_play.SHAFT_END_PLAY); the pinch slit locks it.  The thread
-# is tapped THROUGH with a 90-degree countersink at both mouths (rule 18 E11/W1,
-# Main 2026-09-24: no floor to break out, no tap lead to deduct).
+# End screw (owner decision C1 keyed, 2026-11-09, PR #1992; owner ruling
+# 2026-11-20 #2726): McMaster 91794A559 (1/4-28 x 3/4 slotted fillister, 18-8,
+# drilled pivot hole MHA-DT-39) threads through from north face to set shaft
+# end play (cone_stack_end_play.SHAFT_END_PLAY), locked by pinch slit. Tapped
+# through with 90-deg countersinks at both mouths (rule 18 E11/W1, Main
+# 2026-09-24).
 ADJUSTER_THREAD = cone_tip_cluster.ADJUSTER_THREAD
 if end_screw_stock.THREAD != ADJUSTER_THREAD or (
     end_screw_stock.SKU != cone_tip_cluster.END_SCREW_SKU
@@ -190,11 +133,8 @@ ADJUSTER_PITCH_DIA_LIMITS_MM = (
     (_D_IN - 0.649519 * _P_IN) * 25.4,
     (_D_IN - 0.649519 * _P_IN + _ADJ_PD_2B_TOL_IN) * 25.4,
 )
-# 90-degree countersink on each mouth to .007 in over the major, so the first
-# thread starts full rather than on a feather edge (Main, 2026-09-24).  Its
-# depth is the 45-degree break on the tap drill;
-# the callout prints its diameter .XXX, so the engagement books the deepest
-# countersink that band allows.
+# 90-deg countersink on each mouth (.007 in over major) for a clean first
+# thread (Main 2026-09-24). Callout prints .XXX; engagement books max depth.
 ADJUSTER_CSK_DIA = _ADJ_MAJOR_MM + 0.007 * 25.4  # .257
 ADJUSTER_CSK = (ADJUSTER_CSK_DIA - ADJUSTER_BORE_DIA) / 2.0
 if ADJUSTER_CSK_DIA < _ADJ_MAJOR_MM:
@@ -211,8 +151,7 @@ PINCH_CLEARANCE_SPEC = HoleSpec(
 )
 PINCH_CLEARANCE_DIA = blind_cut_dia_mm(PINCH_CLEARANCE_SPEC)
 
-# Prove every web against what the PRINT permits, not just nominal CAD (the
-# wall target at the worst case of the printed bands).
+# Check every web at print-worst limits against the .080 in wall target.
 _DRILLED_HOLE_PLUS_MM = _printed_tolerance.drilled_oversize_mm(unit=UNIT)
 
 
@@ -222,7 +161,7 @@ def _printed_limits(nominal: float, places: int) -> tuple[float, float]:
     return nominal + lower, nominal + upper
 
 
-# (min, max) of the width, which carries its own band rather than a grade.
+# Width (min, max) from its explicit unilateral band.
 _width_lower, _width_upper = deviations(BLOCK_WIDTH_BAND)
 BLOCK_WIDTH_LIMITS = (BLOCK_X + _width_lower, BLOCK_X + _width_upper)
 
@@ -334,12 +273,10 @@ for _name, _web in (
         )
 if WORST_SCREW_ENVELOPE_GAP_MM <= 0.0:
     raise AssertionError("pinch screw can collide with the installed adjuster")
-# The slit must open into the adjuster thread or its jaws never grip it.  The
-# print states that extent (SLOT INTO BORE) rather than a depth: the model's
-# floor (SlitDepth down from the top) stands wholly inside the tap drill, so
-# the cut leaves no floor face to measure to.  WORST_SLIT_BREAKTHROUGH_MM is
-# how far that modelled floor stands under the tap-drill crown.  Below the
-# crown the slit may run on: the jaws only lengthen.
+# The slit must open into the adjuster thread so its jaws grip the screw. The
+# drawing states SLOT INTO BORE because the modeled floor stands wholly inside
+# the tap drill, leaving no measurable floor face. WORST_SLIT_BREAKTHROUGH_MM
+# is the margin below the tap-drill crown.
 SLIT_BREAKTHROUGH_MARGIN_MM = 0.25
 WORST_SLIT_BREAKTHROUGH_MM = ADJUSTER_AXIS_HEIGHT + ADJUSTER_BORE_DIA / 2.0 - SLIT_FLOOR
 if WORST_SLIT_BREAKTHROUGH_MM < SLIT_BREAKTHROUGH_MARGIN_MM - 1e-9:
@@ -355,19 +292,12 @@ if (
         "the slit floor leaves a face outside the adjuster tap drill; "
         "SLOT INTO BORE no longer describes it"
     )
-# r3 blocker (codex FIX review of 72ab): the Ø3.26 near-jaw clearance printed
-# 6.9 blind, a .X depth whose 6.1 floor stops short of a near jaw the print
-# lets reach 8.47, so the screw could thread-lock in the near jaw and never
-# pinch.  It now prints DRILL TO SLOT: full diameter until it opens into the
-# slit.  The model keeps its blind depth exactly to the nominal near wall,
-# where the drill point ends in the slit, so the solid is the same.
+# Near-jaw pinch clearance prints DRILL TO SLOT (r3 codex review of 72ab: a
+# fixed blind depth could stop short of a thick near jaw and thread-lock the
+# screw). Modeled blind to the nominal near slit wall.
 #
-# The near wall's worst station from the +X (drilling) face, taking the
-# deeper of the two datums PassageCenter could print from -- the width's band
-# on that side under the -X datum the print uses -- less half the narrowest
-# slit.  Drilled full diameter PINCH_BREAKTHROUGH_MARGIN_MM past it, the
-# 118-degree point must meet the far jaw (the narrowest slit's width on)
-# inside the tap drill already through it.
+# Check that drilling full diameter PINCH_BREAKTHROUGH_MARGIN_MM past the worst
+# near wall keeps the 118-deg drill point inside the far jaw's tap drill.
 PINCH_BREAKTHROUGH_MARGIN_MM = 0.25
 DRILL_POINT_ANGLE_DEG = 118.0
 WORST_PINCH_NEAR_WALL_MM = (
@@ -407,14 +337,11 @@ if (
     or PINCH_CLEARANCE_DIA <= THREAD_MAJOR_MM[PINCH_THREAD]
 ):
     raise AssertionError("the far jaw is not tapped full-thread through to the slit")
-# drawing-guidelines.md rule 18 (thread engagement) E1 (user ruling, Main option (a), 2026-09-25): a #4-40 x 5/8 18-8
-# stainless fillister screw (McMaster 91794A112, 15.875 under the head) seats
-# on the +X face and threads only into the far jaw, whose thread starts at the
-# slit's far wall.  From the head face that wall stands at most the +X half
-# (its worst under the print's datum) plus half the widest slit, so the far
-# jaw keeps >= 1.5D of thread there; and at the width's lower limit the tip
-# stays PINCH_SCREW_RECESS_MM inside the -X face.  (72ab measured the
-# engagement to the NEAR wall, crediting the slit's width as thread.)
+# Rule 18 E1 (user ruling, Main option (a), 2026-09-25): #4-40 x 5/8 18-8
+# fillister screw (McMaster 91794A112, 15.875 under head) seats on +X and
+# engages only the far jaw (past the slit's far wall; 72ab erroneously credited
+# slit width). Must keep >= 1.5D thread engagement at worst case and recess at
+# least PINCH_SCREW_RECESS_MM inside -X at minimum width.
 PINCH_SCREW_SKU = "91794A112"
 PINCH_SCREW_LENGTH = 15.875
 PINCH_SCREW_RECESS_MM = 0.25
@@ -433,12 +360,9 @@ if WORST_PINCH_TIP_RECESS_MM < PINCH_SCREW_RECESS_MM - 1e-9:
         f"pinch screw tip can stand {WORST_PINCH_TIP_RECESS_MM:.3f} inside the -X "
         f"face at the printed width minimum (< {PINCH_SCREW_RECESS_MM})"
     )
-# --- the end screw (owner decision C1 keyed, 2026-11-09, PR #1992) ----------
-# MHA-DT-00 runs the end screw in until the shaft just stops shuttling, then
-# backs it off for SHAFT_END_PLAY; the model sets it at the play's middle.
-# Its end face then stands on T006's pivot at the layout T006 north face plus
-# the tip set's shift (cone_tip_cluster.TIP_SET_SHIFT_MM, the shaft pushed onto
-# the MHA-DT-05 boss), the bushing's length and that play.
+# End screw (owner decision C1 keyed, 2026-11-09, PR #1992).
+# MHA-DT-00 runs the screw in until shaft shuttling stops, then backs off for
+# SHAFT_END_PLAY; the model sits at mid-play against T006's bushing.
 END_SCREW_SKU = cone_tip_cluster.END_SCREW_SKU
 END_SCREW_LENGTH = end_screw_stock.SHANK_LEN  # 3/4 under the head
 # ASME B18.6.3 (cited, the build_pd_platen_clip precedent): length +0/-0.03 in
@@ -557,26 +481,19 @@ END_SCREW_THREAD_FLOAT_MM = (
 )
 if END_SCREW_THREAD_FLOAT_MM[0] <= 0.0:
     raise AssertionError("the 1/4-28 2A/2B fit leaves the end screw no float")
-# The vertical take-up (owner decision 2026-11-09 via ImplementC1KeyedOpus,
-# rule 19 matched fit): T006's pivot runs in the end screw's drilled hole, so
-# the end screw's axis must stand at the MHA-DT-05 journal's height.  The
-# post's .XX journal height and this block's .XX AxisHeight would leave the
-# tip +/-.020 off; instead AxisHeight is made to the measured MHA-DT-05
-# journal-axis height above MHA-DT-20 (its general band still bounds the
-# absolute value) within this match residual.  build_dt_drive_train_assembly
-# books it against the shaft's tilt in the journal, the screw's float in its
-# thread and the pivot's running clearance.  ASSUMPTION: the pinch locks the
-# screw where the seated pivot holds it (MHA-DT-00 steps 4J/4S turn MHA-DT-07
-# a full turn after locking: it never binds).
+# Vertical take-up (owner decision 2026-11-09, rule 19 matched fit): AxisHeight
+# is made to the measured MHA-DT-05 journal height above MHA-DT-20 within
+# +/-.003 (avoiding +/-.020 from two .XX heights). build_dt_drive_train_assembly
+# checks this against shaft tilt, thread float, and pivot clearance. Assumption:
+# the pinch locks the screw where the seated pivot holds it (MHA-DT-00 steps
+# 4J/4S confirm free rotation after locking).
 AXIS_HEIGHT_MATCH_RESIDUAL_MM = 0.0762  # +/-.003
 AXIS_HEIGHT_MATCH_MATE = "MHA-DT-05"
 
-# --- hold-down (user ruling 2026-09-29) --------------------------------------
-# One McMaster 91251A108 #4-40 x 3/8 black-oxide alloy socket head cap screw
-# (MHA-DT-VN-60) rises from the swing platform's underside counterbore through a
-# #4 close-clearance hole into a blind #4-40 tap in the foot, on the block's
-# centre (under the adjuster axis, at mid-depth).  A #4 rather than a #6: the
-# #6 head's counterbore would leave a 1.59 ledge in the 1/4 plate.
+# Hold-down screw (user ruling 2026-09-29): McMaster 91251A108 (#4-40 x 3/8
+# SHCS, MHA-DT-VN-60) rises through MHA-DT-20's underside counterbore into a
+# blind foot tap. Sized #4 because a #6 counterbore leaves only a 1.59 mm ledge
+# in the 1/4 plate.
 HOLDDOWN_THREAD = "#4-40"
 HOLDDOWN_SCREW_LENGTH = 0.375 * 25.4
 # ASME B18.3 socket head cap screw length tolerance, nominal lengths to 1 in:
@@ -624,18 +541,10 @@ FOOT_BORE_SPEC = HoleSpec(
     overrides_mm={"ThreadDepth": FOOT_THREAD_DEPTH},
 )
 FOOT_BORE_DIA = blind_cut_dia_mm(FOOT_BORE_SPEC)
-# The tap's two stations: across the block from the -X face (the
-# PassageCenter datum), .XX, and along the axis from the NORTH face, the
-# face the pivot screw's head gap is measured to, .XX
-# (build_dt_drive_train_assembly's embed stack reads the along band: the 3/4
-# end screw keeps 1.5 D and its head air at .XX, owner ruling 2026-11-20,
-# #2726; the across band rides the post's lateral take-up, which has
-# room at .XX, #2697).  The tap sits
-# FOOT_TAP_OFFSET_X off the adjuster axis, the
-# same offset as the platform's hold-down hole off the cone line
-# (dt_cone_swing_platform_spec.HOLDDOWN_LOCAL_X, which says why), so the block
-# body stands centred on the cone line.  Toward -X because the width's band
-# falls on the +X side: there the tap's web is the thinner one.
+# Foot tap stations: across block from -X (.XX, #2697) and along axis from
+# north face (.XX, #2726). Offset FOOT_TAP_OFFSET_X matches
+# dt_cone_swing_platform_spec.HOLDDOWN_LOCAL_X so the block centers on the cone
+# line; offset toward -X because width tolerance lands on +X.
 FOOT_TAP_OFFSET_X = -1.016  # -.04
 FOOT_TAP_X = BLOCK_X / 2.0 + FOOT_TAP_OFFSET_X
 FOOT_TAP_Z = BLOCK_Z / 2.0
@@ -665,53 +574,31 @@ for _name, _web in WORST_FOOT_TAP_WEBS_MM.items():
             "(< the .080 in wall target)"
         )
 
-# --- locating dowel ------------------------------------------------------------
-# Rule-23 retention, owner ruling 2026-11-07 (MHA-DT-00 rubric sample, PR
-# #2248).  One hold-down screw alone lets the adjuster's thrust,
-# acting off the screw, turn the block on the plate (rule 23: retain every
-# fixed joint).  A 1/16 x 3/8 dowel (MHA-DT-VN-69, dt_vn_locating_pin_spec)
-# stands on the hold-down line beside the screw, bonded (LOCTITE 638) into a
-# blind drilled hole in this foot and slipping through MHA-DT-20.  Owner
-# ruling 2026-11-24, fit audit question 11: at MHA-DT-00 step
-# end-play-set, with the block squared and snug on its screw, the
-# fitter drills 1/16 up through MHA-DT-20 into the foot (this hole's
-# callout), opens the MHA-DT-20 hole to #52 from below (its callout; the
-# block stays on), then bonds the pin up through MHA-DT-20 to this hole's
-# floor (the step says so).  Block and pin are a permanent pair: the pin
-# stays bonded in the foot, slips in the plate, and the two lift off
-# MHA-DT-20 together, so the blind hole needs no knockout or extraction
-# thread.
+# Locating dowel (rule 23, owner ruling 2026-11-07, PR #2248; owner ruling
+# 2026-11-24, fit audit Q11): a 1/16 x 3/8 dowel (MHA-DT-VN-69) prevents the
+# block from rotating on its single hold-down screw. At MHA-DT-00 end-play-set,
+# drill 1/16 up through MHA-DT-20 into this foot, open the MHA-DT-20 hole to
+# #52 from below, and bond the pin to this hole's floor with Loctite 638. Block
+# and pin form a permanent pair that lifts off MHA-DT-20 together, so no
+# knockout is needed.
 #
-# Its station: on the foot tap's line (the block's mid-depth), DOWEL_FROM_TAP
-# toward +X from the tap, the same centre distance the platform prints from
-# its hold-down hole (dt_cone_swing_platform_spec.TIP_DOWEL_FROM_HOLDDOWN).
-# The value centres the window the two print-worst webs leave on the .001 in
-# grid: the platform's web to its hold-down counterbore and this foot's web to
-# the +X face at the width's lower limit (both checked below and in
-# dt_cone_swing_platform_checks).  DOWEL_FROM_TAP stays the internal
-# relation; the print states DOWEL_X, a baseline from the -X face (the
-# FootTapX datum), as a REFERENCE dimension (machinist review of round 6, #9):
-# the hole is match-drilled from MHA-DT-20, so it is wherever the plate puts
-# it, and the sheet gives the fitter the nominal to check against.
+# Located DOWEL_FROM_TAP (+X from tap on mid-depth line, matching
+# dt_cone_swing_platform_spec.TIP_DOWEL_FROM_HOLDDOWN), centering the print-
+# worst web window between the platform counterbore and this block's +X face.
+# DOWEL_X prints as a reference from -X (machinist review round 6 #9) because
+# the hole is match-drilled through MHA-DT-20.
 DOWEL_FROM_TAP = 5.7912  # .228
 DOWEL_X = FOOT_TAP_X + DOWEL_FROM_TAP  # .523 from the -X face, FOOT_TAP_X's frame
 DOWEL_Z = FOOT_TAP_Z
 DOWEL_X_PLACES = 3
-# The hole is drilled from the platform, so where it lands from the tap is the
-# platform's station band (+/-.004 from its hold-down hole) plus the hold-down
-# screw's float in its .120 close-clearance hole (.006): the webs below take
-# that sum (dt_cone_swing_platform_spec asserts it covers both).  It does not
-# print: the REF station carries no band.
+# Match-drilled from platform: web checks combine platform station band
+# (+/-.004) and hold-down screw float (.006); unprinted since DOWEL_X is REF.
 DOWEL_X_TOL_MM = 0.254  # +/-.010
-# Off the tap's line the same float applies, plus the general .XX band of the
-# platform's in-line relation to its hold-down hole.
+# Along-axis uncertainty adds the platform's .XX in-line relation band.
 DOWEL_Z_TOL_MM = DOWEL_X_TOL_MM + printed_band_mm(2)
-# Owner ruling 2026-11-24, fit audit question 11: a 1/16 drill, the
-# DRILLED HOLES row's +.004/0 its band (ANALYSIS only: the sheet prints the
-# drill), the pin bonded in it with LOCTITE 638.  The bond's diametral
-# clearance runs from the 98381A pin's largest over a hole on its drill's
-# size (a light tap home, the compound still wetting the pin) to the
-# smallest pin in the largest hole, which must stay inside 638's largest gap.
+# 1/16 drill (owner ruling 2026-11-24, fit audit Q11): DRILLED HOLES +.004/0 is
+# an unprinted analysis band. Loctite 638 bond clearance runs from light tap
+# home (-.0003 in) to .0039 in, inside 638's max gap.
 DOWEL_HOLE_DIA = 1.5875  # 1/16 drill
 DOWEL_HOLE_BAND = (_DRILLED_HOLE_PLUS_MM, 0.0)  # +.004/-.000, title block
 DOWEL_HOLE_PLACES = 4

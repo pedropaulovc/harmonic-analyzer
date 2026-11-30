@@ -1,19 +1,18 @@
 r"""Geometry-only contract for the pinion return leaf spring (MHA-DT-24).
 
 The drive-train assembly imports this module directly so drawing-note edits do
-not become assembly recipe changes.
+not re-key assembly recipes.
 
-Re-derived 2026-09-24 (swing, handoff dt-pinion-spring-rederive-20260924): the
-previous foot ran 35 mm WEST under the strap and the lift rod, from a mis-read
-of ch25 img01 (its image-left is the DRUM side, east).  The screw sits EAST of
-the back strap, outboard, and the blade rises from it leaning IN toward the
-strap, bearing on the east flank about 5 below the arbor (img04).
+Re-derived 2026-09-24 (swing, handoff dt-pinion-spring-rederive-20260924):
+ch25 img01 shows the drum side (east) on image-left, so the mounting screw sits
+outboard east of the back strap and the blade leans in toward the strap,
+bearing on the east flank about 5 mm below the arbor (img04).
 
-Part-local frame: +x is machine EAST (the assembly places the part with a
-Ry(180)), +y is up, y 0 is the base top.  The sketch path is the INSIDE
-surface of the formed strip -- the foot's top face and the blade's east face --
-and the wall lies outside it: under the foot, west of the blade.  The blade's
-west face is the contact face.
+Part-local frame: +x is machine east (assembly places the part with Ry(180)),
++y is up, y = 0 is the base top. The sketch path is the inside surface of the
+formed strip (foot top face and blade east face); material lies outside it
+(under the foot, west of the blade), making the blade's west face the contact
+face.
 """
 
 from __future__ import annotations
@@ -36,26 +35,24 @@ from dt_pinion_spring_section import (
 )
 from pinion_rig_park_geometry import STRAP_LEAN_DEG
 
-# The strap the blade bears on (the drive train asserts both in lockstep).
+# Strap the blade bears on (asserted equal in the drive train).
 STRAP_HALF_WIDTH = 7.5
 
-# The part owns a convenient local frame; the assembly translates this local
-# pivot onto the live strap pivot.  These are not machine coordinates.
+# Local frame origin; the assembly translates this pivot onto the strap pivot.
 PIVOT_LX = -7.88
 PIVOT_LY = BORE_UP
 
-# Minimum inside bend radius (#859 ruling 4, Main 2026-09-25).  No 17-7 PH
-# bulletin publishes one for Condition C (ATI 17-7 TDS; Cleveland-Cliffs 17-7 PH
-# 07/2024; ASTM A693-02 Table 6 bends only the solution-treated condition).  The
-# nearest published value is a PROXY: NASA SP-5089 (1968) Table XXXI "Design
-# standard bend radii used for brake forming", 17-7 PH (STA), 0.012-0.016 in
-# sheet: R 0.13 in.  Condition C is the less ductile state (A693-02 Table 5:
-# 1 % elongation min vs 3-5 % STA), so the proxy is not a guarantee: the bend
-# trial in cad/docs/tolerance-policy.md is mandatory before release.
+# Minimum inside bend radius (#859 ruling 4, Main 2026-09-25). No 17-7 PH
+# bulletin publishes one for Condition C (ATI 17-7 TDS; Cleveland-Cliffs
+# 17-7 PH 07/2024; ASTM A693-02 Table 6 covers solution-treated only). Using
+# NASA SP-5089 (1968) Table XXXI ("Design standard bend radii used for brake
+# forming", 17-7 PH STA, 0.012-0.016 in sheet: R 0.13 in) as a proxy. Because
+# Condition C is less ductile (A693-02 Table 5: 1% min elongation vs 3-5% STA),
+# the bend trial in cad/docs/tolerance-policy.md is required before release.
 MIN_INSIDE_BEND_R = 0.13 * 25.4  # 3.302
 R_BEND = MIN_INSIDE_BEND_R
-R_KINK = MIN_INSIDE_BEND_R  # the crest
-KINK_DEG = 25.0  # the flick turns back EAST above the crest
+R_KINK = MIN_INSIDE_BEND_R  # crest
+KINK_DEG = 25.0  # flick turns back east above the crest
 FLAT_LEN = 2.032  # .08 (#290: the flick past the contact sets no preload)
 FOOT_Y = THICK  # the foot's top face (the path); its underside is the base top
 
@@ -66,15 +63,13 @@ FOOT_Y = THICK  # the foot's top face (the path); its underside is the base top
 CONTACT_T = 23.0
 PARKED_AIR = 0.15
 
-# Screw-down pad: #4 clearance, its end and side webs >= the .080 target at the
-# printed .XX worst case (test_dt_pinion_spring_drawing).  O5 (Main,
-# 2026-09-24, option c): the screw stands 20.0 east of the pivot axis -- 12.5
-# east of the flank.  FOOT_FLAT is the straight between the pad and the bend:
-# ruling 4 sets it to zero (the bend starts at the pad's edge). With the raised
-# pivot the blade remains inside O5's unchanged 9-13 degree flank-angle band.
-# #290: the hole's station from the free end snaps to .18; the bend tangent
-# keeps its 5.0 from the hole's axis (the formed spring is not re-derived), so
-# the pad's free end grows by the snap.
+# Screw-down pad: #4 clearance with end and side webs >= .080 target at printed
+# .XX worst case (test_dt_pinion_spring_drawing). O5 (Main, 2026-09-24, option
+# c): screw sits 20.0 east of the pivot axis (12.5 east of the flank). Ruling 4
+# sets FOOT_FLAT to zero so the bend starts at the pad edge; with the raised
+# pivot the blade stays inside O5's 9-13 deg flank-angle band. #290 snaps the
+# hole station from the free end to .18 while keeping 5.0 from hole axis to
+# bend tangent.
 HOLE_SPEC = HoleSpec("clearance", "#4")
 HOLE_DIA = blind_cut_dia_mm(HOLE_SPEC)
 HOLE_FROM_END = 4.572  # .18
@@ -98,24 +93,22 @@ PAD_RELIEF_PLACES = 3
 # PAD_Z local +z of the strip's mid-plane.
 PAD_Z = (PAD_WIDTH - WIDTH) / 2.0
 
-# Spring rate and preset, 17-7 PH Condition C (#859 ruling 4).  The part is
-# modelled in its installed, parked shape (O2); the maker forms the FREE shape,
-# the blade turned PRESET_DEG further toward the strap about the bend centre,
-# so the free crest stands PRESET into the parked flank.
-# E: 200 GPa (29.0e3 ksi), the aged-condition modulus -- Cleveland-Cliffs 17-7
-# PH bulletin (07/2024) Table 7 lists it for TH 1050 / RH 950 and the Armco
-# 17-7 PH bulletin (10/2022) gives 200 GPa static for CH 900; neither lists
-# Condition C, so the aged value stands in.
+# Spring rate and preset, 17-7 PH Condition C (#859 ruling 4). Modeled in its
+# installed, parked shape (O2); the maker forms the free shape with the blade
+# turned PRESET_DEG further toward the strap about the bend center so the free
+# crest stands PRESET into the parked flank.
+# E = 200 GPa (29.0e3 ksi), aged-condition value (Cleveland-Cliffs 17-7 PH
+# 07/2024 Table 7 for TH 1050 / RH 950; Armco 17-7 PH 10/2022 static CH 900);
+# neither bulletin lists Condition C.
 MODULUS_MPA = 200_000.0
-# The hand-formed profile's band (Main's r6 ruling (c)); the print states it
-# as dt_pinion_spring_spec.FORMED_TOLERANCE_MM.  The drive train gates preload at
-# the band's low end and stress at its high end, each at the stock corner.
+# Hand-formed profile band (Main's r6 ruling (c)), printed as
+# dt_pinion_spring_spec.FORMED_TOLERANCE_MM. Drive train checks preload at the
+# low end and stress at the high end, each at its stock corner.
 FORMED_BAND_MM = 0.508  # +/-.020
-# The pad's hole location prints .XX (sheet dimensions on the blank's edges).
+# Pad hole location prints .XX (sheet dimensions on blank edges).
 HOLE_PLACES = 2
-# The print baselines the bend, the free kink and the wing from the hole's
-# axis -- the screw, which fixes the foot -- so the .XX location of the hole
-# itself (from the free end) moves none of them.
+# Bend, free kink, and wing are baselined from the hole axis (fixed by the
+# screw), so the hole's .XX offset from the free end does not move them.
 FOOT_FROM_HOLE = FOOT_LEN - HOLE_FROM_END  # the hole axis to the bend tangent
 _WING_CLEAR_OF_BEND = (
     FOOT_FROM_HOLE
@@ -133,11 +126,10 @@ PAD_WING_LEN = HOLE_FROM_END + PAD_WING_FROM_HOLE  # the free end to that edge
 
 
 def pad_hole_webs() -> dict[str, float]:
-    """The hole's webs at the printed worst case: to the pad's sides and free
-    end, and to the wing's inside corner at the relief's limits (sharp, or the
-    MAX round) with the wing short of the hole's axis and the hole nearest the
-    strip's forward edge -- the strip narrow, the pad wide and the hole short
-    of its lower (forward) edge, all measured from the aft edge."""
+    """Hole webs at printed worst case: to pad sides and free end, and to the
+    wing's inside corner at relief limits (sharp or MAX round) with the wing
+    short of the hole axis and the hole nearest the strip's forward edge
+    (narrow strip, wide pad, hole near forward edge, all from aft edge)."""
     xx = printed_band_mm(HOLE_PLACES, unit=UNIT)
     pad_band = printed_band_mm(PAD_WIDTH_PLACES, unit=UNIT)
     radius = (HOLE_DIA + drilled_oversize_mm(unit=UNIT)) / 2.0
@@ -177,11 +169,10 @@ PAD_HOLE_WEB_MIN = round(
     * _WEB_STEP,
     9,
 )
-# Design yield: ASTM A693-02 Table 5, Type 631 (S17700) "cold rolled at mill"
-# (Condition C), 0.0015-0.050 in: 0.2 % yield 175 ksi (1205 MPa) MINIMUM,
-# tensile 200 ksi min.  The standard guarantees the yield itself, so no
-# scaling from tensile applies (ruling 1's rule was for tensile-only minima).
-# The optional CH 900 age (482 C, 1 h) raises it and is NOT counted.
+# Design yield: ASTM A693-02 Table 5, Type 631 (S17700) cold rolled at mill
+# (Condition C), 0.0015-0.050 in: 0.2% yield 175 ksi (1205 MPa) min, tensile
+# 200 ksi min. The standard specifies yield directly, so ruling 1's tensile
+# scaling does not apply. Optional CH 900 age (482 C, 1 h) is uncounted.
 YIELD_MPA = 1205.0
 # Raised-pivot design: the longer blade needs more free-form preset.  Owner
 # ruling 2026-11-20 (#1037): "B", the option "Re-form the blade ≈0.64° less
@@ -219,10 +210,9 @@ BEND_CY = FOOT_Y + R_BEND
 CREST = _add(_add(_PIVOT, STRAP_N, STRAP_HALF_WIDTH + PARKED_AIR), STRAP_U, CONTACT_T)
 KINK_C = _add(CREST, STRAP_N, R_KINK + THICK)
 
-# Blade lean: the one straight tangent to both the bend (inside radius, its
-# centre east of the path) and the crest (inside radius, centre east too).
-# With W the blade's west normal, (bend centre - crest centre) . W equals
-# R_KINK - R_BEND; B = (-sin a, cos a) leans a WEST of vertical.
+# Blade lean: tangent to both inside radii (centers east of path). With W the
+# blade's west normal, (bend center - crest center) . W = R_KINK - R_BEND;
+# B = (-sin a, cos a) leans a deg west of vertical.
 _DX, _DY = BEND_CX - KINK_C[0], BEND_CY - KINK_C[1]
 _BLADE_A = math.atan2(_DY, _DX) + math.acos((R_BEND - R_KINK) / math.hypot(_DX, _DY))
 BLADE_LEAN_DEG = math.degrees(_BLADE_A)  # west of vertical
@@ -269,17 +259,14 @@ FREE_KINK_START = _free(KINK_START)
 FREE_KINK_C = _free(KINK_C)
 FREE_KINK_EXIT = _free(KINK_EXIT)
 FREE_FLAT_TIP = _free(FLAT_TIP)
-# The kink prints as its included angle, blade to flat (machinist review, PR
-# #1675): 180 - KINK_DEG, the angle SOLIDWORKS measures between the two
-# segments (spring r3/r7/r8 leaves read 155 deg, and SupplementaryAngle left
-# that reading).  The two lines cross outside the crest, on its convex side,
-# R_KINK / cos(KINK_DEG / 2) out along the crest's mid-normal.  The sketch
-# places the dimension's text down the bisector of the acute wedge below
-# that crossing (KINK_ANGLE_BISECTOR, where those leaves read 155); the
-# print shows the arc in the included wedge on the convex side, west of the
-# crest -- the blade's line carried up, the flat's carried down -- about
-# KINK_INCLUDED_BISECTOR, the crest's mid-normal.  Shape-invariant, so the
-# free form's is the installed one turned PRESET_DEG about the bend centre.
+# Kink prints as its included angle between blade and flat (machinist review,
+# PR #1675): 180 - KINK_DEG, which SolidWorks measures between the two
+# segments (spring r3/r7/r8 read 155 deg; SupplementaryAngle left it at 155).
+# The two lines meet on the convex side, R_KINK / cos(KINK_DEG / 2) along the
+# crest mid-normal. The sketch places dimension text down KINK_ANGLE_BISECTOR
+# (acute wedge below the crossing); the print places the arc in the convex
+# included wedge west of the crest about KINK_INCLUDED_BISECTOR. Both rotate
+# by PRESET_DEG about the bend center for the free form.
 KINK_INCLUDED_DEG = 180.0 - KINK_DEG
 KINK_VERTEX = _add(
     KINK_C, _cw(_W, KINK_DEG / 2.0), R_KINK / math.cos(math.radians(KINK_DEG / 2.0))
@@ -339,7 +326,7 @@ FORMED_CONTACT_BANDS = ("FootLen", "BendR", "FreeKinkH", "FreeKinkV", "KinkR")
 def formed_contact(
     deviations: dict[str, float] | None = None, thick: float = THICK
 ) -> tuple[float, float, float]:
-    """(penetration, arm, station) of a formed FREE profile, mm.
+    """(penetration, arm, station) of a formed free profile, mm.
 
     ``deviations`` moves each named FORMED_CONTACT_BANDS dimension off its
     nominal.  The hole's axis is fixed (the pad screw); the bend starts

@@ -1,41 +1,33 @@
-"""Pure fitting contract for pn-pen.SLDASM (MHA-PN-00): inventory, the
-exploded view's camera and the five carriage settings.
+"""Fitting contract for pn-pen.SLDASM (MHA-PN-00): inventory, exploded-view
+camera, and the five carriage settings.
 
-Builder data only: the builder (``build_pn_pen_assembly``) authors the
-settings as blanked construction sketches carrying driving, toleranced model
-dimensions; its explode module (``_pn_pen_explode``) authors the
-``PN_EXPLODED`` presentation from ``pn_pen_explode_spec``; the fitter drawing
-(``draw_pn_pen_assembly``) imports those dimensions. The BOM item numbers and
-descriptions, the drawing's dimension display (reference, nominal and
-tolerance maps), callouts, detail regions, steps and checks the sheets print
-live in ``pn_pen_assembly_sheet``, which only the drawing reads, so a wording
-edit does not rebuild the assembly. Every number comes from the part and
-carriage contracts (``pn_pen_carriage_geom``, the part/vendor specs); nothing
-here restates a dimension. No SolidWorks imports.
+Builder data only (no SolidWorks imports): ``build_pn_pen_assembly`` authors
+the settings as blanked construction sketches with driving, toleranced model
+dimensions; ``_pn_pen_explode`` authors ``PN_EXPLODED`` from
+``pn_pen_explode_spec``; ``draw_pn_pen_assembly`` imports those dimensions.
+Drawing-only data (BOM item numbers/descriptions, dimension display, callouts,
+detail regions, steps, checks) lives in ``pn_pen_assembly_sheet`` so wording
+edits never rebuild the assembly. Geometry derives from ``pn_pen_carriage_geom``
+and the part/vendor specs.
 
-Settings (drawing-guidelines.md rule 22 (an assembly package is complete),
-setup and adjustment):
+Settings (drawing-guidelines.md rule 22, setup and adjustment):
 
-* STUD HEIGHT -- the #0-80 eye stud's head top above the rod's top face,
-  ``StudHeadAboveRodTop@StudSetting`` on the Right plane, set from the
-  stud's measured length so the engagement in the rod's tap stays at least
-  1.5 D and short of its guaranteed thread depth; DETAIL A prints the
-  nominal stud's value as a reference.
-* PEN YAW -- the marker axis to the rod flats (the paper face),
-  ``PenYaw@CarriageSetting`` on the Top plane.
-* NIB PRESET -- the nib tip beyond the v-block/stirrup paper-end face along
-  the marker axis, ``NibProtrusion@CarriageSetting``. The nib-to-paper
-  clearance is set at MHA-HA-00, where the paper exists.
-* STIRRUP SETTING -- the stirrup's rear (rod-side) face from the v-block's
-  paper-end face along the marker axis, ``StirrupRearFace@CarriageSetting``,
-  .310 +.015/-.000 (``pn_pen_carriage_geom.STIRRUP_REAR_FACE_LIMITS``), its
-  paper face not proud of that face (step 5D's square): at its far limit the
-  stirrup's far window corners stay off the neck breaks' run-out (#3467).
-* ROD TRAVEL -- the block top (the rod's shoulder) below the hanger's upper
-  U-guide top in the rest pose, ``BlockTopBelowUpperGuide@TravelSetting`` on
-  the Right plane, its band the pen's travel each way: the rod slides free
-  over that range (rule 22: an acceptance prints on a view); the RIGHT view
-  prints it.
+* Stud height: #0-80 eye stud's head top above the rod top face
+  (``StudHeadAboveRodTop@StudSetting``, Right plane), set from measured stud
+  length so thread engagement stays >= 1.5 D and below guaranteed tap depth;
+  DETAIL A prints the nominal value as reference.
+* Pen yaw: marker axis to rod flats / paper face (``PenYaw@CarriageSetting``,
+  Top plane).
+* Nib preset: nib tip beyond the v-block/stirrup paper-end face along the
+  marker axis (``NibProtrusion@CarriageSetting``). Nib-to-paper clearance is
+  set at MHA-HA-00.
+* Stirrup setting: stirrup rear (rod-side) face from the v-block paper-end face
+  along the marker axis (``StirrupRearFace@CarriageSetting``, .310 +.015/-.000,
+  ``pn_pen_carriage_geom.STIRRUP_REAR_FACE_LIMITS``), paper face flush/recessed
+  (step 5D square) so far window corners clear the neck-break run-out (#3467).
+* Rod travel: block top (rod shoulder) below hanger upper U-guide top at rest
+  (``BlockTopBelowUpperGuide@TravelSetting``, Right plane), band equal to pen
+  travel each way; printed on RIGHT view (rule 22).
 """
 
 from __future__ import annotations
@@ -67,12 +59,10 @@ HANGER_SCREW = "pn-vn-hanger-screw"
 HANGER_NUT = "pn-vn-pen-hanger-nut"
 HANGER_JAM_NUT = "pn-vn-pen-hanger-jam-nut"
 
-# Every component family and its count: the builder places, the explode
-# moves and the drawing's BOM proves exactly this inventory. BOM_ORDER is
-# the builder's insertion order (hanger, rod, its RIDERS, then the hanger
-# fastening), which is the order a top-level BOM numbers its rows in; the
-# drawing proves each row's item number against pn_pen_assembly_sheet.ITEM,
-# which the steps cite.
+# Component inventory: builder placement, explode moves, and drawing BOM all
+# match this list. BOM_ORDER is the builder insertion order (hanger, rod,
+# riders, hanger fasteners), which sets top-level BOM numbering verified
+# against pn_pen_assembly_sheet.ITEM.
 BOM_ORDER = (
     HANGER,
     ROD,
@@ -91,23 +81,15 @@ BOM_ORDER = (
 QUANTITIES = {stem: 1 for stem in BOM_ORDER}
 
 
-# --- exploded view -------------------------------------------------------------
-# The named explode and its steps live in pn_pen_explode_spec, which only the
-# builder's explode module and the drawing read.
-# The exploded view's camera stays here: the builder names it in the
-# operational model. The rod set screw's tap opens on the yawed block's front
-# face, whose normal is machine (-X, -Z); the built-in *Isometric (+X+Y+Z)
-# sees that face edge-on from behind, so its set screw read as a part in the
-# block's top bore. The REAR-TOP-LEFT octant (-1, +1, -1) looks straight
-# down that normal's plan direction, so the screw's explode along it drew
-# straight down the sheet, parallel to model +Y, and read as a screw entering
-# the block's bottom face (machinist review, farm run 20261023T222629630Z).
-# The camera is that octant turned a further 20 deg about +Y (*Isometric
-# turned 200 deg): the block's front-face normal now runs down-left on the
-# sheet, 45 deg off its verticals, while the reader still sees the front face,
-# the top and the paper end, and the stirrup's window. The "ISO " prefix is
-# what marks a pictorial for the shared finalizer and layout audit
-# (_drawing_common.is_pictorial_orientation).
+# Exploded view camera (explode steps live in pn_pen_explode_spec).
+# The rod set-screw tap opens on the yawed block's front face (normal in
+# machine -X, -Z). Standard *Isometric (+X+Y+Z) sees that face from behind,
+# and the rear-top-left octant (-1, +1, -1) aligned the screw explode
+# vertically with model +Y (machinist review, farm run 20261023T222629630Z).
+# Rotating *Isometric 200 deg about +Y (20 deg past that octant) puts the
+# front-face normal 45 deg down-left while keeping front face, top, paper end,
+# and stirrup window visible. The "ISO " prefix marks a pictorial for
+# _drawing_common.is_pictorial_orientation.
 EXPLODED_VIEW = "ISO PN EXPLODED"
 EXPLODED_VIEW_STANDARD = 7  # swStandardViews_e.swIsometricView: +X+Y+Z
 EXPLODED_VIEW_TURN_DEG = 200.0
@@ -133,13 +115,11 @@ EXPLODED_VIEW_AXES = tuple(
 )
 
 
-# --- settings ----------------------------------------------------------------
-# STUD HEIGHT (Right plane, sketch (u, v) = machine (-Z, Y)): a vertical
-# construction line on the rod axis from the rod's top face to the stud's
-# head top, both in the rest pose the model is saved in. On the Right plane
-# so DETAIL A looks the same way as the RIGHT view its circle is drawn on
-# (the eye face-on); from the front the detail was no enlargement of the
-# circled region (machinist review, farm run 20261016T102522250Z).
+# Settings
+# Stud height (Right plane, sketch (u, v) = machine (-Z, Y)): vertical
+# construction line on the rod axis from rod top face to stud head top at rest.
+# Right plane keeps DETAIL A aligned with the RIGHT view (eye face-on; farm run
+# 20261016T102522250Z).
 STUD_FEATURE = "StudSetting"
 STUD_DIMENSION = "StudHeadAboveRodTop"
 STUD_LINE = (
@@ -194,11 +174,11 @@ def stud_engagement_range(stud_length: float) -> tuple[float, float]:
 _STUD_ENGAGEMENT_MIN = min(stud_engagement_range(n)[0] for n in STUD_LENGTH_EXTREMES)
 _STUD_ENGAGEMENT_MAX = max(stud_engagement_range(n)[1] for n in STUD_LENGTH_EXTREMES)
 
-# PEN YAW and NIB PRESET (Top plane, sketch (u, v) = machine (X, -Z), the
-# v-block plan sketch's convention): from the marker axis at the block's
-# paper-end face, one construction line runs along machine -X (parallel to
-# the rod flats and the paper face) and one along the marker axis to the nib
-# tip. Their angle is the yaw; the second line's length the nib preset.
+# Pen yaw and nib preset (Top plane, sketch (u, v) = machine (X, -Z)): from
+# the marker axis at the block's paper-end face, one construction line runs
+# along machine -X (parallel to rod flats and paper face) and one runs along
+# the marker axis to the nib tip. Their angle is yaw; the second line is nib
+# preset.
 CARRIAGE_FEATURE = "CarriageSetting"
 YAW_DIMENSION = "PenYaw"
 NIB_DIMENSION = "NibProtrusion"
@@ -230,12 +210,10 @@ YAW_TEXT_UV = (
     CARRIAGE_END_UV[1] + YAW_TEXT_RADIUS * math.sin(math.radians(_BISECTOR_DEG)),
 )
 
-# STIRRUP SETTING (#3467), in the same Top-plane sketch: from the end-face
-# point a third construction line runs into the block along the marker axis,
-# collinear with the nib arm, to the stirrup's rear (rod-side) face, flush as
-# placed.  Its dimension is the setting itself, read with calipers over the
-# end face and the rear face: the model's flush stirrup at its near limit,
-# bilateral -.000/+ to its far limit (carriage.STIRRUP_REAR_FACE_LIMITS).
+# Stirrup setting (#3467), in the same Top-plane sketch: third construction
+# line from the end-face point along the marker axis (collinear with the nib
+# arm) to the stirrup's rear (rod-side) face. Measured by calipers across end
+# face and rear face; bilateral -.000/+ to carriage.STIRRUP_REAR_FACE_LIMITS.
 STIRRUP_DIMENSION = "StirrupRearFace"
 STIRRUP_REAR = carriage.FRAME_X0_LOCAL + frame.FRAME_DEPTH
 _STIRRUP_REAR_MACHINE = carriage.block_to_machine(
@@ -249,17 +227,12 @@ STIRRUP_TOLERANCE_MM = (
     carriage.STIRRUP_REAR_FACE_LIMITS[1] - STIRRUP_REAR,
 )
 
-# ROD TRAVEL (Right plane, sketch (u, v) = machine (-Z, Y), the stud
-# setting's convention): a vertical construction line on the rod axis from
-# the hanger's upper U-guide top down to the block top (the rod's shoulder)
-# in the rest pose, mid-travel. Its band is the pen's travel each way
-# (carriage.PEN_TRAVEL_HALF_MM, the stroke ASSEMBLY.md's first check slides
-# the rod over) at the sheet's two inch places: a band is stored in exact
-# printed inches (_drawing_tolerances._tolerance_places), so .98, the 25 mm
-# stroke as printed. The span is the longest guide-to-carriage reference the
-# RIGHT view draws with open paper beside it: the stud's DETAIL A circle
-# grazes the rod top, and the block top to the lower guide (1.36) is too
-# short a span for the callout to stand between its arrows at 1:2.
+# Rod travel (Right plane, sketch (u, v) = machine (-Z, Y)): vertical
+# construction line on the rod axis from hanger upper U-guide top to block top
+# (rod shoulder) at rest. Band is pen travel each way
+# (carriage.PEN_TRAVEL_HALF_MM, 25 mm rounded to .98 at two inch places per
+# _drawing_tolerances._tolerance_places). Chosen over lower-guide span (1.36)
+# because RIGHT view has open paper here for the 1:2 callout, clear of DETAIL A.
 TRAVEL_FEATURE = "TravelSetting"
 TRAVEL_DIMENSION = "BlockTopBelowUpperGuide"
 TRAVEL_LINE = (
@@ -270,7 +243,7 @@ TRAVEL_REFERENCE = TRAVEL_LINE[0][1] - TRAVEL_LINE[1][1]
 TRAVEL_PRECISION = 2
 TRAVEL_TOLERANCE_MM = round(carriage.PEN_TRAVEL_HALF_MM / 25.4, TRAVEL_PRECISION) * 25.4
 
-# The builder marks exactly these for the drawing, at these places.
+# Marked dimensions and decimal places for the drawing.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     STUD_FEATURE: {STUD_DIMENSION},
     CARRIAGE_FEATURE: {YAW_DIMENSION, NIB_DIMENSION, STIRRUP_DIMENSION},
@@ -286,7 +259,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     TRAVEL_FEATURE: {TRAVEL_DIMENSION: TRAVEL_PRECISION},
 }
 
-# --- contract asserts ---------------------------------------------------------
+# Contract asserts
 assert sorted(QUANTITIES) == sorted(BOM_ORDER)
 assert math.isclose(
     STUD_HEIGHT, stud_head_setting(stud.OVERALL_LENGTH), abs_tol=1e-9

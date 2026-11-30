@@ -1,26 +1,17 @@
-r"""Crank-arm dimensional contract -- the single source of truth shared by the
-part build (``build_dt_crank_arm.py``) and its manufacturing drawing
-(``draw_dt_crank_arm.py``).
+r"""Crank-arm dimensional contract shared by ``build_dt_crank_arm.py`` and
+``draw_dt_crank_arm.py``.
 
-REFERENCE for the ``<part>_spec.py`` split. PURE DATA, no SolidWorks/COM imports:
-the nominal geometry (the "editable knobs"), the derived spans the drawing needs
-for its view math, and the marked-dimension -> kept-dimension NAME map. Keeping
-this in ONE module means a rename or a nominal change is a single edit that reaches
-both scripts, so the part-side ``mark_dimensions_for_drawing`` set and the
-drawing-side ``keep`` maps cannot silently drift apart.
+Reference pattern for the ``<part>_spec.py`` split. Pure data with no
+SolidWorks/COM imports: nominal geometry, derived spans for view layout, and
+marked-to-kept dimension names.
 
-Build-graph consequence (intended): both ``build_dt_crank_arm`` and ``draw_dt_crank_arm``
-``from dt_crank_arm_spec import ...``, so ``module_deps_of`` folds THIS file into BOTH
-recipe digests -- an edit here rebuilds the part AND the drawing (the coupling you
-want). But the drawing no longer imports ``build_dt_crank_arm``, so a pure build-logic
-edit that leaves this spec (and the .SLDPRT geometry) untouched does NOT force a
-drawing rebuild; a geometry change still re-renders the drawing via its .SLDPRT
-``file_dep``. The correct asymmetry -- part change => drawing rebuilds; drawing
-change =/> part rebuilds -- falls straight out of the DAG.
+Because both scripts import this module while the drawing avoids importing the
+build script, ``module_deps_of`` folds spec edits into both recipe digests,
+pure build-logic edits skip drawing rebuilds when the ``.SLDPRT`` is unchanged,
+and geometry changes re-trigger the drawing through its ``.SLDPRT`` ``file_dep``.
 
-The offline lockstep test (``test_dt_crank_arm_drawing.py``) asserts the part marks
-and the drawing keeps EXACTLY ``DRAWING_DIMENSIONS`` -- the drift alarm, run
-without SolidWorks in ~1 s.
+``test_dt_crank_arm_drawing.py`` checks offline (~1 s, no SolidWorks) that the
+part marks and the drawing keeps the exact ``DRAWING_DIMENSIONS`` set.
 """
 
 from __future__ import annotations
@@ -40,24 +31,23 @@ from dt_crank_hub_geometry import (
     ARM_THICKNESS,
     ARM_WIDTH,
     ARM_WIDTH_STOCK_MINUS,
-    AXIAL_PIN_DIA,  # noqa: F401 -- re-exported to the build and drawing
+    AXIAL_PIN_DIA,  # noqa: F401 (re-exported to build and drawing)
     AXIAL_PIN_RADIUS_FROM_AXIS,
-    FIDUCIAL_MODEL_DEPTH,  # noqa: F401 -- re-exported to the build
-    FIDUCIAL_MODEL_DIA,  # noqa: F401 -- re-exported to the build and drawing
+    FIDUCIAL_MODEL_DEPTH,  # noqa: F401 (re-exported to build)
+    FIDUCIAL_MODEL_DIA,  # noqa: F401 (re-exported to build and drawing)
     HUB_SEAT_DIA,
-    SEAM_DEPTH,  # noqa: F401 -- re-exported to the build
+    SEAM_DEPTH,  # noqa: F401 (re-exported to build)
 )
 
-# Issue #290: the sheet prints decimal inch (``drawing_unit: in``).  Lengths
-# stay physical millimetres, each arm-owned nominal the exact decimal of its
-# printed inch value.
+# Issue #290: decimal-inch sheet (``drawing_unit: in``). Lengths stay in mm,
+# with each arm-owned nominal matching its exact printed inch decimal.
 UNIT = drawing_unit("parts/dt-crank-arm", _config.parts("dt-crank-arm"))
 if UNIT != dt_crank_hub_geometry.UNIT:
     raise AssertionError("the matched arm and hub print in different units")
 EDGE_BREAK_MAX_MM = edge_break_chamfer_mm(unit=UNIT)
 
 
-# --- Nominal geometry -------------------------------------------------------
+# Nominal geometry
 ARM_C2C = 74.93  # 2.95
 # User ruling 2026-09-29 (ch11 p.14 photo re-check): the handle end is a full
 # semicircle concentric with the handle pivot, the same R.50 as the hub end.
@@ -119,11 +109,9 @@ if not (
 # Keeper-chain anchor (ch11 p.14; owner ruling 2026-11-08, #2144 item 9.2): a
 # #2-56 brass binding-head screw (MHA-DT-VN-70) clamps the end link of the
 # MHA-DT-VN-65 jack chain flat on the outboard face through the link's eye.
-# Tapped THRU the 5/16 bar (drawing-guidelines.md rule 17 (walls and webs),
-# audit W7): through, the screw has the whole bar of thread and nothing to
-# bottom on.  The screw stands .11 from the arm's +Y edge (the crank frame's
-# -X edge), so the link's standing eye hangs past that edge instead of
-# cutting into the face.
+# Tapped THRU the 5/16 bar (drawing-guidelines.md rule 17, audit W7) for full
+# thread depth with no blind floor. Positioned .11 from the arm's +Y edge
+# (crank frame's -X edge) so the link's standing eye clears past that edge.
 ANCHOR_SCREW_X = 20.066  # .79
 ANCHOR_SCREW_Y = 9.906  # .39
 ANCHOR_HOLE_SPEC = HoleSpec("tapped", "#2-56")
@@ -134,15 +122,13 @@ SURFACE_FINISHES: tuple[SurfaceFinishControl, ...] = ()
 # Derived spans.
 ARM_END_X = ARM_C2C + END_RADIUS
 HALF_WIDTH = ARM_WIDTH / 2.0
-# The bore and pivot axis from the top long edge: a machinist sets the bore
-# from an edge, not from a drawn centreline (fan-out round 5, rule 10;
-# Main 2026-11-07).  Half the as-rolled width at the title block's .XX: a
-# ±.002 band named no mate (fan-out round 6, rule 4), so it loosens to the
-# row (L2, Owner ruling 2026-11-08 (Pedro), #2144 item 6.3) once the one stack it feeds passes.  That stack is the cheek round
-# the hub seat: the hub's ARM_CHEEK_WORST_MM assumes a centred bore in the
-# thinnest bar, so the near side loses the .XX offset plus half the mill's
-# width band.  Its construction line stands two thirds of the way from the
-# anchor tap to the pivot, in the arm's only empty span above the top edge.
+# Locate bore and pivot axis from the top long edge (fan-out round 5, rule 10;
+# Main 2026-11-07), at half the as-rolled width on the .XX row (L2, owner
+# ruling 2026-11-08 Pedro, #2144 item 6.3). The hub-seat cheek check
+# (ARM_CHEEK_WORST_MM) assumes a centered bore in the thinnest bar, so the near
+# side deducts the .XX offset plus half the mill width band. The construction
+# line sits two-thirds of the way from the anchor tap to the pivot in the only
+# open span above the top edge.
 AXIS_FROM_EDGE_STATION_X = (ANCHOR_SCREW_X + 2.0 * ARM_C2C) / 3.0
 ARM_CHEEK_OFF_CENTRE_WORST_MM = (
     dt_crank_hub_geometry.ARM_CHEEK_WORST_MM
@@ -155,12 +141,10 @@ if ARM_CHEEK_OFF_CENTRE_WORST_MM < WALL_TARGET_MM:
         " .XX from the top edge is under the .080 in target"
     )
 
-# The anchor is located from its near edge (AnchorOffset), printed .XXX: at
-# .XX its band takes the tap wall under the rule 17 floor (drawing-guidelines.md
-# "a size or location whose .XX band would take a wall below the rule 17
-# target takes .XXX and states the wall it holds").  Read from the centreline
-# instead, the bar's mill minus takes ARM_WIDTH_STOCK_MINUS / 2 off the edge
-# distance; the wall is judged at the lesser of the two readings.
+# The anchor is located from its near edge (AnchorOffset) at .XXX because a .XX
+# band would push the tap wall below the rule 17 floor. If measured from the
+# centerline, mill minus subtracts ARM_WIDTH_STOCK_MINUS / 2 from the edge
+# distance; the wall check uses the tighter of the two.
 ANCHOR_OFFSET_PLACES = 3
 ANCHOR_EDGE_DIST = HALF_WIDTH - ANCHOR_SCREW_Y  # 2.794 (.110)
 _ANCHOR_OFFSET_DEV = printed_deviations(ANCHOR_EDGE_DIST, ANCHOR_OFFSET_PLACES, unit=UNIT)
@@ -217,22 +201,18 @@ if ANCHOR_STANDING_EYE_AIR_AT_EYE_MAX < 0.0:
         "at the largest published eye the keeper chain's standing eye reaches the arm face"
     )
 
-# Width and thickness are the bar's as rolled, printed as the supplier's
-# fractions under the stock line's "AS SUPPLIED": the mill tolerance governs
-# them, not a title-block band, which would accept a thinner arm and a short
-# MHA-DT-32 engagement (Codex #892; the U41 platform precedent).  The width
-# is the imported reference-sketch dimension; the thickness is dimensioned
-# across the side view's faces on the sheet (an imported extrusion depth has
-# no attachment a native reference can be proven on).
+# Width and thickness are as-rolled bar fractions under the "AS SUPPLIED" stock
+# note, governed by mill tolerance so MHA-DT-32 thread engagement holds (Codex
+# #892; U41 platform precedent). Width comes from the imported reference sketch;
+# thickness is dimensioned across side-view faces on the sheet.
 STOCK_FRACTION_DENOMINATOR = 16
 STOCK_FRACTION_DIMENSIONS = {"Width": ARM_WIDTH, "Thickness": ARM_THICKNESS}
 
-# Marked dimensions imported by the drawing.  The axial seam groove is an
-# assembly-match feature, so its representation geometry carries no
-# independent size or location dimension; the punch witness prints only its
-# location from the hub-seat axis.
-# The two end radii are concentric with the hub seat and the handle pivot, so
-# they locate both on the arm's mid-width axis.
+# Marked dimensions imported by the drawing. The axial seam groove is
+# match-drilled at assembly and carries no independent size or location
+# dimension; the punch witness prints only its location from the hub-seat axis.
+# Both end radii are concentric with the hub seat and handle pivot, locating
+# both on the arm's mid-width axis.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "ArmOutline": {"BossRadius", "EndRadius"},
     "FiducialProfile": {"FiducialX", "FiducialY"},
@@ -246,10 +226,9 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     },
 }
 
-# Decimal places are authored on the model: every arm dimension takes the
-# title block's .XX but the anchor's offset from its edge, .XXX for the tap
-# wall (above).  The hub seat bore is made first at that band, and MHA-DT-31
-# is turned to suit it.
+# Decimal places are authored on the model: every arm dimension takes .XX
+# except AnchorOffset (.XXX for the tap wall). The hub-seat bore is machined
+# first at .XX and MHA-DT-31 is turned to suit it.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     feature: dict.fromkeys(names, 2) for feature, names in DRAWING_DIMENSIONS.items()
 }
@@ -260,68 +239,54 @@ DRAWING_PRECISION_BY_NAME: dict[str, int] = {
     for name, places in dimensions.items()
 }
 
-# The sheet-derived reference dimensions: the parenthesised extreme-to-extreme
-# overall, a read-only sum of the two end radii and the pivot station, and the
-# MHA-DT-VN-59 seam's station from the bore axis (the seat radius), neither
-# with a model dimension to import.  Their places are still specification,
-# so the sheet reads them here instead of typing a literal
-# (drawing-simplicity-policy.md `How the repository implements the guidelines`).
+# Sheet-derived reference dimensions (extreme-to-extreme overall and MHA-DT-VN-59
+# seam station from the bore axis). Their precisions live here for the drawing
+# to read (drawing-simplicity-policy.md).
 DRAWING_REFERENCE_PRECISION: dict[str, int] = {
     "overall length reference": 2,
     "seam station reference": 2,
 }
 
-# drawing-guidelines.md rule 7 (notes: few, flagged, never a method): one
-# short line.  The section line is a requirement, not a convenience: the U29
-# cheek around the hub seat reaches its wall only at the mill's width
-# tolerance.  The fiducial and the pivot tap's mouth limit are flagged at
-# their features (dt_crank_arm_notes).
+# Rule 7 notes: the as-supplied stock note is required because the U29 cheek
+# around the hub seat meets its wall target only under mill width tolerance.
+# The fiducial and pivot-tap mouth limit are flagged at their features
+# (dt_crank_arm_notes).
 STOCK_NOTE = "1. WIDTH AND THICKNESS: CF FLAT BAR AS SUPPLIED."
-# The hub seat's bonded slip fit, flagged from the seat callout (SEE NOTE 2):
-# the callout's two word rows name the fit and its mate, and its width is
-# bounded by the border and the seam leader.  Owner ruling 2026-11-24, fit
-# audit question 21: the bore is made first and MHA-DT-31's seat is turned
-# to it, the joint bonded with LOCTITE 638 (no press); the acceptance (the
-# arm slides on by hand) prints once, on the hub, the member made last.
+# Hub seat bonded slip fit, flagged from the seat callout (SEE NOTE 2). Owner
+# ruling 2026-11-24, fit audit Q21: bore machined first, MHA-DT-31 seat turned
+# to match, bonded with Loctite 638 (no press); hand-slide acceptance prints
+# once on the hub (the member made last).
 SEAT_PRESS_NOTE = (
     "2. HUB SEAT: MHA-DT-31 IS TURNED TO THIS BORE;"
     " BONDED WITH LOCTITE 638."
 )
-# The MHA-DT-VN-59 pin hole across the bore/hub joint, flagged from its drill
-# callout (SEE NOTE 3): the callout keeps size, process and depth; the
-# assembly-made hole, its pin, bond and clearance, and the owner's permanent
-# pair (rulings 2026-11-01, as the hub's sheet prints it) are too many rows
-# for the callout (rule 7).  Drilled 5/32 and the pin bonded (fit audit
-# 2026-11-23, MHA-DT-06_DT-31.seam_pin; the .1562 reamer is retired).  Plain
-# words, not the private "seam" (rule 26, fan-out round 3).  The rows stay
-# short of the title block (x 0.216 at the render's 2.67 mm per character).
+# MHA-DT-VN-59 pin hole across the bore/hub joint, flagged from its drill
+# callout (SEE NOTE 3) to keep the callout concise (rule 7). Drilled 5/32 and
+# bonded (fit audit 2026-11-23, MHA-DT-06_DT-31.seam_pin; owner ruling
+# 2026-11-01 permanent pair; plain wording per rule 26, fan-out round 3). Line
+# width stays clear of the title block (x 0.216 at 2.67 mm/char).
 #
-# The bond's diametral clearance prints in the note (machinist review r1,
-# farm run 20261124T110807008Z: rule 23, a bonded seat prints its clearance
-# on the part sheet).  The 98381A487 pin is 5/32 +.0001/+.0003 as supplied;
-# the hole is the 5/32 drill at DRILLED HOLES +.004/0.  The range runs from
-# the largest pin in a hole on its drill's size (.0003 tight: a light tap
-# home, the compound still wetting the pin, as MHA-DT-VN-69's drilled bond
-# takes it) to the smallest pin in the largest hole, which stays inside
-# LOCTITE 638's largest gap.
+# Diametral bond clearance prints in the note (rule 23, machinist review r1
+# farm run 20261124T110807008Z). Pin 98381A487 is 5/32 +.0001/+.0003 as
+# supplied in a 5/32 drill hole (+.004/0 DRILLED HOLES row): .0003 tight at the
+# smallest hole (light tap home, compound wetting pin, as on MHA-DT-VN-69) to
+# .0039 clearance at the largest hole, inside Loctite 638's max gap.
 _SEAM_PIN_DIA_BAND_IN = (0.0001, 0.0003)  # 98381A487 catalogue
 _seam_pin_limits = tuple(AXIAL_PIN_DIA + band * 25.4 for band in _SEAM_PIN_DIA_BAND_IN)
 SEAM_BOND_CLEARANCE_MM = (
     AXIAL_PIN_DIA - max(_seam_pin_limits),
     dt_crank_hub_geometry.SEAM_HOLE_DIA_MAX - min(_seam_pin_limits),
 )  # (-.0003, .0039) in
-# LOCTITE 638's largest gap, as dt_crank_hub_geometry restates it (already in
-# this module's closure; cone_tip_cluster would widen the crank's recipes).
+# Check against Loctite 638's max gap from dt_crank_hub_geometry (already
+# imported; importing cone_tip_cluster would widen crank recipe deps).
 if SEAM_BOND_CLEARANCE_MM[1] > dt_crank_hub_geometry._LOCTITE_638_MAX_GAP_MM:
     raise AssertionError("MHA-DT-VN-59's bond gap passes LOCTITE 638's largest")
 if SEAM_BOND_CLEARANCE_MM[1] - SEAM_BOND_CLEARANCE_MM[0] < 0.0254 - 1e-9:
     raise AssertionError("MHA-DT-VN-59's bond range is under .001 wide (rule 4)")
-# Printed outward: the tight end floored to .0001, the loose end ceiled to
-# .001.  The tight end is a real interference (the largest pin, .15655, in a
-# hole on the drill's .15625), so the fit prints as interference to
-# clearance, never a negative clearance (drawing-guidelines rule 4, form 1
-# and rule 23; pin 98381A487 in the 5/32 drill +.004/0).  The arm's note 3
-# and the hub's seam callout print this one text.
+# Rounded outward: tight end floored to .0001, loose end ceiled to .001. Prints
+# as interference-to-clearance (rule 4 form 1, rule 23) because the tight end
+# (.15655 pin in .15625 hole) is actual interference. Shared by arm note 3 and
+# hub seam callout.
 _SEAM_BOND_MIN_IN = math.floor(round(SEAM_BOND_CLEARANCE_MM[0] / 25.4 * 1e4, 6)) / 1e4
 _SEAM_BOND_MAX_IN = math.ceil(round(SEAM_BOND_CLEARANCE_MM[1] / 25.4 * 1e3, 6)) / 1e3
 if not _SEAM_BOND_MIN_IN < 0.0 < _SEAM_BOND_MAX_IN:

@@ -2,30 +2,29 @@ r"""Triangulate the ch30 eight-views ground-truth annotations into machine coord
 
 Bundle adjustment over the 8 book photos (`references/.../ch30_images`) using the
 human ground truth from `research/1-research-documentation/039-ch30-annotation-
-benchmark/ground_truth/`. Solves, jointly:
+benchmark/ground_truth/`. Solves jointly for:
 
-* one pinhole camera per view (position, yaw/pitch/roll, focal shared per image
-  group: the 4 tall views vs the 4 three-quarter views);
+* one pinhole camera per view (position, yaw/pitch/roll, focal length shared per
+  image group: the 4 tall views vs the 4 three-quarter views);
 * the top-frame casting outer silhouette extents (TX, TY_top, TZ) as free global
-  parameters. NOTE (2026-08-02 rederive): the GT corner clicks land on the
-  corner-BOSS extremes, not the rail faces — the old rail nominal 208/1040.7/123
-  looked too small against the pixels precisely because of that, and the solve
-  fed the rederive. The revised 2026-10-10 user ruling reduces all four bosses
-  from the photo-read Ø52.2 to Ø45 to clear the outward keeper feet. Current
-  model boss extremes are x ±219.5 / z ±134.5, top 1040.7; the photo-read
-  silhouette ±223.2 is deliberately NOT the new manufacturing target.
-  Rail faces stay x ±214.1 / z ±131.0, rail top 1036.2.
+  parameters. Note (2026-08-02 rederive): GT corner clicks land on the
+  corner-boss extremes rather than the rail faces, which is why the earlier rail
+  nominal 208/1040.7/123 looked small against the pixels. Under the 2026-10-10
+  user ruling, all four bosses were reduced from the photo-read Ø52.2 to Ø45 to
+  clear the outward keeper feet. Current model boss extremes are x ±219.5 /
+  z ±134.5, top 1040.7 (the photo-read silhouette ±223.2 is not the
+  manufacturing target). Rail faces stay x ±214.1 / z ±131.0, rail top 1036.2;
 * the 3D machine positions of the drive-train features (crank sprocket, cone
   big-end, alignment-pinion ends, cylinder-drum ends).
 
-Anchors: the 4 base-slab bottom corners at (±228.6, 0, ±139.7) — base 457.2 ×
-279.4 from the ch6 p.3 callouts (annotated, HIGH) — are the only fixed-scale
+Anchors: the 4 base-slab bottom corners at (±228.6, 0, ±139.7), from the ch6 p.3
+callouts (base 457.2 x 279.4, high confidence), are the only fixed-scale
 landmarks; everything else floats.
 
-MACHINE WORLD FRAME (the SLDASM frame): +y up from the base bottom, front at
--z, and +x on the viewer's LEFT when facing the front (so the drive train lives
-at world x < 0; the "dimensions frame" used in dimensions.yaml prose is this
-frame with x negated — see _transforms.py mirror rationale).
+Machine world frame (the SLDASM frame): +y up from the base bottom, front at
+-z, and +x on the viewer's left when facing the front (drive train at world
+x < 0). The "dimensions frame" in dimensions.yaml prose negates x (see
+_transforms.py).
 
 SolidWorks-free. Run:
 
@@ -87,7 +86,7 @@ VIEWS = {
 }
 FOCAL_GROUPS = ["tall", "quarter"]
 
-# feature clusters: (solver key, views that mark the SAME physical point).
+# feature clusters: (solver key, views that mark the same physical point).
 # End-on features (drum/pinion ends) are marked on the near face per side, so
 # front-side and back-side clicks are separate 3D points sharing an axis.
 FRONT_VIEWS = {"page002_img01", "page003_img01", "page009_img01"}
@@ -116,10 +115,10 @@ FEATURE_INIT = {  # world frame (x<0 = drive side)
     "cyl_front": [-54.0, 126.8, -98.0],
     "cyl_back": [-54.0, 126.8, 78.0],
 }
-TOP_INIT = [208.0, 1040.7, 123.0]  # init only — the solved TX/TY/TZ follow the
-# GT clicks, i.e. the historical BOSS-extreme convention (photo x ±223.2,
-# Ø52.2 rederive); the current Ø45 / x ±219.5 / z ±134.5 model intentionally
-# departs from that photo read under the outward-keeper user ruling.
+TOP_INIT = [208.0, 1040.7, 123.0]  # init only; solved TX/TY/TZ follow the GT
+# clicks (historical boss-extreme convention, photo x ±223.2 / Ø52.2 rederive).
+# The current Ø45 / x ±219.5 / z ±134.5 model departs from that photo read under
+# the outward-keeper user ruling.
 COL_INIT = [197.0, 112.0]  # column centres (±X, ±Z), model nominal
 TUBE_R = 25.4 / 2.0  # column OD 25.4 (M6.11)
 
@@ -161,9 +160,9 @@ MODEL_NOW = {
     ),  # live crank axis / photo-anchored T12 plane
     "cone_front": (-116.05, 90.518, -60.47),  # T120 big-end centre
     "cone_back": (-80.99, 90.518, 97.44),  # shaft tip (station 190; GT wants
-    # z ~101.8 -- deferred to the portal/back-frame re-layout)
+    # z ~101.8, deferred to the portal/back-frame re-layout)
     "cyl_front": (-54.7, 90.518, -90.0),  # arbor south end (ARBOR_SOUTH_Z)
-    "cyl_back": (-54.7, 90.518, 78.0),  # arbor north end (GT wants ~91.5 --
+    "cyl_back": (-54.7, 90.518, 78.0),  # arbor north end (GT wants ~91.5,
     # deferred with the north bearing / helical end gears)
     "pinion_front": (-10.38, 90.518, -144.0),  # tee-handle hub (HANDLE_Z)
     "pinion_back": (-10.38, 90.518, 91.25),  # back stub free end
@@ -196,8 +195,8 @@ def project(cam: np.ndarray, f: float, size: tuple[int, int], P: np.ndarray) -> 
     """cam = [Cx,Cy,Cz,yaw,pitch,roll,dcx,dcy]; P (...,3) world mm -> (...,2) px.
 
     (dcx, dcy) shift the principal point off the image centre: the book plates
-    are asymmetric CROPS of the original photographs, so the optical axis need
-    not pierce the crop centre (it visibly doesn't, vertically).
+    are asymmetric crops of the original photographs, so the optical axis need
+    not pierce the crop centre (and vertically it does not).
     """
     R = cam_rotation(cam[3], cam[4], cam[5])
     q = (np.atleast_2d(P) - cam[:3]) @ R.T
@@ -463,7 +462,7 @@ def main() -> int:
             def prj(p):
                 return project(cam_v, f_v, size, np.array(p, float))[0]
 
-            # solved columns (BLUE) + the model drum axis (ORANGE)
+            # solved columns (blue) + model drum axis (orange)
             for cx_, cz_ in (
                 (col[0], col[1]), (col[0], -col[1]),
                 (-col[0], col[1]), (-col[0], -col[1]),

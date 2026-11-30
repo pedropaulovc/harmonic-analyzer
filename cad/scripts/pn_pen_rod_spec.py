@@ -1,20 +1,19 @@
-r"""Pure-data dimensional contract shared by the pen rod build and drawing.
+r"""Dimensional contract shared by ``build_pn_pen_rod`` and ``draw_pn_pen_rod``.
 
-PURE DATA, no SolidWorks/COM imports. ``build_pn_pen_rod`` models this
-geometry and applies the bands and places below to its model dimensions;
-``draw_pn_pen_rod`` keeps exactly ``DRAWING_DIMENSIONS`` across its per-view
-keep maps.
+Pure data with no SolidWorks/COM imports. ``build_pn_pen_rod`` models this
+geometry and applies the bands and decimal places below; ``draw_pn_pen_rod``
+keeps ``DRAWING_DIMENSIONS`` across its per-view keep maps.
 
-Part frame: the origin is the SHOULDER -- the square bar's bottom face, where
-it rests on the v-block top -- on the rod axis. The .197 square runs +Y to the
-top face (tapped for the adjuster stud); the turned pivot end runs -Y into the
-v-block's pivot bore, so the carriage hangs from the shoulder and can be
-turned (yawed) on the rod and then locked by the v-block set screw.
+Part frame: origin is on the rod axis at the shoulder (bottom face of the
+square bar, where it seats on the v-block top). The .197 square runs +Y to the
+tapped top face (adjuster stud); the turned pivot runs -Y into the v-block
+pivot bore so the carriage hangs from the shoulder, yaws on the rod, and locks
+with the v-block set screw.
 
-Mate references: Top Plane IS the shoulder face (y 0); Front Plane (z 0) and
-Right Plane (x 0) both contain the rod axis, and the square's faces sit at
-x, z = +/- ROD_SECTION / 2 (square to them). ``Axis1`` is the rod axis (Front
-Plane ∩ Right Plane), the part's only reference axis.
+Mate references: Top Plane is the shoulder face (y = 0). Front Plane (z = 0)
+and Right Plane (x = 0) contain the rod axis, with the square faces at
+x, z = +/- ROD_SECTION / 2. ``Axis1`` is the rod axis (Front Plane ∩ Right
+Plane), the part's sole reference axis.
 """
 
 from __future__ import annotations
@@ -40,19 +39,17 @@ PEN_V_BLOCK_NUMBER = _config.parts("pn-pen-v-block")["number"]
 
 # .197 square section (DIMENSIONS.md ch24), bought to size (#2438): McMaster
 # 90457A730, 360 brass machine key stock, 5 x 5 mm, DIN 6880 undersized
-# (height and width -0.030 to 0.000 mm), 305 mm long (-1.000 to +1.000 mm),
-# $13.23, read live 2026-11-12 (https://www.mcmaster.com/90457A730/).  Its
-# section lies inside SECTION_BAND, so the square stays as supplied -- flats
-# and the long edges' factory break (DIN 6880 key stock; the page states no
-# edge form), which the title-block FINISH covers: only the ends are faced,
-# the pivot turned and the stud tap cut.  A size bought and never cut prints
-# the stock, not limits (drawing-guidelines.md rule 4): (.197) REF, SQ, AS
-# SUPPLIED.  SECTION_BAND is the analysis band the catalogue section lies in
-# (the tap wall below, the hanger's slot), not a printed band.
+# (-0.030 to 0.000 mm), 305 mm long (+/-1.000 mm), $13.23 (read live
+# 2026-11-12, https://www.mcmaster.com/90457A730/). Flats and factory edge
+# break stay as supplied (covered by title-block FINISH); only the ends are
+# faced, the pivot turned, and the stud tap cut. Per drawing-guidelines.md
+# rule 4, uncut stock prints as reference: (.197) REF, SQ, AS SUPPLIED.
+# SECTION_BAND is an analysis band enclosing the catalogue limits (used by the
+# tap wall and hanger slot checks), unprinted.
 ROD_SECTION = 5.0038  # .197
 SECTION_BAND = (0.0, -0.0508)  # +.000/-.002
 STOCK_SKU = "90457A730"
-# The catalogue's section limits (5 mm, -0.030/0) and shortest bar (305 -1).
+# Catalogue section limits (5 mm, -0.030/0) and minimum bar length (305 -1).
 STOCK_SECTION_MAX = 5.0
 STOCK_SECTION_MIN = 4.970
 STOCK_LENGTH_MIN = 304.0
@@ -63,27 +60,22 @@ if not (
     <= ROD_SECTION + SECTION_BAND[0]
 ):
     raise AssertionError(f"{STOCK_SKU} key stock is not inside the square's band")
-# Square length: the shoulder sits on the v-block top and the top face carries
-# the jam nut + adjuster stud under the wheel rim. 112 puts the top at the
-# engineerguy 4/4 (9:15-10:34) photo ratio -- rod top ~1.6 rod-lengths of
-# block-top-to-guide spacing above the lower U guide -- and keeps the square
-# engaged in both hanger U guides over the full pen travel
-# (pn_pen_carriage_geom asserts the engagement).
+# Square length: shoulder seats on the v-block top and top face carries the jam
+# nut + adjuster stud under the wheel rim. 112 mm matches the engineerguy 4/4
+# (9:15-10:34) ratio (~1.6 block-top-to-guide spans above the lower U guide)
+# and keeps the square engaged in both hanger U guides over full pen travel
+# (asserted in pn_pen_carriage_geom).
 SQUARE_LENGTH = 112.0  # closure (module docstring); prints 4.41
 
-# Turned pivot end (#290 owner ruling: 4 mm -> .126), turned concentric with
-# the square, in the v-block's #30 drilled pivot bore (owner ruling
-# 2026-11-24, fit audit question 20, option A: the rod left as it is).  The
-# pivot only has to drop into the bore by hand and turn while the pen's yaw
-# is set: the block's cup-point set screw then clamps it (MHA-PN-00 steps
-# 4A-4B), so nothing runs in the bore and any clearance is taken up by the
-# clamp (#2437).  Rule 4 form 2: the pivot is turned to that drilled bore,
-# printed (Ø.126) REF, and note 1's clearance .0030-.0085 is the requirement
-# (fit audit 2b-final).  PIVOT_BAND is analysis only, no longer printed: the
-# pin whose clearance in any #30 bore of the DRILLED HOLES row is that range
-# (PIVOT_CLEARANCE_MM), the range the set screw's reach to the relief
-# groove's floor was proved with (pn_pen_carriage_geom; the reason is in
-# cad/config/necessity/pn-pen-rod.yaml).
+# Turned pivot end (#290 owner ruling: 4 mm -> .126), concentric with the
+# square, for the v-block's #30 drilled bore (owner ruling 2026-11-24, fit
+# audit Q20 option A: keep rod unchanged). The pivot drops in by hand for yaw
+# adjustment and is then clamped by the cup-point set screw (MHA-PN-00 steps
+# 4A-4B; #2437). Per rule 4 form 2, the pivot prints (Ø.126) REF and note 1
+# specifies .0030-.0085 clearance (fit audit 2b-final). PIVOT_BAND is an
+# unprinted analysis band giving that clearance range (PIVOT_CLEARANCE_MM) in
+# any #30 DRILLED HOLES bore, matching the set-screw reach check in
+# pn_pen_carriage_geom (rationale in cad/config/necessity/pn-pen-rod.yaml).
 PIVOT_DIA = 3.2004  # (.126) REF
 PIVOT_BAND = (-0.0127, -0.0508)  # -.0005/-.0020: .0030-.0085 in the #30 bore
 PIVOT_LENGTH = 10.414  # .41, shoulder to end: stops clear above the v-block relief roof
@@ -121,11 +113,10 @@ _WALL = (ROD_SECTION + SECTION_BAND[1] - THREAD_MAJOR_MM[STUD_THREAD]) / 2.0
 # V-block fixes the square, and rule 17 forbids tightening its band).
 if _WALL < WALL_FLOOR_MM:
     raise AssertionError(f"rod stud tap leaves a {_WALL:.3f} mm wall")
-# The sheet states that wall natively on the end view (rule 20), as
-# pn_pen_frame_spec states the frame's: a hidden reference line in the
-# shoulder plane runs from the thread's major diameter toward a flat, as long
-# as the printed minimum, and its dimension prints ".067 MIN" over TAP WALL.
-# The minimum rounds DOWN to its places (.0675 would round up to .068, over
+# Native wall callout on the end view (rule 20, matching pn_pen_frame_spec): a
+# hidden reference line in the shoulder plane runs from the thread major
+# diameter toward a flat at the printed minimum, printing ".067 MIN" over
+# TAP WALL. Floors to its decimal places (.0675 would round up to .068, above
 # the worst case).
 TAP_WALL_MIN_PLACES = 3
 TAP_WALL_MIN_MM = round(
@@ -163,14 +154,12 @@ if TOTAL_LENGTH >= STOCK_LENGTH_MIN:
 if PIVOT_DIA >= ROD_SECTION:
     raise AssertionError("pivot end must turn down inside the square (a shoulder)")
 
-# Shoulder root: the square's bottom face seats the carriage on the v-block's
-# top face, so the internal corner where the pivot turns down from it carries
-# a modelled radius, printed as a single MAX limit (sharp is good, anything up
-# to the limit is good). .008 leaves the seat face a land on every flat and
-# clears the v-block's broken bore mouth (cross-part assert in
-# pn_pen_v_block_spec).
+# Shoulder root: the square bottom face seats the carriage on the v-block top,
+# so the internal pivot corner carries a modelled radius printed as a single
+# MAX limit. .008 leaves seat lands on all four flats and clears the v-block
+# bore mouth chamfer (cross-part assert in pn_pen_v_block_spec).
 SHOULDER_FILLET_R = 0.2032  # .008
-# (upper, lower) deviations: the nominal IS the limit, down to sharp.
+# (upper, lower) deviations: nominal is the MAX limit, down to sharp.
 SHOULDER_FILLET_BAND = (0.0, -SHOULDER_FILLET_R)
 SHOULDER_FILLET_TOL_TYPE = 6  # swTolType_e.swTolMAX: prints "R.008 MAX"
 SHOULDER_FILLET_PLACES = 3

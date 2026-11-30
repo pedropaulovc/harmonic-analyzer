@@ -1,88 +1,65 @@
-"""Staged DimXpert authoring probe — one stage per process, safe -> wedge-risky.
+"""Staged DimXpert authoring probe: one stage per process, safe to hang-risky.
 
-Follow-up to ``probe_dimxpert_gtol.py``, whose 2026-07-28 run WEDGED the seat at
-``IDimXpertPart.InsertDatum`` (twice) and therefore never reached Q3-Q5.  The
-API-doc bundle has since been refreshed (v3.11.0) and now ships the official
-``swdimxpertapi`` examples, which expose one delta from the wedged run and give
-the positive control its docstring asked for:
+Follow-up to ``probe_dimxpert_gtol.py``, whose 2026-07-28 run hung SolidWorks
+at ``IDimXpertPart.InsertDatum`` twice. After refreshing the offline API-doc
+bundle to v3.11.0, two official ``swdimxpertapi`` examples stood out:
 
-* **Every official ``Get and Set Datum`` variant sets
-  ``IDimXpertDimensionOption.DatumLength = 0.06`` BEFORE ``InsertDatum``** —
-  the wedged probe never touched it.  ``DatumLength`` is "leader length of the
-  datum in meters"; an uninitialized length is the prime wedge suspect.
-* **``Auto Dimension Scheme`` is a complete positive-control recipe**:
-  ``GetAutoDimSchemeOption()`` -> ``AutoDimensionScheme(option)`` ->
-  ``GetFeatureCount``/``GetFeatures`` read-back -> ``DeleteAllTolerances()``.
-  If ANY DimXpert authoring works on this Makers seat, this is it — and until
-  it passes, "InsertDatum is broken" and "DimXpert authoring is unavailable on
-  this licence tier" are indistinguishable.
+* Every ``Get and Set Datum`` example sets
+  ``IDimXpertDimensionOption.DatumLength = 0.06`` (leader length in meters)
+  before calling ``InsertDatum``.
+* ``Auto Dimension Scheme`` provides a positive-control recipe
+  (``GetAutoDimSchemeOption()`` -> ``AutoDimensionScheme(option)`` ->
+  ``GetFeatureCount``/``GetFeatures`` -> ``DeleteAllTolerances()``) to confirm
+  DimXpert authoring is enabled on a Makers license.
 
-Stages (run each as its OWN process, in this order; stop at the first wedge):
+Stages (run each as a separate process, in order):
 
     uv run python cad/scripts/diagnostics/probe_dimxpert_authoring.py read
-        Read-only sanity: early-bound wrap, counts, option DEFAULTS —
-        including the factory value of ``DatumLength``, evidence for the
-        uninitialized-length hypothesis.  Zero authoring, zero risk.
+        Read-only check: early-bound wrap, counts, and option defaults
+        (including ``DatumLength``).
     uv run python cad/scripts/diagnostics/probe_dimxpert_authoring.py auto
-        POSITIVE CONTROL: AutoDimensionScheme with default options, feature/
-        annotation read-back, then DeleteAllTolerances.  First authoring call.
+        Positive control: ``AutoDimensionScheme`` with default options,
+        feature/annotation read-back, then ``DeleteAllTolerances``.
     uv run python cad/scripts/diagnostics/probe_dimxpert_authoring.py datum
-        The wedge repro WITH the doc-derived delta applied (DatumLength set
-        exactly as the official example does).  WEDGE-RISKY: run last, with a
-        driver-side timeout, and keep ``_sw_lifecycle.force_recover()`` handy.
+        ``InsertDatum`` with ``DatumLength = 0.06`` set. Hang-risky; run with
+        a timeout and keep ``_sw_lifecycle.force_recover()`` handy.
     uv run python cad/scripts/diagnostics/probe_dimxpert_authoring.py datum-nolength
-        Control for root-cause attribution: the ORIGINAL wedge form (no
-        DatumLength).  Only worth running if ``datum`` PASSES — a pass/wedge
-        pair pins the cause to the one missing property.  WEDGE-RISKY.
+        Original hang repro without setting ``DatumLength``. Hang-risky.
     uv run python cad/scripts/diagnostics/probe_dimxpert_authoring.py gtol
-        ``InsertGtol`` (cylindricity — a form control, needs NO datum) with no
-        preceding InsertDatum: the "is the wedge datum-specific?" delta from
-        the gtol probe's untested list.  WEDGE-RISKY.
+        ``InsertGtol`` (cylindricity form control, no preceding datum) to test
+        whether the hang is datum-specific. Hang-risky.
     uv run python cad/scripts/diagnostics/probe_dimxpert_authoring.py import
-        THE SHEET LEG (the gtol probe's unreached Q5 second half): author a
-        datum + an XML-filled gtol on the part, save it, place a view of it on
-        a scratch drawing and pull the PMI in with ``IView::ImportAnnotations
-        (IncludeDimXpertAnnotations=True)`` — the per-view import API (there
-        is NO swInsertAnnotation_e member for DimXpert; InsertModelAnnotations3
-        cannot reach PMI).  Imports into a *Front AND a *Right view (an
-        annotation lands only in a view its annotation plane faces: observed
-        2026-07-28, the plane-face datum landed in *Front — before=0 after=1 —
-        while the cylinder-face gtol did not).  The stage passes only if the
-        datum landed somewhere AND at least one imported gtol frame reads back
-        the 0.01 value; the *Right leg is authored from that routing model and
-        is still unproven live.  Nothing is saved.
+        Sheet leg: author a datum and XML-filled gtol on the part, save to a
+        temp copy, place ``*Front`` and ``*Right`` views on a scratch drawing,
+        and import PMI with ``IView::ImportAnnotations(IncludeDimXpertAnnotations=True)``
+        (``InsertModelAnnotations3`` has no DimXpert filter). Annotations only
+        land in views facing their annotation plane (on 2026-07-28, the planar
+        datum landed in ``*Front``, before=0 after=1, while the cylindrical
+        gtol did not). Passes when the datum and at least one 0.01 gtol frame
+        land; nothing is saved.
 
-RESULTS, 2026-07-28 (fresh SolidWorks session), R2026x SP3.0 Makers seat
-========================================================================
+Results (2026-07-28, fresh SolidWorks R2026x SP3.0 Makers)
+==========================================================
 
-Every stage PASSES; the wedge did not reproduce in ANY form:
+Every stage passed and the hang did not reproduce:
 
-* ``read`` — option defaults: ``DatumLength = 0.05`` (sane, weakening the
-  uninitialized-length hypothesis), ``TextPosition`` = denormal garbage
-  (uninitialized memory; different garbage each run; harmless — neither the
-  official examples nor these probes set it), ``FeatureFilters = 65535``.
-* ``auto`` — POSITIVE CONTROL PASSES: 3 features + 3 annotations authored
-  (``AutoDimensionScheme`` returns ``False`` = partial scheme, a soft signal).
-  DimXpert authoring is not licence-gated on a Makers seat.
-* ``datum`` AND ``datum-nolength`` — ``InsertDatum`` returns ``True`` in
-  ~0.5 s either way, ``Datum19@Plane1(A)`` created.  The DatumLength delta is
-  therefore NOT the wedge cause: the wedge was that session's SolidWorks
-  state, not the call shape.  A recurrence is a session-health event —
-  ``_sw_lifecycle.force_recover()`` — not a reason to change the call.
-* ``gtol`` — ``InsertGtol(Cylindricity)`` with NO preceding datum returns an
-  annotation: the form-control path needs no datum, as documented.
+* ``read``: ``DatumLength = 0.05``, ``TextPosition`` holds uninitialized
+  memory (harmless; examples never set it), ``FeatureFilters = 65535``.
+* ``auto``: authors 3 features and 3 annotations (``False`` return means a
+  partial scheme). DimXpert authoring is available on Makers seats.
+* ``datum`` and ``datum-nolength``: ``InsertDatum`` returns ``True`` in ~0.5 s
+  and creates ``Datum19@Plane1(A)`` either way. The earlier hang came from
+  degraded session state, recoverable via ``_sw_lifecycle.force_recover()``.
+* ``gtol``: ``InsertGtol(Cylindricity)`` succeeds with no preceding datum.
 
-Every stage opens a COPY of a built part under the temp dir, never saves, and
-closes only that copy.  All DimXpert dispatches are EARLY-BOUND via the makepy
-wrapper generated from ``swdimxpert.tlb``, constructed around the raw
-``_oleobj_`` — the ONLY binding under which property puts work (the dispatches
-expose no type info, so ``Dispatch``/``CastTo`` silently fall back to late
-binding; see probe_dimxpert_gtol.py Q1 notes).
+Each stage works on a temporary copy of the built part, closes only that copy,
+and wraps DimXpert dispatches via the ``swdimxpert.tlb`` makepy class around
+the raw ``_oleobj_`` (see ``probe_dimxpert_gtol.py`` Q1 notes).
 
 .. warning::
 
-   The ``datum*`` / ``gtol`` stages COST THE SEAT if the wedge reproduces.  Do
-   not run them during a build.  Recover with::
+   If the hang reproduces during ``datum*`` or ``gtol``, do not run during a
+   build. Recover with::
 
        uv run python -c "import sys; sys.path.insert(0, 'cad/scripts'); \
            import _sw_lifecycle; print(_sw_lifecycle.force_recover())"
@@ -131,8 +108,8 @@ from solidworks_mcp.adapters.pywin32_adapter import (  # noqa: E402
 
 SOURCE_PART = CAD_ROOT / "out" / "sldprt" / "pd-transgear-pin.SLDPRT"
 
-# The official Get_and_Set_Datum examples (C#/VB.NET/VBA — all three) set this
-# before InsertDatum; the wedged probe_dimxpert_gtol run did not.  Meters.
+# Official Get_and_Set_Datum examples (C#/VB.NET/VBA) set this before
+# InsertDatum (meters).
 EXAMPLE_DATUM_LENGTH = 0.06
 
 STAGES = ("read", "auto", "datum", "datum-nolength", "gtol", "import")
@@ -204,23 +181,21 @@ def _stage_read(model: object, dim_part: object) -> bool:
     for name in ("DatumLength", "TextPosition", "DimensionPositionOption"):
         try:
             _telemetry.info(f"DimensionOption.{name} = {getattr(dim_option, name)!r}")
-        except Exception as exc:  # noqa: BLE001 — a default that cannot be read is itself a finding
+        except Exception as exc:  # noqa: BLE001 (unreadable default is a finding)
             _telemetry.warn(f"DimensionOption.{name} unreadable: {exc}")
     return True
 
 
 def _stage_auto(model: object, dim_part: object) -> bool:
-    """POSITIVE CONTROL — the official Auto Dimension Scheme recipe, verbatim."""
+    """Positive control running the official Auto Dimension Scheme recipe."""
     _counts(dim_part, "before AutoDimensionScheme")
     scheme_option = _early_bound(
         dim_part.GetAutoDimSchemeOption(), "IDimXpertAutoDimSchemeOption"
     )
     ok = bool(dim_part.AutoDimensionScheme(scheme_option))
     features, annotations = _counts(dim_part, "after AutoDimensionScheme")
-    # The return value is a SOFT signal: on this part it returns False yet
-    # creates 3 features + 3 annotations (a partial scheme — some geometry
-    # could not be toleranced). The control's question is "does ANY DimXpert
-    # authoring work on this seat?", so created evidence decides it.
+    # Return value is soft: on this part it returns False for a partial scheme
+    # while still creating 3 features and 3 annotations. Check created counts.
     authored = features > 0 or annotations > 0
     _report(
         "positive control: DimXpert authoring works on this seat",
@@ -311,13 +286,9 @@ def _stage_import(adapter: PyWin32Adapter, model: object, dim_part: object) -> b
     from solidworks_mcp.adapters.solidworks.drawing import new_drawing, place_view
 
     new_drawing(adapter)
-    # A DimXpert annotation imports only into a view its annotation plane
-    # faces, so one view cannot prove the whole path: the plane-face datum
-    # lands in *Front while the cylinder-face gtol does not. Import into both
-    # a Front and a Right view and demand (a) the datum landed somewhere and
-    # (b) at least one imported gtol whose frame reads back the 0.01 value --
-    # zero validated gtols means the XML-filled frame did NOT survive the
-    # part-to-drawing path, which must fail this stage, not pass vacuously.
+    # DimXpert annotations only import into views facing their annotation plane
+    # (planar datum lands in *Front, cylindrical gtol needs *Right). Import
+    # into both and require both the datum and at least one 0.01 gtol frame.
     datum_landed = False
     validated_gtols = 0
     frames_ok = True
@@ -378,7 +349,7 @@ def _stage_import(adapter: PyWin32Adapter, model: object, dim_part: object) -> b
 
 
 def _stage_gtol(model: object, dim_part: object) -> bool:
-    """InsertGtol with NO preceding datum — is the wedge datum-specific?"""
+    """Test ``InsertGtol`` without a preceding datum."""
     gtol_types = _gtol_type_map()
     cylinders = _faces_of_type(model, 4002)
     if not cylinders:
@@ -410,9 +381,7 @@ def main() -> int:
 
     with _telemetry.span(f"probe.dimxpert_authoring.{stage}"):
         adapter = PyWin32Adapter({})
-        # The wedge this probe exists to study blocks the COM call itself, so
-        # without the watchdog neither the finally block nor a timeout could
-        # ever run -- arm the same crash/idle guard run_build uses.
+        # Arm the run_build watchdog because a COM hang blocks the finally block.
         _watchdog.start()
         try:
             adapter.connect()

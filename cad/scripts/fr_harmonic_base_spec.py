@@ -1,11 +1,11 @@
-r"""Dimensional contract shared by the harmonic base and its drawing.
+r"""Dimensional contract shared by ``build_fr_harmonic_base`` and
+``draw_fr_harmonic_base``.
 
-PURE DATA, no SolidWorks/COM imports (see ``dt_crank_arm_spec`` for the reference
-split). ``build_fr_harmonic_base`` imports the plate nominal geometry + the
-marked-dimension NAME map from here; ``draw_fr_harmonic_base`` imports the same
-geometry for its view math and keeps exactly ``DRAWING_DIMENSIONS`` across its
-per-view ``keep`` maps, so the part-side marks and the drawing-side keeps cannot
-silently drift.
+Pure data with no SolidWorks/COM imports (see ``dt_crank_arm_spec`` for the
+build-graph split). ``build_fr_harmonic_base`` reads plate nominals and the
+marked-dimension name map from here; ``draw_fr_harmonic_base`` reads the same
+geometry for view math and keeps ``DRAWING_DIMENSIONS`` across its per-view
+keep maps so part marks and drawing keeps stay aligned.
 """
 
 from __future__ import annotations
@@ -25,21 +25,18 @@ UNIT = drawing_unit("parts/fr-harmonic-base", _config.parts("fr-harmonic-base"))
 
 MM_PER_IN = 25.4
 
-# --- Two-level base envelope, centred on the part origin. ---
+# Two-level base envelope, centred on the part origin.
 BOTTOM_LENGTH = 18.0 * MM_PER_IN  # 457.2 (46 cm callout)
 BOTTOM_THICKNESS = 0.5 * MM_PER_IN  # 12.7
 TOP_LENGTH = 17.5 * MM_PER_IN  # 444.5 (0.25 in reveal per side)
 TOP_THICKNESS = 1.5 * MM_PER_IN  # 38.1
-# The sockets sit at x = +/-COLUMN_X and z = +/-COLUMN_Z (7.756 / 4.410 once the
-# frame column snap lands; 7.7559 / 4.4094 until then), so a pad centred on
-# the part origin leaves an EQUAL socket-to-pad-edge land on all four sides at
-# TOP_WIDTH = TOP_LENGTH - 2 * (COLUMN_X - COLUMN_Z) = 10.808; the pad takes
-# the nearest .01 width, 10.81, so the lands differ by .001 (.0015 before the
-# snap). The former 10.5 in pad left 1.6 mm of land in Z against 5.5 in X, and
-# the 2026-09 blind machinist review rejected that asymmetry as a blocker: no
-# tolerance stack behind the hole-table coordinate scheme can hold the minimum
-# finished land off a 1.6 mm nominal. build_fr_harmonic_base asserts the lands
-# equal to within half a .01 step and proves each axis's worst case.
+# Sockets sit at x = +/-COLUMN_X, z = +/-COLUMN_Z (7.756 / 4.410 snapped;
+# 7.7559 / 4.4094 before snap), giving equal socket-to-pad-edge lands on all
+# four sides at TOP_WIDTH = TOP_LENGTH - 2 * (COLUMN_X - COLUMN_Z) = 10.808,
+# rounded to 10.81 (.001 land difference; .0015 pre-snap). A 10.5 in pad left
+# only 1.6 mm in Z vs 5.5 mm in X (rejected by 2026-09 blind machinist review).
+# build_fr_harmonic_base checks equal lands within .005 and proves each axis's
+# worst case.
 TOP_WIDTH = 274.574  # 10.81
 # The flange keeps the same 0.25 in reveal per side that it has in X.
 BOTTOM_WIDTH = TOP_WIDTH + (BOTTOM_LENGTH - TOP_LENGTH)  # 11.31
@@ -84,9 +81,9 @@ POCKET_SKIN = 12.954  # .51
 POCKET_CEILING_Y = STACK_HEIGHT - POCKET_SKIN  # 1.49: also the pocket depth
 GREEN_SKIN = GREEN_TOP - POCKET_CEILING_Y  # .39
 RIB_THICKNESS = 9.906  # .39
-# Whole-rib relocation, not local seat notches: the cross rib spans
-# X=.240 to .630, still joins both end walls and the long rib at Z=0. Its native
-# CrossRibX dimension (9.24) locates the west face from the common table origin.
+# Cross rib spans X=.240 to .630 (whole-rib relocation; joins both end walls
+# and the long rib at Z=0). CrossRibX (9.24) locates its west face from the
+# table origin.
 CROSS_RIB_CENTER_X = 11.049  # .435
 RIB_RELIEF = 3.048  # .12 rib bottoms clear the bench by this much
 SOCKET_BOSS_DIA = 41.402  # 1.63
@@ -99,10 +96,10 @@ CROSS_TAP_LUG_WIDTH = 27.0
 CROSS_TAP_LUG_INNER_X = 188.976  # 7.44
 CROSS_TAP_LUG_INNER_Z = 75.057  # 2.955
 CROSS_TAP_LUG_LENGTH = abs(FRAME_FRONT_COLUMN_Z) - CROSS_TAP_LUG_INNER_Z
-# ONE radius for every vertical reentrant pocket corner: the socket-boss
-# junctions (PocketFillets) and the rib/lug corners (PocketCornerFillets)
-# print as one "R.23 MAX". Smaller radii, down to sharp, are permissible;
-# through-seat engagement therefore never relies on fillet-added metal.
+# One radius for every vertical reentrant pocket corner: socket-boss junctions
+# (PocketFillets) and rib/lug corners (PocketCornerFillets) print as "R.23 MAX".
+# Smaller radii down to sharp are allowed, so through-seat engagement never
+# depends on fillet metal.
 POCKET_CORNER_FILLET_R = 5.842  # .23
 # swTolMAX prints the nominal then "MAX", so the model sits at the max: any
 # smaller fillet, down to sharp, keeps every wall the proof checked.
@@ -127,16 +124,14 @@ SURFACE_FINISHES = (
     ),
 )
 
-# --- Column sockets: the frame interface this casting owns -----------------
-# drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates): the four sockets LOCATE the frame on the base --
-# each column tube is matched to its own bore for a close hand-slip fit, and
-# the deck's Ra 125 uin stops at the deck plane -- so every bore is a seat that
-# MUST be cut on a casting the title block otherwise leaves as CAST/MACHINED.
-# These controls belong to the part SPEC rather than to the build recipe: a
-# sheet may only take a surface-finish control from a ``*_spec`` module, so a
-# symbol sourced from the build script had no part-owned provenance. The
-# stations come from the leaf module frame_column_stations, not from
-# fr_frame_attachment_spec, which derives its heights from STACK_HEIGHT.
+# Column sockets (frame interface owned by this casting).
+# Per drawing-guidelines.md rule 6 (roughness only on running/sliding/locating
+# surfaces), the four sockets locate the frame columns in close hand-slip fits,
+# so each bore requires a machined seat finish on an otherwise CAST/MACHINED
+# casting (deck Ra 125 uin stops at the deck plane). Kept in this spec module
+# so the sheet takes surface-finish controls from a *_spec source. Stations
+# come from the leaf module frame_column_stations to avoid a cycle with
+# fr_frame_attachment_spec (which derives heights from STACK_HEIGHT).
 COLUMN_SOCKET_XZ = tuple(
     (sx * COLUMN_X, z)
     for sx in (-1.0, 1.0)
@@ -147,9 +142,9 @@ COLUMN_SOCKET_XZ = tuple(
 def socket_bore_finish_key(x_mm: float, z_mm: float) -> str:
     """Stable surface-finish key for the column socket at one station.
 
-    Keys name the STATION, not the hole-table tag: SOLIDWORKS assigns A1-A4 by
-    table order, so a tag-shaped key would silently point at another bore if
-    the table ever reorders. The sheet keeps the tag language in its target.
+    Keyed by station instead of hole-table tag because SolidWorks assigns
+    A1-A4 by table order, which can reorder. The sheet keeps A1-A4 as its
+    callout target.
     """
     return (
         f"socket_{'west' if x_mm < 0.0 else 'east'}"
@@ -265,13 +260,10 @@ def cross_screw_top_land_worst_case_mm(
 
 
 
-# Mark every dimension the drawing imports. drawing-simplicity-policy.md `How the repository implements the guidelines`: a printed nominal
-# whose decimal places state a tolerance is a MODEL dimension, so the deck
-# extent and rise, the underside-based green-land height, the edge breaks, the
-# cross-screw axis height, the spotface size and depth and the underside
-# pocket's wall, depth, ribs and cross-tap lugs are authored on the part and
-# imported, not reconstructed in drawing notes. Only the hole table and the
-# parenthesised reference heights stay sheet-side.
+# Mark every dimension the drawing imports (drawing-simplicity-policy.md).
+# Any toleranced nominal is a model dimension authored on the part and imported
+# by the drawing; only the hole table and parenthesised reference heights live
+# on the sheet.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "BottomProfile": {"BottomLen", "BottomWid"},
     "TopProfile": {"TopLen", "TopWid"},
@@ -310,15 +302,12 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "PocketFillets": {"PocketFilletRadius"},
 }
 
-# Decimal places ARE the tolerance statement (drawing-simplicity-policy.md `How the repository implements the guidelines`), so the MODEL
-# owns them: build_fr_harmonic_base applies this map to the .SLDPRT and
-# draw_fr_harmonic_base only reads it back. Sizes, plain chamfers and the
-# underside lug/rib/pocket/boss stations print the title block's .XX; a dimension
-# prints .XXX only where its nominal is a .001-grid frame column station (the
-# cross-tap Xs), where its own band is stated (the spotface depth) or where
-# another subsystem's band reads it (the pivot seat offsets). The spotface
-# diameter .35 prints .XX: the top-land proof already charges the .010 band.
-# No fabricated dimension prints .X.
+# Decimal places carry the tolerance (drawing-simplicity-policy.md), so the
+# model owns them: build_fr_harmonic_base applies this map to the .SLDPRT and
+# draw_fr_harmonic_base reads it back. General sizes, chamfers, and underside
+# features print .XX; .XXX is used for SpotFaceDepth (explicit band) and
+# PivotSeatReference (reference offsets). SpotFaceDia (.35) prints .XX (top-land
+# proof charges the .010 band). No fabricated dimension prints .X.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "BottomProfile": {"BottomLen": 2, "BottomWid": 2},
     "TopProfile": {"TopLen": 2, "TopWid": 2},
@@ -374,12 +363,9 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
 # stations other subsystems own are not on the .01 grid.
 HOLE_TABLE_PRECISION = 3
 
-# The overall 2.00 (GreenTopHeight + DeckRise) and the pocket skins are pure
-# REFERENCE dimensions: read-only sums/differences of model-owned heights,
-# parenthesised, with no tolerance or model dimension of their own.
-# Their places are therefore
-# not a tolerance statement -- but they are still specification, so the PART
-# owns the digit and the sheet passes it through instead of writing a literal.
+# Overall 2.00 (GreenTopHeight + DeckRise) and pocket skins are parenthesised
+# reference dimensions (untoleranced sums/differences of model heights); the
+# part spec still owns their decimal places for the sheet to pass through.
 DRAWING_REFERENCE_PRECISION = 2
 
 # A spotface only has to clean the cast face under a screw head: deeper is

@@ -1,46 +1,40 @@
-r"""Pen v-block dimensional contract -- the single source of truth shared by the
-part build (``build_pn_pen_v_block.py``), its drawing (``draw_pn_pen_v_block.py``)
-and the carriage layout/balance (``pn_pen_carriage_geom``).
+r"""Dimensional contract shared by ``build_pn_pen_v_block.py``,
+``draw_pn_pen_v_block.py``, and ``pn_pen_carriage_geom``.
 
-PURE DATA, no SolidWorks/COM imports.
+Pure data with no SolidWorks/COM imports.
 
-Part frame: length X 0..BLOCK_LENGTH (x 0 = the PAPER end face), height Y
-0..BLOCK_HEIGHT (y 0 = the bottom face), depth Z with z 0 = the NECK's FRONT
-face, away from the paper.  The block is a "simplified E" in plan: a neck
-x 0..RELIEF_X0, z 0..NECK_DEPTH, that the stirrup straddles and that carries
-the V, then a body x RELIEF_X0..BLOCK_LENGTH, BODY_Z0..BODY_Z1, wider by
-BODY_SIDE_STEP each side, that carries the relief slot, the pivot bore and
-the set screw (which enters from the body's front face, z BODY_Z0).
+Part frame: length X 0..BLOCK_LENGTH (x = 0 is the paper-end face), height Y
+0..BLOCK_HEIGHT (y = 0 is the bottom face), depth Z with z = 0 at the neck's
+front face (away from the paper). In plan the block is a simplified E: a neck
+(x 0..RELIEF_X0, z 0..NECK_DEPTH) straddled by the stirrup and carrying the V,
+and a body (x RELIEF_X0..BLOCK_LENGTH, BODY_Z0..BODY_Z1, wider by
+BODY_SIDE_STEP per side) carrying the relief slot, pivot bore, and set screw
+entering from z = BODY_Z0.
 
-Re-derived from the engineerguy 4/4 video (9:15-10:34) and the 2026-10 design
+Derived from the engineerguy 4/4 video (9:15-10:34) and the 2026-10 design
 brief (``balance_options.png`` panel C):
 
-* The marker's grip (``pn_vn_pen_marker_spec.BARREL_DIA``, a regular-size
-  Sharpie Fine Point) seats in a 90 degree V-groove along the bottom of the
-  neck, pressed up by the stirrup's thumb screw; the V centres the barrel
-  whatever its diameter tolerance.
-* The marker's larger silver body runs out through a flat-roofed RELIEF slot
-  along the body, so only the grip touches the block.  The body is wider
-  than the neck so both slot walls hold the rule 17 .080 target at the
-  title block's .XX band.
-* The rod's turned pivot end drops into a #30 drilled pivot bore just past the
-  step; the rod's square shoulder rests on the block top, and a #4-40 set
-  screw from the body's front face locks the pen's angle to the paper (book:
-  "a small set screw that adjusts the angle of the pen").
-* The block's length trims the carriage CG onto the rod axis
-  (``pn_pen_carriage_geom`` solves and asserts).
+* The marker grip (``pn_vn_pen_marker_spec.BARREL_DIA``, Sharpie Fine Point)
+  seats in a 90 deg V-groove along the neck underside, pressed up by the
+  stirrup thumb screw so the V centres the barrel across barrel tolerances.
+* The wider silver marker body clears through a flat-roofed relief slot in the
+  body, whose extra width keeps both slot walls above the rule 17 .080 target
+  at .XX.
+* The rod's turned pivot drops into a #30 drilled pivot bore past the step;
+  the rod's square shoulder rests on the block top and a #4-40 front-face set
+  screw locks pen yaw to the paper (book: "a small set screw that adjusts the
+  angle of the pen").
+* ``BLOCK_LENGTH`` trims the carriage CG onto the rod axis
+  (solved and asserted in ``pn_pen_carriage_geom``).
 
-Drawing contract: the pivot bore is a sketched, drilled cut (its diameter a
-marked sketch dimension under the title block's DRILLED HOLES row); the set-screw
-tap is a Hole Wizard feature whose size prints as a native hole callout and
-whose station prints as its marked placement dimensions.
-The bore's top-edge chamfer prints as a native single MIN limit: it must clear
-the rod's shoulder-root fillet; a light break past that floor still leaves the
-rod's seat flats (guard below).
+Drawing contract: the pivot bore is a sketched drilled cut (diameter under the
+title block's DRILLED HOLES row); the set-screw tap is a Hole Wizard feature
+printing as a native hole callout with marked station dimensions. The bore
+top-edge chamfer prints as a native single MIN limit clearing the rod
+shoulder-root fillet while preserving the rod seat flats (guarded below).
 No GD&T (drawing-simplicity-policy.md rule 5) and no roughness symbols: the
-pivot is clamped by the set screw, nothing runs or slides on the block (rule 6).
-Material and finish (bright brass) ride the title block, so the sheet carries
-no general note.
+pivot is clamped stationary (rule 6). Material and finish (bright brass) sit in
+the title block, so the sheet carries no general note.
 """
 
 from __future__ import annotations
@@ -69,27 +63,26 @@ import pn_pen_rod_spec as rod
 import pn_vn_pen_marker_spec as marker
 import sh_vn_arbor_set_screw_spec as rod_set_screw
 
-# #290: the sheet prints decimal inch (``drawing_unit: in``).  Lengths stay
-# millimetres, each the exact decimal of its printed inch value, except the
-# carriage's closures, kept at their millimetre values and printed rounded:
-# the block height (with pn_pen_rod_spec.SQUARE_LENGTH it sets the stud eye's
-# height, pn_pen_carriage_geom.STUD_HEAD_TOP_REST_Y) and the V's 12.0 mouth
-# width (it sets the marker axis, pn_pen_carriage_geom.MARKER_POS).  Every
-# printed check below judges the PRINTED limits (printed_deviations).
+# #290: the sheet prints decimal inch (``drawing_unit: in``). Lengths stay in
+# millimetres, each the exact decimal of its printed inch value, except two
+# carriage closures kept in millimetres and printed rounded: block height (sets
+# stud-eye height with pn_pen_rod_spec.SQUARE_LENGTH,
+# pn_pen_carriage_geom.STUD_HEAD_TOP_REST_Y) and V mouth width 12.0 (sets
+# marker axis, pn_pen_carriage_geom.MARKER_POS). Checks below use printed
+# limits (printed_deviations).
 UNIT = drawing_unit("parts/pn-pen-v-block", _config.parts("pn-pen-v-block"))
-# Every internal corner the sheet leaves undimensioned (the V's apex rounds):
-# the title block's INSIDE CORNERS R.040 MAX governs it, and every check
-# below judges that limit.  The relief slot's two corners at the step print
-# their own R.065 (RELIEF_CORNER_R below).
+# Undimensioned internal corners (V apex rounds) are governed by the title
+# block's INSIDE CORNERS R.040 MAX. Relief-slot corners at the step print their
+# own R.065 (RELIEF_CORNER_R below).
 INSIDE_CORNER_R_MAX = inside_corner_radius_mm(unit=UNIT)
 
-# X, along the marker: the CG solve (pn_pen_carriage_geom) puts the carriage's
-# plan CG on the rod axis at this length, on the .XX grid.
+# X, along the marker: CG solve (pn_pen_carriage_geom) puts carriage plan CG on
+# the rod axis at this length on the .XX grid.
 BLOCK_LENGTH = 26.162  # 1.03
 BLOCK_HEIGHT = 18.0  # Y; closure, prints .71
-# --- Depth (Z): neck and body, both centred on DEPTH_MID_Z ---
-# The stirrup's window passes the neck with .02 a side
-# (pn_pen_frame_spec), so the neck rounds down to .70, not up to .71.
+# Depth (Z): neck and body, centred on DEPTH_MID_Z.
+# Rounds down to .70 so the stirrup window clears the neck by .02 per side
+# (pn_pen_frame_spec).
 NECK_DEPTH = 17.78  # .70; z 0..NECK_DEPTH
 BODY_SIDE_STEP = 2.032  # .08; the body stands this proud of the neck each side
 BODY_Z0 = -BODY_SIDE_STEP  # the body's front face: the depth datum
@@ -103,17 +96,13 @@ def depth_station(z: float) -> float:
     return round(z - BODY_Z0, 6)
 
 
-# --- V-groove (grip seat), x 0..RELIEF_X0 ---
-# The print defines the V by what seats the grip: each flank's angle to the
-# bottom face and both mouth edges on that face, each a baseline station from
-# the body's front face (all four driving in VGrooveProfile), so each flank
-# is fixed on its own (blind review: an included angle left them free to
-# tilt together).  The mouth width and the theoretical apex height follow
-# from them.  The apex is not cut sharp
-# (drawing-guidelines.md rule 16): a flat across it, V_FLAT_WIDTH wide
-# (driving, .XX), is the tip a 90 deg chamfer mill or a small end mill leaves.
-# The flat's height is what the flanks and the width leave; it prints as a
-# reference.
+# V-groove (grip seat), x 0..RELIEF_X0.
+# Defined by each flank's angle to the bottom face and both mouth edges as
+# baseline stations from the body's front face (all four driving in
+# VGrooveProfile), fixing each flank independently (blind review: an included
+# angle left them free to tilt together). Per drawing-guidelines.md rule 16,
+# the apex has a V_FLAT_WIDTH driving flat (.XX) matching a 90 deg chamfer mill
+# or small end mill; flat height prints as a driven reference.
 V_FLANK_ANGLE_DEG = 45.0  # each flank to the bottom face; prints "2X 45" deg
 V_ANGLE_DEG = 180.0 - 2.0 * V_FLANK_ANGLE_DEG  # the included angle, 90
 # The mouth's 12.0 width is a closure (module docstring): it prints as the
@@ -154,73 +143,57 @@ V_APEX_FILLET_AREA = (
 # The groove's finished section: the trapezoid less the rounds in its corners.
 V_GROOVE_SECTION = V_GROOVE_AREA - V_APEX_FILLET_AREA
 
-# --- Relief slot (body clearance), x RELIEF_X0..BLOCK_LENGTH ---
-# The step stands far enough toward the paper end that the drilled pivot bore
-# drops wholly into the slot at the printed limits (guard below): at 10.0 the
-# bore's edge stood 0.5 off the step, and at the limits the ream broke into
-# the step wall in a crescent (machinist review final4).  The V, and so the
-# grip's seat, is this long.  The neck ends here too: the body's step faces
-# stand in line with the slot's.
+# Relief slot (body clearance), x RELIEF_X0..BLOCK_LENGTH.
+# Placed so the drilled pivot bore drops wholly into the slot at printed limits
+# (at 10.0 mm the bore stood 0.5 mm off the step and broke through in a
+# crescent at limits; machinist review final4). The neck and V seat end at
+# RELIEF_X0, aligned with the body step faces.
 RELIEF_X0 = 8.89  # .35
 RELIEF_Z0 = 1.016  # .04 near (front) wall; prints .12 from the datum
 RELIEF_Z1 = round(NECK_DEPTH - RELIEF_Z0, 6)  # far (back) wall; prints .74
 RELIEF_WIDTH = round(RELIEF_Z1 - RELIEF_Z0, 6)
 RELIEF_HEIGHT = 6.604  # .26
-# The slot's two internal corners at the step (x = RELIEF_X0) keep the end
-# mill's radius.  Nothing seats in them.  Owner ruling 2026-11-23, tool audit
-# Q9: "Print a local corner limit R.065 (.060-.070), cut with the 1/8 end
-# mill; no 5/64 cutter" (_milled_corner_limit): the sheet prints 2X R.065 at
-# the title block's .XXX, naming why it stands over INSIDE CORNERS R.040 MAX,
-# and every check below judges the band's greatest, R.070.  Modelled as plan
-# arcs in the slot profile, not a fillet feature.
+# Two internal corners at the step (x = RELIEF_X0) keep the end mill's radius.
+# Owner ruling 2026-11-23, tool audit Q9: "Print a local corner limit R.065
+# (.060-.070), cut with the 1/8 end mill; no 5/64 cutter" (_milled_corner_limit).
+# Prints 2X R.065 at .XXX; checks below use R.070 max. Modelled as plan arcs in
+# the slot profile.
 RELIEF_CORNER_R = CORNER_R  # .065
 RELIEF_CORNER_R_MIN, RELIEF_CORNER_R_MAX = corner_r_limits(unit=UNIT)
-# The V is cut on one corner radius past the step, to where the corner arcs
-# end.  Past the step its whole section lies inside the slot's (guard below),
-# so the extra run removes no brass; the step face never ends in a sliver
-# under a flank (machinist review final2).
+# V cut runs one corner radius past the step to where the corner arcs end; its
+# section lies wholly inside the slot (guarded below), avoiding a sliver under
+# a flank on the step face (machinist review final2).
 V_CUT_LENGTH = RELIEF_X0 + RELIEF_CORNER_R
 if not (RELIEF_Z0 < V_MOUTH_Z0 and V_MOUTH_Z1 < RELIEF_Z1 and V_APEX_Y < RELIEF_HEIGHT):
     raise AssertionError("past the step the V must lie inside the relief slot")
 
-# --- Pivot bore (rod's turned end): a sketched cut from the top face down
-# into the relief slot. Owner ruling 2026-11-24, fit audit question 20
-# ("APPROVED as recommended", option A): drilled #30 with the rod left as it
-# is (#290's .126 pivot unchanged): the set screw clamps the pivot and
-# nothing turns in the bore, so the reamed .1260 +.0005/0 gave nothing the
-# clamp needs. The band is the title block's DRILLED HOLES row, analysis
-# only (no native band) ---
+# Pivot bore (rod's turned end): sketched cut from top face into relief slot.
+# Owner ruling 2026-11-24, fit audit Q20 ("APPROVED as recommended", option A):
+# drilled #30 with #290's .126 rod pivot unchanged since the set screw clamps
+# the pivot stationary. Band is the title block's DRILLED HOLES row (analysis
+# only, no native band).
 PIVOT_BORE_DRILL = "#30"
 PIVOT_BORE_DIA = 3.2639  # .1285, a #30 drill
 PIVOT_BORE_BAND = (drilled_oversize_mm(unit=UNIT), 0.0)  # (upper, lower): +.004/0
 # Just past the step (guard below); the CG solve sets the length.
 PIVOT_BORE_X = 12.446  # .49
-# 45 deg chamfer on the bore's TOP edge, where the rod's square shoulder seats:
-# it clears the rod's shoulder-root fillet (pn_pen_rod_spec.SHOULDER_FILLET_R
-# MAX).  Printed as a native single MIN limit: a general band would let it
-# shrink to nothing.
+# 45 deg chamfer on bore top edge where the rod's square shoulder seats: clears
+# pn_pen_rod_spec.SHOULDER_FILLET_R MAX. Printed as a native single MIN limit.
 PIVOT_BORE_TOP_CHAMFER = 0.3048  # .012
-# (upper, lower): the nominal IS the MIN limit (lower 0); the upper, which a
-# MIN print does not show, is the native record of what still leaves the
-# rod's seat flats (guard below).
+# (upper, lower): nominal is the MIN limit (lower 0); upper is the unprinted
+# cap that still leaves the rod's seat flats (guarded below).
 PIVOT_CHAMFER_BAND = (0.1016, 0.0)  # +.004
 PIVOT_CHAMFER_TOL_TYPE = 5  # swTolType_e.swTolMIN: prints ".012 MIN"
 PIVOT_CHAMFER_PLACES = 3
 
-# --- Neck top-edge breaks (owner seat ruling 2026-11-23, withdrawing the
-# stirrup's PN-01 B1 window change): "break the v-block neck's two top
-# edges .080 x 45° (.075 to .085, cut with the 1/4 in 90° chamfer mill that
-# part already uses)".  The stirrup's window corners print R.065 (.060-.070,
-# tool audit Q9); on a square edge one rides it and lifts the stirrup a full
-# radius.  A 45° break whose shortest leg is at least the corners' greatest
-# radius leaves them nothing to ride (pn_pen_carriage_geom.
-# window_corner_ride_max).  The chamfer mill's point runs along each neck
-# face from beyond the paper end to NECK_BREAK_FULL_X, past the stirrup's
-# far face at its printed maximum (.32), and is fed up there: the cone's part
-# past the stop is the break's run-out, in the neck and, past the step, in
-# the body.  It stops .02 short of the step: there the cone's circle on the
-# top face (radius the leg, .080, the body's side step) would graze the
-# body's side face.
+# Neck top-edge breaks (owner seat ruling 2026-11-23, withdrawing the stirrup
+# PN-01 B1 window change): "break the v-block neck's two top edges .080 x 45°
+# (.075 to .085, cut with the 1/4 in 90° chamfer mill that part already uses)".
+# Clears the stirrup's R.065 (.060-.070, tool audit Q9) window corners so they
+# cannot ride a square edge (pn_pen_carriage_geom.window_corner_ride_max). The
+# chamfer mill runs past NECK_BREAK_FULL_X (past the stirrup's .32 max far
+# face) and feeds up .02 short of the step so the cone's top-face circle
+# (radius .080 = BODY_SIDE_STEP) clears the body's side face.
 NECK_EDGE_BREAK = 2.032  # .080
 NECK_EDGE_BREAK_PLACES = 3
 NECK_EDGE_BREAK_MIN, NECK_EDGE_BREAK_MAX = (
@@ -229,7 +202,7 @@ NECK_EDGE_BREAK_MIN, NECK_EDGE_BREAK_MAX = (
 )
 NECK_BREAK_FULL_X = 8.382  # .33
 
-# --- Rod set screw: #4-40 tapped from the body's front face into the pivot bore ---
+# Rod set screw: #4-40 tapped from the body's front face into the pivot bore.
 SET_SCREW_TAP_SPEC = HoleSpec("tapped", rod_set_screw.THREAD, end="through_next")
 SET_SCREW_Y = 11.938  # .47
 SET_SCREW_TAP_LENGTH = round(
@@ -349,44 +322,25 @@ def _on_grid(value_mm: float, places: int) -> bool:
 if not _on_grid(PIVOT_BORE_TOP_CHAMFER, PIVOT_CHAMFER_PLACES):
     raise AssertionError("the pivot-bore chamfer must print exactly at its places")
 
-# --- Marked-dimension contract: feature -> the parametric dimension NAMES the
-# print shows.  ``build_pn_pen_v_block`` marks exactly these; ``draw_pn_pen_v_block``
-# keeps exactly their union across its per-view ``keep`` maps.  The offline test
-# enforces ``union(marks) == union(keeps)``. The set-screw tap is a Hole Wizard
-# feature: its size prints as a native hole callout, its station as the marked
-# placement dimensions (SetScrewX repeats the pivot station on the face the tap
-# is drilled from).  The V's length and the neck's print as the relief's start
-# station (ReliefX0, the same "ReliefX0" global): the body's step faces stand in
-# line with the slot's, and the V runs into the slot (V_CUT_LENGTH), so the step
-# is where its brass ends.  Every feature is located across the depth from ONE
-# datum, the body's FRONT face (z BODY_Z0), never by the depth's symmetry and
-# never chained: the neck's faces (NeckZ0 / NeckZ1), the body's back face
-# (Depth), the V's two mouth edges (VMouthZ0 / VMouthZ1), the relief's two walls
-# (ReliefZ0 / ReliefZ1) and the pivot bore (PivotZ) are each a baseline from it.
-# The plan outline (OutlineProfile, Top plane) prints the length and, in one
-# baseline row from the body's front face, the neck's two faces and the
-# body's back face in the bottom view, where the neck's step from the body is
-# an outline change on both long edges (blind review final8, the third time:
-# printed in the paper-end view, the step's faces read as thin ribs between
-# the neck's end face and the body's beyond it; final9: without the depth
-# closing that row, the neck's back face read as the overall); the block's
-# extrusion its height.  The V's sketch (Right plane, the paper end) carries
-# a construction stub on the body's front face (the datum's foot), so the
-# paper-end view prints the V's edges from the datum in one baseline row.
-# Section A-A shows the relief and the pivot bore across the depth, but their
-# sketches lie in the Top plane and project edge-on there.  ReliefReference
-# and PivotReference lie IN section A-A's cutting plane (x = PIVOT_BORE_X,
-# the bond cradle's recipe), each chord on an edge the section draws:
-# ReliefReference runs a stub up the front face from its foot and both relief
-# walls from the bottom face to the roof (ReliefHeight on the far wall, which
-# section A-A draws on its right, outside the stations under it; the Relief
-# cut's own depth vector stops in air), the near foot (ReliefZ0) and the far
-# foot (ReliefZ1), each from the front face's foot; PivotReference holds stubs
-# down the front face and the bore axis from the top face (PivotZ between
-# their tops) and the bore's top chamfer leg on the far side: the chamfer
-# feature's own dimension may attach on the near side, under PivotZ.  Both are
-# saved hidden; the drawing shows them in section A-A
-# (``_drawing_hidden_sketches``) while the part shows them at the cut. ---
+# Marked-dimension contract: feature -> parametric dimension names shown on the
+# print. build_pn_pen_v_block marks these and draw_pn_pen_v_block keeps their
+# union (enforced offline). SetScrewHole prints as a native Hole Wizard callout
+# plus marked station dims (SetScrewX repeats the pivot station on the front
+# face). ReliefX0 also sizes the V and neck since the body step aligns with the
+# slot (V_CUT_LENGTH runs into the slot).
+#
+# Depth datum: every Z feature baselines from the body's front face (z = BODY_Z0):
+# NeckZ0/NeckZ1, Depth, VMouthZ0/VMouthZ1, ReliefZ0/ReliefZ1, and PivotZ.
+# OutlineProfile (Top plane) prints Length plus NeckZ0/NeckZ1/Depth in the
+# bottom view (blind reviews final8/final9: end-view step faces read as ribs,
+# and omitting Depth made NeckZ1 read as overall). VGrooveProfile (Right plane)
+# carries a front-face datum stub for VMouthZ0/VMouthZ1.
+#
+# ReliefReference and PivotReference lie on section A-A's cutting plane
+# (x = PIVOT_BORE_X) since Top-plane relief/bore sketches project edge-on there:
+# ReliefReference carries front-face stub, ReliefZ0/ReliefZ1, and ReliefHeight
+# on the far wall; PivotReference carries PivotZ and the far-side bore chamfer
+# leg. Both save hidden and display in section A-A via _drawing_hidden_sketches.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "OutlineProfile": {"Length", "NeckZ0", "NeckZ1", "Depth"},
     "Block": {"Height"},
@@ -488,11 +442,10 @@ def _dev(name: str) -> tuple[float, float]:
     )
 
 
-# --- Printed worst case (every band at its limit at once) ---
-# Every station across the depth is a baseline from the body's front face, so
-# no band adds through another edge.  Rule 17: the near wall is ReliefZ0
-# itself, the far wall Depth - ReliefZ1; the V's lands lie between a neck
-# face and a mouth edge.
+# Printed worst case (every band at its limit simultaneously).
+# All depth stations baseline from the body's front face so tolerances do not
+# chain. Rule 17: near wall is ReliefZ0, far wall is Depth - ReliefZ1, V lands
+# span neck face to mouth edge.
 RELIEF_NEAR_WALL_PRINTED_MIN = depth_station(RELIEF_Z0) + _dev("ReliefZ0")[0]  # 2.794
 RELIEF_FAR_WALL_PRINTED_MIN = (BODY_DEPTH + _dev("Depth")[0]) - (
     depth_station(RELIEF_Z1) + _dev("ReliefZ1")[1]

@@ -1,54 +1,31 @@
-r"""Minimal isolated repro: the CopyWithMates2 free-DOF solver-state attractor.
+r"""Repro for the ``CopyWithMates2`` free-DOF solver-state attractor.
 
-The 2026-07-09 channel rework found that a CopyWithMates2 copy of a slice
-with FREED operational DOF does not stay where you put it: every solve
-returns it to one deterministic wrong pose, from any start, even though the
-copied mates are value-identical to the seed's and satisfied at the design
-pose. This script reproduces that on the SMALLEST slice that shows it and
-compares three landing strategies side by side, one fresh copy each (so no
-strategy pollutes the next):
+During the 2026-07-09 channel rework, ``CopyWithMates2`` copies with freed
+operational DOF reverted to a deterministic wrong pose on rebuild. This script
+compares three landing strategies on escalating topologies (fresh throwaway
+assembly per phase, never saved):
 
-  copy A  put-only            Transform2 put to the design pose, then
-                              EditRebuild3 -- the BUG demo (put lands
-                              exactly, the rebuild reverts it).
-  copy B  put + drivers       put, author transient drive mates pinning the
-                              free DOF at the design pose, delete them, then
-                              rebuild -- the fix build_channel_assembly
-                              ships (a driven solve rewrites stored state).
-  copy C  IDragOperator drag  absolute-transform Drag() to the design pose
-                              (the UI's own Move Components solver path,
-                              docs: "reuses the solver ... more efficient
-                              than multiple SetTransformAndSolve"), then
-                              rebuild -- the candidate cheaper fix.
+  copy A  put-only            ``Transform2`` put to design pose + ``EditRebuild3``.
+  copy B  put + drivers       put, add transient drive mates at design pose,
+                              delete them, then rebuild (shipped fix in
+                              ``build_channel_assembly``).
+  copy C  IDragOperator drag  absolute-transform ``Drag()`` (UI Move Components
+                              path) + rebuild.
 
-Three phases, escalating topology (each a fresh throwaway assembly):
+Phases:
+  single  rocker on pivot shaft (concentric + axial dim; 1 free DOF, open).
+  chain   + connecting-rod on rocker pin (coaxial + axial dim; 2 free DOF, open).
+  loop    + root-plane distance on rod ring X (production J3/J5 loop closer;
+          5 mates, closed loop, 1 net free DOF).
 
-  single  rocker on the pivot shaft (concentric + axial dim; spin FREE) --
-          2 mates, 1 free DOF, open chain.
-  chain   + connecting-rod on the rocker pin (coax + axial dim; swing
-          FREE) -- 4 mates, 2 free DOF, still an OPEN serial chain.
-  loop    chain + a root-plane distance holding the rod's ring bore at
-          fixed X (the production J3/J5 loop-closer idiom) -- 5 mates,
-          CLOSED kinematic loop ground-rocker-rod-ground, 1 net free DOF.
-          The production attractor lives in the closed-loop channel slice;
-          this is its smallest analogue.
+Results (2026-07-09, all 3 phases, 3 runs): the ~9 deg initial park wander
+reproduced everywhere, while bare ``Transform2`` puts held through
+``EditRebuild3`` in all 9 cells. The revert attractor only emerged at full
+4-part multi-loop channel scale (~100 components), so production keeps
+put+drivers (runs 3-4). ``IDragOperator`` landed copies in ~0.2 s/part (vs
+~0.8 s per driver mate) and held here.
 
-Measured 2026-07-09 (all three phases, three runs): the parked-pose wander
-reproduces EVERYWHERE -- every copy of a free-DOF slice parks spun ~9 deg
-off the seed, deterministically -- but the put-reversion attractor does
-NOT: a bare Transform2 put survived EditRebuild3 in all nine cells,
-including the closed loop. The attractor is an emergent property of the
-production channel slice (mirrored/rotated seed transforms, coincident
-PLANE axial mates, the 4-part rocker->rod->bar->lever multi-loop, ~100-
-component assembly context) that this minimal scale cannot summon; the
-production build keeps its put+driver landing on measured evidence
-(build_channel_assembly, runs 3-4 of the 2026-07-09 hunt). Positive
-finding: IDragOperator lands copies in ~0.2 s/part vs ~0.8 s per authored
-driver mate, and survives the rebuild here -- the candidate cheap landing
-for future ladders, pending validation on the real slice. Each stage
-prints the pose readback and a HOLD/WANDER verdict; nothing is ever saved.
-
-Run (SolidWorks already open)::
+Run (SolidWorks open)::
 
     uv run python cad\scripts\diagnostics\diag_cwm_attractor.py
 """
@@ -101,10 +78,9 @@ from build_ch_connecting_rod import CENTER_DISTANCE as ROD_C2C  # noqa: E402
 
 IDENTITY = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
 SHAFT_R = 6.35 / 2.0
-PIVOT_Y = PIVOT_MID_Y  # 8.0 -- rocker pivot bore at local (0, 8)
-# Dim VALUES stay positive; the flip rule's natural side for these distance
-# refs is -Z (measured: seeding at +Z0 raised flip-seed MISS off by 2*Z0), so
-# the design frame marches -Z. Don't touch the channel flip seeds for a diagnostic.
+PIVOT_Y = PIVOT_MID_Y  # 8.0 mm (rocker pivot bore at local (0, 8))
+# Distance values stay positive; the flip rule resolves these mates on -Z
+# (seeding at +Z0 triggered a 2*Z0 flip-seed miss), so stations step along -Z.
 Z0 = 10.0  # seed station depth (shaft spans +/-101.6, stations stay inside)
 PITCH = _config.machine("channels", "station_pitch_mm")
 ROD_DZ = 2.5  # rod Front plane offset off the rocker's (production J2 axial)
@@ -131,9 +107,7 @@ def _report(adapter, tag: str, name: str, target: list[float]) -> bool:
 
 
 def _rebuild(adapter) -> None:
-    """EditRebuild3, raising on a False return: the verdicts below are only
-    meaningful against a rebuild that actually solved -- a silent failure
-    would leave the pre-rebuild pose in place and fake a HOLD."""
+    """Run ``EditRebuild3`` and raise on failure so failed solves cannot look like HOLD."""
     model = adapter.currentModel
     if not adapter._attempt(lambda: model.EditRebuild3(), default=False):
         raise RuntimeError(
@@ -141,7 +115,7 @@ def _rebuild(adapter) -> None:
 
 
 def _drag_to(adapter, name: str, array16: list[float]) -> bool:
-    """Absolute-transform IDragOperator drag -- the UI Move Components path."""
+    """Move ``name`` to ``array16`` via absolute-transform ``IDragOperator``."""
     model = adapter.currentModel
     _flag_only(model, "GetDragOperator")
     op = adapter._attempt(lambda: model.GetDragOperator(), default=None)
@@ -206,9 +180,8 @@ def _seed_slice(adapter, mode: str) -> dict[str, str]:
             label=f"J2 rod axial d={ROD_DZ:.2f}", verify=(rod, rod_tgt))
         comps["ch-connecting-rod"] = rod
         if mode == "loop":
-            # Loop closer: the ring bore held at its as-solved X off the root
-            # Right Plane (production J3 idiom) -- closes ground-rocker-rod-
-            # ground, leaving 1 net free DOF.
+            # Close the ground-rocker-rod-ground loop by fixing ring bore X
+            # off Right Plane (production J3 idiom), leaving 1 net free DOF.
             distance_driver(
                 adapter, named_ref(f"Axis1@{rod}", "AXIS"),
                 named_ref("Right Plane", "PLANE"), pin[0],
@@ -218,11 +191,11 @@ def _seed_slice(adapter, mode: str) -> dict[str, str]:
 
 
 def _slice_slots(adapter, seed: dict[str, str]) -> tuple[int, list[float], int]:
-    """(mate count, per-slot seed values in metres, the Z-ladder slot index).
+    """Return ``(mate_count, external_slot_values_m, z_ladder_slot_index)``.
 
-    Live dim slots must carry their seed value -- a 0.0 there re-values the
-    copy's dim to zero (the pinned contract). The ladder slot (the J1 axial,
-    the one dim the copies re-value) is found by its seed value Z0."""
+    Every live dim slot must carry its seed value (0.0 zeroes the copied dim);
+    the J1 axial ladder slot is identified by matching ``Z0``.
+    """
     instances = set(seed.values())
     rows = [r for r in mates_with_owners(adapter, PREFIXES)
             if r["instances"] & instances]
@@ -237,8 +210,7 @@ def _slice_slots(adapter, seed: dict[str, str]) -> tuple[int, list[float], int]:
 
 def _copy(adapter, seed: dict[str, str], n: int, values_m: list[float],
           dim_slot: int, station: int) -> dict[str, str]:
-    # Values slots map onto the EXTERNAL mates in tree order (the phase-H
-    # calibration); the array is padded to n like the sibling bool arrays.
+    # Values map to external mates in tree order (phase-H calibration), padded to n.
     values = list(values_m) + [0.0] * (n - len(values_m))
     values[dim_slot] = (Z0 + station * PITCH) / 1000.0
     before = set(component_names(adapter))
@@ -252,10 +224,8 @@ def _copy(adapter, seed: dict[str, str], n: int, values_m: list[float],
 
 def _targets(seed_arrays: dict[str, list[float]],
              station: int) -> dict[str, list[float]]:
-    """Station targets off the SNAPSHOT of the seed's as-authored transforms
-    -- never a live read: the seed is under-constrained, so a prior copy or
-    rebuild could drift it, and live-derived targets would normalize that
-    drift away and fake a HOLD."""
+    """Compute station targets from the initial seed snapshot (not live poses,
+    which could drift on an under-constrained seed and mask wander)."""
     out = {}
     for part, a in seed_arrays.items():
         a = list(a)
@@ -312,16 +282,12 @@ _PHASE_LABELS = {
 
 def _phase(adapter, mode: str) -> dict[str, bool]:
     log(f"=== phase: {_PHASE_LABELS[mode]} ===")
-    # Repo idiom for dropping a dirty transient model -- CloseAllDocuments
-    # on an unsaved assembly can raise the Save Modified Documents modal
-    # and hang a headless run.
+    # Discard transient docs without triggering the Save Modified Documents modal.
     discard_open_documents(adapter)
     seed = _seed_slice(adapter, mode)
     n, slot_values, dim_slot = _slice_slots(adapter, seed)
     log(f"seed slice: {n} mates, ext dims {slot_values}, ladder slot {dim_slot}")
-    # Snapshot the seed BEFORE any copy: as-authored transforms (the target
-    # basis) and per-part mate count / constrained status (the copy-
-    # completeness reference, mirroring the production validation).
+    # Snapshot seed transforms, mate counts, and constraint status before copying.
     seed_arrays = {p: list(component_transform(adapter, c))
                    for p, c in seed.items()}
     seed_counts = {p: component_mate_count(adapter, c)
@@ -347,8 +313,8 @@ def _phase(adapter, mode: str) -> dict[str, bool]:
         hold = all(
             _report(adapter, "post-EditRebuild3", name, targets[part])
             for part, name in comps.items())
-        # The copy must also CARRY the seed's constraints -- a copy that
-        # silently dropped mates could sit at target and fake a HOLD.
+        # Verify copied mate count and constraint status so dropped mates
+        # cannot fake a HOLD.
         for part, name in comps.items():
             mates = component_mate_count(adapter, name)
             status = component_constrained_status(adapter, name)
