@@ -416,8 +416,9 @@ note = "Not owned: to buy. MHA-MS-01 final polish, after the 600-grit paper."
 cite = ["Simichrome Polish shop, SIMICHROME POLISH 50g Tube (https://simichrome-polish.de/shop/simichrome-polish-50g-tube/?lang=en), read 2026-11-22: 'polish for all non-ferrous metal surfaces such as chrome, silver, brass, gold, copper, tin, aluminum, magnesium, stainless steel and even Plexiglas'; 13,95 EUR."]
 
 # --- Fluids and lubricants reported owned (owner, 2026-11-30) ---------------
-# The owner said "add as also on hand" and "also on hand", linking the product
-# pages. Each record states only what its page states.
+# The owner said "add as also on hand" and "also on hand", linking a product
+# page for each record except WD-40. Each record states only what its page or
+# the owner states.
 
 [consumables.vipers-venom]
 name = "Viper's Venom high-sulfur cutting oil, 12 oz"
@@ -467,4 +468,3 @@ make = "WD-40"
 status = "on_hand"
 note = "The owner named only the product; no size, variant or count is recorded."
 cite = ["Owner (Pedro) 2026-11-30: \"also on hand ... wd-40\""]
-
