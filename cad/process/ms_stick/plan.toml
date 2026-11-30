@@ -539,7 +539,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "ms-stick-02-outline has ended with the spindle stopped, T1 raised. Brush the chips away; the stick stays on its tape. Calipers across the two milled edges at both ends and the middle."
-inspection = "Width {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}} at all three.\nStop: All three over, within .003: `G10 L20 P1 Y(the DRO Y + (mean − {{cad.ruled_edge_width_in:.3dot}}))` moves Y0 toward −Y; run ms-stick-02-outline again; `G10 L20 P1 Y(the DRO Y − the same)` moves Y0 back toward +Y; measure again. Under, or over .003 apart: scrap it; make another from Setup 1."
+inspection = "Width {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}} at all three.\nStop: All three over, within .003: `G10 L20 P1 Y(the DRO Y + (mean − {{cad.ruled_edge_width_in:.3dot}}))`; run ms-stick-02-outline again; `G10 L20 P1 Y(the DRO Y − the same)`; measure again. Under, or over .003 apart: scrap it; make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.ruled_edge_width_band_mm}}" }]
 
 [[setups]]
@@ -562,7 +562,7 @@ instruction = "Look at the engraving bit's tip under magnification (a phone came
 instruction = "Prove both files in air, Z0 raised 1.000 in (the standing page's console entries), T2 in at the files' `M6` ({{process.engraver_projection_mm:in.2f}} in out of the 1/8 collet): ms-stick-04-numerals whole, then ms-stick-03-graduations through its first eleven ticks (the 0 tick about {{cad.graduations_zero_station_in:.2f}} from the right end, each tick starting just off the front edge), then Feed Hold and Reset. Put Z0 back."
 
 [[setups.operations]]
-instruction = "`G54` X0 on the milled DATUM END: 3D probe, its ball's centre .04 below the stick's top, on the stick's right end toward −X: `G10 L20 P1 X{{process.probe_radius_mm:in.4dot}}`. From here to the end of ms-stick-04-numerals do not home: after a power cycle or a controller restart, an E-stop, an alarm, a limit switch hit, a stall or a crash there, pick the stick up again from its DATUM END with this op and the next (never by re-homing alone), then run the file again from its start."
+instruction = "`G54` X0 on the milled DATUM END: 3D probe, its ball's centre .04 below the stick's top, on the stick's right end toward −X: `G10 L20 P1 X{{process.probe_radius_mm:in.4dot}}`. From here to the end of ms-stick-04-numerals do not home: after anything that needs homing there, pick the stick up again from its DATUM END with this op and the next (never by re-homing alone), then run the file again from its start."
 
 [[setups.operations]]
 instruction = "3D probe, ball over the RULED FACE at mid-length: `G10 L20 P1 Z0`. Probe out."

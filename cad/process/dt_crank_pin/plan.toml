@@ -222,7 +222,7 @@ instruction = "Load the pin: set the big end out past the jaws' left face with t
 
 [[setups.operations]]
 instruction = "`G54` X0 the big end's rim: 3D probe."
-instruction_detailed = "3D probe in, spindle off: centre it by eye over the pin's axis at the big end, then touch the pin's top from above (the standing Z touch, no `G10`); note that machine Z, and keep Y there. Raise, move left of the big end; lower to the noted Z less (half the miked big end + .0484): the ball's centre on the axis (at the touch it stood .0484 over the top). Touch the crown's apex toward +X: `G10 L20 P1 X-{{process.rim_probe_x_mm:in.4dot}}` (probe radius + the crown's .0295)."
+instruction_detailed = "3D probe in: centre it by eye over the pin's axis at the big end, then touch the pin's top from above (the standing Z touch, no `G10`); note that machine Z, and keep Y there. Raise, move left of the big end; lower to the noted Z less (half the miked big end + .0484): the ball's centre on the axis (at the touch it stood .0484 over the top). Touch the crown's apex toward +X: `G10 L20 P1 X-{{process.rim_probe_x_mm:in.4dot}}` (probe radius + the crown's .0295)."
 
 [[setups.operations]]
 instruction = "`G54` Y0 the pin's axis: 3D probe on both sides of the overhang, Y0 at the midpoint."

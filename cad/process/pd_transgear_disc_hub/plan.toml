@@ -725,7 +725,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "S above Z{{process.stop_shallow_mm:in.4dot}} in Op 350 (the reamer's bevel left the full size short): lift the pin out, lower Z0 by the shortfall, S + {{cad.pin_ream_stop_mm:in.4dot}}, rerun pd-transgear-disc-hub-03-pin-ream, put Z0 back and measure again (Op 350, the pin dropped back in)."
-instruction_detailed = "S above Z{{process.stop_shallow_mm:in.4dot}} in Op 350: spindle stopped, lift the pin out of the ream. With the axes stopped, `G10 L20 P1 Z(the DRO Z + (S + {{cad.pin_ream_stop_mm:in.4dot}}))` lowers Z0 by the shortfall. Run pd-transgear-disc-hub-03-pin-ream. The axes stopped again, `G10 L20 P1 Z(the DRO Z − (S + {{cad.pin_ream_stop_mm:in.4dot}}))` raises Z0 back by it. Repeat Op 350, the pin dropped back in. S below Z{{process.stop_deep_mm:in.4dot}}: scrapped, not reworked; make another from Setup 1."
+instruction_detailed = "S above Z{{process.stop_shallow_mm:in.4dot}} in Op 350: spindle stopped, lift the pin out of the ream. `G10 L20 P1 Z(the DRO Z + (S + {{cad.pin_ream_stop_mm:in.4dot}}))`. Run pd-transgear-disc-hub-03-pin-ream. `G10 L20 P1 Z(the DRO Z − (S + {{cad.pin_ream_stop_mm:in.4dot}}))`. Repeat Op 350, the pin dropped back in. S below Z{{process.stop_deep_mm:in.4dot}}: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
 instruction = "The pin still in the ream: the 3D probe on its left side toward +X, then on its right side toward −X, its ball's centre about .10 above the body; the DRO midpoint is the hole's centre. (Its station from the hub front face is checked at the bench, Op 430.)"

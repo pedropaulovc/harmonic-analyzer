@@ -302,7 +302,20 @@ written without it):
    - a cut "not chatter-tested" and the chatter sentence ("Listen through
      the run. On chatter: Feed Hold ..."): delete the op (row Chatter; the
      speed's missing ✓ marks it);
-   - the work stop's rod drawn back before a touch-off.
+   - the work stop's rod drawn back before a touch-off;
+   - the finishing chemicals' gear and air ("Gloves, apron and goggles on",
+     a "Bench, ventilated" station): `test_traveler_printed_text.py` refuses
+     them;
+   - on a `G10 L20 P1` shift, "with the axes stopped" and which way its sign
+     moves the zero ("which lowers Z0 by the excess", "(X0 toward −X)"): the
+     step prints only the command with its own value, and the same test
+     refuses both;
+   - a unit reminder ("mm = in × 25.4") and a list of when to home again ("a
+     power cycle, an E-stop, an alarm or a crash"): the same test refuses
+     them;
+   - the 3D probe's "spindle off" and "the ball's centre stops its radius
+     short" (row Zeroing): the same test refuses them, and
+     `printed_text.py` refuses all of these on the rendered sheet too.
 3. Keep, at its own step, every departure from a standing row that is true
    only for this part: "do not home from here to the end of ms-stop-block-04-height", "this file
    has no M6: console M6 T2 before running it again", "pick G54 up again after

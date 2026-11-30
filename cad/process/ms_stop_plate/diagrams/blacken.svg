@@ -9,5 +9,5 @@
   <circle class="active-face" cx="351" cy="192" r="14.4"/>
   <circle class="active-face" cx="189" cy="192" r="14.4"/>
   <text class="label" x="200" y="140">both faces, every edge,</text><text class="label" x="200" y="158">the chamfers and both holes</text>
-  <text class="label" x="150" y="284">hold by its edges after degreasing; gloves, apron, goggles on</text>
+  <text class="label" x="150" y="284">hold by its edges after degreasing</text>
 </svg>

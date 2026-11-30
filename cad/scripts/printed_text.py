@@ -6,7 +6,9 @@ what and when, where a fact came from, "not from a data sheet", "on record",
 an issue number) and no hand-off to "the owner"; and no tool, feed or setting
 cell is the unqualified word "hand": the cell names what is used ("by hand,
 T-handle tap wrench", "cross-slide handwheel", "saw arm lowered by hand") or
-is left empty.
+is left empty. Nor does a step repeat the shop standing page
+(``cad/process/shop/standing.toml``, rule T18) in the words the traveler
+reviews found re-worded across many sheets (:data:`STANDING_REPEATS`).
 
 ``test_traveler_printed_text.py`` holds every plan's and the shop's printed
 text to these patterns; :func:`check` holds the rendered sheet to them too, so
@@ -57,6 +59,37 @@ VAGUE_FLUID = re.compile(
     r"|\boil (?:the|it|its|each|every|them)\b"
     r"|(?<!red )\bgreas(?:e|ed|es)\b",
     re.IGNORECASE,
+)
+# What the shop standing page (cad/process/shop/standing.toml) already says,
+# re-worded in a step: rule T18 findings the traveler review of 2026-11-30
+# confirmed on several sheets, each (pattern, the standing row it repeats).
+# A step keeps its own value and its departure: the bare shift command
+# `G10 L20 P1 Z(the DRO Z + .0100)` with what it is for ("Z0 goes back for
+# the next blank"), "do not home from here to ...", the tap guide's "spindle
+# off", a spray can's "well-ventilated space" and a probe offset's own
+# reason ("the probe's radius .0549 plus the .020 skim") all pass.
+_HOMING_EVENT = r"(?:an? )?(?:power cycle|controller (?:reset|restart)|E-stop|alarm|limit switch hit|stall|crash)"
+# A shift's argument, one level of parentheses deep: it ends at its own
+# closing parenthesis, so on a rendered line (no backticks) it never runs on
+# into the next sentence.
+_ARGUMENT = r"(?:[^`;()]|\([^`;()]*\))*\)`?"
+_SHIFT = r"G10 L20 P1 ([XYZ])\(the DRO \1" + _ARGUMENT  # the stopped-tool shift, code span or rendered
+STANDING_REPEATS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (
+        re.compile(r"\bgloves(?:,? (?:and )?apron)?,? (?:and )?goggles on\b|(?<!well-)\bventilated\b|\bair moving\b", re.I),
+        "Finishing chemicals (protective gear, air)",
+    ),
+    (
+        re.compile(r"\baxes stopped\b(?: again)?[,:]?\s*(?:enter\s+)?`?G10 L20\b|G10 L20 P1 [XYZ]\(" + _ARGUMENT + r",? (?:the )?axes stopped\b", re.I),
+        "Shifting a zero (axes stopped)",
+    ),
+    (
+        re.compile(_SHIFT + r",?\s*(?:which\s+)?(?:(?:lowers|raises|moves|puts|brings) [XYZ]0\b|\((?:[XYZ]0 )?(?:back )?toward [+−-][XYZ]\))"),
+        "Shifting a zero (which way the sign moves it)",
+    ),
+    (re.compile(r"\bmm\s*=\s*in\b|\bin\s*[×x]\s*25\.4\b"), "Units"),
+    (re.compile(rf"{_HOMING_EVENT}(?:,\s*(?:or\s+)?{_HOMING_EVENT})*,?\s+or\s+{_HOMING_EVENT}"), "Home again only after"),
+    (re.compile(r"\bradius short\b|\b3D probe(?: in)?, spindle off\b", re.I), "Zeroing"),
 )
 # The words a bare "hand" cell may add without naming what is used (the
 # lubricant is not what feeds the cut).
@@ -146,8 +179,9 @@ def _embedded_svg(src: str) -> str | None:
 
 
 def findings(sheet: str) -> list[str]:
-    """Each printed line (picture text included) with provenance or "owner",
-    and each bare "hand" line of a tool or setting cell."""
+    """Each printed line (picture text included) with provenance, "owner",
+    an unnamed fluid or a repeat of the standing page, and each bare "hand"
+    line of a tool or setting cell."""
     parser = _Sheet()
     parser.feed(sheet)
     found = []
@@ -156,6 +190,9 @@ def findings(sheet: str) -> list[str]:
         for pattern, what in ((PROVENANCE, "provenance"), (OWNER, "owner"), (VAGUE_FLUID, "unnamed fluid")):
             if match := pattern.search(line):
                 found.append(f"{what} ({match[0]!r}): {line}")
+        for pattern, row in STANDING_REPEATS:
+            if match := pattern.search(line):
+                found.append(f"repeats the standing page's {row} row ({match[0]!r}): {line}")
     for cell in parser.settings:
         if any(bare_hand(line) for line in cell.splitlines()):
             found.append(f"unqualified 'hand' in a tool/settings cell: {' '.join(cell.split())!r}")

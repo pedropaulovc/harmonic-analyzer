@@ -367,7 +367,7 @@ beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.envelope_y_mm}}"], s
 
 [[setups.operations]]
 instruction = "`G54` Y0: the barrel's axis, half its miked diameter from the fixed jaw."
-instruction_detailed = "Mike the barrel. 3D probe in, spindle off, about 1 in left of the hub's front face, its ball's centre about .30 below the jaw top, above the parallel: touch the fixed jaw's face toward +Y from the hub's side: `G10 L20 P1 Y(half your barrel reading − .0549)`; for .880, Y.3851."
+instruction_detailed = "Mike the barrel. 3D probe in, about 1 in left of the hub's front face, its ball's centre about .30 below the jaw top, above the parallel: touch the fixed jaw's face toward +Y from the hub's side: `G10 L20 P1 Y(half your barrel reading − .0549)`; for .880, Y.3851."
 
 [[setups.operations]]
 instruction = "`G54` X0: the front face, the 3D probe touching toward +X at Y0, its ball .16 below the top line (on the face, between the seat's top and the bore)."

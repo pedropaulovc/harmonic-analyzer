@@ -489,7 +489,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.part_length
 
 [[setups.operations]]
 instruction = "Start only with the .2510 reamer in hand. `G54` Y0 the bar's axis: 3D probe."
-instruction_detailed = "3D probe in, spindle off, its ball level with the bar's axis, on the bar between the head end and the jaws: from the −Y side, `G10 L20 P1 Y0`; jog Z up clear of the blank, then from the +Y side `G10 L20 P1 Y(half the DRO's work Y reading)`."
+instruction_detailed = "3D probe in, its ball level with the bar's axis, on the bar between the head end and the jaws: from the −Y side, `G10 L20 P1 Y0`; jog Z up clear of the blank, then from the +Y side `G10 L20 P1 Y(half the DRO's work Y reading)`."
 
 [[setups.operations]]
 instruction = "`G54` X0 the faced head end: 3D probe toward +X on the bar's axis."

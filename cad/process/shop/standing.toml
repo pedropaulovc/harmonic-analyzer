@@ -82,8 +82,10 @@ rows = [
   # repeat under rule T18; Main 2026-11-30).
   ["Chatter", "Listen through every run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start (lathe: take the cut again) and note the cut and rpm in the logbook."],
   # The finishing chemicals' hazards, once per product (owner 2026-11-29:
-  # the maker's safety text belongs here, not in every op; a finishing op
-  # prints only "Gloves, apron and goggles on"). Brownells Oxpho-Blue: its
+  # the maker's safety text belongs here, not in every op; the traveler
+  # review of 2026-11-30 found even "Gloves, apron and goggles on" and a
+  # "Bench, ventilated" station repeat this row, so a finishing op prints
+  # neither). Brownells Oxpho-Blue: its
   # maker's sheet 076-200-546 ("Wear rubber gloves, apron and goggles";
   # phosphoric acid, cupric sulfate and selenious acid). Birchwood Casey
   # Brass Black: its label (severe skin burns and eye damage; P280

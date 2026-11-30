@@ -324,7 +324,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "`G54` Y0 the turned O.D.'s axis: 3D probe."
-instruction_detailed = "3D probe in, spindle off, its ball level with the blank's axis, on the turned O.D. in the overhang: from the −Y side, `G10 L20 P1 Y0`; MDI `G0` Z clear of the blank, then from the +Y side `G10 L20 P1 Y(half the DRO's work Y reading)`."
+instruction_detailed = "3D probe in, its ball level with the blank's axis, on the turned O.D. in the overhang: from the −Y side, `G10 L20 P1 Y0`; MDI `G0` Z clear of the blank, then from the +Y side `G10 L20 P1 Y(half the DRO's work Y reading)`."
 
 [[setups.operations]]
 instruction = "`G54` X0 face F: 3D probe toward +X at Y.2264, on face F's ring between the Ø.313 bore and the Ø.59 O.D."
