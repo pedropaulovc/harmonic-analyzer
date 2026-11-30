@@ -489,7 +489,7 @@ SIDE_KEEP = {
 }
 # GrooveRootDia is authored as a doubled distance (swDiametricLinearDimension,
 # 15) but SolidWorks may report imported Type2 as swDiameterDimension (6)
-# with Diametric=True. Accept either with Diametric set, and also verify the
+# with Diametric True. Accept either with Diametric set, and also verify the
 # model system value and root-to-root rendered ink.
 _DOUBLED_DISTANCE_TYPES = {
     6: "swDiameterDimension",
