@@ -247,7 +247,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The bar left in the 3-jaw from Setup 1, the jaws not opened: a stub mandrel turned on its end runs true to the spindle. The spacer pushed onto the mandrel's pilot by a flat pusher in the tailstock drill chuck, spindle stopped, until its front face (faced in Setup 1) seats on the mandrel's shoulder; its rim overhangs the shoulder all round."
 datum = "Z0 (carriage DRO): the spacer's rear face as finished in Op 150, {{cad.length_in:.3dot}} out from the mandrel's shoulder: set by touching the AR on the shoulder, faced in Op 100, and setting DRO Z-{{cad.length_in:.3dot}} there. The P1 blade (Ops 110, 160) works from its own holder: the AR's holder comes off and goes back on the toolpost dovetail with its height nut untouched. Op 160's micrometer reading, not the DRO, accepts the length."
-diagram = { file = "diagrams/mandrel.svg", alt = "To scale: the bar stub in the 3-jaw turned into a stub mandrel (body Ø{{process.mandrel_body_dia_in:.2dot}}, pilot with a root relief); the spacer pushed on, front face to the shoulder, the AR tool facing its rear face to Z0, {{cad.length_in:.3dot}} out from the shoulder." }
+diagram = { file = "diagrams/mandrel-turn.svg", alt = "To scale: the bar stub in the 3-jaw, its parted end faced back and turned into a stub mandrel, body Ø{{process.mandrel_body_dia_in:.2dot}} and pilot {{process.pilot_length_in:.2dot}} long; hatched, what comes off; the AR tool on the pilot, passing toward the chuck." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = 8.38, minimum_diameter_mm = 4.318, support = "none" }
 
 [[setups.operations]]
@@ -291,7 +291,7 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Spacer off the lathe: deburr both ends of its hole with a light twist of the deburring set's countersink by hand, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, and file any parting burr off the parted face's rim, so neither stands proud of a face."
+instruction = "Spacer off the lathe: deburr the hole's mouth in the front face (the face faced in Setup 1) with a light twist of the deburring set's countersink by hand, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, so the front face seats flat on the shoulder. The parted end is faced in Op 150."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -311,6 +311,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Face the rear face (the parted end; the arm's bearing face, Ra 63) to Z0 in light skims, the last no more than .001 deep at the settings' feed, fed from the outside in to the hole: about Ra 32 from the R.016 nose."
+diagram = { file = "diagrams/mandrel.svg", alt = "To scale: the spacer pushed onto the stub mandrel's pilot, front face to the shoulder; the AR tool facing its rear face to Z0, {{cad.length_in:.3dot}} out from the shoulder; hatched, what comes off." }
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"

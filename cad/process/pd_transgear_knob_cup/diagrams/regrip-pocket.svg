@@ -9,9 +9,9 @@
   <path class="holes" d="M496 182.4L509.58 205L496 227.6Z"/>
   <rect class="part-removed" x="476.8" y="155" width="43.2" height="100"/>
   <path class="clamp" d="M316 73L448 73L448 112L376 112L376 103L316 103Z"/>
-  <rect class="fixture-support" x="376" y="112" width="72" height="5"/>
+  <rect class="clamp" x="376" y="112" width="72" height="5"/>
   <path class="clamp" d="M316 337L448 337L448 298L376 298L376 307L316 307Z"/>
-  <rect class="fixture-support" x="376" y="293" width="72" height="5"/>
+  <rect class="clamp" x="376" y="293" width="72" height="5"/>
   <line class="centre-line" x1="20" y1="205" x2="740" y2="205"/>
   <path class="cutter" d="M488.8 155L740 155L737 165L740 175L737 185L740 195L737 205L740 215L737 225L740 235L737 245L740 255L488.8 255A12 50 0 0 1 488.8 155Z"/>
   <line class="arrow" x1="720" y1="141" x2="660" y2="141"/>
