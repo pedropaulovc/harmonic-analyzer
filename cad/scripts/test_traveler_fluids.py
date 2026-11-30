@@ -206,7 +206,6 @@ OPERATION_BY_KIND = {
     "threading_tool_bit": "form",
     "die_set": "thread", "knurling_tool": "knurl", "slitting_saw": "saw", "tap": "tap",
 }
-HAND_CUTS = frozenset({"ream", "tap", "thread"})
 # An op's `milling_cuts` material (prechips' speed tables) -> the fluid group
 # of the metal that op cuts: a 6061 fixture or spoil plate in a steel plan,
 # a brass part's 6061 fixture bar.
@@ -242,7 +241,8 @@ def cut_group(op: dict, where: str) -> str | None:
 @pytest.mark.parametrize("stem", ALL_PLANS)
 def test_every_cut_names_its_fluid(stem: str) -> None:
     """Every op that cuts metal with a drill, reamer, tap, die, mill, saw or
-    lathe tool, under power or by hand, prints its fluid (or Dry): its own
+    lathe tool, under power or by hand (an rpm, a setting or a feed: not a
+    tool only measured or set up), prints its fluid (or Dry): its own
     ``fluid`` or its setting's, for the operation its tool runs and the metal
     it cuts. A 6061 fixture in a steel plan takes the aluminium column (its
     ``milling_cuts`` say so); a cut between two cuts that name one other group
@@ -258,8 +258,8 @@ def test_every_cut_names_its_fluid(stem: str) -> None:
         cuts_in_setup = []
         for j, op in enumerate(setup.get("operations", [])):
             expected = cutting_operation(shop, inventory, refs.get(op.get("tool")))
-            powered = op.get("rpm") or op.get("settings") or op.get("feed")
-            if expected is None or not (powered or expected in HAND_CUTS):
+            cutting = op.get("rpm") or op.get("settings") or op.get("feed")
+            if expected is None or not cutting:
                 continue
             where = f"{stem}.setups[{i}].operations[{j}] ({refs[op['tool']]})"
             setting = shop["settings"].get(op.get("settings", ""), {})

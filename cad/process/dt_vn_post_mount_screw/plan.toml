@@ -189,7 +189,8 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the sawn end square in light skims to {{process.bush_length_min_in:.2dot}}–{{process.bush_length_max_in:.2dot}} long: between skims, stop the spindle, slack the jaws, draw the piece out and caliper it across both faces, then push it back to {{process.bush_grip_in:.2dot}} in the jaws and close them. Then file a nick on its rim in line with jaw 1: the bush always goes back with the nick at jaw 1."
 rpm = 1200
-feed = "cross-slide handwheel, light skims, dry"
+feed = "cross-slide handwheel, light skims"
+fluid = "copper_alloys.turn"
 inspection = "Bush {{process.bush_length_min_in:.2dot}}–{{process.bush_length_max_in:.2dot}} long (calipers, out of the jaws). Long: another skim. Short: saw another piece and start again."
 gauge_checks = "other"
 cut_diameter_mm = "{{process.bush_dia_mm}}"
@@ -203,6 +204,7 @@ sizing = "other"
 instruction = "Spot the centre from the tailstock with the No. 1 centre drill, only the point's cone, about Ø.12 across: under the #7 drill, so the drill removes it."
 rpm = 2000
 feed = "tailstock quill by hand"
+fluid = "copper_alloys.drill"
 cut_diameter_mm = 3.0
 
 [[setups.operations]]
@@ -214,7 +216,8 @@ sizing = "other"
 instruction = "Drill #7 right through the piece from the tailstock in one steady feed (it is under 2.5 diameters deep), backing out once if chips pack."
 diagram = { file = "diagrams/bush-drill.svg", alt = "To scale: the #7 drill from the tailstock right through the brass piece in the 3-jaw on {{process.bush_grip_in:.2dot}}, its full diameter just past the back face, in the chuck's bore." }
 rpm = 2000
-feed = "tailstock quill by hand, light and steady, dry"
+feed = "tailstock quill by hand, light and steady"
+fluid = "copper_alloys.drill"
 cut_diameter_mm = 5.1054
 hole_depth_mm = "{{process.bush_length_mm}}"
 peck = "none"
@@ -237,6 +240,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Spindle off, in its lowest back-gear range so the chuck is stiff to turn. Pencil-mark the tap {{process.tap_mark_in:.2dot}} above the top of its lead and fit it in the T-handle tap wrench (centre hole in its top); the MT3 dead centre in the tailstock, its point in the wrench's centre hole to keep the tap on axis."
 feed = "by hand, T-handle tap wrench"
+fluid = "copper_alloys.tap"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -244,9 +248,10 @@ speed_kind = "other"
 tool = "tap"
 drilling = "none"
 sizing = "other"
-instruction = "Holding the chuck by hand against the wrench, start the 1/4-20 tap and turn on, backing off every half turn, dry, advancing the quill to follow; stop when the mark reaches the bush's face (the full thread has then run out of the back face into the chuck's bore) and back the tap out."
+instruction = "Holding the chuck by hand against the wrench, start the 1/4-20 tap and turn on, backing off every half turn, advancing the quill to follow; stop when the mark reaches the bush's face (the full thread has then run out of the back face into the chuck's bore) and back the tap out."
 diagram = { file = "diagrams/bush-tap.svg", alt = "To scale: the 1/4-20 tap from the tailstock right through the brass piece, its lead out of the back face into the chuck's bore, its pencil mark at the face; the T-handle wrench on the MT3 dead centre." }
 feed = "by hand, T-handle tap wrench"
+fluid = "copper_alloys.tap"
 
 [[setups.operations]]
 cut_kind = "other"
