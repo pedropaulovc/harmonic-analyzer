@@ -77,7 +77,7 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Scribe the bar {{process.saw_length_in:.2dot}} in from its end and saw on the far side of the line, the bar clamped in the saw's vise; let the piece drop clear onto the saw base and pick it up only after the blade has stopped. File the burrs off both sawn ends."
-feed = "hand"
+feed = "saw arm lowered by hand"
 
 [[setups]]
 machine_kind = "lathe"
@@ -137,18 +137,14 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Break both end edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, without rounding the faced ends' flats."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Measure the length across the ends with calipers."
 inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Over {{cad.length_max_in:.2dot}}: face it again as in Setup 3, then repeat Ops 40 and 50. Under {{cad.length_min_in:.2dot}}: scrap it, not reworked; make another by repeating Setups 1 to 3 on the bar."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Wipe the rod with an ISO VG 32 machine-oil film (FINISH: mill bright, oil film) and bag it with its number."
-feed = "hand"

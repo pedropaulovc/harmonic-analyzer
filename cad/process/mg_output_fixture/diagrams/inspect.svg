@@ -1,21 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <rect class="paper" x="0" y="0" width="760" height="400"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 450" font-family="sans-serif" font-size="13">
+  <!-- Setup 4: the finished fixture, side view with a corner up, to scale at 20 px/mm: the free end at x 150, the axis at y 210. The hex .470 long (cad.hex_length_mm) and 12.83 across its corners (2 x 6.4158), the spigot Ø.4206 x .250 (cad.spigot_dia_mm, cad.spigot_length_mm) to its face at x 515.76. The F bore Ø.257 through the corners, its centre 5.842 from the free end (cad.rod_bore_station_mm; x 266.84). The 4-40 tap drill Ø2.261 hidden from the spigot face into the bore. The FULL R groove .138 from the spigot face (cad.groove_station_mm; x 445.84), R.024 (the groover's), its root Ø.3266 (cad.groove_root_dia_mm). -->
+  <rect class="paper" x="0" y="0" width="760" height="450"/>
   <text class="title" x="20" y="20">Setup 4: the finished fixture (side view, a corner up)</text>
-  <rect class="part-kept" x="150" y="110" width="300" height="180"/>
-  <rect class="part-kept" x="450" y="128" width="160" height="144"/>
-  <path class="paper" d="M 510 128 A 30 30 0 0 0 570 128 Z"/>
-  <path class="paper" d="M 510 272 A 30 30 0 0 1 570 272 Z"/>
-  <rect class="holes" x="242" y="110" width="94" height="180"/>
-  <rect class="hidden" x="336" y="192" width="274" height="16"/>
-  <line class="centre-line" x1="120" y1="200" x2="650" y2="200"/>
-  <line class="dims" x1="150" y1="330" x2="289" y2="330"/>
-  <line class="dims" x1="289" y1="350" x2="610" y2="350"/>
-  <text class="label" x="170" y="324">.22–.24</text>
-  <text class="label" x="420" y="346">.48–.50</text>
-  <text class="label" x="228" y="100">F Ø.257–.261 through the corners</text>
-  <text class="label" x="470" y="114">FULL R groove, root Ø.32–.34</text>
-  <text class="label" x="470" y="300">spigot Ø.41–.43 × .24–.26</text>
-  <line class="leader" x1="420" y1="306" x2="420" y2="209"/>
-  <text class="label" x="330" y="320">4-40 full thread to the bore</text>
-  <text class="label" x="20" y="385">Stations: the GO shank in the bore, calipers from each end over its far side, less half its Ø.</text>
+  <rect class="part-kept" x="150" y="81.68" width="238.76" height="256.64"/>
+  <rect class="part-kept" x="388.76" y="103.16" width="127" height="213.68"/>
+  <path class="paper" d="M433.64 103.16 L433.64 114.84 A12.2 12.2 0 0 0 458.04 114.84 L458.04 103.16 Z"/>
+  <path class="paper" d="M433.64 316.84 L433.64 305.16 A12.2 12.2 0 0 1 458.04 305.16 L458.04 316.84 Z"/>
+  <rect class="holes" x="201.56" y="81.68" width="130.56" height="256.64"/>
+  <rect class="hidden" x="332.12" y="187.39" width="183.64" height="45.22"/>
+  <line class="centre-line" x1="120" y1="210" x2="560" y2="210"/>
+  <line class="dims" x1="150" y1="372" x2="266.84" y2="372"/>
+  <line class="dims" x1="266.84" y1="392" x2="515.76" y2="392"/>
+  <text class="label" x="180" y="366">.22–.24</text>
+  <text class="label" x="360" y="386">.48–.50</text>
+  <text class="label" x="160" y="70">F Ø.257–.261 through the corners</text>
+  <text class="label" x="420" y="70">FULL R groove, root Ø.32–.34</text>
+  <line class="leader" x1="445.84" y1="76" x2="445.84" y2="114"/>
+  <text class="label" x="530" y="300">spigot Ø.41–.43 × .24–.26</text>
+  <text class="label" x="300" y="358">4-40 full thread to the bore</text>
+  <line class="leader" x1="440" y1="346" x2="440" y2="222"/>
+  <text class="label" x="20" y="430">Stations: the GO shank in the bore, calipers from each end over its far side, less half its Ø.</text>
 </svg>

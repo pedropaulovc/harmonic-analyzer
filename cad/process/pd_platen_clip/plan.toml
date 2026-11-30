@@ -316,14 +316,12 @@ beam = "other"
 instruction = "Mike the strip as it arrives, 1 in in from each end."
 inspection = "Both readings {{process.strip_thickness_min_in:.3dot}}–{{process.strip_thickness_max_in:.3dot}}, else stop: it is not the .032 strip."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.strip_thickness_min_mm}}", "{{process.strip_thickness_max_mm}}"] }]
-feed = "hand"
 
 [[setups.operations]]
 steps = [
   { kind = "action", text = "Take two scrap wood blocks, each about 3/4 in thick, 3 in wide and 9 in long. Lay the strip on one, the other on top, the strip's bought end flush with both blocks' ends." },
   { kind = "action", text = "Square a line across the top block {{process.blank_length_in:.2dot}} in from that flush end (rule and square). Clamp the stack in the bench vise, the line 1/2 in out past the jaws." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -334,7 +332,6 @@ steps = [
   { kind = "action", text = "Saw straight down through block, strip and block, the blade upright and its kerf on the line's side away from the flush end; light, full-length strokes. The piece off: blank A." },
   { kind = "action", text = "Blank B: the same, the blocks turned end for end so their uncut ends lie flush with the strip's sawn end. Keep the rest of the strip for MHA-PD-14." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -346,7 +343,6 @@ steps = [
   { kind = "check", text = "Each lies flat: no end rocks or stands up when pressed." },
   { kind = "stop", text = "An end still stands: saw a new blank off the spare strip the same way and try again." },
 ]
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -373,20 +369,16 @@ beam = { axis = "x", hold = "plate", extent_mm = [0, "{{process.blank_length_mm}
 
 [[setups.operations]]
 instruction = "Spoil plate on the 1 in parallels across the jaws, its back edge on the fixed jaw, centred along the jaws; close the vise and tap the plate down onto the parallels."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` X0 the plate's left end, Y0 the fixed jaw's face: 3D probe."
 instruction_detailed = "3D probe, spindle off. Y: its ball .10 below the jaw top, touch the fixed jaw's face from the plate's side toward +Y, `G10 L20 P1 Y-.0549`. X: its ball .10 below the plate top, touch the plate's left end toward +X, `G10 L20 P1 X-.0549`. Probe out."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Mike each blank 1/2 in in from each end and write the four readings down: op 160 subtracts them from its Z readings to find the tape stack."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Clean: degrease the plate top and both blanks' undersides with isopropyl alcohol on a clean rag; wipe each dry with a fresh rag."
-feed = "hand"
 
 # R1 (the hold): seams along the long cuts (X), the blanks' seams offset
 # from the plate's so no cut line or narrow piece rides on a seam of both.
@@ -396,7 +388,6 @@ tool = "tape"
 drilling = "none"
 sizing = "other"
 instruction = "Tape the plate: four strips of the blue tape (1.41 in wide) along the jaws, each from the plate's left end (trimmed flush) to 4 in (.40 past the blanks' 3.60), the first against the fixed jaw, edges butted, never overlapped, no gap over 1/32; trim the fourth at the moving jaw. Seams 1.41, 2.82 and 4.23 in from the fixed jaw. The plate right of the tape stays bare."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -404,14 +395,12 @@ tool = "tape"
 drilling = "none"
 sizing = "other"
 instruction = "Tape each blank's whole underside: two strips along its length, butted, trimmed flush with its edges and ends with a knife. Blank A: the first strip flush with its front edge (seam .59 from its back edge, .82 off the plate's at 1.41). Blank B: the first flush with its back edge (seam 3.41 from the fixed jaw, .59 and .82 off the plate's)."
-feed = "hand"
 
 [[setups.operations]]
 steps = [
   { kind = "action", text = "Burnish both tapes down hard with the round back of a screwdriver handle: every strip, edges included. No bubble or lifted edge." },
   { kind = "action", text = "With a marker and a steel rule, mark on the plate's tape the blanks' right ends, 3.60 in from the plate's left end, and the line between them, 2.00 in from the fixed jaw." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -419,7 +408,6 @@ tool = "tape"
 drilling = "none"
 sizing = "other"
 instruction = "Tape the fixed jaw: knife a 1/8 in strip off the blue tape against a steel rule and lay it along the jaw's face over the plate's length, its lower edge down on the plate's tape. Glue squeezed out at blank A's back edge lands on it, not on jaw steel. It stays below the probe's touch (.10 below the jaw top) and above the plate's seat."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -427,7 +415,6 @@ tool = "glue"
 drilling = "none"
 sizing = "other"
 instruction = "Blank A: thick CA on the plate's tape in A's place, a 1/16 zigzag bead, lines 3/4 in apart, from 1/16 in off the jaw's strip to 1/4 in inside A's front edge and ends (about 8 in, .5 sq in); none on bare metal. Mist the accelerator on A's tape, two or three sprays. Within about 10 seconds lower A, back edge on the jaw's strip, left end on a steel rule at the plate's left end (no sliding after). Press it with a flat block 1 minute."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -438,11 +425,9 @@ steps = [
   { kind = "action", text = "Glue, blank B: the same bead in B's place, from 1/16 in off A's front edge to 1/4 in inside B's front edge and ends (about 8 in, .5 sq in). Mist the accelerator on B's tape, two or three sprays." },
   { kind = "action", text = "Within about 10 seconds: lower blank B, back edge against A's front edge, left end on the steel rule (it cannot slide after). Press its whole face with the flat block 1 minute. Wait 5 minutes." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "3D probe, ball over the spoil plate's bare top right of the tape: `G10 L20 P1 Z0`."
-feed = "hand"
 
 [[setups.operations]]
 steps = [
@@ -450,7 +435,6 @@ steps = [
   { kind = "check", text = "Every stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}; each blank's two ends within .002 of each other." },
   { kind = "stop", text = "Out of band or ends apart by more: op 180, then this op again." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 steps = [
@@ -458,11 +442,9 @@ steps = [
   { kind = "check", text = "No movement, no creak, no lifted corner." },
   { kind = "stop", text = "Any movement: op 180, then ops 160 and 170 again." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Only after a Stop at op 160 or 170: jog Z up clear; the plate stays in the vise. Free both blanks with the blade under the plate's tape and peel them as ops 220–230 do, peel all the tape, then repeat ops 80–150."
-feed = "hand"
 
 # Two equal levels, each piece's last with the tip into the spoil plate:
 # the holes plunged near their centres, every outline entered from the air
@@ -485,7 +467,6 @@ steps = [
   { kind = "action", text = "While pd-platen-clip-01-sheet runs, dry: air blast the chips off as it goes; no flood or mist coolant and no water (the paper tape soaks and lets go)." },
   { kind = "stop", text = "The cut smokes or smells hot (CA softens with heat): Feed Hold, then Reset (the spindle stops); jog Z up clear and wait until the blank is cool to a finger." },
 ]
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -515,19 +496,15 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "Peel the tape strip off the fixed jaw's face; where squeeze-out holds it to blank A's edge, leave it on the blank. Plate out of the vise, on the bench. No solvent soak: the parts come off by peeling. Wastes first: slide a thin blade (single-edge razor or .010 feeler) flat under the plate's tape at a waste's outer edge, work it along, and peel the waste off with its tape."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Each part: slide the blade flat under the plate's tape at its long edge (a clip's rail, a die half's back edge) and work it along the whole length a little at a time, so the tape, not the part, bends. Never lever a part up from one end; never lift a part by an edge, or a clip by its finger, while any tape still holds it."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Lay each part tape-up on the spoil plate, hold it down flat with the other hand close to the peel line, and peel its tape back on itself, low and slow, along its length."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Any CA spot on a part or the plate: acetone on a rag (acetone softens CA). Tape adhesive film: isopropyl alcohol. Peel the plate's tape and wipe the plate. Mark the clips 1 and 2 on their rails."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -535,7 +512,6 @@ tool = "stone"
 drilling = "none"
 sizing = "other"
 instruction = "Rub each face of every part flat on the 320-grit face of the two-grit sharpening stone to take the cut's burr off. Break each clip's edges on both faces, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the outside edges with the smooth file; each slit's two edges and its full-R ends with the deburring set's scraper, one light stroke along the edge and round each end. Leave the die halves' profile edges sharp."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -543,7 +519,6 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Break each hole's edge on both faces with the set's countersink, turned by hand a turn or two: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, no more."
-feed = "hand"
 
 [[setups.operations]]
 steps = [
@@ -551,15 +526,12 @@ steps = [
   { kind = "check", text = "No finger rocks or stands up." },
   { kind = "stop", text = "A finger stands up: press it flat between thumb and plate and check again before forming." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Measure the first clip with calipers and the pins, and look over its outline: the setup's inspection lines."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Any size out of its band: scrap both clips (no rework on a cut sheet part, and the second clip ran the same path) and stop. Find the cause (cutter, `G54`, the blank's seat), then repeat Setups 1 to 3 with two blanks off the spare strip."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -583,7 +555,6 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "Vise empty and open about 1 in. Stand a 1/2 in parallel on the bed against each jaw. Stack the four male die halves flat on the moving jaw's parallel, back edges against the jaw, profiles facing the fixed jaw, ends flush; stack the four female halves the same on the fixed jaw's parallel."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -591,7 +562,6 @@ tool = "former"
 drilling = "none"
 sizing = "other"
 instruction = "Stand a clip on edge between the stacks, rail down, hanging between the parallels: the finger's spring edge flush with the stacks' tops, its rail ends flush with the stacks' ends. Close the vise by hand, firmly, until both stacks bear on the finger along its whole length; open it and lift the clip out."
-feed = "hand"
 
 [[setups.operations]]
 steps = [
@@ -599,15 +569,12 @@ steps = [
   { kind = "check", text = "The readings are in the setup's inspection lines." },
   { kind = "stop", text = "A bow out of band: the next two ops; press no other clip until it is in band. Bows in band but the length over the spring tips out: op 350 (over) or op 360 (under); press no other clip until it is in band." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "A bow high only: lay the clip bow up on the spoil plate, press the crest down a little with a thumb, and measure it again."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "A bow low only: squeeze the clip again in the former, harder, and measure it again. Still low: keep the clip; deepen the former's bow, post pd-platen-clip-01-sheet again, cut four new laminations from the spare strip and press the clip again."
-feed = "hand"
 
 # Tip length with the bows in band (owner 2026-11-29: a concrete remedy). The
 # bow is three tangent arcs (R 1.3616, 12.05°, 24.10°, 12.05°: features.toml
@@ -625,12 +592,9 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Bows in band, length over (a tip stands past its rail end): squeeze the clip again in the former, harder, and measure again: a deeper bow draws its tip back, about .0003 for each .001 of rise. Still over with the bows in band: that tip's flat held down on the spoil plate, its end just over the plate's edge, file the end back flush with its rail end with the smooth file, round its full R again by eye, and measure again."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Bows in band, length under (a tip stands short of its rail end): a kink, or a tip flat that lifts off the plate, pressed flat between thumb and plate first. Then press the crest of the bow beside the short tip down a little as op 330 does, keeping it in band, and measure again: a shallower bow lets its tip out. Still under with that bow at {{cad.bows_rise_min_in:.3dot}}: the finger is short and nothing gives it length: the clip is scrap; cut another pair (Setups 1 to 3, the spare strip) and press one in this former."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Before the second clip: stacks' ends flush again and its rail ends flush with them; squeeze it as hard as the squeeze that brought the first clip in band. Press and check it the same. Bag each clip with its number (FINISH: {{cad.finish}}). Keep the stacked die halves taped together with the clips' traveler: they are the bow former."
-feed = "hand"

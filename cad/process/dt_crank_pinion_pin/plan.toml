@@ -163,7 +163,7 @@ tool = "reamer"
 drilling = "none"
 sizing = "other"
 instruction = "Ream .1260 right through from the tailstock, spindle running, in one slow feed; withdraw with the spindle still running."
-diagram = { file = "diagrams/bush-ream.svg", alt = "To scale: the .1260 reamer from the tailstock right through the #31 hole; its lead chamfer drawn schematic (no size on record)." }
+diagram = { file = "diagrams/bush-ream.svg", alt = "To scale: the .1260 reamer from the tailstock right through the #31 hole; its lead chamfer drawn schematic." }
 rpm = 600
 feed = "tailstock quill by hand, slow and light, dry; withdraw with the spindle running"
 cut_diameter_mm = 3.2004
@@ -177,7 +177,6 @@ sizing = "other"
 instruction = "Take the piece out. In the bench vise, saw one slit along its whole length with the junior hacksaw, through one wall into the hole, directly opposite the nick (midway between the other two jaws when the nick is at jaw 1). Break the slit's edges with the smooth file and push the reamer through the hole by hand to clear the burr. Wipe the hole clean."
 inspection = "The rod slides through the bush by hand with no burr dragging on it."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups]]
 machine_kind = "lathe"
@@ -217,7 +216,7 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Draw the rod out of the bush. Scribe it {{process.saw_length_in:.2dot}} in from the faced end and saw on the far side of the line, the long end clamped in the saw's vise; let the piece drop clear onto the saw base and pick it up only after the blade has stopped. File the burr off the sawn end."
-feed = "hand"
+feed = "saw arm lowered by hand"
 
 [[setups]]
 machine_kind = "lathe"
@@ -256,18 +255,14 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Break both end edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, without rounding the faced ends' flats."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Measure the length across the ends with calipers."
 inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Over {{cad.length_max_in:.2dot}}: face it again as in Setup 4, then repeat Ops 90 and 100. Under {{cad.length_min_in:.2dot}}: scrap it, not reworked; make another by repeating Setups 2 to 4 on the rest of the rod (the split bush is reused)."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Wipe the pin with a light machine-oil film (FINISH: bright, oiled) and bag it with its number."
-feed = "hand"

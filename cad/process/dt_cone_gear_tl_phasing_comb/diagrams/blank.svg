@@ -15,7 +15,7 @@
   <line class="arrow" x1="160.25" y1="144" x2="160.25" y2="175.5"/>
   <line class="leader" x1="190.25" y1="90" x2="152.25" y2="110"/>
   <circle class="leader-dot" cx="152.25" cy="110" r="2"/>
-  <text class="label" x="194.25" y="64">aviation snips (schematic: size not on record) on</text>
+  <text class="label" x="194.25" y="64">aviation snips (schematic) on</text>
   <text class="label" x="194.25" y="80">snip cut 1, cutting in from the sheet's edge, the</text>
   <text class="label" x="194.25" y="96">flat blade on the blank's side (the curl goes into</text>
   <text class="label" x="194.25" y="112">the sheet); then snip cut 2 along the blank's long edge</text>

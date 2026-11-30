@@ -153,7 +153,6 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Outside over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another finish pass and mike again. Under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -226,7 +225,6 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Over {{cad.length_max_in:.3dot}} in Op 80: chuck it again and repeat Op 80 from that reading (re-touch, preset, face to Z0). Under {{cad.length_min_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -249,7 +247,6 @@ tool = "hand-countersink"
 drilling = "none"
 sizing = "other"
 instruction = "Chamfer both bore mouths by hand, {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45°: the drum on a face on the bench, the countersink square in the bore, a few light turns clockwise, even pressure. Blow out; calipers' inside jaws on the bore just inside the mouth, then on the rim at the face: the rim reads the bore plus twice the leg. Repeat until in band, then turn the drum over for the other mouth."
-feed = "hand"
 inspection = "Each mouth {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45°. Under: more light turns. Over: the cut is the leg's excess plus .001; the length miked at least {{cad.length_min_in:.3dot}} plus the cut: chuck as Setup 2, that face out, touch the AR on it, DRO Z to the cut, face to Z0; mike the length and that mouth again. Less: scrap."
 gauge_checks = "other"
 
@@ -259,8 +256,6 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr: break the outside edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, and take any burr off the two bore-mouth chamfers without deepening them, touching neither the faces' flats nor the bore's wall."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined, oiled): wipe the drum clean and give it a light coat of light machine oil, then wipe the bore dry: MHA-MG-00 degreases it for the bond on MHA-MG-05."
-feed = "hand"

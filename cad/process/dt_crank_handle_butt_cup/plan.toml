@@ -161,7 +161,7 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Scribe {{process.bar_length_in:g}} in from the bar end and saw on the waste side of the line; let the piece drop clear and pick it up only after the blade has stopped. File the burrs off the sawn ends. The piece makes the one cup; never chuck the whole bar in the lathe (it would run out past the spindle's rear end)."
-feed = "hand"
+feed = "saw arm lowered by hand"
 
 [[setups]]
 machine_kind = "lathe"
@@ -180,7 +180,6 @@ cut_kind = "other"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
-feed = "hand"
 tool = "telescoping-gauges-starrett-s579gz"
 # A small counterbore is opened, not refused (owner ruling 2026-11-29,
 # failure actions): the handle's drawing prints it (.451) to its mate, and
@@ -276,7 +275,6 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pocket_depth_band_mm}}" }
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Clamp the 3/16 carbide square end mill on its shank in the AXA No. 2 V-groove boring holder on center height, parallel to the spindle axis, projecting about .40. Spindle stopped: bring its end lightly onto Op 90's flat floor over a cigarette paper (~.001) and set DRO Z there to -D + .001 (so Z-D sits on the floor); then bring its cutting flute lightly against the .250 plunged pocket wall and zero the cross-slide."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -363,24 +361,19 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr: break the pocket mouth, the outside edge of the pocket end and the #20 hole's far end R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; keep the pocket-end face flat and the body diameter otherwise untouched."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Mike the length across both ends."
 inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Check the #20 hole: a Ø{{cad.bore_dia_min_in:.3dot}} pin gauge enters and a Ø{{cad.bore_dia_max_in:.3dot}} does not."
 inspection = "Hole Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}."
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.bore_dia_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "If a cup is long in Op 180: back to Op 150 (a new L0, chucked, touched, preset and faced to Z0), then Op 160 (the far chamfer cut and checked again), Op 170 (the far end deburred again), then Op 180. If short in Op 180 or failing the hole check in Op 190: scrap it, no rework; make another from a new sawn piece (Setups 1 and 2)."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Oil the pocket, the pocket-end face and the #20 hole lightly with light machine oil (drawing finish: bright turned, oiled), the faces that show in the handle's butt; leave the body and the far end dry and clean for the epoxy into the MHA-DT-08 counterbore. Tag it with the recorded counterbore: it goes to that handle."
-feed = "hand"

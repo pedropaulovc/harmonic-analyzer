@@ -300,13 +300,12 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Saw one blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long off the 4 in brass bar, the bar flat in the saw's vise. File the burr off both ends and the four long edges so the blank seats flat on the parallels. Mark one wide face BK (the back face) with marking fluid: Setups 2–5 grip that wide face and the other, BK to the fixed jaw. BK is the back face of the drawing's views, the face its .16 hole location is measured from."
-feed = "hand"
+feed = "saw arm lowered by hand"
 inspection = "Blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long, calipers. Shorter: saw another from the bar; longer: saw it again. Every program assumes this blank."
 gauge_checks = [{ gauge = "calipers", band_mm = [41.91, 44.45] }]
 
 [[setups.operations]]
 instruction = "Mic the blank's thickness (across the wide faces) and width (across the narrow faces), each at both ends. Setups 4 and 6 skim L and BK at a fixed height above the parallels: these windows give each skim {{process.bar_skim_min_mm:in.3dot}}–{{process.face_step_max_mm:in.3dot}}."
-feed = "hand"
 inspection = "Thickness {{process.bar_thick_min_mm:in.3dot}}–{{process.bar_thick_max_mm:in.3dot}} and width {{process.bar_width_min_mm:in.3dot}}–{{process.bar_width_max_mm:in.3dot}}, micrometers. Outside either: the bar is not the 3/8 × 1-1/4 these programs are posted for; do not cut this blank: saw one from bar inside both bands."
 gauge_checks = [
   { gauge = "micrometers", band_mm = ["{{process.bar_thick_min_mm}}", "{{process.bar_thick_max_mm}}"] },
@@ -330,12 +329,10 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, 44.45], clamp_mm = [0,
 [[setups.operations]]
 instruction = "`G54` X0 Y0 the bar's axis: 3D probe on the fixed jaw and on the blank's left and right edges."
 instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y(half the miked 3/8 thickness − .0549)`; for .375, Y.1326. X: its ball .10 below the sawn top, on the blank's LEFT edge toward +X, `G10 L20 P1 X0`; on its RIGHT edge toward −X, `G10 L20 P1 X(half the DRO X reading)`."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced top end, the sawn top's high point less the {{process.end_skim_mm:in.3dot}} skim."
 instruction_detailed = "3D probe, ball over the highest point of the sawn top: `G10 L20 P1 Z{{process.end_skim_mm:in.4dot}}` (the skim). Console `M6 T1` (1/2 in end mill, at least 1.00 in out of the collet)."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -364,12 +361,10 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.upright_top
 
 [[setups.operations]]
 instruction = "Before clamping: the blank's length, T to the sawn end, at the sawn end's left corner (calipers). Repeat Setup 2's X0 Y0 (the blank was turned over), then Z0 as below."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top (T), set from the 3D probe touched on the sawn end's left corner and the blank's length there; the parallels sit between the jaws, where the probe cannot reach."
 instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.3750 Y0`: over the sawn end's left corner, clear of both jaws. 3D probe, ball over that corner: `G10 L20 P1 Z(the length)`."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -386,7 +381,6 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Over {{cad.top_face_height_max_in:.3dot}}: reclamp as before and repeat the X and Y touch-offs only (keep `G54` Z: the parallels have not moved); with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.top_face_height_mm:in.3dot}}))` lowers Z0 by the excess; run pn-pen-frame-02-height again and measure again. Under {{cad.top_face_height_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -405,12 +399,10 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.top_face_height
 [[setups.operations]]
 instruction = "Before clamping: the blank's width, the edge up to the edge down, at the B end (calipers). `G54` X0 the left end (B), Y0 the fixed jaw's face: 3D probe."
 instruction_detailed = "Before clamping: the blank's width, the edge up to the edge down, at the B end (calipers). 3D probe: on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; on the blank's LEFT end (B) toward +X, `G10 L20 P1 X-.0549`."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top, set from the 3D probe touched on the edge up at the B end and the blank's width there; the parallels sit between the jaws, where the probe cannot reach."
 instruction_detailed = "Raise Z clear of the work; MDI `G0 X.2500 Y-.1875`: over the edge up at the B end, clear of both jaws. 3D probe, ball over the edge: `G10 L20 P1 Z(the width)`."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -439,7 +431,6 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.top_face_height
 
 [[setups.operations]]
 instruction = "Before clamping: the blank's width, L to the edge up, at the T end (calipers). Repeat Setup 4's touch-offs on the new left end (T): 3D probe Y0 on the fixed jaw and X0 on T, then raise Z clear of the work, MDI `G0 X.2500 Y-.1875` and the probe on the edge up at the T end: `G10 L20 P1 Z(the width)`. The parallels sit between the jaws, where the probe cannot reach."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -456,7 +447,6 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Over {{cad.right_face_width_max_in:.3dot}}: reclamp as before and repeat the X and Y touch-offs only (keep `G54` Z: the parallels have not moved); with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.right_face_width_mm:in.3dot}}))` lowers Z0 by the excess; run pn-pen-frame-04-width again and measure again. Under {{cad.right_face_width_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -475,12 +465,10 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.right_face_widt
 [[setups.operations]]
 instruction = "`G54` X0 the left face L, Y0 the fixed jaw's face (B): 3D probe."
 instruction_detailed = "3D probe: on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; on L toward +X, `G10 L20 P1 X-.0549`."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top, touched with the 3D probe on the fixed-jaw stack left of the blank."
 instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.5000 Y-.0900`: left of the blank, over the fixed jaw's stack, off the jaw. 3D probe, ball over the stack: `G10 L20 P1 Z0`."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -510,7 +498,6 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.right_face_widt
 [[setups.operations]]
 instruction = "`G54` X0 the left face L, Y0 the fixed jaw's face (T): 3D probe; then Z0 on the fixed-jaw stack, as Setup 6."
 instruction_detailed = "3D probe: on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; on L toward +X, `G10 L20 P1 X-.0549`. Raise Z clear of the work; MDI `G0 X-.5000 Y-.0900`; ball over the fixed-jaw stack: `G10 L20 P1 Z0`."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -527,7 +514,6 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Depth over {{cad.back_face_depth_max_in:.3dot}}: stop the file there; with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.back_face_depth_mm:in.4dot}}))` lowers Z0 by the excess; run pn-pen-frame-06-window again from its start and re-check. Under {{cad.back_face_depth_min_in:.3dot}}: the blank is scrap."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -569,7 +555,6 @@ milling_cuts = [
 # drawing (the brass files cleanly); a window over or a rail short has none.
 [[setups.operations]]
 instruction = "The file ended: lift the slug out from between the stacks, unclamp and blow the chips out. Calipers on both faces: the inside jaws across the window; the outside jaws across the left rail (L to the window) and the bottom rail (B to the window)."
-feed = "hand"
 inspection = "Width {{cad.window_width_min_in:.3dot}}–{{cad.window_width_max_in:.3dot}}, height {{cad.window_height_min_in:.3dot}}–{{cad.window_height_max_in:.3dot}}; left rail {{cad.window_left_wall_min_in:.3dot}}–{{cad.window_left_wall_max_in:.3dot}}, bottom rail {{cad.window_bottom_wall_min_in:.3dot}}–{{cad.window_bottom_wall_max_in:.3dot}}. Width or height under, or a rail over: file a wall back straight and square to both faces with a smooth file, the corners' radius left (the wall beside a rail that is over; else the one across from the rail), and measure again. Width or height over, or a rail under: the metal is gone: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.window_width_band_mm}}" },
@@ -595,12 +580,10 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.top_face_height
 [[setups.operations]]
 instruction = "`G54` X0 the left face L, Y0 the fixed jaw's face (BK): 3D probe."
 instruction_detailed = "3D probe: on the fixed jaw's face beside the frame toward +Y, `G10 L20 P1 Y-.0549`; its ball .10 below B, on L toward −X, `G10 L20 P1 X.0549`."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the bottom end B, touched with the 3D probe."
 instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.1969 Y-.1550`. 3D probe, ball over B: `G10 L20 P1 Z0`."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -628,7 +611,6 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Still clamped: mic the #43 drill's shank and stand it shank-down in the hole. The calipers' outside jaws from L over the shank, less half the shank's Ø: the hole from L. The same from BK (it stands above the fixed jaw) over the shank: the hole from BK."
-feed = "hand"
 inspection = "Hole from L {{cad.thumb_screw_tap_station_min_in:.3dot}}–{{cad.thumb_screw_tap_station_max_in:.3dot}}; from BK {{cad.thumb_screw_tap_depth_station_min_in:.3dot}}–{{cad.thumb_screw_tap_depth_station_max_in:.3dot}} (with the depth inside its band this keeps the thread's wall to each face at least {{process.tap_wall_min_mm:in.3dot}}, the drawing's WALL MIN). Outside either: the hole is drilled off its place: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.thumb_screw_tap_station_band_mm}}" },
@@ -637,11 +619,9 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "The 4-40 tap goes in the T-handle tap wrench with the centre hole in its top: the tap guide's point seats in that hole."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Stop check before the tap file: measure the 4-40 tap in the T-handle wrench from its point to the wrench's centre hole (calipers, or the combination square's 12 in blade). It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, this frame, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: stop; do not tap on this setup."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -654,7 +634,6 @@ diagram = { file = "diagrams/tap.svg", alt = "The frame upright in the vise, B u
 [[setups.operations]]
 instruction = "Tap depth reference: the DRO's work Z, in inches, with the tap's point standing on B beside the hole and the tap guide's point pushed fully home in the wrench."
 instruction_detailed = "MDI `G0 X-.1969` (over B beside the hole). Stand the 4-40 plug tap, in its T-handle wrench, on its point on B; jog Z down until the guide's point is in the wrench's centre hole and pushed fully home. Note the DRO Z. Jog Z up clear, MDI `G0 X-.5000` (over the hole)."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -663,11 +642,10 @@ drilling = "none"
 sizing = "other"
 instruction = "Tap by hand under the tap guide, spindle off, Tapmatic Gold: the spring keeps the point in the wrench as the tap feeds. Read the depth with the point pushed fully home, as the reference: stop when the DRO Z reads the noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}): the tap's chamfer is then through the rail into the window and every thread in the rail is full. Not gauged on the part."
 instruction_detailed = "Tap's point in the hole, a drop of Tapmatic Gold; jog Z down until the guide's point is pushed fully home: the spring then holds the tap square and follows it down. Turn the wrench, a half turn back each turn. To read, push the point fully home again: stop at the noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}), the tap's point showing in the window."
-feed = "hand"
+feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
 instruction = "Jog Z up clear, back the tap out by hand and blow the hole and the window out."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -686,10 +664,8 @@ tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr every outside edge to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the air chamfer tool (its included inserts, depth 0.2 mm, tried on a scrap edge first)."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "The same break on the window's edges on both faces, the drill's exit in the window and the thread's mouth on B, with the scraper from the deburring set and a smooth file; no countersink at the tap. The window's corners stay sharp to the cutter's radius: break their edges only. Wash off the oil. Finish: as machined, no coating."
-feed = "hand"
 inspection = "Accepted on the mill: height, width, depth (Setups 3, 5, 7), the window and its rails (Setup 7), the hole's place (Setup 8). Here: no burr stands on any edge, the window's corners are round with no step (the 1/8 in end mill's finish), and the tapped hole shows full threads through the bottom rail into the window."
 gauge_checks = "other"

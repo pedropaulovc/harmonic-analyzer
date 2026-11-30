@@ -24,6 +24,19 @@ Owner feedback (Pedro, 2026-11-29, on the channel lever's traveler):
   text names is in that setup's usage: an operation's ``tool``, a check's
   ``gauge`` or the setup's or an operation's ``uses``, so the row names the
   setup that waits for it.
+- **No acceptance statements** (owner 2026-11-30, on the phasing comb's
+  "Bond: strength accepted by the shop, not from a data sheet"): who accepts
+  a figure, "data sheet" and "on record" are provenance too. prechips printed
+  that line from a bond's ``accepted_by``, a key no plan string carries, so
+  ``printed_text.check`` also reads each rendered sheet (a render gate in
+  ``prechips_traveler.py``).
+- **No unqualified "hand"** (owner 2026-11-30): no tool, feed or setting
+  cell is "hand", "by hand" or "hand, light". It names what is used ("by
+  hand, T-handle tap wrench", "cross-slide handwheel", "saw arm lowered by
+  hand") or the op leaves it out.
+- **No generic tool names**: a Tools-list entry prints its shop record's
+  description, so one that is a bare "Pliers", "Clamp" or "Wrench" leaves
+  the machinist to guess which; the record names type and size.
 - **Picture leaders draw as lines.** An open ``<path>`` or ``<polyline>``
   fills black unless something sets ``fill="none"``: a bent callout leader
   drawn with the ``arrow`` role (which sets no fill) printed as a black
@@ -37,6 +50,7 @@ tools, which the Tools tables print.
 
 from __future__ import annotations
 
+import base64
 import re
 import tomllib
 import xml.etree.ElementTree as ET
@@ -45,20 +59,11 @@ from collections.abc import Iterator
 import pytest
 
 import _process_plans
+from printed_text import OWNER, PROVENANCE, bare_hand, findings
 
 # Fields that hold a key or a path, never printed text.
 IDENTIFIERS = frozenset({"ref", "tool", "settings", "gauge", "file", "shop", "cad", "uses"})
 
-PROVENANCE = re.compile(
-    r"\bruling 20\d\d"
-    r"|\bdelegated ruling\b"
-    r"|\blogbook 20\d\d"
-    r"|(?<!not )\bon hand\b"
-    r"|\bmaker's (?:sheet|steps?)\b"
-    r"|#\d{4}\b",  # an issue number; drill and screw sizes stop at #80
-    re.IGNORECASE,
-)
-OWNER = re.compile(r"\bowners?\b", re.IGNORECASE)
 # A cut's speed not proven on the machine, and what to do on chatter: the
 # standing page's one "Chatter / untested feeds and speeds" row says it, and
 # prechips marks each proven speed ✓ from the inventory's measured_cuts, with
@@ -99,7 +104,7 @@ NAMED_TOOLS: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = tuple(
         (r"\bstraightedge\b", re.I, {"straightedge"}),
         (r"\bprotractor\b", re.I, {"protractor"}),
         (r"\bV-blocks?\b", 0, {"v-blocks"}),
-        (r"\bpliers\b", re.I, {"pliers"}),
+        (r"\bpliers\b", re.I, {"pliers-chain-nose-smooth"}),
         (r"\bdigital angle gauge\b", re.I, {"digital-angle-gauge"}),
         (r"\bcombination square\b", re.I, {"combination-square-starrett-c11h-12"}),
         (r"\bwork stop\b", re.I, {"work-stop-hhip-3900-2125"}),
@@ -239,6 +244,144 @@ def test_an_owner_instruction_is_caught(text: str) -> None:
 @pytest.mark.parametrize("text", ["the #47 drill", "#10-32 tap", "to order, not on hand", "the shop's 1/2 in end mill"])
 def test_shop_words_are_not_provenance(text: str) -> None:
     assert not PROVENANCE.search(text) and not OWNER.search(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "strength accepted by the shop, not from a data sheet",
+        "Bond: accepted by the shop",
+        "alloy not on record",
+        "the jaws' step depth is not on record",
+    ],
+)
+def test_an_acceptance_statement_is_caught(text: str) -> None:
+    assert PROVENANCE.search(text)
+
+
+@pytest.mark.parametrize(
+    "text", ["The ream is accepted by its mate: the dowel", "the strap is accepted by the inspection below"]
+)
+def test_an_acceptance_by_a_gauge_or_mate_is_not_provenance(text: str) -> None:
+    assert not PROVENANCE.search(text)
+
+
+def _cells(document: dict, where: str) -> Iterator[tuple[str, str]]:
+    """Each tool or setting cell a plan or the shop prints: operations' and
+    settings' ``feed``, tools' ``name`` and ``short``."""
+    for i, setup in enumerate(document.get("setups", [])):
+        for j, op in enumerate(setup.get("operations", [])):
+            if isinstance(op.get("feed"), str):
+                yield f"{where}.setups[{i}].operations[{j}].feed", op["feed"]
+    for section in ("tools", "settings"):
+        records = document.get(section, {})
+        items = records.items() if isinstance(records, dict) else enumerate(records)
+        for key, record in items:
+            for field in ("feed", "name", "short", "description"):
+                if isinstance(record, dict) and isinstance(record.get(field), str):
+                    yield f"{where}.{section}.{key}.{field}", record[field]
+
+
+ALL_PLANS = sorted(path.parent.name for path in _process_plans.PROCESS_ROOT.glob("*/plan.toml"))
+
+
+@pytest.mark.parametrize("stem", ALL_PLANS)
+def test_no_plan_cell_is_an_unqualified_hand(stem: str) -> None:
+    bare = [f"{where}: {value!r}" for where, value in _cells(plan(stem), stem) if bare_hand(value)]
+    assert not bare, "name what is used (tap wrench, handwheel, saw arm) or leave the feed out:\n" + "\n".join(bare)
+
+
+def test_no_shop_cell_is_an_unqualified_hand() -> None:
+    bare = [f"{where}: {value!r}" for where, value in _cells(_process_plans.load_shop(), "shop") if bare_hand(value)]
+    assert not bare, "\n".join(bare)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "hand",
+        "by hand",
+        "hand, light",
+        "Hand feed, steady",
+        "hand, light and dry",
+        "by hand, steady, cutting oil; back out to clear chips",
+    ],
+)
+def test_a_bare_hand_cell_is_caught(value: str) -> None:
+    assert bare_hand(value)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "by hand, T-handle tap wrench",
+        "carriage and cross-slide handwheels, light",
+        "saw arm lowered by hand",
+        "tailstock quill by hand",
+        "by hand, die stock",
+        "3.2 in/min",
+    ],
+)
+def test_a_cell_naming_what_is_used_passes(value: str) -> None:
+    assert not bare_hand(value)
+
+
+@pytest.mark.parametrize("stem", ALL_PLANS)
+def test_no_picture_prints_provenance_or_the_owner(stem: str) -> None:
+    found = [
+        f"{svg.name}: {line}"
+        for svg in sorted((_process_plans.plan_path(stem).parent / "diagrams").glob("*.svg"))
+        for line in findings(svg.read_text(encoding="utf-8"))
+    ]
+    assert not found, "picture text prints as typed:\n" + "\n".join(found)
+
+
+def test_the_render_gate_reads_picture_text_and_each_cell_line() -> None:
+    picture = '<svg xmlns="http://www.w3.org/2000/svg"><!-- not on record --><title>owner</title>'
+    picture += "<text>snips (size not on record)</text><text>the saw&#8217;s vise</text></svg>"
+    embedded = base64.b64encode(picture.encode()).decode()
+    sheet = (
+        f'<html><head><title>owner</title></head><body><img alt="not on record" src="data:image/svg+xml;base64,{embedded}">'
+        f'<div>{picture}</div><table><tr><td><div class="text setting-value">3.2 in/min<br>hand</div></td>'
+        '<td><div class="tool"><span class="setting-value">cross-slide handwheel</span><br>hand</div>'
+        "</td></tr></table></body></html>"
+    )
+    assert findings(sheet) == [
+        "provenance ('on record'): snips (size not on record)",
+        "provenance ('on record'): snips (size not on record)",
+        "unqualified 'hand' in a tool/settings cell: '3.2 in/min hand'",
+        "unqualified 'hand' in a tool/settings cell: 'hand'",
+    ]
+
+
+GENERIC = frozenset(
+    {"pliers", "clamp", "clamps", "wrench", "wrenches", "spanner", "hammer", "mallet", "file", "files",
+     "saw", "screwdriver", "punch", "knife", "vise", "tweezers", "cutters", "snips"}
+)
+
+
+def generic_tools(document: dict, shop: dict, where: str) -> list[str]:
+    """Each Tools-list entry whose shop description is a bare generic name."""
+    found = []
+    for tool in document.get("tools", []):
+        record = shop["tools"].get(tool.get("ref"), {})
+        text = record.get("description") or tool.get("name") or ""
+        words = re.sub(r"\b(?:a|an|the|pair of|set of|some)\b", " ", text.lower())
+        if " ".join(re.findall(r"[a-z]+", words)) in GENERIC:
+            found.append(f"{where}: tool {tool.get('id')!r} prints {text!r}")
+    return found
+
+
+@pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
+def test_every_listed_tool_names_its_type(stem: str) -> None:
+    found = generic_tools(plan(stem), _process_plans.load_shop(), stem)
+    assert not found, "name the type and size (chain-nose pliers, smooth jaws, 5 in):\n" + "\n".join(found)
+
+
+def test_a_generic_tool_name_is_caught() -> None:
+    shop = {"tools": {"pliers": {"description": "Pliers"}, "typed": {"description": "Chain-nose pliers, 5 in"}}}
+    document = {"tools": [{"id": "a", "ref": "pliers"}, {"id": "b", "ref": "typed"}]}
+    assert generic_tools(document, shop, "plan") == ["plan: tool 'a' prints 'Pliers'"]
 
 
 def _listed(document: dict) -> set[str]:

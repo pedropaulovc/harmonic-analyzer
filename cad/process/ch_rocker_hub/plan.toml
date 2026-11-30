@@ -148,7 +148,7 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Scribe {{process.bar_length_in:g}} in from the bar end and saw on the waste side of the line; let the piece drop clear and pick it up only after the blade has stopped. File the burrs off the sawn ends. The piece makes {{cad.parts_per_bar:d}} hubs; never chuck the whole bar in the lathe (it would run out past the spindle's rear end)."
-feed = "hand"
+feed = "saw arm lowered by hand"
 
 [[setups]]
 machine_kind = "lathe"
@@ -272,14 +272,11 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr each hub: file the parting burr off the parted face, break both outside edges and both ends of the hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; no burr may stand on the land."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Each hub: length across the faces at least {{cad.length_min_in:.2dot}}, calipers; run a fingertip along the land: no burr stands on it."
 inspection = "Length {{cad.length_min_in:.2dot}} min; no burr on the land."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{cad.length_min_mm}}", "{{cad.part_off_mm}}"] }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "A hub under the length in Op 120 is scrapped, not reworked: a later pull makes another (if the piece runs short, saw another, Setup 1)."
-feed = "hand"

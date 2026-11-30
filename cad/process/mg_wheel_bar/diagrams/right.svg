@@ -36,13 +36,16 @@
   <text class="label" x="20" y="342">stacks, under B</text>
   <!-- Plan, fixed jaw at the top, 1 in = 35 px: X0 the milled left end at
        x 420; jaws 2.51 to 8.76 from it (the sawn end .50 past them); the right end at 9.200, its sawn end
-       .060 beyond; holes Ø.196 at .197 from T. -->
+       .060 beyond; Setup 3's holes on the row .197 from T (y 146.9): the two
+       #4-40 hanger taps at X .185 and .585 (drawn at the tap's .112 major)
+       and the 3/16 axle bore at X 2.401. -->
   <text class="title" x="400" y="60">Plan (fixed jaw at the top, 1 in = 35 px)</text>
   <rect class="clamp" x="508.0" y="110" width="218.6" height="30"/>
   <rect class="clamp" x="508.0" y="169.4" width="218.6" height="30"/>
   <rect class="part-kept" x="420" y="140" width="322" height="29.4"/>
   <rect class="part-removed" x="742" y="140" width="2.1" height="29.4"/>
-  <circle class="holes" cx="427" cy="146.9" r="3.15"/>
+  <circle class="holes" cx="426.48" cy="146.9" r="1.96"/>
+  <circle class="holes" cx="440.47" cy="146.9" r="1.96"/>
   <circle class="holes" cx="504.1" cy="146.9" r="3.3"/>
   <!-- The same end mill, the same place: Ø.5 = 17.5 px. -->
   <circle class="cutter" cx="750.75" cy="154.7" r="8.75"/>

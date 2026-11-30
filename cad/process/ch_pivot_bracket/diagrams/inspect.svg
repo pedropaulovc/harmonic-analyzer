@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 8: the finished bracket; what each check reads from. -->
+  <!-- Setup 8: the finished bracket; what each check reads from. 7 px/mm (1 in = 177.8 px). Front (left): the seat at y 360, the bore 25.2 up (cad.bore_height_mm) at x 150. Side (right): I at x 470, the seat at y 360; the hold-down hole 12.700 from I (cad.hold_down_station_mm), its centre at x 558.9. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="20">Setup 8: inspect each bracket</text>
   <path class="part-kept" d="M93.1 360 V171.53 A56.9 56.9 0 0 1 206.9 171.53 V360 Z"/>
@@ -19,7 +19,7 @@
   <text class="label" x="218.9" y="321.33">foot top {{cad.foot_top_height_in:.2dot}} (hidden)</text>
   <polygon class="part-kept" points="470,360 594.46,360 594.46,317.33 526.9,317.33 526.9,114.64 470,114.64"/>
   <rect class="holes" x="470" y="160.85" width="56.9" height="45.5"/>
-  <rect class="holes" x="541.12" y="317.33" width="32" height="42.67"/>
+  <rect class="holes" x="542.9" y="317.33" width="32" height="42.67"/>
   <rect class="part-threads" x="490.54" y="114.64" width="15.82" height="47.96"/>
   <line class="datum" x1="470" y1="370" x2="470" y2="104.64"/>
   <text class="datum-label" x="466" y="100.64" text-anchor="end">I</text>

@@ -431,6 +431,16 @@ defect** (`over_specification`, rule T15) just as a broken check is:
   ("M8 x 1.25") are prose. `test_traveler_code_spans.py` refuses a bare G or M
   word, `$` command or `cam:` name in printed text; picture text prints as
   typed and takes no backticks.
+- A Tool / settings cell names what is used (owner 2026-11-30): never the
+  unqualified "hand" ("hand", "by hand", "hand, light"). A hand-turned tap or
+  reamer is "by hand, T-handle tap wrench", a die "by hand, die stock", a
+  hand-fed lathe cut its handwheel ("cross-slide handwheel", "carriage and
+  cross-slide handwheels, light"), the miter saw "saw arm lowered by hand";
+  bench work, filing on the lathe and spindle-off actions leave the feed out.
+  A Tools-list entry names the tool's type and size ("chain-nose pliers,
+  smooth jaws, about 5 in", never a bare "Pliers", "Clamp" or "Wrench").
+  `test_traveler_printed_text.py` and the render's `printed_text.py` gate
+  refuse a bare "hand" cell.
 
 ### Rule T13 — Setup diagrams and printed layout
 
@@ -488,7 +498,13 @@ paperwork and **not** a second engineering drawing:
     traceability, SPC/Cpk, calibration logs, PPE boilerplate);
   - printed provenance (owner 2026-11-29): who ruled or measured what and
     when, an issue number, a listing or maker's-sheet citation, or that an
-    item is "on hand" (provenance stays in plan comments);
+    item is "on hand" (provenance stays in plan comments); and acceptance
+    statements (owner 2026-11-30): who accepted a figure ("strength accepted
+    by the shop, not from a data sheet"), "data sheet", "on record". A gauge
+    or mate that accepts a feature ("the ream is accepted by its mate") is an
+    acceptance check, not provenance. `cad/scripts/printed_text.py` refuses
+    both on every rendered sheet, text prechips prints from plan data
+    included;
   - sending the reader to the owner (owner 2026-11-29: "the machinist IS the
     owner"): "stop and tell the owner", "ask the owner", "owner decides". A
     failed check names the action (measure again, recut, scrap and remake,

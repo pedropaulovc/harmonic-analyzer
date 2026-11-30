@@ -243,7 +243,6 @@ beam = "other"
 instruction = "Mike the sheet as it arrives, 1 in in from two edges."
 inspection = "Both readings {{cad.top_stock_thickness_min_in:.3dot}}–{{cad.top_stock_thickness_max_in:.3dot}}, else stop: it is not the .020 sheet."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.top_stock_thickness_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -251,7 +250,6 @@ tool = "snips"
 drilling = "none"
 sizing = "other"
 instruction = "Mark a {{process.blank_length_in:.2dot}} x {{process.blank_width_in:.2dot}} in blank in one corner of the sheet with a scriber and rule, its two outer edges the sheet's own edges. Snip along the two lines, the snips' flat blade on the blank's side so the curl goes into the sheet, not the blank."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -263,7 +261,6 @@ steps = [
   { kind = "check", text = "It lies flat: no edge rocks or stands up when pressed." },
   { kind = "stop", text = "An edge still stands: snip a new blank and try again (trimming this one eats the cutter's margin)." },
 ]
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -283,20 +280,16 @@ beam = { axis = "x", hold = "plate", extent_mm = [0, "{{process.blank_length_mm}
 
 [[setups.operations]]
 instruction = "Spoil plate on the 1 in parallels across the jaws, its back edge on the fixed jaw, centred along the jaws; close the vise and tap the plate down onto the parallels."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` X0 the plate's left end, Y0 the fixed jaw's face: 3D probe."
 instruction_detailed = "3D probe in, spindle off. Y: its ball .10 below the jaw top, touch the fixed jaw's face from the plate's side toward +Y: `G10 L20 P1 Y-.0549`. X: its ball .10 below the plate top, touch the plate's left end toward +X: `G10 L20 P1 X-.0549`. Probe out."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Mike the blank 1/4 in in from its front edge at three spots: 1/2 in in from each end and at the middle. Write the three readings down: op 130 subtracts each from its Z reading to find the tape stack there."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Clean: degrease the plate top and the blank's underside with isopropyl alcohol on a clean rag; wipe both dry with a fresh rag."
-feed = "hand"
 
 # R1 (the hold): seams along the long cuts (X); the blank's seam offset from
 # the plate's by .82 in, so no cut line and no freed piece rides on a seam
@@ -308,7 +301,6 @@ tool = "tape"
 drilling = "none"
 sizing = "other"
 instruction = "Tape the plate: two strips of the blue tape (1.41 in wide) along the jaws, each from the plate's left end (trimmed flush) to 5.0 in, 1/4 in past the blank's right end. The first flush with the plate's back edge (fixed jaw), the second butted to it: edges never overlapped, no gap over 1/32. Seam 1.41 in from the fixed jaw. The plate right of 5.0 in stays bare."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -316,14 +308,12 @@ tool = "tape"
 drilling = "none"
 sizing = "other"
 instruction = "Tape the blank's whole underside: two strips along its length, butted, never overlapped, the first flush with its front edge, the second over the .09 in left at its back edge. Trim both flush with its edges and ends with a knife. Its seam lies .09 in from its back edge: on the plate, .82 in off the plate's seam."
-feed = "hand"
 
 [[setups.operations]]
 steps = [
   { kind = "action", text = "Burnish both tapes down hard with the round back of a screwdriver handle: every strip, edges included. No bubble or lifted edge." },
   { kind = "action", text = "With a marker and a steel rule, mark the blank's place on the plate's tape: its left end {{process.blank_left_x_mm:in.2dot}} in from the plate's left end, its back edge {{process.blank_back_y_mm:in.2dot}} in from the plate's back edge." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -335,11 +325,9 @@ steps = [
   { kind = "action", text = "Mist accelerator on the blank's tape, two or three sprays." },
   { kind = "action", text = "Within about 10 seconds: the blank tape down, left end and back edge on the marks (no sliding after); press flat with a block 1 minute; wait 5 minutes." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "3D probe, ball over the bare plate top right of the tape: `G10 L20 P1 Z0`. Probe out; console `M6 T1` (1/16 in end mill, {{process.em_sixteenth_projection_min_mm:in.2dot}}–{{process.em_sixteenth_projection_max_mm:in.2dot}} out of the collet)."
-feed = "hand"
 
 [[setups.operations]]
 steps = [
@@ -347,7 +335,6 @@ steps = [
   { kind = "check", text = "Every stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}; the two ends within .002 of each other." },
   { kind = "stop", text = "Outside the band or ends differing more: Z up, plate left in the vise (`G54` stands); free the blank as ops 190–200 free the comb, peel the plate's tape; ops 70–110, then this op again." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 steps = [
@@ -355,7 +342,6 @@ steps = [
   { kind = "check", text = "No movement, no creak, no lifted corner." },
   { kind = "stop", text = "Any movement: the plate left in the vise, free the blank as ops 190–200 free the comb, peel the plate's tape, then ops 70–110 and ops 130–140 again." },
 ]
-feed = "hand"
 
 # Two levels, each one pass at the finished size, entered from the air
 # through the blank's margin and left back out the same way. The last level
@@ -381,7 +367,6 @@ steps = [
   { kind = "action", text = "CA softens with heat; never touch the work while dt-cone-gear-tl-phasing-comb-01-outline runs." },
   { kind = "stop", text = "The cut smokes or smells hot: Feed Hold, then Reset (the spindle stops); jog Z up clear and wait until the blank is cool to a finger." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 steps = [
@@ -389,7 +374,6 @@ steps = [
   { kind = "check", text = "The blank has not moved or lifted on its bond." },
   { kind = "stop", text = "A zero off, or the plate moved with the blank fast: reseat the plate, set `G54` again (ops 50 and 120); rerun a started outline from its start (it retraces at size). The blank moved on its bond: before the outline, free and rebond it (op 140); after, scrap it and snip another (Setup 1)." },
 ]
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -422,19 +406,15 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "Plate out of the vise, on the bench. No solvent soak: the comb comes off by peeling. Waste first: slide a thin blade (single-edge razor or .010 feeler) flat under the plate's tape at the waste's front edge, work it along, and peel the waste off with its tape, its tongue drawn out of the U's slot."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "The comb: slide the blade flat under the plate's tape at the comb's back edge (the stepped arm's) and work it along the whole length a little at a time, then under the spring arm from the closed end toward the open end, so the tape, not the comb, bends. Never lever the comb up from one end; never lift it by an edge or an arm while any tape still holds it."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Lay the comb tape-up on the plate's bare top in front of its tape (about 2.2 in wide, along the edge that faced the moving jaw), hold it down flat with the other hand close to the peel line, and peel its tape back on itself, low and slow, along its length from the closed end toward the open end."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Any CA spot on the comb or the plate: acetone on a rag (acetone softens CA). Tape adhesive film: isopropyl alcohol. Peel the plate's tape and wipe the plate."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -444,16 +424,12 @@ sizing = "other"
 instruction = "Rub each face of the comb flat on the 320-grit face of the two-grit sharpening stone to take the cut's burr off; break the edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the smooth file, every edge, the blade steps' corners included."
 inspection = "Flat on the bare plate top: no arm rocks or stands up when pressed at its end, no light under either arm.\nStop: An arm up: press it flat between thumb and plate, check again; then check its grip span and spring width below."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Measure the U with calipers: the setup's first three inspection lines."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Measure the blade steps with calipers: each riser from the open end along the stepped arm; each level's depth as the stepped arm's width at that level less its width at the MHA-DT-03-T030 seat (the seat line is the stepped arm's inner edge at the open end): the setup's last two inspection lines."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Any size out of its band: scrap the comb (no rework on a cut sheet part); cut another from the rest of the sheet by repeating Setups 1 to 3. Bag the comb with its number (FINISH: as cut)."
-feed = "hand"

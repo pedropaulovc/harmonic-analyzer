@@ -369,13 +369,12 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Stand the brass bar on its gated end on the surface plate against a 1-2-3 block and scribe a line {{process.blank_scribe_in:.2f}} up with the height gauge. Saw it off at the line, the brass bar clamped against a scrap board in the saw's vise so it cannot bend. File the saw burrs off both ends."
-feed = "hand"
+feed = "saw arm lowered by hand"
 inspection = "Blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} long, height gauge, the blank stood on end the same way (ms-stick-02-outline trims {{process.outline_trim_mm:in.2dot}} off one end and the rest off the other).\nStop: Long: file it back. Short: saw another (the brass bar gives two)."
 gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{cad.blank_length_mm}}", "{{process.blank_length_max_mm}}"] }]
 
 [[setups.operations]]
 instruction = "The face with fewer marks is the RULED FACE (up on the mill). Within 1 in of one end write UP and an arrow toward the other end, the DATUM END (nothing is engraved in that first inch). No ink on the BACK: the tape bonds to it."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Lay the blank on the surface plate, BACK down, and try a .010 feeler leaf under it all round."
@@ -385,7 +384,6 @@ tool = "feeler"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -402,14 +400,12 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.fixture_len
 
 [[setups.operations]]
 instruction = "Clamp the fixture bar as Holding."
-feed = "hand"
 inspection = "Pushed along the jaws by hand the bar does not move, and neither parallel slides.\nStop: Loose: tap it down and tighten again."
 gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "`G54` X0 the bar's right end, Y0 its rear face: 3D probe, its ball .10 below the bar's top."
 instruction_detailed = "3D probe, its ball .10 below the bar's top (the bar stands {{process.fixture_raw_proud_mm:in.2dot}} above the jaws). On the bar's right end toward −X: `G10 L20 P1 X{{process.probe_radius_mm:in.4dot}}`. On its rear face toward −Y, over the fixed jaw: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}` (plus both times: the ball's centre is past the face)."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "3D probe, ball over the bar's top: `G10 L20 P1 Z0`. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
@@ -417,7 +413,6 @@ tool = "probe"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -436,7 +431,6 @@ steps = [
   { kind = "check", text = "The whole top is freshly cut from end to end: no as-bought skin left." },
   { kind = "stop", text = "Skin left: touch the 3D probe off on the top again (`G10 L20 P1 Z0`) and run ms-stick-01-fixture-face again." },
 ]
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -456,11 +450,9 @@ beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.zero_end_length_mm}}
 
 [[setups.operations]]
 instruction = "Mic the blank's thickness .25 in from each end and at mid-length. Write the three down: Op 180 subtracts them."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Clean: degrease the bar's faced top and the blank's BACK with isopropyl alcohol; wipe both dry."
-feed = "hand"
 
 # Tape both faces. The bar's top is 1/2 in wide and the blank 3/8, both
 # under the tape's 1.41 in: one strip a face, trimmed to width, no seam.
@@ -473,15 +465,12 @@ speed_kind = "other"
 drilling = "none"
 sizing = "other"
 instruction = "Tape both faces, ScotchBlue 2090, one strip each, no seam (both are narrower than the 1.41 in tape). The bar: one strip from 1 5/8 in to 10 3/8 in from its left end (rule), trimmed flush with its two long faces with a knife. The blank: one strip over its whole BACK, trimmed flush with its edges and ends."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Burnish both tapes down hard with the round back of a screwdriver handle, the whole strip, edges included: no bubble, no lifted edge."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Stand a 1-2-3 block on the fixed jaw's top against the bar's rear face: the fence. With a marker, mark the bar's tape at the bar's middle, 6 in from either end (rule)."
-feed = "hand"
 
 [[setups.operations]]
 tool = "glue"
@@ -489,12 +478,10 @@ speed_kind = "other"
 drilling = "none"
 sizing = "other"
 instruction = "GH1200 thick CA on the bar's tape: one 1/16 in bead, 3/16 in from its rear face, 2 1/4 in to 9 3/4 in from its left end; none on bare metal. Mist the Starbond accelerator on the blank's tape, two or three sprays. Within about 10 seconds lower the blank, BACK down, arrow right, rear edge on the 1-2-3 block, middle on the mark (no sliding after). Press it along with a flat block 1 minute; remove the 1-2-3 block; wait 5 minutes."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Y0 the blank's rear edge, X0 {{process.outline_trim_mm:in.3dot}} inside its right end: 3D probe, its ball's centre .04 below the blank's top, on the brass only."
 instruction_detailed = "3D probe, its ball's centre .04 below the blank's top, on the brass only. On the blank's rear edge toward −Y, over the fixed jaw: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}`. On its right end toward −X: `G10 L20 P1 X{{process.datum_find_x_mm:in.4dot}}` (the probe's {{process.probe_radius_mm:in.4dot}} plus the {{process.outline_trim_mm:in.4dot}} trim). Probe out."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Console `M6 T1` (as Setup 2). Spindle stopped, lower its tip onto a .002 leaf on the bar's bare faced top, 1 in from the bar's right end (past the tape). Note the console's work Z there: the bar."
@@ -502,7 +489,6 @@ tool = "feeler"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
-feed = "hand"
 
 # The stack by the mill's Z: ms-stick-01-fixture-face faced the bar's top in this clamping, so
 # its bare end and the top under the blank are one plane. Blank reading -
@@ -518,7 +504,6 @@ tool = "feeler"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
-feed = "hand"
 
 [[setups.operations]]
 steps = [
@@ -526,7 +511,6 @@ steps = [
   { kind = "check", text = "No movement, no creak, no lifted corner." },
   { kind = "stop", text = "Any movement: free the blank with a razor blade under the bar's tape (Op 300's way, the bar left clamped), peel and clean (Ops 310–320), re-bond (Ops 110–150), new zeros from Op 160." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "3D probe, ball over the RULED FACE at mid-length: `G10 L20 P1 Z0`. Z0 is now the face itself; the stack checked at Op 180 lies under it."
@@ -534,7 +518,6 @@ tool = "probe"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
-feed = "hand"
 
 # With M3 (clockwise) the stick lies on the LEFT of every pass: conventional
 # milling, anticlockwise round the stick (cam.py checks the side on every
@@ -554,7 +537,6 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "ms-stick-02-outline has ended with the spindle stopped, T1 raised. Brush the chips away; the stick stays on its tape. Calipers across the two milled edges at both ends and the middle."
-feed = "hand"
 inspection = "Width {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}} at all three.\nStop: All three over, within .003: `G10 L20 P1 Y(the DRO Y + (mean − {{cad.ruled_edge_width_in:.3dot}}))` moves Y0 toward −Y; run ms-stick-02-outline again; `G10 L20 P1 Y(the DRO Y − the same)` moves Y0 back toward +Y; measure again. Under, or over .003 apart: scrap it; make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.ruled_edge_width_band_mm}}" }]
 
@@ -573,15 +555,12 @@ beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.zero_end_length_mm}}
 
 [[setups.operations]]
 instruction = "Look at the engraving bit's tip under magnification (a phone camera's macro is enough): the 0.1 mm flat must be whole and unchipped, since every groove is cut as much wider as the tip is. Chipped, broken or blunt: take another of the three."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Prove both files in air, Z0 raised 1.000 in (the standing page's console entries), T2 in at the files' `M6` ({{process.engraver_projection_mm:in.2f}} in out of the 1/8 collet): ms-stick-04-numerals whole, then ms-stick-03-graduations through its first eleven ticks (the 0 tick about {{cad.graduations_zero_station_in:.2f}} from the right end, each tick starting just off the front edge), then Feed Hold and Reset. Put Z0 back."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` X0 on the milled DATUM END: 3D probe, its ball's centre .04 below the stick's top, on the stick's right end toward −X: `G10 L20 P1 X{{process.probe_radius_mm:in.4dot}}`. From here to the end of ms-stick-04-numerals do not home: after a power cycle or a controller restart, an E-stop, an alarm, a limit switch hit, a stall or a crash there, pick the stick up again from its DATUM END with this op and the next (never by re-homing alone), then run the file again from its start."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "3D probe, ball over the RULED FACE at mid-length: `G10 L20 P1 Z0`. Probe out."
@@ -589,7 +568,6 @@ tool = "probe"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
-feed = "hand"
 
 # The V bit cuts a groove as wide at the face as its depth makes it: each
 # level is declared as a slot of the finished width, one engrave level deep
@@ -620,7 +598,6 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "ms-stick-04-numerals has ended with the spindle stopped, T2 raised. T2 out, 3D probe in, its ball's centre .04 below the stick's top: find the DATUM END toward −X again and read the console's work X."
-feed = "hand"
 inspection = "X .0539–.0559 on the console ({{process.probe_radius_mm:in.4dot}} ±.001 in): X0 has not moved since it was set on this face, so every station counts from the datum end.\nStop: Outside: the table lost position during the engraving and the stations are not proven: scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = [1.37, 1.42] }]
 
@@ -648,15 +625,12 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "Open the vise and lift the fixture bar out with the stick on it (no waste to clear: ms-stick-02-outline milled the margin to chips). Slide a single-edge razor blade flat under the BAR's tape at the bar's front face and work it along the whole length a little at a time, so the tape, not the stick, bends. Never lever the stick up from an end (it bends)."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Lay the stick tape-up on the surface plate. Hold it down flat with the other hand close to the peel line and peel its tape (both layers, glued together) back on itself, low and slow, along its length. Never lift the stick by an edge while any tape still holds it."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Residue: any CA spot on the stick: acetone on a rag (acetone softens CA); tape adhesive film: isopropyl alcohol. Peel any tape left on the bar and wipe the bar."
-feed = "hand"
 
 # The ruled-face chamfers clear the MHA-MS-02 rebate's roof corner (drawing
 # section G-G).
@@ -666,7 +640,6 @@ tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
 instruction = "Chamfer the RULED FACE's two long edges {{cad.ruled_edge_chamfers_leg_min_in:.3dot}}–{{cad.ruled_edge_chamfers_leg_max_in:.3dot}} × 45° full length with the air chamfer tool (its included inserts, depth 0.2 mm, .008, tried on a scrap edge first and read there as below): its base flat on the RULED FACE, its bearing on the edge, one steady pass end to end along each (Setup 6's polish takes off any mark the base leaves)."
-feed = "hand"
 inspection = "Chamfers {{cad.ruled_edge_chamfers_leg_min_in:.3dot}}–{{cad.ruled_edge_chamfers_leg_max_in:.3dot}} × 45°: calipers' jaws flat on the RULED FACE, closed across onto both chamfers; the flat reads this setup's miked width less twice the leg. Under: another pass, depth .002 deeper. Over: scrap it; make another from Setup 1."
 gauge_checks = "other"
 
@@ -676,7 +649,6 @@ tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
 instruction = "Break the other edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the four round the BACK with the air chamfer tool, its base on the BACK; the ends' corners with the scraper and a smooth file, never on the RULED FACE itself. No burr may stand in a groove: pick it out with a brass or wood point."
-feed = "hand"
 
 [[setups.operations]]
 steps = [
@@ -684,7 +656,6 @@ steps = [
   { kind = "check", text = "It lies flat without rocking." },
   { kind = "stop", text = "Rocks: straighten it by hand over the plate's edge, RULED FACE never against steel, and check again; still rocks: scrap it and make another from Setup 1." },
 ]
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -699,18 +670,14 @@ beam = "other"
 
 [[setups.operations]]
 instruction = "Finish (the drawing: {{cad.finish}}). Enamel: Rust-Oleum Stops Rust Flat Black 376855. Wipe the stick with isopropyl alcohol (the marker comes off with it) and let it dry."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Spray a little enamel into the can's cap. With a lint-free cloth pad rub it across the ticks and numerals until every groove is full. Wipe the face once across the grooves with a clean cloth stretched over a flat block: the grooves stay full, the face is left with a thin film. Let it cure 24 hours."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Lay a sheet of 600-grit paper on the surface plate, wet. Rub the RULED FACE on it lengthwise, flat, light pressure, only until the black film is off the face. Then the metal polish on a soft cloth: all faces and edges bright. Wash and dry. Mic the thickness."
-feed = "hand"
 inspection = "Every tick and numeral black to its edges, the face bright with no black film; thickness still {{cad.back_face_thickness_min_in:.3dot}}–{{cad.back_face_thickness_max_in:.3dot}}.\nStop: A groove not full: clean it with alcohol, fill, cure and polish again. Thickness under: scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.back_face_thickness_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Wrap the stick in clean paper and tag it MHA-MS-01. It goes to the measuring-stick assembly."
-feed = "hand"

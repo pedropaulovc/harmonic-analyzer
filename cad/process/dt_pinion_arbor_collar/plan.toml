@@ -231,7 +231,7 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Scribe {{process.blank_length_in:.2f}} in from the bar end and saw on the waste side of the line; let the blank drop clear and pick it up only after the blade has stopped. Saw a 1 in offcut too: the spacer for Setup 3. File the burrs off the sawn ends."
-feed = "hand"
+feed = "saw arm lowered by hand"
 
 [[setups]]
 machine_kind = "lathe"
@@ -305,7 +305,6 @@ drilling = "none"
 sizing = "other"
 instruction = "Break the faced end's outer edge with a smooth file held flat, and the bore's mouth with the file's corner, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; spindle at the low range."
 rpm = 200
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -324,17 +323,14 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 [[setups.operations]]
 instruction = "`G54` Y0 the turned O.D.'s axis: 3D probe."
 instruction_detailed = "3D probe in, spindle off, its ball level with the blank's axis, on the turned O.D. in the overhang: from the −Y side, `G10 L20 P1 Y0`; MDI `G0` Z clear of the blank, then from the +Y side `G10 L20 P1 Y(half the DRO's work Y reading)`."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` X0 face F: 3D probe toward +X at Y.2264, on face F's ring between the Ø.313 bore and the Ø.59 O.D."
 instruction_detailed = "X and Z have no work zero yet, so jog: Z up until the ball clears the blank's top; X left until the ball is about .3 in left of face F; then MDI `G0 Y.2264` (Y0 is set; the 1/8 ball then spans R.164–.289, on face F's ring); jog Z down to put the ball at the blank's axis height. Touch face F toward +X: `G10 L20 P1 X-.0549`. Jog X left .3 in and Z up clear before Op 110."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the top of the turned O.D., the 3D probe over the axis. Then the centre drill in."
 instruction_detailed = "MDI `G0 X.1181 Y0`: over the overhang; ball over the O.D. top: `G10 L20 P1 Z0`. Probe out. Console `M6 T1` (#1 centre drill in the drill chuck, at least {{process.spot_projection_min_mm:in.2f}} in out of it)."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -376,7 +372,6 @@ lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -406,18 +401,14 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "File the parting burr off the parted face flat on the smooth file; break that face's outer edge and the bore's mouth there, and both ends of the pin hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. Clear the pin hole's breakthrough burr inside the bore with the 1/16 drill turned by hand."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Length: calipers across face F and the parted face. Bore: the telescoping gauge at both ends, read on the micrometers. Pin hole: an MHA-DT-VN-63 pin, tried by hand at each end, does not enter (it must be driven at assembly). Station: the 1/16 drill's shank through the hole, calipers from face F to the shank's far side, {{process.station_far_side_min_in:.4dot}}–{{process.station_far_side_max_in:.4dot}} for a {{process.shank_in:.4dot}} shank (the station plus half the shank; a smaller shank reads half its shortfall less)."
 inspection = "Length {{cad.far_end_length_min_in:.2dot}}–{{cad.far_end_length_max_in:.2dot}}; bore Ø{{process.bore_print_min_in:.3dot}}–{{process.bore_print_max_in:.3dot}}; MHA-DT-VN-63 does not enter the pin hole by hand; pin hole {{cad.pin_hole_station_min_in:.2dot}}–{{cad.pin_hole_station_max_in:.2dot}} from face F."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.far_end_length_band_mm}}" }, { gauge = "telescoping-gauges-starrett-s579gz", band_mm = ["{{process.bore_print_min_mm}}", "{{process.bore_print_max_mm}}"] }, { gauge = "calipers", band_mm = "{{cad.pin_hole_station_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Out of any limit in Op 170: scrap the collar and make another from Setup 1. Over-long only: face the parted end on the lathe (3-jaw over a brass shim wrap, face F in) into the band, break the re-faced end's outer edge and bore mouth again as in Op 160, then read Op 170 again."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Wipe on ISO VG 32 oil, into the bore and the pin hole (FINISH: {{cad.finish}}). Bag the collar with its number."
-feed = "hand"

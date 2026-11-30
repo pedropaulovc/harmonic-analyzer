@@ -1,0 +1,162 @@
+"""What a traveler prints for the machinist: the patterns it never prints.
+
+Owner feedback (Pedro, 2026-11-29 and 2026-11-30): the machinist at the
+machine is the owner, so a sheet prints no provenance (who ruled or accepted
+what and when, where a fact came from, "not from a data sheet", "on record",
+an issue number) and no hand-off to "the owner"; and no tool, feed or setting
+cell is the unqualified word "hand": the cell names what is used ("by hand,
+T-handle tap wrench", "cross-slide handwheel", "saw arm lowered by hand") or
+is left empty.
+
+``test_traveler_printed_text.py`` holds every plan's and the shop's printed
+text to these patterns; :func:`check` holds the rendered sheet to them too, so
+text prechips itself prints from a plan's data (a bond's ``accepted_by`` once
+printed "strength accepted by the shop, not from a data sheet") is caught where
+no plan string carries it. ``prechips_traveler.py`` runs it on both profiles'
+sheets and fails the render (exit 2) on a finding.
+
+usage: uv run --frozen python cad/scripts/printed_text.py <traveler.html>...
+"""
+
+from __future__ import annotations
+
+import base64
+import html
+import re
+import sys
+import urllib.parse
+from html.parser import HTMLParser
+from pathlib import Path
+
+PROVENANCE = re.compile(
+    r"\bruling 20\d\d"
+    r"|\bdelegated ruling\b"
+    r"|\blogbook 20\d\d"
+    r"|(?<!not )\bon hand\b"
+    r"|\bmaker's (?:sheet|steps?)\b"
+    r"|\bdata[- ]?sheets?\b"
+    r"|\baccepted by the shop\b|\bthe shop accepts\b"
+    r"|\bon record\b"
+    r"|#\d{4}\b",  # an issue number; drill and screw sizes stop at #80
+    re.IGNORECASE,
+)
+OWNER = re.compile(r"\bowners?\b", re.IGNORECASE)
+# The words a bare "hand" cell may add without naming what is used (the
+# lubricant is not what feeds the cut).
+_HAND_ONLY = frozenset(
+    {"by", "hand", "light", "lightly", "steady", "slow", "slowly", "dry", "gently", "feed", "and", "firm",
+     "cutting", "oil"}
+)
+
+
+def bare_hand(value: str) -> bool:
+    """True for a tool, feed or setting cell, or one ``;`` part of it, that
+    says "hand" and names nothing used: "hand", "by hand", "hand, light",
+    "by hand, steady, cutting oil; back out to clear chips"."""
+    for part in value.split(";"):
+        words = re.findall(r"[a-z]+", part.lower())
+        if "hand" in words and set(words) <= _HAND_ONLY:
+            return True
+    return False
+
+
+class _Sheet(HTMLParser):
+    """The sheet's printed text and its setting cells' texts. Style and script
+    are skipped; a picture's text prints, whether the SVG is inline or an
+    ``<img>`` embed (``data:image/svg+xml``), each ``<text>`` its own line.
+    Its ``alt`` and ``<title>`` are not printed."""
+
+    _SKIP = frozenset({"style", "script", "title", "desc"})
+    _VOID = frozenset({"br", "img", "meta", "link", "hr", "input", "col", "wbr"})
+    _BLOCK = frozenset(
+        {"div", "p", "td", "th", "li", "dd", "dt", "tr", "h1", "h2", "h3", "figcaption", "text"}
+    )
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.text: list[str] = []
+        self.settings: list[str] = []
+        self._stack: list[tuple[str, bool, int | None]] = []  # (tag, skipped, setting cell's index)
+
+    def _cell(self) -> int | None:
+        """The innermost open setting cell: nested cells keep their own text."""
+        return next((cell for _, _, cell in reversed(self._stack) if cell is not None), None)
+
+    def _emit(self, data: str) -> None:
+        if any(skip for _, skip, _ in self._stack):
+            return
+        self.text.append(data)
+        if (cell := self._cell()) is not None:
+            self.settings[cell] += data
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attributes = dict(attrs)
+        if tag in self._VOID:
+            if tag == "br":
+                self._emit("\n")
+            elif tag == "img" and (picture := _embedded_svg(attributes.get("src") or "")) is not None:
+                inner = _Sheet()
+                inner.feed(picture)
+                self._emit("\n" + "".join(inner.text) + "\n")
+            return
+        classes = (attributes.get("class") or "").split()
+        cell = None
+        if "setting-value" in classes or "tool" in classes:
+            cell = len(self.settings)
+            self.settings.append("")
+        self._stack.append((tag, tag in self._SKIP, cell))
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in self._BLOCK:
+            self._emit("\n")
+        for i in range(len(self._stack) - 1, -1, -1):
+            if self._stack[i][0] == tag:
+                del self._stack[i:]
+                break
+
+    def handle_data(self, data: str) -> None:
+        self._emit(data)
+
+
+def _embedded_svg(src: str) -> str | None:
+    """The SVG source of a ``data:image/svg+xml`` URL, else None."""
+    if not src.startswith("data:image/svg+xml"):
+        return None
+    header, _, payload = src.partition(",")
+    if header.endswith(";base64"):
+        return base64.b64decode(payload).decode("utf-8")
+    return urllib.parse.unquote(payload)
+
+
+def findings(sheet: str) -> list[str]:
+    """Each printed line (picture text included) with provenance or "owner",
+    and each bare "hand" line of a tool or setting cell."""
+    parser = _Sheet()
+    parser.feed(sheet)
+    found = []
+    for line in "".join(parser.text).splitlines():
+        line = " ".join(html.unescape(line).split())
+        for pattern, what in ((PROVENANCE, "provenance"), (OWNER, "owner")):
+            if match := pattern.search(line):
+                found.append(f"{what} ({match[0]!r}): {line}")
+    for cell in parser.settings:
+        if any(bare_hand(line) for line in cell.splitlines()):
+            found.append(f"unqualified 'hand' in a tool/settings cell: {' '.join(cell.split())!r}")
+    return found
+
+
+def check(sheet: Path) -> list[str]:
+    return findings(sheet.read_text(encoding="utf-8"))
+
+
+def main(argv: list[str]) -> int:
+    bad = 0
+    for name in argv:
+        for line in check(Path(name)):
+            print(f"{name}: {line}")
+            bad += 1
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

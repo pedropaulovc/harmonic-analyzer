@@ -535,7 +535,7 @@ tool = "cutoff-saw"
 drilling = "none"
 sizing = "other"
 instruction = "Saw one blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} long, aiming at 9.73, off the bar, marked off with the steel rule, the bar flat on the saw bed. File the burrs off both sawn ends and their corners."
-feed = "hand"
+feed = "saw arm lowered by hand"
 inspection = "Blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} long (steel rule): Setup 2 faces it to {{process.faced_length_mm:in.3f}}, .07–.13 off its two ends. Shorter: saw another; longer: saw it back."
 gauge_checks = [{ gauge = "steel-rule-48", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
 
@@ -567,24 +567,19 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "Load: the marked end overhanging the jaws' left ends by {{process.s2_overhang_min_mm:in.2f}}–{{process.s2_overhang_max_mm:in.2f}} (calipers' depth rod from the jaws' left end face to the blank's end). Tap it down on the parallels with a soft hammer and tighten. Each jack on its block at its place."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "A jack the vise's body or base keeps from its place: slide it and its block (the block may turn its 3 in outward) until the head's centre stands {{process.jack_window_marked_inset_min_in:.2dot}}–{{process.jack_window_marked_inset_max_in:.2dot}} in from the marked end and {{process.jack_window_marked_from_e_min_in:.2dot}}–{{process.jack_window_marked_from_e_max_in:.2dot}} from E, or {{process.jack_window_pivot_inset_min_in:.2dot}}–{{process.jack_window_pivot_inset_max_in:.2dot}} from the pivot end and {{process.jack_window_pivot_from_e_min_in:.2dot}}–{{process.jack_window_pivot_from_e_max_in:.2dot}} from E (rule from the end and from E). The cutters are proven clear of a jack head anywhere there."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "No place in that window clears the vise: stand the jack on the vise's base itself, its head in the window. The rule from the base's top up to the bar's lower face: {{process.jack_on_base_block_min_in:.2dot}}–{{process.jack_on_base_block_max_in:.2dot}}, the jack on its block on the base; {{process.jack_on_base_min_in:.2dot}}–{{process.jack_on_base_max_in:.2dot}}, the jack alone on the base."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Jacks, the vise tight: the DTI on its magnetic base, its tip on U over each jack, zeroed; raise the jack until the needle just moves (.0005 at most), then lock it."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Y0 on the fixed jaw's face, X0 on the blank's marked end, Z0 the underside (3D probe). Console `M6 T1` (1/4 in end mill, at least {{process.quarter_projection_min_mm:in.3dot}} out of its collet)."
 instruction_detailed = "3D probe: touch the fixed jaw's face toward +Y: `G10 L20 P1 Y−.0549`. Raise Z clear of the work; MDI `G0 Y−1.2500`; touch the blank's marked end toward +X: `G10 L20 P1 X−.0549`. Raise Z clear of the work; MDI `G0 X4.7244 Y−1.2500`; ball over the underside: `G10 L20 P1 Z0`. Probe out; console `M6 T1`."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -680,11 +675,9 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "Counterbore shallow, its Ø inside the band: with the axes stopped, `G10 L20 P1 Z(the DRO Z + the shortfall)` lowers Z0 by it (no touch-off); run dt-cone-swing-platform-01-holes again from its start (its other cuts meet air or their own holes) and measure again. Its Ø under the band: run it again as it is. Ø over the band or too deep: the metal is gone: scrap the blank and make another from Setup 1."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Stop check before the tap files: measure the 1/4-20 tap in the T-handle wrench from its point to the wrench's centre hole (calipers). It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, the bar, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: stop; do not tap on this setup."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -700,15 +693,13 @@ tool = "tap-1-4-20"
 drilling = "none"
 sizing = "other"
 instruction = "Tap 1/4-20 through by hand under the tap guide, spindle off, cutting oil: tap's point in the hole, jog Z down until the guide's point is pushed fully home in the wrench, then turn the wrench, a half turn back each turn; the spring follows the tap. Stop when the tap's full threads show past the top face (the full .25 thickness threaded: note 2's .88D engagement)."
-feed = "hand"
+feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
 instruction = "Jog Z up clear, back the tap out by hand. Run dt-cone-swing-platform-03-post-near-tap (`M6 T11`, spindle off; ends Idle over the post hole nearer E) and tap it the same way; jog up, back the tap out, blow out both holes."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Lower both jacks, then unclamp. File the exit burrs off the top face at the five holes and stone both faces' sawn-end corners; take any raised burr off the underside (U) at the counterbore's rim and the hole mouths with the deburring tool, without stoning U's face, so U seats flat on the spoil plate's top in Setup 4."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -730,7 +721,6 @@ beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.spoil_plate_le
 [[setups.operations]]
 instruction = "`G54` Y0 on the plate's front edge, X0 on its left end, Z0 the plate top near its middle (3D probe)."
 instruction_detailed = "3D probe: touch the front edge toward +Y: `G10 L20 P1 Y−.0549`; the left end toward +X: `G10 L20 P1 X−.0549`. Raise Z clear of the work; MDI `G0 X9.0000 Y3.0000`; ball over the plate top: `G10 L20 P1 Z0`. Probe out."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -760,7 +750,6 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Deburr both holes' mouths top and bottom with the deburring tool, and stone the plate's top round them flat: the blank's underside (U) seats there."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -783,7 +772,6 @@ gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.blank_thickness_m
 
 [[setups.operations]]
 instruction = "Seat the blank: brush the plate clean, lay the blank top up over the L holes, E to the front, and run the two 1/4-20 x 3/4 SHCS up into the post taps, snug. The screws' ends sit about flush with the top face."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Tram E: the DTI on the spindle, its tip on E's face 1/2 in in from each end, traverse X; tap the blank round on the screws' float ({{process.screw_float_mm:in.3dot}} a side) until E reads the same at both ends, then tighten both screws and read again."
@@ -793,7 +781,6 @@ gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.0254] }]
 [[setups.operations]]
 instruction = "Stand the B drill shank down in the pivot hole. 3D probe on its shank's two sides along X and along Y: `G54` X0 Y0 its axis. Lift the drill out; Z0 the plate's top beside the blank (3D probe). Console `M6 T1` (1/4 in end mill, at least {{process.quarter_projection_min_mm:in.2f}} out)."
 instruction_detailed = "The B drill shank down in the pivot hole. 3D probe on the shank from −X: `G10 L20 P1 X0`; raise Z clear of the shank, cross over, lower and touch from +X: `G10 L20 P1 X(half the DRO X)`. Same along Y, −Y then +Y: `G10 L20 P1 Y0`, then `Y(half the DRO Y)`. Raise Z clear; lift the drill out. MDI `G0 X.9843 Y0` (plate top past the blank's pivot end); ball over it: `G10 L20 P1 Z0`. Probe out; console `M6 T1`."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -862,7 +849,6 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Shoulder refused: blow out the chips and oil the bore; Console `M6 T6` (the same reamer). MDI: `G53 G0 Z0`, `G0 X0 Y0`, `M3 S600`, `G0 Z.5906`, `G1 Z{{process.ream_tip_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.1f}}`, `G1 Z.5906`, `G53 G0 Z0`, `M5`. Try it again."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -870,7 +856,7 @@ tool = "reamer-adj"
 drilling = "none"
 sizing = "other"
 instruction = "Still refused: mike the shoulder; set the adjustable reamer's piece that spans it to the shoulder + .001 (micrometer over its blades). The spindle jogged clear, turn it through the bore by hand in the tap wrench, with cutting oil, and out the same way; blow out the bore and try the shoulder again: it enters now (the bore prints no band; the shoulder is its gauge)."
-feed = "hand"
+feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -886,16 +872,14 @@ drilling = "none"
 sizing = "other"
 instruction = "Tap #4-40 into the plate by hand under the tap guide, down through the hold-down hole, as Setup 2: {{process.tap_4_40_turns:d}} turns past the first bite ({{process.tap_4_40_depth_mm:in.2f}} into the plate), a half turn back each turn. Jog Z up, back the tap out, blow out the hole."
 diagram = { file = "diagrams/outline-tap-4-40.svg", alt = "Section at the hold-down, 4 px/mm: the #4-40 tap down through the hold-down hole into the plate, under the tap guide and the T-handle wrench, all in the cutter colour." }
-feed = "hand"
+feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
 instruction = "Run dt-cone-swing-platform-07-wedge-tap (`M6 T11`, spindle off; Idle over the wedge screw's hole). Tap #10-24 through the plate by hand under the guide, down through the blank's #7 hole, until the full threads show under the plate. Jog up, back the tap out, blow out."
 diagram = { file = "diagrams/outline-tap-10-24.svg", alt = "Section at the wedge screw's hole, 4 px/mm: the #10-24 tap down through the blank's #7 hole and through the plate, under the tap guide and the wrench." }
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Screw a #4-40 x 1/2 SHCS into the hold-down seat and a #10-24 x 1/2 SHCS into the wedge seat, each snug on the top face: the hold-down holds the pivot end, the wedge screw the waste wedge once the outline is through."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -925,7 +909,6 @@ gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = [6.35, 6.4008] }]
 [[setups.operations]]
 instruction = "3D probe still in. FIT branch: ball over the plate's top (X.9843 Y0), `G10 L20 P1 Z(−L)`. REF branch: over the platform's top (X−1.5748 Y0), `G10 L20 P1 Z.0100`. Probe out. Z0 is now the relief's floor."
 instruction_detailed = "3D probe still in; raise Z clear of the work. FIT branch: MDI `G0 X.9843 Y0`; ball over the plate's top: `G10 L20 P1 Z(−L)`: the plate's top reads −L. REF branch: MDI `G0 X−1.5748 Y0` (over the platform, clear of the hold-down head); ball over the platform's top: `G10 L20 P1 Z.0100`: the top reads .0100. Probe out."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -948,7 +931,6 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "FIT branch, tight only: VN-52 out; the platform back on its post screws, E trammed as above, hold-down screw in. T1 out of its collet, its 1/4 in shank stood down in the bore: pick up `G54` X/Y on it as above; shank and probe out, T1 back. With the axes stopped, `G10 L20 P1 Z(the DRO Z + .0005)` lowers Z0 .0005 (no touch-off). Run dt-cone-swing-platform-09-relief again (its `M6 T1` measures T1); repeat the swing test."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -956,11 +938,9 @@ tool = "shims"
 drilling = "none"
 sizing = "other"
 instruction = "REF branch, or a FIT relief that shook: no swing test here. The shim washers go under the VN-52 head at assembly (MHA-DT-00), stacked until it swings free with no shake. Write \"REF branch\" (or \"FIT, shims\"), t and L on the job card that goes with the platform."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Take the hold-down and post screws out and lift the platform off the plate. Keep the VN-52 with the platform for assembly."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -979,11 +959,9 @@ tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the milled outside edges round the top face with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), its base on the top face."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "With the deburring tool and smooth file, to the same break: the milled edges round the underside (the as-supplied sliding face), the notch's and the relief's edges, both mouths of the four holes (two post taps, pivot, hold-down) and the counterbore's rim, the file stroked along the underside's edges only. Break E's two long corners with the file, lightly: E stays straight. Never stone the underside's face."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -991,7 +969,7 @@ tool = "tap-1-4-20"
 drilling = "none"
 sizing = "other"
 instruction = "Run the 1/4-20 tap through both post taps again by hand to clear the burrs; wash off the oil and chips."
-feed = "hand"
+feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
 instruction = "The relief and the notch: calipers' inside jaws across each, square to its sides."
@@ -1014,30 +992,23 @@ beam = "other"
 
 [[setups.operations]]
 instruction = "The drawing's finish: {{cad.finish}}: all over, no masking (the #52 hole is made after, at assembly). Done in the shop with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut. Have #0 steel wool, alcohol and cotton swabs at hand."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Gloves, apron and goggles on. Wipe the platform clean with alcohol to take off the oil and the marker. Hold it by its edges from here on."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "No sanding: the machined edges are bright metal already, and the faces are the bar's as supplied. A rust spot or stain only: touch that spot lightly with the 220 roll, never on the underside. Wipe it with alcohol again."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover every surface, dipping at each pass, into the bore, the counterbore, the tapped holes and the relief. A spot that will not darken: #0 steel wool, then the solution again."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Let it work 60 seconds without drying, then wipe the platform nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool and blow the strands out of the holes."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until the platform is an even blue-black."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Seal: wipe on the stone lubricant (a light oil), leave it a few minutes, wipe off the excess; oil the tapped holes."
-feed = "hand"
 inspection = "An even blue-black all over, no bare spot and no coating wiping off. Fit after blackening: the MHA-DT-VN-52 shoulder still enters the bore by hand. Tight: open the bore with the adjustable reamer as in Setup 4 (the shoulder + .001), swab the bore with Oxpho-Blue, burnish and oil it as above, and try the shoulder again."
 gauge_checks = "other"

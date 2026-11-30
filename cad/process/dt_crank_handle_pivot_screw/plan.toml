@@ -277,7 +277,7 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Scribe B (Setup 1) in from the rod's end and saw on the waste side of the scribe; pick up the blank only after the blade has stopped. Deburr both sawn ends with the file."
-feed = "hand"
+feed = "saw arm lowered by hand"
 
 [[setups]]
 machine_kind = "lathe"
@@ -447,7 +447,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Start the die square on the tip's end (its own lead starts the thread; the tip's chamfer is filed in Setup 4), turning the die stock by hand with cutting oil, a half turn forward and a quarter back, the quill following; run it on until it stops at the seat, then back it off."
 diagram = { file = "diagrams/turn-die.svg", alt = "Op 220, to scale: the dead centre out; the #4-40 round die in the die stock, squared on the quill's face, run on by hand toward the seat, the thread cut behind it." }
-feed = "hand"
+feed = "by hand, die stock"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -456,7 +456,7 @@ tool = "die"
 drilling = "none"
 sizing = "other"
 instruction = "Turn the die over (lettered face toward the seat) and run it on again to the seat the same way, so its lead's incomplete threads end where the relief goes. Back it off and back the tailstock away."
-feed = "hand"
+feed = "by hand, die stock"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -528,7 +528,6 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "File the part-off pip flat with the smooth file, the file flat across the head face."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Read the head's length with the calipers, one jaw on the under-head face beside the shoulder, the other on the head face."
@@ -548,7 +547,6 @@ drilling = "none"
 sizing = "other"
 instruction = "Saw the slot across the head face through its centre, the blade square to the face, light strokes, until the floor lies between the two scribed lines on both sides."
 diagram = { file = "diagrams/slot-saw.svg", alt = "Op 340, to scale: the head's face scribed {{cad.slot_depth_min_in:.3dot}} and {{cad.slot_depth_max_in:.3dot}} below it; the hacksaw blade through the head's centre, the slot's floor between the lines." }
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Gauge the slot: a {{cad.slot_width_min_in:.3dot}} pin gauge enters it end to end, a {{cad.slot_width_max_in:.3dot}} does not; its floor lies between the scribed lines on both sides."
@@ -564,7 +562,6 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Take the burrs off the slot's edges and the head face's edge with light strokes of the smooth file (R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max); the seat face's edge burr only, {{cad.seat_face_edge_break_max_mm:in.3dot}} MAX. Leave the shoulder and the thread untouched."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -572,7 +569,6 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Tip chamfer 45° for the thread's start, {{cad.thread_tip_chamfer_max_mm:in.3dot}} MAX, the screw turned over in the soft jaws (the Holding), the seat face just clear of them (the tip {{process.seat_z_in:.3dot}} above). The smooth file at 45° to the axis, light strokes all round the tip's corner until the first thread's crest is just cut back (under the loupe, the chamfer no wider than that crest, about .015); no burr left on it."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Slide the screw through the bonded handle's bore: it turns freely, the head clearing the butt cup's pocket."

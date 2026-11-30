@@ -393,7 +393,6 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Scribe a line 10.75 from the rack's end with the combination square. The rack in the aluminium soft jaws, the line 1/16 out past them; saw on the waste side with the 12 in hacksaw, light strokes. File both ends' burrs off and mark the rack's own end LEFT: every X counts from it."
-feed = "hand"
 inspection = "Piece {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long on the combination square's 12 in blade. Shorter: saw another; longer: saw again."
 gauge_checks = "other"
 
@@ -419,12 +418,10 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 [[setups.operations]]
 instruction = "`G54` Y0 the front face, X0 {{process.left_end_skim_mm:in.3dot}} right of the LEFT end: 3D probe."
 instruction_detailed = "3D probe: the front face right of the jaws toward −Y, from the fixed-jaw side, `G10 L20 P1 Y.0549`; the LEFT end toward +X, `G10 L20 P1 X-.0849` (its .0549 radius plus the {{process.left_end_skim_mm:in.3dot}} skim: X0 is the finished end). Probe out."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the crests, touched with the end mill right of the jaws."
 instruction_detailed = "Console `M6 T1` (1/4 in end mill, {{process.em_projection_mm:in.3dot}} out of the collet). Spindle stopped, its tip just dragging a .002 feeler leaf on the crests right of the jaws (the probe's ball would drop between them): `G10 L20 P1 Z.0020`."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -439,12 +436,10 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Unclamp; slide the piece left until its RIGHT end stands {{process.end_overhang_mm:in.2dot}} in out past the jaws' right side (the milled left end about {{process.right_hold_overhang_mm:in.1dot}} in out on the left). Same stack, front face at the FIXED jaw; tap it down while closing the vise."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` again: Y0 the front face, X0 the milled LEFT end, with the 3D probe left of the jaws; Z0 the crests there, with the end mill."
 instruction_detailed = "3D probe: the front face left of the jaws toward −Y, `G10 L20 P1 Y.0549`; the milled LEFT end toward +X, `G10 L20 P1 X-.0549`. Probe out. Console `M6 T1`; its tip just dragging a .002 feeler leaf on the crests left of the jaws (the probe's ball would drop between them): `G10 L20 P1 Z.0020`."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -467,7 +462,6 @@ table = { columns = ["DRO reading", "L = reading − .0549"], rows = [["____", "
 
 [[setups.operations]]
 instruction = "Hold A: unclamp and slide the piece right until its LEFT end stands {{process.measure_overhang_mm:in.2f}} out past the jaws' left side (the right end {{process.measure_inset_mm:in.2f}} inside the jaws). Teeth up on the same stack, the front face at the FIXED jaw; tap it down while closing the vise."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -477,7 +471,6 @@ sizing = "other"
 instruction = "Taps 1 and 2 from the LEFT end, into the table: 3D probe on the LEFT end; then the #49 drill's shank in the space on each tap tooth's left, the edge finder (900 rpm), its tip .008 over the crests, touching both its sides."
 instruction_detailed = "3D probe on the LEFT end toward +X: `G10 L20 P1 X-.0549`. The #49 drill's shank (never its flutes) across the strip in the space nearest the row's aim. The edge finder (900 rpm), its tip .008 over the crests (set on a .008 leaf, leaf out): touch the rod from the left, write the X; cross over, touch from the right, write that X. t outside the aim's window: the rod one space toward the aim; read again."
 diagram = { file = "diagrams/measure-left.svg", alt = "To scale, from the front: hold A, the piece teeth up with its LEFT end {{process.measure_overhang_mm:in.2f}} in out past the jaws; the #49 drill's shank seated in the space on tap 1's tooth's left, the edge finder (900 rpm), its tip .008 over the crests, touching it from the left; X0 the LEFT end." }
-feed = "hand"
 table = { columns = ["Tap", "Aim", "Rod: left touch X", "Rod: right touch X", "Middle = (left + right) ÷ 2", "t = middle + {{process.half_pitch_mm:in.4dot}}"], rows = [
   ["1", "t1 {{process.tap_1_window_min_mm:in.4dot}} to {{process.tap_1_window_max_mm:in.4dot}}", "____", "____", "____", "t1 = ____"],
   ["2", "t1 + {{cad.tap_2_station_mm:in.4dot}} = ____, ±{{process.half_pitch_mm:in.4dot}}", "____", "____", "____", "t2 = ____"],
@@ -494,7 +487,6 @@ table = { columns = ["Tap", "Again: t", "Third, if needed", "t used"], rows = [
 
 [[setups.operations]]
 instruction = "Hold B: unclamp and slide the piece left until its RIGHT end stands {{process.measure_overhang_mm:in.2f}} out past the jaws' right side; otherwise as hold A."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -504,7 +496,6 @@ sizing = "other"
 instruction = "Taps 3 and 4 from the RIGHT end, the same way: the rod in the space on each tooth's left (toward the LEFT end), each read twice from a fresh end touch."
 instruction_detailed = "3D probe on the RIGHT end toward −X: `G10 L20 P1 X.0549` (X0 the right end; the strip lies at −X). Rod and touches as for taps 1 and 2; the aims and t are negative. Then the end touched again, the rod laid back, both read again."
 diagram = { file = "diagrams/measure-right.svg", alt = "To scale, from the front: hold B, the piece teeth up with its RIGHT end {{process.measure_overhang_mm:in.2f}} in out past the jaws; the #49 drill's shank in the space on tap 4's tooth's left, the edge finder (900 rpm), its tip .008 over the crests, touching it from the right; X0 the RIGHT end." }
-feed = "hand"
 inspection = "Each tap's two t agree within .004, as taps 1 and 2."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.tap_3_station_min_mm}}", "{{process.tap_3_station_max_mm}}"] }]
 table = { columns = ["Tap", "Aim", "Rod: left touch X", "Rod: right touch X", "t = middle + {{process.half_pitch_mm:in.4dot}}", "Again: t", "t used"], rows = [
@@ -544,16 +535,13 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.length_targ
 
 [[setups.operations]]
 instruction = "Before clamping: of the two #0-80 taps, the bottoming tap has 1–2 chamfered threads at its point, the plug 3–5. Tag them. Both with 3–5: do not tap; get a #0-80 bottoming tap first: the full thread needs one."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Stop check before clamping: each tap in the T-handle wrench measures at most {{process.tap_wrench_reach_max_mm:in.2f}} in from its point to the wrench's centre hole (the mill's 17 in less the vise, the stack, the strip, the collet, the guide's 3 1/8 in and 1 in to bring the point down). Over: slide the tap farther into the wrench's chuck and measure again."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Clamp as Holding says. Every probe touch first: `G54` Y0 the tap line, X0 the LEFT end, then E for each end into the table."
 instruction_detailed = "3D probe: the front face left of the jaws toward +Y, from your side, `G10 L20 P1 Y-{{process.y_touch_mm:in.4dot}}` (its .0549 radius plus the {{cad.tap_1_inset_in:.3dot}} inset). The LEFT end toward +X, `G10 L20 P1 X-.0549`: X0 is the LEFT end, E = 0 for holes 1 and 2. The RIGHT end toward −X, X0 left where it is: the DRO X less .0549 is E for holes 3 and 4. Copy each t used from Setup 2; write E + t. X0 stays on the LEFT end between holes."
-feed = "hand"
 table = { columns = ["Hole", "End", "t used (Setup 2)", "E, the end from the LEFT end", "E + t: spot, drill, taps"], rows = [
   ["1", "LEFT", "t1 = ____", "0", "____"],
   ["2", "LEFT", "t2 = ____", "0", "____"],
@@ -564,7 +552,6 @@ table = { columns = ["Hole", "End", "t used (Setup 2)", "E, the end from the LEF
 [[setups.operations]]
 instruction = "`G54` Z0 the flat top: the 3D probe left of the jaws."
 instruction_detailed = "3D probe, ball over the flat top left of the jaws: `G10 L20 P1 Z0`. Probe out; console `M6 T2` (#1 centre drill in the drill chuck, at least {{process.spot_projection_min_mm:in.2dot}} out of it)."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -602,7 +589,6 @@ diagram = { file = "diagrams/tap.svg", alt = "To scale, from the front at tap 1 
 [[setups.operations]]
 instruction = "The plug tap in the wrench, chucked once for all four holes. Zp beside hole 1: the DRO's work Z with its point on the flat top and the guide's point pushed home in the wrench."
 instruction_detailed = "MDI `G91 G0 X.1500`, `G90` (beside the hole, on the flat top). The plug tap in its wrench, standing on its point: jog Z down until the guide's point is pushed fully home in the wrench's centre hole; write the DRO Z as Zp. Jog Z up clear and MDI `G91 G0 X-.1500`, `G90`: back over hole 1."
-feed = "hand"
 table = { columns = ["Tap", "Reference, DRO Z", "Stop = reference − {{process.tap_point_depth_mm:in.4dot}}"], rows = [
   ["Plug", "Zp = ____", "____"],
   ["Bottoming", "Zb = ____", "____"],
@@ -614,11 +600,10 @@ tool = "tap-0-80-plug"
 drilling = "none"
 sizing = "other"
 instruction = "Plug-tap {{cad.tap_1_thread}} in all four holes under the guide, spindle off, dry: a quarter turn at a time, backing off when it stiffens, the last turn an eighth at a time. Stop at the plug's stop, read with the point pushed home. Jog Z up clear; back the tap out by hand. Holes 2, 3 and 4: X0 back to the LEFT end from the hole just tapped, then onto the next (This job), the guide over it, and tap the same way."
-feed = "hand"
+feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
 instruction = "The bottoming tap in the wrench, chucked once for all four holes. Hole 1 again: X0 back to the LEFT end from hole 4, then onto hole 1 (This job), the guide over it; Zb beside it as Zp was."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -626,7 +611,7 @@ tool = "tap-0-80-bottoming"
 drilling = "none"
 sizing = "other"
 instruction = "Bottom-tap all four holes the same way, each to the bottoming tap's stop: the full thread {{cad.tap_1_thread_depth_min_in:.3dot}}–{{cad.tap_1_thread_depth_max_in:.3dot}} deep. Holes 2, 3 and 4: X0 back to the LEFT end, then onto the next, as for the plug tap. Blow each hole out."
-feed = "hand"
+feed = "by hand, T-handle tap wrench"
 inspection = "In each hole a #0-80 screw (the MHA-SH-VN-59 fillister) runs in by hand to the thread's bottom. Binds: blow the hole out and run the bottoming tap again to its stop; still binds: try a second screw; binds on both (the thread is torn): scrap it and saw another piece (Setup 1)."
 gauge_checks = "other"
 
@@ -647,7 +632,6 @@ tool = "deburring-set"
 drilling = "none"
 sizing = "other"
 instruction = "Take the burr off each tap's mouth flush with a scraper from the deburring set (no countersink: the spot's chamfer stays)."
-feed = "hand"
 inspection = "No burr stands proud of the flat top at a tap; the #0-80 screw still runs into each by hand."
 gauge_checks = "other"
 
@@ -657,7 +641,6 @@ tool = "files"
 drilling = "none"
 sizing = "other"
 instruction = "Break the edges of both milled ends, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, smooth file; leave the teeth and the bought faces as they are."
-feed = "hand"
 inspection = "No burr at either end; the teeth at the ends unbent."
 gauge_checks = "other"
 

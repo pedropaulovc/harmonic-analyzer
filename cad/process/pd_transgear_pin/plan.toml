@@ -524,7 +524,7 @@ tool = "reamer"
 drilling = "none"
 sizing = "other"
 instruction = "Ream .1260 right through from the tailstock, spindle running, in one slow feed; withdraw with the spindle still running."
-diagram = { file = "diagrams/bush-ream.svg", alt = "To scale: the .1260 reamer from the tailstock right through the #31 hole; its lead chamfer drawn schematic (no size on record)." }
+diagram = { file = "diagrams/bush-ream.svg", alt = "To scale: the .1260 reamer from the tailstock right through the #31 hole; its lead chamfer drawn schematic." }
 rpm = 600
 feed = "tailstock quill by hand, slow and light, dry; withdraw with the spindle running"
 cut_diameter_mm = 3.2004
@@ -538,7 +538,6 @@ sizing = "other"
 instruction = "Take the piece out. In the bench vise, saw one slit along its whole length with the junior hacksaw, through one wall into the hole, directly opposite the nick (midway between the other two jaws when the nick is at jaw 1). Break the slit's edges with the smooth file and push the reamer through the hole by hand to clear the burr. Wipe the hole clean."
 inspection = "The pin's journal slides through the bush by hand, tip first, with no burr dragging on it."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups]]
 machine_kind = "lathe"
@@ -588,7 +587,6 @@ drilling = "none"
 sizing = "other"
 instruction = "Spindle at the low range: file the steps off the dome with the smooth file, stroking from the apex out to the rim, blending the Ø{{cad.dome_datum_step_3_dia_in:.2dot}} face left at the apex into the dome, until the step corners are just gone."
 rpm = 200
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -596,7 +594,6 @@ speed_kind = "other"
 tool = "radius"
 drilling = "none"
 sizing = "other"
-feed = "hand"
 instruction = "Spindle stopped. Screen the dome with the radius gauges' concave leaves held across it through the axis: the {{process.dome_datum_leaf_radius_min_in:fraction}} leaf rests on the rim with light at the apex, and the {{process.dome_datum_leaf_radius_max_in:fraction}} leaf touches at the apex with light at the rim; no flat at the apex, no step left."
 inspection = "Dome R{{cad.dome_datum_radius_min_in:.2dot}}–{{cad.dome_datum_radius_max_in:.2dot}}: between the {{process.dome_datum_leaf_radius_min_in:fraction}} (R{{process.dome_datum_leaf_radius_min_in:.4dot}}) and {{process.dome_datum_leaf_radius_max_in:fraction}} (R{{process.dome_datum_leaf_radius_max_in:.4dot}}) leaves; no flat, no step."
 gauge_checks = "other"
@@ -651,7 +648,6 @@ drilling = "none"
 sizing = "other"
 instruction = "Spindle at the low range: file the steps off the dome with the smooth file, stroking from the apex out to the rim, blending the Ø{{cad.dome_far_step_3_dia_in:.2dot}} face left at the apex into the dome, until the step corners are just gone. Keep the file off the journal."
 rpm = 200
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -659,7 +655,6 @@ speed_kind = "other"
 tool = "radius"
 drilling = "none"
 sizing = "other"
-feed = "hand"
 instruction = "Spindle stopped. Screen the dome with the radius gauges' concave leaves held across it through the axis: the {{process.dome_far_leaf_radius_min_in:fraction}} leaf rests on the rim with light at the apex, and the {{process.dome_far_leaf_radius_max_in:fraction}} leaf touches at the apex with light at the rim; no flat at the apex, no step left."
 inspection = "Dome R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}: between the {{process.dome_far_leaf_radius_min_in:fraction}} (R{{process.dome_far_leaf_radius_min_in:.4dot}}) and {{process.dome_far_leaf_radius_max_in:fraction}} (R{{process.dome_far_leaf_radius_max_in:.4dot}}) leaves; no flat, no step."
 gauge_checks = "other"

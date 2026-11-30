@@ -199,7 +199,6 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outside_dia_band_mm}}"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Outside over {{cad.outside_dia_max_in:.3dot}} in Op 20: another finish pass. Under {{cad.outside_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{process.stickout_mm:in.2dot}} in again and start again at Op 10."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -253,7 +252,6 @@ gauge_checks = [{ gauge = "pin-gauges", band_mm = [6.35, 6.4516] }, { gauge = "m
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Pilot short of {{cad.pilot_depth_min_in:.3dot}} in Op 70: plunge on. Over {{cad.pilot_depth_max_in:.3dot}}, the journal not entering, or P less J outside {{cad.pilot_diametral_clearance_min_in:.4dot}}–{{process.pilot_pin_over_journal_max_in:.3dot}}: part the turned length off as scrap and start again at Op 10."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -293,7 +291,6 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.rear_face_length_band_
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Over {{cad.rear_face_length_max_in:.2dot}} in Op 100: chuck it again as Op 100 and repeat it from that reading. Under {{cad.rear_face_length_min_in:.2dot}}: scrapped, not reworked; make another from Setup 1."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -311,7 +308,6 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pocket_dia_band_mm}}" }, 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Pocket short of {{cad.pocket_depth_min_in:.3dot}} in Op 120: plunge on and read it again. Over {{cad.pocket_depth_max_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -329,7 +325,6 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr the outside edges at both faces with the smooth file and the pilot's and the pocket's mouths with the deburring set's scraper: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. Leave both floors' corners as cut."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -337,20 +332,16 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Break both ends of the #33 hole with the deburring set's scraper blade, reached down the pilot and the pocket without touching their mouths: no burr standing on either floor."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Web hole: the {{cad.web_hole_dia_min_in:.3dot}} pin enters it and the {{cad.web_hole_dia_max_in:.3dot}} pin does not."
 inspection = "Web hole Ø{{cad.web_hole_dia_min_in:.3dot}}–{{cad.web_hole_dia_max_in:.3dot}}. Out: the cup is scrap, not reworked; make another from Setup 1."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.web_hole_dia_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Pilot again, after Setup 2's jaws held it: the {{cad.pilot_mate}} journal's end still enters to the floor, tried at three places round the mouth (a jaw-pressed wall closes the pilot)."
 inspection = "The journal's end enters to the floor at all three places and pin P of Op 70 still enters. Either refused: the cup is scrap, not reworked; make another from Setup 1."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = [6.35, 6.4516] }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Finish (drawing: {{cad.finish}}): wipe the cup clean and oil its outside lightly; keep the pilot dry and oil-free for its LOCTITE 641 bond on {{cad.pilot_mate}} at MHA-PD-00 step 24, which also faces the front face to the fitted pilot depth."
-feed = "hand"

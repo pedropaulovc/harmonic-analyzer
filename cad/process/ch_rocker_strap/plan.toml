@@ -413,7 +413,7 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Saw {{process.quantity:d}} × {{process.blank_length_in:g}} in blanks from the {{process.blank_thickness_in:fraction}} × {{process.blank_width_in:fraction}} in flat, flat on the saw bed. Mark one long edge FENCE: it goes on the fence at every seating. File a {{process.blank_edge_chamfer_min_in:.3dot}}–{{process.blank_edge_chamfer_max_in:.3dot}} × 45° chamfer along both corners of that edge and of both sawn ends, and deburr the other long edge: the blank must seat flat on the plate and square against the fence and the end stop, whose roots are R.005 MAX."
-feed = "hand"
+feed = "saw arm lowered by hand"
 
 # ch-rocker-strap-01-rough-faces: face 1, M0 flip, face 2. Heights are fixed from the plate top (Z0), so
 # the faces are skimmed equally on a nominal blank; cad.face_z_* come from the
@@ -447,7 +447,6 @@ steps = [
   { kind = "stop", text = "Plate top over: reseat the plate on the parallels and indicate again. Still over: a feeler-gauge leaf between the parallels and the plate's low end, then indicate again." },
   { kind = "stop", text = "Fence over: open the vise a little, tap the plate's high-reading end away from the indicator with a soft mallet, close the vise and indicate the fence, then the plate top, again." },
 ]
-feed = "hand"
 
 # Z0 is the 3D probe on the bare plate top. X0 and Y0 keep the .200 edge
 # finder: the end stop and the fence stand at most fence_height_mm (.079)
@@ -455,7 +454,6 @@ feed = "hand"
 # without riding on the plate.
 [[setups.operations]]
 instruction = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. The .200 edge finder at 900 rpm (the stop and fence stand only .08 over the plate) on the end stop's face: `G10 L20 P1 X.1000`; then at X {{cad.hub_x_in:.3f}} (the hub station), on the fence face: `G10 L20 P1 Y-.1000` (its .100 radius each time). Edge finder out; console `M6 T1` (the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
-feed = "hand"
 
 # Owner ruling 2026-11-23: "Pick one washer from the pack of 100 by
 # measurement and keep it with the fixture ... The traveler says to mike it
@@ -466,7 +464,6 @@ steps = [
   { kind = "stop", text = "Over on either: take another washer from the pack and measure it the same way." },
   { kind = "action", text = "Mark the washer with a paint pen and keep it with the fixture: no other washer goes on the hub." },
 ]
-feed = "hand"
 
 # Prove-out: the clamps, fence and end stop stand about .02 under the finish
 # face, and their heights are set by hand. One limit for all three, the
@@ -475,21 +472,18 @@ feed = "hand"
 steps = [
   { kind = "action", text = "First blank only, before it goes in: prove ch-rocker-strap-01-rough-faces to ch-rocker-strap-04-outline in air. Axes stopped: `G10 L20 P1 Z(the DRO Z − 1.0000)` raises Z0 1.0000. Run each file single block through its first plunges. Then, axes stopped, `G10 L20 P1 Z(the DRO Z + 1.0000)` lowers Z0 1.0000 back." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 steps = [
   { kind = "check", text = "Calipers' depth rod: clamp noses, fence and end-stop tops each ≤ {{process.fence_height_mm:in.3dot}} above the plate." },
   { kind = "stop", text = "Over: no blank goes in. Reseat the clamp, or bring the fence or end stop to its drawing height, and check again." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 steps = [
   { kind = "check", text = "Per blank: mic it, {{process.blank_thickness_in:.3dot}} nominal, every reading {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}, else stop." },
   { kind = "action", text = "Lay it on the plate: the face up now is face 1. One long edge on the fence, the left end on the end stop; clamp." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -574,7 +568,6 @@ steps = [
   { kind = "stop", text = "It enters: unclamp, clean the edge, the end and both stop faces, reseat and clamp again." },
   { kind = "action", text = "Then the same stop's tool change: T3, the #2 centre drill, in; set 1800; Cycle Start." },
 ]
-feed = "hand"
 
 # Hub hole, over the plate's counterbore: the blank spans it as a short beam
 # between its edges; the drill and reamer push down on it.
@@ -635,7 +628,6 @@ steps = [
   { kind = "stop", text = "The pin will not enter: the reamer is worn or undersize: change it and run ch-rocker-strap-03-finish-face-2-hub again (its earlier cuts run in air or in the drilled hole); then try the pin again." },
   { kind = "action", text = "The pin enters: unclamp the blank and lift it out." },
 ]
-feed = "hand"
 
 # ch-rocker-strap-04-outline: the outline, one tool, no stop inside the file. The blank is bonded
 # to the plate and screwed down at the hub; the setup's beam is the whole
@@ -668,7 +660,6 @@ steps = [
   { kind = "check", text = "Hub hole: both edges sharp, no burr." },
   { kind = "stop", text = "Burr: stone it off flat again and check again. An edge rounded over: the blank is scrap, before it is taped." },
 ]
-feed = "hand"
 
 # The bond (owner rulings 2026-11-23, R1/R2): blue painter's tape on both
 # faces, CA glue between; the operator proves each bond by its stack and a
@@ -679,21 +670,18 @@ steps = [
   { kind = "action", text = "Mic the blank's thickness at both ends and at mid-length beside the hub hole; write the three readings down." },
   { kind = "action", text = "Degrease the plate top over the blank's place and the blank's face 1 with isopropyl alcohol; wipe both dry." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 steps = [
   { kind = "action", text = "Tape the plate with ScotchBlue 2090 (1.41 in wide), two strips along X from the end stop to 1/4 past the blank's right end: the first with its edge on the fence face, the second butted to it. Edges touching, never overlapped, no gap over 1/32. The seam is {{process.tape_seam_plate_mm:in.2dot}} from the fence." },
   { kind = "action", text = "Cut the plate's tape away over the counterbore with a knife, round its edge." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 steps = [
   { kind = "action", text = "Tape face 1 with two strips along the blank's length, each hanging over one long edge, butted at mid-width: the seam {{process.tape_seam_blank_mm:in.2dot}} from either edge, about .66 off the plate's seam, under the strap's body. Never overlapped, no gap over 1/32." },
   { kind = "action", text = "Trim the tape flush with the blank's edges and ends with a knife, and cut it away round the hub hole." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 steps = [
@@ -701,11 +689,9 @@ steps = [
   { kind = "check", text = "No bubble, no lifted edge on either tape." },
   { kind = "stop", text = "A bubble or lifted edge: burnish it again; still lifted, replace that strip." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Drop the hub plug TL-02 into the counterbore, pilot up. Back the edge clamps off clear of the blank's place."
-feed = "hand"
 
 # The glue, the accelerator and the seating run inside the accelerator's
 # 10 seconds: one op.
@@ -717,7 +703,6 @@ steps = [
   # The glue cures in seconds with accelerator (the maker); the 1 + 5 minutes is the shop's margin.
   { kind = "action", text = "Press it down by hand over its whole face with a flat block, for 1 minute. Then wait 5 minutes." },
 ]
-feed = "hand"
 inspection = "A .002 feeler leaf enters neither between the blank's long edge and the fence nor between its end and the end stop: the hub hole is back where ch-rocker-strap-03-finish-face-2-hub drilled it. It enters: peel the blank off, clean both faces, re-tape and re-bond from the degrease."
 gauge_checks = "other"
 
@@ -727,7 +712,6 @@ gauge_checks = "other"
 # stack = Z − .2000 − the blank's reading at that place (in, the console's).
 [[setups.operations]]
 instruction = "Console `M6 T2` (the 1/8 in end mill). Spindle off: T2 just dragging on the .200 gauge block laid on the blank's top, near each end and beside the hub; read work Z at each. Stack = Z − .2000 − the blank's reading there."
-feed = "hand"
 inspection = "Stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}} at all three places, the two ends within .002 of each other. Outside the band, or the ends further apart: peel the blank off, clean both faces, re-tape and re-bond from the degrease."
 gauge_checks = "other"
 
@@ -736,20 +720,16 @@ steps = [
   { kind = "check", text = "Push test: with the heel of the hand push the blank hard along and across; try to lift each corner with a thumbnail. No movement, no creak, no lifted corner." },
   { kind = "stop", text = "Any movement: peel the blank off, clean both faces, re-tape and re-bond from the degrease. This test accepts the hold: there is no pull test." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "The marked washer TL-VN-52 on the blank, centred on the hub hole by eye; the button-head screw TL-VN-51 through it into the plate, snug. Look again after snugging: the washer's rim even all round the hole."
-feed = "hand"
 
 # Cut cautions for the bond, real for CA and paper tape (brief step 8).
 [[setups.operations]]
 instruction = "For all of ch-rocker-strap-04-outline: cut dry, or with a light air blast. No flood or mist coolant and no water: paper tape soaks and lets go. No oil on the work."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "CA softens with heat; never touch the work while ch-rocker-strap-04-outline runs. If the slot smokes or chips come off blue: Feed Hold, then Reset (the spindle stops). Jog Z up until T2 clears the blank top and the screw head, the spindle stopped; only then touch the blank. When it is cool enough to hold a finger on, run ch-rocker-strap-04-outline again from its start: the levels already cut pass in air."
-feed = "hand"
 
 # Every level starts with a straight plunge (feed: [parameters]); the plunge
 # pushes down onto the plate.
@@ -848,7 +828,6 @@ steps = [
   { kind = "check", text = "A .124 gauge block from the 81-piece set slides along the slot all round." },
   { kind = "stop", text = "Tight: a waste piece has moved toward the strap; once the strap is freed, check that edge against the inspection bands." },
 ]
-feed = "hand"
 
 # Release by peeling, no solvent soak (brief steps 10-11): the plate's tape
 # bends, never the strap.
@@ -857,15 +836,12 @@ steps = [
   { kind = "action", text = "Screw and washer out. Waste first: slide a single-edge razor flat under the plate's tape at each waste piece's edge and lift the piece off with its tape." },
   { kind = "action", text = "The strap: slide the razor (or a .010 feeler leaf) flat under the plate's tape at one long edge and work it along the whole length a little at a time, so the tape bends, not the strap; never lever it up from one end." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Lay the strap tape-up on the surface plate. Hold it down flat with one hand close to the peel line and peel its tape back on itself, low and slow, along the length. The strap is never lifted by an edge while tape still holds it."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Residue: a CA spot on the strap or plate, acetone on a rag; the tape's adhesive film, isopropyl alcohol. Peel the plate's tape, lift the hub plug out and wipe the plate before the next blank."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -877,7 +853,6 @@ steps = [
   { kind = "check", text = "Hub hole: both edges sharp, no burr." },
   { kind = "stop", text = "Burr: stone it off flat again and check again. An edge rounded over: scrap." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -888,15 +863,12 @@ steps = [
   { kind = "action", text = "The top arc's two edges (BOTH EDGES .02 X 45°): file each {{process.top_arc_chamfer_min_in:.3dot}}–{{process.top_arc_chamfer_max_in:.3dot}} × 45° along the whole arc, tip land to tip land, the file at 45° to the faces. MHA-CH-01's foot notch (roots R{{process.foot_notch_root_r_max_in:.3dot}} MAX) seats on this edge." },
   { kind = "check", text = "Both faces: an even land along the whole arc, each leg {{process.top_arc_chamfer_min_in:.3dot}}–{{process.top_arc_chamfer_max_in:.3dot}} (the calipers' outside jaw tips); no sharp edge left." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 steps = [
   { kind = "check", text = "On the surface plate, each face down in turn: the strap lies flat without rocking." },
   { kind = "stop", text = "Rocks: set it straight by hand on the surface plate (bend the high part back, never at the hub hole), then check again. Still rocks: scrap." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "First article only, strap freed and flat: the same three widths again (REF); a change from the readings on the plate is spring, not the cutter's path. The strap is accepted by the inspection below."
-feed = "hand"

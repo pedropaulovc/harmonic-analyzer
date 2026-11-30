@@ -67,7 +67,7 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Scribe {{process.blank_length_in:.2dot}} in (7-1/2) from the bar end with the steel rule and saw on the waste side of the scribe, the bar flat in the saw vise."
-feed = "hand"
+feed = "saw arm lowered by hand"
 
 [[setups]]
 machine_kind = "other"
@@ -85,7 +85,6 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr both sawn ends with the file and break their edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the O.D. untouched."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -93,7 +92,6 @@ tool = "rule"
 drilling = "none"
 sizing = "other"
 instruction = "Lay the steel rule along the bar: about 7-1/2 in, the supply length (MHA-DT-00 cuts it to fit, about 6.9 in)."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Wipe the bar with machine oil and wrap it for storage. It leaves here uncut: MHA-DT-00 cuts it to fit, domes both ends and drills the set-screw spots."

@@ -153,7 +153,7 @@ def test_the_bore_is_hand_reamed_with_the_owned_adjustable_set() -> None:
     reams = [op for op in ops if op.get("tool") == reamer["id"]]
     assert len(reams) == 2  # the trial piece's, then the hub's
     for op in reams:
-        assert (op["speed_kind"], op["feed"]) == ("other", "hand")
+        assert (op["speed_kind"], op["feed"]) == ("other", "by hand, T-handle tap wrench")
         assert "settings" not in op
         assert "the GO passes through, the NO-GO does not enter" in op["inspection"]
         assert ".313" not in op["inspection"]

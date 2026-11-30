@@ -150,7 +150,6 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Outside over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another finish pass and mike again. Under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -182,7 +181,7 @@ tool = "reamer"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
 instruction = "Ream .1260 from the tailstock, spindle running: feed the reamer in until its lead chamfer meets the hole's mouth and zero the quill scale there; feed slowly until it reads {{cad.run_in:.2dot}} (past the parting line), and withdraw with the spindle still running."
-diagram = { file = "diagrams/bar-ream.svg", alt = "To scale: the .1260 reamer from the tailstock in the #31 hole, to the quill reading {{cad.run_in:.2dot}}; its lead chamfer drawn schematic (no size on record)." }
+diagram = { file = "diagrams/bar-ream.svg", alt = "To scale: the .1260 reamer from the tailstock in the #31 hole, to the quill reading {{cad.run_in:.2dot}}; its lead chamfer drawn schematic." }
 settings = "lathe-ream-1260-c360"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
 
@@ -213,7 +212,6 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Lay the parted face (the arm face) flat on the smooth file and stroke only the parting burr off, until the face is flat all round (a thou or two: the length keeps its band); break both outside edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -221,24 +219,19 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Break both ends of the bore, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, with a twist of the deburring set's countersink by hand, without touching the bore's wall."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Mike the length across the faces."
 inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}, micrometer."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Look down the bore from each end against a light."
 inspection = "The bore's wall bright and smooth, no chatter rings or tears, by eye. The bore's size is the .1260 reamer's; the running fit is accepted on the MHA-PD-23 pin (its traveler: the pin enters and turns free, no shake)."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 instruction = "A bushing failing the length check in Op 100, or with chatter rings or tears in its bore in Op 110, is scrapped, not reworked: make another from Setup 1."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined, oiled): wipe the bushing clean and give it, bore included, a light coat of light machine oil."
-feed = "hand"

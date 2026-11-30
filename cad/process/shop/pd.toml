@@ -168,7 +168,7 @@ feed_mm_rev = 0.0254
 tool = "grooving-tool-020"
 material = "lathe-1018-cold-finished"
 rpm = 300
-feed = "by hand, light and steady, cutting oil"
+feed = "cross-slide handwheel, light and steady, cutting oil"
 
 # --- MHA-PD-13 transgear thumbnut (cad/process/pd_transgear_thumbnut) ---------
 # The #29 tap drill and the 90° chamfer mill's countersinks from the tailstock

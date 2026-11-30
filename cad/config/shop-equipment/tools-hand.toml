@@ -199,6 +199,12 @@ kind = "pliers"
 status = "on_hand"
 note = "Owner confirmed on hand 2026-11-19."
 
+[tools.pliers-chain-nose-smooth]
+name = "Chain-nose pliers, smooth (unserrated) jaws, fine tips, about 5 in long, two pairs"
+kind = "pliers"
+status = "to_order"
+note = "To buy: two pairs. MHA-DT-27 (dt_crank_pin_ring) Setup 2 closes the .040 C26000 wire ring on its Ø.43 ID, one pair either side of the butt joint, twisting the ends sideways. Smooth jaws (no serrations) so the bright, uncoated brass is not marked; tips fine enough (about 1/16 in at the end) to grip the wire beside the joint; about 5 in long for control. tools.pliers (owned) records no type or jaw, so it is not assumed to serve."
+
 # Logbook 2026-11-04: "Bought: Tate Tools 28 oz dead-blow hammer" (#2288);
 # the Taytools 28 oz mallet of the 2026-11-01 cart (identity as recorded at
 # 02fdd651e0^ cad/process/shop/inventory.toml).

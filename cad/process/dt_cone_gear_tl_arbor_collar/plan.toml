@@ -260,14 +260,11 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr each collar: file the parting burr off the parted face flat on the smooth file, break the outside edges and both ends of the hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Each collar: length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}} across the two faces, calipers; the hole takes the {{cad.bore_dia_min_in:.3dot}} pin gauge and not the {{cad.bore_dia_max_in:.3dot}}."
 inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}}; hole Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }, { gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "A collar that fails a check in Op 140 is scrapped, not reworked: make it again by repeating its lathe setup, then Ops 130–140. C100 and C050 come again from the same bar; the C175 piece is too short to hold a second time, so a C175 remake needs a fresh Ø1.75 × 1.5 in piece."
-feed = "hand"

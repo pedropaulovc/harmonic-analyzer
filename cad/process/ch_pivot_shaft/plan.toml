@@ -204,7 +204,7 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Scribe {{process.blank_length_in:.2dot}} in from the bar end and saw on the waste side of the scribe; then saw a {{process.trial_offcut_in:.2dot}} in trial offcut the same way. Deburr the sawn ends with the file."
-feed = "hand"
+feed = "saw arm lowered by hand"
 
 [[setups]]
 machine_kind = "lathe"
@@ -448,12 +448,10 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], 
 [[setups.operations]]
 instruction = "`G54` Y0 the shaft's axis and X0 the datum-end tip: 3D probe."
 instruction_detailed = "3D probe, its ball level with the shaft's axis. Y: on the O.D. from the moving-jaw side toward +Y, left of the jaws, `G10 L20 P1 Y-{{process.y0_probe_mm:in.4dot}}` (the supplied Ø{{process.stock_dia_in:.4dot}} ground rod's radius plus the probe's; the rod is not miked, it is used as bought). X: on the datum-end tip toward +X, Y0, `G10 L20 P1 X-{{process.probe_radius_mm:in.4dot}}`."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the top of the O.D., touched with the 3D probe over the axis."
 instruction_detailed = "3D probe. Raise Z clear of the work; MDI `G0 X.1969 Y0.000`: the ball over the O.D. left of the jaws, past the dome: `G10 L20 P1 Z0`. Console `M6 T1` (1/8 in end mill, at least {{process.em_eighth_projection_min_mm:in.3dot}} in out of the collet)."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -502,12 +500,10 @@ instruction = "Tighten the vise, tap the shaft down onto the parallel, and repea
 [[setups.operations]]
 instruction = "`G54` Y0 the shaft's axis and X0 the far-end tip: 3D probe, as Op 310."
 instruction_detailed = "3D probe, its ball level with the shaft's axis. Y: on the O.D. from the moving-jaw side toward +Y, left of the jaws, `G10 L20 P1 Y-{{process.y0_probe_mm:in.4dot}}` (the supplied Ø{{process.stock_dia_in:.4dot}} ground rod's radius plus the probe's; the rod is not miked, it is used as bought). X: on the far-end tip toward +X, Y0, `G10 L20 P1 X-{{process.probe_radius_mm:in.4dot}}`."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the top of the O.D., touched with the 3D probe over the axis, as Op 320."
 instruction_detailed = "3D probe. Raise Z clear of the work; MDI `G0 X.1969 Y0.000`: the ball over the O.D. left of the jaws, past the dome: `G10 L20 P1 Z0`."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -544,7 +540,6 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Break the flats' edges with the smooth file, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the O.D. and the domes untouched."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Each flat from its own tip: read with the calipers from the tip to the flat's nearer end, and the flat's length; its station is the first reading plus half the second."

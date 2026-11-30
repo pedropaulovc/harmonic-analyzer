@@ -62,7 +62,13 @@ infrastructure failure is never read as a plan or shop-data refusal. A missing
 browser (checked before any sheet) or a failed print also exits 1 and removes
 every output.
 
-Before printing, ``picture_clip.check`` measures the setup pictures on the
+Before the pictures, ``printed_text.check`` reads both profiles' sheets as
+printed: provenance or an acceptance statement ("not from a data sheet"),
+"owner", or a Tool / settings cell that is the unqualified "hand" refuses the
+render: exit 2, every output removed, each line named. It holds text prechips
+prints from plan data, which the plan-text tests cannot see.
+
+Then ``picture_clip.check`` measures the setup pictures on the
 hobby sheet just rendered, in the font it prints in (text past a picture's
 edge, text over text, a leader across text). A finding that
 ``cad/config/picture-clip-baseline.toml`` does not list, or a listed one that
@@ -109,6 +115,7 @@ import _telemetry
 import _process_plans
 import drill_entry
 import picture_clip
+import printed_text
 import work_lines
 
 PACKAGE = "prechips"
@@ -524,6 +531,21 @@ def main(argv: list[str] | None = None) -> int:
             )
             return _fail(root, args.stem, exc, 2, outputs)
         sheets = dict(zip(_process_plans.TRAVELER_PROFILES.values(), paths, strict=True))
+        try:
+            with _telemetry.span("printed_text", stem=args.stem):
+                said = [
+                    f"{sheet.name}: {line}"
+                    for sheet in sheets.values()
+                    for line in printed_text.check(sheet)
+                ]
+        except Exception as exc:  # noqa: BLE001 - any gate error refuses the render, outputs removed
+            return _fail(root, args.stem, exc, 2, outputs)
+        if said:
+            exc = RuntimeError(
+                "printed text the sheet must not carry (cad/scripts/printed_text.py):\n  "
+                + "\n  ".join(said)
+            )
+            return _fail(root, args.stem, exc, 2, outputs)
         try:
             with _telemetry.span("picture_clip", stem=args.stem):
                 refused = picture_clip.check(

@@ -244,12 +244,10 @@ sizing = "other"
 instruction = "Bring the pilot down with a strip of the 220-grit roll on the smooth file, never wrapped round the work: about 600 rpm, a few strokes. Then, spindle stopped, mike the pilot and offer MHA-PD-19's wiped hole to it, chamfered side first. Repeat until the plate first slides on without shake. Write the last two readings: BEFORE = ______, PILOT = ______."
 inspection = "The plate slides onto the pilot by hand and does not shake on it; PILOT no more than {{process.pilot_step_max_in:.4dot}} under BEFORE (the hole lies between the two), micrometer."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "The plate shakes on the pilot, or PILOT is more than {{process.pilot_step_max_in:.4dot}} under BEFORE: face the pilot off and repeat Ops 10–20, with fewer strokes between readings. The plate slides on at Ø{{process.pilot_rough_dia_in:.4dot}}, before any stroke: stop, its hole is over size."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -302,7 +300,6 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Hub over {{cad.outer_dia_max_in:.3dot}} in Op 60: another finish pass. Under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 50."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
@@ -339,7 +336,6 @@ tool = "cutoff"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped, P1 blade in the post, its chuck-side face about .10 from the shoulder (clear of the root's fillet). Bring its tip onto the press diameter through the {{process.touch_leaf_in:.3dot}} leaf until it drags; set DRO X to the Op 90 reading plus .004 (the leaf, on the diameter). Leaf out."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -348,7 +344,6 @@ tool = "cutoff"
 drilling = "none"
 sizing = "other"
 instruction = "Back X out to DRO X the Op 90 reading plus .04 (on the diameter, .02 a side): above the root's fillet, still below the hub. Z: bring the blade's chuck-side face onto the shoulder's face through the leaf until it drags. Leaf out; move the carriage {{process.touch_leaf_in:.3dot}} toward the chuck by its handwheel dial and lock it."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -366,7 +361,6 @@ gauge_checks = "other"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Press diameter over PILOT plus {{cad.step_interference_max_in:.4dot}} in Op 90: another AR finish pass of .0005 a side or less to the same shoulder Z, checked again as Op 90, before Op 100. Over in Op 120: the same AR pass, write down its new DRO X, then repeat Ops 100–120 with that reading. Under PILOT plus {{process.press_over_pilot_min_in:.4dot}} (too light a press in that hole), or a groove at the root: part the turned length off as scrap and start again at Op 50."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -398,7 +392,6 @@ tool = "pins"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped, tailstock back. A pin for the B hole's squareness check: the largest minus pin of the set that enters the hole by hand (the next size up does not). Push it {{process.pin_depth_in:.2dot}} in into the rear face, calipers' depth rod."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -407,7 +400,6 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "Mark the chuck's rim. Lever indicator on the carriage, its tip on top of the pin at {{process.pin_near_in:.2dot}} out of the rear face (DRO Z). Turning the chuck by hand, read it with the mark at the top and at the bottom, then at the front and at the back; write the two differences, top less bottom and front less back."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -418,12 +410,10 @@ sizing = "other"
 instruction = "The same four readings at {{process.pin_far_in:.2dot}} out, and the same two differences. Pull the pin."
 inspection = "Each difference here less its Op 170 difference, either sign: at most {{process.pin_tilt_reading_max_mm:.3f}} mm on the 0.001 mm indicator (holds ⊥ Ø{{cad.bore_perpendicularity_in:.3dot}} to A with both planes at this limit together and the pin's fit charged; a full-swing difference reads twice the tilt)."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, "{{process.pin_tilt_reading_max_mm}}"] }]
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Over {{process.pin_tilt_reading_max_mm:.3f}} mm in Op 180: the B hole has run off; part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 50."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -455,7 +445,6 @@ tool = "blocks"
 drilling = "none"
 sizing = "other"
 instruction = "Stand the .350 gauge block on the shoulder against the press diameter and mike from the parted end over the block's top; less .350, that is the parted end's height over the shoulder (about .829). Chuck it. Spindle stopped, bring the AR's tip onto the parted end's rim through the {{process.touch_leaf_in:.3dot}} leaf until it drags; set DRO Z to that height less {{cad.shoulder_in:.3dot}}, plus the leaf."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -472,7 +461,6 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.shoulder_band_mm}}" },
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Shoulder over {{cad.shoulder_max_in:.3dot}} in Op 220: chuck it again as Op 210 and repeat Ops 210–220 from that reading. Under {{cad.shoulder_min_in:.3dot}}, or the length outside its band with the shoulder in: scrapped, not reworked; make another from Setup 2."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -490,7 +478,6 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr the outside edges with the smooth file: the hub face's and the shoulder's outer edges and the rear face's edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. Keep the file off the hub face and the rear face (the Ra 63 thrust faces), the shoulder's face and root, and the press diameter."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -498,8 +485,6 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr both ends of the bore with a light twist of the deburring set's countersink by hand, no burr standing on a face; the ream at assembly finishes the bore."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined; protect with ISO VG 32 machine-oil film): wipe the bush clean and oil it with ISO VG 32 machine oil; wipe the press diameter and the bore dry before MHA-PD-00 step 11 presses and reams it."
-feed = "hand"

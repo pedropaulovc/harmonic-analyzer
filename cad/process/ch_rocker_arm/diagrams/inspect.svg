@@ -1,8 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" font-family="sans-serif" font-size="12">
-  <!-- Setup 5. Plan (left): 1 in = 55 px; hub section (right): 1 in = 200 px. -->
+  <!-- Setup 5. Plan (left): 1 in = 55 px, the bore's axis (X0 Y0, the pivot) at (140, 130), +Y up the
+       page; the strap broken 2 in left of the bore. Hub section (right): 1 in = 200 px.
+       The strap from the CAD outline (features.toml, the arm-local frame, mm): top arc R799.746 and
+       bottom arc R815.746 about one centre 808.0 above the bore (top_edge centre_from_pivot_ref),
+       so the top edge passes 8.254 above the bore (112.13) and the bottom 7.746 below it (146.77);
+       the right tip: the top arc's end (144.944, 21.498 over the bore: 453.86, 83.45), the tip land's
+       foot (145.978, 15.887: 456.09, 95.60), the taper's foot on the bottom arc (132.638, 3.110:
+       427.21, 123.27); the break at X -2 in (30: top 108.63, bottom 143.34). The #47 at
+       cad.rod_hole_from_bore_x/y (5.2389, .3329 in): (428.14, 111.69). Hub Ø.40 (r 11), bore Ø.257
+       (r 7.1), #47 Ø.0785 (r 2.2, drawn slightly over). -->
   <rect class="paper" x="0" y="0" width="760" height="330"/>
   <text class="title" x="20" y="18">Setup 5: deburr; the hub length and the bore every arm; heights and the #47 first arm</text>
-  <path class="part-kept" d="M30 83.0 A1731.5 1731.5 0 0 0 450 104.6 L450 140 A1766.2 1766.2 0 0 1 30 118.2 Z"/>
+  <path class="part-kept" d="M30 108.63 A1731.73 1731.73 0 0 0 453.86 83.45 L456.09 95.6 L427.21 123.27 A1766.38 1766.38 0 0 1 30 143.34 L26 134.66 L30 125.99 L26 117.31 Z"/>
   <circle class="part-kept" cx="140" cy="130" r="11"/>
   <circle class="holes" cx="140" cy="130" r="7.1"/>
   <circle class="holes" cx="428.1" cy="111.7" r="2.2"/>

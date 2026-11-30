@@ -271,7 +271,6 @@ gauge_checks = "other"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Knurl blank over its ±.001 in Op 20: take another light pass and mike again. Under: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10; with under {{process.chuck_grip_in:.2dot}} + {{cad.stickout_in:.2dot}} in of blank left, saw a new one."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -298,7 +297,6 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Over {{cad.outer_dia_max_in:.3dot}} in Op 50: take another pass with more infeed, then mike the crests and write D0 again. Under {{cad.outer_dia_min_in:.3dot}}, or double-tracked: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10; with under {{process.chuck_grip_in:.2dot}} + {{cad.stickout_in:.2dot}} in of blank left, saw a new one."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
@@ -340,7 +338,6 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.step_waist_dia_band_mm}}"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Flange or waist over its band, or a face long of its station (Op 70, Op 90): cut again and recheck. Under its band, or a face short of its station: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10; with under {{process.chuck_grip_in:.2dot}} + {{cad.stickout_in:.2dot}} in of blank left, saw a new one."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -383,7 +380,7 @@ tool = "tap"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle off, in its lowest back-gear range so the chuck is stiff to turn. Pencil-mark the plug tap {{process.tap_mark_in:.2dot}} from its point and fit it in the T-handle tap wrench (centre hole in its top); the MT3 dead centre in the tailstock, its point in the wrench's centre hole to keep the tap on axis."
-feed = "hand"
+feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -392,7 +389,7 @@ tool = "tap"
 drilling = "none"
 sizing = "other"
 instruction = "Holding the chuck by hand against the wrench, start {{cad.tap_thread}} and turn on, backing off every half turn, dry, advancing the quill to follow; stop when the mark reaches the seat face (never past it: the tap's threads end there) and back the tap out."
-feed = "hand"
+feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -431,7 +428,6 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Over {{cad.length_max_in:.2dot}} in Op 170: chuck it again and repeat Op 170 from that reading. Under {{cad.length_min_in:.2dot}}: scrapped, not reworked; make another from Setup 1."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -456,12 +452,10 @@ gauge_checks = "other"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Nut over .001 TIR (Op 190): tap it over and indicate again. Compound outside {{process.compound_check_rise_min_in:.3dot}}–{{process.compound_check_rise_max_in:.3dot}} (Op 200): re-swing and indicate again. Both before the touch-offs in Op 220."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Spindle stopped, through a .001 paper: AR on the faced rim, DRO Z +.001. On the knurl by each jaw in turn, the chuck rocked till the paper drags hardest (a crest): set X (diameter) to D0 + .002 at the first, read it at the other two; then, the tool still at the third, preset X to its reading plus (D0 + .002 − the three readings' mean)."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -483,7 +477,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Dish cone, carriage still locked: each pass, from a start on the floor, feed the compound out about {{process.cone_compound_travel_in:.2dot}} until the nose leaves the face; wind it back to zero; step the cross slide out .010 or less. The last pass starts at X Ø{{process.recess_corner_x_dro_in:.3dot}}, the floor's corner."
 settings = "lathe-ar-c360"
-feed = "hand"
+feed = "compound handwheel"
 cut_diameter_mm = "{{cad.recess_dia_mm}}"
 inspection = "One clean cone from the floor's corner to the face. The three crests touched as in Op 220, their mean: D0 − {{process.crest_drift_scrap_in:.3dot}} to D0 + {{process.crest_drift_recut_in:.3dot}}. Floor, calipers' inside jaws flat on it: {{process.floor_flat_read_min_in:.3dot}}–{{process.floor_flat_read_max_in:.3dot}} (over: read again, the jaws held down). The rim then lies in Ø{{cad.recess_dia_min_in:.2dot}}–{{cad.recess_dia_max_in:.2dot}}, not gauged."
 gauge_checks = "other"
@@ -491,7 +485,6 @@ gauge_checks = "other"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "A step at the corner, or the cone short of the face: repeat the last cone pass. Floor off its DRO figure (Op 230): recut it first. Crest mean (Op 240) under its band, or the floor still over {{process.floor_flat_read_max_in:.3dot}} held down: scrapped. Crest over its band: touch off X again (Op 220), face the floor out to X Ø{{process.recess_corner_x_dro_in:.3dot}}, repeat the cones. Floor under {{process.floor_flat_read_min_in:.3dot}}: face it out by {{process.floor_flat_nominal_in:.3dot}} less the reading, repeat the cones."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -512,7 +505,7 @@ tool = "tap"
 drilling = "none"
 sizing = "other"
 instruction = "Chase the thread from the rim end, spindle off in back gear: the plug tap marked {{process.tap_chase_mark_in:.2dot}} from its point, in the wrench on the MT3 dead centre as Op 140. Start it by hand into the rim-end thread so it picks up the thread's lead, then turn on, backing off every half turn, until the mark reaches the rim face; back it out."
-feed = "hand"
+feed = "by hand, T-handle tap wrench"
 
 [[setups]]
 machine_kind = "other"
@@ -530,18 +523,14 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr: break the knurl's ends, the flange's and the waist's edges and the dish's rim, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, with a light stroke of the deburring scraper; leave the seat face flat."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Run a #8-32 screw through the nut by hand from either end; look over the knurl for marks from the Setup 2 jaws."
 inspection = "Thread {{cad.tap_thread}} through: the screw runs freely end to end; knurl crests unmarked."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 instruction = "A nut whose screw binds in Op 290: chase it again from the rim end as Op 270, and from the seat end with the plug tap to its Op 140 mark, and recheck. A marked knurl, or a check above that more cutting cannot bring into its band: scrapped, not reworked; make another from Setup 1."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined, oiled): wipe the nut clean and give it, thread included, a light coat of light machine oil."
-feed = "hand"

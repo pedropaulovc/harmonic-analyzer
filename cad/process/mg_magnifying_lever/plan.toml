@@ -225,7 +225,7 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Scribe {{process.blank_length_in:.2dot}} in from the bar end and saw on the waste side of the line; let the blank drop clear onto the saw base and pick it up only after the blade has stopped. Then saw a {{process.trial_offcut_in:.2dot}} in trial offcut the same way. File the burrs off every sawn end."
-feed = "hand"
+feed = "saw arm lowered by hand"
 
 [[setups]]
 machine_kind = "lathe"
@@ -354,7 +354,6 @@ instruction = "The point sits (Op 170): take a .001–.002 compound pass as Op 1
 [[setups.operations]]
 cut_kind = "other"
 instruction = "The cutoff blade on centre height, square: touch its chuck-side face on the pilot's shoulder, just gripping a cigarette paper, and set DRO Z+.301 (the paper)."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -384,7 +383,7 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Saw through the Ø{{process.neck_dia_in:.2dot}} neck mid-way along the Op 200 groove, so the kerf clears end B's face on one side and the stub on the other; let the stub drop and pick up the lever only after the blade has stopped."
-feed = "hand"
+feed = "saw arm lowered by hand"
 
 [[setups]]
 machine_kind = "other"
@@ -404,7 +403,6 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "File the neck's pip flush with end B's face, not past it, keeping the file flat on the face; then break end B's edge 45° × {{cad.chamfer_max_in:.3dot}} max (the title block's edge break), so the thread starts clean."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Calipers from end B to where the thread ends, run-out included; then the run-out alone, from the last full-depth turn to the thread's end."
@@ -592,7 +590,6 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Take the burr off the thread's start and end B's chamfer; leave the tip and the rod untouched."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "After deburring, screw end B by hand into the magnifying bracket MHA-MG-01's 1/4-20 hole once more, the whole thread length: it runs in without forcing and without shake."

@@ -139,7 +139,7 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Scribe {{process.blank_length_in:.2dot}} in from the bar end and saw on the waste side of the scribe; then saw a {{process.trial_offcut_in:.2dot}} in trial offcut the same way. Deburr the sawn ends with the file."
-feed = "hand"
+feed = "saw arm lowered by hand"
 
 [[setups]]
 machine_kind = "lathe"
@@ -418,7 +418,6 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Break both crown rims R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the O.D. and the crowns' faces untouched."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Mike the O.D. at both ends and the middle: the jaws must not have marked it."
