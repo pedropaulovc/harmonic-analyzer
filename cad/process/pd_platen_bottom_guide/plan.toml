@@ -551,7 +551,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "File done, still clamped: take the #43 drill out of the spindle (keep it for the next op) and fit the 3D probe; then the length, before tapping. Over: run pd-platen-bottom-guide-05-ends-drill again from its start (set 2650) and Reset at its `M6 T2` stop: the end passes, at the same X, take off what the cutter's spring left; read it again."
-instruction_detailed = "Take the #43 drill out of its collet and keep it for hole 1's station; fit the 3D probe in the spindle. Spindle off, touch the right end toward −X: the work X DRO reads the length + .0549. Probe out. Over: run pd-platen-bottom-guide-05-ends-drill again from its start (set 2650) and Reset at its `M6 T2` stop; read it again."
+instruction_detailed = "Take the #43 drill out of its collet and keep it for hole 1's station; fit the 3D probe in the spindle. Touch the right end toward −X: the work X DRO reads the length + .0549. Probe out. Over: run pd-platen-bottom-guide-05-ends-drill again from its start (set 2650) and Reset at its `M6 T2` stop; read it again."
 inspection = "Length {{cad.right_end_length_min_in:.3dot}}–{{cad.right_end_length_max_in:.3dot}}: the DRO {{process.length_dro_min_mm:in.3dot}}–{{process.length_dro_max_mm:in.3dot}}. Under, or still over after the re-run: scrap it and saw another blank (Setup 1) (both ends and the holes are the program's from one X0)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_end_length_band_mm}}" }]
 
@@ -563,9 +563,8 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.lock_tap_1_station_band_m
 
 [[setups.operations]]
 instruction = "The #4-40 spiral-point tap, its thread at least 9/16 long (a standard hand tap), goes in the T-handle tap wrench with the centre hole in its top: the tap guide's point seats in that hole."
-
-[[setups.operations]]
-instruction = "Stop check before the first tap file: measure the tap in the T-handle wrench from its point to the wrench's centre hole. It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the stacks, the rail, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: slide the tap farther into the wrench's chuck and measure again."
+inspection = "The tap in the wrench, its point to the wrench's centre hole, at most {{process.tap_wrench_reach_max_mm:in.2f}} in (so the guide and the tap fit under the spindle). Over: slide the tap farther into the wrench's chuck and measure again."
+gauge_checks = "other"
 
 [[setups.operations]]
 speed_kind = "other"
