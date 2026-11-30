@@ -142,11 +142,13 @@ tap_drill_max_mm = 1.2926
 pivot_aim_dia_mm = 3.1674
 pivot_dia_min_mm = 3.1496
 rough_radial_doc_mm = 0.25
-# Finish passes .0006 in deep at .001 in/rev: the Ø.125 pivot out of the
-# jaws springs .0001 under them (prechips turning_deflection's .005 mm).
+# Rough and finish passes on the lathe's finest longitudinal power feed,
+# .0025 in/rev (owner ruling 2026-11-30: rescreened at .0025; both pass).
+# Finish passes .0006 in deep: the Ø.125 pivot out of the jaws springs under
+# prechips turning_deflection's .005 mm.
 finish_radial_doc_mm = 0.015
-finish_feed_mm_rev = 0.0254
-turn_feed_mm_rev = 0.0508
+finish_feed_mm_rev = 0.0635
+turn_feed_mm_rev = 0.0635
 # The 1/16 P1 cutoff blade (tools-cutting.toml cutoff-blade-p1 width_in):
 # the groove's .150 width in three plunges, the blade's chuck-side face at
 # .165, .209 and .2525 from the shoulder (the last puts its tailstock-side
@@ -392,7 +394,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Rough the pivot from the end to Z−({{process.pivot_len_in:.3dot}} − .008) to Ø{{process.rough_dia_mm:in.3dot}}, the first passes interrupted on the square's corners: light, steady feed."
 settings = "pn-lathe-ar-c360-turn"
-feed = "carriage handwheel, about .002 in/rev"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{process.square_corners_mm}}"
 
 [[setups.operations]]
@@ -405,8 +407,8 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Finish the pivot over the same length to Ø{{cad.pivot_dia_min_in:.4dot}}–{{cad.pivot_dia_max_in:.4dot}}, aiming at Ø{{process.pivot_aim_dia_mm:in.4dot}}, miking between light passes."
-settings = "pn-lathe-ar-c360-finish"
-feed = "carriage handwheel, about .001 in/rev"
+settings = "pn-lathe-ar-c360-turn"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{process.pivot_aim_dia_mm}}"
 inspection = "Pivot Ø{{cad.pivot_dia_min_in:.4dot}}–{{cad.pivot_dia_max_in:.4dot}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.pivot_dia_band_mm}}" }]

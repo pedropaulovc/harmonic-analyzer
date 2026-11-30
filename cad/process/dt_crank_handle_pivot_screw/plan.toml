@@ -111,19 +111,24 @@ end_play_aim_in = 0.025
 # The seat's DRO station: the middle of the drawing's .37-.39 from the tip.
 seat_z_in = 0.380
 # Turning on the dead centre: the passes start at the tip face (the centre's
-# point is inside the countersink there, under the thread blank's Ø), light
-# passes at the centre setting's .002 in/rev (shop/dt.toml
-# dt-lathe-ar-1018-centre).
+# point is inside the countersink there, under the thread blank's Ø). The
+# rough passes run on the lathe's finest longitudinal power feed, .0025
+# in/rev (shop/dt.toml dt-lathe-ar-1018-centre; owner ruling 2026-11-30:
+# rescreen at .0025, hand feed only where the screen fails).
 turn_start_z_mm = 0.0
 # Rough passes .004 in deep on the radius: the slender 1018 between the
 # centres bends under more (prechips turning_deflection).
 rough_radial_doc_mm = 0.1
-# Finish passes .0005 in deep at .001 in/rev: the shoulder's Ø.155 between
-# the centres, at the longest stickout (the stack's top), springs under
-# .0002 (prechips turning_deflection's finish limit, .005 mm).
+# Finish passes .0005 in deep at .001 in/rev, fed with the carriage
+# handwheel: the shoulder's Ø.155 between the centres, at the longest
+# stickout (the stack's top), springs under .0002 (prechips
+# turning_deflection's finish limit, .005 mm). At the .0025 power feed
+# (rescreened 2026-11-30) the shoulder finish bends 0.0101 mm and the
+# thread blank finish 0.0083 mm, both over the .005 mm limit, so the finish
+# passes stay hand-fed.
 finish_radial_doc_mm = 0.012
 finish_feed_mm_rev = 0.0254
-turn_feed_mm_rev = 0.0508
+turn_feed_mm_rev = 0.0635
 # The head's diameter turned over the whole stickout, to the part-off and
 # .8 mm past the blade: Z of its end (the drawn screw).
 head_turn_end_z_mm = -69.0
@@ -329,7 +334,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped: run the carriage by hand to Z−(P + .10); the tool and its holder clear the jaw fronts by .15 or more (or stop: the stickout is short). Turn the whole stickout from the tip to Z−(P + .10) to Ø{{cad.head_dia_min_in:.3dot}}–{{cad.head_dia_max_in:.3dot}}, aiming at Ø{{process.head_aim_dia_mm:in.3dot}}; cutting oil."
 settings = "dt-lathe-ar-1018-centre"
-feed = "carriage handwheel, about .002 in/rev"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{process.stock_dia_mm}}"
 inspection = "Head Ø{{cad.head_dia_min_in:.3dot}}–{{cad.head_dia_max_in:.3dot}}, miked."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.head_dia_band_mm}}" }]
@@ -349,7 +354,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Rough the shoulder from the tip to Z−(U − .010) to Ø{{process.shoulder_rough_dia_mm:in.3dot}}, the tool clear of the centre at the start of each pass."
 settings = "dt-lathe-ar-1018-centre"
-feed = "carriage handwheel, about .002 in/rev"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{process.head_aim_dia_mm}}"
 
 [[setups.operations]]
@@ -394,7 +399,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped: back the quill until the centre clears the tip; the AR tool's point on the faced tip, the .002 feeler leaf between; set the DRO Z to +.002, and bring the centre back snug. Rough the thread blank from the tip to the seat at Z−{{process.seat_z_in:.3dot}} to Ø{{process.thread_rough_dia_mm:in.3dot}}, the seat face square."
 settings = "dt-lathe-ar-1018-centre"
-feed = "carriage handwheel, about .002 in/rev"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{process.shoulder_aim_dia_mm}}"
 
 [[setups.operations]]

@@ -188,11 +188,18 @@ polish_dia_max_mm = 3.18516
 polish_stop_in = 0.125
 # Passes in turning_deflection's screens (0.10 mm rough, 0.005 mm finish) on
 # the journal between chuck and centre: .0038 in a side at .002 in/rev, and
-# .0003 in a side at .001 in/rev. (.004 bent the one-diameter shank roughed
-# to Ø.1285, its Q5 band's floor plus allowance, 0.1007 mm: over the screen.)
+# .0003 in a side at .001 in/rev, both fed with the carriage handwheel. (.004
+# bent the one-diameter shank roughed to Ø.1285, its Q5 band's floor plus
+# allowance, 0.1007 mm: over the screen.) Rescreened at the lathe's finest
+# longitudinal power feed, .0025 in/rev (owner ruling 2026-11-30): the
+# journal rough bends 0.1172 mm (limit 0.10) and the journal finish 0.0087
+# mm (limit 0.005), so both stay hand-fed; the head, Ø.25 beside the chuck,
+# passes and runs on the power feed (head_feed_mm_rev, shop/pd.toml
+# lathe-ar-light-1018).
 rough_radial_doc_mm = 0.09652
 finish_radial_doc_mm = 0.0076
 turn_feed_mm_rev = 0.0508
+head_feed_mm_rev = 0.0635
 finish_feed_mm_rev = 0.0254
 # The turning passes start in the stub, short of the centre's point.
 turn_start_z_mm = 2.54
@@ -344,7 +351,7 @@ cut_diameter_mm = "{{cad.outer_dia_mm}}"
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
 turning_cuts = [
-  { name = "Head", phase = "rough", start_z_mm = "{{process.seat_rough_z_mm}}", end_z_mm = "{{process.head_turn_end_z_mm}}", kept_start_z_mm = "{{cad.step_head_far_out_near_z_mm}}", kept_end_z_mm = "{{cad.step_head_far_out_far_z_mm}}", start_diameter_mm = "{{cad.stock_dia_mm}}", end_diameter_mm = "{{cad.step_head_turn_min_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{cad.step_head_turn_min_mm}}" },
+  { name = "Head", phase = "rough", start_z_mm = "{{process.seat_rough_z_mm}}", end_z_mm = "{{process.head_turn_end_z_mm}}", kept_start_z_mm = "{{cad.step_head_far_out_near_z_mm}}", kept_end_z_mm = "{{cad.step_head_far_out_far_z_mm}}", start_diameter_mm = "{{cad.stock_dia_mm}}", end_diameter_mm = "{{cad.step_head_turn_min_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.head_feed_mm_rev}}", minimum_diameter_mm = "{{cad.step_head_turn_min_mm}}" },
 ]
 speed_kind = "spindle"
 tool = "ar"
@@ -352,7 +359,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Turn the head from the seat back to Z{{process.head_turn_end_z_mm:in.3dot}}, past the part-off kerf, in the same passes to Ø{{cad.step_head_dia_min_in:.3dot}}–{{cad.step_head_dia_max_in:.3dot}} (aim at .200)."
 settings = "lathe-ar-light-1018"
-feed = "carriage handwheel, about .002 in/rev"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_head_dia_mm}}"
 inspection = "Head Ø{{cad.step_head_dia_min_in:.3dot}}–{{cad.step_head_dia_max_in:.3dot}}, calipers, spindle stopped."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.step_head_dia_band_mm}}" }]

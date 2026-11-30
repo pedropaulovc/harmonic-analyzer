@@ -123,20 +123,16 @@ material = "lathe-c360"
 sfm = 160
 feed = "tailstock quill by hand, pecking, dry"
 # The Ø.125 pivot turned off the 5 mm square, 4-jaw only: shop/lathe.toml
-# lathe-ar-c360's 1170 sfm at the feeds prechips' turning_deflection passed
-# for the overhung pivot, .002 in/rev roughing and .001 in/rev finishing
-# (its .004 row feed springs the pivot past the finish limit).
+# lathe-ar-c360's 1170 sfm at .0025 in/rev, the lathe's finest longitudinal
+# power feed, for both the rough and the finish passes: prechips'
+# turning_deflection passes the overhung pivot there (its .004 row feed
+# springs the pivot past the finish limit). The adjusting screw's spigot
+# (cad/process/pn_pen_adjust_screw/plan.toml) step-turns on it too.
 [settings.pn-lathe-ar-c360-turn]
 tool = "lathe-ar-tcgt-hal"
 material = "lathe-c360"
 sfm = 1170
-feed_mm_rev = 0.0508
-feed_unit = "in/rev"
-[settings.pn-lathe-ar-c360-finish]
-tool = "lathe-ar-tcgt-hal"
-material = "lathe-c360"
-sfm = 1170
-feed_mm_rev = 0.0254
+feed_mm_rev = 0.0635
 feed_unit = "in/rev"
 
 # --- Stock the process plans name (stock_refs) ---------------------------------

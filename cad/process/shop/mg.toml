@@ -75,12 +75,13 @@ diameter_mm = 6.6294
 # is reversed).
 # Turning the thread's major between the 3-jaw and the dead centre (the
 # 6.6 in rod on a plain centre): authored, at the low range's 300 rpm so the
-# oiled dead centre does not gall and the slender rod does not whip.
+# oiled dead centre does not gall and the slender rod does not whip, at
+# .0025 in/rev, the lathe's finest longitudinal power feed.
 [settings.mg-lathe-ar-c360-centre]
 tool = "lathe-ar-tcgt-hal"
 material = "lathe-c360"
 rpm = 300
-feed_mm_rev = 0.0508
+feed_mm_rev = 0.0635
 feed_unit = "in/rev"
 [settings.lathe-thread-c360]
 tool = "threading-bits-lms-6685"

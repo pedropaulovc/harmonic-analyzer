@@ -103,12 +103,15 @@ turn_start_z_mm = 0.5
 step_mm = 2.032
 rough_dia_mm = 1.6002
 rough_radial_doc_mm = 0.6096
-rough_feed_per_rev_mm = 0.0508
+# Both the rough and the finish steps run on the lathe's finest longitudinal
+# power feed, .0025 in/rev (shop/pn.toml pn-lathe-ar-c360-turn; owner ruling
+# 2026-11-30: rescreened at .0025, both pass).
+rough_feed_per_rev_mm = 0.0635
 finish_radial_doc_mm = 0.0635
 # The finish aim: the rough Ø less one finish cut per side (.063 - 2 x .0025),
 # inside the #0-80 class 2A major band .0563-.0595 (the test checks both).
 spigot_aim_in = 0.058
-finish_feed_per_rev_mm = 0.0254
+finish_feed_per_rev_mm = 0.0635
 # Mill (shop workholding.vise-pm-6, fixtures.parallels-lms-6745, 1/8 in
 # thick): one 1 in parallel of the set standing on edge, centred between the
 # jaws, 1/16 in clear of each (two would fill the 1/4 gap and take the
@@ -380,8 +383,8 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Step-turn the spigot from Z0 toward the shoulder in steps {{process.step_mm:in.3dot}} long, never longer: in each step rough from Ø.25 to Ø{{process.rough_dia_mm:in.3dot}} in {{process.rough_radial_doc_mm:in.3dot}} cuts per side, then finish into Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}}, aiming Ø{{process.spigot_aim_in:.4dot}}, in one {{process.finish_radial_doc_mm:in.4dot}} cut per side, before moving on. Never pass back over a finished step."
-settings = "lathe-ar-c360"
-feed = "Rough {{process.rough_feed_per_rev_mm:in.3dot}}, finish {{process.finish_feed_per_rev_mm:in.3dot}} in/rev, carriage handwheel"
+settings = "pn-lathe-ar-c360-turn"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 
 [[setups.operations]]
