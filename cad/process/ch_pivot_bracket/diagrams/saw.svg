@@ -2,6 +2,8 @@
   <!-- Setup 1: two blanks sawn off the 3/4 in square bar. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="20">Setup 1: saw {{process.quantity:d}} blanks off the 3/4 in square bar</text>
+  <!-- The saw's vise jaw (schematic, size not on record) behind the bar beside the first cut, the bar's long end side: drawn first so the bar lies over it. -->
+  <rect class="clamp" x="232" y="128" width="110" height="120.2"/>
   <rect class="part-rest" x="40" y="150" width="680" height="76.2"/>
   <rect class="part-kept" x="60" y="150" width="150" height="76.2"/>
   <text class="label" x="135" y="193.1" text-anchor="middle">blank 1</text>
@@ -14,5 +16,9 @@
   <line class="dims" x1="210" y1="246.2" x2="210" y2="266.2"/>
   <text class="label" x="60" y="286.2">each {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long, a kerf ({{process.kerf_in:.3dot}}) between</text>
   <text class="label" x="40" y="120">the bar's end, squared or sawn; I marked on one cold-finished long face of each blank</text>
+  <line class="leader" x1="420" y1="318" x2="300" y2="246"/>
+  <circle class="leader-dot" cx="300" cy="246" r="2"/>
+  <text class="label" x="424" y="316">the saw's vise (schematic): the bar</text>
+  <text class="label" x="424" y="332">flat in it, gripped beside the cut</text>
   <text class="label" x="40" y="360">Burr off both ends and the four long edges; blank number on I.</text>
 </svg>

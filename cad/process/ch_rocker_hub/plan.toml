@@ -147,7 +147,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Scribe {{process.bar_length_in:g}} in from the bar end and saw on the waste side of the line; let the piece drop clear and pick it up only after the blade has stopped. File the burrs off the sawn ends. The piece makes {{cad.parts_per_bar:d}} hubs; never chuck the whole bar in the lathe (it would run out past the spindle's rear end)."
+instruction = "Scribe {{process.bar_length_in:g}} in from the bar end and saw on the waste side of the line. File the burrs off the sawn ends. The piece makes {{cad.parts_per_bar:d}} hubs; never chuck the whole bar in the lathe (it would run out past the spindle's rear end)."
 feed = "saw arm lowered by hand"
 
 [[setups]]
@@ -158,7 +158,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.2dot}} piece from Setup 1, the rest of it back in the spindle bore; pull {{cad.stickout_in:.2dot}} in out of the jaw fronts each time."
 datum = "Z0 (carriage DRO) the bar end faced in Op 20, set again on the parted end in Op 90."
-diagram = { file = "diagrams/bar.svg", alt = "The 1/2 in bar in the 3-jaw with two hubs out: the end faced, the land turned over both, the D hole drilled through both past the second parting line, each hub parted off {{cad.part_off_in:.2dot}} from its faced end." }
+diagram = { file = "diagrams/bar.svg", alt = "The 1/2 in bar in the 3-jaw with two hubs out: the turning tool facing the end to Z0, the land to be turned over both hubs hatched." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
 
@@ -196,16 +196,16 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Finish the land over the same length in light passes to the aim Ø{{process.land_min_in:.4dot}}–{{process.land_max_in:.4dot}}, the turning target that holds the drawing's clearance in every hole the .4000 reamer cuts. Spindle stopped and lathe in neutral for every reading: mike each hub's land; once in the aim, slide a finished MHA-CH-13 strap (any one) onto the bar end and over it by hand."
+instruction = "Finish the land over the same length in light passes to the aim Ø{{process.land_min_in:.4dot}}–{{process.land_max_in:.4dot}}, the turning target that holds the drawing's clearance in every hole the .4000 reamer cuts, so one land size serves every strap. Mike each hub's land; once in the aim, slide a finished MHA-CH-13 strap onto the bar end and over it by hand."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "The made-to-fit check: the strap slides over each hub's land by hand, no force, no shake (the drawing's {{cad.outer_clearance_min_in:.4dot}}–{{cad.outer_clearance_max_in:.4dot}} clearance in the reamed hole). The pair that is bonded is accepted at the rocker arm traveler's dry fit (MHA-CH-06, Setup 1), hub n in strap n."
+inspection = "The strap slides over each land by hand, no force, no shake (the drawing's {{cad.outer_clearance_min_in:.4dot}}–{{cad.outer_clearance_max_in:.4dot}} clearance). The rocker arm traveler (MHA-CH-06, Setup 1) pairs each hub with a strap and accepts the pair at its dry fit."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The strap will not slide over a land: take another light pass and try again. It slides but shakes: part both hubs off and scrap them; pull the piece and start the pair again from Op 20 (if the piece runs short, saw another, Setup 1)."
+instruction = "If the strap will not slide over a land: another light pass, then Op 40's check again. If it slides but shakes: part both hubs off and scrap them; pull the piece and start the pair again from Op 20 (if the piece runs short, saw another, Setup 1)."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -224,6 +224,7 @@ tool = "drill-d"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
 instruction = "Feed the D drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill until the scale reads {{cad.run_in:.2dot}}, backing fully out to clear chips every {{cad.bore_dia_mm:in.2dot}} in: the drill's full diameter then runs through both hubs and past the second parting line."
+diagram = { file = "diagrams/bar-drill.svg", alt = "The D drill from the tailstock, to scale, at the end of its cut: its full diameter through both hubs and past the second parting line." }
 settings = "lathe-drill-d-1018"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
 hole_depth_mm = "{{cad.run_mm}}"
@@ -235,7 +236,8 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off the first hub with that face at Z-{{cad.part_off_in:.2dot}}: {{process.regrip_allowance_in:.2dot}} over the {{cad.length_min_in:.2dot}} MIN supply length. Hands clear: let it fall; pick it up from the bed or the chip tray only after the spindle has stopped."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off the first hub with that face at Z-{{cad.part_off_in:.2dot}}: {{process.regrip_allowance_in:.2dot}} over the {{cad.length_min_in:.2dot}} MIN supply length."
+diagram = { file = "diagrams/bar-part.svg", alt = "The parting blade at the first hub's parting line, Z-{{cad.part_off_in:.2dot}} from the faced end, the D hole already through both hubs." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
@@ -245,7 +247,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the parted end {{process.face_allowance_in:.2dot}} in with the AR tool; set DRO Z0 on it again. Bring the blade's chuck-side face onto the new faced end and set DRO Z there to the blade's width, as in Op 80: the DRO again reads the blade's tailstock-side face."
+instruction = "Face the parted end {{process.face_allowance_in:.2dot}} in with the AR tool; set DRO Z0 on it again."
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
@@ -256,7 +258,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Part off the second hub with the blade's tailstock-side face at Z-{{cad.part_off_in:.2dot}}. Hands clear: let it fall; pick it up from the bed or the chip tray only after the spindle has stopped. Pull the piece for the next two and repeat from Op 20 until there are {{process.quantity:d}} hubs."
+instruction = "Bring the blade's chuck-side face onto the new faced end and set DRO Z there to the blade's width, as in Op 80. Part off the second hub with the blade's tailstock-side face at Z-{{cad.part_off_in:.2dot}}. Pull the piece for the next two and repeat from Op 20 until there are {{process.quantity:d}} hubs."
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
@@ -275,12 +277,9 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr each hub: file the parting burr off the parted face, break both outside edges and both ends of the hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; no burr may stand on the land."
-
-[[setups.operations]]
-instruction = "Each hub: length across the faces at least {{cad.length_min_in:.2dot}}, calipers; run a fingertip along the land: no burr stands on it."
-inspection = "Length {{cad.length_min_in:.2dot}} min; no burr on the land."
+instruction = "Deburr each hub: file the parting burr off the parted face and break the land's two outside edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, so it slides into a strap. The hole's ends are left: the bore is finished after joining. Then each hub's length across the faces, calipers."
+inspection = "Length {{cad.length_min_in:.2dot}} min; a fingertip along the land finds no burr."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{cad.length_min_mm}}", "{{cad.part_off_mm}}"] }]
 
 [[setups.operations]]
-instruction = "A hub under the length in Op 120 is scrapped, not reworked: a later pull makes another (if the piece runs short, saw another, Setup 1)."
+instruction = "If a hub is under {{cad.length_min_in:.2dot}}: scrap it; make one more in Setup 2 from Op 20 (if the piece runs short, saw another, Setup 1), then Op 110 again."
