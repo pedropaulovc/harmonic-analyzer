@@ -156,9 +156,10 @@
   <line class="leader" x1="560" y1="300" x2="374.75" y2="327.85"/>
   <circle class="leader-dot" cx="374.75" cy="327.85" r="2"/>
   <text class="label" x="564" y="296">hacksaw blade, level in the slot</text>
-  <text class="label" x="564" y="312">against the plate's edge, teeth</text>
-  <text class="label" x="564" y="328">toward the back face; short</text>
-  <text class="label" x="564" y="344">strokes along the slot</text>
+  <text class="label" x="564" y="312">square to the faces, against the</text>
+  <text class="label" x="564" y="328">plate's edge, teeth toward the</text>
+  <text class="label" x="564" y="344">back face; strokes of 2 in at</text>
+  <text class="label" x="564" y="360">most</text>
   <line class="leader" x1="560" y1="120" x2="439.85" y2="194.94"/>
   <circle class="leader-dot" cx="439.85" cy="194.94" r="2"/>
   <text class="label" x="564" y="116">next tab: re-grip by the frame's</text>

@@ -381,7 +381,7 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "The blank upright in the bench vise, front face toward you, the frame's edge nearest the tab .25 in into the jaws: the slot just above them. Saw through it, the blade level in the slot against the plate's edge, teeth toward the back face, short strokes along the slot; never pry. Re-grip by the edge nearest each tab in turn; hold the plate as the last one parts."
+instruction = "The blank upright in the bench vise, front face toward you, the frame's edge nearest the tab .25 in into the jaws: the slot just above them. Saw through it, the blade level and square to the faces, in the slot against the plate's edge, teeth toward the back face; strokes of 2 in at most (the slot's straight length there); never pry. Re-grip by the edge nearest each tab in turn; hold the plate as the last one parts."
 
 [[setups.operations]]
 speed_kind = "other"
