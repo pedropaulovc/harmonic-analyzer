@@ -276,22 +276,24 @@ instruction = "`G54` X0 the blank's left end, Z0 its top: 3D probe."
 instruction_detailed = "Ball .10 below the blank top, touch its left end toward +X: `G10 L20 P1 X-.0549`. Ball over the plate's centre: `G10 L20 P1 Z0`. Probe out."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-gear-tl-index-plate-01-plate (`M6 T1`, #1 centre drill, set 2800): spot all 136 holes Ø{{process.spot_dia_mm:in.3dot}}: the three circles, the three screw holes and the bore's centre. Before Cycle Start, brush Tap Magic Aluminum over the blank's top."
+instruction = "Run dt-cone-gear-tl-index-plate-01-plate (`M6 T1`, #1 centre drill, set 2800): spot all 136 holes Ø{{process.spot_dia_mm:in.3dot}}: the three circles, the three screw holes and the bore's centre. Before Cycle Start, brush {{fluid.drill}} over the blank's top."
 settings = "dt-index-plate-spot-6061"
 milling_cuts = [
   { name = "spots", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = [17.6, 63.5, 109.4] },
 ]
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "drill-31"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T2` (#31 drill, set 2800): the 132 index holes through into the spoil plate, no peck, circle by circle from each one's hole toward the fixed jaw. At the stop, brush Tap Magic Aluminum over the spots again."
+instruction = "Same file, `M6 T2` (#31 drill, set 2800): the 132 index holes through into the spoil plate, no peck, circle by circle from each one's hole toward the fixed jaw. At the stop, brush {{fluid.drill}} over the spots again."
 settings = "dt-index-plate-drill-31-6061"
 hole_depth_mm = "{{process.thickness_max_mm}}"
 peck = "none"
@@ -300,6 +302,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "drill-15-64"
 drilling = "twist_drill"
@@ -314,11 +317,12 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "mill"
 speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T4` (1/4 end mill, {{process.em_projection_min_mm:in.2dot}}–{{process.em_projection_max_mm:in.2dot}} out of the collet, set 2800): each counterbore once round at its depth; then the bore, {{process.level_count:g}} levels each {{process.level_depth_mm:in.3dot}} deeper, and once round at size. At the stop, Tap Magic Aluminum on the four 15/64 holes."
+instruction = "Same file, `M6 T4` (1/4 end mill, {{process.em_projection_min_mm:in.2dot}}–{{process.em_projection_max_mm:in.2dot}} out of the collet, set 2800): each counterbore once round at its depth; then the bore, {{process.level_count:g}} levels each {{process.level_depth_mm:in.3dot}} deeper, and once round at size. At the stop, {{fluid.mill}} on the four 15/64 holes."
 diagram = { file = "diagrams/cbore.svg", alt = "Section across the jaws through the plate's centre: the 1/4 end mill, to scale, at the floor of the counterbore on the moving jaw's side, the bore's 15/64 centre hole beside it." }
 settings = "endmill-carbide-3fl-1-4-6061"
 # The drills' thrust goes into the spoil plate (the setup's solid seat); a
@@ -335,6 +339,7 @@ inspection = "Both {{process.bore_min_mm:in.4dot}}–{{process.bore_max_mm:in.4d
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = ["{{process.bore_min_mm}}", "{{process.bore_max_mm}}"] }]
 
 [[setups.operations]]
+fluid = "mill"
 speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
@@ -349,11 +354,12 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "mill"
 speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-gear-tl-index-plate-03-outline (`M6 T4`, set 2800): the OD anticlockwise, {{process.level_count:g}} levels each {{process.level_depth_mm:in.3dot}} deeper; the last lifts over four tabs, {{process.tab_width_mm:in.2dot}} wide. Plunges at {{process.plunge_feed_per_min_mm:in.1f}} in/min. At the stop, Tap Magic Aluminum round the OD's line."
+instruction = "Run dt-cone-gear-tl-index-plate-03-outline (`M6 T4`, set 2800): the OD anticlockwise, {{process.level_count:g}} levels each {{process.level_depth_mm:in.3dot}} deeper; the last lifts over four tabs, {{process.tab_width_mm:in.2dot}} wide. Plunges at {{process.plunge_feed_per_min_mm:in.1f}} in/min. At the stop, {{fluid.mill}} round the OD's line."
 diagram = { file = "diagrams/outline.svg", alt = "Plan: the OD's cutter path round the plate with the four tabs at the plate's left, right, back and front; the 1/4 end mill, to scale, lifting over the tab toward the fixed jaw on the last level. Section through it: the tab left standing on the spoil plate, the end mill's end at the tab's top." }
 settings = "endmill-carbide-3fl-1-4-6061"
 # The drills' thrust goes into the spoil plate (the setup's solid seat); a
