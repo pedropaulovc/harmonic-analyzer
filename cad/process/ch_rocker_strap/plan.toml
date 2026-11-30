@@ -882,10 +882,19 @@ drilling = "none"
 sizing = "other"
 steps = [
   { kind = "action", text = "Edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, except the hub hole and the top arc's two edges; file off any step left at the skin, {{process.outline_skin_mm:in.3dot}} above face 1." },
-  { kind = "action", text = "The top arc's two edges (the drawing's BOTH EDGES .02 X 45° under the top arc's radius): file each {{process.top_arc_chamfer_min_in:.3dot}}–{{process.top_arc_chamfer_max_in:.3dot}} × 45° along the whole arc, tip land to tip land, the file held at 45° to the faces. MHA-CH-01's foot notch seats on this edge, its roots R{{process.foot_notch_root_r_max_in:.3dot}} MAX." },
-  { kind = "check", text = "Top-arc chamfers: an even land along the whole arc on both faces, each leg {{process.top_arc_chamfer_min_in:.3dot}}–{{process.top_arc_chamfer_max_in:.3dot}} read with the calipers' outside jaw tips across it; no sharp edge left." },
   { kind = "check", text = "Hub hole: both edges sharp, no burr." },
   { kind = "stop", text = "Burr: stone it off flat again and check again. An edge rounded over: scrap." },
+]
+feed = "hand"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "files"
+drilling = "none"
+sizing = "other"
+steps = [
+  { kind = "action", text = "The top arc's two edges (BOTH EDGES .02 X 45°): file each {{process.top_arc_chamfer_min_in:.3dot}}–{{process.top_arc_chamfer_max_in:.3dot}} × 45° along the whole arc, tip land to tip land, the file at 45° to the faces. MHA-CH-01's foot notch (roots R{{process.foot_notch_root_r_max_in:.3dot}} MAX) seats on this edge." },
+  { kind = "check", text = "Both faces: an even land along the whole arc, each leg {{process.top_arc_chamfer_min_in:.3dot}}–{{process.top_arc_chamfer_max_in:.3dot}} (the calipers' outside jaw tips); no sharp edge left." },
 ]
 feed = "hand"
 

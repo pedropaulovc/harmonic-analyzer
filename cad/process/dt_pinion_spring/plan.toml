@@ -384,6 +384,15 @@ sizing = "other"
 steps = [
   { kind = "action", text = "Glue, the piece: thick CA on the plate's tape inside the marked corner, a zigzag bead about 1/16 wide from 1/8 in inside the piece's place to 1/4 in short of its far end." },
   { kind = "action", text = "Mist the accelerator on the piece's underside tape, two or three sprays." },
+]
+feed = "hand"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "glue"
+drilling = "none"
+sizing = "other"
+steps = [
   { kind = "action", text = "Within about 10 seconds: lower the piece onto the marks, its left end and back edge on the lines. Press it down over its whole face with a flat block for 1 minute." },
 ]
 feed = "hand"
@@ -406,16 +415,16 @@ feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Check, the stack (spindle stopped): drag the same leaf under the tip on the cover's top over the hole's station; read Z. Height = reading − .0020." },
+  { kind = "action", text = "Stack, spindle stopped: the leaf under the tip on the cover's top at the hole; height = Z − .0020." },
   { kind = "check", text = "Height {{process.cover_top_min_mm:in.4dot}}–{{process.cover_top_max_mm:in.4dot}}." },
-  { kind = "action", text = "Push test: jog Z up clear. Push the cover hard along and across with a thumb; try to lift each corner of the piece with a thumbnail." },
+  { kind = "action", text = "Z up clear: push the cover hard along and across; try to lift each corner with a thumbnail." },
   { kind = "check", text = "No movement, no creak, no lifted corner." },
-  { kind = "stop", text = "Out of band or any movement: op 160, then ops 90–150 again." },
+  { kind = "stop", text = "Out of band or any movement: op 170, then ops 90–160 again." },
 ]
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Only after a Stop at op 150: jog Z up clear; the plate stays in the vise. Free the piece and the cover as Setup 3's first op does, peel all the tape and clean off the glue (acetone)."
+instruction = "Only after a Stop at op 160: jog Z up clear; the plate stays in the vise. Free the piece and the cover as Setup 3's first op does, peel all the tape and clean off the glue (acetone)."
 feed = "hand"
 
 [[setups.operations]]
@@ -443,7 +452,7 @@ milling_cuts = [
 steps = [
   { kind = "action", text = "Raise the spindle clear. Push the cover hard along and across with a thumb." },
   { kind = "check", text = "The cover and the piece have not moved: no creak, no lifted corner." },
-  { kind = "stop", text = "Either moved: the hole may have wandered oval; do not drill it again. Setup 3's pins (op 200) decide the piece." },
+  { kind = "stop", text = "Either moved: the hole may have wandered oval; do not drill it again. Setup 3's pins (op 210) decide the piece." },
   { kind = "action", text = "Take the plate out of the vise, the piece and the cover still bonded on it." },
 ]
 feed = "hand"

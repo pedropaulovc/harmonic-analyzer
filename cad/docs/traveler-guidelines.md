@@ -385,9 +385,11 @@ defect** (`over_specification`, rule T15) just as a broken check is:
 
 - Operations are numbered in execution order (`10, 20, …`). Each numbered op
   covers **one coherent action group** in **at most six printed lines** on the
-  rendered sheet (count printed lines in the Work cell on `view_sheet`,
-  excluding a separate **Check:** line). Split multi-stage preparation/bonding
-  essays into separate numbered ops.
+  rendered sheet: the lines of its Work cell, each step of a steps list
+  included, its separate **Check:** paragraph not. Split multi-stage
+  preparation/bonding essays into separate numbered ops. The render measures
+  this in the browser that prints the sheet (`cad/scripts/work_lines.py`) and
+  refuses an op over six; a count from the plan's text cannot see the wrap.
 - Program sub-sections that run continuously inside one NC file without operator
   intervention (such as roughing, finishing and cutting through an outline in
   one `Pnn` run) should make clear they are stages of that running file rather

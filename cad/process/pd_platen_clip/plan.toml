@@ -330,9 +330,9 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 steps = [
-  { kind = "action", text = "Lay each blank on the spoil plate and file the saw burr off every sawn end, the file flat on the plate's top. Mark the blanks A and B with a marker." },
-  { kind = "check", text = "Each blank lies flat on the plate: no end rocks or stands up when pressed." },
-  { kind = "stop", text = "An end still stands up: saw a new blank off the spare strip the same way and try again." },
+  { kind = "action", text = "Lay each blank on the spoil plate and file the saw burr off every sawn end, the file flat on the plate. Mark the blanks A and B." },
+  { kind = "check", text = "Each lies flat: no end rocks or stands up when pressed." },
+  { kind = "stop", text = "An end still stands: saw a new blank off the spare strip the same way and try again." },
 ]
 feed = "hand"
 

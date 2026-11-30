@@ -366,7 +366,7 @@ feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Depth short: clamp it again and set X0 Y0 (Ops 20–30). T5, spindle off, on the .200 block laid on the slot's floor: `G10 L20 P1 Z.2000` (Z0 now the floor); jog Z up .40, pull the block. Spindle on, set 1292; Op 50's lines with Z −(the shortfall) in place of Z-{{process.saddle_rough_mm:in.4dot}} (.002 short: Z-.0020). Spindle off; Ops 70–80 again." },
+  { kind = "stop", text = "Depth short: clamp it again and set X0 Y0 (Ops 20–30). T5, spindle off, on the .200 block on the slot's floor: `G10 L20 P1 Z.2000`; jog Z up .40, pull the block. Spindle on, set 1292; Op 50's lines with Z −(the shortfall) for Z-{{process.saddle_rough_mm:in.4dot}}. Spindle off; Ops 70–80 again." },
   { kind = "stop", text = "Depth over, or the shoulders more than .001 apart: scrap that saddle blank and make another from Op 20." },
   { kind = "action", text = "The next blank from Op 20. The six saddles are kept, depth up, for every lot." },
 ]
@@ -626,8 +626,13 @@ milling_cuts = [
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "First arm only, at the file's end, still clamped, spindle stopped: take out the #47 and put the .200 edge finder in, at 969. Run it down into the F bore, below the hub's top end; touch the bore's wall at +X and −X, then +Y and −Y, and read the `G54` DRO at each touch." },
-  { kind = "check", text = "The bore's offset from X0 Y0, √(dX² + dY²) with dX and dY the means of each pair, {{process.bore_offset_max_mm:in.4dot}} or less: the hub's Ø.40 within its Ø.004 position to the bore (A). The bore's Ø (each pair's span plus {{process.edge_finder_dia_mm:in.3dot}}) {{process.bore_dro_min_mm:in.4dot}}–{{process.bore_dro_max_mm:in.4dot}}." },
+  { kind = "action", text = "First arm only, at the file's end, still clamped, spindle stopped: the .200 edge finder in place of the #47, at 969, down into the F bore below the hub's top; touch the wall at +X, −X, +Y and −Y, reading the `G54` DRO at each." },
+  { kind = "check", text = "Bore offset from X0 Y0, √(dX² + dY²) (dX, dY each pair's mean): {{process.bore_offset_max_mm:in.4dot}} or less, the hub's Ø.40 within its Ø.004 position to the bore (A). Bore Ø (each pair's span + {{process.edge_finder_dia_mm:in.3dot}}): {{process.bore_dro_min_mm:in.4dot}}–{{process.bore_dro_max_mm:in.4dot}}." },
+]
+feed = "hand"
+
+[[setups.operations]]
+steps = [
   { kind = "stop", text = "Either out: stop before the next arm, find X0 Y0 on the hub again and read the bore again; still out, the arm is scrap: note the readings in the logbook." },
 ]
 feed = "hand"
@@ -668,7 +673,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "First arm only: the strap's thickness t beside the hub, micrometer. Then strap face 2 down across the two 1-2-3 blocks of Setup 3, each on its 2 × 3 face (1 in up) on the surface plate, the hub between them, end G up; dial height gauge zeroed on face 1 beside the hub, read end G's height h."
-inspection = "h + t/2, the strap's mid-plane from end G, {{process.strap_mid_min_in:.3dot}}–{{process.strap_mid_max_in:.3dot}}: the drawing's .004 position of the strap to G. The other end needs no reading: Op 360's hub length and this mid-plane hold it."
+inspection = "h + t/2, the strap's mid-plane from end G, {{process.strap_mid_min_in:.3dot}}–{{process.strap_mid_max_in:.3dot}}: the drawing's .004 position of the strap to G. The other end needs no reading: Op 370's hub length and this mid-plane hold it."
 gauge_checks = "other"
 feed = "hand"
 

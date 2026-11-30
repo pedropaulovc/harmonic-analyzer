@@ -61,6 +61,11 @@ edge, text over text, a leader across text). A finding that
 ``cad/config/picture-clip-baseline.toml`` does not list, or a listed one that
 no longer occurs, refuses the plan's pictures: exit 2, every output removed,
 each named.
+
+Then ``work_lines.check`` lays the hobby sheet out in the printing browser
+and counts each operation's Work-cell lines (Rule T12): an operation printing
+over six lines, not counting its Check paragraph, refuses the render: exit 2,
+every output removed, each operation named.
 """
 
 from __future__ import annotations
@@ -84,6 +89,7 @@ import _features_provenance
 import _telemetry
 import _process_plans
 import picture_clip
+import work_lines
 
 PACKAGE = "prechips"
 _VERSION_PROBE = f"import importlib.metadata as m; print(m.version({PACKAGE!r}))"
@@ -451,6 +457,18 @@ def main(argv: list[str] | None = None) -> int:
             exc = RuntimeError(
                 f"setup pictures on {sheets[_process_plans.PDF_PROFILE].name} "
                 "(cad/scripts/picture_clip.py):\n  " + "\n  ".join(refused)
+            )
+            return _fail(root, args.stem, exc, 2, outputs)
+        try:
+            with print_slot(), _telemetry.span("work_lines", stem=args.stem):
+                walls = work_lines.check(printer, sheets[_process_plans.PDF_PROFILE])
+        except Exception as exc:  # noqa: BLE001 - any gate error refuses the render, outputs removed
+            return _fail(root, args.stem, exc, 1, outputs)
+        if walls:
+            exc = RuntimeError(
+                f"operations over {work_lines.LIMIT} printed lines on "
+                f"{sheets[_process_plans.PDF_PROFILE].name} (cad/scripts/work_lines.py; "
+                "split or shorten them):\n  " + "\n  ".join(walls)
             )
             return _fail(root, args.stem, exc, 2, outputs)
         prints = [(sheets[_process_plans.PDF_PROFILE], pdf), *placeholders.values()]
