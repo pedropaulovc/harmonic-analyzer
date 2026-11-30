@@ -125,7 +125,6 @@ tool = "centre"
 drilling = "none"
 sizing = "other"
 instruction = "Spot the centre from the tailstock, about Ø.18 across the countersink: under the #1 drill, so the drill removes it."
-diagram = { file = "diagrams/spot.svg", alt = "To scale: the No. 3 centre drill from the tailstock, its countersink about Ø.18 across in the faced end." }
 settings = "lathe-centre-1018"
 cut_diameter_mm = 2.778
 
