@@ -33,6 +33,7 @@ import ch_pivot_bracket_sides
 import ch_pivot_bracket_spec
 import ch_rocker_arm_spec
 import ch_rocker_strap_tl_sub_plate_spec as sub_plate
+import dt_cone_gear_tl_index_plate_spec as index_plate
 import mg_wheel_bar_spec
 import pd_feed_rack_spec
 import pd_platen_spec
@@ -190,6 +191,29 @@ def _wheel_bar_row(*, axle: bool = True, clamps: tuple[int, ...] = (0, 1)) -> tu
         for i in clamps
     ]
     return tuple(out)
+
+
+def _index_plate_holes() -> tuple[Feature, ...]:
+    """The index plate's holes about its axis: each circle's first hole on +Y
+    and the rest anticlockwise, the three screw holes from MOUNT_SEED_DEG at
+    120° steps, and the bore."""
+    out = [Feature("bore", "circle", "holes", 0.0, 0.0)]
+    for n in index_plate.RING_COUNTS:
+        r = index_plate.RING_PCDS[n] / 2
+        for k in range(n):
+            a = math.radians(90.0 + 360.0 * k / n)
+            out.append(Feature(f"{n}-circle hole {k + 1}", "circle", "holes", r * math.cos(a), r * math.sin(a)))
+    r = index_plate.MOUNT_PCD / 2
+    for k in range(index_plate.MOUNT_COUNT):
+        a = math.radians(index_plate.MOUNT_SEED_DEG + 360.0 * k / index_plate.MOUNT_COUNT)
+        out.append(Feature(f"screw hole {k + 1}", "circle", "holes", r * math.cos(a), r * math.sin(a)))
+    return tuple(out)
+
+
+# The index plate's plans (setup.svg, outline.svg): "2.5 px/mm: G54 X0 at x 90,
+# Y0 at y 80, +Y up the page; the plate's centre at X63.5 Y-63.5 mm", so its
+# axis at (248.75, 238.75). Their sections below draw no circles.
+_INDEX_PLATE_PLAN = Frame(2.5, (248.75, 238.75))
 
 
 VIEWS: dict[str, View] = {
@@ -383,6 +407,18 @@ VIEWS: dict[str, View] = {
         "ch_rocker_strap_tl_sub_plate/diagrams/top-pockets.svg",
         Frame(2.0, (65.4, 85.4)),
         (Feature("hub counterbore", "circle", "holes", sub_plate.HUB_X, sub_plate.HUB_Y),),
+    ),
+    "dt_cone_gear_tl_index_plate setup plan": View(
+        "dt_cone_gear_tl_index_plate/diagrams/setup.svg",
+        _INDEX_PLATE_PLAN,
+        _index_plate_holes(),
+        region=(0, 0, 760, 420),
+    ),
+    "dt_cone_gear_tl_index_plate outline plan": View(
+        "dt_cone_gear_tl_index_plate/diagrams/outline.svg",
+        _INDEX_PLATE_PLAN,
+        _index_plate_holes(),
+        region=(0, 0, 760, 420),
     ),
 }
 

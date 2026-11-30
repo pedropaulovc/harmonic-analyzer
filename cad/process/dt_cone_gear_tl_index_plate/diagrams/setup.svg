@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 780" width="760" height="780" font-family="sans-serif" font-size="13">
+  <!-- Plan, fixed jaw at the top, 2.5 px/mm: G54 X0 (the blank's left end) at x 90.0, Y0 (the fixed jaw's face) at y 80.0, +Y up the page; the plate's centre at X63.5 Y-63.5 mm. The plate's holes from dt_cone_gear_tl_index_plate_spec (RING_PCDS, each circle's first hole on +Y; MOUNT_PCD at MOUNT_SEED_DEG). Section across the jaws at X 63.5 (the plate's centre), 3.5 px/mm, fixed jaw at the right: Y0 at x 600.0, the vise bed at y 700.0. The jaws' thickness is not on record (drawn 24 px in plan, 70 px in section, schematic); the parallels' length is not on record (hidden, schematic). -->
+  <rect class="paper" x="0" y="0" width="760" height="780"/>
+  <text class="title" x="20" y="22">Setup 2: dt-cone-gear-tl-index-plate-01-plate's #31 at its first hole (plan 2.5 px/mm; section 3.5 px/mm)</text>
+  <rect class="fixture-vise" x="50.41" y="56" width="396.68" height="24"/>
+  <text class="label-on-clamp" x="60.41" y="73">fixed jaw (Y0)</text>
+  <rect class="fixture-vise" x="50.41" y="397.5" width="396.68" height="24"/>
+  <text class="label-on-clamp" x="60.41" y="414.5">moving jaw</text>
+  <rect class="part-waste" x="90" y="80" width="317.5" height="317.5"/>
+  <rect class="hidden" x="58.25" y="83.97" width="381" height="309.56"/>
+  <circle class="part-kept" cx="248.75" cy="238.75" r="125.09"/>
+  <path class="holes" d="M202.99,218.75 A11.11,11.11 0 1 0 225.22,218.75 A11.11,11.11 0 1 0 202.99,218.75 Z"/>
+  <path class="holes" d="M237.64,278.75 A11.11,11.11 0 1 0 259.86,278.75 A11.11,11.11 0 1 0 237.64,278.75 Z"/>
+  <path class="holes" d="M272.28,218.75 A11.11,11.11 0 1 0 294.51,218.75 A11.11,11.11 0 1 0 272.28,218.75 Z"/>
+  <circle class="holes" cx="248.75" cy="238.75" r="26.32"/>
+  <circle class="holes" cx="248.75" cy="124.01" r="3.81"/>
+  <circle class="holes" cx="236.13" cy="124.7" r="3.81"/>
+  <circle class="holes" cx="223.66" cy="126.78" r="3.81"/>
+  <circle class="holes" cx="211.49" cy="130.22" r="3.81"/>
+  <circle class="holes" cx="199.78" cy="134.98" r="3.81"/>
+  <circle class="holes" cx="188.66" cy="141" r="3.81"/>
+  <circle class="holes" cx="178.27" cy="148.2" r="3.81"/>
+  <circle class="holes" cx="168.74" cy="156.5" r="3.81"/>
+  <circle class="holes" cx="160.18" cy="165.8" r="3.81"/>
+  <circle class="holes" cx="152.69" cy="175.99" r="3.81"/>
+  <circle class="holes" cx="146.37" cy="186.94" r="3.81"/>
+  <circle class="holes" cx="141.29" cy="198.52" r="3.81"/>
+  <circle class="holes" cx="137.52" cy="210.58" r="3.81"/>
+  <circle class="holes" cx="135.09" cy="222.99" r="3.81"/>
+  <circle class="holes" cx="134.05" cy="235.59" r="3.81"/>
+  <circle class="holes" cx="134.4" cy="248.23" r="3.81"/>
+  <circle class="holes" cx="136.13" cy="260.75" r="3.81"/>
+  <circle class="holes" cx="139.24" cy="273" r="3.81"/>
+  <circle class="holes" cx="143.67" cy="284.84" r="3.81"/>
+  <circle class="holes" cx="149.38" cy="296.12" r="3.81"/>
+  <circle class="holes" cx="156.29" cy="306.71" r="3.81"/>
+  <circle class="holes" cx="164.33" cy="316.46" r="3.81"/>
+  <circle class="holes" cx="173.39" cy="325.28" r="3.81"/>
+  <circle class="holes" cx="183.37" cy="333.04" r="3.81"/>
+  <circle class="holes" cx="194.14" cy="339.66" r="3.81"/>
+  <circle class="holes" cx="205.57" cy="345.06" r="3.81"/>
+  <circle class="holes" cx="217.53" cy="349.16" r="3.81"/>
+  <circle class="holes" cx="229.86" cy="351.93" r="3.81"/>
+  <circle class="holes" cx="242.43" cy="353.32" r="3.81"/>
+  <circle class="holes" cx="255.07" cy="353.32" r="3.81"/>
+  <circle class="holes" cx="267.64" cy="351.93" r="3.81"/>
+  <circle class="holes" cx="279.97" cy="349.16" r="3.81"/>
+  <circle class="holes" cx="291.93" cy="345.06" r="3.81"/>
+  <circle class="holes" cx="303.36" cy="339.66" r="3.81"/>
+  <circle class="holes" cx="314.13" cy="333.04" r="3.81"/>
+  <circle class="holes" cx="324.11" cy="325.28" r="3.81"/>
+  <circle class="holes" cx="333.17" cy="316.46" r="3.81"/>
+  <circle class="holes" cx="341.21" cy="306.71" r="3.81"/>
+  <circle class="holes" cx="348.12" cy="296.12" r="3.81"/>
+  <circle class="holes" cx="353.83" cy="284.84" r="3.81"/>
+  <circle class="holes" cx="358.26" cy="273" r="3.81"/>
+  <circle class="holes" cx="361.37" cy="260.75" r="3.81"/>
+  <circle class="holes" cx="363.1" cy="248.23" r="3.81"/>
+  <circle class="holes" cx="363.45" cy="235.59" r="3.81"/>
+  <circle class="holes" cx="362.41" cy="222.99" r="3.81"/>
+  <circle class="holes" cx="359.98" cy="210.58" r="3.81"/>
+  <circle class="holes" cx="356.21" cy="198.52" r="3.81"/>
+  <circle class="holes" cx="351.13" cy="186.94" r="3.81"/>
+  <circle class="holes" cx="344.81" cy="175.99" r="3.81"/>
+  <circle class="holes" cx="337.32" cy="165.8" r="3.81"/>
+  <circle class="holes" cx="328.76" cy="156.5" r="3.81"/>
+  <circle class="holes" cx="319.23" cy="148.2" r="3.81"/>
+  <circle class="holes" cx="308.84" cy="141" r="3.81"/>
+  <circle class="holes" cx="297.72" cy="134.98" r="3.81"/>
+  <circle class="holes" cx="286.01" cy="130.22" r="3.81"/>
+  <circle class="holes" cx="273.84" cy="126.78" r="3.81"/>
+  <circle class="holes" cx="261.37" cy="124.7" r="3.81"/>
+  <circle class="holes" cx="248.75" cy="136.61" r="3.81"/>
+  <circle class="holes" cx="236.2" cy="137.38" r="3.81"/>
+  <circle class="holes" cx="223.84" cy="139.7" r="3.81"/>
+  <circle class="holes" cx="211.85" cy="143.51" r="3.81"/>
+  <circle class="holes" cx="200.43" cy="148.76" r="3.81"/>
+  <circle class="holes" cx="189.74" cy="155.38" r="3.81"/>
+  <circle class="holes" cx="179.94" cy="163.27" r="3.81"/>
+  <circle class="holes" cx="171.18" cy="172.3" r="3.81"/>
+  <circle class="holes" cx="163.61" cy="182.33" r="3.81"/>
+  <circle class="holes" cx="157.32" cy="193.22" r="3.81"/>
+  <circle class="holes" cx="152.42" cy="204.8" r="3.81"/>
+  <circle class="holes" cx="148.97" cy="216.9" r="3.81"/>
+  <circle class="holes" cx="147.05" cy="229.33" r="3.81"/>
+  <circle class="holes" cx="146.66" cy="241.9" r="3.81"/>
+  <circle class="holes" cx="147.82" cy="254.42" r="3.81"/>
+  <circle class="holes" cx="150.51" cy="266.7" r="3.81"/>
+  <circle class="holes" cx="154.69" cy="278.56" r="3.81"/>
+  <circle class="holes" cx="160.29" cy="289.82" r="3.81"/>
+  <circle class="holes" cx="167.24" cy="300.3" r="3.81"/>
+  <circle class="holes" cx="175.42" cy="309.85" r="3.81"/>
+  <circle class="holes" cx="184.72" cy="318.33" r="3.81"/>
+  <circle class="holes" cx="194.98" cy="325.59" r="3.81"/>
+  <circle class="holes" cx="206.06" cy="331.54" r="3.81"/>
+  <circle class="holes" cx="217.79" cy="336.08" r="3.81"/>
+  <circle class="holes" cx="229.98" cy="339.15" r="3.81"/>
+  <circle class="holes" cx="242.46" cy="340.7" r="3.81"/>
+  <circle class="holes" cx="255.04" cy="340.7" r="3.81"/>
+  <circle class="holes" cx="267.52" cy="339.15" r="3.81"/>
+  <circle class="holes" cx="279.71" cy="336.08" r="3.81"/>
+  <circle class="holes" cx="291.44" cy="331.54" r="3.81"/>
+  <circle class="holes" cx="302.52" cy="325.59" r="3.81"/>
+  <circle class="holes" cx="312.78" cy="318.33" r="3.81"/>
+  <circle class="holes" cx="322.08" cy="309.85" r="3.81"/>
+  <circle class="holes" cx="330.26" cy="300.3" r="3.81"/>
+  <circle class="holes" cx="337.21" cy="289.82" r="3.81"/>
+  <circle class="holes" cx="342.81" cy="278.56" r="3.81"/>
+  <circle class="holes" cx="346.99" cy="266.7" r="3.81"/>
+  <circle class="holes" cx="349.68" cy="254.42" r="3.81"/>
+  <circle class="holes" cx="350.84" cy="241.9" r="3.81"/>
+  <circle class="holes" cx="350.45" cy="229.33" r="3.81"/>
+  <circle class="holes" cx="348.53" cy="216.9" r="3.81"/>
+  <circle class="holes" cx="345.08" cy="204.8" r="3.81"/>
+  <circle class="holes" cx="340.18" cy="193.22" r="3.81"/>
+  <circle class="holes" cx="333.89" cy="182.33" r="3.81"/>
+  <circle class="holes" cx="326.32" cy="172.3" r="3.81"/>
+  <circle class="holes" cx="317.56" cy="163.27" r="3.81"/>
+  <circle class="holes" cx="307.76" cy="155.38" r="3.81"/>
+  <circle class="holes" cx="297.07" cy="148.76" r="3.81"/>
+  <circle class="holes" cx="285.65" cy="143.51" r="3.81"/>
+  <circle class="holes" cx="273.66" cy="139.7" r="3.81"/>
+  <circle class="holes" cx="261.3" cy="137.38" r="3.81"/>
+  <circle class="holes" cx="248.75" cy="153.03" r="3.81"/>
+  <circle class="holes" cx="226.56" cy="155.95" r="3.81"/>
+  <circle class="holes" cx="205.89" cy="164.51" r="3.81"/>
+  <circle class="holes" cx="188.13" cy="178.13" r="3.81"/>
+  <circle class="holes" cx="174.51" cy="195.89" r="3.81"/>
+  <circle class="holes" cx="165.95" cy="216.56" r="3.81"/>
+  <circle class="holes" cx="163.03" cy="238.75" r="3.81"/>
+  <circle class="holes" cx="165.95" cy="260.94" r="3.81"/>
+  <circle class="holes" cx="174.51" cy="281.61" r="3.81"/>
+  <circle class="holes" cx="188.13" cy="299.37" r="3.81"/>
+  <circle class="holes" cx="205.89" cy="312.99" r="3.81"/>
+  <circle class="holes" cx="226.56" cy="321.55" r="3.81"/>
+  <circle class="holes" cx="248.75" cy="324.47" r="3.81"/>
+  <circle class="holes" cx="270.94" cy="321.55" r="3.81"/>
+  <circle class="holes" cx="291.61" cy="312.99" r="3.81"/>
+  <circle class="holes" cx="309.37" cy="299.37" r="3.81"/>
+  <circle class="holes" cx="322.99" cy="281.61" r="3.81"/>
+  <circle class="holes" cx="331.55" cy="260.94" r="3.81"/>
+  <circle class="holes" cx="334.47" cy="238.75" r="3.81"/>
+  <circle class="holes" cx="331.55" cy="216.56" r="3.81"/>
+  <circle class="holes" cx="322.99" cy="195.89" r="3.81"/>
+  <circle class="holes" cx="309.37" cy="178.13" r="3.81"/>
+  <circle class="holes" cx="291.61" cy="164.51" r="3.81"/>
+  <circle class="holes" cx="270.94" cy="155.95" r="3.81"/>
+  <circle class="holes" cx="214.1" cy="218.75" r="7.43"/>
+  <circle class="holes" cx="248.75" cy="278.75" r="7.43"/>
+  <circle class="holes" cx="283.4" cy="218.75" r="7.43"/>
+  <line class="datum" x1="90" y1="46" x2="90" y2="431.5"/>
+  <text class="datum-label" x="94" y="445.5">X0 blank's left end</text>
+  <line class="datum" x1="60" y1="80" x2="437.5" y2="80"/>
+  <circle class="cutter" cx="248.75" cy="124.01" r="3.81"/>
+  <line class="leader" x1="480" y1="150" x2="252.75" y2="124.01"/>
+  <circle class="leader-dot" cx="252.75" cy="124.01" r="2"/>
+  <text class="label" x="484" y="154">#31 drill, to scale, at the 57-hole</text>
+  <text class="label" x="484" y="170">circle's first hole (toward the</text>
+  <text class="label" x="484" y="186">fixed jaw); then anticlockwise</text>
+  <text class="label" x="484" y="202">round each circle</text>
+  <text class="label" x="480" y="250">the plate as the files cut it:</text>
+  <text class="label" x="480" y="266">three hole circles, three</text>
+  <text class="label" x="480" y="282">counterbored screw holes, the bore</text>
+  <text class="label" x="480" y="312">spoil plate under the blank (dashed),</text>
+  <text class="label" x="480" y="328">narrower: the jaws grip the blank alone</text>
+  <line class="leader" x1="478" y1="324" x2="420" y2="355"/>
+  <circle class="leader-dot" cx="420" cy="355" r="2"/>
+  <text class="title" x="40" y="470">Across the jaws at X 2.5000 (the plate's centre), fixed jaw at the right</text>
+  <rect class="fixture-vise" x="85.5" y="542.69" width="70" height="157.31"/>
+  <rect class="fixture-vise" x="600" y="542.69" width="70" height="157.31"/>
+  <text class="label-on-clamp" x="635" y="558.69" text-anchor="middle">fixed</text>
+  <text class="label-on-clamp" x="120.5" y="558.69" text-anchor="middle">moving</text>
+  <line class="dims" x1="65.5" y1="700" x2="690" y2="700"/>
+  <rect class="fixture-support" x="155.5" y="611.1" width="11.11" height="88.9"/>
+  <rect class="fixture-support" x="588.89" y="611.1" width="11.11" height="88.9"/>
+  <rect class="fixture-plate" x="161.06" y="566.65" width="433.39" height="44.45"/>
+  <rect class="section" x="155.5" y="544.42" width="444.5" height="22.22"/>
+  <line class="datum" x1="675" y1="544.42" x2="710" y2="544.42"/>
+  <text class="label" x="714" y="548.42">Z0</text>
+  <text class="label" x="75.5" y="720">1 in parallels against both jaws; the spoil plate on them, .05–.08 short of each jaw</text>
+  <line class="leader" x1="95.5" y1="708" x2="161.06" y2="679"/>
+  <circle class="leader-dot" cx="161.06" cy="679" r="2"/>
+  <path class="cutter" d="M533.06 484.42L533.06 548.71L538.39 551.91L543.73 548.71L543.73 484.42L541.06 480.42L538.39 484.42L535.73 480.42Z"/>
+  <text class="label" x="230" y="524">#31, to scale, in its spot</text>
+  <line class="leader" x1="392" y1="520" x2="532.39" y2="514.42"/>
+  <circle class="leader-dot" cx="532.39" cy="514.42" r="2"/>
+  <text class="label" x="40" y="750">The blank on the 1/2 in spoil plate on the 1 in parallels; the jaw tops {{process.jaw_top_over_blank_min_mm:in.3dot}}–{{process.jaw_top_over_blank_max_mm:in.3dot}} above Z0.</text>
+</svg>
