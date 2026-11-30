@@ -1,18 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
   <!-- Hand picture, the bench vise from the front, to scale at 300 px/in: the Ø1/16 rod (process.stock_dia_in, 18.75 px). -->
   <rect class="paper" x="0" y="0" width="760" height="340"/>
-  <text class="title" x="20" y="22">Setup 1, Op 20: the rod end 1/16 above the soft jaws, filed square (to scale, 300 px/in)</text>
-  <rect class="clamp" x="250.62" y="200" width="120" height="130"/>
-  <rect class="clamp" x="389.38" y="200" width="120" height="130"/>
-  <text class="label-on-clamp" x="260.62" y="222">soft jaw</text>
+  <text class="title" x="20" y="22">Setup 1, Op 10: the rod end 1/16 above the soft jaws, filed square (to scale, 300 px/in)</text>
+  <path class="clamp" d="M250.62 200.0 L370.62 200.0 L370.62 330.0 L340.62 324.0 L310.62 336.0 L280.62 324.0 L250.62 330.0 Z"/>
+  <path class="clamp" d="M389.38 200.0 L509.38 200.0 L509.38 330.0 L479.38 324.0 L449.38 336.0 L419.38 324.0 L389.38 330.0 Z"/>
+  <text class="label-on-clamp" x="260.62" y="222">soft jaw (cut short)</text>
   <text class="label-on-clamp" x="399.38" y="222">soft jaw</text>
   <path class="part-rest" d="M370.62 338L370.62 181.25L389.38 181.25L389.38 338L380 335Z"/>
   <rect class="part-removed" x="370.62" y="178.25" width="18.75" height="3"/>
-  <rect class="cutter" x="389.38" y="172.25" width="290.62" height="9"/>
-  <line class="arrow" x1="540" y1="147.25" x2="440" y2="147.25"/>
+  <path class="cutter" d="M330 121.25 L700 121.25 L706 135.50 L694 149.75 L706 164.00 L700 178.25 L330 178.25 L324 164.00 L336 149.75 L324 135.50 Z"/>
+  <line class="arrow" x1="600" y1="104" x2="500" y2="104"/>
   <line class="datum" x1="330" y1="181.25" x2="366.62" y2="181.25"/>
   <text class="datum-label" x="324" y="185.25" text-anchor="end">filed end: the datum end</text>
-  <text class="label" x="440" y="131.25">smooth file, light strokes across the end</text>
+  <text class="label" x="420" y="70">8 in smooth file, cut short (thickness schematic):</text>
+  <text class="label" x="420" y="86">light strokes across the end</text>
   <text class="label" x="521.38" y="216">rod end 1/16 above the jaw tops</text>
   <text class="label" x="521.38" y="232">(the thin rod bends under the file)</text>
   <text class="label" x="30" y="80">The datum end the length runs from:</text>

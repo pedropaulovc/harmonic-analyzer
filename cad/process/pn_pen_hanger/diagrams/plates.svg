@@ -1,22 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
-  <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="24">Setup 3: bend one-piece .063 C260 brass U-guide (R.06 inside bends, 1.69 span, .97 reach)</text>
-  <!-- Developed flat strip (.480 x 3.406 in) at top -->
-  <rect class="part-kept" x="40" y="60" width="440" height="44"/>
-  <line class="centre-line" x1="154" y1="52" x2="154" y2="112"/>
-  <line class="centre-line" x1="366" y1="52" x2="366" y2="112"/>
-  <text class="label" x="40" y="128">flat blank: .063 C260 brass, .480 wide x 3.406 developed length (bend lines marked)</text>
-  <!-- Bent U-guide side profile below -->
-  <path class="part-kept" d="M 140 175 H 280 Q 302 175 302 197 V 278 Q 302 300 280 300 H 140 V 289 H 279 Q 291 289 291 277 V 198 Q 291 186 279 186 H 140 Z"/>
-  <line class="dims" x1="322" y1="175" x2="322" y2="300"/>
-  <text class="label" x="330" y="216">1.69 outer span</text>
-  <line class="dims" x1="140" y1="316" x2="302" y2="316"/>
-  <text class="label" x="178" y="334">.97 reach from web back</text>
-  <line class="leader" x1="286" y1="191" x2="370" y2="162"/>
-  <text class="label" x="374" y="166">2X R.06 inside 90° bends (over 1/8 form rod)</text>
-  <line class="leader" x1="302" y1="238" x2="455" y2="238"/>
-  <text class="label" x="460" y="232">flat vertical web (1.44 in)</text>
-  <text class="label" x="460" y="248">bonds face-to-face onto strap front</text>
-  <text class="label" x="460" y="284">trim both flange tips flush (.97 reach)</text>
-  <text class="label" x="460" y="300">and verify 90° squareness before bonding</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
+  <!-- Setup 3, Op 130, the bench vise from the front, to scale at 150 px/in: the .063 C260 strip (3.406 long, 511 px; .480 wide, 72 px) on edge in the jaws, its top edge .13 above the jaw tops; the jaws (4.5 in, 675 px) and the file are longer than the strip: cut short on break lines; the file's thickness is schematic. -->
+  <rect class="paper" x="0" y="0" width="760" height="330"/>
+  <text class="title" x="20" y="22">Setup 3, Op 130: the brass strip on edge in the bench vise, its long edge filed straight (to scale, 150 px/in)</text>
+  <path class="clamp" d="M40 203 L720 203 L726 230 L714 257 L726 284 L720 300 L40 300 L34 284 L46 257 L34 230 Z"/>
+  <text class="label-on-clamp" x="60" y="225">bench vise, front jaw</text>
+  <rect class="part-kept" x="125" y="183.5" width="511" height="19.5"/>
+  <rect class="part-removed" x="125" y="180" width="511" height="3.5"/>
+  <path class="cutter" d="M200 150 L700 150 L706 157.5 L694 165 L706 172.5 L700 180 L200 180 L194 172.5 L206 165 L194 157.5 Z"/>
+  <line class="arrow" x1="380" y1="130" x2="520" y2="130"/>
+  <text class="label" x="300" y="100">file (cut short, thickness schematic): strokes along the edge,</text>
+  <text class="label" x="300" y="116">the file flat on it, until the edge is straight</text>
+  <text class="label" x="20" y="60">The strip's top edge .13 above the jaw tops.</text>
+  <text class="label" x="20" y="76">Then the other edge up: width {{cad.guide_plates_width_min_in:.3dot}}–{{cad.guide_plates_width_max_in:.3dot}}.</text>
+  <text class="label" x="20" y="320">the .063 C260 strip, {{process.u_developed_length_in:.3f}} long, on edge between the jaws</text>
 </svg>

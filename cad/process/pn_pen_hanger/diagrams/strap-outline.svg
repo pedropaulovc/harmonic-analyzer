@@ -36,6 +36,9 @@
   <rect class="hidden" x="49.1" y="84.6" width="548.6" height="128"/>
   <!-- 1/8 in end mill at first plunge X=6.412, Y=-19.050 -> (63.1, 148.6) -->
   <circle class="cutter" cx="63.1" cy="148.6" r="5.71"/>
+  <line class="arrow" x1="380" y1="182.6" x2="480" y2="179.1"/>
+  <line class="arrow" x1="480" y1="108.7" x2="380" y2="107.7"/>
+  <text class="label" x="490" y="104">outline anticlockwise</text>
   <text class="label" x="20" y="285">1/8 in end mill at its plunge on the outline, over the spoil plate</text>
   <line class="leader" x1="160" y1="268" x2="63.1" y2="154.6"/>
   <circle class="leader-dot" cx="63.1" cy="154.6" r="2"/>
@@ -51,6 +54,8 @@
   <rect class="part-rest" x="250" y="416.41" width="137.16" height="11.43"/>
   <rect class="part-removed" x="312.87" y="416.41" width="11.43" height="11.43"/>
   <path class="cutter" d="M324.30 427.38L324.30 366.12L321.44 369.12L318.58 366.12L315.72 369.12L312.87 366.12L312.87 427.38A5.71 1.37 0 0 0 324.30 427.38Z"/>
+  <line class="arrow" x1="336" y1="372" x2="336" y2="412"/>
+  <text class="label" x="342" y="388">plunge</text>
   <line class="datum" x1="160" y1="427.84" x2="196" y2="427.84"/>
   <text class="datum-label" x="156" y="432.84" text-anchor="end">Z0</text>
   <text class="title" x="200" y="354.12">Across the jaws at X.2525, fixed jaw at the right</text>
