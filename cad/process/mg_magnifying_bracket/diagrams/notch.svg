@@ -4,7 +4,7 @@
   <text class="title" x="20" y="20">Setup 4 (mg-magnifying-bracket-03-notch): H, then the notch's upper half</text>
   <!-- From above, the fixed jaw at the top, 1.8 px/mm: the jaws to scale
        (vise_jaw_width_mm 158.67), the blank 54.26 x 121.92 (the longest),
-       the 1 in + 1/2 in stacks 4 in long and 1/8 thick lying along the jaws
+       the 15/16 + 9/16 in stacks 4 in long and 1/8 thick lying along the jaws
        (one against the fixed jaw, one under the sawn end, flush with it),
        showing past the blank's sides; the rod (rod_dia_mm 6.35) between the
        sawn end and the moving jaw, under nothing. -->
@@ -12,10 +12,16 @@
   <text class="label-on-clamp" x="208.8" y="64" text-anchor="middle">fixed jaw</text>
   <rect class="fixture-support" x="117.4" y="70" width="182.9" height="5.7"/>
   <rect class="fixture-support" x="117.4" y="283.7" width="182.9" height="5.7"/>
+  <!-- Under the middle (the end stacks are over 4 in apart): a 1-2-3 block
+       lying flat, 3 in along the jaws and 2 in across (137.2 x 91.4 px),
+       the 1/2 in pair on edge on it, 4 in long; the same 1-1/2 in top. -->
+  <rect class="fixture-support" x="140.2" y="134.0" width="137.2" height="91.4"/>
+  <rect class="fixture-support" x="117.4" y="171.0" width="182.9" height="5.7"/>
+  <rect class="fixture-support" x="117.4" y="183.0" width="182.9" height="5.7"/>
   <rect class="part-kept" x="160" y="70" width="97.7" height="219.5"/>
   <circle class="part-rest" cx="208.8" cy="295.2" r="5.71"/>
   <rect class="clamp" x="66.0" y="300.9" width="285.6" height="20"/>
-  <text class="label-on-clamp" x="208.8" y="314.9" text-anchor="middle">moving jaw</text>
+  <text class="label-on-clamp" x="305" y="314.9" text-anchor="middle">moving jaw</text>
   <rect class="part-removed" x="183.4" y="75.7" width="74.3" height="192.3"/>
   <rect class="holes" x="239.1" y="70" width="4.75" height="5.7"/>
   <rect class="holes" x="214.4" y="70" width="4.75" height="5.7"/>
@@ -34,12 +40,17 @@
   <text class="label" x="20" y="348">the neck's wall, {{process.neck_stock_mm:in.3dot}} full</text>
   <line class="leader" x1="228.4" y1="76.0" x2="400" y2="80"/>
   <circle class="leader-dot" cx="228.4" cy="76.0" r="2"/>
-  <line class="leader" x1="208.8" y1="295.2" x2="120" y2="372"/>
-  <text class="label" x="20" y="386">the rod Ø{{process.rod_dia_mm:in.2dot}}, at the sawn end</text>
-  <line class="leader" x1="125.4" y1="73.0" x2="70" y2="148"/>
-  <line class="leader" x1="125.4" y1="286.5" x2="70" y2="160"/>
-  <text class="label" x="20" y="144">1 in + 1/2 in</text>
-  <text class="label" x="20" y="174">stacks</text>
+  <line class="leader" x1="208.8" y1="295.2" x2="258" y2="372"/>
+  <text class="label" x="262" y="386">the rod Ø{{process.rod_dia_mm:in.2dot}}, at the sawn end</text>
+  <line class="leader" x1="125.4" y1="73.0" x2="92" y2="114"/>
+  <text class="label" x="20" y="130">15/16 + 9/16 in</text>
+  <text class="label" x="20" y="146">end stacks</text>
+  <line class="leader" x1="130" y1="180" x2="114" y2="180"/>
+  <circle class="leader-dot" cx="130" cy="180" r="2"/>
+  <text class="label" x="20" y="184">middle: 1-2-3</text>
+  <text class="label" x="20" y="200">block + 1/2 in pair</text>
+  <line class="leader" x1="125.4" y1="286.5" x2="86" y2="264"/>
+  <text class="label" x="20" y="262">end stack</text>
   <text class="label" x="380" y="76">foot's underside:</text>
   <text class="label" x="380" y="92">last a climb pass</text>
   <text class="label" x="380" y="146">the notch, open at F</text>

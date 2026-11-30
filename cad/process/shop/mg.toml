@@ -56,21 +56,6 @@ material = "clamp-brass-hex"
 rpm = 2400
 feed = "9.6 in/min"
 
-# The bore's Ø.257 +.004/0 has no gauge of its class on record (pin gauges
-# and reamers of the size are not owned, owner 2026-11-17). Owner decision
-# 2026-11-17 (relayed by Main): the F drill's shank is the GO and the G
-# drill's shank the NO-GO, each miked first. G (.261 in) is a member of the
-# owned 115-piece index (letter drills A-Z among its 115, as jig-drill-f);
-# diameter_mm is its nominal × 25.4. The pair reads no scale: its
-# resolution is the micrometers' (gauges.micrometers) reading of each shank;
-# its range is the drawing band: the traveler accepts an F shank of
-# .2570-.2575 as the GO and a G shank of .2600-.2610 as the NO-GO.
-# A shank is not ground to a gauge class; an F shank under .2570 cannot be
-# the GO, and the lower limit then rests on the F drill alone.
-[tools.clamp-drill-g]
-description = "G (.261 in) drill, 115-piece index; its shank the bore's NO-GO"
-diameter_mm = 6.6294
-
 # --- MHA-MG-03 magnifying lever (cad/process/mg_magnifying_lever/plan.toml) ---
 # Its facing takes shop/lathe.toml lathe-ar-c360. Authored, no source on
 # record, in the lathe's low range (70-380 rpm): single-pointing runs at the

@@ -24,8 +24,8 @@
   <line class="arrow" x1="351.3" y1="350" x2="351.3" y2="290"/>
   <line class="datum" x1="600" y1="90" x2="600" y2="120"/>
   <text class="label" x="560" y="84">spigot face</text>
-  <line class="leader" x1="384.0" y1="300" x2="420" y2="300"/>
-  <text class="label" x="424" y="304">P1 blade's tailstock-side face at Z−{{cad.envelope_x_in:.3dot}}</text>
+  <line class="leader" x1="384.0" y1="358" x2="420" y2="358"/>
+  <text class="label" x="424" y="362">P1 blade's tailstock-side face at Z−{{cad.envelope_x_in:.3dot}}</text>
   <line class="dims" x1="384.0" y1="340" x2="600" y2="340"/>
   <line class="dims" x1="600" y1="270" x2="600" y2="346"/>
   <text class="label" x="480" y="334">{{cad.envelope_x_in:.2dot}}</text>

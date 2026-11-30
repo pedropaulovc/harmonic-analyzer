@@ -65,7 +65,7 @@ title = "Magnifying Lever"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "C36000 free-machining brass rod, 1/4 in (drawing: brass)"
-stock = "Qty {{process.quantity:g}}. Ø{{process.stock_dia_in:.3dot}} C360 rod, 360-H02 extruded, a 48 in bar; one blank {{process.blank_length_in:.2dot}} in long and a {{process.trial_offcut_in:.2dot}} in trial offcut for the ball turner. Before sawing, mike the bar at three places along the blank: every reading .248–.250 (the lever's O.D. is the bar as bought; with the MHA-MG-02 bore accepted at .257–.261 on its own traveler, that is the drawing's .007–.013 sliding clearance); then slide the MHA-MG-02 clamp (made first) along it: it slides without catching. Either fails: do not cut that bar, order another."
+stock = "Qty {{process.quantity:g}}. Ø{{process.stock_dia_in:.3dot}} C360 rod, 360-H02 extruded, a 48 in bar; one blank {{process.blank_length_in:.2dot}} in long and a {{process.trial_offcut_in:.2dot}} in trial offcut for the ball turner."
 shop = "../shop"
 stock_refs = ["c360-round-1-4"]
 material_key = "lathe-c360"
@@ -224,7 +224,9 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Scribe {{process.blank_length_in:.2dot}} in from the bar end and saw on the waste side of the line; let the blank drop clear onto the saw base and pick it up only after the blade has stopped. Then saw a {{process.trial_offcut_in:.2dot}} in trial offcut the same way. File the burrs off every sawn end."
+instruction = "Before sawing, mike the bar at three places along the blank and slide the MHA-MG-02 clamp (made first) along it. Then scribe {{process.blank_length_in:.2dot}} in from the bar end and saw on the waste side of the line. Then saw a {{process.trial_offcut_in:.2dot}} in trial offcut the same way. File the burrs off every sawn end."
+inspection = "Before sawing: every reading .248–.250 (the lever's O.D. is the bar as bought); the clamp slides without catching. Either fails: do not cut that bar; order another."
+gauge_checks = [{ gauge = "micrometers", band_mm = [6.2992, 6.35] }]
 feed = "saw arm lowered by hand"
 
 [[setups]]
@@ -385,7 +387,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw through the Ø{{process.neck_dia_in:.2dot}} neck mid-way along the Op 200 groove, so the kerf clears end B's face on one side and the stub on the other; let the stub drop and pick up the lever only after the blade has stopped."
+instruction = "Saw through the Ø{{process.neck_dia_in:.2dot}} neck mid-way along the Op 200 groove, so the kerf clears end B's face on one side and the stub on the other."
 feed = "saw arm lowered by hand"
 
 [[setups]]
@@ -427,7 +429,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over the brass shim wrap on the trial offcut, {{process.end_stickout_in:.2dot}} in out of the jaw fronts."
 datum = "Z0 (carriage DRO) the offcut's end, faced in Op 260, touched with the ball turner's tip in Op 300."
-diagram = { file = "diagrams/trial.svg", alt = "The trial offcut in the 3-jaw over the shim wrap, its end faced; the ball turner's pivot on the axis one radius behind the faced end, its bit swept from the apex toward you." }
+diagram = { file = "diagrams/trial.svg", alt = "The trial offcut in the 3-jaw over the shim wrap; the AR tool faces its end to Z0; the ball turner has its own picture." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -477,6 +479,7 @@ sizing = "other"
 instruction = "Spindle on. Cross slide in until the bit just touches the corner somewhere in the sweep. Sweep the frame from parallel to the axis round toward you to {{cad.dome_datum_form_sweep_deg:.0f}}°, never toward the chuck; cross slide in .003 at most, sweep again. The last sweeps take .001."
 settings = "lathe-ball-turner-c360"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
+diagram = { file = "diagrams/trial-ball.svg", alt = "The faced trial offcut in the 3-jaw over the shim wrap; the ball turner, from above, its pivot on the axis one radius behind the faced end, its bit swept from the apex toward you." }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -589,7 +592,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished lever: the SR.125 tip, the rod as bought and the 1/4-20 thread at end B." }
+diagram = { file = "diagrams/deburr.svg", alt = "The lever in the bench vise, aluminium soft jaws over a brass shim wrap on plain rod near end B, the 1/4-20 thread clear of the jaws; the smooth file on the thread's start." }
 
 [[setups.operations]]
 speed_kind = "other"

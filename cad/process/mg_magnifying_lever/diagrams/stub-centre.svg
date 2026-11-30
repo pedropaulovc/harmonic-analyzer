@@ -3,9 +3,9 @@
   <text class="title" x="20" y="20">Setup 2, the centre drill: No. 1 from the tailstock in the pilot's end (to scale across, 300 px/in)</text>
   <!-- The No. 1 centre drill (tools.centre-drills-carbide-60, for a 3/64
        drill): its 3/64 pilot (14.1 px) and 60 deg countersink to Ø.09 at the
-       face (the op's), to scale across. The pilot's length and the body's Ø
-       are not on record: the pilot drawn .06 long and the body at the
-       countersink's Ø.09, schematic, to a break line; the drill chuck not
+       face (the op's), to scale across. The body is a No. 1's 1/8 in (37.5 px);
+       the pilot's length is not on record: drawn .06 long; the body ends in
+       a break line; the drill chuck not
        drawn. -->
   <!-- The 3-jaw, schematic (its jaws' and body's sizes are not on record):
        its jaw fronts to scale from the part. -->
@@ -16,7 +16,7 @@
   <rect class="part-kept" x="540.0" y="173.0" width="60.0" height="54.0"/>
   <path class="holes" d="M600 186.5L588.8 193.0L570.8 193.0L566.6 200L570.8 207.0L588.8 207.0L600 213.5Z"/>
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
-  <path class="cutter" d="M720.0 186.5L600.0 186.5L588.8 193.0L570.8 193.0L566.6 200.0L570.8 207.0L588.8 207.0L600.0 213.5L720.0 213.5L717.0 209.0L720.0 204.5L717.0 200.0L720.0 195.5L717.0 191.0Z"/>
+  <path class="cutter" d="M720.0 181.3L609.1 181.3L588.8 193.0L570.8 193.0L566.6 200.0L570.8 207.0L588.8 207.0L609.1 218.8L720.0 218.8L717.0 213.4L720.0 208.0L717.0 202.7L720.0 197.3L717.0 191.9L720.0 186.6Z"/>
   <line class="arrow" x1="700" y1="164.5" x2="650" y2="164.5"/>
   <line class="datum" x1="600" y1="110" x2="600" y2="150"/>
   <text class="datum-label" x="540" y="104">Z0 the stub's faced end</text>

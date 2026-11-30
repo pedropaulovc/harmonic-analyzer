@@ -59,11 +59,6 @@ findings = [
 
 [plans.mg_magnifying_bracket]
 findings = [
-  "LEADER | From above: the blank across the jaws on the same stacks, H down, O to the right, the seat at the fixed jaw, the rod at the sawn end; the 1/2 in end mill, to scale, on a pass facing L. A section through the notch at that pass: the end mill on L, mg-magnifying-bracket-03-notch's half-notch underneath, the notch's other half milled through to it. | 1 in + 1/2 in",
-  "LEADER | From above: the blank across the jaws on the same stacks, H down, O to the right, the seat at the fixed jaw, the rod at the sawn end; the 1/2 in end mill, to scale, on a pass facing L. A section through the notch at that pass: the end mill on L, mg-magnifying-bracket-03-notch's half-notch underneath, the notch's other half milled through to it. | moving jaw",
-  "LEADER | From above: the blank lying across the jaws on two 1 in + 1/2 in stacks, L down, the seat against the fixed jaw and a 1/4 in rod at the sawn end; the 1/2 in end mill, to scale, on a pass facing H; the notch it then mills between the foot and the neck, open at F. A section through the notch at that pass: the end mill on H, the notch half the part's width deep. | 1 in + 1/2 in",
-  "LEADER | From above: the blank lying across the jaws on two 1 in + 1/2 in stacks, L down, the seat against the fixed jaw and a 1/4 in rod at the sawn end; the 1/2 in end mill, to scale, on a pass facing H; the notch it then mills between the foot and the neck, open at F. A section through the notch at that pass: the end mill on H, the notch half the part's width deep. | moving jaw",
-  "LEADER | From above: the blank lying across the jaws on two 1 in + 1/2 in stacks, L down, the seat against the fixed jaw and a 1/4 in rod at the sawn end; the 1/2 in end mill, to scale, on a pass facing H; the notch it then mills between the foot and the neck, open at F. A section through the notch at that pass: the end mill on H, the notch half the part's width deep. | the neck's wall, .020 full",
   "LEADER | Looking at the moving jaw: the #7 drill, to scale, through the neck at the tap's centre, its full diameter .039 below O into the air past the jaws' right side and the parallels. | 1 in parallels",
   "LEADER | Looking at the moving jaw: the 1/4-20 tap, to scale across, in the nose hole, in the T-handle wrench; the Fisher tap guide's 1/2 in shank in the collet, its 3/16 spring point in the wrench's centre hole; the tap's point to go .742–.992 below the neck's face. | 1 in parallels",
 ]
@@ -71,11 +66,6 @@ findings = [
 [plans.mg_magnifying_clamp]
 findings = [
   "LEADER | The clamp lying along the jaws, corner up, its lower diagonal flats on the parallels' inner edges at the bottom end; the centre drill spots the top corner and the F drill drills through both corners .79 from the bottom end, into air below. | X0: bottom end",
-]
-
-[plans.mg_output_fixture]
-findings = [
-  "LEADER | To scale across: the 4-40 bottoming tap in the hole, its mark at the spigot face, its point .46 in; the T-handle wrench and the MT3 dead centre following it. | bottoming tap's point .46 in, the chuck turned",
 ]
 
 [plans.pd_support_bar]

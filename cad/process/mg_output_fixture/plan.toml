@@ -48,7 +48,7 @@
 title = "Output fixture"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C36000 free-cutting brass, 7/16 in hex bar (drawing: {{cad.material_spec}})"
+material = "C36000 free-cutting brass, 360-H02 (half hard) extruded hex, 7/16 in across flats, the flats used as supplied (drawing: {{cad.material_spec}})"
 stock = "{{process.blank_af_in:fraction}} in hex bar, a {{process.blank_x_in:g}} in piece (at least {{process.bar_length_min_in:.2f}} in): one fixture off its end."
 shop = "../shop"
 stock_refs = ["c360-hex-7-16"]
@@ -184,9 +184,9 @@ id = "drill-f"
 name = "F drill"
 ref = "jig-drill-f"
 [[tools]]
-id = "drill-g"
-name = "G drill (its shank the NO-GO)"
-ref = "clamp-drill-g"
+id = "pin-gauges"
+name = "Class ZZ minus pin gauges, .061–.500 set"
+ref = "pin-gauges-minus"
 [[tools]]
 id = "cutoff"
 name = "P1 HSS cutoff blade"
@@ -264,10 +264,8 @@ instruction = "Touch the arc on the spigot's O.D. and zero the cross-slide dial 
 diagram = { file = "diagrams/lathe-groove.svg", alt = "To scale: the R.024 full-radius groover fed in from the front at the groove's station, .14 from the spigot face, its nose on the root Ø.327." }
 settings = "fixture-form-r024-c360"
 cut_diameter_mm = "{{cad.spigot_dia_mm}}"
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Look at the groove: a clean round root, no step at either side, about as wide at the O.D. as the groover (.048). Its root Ø and station are the cross slide's and the DRO's, not gauged (no gauge in the shop enters a .048 groove)."
+inspection = "A clean round root, no step at either side, about as wide at the O.D. as the groover (.048). Its root Ø and station are the cross slide's and the DRO's, not gauged (no gauge in the shop enters a .048 groove)."
+gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -336,7 +334,7 @@ rpm = 200
 [[setups]]
 machine_kind = "other"
 title = "Cross bore through the corners, on the bar"
-uses = ["drill-g", "probe"]
+uses = ["pin-gauges", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -348,15 +346,12 @@ vise_hold = "other"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.bar_length_min_mm}}"], clamp_mm = ["{{process.jaw_side_from_face_mm}}", "{{process.bar_length_min_mm}}"], section_mm = { diameter = "{{cad.hex_af_mm}}" } }
 
 [[setups.operations]]
-instruction = "Bore gauges, before the setup: mike the F drill's shank, .2570–.2575 makes it the GO; mike the G drill's shank, .2600–.2610 makes it the NO-GO (each sits inside the band, as fixed gauges do; no pin gauges of the size are owned). F under .2570: no GO; tag the bar BORE MIN NOT GAUGED now, and gauge with the NO-GO only."
-
-[[setups.operations]]
 instruction = "`G54` Y0 the spigot's axis, between two touches on its sides; X0 the spigot face."
-instruction_detailed = "3D probe, its ball level with the spigot's middle. On the spigot's front side (toward the moving jaw), toward +Y: `G10 L20 P1 Y0`. On its back side, toward −Y: `G10 L20 P1 Y(half the DRO Y reading)`. On the spigot face toward +X, at Y0: `G10 L20 P1 X-.0549` (minus: the ball's centre is left of the face)."
+instruction_detailed = "3D probe, its ball level with the spigot's middle. On the spigot's front side (toward the moving jaw), toward +Y: `G10 L20 P1 Y0`. On its back side, toward −Y: `G10 L20 P1 Y(half the DRO Y reading)`. On the spigot face toward +X, at Y.1300 (on the flat ring between the tapped hole and the spigot's edge): `G10 L20 P1 X-.0549` (minus: the ball's centre is left of the face)."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the top corner, touched with the 3D probe at the bore's station."
-instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X{{cad.rod_bore_face_station_mm:in.4dot}} Y0`, the ball over the top corner: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X{{cad.rod_bore_face_station_mm:in.4dot}} Y0`, the ball over the top corner; lower it to .03–.05 above the corner and probe down: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -381,11 +376,11 @@ peck = "none"
 milling_cuts = [
   { name = "cross drill", kind = "drill", phase = "rough", cutter_dia_mm = 6.5278, flutes = 2, rpm = 2400, feed_mm_min = "{{process.drill_f_feed_per_min_mm}}", stations_mm = 12.446 },
 ]
-inspection = "Bore Ø{{cad.rod_bore_dia_min_in:.3dot}}–{{cad.rod_bore_dia_max_in:.3dot}}, before unclamping: the GO shank (if there is one) enters, the NO-GO shank does not."
-gauge_checks = [{ gauge = "clamp-bore-drill-shanks", band_mm = "{{cad.rod_bore_dia_band_mm}}" }]
+inspection = "Bore, before unclamping: a .257 pin gauge enters, a .261 does not (the drawing's Ø{{cad.rod_bore_dia_min_in:.3dot}}–{{cad.rod_bore_dia_max_in:.3dot}})."
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.rod_bore_dia_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "The GO does not enter: run mg-output-fixture-01-cross-bore again, still clamped (the F drill through again), and re-check. Still not, or the NO-GO enters: face the bar's end back past the bore and make another from Setup 1 on the fresh end."
+instruction = "If the .257 pin does not enter: run mg-output-fixture-01-cross-bore again, still clamped (the F drill through again), and gauge again. Still tight, or the .261 enters: face the bar's end back past the bore and make another from Setup 1 on the fresh end."
 
 [[setups]]
 machine_kind = "lathe"
@@ -394,7 +389,7 @@ machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The bar back in the 3-jaw, a jaw on every other flat, the spigot end {{process.stickout_in:.2f}} in out of the jaw fronts."
-datum = "DRO Z set with the blade on the spigot face in Op 190."
+datum = "DRO Z set with the blade on the spigot face in Op 170."
 diagram = { file = "diagrams/part.svg", alt = "To scale: the bar in the 3-jaw, the fixture's spigot end out, the F bore through it; the P1 blade, its tailstock-side face at Z−.7200, parting the fixture off .72 long." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 11.1125, stock_diameter_mm = 12.8316, stickout_mm = 24.13, minimum_diameter_mm = 8.2968, support = "none" }
 
@@ -408,13 +403,13 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Part off with that face at Z−{{cad.envelope_x_in:.3dot}}, the blade square to the axis on centre height. Hands clear: let the fixture fall; pick it up from the bed or the chip tray only after the spindle has stopped."
+instruction = "Part off with that face at Z−{{cad.envelope_x_in:.3dot}}, the blade square to the axis on centre height."
 settings = "lathe-part-c360"
 cut_diameter_mm = 12.8316
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The rod bore's two stations, the F drill's shank in the bore (the GO, or the undersize F if Op 130 found no GO): calipers from the free end over the shank's far side, less half the shank's miked Ø; then from the spigot face the same way."
+instruction = "The rod bore's two stations, the .257 pin gauge in the bore: calipers from the free end over the pin's far side, less half its Ø (.1285); then from the spigot face the same way."
 inspection = "Free end to the bore's axis {{cad.rod_bore_station_min_in:.3dot}}–{{cad.rod_bore_station_max_in:.3dot}}; spigot face to it {{cad.rod_bore_face_station_min_in:.3dot}}–{{cad.rod_bore_face_station_max_in:.3dot}}."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.rod_bore_station_band_mm}}" },
@@ -440,7 +435,7 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "File the parting pip on the free end flat. Break every cut edge {{cad.edge_break_in:.3dot}} max: the free end's, the shoulder's outer edge at the hex, the bore's two mouths at the corners and the groove's lips (a light touch of the smooth file, never into the groove's round); the spigot face's edge was broken in Op 120."
+instruction = "File the parting pip on the free end flat. Break every cut edge {{cad.edge_break_in:.3dot}} max: the free end's, the shoulder's outer edge at the hex, the bore's two mouths at the corners and the groove's lips (a light touch of the smooth file, never into the groove's round); the spigot face's edge was broken in Op 110."
 
 [[setups.operations]]
 fluid = "tap"
@@ -460,4 +455,4 @@ gauge_checks = "other"
 instruction = "A screw that binds before the bore: chase again with the bottoming tap to its mark; still binding, the fixture is scrap (make another from Setup 1)."
 
 [[setups.operations]]
-instruction = "Wipe the fixture clean and dry; bag it, with its tag if Op 130 tagged it."
+instruction = "Wipe the fixture clean and dry; bag it."

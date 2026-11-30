@@ -22,8 +22,8 @@
   <line class="arrow" x1="588.7" y1="340" x2="588.7" y2="280"/>
   <line class="datum" x1="600" y1="90" x2="600" y2="120"/>
   <text class="datum-label" x="560" y="84">Z0 spigot face</text>
-  <line class="leader" x1="558.7" y1="134.9" x2="520" y2="100"/>
-  <text class="label" x="300" y="96">FULL R groove {{cad.groove_station_in:.3dot}} from the face, root Ø{{cad.groove_root_dia_in:.3dot}}</text>
+  <line class="leader" x1="558.7" y1="134.9" x2="500" y2="64"/>
+  <text class="label" x="322" y="60">FULL R groove {{cad.groove_station_in:.3dot}} from the face, root Ø{{cad.groove_root_dia_in:.3dot}}</text>
   <line class="leader" x1="551.5" y1="330" x2="470" y2="330"/>
   <text class="label" x="300" y="334">R{{process.form_half_width_in:.3dot}} groover, fed in radially</text>
   <text class="label-halo" x="60" y="240">hex 7/16 in the 3-jaw, spigot turned</text>
