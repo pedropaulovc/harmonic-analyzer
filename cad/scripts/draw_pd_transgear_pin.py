@@ -90,6 +90,7 @@ from pd_transgear_pin_spec import (
     TAIL_SHOULDER_STATION_BAND,
     TAIL_THREAD,
     TAIL_THREAD_RUNOUT,
+    TAIL_THREAD_RUNOUT_PLACES,
     TIP_DOME_R,
     TIP_DOME_SAG,
     TIP_STATION,
@@ -200,11 +201,13 @@ _TIP_ROOT = LENGTH - TIP_DOME_SAG
 # #4-40 UNC-2A major diameter limits, ASME B1.1 (draw_mg_wheel_axle and
 # mg_rod_clamp_joint state the same pair): the die-cut tail's band.
 THREAD_MAJOR_2A_IN = (0.1061, 0.1112)
-# "THREAD TO SHOULDER": the thread runs the tail's whole length, the tip
-# dome's root back to the shoulder, so its length is the tail's, banded by
-# the two .XX stations that bound it (tip apex and shoulder, both from the
-# seat).  The die's incomplete turns at the shoulder are its runout, at most
-# TAIL_THREAD_RUNOUT; the sheet prints neither, the traveler reads both.
+# The tail's callout states its FULL thread to within TAIL_THREAD_RUNOUT of
+# the shoulder (machinist review, farm run 4: a die cannot cut full thread
+# to a dead shoulder).  The thread itself runs the tail's whole length, the
+# tip dome's root back to the shoulder, so its length is the tail's, banded
+# by the two .XX stations that bound it (tip apex and shoulder, both from
+# the seat); the die's incomplete turns at the shoulder are at most
+# TAIL_THREAD_RUNOUT, the extent the callout prints.
 _THREAD_LENGTH = _TIP_ROOT - TAIL_SHOULDER_STATION
 _THREAD_LENGTH_BAND = TIP_STATION_BAND + TAIL_SHOULDER_STATION_BAND
 part_metadata(
@@ -220,7 +223,11 @@ part_metadata(
         "TAIL_SHOULDER_STATION",
         "SEAT_FILLET_R",
     ),
-    precision_sources=("DRAWING_PRECISION_BY_NAME", "DRAWING_REFERENCE_PRECISION"),
+    precision_sources=(
+        "DRAWING_PRECISION_BY_NAME",
+        "DRAWING_REFERENCE_PRECISION",
+        "TAIL_THREAD_RUNOUT_PLACES",
+    ),
 )
 requirement(
     "datum_end",
@@ -344,9 +351,9 @@ requirement(
 )
 # The tail (owner ruling 2026-11-30, #3902, design F): turned Ø.112 from the
 # shoulder (SIDE_KEEP "TailShoulderStation", from the seat) to the tip dome
-# and die-cut #4-40 UNC-2A to the shoulder (SIDE_KEEP "TailDia", its
-# reference Ø under the thread).  Its ``dia`` is the class 2A major the die
-# is started on.
+# and die-cut #4-40 UNC-2A, full thread to within the runout of the shoulder
+# (SIDE_KEEP "TailDia", its reference Ø under the thread).  Its ``dia`` is
+# the class 2A major the die is started on.
 requirement(
     "step",
     kind="diameter",
@@ -395,7 +402,13 @@ requirement(
             round(_THREAD_LENGTH, 6),
             ("LENGTH", "TIP_DOME_SAG", "TAIL_SHOULDER_STATION"),
         ),
-        "thread_incomplete_max": (TAIL_THREAD_RUNOUT, ("TAIL_THREAD_RUNOUT",)),
+        "thread_incomplete_max": (
+            TAIL_THREAD_RUNOUT,
+            (
+                "TAIL_THREAD_RUNOUT",
+                ("pd_transgear_pin_callouts", "TAIL_CALLOUT"),
+            ),
+        ),
         "station": (
             limits(TAIL_SHOULDER_STATION, _P["TailShoulderStation"], unit=UNIT),
             ("TAIL_SHOULDER_STATION", "UNIT", _KEEP),
@@ -407,7 +420,11 @@ requirement(
             (("pd_transgear_pin_callouts", "TAIL_CALLOUT"),),
         ),
     },
-    precision={"dia": 4, "station": _P["TailShoulderStation"]},
+    precision={
+        "dia": 4,
+        "station": _P["TailShoulderStation"],
+        "thread_incomplete_max": TAIL_THREAD_RUNOUT_PLACES,
+    },
 )
 requirement(
     "fillet_seat",

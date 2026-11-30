@@ -21,6 +21,8 @@ from pd_transgear_pin_spec import (
     SEAT_FILLET_SUFFIX,
     TAIL_THREAD,
     TAIL_THREAD_CLASS,
+    TAIL_THREAD_RUNOUT,
+    TAIL_THREAD_RUNOUT_PLACES,
 )
 
 # The sheet's notes, the part's Manufacturing Notes property.  The bond into
@@ -64,11 +66,16 @@ TEXT_SUFFIX = 2  # swDimensionTextSuffix
 CALLOUT_BELOW = 4  # swDimensionTextCalloutBelow
 
 # The tail's reference Ø carries its thread (owner ruling 2026-11-30, #3902,
-# design F): #4-40 UNC-2A, die-cut to the shoulder (the die's incomplete
-# turns at the shoulder are the thread's runout, pd_transgear_pin_spec
-# .TAIL_THREAD_RUNOUT).  The class 2A major governs the blank, so the Ø
-# prints as a reference (the knob shaft's "THREAD TO RELIEF" precedent).
-TAIL_CALLOUT = f"{TAIL_THREAD} {TAIL_THREAD_CLASS}\nTHREAD TO SHOULDER"
+# design F): #4-40 UNC-2A, die-cut, its FULL thread stated to within the
+# runout of the shoulder (pd_transgear_pin_spec.TAIL_THREAD_RUNOUT: the die's
+# incomplete turns allowed there; machinist review, farm run 4: a thread
+# "to the shoulder" cannot be made with a die).  The class 2A major governs
+# the blank, so the Ø prints as a reference (the knob shaft's "THREAD TO
+# RELIEF" precedent).
+TAIL_CALLOUT = (
+    f"{TAIL_THREAD} {TAIL_THREAD_CLASS} FULL THREAD\n"
+    f"TO WITHIN {inch_text(TAIL_THREAD_RUNOUT, TAIL_THREAD_RUNOUT_PLACES)} OF SHOULDER"
+)
 # The shank's reference Ø links its fits in numbered note 1 (rule 7: a
 # callout carries at most two lines of words; the fit route is the note's).
 # Under the link, the running fit's clearance as a reference (owner ruling

@@ -217,8 +217,19 @@ SEAT_CONTACT_WIDTH_MIN = round(
 # back that the nut's full thread stays on full tail thread at every set
 # gap, and far enough forward that the sleeve's bore never runs onto the
 # tail (pd_transgear_front_nut_spec checks both against
-# transgear_cluster_fit).  The die's runout lands in the Ø.112 neck behind
-# the full thread, at least one pitch wide (rule 16's relief).
+# transgear_cluster_fit).
+#
+# The thread's extent (machinist review, farm run 4, 2026-11-30: a die
+# leaves one to one and a half incomplete turns against a dead shoulder, and
+# the shoulder stands only .0065 over the thread's major, so a thread "to
+# the shoulder" cannot be made): the sheet states the FULL thread, from the
+# tip back to within TAIL_THREAD_RUNOUT of the shoulder, the die's
+# incomplete turns allowed in that last stretch.  That is rule 16's relief
+# with nothing cut: the runout is wider than one pitch and holds the die's
+# one and a half, and the nut's engagement is judged on full thread only,
+# from TAIL_FULL_THREAD_RANGE (rule 18; pd_transgear_front_nut_spec).  A
+# cut relief was not needed: the stated runout leaves the nut its 1.5D at
+# every set gap.
 TAIL_THREAD = "#4-40"
 TAIL_THREAD_CLASS = "UNC-2A"
 TAIL_THREAD_PITCH = 25.4 / 40.0
@@ -227,9 +238,10 @@ TAIL_DIA_PLACES = 3
 TAIL_SHOULDER_STATION = 38.608  # 1.52, head seat to the tail's shoulder
 TAIL_SHOULDER_STATION_PLACES = 2
 TAIL_SHOULDER_STATION_BAND = printed_band_mm(TAIL_SHOULDER_STATION_PLACES, unit=UNIT)
-# The die's runout at the shoulder, the thread's incomplete turns: one and a
-# half pitches, so the full thread starts .04 ahead of the shoulder.
+# The die's runout at the shoulder, the most the full thread may stop short
+# of it: one and a half pitches and over, printed .XX as a limit.
 TAIL_THREAD_RUNOUT = 1.016  # .04
+TAIL_THREAD_RUNOUT_PLACES = 2
 if TAIL_THREAD_RUNOUT < 1.5 * TAIL_THREAD_PITCH - 1e-9:
     raise AssertionError("MHA-PD-23's thread runout is under 1.5 pitches")
 

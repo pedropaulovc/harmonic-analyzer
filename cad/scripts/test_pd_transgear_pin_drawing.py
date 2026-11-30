@@ -89,15 +89,18 @@ def test_the_tail_is_a_die_cut_4_40_under_the_shank() -> None:
     assert lo / 25.4 == pytest.approx(0.1061) and hi / 25.4 == pytest.approx(0.1112)
     assert step.fields["thread"][0] == "#4-40 UNC"
     assert step.fields["thread_process"][0] == "die"
-    # "THREAD TO SHOULDER": the thread is the tail's length, banded by the
-    # two .XX stations that bound it; the die's runout is the spec's.
+    # The thread runs the tail's length, banded by the two .XX stations
+    # that bound it; the callout states the full thread to within the
+    # spec's runout of the shoulder, the most the die leaves incomplete.
     assert {"thread_length", "thread_incomplete_max"} <= set(step.requirements)
     length = spec.TIP_STATION - spec.TIP_DOME_SAG - spec.TAIL_SHOULDER_STATION
     band = spec.TIP_STATION_BAND + spec.TAIL_SHOULDER_STATION_BAND
     assert step.fields["thread_length_nominal"][0] == pytest.approx(length)
     assert step.fields["thread_length"][0] == pytest.approx([length - band, length + band])
     assert step.fields["thread_incomplete_max"][0] == spec.TAIL_THREAD_RUNOUT
-    assert "THREAD TO SHOULDER" in step.fields["callout"][0]
+    assert step.precision["thread_incomplete_max"] == spec.TAIL_THREAD_RUNOUT_PLACES
+    assert "FULL THREAD" in step.fields["callout"][0]
+    assert "THREAD TO SHOULDER" not in step.fields["callout"][0]
     # The model's cosmetic thread runs from the tip dome back to the runout.
     assert part.TIP_ROOT_STATION == pytest.approx(spec.TIP_STATION - spec.TIP_DOME_SAG)
     assert part.V_PROFILE == pytest.approx(
@@ -109,6 +112,26 @@ def test_the_tail_is_a_die_cut_4_40_under_the_shank() -> None:
             * (part.TIP_ROOT_STATION - spec.TAIL_SHOULDER_STATION)
         )
     )
+
+
+def test_the_nut_engages_1_5d_of_full_thread_past_the_stated_runout() -> None:
+    """The stated runout costs the MHA-PD-29 nut no engagement it needs
+    (rule 18): the tail's full thread starts the runout ahead of the
+    shoulder at its forward limit, the nut's rear face can stand on that
+    runout at the tightest set gap, and the nut still engages 1.5D of full
+    thread at every combination of its station and its length (no cut
+    relief: the stated full-thread length adds no machining)."""
+    import pd_transgear_front_nut_spec as nut
+    import transgear_cluster_fit as fit
+
+    full_start = (
+        spec.TAIL_SHOULDER_STATION
+        + spec.TAIL_SHOULDER_STATION_BAND
+        + spec.TAIL_THREAD_RUNOUT
+    )
+    assert spec.TAIL_FULL_THREAD_RANGE[0] == pytest.approx(full_start)
+    assert min(fit.NUT_REAR_STATION_RANGE) + nut.EDGE_BREAK_MAX < full_start
+    assert nut.ENGAGEMENT_WORST >= nut.ENGAGEMENT_FLOOR_D * nut.THREAD_MAJOR - 1e-9
 
 
 def _requirements():
@@ -167,9 +190,16 @@ def _below(name: str) -> str:
 
 def test_the_tail_prints_its_thread_under_a_reference_diameter() -> None:
     """The tail's Ø is the thread's blank: a reference under the #4-40
-    UNC-2A callout, die-cut to the shoulder (the knob shaft's THREAD TO
-    RELIEF precedent); no groove, ring or shim survives on the sheet."""
-    assert _below("TailDia") == "#4-40 UNC-2A\nTHREAD TO SHOULDER"
+    UNC-2A callout (the knob shaft's THREAD TO RELIEF precedent); no groove,
+    ring or shim survives on the sheet. The callout states the full thread
+    to within the die's runout of the shoulder (machinist review, farm run
+    4: a die cannot cut full thread to a dead shoulder .0065 over the
+    major), so the sheet asks for nothing the die cannot make."""
+    assert _below("TailDia") == (
+        "#4-40 UNC-2A FULL THREAD\nTO WITHIN .04 OF SHOULDER"
+    )
+    # Rule 7: the thread and its extent, two rows under the reference Ø.
+    assert len(callouts.callout_rows(_below("TailDia"))) == 2
     assert callouts.REFERENCE_TEXT[("PinProfile", "TailDia")] == {
         callouts.TEXT_PREFIX: "(<MOD-DIAM>",
         callouts.TEXT_SUFFIX: ")",
