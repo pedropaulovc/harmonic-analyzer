@@ -622,9 +622,9 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "File done, still clamped: the length, before tapping."
-instruction_detailed = "Edge finder (900 rpm, console) on the right end from the right: the work X DRO reads the length + .100."
-inspection = "Length {{cad.right_end_length_min_in:.3dot}}–{{cad.right_end_length_max_in:.3dot}}: the DRO {{process.length_dro_min_mm:in.3dot}}–{{process.length_dro_max_mm:in.3dot}}. Over: run pd-platen-guide-05-ends-drill again from its start (set 2650) and Reset at its `M6 T2` stop: the end passes, at the same X, take off what the cutter's spring left; read it again. Under, or still over: scrap it and make another from Setup 1 (both ends and the holes are the program's from one X0)."
+instruction = "File done, still clamped: the length, before tapping. Over: run pd-platen-guide-05-ends-drill again from its start (set 2650) and Reset at its `M6 T2` stop: the end passes, at the same X, take off what the cutter's spring left; read it again."
+instruction_detailed = "Edge finder (900 rpm, console) on the right end from the right: the work X DRO reads the length + .100. Over: run pd-platen-guide-05-ends-drill again from its start (set 2650) and Reset at its `M6 T2` stop: the end passes, at the same X, take off what the cutter's spring left; read it again."
+inspection = "Length {{cad.right_end_length_min_in:.3dot}}–{{cad.right_end_length_max_in:.3dot}}: the DRO {{process.length_dro_min_mm:in.3dot}}–{{process.length_dro_max_mm:in.3dot}}. Under, or still over after the re-run: scrap it and make another from Setup 1 (both ends and the holes are the program's from one X0)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_end_length_band_mm}}" }]
 feed = "hand"
 
@@ -644,7 +644,7 @@ instruction = "The #4-40 spiral-point tap, its thread at least 9/16 long (a stan
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Stop check before the first tap file: measure the tap in the T-handle wrench from its point to the wrench's centre hole. It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the stack, the rail, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: stop; do not tap on this setup."
+instruction = "Stop check before the first tap file: measure the tap in the T-handle wrench from its point to the wrench's centre hole. It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the stack, the rail, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: slide the tap farther into the wrench's chuck and measure again."
 feed = "hand"
 
 [[setups.operations]]

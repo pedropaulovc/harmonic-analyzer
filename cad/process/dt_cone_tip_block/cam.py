@@ -440,6 +440,35 @@ def _saw(
     return lines
 
 
+def _path(
+    start: tuple[float, float, float], lines: list[str], step: float = 0.5
+) -> list[tuple[float, float, float]]:
+    """Every point a file's ``lines`` move the tool through from ``start``,
+    rapids and feeds alike, each straight move sampled at most ``step``
+    apart."""
+    points = [start]
+    x, y, z = start
+    for line in lines:
+        if not re.match(r"G[01]\b", line):
+            continue
+        words = dict(re.findall(r"([XYZ])(-?\d+(?:\.\d+)?)", line))
+        nx, ny, nz = (float(words.get(k, v)) for k, v in (("X", x), ("Y", y), ("Z", z)))
+        n = max(1, math.ceil(math.dist((x, y, z), (nx, ny, nz)) / step))
+        points += [
+            (x + (nx - x) * i / n, y + (ny - y) * i / n, z + (nz - z) * i / n)
+            for i in range(1, n + 1)
+        ]
+        x, y, z = nx, ny, nz
+    return points
+
+
+def _box_gap(box: dict[str, Any], point: tuple[float, ...]) -> float:
+    """The plan distance from ``point`` to ``box``'s rectangle (0 inside)."""
+    dx = max(box["x"][0] - point[0], 0.0, point[0] - box["x"][1])
+    dy = max(box["y"][0] - point[1], 0.0, point[1] - box["y"][1])
+    return math.hypot(dx, dy)
+
+
 def _saw_depths(depth: float, max_step: float) -> list[float]:
     """Depths of the saw's passes into the end, the slit's ``depth`` last: the
     first half a step (a light cut that proves the arbor's friction drive
@@ -1054,15 +1083,8 @@ def context(
         raise ValueError(
             "process.spacer_under_max_mm is finer than the thinnest feeler leaf"
         )
-    # The spindle nose, saw_nose_above_min_mm or more above the saw's upper
-    # face, passes over everything in the vise at the cut (the saw's lowest
-    # height): the block's W and the spacer strip standing on the vise bed.
+    # The spacer strip's top, a keep-out of the saw's file (below).
     strip_top = bar_w_max - p["riser_height_mm"]
-    tallest = max(f["west_face"]["width"][1], strip_top, lying_grip)
-    if saw_z + thick + nose_above < tallest + NOSE_CLEAR_MM - 1e-6:
-        raise ValueError(
-            "process.saw_nose_above_min_mm: the spindle nose does not clear the vise's load"
-        )
     _agree(plan, "saw_clear_z_mm", f["west_face"]["width"][1] + CLEAR_MM + below)
     saw_clear = p["saw_clear_z_mm"]
     _agree(plan, "saw_touch_x_mm", radius - TOUCH_IN_MM)
@@ -1521,6 +1543,38 @@ def context(
     )
     block = _box("the block", (-length, 0.0), (-depth, 0.0), f["west_face"]["width"][1])
     solids = slit_jaws + slit_stacks + [slit_strip, block]
+    # The spindle nose (process.spindle_nose_dia_mm, the mill's record) stands
+    # saw_nose_above_min_mm or more over the saw's upper face, the thinnest
+    # blade the plan accepts setting it lowest. Swept along every point the
+    # saw's file visits, from the touch-off it starts at through every rapid
+    # and feed, it passes NOSE_CLEAR_MM over each shape under it: a shape
+    # under the swept path sets the bound at its own top. At the slit's full
+    # depth the nose reaches past TOP over W; the spacer strip stands at the
+    # jaws' far end and never comes under it.
+    nose_r = p["spindle_nose_dia_mm"] / 2
+    nose_lift = p["blade_min_mm"] + nose_above
+    saw_path = _path(
+        (p["saw_touch_x_mm"], p["saw_touch_y_mm"], width),
+        _saw(saw_xs[:1], saw_z, saw_y, width, saw_clear)
+        + _saw(saw_xs[1:], saw_z, saw_y, width, saw_clear),
+    )
+    for s in solids:
+        under = [q for q in saw_path if _box_gap(s, q) < nose_r - 1e-6]
+        if under and min(q[2] for q in under) + nose_lift < s["z_top"] + NOSE_CLEAR_MM - 1e-6:
+            raise ValueError(
+                f"process.saw_nose_above_min_mm: the spindle nose comes within "
+                f"{NOSE_CLEAR_MM} mm of {s['name']} on the saw's path"
+            )
+    # A flange on the arbor, wider than its body, that the depth rod in Setup
+    # 10 may stop on below the nose: at most saw_flange_dia_max_mm across, it
+    # stays ARBOR_CLEAR_MM right of TOP at the slit's full depth and comes
+    # over no shape at any height above the saw (the keep-out below), so the
+    # rod is taken past it to the nose.
+    flange_r = p["saw_flange_dia_max_mm"] / 2
+    if flange_r > saw_xs[-1] - ARBOR_CLEAR_MM + 1e-6:
+        raise ValueError(
+            "process.saw_flange_dia_max_mm: a flange that wide comes over TOP"
+        )
 
     def reach(part: str, lo: float) -> list[dict[str, Any]]:
         """``solids`` as bands of the programmed Z (the saw's lower face) in
@@ -1735,12 +1789,15 @@ def context(
     # (Z0 raised proof_raise: every part that much higher over the same
     # shapes): the body above the saw (from its upper face up, as far as the
     # spindle) and the cap with its screw below it (down to the screw head's
-    # bound). The spindle nose is over every shape at the cut (checked with
-    # process.saw_nose_above_min_mm above).
+    # bound). The spindle nose, swept over the same shapes (checked on the
+    # recipe's own path with process.saw_nose_above_min_mm above), here on
+    # the posted file: a shape's band rises by the nose's height over the saw
+    # less NOSE_CLEAR_MM.
     for lift, when in ((0.0, ""), (proof_raise, ", proved in air")):
         for part, radius_of, lo in (
             ("the arbor's body above the saw", body_r, thick),
             ("the arbor's cap and screw below the saw", cap_r, -below),
+            ("the arbor's flange above the saw", flange_r, thick),
         ):
             expect.append(
                 [
@@ -1749,6 +1806,18 @@ def context(
                     {"radius": radius_of, "boxes": reach(part + when, lo + lift)},
                 ]
             )
+        expect.append(
+            [
+                name,
+                "keep_out",
+                {
+                    "radius": nose_r,
+                    "boxes": reach(
+                        "the spindle nose" + when, nose_lift - NOSE_CLEAR_MM + lift
+                    ),
+                },
+            ]
+        )
     for program, key, top in (
         ("dt-cone-tip-block-05-foot-tap", "tap_foot", length),
         ("dt-cone-tip-block-07-pinch-tap", "tap_pinch", width),

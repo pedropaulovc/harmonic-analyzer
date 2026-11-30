@@ -333,11 +333,28 @@ saw_drive_torque_max_nm = 22.1
 # face (a countersunk head sits flush or under; no cut or move of this setup
 # brings the cap over the block, the jaws or the stacks, so the bound only
 # sets the clear height and the length below). The spindle nose, or anything
-# wider than the body, stands at least .43 in above the saw's upper face:
-# then it passes 1 mm or more over the spacer strip's top and over W at the
-# cut. The record gives about .90 (1.4 less the .50 cap).
+# wider than the body, stands at least .365 in above the saw's upper face.
+# cam.py sweeps the nose's Ø (spindle_nose_dia_mm, the mill's record:
+# machines.pm-30mv spindle_nose_od_in 1.736) along every point of
+# dt-cone-tip-block-11-slit from the touch-off on, and needs it 1 mm over
+# each shape under that path at the thinnest blade (blade_min_mm). Only W's
+# TOP end comes under it, at the slit's full depth (the nose's edge .09 left
+# of TOP): W's .680 MAX + 1 mm less the saw's lower face and the thinnest
+# blade is .361. The spacer strip stands at the jaws' far end, about 6 in
+# left of the nose's path, so its top (.755 over the stacks), which once set
+# a .43 bound, does not bind (owner ruling 2026-11-29, failure actions: a
+# remount reading under the old .43 had no remedy). The quill collar
+# (Ø4.24) stands higher still. The record gives about .90 (1.4 less the .50
+# cap).
 saw_screw_stand_max_mm = 6.35
-saw_nose_above_min_mm = 10.922
+saw_nose_above_min_mm = 9.271
+spindle_nose_dia_mm = 44.0944
+# A flange on the arbor above the saw, wider than the body, may stop
+# Setup 10's depth rod short of the nose: up to this across (1.470) it
+# stays 1 mm right of TOP at the slit's full depth (the saw's centre .779
+# right of TOP) and comes over nothing in the vise (cam.py), so the rod is
+# read again past it, up to the nose.
+saw_flange_dia_max_mm = 37.338
 # From those (cam.py recomputes all three): the reach past the arbor, (saw −
 # body or cap)/2 − 1.0 mm clear of the TOP end, 18.05 mm on both sides of
 # the saw (the slit is 15.128 deep: body and cap pass 3.92 mm right of TOP
@@ -1255,7 +1272,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Spindle stopped (`M5`). Take out the collet. Wipe the arbor's shank and the spindle's taper clean; the arbor with its saw into the spindle, cap down, drawbar tight. Calipers' depth rod: the arbor's body from the saw's upper face up to the first thing wider than it (the arbor's flange or the spindle nose)."
-inspection = "{{process.saw_nose_above_min_mm:in.2dot}} or more (about .90 expected). Less: the saw is not flat on the arbor's shoulder or the arbor not seated in the taper; mount both again and read again. Still less: run no saw program and note the reading in the logbook."
+inspection = "{{process.saw_nose_above_min_mm:in.3dot}} or more (about .90 expected). Less: reseat the saw on the shoulder and the arbor in the taper; read again. Rod on a flange under Ø{{process.saw_flange_dia_max_mm:in.3dot}}: it passes right of TOP; read outside it, saw face to spindle nose. Still less: it is not the R8 stepped arbor in Tools; fit that one with its saw, then this op again."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.saw_nose_above_min_mm}}", "{{process.saw_arbor_nose_to_cap_mm}}"] }]
 feed = "hand"
 
