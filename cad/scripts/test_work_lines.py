@@ -36,6 +36,9 @@ def test_the_dumped_result_is_read_back_in_sheet_order():
     assert work_lines.parse(dom) == [("10", 3), ("20", 7)]
     with pytest.raises(RuntimeError, match="no work-lines result"):
         work_lines.parse("<html><body></body></html>")
+    # A sheet whose markup the probe no longer finds fails loud, never passes.
+    with pytest.raises(RuntimeError, match="no operation rows found"):
+        work_lines.parse('<html><body><pre id="work-lines">[]</pre></body></html>')
 
 
 def test_only_an_operation_over_six_lines_is_a_finding():

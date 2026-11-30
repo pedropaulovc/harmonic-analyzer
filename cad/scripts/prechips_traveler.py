@@ -462,7 +462,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             with print_slot(), _telemetry.span("work_lines", stem=args.stem):
                 walls = work_lines.check(printer, sheets[_process_plans.PDF_PROFILE])
-        except RuntimeError as exc:
+        except Exception as exc:  # noqa: BLE001 - any gate error refuses the render, outputs removed
             return _fail(root, args.stem, exc, 1, outputs)
         if walls:
             exc = RuntimeError(

@@ -87,11 +87,19 @@ def probe_html(sheet_html: str) -> str:
 
 
 def parse(dom: str) -> list[tuple[str, int]]:
-    """The (op number, lines) pairs the probe left in the dumped DOM."""
+    """The (op number, lines) pairs the probe left in the dumped DOM. None
+    found is an error, not a pass: prechips is unpinned, and a release that
+    renames the operations table must not switch the gate off unseen."""
     found = _RESULT.search(dom)
     if found is None:
         raise RuntimeError("the browser's DOM dump carries no work-lines result")
-    return [(str(op), int(lines)) for op, lines in json.loads(html.unescape(found[1]))]
+    rows = [(str(op), int(lines)) for op, lines in json.loads(html.unescape(found[1]))]
+    if not rows:
+        raise RuntimeError(
+            "no operation rows found (table.operations > tr > td.op-number): "
+            "has prechips changed the sheet's markup?"
+        )
+    return rows
 
 
 def measure(browser_path: str, sheet: Path) -> list[tuple[str, int]]:
@@ -101,7 +109,7 @@ def measure(browser_path: str, sheet: Path) -> list[tuple[str, int]]:
         page.write_text(probe_html(sheet.read_text(encoding="utf-8")), encoding="utf-8")
         cmd = [
             browser_path, "--headless", "--disable-gpu", "--no-first-run",
-            f"--user-data-dir={Path(tmp) / 'profile'}", _WINDOW, "--dump-dom", page.as_uri(),
+            f"--user-data-dir={Path(tmp) / 'profile'}", _WINDOW, "--dump-dom", page.resolve().as_uri(),
         ]
         try:
             result = subprocess.run(

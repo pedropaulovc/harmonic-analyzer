@@ -51,12 +51,12 @@ def _uv_stub(
     code or ``(code, stderr)``. A browser call writes a PDF naming the sheet it
     printed, unless ``printed`` is False. The browser's layout probe
     (``work_lines``, not recorded in the calls) reports ``lines``: (op, count)
-    pairs, none by default."""
+    pairs, one op of one line by default."""
     calls = []
 
     def run(cmd, **kwargs):
         if "--dump-dom" in cmd:
-            result = json.dumps(lines or [])
+            result = json.dumps(lines or [["10", 1]])
             return subprocess.CompletedProcess(cmd, 0, f'<pre id="work-lines">{result}</pre>', "")
         calls.append(cmd)
         if cmd[0] != _UV:
