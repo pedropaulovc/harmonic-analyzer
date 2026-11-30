@@ -188,13 +188,13 @@ ref = "jig-files"
 
 [[setups]]
 machine_kind = "lathe"
-title = "Short: face the sawn end, turn the stub's pilot, centre-drill it"
+title = "Short: face the sawn end, turn the stub's tip, centre-drill it"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} × {{process.bar_length_in:g}} in piece, {{process.short_stickout_mm:in.2dot}} in out of the jaw fronts (rule), the rest in the jaws and the chuck."
 datum = "Z0 (carriage DRO) the thread's end plane, {{process.centre_stub_in:.3dot}} in back from the end faced in Op 10."
-diagram = { file = "diagrams/short.svg", alt = "To scale: the 5/8 piece .32 out of the 3-jaw; the AR tool facing the sawn end to Z+.300; the pilot Ø.110 to come on the stub's outer .20." }
+diagram = { file = "diagrams/short.svg", alt = "To scale: the 5/8 piece .32 out of the 3-jaw; the AR tool facing the sawn end to Z+.300; the stub tip Ø.110 to come on the stub's outer .20." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.short_stickout_mm}}", minimum_diameter_mm = "{{process.pilot_dia_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = 0.0 }
 
@@ -212,13 +212,13 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
 turning_cuts = [
-  { name = "Stub pilot", phase = "rough", start_z_mm = "{{process.pilot_start_z_mm}}", end_z_mm = "{{process.pilot_end_z_mm}}", kept_start_z_mm = "{{process.centre_stub_mm}}", kept_end_z_mm = "{{process.pilot_end_z_mm}}", start_diameter_mm = "{{cad.stock_dia_mm}}", end_diameter_mm = "{{process.pilot_dia_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{process.pilot_dia_mm}}" },
+  { name = "Stub tip", phase = "rough", start_z_mm = "{{process.pilot_start_z_mm}}", end_z_mm = "{{process.pilot_end_z_mm}}", kept_start_z_mm = "{{process.centre_stub_mm}}", kept_end_z_mm = "{{process.pilot_end_z_mm}}", start_diameter_mm = "{{cad.stock_dia_mm}}", end_diameter_mm = "{{process.pilot_dia_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{process.pilot_dia_mm}}" },
 ]
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the stub's pilot from the faced end to Z+{{process.pilot_end_z_in:.3dot}} to Ø{{process.pilot_dia_in:.3dot}} (.105–.112, calipers), passes of .030 or less on the radius, square shoulder: the threading bit starts its passes over it in Setup 2."
+instruction = "Turn the stub's tip from the faced end to Z+{{process.pilot_end_z_in:.3dot}} to Ø{{process.pilot_dia_in:.3dot}} (.105–.112, calipers), passes of .030 or less on the radius, square shoulder: the threading bit starts its passes over it in Setup 2."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.pilot_dia_mm}}"
@@ -229,8 +229,8 @@ speed_kind = "spindle"
 tool = "centre-drill"
 drilling = "none"
 sizing = "other"
-instruction = "Centre-drill the pilot's end with the size 1 centre drill from the tailstock chuck, to about Ø.07 at the countersink."
-diagram = { file = "diagrams/short-centre.svg", alt = "To scale across: the size 1 centre drill from the tailstock in the pilot's end, its countersink about Ø.07." }
+instruction = "Centre-drill the stub tip's end with the size 1 centre drill from the tailstock chuck, to about Ø.07 at the countersink."
+diagram = { file = "diagrams/short-centre.svg", alt = "To scale across: the size 1 centre drill from the tailstock in the stub tip's end, its countersink about Ø.07." }
 settings = "lathe-centre-1018"
 cut_diameter_mm = 1.191
 
@@ -241,9 +241,9 @@ uses = ["dead-centre", "nut", "pins"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Loosen the jaws, draw the piece out until the stub's faced end stands {{cad.stickout_in:.3dot}} in from the jaw fronts (rule), and tighten: {{process.bar_length_in:g}} − {{cad.stickout_in:.3dot}} in stays in the jaws. The tailstock dead centre in the pilot's centre hole until Op 190; the tailstock backed off only where an op says."
+holding = "Loosen the jaws, draw the piece out until the stub's faced end stands {{cad.stickout_in:.3dot}} in from the jaw fronts (rule), and tighten: {{process.bar_length_in:g}} − {{cad.stickout_in:.3dot}} in stays in the jaws. The tailstock dead centre in the stub tip's centre hole until Op 190; the tailstock backed off only where an op says."
 datum = "Z0 (carriage DRO) the thread's end plane again: each tool is touched on the stub's faced end and set to Z+{{process.centre_stub_in:.3dot}} (Ops 50, 140), the blade as its ops say."
-diagram = { file = "diagrams/long.svg", alt = "To scale: the piece {{cad.stickout_in:.2dot}} out of the 3-jaw, the dead centre in the pilot; the AR tool turning the grip Ø.61 from Z+.20 toward the chuck, past the part-off kerf." }
+diagram = { file = "diagrams/long.svg", alt = "To scale: the piece {{cad.stickout_in:.2dot}} out of the 3-jaw, the dead centre in the stub tip; the AR tool turning the grip Ø.61 from Z+.20 toward the chuck, past the part-off kerf." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.step_relief_turn_min_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = "{{cad.jaw_z_mm}}", centre_z_mm = "{{process.centre_stub_mm}}" }
 
@@ -253,7 +253,7 @@ instruction = "Swap the drill chuck for the dead centre, a dab of {{fluid.centre
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "AR tool: spindle stopped, touch it on the stub's faced end and set DRO Z+{{process.centre_stub_in:.3dot}}. By hand: its point at Z+{{process.turn_start_z_in:.3dot}} over the pilot clears the dead centre with daylight; run the carriage to Z{{process.grip_turn_end_z_mm:in.3dot}}: the tool stays clear of the jaws."
+instruction = "AR tool: spindle stopped, touch it on the stub's faced end and set DRO Z+{{process.centre_stub_in:.3dot}}. By hand: its point at Z+{{process.turn_start_z_in:.3dot}} over the stub tip clears the dead centre with daylight; run the carriage to Z{{process.grip_turn_end_z_mm:in.3dot}}: the tool stays clear of the jaws."
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
@@ -340,7 +340,7 @@ tool = "blade"
 drilling = "none"
 sizing = "other"
 instruction = "Thread relief: the blade's chuck-side face on the pilot's end face (Z{{cad.step_relief_far_out_far_z_mm:in.3dot}}), touching a cigarette paper; cross slide zeroed on the miked blank. Plunge (the blank's reading − .112)/2 on the radius: the relief Ø{{cad.step_relief_dia_min_in:.3dot}}–{{cad.step_relief_dia_max_in:.3dot}}, its .0625 width the blade's."
-diagram = { file = "diagrams/long-relief.svg", alt = "To scale: the 1/16 P1 blade, its chuck-side face on the pilot's end face, plunged to the relief's Ø.112 at the thread's inner end; the dead centre in the pilot." }
+diagram = { file = "diagrams/long-relief.svg", alt = "To scale: the 1/16 P1 blade, its chuck-side face on the pilot's end face, plunged to the relief's Ø.112 at the thread's inner end; the dead centre in the stub tip." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.thread_blank_dia_mm}}"
 
@@ -351,7 +351,7 @@ tool = "sharp"
 drilling = "none"
 sizing = "other"
 instruction = "Shoulder groove: the sharp-nose tool's chuck-side corner on the shoulder face; cross slide zeroed on the roughed seat. Plunge (the roughed seat's reading − .220)/2 on the radius, back out, move .010 toward the tailstock and plunge again: Ø{{cad.groove_dia_min_in:.2dot}}–{{cad.groove_dia_max_in:.2dot}}, {{cad.groove_width_min_in:.2dot}}–{{cad.groove_width_max_in:.2dot}} wide, corners R{{cad.groove_corner_r_max_in:.3dot}} max (the nose)."
-diagram = { file = "diagrams/long-groove.svg", alt = "To scale: the sharp-nose tool plunged into the roughed seat at the shoulder face to Ø.22, the shoulder groove .02 wide; the dead centre in the pilot." }
+diagram = { file = "diagrams/long-groove.svg", alt = "To scale: the sharp-nose tool plunged into the roughed seat at the shoulder face to Ø.22, the shoulder groove .02 wide; the dead centre in the stub tip." }
 settings = "lathe-sharp-nose-1018"
 feed = "cross-slide handwheel, light"
 cut_diameter_mm = "{{process.seat_rough_dia_mm}}"
@@ -369,7 +369,7 @@ cut_diameter_mm = "{{cad.step_pilot_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Threading bit on centre height, square to the axis, compound at 29°, gearbox on 32 TPI. Spindle stopped: touch its point on the stub's faced end, set DRO Z+{{process.centre_stub_in:.3dot}}; on the blank's O.D. over a cigarette paper, zero the cross slide. By hand: its point at Z+{{process.turn_start_z_in:.3dot}} over the pilot clears the dead centre."
+instruction = "Threading bit on centre height, square to the axis, compound at 29°, gearbox on 32 TPI. Spindle stopped: touch its point on the stub's faced end, set DRO Z+{{process.centre_stub_in:.3dot}}; on the blank's O.D. over a cigarette paper, zero the cross slide. By hand: its point at Z+{{process.turn_start_z_in:.3dot}} over the stub tip clears the dead centre."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -378,12 +378,12 @@ tool = "thread"
 drilling = "none"
 sizing = "other"
 instruction = "Single-point {{cad.thread_designation}}: each pass from Z+{{process.turn_start_z_in:.3dot}} toward the chuck; at DRO Z-{{process.thread_retract_start_in:.3dot}} back the cross slide out briskly, clear by Z-{{process.thread_retract_clear_in:.3dot}} (in the relief), stop, half-nuts closed; reverse back to Z+{{process.turn_start_z_in:.3dot}}, cross slide to its zero, compound in .002–.003, again. Stop at about .020 of compound."
-diagram = { file = "diagrams/long-thread.svg", alt = "To scale: the 5/16 threading bit, its point at Z+.20 over the pilot, cutting the #8-32 toward the chuck and backed out in the relief; the dead centre in the pilot." }
+diagram = { file = "diagrams/long-thread.svg", alt = "To scale: the 5/16 threading bit, its point at Z+.20 over the stub tip, cutting the #8-32 toward the chuck and backed out in the relief; the dead centre in the stub tip." }
 settings = "lathe-thread-1018"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped, half-nuts closed, the bit backed out: withdraw the tailstock; run the #8-32 nut on over the pilot by the fingers. Bring the dead centre back, snug, with a fresh dab of {{fluid.centre}}."
+instruction = "Spindle stopped, half-nuts closed, the bit backed out: withdraw the tailstock; run the #8-32 nut on over the stub tip by the fingers. Bring the dead centre back, snug, with a fresh dab of {{fluid.centre}}."
 inspection = "The nut runs from the thread's end to the relief by the fingers, no wrench, without shake; tight: another .001 of compound as Op 150, then try again."
 gauge_checks = "other"
 
@@ -413,8 +413,8 @@ speed_kind = "spindle"
 tool = "blade"
 drilling = "none"
 sizing = "other"
-instruction = "Lower the blade to about Ø.13; bring its chuck-side face onto the pilot's shoulder and set DRO Z there to +{{process.pilot_end_z_in:.3dot}}. Cut in with that face at Z0 to about Ø.04, the centre still in. Stop the spindle, withdraw the tailstock and snap the stub off by hand, bent, not twisted."
-diagram = { file = "diagrams/long-stub.svg", alt = "To scale: the 1/16 P1 blade, its chuck-side face at Z0, the thread's end, cutting the stub off; the dead centre still in the pilot." }
+instruction = "Lower the blade to about Ø.13; bring its chuck-side face onto the stub tip's shoulder and set DRO Z there to +{{process.pilot_end_z_in:.3dot}}. Cut in with that face at Z0 to about Ø.04, the centre still in. Stop the spindle, withdraw the tailstock and snap the stub off by hand, bent, not twisted."
+diagram = { file = "diagrams/long-stub.svg", alt = "To scale: the 1/16 P1 blade, its chuck-side face at Z0, the thread's end, cutting the stub off; the dead centre still in the stub tip." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.thread_blank_dia_mm}}"
 
