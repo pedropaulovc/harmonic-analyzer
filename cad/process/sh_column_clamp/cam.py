@@ -582,7 +582,7 @@ def _front_context(
     tip = -(p["drill_past_mm"] + _point(d9))
     _agree(plan, "drill_tip_height_mm", tip)
 
-    # Vise: upright on the single 1 in pair, lying on the stacked risers.
+    # Vise: upright on the single 5/8 in pair, lying on the stacked risers.
     upright_grip = p["vise_jaw_height_mm"] - p["parallel_height_mm"]
     lying_grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
     _agree(plan, "upright_grip_mm", upright_grip)
@@ -1109,7 +1109,7 @@ def _back_context(
     tip = -(p["drill_past_mm"] + _point(d29))
     _agree(plan, "drill_tip_height_mm", tip)
 
-    # Vise: upright on the single 1 in pair, lying on the stacked risers.
+    # Vise: upright on the single 5/8 in pair, lying on the stacked risers.
     upright_grip = p["vise_jaw_height_mm"] - p["parallel_height_mm"]
     lying_grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
     _agree(plan, "upright_grip_mm", upright_grip)
@@ -1283,8 +1283,8 @@ def _back_context(
     _agree(plan, "bore_tip_height_mm", bore_bottom)
     collet_face = bore_bottom + p["bore_mill_projection_min_mm"]
     for what, z in (
-        ("the 1-2-3 block", p["spacer_block_height_mm"] - p["parallel_height_mm"]),
-        ("the fixed jaw", upright_grip),
+        ("the 1-2-3 block", p["spacer_block_height_mm"] - p["pair_parallel_height_mm"]),
+        ("the fixed jaw", p["vise_jaw_height_mm"] - p["pair_parallel_height_mm"]),
     ):
         if collet_face <= z:
             raise ValueError(
@@ -1588,7 +1588,7 @@ def _back_context(
             "fixed jaw",
             (pair_mid - jaw_w / 2, pair_mid + jaw_w / 2),
             (pre_min, pre_min + JAW_DEPTH_MM),
-            upright_grip,
+            p["vise_jaw_height_mm"] - p["pair_parallel_height_mm"],
         ),
         _box(
             "1-2-3 block",
@@ -1597,7 +1597,7 @@ def _back_context(
                 bore_x + p["spacer_block_width_mm"] / 2,
             ),
             (-front_max - p["spacer_block_length_mm"], -front_min),
-            p["spacer_block_height_mm"] - p["parallel_height_mm"],
+            p["spacer_block_height_mm"] - p["pair_parallel_height_mm"],
         ),
         _box(
             "front parallel",
