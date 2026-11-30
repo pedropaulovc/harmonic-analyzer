@@ -136,12 +136,14 @@ form_back_y_mm = 44.789
 tube_stop_x_mm = -62.72
 arc_from_end_mm = 113.52
 form_section_y_mm = 120.989
-# Work-zero entries: the .200 edge finder on plate A's left end and back
-# edge; on plate B's right end (the recipe recomputes all three).
-x_set_mm = -116.06
-x_set_b_mm = 116.06
-y_set_mm = 47.329
-z_set_mm = 0.051
+# Work-zero entries: the 3D probe (its effective radius probe_radius_mm, half
+# the cnc.touch-probe calibrated tip) on plate A's left end and back edge; on
+# plate B's right end (the recipe recomputes all three). Z0 is the plate top,
+# touched with the same probe.
+probe_radius_mm = 1.395
+x_set_mm = -114.915
+x_set_b_mm = 114.915
+y_set_mm = 46.184
 # The 1/2 in end mill: the arc through in equal levels no deeper than
 # slot_step_mm, its tip cutter_tip_below_mm under the thickest plate.
 half_cutter_dia_mm = 12.7
@@ -256,9 +258,9 @@ name = "48 in steel rule"
 ref = "steel-rule-48"
 
 [[tools]]
-id = "feelers"
-name = "Feeler gauges"
-ref = "feeler-gauges"
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
 
 # --- Setup 1: the tube -------------------------------------------------------
 [[setups]]
@@ -341,8 +343,8 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "CNC mill: bend form plate A"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / table, vise off"
+uses = ["probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Vise off. Plate A, its A face up and its back edge toward the column, on three 1-2-3 blocks lying flat (1 in up), one under each step clamp (LMS 1268): left {{process.clamp_left_from_end_mm:in.2f}} in from the left end and {{process.clamp_left_from_back_mm:in.2f}} in from the back edge (block 3 in along X); middle {{process.clamp_mid_from_end_mm:in.2f}} and {{process.clamp_mid_from_back_mm:in.2f}} (block 2 in along X); waste {{process.clamp_waste_from_end_mm:in.2f}} and {{process.clamp_waste_from_back_mm:in.3f}} (block 2 in along X, half under the plate). The left and middle straps from studs beyond the left end, the waste strap from a stud beyond the right end."
@@ -359,8 +361,8 @@ instruction = "Clamp plate A on its blocks as the setup's holding says, A face u
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet). Its tip just dragging a .002 feeler leaf on the plate top: `G10 L20 P1 Z{{process.z_set_mm:in.4dot}}`. Edge finder on the left end: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}`; on the back edge: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`."
-instruction_detailed = "Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet). Its tip just dragging a .002 feeler leaf on the plate top: `G10 L20 P1 Z{{process.z_set_mm:in.4dot}}`. Edge finder (900 rpm): on the left end from the left, 1/2 in behind the front edge, clear of the left block: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}`; on the back edge from behind: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (entries allow for its .100 radius). Edge finder out."
+instruction = "3D probe, ball over the plate top: `G10 L20 P1 Z0`; on the left end: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}`; on the back edge: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
+instruction_detailed = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. On the left end toward +X, 1/2 in behind the front edge, clear of the left block: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}`; on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (entries allow for its .0549 radius). Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
 feed = "hand"
 
 [[setups.operations]]
@@ -427,8 +429,8 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "CNC mill: bend form plate B"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / table, vise off"
+uses = ["probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As plate A, mirrored: plate B, its B face up and its back edge toward the column, on three 1-2-3 blocks under three step clamps (LMS 1268): the form's clamps {{process.clamp_left_from_end_mm:in.2f}} and {{process.clamp_mid_from_end_mm:in.2f}} in from the right end, from studs beyond the right end; the waste's {{process.clamp_waste_from_end_mm:in.2f}} in from the right end, from a stud beyond the left end. Distances from the back edge as plate A's."
@@ -443,8 +445,8 @@ instruction = "Clamp plate B on its blocks as the setup's holding says, B face u
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet). Its tip just dragging a .002 feeler leaf on the plate top: `G10 L20 P1 Z{{process.z_set_mm:in.4dot}}`. Edge finder on the right end: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}`; on the back edge: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`."
-instruction_detailed = "Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet). Its tip just dragging a .002 feeler leaf on the plate top: `G10 L20 P1 Z{{process.z_set_mm:in.4dot}}`. Edge finder (900 rpm): on the right end from the right, 1/2 in behind the front edge, clear of the right block: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}`; on the back edge from behind: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (entries allow for its .100 radius). Edge finder out."
+instruction = "3D probe, ball over the plate top: `G10 L20 P1 Z0`; on the right end: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}`; on the back edge: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
+instruction_detailed = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. On the right end toward −X, 1/2 in behind the front edge, clear of the right block: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}`; on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (entries allow for its .0549 radius). Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
 feed = "hand"
 
 [[setups.operations]]

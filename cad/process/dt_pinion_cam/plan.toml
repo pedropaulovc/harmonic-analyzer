@@ -7,13 +7,13 @@
 #   second. Parting to length removes a second facing chucking; the parting
 #   pip sits inside the eccentric bore and is drilled away.
 # - Setup 2, PM-30MV CNC, vise: the cam upright on its faced front face,
-#   gripped on the turned O.D.; the fixed jaw and the edge finder locate the
+#   gripped on the turned O.D.; the fixed jaw and the 3D probe locate the
 #   O.D. axis and dt-pinion-cam-01-bore spots, drills C and reams .2510 through at the drawn
 #   offset. The lathe was not chosen for the bore: the shop records only the
 #   3-jaw (workholding.chuck-3jaw-6), so an offset bore there means shimming
 #   a jaw by trial; on the mill the offset is a program coordinate.
 # - Setup 3, PM-30MV, vise: the cam lying, thick side up, oriented by a 1/4
-#   drill shank in the bore and the edge finder; dt-pinion-cam-02-set-screw spots and drills #50
+#   drill shank in the bore and the 3D probe; dt-pinion-cam-02-set-screw spots and drills #50
 #   into the bore, dt-pinion-cam-03-set-screw-tap brings the tap guide over it for hand tapping #2-56
 #   (FluidNC cannot rigid-tap; as mg_magnifying_clamp). No drill press is
 #   recorded in the shop.
@@ -139,9 +139,8 @@ tap_tip_below_jaw_top_mm = 16.057
 # in the bore may sit at most 2.0 × tan 1° = 0.0349 mm off Y0. cam.py
 # computes it from the export. The shank rests on the bore's bottom under
 # gravity, so its .001–.0015 in clearance goes into Z, not Y; what is left
-# is the edge finder's repeatability (.0002 in, 0.005 mm, the usual figure
-# for a mechanical edge finder at 900 rpm; not measured in this shop), well
-# inside the band.
+# is the 3D probe's touch, its ball trued to .0002 in (0.005 mm; the shop's
+# standing Zeroing row), well inside the band.
 orient_band_mm = 0.0349
 # Speeds and feeds, authored in the operations: LittleMachineShop "Cutting
 # Speeds", Drilling & Reaming, Plain carbon steels 1006-1026 (read
@@ -204,10 +203,6 @@ id = "tap-2-56"
 name = "#2-56 plug tap"
 ref = "tap-2-56-plug"
 [[tools]]
-id = "feeler"
-name = "Feeler gauges"
-ref = "feeler-gauges"
-[[tools]]
 id = "files"
 name = "Files"
 ref = "jig-files"
@@ -216,6 +211,11 @@ ref = "jig-files"
 id = "square"
 name = "Combination square"
 ref = "combination-square-starrett-c11h-12"
+
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
 
 [[setups]]
 machine_kind = "lathe"
@@ -308,8 +308,8 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.cam_od_length_band_mm}}" 
 [[setups]]
 machine_kind = "other"
 title = "Ream the eccentric bore"
-uses = ["feeler"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat; check with the calipers before loading). A 1 in parallel with a 1/2 in parallel on it, both 1/8 in thick, against each jaw (1.5 in stacks). The cam upright on both stacks, face F DOWN, gripped on its O.D., centred on the jaws: its lower {{process.bore_grip_mm:in.3dot}} is in the jaws, its rear face stands above the jaw tops. Tap it down onto both stacks while closing the vise. Under the bore the {{process.bore_parallel_gap_mm:in.3dot}} gap between the stacks: the bore is offset ALONG the jaws, so the drill and reamer run out into that gap. Before Cycle Start look under the cam from the side: both stacks against the jaws, the gap clear."
@@ -325,12 +325,12 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Y0: the O.D. axis, half the miked O.D. from the fixed jaw. X0: the O.D. axis, midway between its left and right sides at Y0."
-instruction_detailed = "Edge finder (900 rpm) on the fixed jaw's face beside the cam: `G10 L20 P1 Y(half your O.D. reading − .1000)`; for .575, Y.1875. MDI `G0 Y0`. Edge finder down beside the O.D. between the jaws, on the LEFT side from the left: `G10 L20 P1 X0`. On the RIGHT side from the right: `G10 L20 P1 X(half the DRO X reading)`."
+instruction_detailed = "3D probe toward +Y on the fixed jaw's face beside the cam: `G10 L20 P1 Y(half your O.D. reading − .0549)`; for .575, Y.2326. Raise Z clear of the work; MDI `G0 Y0`. Probe down beside the O.D. between the jaws, on the LEFT side toward +X: `G10 L20 P1 X0`. On the RIGHT side toward −X: `G10 L20 P1 X(half the DRO X reading)`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Z0: the rear face, the centre drill's point on a .002 feeler leaf at X-.1575 Y0, clear of the parting pip."
-instruction_detailed = "Console `M6 T1` (#2 centre drill). MDI `G0 X-.1575 Y0` (on the flat rear face, clear of the parting pip at the axis). Spindle stopped, its point just dragging a .002 leaf there: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Z0: the rear face, the 3D probe at X-.1575 Y0, clear of the parting pip."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.1575 Y0` (on the flat rear face, clear of the parting pip at the axis); ball over the rear face: `G10 L20 P1 Z0`. Probe out."
 feed = "hand"
 
 [[setups.operations]]
@@ -385,8 +385,8 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Drill and tap the set-screw hole"
-uses = ["square"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["square", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1 in parallel, 1/8 in thick, against each jaw. The cam lying along the jaws, face F to the LEFT, its rear face {{process.cross_jaw_end_mm:in.2f}} in from the jaws' RIGHT ends, its O.D. on the parallels' inner top edges, the bore BELOW the O.D.'s centre (thick wall up). A 1/4 in drill from the 115-piece index, shank first, in the bore from the right, standing out past the jaw ends. The other cam (or, for the second, the finished first) lies the same way at the jaws' LEFT ends as the balance, so the jaws close square. Snug the vise (ops 170–190 orient it)."
@@ -398,11 +398,11 @@ beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.envelope_z_mm}}"], s
 
 [[setups.operations]]
 instruction = "`G54` Y0: the O.D. axis, half the miked O.D. from the fixed jaw, as Setup 2."
-instruction_detailed = "Edge finder (900 rpm) on the fixed jaw's face: `G10 L20 P1 Y(half your O.D. reading − .1000)`."
+instruction_detailed = "3D probe toward +Y on the fixed jaw's face: `G10 L20 P1 Y(half your O.D. reading − .0549)`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Orient: the shank resting on the bore's bottom (do not lift it), edge-find its −Y and +Y sides past the jaws' right ends and average the two DRO Y readings."
+instruction = "Orient: the shank resting on the bore's bottom (do not lift it), probe its −Y and +Y sides past the jaws' right ends and average the two DRO Y readings."
 feed = "hand"
 
 [[setups.operations]]
@@ -416,8 +416,8 @@ gauge_checks = [{ gauge = "mill-y-dro", band_mm = [0.0, "{{process.orient_band_m
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` X0: face F, the edge finder from the left on the face beside the bore at Y0. Z0: the O.D.'s top line, the centre drill on a .002 leaf at the hole's station."
-instruction_detailed = "Edge finder on face F from the left, at Y0, below the O.D.'s top line: `G10 L20 P1 X-.1000`. Console `M6 T1` (#2 centre drill). MDI `G0 X{{cad.set_screw_tap_station_mm:in.4dot}} Y0`. Spindle stopped, its point just dragging a .002 leaf on the O.D.'s top: `G10 L20 P1 Z.0020`."
+instruction = "`G54` X0: face F, the 3D probe toward +X on the face beside the bore at Y0. Z0: the O.D.'s top line, the probe at the hole's station."
+instruction_detailed = "3D probe toward +X on face F, at Y0, below the O.D.'s top line: `G10 L20 P1 X-.0549`. Raise Z clear of the work; MDI `G0 X{{cad.set_screw_tap_station_mm:in.4dot}} Y0`; ball over the O.D.'s top: `G10 L20 P1 Z0`. Probe out."
 feed = "hand"
 
 [[setups.operations]]

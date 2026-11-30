@@ -298,6 +298,11 @@ id = "feelers"
 name = "Feeler gauges"
 ref = "feeler-gauges"
 
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank and the spacer"
@@ -330,8 +335,8 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "Hub end: seat, round, anchor hole and mark spot"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["feelers", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels on the bed of the 6 in PM vise, one against each jaw, their left ends a little right of the jaws' left end faces, so the seat and the anchor hole break through into air; they reach {{process.parallel_length_mm:in.2f}} along the jaws, past the blank's right end and short of the spacer. The blank on them, O face up, the T edge against the fixed jaw, its hub end (marked) overhanging the jaws' left ends. The spacer on the vise bed, NOT on the parallels, at the jaws' RIGHT ends, same way up, so the jaws close square on it and on the blank. The jaws stand {{process.jaw_top_mm:in.3dot}} above the O face."
@@ -354,8 +359,8 @@ gauge_checks = "other"
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Y0 on the fixed jaw's face, X0 on the blank's left end (edge finder at 900 rpm). Console `M6 T1` (3/8 in end mill, at least {{process.em_projection_min_mm:in.2f}} out of its collet). Z0: T1's end on a .002 leaf on the O face."
-instruction_detailed = "Edge finder (900 rpm) on the fixed jaw's face from −Y: `G10 L20 P1 Y−.1000`. On the blank's left end from −X: `G10 L20 P1 X−.1000`. Console `M6 T1` (3/8 in end mill, at least 1.00 in out of the collet). MDI `G0 X.7874 Y−.5000`, spindle stopped, its end just dragging a .002 leaf on the O face: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Y0 on the fixed jaw's face, X0 on the blank's left end, Z0 on the O face: 3D probe. Then console `M6 T1` (3/8 in end mill, at least {{process.em_projection_min_mm:in.2f}} out of its collet)."
+instruction_detailed = "3D probe toward +Y on the fixed jaw's face: `G10 L20 P1 Y−.0549`; toward +X on the blank's left end: `G10 L20 P1 X−.0549`. Raise Z clear of the work; MDI `G0 X.7874 Y−.5000`; ball over the O face: `G10 L20 P1 Z0`. Probe out. Console `M6 T1` (3/8 in end mill, at least 1.00 in out of the collet)."
 feed = "hand"
 
 [[setups.operations]]
@@ -442,8 +447,8 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Handle end: round, pivot hole, countersink and tap"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["feelers", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 2, the arm turned end for end about the vertical: O face still up, the T edge now against the MOVING jaw (the bottom edge on the fixed jaw), the handle end to the LEFT. The jaws' left end faces {{process.handle_jaw_end_min_mm:in.2f}}–{{process.handle_jaw_end_max_mm:in.2f}} from the hub end's tip (steel rule along the bar from the tip to the jaws' left end face): the seat and the anchor hole in the jaws, the handle end overhanging. The parallels slid left, their left ends now level with the jaws' left end faces (0–.03 right of them); the spacer on the vise bed at the jaws' RIGHT ends again, not on the parallels. Tap the arm down on both parallels and tighten."
@@ -460,8 +465,8 @@ gauge_checks = "other"
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Y0 on the fixed jaw's face; X0 on the hub end's tip (edge finder from +X, at Y −.5000, the tip's crown). Console `M6 T1`; Z0 as Setup 2, T1 on a .002 leaf on the O face at X −1.1811 (solid face between the seat and the anchor hole)."
-instruction_detailed = "Edge finder (900 rpm) on the fixed jaw's face from −Y: `G10 L20 P1 Y−.1000`. MDI `G0 Y−.5000`; edge finder on the hub end's tip from +X: `G10 L20 P1 X.1000`. Console `M6 T1`. MDI `G0 X−1.1811 Y−.5000` (the end mill over X −.9936 to −1.3686, clear of the seat's edge at −.88 and of the anchor hole), spindle stopped, its end just dragging a .002 leaf on the O face: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Y0 on the fixed jaw's face; X0 on the hub end's tip (3D probe toward −X, at Y −.5000, the tip's crown); Z0 on the O face at X −1.1811 (solid face between the seat and the anchor hole)."
+instruction_detailed = "3D probe toward +Y on the fixed jaw's face: `G10 L20 P1 Y−.0549`. Raise Z clear of the work; MDI `G0 Y−.5000`; probe toward −X on the hub end's tip: `G10 L20 P1 X.0549`. Raise Z clear of the work; MDI `G0 X−1.1811 Y−.5000` (clear of the seat's edge at −.88 and of the anchor hole); ball over the O face: `G10 L20 P1 Z0`. Probe out."
 feed = "hand"
 
 [[setups.operations]]

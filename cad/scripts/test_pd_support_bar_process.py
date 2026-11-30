@@ -245,7 +245,7 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> N
 @pytest.mark.parametrize(
     ("constant", "value", "detail"),
     [
-        # An edge finder brought up from farther off needs travel pd-support-bar-02-top never ran.
+        # A probe brought up from farther off needs travel pd-support-bar-02-top never ran.
         ("PICKUP_APPROACH_MM", 6.0, "pd-support-bar-02-top proves"),
         # A wider margin than the sawn blank keeps inside the length band.
         ("LENGTH_MARGIN_MM", 2.0, "inside the length band"),

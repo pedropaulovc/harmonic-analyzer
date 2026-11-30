@@ -24,6 +24,7 @@ import pytest
 import _cam_programs
 import _gcode
 import _process_plans
+import _shop_equipment
 import cam_nc
 import ch_rocker_arm_spec
 import ch_rocker_hub_fit
@@ -127,7 +128,8 @@ def test_the_first_arm_checks_hold_the_drawings_position_zones() -> None:
     half_zone_mm = float(zones["hub OD position to bore"]) / 2 * IN
     assert p["bore_offset_max_mm"] <= half_zone_mm
     assert p["bore_offset_max_mm"] > half_zone_mm - 0.01
-    assert p["edge_finder_dia_mm"] == pytest.approx(0.2 * IN)
+    probe = _shop_equipment.load()["cnc"]["touch-probe"]
+    assert p["probe_radius_mm"] == pytest.approx(probe["effective_tip_dia_mm"] / 2)
     bore = FEATURES["features"]["pivot_bore"]["dia"]
     assert [p["bore_dro_min_mm"], p["bore_dro_max_mm"]] == pytest.approx(bore)
     # The strap's mid-plane from end G: the hub's half within its zone.

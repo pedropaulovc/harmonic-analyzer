@@ -8,7 +8,7 @@
        to -14.000; drawn at X 0, over the hub. Its square end drawn as the
        near half of the end face, 12 % deep; drawn short to a break line,
        1.12 in out of the collet (half_mill_projection_mm 28.45; the collet
-       is not drawn). The edge finder that trams the strap is not drawn (a
+       is not drawn). The 3D probe that trams the strap is not drawn (a
        touch-off tool); the F drill and the #47 have their own pictures. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
   <text class="title" x="20" y="18">Setup 4: strap face 2 up; face the second end (plan 1 in = 55 px; section 1 in = 200 px)</text>
@@ -23,7 +23,7 @@
   <line class="arrow" x1="364" y1="119" x2="336" y2="119"/>
   <rect class="clamp" x="231.7" y="44" width="21.6" height="74"/>
   <rect class="clamp" x="506.7" y="44" width="21.6" height="74"/>
-  <!-- Tram: the edge finder's stations on the concave edge, X -3.94 and +3.94 (not drawn). -->
+  <!-- Tram: the 3D probe's stations on the concave edge, X -3.94 and +3.94 (not drawn). -->
   <line class="leader" x1="163.3" y1="87.5" x2="120" y2="60"/>
   <circle class="leader-dot" cx="163.3" cy="87.5" r="1.5"/>
   <text class="label" x="20" y="56">tram station, X −3.9402</text>

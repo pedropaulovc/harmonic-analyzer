@@ -12,14 +12,24 @@
 #   section, keeps the moving jaw square while the pin takes the clamp. The
 #   jaws grip the taper at its largest gripped section, at the jaws' left
 #   face, .10 in from the hole: the drill's thrust is down onto the parallel.
-# - Y0 is the pin's axis found by the edge finder on both sides of the
+# - Y0 is the pin's axis found by the 3D probe on both sides of the
 #   overhang at the hole's station (the midpoint), not from the fixed jaw: the
 #   taper does not lie square to the jaws, and the drawing's .064 MIN web
 #   leaves no room for the axis off by a jaw reading.
-# - X0 is the big end's rim plane, the drawing's station datum: the edge
-#   finder touches the end .005 under the pin's top, where the ASME crown
-#   (about .03 high at the axis) still stands about .003 proud of the rim;
-#   the X touch-off adds that .003 (0.076 mm) so X0 is the rim plane.
+# - X0 is the big end's rim plane, the drawing's station datum: the probe's
+#   ball touches the ASME crown's apex with its centre on the pin's axis, so
+#   both spheres meet on the axis and the touch is square (a ball off the
+#   axis by .01 reads under .0002 long). The crown (radius .209-.229 over the
+#   .1095 big-end radius, dt_crank_pin_spec) stands .0279-.0310 high at the
+#   apex; the touch-off adds its middle, .0295 (0.7493 mm), so X0 is the rim
+#   plane within .0016 (rim_probe_x_mm: probe_radius_mm + 0.7493). A ball
+#   touching the crown off its apex would meet it obliquely, up to .008 early.
+#   The Z touch on the top stops with the stylus pushed up its 0.36 mm
+#   (.0142) pre-travel (cnc.toml cnc.touch-probe), so at that machine Z the
+#   free ball's centre stands its 1.59 mm (.0626) radius less .0142 = .0484
+#   over the top: the axis is the noted Z - (D/2 + .0484).
+# - Z0 is the pin's top over the hole's station, touched with the probe's
+#   ball over the axis.
 #
 # Setups: 1 bench: receive and mike the pin; 2 mill: the #45 hole (program
 # dt-crank-pin-01-ring-hole); 3 bench: deburr, check, oil (FINISH: as supplied; oiled).
@@ -130,10 +140,12 @@ station_min_in = 0.144
 station_max_in = 0.159
 station_min_mm = 3.6576
 station_max_mm = 4.0386
-# The Y pick-up's station: nearer the rim than the hole, so the Ø.200 edge
-# finder (centre X .100, edge X .200) stays clear of the jaws' left face
+# The Y pick-up's station: nearer the rim than the hole, so the probe's 1/8
+# ball (centre X .100, edge X .163) stays clear of the jaws' left face
 # (at .24-.25).
 y_pickup_x_mm = 2.54
+probe_radius_mm = 1.395
+rim_probe_x_mm = 2.1443
 
 [[tools]]
 id = "spot"
@@ -162,14 +174,14 @@ name = "Pin gauges (Class ZZ set)"
 ref = "pin-gauges"
 
 [[tools]]
-id = "feelers"
-name = "Feeler gauges"
-ref = "feeler-gauges"
-
-[[tools]]
 id = "gauge-blocks-mitutoyo"
 name = "Gauge blocks"
 ref = "gauge-blocks-mitutoyo"
+
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
 
 [[setups]]
 machine_kind = "other"
@@ -194,8 +206,8 @@ instruction = "A big end outside {{process.big_end_min_in:.4dot}}–{{process.bi
 [[setups]]
 machine_kind = "other"
 title = "Mill: the #45 ring hole"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise, a strip of paper folded over each jaw. One 1 in, 4 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, its left end flush with the jaws' left face (a rule across both). The pin on its top edge along the jaws, the big end to the LEFT, {{process.big_end_overhang_mm:in.2dot}} in out past the jaws' left face; the spacer S (Setup 1) on the parallel's right end, so the moving jaw closes square on the pin. Under the hole nothing but air."
@@ -210,18 +222,18 @@ instruction = "Load the pin: set the big end out past the jaws' left face with t
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` X0 the big end's rim: edge finder (900 rpm)."
-instruction_detailed = "The Ø.200 edge finder in the collet. Spindle stopped: centre it by eye over the pin's axis at the big end, then lower its tip onto a .002 feeler leaf on the pin's top; note that machine Z, and keep Y there. Raise, move left of the big end; at 900 rpm lower the tip to .007 under the noted Z (the crown there stands about .003 proud of the rim). Touch the big end from the left: `G10 L20 P1 X-.1030` (finder radius + .003)."
+instruction = "`G54` X0 the big end's rim: 3D probe."
+instruction_detailed = "3D probe in, spindle off: centre it by eye over the pin's axis at the big end, then touch the pin's top from above (the standing Z touch, no `G10`); note that machine Z, and keep Y there. Raise, move left of the big end; lower to the noted Z less (half the miked big end + .0484): the ball's centre on the axis (at the touch it stood .0484 over the top). Touch the crown's apex toward +X: `G10 L20 P1 X-{{process.rim_probe_x_mm:in.4dot}}` (probe radius + the crown's .0295)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Y0 the pin's axis: edge finder on both sides of the overhang, Y0 at the midpoint."
-instruction_detailed = "Raise the finder above the pin's top; MDI `G0 X{{process.y_pickup_x_mm:in.4dot}}` (its edge then stops at X .2000, clear of the jaws); jog Y until it is clear of the pin on the moving-jaw side and lower its tip to the pin's axis height (half the miked big end under the top noted in Op 40). Touch that side and note the machine Y. Raise it, cross over to the fixed-jaw side, lower it again and touch; note that Y. Raise it, MDI `G0` to the midpoint of the two: `G10 L20 P1 Y0`."
+instruction = "`G54` Y0 the pin's axis: 3D probe on both sides of the overhang, Y0 at the midpoint."
+instruction_detailed = "Raise the probe above the pin's top; MDI `G0 X{{process.y_pickup_x_mm:in.4dot}}` (its ball clear of the jaws); jog Y until it is clear of the pin on the moving-jaw side and lower to the noted Z of Op 40 less (half the miked big end + .0484): the ball's centre at the pin's axis. Touch that side toward +Y: `G10 L20 P1 Y0`. Raise it, cross over to the fixed-jaw side, lower it again and touch toward −Y: `G10 L20 P1 Y(half the DRO's work Y)`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Z0: the pin's top at the hole, touched with the centre drill over the axis."
-instruction_detailed = "Console `M6 T1` (#1 centre drill in the drill chuck, at least {{process.spot_projection_min_mm:in.2dot}} in out of it). MDI `G0 X{{cad.ring_hole_x_mm:in.4dot}} Y0.000`: over the hole's station. Spindle stopped, its tip just dragging a .002 feeler leaf on the pin's top: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Z0: the pin's top at the hole, the 3D probe over the axis. Then the centre drill in."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{cad.ring_hole_x_mm:in.4dot}} Y0.000`: over the hole's station; ball over the pin's top: `G10 L20 P1 Z0`. Probe out. Console `M6 T1` (#1 centre drill in the drill chuck, at least {{process.spot_projection_min_mm:in.2dot}} in out of it)."
 feed = "hand"
 
 [[setups.operations]]

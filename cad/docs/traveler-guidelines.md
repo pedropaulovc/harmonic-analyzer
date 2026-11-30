@@ -28,8 +28,8 @@ The declared shop is the equipment in `drawing-guidelines.md` ("Who reads these
 drawings"), plus the shop's process equipment:
 
 - **CNC mill:** a CNC-converted PM-30MV running FluidNC and CNCjs with manual
-  tool change, an electronic tool setter (20 mm pad), a non-spinning 3D touch
-  probe and a `.200 in` mechanical edge finder. Spindle speed (`100–2800 rpm`
+  tool change, a Z touch plate as tool setter, a non-spinning 3D touch probe
+  and a `.200 in` mechanical edge finder. Spindle speed (`100–2800 rpm`
   on the low belt) is set by hand on the headstock knob; X and Y have
   ballscrews.
 - **Manual lathe:** a PM-1127VF-LB lathe (`70–380` and `380–2000 rpm`) with a
@@ -234,13 +234,13 @@ still asks of every hole whether the sheet's route drills it in solid.
   or edge-find (a faced fixture top, a milled fence or stop face, a vise fixed
   jaw, a faced bar end, a reamed bore axis — rule 10).
 - On the CNC mill, the traveler makes clear how `Z0` ties to `M6` tool-length
-  probing on the electronic tool setter, and when `G54` must be picked up or
+  probing on the Z touch plate (the tool setter), and when `G54` must be picked up or
   re-verified (once per vise/fixture installation, and after any fixture move,
   controller reset, stall or E-stop). The shop standing instructions state the
   tool-setter tie and the standing re-verify conditions for every sheet that
   points to them (rule T18); such a sheet states each setup's own pick-up and
-  any departure at its step. Any tool too wide for the 20 mm tool
-  setter pad (such as a large fly cutter) or that must never spin (`3D touch
+  any departure at its step. Any tool too wide for the plate's
+  .98 in contact face (such as a large fly cutter) or that must never spin (`3D touch
   probe — SPINDLE OFF`) states its touch-off rule explicitly.
 - Whenever a setup claims `G54 unchanged`, every intervening action must leave
   those physical zero surfaces undisturbed. If a tape layer, shim or flip shifts

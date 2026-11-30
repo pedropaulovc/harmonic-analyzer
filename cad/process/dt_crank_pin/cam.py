@@ -72,6 +72,10 @@ HOLE = "ring_hole"
 STATION_CROWN_MM = 0.003 * IN
 STATION_FLOAT_MM = 0.0005 * IN
 STATION_ROUND_MM = 0.001 * IN
+# Setup 2's X0 touch on the big end's crown apex: No. 3's crown radius
+# .209-.229 over the .1095 big-end radius stands .0279-.0310 high there
+# (dt_crank_pin_spec); the middle, .0295, leaves X0 within .0016.
+APEX_CROWN_MM = 0.0295 * IN
 
 
 def _plan_operations(plan: dict[str, Any]):
@@ -272,6 +276,11 @@ def context(
         raise ValueError(f"#45 Ø{d45} is outside the hole's band {g['dia']}")
     if not math.isclose(_cut(plan, "hole drill", "cutter_dia_mm"), d45, abs_tol=1e-3):
         raise ValueError("'hole drill' cutter_dia_mm is not the #45's")
+
+    # Setup 2's X0: the 3D probe's ball, its centre on the axis, touches the
+    # crown's apex, so the touch-off is its effective radius plus the crown's
+    # height there.
+    _agree(plan, "rim_probe_x_mm", p["probe_radius_mm"] + APEX_CROWN_MM)
 
     # The pin on one parallel on edge: the jaw tops above Z0 (the pin's top
     # at the hole) by the jaw height less the parallel and the pin's diameter

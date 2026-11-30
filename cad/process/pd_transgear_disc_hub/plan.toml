@@ -362,6 +362,11 @@ id = "feelers"
 name = "Feeler gauges"
 ref = "feeler-gauges"
 
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
+
 [[setups]]
 machine_kind = "lathe"
 title = "Bar: turn the flange and the hub body, part off long"
@@ -586,8 +591,8 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Drill the three flange holes"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). Against each jaw a stack of the 1 in and the 1/2 in parallels, 1/8 thick ({{process.parallel_stack_mm:in.3f}} tall). The hub upright, the flange's front face down on both stacks' tops, the body hanging in the {{process.flange_parallel_gap_mm:in.3dot}} gap between them, the spigot up; gripped on the flange's rim, centred along the jaws. Tap it down onto both stacks while closing the vise: the jaw tops then stand {{process.flange_jaw_top_mm:in.3dot}} above the flange's rear face."
@@ -603,8 +608,8 @@ instruction_detailed = "Spindle stopped, the DTI in the collet, its ball in the 
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Z0: the flange's rear face, the centre drill's point on a .002 feeler leaf at X0 Y.3937, clear of the spigot and the holes."
-instruction_detailed = "Console `M6 T1` (#2 centre drill), at least {{process.flange_tool_out_min_in:.2dot}} out of the chuck. MDI `G0 X0 Y.3937`. Spindle stopped, its point just dragging a .002 leaf on the flange's rear face: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Z0: the flange's rear face, the 3D probe at X0 Y.3937, clear of the spigot and the holes."
+instruction_detailed = "MDI `G0 X0 Y.3937`. 3D probe, ball over the flange's rear face: `G10 L20 P1 Z0`. Probe out; console `M6 T1` (#2 centre drill), at least {{process.flange_tool_out_min_in:.2dot}} out of the chuck."
 feed = "hand"
 
 [[setups.operations]]
@@ -641,8 +646,8 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Drill and ream the key pin's chord hole"
-uses = ["feelers", "pins"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["feelers", "pins", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). Before clamping, mike the hub body .15 from the hub front face (where the hole goes) and write it on this sheet as D. A 1 in parallel, 1/8 thick, against the fixed jaw only. The hub lying across the jaws, gripped end to end: the hub front face flat on the fixed jaw, the spigot's end on the moving jaw, the body's underside on the parallel, centred along the jaws. Wipe both jaws and both ends clean first; close the vise firmly by hand, no hammer, tapping the body down onto the parallel as it closes. The flange's top then stands {{process.pin_flange_top_mm:in.3dot}} above the hub's axis, the jaw tops {{process.pin_jaw_top_mm:in.3dot}}."
@@ -653,18 +658,18 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", alon
 beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.flange_dia_mm}}"], seat = "gripped end to end between the vise jaws, the body on the parallel", seat_mm = [0, "{{cad.flange_dia_mm}}"] }
 
 [[setups.operations]]
-instruction = "`G54` Y0: the fixed jaw's face, the edge finder from the hub's side."
-instruction_detailed = "Edge finder (900 rpm) on the fixed jaw's face about 1 in left of the flange, its tip's centre about .20 below the jaw top, brought to it from −Y: `G10 L20 P1 Y-.1000`."
+instruction = "`G54` Y0: the fixed jaw's face, the 3D probe from the hub's side."
+instruction_detailed = "3D probe on the fixed jaw's face about 1 in left of the flange, its ball's centre about .20 below the jaw top, touched toward +Y: `G10 L20 P1 Y-.0549`."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` X0: the hub's axis, midway between the body's left and right sides at Y−.1500, touched at one height."
-instruction_detailed = "Edge finder (900 rpm, its tip over .28 long) at Y-.1500, its shank about .02 above the flange's top; note the DRO Z. Touch the LEFT side from the left: `G10 L20 P1 X0`. Raise Z clear of the flange, cross over, lower to the noted Z and touch the RIGHT side from the right: `G10 L20 P1 X(half the DRO X reading)`."
+instruction_detailed = "3D probe at Y-.1500, its ball about .10 above the hub's axis; note the DRO Z. Touch the LEFT side toward +X: `G10 L20 P1 X0`. Raise Z clear of the flange, cross over, lower to the noted Z and touch the RIGHT side toward −X: `G10 L20 P1 X(half the DRO X reading)`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Z0: the hub's axis, the 1/16 end mill ({{process.endmill_out_min_in:.2dot}}–{{process.endmill_out_max_in:.2dot}} out of the 1/8 in collet; seat its .800 plastic stop ring on the collet face if fitted, and sight the tip's end gash to centre before loading) on a .002 feeler leaf on the body's top line at X0 Y−.1500, set to half D plus the leaf."
-instruction_detailed = "Sight the 1/16 end mill's tip to confirm its end-cutting gash reaches centre, then console `M6 T3` (1/16 end mill in the 1/8 in collet, {{process.endmill_out_min_in:.2dot}}–{{process.endmill_out_max_in:.2dot}} out; if its .800 plastic stop ring is fitted, seat the ring on the collet face). MDI `G0 X0 Y-.1500`. Spindle stopped, its tip just dragging a .002 leaf on the body's top line: `G10 L20 P1 Z(D, the miked diameter from Holding, halved, + .0020)`. Example only: D = .5400 gives Z.2720."
+instruction = "`G54` Z0: the hub's axis, the 3D probe on the body's top line at X0 Y−.1500, set to half D. Then the 1/16 end mill ({{process.endmill_out_min_in:.2dot}}–{{process.endmill_out_max_in:.2dot}} out of the 1/8 in collet; seat its .800 plastic stop ring on the collet face if fitted, and sight the tip's end gash to centre before loading)."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X0 Y-.1500`. 3D probe, ball over the body's top line: `G10 L20 P1 Z(D, the miked diameter from Holding, halved)`. Example only: D = .5400 gives Z.2700. Probe out. Sight the 1/16 end mill's tip to confirm its end-cutting gash reaches centre, then console `M6 T3` (1/16 end mill in the 1/8 in collet, {{process.endmill_out_min_in:.2dot}}–{{process.endmill_out_max_in:.2dot}} out; if its .800 plastic stop ring is fitted, seat the ring on the collet face)."
 feed = "hand"
 
 [[setups.operations]]
@@ -729,7 +734,7 @@ instruction_detailed = "S above Z{{process.stop_shallow_mm:in.4dot}} in Op 350: 
 feed = "hand"
 
 [[setups.operations]]
-instruction = "The pin still in the ream: edge finder (900 rpm) on its left side from the left, then on its right side from the right, its tip about .10 above the body; the DRO midpoint is the hole's centre. (Its station from the hub front face is checked at the bench, Op 430.)"
+instruction = "The pin still in the ream: the 3D probe on its left side toward +X, then on its right side toward −X, its ball's centre about .10 above the body; the DRO midpoint is the hole's centre. (Its station from the hub front face is checked at the bench, Op 430.)"
 inspection = "Hole centre X {{cad.pin_ream_chord_min_in:.3dot}}–{{cad.pin_ream_chord_max_in:.3dot}} from the axis, the DRO."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.pin_ream_chord_band_mm}}" }]
 feed = "hand"

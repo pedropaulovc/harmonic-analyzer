@@ -35,7 +35,7 @@
   <line class="leader" x1="360" y1="128" x2="282" y2="135"/>
   <circle class="leader-dot" cx="282" cy="135" r="2"/>
   <text class="label" x="364" y="200">Top face against the moving jaw, B against the fixed</text>
-  <text class="label" x="364" y="216">jaw (Y0); back face K at the left (X0, edge finder).</text>
+  <text class="label" x="364" y="216">jaw (Y0); back face K at the left (X0, 3D probe).</text>
   <line class="leader" x1="360" y1="380" x2="282" y2="380"/>
   <circle class="leader-dot" cx="282" cy="380" r="2"/>
   <text class="label" x="364" y="384">1/2 in parallels: the lower {{process.upright_grip_mm:in.2dot}} in the jaws</text>

@@ -224,7 +224,7 @@ def test_the_fixture_bar_holds_under_the_screening_load(ctx) -> None:
         ("fixture_grip_mm", 25.4, "fixture_grip_mm"),
         ("ruled_edge_y_mm", 8.7, "ruled_edge_y_mm"),
         ("datum_find_x_mm", 3.4, "datum_find_x_mm"),
-        ("edge_finder_radius_mm", 3.0, "datum_find_x_mm"),
+        ("probe_radius_mm", 3.0, "datum_find_x_mm"),
         ("blank_scribe_in", 8.05, "blank_scribe_in"),
         ("fixture_clamp_end_mm", 240.0, "fixture_clamp_end_mm"),
         ("tick_rough_depth_mm", 0.7, "tick_rough_depth_mm"),
@@ -400,10 +400,10 @@ def test_the_outline_diagram_draws_the_posted_entries(ctx) -> None:
         )
 
 
-def test_the_registration_band_is_the_edge_finders_radius() -> None:
-    """Op 290 reads the edge finder back on the datum end: its console band
-    is the offset Ops 60, 160 and 250 enter, the finder's radius, ±0.025."""
-    radius = PLAN["parameters"]["edge_finder_radius_mm"]
+def test_the_registration_band_is_the_probes_radius() -> None:
+    """Op 290 reads the 3D probe back on the datum end: its console band
+    is the offset Ops 60, 160 and 250 enter, the probe's radius, ±0.025."""
+    radius = PLAN["parameters"]["probe_radius_mm"]
     bands = [
         check["band_mm"]
         for setup in PLAN["setups"]
@@ -498,14 +498,14 @@ OP_REFERENCES = {
     ("Op 190", 150): "lower the blank, BACK down",
     ("Op 190", 160): "`G54` Y0 the blank's rear edge",
     ("Op 200", 180): "note each work Z",
-    ("Setup 3 datum", 200): "T1's tip down on a .002 leaf on the RULED FACE",
+    ("Setup 3 datum", 200): "Z0 is now the face itself",
     ("Setup 4 datum", 250): "`G54` X0 on the milled DATUM END",
-    ("Setup 4 datum", 260): "Console `M6 T2`",
+    ("Setup 4 datum", 260): "ball over the RULED FACE",
     ("Setup 5 inspection", 10): "Mic the brass bar's thickness",
     ("Setup 5 inspection", 380): "600-grit",
     ("Setup 5 inspection", 250): "`G54` X0 on the milled DATUM END",
     ("Setup 5 inspection", 290): "find the DATUM END",
-    ("Setup 5 inspection", 260): "Console `M6 T2`",
+    ("Setup 5 inspection", 260): "ball over the RULED FACE",
 }
 
 

@@ -54,14 +54,13 @@
 # goggles are on hand (consumables.chemical-gloves-eye-protection); the #0
 # steel wool, alcohol and cotton swabs are to buy (none on record).
 #
-# Zeroing: Z0 the spoil plate's bare top before the blanks go on, touched
-# with T1 on a .002 feeler leaf, kept for every load (the tool setter
-# measures each M6, holder swaps included); Y0 the fixed jaw, edge finder,
-# kept for side B and touched again on the jaw for each side-A load, shifted
-# by its width (the load is turned over as one stack, so every centre line
-# moves by the same amount);
-# X0 the left end of the blank against the fixed jaw, edge finder at 900
-# rpm, picked up again on every load and after the flip.
+# Zeroing: Z0 the spoil plate's bare top before the blanks go on, the 3D
+# probe on it, kept for every load (the tool setter measures each
+# M6, holder swaps included); Y0 the fixed jaw, 3D probe, kept for side B
+# and touched again on the jaw for each side-A load, shifted by its width
+# (the load is turned over as one stack, so every centre line moves by the
+# same amount); X0 the left end of the blank against the fixed jaw, 3D
+# probe, picked up again on every load and after the flip.
 #
 # NC (cam:ch_channel_lever, cad/process/ch_channel_lever/cam.py):
 # ch-channel-lever-01-face-b, ch-channel-lever-02-pocket-b, ch-channel-lever-03-bore, ch-channel-lever-04-holes, ch-channel-lever-05-pocket-a,
@@ -379,6 +378,10 @@ ref = "sharpening-stone-two-grit"
 id = "sanding-roll"
 name = "220 sanding roll"
 ref = "sanding-roll-220"
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
 
 [[tools]]
 id = "steel-wool"
@@ -434,8 +437,8 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Side B: face, pocket, bore and holes"
-uses = ["stone", "feeler"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["stone", "feeler", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The parallel set's 15/16 in pair on the bed of the 6 in PM vise, one against each jaw; on them the spoil plate, faced side up, 6 in along X, LEFT end to the left, its as-bought long edge against the fixed jaw (the plate ops below set it there once a lot). The jaws grip the four blanks of a load, never the plate; their top stands .237–.260 above the plate's top, at least .040 under the faced B face, so T1 passes over them."
@@ -511,13 +514,13 @@ inspection = "Jaws' top .237–.260 above the plate's top; a plate faced to .583
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.jaw_top_min_mm}}", "{{process.jaw_top_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "Open the vise a quarter turn, the jaws just off the plate: it stays on the parallels, the moving one under its milled edge (pushed out with the jaw: slide it back flush with that edge). Then `G54` Z0 on the spoil plate's top with T1; the plate is not lifted again this lot."
-instruction_detailed = "Open the vise a quarter turn, the jaws just off the plate: it stays on the parallels, the moving one under its milled edge (pushed out with the jaw: slide it back flush with that edge). Spindle stopped, the T1 tip just dragging a .002 feeler leaf on the plate's top: `G10 L20 P1 Z.0020`. This Z0 stays for every load and both sides; from here on the plate is only brushed and stoned in place, never lifted or clamped."
+instruction = "Open the vise a quarter turn, the jaws just off the plate: it stays on the parallels, the moving one under its milled edge (pushed out with the jaw: slide it back flush with that edge). Then `G54` Z0 on the spoil plate's top with the 3D probe; the plate is not lifted again this lot."
+instruction_detailed = "Open the vise a quarter turn, the jaws just off the plate: it stays on the parallels, the moving one under its milled edge (pushed out with the jaw: slide it back flush with that edge). 3D probe, ball over the plate's top: `G10 L20 P1 Z0`. This Z0 stays for every load and both sides; from here on the plate is only brushed and stoned in place, never lifted or clamped."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Y0 the fixed jaw's face: edge finder (900 rpm), from the blanks' side. Setup 3 touches the jaw again the same way for each load."
-instruction_detailed = "Edge finder (900 rpm), its tip .10 below the jaw top, touched on the fixed jaw's face from the blanks' side (−Y): `G10 L20 P1 Y-.1000`. Y0 stays for every Setup 2 load; Setup 3 touches the jaw again the same way before each load goes in, shifted by its width."
+instruction = "`G54` Y0 the fixed jaw's face: 3D probe, from the blanks' side. Setup 3 touches the jaw again the same way for each load."
+instruction_detailed = "3D probe, its ball .10 below the jaw top, touched on the fixed jaw's face from the blanks' side toward +Y: `G10 L20 P1 Y-.0549`. Y0 stays for every Setup 2 load; Setup 3 touches the jaw again the same way before each load goes in, shifted by its width."
 feed = "hand"
 
 [[setups.operations]]
@@ -525,8 +528,8 @@ instruction = "Every load: brush the plate clean of chips and burrs. Lay the loa
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Every load: `G54` X0 the left end of the blank against the fixed jaw: edge finder (900 rpm), from the left."
-instruction_detailed = "Edge finder (900 rpm), its tip .10 below the blanks' top, on the left end of the blank against the fixed jaw, from the left: `G10 L20 P1 X-.1000`."
+instruction = "Every load: `G54` X0 the left end of the blank against the fixed jaw: 3D probe, from the left."
+instruction_detailed = "3D probe, its ball .10 below the blanks' top, on the left end of the blank against the fixed jaw, toward +X: `G10 L20 P1 X-.0549`."
 feed = "hand"
 
 [[setups.operations]]
@@ -678,7 +681,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "First load only, still clamped: each hole's place, a shank standing in it."
-inspection = "Pin hole {{cad.bar_pin_hole_location_min_in:.3f}}–{{cad.bar_pin_hole_location_max_in:.3f}} and spring hole {{cad.spring_hole_location_min_in:.3f}}–{{cad.spring_hole_location_max_in:.3f}} from the bore, on the blank against the fixed jaw: the #47 and #21 drills' shanks standing in the holes and the F drill's shank in the bore; the edge finder (900 rpm) picks up each shank's left and right sides; each centre is the mean of its two X readings. Outside: measure again; still outside: this load's four are scrap; check X0 (Op 200) before the next load."
+inspection = "Pin hole {{cad.bar_pin_hole_location_min_in:.3f}}–{{cad.bar_pin_hole_location_max_in:.3f}} and spring hole {{cad.spring_hole_location_min_in:.3f}}–{{cad.spring_hole_location_max_in:.3f}} from the bore, on the blank against the fixed jaw: the #47 and #21 drills' shanks standing in the holes and the F drill's shank in the bore; the 3D probe touches each shank's left and right sides; each centre is the mean of its two X readings. Outside: measure again; still outside: this load's four are scrap; check X0 (Op 200) before the next load."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.bar_pin_hole_location_band_mm}}" },
   { gauge = "mill-x-dro", band_mm = "{{cad.spring_hole_location_band_mm}}" },
@@ -696,8 +699,8 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Side A: pocket"
-uses = ["stone"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["stone", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The load's four blanks from Setup 2 (side B done and deburred, in their order), turned over together as one stack about its length: A up, B on the spoil plate. The blank that was against the fixed jaw now lies against the moving jaw; the numbers stay at the left ends. The plate and parallels as in Setup 2; the jaws grip the blanks only."
@@ -717,8 +720,8 @@ inspection = "A 6 in rule laid across the spoil plate at both ends and the middl
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Every load, before its four go in (the vise open, the spoil plate alone on the parallels): `G54` Y0 from W, this load's width, with the edge finder on the fixed jaw's face as in Setup 2. Z0 stays."
-instruction_detailed = "W = the sum of the four widths written on this load's blanks in Setup 1. Edge finder (900 rpm), its tip .10 below the jaw top, touched on the fixed jaw's face from the blanks' side (−Y): `G10 L20 P1 Y(−.1000 + (W − 4.0000))`, which moves Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Example: W = 3.9960 enters `G10 L20 P1 Y-.1040`."
+instruction = "Every load, before its four go in (the vise open, the spoil plate alone on the parallels): `G54` Y0 from W, this load's width, with the 3D probe on the fixed jaw's face as in Setup 2. Z0 stays."
+instruction_detailed = "W = the sum of the four widths written on this load's blanks in Setup 1. 3D probe, its ball .10 below the jaw top, touched on the fixed jaw's face from the blanks' side toward +Y: `G10 L20 P1 Y(−.0549 + (W − 4.0000))`, which moves Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Example: W = 3.9940 enters `G10 L20 P1 Y-.0609`."
 feed = "hand"
 
 [[setups.operations]]
@@ -726,8 +729,8 @@ instruction = "Every load: turn the four over together as one stack (A up) and l
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Every load, clamped: edge finder (900 rpm): `G54` X0 on the left end of the blank against the fixed jaw, from the left; then console `M6 T1`."
-instruction_detailed = "Edge finder (900 rpm), its tip .10 below the blanks' top, on the left end of the blank against the fixed jaw, from the left: `G10 L20 P1 X-.1000`. Console `M6 T1`."
+instruction = "Every load, clamped: 3D probe: `G54` X0 on the left end of the blank against the fixed jaw, from the left; then console `M6 T1`."
+instruction_detailed = "3D probe, its ball .10 below the blanks' top, on the left end of the blank against the fixed jaw, toward +X: `G10 L20 P1 X-.0549`. Console `M6 T1`."
 feed = "hand"
 
 # Not measured: owner (Pedro), 2026-11-22, on full-width passes: "same log
@@ -765,7 +768,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = [2.2733, 2.4257] }]
 machine_kind = "other"
 title = "Side A: outline on tabs"
 uses = ["stone"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Unchanged from the pocket: the same load, A up, still clamped."

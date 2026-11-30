@@ -384,6 +384,11 @@ id = "feelers"
 name = "Feeler gauges"
 ref = "feeler-gauges"
 
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
@@ -469,8 +474,8 @@ cut_diameter_mm = 1.191
 [[setups]]
 machine_kind = "other"
 title = "Mill: the cross hole"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise. One 1 in, 4 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, its left end flush with the jaws' left face (a rule across both). The blank (still 5/8 bar its whole length) on its top edge along the jaws, the marked head end to the LEFT, {{process.cross_jaw_left_mm:in.2f}} in out past the jaws' left face (calipers' depth rod), never under .70 nor over .80; the blank runs on past the jaws' right end. Tap it down onto the parallel while closing the vise. Under the hole nothing but air."
@@ -481,18 +486,18 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_dia_mm}}", alo
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.part_length_mm}}"], clamp_mm = ["{{process.cross_jaw_left_mm}}", "{{process.cross_clamp_end_mm}}"], section_mm = { diameter = "{{process.bar_dia_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Start only with the .2510 reamer in hand. `G54` Y0 the bar's axis: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm, Ø.200), its tip level with the bar's axis, on the bar between the head end and the jaws: from the −Y side, `G10 L20 P1 Y0`; jog Z up clear of the blank, then from the +Y side `G10 L20 P1 Y(half the DRO's work Y reading)`."
+instruction = "Start only with the .2510 reamer in hand. `G54` Y0 the bar's axis: 3D probe."
+instruction_detailed = "3D probe in, spindle off, its ball level with the bar's axis, on the bar between the head end and the jaws: from the −Y side, `G10 L20 P1 Y0`; jog Z up clear of the blank, then from the +Y side `G10 L20 P1 Y(half the DRO's work Y reading)`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` X0 the faced head end: edge finder (900 rpm) on the bar's axis."
-instruction_detailed = "X and Z have no work zero yet, so jog: Z up until the tip clears the bar's top; X left until the tip is about .3 in left of the faced head end; MDI `G0 Y0.000`; jog Z down to the bar's axis height; bring it in from the left onto the faced head end: `G10 L20 P1 X-.1000`. Jog X left .3 in and Z up clear."
+instruction = "`G54` X0 the faced head end: 3D probe toward +X on the bar's axis."
+instruction_detailed = "X and Z have no work zero yet, so jog: Z up until the ball clears the bar's top; X left until the ball is about .3 in left of the faced head end; MDI `G0 Y0.000`; jog Z down to the bar's axis height; touch the faced head end toward +X: `G10 L20 P1 X-.0549`. Jog X left .3 in and Z up clear."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Z0: the top of the bar, touched with the centre drill over the axis."
-instruction_detailed = "Console `M6 T1` (#2 centre drill). MDI `G0 X.3543 Y0.000`: over the bar. Spindle stopped, its point just dragging a .002 feeler leaf on the bar's top: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Z0: the top of the bar, the 3D probe over the axis."
+instruction_detailed = "MDI `G0 X.3543 Y0.000`: over the bar; ball over the bar's top: `G10 L20 P1 Z0`. Probe out."
 feed = "hand"
 
 [[setups.operations]]
@@ -554,8 +559,8 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Mill: the pin hole"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 4, but the marked head end {{process.jaw_left_x_mm:in.2f}} in out past the jaws' left face (calipers' depth rod), never under 2.22 nor over 2.28. Before closing the vise, push an MHA-DT-15 rod (or an offcut of its 1/4 bar) through the cross hole (it stands proud above and below the bar) and roll the bar until the rod stands upright by eye; the next op proves it. Under the pin hole nothing but air."
@@ -580,12 +585,12 @@ instruction = "Take the 1/4 rod out of the cross hole."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Y0 the bar's axis and X0 the faced head end again: edge finder (900 rpm), as the first two ops of Setup 4."
+instruction = "`G54` Y0 the bar's axis and X0 the faced head end again: 3D probe, as the first two ops of Setup 4."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Z0: the top of the bar, touched with the centre drill over the axis at X1.5748."
-instruction_detailed = "Console `M6 T1` (#2 centre drill). MDI `G0 X1.5748 Y0.000`: over the bar. Spindle stopped, its point just dragging a .002 feeler leaf on the bar's top: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Z0: the top of the bar, the 3D probe over the axis at X1.5748."
+instruction_detailed = "MDI `G0 X1.5748 Y0.000`: over the bar; ball over the bar's top: `G10 L20 P1 Z0`. Probe out."
 feed = "hand"
 
 [[setups.operations]]

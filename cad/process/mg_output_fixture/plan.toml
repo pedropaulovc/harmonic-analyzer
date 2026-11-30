@@ -114,9 +114,9 @@ parallel_thickness_mm = 3.175
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
-# The spigot face .50 in out past the jaws' left side: the edge finder's
-# Ø.200 tip and its Ø.500 shank clear the jaws on the spigot face and both
-# sides of the spigot. The bore (.49 from the face) is then at the jaws'
+# The spigot face .50 in out past the jaws' left side: the 3D probe's 1/8 in
+# ball plus its 4 mm side over-travel (7.2 mm) fit between the face and the
+# jaws for the touches on both sides of the spigot. The bore (.49 from the face) is then at the jaws'
 # side, the bar gripped from there on.
 jaw_side_from_face_mm = 12.7
 # The parallels' left ends .75 in from the spigot face: 3.3 mm clear of the
@@ -197,9 +197,9 @@ name = "Files"
 ref = "jig-files"
 
 [[tools]]
-id = "feelers"
-name = "Feeler gauges"
-ref = "feeler-gauges"
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
 
 [[setups]]
 machine_kind = "lathe"
@@ -334,8 +334,8 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Cross bore through the corners, on the bar"
-uses = ["feelers", "drill-g"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["drill-g", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels, 1/8 in thick, one against each jaw, their LEFT ends {{process.cross_parallel_start_mm:in.2f}} in right of where the spigot face will be. The bar lies along the jaws, a corner straight UP and one DOWN, the spigot end to the LEFT, {{process.jaw_side_from_face_mm:in.2f}} in out past the jaws' left side (the calipers' depth rod from the jaw side to the spigot face): its lower diagonal flats rest on the parallels' inner top edges, gripped on the two vertical flats. Tap it down onto both edges while closing the vise. Under the bore nothing but air: the parallels start right of it."
@@ -351,12 +351,12 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Y0 the spigot's axis, between two touches on its sides; X0 the spigot face."
-instruction_detailed = "Edge finder (900 rpm), its tip level with the spigot's middle. On the spigot's front side (toward the moving jaw), from the front: `G10 L20 P1 Y0`. On its back side, from the back: `G10 L20 P1 Y(half the DRO Y reading)`. On the spigot face from the left, at Y0: `G10 L20 P1 X-.1000` (minus: the edge finder's centre is left of the face)."
+instruction_detailed = "3D probe, its ball level with the spigot's middle. On the spigot's front side (toward the moving jaw), toward +Y: `G10 L20 P1 Y0`. On its back side, toward −Y: `G10 L20 P1 Y(half the DRO Y reading)`. On the spigot face toward +X, at Y0: `G10 L20 P1 X-.0549` (minus: the ball's centre is left of the face)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Z0: the top corner, touched with the centre drill at the bore's station."
-instruction_detailed = "Console `M6 T1` (#2 centre drill). MDI `G0 X{{cad.rod_bore_face_station_mm:in.4dot}} Y0`. Spindle stopped, its point just dragging a .002 feeler leaf on the top corner: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Z0: the top corner, touched with the 3D probe at the bore's station."
+instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X{{cad.rod_bore_face_station_mm:in.4dot}} Y0`, the ball over the top corner: `G10 L20 P1 Z0`."
 feed = "hand"
 
 [[setups.operations]]

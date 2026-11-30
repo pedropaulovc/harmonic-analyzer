@@ -197,7 +197,7 @@ def test_no_touch_off_is_taken_with_the_work_stop_between_the_jaws() -> None:
     assert PLAN["standing"] is True
     assert "standing-mill" in SHOP["standing"]["notes"]
     rows = dict(SHOP["notes"]["standing-mill"]["rows"])
-    rule = "Slide the rod back out of the vise before any touch-off beside the work"
+    rule = "slide it out before a touch-off beside the work"
     assert rule in rows["Work stop"]
 
     def printed(node: object) -> list[str]:

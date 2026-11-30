@@ -39,10 +39,6 @@ tap_drill_mm = 3.4544
 [tools.basebar-trifly]
 description = "Shrum Tri Fly, 2 in, 3 TCGT 32.52 inserts, 3/4 in shank"
 diameter_mm = 50.8
-# The base bar's Setup 3 X0 probe; inventory, wiring and holder:
-# cad/config/shop-equipment/ gauges.touch-probe-diy0-tp05.
-[tools.basebar-probe]
-description = "DIY0 TP05 3D touch probe, 6 mm shank"
 
 [settings.basebar-edge-6061-t6511]
 tool = "basebar-em-half"

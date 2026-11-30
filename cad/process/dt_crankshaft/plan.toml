@@ -245,8 +245,8 @@ pin_go_in = 0.093
 # hangs past the parallel's end and the jaws; the slug's centre of mass
 # (about 2.49) lies over the parallel. The slug sits on the parallel's
 # corner, .023 lower than the shaft: only its diameter sets the jaw. The
-# shaft clears that parallel by the same .023. The 1.20 gap leaves the Ø.200
-# edge finder room to touch F (tip .2 right of F).
+# shaft clears that parallel by the same .023. The 1.20 gap leaves the 3D
+# probe room to touch F (its ball .2 right of F).
 slug_gap_in = 1.2
 spacer_parallel_end_in = 2.75
 riser_height_mm = 25.4
@@ -407,6 +407,11 @@ ref = "telescoping-gauges-starrett-s579gz"
 id = "feelers"
 name = "Feeler gauges"
 ref = "feeler-gauges"
+
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
 
 [[setups]]
 machine_kind = "other"
@@ -1168,8 +1173,8 @@ instruction = "An offset or a depth outside its band: the shaft is scrap (a ream
 [[setups]]
 machine_kind = "other"
 title = "Mill: the cross hole"
-uses = ["feelers", "pin-plugs"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["pin-plugs", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise. One 1 in, 4 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, its left end flush with the jaws' left face; the shaft on its top edge along the jaws, F to the RIGHT, brass shim over both journals at the jaws. The jaw spacer is the proof slug on the pair's other 1 in parallel, on edge against the moving jaw beside the first; the slug's journal toward F, its spigot hanging past the parallel's end and the jaws. Under the hole nothing but air."
@@ -1180,7 +1185,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.outboard_journal_dia_r
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.part_length_mm}}"], clamp_mm = ["{{process.left_overhang_mm}}", "{{process.part_length_mm}}"], section_mm = { diameter = "{{cad.hub_shaft_dia_least_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Load: the jaws' left face 3.55 in from F (on the outboard journal; calipers' depth rod). The spacer parallel's right end {{process.spacer_parallel_end_in:.2dot}} right of F; the slug on its corner, its journal's end {{process.slug_gap_in:.2dot}} right of F (rule), the same brass shim over its journal at the jaws. That {{process.slug_gap_in:.2dot}} gap is the edge finder's room at F."
+instruction = "Load: the jaws' left face 3.55 in from F (on the outboard journal; calipers' depth rod). The spacer parallel's right end {{process.spacer_parallel_end_in:.2dot}} right of F; the slug on its corner, its journal's end {{process.slug_gap_in:.2dot}} right of F (rule), the same brass shim over its journal at the jaws. That {{process.slug_gap_in:.2dot}} gap is the probe's room at F."
 feed = "hand"
 
 [[setups.operations]]
@@ -1208,18 +1213,18 @@ instruction = "Take the .0930 plus pin out of the drive-pin hole."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Y0 the stub's axis: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm, Ø.200), its tip level with the stub's axis, on the stub between the spigot and the dome: from the −Y side, `G10 L20 P1 Y0`; jog Z up clear of the stub, then from the +Y side `G10 L20 P1 Y(half the DRO's work Y reading)`."
+instruction = "`G54` Y0 the stub's axis: 3D probe."
+instruction_detailed = "3D probe in, spindle off, its ball level with the stub's axis, on the stub between the spigot and the dome: from the −Y side, `G10 L20 P1 Y0`; jog Z up clear of the stub, then from the +Y side `G10 L20 P1 Y(half the DRO's work Y reading)`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` X0 F: edge finder (900 rpm), .098 off the axis (off F's centre hole)."
-instruction_detailed = "X and Z have no work zero yet, so jog: Z up until the tip clears the jaws; X right until the tip is about .2 in right of F, in the {{process.slug_gap_in:.2dot}} gap before the slug; MDI `G0 Y.0984`; jog Z down to the shaft's axis height; bring it in from the right onto F: `G10 L20 P1 X.1000`. Jog X right .2 in and Z up clear."
+instruction = "`G54` X0 F: 3D probe toward −X, .098 off the axis (off F's centre hole)."
+instruction_detailed = "X and Z have no work zero yet, so jog: Z up until the ball clears the jaws; X right until the ball is about .2 in right of F, in the {{process.slug_gap_in:.2dot}} gap before the slug; MDI `G0 Y.0984`; jog Z down to the shaft's axis height; touch F toward −X: `G10 L20 P1 X.0549`. Jog X right .2 in and Z up clear."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Z0: the top of the stub, touched with the centre drill over its axis."
-instruction_detailed = "Console `M6 T1` (#2 centre drill). MDI `G0 X-4.7244 Y0.000`: over the stub. Spindle stopped, its point just dragging a .002 feeler leaf on the stub's top: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Z0: the top of the stub, the 3D probe over its axis."
+instruction_detailed = "MDI `G0 X-4.7244 Y0.000`: over the stub; ball over the stub's top: `G10 L20 P1 Z0`. Probe out."
 feed = "hand"
 
 [[setups.operations]]

@@ -35,7 +35,7 @@
   <line class="leader" x1="390" y1="108" x2="400" y2="54"/>
   <text class="label" x="262" y="36">cutter path: Y +{{process.face_pass_y_mm:in.3dot}} along −X, then</text>
   <text class="label" x="262" y="50">Y −{{process.face_pass_y_mm:in.3dot}} along +X (conventional)</text>
-  <text class="label" x="20" y="200">X0 Y0: edge finder on the hub's top end, both sides each way. The arm may lie either end to the right.</text>
+  <text class="label" x="20" y="200">X0 Y0: 3D probe on the hub's top end, both sides each way. The arm may lie either end to the right.</text>
   <text class="label" x="20" y="232">Section through the hub</text>
   <!-- Gap blocks (broken: 2 in tall) under the strap. -->
   <rect class="fixture-support" x="150" y="349.6" width="180" height="70"/>

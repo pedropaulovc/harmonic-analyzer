@@ -513,6 +513,11 @@ id = "reamer-adj"
 name = "Adjustable reamer set, .250-.375 in (LMS 5948), in a tap wrench"
 ref = "reamers-adjustable-lms-5948"
 
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank, gate the bar"
@@ -547,8 +552,8 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Underside up: ends, holes, counterbore, post taps"
-uses = ["deburr"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["deburr", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels on the bed of the 6 in PM vise, one against each jaw. The blank on them, U (underside) UP, edge E against the FIXED jaw, its marked end to the LEFT, both ends overhanging the jaws about the same. The jaws stand at most {{process.s2_jaw_top_mm:in.3dot}} above the underside. Under each overhang, on the bar's centre line (1-1/4 in from E) {{process.jack_inset_in:fraction}} in from the end, a Little Giant jack screw (HHIP 3900-0266) standing on a 1-2-3 block lying flat on the table, the block's 2 in running outward from the jack and the jack's base at its inner edge (about .6 in clear of the jaw ends)."
@@ -577,8 +582,8 @@ instruction = "Jacks, the vise tight: the DTI on its magnetic base, its tip on U
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Y0 on the fixed jaw's face, X0 on the blank's marked end (edge finder at 900 rpm). Console `M6 T1` (1/4 in end mill, at least {{process.quarter_projection_min_mm:in.3dot}} out of its collet). Z0: T1's end on a .002 leaf on the underside."
-instruction_detailed = "Edge finder (900 rpm) on the fixed jaw's face from −Y: `G10 L20 P1 Y−.1000`. MDI `G0 Y−1.2500`; on the blank's marked end from −X: `G10 L20 P1 X−.1000`. Console `M6 T1`. MDI `G0 X4.7244 Y−1.2500`, spindle stopped, its end just dragging a .002 leaf on the underside: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Y0 on the fixed jaw's face, X0 on the blank's marked end, Z0 the underside (3D probe). Console `M6 T1` (1/4 in end mill, at least {{process.quarter_projection_min_mm:in.3dot}} out of its collet)."
+instruction_detailed = "3D probe: touch the fixed jaw's face toward +Y: `G10 L20 P1 Y−.0549`. Raise Z clear of the work; MDI `G0 Y−1.2500`; touch the blank's marked end toward +X: `G10 L20 P1 X−.0549`. Raise Z clear of the work; MDI `G0 X4.7244 Y−1.2500`; ball over the underside: `G10 L20 P1 Z0`. Probe out; console `M6 T1`."
 feed = "hand"
 
 [[setups.operations]]
@@ -708,12 +713,12 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Spoil plate on the table: post screw holes"
-uses = ["deburr"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / table, vise off"
+uses = ["deburr", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Vise off the table. The 1/2 x 6 x 18 in 6061 spoil plate on five 1-2-3 blocks lying flat (1 in up): two under each end, 3 in in from the end, and one under the middle; its long edges along X. One LMS step clamp (1268 kit, 3/8-16 stud in a T-slot, step block set level) over each corner block, the clamp nose on the plate over its block. With the clamps tight, the two small screw jacks (HHIP 3901-0076, 23-30 mm) under the plate {{process.plate_jack_x_mm:in.2f}} in from its left end, one {{process.plate_jack_front_y_mm:in.3f}} and one {{process.plate_jack_back_y_mm:in.3f}} in from its front edge (the two L holes come between them, about .8 in from each), run up finger-tight. They stay for Setup 4."
-datum = "Program dt-cone-swing-platform-04-plate-holes (T3, T8). `G54`: X0 the plate's left end, Y0 its front edge (edge finder at 900 rpm), Z0 its top (T1's end on a .002 leaf). Every move between cuts runs above the step clamps."
+datum = "Program dt-cone-swing-platform-04-plate-holes (T3, T8). `G54`: X0 the plate's left end, Y0 its front edge, Z0 its top (3D probe). Every move between cuts runs above the step clamps."
 diagram = { file = "diagrams/plate.svg", alt = "Plan and front, 1.5 px/mm: the spoil plate on five 1-2-3 blocks, four step clamps over the corner blocks, two screw jacks under it either side of the L holes; the L drill in the first post screw hole, its point .106 below the plate in the space over the table, clear of every block and jack." }
 envelope = { x_span_mm = ["{{process.spoil_plate_length_mm}}", 7.366, 3.0], y_span_mm = ["{{process.spoil_plate_width_mm}}", 7.366, 3.0], work_top_mm = [25.4, "{{process.spoil_plate_thickness_mm}}"], deepest_cut_mm = [25.4, "{{process.spoil_plate_thickness_mm}}", "{{process.drill_l_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.l_drill_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_projection_min_mm}}"] }
 vise_hold = "other"
@@ -723,8 +728,8 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.spoil_plate_length_mm}}"], supports_mm = [76.2, 190.5], section_mm = { y = "{{process.spoil_plate_width_mm}}", z = "{{process.spoil_plate_thickness_mm}}" } }
 
 [[setups.operations]]
-instruction = "`G54` Y0 on the plate's front edge, X0 on its left end (edge finder, 900 rpm). Console `M6 T1` (1/4 in end mill); Z0: its end on a .002 leaf on the plate top near its middle."
-instruction_detailed = "Edge finder (900 rpm) on the front edge from −Y: `G10 L20 P1 Y−.1000`; on the left end from −X: `G10 L20 P1 X−.1000`. Console `M6 T1`. MDI `G0 X9.0000 Y3.0000`, spindle stopped, its end just dragging a .002 leaf on the plate top: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Y0 on the plate's front edge, X0 on its left end, Z0 the plate top near its middle (3D probe)."
+instruction_detailed = "3D probe: touch the front edge toward +Y: `G10 L20 P1 Y−.0549`; the left end toward +X: `G10 L20 P1 X−.0549`. Raise Z clear of the work; MDI `G0 X9.0000 Y3.0000`; ball over the plate top: `G10 L20 P1 Z0`. Probe out."
 feed = "hand"
 
 [[setups.operations]]
@@ -760,12 +765,12 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Top up on the plate: seats, taps, outline, relief"
-uses = ["tap-10-24"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / spoil plate on the table"
+uses = ["tap-10-24", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / spoil plate on the table"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The spoil plate as Setup 3, clamps and screw jacks untouched. The blank TOP UP (U down) on the plate, E toward you (front), its marked end to the LEFT over the two L holes; two 1/4-20 x 3/4 SHCS up through the holes from under the plate into the post taps, snug. Trammed: E along X within .001 over its length (DTI), then both screws tight. Later ops add a #4-40 x 1/2 SHCS (hold-down) and a #10-24 x 1/2 SHCS (the waste wedge on the far edge)."
-datum = "Programs dt-cone-swing-platform-05-seat-drills to dt-cone-swing-platform-09-relief (T1, T5, T6, T9, T10, T11). `G54`: X0 Y0 the pivot hole's axis (the B drill's shank standing in it, edge finder), +X toward the pivot end, +Y away from E; Z0 the plate's top (T1 on a .002 leaf), until the re-zero before dt-cone-swing-platform-09-relief moves it to the relief's floor. Every move between cuts runs above the screw heads."
+datum = "Programs dt-cone-swing-platform-05-seat-drills to dt-cone-swing-platform-09-relief (T1, T5, T6, T9, T10, T11). `G54`: X0 Y0 the pivot hole's axis (the B drill's shank standing in it, 3D probe), +X toward the pivot end, +Y away from E; Z0 the plate's top (3D probe), until the re-zero before dt-cone-swing-platform-09-relief moves it to the relief's floor. Every move between cuts runs above the screw heads."
 diagram = { file = "diagrams/outline.svg", alt = "Plan from above, 2.5 px/mm: the blank, whole, top up on the spoil plate, E to the front, screwed down at the two post taps from below, Setup 3's two screw jacks under the plate at its marked end; the outline and relief files have their own pictures. Below, a section at the pivot, 8 px/mm: the B drill down its own hole into the plate." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 6.35, 6.35, 6.4, 3.0], y_span_mm = ["{{cad.blank_width_mm}}", 6.35, 6.35, 6.4, 3.0], work_top_mm = [25.4, "{{process.spoil_plate_thickness_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = [25.4, "{{process.spoil_plate_thickness_mm}}", "{{process.drill_25_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_projection_min_mm}}"] }
 vise_hold = "other"
@@ -786,8 +791,8 @@ inspection = "E reads within .001 end to end (the tram's target). Over: loosen, 
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.0254] }]
 
 [[setups.operations]]
-instruction = "Stand the B drill shank down in the pivot hole. Edge finder (900 rpm) on its shank's two sides along X and along Y: `G54` X0 Y0 its axis. Lift the drill out. Console `M6 T1` (1/4 in end mill, at least {{process.quarter_projection_min_mm:in.2f}} out); Z0: its end on a .002 leaf on the plate's top beside the blank."
-instruction_detailed = "The B drill shank down in the pivot hole. Edge finder (900 rpm) on the shank from −X, note X; from +X, note X; MDI `G0 X(their mean)`; `G10 L20 P1 X0`. Same along Y from −Y and +Y: `G10 L20 P1 Y0`. Lift the drill out. Console `M6 T1`. MDI `G0 X.9843 Y0` (plate top past the blank's pivot end), spindle stopped, its end dragging a .002 leaf: `G10 L20 P1 Z.0020`."
+instruction = "Stand the B drill shank down in the pivot hole. 3D probe on its shank's two sides along X and along Y: `G54` X0 Y0 its axis. Lift the drill out; Z0 the plate's top beside the blank (3D probe). Console `M6 T1` (1/4 in end mill, at least {{process.quarter_projection_min_mm:in.2f}} out)."
+instruction_detailed = "The B drill shank down in the pivot hole. 3D probe on the shank from −X: `G10 L20 P1 X0`; raise Z clear of the shank, cross over, lower and touch from +X: `G10 L20 P1 X(half the DRO X)`. Same along Y, −Y then +Y: `G10 L20 P1 Y0`, then `Y(half the DRO Y)`. Raise Z clear; lift the drill out. MDI `G0 X.9843 Y0` (plate top past the blank's pivot end); ball over it: `G10 L20 P1 Z0`. Probe out; console `M6 T1`."
 feed = "hand"
 
 [[setups.operations]]
@@ -908,7 +913,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Spindle stopped, blow the chips away. T1 out of the spindle, the edge finder in (900 rpm): on the pivot-end edge from +X at Y0. X0 is the pivot's axis, so the DRO X there less .1000 is that edge's station."
+instruction = "Spindle stopped, blow the chips away. Console `M6 T99`: the 3D probe in place of T1. Touch the pivot-end edge toward −X at Y0. X0 is the pivot's axis, so the DRO X there less .0549 is that edge's station."
 inspection = "Pivot-end edge {{process.north_station_min_mm:in.4dot}}–{{process.north_station_max_mm:in.4dot}} from the pivot's axis. Outside: touch again; still outside, the outline stands off the pivot and no cut moves it back: scrap the blank; make another from Setup 1. Not gauged, held by the paths (dt-cone-swing-platform-01-holes drilled them with the pivot): the rest of the outline, the post, hold-down and wedge holes. Setup 5 checks the relief's and notch's widths."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.north_edge_station_band_mm}}" }]
 
@@ -918,8 +923,8 @@ inspection = "L read to .0001 on the job card beside t. t over L: the FIT branch
 gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = [6.35, 6.4008] }]
 
 [[setups.operations]]
-instruction = "Edge finder out. Console `M6 T1`, spindle stopped. FIT branch: its end on a .002 leaf on the plate's top (X.9843 Y0), `G10 L20 P1 Z(.0020 − L)`. REF branch: on the leaf on the platform's top (X−1.5748 Y0), `G10 L20 P1 Z.0120`. Z0 is now the relief's floor."
-instruction_detailed = "Edge finder out, T1 back in: Console `M6 T1`. FIT branch: MDI `G0 X.9843 Y0`; jog T1 down until it just drags a .002 leaf on the plate's top; `G10 L20 P1 Z(.0020 − L)`: the plate's top reads −L. REF branch: MDI `G0 X−1.5748 Y0` (over the platform, clear of the hold-down head); the leaf on the platform's top; `G10 L20 P1 Z.0120`: the top reads .0100."
+instruction = "3D probe still in. FIT branch: ball over the plate's top (X.9843 Y0), `G10 L20 P1 Z(−L)`. REF branch: over the platform's top (X−1.5748 Y0), `G10 L20 P1 Z.0100`. Probe out. Z0 is now the relief's floor."
+instruction_detailed = "3D probe still in; raise Z clear of the work. FIT branch: MDI `G0 X.9843 Y0`; ball over the plate's top: `G10 L20 P1 Z(−L)`: the plate's top reads −L. REF branch: MDI `G0 X−1.5748 Y0` (over the platform, clear of the hold-down head); ball over the platform's top: `G10 L20 P1 Z.0100`: the top reads .0100. Probe out."
 feed = "hand"
 
 [[setups.operations]]
@@ -942,7 +947,7 @@ inspection = "Swings free with no tight spot and no axial shake felt (drawing no
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "FIT branch, tight only: VN-52 out; the platform back on its post screws, E trammed as above, hold-down screw in. T1 out of its collet, its 1/4 in shank stood down in the bore: pick up `G54` X/Y on it as above; shank and edge finder out, T1 back. With the axes stopped, `G10 L20 P1 Z(the DRO Z + .0005)` lowers Z0 .0005 (no touch-off). Run dt-cone-swing-platform-09-relief again (its `M6 T1` measures T1); repeat the swing test."
+instruction = "FIT branch, tight only: VN-52 out; the platform back on its post screws, E trammed as above, hold-down screw in. T1 out of its collet, its 1/4 in shank stood down in the bore: pick up `G54` X/Y on it as above; shank and probe out, T1 back. With the axes stopped, `G10 L20 P1 Z(the DRO Z + .0005)` lowers Z0 .0005 (no touch-off). Run dt-cone-swing-platform-09-relief again (its `M6 T1` measures T1); repeat the swing test."
 feed = "hand"
 
 [[setups.operations]]

@@ -282,6 +282,11 @@ id = "pin-gauges"
 name = "Pin gauges (Class ZZ set)"
 ref = "pin-gauges"
 
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
+
 [[setups]]
 machine_kind = "other"
 title = "Bench: check the strip, saw the piece"
@@ -322,8 +327,8 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "CNC mill: bond the piece and its cover; drill the #30 hole"
-uses = ["feelers", "plate", "cover", "accelerator"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["feelers", "plate", "cover", "accelerator", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Spoil plate on 1 in parallels across the vise jaws, its back edge on the fixed jaw, centred along the jaws: the jaw tops stand {{process.jaw_top_over_plate_mm:in.3dot}} above the plate top. The piece bonded to it, its left end {{process.piece_x_mm:in.2dot}} from the plate's left end and its back edge {{process.piece_y_mm:in.2dot}} off the fixed jaw; the cover bonded on it on its 1/2 in face, its left end flush with the piece's, centred across it. Each bond: blue tape on both faces, thick CA between (stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}})."
@@ -338,8 +343,8 @@ instruction = "Spoil plate on the 1 in parallels across the jaws, its back edge 
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` X0 the plate's left end, Y0 the fixed jaw's face: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm). Y: its tip .10 below the jaw top, on the fixed jaw's face from the plate's side (−Y), `G10 L20 P1 Y-.1000`. X: its tip .10 below the plate top, on the plate's left end from the left, `G10 L20 P1 X-.1000`. Edge finder out."
+instruction = "`G54` X0 the plate's left end, Y0 the fixed jaw's face: 3D probe."
+instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, the fixed jaw's face toward +Y from the plate's side, `G10 L20 P1 Y-.0549`. X: its ball .10 below the plate top, the plate's left end toward +X, `G10 L20 P1 X-.0549`. Probe out."
 feed = "hand"
 
 [[setups.operations]]
@@ -394,12 +399,12 @@ steps = [
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Console `M6 T1` (#30 drill, at least {{process.drill_30_projection_min_mm:in.2dot}} out of the drill chuck). Spindle stopped, its tip just dragging a .002 feeler leaf on the bare plate top right of the tape: `G10 L20 P1 Z.0020`."
+instruction = "3D probe, ball over the bare plate top right of the tape: `G10 L20 P1 Z0`. Probe out. Console `M6 T1` (#30 drill, at least {{process.drill_30_projection_min_mm:in.2dot}} out of the drill chuck)."
 feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Stack, spindle stopped: the leaf under the tip on the cover's top at the hole; height = Z − .0020." },
+  { kind = "action", text = "Stack, spindle stopped: a .002 leaf under the tip on the cover's top at the hole; height = Z − .0020." },
   { kind = "check", text = "Height {{process.cover_top_min_mm:in.4dot}}–{{process.cover_top_max_mm:in.4dot}}." },
   { kind = "action", text = "Z up clear: push the cover hard along and across; try to lift each corner with a thumbnail." },
   { kind = "check", text = "No movement, no creak, no lifted corner." },

@@ -86,7 +86,7 @@ credibility rests on:
 > [!IMPORTANT]
 > **Manufacturing premise (owner ruling 2026-11-17, Pedro).** Milled parts are
 > authored for **CNC milling** on the owner's CNC-converted PM-30MV (FluidNC
-> controller, CNCjs sender, electronic tool setter, 3D touch probe), from
+> controller, CNCjs sender, Z touch plate as tool setter, 3D touch probe), from
 > G-code posted headless with open-source FreeCAD CAM (`cam:<stem>`, shipped
 > in every release under `nc/<stem>/`). **Speed of manufacture is the
 > priority**, because makerspace mill time costs too much for manual milling;

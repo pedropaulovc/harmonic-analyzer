@@ -7,7 +7,7 @@
      at the groove's first plunge X-57.059 Y50.504 (past the back edge), the centred
      pass at Z-3.175 (cam.py groove: centred pass, then the steps alternating direction).
      The step clamps' straps and studs are not on record: drawn schematic.
-     The edge finder is a touch-off tool and is not drawn; the two
+     The 3D probe is a touch-off tool and is not drawn; the two
      touch-off edges are marked as datums. -->
   <text class="title" x="20.0" y="18.0">Setup 4, M6 T2: the 1/4 in ball end mill cuts plate B's groove (plan view, 2.1 px/mm)</text>
   <rect class="fixture-table" x="0" y="28" width="760" height="482"/>

@@ -35,9 +35,12 @@
 # (the chemical gloves, apron and goggles are on hand): the traveler ends bare,
 # tagged, until they arrive, as MHA-MG-02's does.
 #
-# Zeroing: X/Y by the .200 in edge finder at 900 rpm (the touch probe has no
-# holder); Z by the tool's point on a .002 feeler leaf. Every program loads
-# its own first tool (M6) and is proved in air on its first run.
+# Zeroing (shop standing page, row Zeroing): X, Y and Z by the 3D probe, but
+# for Setup 4's X0 on the plate's locating edge alone: the sheet is .040
+# thick, so the 1/8 in ball would reach the block's side under it, and the
+# .200 in edge finder at 900 rpm stays, its tip in the plate's thickness
+# only. Every program loads its own first tool (M6) and is proved in air on
+# its first run.
 #
 # NC (cam:ms_stop_plate, cad/process/ms_stop_plate/cam.py): ms-stop-plate-01-pair-pilot,
 # ms-stop-plate-02-open. Program names, the [parameters] and the milling_cuts names are a
@@ -188,6 +191,11 @@ id = "cleaner-degreaser"
 name = "Birchwood Casey Cleaner-Degreaser"
 ref = "cleaner-degreaser-birchwood-casey"
 
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
+
 [[setups]]
 machine_kind = "other"
 title = "Blank from the sheet"
@@ -273,8 +281,8 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Pair pilot with MHA-MS-02"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["feelers", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "A 1 in parallel against each jaw. The finished MHA-MS-02 block (from its traveler's Setup 11, all but its 2-56 taps) lying on them, its mating face up (the window open upward), its LOCATING END against the FIXED jaw. This plate on it, seating face down, its LOCATING END against the fixed jaw too. Close the jaws lightly across the .84 length, hold a 1-2-3 block against both locating edges and tap the plate until both edges touch it, then tighten. Never grip across the .56 height: it would bend the block's .09 window roof."
@@ -289,13 +297,13 @@ instruction = "Before clamping, mike the block's and the plate's lengths. If the
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` X0 the locating edges, Y0 the fixed jaw's face: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the stack, its tip .10 below the jaw top, `G10 L20 P1 Y-.1000`; on the plate's and block's locating edges from the right, `G10 L20 P1 X.1000` (plus: the finder's centre is right of the edges)."
+instruction = "`G54` X0 the locating edges, Y0 the fixed jaw's face: 3D probe."
+instruction_detailed = "3D probe: on the fixed jaw's face beside the stack toward +Y, its ball .10 below the jaw top, `G10 L20 P1 Y-.0549`; on the plate's and block's locating edges toward −X, `G10 L20 P1 X.0549` (plus: the ball's centre is right of the edges)."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the plate's top less its miked thickness over .040, so Z counts from the block face as if the plate were {{cad.outer_face_thickness_in:.3dot}}."
-instruction_detailed = "Console `M6 T1` (#1 carbide centre drill). Spindle stopped, its point just dragging a .002 feeler leaf on the plate near the far end: `G10 L20 P1 Z(.0020 + (the plate's miked thickness − .0400))`; for a .041 plate, Z.0030."
+instruction_detailed = "3D probe, ball over the plate near the far end: `G10 L20 P1 Z(the plate's miked thickness − .0400)`; for a .041 plate, Z.0010."
 feed = "hand"
 
 [[setups.operations]]
@@ -340,8 +348,8 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Open the plate's holes"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 3, but the plate turned over about its long axis: its seating face UP, its locating end still on the fixed jaw, its locating edge now on the LEFT, flush with the block's roof side: a 1-2-3 block held against both on the left, the plate tapped until both touch it. Its two pilots now stand over the block's open window (.336–.470 above the block's locating edge), so the #41 breaks into air. Look down each pilot before clamping: you see the window, not the block face."
@@ -352,13 +360,13 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_x_mm}}", alon
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}"], clamp_mm = [0, "{{cad.envelope_y_mm}}"], section_mm = { y = "{{cad.envelope_x_mm}}", z = "{{process.stack_height_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "`G54` X0 the plate's locating edge (now on the left), Y0 the fixed jaw's face: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the stack, `G10 L20 P1 Y-.1000`; on the plate's locating edge from the left, its tip in the plate's thickness only, `G10 L20 P1 X-.1000`."
+instruction = "`G54` X0 the plate's locating edge (now on the left), Y0 the fixed jaw's face: the edge finder, then the 3D probe."
+instruction_detailed = "Edge finder (900 rpm) on the plate's locating edge from the left, its tip in the .040 plate only (too thin for the ball), `G10 L20 P1 X-.1000`. 3D probe: on the fixed jaw's face beside the stack toward +Y, `G10 L20 P1 Y-.0549`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Mike the #41 across its margins first: .094–.098 (else use another). `G54` Z0: the plate's top, touched with the #41's point on a .002 feeler leaf."
-instruction_detailed = "Mike the #41 across its margins: .094–.098, else use another #41; note the reading for Ops 190–200. Console `M6 T3` (#41). Spindle stopped, its point just dragging a .002 feeler leaf on the plate between the holes: `G10 L20 P1 Z.0020`."
+instruction = "Mike the #41 across its margins first: .094–.098 (else use another). `G54` Z0: the plate's top, touched with the 3D probe."
+instruction_detailed = "Mike the #41 across its margins: .094–.098, else use another #41; note the reading for Ops 190–200. 3D probe, ball over the plate between the holes: `G10 L20 P1 Z0`."
 feed = "hand"
 
 [[setups.operations]]

@@ -44,5 +44,5 @@
   <line class="datum" x1="735" y1="536" x2="735" y2="598.29"/>
   <text class="datum-label" x="731" y="532" text-anchor="end">X0, {{process.end_a_skim_mm:in.3dot}} inside the sawn END A</text>
   <text class="label" x="20" y="640">the sawn END A {{process.top_out_mm:in.2f}} in out past the jaws' right side; the far end about as far</text>
-  <text class="label" x="20" y="656">out past their left side. Rest of the setup: the fixed jaw's face edge-found first (Y0).</text>
+  <text class="label" x="20" y="656">out past their left side. Rest of the setup: the fixed jaw's face probed first (Y0).</text>
 </svg>

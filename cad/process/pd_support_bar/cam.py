@@ -163,13 +163,13 @@ CLEAR_MM = 5.0
 # parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
 JAW_DEPTH_MM = IN
 PARALLEL_LENGTH_MM = 4 * IN
-# The .200 in edge finder's tip radius (tools.edge-finder) and the least it
-# starts clear of the end it is brought up to.
-EDGE_FINDER_RADIUS_MM = 0.1 * IN
+# The least the 3D probe's ball starts clear of the end it is brought up to
+# (the standing page's .05-.10 off); its effective radius is the plan's
+# process.probe_radius_mm (test_traveler_zeroing pins it to cnc.touch-probe).
 PICKUP_APPROACH_MM = 0.1 * IN
 # The re-clamp's limits (author's): a drilled hole's centre at most this far
 # out past a jaw's side in its hold; a pickup end at least this far out past
-# the jaws, so the edge finder and the eye reach it; the rule sets the bar
+# the jaws, so the probe and the eye reach it; the rule sets the bar
 # along the jaws within 1/16 in, twice over between two holds.
 HOLE_OUT_MAX_MM = 0.5 * IN
 PICKUP_ROOM_MIN_MM = 1.0 * IN
@@ -642,7 +642,7 @@ def context(
     _agree(plan, "blank_length_max_mm", blank_max)
     skim = p["end_a_skim_mm"]
     _agree(plan, "sawn_end_a_mm", -skim)
-    _agree(plan, "sawn_pickup_x_mm", EDGE_FINDER_RADIUS_MM + skim)
+    _agree(plan, "sawn_pickup_x_mm", p["probe_radius_mm"] + skim)
     bar_min, bar_max = blank_min - skim, blank_max - skim
     _agree(plan, "bar_length_min_mm", bar_min)
     _agree(plan, "bar_length_max_mm", bar_max)
@@ -652,8 +652,8 @@ def context(
             f"the sawn blank less END A's skim, {bar_min:.3f}-{bar_max:.3f}, is not "
             f"{LENGTH_MARGIN_MM} inside the length band {g['length_band']}"
         )
-    _agree(plan, "length_dro_min_mm", length_lo + EDGE_FINDER_RADIUS_MM)
-    _agree(plan, "length_dro_max_mm", length_hi + EDGE_FINDER_RADIUS_MM)
+    _agree(plan, "length_dro_min_mm", length_lo + p["probe_radius_mm"])
+    _agree(plan, "length_dro_max_mm", length_hi + p["probe_radius_mm"])
 
     # The top skim: the height one level over its band's floor; the narrowest
     # bar still loses a level at its middle, and at its ends too with the
@@ -934,7 +934,7 @@ def context(
         "end_a": centre_b + skim + r + APPROACH_MM,
         "far": bar_max + r + APPROACH_MM - centre_b,
     }
-    touch = EDGE_FINDER_RADIUS_MM + PICKUP_APPROACH_MM
+    touch = p["probe_radius_mm"] + PICKUP_APPROACH_MM
     for name, side, need in (
         ("pd-support-bar-04-slots's X0 pickup", "end_a", centre_b + touch),
         ("pd-support-bar-04-slots's length check", "far", bar_max + touch - centre_b),

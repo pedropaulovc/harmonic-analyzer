@@ -23,7 +23,7 @@ both corners into the air under the bar. The part is parted off the bar
 afterwards (Setup 3), so the whole bar is gripped while it is drilled.
 
 Work frame (G54), mg-output-fixture-01-cross-bore: X0 the spigot face, +X along the bar away from it;
-Y0 the hex axis (the turned spigot's, by the edge finder); Z0 the top corner.
+Y0 the hex axis (the turned spigot's, by the 3D probe); Z0 the top corner.
 """
 
 from __future__ import annotations
@@ -68,6 +68,10 @@ JAW_DEPTH_MM = IN
 PARALLEL_LENGTH_MM = 4 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
+# The 3D probe's side over-travel, 4 mm (closest listing, inventory
+# gauges.touch-probe-3d): how far the ball may push on past a missed side
+# touch before the stylus bottoms.
+PROBE_SIDE_OVERTRAVEL_MM = 4.0
 
 
 def _plan_operations(plan: dict[str, Any]):
@@ -252,11 +256,13 @@ def context(
     if par_start - (station + bore["dia"][1] / 2) < 1.0:
         raise ValueError("the parallels reach under the bore")
     # The spigot end stands out past the jaws' left side far enough for the
-    # edge finder (Ø.200 tip under a Ø.500 shank) to reach the spigot face
-    # and the spigot's sides; the drill still runs within the bar's grip.
+    # 3D probe's ball to touch the spigot's sides between its face and the
+    # jaws: the ball's diameter plus its side over-travel (only the stylus
+    # and ball go down beside the spigot; the probe's body stays above the
+    # jaws). The drill still runs within the bar's grip.
     jaw_from = p["jaw_side_from_face_mm"]
-    if jaw_from < 2.54 + 6.35:
-        raise ValueError("the spigot face is too close to the jaws for the edge finder")
+    if jaw_from < _shop_tool(plan, shop, "probe")["diameter_mm"] + PROBE_SIDE_OVERTRAVEL_MM:
+        raise ValueError("the spigot face is too close to the jaws for the 3D probe")
     if station + dF / 2 < jaw_from - IN:
         raise ValueError("the bore is more than an inch out past the jaws")
     if p["bar_length_min_mm"] < par_start + IN:

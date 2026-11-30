@@ -42,9 +42,9 @@
 # (dt-pinion-bracket-04-edge: spot, drill #26, end-mill the seat's floor and wall); Setup 5
 # bench: deburr, inspect, oil.
 #
-# Zeroing: every X/Y zero is the owned .200 in edge finder at 900 rpm
-# (logbook 2026-11-04, tools.edge-finder) and every Z zero an end mill on a
-# .002 feeler leaf, as the column clamp plans do. dt-pinion-bracket-04-edge's X0 is the pivot
+# Zeroing: every X, Y and Z zero is the 3D probe (spindle off).
+# dt-pinion-bracket-02-flat's Z0 is face A, set from the probe on face B and the blank's
+# miked thickness. dt-pinion-bracket-04-edge's X0 is the pivot
 # bore's axis, found as the pivot end's apex plus the end's radius: dt-pinion-bracket-02-flat cut
 # that end round the reamed bore from the same zero.
 #
@@ -207,17 +207,19 @@ grip_mm = 6.8453
 # the jaw sides, the longest blank and the strap's overall length.
 vise_blank_inset_mm = -20.28
 vise_strap_inset_mm = -57.84
-# dt-pinion-bracket-02-flat's Z0 touch-off: the 1/2 in end mill on face B (as bought) on the
-# blank's centre line near its left end, wholly on the blank; Z set to the
-# micrometer's reading there (Op 30). cam.py checks it.
+# dt-pinion-bracket-02-flat's Z0 touch-off: the 3D probe on face B (as bought) on the
+# blank's centre line near its left end, at least the 1/2 in end mill's radius
+# in; Z set to the micrometer's reading there (Op 30). cam.py checks it.
 z_touch_x_mm = 10.0
 z_touch_y_mm = -15.875
-# dt-pinion-bracket-02-flat's edge-finder tip depth below the blank's top: below the jaw tops
+# dt-pinion-bracket-02-flat's probe ball depth below the blank's top: below the jaw tops
 # (blank_top_mm − grip_mm under it) and on the blank's end; cam.py checks it.
-finder_tip_depth_mm = 3.81
-# dt-pinion-bracket-04-edge's X0 from the pivot end's apex: the end's radius plus the edge
-# finder's .100 radius, left of the pivot bore's axis; cam.py checks it.
-pivot_apex_x_mm = -10.16
+probe_depth_mm = 3.81
+# The 3D probe's effective radius (cnc.toml cnc.touch-probe; test_traveler_zeroing
+# pins it). dt-pinion-bracket-04-edge's X0 from the pivot end's apex: the end's radius
+# plus that radius, left of the pivot bore's axis; cam.py checks it.
+probe_radius_mm = 1.395
+pivot_apex_x_mm = -9.015
 # Heights above the vise's bed for the capacity check.
 blank_top_mm = 9.525
 strap_width_mm = 15.0
@@ -278,10 +280,6 @@ id = "files"
 name = "Files"
 ref = "jig-files"
 [[tools]]
-id = "feeler-gauges"
-name = "Feeler gauges (Pittsburgh 32-pc)"
-ref = "feeler-gauges"
-[[tools]]
 id = "pins-1570"
 name = "Class ZZ pins: .157 plus (GO) and .160 minus (NO-GO)"
 ref = "zz-pins-1570-1600"
@@ -299,6 +297,11 @@ ref = "air-chamfer-inserts-steel"
 id = "reamer-adj"
 name = "Adjustable reamer set, .250-.375 in (LMS 5948), in a tap wrench"
 ref = "reamers-adjustable-lms-5948"
+
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
 
 [[setups]]
 machine_kind = "other"
@@ -354,8 +357,8 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Face B, both straps' bores and outlines"
-uses = ["feeler-gauges"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1 in and the 1/2 in parallels of the 4 in long, 1/8 in thick parallel set (LMS 6745) stacked against each jaw (1.5 in), both stacks centred along the jaws, their ends level with each other. The blank flat on them along the jaws, face A down, gripped across the bar's two 1-1/4 in edges, the end marked L at the LEFT. Face B stands {{process.blank_top_mm:in.3dot}} above the stacks, the lower {{process.grip_mm:in.3dot}} of it in the jaws."
@@ -370,13 +373,13 @@ instruction = "Load the blank centred on the stacks: check with the rule that it
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` X0 the blank's left end, Y0 the fixed jaw's face: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm), its tip {{process.finder_tip_depth_mm:in.3dot}} below the blank's top (below the jaw tops): on the fixed jaw's face beside the blank, `G10 L20 P1 Y-.1000`; on the blank's LEFT end from the left, `G10 L20 P1 X-.1000`."
+instruction = "`G54` X0 the blank's left end, Y0 the fixed jaw's face: 3D probe."
+instruction_detailed = "3D probe, its ball {{process.probe_depth_mm:in.3dot}} below the blank's top (below the jaw tops): the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; the blank's LEFT end toward +X, `G10 L20 P1 X-.0549`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Z0: face A on the stacks, set by touching face B near the blank's left end with the 1/2 in end mill, less the thickness written beside the L."
-instruction_detailed = "Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}`: the cutter wholly on the blank near its left end. Spindle stopped, its tip just dragging a .002 feeler leaf on face B: `G10 L20 P1 Z(the reading beside the L + .0020)`."
+instruction = "`G54` Z0: face A on the stacks, set by touching face B near the blank's left end with the 3D probe, less the thickness written beside the L. Then the end mill in."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}`: over the blank near its left end; ball over face B: `G10 L20 P1 Z(the reading beside the L)`. Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
 feed = "hand"
 
 [[setups.operations]]
@@ -527,8 +530,8 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "Follower seat, on edge"
-uses = ["feeler-gauges"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same stacks. One strap on edge, its far flank down on both stacks, the seat flank up, face A against the FIXED jaw, gripped across faces A and B, its pivot end at the LEFT, centred on the jaws. Tap it down onto both stacks while closing the vise. The lower {{process.grip_mm:in.3dot}} of its width is in the jaws; both round ends' apexes stand above the jaw tops."
@@ -539,13 +542,13 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.broad_face_b_thickness
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}"], clamp_mm = [0, "{{cad.envelope_y_mm}}"], section_mm = { y = "{{cad.broad_face_b_thickness_mm}}", z = "{{process.strap_width_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "`G54` Y0 the fixed jaw's face; X0 the pivot bore's axis, the pivot end's radius written on face B in Setup 3 right of the pivot end's apex: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the strap, its tip below the jaw tops, `G10 L20 P1 Y-.1000`. On the pivot end's apex from the left, the finder's tip centred on the end's half height and on the strap's thickness: `G10 L20 P1 X−(R + .100)`, R the pivot end's radius written on face B, in inches (the finder's .100 radius added; X{{process.pivot_apex_x_mm:in.4dot}} at R{{cad.pivot_end_radius_in:.3dot}})."
+instruction = "`G54` Y0 the fixed jaw's face; X0 the pivot bore's axis, the pivot end's radius written on face B in Setup 3 right of the pivot end's apex: 3D probe."
+instruction_detailed = "3D probe: the fixed jaw's face beside the strap toward +Y, its ball below the jaw tops, `G10 L20 P1 Y-.0549`. The pivot end's apex toward +X, the ball centred on the end's half height and on the strap's thickness: `G10 L20 P1 X−(R + .0549)`, R the pivot end's radius written on face B, in inches (the probe's radius added; X{{process.pivot_apex_x_mm:in.4dot}} at R{{cad.pivot_end_radius_in:.3dot}})."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Z0: the seat flank, touched with the 1/8 in end mill on the flank clear of the seat."
-instruction_detailed = "Console `M6 T6` (1/8 in end mill). MDI `G0 X.7874 Y-{{cad.follower_seat_station_mm:in.4dot}}`: over the flank between the seat and the arbor bore. Spindle stopped, its tip just dragging a .002 feeler leaf on the flank: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Z0: the seat flank, touched with the 3D probe on the flank clear of the seat."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X.7874 Y-{{cad.follower_seat_station_mm:in.4dot}}`: over the flank between the seat and the arbor bore; ball over the flank: `G10 L20 P1 Z0`. Probe out."
 feed = "hand"
 
 [[setups.operations]]

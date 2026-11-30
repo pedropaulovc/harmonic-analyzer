@@ -43,8 +43,8 @@ Work frames (G54), each set in its setup:
 - dt-pinion-bracket-02-flat: X0 the blank's LEFT end, Y0 the fixed jaw's face (the bar's edge,
   the blank at -Y), Z0 the stacks' top (face A). The straps' pivot bores at
   ``first_pivot_mm`` and one ``part_pitch_mm`` on, on the blank's centre line.
-- dt-pinion-bracket-04-edge: X0 the pivot bore's axis (the pivot end's apex found with the edge
-  finder, plus the end's radius), Y0 the fixed jaw's face (face A), Z0 the
+- dt-pinion-bracket-04-edge: X0 the pivot bore's axis (the pivot end's apex found with the 3D
+  probe, plus the end's radius), Y0 the fixed jaw's face (face A), Z0 the
   seat flank (the top).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
@@ -129,8 +129,6 @@ REENTRY_MM = 0.5
 # parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
 JAW_DEPTH_MM = IN
 PARALLEL_LENGTH_MM = 4 * IN
-# The .200 in edge finder's tip radius (tools.edge-finder).
-EDGE_FINDER_RADIUS_MM = 0.1 * IN
 # A 0-1 in outside micrometer's anvil, .250 in across (Mitutoyo 103 series
 # and Starrett T436 catalogue pages): dt-pinion-bracket-02-flat's thickness check puts it under
 # the blank's overhang beyond the parallels.
@@ -553,9 +551,9 @@ def context(
         raise ValueError(
             f"the outline slot comes {side:.3f} from a parallel's inner edge"
         )
-    # dt-pinion-bracket-02-flat's Z0 (face A on the stacks): the 1/2 in end mill touches face B,
-    # as bought, wholly on the blank between its left end and the first
-    # pivot bore (before anything is cut there), Z set to the
+    # dt-pinion-bracket-02-flat's Z0 (face A on the stacks): the 3D probe touches face B,
+    # as bought, at least the 1/2 in end mill's radius in from the blank's left
+    # end and short of the first pivot bore (before anything is cut there), Z set to the
     # micrometer's reading there (Op 20); no stack is exposed beside the
     # blank. Its thickness check after facing puts the micrometer's anvil
     # under the blank's overhang beyond the parallels at each end: the
@@ -661,18 +659,19 @@ def context(
         raise ValueError("the blank's top does not stand above the jaws")
     if not grip < W / 2:
         raise ValueError("on edge, the jaws reach the round ends' apex height")
-    # dt-pinion-bracket-02-flat's edge-finder tip below the jaw tops (it must touch the fixed
+    # dt-pinion-bracket-02-flat's probe ball below the jaw tops (it must touch the fixed
     # jaw's face beside the blank) and on the blank's end.
-    finder_z = p["blank_top_mm"] - p["finder_tip_depth_mm"]
-    if not (0 < finder_z < grip):
-        raise ValueError("the edge finder's tip is not below the jaw tops on the blank")
+    probe_z = p["blank_top_mm"] - p["probe_depth_mm"]
+    if not (0 < probe_z < grip):
+        raise ValueError("the probe's ball is not below the jaw tops on the blank")
 
     # dt-pinion-bracket-04-edge: Z0 the seat flank, the far flank on the stacks at -W; X0 the
-    # pivot bore's axis, the edge finder touching the pivot end's apex. The
+    # pivot bore's axis, the 3D probe touching the pivot end's apex (its
+    # effective radius the plan's; test_traveler_zeroing pins it). The
     # operator adds the radius measured on each strap; the plan's worked
     # example is the drawing's printed radius, its band's middle.
     _agree(
-        plan, "pivot_apex_x_mm", -(sum(g["radius_band"]) / 2 + EDGE_FINDER_RADIUS_MM)
+        plan, "pivot_apex_x_mm", -(sum(g["radius_band"]) / 2 + p["probe_radius_mm"])
     )
     seat = g["seat"]
     d26 = tool_dia("drill-26")

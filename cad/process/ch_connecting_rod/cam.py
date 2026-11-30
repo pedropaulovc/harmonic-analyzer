@@ -941,7 +941,7 @@ def context(
     touch = (crown_x + saw_r - TOUCH_IN_MM, centres[0])
     _agree(plan, "saw_touch_x_mm", touch[0])
     _agree(plan, "saw_touch_y_mm", touch[1])
-    # The saw's and T3's Z0 on the fork's F face, over the .002 leaf.
+    # The saw's Z0 on the fork's F face, over the .002 leaf.
     _agree(plan, "fork_touch_z_mm", fork_t + LEAF_MM)
     # ch-connecting-rod-06-bore leaves T1 parked over that station, its tip CLEAR_MM over the
     # stock top, and higher by as much as the arbor mounted in its place (its

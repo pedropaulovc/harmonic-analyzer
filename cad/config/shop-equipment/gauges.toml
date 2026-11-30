@@ -201,19 +201,49 @@ cite = ["Owner (Pedro) 2026-11-28, Haas Tooling Order No. 1000560732 (Winner's C
 
 # --- measuring equipment on the mill -------------------------------------
 
-[gauges.touch-probe-diy0-tp05]
-name = "DIY0 TP05 3D touch probe"
+# The mill's 3D touch probe: unbranded, no name or identifying marks (owner
+# (Pedro) 2026-11-29, relayed by Main). It is the object this record used to
+# call the DIY0 TP05 (AliExpress 3256803280100804, 6 mm shank and 2 mm ball
+# assumed from TP05-class listings, wiring planned through a Schottky diode to
+# gpio.5:low:pu): the owner's measurements replace every listed figure. The
+# owner's shop notes, 2026-11-29: "3D PROBE (CNCTOPBAOS V5, NPN) / Signal ->
+# ESP32 P5 (gpio.5); FluidNC: probe/pin: gpio.5:pd / Test: CNCjs console "?"
+# -> Pn:P only while stylus pushed (X, Y and Z/up). Green LED=power,
+# red=triggered / Signal at P5 must stay <= 3.3V (bare ESP32 pin) / SPINDLE
+# OFF with probe in collet. Probe slow F50-100. CNCjs touchPlateHeight = 0 for
+# this probe". Closest listing match only (owner: CNCTOPBAOS V6 3D touch
+# probe, Amazon B0BDSDSJF6; his notes say V5), read live 2026-11-29
+# (scrapfly): NPN-NO 3 wires red VCC, yellow signal, black GND; DC5-24V;
+# repeatability 0.01 mm / 0.0004 in; feedrate 50-200 mm/min; approach ±X, ±Y,
+# +Z; over-travel X ±4 mm, Y ±4 mm, Z 2 mm; stylus concentric within 0.05 at
+# the factory, "measure and adjust it by yourself"; spindle on: "Never". The
+# listing's 6 mm handle is not this probe's: the owner measures a 5/16 in
+# shank, held in the 5/16 R8 collet (holders.r8-collets-south-bend-sb1280).
+# Wiring proof: the 2026-11-20 CNCjs-integration session
+# (01a1fb3a-2b6f-70c0-bb45-f95f32b7c03a, after the FluidNC 4.1.1 upgrade):
+# the pin test by hand read Pn:P on gpio.5 with the stylus deflected, and
+# G38.2 Z-10 F120 stopped with [PRB:-100.006,-20.000,-142.712:1]. The ball,
+# 3.18 mm (1/8 in), is the owner's answer of 2026-11-21 ("ball": 3.18); the
+# calibration that day is cnc.toml cnc.touch-probe.
+[gauges.touch-probe-3d]
+name = "3D touch probe, unbranded, NPN NO, 1/8 in ball, 5/16 in shank"
 kind = "touch_probe"
 status = "on_hand"
-source = "https://www.aliexpress.us/item/3256803280100804.html"
-purchase = "AliExpress item 3256803280100804, $9.57 on sale (owner 2026-11-16)"
-shank_mm = 6.0
-holder = "6 mm R8 collet, not owned; off the buy list with the oblique jig, whose base-bar plan was its only use (owner 2026-11-17; #3083 row 20)"
-power = "DC 5-24 V; run at 5 V"
-repeatability = "<0.01 mm (listing claim, unverified: base-bar plan Setup 3 ten-touch test)"
-cable = "USB-C: red +5-24 V, black GND, yellow signal; the signal is low when tripped (wiki.fluidnc.com/en/config/probe)"
-wiring = "signal to gpio.5 through a Schottky diode, cathode at the probe signal, anode at gpio.5; FluidNC probe pin gpio.5:low:pu (owner's config change); never the idle-high signal straight into the 3.3 V input"
-note = "Ball diameter not on the owner's listing; TP05-class listings give 2 mm, which the base-bar plan's probe_ball_radius_mm assumes until the Setup 3 calibration measures it. Never spun: every M6 to it reads SPINDLE OFF - PROBE IN."
+source = "https://www.amazon.com/dp/B0BDSDSJF6 (closest listing match only: CNCTOPBAOS V6)"
+shank_mm = 7.9375
+holder = "the 5/16 in collet of the South Bend SB1280 R8 set (holders.r8-collets-south-bend-sb1280)"
+feed_range_mm_min = [50.0, 100.0]
+approach = "±X, ±Y and +Z (stylus pushed up)"
+cable = "NPN NO, 3 wires: red VCC, yellow signal, black GND; LED green powered, red tripped"
+wiring = "signal to ESP32 gpio.5, the FluidNC probe pin (config pin: gpio.5:pd), reported as Pn:P; the signal at gpio.5 must stay at or under 3.3 V (bare ESP32 pin)"
+note = "Spindle off with the probe in the collet. It sets X0, Y0 and Z0 on the work; it goes in by a console M6 that measures it on the tool-setter puck (fixtures.tool-setter-sainsmart) as the reference length. Its ball on the puck trips Pn:P only, never Pn:T (owner's trip check, 2026-11-29). Touch slowly, F50-100 mm/min (the travelers' F3.0 is 76.2). Calibration (the effective tip and the Z pre-travel, at the touch feed): cad/config/shop-equipment/cnc.toml cnc.touch-probe. The stylus is not true to the shank: indicate the ball true each time it goes in. Listing figures (repeatability 0.01 mm, over-travel X/Y ±4 mm, Z 2 mm) are the closest match's, not measured here: the owner measures its repeatability (#3905) and its stylus length and body diameter (#3906)."
+cite = [
+  "Owner (Pedro) 2026-11-29, relayed by Main: the probe has no name or identifying marks; CNCTOPBAOS V6 (Amazon B0BDSDSJF6; his notes say V5) is only the closest listing; it is the object recorded as the DIY0 TP05; the shank is 5/16 in, not 6 mm, held in the owner's 5/16 R8 collet; measured facts win over the listing.",
+  "Owner's shop notes, 2026-11-29, relayed verbatim by Main: 3D PROBE (CNCTOPBAOS V5, NPN), signal -> ESP32 P5 (gpio.5), FluidNC probe/pin gpio.5:pd, Pn:P only while the stylus is pushed (X, Y and Z/up), signal at P5 <= 3.3 V, SPINDLE OFF with probe in collet, probe slow F50-100, CNCjs touchPlateHeight = 0 for this probe.",
+  "https://www.amazon.com/dp/B0BDSDSJF6 read live 2026-11-29 (scrapfly), closest match only: the spec block as in the comment above.",
+  "Session 01a1fb3a-2b6f-70c0-bb45-f95f32b7c03a (C:/src/cncjs-whb04b6-el400-integration, 2026-11-20/21): FluidNC 4.1.1 config probe pin gpio.5:pd; pin test Pn:P; G38.2 Z-10 F120 -> [PRB:-100.006,-20.000,-142.712:1]; owner's ball 3.18 mm; calibration Z offset -0.36 mm, tip diameter 2.79 mm at probe slow feed 75 mm/min.",
+  "Owner (Pedro) 2026-11-29, relayed by Main: trip check validated, with the ball on the puck and the clip off only Pn:P appears.",
+]
 
 # --- McMaster-Carr PO 0803PCAMPOS (owned) ------------------------------------
 

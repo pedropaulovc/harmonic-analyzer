@@ -134,7 +134,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
         ("seat_finish_dia_mm", 4.0, "seat_finish_dia_mm"),
         ("seat_floor_z_mm", -4.3, "seat_floor_z_mm"),
         ("pivot_apex_x_mm", -7.5, "pivot_apex_x_mm"),
-        ("finder_tip_depth_mm", 2.54, "below the jaw tops"),
+        ("probe_depth_mm", 2.54, "below the jaw tops"),
         ("parallel_thickness_mm", 6.35, "parallel's inner edge"),
     ],
 )
