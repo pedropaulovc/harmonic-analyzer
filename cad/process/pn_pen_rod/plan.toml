@@ -73,16 +73,18 @@ quantity = 1
 blank_x_in = 0.197
 blank_y_in = 5.0
 blank_z_in = 0.197
-# Sawn over the 4.82 overall: about .05 to face off each end, and .10 more.
-blank_length_in = 5.0
+# Sawn over the 4.82 overall: about .05 to face off the top end, and the
+# sawn end's excess kept to .09 at most (L 4.84-4.91 after Setup 2), so the
+# sawn end stands .59 at most (3 widths of the .197 square) while it is faced.
+blank_length_in = 4.9
 # Setup 2: the top end out of the jaw fronts (the .28 drilled depth and room
-# for the tap wrench's work); Setup 3: the faced pivot end (Z0) out .60 (the
-# .41 pivot, the blade's .0625 and .125 clear of the jaws), so the sawn end
-# is chucked .60 + (L - 4.82) out: Op 130 faces the excess off.
+# for the tap wrench's work); Setup 3: the faced pivot end (Z0) out .50 (the
+# .41 pivot, the blade's chuck-side face .09 clear of the jaws; 2.5 widths),
+# so the sawn end is chucked .50 + (L - 4.82) out: Op 130 faces the excess off.
 top_stickout_in = 0.5
-pivot_stickout_in = 0.6
-pivot_stickout_mm = 15.24
-jaw_front_z_mm = -15.24
+pivot_stickout_in = 0.5
+pivot_stickout_mm = 12.7
+jaw_front_z_mm = -12.7
 # The square across its corners, the turning's start: 5.00 mm × √2.
 square_corners_mm = 7.07
 square_mm = 5.0
@@ -337,12 +339,12 @@ instruction = "A screw that stops short of its mark: run the bottoming tap in on
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Take the blank out of the chuck. Read its length L from the faced top face to the sawn end with the calipers, and write it on this sheet."
-inspection = "L, at least {{process.overall_in:.2dot}} + .02: written on this sheet."
-gauge_checks = [{ gauge = "calipers", band_mm = [122.94, 127.0] }]
+inspection = "L 4.84–4.91: written on this sheet."
+gauge_checks = [{ gauge = "calipers", band_mm = [122.936, 124.714] }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "L under {{process.overall_in:.2dot}} + .02: too short to face both ends; scrap the blank and make another from Setup 1."
+instruction = "If L is over 4.91: file the sawn end back square into 4.84–4.91 and read L again (more would stand the end over three widths out while Setup 3 faces it). If under 4.84: too short to face both ends; scrap the blank and make another from Setup 1."
 
 [[setups]]
 machine_kind = "lathe"
@@ -482,9 +484,6 @@ instruction = "Break the square's edges at both ends, the pivot end's edge and t
 instruction = "Read the top face's station from the shoulder face with the calipers, one jaw on each."
 inspection = "Shoulder to top face {{cad.top_face_station_min_in:.2dot}}–{{cad.top_face_station_max_in:.2dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.top_face_station_band_mm}}" }]
-
-[[setups.operations]]
-instruction = "Outside {{cad.top_face_station_min_in:.2dot}}–{{cad.top_face_station_max_in:.2dot}}: scrap the rod and make another from Setup 1."
 
 [[setups.operations]]
 instruction = "Wipe the rod with {{fluid.finish}} (FINISH: {{cad.finish}}) and bag it."
