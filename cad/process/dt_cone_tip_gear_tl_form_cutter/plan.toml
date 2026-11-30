@@ -127,7 +127,7 @@ probe_radius_mm = 1.395
 probe_x_mm = 4.5
 # Setup 5: the length's cut, a little long; filed back to BitLength.
 cut_off_in = 0.47
-# Setup 4: hardened from the tip back at most cad.form_hardened_length_max;
+# Setup 4: hardened from the tip back at most cad.flat_hardened_length_max;
 # the temper colour is run from about .3 in back.
 temper_heat_in = 0.3
 
@@ -219,7 +219,7 @@ ref = "firebricks-soft-k23"
 [[setups]]
 machine_kind = "other"
 title = "Bench: the blank"
-uses = ["soft-jaws"]
+uses = ["soft-jaws", "file"]
 machine = "Bench"
 holding = "Bench vise with aluminium soft jaws on the rod, the cut .5 in out of them."
 indexing = "none"
@@ -317,11 +317,11 @@ speed_kind = "other"
 tool = "needle-files"
 drilling = "none"
 sizing = "other"
-instruction = "File each flank and the tip down to the line, the file's face tilted so the wall leans in {{cad.form_side_clearance_deg:g}}° on the flanks and back {{cad.form_front_clearance_deg:g}}° at the tip under the face: the digital angle gauge stuck on the file's side reads that tilt. Stop when the line just vanishes."
+instruction = "File each flank and the tip down to the line, the file's face tilted so the wall leans in {{cad.flat_side_clearance_deg:g}}° on the flanks and back {{cad.flat_front_clearance_deg:g}}° at the tip under the face: the digital angle gauge stuck on the file's side reads that tilt. Stop when the line just vanishes."
 
 [[setups.operations]]
 instruction = "Looking straight down on the face under the loupe, no wall shows outside the edge; the edge matches the 20:1 print of sheet 2 laid beside it, the flanks running on to the shoulders."
-inspection = "Form: sheet 2's tooth space, to the line; clearances {{cad.form_front_clearance_deg:g}}° front and {{cad.form_side_clearance_deg:g}}° side (the file's tilt, not gauged on the bit). Accepted by the trial cut."
+inspection = "Form: sheet 2's tooth space, to the line; clearances {{cad.flat_front_clearance_deg:g}}° front and {{cad.flat_side_clearance_deg:g}}° side (the file's tilt, not gauged on the bit). Accepted by the trial cut."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -335,7 +335,7 @@ instruction = "Over .2048 at the floor's least: the tongue is narrow; saw a new 
 [[setups]]
 machine_kind = "other"
 title = "Bench: harden and temper the tip"
-uses = ["torch", "magnet", "quench-oil", "anti-scale", "firebricks", "pliers"]
+uses = ["torch", "magnet", "quench-oil", "anti-scale", "firebricks", "pliers", "file", "hone"]
 machine = "Bench, on a non-combustible surface (concrete or a steel plate), away from anything that burns"
 holding = "Chain-nose pliers on the blank's handle end, 2 in back from the tip. Three firebricks stood as a small chamber open at the front: two on edge as walls about 1 in apart, one across them as the roof; a fourth as its back if it is to hand."
 indexing = "none"
@@ -349,14 +349,14 @@ speed_kind = "other"
 tool = "torch"
 drilling = "none"
 sizing = "other"
-instruction = "Brush anti-scale paste on the last .25 of the tip. Hold the tip in the chamber's mouth; play the flame on only the last {{cad.form_hardened_length_max_in:.2dot}}, from below and the shank side, never on the edge, until the magnet no longer pulls the tip, then about 10 s more to soak."
+instruction = "Brush anti-scale paste on the last .25 of the tip. Hold the tip in the chamber's mouth; play the flame on only the last {{cad.flat_hardened_length_max_in:.2dot}}, from below and the shank side, never on the edge, until the magnet no longer pulls the tip, then about 10 s more to soak."
 
 [[setups.operations]]
 instruction = "Plunge the tip straight down into the quench oil at once, point first, and stir it in small circles until it is cool. Wipe it clean."
 
 [[setups.operations]]
 instruction = "Quench test: a file run lightly along a flank's wall, below the face and away from the edge, skates without biting; on the round shank .35 in back it bites."
-inspection = "Tip file-hard over at most {{cad.form_hardened_length_max_in:.2dot}} in; the shank soft where the set screw bears ({{cad.finish}})."
+inspection = "Tip file-hard over at most {{cad.flat_hardened_length_max_in:.2dot}} in; the shank soft where the set screw bears ({{cad.finish}})."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -375,21 +375,21 @@ instruction = "Past straw at the tip (brown or blue), or a file that bites the t
 [[setups]]
 machine_kind = "other"
 title = "Bench: hone, cut to length, check, oil"
-uses = ["soft-jaws", "loupe"]
+uses = ["soft-jaws", "loupe", "file"]
 machine = "Bench"
-holding = "Bench vise with aluminium soft jaws on the blank's handle end; the hone flat on the bench."
+holding = "Bench vise with aluminium soft jaws on the blank's handle end, the face up."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/finish.svg", alt = "To scale: the face flat on the hone; then the blank cut {{process.cut_off_in:.2f}} in from P1 and its shank end filed back to {{cad.rod_length_in:.2f}}." }
+diagram = { file = "diagrams/finish.svg", alt = "To scale: the blank in the soft jaws, the face up; the hone flat on the face, its edge at the flat's end; the cut-off mark {{process.cut_off_in:.2f}} in from P1." }
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "hone"
 drilling = "none"
 sizing = "other"
-instruction = "Hone the face flat on the fine diamond hone, a few light strokes along the bit, the face held flat on it: no rocking. Check under the loupe."
+instruction = "Lay the fine diamond hone flat on the face, its edge at the flat's end, clear of the round behind it; a few light strokes across the face, no rocking."
 
 [[setups.operations]]
 instruction = "Under the loupe the edges are keen, with no burr and no rounding; the face is bright to the edge."
@@ -401,7 +401,14 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "Grip the handle end in the soft jaws, the bit out. Saw the blank {{process.cut_off_in:.2f}} in back from P1, on the handle side of the mark. File the bit's shank end square and break its edge."
+instruction = "Saw the blank {{process.cut_off_in:.2f}} in back from P1, on the handle side of the mark."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "file"
+drilling = "none"
+sizing = "other"
+instruction = "Grip the bit in the soft jaws by its middle, the shank end up. File the shank end square and break its edge."
 
 [[setups.operations]]
 instruction = "With the calipers' jaws over P1 and the shank end (the jaws flat, never on the edge), file the shank end back to the length."

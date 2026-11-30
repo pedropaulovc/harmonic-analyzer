@@ -229,6 +229,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the end square, about .06 off, to the centre with no pip."
 settings = "lathe-ar-1018"
+power_feed = "cross"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]
@@ -259,6 +260,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the cutting end square in light skims toward the length, to the centre with no pip."
 settings = "lathe-ar-1018"
+power_feed = "cross"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]

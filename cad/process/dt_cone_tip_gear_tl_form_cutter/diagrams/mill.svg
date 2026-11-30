@@ -2,35 +2,35 @@
   <!-- Hand picture, to scale at 10 px/mm, two views: from the front (looking +Y; +X right, +Z up) and from above (+Y up the page). The 1/8 O1 blank (process.rod_dia_mm), its tip end (X0) .30 past the V-block's left face (process.tip_overhang_mm), in the V-block (block 2 in long, process.v_block_length_mm; its top process.v_block_top_over_rod_mm over the rod at most; the V and the block's height schematic), the clamp at its right end (schematic); the vise jaws, their tops at or under the block's, not drawn. T1 the 1/8 end mill (Ø3.175) on its second level at Z process.face_z_mm, its centre at X process.flat_end_x_mm, sweeping along Y; the flat from X0 to process.flat_end_in, P1 process.tip_stock_mm from X0. -->
   <rect class="paper" x="0" y="0" width="760" height="520"/>
   <text class="title" x="20" y="22">Setup 2, dt-cone-tip-gear-tl-form-cutter-01-flat-form T1: the end mill sweeps the flat, front and above (10 px/mm)</text>
-  <path class="fixture-support" d="M156.2 90L664.2 90L661.2 117.5L664.2 145L661.2 172.5L664.2 200L661.2 227.5L664.2 255L661.2 282.5L664.2 310L156.2 310Z"/>
-  <rect class="clamp" x="537.2" y="76" width="127" height="14"/>
-  <path class="part-kept" d="M80 205.75L105.4 205.75L105.4 190L661.2 190L661.2 221.75L80 221.75Z"/>
-  <rect class="part-removed" x="80" y="190" width="25.4" height="15.75"/>
-  <path class="cutter" d="M73.65 60L73.65 201.94A19.05 19.05 0 0 0 105.4 201.94L105.4 60Z"/>
-  <line class="datum" x1="80" y1="120" x2="80" y2="251.75"/>
-  <text class="datum-label" x="74" y="265.75" text-anchor="end">X0 tip end</text>
-  <line class="datum" x1="20" y1="190" x2="140" y2="190"/>
-  <text class="datum-label" x="16" y="194" text-anchor="end">Z0 rod top</text>
-  <text class="label" x="200" y="70">T1 1/8 end mill, its centre at X.0375, its side</text>
-  <text class="label" x="200" y="86">stopping the flat .10 from X0; last level Z-.0620</text>
-  <line class="leader" x1="200" y1="90" x2="105.53" y2="90"/>
-  <circle class="leader-dot" cx="105.53" cy="90" r="2"/>
-  <text class="label" x="260" y="230">V-block, its left face .30 from X0 (top schematic)</text>
-  <line class="leader" x1="260" y1="218" x2="186.2" y2="110"/>
-  <circle class="leader-dot" cx="186.2" cy="110" r="2"/>
-  <text class="label" x="600.7" y="70" text-anchor="middle">clamp, at the block's right end</text>
-  <rect class="fixture-support" x="156.2" y="313.41" width="505" height="173.18"/>
-  <path class="part-kept" d="M105.4 384.12L661.2 384.12L661.2 415.88L105.4 415.88Z"/>
-  <rect class="part-removed" x="80" y="384.12" width="25.4" height="31.75"/>
-  <line class="centre-line" x1="30" y1="400" x2="740" y2="400"/>
-  <circle class="cutter" cx="89.53" cy="436.75" r="15.88"/>
-  <line class="arrow" x1="114.53" y1="436.75" x2="114.53" y2="396.75"/>
-  <circle class="leader-dot" cx="85.08" cy="400" r="3"/>
-  <text class="label" x="81.08" y="376" text-anchor="middle">P1</text>
-  <line class="leader" x1="85.08" y1="380" x2="85.08" y2="397"/>
-  <text class="label" x="260" y="480">from above: T1 sweeps across the rod along Y (+Y up the page),</text>
-  <text class="label" x="260" y="496">the flat (red) from X0 to .10, two levels</text>
-  <line class="leader" x1="260" y1="468" x2="89.53" y2="452.75"/>
-  <circle class="leader-dot" cx="89.53" cy="452.75" r="2"/>
-  <text class="label-halo" x="410.2" y="404" text-anchor="middle">V-block (from above)</text>
+  <path class="fixture-support" d="M226.2 90L734.2 90L731.2 117.5L734.2 145L731.2 172.5L734.2 200L731.2 227.5L734.2 255L731.2 282.5L734.2 310L226.2 310Z"/>
+  <rect class="clamp" x="607.2" y="76" width="127" height="14"/>
+  <path class="part-kept" d="M150 205.75L175.4 205.75L175.4 190L731.2 190L731.2 221.75L150 221.75Z"/>
+  <rect class="part-removed" x="150" y="190" width="25.4" height="15.75"/>
+  <path class="cutter" d="M143.65 60L143.65 201.94A34.98 34.98 0 0 0 175.4 201.94L175.4 60Z"/>
+  <line class="datum" x1="150" y1="120" x2="150" y2="251.75"/>
+  <text class="datum-label" x="144" y="265.75" text-anchor="end">X0 tip end</text>
+  <line class="datum" x1="80" y1="190" x2="210" y2="190"/>
+  <text class="datum-label" x="76" y="194" text-anchor="end">Z0 rod top</text>
+  <text class="label" x="270" y="70">T1 1/8 end mill, its centre at X.0375, its side</text>
+  <text class="label" x="270" y="86">stopping the flat .10 from X0; last level Z-.0620</text>
+  <line class="leader" x1="270" y1="90" x2="175.53" y2="90"/>
+  <circle class="leader-dot" cx="175.53" cy="90" r="2"/>
+  <text class="label" x="330" y="240">V-block, its left face .30 from X0 (top schematic)</text>
+  <line class="leader" x1="330" y1="228" x2="256.2" y2="110"/>
+  <circle class="leader-dot" cx="256.2" cy="110" r="2"/>
+  <text class="label" x="750" y="70" text-anchor="end">clamp, at the block's right end</text>
+  <rect class="fixture-support" x="226.2" y="313.41" width="505" height="173.18"/>
+  <path class="part-kept" d="M175.4 384.12L731.2 384.12L731.2 415.88L175.4 415.88Z"/>
+  <rect class="part-removed" x="150" y="384.12" width="25.4" height="31.75"/>
+  <line class="centre-line" x1="30" y1="400" x2="750" y2="400"/>
+  <circle class="cutter" cx="159.53" cy="436.75" r="15.88"/>
+  <line class="arrow" x1="184.53" y1="436.75" x2="184.53" y2="396.75"/>
+  <circle class="leader-dot" cx="155.08" cy="400" r="3"/>
+  <text class="label" x="151.08" y="376" text-anchor="middle">P1</text>
+  <line class="leader" x1="155.08" y1="380" x2="155.08" y2="397"/>
+  <text class="label" x="230" y="480">from above: T1 sweeps across the rod along Y (+Y up the page),</text>
+  <text class="label" x="230" y="496">the flat (red) from X0 to .10, two levels</text>
+  <line class="leader" x1="230" y1="468" x2="159.53" y2="452.75"/>
+  <circle class="leader-dot" cx="159.53" cy="452.75" r="2"/>
+  <text class="label-halo" x="480.2" y="404" text-anchor="middle">V-block (from above)</text>
 </svg>

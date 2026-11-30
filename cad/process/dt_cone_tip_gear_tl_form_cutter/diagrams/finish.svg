@@ -1,17 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, side view, to scale at 200 px/in: the hardened blank (1/8 rod, process.rod_dia_in), its face (the flat, cad.flat_length) down flat on the hone (plate size schematic), strokes along the bit; the blank to a break line; the cut-off mark .47 from P1 (process.cut_off_in). -->
+  <!-- Hand picture, side view, to scale at 200 px/in: the hardened blank (1/8 rod, process.rod_dia_in) in the bench vise's soft jaws (schematic) by its handle end, the face up; the fine diamond hone (plate size schematic, to a break line) flat on the face, its edge at the flat's end (cad.flat_length from P1), stroked across the face; the blank to a break line; the cut-off mark .47 from P1 (process.cut_off_in). -->
   <rect class="paper" x="0" y="0" width="760" height="300"/>
-  <text class="title" x="20" y="22">Setup 5: hone the face flat on the fine diamond hone (to scale, 200 px/in)</text>
-  <path class="part-kept" d="M160 137.5L700 137.5L697 140.62L700 143.75L697 146.88L700 150L697 153.12L700 156.25L697 159.38L700 162.5L180 162.5L180 150.1L160 150.1Z"/>
-  <rect class="cutter" x="60" y="150.1" width="420" height="30"/>
-  <line class="arrow" x1="520" y1="100" x2="600" y2="100"/>
-  <line class="arrow" x1="600" y1="100" x2="520" y2="100"/>
-  <line class="datum" x1="258" y1="107.5" x2="258" y2="172.5"/>
-  <text class="datum-label" x="258" y="101.5" text-anchor="middle">cut-off mark, .47 from P1</text>
-  <text class="label" x="120" y="270">fine diamond hone, the face held flat on it, no rocking</text>
-  <line class="leader" x1="120" y1="258" x2="300" y2="176.1"/>
-  <circle class="leader-dot" cx="300" cy="176.1" r="2"/>
-  <text class="label" x="40" y="60">the face, down on the hone</text>
-  <line class="leader" x1="40" y1="64" x2="180" y2="150.1"/>
-  <circle class="leader-dot" cx="180" cy="150.1" r="2"/>
+  <text class="title" x="20" y="22">Setup 5: hone the face flat, the hone's edge at the flat's end (to scale, 200 px/in)</text>
+  <path class="part-kept" d="M300 169.9L316 169.9L316 157.5L700 157.5L697 160.62L700 163.75L697 166.88L700 170L697 173.12L700 176.25L697 179.38L700 182.5L300 182.5Z"/>
+  <path class="cutter" d="M60 139.9L63 143.65L60 147.4L63 151.15L60 154.9L63 158.65L60 162.4L63 166.15L60 169.9L316 169.9L316 139.9Z"/>
+  <rect class="clamp" x="540" y="127.5" width="140" height="30"/>
+  <rect class="clamp" x="540" y="182.5" width="140" height="30"/>
+  <line class="datum" x1="394" y1="127.5" x2="394" y2="212.5"/>
+  <text class="datum-label" x="394" y="228.5" text-anchor="middle">cut-off mark, .47 from P1</text>
+  <text class="label" x="60" y="60">fine diamond hone, flat on the face, stroked across it;</text>
+  <text class="label" x="60" y="76">its edge at the flat's end, clear of the round</text>
+  <line class="leader" x1="60" y1="80" x2="312" y2="141.9"/>
+  <circle class="leader-dot" cx="312" cy="141.9" r="2"/>
+  <text class="label" x="200" y="270">the face, up (P1 at the tip, left)</text>
+  <line class="leader" x1="200" y1="258" x2="310" y2="171.9"/>
+  <circle class="leader-dot" cx="310" cy="171.9" r="2"/>
+  <text class="label-on-clamp" x="610" y="119.5" text-anchor="middle">soft jaws (schematic)</text>
 </svg>

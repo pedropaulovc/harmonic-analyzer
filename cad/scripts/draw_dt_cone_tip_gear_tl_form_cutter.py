@@ -117,7 +117,11 @@ requirement(
     precision={"length": _P["BitLength"]},
 )
 # The flat to centre: the face, FlatLength (.XX) back from P1, FlatDepth
-# (.XXX) from the face to the rod's far side (the micrometer's reading).
+# (.XXX) from the face to the rod's far side (the micrometer's reading). The
+# face carries the form (note 1): its outline, its widths (references), its
+# clearances (FrontClearance, SideClearance, whole degrees at the title
+# block's angular row) and the cutting end's hardened length (the registry's
+# finish); one feature, as no native face may be claimed twice.
 requirement(
     "flat",
     kind="flat",
@@ -138,18 +142,6 @@ requirement(
             ((_SPEC, "FLAT_DEPTH"), (_SPEC, "UNIT"), (_SPEC, "DRAWING_PRECISION")),
         ),
         "depth_nominal": (part.FLAT_DEPTH, ((_SPEC, "FLAT_DEPTH"),)),
-    },
-    precision={"length": _P["FlatLength"], "depth": _P["FlatDepth"]},
-)
-# The face form (note 1) with its clearances (FrontClearance, SideClearance,
-# whole degrees at the title block's angular row) and the cutting end's
-# hardened length (the registry's finish).
-requirement(
-    "form",
-    kind="form",
-    faces=(PlanarFace((0.0, 1.0, 0.0), part.FACE_HEIGHT),),
-    requirements=(),
-    fields={
         "outline": (_form_outline(), _FORM_SOURCES),
         "tip_width_ref": (part.TIP_WIDTH, ((_SPEC, "TIP_WIDTH"),)),
         "junction_width_ref": (part.JUNCTION_WIDTH, ((_SPEC, "JUNCTION_WIDTH"),)),
@@ -171,6 +163,7 @@ requirement(
             ((_SPEC, "HARDENED_LENGTH_MAX"),),
         ),
     },
+    precision={"length": _P["FlatLength"], "depth": _P["FlatDepth"]},
 )
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.

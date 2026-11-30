@@ -5,7 +5,7 @@
   <rect class="fixture-vise" x="180" y="40" width="70" height="260"/>
   <rect class="clamp" x="250" y="92.5" width="50" height="40"/>
   <rect class="clamp" x="250" y="207.5" width="50" height="40"/>
-  <path class="part-kept" d="M120 207.5L117 198.12L120 188.75L117 179.38L120 170L117 160.62L120 151.25L117 141.88L120 132.5L438 207.5L438 132.5Z"/>
+  <path class="part-kept" d="M120 207.5L117 198.12L120 188.75L117 179.38L120 170L117 160.62L120 151.25L117 141.88L120 132.5L438 132.5L438 207.5Z"/>
   <rect class="part-removed" x="438" y="132.5" width="12" height="75"/>
   <line class="centre-line" x1="100" y1="170" x2="740" y2="170"/>
   <path class="cutter" d="M438 128.5L482 116.5L462 84.5Z"/>

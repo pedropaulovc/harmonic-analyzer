@@ -1,0 +1,84 @@
+# The MHA-DT-37-TL-00 fly cutter's numeric checks, every one booked across the
+# printed stick-out window (.080-.120) and the parts' printed bands
+# (tolerance-policy.md, "Checks in spec modules and tests";
+# cad/scripts/check_register.py). Proofs (e)-(j) come from the tl-panel
+# review of 2026-11-30 (PR #3945).
+checks:
+  - id: C-01
+    check: "the bit reaches nearer the stems than the T006 root"
+    kind: gap
+    reason: "the form cuts into MHA-DT-37's spigot or pivot"
+    source: "dt_cone_tip_gear_spec.CUTTER_RUNOFF_MM, MHA-DT-37's own run-off margin over its stems"
+    basis: worst_case
+  - id: C-02
+    check: "the bar would come within .020 of the gear blank"
+    kind: gap
+    reason: "the spinning bar strikes the gear's leaves at full plunge"
+    source: "authored .020 in (0.5 mm) of daylight at the shortest stick-out and the standard depth; a guess, no ruling"
+    basis: worst_case
+  - id: C-03
+    check: "the cutter cannot run off the leaves over a stem"
+    kind: gap
+    reason: "the cutter cuts the stems' shoulders running off the leaves"
+    source: "dt_cone_tip_gear_spec.PIVOT_LENGTH_MM and SPIGOT_LENGTH_MM, the module that computes the chord"
+    basis: worst_case
+  - id: C-04
+    check: "the clearance faces recut the tooth space"
+    kind: gap
+    reason: "the relieved walls rub and recut the formed tooth space"
+    source: "dt_cone_tip_gear_tl_form_cutter_spec.trailing_reach_excess_mm over the stick-out window"
+    basis: worst_case
+  - id: C-05
+    check: "the bit's tail must stay inside the bar, past the screw"
+    kind: gap
+    reason: "the tail strikes the gear, or the screw clamps nothing"
+    source: "the bar's radius and the #4-40 major diameter (sh_vn_arbor_set_screw_spec.MAJOR_DIA), across the bit length's title-block band"
+    basis: worst_case
+  - id: C-06
+    check: "the seated set screw must keep 1.5D of thread"
+    kind: thread
+    reason: "the #4-40 set screw strips the 1018 thread"
+    source: "dt_cone_tip_gear_tl_cutter_bar_spec.SET_SCREW_MIN_ENGAGEMENT (1.5D in steel)"
+    basis: worst_case
+  - id: C-07
+    check: "RAKE_ERROR_DEG_LIMIT"
+    kind: mesh
+    reason: "an off-axis zero-rake face cuts a different tooth space"
+    source: "authored 3° (tl-panel review 2026-11-30, CT-11/F-08); a guess, no ruling"
+    basis: worst_case
+  - id: C-08
+    check: "FORM_DISTORTION_LIMIT"
+    kind: mesh
+    reason: "the offset face distorts the tooth space past over-pins correction"
+    source: "a quarter of dt_cone_gear_spec.CUSTOM_SIX_FORM_TOLERANCE_MM (authored share, tl-panel review 2026-11-30)"
+    basis: worst_case
+  - id: C-09
+    check: "the flat's band would move the form past the gear's band"
+    kind: mesh
+    reason: "the flat's band moves the space past its thickness band"
+    source: "half of MHA-DT-37's tooth-thickness band (dt_cone_tip_gear_spec), the module that computes it"
+    basis: worst_case
+  - id: C-10
+    check: "a high face would carry the edge nearer the stems"
+    kind: gap
+    reason: "a high face carries the edge into the stems' run-off"
+    source: "dt_cone_tip_gear_spec.CUTTER_RUNOFF_MM"
+    basis: worst_case
+  - id: C-11
+    check: "the round behind the flat would come within .010 of the blank"
+    kind: gap
+    reason: "the round shank behind the flat sweeps into the leaves"
+    source: "authored .010 in (0.25 mm) of daylight at the deepest floor (FLOOR_LIMITS_MM[0]) and every stick-out (tl-panel review 2026-11-30, CT-07); a guess, no ruling"
+    basis: worst_case
+  - id: C-12
+    check: "NOSE_RISE_REQUIRED"
+    kind: gap
+    reason: "the spindle nose rides into the BS-0's chuck or tailstock"
+    source: "authored 1.00 in from the cutting plane to the collet (tl-panel review 2026-11-30, F-01/CT-03); a guess, no ruling"
+    basis: worst_case
+  - id: C-13
+    check: "the set screw's cup would bear on the hardened end"
+    kind: joint
+    reason: "the cup slips on file-hard steel and the bit moves"
+    source: "authored .050 in (1.27 mm) between the cup's edge and the hardened length's end (tl-panel review 2026-11-30, F-05/CT-01); a guess, no ruling"
+    basis: worst_case

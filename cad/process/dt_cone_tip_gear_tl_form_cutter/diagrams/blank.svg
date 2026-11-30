@@ -2,7 +2,7 @@
   <!-- Hand picture, from above, to scale at 200 px/in: the 1/8 O1 rod (process.rod_dia_in) in the bench vise's soft jaws (schematic), the cut .5 in out of them; the blank 3 in long (process.blank_x_in) drawn to a break line; the junior hacksaw's blade (schematic) at the cut. -->
   <rect class="paper" x="0" y="0" width="760" height="260"/>
   <text class="title" x="20" y="22">Setup 1: hacksaw the 3 in blank off the 1/8 O1 rod (to scale, 200 px/in, rod to a break line)</text>
-  <path class="part-rest" d="M40 127.5L43 130.62L40 133.75L43 136.88L40 140L43 143.12L40 146.25L43 149.38L40 152.5L300 127.5L300 152.5Z"/>
+  <path class="part-rest" d="M40 127.5L43 130.62L40 133.75L43 136.88L40 140L43 143.12L40 146.25L43 149.38L40 152.5L300 152.5L300 127.5Z"/>
   <rect class="clamp" x="90" y="97.5" width="110" height="30"/>
   <rect class="clamp" x="90" y="152.5" width="110" height="30"/>
   <rect class="cutter" x="300" y="50" width="5" height="180"/>

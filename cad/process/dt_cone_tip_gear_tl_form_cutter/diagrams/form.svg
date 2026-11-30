@@ -21,7 +21,7 @@
   <text class="label" x="380" y="520">scribed line, .002 outside the form</text>
   <line class="leader" x1="380" y1="508" x2="605.49" y2="348.9"/>
   <circle class="leader-dot" cx="605.49" cy="348.9" r="2"/>
-  <text class="label" x="600" y="120">shoulders, .0337 back from P1</text>
-  <line class="leader" x1="600" y1="108" x2="679.8" y2="101"/>
+  <text class="label" x="440" y="110">shoulders, .0337 back from P1</text>
+  <line class="leader" x1="440" y1="98" x2="679.8" y2="101"/>
   <circle class="leader-dot" cx="679.8" cy="101" r="2"/>
 </svg>

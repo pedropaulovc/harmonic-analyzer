@@ -11,4 +11,4 @@ dt-cone-tip-gear-tl-cutter-bar:
   quantity: 1
   tolerance_class: machined_block
   drawing_unit: in
-  process: "saw 3/8 cold-finished round to length and face both ends; drill and tap the cutting end; drill the #30 cross hole square to the axis; re-run the tap and the drill to clear the break-through burrs"
+  process: "saw 3/8 cold-finished round to length and face both ends; drill the #30 cross hole square to the axis; drill and tap the cutting end into it; re-run the drill to clear the break-through burr"

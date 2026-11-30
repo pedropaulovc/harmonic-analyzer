@@ -154,7 +154,7 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
     form's outline as [x, z] points on it, from one shoulder at the rod's
     edge round the tip to the other."""
     f = features["features"]
-    rod, flat, form = f["rod"], f["flat"], f["form"]
+    rod, flat = f["rod"], f["flat"]
     if rod["axis"] != [1.0, 0.0, 0.0] or rod["at"][1:] != [0.0, 0.0]:
         raise ValueError("rod: expected the model +X axis through the origin")
     if not math.isclose(rod["at"][0], -rod["length_nominal"], abs_tol=1e-6):
@@ -162,22 +162,22 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
     plane = flat["plane"]
     if plane["frame"] != "model" or plane["axis"] != "y":
         raise ValueError("flat: expected a model Y plane")
-    outline = [[float(x), float(z)] for x, z in form["outline"]]
+    outline = [[float(x), float(z)] for x, z in flat["outline"]]
     radius = rod["dia_ref"] / 2
     if not (
         math.isclose(outline[0][1], radius, abs_tol=1e-6)
         and math.isclose(outline[-1][1], -radius, abs_tol=1e-6)
     ):
-        raise ValueError("form: the outline does not run from the rod's +Z edge to its -Z edge")
-    if not min(x for x, _z in outline) >= form["shoulder_x"] - 1e-6:
-        raise ValueError("form: the outline reaches behind its shoulders")
+        raise ValueError("flat: the form's outline does not run from the rod's +Z edge to its -Z edge")
+    if not min(x for x, _z in outline) >= flat["shoulder_x"] - 1e-6:
+        raise ValueError("flat: the form's outline reaches behind its shoulders")
     return {
         "dia": rod["dia_ref"],
         "face_height": plane["value"],
         "flat_length": flat["length_nominal"],
         "outline": outline,
-        "shoulder_x": form["shoulder_x"],
-        "flank_end_z": form["flank_end_z"],
+        "shoulder_x": flat["shoulder_x"],
+        "flank_end_z": flat["flank_end_z"],
     }
 
 
