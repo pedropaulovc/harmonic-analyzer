@@ -136,14 +136,11 @@ CROSS_HOLE_NOTE = "\n".join(
 # The sheet's numbered notes, in one block (rule 7: at most four lines).
 SHEET_NOTES = f"{CROSS_HOLE_NOTE}\n{SEAT_LENGTH_NOTE}"
 
-# The relief prints its value only: a reason on a plain .XX length is
-# narration (rule 7).  The overall's +.004 is owner-ruled (2026-10-31; stack
-# B below and the drive-pin tips), so the band names the stack it sets and
-# its mate (rule 4: a width that sets a stack names the stack).  Value and
-# band alone read as an unneeded explicit band (round-3 review, 2 of 3 runs);
-# v47's "REAR FACE CLEARS SPROCKET MHA-PD-09" read as a reason on an overall
-# size (rule 7, 3 of 3 runs).  No AIR (rule 26).
-HUB_LENGTH_CALLOUT = "SETS CLEARANCE TO\nSPROCKET MHA-PD-09"
+# The relief and the overall print their values only: a reason on a plain
+# .XX length is narration (rule 7: a reason on an overall that has no band of
+# its own).  The overall's former +.004 (owner ruling 2026-10-31) named stack
+# B; on the 1.10 hub the title block holds every air it sets (stack B
+# below), so it went with its band (Codjiflo on #3914, rule 4).
 # The shoulder root's R.004 MAX is the corner the arm bonds against (owner
 # audit 2026-11-29, inside-corner seats): the title block's R.040 would
 # stand the arm off the shoulder, so the root names the mouth chamfer that
@@ -161,7 +158,7 @@ SHOULDER_ROOT_CALLOUT = "CLEARS MHA-DT-06\nBORE CHAMFER"
 # chain plane and the hub grew .99 -> 1.10 to keep retaining the wheel.
 #   Links:
 #     crank face                    CRANK_FACE_Z                     -183
-#     hub overall, front to rear    HUB_LENGTH + HUB_LENGTH_BAND     27.94 +0.1016/-0.254
+#     hub overall, front to rear    HUB_LENGTH + HUB_LENGTH_BAND     27.94 +/-0.254
 #     relief, back from rear face   RELIEF_LENGTH +/- RELIEF_LENGTH_TOL
 #                                                                    4.064 +/-0.254
 #     removable seat face           transgear_removable_spec.SEAT_FACE_Z
@@ -175,10 +172,10 @@ SHOULDER_ROOT_CALLOUT = "CLEARS MHA-DT-06\nBORE CHAMFER"
 #      chain_shoulder_axial_air; floor CHAIN_SHOULDER_AIR_MIN 0.2135):
 #      seated, the wheel on the seat face:
 #        (SEAT_FACE_Z + min(SEAT_COLLAR_BAND) - CHAIN_REACH_FRONT)
-#        - (CRANK_FACE_Z + HUB_LENGTH + HUB_LENGTH_TOL
+#        - (CRANK_FACE_Z + HUB_LENGTH + max(HUB_LENGTH_BAND)
 #           - (RELIEF_LENGTH - RELIEF_LENGTH_TOL))
-#        = (-151.33 - 0.5296 - 6.2865) - (-183 + 28.0416 - 3.81)
-#        = -158.1461 - (-158.7684)                = 0.6223  (nominal 1.5075)
+#        = (-151.33 - 0.5296 - 6.2865) - (-183 + 28.194 - 3.81)
+#        = -158.1461 - (-158.616)                 = 0.4699  (nominal 1.5075)
 #      floated, the wheel walked forward off its pins onto the hub rear face
 #      (the hub and seat stations cancel):
 #        (RELIEF_LENGTH - RELIEF_LENGTH_TOL) + (PLATE + min(PLATE_BAND))
@@ -187,15 +184,14 @@ SHOULDER_ROOT_CALLOUT = "CLEARS MHA-DT-06\nBORE CHAMFER"
 #      The floated pose governs and sizes the relief: .15 would leave it -0.0305.
 #   B  hub rear face -> T12 front face:
 #        (SEAT_FACE_Z + min(SEAT_COLLAR_BAND) - (PLATE + max(PLATE_BAND)))
-#        - (CRANK_FACE_Z + HUB_LENGTH + HUB_LENGTH_TOL)
-#        = (-151.33 - 0.5296 - 2.8) - (-183 + 28.0416)
-#        = -154.6596 - (-154.9584)                = 0.2988  (nominal 0.930)
+#        - (CRANK_FACE_Z + HUB_LENGTH + max(HUB_LENGTH_BAND))
+#        = (-151.33 - 0.5296 - 2.8) - (-183 + 28.194)
+#        = -154.6596 - (-154.806)                 = 0.1464  (nominal 0.930)
 #   Worst case: A seated and B with the seat collar at its forward limit and
 #   the hub long, A with the relief short, B with the plate thick; A floated
 #   with the relief short and the plate thin.  The drive-pin tips (.094
-#   +/-.005 proud, set by a stop) keep 0.5842 air to the rear face at the
+#   +/-.005 proud, set by a stop) keep 0.4318 air to the rear face at the
 #   same limits (dt_crankshaft_spec.DRIVE_PIN_HUB_AIR_WORST).
-#   The overall's +.004 (HUB_LENGTH_TOL) is the owner's (2026-10-31) and
-#   stays.  With the 1.10 hub the title block's +.01 would no longer close
-#   either air: B worst 0.1464 and the pin-tip air 0.4318, both still over
-#   zero; the .004 is kept as ruled, not because these would fail.
+#   Every air stays open at the title block's .XX overall, so the overall
+#   carries no band of its own (rule 4); the owner's +.004 (2026-10-31) was
+#   set on the .99 hub, before the 1.10 hub of owner ruling 2026-11-29.

@@ -158,15 +158,18 @@ def test_rear_relief_clears_the_t12_chain_plates_and_keeps_its_wall() -> None:
     assert geometry.RELIEF_STATION == pytest.approx(
         geometry.HUB_SEAT_LENGTH + geometry.HUB_BARREL_LENGTH
     )
-    # Title-block .XX on the clearance diameter and on the relief length (its
-    # short side still holds the chain's floated air); the overall that
-    # places the rear face it is printed from carries +.004 on its long side
-    # (owner ruling 2026-10-31).
+    # Title-block .XX on the clearance diameter, the relief length (its short
+    # side still holds the chain's floated air) and the overall that places
+    # the rear face it is printed from (Codjiflo P1 on #3914: N-02's +.004
+    # failed rule 4's necessity test on the 1.10 hub).
     assert geometry.RELIEF_DIA_MAX == pytest.approx(geometry.RELIEF_DIA + 0.254)
     assert geometry.RELIEF_LENGTH_TOL == geometry.GENERAL_2PL_TOL_MM
-    assert geometry.HUB_LENGTH_BAND == (0.1016, -geometry.GENERAL_2PL_TOL_MM)
+    assert geometry.HUB_LENGTH_BAND == (
+        geometry.GENERAL_2PL_TOL_MM,
+        -geometry.GENERAL_2PL_TOL_MM,
+    )
     assert dt_crank_hub_spec.DRAWING_PRECISION["HubProfile"]["ReliefLength"] == 2
-    assert dt_crank_hub_spec.DRAWING_PRECISION["HubProfile"]["HubLength"] == 3
+    assert dt_crank_hub_spec.DRAWING_PRECISION["HubProfile"]["HubLength"] == 2
     assert dt_crank_hub_spec.DRAWING_PRECISION["HubProfile"]["ReliefDia"] == 2
     # drawing-guidelines.md rule 17 (walls and webs) wall over the bore, edges
     # broken, at the drilled bore's .379 (D27, was 2.838 at .3765).
@@ -179,41 +182,28 @@ def test_rear_relief_clears_the_t12_chain_plates_and_keeps_its_wall() -> None:
     )
 
 
-def test_hub_overall_band_is_one_sided_to_what_the_rear_face_stacks_hold() -> None:
-    # Machinist reviews of 19e33c6c2 and main 31cea0b73: only the long side
-    # is functional.  At +.004 the drive-pin tips keep air to the rear face;
-    # at the title block's -.010 the wheel floated onto it stays on its pins.
-    # The +.004 is the owner's (2026-10-31) and stays; at the 1.10 hub
-    # (owner ruling 2026-11-29, #3902) the title block's +.010 would no longer
-    # close the tip air (0.432) or stack B (0.146): the numbers are pinned
-    # here so the margin the ruled band keeps stays visible.
-    kwargs = dict(
+def test_hub_overall_at_the_title_block_keeps_every_rear_face_air_open() -> None:
+    # Rule 4's necessity test (Codjiflo P1 on #3914): on the 1.10 hub (owner
+    # ruling 2026-11-29, #3902) the title block's .XX overall leaves the
+    # drive-pin tips, stack B and the seated chain open at its long limit,
+    # and at its short limit the wheel floated onto the hub stays on its
+    # pins, so the overall carries no band of its own.  The numbers are
+    # pinned so a change that closes one shows here.
+    printed_air, printed_engagement = dt_crankshaft_spec.drive_pin_front_clearances(
+        dt_crankshaft_spec.DRIVE_PIN_PROUD_RANGE,
         seat_face=dt_crankshaft_spec.SEAT_COLLAR,
         seat_face_band=dt_crankshaft_spec.SEAT_COLLAR_BAND,
         hub_rear=geometry.HUB_LENGTH,
-        plate_min=seat_geometry.PLATE
-        + min(seat_geometry.PLATE_BAND),
-    )
-    # The printed one-sided band holds (the check raises on a closed air) ...
-    printed_air, printed_engagement = dt_crankshaft_spec.drive_pin_front_clearances(
-        dt_crankshaft_spec.DRIVE_PIN_PROUD_RANGE,
         hub_rear_band=geometry.HUB_LENGTH_BAND,
-        **kwargs,
+        plate_min=seat_geometry.PLATE + min(seat_geometry.PLATE_BAND),
     )
-    assert printed_air == pytest.approx(0.584, abs=1e-3)
+    assert printed_air == pytest.approx(0.432, abs=1e-3)
     assert printed_engagement == pytest.approx(0.846, abs=1e-3)
-    # ... and the title block's symmetric .XX band would leave less.
-    title_block_air, _ = dt_crankshaft_spec.drive_pin_front_clearances(
-        dt_crankshaft_spec.DRIVE_PIN_PROUD_RANGE,
-        hub_rear_band=(geometry.GENERAL_2PL_TOL_MM, -geometry.GENERAL_2PL_TOL_MM),
-        **kwargs,
-    )
-    assert title_block_air == pytest.approx(0.432, abs=1e-3)
     seat_forward = seat_geometry.SEAT_FACE_Z + min(dt_crankshaft_spec.SEAT_COLLAR_BAND)
     plate_thick = seat_geometry.PLATE + max(seat_geometry.PLATE_BAND)
     stack_b = seat_forward - plate_thick - (-183.0 + geometry.HUB_LENGTH)
-    assert stack_b - geometry.HUB_LENGTH_TOL == pytest.approx(0.299, abs=1e-3)
-    assert stack_b - geometry.GENERAL_2PL_TOL_MM == pytest.approx(0.146, abs=1e-3)
+    assert stack_b - max(geometry.HUB_LENGTH_BAND) == pytest.approx(0.146, abs=1e-3)
+    assert _stack_a(geometry.RELIEF_LENGTH)["seated_worst"] == pytest.approx(0.470, abs=1e-3)
 
 
 def _stack_a(relief_length: float) -> dict[str, float]:
@@ -387,21 +377,18 @@ def test_matched_fits_and_distinct_pins_live_on_their_feature_callouts() -> None
     assert dt_crank_hub_notes.SEAM_DEPTH_TEXT == f"{geometry.SEAM_DEPTH / 25.4:.{places}f}"[1:]
     # The seat length is the arm's thickness as made (owner ruling
     # 2026-11-01 on the r9 review): a reference flagged to numbered note 2,
-    # the matched length with its mate by name and number.  The relief
-    # prints its value only (rule 7: no reason on a plain length); the
-    # overall's functional +.004 names the stack it sets and its mate by
-    # number (rule 4), in two lines, no AIR (rule 26).
+    # the matched length with its mate by name and number.  The relief and
+    # the overall print their values only (rule 7: no reason on a plain
+    # .XX length or an overall with no band of its own).
     assert drawing.REFERENCE_LENGTHS == ("SeatLength", "SeamDepth")
     assert drawing.DIMENSION_CALLOUTS == {
         "BoreDia": dt_crank_hub_notes.BORE_CALLOUT,
         "SeatDia": seat,
         "SeatLength": "SEE NOTE 2",
-        "HubLength": "SETS CLEARANCE TO\nSPROCKET MHA-PD-09",
         # The shoulder root names the arm chamfer that clears it (owner audit
         # 2026-11-29, inside-corner seats).
         "ShoulderR": "CLEARS MHA-DT-06\nBORE CHAMFER",
     }
-    assert geometry.HUB_LENGTH_BAND[0] < geometry.GENERAL_2PL_TOL_MM / 2.0
     # Note 2's acceptance is one-sided, +.000/-.010 to the arm's measured
     # thickness: the hub end is never proud (owner ruling 2026-11-06; fit
     # audit 2026-11-23, MHA-DT-31.seat_length).
@@ -507,7 +494,7 @@ def test_side_view_lies_as_in_the_lathe_with_one_outboard_baseline() -> None:
     # (turned parts read like the lathe); machinist review of the inch
     # sheet: no chain through the shoulder), on its own row under the seat
     # length's; the relief from the rear face below the profile; the
-    # toleranced overall, front face to rear face, on the lowest row.  No
+    # overall, front face to rear face, on the lowest row.  No
     # chained barrel length.
     seat_row = drawing.SIDE_KEEP["SeatLength"][1]
     station_row = drawing.SIDE_KEEP["ServicePinStation"][1]

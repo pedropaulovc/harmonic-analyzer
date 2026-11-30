@@ -41,9 +41,7 @@ from _sketch_circle import define_circle
 from _drawing_dimension_insert import add_diametric_linear_dimension
 from _drawing_precision import apply_drawing_precision
 from _drawing_marks import apply_drawing_properties, clear_dimensions_for_drawing, mark_dimensions_for_drawing
-from _drawing_tolerances import set_dimension_bilateral_tolerance
 from _features import lens_area
-from _fit_deviations import deviations
 from _hole_spec import blind_cut_dia_mm
 from _holes import wizard_hole_on_cylinder
 from _part_pmi import author_part_pmi
@@ -58,7 +56,6 @@ from dt_crank_arm_hub_seat_spec import (
 )
 from dt_crank_hub_geometry import (
     AXIAL_PIN_DIA,
-    HUB_LENGTH_BAND,
     AXIAL_PIN_RADIUS_FROM_AXIS,
     SEAM_DEPTH,
     UNIT,
@@ -457,18 +454,6 @@ def build(adapter) -> dict[str, str]:
     # D27, delegated ruling 2026-11-25 (Main), precedent: the fit-necessity
     # rule of the owner-approved fit policy (owner ruling 2026-11-24); owner
     # review #2144).
-    # The overall places the rear face the removable and the drive-pin tips
-    # clear, so it carries its functional limit on the side that closes an
-    # air and keeps the .XX band's -.010 on the other (dt_crank_hub_geometry),
-    # printed at the nominal's three places.
-    set_dimension_bilateral_tolerance(
-        adapter,
-        "HubProfile",
-        "HubLength",
-        *deviations(HUB_LENGTH_BAND),
-        places=HUB_DRAWING_PRECISION["HubProfile"]["HubLength"],
-        display_unit=UNIT,
-    )
     volume_check(adapter, "driven crank hub", final_volume, 0.001 * final_volume)
     # Both datum planes stay selectable by name for the drive-train mates.
     blank_reference_geometry(

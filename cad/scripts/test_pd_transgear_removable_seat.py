@@ -383,8 +383,8 @@ _CRANK_SEAT = dict(
 
 def test_crank_pin_tips_are_checked_against_the_hub_rear_face() -> None:
     # Hand check, dome-root stations: the seat at its forward printed limit,
-    # the longest tip in front of it, hub rear long 1.100 + .004; floated onto
-    # the short hub (1.100 - .010, the title block's side) the thinnest wheel
+    # the longest tip in front of it, hub rear long 1.10 + .01; floated onto
+    # the short hub (1.10 - .01, the title block's .XX both sides) the thinnest wheel
     # moves off the seat by the seat's rear printed limit less the wheel and
     # the short hub.
     air, engagement = crank.drive_pin_front_clearances(
@@ -392,7 +392,7 @@ def test_crank_pin_tips_are_checked_against_the_hub_rear_face() -> None:
     )
     least, most = crank.DRIVE_PIN_PROUD_RANGE
     seat_low, seat_high = (crank.SEAT_COLLAR + d for d in sorted(crank.SEAT_COLLAR_BAND))
-    assert air == pytest.approx(seat_low - most - (27.94 + 0.1016))
+    assert air == pytest.approx(seat_low - most - (27.94 + 0.254))
     assert engagement == pytest.approx(least - (seat_high - 2.7 - (27.94 - 0.254)))
     assert (air, engagement) == (
         crank.DRIVE_PIN_HUB_AIR_WORST,

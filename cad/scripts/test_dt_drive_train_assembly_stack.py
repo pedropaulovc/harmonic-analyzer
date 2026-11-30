@@ -193,10 +193,10 @@ def _crank_hub_and_sprocket_seat(drive) -> None:
     # The fitter lines the hub's front face up flush with the shaft's dome root
     # (CRANK_FACE_Z) before the match-ream, so the hub rear face is CRANK_FACE_Z
     # + the printed hub length; the arm's stock thickness is out of the stack.
-    _HUB_REAR_Z_WORST = drive.CRANK_HUB_REAR_Z + dt_crank_hub_geometry.HUB_LENGTH_TOL
+    _HUB_REAR_Z_WORST = drive.CRANK_HUB_REAR_Z + max(dt_crank_hub_geometry.HUB_LENGTH_BAND)
     _SEAT_FACE_Z_WORST = seat_geometry.SEAT_FACE_Z + min(drive.SEAT_COLLAR_BAND)
     CHAIN_BARREL_AXIAL_AIR = drive._STACK_A["seated"]  # 1.5075
-    CHAIN_BARREL_AXIAL_AIR_WORST = drive._STACK_A["seated_worst"]  # 0.6223
+    CHAIN_BARREL_AXIAL_AIR_WORST = drive._STACK_A["seated_worst"]  # 0.4699
     CHAIN_BARREL_AXIAL_AIR_FLOATED_WORST = drive._STACK_A["floated_worst"]  # 0.2235
     _STACK_A_MODELLED = (
         seat_geometry.SEAT_FACE_Z

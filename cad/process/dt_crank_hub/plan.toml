@@ -90,7 +90,7 @@ regrip_allowance_in = 0.02
 blade_width_in = 0.0625
 # Parting kerf: the blade's width plus .0125 (authored).
 part_kerf_in = 0.075
-# Setup 1 parts the hub off .02 over its 1.100 length.
+# Setup 1 parts the hub off .02 over its 1.10 length.
 part_off_in = 1.12
 # Setup 1 turns the barrel this far back from Z0, past the parting line.
 barrel_run_in = 1.23
@@ -112,7 +112,7 @@ parallel_thickness_mm = 3.175
 cross_parallel_gap_mm = 16.002
 cross_axis_height_mm = 7.8031
 # The hub centred along the jaws: each end this far inside the jaw ends
-# (negative overhang), half the jaw width less the 1.100 hub (cam.py
+# (negative overhang), half the jaw width less the 1.10 hub (cam.py
 # recomputes it).
 cross_jaw_overhang_mm = -65.3669
 # The barrel the jaws grip, from the front face (cam.py recomputes both).
