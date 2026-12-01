@@ -60,9 +60,8 @@
 # positioning repeatability, cnc.toml) and picked up within .001: .0018 at
 # worst, against the .XX bands of the tip's 3.39 and the hub's Ø.51. The
 # tool setter's repeat between tools is not on record and not in the sums.
-# First-part check (Setup 4): both rod Ø readings in band, and their
-# difference within flip_check_max_mm (.004: the Z budget's zero terms,
-# .0021, and the Y step, .002; the ball and cusps load both readings alike).
+# First-part check (Setup 4): both rod Ø readings in the drawing's band (the
+# drawing prints no limit on their difference, so none is an acceptance).
 #
 # The tabs (two, .12 wide × .08 thick, on the rod's axis plane): one joins
 # the hub's wall behind the hub, opposite the rod; one joins the rod's tip
@@ -89,7 +88,7 @@ title = "Pinion engage lever"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "1018 cold-finished steel, 1/2 × 2-1/4 in flat (drawing: {{cad.material_spec}})"
-stock = "{{process.bar_thickness_in:fraction}} × {{process.blank_width_in:fraction}} in flat bar; one piece about 4.75 long (at least {{process.piece_min_mm:in.2dot}}) sawn off its end: {{process.quantity:d}} part."
+stock = "One piece about 4.75 long (at least {{process.piece_min_mm:in.2dot}}) sawn off its end: {{process.quantity:d}} part."
 shop = "../shop"
 stock_refs = ["1018-flat-1-2x2-1-4"]
 material_key = "rocker-1018-cold-finished"
@@ -290,9 +289,6 @@ sr_drop_max_mm = 2.2552
 # plus .0549.
 probe_jaw_y_mm = 27.18
 probe_end_x_mm = -21.715
-# The flip's first-part check (Setup 4; the budget is in this file's head):
-# the rod's Ø across its top and bottom less its Ø across its sides.
-flip_check_max_mm = 0.1016
 # The tab stubs' check (Setup 4): the calipers from the tip face to the
 # hub's back, over both stubs: the rod's 3.38-3.40 plus the hub's radius
 # .250-.260.
@@ -438,7 +434,7 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-pinion-lever-01-top-rough (`M6 T1`, 1/4 in carbide end mill; set 2800): the window round the lever in passes along the rod, levels at most {{process.rough_step_max_mm:in.3dot}}, to {{process.top_floor_depth_mm:in.3dot}} below face B, {{process.stock_mm:in.3dot}} left on the lever and both tabs standing; then the hub's wall and the rod's tip face. Blow packed chips out between levels."
+instruction = "Run dt-pinion-lever-01-top-rough (`M6 T1`, 1/4 in carbide end mill; set 2800): the window round the lever in passes along the rod, levels at most {{process.rough_step_max_mm:in.3dot}}, to {{process.top_floor_depth_mm:in.3dot}} below face B, {{process.stock_mm:in.3dot}} left on the lever and both tabs standing; then the hub's wall and the rod's tip face."
 settings = "endmill-carbide-3fl-1-4-1018-cf"
 inspection = "The hub's wall cut clean round from face B down, the rod standing in the window on its two tabs, by eye."
 gauge_checks = "other"
@@ -638,7 +634,7 @@ title = "Saw out, deburr, inspect, oil"
 uses = ["soft-jaws"]
 machine = "Bench"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "To scale: the finished lever from face B's side and from the rod's side: the hub with the bore, the SR crown, the Ø.24 rod; the two tab stubs filed, on the hub's back opposite the rod and on the rod's tip face; where each size is measured: the hub's Ø square to the rod, the rod's Ø at three places, tip to back over both stubs, face B to the apex, the rod's station below face B." }
+diagram = { file = "diagrams/cut-out.svg", alt = "To scale: the piece standing on edge F in the bench vise's soft jaws, gripped on the frame below the window; the hacksaw's blade passed through the window, teeth down, over the tip's tab; the back tab behind the hub next." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -648,7 +644,7 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "Cut the lever out: the frame in the bench vise's soft jaws, the lever supported level beside it, saw through each tab close to the lever (never bend or pry it)."
+instruction = "Stand the piece on edge F in the bench vise's soft jaws, gripped on the frame below the window, the rod level. Unhook the hacksaw's blade at one end, pass it through the window over the tip's tab, teeth down, and hook it up again. Saw down through the tab close to the rod's tip face; then the back tab close to the hub, the lever held in the free hand: it comes free with that cut. Never bend or pry it."
 feed = "hacksaw strokes, light at the break-through"
 
 [[setups.operations]]
@@ -669,8 +665,9 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Hub and rod diameters, micrometers; the flip's first-part check."
+diagram = { file = "diagrams/inspect.svg", alt = "To scale: the finished lever from face B's side and from the rod's side: the hub with the bore, the SR crown, the Ø.24 rod; the two tab stubs filed, on the hub's back opposite the rod and on the rod's tip face; where each size is measured: the hub's Ø square to the rod, the rod's Ø at three places, tip to back over both stubs, face B to the apex, the rod's station below face B." }
 instruction_detailed = "Hub: mike it square to the rod, near face B and near the crown, away from the back stub; write down the larger. Rod: mike it at three places along it, near the hub, at its middle and near its tip, each across its top and bottom (square to face B) and across its sides (on the parting line Setups 2 and 3 meet at); write down both readings at the middle."
-inspection = "Hub Ø{{cad.hub_dia_min_in:.3dot}}–{{cad.hub_dia_max_in:.3dot}}; rod Ø{{cad.grip_rod_dia_min_in:.3dot}}–{{cad.grip_rod_dia_max_in:.3dot}} at every reading; at the middle, the reading across top and bottom less the one across the sides within ±{{process.flip_check_max_mm:in.3dot}} (the two setups' halves agree). Hub or rod over: file it into band with the smooth file, mike again. Under, or the halves disagree: the lever is scrap; make another from Setup 1."
+inspection = "Hub Ø{{cad.hub_dia_min_in:.3dot}}–{{cad.hub_dia_max_in:.3dot}}; rod Ø{{cad.grip_rod_dia_min_in:.3dot}}–{{cad.grip_rod_dia_max_in:.3dot}} at every reading. Hub or rod over: file it into band with the smooth file, mike again. Under: the lever is scrap; make another from Setup 1."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.hub_dia_band_mm}}" },
   { gauge = "micrometers", band_mm = "{{cad.grip_rod_dia_band_mm}}" },
