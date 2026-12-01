@@ -547,7 +547,7 @@ title = "Vise, spindle off: press the bows; check each clip"
 uses = ["plate", "tape"]
 machine = "PM-30MV vise, spindle off"
 indexing = "none"
-diagram = { file = "diagrams/form.svg", alt = "End view in the vise: a 1/2 in parallel stood against each jaw on the bed; the four male die halves stacked flat on the moving jaw's parallel, the four female halves on the fixed jaw's, profiles facing; the clip on edge between them, its finger level with the stacks and its rail hanging down between the parallels. Below, the calipers across one bow: one jaw on the crest, the other across the flats either side." }
+diagram = { file = "diagrams/form.svg", alt = "Schematic, not to scale. End view in the vise: a 1/2 in parallel stood against each jaw on the bed; the four male die halves stacked flat on the moving jaw's parallel, the four female halves on the fixed jaw's, profiles facing; the clip on edge between them, its finger level with the stacks and its rail hanging down between the parallels. Below, the calipers across one bow: one jaw on the crest, the other across the flats either side." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
