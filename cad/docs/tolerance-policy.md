@@ -454,7 +454,9 @@ current report does not discharge the operating assumptions or waivers below.
   records the common part as a common cam phase (#2361). Each
   keyed cone gear's teeth are indexed from its
   +X keyway on one setup, the keyway and the phase-0 tooth sharing the front
-  view's drawn centreline at the title block's ±1° (`cone_flat_clock`):
+  view's drawn centreline at the ±1.15° note 1 prints (`cone_flat_clock`;
+  owner ruling 2026-11-30: the keyed arbor kit's whole clock stack passes the
+  title block's ±1°, and the budget closes at 1.15°):
   T030-T120 and the 64T on the land-1 key (owner
   decision C1 keyed, 2026-11-09, PR #1992). The keyed gears share one key, so
   its play is a common crank-index time shift and only each keyway's side

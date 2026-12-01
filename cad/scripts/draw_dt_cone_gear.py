@@ -85,6 +85,7 @@ from _session import run_build
 import _telemetry
 import cone_land_key
 from cone_shaft_land_bands import SECTION_DIA_BANDS
+from dt_cone_gear_callouts import KEYWAY_CLOCK_TEXT
 from dt_cone_gear_notes import (
     DRAWING_DIMENSIONS,
     ROOT_SEAT_BREAK_TEXT,
@@ -336,7 +337,8 @@ def sheet_notes(teeth: int) -> str:
     T012/T018's mate, MHA-DT-37's spigot, prints its own band (D51 as
     amended).  A fixed reamer cannot be made to a land: the
     land is the side made last.  The keyway's acceptance is the bought key
-    MHA-DT-VN-71 sliding in (the 1/16 broach cuts its width).
+    MHA-DT-VN-71 sliding in (the 1/16 broach cuts its width); its clock on a
+    tooth, KEYWAY_CLOCK_TEXT, is set by the keyed arbor kit's key.
     Note 2 names the mesh and the fit route of the tip, thickness and root
     bands: over pins, then the feel set at assembly (MHA-DT-00 check 4;
     GEAR DATA carries the backlash as REF, #2586); it
@@ -347,7 +349,8 @@ def sheet_notes(teeth: int) -> str:
         fit: tuple[str, ...] = (
             f"{BORE_NOTE_NUMBER}. SLIDING FIT: {SHAFT_NAME} {SHAFT_MATE} {_land_text(teeth)} "
             "IS TURNED TO THIS BORE;",
-            f"   KEYWAY: 1/16 BROACH; KEY {KEY_MATE} SLIDES IN, NO ROCK.",
+            f"   KEYWAY: 1/16 BROACH; KEY {KEY_MATE} SLIDES IN, NO ROCK; "
+            f"{KEYWAY_CLOCK_TEXT}.",
         )
     else:
         fit = (bonded_fit_note(teeth),)
@@ -966,9 +969,10 @@ def _check_exported_pdf(phase: str) -> None:
 
 
 # Front bore centre mark +X arm (swCenterMarkHandle_e Right = 3) carries the
-# shared keyway / phase-0 tooth clock (error_budget.yaml cone_flat_clock; held
-# by title-block angle, undimensioned). Extend it CENTRE_LINE_OVERRUN past the
-# tip while stopping CENTRE_LINE_DIMENSION_AIR short of the thickness line.
+# shared keyway / phase-0 tooth clock (error_budget.yaml cone_flat_clock; its
+# angle is note 1's KEYWAY_CLOCK_TEXT, undimensioned). Extend it
+# CENTRE_LINE_OVERRUN past the tip while stopping CENTRE_LINE_DIMENSION_AIR
+# short of the thickness line.
 # Note: the template already draws CENTRE_MARK_LINE_BASE_MM past the rim, and
 # ICenterMark.SetExtendedLength adds to that base.
 CENTRE_LINE_OVERRUN = 0.0015
