@@ -248,7 +248,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the head end square, about .03 in off, to the centre with no pip; set DRO Z0 on it. Break its edge R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
+instruction = "Face the head end square, about .03 in off, to the centre with no pip; set DRO Z0 on it."
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
@@ -322,14 +322,14 @@ instruction_detailed = "3D probe. Y, before the blank goes in, the vise open: on
 
 [[setups.operations]]
 instruction = "`G54` Z0: the top of the O.D., touched with the 3D probe over the axis."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X.1181 Y0`: over the head end's overhang. 3D probe, ball over the O.D.'s crown: `G10 L20 P1 Z0`. Console `M6 T1` (#1 centre drill in the drill chuck, at least {{process.spot_projection_min_mm:in.2dot}} in out of it)."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X.1181 Y0`: over the head end's overhang. 3D probe, ball over the O.D.'s crown: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run pn-pen-adjust-screw-01-eye: the #1 centre drill (T1, set 2800) spots the eye {{cad.cross_hole_station_in:.3dot}} in from the head end on the axis, to Ø{{process.spot_dia_mm:in.3dot}}; at the `M6` stop the #54 drill (T2, at least {{process.drill_54_projection_min_mm:in.2dot}} in out of the chuck) goes in."
+instruction = "Run pn-pen-adjust-screw-01-eye: at its opening `M6` the #1 centre drill (T1, in the drill chuck, at least {{process.spot_projection_min_mm:in.2dot}} in out of it, set 2800) spots the eye {{cad.cross_hole_station_in:.3dot}} in from the head end on the axis, to Ø{{process.spot_dia_mm:in.3dot}}; at the `M6` stop the #54 drill (T2, at least {{process.drill_54_projection_min_mm:in.2dot}} in out of the chuck) goes in."
 settings = "pn-centre-drill-c360"
 milling_cuts = [
   { name = "eye spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = 71.12, stations_mm = "{{cad.cross_hole_station_mm}}" },
@@ -449,13 +449,12 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Take the burrs off the eye's two ends and the thread's start; break the shoulder's outer edge R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
+instruction = "Take the burrs off the eye's two ends and the thread's start; break the head end's and the shoulder's outer edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
 
 [[setups.operations]]
 instruction = "A .055 pin gauge through the eye: calipers from the head end to the pin's far side read {{process.eye_far_side_min_in:.4dot}}–{{process.eye_far_side_max_in:.4dot}} (the eye's station plus half the pin, .0275). Then the calipers' outside jaws across the head end and the shoulder face, the spigot beside the jaw."
 inspection = "Eye {{cad.cross_hole_station_min_in:.2dot}}–{{cad.cross_hole_station_max_in:.2dot}} from the head end; head {{cad.shoulder_min_in:.2dot}}–{{cad.shoulder_max_in:.2dot}} long."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.cross_hole_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.shoulder_band_mm}}" }]
-diagram = { file = "diagrams/inspect.svg", alt = "The finished screw: the .58 full #0-80 thread, the Ø.24 x .32 head with its #54 eye .16 from the head end, 1.02 overall." }
 
 [[setups.operations]]
 instruction = "Eye or head out of its limits: scrap the screw and make another from Setup 1."

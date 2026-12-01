@@ -361,11 +361,11 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_thick_mm}}",
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.upright_top_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{process.blank_width_mm}}", y = "{{process.blank_thick_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
-instruction = "Before clamping: the blank's length, T to the sawn end, at the sawn end's left corner (calipers). Repeat Setup 2's X0 Y0 (the blank was turned over), then Z0 as below."
+instruction = "Before clamping: the blank's length, T to the sawn end, about .25 in in from its left edge, on the centreline (calipers): where Op 70's probe touches. Repeat Setup 2's X0 Y0 (the blank was turned over), then Z0 as below."
 
 [[setups.operations]]
-instruction = "`G54` Z0: the parallels' top (T), set from the 3D probe touched on the sawn end's left corner and the blank's length there; the parallels sit between the jaws, where the probe cannot reach."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.3750 Y0`: over the sawn end's left corner, clear of both jaws. 3D probe, ball over that corner: `G10 L20 P1 Z(the length)`."
+instruction = "`G54` Z0: the parallels' top (T), set from the 3D probe touched on the sawn end about .25 in in from its left edge and the blank's length there; the parallels sit between the jaws, where the probe cannot reach."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.3750 Y0`: over the sawn end about .25 in in from its left edge, on the centreline, clear of both jaws. 3D probe, ball there: `G10 L20 P1 Z(the length)`."
 
 [[setups.operations]]
 speed_kind = "spindle"
