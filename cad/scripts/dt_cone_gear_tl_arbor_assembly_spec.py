@@ -390,12 +390,12 @@ _SETTING += (
     "TURN THE DIVIDING HEAD BY THE BLANK'S FIRST INDEX (SETUP TABLE).",
 )
 # The 64T is not clocked (setup table): it skips the flat's level.
-_FITTING = (
+_FITTING_GATED = (
     *_FITTING[: CRANK_GATE_STEP - 1],
     f"FOR AN {SHOWN_BLANK.number} BLANK, GO TO STEP {LOCK_STEP}.",
     *_FITTING[CRANK_GATE_STEP:],
 )
-_STEPS: tuple[str, ...] = (*_FITTING, *_SETTING)
+_STEPS: tuple[str, ...] = (*_FITTING_GATED, *_SETTING)
 INDEX_STEP = len(_STEPS)
 STEP_WIDTH = 72  # characters a printed line, inside the sheet's right border
 
