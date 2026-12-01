@@ -249,7 +249,7 @@ inspection = "Nut face: Look: an even satin face, flat out to the rim, no file m
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "If the washer is thinner than {{cad.length_min_in:.3dot}} in Op 80, or the nut face keeps marks the roll cannot take out in Op 90: scrapped, not reworked; make another from Op 20 on the blank left in the chuck (saw a new blank only when it runs short)."
+instruction = "If the washer is thinner than {{cad.length_min_in:.3dot}} in Op 80, or the nut face keeps marks the roll cannot take out in Op 90: scrapped, not reworked. Pull the blank left in the chuck out to {{cad.stickout_in:.2dot}} in again and start again at Op 20; with under {{process.chuck_grip_in:.2dot}} + {{cad.stickout_in:.2dot}} in of it left, saw a new blank (Op 10)."
 
 [[setups.operations]]
 speed_kind = "other"

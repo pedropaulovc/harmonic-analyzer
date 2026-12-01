@@ -105,12 +105,12 @@ form_width_max_in = 0.330
 # hole. Its 3-5 chamfered threads (about .15-.25) then leave full thread to
 # about .50-.60 from the seat; the hole ends at the recess floor, .49-.53
 # from the seat, so at worst the last pitch there carries the chamfer's
-# partial thread, which the rim-end chase (Op 260, tap_chase_mark_in)
+# partial thread, which the rim-end chase (Op 270, tap_chase_mark_in)
 # clears. The drill runs past the tap's point, and its point (about .06)
 # stays short of the jaw fronts (.92 from the faced end).
 tap_drill_depth_mm = 20.32
 tap_mark_in = 0.75
-# The rim-end chase (Setup 2, Op 260): the seat-end tap leaves up to a
+# The rim-end chase (Setup 2, Op 270): the seat-end tap leaves up to a
 # chamfer's length of partial thread no farther than .56 - .50 = .06 under
 # the rim face, so the plug tap entered from the rim clears it when its point
 # reaches .06 + .25 = .31: marked .40 from its point (authored), well inside
@@ -492,17 +492,23 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Dish cone, carriage still locked: each pass, from a start on the floor, feed the compound out about {{process.cone_compound_travel_in:.2dot}} until the nose leaves the face; wind it back to zero; step the cross slide out .010 or less. The last pass starts at X Ø{{process.recess_corner_x_dro_in:.3dot}}, the floor's corner. Then, spindle stopped, through the paper, touch a crest by each jaw in turn without resetting X; take the mean of the three X readings."
+instruction = "Dish cone, carriage still locked: each pass, from a start on the floor, feed the compound out about {{process.cone_compound_travel_in:.2dot}} until the nose leaves the face; wind it back to zero; step the cross slide out .010 or less. The last pass starts at X Ø{{process.recess_corner_x_dro_in:.3dot}}, the floor's corner."
 settings = "lathe-ar-c360"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.recess_dia_mm}}"
 diagram = { file = "diagrams/regrip-recess.svg", alt = "The AR on the swung compound cutting the dish's cone from the floor's corner up to the rim face." }
-inspection = "One clean cone from the floor's corner to the face. Rim Ø{{cad.recess_dia_min_in:.2dot}}–{{cad.recess_dia_max_in:.2dot}}, which no tool reads on its edge: held when the crests' mean is D0 − {{process.crest_drift_scrap_in:.3dot}} to D0 + {{process.crest_drift_recut_in:.3dot}}. The floor is held by Op 220's X DRO figure (calipers ride the cone)."
+inspection = "One clean cone from the floor's corner to the face. The floor is held by Op 220's X DRO figure (calipers ride the cone)."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If Op 230 left a step at the corner or the cone short of the face: repeat the last cone pass. If the crest mean is over D0 + {{process.crest_drift_recut_in:.3dot}} (the dish cut small): touch off X again (Op 210), face the floor out to X Ø{{process.recess_corner_x_dro_in:.3dot}} and repeat the cones. If it is under D0 − {{process.crest_drift_scrap_in:.3dot}} (the rim may lie over {{cad.recess_dia_max_in:.2dot}}): scrapped; make another from Setup 1."
+instruction = "After the last cone pass, the nose clear of the face: back the cross slide out past the knurl, then wind the compound back to its dial's zero (Op 210's X holds only there). Spindle stopped, through the paper, touch a crest by each jaw in turn without resetting X; take the mean of the three X readings."
+inspection = "Rim Ø{{cad.recess_dia_min_in:.2dot}}–{{cad.recess_dia_max_in:.2dot}}, which no tool reads on its edge: held when the crests' mean is D0 − {{process.crest_drift_scrap_in:.3dot}} to D0 + {{process.crest_drift_recut_in:.3dot}}."
+gauge_checks = "other"
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "If Op 230 left a step at the corner or the cone short of the face: repeat the last cone pass, then Op 240. If the crest mean in Op 240 is over D0 + {{process.crest_drift_recut_in:.3dot}} (the dish cut small): touch off X again (Op 210), face the floor out to X Ø{{process.recess_corner_x_dro_in:.3dot}} and repeat Ops 230–240. If it is under D0 − {{process.crest_drift_scrap_in:.3dot}} (the rim may lie over {{cad.recess_dia_max_in:.2dot}}): scrapped; make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -551,7 +557,7 @@ inspection = "Thread {{cad.tap_thread}} through: the screw runs freely end to en
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "If the screw binds in Op 280: chase the thread again from the rim end as Op 260, and from the seat end with the plug tap to its Op 140 mark, and recheck. If it still binds: scrapped, not reworked; make another from Setup 1."
+instruction = "If the screw binds in Op 290: chase the thread again from the rim end as Op 270, and from the seat end with the plug tap to its Op 140 mark, and recheck. If it still binds: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined, oiled): wipe the nut clean and give it, thread included, a light coat of {{fluid.finish}}."
