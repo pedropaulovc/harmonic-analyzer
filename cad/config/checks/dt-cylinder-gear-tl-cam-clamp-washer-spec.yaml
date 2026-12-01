@@ -1,0 +1,22 @@
+# The cam fixture clamp washer's guards (tolerance-policy.md, "Checks in spec
+# modules and tests"; cad/scripts/check_register.py). MHA-DT-12-TL-03, made
+# from the owned 1/2 in 4140 HT bar (owner ruling 2026-11-30, Q3).
+checks:
+  - id: C-01
+    check: "the #9 bore does not clear the 10-32 clamp screw"
+    kind: gap
+    reason: "the clamp screw binds in the washer's bore"
+    source: "#9 drill .1960 (_hole_spec.NUMBER_DRILL_MM) over the 10-32's .190 major (ASME B1.1)"
+    basis: worst_case
+  - id: C-02
+    check: "washer wall {WALL_MIN:.3f} mm under the rule-17 target"
+    kind: wall
+    reason: "the washer's ring is under rule 17's wall"
+    source: "_inch_wall_limits.WALL_TARGET_MM (drawing-guidelines rule 17) against the least OD .46 and the largest #9 hole"
+    basis: worst_case
+  - id: C-03
+    check: "the edge breaks meet across the thinnest washer"
+    kind: wall
+    reason: "edge breaks leave no flat bearing face"
+    source: "the title block's R.010 or chamfer .010 max edge break against the .040 least thickness"
+    basis: worst_case

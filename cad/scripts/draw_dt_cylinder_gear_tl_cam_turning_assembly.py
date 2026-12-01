@@ -8,13 +8,14 @@ in phantom on the exploded sheet only.
 
 Sheet 1: the top view and the front view projected under it, both 1:1 with
 items 4 and 5 off, items 1 and 2 ballooned in the front view, the shaded
-isometric with items 3-5 ballooned, the BOM and one numbered sequence: the
-kit's one-time presses, the register and throw set-up with its check and
-remedy, then the steps for each gear (the gear is turned CLOCKWISE in the top
-view onto item 3 before item 5 is tightened: the cut then pushes it harder
-onto the pin).
+isometric with items 3-5 ballooned, the BOM and the first block of one
+numbered sequence: the kit's press and bond, each with its check and remedy,
+and its grip and register in the 4-jaw.
 Sheet 2: the exploded right view, items 4 and 5 and the phantom gear drawn
-off the stub's axis in fitting order. Numbers come from
+off the stub's axis in fitting order, the throw's set-up with its checks and
+remedies above it, the setting table, and under it the steps for each gear
+(the gear is turned CLOCKWISE in the top view onto item 3 before item 5 is
+tightened: the cut then pushes it harder onto the pin). Numbers come from
 ``dt_cylinder_gear_tl_cam_fixture_spec``; this recipe never edits the source
 assembly.
 
@@ -65,7 +66,11 @@ from _drawing_view_configuration import (
     assert_full_detail_view,
 )
 from _drawing_view_display import set_hidden_lines_removed
-from _general_table import insert_general_table, table_column_widths
+from _general_table import (
+    TABLE_TITLE_DROP,
+    insert_general_table,
+    table_column_widths,
+)
 from _machinist_review_mode import MachinistReviewMode
 from _mcmaster_91251a337 import DIMS as SCREW
 from _session import run_build
@@ -104,8 +109,8 @@ SHEET_INNER_BORDER = (
 
 BODY = fixture.PART_NAME
 STUB = "dt-cylinder-gear-tl-vn-cam-stub"
-CLOCK_PIN = "dt-cylinder-gear-tl-vn-cam-clock-pin"
-WASHER = "dt-cylinder-gear-tl-vn-cam-clamp-washer"
+CLOCK_PIN = "dt-cylinder-gear-tl-cam-clock-pin"
+WASHER = "dt-cylinder-gear-tl-cam-clamp-washer"
 SCREW_STEM = "dt-cylinder-gear-tl-vn-cam-clamp-screw"
 # The kit's insertion order, which the BOM numbers its items by.
 BOM_COMPONENTS = (BODY, STUB, CLOCK_PIN, WASHER, SCREW_STEM)
@@ -115,14 +120,14 @@ BOM_PART_NUMBERS = {
     BODY: fixture.PART_NUMBER,
     STUB: fixture.STUB_NUMBER,
     CLOCK_PIN: fixture.CLOCK_PIN_NUMBER,
-    WASHER: str(_config.parts("dt-cylinder-gear-tl-vn-cam-clamp-washer")["number"]),
+    WASHER: fixture.WASHER_NUMBER,
     SCREW_STEM: str(_config.parts("dt-cylinder-gear-tl-vn-cam-clamp-screw")["number"]),
 }
 BOM_DESCRIPTIONS = {
     BODY: "CAM TURNING FIXTURE BODY",
     STUB: "STUB, 3/8 X 3/4 PULL-OUT DOWEL, 10-32 TAPPED",
-    CLOCK_PIN: "CLOCK PIN, .0375 GAUGE PIN CUT TO LENGTH",
-    WASHER: "NO. 10 FLAT WASHER",
+    CLOCK_PIN: "CLOCK PIN",
+    WASHER: "CLAMP WASHER",
     SCREW_STEM: "10-32 X 5/16 SHCS",
 }
 BOM_COMPONENT_IDENTITIES: dict[str, tuple[str, str | None]] = {
@@ -177,43 +182,58 @@ _STUB_R = fixture.DOWEL_DIA / 2.0
 _STUB_TOP = fixture.THICKNESS + fixture.STUB_STAND
 _PIN_TOP = fixture.THICKNESS + fixture.PIN_STAND
 
-# One numbered sequence: one-time kit presses and setup, then per-gear steps,
-# with each check immediately after its operation. Slip-fit press branch rejects
-# item 1 (missed press ream) and restarts the kit. Throw is set by chuck jaws on
-# item 2 before mounting any gear; turning direction matches CUT_TURNS_GEAR_CLOCKWISE.
-
-
-def _slip_reject(item: int, pressed: str) -> str:
-    """The slip branch of the press of ``item``: the words of item 1's
-    callout for the hole (``PRESS FIT ON <pressed>``), then the rejection."""
-    return (
-        f"IF ITEM {item} SLID IN BY HAND, ITEM 1 FAILS ITS PRESS FIT ON "
-        f"{fixture.kit_short_form(pressed)}: REJECT IT, MAKE A NEW ONE AND "
-        "REPEAT FROM STEP 1."
-    )
-
-
+# One numbered sequence: the kit's press and bond at the bench, its set-up in
+# the 4-jaw, then the steps for each gear. Each step does one thing; each
+# check stands immediately after its operation and before its remedy
+# (rule 22). The stub's slip branch rejects item 1 (missed press ream) and
+# restarts the kit; the clock pin is bonded (owner ruling 2026-11-30, A; its
+# slip fit is TL-02's own acceptance) and its bond is checked by hand after
+# the cure (rule 23). Throw is set by chuck jaws on item 2 before mounting any
+# gear; turning direction matches CUT_TURNS_GEAR_CLOCKWISE.
 _KIT: tuple[str, ...] = (
-    "PRESS ITEM 2 INTO ITEM 1 FROM THE FACE SEEN IN THE TOP VIEW, TAPPED END "
-    f"OUT, TO STAND {fixture.STUB_STAND_TEXT} ABOVE THE FACE (SETTING TABLE, SHEET 2).",
-    _slip_reject(2, fixture.STUB_NUMBER),
+    "WARM ITEM 1 WITH THE HEAT GUN.",
+    "OIL ITEM 2.",
+    "PRESS ITEM 2 IN FROM THE TOP VIEW'S FACE, TAPPED END OUT, THE RAM DOWN ON "
+    f"{fixture.STUB_SPACER_TEXT} EACH SIDE: IT STANDS {fixture.STUB_STAND_TEXT} "
+    "(SETTING TABLE, SHEET 2).",
+)
+STUB_PRESS_STEP = len(_KIT)
+_KIT += (
     "CHECK: ITEM 2 DOES NOT MOVE BY HAND.",
-    "PRESS ITEM 3 TO THE FLOOR OF ITS HOLE.",
-    _slip_reject(3, fixture.CLOCK_PIN_NUMBER),
-    "CHECK: ITEM 3 DOES NOT MOVE BY HAND.",
-    "GRIP ITEM 1 IN THE 4-JAW, ITEM 2 OUT AND IN LINE WITH ONE PAIR OF JAWS; "
-    "LEAVE IT THERE FOR ALL 20 GEARS.",
+    "IF ITEM 2 SLID IN OR MOVES BY HAND, ITEM 1 FAILS ITS PRESS FIT ON "
+    f"{fixture.kit_short_form(fixture.STUB_NUMBER)}: MAKE A NEW ITEM 1 AND REPEAT "
+    "FROM STEP 1.",
+)
+PIN_BOND_STEP = len(_KIT) + 1
+_KIT += (
+    "DEGREASE ITEM 3'S SHANK AND ITS HOLE.",
+    "COAT ITEM 3'S SHANK WITH LOCTITE 638.",
+    "PUSH ITEM 3 TO THE FLOOR OF ITS HOLE.",
+    f"CHECK: ITEM 3'S TIP STANDS {fixture.PIN_STAND_TEXT} (SETTING TABLE, SHEET 2).",
+)
+PIN_STAND_STEP = len(_KIT)
+_KIT += (
+    "LET THE BOND CURE 24 H.",
+    "CHECK: ITEM 3 DOES NOT TURN OR LIFT BY HAND.",
+    "IF ITEM 3 MOVES, PULL IT, CLEAN IT AND ITS HOLE AND REPEAT FROM STEP "
+    f"{PIN_BOND_STEP}.",
+    "SET ITEM 1 IN THE 4-JAW, ITEM 2 OUT IN LINE WITH ONE JAW PAIR.",
+    f"GRIP ITEM 1 BY ITS BACK, FACE {fixture.JAW_CLEARANCE_TEXT} OR MORE CLEAR, "
+    "FOR ALL 20 GEARS.",
     f"INDICATE ITEM 1'S Ø{fixture.BODY_DIA_TEXT} OD TO {fixture.REGISTER_TIR_TEXT} "
-    "TIR WITH A DIAL TEST INDICATOR.",
-    "SET A DIAL TEST INDICATOR ON THE SIDE OF ITEM 2, AT CENTRE HEIGHT, WITH "
-    "ITEM 2 TURNED TOWARD IT.",
-    "ROCK THE CHUCK; ZERO THE INDICATOR WHERE ITS READING TURNS BACK.",
+    "TIR WITH A DIAL TEST INDICATOR (SETTING TABLE, SHEET 2).",
+)
+REGISTER_STEP = len(_KIT)
+_KIT += (
+    "SET A DIAL TEST INDICATOR ON ITEM 2'S SIDE AT CENTRE HEIGHT, ITEM 2 TURNED "
+    "TOWARD IT; ROCK THE CHUCK AND ZERO IT WHERE THE READING TURNS BACK.",
 )
 THROW_ZERO_STEP = len(_KIT)
 _KIT += (
     "TURN THE CHUCK HALF A TURN.",
     f"HOLD WRUNG GAUGE BLOCKS {fixture.THROW_STACK_TEXT} "
-    f"({fixture.THROW_STACK_TOTAL_TEXT}) BETWEEN ITEM 2 AND THE INDICATOR'S STYLUS.",
+    f"({fixture.THROW_STACK_TOTAL_TEXT}) BETWEEN ITEM 2 AND THE INDICATOR'S STYLUS, "
+    "THEIR SIDE FLAT ON ITEM 1'S FACE.",
     "CHECK: ROCKING THE CHUCK AND THE BLOCKS, THE READING TURNS BACK WITHIN "
     f"{fixture.THROW_READING_BAND_TEXT} OF ZERO (SETTING TABLE, SHEET 2).",
 )
@@ -222,19 +242,30 @@ THROW_CHECK_STEP = len(_KIT)
 # fixture state; repeat starts turning item 2 back toward the indicator (#2712).
 _KIT += (
     f"IF STEP {THROW_CHECK_STEP} FAILS, LOOSEN ONE JAW OF THE PAIR IN LINE WITH "
-    f"ITEM 2, TIGHTEN THE OTHER, AND REPEAT FROM STEP {THROW_ZERO_STEP - 1}.",
+    f"ITEM 2, TIGHTEN THE OTHER, AND REPEAT FROM STEP {THROW_ZERO_STEP}.",
+)
+CROSS_CHECK_STEP = len(_KIT) + 1
+_KIT += (
+    f"CHECK: ITEM 1'S OD READS ALIKE WITHIN {fixture.REGISTER_TIR_TEXT} AT THE JAWS "
+    "SQUARE TO ITEM 2 (SETTING TABLE, SHEET 2).",
+    f"IF STEP {CROSS_CHECK_STEP} FAILS, LOOSEN ONE JAW OF THAT PAIR, TIGHTEN THE "
+    f"OTHER, AND REPEAT FROM STEP {THROW_ZERO_STEP}.",
 )
 _GEAR: tuple[str, ...] = (
-    "SLIDE THE GEAR'S BORE ONTO ITEM 2, CAM BOSS AWAY FROM ITEM 1, ITS NOTCHED "
-    "TOOTH SPACE OVER ITEM 3.",
+    "BRUSH CHIPS OFF ITEM 1, ITEMS 2 AND 3 AND THE GEAR'S NOTCHED SPACE.",
+    "SLIDE THE GEAR ONTO ITEM 2, CAM BOSS OUT, ITS NOTCHED SPACE OVER ITEM 3.",
     "CHECK: THE GEAR LIES FLAT ON ITEM 1 WITH ITEM 3 IN ITS NOTCHED SPACE.",
-    "TURN THE GEAR CLOCKWISE IN THE TOP VIEW (SHEET 1) UNTIL ITS NOTCHED SPACE "
-    "STOPS ON ITEM 3, AND HOLD IT THERE.",
-    "FIT ITEM 5 THROUGH ITEM 4 INTO ITEM 2; TIGHTEN SNUG BY HAND, 5/32 HEX KEY "
-    f"BY ITS SHORT ARM. ITEM 5 ENGAGES ITEM 2'S FULL THREAD {fixture.SCREW_ENGAGEMENT_TEXT}.",
-    "CHECK: THE GEAR DOES NOT TURN BY HAND.",
+    "TURN THE GEAR CLOCKWISE IN THE TOP VIEW (SHEET 1) ONTO ITEM 3; HOLD IT.",
+    "FIT ITEM 5 THROUGH ITEM 4: IT ENGAGES ITEM 2'S FULL THREAD "
+    f"{fixture.SCREW_ENGAGEMENT_TEXT}.",
+    "TIGHTEN ITEM 5 SNUG BY HAND, 5/32 HEX KEY BY ITS SHORT ARM.",
+    "CHECK: THE GEAR DOES NOT TURN COUNTER-CLOCKWISE BY HAND.",
+    "TURN THE CAM, SPINDLE FORWARD ONLY: REVERSE PUSHES THE GEAR OFF ITEM 3.",
+    "HOLD THE GEAR WHILE ITEM 5 IS LOOSE.",
 )
 FIRST_GEAR_STEP = len(_KIT) + 1
+# The step that prints item 5's engagement, which RV-01 cites.
+ENGAGE_STEP = FIRST_GEAR_STEP + 4
 STEPS: tuple[str, ...] = (*_KIT, *_GEAR)
 # Wrap at 78 chars (~2.45 mm/char from x=0.219, ~8 mm inside the right border).
 STEP_WIDTH = 78
@@ -250,23 +281,34 @@ def _numbered(steps: tuple[str, ...]) -> tuple[str, ...]:
     return tuple(lines)
 
 
-# One numbered sequence on two sheets: the steps done once under sheet 1's
-# BOM, the steps for each gear beside sheet 2's exploded view, which shows
-# them (the whole sequence is six lines too long for sheet 1).
+# One numbered sequence in three blocks: the bench press and bond, the grip
+# and the register under sheet 1's BOM; the throw's set-up above sheet 2's
+# exploded view; the steps for each gear under sheet 2's setting table (the
+# whole sequence is nearly twice sheet 1's room).
 _LINES = _numbered(STEPS)
-_SPLIT = next(
-    i for i, line in enumerate(_LINES) if line.startswith(f"{FIRST_GEAR_STEP}. ")
-)
+
+
+def _first_line(step: int) -> int:
+    return next(i for i, line in enumerate(_LINES) if line.startswith(f"{step}. "))
+
+
+_SETUP_LINE = _first_line(THROW_ZERO_STEP)
+_GEAR_LINE = _first_line(FIRST_GEAR_STEP)
 ONCE_HEADING = (
-    f"FITTING STEPS 1-{len(_KIT)}, DONE ONCE "
-    f"(STEPS {FIRST_GEAR_STEP}-{len(STEPS)}, FOR EACH GEAR, ON SHEET 2)"
+    f"FITTING STEPS 1-{THROW_ZERO_STEP - 1}, DONE ONCE "
+    f"(STEPS {THROW_ZERO_STEP}-{len(STEPS)} ON SHEET 2)"
+)
+SETUP_HEADING = (
+    f"FITTING STEPS {THROW_ZERO_STEP}-{len(_KIT)}, DONE ONCE "
+    f"(STEPS 1-{THROW_ZERO_STEP - 1} ON SHEET 1)"
 )
 GEAR_HEADING = (
     f"FITTING STEPS {FIRST_GEAR_STEP}-{len(STEPS)}, FOR EACH GEAR "
-    f"(STEPS 1-{len(_KIT)} ON SHEET 1)"
+    f"(STEPS 1-{len(_KIT)} DONE ONCE)"
 )
-ONCE_STEPS = "\n".join((ONCE_HEADING, *_LINES[:_SPLIT]))
-GEAR_STEPS = "\n".join((GEAR_HEADING, *_LINES[_SPLIT:]))
+ONCE_STEPS = "\n".join((ONCE_HEADING, *_LINES[:_SETUP_LINE]))
+SETUP_STEPS = "\n".join((SETUP_HEADING, *_LINES[_SETUP_LINE:_GEAR_LINE]))
+GEAR_STEPS = "\n".join((GEAR_HEADING, *_LINES[_GEAR_LINE:]))
 # The sequence whole, as the package checks read it.
 ASSEMBLY_STEPS = "\n".join((ONCE_HEADING, *_LINES))
 if not fixture.CUT_TURNS_GEAR_CLOCKWISE or not any(
@@ -276,10 +318,14 @@ if not fixture.CUT_TURNS_GEAR_CLOCKWISE or not any(
 
 # --- sheet 2: exploded view --------------------------------------------------
 # Right view at 2:1 with items 1-3 seated; phantom gear, item 4, and item 5
-# stack off item 2's axis in fitting order by GAP. Kit-frame mm: horizontal is
-# kit Z, vertical is kit Y; item 2's axis sits at kit z = +STUB_OFFSET.
+# stack off item 2's axis in fitting order: the gear and item 4 GAP off their
+# mates, item 5 SCREW_GAP off item 4 so its tip clears item 4's top. GAP is
+# short so item 5's label stays under the steps for each gear (layout checks
+# below). Kit-frame mm: horizontal is kit Z, vertical is kit Y; item 2's axis
+# sits at kit z = +STUB_OFFSET.
 EXPLODED_CENTER = (0.120, 0.100)
-GAP = 8.0
+GAP = 2.0
+SCREW_GAP = 8.0
 AXIS_Z = fixture.STUB_OFFSET
 GEAR_Y0 = _STUB_TOP + GAP
 GEAR_DISC_TOP = GEAR_Y0 + gear.FACE_WIDTH
@@ -288,7 +334,7 @@ GEAR_TIP_R = gear.OUTSIDE_DIA / 2.0
 CAM_R = gear.CAM_DIA / 2.0
 WASHER_Y0 = GEAR_TOP + GAP
 WASHER_TOP = WASHER_Y0 + fixture.WASHER_MODEL_THICKNESS
-SCREW_SEAT_Y = WASHER_TOP + GAP
+SCREW_SEAT_Y = WASHER_TOP + SCREW_GAP
 SCREW_TIP_Y = SCREW_SEAT_Y - SCREW.length
 SCREW_TOP_Y = SCREW_SEAT_Y + SCREW.head_h
 AXIS_OVERRUN = 3.0
@@ -377,50 +423,85 @@ LABEL_TIPS: dict[str, Point3] = {
     BODY_LABEL: _yz(fixture.THICKNESS / 2.0, -_R),
 }
 # Sheet m: labels stack in one column right of the view in top-to-bottom tip
-# order; caption and per-gear steps sit top-left above the view (item 5 head ~y=0.185).
+# order; the caption and the throw's set-up steps sit top-left above the view
+# (its axis tops out near y .170), the setting table top-right with the steps
+# for each gear under it, above the labels.
 LABEL_COLUMN_X = 0.300
 CAPTION_XY = (0.030, 0.255)
-GEAR_STEPS_XY = (0.030, 0.244)
+SETUP_STEPS_XY = (0.030, 0.244)
 LABEL_GAP = 0.006
 CHAR_WIDTH = 0.00255  # default-format note text, per character
 LINE_PITCH = 0.0046
+# A numbered step's character (sheet 1's 78-char lines print ~191 mm wide).
+STEP_CHAR_WIDTH = 0.00245
+TEXT_CLEARANCE = 0.003
+# The title block's top (sheet m) over x >= 0.216 on both sheets.
+TITLE_BLOCK_TOP = 0.066
+SETUP_STEPS_RIGHT = SETUP_STEPS_XY[0] + STEP_WIDTH * STEP_CHAR_WIDTH
 
-# Summary table for the two measurable kit settings (item 2 stand and throw)
-# at sheet 2 top-right, right of the 78-char per-gear steps (x <= 0.221) and
-# above the label column (y ~ 0.19). Columns size at 2.8 mm/char with 60 mm of
-# vertical headroom for any wrapped cell; read-back bbox is verified.
-SETTING_TABLE_XY = (0.228, 0.262)
-SETTING_TABLE_FLOOR = 0.200
+# Every measurable kit setting (rule 22) in one table at sheet 2 top-right,
+# right of the set-up steps, one row a setting with its value and the
+# instrument that reads it. Columns size at 2.8 mm/char; rows print ~5.56 mm
+# (_layout_audit.ROW_PITCH_HEIGHTS); read-back bbox is verified.
+SETTING_TABLE_XY = (0.2245, 0.264)
 SETTING_TABLE_CLEARANCE = 0.003
-GEAR_STEPS_RIGHT = GEAR_STEPS_XY[0] + STEP_WIDTH * 0.00245
+SETTING_TABLE_ROW_HEIGHT = 0.005556
 SETTING_TABLE_TITLE = (
-    f"SETTINGS FOR STEPS 1 AND {THROW_ZERO_STEP - 1}-{THROW_CHECK_STEP + 1} (SHEET 1)"
+    f"SETTINGS FOR FITTING STEPS {STUB_PRESS_STEP}, {PIN_STAND_STEP} AND "
+    f"{REGISTER_STEP}-{CROSS_CHECK_STEP}"
 )
-SETTING_TABLE_HEADER = (
-    "SETTING",
-    "ITEM 2 STAND (STEP 1)",
-    f"ITEM 2 THROW (STEPS {THROW_ZERO_STEP - 1}-{THROW_CHECK_STEP + 1})",
-)
+SETTING_TABLE_HEADER = ("STEP", "SETTING", "VALUE", "READ WITH")
+_DTI = "DIAL TEST INDICATOR"
 SETTING_TABLE_ROWS = (
     (
-        "VALUE",
+        f"{STUB_PRESS_STEP}",
+        "ITEM 2 STAND",
         f"{fixture.STUB_STAND_TEXT} ABOVE ITEM 1",
-        f"{fixture.inch_text(fixture.STUB_OFFSET, 4)} FROM SPINDLE AXIS",
+        "CALIPER DEPTH ROD",
     ),
     (
-        "CHECK",
+        f"{PIN_STAND_STEP}",
+        "ITEM 3 TIP STAND",
+        f"{fixture.PIN_STAND_TEXT} ABOVE ITEM 1",
         "CALIPER DEPTH ROD",
-        f"DTI WITHIN {fixture.THROW_READING_BAND_TEXT} ON "
-        f"{fixture.THROW_STACK_TOTAL_TEXT} BLOCKS",
+    ),
+    (f"{REGISTER_STEP}", "ITEM 1 OD RUNOUT", f"{fixture.REGISTER_TIR_TEXT} TIR", _DTI),
+    (
+        f"{THROW_ZERO_STEP}-{THROW_CHECK_STEP + 1}",
+        "ITEM 2 THROW",
+        f"{fixture.inch_text(fixture.STUB_OFFSET, 4)} OFF SPINDLE AXIS",
+        _DTI,
+    ),
+    (
+        f"{THROW_CHECK_STEP}",
+        "THROW CHECK",
+        f"{fixture.THROW_STACK_TOTAL_TEXT} GAP WITHIN {fixture.THROW_READING_BAND_TEXT}",
+        _DTI,
+    ),
+    (
+        f"{CROSS_CHECK_STEP}",
+        "CROSS CENTRING",
+        f"OD ALIKE WITHIN {fixture.REGISTER_TIR_TEXT}",
+        _DTI,
     ),
 )
+# The table's bottom as its rows print; the floor leaves 2 mm for taller rows.
+_SETTING_TABLE_BOTTOM = (
+    SETTING_TABLE_XY[1]
+    - TABLE_TITLE_DROP
+    - (len(SETTING_TABLE_ROWS) + 1) * SETTING_TABLE_ROW_HEIGHT
+)
+SETTING_TABLE_FLOOR = 0.215
+GEAR_STEPS_XY = (SETTING_TABLE_XY[0], SETTING_TABLE_FLOOR - 0.002)
 _table_right = SETTING_TABLE_XY[0] + sum(
     table_column_widths(SETTING_TABLE_HEADER, SETTING_TABLE_ROWS)
 )
 if _table_right > SHEET_INNER_BORDER[2] - SETTING_TABLE_CLEARANCE:
     raise AssertionError("the setting table runs past the right border")
-if SETTING_TABLE_XY[0] < GEAR_STEPS_RIGHT + SETTING_TABLE_CLEARANCE:
-    raise AssertionError("the setting table runs into the steps for each gear")
+if SETTING_TABLE_XY[0] < SETUP_STEPS_RIGHT + SETTING_TABLE_CLEARANCE:
+    raise AssertionError("the setting table runs into the throw's set-up steps")
+if _SETTING_TABLE_BOTTOM < SETTING_TABLE_FLOOR + 0.002:
+    raise AssertionError("the setting table leaves no room above its floor")
 
 
 def _add_note(adapter: Any, text: str, xy: tuple[float, float], *, label: str) -> None:
@@ -634,6 +715,57 @@ def label_boxes(positions: dict[str, tuple[float, float]]) -> dict[str, Box]:
     return boxes
 
 
+def _sheet_y(kit_y: float) -> float:
+    """A kit-frame height (mm) on sheet 2 (m): the register face stands on
+    EXPLODED_CENTER at the view's scale."""
+    scale = DETAIL_SCALE[0] / DETAIL_SCALE[1]
+    return EXPLODED_CENTER[1] + (kit_y - fixture.THICKNESS) * scale / 1000.0
+
+
+def _bottom(text: str, xy: tuple[float, float]) -> float:
+    return xy[1] - len(text.splitlines()) * LINE_PITCH
+
+
+def _width(text: str) -> float:
+    return max(map(len, text.splitlines())) * STEP_CHAR_WIDTH
+
+
+# The step blocks fit their sheets: sheet 1's under the BOM and above the
+# title block; the throw's set-up above the exploded view's axis; the steps
+# for each gear under the setting table, inside the right border and above
+# the highest label as the labels stack on the nominal tips.
+_LABEL_TOP = max(
+    box[3]
+    for text, box in label_boxes(
+        exploded_label_positions(
+            {
+                text: (LABEL_COLUMN_X, _sheet_y(tip[1]))
+                for text, tip in LABEL_TIPS.items()
+            }
+        )
+    ).items()
+    if text != EXPLODED_CAPTION
+)
+if _bottom(ONCE_STEPS, STEPS_XY) < TITLE_BLOCK_TOP + TEXT_CLEARANCE:
+    raise AssertionError("sheet 1's steps run into the title block")
+if STEPS_XY[0] + _width(ONCE_STEPS) > SHEET_INNER_BORDER[2] - TEXT_CLEARANCE:
+    raise AssertionError("sheet 1's steps run past the right border")
+if (
+    _bottom(SETUP_STEPS, SETUP_STEPS_XY)
+    < _sheet_y(SCREW_TOP_Y + AXIS_OVERRUN) + TEXT_CLEARANCE
+    or SETUP_STEPS_XY[1] > CAPTION_XY[1] - 2 * LINE_PITCH
+):
+    raise AssertionError("the throw's set-up steps leave their room above the view")
+if _width(SETUP_STEPS) > STEP_WIDTH * STEP_CHAR_WIDTH:
+    raise AssertionError("the throw's set-up steps run into the setting table")
+if _bottom(GEAR_STEPS, GEAR_STEPS_XY) < _LABEL_TOP + TEXT_CLEARANCE:
+    raise AssertionError("the steps for each gear run into item 5's label")
+if GEAR_STEPS_XY[0] + _width(GEAR_STEPS) > SHEET_INNER_BORDER[2] - TEXT_CLEARANCE:
+    raise AssertionError("the steps for each gear run past the right border")
+if GEAR_STEPS_XY[0] < SETUP_STEPS_RIGHT + TEXT_CLEARANCE:
+    raise AssertionError("the steps for each gear run into the set-up steps")
+
+
 def _place_exploded_sheet(adapter: Any) -> Callable[[], None]:
     """Sheet 2: items 1-3 seated in the right view, the phantom gear and
     items 4 and 5 drawn off item 2's axis in fitting order, labelled
@@ -720,6 +852,7 @@ def _place_exploded_sheet(adapter: Any) -> Callable[[], None]:
         )
     _activate_sheet(adapter, SHEET_NAMES[1])
     _add_note(adapter, EXPLODED_CAPTION, positions[EXPLODED_CAPTION], label="caption")
+    _add_note(adapter, SETUP_STEPS, SETUP_STEPS_XY, label="throw set-up steps")
     _add_note(adapter, GEAR_STEPS, GEAR_STEPS_XY, label="steps for each gear")
     _place_setting_table(adapter)
     return lambda: assert_lines("settled")
@@ -727,7 +860,7 @@ def _place_exploded_sheet(adapter: Any) -> Callable[[], None]:
 
 def _place_setting_table(adapter: Any) -> None:
     """Sheet 2's setting table, its read-back box inside the border, right of
-    the steps for each gear and above the label column."""
+    the throw's set-up steps and above the steps for each gear."""
     label = "cam turning kit setting table"
     _activate_sheet(adapter, SHEET_NAMES[1])
     box = insert_general_table(
@@ -741,9 +874,11 @@ def _place_setting_table(adapter: Any) -> None:
     if box[2] > SHEET_INNER_BORDER[2] - SETTING_TABLE_CLEARANCE:
         raise RuntimeError(f"{label}: runs past the right border at {box!r}")
     if box[1] < SETTING_TABLE_FLOOR:
-        raise RuntimeError(f"{label}: runs down into the labels at {box!r}")
-    if box[0] < GEAR_STEPS_RIGHT + SETTING_TABLE_CLEARANCE:
-        raise RuntimeError(f"{label}: runs into the steps for each gear at {box!r}")
+        raise RuntimeError(
+            f"{label}: runs down into the steps for each gear at {box!r}"
+        )
+    if box[0] < SETUP_STEPS_RIGHT + SETTING_TABLE_CLEARANCE:
+        raise RuntimeError(f"{label}: runs into the throw's set-up steps at {box!r}")
 
 
 @_telemetry.traced("drawing.dt_cylinder_gear_tl_cam_turning_assembly")

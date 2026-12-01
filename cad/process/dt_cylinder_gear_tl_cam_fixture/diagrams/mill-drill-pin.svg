@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 400 px/in: a partial section through the clock-pin hole along Y (the plane X-.0708, cad.clock_pin_hole_station_x_mm), seen from +X, +Y to the right, from Y.55 to the register's edge at Y1.625; the body and the fixed jaw broken off below Z-.45. The #53 (.0595, shop drill-53) at Y.9254 (cad.clock_pin_hole_station_y_mm), its full diameter .215 deep (pin_drill_station_in), its point at Z-.2329 (pin_drill_tip_mm); drawn short at the top. The jaw's depth is schematic. -->
+  <rect class="paper" x="0" y="0" width="760" height="340"/>
+  <text class="title" x="20" y="22">Setup 4, T4: the #53 drill in the clock-pin hole, blind (partial section, 400 px/in)</text>
+  <path class="part-kept" d="M60 110L490 110L490 290L482.95 287L475.9 290L468.85 287L461.8 290L454.75 287L447.7 290L440.66 287L433.61 290L426.56 287L419.51 290L412.46 287L405.41 290L398.36 287L391.31 290L384.26 287L377.21 290L370.16 287L363.11 290L356.07 287L349.02 290L341.97 287L334.92 290L327.87 287L320.82 290L313.77 287L306.72 290L299.67 287L292.62 290L285.57 287L278.52 290L271.48 287L264.43 290L257.38 287L250.33 290L243.28 287L236.23 290L229.18 287L222.13 290L215.08 287L208.03 290L200.98 287L193.93 290L186.89 287L179.84 290L172.79 287L165.74 290L158.69 287L151.64 290L144.59 287L137.54 290L130.49 287L123.44 290L116.39 287L109.34 290L102.3 287L95.25 290L88.2 287L81.15 290L74.1 287L67.05 290L60 287L63 282.8L60 275.6L63 268.4L60 261.2L63 254L60 246.8L63 239.6L60 232.4L63 225.2L60 218L63 210.8L60 203.6L63 196.4L60 189.2L63 182L60 174.8L63 167.6L60 160.4L63 153.2L60 146L63 138.8L60 131.6L63 124.4L60 117.2Z"/>
+  <path class="clamp" d="M490 202.2L550 202.2L550 290L542.5 287L535 290L527.5 287L520 290L512.5 287L505 290L497.5 287L490 290Z"/>
+  <line class="datum" x1="20" y1="110" x2="54" y2="110"/>
+  <text class="datum-label" x="22" y="104">Z0</text>
+  <path class="cutter" d="M222.06 36L222.06 196L210.16 203.15L198.26 196L198.26 36L204.21 33L210.16 36L216.11 33Z"/>
+  <line class="arrow" x1="170.16" y1="50" x2="170.16" y2="90"/>
+  <text class="label-halo" x="230" y="150">#53 drill, pecks of {{process.peck_53_mm:in.3dot}}: its full</text>
+  <text class="label-halo" x="230" y="166">diameter {{process.pin_drill_station_in:.3dot}} below the front</text>
+  <text class="label-halo" x="230" y="182">face, in solid metal</text>
+  <line class="leader" x1="228" y1="162" x2="223.06" y2="162"/>
+  <circle class="leader-dot" cx="223.06" cy="162" r="2"/>
+  <text class="label" x="20" y="320">fixed jaw at the right, its top {{process.front_over_jaws_mm:in.3dot}} under Z0, drawn short; the stub hole lies 1.27 to the left, out of view</text>
+  <line class="leader" x1="560" y1="308" x2="520" y2="258"/>
+  <circle class="leader-dot" cx="520" cy="258" r="2"/>
+</svg>

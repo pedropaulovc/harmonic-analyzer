@@ -2501,14 +2501,14 @@
       ]
     },
     {
-      "old_stem": "dt-cylinder-gear-tl-vn-cam-clock-pin",
+      "old_stem": "dt-cylinder-gear-tl-cam-clock-pin",
       "old_number": null,
-      "introduced": "2026-11-12",
+      "introduced": "2026-11-30",
       "new_identities": [
         {
           "parent": "dt-cylinder-gear-tl-cam-turning",
-          "stem": "dt-cylinder-gear-tl-vn-cam-clock-pin",
-          "number": "MHA-DT-12-TL-VN-51"
+          "stem": "dt-cylinder-gear-tl-cam-clock-pin",
+          "number": "MHA-DT-12-TL-02"
         }
       ]
     },
@@ -2525,14 +2525,14 @@
       ]
     },
     {
-      "old_stem": "dt-cylinder-gear-tl-vn-cam-clamp-washer",
+      "old_stem": "dt-cylinder-gear-tl-cam-clamp-washer",
       "old_number": null,
-      "introduced": "2026-11-12",
+      "introduced": "2026-11-30",
       "new_identities": [
         {
           "parent": "dt-cylinder-gear-tl-cam-turning",
-          "stem": "dt-cylinder-gear-tl-vn-cam-clamp-washer",
-          "number": "MHA-DT-12-TL-VN-53"
+          "stem": "dt-cylinder-gear-tl-cam-clamp-washer",
+          "number": "MHA-DT-12-TL-03"
         }
       ]
     },
@@ -2585,6 +2585,32 @@
   ],
   "retired_identities": [
     {
+      "old_stem": "dt-cylinder-gear-tl-vn-cam-clock-pin",
+      "old_number": null,
+      "introduced": "2026-11-12",
+      "new_identities": [
+        {
+          "parent": "dt-cylinder-gear-tl-cam-turning",
+          "stem": "dt-cylinder-gear-tl-vn-cam-clock-pin",
+          "number": "MHA-DT-12-TL-VN-51"
+        }
+      ],
+      "status": "retired"
+    },
+    {
+      "old_stem": "dt-cylinder-gear-tl-vn-cam-clamp-washer",
+      "old_number": null,
+      "introduced": "2026-11-12",
+      "new_identities": [
+        {
+          "parent": "dt-cylinder-gear-tl-cam-turning",
+          "stem": "dt-cylinder-gear-tl-vn-cam-clamp-washer",
+          "number": "MHA-DT-12-TL-VN-53"
+          }
+        ],
+        "status": "retired"
+      },
+      {
       "old_stem": "ch-rocker-strap-tl-hub-plug",
       "old_number": null,
       "introduced": "2026-11-17",

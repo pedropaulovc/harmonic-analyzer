@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- Left, from the side, cut through the washer's axis, to scale at 400 px/in: Ø.470 (cad.outer_dia_mm) is 188 px, the #9 hole Ø.196 (cad.bore_dia_mm) 78.4 px, and the parted thickness .049 (cad.part_off_in: .045 plus the .004 lapping allowance) 19.6 px; the surface plate, the strip's thickness and the tape are schematic there. Right, from above, at 100 px/in: the washer Ø47 px with its hole Ø19.6 px, the strip its 2 in roll width (sanding-roll-220, McMaster 4687A223), 200 px; the plate and the strip's length are schematic (no size on record). The figure-8 is the path the washer's centre is rubbed along, the washer drawn at one place on it. -->
+  <rect class="paper" x="0" y="0" width="760" height="380"/>
+  <text class="title" x="20" y="22">Setup 2, Op 70: the head face lapped flat on the 220 strip (plate and tape schematic)</text>
+  <text class="label" x="40" y="54">From the side, cut through the axis (400 px/in)</text>
+  <text class="label" x="440" y="54">From above (100 px/in)</text>
+  <!-- Side view -->
+  <rect class="fixture-table" x="40" y="250" width="360" height="70"/>
+  <rect class="cutter" x="60" y="243" width="320" height="7"/>
+  <rect class="bond" x="60" y="239" width="34" height="4"/>
+  <rect class="bond" x="346" y="239" width="34" height="4"/>
+  <rect class="part-kept" x="126" y="223.4" width="54.8" height="19.6"/>
+  <rect class="part-kept" x="259.2" y="223.4" width="54.8" height="19.6"/>
+  <line class="active-face" x1="126" y1="243" x2="180.8" y2="243"/>
+  <line class="active-face" x1="259.2" y1="243" x2="314" y2="243"/>
+  <line class="centre-line" x1="220" y1="205" x2="220" y2="262"/>
+  <line class="arrow" x1="220" y1="120" x2="220" y2="219"/>
+  <text class="label" x="232" y="118">a fingertip pressing on its middle</text>
+  <text class="label" x="40" y="160">the washer: bearing face up,</text>
+  <text class="label" x="40" y="176">head face (parted in Op 60) down</text>
+  <line class="leader" x1="120" y1="180" x2="150" y2="225"/>
+  <circle class="leader-dot" cx="150" cy="225" r="2"/>
+  <text class="label" x="40" y="346">surface plate</text>
+  <line class="leader" x1="88" y1="336" x2="100" y2="312"/>
+  <circle class="leader-dot" cx="100" cy="312" r="2"/>
+  <text class="label" x="180" y="346">220 sanding roll strip, grit up, its ends taped</text>
+  <line class="leader" x1="330" y1="334" x2="340" y2="247"/>
+  <circle class="leader-dot" cx="340" cy="247" r="2"/>
+  <!-- Plan view -->
+  <rect class="fixture-table" x="440" y="64" width="300" height="270"/>
+  <rect class="cutter" x="490" y="64" width="200" height="270"/>
+  <rect class="bond" x="490" y="64" width="200" height="18"/>
+  <rect class="bond" x="490" y="316" width="200" height="18"/>
+  <path class="arrow" fill="none" d="M590 199C620 140 675 140 675 199C675 258 620 258 590 199C560 140 505 140 505 199C505 258 560 258 586 205"/>
+  <circle class="part-kept" cx="645" cy="160" r="23.5"/>
+  <circle class="holes" cx="645" cy="160" r="9.8"/>
+  <text class="label" x="450" y="356">figure-8 strokes; a quarter turn</text>
+  <text class="label" x="450" y="372">of the washer every ten strokes</text>
+</svg>

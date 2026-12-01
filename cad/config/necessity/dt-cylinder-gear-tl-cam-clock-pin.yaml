@@ -1,0 +1,25 @@
+# MHA-DT-12-TL-02 cam fixture clock pin: why each band tighter than the title
+# block, the runout frame and each three-place length stay
+# (drawing-guidelines.md rules 3, 4 and 5; owner ruling 2026-11-24: the reason
+# lives here, not on the sheet). Read by the machinist review only. The pin
+# clocks every MHA-DT-12 gear's cam on MHA-DT-12-TL-01 (owner ruling
+# 2026-11-30: made, not bought), so it is in rule 5's cam class. The shank is
+# made to fit the TL-01 ream (rule 4, form 2; owner ruling 2026-11-30, A: it
+# slides in with no shake and is bonded with Loctite 638) and prints REF: no
+# entry.
+necessity:
+  - id: N-01
+    feature: "sheet 1, side view, tip Ø.0375 ±.0010 (SETS MHA-DT-12 CAM PHASE IN THE NOTCHED TOOTH SPACE)"
+    kind: trace
+    reason: "tip size sets seated cam phase; no trial reads it"
+    source: "dt_cylinder_gear_tl_cam_fixture_spec.PIN_DIA_MIN, PIN_DIA_MAX and SEATED_HALF_PLAY_DEG in PHASE_TOTAL_WORST_DEG (.692 of MHA-DT-12's ±.7°): the tip locates on one flank of the notched space, not in a fit, so entering the space does not check the diameter the pin's clocking assumes; form 4, the turned-diameter row"
+  - id: N-02
+    feature: "sheet 1, side view, tip circular runout .001 to datum A (the shank)"
+    kind: trace
+    reason: "tip offset off the bonded shank shifts every cam's phase"
+    source: "dt_cylinder_gear_tl_cam_fixture_spec.PIN_TIP_OFFSET in PHASE_FIXED_WORST_DEG; rule 5's cam class: this pin sets the cams' phase"
+  - id: N-03
+    feature: "sheet 1, side view, overall .280 and shank .190 at three places (the .XXX row, ±.005), both from the shank's end"
+    kind: gap
+    reason: "tip stays under the tool's plane, shoulder below TL-01's face"
+    source: "dt_cylinder_gear_tl_cam_fixture_spec.PIN_STAND_LIMITS_IN (tip stands .070-.090 in the tooth space, with the .200 ±.005 hole depth)"

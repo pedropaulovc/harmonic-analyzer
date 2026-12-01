@@ -1,43 +1,451 @@
-# Placeholder process plan (owner 2026-11-19): the tools this part needs, from
-# the drawing cross-check of 2026-11-19, until its traveler is written. Not
-# enrolled in _process_plans.TRAVELER_STEMS; see cad/process/README.md, "Placeholder plans".
+# Cylinder gear cam turning fixture body MHA-DT-12-TL-01 (kit MHA-DT-12-TL-00
+# item 1), one off, from the owned 4 in 1018 CF round (cad/config/
+# shop-equipment/stock-bought.toml 1018-round-4, a 3 in piece, free since
+# mg-magnifying-wheel became a casting). Owner-ordered tooling review
+# 2026-11-30 (route given by TlCamTurning):
+# - Setup 1, saw: a 1.20 slice off the 3 in piece on the Evolution 14 in
+#   saw; the slice's thickness gated (T4): the two lathe setups face .05 and
+#   up to .25 off it, so a slice under 1.10 leaves too little to clean both
+#   sawn faces up to the 1.000 thickness.
+# - Setup 2, lathe, 3-jaw on the slice's Ø4 outside, .70 out: face one sawn
+#   face clean (the back face, Z0) and turn the register Ø3.25 back .55 from
+#   it, .10 short of the jaw fronts. 3-jaw grip range: workholding.
+#   chuck-3jaw-6 4.445-140 mm (common.toml); Ø4 is 101.6 mm. Its 140 mm top
+#   is the prechips v0.10 example's, not measured (#3754): a 6 in 3-jaw's
+#   standard jaws take Ø4 on their outer steps, so the route stands, but the
+#   owner should confirm the jaws close on Ø4 with .40 or more of the slice in
+#   them.
+# - Setup 3, lathe, turned round: 3-jaw on .40 of that Ø3.25 length, .60
+#   out. The thickness preset from the slice's miked thickness; face the
+#   front face (the gear's seat) to 1.000 and turn the rest of the register
+#   Ø3.25 back .50 (it runs .05 onto Setup 2's length), in this one chucking,
+#   so the seat is square to the register's front length: the length
+#   MHA-DT-12-TL-00 indicates true in the 4-jaw (its front .30 stands clear
+#   of the jaws, spec JAW_CLEARANCE) and the length the mill's probe touches.
+#   The two lengths come from two chuckings and may differ by the 3-jaw's
+#   runout; no drawing requirement relates them (the register prints Ø3.25
+#   .XX only), so the second chucking is not indicated (rule T16).
+# - Setup 4, PM-30MV, vise: the body back face down on a 1 in parallel along
+#   each jaw, gripped across the register, its front face .2305 over the jaw
+#   tops so the 3D probe touches the register's front length all round
+#   (G54 X0 Y0 its axis, four touches; Z0 the front face).
+#   dt-cylinder-gear-tl-cam-fixture-01-holes spots both holes, drills 23/64
+#   and reams the .3740 stub hole through into the gap between the
+#   parallels, then drills #53 and reams the .0615 clock-pin hole blind.
+#   The two holes are 1.27 apart, each drilled in solid from a spot on the
+#   faced front face (rule T21).
+# - Setup 5, bench: break the edges.
+# Stations: the program's targets from the probed axis (the drawing's
+# ±.0020 from the register axis); not gauged (no shop instrument resolves a
+# ±.002 station over pins to a Ø3.25 register below the micrometers' 3 in),
+# held by the probe's re-touch check (Ops 100 and 110).
+# Reams (fit audit 2026-11-23, spec CALLOUTS_BELOW): the stub's ream is
+# accepted by its bought dowel MHA-DT-12-TL-VN-50, which does not enter by
+# hand (the press itself is MHA-DT-12-TL-00's); the clock-pin ream has no
+# gauge here: MHA-DT-12-TL-02's shank is turned to slide into it with no
+# shake and is bonded in with Loctite 638 at MHA-DT-12-TL-00. The
+# exported ream bands are the spec's ANALYSIS bands (REAM_H7) and bound
+# cam.py's own consistency checks only.
+# Not on hand: the .3740 reamer (Shars 404-7303 set, ordered, not received),
+# the .0615 reamer (to buy) and the .001-step pin gauges (Op 190's .061; the
+# minus half ordered).
+#
+# NC (cad/process/dt_cylinder_gear_tl_cam_fixture/cam.py):
+# dt-cylinder-gear-tl-cam-fixture-01-holes, and for Op 200's remedy only
+# dt-cylinder-gear-tl-cam-fixture-02-pin-deepen (01's #53 and .0615 reamer
+# sections in the clock-pin hole, nothing else: rerunning 01 would re-spot the
+# finished .0615 mouth and re-ream the accepted stub bore). Program names,
+# [parameters] and milling_cuts names are a contract with that recipe. Tool
+# numbers are the places in the tools list among the mill's tools: T1 #2
+# centre drill, T2 23/64, T3 .3740 reamer, T4 #53, T5 .0615 reamer.
 title = "Cylinder Gear Cam Turning Fixture"
-part = "MHA-DT-12-TL-01 Cylinder Gear Cam Turning Fixture"
-revision = "placeholder"
-material = "low-carbon cold-finished steel round, 3-1/2 in, ASTM A108 (1018)"
-stock = "To be written"
+part = "{{cad.drawing_number}}"
+revision = "{{cad.revision}}"
+material = "1018 cold-finished steel, 4 in round (drawing: {{cad.material_spec}})"
+stock = "Lot: {{process.quantity:d}} body. A 3 in length of the Ø{{process.bar_dia_in:.3dot}} bar; Setup 1 saws a {{process.slice_in:.2dot}} slice off it, the rest stays free."
 shop = "../shop"
 stock_refs = ["1018-round-4"]
+material_key = "lathe-1018-cold-finished"
+turning_material = "steel_1018"
+milling_material = "steel_1018"
+
+# The shop's standing page carries what every traveler shares (units,
+# speeds, homing, Feed Hold, tool changes, the probe's touch, proving a
+# file); This job names the faces and the kit.
+standing = true
+
+[[notes]]
+title = "This job"
+rows = [
+  ["Faces", "Back face: faced first (Setup 2), toward the chuck at MHA-DT-12-TL-00. Front face: the gear's seat, faced in one chucking with the register's front length (Setup 3); both holes enter from it."],
+  ["Kit", "This body is MHA-DT-12-TL-00's item 1. Clock pin MHA-DT-12-TL-02's shank is turned to slide into its .0615 hole and is bonded in at MHA-DT-12-TL-00: the finished body goes to that pin's lathe setup."],
+]
+
+[cad]
+file = "../../out/features/dt_cylinder_gear_tl_cam_fixture/features.toml"
+adapter = "drilled_block"
+part = "dt-cylinder-gear-tl-cam-fixture"
+
+[parameters]
+quantity = 1
+bar_dia_in = 4.0
+# Setup 1: the slice sawn, and the least the T4 gate takes: Setup 2 faces
+# about .05 off the back, Setup 3 up to .25 off the front, to 1.000.
+slice_in = 1.2
+slice_min_in = 1.1
+# The blank (stock_fit: envelope X, Y, Z): the 4 in round, the slice.
+blank_x_in = 4.0
+blank_y_in = 4.0
+blank_z_in = 1.2
+# Setup 2: out of the jaw fronts before facing (rule), the facing
+# allowance, and the register turned back from Z0, .10 short of the jaws.
+s2_out_mm = 17.78
+face_allowance_in = 0.05
+s2_turn_in = 0.55
+# Setup 3: out of the jaw fronts at chucking, before facing (rule): the
+# slice's L (about 1.15) less the .40 of Setup 2's .55 length in the jaws;
+# .60 once faced to 1.000. The register turned back from Z0 .50, .05 onto
+# Setup 2's length and .10 short of the jaws.
+s3_out_mm = 19.05
+s3_grip_in = 0.4
+s3_turn_in = 0.5
+# Mill (shop records, as dt_crank_hub): the PM 6 in vise.
+vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
+vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
+vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
+# A 1 in parallel, 1/8 in thick, along each jaw (fixtures.parallels-lms-6745,
+# 4 in long): the body's back face on their tops, the stub hole running out
+# into the gap between them. The front face (Z0) over the jaw tops: the
+# 1 in parallel plus the 1.000 body less the 1.7695 jaw; cam.py recomputes it.
+parallel_height_mm = 25.4
+parallel_thickness_mm = 3.175
+front_over_jaws_mm = 5.8547
+# The probe's ball centre this far below the front face at the side
+# touches: its bottom (the 1/8 ball) .1425 below, .088 over the jaw tops.
+probe_below_in = 0.08
+# The Z touch: on the front face at X this far from the axis, Y0, clear of
+# both holes.
+z_touch_x_in = 1.0
+# Spots with the #2 centre drill: the stub hole Ø.180 on its 60°
+# countersink, under the 23/64 (.3594); the clock-pin hole Ø.030 on its
+# pilot's point, under the #53 (.0595). cam.py checks each.
+spot_stub_dia_mm = 4.572
+spot_pin_dia_mm = 0.762
+# The stub hole: the 23/64's full diameter 1.0 mm past the back face, the
+# .3740 reamer's end .100 past it (over three times its .0301 chamfer, the
+# shop's cnc.ream-full-diameter proxy), both into the gap between the
+# parallels. The 23/64 runs under three diameters deep (L/D 2.9): one
+# steady feed, no peck (prechips drill_pecking, chip_break_above_ld 3).
+drill_past_mm = 1.0
+ream_past_mm = 2.54
+# The clock-pin hole, blind from Z0 (the front face): the reamer's end at
+# .205 deep; a chucking reamer cuts full size behind its 45° bevel (taken at
+# most .010, authored as MHA-PD-22's), so the full-diameter floor lands
+# .195-.205, the drawing's .200 ±.005. The #53's full diameter .010 past the
+# reamer's end, so the reamer's flat end runs in drilled air. Pecks of .030
+# (half the #53), full retract.
+pin_ream_station_in = 0.205
+pin_drill_station_in = 0.215
+ream_bevel_max_in = 0.01
+peck_53_mm = 0.762
+# The tips below Z0 the file drills and reams to; cam.py checks each.
+stub_drill_tip_mm = -29.1422
+stub_ream_tip_mm = -27.94
+pin_drill_tip_mm = -5.915
+pin_ream_tip_mm = -5.207
+# Each tool at least this far out of the chuck: the deepest tip below Z0
+# (the 23/64's) plus 5 mm of clearance over the front face (cam.py checks it).
+tool_out_min_in = 1.4
+# Speeds and feeds: the shop settings (cad/process/shop/dt.toml, the
+# MHA-DT-12-TL-01 block, sourced there). cam.py refuses a feed that is not
+# its setting's.
+spot_feed_per_min_mm = 46.482
+drill_23_feed_per_min_mm = 49.276
+ream_3740_feed_per_min_mm = 32.766
+drill_53_feed_per_min_mm = 71.12
+ream_0615_feed_per_min_mm = 66.04
 
 [[tools]]
-id = "jig-drill-23-64"
+id = "saw"
+name = "Evolution 14 in metal-cutting saw"
+ref = "saw-evolution-14"
+
+[[tools]]
+id = "ar"
+name = "AR turning tool"
+ref = "lathe-ar-tcmt-hfp"
+
+[[tools]]
+id = "spot"
+name = "#2 centre drill"
+ref = "jig-spot"
+
+[[tools]]
+id = "drill-23-64"
 name = "23/64 drill"
-ref = "jig-drill-23-64"  # drawing cross-check 2026-11-19: pre-drill for the .3740 ream (spec)
+ref = "jig-drill-23-64"
 
 [[tools]]
 id = "reamer-3740"
-name = ".3740 reamer"
-ref = "reamer-3740"  # drawing cross-check 2026-11-19: stub hole Ø.3740 +.0005 REAM (spec)
+name = ".3740 chucking reamer"
+ref = "reamer-3740"
 
 [[tools]]
-id = "drill-65"
-name = "#65 drill"
-ref = "drill-65"  # Codjiflo round 1: pre-drill for the .0365 clock-pin ream (spec PIN_HOLE)
+id = "drill-53"
+name = "#53 drill"
+ref = "drill-53"
 
 [[tools]]
-id = "reamer-0365"
-name = ".0365 reamer"
-ref = "reamer-0365"  # drawing cross-check 2026-11-19: clock-pin hole Ø.0365 +.0005 REAM .20 (spec)
+id = "reamer-0615"
+name = ".0615 chucking reamer"
+ref = "reamer-0615"
 
 [[tools]]
-id = "gauge-blocks-mitutoyo"
-name = "Gauge blocks"
-ref = "gauge-blocks-mitutoyo"  # drawing cross-check 2026-11-19: throw set .1004 + .130 + .450 (spec)
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
+
+[[tools]]
+id = "pin-gauges-minus"
+name = "minus pin gauges, .001 steps: the .061"
+ref = "pin-gauges-minus"
+
+[[tools]]
+id = "files"
+name = "Files"
+ref = "jig-files"
 
 [[setups]]
 machine_kind = "other"
-machine = "To be written"
-title = "Traveler to come"
+title = "Saw the slice"
+machine = "Evolution 14 in metal-cutting saw"
+holding = "The 3 in piece of the Ø{{process.bar_dia_in:.3dot}} bar flat on the saw bed, its long end clamped in the saw's vise, the slice free beyond the blade."
+indexing = "none"
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+diagram = { file = "diagrams/saw.svg", alt = "The 4 in piece on the saw bed in the saw's vise: one {{process.slice_in:.2dot}} slice off its end." }
 
 [[setups.operations]]
-instruction = "Process not written yet."
+speed_kind = "other"
+tool = "saw"
+drilling = "none"
+sizing = "other"
+instruction = "Scribe {{process.slice_in:.2dot}} in from the piece's end and saw on the waste side of the line. File the burrs off the sawn faces' rims."
+feed = "saw arm lowered by hand"
+inspection = "Calipers across the slice at four places round its rim: every reading {{process.slice_min_in:.2dot}} or more (less leaves too little to face both sides clean to the 1.000 thickness). Under: saw another slice from the rest of the piece."
+gauge_checks = [{ gauge = "calipers", band_mm = [27.94, 33.02] }]
+
+[[setups]]
+machine_kind = "lathe"
+title = "Slice: face the back face, turn the register's back length"
+machine = "PM-1127VF-LB lathe"
+indexing = "none"
+machine_ref = "pm-1127vf-lb"
+holding = "3-jaw on the slice's Ø{{process.bar_dia_in:.3dot}} outside, {{process.s2_out_mm:in.2dot}} in out of the jaw fronts (rule); either sawn face out: it becomes the back face."
+datum = "Z0 (carriage DRO): the back face, faced in Op 20."
+diagram = { file = "diagrams/lathe-back.svg", alt = "To scale: the 4 in slice {{process.s2_out_mm:in.2dot}} out of the 3-jaw; the AR facing the sawn end to Z0, the back face; hatched, the face it takes off. The register's back length comes next (Op 30)." }
+lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 101.6, stock_diameter_mm = 101.6, stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{cad.register_dia_mm}}", support = "none" }
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Face the sawn end square, about {{process.face_allowance_in:.2dot}} off, until it cleans up all over; set DRO Z0 on it. This is the back face."
+settings = "lathe-ar-1018"
+power_feed = "cross"
+cut_diameter_mm = 101.6
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Turn the register from Z0 back to Z-{{process.s2_turn_in:.4dot}} by the DRO, .10 short of the jaw fronts: rough in passes of about .050 a side to Ø3.27, then finish to Ø{{cad.register_dia_in:.3dot}}, measuring between passes."
+diagram = { file = "diagrams/lathe-back-turn.svg", alt = "To scale: the AR turning the register Ø{{cad.register_dia_in:.3dot}} from the back face Z0 back to Z-{{process.s2_turn_in:.4dot}}, .10 short of the jaws; hatched, the ring it takes off." }
+settings = "lathe-ar-1018"
+power_feed = "longitudinal"
+cut_diameter_mm = 101.6
+inspection = "Register Ø{{cad.register_dia_min_in:.3dot}}–{{cad.register_dia_max_in:.3dot}}, calipers, at two places 90° apart."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.register_dia_band_mm}}" }]
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Register over Ø{{cad.register_dia_max_in:.3dot}} in Op 30: another light finish pass, measure again. Under Ø{{cad.register_dia_min_in:.3dot}}: scrap; saw another slice (Setup 1)."
+
+[[setups]]
+machine_kind = "lathe"
+title = "Turned round: face the front face to thickness and turn the register's front length, one chucking"
+machine = "PM-1127VF-LB lathe"
+indexing = "none"
+machine_ref = "pm-1127vf-lb"
+holding = "3-jaw on {{process.s3_grip_in:.2dot}} of the register length turned in Op 30, the back face toward the chuck, about {{process.s3_out_mm:in.2dot}} out of the jaw fronts before facing (.60 once faced; rule); the raw Ø{{process.bar_dia_in:.3dot}} ring out."
+datum = "Z0 (carriage DRO): the front face, faced in Op 60 at 1.000 from the back face, preset from the thickness L miked in Op 50."
+diagram = { file = "diagrams/lathe-front.svg", alt = "To scale: the slice turned round, {{process.s3_grip_in:.2dot}} of its Ø3.25 register in the 3-jaw, the raw ring out; the AR facing the sawn front face to Z0, 1.000 from the back face; hatched, what it takes off." }
+lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.register_dia_mm}}", stock_diameter_mm = 101.6, stickout_mm = "{{process.s3_out_mm}}", minimum_diameter_mm = "{{cad.register_dia_mm}}", support = "none" }
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Before chucking: mike the slice from the back face to the sawn front face at four places 90° apart on the rim, 1-2 in micrometer; write the largest here as L (about 1.15)."
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Chuck it (Holding). Spindle running, touch the AR lightly on the front face's rim and set DRO Z there to L − 1.000. Face in light skims to Z0: the front face, the gear's seat."
+settings = "lathe-ar-1018"
+power_feed = "cross"
+cut_diameter_mm = 101.6
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Same chucking: turn the register from Z0 back to Z-{{process.s3_turn_in:.4dot}}, .05 onto Op 30's length and .10 short of the jaw fronts: rough to Ø3.27, finish to Ø{{cad.register_dia_in:.3dot}}. Faced and turned in one chucking, the seat stands square to this length."
+diagram = { file = "diagrams/lathe-front-turn.svg", alt = "To scale: the AR turning the register's front length Ø{{cad.register_dia_in:.3dot}} from the front face Z0 back to Z-{{process.s3_turn_in:.4dot}}, over the end of Op 30's length; hatched, the ring it takes off." }
+settings = "lathe-ar-1018"
+power_feed = "longitudinal"
+cut_diameter_mm = 101.6
+inspection = "Register Ø{{cad.register_dia_min_in:.3dot}}–{{cad.register_dia_max_in:.3dot}} on this length, calipers, at two places 90° apart."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.register_dia_band_mm}}" }]
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Out of the chuck: measure the thickness, back face to front face, with the calipers at four places 90° apart on the rim."
+inspection = "Thickness {{cad.front_face_station_min_in:.3dot}}–{{cad.front_face_station_max_in:.3dot}}, every reading."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.front_face_station_band_mm}}" }]
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "If over {{cad.front_face_station_max_in:.3dot}} in Op 80 or the register over its band in Op 70: chuck it again as Holding, preset DRO Z from the largest reading as in Op 60, face to Z0 and skim Op 70's length again (one chucking), then Op 80 again. Thickness under {{cad.front_face_station_min_in:.3dot}} or register under its band: scrap; saw another slice."
+
+[[setups]]
+machine_kind = "other"
+title = "Drill and ream the stub hole through and the clock-pin hole blind"
+uses = ["probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+indexing = "none"
+machine_ref = "pm-30mv"
+holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat), a 1 in parallel along each jaw. The body back face down on both parallels, front face up, gripped across the register, centred along the jaws; tap it down onto both while closing the vise. The front face then stands {{process.front_over_jaws_mm:in.3dot}} above the jaw tops: the probe reaches the register all round."
+datum = "Program dt-cylinder-gear-tl-cam-fixture-01-holes; Op 200 only, dt-cylinder-gear-tl-cam-fixture-02-pin-deepen (`cam:dt_cylinder_gear_tl_cam_fixture`). `G54`: X0 Y0 the register's axis (3D probe, Ops 100–110), +Y toward the fixed jaw; Z0 the front face (Op 120). The stub hole at X0 Y{{cad.stub_hole_offset_mm:in.4dot}}, the clock-pin hole at X{{cad.clock_pin_hole_station_x_mm:in.4dot}} Y{{cad.clock_pin_hole_station_y_mm:in.4dot}}. The body disturbed before the spots: seat it again, repeat Ops 100–120. Disturbed after: seat it, Ops 100–120, then turn it until the centre drill jogged over each hole and lowered centres in it; run the file again from its start."
+diagram = { file = "diagrams/mill.svg", alt = "To scale, a section through the register's axis and the stub hole: the body back face down on the parallels, gripped across the register, its front face {{process.front_over_jaws_mm:in.3dot}} above the jaw tops; the 23/64 drill through the stub hole at Y{{cad.stub_hole_offset_mm:in.4dot}}, its full diameter {{process.drill_past_mm:in.3dot}} past the back face. From above: both holes, X0 Y0 the register's axis." }
+envelope = "other"
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.register_dia_mm}}", along_jaws_mm = "{{cad.register_dia_mm}}", part_height_mm = "{{cad.front_face_station_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [-38.0619, -38.0619], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
+beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.register_dia_mm}}"], seat = "gripped across the register in the vise jaws, the back face on the parallels", seat_mm = [0, "{{cad.register_dia_mm}}"] }
+
+[[setups.operations]]
+instruction = "`G54` X0: the register's axis along X, the 3D probe on both sides."
+instruction_detailed = "Console `M6 T99`, 3D probe in. Its ball about {{process.probe_below_in:.2dot}} below the front face, .05–.10 off the register on its −X side, at Y0 by eye: touch toward +X, `G10 L20 P1 X0`. Raise Z clear of the body, cross over, lower to the same Z and touch the +X side toward −X: `G10 L20 P1 X(half the DRO X)`."
+inspection = "Touch both sides again at that Z: the two DRO X readings are equal and opposite within .0010; else set X0 again."
+gauge_checks = "other"
+
+[[setups.operations]]
+instruction = "`G54` Y0: the register's axis along Y, the 3D probe on both sides at X0."
+instruction_detailed = "Raise Z, jog to X0 beyond the register's −Y side. Ball {{process.probe_below_in:.2dot}} below the front face (it then clears the jaw tops by about .09: no lower), .05–.10 off: touch toward +Y, `G10 L20 P1 Y0`. Raise Z clear of the body, cross over, lower to the same Z and touch the +Y side toward −Y: `G10 L20 P1 Y(half the DRO Y)`."
+inspection = "Touch both sides again at that Z: the two DRO Y readings are equal and opposite within .0010; else set Y0 again."
+gauge_checks = "other"
+
+[[setups.operations]]
+instruction = "`G54` Z0: the front face, the 3D probe."
+instruction_detailed = "Raise Z clear of the body; MDI `G0 X{{process.z_touch_x_in:.4dot}} Y0` (on the front face, clear of both holes). The standing Z touch: `G10 L20 P1 Z0`. Raise Z; probe out, spindle off."
+
+[[setups.operations]]
+speed_kind = "spindle"
+tool = "spot"
+drilling = "none"
+sizing = "other"
+instruction = "Run dt-cylinder-gear-tl-cam-fixture-01-holes (`M6 T1`, #2 centre drill, at least {{process.tool_out_min_in:.2dot}} out of the chuck; set 1831): spot the stub hole Ø{{process.spot_stub_dia_mm:in.3dot}} on its countersink, under the 23/64, and the clock-pin hole Ø{{process.spot_pin_dia_mm:in.3dot}} on its pilot's point, under the #53."
+settings = "dt-cam-fixture-spot-1018"
+milling_cuts = [
+  { name = "stub spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_stub_dia_mm}}", flutes = 2, rpm = 1831, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = ["{{cad.stub_hole_x_from_min_mm}}"] },
+  { name = "pin spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_pin_dia_mm}}", flutes = 2, rpm = 1831, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = ["{{cad.clock_pin_hole_x_from_min_mm}}"] },
+]
+
+[[setups.operations]]
+speed_kind = "spindle"
+tool = "drill-23-64"
+drilling = "twist_drill"
+sizing = "other"
+instruction = "Same file, `M6 T2` (23/64 drill, at least {{process.tool_out_min_in:.2dot}} out of the chuck; set 646): the stub hole through from its spot in one steady feed, its full diameter {{process.drill_past_mm:in.3dot}} past the back face into the gap between the parallels."
+settings = "dt-cam-fixture-drill-23-64-1018"
+hole_depth_mm = 26.4
+peck = "none"
+milling_cuts = [
+  { name = "stub drill", kind = "drill", phase = "rough", cutter_dia_mm = 9.128125, flutes = 2, rpm = 646, feed_mm_min = "{{process.drill_23_feed_per_min_mm}}", stations_mm = ["{{cad.stub_hole_x_from_min_mm}}"] },
+]
+
+[[setups.operations]]
+speed_kind = "spindle"
+tool = "reamer-3740"
+drilling = "none"
+sizing = "other"
+instruction = "Same file, `M6 T3` (the .3740 reamer, at least {{process.tool_out_min_in:.2dot}} out of the chuck; set 431): ream the stub hole through, its end {{process.ream_past_mm:in.3dot}} past the back face, fed in and fed out. At the `M6 T4` stop, still clamped: offer the stub dowel MHA-DT-12-TL-VN-50 to the hole's mouth by hand."
+diagram = { file = "diagrams/mill-ream-stub.svg", alt = "To scale, the same section: the .3740 reamer through the stub hole, its end {{process.ream_past_mm:in.3dot}} past the back face in the gap between the parallels; its lead chamfer drawn schematic." }
+settings = "dt-cam-fixture-ream-3740-1018"
+inspection = "Stub hole: the MHA-DT-12-TL-VN-50 dowel is the gauge. It does not enter by hand past its chamfer."
+gauge_checks = "other"
+milling_cuts = [
+  { name = "stub ream", kind = "drill", phase = "finish", cutter_dia_mm = 9.4996, flutes = 6, rpm = 431, feed_mm_min = "{{process.ream_3740_feed_per_min_mm}}", stations_mm = ["{{cad.stub_hole_x_from_min_mm}}"] },
+]
+
+[[setups.operations]]
+instruction = "If the dowel enters by hand in Op 150 (the hole is oversize; no cut remedies it): stop the file at its `M6 T4` stop. The body is scrap; make another from Setup 1."
+
+[[setups.operations]]
+speed_kind = "spindle"
+tool = "drill-53"
+drilling = "twist_drill"
+sizing = "other"
+instruction = "Same file, `M6 T4` (#53, at least {{process.tool_out_min_in:.2dot}} out of the chuck; set 2800): the clock-pin hole blind from its spot, its full diameter {{process.pin_drill_station_in:.3dot}} below the front face (the point at Z{{process.pin_drill_tip_mm:in.4dot}} in the file), pecks of {{process.peck_53_mm:in.3dot}} with full retract."
+diagram = { file = "diagrams/mill-drill-pin.svg", alt = "To scale, a section through the clock-pin hole: the #53 drill blind from the front face, its full diameter {{process.pin_drill_station_in:.3dot}} deep, in solid metal; the stub hole reamed beside it, 1.27 away." }
+settings = "dt-cam-fixture-drill-53-1018"
+hole_depth_mm = 5.461
+peck = { step_mm = 0.762, retract = "full" }
+milling_cuts = [
+  { name = "pin drill", kind = "drill", phase = "rough", cutter_dia_mm = 1.5113, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_53_feed_per_min_mm}}", stations_mm = ["{{cad.clock_pin_hole_x_from_min_mm}}"] },
+]
+
+[[setups.operations]]
+speed_kind = "spindle"
+tool = "reamer-0615"
+drilling = "none"
+sizing = "other"
+instruction = "Same file, `M6 T5` (the .0615 reamer, at least {{process.tool_out_min_in:.2dot}} out of the chuck; set 2585): ream the clock-pin hole blind, its end at Z{{process.pin_ream_tip_mm:in.4dot}}, fed in and fed out. The file ends with the spindle stopped and the reamer raised clear."
+diagram = { file = "diagrams/mill-ream-pin.svg", alt = "To scale, the same section: the .0615 reamer in the clock-pin hole, its end {{process.pin_ream_station_in:.3dot}} below the front face, inside the drilled hole; its lead chamfer drawn schematic." }
+settings = "dt-cam-fixture-ream-0615-1018"
+milling_cuts = [
+  { name = "pin ream", kind = "drill", phase = "finish", cutter_dia_mm = 1.5621, flutes = 4, rpm = 2585, feed_mm_min = "{{process.ream_0615_feed_per_min_mm}}", stations_mm = ["{{cad.clock_pin_hole_x_from_min_mm}}"] },
+]
+
+[[setups.operations]]
+uses = ["pin-gauges-minus"]
+instruction = "File ended, still clamped: blow the clock-pin hole out. Measure the minus set's .061 pin's length with the calipers as P; drop it to the hole's floor and read how far its end stands above the front face, calipers' depth rod, as S. The depth is P − S."
+inspection = "Clock-pin hole depth {{cad.clock_pin_hole_depth_min_in:.3dot}}–{{cad.clock_pin_hole_depth_max_in:.3dot}} from the front face. Not gauged, held by the file from Ops 100–110's centred X0 Y0: the stub hole at Y{{cad.stub_hole_offset_mm:in.4dot}} and the clock-pin hole at X{{cad.clock_pin_hole_station_x_mm:in.4dot}} Y{{cad.clock_pin_hole_station_y_mm:in.4dot}}, each ±.0020 from the register's axis."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.clock_pin_hole_depth_band_mm}}" }]
+
+[[setups.operations]]
+instruction = "If the depth is under {{cad.clock_pin_hole_depth_min_in:.3dot}} in Op 190: lower Z0 by d = .200 − the depth (the standing page's shift), then run dt-cylinder-gear-tl-cam-fixture-02-pin-deepen from its start: Op 170's #53 (`M6 T4`, set 2800) and Op 180's reamer (`M6 T5`, set 2585) in the clock-pin hole only, each d deeper; then Op 190 again. Over {{cad.clock_pin_hole_depth_max_in:.3dot}}: the body is scrap; make another from Setup 1."
+
+[[setups]]
+machine_kind = "other"
+title = "Bench: break the edges"
+machine = "Bench"
+envelope = "other"
+indexing = "none"
+diagram = { file = "diagrams/inspect.svg", alt = "The finished body from the front face: the register Ø3.25, the stub hole reamed through at Y{{cad.stub_hole_offset_mm:in.4dot}} and the clock-pin hole reamed blind at X{{cad.clock_pin_hole_station_x_mm:in.4dot}} Y{{cad.clock_pin_hole_station_y_mm:in.4dot}} from the register's axis." }
+vise_hold = "other"
+beam = "other"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "files"
+drilling = "none"
+sizing = "other"
+instruction = "Deburr: break the register's two rims, the step where its two lengths meet and both holes' mouths, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, no more; file any burr off the front face flat. Blow out both holes."

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, the bench vise from the front, to scale at 300 px/in: the Ø.50 brass bar (process.bush_dia_in, 150 px) upright in the soft jaws' vertical V-groove, its end .50 (150 px) above the jaw tops; the mark .40 (process.bush_length_in, 120 px) down from the end. The soft jaws schematic (their size is not on record), the V-groove seen edge on as the bar sits in it. The junior hacksaw's blade schematic, just below the mark; the bar below the jaws runs on to a break line. -->
+  <rect class="paper" x="0" y="0" width="760" height="270"/>
+  <text class="title" x="20" y="22">Setup 1, Op 40: the brass bar upright in the V-groove, sawn .40 from its end (to scale, 300 px/in)</text>
+  <rect class="clamp" x="175" y="210" width="130" height="58"/>
+  <rect class="clamp" x="455" y="210" width="130" height="58"/>
+  <text class="label-on-clamp" x="185" y="232">soft jaw, V-groove</text>
+  <text class="label-on-clamp" x="465" y="232">soft jaw</text>
+  <path class="part-rest" d="M305 268L305 180L455 180L455 268L380 262Z"/>
+  <rect class="part-kept" x="305" y="60" width="150" height="120"/>
+  <line class="datum" x1="285" y1="180" x2="475" y2="180"/>
+  <text class="datum-label" x="279" y="174" text-anchor="end">the mark, {{process.bush_length_in:.2dot}} from the end</text>
+  <rect class="cutter" x="215" y="183" width="330" height="4"/>
+  <line class="arrow" x1="225" y1="202" x2="285" y2="202"/>
+  <text class="label" x="30" y="90">the Ø.50 brass bar,</text>
+  <text class="label" x="30" y="106">its end .50 above the jaws</text>
+  <line class="leader" x1="205" y1="100" x2="315" y2="100"/>
+  <circle class="leader-dot" cx="315" cy="100" r="2"/>
+  <text class="label" x="560" y="120">hacksaw blade just</text>
+  <text class="label" x="560" y="136">below the mark</text>
+  <line class="leader" x1="600" y1="142" x2="525" y2="185"/>
+  <circle class="leader-dot" cx="525" cy="185" r="2"/>
+</svg>

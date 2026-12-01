@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- Op 60, the same view and scale as Setup 1's picture (bar.svg), 400 px/in. Z0 at x 470. The P1 blade 1/16 wide (process.blade_width_in, 25 px) at the end of its plunge: its tailstock-side face at Z-.049 (cad.part_off_in), x 450.4, its chuck-side face at Z-.1115, x 425.4, its edge at the #9 hole's radius (cad.bore_dia_mm / 2, 39.2 px off the axis). The washer between Z0 and the blade, Ø.470 (cad.outer_dia_mm, 188 px); the hole drilled in Op 50 dashed, its full diameter to Z-.124 (cad.run_mm), x 420.4, its point beyond. The blade's holder, the chuck body and the jaws are schematic; the blade is broken off below. -->
+  <rect class="paper" x="0" y="0" width="760" height="420"/>
+  <text class="title" x="20" y="22">Setup 1, Op 60: the P1 blade parts the washer off (to scale, 400 px/in; chuck schematic)</text>
+  <rect class="fixture-vise" x="240" y="40" width="40" height="70"/>
+  <rect class="fixture-vise" x="240" y="310" width="40" height="70"/>
+  <path class="part-rest" d="M200 110H420.4V116H425.4V304H420.4V310H200L196 295L200 280L196 265L200 250L196 235L200 220L196 205L200 190L196 175L200 160L196 145L200 130L196 115Z"/>
+  <rect class="part-removed" x="425.4" y="116" width="25" height="54.8"/>
+  <rect class="part-removed" x="425.4" y="249.2" width="25" height="54.8"/>
+  <rect class="part-kept" x="450.4" y="116" width="19.6" height="188"/>
+  <path class="hidden" d="M470 170.8H420.4L396.9 210L420.4 249.2H470"/>
+  <rect class="clamp" x="280" y="76" width="100.4" height="34"/>
+  <rect class="clamp" x="280" y="310" width="100.4" height="34"/>
+  <path class="cutter" d="M425.4 249.2H450.4V398L446.2 402L442 398L437.8 402L433.6 398L429.4 402L425.4 398Z"/>
+  <line class="centre-line" x1="180" y1="210" x2="740" y2="210"/>
+  <line class="arrow" x1="405" y1="395" x2="405" y2="318"/>
+  <line class="datum" x1="470" y1="56" x2="470" y2="106"/>
+  <text class="datum-label" x="476" y="66">Z0</text>
+  <line class="dims" x1="450.4" y1="84" x2="450.4" y2="112"/>
+  <line class="dims" x1="450.4" y1="92" x2="470" y2="92"/>
+  <text class="label" x="478" y="96">Z-{{cad.part_off_in:.3dot}}: the blade's tailstock-side face</text>
+  <text class="label" x="520" y="170">the washer, {{cad.part_off_in:.3dot}} thick as parted</text>
+  <line class="leader" x1="518" y1="166" x2="462" y2="150"/>
+  <circle class="leader-dot" cx="462" cy="150" r="2"/>
+  <text class="label" x="470" y="372">P1 blade, 1/16 wide (to scale), plunged</text>
+  <text class="label" x="470" y="388">radially to the hole</text>
+  <line class="leader" x1="468" y1="368" x2="446" y2="350"/>
+  <circle class="leader-dot" cx="446" cy="350" r="2"/>
+  <text class="label" x="20" y="404">3-jaw, {{process.chuck_grip_in:.2dot}} in of the bar in the jaws</text>
+  <line class="leader" x1="150" y1="392" x2="330" y2="340"/>
+  <circle class="leader-dot" cx="330" cy="340" r="2"/>
+</svg>

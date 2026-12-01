@@ -448,12 +448,6 @@ FASTENERS: dict[str, PurchasedFastenerSpec] = {
         "91251A337",
         material="Alloy Steel",
     ),
-    "dt-cylinder-gear-tl-vn-cam-clamp-washer": _stock(
-        "dt-cylinder-gear-tl-vn-cam-clamp-washer",
-        "18-8 Stainless Steel Washer",
-        "92141A011",
-        material="AISI 304",
-    ),
 }
 
 

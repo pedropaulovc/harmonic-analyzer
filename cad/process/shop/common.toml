@@ -897,7 +897,7 @@ short = "sharp-nose tool"
 description = ".0930 in HSS chucking reamer"
 short = ".0930 reamer"
 diameter_mm = 2.3622
-[tools.reamer-0615]  # MHA-PD-17 Ø.0615 +.0005/.0000 REAM; MHA-PD-22 Ø.0615 REAM (.163), no band; MHA-DT-03 .0615 REAM THRU (T012, T018), MHA-DT-04 .0615 REAM .20, MHA-DT-38 .0615 REAM THRU (owner direction 2026-11-28: one 1/16-family reamer)
+[tools.reamer-0615]  # MHA-PD-17 Ø.0615 +.0005/.0000 REAM; MHA-PD-22 Ø.0615 REAM (.163), no band; MHA-DT-03 .0615 REAM THRU (T012, T018), MHA-DT-04 .0615 REAM .20, MHA-DT-38 .0615 REAM THRU (owner direction 2026-11-28: one 1/16-family reamer); MHA-DT-12-TL-01 .0615 REAM .200 (owner ruling 2026-11-30)
 description = ".0615 in HSS chucking reamer"
 short = ".0615 reamer"
 diameter_mm = 1.5621

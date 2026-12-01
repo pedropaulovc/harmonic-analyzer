@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 80 px/in: the slice as Op 20 left it, .50 in the jaws, the back face (Z0) .65 out of the jaw fronts; the AR schematic at the register's Ø3.25 (cad.register_dia_mm), turning toward the chuck from Z0 to Z-.5500 (s2_turn_in), .10 short of the jaws. Hatched: the ring it takes off. Chuck body (drawn short) and jaws schematic. -->
+  <rect class="paper" x="0" y="0" width="760" height="470"/>
+  <text class="title" x="20" y="22">Setup 2, Op 30: the AR turns the register's back length to Z-.5500 (to scale, 80 px/in)</text>
+  <path class="fixture-vise" d="M130 50L200 50L200 410L193 407L186 410L179 407L172 410L165 407L158 410L151 407L144 410L137 407L130 410L130 50Z"/>
+  <rect class="clamp" x="200" y="34" width="40" height="36"/>
+  <rect class="clamp" x="200" y="390" width="40" height="36"/>
+  <path class="part-kept" d="M200 70L248 70L248 100L292 100L292 360L248 360L248 390L200 390Z"/>
+  <rect class="part-removed" x="248" y="70" width="44" height="30"/>
+  <rect class="part-removed" x="248" y="360" width="44" height="30"/>
+  <line class="centre-line" x1="100" y1="230" x2="700" y2="230"/>
+  <path class="cutter" d="M262 360L292 372L292 440L284 437L276 440L268 440L268 384Z"/>
+  <line class="arrow" x1="308" y1="452" x2="268" y2="452"/>
+  <line class="datum" x1="292" y1="40" x2="292" y2="64"/>
+  <text class="datum-label" x="298" y="52">Z0 the back face</text>
+  <text class="label" x="420" y="100">hatched: the ring turned off to the</text>
+  <text class="label" x="420" y="116">register Ø{{cad.register_dia_in:.3dot}}, back from Z0 to Z-{{process.s2_turn_in:.4dot}},</text>
+  <text class="label" x="420" y="132">.10 short of the jaw fronts</text>
+  <line class="leader" x1="418" y1="128" x2="270" y2="82"/>
+  <circle class="leader-dot" cx="270" cy="82" r="2"/>
+  <text class="label" x="420" y="400">AR turning toward the chuck</text>
+  <line class="leader" x1="418" y1="396" x2="278" y2="400"/>
+  <circle class="leader-dot" cx="278" cy="400" r="2"/>
+  <text class="label" x="20" y="450">chuck schematic, drawn short</text>
+</svg>

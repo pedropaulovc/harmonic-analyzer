@@ -10,7 +10,7 @@ a nominal gear holds them. The ``_tl_`` stem keeps the kit out of every
 machine assembly and BOM (``_buildgraph.is_shop_fixture``).
 
 The kit frame stands the body's front face up (body +Z to kit +Y): the
-bought parts keep their own +Y axes, and the top view looks from the
+other parts keep their own +Y axes, and the top view looks from the
 tailstock with the cam lobe up.
 
 Run only through the supervised farm launcher:
@@ -64,8 +64,8 @@ def build(adapter) -> dict[str, str]:
         euler_from_rows(body_rows),
         body_rows,
     )
-    # The bought parts keep their part frames: axis +Y, pressed or bearing
-    # face at their local origin.
+    # The other parts keep their part frames: axis +Y, seated (pressed,
+    # bonded or bearing) face at their local origin.
     rows = [list(row) for row in IDENTITY]
     place_component(
         adapter,
@@ -76,14 +76,14 @@ def build(adapter) -> dict[str, str]:
     )
     place_component(
         adapter,
-        "dt-cylinder-gear-tl-vn-cam-clock-pin",
+        "dt-cylinder-gear-tl-cam-clock-pin",
         list(PIN_BASE),
         euler_from_rows(rows),
         rows,
     )
     place_component(
         adapter,
-        "dt-cylinder-gear-tl-vn-cam-clamp-washer",
+        "dt-cylinder-gear-tl-cam-clamp-washer",
         list(WASHER_BASE),
         euler_from_rows(rows),
         rows,
@@ -96,7 +96,7 @@ def build(adapter) -> dict[str, str]:
         rows,
     )
     assert_components_fully_defined(adapter)
-    # The two presses and the screw's thread in the stub's tap are the only
+    # The stub's press and the screw's thread in the stub's tap are the only
     # overlaps (_dt_cylinder_gear_tl_cam_turning_interference).
     check_no_interference(adapter, allowed_pairs=ALLOWED_PAIRS)
 

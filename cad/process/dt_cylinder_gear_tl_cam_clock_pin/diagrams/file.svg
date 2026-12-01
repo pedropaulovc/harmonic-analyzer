@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, the bench vise from the front, to scale at 300 px/in: the Ø1/16 rod (process.stock_dia_in, 18.75 px), its end 1/16 above the jaw tops. The soft jaws are schematic (their size is not on record). The smooth file schematic (its width and thickness are not on record), flat across the rod's end, broken off at both ends; the rod below the jaws runs on to a break line. -->
+  <rect class="paper" x="0" y="0" width="760" height="220"/>
+  <text class="title" x="20" y="22">Setup 1, Op 20: the rod's end above the soft jaws, the file across it (to scale, 300 px/in; the file schematic)</text>
+  <rect class="clamp" x="250.62" y="150" width="120" height="52"/>
+  <rect class="clamp" x="389.38" y="150" width="120" height="52"/>
+  <text class="label-on-clamp" x="260.62" y="172">soft jaw</text>
+  <text class="label-on-clamp" x="399.38" y="172">soft jaw</text>
+  <path class="part-kept" d="M370.62 218L370.62 131.25L389.38 131.25L389.38 218L380 215Z"/>
+  <path class="cutter" d="M210 117.25L550 117.25L546 124.25L550 131.25L210 131.25L214 124.25Z"/>
+  <line class="arrow" x1="320" y1="101.25" x2="440" y2="101.25"/>
+  <line class="datum" x1="389.38" y1="131.25" x2="610" y2="131.25"/>
+  <text class="datum-label" x="616" y="136.25">the filed end</text>
+  <text class="label" x="30" y="70">smooth file, flat across the end,</text>
+  <text class="label" x="30" y="86">light strokes, the burr off</text>
+  <line class="leader" x1="150" y1="92" x2="260" y2="124.25"/>
+  <circle class="leader-dot" cx="260" cy="124.25" r="2"/>
+</svg>

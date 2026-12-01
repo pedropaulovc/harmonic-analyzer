@@ -1,17 +1,27 @@
 # MHA-DT-12-TL-00 cam turning kit: why each setting tighter than the title
 # block stays (drawing-guidelines.md rule 4; owner ruling 2026-11-24: the
 # reason lives here, not on the sheet). Read by the machinist review only.
-# Both settings are made once, in the 4-jaw, for all 20 MHA-DT-12 gears; each
+# The settings are made once, in the 4-jaw, for all 20 MHA-DT-12 gears; each
 # is read on the shop's own indicators (owner ruling 2026-11-24, audit part 2
 # P2: ".0005 total on the lever test indicator").
 necessity:
   - id: N-01
-    feature: "sheet 1 steps 9-14 and sheet 2 setting table: item 2 throw .3402, gap .6804 within .001 on the dial test indicator"
+    feature: "sheet 2 steps 16-20 and setting table: item 2 throw .3402, gap .6804 within .001 on the dial test indicator"
     kind: trace
     reason: "throw sets channel gain on all twenty gears"
     source: "dt_cylinder_gear_tl_cam_fixture_spec.THROW_ERROR_MAX_MM inside MHA-DT-12's .3402 ±.0020 (owner ruling 2026-11-08, #2144 item 8.2)"
   - id: N-02
-    feature: "sheet 1 step 8: item 1's Ø3.25 register indicated to .001 TIR"
+    feature: "sheet 1 step 15, sheet 2 step 21 and setting table: item 1's Ø3.25 register indicated to .0005 TIR, and read alike within .0005 at the jaws square to item 2"
     kind: trace
     reason: "register runout is a cam phase error on every gear"
-    source: "dt_cylinder_gear_tl_cam_fixture_spec.REGISTER_OFFSET in PHASE_FIXED_WORST_DEG (.47° of the ±.7° print)"
+    source: "dt_cylinder_gear_tl_cam_fixture_spec.REGISTER_OFFSET and AXIS_LATERAL in PHASE_FIXED_WORST_DEG (.433° of the ±.7° print; at .001 TIR the worst stack moves the clock pin out of the tooth space's reach and over the ±.7°); the .0005 is the owner's lever-test-indicator figure above"
+  - id: N-03
+    feature: "sheet 1 step 9 and sheet 2 setting table: item 3's tip stands .070-.090"
+    kind: trace
+    reason: "the tip holds the tooth space, under the tool's plane"
+    source: "dt_cylinder_gear_tl_cam_fixture_spec.PIN_STAND_LIMITS_IN (over half and under all of the gear's face width)"
+  - id: N-04
+    feature: "sheet 1 steps 6-12: item 3 bonded in item 1 with LOCTITE 638, cured 24 h, checked by hand"
+    kind: joint
+    reason: "a press would upset the annealed 1/16 pin"
+    source: "owner ruling 2026-11-30 (Pedro), A: TL-02's shank slides in with no shake (.0001-.0003 under the miked reamer, dt_cylinder_gear_tl_cam_clock_pin_spec.SHANK_UNDER_REAMER) and is bonded; a press at .0002-.0006 needs ~170-330 lbf, 93-177 ksi on its shoulder; the bond's float is dt_cylinder_gear_tl_cam_fixture_spec.PIN_SHANK_FLOAT"

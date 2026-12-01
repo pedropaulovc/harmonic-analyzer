@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, the bench vise from the front, to scale at 300 px/in: the Ø1/16 rod (process.stock_dia_in, 18.75 px). The soft jaws are schematic (their size is not on record), seen from the front. The junior hacksaw's blade is schematic (its width is not on record); the rod below the jaws runs on to a break line. The mark .32 (process.blank_length_in) below the filed end, 1/16 above the jaw tops; the blade just below the mark, on the jaw (waste) side. -->
+  <rect class="paper" x="0" y="0" width="760" height="260"/>
+  <text class="title" x="20" y="22">Setup 1, Op 30: the mark 1/16 above the soft jaws, the junior hacksaw just below it (to scale, 300 px/in)</text>
+  <rect class="clamp" x="250.62" y="200" width="120" height="52"/>
+  <rect class="clamp" x="389.38" y="200" width="120" height="52"/>
+  <text class="label-on-clamp" x="260.62" y="222">soft jaw</text>
+  <text class="label-on-clamp" x="399.38" y="222">soft jaw</text>
+  <path class="part-rest" d="M370.62 258L370.62 181.25L389.38 181.25L389.38 258L380 255Z"/>
+  <rect class="part-kept" x="370.62" y="85.25" width="18.75" height="96"/>
+  <line class="datum" x1="340" y1="181.25" x2="420" y2="181.25"/>
+  <line class="datum" x1="340" y1="85.25" x2="420" y2="85.25"/>
+  <text class="datum-label" x="426" y="89.25">the filed end</text>
+  <text class="datum-label" x="426" y="175.25">the mark, {{process.blank_length_in:.2dot}} from it</text>
+  <rect class="cutter" x="180" y="183.25" width="400" height="4"/>
+  <line class="arrow" x1="190" y1="169.25" x2="270" y2="169.25"/>
+  <text class="label" x="352.62" y="125.25" text-anchor="end">the blank, held between</text>
+  <text class="label" x="352.62" y="141.25" text-anchor="end">finger and thumb</text>
+  <line class="leader" x1="354.62" y1="121.25" x2="370.62" y2="125.25"/>
+  <circle class="leader-dot" cx="370.62" cy="125.25" r="2"/>
+  <text class="label" x="30" y="211.25">hacksaw blade just below</text>
+  <text class="label" x="30" y="227.25">the mark, on the jaw side</text>
+  <text class="label" x="30" y="243.25">(the kerf out of the blank)</text>
+  <line class="leader" x1="150" y1="199.25" x2="230" y2="185.25"/>
+  <circle class="leader-dot" cx="230" cy="185.25" r="2"/>
+</svg>

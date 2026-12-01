@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 80 px/in: the finished body seen from the front face (left), +Y up, X0 Y0 the register's axis: the register Ø3.25 (cad.register_dia_mm), the stub hole Ø.3740 at Y-.3402 (cad.stub_hole_offset_mm) and the clock-pin hole Ø.0615 at X-.0708 Y.9254 (cad.clock_pin_hole_station_x_mm, _y_mm); right, the edge view, front face at the right, both holes dashed. -->
+  <rect class="paper" x="0" y="0" width="760" height="420"/>
+  <text class="title" x="20" y="22">Setup 5: the finished body, from the front face and from the edge (to scale, 80 px/in)</text>
+  <circle class="part-kept" cx="230" cy="200" r="130"/>
+  <circle class="holes" cx="230" cy="227.22" r="14.96"/>
+  <circle class="holes" cx="224.34" cy="125.97" r="2.46"/>
+  <line class="centre-line" x1="80" y1="200" x2="380" y2="200"/>
+  <line class="centre-line" x1="230" y1="50" x2="230" y2="350"/>
+  <rect class="part-kept" x="520" y="70" width="80" height="260"/>
+  <rect class="hidden" x="520" y="212.26" width="80" height="29.92"/>
+  <rect class="hidden" x="584" y="123.51" width="16" height="4.92"/>
+  <line class="datum" x1="600" y1="50" x2="600" y2="350"/>
+  <text class="datum-label" x="606" y="350">front face (the seat)</text>
+  <text class="label" x="20" y="380">register Ø{{cad.register_dia_min_in:.3dot}}–{{cad.register_dia_max_in:.3dot}}</text>
+  <line class="leader" x1="120" y1="368" x2="138" y2="292"/>
+  <circle class="leader-dot" cx="138" cy="292" r="2"/>
+  <text class="label" x="300" y="370">stub hole .3740 REAM THRU at Y{{cad.stub_hole_offset_mm:in.4dot}}</text>
+  <line class="leader" x1="298" y1="366" x2="242" y2="233.6"/>
+  <circle class="leader-dot" cx="242" cy="233.6" r="2"/>
+  <text class="label" x="250" y="50">clock-pin hole .0615 REAM {{cad.clock_pin_hole_depth_mm:in.3dot}}</text>
+  <text class="label" x="250" y="66">at X{{cad.clock_pin_hole_station_x_mm:in.4dot}} Y{{cad.clock_pin_hole_station_y_mm:in.4dot}}</text>
+  <line class="leader" x1="248" y1="62" x2="226.34" y2="123.97"/>
+  <circle class="leader-dot" cx="226.34" cy="123.97" r="2"/>
+  <line class="dims" x1="520" y1="58" x2="600" y2="58"/>
+  <text class="label" x="510" y="50">thickness {{cad.front_face_station_min_in:.3dot}}–{{cad.front_face_station_max_in:.3dot}}</text>
+  <text class="label" x="20" y="400">stations from the register's axis, +Y up the page; seen from the front face</text>
+</svg>

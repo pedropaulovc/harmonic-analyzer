@@ -837,3 +837,19 @@ status = "on_hand"
 pieces = 2
 note = "Bought for the oblique rocker-arm jig hub pin (MHA-CH-06-TL-VN-80 ch-rocker-arm-tl-vn-oblique-hub-pin, a retired identity). Class and member are the packing list's; the size limits are not on it and the pins are not measured."
 cite = ["McMaster-Carr packing list, PO 1103PCAMPOS (8227120-01, 11/03/2026), line 72: \"Class Z Plug Gauge, Tool Steel, NO-Go Gauge, 0.4000\" Size\", 2 each shipped; Your Part Number MHA-CH-06-TL-VN-80", "Owner (Pedro) 2026-11-23: \"add 1103PCAMPOS to inventory as all on hand\""]
+
+# The owner's general hardware assortment (owner, Pedro, 2026-11-30, relayed
+# by Main: "a washer in the owner's assortment Amazon B0BG2G95HR"). Contents
+# are the listing's fastener-guide images; the listing gives no washer
+# dimensions and no thread pitches, and nothing here is measured.
+[hardware.bonost-hardware-assortment-2300]
+name = "Bonost 2300-piece nuts and bolts assortment kit, 3 trays (SAE, metric, metal and wood screws)"
+kind = "purchased_hardware"
+make = "Bonost"
+sku = "B0BG2G95HR"
+source = "https://www.amazon.com/dp/B0BG2G95HR"
+status = "on_hand"
+pieces = 1
+unit = "kit"
+note = "Zinc-plated carbon steel. SAE tray (755 pcs): Phillips pan-head bolts #6 x 5/8, #8 x 1/2, #8 x 5/8, #8 x 1, #10 x 3/4, #10 x 1, 1/4 x 3/4, 5/16 x 1-1/4, 3/8 x 1-1/2; flat washers #6 (85), #8 (115), #10 (40), 1/4 (20), 5/16 (18), 3/8 (15); hex nuts #6, #8, #10, 1/4, 5/16, 3/8. Metric tray (875 pcs): bolts M3 x 16, M4 x 12, 16 and 25, M5 x 20 and 25, M6 x 20 and 30, M8 x 25 and 40; flat washers M3 (115), M4 (140), M5 (40), M6 (40), M8 (20); hex nuts M3-M8. Third tray (670 pcs): Phillips sheet-metal screws #4-#10 and Torx wood screws #8 and #10 with anchors."
+cite = ["Amazon listing B0BG2G95HR (Bonost 2300-Piece Nuts and Bolts Assortment Kit), read 2026-11-30: 'About this item' and the SAE and metric fastener-guide images (m.media-amazon.com/images/I/817zp0llgIL, 81XIg1pN6+L)", "Owner (Pedro) 2026-11-30, relayed by Main: the assortment is the owner's"]

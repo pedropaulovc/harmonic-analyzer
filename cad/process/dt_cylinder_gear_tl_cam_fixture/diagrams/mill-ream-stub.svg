@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 384" width="560" height="384" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale, as mill.svg (its jaws, parallels and seat unlabelled here; mill.svg labels them): the section at X0 seen from +X, 100 px/in; the .3740 reamer (shop reamer-3740) in the stub hole, its end .100 (ream_past_mm) past the back face, in the gap between the parallels; its 45° lead chamfer drawn schematic (.03). -->
+  <rect class="paper" x="0" y="0" width="560" height="384"/>
+  <text class="title" x="20" y="22">Setup 4, T3: the .3740 reamer through the stub hole (section at X0, 100 px/in)</text>
+  <rect class="clamp" x="77.5" y="173.05" width="60" height="176.95"/>
+  <rect class="clamp" x="462.5" y="173.05" width="60" height="176.95"/>
+  <rect class="fixture-support" x="137.5" y="250" width="12.5" height="100"/>
+  <rect class="fixture-support" x="450" y="250" width="12.5" height="100"/>
+  <rect class="fixture-vise" x="77.5" y="350" width="445" height="24"/>
+  <rect class="part-kept" x="137.5" y="150" width="325" height="100"/>
+  <path class="cutter" d="M284.68 40L284.68 257L281.68 260L250.28 260L247.28 257L247.28 40L256.63 37L265.98 40L275.33 37Z"/>
+  <line class="arrow" x1="233.28" y1="50" x2="233.28" y2="90"/>
+  <line class="centre-line" x1="300" y1="36" x2="300" y2="350"/>
+  <line class="datum" x1="67.5" y1="150" x2="127.5" y2="150"/>
+  <text class="datum-label" x="67.5" y="144">Z0 the front face</text>
+  <text class="label" x="330" y="60">the .3740 reamer, fed in and out:</text>
+  <text class="label" x="330" y="76">its end {{process.ream_past_mm:in.3dot}} past the back face;</text>
+  <text class="label" x="330" y="92">the stub dowel is the gauge</text>
+  <line class="leader" x1="328" y1="88" x2="284.68" y2="125"/>
+  <circle class="leader-dot" cx="284.68" cy="125" r="2"/>
+</svg>
