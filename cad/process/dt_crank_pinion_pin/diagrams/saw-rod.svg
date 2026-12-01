@@ -11,7 +11,7 @@
   <text class="label" x="360" y="92">saw vise on the long end (jaws schematic)</text>
   <rect class="cutter" x="240" y="85" width="4" height="110"/>
   <line class="arrow" x1="256" y1="98" x2="256" y2="132"/>
-  <text class="label" x="60" y="100">3 in piece: the pin's rod (Setups 3 to 5)</text>
+  <text class="label" x="40" y="78">3 in piece: the pin's rod (Setups 3 to 5)</text>
   <line class="leader" x1="100" y1="104" x2="150" y2="136.25"/>
   <circle class="leader-dot" cx="150" cy="136.25" r="2"/>
   <text class="label" x="260" y="214">blade on the waste side of the scribe, fed down; Ø1/8 rod flat on the saw bed</text>

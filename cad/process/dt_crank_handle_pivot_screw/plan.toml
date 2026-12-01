@@ -389,7 +389,7 @@ drilling = "none"
 sizing = "other"
 fluid = "thread"
 instruction = "Turn the die over (lettered face toward the seat) and run it on again to the seat the same way, so its lead's incomplete threads end where the relief goes. Back it off and back the tailstock away; run the #4-40 nut on by hand to the seat and off."
-inspection = "The nut runs on by hand to the seat. Binds: close the split die a little with its adjusting screw, run it over once more as Op 130, then this check again."
+inspection = "The nut runs on by hand to the seat. Binds: bring the tailstock up, close the split die a little with its adjusting screw, run it over again as Ops 130–140, then this check again."
 gauge_checks = "other"
 feed = "by hand, die stock"
 
@@ -459,7 +459,7 @@ tool = "part"
 drilling = "none"
 sizing = "other"
 instruction = "Under-head corner, R{{cad.shoulder_corner_radius_max_mm:in.3dot}} MAX: the blade on centre height, square to the axis. Spindle stopped: back the quill until the centre clears the tip. With the .002 feeler leaf on the faced tip, touch the blade's chuck-side face on it and set DRO Z to +.002; bring the centre back snug. Bring the blade's chuck-side face on Z−U, lock the carriage. Spindle on: plunge to the shoulder's O.D., stopping as it marks."
-diagram = { file = "diagrams/turn-corner.svg", alt = "Op 210, to scale: the head and the shoulder finished, the thread and relief at the tip, the dead centre in the tip; the P1 blade's chuck-side face on Z−U, plunged to the shoulder's O.D. to square the under-head corner." }
+diagram = { file = "diagrams/turn-corner.svg", alt = "Op 210, to scale: the head and the shoulder finished, the thread at the tip, the dead centre in the tip; the P1 blade's chuck-side face on Z−U, plunged to the shoulder's O.D. to square the under-head corner." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.head_aim_dia_mm}}"
 

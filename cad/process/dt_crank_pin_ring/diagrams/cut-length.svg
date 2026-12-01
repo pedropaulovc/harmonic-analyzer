@@ -8,7 +8,7 @@
   <text class="label-on-clamp" x="394" y="142">soft jaw</text>
   <rect class="part-kept" x="376" y="120" width="8" height="294.31"/>
   <rect class="part-removed" x="376" y="118" width="8" height="2"/>
-  <path class="cutter" d="M384 90L680 90L676 97L680 104L676 111L680 118L384 118Z"/>
+  <path class="cutter" d="M384 92L680 92L676 99L680 106L676 113L680 120L384 120Z"/>
   <line class="arrow" x1="560" y1="74" x2="440" y2="74"/>
   <line class="datum" x1="180" y1="120" x2="373" y2="120"/>
   <text class="datum-label" x="180" y="114">jaws' top</text>
