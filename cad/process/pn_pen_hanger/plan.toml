@@ -449,7 +449,7 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw the strap off its 14 tabs with the 12 in hacksaw (never pry): the frame clamped flat to the bench edge with one tab row overhanging, then turned round for the other row. File every tab stub flush. Break all strap edges with the air chamfer tool (its steel inserts) and the screw-hole mouths with the deburring set's countersink (R{{cad.edge_break_in:.3dot}} / chamfer {{cad.chamfer_max_in:.3dot}} max), keeping the strap front under the U-guide flat and foot corners crisp."
+instruction = "Saw the strap off its 14 tabs with the 12 in hacksaw (never pry): the frame clamped flat to the bench edge with one tab row overhanging, then turned round for the other row. File every tab stub flush. Break all strap edges with the air chamfer tool (its steel inserts, depth 0.2 mm, .008, tried on a scrap edge first) and the screw-hole mouths with the deburring set's countersink (R{{cad.edge_break_in:.3dot}} / chamfer {{cad.chamfer_max_in:.3dot}} max), keeping the strap front under the U-guide flat and foot corners crisp."
 
 [[setups.operations]]
 instruction = "Inspect the strap: top width, foot width, both #29 screw holes, and both 1/16 pin pilot holes."

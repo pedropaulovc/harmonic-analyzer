@@ -894,19 +894,19 @@ description = "7-piece deburring scraper and countersink set, Noga SP1007 (McMas
 short = "deburring set"
 # The mini air chamfer tool (inventory tools.air-chamfer-tool, bought by the
 # owner 2026-11-28) breaks the outside edges of the milled flat and square
-# bar parts at the bench: a 45° chamfer, depth set 0.1-0.9 mm (Amazon
-# B0DN47YV56, read 2026-11-28), so the title block's R.010 or .010 chamfer
+# bar parts at the bench: a 45° chamfer, C0.1-1.5 mm (.004-.059 in; its
+# manual, owner photo 20261201_003046735_iOS), so the title block's R.010 or .010 chamfer
 # MAX edge break (cad/config/title_block.yaml in.edge_break) is a 0.2 mm
 # (.008) setting. Its included C inserts are for aluminium (owner 2026-11-28);
 # brass takes them too (owner 2026-11-29), steel the
-# steel inserts (inventory tools.air-chamfer-inserts-steel, to buy). The
+# steel inserts (inventory tools.air-chamfer-inserts-steel, TPMT080204, to buy). The
 # listing gives no smallest hole, so the plans keep hole mouths on the
 # deburring set.
 [tools.air-chamfer-tool]  # inventory tools.air-chamfer-tool (AMTOVL AVL055)
-description = "AMTOVL mini air chamfer tool (AVL055): 45° chamfer, depth 0.1–0.9 mm, 30,000 rpm, 1/4 in air inlet at 90 psi; its included C inserts cut aluminium and brass"
+description = "AMTOVL mini air chamfer tool (AVL055): 45° chamfer, C0.1–1.5 mm (.004–.059 in), 30,000 rpm, 1/4 in air inlet at 90 psi; its included C inserts cut aluminium and brass"
 short = "air chamfer tool"
 [tools.air-chamfer-inserts-steel]  # inventory tools.air-chamfer-inserts-steel (Amazon B0CJXPQ7C8)
-description = "Carbide triangular C inserts for steel, 10, for the mini air chamfer tool (Amazon B0CJXPQ7C8)"
+description = "Carbide triangular C inserts for steel, TPMT080204, 10, for the mini air chamfer tool (Amazon B0CJXPQ7C8)"
 short = "steel inserts"
 [tools.die-stock-13-16]  # inventory holders.die-stock-13-16
 description = "Die stock for 13/16 in round dies (Drillco 3000DS1)"
