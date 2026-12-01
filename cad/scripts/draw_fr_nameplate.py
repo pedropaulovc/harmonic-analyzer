@@ -166,6 +166,10 @@ requirement(
             [[round(x, 6), round(y, 6)] for x, y in _OUTLINE_LOOP],
             (("fr_nameplate_drawing_spec", "OUTLINE_DXF_NAME"),),
         ),
+        "corners": (
+            [[x, y, 0.0] for x in (0.0, PLATE_WIDTH) for y in (0.0, PLATE_HEIGHT)],
+            ("PLATE_WIDTH", "PLATE_HEIGHT"),
+        ),
     },
     precision={"width": _P["PlateWidth"], "height": _P["PlateHeight"]},
 )
@@ -186,7 +190,7 @@ for _n, (_hx, _hy) in enumerate(SCREW_XY, 1):
         f"hole_{_n}",
         kind="hole",
         faces=(CylinderFace(SCREW_HOLE_DIA, contains_x_mm=_hx, contains_y_mm=_hy),),
-        requirements=("dia", "thru", "x", "y"),
+        requirements=("dia", "thru", "edge_x", "edge_y"),
         fields={
             "at": ([_hx, _hy, 0.0], ("SCREW_XY",)),
             "axis": ([0.0, 0.0, -1.0], ("SCREW_XY",)),
@@ -197,18 +201,24 @@ for _n, (_hx, _hy) in enumerate(SCREW_XY, 1):
             "nominal_dia": (SCREW_HOLE_DIA, (("fr_nameplate_drawing_spec", "SCREW_HOLE_DIA"),)),
             "process": ("drill", (("fr_nameplate_drawing_spec", "SCREW_HOLE_DIA"),)),
             "thru": (True, ("PLATE_THICKNESS",)),
-            "x": (
+            "edge_x": (
                 limits(HOLE_EDGE_STATIONS["left"], _P["S0X"], unit=UNIT),
                 (("fr_nameplate_drawing_spec", "HOLE_EDGE_STATIONS"),),
             ),
-            "x_nominal": (HOLE_EDGE_STATIONS["left"], (("fr_nameplate_drawing_spec", "HOLE_EDGE_STATIONS"),)),
-            "y": (
+            "edge_x_nominal": (
+                HOLE_EDGE_STATIONS["left"],
+                (("fr_nameplate_drawing_spec", "HOLE_EDGE_STATIONS"),),
+            ),
+            "edge_y": (
                 limits(HOLE_EDGE_STATIONS["bottom"], _P["S0Z"], unit=UNIT),
                 (("fr_nameplate_drawing_spec", "HOLE_EDGE_STATIONS"),),
             ),
-            "y_nominal": (HOLE_EDGE_STATIONS["bottom"], (("fr_nameplate_drawing_spec", "HOLE_EDGE_STATIONS"),)),
+            "edge_y_nominal": (
+                HOLE_EDGE_STATIONS["bottom"],
+                (("fr_nameplate_drawing_spec", "HOLE_EDGE_STATIONS"),),
+            ),
         },
-        precision={"dia": 3, "x": _P["S0X"], "y": _P["S0Z"]},
+        precision={"dia": 3, "edge_x": _P["S0X"], "edge_y": _P["S0Z"]},
     )
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.

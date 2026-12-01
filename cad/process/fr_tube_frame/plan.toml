@@ -115,9 +115,9 @@ title = "Bench: check the pieces, finish the bottom end, polish"
 uses = ["soft-jaws"]
 machine = "Bench vise, aluminium soft jaws"
 indexing = "none"
-holding = "The tube in the soft jaws' horizontal V-groove along their 5 in length, its bottom end {{process.stick_out_in:.2dot}} out past the jaws' end; the tube slopes down to the bench at its far end. Snug the vise by hand: a hard grip ovals the .120 wall."
+holding = "The tube level in the soft jaws' horizontal V-groove along their whole 5 in, its bottom end {{process.stick_out_in:.2dot}} out past the jaws' end. The rest of the tube stands out level behind the vise, carried by the groove alone. Snug the vise by hand: a hard grip ovals the .120 wall."
 datum = "The bottom end chosen in Op 30: its face and its outside edge are the chamfer's two legs."
-diagram = { file = "diagrams/bench.svg", alt = "Op 50, to scale, from above: the tube in the soft jaws' V-groove, its bottom end 1 in out, the mill file held at 45° across the outside edge." }
+diagram = { file = "diagrams/bench.svg", alt = "Op 50, to scale, from above and from the side: the tube level in the soft jaws' V-groove, its bottom end 1 in out, the mill file across the top of the outside edge with its face at 45° to the axis." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -140,7 +140,7 @@ tool = "square"
 drilling = "none"
 sizing = "other"
 uses = ["feelers"]
-instruction = "Each piece, each end: the square's head flat along the tube, its blade across the end face. Slide feeler leaves into any gap between blade and face at the far edge. The end with the smaller gap is the bottom end."
+instruction = "One piece at a time, each end: the square's head flat along the tube, its blade across the end face. Slide feeler leaves into any gap between blade and face at the far edge. The end with the smaller gap is the bottom end: blue the other end's face with layout blue before the next piece. From here on the blued end is the top end."
 inspection = "Bottom end square within ±1°: the {{process.square_gap_in:.3dot}} leaf does not enter under the blade, checked twice at 90° round the tube (feelers)."
 gauge_checks = "other"
 
@@ -157,7 +157,7 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 uses = ["loupe"]
-instruction = "Clamp the tube as in Holding. With the file held at 45° to the axis, take even strokes across the bottom end's outside edge, turning the tube a sixth of a turn in the jaws between rounds, until the chamfer runs evenly all round. Between rounds, look at the end face through the loupe: the band from the O.D. in is the leg. Stop at {{process.reticle_aim_div:d}} divisions (.020)."
+instruction = "Clamp the tube as in Holding. Lay the file across the top of the bottom end's outside edge, its face at 45° to the axis, and take even strokes along the file, turning the tube a sixth of a turn in the jaws between rounds, until the chamfer runs evenly all round. Between rounds, look at the end face through the loupe: the band from the O.D. in is the leg. Stop at {{process.reticle_aim_div:d}} divisions (.020)."
 inspection = "Bottom end: the chamfer even all round, leg {{cad.end_chamfers_leg_min_in:.3dot}}–{{cad.end_chamfers_leg_max_in:.3dot}}: {{process.reticle_accept_min_div:d}}–{{process.reticle_accept_max_div:d}} loupe divisions at four places round the end; the end face flat, no burr at either edge of the chamfer."
 gauge_checks = "other"
 
