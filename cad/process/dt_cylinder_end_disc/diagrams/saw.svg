@@ -5,7 +5,7 @@
   <rect class="fixture-table" x="20" y="45" width="720" height="260"/>
   <rect class="part-kept" x="40" y="115" width="150" height="150"/>
   <path class="part-rest" d="M190 115L730 115L727 122.14L730 129.29L727 136.43L730 143.57L727 150.71L730 157.86L727 165L730 172.14L727 179.29L730 186.43L727 193.57L730 200.71L727 207.86L730 215L727 222.14L730 229.29L727 236.43L730 243.57L727 250.71L730 257.86L730 265L190 265Z"/>
-  <rect class="fixture-support" x="20" y="265" width="720" height="8"/>
+  <rect class="fixture-plate" x="20" y="265" width="720" height="8"/>
   <rect class="clamp" x="280" y="81" width="130" height="34"/>
   <text class="label-on-clamp" x="288" y="103">saw vise</text>
   <text class="label" x="280" y="71">saw vise on the long end (jaws schematic)</text>

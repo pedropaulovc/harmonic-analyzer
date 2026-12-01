@@ -3,7 +3,7 @@
   <rect class="paper" x="0" y="0" width="760" height="380"/>
   <text class="title" x="20" y="22">Setup 1, Op 20: the head at 45°, an edge on the fence: a corner sawn off (to scale, 80 px/in)</text>
   <rect class="fixture-table" x="20" y="40" width="720" height="330"/>
-  <rect class="fixture-support" x="20" y="290" width="720" height="8"/>
+  <rect class="fixture-plate" x="20" y="290" width="720" height="8"/>
   <rect class="clamp" x="180" y="56" width="120" height="34"/>
   <text class="label-on-clamp" x="188" y="78">saw vise</text>
   <path class="part-kept" d="M204 90L276 90L340 154L340 226L276 290L204 290L140 226L140 154Z"/>

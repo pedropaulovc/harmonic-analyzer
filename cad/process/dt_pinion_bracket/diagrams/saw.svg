@@ -12,6 +12,5 @@
   <text class="label" x="411.67" y="68.5">saw vise on the long end (jaws schematic)</text>
   <rect class="cutter" x="316" y="90" width="5.67" height="120"/>
   <text class="label" x="40" y="98">blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in: both straps end to end</text>
-  <text class="label" x="40" y="240">face A down (marked A), as bought; the kerf on the bar's side of the line;</text>
-  <text class="label" x="40" y="256">file the burr off both ends and the four long edges (Op 20)</text>
+  <text class="label" x="40" y="240">the kerf on the bar's side of the line</text>
 </svg>

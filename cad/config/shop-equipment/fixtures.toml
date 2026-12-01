@@ -626,6 +626,16 @@ kind = "fixture"
 status = "to_order"
 note = "Not owned (none on record): to buy. MHA-DT-35 Setup 3: the blank clamped between the two washers on the bolt, the bolt's shank in the 3-jaw."
 
+# --- MHA-DT-26 cylinder end disc: the Setup 2 backing plate (cad/process/dt_cylinder_end_disc/plan.toml)
+[fixtures.dt-end-disc-backing-plate]
+name = "Backing plate for the MHA-DT-26 end disc, 6061, 3 x 3 x 1/2 in"
+kind = "fixture_plate"
+status = "to_make"
+supply = "shop_made"
+purchase = "Saw a 3 in length off the freed 1/2 x 6 in 6061 bar (stock.6061-flat-1-2x6-18in) and saw it in half across the 6 in: a 3 in square (and a spare). File the sawn edges' burrs off; the faces stay as supplied."
+note = "Not made: shop-made from owned stock. Gripped in the 6 in 4-jaw on its edges; the end-disc blank is bonded to its front face with consumables.hold-painters-tape-ca and the V drill ends in it."
+pieces = 1
+
 # --- MHA-PN-03 pen hanger: the slots are tried on a finished pen rod (cad/process/pn_pen_hanger/plan.toml)
 [fixtures.pn-pen-rod-try-rod]
 name = "Pen rod MHA-PN-04, made first by its own traveler"

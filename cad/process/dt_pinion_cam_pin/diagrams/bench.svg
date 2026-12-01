@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 200 px/in: the split bush Ø.500 x .60 (process.bush_dia_in, bush_length_in) between the bench vise's aluminium soft jaws (schematic, their faces .15 short of the bush's face); the pin (Ø.156, about .79 long) in the bush, end A .25 out of its face, end B with its crown inside the bush (dashed). The smooth file (schematic, not on record) lies at 45° on end A's edge, clear of the bush and the jaws; its stroke arrowed. -->
+  <rect class="paper" x="0" y="0" width="760" height="360"/>
+  <text class="title" x="20" y="22">Setup 6, Op 260: end A's edge chamfered with the smooth file, from above (to scale, 200 px/in)</text>
+  <rect class="clamp" x="296" y="110" width="94" height="40"/>
+  <rect class="clamp" x="296" y="250" width="94" height="40"/>
+  <rect class="clamp" x="300" y="150" width="120" height="100"/>
+  <line class="centre-line" x1="260" y1="200" x2="560" y2="200"/>
+  <path class="part-kept" d="M420 184.375L466 184.375L470 188.375L470 211.625L466 215.625L420 215.625Z"/>
+  <line class="hidden" x1="420" y1="184.375" x2="317.5" y2="184.375"/>
+  <line class="hidden" x1="420" y1="215.625" x2="317.5" y2="215.625"/>
+  <path class="hidden" d="M317.5 184.375Q306.5 200 317.5 215.625"/>
+  <path class="cutter" d="M430 148.4L500 218.4L509.9 208.5L439.9 138.5Z"/>
+  <line class="arrow" x1="452" y1="126" x2="500" y2="174"/>
+  <text class="label" x="520" y="120">smooth file at 45° on end A's edge</text>
+  <line class="leader" x1="518" y1="116" x2="474" y2="183"/>
+  <circle class="leader-dot" cx="474" cy="183" r="2"/>
+  <text class="label" x="520" y="250">end A, .25 out of the bush</text>
+  <line class="leader" x1="518" y1="246" x2="470" y2="208"/>
+  <circle class="leader-dot" cx="470" cy="208" r="2"/>
+  <text class="label" x="40" y="80">bench vise, aluminium soft jaws, closed lightly</text>
+  <line class="leader" x1="200" y1="86" x2="330" y2="120"/>
+  <circle class="leader-dot" cx="330" cy="120" r="2"/>
+  <text class="label" x="40" y="320">the split bush; the pin's crown inside it (dashed)</text>
+  <line class="leader" x1="200" y1="308" x2="340" y2="240"/>
+  <circle class="leader-dot" cx="340" cy="240" r="2"/>
+</svg>

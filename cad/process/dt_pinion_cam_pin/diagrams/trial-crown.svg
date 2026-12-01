@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- To scale, 300 px/in, from above (the cross-slide at the bottom): the split bush as in the setup picture, its nick at jaw 1; the trial offcut (process.trial_offcut_in) .40 out of the bush's face (process.end_stickout_in), faced to Z0. The ball turner seen from above: its pivot on the axis one radius (.125, 37.5 px) behind the apex, the bit from the pivot to the crown, drawn at the end of its sweep; the frame and holder are not drawn (schematic, sizes not on record). The jaws and the chuck's body schematic. Hatched: the crown's corners the sweeps take off. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 4, Op 150: the ball turner crowns the offcut's end, swept about its pivot (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Setup 4, Op 140: the ball turner crowns the offcut's end, swept about its pivot (to scale, 300 px/in)</text>
   <rect class="fixture-vise" x="234" y="70" width="56" height="260"/>
   <rect class="clamp" x="290" y="125" width="180" height="150"/>
   <rect class="clamp" x="290" y="91" width="150" height="34"/>

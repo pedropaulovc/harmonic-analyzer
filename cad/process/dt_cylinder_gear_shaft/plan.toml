@@ -6,7 +6,7 @@
 # supplied (the sheet prints the stock, not limits: drawing-guidelines rule
 # 4; the MHA-DT-12 bores are reamed to it, the bar their gauge), and the
 # supply length takes the title block's .X band, so nothing is turned: saw
-# one piece 7-1/2 long, deburr both ends, check the length, oil. No lathe
+# one piece 7-1/2 long, deburr both ends, oil. No lathe
 # and no NC.
 #
 # Stock: the 3/8 in ground round is to order
@@ -34,6 +34,9 @@ quantity = 1
 stock_dia_in = 0.375
 # The drawing's supply length, sawn to a scribed mark (SUPPLY 7-1/2 LONG).
 blank_length_in = 7.5
+# The saw's kerf, about 3/32 in: drawn only, so the picture's blade sits on
+# the waste side of the scribe.
+saw_kerf_in = 0.094
 as_supplied_outer = 1
 
 [[tools]]
@@ -66,12 +69,13 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Scribe {{process.blank_length_in:.2dot}} in (7-1/2) from the bar end with the steel rule and saw on the waste side of the scribe, the bar flat in the saw vise."
+uses = ["rule"]
+instruction = "Scribe {{process.blank_length_in:.2dot}} in from the bar end with the steel rule and saw on the waste side of the scribe, the bar flat in the saw vise."
 feed = "saw arm lowered by hand"
 
 [[setups]]
 machine_kind = "other"
-title = "Bench: deburr, check, oil"
+title = "Bench: deburr, oil"
 machine = "Bench"
 indexing = "none"
 envelope = "other"
@@ -87,11 +91,5 @@ sizing = "other"
 instruction = "Deburr both sawn ends with the file and break their edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the O.D. untouched."
 
 [[setups.operations]]
-speed_kind = "other"
-tool = "rule"
-drilling = "none"
-sizing = "other"
-instruction = "Lay the steel rule along the bar: about 7-1/2 in, the supply length (MHA-DT-00 cuts it to fit, about 6.9 in)."
-
-[[setups.operations]]
+fluid = "steel.rust"
 instruction = "Wipe the bar with {{fluid.steel.rust}} against rust and wrap it for storage. It leaves here uncut: MHA-DT-00 cuts it to fit, domes both ends and drills the set-screw spots."
