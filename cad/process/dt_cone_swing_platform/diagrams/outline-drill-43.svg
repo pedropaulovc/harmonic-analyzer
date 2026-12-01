@@ -10,7 +10,7 @@
   <rect class="holes" x="278.72" y="129.2" width="24.38" height="50.8"/>
   <rect class="holes" x="269.58" y="151.96" width="42.67" height="28.04"/>
   <rect class="holes" x="281.87" y="180" width="18.08" height="91.44"/>
-  <path class="cutter" d="M299.96 52L299.96 266.01L290.91 271.44L281.87 266.01L281.87 52L290.91 49Z"/>
+  <path class="cutter" d="M299.96 52L299.96 266.01L290.91 271.44L281.87 266.01L281.87 52L286.39 49L290.91 52L295.44 49Z"/>
   <line class="arrow" x1="267.87" y1="58" x2="267.87" y2="88"/>
   <text class="datum-label" x="210" y="184" text-anchor="end">Z0 the plate's top</text>
   <text class="label" x="556" y="60">#43 down through the</text>

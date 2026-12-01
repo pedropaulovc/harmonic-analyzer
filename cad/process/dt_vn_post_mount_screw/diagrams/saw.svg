@@ -10,6 +10,6 @@
   <text class="label-on-clamp" x="318" y="98">saw vise</text>
   <text class="label" x="310" y="68">saw vise on the long end (jaws schematic)</text>
   <rect class="cutter" x="106" y="70" width="3" height="140"/>
-  <text class="label" x="40" y="190">{{process.bush_saw_in:.2dot}} in piece (bar end): the split bush</text>
+  <text class="label" x="40" y="244">{{process.bush_saw_in:.2dot}} in piece (bar end): the split bush</text>
   <text class="label" x="40" y="226">blade on the waste side of the scribe; Ø{{process.bush_dia_in:.2dot}} C360 brass bar</text>
 </svg>
