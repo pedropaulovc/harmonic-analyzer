@@ -46,7 +46,7 @@
 title = "Pen Adjust Screw"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C36000 free-machining brass rod, 1/4 in (drawing: brass)"
+material = "C36000 free-machining brass rod, 360-H02 (half hard), 1/4 in (drawing: brass)"
 stock = "Qty {{process.quantity:g}}. Ø{{process.stock_dia_in:.3dot}} C360 rod, the 48 in bar; one blank {{process.blank_length_in:.2dot}} in long."
 shop = "../shop"
 stock_refs = ["c360-round-1-4"]
@@ -90,7 +90,7 @@ shoulder_aim_in = 0.32
 # Setup 6: the die's chamfered face first stops at .60, aimed short because
 # no die record gives the start chamfer (authored): a 1.5-thread chamfer at
 # 80 TPI (.019) leaves about .58 of full thread, a 3-thread one (.0375)
-# about .56, and Op 230 runs the die on a quarter turn at a time into the
+# about .56, and Op 220 runs the die on a quarter turn at a time into the
 # drawing's .57-.59; never within .04 of the shoulder's fillet at .70.
 die_stop_in = 0.6
 die_stop_max_in = 0.66
@@ -424,7 +424,7 @@ speed_kind = "other"
 tool = "die"
 drilling = "none"
 sizing = "other"
-instruction = "Mike the die's thickness T. The #0-80 split die in the die stock, its start (chamfered) side down, its adjusting screw opened so the die cuts its largest; start it square on the spigot's end."
+instruction = "Mike the die's thickness T. The #0-80 split die in the die stock, its start (chamfered) side down, its adjusting (spreading) screw turned in until the die is at its largest; start it square on the spigot's end."
 feed = "by hand, die stock"
 
 [[setups.operations]]
@@ -433,16 +433,13 @@ tool = "die"
 drilling = "none"
 sizing = "other"
 fluid = "thread"
-instruction = "Cut down, half a turn on and a quarter back, until the calipers' depth rod from the spigot's end to the die's top face reads {{process.die_stop_in:.2dot}} − T: the chamfered face is then {{process.die_stop_in:.2dot}} from the end, aimed short of {{cad.thread_length_in:.2dot}} of full thread (the die's chamfered start cuts no full thread; Op 230 runs it on). Never past {{process.die_stop_max_in:.2dot}} (the shoulder is about .70 from the end). Back the die off."
+instruction = "Cut down, half a turn on and a quarter back, until the calipers' depth rod from the spigot's end to the die's top face reads {{process.die_stop_in:.2dot}} − T: the chamfered face is then {{process.die_stop_in:.2dot}} from the end, aimed short of {{cad.thread_length_in:.2dot}} of full thread (the die's chamfered start cuts no full thread; Op 220 runs it on). Never past {{process.die_stop_max_in:.2dot}} (the shoulder is about .70 from the end). Back the die off."
 feed = "by hand, die stock"
-inspection = "Calipers from the thread end to where the full thread stops: {{cad.thread_length_min_in:.2dot}}–{{cad.thread_length_max_in:.2dot}}."
+inspection = "Calipers from the thread end to where the full thread stops: {{cad.thread_length_min_in:.2dot}}–{{cad.thread_length_max_in:.2dot}}. The MHA-PN-VN-53 #0-80 nut (the screw's mate) runs on by hand to the full thread's end, without forcing and without shake."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.thread_length_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Run the MHA-PN-VN-53 #0-80 nut (the screw's mate) on by hand to the full thread's end: it runs on without forcing and without shake."
-
-[[setups.operations]]
-instruction = "Full thread short: run the die on a quarter turn at a time, never past {{process.die_stop_max_in:.2dot}}, and read Op 210's check again. Tight on the nut: close the die's adjusting screw an eighth of a turn, run the die down again to the same stop and try again. Shake, a torn thread or a full thread over {{cad.thread_length_max_in:.2dot}}: scrap the screw and make another from Setup 1."
+instruction = "Full thread short: run the die on a quarter turn at a time, never past {{process.die_stop_max_in:.2dot}}, and read Op 210's check again. Tight on the nut: back the spreading screw out an eighth of a turn so the die closes, run the die down again to the same stop and try again. Shake, a torn thread or a full thread over {{cad.thread_length_max_in:.2dot}}: scrap the screw and make another from Setup 1."
 
 [[setups.operations]]
 speed_kind = "other"
