@@ -197,34 +197,40 @@ def test_the_bore_is_hand_reamed_with_the_owned_adjustable_set() -> None:
     # Coordinator 2026-11-25 (D19 as amended): the bore is made to fit, so no
     # fixed reamer is bought for it. Owner ruling 2026-11-26 gauges it to the
     # printed Ø.3135: the ZZ .3135 plus GO (MHA-PD-10's boss wall) and the
-    # set's .314 minus NO-GO (the walls' WALL .038 MIN at .3140).
+    # set's .314 minus NO-GO (the walls' WALL .060 MIN at .3140), held by the
+    # traveler machinist exception TV-001. Traveler review 2026-12-01: the
+    # bore is its own trial (no brass trial piece, no pins miked), reamed
+    # under the GO and opened in .0001 steps, three under the NO-GO's least.
     text = _process_plans.plan_path(STEM).read_text(encoding="utf-8")
     assert "reamer-3135" not in text
+    assert "trial piece" not in " ".join(
+        op["instruction"] for setup in PLAN["setups"] for op in setup["operations"]
+    )
     reamer = next(t for t in PLAN["tools"] if t["ref"] == "reamers-adjustable-lms-5948")
     assert "status" not in reamer
     ops = PLAN["setups"][1]["operations"]
     reams = [op for op in ops if op.get("tool") == reamer["id"]]
-    assert len(reams) == 2  # the trial piece's, then the hub's
-    for op in reams:
-        assert (op["speed_kind"], op["feed"]) == ("other", "by hand, T-handle tap wrench")
-        assert "settings" not in op
-        assert "the GO passes through, the NO-GO does not enter" in op["inspection"]
-        assert ".313" not in op["inspection"]
-    assert reams[1]["gauge_checks"] == [
+    assert len(reams) == 1
+    ream = reams[0]
+    assert (ream["speed_kind"], ream["feed"]) == ("other", "by hand, T-handle tap wrench")
+    assert "settings" not in ream
+    assert "the set's .314 minus NO-GO does not enter" in ream["inspection"]
+    assert "the bore cannot be accepted" in ream["inspection"]
+    assert ream["gauge_checks"] == [
         {"gauge": "zz-pins-3135-3140", "band_mm": "{{cad.bore_dia_band_mm}}"}
     ]
-    # The first op of the setup holds the bore until both pins are in hand;
-    # the GO pin is to buy, so This job's derived "To buy" row names it
-    # under Setup 2, read before Setup 1.
-    first = ops[0]["instruction"]
-    assert ".3135 plus GO pin" in first and ".314 minus NO-GO" in first
     assert _statuses()["zz-pins-3135-3140"] == "to_order"
-    assert "the bore cannot be accepted" in first
-    # Codjiflo #3592 r2: a NO-GO entering at the first .3135 pass has no
-    # earlier setting to fall back to; the remedy backs off by a stated step.
-    trial_remedy = ops[ops.index(reams[0]) + 1]["instruction"]
-    assert "{{process.ream_back_off_in:.4dot}} under the one that let it in" in trial_remedy
-    assert PLAN["parameters"]["ream_back_off_in"] > PLAN["parameters"]["ream_open_step_in"]
+    params = PLAN["parameters"]
+    go_top, nogo_least = 0.3137, 0.3138
+    assert params["ream_second_set_in"] < 0.3135
+    assert params["ream_open_step_in"] <= (nogo_least - go_top) + 1e-9
+    remedy = ops[ops.index(ream) + 1]["instruction"]
+    assert remedy.startswith("If the GO is refused in Op 150")
+    assert "{{process.ream_open_step_in:.4dot}}" in remedy
+    exceptions = (_process_plans.plan_path(STEM).parent / "machinist_exceptions.yaml").read_text(
+        encoding="utf-8"
+    )
+    assert "ZZ .3135 plus pin as GO (already on the buy list)" in exceptions
 
 
 def test_the_flange_face_is_set_from_the_miked_length_not_the_spigot_nominal() -> None:

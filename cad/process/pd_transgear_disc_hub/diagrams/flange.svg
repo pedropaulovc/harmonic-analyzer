@@ -1,15 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 450" font-family="sans-serif" font-size="13">
   <!-- Setup 3, section across the jaws through the axis, seen along +X, 150 px to the inch: the vise seat at y 420, the jaw tops at y 154.6 (44.945 mm), a 1 in parallel against each jaw (tops at y 270), the flange mandrel (Ø.50 body .800 long, Ø.3125 pilot .300 long) standing on them, its seat at y 150, 0.77 mm above the jaw tops; the hub on it, its bore on the pilot, its front face on the seat, the step to y 127.5, the flange's front face there, Z0 the flange's rear face at y 118.5, the spigot's end at y 96.9; a brass washer (drawn .040 thick) and the #8-32 socket head cap screw (head Ø.270 x .164, 5/8 long) down into the pilot's tap. The 120° and 240° holes project at x 334.5 and 425.4 (the 0° hole lies on +X, behind the pilot), each over a jaw top. Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="450"/>
-  <text class="title" x="20" y="22">Setup 3: the hub on the flange mandrel; pd-transgear-disc-hub-01-flange-holes drills the #51 holes</text>
+  <text class="title" x="20" y="22">Setup 3, Op 210: the hub on the flange mandrel; the #2 centre drill spots the three holes</text>
   <rect class="clamp" x="261.25" y="154.6" width="81.25" height="265.4"/>
   <rect class="clamp" x="417.5" y="154.6" width="81.25" height="265.4"/>
   <rect class="fixture-support" x="342.5" y="270" width="18.75" height="150"/>
   <rect class="fixture-support" x="398.75" y="270" width="18.75" height="150"/>
   <polygon class="part-kept" points="339.5,150 339.5,127.5 317,127.5 317,118.5 344.2,118.5 344.2,96.9 415.8,96.9 415.8,118.5 443,118.5 443,127.5 420.5,127.5 420.5,150"/>
   <rect class="holes" x="356.5" y="96.9" width="47" height="53.1"/>
-  <rect class="holes" x="329.45" y="118.5" width="10.05" height="9"/>
-  <rect class="holes" x="420.4" y="118.5" width="10.05" height="9"/>
   <polygon class="fixture-plate" points="342.5,270 342.5,150 356.56,150 356.56,105 403.44,105 403.44,150 417.5,150 417.5,270"/>
   <line class="hidden" x1="369.8" y1="184.65" x2="369.8" y2="225"/>
   <line class="hidden" x1="390.2" y1="184.65" x2="390.2" y2="225"/>
@@ -19,10 +17,11 @@
   <rect class="clamp" x="359.75" y="66.3" width="40.5" height="24.6"/>
   <line class="centre-line" x1="380" y1="40" x2="380" y2="435"/>
   <line class="datum" x1="280" y1="118.5" x2="540" y2="118.5"/>
-  <!-- The #51 drill (Ø.067 = 10.05 px) to scale, 118 deg point, in the 240° hole at the end of its feed: its full diameter flange_drill_past_mm 0.4 past the flange's front face, its point at Z flange_drill_tip_mm -2.435, 3.67 mm over the jaw top. Drawn short to a break line (its chuck is not drawn). The centre drill's spot before it is not drawn. -->
-  <path class="cutter" d="M430.45 30L430.45 129.86L425.43 132.89L420.4 129.86L420.4 30L422.92 27L425.43 30L427.94 27Z"/>
-  <line class="leader" x1="430.45" y1="44" x2="552" y2="40"/>
-  <text class="label" x="556" y="44">#51 thru, 3X on Ø{{cad.flange_hole_1_bolt_circle_dia_in:.2dot}}</text>
+  <!-- The #2 centre drill (jig-spot) in the 240° hole's station at the end of its feed: its pilot's point in to Ø.050 (process.flange_spot_dia_mm), about .015 below Z0; its pilot (5/64) and body (3/16) are schematic sizes (not on record), drawn short to a break line (its chuck is not drawn). -->
+  <path class="cutter" d="M439.48 30.00L439.48 88.99L431.28 103.19L431.28 117.23L425.43 120.75L419.58 117.23L419.58 103.19L411.38 88.99L411.38 30.00L418.41 27.00L425.43 30.00L432.45 27.00Z"/>
+  <line class="leader" x1="439.48" y1="44" x2="552" y2="40"/>
+  <text class="label" x="556" y="44">#2 centre drill: spot Ø{{process.flange_spot_dia_mm:in.3dot}},</text>
+  <text class="label" x="556" y="60">3X on Ø{{cad.flange_hole_1_bolt_circle_dia_in:.2dot}}</text>
   <line class="leader" x1="443" y1="118.5" x2="552" y2="108"/>
   <text class="datum-label" x="556" y="112">Z0: the flange's rear face</text>
   <line class="leader" x1="420.5" y1="148" x2="552" y2="142"/>

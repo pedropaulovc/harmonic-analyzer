@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
+  <!-- Setup 1, Op 50, section through the axis, 200 px to the inch: the bar in the 3-jaw (jaw fronts at x 150), Z0 the hub front face at x 310; the step Ø.54 (108 px) back to the flange's front face at x 280, the flange Ø.84 (168 px) turned back to x 178.0 (process.flange_run_in), the bar beyond it. The P1 blade to scale across (cutoff-blade-p1, 1/16 = 12.5 px): its tailstock-side face at Z-.374 (process.part_off_in, x 235.2), its chuck-side face at x 222.7; hatched, the slot it cuts; its length runs on past the break line. The 3-jaw is schematic. Styles: prechips.palette. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 1, Op 50: the P1 blade parts the hub off {{process.regrip_allowance_in:.2dot}} long (to scale, 200 px/in)</text>
+  <rect class="fixture-vise" x="30" y="60" width="80" height="280"/>
+  <rect class="clamp" x="110" y="57" width="40" height="30"/>
+  <rect class="clamp" x="110" y="313" width="40" height="30"/>
+  <path class="part-rest" d="M20 87.5L178.0 87.5L178.0 116L222.7 116L222.7 284L178.0 284L178.0 312.5L20 312.5L17 296L20 280L17 264L20 248L17 232L20 216L17 200L20 184L17 168L20 152L17 136L20 120L17 104Z"/>
+  <rect class="part-removed" x="222.7" y="116" width="12.5" height="168"/>
+  <polygon class="part-kept" points="235.2,116 280,116 280,146 310,146 310,254 280,254 280,284 235.2,284"/>
+  <line class="centre-line" x1="20" y1="200" x2="560" y2="200"/>
+  <path class="cutter" d="M222.7 390L222.7 236L235.2 236L235.2 390L228.9 386Z"/>
+  <line class="arrow" x1="252" y1="380" x2="252" y2="330"/>
+  <line class="leader" x1="310" y1="190" x2="420" y2="186"/>
+  <text class="datum-label" x="424" y="190">Z0: the hub front face</text>
+  <line class="leader" x1="235.2" y1="300" x2="300" y2="346"/>
+  <text class="label" x="304" y="350">P1 blade, its tailstock-side face at Z-{{process.part_off_in:.3dot}}</text>
+  <text class="label" x="34" y="356">3-jaw</text>
+</svg>
