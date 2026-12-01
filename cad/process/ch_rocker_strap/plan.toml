@@ -715,10 +715,11 @@ steps = [
   { kind = "stop", text = "Burr: stone it off flat again and check again. An edge rounded over: the blank is scrap, before it is taped." },
 ]
 
-# The hub hole proven .3998-.4008 with the class ZZ minus pins (-.0002):
-# the .400 enters, the .401 does not (owner ruling Pedro 2026-11-30, Q2
-# option 3, relayed by TravelerReviewCampaign; the hub's side,
-# ch_rocker_hub_fit, turns to that band).
+# The hub hole proven .3998-.4010 with the class ZZ minus pins (+0/-.0002):
+# the .400 enters (the hole at least .3998), the .401 does not (at most
+# .4010) (owner ruling Pedro 2026-11-30, Q2 option 3, relayed by
+# TravelerReviewCampaign). The hub's lot aim, ch_rocker_hub_land
+# (STRAP_HOLE_PROVEN), is turned against that band (#3967).
 [[setups.operations]]
 steps = [
   { kind = "action", text = "Per blank, the hub hole wiped clean: try the .400 minus pin, then the .401 minus pin, by hand, no force." },
