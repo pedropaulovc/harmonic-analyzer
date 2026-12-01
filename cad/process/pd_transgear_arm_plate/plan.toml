@@ -697,14 +697,14 @@ drilling = "none"
 sizing = "other"
 instruction = "Chamfer K's face-A mouth by hand: the plate face A up on two 1 in parallels on the bench, K over the gap between them, the RD16.5 RotoDrive countersink (deburring set) square in K, a few light turns clockwise with even pressure; blow out, stand the .450 pin in K and check. Repeat in light turns until in band."
 diagram = { file = "diagrams/chamfer-k.svg", alt = "A section through K, the plate face A up on two 1 in parallels on the bench, K over the gap: the RD16.5 RotoDrive 90° countersink square in K's face-A mouth, turned clockwise by hand, its point below the plate." }
-instruction_detailed = "Turn the RD16.5 RotoDrive 90° countersink in K's face-A mouth, aiming at .015 x 45°. Then the .450 pin standing in K, its end on the chamfer: the calipers' depth rod from face A beside it to the pin's top, less the pin's miked length, is where its end sits."
+instruction_detailed = "The plate face A up on two 1 in parallels on the bench, K over the gap between them, held flat by the other hand. Turn the RD16.5 RotoDrive 90° countersink in K's face-A mouth, aiming at .015 x 45°. Then the .450 pin standing in K, its end on the chamfer: the calipers' depth rod from face A beside it to the pin's top, less the pin's miked length, is where its end sits."
 inspection = "The pin's end {{process.chamfer_pin_depth_min_mm:in.4dot}}–{{process.chamfer_pin_depth_max_mm:in.4dot}} below face A (chamfer {{cad.press_hole_chamfer_leg_min_in:.3dot}}–{{cad.press_hole_chamfer_leg_max_in:.3dot}} x 45°). Higher: more light turns, then the pin check again. Lower: the chamfer is oversize; scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.chamfer_pin_depth_min_mm}}", "{{process.chamfer_pin_depth_max_mm}}"] }]
 
 [[setups]]
 machine_kind = "other"
 title = "Inspect, deburr, oil"
-uses = ["feeler-gauges", "deburr", "air-chamfer-steel", "pin-gauges", "sanding-roll"]
+uses = ["feeler-gauges", "deburr", "air-chamfer-steel", "hand-countersink", "pin-gauges", "sanding-roll"]
 machine = "Bench, surface plate"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished plate face A up: K with its chamfer, the two screw holes (countersunk on the far face), the end round, the tapers, the top edge; the side-edge and round distances from the .438 pin in K; the screw holes' distances from K." }
@@ -744,6 +744,15 @@ tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
 instruction = "Break every outside edge of the outline on both faces to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first; the smooth file where it does not reach); scrape flush any burr the edge break raises at a hole mouth (not K's chamfer, not the countersinks). Wash off the chips."
+inspection = "No sharp edge or burr on the outline."
+gauge_checks = "other"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "hand-countersink"
+drilling = "none"
+sizing = "other"
+instruction = "Break the two screw holes' face-A mouths and K's rear-face mouth, {{cad.chamfer_max_in:.3dot}} max, with one light turn of the RD16.5 countersink by hand each. Not K's face-A chamfer, not the countersinks."
 inspection = "No sharp edge or burr anywhere."
 gauge_checks = "other"
 
