@@ -283,6 +283,19 @@ sfm = 160
 feed = "tailstock quill by hand, steady; ease off as the point breaks through"
 fluid = "drill"
 
+# The #30 from the tailstock in 1018: MHA-PD-30's DRILL THRU (.135 deep,
+# one steady feed, no peck) and MHA-DT-31's Setup 2 pilot (pecked in the
+# plan). LittleMachineShop "Cutting Speeds" (read live 2026-11-22, this
+# file's header), Drilling & Reaming, Low Carbon Steel (1018), 60 ft/min as
+# the 1018 drill rows here: about 1,780 rpm at .1285. The drill is
+# common.toml tools.riser-drill-30.
+[settings.lathe-drill-30-1018]
+tool = "riser-drill-30"
+material = "lathe-1018-cold-finished"
+sfm = 60
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
+
 # MHA-SM-05 end plug: #10-24 tap drill in 1018.
 [settings.lathe-drill-25-1018]
 tool = "drill-25"

@@ -155,19 +155,6 @@ sfm = 160
 feed = "tailstock quill by hand, slow and light; withdraw with the spindle running"
 fluid = "ream"
 
-# --- MHA-PD-30 transgear thrust washer (cad/process/pd_transgear_thrust_washer)
-# The #30 DRILL THRU from the tailstock in 1018: LittleMachineShop "Cutting
-# Speeds" (read live 2026-11-22, lathe.toml header), Drilling & Reaming, Low
-# Carbon Steel (1018), 60 ft/min as shop/lathe.toml's 1018 drill rows: about
-# 1,780 rpm at .1285. The hole is .135 deep, about one diameter: one steady
-# feed, no peck. The drill is common.toml tools.riser-drill-30.
-[settings.lathe-drill-30-1018]
-tool = "riser-drill-30"
-material = "lathe-1018-cold-finished"
-sfm = 60
-feed = "tailstock quill by hand, steady"
-fluid = "drill"
-
 # --- MHA-PD-29 transgear front nut (cad/process/pd_transgear_front_nut) -----
 # The #43 (.089 in, tools.jig-drill-43), the #4-40 tap drill, from the
 # tailstock in C36000: LittleMachineShop "Cutting Speeds" (read live

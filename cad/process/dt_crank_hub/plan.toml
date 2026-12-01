@@ -377,7 +377,7 @@ cut_diameter_mm = 5.08
 # length (d − d_pilot)/d (an engineering estimate: lip thrust in proportion
 # to the lip length cutting, as for a core drill opening a cored hole). At
 # .002 in/rev: #30 129 lbf, L from #30 121, 5/16 from L 17, 3/8 from 5/16 45
-# (a solid L would be 296, a 3/8 opening the L 84). Grip: a 160 mm 3-jaw
+# (a solid L would be 296, a 3/8 opening the L 61). Grip: a 160 mm 3-jaw
 # scroll chuck is rated 11.2 kN a jaw at 75 N·m key torque (Pratt Burnerd
 # International, 3-jaw standard accuracy scroll chucks, read 2026-12-01);
 # a firm hand pull of about 30 N·m gives about 3,000 lbf in all, and at
@@ -399,7 +399,7 @@ feed = "tailstock quill by hand, light pecks"
 cut_diameter_mm = 3.2639
 hole_depth_mm = 32.004
 peck = { step_mm = 3.2639, retract = "full" }
-inspection = "The marker line still meets the jaws' fronts all round. Moved: the hub slid back; another full firm pull on the key, a new line, then on with lighter pecks."
+inspection = "The marker line still meets the jaws' fronts all round. Moved: the hub slid back by the gap; another full firm pull on the key, a new line, and this drill on to 1.26 plus the gap, so it is through; then on with lighter pecks."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -408,8 +408,8 @@ speed_kind = "spindle"
 tool = "drill-l"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Open it with the L drill: lips on the #30 hole's edge, zero the quill scale, drill through until it reads 1.26 in light pecks, backing fully out every .29; ease off as it breaks out of the rear face inside the jaws."
-diagram = { file = "diagrams/regrip-drill-l.svg", alt = "Op 140, to scale: the seat turned; the L drill from the tailstock, run 1.26 on the quill from the #30 hole's edge: its point breaks out of the rear face inside the jaws." }
+instruction = "Open it with the L drill: lips on the spot's rim, zero the quill scale, drill through until it reads 1.26 in light pecks, backing fully out every .29; ease off as it breaks out of the rear face inside the jaws."
+diagram = { file = "diagrams/regrip-drill-l.svg", alt = "Op 140, to scale: the seat turned; the L drill from the tailstock, run 1.26 on the quill from the spot's rim: its point breaks out of the rear face inside the jaws." }
 settings = "lathe-drill-l-1018"
 feed = "tailstock quill by hand, light pecks"
 cut_diameter_mm = 7.366
@@ -447,7 +447,7 @@ feed = "tailstock quill by hand, light pecks"
 cut_diameter_mm = 9.525
 hole_depth_mm = 32.004
 peck = { step_mm = 9.525, retract = "full" }
-inspection = "The marker line still at the jaws' fronts; moved: as Op 130. Then wipe it off."
+inspection = "The marker line still at the jaws' fronts; moved: a full firm pull on the key and the 3/8 on to 1.26 plus the gap, so the bore is through full size. Then wipe the line off."
 gauge_checks = "other"
 
 [[setups]]
