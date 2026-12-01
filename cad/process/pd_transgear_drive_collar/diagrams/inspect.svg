@@ -13,8 +13,8 @@
   <text class="label" x="424" y="64">2X dowel holes .0930 reamed through,</text>
   <text class="label" x="424" y="80">no dowel enters by hand; centres by wheel trial</text>
   <line class="leader" x1="330" y1="175" x2="420" y2="130"/>
-  <text class="label" x="424" y="134">bore .2510 reamed through: the .249 pin</text>
-  <text class="label" x="424" y="150">passes, the .252 does not; its size written down</text>
+  <text class="label" x="424" y="134">bore .2510 reamed through: the largest pin</text>
+  <text class="label" x="424" y="150">of the set that passes it, written on the tag</text>
   <line class="leader" x1="312" y1="255.6" x2="420" y2="214"/>
   <text class="label" x="424" y="218">undercut Ø.378 at the seat face</text>
   <line class="leader" x1="356" y1="250" x2="420" y2="280"/>

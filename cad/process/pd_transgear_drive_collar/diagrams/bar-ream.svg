@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- To scale, 200 px/in along and across the axis, from above, cut through the axis (the cross-slide at the bottom): the Ø.875 bar (bar_dia_in) faced to Z0, the jaw fronts 1.13 behind it, the collar's part-off at Z-.325 (part_off_in) dashed; the B drill's hole (.238) to Z-.45 with its point. The .2510 reamer (tools.reamer-2510, 50.2 px) from the tailstock on the axis, its end at Z-.42 (bore_ream_run_in), inside the drill's full diameter; its lead chamfer drawn schematic; its shank and the tailstock chuck run on past the break line (not on record). The 3-jaw's body and jaws are schematic (their sizes are not on record). -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 1, Op 40: the .2510 reamer from the tailstock, through the collar (to scale, 200 px/in)</text>
+  <rect class="fixture-vise" x="198" y="58.62" width="56" height="302.75"/>
+  <path class="part-rest" d="M30 122.5L330 122.5L330 297.5L30 297.5L27 291.85L30 286.21L27 280.56L30 274.92L27 269.27L30 263.63L27 257.98L30 252.34L27 246.69L30 241.05L27 235.4L30 229.76L27 224.11L30 218.47L27 212.82L30 207.18L27 201.53L30 195.89L27 190.24L30 184.6L27 178.95L30 173.31L27 167.66L30 162.02L27 156.37L30 150.73L27 145.08L30 139.44L27 133.79L30 128.15Z"/>
+  <rect class="part-kept" x="330" y="122.5" width="190" height="175"/>
+  <rect class="clamp" x="254" y="92.5" width="40" height="30"/>
+  <rect class="clamp" x="254" y="297.5" width="40" height="30"/>
+  <line class="centre-line" x1="20" y1="210" x2="740" y2="210"/>
+  <line class="hidden" x1="455" y1="122.5" x2="455" y2="297.5"/>
+  <line class="datum" x1="520" y1="40" x2="520" y2="76"/>
+  <text class="datum-label" x="526" y="50">Z0 the pilot's front face</text>
+  <text class="label" x="20" y="390">3-jaw on the Ø{{process.bar_dia_in:.3dot}} bar, {{process.stickout_mm:in.2dot}} out (before facing)</text>
+  <line class="leader" x1="120" y1="378" x2="274" y2="319.5"/>
+  <circle class="leader-dot" cx="274" cy="319.5" r="2"/>
+  <text class="label" x="200" y="74">dashed: the collar's own part-off, Setup 3</text>
+  <line class="leader" x1="420" y1="78" x2="455" y2="126.5"/>
+  <circle class="leader-dot" cx="455" cy="126.5" r="2"/>
+  <path class="holes" d="M520 186.2L430 186.2L415.7 210L430 233.8L520 233.8Z"/>
+  <path class="cutter" d="M740 184.9L438 184.9L436 186.9L436 233.1L438 235.1L740 235.1L737 210Z"/>
+  <line class="arrow" x1="640" y1="170" x2="590" y2="170"/>
+  <text class="label" x="515" y="300">.2510 reamer from the tailstock, spindle</text>
+  <text class="label" x="515" y="316">running, its end at Z-{{process.bore_ream_run_in:.2dot}} by the quill</text>
+  <text class="label" x="515" y="332">scale, inside the drill's full diameter</text>
+  <line class="leader" x1="600" y1="288" x2="600" y2="235.1"/>
+  <circle class="leader-dot" cx="600" cy="235.1" r="2"/>
+</svg>

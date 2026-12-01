@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- A detail to scale, 800 px/in along and across the axis, from above (the cross-slide at the bottom), the front half only: the axis at y 30 (top edge), the seat face (S) at x 300, the pilot Ø.398 (cad.pilot, r 159.2) to its front face Z0 at x 412, the outside Ø.689 (cad.outer) behind the seat face, broken off at left. The sharp-nose tool (lathe-tool-sharp-nose: tip under .016 wide, 12.8 px; its body schematic, not on record) at the plunge: its chuck-side flank at S+.045 (undercut_plunge_in, x 336), fed in to the Ø.378 floor (cad.pilot_undercut, r 151.2); hatched, the undercut it then cuts traversing toward the chuck to S: .045 plus the tip's width, .05-.07. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 1, Op 80: the sharp-nose tool cuts the pilot's root undercut (detail, to scale, 800 px/in)</text>
+  <path class="part-kept" d="M40 30L412.0 30L412.0 189.2L300 189.2L300 305.6L40 305.6L37 213.7L40 121.9Z"/>
+  <rect class="part-removed" x="300" y="181.2" width="48.8" height="8.0"/>
+  <line class="centre-line" x1="20" y1="30" x2="740" y2="30"/>
+  <path class="cutter" d="M336.0 181.2L348.8 181.2L400.0 395L346.0 395Z"/>
+  <line class="arrow" x1="416.0" y1="330" x2="416.0" y2="270"/>
+  <line class="arrow" x1="334.0" y1="250" x2="303.0" y2="250"/>
+  <line class="datum" x1="300" y1="315.6" x2="300" y2="350.6"/>
+  <text class="datum-label" x="294" y="345.6" text-anchor="end">S, the seat face</text>
+  <text class="label" x="470" y="140">undercut: floor Ø.378, .045 plus the</text>
+  <text class="label" x="470" y="156">tip's width (.05–.07) from S</text>
+  <line class="leader" x1="468" y1="152" x2="320.0" y2="185.2"/>
+  <circle class="leader-dot" cx="320.0" cy="185.2" r="2"/>
+  <text class="label" x="470" y="300">sharp-nose tool: plunge at S+.045,</text>
+  <text class="label" x="470" y="316">then traverse toward the chuck to S</text>
+  <line class="leader" x1="468" y1="304" x2="366.0" y2="300"/>
+  <circle class="leader-dot" cx="366.0" cy="300" r="2"/>
+  <text class="label" x="316" y="110">pilot Ø.398</text>
+</svg>

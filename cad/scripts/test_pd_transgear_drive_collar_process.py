@@ -300,13 +300,15 @@ def test_the_dowel_reamer_stays_above_the_drills_cone_in_the_stub() -> None:
         _context(plan)
 
 
-def test_the_bench_reads_the_bore_between_the_stud_and_the_wall_floor() -> None:
-    # The .249 pin passing proves the largest 1/4-20 stud passes; the .252
-    # refused keeps the undercut's wall over the bore at its printed floor.
+def test_the_bench_reads_the_bore_and_holds_note_4s_walls() -> None:
+    # The bore prints no band: the bench writes the largest pin passing for
+    # MHA-PD-08's knurl. A bore the .252 pin does not pass keeps the walls
+    # over it at note 4's floors on the least undercut floor and pilot; a
+    # larger one is judged on that collar's own walls.
     text = _process_plans.plan_path(STEM).read_text(encoding="utf-8")
-    assert "The set's .249 pin passes the full length of the bore; the .252 pin enters from neither end." in text
-    passes, refused = 0.249 * 25.4, 0.252 * 25.4
-    assert max(SPEC.THREAD_BLANK_LIMITS) < passes
+    assert "b .251 or under (the .252 pin does not pass)" in text
+    assert ".249 pin" not in text
+    refused = 0.252 * 25.4
     assert (min(SPEC.UNDERCUT_R_LIMITS) - refused / 2) / 25.4 >= SPEC.UNDERCUT_WALL_PRINTED / 25.4 - 1e-9
     assert SPEC.BORE_DIA + max(SPEC.BORE_DIA_BAND) < refused
 
