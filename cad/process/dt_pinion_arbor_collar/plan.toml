@@ -206,6 +206,11 @@ name = "Pin gauge set, minus, .061–.250 in .001 steps"
 ref = "pin-gauges-minus"
 
 [[tools]]
+id = "reamer-adj"
+name = "Adjustable reamer"
+ref = "reamers-adjustable-lms-5948"
+
+[[tools]]
 id = "probe"
 name = "3D touch probe"
 ref = "touch-probe-3d"
@@ -424,3 +429,12 @@ instruction = "If over-long in Op 170: face the parted end on the lathe (3-jaw o
 
 [[setups.operations]]
 instruction = "Wipe on {{fluid.finish}}, into the bore and the pin hole (FINISH: {{cad.finish}}). Bag the collar with its number."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "reamer-adj"
+drilling = "none"
+sizing = "other"
+instruction = "If the MHA-DT-22 arbor's traveler (Setup 7) asks for a larger bore: the collar in the soft jaws, turn the adjustable reamer, set to the size it writes (micrometer over its blades, never past .3165), right through the bore and out; read the bore at both ends with the telescoping gauge; wipe on {{fluid.finish}} again."
+fluid = "ream"
+feed = "by hand, T-handle tap wrench"

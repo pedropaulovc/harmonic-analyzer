@@ -145,7 +145,10 @@ def test_the_drum_slides_over_both_journals_or_its_front_end_is_opened():
     # An O drill (.316, cutting to .320) would overrun LOCTITE 638's gap.
     assert (0.316 + 0.004) * IN - land_min > geometry.RETAINING_COMPOUND_MAX_GAP_MM
     plan_text = _process_plans.plan_path(STEM).read_text(encoding="utf-8")
-    assert plan_text.count("open the drum's front end") >= 3
+    # Owner ruling 2026-11-30 (traveler review Q5 = A): the arbor's traveler
+    # only measures its mates; the drum's own traveler opens it.
+    assert "MHA-DT-01's traveler opens the drum's front end" in plan_text
+    assert "the drum's front end is opened on its own traveler (MHA-DT-01)" in plan_text
 
 
 def test_a_mate_opened_to_a_strap_stays_inside_its_own_drilled_band():

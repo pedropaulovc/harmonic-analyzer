@@ -796,31 +796,21 @@ gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.937
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Only for a strap over {{process.strap_bore_max_fit_in:.4dot}} (otherwise skip): measure the MHA-DT-33 collar's bore the same way at each end and write C, the smaller."
-inspection = "C at least that strap's reading − {{process.mate_ream_under_strap_in:.4dot}}: that journal's cap is C − {{process.journal_drum_clearance_in:.4dot}} in place of {{process.journal_aim_in:.4dot}} (the collar still slides over it). Under: open the collar right through to it (at most {{process.drilled_bore_max_in:.4dot}}) with the adjustable reamer, by hand in the soft jaws as the drum's front below; measure C again."
+inspection = "C at least that strap's reading − {{process.mate_ream_under_strap_in:.4dot}}: that journal's cap is C − {{process.journal_drum_clearance_in:.4dot}} in place of {{process.journal_aim_in:.4dot}} (the collar still slides over it). Under: stop; the collar is opened to that reading − {{process.mate_ream_under_strap_in:.4dot}} on its own traveler (MHA-DT-33, its last op); measure C again."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.9375, 8.0391] }]
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Measure the MHA-DT-01 drum's bore the same way at each end (the journals pass into it, the bond lands bond in it): the end with the larger reading goes on first, toward the head; mark it with the felt pen and write its reading DF, and D, the smaller of the two ends."
-inspection = "D at least {{process.drum_bore_min_fit_in:.4dot}}: under it, measure again; still under, the drum's bore is tight (under its drawing's .3125): open it to {{process.drum_tight_ream_in:.4dot}} (next op) and measure DF and D again."
+inspection = "D at least {{process.drum_bore_min_fit_in:.4dot}}: under it, the drum's bore is tight (under its drawing's .3125): stop; it is opened to {{process.drum_tight_ream_in:.4dot}} on the drum's own traveler (MHA-DT-01, dt-alignment-pinion); measure DF and D again."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.9375, 8.0391] }]
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "other"
-tool = "reamer-adj"
-drilling = "none"
-sizing = "other"
-instruction = "Only for a tight drum, or a back strap too large for it (the aims below): rule the adjustable reamer's reach past its blades: at least {{process.drum_ream_reach_in:.2dot}} (half the drum). Set it to the size the step names (micrometer over its blades); the drum in the bench vise's soft jaws, turn it in by hand in the tap wrench to the middle from each end, and out. Short of that reach: make the drum again and measure it here."
-fluid = "copper_alloys.ream"
-feed = "by hand, T-handle tap wrench"
 
 # The drum slides over both journals (owner ruling 2026-11-25): each journal's
 # aim stays under the drum bore it enters as well as under its strap.
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Write the aims. The cap K: {{process.journal_aim_in:.4dot}}, or C − {{process.journal_drum_clearance_in:.4dot}} for a journal the collar caps. Front journal AF: the smallest of SF − {{process.journal_clearance_aim_in:.3dot}}, DF − {{process.journal_drum_clearance_in:.4dot}} and K. Back journal AB: the smallest of SB − {{process.journal_clearance_aim_in:.3dot}}, D − {{process.journal_drum_clearance_in:.4dot}} and K (the drum's whole bore passes over it). A: the larger of the two; the whole shaft is finished to A."
-inspection = "Each aim at least its strap's reading less .0026, so the journal (the aim to .0004 under it) runs .001–.003 in its strap. AB under that (SB more than {{process.strap_over_drum_max_in:.4dot}} over D): open the drum's whole bore (op above) to SB − {{process.mate_ream_under_strap_in:.4dot}} and write the aims again. AF under that (SF more than {{process.strap_over_drum_max_in:.4dot}} over DF): write AF again as the smaller of SF − {{process.journal_clearance_aim_in:.3dot}} and K; open the drum's front end at the end of this setup."
+inspection = "Each aim at least its strap's reading less .0026 (the journal then runs .001–.003). AB under that (SB over D by more than {{process.strap_over_drum_max_in:.4dot}}): stop; MHA-DT-01's traveler opens the drum to SB − {{process.mate_ream_under_strap_in:.4dot}}; write the aims again. AF under that: AF = the smaller of SF − {{process.journal_clearance_aim_in:.3dot}} and K; MHA-DT-01's traveler opens the drum's front end to AF + {{process.drum_front_ream_over_in:.3dot}} before Setup 8."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -911,7 +901,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "After Op 570: skim that stretch only to its aim, the cross slide in by half the miked excess per side: the front journal Z+{{cad.front_journal_station_in:.2dot}} to Z+{{cad.front_journal_end_station_in:.2dot}} to AF or the back Z+{{cad.back_journal_station_in:.2dot}} to Z+{{cad.back_journal_end_station_in:.2dot}} to AB; a span or land, to A ({{process.journal_aim_in:.4dot}} where A is over it), from the journal's end to the next journal, shoulder or back end; then Op 560 again."
+instruction = "After Op 560: skim that stretch only to its aim, the cross slide in by half the miked excess per side: the front journal Z+{{cad.front_journal_station_in:.2dot}} to Z+{{cad.front_journal_end_station_in:.2dot}} to AF or the back Z+{{cad.back_journal_station_in:.2dot}} to Z+{{cad.back_journal_end_station_in:.2dot}} to AB; a span or land, to A ({{process.journal_aim_in:.4dot}} where A is over it), from the journal's end to the next journal, shoulder or back end; then Op 550 again."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.shaft_dia_mm}}"
@@ -932,27 +922,6 @@ gauge_checks = [{ gauge = "micrometers", band_mm = [7.8359, 7.9273] }]
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.shaft_dia_mm}}"
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Only if AF was written again from SF alone (no journal size fits both bores): open the drum's front end to the front journal + {{process.drum_front_ream_over_in:.3dot}}. Mike the front journal at Z+2.2. Set the piece of the adjustable reamer set that spans that reading + {{process.drum_front_ream_over_in:.3dot}}, read with the micrometer over its blades."
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "other"
-tool = "reamer-adj"
-drilling = "none"
-sizing = "other"
-instruction = "Only if the reamer was set in the op before: the drum in the bench vise's aluminium soft jaws, its marked front end up; turn the reamer in by hand in the tap wrench until its blades' full diameter stands {{process.drum_front_ream_depth_in:.2dot}} deep (past the .23 the drum's front end reaches onto the journal); turn it out the same way."
-fluid = "copper_alloys.ream"
-diagram = { file = "diagrams/drum-ream.svg", alt = "Schematic: the MHA-DT-01 drum in the bench vise's soft jaws, front end up; the adjustable reamer in a tap wrench, turned in by hand to about {{process.drum_front_ream_depth_in:.1f}} deep." }
-feed = "by hand, T-handle tap wrench"
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Only after that ream: measure the drum's front end with the telescoping gauge: that is DF now."
-inspection = "DF from the front journal + {{process.drum_front_ream_over_in:.3dot}} to {{process.drilled_bore_max_in:.4dot}} (the drilled top); reamed {{process.drum_front_ream_depth_in:.2dot}} deep or more. Under or short: set the reamer a little larger; ream again. Over {{process.drilled_bore_max_in:.4dot}}: the drum is scrap; make another and fit it from this setup's drum op: its whole bore at least AB + .0004 (else opened as a tight drum), its front end reamed to this journal + .001."
-gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.9375, 8.0391] }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1105,7 +1074,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Drum: slide the MHA-DT-01 drum on from the back crown by hand, its marked front end leading, over the back journal and on until its front end stands 2.40 or less from the head's rear face (the calipers' depth rod from the head's rear face to the drum's front end); slide it off again."
-inspection = "MHA-DT-01 slides on by hand over both journals (note 1). Stops on a bond land: chuck as Setup 7; skim that land to D − {{process.land_clearance_aim_in:.3dot}}. On the front journal: open the drum's front end as Setup 7. On the back journal: mike it; over AB, chuck as Setup 7, skim it to AB; within AB, open the drum's whole bore as Setup 7 to D (at least AB + {{process.journal_drum_clearance_in:.4dot}}, never past {{process.drilled_bore_max_in:.4dot}}) and try again."
+inspection = "MHA-DT-01 slides on by hand over both journals (note 1). Stops on a bond land: chuck as Setup 7; skim that land to D − {{process.land_clearance_aim_in:.3dot}}. On the front journal: stop; the drum's front end is opened on its own traveler (MHA-DT-01). On the back journal: mike it; over AB, chuck as Setup 7, skim it to AB; within AB, stop; the drum's whole bore is opened on its own traveler to at least AB + {{process.journal_drum_clearance_in:.4dot}}, never past {{process.drilled_bore_max_in:.4dot}}; then try again."
 gauge_checks = "other"
 
 [[setups.operations]]
