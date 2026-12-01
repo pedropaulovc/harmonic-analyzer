@@ -261,6 +261,7 @@ def test_one_sequence_each_check_follows_the_work_it_verifies() -> None:
     zero = _step(sheet.THROW_ZERO_STEP)
     assert "DIAL TEST INDICATOR" in zero and "ITEM 2" in zero
     assert "ZERO IT" in zero and "TURNS BACK" in zero
+    assert "ITEM 2 TURNED TOWARD IT" in zero
     assert "HALF A TURN" in _step(sheet.THROW_ZERO_STEP + 1)
     stack = _step(sheet.THROW_CHECK_STEP - 1)
     assert "GAUGE BLOCKS" in stack and fixture.THROW_STACK_TEXT in stack
