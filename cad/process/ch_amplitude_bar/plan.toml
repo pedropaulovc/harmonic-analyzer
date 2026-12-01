@@ -723,7 +723,7 @@ uses = ["dti", "dti-holder"]
 
 [[setups.operations]]
 instruction = "Jog Y only (X and Z stay) to the middle of the P2, P3 and P4 bars and write each reading in mm, + up, then back to P1: it must read 0 ±{{process.sweep_zero_return_mm:.3f}} mm, or the zero slipped: zero it there again and repeat the sweep. For each bar: d = its reading ÷ 25.4 − (its foot-end L-to-R reading − P1's)."
-inspection = "Every d within ±{{process.seat_offset_max_mm:in.4dot}}: that bar's down face, where its notch is cut, stands within that of P1's, which the saw's Z0 is touched on, so its ledge stays inside {{cad.foot_notch_ledge_min_in:.3dot}}–{{cad.foot_notch_ledge_max_in:.3dot}} with the touch-off's own error. Over: open the vise, brush the riser and the bars, reseat, tap down while closing and sweep again. Over after a second reseat: put another blank in that bar's place and sweep again."
+inspection = "Every d within ±{{process.seat_offset_max_mm:in.4dot}}: that bar's down face, where its notch is cut, stands within that of P1's, which the saw's Z0 is touched on, so its ledge stays inside {{cad.foot_notch_ledge_min_in:.3dot}}–{{cad.foot_notch_ledge_max_in:.3dot}}. Over: brush the riser and bars, reseat, tap down while closing, sweep again. Over twice: another blank in that place. That one over too: the riser is out across its width; Ops 150–160, then this setup again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -910,7 +910,7 @@ uses = ["dti", "dti-holder"]
 
 [[setups.operations]]
 instruction = "Jog Y only (X and Z stay) to the middle of the P2, P3 and P4 bars and write each reading in mm, + up, then back to P1: it must read 0 ±{{process.sweep_zero_return_mm:.3f}} mm, or the zero slipped: zero it there again and repeat the sweep. For each bar: d = its reading ÷ 25.4 − (its top-end L-to-R reading − P1's)."
-inspection = "Every d within ±{{process.seat_offset_max_mm:in.4dot}}: that bar's down face, where its notch is cut, stands within that of P1's, which the saw's Z0 is touched on, so its ledge stays inside {{cad.top_notch_ledge_min_in:.3dot}}–{{cad.top_notch_ledge_max_in:.3dot}} with the touch-off's own error. Over: open the vise, brush the riser and the bars, reseat, tap down while closing and sweep again. Over after a second reseat: put that bar in a later load and another of the same x in its place, and sweep again."
+inspection = "Every d within ±{{process.seat_offset_max_mm:in.4dot}}: that bar's down face, where its notch is cut, stands within that of P1's, which the saw's Z0 is touched on, so its ledge stays inside {{cad.top_notch_ledge_min_in:.3dot}}–{{cad.top_notch_ledge_max_in:.3dot}}. Over: brush the riser and bars, reseat, tap down while closing, sweep again. Over twice: that bar to a later load, another of its x in its place. That one over too: the riser is out across its width; Ops 150–160, then this setup again."
 gauge_checks = "other"
 
 [[setups.operations]]
