@@ -20,7 +20,7 @@
   <line class="datum" x1="500" y1="40" x2="500" y2="76"/>
   <text class="datum-label" x="506" y="50">Z0 the front face</text>
   <text class="label" x="445" y="350">P1 blade, its tailstock-side face at Z-{{process.part_off_in:.3dot}}:</text>
-  <text class="label" x="445" y="366">{{process.regrip_allowance_in:.2dot}} over length; hands clear, let it fall</text>
+  <text class="label" x="445" y="366">{{process.regrip_allowance_in:.2dot}} over length</text>
   <line class="leader" x1="443" y1="346" x2="405" y2="340"/>
   <circle class="leader-dot" cx="405" cy="340" r="2"/>
 </svg>

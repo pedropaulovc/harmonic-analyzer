@@ -200,7 +200,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outside_dia_band_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Outside over {{cad.outside_dia_max_in:.3dot}} in Op 20: another finish pass. Under {{cad.outside_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{process.stickout_mm:in.2dot}} in again and start again at Op 10."
+instruction = "If the outside is over {{cad.outside_dia_max_in:.3dot}} in Op 20: another finish pass, then Op 20's check again. If under {{cad.outside_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{process.stickout_mm:in.2dot}} in again and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -253,7 +253,7 @@ gauge_checks = [{ gauge = "pin-gauges", band_mm = [6.35, 6.4516] }, { gauge = "m
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Pilot short of {{cad.pilot_depth_min_in:.3dot}} in Op 70: plunge on. Over {{cad.pilot_depth_max_in:.3dot}}, the journal not entering, or P less J outside {{cad.pilot_diametral_clearance_min_in:.4dot}}–{{process.pilot_pin_over_journal_max_in:.3dot}}: part the turned length off as scrap and start again at Op 10."
+instruction = "If the pilot is short of {{cad.pilot_depth_min_in:.3dot}} in Op 70: plunge on, then Op 70's checks again. If over {{cad.pilot_depth_max_in:.3dot}}, the journal not entering, or P less J outside {{cad.pilot_diametral_clearance_min_in:.4dot}}–{{process.pilot_pin_over_journal_max_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{process.stickout_mm:in.2dot}} in again and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -261,7 +261,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 2. Hands clear: let the cup fall; pick it up from the bed or the chip tray only after the spindle has stopped."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 2."
 diagram = { file = "diagrams/bar-part.svg", alt = "To scale: the 1/16 P1 blade, its tailstock-side face at Z-{{process.part_off_in:.3dot}}, near the centre." }
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.outside_dia_mm}}"
@@ -293,7 +293,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.rear_face_length_band_
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Over {{cad.rear_face_length_max_in:.2dot}} in Op 100: chuck it again as Op 100 and repeat it from that reading. Under {{cad.rear_face_length_min_in:.2dot}}: scrapped, not reworked; make another from Setup 1."
+instruction = "If over {{cad.rear_face_length_max_in:.2dot}} in Op 100: chuck it again as Op 100 and repeat it from that reading. If under {{cad.rear_face_length_min_in:.2dot}}: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -310,7 +310,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pocket_dia_band_mm}}" }, 
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Pocket short of {{cad.pocket_depth_min_in:.3dot}} in Op 120: plunge on and read it again. Over {{cad.pocket_depth_max_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
+instruction = "If the pocket is short of {{cad.pocket_depth_min_in:.3dot}} in Op 120: plunge on and read it again. If over {{cad.pocket_depth_max_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"

@@ -21,7 +21,7 @@
 title = "Transgear Knob Thrust Ring"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C36000 free-machining brass round bar, 5/8 in"
+material = "C36000 free-machining brass round bar, H02 half hard, 5/8 in"
 stock = "Lot: {{process.quantity:d}} ring. Ø{{process.stock_dia_in:.3dot}} bar (a {{process.bar_length_in:g}} in piece); the ring takes {{cad.pitch_in:.2dot}} in of it."
 shop = "../shop"
 stock_refs = ["c360-round-5-8"]
@@ -38,6 +38,11 @@ adapter = "turned_bush"
 part = "pd-transgear-knob-thrust-ring"
 
 [parameters]
+# The No. 3 combined centre drill (1/4 body, .109 pilot) and its spot, for
+# the Op 40 picture (prechips draws it to scale from these).
+centre_drill_body_in = 0.25
+centre_drill_pilot_in = 0.109
+centre_spot_dia_in = 0.18
 quantity = 1
 stock_dia_in = 0.625
 # The 4 in piece on hand and the length the 3-jaw grips of it.
@@ -120,7 +125,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
 datum = "Z0 (carriage DRO) the bar end faced in Op 10: the ring's front face."
-diagram = { file = "diagrams/bar.svg", alt = "The 5/8 in bar in the 3-jaw: the end faced, the outside turned, the F hole spotted and drilled through past the parting line; the ring parted off .02 long." }
+diagram = { file = "diagrams/bar.svg", alt = "The 5/8 in bar in the 3-jaw: the AR tool facing the end to Z0." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
 
@@ -146,6 +151,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Turn the outside from Z0 back past the parting line to Z{{cad.run_end_z_mm:in.2dot}}: rough to Ø{{cad.outer_rough_dia_mm:in.3dot}}, then finish in light passes of .001–.002 a side, miking between them, to Ø{{cad.outer_dia_mm:in.3dot}} (the band's middle)."
+diagram = { file = "diagrams/bar-turn.svg", alt = "The AR tool turning the outside back past the parting line, the end faced." }
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
@@ -154,7 +160,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Outside over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another finish pass and mike again. Under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
+instruction = "If the outside is over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another finish pass, then Op 20's check again. If under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -163,6 +169,7 @@ tool = "centre"
 drilling = "none"
 sizing = "other"
 instruction = "Spot the centre from the tailstock with the No. 3 centre drill, about Ø.18 across the countersink: under the F drill, so the drill removes it."
+diagram = { file = "diagrams/bar-centre.svg", alt = "The No. 3 centre drill from the tailstock spotting the faced end." }
 settings = "lathe-centre-c360"
 cut_diameter_mm = 2.778
 
@@ -173,6 +180,7 @@ tool = "drill-f"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
 instruction = "Feed the F drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill in one steady feed until the scale reads {{cad.run_in:.2dot}}: the drill's full diameter then runs through the ring and past the parting line. The F drill is the bore (drawing: DRILL THRU, Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}})."
+diagram = { file = "diagrams/bar-drill.svg", alt = "The F drill from the tailstock through, past the parting line." }
 settings = "lathe-drill-f-c360"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
 hole_depth_mm = "{{cad.run_mm}}"
@@ -184,7 +192,8 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 2. Hands clear: let the ring fall; pick it up from the bed or the chip tray only after the spindle has stopped."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 2."
+diagram = { file = "diagrams/bar-part.svg", alt = "The P1 blade parting the ring off .02 long." }
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
@@ -218,12 +227,12 @@ instruction = "Pull the leaf out. Spindle running, face in light skims to Z0, th
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} across the faces, micrometer."
+inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} across the faces at three places round the rim, micrometer."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Over {{cad.length_max_in:.3dot}} in Op 80: chuck it again as Op 70 and repeat Ops 70–80 from that reading. Under {{cad.length_min_in:.3dot}}: scrapped, not reworked; make another from Setup 1 on the bar."
+instruction = "If over {{cad.length_max_in:.3dot}} at any place in Op 80: chuck it again as Op 70 and repeat Ops 70–80 from that reading. If under {{cad.length_min_in:.3dot}}: scrapped, not reworked; make another from Setup 1 on the bar."
 
 [[setups]]
 machine_kind = "other"
@@ -247,15 +256,12 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Chamfer both ends of the bore with the deburring set's countersink by hand, a few twists at a time, until each mouth reads the bore plus .012–.020 across (the calipers' inside jaw tips): the sheet's .006 MIN X 45° each end, the title block's chamfer {{cad.chamfer_max_in:.3dot}} max. No burr standing on either face."
+instruction = "Chamfer both ends of the bore with the deburring set's countersink by hand, a few twists at a time, until each mouth reads the bore plus .012 to the bore plus .020 across, never over Ø.28 (the calipers' inside jaw tips): the sheet's .006 MIN X 45° each end, the title block's chamfer {{cad.chamfer_max_in:.3dot}} max. No burr standing on either face."
 
 [[setups.operations]]
-instruction = "Bore: the {{cad.bore_dia_min_in:.3dot}} pin enters from both ends and the {{cad.bore_dia_max_in:.3dot}} pin enters from neither. Length again across the faces at three places round the rim."
-inspection = "Bore Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}; length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} at every place."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
-
-[[setups.operations]]
-instruction = "A ring failing Op 120 is scrapped, not reworked: make another from Setup 1 on the bar."
+instruction = "Bore, with the pin gauges: the {{cad.bore_dia_min_in:.3dot}} pin from both ends, then the {{cad.bore_dia_max_in:.3dot}} pin from both ends."
+inspection = "Bore Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}: the {{cad.bore_dia_min_in:.3dot}} pin enters from both ends and the {{cad.bore_dia_max_in:.3dot}} pin from neither. If the {{cad.bore_dia_min_in:.3dot}} pin does not enter or the {{cad.bore_dia_max_in:.3dot}} pin enters: scrap it; make another from Setup 1 on the bar."
+gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined, oiled): wipe the ring clean and give it a light coat of {{fluid.finish}}."

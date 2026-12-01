@@ -23,6 +23,8 @@
   <text class="label-on-clamp" x="323.5" y="81.3">fixed jaw</text>
   <text class="label-on-clamp" x="145" y="390">moving jaw</text>
   <text class="label-halo" x="227.6" y="117">X0 Y0 at K (reamed)</text>
+  <line class="leader" x1="330" y1="122" x2="371" y2="161"/>
+  <circle class="leader-dot" cx="376" cy="166" r="2"/>
   <line class="leader" x1="320" y1="413.8" x2="460" y2="183.5"/>
   <circle class="leader-dot" cx="460" cy="183.5" r="2"/>
   <text class="label" x="54" y="425">3/8 in end mill on the half circle R{{process.rough_arc_radius_mm:in.3dot}} about K, round the R end,</text>

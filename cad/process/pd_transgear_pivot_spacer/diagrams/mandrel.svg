@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- To scale, 400 px/in along and across the axis, from above (the cross-slide at the bottom). The bar stays in the jaws from Setup 1: its jaw fronts .6919 behind Setup 1's Z0 (cad.jaw_z_mm), the bar parted at .2169 (cad.part_off_in) plus the 1/16 kerf and faced .07 more off in Op 90, so the shoulder (DRO Z-.197, cad.length_in) is .4994 and the jaw fronts .6919 behind Setup 1's Z0: Z-.3895 here. The mandrel: the pilot .15 long (pilot_length_in) at the spacer's #11 hole, Ø.191 (cad.bore_dia_mm; fitted a light press), the body Ø.38 x .10 (mandrel_body_dia_in, mandrel_body_length_in), the root relief Ø.17 (relief_dia_in) one blade width long. The 3-jaw's body and jaws are schematic (their sizes are not on record). The spacer Ø.44 (cad.outer_dia_mm) pushed on to the shoulder, parted .2169 long: .02 (regrip allowance) faced off to Z0 (hatched). The AR tool schematic (not on record), its point on Z0 between the hole and the rim, fed from the outside in. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 2, Op 150: the spacer on the stub mandrel; the AR tool faces its rear face to Z0 (to scale, 400 px/in)</text>
+  <text class="title" x="20" y="22">Op 150: the spacer on the stub mandrel; the AR tool faces its rear face to Z0 (to scale, 400 px/in)</text>
   <rect class="fixture-vise" x="218.2" y="59" width="56" height="292"/>
   <path class="part-rest" d="M30 105L351.2 105L351.2 305L30 305L27 297.86L30 290.71L27 283.57L30 276.43L27 269.29L30 262.14L27 255L30 247.86L27 240.71L30 233.57L27 226.43L30 219.29L27 212.14L30 205L27 197.86L30 190.71L27 183.57L30 176.43L27 169.29L30 162.14L27 155L30 147.86L27 140.71L30 133.57L27 126.43L30 119.29L27 112.14Z"/>
   <rect class="part-rest" x="351.2" y="129" width="40" height="152"/>
@@ -22,13 +22,6 @@
   <text class="label" x="520" y="380">AR facing, the last skim .001, outside in</text>
   <line class="leader" x1="518" y1="376" x2="486" y2="355"/>
   <circle class="leader-dot" cx="486" cy="355" r="2"/>
-  <text class="label" x="20" y="44">stub mandrel on the bar's end (Ops 90–110): body Ø{{process.mandrel_body_dia_in:.2dot}},</text>
-  <text class="label" x="20" y="60">pilot {{process.pilot_length_in:.2dot}} long in the spacer's hole, root relief Ø{{process.relief_dia_in:.2dot}}</text>
-  <line class="leader" x1="120" y1="60" x2="371.2" y2="135"/>
-  <circle class="leader-dot" cx="371.2" cy="135" r="2"/>
-  <text class="label" x="20" y="372">3-jaw, not opened since Setup 1</text>
-  <line class="leader" x1="120" y1="360" x2="294.2" y2="329"/>
-  <circle class="leader-dot" cx="294.2" cy="329" r="2"/>
   <text class="label" x="560" y="150">the spacer, its front face</text>
   <text class="label" x="560" y="166">on the shoulder; its rim</text>
   <text class="label" x="560" y="182">overhangs the body all round</text>

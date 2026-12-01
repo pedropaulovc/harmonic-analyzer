@@ -25,7 +25,7 @@
   <text class="title" x="20" y="44">section across the jaws at the screw holes, from the RIGHT end, 4.5 px/mm</text>
   <path class="cutter" d="M326.77 56L326.77 178.34L305.34 202.99L283.91 178.34L283.91 56L291.05 53L298.19 56L305.34 53L312.48 56L319.62 53Z"/>
   <line class="arrow" x1="265.34" y1="76" x2="265.34" y2="110"/>
-  <text class="label" x="20" y="74">82° countersink, its point {{process.sink_tip_mm:in.3dot}} above face A:</text>
+  <text class="label" x="20" y="74">82° countersink, its point {{process.sink_tip_mm:in.4dot}} above face A:</text>
   <text class="label" x="20" y="90">rim Ø{{process.sink_dia_mm:in.3dot}} on the rear face; then hole 2</text>
   <line class="leader" x1="250" y1="88" x2="281.34" y2="120"/>
   <circle class="leader-dot" cx="281.34" cy="120" r="2"/>
@@ -43,6 +43,9 @@
   <text class="label" x="520" y="280">1/4 in past the blank</text>
   <line class="leader" x1="540" y1="254" x2="648.8" y2="185"/>
   <circle class="leader-dot" cx="648.8" cy="185" r="2"/>
-  <text class="label" x="520" y="306">fixed jaw at the top (jaws drawn short);</text>
-  <text class="label" x="520" y="322">X0 Y0 at K</text>
+  <text class="label" x="520" y="306">fixed jaw at the top (jaws drawn short)</text>
+  <line class="leader" x1="694" y1="146" x2="633" y2="150"/>
+  <circle class="leader-dot" cx="633" cy="150" r="2"/>
+  <text class="label" x="696" y="150">X0 Y0</text>
+  <text class="label" x="696" y="166">at K</text>
 </svg>

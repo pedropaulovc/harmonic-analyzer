@@ -1,16 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" font-family="sans-serif" font-size="13">
-  <rect class="paper" x="0" y="0" width="760" height="330"/>
-  <text class="title" x="20" y="20">Setup 1: saw the blank off the 1/4 x 1-1/2 in bar and the spoil block off the 1 x 3 in bar</text>
-  <rect class="part-rest" x="30" y="60" width="672" height="84"/>
-  <rect class="part-kept" x="30" y="60" width="137" height="84"/>
-  <text class="label" x="34" y="164">blank 2.40–2.50 (aim 2.45)</text>
-  <line class="leader" x1="98" y1="46" x2="98" y2="60"/>
-  <text class="label" x="60" y="42">C (long edge)</text>
-  <text class="label" x="300" y="164">rest of the 12 in bar</text>
-  <text class="label" x="150" y="106">R</text>
-  <rect class="part-rest" x="30" y="200" width="672" height="84"/>
-  <rect class="part-kept" x="30" y="200" width="196" height="84"/>
-  <text class="label" x="34" y="304">spoil block ~3.5</text>
-  <text class="label" x="300" y="304">rest of the 1 x 3 in 6061 bar</text>
-  <text class="label" x="20" y="322">Mark C on the blank's straighter long edge and R on one sawn end (the end round's end).</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" font-family="sans-serif" font-size="13">
+  <!-- Setup 1, each bar from above, flat in the saw's vise, 56 px/in along the bars (the 12 in bar 672 px, the blank 2.45 in 137 px, the spoil block 3.5 in 196 px); the bars' widths, the saw's vise and its blade are drawn schematic (the saw's vise is not on record). -->
+  <rect class="paper" x="0" y="0" width="760" height="390"/>
+  <text class="title" x="20" y="20">Setup 1: each bar flat in the saw's vise, from above (the vise and blade schematic)</text>
+  <rect class="fixture-vise" x="320" y="54" width="170" height="16"/>
+  <rect class="fixture-vise" x="320" y="154" width="170" height="16"/>
+  <rect class="part-rest" x="30" y="70" width="672" height="84"/>
+  <rect class="part-kept" x="30" y="70" width="137" height="84"/>
+  <rect class="cutter" x="167" y="44" width="5" height="136"/>
+  <text class="label" x="34" y="196">blank 2.40–2.50 (aim 2.45), the 1-1/2 in face on the saw bed</text>
+  <line class="leader" x1="98" y1="56" x2="98" y2="70"/>
+  <text class="label" x="60" y="52">C (long edge)</text>
+  <text class="label" x="500" y="66">saw vise</text>
+  <text class="label" x="178" y="54">blade</text>
+  <text class="label" x="520" y="196">rest of the 12 in bar</text>
+  <text class="label" x="150" y="116">R</text>
+  <rect class="fixture-vise" x="320" y="216" width="170" height="16"/>
+  <rect class="fixture-vise" x="320" y="316" width="170" height="16"/>
+  <rect class="part-rest" x="30" y="232" width="672" height="84"/>
+  <rect class="part-kept" x="30" y="232" width="196" height="84"/>
+  <rect class="cutter" x="226" y="206" width="5" height="136"/>
+  <text class="label" x="34" y="358">spoil block ~3.5, the 3 in face on the saw bed</text>
+  <text class="label" x="500" y="228">saw vise</text>
+  <text class="label" x="520" y="358">rest of the 1 x 3 in 6061 bar</text>
+  <text class="label" x="20" y="382">Mark C on the blank's straighter long edge and R on one sawn end (the end round's end).</text>
 </svg>
