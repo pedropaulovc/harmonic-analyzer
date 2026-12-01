@@ -15,11 +15,12 @@
   <line class="dims" x1="40.0" y1="282.0" x2="40.0" y2="298.0"/>
   <line class="dims" x1="115.0" y1="282.0" x2="115.0" y2="298.0"/>
   <text class="label" x="40.0" y="312.0">{{process.blank_z_min_mm:in.2dot}}–{{process.blank_z_max_mm:in.2dot}} slice</text>
-  <text class="label" x="134.0" y="66.0">saw blade, {{process.kerf_in:.3dot}} kerf</text>
+  <text class="label" x="134.0" y="66.0">saw blade, {{process.kerf_in:.3dot}} kerf, fed down (into the page)</text>
   <text class="label" x="300.0" y="190.0">rest of the bar (MHA-PN-05 draws on it)</text>
   <text class="label" x="46.0" y="128.0">end L</text>
   <line class="dims" x1="30.0" y1="110.0" x2="30.0" y2="268.8"/>
   <text class="label" x="16.0" y="104.0">1-1/4 in</text>
   <text class="label" x="16.0" y="388.0">Plan of the saw bed: the bar lies on its 1-1/4 in wide face; the cut crosses the whole section.</text>
   <text class="label" x="16.0" y="406.0">Mark L on one 3/4 × .59 face of the slice, an end of its 1-1/4 width: the locating end's side.</text>
+  <line class="arrow" x1="146" y1="100" x2="131" y2="85"/>
 </svg>

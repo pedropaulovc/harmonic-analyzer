@@ -363,14 +363,14 @@ title = "Blank"
 uses = ["files"]
 machine = "Bench / saw"
 indexing = "none"
-diagram = { file = "diagrams/scribe.svg", alt = "The brass bar stood on its gated end on the surface plate, its face against a 1-2-3 block; the height gauge's scriber at {{process.blank_scribe_in:.2f}} scribing across it." }
+diagram = { file = "diagrams/scribe.svg", alt = "The brass bar stood on its measured end on the surface plate, its face against a 1-2-3 block; the height gauge's scriber at {{process.blank_scribe_in:.2f}} scribing across it." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
 instruction = "Mic the brass bar's thickness and calipers its width at three places along the 8.25 in at one end."
-inspection = "Thickness {{cad.back_face_thickness_min_in:.3dot}}–{{cad.back_face_thickness_max_in:.3dot}} (drawing ({{cad.back_face_thickness_in:.3dot}}) 1/8 FLAT AS SUPPLIED, SEE NOTE 1; never machined); width {{process.blank_width_min_mm:in.3dot}}–{{process.blank_width_max_mm:in.3dot}}, so both edges clean up.\nStop: Outside: gate the brass bar's other end instead; outside there too: do not cut this bar, get another."
+inspection = "Thickness {{cad.back_face_thickness_min_in:.3dot}}–{{cad.back_face_thickness_max_in:.3dot}} (drawing ({{cad.back_face_thickness_in:.3dot}}) 1/8 FLAT AS SUPPLIED, SEE NOTE 1; never machined); width {{process.blank_width_min_mm:in.3dot}}–{{process.blank_width_max_mm:in.3dot}}, so both edges clean up.\nStop: Outside: measure the brass bar's other end instead; outside there too: do not cut this bar, get another."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.back_face_thickness_band_mm}}" },
   { gauge = "calipers", band_mm = ["{{process.blank_width_min_mm}}", "{{process.blank_width_max_mm}}"] },
@@ -381,9 +381,9 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Stand the brass bar on its gated end on the surface plate against a 1-2-3 block and scribe a line {{process.blank_scribe_in:.2f}} up with the height gauge. Saw it off at the line, the brass bar clamped against a scrap board in the saw's vise so it cannot bend. File the saw burrs off both ends."
+instruction = "Stand the brass bar on its measured end on the surface plate against a 1-2-3 block and scribe a line {{process.blank_scribe_in:.2f}} up with the height gauge. Saw it off at the line, the brass bar clamped against a scrap board in the saw's vise so it cannot bend. File the saw burrs off both ends."
 feed = "saw arm lowered by hand"
-diagram = { file = "diagrams/blank.svg", alt = "From above: the brass bar in the saw's vise, a scrap board between the front jaw and the bar, the blade at the scribed line {{process.blank_scribe_in:.2f}} from the gated end; the blank's RULED FACE up, the UP mark and arrow toward the DATUM END." }
+diagram = { file = "diagrams/blank.svg", alt = "From above: the brass bar in the saw's vise, a scrap board between the front jaw and the bar, the blade at the scribed line {{process.blank_scribe_in:.2f}} from the measured end; the blank's RULED FACE up, the UP mark and arrow toward the DATUM END." }
 inspection = "Blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} long, height gauge, the blank stood on end the same way (ms-stick-02-outline trims {{process.outline_trim_mm:in.2dot}} off one end and the rest off the other).\nStop: Long: file it back. Short: saw another (the brass bar gives two)."
 gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{cad.blank_length_mm}}", "{{process.blank_length_max_mm}}"] }]
 
@@ -552,7 +552,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "ms-stick-02-outline has ended with the spindle stopped, T1 raised. Brush the chips away; the stick stays on its tape. Calipers across the two milled edges at both ends and the middle; write the middle reading down for Op 330."
+instruction = "ms-stick-02-outline has ended with the spindle stopped, T1 raised. Brush the chips away; the stick stays on its tape. Calipers across the two milled edges at both ends and the middle."
 inspection = "Width {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}} at all three.\nStop: All three over, within .003: `G10 L20 P1 Y(the DRO Y + (mean − {{cad.ruled_edge_width_in:.3dot}}))`; run ms-stick-02-outline again; `G10 L20 P1 Y(the DRO Y − the same)`; measure again. Under, or over .003 apart: scrap it; make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.ruled_edge_width_band_mm}}" }]
 
@@ -622,7 +622,7 @@ gauge_checks = [{ gauge = "mill-x-dro", band_mm = [1.37, 1.42] }]
 [[setups]]
 machine_kind = "other"
 title = "Free, clean, deburr, inspect"
-uses = ["deburr", "files", "square", "stone"]
+uses = ["deburr", "feeler", "files", "square", "stone"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished stick, ruled face up: length from the datum end, width, thickness; the graduations from the 10 near the datum end to the 0, with their three lengths and the numerals." }
@@ -655,7 +655,7 @@ tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
 instruction = "Chamfer the RULED FACE's two long edges {{cad.ruled_edge_chamfers_leg_min_in:.3dot}}–{{cad.ruled_edge_chamfers_leg_max_in:.3dot}} × 45° full length with the air chamfer tool (its included inserts, depth 0.2 mm, .008, tried on a scrap edge first and read there as below): its base flat on the RULED FACE, its bearing on the edge, one steady pass end to end along each (Setup 6's polish takes off any mark the base leaves)."
-inspection = "Chamfers {{cad.ruled_edge_chamfers_leg_min_in:.3dot}}–{{cad.ruled_edge_chamfers_leg_max_in:.3dot}} × 45°: calipers' jaws flat on the RULED FACE, across both chamfers, read Op 220's width less twice the leg.\nStop: Under: another pass .002 deeper. Over: scrap it; make another from Setup 1."
+inspection = "Chamfers {{cad.ruled_edge_chamfers_leg_min_in:.3dot}}–{{cad.ruled_edge_chamfers_leg_max_in:.3dot}} × 45°: its line past a .005 feeler leaf, inside a .010, edge-on on the RULED FACE at its side.\nStop: Under: a pass .002 deeper. Over: scrap; make another from Setup 1."
 gauge_checks = "other"
 
 [[setups.operations]]

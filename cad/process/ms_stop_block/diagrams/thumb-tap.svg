@@ -47,4 +47,5 @@
   <line class="leader" x1="316.0" y1="296.0" x2="198.0" y2="253.8"/>
   <circle class="leader-dot" cx="198.0" cy="253.8" r="2.5"/>
   <text class="label" x="16.0" y="406.0">Section across the jaws through the thumb hole; the locating end faces you (X0 at the right end).</text>
+  <line class="arrow" x1="246" y1="100" x2="246" y2="145"/>
 </svg>

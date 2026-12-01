@@ -447,6 +447,7 @@ tool = "drill-41"
 drilling = "none"
 sizing = "other"
 feed = "by hand, small T-handle tap wrench"
+fluid = "drill"
 instruction = "Only if still tight: try each screw alone in its block tap; it binds there: the block's thread, MHA-MS-02's Setup 15. It runs alone: turn the #41 (nothing larger), held short in the tap wrench, through each plate hole, check the #40 shank still does not enter (Op 200), brush Brass Black in, rinse, oil, and try the pair again. Still tight: scrap the plate and make another from Setup 1, paired as the next op says."
 
 [[setups.operations]]

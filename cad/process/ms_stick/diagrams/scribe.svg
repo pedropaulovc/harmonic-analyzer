@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
-  <!-- Setup 1, Op 20, the scribing, at 30 px/in up the bar: the brass bar (its 1/8 thickness drawn 11 px, 3x over) stood on its gated end on the surface plate, its face against a 1-2-3 block standing on its 1 x 2 end (3 in = 90 px tall); the bar broken off above the block; the height gauge (schematic) with its scriber at the scribe height (process.blank_scribe_in, 8.10 in = 243 px), drawn scribing across the bar along +X. -->
+  <!-- Setup 1, Op 20, the scribing, at 30 px/in up the bar: the brass bar (its 1/8 thickness drawn 11 px, 3x over) stood on its measured end on the surface plate, its face against a 1-2-3 block standing on its 1 x 2 end (3 in = 90 px tall); the bar broken off above the block; the height gauge (schematic) with its scriber at the scribe height (process.blank_scribe_in, 8.10 in = 243 px), drawn scribing across the bar along +X. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Setup 1, Op 20: the bar stood on its gated end against a 1-2-3 block, scribed with the height gauge</text>
+  <text class="title" x="20" y="22">Setup 1, Op 20: the bar stood on its measured end against a 1-2-3 block, scribed with the height gauge</text>
   <rect class="fixture-table" x="40" y="320" width="640" height="24"/>
   <rect class="fixture-support" x="200" y="230" width="60" height="90"/>
   <path class="part-rest" d="M260 320L271 320L271 60L268 56L271 52L260 52Z"/>
@@ -10,7 +10,7 @@
   <line class="arrow" x1="300" y1="100" x2="360" y2="100"/>
   <text class="label" x="60" y="220">1-2-3 block</text>
   <path class="leader" d="M130 216 L205 250"/>
-  <text class="label" x="60" y="110">the bar on its gated end,</text>
+  <text class="label" x="60" y="110">the bar on its measured end,</text>
   <text class="label" x="60" y="126">its face on the block</text>
   <path class="leader" d="M200 120 L262 160"/>
   <text class="label" x="480" y="78">scriber at {{process.blank_scribe_in:.2f}}</text>

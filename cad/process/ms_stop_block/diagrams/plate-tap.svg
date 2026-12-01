@@ -41,6 +41,6 @@
   <text class="label" x="320.0" y="235.0">stacked parallels (1.5 in)</text>
   <line class="leader" x1="316.0" y1="231.0" x2="216.7" y2="237.6"/>
   <circle class="leader-dot" cx="216.7" cy="237.6" r="2.5"/>
-  <text class="label" x="16.0" y="388.0">Section across the jaws, along the block's length. Gripped across the length only:</text>
-  <text class="label" x="16.0" y="406.0">never across the height (the roof would bend).</text>
+  <text class="label" x="16.0" y="406.0">Section across the jaws, along the block's length.</text>
+  <line class="arrow" x1="266" y1="105" x2="266" y2="150"/>
 </svg>

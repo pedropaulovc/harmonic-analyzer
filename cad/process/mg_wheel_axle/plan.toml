@@ -351,7 +351,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.groove_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the relief root is over {{cad.groove_dia_max_in:.3dot}}: plunge again, then read it again. If under {{cad.groove_dia_min_in:.3dot}}: scrap the blank and make another from Setup 1. If the nut binds: close the split die a little with its adjusting screw, run it over once more as Op 130, then try the nut again; still binding: scrap the blank."
+instruction = "If the relief root is over {{cad.groove_dia_max_in:.3dot}}: plunge again, then read it again. If under {{cad.groove_dia_min_in:.3dot}}: scrap the blank and make another from Setup 1. If the nut binds: back the die's split screw off a little and tighten the die stock's side screws to close the die, run it over once more as Op 130, then try the nut again; still binding: scrap the blank."
 
 [[setups]]
 machine_kind = "lathe"

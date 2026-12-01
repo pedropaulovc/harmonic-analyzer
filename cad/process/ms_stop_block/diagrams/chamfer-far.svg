@@ -45,5 +45,4 @@
   <text class="label" x="500" y="306">the pass runs across the jaws,</text>
   <text class="label" x="500" y="322">its axis {{process.chamfer_offset_mm:in.3dot}} outside the far end</text>
   <!-- Upright, the finished far end left the chamfer mill's point 0.525 mm over the jaws: issue #3607. -->
-  <text class="label" x="16.0" y="406.0">Not upright: there the finished far end left the point only .021 over the jaws.</text>
 </svg>

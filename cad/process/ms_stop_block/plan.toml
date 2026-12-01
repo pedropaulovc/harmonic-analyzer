@@ -529,7 +529,7 @@ settings = "stop-em-eighth-c360"
 milling_cuts = [
   { name = "slot test plunge", kind = "plunge", phase = "finish", cutter_dia_mm = "{{process.slot_cutter_dia_mm}}", stations_mm = "{{process.slot_test_x_mm}}" },
 ]
-inspection = "By pins: the {{process.slot_go_pin_in:.3dot}} (GO) enters the test hole, the {{process.slot_nogo_pin_in:.3dot}} (NO-GO) does not: a cut inside the {{process.slot_cut_min_mm:in.3dot}}–{{process.slot_cut_max_mm:in.3dot}} that puts the rebate's height (the cut plus two wall passes) in its band."
+inspection = "By pins: the {{process.slot_go_pin_in:.3dot}} (GO) enters the test hole, the {{process.slot_nogo_pin_in:.3dot}} (NO-GO) does not. The cut is then {{process.slot_go_pin_in:.3dot}}–{{process.slot_nogo_pin_in:.3dot}}, inside the {{process.slot_cut_min_mm:in.3dot}}–{{process.slot_cut_max_mm:in.3dot}} that puts the rebate's height (the cut plus two wall passes) in its band."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = ["{{process.slot_cut_min_mm}}", "{{process.slot_cut_max_mm}}"] }]
 
 [[setups.operations]]
