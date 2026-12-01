@@ -570,4 +570,8 @@ instruction = "Wipe on Barricade oil; leave it overnight, then wipe off the exce
 # Tight after blackening (owner 2026-11-29, soften scrap): the coat is thin;
 # the same tap or the F drill run through by hand clears it inside the
 # drawing's thread and bore band, and the bare metal is blackened again.
-instruction = "Fits after blackening: a 4-40 screw runs into each tapped hole by hand; if the MHA-MG-03 lever is at hand, its 1/4 in body still slides through the bore. Tight: run the 4-40 tap through that hole again by hand in its wrench, {{fluid.tap}} on it (the blind rod hole only until the tap stops), or turn the F drill through the bore by hand; degrease it, swab Brass Black into it, rinse, wipe on Barricade oil and try again. Still tight: the clamp is scrap."
+steps = [
+  { kind = "action", text = "Fits after blackening: run a 4-40 screw into each tapped hole by hand; if the MHA-MG-03 lever is at hand, slide its 1/4 in body through the bore." },
+  { kind = "check", text = "Each screw runs in by hand; the lever's body slides through the bore." },
+  { kind = "stop", text = "Tight: run the 4-40 tap through that hole again by hand in its wrench, {{fluid.tap}} on it (the blind rod hole only until the tap stops), or turn the F drill through the bore by hand; degrease it, swab Brass Black into it, rinse, wipe on Barricade oil and try again. Still tight: the clamp is scrap." },
+]
