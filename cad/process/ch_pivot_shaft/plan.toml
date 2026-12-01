@@ -450,14 +450,14 @@ instruction_detailed = "3D probe, its ball level with the shaft's axis. Y: on th
 
 [[setups.operations]]
 instruction = "`G54` Z0: the top of the O.D., touched with the 3D probe over the axis."
-instruction_detailed = "3D probe. Raise Z clear of the work; MDI `G0 X.1969 Y0.000`: the ball over the O.D. left of the jaws, past the dome: `G10 L20 P1 Z0`. Console `M6 T1` (1/8 in end mill, at least {{process.em_eighth_projection_min_mm:in.3dot}} in out of the collet)."
+instruction_detailed = "3D probe. Raise Z clear of the work; MDI `G0 X.1969 Y0.000`: the ball over the O.D. left of the jaws, past the dome: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-pivot-shaft-01-flat (`M6 T1`, 1/8 in end mill; set 2800): the datum-end flat ramped in across its width, then cut {{process.flat_depth_mm:in.3dot}} deep in passes across it, {{process.flat_from_mm:in.3dot}}–{{process.flat_to_mm:in.3dot}} from the datum-end tip."
+instruction = "Run ch-pivot-shaft-01-flat (`M6 T1`, 1/8 in end mill, at least {{process.em_eighth_projection_min_mm:in.3dot}} in out of the collet; set 2800): the datum-end flat ramped in across its width, then cut {{process.flat_depth_mm:in.3dot}} deep in passes across it, {{process.flat_from_mm:in.3dot}}–{{process.flat_to_mm:in.3dot}} from the datum-end tip."
 settings = "endmill-carbide-3fl-1-8-lathe-1018"
 milling_cuts = [
   { name = "flat_north", kind = "end", phase = "finish", cutter_dia_mm = "{{process.em_eighth_dia_mm}}", axial_doc_mm = "{{process.flat_depth_mm}}", radial_woc_mm = "{{process.flat_stepover_max_mm}}", traverse_mm = ["{{process.flat_from_mm}}", "{{process.flat_to_mm}}"] },

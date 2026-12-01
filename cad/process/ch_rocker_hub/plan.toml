@@ -158,7 +158,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.2dot}} piece from Setup 1, the rest of it back in the spindle bore; pull {{cad.stickout_in:.2dot}} in out of the jaw fronts each time."
 datum = "Z0 (carriage DRO) the bar end faced in Op 20, set again on the parted end in Op 90."
-diagram = { file = "diagrams/bar.svg", alt = "The 1/2 in bar in the 3-jaw with two hubs out: the turning tool facing the end to Z0, the land to be turned over both hubs hatched." }
+diagram = { file = "diagrams/bar.svg", alt = "The 1/2 in bar in the 3-jaw with two hubs out: the turning tool facing the end to Z0." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
 
@@ -183,6 +183,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Rough the land from Z0 back to Z{{cad.run_end_z_mm:in.2dot}} (past the second parting line) to Ø{{cad.outer_rough_dia_mm:in.4dot}}."
+diagram = { file = "diagrams/bar-turn.svg", alt = "The AR tool turning the land over both hubs, from the faced end back past the second parting line." }
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
