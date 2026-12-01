@@ -932,7 +932,7 @@ instruction = "Clean the platen: a CA spot, acetone on a rag; a tape adhesive fi
 # back B up on fresh tape where the blank lay and pd-platen-03-face takes the
 # excess off B at one level (the counterbores, from P, keep their depth).
 [[setups.operations]]
-instruction = "Mike the thickness now (the first inspection line), the bar still clamped. Over: write the excess, the largest reading − {{process.thickness_target_mm:in.3dot}}; bond the platen B up as Setup 5's first two operations, the drawing's top edge (the edge at the bar's front edge in Setup 6) flush with the bar's front edge, its left edge on the scribed line; 3D probe in (console `M6 T99`), ball over B at the thickest reading: `G10 L20 P1 Z` with the excess after the Z; probe out; run pd-platen-03-face once (`M6 T1`; set 2800); free and clean it as the three operations before, and mike again."
+instruction = "Mike the thickness now (the first inspection line), the bar still clamped. Over: write the excess, the largest reading − {{process.thickness_target_mm:in.3dot}}; bond the platen B up as Setup 5's first two operations, turned end for end from Setup 6: the drawing's top edge flush with the bar's front edge, its right edge on the scribed line; 3D probe in (console `M6 T99`), ball over B at the thickest reading: `G10 L20 P1 Z` with the excess after the Z; probe out; run pd-platen-03-face once (`M6 T1`; set 2800); free and clean it as the three operations before, and mike again."
 
 [[setups.operations]]
 speed_kind = "other"
