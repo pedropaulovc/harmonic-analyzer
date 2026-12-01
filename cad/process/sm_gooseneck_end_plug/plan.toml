@@ -314,7 +314,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Root out (Op 130). A fillet still showing: the tool did not reach the spigot or its nose has worn round; stone the nose sharp, touch on again and repeat Ops 120–130. A step at the root (the plunge stopped short): unlocked carriage, bring the flank onto the shoulder face again until it just marks and relock the carriage, then plunge by hand again to the DRO X reading. A groove into the spigot or the shoulder face (plunged past), or the spigot next to the root under the recorded bore less {{cad.step_clearance_max_in:.3dot}}: scrap; make another from a new sawn piece (Setups 1 and 2)."
+instruction = "If Op 130's root check fails: a fillet still showing: the tool did not reach the spigot or its nose has worn round; stone the nose sharp, touch on again and repeat Ops 120–130. A step at the root (the plunge stopped short): unlock the carriage, bring the flank onto the shoulder face again until it just marks and relock the carriage, plunge by hand again to the DRO X reading, then Op 130's check again. A groove into the spigot or the shoulder face (plunged past), or the spigot next to the root under the recorded bore less {{cad.step_clearance_max_in:.3dot}}: scrap; make another from a new sawn piece (Setups 1 and 2)."
 
 [[setups]]
 machine_kind = "other"
