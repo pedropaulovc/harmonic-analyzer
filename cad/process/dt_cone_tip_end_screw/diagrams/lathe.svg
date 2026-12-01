@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, a section through the screw's axis from above (the cross-slide at the bottom), to scale at 300 px/in: the bought 1/4-28 x 3/4 fillister screw (91794A559): the head Ø.414 x .237 (cad.head_dia_ref_in, cad.head_length_mm), the 1/4 shank .75 long (cad.envelope_y_mm less the head), its threaded end .40 (process.stickout_in) out of the split bush's face. The bush Ø.500 x .30 (bush_dia_in, bush_length_in), bored E, in section on the crests, its face at the jaw fronts; the head .05 behind it. The 6 in 4-jaw's jaws and body are schematic (their sizes and the step's depth are not on record). The 1/16 drill (cad.end_hole_dia_mm 1.5875, 18.75 px) with its 118° point; the quill zeroed with the lips on the Ø.04 spot's rim (Op 60) and run 0.125 (process.drill_depth_mm), so its full diameter stands 0.118 deep and its point 0.137: drawn there. -->
+  <!-- Hand picture, a section through the screw's axis from above (the cross-slide at the bottom), to scale at 300 px/in: the bought 1/4-28 x 3/4 fillister screw (91794A559): the head Ø.414 x .237 (cad.head_dia_ref_in, cad.head_length_mm), the 1/4 shank .75 long (cad.envelope_y_mm less the head), its threaded end .40 (process.stickout_in) out of the split bush's face. The bush Ø.500 x .30 (bush_dia_in, bush_length_in), bored E, in section on the crests, its face at the jaw fronts; the head .05 behind it. The 6 in 4-jaw's jaws and body are schematic (their sizes and the step's depth are not on record). The 1/16 drill (cad.end_hole_dia_mm 1.5875, 18.75 px) with its 118° point; the quill zeroed with the lips on the Ø.04 spot's rim (Op 80) and run 0.125 (process.drill_depth_mm), so its full diameter stands 0.118 deep and its point 0.137: drawn there. -->
   <rect class="paper" x="0" y="0" width="760" height="460"/>
-  <text class="title" x="20" y="22">Setup 2, Op 70: the 1/16 drill from the tailstock, .118 deep at full diameter (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 80: the 1/16 drill from the tailstock, .118 deep at full diameter (to scale, 300 px/in)</text>
   <path class="clamp" d="M400 145L400 85L133.9 85L133.9 130L310 130L310 145Z"/>
   <path class="clamp" d="M400 295L400 355L133.9 355L133.9 310L310 310L310 295Z"/>
   <rect class="fixture-vise" x="73.9" y="64" width="60" height="312"/>
@@ -26,7 +26,7 @@
   <text class="label" x="40" y="440">split brass bush on the thread, slit between two jaws</text>
   <line class="leader" x1="312" y1="428" x2="360" y2="285"/>
   <circle class="leader-dot" cx="360" cy="285" r="2"/>
-  <text class="label" x="330" y="44">Op 50 dialled the crests in to .0005 TIR on the .100 gauge</text>
+  <text class="label" x="330" y="44">Op 60 dialled the crests in to .0005 TIR on the .100 gauge</text>
   <text class="label" x="330" y="60">block (DTI); the block and the DTI are not drawn here</text>
   <line class="dims" x1="400" y1="370" x2="520" y2="370"/>
   <line class="dims" x1="400" y1="362" x2="400" y2="378"/>

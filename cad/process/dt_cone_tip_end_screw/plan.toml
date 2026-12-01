@@ -133,13 +133,32 @@ name = "Gauge blocks"
 ref = "gauge-blocks-mitutoyo"
 
 [[setups]]
+machine_kind = "other"
+title = "Saw the bush piece"
+machine = "Saw / bench"
+uses = ["file"]
+indexing = "none"
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+diagram = { file = "diagrams/saw.svg", alt = "To scale, from above: the 1/2 in brass bar flat on the saw's bed against the fence, in the saw's vise; the blade across it {{process.bush_length_in:.2dot}} in from its end." }
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "saw"
+drilling = "none"
+sizing = "other"
+instruction = "Saw a {{process.bush_length_in:.2dot}} in piece off the Ø{{process.bush_dia_in:.2dot}} C360 bar, the bar flat on the bed against the fence and gripped in the saw's vise; let the piece drop clear and pick it up only after the blade has stopped. File the burr off both sawn ends so the piece seats on the 4-jaw's step."
+feed = "saw arm lowered by hand"
+
+[[setups]]
 machine_kind = "lathe"
 title = "Split bush in the 4-jaw: face, drill, slit"
-uses = ["saw", "file"]
+uses = ["file"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "A {{process.bush_length_in:.2dot}} in piece sawn off the Ø{{process.bush_dia_in:.2dot}} brass bar with the metal-cutting saw, in the 6 in 4-jaw on the jaws' front step, its sawn face {{process.bush_face_out_in:.2dot}} in out of the jaw fronts (the AR tool's room), centred by eye on the chuck's face rings: it need not run true, as Setup 2 dials the screw. The screw's .249 crests are under the 4-jaw's least grip (Ø.2865): this bush holds it in Setup 2."
+holding = "The Setup 1 piece in the 6 in 4-jaw on the jaws' front step, a sawn face {{process.bush_face_out_in:.2dot}} in out of the jaw fronts (the AR tool's room), centred by eye on the chuck's face rings: it need not run true, as Setup 3 dials the screw. The screw's .249 crests are under the 4-jaw's least grip (Ø.2865): this bush holds it in Setup 3."
 datum = "None read: the hole is drilled from the tailstock right through the piece."
 # Independent jaws set by hand (shop workholding.chuck-4jaw-6).
 lathe_hold = "other"
@@ -153,7 +172,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the piece's end square in a light skim."
 rpm = 1200
-feed = "by hand, a light skim"
+feed = "cross-slide handwheel, a light skim"
 fluid = "copper_alloys.turn"
 cut_diameter_mm = "{{process.bush_dia_mm}}"
 
@@ -201,11 +220,11 @@ uses = ["gauge-blocks-mitutoyo"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The screw's threaded shank in the split bush, the threaded end {{process.stickout_in:.2dot}} in out of the bush's front face and the head behind the bush; the bush in the 6 in 4-jaw on the jaws' front step, its face at the jaw fronts and its slit midway between two jaws, the head inside the jaws' opening, clear of them. The jaws never touch the thread. Jaws snug, then dialled in (Op 50) and tightened in turn."
+holding = "The screw's threaded shank in the split bush, the threaded end {{process.stickout_in:.2dot}} in out of the bush's front face and the head behind the bush; the bush in the 6 in 4-jaw on the jaws' front step, its face at the jaw fronts and its slit midway between two jaws, the head inside the jaws' opening, clear of them. The jaws never touch the thread. Jaws snug, then dialled in (Op 60) and tightened in turn."
 datum = "The threaded end face as bought: the hole's depth is measured from it (the tailstock quill scale zeroed on it)."
 # Independent jaws dialled in by hand (shop workholding.chuck-4jaw-6).
 lathe_hold = "other"
-diagram = { file = "diagrams/lathe.svg", alt = "Op 70, to scale: the bought screw in the split bush, the bush in the 4-jaw on the jaws' front step, the head behind it, the threaded end .40 out; the 1/16 drill from the tailstock, its full diameter .118 deep in the end." }
+diagram = { file = "diagrams/lathe.svg", alt = "Op 80, to scale: the bought screw in the split bush, the bush in the 4-jaw on the jaws' front step, the head behind it, the threaded end .40 out; the 1/16 drill from the tailstock, its full diameter .118 deep in the end." }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -238,19 +257,29 @@ fluid = "drill"
 peck = { step_mm = 1.5875, retract = "full" }
 peck_reason = "18-8 makes stringy chips that pack in a .0625 drill's flutes and snap it: backing fully out every .06 clears them"
 
+# The depth is read with the drill's own shank, so the drill leaves the
+# chuck; a shallow hole's second pass re-zeroes the quill on the hole's
+# bottom (the re-chucked drill's stickout differs), and feeds on by the
+# shortfall to the band's middle.
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Still chucked, spindle stopped, the tailstock left locked and only the quill wound back, the hole blown clean: take the 1/16 drill from the chuck and push its shank end into the hole by hand to the bottom (the square end stops where the full diameter ends). Caliper the drill's length; with it at the bottom, read how far it stands out of the end face with the calipers' depth rod; its length less that is the depth."
-inspection = "The 1/16 shank enters to the bottom; {{cad.end_hole_depth_min_in:.2dot}}–{{cad.end_hole_depth_max_in:.2dot}} deep at full diameter."
+inspection = "The 1/16 shank enters to the bottom; {{cad.end_hole_depth_min_in:.2dot}}–{{cad.end_hole_depth_max_in:.2dot}} deep at full diameter.\nStop: Over {{cad.end_hole_depth_max_in:.2dot}}: scrapped, not reworked; make another from a new screw."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.end_hole_depth_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Shallow (under {{cad.end_hole_depth_min_in:.2dot}}): blow the chips out, a drop of {{fluid.drill}} on the drill, and run the same drill back in, spindle running, on the quill zero (the tailstock still locked), until the scale reads .130; then check again as the operation before."
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Deep (over {{cad.end_hole_depth_max_in:.2dot}}), or still shallow after the second pass: scrapped, not reworked; make another from a new screw."
+speed_kind = "spindle"
+tool = "drill-1-16"
+drilling = "twist_drill"
+sizing = "other"
+instruction = "If under {{cad.end_hole_depth_min_in:.2dot}} in Op 90: the 1/16 drill back in the chuck, a drop of {{fluid.drill}} on it; spindle running, feed it in until its point just starts to cut on the hole's bottom and zero the quill scale there. Feed on by {{cad.end_hole_depth_mm:in.3dot}} less the Op 90 depth, then Op 90 again; still shallow: scrapped."
+settings = "lathe-drill-1-16-18-8"
+cut_diameter_mm = 1.5875
+hole_depth_mm = "{{process.drill_depth_mm}}"
+fluid = "drill"
+peck = { step_mm = 1.5875, retract = "full" }
+peck_reason = "18-8 makes stringy chips that pack in a .0625 drill's flutes and snap it: backing fully out every .06 clears them"
 
 [[setups]]
 machine_kind = "other"

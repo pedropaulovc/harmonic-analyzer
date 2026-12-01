@@ -9,7 +9,7 @@
   <circle class="holes" cx="123.7" cy="137.3" r="6"/>
   <circle class="holes" cx="107.6" cy="202.7" r="6"/>
   <line class="leader" x1="700" y1="270" x2="664" y2="192"/>
-  <text class="label" x="580" y="284">pivot .2500, top relief</text>
+  <text class="label" x="580" y="284">pivot Ø{{cad.pivot_bore_dia_nominal_in:.3dot}} reamed, top relief</text>
   <line class="leader" x1="520" y1="270" x2="619" y2="193"/>
   <text class="label" x="400" y="284">hold-down, cbore under</text>
   <line class="leader" x1="200" y1="270" x2="110" y2="206"/>
