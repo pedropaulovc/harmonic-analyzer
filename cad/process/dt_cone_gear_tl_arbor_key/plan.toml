@@ -84,7 +84,7 @@ ref = "sharpening-stone-two-grit"
 [[setups]]
 machine_kind = "other"
 title = "Bench: mike the bar, chamfer the bottom edges to scribed lines"
-uses = ["soft-jaws"]
+uses = ["soft-jaws", "saw"]
 machine = "Bench, surface plate and bench vise with aluminium soft jaws"
 holding = "The 1/16 square bar on the surface plate to scribe, then lying in the bench vise's aluminium soft jaws, gripped along its first 1 in on the two side faces beside B, B up 1/32 in above the jaw tops."
 envelope = "other"
