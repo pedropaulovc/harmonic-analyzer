@@ -245,7 +245,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If a reading is over {{cad.length_max_in:.3dot}}: the cut is the thickest reading less .118. If the thinnest reading less that cut is under {{cad.length_min_in:.3dot}}, or a reading is under {{cad.length_min_in:.3dot}}: scrap it and make another from Setup 1. Otherwise bond it to the plate again as Ops 40–50, its V hole over the V drill's shank stood in the plate's hole (lifted out once the CA sets); zero the DRO Z on the out face, face to Z minus the cut, then Op 100 again."
+instruction = "If a reading is over {{cad.length_max_in:.3dot}}: the cut is the thickest reading less .118. If the thinnest reading less that cut is under {{cad.length_min_in:.3dot}}, or a reading is under {{cad.length_min_in:.3dot}}: scrap it and make another from Setup 1. Otherwise bond it to the plate again as Ops 40–50, the V drill in the tailstock chuck as Op 90, run by hand into the plate's hole through the disc's V hole to centre it (backed out once the CA sets); zero the DRO Z on the out face, face to Z minus the cut, then Op 100 again."
 
 [[setups]]
 machine_kind = "lathe"
