@@ -327,3 +327,22 @@ def test_approved_cnc_endmill_kit_rejects_prechips_overlap_and_oversize_radius()
     bad_deferred = {**tools, "roughing-endmill-cobalt-1-2": {"status": "to_order"}}
     with pytest.raises(ValueError, match="deferred end-mill records remain"):
         _verify_cnc_endmill_kit(bad_deferred, shop_tools, known_numbers)
+
+
+def test_pin_gauge_inventory_retires_full_plus_sets_for_singles() -> None:
+    """Owner ruling 2026-11-30 (Pedro): no full Class ZZ plus pin-gauge sets;
+    inventory tracks only the ordered minus sets plus individual plus pins."""
+    import _process_plans
+
+    inventory_gauges = _shop_equipment.load()["gauges"]
+    shop = _process_plans.load_shop()
+    assert "pin-gauges" not in inventory_gauges
+    assert "pin-gauges" not in shop["gauges"]
+    assert "pin-gauges" not in shop["tools"]
+    assert inventory_gauges["pin-gauges-minus"]["status"] == "not_received"
+    assert "pin-gauges-minus" in shop["gauges"]
+    assert "pin-gauges-minus" in shop["tools"]
+    for single in ("zz-pins-1440-1480", "gauge-pin-0470", "gauge-pin-0400"):
+        assert inventory_gauges[single]["status"] == "to_order", single
+        assert single in shop["tools"], single
+    assert "zz-pins-1440-1480" in shop["gauges"]

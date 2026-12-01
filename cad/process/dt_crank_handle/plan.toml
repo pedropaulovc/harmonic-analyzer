@@ -16,7 +16,7 @@ ref = "drill-25"  # Drills #25
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges .011-.500"
-ref = "pin-gauges"  # A1-pin-set-061-250, A1-pin-set-061-500-combined
+ref = "pin-gauges-minus"  # A1-pin-set-061-250, A1-pin-set-061-500-combined
 
 [[tools]]
 # Owner ruling 2026-11-23, tool audit Q14: "DRILL #20" (it was a .1610

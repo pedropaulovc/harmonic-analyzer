@@ -46,7 +46,7 @@ ref = "gear-cutters-48dp-20pa"  # F-gear-cutter-10-289-481
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauge .040"
-ref = "pin-gauges"  # A1-pin-set-011-060
+ref = "pin-gauges-minus"  # A1-pin-set-011-060
 
 # Tool audit 2026-11-23 (row straightedge): the straightedge is the owned
 # 12 in Starrett combination square's blade; nothing to buy.

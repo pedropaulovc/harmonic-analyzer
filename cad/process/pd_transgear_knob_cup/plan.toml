@@ -26,7 +26,7 @@
 # journal, and this cup after it, are made once that ream is done; the cup
 # waits for step 24.
 #
-# Not on hand (cad/config/shop-equipment/gauges.toml pin-gauges, to order;
+# Not on hand (cad/config/shop-equipment/gauges.toml pin-gauges-minus, to order;
 # owner 2026-11-21: "ill buy pin gauges"): the .113 and .117 pins for the web
 # hole and the .250-.254 pins for the pilot. The pilot is accepted on its
 # mate (traveler-guidelines T0; traveler review 2026-11-24, three runs: two
@@ -149,7 +149,7 @@ ref = "feeler-gauges"
 [[tools]]
 id = "pins"
 name = "Pin gauges .113, .117 and .250–.254"
-ref = "pin-gauges"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "file"
@@ -249,7 +249,7 @@ diagram = { file = "diagrams/bar-pilot.svg", alt = "To scale: the 1/4 end mill f
 settings = "lathe-plunge-1-4-c360"
 cut_diameter_mm = "{{process.pilot_cutter_dia_mm}}"
 inspection = "Accepted on its mate (drawing note 2: clearance {{cad.pilot_diametral_clearance_min_in:.4dot}}–{{cad.pilot_diametral_clearance_max_in:.3dot}} on the {{cad.pilot_mate}} journal): the journal's end enters to the floor; P less J {{cad.pilot_diametral_clearance_min_in:.4dot}}–{{process.pilot_pin_over_journal_max_in:.3dot}}. Depth {{cad.pilot_depth_min_in:.3dot}}–{{cad.pilot_depth_max_in:.3dot}} from the faced end, calipers' depth rod beside the #33 hole (a supply size); write it down."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = [6.35, 6.4516] }, { gauge = "micrometers", band_mm = [0.0127, 0.1016] }, { gauge = "calipers", band_mm = "{{cad.pilot_depth_band_mm}}" }]
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = [6.35, 6.4516] }, { gauge = "micrometers", band_mm = [0.0127, 0.1016] }, { gauge = "calipers", band_mm = "{{cad.pilot_depth_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -339,12 +339,12 @@ instruction = "Break both ends of the #33 hole with the deburring set's scraper 
 [[setups.operations]]
 instruction = "Web hole: the {{cad.web_hole_dia_min_in:.3dot}} pin enters it and the {{cad.web_hole_dia_max_in:.3dot}} pin does not."
 inspection = "Web hole Ø{{cad.web_hole_dia_min_in:.3dot}}–{{cad.web_hole_dia_max_in:.3dot}}. Out: the cup is scrap, not reworked; make another from Setup 1."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.web_hole_dia_band_mm}}" }]
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.web_hole_dia_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Pilot again, after Setup 2's jaws held it: the {{cad.pilot_mate}} journal's end still enters to the floor, tried at three places round the mouth (a jaw-pressed wall closes the pilot)."
 inspection = "The journal's end enters to the floor at all three places and pin P of Op 70 still enters. Either refused: the cup is scrap, not reworked; make another from Setup 1."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = [6.35, 6.4516] }]
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = [6.35, 6.4516] }]
 
 [[setups.operations]]
 instruction = "Finish (drawing: {{cad.finish}}): wipe the cup clean and give its outside a light coat of {{fluid.finish}}; keep the pilot dry and oil-free for its LOCTITE 641 bond on {{cad.pilot_mate}} at MHA-PD-00 step 24, which also faces the front face to the fitted pilot depth."

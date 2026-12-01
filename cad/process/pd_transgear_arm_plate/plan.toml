@@ -76,7 +76,7 @@
 # FLAGGED: to buy: the stock (stock.1018-flat-1-4x1-1-2), the over/under
 # reamer set whose .4385 member reams K (tools.reamer-4385, Shars 404-7303),
 # the 3/8 in 82° countersink (tools.riser-countersink) and the pin gauges
-# (gauges.pin-gauges): the .250 for the countersinks, the .450 for K's
+# (gauges.pin-gauges-minus): the .250 for the countersinks, the .450 for K's
 # chamfer and the .438 that stands in K as the plug the calipers read from.
 #
 # K (rule 4, form 2, the bush made to the hole; the owner on the

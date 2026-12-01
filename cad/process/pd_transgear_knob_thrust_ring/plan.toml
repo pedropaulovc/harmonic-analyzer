@@ -15,7 +15,7 @@
 # left parted. Bench: deburr, check the bore with pin gauges (F drill, the
 # DRILLED HOLES row), the length again.
 #
-# Not on hand (cad/config/shop-equipment/gauges.toml pin-gauges, to order;
+# Not on hand (cad/config/shop-equipment/gauges.toml pin-gauges-minus, to order;
 # owner 2026-11-21: "ill buy pin gauges"): the .257 and .261 pins of the
 # .061-.500 set for the bore check.
 title = "Transgear Knob Thrust Ring"
@@ -98,7 +98,7 @@ ref = "feeler-gauges"
 [[tools]]
 id = "pins"
 name = "Pin gauges .257 and .261"
-ref = "pin-gauges"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "file"
@@ -252,7 +252,7 @@ instruction = "Chamfer both ends of the bore with the deburring set's countersin
 [[setups.operations]]
 instruction = "Bore: the {{cad.bore_dia_min_in:.3dot}} pin enters from both ends and the {{cad.bore_dia_max_in:.3dot}} pin enters from neither. Length again across the faces at three places round the rim."
 inspection = "Bore Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}; length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} at every place."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.bore_dia_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "A ring failing Op 120 is scrapped, not reworked: make another from Setup 1 on the bar."

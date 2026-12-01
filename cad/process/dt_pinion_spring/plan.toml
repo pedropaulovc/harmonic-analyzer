@@ -31,7 +31,7 @@
 #   degrease (FINISH).
 #
 # Flagged: the 17-7 PH roll (McMaster-Carr 2325K19) and the pin gauges
-# (gauges.pin-gauges) are to order, not on hand; the spoil plate and the
+# (gauges.pin-gauges-minus) are to order, not on hand; the spoil plate and the
 # drill cover are to make from owned 6061.
 title = "Pinion Return Leaf Spring"
 part = "{{cad.drawing_number}}"
@@ -280,7 +280,7 @@ ref = "protractor"
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges (Class ZZ set)"
-ref = "pin-gauges"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "probe"
@@ -455,7 +455,7 @@ steps = [
 [[setups.operations]]
 instruction = "Gauge the hole: the {{process.hole_pin_min_in:.3dot}} pin enters it, the {{process.hole_pin_max_in:.3dot}} pin does not."
 inspection = "Hole Ø{{cad.hole_dia_min_in:.4dot}}–{{cad.hole_dia_max_in:.4dot}}."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.hole_dia_band_mm}}" }]
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.hole_dia_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "The {{process.hole_pin_min_in:.3dot}} pin does not enter or the {{process.hole_pin_max_in:.3dot}} pin enters: scrap the piece and start again from Setup 1."

@@ -31,7 +31,7 @@
 # width and the offcut's size are owner facts to measure (#3754).
 #
 # Flagged: the key stock (stock-to-order.toml c360-square-5mm-key), the
-# .040 pin gauge of Op 70's depth check (gauges.pin-gauges) and the bench
+# .040 pin gauge of Op 70's depth check (gauges.pin-gauges-minus) and the bench
 # vise's aluminium soft jaws (tools-hand.toml soft-jaws-aluminium-5) are to
 # order; the junior hacksaw that cuts the strips (junior-hacksaw) is on hand. The groove's
 # stations are read off a gauge block standing in it (Op 250). The

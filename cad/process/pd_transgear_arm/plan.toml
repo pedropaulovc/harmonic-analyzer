@@ -28,7 +28,7 @@
 #
 # To order (not owned): the 12095 bar (stock.1018-ground-flat-3-8x1, one
 # 12 in length), the pin-gauge set for the pin
-# bore's one check (pin-gauges: its .127 pin must not enter, the upper end
+# bore's one check (pin-gauges-minus: its .127 pin must not enter, the upper end
 # of the bond clearance MHA-PD-23's drawing prints, on its smallest shank; owner ruling
 # 2026-11-24, fit audit question 4: the bore prints the .1260 reamer's
 # size with no band and the MHA-PD-23 pin is bonded in it, so the Class X
@@ -295,7 +295,7 @@ ref = "sharpening-stone-two-grit"
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges: .196 and .200 for the pivot bore and the pins beside them; .126 and .127 for the pin bore"
-ref = "pin-gauges"
+ref = "pin-gauges-minus"
 [[tools]]
 id = "square"
 name = "12 in combination square"

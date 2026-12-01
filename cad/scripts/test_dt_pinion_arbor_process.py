@@ -180,7 +180,7 @@ def test_the_bench_gauges_read_inside_the_drawings_bands():
     # Fit audit F15: the MHA-DT-VN-63 pin is the pin hole's gauge (it must
     # drive, not enter by hand); no gauge pin is bought for it.
     refs = {t["ref"] for t in plan["tools"]}
-    assert not refs & {"gauge-pin-0625", "pin-gauges"}
+    assert not refs & {"gauge-pin-0625", "pin-gauges", "pin-gauges-minus"}
     # The station reads over the 1/16 drill's shank.
     low, _high = (v / IN for v in f["pin_hole"]["dia"])
     assert p["pin_shank_in"] == pytest.approx(low, abs=1e-4)

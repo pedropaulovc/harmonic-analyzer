@@ -150,7 +150,7 @@ tap_x_mm = 12.7
 bore_y_mm = 12.7
 # Position checks, on the height gauge over pins: the bore's GO pin (the
 # Class ZZ pin Setup 8 mikes) and, in B, the largest pin of the .001-step
-# pin-gauge sets that enters it (gauges.pin-gauges; its size written
+# minus pin-gauge set that enters it (gauges.pin-gauges-minus; its size written
 # here). Each reading's error is the pins' play (each pin rests on its
 # hole's low side) plus the gauge's .001 count: from A, the bore's
 # (.5000 − .4985)/2 and half a count, .00125; from B, the difference of two
@@ -308,11 +308,11 @@ id = "pins-4985"
 name = "Class ZZ pins: .4985 plus (GO) and .500 minus (NO-GO)"
 ref = "zz-pins-4985-5000"
 # Datum B's stand-in for the position checks: the largest pin of the
-# .001-step sets that enters the #30 hole (to order with the sets).
+# .001-step minus set that enters the #30 hole (ordered, not yet received).
 [[tools]]
 id = "pin-gauges"
-name = "Pin gauge sets, .061-.250 minus and plus"
-ref = "pin-gauges"
+name = "Pin gauge set, .061-.250 minus"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "gauge-blocks"
@@ -665,7 +665,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Datum B's pin, every blank: the largest pin of the minus and plus pin-gauge sets that enters B to the bottom. Write its size on this sheet beside the blank's number; it stands in B for this setup's checks; keep it with the blank for Setup 9's bore from B."
+instruction = "Datum B's pin, every blank: the largest pin of the minus pin-gauge set that enters B to the bottom. Write its size on this sheet beside the blank's number; it stands in B for this setup's checks; keep it with the blank for Setup 9's bore from B."
 
 [[setups.operations]]
 instruction = "Datum B's stations, B's pin standing in B: calipers outside from S over the pin, less half the pin's written size; on the first blank also from F the same way (the program holds it for the next). Write each blank's B-from-S reading on this sheet beside its number: Setup 8 places the bore .300 from it. B's squareness to A (the drawing's ⊥) is held by this setup, not measured: A is faced and B drilled in the one clamping."

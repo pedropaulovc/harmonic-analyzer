@@ -55,7 +55,7 @@
 # MHA-PD-14 at assembly).
 #
 # To buy (flagged): the bar itself (stock.1018-flat-3-8x1, to_order) before
-# Setup 1; the pin-gauge sets (gauges.pin-gauges, to_order) before Setup 3,
+# Setup 1; the pin-gauge sets (gauges.pin-gauges-minus, to_order) before Setup 3,
 # for the .125 pin at the moving jaw and the hole and slot sizes. The
 # Fisher tap guide (tools.tap-guide-fisher, to_order, owner ruling
 # 2026-11-22) before Setup 5's tap stop.
@@ -368,7 +368,7 @@ ref = "deburring-set"
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges .011-.500"
-ref = "pin-gauges"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "air-chamfer"
@@ -612,7 +612,7 @@ instruction = "File done, still clamped: gauge both clamp holes and clamp hole 1
 instruction_detailed = "File done, still clamped: the pin gauges in both clamp holes; the calipers' inside jaws across clamp hole 1's counterbore and their depth rod on its floor, the calipers' end on F."
 inspection = "Clamp holes Ø{{cad.clamp_hole_1_dia_min_in:.3dot}}–{{cad.clamp_hole_1_dia_max_in:.3dot}}: the .196 pin enters, the .200 does not. Counterbore Ø{{cad.clamp_hole_1_cbore_dia_min_in:.3dot}}–{{cad.clamp_hole_1_cbore_dia_max_in:.3dot}}, {{cad.clamp_hole_1_cbore_depth_min_in:.2dot}}–{{cad.clamp_hole_1_cbore_depth_max_in:.2dot}} deep from F. The .196 refused: the #9 drill through by hand. Counterbore small or shallow: the 5/16 end mill tight in its collet, run pd-support-bar-03-end-a again from its start (only traced again); gauge again. The .200 entering, or the counterbore large or deep: scrap it and make another from Setup 1."
 gauge_checks = [
-  { gauge = "pin-gauges", band_mm = "{{cad.clamp_hole_1_dia_band_mm}}" },
+  { gauge = "pin-gauges-minus", band_mm = "{{cad.clamp_hole_1_dia_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.clamp_hole_1_cbore_dia_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.clamp_hole_1_cbore_depth_band_mm}}" },
 ]
@@ -681,7 +681,7 @@ instruction = "File done, still clamped: gauge both slots and slot 4's counterbo
 instruction_detailed = "File done, still clamped: the pin gauges along both slots; the calipers' inside jaws across slot 4's counterbore and their depth rod on its floor, the calipers' end on F."
 inspection = "Slots {{cad.clamp_slot_3_width_min_in:.3dot}}–{{cad.clamp_slot_3_width_max_in:.3dot}} wide: the .196 pin slides the slot's length, the .200 does not enter. Counterbore {{cad.clamp_slot_4_cbore_width_min_in:.3dot}}–{{cad.clamp_slot_4_cbore_width_max_in:.3dot}} wide, {{cad.clamp_slot_4_cbore_depth_min_in:.2dot}}–{{cad.clamp_slot_4_cbore_depth_max_in:.2dot}} deep from F. A slot or the counterbore narrow, or it shallow: run pd-support-bar-04-slots again from its start (only traced again, less the cutter's spring); gauge again. The .200 entering, or the counterbore wide or deep: scrap it and make another from Setup 1."
 gauge_checks = [
-  { gauge = "pin-gauges", band_mm = "{{cad.clamp_slot_3_width_band_mm}}" },
+  { gauge = "pin-gauges-minus", band_mm = "{{cad.clamp_slot_3_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.clamp_slot_4_cbore_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.clamp_slot_4_cbore_depth_band_mm}}" },
 ]

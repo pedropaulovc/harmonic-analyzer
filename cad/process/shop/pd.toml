@@ -117,6 +117,16 @@ description = "Straightedge"
 # common.toml for #3743.)
 [tools.gauge-pin-0625]  # MHA-PD-10 .002 TIR TO A Ø.0625 PIN
 description = "Gauge pin .0625 in, class ZZ"
+# MHA-PD-02 platen guide holes Ø.144-.148 (guide_b1): GO is a Class ZZ .1440
+# plus single (gauges.toml zz-pins-1440-1480, to_order; owner ruling
+# 2026-11-30), NO-GO is the .148 minus pin of the .061-.500 minus box
+# (gauges.pin-gauges-minus). Resolution is one pin's Class ZZ tolerance,
+# .0002 in = 0.00508 mm.
+[gauges.zz-pins-1440-1480]
+range_mm = [3.658, 3.7596]
+resolution_mm = 0.00508
+[tools.zz-pins-1440-1480]
+description = "Class ZZ pins for .144-.148: GO .144 plus (single), NO-GO .148 minus (the .061-.500 minus set)"
 [tools.dial-indicators]  # MHA-PD-13 compound set to the dish flank; inventory gauges.dial-indicators, gauges.mag-base
 description = ".001 in dial indicator on its magnetic base"
 short = "dial indicator"

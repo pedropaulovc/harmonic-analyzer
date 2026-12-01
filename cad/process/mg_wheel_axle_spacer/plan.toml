@@ -88,7 +88,7 @@ ref = "jig-files"
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges (Class ZZ set)"
-ref = "pin-gauges"
+ref = "pin-gauges-minus"
 
 [[setups]]
 machine_kind = "lathe"
@@ -198,7 +198,7 @@ instruction = "Deburr: break the outside edges and both ends of the hole, R{{cad
 [[setups.operations]]
 instruction = "The hole takes the {{cad.bore_dia_min_in:.3dot}} pin gauge and not the {{cad.bore_dia_max_in:.3dot}}."
 inspection = "Hole Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }]
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.bore_dia_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "A spacer failing the hole check in Op 90 is scrapped, not reworked: make another from Setup 1."

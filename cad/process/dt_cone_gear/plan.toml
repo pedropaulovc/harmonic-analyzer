@@ -41,8 +41,13 @@ ref = "feeler-gauges"  # F-feeler-66MA; repointed from the Starrett 66MA (owner 
 
 [[tools]]
 id = "pin-gauges"
-name = "Pin gauges .011-.500"
-ref = "pin-gauges"  # A1-pin-set-011-060; the over-pins pair (.040); the bores print their reamer's size, no pin read (fit audit 2026-11-23)
+name = "Pin gauges .011-.500 minus"
+ref = "pin-gauges-minus"  # A1-pin-set-011-060; one pin of the over-pins pair (.040); the bores print their reamer's size, no pin read (fit audit 2026-11-23)
+
+[[tools]]
+id = "gauge-pin-0400"
+name = "Pin gauge .040 plus (Class ZZ single)"
+ref = "gauge-pin-0400"  # owner ruling 2026-11-30: second pin of the .040 over-pins pair
 
 [[tools]]
 id = "arbor-press"

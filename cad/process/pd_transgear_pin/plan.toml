@@ -73,7 +73,7 @@
 #
 # Flagged (to order): the .020 grooving tool, the sharp-nose turning tool
 # (cad/config/shop-equipment/tools-special-cutters.toml), the radius gauge
-# set (radius-gauges, Haas Tooling 09-0241, ordered 2026-11-28, not received), the pin-gauge set (pin-gauges) and the
+# set (radius-gauges, Haas Tooling 09-0241, ordered 2026-11-28, not received), the pin-gauge set (pin-gauges-minus) and the
 # .1260 reamer (the arm's and the bushings' own). The junior hacksaw that
 # slits the bush is on hand.
 # The arm MHA-PD-18, the sleeve MHA-PD-10 and both bushings MHA-PD-24 and
@@ -212,7 +212,7 @@ head_turn_end_z_mm = -58.166
 [[tools]]
 id = "pins"
 name = "Pin gauge set, the .126 and .127 pins"
-ref = "pin-gauges"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "saw"

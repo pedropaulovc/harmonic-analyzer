@@ -35,7 +35,7 @@
 # dt-crank-pin-01-ring-hole); 3 bench: deburr, check, oil (FINISH: as supplied; oiled).
 #
 # Flagged: the taper pin (McMaster 98390A254, pack of 25) is to order, not
-# on hand. The pin gauges (gauges.pin-gauges) are to order.
+# on hand. The pin gauges (gauges.pin-gauges-minus) are to order.
 title = "Crank Pin"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -130,7 +130,7 @@ spot_projection_min_mm = 22.0
 drill_45_projection_min_mm = 26.0
 # Setup 3: the hole's station from the big end's rim, the drawing's .14-.16.
 # The largest pin gauge D that enters the hole (the .001 steps of
-# gauges.pin-gauges) is read to its far side with the calipers, the jaw tips
+# gauges.pin-gauges-minus) is read to its far side with the calipers, the jaw tips
 # overlapping the rim's edge .005 at most; the station is the reading less
 # D/2. The ASME crown (about .03 high at the axis over the .1095 radius, a
 # spherical cap of radius .215) stands up to .003 proud of the rim plane .005
@@ -171,7 +171,7 @@ ref = "soft-jaws-aluminium-5"
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges (Class ZZ set)"
-ref = "pin-gauges"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "gauge-blocks-mitutoyo"
@@ -283,7 +283,7 @@ instruction = "Take the burr off both mouths of the hole with a few light stroke
 [[setups.operations]]
 instruction = "Gauge the hole: a {{cad.ring_hole_dia_min_in:.3dot}} pin gauge enters it through, a {{cad.ring_hole_dia_max_in:.3dot}} pin gauge does not."
 inspection = "Hole Ø{{cad.ring_hole_dia_min_in:.3dot}}–{{cad.ring_hole_dia_max_in:.3dot}}."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.ring_hole_dia_band_mm}}" }]
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.ring_hole_dia_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "The {{cad.ring_hole_dia_min_in:.3dot}} pin gauge does not enter: look for a burr at the mouths, deburr as Op 100 and gauge again. Still does not enter, or the {{cad.ring_hole_dia_max_in:.3dot}} pin gauge enters: scrap the pin and take another from the pack (Setup 1)."

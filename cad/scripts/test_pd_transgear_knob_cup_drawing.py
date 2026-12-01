@@ -663,7 +663,7 @@ def test_the_cup_travelers_pilot_gauge_bands_follow_the_spec():
         for check in operation.get("gauge_checks", [])
         if isinstance(check, dict) and not isinstance(check["band_mm"], str)
     ]
-    pins = [check["band_mm"] for check in checks if check["gauge"] == "pin-gauges"]
+    pins = [check["band_mm"] for check in checks if check["gauge"] == "pin-gauges-minus"]
     micrometers = [check["band_mm"] for check in checks if check["gauge"] == "micrometers"]
     assert len(pins) == 2 and len(micrometers) == 1
     for band in pins:

@@ -117,12 +117,15 @@ def test_the_plan_is_an_enrolled_traveler_and_cam_stem() -> None:
     # Warner holder is owned. The finish's ISO VG 32 machine oil is to buy
     # (cad/process/shop/fluids.toml). The inventory holds each status.
     tools = {t["id"]: t for t in PLAN["tools"]}
-    to_order = {key for key, status in _statuses().items() if status == "to_order"}
+    statuses = _statuses()
+    to_order = {key for key, status in statuses.items() if status == "to_order"}
     assert to_order - set(PLAN.get("stock_refs", ())) == {
         "insert-tcgt-21-51-hal",
         "oil-iso-vg32",
-        *(tools[i]["ref"] for i in ("reamer-0930", "reamer-0615", "pin-gauges", "soft-jaws")),
+        *(tools[i]["ref"] for i in ("reamer-0930", "reamer-0615", "soft-jaws")),
     }
+    assert tools["pin-gauges"]["ref"] == "pin-gauges-minus"
+    assert statuses["pin-gauges-minus"] == "not_received"
     assert "drill-11" in tools and not {"reamer-1920", "drill-14"} & set(tools)
     assert not any(k.startswith("zz-") for k in tools)
     used = {

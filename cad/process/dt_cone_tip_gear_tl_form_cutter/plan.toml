@@ -245,9 +245,14 @@ name = "Fly cutter bar MHA-DT-37-TL-02"
 ref = "dt-cone-tip-cutter-bar"
 
 [[tools]]
-id = "pins"
-name = "Pin gauges, the .047 minus and the .047 plus"
-ref = "pin-gauges"
+id = "pin-0470-minus"
+name = "Pin gauge .047 minus (from the .011–.060 minus set)"
+ref = "pin-gauges-minus"
+
+[[tools]]
+id = "pin-0470-plus"
+name = "Pin gauge .047 plus (Class ZZ single)"
+ref = "gauge-pin-0470"
 
 [[setups]]
 machine_kind = "other"
@@ -383,7 +388,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rod_length_band_mm}}" }]
 [[setups]]
 machine_kind = "other"
 title = "Lathe and mill: the soft trial cut"
-uses = ["cutter-bar", "pins"]
+uses = ["cutter-bar", "pin-0470-minus", "pin-0470-plus"]
 machine = "PM-1127VF-LB lathe, then PM-30MV CNC, as the MHA-DT-37 traveler"
 holding = "The trial blank is held, zeroed and cut as the MHA-DT-37 traveler holds, zeroes and cuts its gear blank: this setup follows that traveler's turning and gear-cutting setups, the bit (soft, cut to length) in MHA-DT-37-TL-02 as the cutter."
 indexing = "none"

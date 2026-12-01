@@ -62,10 +62,10 @@
 # Zeroing (#3867): X, Y and Z are the 3D probe, touched as the standing
 # page's Zeroing row says.
 #
-# Guide holes: accepted with Class ZZ pin gauges, the band's low limit as a
-# plus pin (GO) and its high limit as a minus pin (NO-GO)
-# (cad/config/shop-equipment/ gauges.pin-gauges, to buy; owner ruling
-# 2026-11-21: "ill buy pin gauges").
+# Guide holes: accepted with Class ZZ pin gauges, the band's low limit (.144)
+# as a plus single (cad/config/shop-equipment/ gauges.zz-pins-1440-1480,
+# to_order; owner ruling 2026-11-30) and its high limit (.148) as a minus pin
+# from the ordered minus sets (gauges.pin-gauges-minus, not_received).
 #
 # Form: the drawing carries no flatness frame (#2411); the thickness is a
 # feature of size, so its ASME Y14.5 Rule #1 envelope, perfect form at the
@@ -376,10 +376,14 @@ id = "feeler-gauges"
 name = "Feeler gauges"
 ref = "feeler-gauges"
 [[tools]]
-id = "pin-gauges"
-name = "Pin gauges {{cad.guide_b1_dia_min_in:.3dot}} plus, {{cad.guide_b1_dia_max_in:.3dot}} minus"
-ref = "pin-gauges"  # A1-pin-set-061-500-combined and its plus set
-description = "Class ZZ pin gauges: the {{cad.guide_b1_dia_min_in:.3dot}} plus pin (GO) and the {{cad.guide_b1_dia_max_in:.3dot}} minus pin (NO-GO)"
+id = "pins-1440"
+name = "Pin gauges {{cad.guide_b1_dia_min_in:.3dot}} plus (single), {{cad.guide_b1_dia_max_in:.3dot}} minus"
+ref = "zz-pins-1440-1480"
+description = "Class ZZ pin gauges: the {{cad.guide_b1_dia_min_in:.3dot}} plus pin (single, GO) and the {{cad.guide_b1_dia_max_in:.3dot}} minus pin (from the .061-.500 minus set, NO-GO)"
+[[tools]]
+id = "pin-gauges-minus"
+name = "Pin gauge {{cad.guide_b1_dia_max_in:.3dot}} minus (from the .061-.500 minus set)"
+ref = "pin-gauges-minus"
 [[tools]]
 id = "tape"
 name = "ScotchBlue 2090 blue painter's tape, 1.41 in"
@@ -895,7 +899,7 @@ feed = "by hand, T-handle tap wrench"
 [[setups]]
 machine_kind = "other"
 title = "Free, deburr, inspect"
-uses = ["feeler-gauges", "probe"]
+uses = ["feeler-gauges", "pin-gauges-minus", "probe"]
 machine = "PM-30MV table, spindle off (free the platen; the bar stays clamped; the spindle runs only if op 610 skims B), then bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished platen seen on its back face, as drawn: sockets A1–A4, guide holes B1–B10 with their counterbores on the far side; the length, the height, B1's station and height from the left and bottom edges." }
@@ -912,7 +916,7 @@ gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.back_face_thickness_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.guide_b1_station_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.guide_b1_height_band_mm}}" },
-  { gauge = "pin-gauges", band_mm = "{{cad.guide_b1_dia_band_mm}}" },
+  { gauge = "zz-pins-1440-1480", band_mm = "{{cad.guide_b1_dia_band_mm}}" },
 ]
 
 [[setups.operations]]

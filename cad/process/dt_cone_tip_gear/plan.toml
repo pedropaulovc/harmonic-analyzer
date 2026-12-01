@@ -18,8 +18,13 @@ stock_refs = ["c675-round-5-8"]
 
 [[tools]]
 id = "pin-gauges"
-name = "Pin gauges .011-.500"
-ref = "pin-gauges"  # A1-pin-set-011-060; the T006 over-pins pair (.047); the stems print their bands, read with the micrometers (D50, D51 as amended)
+name = "Pin gauges .011-.500 minus"
+ref = "pin-gauges-minus"  # A1-pin-set-011-060; one pin of the T006 over-pins pair (.047); the stems print their bands, read with the micrometers (D50, D51 as amended)
+
+[[tools]]
+id = "gauge-pin-0470"
+name = "Pin gauge .047 plus (Class ZZ single)"
+ref = "gauge-pin-0470"  # owner ruling 2026-11-30: second pin of the T006 .047 over-pins pair
 
 [[tools]]
 id = "dt-cone-tip-form-cutter"
