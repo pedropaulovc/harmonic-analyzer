@@ -73,10 +73,11 @@ part = "dt-vn-post-mount-screw"
 # nose radius 0.4 mm = .0157): with DRO X zeroed on the head's Ø and DRO Z on
 # the under-head face, the nose's centre stands r outside both, and a 45°
 # pass tangent to the nose cuts the leg L at a Z move of L + r(2 − √2) =
-# L + .0092. The drawing's .006-.010 is then Z .0152-.0192, held at
-# .016-.019, aimed at .017 (the .008 leg).
-chamfer_z_min_in = 0.016
-chamfer_z_max_in = 0.019
+# L + .0092. The drawing's .006-.010 is then Z .0152-.0192, the acceptance
+# (traveler review r3 of ruling Q10's PR: a narrower held window rejected
+# good legs), aimed at .017 (the .008 leg).
+chamfer_z_min_in = 0.0152
+chamfer_z_max_in = 0.0192
 chamfer_z_aim_in = 0.017
 quantity = 2
 # The bought screw is the blank (stock_fit: envelope X, Y, Z): its head
@@ -317,7 +318,7 @@ instruction = "Compound at 45°, feeding out toward the tailstock; rock the chuc
 settings = "lathe-al-1018"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.head_dia_ref}}"
-inspection = "Chamfer {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}} × 45° (the drawing's band): DRO Z {{process.chamfer_z_min_in:.3dot}}–{{process.chamfer_z_max_in:.3dot}} (the leg + .0092 for the nose radius, held inside).\nStop: Under: another .002 pass. Over: the head's bearing ring is short; scrap the screw, make another."
+inspection = "Chamfer {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}} × 45° (the drawing's band): DRO Z {{process.chamfer_z_min_in:.4dot}}–{{process.chamfer_z_max_in:.4dot}} (the leg + .0092 for the nose radius).\nStop: Under: another .002 pass. Over: the head's bearing ring is short; scrap the screw, make another."
 gauge_checks = "other"
 
 [[setups.operations]]
