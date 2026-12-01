@@ -456,7 +456,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-magnifying-bracket-01-width (`M6 T1`: the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet; set 2450): face the top edge down to Z {{cad.outer_face_length_mm:in.4dot}} in equal levels of {{process.width_level_mm:in.3dot}}, in passes along the blank no wider than {{process.skim_stepover_max_mm:in.3dot}}. Unclamp; calipers across it. Mark this edge F."
+instruction = "Run mg-magnifying-bracket-01-width (`M6 T1`: the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet; set 2450: the display rests near 2485, not 2380): face the top edge down to Z {{cad.outer_face_length_mm:in.4dot}} in equal levels of {{process.width_level_mm:in.3dot}}, in passes along the blank no wider than {{process.skim_stepover_max_mm:in.3dot}}. Unclamp; calipers across it. Mark this edge F."
 settings = "em-half-carbide-1018-3439-face"
 inspection = "Length {{cad.outer_face_length_min_in:.3dot}}–{{cad.outer_face_length_max_in:.3dot}}, O to F, calipers at both ends."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_face_length_band_mm}}" }]
@@ -497,7 +497,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-magnifying-bracket-02-seat (`M6 T1`: the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet; set 2450): face the seat at Z0, {{process.seat_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.skim_stepover_max_mm:in.3dot}}; the file then stops at its `M6 T2`."
+instruction = "Run mg-magnifying-bracket-02-seat (`M6 T1`: the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet; set 2450, display near 2485): face the seat at Z0, {{process.seat_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.skim_stepover_max_mm:in.3dot}}; the file then stops at its `M6 T2`."
 inspection = "At the `M6 T2` stop: the whole end faced, Ra {{cad.seat_finish_ra:.1f}} µm (125 µin) or finer: an even end-mill finish, no tears, no sawn patch left."
 gauge_checks = "other"
 settings = "em-half-carbide-1018-3439-face"
@@ -592,7 +592,7 @@ instruction = "A cold-finished patch left on H: still clamped, `G10 L20 P1 Z(the
 [[setups]]
 machine_kind = "other"
 title = "Low side L to the width; the notch through"
-uses = ["probe"]
+uses = ["pin-gauges", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -613,7 +613,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-magnifying-bracket-04-low (`M6 T1`; set 2650): face L down to Z {{cad.high_side_width_mm:in.4dot}}, {{process.low_skim_mm:in.3dot}} off; then the notch down to Z {{process.notch_through_mm:in.3dot}}, through mg-magnifying-bracket-03-notch's, in {{process.notch_level_mm:in.3dot}} levels; last, the foot's underside pass (climb). The notch opens both mounting holes. Unclamp; mic the width; calipers the foot; each mounting hole from L: calipers from L over a pin in it, less half the pin's Ø (.051). Mark this face L."
+instruction = "Run mg-magnifying-bracket-04-low (`M6 T1`; set 2650): face L down to Z {{cad.high_side_width_mm:in.4dot}}, {{process.low_skim_mm:in.3dot}} off; then the notch down to Z {{process.notch_through_mm:in.3dot}}, through mg-magnifying-bracket-03-notch's, in {{process.notch_level_mm:in.3dot}} levels; last, the foot's underside pass (climb). The notch opens both mounting holes. Unclamp; mic the width; calipers the foot; each mounting hole from L: calipers from L over the {{cad.mounting_hole_1_dia_min_in:.3dot}} pin gauge in it, less half its Ø. Mark this face L."
 settings = "endmill-carbide-3fl-1-2-1018-cf"
 inspection = "Width {{cad.high_side_width_min_in:.3dot}}–{{cad.high_side_width_max_in:.3dot}}, L to H, miked on the neck and on the foot. Foot {{cad.foot_underside_thickness_min_in:.3dot}}–{{cad.foot_underside_thickness_max_in:.3dot}} thick (the seat to the underside), calipers beside F; no step where the two halves meet. Each mounting hole {{cad.mounting_hole_1_lateral_min_in:.3dot}}–{{cad.mounting_hole_1_lateral_max_in:.3dot}} from L: facing L moves them, so they are gauged here, while L can still come down."
 gauge_checks = [
@@ -628,7 +628,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Width over {{cad.high_side_width_max_in:.3dot}}, or a hole over {{cad.mounting_hole_1_lateral_max_in:.3dot}} from L: take e, the larger of (the width − {{cad.high_side_width_in:.3dot}}) and (that hole's reading − {{cad.mounting_hole_1_lateral_in:.3dot}}). The width less e under {{cad.high_side_width_min_in:.3dot}}: the part is scrap. Else reclamp as before; pick up X0 again, 3D probe on O (the RIGHT side) toward −X, its ball .10 below the blank's top: `G10 L20 P1 X.0549`; `G10 L20 P1 Z(the DRO Z + e)`; run mg-magnifying-bracket-04-low again and measure again. Width under {{cad.high_side_width_min_in:.3dot}}, or a hole under {{cad.mounting_hole_1_lateral_min_in:.3dot}} from L: the part is scrap; make another from Setup 1."
+instruction = "Width over {{cad.high_side_width_max_in:.3dot}}, or a hole over {{cad.mounting_hole_1_lateral_max_in:.3dot}} from L: another e off L takes e off all three. e at least max(width − {{cad.high_side_width_max_in:.3dot}}, larger hole − {{cad.mounting_hole_1_lateral_max_in:.3dot}}), at most min(width − {{cad.high_side_width_min_in:.3dot}}, smaller hole − {{cad.mounting_hole_1_lateral_min_in:.3dot}}); none fits: scrap. Else e midway; reclamp as before; X0 again (3D probe on O toward −X, ball .10 below the top: `G10 L20 P1 X.0549`); `G10 L20 P1 Z(the DRO Z + e)`; run mg-magnifying-bracket-04-low again; measure again. Width or a hole under its band: scrap; make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
