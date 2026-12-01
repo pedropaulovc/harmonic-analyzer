@@ -251,7 +251,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The bar left in the 3-jaw from Setup 1, the jaws not opened: a stub mandrel turned on its end runs true to the spindle. The spacer pushed onto the mandrel's pilot by a flat pusher in the tailstock drill chuck, spindle stopped, until its front face (faced in Setup 1) seats on the mandrel's shoulder; its rim overhangs the shoulder all round."
 datum = "Z0 (carriage DRO): the spacer's rear face as finished in Op 150, {{cad.length_in:.3dot}} out from the mandrel's shoulder: set by touching the AR on the shoulder, faced in Op 100, and setting DRO Z-{{cad.length_in:.3dot}} there. The P1 blade (Ops 110, 160) works from its own holder: the AR's holder comes off and goes back on the toolpost dovetail with its height nut untouched. Op 160's micrometer reading, not the DRO, accepts the length."
-diagram = { file = "diagrams/mandrel-turn.svg", alt = "To scale: the bar stub in the 3-jaw, its parted end faced back and turned into a stub mandrel, body Ø{{process.mandrel_body_dia_in:.2dot}} and pilot {{process.pilot_length_in:.2dot}} long; hatched, what comes off; the AR tool on the pilot, passing toward the chuck." }
+diagram = { file = "diagrams/mandrel-turn.svg", alt = "To scale: the bar stub in the 3-jaw, the AR facing its parted end back .07, fed toward the centre; hatched, what comes off." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = 8.38, minimum_diameter_mm = 4.318, support = "none" }
 
 [[setups.operations]]
@@ -272,6 +272,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Turn the pilot from the tip back to Z-{{process.pilot_length_in:.2dot}}, until the spacer's hole will not quite start on it; feed the AR out along Z-{{process.pilot_length_in:.2dot}} on the last pass: the shoulder's face. Turn the body behind it to Ø{{process.mandrel_body_dia_in:.2dot}}, {{process.mandrel_body_length_in:.2dot}} long. Then fit the pilot: passes of .0002 a side, trying the spacer between, until it starts by hand about .05 and goes no further. Touch the AR on the shoulder and set DRO Z-{{cad.length_in:.3dot}} there."
+diagram = { file = "diagrams/mandrel-pilot.svg", alt = "To scale: the AR turning the faced bar end into the stub mandrel, body Ø{{process.mandrel_body_dia_in:.2dot}} and pilot {{process.pilot_length_in:.2dot}} long, passing toward the chuck; hatched, what comes off." }
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
@@ -299,7 +300,7 @@ instruction = "Spacer off the lathe: deburr the hole's mouth in the front face (
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The pusher: the 1 in piece sawn off the bar before Setup 1 (stock line). File its sawn end flat and break its edges; chuck the other end in the tailstock drill chuck."
+instruction = "The pusher: the 1 in piece sawn off the bar before Setup 1 (This job). File its sawn end flat and break its edges; chuck the other end in the tailstock drill chuck."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -345,7 +346,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr the outside edges with the smooth file: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, without touching either face's flat. Break both ends of the hole again only if a burr stands, with a light twist of the countersink."
+instruction = "Deburr the outside edges with the smooth file: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, without touching either face's flat. Break the hole's mouth in the rear face with a light twist of the countersink, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; the front mouth again only if a burr stands."
 
 [[setups.operations]]
 instruction = "Try the {{cad.bore_mate}} screw's shoulder in the hole from both ends: it slides through by hand."

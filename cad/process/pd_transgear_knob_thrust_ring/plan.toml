@@ -251,11 +251,11 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Chamfer both ends of the bore with the deburring set's countersink by hand, a few twists at a time, until each mouth reads the bore plus .012–.020 across (the calipers' inside jaw tips): the sheet's .006 MIN X 45° each end, the title block's chamfer {{cad.chamfer_max_in:.3dot}} max. No burr standing on either face."
+instruction = "Chamfer both ends of the bore with the deburring set's countersink by hand, a few twists at a time, until each mouth reads at least the bore plus .012 and at most Ø.28 across (the calipers' inside jaw tips): the sheet's .006 MIN X 45° each end, the title block's chamfer {{cad.chamfer_max_in:.3dot}} max. No burr standing on either face."
 
 [[setups.operations]]
 instruction = "Bore, with the pin gauges: the {{cad.bore_dia_min_in:.3dot}} pin from both ends, then the {{cad.bore_dia_max_in:.3dot}} pin from both ends."
-inspection = "Bore Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}: the {{cad.bore_dia_min_in:.3dot}} pin enters from both ends and the {{cad.bore_dia_max_in:.3dot}} pin from neither. Outside: scrapped, not reworked; make another from Setup 1 on the bar."
+inspection = "Bore Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}: the {{cad.bore_dia_min_in:.3dot}} pin enters from both ends and the {{cad.bore_dia_max_in:.3dot}} pin from neither. If the {{cad.bore_dia_min_in:.3dot}} pin does not enter or the {{cad.bore_dia_max_in:.3dot}} pin enters: scrap it; make another from Setup 1 on the bar."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }]
 
 [[setups.operations]]
