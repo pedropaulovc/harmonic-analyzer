@@ -82,17 +82,20 @@ PIVOT_BEARING_THICKNESS = PLATE_THICKNESS - PIVOT_BEARING_RELIEF_DEPTH
 # sheet flags this on a leader to the relief in section A-A, names the mate
 # by part number, and states an acceptance a machinist can check by hand
 # (machinist review r1: unflagged under section C-C, "MINIMAL AXIAL PLAY"
-# uncheckable).  Four lines (the layout audit's tall-block limit; r3's six
-# gated) of at most 23 characters: the note stands between the 213.56
-# dimension line and the bore gap it leads into, and its leader (from the
-# note's right end) must pass left of A-A's Ra 1.6 leader.  The plate is
-# the part being fitted, so the mate is the one thing the depth fits to.
+# uncheckable).  At most four lines.  The plate is the part being fitted, so
+# the mate is the one thing the depth fits to.
 # r16: screw locking belongs to assembly installation, not plate acceptance.
+# Owner ruling 2026-11-22 (#3363, option B): the relief goes to the sheet's
+# .010 REF, deeper only until the platform swings free, and steel shim
+# washers under the MHA-DT-VN-52 head, stacked at assembly (MHA-DT-00),
+# take up the axial shake a bar thinner than the shoulder leaves; cutting
+# the relief removes interference, never clearance.  Note 1 says so (ruling
+# Q9, auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, precedent owner ruling 2026-11-22 #3363, owner review #2144).
 PIVOT_RELIEF_FIT_REQUIREMENT = (
-    "TOP RELIEF: FIT DEPTH\n"
-    "TO MHA-DT-VN-52\n"
-    "SHOULDER; SWINGS FREE,\n"
-    "NO AXIAL SHAKE."
+    "TOP RELIEF: FIT DEPTH TO MHA-DT-VN-52\n"
+    "SHOULDER: SWINGS FREE.\n"
+    "SHIM WASHERS SET AT MHA-DT-00\n"
+    "TAKE UP AXIAL SHAKE."
 )
 
 

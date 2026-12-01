@@ -4,11 +4,12 @@
 # Owner audit 2026-11-29 (inside-corner seats): the drum is bonded hard
 # against MHA-MG-05's boss over the spigot's R.004 MAX root; a bore edge
 # broken to nothing would ride that radius and stand the drum off the boss,
-# past the spigot face (mg_magnifying_wheel_geom.DRUM_RECESS). The title
-# block's .010 chamfer is the upper limit.
+# past the spigot face (mg_magnifying_wheel_geom.DRUM_RECESS). The upper
+# limit is the title block's .010 chamfer, printed with the minimum by ruling
+# Q10 (auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144).
 necessity:
   - id: N-01
-    feature: "section A-A, bore mouth chamfer .005 MIN X 45° BOTH ENDS"
+    feature: "section A-A, bore mouth chamfer .005-.010 X 45° BOTH ENDS"
     kind: gap
     reason: "a smaller chamfer rides the MHA-MG-05 spigot root"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); mg_wheel_drum_geom.DRUM_BORE_CHAMFER_LIMITS"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); mg_wheel_drum_geom.DRUM_BORE_CHAMFER_LIMITS; the .010 is the title block's chamfer cap, printed by ruling Q10 (auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144)"

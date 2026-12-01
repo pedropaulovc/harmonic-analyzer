@@ -144,7 +144,8 @@ DIMENSION_CALLOUTS = {
 # The length takes the title block's .XXX row, the O.D. its .XX row (on the
 # printed .77, round the exact wire-seat model value), the bore its 1/2
 # drill under the DRILLED HOLES row, each bore mouth's 45 deg chamfer its
-# single .005 MIN with the title block's edge-break chamfer over it (one
+# two limits .005-.010, the maximum the title block's edge-break chamfer
+# (ruling Q10, auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144; one
 # native feature on both mouths, so one requirement holds both cone faces).
 # Each ``span`` is a diameter's model-Z extent. The declarations print
 # nothing.
@@ -253,7 +254,6 @@ requirement(
             list(DRUM_BORE_CHAMFER_LIMITS),
             (
                 (_GEOM, "DRUM_BORE_CHAMFER_LIMITS"),
-                (_GEOM, "DRUM_BORE_CHAMFER_TOL_TYPE"),
                 (_SELF, "SECTION_KEEP"),
             ),
         ),

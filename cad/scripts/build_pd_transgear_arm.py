@@ -90,6 +90,7 @@ from _drawing_tolerances import (
 from _document_units import apply_package_model_units
 from _hole_spec import DRILL_POINT_H, blind_cut_dia_mm
 from _holes import find_planar_face, wizard_holes
+from _minimum_limits_tolerance import set_limits_at_minimum
 from _part_pmi import author_part_pmi
 from _part_properties import part_drawing_unit
 from _saved_part_guard import require_saved_drawing_properties
@@ -101,6 +102,7 @@ from pd_transgear_arm_geometry import (
     END_HALF_WIDTH,
     PIN_BORE_DIA,
     PIN_MOUTH_CHAMFER,
+    PIN_MOUTH_CHAMFER_LIMITS,
     PIN_HOLE_DEPTH,
     PIN_HOLE_POINT_LENGTH,
     PIN_HOLE_DIA,
@@ -1161,12 +1163,15 @@ def build(adapter: Any) -> dict[str, str]:
     # The pin bore prints the reamer's size with no band (fit audit
     # 2026-11-23): MHA-PD-23 is bonded in it, and its callout carries the
     # fit.
-    # The rear mouth's leg prints its one limit, the minimum that clears the
-    # MHA-PD-23 seat fillet (pd_transgear_pin_spec): the model value with a
-    # " MIN" suffix.  Its maximum is the title block's break.
-    _author_dimension_text(
-        adapter, "PinBoreRearMouthProfile", "PinMouthChamfer", lane=2,
-        text=MIN_SUFFIX, limit=PIN_MOUTH_CHAMFER,
+    # The rear mouth's leg, cut at the minimum that clears the MHA-PD-23 seat
+    # fillet (pd_transgear_pin_spec), prints its two limits .006-.010, the
+    # maximum the title block's break (ruling Q10, auto-selected after
+    # timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144).
+    set_limits_at_minimum(
+        adapter, "PinBoreRearMouthProfile", "PinMouthChamfer",
+        limits=PIN_MOUTH_CHAMFER_LIMITS,
+        places=DRAWING_PRECISION["PinBoreRearMouthProfile"]["PinMouthChamfer"],
+        display_unit=UNIT,
     )
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     author_part_pmi(adapter, datums=PART_DATUMS, controls=GEOMETRIC_CONTROLS)

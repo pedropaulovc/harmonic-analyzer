@@ -189,8 +189,13 @@ NUMERAL_DEPTH_KEEP = {"NumeralDepth": (0.229, 0.138)}
 # The dimension lands on the upper chamfer: its text stands left of that
 # corner, between the numeral depth's block and detail F's NUMERAL HEIGHT
 # (run 20261129T170322150Z: placed below, its line crossed the numeral
-# depth's block).
-SECTION_KEEP = {**NUMERAL_DEPTH_KEEP, "RuledEdgeChamferSize": (0.252, 0.168)}
+# depth's block).  Centred at y 0.168, its last row stood level with the
+# extension lines, whose overshoot and lower arrowhead ran into FULL
+# LENGTH's final H (machinist review of farm run 20261201T053522229Z, 2 of
+# 3, rule 14).  The block now hangs under the lower extension line (about
+# 0.1635), its top 1.5 mm below it and its foot about 2 mm over the numeral
+# depth's block (top about 0.145), the dimension line run down to it.
+SECTION_KEEP = {**NUMERAL_DEPTH_KEEP, "RuledEdgeChamferSize": (0.252, 0.155)}
 
 # The sheet's notes (ms_stick_callouts), for the feature export: declared on
 # the drawing, so the part's recipe does not re-key on them.
@@ -417,8 +422,9 @@ requirement(
     },
     precision={"height": _P["NumeralHeight"]},
 )
-# The ruled face's two long edges, 2X .005 MIN x 45 deg full length (the
-# title block's .010 chamfer caps them; SECTION_KEEP "RuledEdgeChamferSize"):
+# The ruled face's two long edges, 2X .005-.010 x 45 deg full length (the
+# title block's .010 chamfer the printed maximum, ruling Q10, auto-selected
+# after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144; SECTION_KEEP "RuledEdgeChamferSize"):
 # they keep the stop rebate's R.003 MAX roof corner from lifting the face off
 # the roof (owner audit 2026-11-29, inside-corner seats). A profile: the
 # traveler's flat_bar adapter takes no chamfer kind.
@@ -433,7 +439,7 @@ requirement(
     fields={
         "leg": (
             list(part.RULED_EDGE_CHAMFER_LIMITS),
-            ("RULED_EDGE_CHAMFER", "RULED_EDGE_CHAMFER_LIMITS", "MIN_LIMIT_DEVIATIONS_MM",
+            ("RULED_EDGE_CHAMFER", "RULED_EDGE_CHAMFER_LIMITS", "LIMITS_MM",
              (_SELF, "SECTION_KEEP")),
         ),
         "leg_nominal": (part.RULED_EDGE_CHAMFER, ("RULED_EDGE_CHAMFER",)),
@@ -605,11 +611,15 @@ def _assert_numeral_depth_owner(annotation: Any) -> None:
 @_telemetry.traced("drawing.ms_stick.imported_text_and_limits")
 def _assert_imported_text_and_limits(adapter: Any, annotations: list[Any]) -> None:
     """Every imported dimension prints the callout, prefix and suffix its part
-    authored, and each MIN-limit size still prints as a single MIN limit. The
-    width ceiling and the stock under the grooves print nowhere else, so a
-    lost row or a changed tolerance type must fail the drawing; the part, not
-    the drawing, writes the text (#1942)."""
-    names = {*callouts.FEATURE_OF, *part.MIN_LIMIT_DEVIATIONS_MM}
+    authored, each MIN-limit size still prints as a single MIN limit and each
+    two-limit size as its two limits. The width ceiling and the stock under
+    the grooves print nowhere else, so a lost row or a changed tolerance type
+    must fail the drawing; the part, not the drawing, writes the text (#1942)."""
+    expected_types = {
+        **{name: part.MIN_LIMIT_TOL_TYPE for name in part.MIN_LIMIT_DEVIATIONS_MM},
+        **{name: part.LIMIT_TOL_TYPE for name in part.LIMITS_MM},
+    }
+    names = {*callouts.FEATURE_OF, *expected_types}
     displays: dict[str, list[Any]] = {name: [] for name in names}
     for annotation in annotations:
         name = dimension_name(adapter, annotation)
@@ -632,13 +642,11 @@ def _assert_imported_text_and_limits(adapter: Any, annotations: list[Any]) -> No
     types = {
         name: int(_early_bound(_early_bound(display.GetDimension2(0), "IDimension").Tolerance,
                                "IDimensionTolerance").Type)
-        for name in part.MIN_LIMIT_DEVIATIONS_MM
+        for name in expected_types
         for display in displays[name]
     }
-    if any(kind != part.MIN_LIMIT_TOL_TYPE for kind in types.values()):
-        raise RuntimeError(
-            f"MIN-limit dimensions must print tolerance type {part.MIN_LIMIT_TOL_TYPE}: {types}"
-        )
+    if any(kind != expected_types[name] for name, kind in types.items()):
+        raise RuntimeError(f"limit dimensions print the wrong tolerance types: {types}")
 
 
 def _assert_dimension_contract(adapter: Any, annotations: list[Any]) -> None:
@@ -653,7 +661,9 @@ def _assert_dimension_contract(adapter: Any, annotations: list[Any]) -> None:
     assert_manufacturing_dimensions(
         adapter, annotations, part.DRAWING_VALUES_BY_NAME, part.DRAWING_PRECISION_BY_NAME,
         bands={**{name: (-tolerance, tolerance) for name, tolerance in part.DRAWING_TOLERANCES.items()},
-               **part.MIN_LIMIT_DEVIATIONS_MM},
+               **part.MIN_LIMIT_DEVIATIONS_MM,
+               **{name: (low - part.DRAWING_VALUES_BY_NAME[name], high - part.DRAWING_VALUES_BY_NAME[name])
+                  for name, (low, high) in part.LIMITS_MM.items()}},
     )
 
 

@@ -610,10 +610,14 @@ NOTE_ROW_HEIGHT = 0.0044
 NOTE_WIDTH = 58
 # The relief's floor corners (owner audit 2026-11-29, inside-corner seats):
 # MHA-DT-VN-52's head seats on that floor, so the note the floor's leader
-# flags states their limit after the fit (RELIEF_CORNER_TEXT); the note
-# keeps its two rows.
+# flags states their limit after the fit (RELIEF_CORNER_TEXT).  The fit
+# names the shim washers that take up the shake at MHA-DT-00 (owner ruling
+# 2026-11-22, #3363 option B; note 1 amended by ruling Q9, auto-selected
+# after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, precedent owner ruling 2026-11-22 #3363, owner review #2144): the note takes a third row,
+# its upper-left kept, its last row's ink still over the title block (0.066).
 RELIEF_FIT_TEXT = (
-    "FIT TOP RELIEF DEPTH TO MHA-DT-VN-52 SHOULDER: SWINGS FREE, NO AXIAL SHAKE."
+    "FIT TOP RELIEF DEPTH TO MHA-DT-VN-52 SHOULDER: SWINGS FREE. "
+    "SHIM WASHERS SET AT MHA-DT-00 TAKE UP AXIAL SHAKE."
 )
 RELIEF_NOTE = textwrap.fill(
     f"{RELIEF_FIT_TEXT} {RELIEF_CORNER_TEXT}",
@@ -622,8 +626,8 @@ RELIEF_NOTE = textwrap.fill(
     subsequent_indent="   ",
     break_on_hyphens=False,
 )
-if len(RELIEF_NOTE.splitlines()) != 2:
-    raise AssertionError("note 1 outgrew its two rows over the title block")
+if len(RELIEF_NOTE.splitlines()) != 3:
+    raise AssertionError("note 1 outgrew its three rows over the title block")
 # The relief's round end, dimensioned in detail B on its arc (the .42 width
 # alone left its radius and centre unstated, and a sentence in note 1 that
 # located them read as a location in words: proof runs 20261109T134133430Z
@@ -636,8 +640,9 @@ RELIEF_END_RADIUS_MM = _part.PIVOT_BEARING_RELIEF_DIAMETER / 2.0
 RELIEF_END_TEXT_XY = (DETAIL_KEEP["HoldDownX"][0], DETAIL_PIVOT_Y + 0.0055)
 ENGAGEMENT_NOTE = f"{ENGAGEMENT_NOTE_NUMBER}. {POST_MOUNT_ENGAGEMENT_NOTE}"
 # Sheet 1's only note, where the integration proof (run
-# 20261109T062834910Z) printed it: ink 0.0756..0.0835, under section A-A's
-# label and over the title block.
+# 20261109T062834910Z) printed its two rows: ink 0.0756..0.0835, under
+# section A-A's label and over the title block; the third row (ruling Q9)
+# ends about 0.0712.
 RELIEF_NOTE_XY_UPPER_LEFT = (0.222, 0.0835)
 # The pivot relief's width names the feature only: the .42 is centred on the
 # pivot bore's centre line and the open end shows in the plan (rule 26: a

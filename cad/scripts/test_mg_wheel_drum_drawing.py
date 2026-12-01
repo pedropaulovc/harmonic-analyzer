@@ -90,9 +90,12 @@ def test_drum_bonds_on_the_wheel_spigot_never_proud() -> None:
 
 
 def test_bore_mouths_clear_the_spigot_root() -> None:
-    # Owner audit 2026-11-29 (inside-corner seats): both mouths .005 MIN x 45,
-    # the title block's .010 chamfer above; the least leg covers the wheel
-    # spigot's R.004 MAX root with the drum hard on the boss (gap 0).
+    # Owner audit 2026-11-29 (inside-corner seats): both mouths .005-.010
+    # x 45, the title block's .010 chamfer the printed maximum (ruling Q10,
+    # auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144); the least
+    # leg covers the wheel spigot's R.004 MAX root with the drum hard on the
+    # boss (gap 0).  The model is cut at the minimum (swTolLIMIT, lower
+    # deviation zero).
     assert spec.DRUM_BORE_CHAMFER_LIMITS == pytest.approx((0.005 * 25.4, 0.010 * 25.4))
     assert spec.DRUM_BORE_CHAMFER == spec.DRUM_BORE_CHAMFER_LIMITS[0]
     assert wheel_geom.SPIGOT_ROOT_R_MAX == pytest.approx(0.004 * 25.4)

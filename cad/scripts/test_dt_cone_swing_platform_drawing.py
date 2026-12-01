@@ -194,12 +194,16 @@ def test_pivot_relief_runs_out_through_the_north_edge() -> None:
         spec.PIVOT_HEAD_RADIAL_CLEARANCE - 1e-9
     )
     # The fit names its mate and a checkable acceptance (machinist review r1:
-    # "MINIMAL AXIAL PLAY" could not be checked).
+    # "MINIMAL AXIAL PLAY" could not be checked); the shim washers set at
+    # MHA-DT-00 take up the axial shake (owner ruling 2026-11-22, #3363;
+    # ruling Q9, auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, precedent owner ruling 2026-11-22 #3363, owner review #2144).
     lines = spec.PIVOT_RELIEF_FIT_REQUIREMENT.split("\n")
     flat = " ".join(lines)
     assert "TOP RELIEF" in flat and "FIT DEPTH" in flat
     assert "MHA-DT-VN-52" in flat and "SHOULDER" in flat
-    assert "SWINGS FREE" in flat and "NO AXIAL SHAKE" in flat
+    assert "SWINGS FREE" in flat and "NO AXIAL SHAKE" not in flat
+    assert "SHIM WASHERS SET AT MHA-DT-00 TAKE UP AXIAL SHAKE." in flat
+    assert "SHIM WASHERS SET AT MHA-DT-00 TAKE UP AXIAL SHAKE." in drawing.RELIEF_FIT_TEXT
     assert "UNLOCKED" not in flat and "SCREW:" not in flat
     # Retain the saved layout envelope, without pinning the spec's line breaks.
     assert len(lines) <= 4

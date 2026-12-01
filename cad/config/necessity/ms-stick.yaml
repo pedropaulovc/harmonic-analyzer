@@ -19,7 +19,7 @@ necessity:
     reason: "wider grooves merge on the .0559 minor pitch"
     source: "ms_stick_spec TICK_WIDTH and GRADUATION_WIDTH_MAX_MM; coordinator ruling 2026-10-23 (#1905)"
   - id: N-03
-    feature: "sheet 4, section G-G, ruled face long edges 2X .005 MIN X 45° FULL LENGTH"
+    feature: "sheet 4, section G-G, ruled face long edges 2X .005-.010 X 45° FULL LENGTH"
     kind: gap
     reason: "the MHA-MS-02 rebate's roof corner lifts the stick"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); ms_stick_spec.RULED_EDGE_CHAMFER_LIMITS"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); ms_stick_spec.RULED_EDGE_CHAMFER_LIMITS; the .010 is the title block's chamfer cap, printed with the minimum by ruling Q10 (auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144)"

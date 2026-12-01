@@ -422,16 +422,19 @@ if STOCK_LENGTH_MM - FACTORY_TIP_CHAMFER_MM <= CUT_LENGTH_MM:
 # counterbore wall (gap 0).  MSC's drawing states no under-head edge (taken
 # sharp), so that corner could lift one side of the head by its whole
 # radius.  The shop chamfers the edge on the lathe: .006 MIN X 45°, the
-# title block's .010 chamfer its cap (the pd_transgear_disc_hub bore mouths'
-# form).  The model cuts the minimum.
+# title block's .010 chamfer its cap.  The sheet prints both ends, .006-.010
+# X 45° (ruling Q10, auto-selected after timeout 2026-12-01, owner may
+# reverse; delegated ruling 2026-12-01, no precedent, owner review #2144: the title block's CHAMFER .010 MAX caps every MIN-only chamfer and
+# the drawing prints that band).  The model cuts the minimum.
 HEAD_EDGE_CHAMFER = 0.1524  # .006 MIN
 HEAD_EDGE_CHAMFER_PLACES = 3
 HEAD_EDGE_CHAMFER_LIMITS = (HEAD_EDGE_CHAMFER, edge_break_chamfer_mm(unit=UNIT))
-if not _on_inch_grid(HEAD_EDGE_CHAMFER, HEAD_EDGE_CHAMFER_PLACES):
+if not all(_on_inch_grid(leg, HEAD_EDGE_CHAMFER_PLACES) for leg in HEAD_EDGE_CHAMFER_LIMITS):
     raise ValueError("the head edge chamfer does not print at its places")
 HEAD_EDGE_CHAMFER_CALLOUT = (
-    f"HEAD UNDERSIDE EDGE {inch_text(HEAD_EDGE_CHAMFER, HEAD_EDGE_CHAMFER_PLACES)}"
-    " MIN X 45\u00b0"
+    "HEAD UNDERSIDE EDGE "
+    + "-".join(inch_text(leg, HEAD_EDGE_CHAMFER_PLACES) for leg in HEAD_EDGE_CHAMFER_LIMITS)
+    + " X 45\u00b0"
 )
 
 # The ruling's pushed-head check: the head against the counterbore wall

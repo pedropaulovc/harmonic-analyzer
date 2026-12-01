@@ -262,7 +262,7 @@ def test_the_round_bore_is_reamed_and_the_sleeve_boss_made_to_it() -> None:
     # Owner audit 2026-11-29 (inside-corner seats): both mouths' least
     # chamfer covers the MHA-PD-10 boss's root, the hub sliding on with no
     # radial clearance to spare.
-    assert spec.BORE_MOUTH_CHAMFER_TEXT == "2X .006 MIN X 45\u00b0"
+    assert spec.BORE_MOUTH_CHAMFER_TEXT == "2X .006-.010 X 45\u00b0"
     assert min(spec.BORE_MOUTH_CHAMFER_LIMITS) >= sleeve.BOSS_ROOT_RADIUS_MAX
     assert max(spec.BORE_MOUTH_CHAMFER_LIMITS) == pytest.approx(spec.EDGE_BREAK_MAX)
     # Owner ruling 2026-11-24: the reason is the registry's, not the sheet's.

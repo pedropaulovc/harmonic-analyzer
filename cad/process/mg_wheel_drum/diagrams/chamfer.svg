@@ -13,7 +13,7 @@
   <text class="label" x="530" y="116">a few light turns clockwise</text>
   <line class="leader" x1="528" y1="110" x2="470" y2="140"/>
   <circle class="leader-dot" cx="470" cy="140" r="2"/>
-  <text class="label" x="560" y="200">chamfer {{cad.chamfer_bore_leg_min_in:.3dot}} MIN × 45°</text>
+  <text class="label" x="560" y="200">chamfer {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45°</text>
   <line class="leader" x1="556" y1="196" x2="482" y2="165"/>
   <circle class="leader-dot" cx="482" cy="165" r="2"/>
   <text class="label" x="100" y="360">the drum on one face on the bench; turn it over for the other mouth</text>

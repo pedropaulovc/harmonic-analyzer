@@ -92,17 +92,17 @@ if WALL_WORST < WALL_FLOOR - 1e-9:
 # journal root (MHA-PD-08's R.004 MAX), so the ring's face, not its bore
 # edge, seats on the pinion's rear face; the ring goes on either way round,
 # so both mouths take it (owner audit 2026-11-29, inside-corner seats).
-# The sheet prints that one limit, `.006 MIN` (MHA-PD-18's pin-bore mouth
-# precedent), on the chamfer feature's own dimension in section A-A
+# The sheet prints the least leg and the title block's chamfer break, which
+# the shaft's rear bearing area already charges, as the band's two limits,
+# .006-.010 (ruling Q10, auto-selected after timeout 2026-12-01, owner may
+# reverse; delegated ruling 2026-12-01, no precedent, owner review #2144), on the chamfer feature's own dimension in section A-A
 # (BoreMouths BoreMouthChamfer, the dt_cone_tip_bushing EndChamferSize
-# precedent), its rows under it; the upper limit is the title block's
-# chamfer break, which the shaft's rear bearing area already charges.
-# pd_transgear_knob_shaft_spec checks it against the root.  The model cuts
-# the minimum.
+# precedent), its rows under it.  pd_transgear_knob_shaft_spec checks it
+# against the root.  The model cuts the minimum.
 BORE_MOUTH_CHAMFER = 0.1524  # .006 MIN
 BORE_MOUTH_CHAMFER_PLACES = 3
 BORE_MOUTH_CHAMFER_LIMITS = (BORE_MOUTH_CHAMFER, edge_break_chamfer_mm(unit=UNIT))
-BORE_MOUTH_CHAMFER_CALLOUT = "MIN X 45\u00b0\nBOTH ENDS"
+BORE_MOUTH_CHAMFER_CALLOUT = "X 45\u00b0\nBOTH ENDS"
 
 # The sheet: the bore's process under its size.
 BORE_CALLOUT = "DRILL THRU"

@@ -21,16 +21,18 @@ from _printed_tolerance import edge_break_chamfer_mm
 # the cup spec's floor budget already holds, and with the head's .010 the two
 # maxima (0.508) stay inside the ruling's 0.51 break budget.
 #
-# Printed as the single limit .005 MIN (swTolMIN: the model sits at it): the
-# stacked .010/.005 was a band .005 wide with no register entry (machinist
-# review r1, farm run 20261124T110807008Z; drawing-guidelines rule 4: a
-# single-limit edge break is not a tight band).  The title block's .010 chamfer MAX on every edge is its
-# upper limit, so the two limits below are the analysis band the head-seat
-# proofs read, and only the minimum prints.  A single size at the .XXX row
-# would not serve: .005 +/-.005 can come out sharp under the R.004 radius,
-# and .010 +/-.005 breaks .015, past the edge break the head's bearing
-# annulus budgets.  (min, max) legs.
-MIN_TOL_TYPE = 5  # swTolType_e.swTolMIN
+# Printed as its two limits .005-.010 (swTolLIMIT prints them stacked; the
+# model is cut at the minimum, _minimum_limits_tolerance): ruling Q10,
+# auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144 (the title
+# block's CHAMFER .010 MAX caps every MIN-only chamfer and the drawing prints
+# that band).  The single limit .005 MIN it replaces (machinist review r1,
+# farm run 20261124T110807008Z) left the cap to the title block; the band's
+# minimum is register entry N-02 (cad/config/necessity/
+# dt-crank-handle-butt-cup.yaml).  A single size at the .XXX row would not
+# serve: .005 +/-.005 can come out sharp under the R.004 radius, and .010
+# +/-.005 breaks .015, past the edge break the head's bearing annulus
+# budgets.  (min, max) legs.
+LIMIT_TOL_TYPE = 3  # swTolType_e.swTolLIMIT
 FLOOR_HOLE_CHAMFER_LIMITS = (0.127, edge_break_chamfer_mm(unit=cup.UNIT))  # .005-.010
 FLOOR_HOLE_CHAMFER = FLOOR_HOLE_CHAMFER_LIMITS[0]
 

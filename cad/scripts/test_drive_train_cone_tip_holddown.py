@@ -569,7 +569,7 @@ def test_step_23c_prints_the_leaf_the_proof_sizes() -> None:
     assert cells[1].endswith("C") and cells[3:] == (f"{leaf} LEAF PASSES", "FEELERS")
     (stack,) = [r for r in drawing.FEELER_STACK_ROWS if r[0] == leaf]
     assert cells[1] in stack[2].split(", ")
-    (remedy,) = re.findall(r"IF IT DOES NOT, MEASURE [^.]*\.", steps)
+    (remedy,) = re.findall(r"IF NOT, MEASURE [^.]*\.", steps)
     for part in ("MHA-DT-04", "MHA-DT-05", "MHA-DT-12", "MHA-DT-20", "MHA-DT-21",
                  "MHA-DT-38", "MHA-DT-39"):
         assert part in remedy

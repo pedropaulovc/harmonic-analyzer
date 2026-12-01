@@ -274,13 +274,13 @@ PIN_BORE_DIA_MIN = round(PIN_BORE_DIA + PIN_BORE_DIA_BAND[1], 6)
 # The MHA-PD-23 head seats on the rear face over its R.005 MAX root: the rear
 # mouth is a 45-degree chamfer at least the root's radius on the leg, so the
 # root clears it and the head lands on the face (Codjiflo, #2124). The sheet
-# prints that one limit, `.006 MIN` (fit batch review r3: a two-sided ±.002
-# band was over-specification, nothing on the sheet wanting its upper
-# limit); the upper limit is the title block's chamfer break, which every
-# edge takes.  ``pd_transgear_pin_spec`` checks the clearance against the
-# pin's root.  The model value is the printed minimum (#2174: the build
-# puts " MIN" on the mouth profile's native leg dimension, which section D-D
-# imports); the traveler cuts .008.
+# prints that minimum and the title block's chamfer break, which every edge
+# takes, as the band's two limits, .006-.010 (ruling Q10, auto-selected after
+# timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144; fit batch review r3 had retired a
+# two-sided ±.002 band about .008).  ``pd_transgear_pin_spec`` checks the
+# clearance against the pin's root.  The model value is the printed minimum
+# (#2174: the build prints the mouth profile's native leg dimension, which
+# section D-D imports, as its two limits); the traveler cuts .008.
 PIN_MOUTH_CHAMFER = 0.1524  # .006 MIN
 PIN_MOUTH_CHAMFER_PLACES = 3
 PIN_MOUTH_CHAMFER_LIMITS = (

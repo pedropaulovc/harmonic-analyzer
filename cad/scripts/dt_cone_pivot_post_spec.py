@@ -128,19 +128,28 @@ BORE_DIA = 11.1379  # .4385 in
 # no minimum, and a sharp rim would ride the root and lift the collar by its
 # whole radius.  The shaft spec checks the pair.  A .003-.004 band printed
 # both limits .001 apart with only the minimum needed (machinist review of
-# #3841, farm run 20261129T183935745Z).  The sheet prints the minimum as a
-# leader note on the far rim in Section A-A, BREAK .003 MIN / BOTH BORE RIMS
-# (machinist review r1, farm run 20261124T110807008Z: a 20:1 detail for one
-# break was over-specification).  The model breaks both rims with a .004
-# 45-degree chamfer, inside both limits.
+# #3841, farm run 20261129T183935745Z); the minimum then printed alone as a
+# leader note on the far rim in Section A-A (machinist review r1, farm run
+# 20261124T110807008Z: a 20:1 detail for one break was over-specification).
+# The note prints that minimum and the title block's largest break, which
+# caps it, as the band BREAK .003-.010 / BOTH BORE RIMS (ruling Q10,
+# auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144: the title
+# block's .010 caps every MIN-only chamfer and the drawing prints that band).
+# The model breaks both rims with a .004 45-degree chamfer, inside both
+# limits.
 JOURNAL_RIM_BREAK = 0.1016  # .004, modelled
 JOURNAL_RIM_BREAK_MIN = 0.0762  # .003 MIN
 JOURNAL_RIM_BREAK_MAX = max(edge_break_chamfer_mm(unit=UNIT), edge_break_radius_mm(unit=UNIT))
 if not JOURNAL_RIM_BREAK_MIN < JOURNAL_RIM_BREAK < JOURNAL_RIM_BREAK_MAX:
     raise AssertionError("the modelled journal rim break is outside its printed limits")
-# The sheet's leader note on that rim: the minimum and which rims.
+# The sheet's leader note on that rim: the band and which rims.
 JOURNAL_RIM_BREAK_NOTE = (
-    f"BREAK .{round(JOURNAL_RIM_BREAK_MIN / 25.4 * 1000.0):03d} MIN\nBOTH BORE RIMS"
+    "BREAK "
+    + "-".join(
+        f".{round(leg / 25.4 * 1000.0):03d}"
+        for leg in (JOURNAL_RIM_BREAK_MIN, JOURNAL_RIM_BREAK_MAX)
+    )
+    + "\nBOTH BORE RIMS"
 )
 # The harvested 1.654 face-to-face: MHA-DT-04's bearing length, which the
 # cone shaft's stations and the gear stack close on.  It is its own value, not

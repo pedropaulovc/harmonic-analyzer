@@ -15,7 +15,6 @@ from mg_wheel_drum_geom import (  # noqa: F401 (re-export)
     DRUM_BORE_CHAMFER,
     DRUM_BORE_CHAMFER_LIMITS,
     DRUM_BORE_CHAMFER_PLACES,
-    DRUM_BORE_CHAMFER_TOL_TYPE,
     DRUM_BORE_DRILL,
     DRUM_BORE_PLACES,
     DRUM_LEN,
@@ -30,9 +29,11 @@ from mg_wheel_drum_geom import (  # noqa: F401 (re-export)
 # DRILLED HOLES row), the length at three on the title block's .XXX row (its stated
 # function: the stack on the wheel spigot), the O.D. on the title block's
 # .XX row (the geom's WALL_WORST holds the wall under it), and the bore
-# mouths' 45 deg chamfer (one native feature on both mouths) as its single
-# three-place limit .005 MIN (the geom's DRUM_BORE_CHAMFER_LIMITS: it clears
-# the MHA-MG-05 spigot's root radius).
+# mouths' 45 deg chamfer (one native feature on both mouths) as its two
+# three-place limits .005-.010 (the geom's DRUM_BORE_CHAMFER_LIMITS: the
+# minimum clears the MHA-MG-05 spigot's root radius, the maximum is the title
+# block's edge-break chamfer; ruling Q10, auto-selected after timeout
+# 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144).
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "DrumProfile": {"DrumOd", "DrumBore", "DrumLen"},
     "BoreChamfer": {"BoreChamferSize"},

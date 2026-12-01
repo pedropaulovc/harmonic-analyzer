@@ -20,7 +20,7 @@ necessity:
     reason: "keeps the hub's front face behind MHA-PD-10's nose"
     source: "transgear_cluster_fit.RECESS_RANGE (LHUB): at ±.003 the hub stands .002 proud of the sleeve's nose, which the MHA-PD-30 washer bears on (owner ruling 2026-11-30, #3902, design F). The collar air does not need it (0.1768 mm at ±.003 against 0.1016, the spigot length at the title block)"
   - id: N-05
-    feature: "sheet 1, end view, bore callout 2X .006 MIN X 45° (both mouths)"
+    feature: "sheet 1, end view, bore callout 2X .006-.010 X 45° (both mouths)"
     kind: gap
     reason: "a smaller chamfer rides MHA-PD-10's boss root, tilting the hub"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); pd_transgear_disc_hub_spec.BORE_MOUTH_CHAMFER_LIMITS against MHA-PD-10's R.004 max. boss root"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); pd_transgear_disc_hub_spec.BORE_MOUTH_CHAMFER_LIMITS against MHA-PD-10's R.004 max. boss root; the .010 is the title block's chamfer cap, printed with the minimum by ruling Q10 (auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144)"

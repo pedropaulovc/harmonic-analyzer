@@ -548,7 +548,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "ms-stick-02-outline has ended with the spindle stopped, T1 raised. Brush the chips away; the stick stays on its tape. Calipers across the two milled edges at both ends and the middle."
-inspection = "Width {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}} at all three.\nStop: All three over, within .003: `G10 L20 P1 Y(the DRO Y + (mean − {{cad.ruled_edge_width_in:.3dot}}))`; run ms-stick-02-outline again; `G10 L20 P1 Y(the DRO Y − the same)`; measure again. Under, or over .003 apart: scrap it; make another from Setup 1."
+inspection = "Width {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}} at all three.\nStop: All three over, within .003: d = mean − {{cad.ruled_edge_width_in:.3dot}}, written on the job card; `G10 L20 P1 Y(the DRO Y + d)`; run ms-stick-02-outline again; `G10 L20 P1 Y(the DRO Y − the same)`; measure again. Under, or over .003 apart: scrap it; make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.ruled_edge_width_band_mm}}" }]
 
 [[setups]]
@@ -571,7 +571,7 @@ instruction = "Look at the engraving bit's tip under magnification (a phone came
 instruction = "Prove both files in air, Z0 raised 1.000 in (the standing page's console entries), T2 in at the files' `M6` ({{process.engraver_projection_mm:in.2f}} in out of the 1/8 collet): ms-stick-04-numerals whole, then ms-stick-03-graduations through its first eleven ticks (the 0 tick about {{cad.graduations_zero_station_in:.2f}} from the right end, each tick starting just off the front edge), then Feed Hold and Reset. Put Z0 back."
 
 [[setups.operations]]
-instruction = "`G54` X0 on the milled DATUM END: 3D probe, its ball's centre .04 below the stick's top, on the stick's right end toward −X: `G10 L20 P1 X{{process.probe_radius_mm:in.4dot}}`. From here to the end of ms-stick-04-numerals do not home: after anything that needs homing there, home, then pick the stick up again (never by re-homing alone): X0 as above; Y0 on the milled PLAIN EDGE toward −Y, the ball as above, `G10 L20 P1 Y{{process.plain_edge_probe_y_mm:in.4dot}}`; Z0 as the next op; then run the file again from its start."
+instruction = "`G54` X0 on the milled DATUM END: 3D probe, its ball's centre .04 below the stick's top, on the stick's right end toward −X: `G10 L20 P1 X{{process.probe_radius_mm:in.4dot}}`. From here to the end of ms-stick-04-numerals do not home: after anything that needs homing there, home, then pick the stick up again (never by re-homing alone): X0 as above; Y0 on the milled PLAIN EDGE toward −Y, the ball as above, `G10 L20 P1 Y({{process.plain_edge_probe_y_mm:in.4dot}} − d)` (d from the job card, Op 220's width rework; 0 if none); Z0 as the next op; then run the file again from its start."
 
 [[setups.operations]]
 instruction = "3D probe, ball over the RULED FACE at mid-length: `G10 L20 P1 Z0`. Probe out."
@@ -643,14 +643,16 @@ instruction = "Lay the stick tape-up on the surface plate. Hold it down flat wit
 instruction = "Residue: any CA spot on the stick: acetone on a rag (acetone softens CA); tape adhesive film: isopropyl alcohol. Peel any tape left on the bar and wipe the bar."
 
 # The ruled-face chamfers clear the MHA-MS-02 rebate's roof corner (drawing
-# section G-G).
+# section G-G); the sheet prints their band, the title block's CHAMFER .010
+# MAX its top (ruling Q10, auto-selected after timeout 2026-12-01, owner may
+# reverse; delegated ruling 2026-12-01, no precedent, owner review #2144), so two leaves check both ends.
 [[setups.operations]]
 speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Chamfer the RULED FACE's two long edges {{cad.ruled_edge_chamfers_leg_min_in:.3dot}} MIN × 45° full length with the air chamfer tool (its included inserts, depth 0.2 mm, .008, tried on a scrap edge first and read there as below): its base flat on the RULED FACE, its bearing on the edge, one steady pass end to end along each (Setup 6's polish takes off any mark the base leaves)."
-inspection = "Chamfers {{cad.ruled_edge_chamfers_leg_min_in:.3dot}} MIN × 45°: the chamfer line past a .005 feeler leaf stood edge-on on the RULED FACE at its side.\nStop: Under: a pass .002 deeper."
+instruction = "Chamfer the RULED FACE's two long edges {{cad.ruled_edge_chamfers_leg_min_in:.3dot}}–{{cad.ruled_edge_chamfers_leg_max_in:.3dot}} × 45° full length with the air chamfer tool (its included inserts, depth 0.2 mm, .008, tried on a scrap edge first and read there as below): its base flat on the RULED FACE, its bearing on the edge, one steady pass end to end along each (Setup 6's polish takes off any mark the base leaves)."
+inspection = "Each chamfer line past a {{cad.ruled_edge_chamfers_leg_min_in:.3dot}} feeler leaf and inside a {{cad.ruled_edge_chamfers_leg_max_in:.3dot}} leaf, each leaf stood edge-on on the RULED FACE at its side.\nStop: Under: a pass .002 deeper. Over: scrap the stick."
 gauge_checks = "other"
 
 [[setups.operations]]

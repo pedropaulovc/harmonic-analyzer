@@ -234,7 +234,7 @@ ACCEPTANCES = (
         "CHECK 5K",
         "MHA-SH-VN-52 SWING STOP TURNS, FIRST BITE TO SEATED",
         f"{STOP_SCREW_TURNS} MIN",
-        f"COUNTED AT {_step_ref('other-base-mounting', 'P')}",
+        f"COUNTED AT {_step_ref('other-base-mounting', 'Q')}",
     ),
     # #3292 (owner ruling 2026-11-21, options 2 + 4): T024 is centred to this
     # row while its bond is wet (1S); after cure it is recorded (1W: owner

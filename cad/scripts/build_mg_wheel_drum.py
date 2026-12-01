@@ -43,7 +43,7 @@ from _drawing_marks import (
     mark_dimensions_for_drawing,
 )
 from _drawing_precision import apply_drawing_precision
-from _single_limit_tolerance import set_single_limit
+from _minimum_limits_tolerance import set_limits_at_minimum
 from _part_pmi import author_part_pmi
 from mg_wheel_drum_spec import (
     DRAWING_DIMENSIONS,
@@ -51,10 +51,10 @@ from mg_wheel_drum_spec import (
     DRUM_BORE,
     DRUM_BORE_CHAMFER,
     DRUM_BORE_CHAMFER_LIMITS,
-    DRUM_BORE_CHAMFER_TOL_TYPE,
     DRUM_LEN,
     DRUM_OD,
     SURFACE_FINISHES,
+    UNIT,
 )
 
 PART_NAME = "mg-wheel-drum"
@@ -178,15 +178,17 @@ def build(adapter) -> dict[str, str]:
     # its DRILL THRU callout takes the title block's DRILLED HOLES row
     # (mg_wheel_drum_geom.DRUM_BORE_BAND, an analysis band).
     apply_drawing_precision(adapter, DRAWING_PRECISION)
-    # The mouth chamfer prints its single limit .005 MIN; the title block's
-    # edge-break chamfer bounds it above (mg_wheel_drum_geom).
-    set_single_limit(
+    # The mouth chamfer, cut at its minimum, prints its two limits .005-.010:
+    # the minimum clears the spigot's root, the maximum is the title block's
+    # edge-break chamfer (mg_wheel_drum_geom; ruling Q10, auto-selected after
+    # timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144).
+    set_limits_at_minimum(
         adapter,
         "BoreChamfer",
         "BoreChamferSize",
-        limit=DRUM_BORE_CHAMFER,
-        band=(DRUM_BORE_CHAMFER_LIMITS[1] - DRUM_BORE_CHAMFER, 0.0),
-        tol_type=DRUM_BORE_CHAMFER_TOL_TYPE,
+        limits=DRUM_BORE_CHAMFER_LIMITS,
+        places=DRAWING_PRECISION["BoreChamfer"]["BoreChamferSize"],
+        display_unit=UNIT,
     )
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():

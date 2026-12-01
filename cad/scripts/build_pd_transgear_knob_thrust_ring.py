@@ -38,6 +38,7 @@ from _drawing_precision import _named_dimension, apply_drawing_precision
 from _drawing_tolerances import set_dimension_symmetric_tolerance
 from _feature_tree import name_last_feature
 from _part_checks import bbox_extent_check, report_mass_properties, volume_check
+from _minimum_limits_tolerance import set_limits_at_minimum
 from _part_pmi import author_part_pmi
 from _part_properties import part_drawing_unit
 from _part_save import save_part_and_images
@@ -51,6 +52,7 @@ from _sketch import (
 )
 from pd_transgear_knob_thrust_ring_spec import (
     BORE_MOUTH_CHAMFER,
+    BORE_MOUTH_CHAMFER_LIMITS,
     DIMENSION_CALLOUTS,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
@@ -202,6 +204,15 @@ def build(adapter) -> dict[str, str]:
     # The forward stop of the knob's end float: its explicit band.
     set_dimension_symmetric_tolerance(
         adapter, "RingProfile", "RingLength", LENGTH_TOL, display_unit=UNIT
+    )
+    # Both bore mouths, cut at the minimum that clears MHA-PD-08's root,
+    # print their two limits .006-.010, the title block's break the maximum
+    # (ruling Q10, auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144).
+    set_limits_at_minimum(
+        adapter, "BoreMouths", "BoreMouthChamfer",
+        limits=BORE_MOUTH_CHAMFER_LIMITS,
+        places=DRAWING_PRECISION["BoreMouths"]["BoreMouthChamfer"],
+        display_unit=UNIT,
     )
     _author_dimension_callouts(adapter)
     apply_drawing_precision(adapter, DRAWING_PRECISION)

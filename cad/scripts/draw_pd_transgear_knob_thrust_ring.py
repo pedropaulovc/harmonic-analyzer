@@ -62,7 +62,6 @@ from pd_transgear_knob_thrust_ring_spec import (
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
     ID,
-    ID_BAND,
     LENGTH,
     LENGTH_CALLOUT,
     LENGTH_TOL,
@@ -121,7 +120,8 @@ SIDE_KEEP = {
     # witnesses enclose the bore's and the rear face's finish symbol (machinist
     # review r3 of d2c6f37: on the left its line struck the leg's rows).
     "RingOd": (SIDE_CENTER[0] + LENGTH / 2.0 * _S / 1000.0 + 0.050, SIDE_CENTER[1]),
-    # The mouths' leg, ".006" over "MIN X 45°" and "BOTH ENDS", left of the
+    # The mouths' leg, its limits ".010" over ".006", then "X 45°" and
+    # "BOTH ENDS", left of the
     # front face beside the upper mouth (the chamfer feature's dimension
     # lands on that mouth), alone on that side with the front face's finish
     # symbol below the part.
@@ -255,27 +255,21 @@ requirement(
     },
     precision={"dia": _P["BoreDia"]},
 )
-# Both bore mouths: .006 MIN X 45° on the chamfer feature's own dimension
+# Both bore mouths: .006-.010 X 45° on the chamfer feature's own dimension
 # (section A-A, SIDE_KEEP "BoreMouthChamfer"), clearing the MHA-PD-08
-# journal root; the title block's chamfer break caps them.  Exported as the
-# turned_bush adapter's ``countersink`` (one 90° countersink on the bore at
-# both ends, prechips' only one-feature form for a hole's mouths at either
-# end): its ``dia_max`` is the mouth at the largest bore and the title
-# block's break, its half angle the title block's ±1° angle row.
-_MOUTH_DIA_MAX = ID + ID_BAND[0] + 2.0 * BORE_MOUTH_CHAMFER_LIMITS[1]
+# journal root; the title block's chamfer break is the printed maximum
+# (ruling Q10, auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144).
+# Exported as the turned_bush adapter's ``chamfer`` (one cone selector owns
+# both mouths, counted 2, the drum's MHA-MG-10 form), so the traveler binds
+# the printed leg band.  The earlier ``countersink`` export bound only an
+# unprinted mouth diameter (Ø.281 MAX), which the finished-ring picture
+# labelled against the leg band (traveler review r1 of this ruling's PR).
 requirement(
-    "countersink_bore_mouths",
-    kind="countersink",
+    "chamfer_bore",
+    kind="chamfer",
     faces=(ConeFace(45.0),),
-    requirements=("leg", "dia_max", "half_angle"),
+    requirements=("leg",),
     fields={
-        "dia_max": (
-            _MOUTH_DIA_MAX,
-            ("ID", "ID_BAND", "BORE_MOUTH_CHAMFER_LIMITS"),
-        ),
-        "half_angle": ([44.0, 46.0], ("BORE_MOUTH_CHAMFER_CALLOUT",)),
-        "half_angle_nominal": (45.0, ("BORE_MOUTH_CHAMFER_CALLOUT",)),
-        "at_ends": (["datum_end", "far_end"], ("BORE_MOUTH_CHAMFER_CALLOUT",)),
         "leg": (
             list(BORE_MOUTH_CHAMFER_LIMITS),
             ("BORE_MOUTH_CHAMFER_LIMITS", (_SELF, "SIDE_KEEP")),
@@ -283,9 +277,11 @@ requirement(
         "leg_nominal": (BORE_MOUTH_CHAMFER, ("BORE_MOUTH_CHAMFER",)),
         "angle_deg": (45.0, ("BORE_MOUTH_CHAMFER_CALLOUT",)),
         "edge_of": ("bore", ("BORE_MOUTH_CHAMFER_CALLOUT",)),
+        "at_end": ("datum_end", ("BORE_MOUTH_CHAMFER_CALLOUT",)),
+        "count": (2, ("BORE_MOUTH_CHAMFER_CALLOUT",)),
         "callout": (BORE_MOUTH_CHAMFER_CALLOUT, ("BORE_MOUTH_CHAMFER_CALLOUT",)),
     },
-    precision={"leg": _P["BoreMouthChamfer"], "dia_max": _P["BoreMouthChamfer"]},
+    precision={"leg": _P["BoreMouthChamfer"]},
 )
 
 # swAnnotationType_e.swCenterMarkSym.  The template centre-marks the face

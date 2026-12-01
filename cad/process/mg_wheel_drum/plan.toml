@@ -14,9 +14,10 @@
 # with the deburring set's RD16.5 RotoDrive 90° countersink, deburr.
 #
 # Owner audit 2026-11-29 (inside-corner seats): both bore mouths are
-# chamfered .005 MIN × 45° so the drum, bonded hard against MHA-MG-05's boss,
-# clears that spigot's R.004 MAX root and seats flat; the drawing prints no
-# maximum, so the traveler accepts the minimum only (see Op 100). The
+# chamfered .005-.010 × 45° so the drum, bonded hard against MHA-MG-05's
+# boss, clears that spigot's R.004 MAX root and seats flat; the .010 is the
+# title block's CHAMFER .010 MAX, printed on the callout (ruling Q10,
+# auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144; see Op 100). The
 # countersink (Noga SP1007's RD16.5, 1-16.5 mm, 90°: MHA-PD-19's K-mouth
 # precedent) spans the .500-.504 bore; it needs no chucking, so both mouths
 # are cut on the bench.
@@ -30,7 +31,7 @@
 title = "Magnifying Wheel Drum"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C36000 free-machining brass round bar, 7/8 in"
+material = "C36000 free-machining brass round bar, H02 half hard, extruded, 7/8 in"
 stock = "Lot: {{process.quantity:d}} drum. Ø{{process.stock_dia_in:.3dot}} bar (a {{process.bar_length_in:g}} in piece); the drum takes {{cad.pitch_in:.2dot}} in of it."
 shop = "../shop"
 stock_refs = ["c360-round-7-8"]
@@ -112,6 +113,11 @@ id = "hand-countersink"
 name = "RD16.5 RotoDrive 90° countersink, deburring set (Noga SP1007)"
 short = "hand countersink"
 ref = "deburring-set"
+
+[[tools]]
+id = "loupe"
+name = "10x measuring loupe, its reticle in .0039 in divisions"
+ref = "loupe-10x-reticle"
 
 [[setups]]
 machine_kind = "lathe"
@@ -213,7 +219,11 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the outside in the jaws from the Setup 1 faced end (a pencil line that far from it at the jaw fronts), closed lightly (the wall is about .13); the parted end {{cad.outer_stickout_far_mm:in.2dot}} in out. Nothing seats the drum axially: the jaw tips may stand proud of the chuck face."
-datum = "Z0: the parted face, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end, preset from the length miked in Op 80; the setting error, about .0005 either way, plus a touch mark of at most .001, which only shortens it, stays well inside the {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} band."
+# The datum's setting error, about .0005 either way, plus a touch mark of at
+# most .001, which only shortens it, stays well inside the length band
+# (traveler review r3 of ruling Q10's PR: the budget is a plan comment, not
+# a printed row).
+datum = "Z0: the parted face, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end, preset from the length miked in Op 80."
 diagram = { file = "diagrams/regrip.svg", alt = "The drum turned round, {{process.regrip_grip_in:.2dot}} of its outside in the jaws over the brass shim wrap with nothing behind it; the AR tool faces the parted end to length, fed in to the bore." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 
@@ -240,21 +250,27 @@ title = "Bench: chamfer the bore mouths, deburr"
 machine = "Bench"
 envelope = "other"
 indexing = "none"
-diagram = { file = "diagrams/chamfer.svg", alt = "The drum lying on one face on the bench; the RD16.5 countersink square in the upper bore mouth, turned clockwise, chamfering it {{cad.chamfer_bore_leg_min_in:.3dot}} MIN × 45°." }
+diagram = { file = "diagrams/chamfer.svg", alt = "The drum lying on one face on the bench; the RD16.5 countersink square in the upper bore mouth, turned clockwise, chamfering it {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45°." }
 vise_hold = "other"
 beam = "other"
+uses = ["loupe"]
 
-# Drawn {{cad.chamfer_bore_leg_min_in}} MIN: it clears MHA-MG-05's spigot root.
-# The drawing prints no maximum on it (traveler review 2026-11-30: a specified
-# chamfer is not capped by the title block's edge-break note), so it is
-# accepted at its minimum only, as printed.
+# Drawn {{cad.chamfer_bore_leg_min_in}}-{{cad.chamfer_bore_leg_max_in}}: the
+# minimum clears MHA-MG-05's spigot root; the maximum is the title block's
+# CHAMFER .010 MAX, which the sheet prints on the callout (ruling Q10,
+# auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144). Both ends are
+# read from the face (#3970: calipers' jaws in a chamfer touch at an unknown
+# depth): the loupe (tools.loupe-10x-reticle, .1 mm reticle divisions,
+# .0039 in) rests on the face and, looking straight down, a 45° chamfer's
+# band is as wide as its leg: the band's ends are 1.27 and 2.54 divisions
+# (.127-.254 mm); the cut stops at 2 (.20 mm, .0079).
 [[setups.operations]]
 speed_kind = "other"
 tool = "hand-countersink"
 drilling = "none"
 sizing = "other"
-instruction = "Chamfer both bore mouths by hand, at least {{cad.chamfer_bore_leg_min_in:.3dot}} × 45°: the drum on a face on the bench, the countersink square in the bore, a few light turns clockwise, even pressure. Blow out; calipers' inside jaws on the bore just inside the mouth, then on the rim at the face: the rim reads the bore plus twice the leg. Then turn the drum over for the other mouth."
-inspection = "Each mouth {{cad.chamfer_bore_leg_min_in:.3dot}} MIN × 45°, the rim over the bore by at least twice that. Under: more light turns."
+instruction = "Chamfer both bore mouths by hand to a leg of {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45°: the drum on a face on the bench, the countersink square in the bore, a few light turns clockwise at a time, even pressure. Between turns, blow out and rest the loupe on the face, looking straight down: the band from the bore's edge to the face is the leg. Stop at 2 reticle divisions (.0039 each) all round. Then turn the drum over for the other mouth."
+inspection = "Each mouth, by the loupe on the face: the band {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} wide (1¼–2½ divisions of .0039) and even all round. Narrower somewhere: more light turns. Wider than 2½ divisions anywhere: scrap the drum and make another from Setup 1."
 gauge_checks = "other"
 
 [[setups.operations]]

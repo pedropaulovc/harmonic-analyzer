@@ -511,7 +511,7 @@ JOURNAL_BORE = requirement(
         # The rims' break prints as a leader note on Section A-A's far rim;
         # no rim-break field exists here, so the sourced note and unknown
         # inspection stay.
-        "note": (cone_shaft.POST_JOURNAL_RIM_BREAK, (("dt_cone_gear_shaft_spec", "POST_JOURNAL_RIM_BREAK"), "JOURNAL_RIM_BREAK_MIN", "JOURNAL_RIM_BREAK_MAX")),
+        "note": (" ".join(JOURNAL_RIM_BREAK_NOTE.split()), ("JOURNAL_RIM_BREAK_NOTE", "JOURNAL_RIM_BREAK_MIN", "JOURNAL_RIM_BREAK_MAX")),
     }, precision={"dia": _P["JournalBoreDia"], "finish_ra": 1, "height": _P["JournalAxisY"]},
 )
 part_metadata(datums={
@@ -801,8 +801,9 @@ def _north_boss_finish_anchor(
 # render (snapshot acf8fde7e919, 300 dpi): the corner at sheet (0.3048,
 # 0.2107), the extension line 3.6 mm over the block's top-left, the caption's
 # top 0.1928 and the isometric's left silhouette 0.3488.  The block's two rows
-# (14 characters at ~2.55 mm, ~5.4 mm a row) then end at x ~0.3435 and y
-# ~0.197: 5 mm short of the isometric and 4 mm over the caption.
+# (15 characters at ~2.55 mm since ruling Q10 printed the break's band, ~5.4
+# mm a row) start 1.5 mm right of the corner and end at x ~0.3446 and y
+# ~0.197: 4 mm short of the isometric and 4 mm over the caption.
 _BORE_AXIS = (-_NORMAL[0], 0.0, -_NORMAL[2])  # toward the far (south) face
 _BORE_SIDE = (_BORE_AXIS[2], 0.0, -_BORE_AXIS[0])  # level; sheet right in A-A
 RIM_CORNER_MM = tuple(
@@ -810,8 +811,8 @@ RIM_CORNER_MM = tuple(
     for base, axis, side in zip((0.0, BORE_HEIGHT, 0.0), _BORE_AXIS, _BORE_SIDE)
 )
 # The note's upper-left corner from the corner's sheet point (sheet metres).
-RIM_BREAK_NOTE_OFFSET = (0.0030, -0.0030)
-RIM_BREAK_NOTE_WIDTH = 0.036
+RIM_BREAK_NOTE_OFFSET = (0.0015, -0.0030)
+RIM_BREAK_NOTE_WIDTH = 0.0383
 
 
 @_telemetry.traced("cone_pivot_post.rim_break_note")
