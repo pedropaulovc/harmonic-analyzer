@@ -28,6 +28,7 @@ import _shop_equipment
 import cam_nc
 import ch_rocker_arm_spec
 import ch_rocker_hub_fit
+import ch_rocker_hub_land
 import ch_rocker_hub_spec
 import export_features
 
@@ -107,7 +108,7 @@ def test_the_members_are_the_hub_and_strap_travelers_products() -> None:
     # LAND_WINDOW is the land's deviation from the strap hole's reamer.
     hole = SHOP["tools"]["reamer-4000"]["diameter_mm"]
     land = (p["hub_land_min_in"] * IN - hole, p["hub_land_max_in"] * IN - hole)
-    assert land == pytest.approx(ch_rocker_hub_fit.LAND_WINDOW, abs=1e-6)
+    assert land == pytest.approx(ch_rocker_hub_land.LAND_WINDOW, abs=1e-6)
     assert (p["hub_land_min_in"], p["hub_land_max_in"]) == (
         HUB_PLAN["parameters"]["land_min_in"],
         HUB_PLAN["parameters"]["land_max_in"],

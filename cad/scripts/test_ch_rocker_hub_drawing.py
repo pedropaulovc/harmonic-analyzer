@@ -11,6 +11,7 @@ import _config
 import build_ch_rocker_hub as part
 import ch_rocker_arm_spec as rocker
 import ch_rocker_hub_fit as fit
+import ch_rocker_hub_land as land
 import ch_rocker_hub_notes as notes
 import ch_rocker_hub_spec as spec
 import draw_ch_rocker_hub as drawing
@@ -35,11 +36,13 @@ def test_the_bonded_land_slides_into_every_reamed_hole() -> None:
     assert fit.STRAP_HOLE_BAND == (0.0127, 0.0)
     assert fit.BOND_CLEARANCE == pytest.approx((0.0127, 0.0762))
     assert fit.LAND_RANGE == pytest.approx((-0.0762, 0.0))
-    # One micrometer window takes every hole the reamer cuts: .3975-.3995.
-    assert fit.LAND_WINDOW == pytest.approx((-0.0635, -0.0127))
-    for hole in fit.STRAP_HOLE_BAND:
-        for land in fit.LAND_WINDOW:
-            gap = hole - land
+    # One micrometer window takes every hole the strap traveler proves
+    # (.400 minus pin in, .401 minus pin out: .3998-.4008): .3978-.3993.
+    assert land.STRAP_HOLE_PROVEN == pytest.approx((0.02032, -0.00508))
+    assert land.LAND_WINDOW == pytest.approx((-0.05588, -0.01778))
+    for hole in land.STRAP_HOLE_PROVEN:
+        for land_dev in land.LAND_WINDOW:
+            gap = hole - land_dev
             assert fit.BOND_CLEARANCE[0] - 1e-9 <= gap <= fit.BOND_CLEARANCE[1] + 1e-9
     # The widest gap stays inside the compound's gap fill (TDS: 0.25 mm).
     assert fit.BOND_CLEARANCE[1] <= fit.LOCTITE_638_GAP_MAX
@@ -172,9 +175,11 @@ def test_the_traveler_land_window_reads_the_drawing_clearance() -> None:
     plan_text = (CAD_ROOT / "process/ch_rocker_hub/plan.toml").read_text("utf-8")
     p = tomllib.loads(plan_text)["parameters"]
     # The lot is turned to one micrometer window that takes the drawing's
-    # clearance in every hole the .4000 reamer cuts (.3975-.3995), then each
+    # clearance in every hole the strap traveler proves (.3978-.3993), then each
     # land is tried in a strap hole: no hole is read with plug gauges.
     nominal = rocker.HUB_DIA / 25.4
-    assert p["land_min_in"] == pytest.approx(nominal + fit.LAND_WINDOW[0] / 25.4)
-    assert p["land_max_in"] == pytest.approx(nominal + fit.LAND_WINDOW[1] / 25.4)
+    assert p["land_min_in"] == pytest.approx(nominal + land.LAND_WINDOW[0] / 25.4)
+    assert p["land_max_in"] == pytest.approx(nominal + land.LAND_WINDOW[1] / 25.4)
+    assert p["strap_hole_min_in"] == pytest.approx(nominal + land.STRAP_HOLE_PROVEN[1] / 25.4)
+    assert p["strap_hole_max_in"] == pytest.approx(nominal + land.STRAP_HOLE_PROVEN[0] / 25.4)
     assert "plug-gauges-" not in plan_text

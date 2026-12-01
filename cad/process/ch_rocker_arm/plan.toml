@@ -7,7 +7,7 @@
 # the pivot bore is F-drilled, no reamer or pins, accepted by trial on the
 # 1/4 in shaft bar. The hub arrives with its land at the finished Ø (turned
 # to the hub traveler's aim, which holds the drawing's .0005-.0030 clearance
-# in every hole the .4000 reamer cuts, and tried in a strap's reamed hole),
+# in every strap hole its traveler proves, and tried in a strap's reamed hole),
 # its letter-D pilot bore and length left with stock, and one lathe-faced
 # end (the other is parted); the strap arrives finished, its two top-arc
 # edges chamfered .02 X 45° by its own traveler (the arm drawing's BOTH
@@ -88,13 +88,13 @@ part = "ch-rocker-arm"
 [parameters]
 quantity = 20
 # The hub as made (cad/process/ch_rocker_hub): the span of the land windows
-# its traveler turns (ch_rocker_hub_fit.LAND_WINDOW; test_ch_rocker_arm_process binds
+# its traveler turns (ch_rocker_hub_land.LAND_WINDOW; test_ch_rocker_arm_process binds
 # both), inside the arm's Ø.40 ±.01 (prechips refuses otherwise: the land is
 # not cut again); its length, the .32 MIN supply length (ch_rocker_hub_spec
 # SUPPLY_LENGTH_MIN) to .35, the .34 the hub traveler parts at plus .01 for
 # the blade's wander; Setup 2 sets a longer hub aside.
-hub_land_min_in = 0.3975
-hub_land_max_in = 0.3995
+hub_land_min_in = 0.3978
+hub_land_max_in = 0.3993
 hub_supply_length_min_in = 0.32
 hub_supply_length_max_in = 0.35
 # How far off the hub's middle the bond may leave the strap: the saddle's
