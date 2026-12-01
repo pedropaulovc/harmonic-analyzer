@@ -99,27 +99,29 @@ trial_offcut_in = 1.0
 # (cad.dome_far_form_chamfer_max; the adapter refuses more).
 dome_chamfer_in = 0.035
 # The crown check (Op 120): the radius gauges' 3/16 leaf across the
-# crown, feelers under it. A crown rounder than the leaf leaves a gap at
-# the leaf's ends, h(R) − h(.1875) over the .125 half-chord; a flatter one
-# at its middle, h(.1875) − h(R). At the drawing's R.18 the end gap is
-# .0027, at R.20 the middle gap .0038; the feeler set's .0025 (ends) and
-# .003 (middle) leaves are the largest under those, so a crown they do not
-# enter is R.1806–.1970, inside R.18–.20 by the leaves' steps (cam.py
+# crown, feelers under it. A crown rounder than the leaf touches it at the
+# apex and leaves the normal gap .1875 − √(r² + (.1875 − h)²) at its rim (h
+# the crown's height over the half-chord r); a flatter one rests on the rim
+# and leaves h(.1875) − h(R) at the apex. Both gaps are narrowest on the
+# least Ø.2492 bar (r .1246): at the drawing's R.18 the rim gap is .0020,
+# at R.20 the apex gap .0038; the feeler set's .002 (rim) and .003 (apex)
+# leaves pass R.1801–.1971, inside R.18–.20 by the leaves' steps (cam.py
 # recomputes each).
-crown_feeler_end_in = 0.0025
+crown_feeler_end_in = 0.002
 crown_feeler_middle_in = 0.003
-crown_feeler_r_min_in = 0.1806
-crown_feeler_r_max_in = 0.1970
+crown_feeler_r_min_in = 0.1801
+crown_feeler_r_max_in = 0.1971
 # That check sets the ball turner on the trial offcut (a setting, not the
 # rod's acceptance). The rod's crown is judged in Op 220 by its height, the
-# apex reading less the root reading: the drawing's R.18–.20 on the
-# Ø.2492–.2500 bar, R.20 on Ø.2492 .20 − √(.20² − .1246²) = .0436 to R.18
-# on Ø.2500 .18 − √(.18² − .125²) = .0505, the adapter's
-# cad.dome_far_form_height_min/max (cam.py recomputes them).
-crown_height_min_in = 0.0436
-crown_height_max_in = 0.0505
-crown_height_min_mm = 1.1074
-crown_height_max_mm = 1.2827
+# apex reading less the root reading, over the heights every bar O.D. gives
+# inside R.18–.20: R.20 on Ø.2500, .20 − √(.20² − .125²) = .0439, to R.18 on
+# Ø.2492, .18 − √(.18² − .1246²) = .0500, rounded inward (cam.py recomputes
+# them); the adapter's cad.dome_far_form_height_min/max (.0436–.0505) is the
+# range of crowns the band can leave, wider than any one bar's.
+crown_height_min_in = 0.0439
+crown_height_max_in = 0.0500
+crown_height_min_mm = 1.1151
+crown_height_max_mm = 1.27
 # The flats are stationed from the crown's root: the program cuts them from
 # the apex (X0) at the R.1875 crown's stations, which hold the root bands
 # for every crown in R.18–.20 (cam.py checks it); Op 300 reads them from
@@ -405,7 +407,7 @@ instruction = "A flat at the apex: the pivot is short of the axis: one more swee
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Take the rod out and stand it on the front face against the 1-2-3 block as Op 150. With the height gauge read the crown's apex, then the crown's root: the crease where the crown meets the O.D., the scriber's tip run up the O.D. under the loupe until it leaves it. Write both readings down: Op 300 uses them."
-inspection = "Root (the body) {{cad.body_length_min_in:.2dot}}–{{cad.body_length_max_in:.2dot}} over the front face; apex over the root {{process.crown_height_min_in:.4dot}}–{{process.crown_height_max_in:.4dot}} (crown R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}} on the Ø.2492–.2500 bar)."
+inspection = "Root (the body) {{cad.body_length_min_in:.2dot}}–{{cad.body_length_max_in:.2dot}} over the front face; apex over the root {{process.crown_height_min_in:.4dot}}–{{process.crown_height_max_in:.4dot}} (crown R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}} on any bar Ø.2492–.2500)."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.body_length_band_mm}}" }, { gauge = "height-gauge", band_mm = ["{{process.crown_height_min_mm}}", "{{process.crown_height_max_mm}}"] }]
 
 [[setups.operations]]

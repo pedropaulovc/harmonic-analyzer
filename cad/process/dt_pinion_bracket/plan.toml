@@ -427,7 +427,7 @@ speed_kind = "spindle"
 tool = "reamer-2510"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T5`: ream both pivot bores through, .2510 reamer in the drill chuck, its tip to {{process.ream_past_mm:in.3dot}} below face A; set 450. The file feeds the reamer in and back out, spindle running: no rapid leaves a bore. When the file has ended, still clamped: chips cleared and the bores wiped with {{fluid.fit}}: try the MHA-DT-19 shaft in each pivot bore (the reamed bores' gauge). It enters and turns by hand in every one: then Op 160."
+instruction = "Same file, `M6 T5`: ream both pivot bores through, .2510 reamer in the drill chuck, its tip to {{process.ream_past_mm:in.3dot}} below face A; set 450. The file feeds the reamer in and back out, spindle running: no rapid leaves a bore. When the file has ended, still clamped: chips cleared and the bores wiped with {{fluid.fit}}: try the MHA-DT-19 shaft in each pivot bore (the reamed bores' gauge). Then Op 170 (Op 160 first for a torn arbor bore)."
 fluid = "ream"
 diagram = { file = "diagrams/flat-ream.svg", alt = "dt-pinion-bracket-02-flat T5, to scale: the .2510 reamer through the pivot bore, its end {{process.ream_past_mm:in.3dot}} below face A." }
 rpm = 450
@@ -439,14 +439,14 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If the shaft is refused: clear the chips and the oil, then flood the reamer with {{fluid.ream}}. Console `M6 T5` (.2510; set 450), then by MDI: `M3`, `G0 X<bore> Y-.6250`, `G0 Z.3994`, `G1 Z-.1000 F1.8000`, `G1 Z.3994 F1.8000`, with X .6693 or 2.7559. Try the shaft again; it enters and turns now: then Op 160."
+instruction = "If the shaft is refused: clear the chips and the oil, then flood the reamer with {{fluid.ream}}. Console `M6 T5` (.2510; set 450), then by MDI: `M3`, `G0 X<bore> Y-.6250`, `G0 Z.3994`, `G1 Z-.1000 F1.8000`, `G1 Z.3994 F1.8000`, `G0 Z1.0000`, `M5`, with X .6693 or 2.7559. Try the shaft again; it enters and turns now: then Op 160 if an arbor bore is torn, else Op 170."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "reamer-adj"
 drilling = "none"
 sizing = "other"
-instruction = "If still refused: mike the shaft; set the adjustable reamer's piece that spans it to the shaft + .0005 (micrometer over its blades). Spindle stopped and jogged clear: turn it through that bore by hand in the tap wrench and out the same way. Try the shaft again: it enters and turns now (the bore prints no band; the shaft is its gauge); then Op 160."
+instruction = "If still refused: mike the shaft; set the adjustable reamer's piece that spans it to the shaft + .0005 (micrometer over its blades). Spindle stopped and jogged clear: turn it through that bore by hand in the tap wrench and out the same way. Try the shaft again: it enters and turns now (the bore prints no band; the shaft is its gauge); then Op 160 if an arbor bore is torn, else Op 170."
 fluid = "ream"
 feed = "by hand, T-handle tap wrench"
 

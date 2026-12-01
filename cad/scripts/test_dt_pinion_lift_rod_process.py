@@ -40,7 +40,7 @@ def test_context_accepts_the_plan() -> None:
     [
         ("crown_feeler_r_min_in", 0.1800, "crown_feeler_r_min_in"),
         ("crown_feeler_r_max_in", 0.2000, "crown_feeler_r_max_in"),
-        ("crown_height_min_in", 0.0439, "crown_height_min_in"),
+        ("crown_height_min_in", 0.0436, "crown_height_min_in"),
         ("crown_height_max_mm", 1.30, "crown_height_max_mm"),
     ],
 )
@@ -54,10 +54,18 @@ def test_a_feeler_radius_off_the_recipes_is_refused(key, value, detail) -> None:
 def test_a_feeler_that_passes_a_radius_outside_the_band_is_refused() -> None:
     plan = copy.deepcopy(PLAN)
     p = plan["parameters"]
-    # A .004 leaf at the middle passes up to about R.2006, past R.20.
+    # A .004 leaf at the middle passes up to about R.2006 on the Ø.2492 bar,
+    # past R.20; the plan states that radius, so only the band check refuses.
     p["crown_feeler_middle_in"] = 0.004
     p["crown_feeler_r_max_in"] = 0.2006
-    with pytest.raises(ValueError, match="crown_feeler_r_max_in|outside the drawing"):
+    with pytest.raises(ValueError, match="outside the drawing"):
+        _context(plan)
+
+
+def test_a_feeler_too_thick_for_any_crown_is_refused() -> None:
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"]["crown_feeler_end_in"] = 0.2
+    with pytest.raises(ValueError, match="no root in the radius bracket"):
         _context(plan)
 
 
