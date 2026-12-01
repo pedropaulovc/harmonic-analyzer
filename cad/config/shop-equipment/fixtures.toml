@@ -227,6 +227,19 @@ purchase = "Make from the owned 1/2 x 6 in 6061 bar (stock.6061-flat-1-2x6-54in)
 note = "Workholding for the one MHA-SM-01 bend (sm-gooseneck.yaml process), bolted to the PM-30MV table through its stud holes (3/8-16 studs and T-nuts, clamping kit LMS 1268); the tube is pulled round it by hand. The 48 in tube's spare checks the groove first, then is trial-bent to 90° on the form before the real part (owner ruling 2026-11-22, option A). The sheet controls only where the tube's two ends finish (overall height and reach, both ends sawn and faced after the bend), the bend's angle and NO KINKS at the bend; the R3.0 is a reference."
 pieces = 1
 
+# The bend form plates' spoil board (owner ruling, Pedro, 2026-11-30, the
+# sm_gooseneck traveler review's rigidity finding: "full sacrificial spoil
+# board 9.5 x 6.5 under the form plate (3/4 MDF or 1/2 6061)"): it carries
+# each plate under every cut, and the form once the arc frees it; the arc's
+# last level goes about .04 into it (cad/process/sm_gooseneck/plan.toml
+# spoil_*).
+[fixtures.sm-gooseneck-form-spoil-board]
+name = "Spoil board for the gooseneck bend form plates, MDF, 9.5 x 6.5 x 3/4 in, with two 1/4 x 1 in hex lag screws and two 1/4 x 1 in fender washers"
+kind = "fixture_plate"
+status = "to_order"
+note = "Not owned: to buy. Plain 3/4 in MDF, a 9.5 x 6.5 in piece (or a larger piece cut to it); flat, no fence or pocket; and two 1/4 x 1 in hex lag screws with two 1/4 x 1 in fender washers (Ø1.00 in), which screw each form plate down through its stud holes before its arc is cut. The step clamps bear through the plate onto it; every plate's arc scores it."
+pieces = 1
+
 # Spoil plate for the brass sheet parts cut out on the CNC (MHA-DT-03-TL-02
 # phasing comb; the pd sheet parts may share it). Plain: the part is bonded on
 # tape and the cutter's tip goes a few thousandths into the plate (the comb

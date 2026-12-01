@@ -18,12 +18,12 @@ the table, the clamps, the levels and steps come from ``plan.toml``
 ``[parameters]``; cutter sizes, flute lengths, speeds and feeds from the shop
 (``shop/``). Typed here, because neither record carries them: the safe,
 clearance and approach heights, the front margin past the bar's width
-tolerance, the air ramp, the 1-2-3 blocks' footprint, the step clamps'
+tolerance, the air ramp, the step clamps'
 lanes, and the least wall the plan's stud holes keep.
 
 Route (plan text in ``plan.toml``): each plate, a 9 in length of the owned 1/2
-x 6 in bar, lies on three 1-2-3 blocks on the table under three step clamps
-(LMS 1268), as the MHA-CH-13-TL-01 sub-plate's ch-rocker-strap-tl-sub-plate-01-split-edges does. One file per plate:
+x 6 in bar, lies on a 3/4 in MDF spoil board on the table under three step
+clamps (LMS 1268). One file per plate:
 T1, the 1/2 in end mill, plunges the two stud holes and cuts the form's arc
 out through the plate in four levels (the waste, the plate outside the arc,
 comes free under its own clamp); T2, the 1/4 in ball end mill, cuts the
@@ -53,8 +53,8 @@ COMMENT = "MHA-SM-01 gooseneck bend form"
 # One file per plate: T1's section (stud holes, then the arc through), then
 # T2's (the groove), joined at the M6.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("sm-gooseneck-01-form-a", (("holes_a", "outline_a"), ("groove_a",))),
-    ("sm-gooseneck-02-form-b", (("holes_b", "outline_b"), ("groove_b",))),
+    ("sm-gooseneck-01-form-a", (("holes_a",), ("screws_a",), ("outline_a",), ("groove_a",))),
+    ("sm-gooseneck-02-form-b", (("holes_b",), ("screws_b",), ("outline_b",), ("groove_b",))),
 )
 # Each file loads its own first tool: a plate is set up with whatever the
 # mill last held.
@@ -63,9 +63,10 @@ LOAD_FIRST_TOOL = ("sm-gooseneck-01-form-a", "sm-gooseneck-02-form-b")
 # list among these.
 CAM_TOOLS = ("em-half", "ball")
 IN = 25.4
-# Moves to and from the cut run this far above the plate top; descents start
+# Moves to and from the cut run this far above the plate top (over the lag
+# screws' heads, SCREW_HEAD_TOP_MM); descents start
 # this far above it.
-CLEAR_MM = 5.0
+CLEAR_MM = 10.0
 SAFE_MM = 1.0
 # The cutter clears the plate's edge by this much before it turns down or
 # after it leaves.
@@ -79,15 +80,21 @@ FRONT_MARGIN_MM = 6.35
 RAMP_MM = 5.0
 # A pecked hole's rapid re-entry stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
-# 1-2-3 blocks lying flat (1 in up): 3 in by 2 in.
-BLOCK_LONG_MM = 3 * IN
-BLOCK_SHORT_MM = 2 * IN
 # A step clamp's lane: its half width, its nose past the clamp point, its run
 # out to the stud beyond the plate's end. Nothing passes under a strap.
 STRAP_HALF_WIDTH_MM = 12.7
 STRAP_NOSE_MM = 12.7
 STRAP_RUN_MM = 4 * IN
 STRAP_TOP_MM = 1000.0
+# The screw stop (a manual section after the stud holes): the end mill lifted
+# this far above the plate, room for the wrench; then a 1/4 x 1 in hex lag
+# screw and its 1/4 x 1 in fender washer (Ø1.00 in, .065 in thick; head .17 in
+# high) through each stud hole into the spoil board, so the form is screwed
+# down before the arc frees it. Keep-out round each: the washer's radius,
+# up to the head's top.
+SCREW_LIFT_MM = 50.8
+SCREW_WASHER_R_MM = 0.5 * IN
+SCREW_HEAD_TOP_MM = (0.065 + 0.17) * IN
 # A stud hole keeps this much plate round it, to the groove and the edges
 # (the author's 1/4 in: the flange nut seats on it).
 HOLE_WALL_MIN_MM = 6.35
@@ -197,21 +204,6 @@ def _lane(name: str, at: tuple[float, float], side: float) -> dict[str, Any]:
         (near, far),
         (y - STRAP_HALF_WIDTH_MM, y + STRAP_HALF_WIDTH_MM),
         STRAP_TOP_MM,
-    )
-
-
-def _block(
-    name: str, at: tuple[float, float], along_x: float, z_top: float
-) -> dict[str, Any]:
-    """A 1-2-3 block lying flat, centred under a clamp point, ``along_x`` mm
-    of it along X."""
-    along_y = BLOCK_SHORT_MM if along_x == BLOCK_LONG_MM else BLOCK_LONG_MM
-    x, y = at
-    return _box(
-        name,
-        (x - along_x / 2, x + along_x / 2),
-        (y - along_y / 2, y + along_y / 2),
-        z_top,
     )
 
 
@@ -536,10 +528,15 @@ def context(
     names = {t["id"]: t["name"] for t in plan["tools"]}
     em, ball = _shop_tool(plan, shop, "em-half"), _shop_tool(plan, shop, "ball")
 
-    # Keep-outs, plate A's frame: the 1-2-3 blocks' tops are the plate's
-    # underside (the thinnest plate's, the highest); the clamps' lanes have
-    # no top.
-    block_top = -g["t_min"]
+    # Keep-outs, plate A's frame: the spoil board under the whole plate, the
+    # cutter allowed spoil_cut_max_mm into it below the thinnest plate's
+    # underside (the highest); the clamps' lanes have no top.
+    spoil_top = -(g["t_min"] + p["spoil_cut_max_mm"])
+    if g["tip"] <= spoil_top:
+        raise ValueError(
+            f"the arc's last level, Z {g['tip']:.3f}, goes deeper into the spoil"
+            f" board than spoil_cut_max_mm allows (Z {spoil_top:.3f})"
+        )
 
     def at(key: str) -> tuple[float, float]:
         """A clamp point placed from the plate's left end and back edge."""
@@ -592,10 +589,14 @@ def context(
     a_moves = a["outline"]["a"] + a["outline"]["b"]
     ys = [m[2] for m in a_moves if m[0] != "ccw" and m[0] != "cw" and m[2] is not None]
     _agree(plan, "tool_y_span_mm", max(ys) - min(ys))
+    margin = p["spoil_margin_mm"]
     blocks = [
-        _block("form block left", c_left, BLOCK_LONG_MM, block_top),
-        _block("form block middle", c_mid, BLOCK_SHORT_MM, block_top),
-        _block("waste block", c_waste, BLOCK_SHORT_MM, block_top),
+        _box(
+            "spoil board",
+            (g["x_left"] - margin, g["x_right"] + margin),
+            (g["y_front"] - margin, g["y_back"] + margin),
+            spoil_top,
+        )
     ]
     lanes = [
         _lane("left clamp", c_left, -1.0),
@@ -603,8 +604,40 @@ def context(
         _lane("waste clamp", c_waste, 1.0),
     ]
 
+    screws = [
+        _box(
+            f"lag screw {n}",
+            (x - SCREW_WASHER_R_MM, x + SCREW_WASHER_R_MM),
+            (y - SCREW_WASHER_R_MM, y + SCREW_WASHER_R_MM),
+            SCREW_HEAD_TOP_MM,
+        )
+        for n, (x, y) in enumerate(g["holes"], 1)
+    ]
+    # T1's section pecks the stud holes before the screws go in, so its
+    # keep-out cannot hold them; the arc's kerf clears them instead.
+    reach = max(math.hypot(x, y) for x, y in g["holes"]) + SCREW_WASHER_R_MM
+    if reach >= a["outline_radius"] - re1:
+        raise ValueError(
+            f"the lag screws' washers reach {reach:.2f} mm from the arc's centre,"
+            f" into the arc's kerf at {a['outline_radius'] - re1:.2f}"
+        )
     plates = {"a": 1.0, "b": -1.0}
     jobs, expect = [], []
+    manual = {
+        f"screws_{key}": {
+            "tool": numbers["em-half"],
+            "label": names["em-half"],
+            "setting": "SPINDLE STAYS OFF",
+            "gcode": [
+                f"G0 Z{SCREW_LIFT_MM:.3f}",
+                "M5",
+                "%msg PAUSE: SPINDLE STOPPED. A 1/4 X 1 IN LAG SCREW AND ITS WASHER THROUGH EACH STUD HOLE"
+                " INTO THE SPOIL BOARD, SNUG, WRENCH OFF, THEN CYCLE START",
+                "M0",
+            ],
+        }
+        for key in plates
+    }
     t1, t2 = numbers["em-half"], numbers["ball"]
     for (name, _sections), (key, sign) in zip(PROGRAMS, plates.items()):
 
@@ -625,11 +658,20 @@ def context(
                 "rpm": rpm1,
                 "feed": feed1,
                 "plunge": plunge1,
+                "label": f"form {key.upper()} stud holes",
+                "ops": [[f"holes_{key}", "stud holes", _gcode(a["holes"], sign)]],
+            },
+            {
+                **common,
+                "tool": "em-half",
+                "dia": em["diameter_mm"],
+                "shape": "endmill",
+                "flutes": 2,
+                "rpm": rpm1,
+                "feed": feed1,
+                "plunge": plunge1,
                 "label": f"form {key.upper()} through",
-                "ops": [
-                    [f"holes_{key}", "stud holes", _gcode(a["holes"], sign)],
-                    [f"outline_{key}", "arc through", _gcode(a["outline"][key], sign)],
-                ],
+                "ops": [[f"outline_{key}", "arc through", _gcode(a["outline"][key], sign)]],
             },
             {
                 **common,
@@ -672,7 +714,7 @@ def context(
                 {"z_top": 0.0, "tools": [t1, t2], "loads_first": True},
             ],
             [name, "spindle", {"rpm": [[rpm1], [rpm2]]}],
-            [name, "pauses", {"z_top": 0.0, "count": 0}],
+            [name, "pauses", {"z_top": 0.0, "count": 1, "spindle_off": True}],
             [name, "rapids_clear", {"z_top": 0.0, "open_holes": holes}],
             [name, "air_feed", {"z_top": 0.0}],
             [f"{name}@0", "depth", {"z_min": _r(g["tip"])}],
@@ -705,7 +747,7 @@ def context(
             [
                 f"{name}@1",
                 "keep_out",
-                {"radius": rb, "boxes": [mirror(b) for b in lanes]},
+                {"radius": rb, "boxes": [mirror(b) for b in lanes + screws]},
             ],
         ]
     frames = {
@@ -724,7 +766,7 @@ def context(
         "names": names,
         "numbers": numbers,
         "jobs": jobs,
-        "manual": {},
+        "manual": manual,
         "expect": expect,
     }
 

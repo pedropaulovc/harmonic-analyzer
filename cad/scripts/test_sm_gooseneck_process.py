@@ -45,7 +45,8 @@ def context() -> dict:
 def _post(ctx: dict, out: Path) -> None:
     """Each program as the runtime posts it: the grbl preamble, then per
     section an M6 block (M5, the operator's %msg, M6, M3) and its lines, the
-    feeds in in/min."""
+    feeds in in/min; a manual section (the screw stop) as its own G-code, the
+    same tool's next section from its own M3."""
     sections = {op[0]: job for job in ctx["jobs"] for op in job["ops"]}
     lines_of = {op[0]: op[2] for job in ctx["jobs"] for op in job["ops"]}
     for name, groups in RECIPE.PROGRAMS:
@@ -57,15 +58,23 @@ def _post(ctx: dict, out: Path) -> None:
             "G20",
             "G54",
         ]
+        previous = None
         for keys in groups:
+            if keys[0] in ctx["manual"]:
+                manual = ctx["manual"][keys[0]]
+                text += manual["gcode"]
+                previous = manual["tool"]
+                continue
             job = sections[keys[0]]
             number = ctx["numbers"][job["tool"]]
-            text += [
-                "M5",
-                f"%msg TOOL CHANGE: T{number} {ctx['names'][job['tool']]}, SET SPINDLE TO {job['rpm']:g} RPM",
-                f"M6 T{number}",
-                f"M3 S{job['rpm']:g}",
-            ]
+            if number != previous:
+                text += [
+                    "M5",
+                    f"%msg TOOL CHANGE: T{number} {ctx['names'][job['tool']]}, SET SPINDLE TO {job['rpm']:g} RPM",
+                    f"M6 T{number}",
+                ]
+            text.append(f"M3 S{job['rpm']:g}")
+            previous = number
             for key in keys:
                 text += [
                     line.format(
@@ -119,7 +128,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
     [
         ("groove_radius_mm", 6.3, "largest O.D."),
         ("groove_radius_mm", 7.0, "groove_snug_max_mm"),
-        ("springback_max_deg", 10.0, "wrap_max_deg"),
+        ("springback_max_deg", 20.0, "wrap_max_deg"),
         ("wrap_max_deg", 120.0, "back_edge_angle_deg"),
         ("back_edge_angle_deg", 30.0, "back_edge_angle_deg"),
         ("form_back_y_mm", 45.5, "form_back_y_mm"),
@@ -209,3 +218,14 @@ def test_a_seeded_fault_in_the_program_is_caught(
     _post(seeded, tmp_path)
     found = _findings(seeded, tmp_path)
     assert any(check in f"{finding.check} {finding.detail}" for finding in found), found
+
+
+def test_the_screw_stop_without_its_spindle_stop_is_caught(context, tmp_path) -> None:
+    """The operator's hands go under T1 at the screw stop: an M0 with the
+    spindle still running is refused."""
+    seeded = copy.deepcopy(context)
+    stop = seeded["manual"]["screws_a"]
+    stop["gcode"] = [line for line in stop["gcode"] if line != "M5"]
+    _post(seeded, tmp_path)
+    found = _findings(seeded, tmp_path)
+    assert any(f.check == "pauses" for f in found), found

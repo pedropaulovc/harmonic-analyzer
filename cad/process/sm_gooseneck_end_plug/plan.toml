@@ -50,6 +50,12 @@ chuck_grip_in = 0.75
 face_allowance_in = 0.02
 # Left on the spigot end for Setup 3 to face to length.
 regrip_allowance_in = 0.02
+# The No. 3 centre drill (body Ø.25, pilot Ø.109) and the spot it leaves
+# in the faced end, under the #25 drill (Ø.1495) so the drill removes it;
+# the picture draws the drill to these.
+centre_drill_body_in = 0.25
+centre_drill_pilot_in = 0.109
+centre_spot_dia_in = 0.12
 # Parting kerf: the P1 blade's width plus .0125 (authored), for wander or a
 # .010 step toward the chuck that widens a deep groove.
 part_kerf_in = 0.075
@@ -139,7 +145,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Scribe {{process.bar_length_in:g}} in from the bar end and saw on the waste side of the line. File the burrs off the sawn ends. The piece makes the one plug; never chuck the whole bar in the lathe (it would run out past the spindle's rear end)."
+instruction = "Scribe {{process.bar_length_in:g}} in from the bar end and saw on the waste side of the line. The piece makes the one plug; never chuck the whole bar in the lathe (it would run out past the spindle's rear end)."
 feed = "saw arm lowered by hand"
 
 [[setups]]
@@ -187,7 +193,7 @@ speed_kind = "spindle"
 tool = "centre"
 drilling = "none"
 sizing = "other"
-instruction = "Spot the centre from the tailstock, about Ø.12 across the countersink: under the #25 drill, so the drill removes it."
+instruction = "Spot the centre from the tailstock, about Ø{{process.centre_spot_dia_in:.2dot}} across the countersink: under the #25 drill, so the drill removes it."
 diagram = { file = "diagrams/bar-centre.svg", alt = "The bar in the 3-jaw, the head turned: the centre drill on the tailstock spotting the faced end." }
 settings = "lathe-centre-1018"
 cut_diameter_mm = 2.778
@@ -296,6 +302,7 @@ tool = "sharp"
 drilling = "none"
 sizing = "other"
 settings = "sm-end-plug-sharp-nose-1018"
+diagram = { file = "diagrams/regrip-root.svg", alt = "The plug turned round on its head in the 3-jaw over a shim wrap, the spigot finished: the sharp-nose tool, its chuck-side flank on the shoulder face, plunged up into the root to the spigot's Ø, cutting the AR's fillet out." }
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 instruction = "Sharp-nose tool on centre, spindle running, {{fluid.form}} on its nose. Touch the nose on the finished spigot about .10 from the shoulder until it just marks and set DRO X there to the spigot's last miked Ø (Op 110). Back out to DRO X that Ø plus .080 (.040 a side: clear of the AR's fillet, under the head's rim). Bring the tool's chuck-side flank onto the shoulder face until it just marks and lock the carriage."
 
@@ -313,7 +320,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Root out (Op 130). A fillet still showing: the tool did not reach the spigot or its nose has worn round; stone the nose sharp, touch on again and repeat Ops 120–130. A step at the root (the plunge stopped short): unlocked carriage, bring the flank onto the shoulder face again until it just marks and relock the carriage, then plunge by hand again to the DRO X reading. A groove into the spigot or the shoulder face (plunged past), or the spigot next to the root under the recorded bore less {{cad.step_clearance_max_in:.3dot}}: scrap; make another from a new sawn piece (Setups 1 and 2)."
+instruction = "If Op 130's root check fails: a fillet still showing: the tool did not reach the spigot or its nose has worn round; stone the nose sharp, touch on again and repeat Ops 120–130. A step at the root (the plunge stopped short): unlock the carriage, bring the flank onto the shoulder face again until it just marks and relock the carriage, plunge by hand again to the DRO X reading, then Op 130's check again. A groove into the spigot or the shoulder face (plunged past), or the spigot next to the root under the recorded bore less {{cad.step_clearance_max_in:.3dot}}: scrap; make another from a new sawn piece (Setups 1 and 2)."
 
 [[setups]]
 machine_kind = "other"

@@ -1,38 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" font-family="sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="760" height="560"/>
-  <!-- Hand picture, plan view, to scale at 2.1 px/mm from the plate's 9.0 in
-     (228.6 mm drawn 480.1 px) and its 6.0 in width (320 px). Plate, 1-2-3
-     blocks (3 x 2 in) and stud holes from [parameters] and
-     the sm-gooseneck-01-form-a/sm-gooseneck-02-form-b NC. The 1/2 in end mill (half_cutter_dia_mm 12.7) is drawn 26.7 px across,
-     at the first stud hole X44.450 Y-25.400, as sm-gooseneck-01-form-a/sm-gooseneck-02-form-b peck it first.
-     The plate is drawn whole: the arc (form_a-arc.svg) and the groove (form_a-groove.svg) come later in the file, each in its own picture.
-     The step clamps' straps and studs are not on record: drawn schematic.
-     The 3D probe is a touch-off tool and is not drawn; the two
-     touch-off edges are marked as datums. -->
-  <text class="title" x="20.0" y="18.0">Setup 3: plate A on the table, sm-gooseneck-01-form-a T1 pecking the first stud hole (plan view, column at the top, 2.1 px/mm)</text>
+  <!-- Hand picture, plan view, column at the top, to scale at 2.1 px/mm (generated from the plan's [parameters]: the plate 9.0 x 6.0 in, the arc's centre X0 Y0 113.52 mm from the left end and 50.988 in front of the back edge (back edge 42 deg above the arc's quarter), the bend radius 76.2, the 1/2 in end mill 12.7, the 1/4 in ball 6.35, the stud holes, the clamp points; the spoil board 9.5 x 6.5 in (spoil_margin_mm round the plate) dotted under it). The step clamps' straps and studs are not on record: drawn schematic. -->
+  <text class="title" x="20.0" y="18.0">Setup 3: plate A on the spoil board, T1 pecking the first stud hole (plan, 2.1 px/mm)</text>
   <rect class="fixture-table" x="0" y="28" width="760" height="482"/>
+  <rect class="fixture-support" x="120.3" y="76.7" width="506.7" height="346.7"/>
   <rect class="part-kept" x="133.6" y="90.0" width="480.1" height="320.0"/>
-  <rect class="fixture-support" x="106.9" y="236.7" width="160.0" height="106.7"/>
-  <rect class="fixture-support" x="320.3" y="103.3" width="106.7" height="160.0"/>
-  <rect class="fixture-support" x="533.7" y="296.7" width="106.7" height="160.0"/>
-  <rect class="clamp" x="-653.1" y="263.4" width="866.7" height="53.3"/>
-  <rect class="clamp" x="-466.4" y="156.7" width="866.7" height="53.3"/>
-  <rect class="clamp" x="560.3" y="350.0" width="866.7" height="53.3"/>
-  <circle class="holes" cx="465.3" cy="237.4" r="13.3"/>
-  <circle class="holes" cx="465.3" cy="144.1" r="13.3"/>
-  <circle class="cutter" cx="465.3" cy="237.4" r="13.3"/>
-  <line class="datum" x1="362.0" y1="184.1" x2="382.0" y2="184.1"/>
-  <line class="datum" x1="372.0" y1="174.1" x2="372.0" y2="194.1"/>
-  <text class="datum-label" x="314.0" y="230.1">X0 Y0</text>
-  <line class="datum" x1="133.6" y1="372.8" x2="133.6" y2="396.8"/>
-  <text class="datum-label" x="20.0" y="438.8">left end: X touched off here</text>
-  <line class="leader" x1="133.6" y1="396.8" x2="127.6" y2="426.8"/>
+  <rect class="clamp" x="-863.1" y="276.7" width="1076.7" height="53.3"/>
+  <rect class="clamp" x="-676.4" y="170.0" width="1076.7" height="53.3"/>
+  <rect class="clamp" x="560.3" y="350.0" width="1076.7" height="53.3"/>
+  <circle class="holes" cx="465.3" cy="250.4" r="13.3"/>
+  <circle class="holes" cx="465.3" cy="157.1" r="13.3"/>
+  <circle class="cutter" cx="465.3" cy="250.4" r="13.3"/>
+  <path class="arrow" fill="none" d="M489.3,220.4 L489.3,242.4"/>
+  <line class="datum" x1="362.0" y1="197.1" x2="382.0" y2="197.1"/>
+  <line class="datum" x1="372.0" y1="187.1" x2="372.0" y2="207.1"/>
+  <text class="datum-label" x="314.0" y="243.1">X0 Y0</text>
+  <line class="datum" x1="133.6" y1="356.0" x2="133.6" y2="380.0"/>
+  <text class="datum-label" x="20.0" y="422.0">left end: X touched off here</text>
+  <line class="leader" x1="133.6" y1="380.0" x2="127.6" y2="410.0"/>
   <line class="datum" x1="276.0" y1="90.0" x2="300.0" y2="90.0"/>
-  <text class="datum-label" x="288.0" y="80.0" text-anchor="middle">back edge: Y touched off here</text>
-  <text class="label-halo" x="431.3" y="124.1">stud holes</text>
-  <line class="leader" x1="636.0" y1="196.0" x2="477.3" y2="231.0"/>
+  <text class="datum-label" x="288.0" y="71.0" text-anchor="middle">back edge: Y touched off here</text>
+  <text class="label-halo" x="431.3" y="135.1">stud holes</text>
+  <line class="leader" x1="636.0" y1="196.0" x2="477.3" y2="244.4"/>
   <text class="label-halo" x="640.0" y="190.0">1/2 in end mill</text>
   <text class="label-halo" x="640.0" y="205.0">(first stud hole)</text>
   <text class="label" x="20.0" y="530.0">sm-gooseneck-01-form-a: T1 pecks the two stud holes (the arc and the groove: their own pictures).</text>
-  <text class="label" x="20.0" y="548.0">1-2-3 blocks dotted, a step clamp's strap over each. To scale.</text>
+  <text class="label" x="20.0" y="548.0">The spoil board dotted under the plate, a step clamp's strap over each clamp point. To scale.</text>
 </svg>
