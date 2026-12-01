@@ -19,7 +19,7 @@
   <line class="leader" x1="418" y1="116" x2="364.2" y2="150"/>
   <circle class="leader-dot" cx="364.2" cy="150" r="2"/>
   <text class="label" x="436" y="300">AR tool: face from the centre out to Ø2.25,</text>
-  <text class="label" x="436" y="316">to {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} thick by micrometer</text>
+  <text class="label" x="436" y="316">to Z minus (Op 30's reading less {{cad.length_in:.3dot}}), by the DRO</text>
   <line class="leader" x1="434" y1="296" x2="398.87" y2="398.9"/>
   <circle class="leader-dot" cx="398.87" cy="398.9" r="2"/>
   <text class="label" x="150" y="470">6 in 4-jaw on the backing plate's four edges (two jaws shown in section)</text>

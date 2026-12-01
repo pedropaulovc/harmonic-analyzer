@@ -796,7 +796,7 @@ gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.937
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Only for a strap over {{process.strap_bore_max_fit_in:.4dot}} (otherwise skip): measure the MHA-DT-33 collar's bore the same way at each end and write C, the smaller."
-inspection = "C at least that strap's reading − {{process.mate_ream_under_strap_in:.4dot}}: that journal's cap is C − {{process.journal_drum_clearance_in:.4dot}} in place of {{process.journal_aim_in:.4dot}} (the collar still slides over it). Under: stop; the collar is opened to that reading − {{process.mate_ream_under_strap_in:.4dot}} on its own traveler (MHA-DT-33, its last op); measure C again."
+inspection = "C at least that strap's reading − {{process.mate_ream_under_strap_in:.4dot}}: that journal's cap is C − {{process.journal_drum_clearance_in:.4dot}} in place of {{process.journal_aim_in:.4dot}} (the collar still slides over it). Under: stop; the collar is opened to that reading − {{process.mate_ream_under_strap_in:.4dot}} on its own traveler (MHA-DT-33, Op 200); measure C again."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.9375, 8.0391] }]
 
 [[setups.operations]]

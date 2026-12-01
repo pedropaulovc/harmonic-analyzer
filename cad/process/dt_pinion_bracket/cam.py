@@ -25,7 +25,7 @@ face) down.
   face B to the thickness, spot all four bores, drill the pivot bores C and
   ream them .2510 (fed in and out), drill the arbor bores 5/16 to size
   (owner ruling 2026-11-24, fit audit question 12).
-- dt-pinion-bracket-02-outline (same holding, after the pivot bores' shaft
+- dt-pinion-bracket-03-outline (same holding, after the pivot bores' shaft
   trial): cut each outline with the 1/8 in end mill through into the gap between the
   parallels, anticlockwise from one side of a bridge at the arbor end's apex
   round to its other side: the bridge alone holds each strap in the blank
@@ -82,7 +82,7 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     # re-ream run between the two files, while the blank is still whole
     # under them (traveler review 2026-11-30, rule T9).
     (
-        "dt-pinion-bracket-02-outline",
+        "dt-pinion-bracket-03-outline",
         (("outline",),),
     ),
     (
@@ -1094,7 +1094,7 @@ def context(
     for k, (_speeds, checks) in enumerate(flat_sections):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
 
-    name = "dt-pinion-bracket-02-outline"
+    name = "dt-pinion-bracket-03-outline"
     outline_sections = [
         (
             [out_rpm],

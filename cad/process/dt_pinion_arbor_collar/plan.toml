@@ -428,15 +428,15 @@ gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.pin_hole_dia_band
 instruction = "If over-long in Op 170: face the parted end on the lathe (3-jaw over a brass shim wrap, face F in, about .3 out; DRO Z0 on the parted face; the AR tool at Op 20's settings) into the band, break the re-faced end's outer edge and bore mouth again as in Op 150, then Op 170 again."
 
 [[setups.operations]]
-instruction = "Wipe on {{fluid.finish}}, into the bore and the pin hole (FINISH: {{cad.finish}}). Bag the collar with its number."
-
-[[setups.operations]]
 speed_kind = "other"
 tool = "reamer-adj"
 drilling = "none"
 sizing = "other"
-instruction = "If Op 170 reads the bore under .313, or the MHA-DT-22 arbor's traveler (Setup 7) asks for a larger bore: the collar in the soft jaws, turn the adjustable reamer, set to .3135 or to the size that traveler writes (micrometer over its blades, never past .3165), right through the bore and out; read the bore at both ends with the telescoping gauge; wipe on {{fluid.finish}} again."
+instruction = "If Op 170 reads the bore under .313, or the MHA-DT-22 arbor's traveler (Setup 7) asks for a larger bore: the collar in the soft jaws, turn the adjustable reamer, set to .3135 or to the size that traveler writes (micrometer over its blades, never past .3165), right through the bore and out; read the bore at both ends with the telescoping gauge."
 inspection = "Bore at both ends: at least .313 (or the size MHA-DT-22's traveler wrote), at most .317."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.9375, 8.0391] }]
 fluid = "ream"
 feed = "by hand, T-handle tap wrench"
+
+[[setups.operations]]
+instruction = "Wipe on {{fluid.finish}}, into the bore and the pin hole (FINISH: {{cad.finish}}). Bag the collar with its number."

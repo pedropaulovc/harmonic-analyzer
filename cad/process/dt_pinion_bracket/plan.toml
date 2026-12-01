@@ -67,7 +67,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Route", "One blank makes both straps: Setup 2 runs dt-pinion-bracket-02-flat, then dt-pinion-bracket-02-outline; Setup 3 saws the straps apart; Setup 4 runs dt-pinion-bracket-04-edge once per strap."],
+  ["Route", "One blank makes both straps: Setup 2 runs dt-pinion-bracket-02-flat, then dt-pinion-bracket-03-outline; Setup 3 saws the straps apart; Setup 4 runs dt-pinion-bracket-04-edge once per strap."],
 ]
 
 [cad]
@@ -450,8 +450,8 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-pinion-bracket-02-outline (`M6 T6`, 1/8 in end mill, at least .63 in out of the collet): cut round each strap anticlockwise from its bridge — arbor end, seat flank, pivot end, far flank, back round the arbor end — in equal levels no deeper than {{process.outline_step_max_mm:in.3dot}}, through to {{process.outline_past_mm:in.3dot}} below face A; set 2800. Each strap stays held by its {{process.bridge_width_mm:in.3dot}} wide bridge at the arbor end."
-diagram = { file = "diagrams/flat-outline.svg", alt = "dt-pinion-bracket-02-outline T6, to scale: plan, the bores done; the 1/8 end mill on strap 1's seat flank, travelling −X on its anticlockwise round, the bridge left at the arbor end. Below, a section across the flanks at the same station: the slot through to {{process.outline_past_mm:in.3dot}} below face A, clear of the stacks." }
+instruction = "Run dt-pinion-bracket-03-outline (`M6 T6`, 1/8 in end mill, at least .63 in out of the collet): cut round each strap anticlockwise from its bridge — arbor end, seat flank, pivot end, far flank, back round the arbor end — in equal levels no deeper than {{process.outline_step_max_mm:in.3dot}}, through to {{process.outline_past_mm:in.3dot}} below face A; set 2800. Each strap stays held by its {{process.bridge_width_mm:in.3dot}} wide bridge at the arbor end."
+diagram = { file = "diagrams/flat-outline.svg", alt = "dt-pinion-bracket-03-outline T6, to scale: plan, the bores done; the 1/8 end mill on strap 1's seat flank, travelling −X on its anticlockwise round, the bridge left at the arbor end. Below, a section across the flanks at the same station: the slot through to {{process.outline_past_mm:in.3dot}} below face A, clear of the stacks." }
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
   { name = "outline", kind = "slot", phase = "finish", cutter_dia_mm = 3.175, axial_doc_mm = "{{process.outline_step_max_mm}}", radial_woc_mm = 3.175, traverse_mm = [0, "{{process.blank_length_max_mm}}"] },
