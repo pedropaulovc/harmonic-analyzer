@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
+  <!-- To scale, 500 px/in. Left: a section through the axis and the set-screw tap (the tap up, +Y), the rear face at the left at x 150, the axis at y 230: the outside Ø.450 (cad.outer_dia_in), the .220 length (cad.far_end_length_in), the .04 x 20° bevel at the front face (cad.bevel_leg_in, cad.bevel_face_dia), the #4-40 thread through (its #43 hole, Ø.089), the #0-80 tap (its 3/64 hole, Ø.0469) .100 from the rear face (cad.set_screw_tap_station_in) into the thread. Right: the front face, its axis at (560, 230), +X to the right, the two 1/16 spanner holes on the Ø.28 circle (cad.spanner_hole_1_bolt_circle_dia_in) on the horizontal, the tap at the top, 90° from them. Styles: prechips.palette. -->
+  <rect class="paper" x="0" y="0" width="760" height="420"/>
+  <text class="title" x="20" y="22">Setup 5: the finished nut (500 px/in)</text>
+  <path class="part-kept" d="M150 117.5L240 117.5L260 124.78L260 335.22L240 342.5L150 342.5Z"/>
+  <rect class="holes" x="150" y="207.75" width="110" height="44.5"/>
+  <rect class="holes" x="188.28" y="117.5" width="23.45" height="90.25"/>
+  <line class="centre-line" x1="120" y1="230" x2="290" y2="230"/>
+  <line class="centre-line" x1="200" y1="87.5" x2="200" y2="207.75"/>
+  <line class="dims" x1="150" y1="97.5" x2="200" y2="97.5"/>
+  <line class="dims" x1="150" y1="91.5" x2="150" y2="113.5"/>
+  <text class="label" x="40" y="80">#0-80 tap {{cad.set_screw_tap_station_in:.3dot}} from the rear face</text>
+  <line class="leader" x1="200" y1="84" x2="180" y2="97.5"/>
+  <circle class="leader-dot" cx="180" cy="97.5" r="2"/>
+  <text class="label" x="20" y="380">rear face: thrust on MHA-PD-30, Ra 63;</text>
+  <text class="label" x="20" y="396">length {{cad.far_end_length_min_in:.2dot}}–{{cad.far_end_length_max_in:.2dot}}</text>
+  <line class="leader" x1="140" y1="368" x2="150" y2="290"/>
+  <circle class="leader-dot" cx="150" cy="290" r="2"/>
+  <text class="label" x="300" y="380">#4-40 thread through, front bevel</text>
+  <line class="leader" x1="330" y1="368" x2="256" y2="334.5"/>
+  <circle class="leader-dot" cx="256" cy="334.5" r="2"/>
+  <circle class="part-kept" cx="560" cy="230" r="112.5"/>
+  <circle class="part-kept" cx="560" cy="230" r="105.22"/>
+  <circle class="holes" cx="560" cy="230" r="22.25"/>
+  <circle class="holes" cx="490" cy="230" r="15.62"/>
+  <circle class="holes" cx="630" cy="230" r="15.62"/>
+  <line class="centre-line" x1="427.5" y1="230" x2="692.5" y2="230"/>
+  <line class="centre-line" x1="560" y1="97.5" x2="560" y2="362.5"/>
+  <text class="label" x="470" y="80">the front face: 2X 1/16 spanner holes</text>
+  <text class="label" x="470" y="96">{{cad.spanner_hole_1_depth_in:.2dot}} deep on Ø{{cad.spanner_hole_1_bolt_circle_dia_in:.2dot}}; the tap at the top</text>
+  <line class="leader" x1="560" y1="100" x2="630" y2="214.38"/>
+  <circle class="leader-dot" cx="630" cy="214.38" r="2"/>
+</svg>

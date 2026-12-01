@@ -93,14 +93,7 @@ def _findings(ctx: dict, out: Path) -> list:
 
 
 def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
-    assert ctx["numbers"] == {
-        "spot": 1,
-        "drill-43": 2,
-        "reamer-0930": 3,
-        "drill-53": 4,
-        "reamer-0615": 5,
-        "drill-11": 6,
-    }
+    assert ctx["numbers"] == {"spot-1": 1, "drill-43": 2, "reamer-0930": 3}
     assert RECIPE.LOAD_FIRST_TOOL == ("pd-transgear-drive-collar-01-holes",)
 
 
@@ -108,22 +101,21 @@ def test_the_plan_is_an_enrolled_traveler_and_cam_stem() -> None:
     assert PLAN["revision"] != "placeholder"
     assert STEM in _process_plans.enrolled_stems()
     assert STEM in _cam_programs.CAM_STEMS
-    # Fit audit 2026-11-23: the bore is drilled #11 (owned index) and the
-    # reamed holes are gauged by their own pins, so the .1920 reamer and the
-    # three Class ZZ pin pairs are gone; the .001-step set reads the flat
-    # pin's centre. The bench vise's aluminium soft jaws are to buy (owner
-    # ruling 2026-11-29: none owned), and so are the AR's brass inserts (owner
-    # ruling 2026-11-29: Haas TCGT-21.51 HAL), the insert alone: the AR's
-    # Warner holder is owned. The finish's ISO VG 32 machine oil is to buy
+    # The reamed holes are gauged by their own pins and the bore by single
+    # pins of the .001 set; the AR's brass inserts (owner ruling 2026-11-29:
+    # Haas TCGT-21.51 HAL), the sharp-nose tool for the undercut's R.004 MAX
+    # corner, the .0930 reamer and the pin set are to buy; the .2510 reamer
+    # is ordered. The finish's ISO VG 32 machine oil is to buy
     # (cad/process/shop/fluids.toml). The inventory holds each status.
     tools = {t["id"]: t for t in PLAN["tools"]}
-    to_order = {key for key, status in _statuses().items() if status == "to_order"}
+    statuses = _statuses()
+    to_order = {key for key, status in statuses.items() if status == "to_order"}
     assert to_order - set(PLAN.get("stock_refs", ())) == {
         "insert-tcgt-21-51-hal",
         "oil-iso-vg32",
-        *(tools[i]["ref"] for i in ("reamer-0930", "reamer-0615", "pin-gauges", "soft-jaws")),
+        *(tools[i]["ref"] for i in ("reamer-0930", "pin-gauges", "sharp")),
     }
-    assert "drill-11" in tools and not {"reamer-1920", "drill-14"} & set(tools)
+    assert statuses[tools["reamer-2510"]["ref"]] == "not_received"
     assert not any(k.startswith("zz-") for k in tools)
     used = {
         check["gauge"]
@@ -145,26 +137,23 @@ def test_the_recipes_program_passes_every_check_it_declares(ctx, tmp_path) -> No
 @pytest.mark.parametrize(
     ("key", "value", "detail"),
     [
-        ("parallel_gap_mm", 12.0, "parallel_gap_mm"),
-        ("parallel_thickness_mm", 6.35, "parallel_gap_mm"),
-        ("rear_over_jaws_mm", 1.5, "rear_over_jaws_mm"),
-        ("vise_jaw_height_mm", 50.0, "rear_over_jaws_mm"),
-        ("spot_dia_mm", 1.6, "under both drills"),
-        ("spot_bore_dia_mm", 4.5, "flat pin's hole"),
-        ("spot_bore_dia_mm", 5.0, "under the #11"),
-        ("bore_drill_tip_mm", -13.0, "bore_drill_tip_mm"),
+        ("seat_over_jaws_mm", 12.5, "seat_over_jaws_mm"),
+        ("vise_jaw_height_mm", 50.0, "seat_over_jaws_mm"),
+        ("parallel_stack_mm", 40.0, "vise limits"),
+        ("parallel_stack_mm", 25.4, "seat_over_jaws_mm"),
+        ("slug_in", 0.45, "slug_in"),
+        ("spot_dia_mm", 2.4, "under the drill"),
         ("dowel_drill_tip_mm", -8.5, "dowel_drill_tip_mm"),
         ("drill_past_mm", 2.0, "dowel_drill_tip_mm"),
-        ("flat_drill_tip_mm", -5.5, "flat_drill_tip_mm"),
-        ("flat_ream_tip_mm", -6.0, "flat_ream_tip_mm"),
-        ("body_max_in", 0.31, "flat pin's floor"),
-        ("body_supply_in", 0.29, "body_min_in"),
+        ("dowel_ream_tip_mm", -7.0, "dowel_ream_tip_mm"),
+        ("body_supply_in", 0.17, "body_min_in"),
         ("pilot_supply_in", 0.13, "pilot_supply_min_in"),
         ("pilot_supply_min_in", 0.13, "pilot_supply_min_in"),
         ("pilot_supply_max_in", 0.15, "part_off_in"),
         ("part_off_in", 0.45, "part_off_in"),
         ("peck_43_mm", 3.0, "peck"),
-        ("tool_out_min_in", 0.7, "tool_out_min_in"),
+        ("tool_out_min_in", 0.6, "tool_out_min_in"),
+        ("spot_out_min_in", 0.3, "spot_out_min_in"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:
@@ -188,9 +177,9 @@ def test_a_cut_off_its_shop_tool_or_setting_is_refused() -> None:
     with pytest.raises(ValueError, match="not its tool's"):
         _context(_with_cut(PLAN, "dowel drill", "cutter_dia_mm", 2.3))
     with pytest.raises(ValueError, match="not its setting's"):
-        _context(_with_cut(PLAN, "flat ream", "rpm", 2000))
+        _context(_with_cut(PLAN, "dowel ream", "rpm", 2000))
     with pytest.raises(ValueError, match="not its setting's"):
-        _context(_with_cut(PLAN, "bore spot", "rpm", 2000))
+        _context(_with_cut(PLAN, "spot", "rpm", 2000))
 
 
 def test_a_reamer_off_its_hole_band_is_refused() -> None:
@@ -217,14 +206,12 @@ def _seed(ctx: dict, key: str, old: str, new: str) -> dict:
     [
         # A dowel hole drilled off its station.
         ("dowel_drill", "G0 X7.000 Y0.000", "G0 X6.000 Y0.000", "holes"),
-        # The flat pin's #53 stopped short of its floor.
-        ("flat_drill", "G1 Z-6.296 F{feed}", "G1 Z-4.000 F{feed}", "holes"),
-        # A dowel hole moved across into the fixed jaw's parallels.
-        ("dowel_drill", "G0 X7.000 Y0.000", "G0 X7.000 Y5.000", "keep_out"),
+        # A dowel hole's #43 stopped short of the rear face.
+        ("dowel_drill", "G1 Z-7.005 F{feed}", "G1 Z-4.000 F{feed}", "holes"),
+        # A dowel hole moved in onto the pilot standing over the seat face.
+        ("dowel_drill", "G0 X7.000 Y0.000", "G0 X5.000 Y0.000", "keep_out"),
         # The dowel reamer rapided out of its finished hole.
         ("dowel_ream", "G1 Z1.000 F{feed}", "G0 Z1.000", "feed_out"),
-        # The bore drilled off the outside's axis.
-        ("bore_drill", "G0 X0.000 Y0.000", "G0 X0.500 Y0.000", "holes"),
     ],
 )
 def test_a_seeded_fault_in_the_program_is_caught(
@@ -235,56 +222,100 @@ def test_a_seeded_fault_in_the_program_is_caught(
     assert {finding.check for finding in _findings(seeded, tmp_path)} >= {check}
 
 
-def test_the_flat_pin_centre_is_accepted_as_printed_and_the_spec_charges_the_bias() -> None:
-    # D6 (delegated ruling 2026-11-24, Main): Op 260 accepts the
-    # sheet's .116-.120 as read, so the spec's worst cases charge the true
-    # centre that band widened by the loose pins' .0012 reading bias.
-    assert SPEC.FLAT_PIN_CENTRE_READ_BIAS == pytest.approx(0.0012 * 25.4)
-    lo, hi = SPEC._FLAT_PIN_CENTRE_LIMITS
-    widen = SPEC.FLAT_PIN_CENTRE_TOL + SPEC.FLAT_PIN_CENTRE_READ_BIAS
-    assert (lo, hi) == pytest.approx(
-        (SPEC.FLAT_PIN_CENTRE - widen, SPEC.FLAT_PIN_CENTRE + widen)
-    )
-    assert min(SPEC.FLAT_PIN_CREST_LIMITS) == pytest.approx(
-        lo - max(SPEC._FLAT_PIN_R_LIMITS)
-    )
+def _lathe_setups() -> list[dict]:
+    return [s for s in PLAN["setups"] if s["machine_kind"] == "lathe"]
+
+
+def _lathe_ops() -> list[dict]:
+    return _lathe_setups()[0]["operations"]
+
+
+def test_the_lathe_reams_the_bore_in_the_chucking_that_turns_the_outside() -> None:
+    # Owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): the bore is
+    # reamed .2510 through for MHA-PD-08's knurled press. The B drill and the
+    # reamer run from the tailstock before the outside and the pilot are
+    # turned in the same chucking, so the walls over the bore are the
+    # print's; the mill only drills and reams the dowel holes.
+    ops = _lathe_ops()
+    tools = [op.get("tool") for op in ops]
+    drill, ream = tools.index("drill-b"), tools.index("reamer-2510")
+    turn = next(i for i, op in enumerate(ops) if op.get("cut_diameter_mm") == "{{cad.outer_dia_mm}}")
+    assert tools.index("centre") < drill < ream < turn
+    refs = {t["id"]: t["ref"] for t in PLAN["tools"]}
+    assert SHOP["tools"][refs["reamer-2510"]]["diameter_mm"] == pytest.approx(SPEC.BORE_DIA)
+    assert SHOP["tools"][refs["drill-b"]]["diameter_mm"] < SPEC.BORE_DIA
     p = PLAN["parameters"]
-    for retired in ("over_pins_bias_in", "flat_centre_accept_min_in", "flat_centre_accept_max_in"):
-        assert retired not in p
+    kerf_end = p["part_off_in"] + p["part_kerf_in"]
+    assert kerf_end < p["bore_ream_run_in"] < p["bore_drill_run_in"]
+    assert ops[drill]["hole_depth_mm"] == pytest.approx(p["bore_drill_run_in"] * 25.4)
+    assert [key for _name, groups in RECIPE.PROGRAMS for (key,) in groups] == [
+        "spot",
+        "dowel_drill",
+        "dowel_ream",
+    ]
+    assert set(RECIPE.CAM_TOOLS) == {"spot-1", "drill-43", "reamer-0930"}
+
+
+def test_the_dowels_are_drilled_with_the_collar_still_on_its_slug() -> None:
+    # Farm run 20261130T103659311Z: prechips refused the collar alone in the
+    # vise (vise_holding, a 3.67 mm grip under the shop's 6 mm). Setup 1
+    # parts a slug off, the mill grips its uncut stub, and a second lathe
+    # setup parts the collar off it.
+    kinds = [s["machine_kind"] for s in PLAN["setups"]]
+    assert kinds == ["lathe", "other", "lathe", "other"]
+    p = PLAN["parameters"]
+    slug_part, collar_part = _lathe_setups()[0]["operations"][-1], _lathe_setups()[1]["operations"][0]
+    assert slug_part["tool"] == collar_part["tool"] == "cutoff"
+    assert "Z-{{process.slug_in:.3dot}}" in slug_part["instruction"]
+    assert "Z-{{process.part_off_in:.3dot}}" in collar_part["instruction"]
+    # The vise's grip as prechips reads it: the jaws over the stacks.
+    hold = PLAN["setups"][1]["vise_hold"]
+    assert hold["part_height_mm"] == pytest.approx(p["slug_in"] * 25.4)
+    grip = p["vise_jaw_height_mm"] - p["parallel_stack_mm"]
+    assert grip >= SHOP["limits"]["vise_grip_min_mm"]
+    assert grip >= SHOP["limits"]["vise_grip_fraction_min"] * hold["part_height_mm"]
+    # All of it on the uncut stub, under the turned outside.
+    stub = (p["slug_in"] - p["outer_run_in"]) * 25.4
+    assert grip < stub
+    # The second chucking grips the stub behind the collar's kerf.
+    stickout = p["partoff_stickout_mm"] / 25.4
+    assert p["part_off_in"] + p["part_kerf_in"] < stickout < p["slug_in"]
+
+
+def test_the_jaws_on_the_turned_outside_are_refused() -> None:
+    plan = copy.deepcopy(PLAN)
+    p = plan["parameters"]
+    p["parallel_stack_mm"] = 22.0
+    p["seat_over_jaws_mm"] = 22.0 + (p["slug_in"] - p["pilot_supply_in"]) * 25.4 - p["vise_jaw_height_mm"]
+    with pytest.raises(ValueError, match="reach the turned outside"):
+        _context(plan)
+
+
+def test_the_dowel_reamer_stays_above_the_drills_cone_in_the_stub() -> None:
+    plan = copy.deepcopy(PLAN)
+    p = plan["parameters"]
+    p["ream_past_mm"] = 1.6
+    p["dowel_ream_tip_mm"] = -(p["body_max_in"] * 25.4 + 1.6)
+    with pytest.raises(ValueError, match="flat end goes past"):
+        _context(plan)
+
+
+def test_the_bench_reads_the_bore_between_the_stud_and_the_wall_floor() -> None:
+    # The .249 pin passing proves the largest 1/4-20 stud passes; the .252
+    # refused keeps the undercut's wall over the bore at its printed floor.
     text = _process_plans.plan_path(STEM).read_text(encoding="utf-8")
-    accept = "{{cad.flat_pin_hole_centre_min_in:.3dot}}–{{cad.flat_pin_hole_centre_max_in:.3dot}}"
-    assert f"Flat pin's centre {accept} from the bore's axis" in text
+    assert "The set's .249 pin passes the full length of the bore; the .252 pin enters from neither end." in text
+    passes, refused = 0.249 * 25.4, 0.252 * 25.4
+    assert max(SPEC.THREAD_BLANK_LIMITS) < passes
+    assert (min(SPEC.UNDERCUT_R_LIMITS) - refused / 2) / 25.4 >= SPEC.UNDERCUT_WALL_PRINTED / 25.4 - 1e-9
+    assert SPEC.BORE_DIA + max(SPEC.BORE_DIA_BAND) < refused
 
 
-def test_the_pilot_drill_stops_where_the_shoulder_wall_charges_it() -> None:
-    # Traveler review 2026-11-25 on #3569: the #53's full diameter runs .005
-    # past the reamer's end; with the body at its shortest it stands nearest
-    # the seat face, and never nearer than the spec's wall to the pilot
-    # shoulder (note 5) charges it.
+def test_the_undercut_and_the_supply_lengths_follow_the_spec() -> None:
     p = PLAN["parameters"]
-    nearest = p["flat_drill_station_in"] - (p["body_supply_in"] - p["body_min_in"])
-    assert nearest * 25.4 >= SPEC.FLAT_PIN_DRILL_STATION_MIN - 1e-9
-    lead = p["flat_ream_station_in"] - p["flat_drill_station_in"]
-    assert lead * 25.4 == pytest.approx(SPEC.FLAT_PIN_PILOT_LEAD)
-    assert SPEC.FLAT_PIN_PILOT_DRILL == "#53"
-    assert any(tool["ref"] == "drill-53" for tool in PLAN["tools"])
-
-
-def test_the_flat_pin_hole_is_made_whole_before_the_bore_exists(ctx) -> None:
-    # Owner on the traveler, 2026-11-29: "T4 doesn't seem possible; drill
-    # will wander". The flat pin's hole breaks into the bore by design, so
-    # the #53 and its reamer run before any part of the bore is cut: the
-    # lathe drills no hole, the bore's spot stays clear of the small hole,
-    # and the #11 comes last in the file.
-    lathe = next(s for s in PLAN["setups"] if s["machine_kind"] == "lathe")
-    assert not any(op.get("drilling") == "twist_drill" for op in lathe["operations"])
-    order = [key for _name, groups in RECIPE.PROGRAMS for (key,) in groups]
-    assert order.index("bore_drill") > max(order.index("flat_drill"), order.index("flat_ream"))
-    assert order[-1] == "bore_drill"
-    p = PLAN["parameters"]
-    flat = FEATURES["features"]["flat_pin_hole"]
-    nearest_wall = min(flat["centre"]) - max(flat["dia"]) / 2
-    assert nearest_wall > p["spot_bore_dia_mm"] / 2
-    # Drilled after the bore, the small hole's wall would run open to it.
-    bore_r = FEATURES["features"]["bore"]["nominal_dia"] / 2
-    assert nearest_wall < bore_r
+    assert p["undercut_width_in"] * 25.4 == pytest.approx(SPEC.UNDERCUT_WIDTH)
+    assert p["body_min_in"] * 25.4 >= SPEC.BODY_BLANK_LENGTH_MIN
+    assert p["pilot_supply_min_in"] * 25.4 >= SPEC.PILOT_BLANK_LENGTH_MIN
+    assert p["part_off_in"] == pytest.approx(p["pilot_supply_in"] + p["body_supply_in"])
+    sharp = next(op for op in _lathe_ops() if op.get("tool") == "sharp")
+    assert "R.004 MAX" in sharp["instruction"] and "Ø.378" in sharp["instruction"]

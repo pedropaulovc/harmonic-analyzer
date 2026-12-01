@@ -1,0 +1,63 @@
+# What fails past each numeric check pd_transgear_front_nut_spec asserts
+# (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "THREAD_TO_FACE_EDGE_WORST"
+    kind: wall
+    reason: "the thread breaks out through the bevel's front edge"
+    source: "guidelines rule 17's .060 floor (_inch_wall_limits.WALL_FLOOR_MM); owner ruling 2026-11-30 (#3902, design F) sizes the nut"
+    basis: worst_case
+  - id: C-02
+    check: "SET_SCREW_TAP_TO_REAR_FACE_WORST"
+    kind: wall
+    reason: "the set-screw tap breaks out through the rear face"
+    source: "guidelines rule 17's .060 floor (_inch_wall_limits.WALL_FLOOR_MM); pd_transgear_front_nut_spec.SET_SCREW_STATION"
+    basis: worst_case
+  - id: C-03
+    check: "SPANNER_HOLE_TO_TAP_WORST"
+    kind: wall
+    reason: "a spanner hole breaks into the set-screw tap"
+    source: "guidelines rule 17's .060 floor (_inch_wall_limits.WALL_FLOOR_MM); owner ruling 2026-11-30 (#3902, design F): Ø1/16 on Ø.28"
+    basis: worst_case
+  - id: C-04
+    check: "LIP_MIN"
+    kind: wall
+    reason: "a lip thins to a feather edge and tears off"
+    source: "delegated ruling 2026-11-30 (Main), #3902, design F, pending the owner: no lip under .020 (MINOR_EXCEPTIONS RV-01..RV-04)"
+    basis: worst_case
+  - id: C-05
+    check: "ENGAGEMENT_FLOOR_D"
+    kind: thread
+    reason: "the nut strips off the tail under thrust"
+    source: "guidelines rule 18's 1.5D floor; pd_transgear_front_nut_spec.ENGAGEMENT_WORST over FIT.NUT_REAR_STATION_RANGE and PIN.TAIL_FULL_THREAD_RANGE"
+    basis: worst_case
+  - id: C-06
+    check: "engages {SET_SCREW_ENGAGEMENT_D:.2f}D of full thread in"
+    kind: thread
+    reason: "the set screw strips and the nut unlocks"
+    source: "guidelines rule 18's 1.5D floor; pd_transgear_front_nut_spec.SET_SCREW_ENGAGEMENT_WORST"
+    basis: worst_case
+  - id: C-07
+    check: "socket stands proud of the nut's O.D."
+    kind: gap
+    reason: "the set screw catches the spanner and turning hand"
+    source: "pd_vn_transgear_hub_set_screw_spec.LENGTH_LIMITS against the nut's O.D. minimum"
+    basis: worst_case
+  - id: C-08
+    check: "the pin's tip dome sinks inside the nut's face"
+    kind: gap
+    reason: "the tip's last thread is buried; the nut cannot start"
+    source: "owner ruling 2026-11-30 (#3902, design F): tip ≈.07 proud of the nut face; pd_transgear_pin_spec.TIP_STATION"
+    basis: worst_case
+  - id: C-09
+    check: "the sleeve's nose can run onto the tail's shoulder"
+    kind: gap
+    reason: "the sleeve rides onto the Ø.112 tail and binds"
+    source: "pd_transgear_pin_spec.TAIL_SHOULDER_STATION against transgear_cluster_fit.NOSE_STATION_FORWARD_MAX, .001 in clear"
+    basis: worst_case
+  - id: C-10
+    check: "the model's nut gap is outside the feeler window"
+    kind: gap
+    reason: "the model poses the cluster outside its setting"
+    source: "owner ruling 2026-11-30 (#3902, design F): .008-.014 feeler gap; transgear_cluster_fit.FLOAT_RANGE"
+    basis: after_setting

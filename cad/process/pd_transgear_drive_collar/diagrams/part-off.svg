@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- To scale, 250 px/in along and across the axis, a section through the axis and both dowel holes, from above (the cross-slide at the bottom): the slug's uncut Ø.875 stub (bar_dia_in) in the 3-jaw, the jaw fronts .50 behind Z0 (partoff_stickout_mm 12.7), the slug's parted end .950 behind Z0 (slug_in); the turned outside Ø.687 back to Z-.45 (outer_run_in), the pilot Ø.398 .140 long (pilot_supply_in) with its Ø.378 undercut .06 wide, the bore Ø.2510 to Z-.42 (bore_ream_run_in) and the B drill's Ø.238 on to Z-.45; the dowel holes Ø.093 at .2756 from the axis, reamed .229 past the seat face. The P1 blade to scale across (shop cutoff-blade-p1, 1/16 = 15.6 px), its tailstock-side face at Z-.325 (part_off_in), drawn at the moment its tip breaks into the reamed bore; its length runs on past the break line (not on record). The 3-jaw's body and jaws are schematic. Hatched: the kerf. Styles: prechips.palette. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 3, Op 160: the P1 blade parts the collar off its slug, into the bore (to scale, 250 px/in)</text>
+  <rect class="fixture-vise" x="279" y="58.62" width="56" height="302.75"/>
+  <path class="part-rest" d="M262.5 100.62L387.5 100.62L387.5 124.12L403.12 124.12L403.12 295.88L387.5 295.88L387.5 319.38L262.5 319.38Z"/>
+  <path class="part-kept" d="M418.75 124.12L465 124.12L465 162.75L480 162.75L480 160.25L500 160.25L500 259.75L480 259.75L480 257.25L465 257.25L465 295.88L418.75 295.88Z"/>
+  <rect class="part-removed" x="403.12" y="124.12" width="15.62" height="54.5"/>
+  <rect class="part-removed" x="403.12" y="241.38" width="15.62" height="54.5"/>
+  <rect class="holes" x="395" y="178.62" width="105" height="62.75"/>
+  <rect class="holes" x="387.5" y="180.25" width="7.5" height="59.5"/>
+  <rect class="holes" x="407.75" y="129.47" width="57.25" height="23.25"/>
+  <rect class="holes" x="407.75" y="267.27" width="57.25" height="23.25"/>
+  <rect class="clamp" x="335" y="70.62" width="40" height="30"/>
+  <rect class="clamp" x="335" y="319.38" width="40" height="30"/>
+  <line class="centre-line" x1="20" y1="210" x2="740" y2="210"/>
+  <path class="cutter" d="M403.12 395L403.12 241.38L418.75 241.38L418.75 395L410.94 392Z"/>
+  <line class="arrow" x1="387.12" y1="385" x2="387.12" y2="345"/>
+  <line class="datum" x1="500" y1="40" x2="500" y2="76"/>
+  <text class="datum-label" x="506" y="50">Z0 the pilot's front face</text>
+  <text class="label" x="450" y="350">P1 blade, its tailstock-side face at Z-{{process.part_off_in:.3dot}}:</text>
+  <text class="label" x="450" y="366">the body {{process.body_supply_in:.3dot}} long; hands clear, let it fall</text>
+  <line class="leader" x1="448" y1="346" x2="418.75" y2="340"/>
+  <circle class="leader-dot" cx="418.75" cy="340" r="2"/>
+  <text class="label" x="20" y="390">3-jaw on the slug's stub, the pilot {{process.partoff_stickout_mm:in.2dot}} out</text>
+  <line class="leader" x1="120" y1="378" x2="355" y2="341.38"/>
+  <circle class="leader-dot" cx="355" cy="341.38" r="2"/>
+  <text class="label" x="540" y="104">dowel holes: the ream stops</text>
+  <text class="label" x="540" y="120">in the kerf; only the #43</text>
+  <text class="label" x="540" y="136">drill runs on into the stub</text>
+  <line class="leader" x1="538" y1="108" x2="436.38" y2="141.1"/>
+  <circle class="leader-dot" cx="436.38" cy="141.1" r="2"/>
+</svg>

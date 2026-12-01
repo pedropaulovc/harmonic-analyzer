@@ -2,8 +2,8 @@
 # (drawing-guidelines rule 4; owner ruling 2026-11-24: the reason lives here,
 # not on the sheet).  The tooth-tip Ø and the root envelope are gear O.D./root
 # bands, which the necessity test does not cover.
-# The D-core turned to fit MHA-PD-22 is owner ruling 2026-11-24, fit audit
-# question 7.
+# The knurled band pressed into MHA-PD-22 is owner ruling 2026-11-29 (#3902,
+# operation video 2:07/3:35).
 necessity:
   - id: N-01
     feature: "sheet 1, view C, SPAN 2 TEETH .0969/.0964"
@@ -16,10 +16,10 @@ necessity:
     reason: "with MHA-PD-15 and MHA-PD-28, sets the MHA-PD-16 pilot's float"
     source: "pd_transgear_knob_shaft_spec.FACE_WIDTH_BAND (FIT_LENGTH_BAND_IN); at ±.003 pd_transgear_knob_cup_spec raises: MHA-PD-16's supplied pilot is shallower than the float needs. The collar air no longer needs it after fit audit question 5 (0.1688 mm at ±.003 against 0.1016)"
   - id: N-03
-    feature: "sheet 1, detail B, Ø.155/.150 front neck"
-    kind: gap
-    reason: "a larger neck's crown closes the gap under MHA-PD-22's pin"
-    source: "pd_transgear_knob_shaft_spec.FRONT_RELIEF_DIA_BAND; owner ruling r8 (limits on the neck)"
+    feature: "sheet 1, side view, (Ø.2510) STRAIGHT KNURL 40 TPI, PRESS FIT IN MHA-PD-22 BORE, CRESTS TO MEASURED BORE +.0010/+.0025"
+    kind: joint
+    reason: "the press alone carries the knob's torque to MHA-PD-22"
+    source: "owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): the shaft is pressed into the drive collar over a straight-knurled band, the drive's only joint (no bond, pin, key or screw). Rule 4 form 2: the crests are turned last to the collar's .2510 reamed bore as measured (plus and minus pin gauges) plus pd_transgear_knob_shaft_spec.KNURL_INTERFERENCE (.0010-.0025, ASSUMPTION, no table covers a knurled press); the Ø prints REF. Capacity: pd_transgear_drive_collar_spec.KNURL_TORQUE_CAPACITY_NMM, taken at the least .0010, against KNURL_TORQUE_MARGIN_MIN x the hand abuse torque (checks/pd-transgear-drive-collar-spec.yaml C-06). Crests at the bore's size or under it do not bite the brass, and the knob turns free"
   - id: N-04
     feature: "sheet 1, side view, journal root at the pinion's rear face R.004 MAX"
     kind: gap

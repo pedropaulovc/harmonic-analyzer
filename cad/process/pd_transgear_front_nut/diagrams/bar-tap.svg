@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- To scale, 300 px/in along and across the axis, from above: the bar, the turned outside and bevel as in bar-drill.svg, the #43 hole to Z-.45 (tap_drill_run_in). The #4-40 plug tap to scale across (major Ø.112 = 33.6 px), its point at the pencil mark's depth, Z-.40 (tap_mark_in); its shank, the T-handle wrench's body and the MT3 dead centre's point in its centre hole are schematic (their sizes are not on record), drawn short to a break line; the wrench's bar is not drawn. Styles: prechips.palette. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 1, Op 90: tap #4-40 by hand from the tailstock, spindle off (to scale, 300 px/in)</text>
+  <rect class="fixture-vise" x="61.5" y="84" width="56" height="242"/>
+  <rect class="clamp" x="117.5" y="96" width="40" height="34"/>
+  <rect class="clamp" x="117.5" y="280" width="40" height="34"/>
+  <path class="part-rest" d="M30 130L384 130L384 280L30 280L30 272.86L27 265.71L30 258.57L27 251.43L30 244.29L27 237.14L30 230L27 222.86L30 215.71L27 208.57L30 201.43L27 194.29L30 187.14L27 180L30 172.86L27 165.71L30 158.57L27 151.43L30 144.29L27 137.14Z"/>
+  <path class="part-kept" d="M384 137.5L468 137.5L480 141.87L480 268.13L468 272.5L384 272.5Z"/>
+  <rect class="holes" x="345" y="191.65" width="135" height="26.7"/>
+  <line class="centre-line" x1="20" y1="205" x2="740" y2="205"/>
+  <path class="cutter" d="M560 188.2L372 188.2L360 193.65L360 216.35L372 221.8L560 221.8Z"/>
+  <rect class="cutter" x="560" y="175" width="44" height="60"/>
+  <path class="cutter" d="M604 205L616 197L730 197L730 213L616 213Z"/>
+  <line class="datum" x1="480" y1="72" x2="480" y2="128"/>
+  <text class="datum-label" x="474" y="84" text-anchor="end">Z0 the front face</text>
+  <text class="label" x="470" y="290">#4-40 plug tap, its point {{process.tap_mark_in:.2dot}} in:</text>
+  <text class="label" x="470" y="306">the pencil mark at the front face</text>
+  <line class="leader" x1="500" y1="278" x2="420" y2="221.8"/>
+  <circle class="leader-dot" cx="420" cy="221.8" r="2"/>
+  <text class="label" x="560" y="120">T-handle tap wrench</text>
+  <text class="label" x="560" y="136">(schematic), turned by hand</text>
+  <line class="leader" x1="600" y1="140" x2="582" y2="175"/>
+  <circle class="leader-dot" cx="582" cy="175" r="2"/>
+  <text class="label" x="560" y="254">MT3 dead centre in its</text>
+  <text class="label" x="560" y="270">centre hole (schematic)</text>
+  <line class="leader" x1="640" y1="242" x2="660" y2="213"/>
+  <circle class="leader-dot" cx="660" cy="213" r="2"/>
+  <text class="label" x="40" y="56">the #43 hole to Z-{{process.tap_drill_run_in:.2dot}}</text>
+  <line class="leader" x1="150" y1="60" x2="351" y2="191.65"/>
+  <circle class="leader-dot" cx="351" cy="191.65" r="2"/>
+  <text class="label" x="20" y="384">spindle off, lowest back-gear range; the chuck held by hand</text>
+  <line class="leader" x1="200" y1="372" x2="137.5" y2="310"/>
+  <circle class="leader-dot" cx="137.5" cy="310" r="2"/>
+</svg>

@@ -5,12 +5,13 @@ MHA-PD-23 pin's 1/8 shank, carrying the 12T 32DP PA20 finite stock-form feed
 pinion (meshing the purchased platen rack) and Ø.313 boss from rear to front.
 The brass hub's round bore slides on the boss; its rear spigot pilots the 120T
 disc (MHA-PD-06) and seats on the step face, making the step the rear stop for
-hub and disc. The hub drives via its MHA-PD-VN-69 key pin bearing on the
-boss's D-flat ahead of the flat's end wall (#2409). The hub stays recessed
-behind the nose (``transgear_cluster_fit.RECESS_RANGE``) so the MHA-PD-25
-front bushing bears on the nose and traps hub and disc against the step. The
-rear face runs on the MHA-PD-24 rear bushing; assembly shims set cluster end
-float (#2124, ``transgear_cluster_fit``).
+hub and disc. The hub drives via its MHA-PD-VN-73 radial set screw, its cup
+on the boss's D-flat ahead of the flat's end wall (#3902). The hub stays recessed
+behind the nose (``transgear_cluster_fit.RECESS_RANGE``) so the MHA-PD-30
+thrust washer bears on the steel nose and traps hub and disc against the
+step. The rear face runs on the MHA-PD-24 rear bushing; the MHA-PD-29 front
+nut, set at assembly, sets the cluster's end float (owner ruling 2026-11-30,
+#3902, design F; ``transgear_cluster_fit``).
 
 Local frame: origin on axis at the sleeve's rear face, +Z toward machine
 front. Teeth span z = 0..FACE_WIDTH, boss FACE_WIDTH..OVERALL_LENGTH, D-flat
@@ -231,11 +232,10 @@ RACK_AXIS_DISTANCE = PITCH_DIA / 2.0 + RACK_MESH_EXTENSION
 
 # --- axial stations from the rear face (z 0) -----------------------------------
 # The overall and the tooth length are terms of the disc cluster's stack
-# (transgear_cluster_fit): the overall sets the hub's recess behind the nose,
-# the tooth length's end is the step face the hub's spigot seats on.  The
-# shims set the end float (owner ruling 2026-11-01, #2124); the recess still
-# needs both, so they print +/-.001.
-# STATION_TOL is the allowance the flat's reach and the hub key pin's
+# (transgear_cluster_fit): the overall sets the hub's recess behind the nose
+# and, with the cluster forward, the collar air, the tooth length's end is
+# the step face the hub's spigot seats on, so they print +/-.001.
+# STATION_TOL is the allowance the flat's reach and the hub set screw's
 # flat-end check keep on the sleeve's other stations (R9-5's former overall
 # band).
 STATION_TOL = 0.0508  # .002
@@ -243,7 +243,9 @@ STATION_PLACES = 3
 FACE_WIDTH = 13.589  # .535, the tooth length: rear face to the step onto the boss
 FACE_WIDTH_PLACES = 3
 FACE_WIDTH_BAND = FIT_LENGTH_BAND_IN
-OVERALL_LENGTH = 27.3558  # 1.077
+# Owner ruling 2026-11-30 (#3902, design F, hub re-read): the nose shortens
+# by the .185 the hub loses (1.077 to .892), the recess kept.
+OVERALL_LENGTH = 22.6568  # .892
 OVERALL_LENGTH_BAND = FIT_LENGTH_BAND_IN
 
 # --- diameters -----------------------------------------------------------------
@@ -294,13 +296,14 @@ STEP_FACE_PERPENDICULARITY = float(
 STEP_FACE_PERPENDICULARITY_ZONE_DIA = OUTSIDE_DIA
 
 # --- D-flat (local -Y): drive only ------------------------------------------------
-# The hub drives through it: the side of the hub's MHA-PD-VN-69 key pin,
-# on a chord of the hub over it, bears on it (#2409).  The flat plane prints
-# from the boss axis at .138 ±.002, the shop's row for a milled step located
-# from the bore axis (machinist reviews r4 and r5 on #2409 opened the
-# .0001-place 0/-.001 band of owner ruling 2026-11-08 (Pedro), #2144 item
-# 3.4); it sets the pin's air to the flat
-# (pd_transgear_disc_hub_spec.KEY_PIN_FLAT_AIR).
+# The hub drives through it: the cup of the hub's MHA-PD-VN-73 radial set
+# screw, tapped through the hub's base step on -Y, bears on it (owner ruling
+# 2026-11-29, #3902).  The flat plane prints from the boss axis at .138
+# ±.002, the shop's row for a milled step located from the bore axis
+# (machinist reviews r4 and r5 on #2409 opened the .0001-place 0/-.001 band
+# of owner ruling 2026-11-08 (Pedro), #2144 item 3.4); at every limit the
+# flat's least chord holds the whole cup
+# (pd_transgear_disc_hub_spec.SET_SCREW_FLAT_CHORD_MIN).
 FLAT_TO_AXIS = 3.5052  # .138
 FLAT_TO_AXIS_TOL = 0.0508  # ±.002, printed symmetric
 FLAT_TO_AXIS_BAND = (FLAT_TO_AXIS_TOL, -FLAT_TO_AXIS_TOL)  # (upper, lower) deviations
@@ -308,8 +311,8 @@ FLAT_TO_AXIS_PLACES = 3
 FLAT_DEPTH = BOSS_DIA / 2.0 - FLAT_TO_AXIS  # .0185
 # The flat runs from the nose rearward to an end wall at FLAT_END_STATION,
 # cut by an end mill on an axis parallel to the sleeve's, plunged from the
-# nose.  The wall stops nothing: the key pin lands ahead of it
-# (pd_transgear_disc_hub_spec.KEY_PIN_FLAT_END_CLEARANCE_WORST), and it
+# nose.  The wall stops nothing: the set screw lands ahead of it
+# (pd_transgear_disc_hub_spec.SET_SCREW_FLAT_END_CLEARANCE_WORST), and it
 # stays clear of the step the hub's spigot seats on, so the flat never
 # notches that face.  Those are its only functions, so it prints as limits
 # at two inch places (2026-10-27 ENFORCE review: ±0.05 was unneeded
@@ -318,18 +321,18 @@ FLAT_DEPTH = BOSS_DIA / 2.0 - FLAT_TO_AXIS  # .0185
 # length plus the title block's .010 edge break, and behind the cutter's
 # run-out (asserted below).  The hub's check keeps its conservative
 # STATION_TOL allowance on top of the MAX.  The title block's R.040 inside
-# corner, where the flat's floor meets the wall, stays behind the pin's
-# footprint (codjiflo P2 on edb402b/482fbdc: at 16.6 an R1.0 corner rose
+# corner, where the flat's floor meets the wall, stays behind the set
+# screw's tap (codjiflo P2 on edb402b/482fbdc: at 16.6 an R1.0 corner rose
 # 0.21 into the old hub flat; #2006).  The drawing test holds that envelope.
 FLAT_END_STATION = 16.002  # .63
 FLAT_END_MIN = 13.97  # .55
 FLAT_END_PLACES = 2
 FLAT_END_TOL_TYPE = 3  # swTolType_e.swTolLIMIT
-FLAT_LENGTH = OVERALL_LENGTH - FLAT_END_STATION  # .447
+FLAT_LENGTH = OVERALL_LENGTH - FLAT_END_STATION  # .262
 # The reach the end mill's flutes must cover: the flat cut to its MAX
 # station on the longest sleeve.  Stopping there is always accepted; a
 # longer flat, toward the MIN, is the shop's choice of a longer cutter.
-FLAT_REACH = OVERALL_LENGTH + STATION_TOL - FLAT_END_STATION  # .449
+FLAT_REACH = OVERALL_LENGTH + STATION_TOL - FLAT_END_STATION  # .267
 FLAT_CUTTER_FLUTE_MIN = 12.0
 if FLAT_CUTTER_FLUTE_MIN < FLAT_REACH + 0.5:
     raise AssertionError("the flat's end mill cannot reach the end wall on its flutes")
@@ -513,7 +516,8 @@ if CUTTER_RUNOUT_MAX > DISC_REAR_MIN - RUNOUT_DISC_CLEARANCE + 1e-9:
     raise AssertionError("the run-out limit reaches the disc's rear face")
 
 # --- oil hole (R9-8) -----------------------------------------------------------
-# A #57 drill (.043, +.004/0) on +Y, centred on the hub body (R9-60), through hub
+# A #57 drill (.043, +.004/0) on +Y, at the hub's set-screw station in its base
+# step (owner ruling 2026-11-29, #3902), through hub
 # and boss wall in one operation at assembly.  The hub's spec owns its size,
 # its sleeve-local station (pd_transgear_disc_hub_spec.OIL_HOLE_SLEEVE_Z) and
 # the ligament to this nose; this sheet's drawing carries the drill note

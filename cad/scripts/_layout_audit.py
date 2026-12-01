@@ -3771,7 +3771,11 @@ STEM_ENFORCED_KINDS: Mapping[str, frozenset[str]] = MappingProxyType(
         "dt-pinion-arbor-collar": frozenset({"text-on-line", "text-clearance", "duplicate-annotation"}),
         "pd-transgear-pivot-spacer": frozenset({"text-on-line", "text-clearance"}),
         **dict.fromkeys(
-            ("pd-transgear-front-bushing", "pd-transgear-rear-bushing"),
+            (
+                "pd-transgear-front-nut",
+                "pd-transgear-thrust-washer",
+                "pd-transgear-rear-bushing",
+            ),
             frozenset(
                 {"text-on-line", "text-clearance", "extension-through-own-text", "duplicate-annotation"}
             ),

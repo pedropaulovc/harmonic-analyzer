@@ -15,15 +15,20 @@ name = "3/64 drill"
 ref = "drill-3-64"  # Drills 3/64
 
 [[tools]]
-id = "drill-31-64"
-name = "31/64 drill"
-ref = "drill-31-64"  # Drills 31/64
+id = "drill-15-32"
+name = "15/32 drill"
+ref = "drill-15-32"  # Drills 15/32, under the .4800 reamer
 
+# Owner ruling 2026-11-29 (#3902, H2): the bore is .4800, reamed with the
+# .4800 chucking reamer (to order), the MHA-PD-17 spigot turned to it.
 [[tools]]
-id = "reamer-5010"
-name = ".5010 reamer"
-ref = "reamer-5010"  # B-reamer-.5010
+id = "reamer-4800"
+name = ".4800 reamer"
+ref = "reamer-4800"
 
+# The three #0-80 taps transfer from the MHA-PD-17 flange's #51 holes on
+# its Ø.70 circle at assembly (MHA-PD-00): the disc spotted through them,
+# then drilled 3/64 and tapped.
 [[tools]]
 id = "tap-0-80-plug"
 name = "#0-80 plug tap"
@@ -39,7 +44,7 @@ id = "gear-cutters-48dp-20pa"
 name = "48DP 20PA gear cutter #1"
 ref = "gear-cutters-48dp-20pa"  # F-gear-cutter-10-289-481
 
-# Rule 4, form 2 (drawing-guidelines): the reamed Ø.501 bore
+# Rule 4, form 2 (drawing-guidelines): the reamed Ø.4800 bore
 # prints no band and its mate, the MHA-PD-17 spigot, is turned to it,
 # so no telescoping gauge measures it; the set's .040 pin reads the
 # tooth-space runout.

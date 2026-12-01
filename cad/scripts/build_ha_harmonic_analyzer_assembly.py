@@ -25,7 +25,7 @@ Cross-subassembly fits verified by the top-level interference check:
 * Pen-hanger (pn-pen.SLDASM) clamps the wheel-bar (mg-magnifier.SLDASM), coupled
   by the wheel rim -> pen-rod wire.
 * Chain sprockets (drive-train crankshaft + paper-drive knob shaft) share the
-  z -155.7 chain plane (_sprocket_seat_geometry.CHAIN_MID_Z).
+  z -152.73 chain plane (_sprocket_seat_geometry.CHAIN_MID_Z).
 * Rocker-arm connecting-rod rings (channel) ride the cam lobes integral to the
   drive-train's cylinder gears.
 * Measuring stick (ms-measuring-stick.SLDASM, stop clamped at 2.0) parks on the

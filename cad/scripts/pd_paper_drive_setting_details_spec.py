@@ -35,7 +35,7 @@ import pd_feed_rack_spec as feed_rack
 import pd_platen_bottom_guide_spec as bottom_guide
 import pd_transgear_arm_geometry as arm
 import pd_transgear_drive_collar_spec as collar
-import pd_vn_transgear_knob_drive_pin_spec as drive_pin
+import sh_vn_sprocket_drive_pin_spec as drive_pin
 import pd_vn_transgear_latch_pin_spec as latch_pin
 import transgear_cluster_fit as cluster
 import transgear_hanger_joints as joints
@@ -185,8 +185,8 @@ COLLAR_DOWELS = SettingDetail(
     instances=frozenset(
         {
             "pd-transgear-drive-collar-1",
-            "pd-vn-transgear-knob-drive-pin-1",
-            "pd-vn-transgear-knob-drive-pin-2",
+            "sh-vn-sprocket-drive-pin-1",
+            "sh-vn-sprocket-drive-pin-2",
         }
     ),
     lines=(

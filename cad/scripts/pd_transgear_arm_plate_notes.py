@@ -39,21 +39,19 @@ from pd_transgear_arm_plate_spec import (
 # made last, MHA-PD-28's; Codjiflo #3486).  What the press protects is in
 # the necessity register (cad/config/necessity/pd-transgear-arm-plate.yaml
 # N-01; owner ruling 2026-11-24: the sheet prints no reason).  The chamfer
-# is a three-place size, so rule 3 wants its function in a few words
-# (machinist review r4, over-specification, two runs): it clears the
-# bush's shoulder root.  No two-place value does: the leg must stay
-# between the root's R.005 MAX and the .0255 that still leaves a shoulder
-# land (pd_transgear_knob_bush_geometry), and .02 +/-.01 reaches .030,
-# .01 +/-.01 reaches 0.  The fit rides on the process line, so there are
-# still two lines of words under the size and process (rule 7), each at
-# most 33 characters, inside the left border.
+# prints at two places (.02, .01-.03), so rule 3 asks no stated function
+# of it: its lower limit stays over the bush's R.005 MAX shoulder root and
+# its upper limit leaves the Ø.64 shoulder (owner ruling 2026-11-29, #3902)
+# a flat land on face A (pd_transgear_knob_bush_geometry
+# SHOULDER_LAND_WORST).  The fit rides on the process line, so one line of
+# words stands under the size and process (rule 7), at most 33 characters,
+# inside the left border.
 _PRESS_CHAMFER_TEXT = (
     f"{PRESS_HOLE_CHAMFER / 25.4:.{PRESS_HOLE_CHAMFER_PLACES}f}".removeprefix("0")
 )
 PRESS_HOLE_CALLOUT = "\n".join((
     "REAM THRU, PRESS FIT",
     f"{_PRESS_CHAMFER_TEXT} X 45\u00b0 AT FACE A",
-    f"CLEARS {BUSH_NUMBER} SHOULDER ROOT",
     f"{BUSH_NUMBER} IS TURNED TO THIS BORE",
 ))
 
@@ -70,18 +68,16 @@ PRESS_HOLE_CALLOUT = "\n".join((
 # MHA-PD-00 view whose native S-K dimension sets the plate on the arm; the
 # order of work is that sheet's steps 14A-14E, not this note's (#1388
 # policy: the setting's value lives on the assembly sheet, not here).  The
-# note then says which route governs (machinist review r3, clarity, two
-# runs: the note and the frame still read as two routes): the holes are
-# reamed in place at assembly and the sheet-2 position is checked after
-# that ream, the reviewer's option (a) and what the traveler and MHA-PD-00
-# steps 14A-14E already do.  The mouths take the title block's edge break
+# note says only that the holes are made at assembly; a sentence saying
+# when sheet 2's position is checked was an in-process check, so the note
+# carries none (machinist review, farm run 20261130T103659311Z).  The mouths
+# take the title block's edge break
 # (pd_transgear_arm_plate_geometry.LOCATOR_MOUTH_BREAK_MAX_MM).
 LOCATOR_NOTE_NUMBER = 1
 LOCATOR_NOTE_WIDTH = 30
 LOCATOR_NOTE = "\n".join(textwrap.wrap(
     f"{LOCATOR_NOTE_NUMBER}. "
-    f"DRILL AND REAM AT ASSEMBLY ON ARM {ARM_NUMBER}, {knob_setting_ref()}. "
-    "SHEET 2 POSITION IS CHECKED AFTER REAMING.",
+    f"DRILL AND REAM AT ASSEMBLY ON ARM {ARM_NUMBER}, {knob_setting_ref()}.",
     width=LOCATOR_NOTE_WIDTH,
     subsequent_indent="   ",
     break_on_hyphens=False,

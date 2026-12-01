@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above (the cross-slide at the bottom), a section through the axis, to scale at 200 px/in: the Ø1 bar (process.bar_dia_in) 1.25 out of the jaw fronts (process.stickout_mm), Z0 its faced end, the hub's REAR face. The 3-jaw's body and jaws are schematic (their sizes are not on record). The bar runs on into the chuck to a break line. The AR tool schematic (not on record), its point on the faced end, feeding to the centre. Hatched: the .02 faced off (process.face_allowance_in). The barrel, the relief and the part-off come later in the setup and are not drawn (the part-off picture shows them). -->
+  <!-- Hand picture, from above (the cross-slide at the bottom), a section through the axis, to scale at 200 px/in: the Ø1 bar (process.bar_dia_in) 1.36 out of the jaw fronts (process.stickout_mm), Z0 its faced end, the hub's REAR face. The 3-jaw's body and jaws are schematic (their sizes are not on record). The bar runs on into the chuck to a break line. The AR tool schematic (not on record), its point on the faced end, feeding to the centre. Hatched: the .02 faced off (process.face_allowance_in). The barrel, the relief and the part-off come later in the setup and are not drawn (the part-off picture shows them). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 1, Op 10: the AR tool faces the bar end, the hub's rear face (to scale, 200 px/in)</text>
-  <rect class="fixture-vise" x="212" y="54" width="56" height="292"/>
+  <rect class="fixture-vise" x="186" y="54" width="56" height="292"/>
   <path class="part-kept" d="M40 100L560 100L560 300L40 300L37 292.86L40 285.71L37 278.57L40 271.43L37 264.29L40 257.14L37 250L40 242.86L37 235.71L40 228.57L37 221.43L40 214.29L37 207.14L40 200L37 192.86L40 185.71L37 178.57L40 171.43L37 164.29L40 157.14L37 150L40 142.86L37 135.71L40 128.57L37 121.43L40 114.29L37 107.14Z"/>
   <rect class="part-removed" x="560" y="100" width="4" height="200"/>
-  <rect class="clamp" x="268" y="66" width="46" height="34"/>
-  <rect class="clamp" x="268" y="300" width="46" height="34"/>
+  <rect class="clamp" x="242" y="66" width="46" height="34"/>
+  <rect class="clamp" x="242" y="300" width="46" height="34"/>
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
   <path class="cutter" d="M560 212L590 224L590 312L582 309L574 312L566 312L566 236Z"/>
   <line class="arrow" x1="608" y1="282" x2="608" y2="232"/>
@@ -17,6 +17,6 @@
   <line class="leader" x1="472" y1="366" x2="578" y2="292"/>
   <circle class="leader-dot" cx="578" cy="292" r="2"/>
   <text class="label" x="40" y="372">3-jaw on the Ø1 bar, {{process.stickout_mm:in.2dot}} out</text>
-  <line class="leader" x1="140" y1="360" x2="294" y2="320"/>
-  <circle class="leader-dot" cx="294" cy="320" r="2"/>
+  <line class="leader" x1="140" y1="360" x2="268" y2="320"/>
+  <circle class="leader-dot" cx="268" cy="320" r="2"/>
 </svg>

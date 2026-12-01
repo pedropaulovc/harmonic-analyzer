@@ -1,0 +1,10 @@
+pd-transgear-thrust-washer:
+  title: Transgear Thrust Washer
+  number: MHA-PD-30
+  material: Plain Carbon Steel
+  material_specification: 1018 cold-finished steel bar, 1/2 in
+  finish: oiled
+  quantity: 1
+  tolerance_class: machined_block
+  process: "turned from bar (steel): face, drill #30, turn the O.D., part off to thickness and face the parted side"
+  drawing_unit: in

@@ -185,12 +185,12 @@ def test_assembly_keeps_common_face_and_established_inboard_stations() -> None:
     assert drive.CRANK_ARM_ORIGIN_Z == pytest.approx(-183.0 + spec.ARM_THICKNESS)
     # MHA-DT-09 stands at the hub's .53 station from its faced outboard end.
     assert drive.CRANK_PIN_Z == pytest.approx(-183.0 + 13.462)
-    # The hub rear reaches the removable: the .990 hub's 0.754 air to its
-    # front face.
-    assert drive.CRANK_HUB_REAR_Z == pytest.approx(-183.0 + 25.146)
+    # The hub rear reaches the removable: the 1.100 hub's 0.930 air to its
+    # front face (owner ruling 2026-11-29, #3902).
+    assert drive.CRANK_HUB_REAR_Z == pytest.approx(-183.0 + 27.94)
     assert (
         seat_geometry.BAND_FRONT_Z - drive.CRANK_HUB_REAR_Z
-        == pytest.approx(0.754)
+        == pytest.approx(0.930)
     )
     # Owner ruling D1 (2026-10-15): the shaft end stands proud of the pinion's
     # north face by the spec's stack, past the match-drilled pin.

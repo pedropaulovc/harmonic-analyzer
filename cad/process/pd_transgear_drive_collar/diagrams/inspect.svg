@@ -1,25 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" font-family="sans-serif" font-size="13">
-  <!-- The finished collar, section through the axis and the holes, 400 px to the inch: the seat face at x 300, the rear face at the left (x 180), the pilot to the right, the axis at y 180. The body and pilot drawn at their supply lengths (.300, .140). The two dowel holes Ø.0930 on the pin circle, 7.000 mm each side of the axis (pd_transgear_drive_collar_spec.PIN_CIRCLE_RADIUS; y 69.76 and 290.24); the flat pin's hole Ø.0615, its centre 2.997 from the axis (FLAT_PIN_CENTRE; y 227.2), its floor 2.032 from the seat face (FLAT_PIN_FLOOR; x 268.0); the bore Ø.191 through. Styles: prechips.palette. -->
+  <!-- The finished collar as it leaves this traveler, section through the axis and the dowel holes, 400 px to the inch: the seat face at x 300, the axis at y 180, the rear face at the left (body .185 supplied, x 226), the pilot Ø.398 .140 supplied to the right with its Ø.378 root undercut .06 wide, the bore Ø.2510 reamed through, the two dowel holes Ø.0930 on the pin circle, 7.000 mm each side of the axis (pd_transgear_drive_collar_spec.PIN_CIRCLE_RADIUS; y 69.76 and 290.24). Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">The finished collar: rear face left, pilot right; the flat pin's centre measured over pins</text>
-  <polygon class="part-kept" points="180,43 300,43 300,102 356,102 356,258 300,258 300,317 180,317"/>
-  <rect class="holes" x="180" y="141.8" width="176" height="76.4"/>
-  <rect class="holes" x="180" y="51.16" width="120" height="37.2"/>
-  <rect class="holes" x="180" y="271.64" width="120" height="37.2"/>
-  <rect class="holes" x="180" y="214.9" width="88" height="24.6"/>
+  <text class="title" x="20" y="22">The finished collar: rear face left, pilot right; the bore's size read over single pins</text>
+  <polygon class="part-kept" points="226,42.6 300,42.6 300,104.4 324,104.4 324,100.4 356,100.4 356,259.6 324,259.6 324,255.6 300,255.6 300,317.4 226,317.4"/>
+  <rect class="holes" x="226" y="129.8" width="130" height="100.4"/>
+  <rect class="holes" x="226" y="51.16" width="74" height="37.2"/>
+  <rect class="holes" x="226" y="271.64" width="74" height="37.2"/>
   <line class="centre-line" x1="150" y1="180" x2="400" y2="180"/>
   <line class="datum" x1="300" y1="30" x2="300" y2="330"/>
   <text class="datum-label" x="290" y="348">seat face</text>
-  <line class="leader" x1="240" y1="52" x2="420" y2="60"/>
+  <line class="leader" x1="263" y1="69.76" x2="420" y2="60"/>
   <text class="label" x="424" y="64">2X dowel holes .0930 reamed through,</text>
   <text class="label" x="424" y="80">no dowel enters by hand; centres by wheel trial</text>
   <line class="leader" x1="330" y1="175" x2="420" y2="130"/>
-  <text class="label" x="424" y="134">bore #11 drilled, Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}} through</text>
-  <line class="leader" x1="250" y1="227" x2="420" y2="214"/>
-  <text class="label" x="424" y="210">flat pin's hole .0615 reamed blind,</text>
-  <text class="label" x="424" y="226">floor {{cad.flat_pin_floor_station_min_in:.2dot}}–{{cad.flat_pin_floor_station_max_in:.2dot}} from the seat face</text>
+  <text class="label" x="424" y="134">bore .2510 reamed through: the .249 pin</text>
+  <text class="label" x="424" y="150">passes, the .252 does not; its size written down</text>
+  <line class="leader" x1="312" y1="255.6" x2="420" y2="214"/>
+  <text class="label" x="424" y="218">undercut Ø.378 at the seat face</text>
   <line class="leader" x1="356" y1="250" x2="420" y2="280"/>
   <text class="label" x="424" y="284">pilot, supplied long: faced at MHA-PD-00</text>
-  <line class="leader" x1="180" y1="300" x2="120" y2="330"/>
+  <line class="leader" x1="226" y1="300" x2="120" y2="330"/>
   <text class="label" x="20" y="344">rear face, supplied long</text>
 </svg>

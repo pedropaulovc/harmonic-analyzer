@@ -1,32 +1,25 @@
 r"""Build MHA-PD-22, the transgear drive collar (contract §1.2, round 10).
 
-A brass collar with a plain round bore on the integral knob's solid D-core;
-the MHA-PD-VN-70 pin pressed into its blind ream is the drive flat (#2409).
-Its rear face reacts on the actual gear front F; the body is supplied long
-and faced at assembly.  The pilot seats the thumbnut while the removable
-T24 floats 0.05..0.15 under it.  Both dimensions and fitted acceptance live
-in ``pd_transgear_drive_collar_spec``.
+A brass collar reamed .2510 through and pressed on MHA-PD-08's straight
+knurl, which alone carries the drive torque (owner ruling 2026-11-29 (#3902,
+operation video 2:07/3:35)).  Its rear face reacts on the actual gear front F;
+the body is supplied long and faced before the press.  The pilot seats the
+thumbnut while the removable T24 floats 0.05..0.15 under it.  Both
+dimensions and fitted acceptance live in ``pd_transgear_drive_collar_spec``.
 
 Layout: axis local +Z (machine +Z, rearward), origin on the front (seat)
 face, the Front Plane; the body runs z 0..LENGTH, the pilot in front of it.
 
 * ``Axis1``: the bore axis (Top Plane x Right Plane), made first so the
   assembly mates always find it by that name.
-* ``Body``: the turned Ø17.5 body and Ø10 pilot.
-* ``Bore``: the round drilled bore through both.
+* ``Body``: the turned Ø.689 body, the Ø.398 pilot and its root undercut.
+* ``Bore``: the reamed bore through both; both mouths take the title
+  block's edge break, so none is modelled.
 * ``PinHoles``: the two drive-pin holes on local ±Y, cut from ``RearFace``
   through the body.
-* ``FlatPinHole``: the flat pin's blind ream on local -Y, a revolve cut
-  sketched in the Right plane (the section plane) from its floor station
-  behind the front face out through the rear face; its size, centre and
-  floor station are that sketch's dimensions.
-* ``RearBreak``: the rear bore mouth's 45° break, a revolve cut about the
-  bore axis whose radial leg prints on section A-A; at assembly it cuts the
-  pressed pin's crest corner with it.
 
 Datums: ``RearFace`` (z LENGTH), ``PilotFront`` (z -PILOT_LENGTH),
-``DrivePinAxis1`` (+Y), ``DrivePinAxis2`` (-Y) and ``FlatPinAxis`` (the
-flat pin's), all hidden.
+``DrivePinAxis1`` (+Y) and ``DrivePinAxis2`` (-Y), all hidden.
 
 Run (SolidWorks already open)::
 
@@ -63,10 +56,7 @@ from _drawing_marks import (
     clear_dimensions_for_drawing,
     mark_dimensions_for_drawing,
 )
-from _drawing_tolerances import (
-    set_dimension_bilateral_tolerance,
-    set_dimension_symmetric_tolerance,
-)
+from _drawing_tolerances import set_dimension_bilateral_tolerance
 from _document_units import apply_package_model_units
 from _fit_deviations import deviations
 from _part_properties import part_drawing_unit
@@ -80,13 +70,8 @@ from pd_transgear_drive_collar_spec import (
     DRAWING_NOTES,
     DRAWING_PRECISION,
     DRIVE_PIN_COLLAR_RIM_WORST,
-    FLAT_PIN_CENTRE,
-    FLAT_PIN_CENTRE_TOL,
-    FLAT_PIN_FLOOR,
-    FLAT_PIN_HOLE_DIA,
-    FLAT_PIN_SHOULDER_WALL_WORST,
-    FLAT_PIN_WEB_WORST,
     ISOMETRIC_VIEW_NOTE,
+    KNURL_TORQUE_CAPACITY_NMM,
     LENGTH,
     OD,
     OD_BAND,
@@ -97,13 +82,11 @@ from pd_transgear_drive_collar_spec import (
     PIN_HOLE_DEPTH,
     PIN_HOLE_DIA,
     PIN_REAR_INSET_WORST,
-    REAR_BREAK,
     UNDERCUT_CORNER_R_MAX,
     UNDERCUT_DIA,
+    UNDERCUT_WALL_WORST,
     UNDERCUT_WIDTH,
     UNIT,
-    circle_overlap_area,
-    cone_cylinder_volume,
 )
 
 PART_NAME = "pd-transgear-drive-collar"
@@ -113,7 +96,6 @@ OD_R = OD / 2.0
 PILOT_R = PILOT_DIA / 2.0
 BORE_R = BORE_DIA / 2.0
 PIN_HOLE_R = PIN_HOLE_DIA / 2.0
-FLAT_PIN_HOLE_R = FLAT_PIN_HOLE_DIA / 2.0
 UNDERCUT_R = UNDERCUT_DIA / 2.0
 # How far the through cuts run past the part into air.
 _OVERRUN = 1.0
@@ -130,27 +112,11 @@ V_UNDERCUT = math.pi * (PILOT_R**2 - UNDERCUT_R**2) * UNDERCUT_WIDTH - 2.0 * mat
 )
 V_BORE = math.pi * BORE_R**2 * (LENGTH + PILOT_LENGTH)
 V_PIN_HOLES = 2.0 * math.pi * PIN_HOLE_R**2 * PIN_HOLE_DEPTH
-# The flat-pin hole breaks into the bore: only its part outside the bore,
-# from the floor station to the rear face, is new metal removed.
-V_FLAT_PIN_HOLE = (
-    math.pi * FLAT_PIN_HOLE_R**2
-    - circle_overlap_area(BORE_R, FLAT_PIN_HOLE_R, FLAT_PIN_CENTRE)
-) * (LENGTH - FLAT_PIN_FLOOR)
-# The rear break's ring of brass between the bore and its cone, less the part
-# of that ring the flat-pin hole has already opened.
-_BREAK_FACE_R = BORE_R + REAR_BREAK
-V_REAR_BREAK = (
-    math.pi * ((_BREAK_FACE_R**3 - BORE_R**3) / 3.0 - BORE_R**2 * REAR_BREAK)
-    - cone_cylinder_volume(_BREAK_FACE_R, REAR_BREAK, FLAT_PIN_HOLE_R, FLAT_PIN_CENTRE)
-    + circle_overlap_area(BORE_R, FLAT_PIN_HOLE_R, FLAT_PIN_CENTRE) * REAR_BREAK
-)
-V_TOTAL = (
-    V_COLLAR + V_PILOT - V_UNDERCUT - V_BORE - V_PIN_HOLES - V_FLAT_PIN_HOLE - V_REAR_BREAK
-)
+V_TOTAL = V_COLLAR + V_PILOT - V_UNDERCUT - V_BORE - V_PIN_HOLES
 
 
-def _round_bore(adapter) -> list[tuple[str, str]]:
-    """The plain round bore's circle on the seat face, centred on the axis."""
+def _reamed_bore(adapter) -> list[tuple[str, str]]:
+    """The reamed bore's circle on the seat face, centred on the axis."""
     bore = SketchDims()
     check("create_sketch bore", adapter.create_sketch("Front"))
     define_circle(
@@ -167,132 +133,6 @@ def _round_bore(adapter) -> list[tuple[str, str]]:
     check("exit_sketch bore", adapter.exit_sketch())
     name_last_feature(adapter, "BoreProfile")
     return bore.apply(adapter, "BoreProfile")
-
-
-def _flat_pin_hole(adapter) -> list[tuple[str, str]]:
-    """The flat pin's blind ream, the body profile's way: in the Right sketch
-    (u, v) = (-Z, Y), a rectangle beside the hole's centreline at
-    v = -FLAT_PIN_CENTRE, from the floor station u = -FLAT_PIN_FLOOR out past
-    the rear face, revolved about that line.  Its diameter, centre and floor
-    station are the sketch's dimensions, so they print on section A-A."""
-    hole = SketchDims()
-    centre, floor = -FLAT_PIN_CENTRE, -FLAT_PIN_FLOOR
-    far = -(LENGTH + _OVERRUN)
-    rim_v = centre - FLAT_PIN_HOLE_R
-    check("create_sketch flat-pin hole", adapter.create_sketch("Right"))
-    set_sketch_direct_db(adapter, True)
-    axis = check(
-        "flat-pin hole centreline", adapter.add_centerline(floor, centre, far, centre)
-    )
-    points = [(floor, centre), (floor, rim_v), (far, rim_v), (far, centre)]
-    lines = add_line_chain(adapter, points)
-    set_sketch_direct_db(adapter, False)
-    for index, line in enumerate(lines):
-        (_, v0), (_, v1) = points[index], points[(index + 1) % len(lines)]
-        relation = "horizontal" if v0 == v1 else "vertical"
-        check(
-            f"flat-pin hole {relation} {line}",
-            adapter.add_sketch_constraint(line, None, relation),
-        )
-    floor_edge, rim, _far_end, _on_axis = lines
-    dimension_between(
-        adapter, f"{floor_edge}.start", "origin", "vertical_distance",
-        FLAT_PIN_CENTRE, "flat-pin hole centre from the bore axis",
-    )
-    hole.record("FlatPinCentre", '"FlatPinCentre"')
-    dimension_between(
-        adapter, f"{floor_edge}.start", "origin", "horizontal_distance",
-        FLAT_PIN_FLOOR, "flat-pin hole floor from the seat face",
-    )
-    hole.record("FlatPinFloor", '"FlatPinFloor"')
-    add_diametric_linear_dimension(
-        adapter, axis, rim, ((floor + far) / 2.0, rim_v - 2.0), "FlatPinDia"
-    )
-    hole.record("FlatPinDia", '"FlatPinHoleDia"')
-    dimension_between(
-        adapter, f"{rim}.start", f"{rim}.end", "horizontal_distance",
-        LENGTH + _OVERRUN - FLAT_PIN_FLOOR, "flat-pin hole run past the rear face",
-    )
-    hole.record("FlatPinRun")
-    ensure_fully_defined(adapter, "flat-pin hole sketch")
-    check("exit_sketch flat-pin hole", adapter.exit_sketch())
-    name_last_feature(adapter, "FlatPinProfile")
-    return hole.apply(adapter, "FlatPinProfile")
-
-
-def _rear_break(adapter) -> list[tuple[str, str]]:
-    """The rear bore mouth's 45° break, build_pd_transgear_arm's pin-mouth
-    profile in the Right sketch (u, v) = (-Z, Y): it spans the bore's empty
-    middle from the axis, the leg's depth in from the rear face, out past the
-    face; only the mouth's ring is brass.  On the collar the same cone also
-    cuts the pressed pin's crest corner (its faced configuration carries it)."""
-    mouth = SketchDims()
-    floor_u = -(LENGTH - REAR_BREAK)
-    rim_v = BORE_R + REAR_BREAK
-    beyond = -(LENGTH + _OVERRUN)
-    profile = [(floor_u, 0.0), (floor_u, BORE_R), (-LENGTH, rim_v), (beyond, rim_v), (beyond, 0.0)]
-    check("create_sketch rear break", adapter.create_sketch("Right"))
-    set_sketch_direct_db(adapter, True)
-    axis = check(
-        "rear break axis", adapter.add_centerline(beyond, 0.0, beyond - _OVERRUN, 0.0)
-    )
-    floor, leg, rim, top, axis_side = add_line_chain(adapter, profile)
-    set_sketch_direct_db(adapter, False)
-    for line, relation in (
-        (floor, "vertical"),
-        (rim, "horizontal"),
-        (top, "vertical"),
-        (axis_side, "horizontal"),
-        (axis, "horizontal"),
-    ):
-        check(
-            f"rear break {relation} {line}",
-            adapter.add_sketch_constraint(line, None, relation),
-        )
-    check(
-        "rear break axis on the profile",
-        adapter.add_sketch_constraint(f"{axis}.start", f"{axis_side}.start", "coincident"),
-    )
-    check(
-        "rear break on the bore axis",
-        adapter.add_sketch_constraint(f"{axis_side}.start", "origin", "horizontal_points"),
-    )
-    check(
-        "rear break axis length",
-        adapter.add_sketch_dimension(axis, None, "linear", _OVERRUN),
-    )
-    mouth.record("RearBreakAxisLength")
-    dimension_between(
-        adapter, "origin", f"{rim}.start", "horizontal_distance", LENGTH,
-        "rear break on the rear face",
-    )
-    mouth.record("RearBreakSeat", '"CollarLength"')
-    dimension_between(
-        adapter, f"{rim}.start", f"{rim}.end", "horizontal_distance", _OVERRUN,
-        "rear break overrun",
-    )
-    mouth.record("RearBreakOverrun")
-    check(
-        "rear break bore radius",
-        adapter.add_sketch_dimension(floor, None, "linear", BORE_R),
-    )
-    mouth.record("RearBreakBoreR", '"BoreDia" / 2')
-    # The printed leg, across the rear face (section A-A shows it at the +Y
-    # mouth); the equal leg along the bore holds the 45 degrees.
-    dimension_between(
-        adapter, f"{leg}.start", f"{leg}.end", "vertical_distance", REAR_BREAK,
-        "rear break leg on the rear face",
-    )
-    mouth.record("RearBreak", '"RearBreak"')
-    dimension_between(
-        adapter, f"{leg}.start", f"{leg}.end", "horizontal_distance", REAR_BREAK,
-        "rear break leg along the bore",
-    )
-    mouth.record("RearBreakDepth", '"RearBreak"')
-    ensure_fully_defined(adapter, "rear break profile")
-    check("exit_sketch rear break", adapter.exit_sketch())
-    name_last_feature(adapter, "RearBreakProfile")
-    return mouth.apply(adapter, "RearBreakProfile")
 
 
 def _reference(adapter, feature: str, name: str, nominal: float, what: str) -> None:
@@ -339,10 +179,6 @@ def build(adapter) -> dict[str, str]:
         ("BoreDia", BORE_DIA),
         ("PinCircleRadius", PIN_CIRCLE_RADIUS),
         ("PinHoleDia", PIN_HOLE_DIA),
-        ("FlatPinCentre", FLAT_PIN_CENTRE),
-        ("FlatPinFloor", FLAT_PIN_FLOOR),
-        ("FlatPinHoleDia", FLAT_PIN_HOLE_DIA),
-        ("RearBreak", REAR_BREAK),
     ):
         set_global(adapter, name, f"{value}mm")
 
@@ -363,8 +199,9 @@ def build(adapter) -> dict[str, str]:
     # lengths run from the seat face, the datum the T24 seats on.  A profile
     # turned the wrong way fails the volume gate and the planes' rebuild.
     # The pilot's root is undercut from the seat face to u = UNDERCUT_WIDTH,
-    # its floor's corner at the seat face a tangent arc at R.005 MAX (the
-    # MHA-PD-09 wheel's seat), its step back up to the pilot sharp.
+    # its floor's corner at the seat face a tangent arc at R.004 MAX (the
+    # MHA-PD-09 wheel's seat; owner ruling 2026-11-29 (#3902) 1/4-20 stud),
+    # its step back up to the pilot sharp.
     body = SketchDims()
     check("create_sketch body profile", adapter.create_sketch("Right"))
     set_sketch_direct_db(adapter, True)
@@ -467,8 +304,8 @@ def build(adapter) -> dict[str, str]:
         0.005 * V_COLLAR,
     )
 
-    # --- Round bore through pilot and body ------------------------------------
-    drive_jobs += _round_bore(adapter)
+    # --- Reamed bore through pilot and body -----------------------------------
+    drive_jobs += _reamed_bore(adapter)
     check(
         "cut bore",
         adapter.create_cut_extrude(
@@ -504,7 +341,7 @@ def build(adapter) -> dict[str, str]:
     # Sketched on RearFace (a Front-parallel sketch reads (x, y) = (X, Y)) and
     # cut toward the seat face, the cut's default opposite the sketch normal;
     # the overrun breaks out into the air beside the pilot (the holes' inner
-    # edge r 5.81 clears the pilot's r 5.0).
+    # edge r 5.81 clears the pilot's largest r 5.12).
     holes = SketchDims()
     check("create_sketch pin holes", adapter.create_sketch("RearFace"))
     for label, y in (("PinPos", PIN_CIRCLE_RADIUS), ("PinNeg", -PIN_CIRCLE_RADIUS)):
@@ -550,41 +387,6 @@ def build(adapter) -> dict[str, str]:
         )
         name_last_feature(adapter, axis_name)
 
-    # --- The flat pin's blind ream on local -Y --------------------------------
-    # After the drive-pin holes and their axes, so every earlier feature and
-    # datum the assembly mates keeps its name.
-    drive_jobs += _flat_pin_hole(adapter)
-    check(
-        "revolve-cut flat-pin hole",
-        adapter.create_revolve(RevolveParameters(angle=360.0, is_cut=True)),
-    )
-    name_last_feature(adapter, "FlatPinHole")
-    volume = volume_check(
-        adapter, "flat-pin hole", volume - V_FLAT_PIN_HOLE, 0.05 * V_FLAT_PIN_HOLE
-    )
-    name_bore_axis(
-        adapter,
-        "Right Plane",
-        0.0,
-        "Top Plane",
-        -FLAT_PIN_CENTRE,
-        "FlatPinAxis",
-        drive_b='"FlatPinCentre"',
-        drive_jobs=drive_jobs,
-    )
-    name_last_feature(adapter, "FlatPinAxis")
-
-    # --- The rear bore mouth's break, after the flat-pin hole it crosses ------
-    drive_jobs += _rear_break(adapter)
-    check(
-        "revolve-cut rear break",
-        adapter.create_revolve(RevolveParameters(angle=360.0, is_cut=True)),
-    )
-    name_last_feature(adapter, "RearBreak")
-    volume = volume_check(
-        adapter, "rear break", volume - V_REAR_BREAK, 0.05 * V_REAR_BREAK + 0.02
-    )
-
     # Deferred drive equations, then re-check neutrality (each evaluates to the
     # as-built value, so the geometry must not move).
     force_rebuild(adapter)
@@ -596,26 +398,21 @@ def build(adapter) -> dict[str, str]:
     )
     _telemetry.info(
         f"drive collar walls (worst case): pin hole to rim "
-        f"{DRIVE_PIN_COLLAR_RIM_WORST:.2f}, pilot {PILOT_WALL_WORST:.2f}, "
-        f"bore to pin hole {BORE_PIN_WALL_WORST:.3f}, flat-pin hole to drive-pin "
-        f"hole {FLAT_PIN_WEB_WORST:.3f}, flat-pin floor to pilot undercut "
-        f"{FLAT_PIN_SHOULDER_WALL_WORST:.3f}; pressed pin end "
-        f"{PIN_REAR_INSET_WORST:.4f} min inside the rear face"
+        f"{DRIVE_PIN_COLLAR_RIM_WORST:.3f}, pilot over bore {PILOT_WALL_WORST:.3f}, "
+        f"undercut over bore {UNDERCUT_WALL_WORST:.3f}, bore to pin hole "
+        f"{BORE_PIN_WALL_WORST:.3f}; pressed pin end {PIN_REAR_INSET_WORST:.4f} min "
+        f"inside the rear face; knurled press holds {KNURL_TORQUE_CAPACITY_NMM:.0f} N mm"
     )
 
     # Source-owned controls.  Body and pilot lengths are fitted at assembly
-    # and remain REF on part and drawing; the flat pin's floor station takes
-    # the title block's row.  The bore is a named drill at the title block's
-    # DRILLED HOLES row and the three reamed pin holes print their reamers'
-    # sizes with no band (their bought dowels are their gauges, sheet note
+    # and remain REF on part and drawing.  The reamed bore and the two reamed
+    # pin holes print their reamers' sizes with no band (the bore's knurl is
+    # turned to it, the dowels are the pin holes' gauges, sheet note
     # REAM_NOTE): none carries a native band.  The two drive-pin offsets are
     # REF targets (below), accepted by the wheels' trial (sheet note
-    # TRIAL_NOTE).  The rear break takes the title block's row.
+    # TRIAL_NOTE).
     set_dimension_bilateral_tolerance(
         adapter, "BodyProfile", "CollarDia", *deviations(OD_BAND), display_unit=UNIT
-    )
-    set_dimension_symmetric_tolerance(
-        adapter, "FlatPinProfile", "FlatPinCentre", FLAT_PIN_CENTRE_TOL, display_unit=UNIT
     )
 
     apply_material(adapter, MATERIAL)
@@ -632,9 +429,6 @@ def build(adapter) -> dict[str, str]:
         adapter.currentModel,
         {
             "collar actual rear reaction face": PlanarFace((0.0, 0.0, 1.0), LENGTH, tolerance_mm=1e-5),
-            "collar flat-pin hole floor": PlanarFace(
-                (0.0, 0.0, 1.0), FLAT_PIN_FLOOR, tolerance_mm=1e-5
-            ),
         },
     )
     apply_drawing_properties(

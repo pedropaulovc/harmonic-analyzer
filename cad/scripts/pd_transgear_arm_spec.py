@@ -77,8 +77,8 @@ SPOT_FACE_DIA_BAND = (ARM.SPOT_FACE_DIA_BAND_MM, -ARM.SPOT_FACE_DIA_BAND_MM)
 COUNTERBORE_PREFIX = "<HOLE-SPOT> <MOD-DIAM>"
 # A single MIN limit prints the model value and this suffix, with no native
 # tolerance: swTolMIN prints a lowercase "min." (fit batch review r1 on
-# section A-A's ".38 min."; pd_transgear_front_bushing_spec.CHAMFER_SUFFIX
-# is the same form for a MAX).
+# section A-A's ".38 min."; pd_transgear_pin_spec.SEAT_FILLET_SUFFIX is the
+# same form for a MAX).
 MIN_SUFFIX = " MIN"
 # The spot face's floor corner prints its one limit the same way, R.020 MAX
 # (pd_transgear_arm_geometry.SPOT_FACE_CORNER_R_MAX).

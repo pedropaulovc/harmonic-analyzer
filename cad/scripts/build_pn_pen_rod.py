@@ -170,8 +170,7 @@ def _relief_groove(adapter) -> tuple[list[tuple[str, str]], float]:
 
 
 def _shoulder_fillet_max_limit(adapter) -> None:
-    """ShoulderRadius as a MAX single limit carrying the band's deviations
-    (build_pd_transgear_front_bushing._chamfer_max_limit's recipe)."""
+    """ShoulderRadius as a MAX single limit carrying the band's deviations."""
     lower, upper = deviations(SHOULDER_FILLET_BAND)
     _, dimension = _named_dimension(adapter, "ShoulderFillet", "ShoulderRadius")
     label = "ShoulderRadius@ShoulderFillet"

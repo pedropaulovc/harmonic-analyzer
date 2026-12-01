@@ -104,6 +104,15 @@ def _rules(text: str, **kwargs) -> set[str]:
             "2K. CHECK THAT MHA-DT-21 DOES NOT TURN ON MHA-DT-20 BY HAND.",
             "press-check",
         ),
+        # MHA-PD-00 35C (farm run 20261130T215040293Z): two remedies and the
+        # return in one step, joined by ';'.
+        (
+            "35. PUSH IT.\n"
+            "35B. CHECK: A .002 FEELER PASSES ALL ROUND.\n"
+            "35C. IF NIPPED ONCE A TURN, SLACKEN THE HUB SCREW, RESEAT AS 8B-8D; IF ALL\n"
+            "     ROUND, CHECK THE LOCK GAPS (STEP 7); REPEAT FROM 35.",
+            "one-action",
+        ),
     ],
 )
 def test_each_rule_catches_its_round_9_step(printed: str, rule: str) -> None:
@@ -127,9 +136,18 @@ def test_each_rule_catches_its_round_9_step(printed: str, rule: str) -> None:
         "5. ZERO IT.\n5A. COSINES: TURN MHA-DT-01 UNTIL ALL NOTCHES POINT UP.",
         "5. TURN IT CLOCKWISE.",
         # A press, its hand check, then its slip-fit remedy.
-        "4. PRESS 2X MHA-DT-VN-67 TO THE FLOORS OF THE MHA-DT-11 COLLAR HOLES.\n"
-        "4A. CHECK THAT NEITHER MHA-DT-VN-67 TURNS OR PULLS OUT BY HAND.\n"
+        "4. PRESS 2X MHA-SH-VN-60 IN FROM THE MHA-PD-09 SIDE (SHEET 16 ROW 25).\n"
+        "4A. CHECK THAT NEITHER MHA-SH-VN-60 TURNS OR PULLS OUT BY HAND.\n"
         "4B. IF ONE DOES, BOND IT IN WITH LOCTITE 638 PER THE SHEET 1 NOTE.",
+        # MHA-PD-00 35C's rewrite: one remedy, or the return, to a step.
+        "7. CHECK THE LOCK GAPS.\n"
+        "8. FIT IT.\n8B. SLIDE THE HUB ON.\n8D. TIGHTEN THE MHA-PD-VN-73 SET SCREW.\n"
+        "35. PUSH IT.\n"
+        "35B. CHECK: A .002 FEELER PASSES ALL ROUND.\n"
+        "35C. IF NIPPED ONCE A TURN, SLACKEN THE MHA-PD-VN-73 HUB SET SCREW.\n"
+        "35D. IF NIPPED ONCE A TURN, RESEAT THE HUB AS 8B-8D.\n"
+        "35E. IF NIPPED ALL ROUND, CHECK THE LOCK GAPS AS STEP 7.\n"
+        "35F. AFTER EITHER, REPEAT FROM 35B.",
     ],
 )
 def test_one_action_steps_pass(printed: str) -> None:

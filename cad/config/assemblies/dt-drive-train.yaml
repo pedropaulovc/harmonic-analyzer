@@ -89,8 +89,8 @@ allowed_free_stems:
   - dt-crank-pin-ring
   - dt-crank-pinion
   - dt-crank-pinion-pin
-  # MHA-DT-VN-67: closed on the crankshaft, they turn with the freed crank spin.
-  - dt-vn-crank-seat-drive-pin
+  # MHA-SH-VN-60: closed on the crankshaft, they turn with the freed crank spin.
+  - sh-vn-sprocket-drive-pin
   - dt-crankshaft
   - dt-cylinder-gear
   # MHA-DT-VN-65/70: lock-mated to the arm, they ride the crank spin.

@@ -67,7 +67,6 @@ from diagnostics.diag_build_98296A027 import build_98296A027  # noqa: E402
 from diagnostics.diag_build_98381A216 import build_98381A216  # noqa: E402
 from diagnostics.diag_build_98381A473 import build_98381A473  # noqa: E402
 from diagnostics.diag_build_99607A213 import build_99607A213  # noqa: E402
-from diagnostics.diag_build_97431A240 import build_97431A240  # noqa: E402
 
 REGISTRY = {
     "90114A511": build_90114A511,
@@ -93,7 +92,6 @@ REGISTRY = {
     "98381A473": build_98381A473,
     "90325A174": build_90325A174,
     "91794A055": build_91794A055,
-    "97431A240": build_97431A240,
     "91251A108": build_91251A108,
 }
 

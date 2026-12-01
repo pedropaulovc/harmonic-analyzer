@@ -46,6 +46,7 @@ from dt_vn_pinion_strap_pin_spec import PIN_SUB_FLUSH_MAX as STRAP_PIN_SUB_FLUSH
 import dt_vn_post_mount_screw_spec as post_screw
 from pinion_rig_layout import FLUSH_SET_ERROR
 import pinion_rig_tip_gap as TIP_GAP
+import sh_vn_sprocket_drive_pin_spec as seat_pin
 
 
 def _step_ref(key: str, letter: str = "") -> str:
@@ -301,5 +302,16 @@ ACCEPTANCES = (
         "EACH MHA-DT-02 X FROM ITS 4B ZERO",
         f"{inch_text(PEDESTAL_X_TRIPWIRE_MM, 3)} MAX",
         "DIAL INDICATOR",
+    ),
+    # Machinist review of farm run 20261130T103659311Z (rule 22): step 4's
+    # press window printed only in its text.  The crankshaft sheet moved its
+    # press direction and stop here (rule 23); the window is the shared
+    # MHA-SH-VN-60 proud, the one MHA-PD-00 presses its collar's pins to.
+    (
+        "crank-seat-pins-proud",
+        _step_ref("crank-mesh-checked"),
+        "EACH MHA-SH-VN-60 PROUD OF MHA-DT-11, MHA-PD-09 SIDE",
+        inch_window(seat_pin.PROUD_RANGE, 3),
+        "CALIPER DEPTH ROD",
     ),
 )

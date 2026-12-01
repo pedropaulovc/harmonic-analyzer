@@ -694,12 +694,13 @@ def test_rig_aft_shift_is_the_one_rig_to_frame_move() -> None:
     block_east = drive.BLOCK_X - BLOCK_EAST
     assert block_east - (drive.X_DRUM + ped.FOOT_WIDTH / 2.0) >= 19.0
     # The grip keeps opening from the crank cluster.  Nominal floor re-pinned
-    # for the P1-2 rig shift (12.5 -> 12.0: the rig sits 0.776 further south)
-    # and for the #1038 re-pitch (12.0 -> 8.5: the drum's front end moves
-    # 5.033 south, g19 +5.636 north less the 6.06 drum's +10.668, so 13.877
-    # nominal reads 8.844); the worst case gates it (RIG_MARGINS' grip crossrod
-    # row, 7.082 vs 0.25).
-    assert drive._GRIP_ROD_Z[0] - seat_geometry.SEAT_FACE_Z >= 8.5
+    # for the P1-2 rig shift (12.5 -> 12.0: the rig sits 0.776 further south),
+    # for the #1038 re-pitch (12.0 -> 8.5: the drum's front end moves 5.033
+    # south, g19 +5.636 north less the 6.06 drum's +10.668, so 13.877 nominal
+    # reads 8.844) and for owner ruling 2026-11-29 (#3902: the seat face went
+    # 2.97 rearward toward the rod, 8.5 -> 5.9, nominal 5.970); the worst case
+    # gates it (RIG_MARGINS' grip crossrod row, 4.039 vs 0.25).
+    assert drive._GRIP_ROD_Z[0] - seat_geometry.SEAT_FACE_Z >= 5.9
     assert (
         drive.RIG_MARGINS["grip crossrod to the crank chain wheel"][0]
         >= 0.25 + RIG.RIG_MARGIN_SPARE
@@ -784,8 +785,9 @@ def test_crank_collar_bears_on_the_boss_and_the_end_stands_proud(monkeypatch) ->
 def test_chain_shift_moves_the_crank_seat_hub_and_knob_seat_together(
     monkeypatch,
 ) -> None:
-    """Ruling 2026-09-30: the chain plane came 1.8 forward on both shafts; the
-    crank's spigot grew into the gap and its hub shortened to keep 0.7 air."""
+    """Owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): the chain
+    plane went .117 rearward on both shafts; the crank's spigot shortened into
+    the boss and its hub grew .99 -> 1.10 to keep the wheel on its pins."""
     import build_pd_paper_drive_assembly as paper
     import dt_crank_hub_geometry as hub
     import dt_crankshaft_spec as cs
@@ -797,7 +799,7 @@ def test_chain_shift_moves_the_crank_seat_hub_and_knob_seat_together(
     # its fitted length (the REF .243 faced to fit; the model leaves 0.0169
     # air at its front) in front of the knob shaft's pinion front face.
     knob_seat = paper.KNOB_COLLAR_SEAT_Z
-    assert crank_seat == pytest.approx(-154.3)
+    assert crank_seat == pytest.approx(-151.33)
     assert knob_seat == pytest.approx(crank_seat)
     assert paper.KNOB_SHAFT_Z0 - paper.KNOB_COLLAR_FITTED_LENGTH == pytest.approx(knob_seat)
     assert (
@@ -808,19 +810,26 @@ def test_chain_shift_moves_the_crank_seat_hub_and_knob_seat_together(
     # ruling D1: no washer).
     assert drive.CRANK_COLLAR_Z1 == pytest.approx(drive._POST_BOSS_SOUTH, abs=0.0254)
     spigot = next(band for band in drive.CRANK_COLUMN_BANDS if band[3] == "crank seat spigot")
-    assert spigot[:3] == (crank_seat, drive.CRANK_COLLAR_Z1, cs.SPIGOT_DIA)
-    assert drive.CRANK_HUB_REAR_Z == pytest.approx(-183.0 + 25.146)
+    assert spigot[:3] == pytest.approx((crank_seat, drive.CRANK_COLLAR_Z1, cs.SPIGOT_DIA))
+    assert drive.CRANK_HUB_REAR_Z == pytest.approx(-183.0 + 1.10 * 25.4)
     assert drive.CHAIN_SPIGOT_AXIAL_AIR_WORST > 0.0
-    # Negative control: the first seat (-152.5) against the moved collar.
-    with pytest.raises(AssertionError, match="SeatCollar datum"):
-        _drive_with(monkeypatch, removable, "SEAT_FACE_Z", -152.5)
-    monkeypatch.undo()
-    # Negative control: the first hub (27.0) leaves the T12 only -1.1 air; the
-    # builder's own chain/hub relief gate refuses it before the offline stacks.
+    # Negative control: the 2026-09-30 seat, 2.97 forward, drives the chain
+    # into the longer hub's relief shoulder; the builder's own gate refuses it.
     with pytest.raises(AssertionError, match="relief shoulder air"):
-        _drive_with(monkeypatch, hub, "HUB_LENGTH", 27.0)
+        _drive_with(monkeypatch, removable, "SEAT_FACE_Z", removable.SEAT_FACE_Z - 2.97)
     monkeypatch.undo()
-    # Negative control: the hub/sprocket air off its 0.754 contract.
+    # Negative control: a seat a hair rearward clears every air but leaves the
+    # crankshaft's SeatCollar datum.
+    with pytest.raises(AssertionError, match="SeatCollar datum"):
+        _drive_with(monkeypatch, removable, "SEAT_FACE_Z", removable.SEAT_FACE_Z + 0.1)
+    monkeypatch.undo()
+    # Negative control: a hub 1.0 longer leaves the floated chain no air at
+    # the relief shoulder; the builder's own gate refuses it before the
+    # offline stacks.
+    with pytest.raises(AssertionError, match="relief shoulder air"):
+        _drive_with(monkeypatch, hub, "HUB_LENGTH", hub.HUB_LENGTH + 1.0)
+    monkeypatch.undo()
+    # Negative control: the hub/sprocket air off its 0.930 contract.
     from test_dt_drive_train_assembly_stack import _crank_hub_and_sprocket_seat
 
     monkeypatch.setattr(drive, "CRANK_HUB_SPROCKET_AIR", drive.CRANK_HUB_SPROCKET_AIR + 0.1)

@@ -106,7 +106,7 @@ KINK_TANGENT_RIGHT = (-KINK_TANGENT[0], KINK_TANGENT[1])
 PRESS_HOLE_DIA = BUSH.PRESS_DIA
 PRESS_HOLE_LIMITS = (min(BUSH.PRESS_HOLE_BAND), max(BUSH.PRESS_HOLE_BAND))
 PRESS_HOLE_PLACES = 4
-# Face A's mouth is chamfered .015 X 45° (#2425): the lead-in for pressing
+# Face A's mouth is chamfered .02 X 45° (#2425): the lead-in for pressing
 # MHA-PD-28 from face A, and room for the bush's shoulder-root radius so the
 # shoulder seats flat on face A.  The bush geometry owns its size and limits
 # (it asserts the root clearance); the rear mouth keeps the title block's

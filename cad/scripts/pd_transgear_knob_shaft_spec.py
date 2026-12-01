@@ -7,25 +7,26 @@ SolidWorks-free (no ``build_*`` modules in import closure).
 One turned SAE1018 shaft carrying a standard-depth ``TEETH``-tooth 48DP PA20
 integral pinion cut by finite TTC stock form ``CUTTER_NUMBER``
 (``CUTTER_SKU``, Ø44.45 cutter). Gear front F and all chain/cup stations stay
-fixed. The front Ø.191 solid D-core slides in the brass drive collar's round
-bore, and the collar's pressed pin bears on the D-flat for torque. The collar's
-fitted rear face seats directly on F; the #8-32 stud and custom thumbnut clamp
-it there while the removable T24 floats on the pilot, driven by two axial
-dowels. The thread relief carries clamp load only.
+fixed. In front of F a neck, then a straight-knurled band pressed into the
+brass drive collar's reamed bore (owner ruling 2026-11-29, #3902/#3899: no
+D-flat, no flat pin), which carries the torque. The collar's fitted rear face
+seats directly on F; the 1/4-20 stud and custom thumbnut clamp it there
+while the removable T24 floats on the pilot, driven by two axial dowels. The
+thread relief carries clamp load only.
 
 The Ø.249 journal runs in the MHA-PD-28 bush's Ø.249 bore (reamed after press
 into the arm plate). The loose Ø.257-bore thrust ring bears on the rear tooth
 ends. Gaps cut straight at full depth across the face (#2034), with the cutter
-running out in air above the journal (rear) and neck/D-core (front). The
-journal ends JOURNAL_STANDOUT behind the bush's rear face inside the MHA-PD-16
-cup pilot, with an axial #2-56 rear tap for the MHA-PD-VN-71 cup screw (owner
-ruling 2026-11-20 Pedro, #2425).
+running out in air above the journal (rear) and the neck and knurl (front).
+The journal ends JOURNAL_STANDOUT behind the bush's rear face inside the
+MHA-PD-16 cup pilot, with an axial #2-56 rear tap for the MHA-PD-VN-71 cup
+screw (owner ruling 2026-11-20 Pedro, #2425).
 
 Part frame: axis along local +Z through origin (``Axis1``), matching machine
 +Z (rearward, placed without rotation). Origin is F (pinion front face, machine
 z -148.1 at stack pose, R9-17): teeth 0..FACE_WIDTH, journal
-FACE_WIDTH..REAR_END_Z, D-core CORE_FRONT_Z..CORE_REAR_Z, front neck
-CORE_REAR_Z..0, thread relief THREAD_END_Z..CORE_FRONT_Z, thread
+FACE_WIDTH..REAR_END_Z, knurled band KNURL_FRONT_Z..KNURL_REAR_Z, front neck
+KNURL_REAR_Z..0, thread relief THREAD_END_Z..KNURL_FRONT_Z, thread
 TIP_Z..THREAD_END_Z. Indexed gap is centered at GAP_AZIMUTH_DEG CCW from +X
 about +Z.
 
@@ -56,7 +57,8 @@ from _gtol_cylinder import CylinderFace
 from _hole_spec import DRILL_POINT_H, THREAD_MAJOR_MM, HoleSpec, blind_cut_dia_mm
 from _inch_wall_limits import WALL_TARGET_MM
 from _package_units import drawing_unit
-from _printed_tolerance import drilled_oversize_mm, edge_break_chamfer_mm, printed_band_mm
+from _fit_ream_h7 import REAM_H7
+from _printed_tolerance import edge_break_chamfer_mm, printed_band_mm
 from pd_cluster_stack_band import FIT_LENGTH_BAND_IN, STACK_NAME
 from pd_rack_pinion_spec import inch_ceil_mm, inch_floor_mm, inch_text
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
@@ -215,30 +217,34 @@ _TOOTH_PITCH_DEG = 360.0 / TEETH
 FRONT_STACK_PHASE_DEG = (180.0 + DISC.MESH_ANGLE_DEG - GAP_AZIMUTH_DEG) % _TOOTH_PITCH_DEG
 if FRONT_STACK_PHASE_DEG > _TOOTH_PITCH_DEG / 2.0:
     FRONT_STACK_PHASE_DEG -= _TOOTH_PITCH_DEG
-# --- #8-32 stud: passes the collar's round bore and its flat pin's crest ----
-THREAD = "#8-32"
+# --- 1/4-20 stud: passes the collar's reamed bore -----------------------------
+# Owner ruling 2026-11-29 (#3902, operation video 3:35: a stud about Ø.25 with
+# a coarse thread; ruling 2): the stud is 1/4-20 UNC (was #8-32).  Its
+# largest 2A major (.2489) passes the collar's .2510 reamed bore, and the
+# largest blank stands under the 15T's root envelope (STUD_CUTTER_AIR_MIN).
+THREAD = "1/4-20"
 THREAD_MAJOR = THREAD_MAJOR_MM[THREAD]
-THREADS_PER_IN = 32
+THREADS_PER_IN = 20
 THREAD_PITCH = MM_PER_IN / THREADS_PER_IN
 # ASME B1.1 basic minor diameter (D1 = D - 1.082532 P): the tip chamfer runs
 # 45 degrees down to it, so the first full thread starts at the chamfer.
 THREAD_BASIC_MINOR = THREAD_MAJOR - 1.082532 * THREAD_PITCH
-# #8-32 UNC-2A ASME B1.1 limits as tabled by Engineers Edge (2026-10-08):
+# 1/4-20 UNC-2A ASME B1.1 limits as tabled by Engineers Edge (read 2026-11-29):
 # https://www.engineersedge.com/screw_threads_chart.htm
-THREAD_MAJOR_2A_IN = (0.1571, 0.1631)
+THREAD_MAJOR_2A_IN = (0.2408, 0.2489)
 THREAD_MAJOR_2A = tuple(v * MM_PER_IN for v in THREAD_MAJOR_2A_IN)
-THREAD_PD_2A_MIN_IN = 0.1399
+THREAD_PD_2A_MIN_IN = 0.2127
 # Conservative thread-root estimate: a full basic half-depth below minimum 2A pitch.
 THREAD_ROOT_2A_MIN = (THREAD_PD_2A_MIN_IN - 0.649519 / THREADS_PER_IN) * MM_PER_IN
-# The #8-32 UNC-2A class (title block) governs the turned blank: the blank is
+# The 1/4-20 UNC-2A class (title block) governs the turned blank: the blank is
 # printed as a reference nominal inside the 2A major window, and the window
 # itself is the accepted blank (drawing-guidelines rule 2).
-THREAD_BLANK_DIA = 4.064  # .160 (#290 fit F17)
+THREAD_BLANK_DIA = 6.223  # .245
 THREAD_BLANK_DIA_PLACES = 3
 THREAD_BLANK_LIMITS = THREAD_MAJOR_2A
 if not THREAD_BLANK_LIMITS[0] < THREAD_BLANK_DIA < THREAD_BLANK_LIMITS[1]:
     raise AssertionError(
-        f"MHA-PD-08 thread blank Ø{THREAD_BLANK_DIA:.3f} leaves the #8-32 UNC-2A "
+        f"MHA-PD-08 thread blank Ø{THREAD_BLANK_DIA:.3f} leaves the 1/4-20 UNC-2A "
         f"major {THREAD_MAJOR_2A[0]:.3f}..{THREAD_MAJOR_2A[1]:.3f}"
     )
 # 45 deg tip chamfer to thread minor follows the as-turned blank diameter.
@@ -252,70 +258,67 @@ TIP_CHAMFER_CALLOUT = "CHAMFER 45\u00b0 TO MINOR"
 # station from the tip at the .XXX row (STUD_STATION_PLACES).  The thumbnut
 # stack (the collar spec) still charges it the .XX row's ±.010
 # (TIP_STATION_PLACES), a conservative band no tighter than the print.
-TIP_STATION = 23.876  # .940
+# .770: the tip stands .02 inside the MHA-PD-13 rim at the nominal fitted
+# collar (rim .790 = collar .126 + pilot .114 + nut .55) and the full thread
+# still reaches the nut's front countersink at the longest fitted collar
+# (pd_transgear_drive_collar_spec.THUMBNUT_ENGAGEMENT_WORST).
+TIP_STATION = 19.558  # .770
 STUD_STATION_PLACES = 3
 _STUD_STATION_BAND = printed_band_mm(STUD_STATION_PLACES, unit=UNIT)
 TIP_STATION_PLACES = 2
 if _STUD_STATION_BAND > printed_band_mm(TIP_STATION_PLACES, unit=UNIT):
     raise AssertionError("MHA-PD-08 prints F from the tip looser than its stacks charge")
 
-# --- Solid D-core; no gear bore and no transverse torque hole ---------------
-# Made to fit (owner ruling 2026-11-24, fit audit question 7; owner,
-# 2026-11-23: "can the holes not be reamed in the first place").  The drive
-# collar's bore is drilled #11 and this core is turned to slide in it by hand
-# with no shake; the D-flat is then milled last, a little at a time, until the
-# collar with its MHA-PD-VN-70 pin pressed slides on by hand.  Both sizes
-# print as REF (.191, .084); the fit is the requirement (sheet note 2).  The
-# nominals are the #11 drill's size and the flat the model is cut at.
+# --- Straight-knurled band: pressed into the MHA-PD-22 collar ----------------
+# Owner ruling 2026-11-29 (#3902, folding in #3899; operation video 3:35 shows
+# a knurl ring at the shaft inside the collar): the shaft is pressed into the
+# drive collar over a straight-knurled band, which carries the drive torque;
+# the D-core, its flat and the MHA-PD-VN-70 flat pin are retired.  The band is
+# turned on the stud's stock to KNURL_BLANK_DIA, straight-knurled
+# KNURL_DESIGNATION, and its crests are then turned LAST to the collar's
+# .2510 reamed bore AS MEASURED plus KNURL_INTERFERENCE (rule 4, form 2:
+# made to fit, the MHA-PD-28 press's form), so its size prints REF and the
+# interference is the requirement.  The model carries the crests line to
+# line at the reamer's size, as the repo's other presses are.  The collar
+# slides over the stud's thread by hand and presses only on the crests.
 #
-# Analysis bands (unprinted), charged by downstream stacks:
-# - CORE_FIT_CLEARANCE: the diametral clearance a by-hand, no-shake slide
-#   leaves in the actual bore, taken as wide as the reamed fit it replaces
-#   allowed at its loosest (.0023).  What fails if it is .002 looser: the
-#   collar, which seats the chain wheel, floats that much more on the core
-#   (pd_transgear_drive_collar_spec.ROUND_FIT_FLOAT_MAX, charged to the root
-#   corner air and the collar's bearing on F).
-# - CORE_DIA_BAND: the core's size alone, for the stacks that read it without
-#   the collar: the bore anywhere in the title block's DRILLED HOLES row
-#   over the drill, less that clearance.  (upper, lower) about CORE_DIA.
-# - CORE_FLAT_FIT_AIR: the radial air the flat's trial fit leaves under the
-#   pin's crest, the collar centred: none to two cuts of the fitting step.
-#   What fails if it is .002 looser: only the knob's lost motion grows
-#   (pd-transgear-drive-collar RV-04); tighter, the crest binds on the flat.
-# - CORE_FLAT_BAND: the flat as fitted, for the stacks that read it alone:
-#   the collar's lowest crest less the widest air to its highest crest less
-#   none, the crest charged the collar's .0012 centre-reading bias (D6)
-#   (pd_transgear_drive_collar_spec asserts it against its own crest
-#   limits, which this module cannot import).
-CORE_DIA = 4.8514  # .191 REF: the collar's #11 drill
-CORE_DIA_PLACES = 3
-CORE_FIT_CLEARANCE = (0.0127, 0.05842)  # .0005 .. .0023 diametral, by feel
-CORE_DIA_BAND = (
-    drilled_oversize_mm(unit=UNIT) - min(CORE_FIT_CLEARANCE),
-    -max(CORE_FIT_CLEARANCE),
-)  # +.0035/-.0023, analysis only
-CORE_FLAT_FROM_AXIS = 2.1336  # .084 REF
-CORE_FLAT_PLACES = 3
-CORE_FLAT_FIT_STEP = 0.0254  # .001: the most one fitting cut takes off
-CORE_FLAT_FIT_AIR = (0.0, 2.0 * CORE_FLAT_FIT_STEP)  # 0 .. .002 radial
-CORE_FLAT_BAND = (0.15113, -0.06477)  # +.00595/-.00255, analysis only
-# The drawing's frames print GEOMETRIC_TOLERANCES_IN; readers take the
-# derived mm.  The turned-shaft grade is the shared shaft_turned_runout_mm()
-# on the .001 in grid (asserted below).
-GEOMETRIC_TOLERANCES_IN: dict[str, str] = {
-    "core_total_runout": ".002",
-    "front_neck_total_runout": ".002",
-}
-GEOMETRIC_TOLERANCES_MM: dict[str, float] = {
-    key: float(value) * MM_PER_IN for key, value in GEOMETRIC_TOLERANCES_IN.items()
-}
-CORE_TOTAL_RUNOUT = GEOMETRIC_TOLERANCES_MM["core_total_runout"]
-if not math.isclose(
-    CORE_TOTAL_RUNOUT,
-    round(shaft_turned_runout_mm() / MM_PER_IN, 3) * MM_PER_IN,
-    abs_tol=1e-9,
-):
-    raise AssertionError("knob shaft core runout is not the turned-shaft grade")
+# KNURL_INTERFERENCE: ASSUMPTION, no table covers a knurled press (delegated
+# ruling 2026-11-29 (Main, for owner), no precedent, #2144): the crests are
+# narrow and plough the brass, so they take more than the plain ANSI FN2
+# press (.0005 minimum at this size), and a range .0015 wide, over rule 4's
+# .001.  Its least value carries the torque basis
+# (pd_transgear_drive_collar_spec.KNURL_TORQUE_CAPACITY_NMM).
+# KNURL_DIA_BAND: the crests' ANALYSIS band, never printed: the collar's
+# reamed bore (REAM_H7, +.0005/0 over .2510) plus that interference.
+KNURL_TPI = 40
+KNURL_DESIGNATION = f"{KNURL_TPI} TPI"
+KNURL_BLANK_DIA = 6.2738  # .247, turned before knurling (process only)
+# The blank is a process size: charged at the title block's .XXX row.
+KNURL_BLANK_DIA_MAX = KNURL_BLANK_DIA + printed_band_mm(3, unit=UNIT)
+KNURL_DIA = 6.3754  # .2510 REF: the collar's reamer, line to line
+KNURL_DIA_PLACES = 4
+KNURL_INTERFERENCE = (0.0254, 0.0635)  # .0010-.0025 diametral, over the bore
+KNURL_DIA_BAND = (
+    max(REAM_H7) + max(KNURL_INTERFERENCE),
+    min(REAM_H7) + min(KNURL_INTERFERENCE),
+)  # +.0030/+.0010, analysis only: crests .2520-.2540
+KNURL_DIA_MAX = KNURL_DIA + max(KNURL_DIA_BAND)
+KNURL_DIA_MIN = KNURL_DIA + min(KNURL_DIA_BAND)
+if KNURL_INTERFERENCE[1] - KNURL_INTERFERENCE[0] < 0.0254 - 1e-9:
+    raise AssertionError("MHA-PD-08's knurl interference range is narrower than .001")
+# The collar passes the stud before it meets the crests.
+if max(THREAD_BLANK_LIMITS) >= KNURL_DIA + min(REAM_H7) - 1e-9:
+    raise AssertionError("MHA-PD-08's largest 2A stud does not pass the collar's bore")
+# No frame on the knurl (Codjiflo r2 P2 on #3914): nothing fails without
+# one.  The gear's teeth are cut before the band is knurled, so the cutter
+# never meets the crests (KNURL_CUTTER_AIR_MIN below), and the collar's
+# stacks on the crests (its rear mouth over the neck's root corner, its rear
+# face's bearing on the gear) close by far more than the crests' runout.
+# Unframed, the crests are charged the shop's turned-shaft runout to A,
+# as every unframed turned section of this shaft is.
+GEOMETRIC_TOLERANCES_IN: dict[str, str] = {}
+GEOMETRIC_TOLERANCES_MM: dict[str, float] = {}
+KNURL_TOTAL_RUNOUT = shaft_turned_runout_mm()
 # Pattern runout is a toothspace inspection.
 TOOTH_SPACE_RUNOUT_TIR_MM = toothspace_runout_tir_mm()
 # The printed limit never exceeds the booked one: floored to the plain .001
@@ -353,28 +356,34 @@ TOOTH_SPACE_CALLOUT_POINT_MM = (
     _GAUGE_SIN * _GAUGE_X + _GAUGE_COS * _GAUGE_Y,
     0.0,
 )
-# The core's front: printed as a station from the tip face (CORE_FRONT_FROM_
-# TIP, .XXX), so from F it is the difference of two .XXX stations, at the
-# .XX row's ±.010 (CORE_FRONT_FROM_F_PLACES, asserted below).  Its stacks
-# (the collar's bore support and flat-pin engagement, the thumbnut's
-# core-step air, the thread relief)
-# all hold at that band.
-CORE_FRONT_FROM_F = 5.334  # .21
-CORE_FRONT_FROM_F_PLACES = 2
-CORE_FRONT_FROM_TIP = TIP_STATION - CORE_FRONT_FROM_F  # .730
+# The knurl's front: printed as a station from the tip face (KNURL_FRONT_
+# FROM_TIP, .XXX), so from F it is the difference of two .XXX stations, at
+# the .XX row's ±.010 (KNURL_FRONT_FROM_F_PLACES, asserted below).  Its
+# stacks (the knurl's engaged length in the collar, the thumbnut's step air,
+# the thread relief) all hold at that band.  .09: at its .10 limit the knurl
+# still ends inside the shortest fitted collar body (.110 less the bore
+# mouth's break), so the press never loads the thin pilot
+# (pd_transgear_drive_collar_spec).
+KNURL_FRONT_FROM_F = 2.286  # .09
+KNURL_FRONT_FROM_F_PLACES = 2
+KNURL_FRONT_FROM_TIP = TIP_STATION - KNURL_FRONT_FROM_F  # .680
 
-# Turned undercut at F. Prints LIMITS .155/.150 (owner ruling, machinist review
-# r8): max keeps the neck crown below the torqued core-flat plane where the
-# drive collar's pressed flat pin passes, and min preserves torque section
-# (FRONT_RELIEF_AREA_MIN).
-FRONT_RELIEF_DIA = 3.937  # .155
-FRONT_RELIEF_DIA_PLACES = 3
-FRONT_RELIEF_DIA_MAX = FRONT_RELIEF_DIA
-FRONT_RELIEF_DIA_MIN = 3.81  # .150
-FRONT_RELIEF_DIA_BAND = (0.0, FRONT_RELIEF_DIA_MIN - FRONT_RELIEF_DIA)
-FRONT_RELIEF_DIA_TOL_TYPE = 3  # native LIMIT
+# Turned neck at F: the knurl wheel's run-out and the collar's seat.  The
+# knurl ends in it, so no raised crest stands at F under the collar's rear
+# face, and the shaft's root corner at F stays inside the collar's bore.
+# Nothing fits on it: Ø.20 at the .XX row; its width at .XXX (.025 still
+# clears the wheel's last tooth, .035 still leaves the band its engaged
+# length).
+FRONT_RELIEF_DIA = 5.08  # .20
+FRONT_RELIEF_DIA_PLACES = 2
+FRONT_RELIEF_DIA_MAX = FRONT_RELIEF_DIA + printed_band_mm(
+    FRONT_RELIEF_DIA_PLACES, unit=UNIT
+)
+FRONT_RELIEF_DIA_MIN = FRONT_RELIEF_DIA - printed_band_mm(
+    FRONT_RELIEF_DIA_PLACES, unit=UNIT
+)
 FRONT_RELIEF_AREA_MIN = math.pi * FRONT_RELIEF_DIA_MIN**2 / 4.0
-FRONT_RELIEF_WIDTH = 0.4064  # .016
+FRONT_RELIEF_WIDTH = 0.762  # .030
 FRONT_RELIEF_WIDTH_PLACES = 3
 # Neck corners print R.004 MAX (rule 16): modeled corner is the max allowed
 # radius, with " MAX" suffix and no native tolerance.
@@ -382,92 +391,70 @@ FRONT_CORNER_RADIUS_MAX = 0.1016  # .004
 FRONT_CORNER_RADIUS = FRONT_CORNER_RADIUS_MAX
 FRONT_CORNER_RADIUS_PLACES = 3
 FRONT_CORNER_RADIUS_TOL_TYPE = SINGLE_LIMIT_TOL_TYPE  # sharp up to R.004
-FRONT_RELIEF_TOTAL_RUNOUT = GEOMETRIC_TOLERANCES_MM["front_neck_total_runout"]
 FRONT_RELIEF_WIDTH_MIN = FRONT_RELIEF_WIDTH - printed_band_mm(
     FRONT_RELIEF_WIDTH_PLACES, unit=UNIT
 )
 FRONT_RELIEF_WIDTH_MAX = FRONT_RELIEF_WIDTH + printed_band_mm(
     FRONT_RELIEF_WIDTH_PLACES, unit=UNIT
 )
-CORE_ACTIVE_LENGTH = CORE_FRONT_FROM_F - FRONT_RELIEF_WIDTH  # REF only
-CORE_ACTIVE_LENGTH_MIN = (
-    CORE_FRONT_FROM_F - printed_band_mm(CORE_FRONT_FROM_F_PLACES, unit=UNIT)
+KNURL_LENGTH = KNURL_FRONT_FROM_F - FRONT_RELIEF_WIDTH  # REF only
+# The knurl's shortest band: its front's .XX low limit to the widest neck.
+# The collar's body covers all of it (pd_transgear_drive_collar_spec), so
+# this is the press's engaged length.
+KNURL_LENGTH_MIN = (
+    KNURL_FRONT_FROM_F - printed_band_mm(KNURL_FRONT_FROM_F_PLACES, unit=UNIT)
     - FRONT_RELIEF_WIDTH_MAX
 )
-# Native cut-profile foremost point is the physical rounded tool terminal.
-# Prints as .007 MAX from F (fit-batch machinist review r1): modeled end is the
-# farthest stop, and the neck note prints GEAR FACE UNCUT (Codjiflo r2 on
-# #3485) so the tool stops short of F in air over the neck.
-CORE_FLAT_CUT_END_FROM_F = 0.1778  # .007 MAX
-CORE_FLAT_CUT_END_LIMITS = (0.0, CORE_FLAT_CUT_END_FROM_F)  # F .. .007
-CORE_FLAT_CUT_END_TOL_TYPE = SINGLE_LIMIT_TOL_TYPE
-CORE_FLAT_CUT_END_PLACES = 3
-CORE_FLAT_TOOL_END_RADIUS = 0.1016  # .004
-CORE_FLAT_TOOL_END_RADIUS_MAX = 0.1016
-CORE_FLAT_TOOL_END_RADIUS_TOL_TYPE = SINGLE_LIMIT_TOL_TYPE
-CORE_FLAT_TOOL_END_RADIUS_PLACES = 3
-CORE_FLAT_GEAR_AIR_MIN = min(CORE_FLAT_CUT_END_LIMITS)
-CORE_FLAT_REACH_PAST_SHOULDER_MIN = (
-    FRONT_RELIEF_WIDTH_MIN - max(CORE_FLAT_CUT_END_LIMITS)
-)
-# The tool's rounded end lies in air under the neck floor.  Detail B prints
-# both of its limits as the part's native FlatEnd (MAX, from F) and
-# FlatToolRadius (MAX) dimensions.  Its reach past the core shoulder is the
-# neck width's function (three places, the drawing's callout): the narrowest
-# printed neck (FRONT_RELIEF_WIDTH_MIN) less the farthest allowed tool end is
-# CORE_FLAT_REACH_PAST_SHOULDER_MIN, asserted below; the .XX row would leave
-# none.  The tool's end never passes F into the gear.
-if (
-    CORE_FLAT_GEAR_AIR_MIN < 0.0
-    or CORE_FLAT_REACH_PAST_SHOULDER_MIN < 0.100 - 1e-9
-):
-    raise AssertionError("the D-flat tool terminal violates its actual two-end reach limits")
 if FRONT_RELIEF_WIDTH_MIN <= 2.0 * FRONT_CORNER_RADIUS_MAX:
     raise AssertionError("the front neck has no straight floor between its corner radii")
+if FRONT_RELIEF_DIA_MAX >= KNURL_BLANK_DIA:
+    raise AssertionError("the front neck leaves the knurl wheel no run-out")
 
 # --- Thread relief: single-point tool exit and thumbnut clearance (R9-53) ----
-# Owner ruling 2026-11-05 (Pedro): single-point the #8-32 UNC-2A thread on the
+# Owner ruling 2026-11-05 (Pedro): single-point the UNC-2A thread on the
 # lathe (no die). Full thread ends at PLAIN_CORE in front of F, printed from
 # the tip face (THREAD_END_FROM_TIP, .XXX) so its distance from F sits at .XX
 # (PLAIN_CORE_PLACES). The relief gives tool-exit clearance below the thread
 # root; at the collar's rearward stop the thumbnut runs on full thread or over
 # this relief. Single-pointing drops the die's 1.5-pitch lead while keeping the
 # relief and both shoulder stations.
-PLAIN_CORE = 7.62  # .30
+# .21 (not .20): the 3/16-wide 40 TPI knurl wheel, set against F, must end
+# inside the relief at the thread end's shortest printed station.
+PLAIN_CORE = 5.334  # .21
 PLAIN_CORE_PLACES = 2
-THREAD_END_FROM_TIP = TIP_STATION - PLAIN_CORE  # .640
+THREAD_END_FROM_TIP = TIP_STATION - PLAIN_CORE  # .560
 # Each F-referenced stud station is two .XXX stations from the tip apart, so
 # its band is twice the .XXX row's: no wider than the .XX row its stacks
 # (here, the collar's and the thumbnut's) charge.
 if 2.0 * _STUD_STATION_BAND > min(
-    printed_band_mm(CORE_FRONT_FROM_F_PLACES, unit=UNIT),
+    printed_band_mm(KNURL_FRONT_FROM_F_PLACES, unit=UNIT),
     printed_band_mm(PLAIN_CORE_PLACES, unit=UNIT),
 ) + 1e-9:
     raise AssertionError(
-        "MHA-PD-08 core front or thread end from F, two .XXX stations from "
+        "MHA-PD-08 knurl front or thread end from F, two .XXX stations from "
         "the tip, is looser than the band its stacks charge"
     )
-# Ø.113 at .XXX (.108-.118, #2419): clears the thumbnut and exits below the
-# .1196 thread-root estimate (.11 at .XX would reach .120), while keeping
-# bending strength and stiffness over the stud's smallest section.
-RELIEF_DIA = 2.8702  # .113
+# Ø.170 at .XXX (.165-.175): clears the thumbnut's 2B minor and exits below
+# the .1802 thread-root estimate (.17 at .XX would reach .180, a hair from
+# it), while keeping bending strength over the stud's smallest section.
+RELIEF_DIA = 4.318  # .170
 RELIEF_DIA_PLACES = 3
 RELIEF_DIA_MAX = RELIEF_DIA + printed_band_mm(RELIEF_DIA_PLACES, unit=UNIT)
 RELIEF_DIA_MIN = RELIEF_DIA - printed_band_mm(RELIEF_DIA_PLACES, unit=UNIT)
-_CORE_FRONT_TOL = printed_band_mm(CORE_FRONT_FROM_F_PLACES, unit=UNIT)
+_KNURL_FRONT_TOL = printed_band_mm(KNURL_FRONT_FROM_F_PLACES, unit=UNIT)
 _PLAIN_CORE_TOL = printed_band_mm(PLAIN_CORE_PLACES, unit=UNIT)
 RELIEF_WIDTH_MIN = (PLAIN_CORE - _PLAIN_CORE_TOL) - (
-    CORE_FRONT_FROM_F + _CORE_FRONT_TOL
-)  # .29 - .22 = .07
+    KNURL_FRONT_FROM_F + _KNURL_FRONT_TOL
+)  # .19 - .10 = .09
 if RELIEF_WIDTH_MIN <= 0.0:
-    raise AssertionError("MHA-PD-08 thread relief must separate the core and full thread")
+    raise AssertionError("MHA-PD-08 thread relief must separate the knurl and full thread")
 if RELIEF_DIA_MAX > THREAD_ROOT_2A_MIN + 1e-9:
     raise AssertionError(
         f"MHA-PD-08 thread relief / root estimate: the largest relief "
         f"Ø{RELIEF_DIA_MAX:.3f} stands above the deepest thread-root estimate "
         f"Ø{THREAD_ROOT_2A_MIN:.3f}"
     )
-# Nut clamp crosses the relief; drive torque enters the D-core behind it.
+# Nut clamp crosses the relief; drive torque enters the knurl behind it.
 THREAD_STRESS_AREA = math.pi / 4.0 * (THREAD_MAJOR - 0.9743 * THREAD_PITCH) ** 2
 RELIEF_AREA_MIN = math.pi / 4.0 * RELIEF_DIA_MIN**2
 RELIEF_AREA_RATIO_MIN = RELIEF_AREA_MIN / THREAD_STRESS_AREA
@@ -611,50 +598,62 @@ REAR_CHAMFER_VOLUME = math.pi * REAR_CHAMFER**2 * (
 
 # --- Local stations along +Z, from F ------------------------------------------
 TIP_Z = -TIP_STATION
-CORE_FRONT_Z = -CORE_FRONT_FROM_F
-CORE_REAR_Z = -FRONT_RELIEF_WIDTH
-CORE_FLAT_CUT_END_Z = -CORE_FLAT_CUT_END_FROM_F
+KNURL_FRONT_Z = -KNURL_FRONT_FROM_F
+KNURL_REAR_Z = -FRONT_RELIEF_WIDTH
 THREAD_END_Z = -PLAIN_CORE
 PINION_REAR_Z = FACE_WIDTH
 CUP_FACE_Z = PINION_REAR_Z + CUP_FACE_STATION  # at the stack pose
 REAR_END_Z = FACE_WIDTH + JOURNAL_LENGTH
-OVERALL_LENGTH = REAR_END_Z - TIP_Z  # 2.722
+OVERALL_LENGTH = REAR_END_Z - TIP_Z  # 2.552
 
-FRONT_CORE_AIR_MIN = (
-    ROOT_DIA_EXACT_MIN - CORE_DIA - max(CORE_DIA_BAND)
-    - CORE_TOTAL_RUNOUT - TOOTH_SPACE_RUNOUT_TIR_MM
-) / 2.0 - max(p.geometry_error_bound_mm for p in _PROFILE_CORNERS)
+# The gear cutter runs out in front of F over the neck, the knurl's band and
+# the stud.  The teeth are cut before the band is knurled (the raw crests,
+# about Ø.259, and even the finished crests' analysis maximum would stand
+# within .001 of the cutter's root), so the cutter meets the band's turned
+# blank at its .XXX-row maximum.  Each section is charged the shop's
+# turned-shaft runout to A (none is framed), the tooth-space TIR and the
+# profile geometry error (#3902: "stud major .250 clears the 15T root"), and
+# each air holds at least the shop's .001 size reading (tolerance-policy.md,
+# "Checks in spec modules and tests"; Codjiflo r1 P2 on #3914).
+_TURNED_RUNOUT = shaft_turned_runout_mm()
+_PROFILE_ERROR = max(p.geometry_error_bound_mm for p in _PROFILE_CORNERS)
+KNURL_CUTTER_AIR_MIN = (
+    ROOT_DIA_EXACT_MIN - KNURL_BLANK_DIA_MAX - _TURNED_RUNOUT - TOOTH_SPACE_RUNOUT_TIR_MM
+) / 2.0 - _PROFILE_ERROR
+STUD_CUTTER_AIR_MIN = (
+    ROOT_DIA_EXACT_MIN - max(THREAD_BLANK_LIMITS) - _TURNED_RUNOUT
+    - TOOTH_SPACE_RUNOUT_TIR_MM
+) / 2.0 - _PROFILE_ERROR
 FRONT_NECK_AIR_MIN = (
     ROOT_DIA_EXACT_MIN / 2.0 - FRONT_RELIEF_DIA_MAX / 2.0
-    - FRONT_CORNER_RADIUS_MAX - FRONT_RELIEF_TOTAL_RUNOUT / 2.0
+    - FRONT_CORNER_RADIUS_MAX - _TURNED_RUNOUT / 2.0
     - TOOTH_SPACE_RUNOUT_TIR_MM / 2.0
-    - max(p.geometry_error_bound_mm for p in _PROFILE_CORNERS)
+    - _PROFILE_ERROR
 )
-if FRONT_NECK_AIR_MIN <= 0.0:
+CUTTER_AIR_READING_MIN = 0.0254  # .001, the shop's size reading
+if FRONT_NECK_AIR_MIN < CUTTER_AIR_READING_MIN - 1e-9:
     raise AssertionError("the finite stock cutter enters a front neck corner")
-if FRONT_CORE_AIR_MIN <= 0.0:
-    raise AssertionError("the finite stock cutter enters the solid D-core envelope")
-if not CORE_DIA < JOURNAL_DIA < OUTSIDE_DIA:
-    raise AssertionError(
-        f"the journal must step up from the core and stay under the {TEETH}T"
-    )
+if min(KNURL_CUTTER_AIR_MIN, STUD_CUTTER_AIR_MIN) < CUTTER_AIR_READING_MIN - 1e-9:
+    raise AssertionError("the finite stock cutter enters the knurl or the stud")
+if not JOURNAL_DIA < OUTSIDE_DIA:
+    raise AssertionError(f"the journal must stay under the {TEETH}T")
 
 # --- Straight full-depth gaps through the face; actual Ø44.45 stock disk ---
 # Owner ruling 2026-10-23 (#2034): every gap is one straight full-depth pass
 # through FACE_WIDTH, the easiest set-up to machine; there is no rear endcut.
-# The disk runs out in air at both ends: in front of F over the neck and the
-# D-core (FRONT_NECK_AIR_MIN, FRONT_CORE_AIR_MIN above) and behind the rear
-# face over the running journal, gated here.  The swept form's lowest point
-# is the formed root, so the worst-case air over the largest g6 journal,
-# charged with the tooth-space TIR to A (the journal itself) and the profile
-# geometry error, is 0.280 over FRONT_CORE_AIR_MIN's 0.035 floor.
+# The disk runs out in air at both ends: in front of F over the neck, the
+# knurl and the stud (FRONT_NECK_AIR_MIN, KNURL_CUTTER_AIR_MIN above) and
+# behind the rear face over the running journal, gated here.  The swept
+# form's lowest point is the formed root, so the worst-case air over the
+# largest g6 journal, charged with the tooth-space TIR to A (the journal
+# itself) and the profile geometry error, is 0.114 over a 0.035 floor.
 # TTC 10-289-487, 48DP PA20 #7 (14 to 16 T), the same Ø1-3/4 x 7/8-bore body
 # as the #8 10-289-488; in stock at Travers, observed 2026-10-27:
 # https://www.travers.com/product/ttc-10-289-487-involute-style-gear-cutter-10-289-487
 CUTTER_DIA = 44.45
 CUTTER_ARBOR_BORE = 22.225
 CUTTER_SKU = "10-289-487"
-JOURNAL_CUTTER_AIR_FLOOR = 0.035  # FRONT_CORE_AIR_MIN's floor
+JOURNAL_CUTTER_AIR_FLOOR = 0.035
 JOURNAL_CUTTER_AIR_MIN = (
     ROOT_DIA_EXACT_MIN - (JOURNAL_DIA + max(JOURNAL_DIA_BAND))
     - TOOTH_SPACE_RUNOUT_TIR_MM
@@ -767,29 +766,24 @@ if REAR_BEARING_AREA_MIN <= 0.0:
 
 
 def expected_volume_bounds_mm3() -> tuple[float, float]:
-    """Complete nominal shaft: true D, two neck fillets, straight full-face gaps.
+    """Complete nominal shaft: plain knurl envelope, two neck fillets,
+    straight full-face gaps.
 
-    Thread uses the cosmetic-thread turned-blank convention; the rear Hole
-    Wizard tap cuts its #50 drill (cylinder + 118 deg point). Nominal fillets
-    sit inside the D-flat plane and the flat tool ends in neck air. Gaps run
-    straight through FACE_WIDTH without touching neck, core, or journal
-    (FRONT_NECK_AIR_MIN, FRONT_CORE_AIR_MIN, JOURNAL_CUTTER_AIR_MIN), so exact
-    2D gap area times face width gives total removal. Raises on out-of-domain
-    geometry.
+    Thread uses the cosmetic-thread turned-blank convention and the knurl
+    its crest envelope (line to line with the collar's bore); the rear Hole
+    Wizard tap cuts its #50 drill (cylinder + 118 deg point). Gaps run
+    straight through FACE_WIDTH without touching neck, knurl, or journal
+    (FRONT_NECK_AIR_MIN, KNURL_CUTTER_AIR_MIN, JOURNAL_CUTTER_AIR_MIN), so
+    exact 2D gap area times face width gives total removal. Raises on
+    out-of-domain geometry.
     """
-    r_core = CORE_DIA / 2.0
-    flat = CORE_FLAT_FROM_AXIS
+    r_knurl = KNURL_DIA / 2.0
     r_neck = FRONT_RELIEF_DIA / 2.0
     radius = FRONT_CORNER_RADIUS
     if not (
-        0.0 < flat < r_core and 0.0 < r_neck + radius < flat
-        and 2.0 * radius < FRONT_RELIEF_WIDTH
+        0.0 < r_neck + radius < r_knurl and 2.0 * radius < FRONT_RELIEF_WIDTH
     ):
-        raise ValueError("nominal neck/D corner geometry leaves the exact volume domain")
-    d_area = math.pi * r_core**2 - (
-        r_core**2 * math.acos(flat / r_core)
-        - flat * math.sqrt(r_core**2 - flat**2)
-    )
+        raise ValueError("nominal neck corner geometry leaves the exact volume domain")
     # Exact quarter-torus for each concave neck transition:
     # π∫[(r+R−sqrt(R²−u²))²−r²]du, u=0..R.
     fillets = 2.0 * math.pi * (
@@ -806,10 +800,10 @@ def expected_volume_bounds_mm3() -> tuple[float, float]:
     )
     r_blank = THREAD_BLANK_DIA / 2.0
     turned = math.fsum((
-        d_area * CORE_ACTIVE_LENGTH,
+        math.pi * r_knurl**2 * KNURL_LENGTH,
         math.pi * r_neck**2 * FRONT_RELIEF_WIDTH,
         fillets,
-        math.pi * (RELIEF_DIA / 2.0)**2 * (PLAIN_CORE - CORE_FRONT_FROM_F),
+        math.pi * (RELIEF_DIA / 2.0)**2 * (PLAIN_CORE - KNURL_FRONT_FROM_F),
         math.pi * r_blank**2 * (TIP_STATION - PLAIN_CORE)
         - math.pi * TIP_CHAMFER**2 * (r_blank - TIP_CHAMFER / 3.0),
         math.pi * STOCK_PROFILE.blank_radius_mm**2 * FACE_WIDTH,
@@ -838,67 +832,60 @@ if TIP_CHAMFER_MAX > THREAD_PITCH + 1e-9:
     )
 
 
-# The drive collar MHA-PD-22: its round bore slides on the D-core and its
-# pressed MHA-PD-VN-70 pin drives on the flat.
+# The drive collar MHA-PD-22: pressed on the knurl, its rear face on F.
 DRIVE_COLLAR_NUMBER = _config.parts("pd-transgear-drive-collar")["number"]
+# The knurl's callout (rule 4, form 2, the MHA-PD-28 press's form): the
+# crests are turned last to the collar's bore as measured, so the Ø prints
+# REF in parentheses and the interference range is the requirement; the
+# knurl's designation leads.  Each line within the 40 characters the
+# stud's callouts take.
+KNURL_DIA_TEXT_PREFIX = "(<MOD-DIAM>"
+KNURL_DIA_TEXT_SUFFIX = ")"
+KNURL_CALLOUT = (
+    f"STRAIGHT KNURL {KNURL_DESIGNATION}\n"
+    f"PRESS FIT IN {DRIVE_COLLAR_NUMBER} BORE\n"
+    "CRESTS TO MEASURED BORE "
+    f"+{inch_text(KNURL_INTERFERENCE[0], 4)}/+{inch_text(KNURL_INTERFERENCE[1], 4)}"
+)
 
 
-# One running surface: the journal in the MHA-PD-28 bush bore. The D-core is a
-# static sliding seat (rule 6); all other surfaces use the title block.
+# One running surface: the journal in the MHA-PD-28 bush bore. The knurl is
+# a static press (rule 6); all other surfaces use the title block.
 SURFACE_FINISHES: tuple[SurfaceFinishControl, ...] = (
     SurfaceFinishControl(
         "journal", MACHINED_UM, CylinderFace(JOURNAL_DIA), display_unit=UNIT
     ),
 )
 
-# Standard full-length turned-core runout grade (cad/docs/tolerance-gdt-assessment.md
-# §5.2: total runout <= 0.05 mm TIR / .002 in).
 PART_DATUMS = (
     PartDatum("A", CylinderFace(JOURNAL_DIA, contains_z_mm=CUP_FACE_Z / 2.0)),
 )
-GEOMETRIC_CONTROLS = (
-    GeometricControl(
-        "core_total_runout", "total_runout", GEOMETRIC_TOLERANCES_IN["core_total_runout"],
-        CylinderFace(CORE_DIA, contains_z_mm=(CORE_FRONT_Z + CORE_REAR_Z) / 2.0), ("A",),
-    ),
-    GeometricControl(
-        "front_neck_total_runout", "total_runout",
-        GEOMETRIC_TOLERANCES_IN["front_neck_total_runout"],
-        CylinderFace(FRONT_RELIEF_DIA, contains_z_mm=CORE_REAR_Z / 2.0), ("A",),
-    ),
-)
+GEOMETRIC_CONTROLS: tuple[GeometricControl, ...] = ()
 
 # --- Marked-dimension contract ------------------------------------------------
-# ``StudProfile`` is the Right-plane revolve in front of F (the core, the
-# thread relief, the thread blank and the tip chamfer).  The stud chucking
-# dimensions from its faced tip: F (TipStation), the core's front
-# (CoreFromTip) and the thread's end (ThreadEndFromTip) are stations from
-# the tip face.  It also carries two construction-only witnesses, the
-# tooth-tip blank across the face (OutsideDia) and the reference overall
-# length from the tip face to the rear face (OverallLength),
-# drawing-simplicity-policy.md `How the repository
-# implements the guidelines`'s reference-sketch allowance, so every turned
-# size imports natively beside its axial extent.  ``CoreFlatProfile``
-# carries the D-flat's in-air tool end (FlatEnd, FlatToolRadius).  The
-# flat's distance from the axis (FlatToAxis) prints from
-# ``CoreFlatReference``, a hidden Front-plane reference sketch driven by the
-# same ``CoreFlat`` global, in the end view from the tip where the flat
-# shows true.  The gear's acceptance prints natively in an enlarged view
-# from the tip: ``SpanProfile`` carries the tangent span over two teeth as
-# its driven LIMIT carrier, and ``RootProfile``, a hidden Front-plane
-# construction circle, the root envelope's MIN.
-# ``JournalProfile`` is the revolve behind the teeth; its length, the rest
-# of the overall, prints as a reference.  ``GearBlank`` owns the face width,
-# which is also the straight gaps' depth.
+# ``StudProfile`` is the Right-plane revolve in front of F (the neck, the
+# knurled band's crest envelope, the thread relief, the thread blank and the
+# tip chamfer).  The stud chucking dimensions from its faced tip: F
+# (TipStation), the knurl's front (KnurlFromTip) and the thread's end
+# (ThreadEndFromTip) are stations from the tip face.  It also carries two
+# construction-only witnesses, the tooth-tip blank across the face
+# (OutsideDia) and the reference overall length from the tip face to the
+# rear face (OverallLength), drawing-simplicity-policy.md `How the
+# repository implements the guidelines`'s reference-sketch allowance, so
+# every turned size imports natively beside its axial extent.  The gear's
+# acceptance prints natively in an enlarged view from the tip:
+# ``SpanProfile`` carries the tangent span over two teeth as its driven
+# LIMIT carrier, and ``RootProfile``, a hidden Front-plane construction
+# circle, the root envelope's MIN.  ``JournalProfile`` is the revolve behind
+# the teeth; its length, the rest of the overall, prints as a reference.
+# ``GearBlank`` owns the face width, which is also the straight gaps' depth.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "GearBlank": {"FaceWidth"},
-    "CoreFlatProfile": {"FlatEnd", "FlatToolRadius"},
-    "CoreFlatReference": {"FlatToAxis"},
     "SpanProfile": {"ToothSpan"},
     "RootProfile": {"RootDia"},
     "StudProfile": {
-        "CoreDia",
-        "CoreFromTip",
+        "KnurlDia",
+        "KnurlFromTip",
         "FrontReliefDia",
         "FrontReliefWidth",
         "FrontCornerRadius",
@@ -915,16 +902,11 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 }
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "GearBlank": {"FaceWidth": FACE_WIDTH_PLACES},
-    "CoreFlatProfile": {
-        "FlatEnd": CORE_FLAT_CUT_END_PLACES,
-        "FlatToolRadius": CORE_FLAT_TOOL_END_RADIUS_PLACES,
-    },
-    "CoreFlatReference": {"FlatToAxis": CORE_FLAT_PLACES},
     "SpanProfile": {"ToothSpan": SPAN_PLACES},
     "RootProfile": {"RootDia": ROOT_DIA_PLACES},
     "StudProfile": {
-        "CoreDia": CORE_DIA_PLACES,
-        "CoreFromTip": STUD_STATION_PLACES,
+        "KnurlDia": KNURL_DIA_PLACES,
+        "KnurlFromTip": STUD_STATION_PLACES,
         "FrontReliefDia": FRONT_RELIEF_DIA_PLACES,
         "FrontReliefWidth": FRONT_RELIEF_WIDTH_PLACES,
         "FrontCornerRadius": FRONT_CORNER_RADIUS_PLACES,

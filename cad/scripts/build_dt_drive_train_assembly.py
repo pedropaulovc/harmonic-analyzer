@@ -335,7 +335,7 @@ from dt_crankshaft_spec import (  # noqa: E402
     COLLAR_LENGTH,
     COLLAR_LENGTH_MIN,
     COLLAR_REAR,
-    DRIVE_PIN_FLOOR,
+    DRIVE_PIN_PRESSED_END,
     PIN_HOLE_HEIGHT,
     SEAT_COLLAR_BAND,
     SPIGOT_DIA,
@@ -364,8 +364,9 @@ CRANK_HUB_PIN_ORIGIN = [
 ]
 
 # Hub rear face retains the removable sprocket axially once the taper pin is in
-# (0.754 mm nominal air at the .990-in hub, #290).
-CRANK_HUB_SPROCKET_AIR_CONTRACT = 0.754
+# (0.930 mm nominal air at the 1.10-in hub, owner ruling 2026-11-29, #3902:
+# the hub grew with the chain plane's .117 rearward move; 0.754 at .99, #290).
+CRANK_HUB_SPROCKET_AIR_CONTRACT = 0.930
 CRANK_HUB_SPROCKET_AIR = seat_geometry.BAND_FRONT_Z - CRANK_HUB_REAR_Z
 CRANK_HUB_SPROCKET_AIR_WORST = CRANK_HUB_SPROCKET_AIR + min(SEAT_COLLAR_BAND)
 # Integral collar rear face bears on the post boss south face (owner ruling D1,
@@ -424,15 +425,23 @@ _STACK_A = chain_shoulder_axial_air(
     seat_face=seat_geometry.SEAT_FACE_Z - CRANK_HUB_Z0,
     seat_face_band=SEAT_COLLAR_BAND,
 )
-CHAIN_BARREL_AXIAL_AIR_FLOATED = _STACK_A["floated"]  # 0.3635
-# Axial air with the chain floated rearward on the thinnest wheel and shortest collar.
+CHAIN_BARREL_AXIAL_AIR_FLOATED = _STACK_A["floated"]  # 0.5775
+# Axial air from the chain floated rearward on the thinnest wheel to the post
+# boss's south face, on which the collar's rear face bears.  Owner ruling
+# 2026-11-29 (#3902): the chain plane's .117 rearward move took it from the
+# .272 collar to the .155 one.
 CHAIN_SPIGOT_AXIAL_AIR = COLLAR_LENGTH - seat_geometry.chain_reach_rear(
     seat_geometry.PLATE
-)  # 3.4223 nominal
-CHAIN_SPIGOT_AXIAL_AIR_WORST = COLLAR_LENGTH_MIN - _CHAIN_REACH_REAR_WORST  # 3.0683
-# Two MHA-DT-VN-67 drive pins pressed to DrivePinFloor, lead ends forward
-# (crank-only; knob carries MHA-PD-VN-54).
-CRANK_DRIVE_PIN_Z0 = CRANKSHAFT_Z0 + DRIVE_PIN_FLOOR  # pressed end face
+)  # 0.4505 nominal
+CHAIN_SPIGOT_AXIAL_AIR_WORST = COLLAR_LENGTH_MIN - _CHAIN_REACH_REAR_WORST  # 0.096
+if CHAIN_SPIGOT_AXIAL_AIR_WORST <= 0.0:
+    raise AssertionError(
+        "the bought chain on the crank wheel reaches the post boss's south face: "
+        f"air {CHAIN_SPIGOT_AXIAL_AIR_WORST:.3f}"
+    )
+# Two MHA-SH-VN-60 drive pins pressed through the collar to DrivePinPressedEnd,
+# lead ends forward (the knob collar carries the other pair).
+CRANK_DRIVE_PIN_Z0 = CRANKSHAFT_Z0 + DRIVE_PIN_PRESSED_END  # pressed end face
 from dt_cylinder_end_disc_spec import (  # noqa: E402
     OUTSIDE_DIA_PLACES as END_DISC_OD_PLACES,
     UNIT as END_DISC_UNIT,
@@ -3600,16 +3609,16 @@ def build(adapter) -> dict[str, str]:
         ground=False,
         label="MHA-DT-VN-59 six-o'clock axial seam pin",
     )
-    # MHA-DT-VN-67 drive pins in collar blind holes (DrivePinAxis1 at -Y, Axis2 at +Y).
+    # MHA-SH-VN-60 drive pins in the collar's through reams (DrivePinAxis1 at -Y, Axis2 at +Y).
     seat_pins = [
         place_component(
             adapter,
-            "dt-vn-crank-seat-drive-pin",
+            "sh-vn-sprocket-drive-pin",
             [X_CRANK, Y_CRANK + side * seat_geometry.PIN_CIRCLE_RADIUS, CRANK_DRIVE_PIN_Z0],
             euler_from_rows(ROT_X_NEG90),
             ROT_X_NEG90,
             ground=False,
-            label=f"MHA-DT-VN-67 drive pin in DrivePinAxis{k}",
+            label=f"MHA-SH-VN-60 drive pin in DrivePinAxis{k}",
         )
         for k, side in ((1, -1.0), (2, 1.0))
     ]
@@ -3865,21 +3874,21 @@ def build(adapter) -> dict[str, str]:
             adapter,
             named_ref(f"ScrewAxis@{seat_pin}", "AXIS"),
             named_ref(f"DrivePinAxis{k}@{crankshaft}", "AXIS"),
-            label=f"MHA-DT-VN-67 #{k} coaxial in DrivePinAxis{k}",
+            label=f"MHA-SH-VN-60 #{k} coaxial in DrivePinAxis{k}",
             verify=(seat_pin, seat_pin_o),
         )
         coincident_mate(
             adapter,
             named_ref(f"Top Plane@{seat_pin}", "PLANE"),
-            named_ref(f"DrivePinFloor@{crankshaft}", "PLANE"),
-            label=f"MHA-DT-VN-67 #{k} pressed to DrivePinFloor",
+            named_ref(f"DrivePinPressedEnd@{crankshaft}", "PLANE"),
+            label=f"MHA-SH-VN-60 #{k} pressed to DrivePinPressedEnd",
             verify=(seat_pin, seat_pin_o),
         )
         parallel_mate(
             adapter,
             named_ref(f"Right Plane@{seat_pin}", "PLANE"),
             cs_right,
-            label=f"MHA-DT-VN-67 #{k} rotational closure",
+            label=f"MHA-SH-VN-60 #{k} rotational closure",
             verify=(seat_pin, seat_pin_o),
         )
 

@@ -5,7 +5,8 @@ MHA-DT-31 finish flush; the same-diameter spherical dome projects toward -Y so
 the crank withdraws through the hub bore once taper pin MHA-DT-09 is pulled
 (preserving the 8-mm face shift and bearing interfaces). Behind the hub, an
 integral collar spigot seats removable sprocket MHA-PD-09, driven by two
-MHA-DT-VN-67 dowels in blind reamed holes (ch. 23; ``dt_crankshaft_spec``).
+MHA-SH-VN-60 dowels pressed into holes reamed through it (ch. 23;
+``dt_crankshaft_spec``).
 Near the far end, a 1/8 in straight-pin cross-hole keys the 16T pinion hub
 (ch12 p.19 page002_img02; ``dt_crank_pinion_spec``), clocked from -X toward -Z
 so it aligns with the pinion's -X hole when assembled at ``rot_z(-seed)``.
@@ -47,7 +48,7 @@ from _drawing_marks import apply_drawing_properties, clear_dimensions_for_drawin
 from _drawing_tolerances import set_dimension_bilateral_tolerance, set_dimension_symmetric_tolerance
 from _fit_deviations import deviations
 from _hole_spec import blind_cut_dia_mm
-from _holes import cross_hole_volume_mm3, wizard_hole_on_cylinder, wizard_holes
+from _holes import cross_hole_volume_mm3, wizard_hole_on_cylinder
 from _part_pmi import author_part_pmi
 from _visibility import blank_reference_geometry
 from dt_crank_pinion_spec import (
@@ -63,13 +64,8 @@ from dt_crankshaft_spec import (
     DRAWING_NOTES,
     DRAWING_PRECISION,
     DRIVE_PIN_CIRCLE_RADIUS,
-    DRIVE_PIN_DEPTH,
-    DRIVE_PIN_DEPTH_TOL,
-    DRIVE_PIN_FLOOR,
     DRIVE_PIN_HOLE_DIA,
-    DRIVE_PIN_KNOCKOUT_DIA,
-    DRIVE_PIN_KNOCKOUT_LENGTH,
-    DRIVE_PIN_KNOCKOUT_SPEC,
+    DRIVE_PIN_PRESSED_END,
     DRIVE_PIN_OFFSET_TOL,
     DRIVE_PIN_SPIGOT_RIM,
     DRIVE_PIN_SPIGOT_RIM_WORST,
@@ -103,6 +99,7 @@ from dt_crankshaft_spec import (
     UNIT,
 )
 from crank_native_acceptance import assert_signed_circle_center
+from sh_vn_sprocket_drive_pin_spec import PRESS_DEPTH as DRIVE_PIN_PRESS_DEPTH
 
 PART_NAME = "dt-crankshaft"
 MATERIAL = "Plain Carbon Steel"  # see _appearance.apply_material docstring
@@ -397,7 +394,7 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "SpigotDia", f"{SPIGOT_DIA}mm")
     set_global(adapter, "DrivePinCircleRadius", f"{DRIVE_PIN_CIRCLE_RADIUS}mm")
     set_global(adapter, "DrivePinHoleDia", f"{DRIVE_PIN_HOLE_DIA}mm")
-    set_global(adapter, "DrivePinDepth", f"{DRIVE_PIN_DEPTH}mm")
+    set_global(adapter, "DrivePinPressDepth", f"{DRIVE_PIN_PRESS_DEPTH}mm")
 
     drive_jobs: list[tuple[str, str]] = []
 
@@ -727,9 +724,12 @@ def build(adapter) -> dict[str, str]:
     )
     volume_check(adapter, "shaft + seat collar", v_final, 0.005 * v_final)
 
-    # Two blind flat-bottomed holes on SeatCollar for pressed MHA-DT-VN-67
-    # dowels at local +Z (#1) and -Z (#2) (Top-parallel sketch: (u, v) = (x, -z)).
-    # Mid-body cuts default toward Top (into air), so reverse_direction=True.
+    # Two holes through the collar on SeatCollar for pressed MHA-SH-VN-60
+    # dowels at local +Z (#1) and -Z (#2) (Top-parallel sketch: (u, v) =
+    # (x, -z)).  Mid-body cuts default toward Top (into air), so
+    # reverse_direction=True runs the cut through the collar to its rear face;
+    # past it the holes (inner edge r 5.82) clear the neck and the Ø.4375
+    # journal (r 5.56), so THRU ALL cuts the collar only.
     pins = SketchDims()
     check("create_sketch drive-pin holes", adapter.create_sketch("SeatCollar"))
     for index, sketch_v in (
@@ -753,13 +753,13 @@ def build(adapter) -> dict[str, str]:
     check(
         "cut drive-pin holes",
         adapter.create_cut_extrude(
-            ExtrusionParameters(depth=DRIVE_PIN_DEPTH, reverse_direction=True)
+            ExtrusionParameters(
+                depth=COLLAR_LENGTH, end_condition="ThroughAll", reverse_direction=True
+            )
         ),
     )
     name_last_feature(adapter, "DrivePinHoles")
-    pin_depth_dim = name_dimensions(adapter, "DrivePinHoles", ["DrivePinDepth"])
-    drive_jobs += [(pin_depth_dim[0], '"DrivePinDepth"')]
-    v_pin_holes = 2.0 * math.pi * (DRIVE_PIN_HOLE_DIA / 2.0) ** 2 * DRIVE_PIN_DEPTH
+    v_pin_holes = 2.0 * math.pi * (DRIVE_PIN_HOLE_DIA / 2.0) ** 2 * COLLAR_LENGTH
     v_final -= v_pin_holes
     volume_check(
         adapter, "seat collar drive-pin holes", v_final, 0.05 * v_pin_holes
@@ -769,37 +769,14 @@ def build(adapter) -> dict[str, str]:
         f" spigot {DRIVE_PIN_SPIGOT_RIM:.2f} nominal,"
         f" {DRIVE_PIN_SPIGOT_RIM_WORST:.2f} at the printed worst case"
     )
-    # Single #54 Hole Wizard knockout feature drilled through from CollarRear
-    # on each pin axis (+Y face sketch reads (x, z) as model (X, +/-Z)).
-    knockout = wizard_holes(
-        adapter,
-        DRIVE_PIN_KNOCKOUT_SPEC,
-        [
-            [0.0, COLLAR_REAR, DRIVE_PIN_CIRCLE_RADIUS],
-            [0.0, COLLAR_REAR, -DRIVE_PIN_CIRCLE_RADIUS],
-        ],
-        (0.0, 1.0, 0.0),
-        "drive-pin knockout holes (#54 drill)",
-        name="DrivePinKnockouts",
-        expect_dia_mm=DRIVE_PIN_KNOCKOUT_DIA,
-        placement_dims=[
-            ((None, None), ("DrivePinKnockoutOffset1", '"DrivePinCircleRadius"')),
-            # Vertical-distance dimensions are unsigned; the authored point
-            # retains the -Z side.
-            ((None, None), ("DrivePinKnockoutOffset2", '"DrivePinCircleRadius"')),
-        ],
-    )
-    drive_jobs += knockout.placement_drive_jobs
-    v_knockouts = (
-        2.0 * math.pi * (DRIVE_PIN_KNOCKOUT_DIA / 2.0) ** 2 * DRIVE_PIN_KNOCKOUT_LENGTH
-    )
-    v_final -= v_knockouts
-    volume_check(
-        adapter, "seat collar drive-pin knockouts", v_final, 0.05 * v_knockouts
-    )
+    # The drive train mates each pin's pressed end to DrivePinPressedEnd.
     for plane, station, expr in (
         ("CollarRear", COLLAR_REAR, '"SeatCollar" + "CollarLength"'),
-        ("DrivePinFloor", DRIVE_PIN_FLOOR, '"SeatCollar" + "DrivePinDepth"'),
+        (
+            "DrivePinPressedEnd",
+            DRIVE_PIN_PRESSED_END,
+            '"SeatCollar" + "DrivePinPressDepth"',
+        ),
     ):
         check(
             f"create_plane {plane} (Top Plane + {station:g})",
@@ -1001,7 +978,7 @@ def build(adapter) -> dict[str, str]:
         adapter, "Shaft", "Depth", *deviations(SHAFT_LENGTH_BAND), display_unit=UNIT
     )
     # Collar functional bands (drawing-guidelines.md rule 4): spigot OD and
-    # drive-pin hole offset/depth. Drive-pin diameters print .0930 reamer size
+    # drive-pin hole offsets. Drive-pin diameters print .0930 reamer size
     # with no band (fit audit 2026-11-23, MHA-DT-11.drive_pin_holes); far-end
     # collar stations use the title-block .XXX grade (#2314).
     set_dimension_bilateral_tolerance(
@@ -1012,9 +989,6 @@ def build(adapter) -> dict[str, str]:
             adapter, "DrivePinProfile", f"DrivePinOffset{index}", DRIVE_PIN_OFFSET_TOL,
             display_unit=UNIT,
         )
-    set_dimension_symmetric_tolerance(
-        adapter, "DrivePinHoles", "DrivePinDepth", DRIVE_PIN_DEPTH_TOL, display_unit=UNIT
-    )
     volume_check(adapter, "driven crankshaft (equations neutral)", v_final, 50.0)
 
     # The 16T's seat datum.  The through hub seats at the shaft's Top/origin
@@ -1046,7 +1020,7 @@ def build(adapter) -> dict[str, str]:
                 "PinionPinClockingPlane",
                 "SeatCollar",
                 "CollarRear",
-                "DrivePinFloor",
+                "DrivePinPressedEnd",
                 "SeatPinion",
             )
         ),
@@ -1059,7 +1033,7 @@ def build(adapter) -> dict[str, str]:
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     # The drive-pin holes print through their native callout, which reads the
-    # cut's own size and depth dimensions at these places.
+    # cut's own size dimensions at these places.
     apply_drawing_precision(adapter, HOLE_CALLOUT_PRECISION)
     author_part_pmi(adapter, surface_finishes=SURFACE_FINISHES)
     apply_drawing_properties(

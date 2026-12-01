@@ -5,3 +5,9 @@ checks:
     reason: "a bought #25 plate rubs the spigot or relief"
     source: "build_dt_drive_train_assembly chain_radial_air: positive air at every printed limit for an ANSI B29.1 #25 plate (0.230 in, pd_transgear_removable_spec ANSI_PLATE_HEIGHT)"
     basis: worst_case
+  - id: C-02
+    check: "CHAIN_SPIGOT_AXIAL_AIR_WORST"
+    kind: gap
+    reason: "a bought #25 plate rubs the post boss"
+    source: "build_dt_drive_train_assembly: shortest printed seat collar (dt_crankshaft_spec COLLAR_LENGTH_MIN) less the chain floated rearmost on the thinnest wheel (_sprocket_seat_geometry CHAIN_REACH_REAR_WORST); owner ruling 2026-11-29 (#3902, operation video 2:07/3:35) moved the chain plane .117 rearward"
+    basis: worst_case

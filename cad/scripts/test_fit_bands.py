@@ -112,8 +112,6 @@ LOCAL_BAND_SOURCES: dict[tuple[str, str], tuple[str, str]] = {
         "(BLANK_DIA_BAND, FACE_WIDTH_BAND, TOOTH_THICKNESS_BAND, SPIGOT_DIA_BAND)",
         "each",
     ),
-    # _apply_neck_and_flat_limits passes its one native LIMIT band.
-    ("build_pd_transgear_knob_shaft", "band"): ("(FRONT_RELIEF_DIA_BAND,)", "each"),
     # for feature, name, band_for in _BANDED_DIMENSIONS: band = band_for(teeth), every configuration
     ("_cone_gear_readback", "band"): (
         "tuple(band_for(teeth) for _feature, _name, band_for in _BANDED_DIMENSIONS"
@@ -250,18 +248,16 @@ NOT_FIT_BANDS: dict[tuple[str, str], str] = {
 # to print or derive limits. An inverted one prints wrong limits, so they get
 # the same check as a helper-fed band.
 INDEXED_FIT_BANDS: dict[tuple[str, str], str] = {
-    # Fit audit 2026-11-23: MHA-PD-08's core and D-flat are made to fit
-    # MHA-PD-22 by feel and print as REF with no band; these are the ANALYSIS
-    # bands the collar's stacks index (the drilled bore's DRILLED HOLES row
-    # less the fitted air), tied to each other by the collar spec's asserts.
+    # Owner ruling 2026-11-29 (#3902): MHA-PD-22 is reamed .2510 and MHA-PD-08's
+    # knurl crests are turned to the measured bore plus the press, printed REF
+    # with no band; these are the ANALYSIS bands the collar's stacks index,
+    # tied to each other by the collar spec's asserts.
     ("pd_transgear_drive_collar_spec", "BORE_DIA_BAND"): (
-        "DRILLED HOLES row of the #11 bore, indexed for the walls and the core's analysis band"
+        "REAM_H7 row of the .2510 reamed bore, indexed for the walls and the knurl's band"
     ),
-    ("pd_transgear_knob_shaft_spec", "CORE_DIA_BAND"): (
-        "analysis band of the core turned to fit the drilled bore, indexed for the stacks"
-    ),
-    ("pd_transgear_knob_shaft_spec", "CORE_FLAT_BAND"): (
-        "analysis band of the D-flat milled to fit the pressed pin's crest, indexed for the stacks"
+    ("pd_transgear_knob_shaft_spec", "KNURL_DIA_BAND"): (
+        "analysis band of the knurl's crests turned to the reamed bore plus the press, "
+        "indexed for the stacks"
     ),
     # #2144 item 11.4: McMaster 91829A566 catalogue bands, indexed
     # into MIN/MAX limits that sm_gooseneck_spring_joint charges; the sheets
@@ -310,7 +306,7 @@ INDEXED_FIT_BANDS: dict[tuple[str, str], str] = {
     ),
     ("pd_transgear_feed_pinion_spec", "FLAT_TO_AXIS_BAND"): (
         "equal band indexed into the native symmetric (+/-) tolerance and the "
-        "hub key pin's air to the flat"
+        "hub set screw's cup on the flat (its least chord and engagement)"
     ),
     ("dt_crank_drive_gear_spec", "BORE_DIA_BAND"): (
         "the .3760 reamer's analysis band, never printed (fit audit 2026-11-23, "
@@ -552,7 +548,7 @@ INDEXED_FIT_BANDS: dict[tuple[str, str], str] = {
     # Fit audit 2026-11-23 (drawing-guidelines rule 4): analysis bands, not
     # printed limits.
     ("pd_rack_pinion_spec", "BORE_BAND"): (
-        "analysis band of the reamed Ø.501 bore, which prints the reamer's "
+        "analysis band of the reamed Ø.480 bore, which prints the reamer's "
         "size and no band: indexed for the spigot clearance, the disc's float "
         "and the tap-to-bore web"
     ),

@@ -282,11 +282,27 @@ name = "MHA-PD-06 disc cutting arbor with two Ø3.00 backing discs, shop-made"
 kind = "gear_blank_arbor"
 status = "to_make"
 supply = "shop_made"
-purchase = "Make from 1018 CF or 12L14 round (arbor) and 1/4 in 6061 plate (two discs). Arbor: Ø.75 body held in the BS-0 chuck, a square shoulder, then a Ø.501 journal .60 long turned in one setup with the shoulder and slid into a trial ream of a .501 reamer (a slide fit with no shake), then 1/2-20 UNF thread .50 long and a 60° centre in the end for the tailstock. Backing discs: Ø3.00 x .25, bored with the .501 reamer, both faces faced in one setup per disc. One 1/2-20 hex nut and flat washer clamp the stack. The .501 reamer is not owned (owner inventory 2026-11-17: the shop's only reamers are tools.reamers-adjustable-lms-5948, .250-.375 in, and tools.reamer-0376); to buy, #3073."
+purchase = "Make from 1018 CF or 12L14 round (arbor) and 1/4 in 6061 plate (two discs). Arbor: Ø.75 body held in the BS-0 chuck, a square shoulder, then a Ø.480 journal .60 long turned in one setup with the shoulder and slid into a trial ream of the .480 reamer (a slide fit with no shake), then 7/16-20 UNF thread .50 long (its major clears the disc's bore) and a 60° centre in the end for the tailstock. Backing discs: Ø3.00 x .25, bored with the .480 reamer, both faces faced in one setup per disc. One 7/16-20 hex nut and flat washer clamp the stack. The .480 reamer (tools.reamer-4800; the disc's bore, owner ruling 2026-11-29, #3902, was .501) is not owned; to buy."
 note = "Workholding for cutting the MHA-PD-06 teeth (pd-rack-pinion.yaml process; machining-dfm.md, Paper drive): backing disc, disc blank, backing disc and nut on the journal, the arbor in the BS-0 chuck with the tailstock centre in its end. Indicate the backing disc rim within .001 TIR before cutting. The Ø3.00 discs stop .036 under the disc's least root Ø3.0719 (radius), so the #1 cutter reaches whole depth without touching them; they back the .118 web to within .036 of the tooth spaces on both faces."
 pieces = 3
 backing_disc_dia_in = 3.00
-journal_dia_in = 0.501
+journal_dia_in = 0.480
+
+# --- MHA-PD-17 disc hub: the Setup 3 flange mandrel (cad/process/pd_transgear_disc_hub/plan.toml)
+# Design F (owner ruling 2026-11-30, #3902) ends the hub at its .150 base
+# step, under the shop's least vise grip (cad/process/shop/common.toml
+# limits.vise_grip_min_mm), so Setup 3 grips this mandrel and the hub sits
+# on it. Its sizes are the plan's [parameters] mandrel_* and clamp_*, which
+# prechips and cam:pd_transgear_disc_hub check; the recipe below states them
+# for the lathe.
+[fixtures.pd-transgear-disc-hub-flange-mandrel]
+name = "MHA-PD-17 flange mandrel, shop-made, with its #8-32 clamp screw and brass washer"
+kind = "locating_plug"
+status = "to_make"
+supply = "shop_made"
+purchase = "Make on the PM-1127 from a 1.5 in length of the owned 1/2 in 1018 CF round (stock.1018-round-1-2), its O.D. left as bought. In the 3-jaw: face the end (the seat face), turn a pilot Ø.3125-.3130 (micrometer) x .300 long to a square shoulder at the seat, centre and drill #29 .80 deep and tap #8-32 by hand .65 deep with the owned plug tap (tools.jig-tap-8-32-plug), break the pilot's edge; part off .82 from the seat. Turned round in the 3-jaw over a shim wrap, face the foot square to .800 +/-.005 from the seat. The clamp needs nothing bought: one #8-32 x 5/8 socket head cap screw from the owned pack hardware.ch-rocker-arm-tl-vn-oblique-bracket-screw (McMaster 91251A196) and one brass #10 washer, .200 x .438, from the owned pack hardware.mg-vn-wheel-axle-back-washer (McMaster 92916A480), miked 1/16 or under; both stay with the mandrel."
+note = "Not made: shop-made from owned stock. MHA-PD-17 Setup 3: stands on the 1 in parallels in the PM 6 in vise, gripped across its body; the hub's bore on the pilot, its front face on the seat, the washer and screw down on the spigot's end while pd-transgear-disc-hub-01-flange-holes drills the three #51 flange holes."
+pieces = 3
 
 # --- carrier (MHA-CH-06-TL-21) plan workholding, tools and gauges ---------
 
@@ -608,7 +624,7 @@ kind = "fixture"
 status = "to_make"
 supply = "shop_made"
 purchase = "Make from the 1 in 1018 CF bar on hand (stock.1018-round-1), 4.75 in long: turn 2.00 in of one end to Ø.750 for the AXA No. 4 heavy-duty boring holder (tools.qctp-axa-lms-2280), face both ends square, and drill 3/8 from the shank's end 1.90 deep (the pinion seat's clearance). On the mill: drill #21 and tap 10-32 radially into the Ø1.0 head 1.25 in from its front face, .50 deep. Its .4385 bore is not made here: the dt_crankshaft traveler bores it in place on the lathe, the jig in the No. 4 holder on the tool post, each cutter in the 3-jaw and the carriage feeding the jig (centre drill, 27/64 drill, the .4385 reamer 2.95 deep into the 3/8 hole), so the bore lies on the spindle axis and along the carriage travel by construction. The holder stays on the tool post until the crankshaft's holes are done."
-note = "Workholding for the MHA-DT-11 drive-pin holes (dt_crankshaft plan). The crankshaft goes in far end first: its two Ø.4375 journals (.4367-.4375) and the Ø.375 inboard neck in the .4385 bore (owner ruling 2026-11-23, tool audit Q11), the Ø.3125 pinion seat in the 3/8 hole; a 10-32 set screw on a brass pad bears down on the Ø.41 relief and seats both journals on the bore's bottom; a 1/8 in spacer between the spigot's rear face and the jig face while clamping, then withdrawn, leaves the gap the #54 knockouts break into."
+note = "Workholding for the MHA-DT-11 drive-pin holes (dt_crankshaft plan). The crankshaft goes in far end first: its two Ø.4375 journals (.4367-.4375) and the Ø.375 inboard neck in the .4385 bore (owner ruling 2026-11-23, tool audit Q11), the Ø.3125 pinion seat in the 3/8 hole; a 10-32 set screw on a brass pad bears down on the Ø.41 relief and seats both journals on the bore's bottom; a 1/8 in spacer between the spigot's rear face and the jig face while clamping, then withdrawn, leaves the gap the drill and the reamer break into, the holes being reamed through the collar (owner ruling 2026-11-29, #3902)."
 
 # Owner ruling 2026-11-24 (form), fixture screws: "Yes." No McMaster pack is
 # bought: both screws are singles from a hardware store, the #10-32 x 5/8 (the

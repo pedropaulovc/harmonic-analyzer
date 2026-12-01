@@ -38,7 +38,7 @@ function group(id: string, path: string, names: string, motion: Motion, expected
 }
 
 export const BINDINGS: readonly Binding[] = [
-  group('crank', drive, '(?:dt-crankshaft|dt-crank-arm|dt-crank-hub|dt-vn-crank-hub-pin|dt-crank-pin|dt-crank-handle-pivot-screw|dt-crank-pin-ring|dt-crank-handle|dt-crank-handle-butt-cup|dt-crank-handle-ferrule|dt-crank-pinion|dt-crank-pinion-pin|dt-vn-keeper-chain|dt-vn-keeper-chain-screw)-1|dt-vn-crank-seat-drive-pin-[12]', 'crank', 16),
+  group('crank', drive, '(?:dt-crankshaft|dt-crank-arm|dt-crank-hub|dt-vn-crank-hub-pin|dt-crank-pin|dt-crank-handle-pivot-screw|dt-crank-pin-ring|dt-crank-handle|dt-crank-handle-butt-cup|dt-crank-handle-ferrule|dt-crank-pinion|dt-crank-pinion-pin|dt-vn-keeper-chain|dt-vn-keeper-chain-screw)-1|sh-vn-sprocket-drive-pin-[12]', 'crank', 16),
   group('coneGears', drive, 'dt-cone-gear-\\d+|dt-cone-tip-gear-1', 'cone-spin', 20),
   group('coneShaft', drive, '(?:dt-cone-gear-shaft|dt-crank-drive-gear|dt-vn-cone-shaft-key)-1', 'cone-spin', 3),
   group('conePlatform', drive, '(?:dt-cone-swing-platform|dt-cone-tip-block|dt-vn-cone-tip-pinch-screw|dt-vn-cone-tip-block-screw|dt-cone-pivot-post|dt-cone-tip-bushing|dt-cone-tip-end-screw)-1|dt-vn-post-mount-screw-[12]', 'cone-swing', 9),
@@ -67,8 +67,8 @@ export const BINDINGS: readonly Binding[] = [
   group('alignmentPinionLever', drive, 'dt-pinion-lever-1|dt-pinion-lever-pin-1', 'pinion-lever', 2),
   // Knob shaft hardware turns about the knob axis; feed hardware about the disc stud.
   // The arm plate and its pressed MHA-PD-28 knob bush stay static (no binding).
-  group('paperKnob', paper, '(?:pd-transgear-knob-shaft|pd-transgear-thumbnut|pd-transgear-drive-collar|pd-vn-transgear-collar-flat-pin|pd-transgear-knob-cup|pd-vn-transgear-knob-cup-screw|pd-transgear-knob-thrust-ring)-1|pd-vn-transgear-knob-drive-pin-[12]', 'paper-knob', 9),
-  group('paperFeed', paper, '(?:pd-rack-pinion|pd-transgear-feed-pinion|pd-transgear-disc-hub|pd-vn-transgear-hub-key-pin)-1|pd-vn-transgear-disc-screw-[123]', 'paper-feed', 7),
+  group('paperKnob', paper, '(?:pd-transgear-knob-shaft|pd-transgear-thumbnut|pd-transgear-drive-collar|pd-transgear-knob-cup|pd-vn-transgear-knob-cup-screw|pd-transgear-knob-thrust-ring)-1|sh-vn-sprocket-drive-pin-[12]', 'paper-knob', 8),
+  group('paperFeed', paper, '(?:pd-rack-pinion|pd-transgear-feed-pinion|pd-transgear-disc-hub|pd-vn-transgear-hub-set-screw)-1|pd-vn-transgear-disc-screw-[123]', 'paper-feed', 7),
   group('paperChain', paper, 'sh-vn-chain-link-\\d+|pd-vn-chain-connecting-link-1', 'chain-link', 66),
   group('paperSprockets', paper, 'pd-transgear-removable-[123]', 'paper-sprocket', 3),
 ]

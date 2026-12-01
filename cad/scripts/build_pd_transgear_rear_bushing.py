@@ -2,8 +2,8 @@ r"""Reproduction script: transgear rear bushing (MHA-PD-24; R9-68; 1 used).
 
 The turned brass ring on the MHA-PD-23 pin between the MHA-PD-18 arm's front
 face and the MHA-PD-10 sleeve's rear face (``pd_transgear_rear_bushing_spec``).
-Its length prints at the title block: the MHA-PD-VN-68 shims under it set the
-disc's end float (#2124).
+Its length prints ±.001: with the cluster shims retired it sets the disc's
+station off the arm (owner ruling 2026-11-30, #3902, design F).
 
 Layout: Front-plane annulus at the origin (O.D., bore) extruded +Z by the
 length, so the arm face is the Front Plane (z = 0) and the sleeve face is the
@@ -35,6 +35,7 @@ from _session import run_build
 from _sketch import SketchDims, ensure_fully_defined
 from _sketch_circle import define_circle
 from _drawing_precision import apply_drawing_precision
+from _drawing_tolerances import set_dimension_symmetric_tolerance
 from _drawing_marks import (
     apply_drawing_properties,
     clear_dimensions_for_drawing,
@@ -49,8 +50,10 @@ from pd_transgear_rear_bushing_spec import (
     DRAWING_PRECISION,
     ISOMETRIC_VIEW_NOTE,
     LENGTH,
+    LENGTH_BAND,
     OD,
     SURFACE_FINISHES,
+    UNIT,
 )
 
 PART_NAME = "pd-transgear-rear-bushing"
@@ -154,8 +157,10 @@ def build(adapter) -> dict[str, str]:
     report_mass_properties(adapter)
     # The bore prints the reamer's size with no band (fit audit 2026-11-23):
     # the MHA-PD-23 pin is turned to it, and its callout carries the
-    # acceptance.  The length prints at the title block; the shims take up
-    # its band.
+    # acceptance.  The length prints ±.001 under the stack callout.
+    set_dimension_symmetric_tolerance(
+        adapter, "Ring", "RingLength", LENGTH_BAND, display_unit=UNIT
+    )
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():

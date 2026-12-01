@@ -1,10 +1,28 @@
 # MHA-PD-23's checks (tolerance-policy.md, "Checks in spec modules and
-# tests"; cad/scripts/check_register.py). Entered for the ring groove's
-# floor corners (owner audit 2026-11-29, inside-corner seats).
+# tests"; cad/scripts/check_register.py). C-01 (the retired ring groove's
+# floor corners) is gone with the groove (owner ruling 2026-11-30, #3902).
 checks:
-  - id: C-01
-    check: "MHA-PD-23's groove corners leave no flat floor or wall"
-    kind: bought_seat
-    reason: "the ring finds no flat floor or wall"
-    source: "Rotor Clip E-12 groove data (https://www.rotorclip.com/product/e-12/, read 2026-11-29): bottom radii .005 MAX for sizes SE9 thru 25, the maker's own stated groove limit for the ring (a bought seat: the maker guarantees the ring seats at it; not a chamfer-over-radius margin of this pin's). The guard is geometry only, each margin at least the shop's .001 reading: at the catalogue groove's least width (.020) the floor keeps GROOVE_FLOOR_FLAT_MIN (.010) flat between the corners, and at the largest groove Ø (.097) on the smallest shank (.1245) the wall GROOVE_WALL_DEPTH_MIN (.0138) stays over the corner's .005"
+  - id: C-02
+    check: "the tail does not turn below the shank"
+    kind: gap
+    reason: "the cluster cannot slide on over the tail"
+    source: "owner ruling 2026-11-30, #3902, design F: the cluster slides on from the front, so the #4-40 tail (Ø.112, the die's major) stays under the shank's least Ø (DIA_MIN .1245)"
+    basis: worst_case
+  - id: C-03
+    check: "the tail's shoulder stands inside the arm"
+    kind: joint
+    reason: "the bond loses land; the pin rocks in the arm"
+    source: "pd_transgear_pin_spec: the shoulder at its printed rearward limit (TAIL_SHOULDER_STATION 1.52 less its .XX band) against the thickest arm (pd_transgear_arm_geometry THICKNESS + THICKNESS_BAND); BOND_LENGTH_MIN assumes the full Ø.125 through the arm"
+    basis: worst_case
+  - id: C-04
+    check: "the tail leaves no full thread past its runout and dome"
+    kind: thread
+    reason: "the nut runs off full thread"
+    source: "guidelines rules 16 and 18: TAIL_FULL_THREAD_RANGE, the shoulder at its forward limit plus the die's runout TAIL_THREAD_RUNOUT (.04, 1.5 pitches) to the tip dome's junction at its rearward limit, must hold at least one runout's length of full thread; the nut's engagement on it is pd_transgear_front_nut_spec's"
+    basis: worst_case
+  - id: C-05
+    check: "BOND_DRAG_RADIUS"
+    kind: joint
+    reason: "the bonded pin turns in the arm"
+    source: "owner ruling 2026-11-30, #3902, design F (nut locked to the tail): the sleeve's nose drags the loose washer at a 60 lbf handling push, friction 0.2 (ASSUMPTION: dry steel on steel), at the MHA-PD-10 boss's largest radius (BOND_DRAG_RADIUS .15675); the LOCTITE 638 bond's derated torque (BOND_TORQUE_CAPACITY_NMM, 477 N mm) holds BOND_TORQUE_MARGIN_MIN (2) times that demand (212 N mm)"
     basis: worst_case

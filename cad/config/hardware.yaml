@@ -91,11 +91,6 @@ dt-vn-cone-tip-pinch-screw:
   envelope:
     "head Ø": "_mcmaster_91794a112 SupplierHeadDiameter"
     "head H": "_mcmaster_91794a112 SupplierHeadHeight"
-dt-vn-crank-seat-drive-pin:
-  tier: 1
-  why: "ASME B18.8.2 hardened dowel pin, used as supplied"
-  designation: "Ø3/32 x 1/4 hardened dowel pin, alloy steel"
-  standard: "ASME B18.8.2"
 dt-vn-keeper-chain-screw:
   tier: 1
   why: "ASME B18.6.3 slotted machine screw, used as supplied"
@@ -228,24 +223,11 @@ pd-vn-transgear-arm-plate-screw:
   envelope:
     "head Ø": "pd_vn_transgear_arm_plate_screw_spec HEAD_DIA"
     "head H": "pd_vn_transgear_arm_plate_screw_spec HEAD_WHOLE_METAL_HEIGHT_MAX_MM"
-pd-vn-transgear-cluster-shim:
+pd-vn-transgear-hub-set-screw:
   tier: 1
-  why: "commodity shim defined by ID, OD and thickness"
-  designation: "Shoulder-screw shim 1/8 ID x 1/4 OD x .005, 18-8 stainless"
-  standard: "—"
-  envelope:
-    "OD": "_mcmaster_94773a606 DIMS.od_max"
-    "T": "_mcmaster_94773a606 DIMS.thickness_max"
-pd-vn-transgear-collar-flat-pin:
-  tier: 1
-  why: "commodity 18-8 dowel pin; faced flush and crest-broken at assembly with its collar"
-  designation: "Ø1/16 x 3/16 dowel pin, 18-8 stainless"
-  standard: "—"
-pd-vn-transgear-hub-key-pin:
-  tier: 1
-  why: "ASME B18.8.2 hardened dowel pin, used as supplied"
-  designation: "Ø1/16 x 5/16 hardened dowel pin, alloy steel"
-  standard: "ASME B18.8.2"
+  why: "ASME B18.3 socket set screw, used as supplied"
+  designation: "#0-80 UNF-3A x 5/32 hex socket set screw, cup point, alloy steel"
+  standard: "ASME B18.3"
 pd-vn-feed-rack-screw:
   tier: 1
   why: "ASME B18.6.3 slotted machine screw, used as supplied"
@@ -262,21 +244,11 @@ pd-vn-transgear-knob-cup-screw:
   envelope:
     "head Ø": "_mcmaster_91794a079 FILLISTER_SIZE[3]"
     "head H": "_mcmaster_91794a079 FILLISTER_SIZE[2]"
-pd-vn-transgear-knob-drive-pin:
-  tier: 1
-  why: "ASME B18.8.2 hardened dowel pin, used as supplied"
-  designation: "Ø3/32 x 3/16 hardened dowel pin, alloy steel"
-  standard: "ASME B18.8.2"
 pd-vn-transgear-latch-pin:
   tier: 1
   why: "ASME B18.8.2 hardened dowel pin, used as supplied"
   designation: "Ø1/8 x 7/8 hardened dowel pin, alloy steel"
   standard: "ASME B18.8.2"
-pd-vn-transgear-retaining-ring:
-  tier: 1
-  why: "commodity E-style external ring sized by its shaft"
-  designation: "E-style external retaining ring for Ø1/8 shaft, .015 ±.002 thick, for a .020 wide x Ø.095 groove, spring steel"
-  standard: "—"
 pn-vn-pen-adjust-nut:
   tier: 1
   why: "ASME B18.6.3 machine screw nut, used as supplied"
@@ -344,6 +316,11 @@ sh-vn-pivot-pin:
   why: "commodity 18-8 dowel pin defined by diameter and length"
   designation: "Ø5/64 x 5/16 dowel pin, 18-8 stainless"
   standard: "—"
+sh-vn-sprocket-drive-pin:
+  tier: 1
+  why: "ASME B18.8.2 hardened dowel pin, used as supplied"
+  designation: "Ø3/32 x 3/16 hardened dowel pin, alloy steel"
+  standard: "ASME B18.8.2"
 sm-vn-knife-hanger-washer:
   tier: 1
   why: "ASME B18.21.1 SAE plain washer, used as supplied"

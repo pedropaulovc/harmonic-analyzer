@@ -21,6 +21,7 @@ import dt_cone_swing_platform_spec as spec
 import dt_cone_swing_platform_checks as checks
 import dt_cone_tip_block_spec as block
 import dt_post_mount_stack as post_mount
+import _sprocket_seat_geometry as seat_geometry
 from dt_cone_post_envelope import BLOCK_DIA
 import draw_dt_cone_swing_platform as drawing
 import pytest
@@ -1586,14 +1587,15 @@ def test_crank_axis_follows_the_actual_train() -> None:
 
 
 def test_nominal_crank_axis_follows_the_post_station_and_the_swing() -> None:
-    at_chain = crank_axis.crank_axis_nominal_xy_mm(-155.7)
+    chain_z = seat_geometry.CHAIN_MID_Z
+    at_chain = crank_axis.crank_axis_nominal_xy_mm(chain_z)
     assert at_chain == pytest.approx((cone_line.X_CRANK, cone_line.Y_CRANK))
-    swung = crank_axis.crank_axis_nominal_xy_mm(-155.7, 3.0)
-    farther = crank_axis.crank_axis_nominal_xy_mm(-175.7, 3.0)
+    swung = crank_axis.crank_axis_nominal_xy_mm(chain_z, 3.0)
+    farther = crank_axis.crank_axis_nominal_xy_mm(chain_z - 20.0, 3.0)
     assert farther[0] - swung[0] == pytest.approx(-20.0 * math.tan(math.radians(3.0)))
     assert farther[1] == swung[1]
     with pytest.raises(ValueError, match="parallel"):
-        crank_axis.crank_axis_nominal_xy_mm(-155.7, 90.0)
+        crank_axis.crank_axis_nominal_xy_mm(chain_z, 90.0)
 
 
 def test_unrelieved_plate_budget_spends_all_booked_sources() -> None:

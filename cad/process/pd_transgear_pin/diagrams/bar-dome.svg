@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- A detail to scale, 900 px/in along and across the axis, from above (the cross-slide at the bottom), the hold as bar.svg: the pin's end on the bar, Z0 the tip's station (the blade's DRO set from the seat), the journal Ø.125 (cad.outer_dia_mm) broken off at left, the shoulder at Z-.33 (cad.step_far_out_far_z_mm), the tail Ø.112 (cad.step_dia_mm) on to Z+.10 (turn_start_z_mm), the stub Ø.250 to Z+.20 (centre_stub_in) on the MT3 dead centre (schematic, its sizes not on record). Hatched: Op 180's three plunges, the blade's chuck-side face at each line's Z, in to its Ø (cad.dome_far_step_N_end_z_mm / _dia_in as the op prints them: Z-.0210 to Ø.100, Z-.0140 to Ø.084, Z-.0070 to Ø.061), its 1/16 width (shop cutoff-blade-p1, 56.25 px) running on past Z0 into the waste; drawn at the last. The R.07 dome the file blends them into (Op 250) is not drawn. Dotted: the plunges' neck, the tail's turned end and the stub, waste, cut off at Z0 in Op 190. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 1, Op 180: the P1 blade plunges the tip dome's three steps, the centre in (to scale, 900 px/in)</text>
+  <rect class="part-kept" x="160" y="143.75" width="63.0" height="112.5"/>
+  <rect class="part-kept" x="223.0" y="149.6" width="278.1" height="100.8"/>
+  <rect class="part-kept" x="501.1" y="155.0" width="6.3" height="90.0"/>
+  <rect class="part-kept" x="507.4" y="162.2" width="6.3" height="75.6"/>
+  <rect class="part-kept" x="513.7" y="172.55" width="6.3" height="54.9"/>
+  <rect class="part-waste" x="520.0" y="172.55" width="49.95" height="54.9"/>
+  <rect class="part-waste" x="569.95" y="149.6" width="40.05" height="100.8"/>
+  <rect class="part-waste" x="610.0" y="87.5" width="90.0" height="225.0"/>
+  <path class="part-removed" d="M501.1 149.6L569.95 149.6L569.95 172.55L513.7 172.55L513.7 162.2L507.4 162.2L507.4 155.0L501.1 155.0Z"/>
+  <path class="part-removed" d="M501.1 250.4L569.95 250.4L569.95 227.45L513.7 227.45L513.7 237.8L507.4 237.8L507.4 245.0L501.1 245.0Z"/>
+  <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
+  <path class="part-rest" d="M160 143.75L154 171.88L160 200L154 228.12L160 256.25L148 256.25L148 143.75Z"/>
+  <path class="clamp" d="M664.0 200L721.0 167L760 167L760 233L721.0 233Z"/>
+  <path class="cutter" d="M513.7 390L513.7 227.45L569.95 227.45L569.95 390L541.83 387Z"/>
+  <line class="arrow" x1="583.95" y1="300" x2="583.95" y2="250"/>
+  <line class="datum" x1="520.0" y1="50" x2="520.0" y2="92"/>
+  <text class="datum-label" x="514.0" y="60" text-anchor="end">Z0 the tip's station</text>
+  <text class="label" x="489.70000000000005" y="350" text-anchor="end">P1 blade, its chuck-side face</text>
+  <text class="label" x="489.70000000000005" y="366" text-anchor="end">at each line's Z, plunged to its Ø</text>
+  <line class="leader" x1="491.70000000000005" y1="346" x2="517.7" y2="300"/>
+  <circle class="leader-dot" cx="517.7" cy="300" r="2"/>
+  <text class="label" x="20" y="40">hatched: the three steps, largest first:</text>
+  <text class="label" x="20" y="56">Z{{cad.dome_far_step_1_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_1_dia_in:.3dot}}, Z{{cad.dome_far_step_2_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_2_dia_in:.3dot}},</text>
+  <text class="label" x="20" y="72">Z{{cad.dome_far_step_3_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_3_dia_in:.3dot}}</text>
+  <line class="leader" x1="300" y1="78" x2="509.2" y2="157.25"/>
+  <circle class="leader-dot" cx="509.2" cy="157.25" r="2"/>
+  <text class="label" x="190" y="300">the tail, turned to the die's major</text>
+  <line class="leader" x1="260" y1="288" x2="385.0" y2="244.4"/>
+  <circle class="leader-dot" cx="385.0" cy="244.4" r="2"/>
+  <text class="label" x="560" y="40">the stub on the</text>
+  <text class="label" x="560" y="56">dead centre, waste</text>
+  <line class="leader" x1="640" y1="62" x2="655.0" y2="95.5"/>
+  <circle class="leader-dot" cx="655.0" cy="95.5" r="2"/>
+</svg>
