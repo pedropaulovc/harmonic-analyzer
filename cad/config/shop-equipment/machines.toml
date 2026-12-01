@@ -146,9 +146,22 @@ change_gears_charted = [20, 25, 30, 40, 45, 50, 55, 60, 63, 65, 70, 75, 80, 80]
 # rim unrolled about its centre in the full-resolution HEIC (tooth pitch over
 # the visible arc): top stud a 30 in front (29-30 over 257°) and a 75 behind
 # (about 73 over 100°); middle stud an 80 in front (79-83), meshing the 30;
-# gearbox input an 80 (80-81) in the rear plane, behind the middle 80, so
-# driven by the middle stud's hidden rear gear (column 1's 25, inferred, not
-# seen). Two spacer collars lay on the bench.
+# gearbox input an 80 (80-81) in the rear plane, behind the middle 80.
+# Owner photos 2026-12-01, 20261201_033822751_iOS to 20261201_034022529_iOS
+# (seven: the train edge-on from the headstock's front-left end, the input
+# and middle studs face-on): the middle stud's rear gear, hidden face-on,
+# shows edge-on in the rear plane between the top stud's 75 and the input's
+# 80, meshing the input. Its tooth spacing in angle about its stud (stripe
+# positions edge-on mapped to angle, the period by FFT) reads 20-22 teeth;
+# the same reading of the middle 80 and the top stud's 75 in that photo
+# reads 70 and 64, so the view under-reads by 1.15, and the rear gear is
+# 23-25: column 1's 25 (a 20 or a 30 would read about 17 or 26 there).
+# Its tip radius edge-on, 178 px against the coaxial front 80's 605, is a
+# 22-27 tooth gear by the same module (the spread is whether a tooth or a
+# gap tops the silhouette), again 25 of the three. The input shaft carries a
+# black keyed collar in the front plane, in front of its 80, held by the
+# socket screw (edge-on and face-on, 20261201_034005055_iOS): column 1's H.
+# Two more collars lie on the bench.
 change_gears_installed = "30 75 / 80 25 / H 80"
 # Spindle speed: the owner read the headstock plate (Pedro 2026-11-30, relayed
 # by Main): belt A 70-380 rpm, belt B 380-2200 rpm, set on the variable-speed
@@ -190,6 +203,7 @@ cite = [
   "hobby-machinist.com, \"PM-1127 Change Gear Table confusion\" (https://www.hobby-machinist.com/threads/pm-1127-change-gear-table-confusion.72904/), posts of 2018-09-19 and 2019-04-04, read 2026-11-30: H is a spacer; the dash marks meshing gears",
   "Owner (Pedro) 2026-12-01, relayed by Main: serial 290271, date 11 19; feed column 1 (30 75 / 80 25 / H 80) is the standing change-gear set, the mg 1/4-20 thread swaps to the 20 TPI set (H 70 / 40 50 / 80 H, knob A) and back",
   "Owner photo 2026-12-01, 20261201_030235534_iOS (HEIC in the owner's OneDrive camera folder; JPG C:/tmp/owner-photos/), the change-gear side with the cover off, belt in B: the installed gears, counted 2026-11-30 (change_gears_installed)",
+  "Owner photos 2026-12-01, 20261201_033822751_iOS, 20261201_033833874_iOS, 20261201_033936490_iOS, 20261201_034005055_iOS, 20261201_034010685_iOS, 20261201_034016080_iOS, 20261201_034022529_iOS (HEIC in the owner's OneDrive camera folder), the change-gear train edge-on and each stud face-on, read 2026-12-01 at full resolution: the middle stud's rear gear (25) and the input shaft's front collar (H) (change_gears_installed)",
 ]
 note = "Ownership, the tailstock taper, the spindle bore, the headstock plates (serial, the feed plate's five change-gear columns; the thread tables are common.toml thread_chart) and the supported bar length behind the chuck (jaw_fronts_to_spindle_rear_in measured 17 in by the owner 2026-11-24; bar_behind_jaw_fronts_max_in is that less bar_behind_margin_in: bar ends inside the spindle unless an outboard support is declared); its other facts are cad/process/shop/, same key. Explicit on_hand preserves the pre-split ASSEMBLY.md OWNED, which read a shop.toml record with no present key as owned."
 
