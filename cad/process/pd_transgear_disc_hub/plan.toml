@@ -119,7 +119,7 @@ title = "Transgear Disc Hub"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "C36000 free-machining brass, 360-H02 half-hard, 1-1/8 in round (drawing: {{cad.material_name}})"
-stock = "Lot: {{process.quantity:d}} hub. Ø{{process.bar_dia_in:.3dot}} bar (one 3 in piece); Setup 1 takes about {{process.bar_use_in:.2dot}} in of it for the hub and {{process.spacer_use_in:.2dot}} in more for the spacer S. Chuck it with at least 1.5 in in the jaws."
+stock = "Lot: {{process.quantity:d}} hub. Ø{{process.bar_dia_in:.3dot}} bar (one 3 in piece); Setup 1 takes about {{process.bar_use_in:.2dot}} in of it for the hub and {{process.spacer_use_in:.2dot}} in more for the spacer S. Chuck it with at least 1.3 in in the jaws: a remake from the 2.1 in left, the spacer S reused, has 1.33."
 shop = "../shop"
 stock_refs = ["c360-round-1-1-8"]
 material_key = "lathe-c360"
@@ -131,7 +131,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Make first", "The Setup 3 flange mandrel, on the lathe from a 1.5 in length of the 1/2 in 1018 CF round, its O.D. left as bought: face the end (the seat); turn a pilot Ø{{process.mandrel_pilot_dia_min_mm:in.4dot}}–{{process.mandrel_pilot_dia_max_mm:in.4dot}} × {{process.mandrel_pilot_length_mm:in.3dot}} long to a square shoulder at the seat; centre, drill #29 .80 deep and tap #8-32 by hand .65 deep; break the pilot's edge; part off .82 from the seat. Turned round over a shim wrap: face the foot to {{process.mandrel_body_mm:in.3dot}} ±.005 from the seat. Its clamp: an #8-32 × 5/8 socket head cap screw and a brass #10 washer."],
+  ["Fixture to make", "Setup 3's flange mandrel, 1/2 in 1018 CF round, O.D. as bought: foot {{process.mandrel_body_mm:in.3dot}} ±.005 from the seat; pilot {{process.mandrel_pilot_length_mm:in.3dot}} long, finished after Setup 2 until the hub's bore slides on by hand, no shake (about Ø.3125); tapped #8-32 .65 deep. Clamp: #8-32 × 5/8 socket head cap screw, brass #10 washer."],
   ["Gauge", "The MHA-PD-06 disc, its bore reamed, tries the spigot (Op 110); a #0-80 screw tries the set-screw tap."],
 ]
 
@@ -555,7 +555,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.spigot_end_length_band
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the overall is over {{cad.spigot_end_length_max_in:.3dot}} in Op 80: spindle running, touch the AR lightly on the spigot end's rim; set DRO Z to the excess (the Op 80 overall less {{process.length_target_in:.3dot}}); face in light skims to Z0; mike T again, then Op 100. If it is under {{cad.spigot_end_length_min_in:.3dot}}: scrapped, not reworked; make another from Setup 1 (the bar holds a second)."
+instruction = "If the overall is over {{cad.spigot_end_length_max_in:.3dot}} in Op 80: spindle running, touch the AR lightly on the spigot end's rim; set DRO Z to the excess (the Op 80 overall less {{process.length_target_in:.3dot}}); face in light skims to Z0; mike T again, then Op 100. If it is under {{cad.spigot_end_length_min_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -574,7 +574,7 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "Write F = T (Op 80) less {{cad.flange_front_face_thickness_mm:in.3dot}}, the flange's thickness. Sharp-nose tool, on centre: turn the spigot from Z0 to Z-F at the .0025 in/rev power feed to Ø{{process.spigot_first_dia_in:.3dot}}, miked. Spindle stopped, try the reamed MHA-PD-06 disc on it and read its shake S as in the Check (too tight or loose: the next op). Then face the flange's rear face out to the rim at Z-F on the .001 in/rev cross feed, the root left sharp (R{{cad.spigot_root_radius_max_mm:in.3dot}} MAX)."
+instruction = "Write F = T (Op 80) less {{cad.flange_front_face_thickness_mm:in.3dot}}, the flange's thickness. Sharp-nose tool, on centre: turn the spigot from Z0 to Z-F at the .0025 in/rev power feed to Ø{{process.spigot_first_dia_in:.3dot}}, miked. Spindle stopped, try the reamed MHA-PD-06 disc on it and read its shake S as in the Check (too tight or loose: the next op). Then face the flange's rear face out to the rim at Z-F by the cross-slide handwheel, a slow steady skim, the root left sharp (R{{cad.spigot_root_radius_max_mm:in.3dot}} MAX)."
 settings = "lathe-sharp-nose-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.spigot_dia_ref_mm}}"
@@ -655,9 +655,9 @@ beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.step_dia_mm}}"], sea
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0: the mandrel's pilot, swept with the DTI, the hub off it."
-instruction_detailed = "Mike the pilot first. Spindle stopped, the DTI in the collet, its ball on the pilot's O.D. about .10 below its top, preloaded to mid-range. Turn the spindle by hand and read at +X, −X, +Y and −Y; jog X and Y by half of each pair's difference and repeat until all four read within .001. Then `G10 L20 P1 X0 Y0`. Raise the DTI clear and remove it."
-inspection = "Pilot Ø{{process.mandrel_pilot_dia_min_mm:in.4dot}}–{{process.mandrel_pilot_dia_max_mm:in.4dot}}, micrometer: under the bore's least, so the bore's axis lies within .001 of X0 Y0."
-gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.mandrel_pilot_dia_min_mm}}", "{{process.mandrel_pilot_dia_max_mm}}"] }]
+instruction_detailed = "Try the hub on the pilot first, then take it off. Spindle stopped, the DTI in the collet, its ball on the pilot's O.D. about .10 below its top, preloaded to mid-range. Turn the spindle by hand and read at +X, −X, +Y and −Y; jog X and Y by half of each pair's difference and repeat until all four read within .001. Then `G10 L20 P1 X0 Y0`. Raise the DTI clear and remove it."
+inspection = "The hub's bore slides on the pilot by hand with no shake you can feel (the pilot was finished to it): the bore's axis lies on X0 Y0."
+gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Load the hub on the mandrel as Holding. `G54` Z0: the flange's rear face, the 3D probe at X0 Y.3150, clear of the spigot, the washer and the holes."
@@ -764,7 +764,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Stop check before the tap file: measure the #0-80 tap in the T-handle wrench from its point to the wrench's centre hole (calipers). It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's opening less the vise, the parallels, this hub, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). If it is over: put the tap in the other owned T-handle wrench (the small one, or the 40-piece set's) and measure again; under: go on to Op 330. If both are over: stop, tag the hub and ask for a tapping route; do not tap on this setup."
+instruction = "Stop check before the tap file: measure the #0-80 tap in the T-handle wrench from its point to the wrench's centre hole (calipers). It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's opening less the vise, the parallels, this hub, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). If it is over: grip the tap further up its shank in the small T-handle wrench and measure again; under: go on to Op 330. A #0-80 tap is about 1.6 in long, so gripped well up its shank in the small wrench it always reads under."
 
 [[setups.operations]]
 speed_kind = "other"
