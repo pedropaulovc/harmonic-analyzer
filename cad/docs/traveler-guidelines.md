@@ -440,6 +440,17 @@ defect** (`over_specification`, rule T15) just as a broken check is:
   ("M8 x 1.25") are prose. `test_traveler_code_spans.py` refuses a bare G or M
   word, `$` command or `cam:` name in printed text; picture text prints as
   typed and takes no backticks.
+- A number the builder works out inside a line to type is written in angle
+  brackets after its word's letter, the brackets in the span:
+  `` `G10 L20 P1 Z<the DRO Z + .0100>` ``, `` `G0 X<half that reading>` ``
+  (#4009). Never parentheses: the controller reads `(...)` as a comment, so
+  `` `Z(the DRO Z + .0100)` `` typed as printed is a valid line with no Z
+  word, while a line sent with `<...>` in it is refused. The standing page
+  says once what `<...>` means (type the number it works out to in its
+  place); a step does not say it again. `test_traveler_code_spans.py`
+  and the render's `printed_text.py` gate refuse a parenthesis straight
+  after a letter inside a code span; a comment after a space
+  (`` `M0 (MSG, …)` ``) passes.
 - A Tool / settings cell names what is used (owner 2026-11-30): never the
   unqualified "hand" ("hand", "by hand", "hand, light"). A hand-turned tap or
   reamer is "by hand, T-handle tap wrench", a die "by hand, die stock", a

@@ -8,7 +8,9 @@ cell is the unqualified word "hand": the cell names what is used ("by hand,
 T-handle tap wrench", "cross-slide handwheel", "saw arm lowered by hand") or
 is left empty. Nor does a step repeat the shop standing page
 (``cad/process/shop/standing.toml``, rule T18) in the words the traveler
-reviews found re-worded across many sheets (:data:`STANDING_REPEATS`).
+reviews found re-worded across many sheets (:data:`STANDING_REPEATS`), nor
+print a number to work out inside a line to type as a parenthesis, which the
+controller reads as a comment (:data:`COMMENTED_VALUE`, rule T12).
 
 ``test_traveler_printed_text.py`` holds every plan's and the shop's printed
 text to these patterns; :func:`check` holds the rendered sheet to them too, so
@@ -64,23 +66,23 @@ VAGUE_FLUID = re.compile(
 # re-worded in a step: rule T18 findings the traveler review of 2026-11-30
 # confirmed on several sheets, each (pattern, the standing row it repeats).
 # A step keeps its own value and its departure: the bare shift command
-# `G10 L20 P1 Z(the DRO Z + .0100)` with what it is for ("Z0 goes back for
+# `G10 L20 P1 Z<the DRO Z + .0100>` with what it is for ("Z0 goes back for
 # the next blank"), "do not home from here to ...", the tap guide's "spindle
 # off", a spray can's "well-ventilated space" and a probe offset's own
 # reason ("the probe's radius .0549 plus the .020 skim") all pass.
 _HOMING_EVENT = r"(?:an? )?(?:power cycle|controller (?:reset|restart)|E-stop|alarm|limit switch hit|stall|crash)"
-# A shift's argument, one level of parentheses deep: it ends at its own
-# closing parenthesis, so on a rendered line (no backticks) it never runs on
-# into the next sentence.
-_ARGUMENT = r"(?:[^`;()]|\([^`;()]*\))*\)`?"
-_SHIFT = r"G10 L20 P1 ([XYZ])\(the DRO \1" + _ARGUMENT  # the stopped-tool shift, code span or rendered
+# A shift's argument, the number to work out between `<` and `>`: it ends at
+# its own `>`, so on a rendered line (no backticks) it never runs on into the
+# next sentence.
+_ARGUMENT = r"[^`;<>]*>`?"
+_SHIFT = r"G10 L20 P1 ([XYZ])<the DRO \1" + _ARGUMENT  # the stopped-tool shift, code span or rendered
 STANDING_REPEATS: tuple[tuple[re.Pattern[str], str], ...] = (
     (
         re.compile(r"\bgloves(?:,? (?:and )?apron)?,? (?:and )?goggles on\b|(?<!well-)\bventilated\b|\bair moving\b", re.I),
         "Finishing chemicals (protective gear, air)",
     ),
     (
-        re.compile(r"\baxes stopped\b(?: again)?[,:]?\s*(?:enter\s+)?`?G10 L20\b|G10 L20 P1 [XYZ]\(" + _ARGUMENT + r",? (?:the )?axes stopped\b", re.I),
+        re.compile(r"\baxes stopped\b(?: again)?[,:]?\s*(?:enter\s+)?`?G10 L20\b|G10 L20 P1 [XYZ]<" + _ARGUMENT + r",? (?:the )?axes stopped\b", re.I),
         "Shifting a zero (axes stopped)",
     ),
     (
@@ -91,6 +93,22 @@ STANDING_REPEATS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(rf"{_HOMING_EVENT}(?:,\s*(?:or\s+)?{_HOMING_EVENT})*,?\s+or\s+{_HOMING_EVENT}"), "Home again only after"),
     (re.compile(r"\bradius short\b|\b3D probe(?: in)?, spindle off\b", re.I), "Zeroing"),
 )
+# A number the builder works out, inside a line to type, written in
+# parentheses after its word's letter (`G10 L20 P1 Z(the DRO Z + .0100)`):
+# FluidNC reads the parentheses as a comment, so the line sent as printed has
+# no Z word. Rule T12 writes it `Z<the DRO Z + .0100>`, which the controller
+# refuses as printed, and the standing page says once what `<...>` means.
+COMMENTED_VALUE = re.compile(r"(?<![A-Za-z])[A-Z][-−]?\(")
+_PLACEHOLDER = re.compile(r"<[^<>]*>")
+
+
+def commented_value(span: str) -> re.Match[str] | None:
+    """A parenthesis straight after a word's letter in a line to type, outside
+    any ``<...>`` placeholder (a formula inside one, ``Z<L-(the reading)>``,
+    is the builder's arithmetic, not a word)."""
+    return COMMENTED_VALUE.search(_PLACEHOLDER.sub("<>", span))
+
+
 # The words a bare "hand" cell may add without naming what is used (the
 # lubricant is not what feeds the cut).
 _HAND_ONLY = frozenset(
@@ -111,7 +129,8 @@ def bare_hand(value: str) -> bool:
 
 
 class _Sheet(HTMLParser):
-    """The sheet's printed text and its setting cells' texts. Style and script
+    """The sheet's printed text, its setting cells' texts and its code spans'
+    texts (``<code>``, what the builder types). Style and script
     are skipped; a picture's text prints, whether the SVG is inline or an
     ``<img>`` embed (``data:image/svg+xml``), each ``<text>`` its own line.
     Its ``alt`` and ``<title>`` are not printed."""
@@ -126,6 +145,7 @@ class _Sheet(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.text: list[str] = []
         self.settings: list[str] = []
+        self.code: list[str] = []
         self._stack: list[tuple[str, bool, int | None]] = []  # (tag, skipped, setting cell's index)
 
     def _cell(self) -> int | None:
@@ -138,6 +158,8 @@ class _Sheet(HTMLParser):
         self.text.append(data)
         if (cell := self._cell()) is not None:
             self.settings[cell] += data
+        if any(tag == "code" for tag, _, _ in self._stack):
+            self.code[-1] += data
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = dict(attrs)
@@ -154,6 +176,8 @@ class _Sheet(HTMLParser):
         if "setting-value" in classes or "tool" in classes:
             cell = len(self.settings)
             self.settings.append("")
+        if tag == "code":
+            self.code.append("")
         self._stack.append((tag, tag in self._SKIP, cell))
 
     def handle_endtag(self, tag: str) -> None:
@@ -180,8 +204,9 @@ def _embedded_svg(src: str) -> str | None:
 
 def findings(sheet: str) -> list[str]:
     """Each printed line (picture text included) with provenance, "owner",
-    an unnamed fluid or a repeat of the standing page, and each bare "hand"
-    line of a tool or setting cell."""
+    an unnamed fluid or a repeat of the standing page, each bare "hand"
+    line of a tool or setting cell and each code span with a parenthesised
+    number to work out."""
     parser = _Sheet()
     parser.feed(sheet)
     found = []
@@ -196,6 +221,9 @@ def findings(sheet: str) -> list[str]:
     for cell in parser.settings:
         if any(bare_hand(line) for line in cell.splitlines()):
             found.append(f"unqualified 'hand' in a tool/settings cell: {' '.join(cell.split())!r}")
+    for code in parser.code:
+        if match := commented_value(code):
+            found.append(f"a parenthesis after {match[0][:-1]!r} in a line to type is a controller comment; write <...>: {code!r}")
     return found
 
 

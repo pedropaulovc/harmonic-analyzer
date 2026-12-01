@@ -357,7 +357,7 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, 29.21], clamp_mm = [0,
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0 the blank's axis: 3D probe on the left and right faces and on the fixed jaw."
-instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y(half the thickness noted in Op 30 − .0549)`; for .750, Y.3201. X: its ball .10 below the sawn top, on the blank's LEFT narrow face toward +X, `G10 L20 P1 X0`; on its RIGHT narrow face toward −X, `G10 L20 P1 X(half the DRO X reading)`."
+instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y<half the thickness noted in Op 30 − .0549>`; for .750, Y.3201. X: its ball .10 below the sawn top, on the blank's LEFT narrow face toward +X, `G10 L20 P1 X0`; on its RIGHT narrow face toward −X, `G10 L20 P1 X<half the DRO X reading>`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced end, the sawn top's high point less the {{process.end_skim_mm:in.3dot}} skim."
@@ -378,7 +378,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "A sawn patch left: lower Z0 .010 and run pn-pen-v-block-01-paper-end again; look again."
-instruction_detailed = "A sawn patch left: `G10 L20 P1 Z(the DRO Z + .0100)`; run pn-pen-v-block-01-paper-end again; look again."
+instruction_detailed = "A sawn patch left: `G10 L20 P1 Z<the DRO Z + .0100>`; run pn-pen-v-block-01-paper-end again; look again."
 
 [[setups.operations]]
 instruction = "Unclamp; scribe P on this end: it is the paper end, X0 of every setup after Setup 3."
@@ -420,7 +420,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Over {{cad.far_end_length_max_in:.3dot}}: lower `G54` Z by the reading less {{cad.far_end_length_in:.3dot}} and run pn-pen-v-block-02-length again and measure again. Under {{cad.far_end_length_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
-instruction_detailed = "Over {{cad.far_end_length_max_in:.3dot}}: `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.far_end_length_in:.3dot}}))`. Run pn-pen-v-block-02-length again and check again. Under {{cad.far_end_length_min_in:.3dot}}: the blank is scrap."
+instruction_detailed = "Over {{cad.far_end_length_max_in:.3dot}}: `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.far_end_length_in:.3dot}})>`. Run pn-pen-v-block-02-length again and check again. Under {{cad.far_end_length_min_in:.3dot}}: the blank is scrap."
 
 [[setups]]
 machine_kind = "other"
@@ -461,7 +461,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "An extruded patch left: lower Z0 .010 and run pn-pen-v-block-03-back again (the step goes down with the face: its depth from the back face is unchanged); look again."
-instruction_detailed = "An extruded patch left: `G10 L20 P1 Z(the DRO Z + .0100)`; run pn-pen-v-block-03-back again; look again."
+instruction_detailed = "An extruded patch left: `G10 L20 P1 Z<the DRO Z + .0100>`; run pn-pen-v-block-03-back again; look again."
 
 [[setups.operations]]
 instruction = "Unclamp; the face up is now the BACK face: mark it."
@@ -504,14 +504,14 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Depth over {{cad.body_back_depth_max_in:.3dot}}: lower `G54` Z by the reading less {{cad.body_back_depth_in:.3dot}} and run pn-pen-v-block-04-front again (the step follows the face down); check again. Under {{cad.body_back_depth_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
-instruction_detailed = "Depth over {{cad.body_back_depth_max_in:.3dot}}: `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.body_back_depth_in:.3dot}}))`. Run pn-pen-v-block-04-front again and check again. Under {{cad.body_back_depth_min_in:.3dot}}: the blank is scrap."
+instruction_detailed = "Depth over {{cad.body_back_depth_max_in:.3dot}}: `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.body_back_depth_in:.3dot}})>`. Run pn-pen-v-block-04-front again and check again. Under {{cad.body_back_depth_min_in:.3dot}}: the blank is scrap."
 
 # Owner ruling 2026-11-29 (#3870 failure actions): a step face short of
 # its band from P has metal left on it; the file's step pass is one Y pass
 # at a fixed X (cam.py _step) and its face passes start beside P, so X0
 # moved the shortfall toward the far end recuts only the step face.
 [[setups.operations]]
-instruction = "Step face from P under its band: metal is left on it: `G10 L20 P1 X(the DRO X − the shortfall)`; run pn-pen-v-block-04-front again (the face passes cut air, the step reaches further) and check again. The step face over, or the front step out: scrap it and make another from Setup 1 (the file cuts the step's depth from the front face: a re-run cannot change it)."
+instruction = "Step face from P under its band: metal is left on it: `G10 L20 P1 X<the DRO X − the shortfall>`; run pn-pen-v-block-04-front again (the face passes cut air, the step reaches further) and check again. The step face over, or the front step out: scrap it and make another from Setup 1 (the file cuts the step's depth from the front face: a re-run cannot change it)."
 
 [[setups.operations]]
 instruction = "Unclamp; mark the face up FRONT. Mic the neck between the two step floors: .700 in nominal; the back step sits at the neck's thickness plus the front step from the front face."
@@ -537,7 +537,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.far_end_length_
 
 [[setups.operations]]
 instruction = "Mic the block's depth, FRONT to BACK, and note it. `G54` X0 P; Y0 {{cad.body_back_depth_in:.3dot}} from the FRONT face: the 3D probe on the fixed jaw, offset by the miked depth less {{cad.body_back_depth_in:.3dot}}."
-instruction_detailed = "Mic the block's depth across the body near the far end, FRONT to BACK; note it (in). 3D probe: on the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y(−.0549 + the miked depth − {{cad.body_back_depth_in:.3dot}})`; for {{cad.body_back_depth_in:.3dot}}, Y-.0549: the front face is then at Y −{{cad.body_back_depth_in:.3dot}} in. On P toward +X, `G10 L20 P1 X-.0549`."
+instruction_detailed = "Mic the block's depth across the body near the far end, FRONT to BACK; note it (in). 3D probe: on the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y<−.0549 + the miked depth − {{cad.body_back_depth_in:.3dot}}>`; for {{cad.body_back_depth_in:.3dot}}, Y-.0549: the front face is then at Y −{{cad.body_back_depth_in:.3dot}} in. On P toward +X, `G10 L20 P1 X-.0549`."
 
 [[setups.operations]]
 instruction = "The 3D probe Z0 on the fixed-jaw stack left of P, the block staying clamped."
@@ -643,7 +643,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Height over {{cad.top_face_height_max_in:.3dot}}: abort the file; lower `G54` Z by the reading less {{cad.top_face_height_mm:in.3dot}} and run pn-pen-v-block-06-top-bore again from its start. Under {{cad.top_face_height_min_in:.3dot}}: the block is scrap."
-instruction_detailed = "Height over {{cad.top_face_height_max_in:.3dot}}: abort the file. `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.top_face_height_mm:in.3dot}}))`. Run pn-pen-v-block-06-top-bore again from its start and check again at the `M6 T4` stop. Under {{cad.top_face_height_min_in:.3dot}}: the block is scrap."
+instruction_detailed = "Height over {{cad.top_face_height_max_in:.3dot}}: abort the file. `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.top_face_height_mm:in.3dot}})>`. Run pn-pen-v-block-06-top-bore again from its start and check again at the `M6 T4` stop. Under {{cad.top_face_height_min_in:.3dot}}: the block is scrap."
 
 [[setups.operations]]
 speed_kind = "spindle"

@@ -18,8 +18,8 @@ and the text of every picture beside it,
   places, so it reads as the inch value the controller holds;
 - no ``$#`` and no ``G10 L2``: FluidNC reports ``$#`` in mm whatever the
   modal units (``report_inches`` is off), while G10 L2 reads its value in the
-  modal G20 inches, so "G10 L2 P1 Z(that Z − d)" would mix them. A zero is
-  shifted instead at the stopped tool with ``G10 L20 P1 Z(the DRO Z + d)``,
+  modal G20 inches, so "G10 L2 P1 Z<that Z − d>" would mix them. A zero is
+  shifted instead at the stopped tool with ``G10 L20 P1 Z<the DRO Z + d>``,
   the DRO being CNCjs's work position, which it shows in the modal units
   (Main 2026-11-29, option B). The standing page's "Shifting a zero" row
   says which way the sign moves the zero, and a step does not say it again
@@ -50,9 +50,9 @@ import _shop_equipment
 UNIT_WORD = re.compile(r"\bG2[01]\b")
 # FluidNC's offsets report and the offset set from it.
 OFFSET_READ = re.compile(r"\$#|\bG10 L2 ")
-# A zero shifted at the stopped tool: G10 L20 P1 A(the DRO A ± d), then any
+# A zero shifted at the stopped tool: G10 L20 P1 A<the DRO A ± d>, then any
 # effect it names in the same string.
-SHIFT = re.compile(r"G10 L20 P1 ([XYZ])\(the DRO \1 ([+−-]) ")
+SHIFT = re.compile(r"G10 L20 P1 ([XYZ])<the DRO \1 ([+−-]) ")
 SHIFT_EFFECT = re.compile(r"\b(lowers|raises) Z0\b|\b[XY]0 (?:\S+ )?toward ([+−-])[XY]\b")
 # A binding of a millimetre key (a length, or a feed per minute) printed
 # without the ``in`` prefix. A ``*_count_mm`` key is a count and a
@@ -185,7 +185,7 @@ def findings(texts: Iterator[tuple[str, str]], markings: dict[str, str] | None =
             # toward −: Z0 lower, X0 toward −X.
             wanted = ("lowers", "−") if m[2] == "+" else ("raises", "+")
             if effect is not None and (effect[1] or effect[2].replace("-", "−")) not in wanted:
-                found.append(f"{where}: {m[0]}…) {effect[0]}: the sign moves the zero the other way")
+                found.append(f"{where}: {m[0]}…> {effect[0]}: the sign moves the zero the other way")
     return found
 
 
@@ -252,21 +252,21 @@ def _fluidnc_g10(l: int, offset: float, machine: float, tlo: float, value: float
 def test_a_g10_l20_shift_moves_the_zero_the_way_l2_did(offset: float, machine: float, tlo: float, d: float) -> None:
     # The DRO's work position at the stopped tool.
     dro = machine - tlo - offset
-    # L2 Z(that Z − d), Z0 lower, is L20 Z(the DRO Z + d); L2 Z(that Z + d),
-    # Z0 higher, is L20 Z(the DRO Z − d). Whatever tool is in.
+    # L2 Z<that Z − d>, Z0 lower, is L20 Z<the DRO Z + d>; L2 Z<that Z + d>,
+    # Z0 higher, is L20 Z<the DRO Z − d>. Whatever tool is in.
     lower = _fluidnc_g10(2, offset, machine, tlo, offset - d)
     assert _fluidnc_g10(20, offset, machine, tlo, dro + d) == pytest.approx(lower) and lower < offset
     higher = _fluidnc_g10(2, offset, machine, tlo, offset + d)
     assert _fluidnc_g10(20, offset, machine, tlo, dro - d) == pytest.approx(higher) and higher > offset
     shift = {
-        "instruction": "Send $#, note the G54 line's Z; G10 L2 P1 Z(that Z − .0100)."
-        " Stopped: G10 L20 P1 Z(the DRO Z + .0100) lowers Z0 .010; G10 L20 P1 Z(the DRO Z − .0100) lowers Z0 back."
-        " G10 L20 P1 X(the DRO X − t) moves X0 t toward +X; G10 L20 P1 Y(the DRO Y + s).",
+        "instruction": "Send $#, note the G54 line's Z; G10 L2 P1 Z<that Z − .0100>."
+        " Stopped: G10 L20 P1 Z<the DRO Z + .0100> lowers Z0 .010; G10 L20 P1 Z<the DRO Z − .0100> lowers Z0 back."
+        " G10 L20 P1 X<the DRO X − t> moves X0 t toward +X; G10 L20 P1 Y<the DRO Y + s>.",
     }
     assert findings(printed(shift, "plan")) == [
         "plan.instruction: $# reads or sets G54 in FluidNC's report units (mm)",
         "plan.instruction: G10 L2 reads or sets G54 in FluidNC's report units (mm)",
-        "plan.instruction: G10 L20 P1 Z(the DRO Z − …) lowers Z0: the sign moves the zero the other way",
+        "plan.instruction: G10 L20 P1 Z<the DRO Z − …> lowers Z0: the sign moves the zero the other way",
     ]
     # The standing page names the effect once, and FluidNC agrees with it.
     shop = _process_plans.load_shop()

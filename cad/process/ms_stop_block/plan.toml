@@ -385,7 +385,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ms-stop-block-01-back (`M6 T1`: the 1/2 in end mill, at least 1.00 in out of the collet; set 2800): skim the sawn top {{process.back_skim_mm:in.3dot}} off its high point at Z0, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. A sawn patch left: `G10 L20 P1 Z(the DRO Z + .0100)`; run it again. Unclamp; mark this face BACK."
+instruction = "Run ms-stop-block-01-back (`M6 T1`: the 1/2 in end mill, at least 1.00 in out of the collet; set 2800): skim the sawn top {{process.back_skim_mm:in.3dot}} off its high point at Z0, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. A sawn patch left: `G10 L20 P1 Z<the DRO Z + .0100>`; run it again. Unclamp; mark this face BACK."
 settings = "stop-em-half-c360"
 milling_cuts = [
   { name = "back face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.back_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.bar_width_mm}}"] },
@@ -427,7 +427,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{process.thickness_max_mm:in.3dot}}: reclamp as before; `G10 L20 P1 Z(the DRO Z + (the reading − {{process.thickness_aim_mm:in.3dot}}))`; run ms-stop-block-02-mating again and mic again. Under {{process.thickness_min_mm:in.3dot}}: go on to Setup 4; the back wall may come out thin, and Setup 6 checks it."
+instruction = "Over {{process.thickness_max_mm:in.3dot}}: reclamp as before; `G10 L20 P1 Z<the DRO Z + (the reading − {{process.thickness_aim_mm:in.3dot}})>`; run ms-stop-block-02-mating again and mic again. Under {{process.thickness_min_mm:in.3dot}}: go on to Setup 4; the back wall may come out thin, and Setup 6 checks it."
 
 [[setups]]
 machine_kind = "other"
@@ -495,7 +495,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.top_face_height_max_in:.3dot}}: reclamp as before; `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.top_face_height_in:.3dot}}))`; run ms-stop-block-04-height again and mic again. Under {{cad.top_face_height_min_in:.3dot}}: scrap it and saw another slice (Setup 1)."
+instruction = "Over {{cad.top_face_height_max_in:.3dot}}: reclamp as before; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.top_face_height_in:.3dot}})>`; run ms-stop-block-04-height again and mic again. Under {{cad.top_face_height_min_in:.3dot}}: scrap it and saw another slice (Setup 1)."
 
 [[setups]]
 machine_kind = "other"
@@ -556,10 +556,10 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Rebate shallow (under {{cad.rebate_back_rebate_width_min_in:.3dot}}): `G10 L20 P1 Z(the DRO Z + ({{process.rebate_depth_aim_mm:in.3dot}} − the reading))`; run ms-stop-block-05-rebate again and check it again."
+instruction = "Rebate shallow (under {{cad.rebate_back_rebate_width_min_in:.3dot}}): `G10 L20 P1 Z<the DRO Z + ({{process.rebate_depth_aim_mm:in.3dot}} − the reading)>`; run ms-stop-block-05-rebate again and check it again."
 
 [[setups.operations]]
-instruction = "Height under {{cad.rebate_floor_rebate_height_min_in:.3dot}}, the roof in its band: `G10 L20 P1 X(the DRO X − ({{process.rebate_height_aim_mm:in.3dot}} − the reading))` (only the floor wall cuts). Roof over {{cad.rebate_ceiling_roof_thickness_max_in:.3dot}}, the height under {{cad.rebate_floor_rebate_height_max_in:.3dot}} by more than the excess: `G10 L20 P1 X(the DRO X + (the reading − {{process.roof_aim_mm:in.3dot}}))` (only the ceiling cuts; the height grows as much). Then run ms-stop-block-05-rebate again and check it again."
+instruction = "Height under {{cad.rebate_floor_rebate_height_min_in:.3dot}}, the roof in its band: `G10 L20 P1 X<the DRO X − ({{process.rebate_height_aim_mm:in.3dot}} − the reading)>` (only the floor wall cuts). Roof over {{cad.rebate_ceiling_roof_thickness_max_in:.3dot}}, the height under {{cad.rebate_floor_rebate_height_max_in:.3dot}} by more than the excess: `G10 L20 P1 X<the DRO X + (the reading − {{process.roof_aim_mm:in.3dot}})>` (only the ceiling cuts; the height grows as much). Then run ms-stop-block-05-rebate again and check it again."
 
 [[setups.operations]]
 instruction = "Any other miss (the height over its band, the roof under, the rebate deeper than its band, the back wall under {{cad.back_face_back_wall_min_in:.3dot}}, or the roof over by more than the height has left under {{cad.rebate_floor_rebate_height_max_in:.3dot}}): the brass is gone: note the readings in the logbook; scrap it and saw another slice (Setup 1)."
@@ -612,7 +612,7 @@ milling_cuts = [
 diagram = { file = "diagrams/chamfer-locating.svg", alt = "From the front: the 90° chamfer mill, to scale, its point {{process.chamfer_offset_mm:in.3dot}} outside the top face and {{process.chamfer_tip_depth_mm:in.3dot}} below the locating end, cutting the roof's corner in one pass across the jaws, above the moving jaw." }
 
 [[setups.operations]]
-instruction = "Only if the leg read under: clamp it again as Holding says and repeat the 3D probe's X0 and Y0 (Z0 stands on the parallels). `G10 L20 P1 X(the DRO X − ({{cad.roof_chamfer_1_size_in:.3dot}} − the reading))`, the chamfer mill that far into the corner (the end facing cuts air). Run ms-stop-block-06-locating-end again and read the leg again as above."
+instruction = "Only if the leg read under: clamp it again as Holding says and repeat the 3D probe's X0 and Y0 (Z0 stands on the parallels). `G10 L20 P1 X<the DRO X − ({{cad.roof_chamfer_1_size_in:.3dot}} − the reading)>`, the chamfer mill that far into the corner (the end facing cuts air). Run ms-stop-block-06-locating-end again and read the leg again as above."
 
 [[setups]]
 machine_kind = "other"
@@ -645,7 +645,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Length over {{cad.far_end_length_max_in:.3dot}}, still clamped: `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.far_end_length_in:.3dot}}))`; run ms-stop-block-07-far-end again from its start and re-check. Under {{cad.far_end_length_min_in:.3dot}}: scrap it and saw another slice (Setup 1)."
+instruction = "Length over {{cad.far_end_length_max_in:.3dot}}, still clamped: `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.far_end_length_in:.3dot}})>`; run ms-stop-block-07-far-end again from its start and re-check. Under {{cad.far_end_length_min_in:.3dot}}: scrap it and saw another slice (Setup 1)."
 
 [[setups]]
 machine_kind = "other"
@@ -683,7 +683,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Only if the leg read under: clamp it again as Holding says and repeat the 3D probe's X0 and Y0 (Z0 stands on the stacks). `G10 L20 P1 Z(the DRO Z + ({{cad.roof_chamfer_2_size_in:.3dot}} − the reading))`. Run ms-stop-block-08-far-chamfer again and read the leg again as above."
+instruction = "Only if the leg read under: clamp it again as Holding says and repeat the 3D probe's X0 and Y0 (Z0 stands on the stacks). `G10 L20 P1 Z<the DRO Z + ({{cad.roof_chamfer_2_size_in:.3dot}} − the reading)>`. Run ms-stop-block-08-far-chamfer again and read the leg again as above."
 
 [[setups]]
 machine_kind = "other"

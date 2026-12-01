@@ -525,7 +525,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.east_side_width_max_in:.3dot}}: reclamp as before; `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.east_side_width_mm:in.3dot}}))`; run dt-arbor-pedestal-01-width again and mic again. Under {{cad.east_side_width_min_in:.3dot}}: the blank is scrap. After a shift, before the next blank goes in: `G54` Z0 on the stacks' top again, as op 60."
+instruction = "Over {{cad.east_side_width_max_in:.3dot}}: reclamp as before; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.east_side_width_mm:in.3dot}})>`; run dt-arbor-pedestal-01-width again and mic again. Under {{cad.east_side_width_min_in:.3dot}}: the blank is scrap. After a shift, before the next blank goes in: `G54` Z0 on the stacks' top again, as op 60."
 
 [[setups]]
 machine_kind = "other"
@@ -570,7 +570,7 @@ milling_cuts = [
 # band and leaves the gap under the strap (F to N less F to the floor less
 # J, Setup 7) unchanged. The far face then takes s less; at
 # near_end_depth_max F to N, Setup 8 still faces .010 off F.
-instruction = "Over {{process.depth_top_max_mm:in.4dot}}: reclamp as before; `G10 L20 P1 Z(the DRO Z + (the reading − {{process.depth_top_mm:in.4dot}}))`; run dt-arbor-pedestal-02-depth again and read again. Under {{process.depth_top_min_mm:in.4dot}} but {{cad.near_end_depth_max_in:.3dot}} or more: write s = {{process.depth_top_mm:in.4dot}} less the reading on W, by the blank's number; Setup 5 cuts the step s nearer F and the far face takes s less. Under {{cad.near_end_depth_max_in:.3dot}}: the part is scrap. After a shift, before the next blank goes in: `G54` Z0 on the stacks' top again, as op 100."
+instruction = "Over {{process.depth_top_max_mm:in.4dot}}: reclamp as before; `G10 L20 P1 Z<the DRO Z + (the reading − {{process.depth_top_mm:in.4dot}})>`; run dt-arbor-pedestal-02-depth again and read again. Under {{process.depth_top_min_mm:in.4dot}} but {{cad.near_end_depth_max_in:.3dot}} or more: write s = {{process.depth_top_mm:in.4dot}} less the reading on W, by the blank's number; Setup 5 cuts the step s nearer F and the far face takes s less. Under {{cad.near_end_depth_max_in:.3dot}}: the part is scrap. After a shift, before the next blank goes in: `G54` Z0 on the stacks' top again, as op 100."
 
 [[setups]]
 machine_kind = "other"
@@ -608,7 +608,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A sawn patch left on the seat: abort the file; `G10 L20 P1 Z(the DRO Z + .0100)`; run dt-arbor-pedestal-03-seat again from the top and look again."
+instruction = "A sawn patch left on the seat: abort the file; `G10 L20 P1 Z<the DRO Z + .0100>`; run dt-arbor-pedestal-03-seat again from the top and look again."
 
 [[setups.operations]]
 fluid = "drill"
@@ -659,11 +659,11 @@ instruction_detailed = "Before the first part goes in, the stacks in place and t
 
 [[setups.operations]]
 instruction = "The part clamped as Holding says: `G54` X0 the seat (the RIGHT end), Y0 the fixed jaw's face (W): 3D probe. A part marked s (Setup 3): Z0 lowered by s; this setup's last op puts it back."
-instruction_detailed = "The part clamped as Holding says. 3D probe: touch the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0549`; the seat (the part's RIGHT end) toward −X, `G10 L20 P1 X.0549` (plus: the ball's centre is right of the end). A part marked s (Setup 3): `G10 L20 P1 Z(the DRO Z + s)`; write t = s on the sheet (t = 0 unmarked)."
+instruction_detailed = "The part clamped as Holding says. 3D probe: touch the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0549`; the seat (the part's RIGHT end) toward −X, `G10 L20 P1 X.0549` (plus: the ball's centre is right of the end). A part marked s (Setup 3): `G10 L20 P1 Z<the DRO Z + s>`; write t = s on the sheet (t = 0 unmarked)."
 
 [[setups.operations]]
 instruction = "First blank only: prove dt-arbor-pedestal-04-step-bore in air with Z0 raised {{process.step_prove_raise_mm:in.3dot}} in, not 1.000: at 1.000 the V drill would reach the uncut near end. Then Z0 back."
-instruction_detailed = "First blank only: `G10 L20 P1 Z(the DRO Z − {{process.step_prove_raise_mm:in.4dot}})`: the drill's point then stands above N. Run dt-arbor-pedestal-04-step-bore, watching each move cut only air. Then `G10 L20 P1 Z(the DRO Z + {{process.step_prove_raise_mm:in.4dot}})`."
+instruction_detailed = "First blank only: `G10 L20 P1 Z<the DRO Z − {{process.step_prove_raise_mm:in.4dot}}>`: the drill's point then stands above N. Run dt-arbor-pedestal-04-step-bore, watching each move cut only air. Then `G10 L20 P1 Z<the DRO Z + {{process.step_prove_raise_mm:in.4dot}}>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -722,10 +722,10 @@ gauge_checks = [
 # lowering adds to t, which the setup's last op takes back before the next
 # pedestal: Z0 is set on the stacks only before the first part.
 instruction = "Strap or foot over its band: reclamp as before (Z0 stays where this part left it) and pick X0 up again on the seat, as the setup's first op, the foot's excess right of the seat; lower `G54` Z by the strap's excess over its target; run dt-arbor-pedestal-04-step-bore to the `M6 T2` (its upper levels cut air). Unclamp; op 260 again."
-instruction_detailed = "Strap or foot over: reclamp; 3D probe on the seat toward −X, `G10 L20 P1 X(.0549 − e)`, e the foot's reading less {{cad.foot_top_height_mm:in.4dot}} (0 with the foot in band): X0 moves e toward +X, the step's wall e toward the seat. The strap's target: {{process.step_floor_mm:in.4dot}} less s (s = 0 unmarked). `G10 L20 P1 Z(the DRO Z + (the strap reading − the target))`; add the strap reading − the target to t (the strap in band: skip it). Run dt-arbor-pedestal-04-step-bore; feed hold at the `M6 T2` and reset (the bore is drilled). Unclamp; op 260 again."
+instruction_detailed = "Strap or foot over: reclamp; 3D probe on the seat toward −X, `G10 L20 P1 X<.0549 − e>`, e the foot's reading less {{cad.foot_top_height_mm:in.4dot}} (0 with the foot in band): X0 moves e toward +X, the step's wall e toward the seat. The strap's target: {{process.step_floor_mm:in.4dot}} less s (s = 0 unmarked). `G10 L20 P1 Z<the DRO Z + (the strap reading − the target)>`; add the strap reading − the target to t (the strap in band: skip it). Run dt-arbor-pedestal-04-step-bore; feed hold at the `M6 T2` and reset (the bore is drilled). Unclamp; op 260 again."
 
 [[setups.operations]]
-instruction = "Every part, kept or scrap, before the next goes in: `G10 L20 P1 Z(the DRO Z − t)`: Z0 is the stacks' top again."
+instruction = "Every part, kept or scrap, before the next goes in: `G10 L20 P1 Z<the DRO Z − t>`: Z0 is the stacks' top again."
 
 [[setups]]
 machine_kind = "other"
@@ -859,7 +859,7 @@ steps = [
 
 [[setups.operations]]
 instruction = "Before the blank goes in, `G54` Z0: T above the stacks' top, the 3D probe touched on the fixed-jaw stack, the jaws open."
-instruction_detailed = "The 1 in + 1/2 in stacks in place and the jaws open: 3D probe, ball over the fixed-jaw stack's top: `G10 L20 P1 Z(−T)`. Raise Z."
+instruction_detailed = "The 1 in + 1/2 in stacks in place and the jaws open: 3D probe, ball over the fixed-jaw stack's top: `G10 L20 P1 Z<−T>`. Raise Z."
 
 [[setups.operations]]
 instruction = "The blank clamped as Holding says: `G54` X0 its LEFT side, Y0 the fixed jaw's face: 3D probe."
@@ -879,7 +879,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over T: clamp it again as before and pick X0 up again on its LEFT side with the 3D probe (as op 440; Y0, the fixed jaw, stands); `G10 L20 P1 Z(the DRO Z + (the reading − T))`; run dt-arbor-pedestal-07-pad again and mic again. Under T less {{process.pad_finish_band_mm:in.3dot}}: saw a new pad blank (op 40) and make the pad again in this setup."
+instruction = "Over T: clamp it again as before and pick X0 up again on its LEFT side with the 3D probe (as op 440; Y0, the fixed jaw, stands); `G10 L20 P1 Z<the DRO Z + (the reading − T)>`; run dt-arbor-pedestal-07-pad again and mic again. Under T less {{process.pad_finish_band_mm:in.3dot}}: saw a new pad blank (op 40) and make the pad again in this setup."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -917,7 +917,7 @@ steps = [
 
 [[setups.operations]]
 instruction = "`G54` X0 and Y from the bore: 3D probe on its walls; the seat is Y0, {{cad.arbor_bore_height_in:.3dot}} from the bore's centre (the jaws close on the foot: nothing else is reachable)."
-instruction_detailed = "3D probe in the bore, its ball .10 below F. X: on the bore's left wall `G10 L20 P1 X0`; on its right wall read the DRO X; MDI `G0 X(half that reading)`; `G10 L20 P1 X0`. Y: on the bore's wall toward the moving jaw `G10 L20 P1 Y0`; on the wall toward the fixed jaw read the DRO Y; MDI `G0 Y(half that reading)`; `G10 L20 P1 Y-{{cad.arbor_bore_height_mm:in.4dot}}`."
+instruction_detailed = "3D probe in the bore, its ball .10 below F. X: on the bore's left wall `G10 L20 P1 X0`; on its right wall read the DRO X; MDI `G0 X<half that reading>`; `G10 L20 P1 X0`. Y: on the bore's wall toward the moving jaw `G10 L20 P1 Y0`; on the wall toward the fixed jaw read the DRO Y; MDI `G0 Y<half that reading>`; `G10 L20 P1 Y-{{cad.arbor_bore_height_mm:in.4dot}}`."
 
 [[setups.operations]]
 instruction = "Before dt-arbor-pedestal-08-outline cuts W away: 3D probe on W toward −X, its ball .10 below F: the DRO X less .0549 (the probe's radius) is the bore from W."
@@ -926,7 +926,7 @@ gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.arbor_bore_lateral_band
 
 [[setups.operations]]
 instruction = "`G54` Z0: N, from F. The 3D probe touched on F over the foot, Z set to this pedestal's F-to-N reading (op 400)."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X0 Y-.1000`: the ball over the foot. 3D probe on F: `G10 L20 P1 Z(the F-to-N reading)`."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X0 Y-.1000`: the ball over the foot. 3D probe on F: `G10 L20 P1 Z<the F-to-N reading>`."
 
 # dt-arbor-pedestal-08-outline stays on the chart setting, its cuts as they were: the outline finish
 # (.410 deep) is deeper than any measured cut, and the outline rough (.187

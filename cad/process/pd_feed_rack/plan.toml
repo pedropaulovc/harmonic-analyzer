@@ -149,8 +149,8 @@ standing = true
 title = "This job"
 rows = [
   ["Tooth centres", "Each tap goes on a tooth's centre. Where the teeth fall on a sawn piece is unknown, so Setup 2 measures each tap's tooth from an end and Setup 3 zeroes X on it, hole by hole. The tables carry every number; write each one in."],
-  ["X0 onto a hole", "X0 on the LEFT end, the axes stopped: MDI `G53 G0 Z0`, then `G0 X(the hole's E + t)`; the DRO X reads that E + t, the spindle over the hole's tooth. Then `G10 L20 P1 X0`: X0 is on the tooth, the DRO X reads 0.0000."],
-  ["X0 back to the LEFT end", "Over the hole: MDI `G53 G0 Z0`, then `G0 X0`, the DRO X reading 0.0000; then `G10 L20 P1 X(the hole's E + t)`: X0 is on the LEFT end again, the DRO X reads that E + t."],
+  ["X0 onto a hole", "X0 on the LEFT end, the axes stopped: MDI `G53 G0 Z0`, then `G0 X<the hole's E + t>`; the DRO X reads that E + t, the spindle over the hole's tooth. Then `G10 L20 P1 X0`: X0 is on the tooth, the DRO X reads 0.0000."],
+  ["X0 back to the LEFT end", "Over the hole: MDI `G53 G0 Z0`, then `G0 X0`, the DRO X reading 0.0000; then `G10 L20 P1 X<the hole's E + t>`: X0 is on the LEFT end again, the DRO X reads that E + t."],
   ["Rack spares", "The rack gives four 10.75 pieces: the part and three spares. A hole off its tooth scraps the piece (about $63 of rack): saw another and start again at Setup 2."],
 ]
 
@@ -461,7 +461,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "Still clamped, the 3D probe in: the length L on the work X DRO."
 instruction_detailed = "3D probe on the RIGHT end toward −X: the work X DRO reads L + .0549 (X0 is the milled left end). Write L = that reading − .0549 here."
-inspection = "DRO {{process.length_dro_min_mm:in.4dot}}–{{process.length_dro_max_mm:in.4dot}}: the length {{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}}. Over: write the excess, L − {{process.length_target_mm:in.4dot}}; `G10 L20 P1 X(the DRO X + the excess)`; run pd-feed-rack-02-right again; after it ends, `G10 L20 P1 X(the DRO X − the excess)`, back to the left end; check again. Under: scrap it and saw another piece (Setup 1)."
+inspection = "DRO {{process.length_dro_min_mm:in.4dot}}–{{process.length_dro_max_mm:in.4dot}}: the length {{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}}. Over: write the excess, L − {{process.length_target_mm:in.4dot}}; `G10 L20 P1 X<the DRO X + the excess>`; run pd-feed-rack-02-right again; after it ends, `G10 L20 P1 X<the DRO X − the excess>`, back to the left end; check again. Under: scrap it and saw another piece (Setup 1)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_end_length_band_mm}}" }]
 table = { columns = ["DRO reading", "L = reading − .0549"], rows = [["____", "L = ____"]] }
 

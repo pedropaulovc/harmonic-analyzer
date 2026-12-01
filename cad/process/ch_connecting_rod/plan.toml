@@ -772,7 +772,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "First load only: unclamp, lift out the blank against the fixed jaw, mic the fork near its right end, then put it back flush and clamp again."
-inspection = "Fork {{process.fork_thickness_mm:in.4dot}} ±.001 over D and F: this traveler's in-process target (the drawing prints the fork ({{cad.fork_far_face_thickness_in:.3dot}}) REF; the tines and the ring's faces are set from it). Over: `G10 L20 P1 Z(the DRO Z + (the reading − {{process.fork_thickness_mm:in.4dot}}))`, and run ch-connecting-rod-01-rough-2 again. Under: the load's two blanks are scrap; touch Z0 on the plate again before the next load."
+inspection = "Fork {{process.fork_thickness_mm:in.4dot}} ±.001 over D and F: this traveler's in-process target (the drawing prints the fork ({{cad.fork_far_face_thickness_in:.3dot}}) REF; the tines and the ring's faces are set from it). Over: `G10 L20 P1 Z<the DRO Z + (the reading − {{process.fork_thickness_mm:in.4dot}})>`, and run ch-connecting-rod-01-rough-2 again. Under: the load's two blanks are scrap; touch Z0 on the plate again before the next load."
 gauge_checks = [{ gauge = "micrometers", band_mm = [6.0706, 6.1214] }]
 
 [[setups.operations]]
@@ -800,7 +800,7 @@ beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_pitch_mm
 # edges, so from the jaws, after the shift.
 [[setups.operations]]
 instruction = "Every load, before the pair goes in (the vise open, the plate alone on the parallels): `G54` Y0 from W, this load's width, with the 3D probe on the fixed jaw's face as in Setup 2. X stays."
-instruction_detailed = "W = the sum of the two widths written on this load's blanks in Setup 1. Turned over as one stack, both blanks' centre lines move by 4.0000 − W. 3D probe, its ball .10 below the jaw top, on the fixed jaw's face from the work side toward +Y: `G10 L20 P1 Y(−.0549 + (W − 4.0000))`, which puts Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Example: W = 3.9940 enters `G10 L20 P1 Y-.0609` and moves Y0 .0060 toward the fixed jaw. Then turn the pair over and clamp it as in the Holding."
+instruction_detailed = "W = the sum of the two widths written on this load's blanks in Setup 1. Turned over as one stack, both blanks' centre lines move by 4.0000 − W. 3D probe, its ball .10 below the jaw top, on the fixed jaw's face from the work side toward +Y: `G10 L20 P1 Y<−.0549 + (W − 4.0000)>`, which puts Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Example: W = 3.9940 enters `G10 L20 P1 Y-.0609` and moves Y0 .0060 toward the fixed jaw. Then turn the pair over and clamp it as in the Holding."
 
 [[setups.operations]]
 instruction = "`G54` Z0: face D, the top of the blank against the fixed jaw, with the 3D probe."
@@ -855,7 +855,7 @@ tool = "em-eighth"
 drilling = "none"
 sizing = "other"
 instruction = "Same file, `M6 T2` (set 2800): the band round each ring to the finished floor. Every load, still clamped, the file ended: the faces below D on both blanks (the shank's on the first load only: the file cuts it from the ring face's Z0)."
-inspection = "Ring's face {{cad.ring_near_face_offset_min_in:.4dot}}–{{cad.ring_near_face_offset_max_in:.4dot}} below D, the shank's {{cad.shank_near_face_offset_min_in:.3dot}}–{{cad.shank_near_face_offset_max_in:.3dot}}: depth rod, to .0005, from the frame's top between the blanks. Shallow: `G10 L20 P1 Z(the DRO Z + the shortfall)`, the file again. Deep: scrap that blank."
+inspection = "Ring's face {{cad.ring_near_face_offset_min_in:.4dot}}–{{cad.ring_near_face_offset_max_in:.4dot}} below D, the shank's {{cad.shank_near_face_offset_min_in:.3dot}}–{{cad.shank_near_face_offset_max_in:.3dot}}: depth rod, to .0005, from the frame's top between the blanks. Shallow: `G10 L20 P1 Z<the DRO Z + the shortfall>`, the file again. Deep: scrap that blank."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.ring_near_face_offset_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.shank_near_face_offset_band_mm}}" },
@@ -898,7 +898,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Later loads only, after ch-connecting-rod-04-end-trim: if the first load's ring check lowered Z0, lower it again now by the excess written on this sheet then: `G10 L20 P1 Z(the DRO Z + the written excess)`."
+instruction = "Later loads only, after ch-connecting-rod-04-end-trim: if the first load's ring check lowered Z0, lower it again now by the excess written on this sheet then: `G10 L20 P1 Z<the DRO Z + the written excess>`."
 
 # Not measured: owner (Pedro), 2026-11-22, on full-width passes: "same log
 # new dechatter issues to try full radial depth but shallow axial" (#3428).
@@ -929,7 +929,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "First load only: unclamp, lift out the blank against the fixed jaw and mic its ring and shank, then put it back flush and clamp again."
-inspection = "Ring {{cad.ring_far_face_thickness_min_in:.4dot}}–{{cad.ring_far_face_thickness_max_in:.4dot}} thick; shank {{cad.shank_far_face_thickness_min_in:.3dot}}–{{cad.shank_far_face_thickness_max_in:.3dot}} (the micrometers). Ring over: write the excess (the reading − {{cad.ring_far_face_thickness_in:.4dot}}) on this sheet for the later loads; `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.ring_far_face_thickness_in:.4dot}}))`, and run ch-connecting-rod-05-finish-2 again. Ring under, or shank outside its band: the load is scrap; touch Z0 on the plate again before the next load."
+inspection = "Ring {{cad.ring_far_face_thickness_min_in:.4dot}}–{{cad.ring_far_face_thickness_max_in:.4dot}} thick; shank {{cad.shank_far_face_thickness_min_in:.3dot}}–{{cad.shank_far_face_thickness_max_in:.3dot}} (the micrometers). Ring over: write the excess (the reading − {{cad.ring_far_face_thickness_in:.4dot}}) on this sheet for the later loads; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.ring_far_face_thickness_in:.4dot}})>`, and run ch-connecting-rod-05-finish-2 again. Ring under, or shank outside its band: the load is scrap; touch Z0 on the plate again before the next load."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.ring_far_face_thickness_band_mm}}" },
   { gauge = "micrometers", band_mm = "{{cad.shank_far_face_thickness_band_mm}}" },
@@ -1066,9 +1066,9 @@ milling_cuts = [
 steps = [
   { kind = "action", text = "Every load, ch-connecting-rod-07-slot ended, spindle stopped, still clamped: the witness lines and the slot of the fork against the fixed jaw." },
   { kind = "check", text = "Lines unbroken; width {{cad.fork_slot_width_min_in:.4dot}}–{{cad.fork_slot_width_max_in:.4dot}}: the .1040 gauge block enters, the .1080 does not." },
-  { kind = "stop", text = "Width tight, near tine in band: `G10 L20 P1 Z(the DRO Z − s)`, s = .1040 − the largest block that enters + .001; run ch-connecting-rod-07-slot again; check again. A line broken: redo the first-load saw ops before the next load." },
+  { kind = "stop", text = "Width tight, near tine in band: `G10 L20 P1 Z<the DRO Z − s>`, s = .1040 − the largest block that enters + .001; run ch-connecting-rod-07-slot again; check again. A line broken: redo the first-load saw ops before the next load." },
 ]
-inspection = "Every load: near tine {{cad.fork_slot_near_tine_min_in:.4dot}}–{{cad.fork_slot_near_tine_max_in:.4dot}}, far {{cad.fork_slot_far_tine_min_in:.4dot}}–{{cad.fork_slot_far_tine_max_in:.4dot}} (jaw tips at the crown); depth {{cad.fork_slot_depth_min_in:.3dot}}–{{cad.fork_slot_depth_max_in:.3dot}} from the crown (depth rod). Shallow: `G10 L20 P1 X(the DRO X + the shortfall)`, the file again, check, then at once `G10 L20 P1 X(the DRO X − the shortfall)`. Width over, a tine out or depth deep: REJECT; scrap once unclamped, make another."
+inspection = "Every load: near tine {{cad.fork_slot_near_tine_min_in:.4dot}}–{{cad.fork_slot_near_tine_max_in:.4dot}}, far {{cad.fork_slot_far_tine_min_in:.4dot}}–{{cad.fork_slot_far_tine_max_in:.4dot}} (jaw tips at the crown); depth {{cad.fork_slot_depth_min_in:.3dot}}–{{cad.fork_slot_depth_max_in:.3dot}} from the crown (depth rod). Shallow: `G10 L20 P1 X<the DRO X + the shortfall>`, the file again, check, then at once `G10 L20 P1 X<the DRO X − the shortfall>`. Width over, a tine out or depth deep: REJECT; scrap once unclamped, make another."
 gauge_checks = [
   { gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.fork_slot_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.fork_slot_depth_band_mm}}" },

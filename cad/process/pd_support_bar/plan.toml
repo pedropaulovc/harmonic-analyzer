@@ -470,7 +470,7 @@ instruction_detailed = "Mic the bottom edge to T at the blank's middle; write it
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top (the bottom edge), from op 70's miked width and the 3D probe touched on T at the blank's middle."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{process.z_touch_b_x_mm:in.4dot}} Y{{process.z_touch_top_y_mm:in.4dot}}` (the blank's middle, over T). 3D probe, ball over T: `G10 L20 P1 Z(the op 70 miked width)`. Probe out; console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{process.z_touch_b_x_mm:in.4dot}} Y{{process.z_touch_top_y_mm:in.4dot}}` (the blank's middle, over T). 3D probe, ball over T: `G10 L20 P1 Z<the op 70 miked width>`. Probe out; console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -486,7 +486,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.bottom_face_height_max_in:.3dot}}: wipe the bottom edge and the parallels clean (a chip under the bar is the usual cause), repeat this setup from op 70, miking the middle again, and run pd-support-bar-02-top again. Marking fluid left on T: the same, but at op 80 enter `G10 L20 P1 Z(the new op 70 miked width + .0020)`: the skim goes .002 deeper. Under {{cad.bottom_face_height_min_in:.3dot}}, or fluid still left: T cannot go lower: scrap it and make another from Setup 1."
+instruction = "Over {{cad.bottom_face_height_max_in:.3dot}}: wipe the bottom edge and the parallels clean (a chip under the bar is the usual cause), repeat this setup from op 70, miking the middle again, and run pd-support-bar-02-top again. Marking fluid left on T: the same, but at op 80 enter `G10 L20 P1 Z<the new op 70 miked width + .0020>`: the skim goes .002 deeper. Under {{cad.bottom_face_height_min_in:.3dot}}, or fluid still left: T cannot go lower: scrap it and make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"

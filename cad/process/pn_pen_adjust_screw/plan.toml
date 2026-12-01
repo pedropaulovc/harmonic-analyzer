@@ -318,7 +318,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], 
 
 [[setups.operations]]
 instruction = "`G54` Y0 the blank's axis from the fixed jaw, X0 the head end: 3D probe."
-instruction_detailed = "3D probe. Y, before the blank goes in, the vise open: on the fixed jaw's face toward +Y, `G10 L20 P1 Y(the miked O.D./2 − .0549)`; for .2500, Y.0701. X, the blank clamped: its ball level with the blank's axis, on the head end toward +X, `G10 L20 P1 X-.0549`."
+instruction_detailed = "3D probe. Y, before the blank goes in, the vise open: on the fixed jaw's face toward +Y, `G10 L20 P1 Y<the miked O.D./2 − .0549>`; for .2500, Y.0701. X, the blank clamped: its ball level with the blank's axis, on the head end toward +X, `G10 L20 P1 X-.0549`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the top of the O.D., touched with the 3D probe over the axis."

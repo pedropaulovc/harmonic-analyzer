@@ -412,7 +412,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A cold-finished patch left: `G10 L20 P1 Z(the DRO Z + .0100)`; run ch-fulcrum-keeper-01-far again and check again."
+instruction = "A cold-finished patch left: `G10 L20 P1 Z<the DRO Z + .0100>`; run ch-fulcrum-keeper-01-far again and check again."
 
 [[setups.operations]]
 instruction = "Unclamp; mark this face F (marking fluid and a scribed F)."
@@ -448,7 +448,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.far_side_width_max_in:.3dot}}: reclamp as before; pick up X0 (the left end) and Y0 (the fixed jaw) again with the 3D probe as at this setup's start (Z0 stays the stacks' top); `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.far_side_width_mm:in.3dot}}))`; run ch-fulcrum-keeper-02-width again and mic again. Under {{cad.far_side_width_min_in:.3dot}}: the blank is scrap."
+instruction = "Over {{cad.far_side_width_max_in:.3dot}}: reclamp as before; pick up X0 (the left end) and Y0 (the fixed jaw) again with the 3D probe as at this setup's start (Z0 stays the stacks' top); `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.far_side_width_mm:in.3dot}})>`; run ch-fulcrum-keeper-02-width again and mic again. Under {{cad.far_side_width_min_in:.3dot}}: the blank is scrap."
 
 [[setups]]
 machine_kind = "other"
@@ -486,7 +486,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A sawn patch left: abort the file; `G10 L20 P1 Z(the DRO Z + .0100)`; run ch-fulcrum-keeper-03-seat again from the start and check again at its `M6 T2` stop."
+instruction = "A sawn patch left: abort the file; `G10 L20 P1 Z<the DRO Z + .0100>`; run ch-fulcrum-keeper-03-seat again from the start and check again at its `M6 T2` stop."
 
 [[setups.operations]]
 fluid = "drill"
@@ -661,7 +661,7 @@ instruction = "If any of the three reads under its band (Op 240): the part is sc
 instruction = "If the lug, the length or the foot reads over its band (Op 240): work out the re-cut's two shifts. X shift e: the foot over: the foot reading − {{cad.foot_top_height_mm:in.3dot}}; else 0. Z drop d (one drop thins the lug and shortens the length alike): the lug over: the lug reading − {{cad.lug_outer_face_thickness_mm:in.4dot}}; only the length over: the length reading − {{cad.foot_tip_length_mm:in.3dot}}, at most the lug reading − {{cad.lug_outer_face_thickness_min_in:.4dot}} − .001 and never under 0; only the foot over: 0. If the length reading − d would fall under {{cad.foot_tip_length_min_in:.3dot}}: d = 0. Then Op 270."
 
 [[setups.operations]]
-instruction = "If the lug, the length or the foot read over (Op 260): with e or d not 0, reclamp as before; pick up X0 (the seat) and Y0 (the fixed jaw) with the 3D probe as at this setup's start, then `G10 L20 P1 X(the DRO X + e)` and `G10 L20 P1 Z(the DRO Z + d)` (Z0 then sits d under the stacks' top); run ch-fulcrum-keeper-05-step again (its upper levels cut air); unclamp and mic as in Op 240. With both 0: no re-cut; the Check below with Op 240's readings."
+instruction = "If the lug, the length or the foot read over (Op 260): with e or d not 0, reclamp as before; pick up X0 (the seat) and Y0 (the fixed jaw) with the 3D probe as at this setup's start, then `G10 L20 P1 X<the DRO X + e>` and `G10 L20 P1 Z<the DRO Z + d>` (Z0 then sits d under the stacks' top); run ch-fulcrum-keeper-05-step again (its upper levels cut air); unclamp and mic as in Op 240. With both 0: no re-cut; the Check below with Op 240's readings."
 inspection = "All three in band: Setup 7. The lug still over (d was 0): rub O flat on the stone's 320 face until it miks in band. The length still over (d was capped): rub the foot tip flat on the stone's 320 face, square to I, until it miks in band (Setup 8 reads the foot hole from it). Then Setup 7."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.lug_outer_face_thickness_band_mm}}" },

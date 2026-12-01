@@ -357,7 +357,7 @@ instruction_detailed = "Before clamping: mic B to A at the blank's middle; write
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top (edge B), from that reading and the 3D probe touched on edge A at the blank's middle."
-instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X4.6000 Y-.1875`, the ball over edge A at the blank's middle: `G10 L20 P1 Z(the B-to-A width miked above)`. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
+instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X4.6000 Y-.1875`, the ball over edge A at the blank's middle: `G10 L20 P1 Z<the B-to-A width miked above>`. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -405,7 +405,7 @@ instruction_detailed = "Clamp it as Holding says, tapping it down onto the stack
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top (F), from that reading and the 3D probe on the back face over the jaws."
-instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X{{process.z_touch_left_x_mm:in.4dot}} Y-.4200`, the ball over the back face at the middle of the jaws: `G10 L20 P1 Z(the F-to-back thickness miked before clamping)`."
+instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X{{process.z_touch_left_x_mm:in.4dot}} Y-.4200`, the ball over the back face at the middle of the jaws: `G10 L20 P1 Z<the F-to-back thickness miked before clamping>`."
 
 # Not measured (#3427): the end's side cut is deeper than the 1/2 in end
 # mill's measured envelope (6.6 mm, settings.em-half-carbide-1018-v6-deep)
@@ -516,10 +516,10 @@ instruction_detailed = "Clamp it as Holding says. 3D probe on the milled LEFT en
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top (F), from that reading and the 3D probe on the back face over the jaws."
-instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X{{process.z_touch_right_x_mm:in.4dot}} Y-.4200`, the ball over the back face at the middle of the jaws: `G10 L20 P1 Z(the F-to-back thickness miked before clamping)`. Probe out; console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
+instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X{{process.z_touch_right_x_mm:in.4dot}} Y-.4200`, the ball over the back face at the middle of the jaws: `G10 L20 P1 Z<the F-to-back thickness miked before clamping>`. Probe out; console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
 
 [[setups.operations]]
-instruction = "Pickup check before cutting, R the F-to-back thickness miked before clamping: MDI `G0 Z(R + .1969)`, then `G0 X{{cad.axle_bore_station_mm:in.4dot}} Y-{{cad.axle_bore_height_mm:in.4dot}}`, then `G0 Z(R + .0394)`: the end mill's tip stands centred over the drilled axle bore (look across it from the front and from the side). Off by a visible amount: stop and set X0 again."
+instruction = "Pickup check before cutting, R the F-to-back thickness miked before clamping: MDI `G0 Z<R + .1969>`, then `G0 X{{cad.axle_bore_station_mm:in.4dot}} Y-{{cad.axle_bore_height_mm:in.4dot}}`, then `G0 Z<R + .0394>`: the end mill's tip stands centred over the drilled axle bore (look across it from the front and from the side). Off by a visible amount: stop and set X0 again."
 
 # Not measured (#3427): as mg-wheel-bar-03-left's left end. Owner, Pedro, 2026-11-22: "log
 # new dechatter issues to try deep axial cuts but with shallow radial depth".
@@ -598,7 +598,7 @@ instruction_detailed = "Before clamping: mic T to B at the bar's middle; write i
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top (T), from that reading and the 3D probe touched on edge B at the bar's middle."
-instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X4.6000 Y-.1875`, the ball over edge B: `G10 L20 P1 Z(the T-to-B width miked above)`."
+instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X4.6000 Y-.1875`, the ball over edge B: `G10 L20 P1 Z<the T-to-B width miked above>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
