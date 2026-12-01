@@ -417,7 +417,7 @@ def context(
     tq, t1 = numbers["em-quarter"], numbers["em-one"]
     slot_window = ((shoulder_x, pilot_end_x), (-d1, d1))
 
-    def slot_checks(name: str, o: float, z_levels: list[float], loads: bool) -> list[list[Any]]:
+    def slot_checks(name: str, o: float, loads: bool) -> list[list[Any]]:
         centre_points = [
             [_r(x), _r(y)]
             for x in (seat_end_x, (seat_end_x + end_x) / 2, end_x)
@@ -461,10 +461,10 @@ def context(
         [PROGRAMS[0][0], "air_feed", {"z_top": grip_top}],
         [PROGRAMS[0][0], "cleared", {"points": flat_points, "radius": dq / 2, "z": _r(flat_z)}],
         [PROGRAMS[0][0], "keep_out", {"radius": dq / 2, "boxes": [*jaws, grip_box, neck_box]}],
-        *slot_checks(PROGRAMS[1][0], rough_o, levels, True),
+        *slot_checks(PROGRAMS[1][0], rough_o, True),
     ]
     for (name, _keys), w in zip(PROGRAMS[2:], WALL_WIDTHS_IN):
-        expect += slot_checks(name, walls[w], wall_levels, False)
+        expect += slot_checks(name, walls[w], False)
 
     return {
         "stem": STEM,

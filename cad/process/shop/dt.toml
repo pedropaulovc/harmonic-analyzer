@@ -127,6 +127,9 @@ description = "Shop-made round cutting arbor kit for T024: MHA-DT-03-TL-07 arbor
 [tools.dt-cone-gear-round-arbor-nut]  # inventory fixtures.dt-cone-gear-round-arbor-nut; MHA-DT-03-TL-07's #8-32 thread is accepted on it
 description = "#8-32 UNC hex machine screw nut, 11/32 across flats (McMaster 90480A009), the round arbor kit's nut"
 short = "#8-32 nut"
+[tools.dt-cone-gear-tl-vn-arbor-nut]  # inventory fixtures.dt-cone-gear-tl-vn-arbor-nut; MHA-DT-03-TL-03's 1/4-28 thread is accepted on it
+description = "1/4-28 UNF grade 5 hex nut, 7/16 across flats (McMaster 95462A505), the keyed arbor kit's nut MHA-DT-03-TL-VN-50"
+short = "1/4-28 nut"
 [tools.dt-cone-gear-index-plate]  # MHA-DT-03 tooth indexing
 description = "Shop-made dividing-head index plate MHA-DT-03-TL-01 for the cone gears"
 [tools.dt-cone-tip-cutter-bar]  # MHA-DT-37 holder for the form cutter

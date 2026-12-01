@@ -287,6 +287,11 @@ short = "smooth file"
 ref = "jig-files"
 
 [[tools]]
+id = "nut"
+name = "The kit's 1/4-28 hex nut MHA-DT-03-TL-VN-50 (McMaster 95462A505)"
+ref = "dt-cone-gear-tl-vn-arbor-nut"
+
+[[tools]]
 id = "em-quarter"
 name = "1/4 in 3-flute carbide end mill"
 ref = "endmill-carbide-3fl-1-4"
@@ -323,7 +328,7 @@ feed = "saw arm lowered by hand"
 [[setups]]
 machine_kind = "lathe"
 title = "Turn the arbor in one chucking, the dead centre in the thread end"
-uses = ["dead-centre", "hacksaw"]
+uses = ["dead-centre", "hacksaw", "nut"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"

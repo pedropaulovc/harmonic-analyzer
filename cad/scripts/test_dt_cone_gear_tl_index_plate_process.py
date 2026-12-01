@@ -105,6 +105,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
         ("outline_path_r_mm", 53.0, "outline_path_r_mm"),
         ("tab_top_z_mm", -3.0, "tab_thickness|last level"),
         ("centre_x_mm", 58.0, "passes"),
+        ("centre_x_mm", 70.0, "from the right end"),
         ("jaw_top_over_blank_max_mm", 1.0, "jaw_top_over_blank_max_mm"),
         ("spoil_width_max_mm", 127.5, "spoil plate"),
         ("em_projection_min_mm", 6.0, "collet"),

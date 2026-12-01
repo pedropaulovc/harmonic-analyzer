@@ -417,7 +417,7 @@ def context(
     reach = r_path + r_em
     margins = {
         "left end": c[0] - reach,
-        "right end": p["blank_length_min_mm"] + c[0] - p["blank_length_mm"] - reach,
+        "right end": p["blank_length_min_mm"] - c[0] - reach,
         "fixed jaw": -c[1] - reach,
         "moving jaw": p["blank_width_mm"] + c[1] - reach,
     }
@@ -469,7 +469,7 @@ def context(
     clear = CLEAR_MM
     frames = {
         "plate": {
-            "origin": [c[0], c[1], -t],
+            "origin": [-c[0], -c[1], t],
             "axes": [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
         }
     }
