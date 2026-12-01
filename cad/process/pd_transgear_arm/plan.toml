@@ -27,14 +27,14 @@
 #     ground thickness is the drawing's 3/8 (.3750) GROUND STOCK REF.
 #
 # To order (not owned): the 12095 bar (stock.1018-ground-flat-3-8x1, one
-# 12 in length), the pin-gauge set for the pin
-# bore's one check (pin-gauges: its .127 pin must not enter, the upper end
-# of the bond clearance MHA-PD-23's drawing prints, on its smallest shank; owner ruling
-# 2026-11-24, fit audit question 4: the bore prints the .1260 reamer's
-# size with no band and the MHA-PD-23 pin is bonded in it, so the Class X
-# .1260/.1265 pair is gone from this plan; cad.pin_bore_dia_band_mm is the
-# drawing module's ANALYSIS band, which sizes the reaming op and is no
-# acceptance), and the
+# 12 in length), the pin-gauge set (pin-gauges: the pivot bore's .196/.200
+# check, and the reading of the pin bore). The pin bore prints the .1260
+# reamer's size with no band and MHA-PD-23 is TURNED TO THIS BORE: owner
+# ruling 2026-11-30 (traveler review, Q6 = B) accepts it as reamed and
+# records the largest set pin that enters it, for MHA-PD-23's traveler to
+# turn the pin to; it replaces the 2026-11-24 ruling's .127 scrap limit
+# (cad.pin_bore_dia_band_mm is the drawing module's ANALYSIS band, which
+# sizes the reaming op and is no acceptance), and the
 # two fixture screws (#10-32 x 5/8 and #4-40 x 5/8 socket head cap screws).
 # The pivot bore is the #9 drill's hole (owner ruling 2026-11-24, fit audit
 # question 6: "Pivot spacer MHA-PD-20 drilled #12 and bonded, with the arm
@@ -286,7 +286,7 @@ name = "Two-grit sharpening stone (320 face)"
 ref = "sharpening-stone-two-grit"
 [[tools]]
 id = "pin-gauges"
-name = "Pin gauges: .196 and .200 for the pivot bore and the pins beside them; .126 and .127 for the pin bore"
+name = "Pin gauges: .196 and .200 for the pivot bore and the pins beside them; the pins round .126 to read the pin bore"
 ref = "pin-gauges"
 [[tools]]
 id = "square"
@@ -470,7 +470,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "The pin bore."
-inspection = "Pin bore (drawing: Ø.126 REAM THRU, MHA-PD-23 BONDED): the .127 pin does not enter from either face, by hand, never forced. The MHA-PD-23 pin is fitted to this bore on its own traveler. Rear mouth: an even ring of break all round; its .008 ±.002 size is held by T7's depth in op 120, not gauged. .127 enters: oversize; scrap it and make another from Setup 1."
+inspection = "Pin bore (drawing: Ø.126 REAM THRU, MHA-PD-23 BONDED, TURNED TO THIS BORE): accepted as reamed. Read it: the largest set pin that enters from both faces by hand, never forced; write that size in the logbook for MHA-PD-23's traveler, which turns the pin to it. Rear mouth: an even ring of break all round; its .008 ±.002 size is held by T7's depth in op 120, not gauged."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -726,7 +726,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "Re-gauge both bores after deburring, then their spacing. Not gauged, held by pd-transgear-arm-01-holes's one clamping from one `G54` with face A on the parallels: C's Y position and its squareness to A."
-inspection = "The pivot bore's .196 and .200 pins and the pin bore's .127 pin as in Setup 2; spacing B to C: the largest set pin that enters B and the set's .126 pin in C, the calipers over both less half of each, {{cad.pin_bore_x_mm:in.4dot}} ±.002. A pin stopping at a mouth: scrape that mouth's burr again and re-gauge. The .200 pin entering B, the .127 entering C, or the spacing outside: scrap it and make another from Setup 1."
+inspection = "The pivot bore's .196 and .200 pins as in Setup 2; the pin bore read again (a larger reading replaces the logbook size); spacing B to C: the largest set pin in B and the logbook pin in C, the calipers over both less half of each, {{cad.pin_bore_x_mm:in.4dot}} ±.002. A pin stopping at a mouth: scrape that burr again and re-gauge. The .200 pin entering B or the spacing outside: scrap it; make another from Setup 1."
 gauge_checks = "other"
 
 # --- Setup 6 ------------------------------------------------------------------

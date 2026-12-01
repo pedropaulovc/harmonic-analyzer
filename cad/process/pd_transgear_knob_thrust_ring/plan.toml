@@ -38,6 +38,11 @@ adapter = "turned_bush"
 part = "pd-transgear-knob-thrust-ring"
 
 [parameters]
+# The No. 3 combined centre drill (1/4 body, .109 pilot) and its spot, for
+# the Op 40 picture (prechips draws it to scale from these).
+centre_drill_body_in = 0.25
+centre_drill_pilot_in = 0.109
+centre_spot_dia_in = 0.18
 quantity = 1
 stock_dia_in = 0.625
 # The 4 in piece on hand and the length the 3-jaw grips of it.

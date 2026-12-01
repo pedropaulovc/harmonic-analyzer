@@ -56,6 +56,11 @@ adapter = "turned_bush"
 part = "pd-transgear-pivot-spacer"
 
 [parameters]
+# The No. 1 combined centre drill (1/8 body, 3/64 pilot) and its spot, for
+# the Op 40 picture (prechips draws it to scale from these).
+centre_drill_body_in = 0.125
+centre_drill_pilot_in = 0.047
+centre_spot_dia_in = 0.10
 quantity = 1
 stock_dia_in = 0.5
 # The drawing's bonded-fit clearance on the MHA-PD-VN-57 shoulder
