@@ -246,7 +246,7 @@ machine_kind = "other"
 title = "Saw the blank"
 machine = "Saw / bench"
 indexing = "none"
-diagram = { file = "diagrams/saw.svg", alt = "The 1/2 in hex bar with one blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long marked off its end." }
+diagram = { file = "diagrams/saw.svg", alt = "To scale from the front: the 1/2 in hex piece lying on a flat on the saw bed, gripped in the saw's vise on its long end; the blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long at its left end, the blade at the trim cut (only a piece over {{process.blank_length_max_in:.2f}}). End view: a flat down, the jaws on the side corners." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -554,10 +554,10 @@ instruction = "Clean the clamp with the Cleaner-Degreaser."
 instruction = "Scuff the outside faces lightly with the 220 sanding roll for soft metals. Not in the bore or the tapped holes."
 
 [[setups.operations]]
-instruction = "Degrease again with the Cleaner-Degreaser and rinse with clear water. Hold the clamp by its ends from here on."
+instruction = "Degrease again with the Cleaner-Degreaser and rinse with clear water. From here on hold the clamp only on a clean bent copper wire through the cross bore."
 
 [[setups.operations]]
-instruction = "Swab or brush the Brass Black on every surface, into the bore and the tapped holes; let it act about one minute. Rinse in cold water; pat dry. One coat only."
+instruction = "Swab or brush the Brass Black on every surface, both ends included, into the bore and the tapped holes; turn the clamp on the wire once so where the wire touched is coated too. Let it act about one minute. Rinse in cold water; pat dry. One coat only."
 
 # One coat is this traveler's finish: the maker's darker repeat needs 0000
 # steel wool, not on record. The maker scuffs with 00 steel wool or abrasive

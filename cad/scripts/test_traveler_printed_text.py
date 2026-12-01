@@ -291,6 +291,9 @@ def test_the_standing_page_says_chatter_once_and_the_footnote_points_to_it() -> 
     assert "✓" not in chatter[0][2] and "proven" not in chatter[0][2]
     note = shop["sheet"]["unproven_note"]
     assert "✓" in note and "Chatter" in note
+    # A sheet with no ✓ prints nothing under the Tools list: the Chatter row
+    # already says the speeds are starting values.
+    assert shop["sheet"]["all_unproven_note"] == ""
 
 
 def test_the_shop_prints_no_provenance_and_no_owner() -> None:

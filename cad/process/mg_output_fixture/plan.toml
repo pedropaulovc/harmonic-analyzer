@@ -192,6 +192,10 @@ id = "cutoff"
 name = "P1 HSS cutoff blade"
 ref = "cutoff-blade-p1"
 [[tools]]
+id = "deburr"
+name = "Deburring scraper set"
+ref = "deburring-set"
+[[tools]]
 id = "files"
 name = "Files"
 ref = "jig-files"
@@ -426,7 +430,8 @@ machine_kind = "other"
 title = "Bench: deburr, chase the thread, check"
 machine = "Bench"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished fixture, side view: the free end's parting pip, the bore's two mouths, the shoulder's edge, the groove's lips and the 4-40 thread into the bore: what Setup 4 deburrs and chases." }
+uses = ["deburr"]
+diagram = { file = "diagrams/inspect.svg", alt = "The finished fixture, side view: the free end's parting pip, the bore's two mouths, the shoulder's edge, the groove's lips, the 4-40 thread into the bore and its mouth at the spigot face: what Setup 4 deburrs and chases." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -444,11 +449,18 @@ speed_kind = "other"
 tool = "tap-bottoming"
 drilling = "none"
 sizing = "other"
-instruction = "Chase the thread: run the bottoming tap in by hand from the spigot face to its .46 mark, clearing the burr the F drill raised where it crossed the thread; blow out the hole and the bore."
+instruction = "Chase the thread: run the bottoming tap in by hand from the spigot face to its .46 mark, clearing the burr the F drill raised where it crossed the thread."
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
-instruction = "Run a 4-40 screw in by hand from the spigot face: it turns freely all the way into the bore, its end showing there."
+speed_kind = "other"
+tool = "deburr"
+drilling = "none"
+sizing = "other"
+instruction = "Break the 4-40 hole's mouth at the spigot face with the scraper from the deburring set, {{cad.edge_break_in:.3dot}} max (no countersink): the #43 drill took the centre-drill spot away, so the mouth is still sharp from the taps. Blow out the hole and the bore."
+
+[[setups.operations]]
+instruction = "Run a 4-40 screw in by hand from the spigot face."
 inspection = "{{cad.tap_thread}} full to the rod bore: a 4-40 screw runs by hand from the spigot face into the bore."
 gauge_checks = "other"
 

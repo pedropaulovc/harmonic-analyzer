@@ -145,12 +145,13 @@ rebate_tab_mm = 1.524
 slot_cutter_dia_mm = 3.175
 # Setup 6's test plunge gauges the 3-flute 1/8 in cutter by its cut (three
 # flutes cannot be miked across): its cut's band is the rebate band less the
-# two wall passes. Read with the class ZZ minus pins: GO the least pin whose
-# least size is not under the band, NO-GO the largest not over it. The plunge
-# feeds at the program's plunge feed. cam.py recomputes them all.
+# two wall passes. Only its top is read, with one class ZZ minus pin, the
+# largest not over the band: an oversize cut would leave the rebate over its
+# band, past rework; an undersize one leaves the height under, which Setup
+# 6's floor-wall recut makes up. The plunge feeds at the program's plunge
+# feed. cam.py recomputes them all.
 slot_cut_min_mm = 3.048
 slot_cut_max_mm = 3.302
-slot_go_pin_in = 0.121
 slot_nogo_pin_in = 0.130
 slot_test_feed_per_min_mm = 106.68
 # The test hole: at test_y_mm from the fixed jaw's face in the waste end
@@ -377,14 +378,14 @@ instruction_detailed = "3D probe: on the fixed jaw's face beside the slice towar
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced back face, the sawn top's high point less the {{process.back_skim_mm:in.3dot}} skim."
-instruction_detailed = "3D probe, ball over the highest point of the sawn top: `G10 L20 P1 Z.0200` (the {{process.back_skim_mm:in.3dot}} skim). Console `M6 T1` (1/2 in end mill, at least 1.00 in out of the collet)."
+instruction_detailed = "3D probe, ball over the highest point of the sawn top: `G10 L20 P1 Z.0200` (the {{process.back_skim_mm:in.3dot}} skim)."
 
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ms-stop-block-01-back (`M6 T1`, 1/2 in end mill; set 2800): skim the sawn top {{process.back_skim_mm:in.3dot}} off its high point at Z0, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. A sawn patch left: `G10 L20 P1 Z(the DRO Z + .0100)`; run it again. Unclamp; mark this face BACK."
+instruction = "Run ms-stop-block-01-back (`M6 T1`: the 1/2 in end mill, at least 1.00 in out of the collet; set 2800): skim the sawn top {{process.back_skim_mm:in.3dot}} off its high point at Z0, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. A sawn patch left: `G10 L20 P1 Z(the DRO Z + .0100)`; run it again. Unclamp; mark this face BACK."
 settings = "stop-em-half-c360"
 milling_cuts = [
   { name = "back face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.back_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.bar_width_mm}}"] },
@@ -503,7 +504,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The same stacks and a third, the two 3/4 in parallels stacked (1.5 in) against the MOVING jaw, the moving-side stack moved in against it. The slice lying MATING face up on the two inner stacks, gripped across its as-bought 1-1/4 in width: end L against the FIXED jaw, the other end on the vise rod (6 in of the shop's 1/8 in O1 drill rod) lying on the outer stack, the moving jaw on the rod, so the back face seats flat; the top face to the LEFT, the locating edge to the right; centred on the jaws. Tap it down onto both inner stacks while closing the vise. The jaws grip only the waste beyond both final ends: never grip across the .56 height once the rebate is cut (the roof would bend)."
+holding = "The same stacks and a third, the two 3/4 in parallels stacked (1.5 in) against the MOVING jaw, the moving-side stack moved in against it. The slice lying MATING face up on the two inner stacks, gripped across its as-bought 1-1/4 in width: end L against the FIXED jaw, the other end on the vise rod (6 in of the shop's 1/8 in O1 drill rod) lying on the outer stack, the moving jaw on the rod, so the back face seats flat; the top face to the LEFT, the locating edge to the right; centred on the jaws. Tap it down onto both inner stacks while closing the vise. The jaws grip only the waste beyond both final ends."
 datum = "Program ms-stop-block-05-rebate. `G54`: X0 the TOP face (left), Y0 the fixed jaw's face (end L), Z0 the mating face; +Y toward the fixed jaw. The rebate runs along Y beside the roof, its ceiling {{process.roof_aim_mm:in.3dot}} in from X0 and its height {{process.rebate_height_aim_mm:in.4dot}}; it stops {{process.rebate_tab_mm:in.3dot}} short of each bar end, in the waste the end facing removes."
 diagram = { file = "diagrams/rebate.svg", alt = "The slice lying mating face up, gripped across its 1-1/4 in width on its as-bought ends, the 1/8 in vise rod between the far end and the moving jaw; the 1/8 in end mill, to scale, at the bottom of the rebate it slots along the slice beside the roof, stopping short of both ends." }
 envelope = { x_span_mm = ["{{cad.envelope_y_mm}}", "{{process.slot_cutter_dia_mm}}"], y_span_mm = ["{{process.bar_width_mm}}", "{{process.slot_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.rebate_back_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.small_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.small_mill_projection_min_mm}}"] }
@@ -529,11 +530,11 @@ settings = "stop-em-eighth-c360"
 milling_cuts = [
   { name = "slot test plunge", kind = "plunge", phase = "finish", cutter_dia_mm = "{{process.slot_cutter_dia_mm}}", stations_mm = "{{process.slot_test_x_mm}}" },
 ]
-inspection = "By pins: the {{process.slot_go_pin_in:.3dot}} (GO) enters the test hole, the {{process.slot_nogo_pin_in:.3dot}} (NO-GO) does not. The cut is then {{process.slot_go_pin_in:.3dot}}–{{process.slot_nogo_pin_in:.3dot}}, inside the {{process.slot_cut_min_mm:in.3dot}}–{{process.slot_cut_max_mm:in.3dot}} that puts the rebate's height (the cut plus two wall passes) in its band."
+inspection = "The {{process.slot_nogo_pin_in:.3dot}} pin does NOT enter the test hole: the cut is not over {{process.slot_nogo_pin_in:.3dot}}, so the rebate cannot come out over its {{cad.rebate_floor_rebate_height_max_in:.3dot}}. An undersize cut is not gauged here: it leaves the height under, which the floor wall's recut after the rebate makes up."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = ["{{process.slot_cut_min_mm}}", "{{process.slot_cut_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "Only if either pin failed: set another unchipped 1/8 in end mill at least .60 out, console `M6 T2`, and repeat the test plunge and the pins at X{{process.slot_test_x_mm:in.4dot}} Y-{{process.test_far_y_mm:in.4dot}} (the waste end by the moving jaw). That fails too: do not run the rebate; get a 1/8 in end mill that passes and note the two failed cutters in the logbook."
+instruction = "If the {{process.slot_nogo_pin_in:.3dot}} pin enters: set another unchipped 1/8 in end mill at least .60 out, console `M6 T2`, and repeat the test plunge and the pin at X{{process.slot_test_x_mm:in.4dot}} Y-{{process.test_far_y_mm:in.4dot}} (the waste end by the moving jaw). It enters there too: do not run the rebate; get a 1/8 in end mill that passes and note the two failed cutters in the logbook."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -816,7 +817,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "MHA-MS-03's traveler, Setup 3: the block lying mating face up, its plate on it, LOCATING ENDS AND EDGES FLUSH, gripped across the .84 length (never across the .56); it spots and drills #49 through the plate into the block, {{cad.plate_tap_1_drill_depth_in:.2dot}} below the mating face ({{cad.plate_tap_1_drill_depth_min_in:.2dot}}–{{cad.plate_tap_1_drill_depth_max_in:.2dot}}). Its Setup 4 opens only the plate's holes; Setup 5 scribes the pair mark across the locating corner onto this mating face. The block comes back piloted; keep it with its plate."
+instruction = "MHA-MS-03's traveler, Setup 3: the block lying mating face up, its plate on it, LOCATING ENDS AND EDGES FLUSH, gripped across the .84 length; it spots and drills #49 through the plate into the block, {{cad.plate_tap_1_drill_depth_in:.2dot}} below the mating face ({{cad.plate_tap_1_drill_depth_min_in:.2dot}}–{{cad.plate_tap_1_drill_depth_max_in:.2dot}}). Its Setup 4 opens only the plate's holes; Setup 5 scribes the pair mark across the locating corner onto this mating face. The block comes back piloted; keep it with its plate."
 
 [[setups.operations]]
 instruction = "A block made again, to pair with a plate whose holes are already open: MHA-MS-03's Setup 3 only, that plate on this block as above (its centre drill and #49 pass through the plate's open holes and pilot only this block), then its Op 140 depth check and its Setup 5 pair mark, scribed anew; its Setup 4 is skipped. Then Setup 13 here."
@@ -913,7 +914,7 @@ instruction = "Deburr the plate holes' mouths flush with the mating face (scrape
 
 [[setups.operations]]
 instruction = "Final check, the sizes accepted at their setups: length (Setup 8), height (Setup 5), the rebate and back wall (Setup 6), the chamfers (Setups 7, 9), the thumb hole (Setup 10), the plate threads (Setup 13)."
-inspection = "The plate screws its two 2-56 screws down flat, the locating ends and edges flush; a 4-40 thumbscrew runs into the rebate; if the MHA-MS-01 stick is at hand, the block slides along its full length (NOTE 1; MHA-MS-01 NOTE 1). A failure: go back to the setup listed for that feature and do what its check says."
+inspection = "The plate screws its two 2-56 screws down flat, the locating ends and edges flush; a 4-40 thumbscrew runs into the rebate. A failure: go back to the setup listed for that feature and do what its check says."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -946,4 +947,4 @@ instruction = "Fits after blackening: the plate's 2-56 screws and the 4-40 thumb
 instruction = "Still tight, a thread: chase it by hand with its tap, nothing larger: the 2-56 bottoming tap marked {{process.plate_tap_reach_mm:in.3dot}} from its point, stopped with the mark at the mating face; the 4-40 plug tap until its point just shows in the rebate, the roof untouched. Brush Brass Black into it, rinse, wipe on Barricade oil, try again. Still tight: scrap the block and make another from Setup 1; it pairs with the plate as Setup 12's last op says."
 
 [[setups.operations]]
-instruction = "Still tight, the rebate: the {{cad.rebate_floor_rebate_height_min_in:.3dot}} gauge block slips in: it does: the stick is out of its own drawing; it does not: scrape the burr as Setup 11 does and try again. Still not: scrap the block and make another from Setup 1; it pairs with the plate as Setup 12's last op says."
+instruction = "Still tight, the rebate: try the {{cad.rebate_floor_rebate_height_min_in:.3dot}} gauge block in it. It does not slip in: scrape the burr as Setup 11 does and try again; still not, scrap the block and make another from Setup 1; it pairs with the plate as Setup 12's last op says. It slips in: the rebate is in its drawing and the stick is out of its own: the block is done; tag it STICK TIGHT, REBATE GAUGED and send the stick back to the MHA-MS-01 traveler."

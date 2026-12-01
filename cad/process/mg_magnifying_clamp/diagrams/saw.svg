@@ -1,3 +1,35 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Setup 1: the blank sawn from the 1/2 in hex bar. Shell: prechips.hex_diagrams; styles: prechips.palette. -->
-<svg xmlns="http://www.w3.org/2000/svg" data-cad-template="hex-block" data-step="saw"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
+  <!-- Setup 1, Op 10: the 1/2 in hex piece lying on a flat on the miter saw's bed, gripped in the saw's vise on its long end, the blade at the trim cut that takes a piece over 1.30 down to the blank. Front view to scale at 150 px/in: the hex .500 across flats (75 px) standing on a flat, the line along its middle the two side corners; the blank at its longest, 1.30 (195 px, x 60-255); the kerf .125 (process.kerf_in, 18.75 px) right of it; the rest of the piece broken off at the right (its length is not on record). The saw bed, the vise and the blade are schematic (their sizes are not on record); the blade broken off above, a feed arrow down. End view at the right, same scale: a flat down on the bed, the vise jaws against the two side corners. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="24">Setup 1: the piece in the saw's vise, a flat down, seen from the front (to scale, 150 px/in)</text>
+  <rect class="fixture-table" x="30" y="290" width="221" height="16"/>
+  <rect class="fixture-table" x="279" y="290" width="341" height="16"/>
+  <text class="label" x="614" y="324" text-anchor="end">saw bed (schematic), a slot under the blade</text>
+  <rect class="fixture-vise" x="430" y="196" width="90" height="94"/>
+  <rect class="part-kept" x="60" y="215" width="195" height="75"/>
+  <line class="hidden" x1="60" y1="252.5" x2="255" y2="252.5"/>
+  <text class="label" x="157.5" y="240" text-anchor="middle">blank</text>
+  <rect class="part-removed" x="255" y="215" width="18.75" height="75"/>
+  <path class="part-rest" d="M273.75 215 H600 L594 228 L606 246 L594 264 L606 280 L600 290 H273.75 Z"/>
+  <rect class="clamp" x="430" y="206" width="90" height="84"/>
+  <path class="cutter" d="M255 215 V150 L258 144 L264 156 L270 144 L273.75 150 V215 Z"/>
+  <line class="arrow" x1="244" y1="160" x2="244" y2="205"/>
+  <text class="label" x="290" y="120">saw blade (schematic), feeding down at the trim cut:</text>
+  <text class="label" x="290" y="136">only a piece over {{process.blank_length_max_in:.2dot}} is sawn; the kerf {{process.kerf_in:.3dot}}</text>
+  <line class="leader" x1="288" y1="132" x2="272" y2="152"/>
+  <text class="label" x="400" y="176">saw vise (schematic),</text>
+  <text class="label" x="400" y="190">the jaw in front of the piece</text>
+  <text class="label" x="330" y="262">rest of the piece</text>
+  <line class="dims" x1="60" y1="294" x2="60" y2="352"/>
+  <line class="dims" x1="255" y1="294" x2="255" y2="352"/>
+  <line class="dims" x1="60" y1="346" x2="255" y2="346"/>
+  <text class="label" x="157.5" y="368" text-anchor="middle">blank {{process.blank_length_min_in:.2dot}}–{{process.blank_length_max_in:.2dot}}</text>
+  <text class="label" x="60" y="200">line: the side corners</text>
+  <line class="leader" x1="80" y1="204" x2="90" y2="252"/>
+  <rect class="fixture-table" x="626" y="290" width="128" height="16"/>
+  <rect class="clamp" x="633.7" y="230" width="14" height="60"/>
+  <rect class="clamp" x="734.3" y="230" width="14" height="60"/>
+  <polygon class="part-rest" points="669.35,290 712.65,290 734.3,252.5 712.65,215 669.35,215 647.7,252.5"/>
+  <text class="label" x="685" y="186" text-anchor="middle">end view: a flat</text>
+  <text class="label" x="685" y="202" text-anchor="middle">down, jaws on corners</text>
+</svg>

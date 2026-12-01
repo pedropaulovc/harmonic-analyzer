@@ -6,7 +6,7 @@
        (vise_jaw_width_mm 158.67), the blank 54.26 x 121.92 (the longest),
        the 15/16 + 9/16 in stacks 4 in long and 1/8 thick lying along the jaws
        (one against the fixed jaw, one under the sawn end, flush with it),
-       showing past the blank's sides; the rod (rod_dia_mm 6.35) between the
+       showing past the blank's sides; the 1/8 in vise rod (rod_dia_mm 3.175, 5.7 px; 6 in long, 274.3 px) lying along the moving jaw, between the
        sawn end and the moving jaw, under nothing. -->
   <rect class="clamp" x="66.0" y="50" width="285.6" height="20"/>
   <text class="label-on-clamp" x="208.8" y="64" text-anchor="middle">fixed jaw</text>
@@ -19,9 +19,9 @@
   <rect class="fixture-support" x="117.4" y="171.0" width="182.9" height="5.7"/>
   <rect class="fixture-support" x="117.4" y="183.0" width="182.9" height="5.7"/>
   <rect class="part-kept" x="160" y="70" width="97.7" height="219.5"/>
-  <circle class="part-rest" cx="208.8" cy="295.2" r="5.71"/>
-  <rect class="clamp" x="66.0" y="300.9" width="285.6" height="20"/>
-  <text class="label-on-clamp" x="305" y="314.9" text-anchor="middle">moving jaw</text>
+  <rect class="part-rest" x="71.65" y="289.5" width="274.3" height="5.7"/>
+  <rect class="clamp" x="66.0" y="295.2" width="285.6" height="20"/>
+  <text class="label-on-clamp" x="305" y="309.2" text-anchor="middle">moving jaw</text>
   <rect class="part-removed" x="160" y="75.7" width="74.3" height="192.3"/>
   <rect class="holes" x="173.8" y="70" width="4.75" height="5.7"/>
   <rect class="holes" x="198.5" y="70" width="4.75" height="5.7"/>
@@ -41,8 +41,8 @@
   <text class="label" x="20" y="200">block + 1/2 in pair</text>
   <line class="leader" x1="125.4" y1="286.5" x2="86" y2="264"/>
   <text class="label" x="20" y="262">end stack</text>
-  <line class="leader" x1="208.8" y1="295.2" x2="258" y2="372"/>
-  <text class="label" x="262" y="386">the rod Ø{{process.rod_dia_mm:in.2dot}}, at the sawn end</text>
+  <line class="leader" x1="150" y1="292.3" x2="258" y2="381"/>
+  <text class="label" x="262" y="386">1/8 in vise rod, 6 in</text>
   <line class="leader" x1="190" y1="230" x2="376" y2="150"/>
   <circle class="leader-dot" cx="190" cy="230" r="2"/>
   <text class="label" x="380" y="146">the notch's other half, through</text>

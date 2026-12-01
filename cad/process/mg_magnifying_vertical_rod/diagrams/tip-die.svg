@@ -20,7 +20,7 @@
   <rect class="cutter" x="433.8" y="321.9" width="95.0" height="14"/>
   <path class="cutter" d="M473.2 64.1L489.2 64.1L489.2 40.0L485.2 43.0L481.2 40.0L477.2 43.0L473.2 40.0Z"/>
   <path class="cutter" d="M473.2 335.9L489.2 335.9L489.2 370.0L485.2 373.0L481.2 370.0L477.2 373.0L473.2 370.0Z"/>
-  <rect class="cutter" x="518.8" y="140" width="120" height="120"/>
+  <path class="cutter" d="M518.8 140H638.8L632.8 155L644.8 170L632.8 185L644.8 200L632.8 215L644.8 230L632.8 245L638.8 260H518.8Z"/>
   <line class="arrow" x1="423.8" y1="70" x2="363.8" y2="70"/>
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
   <line class="leader" x1="315.0" y1="273.5" x2="295.0" y2="352"/>
@@ -28,7 +28,8 @@
   
   <text class="label" x="560" y="100">13/16 die in the die stock,</text>
   <text class="label" x="560" y="116">lettered face toward the tip;</text>
-  <text class="label" x="560" y="290">the tailstock quill's face</text>
-  <text class="label" x="560" y="306">square on its back, following</text>
+  <text class="label" x="560" y="290">the tailstock quill (schematic,</text>
+  <text class="label" x="560" y="306">drawn short), its face square</text>
+  <text class="label" x="560" y="322">on the die's back, following</text>
   <text class="label" x="243.8" y="60">by hand, half forward, quarter back</text>
 </svg>

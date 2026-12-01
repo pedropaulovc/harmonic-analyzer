@@ -578,11 +578,13 @@ def context(
         ]
     rebate_lines = [f"G0 Z{CLEAR_MM:.3f}", *rough, *walls, f"G0 Z{CLEAR_MM:.3f}"]
     # Setup 6 gauges the 3-flute 1/8 in cutter by a test plunge in the waste
-    # end, read with the pins: the GO pin, at its least, is not under the least
-    # good cut and the NO-GO pin, at its most, not over the largest. The
-    # 1/8 in cut's band is the rebate band less the two wall passes (the
-    # walls run at the nominal cutter's offsets); the plunge feeds at the
-    # program's plunge feed.
+    # end, read with one minus pin: at its most not over the largest good
+    # cut, it must not enter. Only an oversize cut is gauged: it would leave
+    # the rebate over its band, past rework, while an undersize one leaves
+    # the height under, which the floor wall's recut makes up. The 1/8 in
+    # cut's band is the rebate band less the two wall passes (the walls run
+    # at the nominal cutter's offsets); the plunge feeds at the program's
+    # plunge feed.
     rebate_band = f["rebate_floor"]["rebate_height"]
     slot_cut = (
         rebate_band[0] - (slot_height - e8),
@@ -590,16 +592,13 @@ def context(
     )
     _agree(plan, "slot_cut_min_mm", slot_cut[0])
     _agree(plan, "slot_cut_max_mm", slot_cut[1])
-    go = math.ceil(round((slot_cut[0] + PIN_MINUS_MM) / IN * 1000, 6)) / 1000
     nogo = math.floor(round(slot_cut[1] / IN * 1000, 6)) / 1000
-    for key, value in (("go", go), ("nogo", nogo)):
-        stated = p[f"slot_{key}_pin_in"]
-        if not math.isclose(stated, value, abs_tol=1e-6):
-            raise ValueError(
-                f"process.slot_{key}_pin_in {stated:g}, the recipe picks {value:.3f}"
-            )
-    if go >= nogo:
-        raise ValueError("no pin pair reads the slot test cut's band")
+    if not math.isclose(p["slot_nogo_pin_in"], nogo, abs_tol=1e-6):
+        raise ValueError(
+            f"process.slot_nogo_pin_in {p['slot_nogo_pin_in']:g}, the recipe picks {nogo:.3f}"
+        )
+    if nogo * IN - PIN_MINUS_MM <= slot_cut[0]:
+        raise ValueError("the NO-GO pin, at its least, is not over the slot test cut's least")
     _close(
         _cut(plan, "slot test plunge", "cutter_dia_mm"),
         e8,
