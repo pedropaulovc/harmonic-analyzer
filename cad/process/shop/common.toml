@@ -191,7 +191,7 @@ description = "Class ZZ pins for .3135-.3140: GO .3135 plus (single), NO-GO .314
 range_mm = [2.3622, 2.3749]
 resolution_mm = 0.00508
 [tools.zz-pins-0930-0935]
-description = "Class ZZ pins for .0930-.0935: GO .0930 plus (single), NO-GO .0935 minus (single)"
+description = "Class ZZ pin .0930 plus (single): the drive-pin holes' offset reading rod; no NO-GO (MHA-SH-VN-60 pressing in accepts the holes)"
 
 # The MHA-DT-11 drive-pin holes' go/no-go pair .0930/.0935, Vermont Gage
 # Class X as the hub pair (cad/config/shop-equipment/ gauges, same key, to

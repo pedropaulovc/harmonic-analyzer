@@ -98,7 +98,7 @@ standing = true
 title = "This job"
 rows = [
   ["DRO", "Lathe cross-slide DRO in inch diameter mode for Setups 2–6 (Setup 7 switches it to radius)."],
-  ["Not made here", "Not made here (drawing notes, at assembly): the Ø.125 pin hole match-reamed through MHA-DT-10 and the pinion seat, and the cross hole's 1:48 taper ream with MHA-DT-31; nothing is drilled for either on this traveler."],
+  ["Not made here", "Made at assembly (drawing notes): the Ø.125 pin hole match-reamed through MHA-DT-10 and the pinion seat, and the 1:48 taper ream of the cross hole with MHA-DT-31. The #9 cross hole itself is drilled here (Setup 8)."],
 ]
 
 [cad]
@@ -354,7 +354,7 @@ ref = "reamer-0930"
 
 [[tools]]
 id = "pin-plugs"
-name = "Class ZZ pin .0930 plus: the offset reading rod (the pair's .0935 minus is not used here)"
+name = "Class ZZ pin .0930 plus: the offset reading rod"
 ref = "zz-pins-0930-0935"
 
 [[tools]]
@@ -381,12 +381,6 @@ ref = "jig-files"
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-
-[[tools]]
-id = "lathe-file"
-name = "Smooth file (in the lathe, belt A)"
-short = "smooth file"
-ref = "jig-files"
 
 [[tools]]
 id = "telescoping-gauges-starrett-s579gz"
@@ -731,7 +725,7 @@ cut_diameter_mm = "{{cad.hub_shaft_dia_ref_mm}}"
 [[setups.operations]]
 cut_kind = "other"
 speed_kind = "spindle"
-tool = "lathe-file"
+tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "On belt A: file the steps off the dome with the smooth file, stroking from the apex out to the rim, blending the Ø.05 face left at the apex into the dome, until the step corners are just gone. No centre hole in the dome. The rim is broken after the dome's check."
@@ -761,7 +755,7 @@ instruction = "R.004 figure past {{cad.far_end_length_max_in:.3dot}}: skim the a
 [[setups.operations]]
 cut_kind = "other"
 speed_kind = "spindle"
-tool = "lathe-file"
+tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "On belt A: break the dome's rim R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the smooth file's corner."
@@ -838,12 +832,12 @@ feed = "carriage and cross-slide handwheels, light"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Spindle stopped: mike the stub beside the spigot face and .50 out, and the journal."
-inspection = "Stub and journal each within .0002 of the shaft's own Setup 3 reading (the slug stands in for the shaft in the jig bore and under the offset reading)."
+inspection = "Stub and journal each within .001 of the shaft's own Setup 3 reading (the slug stands in for the shaft in the jig bore; each piece's offsets are read on its own miked stub)."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Over the shaft's reading by more than .0002: a light pass and mike again. Under it by more than .0002: saw another slug blank and turn it from this setup's first op."
+instruction = "If over the shaft's reading by more than .001: a light pass and mike again. If under it by more than .001: saw another slug blank and turn it from this setup's first op."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1045,7 +1039,7 @@ instruction = "Load the shaft: far end first into the jig, the gap spacer betwee
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Mike the shaft's stub beside the spigot face (within .0002 of its Setup 3 reading). Sweep the stub with the DTI as for the slug, beside the spigot face and .59 in out; set DRO X0. Write the readings, and the shaft's H: the calipers' depth rod from the dome's apex to the spigot face."
+instruction = "Mike the shaft's stub beside the spigot face and write it: the shaft's offsets read from it. Sweep the stub with the DTI as for the slug, beside the spigot face and .59 in out; set DRO X0. Write the readings, and the shaft's H: the calipers' depth rod from the dome's apex to the spigot face."
 inspection = "Front and back within {{process.dti_x0_mm:.3f}} mm at both places."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, "{{process.dti_x0_mm}}"] }]
 
