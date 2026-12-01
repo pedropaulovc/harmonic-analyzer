@@ -9,7 +9,7 @@
        blank and the plate: the screw's pad on the blank's front face, the
        anvil on the plate's back; the lower one 1 in up (y 334.2), the upper
        one .25 under the plate's top (y 194.5); their frames lie beside the
-       blank, not drawn. The base leg's step clamps: not drawn. -->
+       blank, not drawn. The base leg's step clamps: drawn below. -->
   <rect class="fixture-table" x="40" y="385" width="360" height="12"/>
   <rect class="fixture-plate" x="162.4" y="181.8" width="25.4" height="203.2"/>
   <rect class="fixture-plate" x="162.4" y="359.6" width="203.2" height="25.4"/>
@@ -48,8 +48,17 @@
   <line class="leader" x1="187.8" y1="181.8" x2="246" y2="176"/>
   <text class="label" x="250" y="172">plate's top: the seat</text>
   <text class="label" x="250" y="188">{{process.seat_above_plate_in:.2dot}} above it</text>
-  <line class="leader" x1="260" y1="359.6" x2="270" y2="338"/>
-  <text class="label" x="250" y="330">angle plate, on the table</text>
+  <line class="leader" x1="260" y1="359.6" x2="266" y2="304"/>
+  <text class="label" x="250" y="298">angle plate, on the table</text>
+  <!-- One of the two LMS 1268 step clamps on the base leg (the other
+       behind it along X), schematic: its strap on the base, its step block
+       behind, its stud down into a T-slot. -->
+  <rect class="clamp" x="290" y="351.6" width="66" height="8"/>
+  <rect class="clamp" x="346" y="359.6" width="14" height="25.4"/>
+  <line class="clamp" x1="318" y1="345" x2="318" y2="385"/>
+  <line class="leader" x1="352" y1="351.6" x2="372" y2="334"/>
+  <text class="label" x="374" y="318">two LMS 1268</text>
+  <text class="label" x="374" y="334">step clamps</text>
   <text class="label" x="470" y="186">The seat from above:</text>
   <rect class="part-kept" x="470" y="210" width="162.8" height="38.1"/>
   <line class="datum" x1="632.8" y1="204" x2="632.8" y2="254.1"/>
