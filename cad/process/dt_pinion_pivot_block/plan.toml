@@ -639,7 +639,7 @@ speed_kind = "other"
 tool = "reamer-adj"
 drilling = "none"
 sizing = "other"
-instruction = "If the shaft still refused after the re-ream: mike it; set the adjustable reamer's piece that spans it to the shaft + .0005 (micrometer over its blades). Spindle stopped and jogged clear: turn it through the pivot bore by hand in the tap wrench and out the same way. Try the shaft again: it enters and turns now (the bore prints no band; the shaft is its gauge). Mike the .2510 reamer before reaming the other block."
+instruction = "If the shaft still refused after the re-ream: mike it; set the adjustable reamer's piece that spans it to the shaft + .0005 (micrometer over its blades). Spindle stopped and jogged clear: turn it through the pivot bore by hand in the tap wrench and out the same way. Try the shaft again: it enters and turns now (the bore prints no band; the shaft is its gauge)."
 fluid = "ream"
 feed = "by hand, T-handle tap wrench"
 
