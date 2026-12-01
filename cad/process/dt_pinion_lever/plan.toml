@@ -369,6 +369,11 @@ id = "hacksaw"
 name = "Hacksaw"
 ref = "hacksaw-12"
 [[tools]]
+id = "soft-jaws"
+name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
+ref = "soft-jaws-aluminium-5"
+
+[[tools]]
 id = "probe"
 name = "3D touch probe"
 ref = "touch-probe-3d"
@@ -426,7 +431,7 @@ instruction_detailed = "3D probe: the fixed jaw's face beside the piece toward +
 
 [[setups.operations]]
 instruction = "`G54` Z0: face B, the 3D probe touched on it over the frame."
-instruction_detailed = "MDI `G0 X1.5750 Y.8250` (over the frame toward the fixed jaw: face B there is never cut, so a re-clamp touches off on the same face); the ball over face B: `G10 L20 P1 Z0`. Probe out."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X1.5750 Y.8250` (over the frame toward the fixed jaw: face B there is never cut, so a re-clamp touches off on the same face); the ball over face B: `G10 L20 P1 Z0`. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -558,7 +563,7 @@ instruction_detailed = "3D probe: the fixed jaw's face beside the piece toward +
 
 [[setups.operations]]
 instruction = "`G54` X0: the hub's axis, {{process.ref_hole_y_mm:in.3dot}} in right of the reference hole, the 3D probe centred in it along X."
-instruction_detailed = "The ball in the reference hole (near the piece's middle, toward the moving jaw), .05 below its top, near its middle: `G91 G38.2 X-.2000 F3.0`, `G90`, write down the DRO X; `G91 G38.2 X.2000 F3.0`, `G90`, write it down. MDI `G0 X<the mean of the two>`; `G10 L20 P1 X-{{process.ref_hole_y_mm:in.4dot}}` (the hole {{process.ref_hole_y_mm:in.3dot}} in left of the hub's axis)."
+instruction_detailed = "The ball in the reference hole (near the piece's middle, toward the moving jaw), .05 below its top, near its middle: `G91 G38.2 X-.2000 F3.0`, `G90`, `G10 L20 P1 X0`; `G91 G38.2 X.2000 F3.0`, `G90`, read the DRO X. MDI `G0 X<half that reading>`; `G10 L20 P1 X-{{process.ref_hole_y_mm:in.4dot}}` (the hole {{process.ref_hole_y_mm:in.3dot}} in left of the hub's axis)."
 
 [[setups.operations]]
 instruction = "The piece where Setup 2 cut it: the ball still in the reference hole, touch its front and back walls the same way along Y and read the mean's work Y."
@@ -602,7 +607,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "After dt-pinion-lever-06-crown-dome-rod: the crown's apex height and its SR, 3D probe."
-instruction_detailed = "Console `M6 T99`. MDI `G0 X0 Y0`; the ball .03–.05 over the crown: `G91 G38.2 Z-.1000 F3.0`, `G90`; write down the DRO Z as A. Raise Z .10; MDI `G0 X{{process.sr_probe_x_mm:in.3dot}} Y0` (behind the hub, away from the rod); `G91 G38.2 Z-.2000 F3.0`, `G90`; write down the DRO Z as B. Raise Z clear; probe out."
+instruction_detailed = "Console `M6 T99`. MDI `G0 X0 Y0`; the ball .03–.05 over the crown: `G91 G38.2 Z-.1000 F3.0`, `G90`; write down the DRO Z as A. Raise Z clear of the crown; MDI `G0 X{{process.sr_probe_x_mm:in.3dot}} Y0` (behind the hub, away from the rod); `G91 G38.2 Z-.2000 F3.0`, `G90`; write down the DRO Z as B. Raise Z clear; probe out."
 inspection = "A, the apex's height above face B as the ball cut it: {{cad.crown_overall_min_in:.3dot}}–{{cad.crown_overall_max_in:.3dot}} (Setup 4 mikes it). A − B: {{process.sr_drop_min_mm:in.4dot}}–{{process.sr_drop_max_mm:in.4dot}} (SR {{cad.crown_radius_min_in:.2dot}}–{{cad.crown_radius_max_in:.2dot}})."
 gauge_checks = "other"
 
@@ -630,6 +635,7 @@ instruction = "Unclamp; blow the chips out. Hold the frame, not the lever: it ha
 [[setups]]
 machine_kind = "other"
 title = "Saw out, deburr, inspect, oil"
+uses = ["soft-jaws"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "To scale: the finished lever from face B's side and from the rod's side: the hub with the bore, the SR crown, the Ø.24 rod; the two tab stubs filed, on the hub's back opposite the rod and on the rod's tip face; where each size is measured: the hub's Ø square to the rod, the rod's Ø at three places, tip to back over both stubs, face B to the apex, the rod's station below face B." }

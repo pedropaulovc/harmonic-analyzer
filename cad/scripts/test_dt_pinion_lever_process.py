@@ -49,7 +49,7 @@ def context() -> dict:
 def _post(ctx: dict, out: Path) -> None:
     """Each program as the runtime posts it: the grbl preamble, then per
     section an M6 block (M5, the operator's %msg, M6, M3) and its lines, the
-    feeds in mm/min."""
+    feeds in in/min."""
     jobs = {op[0]: job for job in ctx["jobs"] for op in job["ops"]}
     for name, groups in RECIPE.PROGRAMS:
         text = [
@@ -57,7 +57,7 @@ def _post(ctx: dict, out: Path) -> None:
             f"({ctx['comment']})",
             "(Begin preamble)",
             "G17 G90",
-            "G21",
+            "G20",
             "G54",
         ]
         sections = [groups] if all(isinstance(key, str) for key in groups) else groups
@@ -79,7 +79,9 @@ def _post(ctx: dict, out: Path) -> None:
                     for line in lines
                 ]
         text += ["M5", "G17 G90", "M2"]
-        (out / f"{name}.nc").write_text("\n".join(text) + "\n", encoding="utf-8")
+        (out / f"{name}.nc").write_text(
+            "\n".join(map(_gcode.to_inches, text)) + "\n", encoding="utf-8"
+        )
 
 
 def _findings(ctx: dict, out: Path) -> list:
@@ -359,7 +361,7 @@ def test_the_fixtures_stand_where_the_narrowest_thinnest_bar_puts_them(context) 
         boxes = {box["name"]: box for box in kwargs["boxes"]}
         assert boxes["moving jaw"]["y"][1] == moving
         assert boxes["moving-jaw stack"]["y"][0] == moving
-        stacks = -p["bar_thickness_min_mm"] if "_top_" in program else 0.0
+        stacks = -p["bar_thickness_min_mm"] if "-top-" in program else 0.0
         assert boxes["moving-jaw stack"]["z_top"] == RECIPE._r(stacks)
         assert boxes["fixed jaw"]["z_top"] == RECIPE._r(stacks + grip)
 
