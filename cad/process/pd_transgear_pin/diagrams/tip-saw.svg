@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- To scale, 140 px/in, from the front: the bench vise's aluminium soft jaws (schematic, their sizes not on record) gripping the stub's Ø.25 end (.10 long, its centre-hole end down), its shoulder at the jaws' top; above it the stub's Ø.112 (.0375), the blade's cut (.0625) in to the Ø.04 core (dotted), then the pin standing up: the tail Ø.112 (cad.step_dia_mm) .33 to the shoulder, the journal Ø.125 (cad.outer_dia_mm) to the seat 1.85 from the tip, the head Ø.20 (cad.step_head_dia_mm) left long; the stepped dome is too small to draw at this scale. The junior hacksaw's blade (tools.junior-hacksaw) edge-on, about .025 thick with its set (schematic: not on record), in the cut against the pin's side, stroking across; its frame not shown, its length past break lines. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 3, Op 270: the junior hacksaw saws the tip's core, the stub in the soft jaws (to scale, 140 px/in)</text>
+  <rect class="fixture-vise" x="200.00" y="390.00" width="360.00" height="8.00"/>
+  <rect class="clamp" x="200.00" y="360.00" width="162.50" height="30.00"/>
+  <rect class="clamp" x="397.50" y="360.00" width="162.50" height="30.00"/>
+  <rect class="part-waste" x="362.50" y="360.00" width="35.00" height="14.00"/>
+  <rect class="part-waste" x="372.16" y="354.75" width="15.68" height="5.25"/>
+  <rect class="part-waste" x="377.20" y="346.00" width="5.60" height="8.75"/>
+  <rect class="part-kept" x="372.16" y="299.80" width="15.68" height="46.20"/>
+  <rect class="part-kept" x="371.25" y="87.00" width="17.50" height="212.80"/>
+  <rect class="part-kept" x="366.00" y="68.80" width="28.00" height="18.20"/>
+  <line class="centre-line" x1="380.0" y1="40" x2="380.0" y2="380.0"/>
+  <path class="cutter" d="M250 346.00L246 347.75L250 349.50L520 349.50L524 347.75L520 346.00Z"/>
+  <line class="arrow" x1="560" y1="334.00" x2="610" y2="334.00"/>
+  <line class="arrow" x1="210" y1="334.00" x2="160" y2="334.00"/>
+  <text class="label" x="420" y="250">junior hacksaw blade in the blade's cut,</text>
+  <text class="label" x="420" y="266">against the pin's side (frame not shown)</text>
+  <line class="leader" x1="470" y1="270" x2="470" y2="346.00"/>
+  <circle class="leader-dot" cx="470" cy="346.00" r="2"/>
+  <text class="label" x="20" y="300">soft jaws on the stub's Ø.25 end,</text>
+  <text class="label" x="20" y="316">its shoulder at the jaws' top</text>
+  <line class="leader" x1="150" y1="320" x2="230" y2="375.00"/>
+  <circle class="leader-dot" cx="230" cy="375.00" r="2"/>
+  <text class="label" x="420" y="120">the pin, held up by hand</text>
+  <line class="leader" x1="418" y1="116" x2="388.75" y2="150"/>
+  <circle class="leader-dot" cx="388.75" cy="150" r="2"/>
+</svg>

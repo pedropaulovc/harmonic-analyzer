@@ -1,29 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- To scale, 220 px/in along and across the axis, from above (the cross-slide at the bottom): the Ø.250 bar (cad.stock_dia_mm), the jaw fronts 2.155 behind Z0, the tip plane (cad.jaw_z_mm); the sawn end .22 out (cad.face_allowance_mm), faced to the .20 stub's end (centre_stub_in); the journal Ø.125 (cad.outer_dia_mm) from the shoulder at Z-.33 (cad.step_far_out_far_z_mm) to the seat at Z-1.85 (cad.outer_far_out_far_z_mm), the head Ø.20 (cad.step_head_dia_mm) back to Z-2.06 (head_turn_end_z_mm), the tail Ø.112 (cad.step_dia_mm) from Z+.10 (turn_start_z_mm) to the shoulder; the R.07 dome filed and the tail die-cut #4-40 (the thread not drawn). The 3-jaw's body and jaws are schematic (their sizes are not on record); the MT3 dead centre is schematic (its sizes are not on record), the bar's rest runs on into the chuck. The stub cut off, the tailstock back. The P1 blade to scale across (1/16 = 13.75 px), its tailstock-side face 1.9803 (cad.part_off_in) from the dome's apex, drawn near the centre; its length runs on past the break line (not on record). Hatched: the kerf. -->
+  <!-- To scale, 220 px/in along and across the axis, from above (the cross-slide at the bottom): the Ø.250 bar (cad.stock_dia_mm), the jaw fronts 2.155 behind Z0, the tip's station (cad.jaw_z_mm); the journal Ø.125 (cad.outer_dia_mm) from the shoulder at Z-.33 (cad.step_far_out_far_z_mm) to the seat at Z-1.85 (cad.outer_far_out_far_z_mm), the head Ø.20 (cad.step_head_dia_mm), the tail Ø.112 (cad.step_dia_mm) to the stepped dome; at the tip, Op 190's cut in to Ø.04 (dotted, the core) and the stub beyond it on the dead centre. The P1 blade to scale across (shop cutoff-blade-p1, 1/16 = 13.75 px) at the head, its tailstock-side face at Z-1.980 (cad.part_off_in), its chuck-side face at Z-2.043 (head_cut_chuck_face_in), .137 from the jaw fronts, cut in to about Ø.04 (dotted, the core; hatched, the kerf); its length runs on past the break line (not on record). The 3-jaw's body and jaws and the MT3 dead centre are schematic (their sizes are not on record). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 1, Op 320: the P1 blade parts the pin off at the head (to scale, 220 px/in)</text>
+  <text class="title" x="20" y="22">Setup 1, Op 200: the P1 blade cuts in at the head, the centre still in (to scale, 220 px/in)</text>
   <rect class="fixture-vise" x="84.53" y="130.5" width="56" height="139"/>
   <path class="part-rest" d="M20 172.5L201.5 172.5L201.5 227.5L20 227.5L17 219.64L20 211.79L17 203.93L20 196.07L17 188.21L20 180.36Z"/>
   <rect class="part-rest" x="201.5" y="178.0" width="3.78" height="44.0"/>
-  <rect class="part-removed" x="205.28" y="178.0" width="13.75" height="44.0"/>
+  <rect class="part-removed" x="205.28" y="178.0" width="13.75" height="17.6"/>
+  <rect class="part-removed" x="205.28" y="204.4" width="13.75" height="17.6"/>
+  <rect class="part-waste" x="205.28" y="195.6" width="13.75" height="8.8"/>
   <rect class="part-kept" x="219.03" y="178.0" width="28.67" height="44.0"/>
   <rect class="part-kept" x="247.7" y="186.25" width="334.4" height="27.5"/>
   <rect class="part-kept" x="582.1" y="187.68" width="67.98" height="24.64"/>
   <rect class="part-kept" x="650.08" y="189.0" width="1.54" height="22.0"/>
   <rect class="part-kept" x="651.62" y="190.76" width="1.54" height="18.48"/>
   <rect class="part-kept" x="653.16" y="193.29" width="1.54" height="13.42"/>
+  <rect class="part-waste" x="654.7" y="195.6" width="13.75" height="8.8"/>
+  <rect class="part-waste" x="668.45" y="187.68" width="8.25" height="24.64"/>
+  <rect class="part-waste" x="676.7" y="172.5" width="22.0" height="55.0"/>
   <rect class="clamp" x="140.53" y="142.5" width="40" height="30"/>
   <rect class="clamp" x="140.53" y="227.5" width="40" height="30"/>
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
-  <path class="cutter" d="M205.28 390L205.28 202.64L219.03 202.64L219.03 390L212.16 387Z"/>
+  <path class="clamp" d="M689.9 200L747.06 167L760 167L760 233L747.06 233Z"/>
+  <path class="cutter" d="M205.28 390L205.28 204.4L219.03 204.4L219.03 390L212.16 387Z"/>
   <line class="arrow" x1="189.28" y1="380" x2="189.28" y2="330"/>
   <line class="datum" x1="654.7" y1="50" x2="654.7" y2="92"/>
-  <text class="datum-label" x="648.7" y="60" text-anchor="end">the dome's apex</text>
-  <text class="label" x="249.03" y="330">P1 blade, its tailstock-side face {{cad.part_off_in:.3dot}} from the</text>
-  <text class="label" x="249.03" y="346">dome's apex: the head about .005 long; a tray under it</text>
+  <text class="datum-label" x="648.7" y="60" text-anchor="end">Z0 the tip's station</text>
+  <text class="label" x="249.03" y="330">P1 blade, its tailstock-side face at Z-{{cad.part_off_in:.3dot}},</text>
+  <text class="label" x="249.03" y="346">in to about Ø.04: the head left long; a tray under it</text>
   <line class="leader" x1="247.03" y1="326" x2="219.03" y2="320"/>
   <circle class="leader-dot" cx="219.03" cy="320" r="2"/>
-  <text class="label" x="440" y="120">#4-40 thread, die-cut in Op 280</text>
-  <line class="leader" x1="560" y1="126" x2="615.1" y2="187.68"/>
-  <circle class="leader-dot" cx="615.1" cy="187.68" r="2"/>
+  <text class="label" x="440" y="120">the tip's cut, in to Ø.04 (Op 190)</text>
+  <line class="leader" x1="560" y1="126" x2="661.5" y2="196"/>
+  <circle class="leader-dot" cx="661.5" cy="196" r="2"/>
+  <text class="label" x="690" y="280">dead centre</text>
+  <text class="label" x="690" y="296">still in</text>
+  <line class="leader" x1="720" y1="268" x2="740" y2="215"/>
+  <circle class="leader-dot" cx="740" cy="215" r="2"/>
 </svg>
