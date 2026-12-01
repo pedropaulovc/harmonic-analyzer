@@ -296,6 +296,7 @@ tool = "sharp"
 drilling = "none"
 sizing = "other"
 settings = "sm-end-plug-sharp-nose-1018"
+diagram = { file = "diagrams/regrip-root.svg", alt = "The plug turned round on its head in the 3-jaw over a shim wrap, the spigot finished: the sharp-nose tool, its chuck-side flank on the shoulder face, plunged up into the root to the spigot's Ø, cutting the AR's fillet out." }
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 instruction = "Sharp-nose tool on centre, spindle running, {{fluid.form}} on its nose. Touch the nose on the finished spigot about .10 from the shoulder until it just marks and set DRO X there to the spigot's last miked Ø (Op 110). Back out to DRO X that Ø plus .080 (.040 a side: clear of the AR's fillet, under the head's rim). Bring the tool's chuck-side flank onto the shoulder face until it just marks and lock the carriage."
 
