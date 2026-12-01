@@ -229,7 +229,6 @@ tool = "centre"
 drilling = "none"
 sizing = "other"
 instruction = "Spot the centre from the tailstock with the No. 1 centre drill, about Ø.10 across the countersink: under the #11 drill, so the drill removes it."
-diagram = { file = "diagrams/bar-centre.svg", alt = "The No. 1 centre drill from the tailstock spotting the faced end." }
 settings = "lathe-centre-c360"
 cut_diameter_mm = 1.191
 
@@ -274,7 +273,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The bar left in the 3-jaw from Setup 2, the jaws not opened: a stub mandrel turned on its end runs true to the spindle. The spacer pushed onto the mandrel's pilot by a flat pusher in the tailstock drill chuck, spindle stopped, until its front face (faced in Setup 2) seats on the mandrel's shoulder; its rim overhangs the shoulder all round."
-datum = "Z0 (carriage DRO): the spacer's rear face as finished in Op 160, {{cad.length_in:.3dot}} out from the mandrel's shoulder: set by touching the AR on the shoulder, faced in Op 120, and setting DRO Z-{{cad.length_in:.3dot}} there. The P1 blade (Ops 130, 170) works from its own holder: the AR's holder comes off and goes back on the toolpost dovetail with its height nut untouched. Op 170's micrometer reading, not the DRO, accepts the length."
+datum = "Two Z0s on the carriage DRO, in turn. First, the bar end faced in Op 110: Op 120's pilot and body lengths. Then, from the end of Op 120: the spacer's rear face as finished in Op 160, {{cad.length_in:.3dot}} out from the mandrel's shoulder, set by touching the AR on the shoulder and setting DRO Z-{{cad.length_in:.3dot}} there (Ops 160–180). The P1 blade (Ops 130, 170) works from its own holder: the AR's holder comes off and goes back on the toolpost dovetail with its height nut untouched. Op 170's micrometer reading, not the DRO, accepts the length."
 diagram = { file = "diagrams/mandrel-turn.svg", alt = "To scale: the bar stub in the 3-jaw, the AR facing its parted end back .07, fed toward the centre; hatched, what comes off." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = 8.38, minimum_diameter_mm = 4.318, support = "none" }
 
