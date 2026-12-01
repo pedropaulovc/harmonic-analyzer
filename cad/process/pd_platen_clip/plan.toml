@@ -544,7 +544,7 @@ instruction = "Any size out of its band: scrap both clips (no rework on a cut sh
 [[setups]]
 machine_kind = "other"
 title = "Vise, spindle off: press the bows; check each clip"
-uses = ["plate", "feelers"]
+uses = ["plate", "tape"]
 machine = "PM-30MV vise, spindle off"
 indexing = "none"
 diagram = { file = "diagrams/form.svg", alt = "End view in the vise: a 1/2 in parallel stood against each jaw on the bed; the four male die halves stacked flat on the moving jaw's parallel, the four female halves on the fixed jaw's, profiles facing; the clip on edge between them, its finger level with the stacks and its rail hanging down between the parallels. Below, the calipers across one bow: one jaw on the crest, the other across the flats either side." }
@@ -582,7 +582,7 @@ steps = [
 instruction = "If a bow is high only: lay the clip bow up on the spoil plate, press the crest down a little with a thumb, and measure it again: op 320 again."
 
 [[setups.operations]]
-instruction = "If a bow is low only: squeeze the clip again in the former, harder, and measure it again. Still low: tape .005 feeler leaves, 1/2 in wide, on the male stack's crest at that bow and on the female stack's two flats either side of it (the bow then forms .005 deeper); squeeze again and measure; add a set at a time until it is in band (pressed high: op 330). Keep the leaves on for the second clip; then op 320 again."
+instruction = "If a bow is low only: squeeze the clip again in the former, harder, and measure it again. Still low: a strip of the blue painter's tape (about .005 thick), cut 1/4 in wide, across the male stack's crest at that bow and one on each of the female stack's two flats either side of it (the bow then forms about .005 deeper); squeeze again and measure; add a layer to all three at a time until it is in band (pressed high: op 330). Keep the leaves on for the second clip; then op 320 again."
 
 # Tip length with the bows in band (owner 2026-11-29: a concrete remedy). The
 # bow is three tangent arcs (R 1.3616, 12.05°, 24.10°, 12.05°: features.toml

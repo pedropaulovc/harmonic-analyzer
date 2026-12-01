@@ -36,7 +36,7 @@
   <line class="leader" x1="438" y1="182.76" x2="313.75" y2="231.68"/>
   <circle class="leader-dot" cx="313.75" cy="231.68" r="2"/>
   <text class="label" x="440" y="232.76">U against the moving jaw, the top</text>
-  <text class="label" x="440" y="248.76">against the fixed jaw; a 1/2 in face up.</text>
+  <text class="label" x="440" y="248.76">against the fixed jaw; a narrow face up.</text>
   <text class="label" x="440" y="264.76">Three levels: {{process.front_skim_mm:in.3dot}} off; it becomes F.</text>
   <text class="label" x="440" y="440">the same stacks, one against each jaw</text>
   <line class="leader" x1="438" y1="436" x2="293.65" y2="430"/>
