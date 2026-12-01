@@ -18,7 +18,7 @@
   <circle class="leader-dot" cx="379" cy="90" r="2"/>
   <line class="dims" x1="380" y1="240" x2="680" y2="240"/>
   <line class="dims" x1="680" y1="194" x2="680" y2="246"/>
-  <text class="label" x="470" y="258">3 in blank; file the burr off both ends</text>
+  <text class="label" x="420" y="258">3 in blank; file the burr off the chuck end</text>
   <text class="label" x="420" y="306">saw arm lowered by hand</text>
   <text class="label" x="40" y="306">the Ø.500 bar, lying flat in the vise</text>
 </svg>
