@@ -491,3 +491,36 @@ rpm = 2800
 chip_load_mm_per_tooth = 0.02794  # .0011 in; 2800 × 3 × .0011 = 9.2 in/min
 flutes = 3
 feed_unit = "in/min"
+
+# --- MHA-PD-09 removable wheels (cad/process/pd_transgear_removable/plan.toml)
+# The three bought McMaster ANSI #25 plain-bore sprockets (6793K4, 6793K11,
+# 6793K17): "steel", the supplier states no grade, so the mill takes the
+# plain carbon steel rows the MHA-DT-12-TL-01 block in dt.toml cites, each
+# at its low end (PM-30MV low belt, each rpm a spindle stop, 107.7 rpm a
+# step): LittleMachineShop "Cutting Speeds", Drilling & Reaming, Plain
+# carbon steels 1006-1026: 60-100 ft/min; AutoDrill "Suggested drilling
+# feed rates", Stl, Carbon: 1/16 in .001 in/rev.
+# - #1 carbide centre drill (1/8 body): 60 ft/min on the body is 1833 rpm,
+#   stop 17 1831 x .001 = 1.83 in/min (as dt-cam-fixture-spot-1018).
+# - #40 (.098): 60 ft/min is 2339 rpm, stop 22 2369 (61 ft/min) x .001 =
+#   2.37 in/min.
+# The hub and the bore take the 1/4 in carbide end mill's common.toml row
+# (settings.endmill-carbide-3fl-1-4-1018-cf, 2800 rpm, .0017 in/tooth).
+[settings.pd-removable-spot-1-steel]
+fluid = "drill"
+tool = "centre-drills-carbide-60"
+material = "lathe-1018-cold-finished"
+rpm = 1831
+feed = "1.83 in/min"
+[settings.pd-removable-drill-40-steel]
+fluid = "drill"
+tool = "drill-40"
+material = "lathe-1018-cold-finished"
+rpm = 2369
+feed = "2.37 in/min"
+# The two gap pins the wheels are gripped by (ownership and the making:
+# cad/config/shop-equipment/fixtures.toml, same key).
+[tools.pd-transgear-removable-gap-pins]  # inventory fixtures.pd-transgear-removable-gap-pins
+description = "Two gap pins, 5/32 in O1 drill rod, each 7/8 in long, ends filed square"
+short = "gap pins"
+diameter_mm = 3.96875
