@@ -308,9 +308,12 @@ requirement(
     },
     precision={"length": _P["NutLength"]},
 )
+# The turned O.D., an outside cylinder from the rear face to the bevel's
+# foot (the drilled_block adapter's turned outside, as the disc hub's and
+# the drive collar's), so the traveler binds the nut's envelope from it.
 requirement(
     "outer",
-    kind="diameter",
+    kind="outside_cylinder",
     faces=(CylinderFace(OD),),
     requirements=("dia",),
     fields={
@@ -321,7 +324,8 @@ requirement(
             limits(OD, _P["NutOd"], unit=UNIT),
             ("OD", "UNIT", (_SELF, "PROFILE_KEEP")),
         ),
-        "dia_nominal": (OD, ("OD",)),
+        "nominal_dia": (OD, ("OD",)),
+        "length_nominal": (LENGTH - BEVEL_AXIAL, ("LENGTH", "BEVEL_AXIAL")),
     },
     precision={"dia": _P["NutOd"]},
 )
