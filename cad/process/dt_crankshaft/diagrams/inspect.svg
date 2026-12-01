@@ -18,6 +18,10 @@
   <rect class="holes" x="287" y="95" width="26" height="7"/>
   <rect class="holes" x="285" y="150" width="4" height="20"/>
   <rect class="holes" x="311" y="150" width="4" height="20"/>
+  <path class="cutter" d="M170 88L286 96L286 102L170 94Z"/>
+  <line class="arrow" x1="200" y1="78" x2="260" y2="82"/>
+  <text class="label" x="20" y="56">deburr: the smooth file's corner</text>
+  <text class="label" x="20" y="72">(schematic) on the cross hole's end</text>
   <line class="centre-line" x1="300" y1="30" x2="300" y2="432"/>
   <text class="label" x="430" y="56">SR.26 dome up: the punch mark goes</text>
   <text class="label" x="430" y="72">on it, about .10 off the apex</text>

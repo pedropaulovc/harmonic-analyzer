@@ -483,8 +483,8 @@ cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Before any finishing pass: on the 0–1 in micrometer (reads .0001; trust a reading to ±.00005), mike the .0930 plus pin and write the reading here and on its tag: Setup 7 reads the drive-pin offsets, the depth and the pins' line over it."
-inspection = "The pin reads .0930 to .0932. Outside that: mike again; still outside, do not use that pin: note the reading in the logbook and have a new .0930 plus pin before Setup 7."
+instruction = "Before any finishing pass: on the 0–1 in micrometer (reads .0001; trust a reading to ±.00005), mike the .0930 plus pin and write the reading here and on its tag: Setup 7 reads the drive-pin offsets over it; Setup 8 levels the pins' line with it."
+inspection = "The pin reads .0930 to .0932. Outside that: do not use that pin; get a new .0930 plus pin before Setup 7."
 gauge_checks = [{ gauge = "micrometers", band_mm = [2.3622, 2.36728] }]
 
 [[setups.operations]]
@@ -498,15 +498,15 @@ instruction = "Note 3, before any finishing pass: measure the three mates' bores
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Write each bore's smallest reading: B31, the hub MHA-DT-31's bore (the stub's mate; the stub is turned to this smaller reading, never to the larger one 90° from it); B05, the smaller of the cone pivot post MHA-DT-05's two crank bores (the journals' mate); B10, the 16T MHA-DT-10's bore (the pinion seat's mate). Keep MHA-DT-10 and MHA-DT-05 at the lathe, clean and dry, for the trials below."
-inspection = "MHA-DT-31's four readings within .375–.379 (its 3/8 drill's DRILLED HOLES; they may spread, a drilled hole is not round); MHA-DT-05's two bores within .0013 of each other (note 3's {{cad.outboard_journal_diametral_clearance_min_in:.4dot}}–{{cad.outboard_journal_diametral_clearance_max_in:.4dot}} is .0013 wide, so one journal diameter serves both). The readings set the finishing passes; the trials below try each mate on its diameter."
+inspection = "MHA-DT-05's two bores within .0013 of each other (note 3's {{cad.outboard_journal_diametral_clearance_min_in:.4dot}}–{{cad.outboard_journal_diametral_clearance_max_in:.4dot}} is .0013 wide, so one journal diameter serves both). The readings set the finishing passes; the trials below try each mate on its diameter."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-# A tight mate's bore is opened in its own traveler before it is scrapped
-# (owner ruling 2026-11-29, failure actions): the hub over its 3/8 drill by
-# hand (dt_crank_hub's bench op), the post's bore with its .4385 reamer.
-instruction = "If an MHA-DT-31 reading is under .375: turn the hub down over its 3/8 drill by hand again, as its own bench op does, and read it again; over .379: that hub is scrap; make another and read its bore before the stub is finished. If MHA-DT-05's two bores are more than .0013 apart: the smaller goes through its .4385 reamer again, then read both; one over .4390: that post is scrap; make another before the journals are finished. The diameters whose mates passed are finished meanwhile: on to the next op."
+# A mate whose bores one diameter cannot fit goes back to its own traveler
+# (owner ruling 2026-11-29, failure actions: a tight bore is opened there
+# before the part is scrapped); this traveler only reads the mates' bores.
+instruction = "If MHA-DT-05's two bores are more than .0013 apart: one journal diameter cannot fit both; the post goes back to its own traveler, and its bores are read here again when it returns, before the journals are finished. The other diameters are finished meanwhile: on to the next op."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -944,8 +944,8 @@ fluid = "ream"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Telescoping gauge and micrometer in the jig bore at its mouth and 2.5 deep; mike the shaft's two journals and the slug's journal."
-inspection = "Jig bore over each journal by no more than {{process.jig_clearance_max_in:.4dot}}, and each journal slides in by hand."
+instruction = "Telescoping gauge and micrometer in the jig bore at its mouth and 2.5 deep; compare with the shaft's two journals as written in Setup 3 and the slug's journal as written in Setup 5."
+inspection = "Jig bore over each journal reading by no more than {{process.jig_clearance_max_in:.4dot}}, and each journal slides in by hand."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [11.1379, 11.2014] }]
 
 [[setups.operations]]
@@ -1019,19 +1019,15 @@ gauge_checks = [{ gauge = "micrometers", band_mm = [6.9848, 7.0152] }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "An offset within {{process.pin_uncertainty_in:.4dot}} of {{cad.drive_pin_1_offset_in:.4dot}} (inside the reading's own uncertainty): no correction to that side. More than {{process.pin_uncertainty_in:.4dot}} off: that side's DRO target moves by its error the other way; write the new target."
+instruction = "If an offset is within {{process.pin_uncertainty_in:.4dot}} of {{cad.drive_pin_1_offset_in:.4dot}} (inside the reading's own uncertainty): no correction to that side. If more than {{process.pin_uncertainty_in:.4dot}} off: that side's DRO target moves by its error the other way; write the new target."
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Both offsets within {{process.pin_guard_in:.4dot}} of {{cad.drive_pin_1_offset_in:.4dot}}: the slug passes; the shaft is cut at the targets written."
+instruction = "If an offset is more than {{process.pin_guard_in:.4dot}} off but inside {{cad.drive_pin_1_offset_min_in:.4dot}}–{{cad.drive_pin_1_offset_max_in:.4dot}}: the slug back in the jig turned 90°; the slug ops above run again at the new targets and are read by these rules. Later tries turn it 45° and 135°; past those, turn a new slug (Setups 5 and 6)."
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "An offset more than {{process.pin_guard_in:.4dot}} off but inside {{cad.drive_pin_1_offset_min_in:.4dot}}–{{cad.drive_pin_1_offset_max_in:.4dot}}: the slug back in the jig turned 90°; the slug ops above run again at the new targets and are read by these rules. Later tries turn it 45° and 135°; past those, turn a new slug (Setups 5 and 6)."
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "An offset outside {{cad.drive_pin_1_offset_min_in:.4dot}}–{{cad.drive_pin_1_offset_max_in:.4dot}}: stop, the shaft not drilled. Check the jig bore's clearance, the holder's clamping and the cross slide's gib; then correct the target and try again on the slug turned as above."
+instruction = "If an offset is outside {{cad.drive_pin_1_offset_min_in:.4dot}}–{{cad.drive_pin_1_offset_max_in:.4dot}}: stop, the shaft not drilled. Check the jig bore's clearance, the holder's clamping and the cross slide's gib; then correct the target and try again on the slug turned as above."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1155,12 +1151,12 @@ gauge_checks = [{ gauge = "dti", band_mm = [0.0, "{{process.pin_level_dti_mm}}"]
 instruction = "If over {{process.pin_level_dti_mm:.2f}} mm: open the vise a little, roll the shaft to raise the low hole, close it and read both again."
 
 [[setups.operations]]
-instruction = "Tighten the vise with a full firm pull of the handle; check both parallels are pinned (neither slides under a finger); read the pin in both holes again."
+instruction = "Tighten the vise with a full firm pull of the handle; check the parallel under the shaft is pinned by it (it does not slide under a finger); read the pin in both holes again."
 inspection = "Still within {{process.pin_level_dti_mm:.2f}} mm of each other."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, "{{process.pin_level_dti_mm}}"] }]
 
 [[setups.operations]]
-instruction = "If over {{process.pin_level_dti_mm:.2f}} mm after tightening: open the vise a little, roll the shaft to raise the low hole, tighten fully and read both again."
+instruction = "If over {{process.pin_level_dti_mm:.2f}} mm after tightening, or the parallel under the shaft slides: open the vise a little, tap the shaft down onto the parallel, roll it to raise the low hole, tighten fully and read both again."
 
 [[setups.operations]]
 instruction = "Take the .0930 plus pin out of the drive-pin hole."
@@ -1244,7 +1240,7 @@ instruction = "Prick one punch mark on the dome, about .10 off the apex (the dra
 
 [[setups.operations]]
 instruction = "Cross hole station (its size was gauged in Setup 8): the {{process.cross_go_pin_in:.3dot}} GO pin in it, the calipers' outside jaws from F to the pin's far side. Mike the stub across the hole's ends: no raised burr."
-inspection = "F to the pin's far side {{process.cross_far_side_min_in:.3dot}}–{{process.cross_far_side_max_in:.3dot}} ({{cad.cross_hole_station_min_in:.2dot}}–{{cad.cross_hole_station_max_in:.2dot}} plus half the pin); stub there within .0002 of its Setup 3 reading."
+inspection = "F to the pin's far side {{process.cross_far_side_min_in:.3dot}}–{{process.cross_far_side_max_in:.3dot}} ({{cad.cross_hole_station_min_in:.2dot}}–{{cad.cross_hole_station_max_in:.2dot}} plus half the pin); the stub at the hole still B31 less {{cad.hub_shaft_diametral_clearance_min_in:.4dot}}–{{cad.hub_shaft_diametral_clearance_max_in:.4dot}} (note 3), no raised burr."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.cross_hole_station_band_mm}}" }]
 
 [[setups.operations]]
