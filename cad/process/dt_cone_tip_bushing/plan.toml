@@ -233,7 +233,7 @@ speed_kind = "spindle"
 tool = "reamer"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
-instruction = "Ream .0615 from the tailstock, spindle running: feed the reamer in until its lead chamfer meets the hole's mouth and zero the quill scale there; feed slowly until it reads {{cad.run_in:.2dot}} (past the parting line), and withdraw with the spindle still running."
+instruction = "Ream .0615 from the tailstock, spindle running: feed the reamer in until its lead chamfer meets the hole's mouth and zero the quill scale there; feed slowly until it reads {{cad.run_in:.2dot}} (past the parting line), then withdraw."
 diagram = { file = "diagrams/bar-ream.svg", alt = "The bar in the 3-jaw: the .0615 reamer from the tailstock at the end of its cut, through the bushing and past the parting line." }
 inspection = "The bore: not gauged; the .0615 reamer holds its size. MHA-DT-37's pivot, made to its own printed band, is tried in it at assembly before the Loctite 638 bond."
 gauge_checks = "other"
@@ -303,7 +303,7 @@ uses = ["pins"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished bushing: its {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} length, the turned outside, both end chamfers and the reamed bore through." }
+diagram = { file = "diagrams/inspect.svg", alt = "Op 140, a section on the axis, to scale: the bushing with both end chamfers and the reamed bore; the hand countersink's 90° cone in the left bore mouth, turned by hand and pressed in, breaking the mouth .005–.008." }
 vise_hold = "other"
 beam = "other"
 
