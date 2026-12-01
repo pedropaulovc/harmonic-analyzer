@@ -1,7 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
-  <!-- Section at Y0 from the front, 8 px/mm, as Setup 4's picture. The .2510 reamer (6.3754 = 51 px; its lead drawn as a small 45 deg chamfer, schematic; cnc.toml cnc.ream-full-diameter records 0.51 mm) at X0 (dt-cone-swing-platform-05-seat-drills L42), its tip at Z-1.500 (ream_tip_mm): ream_past_mm 1.5 into the B-drilled hole in the plate, so its full diameter passes the bar's underside; in and out at feed. -->
-  <rect class="paper" x="0" y="0" width="760" height="330"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
+  <!-- Section at Y0 from the front, 8 px/mm, as Setup 4's picture. The .2510 reamer (6.3754 = 51 px; its lead drawn as a small 45 deg chamfer, schematic; cnc.toml cnc.ream-full-diameter records 0.51 mm) at X0 (dt-cone-swing-platform-05-seat-drills L42), its tip at Z-1.500 (ream_tip_mm): ream_past_mm 1.5 into the B-drilled hole in the plate, so its full diameter passes the bar's underside; in and out at feed. Under the plate the pivot block (1-2-3 block on edge, plate X292.1-368.3, Y47.6-73.0: the whole drawn width, cut at the section plane), its top 7 mm drawn, cut short. -->
+  <rect class="paper" x="0" y="0" width="760" height="380"/>
   <text class="title" x="20" y="22">Op 310 (dt-cone-swing-platform-05-seat-drills, T6): ream the pivot .2510 through, into the plate (section at Y0, 8 px/mm)</text>
+  <rect class="fixture-support" x="216" y="281.6" width="328" height="56"/>
+  <path class="hidden" d="M210 341.6L550 333.6"/>
   <rect class="fixture-plate" x="216" y="180" width="328" height="101.6"/>
   <rect class="part-kept" x="216" y="129.2" width="328" height="50.8"/>
   <rect class="holes" x="399.82" y="129.2" width="48.36" height="66.8"/>
@@ -9,8 +11,8 @@
   <path class="cutter" d="M449.5 52L449.5 186.9L444.4 192L403.6 192L398.5 186.9L398.5 52L405.78 49L413.07 52L420.36 49L427.64 52L434.93 49L442.22 52Z"/>
   <line class="arrow" x1="384.5" y1="58" x2="384.5" y2="88"/>
   <line class="arrow" x1="374.5" y1="88" x2="374.5" y2="58"/>
-  <text class="datum-label" x="220" y="196">Z0 the plate's top</text>
-  <text class="label" x="216" y="299.6">the blank, top up (U down), on the spoil plate</text>
+  <text class="datum-label" x="210" y="184" text-anchor="end">Z0 the plate's top</text>
+  <text class="label" x="216" y="360">the blank, top up (U down), on the spoil plate; the pivot block under the plate (cut short)</text>
   <text class="label" x="556" y="60">the .2510 reamer, in and</text>
   <text class="label" x="556" y="76">out at feed: its tip</text>
   <text class="label" x="556" y="92">{{process.ream_past_mm:in.3dot}} into the plate</text>

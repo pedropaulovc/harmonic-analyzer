@@ -17,8 +17,8 @@
   <text class="label" x="380" y="68">the top face, its point at Z{{process.drill_31_tip_mm:in.4dot}}</text>
   <line class="leader" x1="376" y1="48" x2="233.32" y2="116"/>
   <circle class="leader-dot" cx="233.32" cy="116" r="2"/>
-  <text class="label" x="380" y="280">pivot end's jack (schematic) on a</text>
-  <text class="label" x="380" y="296">1-2-3 block, 5/8 in nearer you</text>
+  <text class="label" x="380" y="280">pivot end's machinist's jack (schematic),</text>
+  <text class="label" x="380" y="296">on the table, 5/8 in nearer you</text>
   <line class="leader" x1="376" y1="276" x2="331.42" y2="272"/>
   <circle class="leader-dot" cx="331.42" cy="272" r="2"/>
 </svg>

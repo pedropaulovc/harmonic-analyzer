@@ -18,8 +18,8 @@
   <text class="label" x="380" y="68">{{process.cbore_helix_pitch_mm:in.3dot}} a turn, to {{cad.holddown_cbore_depth_nominal_in:.3dot}} deep: Ø{{cad.holddown_cbore_dia_nominal_in:.3dot}}</text>
   <line class="leader" x1="376" y1="48" x2="240.17" y2="116"/>
   <circle class="leader-dot" cx="240.17" cy="116" r="2"/>
-  <text class="label" x="380" y="280">pivot end's jack (schematic) on a</text>
-  <text class="label" x="380" y="296">1-2-3 block, 5/8 in nearer you</text>
+  <text class="label" x="380" y="280">pivot end's machinist's jack (schematic),</text>
+  <text class="label" x="380" y="296">on the table, 5/8 in nearer you</text>
   <line class="leader" x1="376" y1="276" x2="331.42" y2="272"/>
   <circle class="leader-dot" cx="331.42" cy="272" r="2"/>
 </svg>

@@ -153,7 +153,10 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ({"outline_levels": 6}, "outline_level_mm"),
         ({"pivot_plate_x_mm": 300.0}, "pivot_plate_x_mm"),
         ({"jack_inset_in": 1.5}, "marked-end jack reaches the jaws"),
-        ({"plate_jack_front_y_mm": 20.0}, "more than 1 in off its L hole"),
+        ({"plate_wall_left_x_mm": 76.2}, "more than 1 in off the left wall"),
+        ({"pivot_block_y_mm": 66.0}, "wedge hole through the plate lies over"),
+        ({"pivot_block_x_mm": 330.0}, "holddown is not over the pivot block"),
+        ({"post_screw_washers_mm": 0.0}, "does not end flush"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(changes, detail) -> None:
@@ -289,12 +292,17 @@ def test_setup_2_jacks_prop_both_overhangs_clear_of_every_cut(ctx) -> None:
             ((c["centre"][0] - q[0]) ** 2 + (c["centre"][1] - q[1]) ** 2) ** 0.5 for c in jacks
         )
         assert past <= 25.4 or near <= 25.4, q
-    # Each jack screw reaches the blank's far face from a block lying flat.
+    # Each jack reaches the blank's far face: the marked end's Little Giant
+    # from a block lying flat, the pivot end's machinist's jack from the
+    # table (the shop owns one of each).
     far_face_in = (p["vise_bed_height_mm"] + p["parallel_height_mm"]) / 25.4
     low, high = FIXTURES["jack-screw-set-hhip-3900-0266"]["range_in"]
     assert low < far_face_in - 1.0 < high
+    low, high = FIXTURES["machinists-jack-hhip-3900-0070"]["range_in"]
+    assert low < far_face_in < high
     holding = PLAN["setups"][1]["holding"]
-    assert "HHIP 3900-0266" in holding and "1-2-3 block lying flat" in holding
+    assert "HHIP 3900-0266) standing on a 1-2-3 block lying flat" in holding
+    assert "HHIP 3900-0070, 3–4 in) standing on the table" in holding
     # The jacks come down before the vise opens: the setup's last op.
     assert "Lower both jacks, then unclamp" in PLAN["setups"][1]["operations"][-1]["instruction"]
 
@@ -346,36 +354,67 @@ def test_setup_2_jack_windows_stay_clear_of_every_cut(ctx, tmp_path) -> None:
     for q in window("pivot"):
         assert ((q[0] - faced) ** 2 + (q[1] + width / 2) ** 2) ** 0.5 <= 25.4
         assert ((q[0] - pivot[0]) ** 2 + (q[1] - pivot[1]) ** 2) ** 0.5 <= 25.4
-    # On the vise's base: the jack's 2-1/4 to 3-3/8 in reach, alone or on the
-    # 1 in block, rounded inward.
+    # On the vise's base: the Little Giant's 2-1/4 to 3-3/8 in reach, alone
+    # or on the 1 in block, and the machinist's jack's 3 to 4 in, rounded
+    # inward.
     low, high = FIXTURES["jack-screw-set-hhip-3900-0266"]["range_in"]
     assert low < p["jack_on_base_min_in"] < p["jack_on_base_max_in"] < high
     assert low + 1 < p["jack_on_base_block_min_in"] < p["jack_on_base_block_max_in"] < high + 1
+    low, high = FIXTURES["machinists-jack-hhip-3900-0070"]["range_in"]
+    assert low < p["machinists_jack_min_in"] < p["machinists_jack_max_in"] < high
     text = PLAN["setups"][1]["operations"][1]["instruction"]
     assert "jack_window_pivot_from_e_max_in" in text
 
 
-def test_setup_3_screw_jacks_stand_beside_each_l_hole(ctx) -> None:
-    # Rigidity (owner ruling 2026-11-29, rule T9): the two small screw jacks
-    # under the spoil plate, each within 1 in of its L hole, clear of the L
-    # drill's point, kept for Setup 4's drills through the plate.
+def test_setup_3_blocks_stand_under_the_l_holes_and_the_pivot_end(ctx) -> None:
+    # Rigidity (rule T9, campaign 2026-11-30): the shop's five 1-2-3 blocks
+    # on edge under the spoil plate, 2 in up (room for the post screws and
+    # their hex key): the L holes within 1 in of the left blocks, the pivot
+    # and the hold-down over the pivot block, the wedge screw's through hole
+    # and the L holes clear of every block; they stay through Setup 4.
     p = PLAN["parameters"]
     keep = _keep_outs(ctx)
-    jacks = keep["dt-cone-swing-platform-04-plate-holes@1"]["circles"]
-    assert [c["centre"] for c in jacks] == [
-        [p["plate_jack_x_mm"], p["plate_jack_front_y_mm"]],
-        [p["plate_jack_x_mm"], p["plate_jack_back_y_mm"]],
-    ]
+    boxes = keep["dt-cone-swing-platform-04-plate-holes@1"]["boxes"]
+    blocks = [b for b in boxes if b["name"].startswith("1-2-3 block")]
+    assert len(blocks) == FIXTURES["blocks-123"]["pieces"] == 5
+    left, pivot_block = blocks[0], blocks[-1]
+    assert left["x"] == pytest.approx([p["plate_wall_left_x_mm"], p["plate_wall_left_x_mm"] + 25.4])
+    assert pivot_block["x"] == pytest.approx([p["pivot_block_x_mm"], p["pivot_block_x_mm"] + 76.2])
+    assert pivot_block["y"] == pytest.approx([p["pivot_block_y_mm"], p["pivot_block_y_mm"] + 25.4])
+
+    def inside(q, b, margin):
+        return b["x"][0] + margin < q[0] < b["x"][1] - margin and b["y"][0] + margin < q[1] < b["y"][1] - margin
+
+    def clear(q, b, margin):
+        return not (b["x"][0] - margin < q[0] < b["x"][1] + margin and b["y"][0] - margin < q[1] < b["y"][1] + margin)
+
     holes = next(
         kw["centres"]
         for name, check, kw in RECIPE.expectations(ctx)
         if name == "dt-cone-swing-platform-04-plate-holes@1" and check == "holes"
     )
-    for q, c in zip(holes, jacks):
-        assert ((c["centre"][0] - q[0]) ** 2 + (c["centre"][1] - q[1]) ** 2) ** 0.5 <= 25.4
-    for k in range(4):
-        assert len(keep[f"dt-cone-swing-platform-05-seat-drills@{k}"]["circles"]) == 2
-    low, high = FIXTURES["screw-jacks-hhip-3901-0076"]["range_mm"]
-    assert low < 25.4 < high  # the plate's underside on blocks lying flat
-    assert "HHIP 3901-0076" in PLAN["setups"][2]["holding"]
-    assert "screw jacks untouched" in PLAN["setups"][3]["holding"]
+    for q in holes:
+        assert 0 < q[0] - left["x"][1] <= 25.4
+        assert all(clear(q, b, 0.375 * 25.4 / 2) for b in blocks)
+    shift = (p["pivot_plate_x_mm"], p["pivot_plate_y_mm"])
+    seats = {
+        name: next(
+            kw["centres"][0]
+            for n, check, kw in RECIPE.expectations(ctx)
+            if n == f"dt-cone-swing-platform-05-seat-drills@{k}" and check == "holes"
+        )
+        for k, name in ((0, "pivot"), (2, "holddown"), (3, "wedge"))
+    }
+    plate = {name: (q[0] + shift[0], q[1] + shift[1]) for name, q in seats.items()}
+    assert inside(plate["pivot"], pivot_block, 3.0)
+    assert inside(plate["holddown"], pivot_block, 1.0)
+    assert all(clear(plate["wedge"], b, 0.19 * 25.4 / 2) for b in blocks)
+    # The op beams state that support: the drills on the pivot block, the
+    # wedge's #25 a cantilever across Y off its back face.
+    ops = {op.get("milling_cuts", [{}])[0].get("name"): op for op in PLAN["setups"][3]["operations"]}
+    assert ops["pivot redrill"]["beam"]["hold"] == ops["holddown seat"]["beam"]["hold"] == "solid"
+    assert ops["pivot redrill"]["beam"]["seat_mm"][1] == pytest.approx(pivot_block["x"][1])
+    assert ops["screw seats"]["beam"]["clamp_mm"][1] == pytest.approx(pivot_block["y"][1])
+    assert ops["screw seats"]["milling_cuts"][0]["stations_mm"] == pytest.approx(plate["wedge"][1], abs=0.01)
+    assert "1-2-3 blocks standing on edge (2 in up" in PLAN["setups"][2]["holding"]
+    assert "blocks and clamps untouched" in PLAN["setups"][3]["holding"]

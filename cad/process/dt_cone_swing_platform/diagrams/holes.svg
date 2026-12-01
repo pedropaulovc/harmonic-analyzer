@@ -14,7 +14,7 @@
   <text class="label" x="46" y="38">jack on a 1-2-3 block (dashed, below)</text>
   <line class="leader" x1="60" y1="41" x2="72" y2="138.3"/>
   <circle class="leader-dot" cx="72" cy="138.3" r="2"/>
-  <text class="label" x="740" y="38" text-anchor="end">jack on a 1-2-3 block (dashed, below)</text>
+  <text class="label" x="740" y="38" text-anchor="end">machinist's jack on the table (dashed, below)</text>
   <line class="leader" x1="660" y1="41" x2="640" y2="138.5"/>
   <circle class="leader-dot" cx="640" cy="138.5" r="2"/>
   <circle class="cutter" cx="34.34" cy="132" r="8.25"/>
