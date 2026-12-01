@@ -53,14 +53,21 @@ def _walls_name(index: int, width_in: float) -> str:
     return f"dt-cone-gear-tl-keyed-arbor-{index + 3:02d}-walls-{round(width_in * 10000):04d}"
 
 
+# A literal: _cam_programs.program_names reads it statically (task loading).
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("dt-cone-gear-tl-keyed-arbor-01-flat", ("flat",)),
     ("dt-cone-gear-tl-keyed-arbor-02-keyseat", ("keyseat",)),
-    *(
-        (_walls_name(k, w), (_walls_program(w),))
-        for k, w in enumerate(WALL_WIDTHS_IN)
-    ),
+    ("dt-cone-gear-tl-keyed-arbor-03-walls-0605", ("walls_0605",)),
+    ("dt-cone-gear-tl-keyed-arbor-04-walls-0610", ("walls_0610",)),
+    ("dt-cone-gear-tl-keyed-arbor-05-walls-0615", ("walls_0615",)),
+    ("dt-cone-gear-tl-keyed-arbor-06-walls-0620", ("walls_0620",)),
+    ("dt-cone-gear-tl-keyed-arbor-07-walls-0625", ("walls_0625",)),
+    ("dt-cone-gear-tl-keyed-arbor-08-walls-0630", ("walls_0630",)),
 )
+if PROGRAMS[2:] != tuple(
+    (_walls_name(k, w), (_walls_program(w),)) for k, w in enumerate(WALL_WIDTHS_IN)
+):
+    raise AssertionError("PROGRAMS' walls programs are not WALL_WIDTHS_IN's")
 # 01 and 02 load their own end mill (M6, the tool setter); the walls
 # programs run on the 1.00 mm end mill 02 left touched off.
 LOAD_FIRST_TOOL = (

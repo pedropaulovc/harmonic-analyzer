@@ -1,6 +1,0 @@
-machinist_exceptions:
-  - id: TV-001
-    where: "Sheet 1, the footnote under the Tools table: 'Feeds and speeds without ✓ are starting values not yet proven on this machine; see the shop instructions, Chatter.'"
-    finding: "Rule T18: the footnote repeats the standing page's Chatter row"
-    reason: "Owner ruling 2026-11-29 (cad/process/shop/standing.toml, comment at the Chatter row): 'the chatter sentence every untested cut's op repeated moves here, once; the cut's speed is marked instead (unproven_note above)'. The footnote is the legend for the ✓ mark this sheet's own settings column prints, a shop-wide line prechips prints from standing.toml [sheet] unproven_note on every sheet with an unproven feed and speed; it does not restate the chatter procedure, and a plan cannot remove it."
-    kind: accept
