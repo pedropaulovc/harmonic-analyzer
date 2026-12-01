@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, the bench vise from the front, to scale at 300 px/in: the Ø1/16 rod (process.stock_dia_in, 18.75 px). Filed to .37 (111 px). -->
+  <!-- Hand picture, the bench vise from the front, to scale at 300 px/in: the Ø1/16 rod (process.stock_dia_in, 18.75 px). The sawn .39 piece (117 px) with its sawn end 1/16 (18.75 px) above the jaw tops, the file resting on it; hatched, the .020 (6 px) it files off toward the .37 length (111 px). -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <text class="title" x="20" y="22">Setup 1, Op 30: the piece filed end down, its sawn end filed toward the .37 length (to scale, 300 px/in)</text>
   <path class="clamp" d="M250.62 200.0 L370.62 200.0 L370.62 360.0 L340.62 354.0 L310.62 366.0 L280.62 354.0 L250.62 360.0 Z"/>
@@ -8,14 +8,16 @@
   <text class="label-on-clamp" x="399.38" y="222">soft jaw</text>
   <rect class="part-kept" x="370.62" y="187.25" width="18.75" height="111"/>
   <rect class="part-removed" x="370.62" y="181.25" width="18.75" height="6"/>
-  <path class="cutter" d="M345 130.25 L700 130.25 L706 144.50 L694 158.75 L706 173.00 L700 187.25 L345 187.25 L339 173.00 L351 158.75 L339 144.50 Z"/>
-  <line class="arrow" x1="600" y1="113" x2="500" y2="113"/>
-  <text class="label" x="420" y="80">8 in smooth file, cut short (thickness schematic):</text>
-  <text class="label" x="420" y="96">square across the sawn end</text>
+  <path class="cutter" d="M345 124.25 L700 124.25 L706 138.50 L694 152.75 L706 167.00 L700 181.25 L345 181.25 L339 167.00 L351 152.75 L339 138.50 Z"/>
+  <line class="arrow" x1="600" y1="107" x2="500" y2="107"/>
+  <line class="dims" x1="396" y1="181.25" x2="396" y2="200"/>
+  <text class="label" x="400" y="196">1/16</text>
+  <text class="label" x="420" y="74">8 in smooth file, cut short (thickness schematic):</text>
+  <text class="label" x="420" y="90">square across the sawn end</text>
   <text class="label" x="30" y="175">sawn end 1/16 above the jaws;</text>
   <text class="label" x="30" y="191">between passes, out and calipered:</text>
   <text class="label" x="30" y="207">stop inside {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}}</text>
-  <line class="leader" x1="250" y1="191" x2="370.62" y2="194"/>
-  <circle class="leader-dot" cx="370.62" cy="194" r="2"/>
+  <line class="leader" x1="250" y1="187" x2="370.62" y2="183"/>
+  <circle class="leader-dot" cx="370.62" cy="183" r="2"/>
   <text class="label" x="30" y="380">the filed end down, gripped between the jaws</text>
 </svg>

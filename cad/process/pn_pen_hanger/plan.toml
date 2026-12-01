@@ -36,7 +36,6 @@ standing = true
 title = "This job"
 rows = [
   ["Faces", "Strap back (against MHA-MG-08) and front (U-guide side); every flat face is bar/sheet stock as supplied."],
-  ["At assembly", "The 2x 1/16 pin pilots are finished to #52 at MHA-PN-00 assembly (drawing note 3)."],
   ["The mill", "The mill vise stays tied up from Setup 5 through Setup 6 (the Loctite 638 cure: 24 h, or 48 h if still wet at 24 h)."],
 ]
 

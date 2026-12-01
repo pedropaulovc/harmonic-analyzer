@@ -374,7 +374,7 @@ speed_kind = "spindle"
 tool = "em-half-hss"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle still on: the same lines again with the blank's floor in place of Z-{{process.saddle_rough_mm:in.4dot}}: blanks 1–2 Z-{{process.saddle_depth_1_mm:in.4dot}}, 3–4 Z-{{process.saddle_depth_2_mm:in.4dot}}, 5–6 Z-{{process.saddle_depth_3_mm:in.4dot}}. Spindle off."
+instruction = "Spindle still on: the same lines again with the blank's floor in place of `Z-{{process.saddle_rough_mm:in.4dot}}`: blanks 1–2 `Z-{{process.saddle_depth_1_mm:in.4dot}}`, 3–4 `Z-{{process.saddle_depth_2_mm:in.4dot}}`, 5–6 `Z-{{process.saddle_depth_3_mm:in.4dot}}`. Spindle off."
 rpm = 1292
 feed = "5 in/min"
 milling_cuts = [
@@ -391,7 +391,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Depth short: clamp it again and set X0 Y0 (Ops 20–30). 3D probe, ball over the slot's floor: `G10 L20 P1 Z0`; console `M6 T5`. Spindle on, set 1292; Op 50's lines with Z −(the shortfall) for Z-{{process.saddle_rough_mm:in.4dot}}. Spindle off; Ops 70–80 again." },
+  { kind = "stop", text = "Depth short: clamp it again and set X0 Y0 (Ops 20–30). 3D probe, ball over the slot's floor: `G10 L20 P1 Z0`; console `M6 T5`. Spindle on, set 1292; Op 50's lines with `Z-(the shortfall)` in place of `Z-{{process.saddle_rough_mm:in.4dot}}`. Spindle off; Ops 70–80 again." },
   { kind = "stop", text = "Depth over, or the shoulders more than .001 apart: scrap that saddle blank and make another from Op 20." },
   { kind = "action", text = "The next blank from Op 20. The six saddles are kept, depth up, for every lot." },
 ]
@@ -532,14 +532,11 @@ fluid = "mill"
 milling_cuts = [
   { name = "first end", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_depth_max_mm}}", radial_woc_mm = "{{process.face_woc_mm}}", traverse_mm = [-14.0, 14.0] },
 ]
-inspection = "The whole end is faced: no unfaced patch on it."
+inspection = "The whole end is faced: no unfaced patch on it. An unfaced patch: the strap sits further off the hub's middle than the end's stock allows; do not face deeper: the arm is scrap."
 gauge_checks = "other"
 
 [[setups.operations]]
-steps = [
-  { kind = "stop", text = "An unfaced patch: the strap sits further off the hub's middle than the end's stock allows; do not face deeper: the arm is scrap." },
-  { kind = "action", text = "Unclamp and set the arm aside for Setup 4. The next arm in, from Op 200; Setup 4 starts when every arm of the lot has its first end faced." },
-]
+instruction = "Unclamp and set the arm aside for Setup 4. The next arm in, from Op 200; Setup 4 starts when every arm of the lot has its first end faced."
 
 # Setup 4: the second end and both holes, strap face 2 (the hub's +Z end)
 # up. Model to work: X = x, Y = y - pivot, Z = z - t/2 (the model frame,
@@ -579,7 +576,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-arm-02-second-end-holes (`M6 T1`, the 1/2 in end mill; set 2450, display near 2485). The second end at Z {{cad.hub_end_height_in:.3dot}}, the same two passes as ch-rocker-arm-01-first-end."
+instruction = "Run ch-rocker-arm-02-second-end-holes (`M6 T1`, the 1/2 in end mill; set 2450). The second end at Z {{cad.hub_end_height_in:.3dot}}, the same two passes as ch-rocker-arm-01-first-end."
 settings = "em-half-carbide-1018-3439-face"
 fluid = "mill"
 milling_cuts = [

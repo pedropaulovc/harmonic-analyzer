@@ -16,5 +16,5 @@
   <text class="label" x="580.0" y="290.0">top end</text>
   <text class="label" x="20.0" y="312.0">Front view (top): strap foot (.480) to top end (.760); 2x #29 screws + 2x 1/16 pin pilots; bonded U-guide.</text>
   <text class="label" x="20.0" y="330.0">Side view (below): one-piece .063 brass U-guide (.970 reach, 1.69 span), slots ({{cad.slots_width_nominal_in:.3dot}}) x {{cad.slots_depth_in:.3dot}} in line.</text>
-  <text class="label" x="20.0" y="353">Lower flange flush with foot; 2x 1/16 pin pilots guide MHA-MG-08 match-drilling then open to #52 at assembly.</text>
+  <text class="label" x="20.0" y="353">Lower flange flush with foot.</text>
 </svg>

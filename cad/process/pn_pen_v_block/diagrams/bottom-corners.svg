@@ -12,11 +12,15 @@
   <text class="label-on-clamp" x="260" y="66" text-anchor="middle">fixed jaw (BACK)</text>
   <text class="label-on-clamp" x="260" y="300.44" text-anchor="middle">moving jaw (FRONT)</text>
   <text class="label" x="240" y="179" text-anchor="middle">relief slot (milled)</text>
-  <text class="label" x="381.62" y="210">1/8 in end mill in the corner</text>
-  <text class="label" x="381.62" y="226">at the step and the near wall:</text>
-  <text class="label" x="381.62" y="242">R{{cad.relief_corner_r_min_in:.3dot}}-{{cad.relief_corner_r_max_in:.3dot}}, to the floor</text>
-  <line class="leader" x1="379.62" y1="206" x2="182.78" y2="242.09"/>
-  <circle class="leader-dot" cx="182.78" cy="242.09" r="2"/>
+  <text class="label" x="381.62" y="210">1/8 in end mill in the corner,</text>
+  <text class="label" x="381.62" y="226">along the near wall to the step,</text>
+  <text class="label" x="381.62" y="242">then out along the step (arrows;</text>
+  <text class="label" x="381.62" y="258">back the other way the next level):</text>
+  <text class="label" x="381.62" y="274">R{{cad.relief_corner_r_min_in:.3dot}}-{{cad.relief_corner_r_max_in:.3dot}}, to the floor</text>
+  <line class="arrow" x1="230" y1="242.09" x2="186" y2="242.09"/>
+  <line class="arrow" x1="164.78" y1="222" x2="164.78" y2="190"/>
+  <line class="leader" x1="379.62" y1="206" x2="176" y2="231"/>
+  <circle class="leader-dot" cx="176" cy="231" r="2"/>
   <text class="label" x="381.62" y="110">hatched: the two corners</text>
   <text class="label" x="381.62" y="126">it squares off to R.0625</text>
   <line class="datum" x1="60" y1="62.32" x2="60" y2="86.32"/>

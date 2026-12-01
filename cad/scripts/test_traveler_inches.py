@@ -90,6 +90,7 @@ METRIC_MARKINGS: dict[str, dict[str, str]] = {
     | {"±{{process.sweep_zero_return_mm:.3f}} mm": _DTI, "{{process.saw_axial_nominal_mm:.3f}} mm": _DTI},
     "ch_channel_lever": _CHAMFER,
     "ch_connecting_rod": _M8_HEX | _SLITTING_SAW | _CHAMFER | {"{{process.slot_saw_axial_nominal_mm:.3f}} mm": _DTI},
+    "ch_pivot_shaft": {"Lever indicator, 0.001 mm": _DTI, "0.025 mm": _DTI},
     "ch_fulcrum_keeper": _CHAMFER,
     "ch_pivot_bracket": _CHAMFER,
     "ch_rocker_strap_tl_sub_plate": _CHAMFER,

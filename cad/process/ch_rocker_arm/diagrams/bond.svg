@@ -13,7 +13,7 @@
   <rect class="fixture-table" x="20" y="300" width="720" height="40"/>
   <text class="label" x="30" y="325">Surface plate</text>
   <!-- Bond saddle: two shoulders either side of the slot, the floor between. -->
-  <path class="fixture-support" d="M55 300L705 300L705 200L530 200L530 223.8L230 223.8L230 200L55 200Z"/>
+  <path class="fixture-plate" d="M55 300L705 300L705 200L530 200L530 223.8L230 223.8L230 200L55 200Z"/>
   <line class="dims" x1="516" y1="200" x2="516" y2="223.8"/>
   <!-- Paper square on the slot's floor under the hub. -->
   <rect class="part-rest" x="280" y="222.3" width="200" height="1.5"/>
