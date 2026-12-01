@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Plan as top.svg: 2 px/mm, fixed jaw at the top, X0 Y0 (the stop and fence faces) at (65.4, 85.4), +Y up; the hub counterbore at X 6.000, Y -1.000, the clamp pockets at X 1.000, 4.250, 7.750, 11.000, Y -1.500 to -1.877. -->
-  <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="18">The finished plate. Bench: thickness and threads</text>
-  <rect class="part-kept" x="40" y="60" width="660" height="152.4"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 510" font-family="sans-serif" font-size="13">
+  <!-- Plan as top.svg: 2 px/mm, fixed jaw at the top, X0 Y0 (the stop and fence faces) at (65.4, 85.4), +Y up; the one-off 5.075 in bar's front edge at y 317.81 (Y -116.205); the hub counterbore at X 6.000, Y -1.000, the clamp pockets at X 1.000, 4.250, 7.750, 11.000, Y -1.500 to -1.877. -->
+  <rect class="paper" x="0" y="0" width="760" height="510"/>
+  <text class="title" x="20" y="18">The finished plate (one-off, 5.075 in wide). Bench: thickness and threads</text>
+  <rect class="part-kept" x="40" y="60" width="660" height="257.81"/>
   <rect class="paper" x="65.4" y="76.76" width="46.74" height="8.64"/>
   <rect class="paper" x="628.26" y="76.76" width="71.74" height="8.64"/>
-  <line class="datum" x1="65.4" y1="85.4" x2="65.4" y2="212.4"/>
+  <line class="datum" x1="65.4" y1="85.4" x2="65.4" y2="317.81"/>
   <line class="datum" x1="112.14" y1="85.4" x2="628.26" y2="85.4"/>
   <rect class="holes" x="101.98" y="161.6" width="28.44" height="19.05"/>
   <rect class="holes" x="267.08" y="161.6" width="28.44" height="19.05"/>
@@ -18,10 +18,10 @@
   <circle class="holes" cx="370.2" cy="136.2" r="12.7"/>
   <circle class="part-threads" cx="370.2" cy="136.2" r="5.1"/>
   <!-- Section: overall thickness over the fence. -->
-  <polygon class="section" points="240,343.8 240,322.67 367,322.67 367,318.91 392.4,318.91 392.4,343.8"/>
-  <line class="dims" x1="410" y1="318.91" x2="410" y2="343.8"/>
-  <line class="dims" x1="395" y1="318.91" x2="418" y2="318.91"/>
-  <line class="dims" x1="395" y1="343.8" x2="418" y2="343.8"/>
-  <text class="label" x="424" y="336">.49 ±.01 overall, over the fence</text>
-  <text class="label" x="40" y="380">Threads: a 4-40 and a 10-32 screw run in by hand through each tapped hole.</text>
+  <polygon class="section" points="134.59,449.21 134.59,428.08 367,428.08 367,424.32 392.4,424.32 392.4,449.21"/>
+  <line class="dims" x1="410" y1="424.32" x2="410" y2="449.21"/>
+  <line class="dims" x1="395" y1="424.32" x2="418" y2="424.32"/>
+  <line class="dims" x1="395" y1="449.21" x2="418" y2="449.21"/>
+  <text class="label" x="424" y="441.41">.49 ±.01 overall, over the fence</text>
+  <text class="label" x="40" y="485.41">Threads: a 4-40 and a 10-32 screw run in by hand through each tapped hole.</text>
 </svg>

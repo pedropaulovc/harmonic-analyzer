@@ -92,7 +92,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Finished", "{{cad.length_in:.1f}} × {{cad.width_in:.2f}} × {{cad.thickness_in:.2dot}}, a fixture for MHA-CH-13."],
+  ["Finished", "{{cad.length_in:.1f}} × {{process.blank_width_in:g}} × {{cad.thickness_in:.2dot}}, a fixture for MHA-CH-13 (one-off: the bar's as-received width; the drawing's is {{cad.width_in:.2f}})."],
 ]
 
 [cad]
@@ -291,10 +291,6 @@ id = "tap-10-32"
 name = "#10-32 tap"
 ref = "tap-10-32-plug"
 [[tools]]
-id = "saw"
-name = "Evolution miter saw"
-ref = "saw-evolution-14"
-[[tools]]
 id = "files"
 name = "Files"
 ref = "jig-files"
@@ -310,23 +306,22 @@ ref = "touch-probe-3d"
 
 [[setups]]
 machine_kind = "other"
-title = "Saw the length"
-machine = "Saw / bench"
+title = "Check the bar"
+machine = "Bench"
 indexing = "none"
-diagram = { file = "diagrams/saw.svg", alt = "One 13 in length sawn off the end of the 1/2 × 6 in bar, the bar flat on the saw bed." }
+diagram = { file = "diagrams/bar.svg", alt = "The 1/2 × 5.075 × 13.0 in bar on the bench, already to length: deburr both ends, calipers across the thickness at both ends." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "saw"
+tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "Saw {{process.quantity:d}} × {{process.blank_length_in:.1f}} in from the {{process.blank_thickness_in:fraction}} × {{process.blank_width_in:g}} in bar, flat on the saw bed; the sawn length is the plate's finished length. Deburr both sawn ends. Calipers across the thickness at both ends: every reading {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}, else stop (the programs are posted for that band)."
+instruction = "The {{process.blank_thickness_in:fraction}} × {{process.blank_width_in:g}} × {{process.blank_length_in:.1f}} in bar is already to length (one-off, no saw): its ends are the plate's finished ends. Deburr both ends. Calipers across the thickness at both ends: every reading {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}, else stop (the programs are posted for that band)."
 inspection = "Length {{cad.length_min_in:.1f}}–{{cad.length_max_in:.1f}} (tape measure). Thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}} at both ends (calipers)."
 gauge_checks = [{ gauge = "calipers", band_mm = [12.573, 12.827] }]
-feed = "saw arm lowered by hand"
 
 # ch-rocker-strap-tl-sub-plate-02-top, one vise clamping for everything on the top. Beam stations are from
 # the left sawn end (X0 is at 12.7); the plate is centred in the jaws, its
