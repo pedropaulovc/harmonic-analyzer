@@ -90,7 +90,7 @@ rows = [
   ["Faces", "B, the hub's near face, is faced in Setup 2; A, the far face, stays as bought. Mark A on each blank in Setup 1 and keep it readable."],
   ["Words", "The plate is the aluminium spoil plate the blanks lie on (Z0). The web is the lever's thin section along its bar: the drawing's {{cad.plate_far_face_thickness_nominal_in:.3dot}} section, sliding fit in the notch of MHA-CH-01 ({{cad.plate_far_face_thickness_min_in:.3dot}}–{{cad.plate_far_face_thickness_max_in:.3dot}} thick)."],
   ["Order", "Setup 2 for all the loads; then Setups 3 and 4 back to back on each load (the same clamping) before the next load."],
-  ["Zeros", "`G54` Z0 (the plate's top plus the Op 190–210 shifts written on its left end) and Y0 (the fixed jaw's face) stay while the vise, parallels and plate stay put; X0 is picked up on every load. Plate or parallel moved: Op 140 says how."],
+  ["Zeros", "`G54` Z0 (the plate's top plus the Op 190–210 shifts written on its left end) stays while the vise, parallels and plate stay put; Y0 is the fixed jaw's face in Setup 2 and is set again for each Setup 3 load from its width (Op 360); X0 is picked up on every load. Plate or parallel moved: Op 140 says how."],
 ]
 
 [cad]
@@ -564,7 +564,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "First load only, still clamped: the pocket's floor, on the blank against the fixed jaw (the one carrying H): the calipers' depth rod from the hub across to the floor beside it. Write the reading O beside H."
+instruction = "First load only, still clamped: the pocket's floor, on the blank against the fixed jaw (the one carrying H): the calipers' depth rod from the hub across to the floor beside it. Note the reading O on paper; write it beside H when the load comes out (Op 340)."
 inspection = "Web near face {{cad.plate_near_face_offset_min_in:.3dot}}–{{cad.plate_near_face_offset_max_in:.3dot}} below the hub's B face. Outside: measure again on the slot's far side. Still under: `G10 L20 P1 Z(the DRO Z + s)`, s = {{process.plate_offset_mm:in.3dot}} − O; run ch-channel-lever-02-pocket-b again, then `G10 L20 P1 Z(the DRO Z − s)`; measure again. Still over (the floor cut too deep): this load's four are scrap; check Z0 (Op 140) before four new blanks go in."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.plate_near_face_offset_band_mm}}" }]
 
@@ -617,8 +617,8 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "First load only, still clamped: slide the 1/4 in ground bar offcut (the MHA-CH-04 bar) through each of the four bores by hand. The program drills every bore the same way, D then F; every lever is tried again after blackening (Op 570)."
-inspection = "The offcut slides through each of the four bores. Tight in one: mic the F drill (.2570) and change it if it is under, then turn the F drill through that bore by hand and try again. Still tight: that blank is scrap."
+instruction = "First load only, still clamped: push the 1/4 in ground bar offcut (the MHA-CH-04 bar) into each of the four bores by hand, down to the plate. The program drills every bore the same way, D then F; every lever is tried through its bore after blackening (Op 570)."
+inspection = "The offcut enters each of the four bores down to the plate, no tight spot. Tight in one: mic the F drill (.2570) and change it if it is under, then turn the F drill through that bore by hand and try again. Still tight: that blank is scrap."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -657,7 +657,7 @@ tool = "drill-21"
 drilling = "twist_drill"
 sizing = "other"
 instruction = "Same file, `M6 T5`: #21 drill through each spring hole in one feed; set 1900. The tip is past the spoil plate's end: the drill breaks out into air."
-diagram = { file = "diagrams/holes-21.svg", alt = "Section across the blanks at the spring holes, .36 in past the jaws' right ends and 1.11 in past the plate's: the #21 drill, to scale and fed down, through the pocket floor of the blank against the fixed jaw, breaking out into air." }
+diagram = { file = "diagrams/holes-21.svg", alt = "Section across the blanks at the spring holes, .36 in past the jaws' right ends and 1.36 in past the plate's: the #21 drill, to scale and fed down, through the pocket floor of the blank against the fixed jaw, breaking out into air." }
 rpm = 1900
 feed = "{{process.drill_21_feed_per_min_mm:in.1f}} in/min"
 fluid = "drill"
