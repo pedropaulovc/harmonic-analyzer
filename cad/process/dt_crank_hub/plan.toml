@@ -176,9 +176,19 @@ short = "#3 centre drill"
 ref = "centre-drills-carbide-60"
 
 [[tools]]
+id = "drill-30"
+name = "#30 drill"
+ref = "riser-drill-30"
+
+[[tools]]
 id = "drill-l"
 name = "L drill"
 ref = "drill-l"
+
+[[tools]]
+id = "drill-5-16"
+name = "5/16 drill"
+ref = "block-drill-5-16"
 
 [[tools]]
 id = "drill-3-8"
@@ -292,7 +302,7 @@ title = "Turned round: face to length, turn the seat to the arm, drill the bore"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a shim wrap of brass shim on the barrel, {{process.regrip_grip_in:.2dot}} in of the hub in the jaws from the rear face (the relief end inward), the parted end {{process.regrip_out_mm:in.2dot}} in out. Nothing seats the hub axially: the jaw tips may stand proud of the chuck face. Barrel, shim and jaws wiped dry; the chuck closed firmly with its key."
+holding = "3-jaw over a shim wrap of brass shim on the barrel, {{process.regrip_grip_in:.2dot}} in of the hub in the jaws from the rear face (the relief end inward), the parted end {{process.regrip_out_mm:in.2dot}} in out. Nothing seats the hub axially: the grip alone holds it against the drills' push, so the bore is drilled in steps, with light pecks. Barrel, shim and jaws wiped dry; the chuck closed with a full firm pull on its key."
 datum = "Z0: the front face, faced in Op 80 to {{process.length_target_in:.3dot}} from the rear face, preset from the length miked there."
 diagram = { file = "diagrams/regrip.svg", alt = "Op 80, to scale: the hub turned round, its barrel {{process.regrip_grip_in:.2dot}} in the jaws over a shim wrap from the rear face, the parted end out; the AR tool faces it to Z0, {{process.length_target_in:.3dot}} from the rear face." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.barrel_dia_mm}}", stock_diameter_mm = "{{cad.barrel_dia_mm}}", stickout_mm = "{{process.regrip_out_mm}}", minimum_diameter_mm = "{{cad.seat_dia_ref_mm}}", support = "none" }
@@ -352,18 +362,74 @@ instruction = "Spot the centre from the tailstock with the No. 3 centre drill, a
 settings = "lathe-centre-1018"
 cut_diameter_mm = 5.08
 
+# Setup 2's bore is drilled in steps, #30, L, 5/16, 3/8 (Main 2026-12-01):
+# nothing seats the hub axially (the barrel is gripped on the jaws'
+# innermost face, its rear face over the chuck's through-bore), so the grip's
+# friction alone holds it against the tailstock drill's thrust. A positive
+# backstop waits on the 3-jaw's through-bore, depth and jaw-step sizes
+# (#3754 items 8, 9). Thrust: Machinery's Handbook, "Power required for
+# drilling", T = 2·Kd·Ff·FT·B·W + Kd·d²·J·W (Kd 24,000, steel 200 Bhn,
+# conservative for 1018 CF at about 126 Bhn; B 1.355, J .030 at c/d .18;
+# W 1.30; Ff = f^0.8, FT = d^0.8). The chisel-edge term (Kd·d²·J·W) acts only
+# on the solid #30; each later drill opens a hole, its chisel edge in air, so
+# its lip thrust is the solid drill's first term times the engaged lip
+# length (d − d_pilot)/d (an engineering estimate: lip thrust in proportion
+# to the lip length cutting, as for a core drill opening a cored hole). At
+# .002 in/rev: #30 129 lbf, L from #30 121, 5/16 from L 17, 3/8 from 5/16 45
+# (a solid L would be 296, a 3/8 opening the L 84). Grip: a 160 mm 3-jaw
+# scroll chuck is rated 11.2 kN a jaw at 75 N·m key torque (Pratt Burnerd
+# International, 3-jaw standard accuracy scroll chucks, read 2026-12-01);
+# a firm hand pull of about 30 N·m gives about 3,000 lbf in all, and at
+# µ .15 (brass shim on steel) 450 lbf holds axially: slip safety factor 3.5
+# on the largest step (2.6 if pushed to .003 in/rev; 3.5 at .003 with Kd
+# 18,000, nearer 1018's hardness). A slip moves the part, not the operator:
+# the marker line at the jaws' fronts shows it after each step, before the
+# bore is finished, and the jaws never open, so the hub stays on its axis.
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "drill-30"
+drilling = "twist_drill"
+sizing = "other"
+instruction = "Mark a fine marker line round the barrel against the jaws' front faces: the slip witness. Feed the #30 in until its lips touch the spot; zero the tailstock quill scale. Drill through until it reads 1.26 in light pecks, backing fully out every .13; ease off as the point breaks out of the rear face inside the jaws."
+settings = "lathe-drill-30-1018"
+feed = "tailstock quill by hand, light pecks"
+cut_diameter_mm = 3.2639
+hole_depth_mm = 32.004
+peck = { step_mm = 3.2639, retract = "full" }
+inspection = "The marker line still meets the jaws' fronts all round. Moved: the hub slid back; another full firm pull on the key, a new line, then on with lighter pecks."
+gauge_checks = "other"
+
 [[setups.operations]]
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "drill-l"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Feed the L drill in until its lips touch the spot's rim; zero the tailstock quill scale. Drill through until it reads 1.26, backing fully out to clear chips every .29: the point breaks out of the rear face inside the jaws; ease off as it does."
-diagram = { file = "diagrams/regrip-drill-l.svg", alt = "Op 130, to scale: the seat turned; the L drill from the tailstock, run 1.26 on the quill from the spot's rim: its point breaks out of the rear face inside the jaws." }
+instruction = "Open it with the L drill: lips on the #30 hole's edge, zero the quill scale, drill through until it reads 1.26 in light pecks, backing fully out every .29; ease off as it breaks out of the rear face inside the jaws."
+diagram = { file = "diagrams/regrip-drill-l.svg", alt = "Op 140, to scale: the seat turned; the L drill from the tailstock, run 1.26 on the quill from the #30 hole's edge: its point breaks out of the rear face inside the jaws." }
 settings = "lathe-drill-l-1018"
+feed = "tailstock quill by hand, light pecks"
 cut_diameter_mm = 7.366
 hole_depth_mm = 32.004
 peck = { step_mm = 7.366, retract = "full" }
+inspection = "The marker line still at the jaws' fronts; moved: as Op 130."
+gauge_checks = "other"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "drill-5-16"
+drilling = "twist_drill"
+sizing = "other"
+instruction = "Open it with the 5/16 drill: lips on the L hole's edge, zero the quill scale, drill through until it reads 1.26 in light pecks, backing fully out every .31; ease off as it breaks out of the rear face inside the jaws."
+settings = "lathe-drill-5-16-1018"
+feed = "tailstock quill by hand, light pecks"
+cut_diameter_mm = 7.9375
+hole_depth_mm = 32.004
+peck = { step_mm = 7.9375, retract = "full" }
+inspection = "The marker line still at the jaws' fronts; moved: as Op 130."
+gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -371,12 +437,15 @@ speed_kind = "spindle"
 tool = "drill-3-8"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
-instruction = "Open it with the 3/8 drill (drawing: Ø.375 3/8 DRILL THRU): lips on the L hole's edge, zero the quill scale, drill through until it reads 1.26, backing fully out every .38; ease off as it breaks out of the rear face inside the jaws."
-diagram = { file = "diagrams/regrip-drill-38.svg", alt = "Op 140, to scale: the 3/8 drill from the tailstock, run 1.26 on the quill from the L hole's edge, opening the bore through." }
+instruction = "Open it with the 3/8 drill (drawing: Ø.375 3/8 DRILL THRU): lips on the 5/16 hole's edge, zero the quill scale, drill through until it reads 1.26 in light pecks, backing fully out every .38; ease off as it breaks out of the rear face inside the jaws."
+diagram = { file = "diagrams/regrip-drill-38.svg", alt = "Op 160, to scale: the 3/8 drill from the tailstock, run 1.26 on the quill from the 5/16 hole's edge, opening the bore through." }
 settings = "lathe-drill-3-8-1018"
+feed = "tailstock quill by hand, light pecks"
 cut_diameter_mm = 9.525
 hole_depth_mm = 32.004
 peck = { step_mm = 9.525, retract = "full" }
+inspection = "The marker line still at the jaws' fronts; moved: as Op 130. Then wipe it off."
+gauge_checks = "other"
 
 [[setups]]
 machine_kind = "other"
@@ -386,7 +455,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1 in parallel, 1/8 in thick, against each jaw. The hub lying along the jaws, centred on them, front face to the LEFT, its barrel on the parallels' inner top edges and gripped by the jaws; the seat and relief hang clear of both. Between the parallels a {{process.cross_parallel_gap_mm:in.3dot}} gap: the #14 runs out into it. Wipe the barrel and the jaw faces dry. Tap the barrel down onto both edges while closing the vise, then close it with a full firm pull of the handle and check both parallels are pinned: neither slides under a finger."
-datum = "Program dt-crank-hub-01-pin-hole (`cam:dt_crank_hub`). `G54`: X0 the front face, +X toward the rear face; Y0 the barrel's axis, +Y toward the fixed (rear) jaw; Z0 the barrel's top line; the jaw tops stand {{process.cross_jaw_top_mm:in.3dot}} above Z0. After homing again (the standing page says when): check X0, Y0 and Z0 as Ops 150–170 set them (once the hole is spotted, Op 160's touch on the top line beside the hole, not over it); one off, set it again the same way. The hub disturbed: seat it again and repeat Ops 150–170; once cutting has begun, run the file again from its start (the spot and the #14 follow the started hole) and gauge this hub's hole station as Op 190 says; outside, it is scrap."
+datum = "Program dt-crank-hub-01-pin-hole (`cam:dt_crank_hub`). `G54`: X0 the front face, +X toward the rear face; Y0 the barrel's axis, +Y toward the fixed (rear) jaw; Z0 the barrel's top line; the jaw tops stand {{process.cross_jaw_top_mm:in.3dot}} above Z0. After homing again (the standing page says when): check X0, Y0 and Z0 as Ops 170–190 set them (once the hole is spotted, Op 180's touch on the top line beside the hole, not over it); one off, set it again the same way. The hub disturbed: seat it again and repeat Ops 170–190; once cutting has begun, run the file again from its start (the spot and the #14 follow the started hole) and gauge this hub's hole station as Op 210 says; outside, it is scrap."
 diagram = { file = "diagrams/cross.svg", alt = "dt-crank-hub-01-pin-hole T2, to scale: a section at the hole seen from the rear face, the fixed jaw at the right: the barrel on the inner top edges of two 1 in parallels against the jaws; the #14 down through the barrel and the bore, its point at Z-.9741 in the gap between the parallels. Beside it, from the front, the front face at the left: the hole {{cad.pin_hole_station_min_in:.2dot}}–{{cad.pin_hole_station_max_in:.2dot}} from it." }
 envelope = "other"
 # The jaws bear flat on the turned barrel (rule T22: a rod only on an
@@ -469,7 +538,7 @@ drilling = "none"
 sizing = "other"
 fluid = "drill"
 instruction = "Clear the #14's breakthrough burrs inside the bore: grip the 3/8 drill's shank upright in the vertical V-groove of the bench vise's aluminium soft jaws and turn the hub down over it by hand, always in the drill's cutting direction, through the full length; lift it off turning the same way. Blow out and wipe the bore."
-diagram = { file = "diagrams/deburr-bore.svg", alt = "Op 210, to scale: the 3/8 drill upright on its shank in the vertical V-groove of the bench vise's aluminium soft jaws, flutes up; the hub, front face up, turned clockwise seen from above down over it, clearing the #14's burrs inside the bore." }
+diagram = { file = "diagrams/deburr-bore.svg", alt = "Op 230, to scale: the 3/8 drill upright on its shank in the vertical V-groove of the bench vise's aluminium soft jaws, flutes up; the hub, front face up, turned clockwise seen from above down over it, clearing the #14's burrs inside the bore." }
 
 [[setups.operations]]
 instruction = "Mike the length across the front and rear faces. The bore is the 3/8 drill's (drawing: Ø.375 3/8 DRILL THRU, DRILLED HOLES): MHA-DT-11's shank is turned to it, so it is not gauged here."
@@ -477,7 +546,7 @@ inspection = "Length {{cad.rear_face_length_min_in:.3dot}}–{{cad.rear_face_len
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.rear_face_length_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "If the length is outside its band in Op 220: scrapped, not reworked; make another from Setup 1."
+instruction = "If the length is outside its band in Op 240: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined, oiled): wipe the hub clean and give it a light coat of {{fluid.finish}}; leave the seat oiled too: MHA-DT-00 degreases it before the bond into MHA-DT-06. Tag the hub to that arm: its seat was turned to that arm's bore."
