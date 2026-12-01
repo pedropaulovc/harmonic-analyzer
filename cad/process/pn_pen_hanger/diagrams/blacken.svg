@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
+  <!-- Setup 8, front view of the finished hanger at 91.44 px/in (as the Setup 7 picture): the 1018 strap and the bonded C260 U-guide take different blacks; a cotton swab (3 in stick) wipes Oxpho-Blue along the strap. -->
+  <rect class="paper" x="0" y="0" width="760" height="330"/>
+  <text class="title" x="20" y="22">Setup 8: two blacks, one per metal (front view, to scale)</text>
+  <path class="part-kept" d="M 623.4 74.5 L 623.4 144.0 L 40.0 123.9 L 40.0 80.0 Z"/>
+  <rect class="part-kept" x="40.0" y="80.0" width="154.5" height="43.9"/>
+  <circle class="holes" cx="605.4" cy="91.0" r="6.22"/>
+  <circle class="holes" cx="605.4" cy="127.6" r="6.22"/>
+  <circle class="holes" cx="612.0" cy="109.2" r="2.86"/>
+  <circle class="holes" cx="596.4" cy="109.2" r="2.86"/>
+  <polygon class="cutter" points="401.5,102.3 561.5,45.5 558.5,36.9 398.5,93.7"/>
+  <ellipse class="cutter" cx="386.0" cy="110.0" rx="24" ry="10" transform="rotate(-35 386.0 110.0)"/>
+  <line class="arrow" x1="300" y1="190" x2="460" y2="200"/>
+  <line class="arrow" x1="460" y1="200" x2="300" y2="190"/>
+  <text class="label" x="250" y="222">wipe along the strap</text>
+  <text class="label" x="420" y="50">cotton swab</text>
+  <text class="label" x="40" y="250">1018 steel strap: Brownells Oxpho-Blue, 60 s, wipe, burnish with #0 steel wool, repeat to an even blue-black.</text>
+  <text class="label" x="40" y="270">C260 brass U-guide (bonded at the foot, left): Birchwood Casey Brass Black, ~1 min, cold-water rinse,</text>
+  <text class="label" x="40" y="286">pat dry, repeat to a deep black.</text>
+  <line class="leader" x1="560" y1="236" x2="560" y2="134"/>
+  <circle class="leader-dot" cx="560" cy="134" r="2"/>
+  <text class="label" x="20" y="316">Degrease both with alcohol first; seal all over afterwards and wipe the excess.</text>
+</svg>
