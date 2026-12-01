@@ -205,7 +205,7 @@ def _crown_checks(plan: dict[str, Any], f: dict[str, Any], flats: list) -> None:
             )
     if not (r_lo - 1e-6 <= r_min and r_max <= r_hi + 1e-6):
         raise ValueError("the crown feelers pass a radius outside the drawing's band")
-    # Op 230's crown height band: the drawing's radius band over the bar's
+    # Op 220's crown height band: the drawing's radius band over the bar's
     # O.D. band, the shallowest R on the least O.D. to the tallest.
     for key, value in (
         ("crown_height_min", _cap(r_hi, d_lo / 2)),

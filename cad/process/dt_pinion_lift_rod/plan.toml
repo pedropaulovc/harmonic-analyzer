@@ -111,7 +111,7 @@ crown_feeler_middle_in = 0.003
 crown_feeler_r_min_in = 0.1806
 crown_feeler_r_max_in = 0.1970
 # That check sets the ball turner on the trial offcut (a setting, not the
-# rod's acceptance). The rod's crown is judged in Op 230 by its height, the
+# rod's acceptance). The rod's crown is judged in Op 220 by its height, the
 # apex reading less the root reading: the drawing's R.18–.20 on the
 # Ø.2492–.2500 bar, R.20 on Ø.2492 .20 − √(.20² − .1246²) = .0436 to R.18
 # on Ø.2500 .18 − √(.18² − .125²) = .0505, the adapter's
@@ -122,8 +122,8 @@ crown_height_min_mm = 1.1074
 crown_height_max_mm = 1.2827
 # The flats are stationed from the crown's root: the program cuts them from
 # the apex (X0) at the R.1875 crown's stations, which hold the root bands
-# for every crown in R.18–.20 (cam.py checks it); Op 310 reads them from
-# the root through Op 230's apex and root readings.
+# for every crown in R.18–.20 (cam.py checks it); Op 300 reads them from
+# the root through Op 220's apex and root readings.
 # An arm touching the jaws at the .50 stickout: the end chucked this far
 # out instead, .12 more clearance, still under 3 × Ø.25 = .75.
 end_stickout_clear_in = 0.62
@@ -227,7 +227,7 @@ beam = "other"
 diagram = { file = "diagrams/saw.svg", alt = "The 1/4 in ground bar on the saw: one blank sawn a little over the faced length." }
 
 [[setups.operations]]
-instruction = "Mike the bar once where the blank comes from and write the reading down: Op 250 sets Y0 from it."
+instruction = "Mike the bar once where the blank comes from and write the reading down: Op 240 sets Y0 from it."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -327,7 +327,7 @@ diagram = { file = "diagrams/trial-crown.svg", alt = "Op 110: the ball turner's 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Spindle stopped: hold the radius gauges' {{cad.dome_far_form_radius_in:fraction}} leaf (concave) square across the crown through the axis, at two places 90° apart, and try the feelers under it: the {{process.crown_feeler_end_in:.4dot}} leaf at either end of the radius leaf, the {{process.crown_feeler_middle_in:.3dot}} leaf at its middle."
-inspection = "The ball turner's setting (the offcut is not the part; Op 230 judges the rod's crown): neither feeler enters, R{{process.crown_feeler_r_min_in:.4dot}}–{{process.crown_feeler_r_max_in:.4dot}}, inside the drawing's R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}; no pip, flat or ring at the apex."
+inspection = "The ball turner's setting (the offcut is not the part; Op 220 judges the rod's crown): neither feeler enters, R{{process.crown_feeler_r_min_in:.4dot}}–{{process.crown_feeler_r_max_in:.4dot}}, inside the drawing's R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}; no pip, flat or ring at the apex."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -351,7 +351,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the far end square in light skims, reading the length between them (Op 150), to {{cad.faced_length_min_in:.3dot}}–{{cad.faced_length_max_in:.3dot}}, aiming {{cad.faced_length_in:.3dot}}: the {{cad.body_length_min_in:.2dot}}–{{cad.body_length_max_in:.2dot}} body plus a crown {{cad.dome_far_form_height_min_in:.4dot}}–{{cad.dome_far_form_height_max_in:.4dot}} high (R{{cad.dome_far_form_radius_max_in:.2dot}} to R{{cad.dome_far_form_radius_min_in:.2dot}}), so it holds the body for any crown Op 210 passes."
+instruction = "Face the far end square in light skims, reading the length between them (Op 150), to {{cad.faced_length_min_in:.3dot}}–{{cad.faced_length_max_in:.3dot}}, aiming {{cad.faced_length_in:.3dot}}: the {{cad.body_length_min_in:.2dot}}–{{cad.body_length_max_in:.2dot}} body plus a crown {{cad.dome_far_form_height_min_in:.4dot}}–{{cad.dome_far_form_height_max_in:.4dot}} high (R{{cad.dome_far_form_radius_max_in:.2dot}} to R{{cad.dome_far_form_radius_min_in:.2dot}}), so it holds the body for any crown in that band."
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
@@ -359,7 +359,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Between skims, take the rod out, stand it on the front face on the surface plate, held upright by hand against the side of a 1-2-3 block, and read the far end with the height gauge (the 0–6 in calipers do not reach). Chuck it again {{process.end_stickout_in:.2dot}} out and touch the facing tool on the far end before the next skim."
-inspection = "Faced length {{cad.faced_length_min_in:.3dot}}–{{cad.faced_length_max_in:.3dot}} (it holds the body for any crown). Over: skim again. Under: go on; Op 230 judges the body at the crown's root."
+inspection = "Faced length {{cad.faced_length_min_in:.3dot}}–{{cad.faced_length_max_in:.3dot}} (it holds the body for any crown). Over: skim again. Under: go on; Op 220 judges the body at the crown's root."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.faced_length_band_mm}}" }]
 
 [[setups.operations]]
@@ -391,24 +391,20 @@ speed_kind = "spindle"
 tool = "ball"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep, then sweep, feed in and look at the apex as Op 110."
+instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep, then sweep, feed in and look at the apex as Op 110; when done, spindle stopped, look at the apex under the loupe once more."
+inspection = "No pip, flat or ring at the apex."
+gauge_checks = "other"
 settings = "lathe-ball-turner-1018"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 diagram = { file = "diagrams/far-crown.svg", alt = "Op 200: the far end crowned by the ball turner swept about its pivot on the axis." }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: look at the crown's apex under the loupe."
-inspection = "No pip, flat or ring at the apex."
-gauge_checks = "other"
+instruction = "A flat at the apex: the pivot is short of the axis: one more sweep with the cross slide in .001, then Op 200's check again. A ring or point at the apex: scrap the rod and make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A flat at the apex: the pivot is short of the axis: one more sweep with the cross slide in .001 (Op 200), then Op 210 again. A ring or point at the apex: scrap the rod and make another from Setup 1."
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Take the rod out and stand it on the front face against the 1-2-3 block as Op 150. With the height gauge read the crown's apex, then the crown's root: the crease where the crown meets the O.D., the scriber's tip run up the O.D. under the loupe until it leaves it. Write both readings down: Op 310 uses them."
+instruction = "Take the rod out and stand it on the front face against the 1-2-3 block as Op 150. With the height gauge read the crown's apex, then the crown's root: the crease where the crown meets the O.D., the scriber's tip run up the O.D. under the loupe until it leaves it. Write both readings down: Op 300 uses them."
 inspection = "Root (the body) {{cad.body_length_min_in:.2dot}}–{{cad.body_length_max_in:.2dot}} over the front face; apex over the root {{process.crown_height_min_in:.4dot}}–{{process.crown_height_max_in:.4dot}} (crown R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}} on the Ø.2492–.2500 bar)."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.body_length_band_mm}}" }, { gauge = "height-gauge", band_mm = ["{{process.crown_height_min_mm}}", "{{process.crown_height_max_mm}}"] }]
 
@@ -476,7 +472,7 @@ sizing = "other"
 instruction = "Chamfer the front face's edge 45°, {{cad.chamfer_front_leg_min_in:.3dot}}–{{cad.chamfer_front_leg_max_in:.3dot}} along the face, with the smooth file, turning the rod as you stroke (no less: the face bottoms in MHA-DT-16's bore, whose floor corner is R.008 max). Break the crown's rim and the flats' edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the O.D. and the crown's face untouched."
 
 [[setups.operations]]
-instruction = "With the calipers, each flat's length; back flat: from the crown's apex to its nearer end, less Op 230's apex reading less its root reading (the crown's height); front flat: Op 230's root reading less the front face to its end toward the crown."
+instruction = "With the calipers, each flat's length; back flat: from the crown's apex to its nearer end, less Op 220's apex reading less its root reading (the crown's height); front flat: Op 220's root reading less the front face to its end toward the crown."
 inspection = "From the crown's root: back flat {{cad.flat_back_station_min_in:.2dot}}–{{cad.flat_back_station_max_in:.2dot}}, front flat {{cad.flat_front_station_min_in:.2dot}}–{{cad.flat_front_station_max_in:.2dot}}; each flat {{cad.flat_back_length_min_in:.2dot}}–{{cad.flat_back_length_max_in:.2dot}} long."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flat_back_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_back_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_front_length_band_mm}}" }]
 
@@ -486,7 +482,7 @@ inspection = "No jaw mark or raised burr on the O.D."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "If a flat is out of station or length: scrap the rod and make another from Setup 1. If a jaw mark is raised: stone it flush, the stone flat along the O.D., then Op 320 again; a mark still felt after that: scrap the rod and make another from Setup 1."
+instruction = "If a flat is out of station or length: scrap the rod and make another from Setup 1. If a jaw mark is raised: stone it flush, the stone flat along the O.D., then Op 310 again; a mark still felt after that: scrap the rod and make another from Setup 1."
 
 [[setups.operations]]
 instruction = "Wipe the rod with {{fluid.finish}} (FINISH: bright machined, oil film). It leaves without its Ø{{cad.cross_hole_dia_min_in:.3dot}} pin hole: MHA-DT-00 match-drills it through the MHA-DT-16 hub at assembly."
