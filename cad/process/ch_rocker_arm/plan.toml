@@ -350,7 +350,7 @@ feed = "saw arm lowered by hand"
 instruction = "Each blank: vise on, parallels as in Holding; the blank on them, centred on the jaws; tighten, then tap it down until neither parallel moves."
 
 [[setups.operations]]
-instruction = "3D probe: on the blank's left end, `G10 L20 P1 X0`; on its right end, read X and enter `G10 L20 P1 X(half that reading)`. On its front face, toward +Y: `G10 L20 P1 Y-.0549`."
+instruction = "3D probe: on the blank's left end, `G10 L20 P1 X0`; on its right end, read X and enter `G10 L20 P1 X<half that reading>`. On its front face, toward +Y: `G10 L20 P1 Y-.0549`."
 
 [[setups.operations]]
 instruction = "3D probe, ball over the blank's top near its left end: `G10 L20 P1 Z0`. Console `M6 T5` (the 1/2 in HSS end mill, about {{process.hss_half_projection_mm:in.2f}} in out of the collet)."
@@ -391,7 +391,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Depth short: clamp it again and set X0 Y0 (Ops 20–30). 3D probe, ball over the slot's floor: `G10 L20 P1 Z0`; console `M6 T5`. Spindle on, set 1292; Op 50's lines with `Z-(the shortfall)` in place of `Z-{{process.saddle_rough_mm:in.4dot}}`. Spindle off; Ops 70–80 again." },
+  { kind = "stop", text = "Depth short: clamp it again and set X0 Y0 (Ops 20–30). 3D probe, ball over the slot's floor: `G10 L20 P1 Z0`; console `M6 T5`. Spindle on, set 1292; Op 50's lines with `Z-<the shortfall>` in place of `Z-{{process.saddle_rough_mm:in.4dot}}`. Spindle off; Ops 70–80 again." },
   { kind = "stop", text = "Depth over, or the shoulders more than .001 apart: scrap that saddle blank and make another from Op 20." },
   { kind = "action", text = "The next blank from Op 20. The six saddles are kept, depth up, for every lot." },
 ]
@@ -510,7 +510,7 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "The 3D probe, its ball's centre .08 above the strap, on the hub's top end: X on its left side, `G10 L20 P1 X0`; on its right side, read X and enter `G10 L20 P1 X(half that reading)`. Y the same way, front then back."
+instruction = "The 3D probe, its ball's centre .08 above the strap, on the hub's top end: X on its left side, `G10 L20 P1 X0`; on its right side, read X and enter `G10 L20 P1 X<half that reading>`. Y the same way, front then back."
 
 [[setups.operations]]
 instruction = "3D probe, ball over the strap over the left block, about 1 in left of X0: `G10 L20 P1 Z0`. Console `M6 T1` (the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."

@@ -643,7 +643,7 @@ instruction_detailed = "3D probe: touch the fixed jaw's face beside the strip to
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top, from that reading and the 3D probe touched on the face up at the strip's middle."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X.4150 Y-1.1275` (the strip's middle). 3D probe, ball over the face up: `G10 L20 P1 Z(the reading)`. Probe out."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X.4150 Y-1.1275` (the strip's middle). 3D probe, ball over the face up: `G10 L20 P1 Z<the reading>`. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -696,7 +696,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-02-east (`M6 T1`; set 2450): skim the face up at Z0. A sawn patch left: `G10 L20 P1 Z(the DRO Z + .0100)`; run it again. Unclamp; mark this face E again."
+instruction = "Run dt-cone-tip-block-02-east (`M6 T1`; set 2450): skim the face up at Z0. A sawn patch left: `G10 L20 P1 Z<the DRO Z + .0100>`; run it again. Unclamp; mark this face E again."
 settings = "em-half-carbide-1018-3439-face"
 inspection = "E cut clean end to end, no sawn patch left, by eye."
 gauge_checks = "other"
@@ -762,7 +762,7 @@ instruction_detailed = "3D probe: touch the fixed jaw's face beside the strip to
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top, from that reading and the 3D probe touched on the end up at its middle."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X.4000 Y-.2200` (the end's middle). 3D probe, ball over the end up: `G10 L20 P1 Z(the reading)`."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X.4000 Y-.2200` (the end's middle). 3D probe, ball over the end up: `G10 L20 P1 Z<the reading>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -784,7 +784,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If SEAT is torn: Reset; `G10 L20 P1 Z(the DRO Z + .0020)`; run the file again. Torn again: a sharp end mill in T1 (Z0 stands), Z0 .002 lower again, the file again. Still torn: scrap. If the height is over {{cad.top_face_height_max_in:.3dot}}: stop the file; repeat this setup's touch-offs, the Z one on SEAT as cut with the height just read as its reading; run the file again from its start. Under {{cad.top_face_height_min_in:.3dot}}: the block is scrap."
+instruction = "If SEAT is torn: Reset; `G10 L20 P1 Z<the DRO Z + .0020>`; run the file again. Torn again: a sharp end mill in T1 (Z0 stands), Z0 .002 lower again, the file again. Still torn: scrap. If the height is over {{cad.top_face_height_max_in:.3dot}}: stop the file; repeat this setup's touch-offs, the Z one on SEAT as cut with the height just read as its reading; run the file again from its start. Under {{cad.top_face_height_min_in:.3dot}}: the block is scrap."
 
 [[setups.operations]]
 fluid = "drill"
@@ -895,7 +895,7 @@ instruction_detailed = "3D probe: touch the fixed jaw's face beside the block to
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top (E), from that reading and the 3D probe touched on the face up at the block's middle."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X1.0350 Y-.2200`. 3D probe, ball over the face up: `G10 L20 P1 Z(the reading)`."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X1.0350 Y-.2200`. 3D probe, ball over the face up: `G10 L20 P1 Z<the reading>`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1045,7 +1045,7 @@ instruction = "Clamp the block as Holding says."
 
 [[setups.operations]]
 instruction = "`G54` Y0 the fixed jaw's face; X0 on SEAT (left) less the shift D: 3D probe."
-instruction_detailed = "3D probe: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0549`; SEAT toward +X, `G10 L20 P1 X(−.0549 − D)`. For D +.0030: X-.0579. The program's X 1.5000 is then H from SEAT."
+instruction_detailed = "3D probe: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0549`; SEAT toward +X, `G10 L20 P1 X<−.0549 − D>`. For D +.0030: X-.0579. The program's X 1.5000 is then H from SEAT."
 
 [[setups.operations]]
 instruction = "`G54` Z0: .4400 below N, the 3D probe touched on N at the block's middle."
@@ -1092,7 +1092,7 @@ instruction = "Same file, `M6 T6` (1/4 in 90° chamfer mill, at least .50 out of
 diagram = { file = "diagrams/adjuster-csk.svg", alt = "As Setup 8's picture: the 1/4 in 90° chamfer mill in the adjuster's mouth at N, its point {{process.csk_tip_depth_mm:in.3dot}} down, on its one circle: the countersink Ø{{cad.adjuster_csk_dia_in:.3dot}} × 90°." }
 rpm = 1400
 feed = "{{process.chamfer_feed_per_min_mm:in.1f}} in/min"
-inspection = "Ø{{cad.adjuster_csk_dia_min_in:.3dot}}–{{cad.adjuster_csk_dia_max_in:.3dot}} at N: calipers' inside jaws across the rim, two places 90° apart. Under: `G10 L20 P1 Z(the DRO Z + .0020)`; run dt-cone-tip-block-08-adjuster again whole. Over: scrap; make another from Setup 1."
+inspection = "Ø{{cad.adjuster_csk_dia_min_in:.3dot}}–{{cad.adjuster_csk_dia_max_in:.3dot}} at N: calipers' inside jaws across the rim, two places 90° apart. Under: `G10 L20 P1 Z<the DRO Z + .0020>`; run dt-cone-tip-block-08-adjuster again whole. Over: scrap; make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.adjuster_csk_dia_band_mm}}" }]
 milling_cuts = [
   { name = "north countersink", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, rpm = 1400, feed_mm_min = "{{process.chamfer_feed_per_min_mm}}", axial_doc_mm = "{{process.csk_tip_depth_mm}}", radial_woc_mm = "{{process.csk_tip_depth_mm}}", stations_mm = "{{cad.adjuster_height_ref}}" },
@@ -1146,7 +1146,7 @@ instruction = "Clamp the block as Holding says."
 
 [[setups.operations]]
 instruction = "`G54` Y0 the fixed jaw's face; X0 on SEAT (right) plus the shift D of Setup 8: 3D probe."
-instruction_detailed = "3D probe: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0549`; SEAT toward −X, `G10 L20 P1 X(.0549 + D)`. For D +.0030: X.0579. The program's X −1.5000 is then H from SEAT."
+instruction_detailed = "3D probe: touch the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0549`; SEAT toward −X, `G10 L20 P1 X<.0549 + D>`. For D +.0030: X.0579. The program's X −1.5000 is then H from SEAT."
 
 [[setups.operations]]
 instruction = "`G54` Z0: .4400 below S, the 3D probe touched on S at the block's middle."
@@ -1161,7 +1161,7 @@ sizing = "other"
 instruction = "Run dt-cone-tip-block-10-south-csk (`M6 T6`, chamfer mill; set 1400): its point fed {{process.csk_tip_depth_mm:in.3dot}} down the adjuster's axis, once round the circle of radius {{process.csk_orbit_mm:in.4dot}}: countersink Ø{{cad.adjuster_csk_dia_in:.3dot}} × 90° at S."
 rpm = 1400
 feed = "{{process.chamfer_feed_per_min_mm:in.1f}} in/min"
-inspection = "Ø{{cad.adjuster_csk_dia_min_in:.3dot}}–{{cad.adjuster_csk_dia_max_in:.3dot}} at S, as at N, round on the thread. Under: `G10 L20 P1 Z(the DRO Z + .0020)`; run dt-cone-tip-block-10-south-csk again. Over, or the rim offset (D not set): scrap; make another from Setup 1."
+inspection = "Ø{{cad.adjuster_csk_dia_min_in:.3dot}}–{{cad.adjuster_csk_dia_max_in:.3dot}} at S, as at N, round on the thread. Under: `G10 L20 P1 Z<the DRO Z + .0020>`; run dt-cone-tip-block-10-south-csk again. Over, or the rim offset (D not set): scrap; make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.adjuster_csk_dia_band_mm}}" }]
 milling_cuts = [
   { name = "south countersink", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, rpm = 1400, feed_mm_min = "{{process.chamfer_feed_per_min_mm}}", axial_doc_mm = "{{process.csk_tip_depth_mm}}", radial_woc_mm = "{{process.csk_tip_depth_mm}}", stations_mm = "{{cad.adjuster_height_ref}}" },
@@ -1245,7 +1245,7 @@ instruction = "Both runouts accepted: wipe off any old marker lines, then with a
 instruction = "Confirm Z is at the machine top (no move since the `G53 G0 Z0`), then MDI `G0 X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` (X and Y only): the saw's rim .118 in over TOP, the arbor's cap past the end."
 
 [[setups.operations]]
-instruction = "`G54` Z0: spindle stopped, turn the saw by hand until the tooth marked LOW is the one over W. Jog Z only, down in CNCjs (.001 in steps near the leaf), until a .002 leaf just drags under that tooth on W (the file loads no tool: the saw itself is zeroed); `G10 L20 P1 Z(the E-to-W reading taken before clamping + .0020)`. dt-cone-tip-block-11-slit loads no tool."
+instruction = "`G54` Z0: spindle stopped, turn the saw by hand until the tooth marked LOW is the one over W. Jog Z only, down in CNCjs (.001 in steps near the leaf), until a .002 leaf just drags under that tooth on W (the file loads no tool: the saw itself is zeroed); `G10 L20 P1 Z<the E-to-W reading taken before clamping + .0020>`. dt-cone-tip-block-11-slit loads no tool."
 
 [[setups.operations]]
 speed_kind = "spindle"

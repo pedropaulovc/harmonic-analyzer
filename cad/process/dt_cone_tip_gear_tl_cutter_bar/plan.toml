@@ -321,7 +321,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.bar_length_mm}}
 
 [[setups.operations]]
 instruction = "`G54` Y0 the bar's axis: 3D probe on both sides of the overhang."
-instruction_detailed = "3D probe in, its ball level with the bar's axis, on the bar between the cutting end and the jaws: from the −Y side, `G10 L20 P1 Y0`; jog Z up clear of the bar, then from the +Y side `G10 L20 P1 Y(half the DRO's work Y reading)`."
+instruction_detailed = "3D probe in, its ball level with the bar's axis, on the bar between the cutting end and the jaws: from the −Y side, `G10 L20 P1 Y0`; jog Z up clear of the bar, then from the +Y side `G10 L20 P1 Y<half the DRO's work Y reading>`."
 
 [[setups.operations]]
 instruction = "`G54` X0 the cutting end: 3D probe toward +X on the bar's axis."

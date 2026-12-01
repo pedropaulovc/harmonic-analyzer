@@ -520,7 +520,7 @@ instruction = "If the leaf enters, snug or tight: loosen the vise to snug, tap t
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0 the bar's axis: 3D probe on the left and right faces and on the fixed jaw."
-instruction_detailed = "Mic the first blank across the gripped faces. 3D probe. Y: ball .10 below the jaw top, touch the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y(half that mic reading − .0549)`; for .750, Y.3201. X: ball .10 below the sawn top, touch the LEFT face toward +X, `G10 L20 P1 X0`; the RIGHT face toward −X, `G10 L20 P1 X(half the DRO X reading)`."
+instruction_detailed = "Mic the first blank across the gripped faces. 3D probe. Y: ball .10 below the jaw top, touch the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y<half that mic reading − .0549>`; for .750, Y.3201. X: ball .10 below the sawn top, touch the LEFT face toward +X, `G10 L20 P1 X0`; the RIGHT face toward −X, `G10 L20 P1 X<half the DRO X reading>`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced first end, the sawn top's high point less the {{process.end_skim_mm:in.3dot}} skim."
@@ -540,7 +540,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sh-column-clamp-01-first-end (`M6 T1`, 1/2 in end mill; set 2450: the display rests near 2485, not 2380): face the first end at Z0, {{process.end_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. A sawn patch left: `G10 L20 P1 Z(the DRO Z + .0100)`; run it again."
+instruction = "Run sh-column-clamp-01-first-end (`M6 T1`, 1/2 in end mill; set 2450: the display rests near 2485, not 2380): face the first end at Z0, {{process.end_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. A sawn patch left: `G10 L20 P1 Z<the DRO Z + .0100>`; run it again."
 settings = "em-half-carbide-1018-3439-face"
 milling_cuts = [
   { name = "first end", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.end_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.upright_top_max_mm}}" },
@@ -596,7 +596,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Over {{cad.width_max_in:.3dot}}: lower `G54` Z by the reading less {{cad.width_mm:in.3dot}} and run sh-column-clamp-02-length again; measure again; then put `G54` Z back for the next blank. Under {{cad.width_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
-instruction_detailed = "Over {{cad.width_max_in:.3dot}}: write the excess, the reading − {{cad.width_mm:in.3dot}}; `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.width_mm:in.3dot}}))`. Run sh-column-clamp-02-length again and check again. Then `G10 L20 P1 Z(the DRO Z − the written excess)`: Z0 goes back for the next blank. Under {{cad.width_min_in:.3dot}}: the blank is scrap."
+instruction_detailed = "Over {{cad.width_max_in:.3dot}}: write the excess, the reading − {{cad.width_mm:in.3dot}}; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.width_mm:in.3dot}})>`. Run sh-column-clamp-02-length again and check again. Then `G10 L20 P1 Z<the DRO Z − the written excess>`: Z0 goes back for the next blank. Under {{cad.width_min_in:.3dot}}: the blank is scrap."
 
 [[setups]]
 machine_kind = "other"
@@ -635,7 +635,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sh-column-clamp-03-bottom (`M6 T1`; 2450, display near 2485): skim the top face {{process.bottom_skim_mm:in.3dot}} at Z {{process.blank_section_mm:in.3dot}} less the skim. A cold-finished patch left: `G10 L20 P1 Z(the DRO Z + .0100)`; run it again. Then `G10 L20 P1 Z(the DRO Z − .0100)`: Z0 goes back for the next blank."
+instruction = "Run sh-column-clamp-03-bottom (`M6 T1`; 2450, display near 2485): skim the top face {{process.bottom_skim_mm:in.3dot}} at Z {{process.blank_section_mm:in.3dot}} less the skim. A cold-finished patch left: `G10 L20 P1 Z<the DRO Z + .0100>`; run it again. Then `G10 L20 P1 Z<the DRO Z − .0100>`: Z0 goes back for the next blank."
 settings = "em-half-carbide-1018-3439-face"
 milling_cuts = [
   { name = "bottom face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.bottom_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{cad.width_mm}}"] },
@@ -686,7 +686,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.height_max_in:.3dot}}: reclamp as before; write the excess, the reading − {{cad.height_mm:in.3dot}}; `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.height_mm:in.3dot}}))`; run sh-column-clamp-04-height again and measure again. Then `G10 L20 P1 Z(the DRO Z − the written excess)`: Z0 goes back for the next blank. Under {{cad.height_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
+instruction = "Over {{cad.height_max_in:.3dot}}: reclamp as before; write the excess, the reading − {{cad.height_mm:in.3dot}}; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.height_mm:in.3dot}})>`; run sh-column-clamp-04-height again and measure again. Then `G10 L20 P1 Z<the DRO Z − the written excess>`: Z0 goes back for the next blank. Under {{cad.height_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -738,7 +738,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A cold-finished patch left: `G10 L20 P1 Z(the DRO Z + .0100)`; run it again; look again. Then `G10 L20 P1 Z(the DRO Z − .0100)`: Z0 goes back for the next blank."
+instruction = "A cold-finished patch left: `G10 L20 P1 Z<the DRO Z + .0100>`; run it again; look again. Then `G10 L20 P1 Z<the DRO Z − .0100>`: Z0 goes back for the next blank."
 
 [[setups]]
 machine_kind = "other"
@@ -787,7 +787,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Depth over {{cad.depth_max_in:.3dot}}: stop the file there. Write the excess, the reading − {{cad.depth_mm:in.4dot}}; `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.depth_mm:in.4dot}}))`; run sh-column-clamp-front-06-bar-drill again from its start, re-check at the same stop and let it drill the holes. After the file ends: `G10 L20 P1 Z(the DRO Z − the written excess)`, back for the next blank. Under {{cad.depth_min_in:.3dot}}: the half is scrap."
+instruction = "Depth over {{cad.depth_max_in:.3dot}}: stop the file there. Write the excess, the reading − {{cad.depth_mm:in.4dot}}; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.depth_mm:in.4dot}})>`; run sh-column-clamp-front-06-bar-drill again from its start, re-check at the same stop and let it drill the holes. After the file ends: `G10 L20 P1 Z<the DRO Z − the written excess>`, back for the next blank. Under {{cad.depth_min_in:.3dot}}: the half is scrap."
 
 [[setups.operations]]
 fluid = "drill"
@@ -878,7 +878,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Depth over {{cad.pre_face_depth_max_in:.3dot}}: stop the file there. Write the excess, the reading − {{cad.pre_face_depth_mm:in.4dot}}; `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.pre_face_depth_mm:in.4dot}}))`; run sh-column-clamp-back-08-back-drill again from its start, re-check at the same stop and let it drill the holes. After the file ends: `G10 L20 P1 Z(the DRO Z − the written excess)`, back for the next blank. Under {{cad.pre_face_depth_min_in:.3dot}} but not under {{process.pre_face_short_min_mm:in.3dot}}: let it run on; Setup 9's micrometer decides. Under {{process.pre_face_short_min_mm:in.3dot}}: the half is scrap."
+instruction = "Depth over {{cad.pre_face_depth_max_in:.3dot}}: stop the file there. Write the excess, the reading − {{cad.pre_face_depth_mm:in.4dot}}; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.pre_face_depth_mm:in.4dot}})>`; run sh-column-clamp-back-08-back-drill again from its start, re-check at the same stop and let it drill the holes. After the file ends: `G10 L20 P1 Z<the DRO Z − the written excess>`, back for the next blank. Under {{cad.pre_face_depth_min_in:.3dot}} but not under {{process.pre_face_short_min_mm:in.3dot}}: let it run on; Setup 9's micrometer decides. Under {{process.pre_face_short_min_mm:in.3dot}}: the half is scrap."
 
 [[setups.operations]]
 fluid = "drill"
@@ -1029,7 +1029,7 @@ instruction = "Clamp the bolted pair as in Holding. Close the vise SNUG, NOT HAR
 
 [[setups.operations]]
 instruction = "`G54` X0 the N ends, Y0 the split line: 3D probe on the N ends and on the fixed jaw, less this back's recorded pre-face depth."
-instruction_detailed = "3D probe, its ball .10 below the pair's top: touch the N ends toward +X, `G10 L20 P1 X-.0549`. Touch the fixed jaw's face beside the pair (right of it) toward +Y, `G10 L20 P1 Y(the mean of this back's two recorded pre-face depths − .0549)`. The split line is that depth from the jaw."
+instruction_detailed = "3D probe, its ball .10 below the pair's top: touch the N ends toward +X, `G10 L20 P1 X-.0549`. Touch the fixed jaw's face beside the pair (right of it) toward +Y, `G10 L20 P1 Y<the mean of this back's two recorded pre-face depths − .0549>`. The split line is that depth from the jaw."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top, touched with the probe on the front's parallel right of the pair."
@@ -1107,7 +1107,7 @@ instruction_detailed = "3D probe: touch the fixed jaw's face beside the part tow
 
 [[setups.operations]]
 instruction = "`G54` Z0: the mating face as it stands, touched with the 3D probe on its N-end pad, beside the bore. A back written SHORT in Setup 9: Z0 then {{process.short_face_raise_mm:in.3dot}} higher, so the face-off takes {{process.short_face_off_mm:in.3dot}}."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.1575 Y-.3150` (over the N-end pad, clear of the bore). 3D probe, ball over the pad: `G10 L20 P1 Z0`. A back written SHORT in Setup 9: then `G10 L20 P1 Z(the DRO Z − {{process.short_face_raise_mm:in.3dot}})`: the face-off then takes {{process.short_face_off_mm:in.3dot}}. Probe out; console `M6 T1`, the 1/2 in end mill reset to {{process.half_mill_projection_mm:in.2dot}} in out of the collet, the facing set (the bore ran it longer)."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.1575 Y-.3150` (over the N-end pad, clear of the bore). 3D probe, ball over the pad: `G10 L20 P1 Z0`. A back written SHORT in Setup 9: then `G10 L20 P1 Z<the DRO Z − {{process.short_face_raise_mm:in.3dot}}>`: the face-off then takes {{process.short_face_off_mm:in.3dot}}. Probe out; console `M6 T1`, the 1/2 in end mill reset to {{process.half_mill_projection_mm:in.2dot}} in out of the collet, the facing set (the bore ran it longer)."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1135,13 +1135,13 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Too little off on a back not written SHORT (at either end, depth over {{cad.depth_max_in:.3dot}} or offset under {{cad.grip_offset_min_in:.3dot}}): reclamp as before (Z0 stands); `G10 L20 P1 Z(the DRO Z + (the largest, over both ends, of the depth reading − {{cad.depth_mm:in.3dot}} and {{cad.grip_offset_mm:in.3dot}} − that end's offset))`; run sh-column-clamp-back-13-face-off again and re-check."
+instruction = "Too little off on a back not written SHORT (at either end, depth over {{cad.depth_max_in:.3dot}} or offset under {{cad.grip_offset_min_in:.3dot}}): reclamp as before (Z0 stands); `G10 L20 P1 Z<the DRO Z + (the largest, over both ends, of the depth reading − {{cad.depth_mm:in.3dot}} and {{cad.grip_offset_mm:in.3dot}} − that end's offset)>`; run sh-column-clamp-back-13-face-off again and re-check."
 
 # A SHORT back aims at short_face_off_mm, not the drawing's .020 / .590
 # (codjiflo round 1 on #3876): the .020 target would take a .596 back's
 # depth under .580. The cut is checked against the depth floor first.
 [[setups.operations]]
-instruction = "Too little off on a SHORT back (at either end, depth over {{cad.depth_max_in:.3dot}} or offset under {{cad.grip_offset_min_in:.3dot}}): reclamp as before (Z0 stands). The cut is the largest, over both ends, of {{process.short_face_off_mm:in.3dot}} − that end's offset; either end's depth reading less it under {{cad.depth_min_in:.3dot}}: do not cut. Otherwise, `G10 L20 P1 Z(the DRO Z + that cut)`; run sh-column-clamp-back-13-face-off again and re-check."
+instruction = "Too little off on a SHORT back (at either end, depth over {{cad.depth_max_in:.3dot}} or offset under {{cad.grip_offset_min_in:.3dot}}): reclamp as before (Z0 stands). The cut is the largest, over both ends, of {{process.short_face_off_mm:in.3dot}} − that end's offset; either end's depth reading less it under {{cad.depth_min_in:.3dot}}: do not cut. Otherwise, `G10 L20 P1 Z<the DRO Z + that cut>`; run sh-column-clamp-back-13-face-off again and re-check."
 
 [[setups.operations]]
 instruction = "Too much off (at either end, depth under {{cad.depth_min_in:.3dot}} or offset over {{cad.grip_offset_max_in:.3dot}}), one band short and the other full, or a SHORT back's cut that would leave a depth under {{cad.depth_min_in:.3dot}}: scrap the pair (the face is cut away; the bore was cut in the pair) and make another pair from Setup 1."

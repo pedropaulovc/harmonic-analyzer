@@ -465,7 +465,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.outer_face_length_max_in:.3dot}}: reclamp as before. Pick up X0 again, 3D probe on the blank's LEFT end toward +X, its ball .10 below the blank's top: `G10 L20 P1 X-.0549`. `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.outer_face_length_in:.3dot}}))`; run mg-magnifying-bracket-01-width again and measure again. Under {{cad.outer_face_length_min_in:.3dot}}: the blank is scrap; saw another from Setup 1."
+instruction = "Over {{cad.outer_face_length_max_in:.3dot}}: reclamp as before. Pick up X0 again, 3D probe on the blank's LEFT end toward +X, its ball .10 below the blank's top: `G10 L20 P1 X-.0549`. `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.outer_face_length_in:.3dot}})>`; run mg-magnifying-bracket-01-width again and measure again. Under {{cad.outer_face_length_min_in:.3dot}}: the blank is scrap; saw another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -587,7 +587,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A cold-finished patch left on H: still clamped, `G10 L20 P1 Z(the DRO Z + .002)`; run mg-magnifying-bracket-03-notch again; look again. At most {{process.high_relevel_max_mm:in.3dot}} in all: mg-magnifying-bracket-04-low faces L from H, so the mounting holes come out that much farther from L, inside their band. A patch still left: the part is scrap; make another from Setup 1."
+instruction = "A cold-finished patch left on H: still clamped, `G10 L20 P1 Z<the DRO Z + .002>`; run mg-magnifying-bracket-03-notch again; look again. At most {{process.high_relevel_max_mm:in.3dot}} in all: mg-magnifying-bracket-04-low faces L from H, so the mounting holes come out that much farther from L, inside their band. A patch still left: the part is scrap; make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -628,7 +628,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Width over {{cad.high_side_width_max_in:.3dot}}, or a hole over {{cad.mounting_hole_1_lateral_max_in:.3dot}} from L: another e off L takes e off all three. e at least max(width − {{cad.high_side_width_max_in:.3dot}}, larger hole − {{cad.mounting_hole_1_lateral_max_in:.3dot}}), at most min(width − {{cad.high_side_width_min_in:.3dot}}, smaller hole − {{cad.mounting_hole_1_lateral_min_in:.3dot}}); none fits: scrap. Else e midway; reclamp as before; X0 again (3D probe on O toward −X, ball .10 below the top: `G10 L20 P1 X.0549`); `G10 L20 P1 Z(the DRO Z + e)`; run mg-magnifying-bracket-04-low again; measure again. Width or a hole under its band: scrap; make another from Setup 1."
+instruction = "Width over {{cad.high_side_width_max_in:.3dot}}, or a hole over {{cad.mounting_hole_1_lateral_max_in:.3dot}} from L: another e off L takes e off all three. e at least max(width − {{cad.high_side_width_max_in:.3dot}}, larger hole − {{cad.mounting_hole_1_lateral_max_in:.3dot}}), at most min(width − {{cad.high_side_width_min_in:.3dot}}, smaller hole − {{cad.mounting_hole_1_lateral_min_in:.3dot}}); none fits: scrap. Else e midway; reclamp as before; X0 again (3D probe on O toward −X, ball .10 below the top: `G10 L20 P1 X.0549`); `G10 L20 P1 Z<the DRO Z + e>`; run mg-magnifying-bracket-04-low again; measure again. Width or a hole under its band: scrap; make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -693,7 +693,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.neck_inner_face_thickness_max_in:.3dot}}: reclamp as before. Pick up X0 again, 3D probe on the seat (the LEFT end) toward +X, its ball .50 below the foot's top: `G10 L20 P1 X-.0549`. `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.neck_inner_face_thickness_in:.3dot}}))`; run mg-magnifying-bracket-05-neck again and measure again. Under {{cad.neck_inner_face_thickness_min_in:.3dot}}: the part is scrap; make another from Setup 1."
+instruction = "Over {{cad.neck_inner_face_thickness_max_in:.3dot}}: reclamp as before. Pick up X0 again, 3D probe on the seat (the LEFT end) toward +X, its ball .50 below the foot's top: `G10 L20 P1 X-.0549`. `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.neck_inner_face_thickness_in:.3dot}})>`; run mg-magnifying-bracket-05-neck again and measure again. Under {{cad.neck_inner_face_thickness_min_in:.3dot}}: the part is scrap; make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"

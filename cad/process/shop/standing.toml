@@ -129,7 +129,15 @@ rows = [
   # 1.11.5's M6 (GrblController.js tool:change) pauses at M0 after its probe
   # commands, back at the tool change position: the clip comes off there.
   ["Tool changes", "`M6` stops the spindle and measures the tool on the puck (CNCjs's tool-change probe X, Y: machine X, Y over its centre): clip tapped on the puck (Pn:T), then on the cutter, off before Cycle Start. 3D probe: console `M6 T99`, no clip. Press Cycle Start only with hands clear."],
-  ["Shifting a zero; a file's first part", "Axes stopped, no jog between reading the DRO and sending: `G10 L20 P1 Z(the DRO Z + d)` lowers Z0 d, `− d` raises it; on X or Y, `+ d` moves the zero toward −. Never `$#` or `G10 L2` (mm). Prove each file in air on its first part, Z0 shifted up 1.0000 and back after: watch every move, through every `M6`, clear the work, jaws, parallels, clamps and stop."],
+  # A value the builder works out inside a line to type (#4009): written
+  # `Z<...>` so a line sent as printed fails. FluidNC 3.7 reads a parenthesis
+  # as a comment, so the old `Z(the DRO Z + d)` sent as printed was a valid
+  # line with no Z word; `<` is no G-code letter or number, and its parser
+  # refuses it (Error::ExpectedCommandLetter / BadNumberFormat). The rule is
+  # traveler guidelines T12; test_traveler_code_spans.py and the render's
+  # printed_text.py gate refuse a parenthesis after a word's letter in a span.
+  ["A number to work out", "`<...>` in a line to type stands for a number: type the number it works out to in its place, no brackets (`G10 L20 P1 Z<the DRO Z + .0100>` with the DRO Z at −.3125: `G10 L20 P1 Z-.3025`). Sent with the brackets, the line is refused."],
+  ["Shifting a zero; a file's first part", "Axes stopped, no jog between reading the DRO and sending: `G10 L20 P1 Z<the DRO Z + d>` lowers Z0 d, `− d` raises it; on X or Y, `+ d` moves the zero toward −. Never `$#` or `G10 L2` (mm). Prove each file in air on its first part, Z0 shifted up 1.0000 and back after: watch every move, through every `M6`, clear the work, jaws, parallels, clamps and stop."],
   # X, Y and Z zeros with the 3D probe (#3867; owner 2026-11-29; inventory
   # gauges.touch-probe-3d). .0549 is half the probe's calibrated effective
   # tip, 2.79 mm (1.395 mm = .0549 in; cnc.toml cnc.touch-probe), at the

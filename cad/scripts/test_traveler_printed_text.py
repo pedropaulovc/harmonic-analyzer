@@ -232,14 +232,14 @@ def test_each_standing_repeat_names_a_standing_row() -> None:
         "Gloves and goggles on. Degrease the strap front.",
         "hold by its edges after degreasing; gloves, apron, goggles on",
         "Bench, ventilated",
-        "A sawn patch left: with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0100)`; run it again.",
-        "Torn: Reset; axes stopped, `G10 L20 P1 Z(the DRO Z + .0020)`; run the file again.",
-        "Then `G10 L20 P1 Z(the DRO Z − the written excess)`, the axes stopped, back for the next blank.",
-        "`G10 L20 P1 Z(the DRO Z + (the reading − .3000))`, which lowers Z0 by the excess; run it again.",
-        "`G10 L20 P1 Z(the DRO Z + .0100)` lowers Z0 .010; run it again.",
-        "shallow: `G10 L20 P1 X(the DRO X + the shortfall)` (X0 toward −X), the file again",
-        "`G10 L20 P1 X(the DRO X + s)` moves X0 toward −X by s; rerun the file",
-        "G10 L20 P1 Z(the DRO Z + .0100) lowers Z0 .010; run it again.",
+        "A sawn patch left: with the axes stopped, `G10 L20 P1 Z<the DRO Z + .0100>`; run it again.",
+        "Torn: Reset; axes stopped, `G10 L20 P1 Z<the DRO Z + .0020>`; run the file again.",
+        "Then `G10 L20 P1 Z<the DRO Z − the written excess>`, the axes stopped, back for the next blank.",
+        "`G10 L20 P1 Z<the DRO Z + (the reading − .3000)>`, which lowers Z0 by the excess; run it again.",
+        "`G10 L20 P1 Z<the DRO Z + .0100>` lowers Z0 .010; run it again.",
+        "shallow: `G10 L20 P1 X<the DRO X + the shortfall>` (X0 toward −X), the file again",
+        "`G10 L20 P1 X<the DRO X + s>` moves X0 toward −X by s; rerun the file",
+        "G10 L20 P1 Z<the DRO Z + .0100> lowers Z0 .010; run it again.",
         "Every value in inches (mm = in × 25.4).",
         "After homing again here (a power cycle, an E-stop, an alarm or a crash), look at the blank.",
         "since T1 parked (a controller reset, an alarm, a stall or an E-stop): from the homed Z",
@@ -255,10 +255,10 @@ def test_a_standing_repeat_is_caught(text: str) -> None:
 @pytest.mark.parametrize(
     "text",
     [
-        "A sawn patch left: `G10 L20 P1 Z(the DRO Z + .0100)`; run it again.",
-        "Then `G10 L20 P1 Z(the DRO Z − the written excess)`: Z0 goes back for the next blank.",
-        "`G10 L20 P1 Z(the DRO Z − s)`, s = .1040 − the largest block that enters + .001; run it again.",
-        "`G10 L20 P1 Y(−.0549 + (W − 4.0000))`, which moves Y0 4.0000 − W toward +Y from the jaw's face.",
+        "A sawn patch left: `G10 L20 P1 Z<the DRO Z + .0100>`; run it again.",
+        "Then `G10 L20 P1 Z<the DRO Z − the written excess>`: Z0 goes back for the next blank.",
+        "`G10 L20 P1 Z<the DRO Z − s>`, s = .1040 − the largest block that enters + .001; run it again.",
+        "`G10 L20 P1 Y<−.0549 + (W − 4.0000)>`, which moves Y0 4.0000 − W toward +Y from the jaw's face.",
         "on the foot end toward +X: `G10 L20 P1 X-.0749` (the probe's radius .0549 plus the .020 skim to its left)",
         "From here to the end of ms-stop-block-04-height do not home.",
         "Only after homing (`$H`) since T1 parked: from the homed Z, MDI `G0 X1.0000`.",
@@ -266,9 +266,9 @@ def test_a_standing_repeat_is_caught(text: str) -> None:
         "Spray outdoors or in a well-ventilated space, at 50–90 °F.",
         "read the highest point on the lever indicator (mm ÷ 25.4)",
         "X0 on the LEFT end, the axes stopped: MDI `G53 G0 Z0`, then `G0 X1.0000`.",
-        # A rendered line has no backticks: the shift ends at its own parenthesis.
-        "G10 L20 P1 Z(the DRO Z + .0100). Check the gap (the .002 shim) the axes stopped.",
-        "G10 L20 P1 Z(the DRO Z + .0100). Then the strap (the next load) moves X0 by hand.",
+        # A rendered line has no backticks: the shift ends at its own `>`.
+        "G10 L20 P1 Z<the DRO Z + .0100>. Check the gap (the .002 shim) the axes stopped.",
+        "G10 L20 P1 Z<the DRO Z + .0100>. Then the strap (the next load) moves X0 by hand.",
         "Bench",
     ],
 )
@@ -430,6 +430,21 @@ def test_the_render_gate_reads_picture_text_and_each_cell_line() -> None:
         "provenance ('on record'): snips (size not on record)",
         "unqualified 'hand' in a tool/settings cell: '3.2 in/min hand'",
         "unqualified 'hand' in a tool/settings cell: 'hand'",
+    ]
+
+
+def test_the_render_gate_refuses_a_parenthesised_number_in_a_line_to_type() -> None:
+    """Rule T12: FluidNC reads ``(...)`` as a comment, so a number to work out
+    is written ``<...>``; a G-code comment after a space, the prose around a
+    span and a placeholder pass."""
+    sheet = (
+        "<p>Over: <code>G10 L20 P1 Z(the DRO Z + .0100)</code>, then <code>G1 X-(R + .0549) F3.0</code>;"
+        " under (scrap): <code>G10 L20 P1 Z&lt;the DRO Z + (the reading − .3000)&gt;</code>,"
+        " <code>M0 (MSG, CHECK)</code>, <code>M6 T&lt;n&gt;</code>.</p>"
+    )
+    assert findings(sheet) == [
+        "a parenthesis after 'Z' in a line to type is a controller comment; write <...>: 'G10 L20 P1 Z(the DRO Z + .0100)'",
+        "a parenthesis after 'X-' in a line to type is a controller comment; write <...>: 'G1 X-(R + .0549) F3.0'",
     ]
 
 

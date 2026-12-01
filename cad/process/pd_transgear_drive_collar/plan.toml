@@ -401,7 +401,7 @@ beam = { axis = "x", hold = "solid", extent_mm = [0, 22.225], seat = "gripped ac
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0: the turned outside's axis, the 3D probe on the outside."
-instruction_detailed = "3D probe in. Raise Z clear of the pilot; jog to X0 about .5 off the outside toward −Y and lower the ball to about .10 below the seat face: touch the outside toward +Y, `G10 L20 P1 Y0`; raise Z clear of the pilot, cross over, lower and touch toward −Y, `G10 L20 P1 Y(half the DRO's work Y)`. Raise Z clear; jog to Y0 about .5 off the outside toward −X, lower: touch toward +X, `G10 L20 P1 X0`; raise, cross over, lower and touch toward −X, `G10 L20 P1 X(half the DRO's work X)`. X0 Y0 is then the turned outside's axis, the axis the bore was reamed on."
+instruction_detailed = "3D probe in. Raise Z clear of the pilot; jog to X0 about .5 off the outside toward −Y and lower the ball to about .10 below the seat face: touch the outside toward +Y, `G10 L20 P1 Y0`; raise Z clear of the pilot, cross over, lower and touch toward −Y, `G10 L20 P1 Y<half the DRO's work Y>`. Raise Z clear; jog to Y0 about .5 off the outside toward −X, lower: touch toward +X, `G10 L20 P1 X0`; raise, cross over, lower and touch toward −X, `G10 L20 P1 X<half the DRO's work X>`. X0 Y0 is then the turned outside's axis, the axis the bore was reamed on."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the seat face, the 3D probe."

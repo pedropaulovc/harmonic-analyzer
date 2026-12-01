@@ -11,11 +11,17 @@ prints from an enrolled plan or from the shop directory holds
 - a FluidNC console command: ``$H``, ``$#``;
 - a ``cam:`` task name.
 
-A whole command is one span (``G10 L20 P1 Z(the DRO Z + d)``, ``M6 T1``);
+A whole command is one span (``G10 L20 P1 Z<the DRO Z + d>``, ``M6 T1``);
 this test holds the words only. The walk follows the fields prechips prints;
 identifier and data fields (``ref``, ``tool``, ``file``, a picture's ``alt``,
 the checks' tables) are not printed. Picture ``<text>`` prints as typed, so
 it takes no backticks and is not held to this.
+
+Inside a span, a number the builder works out is ``<...>`` after its word's
+letter (rule T12, #4009), never ``(...)``: FluidNC reads a parenthesis as a
+comment, so ``G10 L20 P1 Z(the DRO Z + .0100)`` sent as printed is a valid
+line with no Z word, while ``Z<...>`` is refused (``printed_text.
+COMMENTED_VALUE``, which the render gate also applies to the sheet).
 """
 
 from __future__ import annotations
@@ -27,6 +33,7 @@ from collections.abc import Iterator
 import pytest
 
 import _process_plans
+from printed_text import COMMENTED_VALUE
 
 CODE_SPAN = re.compile(r"`[^`\n]*`")
 G_WORD = re.compile(r"(?<![\w$#-])G\d{1,2}(?:\.\d)?(?!\w|\.\d)")
@@ -116,6 +123,11 @@ def findings(texts: Iterator[tuple[str, str]]) -> list[str]:
         bare = CODE_SPAN.sub("", text)
         for pattern in BARE:
             found += [f"{where}: {m[0]!r} outside backticks" for m in pattern.finditer(bare)]
+        found += [
+            f"{where}: {span[0]!r} puts a number to work out in parentheses (a controller comment); write <...>"
+            for span in CODE_SPAN.finditer(text)
+            if COMMENTED_VALUE.search(span[0])
+        ]
     return found
 
 
@@ -160,4 +172,21 @@ def test_bare_commands_are_caught() -> None:
         "shop.tools.saw.description: 'M3' outside backticks",
         "shop.notes[mill].rows[0][1]: 'M6' outside backticks",
         "shop.standing.intro: '$H' outside backticks",
+    ]
+
+
+def test_a_parenthesised_number_in_a_span_is_caught() -> None:
+    plan = {
+        "setups": [{
+            "operations": [
+                {"instruction": "Over: `G10 L20 P1 Z(the DRO Z + .0100)`; run it again (the file's first part)."},
+                {"inspection": "Short: `G10 L20 P1 X−(R + .0549)`, then `G0 Y<half that reading>` and `M0 (MSG, CHECK)`."},
+            ],
+        }],
+    }
+    assert findings(plan_text(plan, "plan")) == [
+        "plan.setups[0].operations[0].instruction: '`G10 L20 P1 Z(the DRO Z + .0100)`' puts a number to work out"
+        " in parentheses (a controller comment); write <...>",
+        "plan.setups[0].operations[1].inspection: '`G10 L20 P1 X−(R + .0549)`' puts a number to work out"
+        " in parentheses (a controller comment); write <...>",
     ]

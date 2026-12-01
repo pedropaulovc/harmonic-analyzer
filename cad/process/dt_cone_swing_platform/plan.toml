@@ -702,7 +702,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Counterbore shallow, its Ø inside the band: `G10 L20 P1 Z(the DRO Z + the shortfall)` (no touch-off); run dt-cone-swing-platform-01-holes again from its start (its other cuts meet air or their own holes) and measure again. Its Ø under the band: run it again as it is. Ø over the band or too deep: the metal is gone: scrap the blank and make another from Setup 1."
+instruction = "Counterbore shallow, its Ø inside the band: `G10 L20 P1 Z<the DRO Z + the shortfall>` (no touch-off); run dt-cone-swing-platform-01-holes again from its start (its other cuts meet air or their own holes) and measure again. Its Ø under the band: run it again as it is. Ø over the band or too deep: the metal is gone: scrap the blank and make another from Setup 1."
 
 # The reach limit: the mill's 17 in opening less the vise, the parallels,
 # the bar, the collet, the tap guide's 3 1/8 in and 1 in to bring the point
@@ -811,7 +811,7 @@ gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.0254] }]
 
 [[setups.operations]]
 instruction = "Stand the B drill shank down in the pivot hole. 3D probe on its shank's two sides along X, then at X0 along Y: `G54` X0 Y0 its axis. Lift the drill out; Z0 the plate's top beside the blank (3D probe)."
-instruction_detailed = "The B drill shank down in the pivot hole. 3D probe on the shank from −X: `G10 L20 P1 X0`; raise Z clear of the shank, cross over, lower and touch from +X: `G10 L20 P1 X(half the DRO X)`. Raise Z clear; MDI `G0 X0`; jog to the −Y side, lower and touch from −Y: `G10 L20 P1 Y0`; raise, cross over, lower and touch from +Y: `G10 L20 P1 Y(half the DRO Y)`. Raise Z clear; lift the drill out. MDI `G0 X.9843 Y0` (plate top past the blank's pivot end); ball over it: `G10 L20 P1 Z0`. Probe out."
+instruction_detailed = "The B drill shank down in the pivot hole. 3D probe on the shank from −X: `G10 L20 P1 X0`; raise Z clear of the shank, cross over, lower and touch from +X: `G10 L20 P1 X<half the DRO X>`. Raise Z clear; MDI `G0 X0`; jog to the −Y side, lower and touch from −Y: `G10 L20 P1 Y0`; raise, cross over, lower and touch from +Y: `G10 L20 P1 Y<half the DRO Y>`. Raise Z clear; lift the drill out. MDI `G0 X.9843 Y0` (plate top past the blank's pivot end); ball over it: `G10 L20 P1 Z0`. Probe out."
 
 [[setups.operations]]
 fluid = "aluminium.drill"
@@ -972,8 +972,8 @@ inspection = "L read to .0001 on the job card beside t. t over L: the FIT branch
 gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = [6.35, 6.4008] }]
 
 [[setups.operations]]
-instruction = "3D probe still in. FIT branch: ball over the plate's top (X.9843 Y0), `G10 L20 P1 Z(−L)`. REF branch: over the platform's top (X−1.5748 Y0), `G10 L20 P1 Z.0100`. Probe out. Z0 is now the relief's floor."
-instruction_detailed = "3D probe still in; raise Z clear of the work. FIT branch: MDI `G0 X.9843 Y0`; ball over the plate's top: `G10 L20 P1 Z(−L)`: the plate's top reads −L. REF branch: MDI `G0 X−1.5748 Y0` (over the platform, clear of the hold-down head); ball over the platform's top: `G10 L20 P1 Z.0100`: the top reads .0100. Probe out."
+instruction = "3D probe still in. FIT branch: ball over the plate's top (X.9843 Y0), `G10 L20 P1 Z<−L>`. REF branch: over the platform's top (X−1.5748 Y0), `G10 L20 P1 Z.0100`. Probe out. Z0 is now the relief's floor."
+instruction_detailed = "3D probe still in; raise Z clear of the work. FIT branch: MDI `G0 X.9843 Y0`; ball over the plate's top: `G10 L20 P1 Z<−L>`: the plate's top reads −L. REF branch: MDI `G0 X−1.5748 Y0` (over the platform, clear of the hold-down head); ball over the platform's top: `G10 L20 P1 Z.0100`: the top reads .0100. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -995,7 +995,7 @@ inspection = "Swings free with no tight spot (drawing note 1); shake along the s
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "FIT branch, tight only: VN-52 out; the platform back on its post screws, E trammed as above, hold-down screw in. T1 out of its collet, its 1/4 in shank stood down in the bore: pick up `G54` X/Y on it as above; shank and probe out, T1 back. `G10 L20 P1 Z(the DRO Z + .0005)` (no touch-off). Run dt-cone-swing-platform-09-relief again (its `M6 T1` measures T1); repeat the swing test."
+instruction = "FIT branch, tight only: VN-52 out; the platform back on its post screws, E trammed as above, hold-down screw in. T1 out of its collet, its 1/4 in shank stood down in the bore: pick up `G54` X/Y on it as above; shank and probe out, T1 back. `G10 L20 P1 Z<the DRO Z + .0005>` (no touch-off). Run dt-cone-swing-platform-09-relief again (its `M6 T1` measures T1); repeat the swing test."
 
 [[setups.operations]]
 speed_kind = "other"

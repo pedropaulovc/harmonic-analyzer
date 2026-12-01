@@ -365,7 +365,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-platen-bottom-guide-01-underside (`M6 T1`, 1/2 in end mill; set 2450: the display rests near 2485, not 2380): skim the top face at Z0, in passes along the rail no wider than {{process.face_stepover_max_mm:in.3dot}}. A cold-finished patch left: `G10 L20 P1 Z(the DRO Z + .0100)`; run it again. Unclamp; mark this face U (the underside) with marking fluid."
+instruction = "Run pd-platen-bottom-guide-01-underside (`M6 T1`, 1/2 in end mill; set 2450: the display rests near 2485, not 2380): skim the top face at Z0, in passes along the rail no wider than {{process.face_stepover_max_mm:in.3dot}}. A cold-finished patch left: `G10 L20 P1 Z<the DRO Z + .0100>`; run it again. Unclamp; mark this face U (the underside) with marking fluid."
 settings = "em-half-carbide-1018-3439-face"
 milling_cuts = [
   { name = "underside", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = ["{{process.left_end_skim_mm}}", "{{process.right_end_station_mm}}"] },
@@ -392,7 +392,7 @@ instruction_detailed = "Before clamping: mic U to the top at the blank's middle;
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top, from that reading and the probe touched on the top at the blank's middle."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X5.3100 Y-.3750` (the blank's middle). 3D probe, ball over the top: `G10 L20 P1 Z(the thickness miked before clamping)`. Probe out."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X5.3100 Y-.3750` (the blank's middle). 3D probe, ball over the top: `G10 L20 P1 Z<the thickness miked before clamping>`. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -463,7 +463,7 @@ instruction_detailed = "Before clamping: mic F to the face up at the blank's mid
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top, from that reading and the probe touched on the face up at the blank's middle."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X5.3100 Y-.3120` (the blank's middle). 3D probe, ball over the face up: `G10 L20 P1 Z(the thickness miked before clamping)`. Probe out."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X5.3100 Y-.3120` (the blank's middle). 3D probe, ball over the face up: `G10 L20 P1 Z<the thickness miked before clamping>`. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -501,7 +501,7 @@ instruction_detailed = "Before clamping: mic F to R at the rail's middle; write 
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top (F), from that reading and the probe touched on R at the rail's middle."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X5.3100 Y-.3120`. 3D probe, ball over R: `G10 L20 P1 Z(the thickness miked before clamping)`. Probe out."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X5.3100 Y-.3120`. 3D probe, ball over R: `G10 L20 P1 Z<the thickness miked before clamping>`. Probe out."
 
 # The ends are not measured: 10.198 deep is past the deepest measured cut
 # (cad/config/shop-equipment/measured-cuts.toml). Owner (Pedro), 2026-11-22,

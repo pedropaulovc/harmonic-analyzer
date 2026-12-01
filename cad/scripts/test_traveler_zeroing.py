@@ -47,9 +47,9 @@ EDGE_FINDER = re.compile(r"\bedge[- ]?find(?:er|ing)?\b|\bedge[- ]?found\b|\bthe
 # A Z zero set at a hand touch: a G10 L20 that is not a shift at the stopped
 # tool, in a string that drags a tool on a leaf or a block.
 HAND_TOUCH = re.compile(r"\bfeeler\b|\bleaf\b|\bdrag(?:s|ging)?\b", re.IGNORECASE)
-Z_SET = re.compile(r"G10 L20 P1 Z(?!\(the DRO Z)")
+Z_SET = re.compile(r"G10 L20 P1 Z(?!<the DRO Z)")
 # The puck is the tool setter, parked for M6: a plan never zeroes on it.
-PLATE_ON_WORK = re.compile(r"\b(?:Z|touch) plate\b|\bpuck\b|\bZ\(T\b", re.IGNORECASE)
+PLATE_ON_WORK = re.compile(r"\b(?:Z|touch) plate\b|\bpuck\b|\bZ<T\b", re.IGNORECASE)
 # The standing touch: `G91 G38.2 <axis><travel> F<feed>`, then `G90`.
 G38 = re.compile(r"G38\.\d")
 TOUCH = re.compile(r"`G91 G38\.2 ([XYZ])(-?\.\d{4}) F(\d+\.\d)`, `G90`")
@@ -100,13 +100,13 @@ _SAW_TOOTH = "the slitting saw is the tool and its file loads none: its own toot
 _SAW = "the Z0 is set at the slitting saw's own lower face, which the tool setter cannot measure, so the saw itself touches the work on the leaf"
 KEEP_HAND_Z: dict[str, dict[str, str]] = {
     "ch_amplitude_bar": {
-        "until a .002 leaf just drags under the saw on that bar's top; `G10 L20 P1 Z(that bar's L-to-R reading + .0020)`": _SAW,
+        "until a .002 leaf just drags under the saw on that bar's top; `G10 L20 P1 Z<that bar's L-to-R reading + .0020>`": _SAW,
     },
     "ch_connecting_rod": {
         "until a .002 feeler leaf just drags under the saw on the fork's F face; `G10 L20 P1 Z{{process.fork_touch_z_mm:in.4dot}}`": _SAW,
     },
     "dt_cone_tip_block": {
-        "until a .002 leaf just drags under that tooth on W (the file loads no tool: the saw itself is zeroed); `G10 L20 P1 Z(the E-to-W reading taken before clamping + .0020)`.": _SAW_TOOTH,
+        "until a .002 leaf just drags under that tooth on W (the file loads no tool: the saw itself is zeroed); `G10 L20 P1 Z<the E-to-W reading taken before clamping + .0020>`.": _SAW_TOOTH,
     },
     "pd_feed_rack": {
         "(the probe's ball would drop between them): `G10 L20 P1 Z.0020`": "the Z0 face is the 32 DP crests (.098 apart): the 1/8 in ball drops between them unless it sits on a crest, and where the crests fall along X is not known in that setup; the end mill's end spans several",
@@ -185,7 +185,7 @@ SIDE_TOUCH = re.compile(r"G10 L20 P1 [XY]|\btoward [+−-][XY]\b|\bfrom [+−-][
 RAPID_XY = re.compile(r"MDI (?:`G0[^`]*[XY]|the table's `G0`)")
 RAISE = re.compile(r"\braise\b|\bZ up\b|\bup clear\b|\bprobe out\b|\bclear of the (?:work|shank)\b|\bmachine top\b|\bback the probe off\b|\brun [a-z]+(?:-[a-z0-9]+)+", re.IGNORECASE)
 # A rapid to a bore's centre keeps the ball inside the bore it touched.
-RAPID_INSIDE = ("MDI `G0 X(half that reading)`", "MDI `G0 Y(half that reading)`")
+RAPID_INSIDE = ("MDI `G0 X<half that reading>`", "MDI `G0 Y<half that reading>`")
 
 
 def unraised_rapids(stem: str) -> list[str]:
@@ -219,7 +219,7 @@ def _beside(beside: bool, segment: str) -> bool:
 @pytest.mark.parametrize(
     "segment",
     [
-        "Raise it, cross over, lower it again and touch toward −Y: `G10 L20 P1 Y(half the DRO's work Y)`. ",
+        "Raise it, cross over, lower it again and touch toward −Y: `G10 L20 P1 Y<half the DRO's work Y>`. ",
         "Repeat Setup 2's X0 Y0 (the blank was turned over), then ",
         "3D probe Y0 on the fixed jaw and X0 on T, then ",
     ],
@@ -293,7 +293,7 @@ def test_plan_probe_radii_are_the_inventory_radius() -> None:
         "Next piece: this setup again from its edge-find.",
         "Console M6 T1. Spindle stopped, its tip just dragging a .002 feeler leaf on the top: G10 L20 P1 Z.0020.",
         "T1, spindle off, just dragging on a .200 gauge block: G10 L20 P1 Z.2000.",
-        "Z plate on the plate's top, clip on T1: `G10 L20 P1 Z(T)`.",
+        "Z plate on the plate's top, clip on T1: `G10 L20 P1 Z<T>`.",
         "The puck on the table: `G10 L20 P1 Z.5000`.",
         "3D probe on the face: `G38.2 X.2000 F3.0`, `G10 L20 P1 X-.0549`.",
         "3D probe on the face: `G91 G38.2 X.2000 F6.0`, `G90`, `G10 L20 P1 X-.0549`.",
@@ -313,8 +313,8 @@ def test_hand_zeroing_and_a_stray_touch_are_caught(text: str) -> None:
         "3D probe on the fixed jaw's face from −Y: `G10 L20 P1 Y-.0549`.",
         "3D probe, ball over the plate's top: `G10 L20 P1 Z0`.",
         "3D probe, ball over the table: `G10 L20 P1 Z.5000`.",
-        "With the axes stopped, `G10 L20 P1 Z(the DRO Z + .0020)` lowers Z0 .0020; the .002 leaf then slides.",
-        "Touch: `G91 G38.2 Y-.2000 F3.0`, `G90`; on the right side read X, `G10 L20 P1 X(half that reading)`.",
+        "With the axes stopped, `G10 L20 P1 Z<the DRO Z + .0020>` lowers Z0 .0020; the .002 leaf then slides.",
+        "Touch: `G91 G38.2 Y-.2000 F3.0`, `G90`; on the right side read X, `G10 L20 P1 X<half that reading>`.",
     ],
 )
 def test_probe_zeroing_passes(text: str) -> None:

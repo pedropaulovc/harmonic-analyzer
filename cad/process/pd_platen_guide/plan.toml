@@ -415,7 +415,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-platen-guide-01-underside (`M6 T1`, 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet; set 2450: the display rests near 2485, not 2380): skim the face up at Z0, in passes along the rail no wider than {{process.face_stepover_max_mm:in.3dot}}. A cold-finished patch left: `G10 L20 P1 Z(the DRO Z + .0050)`; run it again. Unclamp; mark this face U (the underside) with marking fluid."
+instruction = "Run pd-platen-guide-01-underside (`M6 T1`, 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet; set 2450: the display rests near 2485, not 2380): skim the face up at Z0, in passes along the rail no wider than {{process.face_stepover_max_mm:in.3dot}}. A cold-finished patch left: `G10 L20 P1 Z<the DRO Z + .0050>`; run it again. Unclamp; mark this face U (the underside) with marking fluid."
 settings = "em-half-carbide-1018-3439-face"
 inspection = "U is the slide face on MHA-PD-07, Ra {{cad.bottom_face_finish_callout}} µin: one even end-mill finish end to end, no cold-finished patch, tear or chatter, by eye and fingernail. Torn or chattered: check the end mill's edges and the grip, then lower Z0 .005 as above and run it again."
 gauge_checks = "other"
@@ -451,7 +451,7 @@ instruction_detailed = "Before clamping: mic U to the top at the blank's middle;
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top, from that reading and the probe touched on the top at the blank's middle."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X5.3100 Y-.2500` (the blank's middle). 3D probe, ball over the top: `G10 L20 P1 Z(the thickness miked before clamping)`. Probe out."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X5.3100 Y-.2500` (the blank's middle). 3D probe, ball over the top: `G10 L20 P1 Z<the thickness miked before clamping>`. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -522,7 +522,7 @@ instruction_detailed = "Before clamping: mic F to the face up at the blank's mid
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top, from that reading and the probe touched on the face up at the blank's middle."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X5.3100 Y-.1725` (the blank's middle). 3D probe, ball over the face up: `G10 L20 P1 Z(the thickness miked before clamping)`. Probe out."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X5.3100 Y-.1725` (the blank's middle). 3D probe, ball over the face up: `G10 L20 P1 Z<the thickness miked before clamping>`. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -560,7 +560,7 @@ instruction_detailed = "Before clamping: mic F to R at the rail's middle; write 
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stack's top (F), from that reading and the probe touched on R at the rail's middle."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X5.3100 Y-.1725`. 3D probe, ball over R: `G10 L20 P1 Z(the thickness miked before clamping)`. Probe out."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X5.3100 Y-.1725`. 3D probe, ball over R: `G10 L20 P1 Z<the thickness miked before clamping>`. Probe out."
 
 # The ends are not measured: 10.198 deep is past the deepest measured cut
 # (cad/config/shop-equipment/measured-cuts.toml). Owner (Pedro), 2026-11-22,
@@ -687,7 +687,7 @@ instruction_detailed = "Before clamping: mic U to the top at the rail's middle; 
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top, from that reading and the probe touched on the top at the rail's middle."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X5.3100 Y-.1907` (the rail's middle). 3D probe, ball over the top: `G10 L20 P1 Z(the thickness miked before clamping)`. Probe out."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X5.3100 Y-.1907` (the rail's middle). 3D probe, ball over the top: `G10 L20 P1 Z<the thickness miked before clamping>`. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"

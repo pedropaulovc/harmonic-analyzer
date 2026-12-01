@@ -404,7 +404,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A cold-finished patch left: `G10 L20 P1 Z(the DRO Z + .0100)`; run ch-pivot-bracket-01-west again and check again."
+instruction = "A cold-finished patch left: `G10 L20 P1 Z<the DRO Z + .0100>`; run ch-pivot-bracket-01-west again and check again."
 
 [[setups.operations]]
 instruction = "Unclamp; mark this face W (marking fluid and a scribed W)."
@@ -440,7 +440,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.east_side_width_max_in:.3dot}}: reclamp as before; `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.east_side_width_mm:in.3dot}}))`; run ch-pivot-bracket-02-width again and mic again. Under {{cad.east_side_width_min_in:.3dot}}: the blank is scrap."
+instruction = "Over {{cad.east_side_width_max_in:.3dot}}: reclamp as before; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.east_side_width_mm:in.3dot}})>`; run ch-pivot-bracket-02-width again and mic again. Under {{cad.east_side_width_min_in:.3dot}}: the blank is scrap."
 
 [[setups]]
 machine_kind = "other"
@@ -478,7 +478,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A sawn patch left: abort the file; `G10 L20 P1 Z(the DRO Z + .0100)`; run ch-pivot-bracket-03-seat again from the start and check again at its `M6 T2` stop."
+instruction = "A sawn patch left: abort the file; `G10 L20 P1 Z<the DRO Z + .0100>`; run ch-pivot-bracket-03-seat again from the start and check again at its `M6 T2` stop."
 
 [[setups.operations]]
 fluid = "drill"
@@ -646,13 +646,13 @@ gauge_checks = [
 
 
 [[setups.operations]]
-instruction = "Any of the three under its band: the part is scrap. Foot over its band (the X of the last pass sets it; a Z drop cannot): in the re-cut below, after the X0 pick-up, `G10 L20 P1 X(the DRO X + the excess)`. Ear over: the drop d = the ear reading − {{cad.outboard_face_thickness_mm:in.4dot}}; d thins the length too (one Z0). If the length reading − d would fall under {{cad.foot_end_length_min_in:.3dot}}: no drop (d = 0; re-cut only for the foot); rub the outboard face flat on the stone's 320 face until the ear miks in its band."
+instruction = "Any of the three under its band: the part is scrap. Foot over its band (the X of the last pass sets it; a Z drop cannot): in the re-cut below, after the X0 pick-up, `G10 L20 P1 X<the DRO X + the excess>`. Ear over: the drop d = the ear reading − {{cad.outboard_face_thickness_mm:in.4dot}}; d thins the length too (one Z0). If the length reading − d would fall under {{cad.foot_end_length_min_in:.3dot}}: no drop (d = 0; re-cut only for the foot); rub the outboard face flat on the stone's 320 face until the ear miks in its band."
 
 [[setups.operations]]
 instruction = "Only the length over: d = the length reading − {{cad.foot_end_length_mm:in.3dot}}, but never more than the ear reading − {{cad.outboard_face_thickness_min_in:.4dot}} − .001 (the ear stays in its band). If that cap leaves the length over: after the re-cut, rub the foot end flat on the stone's 320 face, square to I, until the length miks in its band."
 
 [[setups.operations]]
-instruction = "If the ear, length or foot read over its band in Op 240: re-cut by d (only the foot over: d = 0, Z0 unchanged). Reclamp as before; pick up X0 (the seat) and Y0 (the fixed jaw) again with the 3D probe as at this setup's start (Z0 stays the stacks' top). `G10 L20 P1 Z(the DRO Z + d)`. Run ch-pivot-bracket-05-step again (its upper levels cut air), then unclamp and repeat Op 240's check. All three in band: on to Setup 7."
+instruction = "If the ear, length or foot read over its band in Op 240: re-cut by d (only the foot over: d = 0, Z0 unchanged). Reclamp as before; pick up X0 (the seat) and Y0 (the fixed jaw) again with the 3D probe as at this setup's start (Z0 stays the stacks' top). `G10 L20 P1 Z<the DRO Z + d>`. Run ch-pivot-bracket-05-step again (its upper levels cut air), then unclamp and repeat Op 240's check. All three in band: on to Setup 7."
 
 [[setups]]
 machine_kind = "other"

@@ -268,7 +268,7 @@ def test_a_depth_remedy_puts_z0_back_only_after_the_file_has_drilled() -> None:
     assert len(remedies) == 2
     for text in remedies:
         again = text.index("let it drill the holes")
-        assert again < text.index("After the file ends: `G10 L20 P1 Z(the DRO Z − the written excess)`")
+        assert again < text.index("After the file ends: `G10 L20 P1 Z<the DRO Z − the written excess>`")
     # Both of Setup 3's texts put Z0 back after an oversize re-cut.
     (width,) = [
         operation
