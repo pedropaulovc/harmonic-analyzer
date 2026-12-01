@@ -9,7 +9,7 @@
 # front end; turn it round, face the far end to the faced length (the 8.15
 # body plus the crown's height: the crown keeps its apex on the faced plane;
 # the window holds the body for any crown the R.18-.20 check passes, see
-# apex_length_*) and sweep the SR.19 crown with the LittleMachineShop 2569
+# faced_length_*) and sweep the SR.19 crown with the LittleMachineShop 2569
 # ball turner set to R.1875 (3/16) on a trial offcut. Then on the mill: the
 # rod lying along the vise jaws on one centred parallel, both flats in one
 # clamping (dt-pinion-lift-rod-01-flats, X0 on the crown's apex: the flats are stationed from
@@ -72,12 +72,19 @@ as_supplied_outer = 1
 # Out of the jaw fronts while an end is faced and crowned: under 4 × Ø.
 end_stickout_in = 0.5
 # The radius the ball turner is set to (process key named for the form tool
-# it replaces; the adapter binds the crown's height, the faced length and the
-# sweep from it): the crown is swept full (to the centre, no flat at the
-# apex) on the Ø.250, .1875 − √(.1875² − .125²) = .0477 high
-# (cad.dome_far_form_height); the faced length window (apex_length_*) holds
-# the body's 8.14–8.16 for any crown the R.18–.20 check passes.
+# it replaces): the crown is swept full (to the centre, no flat at the apex)
+# on the Ø.250, .1875 − √(.1875² − .125²) = .0477 high at that radius. The
+# leaf check passes any crown in the drawing's R.18–.20, so the adapter takes
+# the crown's height over that band (dome_form_radius_min/max_in) on the
+# Ø.2492–.2500 bar: R.18 on Ø.2500, .18 − √(.18² − .125²) = .0505 tallest;
+# R.20 on Ø.2492, .20 − √(.20² − .1246²) = .0436 shallowest
+# (cad.dome_far_form_height_min/max). The faced length it binds
+# (cad.faced_length_*) is the body's 8.14–8.16 plus those, so it holds the
+# body for any crown in the band: 8.14 + .0505 = 8.1905 → 8.191;
+# 8.16 + .0436 = 8.2036 → 8.203.
 dome_form_radius_in = 0.1875
+dome_form_radius_min_in = 0.18
+dome_form_radius_max_in = 0.20
 # The bit set by depth reading from a straightedge across the inner frame's
 # edges: the radius plus the maker's 3/16 from the frame's end to the pivot
 # (LittleMachineShop 2569 instructions): .1875 + .1875.
@@ -91,27 +98,14 @@ trial_offcut_in = 1.0
 # .005; the R.1875 set here would allow .0474 on the least Ø.2492 bar
 # (cad.dome_far_form_chamfer_max; the adapter refuses more).
 dome_chamfer_in = 0.035
-# The crown's height, R − √(R² − r²), over the R.18–.20 the leaf check
-# passes (cad far_end radius) on the Ø.2492–.2500 bar (cad outer dia): the
-# tallest R.18 on Ø.2500, .18 − √(.18² − .125²) = .0505; the shallowest R.20
-# on Ø.2492, .20 − √(.20² − .1246²) = .0436. The drawing stations the body
-# and both flats from the crown's root; read from the apex, each holds its
-# root band for any crown in that range when the window runs from the least
-# station plus the tallest crown to the greatest plus the shallowest,
-# rounded inward to the .001 read (cam.py recomputes each):
-# - faced length (apex over the front face), body 8.14–8.16:
-#   8.14 + .0505 = 8.1905 → 8.191; 8.16 + .0436 = 8.2036 → 8.203; aim 8.197;
+# The flats are stationed from the crown's root and read from the apex: each
+# window runs from the least station plus the tallest crown to the greatest
+# plus the shallowest, rounded inward to the calipers' .001 (cam.py
+# recomputes each from the same crown band):
 # - back flat's nearer end from the apex, station .51–.53:
 #   .51 + .0505 = .5605 → .561; .53 + .0436 = .5736 → .573;
 # - front flat's crown-side end from the apex, station 6.92–6.94:
 #   6.92 + .0505 = 6.9705 → 6.971; 6.94 + .0436 = 6.9836 → 6.983.
-crown_height_min_in = 0.0436
-crown_height_max_in = 0.0505
-apex_length_min_in = 8.191
-apex_length_max_in = 8.203
-apex_length_in = 8.197
-apex_length_min_mm = 208.0514
-apex_length_max_mm = 208.3562
 flat_back_apex_min_in = 0.561
 flat_back_apex_max_in = 0.573
 flat_back_apex_min_mm = 14.2494
@@ -343,7 +337,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the far end square in light skims, reading the length between them (Op 150), to {{process.apex_length_min_in:.3dot}}–{{process.apex_length_max_in:.3dot}}, aiming {{process.apex_length_in:.3dot}}: the {{cad.body_length_min_in:.2dot}}–{{cad.body_length_max_in:.2dot}} body plus a crown {{process.crown_height_min_in:.4dot}}–{{process.crown_height_max_in:.4dot}} high (R{{cad.dome_far_radius_max_in:.2dot}} to R{{cad.dome_far_radius_min_in:.2dot}}), so it holds the body for any crown Op 210 passes."
+instruction = "Face the far end square in light skims, reading the length between them (Op 150), to {{cad.faced_length_min_in:.3dot}}–{{cad.faced_length_max_in:.3dot}}, aiming {{cad.faced_length_in:.3dot}}: the {{cad.body_length_min_in:.2dot}}–{{cad.body_length_max_in:.2dot}} body plus a crown {{cad.dome_far_form_height_min_in:.4dot}}–{{cad.dome_far_form_height_max_in:.4dot}} high (R{{cad.dome_far_form_radius_max_in:.2dot}} to R{{cad.dome_far_form_radius_min_in:.2dot}}), so it holds the body for any crown Op 210 passes."
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
@@ -351,8 +345,8 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Between skims, take the rod out, stand it on the front face on the surface plate, held upright by hand against the side of a 1-2-3 block, and read the far end with the height gauge (the 0–6 in calipers do not reach). Chuck it again {{process.end_stickout_in:.2dot}} out and touch the facing tool on the far end before the next skim."
-inspection = "Faced length {{process.apex_length_min_in:.3dot}}–{{process.apex_length_max_in:.3dot}}."
-gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{process.apex_length_min_mm}}", "{{process.apex_length_max_mm}}"] }]
+inspection = "Faced length {{cad.faced_length_min_in:.3dot}}–{{cad.faced_length_max_in:.3dot}}."
+gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.faced_length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -401,12 +395,12 @@ instruction = "A flat at the apex: the pivot is short of the axis: one more swee
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Take the rod out, stand it on the front face against the 1-2-3 block as Op 150 and read the crown's apex with the height gauge: the apex is on the faced plane, so it still reads the faced length. Write the reading down: Op 310 uses it."
-inspection = "Apex {{process.apex_length_min_in:.3dot}}–{{process.apex_length_max_in:.3dot}} over the front face."
-gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{process.apex_length_min_mm}}", "{{process.apex_length_max_mm}}"] }]
+inspection = "Apex {{cad.faced_length_min_in:.3dot}}–{{cad.faced_length_max_in:.3dot}} over the front face."
+gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.faced_length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Apex under {{process.apex_length_min_in:.3dot}}: the carriage moved during the sweep: scrap the rod and make another from Setup 1."
+instruction = "Apex under {{cad.faced_length_min_in:.3dot}}: the carriage moved during the sweep: scrap the rod and make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -469,7 +463,7 @@ instruction = "Chamfer the front face's edge 45°, {{cad.chamfer_front_leg_min_i
 
 [[setups.operations]]
 instruction = "With the calipers: back flat, from the crown's apex to the flat's nearer end, and its length; front flat, from the front face to the flat's end toward the crown, and its length. The Op 230 apex reading less that front-face reading is the front flat's end from the apex."
-inspection = "From the apex (each the drawing's station from the crown's root plus a {{process.crown_height_min_in:.4dot}}–{{process.crown_height_max_in:.4dot}} crown): back flat {{process.flat_back_apex_min_in:.3dot}}–{{process.flat_back_apex_max_in:.3dot}}, front flat {{process.flat_front_apex_min_in:.3dot}}–{{process.flat_front_apex_max_in:.3dot}}; each flat {{cad.flat_back_length_min_in:.2dot}}–{{cad.flat_back_length_max_in:.2dot}} long."
+inspection = "From the apex (each the drawing's station from the crown's root plus a {{cad.dome_far_form_height_min_in:.4dot}}–{{cad.dome_far_form_height_max_in:.4dot}} crown): back flat {{process.flat_back_apex_min_in:.3dot}}–{{process.flat_back_apex_max_in:.3dot}}, front flat {{process.flat_front_apex_min_in:.3dot}}–{{process.flat_front_apex_max_in:.3dot}}; each flat {{cad.flat_back_length_min_in:.2dot}}–{{cad.flat_back_length_max_in:.2dot}} long."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.flat_back_apex_min_mm}}", "{{process.flat_back_apex_max_mm}}"] }, { gauge = "calipers", band_mm = "{{cad.flat_back_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_front_length_band_mm}}" }]
 
 [[setups.operations]]

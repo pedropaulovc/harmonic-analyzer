@@ -1,9 +1,10 @@
-"""The pinion lift rod's apex-read windows hold the drawing's root bands.
+"""The pinion lift rod's apex-read flat windows hold the drawing's root bands.
 
-The drawing stations the 8.15 body and both set-screw flats from the far
-crown's root; the traveler reads them from the crown's apex. The crown check
+The drawing stations both set-screw flats from the far crown's root; the
+traveler reads them from the crown's apex (prechips binds the faced length
+over the same crown band). The crown check
 passes any radius in the drawing's R.18-.20, so ``cad/process/dt_pinion_lift_rod/cam.py``
-recomputes each apex window over every crown height that band allows on the
+recomputes each flat's apex window over every crown height that band allows on the
 ground bar and refuses a plan window that would pass a part out of the
 drawing. Its ``context`` runs here on the drawing's requirement manifest with
 no FreeCAD and no SolidWorks.
@@ -40,7 +41,6 @@ def test_context_accepts_the_plan() -> None:
 @pytest.mark.parametrize(
     ("window", "feature", "band_key"),
     [
-        ("apex_length", "far_end", "body_length"),
         ("flat_back_apex", "flat_back", "station"),
         ("flat_front_apex", "flat_front", "station"),
     ],
@@ -64,13 +64,10 @@ def test_every_apex_reading_in_its_window_holds_the_root_band(
 @pytest.mark.parametrize(
     ("key", "value", "detail"),
     [
-        ("apex_length_min_in", 8.188, "apex_length_min_in"),
-        ("apex_length_max_in", 8.207, "apex_length_max_in"),
-        ("apex_length_in", 8.198, "window's middle"),
-        ("apex_length_min_mm", 207.975, "apex_length_min_mm"),
         ("flat_back_apex_max_in", 0.5777, "flat_back_apex_max_in"),
         ("flat_front_apex_min_in", 6.968, "flat_front_apex_min_in"),
-        ("crown_height_min_in", 0.0477, "crown_height_min_in"),
+        ("dome_form_radius_max_in", 0.19, "flat_back_apex_max_in"),
+        ("flat_back_apex_min_mm", 14.30, "flat_back_apex_min_mm"),
     ],
 )
 def test_a_window_off_the_crown_band_is_refused(key, value, detail) -> None:
