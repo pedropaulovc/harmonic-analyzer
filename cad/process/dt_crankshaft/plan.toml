@@ -68,8 +68,8 @@
 # 2026-11-29, #3902): MHA-SH-VN-60 pressing in at MHA-DT-00 is their
 # acceptance, so no NO-GO is used; the .0930 plus pin stays as the reading
 # rod for the offsets and the pins' line (owner ruling 2026-11-23, tool audit
-# Q1: "the traveler mikes each pin"; its .0935 minus partner,
-# zz-pins-0930-0935, still serves MHA-PD-22).
+# Q1: "the traveler mikes each pin"). Only the .0930 plus pin is bought for
+# this plan (zz-pins-0930-0935, now that single pin).
 #
 # To order before Setup 7: the drill chuck on its straight arbor
 # (holders.drill-chuck-jt33-straight-1-2), the 1/8 carbide spot drill
@@ -801,7 +801,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Rough to Ø{{process.rough_dia_in:.3dot}} from Z0 to Z-{{process.slug_stub_end_z_in:.2f}}. Finish the journal Z0 to Z-{{process.slug_rear_z_in:.3dot}} to the shaft's journal reading (written in Setup 3), the spigot to Z-{{process.slug_seat_z_in:.3dot}} to Ø{{cad.spigot_dia_in:.3dot}}; the stub to the shaft's stub reading on to Z-{{process.slug_stub_end_z_in:.2f}}, each pass started .32 past Z-{{process.slug_seat_z_in:.3dot}}, clear of the spigot face."
+instruction = "Rough to Ø{{process.rough_dia_in:.3dot}} from Z0 to Z-{{process.slug_stub_end_z_in:.2f}}. Finish the journal Z0 to Z-{{process.slug_rear_z_in:.3dot}} to .0001 under the shaft's journal reading (written in Setup 3), the spigot to Z-{{process.slug_seat_z_in:.3dot}} to Ø{{cad.spigot_dia_in:.3dot}}; the stub to the shaft's stub reading on to Z-{{process.slug_stub_end_z_in:.2f}}, each pass started .32 past Z-{{process.slug_seat_z_in:.3dot}}, clear of the spigot face."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
@@ -831,13 +831,13 @@ feed = "carriage and cross-slide handwheels, light"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: mike the stub beside the spigot face and .50 out, and the journal."
-inspection = "Stub and journal each within .001 of the shaft's own Setup 3 reading (the slug stands in for the shaft in the jig bore; each piece's offsets are read on its own miked stub)."
+instruction = "Spindle stopped: mike the stub beside the spigot face and .50 out, and the journal; write each reading here (Setup 7 reads against them)."
+inspection = "Stub within .001 of the shaft's own Setup 3 reading (each piece's offsets are read on its own miked stub); journal .0000 to .0002 under the shaft's journal reading (it goes in the same jig bore and stands beside the shaft in Setup 8's vise)."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If over the shaft's reading by more than .001: a light pass and mike again. If under it by more than .001: saw another slug blank and turn it from this setup's first op."
+instruction = "If the stub is over the shaft's reading by more than .001, or the journal over the shaft's journal: a light pass and mike again. If the stub is under by more than .001, or the journal more than .0002 under: saw another slug blank and turn it from this setup's first op."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1212,7 +1212,7 @@ instruction = "If the GO does not pass: T2 still in, MDI `G0 X{{process.cross_x_
 [[setups]]
 machine_kind = "other"
 title = "Bench: deburr, mark, check, oil"
-uses = ["soft-jaws"]
+uses = ["soft-jaws", "pin-gauges"]
 machine = "Bench"
 holding = "Bench vise with aluminium soft jaws on the spigot."
 indexing = "none"

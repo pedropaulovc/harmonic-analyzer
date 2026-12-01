@@ -138,10 +138,13 @@ drill_tip_mm = -24.7406
 # 1.8 in/min, as dt_pinion_cam's spots.
 spot_feed_per_min_mm = 45.72
 drill_14_feed_per_min_mm = 95.25
-# The seat's slip fit (fit audit question 21): passes of this much a side
-# once the seat is within .002 of the arm, trying the arm after each, so the
-# first fit that slides on has 0 to .0004 diametral clearance (one pass less
-# never went on). Op 90 then mikes that seat (D1) and takes one finish pass
+# The seat's slip fit (fit audit question 21): Op 20 reads the arm's bore B
+# with a telescoping gauge on the micrometer (good to about .0005); Op 90
+# turns in .001 passes only to B + .002, then passes of this much a side,
+# trying the arm after each, so the first fit that slides on has 0 to .0004
+# diametral clearance (the pass before it never went on, and B + .002 less
+# the reading's .0005 still stands over the bore).
+# Op 90 then mikes that seat (D1) and takes one finish pass
 # of about .0006 a side to D, miked: the clearance is then (0 to .0004) +
 # (D1 − D). D1 − D at least the drawing's .0005 minimum and at most its
 # .003 maximum less the .0004 the first fit may already have lands the
@@ -198,6 +201,11 @@ name = "Files"
 ref = "jig-files"
 
 [[tools]]
+id = "telescoping"
+name = "Telescoping gauge, read on the 0–1 in micrometer: the arm's bore"
+ref = "telescoping-gauges-starrett-s579gz"
+
+[[tools]]
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
@@ -231,7 +239,11 @@ cut_diameter_mm = 25.4
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Mike crank arm MHA-DT-06's thickness at four places round its bore (the arm is made first); write the smallest on this sheet as T (about .3125)."
+speed_kind = "other"
+tool = "telescoping"
+drilling = "none"
+sizing = "other"
+instruction = "Mike crank arm MHA-DT-06's thickness at four places round its bore (the arm is made first); write the smallest on this sheet as T (about .3125). Read its bore with the telescoping gauge on the micrometer, two readings 90° apart; write the smaller as B (about .76): Op 90's trial passes start from it."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -306,7 +318,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the seat from Z0 back to Z−S by the DRO, the shoulder faced square (Op 110 squares its root): rough to Ø.772, over the arm bore's .770 limit. Then, spindle stopped after each pass, try crank arm MHA-DT-06 square on the seat end, clean and dry: .001 a side a pass until it starts on, then {{process.seat_trial_step_in:.4dot}} a side until it first slides on by hand to the shoulder. Mike it: D1. One finish pass of {{process.seat_finish_cut_in:.4dot}} a side; mike it: D."
+instruction = "Turn the seat from Z0 back to Z−S by the DRO, the shoulder faced square (Op 110 squares its root): rough to Ø.772, then .001 a side a pass to B + .002 (Op 20). Then, spindle stopped after each pass, try crank arm MHA-DT-06 square on the seat end, clean and dry: {{process.seat_trial_step_in:.4dot}} a side a pass until it first slides on by hand to the shoulder. Mike it: D1. One finish pass of {{process.seat_finish_cut_in:.4dot}} a side; mike it: D."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.seat_dia_ref_mm}}"

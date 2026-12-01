@@ -12,7 +12,7 @@
   <rect class="holes" x="256" y="194" width="25.25" height="18"/>
   <rect class="holes" x="318.75" y="194" width="25.25" height="18"/>
   <line class="centre-line" x1="300" y1="60" x2="300" y2="420"/>
-  <line class="arrow" x1="250" y1="130" x2="350" y2="130"/>
+  <line class="arrow" x1="350" y1="130" x2="250" y2="130"/>
   <text class="label" x="420" y="100">turn the hub clockwise seen from above</text>
   <text class="label" x="420" y="116">(the drill's cutting direction), down over the</text>
   <text class="label" x="420" y="132">drill through its full length; lift it off the same way</text>
