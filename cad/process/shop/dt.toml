@@ -445,14 +445,13 @@ feed = "tailstock quill by hand, pecking every .06"
 fluid = "drill"
 
 # --- MHA-DT-37-TL-01 form-cutter bit (cad/process/dt_cone_tip_gear_tl_form_cutter/plan.toml)
-# The bench heat-treat kit and the loupe (inventory tools-hand.toml, heat
-# treatment; consumables.toml quench-oil-canola, anti-scale-boric).
+# The bench heat-treat kit (inventory tools-hand.toml, heat treatment;
+# consumables.toml quench-oil-canola, anti-scale-boric); the loupe is in
+# common.toml (MHA-CH-03 reads its bore chamfers with it too).
 [tools.torch-propane-hand]
 description = "Hand propane/MAPP torch"
 [tools.magnet-pocket]
 description = "Permanent magnet, any small one that picks up steel, tied on a string to hold it at the hot tip"
-[tools.loupe-10x-reticle]
-description = "10x measuring loupe with reticle"
 [tools.diamond-hone-fine]
 description = "Fine diamond hone, 600 grit or finer, flat plate"
 [tools.quench-oil-canola]

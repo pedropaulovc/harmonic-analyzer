@@ -4,8 +4,7 @@
   <text class="title" x="20" y="24">Setup 5, ch-connecting-rod-08-pin T4, the #49 drill: section along fork 1 (8 px/mm); from above (4 px/mm)</text>
   <rect class="clamp" x="20" y="160.24" width="185.39" height="150.76"/>
   
-  <path class="part-kept" d="M334.55 166.23L334.55 215L20 215L17 210.94L20 206.87L17 202.81L20 198.74L17 194.68L20 190.62L17 186.55L20 182.49L17 178.42L20 174.36L17 170.3L20 166.23Z"/>
-  <rect class="holes" x="216.7" y="179.85" width="117.86" height="21.54"/>
+  <path class="part-kept" d="M334.55 166.23L334.55 179.85L216.7 179.85L216.7 201.39L334.55 201.39L334.55 215L20 215L17 210.94L20 206.87L17 202.81L20 198.74L17 194.68L20 190.62L17 186.55L20 182.49L17 178.42L20 174.36L17 170.3L20 166.23Z"/>
   <rect class="holes" x="287.51" y="166.23" width="14.83" height="13.62"/>
   <rect class="holes" x="287.51" y="201.38" width="14.83" height="13.62"/>
   <line class="centre-line" x1="294.93" y1="63" x2="294.93" y2="247"/>
