@@ -22,10 +22,11 @@
   <line class="leader" x1="420" y1="367.6" x2="616" y2="367.6"/>
   <text class="label" x="20" y="322">strap MHA-CH-13</text>
   <text class="label" x="20" y="60">From above: the F drill at X0 Y0 (1 in = 55 px)</text>
-  <rect class="fixture-support" x="40" y="102.5" width="66.25" height="55"/>
-  <rect class="fixture-support" x="133.75" y="102.5" width="66.25" height="55"/>
-  <rect class="part-kept" x="40" y="112.68" width="160" height="34.65"/>
-  <text class="label" x="210" y="134">the strap, the hub in it</text>
+  <path class="fixture-support" d="M40 102.5L106.25 102.5L106.25 157.5L40 157.5L43 150.62L40 143.75L43 136.88L40 130.00L43 123.12L40 116.25L43 109.38L40 102.50Z"/>
+  <path class="fixture-support" d="M133.75 102.5L200 102.5L203 109.38L200 116.25L203 123.12L200 130.00L203 136.88L200 143.75L203 150.62L200 157.50L133.75 157.5Z"/>
+  <path class="part-kept" d="M40 112.68L200 112.68L203 118.46L200 124.23L203 130.00L200 135.78L203 141.56L200 147.33L40 147.33L43 141.56L40 135.78L43 130.00L40 124.23L43 118.46L40 112.68Z"/>
+  <text class="label" x="210" y="134">the strap, the hub in it; strap and</text>
+  <text class="label" x="210" y="150">blocks broken off (11.5 in strap)</text>
   <circle class="part-kept" cx="120" cy="130" r="11"/>
   <circle class="cutter" cx="120" cy="130" r="7.07"/>
 </svg>

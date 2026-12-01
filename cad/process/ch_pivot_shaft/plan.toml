@@ -13,13 +13,39 @@
 # the datum-end dome. Then on the mill: the shaft
 # lying along the vise jaws on one centred parallel, the datum-end tip .55 out
 # past the left jaw side, ch-pivot-shaft-01-flat cuts the datum-end flat (X0 on the datum-end
-# tip); turned end for end, the datum-end flat set level with the end mill's tip
-# on a feeler (BOTH FLATS IN LINE, ONE SIDE), the same file cuts the far-end
+# tip); turned end for end, the datum-end flat set level with the lever
+# indicator (BOTH FLATS IN LINE, ONE SIDE), the same file cuts the far-end
 # flat from the far-end tip (each flat is stationed from its own tip). One
 # clamping cannot cut both: centred on the 6.25 in jaws the 6.85 shaft puts
 # each .18 wide flat's inner end between the jaw faces, where the 1/8 in
 # cutter's sweep would reach them. Centres are not used (CENTRES OK allows
 # them; the shaft is never held between centres).
+#
+# Levelling the datum-end flat in Setup 7 (Ops 320-340). The jaws grip the
+# Ø.250 O.D., so their faces stand at Y ±.125 and the flat (.210 across, so
+# .085 above the axis and √(.125² − .085²) = .092 either side of it, .183
+# wide) lies between them, .519 + .040 = .559 below the jaw tops and .05-.29
+# in from the jaws' right end (the tip .05 out, the flat .10-.34 from it).
+# Nothing wider than .250 reaches it from above, so a feeler leaf cannot lie
+# on it. The owned lever indicator (gauges.dti, 0.001 mm) goes in from the
+# open right end instead: its base on the mill's head (it stays put while the
+# table moves), its stylus pointing −X and tipped down about 30°, entering
+# the gap over the datum-end tip, its ball on the flat's middle, .22 from the
+# tip (.17 in from the jaws' end). Between the dome's root (.06 from the tip)
+# and the flat (.10) a full-O.D. collar stands .040 above the flat; the stem
+# must clear it. At the collar's inner edge, .12 from the ball's centre (.09
+# if the ball is placed .03 short by eye), a stem of radius up to the ball's
+# r stands r + .09 tan 30° − r/cos 30° = .052 − .155 r above the flat:
+# .046 for a Ø2 mm ball, clear of the .040 collar. The ball's far side stays
+# inside the flat's inner end (.25 + r, under the 1/8 cutter's end at
+# .34 − (.0625 − √(.0625² − .0472²)) = .318 at Y ±.0472). The table then
+# moves the shaft Y ±.0472 under the ball (Y0, the axis, stands from Op
+# 270): the ball's centre stays within .0472 + r of the axis, under .125 for
+# any ball up to Ø.15 in, so it never meets a jaw face, and the contact stays
+# on the flat (|Y| < .092). Tipped 30°, the indicator reads 1/cos 30° = 1.155
+# × the true rise, so two readings .0944 (2.398 mm) apart within 0.025 mm
+# hold the true rise to .022 mm and the flat level to atan(.022/2.398) = 0.5°,
+# inside the title block's ±1° angle.
 #
 # NC (cam:ch_pivot_shaft, cad/process/ch_pivot_shaft/cam.py): ch-pivot-shaft-01-flat, run
 # once per flat. Program name, the [parameters] and the milling_cuts names
@@ -97,6 +123,14 @@ trial_offcut_in = 1.0
 # .005; the R.160 set here would allow .0583 on the least Ø.2492 bar
 # (cad.dome_*_form_chamfer_max; the adapter refuses more).
 dome_chamfer_in = 0.045
+# The roughing chamfer by DRO (Ops 50, 150, 210): the compound at 45°,
+# parallel to the chamfer, the AR's 1/64 (.0156) nose zeroed by a touch on
+# the faced end (DRO Z) and one on the O.D. (DRO X), the compound not moved
+# between them. The nose's centre then stands .0156 outside both, and a 45°
+# pass tangent to the nose leaves the leg L at a cross-slide move of
+# L + .0156 × (2 − √2) = .045 + .009 = .054 in, radius: DRO X −.108 in
+# diameter mode.
+dome_chamfer_dro_x_in = 0.108
 # Mill (shop workholding.vise-pm-6 and fixtures.parallels-lms-6745, 1/8 in
 # thick): one 1 in parallel of the set standing on edge, centred between the
 # jaws, 1/16 in clear of each (two parallels would fill the 1/4 in gap and
@@ -175,9 +209,9 @@ id = "dead-centre"
 name = "MT3 dead centre"
 ref = "dead-centre-mt3"
 [[tools]]
-id = "feelers"
-name = "Feeler gauges"
-ref = "feeler-gauges"
+id = "dti"
+name = "Lever indicator, 0.001 mm, on the magnetic base"
+ref = "dti"
 [[tools]]
 id = "probe"
 name = "3D touch probe"
@@ -263,7 +297,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Compound swung to 45°: with the AR tool's point on the faced end's corner, feed the compound in to rough the corner off, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D. It stays outside the dome (a {{cad.dome_far_form_chamfer_max_in:.3dot}} leg would touch it)."
+instruction = "Compound at 45°, parallel to the chamfer, not moved between the touches. Spindle running: the AR tool's nose on the faced end, zero DRO Z; carriage back, nose on the O.D., zero DRO X; carriage to Z0, locked. Light passes, cross slide in, compound through the corner, to DRO X −{{process.dome_chamfer_dro_x_in:.3dot}} (diameter mode): a {{process.dome_chamfer_in:.3dot}} leg on the face and the O.D., outside the dome (a {{cad.dome_far_form_chamfer_max_in:.3dot}} leg would touch it)."
 settings = "lathe-ar-1018"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
@@ -341,7 +375,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Compound at 45°: rough the far end's corner off as Op 50, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
+instruction = "Rough the far end's corner off as Op 50: the two touches, then passes to DRO X −{{process.dome_chamfer_dro_x_in:.3dot}}, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
 settings = "lathe-ar-1018"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
@@ -360,10 +394,10 @@ speed_kind = "spindle"
 tool = "ball"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep. Sweep from parallel to the axis round toward you to {{cad.dome_far_form_sweep_deg:.0f}}°, never toward the chuck; cross slide in .003 at most, sweep again. The last sweeps take .001."
+instruction = "Spindle on: sweep the far-end dome as Op 100, to {{cad.dome_far_form_sweep_deg:.0f}}°."
 settings = "lathe-ball-turner-1018"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
-inspection = "Between the last sweeps, spindle stopped, the apex under a loupe: stop feeding in when the flat left at the apex just vanishes. Never further: past the axis the bit leaves a ring or a point."
+inspection = "As Op 100: stop feeding in when the flat left at the apex just vanishes."
 gauge_checks = "other"
 diagram = { file = "diagrams/end-b-dome.svg", alt = "The far end domed with the ball turner: its pivot on the axis one radius behind the faced end, the bit swept from the apex toward you." }
 
@@ -394,7 +428,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Compound at 45°: rough the datum end's corner off as Op 50, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
+instruction = "Rough the datum end's corner off as Op 50: the two touches, then passes to DRO X −{{process.dome_chamfer_dro_x_in:.3dot}}, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
 settings = "lathe-ar-1018"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
@@ -413,10 +447,10 @@ speed_kind = "spindle"
 tool = "ball"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep. Sweep from parallel to the axis round toward you to {{cad.dome_datum_form_sweep_deg:.0f}}°, never toward the chuck; cross slide in .003 at most, sweep again. The last sweeps take .001."
+instruction = "Spindle on: sweep the datum-end dome as Op 100, to {{cad.dome_datum_form_sweep_deg:.0f}}°."
 settings = "lathe-ball-turner-1018"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
-inspection = "Between the last sweeps, spindle stopped, the apex under a loupe: stop feeding in when the flat left at the apex just vanishes. Never further: past the axis the bit leaves a ring or a point."
+inspection = "As Op 100: stop feeding in when the flat left at the apex just vanishes."
 gauge_checks = "other"
 diagram = { file = "diagrams/end-a-sweep.svg", alt = "The datum end domed with the ball turner: its pivot on the axis one radius behind the faced end, the bit swept from the apex toward you." }
 
@@ -474,7 +508,7 @@ instruction = "Across outside the band: the shaft is scrap; make another from Se
 [[setups]]
 machine_kind = "other"
 title = "Mill the far-end flat, in line with the datum-end one"
-uses = ["feelers", "probe"]
+uses = ["dti", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -486,15 +520,16 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.stock_dia_mm}}", along
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], clamp_mm = ["{{process.vise_jaw_from_x0_mm}}", "{{process.vise_jaw_to_x0_mm}}"], section_mm = { diameter = "{{cad.stock_dia_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Console `M6 T1` (the 1/8 in end mill, out as Op 290). Spindle stopped: jog X by eye over the middle of the datum-end flat (between the jaws, at the right); MDI `G0 Y-.0472` (Y0 unchanged from Op 270: same fixed jaw, same O.D.; the cutter's edge then stands .015 in clear of each jaw face). Lower it until it just drags a .002 feeler leaf on the flat; note the DRO Z. Raise Z clear, `G0 Y.0472`, and touch and note the same way."
-inspection = "The two Z readings within .001 in of each other: the flat level across, inside the title block's ±1° angle."
+instruction = "Spindle stopped. The lever indicator on its magnetic base on the mill's head, its stylus pointing −X and tipped down about 30°. MDI `G0 Y0` (Y0 unchanged from Op 270: same fixed jaw, same O.D.). Jog the stylus into the gap from the jaws' right end, over the datum-end tip and the full-O.D. collar behind it, its ball just above the middle of the flat, about .17 in from the jaws' end; Z down until the dial reads mid-range. MDI `G0 Y-.0472`, read the dial; `G0 Y.0472`, read it again."
+inspection = "The two readings within 0.025 mm (.001 in) of each other: the flat level across, inside the title block's ±1° angle."
 gauge_checks = "other"
+diagram = { file = "diagrams/level-flat.svg", alt = "Op 320, to scale: a section across the jaws through the datum-end flat, the lever indicator's ball on it at Y −.0472 and +.0472, clear of both jaw faces; from the front, the stylus tipped down 30° entering the jaws' right end over the datum-end tip and the full-O.D. collar, its ball on the flat's middle." }
 
 [[setups.operations]]
-instruction = "Readings further apart: raise the bit, roll the shaft a touch about its axis in the snug jaws to lower the high side, and repeat Op 320."
+instruction = "Readings further apart: Z up until the ball clears the flat, roll the shaft a touch about its axis in the snug jaws to lower the high side, and repeat Op 320."
 
 [[setups.operations]]
-instruction = "Tighten the vise, tap the shaft down onto the parallel, and repeat Op 320's two readings: still within .001 in, else back to Op 330."
+instruction = "Tighten the vise, tap the shaft down onto the parallel, and repeat Op 320's two readings: still within 0.025 mm, else back to Op 330. Then Z up, the stylus out of the gap and the indicator off the head."
 
 [[setups.operations]]
 instruction = "`G54` Y0 the shaft's axis and X0 the far-end tip: 3D probe, as Op 270."
@@ -509,7 +544,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-pivot-shaft-01-flat (`M6 T1`, 1/8 in end mill; set 2800): the far-end flat, {{process.flat_from_mm:in.3dot}}–{{process.flat_to_mm:in.3dot}} from the far-end tip, {{process.flat_depth_mm:in.3dot}} deep."
+instruction = "Run ch-pivot-shaft-01-flat (`M6 T1`, 1/8 in end mill, at least {{process.em_eighth_projection_min_mm:in.3dot}} in out of the collet; set 2800): the far-end flat, {{process.flat_from_mm:in.3dot}}–{{process.flat_to_mm:in.3dot}} from the far-end tip, {{process.flat_depth_mm:in.3dot}} deep."
 settings = "endmill-carbide-3fl-1-8-lathe-1018"
 milling_cuts = [
   { name = "flat_south", kind = "end", phase = "finish", cutter_dia_mm = "{{process.em_eighth_dia_mm}}", axial_doc_mm = "{{process.flat_depth_mm}}", radial_woc_mm = "{{process.flat_stepover_max_mm}}", traverse_mm = ["{{process.flat_from_mm}}", "{{process.flat_to_mm}}"] },

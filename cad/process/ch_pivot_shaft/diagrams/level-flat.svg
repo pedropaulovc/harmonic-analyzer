@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 400 px/in (the Ø.250 shaft 100 px). Left, a section across the jaws through the datum-end flat, seen from the right end: jaw faces at Y ±.125, the flat .085 above the axis, .183 wide (±.092), .519 + .040 = .559 below the jaw tops (jaw_top_over_od_mm, flat_depth_mm); the 1/8 in parallel on edge under the shaft. The lever indicator's ball drawn Ø.078 (2 mm; its size is not on record: schematic), its centre at Y -.0472 (solid) and +.0472 (dashed). Right, from the front at the jaws' right end: the datum-end tip .05 past the jaws (vise_jaw_to_x0_mm), the dome R.160 to its root .06 from the tip, the full-O.D. collar .06-.10, the flat .10-.34 (flat_from_mm, flat_to_mm) .040 below the O.D.; the fixed jaw behind; the stylus tipped down 30°, its ball on the flat's middle .22 from the tip, its stem clearing the collar. The indicator body and its magnetic base (on the mill's head) not drawn. Jaws, parallel and shaft broken. -->
+  <rect class="paper" x="0" y="0" width="760" height="560"/>
+  <text class="title" x="20" y="24">Setup 7, Op 320: the datum-end flat levelled with the lever indicator (to scale, 400 px/in)</text>
+  <text class="label" x="70" y="52">Section across the jaws at the flat</text>
+  <path class="clamp" d="M70 72.40L150 72.40L150 470L136.67 474.00L123.33 470.00L110.00 474.00L96.67 470.00L83.33 474.00L70.00 470.00Z"/>
+  <path class="clamp" d="M250 72.40L330 72.40L330 470L316.67 474.00L303.33 470.00L290.00 474.00L276.67 470.00L263.33 474.00L250.00 470.00Z"/>
+  <path class="fixture-support" d="M175 380.00L225 380.00L225 470L212.50 474.00L200.00 470.00L187.50 474.00L175.00 470.00Z"/>
+  <path class="part-kept" d="M163.32 296.00L236.68 296.00A50 50 0 1 1 163.32 296.00Z"/>
+  <circle class="cutter" cx="181.12" cy="280.40" r="15.60"/>
+  <circle class="hidden" cx="218.88" cy="280.40" r="15.60"/>
+  <line class="centre-line" x1="200" y1="62.40" x2="200" y2="390"/>
+  <text class="label-on-clamp" x="110" y="92.40" text-anchor="middle">jaw</text>
+  <text class="label-on-clamp" x="290" y="92.40" text-anchor="middle">jaw</text>
+  <text class="label" x="20" y="545">The table moves; the ball stays put. Ball at Y-.0472 (solid), then Y.0472 (dashed).</text>
+  <text class="label" x="400" y="52">From the front, the jaws' right end</text>
+  <path class="clamp" d="M400 150L428.00 154.00L456.00 150.00L484.00 154.00L512.00 150.00L540.00 154.00L568.00 150.00L596.00 154.00L624.00 150.00L652.00 154.00L680.00 150.00L680.00 430L645.00 434.00L610.00 430.00L575.00 434.00L540.00 430.00L505.00 434.00L470.00 430.00L435.00 434.00L400.00 430.00Z"/>
+  <text class="label-on-clamp" x="410" y="174">fixed jaw (behind, cut short)</text>
+  <path class="fixture-support" d="M400 380L680.00 380L680.00 430L645.00 434.00L610.00 430.00L575.00 434.00L540.00 430.00L505.00 434.00L470.00 430.00L435.00 434.00L400.00 430.00Z"/>
+  <path class="part-kept" d="M400 280L564.00 280L564.00 296L660.00 296L660.00 280L676.00 280A64 64 0 0 1 700 330A64 64 0 0 1 676.00 380L400 380L404.00 367.50L400.00 355.00L404.00 342.50L400.00 330.00L404.00 317.50L400.00 305.00L404.00 292.50L400.00 280.00Z"/>
+  <line class="centre-line" x1="400" y1="330" x2="720" y2="330"/>
+  <path class="cutter" d="M610.50 277.80L758.50 192.35L761.50 197.55L613.50 283.00Z"/>
+  <circle class="cutter" cx="612.00" cy="280.40" r="15.60"/>
+  <text class="label" x="520" y="92">stylus tipped down about 30°,</text>
+  <text class="label" x="520" y="108">over the tip and the collar</text>
+  <line class="leader" x1="680" y1="112" x2="715.92" y2="220.40"/>
+  <circle class="leader-dot" cx="715.92" cy="220.40" r="2"/>
+  <text class="label-on-clamp" x="410" y="220">ball on the flat's middle,</text>
+  <text class="label-on-clamp" x="410" y="236">.17 in from the jaws' end</text>
+  <line class="leader" x1="560" y1="232" x2="596.40" y2="280.40"/>
+  <circle class="leader-dot" cx="596.40" cy="280.40" r="2"/>
+  <text class="label" x="420" y="480">full-O.D. collar .06–.10 from</text>
+  <text class="label" x="420" y="496">the tip: .040 above the flat</text>
+  <line class="leader" x1="600" y1="470" x2="668.00" y2="284"/>
+  <circle class="leader-dot" cx="668.00" cy="284" r="2"/>
+  <line class="datum" x1="700" y1="390" x2="700" y2="436"/>
+  <text class="datum-label" x="704" y="450" text-anchor="end">datum-end tip</text>
+</svg>

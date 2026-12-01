@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 660" width="760" height="660" font-family="sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 640" width="760" height="640" font-family="sans-serif" font-size="13">
   <!-- Plan and section at 3.6 px/mm: 1/16 drill (Ø1.5875 mm = r 2.86 px, 5.72 px wide)
        pecked 1D through both alignment pin pilot holes into the spoil plate. -->
   <rect class="paper" x="0" y="0" width="760" height="660"/>
@@ -48,5 +48,4 @@
   <text class="label-on-clamp" x="412.16" y="417.2" text-anchor="middle">fixed</text>
   <text class="label-on-clamp" x="225" y="417.2" text-anchor="middle">moving</text>
   <text class="label" x="20" y="604">1/16 drill pecked .063 with full retracts, full diameter {{process.drill_past_mm:in.3dot}} into spoil plate; {{fluid.drill}}.</text>
-  <text class="label" x="20" y="620">Both 1/16 pilots guide match-drilling MHA-MG-08 at assembly before opening to #52 for MHA-PN-08.</text>
 </svg>
