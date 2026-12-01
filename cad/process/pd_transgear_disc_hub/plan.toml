@@ -326,12 +326,11 @@ orient_band_mm = 0.1337
 # step's top above them (12.643) and the collet gauge (6.3): 289.15, rounded
 # down to .01 in. cam.py recomputes it. The guide is 3 1/8 in (79.375)
 # overall, its sellers' size and the most it can stand below the collet
-# face; the tap's reach in its wrench is not on record, so the traveler stops
-# before the tap file unless the tap, point to the wrench's centre hole, is
-# at most tap_wrench_reach_max_mm: 289.052 less 79.375, 209.677, rounded
-# down to .01 in.
+# face. That leaves 209.68 (8.25 in) for the tap, point to the wrench's
+# centre hole: a #0-80 tap is about 1.6 in long, gripped well up its shank
+# in the small T-handle wrench, so no stop check is printed (traveler review
+# 2026-12-01: a check that cannot fail earns no op).
 tap_stack_max_mm = 289.052
-tap_wrench_reach_max_mm = 209.55
 # Speeds and feeds: the shop settings (cad/process/shop/pd.toml, the
 # MHA-PD-22 and MHA-PD-17 blocks, sourced there): the spots and the drills
 # 2800 rpm × .001 in/rev = 2.8 in/min. cam.py refuses a feed that is not its
@@ -583,7 +582,7 @@ gauge_checks = [{ gauge = "dti", band_mm = "{{cad.spigot_diametral_clearance_ban
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the disc does not go on in Op 110: feed in .0005 (.001 off the diameter), a spring pass, try again. If its shake S is under {{cad.spigot_diametral_clearance_min_in:.3dot}}: feed in half of ({{process.spigot_aim_shake_in:.3dot}} less S), a spring pass, try again. The face short of Z-{{cad.spigot_length_min_in:.3dot}} or the flange over {{cad.flange_front_face_thickness_max_in:.3dot}}: face on until the flange mikes {{cad.flange_front_face_thickness_mm:in.3dot}}, never past Z-{{cad.spigot_length_max_in:.3dot}}; then Op 130. The shake over {{cad.spigot_diametral_clearance_max_in:.3dot}}, the face past Z-{{cad.spigot_length_max_in:.3dot}}, the flange under {{cad.flange_front_face_thickness_min_in:.3dot}}, or still over {{cad.flange_front_face_thickness_max_in:.3dot}} with the face at Z-{{cad.spigot_length_max_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
+instruction = "If the disc does not go on in Op 110: feed in .0005 (.001 off the diameter), a spring pass, try again. If its shake S is under {{cad.spigot_diametral_clearance_min_in:.3dot}}: feed in half of ({{process.spigot_aim_shake_in:.3dot}} less S), a spring pass, try again. Once S reads in its band, finish Op 110: face the flange's rear face at Z-F. The face short of Z-{{cad.spigot_length_min_in:.3dot}} or the flange over {{cad.flange_front_face_thickness_max_in:.3dot}}: face on until the flange mikes {{cad.flange_front_face_thickness_mm:in.3dot}}, never past Z-{{cad.spigot_length_max_in:.3dot}}; then Op 130. The shake over {{cad.spigot_diametral_clearance_max_in:.3dot}}, the face past Z-{{cad.spigot_length_max_in:.3dot}}, the flange under {{cad.flange_front_face_thickness_min_in:.3dot}}, or still over {{cad.flange_front_face_thickness_max_in:.3dot}} with the face at Z-{{cad.spigot_length_max_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -615,7 +614,7 @@ speed_kind = "other"
 tool = "reamers-adjustable-lms-5948"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped. Set the reamer to {{process.ream_first_set_in:.3dot}} by the micrometer over two opposite blades; its centre on the tailstock centre, a tap wrench on its square, turn it clockwise only, winding the tailstock in to keep the centre seated, until the blades' back ends reach the spigot's end; draw it out still turning clockwise. Set it to {{process.ream_second_set_in:.4dot}}; ream again. Leave it set: Op 390 uses it."
+instruction = "Spindle stopped. Set the reamer to {{process.ream_first_set_in:.3dot}} by the micrometer over two opposite blades; its centre on the tailstock centre, a tap wrench on its square, turn it clockwise only, winding the tailstock in to keep the centre seated, until the blades' back ends reach the spigot's end; draw it out still turning clockwise. Set it to {{process.ream_second_set_in:.4dot}}; ream again. Leave it set: Op 380 uses it."
 feed = "by hand, T-handle tap wrench"
 diagram = { file = "diagrams/regrip-ream.svg", alt = "To scale across: the hub in the jaws as Holding, the bore drilled N; the adjustable reamer through it from the tailstock, turned by hand, spindle stopped." }
 inspection = "From the spigot's end, the Class ZZ .3135 plus GO passes through, the set's .314 minus NO-GO does not enter: bore Ø{{cad.bore_dia_min_in:.4dot}} to under {{cad.bore_dia_max_in:.4dot}}. Without the GO in hand, stop here: the bore cannot be accepted."
@@ -764,9 +763,6 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Stop check before the tap file: measure the #0-80 tap in the T-handle wrench from its point to the wrench's centre hole (calipers). It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's opening less the vise, the parallels, this hub, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). If it is over: grip the tap further up its shank in the small T-handle wrench and measure again; under: go on to Op 330. A #0-80 tap is about 1.6 in long, so gripped well up its shank in the small wrench it always reads under."
-
-[[setups.operations]]
 speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
@@ -782,7 +778,7 @@ speed_kind = "other"
 tool = "tap-0-80"
 drilling = "none"
 sizing = "other"
-instruction = "Tap #0-80 by hand under the tap guide, spindle off: the tap's point in the hole, jog Z down until the guide's point is pushed fully home, then turn the wrench, a half turn back each turn; the spring follows the tap. To read, push the point fully home again: stop at the noted Z less {{cad.set_screw_tap_into_axis_mm:in.4dot}}, the point at the bore's axis. A #0 tap breaks easily: stop at any rise in effort and back out."
+instruction = "Tap #0-80 by hand under the tap guide, spindle off, the tap gripped well up its shank in the small T-handle wrench: its point in the hole, jog Z down until the guide's point is pushed fully home, then turn the wrench, a half turn back each turn; the spring follows the tap. To read, push the point fully home again: stop at the noted Z less {{cad.set_screw_tap_into_axis_mm:in.4dot}}, the point at the bore's axis. A #0 tap breaks easily: stop at any rise in effort and back out."
 diagram = { file = "diagrams/tap.svg", alt = "To scale across: the #0-80 tap in the T-handle wrench in the hole, its point at the bore's axis; the tap guide in the 1/2 collet, its spring point in the wrench's centre hole, spindle off." }
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
@@ -838,7 +834,7 @@ inspection = "The screw runs in by hand to the bore. Station {{cad.set_screw_tap
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.set_screw_tap_station_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "If the screw binds in Op 400: blow the tap out and run the #0-80 tap through it again by hand, square to the step by eye; still binding (the thread is torn), or the station outside its band: scrapped; make another from Setup 1."
+instruction = "If the screw binds in Op 390: blow the tap out and run the #0-80 tap through it again by hand, square to the step by eye; still binding (the thread is torn), or the station outside its band: scrapped; make another from Setup 1."
 
 [[setups.operations]]
 instruction = "Finish (drawing: {{cad.finish}}): wipe the hub clean and give it a light coat of {{fluid.finish}}, into the tap too."

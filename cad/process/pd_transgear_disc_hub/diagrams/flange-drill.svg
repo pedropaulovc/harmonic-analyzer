@@ -39,4 +39,5 @@
   <line class="leader" x1="126" y1="72" x2="359.75" y2="78"/>
   <text class="label" x="270" y="440">moving jaw</text>
   <text class="label" x="425" y="440">fixed jaw</text>
+  <line class="arrow" x1="410" y1="28" x2="410" y2="60"/>
 </svg>

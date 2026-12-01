@@ -34,7 +34,8 @@
   <text class="label" x="644" y="106">3/64, X{{cad.set_screw_tap_station_mm:in.4dot}}</text>
   <text class="label" x="44" y="376">moving jaw</text>
   <text class="label" x="290" y="376">fixed jaw</text>
-  <line class="leader" x1="690" y1="311" x2="680" y2="350"/>
-  <text class="label" x="600" y="364">spacer S (Ops 60–70)</text>
-  <text class="label" x="600" y="380">at the jaws' right end</text>
+  <line class="leader" x1="690" y1="311" x2="680" y2="380"/>
+  <text class="label" x="538" y="392">spacer S (Ops 60–70), jaws' right end</text>
+  <line class="arrow" x1="235" y1="45" x2="235" y2="85"/>
+  <line class="arrow" x1="512" y1="45" x2="512" y2="85"/>
 </svg>

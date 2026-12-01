@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Op 350, section at the hole seen along +X as Setup 4's left view, 300 px to the inch across: the axis at y 330, the step (r 81, cut off at the bottom edge), the #0-80 tap (major Ø.060 = 18 px) in the hole, its point at the bore's axis. Above it the T-handle wrench's body and the tap guide's spring point in its centre hole, the guide in the 1/2 in R8 collet: their lengths are not on record, so drawn schematic and short, to break lines (the tap broken between y 238 and 250; the collet, in the tool colour, held in the spindle); the jaws, the parallels and the wrench's bar are not drawn. Styles: prechips.palette. -->
+  <!-- Op 340, section at the hole seen along +X as Setup 4's left view, 300 px to the inch across: the axis at y 330, the step (r 81, cut off at the bottom edge), the #0-80 tap (major Ø.060 = 18 px) in the hole, its point at the bore's axis. Above it the T-handle wrench's body and the tap guide's spring point in its centre hole, the guide in the 1/2 in R8 collet: their lengths are not on record, so drawn schematic and short, to break lines (the tap broken between y 238 and 250; the collet, in the tool colour, held in the spindle); the jaws, the parallels and the wrench's bar are not drawn. Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Op 350: tap #0-80 by hand under the tap guide, spindle off</text>
+  <text class="title" x="20" y="22">Op 340: tap #0-80 by hand under the tap guide, spindle off</text>
   <circle class="part-kept" cx="380" cy="330" r="81"/>
   <circle class="holes" cx="380" cy="330" r="47"/>
   <rect class="holes" x="371" y="249" width="18" height="34"/>
@@ -19,11 +19,14 @@
   <text class="label" x="504" y="304">#0-80 tap, point at the bore's axis</text>
   <text class="label" x="504" y="320">(shortened at the break)</text>
   <line class="leader" x1="398" y1="175" x2="500" y2="175"/>
-  <text class="label" x="504" y="179">T-handle wrench, turned by hand</text>
+  <text class="label" x="504" y="179">T-handle wrench (schematic),</text>
+  <text class="label" x="504" y="195">turned by hand</text>
   <line class="leader" x1="386" y1="120" x2="500" y2="120"/>
-  <text class="label" x="504" y="124">tap guide's spring point in its centre hole</text>
+  <text class="label" x="504" y="124">tap guide's spring point (schematic)</text>
   <line class="leader" x1="394" y1="70" x2="500" y2="70"/>
   <text class="label" x="504" y="74">1/2 in R8 collet (schematic), spindle off</text>
   <line class="leader" x1="300" y1="330" x2="200" y2="300"/>
   <text class="label" x="60" y="296">the hub's step, the bore</text>
+  <line class="arrow" x1="340" y1="160" x2="340" y2="200"/>
+  <text class="label" x="120" y="184">turned clockwise, fed down</text>
 </svg>

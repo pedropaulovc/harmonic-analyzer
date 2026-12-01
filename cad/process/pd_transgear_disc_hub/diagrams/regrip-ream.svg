@@ -17,4 +17,5 @@
   <line class="leader" x1="262" y1="270" x2="300" y2="346"/>
   <text class="label" x="304" y="350">the flange's rear face, faced in Op 110</text>
   <text class="label" x="104" y="356">3-jaw</text>
+  <line class="arrow" x1="540" y1="150" x2="480" y2="150"/>
 </svg>
