@@ -9,16 +9,17 @@
   <path class="part-kept" d="M240 277.47L760 277.47L763 281.48L760 285.49L763 289.51L760 293.52L763 297.53L760 301.55L763 305.56L760 309.57L763 313.59L760 317.6L240 317.6Z"/>
   <!-- The left end's 3900-0070 jack, 3/4 in body (schematic), 14 mm (.55 in) in from the end, under F; its 1-2-3 block below the break. -->
   <path class="fixture-support" d="M258 317.6L334 317.6L334 452L330.6 456L334 460L258 460L261.4 456L258 452Z"/>
-  <text class="label" x="20" y="404">3900-0070 jack under F, .55 in in from</text>
-  <text class="label" x="20" y="420">the end, on a 1-2-3 block (below the</text>
-  <text class="label" x="20" y="436">break); clear of the end cut</text>
+  <text class="label" x="20" y="404">3900-0070 jack under F,</text>
+  <text class="label" x="20" y="420">.55 in in from the end, on</text>
+  <text class="label" x="20" y="436">a 1-2-3 block (below the</text>
+  <text class="label" x="20" y="452">break); clear of the end cut</text>
   <line class="leader" x1="236" y1="412" x2="258" y2="400"/>
   <circle class="leader-dot" cx="258" cy="400" r="2"/>
   <rect class="part-removed" x="233.9" y="277.47" width="6.1" height="40.13"/>
   <path class="cutter" d="M240 313.54L240 205.83L235.77 208.83L231.53 205.83L227.3 208.83L223.07 205.83L218.83 208.83L214.6 205.83L210.37 208.83L206.13 205.83L201.9 208.83L197.67 205.83L193.43 208.83L189.2 205.83L189.2 313.54A25.4 6.1 0 0 0 240 313.54Z"/>
   <line class="centre-line" x1="214.6" y1="191.83" x2="214.6" y2="331.63"/>
   <line class="datum" x1="240" y1="237.47" x2="240" y2="347.6"/>
-  <text class="datum-label" x="244" y="361.6">X0, the LEFT end as milled</text>
+  <text class="datum-label" x="236" y="374" text-anchor="end">X0, the LEFT end as milled</text>
   <line class="datum" x1="144" y1="317.6" x2="184" y2="317.6"/>
   <text class="datum-label" x="136" y="322.6" text-anchor="end">Z0 the stacks' top (F)</text>
   <text class="label" x="330" y="70">1/2 in end mill, its side on X0: pd-platen-bottom-guide-05-ends-drill's last pass</text>

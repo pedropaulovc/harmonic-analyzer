@@ -53,11 +53,11 @@
   <line class="arrow" x1="492.5" y1="638" x2="422.5" y2="638"/>
   <text class="label" x="498.5" y="642">this pass -X; the other, Y.0527, +X</text>
   <line class="datum" x1="735" y1="536" x2="735" y2="598.29"/>
-  <text class="datum-label" x="731" y="532" text-anchor="end">X0, {{process.end_a_skim_mm:in.3dot}} inside the sawn END A</text>
+  <text class="datum-label" x="731" y="502" text-anchor="end">X0, {{process.end_a_skim_mm:in.3dot}} inside the sawn END A</text>
   <text class="label" x="20" y="666">the sawn END A {{process.top_out_mm:in.2f}} in out past the jaws' right side; the far end about as far</text>
   <text class="label" x="20" y="682">out past their left side. Rest of the setup: the fixed jaw's face probed first (Y0).</text>
-  <text class="label" x="120" y="640">a jack under each end, 1/2 in in; at END A</text>
-  <text class="label" x="120" y="654">on a 1-2-3 block, at the far end on the table</text>
+  <text class="label" x="120" y="636">a jack under each end, 1/2 in in; at END A</text>
+  <text class="label" x="120" y="650">on a 1-2-3 block, at the far end on the table</text>
   <text class="label" x="192" y="604">screw jack on a</text><text class="label" x="192" y="618">parallel stack on a block</text>
   <line class="leader" x1="190" y1="600" x2="172" y2="574"/>
   <circle class="leader-dot" cx="172" cy="574" r="2"/>
