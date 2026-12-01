@@ -8,7 +8,8 @@
   <text class="datum-label" x="22" y="104">Z0</text>
   <path class="cutter" d="M222.06 36L222.06 196L210.16 203.15L198.26 196L198.26 36L204.21 33L210.16 36L216.11 33Z"/>
   <line class="arrow" x1="170.16" y1="50" x2="170.16" y2="90"/>
-  <text class="label-halo" x="230" y="150">#53 drill, pecks of {{process.peck_53_mm:in.3dot}}: its full</text>
+  <text class="label-halo" x="230" y="134">#53 drill, at least {{process.drill_53_out_min_in:.2dot}} out of the chuck,</text>
+  <text class="label-halo" x="230" y="150">pecks of {{process.peck_53_mm:in.3dot}}: its full</text>
   <text class="label-halo" x="230" y="166">diameter {{process.pin_drill_station_in:.3dot}} below the front</text>
   <text class="label-halo" x="230" y="182">face, in solid metal</text>
   <line class="leader" x1="228" y1="162" x2="223.06" y2="162"/>

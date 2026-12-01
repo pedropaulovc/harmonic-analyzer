@@ -441,9 +441,27 @@ def context(
         raise ValueError("'pin drill' peck is not process.peck_53_mm with full retract")
     if p["peck_53_mm"] > d53 + 1e-6:
         raise ValueError("'pin drill' pecks over its drill's diameter")
-    deepest = -min(stub_drill_tip, stub_ream_tip, pin_drill_tip, pin_ream_tip)
-    if p["tool_out_min_in"] * IN < deepest + CLEAR_MM:
-        raise ValueError("process.tool_out_min_in does not reach the deepest tip")
+    # Each tool's least length out of the chuck (plan *_out_min_in, printed
+    # at its tool change): the shortest that keeps the chuck's nose CLEAR_MM
+    # over the highest thing under it (the front face; the jaw tops stand
+    # below it) with that tool's deepest tip in the work, up to the next .01
+    # in. Op 200's deepen lowers Z0 by the hole's shortfall, a few thousandths
+    # taken from that clearance.
+    if jaw_top > 0:
+        raise ValueError("the vise jaws stand over the front face")
+    for key, tip in (
+        ("spot_out_min_in", min(-stub_spot, -pin_spot)),
+        ("drill_23_out_min_in", stub_drill_tip),
+        ("ream_3740_out_min_in", stub_ream_tip),
+        ("drill_53_out_min_in", pin_drill_tip),
+        ("ream_0615_out_min_in", pin_ream_tip),
+    ):
+        need = math.ceil(round((CLEAR_MM - tip) / IN * 100, 6)) / 100
+        if not math.isclose(p[key], need, abs_tol=1e-9):
+            raise ValueError(
+                f"process.{key} {p[key]:g}: the shortest that keeps the chuck "
+                f"{CLEAR_MM:g} mm over the front face is {need:.2f}"
+            )
     # The Z touch station lies on the front face clear of both holes.
     touch = (p["z_touch_x_in"] * IN, 0.0)
     for xy, dia in ((stub_xy, r374), (g["pin_xy"], r615)):

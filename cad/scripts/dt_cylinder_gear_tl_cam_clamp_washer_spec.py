@@ -127,7 +127,8 @@ for _feature, _names in DRAWING_DIMENSIONS.items():
         )
 # Callouts the PART authors below each value (the drawing imports and reads
 # them back, #1942). The bore is the drill and DRILLED HOLES (rules 3, 12);
-# each three-place size names what it holds, once (rules 3, 7).
+# the OD (.XX) and the thickness (.XXX) each name what they hold, once
+# (rules 3, 7).
 DIMENSION_CALLOUTS: dict[str, dict[str, str]] = {
     PROFILE: {
         "WasherOD": f"STAYS INSIDE THE CAM OF\n{GEAR_NUMBER} CYLINDER GEAR",

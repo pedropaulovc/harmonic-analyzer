@@ -153,9 +153,18 @@ stub_drill_tip_mm = -29.1422
 stub_ream_tip_mm = -27.94
 pin_drill_tip_mm = -5.915
 pin_ream_tip_mm = -5.207
-# Each tool at least this far out of the chuck: the deepest tip below Z0
-# (the 23/64's) plus 5 mm of clearance over the front face (cam.py checks it).
-tool_out_min_in = 1.4
+# Each tool's least length out of the chuck, printed at its tool change:
+# the shortest that keeps the chuck's nose 5 mm (cam.py CLEAR_MM) over the
+# front face, the highest thing under it (the jaw tops stand .2305 below),
+# with that tool's deepest tip in the work, up to the next .01 (cam.py
+# checks each): T1 the stub spot's .166, T2 the 23/64's point .1473 past
+# the back face, T3 the .3740's end .100 past it, T4 the #53's point at
+# .2329, T5 the .0615's end at .205.
+spot_out_min_in = 0.37
+drill_23_out_min_in = 1.35
+ream_3740_out_min_in = 1.3
+drill_53_out_min_in = 0.43
+ream_0615_out_min_in = 0.41
 # Speeds and feeds: the shop settings (cad/process/shop/dt.toml, the
 # MHA-DT-12-TL-01 block, sourced there). cam.py refuses a feed that is not
 # its setting's.
@@ -361,7 +370,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cylinder-gear-tl-cam-fixture-01-holes (`M6 T1`, #2 centre drill, at least {{process.tool_out_min_in:.2dot}} out of the chuck; set 1831): spot the stub hole Ø{{process.spot_stub_dia_mm:in.3dot}} on its countersink, under the 23/64, and the clock-pin hole Ø{{process.spot_pin_dia_mm:in.3dot}} on its pilot's point, under the #53."
+instruction = "Run dt-cylinder-gear-tl-cam-fixture-01-holes (`M6 T1`, #2 centre drill, at least {{process.spot_out_min_in:.2dot}} out of the chuck; set 1831): spot the stub hole Ø{{process.spot_stub_dia_mm:in.3dot}} on its countersink, under the 23/64, and the clock-pin hole Ø{{process.spot_pin_dia_mm:in.3dot}} on its pilot's point, under the #53."
 settings = "dt-cam-fixture-spot-1018"
 milling_cuts = [
   { name = "stub spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_stub_dia_mm}}", flutes = 2, rpm = 1831, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = ["{{cad.stub_hole_x_from_min_mm}}"] },
@@ -373,7 +382,7 @@ speed_kind = "spindle"
 tool = "drill-23-64"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T2` (23/64 drill, at least {{process.tool_out_min_in:.2dot}} out of the chuck; set 646): the stub hole through from its spot in one steady feed, its full diameter {{process.drill_past_mm:in.3dot}} past the back face into the gap between the parallels."
+instruction = "Same file, `M6 T2` (23/64 drill, at least {{process.drill_23_out_min_in:.2dot}} out of the chuck; set 646): the stub hole through from its spot in one steady feed, its full diameter {{process.drill_past_mm:in.3dot}} past the back face into the gap between the parallels."
 settings = "dt-cam-fixture-drill-23-64-1018"
 hole_depth_mm = 26.4
 peck = "none"
@@ -386,7 +395,7 @@ speed_kind = "spindle"
 tool = "reamer-3740"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T3` (the .3740 reamer, at least {{process.tool_out_min_in:.2dot}} out of the chuck; set 431): ream the stub hole through, its end {{process.ream_past_mm:in.3dot}} past the back face, fed in and fed out. At the `M6 T4` stop, still clamped: offer the stub dowel MHA-DT-12-TL-VN-50 to the hole's mouth by hand."
+instruction = "Same file, `M6 T3` (the .3740 reamer, at least {{process.ream_3740_out_min_in:.2dot}} out of the chuck; set 431): ream the stub hole through, its end {{process.ream_past_mm:in.3dot}} past the back face, fed in and fed out. At the `M6 T4` stop, still clamped: offer the stub dowel MHA-DT-12-TL-VN-50 to the hole's mouth by hand."
 diagram = { file = "diagrams/mill-ream-stub.svg", alt = "To scale, the same section: the .3740 reamer through the stub hole, its end {{process.ream_past_mm:in.3dot}} past the back face in the gap between the parallels; its lead chamfer drawn schematic." }
 settings = "dt-cam-fixture-ream-3740-1018"
 inspection = "Stub hole: the MHA-DT-12-TL-VN-50 dowel is the gauge. It does not enter by hand past its chamfer."
@@ -403,7 +412,7 @@ speed_kind = "spindle"
 tool = "drill-53"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T4` (#53, at least {{process.tool_out_min_in:.2dot}} out of the chuck; set 2800): the clock-pin hole blind from its spot, its full diameter {{process.pin_drill_station_in:.3dot}} below the front face (the point at Z{{process.pin_drill_tip_mm:in.4dot}} in the file), pecks of {{process.peck_53_mm:in.3dot}} with full retract."
+instruction = "Same file, `M6 T4` (#53, at least {{process.drill_53_out_min_in:.2dot}} out of the chuck; set 2800): the clock-pin hole blind from its spot, its full diameter {{process.pin_drill_station_in:.3dot}} below the front face (the point at Z{{process.pin_drill_tip_mm:in.4dot}} in the file), pecks of {{process.peck_53_mm:in.3dot}} with full retract."
 diagram = { file = "diagrams/mill-drill-pin.svg", alt = "To scale, a section through the clock-pin hole: the #53 drill blind from the front face, its full diameter {{process.pin_drill_station_in:.3dot}} deep, in solid metal; the stub hole reamed beside it, 1.27 away." }
 settings = "dt-cam-fixture-drill-53-1018"
 hole_depth_mm = 5.461
@@ -417,7 +426,7 @@ speed_kind = "spindle"
 tool = "reamer-0615"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T5` (the .0615 reamer, at least {{process.tool_out_min_in:.2dot}} out of the chuck; set 2585): ream the clock-pin hole blind, its end at Z{{process.pin_ream_tip_mm:in.4dot}}, fed in and fed out. The file ends with the spindle stopped and the reamer raised clear."
+instruction = "Same file, `M6 T5` (the .0615 reamer, at least {{process.ream_0615_out_min_in:.2dot}} out of the chuck; set 2585): ream the clock-pin hole blind, its end at Z{{process.pin_ream_tip_mm:in.4dot}}, fed in and fed out. The file ends with the spindle stopped and the reamer raised clear."
 diagram = { file = "diagrams/mill-ream-pin.svg", alt = "To scale, the same section: the .0615 reamer in the clock-pin hole, its end {{process.pin_ream_station_in:.3dot}} below the front face, inside the drilled hole; its lead chamfer drawn schematic." }
 settings = "dt-cam-fixture-ream-0615-1018"
 milling_cuts = [

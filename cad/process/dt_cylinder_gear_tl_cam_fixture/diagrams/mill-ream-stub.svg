@@ -13,7 +13,8 @@
   <line class="centre-line" x1="300" y1="36" x2="300" y2="350"/>
   <line class="datum" x1="67.5" y1="150" x2="127.5" y2="150"/>
   <text class="datum-label" x="67.5" y="144">Z0 the front face</text>
-  <text class="label" x="330" y="60">the .3740 reamer, fed in and out:</text>
+  <text class="label" x="330" y="44">the .3740 reamer, at least {{process.ream_3740_out_min_in:.2dot}}</text>
+  <text class="label" x="330" y="60">out of the chuck, fed in and out:</text>
   <text class="label" x="330" y="76">its end {{process.ream_past_mm:in.3dot}} past the back face;</text>
   <text class="label" x="330" y="92">the stub dowel is the gauge</text>
   <line class="leader" x1="328" y1="88" x2="284.68" y2="125"/>
