@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
+  <!-- Section across the jaws at X 63.5 mm, 3.5 px/mm, fixed jaw at the right: Y0 at x 600.0, the vise bed at y 280. The 1/4 end mill at the end of its plunge in mount hole 2 (MOUNT_PCD/2 below the centre), its end at the counterbore's floor Z-.1525 (cbore_floor_z_mm); then once round at r .050. The bore's 15/64 centre hole beside it. -->
+  <rect class="paper" x="0" y="0" width="760" height="330"/>
+  <text class="title" x="20" y="22">Setup 2: the 1/4 end mill plunged to the counterbore's floor (section, 3.5 px/mm)</text>
+  <rect class="clamp" x="85.5" y="122.69" width="70" height="157.31"/>
+  <rect class="clamp" x="600" y="122.69" width="70" height="157.31"/>
+  <text class="label-on-clamp" x="635" y="138.69" text-anchor="middle">fixed</text>
+  <text class="label-on-clamp" x="120.5" y="138.69" text-anchor="middle">moving</text>
+  <line class="dims" x1="65.5" y1="280" x2="690" y2="280"/>
+  <rect class="fixture-support" x="155.5" y="191.1" width="11.11" height="88.9"/>
+  <rect class="fixture-support" x="588.89" y="191.1" width="11.11" height="88.9"/>
+  <rect class="fixture-plate" x="161.06" y="146.65" width="433.39" height="44.45"/>
+  <rect class="section" x="155.5" y="124.43" width="444.5" height="22.22"/>
+  <rect class="holes" x="533.06" y="124.43" width="10.67" height="22.22"/>
+  <rect class="holes" x="515.41" y="124.43" width="10.67" height="22.22"/>
+  <rect class="holes" x="492.43" y="124.43" width="10.67" height="22.22"/>
+  <rect class="holes" x="252.4" y="124.43" width="10.67" height="22.22"/>
+  <rect class="holes" x="311.33" y="124.43" width="20.84" height="22.22"/>
+  <rect class="holes" x="367.33" y="124.43" width="20.84" height="22.22"/>
+  <rect class="part-removed" x="310.63" y="124.43" width="22.22" height="13.56"/>
+  <line class="datum" x1="675" y1="124.43" x2="710" y2="124.43"/>
+  <text class="label" x="714" y="128.43">Z0</text>
+  <path class="cutter" d="M310.63 54.43L310.63 135.32A11.11 2.67 0 0 0 332.86 135.32L332.86 54.43L327.3 50.43L321.74 54.43L316.19 50.43Z"/>
+  <line class="arrow" x1="341.74" y1="64.43" x2="341.74" y2="99.43"/>
+  <line class="leader" x1="330" y1="62" x2="307.74" y2="84.43"/>
+  <circle class="leader-dot" cx="307.74" cy="84.43" r="2"/>
+  <text class="label" x="40" y="66">1/4 end mill, to scale, at the floor: .1525 deep</text>
+  <text class="label" x="40" y="300">Then once round at r .050 (Ø.35); the other two the same; then the bore from its centre hole,</text>
+  <text class="label" x="40" y="316">three levels of .090, round at r .150 and .2795 each, and once round at r .2895 at the last.</text>
+</svg>

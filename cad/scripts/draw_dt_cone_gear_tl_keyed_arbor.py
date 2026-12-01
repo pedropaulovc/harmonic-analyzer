@@ -49,9 +49,15 @@ from _drawing_notes import add_property_linked_note
 from _drawing_projection import model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed
+from _feature_requirements import part_metadata, requirement
+from _gtol_cone import ConeFace
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
+from _gtol_torus import TorusFace
 from _machinist_review_mode import MachinistReviewMode
 from _part_properties import part_drawing_unit
 from _paths import CAD_ROOT
+from _printed_limits import limits
 from _session import run_build
 
 MACHINIST_REVIEW = MachinistReviewMode.ENFORCE
@@ -63,6 +69,360 @@ OUTPUTS = DrawingOutputs(
     slddrw=SPEC.outputs["slddrw"],
     pdf=SPEC.outputs["pdf"],
     png=SPEC.outputs["png"],
+)
+
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md), in
+# the model frame: axis +Z, z = 0 the grip's end face (every length's datum),
+# the keyseat centred on +X. Each station is a face's plane, so the traveler
+# reads every length from the grip's end face as the sheet prints it.
+_P = spec.DRAWING_PRECISION_BY_NAME
+_FRAME = ("build_dt_cone_gear_tl_keyed_arbor", "__frame__")
+_PRINT = ("UNIT", "DRAWING_PRECISION_BY_NAME")
+_GRIP_END = ("GRIP_LENGTH",)
+# The sheet's one note (seat fit and bonded key), as the part's property
+# prints it, for the feature manifest's notes.
+DRAWING_NOTES = spec.SHEET_NOTES
+
+
+def _xx(value: float, name: str) -> list[float]:
+    """``value``'s printed limits at the places the sheet prints ``name`` at."""
+    return limits(value, _P[name], unit=spec.UNIT)
+
+
+def _station_fields(z: float, dim: str, sources: tuple[str, ...]) -> dict:
+    """A turned step's face square to the axis at ``z``: its station from the
+    grip's end face, banded at the places the sheet prints ``dim`` at."""
+    outward = 1.0 if z > 0.0 else -1.0
+    return {
+        "plane": ({"frame": "model", "axis": "z", "value": abs(z)}, sources),
+        "outward": ([0.0, 0.0, outward], (_FRAME,)),
+        "station": (_xx(abs(z), dim), (*sources, *_PRINT)),
+        "station_nominal": (abs(z), sources),
+        "station_from": ("grip_end", _GRIP_END),
+    }
+
+
+def _turned_fields(
+    dia: float, start: float, end: float, dim: str, sources: tuple[str, ...]
+) -> dict:
+    """A turned diameter from ``start`` to ``end`` at its printed band."""
+    return {
+        "at": ([0.0, 0.0, start], sources),
+        "axis": ([0.0, 0.0, 1.0], (_FRAME,)),
+        "dia": (_xx(dia, dim), (*sources, *_PRINT)),
+        "nominal_dia": (dia, sources),
+        "length_nominal": (end - start, sources),
+    }
+
+
+part_metadata(
+    model_sources=(_FRAME, "GRIP_LENGTH", "SHOULDER_Z", "OVERALL_LENGTH"),
+    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
+)
+requirement(
+    "grip_end",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), 0.0),),
+    requirements=("plane",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": 0.0}, _GRIP_END),
+        "outward": ([0.0, 0.0, -1.0], (_FRAME,)),
+    },
+)
+requirement(
+    "thread_end",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), spec.ARBOR_END_Z),),
+    requirements=("overall",),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "z", "value": spec.ARBOR_END_Z},
+            ("ARBOR_END_Z",),
+        ),
+        "outward": ([0.0, 0.0, 1.0], (_FRAME,)),
+        "overall": (
+            _xx(spec.OVERALL_LENGTH, "CentreOverall"),
+            ("OVERALL_LENGTH", *_PRINT),
+        ),
+        "overall_nominal": (spec.OVERALL_LENGTH, ("OVERALL_LENGTH",)),
+        "overall_from": ("grip_end", _GRIP_END),
+    },
+    precision={"overall": _P["CentreOverall"]},
+)
+requirement(
+    "grip",
+    kind="outside_cylinder",
+    faces=(CylinderFace(spec.GRIP_DIA),),
+    requirements=("dia", "length"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], _GRIP_END),
+        "axis": ([0.0, 0.0, 1.0], (_FRAME,)),
+        "dia": (_xx(spec.GRIP_DIA, "GripDia"), ("GRIP_DIA", *_PRINT)),
+        "nominal_dia": (spec.GRIP_DIA, ("GRIP_DIA",)),
+        "length": (_xx(spec.GRIP_LENGTH, "GripLength"), ("GRIP_LENGTH", *_PRINT)),
+        "length_nominal": (spec.GRIP_LENGTH, ("GRIP_LENGTH",)),
+        "stock_dia": (spec.STOCK_DIA, ("STOCK_DIA",)),
+    },
+    precision={"dia": _P["GripDia"], "length": _P["GripLength"]},
+)
+requirement(
+    "neck",
+    kind="outside_cylinder",
+    faces=(CylinderFace(spec.STANDOFF_DIA),),
+    requirements=("dia",),
+    fields=_turned_fields(
+        spec.STANDOFF_DIA,
+        spec.GRIP_LENGTH,
+        spec.SHOULDER_Z,
+        "StandoffDia",
+        ("STANDOFF_DIA", "GRIP_LENGTH", "SHOULDER_Z"),
+    ),
+    precision={"dia": _P["StandoffDia"]},
+)
+requirement(
+    "shoulder",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), spec.SHOULDER_Z),),
+    requirements=("station",),
+    fields=_station_fields(spec.SHOULDER_Z, "Shoulder", ("SHOULDER_Z",)),
+    precision={"station": _P["Shoulder"]},
+)
+# The seat: note 1's matched fit, .0000-.0013 clearance in every keyed bore.
+# Its ``dia`` is the window that fit leaves over the bores' printed limits
+# (the largest bore less the most clearance, to the smallest bore), the
+# traveler's acceptance band; the sheet prints Ø.376 SEE NOTE 1.
+requirement(
+    "seat",
+    kind="outside_cylinder",
+    faces=(CylinderFace(spec.SEAT_DIA),),
+    requirements=("dia",),
+    fields={
+        "at": ([0.0, 0.0, spec.SHOULDER_Z], ("SHOULDER_Z",)),
+        "axis": ([0.0, 0.0, 1.0], (_FRAME,)),
+        "dia": (
+            [spec.SEAT_DIA_MIN, spec.SEAT_DIA],
+            ("SEAT_DIA_MIN", "SEAT_DIA", "SEAT_CLEARANCE_MM"),
+        ),
+        "nominal_dia": (spec.SEAT_DIA, ("SEAT_DIA",)),
+        "length_nominal": (spec.SEAT_LENGTH, ("SEAT_LENGTH",)),
+        "clearance": (list(spec.SEAT_CLEARANCE_MM), ("SEAT_CLEARANCE_MM",)),
+        "bores": ([spec.BORE_MIN_MM, spec.BORE_MAX_MM], ("BORE_MIN_MM", "BORE_MAX_MM")),
+        "mates": (spec.SEAT_MATES_TEXT, ("SEAT_MATES_TEXT",)),
+        "callout": (spec.SEAT_NOTE_FLAG, ("SEAT_NOTE_FLAG", "SHEET_NOTES")),
+    },
+    precision={"dia": 4},
+)
+requirement(
+    "seat_end",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), spec.SEAT_END_Z),),
+    requirements=("station",),
+    fields=_station_fields(spec.SEAT_END_Z, "SeatEnd", ("SEAT_END_Z",)),
+    precision={"station": _P["SeatEnd"]},
+)
+requirement(
+    "pilot",
+    kind="outside_cylinder",
+    faces=(CylinderFace(spec.PILOT_DIA),),
+    requirements=("dia",),
+    fields={
+        "at": ([0.0, 0.0, spec.SEAT_END_Z], ("SEAT_END_Z",)),
+        "axis": ([0.0, 0.0, 1.0], (_FRAME,)),
+        "dia": (_xx(spec.PILOT_DIA, "PilotDia"), ("PILOT_DIA", *_PRINT)),
+        "nominal_dia": (spec.PILOT_DIA, ("PILOT_DIA",)),
+        "length_nominal": (
+            spec.PILOT_END_Z - spec.SEAT_END_Z,
+            ("PILOT_END_Z", "SEAT_END_Z"),
+        ),
+    },
+    precision={"dia": _P["PilotDia"]},
+)
+requirement(
+    "pilot_end",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), spec.PILOT_END_Z),),
+    requirements=("station",),
+    fields=_station_fields(spec.PILOT_END_Z, "PilotEnd", ("PILOT_END_Z",)),
+    precision={"station": _P["PilotEnd"]},
+)
+requirement(
+    "relief",
+    kind="outside_cylinder",
+    faces=(CylinderFace(spec.RELIEF_DIA),),
+    requirements=("dia",),
+    fields=_turned_fields(
+        spec.RELIEF_DIA,
+        spec.PILOT_END_Z,
+        spec.RELIEF_END_Z,
+        "ReliefDia",
+        ("RELIEF_DIA", "PILOT_END_Z", "RELIEF_END_Z"),
+    ),
+    precision={"dia": _P["ReliefDia"]},
+)
+# The relief's end is the thread's step, facing the grip (outward -Z).
+requirement(
+    "relief_end",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), -spec.RELIEF_END_Z),),
+    requirements=("station",),
+    fields=_station_fields(-spec.RELIEF_END_Z, "ReliefEnd", ("RELIEF_END_Z",)),
+    precision={"station": _P["ReliefEnd"]},
+)
+# The thread: single-pointed 1/4-28 UNF, class 2A by the title block, from
+# the relief to the end; its schematic major cylinder carries it.
+requirement(
+    "thread",
+    kind="external_thread",
+    faces=(CylinderFace(spec.THREAD_MAJOR),),
+    requirements=("designation",),
+    fields={
+        "at": ([0.0, 0.0, spec.RELIEF_END_Z], ("RELIEF_END_Z",)),
+        "axis": ([0.0, 0.0, 1.0], (_FRAME,)),
+        "designation": (spec.THREAD_CALLOUT, ("THREAD_CALLOUT",)),
+        "pitch_nominal": (spec.THREAD_PITCH, ("THREAD_PITCH",)),
+        "length_nominal": (spec.THREAD_LENGTH, ("THREAD_LENGTH",)),
+    },
+)
+requirement(
+    "tail_centre",
+    kind="centre_hole",
+    faces=(ConeFace(spec.CENTRE_HALF_ANGLE_DEG),),
+    requirements=("dia",),
+    fields={
+        "at": ([0.0, 0.0, spec.ARBOR_END_Z], ("ARBOR_END_Z",)),
+        "axis": ([0.0, 0.0, -1.0], (_FRAME,)),
+        "dia": (_xx(spec.TAIL_CENTRE_DIA, "TailCentreDia"), ("TAIL_CENTRE_DIA", *_PRINT)),
+        "dia_nominal": (spec.TAIL_CENTRE_DIA, ("TAIL_CENTRE_DIA",)),
+        "angle_deg": (spec.CENTRE_INCLUDED_ANGLE_DEG, ("CENTRE_INCLUDED_ANGLE_DEG",)),
+        "depth_ref": (
+            spec.centre_depth_mm(spec.TAIL_CENTRE_DIA),
+            ("TAIL_CENTRE_DIA", "centre_depth_mm"),
+        ),
+        "wall_min": (spec.TAIL_CENTRE_WALL_MIN, ("TAIL_CENTRE_WALL_MIN",)),
+    },
+    precision={"dia": _P["TailCentreDia"]},
+)
+# The shoulder's relief groove (detail A): Ø and width at .XX, both roots
+# the sharp-nose tool's R.004 MAX.
+_GROOVE_FAR = spec.SHOULDER_Z + spec.SHOULDER_GROOVE_WIDTH
+_GROOVE_ROOT = spec.SHOULDER_GROOVE_DIA / 2.0 + spec.SHOULDER_GROOVE_R
+requirement(
+    "shoulder_groove",
+    kind="groove",
+    faces=(
+        CylinderFace(spec.SHOULDER_GROOVE_DIA),
+        PlanarFace((0.0, 0.0, -1.0), -_GROOVE_FAR),
+        TorusFace(
+            _GROOVE_ROOT,
+            spec.SHOULDER_GROOVE_R,
+            (0.0, 0.0, spec.SHOULDER_Z + spec.SHOULDER_GROOVE_R),
+        ),
+        TorusFace(
+            _GROOVE_ROOT,
+            spec.SHOULDER_GROOVE_R,
+            (0.0, 0.0, _GROOVE_FAR - spec.SHOULDER_GROOVE_R),
+        ),
+    ),
+    requirements=("dia", "width", "corner_r_max"),
+    fields={
+        "at": ([0.0, 0.0, spec.SHOULDER_Z], ("SHOULDER_Z",)),
+        "dia": (
+            _xx(spec.SHOULDER_GROOVE_DIA, "ShoulderGrooveDia"),
+            ("SHOULDER_GROOVE_DIA", *_PRINT),
+        ),
+        "dia_nominal": (spec.SHOULDER_GROOVE_DIA, ("SHOULDER_GROOVE_DIA",)),
+        "width": (
+            _xx(spec.SHOULDER_GROOVE_WIDTH, "ShoulderGrooveWidth"),
+            ("SHOULDER_GROOVE_WIDTH", *_PRINT),
+        ),
+        "width_nominal": (spec.SHOULDER_GROOVE_WIDTH, ("SHOULDER_GROOVE_WIDTH",)),
+        "corner_r_max": (spec.SHOULDER_GROOVE_R, ("SHOULDER_GROOVE_R", "CORNER_R_SUFFIX")),
+    },
+    precision={"dia": _P["ShoulderGrooveDia"], "width": _P["ShoulderGrooveWidth"]},
+)
+requirement(
+    "seat_end_root",
+    kind="fillet",
+    faces=(
+        TorusFace(
+            spec.PILOT_DIA / 2.0 + spec.SEAT_END_R,
+            spec.SEAT_END_R,
+            (0.0, 0.0, spec.SEAT_END_Z + spec.SEAT_END_R),
+        ),
+    ),
+    requirements=("radius_max",),
+    fields={
+        "at": ([0.0, 0.0, spec.SEAT_END_Z], ("SEAT_END_Z",)),
+        "radius_max": (spec.SEAT_END_R, ("SEAT_END_R", "CORNER_R_SUFFIX")),
+    },
+)
+# The keyseat (end view): S from its floor to the seat's far side at .001
+# with its explicit band, the width a reference (note 1: cut to the bonded
+# key, its clearance), the end radius's centre set from the shoulder at .XX,
+# the floor corners R.004 MAX. ``at`` is the end radius's centre on the floor.
+requirement(
+    "keyseat",
+    kind="keyseat",
+    faces=(
+        PlanarFace((1.0, 0.0, 0.0), spec.KEYSEAT_FLOOR_OFFSET),
+        PlanarFace((0.0, 1.0, 0.0), -spec.KEYSEAT_WIDTH / 2.0),
+        PlanarFace((0.0, -1.0, 0.0), -spec.KEYSEAT_WIDTH / 2.0),
+        CylinderFace(spec.KEYSEAT_WIDTH),
+    ),
+    requirements=("s", "end_set", "corner_r_max"),
+    fields={
+        "at": (
+            [spec.KEYSEAT_FLOOR_OFFSET, 0.0, spec.KEY_END_Z],
+            ("KEYSEAT_FLOOR_OFFSET", "KEY_END_Z"),
+        ),
+        "s": (
+            limits(spec.KEYSEAT_S, _P["KeyseatS"], spec.KEYSEAT_S_BAND, unit=spec.UNIT),
+            ("KEYSEAT_S", "KEYSEAT_S_BAND", *_PRINT),
+        ),
+        "s_nominal": (spec.KEYSEAT_S, ("KEYSEAT_S",)),
+        "width_ref": (spec.KEYSEAT_WIDTH, ("KEYSEAT_WIDTH", "DIMENSION_PREFIXES")),
+        "end_set": (_xx(spec.KEY_END_SET, "KeyseatEndSet"), ("KEY_END_SET", *_PRINT)),
+        "end_set_nominal": (spec.KEY_END_SET, ("KEY_END_SET",)),
+        "end_set_from": ("shoulder", ("SHOULDER_Z",)),
+        "end_set_axis": ("z", (_FRAME,)),
+        "corner_r_max": (spec.KEYSEAT_CORNER_R, ("KEYSEAT_CORNER_R", "CORNER_R_SUFFIX")),
+        "floor_nominal": (spec.KEYSEAT_FLOOR_OFFSET, ("KEYSEAT_FLOOR_OFFSET",)),
+        "cut_length_nominal": (spec.KEYSEAT_CUT_LENGTH, ("KEYSEAT_CUT_LENGTH",)),
+        "key": (spec.KEY_NUMBER, ("KEY_NUMBER",)),
+        "key_clearance": (list(spec.KEY_CLEARANCE_MM), ("KEY_CLEARANCE_MM",)),
+        "callout": (spec.SEAT_NOTE_FLAG, ("SEAT_NOTE_FLAG", "SHEET_NOTES")),
+    },
+    precision={"s": _P["KeyseatS"], "end_set": _P["KeyseatEndSet"]},
+)
+# The witness flat on the grip (note 2: in the keyseat's setup): its across
+# from the grip's far side at .XXX, its length from the neck's step at .XX.
+# ``at`` is the flat's end wall on the axis plane.
+requirement(
+    "flat_witness",
+    kind="flat",
+    faces=(
+        PlanarFace((1.0, 0.0, 0.0), spec.WITNESS_FLAT_X),
+        PlanarFace((0.0, 0.0, 1.0), spec.WITNESS_FLAT_START_Z),
+    ),
+    requirements=("across", "length"),
+    fields={
+        "at": (
+            [spec.WITNESS_FLAT_X, 0.0, spec.WITNESS_FLAT_START_Z],
+            ("WITNESS_FLAT_X", "WITNESS_FLAT_START_Z"),
+        ),
+        "across": (
+            _xx(spec.WITNESS_FLAT_ACROSS, "WitnessFlatAcross"),
+            ("WITNESS_FLAT_ACROSS", *_PRINT),
+        ),
+        "across_nominal": (spec.WITNESS_FLAT_ACROSS, ("WITNESS_FLAT_ACROSS",)),
+        "length": (
+            _xx(spec.WITNESS_FLAT_LENGTH, "WitnessFlatLength"),
+            ("WITNESS_FLAT_LENGTH", *_PRINT),
+        ),
+        "length_nominal": (spec.WITNESS_FLAT_LENGTH, ("WITNESS_FLAT_LENGTH",)),
+        "callout": (spec.FLAT_NOTE_FLAG, ("FLAT_NOTE_FLAG", "SHEET_NOTES")),
+    },
+    precision={"across": _P["WitnessFlatAcross"], "length": _P["WitnessFlatLength"]},
 )
 
 # Sheet metres. The 2.98 arbor at 3:1 spans 227 mm of the B sheet, its grip

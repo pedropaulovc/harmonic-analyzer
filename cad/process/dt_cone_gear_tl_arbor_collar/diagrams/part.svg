@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
+  <!-- To scale, 150 px/in along and across the axis, from above (the cross-slide at the bottom): Z0 the faced end at x=560; the Ø1.75 piece (process.stock_dia_in) 1.5 long (process.bar_length_in), .53 out of the jaw fronts (cad.stickout_in), .51 once faced (face_allowance_in .02): the jaw fronts at Z-.510, the piece's back end at Z-1.480. The collar .330 long (cad.part_off_in) behind Z0. The P1 blade .0625 wide (blade_width_in), its tailstock-side face at Z-.330, its chuck-side face at Z-.3925, .118 clear of the jaw fronts (jaw_clearance_in .1), cut in to the L hole. The L hole Ø.290 (cad.bore_dia_mm), hidden (dashed): the drill's lips zeroed on the Ø.20 spot's rim (.060 deep) and run .41 (cad.run_in), its full diameter to Z-.383 and its 118° point to Z-.470. The 3-jaw's body and jaws are schematic (not on record). -->
+  <rect class="paper" x="0" y="0" width="760" height="420"/>
+  <text class="title" x="20" y="22">Setup 2, Op 50: the blade parts the collar off, its tailstock-side face at Z-{{cad.part_off_in:.3dot}} (to scale, 150 px/in)</text>
+  <rect class="fixture-vise" x="230" y="34" width="100" height="332"/>
+  <rect class="clamp" x="330" y="38.75" width="153.5" height="30"/>
+  <rect class="clamp" x="330" y="331.25" width="153.5" height="30"/>
+  <rect class="part-rest" x="338" y="68.75" width="163.1" height="262.5"/>
+  <rect class="part-kept" x="510.5" y="68.75" width="49.5" height="262.5"/>
+  <rect class="part-removed" x="501.1" y="68.75" width="9.4" height="109.5"/>
+  <rect class="part-removed" x="501.1" y="221.75" width="9.4" height="109.5"/>
+  <path class="hidden" d="M560 178.25L502.55 178.25L489.5 200L502.55 221.75L560 221.75"/>
+  <line class="centre-line" x1="10" y1="200" x2="750" y2="200"/>
+  <path class="cutter" d="M501.1 221.75L510.5 221.75L510.5 405L507.4 402L504.2 405L501.1 402Z"/>
+  <line class="arrow" x1="524" y1="400" x2="524" y2="350"/>
+  <line class="datum" x1="560" y1="30" x2="560" y2="66"/>
+  <text class="datum-label" x="566" y="42">Z0 the faced end</text>
+  <text class="label" x="20" y="392">3-jaw on the Ø1.75 piece (jaws schematic)</text>
+  <line class="leader" x1="200" y1="380" x2="400" y2="361.25"/>
+  <circle class="leader-dot" cx="400" cy="361.25" r="2"/>
+  <text class="label" x="560" y="360">P1 blade: its tailstock-side face</text>
+  <line class="leader" x1="556" y1="356" x2="508" y2="300"/>
+  <circle class="leader-dot" cx="508" cy="300" r="2"/>
+  <text class="label" x="560" y="376">at Z-{{cad.part_off_in:.3dot}}, cut in to the hole</text>
+</svg>

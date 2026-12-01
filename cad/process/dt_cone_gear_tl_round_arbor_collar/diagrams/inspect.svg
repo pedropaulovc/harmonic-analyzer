@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- To scale, 400 px/in: the finished collar from the side, Ø.375 (as supplied) × .300 long (cad.length_mm), the #1 hole .228 through (hidden, dashed); the parted face on the left, flat on the two-grit stone's 320 face (sharpening-stone-two-grit), the stone broken off around the collar (its 6 x 2 x 1 in body not drawn whole). -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 2, Op 50: the parted face flat on the stone's 320-grit face; the finished collar (to scale, 400 px/in)</text>
+  <rect class="part-kept" x="380" y="125" width="120" height="150"/>
+  <rect class="hidden" x="380" y="154.4" width="120" height="91.2"/>
+  <line class="centre-line" x1="10" y1="200" x2="750" y2="200"/>
+  <path class="cutter" d="M220 100L380 100L380 300L220 300L226 260L220 220L226 180L220 140Z"/>
+  <line class="arrow" x1="420" y1="360" x2="420" y2="300"/>
+  <line class="arrow" x1="420" y1="300" x2="420" y2="360"/>
+  <line class="leader" x1="380" y1="121" x2="380" y2="87"/>
+  <line class="leader" x1="500" y1="121" x2="500" y2="87"/>
+  <line class="arrow" x1="440" y1="95" x2="381" y2="95"/>
+  <line class="arrow" x1="440" y1="95" x2="499" y2="95"/>
+  <text class="label" x="508" y="99">length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}}</text>
+  <text class="label" x="600" y="330">#1 hole Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}</text>
+  <text class="label" x="600" y="346">(pin gauges)</text>
+  <line class="leader" x1="597" y1="326" x2="460" y2="245.6"/>
+  <circle class="leader-dot" cx="460" cy="245.6" r="2"/>
+  <text class="label" x="40" y="380">stone, 320-grit face: the parted face flat on it</text>
+  <line class="leader" x1="340" y1="366" x2="340" y2="300"/>
+  <circle class="leader-dot" cx="340" cy="300" r="2"/>
+</svg>

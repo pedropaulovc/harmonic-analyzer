@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 300 px/in: the arbor from Z+.10 to Z-1.50 at Op 70, the pilot Ø.275 to Z-.710, the seat to Z-.930 (roughed; drawn at its finished Ø.3758, .0045 a side under the rough), the neck Ø.495; the dead centre in the thread end (schematic). The sharp-nose tool is schematic (its sizes are not on record; its R.004 nose and tip under .016 wide are the shop record's); its left side at Z-.720 facing the seat's end, the groove at Z-.930 to -.950 and the shoulder at Z-.950 next (Op 80), their place dashed. -->
+  <rect class="paper" x="0" y="0" width="760" height="330"/>
+  <text class="title" x="20" y="22">Setup 2, Op 70: the sharp-nose tool's left side on the seat's end at Z-.7200 (to scale, 300 px/in)</text>
+  <line class="centre-line" x1="140" y1="150" x2="640" y2="150"/>
+  <path class="part-kept" d="M600 112.95L462 112.95L462 108.75L387 108.75L387 93.63L321 93.63L321 75.75L150 75.75L150 224.25L321 224.25L321 206.37L387 206.37L387 191.25L462 191.25L462 187.05L600 187.05Z"/>
+  <path class="hidden" d="M384 93.63L321 93.63L321 99L315 99L315 75.75L150 75.75"/>
+  <path class="hidden" d="M384 206.37L321 206.37L321 201L315 201L315 224.25L150 224.25"/>
+  <path class="clamp" d="M600 150L651.99 120L870 114L870 186L651.99 180Z"/>
+  <line class="datum" x1="600" y1="80" x2="600" y2="110"/>
+  <text class="datum-label" x="606" y="92">Z0</text>
+  <path class="cutter" d="M384 191.25L388.5 191.25L406 216.25L406 316.25L406 316.25L402.33 319.25L398.67 316.25L395 319.25L391.33 316.25L387.67 319.25L384 316.25Z"/>
+  <line class="arrow" x1="424" y1="311.25" x2="424" y2="201.25"/>
+  <text class="label" x="44" y="291.25">sharp-nose tool, left side at Z-{{process.seat_end_z_in:.3dot}}: the seat's end,</text>
+  <text class="label" x="44" y="307.25">its root R.004 MAX (the nose)</text>
+  <text class="label" x="165" y="60">groove and shoulder at Z-.9300 / -.9500 next (dashed)</text>
+  <line class="leader" x1="240" y1="64" x2="318" y2="99"/>
+  <circle class="leader-dot" cx="318" cy="99" r="2"/>
+</svg>

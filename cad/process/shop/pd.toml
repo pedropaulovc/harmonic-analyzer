@@ -161,20 +161,15 @@ fluid = "ream"
 # rough_radial_doc_mm and finish_radial_doc_mm; at the .0025 power feed both
 # bend over the screens). The head beside the chuck runs on this setting's
 # .0025 in/rev, the lathe's finest longitudinal power feed. Every speed
-# clamps to the lathe's 2200 rpm top speed at these diameters.
+# clamps to the lathe's 2200 rpm top speed at these diameters. The
+# sharp-nose setting (lathe-sharp-nose-1018) is in lathe.toml: MHA-DT-03-TL-07
+# turns with it too.
 [settings.lathe-ar-light-1018]
 fluid = "turn"
 tool = "lathe-ar-tcmt-hfp"
 material = "lathe-1018-cold-finished"
 sfm = 800
 feed_mm_rev = 0.0635
-feed_unit = "in/rev"
-[settings.lathe-sharp-nose-1018]
-fluid = "form"
-tool = "lathe-tool-sharp-nose"
-material = "lathe-1018-cold-finished"
-sfm = 125
-feed_mm_rev = 0.0254
 feed_unit = "in/rev"
 [settings.lathe-groove-1018]
 tool = "grooving-tool-020"

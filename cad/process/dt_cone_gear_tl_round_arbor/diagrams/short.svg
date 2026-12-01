@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- To scale, 400 px/in along and across the axis, from above (the cross-slide at the bottom): the Ø.625 piece (cad.stock_dia_mm), the jaw fronts at Z0 (x=300), the sawn end .32 out (short_stickout_mm), faced to Z+.300 (centre_stub_in); the stub tip Ø.110 (pilot_dia_in) from Z+.100 (pilot_end_z_in) to come in Op 20 (dashed). The 3-jaw's body and jaws are schematic (not on record); the AR tool schematic (not on record), its point on the faced end. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 1, Op 10: the AR tool faces the sawn end to Z+.300 (to scale, 400 px/in)</text>
+  <rect class="fixture-vise" x="150" y="40" width="110" height="320"/>
+  <rect class="clamp" x="260" y="45" width="40" height="30"/>
+  <rect class="clamp" x="260" y="325" width="40" height="30"/>
+  <path class="part-rest" d="M143 75L300 75L300 325L143 325L140 283.33L143 241.67L140 200L143 158.33L140 116.67Z"/>
+  <rect class="part-kept" x="300" y="75" width="120" height="250"/>
+  <rect class="part-removed" x="420" y="75" width="8" height="250"/>
+  <rect class="part-arriving" x="340" y="178" width="80" height="44"/>
+  <line class="centre-line" x1="10" y1="200" x2="750" y2="200"/>
+  <path class="cutter" d="M420 280L450 292L450 390L442 387L434 390L426 390L426 304Z"/>
+  <line class="arrow" x1="465" y1="360" x2="465" y2="300"/>
+  <line class="datum" x1="420" y1="50" x2="420" y2="92"/>
+  <text class="datum-label" x="426" y="60">Z+.300 the faced end (Z0 at the jaw fronts)</text>
+  <text class="label" x="150" y="380">3-jaw on the Ø.625 piece, .32 out</text>
+  <line class="leader" x1="280" y1="366" x2="280" y2="347"/>
+  <circle class="leader-dot" cx="280" cy="347" r="2"/>
+  <text class="label" x="740" y="330" text-anchor="end">AR facing the sawn end</text>
+  <text class="label" x="740" y="346" text-anchor="end">.02 off (hatched)</text>
+  <line class="leader" x1="591.8" y1="342" x2="450" y2="340"/>
+  <circle class="leader-dot" cx="450" cy="340" r="2"/>
+  <text class="label" x="560" y="120">stub tip Ø.110 to come</text>
+  <text class="label" x="560" y="136">in Op 20 (dashed)</text>
+  <line class="leader" x1="557" y1="132" x2="380" y2="178"/>
+  <circle class="leader-dot" cx="380" cy="178" r="2"/>
+</svg>

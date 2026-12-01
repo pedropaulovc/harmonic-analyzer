@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
+  <!-- Front view, 2.5 px/mm: the blank upright in the bench vise, front face toward the viewer, an uncut edge .25 in into the jaws (jaws 4.5 in wide; their height schematic); the slot and four tabs as -03-outline leaves them; the cut line (red) .02 in under the plate's edge at the bottom tab; the hacksaw blade level, seen end-on (its length runs through the blank's thickness), sawing in from the left end toward the tab. -->
+  <rect class="paper" x="0" y="0" width="760" height="470"/>
+  <text class="title" x="20" y="22">Setup 3: sawing the tab next to the jaws off along its line, the blank upright in the bench vise</text>
+  <rect class="part-waste" x="150" y="40" width="317.5" height="317.5"/>
+  <path class="holes" d="M167.78,198.75 A140.97,140.97 0 1 0 449.72,198.75 A140.97,140.97 0 1 0 167.78,198.75 Z"/>
+  <circle class="part-kept" cx="308.75" cy="198.75" r="125.09"/>
+  <rect class="part-kept" x="433.85" y="194.94" width="15.88" height="7.62"/>
+  <rect class="part-kept" x="167.78" y="194.94" width="15.88" height="7.62"/>
+  <rect class="part-kept" x="304.94" y="57.78" width="7.62" height="15.88"/>
+  <rect class="part-kept" x="304.94" y="323.85" width="7.62" height="15.88"/>
+  <circle class="holes" cx="308.75" cy="198.75" r="26.32"/>
+  <circle class="holes" cx="308.75" cy="84.01" r="3.81"/>
+  <circle class="holes" cx="296.13" cy="84.7" r="3.81"/>
+  <circle class="holes" cx="283.66" cy="86.78" r="3.81"/>
+  <circle class="holes" cx="271.49" cy="90.22" r="3.81"/>
+  <circle class="holes" cx="259.78" cy="94.98" r="3.81"/>
+  <circle class="holes" cx="248.66" cy="101" r="3.81"/>
+  <circle class="holes" cx="238.27" cy="108.2" r="3.81"/>
+  <circle class="holes" cx="228.74" cy="116.5" r="3.81"/>
+  <circle class="holes" cx="220.18" cy="125.8" r="3.81"/>
+  <circle class="holes" cx="212.69" cy="135.99" r="3.81"/>
+  <circle class="holes" cx="206.37" cy="146.94" r="3.81"/>
+  <circle class="holes" cx="201.29" cy="158.52" r="3.81"/>
+  <circle class="holes" cx="197.52" cy="170.58" r="3.81"/>
+  <circle class="holes" cx="195.09" cy="182.99" r="3.81"/>
+  <circle class="holes" cx="194.05" cy="195.59" r="3.81"/>
+  <circle class="holes" cx="194.4" cy="208.23" r="3.81"/>
+  <circle class="holes" cx="196.13" cy="220.75" r="3.81"/>
+  <circle class="holes" cx="199.24" cy="233" r="3.81"/>
+  <circle class="holes" cx="203.67" cy="244.84" r="3.81"/>
+  <circle class="holes" cx="209.38" cy="256.12" r="3.81"/>
+  <circle class="holes" cx="216.29" cy="266.71" r="3.81"/>
+  <circle class="holes" cx="224.33" cy="276.46" r="3.81"/>
+  <circle class="holes" cx="233.39" cy="285.28" r="3.81"/>
+  <circle class="holes" cx="243.37" cy="293.04" r="3.81"/>
+  <circle class="holes" cx="254.14" cy="299.66" r="3.81"/>
+  <circle class="holes" cx="265.57" cy="305.06" r="3.81"/>
+  <circle class="holes" cx="277.53" cy="309.16" r="3.81"/>
+  <circle class="holes" cx="289.86" cy="311.93" r="3.81"/>
+  <circle class="holes" cx="302.43" cy="313.32" r="3.81"/>
+  <circle class="holes" cx="315.07" cy="313.32" r="3.81"/>
+  <circle class="holes" cx="327.64" cy="311.93" r="3.81"/>
+  <circle class="holes" cx="339.97" cy="309.16" r="3.81"/>
+  <circle class="holes" cx="351.93" cy="305.06" r="3.81"/>
+  <circle class="holes" cx="363.36" cy="299.66" r="3.81"/>
+  <circle class="holes" cx="374.13" cy="293.04" r="3.81"/>
+  <circle class="holes" cx="384.11" cy="285.28" r="3.81"/>
+  <circle class="holes" cx="393.17" cy="276.46" r="3.81"/>
+  <circle class="holes" cx="401.21" cy="266.71" r="3.81"/>
+  <circle class="holes" cx="408.12" cy="256.12" r="3.81"/>
+  <circle class="holes" cx="413.83" cy="244.84" r="3.81"/>
+  <circle class="holes" cx="418.26" cy="233" r="3.81"/>
+  <circle class="holes" cx="421.37" cy="220.75" r="3.81"/>
+  <circle class="holes" cx="423.1" cy="208.23" r="3.81"/>
+  <circle class="holes" cx="423.45" cy="195.59" r="3.81"/>
+  <circle class="holes" cx="422.41" cy="182.99" r="3.81"/>
+  <circle class="holes" cx="419.98" cy="170.58" r="3.81"/>
+  <circle class="holes" cx="416.21" cy="158.52" r="3.81"/>
+  <circle class="holes" cx="411.13" cy="146.94" r="3.81"/>
+  <circle class="holes" cx="404.81" cy="135.99" r="3.81"/>
+  <circle class="holes" cx="397.32" cy="125.8" r="3.81"/>
+  <circle class="holes" cx="388.76" cy="116.5" r="3.81"/>
+  <circle class="holes" cx="379.23" cy="108.2" r="3.81"/>
+  <circle class="holes" cx="368.84" cy="101" r="3.81"/>
+  <circle class="holes" cx="357.72" cy="94.98" r="3.81"/>
+  <circle class="holes" cx="346.01" cy="90.22" r="3.81"/>
+  <circle class="holes" cx="333.84" cy="86.78" r="3.81"/>
+  <circle class="holes" cx="321.37" cy="84.7" r="3.81"/>
+  <circle class="holes" cx="308.75" cy="96.61" r="3.81"/>
+  <circle class="holes" cx="296.2" cy="97.38" r="3.81"/>
+  <circle class="holes" cx="283.84" cy="99.7" r="3.81"/>
+  <circle class="holes" cx="271.85" cy="103.51" r="3.81"/>
+  <circle class="holes" cx="260.43" cy="108.76" r="3.81"/>
+  <circle class="holes" cx="249.74" cy="115.38" r="3.81"/>
+  <circle class="holes" cx="239.94" cy="123.27" r="3.81"/>
+  <circle class="holes" cx="231.18" cy="132.3" r="3.81"/>
+  <circle class="holes" cx="223.61" cy="142.33" r="3.81"/>
+  <circle class="holes" cx="217.32" cy="153.22" r="3.81"/>
+  <circle class="holes" cx="212.42" cy="164.8" r="3.81"/>
+  <circle class="holes" cx="208.97" cy="176.9" r="3.81"/>
+  <circle class="holes" cx="207.05" cy="189.33" r="3.81"/>
+  <circle class="holes" cx="206.66" cy="201.9" r="3.81"/>
+  <circle class="holes" cx="207.82" cy="214.42" r="3.81"/>
+  <circle class="holes" cx="210.51" cy="226.7" r="3.81"/>
+  <circle class="holes" cx="214.69" cy="238.56" r="3.81"/>
+  <circle class="holes" cx="220.29" cy="249.82" r="3.81"/>
+  <circle class="holes" cx="227.24" cy="260.3" r="3.81"/>
+  <circle class="holes" cx="235.42" cy="269.85" r="3.81"/>
+  <circle class="holes" cx="244.72" cy="278.33" r="3.81"/>
+  <circle class="holes" cx="254.98" cy="285.59" r="3.81"/>
+  <circle class="holes" cx="266.06" cy="291.54" r="3.81"/>
+  <circle class="holes" cx="277.79" cy="296.08" r="3.81"/>
+  <circle class="holes" cx="289.98" cy="299.15" r="3.81"/>
+  <circle class="holes" cx="302.46" cy="300.7" r="3.81"/>
+  <circle class="holes" cx="315.04" cy="300.7" r="3.81"/>
+  <circle class="holes" cx="327.52" cy="299.15" r="3.81"/>
+  <circle class="holes" cx="339.71" cy="296.08" r="3.81"/>
+  <circle class="holes" cx="351.44" cy="291.54" r="3.81"/>
+  <circle class="holes" cx="362.52" cy="285.59" r="3.81"/>
+  <circle class="holes" cx="372.78" cy="278.33" r="3.81"/>
+  <circle class="holes" cx="382.08" cy="269.85" r="3.81"/>
+  <circle class="holes" cx="390.26" cy="260.3" r="3.81"/>
+  <circle class="holes" cx="397.21" cy="249.82" r="3.81"/>
+  <circle class="holes" cx="402.81" cy="238.56" r="3.81"/>
+  <circle class="holes" cx="406.99" cy="226.7" r="3.81"/>
+  <circle class="holes" cx="409.68" cy="214.42" r="3.81"/>
+  <circle class="holes" cx="410.84" cy="201.9" r="3.81"/>
+  <circle class="holes" cx="410.45" cy="189.33" r="3.81"/>
+  <circle class="holes" cx="408.53" cy="176.9" r="3.81"/>
+  <circle class="holes" cx="405.08" cy="164.8" r="3.81"/>
+  <circle class="holes" cx="400.18" cy="153.22" r="3.81"/>
+  <circle class="holes" cx="393.89" cy="142.33" r="3.81"/>
+  <circle class="holes" cx="386.32" cy="132.3" r="3.81"/>
+  <circle class="holes" cx="377.56" cy="123.27" r="3.81"/>
+  <circle class="holes" cx="367.76" cy="115.38" r="3.81"/>
+  <circle class="holes" cx="357.07" cy="108.76" r="3.81"/>
+  <circle class="holes" cx="345.65" cy="103.51" r="3.81"/>
+  <circle class="holes" cx="333.66" cy="99.7" r="3.81"/>
+  <circle class="holes" cx="321.3" cy="97.38" r="3.81"/>
+  <circle class="holes" cx="308.75" cy="113.03" r="3.81"/>
+  <circle class="holes" cx="286.56" cy="115.95" r="3.81"/>
+  <circle class="holes" cx="265.89" cy="124.51" r="3.81"/>
+  <circle class="holes" cx="248.13" cy="138.13" r="3.81"/>
+  <circle class="holes" cx="234.51" cy="155.89" r="3.81"/>
+  <circle class="holes" cx="225.95" cy="176.56" r="3.81"/>
+  <circle class="holes" cx="223.03" cy="198.75" r="3.81"/>
+  <circle class="holes" cx="225.95" cy="220.94" r="3.81"/>
+  <circle class="holes" cx="234.51" cy="241.61" r="3.81"/>
+  <circle class="holes" cx="248.13" cy="259.37" r="3.81"/>
+  <circle class="holes" cx="265.89" cy="272.99" r="3.81"/>
+  <circle class="holes" cx="286.56" cy="281.55" r="3.81"/>
+  <circle class="holes" cx="308.75" cy="284.48" r="3.81"/>
+  <circle class="holes" cx="330.94" cy="281.55" r="3.81"/>
+  <circle class="holes" cx="351.61" cy="272.99" r="3.81"/>
+  <circle class="holes" cx="369.37" cy="259.37" r="3.81"/>
+  <circle class="holes" cx="382.99" cy="241.61" r="3.81"/>
+  <circle class="holes" cx="391.55" cy="220.94" r="3.81"/>
+  <circle class="holes" cx="394.48" cy="198.75" r="3.81"/>
+  <circle class="holes" cx="391.55" cy="176.56" r="3.81"/>
+  <circle class="holes" cx="382.99" cy="155.89" r="3.81"/>
+  <circle class="holes" cx="369.37" cy="138.13" r="3.81"/>
+  <circle class="holes" cx="351.61" cy="124.51" r="3.81"/>
+  <circle class="holes" cx="330.94" cy="115.95" r="3.81"/>
+  <path class="holes" d="M262.99,178.75 A11.11,11.11 0 1 0 285.22,178.75 A11.11,11.11 0 1 0 262.99,178.75 Z"/>
+  <circle class="holes" cx="274.1" cy="178.75" r="7.43"/>
+  <path class="holes" d="M297.64,238.75 A11.11,11.11 0 1 0 319.86,238.75 A11.11,11.11 0 1 0 297.64,238.75 Z"/>
+  <circle class="holes" cx="308.75" cy="238.75" r="7.43"/>
+  <path class="holes" d="M332.28,178.75 A11.11,11.11 0 1 0 354.51,178.75 A11.11,11.11 0 1 0 332.28,178.75 Z"/>
+  <circle class="holes" cx="343.4" cy="178.75" r="7.43"/>
+  <rect class="clamp" x="165.88" y="341.62" width="285.75" height="60"/>
+  <line class="datum" x1="130" y1="325.12" x2="487.5" y2="325.12"/>
+  <rect class="cutter" x="178.25" y="323.62" width="31.75" height="3"/>
+  <line class="arrow" x1="214" y1="316.12" x2="254" y2="316.12"/>
+  <text class="label-on-clamp" x="308.75" y="377.62" text-anchor="middle">bench vise jaws</text>
+  <line class="leader" x1="560" y1="330" x2="200" y2="326.12"/>
+  <circle class="leader-dot" cx="200" cy="326.12" r="2"/>
+  <text class="label" x="564" y="326">hacksaw blade, level, seen</text>
+  <text class="label" x="564" y="342">end-on: strokes through the</text>
+  <text class="label" x="564" y="358">thickness; in from the left end</text>
+  <text class="label" x="564" y="374">to the tab, then from the right</text>
+  <line class="leader" x1="560" y1="120" x2="439.85" y2="194.94"/>
+  <circle class="leader-dot" cx="439.85" cy="194.94" r="2"/>
+  <text class="label" x="564" y="116">next tab: turn the rest 90°</text>
+  <text class="label" x="564" y="132">to an uncut edge, that tab at</text>
+  <text class="label" x="564" y="148">the bottom; the fourth cut</text>
+  <text class="label" x="564" y="164">frees the plate: hold it</text>
+  <line class="leader" x1="560" y1="224" x2="479.5" y2="325.12"/>
+  <circle class="leader-dot" cx="479.5" cy="325.12" r="2"/>
+  <text class="label" x="564" y="220">the cut line: .02 under the</text>
+  <text class="label" x="564" y="236">plate's edge, .26 above the</text>
+  <text class="label" x="564" y="252">jaws</text>
+</svg>

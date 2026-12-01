@@ -47,10 +47,15 @@ from _drawing_notes import add_property_linked_note
 from _drawing_projection import model_point_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed
+from _feature_requirements import part_metadata, requirement
 from _gear_drawing_entities import visible_circle_edge
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
+from _gtol_torus import TorusFace
 from _machinist_review_mode import MachinistReviewMode
 from _native_axis_datum import add_native_axis_datum
 from _paths import CAD_ROOT
+from _printed_limits import drilled_limits, limits
 from _session import run_build
 from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import (
@@ -134,6 +139,231 @@ CENTRE_LINE_OVERRUN_MM = 3.0
 # frame sits below the 24-hole circle callout, left of the title block.
 _POSITION_HOLE_DEG = 90.0 - 20 * 360.0 / 57
 POSITION_FRAME_XY = (0.222, 0.088)
+
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in
+# the spec's model frame: the plate's axis model Z through the origin, the
+# back face (seats on the head) at Z0, the front face (the counterbores' side,
+# toward the index arm) at Z = THICKNESS. Each index circle is one feature,
+# its seed hole on +Y and every hole of the circle among its faces; the three
+# mounting holes are one feature each, their counterbores one feature. The
+# declarations print nothing. The sheet's one note (the head's naming) is its
+# DRAWING_NOTES, which the feature manifest records.
+DRAWING_NOTES = part.HEAD_NOTE
+_SELF = "draw_dt_cone_gear_tl_index_plate"
+_P = part.DRAWING_PRECISION_BY_NAME
+_PRINTED = ("GLOBALS", "UNIT", (_SELF, "FACE_KEEP"))
+part_metadata(
+    model_sources=("__frame__", "GLOBALS"),
+    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
+    datums={
+        part.BORE_DATUM: (
+            {"feature": "bore", "surface": "bore cylinder"},
+            ("BORE_DATUM", (_SELF, "_position_index_holes")),
+        )
+    },
+)
+requirement(
+    "back_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), 0.0),),
+    requirements=("plane",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": 0.0}, ("__frame__",)),
+        "outward": ([0.0, 0.0, -1.0], ("__frame__",)),
+    },
+)
+# The thickness is the bar's as supplied (owner ruling 2026-11-25, option B).
+requirement(
+    "front_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), part.THICKNESS),),
+    requirements=("thickness",),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "z", "value": part.THICKNESS},
+            ("THICKNESS",),
+        ),
+        "outward": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "thickness": (
+            limits(part.THICKNESS, _P["PlateThick"], unit=part.UNIT),
+            ("THICKNESS", "UNIT", (_SELF, "EDGE_KEEP")),
+        ),
+        "thickness_nominal": (part.THICKNESS, ("THICKNESS",)),
+        "thickness_from": ("back_face", ((_SELF, "EDGE_KEEP"),)),
+        "supplied_thickness_band": (
+            [
+                part.THICKNESS - part.SUPPLIED_THICKNESS_BAND,
+                part.THICKNESS + part.SUPPLIED_THICKNESS_BAND,
+            ],
+            ("THICKNESS", "SUPPLIED_THICKNESS_BAND"),
+        ),
+    },
+    precision={"thickness": _P["PlateThick"]},
+)
+requirement(
+    "outside",
+    kind="outside_cylinder",
+    faces=(CylinderFace(part.PLATE_DIA),),
+    requirements=("dia",),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("__frame__",)),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "dia": (limits(part.PLATE_DIA, _P["PlateDia"], unit=part.UNIT), ("PLATE_DIA", *_PRINTED)),
+        "nominal_dia": (part.PLATE_DIA, ("PLATE_DIA",)),
+        "length_nominal": (part.THICKNESS, ("THICKNESS",)),
+    },
+    precision={"dia": _P["PlateDia"]},
+)
+# Datum A: bored to the BS-0 head's plate hub, the hub the gauge (the sheet
+# prints no band: it enters with no shake).
+requirement(
+    "bore",
+    kind="bore",
+    faces=(CylinderFace(part.BORE_DIA),),
+    requirements=("dia_ref", "fit"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("__frame__",)),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "dia_ref": (part.BORE_DIA, ("BORE_DIA", *_PRINTED)),
+        "thru": (True, ("CALLOUTS_BELOW",)),
+        "process": ("bore", ("CALLOUTS_BELOW",)),
+        "mate": ("BS-0 head plate hub", ("HEAD", "CALLOUTS_BELOW")),
+        "mate_dia_nominal": (part.HUB_DIA, ("HUB_DIA",)),
+        "fit": ("hub enters, no shake", ("CALLOUTS_BELOW",)),
+        "datum": (part.BORE_DATUM, ("BORE_DATUM", (_SELF, "_position_index_holes"))),
+        "callout": (part.CALLOUTS_BELOW["BoreDia"], ("CALLOUTS_BELOW",)),
+    },
+    precision={"dia_ref": _P["BoreDia"]},
+)
+
+
+def _circle_centres(pcd_mm: float, count: int, seed_deg: float) -> list[tuple[float, float]]:
+    """Model XY of ``count`` holes equally spaced on ``pcd_mm``, the first at
+    ``seed_deg`` (the build's seed hole), anticlockwise."""
+    return [
+        (
+            pcd_mm / 2.0 * math.cos(math.radians(seed_deg + 360.0 * k / count)),
+            pcd_mm / 2.0 * math.sin(math.radians(seed_deg + 360.0 * k / count)),
+        )
+        for k in range(count)
+    ]
+
+
+# Each index circle: its seed hole on +Y, drilled #31 through from the front
+# face, the DRILLED HOLES band, its BASIC circle and the position zone to A.
+for _count in part.RING_COUNTS:
+    _pcd = part.RING_PCDS[_count]
+    requirement(
+        f"holes_{_count}",
+        kind="hole",
+        faces=tuple(
+            CylinderFace(part.INDEX_HOLE_DIA, contains_x_mm=_x, contains_y_mm=_y)
+            for _x, _y in _circle_centres(_pcd, _count, 90.0)
+        ),
+        requirements=("dia", "position", "web_min"),
+        fields={
+            "at": ([0.0, _pcd / 2.0, part.THICKNESS], ("RING_PCDS", "THICKNESS")),
+            "axis": ([0.0, 0.0, -1.0], ("__frame__",)),
+            "dia": (
+                drilled_limits(part.INDEX_HOLE_DIA, part.INDEX_HOLE_PLACES, unit=part.UNIT),
+                ("INDEX_HOLE_DIA", "INDEX_HOLE_PLACES", "UNIT", (_SELF, "FACE_KEEP")),
+            ),
+            "nominal_dia": (part.INDEX_HOLE_DIA, ("INDEX_HOLE_DIA",)),
+            "thru": (True, ("CALLOUTS_BELOW",)),
+            "process": ("drill", ("CALLOUTS_BELOW",)),
+            "drill": (part.INDEX_HOLE_DRILL, ("INDEX_HOLE_DRILL", "CALLOUTS_BELOW")),
+            "count": (_count, ("RING_COUNTS", "CALLOUTS_ABOVE")),
+            "seed_deg": (90.0, ("__frame__",)),
+            "circle_dia_nominal": (_pcd, ("RING_PCDS", "BASIC_DIMENSIONS")),
+            "circle_dia_basic": (True, ("BASIC_DIMENSIONS",)),
+            "position": (part.INDEX_POSITION, ("INDEX_POSITION", "GEOMETRIC_TOLERANCES_IN")),
+            "position_datum": (
+                part.BORE_DATUM,
+                ("BORE_DATUM", (_SELF, "_position_index_holes")),
+            ),
+            "web_min": (part.WEB_MIN_PRINTED * part.INCH, ("WEB_MIN_PRINTED", "WEB_CALLOUT")),
+            "mate": ("BS-0 head index pin", ("HEAD", "CALLOUTS_BELOW")),
+            "callout": (
+                part.CALLOUTS_BELOW[part.PRINTED_HOLE],
+                ("CALLOUTS_BELOW", "PRINTED_HOLE"),
+            ),
+        },
+        precision={"dia": part.INDEX_HOLE_PLACES, "circle_dia_nominal": _P[f"Ring{_count}Pcd"]},
+    )
+# The three mounting holes, 15/64 drilled through from the front face, on
+# their bolt circle at the build's seed angle and the pattern's 120 steps.
+_MOUNT_CENTRES = _circle_centres(part.MOUNT_PCD, part.MOUNT_COUNT, part.MOUNT_SEED_DEG)
+for _index, (_x, _y) in enumerate(_MOUNT_CENTRES, 1):
+    requirement(
+        f"mount_hole_{_index}",
+        kind="hole",
+        faces=(CylinderFace(part.MOUNT_HOLE_DIA, contains_x_mm=_x, contains_y_mm=_y),),
+        requirements=("dia", "bolt_circle_dia"),
+        fields={
+            "at": ([_x, _y, part.THICKNESS], ("MOUNT_PCD", "MOUNT_SEED_DEG", "THICKNESS")),
+            "axis": ([0.0, 0.0, -1.0], ("__frame__",)),
+            "dia": (
+                drilled_limits(part.MOUNT_HOLE_DIA, _P["MountHoleDia"], unit=part.UNIT),
+                ("MOUNT_HOLE_DIA", *_PRINTED),
+            ),
+            "nominal_dia": (part.MOUNT_HOLE_DIA, ("MOUNT_HOLE_DIA",)),
+            "thru": (True, ("CALLOUTS_BELOW",)),
+            "process": ("drill", ("CALLOUTS_BELOW",)),
+            "bolt_circle_dia": (
+                limits(part.MOUNT_PCD, _P["MountPcd"], unit=part.UNIT),
+                ("MOUNT_PCD", *_PRINTED),
+            ),
+            "bolt_circle_dia_nominal": (part.MOUNT_PCD, ("MOUNT_PCD",)),
+            "angle_deg": (
+                (part.MOUNT_SEED_DEG + 360.0 * (_index - 1) / part.MOUNT_COUNT) % 360.0,
+                ("MOUNT_SEED_DEG", "MOUNT_COUNT"),
+            ),
+            "count": (part.MOUNT_COUNT, ("MOUNT_COUNT", "CALLOUTS_ABOVE")),
+            "mate": ("BS-0 head screws", ("HEAD", "CALLOUTS_BELOW")),
+        },
+        precision={"dia": _P["MountHoleDia"], "bolt_circle_dia": _P["MountPcd"]},
+    )
+# Their counterbores from the front face: the wall, the floor and its corner.
+requirement(
+    "counterbores",
+    kind="counterbore",
+    faces=(
+        CylinderFace(part.CBORE_DIA),
+        PlanarFace((0.0, 0.0, 1.0), part.THICKNESS - part.CBORE_DEPTH),
+        TorusFace(part.CBORE_DIA / 2.0 - part.CBORE_FLOOR_R, part.CBORE_FLOOR_R),
+    ),
+    requirements=("dia", "depth", "floor_r_max", "wall_min"),
+    fields={
+        "dia": (
+            limits(part.CBORE_DIA, part.CBORE_PLACES, unit=part.UNIT),
+            ("CBORE_DIA", "CBORE_PLACES", "CBORE_CALLOUT"),
+        ),
+        "nominal_dia": (part.CBORE_DIA, ("CBORE_DIA",)),
+        "depth": (
+            limits(
+                part.CBORE_DEPTH,
+                part.CBORE_DEPTH_PLACES,
+                part.CBORE_DEPTH_DEVIATIONS,
+                unit=part.UNIT,
+            ),
+            ("CBORE_DEPTH", "CBORE_DEPTH_DEVIATIONS", "CBORE_CALLOUT"),
+        ),
+        "depth_nominal": (part.CBORE_DEPTH, ("CBORE_DEPTH",)),
+        "depth_from": ("front_face", ("CBORE_CALLOUT",)),
+        "floor_r_max": (part.CBORE_FLOOR_R, ("CBORE_FLOOR_R", "CBORE_FLOOR_CALLOUT")),
+        "wall_min": (
+            part.CBORE_WALL_PRINTED * part.INCH,
+            ("CBORE_WALL_PRINTED", "CBORE_WALL_CALLOUT"),
+        ),
+        "count": (part.MOUNT_COUNT, ("MOUNT_COUNT", "CALLOUTS_ABOVE")),
+        "of": (
+            [f"mount_hole_{k}" for k in range(1, part.MOUNT_COUNT + 1)],
+            ("MOUNT_COUNT",),
+        ),
+        "callout": (part.CBORE_CALLOUT, ("CBORE_CALLOUT",)),
+    },
+    precision={"dia": part.CBORE_PLACES, "depth": part.CBORE_DEPTH_PLACES},
+)
 
 
 @_telemetry.traced("drawing.index_plate_bore_centre_mark")

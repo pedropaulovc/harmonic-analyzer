@@ -1,13 +1,188 @@
-# Placeholder process plan (owner 2026-11-19): the tools this part needs, from
-# quotes-2026-11-17-rev3.xlsx, until its traveler is written. Not enrolled in
-# _process_plans.TRAVELER_STEMS; see cad/process/README.md, "Placeholder plans".
+# Cone gear dividing head index plate MHA-DT-03-TL-01, one off (shop tooling
+# for MHA-DT-03: the BS-0 head's plate with the 57-, 51- and 24-hole circles
+# its stock plates lack). Owner rulings 2026-11-25 (option B): the owned
+# 1/4 x 5 in 6061 bar used at its supplied thickness, faces as supplied, so
+# there is no stock to skim; the screw holes 15/64 thru (owner fact
+# 2026-11-24, the stock plate's) with Ø.35 counterbores interpolated by the
+# 1/4 end mill, depth .150 +.010/-.005 (owner ruling 2026-11-29, TL-01
+# option A), the square end mill's corner leaving the FLOOR R.005 MAX
+# (owner audit 2026-11-29). The bore is the BS-0 head's plate hub's (owner
+# facts 2026-11-24: "hole 0.8270", "hub plate sits on 0.8245"): the hub is
+# the gauge (ENTERS, NO SHAKE); the spec's clearance budget, .827-.832
+# (dt_cone_gear_tl_index_plate_spec.HUB_CLEARANCE over HUB_DIA), is the
+# in-process window.
+#
+# Route (two-model panel consensus, 2026-11-30, PR #3940): one CNC setup on
+# the PM-30MV. Setup 1 at the saw: mike the bar (the T4 gate: its thickness
+# is the plate's), saw a 5.00 in blank off the 1/4 x 5 bar and a 4.85-4.90
+# in spoil plate off the owned 1/2 x 6 bar (narrower than the blank, so the
+# jaws grip the blank alone, as MHA-PN-02's strap on its spoil plate).
+# Setup 2: the spoil plate on 1 in parallels, the blank on it in the vise;
+# 3D-probe zero; dt-cone-gear-tl-index-plate-01-plate spots all 136 holes,
+# drills the 132 index holes #31 and the three screw holes and the bore's
+# centre 15/64, then the 1/4 end mill interpolates the counterbores and
+# the bore; the bore is read in the vise (a spring pass, -02-bore-spring, if
+# small); -03-outline cuts the OD on four tabs. Setup 3 at the bench saws
+# the tabs, deburrs and inspects. No lathe: the placeholder's boring bars
+# and its surface-plate rock check are dropped (the faces are as supplied,
+# the plate is not reworked whatever a rock check finds).
 title = "Cone Gear Dividing Head Index Plate"
-part = "MHA-DT-03-TL-01 Cone Gear Dividing Head Index Plate"
-revision = "placeholder"
-material = "6061-T6511 aluminum, owned 1/4 x 5 in extruded bar"
-stock = "To be written"
+part = "{{cad.drawing_number}}"
+revision = "{{cad.revision}}"
+material = "6061-T6511 aluminium, 1/4 x 5 in extruded bar"
+material_key = "6061-t6511"
+milling_material = "aluminum_6061"
+stock = "Qty {{process.quantity:g}}. 6061-T6511 flat bar, 1/4 x 5 in: one {{process.blank_length_in:.2dot}} in blank. Spoil plate: a {{process.spoil_width_in:.3dot}} in length of 1/2 x 6 in 6061-T6511 flat bar."
 shop = "../shop"
-stock_refs = ["6061-flat-1-4x5"]
+stock_refs = ["6061-flat-1-4x5", "6061-flat-1-2x6-54in"]
+
+# The shop's standing page carries what every traveler shares (units,
+# homing, Feed Hold, tool changes, proving a file); the setups print the
+# route and the run ops the dry cut.
+standing = true
+
+[cad]
+file = "../../out/features/dt_cone_gear_tl_index_plate/features.toml"
+adapter = "drilled_block"
+part = "dt-cone-gear-tl-index-plate"
+
+[parameters]
+quantity = 1
+# The blank: a 5 in length of the 1/4 x 5 in bar, sawn 4.95-5.05 (the
+# saw's stop by steel rule). The plate's centre stands 2.5 in from its left
+# end and from the fixed jaw (the bar's 5 in width), so the OD's cutter
+# passes .28 or more inside every edge (cam.py checks the least).
+# The stock against the model's envelope: the blank's sawn 5 in, the bar's
+# 5 in width and its supplied 1/4 in (the faces as supplied).
+blank_x_in = 5.0
+blank_y_in = 5.0
+blank_z_in = 0.25
+blank_length_in = 5.0
+blank_length_mm = 127.0
+blank_length_min_mm = 125.73
+blank_length_max_mm = 128.27
+blank_width_mm = 127.0
+# The bar's thickness: the drawing's .24-.26 (the front face's band, which
+# the Setup 1 gate holds the bar to). cam.py reads both from the export.
+thickness_min_mm = 6.096
+thickness_max_mm = 6.604
+# The plate's centre in G54 (X0 the blank's left end, Y0 the fixed jaw's
+# face, Z0 the blank's top).
+centre_x_mm = 63.5
+centre_y_mm = -63.5
+# The spoil plate: a length sawn off the owned 1/2 x 6 in bar, its 6 in
+# along the jaws, its sawn 4.85-4.90 across them: .05-.08 narrower than the
+# blank each side, still .05 or more on each 1/8 in thick parallel.
+spoil_width_in = 4.875
+spoil_width_min_mm = 123.19
+spoil_width_max_mm = 124.46
+spoil_length_mm = 152.4
+spoil_thickness_mm = 12.7
+# Machine-capacity inputs (mm): heights above the mill table, tool lengths
+# from spindle nose to tip.
+vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
+vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
+vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
+parallel_height_mm = 25.4        # 1 in parallels (shop-equipment fixtures.parallels-lms-6745).
+parallel_thickness_mm = 3.175    # Their 1/8 in thickness (as dt_arbor_pedestal states for the set).
+# Parallels and spoil plate: the blank's underside above the vise bed.
+support_height_mm = 38.1
+# The jaw tops above the spoil plate's top (the Y touch's room) and above
+# the blank's top on the thickest and the thinnest bar (recomputed).
+jaw_top_over_spoil_mm = 6.8453
+jaw_top_over_blank_min_mm = 0.2413
+jaw_top_over_blank_max_mm = 0.7493
+# The 5 in blank centred on the jaws' 6.25 in: no overhang either side.
+blank_overhang_mm = 0.0
+r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm (as the base-bar plan).
+drill_chuck_gauge_mm = 95.0      # As MHA-PN-02's plan: the keyless chuck on its R8 arbor.
+drill_15_64_oal_mm = 95.25       # 15/64 jobber, 3-3/4 in overall.
+# The 1/4 end mill .50-.75 in out of its collet: the collet's nose stays
+# above the jaw tops at the deepest level (cam.py checks the least).
+em_projection_min_mm = 12.7
+em_projection_max_mm = 19.05
+# Spots: Ø.090 with the #1 centre drill (3/64 pilot, 1/8 body, 60°), under
+# both drills; cam.py computes the depth on the countersink.
+spot_dia_mm = 2.286
+spot_z_mm = -2.1393
+# Each drill's full diameter .020 past the thickest bar's underside into
+# the spoil plate; tips at the drill's 118° point below that.
+drill_past_mm = 0.5
+drill_31_tip_mm = -8.0197
+drill_15_64_tip_mm = -8.8924
+# Speeds and feeds: shop dt.toml settings dt-index-plate-* and
+# endmill-carbide-3fl-1-4-6061 (sources there).
+rpm = 2800
+spot_feed_per_min_mm = 71.12
+drill_31_feed_per_min_mm = 71.12
+drill_15_64_feed_per_min_mm = 213.36
+em_feed_per_min_mm = 469.392
+# Straight plunges of the end mill (into the 15/64 holes, at a tab's far
+# side and at each level's start on the OD): 5 in/min, about a quarter of
+# its side feed (authored, no source on record).
+plunge_feed_per_min_mm = 127.0
+# The end mill's levels: three of .090 (.36 x D), the last .27 deep, .010
+# past the thickest bar's underside and .030 into the spoil plate under the
+# thinnest; the bore's and the OD's.
+level_depth_mm = 2.286
+level_count = 3
+cut_bottom_mm = -6.858
+# The counterbores: the end mill plunged in the 15/64 hole to the depth
+# band's middle (.1525), then once round at r .05 (Ø.35, the band's middle).
+cbore_floor_z_mm = -3.8735
+cbore_path_r_mm = 1.27
+# The bore: at each level the end mill plunges in the 15/64 hole at the
+# centre and goes round at r .150 and r .2795; then once round at r .2895
+# at the last level, Ø.8290 (the .827-.832 window's lower half: a spring
+# pass cuts larger, never smaller).
+bore_rough_r1_mm = 3.81
+bore_rough_r2_mm = 7.0993
+bore_finish_r_mm = 7.3533
+bore_aim_mm = 21.0566
+bore_min_mm = 21.0058
+bore_max_mm = 21.1328
+# The OD: anticlockwise at r 2.0950 (the Ø3.94 band's middle plus the
+# cutter's radius), conventional with M3; the last level hops four tabs at
+# the plate's 0, 90, 180 and 270 degrees, .12 wide at the OD and .04-.06
+# thick (tab top .20 below Z0), sawn off at the bench.
+outline_path_r_mm = 53.213
+tab_width_mm = 3.048
+tab_top_z_mm = -5.08
+tab_thickness_min_mm = 1.016
+tab_thickness_max_mm = 1.524
+# In-process bore reading: telescoping gauge on the 0-1 in micrometer.
+# The OD's band (cad) and the counterbores' depth (cad) are read at the
+# bench.
+
+[[notes]]
+title = "This job"
+rows = [
+  ["Route", "Setup 1 saws the blank and the spoil plate. Setup 2 runs dt-cone-gear-tl-index-plate-01-plate (all holes, counterbores, bore), -02-bore-spring only on a small bore, then -03-outline (the OD on four tabs). Setup 3 saws the tabs, deburrs and checks the finished sizes (ops 190–210)."],
+  ["Faces", "The front face is the blank's top in Setup 2 (Z0), the counterbores' side; the back face seats on the BS-0 head."],
+]
+
+[[tools]]
+id = "saw"
+name = "14 in metal-cutting miter saw"
+short = "saw"
+ref = "saw-evolution-14"
+
+[[tools]]
+id = "file"
+name = "8 in smooth file"
+short = "smooth file"
+ref = "jig-files"
+
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
+
+[[tools]]
+id = "spot"
+name = "#1 carbide centre drill"
+short = "#1 centre drill"
+ref = "centre-drills-carbide-60"
 
 [[tools]]
 id = "drill-31"
@@ -20,27 +195,226 @@ name = "15/64 drill"
 ref = "drill-15-64"  # owner fact 2026-11-24 (stock plate): "3x screw holes thru 15/64"
 
 [[tools]]
-id = "pin-gauges"
-name = "Pin gauges .011-.500"
-ref = "pin-gauges"  # A1-pin-set-061-250, A1-pin-set-061-500-combined
+id = "em-quarter"
+name = "1/4 in carbide end mill"
+short = "1/4 end mill"
+ref = "endmill-carbide-3fl-1-4"  # 3X counterbore Ø.35 interpolated (owner ruling 2026-11-25, option B); its square corner leaves the floor's FLOOR R.005 MAX (owner audit 2026-11-29)
 
 [[tools]]
-id = "endmill-carbide-3fl-1-4"
-name = "1/4 end mill"
-ref = "endmill-carbide-3fl-1-4"  # 3X counterbore Ø.35 x .150 +.010/-.005 deep, interpolated (owner ruling 2026-11-25, option B; depth band owner ruling 2026-11-29, TL-01 option A); its square corner leaves the floor's FLOOR R.005 MAX (owner audit 2026-11-29, inside-corner seats)
+id = "telescoping"
+name = "Telescoping gauges"
+ref = "telescoping-gauges-starrett-s579gz"
 
 [[tools]]
-id = "boring-bars-meda-6045000"
-name = "Lathe boring bars"
-ref = "boring-bars-meda-6045000"  # .827 BORE THRU to the BS-0 head's plate hub, the hub is the gauge (owner facts 2026-11-24: "hole 0.8270", "hub plate sits on 0.8245")
+id = "hacksaw"
+name = "Hacksaw, 12 in blade"
+short = "hacksaw"
+ref = "hacksaw-12"
+
+[[tools]]
+id = "deburr"
+name = "Deburring set (countersink and scraper)"
+short = "deburring set"
+ref = "deburring-set"
 
 [[setups]]
 machine_kind = "other"
-machine = "To be written"
-title = "Traveler to come"
+title = "Saw: check the bar, saw the blank and the spoil plate"
+machine = "Bench and 14 in metal-cutting miter saw"
+indexing = "none"
+diagram = { file = "diagrams/saw.svg", alt = "The 1/4 x 5 in bar with the 5.00 in blank marked at its end and the 1/2 x 6 in bar with the 4.875 in spoil plate marked at its end; the three micrometer spots on the 1/4 bar." }
+envelope = "other"
+vise_hold = "other"
+beam = "other"
 
 [[setups.operations]]
-instruction = "Before anything is cut, check the bar two ways. Mike it: .240 to .260 thick (the sheet's .25 ±.01; Online Metals gives ±.008 for this extruded bar). Lay it on the surface plate, each face down in turn: it must sit without rocking, because the sector arms sweep one face and the other seats on the head. If either check fails, stop and tell the owner. Owner ruling 2026-11-25: the plate is used at its supplied thickness, faces as supplied, so there is no stock to skim it flat."
+instruction = "Mike the 1/4 x 5 bar 1 in from its end: at both edges and the middle."
+inspection = "All three {{cad.front_face_thickness_min_in:.3dot}}–{{cad.front_face_thickness_max_in:.3dot}}, else stop: the plate keeps the bar's thickness, so this bar cannot make it."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.front_face_thickness_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Process not written yet."
+speed_kind = "other"
+tool = "saw"
+drilling = "none"
+sizing = "other"
+instruction = "Each bar flat on the saw's bed, a long edge against the fence. Saw a {{process.blank_length_in:.2dot}} in length off the end of the 1/4 x 5 bar: the blank. Saw a 4.85–4.90 in length off the end of the 1/2 x 6 bar: the spoil plate, narrower than the blank yet on both parallels in Setup 2."
+feed = "saw arm lowered by hand"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "file"
+drilling = "none"
+sizing = "other"
+instruction = "File the burr off every sawn edge of both pieces, so each lies flat on the other."
+
+[[setups]]
+machine_kind = "other"
+title = "CNC mill: holes, counterbores, bore and OD on tabs"
+uses = ["probe", "telescoping"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+indexing = "none"
+machine_ref = "pm-30mv"
+holding = "Two 1 in parallels on the vise bed, one against each jaw; the spoil plate on them, its 6 in along the jaws, centred. The blank on the spoil plate, its as-supplied 5 in edges in the jaws, centred along them: the jaws grip the blank alone, their tops {{process.jaw_top_over_blank_min_mm:in.3dot}}–{{process.jaw_top_over_blank_max_mm:in.3dot}} above its top."
+datum = "Programs dt-cone-gear-tl-index-plate-01-plate (T1–T4) and -03-outline (T4); -02-bore-spring only on a small bore. `G54`: X0 the blank's left end, Y0 the fixed jaw's face, Z0 the blank's top (the front face); +Y toward the fixed jaw. The plate's centre: X{{process.centre_x_mm:in.4dot}} Y{{process.centre_y_mm:in.4dot}}."
+diagram = { file = "diagrams/setup.svg", alt = "Plan, fixed jaw at the top: the blank in the vise on the spoil plate (hidden, narrower), the plate's outline and its holes, the #31 drill at the first hole of the 57-hole circle. Section across the jaws through the plate's centre: the parallels against the jaws, the spoil plate on them, the blank on it gripped by the jaws, the #31 drill to scale entering its spot." }
+envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 5.08], y_span_mm = ["{{process.blank_width_mm}}", 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.thickness_max_mm}}", "{{process.drill_15_64_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_15_64_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_min_mm}}"] }
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_width_mm}}", along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.thickness_min_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.blank_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
+beam = { axis = "y", hold = "solid", extent_mm = [0, "{{process.blank_width_mm}}"], seat = "the spoil plate under the blank's whole face", seat_mm = [0, "{{process.blank_width_mm}}"] }
+
+[[setups.operations]]
+instruction = "Two 1 in parallels on the vise bed, one against each jaw; the spoil plate on them, its 6 in along the jaws, centred, as in Holding. No blank yet."
+
+[[setups.operations]]
+instruction = "`G54` Y0 the fixed jaw's face: 3D probe toward +Y."
+instruction_detailed = "3D probe in; its ball over the spoil plate, .10 below the jaw top. Touch the fixed jaw's face toward +Y: `G10 L20 P1 Y-.0549`. Probe up clear."
+
+[[setups.operations]]
+instruction = "The blank on the spoil plate, as in Holding; close the vise and tap the blank down."
+
+[[setups.operations]]
+instruction = "`G54` X0 the blank's left end, Z0 its top: 3D probe."
+instruction_detailed = "Ball .10 below the blank top, touch its left end toward +X: `G10 L20 P1 X-.0549`. Ball over the plate's centre: `G10 L20 P1 Z0`. Probe out."
+
+[[setups.operations]]
+fluid = "drill"
+speed_kind = "spindle"
+tool = "spot"
+drilling = "none"
+sizing = "other"
+instruction = "Run dt-cone-gear-tl-index-plate-01-plate (`M6 T1`, #1 centre drill, set 2800): spot all 136 holes Ø{{process.spot_dia_mm:in.3dot}}: the three circles, the three screw holes and the bore's centre. Before Cycle Start, brush {{fluid.drill}} over the blank's top."
+settings = "dt-index-plate-spot-6061"
+milling_cuts = [
+  { name = "spots", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = [17.6, 63.5, 109.4] },
+]
+
+[[setups.operations]]
+fluid = "drill"
+speed_kind = "spindle"
+tool = "drill-31"
+drilling = "twist_drill"
+sizing = "other"
+instruction = "Same file, `M6 T2` (#31 drill, set 2800): the 132 index holes through into the spoil plate, no peck, circle by circle from each one's hole toward the fixed jaw. At the stop, brush {{fluid.drill}} over the spots again."
+settings = "dt-index-plate-drill-31-6061"
+hole_depth_mm = "{{process.thickness_max_mm}}"
+peck = "none"
+milling_cuts = [
+  { name = "index holes", kind = "drill", phase = "finish", cutter_dia_mm = 3.048, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_31_feed_per_min_mm}}", stations_mm = [17.6, 63.5, 109.4] },
+]
+
+[[setups.operations]]
+fluid = "drill"
+speed_kind = "spindle"
+tool = "drill-15-64"
+drilling = "twist_drill"
+sizing = "other"
+instruction = "Same file, `M6 T3` (15/64 drill, set 2800): the three screw holes and a hole at the bore's centre, through into the spoil plate, no peck."
+diagram = { file = "diagrams/drill-15-64.svg", alt = "Section across the jaws through the plate's centre: the 15/64 drill, to scale, through the screw hole on the moving jaw's side of the bore; the #31 holes already drilled in this plane." }
+settings = "dt-index-plate-drill-15-64-6061"
+hole_depth_mm = "{{process.thickness_max_mm}}"
+peck = "none"
+milling_cuts = [
+  { name = "screw holes", kind = "drill", phase = "finish", cutter_dia_mm = 5.953125, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_15_64_feed_per_min_mm}}", stations_mm = [55.499, 63.5, 79.502] },
+]
+
+[[setups.operations]]
+fluid = "mill"
+speed_kind = "spindle"
+tool = "em-quarter"
+drilling = "none"
+sizing = "other"
+instruction = "Same file, `M6 T4` (1/4 end mill, {{process.em_projection_min_mm:in.2dot}}–{{process.em_projection_max_mm:in.2dot}} out of the collet, set 2800): each counterbore once round at its depth; then the bore, {{process.level_count:g}} levels each {{process.level_depth_mm:in.3dot}} deeper, and once round at size. At the stop, {{fluid.mill}} on the four 15/64 holes."
+diagram = { file = "diagrams/cbore.svg", alt = "Section across the jaws through the plate's centre: the 1/4 end mill, to scale, at the floor of the counterbore on the moving jaw's side, the bore's 15/64 centre hole beside it." }
+settings = "endmill-carbide-3fl-1-4-6061"
+# The drills' thrust goes into the spoil plate (the setup's solid seat); a
+# side or slot cut's cross force and lift bend the blank between the jaws.
+beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_width_mm}}"], supports_mm = [0, "{{process.blank_width_mm}}"], section_mm = { x = "{{process.blank_length_min_mm}}", z = "{{process.thickness_min_mm}}" } }
+milling_cuts = [
+  { name = "counterbores", kind = "side", phase = "finish", cutter_dia_mm = 6.35, axial_doc_mm = 3.8735, radial_woc_mm = 1.27, stations_mm = [55.499, 63.5, 79.502] },
+  { name = "bore", kind = "slot", phase = "rough", cutter_dia_mm = 6.35, axial_doc_mm = "{{process.level_depth_mm}}", radial_woc_mm = 6.35, stations_mm = [63.5] },
+]
+
+[[setups.operations]]
+instruction = "When the file has ended, spindle stopped: the bore's Ø with a telescoping gauge read on the micrometer, two places 90° apart."
+inspection = "Both {{process.bore_min_mm:in.4dot}}–{{process.bore_max_mm:in.4dot}} (in-process: the hub is .8245; under .8270 it may not enter, over .8320 it shakes). Under: op 130, then read again; still under: op 130 once more, then op 210's hub trial decides. Over: scrap it; saw another blank (Setup 1)."
+gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = ["{{process.bore_min_mm}}", "{{process.bore_max_mm}}"] }]
+
+[[setups.operations]]
+fluid = "mill"
+speed_kind = "spindle"
+tool = "em-quarter"
+drilling = "none"
+sizing = "other"
+instruction = "Only on a bore under {{process.bore_min_mm:in.4dot}}: run dt-cone-gear-tl-index-plate-02-bore-spring (`M6 T4`, set 2800): once round the bore again at size, then op 120 again."
+settings = "endmill-carbide-3fl-1-4-6061"
+# The drills' thrust goes into the spoil plate (the setup's solid seat); a
+# side or slot cut's cross force and lift bend the blank between the jaws.
+beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_width_mm}}"], supports_mm = [0, "{{process.blank_width_mm}}"], section_mm = { x = "{{process.blank_length_min_mm}}", z = "{{process.thickness_min_mm}}" } }
+milling_cuts = [
+  { name = "bore spring", kind = "side", phase = "finish", cutter_dia_mm = 6.35, axial_doc_mm = "{{process.thickness_max_mm}}", radial_woc_mm = 0.0254, stations_mm = [63.5] },
+]
+
+[[setups.operations]]
+fluid = "mill"
+speed_kind = "spindle"
+tool = "em-quarter"
+drilling = "none"
+sizing = "other"
+instruction = "Run dt-cone-gear-tl-index-plate-03-outline (`M6 T4`, set 2800): the OD anticlockwise, {{process.level_count:g}} levels each {{process.level_depth_mm:in.3dot}} deeper; the last lifts over four tabs, {{process.tab_width_mm:in.2dot}} wide. Plunges at {{process.plunge_feed_per_min_mm:in.1f}} in/min. At the stop, {{fluid.mill}} round the OD's line."
+diagram = { file = "diagrams/outline.svg", alt = "Plan: the OD's cutter path round the plate with the four tabs at the plate's left, right, back and front; the 1/4 end mill, to scale, lifting over the tab toward the fixed jaw on the last level. Section through it: the tab left standing on the spoil plate, the end mill's end at the tab's top." }
+settings = "endmill-carbide-3fl-1-4-6061"
+# The drills' thrust goes into the spoil plate (the setup's solid seat); a
+# side or slot cut's cross force and lift bend the blank between the jaws.
+beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_width_mm}}"], supports_mm = [0, "{{process.blank_width_mm}}"], section_mm = { x = "{{process.blank_length_min_mm}}", z = "{{process.thickness_min_mm}}" } }
+milling_cuts = [
+  { name = "outline", kind = "slot", phase = "finish", cutter_dia_mm = 6.35, axial_doc_mm = "{{process.level_depth_mm}}", radial_woc_mm = 6.35, traverse_mm = [10.287, 116.713] },
+]
+
+[[setups.operations]]
+instruction = "Unclamp; lift the blank off the spoil plate with the plate in it on its tabs."
+
+[[setups]]
+machine_kind = "other"
+title = "Bench: saw the tabs, deburr, inspect"
+machine = "Bench, bench vise"
+indexing = "none"
+diagram = { file = "diagrams/tabs.svg", alt = "Front view: the blank upright in the bench vise, front face toward the viewer, an uncut edge in the jaws; the plate inside the frame on its four tabs; the cut line .02 under the plate's edge at the bottom tab; the hacksaw blade level, seen end-on, sawing in from the left end toward the tab." }
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "hacksaw"
+drilling = "none"
+sizing = "other"
+instruction = "The blank upright in the bench vise, front face toward you, an uncut edge .25 in into the jaws, the tab at the bottom. Saw along the line .02 under the plate's edge there, the blade level, strokes through the thickness: in from each end of the line to the tab. Hold the rest as it parts; turn it 90° to the next uncut edge and saw the next tab the same way; the fourth cut frees the plate."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "file"
+drilling = "none"
+sizing = "other"
+instruction = "File each tab's stub (.02) flush with the OD, then break the OD's edges on both faces, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "deburr"
+drilling = "none"
+sizing = "other"
+instruction = "Every small hole's mouth on both faces and the counterbores' edges: a light turn of the countersink; the bore's two edges: the scraper. Edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
+
+[[setups.operations]]
+instruction = "Measure the OD with calipers at three places 60° apart."
+inspection = "Each {{cad.outside_dia_min_in:.2dot}}–{{cad.outside_dia_max_in:.2dot}}."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outside_dia_band_mm}}" }]
+
+[[setups.operations]]
+instruction = "Each counterbore's depth: the calipers' depth rod from the front face to its floor."
+inspection = "Each {{cad.counterbores_depth_min_in:.3dot}}–{{cad.counterbores_depth_max_in:.3dot}}."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.counterbores_depth_band_mm}}" }]
+
+[[setups.operations]]
+instruction = "On the BS-0 head: the plate on its hub, front face out; its three screws in. Set the index pin to each circle in turn and swing the crank round it: the holes' size and their place on the bore come from the drills and the program's path, cut from one zero in one clamping, and this proves them."
+diagram = { file = "diagrams/inspect.svg", alt = "The finished plate from the front face: the OD read across with calipers, a counterbore's depth with the depth rod from the front face, the index pin's circles and the bore on the BS-0 head's hub." }
+inspection = "The hub enters with no shake; each screw head below the front face; on each circle the pin drops into the holes all round, the far side included."
+gauge_checks = "other"

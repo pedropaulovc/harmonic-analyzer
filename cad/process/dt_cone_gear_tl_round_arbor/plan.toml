@@ -1,28 +1,491 @@
-# Placeholder process plan (owner 2026-11-19): the tools this part needs, from
-# its drawing's callouts, until its traveler is written. Not enrolled in
-# _process_plans.TRAVELER_STEMS; see cad/process/README.md, "Placeholder plans".
+# Round cutting arbor MHA-DT-03-TL-07, one off, on the manual PM-1127VF-LB
+# (owner ruling 2026-11-21: turned parts get lathe travelers, no NC). It
+# carries T024 (MHA-DT-03-T024) in the BS-0 3-jaw for its teeth; the seat is a
+# sliding fit matched to T024's reamed bore (drawing note 1), so T024 is made
+# first and tried on the seat while the arbor is still on the bar.
+#
+# Route (registry process: one chucking, no centre holes, part off and face
+# the grip end): a 4 in piece sawn off the 5/8 1018 bar. Setup 1, the piece
+# .32 out of the 3-jaw: face the sawn end, turn a Ø.110 pilot .20 long on it
+# and centre-drill the pilot; the stub so made (.30 beyond the thread's end
+# plane, Z0) carries the tailstock dead centre and is cut off, so the arbor
+# leaves with no centre hole (traveler-guidelines T16: a centre hole only in
+# an end later cut off). Setup 2, the piece drawn out to its full stickout
+# and the dead centre in the stub: the grip, the neck, the seat (roughed),
+# the pilot and the thread blank turned with the AR toward the chuck, the
+# thread relief plunged with the P1 blade (its .0625 width is the relief's
+# .06), the shoulder groove and the seat-end root with the sharp-nose tool,
+# the #8-32 single-pointed (owner 2026-11-19; no #8-32 die is on record) and
+# tried on the kit's nut, then the seat finished to T024 and tried. The stub
+# is cut off at Z0 with the blade (the last Ø.04 after the centre is
+# withdrawn) and the arbor parted off .02 long at the grip end, near the
+# jaws. Setup 3 faces the grip end to the 2.56 length in the 3-jaw over a
+# brass shim wrap on the grip. Bench: the thread end's pip, edges, the nut.
+#
+# Why the pilot: the threading bit starts each pass in air beyond the thread's
+# end, so the stub's outer .20 is turned under the #8-32's least root (.1188,
+# dt_cone_gear_tl_round_arbor_spec THREAD_ROOT_MIN); it is turned with the
+# piece only .32 out (2.9 × its Ø.110, inside lathe_holding's 3 × Ø), before
+# the centre is drilled in it. Every Setup 2 pass starts at Z+.20 over the
+# pilot, where the dead centre's 60° point (in a Ø.07 countersink at Z+.30)
+# stands clear of the tool; Op 50's dry run proves it.
+#
+# The seat (note 1: a sliding fit matched to T024's bore, clearance
+# .0000-.0013): T024's bore is read with the minus pin gauges (.001 steps),
+# P the largest pin that enters, so the bore is at least P - .0002 (a minus
+# pin is its size to .0002 under) and under P + .001. The seat is turned
+# down from P + .0008 in .0002 passes and T024 tried after each; it is
+# accepted when T024 slides on (some clearance) and the seat mikes at least
+# P - .0003 (at most .0013 under the largest bore P + .001 allows). The
+# features bind the seat as the window that fit leaves over T024's printed
+# .2510-.2518 bore (Ø.2505-.2510), which the turning screens read.
+#
+# Stock: the 5/8 1018 bar on hand (cad/config/shop-equipment/stock-bought.toml
+# 1018-round-5-8). Flagged: the sharp-nose tool is to order and the minus pin
+# gauges are bought, not received (the sheet's To buy rows). The thread is
+# accepted on the kit's #8-32 nut (fixtures.dt-cone-gear-round-arbor-nut, on
+# hand); no #8-32 class 2A ring gauge is on record.
 title = "Round Cutting Arbor"
-part = "MHA-DT-03-TL-07 Round Cutting Arbor"
-revision = "placeholder"
-material = "low-carbon cold-finished steel round, 5/8 in, ASTM A108 (12L14 or 1018)"
-stock = "To be written"
+part = "{{cad.drawing_number}}"
+revision = "{{cad.revision}}"
+material = "1018 cold-finished steel round, 5/8 in (drawing: low-carbon steel, e.g. 12L14 CF)"
+stock = "Ø{{process.stock_dia_in:.3dot}} bar, for {{process.quantity}} arbor: saw a {{process.bar_length_in:g}} in piece off for the lathe, never the whole bar (it would run out past the spindle's rear end)."
 shop = "../shop"
 stock_refs = ["1018-round-5-8"]
+material_key = "lathe-1018-cold-finished"
+turning_material = "steel_1018"
+
+# The shop's standing page carries what every traveler shares (units, lathe
+# speeds, coolant); This job says what only this arbor needs.
+standing = true
+
+[[notes]]
+title = "This job"
+rows = [
+  ["Made first", "T024 (MHA-DT-03-T024), its bore reamed: the seat is turned to it and tried on it in Setup 2. Have T024 and the kit's #8-32 nut at the lathe."],
+]
+
+[cad]
+file = "../../out/features/dt_cone_gear_tl_round_arbor/features.toml"
+adapter = "turned_shaft"
+part = "dt-cone-gear-tl-round-arbor"
+
+[parameters]
+quantity = 1
+stock_dia_in = 0.625
+# A 4 in piece sawn off the 48 in bar (authored; fleet rule, Main
+# 2026-11-22: no bar past the rear of the spindle). Setup 2 holds .875 of it
+# in the jaws (over chuck_grip_in), the rest out.
+bar_length_in = 4.0
+chuck_grip_in = 0.75
+# Off the arriving end: .02 to face the sawn end square and the .30 stub that
+# carries the dead centre (centre_stub_in), cut off at Z0 in Op 190.
+face_allowance_in = 0.32
+centre_stub_in = 0.3
+centre_stub_mm = 7.62
+# The grip end is parted .02 long and faced to the length in Setup 3.
+regrip_allowance_in = 0.02
+# Parting kerf: the P1 blade's width plus .0125 (authored), for wander.
+part_kerf_in = 0.075
+# The P1 cutoff blade's width: its record (cad/config/shop-equipment/
+# tools-cutting.toml tools.cutoff-blade-p1 width_in, the makers' 1/16 in).
+blade_width_in = 0.0625
+parts_per_pull = 1
+# The jaws stand .15 behind the part-off kerf, so the grip's pass (to
+# grip_turn_end_z_mm, past the kerf) ends .10 short of them.
+jaw_clearance_in = 0.15
+grip_turn_end_z_mm = -68.707
+# Setup 1: the piece .32 out of the jaw fronts (jaws at Z0), the sawn end
+# faced to Z+.300; the stub's outer .20 turned to the pilot. .32 is 2.9 ×
+# the pilot's Ø.110 (lathe_holding: 3 × Ø unsupported).
+short_stickout_mm = 8.128
+pilot_dia_in = 0.11
+pilot_dia_mm = 2.794
+pilot_start_z_mm = 8.128
+pilot_end_z_in = 0.1
+pilot_end_z_mm = 2.54
+# Setup 2: every pass starts here, over the pilot, clear of the dead centre.
+turn_start_z_in = 0.2
+turn_start_z_mm = 5.08
+# The seat roughed .008 over T024's largest bore (.2518) for the sharp-nose
+# tool's finishing passes; the pilot turned by the AR to .010 short of the
+# seat's end (the sharp-nose tool takes the last .010 and the root).
+seat_rough_dia_in = 0.26
+seat_rough_dia_mm = 6.604
+pilot_rough_end_z_in = -0.56
+pilot_rough_end_z_mm = -14.224
+# The thread blank's aim inside the #8-32 UNC-2A major .1571-.1631.
+thread_blank_dia_in = 0.16
+thread_blank_dia_mm = 4.064
+# AR passes (turning_deflection): rough on the large sections, light on the
+# thread blank between the chuck and the centre.
+rough_radial_doc_mm = 0.762
+seat_rough_doc_mm = 0.508
+blank_radial_doc_mm = 0.127
+turn_feed_mm_rev = 0.1016
+# The seat's finishing passes with the sharp-nose tool, .001 on the diameter
+# and .0002 at the end, at .001 in/rev.
+seat_finish_doc_mm = 0.0127
+seat_feed_mm_rev = 0.0254
+# Single-pointing: the compound feeds at 29°, so at full depth (about .022 of
+# compound travel for #8-32's .0192 depth) the point leads the carriage DRO
+# by about .011 toward the chuck. Backed out from DRO Z-.325 and clear by
+# Z-.350 (70 rpm × 1/32 in = .036 in/s, about .7 s): on the deepest pass the
+# point leaves about Z-.336 and is clear by about Z-.361, inside the relief
+# (Z-.3275 to Z-.390).
+thread_retract_start_in = 0.325
+thread_retract_clear_in = 0.35
+# Setup 3: the grip end out of the jaw fronts over the shim wrap.
+grip_stickout_in = 0.25
+grip_stickout_mm = 6.35
 
 [[tools]]
-id = "threading-bits-lms-6685"
-name = "5/16 HSS threading bit"
-ref = "threading-bits-lms-6685"  # drawing callout 2026-11-20: #8-32 UNC thread end (#2356)
+id = "ar"
+name = "AR turning tool"
+short = "AR turning tool"
+ref = "lathe-ar-tcmt-hfp"
 
 [[tools]]
-id = "lathe-tool-sharp-nose"
-name = "Lathe turning tool, nose radius .004 in or less, tip under .016 wide (the sharp-nose tool)"
-ref = "lathe-tool-sharp-nose"  # drawing callout 2026-11-29 (owner audit, inside-corner seats): detail A's shoulder groove Ø.22 X .02, 2X R.004 MAX, and the seat-end root R.010 MAX
+id = "centre-drill"
+name = "Centre drill, carbide 60°, size 1"
+short = "#1 centre drill"
+ref = "centre-drills-carbide-60"
+
+[[tools]]
+id = "dead-centre"
+name = "MT3 dead centre"
+ref = "dead-centre-mt3"
+
+[[tools]]
+id = "blade"
+name = "P1 HSS cutoff blade"
+ref = "cutoff-blade-p1"
+
+[[tools]]
+id = "sharp"
+name = "Sharp-nose turning tool, nose R.004 max"
+ref = "lathe-tool-sharp-nose"
+
+[[tools]]
+id = "thread"
+name = "60° HSS threading bit, 5/16 in"
+ref = "threading-bits-lms-6685"
+
+[[tools]]
+id = "nut"
+name = "The kit's #8-32 hex nut (McMaster 90480A009)"
+ref = "dt-cone-gear-round-arbor-nut"
+
+[[tools]]
+id = "pins"
+name = "Minus pin gauges, .250 to .253"
+ref = "pin-gauges-minus"
+
+[[tools]]
+id = "file"
+name = "Smooth file"
+short = "smooth file"
+ref = "jig-files"
+
+[[setups]]
+machine_kind = "lathe"
+title = "Short: face the sawn end, turn the stub's tip, centre-drill it"
+machine = "PM-1127VF-LB lathe"
+indexing = "none"
+machine_ref = "pm-1127vf-lb"
+holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} × {{process.bar_length_in:g}} in piece, {{process.short_stickout_mm:in.2dot}} in out of the jaw fronts (rule), the rest in the jaws and the chuck."
+datum = "Z0 (carriage DRO) the thread's end plane, {{process.centre_stub_in:.3dot}} in back from the end faced in Op 10."
+diagram = { file = "diagrams/short.svg", alt = "To scale: the 5/8 piece .32 out of the 3-jaw; the AR tool facing the sawn end to Z+.300; the stub tip Ø.110 to come on the stub's outer .20." }
+lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.short_stickout_mm}}", minimum_diameter_mm = "{{process.pilot_dia_mm}}", support = "none" }
+turning_support = { kind = "chuck_only", chuck_z_mm = 0.0 }
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Face the sawn end square, about .02 off, to the centre with no pip. Set the DRO Z to +{{process.centre_stub_in:.3dot}} on it: Z0 is the thread's end plane, the {{process.centre_stub_in:.2dot}} in beyond it a stub for the centre."
+settings = "lathe-ar-1018"
+power_feed = "cross"
+cut_diameter_mm = "{{cad.stock_dia_mm}}"
+
+[[setups.operations]]
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Stub tip", phase = "rough", start_z_mm = "{{process.pilot_start_z_mm}}", end_z_mm = "{{process.pilot_end_z_mm}}", kept_start_z_mm = "{{process.centre_stub_mm}}", kept_end_z_mm = "{{process.pilot_end_z_mm}}", start_diameter_mm = "{{cad.stock_dia_mm}}", end_diameter_mm = "{{process.pilot_dia_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{process.pilot_dia_mm}}" },
+]
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Turn the stub's tip from the faced end to Z+{{process.pilot_end_z_in:.3dot}} to Ø{{process.pilot_dia_in:.3dot}} (.105–.112, calipers), passes of .030 or less on the radius, square shoulder: the threading bit starts its passes over it in Setup 2."
+settings = "lathe-ar-1018"
+power_feed = "longitudinal"
+cut_diameter_mm = "{{process.pilot_dia_mm}}"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "centre-drill"
+drilling = "none"
+sizing = "other"
+instruction = "Centre-drill the stub tip's end with the size 1 centre drill from the tailstock chuck, to about Ø.07 at the countersink."
+diagram = { file = "diagrams/short-centre.svg", alt = "To scale across: the size 1 centre drill from the tailstock in the stub tip's end, its countersink about Ø.07." }
+settings = "lathe-centre-1018"
+cut_diameter_mm = 1.191
+
+[[setups]]
+machine_kind = "lathe"
+title = "Long, on the dead centre: turn, relieve, groove, thread, fit the seat, cut off"
+uses = ["dead-centre", "nut", "pins"]
+machine = "PM-1127VF-LB lathe"
+indexing = "none"
+machine_ref = "pm-1127vf-lb"
+holding = "Loosen the jaws, draw the piece out until the stub's faced end stands {{cad.stickout_in:.3dot}} in from the jaw fronts (rule), and tighten: {{process.bar_length_in:g}} − {{cad.stickout_in:.3dot}} in stays in the jaws. The tailstock dead centre in the stub tip's centre hole until Op 190; the tailstock backed off only where an op says."
+datum = "Z0 (carriage DRO) the thread's end plane again: each tool is touched on the stub's faced end and set to Z+{{process.centre_stub_in:.3dot}} (Ops 50, 140), the sharp-nose tool on the shoulder (Op 120), the blade as its ops say."
+diagram = { file = "diagrams/long.svg", alt = "To scale: the piece {{cad.stickout_in:.2dot}} out of the 3-jaw, the dead centre in the stub tip; the AR tool turning the grip Ø.61 from Z+.20 toward the chuck, past the part-off kerf." }
+lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.step_relief_turn_min_mm}}", support = "tailstock" }
+turning_support = { kind = "tailstock", chuck_z_mm = "{{cad.jaw_z_mm}}", centre_z_mm = "{{process.centre_stub_mm}}" }
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Swap the drill chuck for the dead centre, a dab of {{fluid.centre}} on its point; bring it into the centre hole just snug and lock the tailstock and quill. Recheck it snug before each pass: the piece lengthens as it warms."
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "AR tool: spindle stopped, touch it on the stub's faced end and set DRO Z+{{process.centre_stub_in:.3dot}}. By hand: its point at Z+{{process.turn_start_z_in:.3dot}} over the stub tip clears the dead centre with daylight; run the carriage to Z{{process.grip_turn_end_z_mm:in.3dot}}: the tool stays clear of the jaws."
+
+[[setups.operations]]
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Grip", phase = "rough", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{process.grip_turn_end_z_mm}}", kept_start_z_mm = "{{cad.outer_far_out_near_z_mm}}", kept_end_z_mm = "{{process.grip_turn_end_z_mm}}", start_diameter_mm = "{{cad.stock_dia_mm}}", end_diameter_mm = "{{cad.outer_dia_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}" },
+]
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Turn the grip from Z+{{process.turn_start_z_in:.3dot}} to Z{{process.grip_turn_end_z_mm:in.3dot}}, past the part-off kerf, to Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}} (aim .610)."
+settings = "lathe-ar-1018"
+power_feed = "longitudinal"
+cut_diameter_mm = "{{cad.outer_dia_mm}}"
+inspection = "Grip Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}, micrometer, spindle stopped; over: another pass."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }]
+
+[[setups.operations]]
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Neck", phase = "rough", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{cad.step_neck_far_out_far_z_mm}}", kept_start_z_mm = "{{cad.step_neck_far_out_near_z_mm}}", kept_end_z_mm = "{{cad.step_neck_far_out_far_z_mm}}", start_diameter_mm = "{{cad.outer_dia_mm}}", end_diameter_mm = "{{cad.step_neck_dia_mm}}", max_radial_doc_mm = "{{process.rough_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{cad.step_neck_turn_min_mm}}" },
+]
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Turn from Z+{{process.turn_start_z_in:.3dot}} to the grip's step at Z{{cad.step_neck_far_out_far_z_mm:in.3dot}} to the neck's Ø{{cad.step_neck_dia_min_in:.2dot}}–{{cad.step_neck_dia_max_in:.2dot}} (aim .400), passes of .030 or less on the radius, the step square."
+settings = "lathe-ar-1018"
+power_feed = "longitudinal"
+cut_diameter_mm = "{{cad.step_neck_dia_mm}}"
+inspection = "Neck Ø{{cad.step_neck_dia_min_in:.2dot}}–{{cad.step_neck_dia_max_in:.2dot}}, calipers; over: another pass."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.step_neck_dia_band_mm}}" }]
+
+[[setups.operations]]
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Seat rough", phase = "rough", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{cad.step_seat_far_out_far_z_mm}}", kept_start_z_mm = "{{cad.step_seat_far_out_near_z_mm}}", kept_end_z_mm = "{{cad.step_seat_far_out_far_z_mm}}", start_diameter_mm = "{{cad.step_neck_dia_mm}}", end_diameter_mm = "{{process.seat_rough_dia_mm}}", max_radial_doc_mm = "{{process.seat_rough_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{process.seat_rough_dia_mm}}" },
+]
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Turn from Z+{{process.turn_start_z_in:.3dot}} to the shoulder at Z{{cad.step_seat_far_out_far_z_mm:in.3dot}} to Ø{{process.seat_rough_dia_in:.3dot}} (the seat roughed .009 over), passes of .020 or less on the radius, the shoulder face square."
+settings = "lathe-ar-1018"
+power_feed = "longitudinal"
+cut_diameter_mm = "{{process.seat_rough_dia_mm}}"
+
+[[setups.operations]]
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Pilot", phase = "rough", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{process.pilot_rough_end_z_mm}}", kept_start_z_mm = "{{cad.step_pilot_far_out_near_z_mm}}", kept_end_z_mm = "{{process.pilot_rough_end_z_mm}}", start_diameter_mm = "{{process.seat_rough_dia_mm}}", end_diameter_mm = "{{cad.step_pilot_dia_mm}}", max_radial_doc_mm = "{{process.blank_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{cad.step_pilot_turn_min_mm}}" },
+]
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Turn from Z+{{process.turn_start_z_in:.3dot}} to Z{{process.pilot_rough_end_z_mm:in.3dot}}, .010 short of the seat's end, to the pilot's Ø{{cad.step_pilot_dia_min_in:.3dot}}–{{cad.step_pilot_dia_max_in:.3dot}} (aim .220), passes of .005 or less on the radius."
+settings = "lathe-ar-1018"
+power_feed = "longitudinal"
+cut_diameter_mm = "{{cad.step_pilot_dia_mm}}"
+inspection = "Pilot Ø{{cad.step_pilot_dia_min_in:.3dot}}–{{cad.step_pilot_dia_max_in:.3dot}}, micrometer; over: another pass."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_pilot_dia_band_mm}}" }]
+
+[[setups.operations]]
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Thread blank", phase = "rough", start_z_mm = "{{process.turn_start_z_mm}}", end_z_mm = "{{cad.step_relief_far_out_far_z_mm}}", kept_start_z_mm = "{{cad.step_thread_far_out_near_z_mm}}", kept_end_z_mm = "{{cad.step_thread_far_out_far_z_mm}}", start_diameter_mm = "{{cad.step_pilot_dia_mm}}", end_diameter_mm = "{{process.thread_blank_dia_mm}}", max_radial_doc_mm = "{{process.blank_radial_doc_mm}}", feed_mm_rev = "{{process.turn_feed_mm_rev}}", minimum_diameter_mm = "{{cad.step_thread_turn_min_mm}}" },
+]
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Turn the thread blank from Z+{{process.turn_start_z_in:.3dot}} to the pilot's end at Z{{cad.step_relief_far_out_far_z_mm:in.3dot}} to Ø{{cad.step_thread_dia_min_in:.4dot}}–{{cad.step_thread_dia_max_in:.4dot}} (the #8-32 UNC-2A major, aim .1600), passes of .005 or less on the radius."
+settings = "lathe-ar-1018"
+power_feed = "longitudinal"
+cut_diameter_mm = "{{process.thread_blank_dia_mm}}"
+inspection = "Blank Ø{{cad.step_thread_dia_min_in:.4dot}}–{{cad.step_thread_dia_max_in:.4dot}}, micrometer, near both ends of the thread; over: another light pass; under: scrap the piece, saw another, Setup 1."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_thread_dia_band_mm}}" }]
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "blade"
+drilling = "none"
+sizing = "other"
+instruction = "Thread relief: the blade's chuck-side face on the pilot's end face (Z{{cad.step_relief_far_out_far_z_mm:in.3dot}}), touching a cigarette paper; cross slide zeroed on the miked blank. Plunge (the blank's reading − .112)/2 on the radius: the relief Ø{{cad.step_relief_dia_min_in:.3dot}}–{{cad.step_relief_dia_max_in:.3dot}}, its .0625 width the blade's."
+diagram = { file = "diagrams/long-relief.svg", alt = "To scale: the 1/16 P1 blade, its chuck-side face on the pilot's end face, plunged to the relief's Ø.112 at the thread's inner end; the dead centre in the stub tip." }
+settings = "lathe-part-1018"
+cut_diameter_mm = "{{process.thread_blank_dia_mm}}"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "sharp"
+drilling = "none"
+sizing = "other"
+instruction = "Shoulder groove: mike the sharp-nose tool's tip width w. Its chuck-side corner on the shoulder face, DRO Z set there to {{cad.step_seat_far_out_far_z_mm:in.3dot}}; cross slide zeroed on the roughed seat. Plunge (the roughed seat's reading − .220)/2 on the radius and back out; then with the chuck-side corner at DRO Z({{cad.groove_far_out_near_z_mm:in.3dot}} − w), its tailstock side at Z{{cad.groove_far_out_near_z_mm:in.3dot}}, plunge again; clean between at the same depth: Ø{{cad.groove_dia_min_in:.2dot}}–{{cad.groove_dia_max_in:.2dot}}, {{cad.groove_width_min_in:.2dot}}–{{cad.groove_width_max_in:.2dot}} wide, corners R{{cad.groove_corner_r_max_in:.3dot}} max (the nose)."
+diagram = { file = "diagrams/long-groove.svg", alt = "To scale: the sharp-nose tool plunged into the roughed seat at the shoulder face to Ø.22, the shoulder groove .02 wide; the dead centre in the stub tip." }
+settings = "lathe-sharp-nose-1018"
+feed = "cross-slide handwheel, light"
+cut_diameter_mm = "{{process.seat_rough_dia_mm}}"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "sharp"
+drilling = "none"
+sizing = "other"
+instruction = "Seat end: spindle running, touch the sharp-nose tool lightly on the pilot's O.D. and zero the cross slide there. At that zero feed toward the chuck from Z{{process.pilot_rough_end_z_mm:in.3dot}} to Z{{cad.step_seat_far_out_near_z_mm:in.3dot}}, then face the step out to the roughed seat: the root the tool's nose, R{{cad.fillet_seat_end_radius_max_in:.3dot}} max."
+settings = "lathe-sharp-nose-1018"
+feed = "carriage handwheel, then cross-slide handwheel, light"
+cut_diameter_mm = "{{cad.step_pilot_dia_mm}}"
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Threading bit on centre height, square to the axis, compound at 29°, gearbox on 32 TPI. Spindle stopped: touch its point on the stub's faced end, set DRO Z+{{process.centre_stub_in:.3dot}}; on the blank's O.D. over a cigarette paper, zero the cross slide. By hand: its point at Z+{{process.turn_start_z_in:.3dot}} over the stub tip clears the dead centre."
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "thread"
+drilling = "none"
+sizing = "other"
+instruction = "Single-point {{cad.thread_designation}}: each pass from Z+{{process.turn_start_z_in:.3dot}} toward the chuck; at DRO Z-{{process.thread_retract_start_in:.3dot}} back the cross slide out briskly, clear by Z-{{process.thread_retract_clear_in:.3dot}} (in the relief), stop, half-nuts closed; reverse back to Z+{{process.turn_start_z_in:.3dot}}, cross slide to its zero, compound in .002–.003, again. Stop at about .020 of compound."
+diagram = { file = "diagrams/long-thread.svg", alt = "To scale: the 5/16 threading bit, its point at Z+.20 over the stub tip, cutting the #8-32 toward the chuck and backed out in the relief; the dead centre in the stub tip." }
+settings = "lathe-thread-1018"
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Spindle stopped, half-nuts closed, the bit backed out: withdraw the tailstock; run the #8-32 nut on over the stub tip by the fingers. Bring the dead centre back, snug, with a fresh dab of {{fluid.centre}}."
+inspection = "The nut runs from the thread's end to the relief by the fingers, no wrench, without shake; tight: another .001 of compound as Op 150, then try again."
+gauge_checks = "other"
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Open the half-nuts. Spindle stopped, the tailstock withdrawn, T024 clean: try the minus pin gauges in its bore from .250 up, by hand, never forced. Write down P, the largest that enters; bring the dead centre back, snug."
+
+[[setups.operations]]
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Seat finish", phase = "finish", start_z_mm = "{{cad.step_seat_far_out_near_z_mm}}", end_z_mm = "{{cad.groove_far_out_near_z_mm}}", kept_start_z_mm = "{{cad.step_seat_far_out_near_z_mm}}", kept_end_z_mm = "{{cad.groove_far_out_near_z_mm}}", start_diameter_mm = "{{process.seat_rough_dia_mm}}", end_diameter_mm = "{{cad.step_seat_turn_min_mm}}", max_radial_doc_mm = "{{process.seat_finish_doc_mm}}", feed_mm_rev = "{{process.seat_feed_mm_rev}}", minimum_diameter_mm = "{{cad.step_seat_turn_min_mm}}" },
+]
+speed_kind = "spindle"
+tool = "sharp"
+drilling = "none"
+sizing = "other"
+instruction = "Finish the seat with the sharp-nose tool from Z{{cad.step_seat_far_out_near_z_mm:in.3dot}} to the groove, miking at both ends between passes: .001 a pass on the diameter to P + .0008, then .0002 a pass. After each .0002 pass, spindle stopped: the tailstock back, T024 tried on over the thread by hand, the dead centre back in. Stop at the first pass T024 slides on."
+settings = "lathe-sharp-nose-1018"
+feed = "carriage handwheel, about .001 in/rev"
+cut_diameter_mm = "{{cad.step_seat_turn_min_mm}}"
+inspection = "Note 1: T024 slides on to the shoulder by hand, and the seat mikes P − .0003 or more at both ends; under P − .0003: scrap the piece, saw another, Setup 1."
+gauge_checks = "other"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "blade"
+drilling = "none"
+sizing = "other"
+instruction = "Lower the blade to about Ø.13; bring its chuck-side face onto the stub tip's shoulder and set DRO Z there to +{{process.pilot_end_z_in:.3dot}}. Cut in with that face at Z0 to about Ø.04, the centre still in. Stop the spindle, withdraw the tailstock and snap the stub off by hand, bent, not twisted."
+diagram = { file = "diagrams/long-stub.svg", alt = "To scale: the 1/16 P1 blade, its chuck-side face at Z0, the thread's end, cutting the stub off; the dead centre still in the stub tip." }
+settings = "lathe-part-1018"
+cut_diameter_mm = "{{process.thread_blank_dia_mm}}"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "other"
+tool = "file"
+drilling = "none"
+sizing = "other"
+instruction = "Spindle stopped: file the pip on the thread end flush with the face, the file flat on it."
+diagram = { file = "diagrams/long-file.svg", alt = "To scale: the smooth file flat on the thread end at Z0, filing the stub's pip flush; the tailstock withdrawn." }
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "blade"
+drilling = "none"
+sizing = "other"
+instruction = "A rag-lined tray on the ways under the cut. Touch the blade's chuck-side face on the cut thread end and set DRO Z to the blade's width (miked, {{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}: the grip end .02 long. Pick the arbor out once the spindle stops."
+diagram = { file = "diagrams/long-part.svg", alt = "To scale: the 1/16 P1 blade, its tailstock-side face {{cad.part_off_in:.3dot}} from the cut thread end, parting the arbor off at the grip end near the jaws." }
+settings = "lathe-part-1018"
+cut_diameter_mm = "{{cad.outer_dia_mm}}"
+
+[[setups]]
+machine_kind = "lathe"
+title = "Grip end: face to the length"
+machine = "PM-1127VF-LB lathe"
+indexing = "none"
+machine_ref = "pm-1127vf-lb"
+holding = "3-jaw over a brass shim wrap on the Ø.61 grip, the grip end {{process.grip_stickout_in:.2dot}} in out of the jaw fronts; the rest of the arbor runs back into the chuck's bore, clear of everything."
+datum = "Z0 (carriage DRO) the parted grip end, the AR tool touched on it in Op 220."
+diagram = { file = "diagrams/grip.svg", alt = "To scale: the arbor's grip in the 3-jaw over the shim wrap, its end .25 out; the AR tool facing the parted end to the 2.56 length." }
+lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{process.grip_stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Before chucking: the arbor's length L end to end, calipers. Chucked: touch the AR on the parted end, DRO Z0. Face to Z-(L − 2.560) in passes of .005 or less, the last to the centre with no pip."
+settings = "lathe-ar-1018"
+power_feed = "cross"
+cut_diameter_mm = "{{cad.outer_dia_mm}}"
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Out of the chuck: the length end to end, calipers."
+inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}}; over: rechuck as Setup 3 and face again; under: scrap the arbor, saw another piece, Setup 1."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups]]
 machine_kind = "other"
-machine = "To be written"
-title = "Traveler to come"
+title = "Bench: the thread end, edges, the nut"
+uses = ["nut"]
+machine = "Bench"
+envelope = "other"
+indexing = "none"
+diagram = { file = "diagrams/bench.svg", alt = "The finished arbor from the side: the thread end's pip filed flush and its edge broken; the shoulder groove and the seat-end root left as turned." }
+vise_hold = "other"
+beam = "other"
 
 [[setups.operations]]
-instruction = "Process not written yet."
+speed_kind = "other"
+tool = "file"
+drilling = "none"
+sizing = "other"
+instruction = "Break the thread end's edge so the nut starts, and every other outside edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the shoulder groove's corners and the seat-end root as turned."
+
+[[setups.operations]]
+instruction = "Run the nut on from the filed end to the relief by the fingers."
+inspection = "The nut starts square and runs to the relief by the fingers, without shake."
+gauge_checks = "other"

@@ -19,16 +19,22 @@ title = "Keyed Cutting Arbor Backing Collar"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "1018 cold-finished steel round (drawing: low-carbon steel, e.g. 12L14 CF)"
-stock = "One each: Ø{{process.stock_dia_in:.2dot}} × {{process.bar_length_in:g}} in piece, Ø{{process.stock_dia_c100_in:.2dot}} and Ø{{process.stock_dia_c050_in:.2dot}} bar: saw a 3 in piece off each for the lathe, never the whole bar (it would run out past the spindle's rear end); each collar takes {{cad.pitch_in:.2dot}} in of bar."
+stock = "One each: Ø{{process.stock_dia_in:.2dot}} × {{process.bar_length_in:g}} in piece (bought to that length), Ø{{process.stock_dia_c100_in:.2dot}} and Ø{{process.stock_dia_c050_in:.2dot}} bar (Setup 1 saws a {{process.saw_piece_in:g}} in piece off each); each collar takes {{cad.pitch_in:.2dot}} in of bar."
 shop = "../shop"
 stock_refs = ["1018-round-1-3-4", "1018-round-1", "1018-round-1-2"]
 material_key = "lathe-1018-cold-finished"
 turning_material = "steel_1018"
 
 # The shop's standing page carries what every traveler shares (units, lathe
-# speeds, coolant); the setups' titles and part-off ops print which bar makes
-# which collar and its mark, so nothing else in the old note was only theirs.
+# speeds, coolant); the "This job" block maps each setup to its collar, its
+# mark and its drawing sheet.
 standing = true
+
+[[notes]]
+title = "This job"
+rows = [
+  ["Collars", "Setup 2 makes C175, the Ø1.75 collar (drawing sheet 1 of 3); Setup 3 makes C100, the Ø1.00 collar (sheet 2 of 3); Setup 4 makes C050, the Ø.50 collar (sheet 3 of 3). Each is marked with its name (C175, C100, C050) as it comes off. Setup 5 stones, deburrs and checks all three."],
+]
 
 [cad]
 file = "../../out/features/dt_cone_gear_tl_arbor_collar/features.toml"
@@ -43,6 +49,8 @@ stock_dia_c050_in = 0.5
 # The 1-3/4 in piece to order and the length the 3-jaw grips of it.
 bar_length_in = 1.5
 chuck_grip_in = 0.75
+# The piece Setup 1 saws off the 1 in and the 1/2 in bar for the lathe.
+saw_piece_in = 3.0
 # Facing allowance: enough to square a sawn or parted bar end.
 face_allowance_in = 0.02
 # Parting kerf: the P1 blade's width plus .0125 (authored), for wander or a
@@ -77,6 +85,11 @@ name = "P1 HSS cutoff blade"
 ref = "cutoff-blade-p1"
 
 [[tools]]
+id = "saw"
+name = "14 in metal-cutting saw"
+ref = "saw-evolution-14"
+
+[[tools]]
 id = "file"
 name = "Smooth file"
 short = "smooth file"
@@ -94,14 +107,33 @@ name = "Pin gauges (Class ZZ set)"
 ref = "pin-gauges"
 
 [[setups]]
+machine_kind = "other"
+title = "Saw: a 3 in piece off the 1 in and the 1/2 in bar"
+machine = "Evolution 14 in metal-cutting saw"
+holding = "Each bar on its own, flat on the saw bed, its long end clamped in the saw's vise, the piece free beyond the blade."
+envelope = "other"
+indexing = "none"
+diagram = { file = "diagrams/saw.svg", alt = "To scale, from the operator's side: the 1 in bar flat on the saw bed, its long end in the vise, the blade lowered {{process.saw_piece_in:g}} in from the bar's end; the 1/2 in bar is sawn the same way." }
+vise_hold = "other"
+beam = "other"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "saw"
+drilling = "none"
+sizing = "other"
+instruction = "Saw a {{process.saw_piece_in:g}} in piece off the Ø{{process.stock_dia_c100_in:.2dot}} bar, then one off the Ø{{process.stock_dia_c050_in:.2dot}} bar, each flat on the saw bed, its long end clamped in the saw's vise; the lathe faces the sawn end clean. The lathe takes these pieces, never the whole bar (it would run out past the spindle's rear end). The Ø{{process.stock_dia_in:.2dot}} piece comes cut to length: no sawing."
+feed = "saw arm lowered by hand"
+
+[[setups]]
 machine_kind = "lathe"
 title = "C175: face, drill L and part off the 1-3/4 in piece"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.2dot}} × {{process.bar_length_in:g}} in piece: {{cad.stickout_in:.2dot}} in out of the jaw fronts, measured with the rule, and the rest of the piece behind them, in the jaws (at least {{process.chuck_grip_in:.2dot}} in gripped), its back end against the chuck face if it reaches it."
-datum = "Z0 (carriage DRO) the end faced in Op 10."
-diagram = { file = "diagrams/bar.svg", alt = "The 1-3/4 in piece in the 3-jaw: the end faced, centre-spotted and drilled L past the parting line; the cutoff blade parts the collar {{cad.part_off_in:.2dot}} from the faced end." }
+datum = "Z0 (carriage DRO) the end faced in Op 20."
+diagram = { file = "diagrams/bar.svg", alt = "The 1-3/4 in piece in the 3-jaw, {{cad.stickout_in:.2dot}} out of the jaw fronts; the AR tool facing the end {{process.face_allowance_in:.2dot}} off to Z0." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -132,6 +164,7 @@ tool = "drill-l"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
 instruction = "Feed the L drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill until the scale reads {{cad.run_in:.2dot}}: the drill's full diameter then runs through the collar and past the parting line."
+diagram = { file = "diagrams/drill.svg", alt = "The L drill at the end of its cut, the quill scale at {{cad.run_in:.2dot}}: its full diameter through the collar and past the parting line; the end faced and spotted before." }
 settings = "lathe-drill-l-1018"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
 hole_depth_mm = "{{cad.run_mm}}"
@@ -143,7 +176,8 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}; on this Ø1.75, at .10 deep back out and step .010 toward the chuck, alternating; that face stays at Z-{{cad.part_off_in:.3dot}}. Hands clear: let it fall; pick it up once the spindle stops; mark it C175."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}; every .10 deep, back out, cut once .010 toward the chuck, then return: the parted face stays at Z-{{cad.part_off_in:.3dot}}. Hands clear: let it fall; pick it up once the spindle stops; mark it C175."
+diagram = { file = "diagrams/part.svg", alt = "The P1 blade parting the collar off, its tailstock-side face at Z-{{cad.part_off_in:.3dot}}, cut in through the L hole." }
 settings = "lathe-part-1018-large"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
@@ -153,9 +187,9 @@ title = "C100: face, drill L and part off the 1 in bar"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the Ø{{process.stock_dia_c100_in:.2dot}} bar; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
-datum = "Z0 (carriage DRO) the end faced in Op 50."
-diagram = { file = "diagrams/bar-c100.svg", alt = "The 1 in bar in the 3-jaw: the end faced, centre-spotted and drilled L past the parting line; the cutoff blade parts the collar {{cad.part_off_in:.2dot}} from the faced end." }
+holding = "3-jaw on the {{process.saw_piece_in:g}} in piece of Ø{{process.stock_dia_c100_in:.2dot}} bar sawn in Op 10; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
+datum = "Z0 (carriage DRO) the end faced in Op 60."
+diagram = { file = "diagrams/bar-c100.svg", alt = "The 1 in bar in the 3-jaw, {{cad.stickout_in:.2dot}} out of the jaw fronts; the AR tool facing the end {{process.face_allowance_in:.2dot}} off to Z0." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_c100_dia_mm}}", stock_diameter_mm = "{{cad.outer_c100_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_c100_dia_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -185,7 +219,8 @@ speed_kind = "spindle"
 tool = "drill-l"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
-instruction = "Drill L as in Op 30, the quill scale zeroed with its lips on the spot's rim, until the scale reads {{cad.run_in:.2dot}}: through the collar and past the parting line at full diameter."
+instruction = "Drill L as in Op 40, the quill scale zeroed with its lips on the spot's rim, until the scale reads {{cad.run_in:.2dot}}: through the collar and past the parting line at full diameter."
+diagram = { file = "diagrams/drill-c100.svg", alt = "The L drill at the end of its cut in the 1 in bar, the quill scale at {{cad.run_in:.2dot}}: its full diameter through the collar and past the parting line; the end faced and spotted before." }
 settings = "lathe-drill-l-1018"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
 hole_depth_mm = "{{cad.run_mm}}"
@@ -197,7 +232,8 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, as in Op 40: the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}. Hands clear: let the collar fall; pick it up from the bed or the chip tray only after the spindle has stopped, and mark it C100."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, as in Op 50: the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}; mark the collar C100."
+diagram = { file = "diagrams/part-c100.svg", alt = "The P1 blade parting the C100 collar off the 1 in bar, its tailstock-side face at Z-{{cad.part_off_in:.3dot}}, cut in through the L hole." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.outer_c100_dia_mm}}"
 
@@ -207,9 +243,9 @@ title = "C050: face, drill L and part off the 1/2 in bar"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the Ø{{process.stock_dia_c050_in:.2dot}} bar; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
-datum = "Z0 (carriage DRO) the end faced in Op 90."
-diagram = { file = "diagrams/bar-c050.svg", alt = "The 1/2 in bar in the 3-jaw: the end faced, centre-spotted and drilled L past the parting line; the cutoff blade parts the collar {{cad.part_off_in:.2dot}} from the faced end." }
+holding = "3-jaw on the {{process.saw_piece_in:g}} in piece of Ø{{process.stock_dia_c050_in:.2dot}} bar sawn in Op 10; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
+datum = "Z0 (carriage DRO) the end faced in Op 100."
+diagram = { file = "diagrams/bar-c050.svg", alt = "The 1/2 in bar in the 3-jaw, {{cad.stickout_in:.2dot}} out of the jaw fronts; the AR tool facing the end {{process.face_allowance_in:.2dot}} off to Z0." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_c050_dia_mm}}", stock_diameter_mm = "{{cad.outer_c050_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_c050_dia_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -239,7 +275,8 @@ speed_kind = "spindle"
 tool = "drill-l"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
-instruction = "Drill L as in Op 30, the quill scale zeroed with its lips on the spot's rim, until the scale reads {{cad.run_in:.2dot}}: through the collar and past the parting line at full diameter."
+instruction = "Drill L as in Op 40, the quill scale zeroed with its lips on the spot's rim, until the scale reads {{cad.run_in:.2dot}}: through the collar and past the parting line at full diameter."
+diagram = { file = "diagrams/drill-c050.svg", alt = "The L drill at the end of its cut in the 1/2 in bar, the quill scale at {{cad.run_in:.2dot}}: its full diameter through the collar and past the parting line; the end faced and spotted before." }
 settings = "lathe-drill-l-1018"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
 hole_depth_mm = "{{cad.run_mm}}"
@@ -251,7 +288,8 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, as in Op 40: the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}. Hands clear: let the collar fall; pick it up from the bed or the chip tray only after the spindle has stopped, and mark it C050."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, as in Op 50: the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}; mark the collar C050."
+diagram = { file = "diagrams/part-c050.svg", alt = "The P1 blade parting the C050 collar off the 1/2 in bar, its tailstock-side face at Z-{{cad.part_off_in:.3dot}}, cut in through the L hole." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.outer_c050_dia_mm}}"
 
@@ -285,4 +323,4 @@ inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}}; 
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }, { gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "A collar that fails a check in Op 150 is scrapped, not reworked: make it again by repeating its lathe setup, then Ops 130–150. C100 and C050 come again from the same bar; the C175 piece is too short to hold a second time, so a C175 remake needs a fresh Ø1.75 × 1.5 in piece."
+instruction = "A collar that fails a check in Op 160 is scrapped, not reworked: make it again by repeating its lathe setup, then Ops 140–160. C100 and C050 come again from the rest of the same {{process.saw_piece_in:g}} in piece; the C175 piece is too short to hold a second time, so a C175 remake needs a fresh Ø1.75 × 1.5 in piece."

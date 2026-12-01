@@ -88,6 +88,22 @@ description = "24DP 20PA involute gear cutters #2 and #7"
 description = "1/16 HSS 2-flute DE end mill, 0/+.002"
 [tools.keyway-broach-1-16-a]  # F-keyway-broach
 description = "1/16 keyway broach, style A"
+# The owned 1.00 mm 2-flute end mills (inventory tools.endmills-1mm-2fl, a box
+# of four with green set collars): MHA-DT-03-TL-03's keyseat, roughed and its
+# walls cut to the key (owner ruling A2, 2026-11-30). The box label gives the
+# diameter and flutes only; flute_length_mm is the shortest a 1 mm end mill
+# is made with (2 D, stub length), over the keyseat's 1.09 mm depth. Chip
+# load: Kodiak Cutting Tools' micro carbide end mill chart (uncoated), Low
+# alloy steels 10XX, the .030-.045 in diameter column: .0005 in/tooth
+# (× 25.4), slotting at most 15 % of D axial, profiling at most 35 % of D
+# axial and 6 % of D radial.
+[tools.endmills-1mm-2fl]
+description = ".0394 2-flute carbide end mill (box label 1.00 mm), 1/8 in shank, set collar"
+short = ".0394 end mill"
+diameter_mm = 1.0
+flute_length_mm = 2.0
+maker_chip_load_mm_per_tooth = { steel_1018 = 0.0127 }
+maker_chip_load_source = "Kodiak Cutting Tools, Micro End Mills - Carbide, uncoated (KodiakCuttingToolsMicroEndMillSpeedsandFeeds.pdf, read 2026-11-30): Low alloy steels 10XX, .030-.045 in diameter, .0005 in/tooth"
 # Not bought (tool audit 2026-11-23, setting-mandrel-375): an offcut of the
 # 3/8 precision-ground bar ordered for MHA-DT-13 (stock-to-order.toml
 # stock.1018-or-1045-ground-round-3-8, +.0000/-.0008), ordered one mandrel
@@ -108,6 +124,12 @@ description = "MEDA 6045000 double-ended lathe boring bars for tool bits, 3/8 to
 description = "Shop-made keyed cutting arbor kit for the cone gears: MHA-DT-03-TL-03 arbor, TL-04 backing collars, TL-06 key and arbor nut"
 [tools.dt-cone-gear-round-arbor]  # MHA-DT-03 T024 TOOTH CUTTING SETUP; owner ruling 2026-11-20 (#2356, Option 2)
 description = "Shop-made round cutting arbor kit for T024: MHA-DT-03-TL-07 arbor, TL-08 backing collar and a McMaster 90480A009 #8-32 hex nut"
+[tools.dt-cone-gear-round-arbor-nut]  # inventory fixtures.dt-cone-gear-round-arbor-nut; MHA-DT-03-TL-07's #8-32 thread is accepted on it
+description = "#8-32 UNC hex machine screw nut, 11/32 across flats (McMaster 90480A009), the round arbor kit's nut"
+short = "#8-32 nut"
+[tools.dt-cone-gear-tl-vn-arbor-nut]  # inventory fixtures.dt-cone-gear-tl-vn-arbor-nut; MHA-DT-03-TL-03's 1/4-28 thread is accepted on it
+description = "1/4-28 UNF grade 5 hex nut, 7/16 across flats (McMaster 95462A505), the keyed arbor kit's nut MHA-DT-03-TL-VN-50"
+short = "1/4-28 nut"
 [tools.dt-cone-gear-index-plate]  # MHA-DT-03 tooth indexing
 description = "Shop-made dividing-head index plate MHA-DT-03-TL-01 for the cone gears"
 [tools.dt-cone-tip-cutter-bar]  # MHA-DT-37 holder for the form cutter
@@ -573,3 +595,45 @@ material = "lathe-o1-drill-rod"
 sfm = 125
 feed_mm_rev = 0.0254
 feed_unit = "in/rev"
+
+
+# --- MHA-DT-03-TL-01 index plate (cad/process/dt_cone_gear_tl_index_plate/plan.toml)
+# The 6061 plate's holes and its 1/4 in end mill work on the PM-30MV (2800
+# rpm top, machines.pm-30mv).
+# - Holes, speeds: LittleMachineShop "Cutting Speeds" (read live 2026-11-21,
+#   as lathe.toml), Drilling & Reaming, Aluminium (6061-T6): 350-400 ft/min,
+#   over 5700 rpm on every size here, so the spindle's 2800. Feeds per rev:
+#   AutoDrill "Suggested drilling feed rates" (autodrill.com/resources/charts/
+#   suggested-drilling-feed-rates, read live 2026-11-30), row Aluminum (99-101
+#   HB): 1/16 in .001, 1/8 in .003, 1/4 in .007 in/rev; a size between two
+#   columns takes the lower column's feed. The #1 centre drill (3/64 pilot)
+#   and the #31 (.120) take .001 in/rev, 2.8 in/min; the 15/64 (.234) .003,
+#   8.4 in/min.
+# - The 1/4 in carbide end mill: The Carbide End Mill Store "Carbide End
+#   Mill Speeds and Feeds, General Purpose, Uncoated" (6gtools.com, the PDF
+#   ch.toml's 1/8 in 6061 setting cites, read live 2026-11-30), row
+#   Non-Ferrous N, Al/Al Alloys: 500 SFM (7640 rpm on 1/4 in, so 2800) and
+#   1/4 in .0022 in/tooth at the chip-load factor 1.0 (50 % radial
+#   engagement and more): 2800 × 3 × .0022 = 18.5 in/min.
+[settings.dt-index-plate-spot-6061]
+tool = "centre-drills-carbide-60"
+material = "6061-t6511"
+rpm = 2800
+feed = "2.8 in/min"
+[settings.dt-index-plate-drill-31-6061]
+tool = "drill-31"
+material = "6061-t6511"
+rpm = 2800
+feed = "2.8 in/min"
+[settings.dt-index-plate-drill-15-64-6061]
+tool = "drill-15-64"
+material = "6061-t6511"
+rpm = 2800
+feed = "8.4 in/min"
+[settings.endmill-carbide-3fl-1-4-6061]
+tool = "endmill-carbide-3fl-1-4"
+material = "6061-t6511"
+rpm = 2800
+chip_load_mm_per_tooth = 0.05588  # .0022 in; 2800 × 3 × .0022 = 18.5 in/min
+flutes = 3
+feed_unit = "in/min"

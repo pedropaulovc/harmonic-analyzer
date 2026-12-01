@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- To scale, 400 px/in along and across the axis, from above (the cross-slide at the bottom): Z0 the faced end at x=560; the Ø.375 bar (cad.stock_dia_mm) .49 out of the jaw fronts (cad.stickout_in), .47 once faced (face_allowance_in .02), the jaw fronts at Z-.470; the collar .300 long (cad.part_off_in) behind Z0. The 3-jaw's body and jaws are schematic (not on record); the bar's rest runs on into the chuck. The AR tool schematic (not on record), its point on the faced end. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 1, Op 10: the AR tool faces the bar's end to Z0 (to scale, 400 px/in)</text>
+  <rect class="fixture-vise" x="120" y="90" width="212" height="220"/>
+  <rect class="clamp" x="332" y="95" width="40" height="30"/>
+  <rect class="clamp" x="332" y="275" width="40" height="30"/>
+  <path class="part-rest" d="M113 125L372 125L372 275L113 275L110 250L113 225L110 200L113 175L110 150Z"/>
+  <rect class="part-kept" x="372" y="125" width="188" height="150"/>
+  <rect class="part-removed" x="560" y="125" width="8" height="150"/>
+  <line class="centre-line" x1="10" y1="200" x2="750" y2="200"/>
+  <path class="cutter" d="M560 248L590 260L590 358L582 355L574 358L566 358L566 272Z"/>
+  <line class="arrow" x1="605" y1="370" x2="605" y2="310"/>
+  <line class="datum" x1="560" y1="50" x2="560" y2="92"/>
+  <text class="datum-label" x="566" y="60">Z0 the faced end</text>
+  <text class="label" x="120" y="380">3-jaw on the Ø.375 bar, {{cad.stickout_in:.2dot}} in out</text>
+  <line class="leader" x1="352" y1="366" x2="352" y2="297"/>
+  <circle class="leader-dot" cx="352" cy="297" r="2"/>
+  <text class="label" x="740" y="330" text-anchor="end">AR facing the end</text>
+  <text class="label" x="740" y="346" text-anchor="end">.02 off (hatched)</text>
+  <line class="leader" x1="624.8" y1="326" x2="590" y2="308"/>
+  <circle class="leader-dot" cx="590" cy="308" r="2"/>
+</svg>
