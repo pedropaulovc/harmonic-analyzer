@@ -138,7 +138,7 @@ instruction = "Face the bar end square, {{process.face_allowance_in:.2dot}} in o
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
-inspection = "Thrust face: Look: a bright, even face with no tears or chatter rings, by eye and fingernail (Ra 63: the R0.4 nose at .004 in/rev leaves about Ra 32)."
+inspection = "Thrust face: Look: a bright, even face with no tears or chatter rings, by eye and fingernail (Ra 63)."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -159,7 +159,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Outside over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another finish pass and mike again. Under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
+instruction = "If the outside is over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another finish pass and mike again, then Op 40. If under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -201,7 +201,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}} (the length's middle) less a further {{process.length_allowance_in:.3dot}} toward the chuck: the bench files it to length. Hands clear: let the bushing fall; pick it up from the bed or the chip tray only after the spindle has stopped."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}} (the length's middle) less a further {{process.length_allowance_in:.3dot}} toward the chuck: the bench files it to length."
 diagram = { file = "diagrams/bar-part.svg", alt = "To scale: the 1/16 P1 blade, its tailstock-side face {{process.length_allowance_in:.3dot}} past Z-{{cad.part_off_in:.3dot}}, its tip at the reamed bore." }
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
@@ -213,7 +213,7 @@ uses = ["surface-plate"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished bushing: its {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} length from the faced thrust face, the turned outside and the reamed bore through." }
+diagram = { file = "diagrams/file.svg", alt = "Op 80: the smooth file flat on the surface plate, the bushing on it arm face down, held square by its outside and stroked along the file." }
 vise_hold = "other"
 beam = "other"
 
@@ -222,7 +222,9 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Lay the smooth file flat on the surface plate and stroke the parted face (the arm face) on it, the bushing held square by its outside, turning it a quarter between strokes, until the face is flat all round and the length mikes {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} (mike between every few strokes: a stroke takes well under a thou); break both outside edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
+instruction = "Lay the smooth file flat on the surface plate and stroke the parted face (the arm face) on it, the bushing held square by its outside, turning it a quarter between strokes, until the face is flat all round and the length mikes {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} (mike between every few strokes: a stroke takes well under a thou); then break both outside edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, clear of the faces."
+inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} across the faces, micrometer."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -232,17 +234,12 @@ sizing = "other"
 instruction = "Break both ends of the bore, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, with a twist of the deburring set's countersink by hand, without touching the bore's wall."
 
 [[setups.operations]]
-instruction = "Mike the length across the faces."
-inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}, micrometer."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
-
-[[setups.operations]]
 instruction = "Look down the bore from each end against a light."
 inspection = "The bore's wall bright and smooth, no chatter rings or tears, by eye. The bore's size is the .1260 reamer's; the running fit is accepted on the MHA-PD-23 pin (its traveler: the pin enters and turns free, no shake)."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "A bushing failing the length check in Op 100, or with chatter rings or tears in its bore in Op 110, is scrapped, not reworked: make another from Setup 1."
+instruction = "If the length is under {{cad.length_min_in:.3dot}} in Op 80, or the bore shows chatter rings or tears in Op 100: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined, oiled): wipe the bushing clean and give it, bore included, a light coat of {{fluid.finish}}."

@@ -17,7 +17,7 @@
   <line class="datum" x1="600" y1="52" x2="600" y2="88.5"/>
   <text class="datum-label" x="594" y="62" text-anchor="end">Z0 the rear face</text>
   <text class="label" x="284" y="350">P1 blade, its tailstock-side face at Z-{{cad.part_off_in:.3dot}}:</text>
-  <text class="label" x="284" y="366">{{process.regrip_allowance_in:.2dot}} over length; hands clear, let it fall</text>
+  <text class="label" x="284" y="366">{{process.regrip_allowance_in:.2dot}} over length, for Setup 3</text>
   <line class="leader" x1="282" y1="346" x2="234" y2="340"/>
   <circle class="leader-dot" cx="234" cy="340" r="2"/>
 </svg>

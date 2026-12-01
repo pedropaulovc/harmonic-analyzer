@@ -140,18 +140,18 @@ press_step_mm = 8.4836
 # bottom, front less back) is twice the pin's offset from the spindle axis
 # in that plane, so the far difference less the near one is twice the tilt
 # in that plane times the stations' .80 spacing; the pin's offset at the
-# mouth cancels. The pin can lie in the hole tilted by its fit: under the
-# next size up plus the ZZ minus tolerance, .001 + .0002, over pin_depth_in.
-# The bore's Ø.002 zone over its longest length (1.202) allows .002/1.202 of
-# tilt; less the pin's .0012/1.00 that leaves .00046, and /√2 for each of
-# the two planes: 2 x .00033 x .80 = .00052 in (.0133 mm), set down to
-# .013 mm on the 0.001 mm indicator. test_pd_transgear_knob_bush_drawing
+# mouth cancels. The two planes' changes A and B combine as √(A² + B²), twice
+# the tilt times .80. The bore's Ø.002 zone over its longest length (1.202)
+# allows .002/1.202 of tilt: 2 x .00166 x .80 = .00266 in (.0676 mm), set
+# down to .067 mm on the 0.001 mm indicator. That is the drawing's band, not
+# a tighter one (traveler review r3: a guard band for the pin's fit and a
+# per-plane split scrapped holes the drawing accepts); the largest minus pin
+# that enters lies in the hole within a thou. test_pd_transgear_knob_bush_drawing
 # holds it to the spec and the geometry.
 pin_depth_in = 1.0
 pin_near_in = 0.1
 pin_far_in = 0.9
-pin_fit_max_in = 0.0012
-pin_tilt_reading_max_mm = 0.013
+pin_tilt_reading_max_mm = 0.067
 # The feeler leaf the tools are touched through (the shop's feeler gauges,
 # cad/config/shop-equipment/gauges.toml feeler-gauges).
 touch_leaf_in = 0.002
@@ -263,7 +263,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The plate shakes on the pilot, or PILOT is more than {{process.pilot_step_max_in:.4dot}} under BEFORE: face the pilot off and repeat Ops 10–20, with fewer strokes between readings. The plate slides on at Ø{{process.pilot_rough_dia_in:.4dot}}, before any stroke: stop, its hole is over size."
+instruction = "If the plate shakes on the pilot, or PILOT is more than {{process.pilot_step_max_in:.4dot}} under BEFORE: face the pilot off and repeat Ops 10–20, with fewer strokes between readings. If the plate slides on at Ø{{process.pilot_rough_dia_in:.4dot}}, before any stroke (its hole is larger than the pilot): face the pilot off, turn the next one .002 larger in Op 10, and go on from Op 20; repeat until the plate will not go on before the strokes."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -320,7 +320,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Over {{cad.outer_dia_max_in:.3dot}} in Op 60: another finish pass. Under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 50."
+instruction = "If the Ø.64 is over {{cad.outer_dia_max_in:.3dot}} in Op 60: another finish pass, then Op 80. If under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 50."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -373,13 +373,13 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "The same four readings at {{process.pin_far_in:.2dot}} out, and the same two differences. Pull the pin."
-inspection = "Each difference here less its Op 110 difference, either sign: at most {{process.pin_tilt_reading_max_mm:.3f}} mm on the 0.001 mm indicator (holds ⊥ Ø{{cad.bore_perpendicularity_in:.3dot}} to A with both planes at this limit together and the pin's fit charged; a full-swing difference reads twice the tilt)."
+inspection = "A, B: each difference here less its Op 110 difference (top less bottom, front less back). √(A² + B²) at most {{process.pin_tilt_reading_max_mm:.3f}} mm on the 0.001 mm indicator (a full-swing difference reads twice the tilt)."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, "{{process.pin_tilt_reading_max_mm}}"] }]
 load_diameter_mm = "{{cad.outer_turn_min_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Over {{process.pin_tilt_reading_max_mm:.3f}} mm in Op 120: the B hole has run off; part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 50."
+instruction = "If √(A² + B²) is over {{process.pin_tilt_reading_max_mm:.3f}} mm in Op 120 (the B hole has run off): part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 50."
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
@@ -435,7 +435,7 @@ load_diameter_mm = "{{cad.outer_turn_min_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Press diameter over PILOT plus {{cad.step_interference_max_in:.4dot}} in Op 140: another AR finish pass of .0005 a side or less to the same shoulder Z, checked again as Op 140, before Op 150. Over in Op 170: the same AR pass, write down its new DRO X, then repeat Ops 150–170 with that reading. Under PILOT plus {{process.press_over_pilot_min_in:.4dot}} (too light a press in that hole), or a groove at the root: part the turned length off as scrap and start again at Op 50."
+instruction = "If the press diameter is over PILOT plus {{cad.step_interference_max_in:.4dot}} in Op 140: another AR finish pass of .0005 a side or less to the same shoulder Z, checked again as Op 140, then Op 150. If it is over in Op 170: AR back in the post, its tip brought onto the press diameter through the {{process.touch_leaf_in:.3dot}} leaf until it drags, DRO X set to the miked diameter plus .004; leaf out, take a pass of .0005 a side or less, mike it, write down its new DRO X and repeat Ops 150–170 with that reading. If it is under PILOT plus {{process.press_over_pilot_min_in:.4dot}} (too light a press in that hole), or the root shows a groove: part the turned length off as scrap and start again at Op 50."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -443,7 +443,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 3. Hands clear: let the bush fall; pick it up from the bed or the chip tray only after the spindle has stopped."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 3."
 fluid = "form"
 diagram = { file = "diagrams/bar-part.svg", alt = "To scale: the 1/16 P1 blade, its tailstock-side face at Z-{{cad.part_off_in:.3dot}}, its tip at the B hole." }
 settings = "lathe-part-1018"
@@ -457,7 +457,7 @@ uses = ["feelers"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the Ø.64 in the jaws from the shoulder (a pencil line that far from it at the jaw fronts), the wrap cut no wider than that, the press diameter clear of the jaws behind it; the parted end (the hub face) out. Nothing seats the bush axially."
+holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the Ø.64 in the jaws from the shoulder (a pencil line that far from it at the jaw fronts), the wrap cut no wider than that, the press diameter clear of the jaws behind it; the parted end (the hub face) out. The Ø.64, the wrap and the jaws wiped dry; the chuck closed firmly at each key socket in turn. Nothing seats the bush axially."
 datum = "Z0 (carriage DRO): the hub face as faced in Op 210, {{cad.shoulder_in:.3dot}} from the shoulder, preset in Op 200 from the shoulder's reading over the .350 gauge block through a {{process.touch_leaf_in:.3dot}} feeler leaf. The boss's step is at Z{{cad.step_boss_datum_out_far_z_mm:in.3dot}}."
 diagram = { file = "diagrams/regrip.svg", alt = "The bush turned round, its Ø.64 in the jaws over a shim wrap with nothing behind it: the parted end faced to the shoulder station and the Ø.52 boss turned back to its step." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_datum_mm}}", minimum_diameter_mm = "{{cad.step_boss_turn_min_mm}}", support = "none" }
@@ -503,7 +503,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_boss_dia_band_mm}
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Boss over {{cad.step_boss_dia_max_in:.3dot}} in Op 220: another finish pass. Its step short of {{cad.shoulder_boss_min_in:.2dot}}: turn on to Z{{cad.step_boss_datum_out_far_z_mm:in.3dot}}. Boss under {{cad.step_boss_dia_min_in:.3dot}}, or its step past {{cad.shoulder_boss_max_in:.2dot}}: scrapped, not reworked; make another from Setup 2."
+instruction = "If the boss is over {{cad.step_boss_dia_max_in:.3dot}} in Op 220: another finish pass. If its step is short of {{cad.shoulder_boss_min_in:.2dot}}: turn on to Z{{cad.step_boss_datum_out_far_z_mm:in.3dot}}. Either way, check again as Op 220, then Op 240. If the boss is under {{cad.step_boss_dia_min_in:.3dot}}, or its step past {{cad.shoulder_boss_max_in:.2dot}}: scrapped, not reworked; make another from Setup 2."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -513,7 +513,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.shoulder_band_mm}}" },
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Shoulder over {{cad.shoulder_max_in:.3dot}} in Op 240: chuck it again as Op 200 and repeat Ops 200–210 from that reading, then check the boss's step again as Op 220. Under {{cad.shoulder_min_in:.3dot}}, or the length outside its band with the shoulder in: scrapped, not reworked; make another from Setup 2."
+instruction = "If the shoulder is over {{cad.shoulder_max_in:.3dot}} in Op 240: chuck it again as Op 200 and repeat Ops 200–210 from that reading, then Ops 220–240 again. If it is under {{cad.shoulder_min_in:.3dot}}, or the length is outside its band with the shoulder in: scrapped, not reworked; make another from Setup 2."
 
 [[setups]]
 machine_kind = "other"

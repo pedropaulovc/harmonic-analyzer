@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- Op 80. Left, from the side, cut through the bushing's axis, the bushing to scale at 300 px/in: outside Ø.350 (cad.outer_dia_mm) 105 px, the reamed bore Ø.126 (cad.bore_dia_mm) 37.8 px, the parted length about .223 (.219 plus the .004 allowance) 66.9 px; the surface plate and the smooth file's thickness are schematic, the file drawn short to break lines. Right, from above at 100 px/in: the file's blade, 3/4 in wide (75 px), the bushing Ø35 px on it; the arrow is the stroke along the file. Styles: prechips.palette. -->
+  <rect class="paper" x="0" y="0" width="760" height="380"/>
+  <text class="title" x="20" y="22">Setup 2, Op 80: the arm face filed flat on the smooth file laid on the surface plate (plate and file schematic)</text>
+  <text class="label" x="40" y="54">From the side, cut through the axis (bushing 300 px/in)</text>
+  <text class="label" x="450" y="54">From above (100 px/in)</text>
+  <!-- Side view -->
+  <rect class="fixture-table" x="40" y="260" width="360" height="60"/>
+  <path class="cutter" d="M60 244L380 244L377 250L380 256L380 260L60 260L60 256L57 250Z"/>
+  <rect class="part-kept" x="167.5" y="177.1" width="33.6" height="66.9"/>
+  <rect class="part-kept" x="238.9" y="177.1" width="33.6" height="66.9"/>
+  <rect class="holes" x="201.1" y="177.1" width="37.8" height="66.9"/>
+  <line class="active-face" x1="167.5" y1="244" x2="272.5" y2="244"/>
+  <line class="centre-line" x1="220" y1="160" x2="220" y2="256"/>
+  <line class="arrow" x1="150" y1="150" x2="290" y2="150"/>
+  <line class="arrow" x1="290" y1="150" x2="150" y2="150"/>
+  <text class="label" x="40" y="118">the bushing, thrust face (Op 10) up,</text>
+  <text class="label" x="40" y="134">arm face (parted) down on the file</text>
+  <line class="leader" x1="120" y1="138" x2="170" y2="190"/>
+  <circle class="leader-dot" cx="170" cy="190" r="2"/>
+  <text class="label" x="300" y="150">stroke along the file</text>
+  <text class="label" x="40" y="346">surface plate</text>
+  <line class="leader" x1="88" y1="336" x2="100" y2="312"/>
+  <circle class="leader-dot" cx="100" cy="312" r="2"/>
+  <text class="label" x="200" y="346">smooth file, flat on the plate</text>
+  <line class="leader" x1="300" y1="334" x2="330" y2="254"/>
+  <circle class="leader-dot" cx="330" cy="254" r="2"/>
+  <!-- Plan view -->
+  <rect class="fixture-table" x="450" y="80" width="290" height="220"/>
+  <path class="cutter" d="M470 152L720 152L717 171L720 190L717 209L720 227L470 227L473 209L470 190L473 171Z"/>
+  <circle class="part-kept" cx="595" cy="189.5" r="17.5"/>
+  <circle class="holes" cx="595" cy="189.5" r="6.3"/>
+  <line class="arrow" x1="530" y1="130" x2="660" y2="130"/>
+  <line class="arrow" x1="660" y1="130" x2="530" y2="130"/>
+  <text class="label" x="450" y="326">a quarter turn of the bushing</text>
+  <text class="label" x="450" y="342">between strokes</text>
+</svg>

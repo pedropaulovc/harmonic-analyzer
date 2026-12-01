@@ -96,3 +96,21 @@ def test_thickness_prints_xx_and_the_drill_its_exact_decimal() -> None:
     assert f"{spec.BORE_DIA / 25.4:.{spec.BORE_PLACES}f}" == "0.1285"
     assert nut.ENGAGEMENT_D >= nut.ENGAGEMENT_FLOOR_D
     assert nut.TIP_PROUD_MIN >= 0.0
+
+
+def test_the_part_off_target_is_the_thickness_plus_its_filing_allowance() -> None:
+    """The traveler prints the part-off as one DRO position (traveler review
+    r3): the washer's thickness plus the allowance the bench files off."""
+    import tomllib
+
+    params = tomllib.loads(
+        (
+            Path(__file__).resolve().parents[1]
+            / "process"
+            / "pd_transgear_thrust_washer"
+            / "plan.toml"
+        ).read_text(encoding="utf-8")
+    )["parameters"]
+    assert params["part_off_dro_in"] == pytest.approx(
+        spec.THICKNESS / 25.4 + params["length_allowance_in"], abs=1e-6
+    )

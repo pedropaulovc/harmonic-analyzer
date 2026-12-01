@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <!-- Op 70. Left, from the side, cut through the washer's axis, the washer to scale at 400 px/in: outside Ø.450 (cad.outer_dia_mm) 180 px, the #30 hole Ø.1285 (cad.bore_dia_mm) 51.4 px, the parted thickness about .064 (.060 plus the .004 allowance) 25.6 px; the surface plate and the smooth file's thickness are schematic, the file drawn short to break lines. Right, from above at 100 px/in: the file's blade, 3/4 in wide (75 px), the washer Ø45 px on it; the arrow is the stroke along the file. Styles: prechips.palette. -->
+  <rect class="paper" x="0" y="0" width="760" height="380"/>
+  <text class="title" x="20" y="22">Setup 3, Op 80: the nut face filed flat on the smooth file laid on the surface plate (plate and file schematic)</text>
+  <text class="label" x="40" y="54">From the side, cut through the axis (washer 400 px/in)</text>
+  <text class="label" x="450" y="54">From above (100 px/in)</text>
+  <rect class="fixture-table" x="40" y="260" width="360" height="60"/>
+  <path class="cutter" d="M60 244L380 244L377 250L380 256L380 260L60 260L60 256L57 250Z"/>
+  <rect class="part-kept" x="130" y="218.4" width="64.3" height="25.6"/>
+  <rect class="part-kept" x="245.7" y="218.4" width="64.3" height="25.6"/>
+  <rect class="holes" x="194.3" y="218.4" width="51.4" height="25.6"/>
+  <line class="active-face" x1="130" y1="244" x2="310" y2="244"/>
+  <line class="centre-line" x1="220" y1="200" x2="220" y2="256"/>
+  <line class="arrow" x1="160" y1="128" x2="160" y2="212"/>
+  <line class="arrow" x1="280" y1="128" x2="280" y2="212"/>
+  <text class="label" x="300" y="110">two fingertips</text>
+  <text class="label" x="300" y="126">pressing it flat</text>
+  <line class="arrow" x1="140" y1="170" x2="300" y2="170"/>
+  <line class="arrow" x1="300" y1="170" x2="140" y2="170"/>
+  <text class="label" x="304" y="174">stroke along the file</text>
+  <text class="label" x="40" y="96">the washer, nose face (Op 20) up,</text>
+  <text class="label" x="40" y="112">nut face (parted) down on the file</text>
+  <line class="leader" x1="100" y1="116" x2="135" y2="225"/>
+  <circle class="leader-dot" cx="135" cy="225" r="2"/>
+  <text class="label" x="40" y="346">surface plate</text>
+  <line class="leader" x1="88" y1="336" x2="100" y2="312"/>
+  <circle class="leader-dot" cx="100" cy="312" r="2"/>
+  <text class="label" x="200" y="346">smooth file, flat on the plate</text>
+  <line class="leader" x1="300" y1="334" x2="340" y2="254"/>
+  <circle class="leader-dot" cx="340" cy="254" r="2"/>
+  <rect class="fixture-table" x="450" y="80" width="290" height="220"/>
+  <path class="cutter" d="M470 152L720 152L717 171L720 190L717 209L720 227L470 227L473 209L470 190L473 171Z"/>
+  <circle class="part-kept" cx="595" cy="189.5" r="22.5"/>
+  <circle class="holes" cx="595" cy="189.5" r="6.4"/>
+  <line class="arrow" x1="530" y1="130" x2="660" y2="130"/>
+  <line class="arrow" x1="660" y1="130" x2="530" y2="130"/>
+  <text class="label" x="450" y="326">a quarter turn of the washer</text>
+  <text class="label" x="450" y="342">between strokes</text>
+</svg>
