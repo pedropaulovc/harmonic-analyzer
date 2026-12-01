@@ -6,8 +6,8 @@
   <rect class="clamp" x="100" y="50" width="120" height="20"/>
   <rect class="clamp" x="100" y="241.45" width="120" height="20"/>
   <rect class="part-rest" x="60" y="70" width="220" height="171.45"/>
-  <text class="label-on-clamp" x="106" y="65">saw vise jaw</text>
-  <text class="label-on-clamp" x="106" y="256">saw vise jaw</text>
+  <text class="label-on-clamp" x="106" y="65">saw vise jaw (schematic)</text>
+  <text class="label-on-clamp" x="106" y="256">saw vise jaw (schematic)</text>
   <rect class="part-kept" x="285" y="70" width="60.96" height="171.45"/>
   <path class="cutter" d="M280 50L285 50L285 261.45L282.5 258.45Z"/>
   <text class="label" x="400" y="62">saw blade (schematic), the cut across the bar's full 2-1/4 width</text>

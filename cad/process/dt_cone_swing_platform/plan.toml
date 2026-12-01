@@ -922,7 +922,7 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-swing-platform-08-outline (`M6 T1`; set 2800), one running file in three stages: a clearing pass along the chamfer takes the blank's corner; the rough pass {{process.finish_stock_mm:in.3dot}} outside the line, {{process.outline_levels:d}} levels of {{process.outline_level_mm:in.3dot}}; the finish pass on the line, {{process.finish_levels:d}} levels of {{process.finish_level_mm:in.3dot}}. Each level plunged in air beside E, all `G3`, {{process.outline_through_mm:in.3dot}} into the plate; E is cut only at the pivot-end corner's round."
+instruction = "Run dt-cone-swing-platform-08-outline (`M6 T1`, 1/4 in end mill, at least {{process.quarter_projection_min_mm:in.3dot}} out; set 2800), one running file in three stages: a clearing pass along the chamfer takes the blank's corner; the rough pass {{process.finish_stock_mm:in.3dot}} outside the line, {{process.outline_levels:d}} levels of {{process.outline_level_mm:in.3dot}}; the finish pass on the line, {{process.finish_levels:d}} levels of {{process.finish_level_mm:in.3dot}}. Each level plunged in air beside E, all `G3`, {{process.outline_through_mm:in.3dot}} into the plate; E is cut only at the pivot-end corner's round."
 fluid = "mill"
 diagram = { file = "diagrams/outline-mill.svg", alt = "Plan, 2.5 px/mm: the 1/4 in end mill on dt-cone-swing-platform-08-outline's first pass, along the chamfer at Z.2206, taking the blank's corner; then round the outline anticlockwise. Setup 3's two screw jacks under the plate at the marked end." }
 settings = "endmill-carbide-3fl-1-4-1018-cf"

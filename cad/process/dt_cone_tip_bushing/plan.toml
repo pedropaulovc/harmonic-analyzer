@@ -84,11 +84,17 @@ bore_break_min_in = 0.005
 bore_break_max_in = 0.008
 # The chamfers' leg (the drawing's .04 × 45°, .XX band .030-.050): the
 # compound at 45°, parallel to the chamfer, traverses each pass through the
-# corner; the cross-slide sets the depth. Zeroed with the nose on the
-# corner, the cross-slide's move is the leg, and DRO X reads the diameter,
-# so twice the leg: .060-.100.
-chamfer_dro_min_in = 0.06
-chamfer_dro_max_in = 0.1
+# corner; the cross-slide sets the depth. The AR's TCGT110204 nose (r = 0.4
+# mm, .0157) is zeroed by two touches, the compound not moved between them:
+# DRO Z on the end face, DRO X on the outside. Its centre then stands r
+# outside both, and a 45° pass tangent to the nose cuts the leg L at a
+# cross-slide move of L + r(2 − √2) = L + .0092. DRO X reads the diameter,
+# so twice that: the band is .0784-.1184; held inside at .083-.102 (legs
+# .032-.042, clear of the regrip's .055 MIN stickout far end) and aimed at
+# .091 (the .036 leg).
+chamfer_dro_min_in = 0.083
+chamfer_dro_max_in = 0.102
+chamfer_dro_aim_in = 0.091
 
 [[tools]]
 id = "ar"
@@ -176,11 +182,11 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Compound at 45°, parallel to the chamfer. Touch the AR's nose on the faced end's outside corner; zero DRO X. Each light pass: the cross-slide in, then the compound fed toward the chuck through the corner. Stop at DRO X −{{process.chamfer_dro_min_in:.3dot}} to −{{process.chamfer_dro_max_in:.3dot}} (twice the leg)."
+instruction = "Compound at 45°, parallel to the chamfer, untouched from here. Spindle running: nose on the faced end, zero DRO Z; carriage back, cross-slide out, carriage beside the outside, nose on it, zero DRO X; carriage to Z0, locked. Each light pass: the cross-slide in, then the compound toward the chuck through the corner; to DRO X −{{process.chamfer_dro_aim_in:.3dot}}."
 settings = "lathe-ar-c360"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Chamfer {{cad.chamfer_datum_leg_min_in:.3dot}}–{{cad.chamfer_datum_leg_max_in:.3dot}} × 45°: held by DRO X's −{{process.chamfer_dro_min_in:.3dot}} to −{{process.chamfer_dro_max_in:.3dot}}; an even ring all round the end."
+inspection = "Chamfer {{cad.chamfer_datum_leg_min_in:.3dot}}–{{cad.chamfer_datum_leg_max_in:.3dot}} × 45°: held by DRO X's −{{process.chamfer_dro_min_in:.3dot}} to −{{process.chamfer_dro_max_in:.3dot}} (twice the leg + .0092 for the nose, held inside); an even ring all round the end."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -268,11 +274,11 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Chuck it again as Op 100. Compound at 45°, parallel to the chamfer. Touch the AR's nose on this end's outside corner; zero DRO X. Each light pass: the cross-slide in, then the compound toward the chuck through the corner, stopping .02 short of the jaw fronts. Stop at DRO X −{{process.chamfer_dro_min_in:.3dot}} to −{{process.chamfer_dro_max_in:.3dot}}."
+instruction = "Chuck it again as Op 100. Compound at 45°, parallel to the chamfer, untouched from here. Spindle running: nose on the end face, zero DRO Z; carriage back, cross-slide out, carriage beside the outside, nose on it, zero DRO X; carriage to Z0, locked. Each light pass: the cross-slide in, then the compound toward the chuck through the corner, stopping as the nose leaves the outside, short of the jaws; to DRO X −{{process.chamfer_dro_aim_in:.3dot}}."
 settings = "lathe-ar-c360"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Chamfer {{cad.chamfer_far_leg_min_in:.3dot}}–{{cad.chamfer_far_leg_max_in:.3dot}} × 45°: held by DRO X's −{{process.chamfer_dro_min_in:.3dot}} to −{{process.chamfer_dro_max_in:.3dot}}; an even ring all round the end."
+inspection = "Chamfer {{cad.chamfer_far_leg_min_in:.3dot}}–{{cad.chamfer_far_leg_max_in:.3dot}} × 45°: held by DRO X's −{{process.chamfer_dro_min_in:.3dot}} to −{{process.chamfer_dro_max_in:.3dot}} (twice the leg + .0092 for the nose, held inside); an even ring all round the end."
 gauge_checks = "other"
 
 [[setups.operations]]
