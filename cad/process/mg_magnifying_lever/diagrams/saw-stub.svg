@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300">
   <rect class="paper" x="0" y="0" width="760" height="300"/>
   <text class="title" x="20" y="24">The lever on the saw, the stub beyond the blade (not to scale)</text>
-  <rect class="clamp" x="120" y="80" width="200" height="40"/>
-  <rect class="clamp" x="120" y="180" width="200" height="40"/>
+  <rect class="clamp" x="120" y="91" width="200" height="40"/>
+  <rect class="clamp" x="120" y="169" width="200" height="40"/>
   <rect class="clamp" x="120" y="131" width="200" height="6"/>
   <rect class="clamp" x="120" y="163" width="200" height="6"/>
   <rect class="part-kept" x="40" y="137" width="300" height="26"/>

@@ -53,8 +53,8 @@
   <!-- One of the two LMS 1268 step clamps on the base leg (the other
        behind it along X), schematic: its strap on the base, its step block
        behind, its stud down into a T-slot. -->
-  <rect class="clamp" x="290" y="351.6" width="66" height="8"/>
-  <rect class="clamp" x="346" y="359.6" width="14" height="25.4"/>
+  <rect class="clamp" x="300" y="351.6" width="80" height="8"/>
+  <rect class="clamp" x="366" y="359.6" width="14" height="25.4"/>
   <line class="clamp" x1="318" y1="345" x2="318" y2="385"/>
   <line class="leader" x1="352" y1="351.6" x2="372" y2="334"/>
   <text class="label" x="374" y="318">two LMS 1268</text>

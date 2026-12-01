@@ -385,6 +385,7 @@ instruction = "If the .257 pin does not enter: run mg-output-fixture-01-cross-bo
 [[setups]]
 machine_kind = "lathe"
 title = "Part off to length"
+uses = ["pin-gauges"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"

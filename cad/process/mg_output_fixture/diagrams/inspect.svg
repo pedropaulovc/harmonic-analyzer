@@ -16,7 +16,7 @@
   <line class="leader" x1="445.84" y1="62" x2="445.84" y2="104"/>
   <text class="label" x="540" y="140">the shoulder's edge</text>
   <text class="label" x="540" y="156">at the hex: break it</text>
-  <line class="leader" x1="536" y1="140" x2="392" y2="104"/>
+  <line class="leader" x1="536" y1="140" x2="388.76" y2="81.68"/>
   <text class="label" x="300" y="372">4-40 thread to the bore: chase it</text>
   <line class="leader" x1="440" y1="360" x2="440" y2="222"/>
   <text class="label" x="20" y="410">free end: file the parting pip flat, break its edge</text>

@@ -35,9 +35,6 @@ description = "#10-32 UNF bottoming hand tap (OSG 1025308)"
 description = "#10-32 UNF plug hand tap (OSG 1025200)"
 short = "#10-32 tap"
 tap_drill_mm = 4.0386  # #21 (.159), the drill the 10-32 UNF tap is sized on (drill-21).
-[tools.angle-plate-4]  # F-angle-plate-LMS-5386
-description = "Angle plate 4x4x4 webbed end (LMS 5386)"
-
 # --- Drawing cross-check additions (2026-11-19) -------------------------------
 # Tools the v50 drawings call for that the quote workbook left out, from the
 # drawing cross-check of the placeholder plans (2026-11-19) and the owner's

@@ -1065,6 +1065,11 @@ short = "hacksaw"
 [tools.soft-jaws-aluminium-5]
 description = "Magnetic aluminium soft jaws for the 4.5 in bench vise, 5 x 1-1/8 in prism face (a horizontal and a vertical V-groove), pair"
 
+# The 4 in angle plate: MHA-FR-01/02 on edge (fr) and the MHA-MG-01 bracket
+# upright (mg). Ownership: cad/config/shop-equipment/ fixtures.angle-plate-4.
+[tools.angle-plate-4]  # F-angle-plate-LMS-5386
+description = "Angle plate 4x4x4 webbed end (LMS 5386)"
+
 # --- Stock the process plans name (stock_refs) ---------------------------------
 # One record per cad/config/shop-equipment/stock-*.toml key a plan names, so
 # prechips can check each plan's stock_refs. Description only: the ownership

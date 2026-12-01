@@ -707,8 +707,8 @@ def context(
         if op["hole_depth_mm"] != depth or op["peck"] != "none":
             raise ValueError(f"{op['tool']}: hole_depth_mm or peck is not the recipe's")
 
-    # Vise: on edge on the bed (mg-magnifying-bracket-01-width) or on the 1 in
-    # pair, lying on the stacks, upright on the bed.
+    # Vise: on edge on the bed (mg-magnifying-bracket-01-width), on the 1 in
+    # pair, or lying on the stacks.
     jaw_h = p["vise_jaw_height_mm"]
     upright_grip = jaw_h - p["parallel_height_mm"]
     lying_grip = jaw_h - p["riser_height_mm"]
@@ -1177,8 +1177,6 @@ def context(
     keep = {
         # On edge on the vise bed, O down: the jaw tops jaw_h above O.
         "width": jaws(jaw_h, centred((0.0, blank_max), jaw_w), (-t_max, 0.0)),
-        # Upright on the vise bed: the jaw tops jaw_h above the shortest
-        # blank's lower end.
         # Upright on the table against the angle plate (Y0 its face), the
         # plate's top angle_plate_height_mm above the table; the C-clamps over
         # the plate and the blank's front face reach no higher than it.

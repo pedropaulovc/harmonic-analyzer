@@ -45,8 +45,8 @@
   <line class="leader" x1="125.4" y1="73.0" x2="92" y2="114"/>
   <text class="label" x="20" y="130">15/16 + 9/16 in</text>
   <text class="label" x="20" y="146">end stacks</text>
-  <line class="leader" x1="130" y1="180" x2="114" y2="180"/>
-  <circle class="leader-dot" cx="130" cy="180" r="2"/>
+  <line class="leader" x1="122" y1="174" x2="114" y2="180"/>
+  <circle class="leader-dot" cx="122" cy="174" r="2"/>
   <text class="label" x="20" y="184">middle: 1-2-3</text>
   <text class="label" x="20" y="200">block + 1/2 in pair</text>
   <line class="leader" x1="125.4" y1="286.5" x2="86" y2="264"/>

@@ -14,7 +14,7 @@
   <rect class="cutter" x="616" y="70" width="12" height="160"/>
   <line class="arrow" x1="650" y1="200" x2="650" y2="110"/>
   <text class="label" x="140" y="62">aluminium soft jaws, light grip</text>
-  <line class="leader" x1="320" y1="133" x2="360" y2="100"/>
+  <line class="leader" x1="306" y1="133" x2="360" y2="100"/>
   <text class="label" x="364" y="98">brass shim wrap on plain rod</text>
   <text class="label" x="360" y="190">1/4-20 thread, clear of the jaws</text>
   <text class="label" x="440" y="250">smooth file on the thread's start</text>
