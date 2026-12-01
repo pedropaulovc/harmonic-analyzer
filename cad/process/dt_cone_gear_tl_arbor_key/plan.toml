@@ -113,6 +113,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Clamp the bar B up 1/32 in above the jaw tops, the scribed inch in the jaws. The smooth file at 45° along one long edge of B, light strokes, down until the chamfer splits both of that edge's scribed lines."
 inspection = "Along the whole inch the chamfer's two edges split the two lines (look along it under a light).\nStop: Past a line: saw the chamfered inch off with the junior hacksaw and lay out again (Ops 20 and 30)."
+gauge_checks = "other"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -121,6 +122,7 @@ drilling = "none"
 sizing = "other"
 instruction = "File the other long edge of B the same way, down until its chamfer splits that edge's two scribed lines."
 inspection = "Along the whole inch the chamfer's two edges split the two lines.\nStop: Past a line: saw the chamfered inch off with the junior hacksaw and repeat from Op 20."
+gauge_checks = "other"
 
 [[setups]]
 machine_kind = "other"
