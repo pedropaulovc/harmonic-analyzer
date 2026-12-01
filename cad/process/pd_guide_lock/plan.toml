@@ -13,7 +13,8 @@
 # cold-drawn strip (one of the sheet's grades; McMaster-Carr 7702N136, to
 # order: cad/config/shop-equipment/stock-to-order.toml 1018-strip-1-16x5-8):
 # the shop has no shear for the 16 x 16 in sheet. The thickness is used as
-# supplied, miked before sawing. No corner radius gauge is in the shop: the
+# supplied and nothing cut here depends on it, so it is not miked (the drawing
+# gives it as REF). No corner radius gauge is in the shop: the
 # Haas Tooling 09-0241 set is ordered, not received (gauges.radius-gauges).
 title = "Guide Lock"
 part = "{{cad.drawing_number}}"
@@ -119,11 +120,6 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Before sawing, mike the strip's thickness at three places along the first 6 in (the drawing's thickness is the strip as supplied)."
-inspection = "Thickness {{cad.front_face_thickness_min_in:.4dot}}–{{cad.front_face_thickness_max_in:.4dot}} at all three (micrometers). Outside: do not use the strip; get another."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.front_face_thickness_band_mm}}" }]
-
-[[setups.operations]]
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
@@ -139,7 +135,7 @@ machine = "Bench vise, aluminium soft jaws"
 indexing = "none"
 holding = "The aluminium soft jaws, on their flat faces: the piece flat between them with the edge or end being filed standing just above the jaws' top (no more than .06 out, so the thin plate does not chatter)."
 datum = "The guide edge (filed first, straight and square) for the height; the left end (filed first, square to the guide edge) for the width."
-diagram = { file = "diagrams/file.svg", alt = "To scale, the finished plate's outline: the width {{cad.right_end_width_min_in:.2dot}}–{{cad.right_end_width_max_in:.2dot}} along the strip, the height {{cad.far_edge_height_min_in:.2dot}}–{{cad.far_edge_height_max_in:.2dot}} across it, the guide edge and the left end marked as the filing datums, the four R{{cad.corners_radius_nominal_in:.2dot}} corners; the two Ø.125 holes shown dashed as drilled at assembly." }
+diagram = { file = "diagrams/file.svg", alt = "To scale. Op 20 from the front: the piece flat between the soft jaws, its edge .06 above the jaw tops, the smooth file along that edge with its push stroke arrowed; and in section across the jaws, the 1/16 piece between the two soft jaws under the file." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -176,7 +172,7 @@ speed_kind = "other"
 tool = "radius"
 drilling = "none"
 sizing = "other"
-instruction = "Only if Op 50's screen failed. The 1/16 leaf touching at its middle with light at its ends (corner sharper than R.0625): roll the file over it again and screen again. The 5/64 leaf showing light at its middle (rounder than R.0781, too near R{{cad.corners_radius_max_in:.2dot}} for the leaves to prove, and a filed-away corner cannot be put back): scrap the plate; the spare takes its place, and another spare is sawn and filed as this traveler does."
+instruction = "If Op 40's screen failed: the 1/16 leaf touching at its middle with light at its ends (corner sharper than R.0625): roll the file over it again and screen again as Op 40 does. The 5/64 leaf showing light at its middle (rounder than R.0781, too near R{{cad.corners_radius_max_in:.2dot}} for the leaves to prove, and a filed-away corner cannot be put back): scrap the plate; the spare takes its place, and another spare is sawn and filed as this traveler does. Then Op 60."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -199,19 +195,16 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Have #0 steel wool, alcohol and cotton swabs at hand."
-
-[[setups.operations]]
 instruction = "The drawing's finish, {{cad.finish}}: here the whole plate is blackened and sealed with {{fluid.steel.finish}} (its holes are drilled at assembly and left bare and wiped with {{fluid.steel.finish}} there). Blacken it with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut."
 
 [[setups.operations]]
 instruction = "Wipe the plates clean with alcohol to take off the oil and filings. Hold each by its edges from here on. No sanding: the filed edges and the strip's faces are bright metal already."
 
 [[setups.operations]]
-instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover both faces and every edge of each plate, dipping at each pass. A spot that will not darken: #0 steel wool, then the solution again."
+instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover both faces and every edge of each plate, dipping at each pass. A spot that will not darken: #0 steel wool, then the solution again. Let it work 60 seconds without drying, then wipe the plate nearly dry in one pass with a clean cloth."
 
 [[setups.operations]]
-instruction = "Let it work 60 seconds without drying, then wipe the plate nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool."
+instruction = "When it is completely dry, burnish it with #0 steel wool."
 
 [[setups.operations]]
 instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool; repeat until each plate is an even blue-black."

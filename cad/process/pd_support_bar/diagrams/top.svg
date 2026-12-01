@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 680" width="780" height="680" font-family="sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 700" width="780" height="700" font-family="sans-serif" font-size="13">
   <!-- Hand picture, the section to scale at 4 px/mm (101.6 px/in), the plan at 1.5 px/mm, from the bar's sizes: 9.525 mm across the jaws (blank_thickness_mm), 25.2222 mm above the parallels after the skim (height_target_mm), from 25.4508 (bar_width_max_mm): the .229 mm skim is under 1 px here, so it is named, not hatched. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), drawn 28.45 mm out (half_mill_projection_mm) to a break line, the collet not drawn; its square end drawn as the near half of its end face, an arc 12 % of its diameter deep whose lowest point is the true end. Drawn on pd-support-bar-02-top's pass Y-3.675 (-X) at its last level, Z25.222: of the two passes the one least past the bar's edges (2.675 mm over the fixed jaw, 0.500 over the moving one; its end 5.677 mm over the jaw tops, top_jaw_clear_mm). One 1 in parallel against each jaw (top_riser_height_mm 25.4). Section seen from END A (the right), the fixed jaw on the right. The vise jaws' thickness is not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm), jaw width 158.6738 mm (vise_jaw_width_mm); the parallels 1/8 in thick (parallel_thickness_mm), 4 in long (fixtures.parallels-lms-6745). -->
-  <rect class="paper" x="0" y="0" width="780" height="680"/>
+  <rect class="paper" x="0" y="0" width="780" height="700"/>
   <text class="title" x="20" y="24">pd-support-bar-02-top: on edge, T skimmed to the height, across the jaws and from above (4 px/mm; plan 1.5 px/mm)</text>
   <rect class="fixture-vise" x="231.9" y="470" width="218.1" height="14"/>
   <rect class="clamp" x="231.9" y="290.22" width="90" height="179.78"/>
@@ -32,17 +32,35 @@
   <text class="label" x="480" y="400">one 1 in parallel against each jaw</text>
   <line class="leader" x1="478" y1="396" x2="353.65" y2="408.4"/>
   <circle class="leader-dot" cx="353.65" cy="408.4" r="2"/>
-  <text class="title" x="20" y="520">From above (1.5 px/mm), the fixed jaw at the top</text>
+  <text class="title" x="20" y="500">From above (1.5 px/mm), the fixed jaw at the top</text>
   <rect class="clamp" x="277.91" y="542" width="238.01" height="18"/>
   <rect class="clamp" x="277.91" y="574.29" width="238.01" height="18"/>
   <text class="label-on-clamp" x="396.92" y="555" text-anchor="middle">fixed jaw</text>
   <text class="label-on-clamp" x="396.92" y="588.29" text-anchor="middle">moving jaw</text>
+  <!-- A jack under each end of the bottom edge, 1/2 in in: at the far end the 3900-0070 (1 in base, schematic) on the table, at END A the 3900-0266 (5/8 in head, schematic) on a 1-2-3 block lying on its 2 x 3 face (2 in along X, 3 in across). -->
+  <circle class="fixture-support" cx="73.6" cy="567.15" r="12.7"/>
+  <rect class="fixture-support" x="680.10" y="510.00" width="76.2" height="114.3"/>
+  <circle class="fixture-support" cx="718.2" cy="567.15" r="9.52"/>
+  <!-- Midway along each overhang, 2.9 in past the jaw: a 3901-0076 screw jack (schematic) on seven parallels lying flat (4 in along X, the 15/16 on top) on a 1-2-3 block on its 1 x 3 face. -->
+  <rect class="fixture-support" x="148.45" y="510.00" width="38.1" height="114.3"/>
+  <rect class="fixture-support" x="91.30" y="549.29" width="152.4" height="35.72"/>
+  <circle class="fixture-support" cx="167.5" cy="567.15" r="9.52"/>
+  <rect class="fixture-support" x="607.35" y="510.00" width="38.1" height="114.3"/>
+  <rect class="fixture-support" x="550.20" y="549.29" width="152.4" height="35.72"/>
+  <circle class="fixture-support" cx="626.4" cy="567.15" r="9.52"/>
   <rect class="part-kept" x="54.53" y="560" width="682.75" height="14.29"/>
   <circle class="cutter" cx="472.5" cy="565.51" r="9.52"/>
-  <line class="arrow" x1="492.5" y1="614.29" x2="422.5" y2="614.29"/>
-  <text class="label" x="498.5" y="618.29">this pass -X; the other, Y.0527, +X</text>
+  <line class="arrow" x1="492.5" y1="638" x2="422.5" y2="638"/>
+  <text class="label" x="498.5" y="642">this pass -X; the other, Y.0527, +X</text>
   <line class="datum" x1="735" y1="536" x2="735" y2="598.29"/>
-  <text class="datum-label" x="731" y="532" text-anchor="end">X0, {{process.end_a_skim_mm:in.3dot}} inside the sawn END A</text>
-  <text class="label" x="20" y="640">the sawn END A {{process.top_out_mm:in.2f}} in out past the jaws' right side; the far end about as far</text>
-  <text class="label" x="20" y="656">out past their left side. Rest of the setup: the fixed jaw's face probed first (Y0).</text>
+  <text class="datum-label" x="731" y="502" text-anchor="end">X0, {{process.end_a_skim_mm:in.3dot}} inside the sawn END A</text>
+  <text class="label" x="20" y="666">the sawn END A {{process.top_out_mm:in.2f}} in out past the jaws' right side; the far end about as far</text>
+  <text class="label" x="20" y="682">out past their left side. Rest of the setup: the fixed jaw's face probed first (Y0).</text>
+  <text class="label" x="120" y="636">a jack under each end, 1/2 in in; at END A</text>
+  <text class="label" x="120" y="650">on a 1-2-3 block, at the far end on the table</text>
+  <text class="label" x="192" y="604">screw jack on a</text><text class="label" x="192" y="618">parallel stack on a block</text>
+  <line class="leader" x1="190" y1="600" x2="172" y2="574"/>
+  <circle class="leader-dot" cx="172" cy="574" r="2"/>
+  <line class="leader" x1="118" y1="636" x2="78" y2="578"/>
+  <circle class="leader-dot" cx="78" cy="578" r="2"/>
 </svg>

@@ -14,7 +14,7 @@
   <line class="centre-line" x1="583.21" y1="70" x2="583.21" y2="142"/>
   <line class="dims" x1="30" y1="106" x2="163.53" y2="106"/>
   <line class="dims" x1="30" y1="100" x2="30" y2="120"/>
-  <text class="label" x="96.77" y="102" text-anchor="middle">{{cad.tap_1_station_in:.3f}} ±.050</text>
+  <text class="label" x="96.77" y="102" text-anchor="middle">{{cad.tap_1_station_in:.2dot}} ±.05</text>
   <line class="dims" x1="163.53" y1="92" x2="303.43" y2="92"/>
   <text class="label" x="299.43" y="89" text-anchor="end">{{cad.tap_2_station_in:.3f}} ±.005</text>
   <line class="dims" x1="163.53" y1="78" x2="443.32" y2="78"/>

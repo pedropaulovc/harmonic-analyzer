@@ -148,7 +148,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Tooth centres", "Each tap goes on a tooth's centre. Where the teeth fall on a sawn piece is unknown, so Setup 2 measures each tap's tooth from an end and Setup 3 zeroes X on it, hole by hole. The tables carry every number, in inches; write each one in."],
+  ["Tooth centres", "Each tap goes on a tooth's centre. Where the teeth fall on a sawn piece is unknown, so Setup 2 measures each tap's tooth from an end and Setup 3 zeroes X on it, hole by hole. The tables carry every number; write each one in."],
   ["X0 onto a hole", "X0 on the LEFT end, the axes stopped: MDI `G53 G0 Z0`, then `G0 X(the hole's E + t)`; the DRO X reads that E + t, the spindle over the hole's tooth. Then `G10 L20 P1 X0`: X0 is on the tooth, the DRO X reads 0.0000."],
   ["X0 back to the LEFT end", "Over the hole: MDI `G53 G0 Z0`, then `G0 X0`, the DRO X reading 0.0000; then `G10 L20 P1 X(the hole's E + t)`: X0 is on the LEFT end again, the DRO X reads that E + t."],
   ["Rack spares", "The rack gives four 10.75 pieces: the part and three spares. A hole off its tooth scraps the piece (about $63 of rack): saw another and start again at Setup 2."],
@@ -250,13 +250,14 @@ half_pitch_mm = 1.2468
 # centre stands .204 mm over the crests (the header), so the finder's tip
 # goes .008 over them to meet it at its widest.
 rod_dia_mm = 1.8542
-# Tap 1's window: its tooth within half a pitch of the nominal station,
-# inside the printed ±.050; the printed station bands in mm for the table
-# (cad.tap_<k>_station_band_mm; cam.py checks them).
-tap_1_window_min_mm = 51.1196
-tap_1_window_max_mm = 53.6132
-tap_1_station_min_mm = 51.0964
-tap_1_station_max_mm = 53.6364
+# Tap 1's window: its tooth within half a pitch of the drawing's printed
+# 2.06 (2.010-2.110 at ±.05; the export's 2.0617 nominal prints as 2.06),
+# a whole pitch wide so a tooth always falls in it; the printed station bands in mm for the
+# table (cam.py _printed_band and checks them).
+tap_1_window_min_mm = 51.0772
+tap_1_window_max_mm = 53.5708
+tap_1_station_min_mm = 51.054
+tap_1_station_max_mm = 53.594
 tap_2_station_min_mm = 54.737
 tap_2_station_max_mm = 54.991
 tap_3_station_min_mm = 109.601
@@ -282,9 +283,13 @@ drill_tip_over_stack_mm = 0.9758  # The thinnest strip's section plus drill_tip_
 # 2.8 in/min.
 spot_feed_mm_min = 71.12
 drill_feed_mm_min = 71.12
-# The taps' point stops at the drill's shallowest shoulder (.124): a
-# bottoming tap's 1-1.5 pitch lead leaves the full thread .105-.112, inside
-# .105-.115 (cam.py checks it against the drill depth's band).
+# The plug tap's point stops at the drill's shallowest shoulder (.124). The
+# bottoming tap's stop Db is .110 (the full thread's nominal) plus its own
+# chamfer, n threads of 1/80 counted on the tap in Op 160, but never deeper
+# than .125: the Z-stop chain below (.0039) must stay above the drill's .129
+# full-diameter shoulder. n = 1: .1225, the full thread .110; n = 1 1/2:
+# .1250, the full thread about .106. Counted to the half thread, the count
+# is off a quarter thread (.003) at most. A tap with more chamfer is not used.
 tap_point_depth_mm = 3.1496
 # Machine-capacity inputs (mm): tool lengths from the spindle nose to tip.
 drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm.
@@ -507,7 +512,7 @@ table = { columns = ["Tap", "Aim", "Rod: left touch X", "Rod: right touch X", "t
 instruction = "Each tap's station d from the LEFT end, and its spacing from tap 1, into the table."
 inspection = "Every row inside its band. Outside: the teeth do not fall right on this piece: saw another (Setup 1) and start again at Setup 2."
 gauge_checks = [
-  { gauge = "mill-x-dro", band_mm = "{{cad.tap_1_station_band_mm}}" },
+  { gauge = "mill-x-dro", band_mm = ["{{process.tap_1_station_min_mm}}", "{{process.tap_1_station_max_mm}}"] },
   { gauge = "mill-x-dro", band_mm = "{{cad.tap_2_station_band_mm}}" },
   { gauge = "mill-x-dro", band_mm = "{{cad.tap_3_station_band_mm}}" },
   { gauge = "mill-x-dro", band_mm = "{{cad.tap_4_station_band_mm}}" },
@@ -534,7 +539,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.section_mm}}", alo
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.length_target_mm}}"], clamp_mm = ["{{process.hole_overhang_mm}}", "{{process.hole_clamp_end_mm}}"], section_mm = { y = "{{process.section_min_mm}}", z = "{{process.section_min_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Before clamping: of the two #0-80 taps, the bottoming tap has 1–2 chamfered threads at its point, the plug 3–5. Tag them. Both with 3–5: do not tap; get a #0-80 bottoming tap first: the full thread needs one."
+instruction = "Before clamping: of the two #0-80 taps, the plug has 3–5 chamfered threads at its point, the bottoming tap fewer. Tag them. Count the bottoming tap's chamfered threads under a magnifier, to the half thread: n. Its stop depth Db: n = 1, .1225; n = 1 1/2, .1250 (no deeper: the tap must stop clear of the drill's {{cad.tap_1_drill_depth_in:.3dot}}). More than 1 1/2: do not tap; get a bottoming tap with 1–1 1/2."
 
 [[setups.operations]]
 instruction = "Stop check before clamping: each tap in the T-handle wrench measures at most {{process.tap_wrench_reach_max_mm:in.2f}} in from its point to the wrench's centre hole (the mill's 17 in less the vise, the stack, the strip, the collet, the guide's 3 1/8 in and 1 in to bring the point down). Over: slide the tap farther into the wrench's chuck and measure again."
@@ -585,14 +590,14 @@ tool = "tap-guide"
 drilling = "none"
 sizing = "other"
 instruction = "Hole 1: X0 onto it (This job), the spindle over its hole, run pd-feed-rack-05-tap once: `M6 T4`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole. From here until both taps are done: no `M6` and no other file (a probe of the guide moves the tool offset under Zp and Zb)."
-diagram = { file = "diagrams/tap.svg", alt = "To scale, from the front at tap 1 (the strip cut away on the tap line): the #0-80 tap in the T-handle wrench in hole 1, the tap guide in the spindle, its spring point in the wrench's centre hole; the tap's point to stop {{process.tap_point_depth_mm:in.3dot}} under the flat top. The wrench and the tap's length schematic." }
+diagram = { file = "diagrams/tap.svg", alt = "To scale, from the front at tap 1 (the strip cut away on the tap line): the #0-80 plug tap in the T-handle wrench in hole 1, the tap guide in the spindle, its spring point in the wrench's centre hole; the plug tap's point to stop {{process.tap_point_depth_mm:in.3dot}} under the flat top, the bottoming tap's to Db. The wrench and the tap's length schematic." }
 
 [[setups.operations]]
 instruction = "The plug tap in the wrench, chucked once for all four holes. Zp beside hole 1: the DRO's work Z with its point on the flat top and the guide's point pushed home in the wrench."
 instruction_detailed = "MDI `G91 G0 X.1500`, `G90` (beside the hole, on the flat top). The plug tap in its wrench, standing on its point: jog Z down until the guide's point is pushed fully home in the wrench's centre hole; write the DRO Z as Zp. Jog Z up clear and MDI `G91 G0 X-.1500`, `G90`: back over hole 1."
-table = { columns = ["Tap", "Reference, DRO Z", "Stop = reference − {{process.tap_point_depth_mm:in.4dot}}"], rows = [
-  ["Plug", "Zp = ____", "____"],
-  ["Bottoming", "Zb = ____", "____"],
+table = { columns = ["Tap", "Reference, DRO Z", "Stop, DRO Z"], rows = [
+  ["Plug", "Zp = ____", "Zp − {{process.tap_point_depth_mm:in.4dot}} = ____"],
+  ["Bottoming", "Zb = ____", "Zb − Db (Op 160) = ____"],
 ] }
 
 [[setups.operations]]
@@ -612,7 +617,7 @@ speed_kind = "other"
 tool = "tap-0-80-bottoming"
 drilling = "none"
 sizing = "other"
-instruction = "Bottom-tap all four holes the same way, each to the bottoming tap's stop: the full thread {{cad.tap_1_thread_depth_min_in:.3dot}}–{{cad.tap_1_thread_depth_max_in:.3dot}} deep. Holes 2, 3 and 4: X0 back to the LEFT end, then onto the next, as for the plug tap. Blow each hole out."
+instruction = "Bottom-tap all four holes the same way, each to the bottoming tap's stop, Zb − Db: the full thread {{cad.tap_1_thread_depth_min_in:.3dot}}–{{cad.tap_1_thread_depth_max_in:.3dot}} deep. Holes 2, 3 and 4: X0 back to the LEFT end, then onto the next, as for the plug tap. Blow each hole out."
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
 inspection = "In each hole a #0-80 screw (the MHA-SH-VN-59 fillister) runs in by hand to the thread's bottom. Binds: blow the hole out and run the bottoming tap again to its stop; still binds: try a second screw; binds on both (the thread is torn): scrap it and saw another piece (Setup 1)."
@@ -624,7 +629,7 @@ title = "Deburr and check"
 machine = "Bench"
 holding = "In the hand."
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished strip from the front, teeth down, with an end view: the four taps on tooth centres, tap 1 {{cad.tap_1_station_in:.3f}} from the LEFT end and taps 2–4 {{cad.tap_2_station_in:.3f}}, {{cad.tap_3_station_in:.3f}} and {{cad.tap_4_station_in:.3f}} from tap 1; the tap line {{cad.tap_1_inset_in:.3dot}} from the front face." }
+diagram = { file = "diagrams/inspect.svg", alt = "The finished strip from the front, teeth down, with an end view: the four taps on tooth centres, tap 1 {{cad.tap_1_station_in:.2dot}} from the LEFT end and taps 2–4 {{cad.tap_2_station_in:.3f}}, {{cad.tap_3_station_in:.3f}} and {{cad.tap_4_station_in:.3f}} from tap 1; the tap line {{cad.tap_1_inset_in:.3dot}} from the front face." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
