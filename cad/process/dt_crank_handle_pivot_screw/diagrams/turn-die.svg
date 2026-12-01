@@ -23,7 +23,7 @@
   <line class="leader" x1="318" y1="246" x2="210.61" y2="230"/>
   <circle class="leader-dot" cx="210.61" cy="230" r="2"/>
   <text class="label" x="300" y="80">quill's face (tailstock)</text>
-  <line class="leader" x1="300" y1="84" x2="270" y2="140"/>
-  <circle class="leader-dot" cx="270" cy="140" r="2"/>
+  <line class="leader" x1="300" y1="84" x2="216.61" y2="145"/>
+  <circle class="leader-dot" cx="216.61" cy="145" r="2"/>
   <text class="label" x="320" y="320">3-jaw on the rod, about .75 out: the thread cut within .75 of the jaws</text>
 </svg>
