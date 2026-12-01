@@ -25,8 +25,8 @@
 # keyseat (one setup, note 2) and the key centred on the keyseat, which its
 # cut to the key holds to half of .0005, 0.076 deg at the least bore radius.
 # The title block's .000-.004 cut (one pass of a 1/16 end mill on .0605-.0625
-# key stock) lets the key stand .002 off, 0.611 deg, three times the key's
-# 0.195 deg share of the keyway clock.
+# key stock) lets the key stand .002 off, 0.611 deg, over twice the key's
+# 0.270 deg share of the keyway clock.
 necessity:
   - id: N-01
     feature: "sheet 1, front view, Ø.376 seat (SEE NOTE 1), CLEARANCE .0000-.0013 IN EACH BORE"

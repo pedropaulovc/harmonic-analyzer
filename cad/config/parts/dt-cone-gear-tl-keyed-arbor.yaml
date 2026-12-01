@@ -25,7 +25,7 @@ dt-cone-gear-tl-keyed-arbor:
       kind: "accept"
       where: "sheet 1, note 1, KEYSEAT: CUT TO KEY MHA-DT-03-TL-06, CLEARANCE .0000-.0005"
       finding: "a four-place matched clearance under .001 wide on a bonded key (rules 3 and 4)"
-      reason: "Owner ruling 2026-11-30 (Pedro, relayed by Main), option A2: \"Cut the keyseat to the key on the CNC (KEY +.0000/+.0005 ...)\"; the key's centring in its keyseat is the key's clock on the witness flat (necessity N-06; the whole keyway clock 0.940-0.961 deg of 1.0, dt_cone_gear_tl_arbor_clock_stack)."
+      reason: "Owner ruling 2026-11-30 (Pedro, relayed by Main), option A2: \"Cut the keyseat to the key on the CNC (KEY +.0000/+.0005 ...)\"; the key's centring in its keyseat is the key's clock on the witness flat (necessity N-06; the whole keyway clock 1.093-1.113 deg of the gear sheets' 1.15, dt_cone_gear_tl_arbor_clock_stack)."
     - id: "RV-03"
       kind: "accept"
       where: "sheet 1, note 2, FLAT: IN THE KEYSEAT'S SETUP"

@@ -52,7 +52,7 @@ import dt_cone_gear_spec as cone
 import dt_crank_drive_gear_spec as crank
 from _inch_wall_limits import WALL_FLOOR_MM
 from _package_units import drawing_unit
-from _printed_tolerance import angular_band_deg, drilled_oversize_mm, printed_band_mm
+from _printed_tolerance import drilled_oversize_mm, printed_band_mm
 from _turned_corner_volume import (
     arc_fillet_volume_mm3,
     ring_fillet_volume_mm3,
@@ -413,11 +413,15 @@ KEY_ENGAGEMENT_MIN = KEY_LENGTH - _XX
 # own side play never reaches the blank; the blank turns on the key only by
 # half its keyway's side clearance, at the bore's radius (the least radius a
 # keyway flank meets the key at). That must stay inside the gear sheets'
-# keyway-to-tooth clock, the title block's angle (error_budget cone_flat_clock).
+# keyway-to-tooth clock, the error budget's cone_flat_clock, which their note 1
+# prints (owner ruling 2026-11-30, option B: 1.15 deg; test_error_budget pins
+# the two together).
 KEY_CLOCK_PLAY_DEG = math.degrees(
     cone_land_key.KEYWAY_SIDE_CLEARANCE_MM[1] / 2.0 / (BORE_MIN_MM / 2.0)
 )
-KEY_CLOCK_TOLERANCE_DEG = angular_band_deg(unit=cone.UNIT)
+KEY_CLOCK_TOLERANCE_DEG = float(
+    _config._doc("error_budget")["critical_features"]["cone_flat_clock"]["tolerance"]
+)
 if KEY_CLOCK_PLAY_DEG >= KEY_CLOCK_TOLERANCE_DEG:
     raise AssertionError("the blank's play on the key exceeds the keyway clock")
 KEY_SETTING_ALLOWANCE_DEG = KEY_CLOCK_TOLERANCE_DEG - KEY_CLOCK_PLAY_DEG

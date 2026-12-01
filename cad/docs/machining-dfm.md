@@ -1286,8 +1286,10 @@ grip. Before the blank goes on, the kit sheet's fitting steps stand that flat up
 cutter (a .250 sweep by Z, zero within .0003), which points the key at the cutter. They then turn
 the head by the blank's first index from the kit's setup table, which centres a tooth on the
 keyway as the gear sheets draw it. Summed at their worst, the blank's play on the key, the key's
-setting, the first index, the blank floating in the seat's play and a .0005 cutter centring hold
-every cut gear's keyway clock at 0.94 to 0.96 degrees, inside the sheets' 1 degree. The 64T's
+setting, the first index, the blank floating in the seat's play, a .0005 cutter centring and the
+keyseat's .0005 centring on the arbor (the shop's two-touch probe centre-find) hold every cut
+gear's keyway clock at 1.09 to 1.11 degrees, inside the 1.15 degrees the gear sheets' note 1
+prints (owner ruling 2026-11-30: the error budget closes there). The 64T's
 index prints as REF (any index serves): its 16T is match-drilled to the
 crankshaft wherever it meshes, so nothing reads its clock on the key. Use the largest collar under the blank's root
 (Ø.50 for T030 to T048, Ø1.00 for T054 to T084, Ø1.75 for T090 to T120 and the 64T) and feed

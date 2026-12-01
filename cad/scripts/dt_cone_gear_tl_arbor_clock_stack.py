@@ -1,8 +1,9 @@
 r"""The whole keyway-to-tooth clock of each keyed cone gear cut on MHA-DT-03-TL-05.
 
 error_budget.yaml ``cone_flat_clock`` holds each keyed cone gear's keyway on
-its phase-0 tooth at the title block's angle. The kit sets that clock, so every
-term of it is summed here at its worst (owner, 2026-11-30):
+its phase-0 tooth at the angle the gear sheets' note 1 prints, 1.15 deg (owner
+ruling 2026-11-30, option B). The kit sets that clock, so every term of it is
+summed here at its worst (owner, 2026-11-30):
 
 - the blank turning on the key by half its keyway's side clearance
   (``arbor.KEY_CLOCK_PLAY_DEG``);
@@ -18,10 +19,12 @@ term of it is summed here at its worst (owner, 2026-11-30):
 - the cutter's centre plane off the head's axis by ``CUTTER_CENTRING`` (the
   gear travelers' touch-off, #3941), e / r_pitch at the tooth;
 - the keyseat's centre plane off item 1's axis by ``KEYSEAT_CENTRING``: the
-  CNC's Y zero is the midpoint of two 3D-probe touches on the Ø.376 seat,
-  touched again until they agree within .0002 (the keyed arbor's traveler),
-  half that at the midpoint, e / r_bore at the keyway. The witness flat, cut
-  in the same setup, cannot see it.
+  CNC's Y zero is the midpoint of the shop's two-touch 3D-probe centre-find
+  on the Ø.376 seat (the keyed arbor's traveler), its two touches agreeing
+  within ``KEYSEAT_PROBE_AGREEMENT``, so the midpoint sits within half that,
+  .0005, the indicator reading the shop works to (tolerance-policy.md;
+  owner ruling 2026-11-30, option B); e / r_bore at the keyway. The witness
+  flat, cut in the same setup, cannot see it.
 
 A module of its own, imported by tests only: the index plate's spec stays off
 the kit's build closure (Codjiflo round 1 on #3940).
@@ -38,7 +41,7 @@ import dt_cone_gear_tl_keyed_arbor_spec as arbor
 
 INCH = arbor.INCH
 CUTTER_CENTRING = 0.0005 * INCH
-KEYSEAT_PROBE_AGREEMENT = 0.0002 * INCH
+KEYSEAT_PROBE_AGREEMENT = 0.001 * INCH
 KEYSEAT_CENTRING = KEYSEAT_PROBE_AGREEMENT / 2.0
 INDEX_CLOCK_DEG = max(index_plate.INDEX_ERROR_GEAR_DEG.values())
 SEAT_FLOAT = arbor.SEAT_CLEARANCE_MM[1] / 2.0

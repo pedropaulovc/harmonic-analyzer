@@ -351,12 +351,20 @@ def test_the_flat_reading_holds_the_keys_clock() -> None:
 def test_every_cut_cone_gears_keyway_clock_closes_inside_its_angle() -> None:
     """Owner, 2026-11-30: the whole keyway-to-tooth stack of every keyed cone
     gear (blank play on the key, key setting, first index, the blank's
-    centre floating in the seat's play, cutter centring) sums inside the
-    title block's angle, with the largest at the largest gear (the seat
-    float's term grows with pitch radius faster than centring's falls)."""
+    centre floating in the seat's play, cutter centring, the keyseat's
+    centring on the arbor) sums inside the angle the gear sheets' note 1
+    prints (option B, 1.15 deg), with the largest at the largest gear (the
+    seat float's term grows with pitch radius faster than centring's falls).
+    The kit is never looser than the sheets."""
+    import dt_cone_gear_notes
+
     stack = clock.CONE_CLOCK_STACK_DEG
     assert set(stack) == set(cone.KEYED_TEETH)
+    assert arbor.KEY_CLOCK_TOLERANCE_DEG == dt_cone_gear_notes.KEYWAY_CLOCK_DEG
     assert max(stack.values()) <= arbor.KEY_CLOCK_TOLERANCE_DEG
+    # The shop's two-touch centre-find: touches agreeing within .001, the
+    # midpoint within .0005 (owner ruling 2026-11-30, option B).
+    assert clock.KEYSEAT_CENTRING == pytest.approx(0.0005 * clock.INCH)
     assert max(stack, key=stack.get) == max(cone.KEYED_TEETH)
     floor = (
         arbor.KEY_CLOCK_PLAY_DEG + spec.KEY_CLOCK_FROM_READING_DEG + clock.INDEX_CLOCK_DEG
