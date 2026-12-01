@@ -155,6 +155,42 @@ sfm = 160
 feed = "tailstock quill by hand, slow and light; withdraw with the spindle running"
 fluid = "ream"
 
+# --- MHA-PD-30 transgear thrust washer (cad/process/pd_transgear_thrust_washer)
+# The #30 DRILL THRU from the tailstock in 1018: LittleMachineShop "Cutting
+# Speeds" (read live 2026-11-22, lathe.toml header), Drilling & Reaming, Low
+# Carbon Steel (1018), 60 ft/min as shop/lathe.toml's 1018 drill rows: about
+# 1,780 rpm at .1285. The hole is .135 deep, about one diameter: one steady
+# feed, no peck. The drill is common.toml tools.riser-drill-30.
+[settings.lathe-drill-30-1018]
+tool = "riser-drill-30"
+material = "lathe-1018-cold-finished"
+sfm = 60
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
+
+# --- MHA-PD-29 transgear front nut (cad/process/pd_transgear_front_nut) -----
+# The #43 (.089 in, tools.jig-drill-43), the #4-40 tap drill, from the
+# tailstock in C36000: LittleMachineShop "Cutting Speeds" (read live
+# 2026-11-22, lathe.toml header), Drilling & Reaming, Brass (C36000),
+# 160 ft/min as the MHA-PD-24 #31 row above; .45 deep, about five
+# diameters: pecked every .09 in the plan.
+[settings.lathe-drill-43-c360]
+tool = "jig-drill-43"
+material = "lathe-c360"
+sfm = 160
+feed = "tailstock quill by hand, light and steady"
+fluid = "drill"
+# The 2X 1/16 spanner holes on the PM-30MV: the sources of the MHA-PD-26
+# block below (LittleMachineShop Brass (C36000) 160-175 ft/min, 9780 rpm on
+# the 1/16, so the spindle's 2800; AutoDrill row Brass, 1/16 in .001 in/rev):
+# 2800 × .001 = 2.8 in/min, as the MHA-PD-17 3/64 row.
+[settings.pd-nut-drill-1-16-c360]
+fluid = "drill"
+tool = "drill-1-16"
+material = "lathe-c360"
+rpm = 2800
+feed = "2.8 in/min"
+
 # --- MHA-PD-23 transgear pin (cad/process/pd_transgear_pin) -----------------
 # Turned from the 1/4 in 1018 bar. Speeds: lathe.toml header (LittleMachineShop
 # "Cutting Speeds", read live 2026-11-21), low end of each 1018 range:
