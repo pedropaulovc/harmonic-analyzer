@@ -216,9 +216,10 @@ probe_radius_mm = 1.395
 # Rough Y0 (and Z0 over it): the fixed jaw's face stands the grip's nominal
 # radius from the axis, so Y0 is off by up to half the grip's band.
 probe_y_mm = 6.352
-# Y0 to the keyseat's centring (the kit's clock stack,
-# dt_cone_gear_tl_arbor_clock_stack: KEYSEAT_PROBE_AGREEMENT .0002, so
-# KEYSEAT_CENTRING .0001, half of it): two touches on the
+# Y0 to the keyseat's centring by the shop's two-touch centre-find (owner
+# ruling 2026-11-30, option B; the kit's clock stack,
+# dt_cone_gear_tl_arbor_clock_stack: KEYSEAT_PROBE_AGREEMENT .001, so
+# KEYSEAT_CENTRING .0005, half of it): two touches on the
 # seat's sides, at Z-.0900, where the 1/8 ball (3.18 mm, the owner's
 # gauges.touch-probe-3d) fits between the seat and the jaw; lowered at
 # Y∓.2175 in the rough frame, the far side at Y.4098 after the near touch
@@ -229,7 +230,7 @@ centre_touch_z_mm = -2.286
 centre_touch_y_mm = 5.5245
 centre_far_y_mm = 10.4089
 # Op 190's check: the two side readings equal and opposite within this.
-probe_agreement_in = 0.0002
+probe_agreement_in = 0.001
 # X0: the ball touches the thread end .07 off the axis (outside the centre
 # hole's .0375 radius, inside the thread's root).
 probe_x_offset_y_mm = 1.778
@@ -520,7 +521,7 @@ sizing = "other"
 [[setups.operations]]
 instruction = "`G54` Y0 the seat's axis: two touches on its sides, Y0 at the midpoint."
 instruction_detailed = "MDI `G0 X-.8000 Y-{{process.centre_touch_y_mm:in.4dot}}`, then down to `G0 Z{{process.centre_touch_z_mm:in.4dot}}`: the ball beside the seat, clear of the moving jaw. Touch the seat toward +Y: `G10 L20 P1 Y0`. Raise to `G0 Z.1000`; MDI `G0 Y{{process.centre_far_y_mm:in.4dot}}`, down to `G0 Z{{process.centre_touch_z_mm:in.4dot}}`; touch toward −Y: `G10 L20 P1 Y(half the DRO's work Y)`. Raise."
-inspection = "Touch both sides again, lowered at Y-{{process.centre_touch_y_mm:in.4dot}} and Y{{process.centre_touch_y_mm:in.4dot}}: the two readings equal and opposite within {{process.probe_agreement_in:.4dot}}, so the keyseat lands within .0001 of the seat's axis: the arbor kit's key clock budget (1.0°) holds only that. Not: centre again."
+inspection = "Touch both sides again, lowered at Y-{{process.centre_touch_y_mm:in.4dot}} and Y{{process.centre_touch_y_mm:in.4dot}}: the two readings equal and opposite within {{process.probe_agreement_in:.3dot}}, so the keyseat lands within .0005 of the seat's axis, as the arbor kit's keyway clock (the gear sheets' 1.15°) books it. Not: centre again."
 tool = "probe"
 speed_kind = "other"
 drilling = "none"
