@@ -2,7 +2,8 @@
   <!-- To scale, 300 px/in, from above (the cross-slide at the bottom): the Ø.500 brass piece (process.bush_dia_in) sawn .55 and drawn faced to its .45 length (process.bush_length_in; 150 x 135 px) in the 3-jaw on .25 (process.bush_grip_in, 75 px), .20 out of the jaw fronts once faced (process.bush_out_in, 60 px); the jaws drawn .25 long and the chuck's body behind them schematic (their sizes are not on record). The nick at jaw 1 filed on the rim. The AR tool schematic (not on record), its point on the face. The hole drilled and tapped later in the setup is not drawn (the drill and the tap have their own pictures). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 2, Op 20: the AR tool faces the brass piece's end to length in light skims (to scale, 300 px/in)</text>
-  <rect class="fixture-vise" x="234" y="70" width="56" height="260"/>
+  <rect class="fixture-vise" x="234" y="70" width="56" height="85"/>
+  <rect class="fixture-vise" x="234" y="245" width="56" height="85"/>
   <rect class="part-kept" x="290" y="125" width="135" height="150"/>
   <rect class="clamp" x="290" y="91" width="75" height="34"/>
   <rect class="clamp" x="290" y="275" width="75" height="34"/>
