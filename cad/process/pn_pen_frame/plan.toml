@@ -400,7 +400,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.top_face_height
 
 [[setups.operations]]
 instruction = "Before clamping: the blank's width, the edge up to the edge down, at the B end (calipers). `G54` X0 the left end (B), Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "Before clamping: the blank's width, the edge up to the edge down, at the B end (calipers). 3D probe: on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; on the blank's LEFT end (B) toward +X, `G10 L20 P1 X-.0549`."
+instruction_detailed = "Before clamping: the blank's width, the edge up to the edge down, at the B end (calipers). 3D probe: its ball .10 below the jaw top, on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; on the blank's LEFT end (B) toward +X, `G10 L20 P1 X-.0549`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the parallels' top, set from the 3D probe touched on the edge up at the B end and the blank's width there; the parallels sit between the jaws, where the probe cannot reach."
@@ -434,7 +434,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_thick_mm}}",
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.top_face_height_mm}}"], clamp_mm = [0, "{{cad.top_face_height_mm}}"], section_mm = { y = "{{process.blank_thick_mm}}", z = "{{cad.right_face_width_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Before clamping: the blank's width, L to the edge up, at the T end (calipers). Repeat Setup 4's touch-offs on the new left end (T): 3D probe Y0 on the fixed jaw and X0 on T, then raise Z clear of the work, MDI `G0 X.2500 Y-.1875` and the probe on the edge up at the T end: `G10 L20 P1 Z(the width)`. The parallels sit between the jaws, where the probe cannot reach."
+instruction = "Before clamping: the blank's width, L to the edge up, at the T end (calipers). Repeat Setup 4's touch-offs on the new left end (T): 3D probe Y0 on the fixed jaw (ball .10 below its top) and X0 on T, then raise Z clear of the work, MDI `G0 X.2500 Y-.1875` and the probe on the edge up at the T end: `G10 L20 P1 Z(the width)`. The parallels sit between the jaws, where the probe cannot reach."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -469,7 +469,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.right_face_widt
 
 [[setups.operations]]
 instruction = "`G54` X0 the left face L, Y0 the fixed jaw's face (B): 3D probe."
-instruction_detailed = "3D probe: on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; on L toward +X, `G10 L20 P1 X-.0549`."
+instruction_detailed = "3D probe: its ball .10 below the jaw top, on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; on L toward +X, `G10 L20 P1 X-.0549`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top, touched with the 3D probe on the fixed-jaw stack left of the blank."
@@ -503,7 +503,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.right_face_widt
 
 [[setups.operations]]
 instruction = "`G54` X0 the left face L, Y0 the fixed jaw's face (T): 3D probe; then Z0 on the fixed-jaw stack, as Setup 6."
-instruction_detailed = "3D probe: on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; on L toward +X, `G10 L20 P1 X-.0549`. Raise Z clear of the work; MDI `G0 X-.5000 Y-.0900`; ball over the fixed-jaw stack: `G10 L20 P1 Z0`."
+instruction_detailed = "3D probe: its ball .10 below the jaw top, on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; on L toward +X, `G10 L20 P1 X-.0549`. Raise Z clear of the work; MDI `G0 X-.5000 Y-.0900`; ball over the fixed-jaw stack: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -589,7 +589,7 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.top_face_height
 
 [[setups.operations]]
 instruction = "`G54` X0 the left face L, Y0 the fixed jaw's face (BK): 3D probe."
-instruction_detailed = "3D probe: on the fixed jaw's face beside the frame toward +Y, `G10 L20 P1 Y-.0549`; its ball .10 below B, on L toward −X, `G10 L20 P1 X.0549`."
+instruction_detailed = "3D probe: its ball .10 below the jaw top, on the fixed jaw's face beside the frame toward +Y, `G10 L20 P1 Y-.0549`; its ball .10 below B, on L toward −X, `G10 L20 P1 X.0549`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the bottom end B, touched with the 3D probe."
