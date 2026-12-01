@@ -1667,8 +1667,11 @@ def test_cone_phase_follows_gear_ratio_key_lever_and_bond_comb(budget):
     key_play = budget["critical_features"]["cone_key_play"]["tolerance"]
     bond = budget["critical_features"]["cone_tip_bond_clock"]["tolerance"]
     # The keyway and the phase-0 tooth share the front view's drawn
-    # centreline: the clock is the title block's angle, undimensioned.
-    assert clock == float(_config.title_block("angular")["value_deg"])
+    # centreline; the keyed sheets' note 1 prints the clock (owner ruling
+    # 2026-11-30, option B: 1.15 deg, the kit's stack past the title block).
+    import dt_cone_gear_notes
+
+    assert clock == dt_cone_gear_notes.KEYWAY_CLOCK_DEG
     way_lo, way_hi = cone_land_key.KEYWAY_SIDE_CLEARANCE_MM
     assert key_play == pytest.approx((way_hi - way_lo) / 2.0)
     # The booked bound is the phasing comb's proved worst phase, rounded up
