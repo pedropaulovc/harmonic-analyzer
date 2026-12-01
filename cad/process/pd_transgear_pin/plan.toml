@@ -554,7 +554,7 @@ speed_kind = "spindle"
 tool = "blade"
 drilling = "none"
 sizing = "other"
-instruction = "Set a tray on the ways under the head. With the DRO as Op 180 set it (it reads the blade's chuck-side face), cut in at the head with that face at Z-{{process.head_cut_chuck_face_in:.4dot}}, the tailstock-side face at Z-{{cad.part_off_in:.3dot}} (the head left long, faced to its thickness in Op 360), to about Ø.04, the centre still in. Withdraw the blade and stop the spindle."
+instruction = "Set a tray on the ways under the head. With the DRO as Op 180 set it (it reads the blade's chuck-side face), cut in at the head with that face at Z-{{process.head_cut_chuck_face_in:.4dot}} (the blade's width puts its other side on the part-off line, {{cad.part_off_in:.3dot}} back from Z0: the head left long, faced to its thickness in Op 360), to about Ø.04, the centre still in. Withdraw the blade and stop the spindle."
 diagram = { file = "diagrams/bar-part.svg", alt = "To scale: the 1/16 P1 blade at the head, its tailstock-side face {{cad.part_off_in:.3dot}} from the tip's station, cut in to about Ø.04; the dead centre still in the stub beyond the tip's cut." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.step_head_dia_mm}}"
