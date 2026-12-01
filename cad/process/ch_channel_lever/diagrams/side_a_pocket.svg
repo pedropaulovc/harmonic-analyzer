@@ -8,7 +8,7 @@
 <!-- The 1-2-3 block that flushes the left ends, as in Setup 2: first
      across blanks 1-3 and the plate's left edge, then (dashed) 2-4. -->
 <rect class="fixture-support" x="-26.04" y="60" width="66.04" height="198.12"/>
-<rect x="-26.04" y="126" width="66.04" height="198.12" fill="none" stroke="#333" stroke-width="1.2" stroke-dasharray="4 3"/>
+<rect class="hidden" x="-26.04" y="126" width="66.04" height="198.12" fill="none"/>
 <text class="label" x="-66" y="38">1-2-3 block,</text>
 <text class="label" x="-66" y="52">set twice</text>
 <rect class="clamp" x="89" y="34" width="413" height="26"/>
@@ -78,7 +78,7 @@
 <rect class="clamp" x="89" y="324" width="413" height="26"/>
 <text class="label" x="510" y="341">moving jaw</text>
 <line class="datum" x1="40" y1="30" x2="40" y2="354"/>
-<rect x="40" y="60" width="396" height="260.9" fill="none" stroke="#333" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect class="hidden" x="40" y="60" width="396" height="260.9" fill="none"/>
 <text class="label" x="10" y="372">X0 left ends</text>
 <text class="label" x="110" y="372">spoil plate (dashed, 6 x 3.95 in); A up, turned over as one stack</text>
 <text class="label" x="10" y="390">The blanks stay whole rectangles: the lever outline is cut in Setup 4.</text>

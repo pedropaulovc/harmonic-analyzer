@@ -29,7 +29,7 @@
 <rect class="clamp" x="89" y="324" width="413" height="26"/>
 <text class="label" x="510" y="341">moving jaw</text>
 <line class="datum" x1="40" y1="30" x2="40" y2="354"/>
-<rect x="40" y="60" width="396" height="260.9" fill="none" stroke="#333" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect class="hidden" x="40" y="60" width="396" height="260.9" fill="none"/>
 <text class="label" x="10" y="370">X0 left ends</text>
 <text class="label" x="130" y="370">spoil plate (dashed outline, 6 x 3.95 in); A up</text>
 <text class="label" x="10" y="390">outline on 7 tabs per lever (small squares)</text>

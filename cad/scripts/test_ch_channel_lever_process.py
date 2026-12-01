@@ -268,7 +268,14 @@ def test_the_spoil_plate_edge_is_milled_between_blocks_on_parallels() -> None:
         _inches(p["spoil_plate_width_mm"] - p[pair] - p["edge_block_height_mm"])
         for pair in ("edge_parallel_high_mm", "edge_parallel_low_mm")
     ]
-    assert f"its top {over[0]}–{over[1]} over the blocks' tops" in text
+    bought = [
+        _inches(p["spoil_plate_bought_width_mm"] - p[pair] - p["edge_block_height_mm"])
+        for pair in ("edge_parallel_high_mm", "edge_parallel_low_mm")
+    ]
+    assert (
+        f"its top about {bought[0]}–{bought[1]} over the blocks' tops"
+        f" ({over[0]}–{over[1]} once milled)"
+    ) in text
     svg = (_process_plans.plan_path(STEM).parent / op["diagram"]["file"]).read_text(
         encoding="utf-8"
     )
