@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
-  <!-- Setup 8. Hand picture at 4 px/mm, across the jaws (left) and in plan (right). The .4990 reamer to scale across (12.6746, the shop's 404-7571), its end square with the 12 % round cue (its chamfer lead is an estimate, not drawn), at the end of sm-knife-mount-08-bore's ream: its tip at Z -2.000 (bore_ream_tip_height_mm), between the stacks, at X 20.930, Y -12.700 (bore_y_mm). Drawn short to a break line (4-1/4 in out of the 7/16 collet, reamer_projection_mm; the collet is not drawn). The centre drill, the #25 pilot and the 31/64 drill before it are not drawn. -->
+  <!-- Setup 8. Hand picture at 4 px/mm, across the jaws (left) and in plan (right). The setup's first cut: the #2 centre drill to scale (body 3/16 in, pilot 5/64 in, 60 deg), at the end of sm-knife-mount-08-bore's spot: Ø2.54 (spot_dia_mm) at the front face F, at X 20.930, Y -12.700 (bore_y_mm). Drawn short to a break line; the drill chuck is not drawn. The #25 pilot, the 31/64 drill and the reamer have their own op pictures (bore-pilot.svg, bore-drill.svg, bore-ream.svg). -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <text class="title" x="20" y="22">Setup 8 (sm-knife-mount-08-bore), 4 px/mm: lying on 1.5 in stacks, K down, gripped on S (fixed) and N, A at the left</text>
   <text class="title" x="40.0" y="50.0">Across the jaws, looking from U</text>
@@ -10,21 +10,23 @@
   <rect class="fixture-support" x="200.0" y="247.6" width="12.7" height="152.4"/>
   <rect class="fixture-support" x="288.9" y="247.6" width="12.7" height="152.4"/>
   <rect class="part-kept" x="200.0" y="191.7" width="101.6" height="55.9"/>
-  <rect class="holes" x="225.45" y="191.7" width="50.7" height="55.9"/>
-  <line class="centre-line" x1="250.8" y1="177.7" x2="250.8" y2="261.6"/>
-  <path class="cutter" d="M276.15 249.52L276.15 106L272.53 109L268.91 106L265.29 109L261.66 106L258.04 109L254.42 106L250.8 109L247.18 106L243.56 109L239.94 106L236.31 109L232.69 106L229.07 109L225.45 106L225.45 249.52A25.35 6.08 0 0 0 276.15 249.52Z"/>
+  <path class="holes" d="M245.72 191.7L246.83 193.63L246.83 201.56L250.80 203.94L254.77 201.56L254.77 193.63L255.88 191.7Z"/>
+  <line class="centre-line" x1="250.8" y1="98.00" x2="250.8" y2="261.6"/>
+  <path class="cutter" d="M260.33 106.00L260.33 184.00L254.77 193.63L254.77 201.56L250.80 203.94L246.83 201.56L246.83 193.63L241.27 184.00L241.27 106.00 L243.66 109.00 L246.04 106.00 L248.42 109.00 L250.80 106.00 L253.18 109.00 L255.56 106.00 L257.94 109.00 L260.33 106.00Z"/>
+  <line class="arrow" x1="227.27" y1="128" x2="227.27" y2="162"/>
   <text class="label-on-clamp" x="175.0" y="390.0" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="326.6" y="390.0" text-anchor="middle">fixed</text>
   <line class="datum" x1="301.6" y1="151.7" x2="301.6" y2="187.7"/>
   <text class="datum-label" x="305.6" y="161.7">Y0 (S)</text>
   <line class="datum" x1="355.6" y1="247.6" x2="375.6" y2="247.6"/>
   <text class="datum-label" x="379.6" y="251.6">Z0 = K</text>
-  <text class="label-halo" x="40.0" y="80.0">.4990 ream through, between the stacks</text>
+  <text class="label-halo" x="40.0" y="80.0">#2 centre drill: spot the bore Ø.100, the setup's first cut,</text>
+  <text class="label-halo" x="40.0" y="98.0">fed −Z; K on the stacks, the bore between them</text>
   <rect class="clamp" x="450.0" y="135.0" width="178.9" height="25.0"/>
   <rect class="clamp" x="450.0" y="261.6" width="178.9" height="25.0"/>
   <rect class="part-kept" x="480.0" y="160.0" width="118.9" height="101.6"/>
-  <circle class="holes" cx="563.7" cy="210.8" r="25.32"/>
-  <circle class="cutter" cx="563.7" cy="210.8" r="25.35"/>
+
+  <circle class="cutter" cx="563.7" cy="210.8" r="9.53"/>
   <line class="datum" x1="466.0" y1="160.0" x2="494.0" y2="160.0"/>
   <line class="datum" x1="480.0" y1="148.0" x2="480.0" y2="174.0"/>
   <text class="datum-label" x="480.0" y="128.0" text-anchor="middle">X0 Y0</text>
@@ -32,4 +34,5 @@
   <text class="label-halo" x="604.9" y="214.8">U</text>
   <text class="label-on-clamp" x="539.4" y="152.0" text-anchor="middle">fixed jaw (S)</text>
   <text class="label-on-clamp" x="539.4" y="278.6" text-anchor="middle">moving jaw</text>
+  <text class="label-halo" x="480.0" y="310.0">the bore at X .8240, Y −.5000</text>
 </svg>

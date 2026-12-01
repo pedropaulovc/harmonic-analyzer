@@ -356,7 +356,7 @@ instruction = "Clamp plate A on its blocks as the setup's holding says, A face u
 
 [[setups.operations]]
 instruction = "3D probe, ball over the plate top: `G10 L20 P1 Z0`; on the left end: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}`; on the back edge: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
-instruction_detailed = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. On the left end toward +X, 1/2 in behind the front edge, clear of the left block: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}`; on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (entries allow for its .0549 radius). Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
+instruction_detailed = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. On the left end toward +X, 1/2 in behind the front edge, clear of the left block: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}`; on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`. Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
 
 [[setups.operations]]
 fluid = "mill_hss"
@@ -435,7 +435,7 @@ instruction = "Clamp plate B on its blocks as the setup's holding says, B face u
 
 [[setups.operations]]
 instruction = "3D probe, ball over the plate top: `G10 L20 P1 Z0`; on the right end: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}`; on the back edge: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
-instruction_detailed = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. On the right end toward −X, 1/2 in behind the front edge, clear of the right block: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}`; on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (entries allow for its .0549 radius). Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
+instruction_detailed = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. On the right end toward −X, 1/2 in behind the front edge, clear of the right block: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}`; on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`. Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
 
 [[setups.operations]]
 fluid = "mill_hss"
@@ -589,7 +589,7 @@ inspection = "{{cad.bend_callout}}: no crease, ripple or wrinkle on the inside o
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Diagnostic for a kink starting: mike the O.D. at the middle of the bend across the bend's plane and square to it. A round bend's difference stays within {{process.ovality_max_mm:in.3dot}} ({{process.ovality_fraction_max:.0%}} of the O.D., ASME B31.3 §332.2.1); over it, look again for a kink."
+instruction = "Diagnostic for a kink starting: mike the O.D. at the middle of the bend across the bend's plane and square to it. A round bend's difference stays within {{process.ovality_max_mm:in.3dot}}; over it, look again for a kink."
 
 [[setups.operations]]
 instruction = "A kink or a crease (the sheet's {{cad.bend_callout}}): scrap the tube. Order another 48 in of the tube (OnlineMetals 7322) and start again at Setup 1; the form is kept."
