@@ -475,7 +475,7 @@ SETTING_TABLE_ROWS = (
     (
         f"{THROW_CHECK_STEP}",
         "THROW CHECK",
-        f"±{fixture.THROW_READING_BAND_TEXT} ON {fixture.THROW_STACK_TOTAL_TEXT} BLOCKS",
+        f"{fixture.THROW_STACK_TOTAL_TEXT} GAP WITHIN {fixture.THROW_READING_BAND_TEXT}",
         _DTI,
     ),
     (
