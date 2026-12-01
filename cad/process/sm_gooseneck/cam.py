@@ -18,12 +18,12 @@ the table, the clamps, the levels and steps come from ``plan.toml``
 ``[parameters]``; cutter sizes, flute lengths, speeds and feeds from the shop
 (``shop/``). Typed here, because neither record carries them: the safe,
 clearance and approach heights, the front margin past the bar's width
-tolerance, the air ramp, the 1-2-3 blocks' footprint, the step clamps'
+tolerance, the air ramp, the step clamps'
 lanes, and the least wall the plan's stud holes keep.
 
 Route (plan text in ``plan.toml``): each plate, a 9 in length of the owned 1/2
-x 6 in bar, lies on three 1-2-3 blocks on the table under three step clamps
-(LMS 1268), as the MHA-CH-13-TL-01 sub-plate's ch-rocker-strap-tl-sub-plate-01-split-edges does. One file per plate:
+x 6 in bar, lies on a 3/4 in MDF spoil board on the table under three step
+clamps (LMS 1268). One file per plate:
 T1, the 1/2 in end mill, plunges the two stud holes and cuts the form's arc
 out through the plate in four levels (the waste, the plate outside the arc,
 comes free under its own clamp); T2, the 1/4 in ball end mill, cuts the
@@ -79,9 +79,6 @@ FRONT_MARGIN_MM = 6.35
 RAMP_MM = 5.0
 # A pecked hole's rapid re-entry stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
-# 1-2-3 blocks lying flat (1 in up): 3 in by 2 in.
-BLOCK_LONG_MM = 3 * IN
-BLOCK_SHORT_MM = 2 * IN
 # A step clamp's lane: its half width, its nose past the clamp point, its run
 # out to the stud beyond the plate's end. Nothing passes under a strap.
 STRAP_HALF_WIDTH_MM = 12.7
@@ -197,21 +194,6 @@ def _lane(name: str, at: tuple[float, float], side: float) -> dict[str, Any]:
         (near, far),
         (y - STRAP_HALF_WIDTH_MM, y + STRAP_HALF_WIDTH_MM),
         STRAP_TOP_MM,
-    )
-
-
-def _block(
-    name: str, at: tuple[float, float], along_x: float, z_top: float
-) -> dict[str, Any]:
-    """A 1-2-3 block lying flat, centred under a clamp point, ``along_x`` mm
-    of it along X."""
-    along_y = BLOCK_SHORT_MM if along_x == BLOCK_LONG_MM else BLOCK_LONG_MM
-    x, y = at
-    return _box(
-        name,
-        (x - along_x / 2, x + along_x / 2),
-        (y - along_y / 2, y + along_y / 2),
-        z_top,
     )
 
 
@@ -536,10 +518,15 @@ def context(
     names = {t["id"]: t["name"] for t in plan["tools"]}
     em, ball = _shop_tool(plan, shop, "em-half"), _shop_tool(plan, shop, "ball")
 
-    # Keep-outs, plate A's frame: the 1-2-3 blocks' tops are the plate's
-    # underside (the thinnest plate's, the highest); the clamps' lanes have
-    # no top.
-    block_top = -g["t_min"]
+    # Keep-outs, plate A's frame: the spoil board under the whole plate, the
+    # cutter allowed spoil_cut_max_mm into it below the thinnest plate's
+    # underside (the highest); the clamps' lanes have no top.
+    spoil_top = -(g["t_min"] + p["spoil_cut_max_mm"])
+    if g["tip"] <= spoil_top:
+        raise ValueError(
+            f"the arc's last level, Z {g['tip']:.3f}, goes deeper into the spoil"
+            f" board than spoil_cut_max_mm allows (Z {spoil_top:.3f})"
+        )
 
     def at(key: str) -> tuple[float, float]:
         """A clamp point placed from the plate's left end and back edge."""
@@ -592,10 +579,14 @@ def context(
     a_moves = a["outline"]["a"] + a["outline"]["b"]
     ys = [m[2] for m in a_moves if m[0] != "ccw" and m[0] != "cw" and m[2] is not None]
     _agree(plan, "tool_y_span_mm", max(ys) - min(ys))
+    margin = p["spoil_margin_mm"]
     blocks = [
-        _block("form block left", c_left, BLOCK_LONG_MM, block_top),
-        _block("form block middle", c_mid, BLOCK_SHORT_MM, block_top),
-        _block("waste block", c_waste, BLOCK_SHORT_MM, block_top),
+        _box(
+            "spoil board",
+            (g["x_left"] - margin, g["x_right"] + margin),
+            (g["y_front"] - margin, g["y_back"] + margin),
+            spoil_top,
+        )
     ]
     lanes = [
         _lane("left clamp", c_left, -1.0),

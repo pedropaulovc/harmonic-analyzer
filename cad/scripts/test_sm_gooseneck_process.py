@@ -119,7 +119,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
     [
         ("groove_radius_mm", 6.3, "largest O.D."),
         ("groove_radius_mm", 7.0, "groove_snug_max_mm"),
-        ("springback_max_deg", 10.0, "wrap_max_deg"),
+        ("springback_max_deg", 20.0, "wrap_max_deg"),
         ("wrap_max_deg", 120.0, "back_edge_angle_deg"),
         ("back_edge_angle_deg", 30.0, "back_edge_angle_deg"),
         ("form_back_y_mm", 45.5, "form_back_y_mm"),
