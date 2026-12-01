@@ -19,7 +19,8 @@
   <line class="dims" x1="452.4" y1="196" x2="452.4" y2="276"/>
   <line class="dims" x1="528.6" y1="244" x2="528.6" y2="276"/>
   <line class="dims" x1="452.4" y1="270" x2="528.6" y2="270"/>
-  <text class="label" x="392.4" y="294">pencil mark {{process.plug_tap_reach_in:.2dot}} from the point: stop at the top face</text>
+  <text class="label" x="392.4" y="294">pencil mark {{process.plug_tap_reach_in:.2dot}} from the point:</text>
+  <text class="label" x="392.4" y="310">stop at the top face</text>
   <text class="label" x="545" y="52">#0-80 plug tap (Ø{{cad.stud_tap_thread_major_mm:in.3dot}}) in the</text>
   <text class="label" x="545" y="68">T-handle wrench, turned by</text>
   <text class="label" x="545" y="84">hand, the chuck held still</text>
