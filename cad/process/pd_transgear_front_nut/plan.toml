@@ -351,7 +351,7 @@ speed_kind = "other"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Swing the compound until its slide runs 20° off the bed's axis (the drawing's bevel angle), fed toward the chuck the tool moves out; lock it. Spindle stopped, through a .001 paper, touch the AR on the turned outside and set X (diameter) to D + .002."
+instruction = "Swing the compound until its slide runs 20° off the bed's axis (the drawing's bevel angle), fed toward the chuck the tool moves out; lock it, wind the slide fully back toward the tailstock and zero its dial there. Spindle stopped, through a .001 paper, touch the AR on the turned outside and set X (diameter) to D + .002."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -359,7 +359,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "The front bevel, carriage locked: each pass starts on the front face at an X DRO diameter and is fed along the compound until the nose leaves the outside. First at Ø D − .010, then in steps of .005 or less; the last at Ø D − {{process.bevel_dia_step_in:.3dot}}: the cone then meets the outside {{cad.bevel_leg_in:.2dot}} from the face."
+instruction = "The front bevel, carriage locked: each pass starts with the compound back at its dial's zero, on the front face at an X DRO diameter, and is fed along the compound until the nose leaves the outside. First at Ø D − .010, then in steps of .005 or less; the last at Ø D − {{process.bevel_dia_step_in:.3dot}}: the cone then meets the outside {{cad.bevel_leg_in:.2dot}} from the face."
 settings = "lathe-ar-c360"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
@@ -437,7 +437,7 @@ beam = { axis = "x", hold = "solid", extent_mm = [0, 12.7], seat = "gripped acro
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0: the turned outside's axis, the 3D probe on the outside."
-instruction_detailed = "3D probe in (console `M6 T99`), spindle off. Raise Z clear; jog to X0 about .4 off the outside toward −Y and lower the ball to about .20 below the front face: touch the outside toward +Y, `G10 L20 P1 Y0`; raise, cross over, lower and touch toward −Y, `G10 L20 P1 Y(half the DRO's work Y)`. Raise Z clear; jog to Y0 about .4 off toward −X, lower: touch toward +X, `G10 L20 P1 X0`; raise, cross over, lower and touch toward −X, `G10 L20 P1 X(half the DRO's work X)`."
+instruction_detailed = "3D probe in (console `M6 T99`). Raise Z clear; jog to X0 about .4 off the outside toward −Y and lower the ball to about .20 below the front face: touch the outside toward +Y, `G10 L20 P1 Y0`; raise, cross over, lower and touch toward −Y, `G10 L20 P1 Y(half the DRO's work Y)`. Raise Z clear; jog to Y0 about .4 off toward −X, lower: touch toward +X, `G10 L20 P1 X0`; raise, cross over, lower and touch toward −X, `G10 L20 P1 X(half the DRO's work X)`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the front face, the 3D probe at X0 Y.1200, between the tapped hole and the outside, off the holes' line."
@@ -489,7 +489,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = 12.7, along_jaws_mm = 22.86, 
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, 22.86], clamp_mm = ["{{process.cross_overhang_mm}}", 22.86], section_mm = { diameter = "{{cad.outer_dia_least_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Load the slug as Holding, the offcut at the jaws' right ends. Tap it down onto the parallels while snugging the vise; Ops 160–180 orient it. 3D probe in (console `M6 T99`), spindle off."
+instruction = "Load the slug as Holding, the offcut at the jaws' right ends. Tap it down onto the parallels while snugging the vise; Ops 160–180 orient it. 3D probe in (console `M6 T99`)."
 
 [[setups.operations]]
 instruction = "Orient: the 1/16 drill, shank first, pushed to the floor of spanner hole 1 and resting there (do not lift it); the 3D probe's Z touch (the standing page's Zeroing) on the shank's top about .2 out from the front face: read the DRO's work Z. Move the shank to hole 2 and touch and read again at the same X."
@@ -498,7 +498,7 @@ instruction = "Orient: the 1/16 drill, shank first, pushed to the floor of spann
 instruction = "If the readings are more than {{process.orient_band_mm:in.4dot}} apart: loosen, turn the slug a touch by the stub (the higher hole down), snug, and repeat Op 160."
 
 [[setups.operations]]
-instruction = "Readings inside: close the vise with a full firm pull of the handle and check both parallels are pinned, neither sliding under a finger; read both holes once more, then pull the shank out."
+instruction = "Readings inside: close the vise with a full firm pull of the handle and check both parallels are pinned, neither sliding under a finger; read both holes once more, then pull the shank out. If the pull has moved them outside the band: loosen and go back to Op 160."
 inspection = "After tightening: the two readings within {{process.orient_band_mm:in.4dot}} of each other (the tap 90° from the spanner holes ±1°)."
 gauge_checks = "other"
 
@@ -531,7 +531,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Stop check before the tap file: measure the #0-80 tap in the T-handle wrench from its point to the wrench's centre hole (calipers). It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's opening less the vise, the parallels, this nut, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: stop; do not tap on this setup."
+instruction = "Before the tap file: measure the #0-80 tap in the T-handle wrench from its point to the wrench's centre hole (calipers). It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's opening less the vise, the parallels, this nut, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). If it is over: fit the tap in a shorter T-handle wrench, measure again, then Op 230."
 
 [[setups.operations]]
 speed_kind = "other"

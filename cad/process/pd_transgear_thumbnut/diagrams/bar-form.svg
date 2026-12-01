@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale, 300 px/in along and across the axis, from above (the cross-slide at the bottom, fed up the page): Z0 the seat face at x 600; the head's rear face at Z-.330 (cad.shoulder_head_in), x 501; the parting line at Z-.57, x 429; the jaw fronts at Z-.92, x 324. The knurled head Ø.81 (r 121.5 px), the neck's Ø.550 blank (process.neck_blank_dia_mm, r 82.5 px), the waist Ø.400 (cad.step_neck_dia_mm, r 60 px). The R7/32 (.219, 65.7 px) arc across the .33 neck: sagitta 22.5 px, from the blank at both faces to the waist at mid-neck. The form tool (form-tool-r219, .325-.330 nose, 98 px wide) plunged to the waist, its chuck-side face on the head's rear face, its shank broken off below. The rest of the bar, the chuck body and jaws are schematic past the parting line. Styles: prechips.palette. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 1, Op 90: the R7/32 form tool plunged to the waist (to scale, 300 px/in)</text>
+  <rect class="fixture-vise" x="228" y="40" width="56" height="330"/>
+  <rect class="clamp" x="284" y="40" width="40" height="34"/>
+  <rect class="clamp" x="284" y="336" width="40" height="34"/>
+  <path class="part-rest" d="M30 74L429 74L429 336L30 336L27 328L30 320L27 312L30 304L27 296L30 288L27 280L30 272L27 264L30 256L27 248L30 240L27 232L30 224L27 216L30 208L27 200L30 192L27 184L30 176L27 168L30 160L27 152L30 144L27 136L30 128L27 120L30 112L27 104L30 96L27 88L30 80Z"/>
+  <path class="part-kept" d="M600 122.5A65.7 65.7 0 0 1 501 122.5L501 83.5L429 83.5L429 326.5L501 326.5L501 287.5A65.7 65.7 0 0 1 600 287.5Z"/>
+  <path class="part-removed" d="M600 122.5A65.7 65.7 0 0 1 501 122.5Z"/>
+  <line class="centre-line" x1="20" y1="205" x2="740" y2="205"/>
+  <path class="cutter" d="M501 396L501 287.5A65.7 65.7 0 0 1 600 287.5L600 396Z"/>
+  <line class="arrow" x1="630" y1="380" x2="630" y2="300"/>
+  <line class="datum" x1="600" y1="50" x2="600" y2="116"/>
+  <text class="datum-label" x="606" y="62">Z0 the seat face</text>
+  <text class="label" x="620" y="150">waist Ø{{cad.step_neck_dia_in:.3dot}}: the</text>
+  <text class="label" x="620" y="166">plunge stops at it</text>
+  <line class="leader" x1="618" y1="152" x2="551" y2="145"/>
+  <circle class="leader-dot" cx="551" cy="145" r="2"/>
+  <text class="label" x="330" y="46">hatched: the neck's Ø{{process.neck_blank_dia_mm:in.3dot}} blank cut away</text>
+  <line class="leader" x1="520" y1="50" x2="540" y2="128"/>
+  <circle class="leader-dot" cx="540" cy="128" r="2"/>
+  <text class="label" x="30" y="384">neck form tool (R7/32 nose), its chuck-side</text>
+  <text class="label" x="30" y="398">face on the head's rear face, plunged up</text>
+  <line class="leader" x1="320" y1="380" x2="520" y2="376"/>
+  <circle class="leader-dot" cx="520" cy="376" r="2"/>
+  <text class="label" x="340" y="358">the knurled head</text>
+  <line class="leader" x1="400" y1="346" x2="465" y2="320"/>
+  <circle class="leader-dot" cx="465" cy="320" r="2"/>
+</svg>

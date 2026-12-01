@@ -137,10 +137,10 @@ tap_chase_mark_in = 0.40
 # eccentricity e moves one crest touch by up to 2e on the diameter, so
 # Op 210 touches a crest by each of the three jaws, 120° apart, and sets the
 # X DRO on their mean: e cos(a) summed at three equal spacings is zero, so
-# the mean is the crests' diameter about the spindle axis. Op 180 also
-# trues the regrip to .001 TIR (a test indicator on a feeler leaf laid on
-# the crests, bridging the roots) so the rim-end countersink and chase run
-# on the hole's axis. Errors: touch-off and DRO
+# the mean is the crests' diameter about the spindle axis. The rim-end
+# countersink and chase follow the Setup 1 hole (the chase starts in its
+# thread and picks up its lead), so the regrip is not trued (traveler review
+# r2: a .001 TIR truing on the ±.01 dish bands was over-inspection). Errors: touch-off and DRO
 # about ±.001 on the corner and rim, the depth ±.0005 (±.003 on the rim),
 # the angle ±0.2° (±.003 on the rim): worst case the corner .349-.351 and
 # the rim .583-.597, inside the drawing's .34-.36 and .58-.60. Neither is gauged: no named tool registers on the rim's edge,
@@ -181,6 +181,9 @@ csk_feed_in = 0.030
 # The most quill feed past first touch: (.27 - .201) / 2 = .034 gives the
 # drawing's Ø.27 max on the 90° countersink (authored, rounded down).
 csk_feed_max_in = 0.034
+# The countersink's body for the pictures (prechips 0.11.76): the 3/8 in
+# tool (pd.toml tools.countersink-90-3-8).
+csk_body_dia_in = 0.375
 # Outside passes (authored): the .02 in wide bands take rough passes only.
 rough_radial_doc_mm = 0.5
 turn_feed_mm_rev = 0.1016
@@ -231,16 +234,6 @@ ref = "jig-tap-1-4-20-plug"  # drawing: 1/4-20 UNC THRU ALL
 id = "centre-dead"
 name = "MT3 dead centre"
 ref = "dead-centre-mt3"
-
-[[tools]]
-id = "dti"
-name = "Dial test indicator (lever), .001 mm"
-ref = "dti"
-
-[[tools]]
-id = "feelers"
-name = "Feeler gauge set, .0015-.035 in leaves"
-ref = "feeler-gauges"
 
 [[tools]]
 id = "radius"
@@ -317,6 +310,7 @@ instruction = "Mount the knurl in the AXA No. 10 holder, the wheel square and on
 fluid = "knurl"
 settings = "lathe-knurl-c360"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
+diagram = { file = "diagrams/bar-knurl.svg", alt = "The straight knurl wheel in its holder on the turned knurl blank at Z-{{cad.shoulder_head_in:.2dot}}, fed toward the chuck to the parting line." }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -352,6 +346,10 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.shoulder_head_band_mm}}" 
 
 [[setups.operations]]
 cut_kind = "other"
+instruction = "If the neck blank is over its band, or the head's rear face under {{cad.shoulder_head_min_in:.3dot}} from the seat face, in Op 70: cut it again (the face to Z-{{cad.shoulder_head_in:.3dot}}) and recheck, then Op 90. If the blank is under its band, or the rear face over {{cad.shoulder_head_max_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10; with under {{process.chuck_grip_in:.2dot}} + {{cad.stickout_in:.2dot}} in of blank left, saw a new one."
+
+[[setups.operations]]
+cut_kind = "other"
 speed_kind = "spindle"
 tool = "form"
 drilling = "none"
@@ -359,12 +357,13 @@ sizing = "other"
 instruction = "Neck form tool in the tool post on centre height (to the tailstock centre), its nose square to the work (its width {{process.form_width_min_in:.3dot}}–{{process.form_width_max_in:.3dot}}, miked). Spindle stopped, through a .001 paper: bring its chuck-side face onto the head's rear face and lock the carriage there; bring its nose onto the blank and set X (diameter) to N0 + .002. Spindle running, oil off (dry), plunge with the cross slide, slow and steady, until X reads {{cad.step_neck_dia_in:.3dot}}: the waist; back out."
 settings = "lathe-form-r219-c360"
 cut_diameter_mm = "{{cad.step_neck_dia_mm}}"
-inspection = "Calipers: waist Ø{{cad.step_neck_dia_min_in:.3dot}}–{{cad.step_neck_dia_max_in:.3dot}}, the outside jaws' tips across the neck at its narrowest. One clean arc from the seat face's edge to the head's rear face, no step at either end; the 7/32 leaf of the radius gauges sits in it with no light."
+diagram = { file = "diagrams/bar-form.svg", alt = "To scale: the R7/32 neck form tool, its chuck-side face on the head's rear face, plunged up to the Ø.400 waist; hatched, the neck's blank it cuts away." }
+inspection = "Calipers: waist Ø{{cad.step_neck_dia_min_in:.3dot}}–{{cad.step_neck_dia_max_in:.3dot}}, the outside jaws' tips across the neck at its narrowest. One clean arc from the seat face's edge to the head's rear face, no step at either end; the 7/32 leaf of the radius gauges seats in it without rocking."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.step_neck_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the neck blank is over its band, or the head's rear face under {{cad.shoulder_head_min_in:.3dot}} from the seat face, in Op 70: cut it again (the face to Z-{{cad.shoulder_head_in:.3dot}}) and recheck, before Op 80. If the waist is over its band in Op 80: plunge the form tool again, the carriage still locked, and recheck. If a diameter is under its band, or the rear face over {{cad.shoulder_head_max_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10; with under {{process.chuck_grip_in:.2dot}} + {{cad.stickout_in:.2dot}} in of blank left, saw a new one."
+instruction = "If the waist is over its band in Op 90: plunge the form tool again, the carriage still locked, and recheck. If it is under its band, or the arc shows a step: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10; with under {{process.chuck_grip_in:.2dot}} + {{cad.stickout_in:.2dot}} in of blank left, saw a new one."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -382,7 +381,7 @@ speed_kind = "spindle"
 tool = "drill-7"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.tap_drill_dia_band_mm}}" }
-instruction = "Feed the #7 drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill until the scale reads {{process.tap_drill_depth_mm:in.2dot}}, backing fully out to clear chips every {{cad.tap_drill_dia_in:.2dot}} in (once its own diameter): the hole runs through the nut, past the parting line, deep enough for the tap's point in Op 140."
+instruction = "Feed the #7 drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill until the scale reads {{process.tap_drill_depth_mm:in.2dot}}, backing fully out to clear chips every {{cad.tap_drill_dia_in:.2dot}} in (once its own diameter): the hole runs through the nut, past the parting line, deep enough for the tap's point in Op 150."
 settings = "lathe-drill-7-c360"
 cut_diameter_mm = "{{cad.tap_drill_dia_mm}}"
 hole_depth_mm = "{{process.tap_drill_depth_mm}}"
@@ -437,13 +436,13 @@ cut_diameter_mm = "{{cad.outer_dia_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Turned round on the head: face to length, cut the dish, countersink the rim end, chase the thread"
-uses = ["feelers", "centre-dead"]
+uses = ["centre-dead"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a shim wrap of brass shim on the knurled head, {{process.regrip_grip_in:.2dot}} in of it in the jaws from its rear face, the wrap cut no wider than that; the neck stands behind, inside the jaws' bore, and the parted rim end {{cad.outer_stickout_far_mm:in.2dot}} in out. The head, the wrap and the jaws wiped dry; the chuck closed firmly at each key socket in turn. Nothing seats the nut axially: Op 160 locates the seat face through the miked length."
-datum = "Z0: the faced rim, preset in Op 160 from the miked length so the seat face (in the chuck) is Z-{{cad.length_in:.2dot}}; the setting error, about .002, stays inside the {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}} band. After the length check the nut is rechucked, the compound set and the toolpost turned, and Z0 set again on the faced rim (Op 210); the dish's depth runs from it."
-diagram = { file = "diagrams/regrip.svg", alt = "The nut turned round, its knurled head in the jaws over a shim wrap with the neck inside the jaws' bore: the AR facing the parted rim to length. The dish, the countersink and the chase each have their own picture." }
+holding = "3-jaw over a shim wrap of brass shim on the knurled head, {{process.regrip_grip_in:.2dot}} in of it in the jaws from its rear face, the wrap cut no wider than that; the neck stands behind, inside the jaws' bore, and the parted rim end {{cad.outer_stickout_far_mm:in.2dot}} in out. The head, the wrap and the jaws wiped dry; the chuck closed firmly at each key socket in turn. Nothing seats the nut axially: Op 170 locates the seat face through the miked length."
+datum = "Z0: the faced rim, preset in Op 170 from the miked length so the seat face (in the chuck) is Z-{{cad.length_in:.2dot}}; the setting error, about .002, stays inside the {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}} band. After the length check the nut is rechucked, the compound set and the toolpost turned, and Z0 set again on the faced rim (Op 210); the dish's depth runs from it."
+diagram = { file = "diagrams/regrip.svg", alt = "The nut turned round, its knurled head in the jaws over a shim wrap with the neck inside the jaws' bore: the AR facing the parted rim to length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -461,17 +460,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the length is over {{cad.length_max_in:.2dot}} in Op 160: chuck it again and repeat Op 160 from that reading. If under {{cad.length_min_in:.2dot}}: scrapped, not reworked; make another from Setup 1."
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "other"
-tool = "dti"
-drilling = "none"
-sizing = "other"
-instruction = "Rechuck the nut by its knurled head over the shim wrap, {{process.regrip_grip_in:.2dot}} in in the jaws (Holding line). True it: the lever test indicator on a .002 feeler leaf laid on the crests (the leaf bridges the roots), the chuck turned by hand, tapping the nut over."
-inspection = "Nut true: .001 in TIR (.025 mm on the test indicator) or less on the leaf."
-gauge_checks = "other"
+instruction = "If the length is over {{cad.length_max_in:.2dot}} in Op 170: chuck it again and repeat Op 170 from that reading. If under {{cad.length_min_in:.2dot}}: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -479,13 +468,13 @@ speed_kind = "other"
 tool = "indicator"
 drilling = "none"
 sizing = "other"
-instruction = "Swing the compound {{cad.recess_flank_deg:.1f}}° off the cross slide (fed out, the tool goes toward the tailstock); set it with the .001 in dial indicator on the compound, plunger on the faced rim by the drilled hole. Lock the swivel; wind the slide back in {{process.compound_check_travel_in:.3dot}} and zero its dial there. Turn the toolpost so the AR's chuck-side edge is 20°–25° off the face (never past 30°) and lock it."
+instruction = "Rechuck the nut as Holding. Swing the compound {{cad.recess_flank_deg:.1f}}° off the cross slide (fed out, the tool goes toward the tailstock); set it with the .001 in dial indicator on the compound, plunger on the faced rim by the drilled hole. Lock the swivel; wind the slide back in {{process.compound_check_travel_in:.3dot}} and zero its dial there. Turn the toolpost so the AR's chuck-side edge is 20°–25° off the face (never past 30°) and lock it."
 inspection = "Compound: fed out {{process.compound_check_travel_in:.3dot}}, the plunger extends {{process.compound_check_rise_min_in:.3dot}}–{{process.compound_check_rise_max_in:.3dot}} (±0.2°); then back at its dial's zero."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the nut is over .001 TIR in Op 180: tap it over and indicate again. If the compound is outside {{process.compound_check_rise_min_in:.3dot}}–{{process.compound_check_rise_max_in:.3dot}} in Op 190: re-swing it and indicate again. Both before the touch-offs in Op 210."
+instruction = "If the compound is outside {{process.compound_check_rise_min_in:.3dot}}–{{process.compound_check_rise_max_in:.3dot}} in Op 190: re-swing it and indicate again, before the touch-offs in Op 210."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -514,6 +503,7 @@ instruction = "Dish cone, carriage still locked: each pass, from a start on the 
 settings = "lathe-ar-c360"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.recess_dia_mm}}"
+diagram = { file = "diagrams/regrip-recess.svg", alt = "The AR on the swung compound cutting the dish's cone from the floor's corner up to the rim face." }
 inspection = "One clean cone from the floor's corner to the face. Floor Ø{{cad.recess_floor_dia_min_in:.2dot}}–{{cad.recess_floor_dia_max_in:.2dot}}, the calipers' inside jaws flat on it (about {{process.floor_flat_nominal_in:.3dot}}; over: read again, the jaws held down). The rim then lies in Ø{{cad.recess_dia_min_in:.2dot}}–{{cad.recess_dia_max_in:.2dot}}, not gauged."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.recess_floor_dia_band_mm}}" }]
 
@@ -527,11 +517,11 @@ speed_kind = "spindle"
 tool = "csk"
 drilling = "none"
 sizing = "other"
-instruction = "Countersink the rim end in the dish's floor as Op 120: flute touching the hole's edge, quill zeroed, fed on {{process.csk_feed_in:.3dot}}, a turn's dwell, withdrawn."
+instruction = "Countersink the rim end in the dish's floor as Op 130: flute touching the hole's edge, quill zeroed, fed on {{process.csk_feed_in:.3dot}}, a turn's dwell, withdrawn."
 settings = "lathe-csk-c360"
 cut_diameter_mm = "{{cad.countersinks_dia_max_mm}}"
 diagram = { file = "diagrams/regrip-csk.svg", alt = "The 90° countersink from the tailstock in the #7 hole's mouth at the dish's floor." }
-inspection = "Countersink under Ø{{cad.countersinks_dia_max_in:.2dot}}, held by the quill as Op 120: fed {{process.csk_feed_in:.3dot}} from first touch, never past {{process.csk_feed_max_in:.3dot}}; its rim runs round the hole."
+inspection = "Countersink under Ø{{cad.countersinks_dia_max_in:.2dot}}, held by the quill as Op 130: fed {{process.csk_feed_in:.3dot}} from first touch, never past {{process.csk_feed_max_in:.3dot}}; its rim runs round the hole."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -541,7 +531,7 @@ speed_kind = "other"
 tool = "tap"
 drilling = "none"
 sizing = "other"
-instruction = "Chase the thread from the rim end, spindle off, belt A: the plug tap marked {{process.tap_chase_mark_in:.2dot}} from its point, in the wrench on the MT3 dead centre as Op 130, the chuck held by hand against the wrench. Start it by hand into the rim-end thread so it picks up the thread's lead, then turn on, backing off every half turn, until the mark reaches the rim face; back it out."
+instruction = "Chase the thread from the rim end, spindle off, belt A: the plug tap marked {{process.tap_chase_mark_in:.2dot}} from its point, in the wrench on the MT3 dead centre as Op 140, the chuck held by hand against the wrench. Start it by hand into the rim-end thread so it picks up the thread's lead, then turn on, backing off every half turn, until the mark reaches the rim face; back it out."
 feed = "by hand, T-handle tap wrench"
 diagram = { file = "diagrams/regrip-tap.svg", alt = "The plug tap in the T-handle wrench on the MT3 dead centre, chasing the thread from the rim end." }
 
@@ -568,7 +558,7 @@ inspection = "Thread {{cad.tap_thread}} through: the screw runs freely end to en
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "If the screw binds in Op 280: chase the thread again from the rim end as Op 260, and from the seat end with the plug tap to its Op 130 mark, and recheck. If the knurl is marked, or a check above is out of its band and more cutting cannot bring it in: scrapped, not reworked; make another from Setup 1."
+instruction = "If the screw binds in Op 280: chase the thread again from the rim end as Op 260, and from the seat end with the plug tap to its Op 140 mark, and recheck. If the knurl is marked, or a check above is out of its band and more cutting cannot bring it in: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined, oiled): wipe the nut clean and give it, thread included, a light coat of {{fluid.finish}}."
