@@ -514,7 +514,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.relief_dia_band_mm}}" }, 
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the relief floor is over {{cad.relief_dia_max_in:.3dot}}: set the compound square and re-square the holder, touch the blade off on the tip as Op 210, put its chuck-side face on Z−({{process.seat_z_in:.3dot}} − {{process.relief_step_in:.4dot}}), zero the cross-slide on the thread's crest, then plunge again as Op 250, .002 deeper on the cross-slide dial (on the radius), then Op 270 again. Floor under {{cad.relief_dia_min_in:.3dot}}, or the width outside {{cad.relief_width_min_in:.2dot}}–{{cad.relief_width_max_in:.2dot}}: scrap the blank and make another from Setup 2. A nut that binds at the relief: scrap the blank and make another from Setup 2."
+instruction = "If the relief floor is over {{cad.relief_dia_max_in:.3dot}}: unlock the carriage, set the compound square and re-square the holder, touch the blade off on the tip as Op 210, put its chuck-side face on Z−({{process.seat_z_in:.3dot}} − {{process.relief_step_in:.4dot}}) and lock the carriage; touch the blade lightly on the relief floor, zero the cross-slide there and feed in (the floor read − {{process.relief_aim_dia_in:.3dot}})/2 on the radius; back out, and the same with the face on Z−{{process.seat_z_in:.3dot}} (Op 240's place), then Op 270 again. Floor under {{cad.relief_dia_min_in:.3dot}}, or the width outside {{cad.relief_width_min_in:.2dot}}–{{cad.relief_width_max_in:.2dot}}: scrap the blank and make another from Setup 2. A nut that binds at the relief: scrap the blank and make another from Setup 2."
 
 [[setups.operations]]
 cut_kind = "other"
