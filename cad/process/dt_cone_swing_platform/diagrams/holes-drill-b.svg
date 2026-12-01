@@ -5,20 +5,14 @@
   <rect class="part-kept" x="40" y="200" width="333.83" height="38.1"/>
   <rect class="fixture-support" x="40" y="238.1" width="77.45" height="76.2"/>
   <rect class="hidden" x="40" y="120.07" width="77.45" height="194.23"/>
-  <text class="label" x="44" y="96.07">moving jaw (in front,</text>
-  <text class="label" x="44" y="112.07">outline); parallel below</text>
   <rect class="fixture-support" x="239.97" y="238.1" width="114.3" height="9"/>
   <rect class="fixture-support" x="262.82" y="247.1" width="68.6" height="67.2"/>
   <rect class="holes" x="303.85" y="200" width="36.27" height="38.1"/>
   <path class="cutter" d="M340.12 92L340.12 241.86L321.98 252.76L303.85 241.86L303.85 92L311.1 89L318.35 92L325.61 89L332.86 92Z"/>
   <line class="arrow" x1="289.85" y1="98" x2="289.85" y2="128"/>
-  <text class="datum-label" x="40" y="194">Z0 the underside (U, up)</text>
+  <text class="datum-label" x="380" y="205">Z0 the underside (U, up)</text>
   <text class="label" x="380" y="52">B drill through the pivot in one feed, its point</text>
   <text class="label" x="380" y="68">at Z{{process.drill_b_tip_mm:in.4dot}}, into air; reamed in Setup 4</text>
   <line class="leader" x1="376" y1="48" x2="342.12" y2="116"/>
   <circle class="leader-dot" cx="342.12" cy="116" r="2"/>
-  <text class="label" x="380" y="280">pivot end's jack (schematic) on a</text>
-  <text class="label" x="380" y="296">1-2-3 block, 5/8 in nearer you</text>
-  <line class="leader" x1="376" y1="276" x2="331.42" y2="272"/>
-  <circle class="leader-dot" cx="331.42" cy="272" r="2"/>
 </svg>

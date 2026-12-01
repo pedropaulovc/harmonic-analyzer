@@ -5,21 +5,15 @@
   <rect class="part-kept" x="82" y="200" width="666" height="38.1"/>
   <rect class="fixture-support" x="341.4" y="238.1" width="406.6" height="76.2"/>
   <rect class="hidden" x="341.4" y="120.07" width="406.6" height="194.23"/>
-  <text class="label" x="349.4" y="96.07">moving jaw (in front,</text>
-  <text class="label" x="349.4" y="112.07">outline); parallel below</text>
   <rect class="fixture-support" x="104.6" y="238.1" width="114.3" height="9"/>
   <rect class="fixture-support" x="127.45" y="247.1" width="68.6" height="67.2"/>
   <rect class="holes" x="199.34" y="200" width="30.63" height="38.1"/>
   <path class="cutter" d="M229.98 92L229.98 241.86L214.66 251.06L199.34 241.86L199.34 92L207 89L214.66 92L222.32 89Z"/>
   <line class="arrow" x1="185.34" y1="98" x2="185.34" y2="128"/>
   <text class="datum-label" x="40" y="194">Z0 the underside (U, up)</text>
-  <text class="label" x="380" y="52">#7 through each hole in one feed, its point</text>
-  <text class="label" x="380" y="68">at Z{{process.drill_7_tip_mm:in.4dot}}, into air: the two post taps,</text>
-  <text class="label" x="380" y="84">then the wedge screw's hole</text>
-  <line class="leader" x1="376" y1="48" x2="231.98" y2="116"/>
+  <text class="label" x="380" y="40">#7 through each hole in one feed, its point</text>
+  <text class="label" x="380" y="56">at Z{{process.drill_7_tip_mm:in.4dot}}, into air: the two post taps,</text>
+  <text class="label" x="380" y="72">then the wedge screw's hole</text>
+  <line class="leader" x1="376" y1="36" x2="231.98" y2="116"/>
   <circle class="leader-dot" cx="231.98" cy="116" r="2"/>
-  <text class="label" x="226" y="284">jack (schematic)</text>
-  <text class="label" x="226" y="300">on a 1-2-3 block</text>
-  <line class="leader" x1="222" y1="280" x2="196.05" y2="276"/>
-  <circle class="leader-dot" cx="196.05" cy="276" r="2"/>
 </svg>

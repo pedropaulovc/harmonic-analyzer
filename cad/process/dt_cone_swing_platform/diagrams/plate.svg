@@ -1,50 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 492" width="760" height="492" font-family="sans-serif" font-size="13">
-  <!-- Top: plan from above, 1.5 px/mm (+X right, +Y up; X0 the plate's left end, Y0 its front edge): the 1/2 x 6 x 18 spoil plate on five 1-2-3 blocks lying flat (1 in up; 2 x 3 in footprints: under each corner flush with the ends, one under the middle, X190.5-266.7, as the plan's beam supports 76.2 and 190.5), four step clamps (schematic) over the corner blocks, the two screw jacks under the plate at X133.35 Y34.925 and Y101.6 (plate_jack_*; heads drawn at jack_head_dia_mm 19.05, schematic: not on record), the L holes between them. Bottom: from the front (+X right, +Z up), same scale: the L drill (7.366 = 11 px) at X128.391 Y54.948 (dt-cone-swing-platform-04-plate-holes L46), its point at Z-15.413 (drill_l_tip_mm), 2.7 mm below the plate, in the 1 in space over the table, clear of every block and jack; the front jack (nearer the viewer than the hole, the back one behind it) under the plate, head and screw schematic, the drill drawn over it. The centre drill spots first (not drawn). -->
-  <rect class="paper" x="0" y="0" width="760" height="492"/>
-  <text class="title" x="20" y="22">Setup 3 (dt-cone-swing-platform-04-plate-holes, T8): the L drill through the plate (plan and front, 1.5 px/mm)</text>
-  <rect class="part-kept" x="40" y="71.4" width="685.8" height="228.6"/>
-  <rect class="hidden" x="40" y="223.8" width="114.3" height="76.2"/>
-  <rect class="hidden" x="40" y="71.4" width="114.3" height="76.2"/>
-  <rect class="hidden" x="611.5" y="223.8" width="114.3" height="76.2"/>
-  <rect class="hidden" x="611.5" y="71.4" width="114.3" height="76.2"/>
-  <rect class="hidden" x="325.75" y="147.6" width="114.3" height="76.2"/>
-  <rect class="clamp" x="77.5" y="219" width="37.5" height="96"/>
-  <rect class="clamp" x="77.5" y="51.6" width="37.5" height="96"/>
-  <rect class="clamp" x="688.3" y="219" width="37.5" height="96"/>
-  <rect class="clamp" x="688.3" y="51.6" width="37.5" height="96"/>
-  <circle class="cutter" cx="232.59" cy="217.58" r="5.52"/>
-  <circle class="hidden" cx="241.91" cy="179.85" r="5.52"/>
-  <text class="label" x="260" y="60">step clamps (schematic) over the corner blocks</text>
-  <text class="label" x="240" y="108">L drill in the first hole; the second (dashed) next</text>
-  <line class="leader" x1="275" y1="112" x2="236.5" y2="213.6"/>
-  <circle class="leader-dot" cx="236.5" cy="213.6" r="2"/>
-  <circle class="fixture-support" cx="240.03" cy="247.61" r="14.29"/>
-  <circle class="fixture-support" cx="240.03" cy="147.6" r="14.29"/>
-  <text class="label" x="262" y="285">screw jacks (2) under the plate</text>
-  <line class="leader" x1="258" y1="281" x2="247" y2="260"/>
-  <circle class="leader-dot" cx="247" cy="260" r="2"/>
-  <line class="leader" x1="258" y1="277" x2="252.5" y2="155"/>
-  <circle class="leader-dot" cx="252.5" cy="155" r="2"/>
-  <text class="label" x="350" y="250">1-2-3 blocks under the plate (dashed)</text>
-  <line class="leader" x1="362" y1="236" x2="385" y2="210"/>
-  <circle class="leader-dot" cx="385" cy="210" r="2"/>
-  <text class="datum-label" x="44" y="296">X0 Y0</text>
-  <rect class="part-kept" x="40" y="400" width="685.8" height="19.05"/>
-  <rect class="fixture-support" x="40" y="419.05" width="114.3" height="38.1"/>
-  <rect class="fixture-support" x="325.75" y="419.05" width="114.3" height="38.1"/>
-  <rect class="fixture-support" x="611.5" y="419.05" width="114.3" height="38.1"/>
-  <rect class="fixture-vise" x="30" y="457.15" width="705.8" height="8"/>
-  <rect class="fixture-support" x="225.74" y="419.05" width="28.58" height="3"/>
-  <rect class="fixture-support" x="231.48" y="422.05" width="17.1" height="35.1"/>
-  <rect class="holes" x="227.06" y="400" width="11.05" height="19.05"/>
-  <path class="cutter" d="M238.11 361L238.11 419.8L232.59 423.12L227.06 419.8L227.06 361L232.59 358Z"/>
-  <line class="arrow" x1="213.06" y1="367" x2="213.06" y2="397"/>
-  <text class="label" x="260" y="365">L drill: point at Z{{process.drill_l_tip_mm:in.4dot}},</text>
-  <text class="label" x="260" y="381">past the plate's underside into air</text>
-  <line class="leader" x1="256" y1="361" x2="240.59" y2="409"/>
-  <circle class="leader-dot" cx="240.59" cy="409" r="2"/>
-  <text class="label" x="40" y="484">screw jack (schematic; the second behind it)</text>
-  <line class="leader" x1="336" y1="480" x2="248.58" y2="445"/>
-  <circle class="leader-dot" cx="248.58" cy="445" r="2"/>
-  <text class="label" x="721.8" y="479.15" text-anchor="end">table</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" width="760" height="520" font-family="sans-serif" font-size="13">
+  <!-- Top: plan from above, 1 px/mm (+X right, +Y up; X0 the plate's left end, Y0 its front edge): the 1/2 x 6 x 18 spoil plate on the five 1-2-3 blocks standing on edge (3 x 1 in footprints, 2 in up; cam.py's keep-outs: 1-2-3 block 1 X88.9-114.3 Y0-76.2; 1-2-3 block 2 X88.9-114.3 Y76.2-152.4; 1-2-3 block 3 X406.4-431.8 Y0-76.2; 1-2-3 block 4 X406.4-431.8 Y76.2-152.4; 1-2-3 block 5 X292.1-368.3 Y47.62-73.03), dashed under the plate; the four step clamps over the cross blocks (1 x 4 in, the nose 1.25 in onto the plate, a 3/8-16 stud 2.5 in from the nose; schematic beyond that), the L drill (7.366) in the first hole X128.39 Y54.95, the second X134.61 Y80.1 dashed. Bottom: from the front (+X right, +Z up), same scale: the table, the blocks 2 in up, the plate, the front clamps; the L drill through the first hole, its point at Z-15.41 (drill_l_tip_mm). -->
+  <rect class="paper" x="0" y="0" width="760" height="520"/>
+  <text class="title" x="20" y="22">Setup 3 (dt-cone-swing-platform-04-plate-holes, T8): the L drill through the plate (plan and front, 1 px/mm)</text>
+  <rect class="fixture-plate" x="40" y="109.85" width="457.2" height="152.4"/>
+  <rect class="hidden" x="128.9" y="186.05" width="25.4" height="76.2"/>
+  <rect class="hidden" x="128.9" y="109.85" width="25.4" height="76.2"/>
+  <rect class="hidden" x="446.4" y="186.05" width="25.4" height="76.2"/>
+  <rect class="hidden" x="446.4" y="109.85" width="25.4" height="76.2"/>
+  <rect class="hidden" x="332.1" y="189.22" width="76.2" height="25.4"/>
+  <rect class="clamp" x="128.9" y="230.5" width="25.4" height="101.6"/>
+  <circle class="part-rest" cx="141.6" cy="294" r="4.76"/>
+  <rect class="clamp" x="128.9" y="40" width="25.4" height="101.6"/>
+  <circle class="part-rest" cx="141.6" cy="78.1" r="4.76"/>
+  <rect class="clamp" x="446.4" y="230.5" width="25.4" height="101.6"/>
+  <circle class="part-rest" cx="459.1" cy="294" r="4.76"/>
+  <rect class="clamp" x="446.4" y="40" width="25.4" height="101.6"/>
+  <circle class="part-rest" cx="459.1" cy="78.1" r="4.76"/>
+  <circle class="hidden" cx="174.61" cy="182.15" r="3.68"/>
+  <circle class="cutter" cx="168.39" cy="207.3" r="3.68"/>
+  <text class="datum-label" x="44" y="258.25">X0 Y0</text>
+  <text class="label" x="512" y="74">step clamps (4), each over a cross block,</text>
+  <text class="label" x="512" y="90">stud in a T-slot (schematic past the nose)</text>
+  <line class="leader" x1="508" y1="70" x2="471.8" y2="121.6"/>
+  <circle class="leader-dot" cx="471.8" cy="121.6" r="2"/>
+  <text class="label" x="512" y="150">1-2-3 blocks on edge under the</text>
+  <text class="label" x="512" y="166">plate (dashed): two across it by</text>
+  <text class="label" x="512" y="182">the L holes, one under the pivot</text>
+  <text class="label" x="512" y="198">end, two across the right end</text>
+  <line class="leader" x1="508" y1="162" x2="403.3" y2="189.22"/>
+  <circle class="leader-dot" cx="403.3" cy="189.22" r="2"/>
+  <text class="label" x="512" y="250">L drill in the first hole;</text>
+  <text class="label" x="512" y="266">the second (dashed) next</text>
+  <line class="leader" x1="508" y1="262" x2="174.39" y2="209.3"/>
+  <circle class="leader-dot" cx="174.39" cy="209.3" r="2"/>
+  <rect class="fixture-table" x="30" y="500" width="477.2" height="8"/>
+  <rect class="fixture-support" x="128.9" y="449.2" width="25.4" height="50.8"/>
+  <rect class="fixture-support" x="446.4" y="449.2" width="25.4" height="50.8"/>
+  <rect class="fixture-support" x="332.1" y="449.2" width="76.2" height="50.8"/>
+  <rect class="fixture-plate" x="40" y="436.5" width="457.2" height="12.7"/>
+  <rect class="holes" x="164.71" y="436.5" width="7.37" height="12.7"/>
+  <rect class="clamp" x="128.9" y="423.8" width="25.4" height="12.7"/>
+  <rect class="part-rest" x="136.84" y="385.7" width="9.53" height="38.1"/>
+  <rect class="clamp" x="446.4" y="423.8" width="25.4" height="12.7"/>
+  <rect class="part-rest" x="454.34" y="385.7" width="9.52" height="38.1"/>
+  <path class="cutter" d="M172.07 376.5L172.07 449.7L168.39 451.91L164.71 449.7L164.71 376.5L164.71 376.5Z"/>
+  <line class="arrow" x1="156.39" y1="376.5" x2="156.39" y2="406.5"/>
+  <text class="datum-label" x="36" y="440.5" text-anchor="end">Z0</text>
+  <text class="label" x="512" y="386.5">L drill: point at Z{{process.drill_l_tip_mm:in.4dot}},</text>
+  <text class="label" x="512" y="402.5">past the underside into the 2 in</text>
+  <text class="label" x="512" y="418.5">of air over the table</text>
+  <line class="leader" x1="508" y1="390.5" x2="174.39" y2="406.5"/>
+  <circle class="leader-dot" cx="174.39" cy="406.5" r="2"/>
+  <text class="label" x="512" y="478">the front blocks, 2 in tall; table</text>
+  <line class="leader" x1="508" y1="474" x2="404.3" y2="480"/>
+  <circle class="leader-dot" cx="404.3" cy="480" r="2"/>
 </svg>

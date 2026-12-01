@@ -26,7 +26,8 @@ dt-cone-swing-platform-01-holes faces both ends to length and drills every hole 
 (the pivot B, the hold-down drilled and counterbored, the two post taps'
 and the wedge screw's #7 holes); dt-cone-swing-platform-02-post-far-tap/dt-cone-swing-platform-03-post-near-tap bring the tap guide over each
 post hole. Setup 3, vise off, the 1/2 x 6 in aluminium spoil plate on five
-1-2-3 blocks, step-clamped, two screw jacks under it beside the L holes: dt-cone-swing-platform-04-plate-holes drills its two clearance holes for the
+1-2-3 blocks on edge (a wall beside the L holes, one under the pivot end, a
+wall at the right end), step-clamped: dt-cone-swing-platform-04-plate-holes drills its two clearance holes for the
 post screws. Setup 4, the blank top up on the plate, screwed down from
 below through the post taps and trammed on E: dt-cone-swing-platform-05-seat-drills runs the B drill on
 into the plate and reams the pivot (the bar flat on the plate takes the
@@ -135,14 +136,21 @@ CLEAR_MM = 5.0
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped edge; the
 # parallels' thickness (1/8 in, fixtures.parallels-lms-6745); a 1-2-3 block
-# lying flat (3 x 2 in, 1 in up, fixtures.blocks-123); a step clamp's
-# footprint round its stud (LMS 1268 kit: about 1 x 4 in, 2 in tall above the
-# plate with its step block); a jack's head (process.jack_head_dia_mm), with
-# JAW_CLEARANCE_MM of air round it.
+# standing on edge under the spoil plate (3 x 1 in footprint, 2 in up,
+# fixtures.blocks-123); a step clamp's footprint (LMS 1268 kit: about 1 x 4
+# in, 2 in tall above the plate with its step block), its nose
+# CLAMP_NOSE_MM onto the plate from the plate's long edge; a jack's head
+# (process.jack_head_dia_mm), with JAW_CLEARANCE_MM of air round it.
 JAW_DEPTH_MM = IN
 PARALLEL_THICKNESS_MM = IN / 8
-BLOCK_MM = (3 * IN, 2 * IN, IN)
+BLOCK_MM = (3 * IN, IN, 2 * IN)
 CLAMP_MM = (IN, 4 * IN, 2 * IN)
+CLAMP_NOSE_MM = 1.25 * IN
+# The 1/4-20 socket head under the plate (Ø.375, ASME B18.3) and the room a
+# hex key needs below it to turn it: the screw's head, at most this far
+# above the table, leaves its key the rest of the gap.
+HEAD_1_4_20_MM = (0.375 * IN, 0.25 * IN)
+HEX_KEY_ROOM_MM = 1.25 * IN
 # A cutter passes a jaw end, a block, a screw head or a blank edge at no less
 # than this.
 JAW_CLEARANCE_MM = 1.5
@@ -938,40 +946,45 @@ def context(
     # centred on its length.
     _agree(plan, "pivot_plate_y_mm", (plate_wid - width) / 2 - e_y)
     _agree(plan, "pivot_plate_x_mm", plate_len / 2 - (x_north_end + x_south_end) / 2)
-    block_len = BLOCK_MM[0]
+    # Five 1-2-3 blocks on edge (2 in up: room under the plate for the post
+    # screws and their hex key): two end to end across the plate at
+    # plate_wall_left_x_mm, under the left step clamps and within 1 in of
+    # the L holes (rigidity, rule T9), two the same at plate_wall_right_x_mm
+    # under the right clamps, and one along X under the pivot and the
+    # hold-down, the wedge screw's through hole beside it (rigidity under
+    # the pivot end's cuts, rule T9).
+    if not math.isclose(plate_wid, 2 * BLOCK_MM[0]):
+        raise ValueError("two blocks end to end do not span the plate's width")
+    walls = (p["plate_wall_left_x_mm"], p["plate_wall_right_x_mm"])
+    pb_x, pb_y = p["pivot_block_x_mm"], p["pivot_block_y_mm"]
     blocks = [
         _box(f"1-2-3 block {k}", x, y, -plate_t)
         for k, (x, y) in enumerate(
-            (
-                ((0.0, block_len), (0.0, BLOCK_MM[1])),
-                ((0.0, block_len), (plate_wid - BLOCK_MM[1], plate_wid)),
-                ((plate_len - block_len, plate_len), (0.0, BLOCK_MM[1])),
-                (
-                    (plate_len - block_len, plate_len),
-                    (plate_wid - BLOCK_MM[1], plate_wid),
-                ),
-                # The fifth block under the plate's middle, unclamped.
-                (
-                    (plate_len / 2 - block_len / 2, plate_len / 2 + block_len / 2),
-                    (plate_wid / 2 - BLOCK_MM[1] / 2, plate_wid / 2 + BLOCK_MM[1] / 2),
-                ),
-            ),
+            [
+                ((wx, wx + BLOCK_MM[1]), y)
+                for wx in walls
+                for y in ((0.0, BLOCK_MM[0]), (BLOCK_MM[0], plate_wid))
+            ]
+            + [((pb_x, pb_x + BLOCK_MM[0]), (pb_y, pb_y + BLOCK_MM[1]))],
             1,
         )
     ]
+    pivot_block = blocks[-1]
     clamps = [
         _box(
             f"step clamp {k}",
-            (x - CLAMP_MM[0] / 2, x + CLAMP_MM[0] / 2),
-            (y - CLAMP_MM[1] / 2, y + CLAMP_MM[1] / 2),
+            (wx + BLOCK_MM[1] / 2 - CLAMP_MM[0] / 2, wx + BLOCK_MM[1] / 2 + CLAMP_MM[0] / 2),
+            y,
             CLAMP_MM[2],
         )
-        for k, (x, y) in enumerate(
+        for k, (wx, y) in enumerate(
             (
-                (block_len / 2, BLOCK_MM[1] / 2),
-                (block_len / 2, plate_wid - BLOCK_MM[1] / 2),
-                (plate_len - block_len / 2, BLOCK_MM[1] / 2),
-                (plate_len - block_len / 2, plate_wid - BLOCK_MM[1] / 2),
+                (wx, y)
+                for wx in walls
+                for y in (
+                    (CLAMP_NOSE_MM - CLAMP_MM[1], CLAMP_NOSE_MM),
+                    (plate_wid - CLAMP_NOSE_MM, plate_wid - CLAMP_NOSE_MM + CLAMP_MM[1]),
+                )
             ),
             1,
         )
@@ -983,57 +996,41 @@ def context(
     if plate_tip < table + JAW_CLEARANCE_MM:
         raise ValueError("the L drill reaches the table")
     posts3 = [s3(holes4["post_east"]), s3(holes4["post_west"])]
-    # Every hole through the plate, and the 1/4-20 screws' heads under it
-    # (Ø.375), stand off the middle block.
-    middle = blocks[-1]
-    for name in ("post_east", "post_west", "pivot", "wedge"):
+
+    def off_block(q, b):
+        """How far point ``q`` stands outside block ``b``'s footprint (< 0
+        inside it)."""
+        return max(b["x"][0] - q[0], q[0] - b["x"][1], b["y"][0] - q[1], q[1] - b["y"][1])
+
+    # Every hole through the plate keeps a clear column down to the table:
+    # the post screws' heads (Ø.375) and the #10-24 tap, with air, off every
+    # block.
+    for name, r_ in (
+        ("post_east", HEAD_1_4_20_MM[0] / 2),
+        ("post_west", HEAD_1_4_20_MM[0] / 2),
+        ("wedge", TAP_10_24_MM / 2),
+    ):
         q = s3(holes4[name])
-        gap = max(
-            middle["x"][0] - q[0],
-            q[0] - middle["x"][1],
-            middle["y"][0] - q[1],
-            q[1] - middle["y"][1],
-        )
-        if gap < 0.375 * IN / 2 + JAW_CLEARANCE_MM:
-            raise ValueError(
-                f"the {name} hole through the plate lies over the middle block"
-            )
-    # The part's footprint on the plate stands clear of the blocks.
-    for name, x in (("south", x_south_end - reach), ("north", x_north_end + reach)):
-        x3 = x + pl_x
-        if (
-            not block_len + JAW_CLEARANCE_MM
-            < x3
-            < plate_len - block_len - JAW_CLEARANCE_MM
-        ):
-            raise ValueError(f"the outline's {name} end reaches the blocks")
-    # Rigidity (owner ruling 2026-11-29, rule T9): the two screw jacks under
-    # the plate, the L holes between them, each within 1 in of its hole and
-    # clear of every block; the drills' points keep off their heads.
-    plate_jacks = [
-        (p["plate_jack_x_mm"], p["plate_jack_front_y_mm"]),
-        (p["plate_jack_x_mm"], p["plate_jack_back_y_mm"]),
-    ]
-    for q, jack in zip(posts3, plate_jacks):
-        if math.dist(q, jack) > IN:
-            raise ValueError("a screw jack stands more than 1 in off its L hole")
-    for jack in plate_jacks:
         for b in blocks:
-            reach_j = jack_r + JAW_CLEARANCE_MM
-            if (
-                b["x"][0] - reach_j < jack[0] < b["x"][1] + reach_j
-                and b["y"][0] - reach_j < jack[1] < b["y"][1] + reach_j
-            ):
-                raise ValueError(f"a screw jack stands on {b['name']}")
-    jack_circles3 = [
-        {
-            "name": f"screw jack {k}",
-            "centre": [_r(x), _r(y)],
-            "radius": _r(jack_r + JAW_CLEARANCE_MM),
-            "z_top": -plate_t,
-        }
-        for k, (x, y) in enumerate(plate_jacks, 1)
-    ]
+            if off_block(q, b) < r_ + JAW_CLEARANCE_MM:
+                raise ValueError(f"the {name} hole through the plate lies over {b['name']}")
+    # Rigidity (rule T9): each L hole within 1 in of the left wall, and the
+    # pivot's and the hold-down's drills over the pivot block.
+    for q in posts3:
+        if q[0] - (walls[0] + BLOCK_MM[1]) > IN:
+            raise ValueError("an L hole stands more than 1 in off the left wall")
+    for name, r_ in (("pivot", db / 2), ("holddown", d43 / 2)):
+        if off_block(s3(holes4[name]), pivot_block) > -(r_ + JAW_CLEARANCE_MM):
+            raise ValueError(f"the {name} is not over the pivot block")
+    # The post screws: the 1/4-20 x 7/8 with its washers under the head
+    # threads the bar's full thickness, its end about flush with the
+    # thinnest bar's top (drawing note 2: 0.84D engagement), and leaves a
+    # hex key room under its head.
+    engaged = p["post_screw_length_mm"] - p["post_screw_washers_mm"] - plate_t
+    if not 0.84 * 0.25 * IN <= engaged <= t_min + 0.2:
+        raise ValueError("the post screw's thread does not end flush in the bar")
+    if -table - plate_t - p["post_screw_washers_mm"] - HEAD_1_4_20_MM[1] < HEX_KEY_ROOM_MM:
+        raise ValueError("no hex key room under the post screws' heads")
     plate_spots: list[str] = []
     plate_clearance: list[str] = []
     for q in posts3:
@@ -1074,10 +1071,6 @@ def context(
     clamps4 = [
         {**b, "x": [x - pl_x for x in b["x"]], "y": [y - pl_y for y in b["y"]]}
         for b in clamps
-    ]
-    jack_circles4 = [
-        {**c, "centre": [_r(c["centre"][0] - pl_x), _r(c["centre"][1] - pl_y)]}
-        for c in jack_circles3
     ]
 
     # The outline: the corner clearing first (every level), then the rough
@@ -1735,16 +1728,12 @@ def context(
         [
             "dt-cone-swing-platform-04-plate-holes@0",
             "keep_out",
-            {
-                "radius": CENTRE_DRILL["body_mm"] / 2,
-                "boxes": plate_boxes,
-                "circles": jack_circles3,
-            },
+            {"radius": CENTRE_DRILL["body_mm"] / 2, "boxes": plate_boxes},
         ],
         [
             "dt-cone-swing-platform-04-plate-holes@1",
             "keep_out",
-            {"radius": dl / 2, "boxes": plate_boxes, "circles": jack_circles3},
+            {"radius": dl / 2, "boxes": plate_boxes},
         ],
         ["dt-cone-swing-platform-04-plate-holes@1", "rapids_clear", {"z_top": 0.0, "open_holes": posts3}],
     ]
@@ -1807,22 +1796,22 @@ def context(
         [
             "dt-cone-swing-platform-05-seat-drills@0",
             "keep_out",
-            {"radius": db / 2, "boxes": part_boxes, "circles": jack_circles4},
+            {"radius": db / 2, "boxes": part_boxes},
         ],
         [
             "dt-cone-swing-platform-05-seat-drills@1",
             "keep_out",
-            {"radius": dream / 2, "boxes": part_boxes, "circles": jack_circles4},
+            {"radius": dream / 2, "boxes": part_boxes},
         ],
         [
             "dt-cone-swing-platform-05-seat-drills@2",
             "keep_out",
-            {"radius": d43 / 2, "boxes": part_boxes, "circles": jack_circles4},
+            {"radius": d43 / 2, "boxes": part_boxes},
         ],
         [
             "dt-cone-swing-platform-05-seat-drills@3",
             "keep_out",
-            {"radius": d25 / 2, "boxes": part_boxes, "circles": jack_circles4},
+            {"radius": d25 / 2, "boxes": part_boxes},
         ],
         [
             "dt-cone-swing-platform-05-seat-drills@0",

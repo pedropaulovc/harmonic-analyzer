@@ -1,39 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
-  <!-- Plan from above, 2.5 px/mm, as Setup 4's picture. The 1/4 in end mill (6.35 = 15.9 px) on dt-cone-swing-platform-08-outline's first posted pass (L28-L29): plunged in air beside E at X-240.672 Y6.794, Z5.604 (level 1 of 8, 0.746 below the blank's top), running to X-232.509 Y-20.900 (+X, -Y) along the chamfer, taking the blank's SE corner. Then the rough pass round the outline 0.254 outside the line, anticlockwise (G3, conventional), 8 levels to Z-0.508, and the finish pass on the line. Setup 3's two screw jacks under the plate, as Setup 4's picture: at X-208.928, Y-25.75 and Y40.925 (heads drawn at jack_head_dia_mm 19.05, schematic: not on record), in the support fill under the part and dashed over it; the front one cut at the drawn plate's front edge. -->
-  <rect class="paper" x="0" y="0" width="760" height="340"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" font-family="sans-serif" font-size="13">
+  <!-- Plan from above, 2.5 px/mm, as Setup 4's picture (+X right toward the pivot end, +Y up away from E; the pivot at (662, 280)), the plate drawn from 1 mm left of the left blocks to .79 in past the pivot. The 1/4 in end mill (6.35 = 15.9 px) on dt-cone-swing-platform-08-outline's first posted pass (L28-L29): plunged in air beside E at X-240.672 Y6.794, Z5.604 (level 1 of 8, 0.746 below the blank's top), running to X-232.509 Y-20.900 (+X, -Y) along the chamfer, taking the blank's SE corner. Then the rough pass round the outline 0.254 outside the line, anticlockwise (G3, conventional), 8 levels to Z-0.508, and the finish pass on the line. Under the plate: the left 1-2-3 blocks and the pivot block (cam.py's keep-outs), in the support fill where the plate shows and dashed under the blank. The two left step clamps' noses on the plate (cut at its edges). The post screws' ends (Ø6.35) in the post taps; the hold-down (#4-40, Ø.183) and wedge (#10-24, Ø.312) screw heads. -->
+  <rect class="paper" x="0" y="0" width="760" height="560"/>
   <text class="title" x="20" y="22">Op 410 (dt-cone-swing-platform-08-outline, T1): the 1/4 in end mill's first pass, round the chamfer corner, Z.2206 (2.5 px/mm)</text>
-  <rect class="fixture-plate" x="35" y="50" width="650" height="205"/>
-  <clipPath id="plate-drawn"><rect x="35" y="50" width="650" height="205"/></clipPath>
+  <rect class="fixture-plate" x="24.5" y="50.69" width="687.5" height="381"/>
+  <clipPath id="plate-drawn"><rect x="24.5" y="50.69" width="687.5" height="381"/></clipPath>
   <g clip-path="url(#plate-drawn)">
-    <circle class="fixture-support" cx="117.68" cy="254.38" r="23.81"/>
-    <circle class="fixture-support" cx="117.68" cy="87.69" r="23.81"/>
+    <rect class="fixture-support" x="28.55" y="241.19" width="63.5" height="190.5"/>
+    <rect class="fixture-support" x="28.55" y="50.69" width="63.5" height="190.5"/>
+    <rect class="fixture-support" x="822.3" y="241.19" width="63.5" height="190.5"/>
+    <rect class="fixture-support" x="822.3" y="50.69" width="63.5" height="190.5"/>
+    <rect class="fixture-support" x="536.55" y="249.12" width="190.5" height="63.5"/>
   </g>
-  <rect class="part-removed" x="50.01" y="71.81" width="611.6" height="158.75"/>
-  <path class="part-kept" d="M632.5 230.56A24.77 24.77 0 0 0 657.25 206.6L657.84 188.35A19.68 19.68 0 0 0 641.16 168.25L92.59 83.97L91.32 91.01A9.84 9.84 0 0 1 79.89 98.95A9.84 9.84 0 0 1 71.95 87.52L73.13 80.98L69.47 80.42A12.7 12.7 0 0 0 54.85 92.56L52.51 164.56L71.96 230.56Z"/>
-  <circle class="holes" cx="120.83" cy="141.44" r="6.38"/>
-  <circle class="holes" cx="105.28" cy="204.32" r="6.38"/>
-  <circle class="holes" cx="640" cy="190" r="7.56"/>
-  <circle class="holes" cx="598.41" cy="191.19" r="3.81"/>
-  <circle class="holes" cx="606.47" cy="118.06" r="6.38"/>
+  <rect class="part-removed" x="72.01" y="161.81" width="611.6" height="158.75"/>
+  <path class="part-kept" d="M654.5 320.56A24.77 24.77 0 0 0 679.25 296.6L679.84 278.35A19.68 19.68 0 0 0 663.16 258.25L114.59 173.97L113.32 181.01A9.84 9.84 0 0 1 101.89 188.95A9.84 9.84 0 0 1 93.95 177.52L95.13 170.98L91.47 170.42A12.7 12.7 0 0 0 76.85 182.56L74.51 254.56L93.96 320.56Z"/>
+  <circle class="holes" cx="142.83" cy="231.44" r="6.38"/>
+  <circle class="holes" cx="127.28" cy="294.32" r="6.38"/>
+  <circle class="holes" cx="662" cy="280" r="7.56"/>
+  <circle class="holes" cx="620.41" cy="281.19" r="3.81"/>
+  <circle class="holes" cx="628.47" cy="208.06" r="6.38"/>
   <g clip-path="url(#plate-drawn)">
-    <circle class="hidden" cx="117.68" cy="254.38" r="23.81"/>
-    <circle class="hidden" cx="117.68" cy="87.69" r="23.81"/>
+    <rect class="hidden" x="72.01" y="241.19" width="20.05" height="79.38"/>
+    <rect class="hidden" x="72.01" y="161.81" width="20.05" height="79.37"/>
+    <rect class="hidden" x="536.55" y="249.12" width="147.05" height="63.5"/>
   </g>
-  <circle class="cutter" cx="48.52" cy="207.62" r="7.94"/>
-  <line class="arrow" x1="52.32" y1="167.01" x2="74.73" y2="246.25"/>
-  <text class="label" x="30" y="300">1/4 in end mill, first pass at Z.2206 along the chamfer; then {{process.outline_levels:d}} levels of</text>
-  <text class="label" x="30" y="316">{{process.outline_level_mm:in.3dot}} round the outline {{process.finish_stock_mm:in.3dot}} outside the line, anticlockwise (G3), and the finish pass</text>
-  <line class="leader" x1="60" y1="286" x2="44.52" y2="215.62"/>
-  <circle class="leader-dot" cx="44.52" cy="215.62" r="2"/>
-  <circle class="clamp" cx="598.41" cy="191.19" r="5.8"/>
-  <circle class="clamp" cx="606.47" cy="118.06" r="9.9"/>
-  <text class="label" x="380" y="48">#4-40 hold-down and #10-24 wedge screw heads</text>
-  <text class="label" x="380" y="64">(head sizes schematic)</text>
-  <line class="leader" x1="500" y1="70" x2="602.47" y2="110.06"/>
-  <circle class="leader-dot" cx="602.47" cy="110.06" r="2"/>
-  <text class="label" x="150" y="278">Setup 3's screw jacks (2) under the plate, untouched (dashed)</text>
-  <line class="leader" x1="146" y1="270" x2="128" y2="247"/>
-  <circle class="leader-dot" cx="128" cy="247" r="2"/>
-  <line class="leader" x1="150" y1="266" x2="130" y2="108"/>
-  <circle class="leader-dot" cx="130" cy="108" r="2"/>
+  <circle class="part-rest" cx="127.28" cy="294.32" r="7.94"/>
+  <circle class="part-rest" cx="142.82" cy="231.44" r="7.94"/>
+  <circle class="part-rest" cx="620.41" cy="281.19" r="5.81"/>
+  <circle class="part-rest" cx="628.47" cy="208.06" r="9.91"/>
+  <rect class="clamp" x="28.55" y="352.31" width="63.5" height="91.88"/>
+  <rect class="clamp" x="28.55" y="38.19" width="63.5" height="91.88"/>
+  <circle class="cutter" cx="70.52" cy="297.62" r="7.94"/>
+  <line class="arrow" x1="74.32" y1="257.01" x2="96.73" y2="336.25"/>
+  <text class="label" x="30" y="506.19">1/4 in end mill, first pass at Z.2206 along the chamfer; then {{process.outline_levels:d}} levels of</text>
+  <text class="label" x="30" y="522.19">{{process.outline_level_mm:in.3dot}} round the outline {{process.finish_stock_mm:in.3dot}} outside the line, anticlockwise (G3), and the finish pass</text>
+  <line class="leader" x1="140" y1="494.19" x2="74.52" y2="304.62"/>
+  <circle class="leader-dot" cx="74.52" cy="304.62" r="2"/>
+  <text class="label" x="740" y="42.69" text-anchor="end">#10-24 wedge screw head</text>
+  <line class="leader" x1="600" y1="46.69" x2="627.6" y2="198.2"/>
+  <circle class="leader-dot" cx="627.6" cy="198.2" r="2"/>
+  <text class="label" x="740" y="470.19" text-anchor="end">#4-40 hold-down screw head</text>
+  <line class="leader" x1="620" y1="458.19" x2="620.41" y2="287"/>
+  <circle class="leader-dot" cx="620.41" cy="287" r="2"/>
 </svg>
