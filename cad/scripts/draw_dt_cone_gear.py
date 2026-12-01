@@ -83,6 +83,10 @@ from _paths import CAD_ROOT
 from _pdf_ink import read_pdf_ink
 from _session import run_build
 import _telemetry
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
+from _printed_limits import limits
 import cone_land_key
 from cone_shaft_land_bands import SECTION_DIA_BANDS
 from dt_cone_gear_callouts import KEYWAY_CLOCK_TEXT
@@ -117,6 +121,134 @@ from dt_cone_gear_spec import (
     tooth_thickness_mm,
 )
 import dt_cone_gear_spec
+
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) for
+# the default member, T120, in the model frame: the gear's axis +Z, the blank
+# z = 0..FACE_WIDTH, the keyway on +X through the phase-0 tooth. The other
+# members' sizes are the spec's per-tooth-count functions, which the
+# traveler's own test reads. The teeth are B-spline flanks no selector names,
+# so the gear data rides on the tip cylinder.
+_P = DRAWING_PRECISION_BY_NAME
+_PRINT = ("UNIT", "DRAWING_PRECISION_BY_NAME")
+_T = dt_cone_gear_spec.DEFAULT_TEETH
+_KEY = "cone_land_key"
+_KEYWAY_HALF = dt_cone_gear_spec.KEYWAY_HALF_WIDTH_MM
+
+part_metadata(
+    model_sources=("FACE_WIDTH", "outside_dia_mm", "bore_dia_mm", "DEFAULT_TEETH"),
+    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
+)
+requirement(
+    "back_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), 0.0),),
+    requirements=("plane",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": 0.0}, ("FACE_WIDTH",)),
+        "outward": ([0.0, 0.0, -1.0], ("FACE_WIDTH",)),
+    },
+)
+requirement(
+    "front_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), FACE_WIDTH),),
+    requirements=("width",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": FACE_WIDTH}, ("FACE_WIDTH",)),
+        "outward": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "width": (
+            limits(
+                FACE_WIDTH,
+                _P["FaceWidth"],
+                dt_cone_gear_spec.FACE_WIDTH_BAND,
+                unit=dt_cone_gear_spec.UNIT,
+            ),
+            ("FACE_WIDTH", "FACE_WIDTH_BAND", *_PRINT),
+        ),
+        "width_nominal": (FACE_WIDTH, ("FACE_WIDTH",)),
+        "width_from": ("back_face", ("FACE_WIDTH",)),
+    },
+    precision={"width": _P["FaceWidth"]},
+)
+requirement(
+    "tips",
+    kind="outside_cylinder",
+    faces=(CylinderFace(outside_dia_mm(_T)),),
+    requirements=("dia", "over_pins"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("FACE_WIDTH",)),
+        "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "dia": (
+            limits(
+                outside_dia_mm(_T),
+                _P["BlankDia"],
+                blank_dia_band(_T),
+                unit=dt_cone_gear_spec.UNIT,
+            ),
+            ("outside_dia_mm", "blank_dia_band", "BLANK_DIA_BAND", *_PRINT),
+        ),
+        "nominal_dia": (outside_dia_mm(_T), ("outside_dia_mm",)),
+        "length_nominal": (FACE_WIDTH, ("FACE_WIDTH",)),
+        # Tooth thickness's acceptance: the measurement over two pins in
+        # opposite gaps.
+        "over_pins": (
+            list(dt_cone_gear_spec.over_pins_limits_mm(_T)),
+            ("over_pins_limits_mm",),
+        ),
+        "pin_dia_mm": (
+            dt_cone_gear_spec.over_pins_pin_dia_mm(_T),
+            ("over_pins_pin_dia_mm", "OVER_PINS_PIN_DIA_MM"),
+        ),
+        "teeth": (_T, ("DEFAULT_TEETH",)),
+        "cutter_dp": (float(dt_cone_gear_spec.DIAMETRAL_PITCH), ("DIAMETRAL_PITCH",)),
+        "root_dia_ref": (list(floor_limits_mm(_T)), ("floor_limits_mm",)),
+    },
+    precision={"dia": _P["BlankDia"], "over_pins": dt_cone_gear_spec.OVER_PINS_PLACES},
+)
+# The keyed bore prints the reamer's size and no band; ``dia`` is the seat
+# class's analysis band about it.
+requirement(
+    "bore",
+    kind="hole",
+    faces=(CylinderFace(bore_dia_mm(_T)),),
+    requirements=("dia", "thru"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("bore_dia_mm",)),
+        "axis": ([0.0, 0.0, 1.0], ("bore_dia_mm",)),
+        "dia": (
+            [bore_dia_mm(_T) + min(bore_dia_band(_T)), bore_dia_mm(_T) + max(bore_dia_band(_T))],
+            ("bore_dia_mm", "bore_dia_band"),
+        ),
+        "nominal_dia": (bore_dia_mm(_T), ("bore_dia_mm",)),
+        "thru": (True, ("bore_dia_mm",)),
+        "process": ("ream", ("land_seat_reamer_mm",)),
+    },
+    precision={"dia": _P["KeyedBoreDia"]},
+)
+requirement(
+    "keyway",
+    kind="keyway",
+    faces=(
+        PlanarFace((0.0, 1.0, 0.0), -_KEYWAY_HALF),
+        PlanarFace((0.0, -1.0, 0.0), -_KEYWAY_HALF),
+        PlanarFace((-1.0, 0.0, 0.0), -keyway_top_offset_mm(_T)),
+    ),
+    requirements=("t",),
+    fields={
+        "t": (
+            limits(
+                cone_land_key.KEYWAY_T_MM,
+                _P["KeywayT"],
+                cone_land_key.KEYWAY_T_BAND,
+                unit=dt_cone_gear_spec.UNIT,
+            ),
+            ((_KEY, "KEYWAY_T_MM"), (_KEY, "KEYWAY_T_BAND"), *_PRINT),
+        ),
+        "t_nominal": (cone_land_key.KEYWAY_T_MM, ((_KEY, "KEYWAY_T_MM"),)),
+        "width_ref_mm": (cone_land_key.KEYWAY_WIDTH_MM, ((_KEY, "KEYWAY_WIDTH_MM"),)),
+    },
+    precision={"t": _P["KeywayT"]},
+)
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
 MACHINIST_REVIEW = MachinistReviewMode.ENFORCE

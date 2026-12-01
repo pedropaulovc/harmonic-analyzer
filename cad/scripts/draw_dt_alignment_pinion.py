@@ -46,6 +46,11 @@ from _part_properties import part_drawing_unit
 from _paths import CAD_ROOT
 from _session import run_build
 import _telemetry
+import dt_alignment_pinion_spec as _spec
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
+from _printed_limits import limits
 from dt_alignment_pinion_spec import (
     ARBOR_BORE_CALLOUT,
     DRAWING_DIMENSIONS,
@@ -53,6 +58,89 @@ from dt_alignment_pinion_spec import (
     FACE_WIDTH,
     OUTSIDE_DIA,
     TEETH,
+)
+
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md), in
+# the model frame: the drum's axis +Z, z = 0 the back end the length is
+# located from. The teeth are B-spline flanks no selector names, so the gear
+# data the traveler cuts and checks to rides on the tip cylinder.
+_P = DRAWING_PRECISION_BY_NAME
+_PRINT = ("UNIT", "DRAWING_PRECISION_BY_NAME")
+
+part_metadata(
+    model_sources=("FACE_WIDTH", "OUTSIDE_DIA", "BORE_DIA"),
+    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
+)
+requirement(
+    "back_end",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), 0.0),),
+    requirements=("plane",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": 0.0}, ("FACE_WIDTH",)),
+        "outward": ([0.0, 0.0, -1.0], ("FACE_WIDTH",)),
+    },
+)
+requirement(
+    "front_end",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), FACE_WIDTH),),
+    requirements=("length",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": FACE_WIDTH}, ("FACE_WIDTH",)),
+        "outward": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "length": (limits(FACE_WIDTH, _P["FaceWidth"], unit=_spec.UNIT), ("FACE_WIDTH", *_PRINT)),
+        "length_nominal": (FACE_WIDTH, ("FACE_WIDTH",)),
+        "length_from": ("back_end", ("FACE_WIDTH",)),
+    },
+    precision={"length": _P["FaceWidth"]},
+)
+requirement(
+    "tips",
+    kind="outside_cylinder",
+    faces=(CylinderFace(OUTSIDE_DIA),),
+    requirements=("dia", "span"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("FACE_WIDTH",)),
+        "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "dia": (list(_spec.outside_dia_limits_mm()), ("OUTSIDE_DIA", "OUTSIDE_DIA_BAND", *_PRINT)),
+        "nominal_dia": (OUTSIDE_DIA, ("OUTSIDE_DIA",)),
+        "length_nominal": (FACE_WIDTH, ("FACE_WIDTH",)),
+        # Gear data: the base tangent span over ``span_teeth`` teeth, the
+        # tooth thickness's acceptance.
+        "span": (
+            list(_spec.base_tangent_span_limits_mm()),
+            ("BASE_TANGENT_SPAN_PRINTED_MM", "BASE_TANGENT_SPAN_BAND"),
+        ),
+        "span_teeth": (_spec.BASE_TANGENT_SPAN_TEETH, ("BASE_TANGENT_SPAN_TEETH",)),
+        "teeth": (TEETH, ("TEETH",)),
+        "cutter_dp": (_spec.DIAMETRAL_PITCH, ("DIAMETRAL_PITCH",)),
+        "cutter_number": (_spec.CUTTER_NUMBER, ("CUTTER_NUMBER",)),
+        "plunge_ref_mm": (_spec.WHOLE_DEPTH, ("WHOLE_DEPTH",)),
+        "plunge_max_mm": (_spec.MAX_CUT_DEPTH_MM, ("MAX_CUT_DEPTH_MM",)),
+    },
+    precision={"dia": _P["OutsideDia"], "span": _spec.BASE_TANGENT_SPAN_PLACES},
+)
+# 5/16 DRILL THRU, from both ends; the arbor MHA-DT-22's bond lands are
+# turned to this bore. ``dia`` is the drilled hole's analysis band.
+requirement(
+    "bore",
+    kind="hole",
+    faces=(CylinderFace(_spec.BORE_DIA),),
+    requirements=("dia", "thru"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("BORE_DIA",)),
+        "axis": ([0.0, 0.0, 1.0], ("BORE_DIA",)),
+        "dia": (
+            [_spec.BORE_DIA + min(_spec.ARBOR_BORE_BAND), _spec.BORE_DIA + max(_spec.ARBOR_BORE_BAND)],
+            ("BORE_DIA", "ARBOR_BORE_BAND"),
+        ),
+        "nominal_dia": (_spec.BORE_DIA, ("BORE_DIA",)),
+        "thru": (True, ("BORE_DIA",)),
+        "process": ("drill", ("ARBOR_BORE_CALLOUT",)),
+        "bond_gap_max_mm": (_spec.RETAINING_COMPOUND_MAX_GAP_MM, ("RETAINING_COMPOUND_MAX_GAP_MM",)),
+    },
+    precision={"dia": _P["ArborBoreDia"]},
 )
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.

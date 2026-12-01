@@ -74,6 +74,13 @@ from _paths import CAD_ROOT
 from _pdf_ink import read_pdf_ink
 from _session import run_build
 from _surface_finish import surface_finish_by_key
+import dt_cone_gear_spec as _family
+import dt_cone_tip_gear_notes as _notes
+import dt_cone_tip_gear_spec as _spec
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
+from _printed_limits import limits
 from dt_cone_gear_spec import (
     FORM_PLACES,
     custom_six_form_points_mm,
@@ -110,6 +117,155 @@ from dt_cone_tip_gear_spec import (
     TOOTH_THICKNESS,
     TOOTH_THICKNESS_BAND,
     inch_text,
+)
+
+# The sheet's notes for the feature manifest (export_features._notes_module):
+# kept here, the part build imports the notes and spec modules.
+DRAWING_NOTES = "\n".join((_notes.TOOTH_EDGE_NOTE, STEM_ROOT_NOTE))
+
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md), in
+# the model frame: the axis +Z, the six leaves z = 0..FACE_WIDTH, the spigot
+# toward -Z from the leaves' south face, the pivot toward +Z from their north
+# face. The leaves' flanks are the DT6-FORM1 form no selector names, so the
+# gear data rides on the tip cylinder.
+_P = DRAWING_PRECISION_BY_NAME
+_PRINT = ("UNIT", "DRAWING_PRECISION_BY_NAME")
+_FAMILY = "dt_cone_gear_spec"
+_SPIGOT_LENGTH = _spec.SPIGOT_LENGTH_MM
+
+part_metadata(
+    model_sources=("FACE_WIDTH", "OUTSIDE_DIA", "STEM_DIA_MM", "OVERALL_LENGTH_MM"),
+    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
+)
+requirement(
+    "spigot_end",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), -SPIGOT_END_Z_MM),),
+    requirements=("plane",),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "z", "value": SPIGOT_END_Z_MM},
+            ("SPIGOT_END_Z_MM",),
+        ),
+        "outward": ([0.0, 0.0, -1.0], ("SPIGOT_END_Z_MM",)),
+        "overall_ref_mm": (OVERALL_LENGTH_MM, ("OVERALL_LENGTH_MM",)),
+    },
+)
+requirement(
+    "pivot_end",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), PIVOT_END_Z_MM),),
+    requirements=("plane",),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "z", "value": PIVOT_END_Z_MM},
+            ("PIVOT_END_Z_MM",),
+        ),
+        "outward": ([0.0, 0.0, 1.0], ("PIVOT_END_Z_MM",)),
+    },
+)
+requirement(
+    "leaves_south",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), 0.0),),
+    requirements=("spigot_length",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": 0.0}, ("FACE_WIDTH",)),
+        "outward": ([0.0, 0.0, -1.0], ("FACE_WIDTH",)),
+        "spigot_length": (
+            limits(_SPIGOT_LENGTH, _P["SpigotLength"], unit=_spec.UNIT),
+            ("SPIGOT_LENGTH_MM", *_PRINT),
+        ),
+        "spigot_length_nominal": (_SPIGOT_LENGTH, ("SPIGOT_LENGTH_MM",)),
+    },
+    precision={"spigot_length": _P["SpigotLength"]},
+)
+requirement(
+    "leaves_north",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), FACE_WIDTH),),
+    requirements=("width", "pivot_length"),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": FACE_WIDTH}, ("FACE_WIDTH",)),
+        "outward": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "width": (
+            limits(FACE_WIDTH, _P["FaceWidth"], _spec.FACE_WIDTH_BAND, unit=_spec.UNIT),
+            ("FACE_WIDTH", "FACE_WIDTH_BAND", *_PRINT),
+        ),
+        "width_nominal": (FACE_WIDTH, ("FACE_WIDTH",)),
+        "width_from": ("leaves_south", ("FACE_WIDTH",)),
+        "pivot_length": (
+            limits(PIVOT_LENGTH_MM, _P["PivotLength"], unit=_spec.UNIT),
+            ("PIVOT_LENGTH_MM", *_PRINT),
+        ),
+        "pivot_length_nominal": (PIVOT_LENGTH_MM, ("PIVOT_LENGTH_MM",)),
+    },
+    precision={"width": _P["FaceWidth"], "pivot_length": _P["PivotLength"]},
+)
+requirement(
+    "tips",
+    kind="outside_cylinder",
+    faces=(CylinderFace(OUTSIDE_DIA),),
+    requirements=("dia", "over_pins"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("FACE_WIDTH",)),
+        "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "dia": (
+            limits(OUTSIDE_DIA, _P["BlankDia"], BLANK_DIA_BAND, unit=_spec.UNIT),
+            ("OUTSIDE_DIA", "BLANK_DIA_BAND", *_PRINT),
+        ),
+        "nominal_dia": (OUTSIDE_DIA, ("OUTSIDE_DIA",)),
+        "length_nominal": (FACE_WIDTH, ("FACE_WIDTH",)),
+        # Tooth thickness's acceptance: the measurement over two pins in
+        # opposite gaps.
+        "over_pins": (
+            list(_family.over_pins_limits_mm(TEETH)),
+            ((_FAMILY, "over_pins_limits_mm"),),
+        ),
+        "pin_dia_mm": (
+            _family.over_pins_pin_dia_mm(TEETH),
+            ((_FAMILY, "CUSTOM_SIX_PIN_DIA_MM"),),
+        ),
+        "teeth": (TEETH, ("TEETH",)),
+        "root_dia": (list(FLOOR_LIMITS_MM), ("FLOOR_LIMITS_MM",)),
+        "root_r_mm": (_family.CUSTOM_SIX_ROOT_RADIUS_MM, ((_FAMILY, "CUSTOM_SIX_ROOT_RADIUS_MM"),)),
+        "cutter_runoff_mm": (_spec.CUTTER_RUNOFF_MM, ("CUTTER_RUNOFF_MM",)),
+    },
+    precision={"dia": _P["BlankDia"], "over_pins": _family.OVER_PINS_PLACES},
+)
+requirement(
+    "spigot",
+    kind="outside_cylinder",
+    faces=(CylinderFace(STEM_DIA_MM, contains_z_mm=SPIGOT_END_Z_MM / 2.0),),
+    requirements=("dia",),
+    fields={
+        "at": ([0.0, 0.0, SPIGOT_END_Z_MM], ("SPIGOT_END_Z_MM",)),
+        "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "dia": (
+            limits(STEM_DIA_MM, _P["SpigotDia"], SPIGOT_DIA_BAND, unit=_spec.UNIT),
+            ("STEM_DIA_MM", "SPIGOT_DIA_BAND", *_PRINT),
+        ),
+        "nominal_dia": (STEM_DIA_MM, ("STEM_DIA_MM",)),
+        "length_nominal": (_SPIGOT_LENGTH, ("SPIGOT_LENGTH_MM",)),
+    },
+    precision={"dia": _P["SpigotDia"]},
+)
+requirement(
+    "pivot",
+    kind="outside_cylinder",
+    faces=(CylinderFace(STEM_DIA_MM, contains_z_mm=(FACE_WIDTH + PIVOT_END_Z_MM) / 2.0),),
+    requirements=("dia",),
+    fields={
+        "at": ([0.0, 0.0, FACE_WIDTH], ("FACE_WIDTH",)),
+        "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "dia": (
+            limits(STEM_DIA_MM, _P["PivotDia"], PIVOT_DIA_BAND, unit=_spec.UNIT),
+            ("STEM_DIA_MM", "PIVOT_DIA_BAND", *_PRINT),
+        ),
+        "nominal_dia": (STEM_DIA_MM, ("STEM_DIA_MM",)),
+        "length_nominal": (PIVOT_LENGTH_MM, ("PIVOT_LENGTH_MM",)),
+    },
+    precision={"dia": _P["PivotDia"]},
 )
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
