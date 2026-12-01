@@ -39,6 +39,7 @@ import mg_wheel_bar_spec
 import pd_feed_rack_spec
 import pd_platen_spec
 import pd_transgear_drive_collar_spec as drive_collar
+import pd_transgear_front_nut_spec as front_nut
 import pd_transgear_rear_bushing_spec as rear_bushing
 import pn_pen_hanger_spec
 
@@ -353,6 +354,45 @@ VIEWS: dict[str, View] = {
             Feature("dowel hole A", "rect", "holes", None, drive_collar.PIN_CIRCLE_RADIUS),
             Feature("dowel hole B", "rect", "holes", None, -drive_collar.PIN_CIRCLE_RADIUS),
         ),
+    ),
+    # Comment: 500 px/in; the section's rear face at x 150, the axis at y 230.
+    "pd_transgear_front_nut inspect section": View(
+        "pd_transgear_front_nut/diagrams/inspect.svg",
+        Frame(500 / MM_PER_IN, (150, 230)),
+        (
+            Feature("thread", "rect", "holes", None, 0.0),
+            Feature("set-screw tap", "rect", "holes", front_nut.SET_SCREW_STATION, None),
+        ),
+        region=(0, 0, 400, 420),
+    ),
+    # Comment: 500 px/in; the front face's axis at (560, 230), the tap up.
+    "pd_transgear_front_nut inspect front face": View(
+        "pd_transgear_front_nut/diagrams/inspect.svg",
+        Frame(500 / MM_PER_IN, (560, 230)),
+        (
+            Feature("thread", "circle", "holes", 0.0, 0.0),
+            *(
+                Feature(
+                    f"spanner hole at {angle:g}°",
+                    "circle",
+                    "holes",
+                    front_nut.SPANNER_CIRCLE_DIA / 2 * math.cos(math.radians(angle)),
+                    front_nut.SPANNER_CIRCLE_DIA / 2 * math.sin(math.radians(angle)),
+                )
+                for angle in front_nut.SPANNER_HOLE_ANGLES_DEG
+            ),
+        ),
+        region=(400, 0, 760, 420),
+    ),
+    # Comment: from above, 5 px/mm, X0 Y0 the axis at (640, 150).
+    "pd_transgear_front_nut mill from above": View(
+        "pd_transgear_front_nut/diagrams/mill.svg",
+        Frame(5.0, (640, 150)),
+        (
+            Feature("thread", "circle", "holes", 0.0, 0.0),
+            Feature("1/16 drill over spanner hole 1", "circle", "cutter", front_nut.SPANNER_CIRCLE_DIA / 2, 0.0),
+        ),
+        region=(540, 40, 760, 300),
     ),
     # Comment: 3.2 px/mm, the bore's axis at (40, 80).
     "ch_channel_lever inspect": View(
