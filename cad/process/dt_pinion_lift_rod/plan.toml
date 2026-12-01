@@ -98,22 +98,22 @@ trial_offcut_in = 1.0
 # .005; the R.1875 set here would allow .0474 on the least Ø.2492 bar
 # (cad.dome_far_form_chamfer_max; the adapter refuses more).
 dome_chamfer_in = 0.035
-# The flats are stationed from the crown's root and read from the apex: each
-# window runs from the least station plus the tallest crown to the greatest
-# plus the shallowest, rounded inward to the calipers' .001 (cam.py
-# recomputes each from the same crown band):
-# - back flat's nearer end from the apex, station .51–.53:
-#   .51 + .0505 = .5605 → .561; .53 + .0436 = .5736 → .573;
-# - front flat's crown-side end from the apex, station 6.92–6.94:
-#   6.92 + .0505 = 6.9705 → 6.971; 6.94 + .0436 = 6.9836 → 6.983.
-flat_back_apex_min_in = 0.561
-flat_back_apex_max_in = 0.573
-flat_back_apex_min_mm = 14.2494
-flat_back_apex_max_mm = 14.5542
-flat_front_apex_min_in = 6.971
-flat_front_apex_max_in = 6.983
-flat_front_apex_min_mm = 177.0634
-flat_front_apex_max_mm = 177.3682
+# The crown check (Ops 120, 210): the radius gauges' 3/16 leaf across the
+# crown, feelers under it. A crown rounder than the leaf leaves a gap at
+# the leaf's ends, h(R) − h(.1875) over the .125 half-chord; a flatter one
+# at its middle, h(.1875) − h(R). At the drawing's R.18 the end gap is
+# .0027, at R.20 the middle gap .0038; the feeler set's .0025 (ends) and
+# .003 (middle) leaves are the largest under those, so a crown they do not
+# enter is R.1806–.1970, inside R.18–.20 by the leaves' steps (cam.py
+# recomputes each).
+crown_feeler_end_in = 0.0025
+crown_feeler_middle_in = 0.003
+crown_feeler_r_min_in = 0.1806
+crown_feeler_r_max_in = 0.1970
+# The flats are stationed from the crown's root: the program cuts them from
+# the apex (X0) at the R.1875 crown's stations, which hold the root bands
+# for every crown in R.18–.20 (cam.py checks it); Op 310 reads them from
+# the root through Op 230's apex and root readings.
 # An arm touching the jaws at the .50 stickout: the end chucked this far
 # out instead, .12 more clearance, still under 3 × Ø.25 = .75.
 end_stickout_clear_in = 0.62
@@ -179,6 +179,11 @@ description = "Ball and radius turning tool, small: a bit on an inner frame swun
 id = "radius"
 name = "Radius gauges"
 ref = "radius-gauges"
+
+[[tools]]
+id = "feeler"
+name = "Feeler gauges"
+ref = "feeler-gauges"
 
 [[tools]]
 id = "file"
@@ -247,7 +252,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Trial offcut: set the ball turner's radius"
-uses = ["dead-centre", "radius"]
+uses = ["dead-centre", "radius", "feeler"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -311,18 +316,18 @@ diagram = { file = "diagrams/trial-crown.svg", alt = "Op 110: the ball turner's 
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: hold the radius gauges' {{cad.dome_far_form_radius_in:fraction}} leaf (concave) square across the crown through the axis, at two places 90° apart, against a light."
-inspection = "Crown R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}: no light under the {{cad.dome_far_form_radius_in:fraction}} leaf; no pip, flat or ring at the apex."
+instruction = "Spindle stopped: hold the radius gauges' {{cad.dome_far_form_radius_in:fraction}} leaf (concave) square across the crown through the axis, at two places 90° apart, and try the feelers under it: the {{process.crown_feeler_end_in:.4dot}} leaf at either end of the radius leaf, the {{process.crown_feeler_middle_in:.3dot}} leaf at its middle."
+inspection = "Crown R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}: neither feeler enters (R{{process.crown_feeler_r_min_in:.4dot}}–{{process.crown_feeler_r_max_in:.4dot}}); no pip, flat or ring at the apex."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Light at the leaf's ends (crown too round): reset the bit (Op 70) to a depth-rod reading .005 longer; light at its middle (too flat): .005 shorter. Face the crown off (Op 40), draw the offcut back out to {{process.end_stickout_in:.2dot}} in, and repeat Op 50, Ops 80–90 and Ops 110–120. Under .30 in left in the jaws: saw a new trial offcut. Once it passes, leave the bit's set screw alone until the rod's crown is cut."
+instruction = "The {{process.crown_feeler_end_in:.4dot}} feeler enters at an end (crown too round): reset the bit (Op 70) to a depth-rod reading .005 longer; the {{process.crown_feeler_middle_in:.3dot}} at the middle (too flat): .005 shorter. Face the crown off (Op 40), draw the offcut back out to {{process.end_stickout_in:.2dot}} in, and repeat Op 50, Ops 80–90 and Ops 110–120. Under .30 in left in the jaws: saw a new trial offcut. Once it passes, leave the bit's set screw alone until the rod's crown is cut."
 
 [[setups]]
 machine_kind = "lathe"
 title = "Far end: face to length, form the crown"
-uses = ["radius"]
+uses = ["radius", "feeler"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -345,7 +350,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Between skims, take the rod out, stand it on the front face on the surface plate, held upright by hand against the side of a 1-2-3 block, and read the far end with the height gauge (the 0–6 in calipers do not reach). Chuck it again {{process.end_stickout_in:.2dot}} out and touch the facing tool on the far end before the next skim."
-inspection = "Faced length {{cad.faced_length_min_in:.3dot}}–{{cad.faced_length_max_in:.3dot}}."
+inspection = "Faced length {{cad.faced_length_min_in:.3dot}}–{{cad.faced_length_max_in:.3dot}} (it holds the body for any crown). Over: skim again. Under: go on; Op 230 judges the body at the crown's root."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.faced_length_band_mm}}" }]
 
 [[setups.operations]]
@@ -384,23 +389,23 @@ diagram = { file = "diagrams/far-crown.svg", alt = "Op 200: the far end crowned 
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: look at the crown under the loupe, then hold the {{cad.dome_far_form_radius_in:fraction}} radius leaf square across it through the axis, at two places 90° apart, against a light."
-inspection = "No pip, flat or ring at the apex; crown R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}: no light under the {{cad.dome_far_form_radius_in:fraction}} leaf."
+instruction = "Spindle stopped: look at the crown under the loupe, then hold the {{cad.dome_far_form_radius_in:fraction}} radius leaf square across it through the axis, at two places 90° apart, and try the feelers under it as Op 120."
+inspection = "No pip, flat or ring at the apex; crown R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}: neither the {{process.crown_feeler_end_in:.4dot}} feeler (ends) nor the {{process.crown_feeler_middle_in:.3dot}} (middle) enters."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A flat at the apex: the pivot is short of the axis: one more sweep with the cross slide in .001 (Op 200), then Op 210 again. A ring or point at the apex, or light under the leaf: scrap the rod and make another from Setup 1."
+instruction = "A flat at the apex: the pivot is short of the axis: one more sweep with the cross slide in .001 (Op 200), then Op 210 again. A ring or point at the apex, or a feeler enters: scrap the rod and make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Take the rod out, stand it on the front face against the 1-2-3 block as Op 150 and read the crown's apex with the height gauge: the apex is on the faced plane, so it still reads the faced length. Write the reading down: Op 310 uses it."
-inspection = "Apex {{cad.faced_length_min_in:.3dot}}–{{cad.faced_length_max_in:.3dot}} over the front face."
-gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.faced_length_band_mm}}" }]
+instruction = "Take the rod out and stand it on the front face against the 1-2-3 block as Op 150. With the height gauge read the crown's apex, then the crown's root: the crease where the crown meets the O.D., the scriber's tip run up the O.D. under the loupe until it leaves it. Write both readings down: Op 310 uses them."
+inspection = "Root (the body) {{cad.body_length_min_in:.2dot}}–{{cad.body_length_max_in:.2dot}} over the front face."
+gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.body_length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Apex under {{cad.faced_length_min_in:.3dot}}: the carriage moved during the sweep: scrap the rod and make another from Setup 1."
+instruction = "Root outside {{cad.body_length_min_in:.2dot}}–{{cad.body_length_max_in:.2dot}}: scrap the rod and make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -462,9 +467,9 @@ sizing = "other"
 instruction = "Chamfer the front face's edge 45°, {{cad.chamfer_front_leg_min_in:.3dot}}–{{cad.chamfer_front_leg_max_in:.3dot}} along the face, with the smooth file, turning the rod as you stroke (no less: the face bottoms in MHA-DT-16's bore, whose floor corner is R.008 max). Break the crown's rim and the flats' edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the O.D. and the crown's face untouched."
 
 [[setups.operations]]
-instruction = "With the calipers: back flat, from the crown's apex to the flat's nearer end, and its length; front flat, from the front face to the flat's end toward the crown, and its length. The Op 230 apex reading less that front-face reading is the front flat's end from the apex."
-inspection = "From the apex (each the drawing's station from the crown's root plus a {{cad.dome_far_form_height_min_in:.4dot}}–{{cad.dome_far_form_height_max_in:.4dot}} crown): back flat {{process.flat_back_apex_min_in:.3dot}}–{{process.flat_back_apex_max_in:.3dot}}, front flat {{process.flat_front_apex_min_in:.3dot}}–{{process.flat_front_apex_max_in:.3dot}}; each flat {{cad.flat_back_length_min_in:.2dot}}–{{cad.flat_back_length_max_in:.2dot}} long."
-gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.flat_back_apex_min_mm}}", "{{process.flat_back_apex_max_mm}}"] }, { gauge = "calipers", band_mm = "{{cad.flat_back_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_front_length_band_mm}}" }]
+instruction = "With the calipers, each flat's length; back flat: from the crown's apex to its nearer end, less Op 230's apex reading less its root reading (the crown's height); front flat: Op 230's root reading less the front face to its end toward the crown."
+inspection = "From the crown's root: back flat {{cad.flat_back_station_min_in:.2dot}}–{{cad.flat_back_station_max_in:.2dot}}, front flat {{cad.flat_front_station_min_in:.2dot}}–{{cad.flat_front_station_max_in:.2dot}}; each flat {{cad.flat_back_length_min_in:.2dot}}–{{cad.flat_back_length_max_in:.2dot}} long."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flat_back_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_back_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_front_length_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Look along the O.D. under the loupe where the chuck and vise jaws gripped it, and draw a fingernail along it."
