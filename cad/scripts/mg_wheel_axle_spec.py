@@ -228,7 +228,7 @@ APEX_LEN_BAND = (round(_APEX_UPPER_IN * MM_PER_IN, 6), -0.254)  # +.008/-.010
 THREAD_END_LIMITS = (
     APEX_LEN + APEX_LEN_BAND[1] - DOME_H_LIMITS[1],
     APEX_LEN + APEX_LEN_BAND[0] - DOME_H_LIMITS[0],
-)  # .3035 .. .3391
+)  # .3035 .. .3399
 
 STEP_Y = STEP_STATION
 BACK_Y = STEP_Y - SHANK_LEN  # -8.91: 0.59 inside the 9.5 bar's back face

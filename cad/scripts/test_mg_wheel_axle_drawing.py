@@ -196,7 +196,11 @@ def test_tolerances_are_native_on_the_model() -> None:
     assert spec.DRAWING_PRECISION["PinProfile"]["ThreadLength"] == 3
     assert spec.DRAWING_PRECISION["PinProfile"]["ThreadTangentLength"] == 3
     assert spec.REFERENCE_DIMENSIONS == {"PinLength", "ThreadTangentLength"}
-    assert drawing.ORIGIN_DIMENSIONS == ("ShankLength", "ThreadLength")
+    assert drawing.ORIGIN_DIMENSIONS == (
+        "ShankLength",
+        "ThreadLength",
+        "ThreadTangentLength",
+    )
     assert drawing.BROKEN_LINE_DIMENSIONS == ("PinLength", "ThreadTangentLength")
     # The tangent REF rides the shank's row inside its own span.
     tangent_x, tangent_y = drawing.SIDE_KEEP["ThreadTangentLength"]
@@ -204,7 +208,10 @@ def test_tolerances_are_native_on_the_model() -> None:
     assert tangent_y == drawing.SIDE_KEEP["ShankLength"][1]
     source = Path(part.__file__).read_text(encoding="utf-8")
     assert '_make_driven(adapter, overall, "pin length")' in source
-    assert "profile.record(\"ThreadTangentLength\", '\"ThreadLength\" - \"DomeHeight\"')" in source
+    assert (
+        'profile.record("ThreadTangentLength", \'"ThreadLength" - "DomeHeight"\')'
+        in source
+    )
 
 
 def test_journal_finish_and_no_gdt() -> None:
@@ -303,14 +310,14 @@ def test_wheel_group_stack_fits_the_pin() -> None:
     # under it (owner ruling 2026-12-01, traveler campaign Q7c option 2).
     assert spec.THREAD_PAST_LOCKNUT_LIMIT == pytest.approx(0.114 * 25.4)
     assert spec.THREAD_PAST_LOCKNUT_LIMIT <= 2.9
-    assert group.THREAD_PAST_LOCKNUT_MAX == pytest.approx(0.1139 * 25.4, abs=5e-5 * 25.4)
+    assert group.THREAD_PAST_LOCKNUT_MAX == pytest.approx(
+        0.1139 * 25.4, abs=5e-5 * 25.4
+    )
     assert group.THREAD_PAST_LOCKNUT_MAX <= spec.THREAD_PAST_LOCKNUT_LIMIT
     assert not hasattr(group, "THREAD_PAST_LOCKNUT_ACCEPTED")
     # The derived limit is the longest on the .001 grid: one more thou
     # carries the corner past .114.
-    assert (
-        group.THREAD_PAST_LOCKNUT_MAX + 0.001 * 25.4 > spec.THREAD_PAST_LOCKNUT_LIMIT
-    )
+    assert group.THREAD_PAST_LOCKNUT_MAX + 0.001 * 25.4 > spec.THREAD_PAST_LOCKNUT_LIMIT
     assert group.THREAD_PAST_LOCKNUT_NOMINAL == pytest.approx(1.719, abs=0.005)
     # At the model station past the spacer (its .XXX band places the back
     # end), the shank lands the back end sunk in the bore at every corner;

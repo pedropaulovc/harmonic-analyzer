@@ -390,9 +390,11 @@ THREAD_PICK = (
 )
 THREAD_NOTE_XY = (THREAD_END_X + 0.012, SIDE_CENTER[1] + 0.042)
 # ASME Y14.5 dimension origin (swArrowStyle_e): the open circle marks the end
-# a dimension reads from, so both lengths show the step as their origin
+# a dimension reads from, so the lengths show the step as their origin
 # rather than a chain through it; the other end keeps the closed arrowhead.
-ORIGIN_DIMENSIONS = ("ShankLength", "ThreadLength")
+# The tangent REF reads from the step too, on the shank's row: its origin
+# circle lands on the shank's, never a closed arrowhead over it.
+ORIGIN_DIMENSIONS = ("ShankLength", "ThreadLength", "ThreadTangentLength")
 _ORIGIN_ARROWHEAD = 4  # swArrowStyle_e.swORIGIN_ARROWHEAD
 _CLOSED_ARROWHEAD = 1  # swArrowStyle_e.swCLOSED_ARROWHEAD
 # Journal finish (running surface for the wheel) lands on the top shank
@@ -1060,7 +1062,7 @@ def build(adapter: Any) -> dict[str, str]:
     for name in BROKEN_LINE_DIMENSIONS:
         _break_line_at_text(named, name)
     rebuild_drawing(adapter, label="wheel axle broken dimension lines")
-    # Both lengths read from the step: the origin circle on its extension line.
+    # The lengths read from the step: the origin circle on its extension line.
     for name in ORIGIN_DIMENSIONS:
         _set_dimension_origin(
             adapter,

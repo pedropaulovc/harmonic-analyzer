@@ -25,7 +25,7 @@ import mg_magnifying_wheel_geom as _wheel
 import mg_wheel_axle_spacer_spec as _spacer
 import mg_wheel_axle_spec as _pin
 import mg_wheel_bar_geom as _bar
-import mg_wheel_bar_spec as _bar_print
+import mg_wheel_bar_axle_bore as _bar_bore
 import mg_vn_wheel_axle_back_washer_spec as _back
 import mg_vn_wheel_axle_front_washer_spec as _front
 import mg_vn_wheel_axle_nut_spec as _nut
@@ -66,7 +66,7 @@ _FRONT = (_front.THICKNESS_MIN, _front.THICKNESS_MAX)
 # ruling 2026-12-01, traveler campaign Q7), so the thread end (the tangent)
 # is the apex's band less the dome's cap over its printed R and the turned
 # blank (mg_wheel_axle_spec.THREAD_END_LIMITS).
-_THREAD = _pin.THREAD_END_LIMITS  # .3035 .. .3391
+_THREAD = _pin.THREAD_END_LIMITS  # .3035 .. .3399
 _NUTS = (2.0 * _nut.THICKNESS_MIN, 2.0 * _nut.THICKNESS_MAX)
 
 # The trial (C11) accepts on things to see, at the go leaf's endshake
@@ -134,7 +134,7 @@ if NUT_RUNOUT_MARGIN < 0.0:
 # corner (mg_wheel_axle_spec.APEX_LEN_BAND; owner ruling 2026-12-01,
 # traveler campaign Q7c option 2), the shallowest cap (R.08 on the Ø.1061
 # blank) on the longest apex.
-THREAD_PAST_LOCKNUT_MAX = _THREAD[1] - _pin.FLUSH_LOCKNUT_FACE_MIN  # .1131
+THREAD_PAST_LOCKNUT_MAX = _THREAD[1] - _pin.FLUSH_LOCKNUT_FACE_MIN  # .1139
 THREAD_PAST_LOCKNUT_NOMINAL = _pin.THREAD_END_Y - LOCKNUT_FACE_D  # .067
 if THREAD_PAST_LOCKNUT_MAX > _pin.THREAD_PAST_LOCKNUT_LIMIT:
     raise AssertionError(
@@ -146,18 +146,18 @@ if THREAD_PAST_LOCKNUT_MAX > _pin.THREAD_PAST_LOCKNUT_LIMIT:
 _PIN = (_pin.PIN_DIA - _pin.PIN_DIA_TOL, _pin.PIN_DIA + _pin.PIN_DIA_TOL)
 # Bonded in the bar's 3/16 drilled bore (owner ruling 2026-11-24, fit audit
 # question 18) at the bore's printed limits (owner ruling 2026-12-01,
-# traveler campaign Q8: Ø.1875-.1910, mg_wheel_bar_spec.AXLE_BORE_LIMITS)
+# traveler campaign Q8: Ø.1875-.1910, mg_wheel_bar_axle_bore.AXLE_BORE_LIMITS)
 # over the drill rod's supplier band: a diametral gap inside LOCTITE 638's and
 # the ruled .0042. Its tight corner is a light press (.0002 at most), which
 # the compound takes as well; the step pushes the axle in on its shoulder
 # through the sleeve.
 BAR_BOND_GAP = (
-    _bar_print.AXLE_BORE_LIMITS[0] - _PIN[1],
-    _bar_print.AXLE_BORE_LIMITS[1] - _PIN[0],
+    _bar_bore.AXLE_BORE_LIMITS[0] - _PIN[1],
+    _bar_bore.AXLE_BORE_LIMITS[1] - _PIN[0],
 )  # -.0002 .. .0037
-if not math.isclose(_bar_print.AXLE_SHANK_MIN_IN * 25.4, _PIN[0], abs_tol=1e-9):
+if not math.isclose(_bar_bore.AXLE_SHANK_MIN_IN * 25.4, _PIN[0], abs_tol=1e-9):
     raise AssertionError("the bar's bond limit reads another shank than MHA-MG-07's")
-if BAR_BOND_GAP[1] > _bar_print.AXLE_BOND_GAP_MAX_IN * 25.4 + 1e-9:
+if BAR_BOND_GAP[1] > _bar_bore.AXLE_BOND_GAP_MAX_IN * 25.4 + 1e-9:
     raise AssertionError(f"axle gap in the bar exceeds the ruled .0042: {BAR_BOND_GAP}")
 # Running fit (drawing-guidelines.md rule 4 (tighten only for function, and
 # name the mate)): the wheel's .1885 reamed bore (+.0005/0; the reamer is to

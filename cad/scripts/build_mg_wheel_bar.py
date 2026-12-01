@@ -115,6 +115,7 @@ from mg_wheel_bar_spec import (
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
     ISOMETRIC_VIEW_NOTE,
+    TOL_TYPE_LIMIT,
 )
 
 PART_NAME = "mg-wheel-bar"
@@ -125,8 +126,6 @@ PEN_HANGER_END_WALL = require_hanger_end_wall(
     HANGER_SCREW_X[0], HANGER_TAP_ROOT_REF_DIA
 )
 
-
-TOL_TYPE_LIMIT = 3  # swTolType_e.swTolLIMIT
 
 
 @_telemetry.traced("dim.mg_wheel_bar.axle_bore_limits")
