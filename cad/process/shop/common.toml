@@ -796,7 +796,7 @@ description = "Pin gauge sets .011-.500 in by .001, class ZZ, minus (Shars 303-4
 description = "Pin gauge sets .011-.500 in by .001, class ZZ minus (Shars 303-4501M0 .011-.060; Haas Tooling 09-0101 .061-.250 and 09-0116 .251-.500)"
 short = "minus pin gauges"
 [tools.protractor]  # F-protractor
-description = "Protractor"
+description = "PEC rectangular-head protractor (LMS 2748)"
 short = "protractor"
 [tools.arbor-press]  # F-arbor-press
 description = "Arbor press, 1 ton"
@@ -974,8 +974,6 @@ description = "Happich Simichrome metal polish, 50 g tube"
 # Ownership: cad/config/shop-equipment/fixtures.toml, same keys.
 [tools.mandrel-bolt-set-3-8-16]
 description = "3/8-16 x 1-1/2 in fully threaded hex bolt, its nut and two 3/8 x 1-1/2 in OD fender washers"
-[tools.pn-pen-rod-try-rod]
-description = "Pen rod MHA-PN-04 (its own traveler)"
 # The sheet blanks are snipped off their sheet or strip (the comb's .020
 # sheet, moved here from dt.toml; the MHA-PD-03 clip's .032 strip).
 # Ownership: cad/config/shop-equipment/tools-hand.toml

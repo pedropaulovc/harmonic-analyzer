@@ -13,8 +13,8 @@
   <line class="leader" x1="605.4" y1="129.0" x2="545.4" y2="179.6"/>
   <text class="label" x="355.4" y="193.6">2x #29 screws + 2x 1/16 pin pilots; BACK up</text>
   <!-- Bent brass U-guide (side profile) -->
-  <path class="part-kept" d="M 60 220 H 215 V 298 H 204 V 231 H 71 V 298 H 60 Z"/>
+  <path class="part-kept" d="M 60 220 H 215 V 286 H 204 V 231 H 71 V 286 H 60 Z"/>
   <text class="label" x="240" y="246">one-piece bent .063 C260 brass U-guide</text>
   <text class="label" x="240" y="264">1.69 outer span x .97 reach x .480 wide (R.06 inside bends)</text>
-  <text class="label" x="20" y="308">File all 14 tab stubs flush and deburr edges; keep the strap front under the U-guide flat for Setup 5.</text>
+  <text class="label" x="20" y="312">File all 14 tab stubs flush and deburr edges; keep the strap front under the U-guide flat for Setup 5.</text>
 </svg>

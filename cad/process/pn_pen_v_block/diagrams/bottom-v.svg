@@ -22,6 +22,4 @@
   <text class="label" x="520" y="346">of each jaw</text>
   <line class="leader" x1="518" y1="326" x2="379.34" y2="230.55"/>
   <circle class="leader-dot" cx="379.34" cy="230.55" r="2"/>
-  <text class="label" x="520" y="400">1/2 + 5/8 in parallels</text>
-  <text class="label" x="520" y="416">stacked against each jaw</text>
 </svg>

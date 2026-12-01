@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Setup 3, Op 140, the bench vise seen along the bend line, to scale at 150 px/in: the .063 strip (9.45 px) gripped upright, its web line at the mandrel's centre, .06 above the jaw tops; the 1/8 drill-shank mandrel (18.75 px) lies on the left jaw against it; the .847 flange (127 px) folded over the mandrel to 90°, its start position dashed. The rest of the strip and the jaws run on below: break lines. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 3, Op 140: a flange folded over the 1/8 mandrel at its bend line (to scale, 150 px/in)</text>
+  <path class="clamp" d="M200 250 L320 250 L320 360 L200 360 L206 345 L194 330 L200 315 Z"/>
+  <path class="clamp" d="M329.45 250 L449.45 250 L443.45 315 L455.45 330 L449.45 345 L449.45 360 L329.45 360 Z"/>
+  <text class="label-on-clamp" x="215" y="352">vise jaw</text>
+  <text class="label-on-clamp" x="339.45" y="352">vise jaw</text>
+  <rect class="part-arriving" x="320" y="93.6" width="9.45" height="147"/>
+  <path class="part-kept" d="M329.45 375 L329.45 240.6 A18.83 18.83 0 0 0 310.6 221.77 L183.5 221.77 L183.5 231.2 L310.6 231.2 A9.375 9.375 0 0 1 320 240.6 L320 375 L316 382 L333.45 382 Z"/>
+  <circle class="part-rest" cx="310.6" cy="240.6" r="9.375"/>
+  <line class="arrow" x1="300" y1="130" x2="215" y2="200"/>
+  <text class="label" x="360" y="120">fold the flange over the mandrel to 90°,</text>
+  <text class="label" x="360" y="136">pressing it down near the bend (start: dashed)</text>
+  <text class="label" x="480" y="236">web line at the mandrel's centre,</text>
+  <text class="label" x="480" y="252">.06 above the jaw tops</text>
+  <line class="leader" x1="476" y1="232" x2="333" y2="240.6"/>
+  <circle class="leader-dot" cx="333" cy="240.6" r="2"/>
+  <text class="label" x="10" y="300">1/8 drill-shank mandrel</text>
+  <text class="label" x="10" y="316">on the jaw (R.06 inside bend)</text>
+  <line class="leader" x1="160" y1="296" x2="305" y2="246"/>
+  <circle class="leader-dot" cx="305" cy="246" r="2"/>
+</svg>

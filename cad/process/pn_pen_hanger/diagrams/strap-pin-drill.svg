@@ -33,6 +33,8 @@
   <!-- 1/16 pin pilot hole at Y = -19.037 mm -> x_sec = 387.16 - 19.037 * 3.6 = 318.63 -->
   <rect class="part-removed" x="315.77" y="416.41" width="5.72" height="11.43"/>
   <path class="cutter" d="M321.49 326.0 L321.49 429.64 L318.63 431.36 L315.77 429.64 L315.77 326.0 A2.86 0.8 0 0 1 321.49 326.0 Z"/>
+  <line class="arrow" x1="334" y1="330" x2="334" y2="385"/>
+  <text class="label" x="340" y="350">feed down</text>
   <line class="datum" x1="160" y1="427.84" x2="196" y2="427.84"/>
   <text class="datum-label" x="156" y="432.84" text-anchor="end">Z0</text>
   <text class="title" x="200" y="312.97">Across the jaws at pin 1 (X.4399), fixed jaw at the right</text>

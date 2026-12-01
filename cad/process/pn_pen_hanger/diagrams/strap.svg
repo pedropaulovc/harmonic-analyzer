@@ -51,6 +51,8 @@
   <rect class="part-rest" x="250" y="416.41" width="137.16" height="11.43"/>
   <rect class="part-removed" x="330.68" y="416.41" width="12.44" height="11.43"/>
   <path class="cutter" d="M343.12 324.97L343.12 429.64L336.9 433.4L330.68 429.64L330.68 324.97L333.8 321.97L336.9 324.97L340.0 321.97Z"/>
+  <line class="arrow" x1="356" y1="330" x2="356" y2="385"/>
+  <text class="label" x="362" y="350">feed down</text>
   <line class="datum" x1="160" y1="427.84" x2="196" y2="427.84"/>
   <text class="datum-label" x="156" y="432.84" text-anchor="end">Z0</text>
   <text class="title" x="200" y="312.97">Across the jaws at screw row (X.5118), fixed jaw at the right</text>
