@@ -305,8 +305,12 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Off the lathe, run the screw's tip into the split bush's faced end and turn the bush up the thread by hand until the under-head face stands {{process.head_gap_in:.2dot}} in off the bush's face ({{process.head_gap_min_in:.2dot}}–{{process.head_gap_max_in:.2dot}}, the calipers' inside jaws in the gap). The bush in the 6 in 3-jaw on {{process.bush_grip_in:.2dot}} in, its nick at jaw 1, its face {{process.bush_out_in:.2dot}} in out of the jaw fronts; the rest of the screw runs back through the chuck into the spindle bore. Jaws tightened with the chuck key until the head cannot be turned by hand: the jaws close the slit and the bush grips the thread. The jaws never touch the screw."
 datum = "X0 (DRO X) the head's Ø and Z0 (DRO Z) the under-head face, each at the insert nose's touch in Op 90."
-diagram = { file = "diagrams/lathe.svg", alt = "Op 90, to scale: the bought screw in the threaded split bush, the bush in the 3-jaw on .25 with .20 out, the under-head face .25 off the bush's face; the AL's nose on the near side of the under-head edge, the compound at 45°." }
+diagram = { file = "diagrams/lathe.svg", alt = "Op 100, to scale: the bought screw in the threaded split bush, the bush in the 3-jaw on .25 with .20 out, the under-head face .25 off the bush's face; the AL's nose on the near side of the under-head edge, the compound at 45°." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{process.thread_minor_min_mm}}", support = "none" }
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Compound at 45°, feeding out toward the tailstock; rock the chuck by hand: the insert clears the jaws. Spindle running, compound untouched until both zeros are set: nose on the under-head face, zero DRO Z; carriage back, cross-slide out, carriage beside the head, nose on its Ø, zero DRO X; carriage back to Z0."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -314,7 +318,7 @@ speed_kind = "spindle"
 tool = "al"
 drilling = "none"
 sizing = "other"
-instruction = "Compound at 45°, feeding out toward the tailstock; rock the chuck by hand: the insert clears the jaws. Spindle running, compound untouched from here: nose on the under-head face, zero DRO Z; carriage back, cross-slide out, carriage beside the head, nose on its Ø, zero DRO X; carriage back to Z0. At X0, compound passes out through the corner, the carriage .002 toward the head each pass, to DRO Z {{process.chamfer_z_aim_in:.3dot}}."
+instruction = "At X0, each pass starts with the compound wound back in, the nose clear of the corner, and feeds it out through the corner; the carriage .002 toward the head before each pass, to DRO Z {{process.chamfer_z_aim_in:.3dot}}."
 settings = "lathe-al-1018"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.head_dia_ref}}"

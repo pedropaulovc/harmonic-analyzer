@@ -31,7 +31,7 @@
 title = "Magnifying Wheel Drum"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C36000 free-machining brass round bar, 7/8 in"
+material = "C36000 free-machining brass round bar, H02 half hard, extruded, 7/8 in"
 stock = "Lot: {{process.quantity:d}} drum. Ø{{process.stock_dia_in:.3dot}} bar (a {{process.bar_length_in:g}} in piece); the drum takes {{cad.pitch_in:.2dot}} in of it."
 shop = "../shop"
 stock_refs = ["c360-round-7-8"]
