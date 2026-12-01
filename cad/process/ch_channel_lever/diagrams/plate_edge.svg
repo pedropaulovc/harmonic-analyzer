@@ -44,7 +44,7 @@
 <rect class="fixture-support" x="564.94" y="267.5" width="160.0" height="22.5"/>
 <rect class="fixture-support" x="564.94" y="147.5" width="80.0" height="120.0"/>
 <rect class="fixture-support" x="644.94" y="147.5" width="80.0" height="120.0"/>
-<rect x="520" y="219.22" width="249.88" height="70.78" fill="none" stroke="#333" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect class="hidden" x="520" y="219.22" width="249.88" height="70.78" fill="none"/>
 <path class="cutter" d="M774.94 129.6L774.94 70L769.94 73L764.94 70L759.94 73L754.94 70L754.94 129.6A10.0 2.4 0 0 0 774.94 129.6Z"/>
 <line class="arrow" x1="748.94" y1="100" x2="668.94" y2="100"/>
 <text class="label" x="664.94" y="94" text-anchor="end">T1 crosses right to left (table moving right)</text>

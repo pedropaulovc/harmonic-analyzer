@@ -29,7 +29,7 @@
 <rect class="clamp" x="89" y="324" width="413" height="26"/>
 <text class="label" x="510" y="341">moving jaw</text>
 <line class="datum" x1="40" y1="30" x2="40" y2="354"/>
-<rect x="40" y="60" width="396" height="260.9" fill="none" stroke="#333" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect class="hidden" x="40" y="60" width="396" height="260.9" fill="none"/>
 <text class="label" x="10" y="370">X0 left ends</text>
 <text class="label" x="130" y="370">spoil plate (dashed outline, 6 x 3.95 in); A up</text>
 <text class="label" x="10" y="390">outline on 7 tabs per lever (small squares)</text>
@@ -61,4 +61,9 @@
 <rect class="clamp" x="353.4" y="304.5" width="6.6" height="6"/>
 <rect class="clamp" x="421.0" y="271.8" width="6.6" height="6"/>
 <rect class="clamp" x="506.8" y="304.5" width="6.6" height="6"/>
+<!-- T2 (eighth_cutter_dia_mm, 8.3 px) on blank 2's outline where each lap starts (outline_start_x_mm from the hub, on the bottom edge), its centre one radius outside the edge, running anticlockwise (cam.py): along the bottom edge toward +X. -->
+<circle class="cutter" cx="317.7" cy="175.4" r="4.13"/>
+<line class="arrow" x1="326" y1="186" x2="350" y2="186"/>
+<text class="label" x="240" y="28">T2, 1/8 in, on the outline, anticlockwise</text>
+<line class="leader" x1="317.7" y1="32" x2="317.7" y2="171.2"/>
 </svg>

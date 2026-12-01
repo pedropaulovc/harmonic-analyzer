@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" width="640" height="260" font-family="sans-serif" font-size="13">
+  <!-- Op 50, straightening a bowed blank on the arbor press, seen from the front. Along the bar 1 in = 50 px (the supports 6 in apart); the bow drawn larger than it is; the press, its ram and the bar pieces schematic (their sizes are not on record). -->
+  <rect class="paper" x="0" y="0" width="640" height="260"/>
+  <text class="label" x="20" y="24">Straightening a bowed blank on the arbor press (from the front; the bow exaggerated)</text>
+  <rect class="fixture-table" x="80" y="190" width="480" height="24"/>
+  <text class="label" x="86" y="234">press bed</text>
+  <rect class="fixture-support" x="160" y="172" width="20" height="18"/>
+  <rect class="fixture-support" x="460" y="172" width="20" height="18"/>
+  <path class="part-kept" d="M60 170 Q320 140 580 170 L580 158 Q320 128 60 158 Z"/>
+  <path class="leader" d="M60 156 L54 164 L60 172" fill="none"/>
+  <path class="leader" d="M580 156 L586 164 L580 172" fill="none"/>
+  <rect class="fixture-support" x="305" y="126" width="30" height="16"/>
+  <rect class="cutter" x="300" y="56" width="40" height="70"/>
+  <line class="arrow" x1="360" y1="70" x2="360" y2="110"/>
+  <text class="label" x="372" y="84">ram, pressed down in small steps</text>
+  <text class="label" x="372" y="100">(a little past straight)</text>
+  <line class="leader" x1="250" y1="108" x2="308" y2="132"/>
+  <circle class="leader-dot" cx="308" cy="132" r="2"/>
+  <text class="label" x="40" y="104">short piece of bar under the ram</text>
+  <line class="dims" x1="170" y1="204" x2="470" y2="204"/>
+  <text class="label" x="268" y="236">two pieces of bar stock, about 6 in apart,</text>
+  <text class="label" x="268" y="252">the blank on them, bow up, high spot centred</text>
+  <line class="leader" x1="300" y1="226" x2="176" y2="182"/>
+  <circle class="leader-dot" cx="176" cy="182" r="2"/>
+  <line class="leader" x1="420" y1="226" x2="464" y2="182"/>
+  <circle class="leader-dot" cx="464" cy="182" r="2"/>
+</svg>
