@@ -19,25 +19,26 @@ point angle and the search step for the springback window.
 
 Route (plan text in ``plan.toml``):
 
-- HL01_sheet, the 1/16 in carbide downcut end mill (T1): the blank sawn off
-  the .032 sheet bonded to the spoil plate on blue painter's tape on both
+- ``-01-sheet``, the 1/16 in carbide downcut end mill (T1): the blank sawn
+  off the .032 sheet bonded to the spoil plate on blue painter's tape on both
   faces with CA glue between (owner 2026-11-23). The hook's flat pattern
   (the ear and base as one L with the arm hanging off the ear's top edge) and
   a trial strip (the arm's width and length, the same full round tip) nested
   in the L's elbow, each cut round in two levels, the last into the plate.
-- HL02_former, the 1/4 in carbide end mill (T2): the former, two die halves
+- ``-02-former``, the 1/4 in carbide end mill (T2): the former, two die halves
   from one length of the on-hand 6061 1/2 x 6 bar, bonded the same way.
   Each half's face is the strip's face as pressed (the springback-corrected
   roll and tab, Ri/Rf = 4x^3 - 3x + 1, x = Ri Y / (E t), at the design yield
   and the nominal strip); the faces face each other across a channel, cut
   first at every level (a slot along the inner face, a pass along the
   outer), then each half is cut round (back edge, ends, face) at each level.
-- HL03_holes, the #30 drill (T3): the 2X screw holes through the base after
+- ``-03-holes``, the #30 drill (T3): the 2X screw holes through the base after
   the ear is bent, the base bonded flat to the plate, the ear standing up.
 
 Work frames (G54), +Y toward the fixed jaw, Z0 the spoil plate's top:
-HL01 and HL02, X0 the plate's left end, Y0 the fixed jaw's face; HL03, X0
-the ear's outer face, Y0 the base's low edge (the model's frame, moved up by
+the sheet and former files, X0 the plate's left end, Y0 the fixed jaw's face;
+the holes file, X0 the ear's outer face, Y0 the base's low edge (the model's
+frame, moved up by
 the tape stack). Every outline is run anticlockwise (the part on the
 cutter's left) and every clearing pass the outline's way, its stock on the
 left, but the die channel's opening slot, which meets both sides:
@@ -53,19 +54,24 @@ from typing import Any
 STEM = "pd_latch_hook"
 COMMENT = "MHA-PD-14 latch hook"
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("HL01_sheet", ("sheet",)),
-    ("HL02_former", ("former",)),
-    ("HL03_holes", ("holes",)),
+    ("pd-latch-hook-01-sheet", ("sheet",)),
+    ("pd-latch-hook-02-former", ("former",)),
+    ("pd-latch-hook-03-holes", ("holes",)),
 )
 # Each file loads its own tool (M6, the tool setter): each setup starts on
 # whatever the mill last held.
-LOAD_FIRST_TOOL = ("HL01_sheet", "HL02_former", "HL03_holes")
+LOAD_FIRST_TOOL = (
+    "pd-latch-hook-01-sheet",
+    "pd-latch-hook-02-former",
+    "pd-latch-hook-03-holes",
+)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these.
 CAM_TOOLS = ("em-sixteenth", "em-quarter", "drill-30")
 AS_MACHINED_NOT_COVERED = (
-    "the STEP is the formed hook; HL01 cuts its flat pattern, HL02 the former"
-    " from bar and HL03 drills the base after a hand bend, so no program cuts"
+    "the STEP is the formed hook; the sheet file cuts its flat pattern, the"
+    " former file the former from bar and the holes file drills the base"
+    " after a hand bend, so no program cuts"
     " the STEP's shape from one stock"
 )
 IN = 25.4

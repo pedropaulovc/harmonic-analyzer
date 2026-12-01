@@ -20,6 +20,7 @@ from pathlib import Path
 import pytest
 
 import _cam_programs
+import _gcode
 import _process_plans
 import cam_nc
 import export_features
@@ -45,7 +46,7 @@ def context() -> dict:
 def _post(ctx: dict, out: Path) -> None:
     """Each program as the runtime posts it: the grbl preamble, then per
     section an M6 block (M5, the operator's %msg, M6, M3) and its lines, the
-    feeds in mm/min."""
+    feeds in in/min."""
     sections = {op[0]: job for job in ctx["jobs"] for op in job["ops"]}
     lines_of = {op[0]: op[2] for job in ctx["jobs"] for op in job["ops"]}
     for name, groups in RECIPE.PROGRAMS:
@@ -54,7 +55,7 @@ def _post(ctx: dict, out: Path) -> None:
             f"({ctx['comment']})",
             "(Begin preamble)",
             "G17 G90",
-            "G21",
+            "G20",
             "G54",
         ]
         for key in groups:
@@ -73,7 +74,9 @@ def _post(ctx: dict, out: Path) -> None:
                 ),
             ]
         text += ["M5", "G17 G90", "M2"]
-        (out / f"{name}.nc").write_text("\n".join(text) + "\n", encoding="utf-8")
+        (out / f"{name}.nc").write_text(
+            "\n".join(map(_gcode.to_inches, text)) + "\n", encoding="utf-8"
+        )
 
 
 def _findings(ctx: dict, out: Path) -> list:
@@ -90,13 +93,19 @@ def _outline(ctx: dict, program: str) -> dict:
 
 def test_context_accepts_the_plan_and_cuts_every_piece(context) -> None:
     assert context["numbers"] == {"em-sixteenth": 1, "em-quarter": 2, "drill-30": 3}
-    assert RECIPE.LOAD_FIRST_TOOL == ("HL01_sheet", "HL02_former", "HL03_holes")
+    names = [name for name, _ops in RECIPE.PROGRAMS]
+    assert names == [
+        "pd-latch-hook-01-sheet",
+        "pd-latch-hook-02-former",
+        "pd-latch-hook-03-holes",
+    ]
+    assert RECIPE.LOAD_FIRST_TOOL == tuple(names)
     sheet = {
-        e["name"].split(" ")[0] for e in _outline(context, "HL01_sheet")["elements"]
+        e["name"].split(" ")[0] for e in _outline(context, names[0])["elements"]
     }
     assert sheet == {"hook", "trial"}
     former = {
-        e["name"].split(" ")[0] for e in _outline(context, "HL02_former")["elements"]
+        e["name"].split(" ")[0] for e in _outline(context, names[1])["elements"]
     }
     assert former == {"outer", "inner"}
     assert len(context["holes"]) == 2
@@ -107,7 +116,7 @@ def test_context_accepts_the_plan_and_cuts_every_piece(context) -> None:
     assert levels["sheet"][-1] == pytest.approx(P["sheet_tip_z_mm"], abs=1e-3)
     assert levels["former"][-1] == pytest.approx(P["die_tip_z_mm"], abs=1e-3)
     # The 1/16 end mill fits the title block's inside corners.
-    r = _outline(context, "HL01_sheet")["passes"][0]["offset"]
+    r = _outline(context, names[0])["passes"][0]["offset"]
     assert r <= P["inside_corner_max_mm"]
 
 
@@ -168,7 +177,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
     _post(context, tmp_path)
     assert _findings(context, tmp_path) == []
     times = cam_nc.cycle_times(RECIPE.expectations(context), tmp_path)
-    assert set(times) == {"HL01_sheet", "HL02_former", "HL03_holes"}
+    assert set(times) == {name for name, _ops in RECIPE.PROGRAMS}
 
 
 @pytest.mark.parametrize(
