@@ -702,7 +702,7 @@ feed_unit = "in/min"
 description = "#7 (.201 in) drill, 115-piece index"
 diameter_mm = 5.1054
 [tools.jig-tap-1-4-20-plug]
-description = "1/4-20 UNC hand tap; T-handle wrench"
+description = "1/4-20 UNC hand tap; T-handle tap wrench with a centre hole in its top"
 short = "1/4-20 tap"
 tap_drill_mm = 5.1054
 

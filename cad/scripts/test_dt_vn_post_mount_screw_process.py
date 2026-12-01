@@ -31,7 +31,7 @@ EQUIPMENT = _shop_equipment.load()
 PLAN = tomllib.loads(_process_plans.plan_path(STEM).read_text(encoding="utf-8"))
 P = PLAN["parameters"]
 TOOLS = {tool["id"]: tool["ref"] for tool in PLAN["tools"]}
-BUSH, HELD = PLAN["setups"]
+_SAW, BUSH, HELD = PLAN["setups"]
 # 1/4-20 UNC-2A (ASME B1.1): UNR minor .1876 (ref, max), pitch .2164-.2127.
 THREAD_MINOR_MIN_IN = 0.1876 - (0.2164 - 0.2127)
 # The AL's TCMT insert (1/4 IC), drawn to scale in diagrams/lathe.svg: its

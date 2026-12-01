@@ -15,9 +15,10 @@
 # left parted. Bench: deburr, check the bore with pin gauges (F drill, the
 # DRILLED HOLES row), the length again.
 #
-# Not on hand (cad/config/shop-equipment/gauges.toml pin-gauges, to order;
-# owner 2026-11-21: "ill buy pin gauges"): the .257 and .261 pins of the
-# .061-.500 set for the bore check.
+# The bore check's .257 and .261 pins come from the owned minus set
+# (cad/config/shop-equipment/gauges.toml pin-gauges-minus, .251-.500 in .001
+# steps): the DRILLED HOLES row's .257-.261 band needs no plus pin (traveler
+# review r1 of ruling Q10's PR: the plus set was ordered for nothing).
 title = "Transgear Knob Thrust Ring"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -74,14 +75,6 @@ turn_start_z_mm = 0.5
 # The feeler leaf the AR's tip is touched through in Setup 2 (the shop's
 # feeler gauges, cad/config/shop-equipment/gauges.toml feeler-gauges).
 touch_leaf_in = 0.002
-# The bore mouths' leg band, .006-.010 X 45° (the drawing's countersink
-# feature's leg; ruling Q10, auto-selected after timeout 2026-12-01, owner
-# may reverse). prechips' turned_bush adapter binds a countersink's
-# diameter and angle but not its leg, so the band's two ends are held here,
-# in lockstep with pd_transgear_knob_thrust_ring_spec.BORE_MOUTH_CHAMFER_LIMITS
-# (test_pd_transgear_knob_thrust_ring_process.py).
-mouth_leg_min_in = 0.006
-mouth_leg_max_in = 0.010
 
 [[tools]]
 id = "ar"
@@ -110,8 +103,8 @@ ref = "feeler-gauges"
 
 [[tools]]
 id = "pins"
-name = "Pin gauges .257 and .261"
-ref = "pin-gauges"
+name = "Minus pin gauges .257 and .261, from the owned .251-.500 minus set"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "file"
@@ -272,20 +265,20 @@ instruction = "Deburr the outside edges with the smooth file: R{{cad.edge_break_
 # mm reticle divisions, .0039 in) rests on the face and, looking straight
 # down, a 45° chamfer's band is as wide as its leg: the band's ends are 1.52
 # and 2.54 divisions (.152-.254 mm); the cut stops at 2 (.20 mm, .0079). At
-# the band's top the mouth is the .257 bore plus .020, inside the Ø.28 MAX.
+# the band's top the mouth is the bore plus .020.
 [[setups.operations]]
 speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Chamfer both ends of the bore with the deburring set's countersink by hand to a leg of {{process.mouth_leg_min_in:.3dot}}–{{process.mouth_leg_max_in:.3dot}} × 45°, a few twists at a time. Between twists, blow out and rest the loupe on the face, looking straight down: the band from the bore's edge to the face is the leg. Stop at 2 reticle divisions (.0039 each) all round. No burr standing on either face."
-inspection = "Each mouth, by the loupe on the face: the band {{process.mouth_leg_min_in:.3dot}}–{{process.mouth_leg_max_in:.3dot}} wide (1½–2½ divisions of .0039) and even all round. Narrower somewhere: a few more twists. Wider than 2½ divisions anywhere: scrap it; make another from Setup 1 on the bar."
+instruction = "Chamfer both ends of the bore with the deburring set's countersink by hand to a leg of {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45°, a few twists at a time. Between twists, blow out and rest the loupe on the face, looking straight down: the band from the bore's edge to the face is the leg. Stop at 2 reticle divisions (.0039 each) all round. No burr standing on either face."
+inspection = "Each mouth, by the loupe on the face: the band {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} wide (1½–2½ divisions of .0039) and even all round. Narrower somewhere: a few more twists. Wider than 2½ divisions anywhere: scrap it; make another from Setup 1 on the bar."
 gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Bore, with the pin gauges: the {{cad.bore_dia_min_in:.3dot}} pin from both ends, then the {{cad.bore_dia_max_in:.3dot}} pin from both ends."
 inspection = "Bore Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}: the {{cad.bore_dia_min_in:.3dot}} pin enters from both ends and the {{cad.bore_dia_max_in:.3dot}} pin from neither. If the {{cad.bore_dia_min_in:.3dot}} pin does not enter or the {{cad.bore_dia_max_in:.3dot}} pin enters: scrap it; make another from Setup 1 on the bar."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }]
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.bore_dia_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined, oiled): wipe the ring clean and give it a light coat of {{fluid.finish}}."

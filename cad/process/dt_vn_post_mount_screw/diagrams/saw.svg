@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 120 px/in: the Ø1/2 brass bar (process.bush_dia_in), the .55 in piece (process.bush_saw_in) marked off its end and sawn on the waste side of the line. The saw's vise jaws are schematic (not on record); the blade's kerf is not on record: drawn as a heavy line at the cut. The bar's length is not on record: it runs on to a break line. -->
+  <rect class="paper" x="0" y="0" width="760" height="250"/>
+  <text class="title" x="20" y="22">Setup 1, Op 10: one {{process.bush_saw_in:.2dot}} in piece off the 1/2 in brass bar, from above (to scale, 120 px/in)</text>
+  <rect class="fixture-table" x="20" y="55" width="720" height="140"/>
+  <rect class="part-kept" x="40" y="110" width="66" height="60"/>
+  <path class="part-rest" d="M106 110L730 110L724 125L730 140L724 155L730 170L106 170Z"/>
+  <rect class="clamp" x="310" y="76" width="130" height="34"/>
+  <rect class="clamp" x="310" y="170" width="130" height="34"/>
+  <text class="label-on-clamp" x="318" y="98">saw vise</text>
+  <text class="label" x="310" y="68">saw vise on the long end (jaws schematic)</text>
+  <rect class="cutter" x="106" y="70" width="3" height="140"/>
+  <text class="label" x="40" y="190">{{process.bush_saw_in:.2dot}} in piece (bar end): the split bush</text>
+  <text class="label" x="40" y="226">blade on the waste side of the scribe; Ø{{process.bush_dia_in:.2dot}} C360 brass bar</text>
+</svg>

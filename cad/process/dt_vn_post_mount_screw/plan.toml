@@ -20,13 +20,13 @@
 # thread?"). So the jaws grip a brass split bush tapped 1/4-20, and the bush
 # holds the screw by its own thread form, as the split bushes of the small
 # DT lathe parts hold theirs (dt_crank_pinion_pin, #3498; the bush goes back
-# in by a nick at jaw 1). Setup 1 makes the bush once for the lot from the
+# in by a nick at jaw 1). Setup 2 makes the bush once for the lot from the
 # 1/2 in C360 bar on hand (stock-bought.toml c360-round-1-2): faced, drilled
 # #7 and tapped 1/4-20 through from the tailstock (the owned tap in the
 # T-handle wrench on the MT3 dead centre, as pd_transgear_thumbnut taps), then
 # slit. It is recorded as shop-made workholding (cad/config/shop-equipment/
 # fixtures.toml dt-post-mount-screw-thread-bush). Every tool is on hand; no
-# nut or collet is bought. Setup 2, per screw: the screw run into the bush
+# nut or collet is bought. Setup 3, per screw: the screw run into the bush
 # from its face until the under-head face stands .25 off it, the bush in the
 # 3-jaw on .25 with .20 out; the jaws close the slit, the bush's thread holds
 # the screw's flanks over the bush's length, and the jaws never touch the
@@ -84,14 +84,14 @@ quantity = 2
 blank_x_in = 0.414
 blank_y_in = 4.237
 blank_z_in = 0.414
-# The threaded split bush (Setup 1): a piece of the 1/2 in C360 bar on hand,
+# The threaded split bush (Setup 2): a piece of the 1/2 in C360 bar on hand,
 # sawn .55 (the saw's ordinary ±1/16 leaves .49-.61) and faced to .44-.46
 # long, calipered between skims, so neither the tap nor the jaw clearance
 # below depends on the saw.
 # .46 at most so the owned 1/4-20 hand tap's full thread runs out of its back
 # face even if the tap is a taper: a regular 1/4-20 hand tap has 1.00 of
 # thread (ICS Cutting Tools' tap dimension table and Redline's tap pages,
-# read 2026-11-30; the owned tap's own length is not on record, so Op 40
+# read 2026-11-30; the owned tap's own length is not on record, so Op 50
 # checks it) and a taper's lead takes up to .50 of it, leaving .50 of full
 # thread. In the 3-jaw on .25, so .19-.21 out of the jaw fronts once faced,
 # in both setups.
@@ -104,13 +104,13 @@ bush_length_max_in = 0.46
 bush_length_mm = 11.43
 bush_grip_in = 0.25
 bush_out_in = 0.2
-# Setup 1's stick-out before facing: the longest sawn piece, .55 + 1/16,
+# Setup 2's stick-out before facing: the longest sawn piece, .55 + 1/16,
 # less the .25 in the jaws, (.6125 - .25) x 25.4.
 bush_stickout_mm = 9.2075
 # The tap's pencil mark, from the top of its lead: at the bush's face, the
 # full thread has run .04 or more past the back face.
 tap_mark_in = 0.5
-# Setup 2: the under-head face .25 off the bush's face (set .23-.27 with the
+# Setup 3: the under-head face .25 off the bush's face (set .23-.27 with the
 # calipers' inside jaws), so .42 or more off the jaw fronts (.23 + .19): the
 # AL's insert reaches .375 back toward the chuck from its nose (its 1/4 IC
 # triangle), so its holder stays clear of the jaws. The bush's face is clear
@@ -168,7 +168,7 @@ ref = "junior-hacksaw"
 id = "bush"
 name = "Threaded split bush"
 ref = "dt-post-mount-screw-thread-bush"
-description = "The Ø.50 x .45 brass bush tapped 1/4-20 and slit, made in Setup 1, its nick at jaw 1"
+description = "The Ø.50 x .45 brass bush tapped 1/4-20 and slit, made in Setup 2, its nick at jaw 1"
 
 [[tools]]
 id = "al"
@@ -180,14 +180,35 @@ id = "file"
 name = "Smooth file"
 ref = "jig-files"
 
+# The bush's piece is sawn in its own setup (traveler review r1 of ruling
+# Q10's PR, rule T17: the cut-off stood only in Setup 1's holding).
+[[setups]]
+machine_kind = "other"
+title = "Saw the bush's piece"
+machine = "Evolution 14 in metal-cutting saw"
+holding = "The brass bar flat on the saw bed, its long end clamped in the saw's vise, the piece free beyond the blade."
+indexing = "none"
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+diagram = { file = "diagrams/saw.svg", alt = "The 1/2 in brass bar on the saw: one {{process.bush_saw_in:.2dot}} in piece off its end, for the split bush." }
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "saw"
+drilling = "none"
+sizing = "other"
+instruction = "Scribe {{process.bush_saw_in:.2dot}} in from the bar end and saw on the waste side of the line. File the sawn burr off both of the piece's edges before it goes into the 3-jaw."
+feed = "saw arm lowered by hand"
+
 [[setups]]
 machine_kind = "lathe"
 title = "Split bush, once for the lot: face, drill, tap 1/4-20, slit"
-uses = ["saw", "centre-dead"]
+uses = ["centre-dead"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "A {{process.bush_saw_in:.2dot}} in piece sawn off the Ø{{process.bush_dia_in:.2dot}} brass bar with the metal-cutting saw, in the 3-jaw on {{process.bush_grip_in:.2dot}} in, the rest out of the jaw fronts. One bush holds both screws in Setup 2."
+holding = "The Setup 1 piece in the 3-jaw on {{process.bush_grip_in:.2dot}} in, the rest out of the jaw fronts. One bush holds both screws in Setup 3."
 datum = "None read: the hole is drilled and tapped from the tailstock, on the spindle's axis, right through the piece."
 diagram = { file = "diagrams/bush.svg", alt = "To scale: the 1/2 in brass piece in the 3-jaw on {{process.bush_grip_in:.2dot}}, faced to {{process.bush_length_in:.2dot}} long, so {{process.bush_out_in:.2dot}} out of the jaw fronts, a nick on its rim at jaw 1; the AR tool facing its end. The hole is drilled and tapped later; the tap has its own picture." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.bush_stickout_mm}}", minimum_diameter_mm = "{{process.bush_dia_mm}}", support = "none" }
@@ -282,8 +303,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Off the lathe, run the screw's tip into the split bush's faced end and turn the bush up the thread by hand until the under-head face stands {{process.head_gap_in:.2dot}} in off the bush's face ({{process.head_gap_min_in:.2dot}}–{{process.head_gap_max_in:.2dot}}, the calipers' inside jaws in the gap). The bush in the 6 in 3-jaw on {{process.bush_grip_in:.2dot}} in, its nick at jaw 1, its face {{process.bush_out_in:.2dot}} in out of the jaw fronts; the rest of the screw runs back through the chuck into the spindle bore. Jaws tightened with the chuck key until the head cannot be turned by hand: the jaws close the slit and the bush grips the thread. The jaws never touch the screw."
-datum = "X0 (DRO X) the head's Ø and Z0 (DRO Z) the under-head face, each at the insert nose's touch in Op 80."
-diagram = { file = "diagrams/lathe.svg", alt = "Op 80, to scale: the bought screw in the threaded split bush, the bush in the 3-jaw on .25 with .20 out, the under-head face .25 off the bush's face; the AL's nose on the near side of the under-head edge, the compound at 45°." }
+datum = "X0 (DRO X) the head's Ø and Z0 (DRO Z) the under-head face, each at the insert nose's touch in Op 90."
+diagram = { file = "diagrams/lathe.svg", alt = "Op 90, to scale: the bought screw in the threaded split bush, the bush in the 3-jaw on .25 with .20 out, the under-head face .25 off the bush's face; the AL's nose on the near side of the under-head edge, the compound at 45°." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{process.thread_minor_min_mm}}", support = "none" }
 
 [[setups.operations]]
