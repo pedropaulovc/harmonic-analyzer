@@ -2,8 +2,8 @@
   <!-- Hand picture, end on, to scale at 300 px/in: the Ø.500 x .60 bush (process.bush_dia_in) lying along the bench vise's jaws, its #30 hole (Ø.1285) through, the nick on its rim down; the junior hacksaw's blade (about .025 thick, the saw's set not on record) entering the top wall, opposite the nick, sawn down into the hole along the whole length. The bench vise's jaws are schematic (not on record). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 2, Op 60: the bush in the bench vise, nick down; the junior hacksaw slits the top wall into the hole (to scale, 300 px/in)</text>
-  <rect class="fixture-vise" x="245.0" y="190" width="60" height="150"/>
-  <rect class="fixture-vise" x="455.0" y="190" width="60" height="150"/>
+  <rect class="clamp" x="245.0" y="190" width="60" height="150"/>
+  <rect class="clamp" x="455.0" y="190" width="60" height="150"/>
   <circle class="part-kept" cx="380" cy="240" r="75.0"/>
   <circle class="holes" cx="380" cy="240" r="19.28"/>
   <path class="datum" d="M375 315.0L380 308.0L385 315.0Z"/>
