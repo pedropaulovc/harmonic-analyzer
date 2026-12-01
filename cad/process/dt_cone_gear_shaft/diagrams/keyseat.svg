@@ -22,8 +22,8 @@
   <text class="label" x="104" y="448.75">1 in parallel on edge, under land 1</text>
   <path class="hidden" d="M60 311.8L684.7 311.8"/>
   <text class="label" x="360" y="305.8">jaw tops (behind, dashed), {{process.jaw_top_over_land_mm:in.3dot}} over Z0</text>
-  <line class="datum" x1="494" y1="349.25" x2="494" y2="375.25"/>
-  <text class="datum-label" x="500" y="361.25"></text>
+  <rect class="cutter" x="270.87" y="291.25" width="6.25" height="64.2"/>
+  <text class="label" x="286" y="339.25">1/16 end mill, at the same station as above</text>
   <line class="datum" x1="587.9" y1="351.25" x2="627.9" y2="351.25"/>
   <text class="datum-label" x="633.9" y="355.25">Z0: land 1's top</text>
 </svg>

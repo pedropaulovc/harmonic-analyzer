@@ -126,12 +126,25 @@ def test_the_lathe_stations_are_the_drawings_lengths() -> None:
     assert p["journal_start_z_in"] == pytest.approx(
         p["seat_z_in"] + collar + p["thrust_stock_in"], abs=5e-4
     )
-    assert p["journal_end_z_in"] < p["stickout_in"]
+    # Its passes stop the stated room short of the jaw fronts, by hand.
+    assert p["journal_end_z_in"] == pytest.approx(p["stickout_in"] - p["jaw_clear_in"])
+    assert p["journal_start_z_in"] < p["journal_feed_off_z_in"] < p["journal_end_z_in"]
     journal_high = f["journal"]["length"][1] / IN
     assert journal_high < p["front_z_in"] + p["blade_width_in"] < p["journal_pass_start_in"]
     assert p["journal_pass_start_in"] < p["journal_end_z_in"] - p["journal_start_z_in"] + p["thrust_stock_in"]
     low, high = (v / IN for v in f["journal"]["length"])
     assert low < p["front_z_in"] < high
+    # Setup 5's stick-out: the collar's seat from the jaws, the collar, the
+    # roughed journal and the stub left of the piece.
+    stub = p["blank_length_in"] - p["face_allowance_in"] - p["journal_end_z_in"]
+    assert p["journal_stickout_in"] == pytest.approx(
+        p["journal_gap_in"] + p["journal_end_z_in"] - p["seat_z_in"] + stub, abs=5e-3
+    )
+    # X0's probe touch: the ball's centre on the collar's face, under its
+    # broken rim.
+    ball_centre = PLAN["parameters"]["probe_x_z_mm"] + 1.5875
+    rim = (f["collar"]["dia_ref"] - f["land_1"]["dia_ref"]) / 2 - f["collar"]["edge_break_max"]
+    assert 1.5875 < ball_centre < rim
     # The piece: faced, Setup 3's stick-out leaves about .50 in the jaws.
     assert p["blank_length_in"] - p["face_allowance_in"] - p["stickout_in"] >= 0.45
     # The socket: the reamer's full diameter reaches inside the depth band,

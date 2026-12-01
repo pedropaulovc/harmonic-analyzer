@@ -1,22 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" font-family="sans-serif" font-size="13">
-  <!-- Hand picture: from above (the cross-slide at the bottom), to scale at 84 px/in: the 8.00 piece in the 3-jaw, .50 in the jaws and 7.50 out (process.stickout_in), the MT3 dead centre (schematic: its sizes are not on record) in end T's centre hole, Z0 end T. The chuck is schematic; the AR tool's insert is its 60° triangle, schematic size. The journal's last roughing pass, on its way from beside the collar to the stub at the jaws. -->
+  <!-- Hand picture: from above (the cross-slide at the bottom), to scale at 80 px/in: the 8.25 piece in the 3-jaw, .48 in the jaws and 7.75 out (process.stickout_in), the MT3 dead centre (schematic: its sizes are not on record) in end T's centre hole, Z0 end T. The chuck is schematic; the AR tool's insert is its 60° triangle, schematic size. The journal's last roughing pass, on its way from beside the collar to the stub at the jaws. -->
   <rect class="paper" x="0" y="0" width="760" height="320"/>
   <text class="title" x="20" y="22">Setup 3, Op 60: the AR tool roughs the journal beside the collar (to scale)</text>
-  <rect class="clamp" x="28" y="77.75" width="42" height="46"/>
-  <rect class="clamp" x="28" y="176.25" width="42" height="46"/>
-  <rect class="fixture-vise" x="2" y="57.75" width="26" height="184.5"/>
-  <text class="label-on-clamp" x="32" y="93.75">3-jaw</text>
-  <path class="part-kept" d="M28 123.75L92.34 123.75L92.34 130.26L232.62 130.26L232.62 123.75L245.64 123.75L245.64 133.41L658.34 133.41L658.34 138.66L698.32 138.66L698.32 161.34L658.34 161.34L658.34 166.59L245.64 166.59L245.64 176.25L232.62 176.25L232.62 169.74L92.34 169.74L92.34 176.25L28 176.25Z"/>
-  <line class="centre-line" x1="19.6" y1="150" x2="773.32" y2="150"/>
-  <path class="clamp" d="M698.32 150L720.32 137L768.32 132L768.32 168L720.32 163Z"/>
-  <line class="datum" x1="698.32" y1="55" x2="698.32" y2="120"/>
-  <text class="datum-label" x="636.32" y="67">Z0: end T</text>
-  <text class="label" x="700.32" y="202">MT3 dead</text>
-  <text class="label" x="700.32" y="218">centre</text>
-  <path class="cutter" d="M143.92 169.74L171.92 217.74L115.92 217.74Z"/>
-  <line class="arrow" x1="213.92" y1="235.74" x2="143.92" y2="235.74"/>
-  <text class="label" x="123.92" y="257.74">AR tool, toward the chuck: the journal roughed to Ø{{process.journal_rough_in:.3dot}}</text>
-  <text class="label" x="82.62" y="54">started {{process.thrust_stock_in:.3dot}} clear of the collar's thrust face</text>
-  <line class="leader" x1="212.62" y1="60" x2="232.62" y2="130.26"/>
-  <circle class="leader-dot" cx="232.62" cy="130.26" r="2"/>
+  <rect class="clamp" x="20" y="79" width="40" height="46"/>
+  <rect class="clamp" x="20" y="175" width="40" height="46"/>
+  <rect class="fixture-vise" x="-6" y="59" width="26" height="182"/>
+  <text class="label-on-clamp" x="24" y="95">3-jaw</text>
+  <path class="part-kept" d="M21.6 125L80 125L80 131.2L236.48 131.2L236.48 125L248.88 125L248.88 134.2L641.92 134.2L641.92 139.2L680 139.2L680 160.8L641.92 160.8L641.92 165.8L248.88 165.8L248.88 175L236.48 175L236.48 168.8L80 168.8L80 175L21.6 175Z"/>
+  <line class="centre-line" x1="12" y1="150" x2="755" y2="150"/>
+  <path class="clamp" d="M680 150L702 137L750 132L750 168L702 163Z"/>
+  <line class="datum" x1="680" y1="55" x2="680" y2="120"/>
+  <text class="datum-label" x="618" y="67">Z0: end T</text>
+  <text class="label" x="682" y="202">MT3 dead</text>
+  <text class="label" x="682" y="218">centre</text>
+  <path class="cutter" d="M152 168.8L180 216.8L124 216.8Z"/>
+  <line class="arrow" x1="222" y1="234.8" x2="152" y2="234.8"/>
+  <text class="label" x="132" y="256.8">AR tool, toward the chuck: the journal roughed to Ø{{process.journal_rough_in:.3dot}}, stopped at Z-{{process.journal_end_z_in:.2dot}}</text>
+  <text class="label" x="86.48" y="54">started {{process.thrust_stock_in:.3dot}} clear of the collar's thrust face</text>
+  <line class="leader" x1="216.48" y1="60" x2="236.48" y2="131.2"/>
+  <circle class="leader-dot" cx="236.48" cy="131.2" r="2"/>
 </svg>
