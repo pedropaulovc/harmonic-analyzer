@@ -59,8 +59,14 @@ THICKNESS_MIN = THICKNESS - printed_band_mm(THICKNESS_PLACES, unit=UNIT)
 THICKNESS_MAX = THICKNESS + printed_band_mm(THICKNESS_PLACES, unit=UNIT)
 # The bore: a #30 drill, .1285, free on the Ø1/8 shank and the Ø.112 tail
 # at the title block's DRILLED HOLES band; nothing locates on it.
+# BORE_DIA is the drill's exact .1285 in: _hole_spec's #30 entry (3.264)
+# rounds 3.2639 up, and with the DRILLED HOLES minus at zero the band would
+# start above the #30 itself. The table stays the cross-check.
 BORE_SPEC = HoleSpec("drilled_number", "#30")
-BORE_DIA = blind_cut_dia_mm(BORE_SPEC)  # .1285
+NUMBER_30_DRILL_IN = 0.1285
+BORE_DIA = NUMBER_30_DRILL_IN * 25.4  # 3.2639
+if abs(BORE_DIA - blind_cut_dia_mm(BORE_SPEC)) > 0.001:
+    raise AssertionError(f"{NUMBER}: BORE_DIA is not the #30 of _hole_spec's table")
 BORE_PLACES = 4  # the #30's exact decimal (rule 3)
 ID = BORE_DIA
 ID_MIN = BORE_DIA - drilled_undersize_mm(unit=UNIT)
