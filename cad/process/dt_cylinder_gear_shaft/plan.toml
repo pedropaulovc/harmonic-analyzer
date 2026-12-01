@@ -91,4 +91,5 @@ sizing = "other"
 instruction = "Deburr both sawn ends with the file and break their edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the O.D. untouched."
 
 [[setups.operations]]
+fluid = "steel.rust"
 instruction = "Wipe the bar with {{fluid.steel.rust}} against rust and wrap it for storage. It leaves here uncut: MHA-DT-00 cuts it to fit, domes both ends and drills the set-screw spots."
