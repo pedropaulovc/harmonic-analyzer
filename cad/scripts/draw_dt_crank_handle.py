@@ -68,11 +68,17 @@ from _drawing_projection import model_point_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_sections import create_section_view
 from _drawing_view_display import set_hidden_lines_removed
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
+from _gtol_torus import TorusFace
 from _machinist_review_mode import MachinistReviewMode
 from _paths import CAD_ROOT
+from _printed_limits import drilled_limits, limits
 from _section_axis import create_section_axis_centerline, position_section_caption
 from _session import run_build
 import _telemetry
+import dt_crank_handle_spec as spec
 from dt_crank_handle_spec import (
     COUNTERBORE_DEPTH,
     COUNTERBORE_FLOOR_X,
@@ -126,6 +132,230 @@ OUTPUTS = DrawingOutputs(
 SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
+
+# The traveler's requirements (cad/process/dt_crank_handle): the model frame
+# is the revolve's, X along the axis from the MHA-DT-10 arm face, the tenon's
+# end face at TENON_X0; every station prints from that face.
+_P = DRAWING_PRECISION_BY_NAME
+_SELF = "draw_dt_crank_handle"
+_NOTES = "dt_crank_handle_notes"
+# The sheet's notes as the feature export cites them: declared here, not in
+# the notes module, so the declaration re-keys the drawing only.
+DRAWING_NOTES = SHEET_NOTES
+
+
+def _xx(value: float, name: str) -> list[float]:
+    """``value``'s printed limits at the places the sheet prints ``name`` at."""
+    return limits(value, _P[name], unit=UNIT)
+
+
+part_metadata(
+    model_sources=("TENON_X0", "SHOULDER_X", "WAIST_X", "PEAK_X", "OAK_END_X"),
+    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
+)
+requirement(
+    "tenon_end",
+    kind="face",
+    faces=(PlanarFace((-1.0, 0.0, 0.0), -TENON_X0),),
+    requirements=("plane",),
+    fields={
+        "plane": ({"frame": "model", "axis": "x", "value": TENON_X0}, ("TENON_X0",)),
+        "outward": ([-1.0, 0.0, 0.0], ("TENON_X0",)),
+    },
+)
+# The tenon: a reference size turned to the MHA-DT-34 ferrule's bore for the
+# epoxy line its callout prints; its length to the shoulder at .XX.
+requirement(
+    "tenon",
+    kind="outside_cylinder",
+    faces=(CylinderFace(2.0 * TENON_R, contains_x_mm=(TENON_X0 + SHOULDER_X) / 2.0),),
+    requirements=("dia_ref", "diametral_clearance", "length"),
+    fields={
+        "at": ([TENON_X0, 0.0, 0.0], ("TENON_X0",)),
+        "axis": ([1.0, 0.0, 0.0], ("TENON_X0",)),
+        "dia_ref": (2.0 * TENON_R, ("TENON_DIA", "REFERENCE_DIMENSIONS")),
+        "diametral_clearance": (
+            list(spec.TENON_GLUE_LINE),
+            ("TENON_GLUE_LINE", (_NOTES, "TENON_CALLOUT")),
+        ),
+        "mates": (spec.FERRULE_NUMBER, ("FERRULE_NUMBER", (_NOTES, "TENON_CALLOUT"))),
+        "length": (_xx(spec.TENON_LENGTH, "TenonLength"), (("dt_crank_handle_ferrule_spec", "TENON_LENGTH"), "UNIT")),
+        "length_nominal": (spec.TENON_LENGTH, (("dt_crank_handle_ferrule_spec", "TENON_LENGTH"),)),
+        "wall_min": (spec.TENON_STRAIGHT_WALL_MIN, ("TENON_STRAIGHT_WALL_MIN",)),
+    },
+    precision={"dia_ref": _P["TenonDia"], "length": _P["TenonLength"]},
+)
+# The tenon's root (detail B): the round's single limit, in the 45° relief
+# cut into the shoulder, whose band keeps the round behind the ferrule's seat.
+requirement(
+    "tenon_root",
+    kind="fillet",
+    faces=(TorusFace(TENON_R + INSIDE_CORNER_R_MAX, INSIDE_CORNER_R_MAX),),
+    requirements=("radius_max", "relief"),
+    fields={
+        "at": ([SHOULDER_X, 0.0, 0.0], ("SHOULDER_X",)),
+        "radius_max": (INSIDE_CORNER_R_MAX, ("INSIDE_CORNER_R_MAX", "INSIDE_CORNER_R_TOL_TYPE")),
+        "relief": (
+            [spec.TENON_ROOT_RELIEF_MIN, spec.TENON_ROOT_RELIEF_MAX],
+            ("TENON_ROOT_RELIEF_MIN", "TENON_ROOT_RELIEF_MAX", "TENON_ROOT_RELIEF_TOL"),
+        ),
+        "relief_nominal": (TENON_ROOT_RELIEF, ("TENON_ROOT_RELIEF",)),
+        "relief_angle_deg": (45.0, ((_NOTES, "TENON_ROOT_RELIEF_CALLOUT"),)),
+    },
+    precision={"radius_max": _P["TenonRootRadius"], "relief": _P["TenonRootRelief"]},
+)
+# The shoulder the ferrule seats on (note 3), at the ferrule's outside size.
+requirement(
+    "shoulder",
+    kind="face",
+    faces=(PlanarFace((-1.0, 0.0, 0.0), -SHOULDER_X),),
+    requirements=("plane", "dia"),
+    fields={
+        "plane": ({"frame": "model", "axis": "x", "value": SHOULDER_X}, ("SHOULDER_X",)),
+        "outward": ([-1.0, 0.0, 0.0], ("SHOULDER_X",)),
+        "dia": (_xx(2.0 * SHOULDER_R, "ShoulderDia"), ("SHOULDER_R", "UNIT")),
+        "dia_nominal": (2.0 * SHOULDER_R, ("SHOULDER_R",)),
+        "seats": (spec.FERRULE_NUMBER, ("FERRULE_NUMBER", (_NOTES, "SHEET_NOTES"))),
+    },
+    precision={"dia": _P["ShoulderDia"]},
+)
+# The grip's profile: the flare to the waist, the S-curve to the swell and
+# the dome to the end round; the stations from the tenon's end face and the
+# diameters at .XX, the tangency-fixed radii and the tangent point's diameter
+# references.
+requirement(
+    "grip",
+    kind="profile",
+    faces=(
+        TorusFace(spec.WAIST_R + spec.FLARE_R, spec.FLARE_R, (WAIST_X, 0.0, 0.0)),
+        TorusFace(spec.WAIST_R + spec.S_CONCAVE_R, spec.S_CONCAVE_R, (WAIST_X, 0.0, 0.0)),
+        TorusFace(spec.PEAK_R - S_CONVEX_R, S_CONVEX_R, (PEAK_X, 0.0, 0.0)),
+        TorusFace(spec.PEAK_R - spec.DOME_R, spec.DOME_R, (PEAK_X, 0.0, 0.0)),
+        TorusFace(spec.END_ROUND_CY, spec.END_ROUND_R, (spec.END_ROUND_CX, 0.0, 0.0)),
+    ),
+    requirements=(
+        "waist_station",
+        "waist_dia",
+        "inflection_station",
+        "peak_station",
+        "peak_dia",
+        "crest_dia",
+        "end_round_r",
+    ),
+    fields={
+        "axis": ([1.0, 0.0, 0.0], ("TENON_X0",)),
+        "station_from": ("tenon_end", ((_SELF, "FRONT_KEEP"),)),
+        "waist_station": (_xx(WAIST_X - TENON_X0, "WaistStation"), ("WAIST_X", "TENON_X0", "UNIT")),
+        "waist_station_nominal": (WAIST_X - TENON_X0, ("WAIST_X", "TENON_X0")),
+        "waist_dia": (_xx(2.0 * spec.WAIST_R, "WaistDia"), ("WAIST_R", "UNIT")),
+        "waist_dia_nominal": (2.0 * spec.WAIST_R, ("WAIST_R",)),
+        "inflection_station": (
+            _xx(spec.INFLECTION_X - TENON_X0, "InflectionStation"),
+            ("INFLECTION_X", "TENON_X0", "UNIT"),
+        ),
+        "inflection_station_nominal": (spec.INFLECTION_X - TENON_X0, ("INFLECTION_X", "TENON_X0")),
+        "inflection_dia_ref": (2.0 * INFLECTION[1], ("INFLECTION", "TANGENT_POINT_DIAMETERS")),
+        "peak_station": (_xx(PEAK_X - TENON_X0, "PeakStation"), ("PEAK_X", "TENON_X0", "UNIT")),
+        "peak_station_nominal": (PEAK_X - TENON_X0, ("PEAK_X", "TENON_X0")),
+        "peak_dia": (_xx(HANDLE_MAX_DIA, "PeakDia"), ("HANDLE_MAX_DIA", "UNIT")),
+        "peak_dia_nominal": (HANDLE_MAX_DIA, ("HANDLE_MAX_DIA",)),
+        "crest_dia": (_xx(spec.CREST_DIA, "CrestDia"), ("CREST_DIA", "UNIT")),
+        "crest_dia_nominal": (spec.CREST_DIA, ("CREST_DIA",)),
+        "end_round_r": (_xx(spec.END_ROUND_R, "EndRoundR"), ("END_ROUND_R", "UNIT")),
+        "end_round_r_nominal": (spec.END_ROUND_R, ("END_ROUND_R",)),
+        "flare_r_ref": (spec.FLARE_R, ("FLARE_R", "REFERENCE_RADII")),
+        "s_concave_r_ref": (spec.S_CONCAVE_R, ("S_CONCAVE_R", "REFERENCE_RADII")),
+        "s_convex_r_ref": (S_CONVEX_R, ("S_CONVEX_R", "REFERENCE_RADII")),
+        "dome_r_ref": (spec.DOME_R, ("DOME_R", "REFERENCE_RADII")),
+        "flare_center": (list(FLARE_CENTER), ("FLARE_CENTER",)),
+        "s_concave_center": (list(S_CONCAVE_CENTER), ("S_CONCAVE_CENTER",)),
+        "s_convex_center": (list(S_CONVEX_CENTER), ("S_CONVEX_CENTER",)),
+        "dome_center": (list(spec.DOME_CENTER), ("DOME_CENTER",)),
+        "end_round_center": (list(END_ROUND_CENTER), ("END_ROUND_CENTER",)),
+        "dome_end": (list(spec.DOME_END), ("DOME_END",)),
+    },
+    precision={
+        "waist_station": _P["WaistStation"],
+        "waist_dia": _P["WaistDia"],
+        "inflection_station": _P["InflectionStation"],
+        "peak_station": _P["PeakStation"],
+        "peak_dia": _P["PeakDia"],
+        "crest_dia": _P["CrestDia"],
+        "end_round_r": _P["EndRoundR"],
+    },
+)
+# The oak's butt end, flat round the cup: the overall from the tenon's end.
+requirement(
+    "butt_end",
+    kind="face",
+    faces=(PlanarFace((1.0, 0.0, 0.0), OAK_END_X),),
+    requirements=("station",),
+    fields={
+        "plane": ({"frame": "model", "axis": "x", "value": OAK_END_X}, ("OAK_END_X",)),
+        "outward": ([1.0, 0.0, 0.0], ("OAK_END_X",)),
+        "station": (_xx(spec.OVERALL_LENGTH, "OverallLength"), ("OVERALL_LENGTH", "UNIT")),
+        "station_nominal": (spec.OVERALL_LENGTH, ("OVERALL_LENGTH",)),
+        "station_from": ("tenon_end", ((_SELF, "FRONT_KEEP"),)),
+    },
+    precision={"station": _P["OverallLength"]},
+)
+# The pivot bore: the #20 drill's hole at DRILLED HOLES, through.
+requirement(
+    "pivot_bore",
+    kind="hole",
+    faces=(CylinderFace(spec.PIVOT_BORE_DIA),),
+    requirements=("dia", "thru"),
+    fields={
+        "axis": ([1.0, 0.0, 0.0], ("PIVOT_BORE_DIA",)),
+        "at": ([TENON_X0, 0.0, 0.0], ("TENON_X0",)),
+        "span": ([TENON_X0, COUNTERBORE_FLOOR_X], ("TENON_X0", "COUNTERBORE_FLOOR_X")),
+        "dia": (
+            drilled_limits(spec.PIVOT_BORE_DIA, _P["PivotBoreDia"], unit=UNIT),
+            ("PIVOT_BORE_DIA", "PIVOT_BORE_BAND", "UNIT"),
+        ),
+        "nominal_dia": (spec.PIVOT_BORE_DIA, ("PIVOT_BORE_DIA",)),
+        "thru": (True, ((_NOTES, "PIVOT_BORE_CALLOUT"),)),
+        "process": ("drill", ((_NOTES, "PIVOT_BORE_CALLOUT"),)),
+        "eccentricity_max": (spec.BORE_ECCENTRICITY, ("BORE_ECCENTRICITY",)),
+    },
+    precision={"dia": _P["PivotBoreDia"]},
+)
+# The butt counterbore: a reference size bored for the MHA-DT-35 cup's body
+# and the epoxy line its callout prints; its depth, a reference, sets the
+# cup's face flush with the oak's end (note 2); the floor corner's single
+# limit is the cup's seat.
+requirement(
+    "counterbore",
+    kind="counterbore",
+    faces=(
+        CylinderFace(spec.COUNTERBORE_DIA),
+        PlanarFace((1.0, 0.0, 0.0), COUNTERBORE_FLOOR_X),
+    ),
+    requirements=("dia_ref", "diametral_clearance", "depth_ref", "corner_radius_max"),
+    fields={
+        "axis": ([-1.0, 0.0, 0.0], ("COUNTERBORE_DIA",)),
+        "at": ([OAK_END_X, 0.0, 0.0], ("OAK_END_X",)),
+        "dia_ref": (spec.COUNTERBORE_DIA, ("COUNTERBORE_DIA", "REFERENCE_DIMENSIONS")),
+        "dia_max": (spec.COUNTERBORE_DIA_MAX, ("COUNTERBORE_DIA_MAX",)),
+        "diametral_clearance": (
+            list(spec.COUNTERBORE_GLUE_LINE),
+            ("COUNTERBORE_GLUE_LINE", (_NOTES, "COUNTERBORE_CALLOUT")),
+        ),
+        "mates": (spec.CUP_NUMBER, ("CUP_NUMBER", (_NOTES, "COUNTERBORE_CALLOUT"))),
+        "depth_ref": (COUNTERBORE_DEPTH, ("COUNTERBORE_DEPTH", "REFERENCE_DIMENSIONS")),
+        "depth_from": ("butt_end", ((_SELF, "FRONT_KEEP"),)),
+        "corner_radius_max": (
+            INSIDE_CORNER_R_MAX,
+            ("INSIDE_CORNER_R_MAX", "INSIDE_CORNER_R_TOL_TYPE"),
+        ),
+        "wall_min": (spec.BUTT_WALL_MIN, ("BUTT_WALL_MIN",)),
+    },
+    precision={
+        "dia_ref": _P["CounterboreDia"],
+        "depth_ref": _P["CounterboreDepth"],
+        "corner_radius_max": _P["CounterboreFloorRadius"],
+    },
+)
 
 # 4:1 gives the five-arc profile room for its stations, diameters and radii:
 # the section reads 224 x 84 on the sheet.
