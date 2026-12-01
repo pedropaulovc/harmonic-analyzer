@@ -953,7 +953,7 @@ milling_cuts = [
 instruction = "ch-connecting-rod-06-bore ends with T1 parked for the saw: up to Z{{process.saw_park_z_mm:in.4dot}}, along X past the crowns, along Y in line with the fork against the fixed jaw (X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}; the saw's rim will sit .118 in over its crown). Leave the head there."
 
 [[setups.operations]]
-instruction = "Every load, still clamped: each bore. Write its smaller reading on its ring's F face in marker (Op 610 works its mouth chamfers from it)."
+instruction = "Every load, still clamped: each bore. Write its smaller reading on its ring's F face in marker (Op 600 works its mouth chamfers from it)."
 inspection = "Bore Ø{{cad.strap_bore_dia_min_in:.4dot}}–{{cad.strap_bore_dia_max_in:.4dot}}: telescoping gauge, two places 90° apart, each miked; a bright, even wall (Ra {{cad.strap_bore_finish_ra_uin:d}} µin), no chatter rings or tears by eye and fingernail. Under: run ch-connecting-rod-06-bore again, whole file, same tool and set, once. Still under: fit a sharp T1, run it again and measure. Still under, over, or rings: that rod is scrap; look T1's edges over before the next load."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.strap_bore_dia_band_mm}}" }]
 
@@ -1123,6 +1123,8 @@ diagram = { file = "diagrams/fork-ream.svg", alt = "Section along fork 1: the .0
 rpm = 2000
 feed = "{{process.ream_feed_per_min_mm:in.1f}} in/min, in and out"
 fluid = "ream"
+inspection = "Not gauged, the program's path: the pin hole's Ø{{cad.pin_hole_position_dia_in:.3dot}} position, {{cad.pin_hole_basic_from_a_in:.3f}} basic from the bore, is held by cutting the bore and the hole in this one clamping from one `G54` (over pins it spans past the 6 in calipers)."
+gauge_checks = "other"
 milling_cuts = [
   { name = "pin ream", kind = "drill", phase = "finish", cutter_dia_mm = 1.9685, flutes = 4, rpm = 2000, feed_mm_min = "{{process.ream_feed_per_min_mm}}", stations_mm = "{{process.pin_x_mm}}" },
 ]
@@ -1130,11 +1132,6 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "Every load, before the next: try an MHA-SH-VN-58 pin by hand in each hole, chamfered end first, and take it out again."
 inspection = "The pin does not enter past its chamfer by hand (note 1: press fit; pressed in only at assembly, MHA-CH-00). It enters: mark that rod REJECT and leave the load clamped so Setup 6 finishes the other; scrap it once unclamped and make a new rod from a new blank. Both rods enter: mic the reamer; worn or oversize, change it before the next load."
-gauge_checks = "other"
-
-[[setups.operations]]
-instruction = "The pin hole's place from the bore: not gauged."
-inspection = "The drawing's Ø{{cad.pin_hole_position_dia_in:.3dot}} position, {{cad.pin_hole_basic_from_a_in:.3f}} basic from the bore: process-held. The bore (ch-connecting-rod-06-bore) and the pin hole (ch-connecting-rod-08-pin) are cut in this one clamping from the same `G54`, {{cad.pin_hole_basic_from_a_in:.3f}} apart on the program. It is not gauged: measured over pins it spans more than the 6 in calipers reach."
 gauge_checks = "other"
 
 [[setups]]
