@@ -587,10 +587,10 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.blank_width_mm}}", alo
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_mm}}"], clamp_mm = ["{{process.s2_overhang_mm}}", 202.9078], section_mm = { y = "{{cad.blank_width_mm}}", z = "{{process.blank_thickness_min_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Load: the marked end overhanging the jaws' left ends by {{process.s2_overhang_min_mm:in.2f}}–{{process.s2_overhang_max_mm:in.2f}} (calipers' depth rod from the jaws' left end face to the blank's end). Tap it down on the parallels with a soft hammer and tighten. Each jack on its block at its place."
+instruction = "Load: the marked end overhanging the jaws' left ends by {{process.s2_overhang_min_mm:in.2f}}–{{process.s2_overhang_max_mm:in.2f}} (calipers' depth rod from the jaws' left end face to the blank's end). Tap it down on the parallels with a soft hammer and tighten. The marked end's jack on its block, the pivot end's machinist's jack on the table, each at its place."
 
 [[setups.operations]]
-instruction = "A jack the vise's body or base keeps from its place: slide it and its block (the block may turn its 3 in outward) until the head's centre stands {{process.jack_window_marked_inset_min_in:.2dot}}–{{process.jack_window_marked_inset_max_in:.2dot}} in from the marked end and {{process.jack_window_marked_from_e_min_in:.2dot}}–{{process.jack_window_marked_from_e_max_in:.2dot}} from E, or {{process.jack_window_pivot_inset_min_in:.2dot}}–{{process.jack_window_pivot_inset_max_in:.2dot}} from the pivot end and {{process.jack_window_pivot_from_e_min_in:.2dot}}–{{process.jack_window_pivot_from_e_max_in:.2dot}} from E (rule from the end and from E). The cutters are proven clear of a jack head anywhere there."
+instruction = "A jack the vise's body or base keeps from its place: slide it (the marked end's with its block, which may turn its 3 in outward) until the head's centre stands {{process.jack_window_marked_inset_min_in:.2dot}}–{{process.jack_window_marked_inset_max_in:.2dot}} in from the marked end and {{process.jack_window_marked_from_e_min_in:.2dot}}–{{process.jack_window_marked_from_e_max_in:.2dot}} from E, or {{process.jack_window_pivot_inset_min_in:.2dot}}–{{process.jack_window_pivot_inset_max_in:.2dot}} from the pivot end and {{process.jack_window_pivot_from_e_min_in:.2dot}}–{{process.jack_window_pivot_from_e_max_in:.2dot}} from E (rule from the end and from E). The cutters are proven clear of a jack head anywhere there."
 
 [[setups.operations]]
 instruction = "No place in that window clears the vise: stand a jack on the vise's base itself, its head in the window (the two jacks may change ends). The rule from the base's top up to the bar's lower face picks it: {{process.jack_on_base_block_min_in:.2dot}}–{{process.jack_on_base_block_max_in:.2dot}}, the Little Giant on its block; {{process.jack_on_base_min_in:.2dot}}–{{process.jack_on_base_max_in:.2dot}}, the Little Giant alone; {{process.machinists_jack_min_in:.2dot}}–{{process.machinists_jack_max_in:.2dot}}, the machinist's jack."
@@ -729,7 +729,7 @@ feed = "by hand, T-handle tap wrench"
 instruction = "Jog Z up clear, back the tap out by hand. Run dt-cone-swing-platform-03-post-near-tap (`M6 T11`, spindle off; ends Idle over the post hole nearer E) and tap it the same way; jog up, back the tap out, blow out both holes."
 
 [[setups.operations]]
-instruction = "Lower both jacks, then unclamp. Only what Setup 4 needs (Setup 5 deburrs the rest): with the deburring tool, take any raised burr off the underside (U) at the hole mouths, the counterbore's rim and the sawn ends' corners, without stoning U's face, so U seats flat on the spoil plate; and off the hold-down hole's top mouth, where its screw's head seats in Setup 4."
+instruction = "Lower both jacks, then unclamp. Only what Setup 4 needs (Setup 5 deburrs the rest): with the deburring tool, take any raised burr off the underside (U) at the hole mouths, the counterbore's rim and the faced ends' corners, without stoning U's face, so U seats flat on the spoil plate; and off the top mouths of the hold-down and wedge holes, where their screws' heads seat, and of the pivot hole, where the B drill's shank goes in for the zero in Setup 4."
 
 [[setups]]
 machine_kind = "other"
@@ -961,7 +961,7 @@ gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.north_edge_station_band
 
 [[setups.operations]]
 instruction = "The lock notch, still on the plate: its round seat (Ø{{cad.lock_notch_width_nominal_in:.2dot}}) with two short straight sides running out to the far edge. Calipers' inside jaws down into it, across the seat at its widest, square to its sides."
-inspection = "{{cad.lock_notch_width_min_in:.2f}}–{{cad.lock_notch_width_max_in:.2f}} across. Narrow: run dt-cone-swing-platform-08-outline again from its start (it cuts only what the end mill sprang away from) and measure again. Wide: the metal is gone: scrap the blank and make another from Setup 1."
+inspection = "{{cad.lock_notch_width_min_in:.2f}}–{{cad.lock_notch_width_max_in:.2f}} across. Narrow: run dt-cone-swing-platform-08-outline again from its start (its `M6 T1` puts the end mill back; it cuts only what the end mill sprang away from), then console `M6 T99` (the 3D probe back in for the next ops) and measure again. Wide: the metal is gone: scrap the blank and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.lock_notch_width_band_mm}}" }]
 
 [[setups.operations]]
