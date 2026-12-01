@@ -149,7 +149,7 @@ plate_drill_43_tip_mm = -14.379
 # .010 into the plate; the finish pass at the cutter's radius in one level.
 outline_finish_mm = 0.254
 outline_through_mm = 0.254
-# A square end standing over its station (Op 290) is cut back by MDI with
+# A square end standing over its station (Op 280) is cut back by MDI with
 # the outline's 1/4 in end mill (owner ruling 2026-11-29, failure actions;
 # Codjiflo r1 on #3876: re-running the outline with X0 shifted cuts the
 # tapered flanks too and plunges into solid past .010). G54 X is set on the
@@ -589,7 +589,9 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-arm-05-outline (`M6 T11`: 1/4 in end mill, at least .75 in out of the collet; set 2800): the rough pass .010 outside the outline in {{process.outline_levels:d}} levels to .010 into the plate, then the finish pass in one level at that depth, anticlockwise: the pivot round R.49, the two flanks, the square end. Each level starts with a slow plunge at the square end's middle. Air blast on the chips."
+instruction = "Run pd-transgear-arm-05-outline (`M6 T11`: 1/4 in end mill, at least .75 in out of the collet; set 2800): the rough pass .010 outside the outline in {{process.outline_levels:d}} levels to .010 into the plate, then the finish pass in one level at that depth, anticlockwise: the pivot round R.49, the two flanks, the square end. Air blast on the chips. Still screwed down, the square end's width."
+inspection = "Square end {{cad.end_face_width_min_in:.2f}}–{{cad.end_face_width_max_in:.2f}} wide across its two corners (the calipers). Over: run the file again as it stands (the rough levels pass in air; the finish pass takes off what the cutter sprang away from) and check again. Under: scrap it and make another from Setup 1."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.end_face_width_band_mm}}" }]
 fluid = "mill"
 diagram = { file = "diagrams/outline.svg", alt = "To scale, a section across the jaws at X3.9370 and a view from above: the sub-plate across the jaws on two parallels; the arm screwed down on it face A down through the pivot bore and the pin bore; the 1/4 in end mill on the first of {{process.outline_levels:d}} rough levels beside the flank nearer the fixed jaw, passing -X, anticlockwise round the outline." }
 settings = "endmill-carbide-3fl-1-4-1018-cf"
@@ -597,11 +599,6 @@ milling_cuts = [
   { name = "outline rough", kind = "slot", phase = "rough", cutter_dia_mm = 6.35, axial_doc_mm = "{{process.outline_level_mm}}", radial_woc_mm = 6.35, stations_mm = "{{process.arm_length_mm}}" },
   { name = "outline finish", kind = "side", phase = "finish", cutter_dia_mm = 6.35, axial_doc_mm = 9.8044, radial_woc_mm = 0.254, stations_mm = "{{process.arm_length_mm}}" },
 ]
-
-[[setups.operations]]
-instruction = "Still screwed down: the square end's width."
-inspection = "Square end {{cad.end_face_width_min_in:.2f}}–{{cad.end_face_width_max_in:.2f}} wide across its two corners (the calipers). Over: run pd-transgear-arm-05-outline again as it stands (the rough levels pass in air; the finish pass takes off what the cutter sprang away from) and check again. Under: scrap it and make another from Setup 1."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.end_face_width_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Undo both screws and lift the arm off; leave the sub-plate clamped until this check passes. Then the square end's station: the largest pin of the set that enters the pivot bore, left in it."
@@ -618,7 +615,7 @@ drilling = "none"
 sizing = "other"
 instruction = "If the station is over: set `G54` X on the square end and cut it back by D, straight passes along Y with the 1/4 in end mill's side at full depth, at most .010 a pass; set 2800."
 instruction_detailed = "If the station is over: 3D probe on the square end's face toward −X at Y −1.5000, its ball at the arm's mid-thickness: `G10 L20 P1 X{{process.end_x_set_mm:in.4dot}}`. Console `M6 T11`; set 2800, `M3`; `G0 Z1.0000`; each pass `G0 X… Y-1.0500`, `G1 Z-.0100 F1.0`, `G1 Y-1.9500 F14.3`, `G0 Z1.0000`: X {{process.end_cut_x_mm:in.4dot}} less .010 the first, .010 lower each next, the last {{process.end_cut_x_mm:in.4dot}} less D. `M5`."
-inspection = "Arm lifted off, the station as in Op 290 and the width across the corners (it grows about .085 x D): station {{cad.end_face_station_min_in:.2f}}–{{cad.end_face_station_max_in:.2f}}, width {{cad.end_face_width_min_in:.2f}}–{{cad.end_face_width_max_in:.2f}}. Both in band: Setup 4. Still over: both ops again. Station under or width over: scrap it and make another from Setup 1."
+inspection = "Arm lifted off, the station as in Op 280 and the width across the corners (it grows about .085 x D): station {{cad.end_face_station_min_in:.2f}}–{{cad.end_face_station_max_in:.2f}}, width {{cad.end_face_width_min_in:.2f}}–{{cad.end_face_width_max_in:.2f}}. Both in band: Setup 4. Still over: both ops again. Station under or width over: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.end_face_station_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.end_face_width_band_mm}}" },

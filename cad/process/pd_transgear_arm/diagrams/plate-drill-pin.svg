@@ -7,16 +7,7 @@
   <path class="fixture-support" d="M87.1 287.15L101.39 287.15L101.39 415L94.24 412L87.1 415Z"/>
   <path class="fixture-support" d="M415.71 287.15L430 287.15L430 415L422.86 412L415.71 415Z"/>
   <rect class="fixture-plate" x="87.1" y="230" width="342.9" height="57.15"/>
-  <text class="label-on-clamp" x="62.1" y="403" text-anchor="middle">moving</text>
-  <text class="label-on-clamp" x="455" y="403" text-anchor="middle">fixed</text>
   <line class="datum" x1="344.5" y1="230" x2="416.5" y2="230"/>
-  <text class="datum-label" x="416.5" y="224" text-anchor="end">Z0 plate top</text>
-  <text class="label" x="258.55" y="347.15" text-anchor="middle">1 in parallels, 1/8 thick</text>
-  <line class="leader" x1="178.55" y1="343.15" x2="101.39" y2="327.15"/>
-  <circle class="leader-dot" cx="101.39" cy="327.15" r="2"/>
-  <line class="leader" x1="338.55" y1="343.15" x2="415.71" y2="327.15"/>
-  <circle class="leader-dot" cx="415.71" cy="327.15" r="2"/>
-  <text class="label-halo" x="198.55" y="262.57" text-anchor="middle">6061 sub-plate</text>
   <text class="title" x="20" y="44">section at the pin station (X3.4179), from the RIGHT end (4.5 px/mm)</text>
   <path class="cutter" d="M263.64 56L263.64 291.65L258.55 294.71L253.46 291.65L253.46 56L258.55 53Z"/>
   <line class="arrow" x1="228.55" y1="76" x2="228.55" y2="116"/>
@@ -30,6 +21,4 @@
   <circle class="holes" cx="528.8" cy="170.96" r="3.23"/>
   <circle class="cutter" cx="638.9" cy="170.96" r="1.81"/>
   <text class="title" x="500" y="44">from above (1.6 px/mm)</text>
-  <text class="label" x="500" y="290">fixed jaw at the top; the arm off;</text>
-  <text class="label" x="500" y="306">the plate's left end X0</text>
 </svg>

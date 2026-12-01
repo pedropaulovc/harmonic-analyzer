@@ -8,16 +8,7 @@
   <path class="fixture-support" d="M307.77 290L330 290L330 415L322.59 412L315.18 415L307.77 415Z"/>
   <rect class="part-kept" x="152.2" y="223.32" width="177.8" height="66.67"/>
   <rect class="holes" x="224.92" y="223.32" width="32.36" height="66.67"/>
-  <text class="label-on-clamp" x="127.2" y="403" text-anchor="middle">moving</text>
-  <text class="label-on-clamp" x="355" y="403" text-anchor="middle">fixed</text>
   <line class="datum" x1="20" y1="290" x2="98.2" y2="290"/>
-  <text class="datum-label" x="20" y="284">Z0 face A</text>
-  <text class="label" x="241.1" y="339" text-anchor="middle">1 in parallels,</text>
-  <text class="label" x="241.1" y="355" text-anchor="middle">1/8 thick</text>
-  <line class="leader" x1="211.1" y1="349" x2="174.43" y2="365"/>
-  <circle class="leader-dot" cx="174.43" cy="365" r="2"/>
-  <line class="leader" x1="271.1" y1="349" x2="307.77" y2="365"/>
-  <circle class="leader-dot" cx="307.77" cy="365" r="2"/>
   <text class="title" x="20" y="44">section at the pivot (X.5472), from the RIGHT end (7 px/mm)</text>
   <path class="cutter" d="M285.55 231.03L285.55 56L278.14 53L270.73 56L263.33 53L255.92 56L248.51 53L241.1 56L233.69 53L226.28 56L218.88 53L211.47 56L204.06 53L196.65 56L196.65 231.03A44.45 10.67 0 0 0 285.55 231.03Z"/>
   <line class="arrow" x1="183.1" y1="76" x2="183.1" y2="116"/>
@@ -33,8 +24,4 @@
   <circle class="holes" cx="591.97" cy="137.94" r="3.24"/>
   <circle class="cutter" cx="440.58" cy="137.94" r="13.97"/>
   <text class="title" x="410" y="44">from above (2.2 px/mm)</text>
-  <text class="label" x="410" y="232">fixed jaw at the top; X0 the blank's left end,</text>
-  <text class="label" x="410" y="248">Y0 the fixed jaw's face; dashed: the outline</text>
-  <text class="label" x="410" y="264">(Setup 3)</text>
-  <text class="label-on-clamp" x="696" y="103" text-anchor="middle">fixed jaw</text>
 </svg>
