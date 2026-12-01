@@ -1,18 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 200 px/in: the Ø.125 rod (process.stock_dia_in), the scribe .58 (process.saw_length_in) from the end faced in Op 60, the blade on its far side. The saw's vise jaws are schematic (not on record); the blade's kerf is not on record: drawn as a heavy line at the cut. The rod runs on to a break line. -->
+  <!-- Hand picture, from above, to scale at 200 px/in: the Ø.125 rod (process.stock_dia_in), the scribe .58 (process.saw_length_in) from the end faced in Op 80, the blade on its far side. The saw's vise jaws are schematic (not on record); the blade's kerf is not on record: drawn schematic, .04 wide, on the far side of the scribe, its feed down through the rod arrowed across it. The rod runs on to a break line. -->
   <rect class="paper" x="0" y="0" width="760" height="260"/>
-  <text class="title" x="20" y="22">Setup 3, Op 70: the pin's .58 piece off the rod's faced end, from above (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">Setup 4, Op 90: the pin's .58 piece off the rod's faced end, from above (to scale, 200 px/in)</text>
   <rect class="fixture-table" x="20" y="57.5" width="720" height="135"/>
   <rect class="part-kept" x="120" y="127.5" width="116" height="25"/>
-  <path class="part-rest" d="M236 127.5L730 127.5L727 135.83L730 144.17L730 152.5L236 152.5Z"/>
+  <path class="part-rest" d="M244 127.5L730 127.5L727 135.83L730 144.17L730 152.5L244 152.5Z"/>
   <rect class="clamp" x="326" y="93.5" width="130" height="34"/>
   <rect class="clamp" x="326" y="152.5" width="130" height="34"/>
   <text class="label-on-clamp" x="334" y="115.5">saw vise</text>
   <text class="label" x="326" y="83.5">saw vise on the long end (jaws schematic)</text>
-  <rect class="cutter" x="237" y="95" width="3" height="90"/>
+  <rect class="cutter" x="236" y="95" width="8" height="90"/>
+  <line class="arrow" x1="256" y1="98" x2="256" y2="124"/>
   <line class="datum" x1="120" y1="112" x2="120" y2="168"/>
-  <text class="datum-label" x="124" y="88">faced end (Op 60)</text>
-  <text class="label" x="120" y="206">scribe line {{process.saw_length_in:.2dot}} from the faced end; the blade on its far side;</text>
-  <text class="label" x="120" y="222">the piece drops clear onto the saw base: pick it up only once the blade stops</text>
-  <text class="label" x="120" y="246">Ø1/8 drill rod; file the burr off the sawn end</text>
+  <text class="datum-label" x="40" y="88">faced end (Op 80)</text>
+  <line class="leader" x1="80" y1="92" x2="120" y2="120"/>
+  <circle class="leader-dot" cx="120" cy="120" r="2"/>
+  <line class="datum" x1="236" y1="160" x2="236" y2="200"/>
+  <line class="dims" x1="120" y1="176" x2="236" y2="176"/>
+  <line class="dims" x1="120" y1="168" x2="120" y2="184"/>
+  <text class="label" x="150" y="172">{{process.saw_length_in:.2dot}}</text>
+  <text class="label" x="250" y="214">scribe line; the blade (kerf schematic) on its far side, fed down</text>
+  <line class="leader" x1="248" y1="210" x2="236" y2="198"/>
+  <circle class="leader-dot" cx="236" cy="198" r="2"/>
+  <text class="label" x="600" y="108">Ø1/8 drill rod</text>
+  <line class="leader" x1="620" y1="112" x2="620" y2="127.5"/>
+  <circle class="leader-dot" cx="620" cy="127.5" r="2"/>
 </svg>

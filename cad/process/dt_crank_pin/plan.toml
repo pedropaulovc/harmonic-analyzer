@@ -58,7 +58,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["As supplied", "Leave the pin as supplied except the hole and its deburr (Op 100)."],
+  ["As supplied", "Leave the pin as supplied except the hole and its deburr (Op 90)."],
 ]
 
 [cad]
@@ -73,13 +73,6 @@ quantity = 1
 blank_x_in = 1.75
 blank_y_in = 0.219
 blank_z_in = 0.219
-# Setup 1: the bought pin's big end, ASME B18.8.2 commercial No. 3: the
-# export's cad.taper_dia band (an unlisted band, bound in mm only; cam.py
-# checks these against it).
-big_end_min_in = 0.2183
-big_end_max_in = 0.2203
-big_end_min_mm = 5.54482
-big_end_max_mm = 5.59562
 # Mill (shop workholding.vise-pm-6, fixtures.parallels-lms-6745, 1/8 in
 # thick): one 1 in parallel of the set standing on edge, centred between the
 # jaws, its left end at the jaws' left side; the pin lies on its top edge
@@ -128,18 +121,17 @@ centre_drill_oal_mm = 31.75
 # depth with the chuck above the jaw tops; cam.py checks it.
 spot_projection_min_mm = 22.0
 drill_45_projection_min_mm = 26.0
-# Setup 3: the hole's station from the big end's rim, the drawing's .14-.16.
-# The largest pin gauge D that enters the hole (the .001 steps of
-# gauges.pin-gauges) is read to its far side with the calipers, the jaw tips
-# overlapping the rim's edge .005 at most; the station is the reading less
-# D/2. The ASME crown (about .03 high at the axis over the .1095 radius, a
-# spherical cap of radius .215) stands up to .003 proud of the rim plane .005
-# in from the rim, and D floats up to .0005 off the hole's centre: so the
-# computed station is accepted at .144-.159, which holds the true .14-.16.
-station_min_in = 0.144
-station_max_in = 0.159
-station_min_mm = 3.6576
-station_max_mm = 4.0386
+# Setup 3: the hole's station from the big end's rim, the drawing's .14-.16,
+# accepted at the drawing's band (round 1 traveler review: no final band
+# tighter than the drawing). The largest pin gauge D that enters the hole
+# (the .001 steps of gauges.pin-gauges) is read to its far side with the
+# calipers, the jaw tips overlapping the rim's edge .005 at most. The ASME
+# crown (about .03 high at the axis over the .1095 radius, a spherical cap of
+# radius .215) stands 0-.003 proud of the rim plane .005 in from the rim, so
+# the reading runs long by that much: the station is the reading less D/2
+# less half of it, station_crown (cam.py checks it), within .0015.
+station_crown_in = 0.0015
+station_crown_mm = 0.0381
 # The Y pick-up's station: nearer the rim than the hole, so the probe's 1/8
 # ball (centre X .100, edge X .163) stays clear of the jaws' left face
 # (at .24-.25).
@@ -197,11 +189,6 @@ diagram = { file = "diagrams/pin.svg", alt = "The bought No. 3 taper pin: its bi
 
 [[setups.operations]]
 instruction = "Take a pin from the pack. Mike its big end just in from its rim; write the spacer S = the reading − {{process.spacer_under_big_end_in:.3dot}} on this sheet, and wring S from two gauge blocks (a .100x and a .1xx) to the nearest .0001 they make."
-inspection = "Big end Ø{{process.big_end_min_in:.4dot}}–{{process.big_end_max_in:.4dot}} (ASME B18.8.2 commercial No. 3)."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.taper_dia_band_mm}}" }]
-
-[[setups.operations]]
-instruction = "A big end outside {{process.big_end_min_in:.4dot}}–{{process.big_end_max_in:.4dot}}: set that pin aside and take another from the pack."
 
 [[setups]]
 machine_kind = "other"
@@ -222,22 +209,22 @@ instruction = "Load the pin: set the big end out past the jaws' left face with t
 
 [[setups.operations]]
 instruction = "`G54` X0 the big end's rim: 3D probe."
-instruction_detailed = "3D probe in: centre it by eye over the pin's axis at the big end, then touch the pin's top from above (the standing Z touch, no `G10`); note that machine Z, and keep Y there. Raise, move left of the big end; lower to the noted Z less (half the miked big end + .0484): the ball's centre on the axis (at the touch it stood .0484 over the top). Touch the crown's apex toward +X: `G10 L20 P1 X-{{process.rim_probe_x_mm:in.4dot}}` (probe radius + the crown's .0295)."
+instruction_detailed = "3D probe in: centre it by eye over the pin's axis at the big end, then touch the pin's top from above (the standing Z touch, no `G10`); note that machine Z, and keep Y there. Raise, move left of the big end; lower to the noted Z less (half the miked big end + .0484): the ball's centre on the axis (at the touch it stood .0484 over the top). Touch the crown's apex toward +X: `G10 L20 P1 X-{{process.rim_probe_x_mm:in.4dot}}` (the probe's standing .0549 + the crown's .0295)."
 
 [[setups.operations]]
 instruction = "`G54` Y0 the pin's axis: 3D probe on both sides of the overhang, Y0 at the midpoint."
-instruction_detailed = "Raise the probe above the pin's top; MDI `G0 X{{process.y_pickup_x_mm:in.4dot}}` (its ball clear of the jaws); jog Y until it is clear of the pin on the moving-jaw side and lower to the noted Z of Op 40 less (half the miked big end + .0484): the ball's centre at the pin's axis. Touch that side toward +Y: `G10 L20 P1 Y0`. Raise it, cross over to the fixed-jaw side, lower it again and touch toward −Y: `G10 L20 P1 Y(half the DRO's work Y)`."
+instruction_detailed = "Raise the probe above the pin's top; MDI `G0 X{{process.y_pickup_x_mm:in.4dot}}` (its ball clear of the jaws); jog Y until it is clear of the pin on the moving-jaw side and lower to the noted Z of Op 30 less (half the miked big end + .0484): the ball's centre at the pin's axis. Touch that side toward +Y: `G10 L20 P1 Y0`. Raise it, cross over to the fixed-jaw side, lower it again and touch toward −Y: `G10 L20 P1 Y(half the DRO's work Y)`."
 
 [[setups.operations]]
-instruction = "`G54` Z0: the pin's top at the hole, the 3D probe over the axis. Then the centre drill in."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{cad.ring_hole_x_mm:in.4dot}} Y0.000`: over the hole's station; ball over the pin's top: `G10 L20 P1 Z0`. Probe out. Console `M6 T1` (#1 centre drill in the drill chuck, at least {{process.spot_projection_min_mm:in.2dot}} in out of it)."
+instruction = "`G54` Z0: the pin's top at the hole, the 3D probe over the axis."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{cad.ring_hole_x_mm:in.4dot}} Y0.0000`: over the hole's station; ball over the pin's top: `G10 L20 P1 Z0`. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-crank-pin-01-ring-hole: the #1 centre drill (T1, set 2800) spots the hole {{cad.ring_hole_station_in:.3dot}} in from the big end's rim on the axis, to Ø{{process.spot_dia_mm:in.3dot}}; at the `M6` stop the #45 drill (T2, at least {{process.drill_45_projection_min_mm:in.2dot}} in out of the chuck) goes in."
+instruction = "Run dt-crank-pin-01-ring-hole. At its opening `M6 T1` stop: the #1 centre drill (T1) in the drill chuck, at least {{process.spot_projection_min_mm:in.2dot}} in out of it, set 2800, Cycle Start; it spots the hole {{cad.ring_hole_station_in:.3dot}} in from the big end's rim on the axis, to Ø{{process.spot_dia_mm:in.3dot}}. At the `M6 T2` stop the #45 drill (T2, at least {{process.drill_45_projection_min_mm:in.2dot}} in out of the chuck) goes in."
 settings = "dt-centre-drill-12l14"
 milling_cuts = [
   { name = "hole spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = 71.12, stations_mm = "{{cad.ring_hole_station_mm}}" },
@@ -286,15 +273,15 @@ inspection = "Hole Ø{{cad.ring_hole_dia_min_in:.3dot}}–{{cad.ring_hole_dia_ma
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.ring_hole_dia_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "The {{cad.ring_hole_dia_min_in:.3dot}} pin gauge does not enter: look for a burr at the mouths, deburr as Op 100 and gauge again. Still does not enter, or the {{cad.ring_hole_dia_max_in:.3dot}} pin gauge enters: scrap the pin and take another from the pack (Setup 1)."
+instruction = "If the {{cad.ring_hole_dia_min_in:.3dot}} pin gauge does not enter: look for a burr at the mouths, deburr as Op 90, then Op 100 again. Still does not enter, or the {{cad.ring_hole_dia_max_in:.3dot}} pin gauge enters: scrap the pin and take another from the pack (Setup 1)."
 
 [[setups.operations]]
-instruction = "Find the largest pin gauge D that enters the hole (.001 steps). With D through it, read with the calipers from the big end's rim to D's far side, the jaw tips overlapping the rim's edge .005 at most. The station is the reading less D/2; write both on this sheet."
-inspection = "Station (reading − D/2) {{process.station_min_in:.3dot}}–{{process.station_max_in:.3dot}}: the drawing's {{cad.ring_hole_station_min_in:.2dot}}–{{cad.ring_hole_station_max_in:.2dot}}, less up to .003 the crown stands under the jaw tips and .0005 for D's float."
-gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.station_min_mm}}", "{{process.station_max_mm}}"] }]
+instruction = "Find the largest pin gauge D that enters the hole (.001 steps). With D through it, read with the calipers from the big end's rim to D's far side, the jaw tips overlapping the rim's edge .005 at most (the crown there makes the reading up to .003 long). The station is the reading less D/2 less {{process.station_crown_in:.4dot}}; write it on this sheet."
+inspection = "Station (reading − D/2 − {{process.station_crown_in:.4dot}}) {{cad.ring_hole_station_min_in:.2dot}}–{{cad.ring_hole_station_max_in:.2dot}}."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.ring_hole_station_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Station outside {{process.station_min_in:.3dot}}–{{process.station_max_in:.3dot}}: X0 was off the rim; scrap the pin and take another from the pack (Setup 1), setting X0 again."
+instruction = "If the station is outside {{cad.ring_hole_station_min_in:.2dot}}–{{cad.ring_hole_station_max_in:.2dot}}: X0 was off the rim; scrap the pin and take another from the pack (Setup 1), setting X0 again."
 
 [[setups.operations]]
 instruction = "Wipe the pin with {{fluid.finish}} (FINISH: {{cad.finish}}) and bag it. MHA-DT-00 drives it into the crank hub and crankshaft, taper-reamed together at assembly."

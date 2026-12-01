@@ -12,6 +12,5 @@
   <rect class="cutter" x="220" y="85" width="3" height="110"/>
   <text class="label" x="40" y="96">{{process.bar_length_in:g}} in piece (bar end):</text>
   <text class="label" x="40" y="112">the one cup</text>
-  <text class="label" x="40" y="216">blade on the waste side of the scribe; the piece drops clear: pick it up only once the blade stops;</text>
-  <text class="label" x="40" y="232">Ø{{process.stock_dia_in:.3dot}} bar; file the burrs off the sawn ends</text>
+  <text class="label" x="40" y="216">blade on the waste side of the scribe; Ø{{process.stock_dia_in:.3dot}} bar</text>
 </svg>

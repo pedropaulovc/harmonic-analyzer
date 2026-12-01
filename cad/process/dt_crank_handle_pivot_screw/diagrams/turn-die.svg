@@ -1,32 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 200 px/in along and across the axis: the Ø3/8 rod (process.stock_dia_in) 3.067 out of the jaw fronts (process.stickout_mm: S = P + .30, jaw fronts to the faced tip, the longest case), Z0 the tip; the head Ø.262 (process.head_aim_dia_mm) with its .021 x 45° under-head chamfer, the shoulder Ø.156 (process.shoulder_aim_dia_mm) to the under-head face at Z-2.463 (process.under_head_z_mm, U for the drawn M), the #4-40 blank Ø.1085 (process.thread_aim_dia_mm) to the seat at Z-.380 (process.seat_z_in), the part-off at Z-2.620 (process.part_off_z_mm, P). The 3-jaw's body and jaws are schematic (their sizes are not on record). The MT3 dead centre is schematic (its sizes are not on record). The thread blank finished Ø.1085 (process.thread_aim_dia_mm); the dead centre out. The round die to scale across its 13/16 OD (tools.dies-zoro-wb7365521946); its thickness and the die stock's body and handles are not on record: drawn schematic, the handles to break lines. The die, the die stock and the quill's face behind it travel with the tool. Drawn near the seat, the thread cut behind it. Dashed: the screw's end, out to the tip (Z0), inside the hollow quill (its bore not on record). -->
+  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 200 px/in along and across the axis: the Ø3/8 rod (process.stock_dia_in) still about .75 out of the jaw fronts (the tip at x 226.61, the jaw fronts at x 76.61), Z0 the tip; the #4-40 blank Ø.1085 (process.thread_aim_dia_mm) to the seat at Z-.380 (process.seat_z_in, x 150.61), the rest of the rod as bought. The 3-jaw's body and jaws are schematic (their sizes are not on record). The dead centre out. The round die to scale across its 13/16 OD (tools.dies-zoro-wb7365521946); its thickness and the die stock's body and handles are not on record: drawn schematic, the handles to break lines. The die, the die stock and the quill's face behind it travel with the tool. Drawn near the seat, the thread cut behind it. Dashed: the screw's end, out to the tip (Z0), inside the hollow quill (its bore not on record). -->
   <rect class="paper" x="0" y="0" width="760" height="380"/>
-  <text class="title" x="20" y="22">Setup 3, Op 220: the #4-40 die in the die stock, squared on the quill's face, run on to the seat (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 130: the #4-40 die, squared on the quill's face, run on to the seat, the rod .75 out (to scale, 200 px/in)</text>
   <rect class="fixture-vise" x="-19.39" y="110.5" width="56" height="159"/>
-  <path class="part-rest" d="M40 152.5L146.69 152.5L146.69 227.5L40 227.5L37 216.79L40 206.07L37 195.36L40 184.64L37 173.93L40 163.21Z"/>
-  <rect class="part-kept" x="146.69" y="163.8" width="19.31" height="52.4"/>
-  <path class="part-kept" d="M166 163.8L193.2 163.8L197.4 168L197.4 212L193.2 216.2L166 216.2Z"/>
-  <rect class="part-kept" x="197.4" y="174.4" width="492.6" height="31.2"/>
+  <path class="part-kept" d="M40 152.5L150.61 152.5L150.61 227.5L40 227.5L37 216.79L40 206.07L37 195.36L40 184.64L37 173.93L40 163.21Z"/>
   <rect class="clamp" x="36.61" y="122.5" width="40" height="30"/>
   <rect class="clamp" x="36.61" y="227.5" width="40" height="30"/>
   <line class="centre-line" x1="20" y1="190" x2="740" y2="190"/>
-  <rect class="part-kept" x="614" y="179.13" width="76" height="21.73"/>
-  <rect class="part-threads" x="630" y="179.13" width="60" height="21.73"/>
-  <rect class="cutter" x="630" y="108.75" width="50" height="162.5"/>
-  <path class="cutter" d="M636 108.75L674 108.75L674 30L666.4 27L658.8 30L651.2 27L643.6 30L636 30Z"/>
-  <path class="cutter" d="M636 271.25L674 271.25L674 360L666.4 357L658.8 360L651.2 357L643.6 360L636 360Z"/>
-  <rect class="cutter" x="680" y="130" width="70" height="120"/>
-  <rect class="hidden" x="680" y="179.13" width="10" height="21.73"/>
-  <line class="arrow" x1="620" y1="98.75" x2="580" y2="98.75"/>
-  <line class="datum" x1="690" y1="250" x2="690" y2="286"/>
-  <text class="datum-label" x="696" y="300">Z0</text>
-  <text class="datum-label" x="696" y="316">the tip</text>
-  <text class="label" x="20" y="330">#4-40 die, lettered face toward the tip, its back square on the quill's face;</text>
-  <text class="label" x="20" y="346">by hand: a half turn forward, a quarter back, the quill following, to the seat</text>
-  <line class="leader" x1="330" y1="318" x2="640" y2="261.25"/>
-  <circle class="leader-dot" cx="640" cy="261.25" r="2"/>
-  <text class="label" x="684" y="60">quill's face</text>
-  <text class="label" x="684" y="76">(tailstock)</text>
-  <line class="leader" x1="700" y1="80" x2="680" y2="145"/>
-  <circle class="leader-dot" cx="680" cy="145" r="2"/>
+  <rect class="part-kept" x="150.61" y="179.13" width="76" height="21.73"/>
+  <rect class="part-threads" x="166.61" y="179.13" width="60" height="21.73"/>
+  <rect class="cutter" x="166.61" y="108.75" width="50" height="162.5"/>
+  <path class="cutter" d="M172.61 108.75L210.61 108.75L210.61 30L203.01 27L195.41 30L187.81 27L180.21 30L172.61 30Z"/>
+  <path class="cutter" d="M172.61 271.25L210.61 271.25L210.61 360L203.01 357L195.41 360L187.81 357L180.21 360L172.61 360Z"/>
+  <rect class="cutter" x="216.61" y="130" width="70" height="120"/>
+  <rect class="hidden" x="216.61" y="179.13" width="10" height="21.73"/>
+  <line class="arrow" x1="160" y1="98.75" x2="120" y2="98.75"/>
+  <line class="datum" x1="226.61" y1="250" x2="226.61" y2="286"/>
+  <text class="datum-label" x="232.61" y="300">Z0</text>
+  <text class="datum-label" x="232.61" y="316">the tip</text>
+  <text class="label" x="320" y="250">#4-40 die, lettered face toward the tip, its back square on the quill's face;</text>
+  <text class="label" x="320" y="266">by hand: a half turn forward, a quarter back, the quill following, to the seat</text>
+  <line class="leader" x1="318" y1="246" x2="210.61" y2="230"/>
+  <circle class="leader-dot" cx="210.61" cy="230" r="2"/>
+  <text class="label" x="300" y="80">quill's face (tailstock)</text>
+  <line class="leader" x1="300" y1="84" x2="270" y2="140"/>
+  <circle class="leader-dot" cx="270" cy="140" r="2"/>
+  <text class="label" x="320" y="320">3-jaw on the rod, about .75 out: the thread cut within .75 of the jaws</text>
 </svg>

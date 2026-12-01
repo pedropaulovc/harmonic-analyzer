@@ -11,6 +11,5 @@
   <text class="label" x="341.2" y="84.75">saw vise on the long end (jaws schematic)</text>
   <rect class="cutter" x="251.2" y="95" width="3" height="90"/>
   <text class="label" x="40" y="122">blank B = P + {{process.blank_over_p_in:.2dot}} (Setup 1)</text>
-  <text class="label" x="40" y="212">sawn on the waste side of the scribe; pick it up only once the blade has stopped;</text>
-  <text class="label" x="40" y="228">deburr both sawn ends</text>
+  <text class="label" x="40" y="212">sawn on the waste side of the scribe</text>
 </svg>
