@@ -420,7 +420,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.far_end_length_band_mm}}"
 
 [[setups.operations]]
 uses = ["pin-gauges"]
-instruction = "Pin hole, at each end: the 1/16 drill's shank (miked .0625 or over) enters and the .065 pin of the minus set does not; an MHA-DT-VN-63 pin does not enter by hand (it is driven at assembly). Station: the 1/16 drill's shank through the hole, calipers from face F to the shank's far side, {{process.station_far_side_min_in:.4dot}}–{{process.station_far_side_max_in:.4dot}} for a {{process.shank_in:.4dot}} shank (the station plus half the shank; a smaller shank reads half its shortfall less)."
+instruction = "Pin hole, at each end: a 1/16 drill's shank miked at .0625 (jobber shanks run .0620–.0625: pick one that mikes .0625) enters and the .065 pin of the minus set does not; an MHA-DT-VN-63 pin does not enter by hand (it is driven at assembly). Station: the 1/16 drill's shank through the hole, calipers from face F to the shank's far side, {{process.station_far_side_min_in:.4dot}}–{{process.station_far_side_max_in:.4dot}} for a {{process.shank_in:.4dot}} shank (the station plus half the shank; a smaller shank reads half its shortfall less)."
 inspection = "Pin hole Ø{{cad.pin_hole_dia_min_in:.4dot}}–{{cad.pin_hole_dia_max_in:.4dot}}; MHA-DT-VN-63 does not enter by hand; {{cad.pin_hole_station_min_in:.2dot}}–{{cad.pin_hole_station_max_in:.2dot}} from face F."
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.pin_hole_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.pin_hole_station_band_mm}}" }]
 
