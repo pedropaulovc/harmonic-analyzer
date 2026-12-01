@@ -12,9 +12,9 @@
 # ±.001, the tool is touched on through a .002 feeler leaf (no touch mark):
 # mike the length, preset the DRO to the miked length less the .267 nominal,
 # face to Z0. Both faces are thrust faces (Ra 63): faced with the AR, never
-# left parted. Bench: deburr, read the bore with the minus pin gauges (F
-# drill, the DRILLED HOLES row), chamfer its mouths, read by the loupe, the
-# length again.
+# left parted. Bench: deburr, chamfer the bore's mouths (read by the loupe),
+# check the bore with the minus pin gauges (F drill, the DRILLED HOLES row),
+# the length again.
 #
 # The bore's .257/.261 pins are the minus set's (cad/config/shop-equipment/
 # gauges.toml gauges.pin-gauges-minus, Haas 09-0116 .251-.500 by .001): a
@@ -259,11 +259,6 @@ drilling = "none"
 sizing = "other"
 instruction = "Deburr the outside edges with the smooth file: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, without touching either face's flat."
 
-[[setups.operations]]
-instruction = "Bore, with the minus pin gauges: the largest pin that enters from both ends by hand, never forced, starting at the {{cad.bore_dia_min_in:.3dot}} pin; write its size down. A burr at a mouth stops a pin: scrape that burr off with the deburring set's scraper and try again."
-inspection = "Bore Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}: the {{cad.bore_dia_min_in:.3dot}} pin enters from both ends and the {{cad.bore_dia_max_in:.3dot}} pin from neither. If the {{cad.bore_dia_min_in:.3dot}} pin does not enter, or the {{cad.bore_dia_max_in:.3dot}} pin enters: scrap it; make another from Setup 1 on the bar."
-gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.bore_dia_band_mm}}" }]
-
 # The bore mouths print their band, the title block's CHAMFER .010 MAX its
 # top (ruling Q10, auto-selected after timeout 2026-12-01, owner may
 # reverse). Both ends are read from the face (#3970: calipers' jaws in a
@@ -280,6 +275,11 @@ sizing = "other"
 instruction = "Chamfer both ends of the bore with the deburring set's countersink by hand to a leg of {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45°, a few twists at a time. Between twists, blow out and rest the loupe on the face, looking straight down: the band from the bore's edge to the face is the leg. Stop at 2 reticle divisions (.0039 each) all round. No burr standing on either face."
 inspection = "Each mouth, by the loupe on the face: the band {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} wide (1½–2½ divisions of .0039) and even all round. Narrower somewhere: a few more twists. Wider than 2½ divisions anywhere: scrap it; make another from Setup 1 on the bar."
 gauge_checks = "other"
+
+[[setups.operations]]
+instruction = "Bore, with the minus pin gauges: the {{cad.bore_dia_min_in:.3dot}} pin from both ends, by hand, never forced, then the {{cad.bore_dia_max_in:.3dot}} pin from both ends."
+inspection = "Bore Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}: the {{cad.bore_dia_min_in:.3dot}} pin enters from both ends and the {{cad.bore_dia_max_in:.3dot}} pin from neither. If the {{cad.bore_dia_min_in:.3dot}} pin does not enter, or the {{cad.bore_dia_max_in:.3dot}} pin enters: scrap it; make another from Setup 1 on the bar."
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.bore_dia_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined, oiled): wipe the ring clean and give it a light coat of {{fluid.finish}}."
