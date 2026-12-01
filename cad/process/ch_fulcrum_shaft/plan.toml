@@ -332,7 +332,7 @@ instruction = "Ball turner in its holder, bit as set in Op 60 (set screw untouch
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: cross slide out until the bit clears the far end through the whole sweep. Swing the frame through it and turn the chuck one full turn by hand: the jaws must miss the outer frame's arms."
+instruction = "Spindle stopped: cross slide out until the bit clears the far end through the whole sweep. Swing the frame through it and turn the chuck one full turn by hand: the jaws must miss the outer frame's arms. If they touch: unlock the carriage, chuck the shaft {{process.end_stickout_in:.2dot}} in out again, then Ops 150–160 again."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -385,7 +385,7 @@ instruction = "Ball turner in its holder, bit as set in Op 60 (set screw untouch
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: cross slide out until the bit clears the datum end through the whole sweep. Swing the frame through it and turn the chuck one full turn by hand: the jaws must miss the outer frame's arms."
+instruction = "Spindle stopped: cross slide out until the bit clears the datum end through the whole sweep. Swing the frame through it and turn the chuck one full turn by hand: the jaws must miss the outer frame's arms. If they touch: unlock the carriage, chuck the shaft {{process.end_stickout_in:.2dot}} in out again, then Ops 210–220 again."
 
 [[setups.operations]]
 cut_kind = "other"
