@@ -60,6 +60,9 @@ inventory = "../../config/shop-equipment"
 # mark the feed and speed, not an op per untested cut; Main 2026-11-29: the
 # mark is on the proven ones, derived, so a new measured record marks its ops).
 unproven_note = "✓ = feed and speed proven on this machine; any other is a starting value (shop instructions, Chatter)."
+# A sheet on which no settings cell carries ✓ prints this instead, so it keys
+# no mark it never shows (prechips 0.11.73; traveler reviews 2026-11-30).
+all_unproven_note = "Feeds and speeds are starting values (shop instructions, Chatter)."
 
 [standing]
 title = "Shop standing instructions"
