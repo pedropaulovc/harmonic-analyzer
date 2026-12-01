@@ -216,7 +216,7 @@ instruction_detailed = "Raise the probe above the pin's top; MDI `G0 X{{process.
 
 [[setups.operations]]
 instruction = "`G54` Z0: the pin's top at the hole, the 3D probe over the axis."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{cad.ring_hole_x_mm:in.4dot}} Y0.0000`: over the hole's station; ball over the pin's top: `G10 L20 P1 Z0`. Probe out."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{cad.ring_hole_x_mm:in.4dot}} Y0.0000`: over the hole's station. Lower the ball and touch the pin's top from above: `G10 L20 P1 Z0`. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"

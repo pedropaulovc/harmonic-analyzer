@@ -3,9 +3,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 430" width="640" height="430" font-family="sans-serif" font-size="12">
 <rect class="paper" width="640" height="430"/>
 <text class="title" x="20" y="22">ch-channel-lever-04-holes, the #21 drill: section across the blanks at the spring holes, from the left end</text>
-<rect class="hidden" x="64.40" y="233.51" width="15.60" height="116.90" fill="none"/>
-<rect class="hidden" x="344.16" y="233.51" width="15.60" height="116.90" fill="none"/>
-<rect class="hidden" x="80.00" y="250.00" width="260.86" height="38.50" fill="none"/>
 <path class="part-kept" d="M80.00 250.00V230.15H96.51V236.16H129.53V230.15H146.04V250.00Z"/>
 <path class="part-kept" d="M146.04 250.00V230.15H162.55V236.16H195.57V230.15H212.08V250.00Z"/>
 <path class="part-kept" d="M212.08 250.00V230.15H228.59V236.16H261.61V230.15H278.12V250.00Z"/>
@@ -20,6 +17,6 @@
 <text class="label" x="134.27" y="92">breaking out under the blank</text>
 <line class="leader" x1="132.27" y1="98" x2="118.27" y2="118"/>
 <circle class="leader-dot" cx="118.27" cy="118" r="2"/>
-<text class="label" x="20" y="386.41">The spring holes lie past the jaws' and the spoil plate's right ends (dashed: behind this section),</text>
-<text class="label" x="20" y="402.41">.36 in out from the jaws: the #21 breaks out into air. Drawn in blank 1; each in turn.</text>
+<text class="label" x="20" y="386.41">The spring holes lie .36 in past the jaws' and the spoil plate's right ends, so neither is in</text>
+<text class="label" x="20" y="402.41">this section: the #21 breaks out into air. Drawn in blank 1; each in turn.</text>
 </svg>

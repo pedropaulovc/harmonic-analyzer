@@ -3,7 +3,7 @@
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="20">Setup 9: blacken every surface with the Oxpho-Blue</text>
   <path class="part-kept" d="M121.1 340 V163.6 A48.9 48.9 0 0 1 218.9 163.6 V340 Z"/>
-  <path class="active-face" fill="none" d="M121.1 340 V163.6 A48.9 48.9 0 0 1 218.9 163.6 V340 Z"/>
+  <path class="coating" d="M121.1 340 V163.6 A48.9 48.9 0 0 1 218.9 163.6 V340 Z"/>
   <circle class="holes" cx="170" cy="163.6" r="22.67"/>
   <rect class="part-threads" x="164.7" y="114.7" width="10.6" height="26.2"/>
   <text class="label" x="20" y="50">Front:</text>
@@ -14,7 +14,7 @@
   <circle class="leader-dot" cx="170" cy="120.7" r="2"/>
   <text class="label" x="266.9" y="112.7">the #1-72 hole's mouth</text>
   <polygon class="part-kept" points="480,340 595.57,340 595.57,299.6 536.9,299.6 536.9,114.7 480,114.7"/>
-  <polygon class="active-face" fill="none" points="480,340 595.57,340 595.57,299.6 536.9,299.6 536.9,114.7 480,114.7"/>
+  <polygon class="coating" points="480,340 595.57,340 595.57,299.6 536.9,299.6 536.9,114.7 480,114.7"/>
   <rect class="holes" x="555.1" y="299.6" width="17" height="40.4"/>
   <rect class="holes" x="480" y="140.95" width="56.9" height="45.3"/>
   <rect class="part-threads" x="503.15" y="114.7" width="10.6" height="26.25"/>
