@@ -116,7 +116,7 @@ ref = "deburring-set"
 
 [[tools]]
 id = "loupe"
-name = "10x measuring loupe with reticle"
+name = "10x measuring loupe, its reticle in .0039 in divisions"
 ref = "loupe-10x-reticle"
 
 [[setups]]
@@ -265,8 +265,8 @@ speed_kind = "other"
 tool = "hand-countersink"
 drilling = "none"
 sizing = "other"
-instruction = "Chamfer both bore mouths by hand to a leg of {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45°: the drum on a face on the bench, the countersink square in the bore, a few light turns clockwise at a time, even pressure. Between turns, blow out and rest the loupe on the face, looking straight down: the band from the bore's edge to the face is the leg. Stop at 2 reticle divisions (.004 each) all round. Then turn the drum over for the other mouth."
-inspection = "Each mouth, by the loupe on the face: the band {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} wide (1¼–2½ divisions) and even all round. Narrower somewhere: more light turns. Wider than 2½ divisions anywhere: scrap the drum and make another from Setup 1."
+instruction = "Chamfer both bore mouths by hand to a leg of {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45°: the drum on a face on the bench, the countersink square in the bore, a few light turns clockwise at a time, even pressure. Between turns, blow out and rest the loupe on the face, looking straight down: the band from the bore's edge to the face is the leg. Stop at 2 reticle divisions (.0039 each) all round. Then turn the drum over for the other mouth."
+inspection = "Each mouth, by the loupe on the face: the band {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} wide (1¼–2½ divisions of .0039) and even all round. Narrower somewhere: more light turns. Wider than 2½ divisions anywhere: scrap the drum and make another from Setup 1."
 gauge_checks = "other"
 
 [[setups.operations]]

@@ -74,6 +74,14 @@ turn_start_z_mm = 0.5
 # The feeler leaf the AR's tip is touched through in Setup 2 (the shop's
 # feeler gauges, cad/config/shop-equipment/gauges.toml feeler-gauges).
 touch_leaf_in = 0.002
+# The bore mouths' leg band, .006-.010 X 45° (the drawing's countersink
+# feature's leg; ruling Q10, auto-selected after timeout 2026-12-01, owner
+# may reverse). prechips' turned_bush adapter binds a countersink's
+# diameter and angle but not its leg, so the band's two ends are held here,
+# in lockstep with pd_transgear_knob_thrust_ring_spec.BORE_MOUTH_CHAMFER_LIMITS
+# (test_pd_transgear_knob_thrust_ring_process.py).
+mouth_leg_min_in = 0.006
+mouth_leg_max_in = 0.010
 
 [[tools]]
 id = "ar"
@@ -113,7 +121,7 @@ ref = "jig-files"
 
 [[tools]]
 id = "loupe"
-name = "10x measuring loupe with reticle"
+name = "10x measuring loupe, its reticle in .0039 in divisions"
 ref = "loupe-10x-reticle"
 
 [[tools]]
@@ -270,8 +278,8 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Chamfer both ends of the bore with the deburring set's countersink by hand to a leg of {{cad.countersink_bore_mouths_leg_min_in:.3dot}}–{{cad.countersink_bore_mouths_leg_max_in:.3dot}} × 45°, a few twists at a time. Between twists, blow out and rest the loupe on the face, looking straight down: the band from the bore's edge to the face is the leg. Stop at 2 reticle divisions (.004 each) all round. No burr standing on either face."
-inspection = "Each mouth, by the loupe on the face: the band {{cad.countersink_bore_mouths_leg_min_in:.3dot}}–{{cad.countersink_bore_mouths_leg_max_in:.3dot}} wide (1½–2½ divisions) and even all round. Narrower somewhere: a few more twists. Wider than 2½ divisions anywhere: scrap it; make another from Setup 1 on the bar."
+instruction = "Chamfer both ends of the bore with the deburring set's countersink by hand to a leg of {{process.mouth_leg_min_in:.3dot}}–{{process.mouth_leg_max_in:.3dot}} × 45°, a few twists at a time. Between twists, blow out and rest the loupe on the face, looking straight down: the band from the bore's edge to the face is the leg. Stop at 2 reticle divisions (.0039 each) all round. No burr standing on either face."
+inspection = "Each mouth, by the loupe on the face: the band {{process.mouth_leg_min_in:.3dot}}–{{process.mouth_leg_max_in:.3dot}} wide (1½–2½ divisions of .0039) and even all round. Narrower somewhere: a few more twists. Wider than 2½ divisions anywhere: scrap it; make another from Setup 1 on the bar."
 gauge_checks = "other"
 
 [[setups.operations]]

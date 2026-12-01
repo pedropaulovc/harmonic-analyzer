@@ -295,7 +295,7 @@ ref = "combination-square-starrett-c11h-12"
 
 [[tools]]
 id = "loupe"
-name = "10x measuring loupe with reticle"
+name = "10x measuring loupe, its reticle in .0039 in divisions"
 ref = "loupe-10x-reticle"
 
 [[tools]]
@@ -730,7 +730,7 @@ tool = "loupe"
 drilling = "none"
 sizing = "other"
 instruction = "The pin bore's rear mouth (the face opposite A): rest the loupe on that face over the bore, looking straight down; the band from the bore's edge to the face is the break's leg."
-inspection = "The band {{cad.pin_mouth_leg_min_in:.3dot}}–{{cad.pin_mouth_leg_max_in:.3dot}} wide (1½–2½ divisions) and even all round. Narrower somewhere: a few light turns of the deburring set's countersink there, then read again. Wider than 2½ divisions anywhere: scrap it and make another from Setup 1."
+inspection = "The band {{cad.pin_mouth_leg_min_in:.3dot}}–{{cad.pin_mouth_leg_max_in:.3dot}} wide (1½–2½ divisions of .0039) and even all round. Narrower somewhere: a few light turns of the deburring set's countersink there, then read again. Wider than 2½ divisions anywhere: scrap it and make another from Setup 1."
 gauge_checks = "other"
 
 [[setups.operations]]

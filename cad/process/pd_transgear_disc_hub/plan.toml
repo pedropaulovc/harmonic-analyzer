@@ -348,7 +348,7 @@ ref = "jig-files"
 
 [[tools]]
 id = "loupe"
-name = "10x measuring loupe with reticle"
+name = "10x measuring loupe, its reticle in .0039 in divisions"
 ref = "loupe-10x-reticle"
 
 [[tools]]
@@ -770,8 +770,8 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Chamfer both ends of the bore with the deburring set's countersink by hand to a leg of {{cad.bore_mouths_leg_min_in:.3dot}}–{{cad.bore_mouths_leg_max_in:.3dot}} × 45°, a few twists at a time. Between twists, blow out and rest the loupe on the face, looking straight down: the band from the bore's edge to the face is the leg. Stop at 2 reticle divisions (.004 each) all round. The spigot's end stays flat out to the mouth: no burr standing on it."
-inspection = "Each mouth, by the loupe on the face: the band {{cad.bore_mouths_leg_min_in:.3dot}}–{{cad.bore_mouths_leg_max_in:.3dot}} wide (1½–2½ divisions) and even all round. Narrower somewhere: a few more twists. Wider than 2½ divisions anywhere: scrap it and make another from Setup 1."
+instruction = "Chamfer both ends of the bore with the deburring set's countersink by hand to a leg of {{cad.bore_mouths_leg_min_in:.3dot}}–{{cad.bore_mouths_leg_max_in:.3dot}} × 45°, a few twists at a time. Between twists, blow out and rest the loupe on the face, looking straight down: the band from the bore's edge to the face is the leg. Stop at 2 reticle divisions (.0039 each) all round. The spigot's end stays flat out to the mouth: no burr standing on it."
+inspection = "Each mouth, by the loupe on the face: the band {{cad.bore_mouths_leg_min_in:.3dot}}–{{cad.bore_mouths_leg_max_in:.3dot}} wide (1½–2½ divisions of .0039) and even all round. Narrower somewhere: a few more twists. Wider than 2½ divisions anywhere: scrap it and make another from Setup 1."
 gauge_checks = "other"
 
 [[setups.operations]]
