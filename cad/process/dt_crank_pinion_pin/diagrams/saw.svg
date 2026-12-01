@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 200 px/in: the Ø.125 rod (process.stock_dia_in), the scribe .58 (process.saw_length_in) from the end faced in Op 80, the blade on its far side. The saw's vise jaws are schematic (not on record); the blade's kerf is not on record: drawn schematic, .04 wide, on the far side of the scribe, its feed down through the rod arrowed across it. The rod runs on to a break line. -->
+  <!-- Hand picture, from above, to scale at 200 px/in: the Ø.125 rod (process.stock_dia_in), the scribe .58 (process.saw_length_in) from the end faced in Op 70, the blade on its far side. The saw's vise jaws are schematic (not on record); the blade's kerf is not on record: drawn schematic, .04 wide, on the far side of the scribe, its feed down through the rod arrowed across it. The rod runs on to a break line. -->
   <rect class="paper" x="0" y="0" width="760" height="260"/>
-  <text class="title" x="20" y="22">Setup 4, Op 90: the pin's .58 piece off the rod's faced end, from above (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">Setup 4, Op 80: the pin's .58 piece off the rod's faced end, from above (to scale, 200 px/in)</text>
   <rect class="fixture-table" x="20" y="57.5" width="720" height="135"/>
   <rect class="part-kept" x="120" y="127.5" width="116" height="25"/>
   <path class="part-rest" d="M244 127.5L730 127.5L727 135.83L730 144.17L730 152.5L244 152.5Z"/>
@@ -12,7 +12,7 @@
   <rect class="cutter" x="236" y="95" width="8" height="90"/>
   <line class="arrow" x1="256" y1="98" x2="256" y2="124"/>
   <line class="datum" x1="120" y1="112" x2="120" y2="168"/>
-  <text class="datum-label" x="40" y="88">faced end (Op 80)</text>
+  <text class="datum-label" x="40" y="88">faced end (Op 70)</text>
   <line class="leader" x1="80" y1="92" x2="120" y2="120"/>
   <circle class="leader-dot" cx="120" cy="120" r="2"/>
   <line class="datum" x1="236" y1="160" x2="236" y2="200"/>

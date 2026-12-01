@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- To scale, 300 px/in, from above (the cross-slide at the bottom): the split bush Ø.500 x .60 (bush_dia_in, bush_length_in) in the 3-jaw on .50 (bush_grip_in), .10 proud of the jaw fronts, its nick at jaw 1; the Ø.125 rod (process.stock_dia_in) through it, its end .18 out of the bush's face (cad.outer_stickout_datum_mm); the rest of the 3 in piece runs back through the bush and the chuck into the spindle bore (hidden). The jaws and the chuck's body schematic (their sizes are not on record). The AR holder and insert schematic (no size on record), its point on the face it cuts. Hatched: the .02 faced off (process.face_allowance_in). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 3, Op 80: the AR tool faces the rod end square, .02 off (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 70: the AR tool faces the rod end square, .02 off (to scale, 300 px/in)</text>
   <rect class="fixture-vise" x="234" y="70" width="56" height="260"/>
   <rect class="clamp" x="290" y="125" width="180" height="150"/>
   <rect class="clamp" x="290" y="91" width="150" height="34"/>

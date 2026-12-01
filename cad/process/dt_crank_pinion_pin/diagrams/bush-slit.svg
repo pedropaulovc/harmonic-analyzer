@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, end on, to scale at 300 px/in: the Ø.500 x .60 bush (process.bush_dia_in) lying along the bench vise's jaws, its #30 hole (Ø.1285) through, the nick on its rim down; the junior hacksaw's blade (about .025 thick, the saw's set not on record) entering the top wall, opposite the nick, sawn down into the hole along the whole length. The bench vise's jaws are schematic (not on record). -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 2, Op 60: the bush in the bench vise, nick down; the junior hacksaw slits the top wall into the hole (to scale, 300 px/in)</text>
+  <rect class="fixture-vise" x="245.0" y="190" width="60" height="150"/>
+  <rect class="fixture-vise" x="455.0" y="190" width="60" height="150"/>
+  <circle class="part-kept" cx="380" cy="240" r="75.0"/>
+  <circle class="holes" cx="380" cy="240" r="19.28"/>
+  <path class="datum" d="M375 315.0L380 308.0L385 315.0Z"/>
+  <rect class="part-removed" x="376.25" y="165.0" width="7.50" height="55.72"/>
+  <path class="cutter" d="M376.25 70L383.75 70L383.75 185.0L376.25 185.0Z"/>
+  <line class="arrow" x1="410" y1="90" x2="410" y2="140"/>
+  <line class="centre-line" x1="225.0" y1="240" x2="535.0" y2="240"/>
+  <text class="label" x="430" y="80">junior hacksaw, straight down through the top wall</text>
+  <text class="label" x="430" y="96">into the hole, the bush's whole length</text>
+  <line class="leader" x1="428" y1="84" x2="383.75" y2="100"/>
+  <circle class="leader-dot" cx="383.75" cy="100" r="2"/>
+  <text class="label" x="535.0" y="345.0">nick on the rim, down</text>
+  <line class="leader" x1="533.0" y1="341.0" x2="385" y2="313.0"/>
+  <circle class="leader-dot" cx="385" cy="313.0" r="2"/>
+  <text class="label" x="40" y="360">bench vise jaws on the bush's Ø.500, across</text>
+  <line class="leader" x1="120" y1="348" x2="275.0" y2="330"/>
+  <circle class="leader-dot" cx="275.0" cy="330" r="2"/>
+</svg>
