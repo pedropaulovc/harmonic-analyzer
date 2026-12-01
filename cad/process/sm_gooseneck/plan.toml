@@ -371,7 +371,7 @@ beam = { axis = "x", hold = "plate", extent_mm = [0, "{{process.plate_length_mm}
 [[setups.operations]]
 steps = [
   { kind = "action", text = "Clamp plate A on the spoil board as the holding says; each strap's nut snug only." },
-  { kind = "action", text = "Console `M6 T99` (3D probe). Touch the back edge 1/2 in from each end, toward −Y, backing off +Y before moving along X; read Y at each touch." },
+  { kind = "action", text = "Console `M6 T99` (3D probe). Touch the back edge 1/2 in from each end, toward −Y, backing off +Y between; tap the plate round until the two Y readings agree within .002." },
   { kind = "action", text = "Tighten each strap's nut; touch both again." },
   { kind = "check", text = "The two Y readings within .002: the back edge lies along X." },
   { kind = "stop", text = "Over: nuts back to snug, tap the plate round, tighten, touch both again." },
@@ -463,7 +463,7 @@ beam = { axis = "x", hold = "plate", extent_mm = [0, "{{process.plate_length_mm}
 [[setups.operations]]
 steps = [
   { kind = "action", text = "Clamp plate B on the spoil board as the holding says; each strap's nut snug only." },
-  { kind = "action", text = "Console `M6 T99` (3D probe). Touch the back edge 1/2 in from each end, toward −Y, backing off +Y before moving along X; read Y at each touch." },
+  { kind = "action", text = "Console `M6 T99` (3D probe). Touch the back edge 1/2 in from each end, toward −Y, backing off +Y between; tap the plate round until the two Y readings agree within .002." },
   { kind = "action", text = "Tighten each strap's nut; touch both again." },
   { kind = "check", text = "The two Y readings within .002: the back edge lies along X." },
   { kind = "stop", text = "Over: nuts back to snug, tap the plate round, tighten, touch both again." },
@@ -543,7 +543,7 @@ machine = "PM-30MV table, spindle off / bench"
 indexing = "none"
 holding = "Plate A groove face up on the clean table, its two stud holes over the front T-slot, the channel's closed end toward the column and the arc toward you. Two 3/8-16 studs in T-nuts (LMS 1268) up through both plates; plate B turned over onto A, groove to groove, the two back edges flush and B slid along them until its milled arc meets A's with no step; a flange nut on each stud."
 datum = "The channel's closed end: the tube's end sits on it."
-diagram = { file = "diagrams/bend.svg", alt = "Plan of the form on the mill table bolted through its stud holes into the front T-slot: the tube's tail in the closed channel, its end on the channel's end; the tube pulled round the arc from pointing at the operator to pointing right, a little past square to the channel. The combination square on its side, its head on both back edges, its blade out to the right behind the leg; the leg's gap to the blade read at the head and 6 in farther out." }
+diagram = { file = "diagrams/bend.svg", alt = "Plan of the form on the mill table bolted through its stud holes into the front T-slot: the tube's tail in the closed channel, its end on the channel's end; the tube pulled round the arc from pointing at the operator to pointing right, a little past square to the channel. The combination square on its side, its head on both back edges in front of its blade, the blade out to the right 4 in behind their front end; the leg's gap to the blade read just past the head and 6 in farther out." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -573,7 +573,7 @@ speed_kind = "other"
 tool = "form"
 drilling = "none"
 sizing = "other"
-instruction = "Slide the square along the back edges until its blade's edge stands about 2 in behind their front end (where they meet the arc), the blade out to your right. Trial bend: pull the trial piece round the arc by hand, steadily, toward your right; hold it where the leg's back side stands the same gap from the blade's edge at the head and 6 in farther out (48 in rule): square, 90° on the form. Let it go: it springs back."
+instruction = "Slide the square along the back edges, its head in front of the blade, until the blade's edge is about 4 in behind their front end, the blade out to your right (clear of the leg at the widest wrap). Trial bend: pull the trial piece round the arc by hand, steadily, toward your right; hold it where the leg's back side has the same gap to the blade just past the head and 6 in farther out (48 in rule): 90° on the form. Let it go: it springs back."
 
 [[setups.operations]]
 instruction = "Both nuts off, plate B off. Lift the trial piece out of A's channel."
@@ -599,7 +599,7 @@ speed_kind = "other"
 tool = "form"
 drilling = "none"
 sizing = "other"
-instruction = "Pull the blank round the arc on the form as the trial, on past square: hold it where its gap to the blade's edge 6 in out is less than its gap at the head by the trial's springback × .105 in (6 in × tan 1°). Let it go: it springs back. Write that difference in the logbook."
+instruction = "Pull the blank round the arc on the form as the trial, on past square: hold it where its gap to the blade's edge 6 in out is less than its gap just past the head by the trial's springback × .105 in (6 in × tan 1°). Let it go: it springs back. Write that difference in the logbook."
 
 [[setups.operations]]
 instruction = "Both nuts off, plate B off. Lift the tube out of A's channel."
@@ -610,7 +610,7 @@ inspection = "Bend {{cad.bend_angle_min_deg:.0f}}–{{cad.bend_angle_max_deg:.0f
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Bend out of its band: back in the form as before (blank in A's channel, plate B on, flush, nuts tight, the square on the back edges). Under: pull on until the gap at the head less the gap 6 in out is .21 in more than the logbook's (2° more). Over: push the leg back past where it rests by the logbook's springback plus 1°, each degree .105 in on that difference. Then read it again as the op before."
+instruction = "Bend out of its band: back in the form as before (blank in A's channel, plate B on, flush, nuts tight, the square on the back edges). Under: pull on until the gap just past the head less the gap 6 in out is .21 in more than the logbook's (2° more). Over: push the leg back past where it rests by the logbook's springback plus 1°, each degree .105 in on that difference. Then read it again as the op before."
 
 # --- Setup 6: accept the bend -----------------------------------------------
 [[setups]]

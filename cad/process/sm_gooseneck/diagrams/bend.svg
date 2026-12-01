@@ -20,12 +20,12 @@
   <line class="leader" x1="282.2" y1="181.1" x2="232.0" y2="68.0"/>
   <text class="label" x="30.0" y="62.0">3/8-16 studs in T-nuts, flange nuts</text>
   <text class="label" x="275.0" y="54.5">plate B over plate A</text>
-  <rect class="cutter" x="335.7" y="100.0" width="17.8" height="54.0"/>
-  <rect class="cutter" x="353.5" y="136.2" width="195.6" height="17.8"/>
-  <text class="label" x="362.0" y="96.0">combination square, head on both back edges,</text>
-  <text class="label" x="362.0" y="112.0">blade&#8217;s edge 2 in behind their front end</text>
-  <line class="dims" x1="358.0" y1="154.0" x2="358.0" y2="195.0"/>
-  <line class="dims" x1="464.7" y1="154.0" x2="464.7" y2="187.5"/>
+  <rect class="cutter" x="335.7" y="100.7" width="213.4" height="17.8"/>
+  <rect class="cutter" x="335.7" y="118.5" width="17.8" height="44.4"/>
+  <text class="label" x="362.0" y="78.0">combination square, head on both back edges in front of</text>
+  <text class="label" x="362.0" y="94.0">its blade, the blade&#8217;s edge 4 in behind their front end</text>
+  <line class="dims" x1="358.0" y1="118.5" x2="358.0" y2="195.0"/>
+  <line class="dims" x1="464.7" y1="118.5" x2="464.7" y2="187.5"/>
   <line class="dims" x1="358.0" y1="166.0" x2="464.7" y2="166.0"/>
   <text class="label-halo" x="398.0" y="180.0">6 in</text>
   <text class="label" x="20.0" y="570.0">Spindle off, Z at the top. Back edges flush (the square&#8217;s head across both); B slid along them until no step at the arc&#8217;s joint.</text>
