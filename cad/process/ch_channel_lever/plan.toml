@@ -50,9 +50,9 @@
 # acceptable as the drawing's black oxide, replacing the 2026-11-21 Presto
 # Black PC9 ruling. Setup 6 blackens the levers with it by the maker's sheet
 # 076-200-546, "To Re-Blue Entire Gun", steps 1-7 (cad/config/shop-equipment/
-# consumables.oxpho-blue, which cites them), then oils them; the gloves, apron and
-# goggles are on hand (consumables.chemical-gloves-eye-protection); the #0
-# steel wool, alcohol and cotton swabs are to buy (none on record).
+# consumables.oxpho-blue, which cites them), then oils them; the gloves, apron,
+# goggles, #0 steel wool, alcohol and cotton swabs are on hand
+# (consumables.chemical-gloves-eye-protection, steel-wool-0, denatured-alcohol, cotton-swabs).
 #
 # Zeroing: Z0 the spoil plate's bare top before the blanks go on, the 3D
 # probe on it, kept for every load (the tool setter measures each

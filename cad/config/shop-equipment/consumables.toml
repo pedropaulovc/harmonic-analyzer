@@ -388,27 +388,36 @@ cite = [
 
 # The maker's sheet for Oxpho-Blue (076-200-546, "To Re-Blue Entire Gun"):
 # brighten with abrasive (#0 steel wool), clean with alcohol, apply with a
-# thumb-sized cotton swab. None was on record; to buy.
+# thumb-sized cotton swab. Confirmed on hand (owner, Pedro, 2026-11-30).
 [consumables.steel-wool-0]
 name = "#0 steel wool"
 kind = "abrasive"
-status = "to_order"
-note = "Not owned: to buy. The Oxpho-Blue blackening setups: a spot that will not darken is rubbed with it, then blued again."
-cite = ["Brownells instruction sheet 076-200-546 (see consumables.oxpho-blue)"]
+status = "on_hand"
+note = "On hand (owner confirmation 2026-11-30). The Oxpho-Blue blackening setups: a spot that will not darken is rubbed with it, then blued again."
+cite = [
+  "Owner (Pedro) 2026-11-30: confirmed on hand.",
+  "Brownells instruction sheet 076-200-546 (see consumables.oxpho-blue)",
+]
 
 [consumables.denatured-alcohol]
 name = "Denatured alcohol"
 kind = "solvent"
-status = "to_order"
-note = "Not owned: to buy. The Oxpho-Blue blackening setups: the part wiped clean of oil before bluing."
-cite = ["Brownells instruction sheet 076-200-546 (see consumables.oxpho-blue)"]
+status = "on_hand"
+note = "On hand (owner confirmation 2026-11-30). The Oxpho-Blue blackening setups: the part wiped clean of oil before bluing."
+cite = [
+  "Owner (Pedro) 2026-11-30: confirmed on hand.",
+  "Brownells instruction sheet 076-200-546 (see consumables.oxpho-blue)",
+]
 
 [consumables.cotton-swabs]
 name = "Cotton swabs"
 kind = "applicator"
-status = "to_order"
-note = "Not owned: to buy. The Oxpho-Blue blackening setups: a thumb-sized swab soaked in the solution."
-cite = ["Brownells instruction sheet 076-200-546 (see consumables.oxpho-blue)"]
+status = "on_hand"
+note = "On hand (owner confirmation 2026-11-30). The Oxpho-Blue blackening setups: a thumb-sized swab soaked in the solution."
+cite = [
+  "Owner (Pedro) 2026-11-30: confirmed on hand.",
+  "Brownells instruction sheet 076-200-546 (see consumables.oxpho-blue)",
+]
 
 # --- MHA-MS-01 stick: final polish (cad/process/ms_stick) --------------------
 
