@@ -590,7 +590,7 @@ tool = "drill-d"
 drilling = "twist_drill"
 sizing = "other"
 instruction = "Same file, `M6 T6`: D drill through each hub into the spoil plate in one feed, its full diameter {{process.drill_past_mm:in.3dot}} into the spoil plate; set 1200."
-diagram = { file = "diagrams/bore-d.svg", alt = "Section across the jaws at the hubs: the D drill, to scale and fed down, through the hub of the blank against the fixed jaw, its full diameter .020 into the spoil plate." }
+diagram = { file = "diagrams/bore-d.svg", alt = "Section at the hubs, left of the jaws (the jaws and parallels behind, dashed): the D drill, to scale and fed down, through the hub of the blank against the fixed jaw, its full diameter .020 into the spoil plate." }
 rpm = 1200
 feed = "{{process.drill_d_feed_per_min_mm:in.1f}} in/min"
 fluid = "drill"
@@ -606,7 +606,7 @@ tool = "drill-f"
 drilling = "twist_drill"
 sizing = "other"
 instruction = "Same file, `M6 T7`: F drill through each D hole into the spoil plate in one feed, its full diameter {{process.drill_past_mm:in.3dot}} into the spoil plate; set 1185."
-diagram = { file = "diagrams/bore-f.svg", alt = "Section across the jaws at the hubs: the F drill, to scale and fed down, opening the D hole of the blank against the fixed jaw, its full diameter .020 into the spoil plate." }
+diagram = { file = "diagrams/bore-f.svg", alt = "Section at the hubs, left of the jaws (the jaws and parallels behind, dashed): the F drill, to scale and fed down, opening the D hole of the blank against the fixed jaw, its full diameter .020 into the spoil plate." }
 rpm = 1185
 feed = "{{process.drill_f_feed_per_min_mm:in.1f}} in/min"
 fluid = "drill"

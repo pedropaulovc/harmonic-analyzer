@@ -14,9 +14,9 @@
 <rect class="part-removed" x="80.00" y="197.92" width="260.86" height="1.50"/>
 <path class="cutter" d="M258.24 196.42L258.24 60L251.64 63L245.03 60L238.43 63L231.83 60L225.22 60L225.22 196.42A16.51 3 0 0 0 258.24 196.42Z"/>
 <circle class="leader" cx="209.22" cy="100" r="5" fill="none"/>
-<path class="leader" d="M205.72 96.5L212.72 103.5M212.72 96.5L205.72 103.5"/>
+<circle class="leader-dot" cx="209.22" cy="100" r="1.6"/>
 <text class="label" x="199.22" y="96" text-anchor="end">T1, 1/2 in (drawn short), on a pass</text>
-<text class="label" x="199.22" y="112" text-anchor="end">along X, into the view, by hand jog</text>
+<text class="label" x="199.22" y="112" text-anchor="end">along X, out of the view, by hand jog</text>
 <text class="label" x="60.40" y="207.14" text-anchor="end">fixed jaw</text>
 <text class="label" x="360.46" y="207.14">moving jaw</text>
 <line class="leader" x1="140.00" y1="370.00" x2="84.13" y2="313.49"/>

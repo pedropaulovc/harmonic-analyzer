@@ -910,7 +910,7 @@ uses = ["dti", "dti-holder"]
 
 [[setups.operations]]
 instruction = "Jog Y only (X and Z stay) to the middle of the P2, P3 and P4 bars and write each reading in mm, + up, then back to P1: it must read 0 ±{{process.sweep_zero_return_mm:.3f}} mm, or the zero slipped: zero it there again and repeat the sweep. For each bar: d = its reading ÷ 25.4 − (its top-end L-to-R reading − P1's)."
-inspection = "Every d within ±{{process.seat_offset_max_mm:in.4dot}}: that bar's down face, where its notch is cut, stands within P1's (the saw's Z0), so its ledge stays inside {{cad.top_notch_ledge_min_in:.3dot}}–{{cad.top_notch_ledge_max_in:.3dot}}. Over: brush the riser and bars, reseat, tap down while closing, sweep again. Over twice: that bar to a later load, another of its x in. That one over too: the riser is out across its width; bars out, make a new riser (Setups 1 and 2), then this setup again from its first op."
+inspection = "Every d within ±{{process.seat_offset_max_mm:in.4dot}}: that bar's down face, where its notch is cut, stands within P1's (the saw's Z0), so its ledge stays inside {{cad.top_notch_ledge_min_in:.3dot}}–{{cad.top_notch_ledge_max_in:.3dot}}. Over: brush the riser and bars, reseat, tap down while closing, sweep again. Over twice: that bar to a later load, another of its x in. That one over too: the riser is out across its width; bars out, make a new riser (Setups 1 and 2), set it as in Op 170, then this setup again from its first op."
 gauge_checks = "other"
 
 [[setups.operations]]

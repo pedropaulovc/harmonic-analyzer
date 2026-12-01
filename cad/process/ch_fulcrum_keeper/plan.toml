@@ -750,7 +750,7 @@ instruction = "Jog Z up clear, back the tap out by hand; blow the hole and the b
 [[setups]]
 machine_kind = "other"
 title = "Deburr and inspect"
-uses = ["deburr", "square", "air-chamfer-steel", "stone"]
+uses = ["deburr", "air-chamfer-steel", "stone"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished keeper from the side and from above: the seat, the stepped foot top with its drilled foot hole, the crown with its tapped hole, the F-drilled bore, and where each is measured from." }

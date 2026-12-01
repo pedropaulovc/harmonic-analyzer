@@ -6,8 +6,6 @@
 <rect class="fixture-vise" x="50.00" y="350.41" width="324.16" height="14"/>
 <rect class="clamp" x="64.40" y="233.51" width="15.6" height="116.9"/>
 <rect class="clamp" x="344.16" y="233.51" width="15.6" height="116.9"/>
-<rect class="fixture-support" x="80.00" y="288.50" width="8.25" height="61.91"/>
-<rect class="fixture-support" x="332.60" y="288.50" width="8.25" height="61.91"/>
 <rect class="fixture-plate" x="80.00" y="250.00" width="260.86" height="38.50"/>
 <path class="part-kept" d="M80.00 250.00V230.15H96.51V236.16H129.53V230.15H146.04V250.00Z"/>
 <path class="part-kept" d="M146.04 250.00V230.15H162.55V236.16H195.57V230.15H212.08V250.00Z"/>
