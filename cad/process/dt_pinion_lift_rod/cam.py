@@ -195,11 +195,27 @@ def _crown_checks(plan: dict[str, Any], f: dict[str, Any], flats: list) -> None:
     end, middle = (p[f"crown_feeler_{k}_in"] * IN for k in ("end", "middle"))
     r_min = _solve(lambda r: _cap(r, half) - _cap(leaf, half) - end, half, leaf)
     r_max = _solve(lambda r: _cap(leaf, half) - _cap(r, half) - middle, leaf, 4 * leaf)
-    for key, value in (("crown_feeler_r_min_in", r_min), ("crown_feeler_r_max_in", r_max)):
+    for key, value in (
+        ("crown_feeler_r_min_in", r_min),
+        ("crown_feeler_r_max_in", r_max),
+    ):
         if not math.isclose(p[key], round(value / IN, 4), abs_tol=1e-9):
-            raise ValueError(f"process.{key} {p[key]:g}, the feeler passes R{value / IN:.4f}")
+            raise ValueError(
+                f"process.{key} {p[key]:g}, the feeler passes R{value / IN:.4f}"
+            )
     if not (r_lo - 1e-6 <= r_min and r_max <= r_hi + 1e-6):
         raise ValueError("the crown feelers pass a radius outside the drawing's band")
+    # Op 230's crown height band: the drawing's radius band over the bar's
+    # O.D. band, the shallowest R on the least O.D. to the tallest.
+    for key, value in (
+        ("crown_height_min", _cap(r_hi, d_lo / 2)),
+        ("crown_height_max", _cap(r_lo, d_hi / 2)),
+    ):
+        if not math.isclose(p[f"{key}_in"], round(value / IN, 4), abs_tol=1e-9):
+            raise ValueError(
+                f"process.{key}_in {p[f'{key}_in']:g}, the crown is {value / IN:.4f}"
+            )
+        _agree(plan, f"{key}_mm", p[f"{key}_in"] * IN)
     tall = _cap(r_lo, d_hi / 2)
     short = _cap(r_hi, d_lo / 2)
     for fl in flats:

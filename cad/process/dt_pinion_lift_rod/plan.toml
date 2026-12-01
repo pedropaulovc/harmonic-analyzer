@@ -98,7 +98,7 @@ trial_offcut_in = 1.0
 # .005; the R.1875 set here would allow .0474 on the least Ø.2492 bar
 # (cad.dome_far_form_chamfer_max; the adapter refuses more).
 dome_chamfer_in = 0.035
-# The crown check (Ops 120, 210): the radius gauges' 3/16 leaf across the
+# The crown check (Op 120): the radius gauges' 3/16 leaf across the
 # crown, feelers under it. A crown rounder than the leaf leaves a gap at
 # the leaf's ends, h(R) − h(.1875) over the .125 half-chord; a flatter one
 # at its middle, h(.1875) − h(R). At the drawing's R.18 the end gap is
@@ -110,6 +110,16 @@ crown_feeler_end_in = 0.0025
 crown_feeler_middle_in = 0.003
 crown_feeler_r_min_in = 0.1806
 crown_feeler_r_max_in = 0.1970
+# That check sets the ball turner on the trial offcut (a setting, not the
+# rod's acceptance). The rod's crown is judged in Op 230 by its height, the
+# apex reading less the root reading: the drawing's R.18–.20 on the
+# Ø.2492–.2500 bar, R.20 on Ø.2492 .20 − √(.20² − .1246²) = .0436 to R.18
+# on Ø.2500 .18 − √(.18² − .125²) = .0505, the adapter's
+# cad.dome_far_form_height_min/max (cam.py recomputes them).
+crown_height_min_in = 0.0436
+crown_height_max_in = 0.0505
+crown_height_min_mm = 1.1074
+crown_height_max_mm = 1.2827
 # The flats are stationed from the crown's root: the program cuts them from
 # the apex (X0) at the R.1875 crown's stations, which hold the root bands
 # for every crown in R.18–.20 (cam.py checks it); Op 310 reads them from
@@ -317,7 +327,7 @@ diagram = { file = "diagrams/trial-crown.svg", alt = "Op 110: the ball turner's 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Spindle stopped: hold the radius gauges' {{cad.dome_far_form_radius_in:fraction}} leaf (concave) square across the crown through the axis, at two places 90° apart, and try the feelers under it: the {{process.crown_feeler_end_in:.4dot}} leaf at either end of the radius leaf, the {{process.crown_feeler_middle_in:.3dot}} leaf at its middle."
-inspection = "Crown R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}: neither feeler enters (R{{process.crown_feeler_r_min_in:.4dot}}–{{process.crown_feeler_r_max_in:.4dot}}); no pip, flat or ring at the apex."
+inspection = "The ball turner's setting (the offcut is not the part; Op 230 judges the rod's crown): neither feeler enters, R{{process.crown_feeler_r_min_in:.4dot}}–{{process.crown_feeler_r_max_in:.4dot}}, inside the drawing's R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}; no pip, flat or ring at the apex."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -327,7 +337,6 @@ instruction = "The {{process.crown_feeler_end_in:.4dot}} feeler enters at an end
 [[setups]]
 machine_kind = "lathe"
 title = "Far end: face to length, form the crown"
-uses = ["radius", "feeler"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -389,23 +398,23 @@ diagram = { file = "diagrams/far-crown.svg", alt = "Op 200: the far end crowned 
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: look at the crown under the loupe, then hold the {{cad.dome_far_form_radius_in:fraction}} radius leaf square across it through the axis, at two places 90° apart, and try the feelers under it as Op 120."
-inspection = "No pip, flat or ring at the apex; crown R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}: neither the {{process.crown_feeler_end_in:.4dot}} feeler (ends) nor the {{process.crown_feeler_middle_in:.3dot}} (middle) enters."
+instruction = "Spindle stopped: look at the crown's apex under the loupe."
+inspection = "No pip, flat or ring at the apex."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A flat at the apex: the pivot is short of the axis: one more sweep with the cross slide in .001 (Op 200), then Op 210 again. A ring or point at the apex, or a feeler enters: scrap the rod and make another from Setup 1."
+instruction = "A flat at the apex: the pivot is short of the axis: one more sweep with the cross slide in .001 (Op 200), then Op 210 again. A ring or point at the apex: scrap the rod and make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Take the rod out and stand it on the front face against the 1-2-3 block as Op 150. With the height gauge read the crown's apex, then the crown's root: the crease where the crown meets the O.D., the scriber's tip run up the O.D. under the loupe until it leaves it. Write both readings down: Op 310 uses them."
-inspection = "Root (the body) {{cad.body_length_min_in:.2dot}}–{{cad.body_length_max_in:.2dot}} over the front face."
-gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.body_length_band_mm}}" }]
+inspection = "Root (the body) {{cad.body_length_min_in:.2dot}}–{{cad.body_length_max_in:.2dot}} over the front face; apex over the root {{process.crown_height_min_in:.4dot}}–{{process.crown_height_max_in:.4dot}} (crown R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}} on the Ø.2492–.2500 bar)."
+gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.body_length_band_mm}}" }, { gauge = "height-gauge", band_mm = ["{{process.crown_height_min_mm}}", "{{process.crown_height_max_mm}}"] }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Root outside {{cad.body_length_min_in:.2dot}}–{{cad.body_length_max_in:.2dot}}: scrap the rod and make another from Setup 1."
+instruction = "Root outside {{cad.body_length_min_in:.2dot}}–{{cad.body_length_max_in:.2dot}}, or the crown's height outside {{process.crown_height_min_in:.4dot}}–{{process.crown_height_max_in:.4dot}}: scrap the rod and make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -414,7 +423,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2dot}} high). One 1 in parallel of the 1/8 in thick set standing on edge, centred between the jaws, 1/16 in clear of each. The rod lying on its top edge along the jaws, the crown to the LEFT, gripped on its O.D., centred on the jaws: the crown {{process.vise_jaw_from_x0_mm:in.2dot}} in past the left jaw side, the front face as far past the right. Tap it down onto the parallel while closing the vise. Its top stands {{process.jaw_top_over_od_mm:in.3dot}} under the jaw tops. The back flat lies on the overhang left of the jaws; the front flat runs just past the right jaw side; the cutter works down between the jaw faces, clear of them."
+holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2dot}} high). One 1 in parallel of the 1/8 in thick set standing on edge, centred between the jaws, 1/16 in clear of each. The rod lying on its top edge along the jaws, the crown to the LEFT, gripped on its O.D., centred on the jaws: the crown {{process.vise_jaw_from_x0_mm:in.2dot}} in past the left jaw side, the front face as far past the right. Tap it down onto the parallel while closing the vise. Its top stands {{process.jaw_top_over_od_mm:in.3dot}} under the jaw tops. The back flat lies on the overhang left of the jaws; the front flat at the jaws' right end, running just past their side; the cutter works down between the jaw faces, clear of them."
 datum = "Program dt-pinion-lift-rod-01-flats (`cam:dt_pinion_lift_rod`). `G54`: X0 the crown's apex, +X along the rod toward the front face; Y0 the rod's axis; Z0 the top of the O.D. The file opens with `M6 T1`: the end mill goes in there."
 diagram = { file = "diagrams/flats.svg", alt = "The crowned rod lying along the vise jaws on a parallel; the 1/8 in end mill cuts both flats on top, the back flat on the left overhang." }
 envelope = { x_span_mm = ["{{cad.length_mm}}", "{{process.em_eighth_dia_mm}}"], y_span_mm = ["{{cad.stock_dia_mm}}", "{{process.em_eighth_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.stock_dia_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.flat_back_across_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_eighth_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_eighth_projection_min_mm}}"] }

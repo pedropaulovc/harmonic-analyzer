@@ -40,6 +40,8 @@ def test_context_accepts_the_plan() -> None:
     [
         ("crown_feeler_r_min_in", 0.1800, "crown_feeler_r_min_in"),
         ("crown_feeler_r_max_in", 0.2000, "crown_feeler_r_max_in"),
+        ("crown_height_min_in", 0.0439, "crown_height_min_in"),
+        ("crown_height_max_mm", 1.30, "crown_height_max_mm"),
     ],
 )
 def test_a_feeler_radius_off_the_recipes_is_refused(key, value, detail) -> None:
