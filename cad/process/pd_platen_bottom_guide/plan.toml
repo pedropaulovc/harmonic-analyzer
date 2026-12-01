@@ -484,7 +484,7 @@ instruction = "Over {{cad.rear_face_depth_max_in:.3dot}}: wipe F and the stacks 
 [[setups]]
 machine_kind = "other"
 title = "Ends to the length; drill and tap the four lock holes"
-uses = ["probe"]
+uses = ["probe", "square"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"

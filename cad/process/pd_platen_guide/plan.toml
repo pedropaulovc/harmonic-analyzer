@@ -408,14 +408,14 @@ instruction_detailed = "3D probe: touch the fixed jaw's face beside the blank to
 
 [[setups.operations]]
 instruction = "`G54` Z0: the skimmed underside, the face up's high point less the {{process.underside_skim_mm:in.3dot}} skim."
-instruction_detailed = "3D probe, ball over the face up at both ends and the middle; at the highest: `G10 L20 P1 Z{{process.underside_skim_mm:in.4dot}}` (the skim). Probe out; console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
+instruction_detailed = "3D probe, ball over the face up at both ends and the middle; at the highest: `G10 L20 P1 Z{{process.underside_skim_mm:in.4dot}}` (the skim). Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-platen-guide-01-underside (`M6 T1`, 1/2 in end mill; set 2450: the display rests near 2485, not 2380): skim the face up at Z0, in passes along the rail no wider than {{process.face_stepover_max_mm:in.3dot}}. A cold-finished patch left: `G10 L20 P1 Z(the DRO Z + .0050)`; run it again. Unclamp; mark this face U (the underside) with marking fluid."
+instruction = "Run pd-platen-guide-01-underside (`M6 T1`, 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet; set 2450: the display rests near 2485, not 2380): skim the face up at Z0, in passes along the rail no wider than {{process.face_stepover_max_mm:in.3dot}}. A cold-finished patch left: `G10 L20 P1 Z(the DRO Z + .0050)`; run it again. Unclamp; mark this face U (the underside) with marking fluid."
 settings = "em-half-carbide-1018-3439-face"
 inspection = "U is the slide face on MHA-PD-07, Ra {{cad.bottom_face_finish_callout}} µin: one even end-mill finish end to end, no cold-finished patch, tear or chatter, by eye and fingernail. Torn or chattered: check the end mill's edges and the grip, then lower Z0 .005 as above and run it again."
 gauge_checks = "other"
@@ -543,7 +543,7 @@ instruction = "Over {{cad.rear_face_depth_max_in:.3dot}}: wipe F and the stacks 
 [[setups]]
 machine_kind = "other"
 title = "Ends to the length; drill and tap the nine holes"
-uses = ["probe"]
+uses = ["probe", "square"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -722,7 +722,7 @@ tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
 instruction = "Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), but not U's edges (the slide face): those with the smooth file, stroked along them only, never across U."
-inspection = "No burr stands proud of any face or end; U still flat and even."
+inspection = "No burr stands proud of any face or end; U on the surface plate does not rock; no raised burr at its filed edges by fingernail."
 gauge_checks = "other"
 
 [[setups.operations]]
