@@ -189,8 +189,13 @@ NUMERAL_DEPTH_KEEP = {"NumeralDepth": (0.229, 0.138)}
 # The dimension lands on the upper chamfer: its text stands left of that
 # corner, between the numeral depth's block and detail F's NUMERAL HEIGHT
 # (run 20261129T170322150Z: placed below, its line crossed the numeral
-# depth's block).
-SECTION_KEEP = {**NUMERAL_DEPTH_KEEP, "RuledEdgeChamferSize": (0.252, 0.168)}
+# depth's block).  Centred at y 0.168, its last row stood level with the
+# extension lines, whose overshoot and lower arrowhead ran into FULL
+# LENGTH's final H (machinist review of farm run 20261201T053522229Z, 2 of
+# 3, rule 14).  The block now hangs under the lower extension line (about
+# 0.1635), its top 1.5 mm below it and its foot about 2 mm over the numeral
+# depth's block (top about 0.145), the dimension line run down to it.
+SECTION_KEEP = {**NUMERAL_DEPTH_KEEP, "RuledEdgeChamferSize": (0.252, 0.155)}
 
 # The sheet's notes (ms_stick_callouts), for the feature export: declared on
 # the drawing, so the part's recipe does not re-key on them.
