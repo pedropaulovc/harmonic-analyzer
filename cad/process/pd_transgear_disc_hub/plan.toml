@@ -131,7 +131,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Fixture to make", "Setup 3's flange mandrel, 1/2 in 1018 CF round, O.D. as bought: foot {{process.mandrel_body_mm:in.3dot}} ±.005 from the seat; pilot {{process.mandrel_pilot_length_mm:in.3dot}} long, finished after Setup 2 until the hub's bore slides on by hand, no shake (about Ø.3125); tapped #8-32 .65 deep. Clamp: #8-32 × 5/8 socket head cap screw, brass #10 washer."],
+  ["Fixture to make", "Setup 3's flange mandrel, 1/2 in 1018 CF round, O.D. as bought: foot {{process.mandrel_body_mm:in.3dot}} ±.005 from the seat; pilot {{process.mandrel_pilot_length_mm:in.3dot}} long, finished after Setup 2 until the hub's bore slides on by hand, no shake (about Ø.3135); tapped #8-32 .65 deep. Clamp: #8-32 × 5/8 socket head cap screw, brass #10 washer."],
   ["Gauge", "The MHA-PD-06 disc, its bore reamed, tries the spigot (Op 110); a #0-80 screw tries the set-screw tap."],
 ]
 
@@ -326,11 +326,13 @@ orient_band_mm = 0.1337
 # step's top above them (12.643) and the collet gauge (6.3): 289.15, rounded
 # down to .01 in. cam.py recomputes it. The guide is 3 1/8 in (79.375)
 # overall, its sellers' size and the most it can stand below the collet
-# face. That leaves 209.68 (8.25 in) for the tap, point to the wrench's
-# centre hole: a #0-80 tap is about 1.6 in long, gripped well up its shank
-# in the small T-handle wrench, so no stop check is printed (traveler review
-# 2026-12-01: a check that cannot fail earns no op).
+# face. That leaves tap_wrench_reach_max_mm, 209.677 rounded down to .01 in
+# (8.25 in), for the tap, point to the wrench's centre hole: a #0-80 tap is
+# about 1.6 in long, gripped well up its shank in the small T-handle
+# wrench, so no stop check is printed (traveler review 2026-12-01: a check
+# that cannot fail earns no op).
 tap_stack_max_mm = 289.052
+tap_wrench_reach_max_mm = 209.55
 # Speeds and feeds: the shop settings (cad/process/shop/pd.toml, the
 # MHA-PD-22 and MHA-PD-17 blocks, sourced there): the spots and the drills
 # 2800 rpm × .001 in/rev = 2.8 in/min. cam.py refuses a feed that is not its
@@ -754,7 +756,7 @@ tool = "drill-3-64"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-0-80" }
 instruction = "Same file, `M6 T4` (3/64, at least {{process.tap_tool_out_min_in:.2dot}} out of the chuck): down through the step into the bore, its full diameter to the bore's axis ({{cad.set_screw_tap_into_axis_in:.3dot}} below the top line), {{process.peck_3_64_mm:in.3dot}} pecks with full retract; set 2800. The file ends with the spindle stopped."
-diagram = { file = "diagrams/cross-drill.svg", alt = "Op 310, to scale, the two views of Op 300's picture: the 3/64 at the end of its feed down through the step, its full diameter at the bore's axis." }
+diagram = { file = "diagrams/cross-drill.svg", alt = "Op 310, to scale, the two views of Setup 4's picture: the 3/64 at the end of its feed down through the step, its full diameter at the bore's axis." }
 settings = "pd-hub-drill-3-64-c360"
 hole_depth_mm = "{{cad.set_screw_tap_into_axis_mm}}"
 peck = { step_mm = 1.0, retract = "full" }

@@ -5,7 +5,7 @@
   <rect class="clamp" x="230.00" y="175.00" width="115.00" height="90.00"/>
   <rect class="clamp" x="415.00" y="175.00" width="115.00" height="90.00"/>
   <rect class="fixture-vise" x="230.00" y="265.00" width="300.00" height="133.00"/>
-  <rect class="part-rest" x="345.00" y="150.00" width="70.00" height="105.00"/>
+  <rect class="clamp" x="345.00" y="150.00" width="70.00" height="105.00"/>
   <rect class="part-kept" x="372.16" y="103.80" width="15.68" height="46.20"/>
   <path class="hidden" d="M371.25 150.0L371.25 255.0M388.75 150.0L388.75 255.0"/>
   <rect class="part-kept" x="371.25" y="255.00" width="17.50" height="107.80"/>

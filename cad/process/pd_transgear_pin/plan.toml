@@ -695,14 +695,14 @@ inspection = "Dome R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "If the {{process.dome_far_leaf_radius_max_in:fraction}} leaf shows light at the apex, a flat or a step (the rim still full): file again from the rim inward, then Op 300 again. The {{process.dome_far_leaf_radius_min_in:fraction}} leaf touching at the apex (the dome stands too high): a few light strokes across the apex only, then Op 300 again."
+instruction = "If the {{process.dome_far_leaf_radius_max_in:fraction}} leaf shows light at the apex, a flat or a step (the rim still full): file again from the rim inward, then Op 300 again. The {{process.dome_far_leaf_radius_min_in:fraction}} leaf touching at the apex (the dome stands too high): a few light strokes across the apex only; take the pin out of the bush and read seat to apex again as in Op 270. Under {{cad.far_end_station_min_in:.3dot}}: scrap the pin and make another from Op 40, the blank rechucked as in Setup 1's Holding; else the pin back in the bush and Op 300 again."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "die"
 drilling = "none"
 sizing = "other"
-instruction = "The #4-40 die in the die stock, opened by its adjusting screw, its largest, lettered face down toward the tip. Start it on the filed dome; after the first turn stand a small square on the vise's jaws against the stock's face, two ways at 90°, and bring it square. A half turn on and a quarter back; run it down to the bush's top face, the shoulder, and back it off."
+instruction = "The #4-40 die in the die stock, opened by its adjusting screw to cut its largest; its lettered face down toward the tip. Start it on the filed dome; after the first turn stand a small square on the vise's jaws against the stock's face, two ways at 90°, and bring it square. A half turn on and a quarter back; run it down to the bush's top face, the shoulder, and back it off."
 diagram = { file = "diagrams/tip-die.svg", alt = "The pin in the split bush in the bench vise's soft jaws, tail up; the #4-40 die in its stock on the tail, run down toward the shoulder." }
 feed = "by hand, die stock"
 fluid = "thread"
@@ -722,7 +722,7 @@ inspection = "The nut runs on without forcing and without shake you can feel, no
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "If tight on the nut: close the die, its adjusting screw backed out an eighth of a turn and the stock's side screws tightened, the pin back in the bush, run the die down again as in Op 330, then Op 340 again. The nut stopping further than {{cad.thread_incomplete_max_in:.2dot}} short of the shoulder: run the die down again, back face leading, firmly to the shoulder, then Op 340 again. Shake, a torn thread, or still short: scrap the pin and make another from Op 40, the blank rechucked as in Setup 1's Holding."
+instruction = "If tight on the nut: close the die, its adjusting screw backed out an eighth of a turn and the stock's side screws tightened, the pin back in the bush, run the die down again as in Op 330, then Op 340 again. If the nut stops further than {{cad.thread_incomplete_max_in:.2dot}} short of the shoulder: the pin back in the bush, run the die down again, back face leading, firmly to the shoulder, then Op 340 again. Shake, a torn thread, or still short: scrap the pin and make another from Op 40, the blank rechucked as in Setup 1's Holding."
 
 [[setups]]
 machine_kind = "lathe"
@@ -787,7 +787,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the {{process.dome_datum_leaf_radius_max_in:fraction}} leaf shows light at the apex, a flat or a step (the rim still full): file again from the rim inward, then Op 400 again. The {{process.dome_datum_leaf_radius_min_in:fraction}} leaf touching at the apex (the dome stands too high): a few light strokes across the apex only, then Op 400 again."
+instruction = "If the {{process.dome_datum_leaf_radius_max_in:fraction}} leaf shows light at the apex, a flat or a step (the rim still full): file again from the rim inward, then Op 400 again. The {{process.dome_datum_leaf_radius_min_in:fraction}} leaf touching at the apex (the dome stands too high): a few light strokes across the apex only; read the head again from the seat face to the apex as in Op 360. Under {{process.head_face_min_in:.3dot}} (the head land would fall under {{cad.shoulder_min_in:.3dot}}): scrap the pin and make another from Op 40, the blank rechucked as in Setup 1's Holding; else Op 400 again."
 
 [[setups]]
 machine_kind = "other"
