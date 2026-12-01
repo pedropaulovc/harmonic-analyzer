@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 640" width="760" height="640" font-family="sans-serif" font-size="13">
   <!-- Plan and section at 3.6 px/mm: 1/16 drill (Ø1.5875 mm = r 2.86 px, 5.72 px wide)
        pecked 1D through both alignment pin pilot holes into the spoil plate. -->
-  <rect class="paper" x="0" y="0" width="760" height="660"/>
+  <rect class="paper" x="0" y="0" width="760" height="640"/>
   <text class="title" x="20" y="24">Setup 2, M6 T3: 1/16 drill on the 2x alignment pin pilot holes (3.6 px/mm)</text>
   <rect class="clamp" x="74.4" y="47.6" width="571.2" height="32.4"/>
   <rect class="clamp" x="74.4" y="217.2" width="571.2" height="32.4"/>

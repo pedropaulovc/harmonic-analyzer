@@ -38,11 +38,14 @@
 # r stands r + .09 tan 30° − r/cos 30° = .052 − .155 r above the flat:
 # .046 for a Ø2 mm ball, clear of the .040 collar. The ball's far side stays
 # inside the flat's inner end (.25 + r, under the 1/8 cutter's end at
-# .34 − (.0625 − √(.0625² − .0472²)) = .318 at Y ±.0472). The table then
-# moves the shaft Y ±.0472 under the ball (Y0, the axis, stands from Op
-# 270): the ball's centre stays within .0472 + r of the axis, under .125 for
-# any ball up to Ø.15 in, so it never meets a jaw face, and the contact stays
-# on the flat (|Y| < .092). Tipped 30°, the indicator reads 1/cos 30° = 1.155
+# .34 − (.0625 − √(.0625² − .0472²)) = .318 at Y ±.0472). The indicator sits
+# off the spindle, so Op 270's Y0 does not place it: the ball is centred
+# between the jaws by eye (within .02 of the axis), then moved ±.0472 from
+# there with incremental G1 at F2.0, watching the dial (its 0.14 mm range
+# runs out past about 3° of roll). Its centre stays within .02 + .0472 + r
+# = .067 + r of the axis, under .125 for any ball up to Ø.11 in (2.9 mm), so
+# it never meets a jaw face, and the contact stays on the flat (|Y| ≤ .067
+# < .092). Tipped 30°, the indicator reads 1/cos 30° = 1.155
 # × the true rise, so two readings .0944 (2.398 mm) apart within 0.025 mm
 # hold the true rise to .022 mm and the flat level to atan(.022/2.398) = 0.5°,
 # inside the title block's ±1° angle.
@@ -520,7 +523,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.stock_dia_mm}}", along
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], clamp_mm = ["{{process.vise_jaw_from_x0_mm}}", "{{process.vise_jaw_to_x0_mm}}"], section_mm = { diameter = "{{cad.stock_dia_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Spindle stopped. The lever indicator on its magnetic base on the mill's head, its stylus pointing −X and tipped down about 30°. MDI `G0 Y0` (Y0 unchanged from Op 270: same fixed jaw, same O.D.). Jog the stylus into the gap from the jaws' right end, over the datum-end tip and the full-O.D. collar behind it, its ball just above the middle of the flat, about .17 in from the jaws' end; Z down until the dial reads mid-range. MDI `G0 Y-.0472`, read the dial; `G0 Y.0472`, read it again."
+instruction = "Spindle stopped. The lever indicator on its magnetic base on the mill's head, its stylus pointing −X, tipped down about 30°. Jog its ball into the gap from the jaws' right end, over the tip and the full-O.D. collar, centred between the jaws by eye, just above the middle of the flat (about .17 in in); Z down until the dial reads mid-range. Watching the dial (at its stop: Feed Hold, then Op 330): `G91 G1 Y-.0472 F2.0`, read; `G1 Y.0944`, read; `G1 Y-.0472`; `G90`."
 inspection = "The two readings within 0.025 mm (.001 in) of each other: the flat level across, inside the title block's ±1° angle."
 gauge_checks = "other"
 diagram = { file = "diagrams/level-flat.svg", alt = "Op 320, to scale: a section across the jaws through the datum-end flat, the lever indicator's ball on it at Y −.0472 and +.0472, clear of both jaw faces; from the front, the stylus tipped down 30° entering the jaws' right end over the datum-end tip and the full-O.D. collar, its ball on the flat's middle." }
@@ -529,7 +532,7 @@ diagram = { file = "diagrams/level-flat.svg", alt = "Op 320, to scale: a section
 instruction = "Readings further apart: Z up until the ball clears the flat, roll the shaft a touch about its axis in the snug jaws to lower the high side, and repeat Op 320."
 
 [[setups.operations]]
-instruction = "Tighten the vise, tap the shaft down onto the parallel, and repeat Op 320's two readings: still within 0.025 mm, else back to Op 330. Then Z up, the stylus out of the gap and the indicator off the head."
+instruction = "Z up until the ball clears the flat. Tighten the vise and tap the shaft down onto the parallel; Z down to mid-range again and repeat Op 320's two readings: still within 0.025 mm, else back to Op 330. Then Z up, the stylus out of the gap and the indicator off the head."
 
 [[setups.operations]]
 instruction = "`G54` Y0 the shaft's axis and X0 the far-end tip: 3D probe, as Op 270."
