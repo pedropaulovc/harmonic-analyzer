@@ -21,8 +21,9 @@
 # the least (ch_rocker_hub_land.STRAP_HOLE_PROVEN, BOND_CLEARANCE), so a land
 # in the aim holds the drawing's clearance in every strap of the lot. Owner
 # ruling 2026-11-30 (traveler review Q2, option 3): the strap traveler proves
-# every hole .3998-.4008 with the .400 and .401 minus pins, so the aim is
-# .3978-.3993. The made-to-fit
+# every hole .3998-.4010 with the .400 and .401 minus pins (+0/-.0002),
+# so the aim is .3980-.3993 (the ruling's .3978 raised to .3980: a .401
+# minus pin at its full size only proves the hole under .4010). The made-to-fit
 # check on the lathe: the land slides by hand into a finished strap's reamed
 # hole with no shake. The pair actually bonded is accepted where it is
 # joined, at the rocker arm traveler's dry fit (cad/process/ch_rocker_arm,
@@ -69,7 +70,7 @@ quantity = 20
 # the strap traveler proves, the largest hole less the greatest clearance to
 # the smallest less the least (ch_rocker_hub_land.LAND_WINDOW;
 # test_ch_rocker_hub_drawing binds both).
-land_min_in = 0.3978
+land_min_in = 0.3980
 land_max_in = 0.3993
 stock_dia_in = 0.5
 # The piece Setup 1 saws off the bar: it makes the 20 hubs (prechips'

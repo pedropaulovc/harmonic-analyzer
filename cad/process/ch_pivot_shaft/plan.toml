@@ -486,7 +486,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.stock_dia_mm}}", along
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], clamp_mm = ["{{process.vise_jaw_from_x0_mm}}", "{{process.vise_jaw_to_x0_mm}}"], section_mm = { diameter = "{{cad.stock_dia_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Console `M6 T1` (the 1/8 in end mill, out as Op 290). Spindle stopped: jog X by eye over the middle of the datum-end flat (between the jaws, at the right); MDI `G0 Y-.0472` (Y0 unchanged from Op 270: same fixed jaw, same O.D.; the cutter's edge then stands .015 in clear of each jaw face). Lower it until it just drags a .002 feeler leaf on the flat; note the DRO Z. Do the same after `G0 Y.0472`."
+instruction = "Console `M6 T1` (the 1/8 in end mill, out as Op 290). Spindle stopped: jog X by eye over the middle of the datum-end flat (between the jaws, at the right); MDI `G0 Y-.0472` (Y0 unchanged from Op 270: same fixed jaw, same O.D.; the cutter's edge then stands .015 in clear of each jaw face). Lower it until it just drags a .002 feeler leaf on the flat; note the DRO Z. Raise Z clear, `G0 Y.0472`, and touch and note the same way."
 inspection = "The two Z readings within .001 in of each other: the flat level across, inside the title block's ±1° angle."
 gauge_checks = "other"
 

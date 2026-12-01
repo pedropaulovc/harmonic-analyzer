@@ -1,0 +1,9 @@
+# What fails past each numeric check ch_rocker_hub_land asserts
+# (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "LAND_WINDOW"
+    kind: gap
+    reason: "a land goes tight or loose in some proven hole"
+    source: "owner ruling Pedro 2026-11-30, traveler campaign Q2 option 3: the strap hole proven by the .400 minus pin entering and the .401 minus pin (+0/-.0002) not (STRAP_HOLE_PROVEN, .3998-.4010); the largest hole less the greatest BOND_CLEARANCE to the smallest less the least, -.0020/-.0007 (.3980-.3993), inside land_range over that band"
+    basis: worst_case

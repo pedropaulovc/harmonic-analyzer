@@ -37,9 +37,9 @@ def test_the_bonded_land_slides_into_every_reamed_hole() -> None:
     assert fit.BOND_CLEARANCE == pytest.approx((0.0127, 0.0762))
     assert fit.LAND_RANGE == pytest.approx((-0.0762, 0.0))
     # One micrometer window takes every hole the strap traveler proves
-    # (.400 minus pin in, .401 minus pin out: .3998-.4008): .3978-.3993.
-    assert land.STRAP_HOLE_PROVEN == pytest.approx((0.02032, -0.00508))
-    assert land.LAND_WINDOW == pytest.approx((-0.05588, -0.01778))
+    # (.400 minus pin in, .401 minus pin out: .3998-.4010): .3980-.3993.
+    assert land.STRAP_HOLE_PROVEN == pytest.approx((0.0254, -0.00508))
+    assert land.LAND_WINDOW == pytest.approx((-0.0508, -0.01778))
     for hole in land.STRAP_HOLE_PROVEN:
         for land_dev in land.LAND_WINDOW:
             gap = hole - land_dev
@@ -175,7 +175,7 @@ def test_the_traveler_land_window_reads_the_drawing_clearance() -> None:
     plan_text = (CAD_ROOT / "process/ch_rocker_hub/plan.toml").read_text("utf-8")
     p = tomllib.loads(plan_text)["parameters"]
     # The lot is turned to one micrometer window that takes the drawing's
-    # clearance in every hole the strap traveler proves (.3978-.3993), then each
+    # clearance in every hole the strap traveler proves (.3980-.3993), then each
     # land is tried in a strap hole: no hole is read with plug gauges.
     nominal = rocker.HUB_DIA / 25.4
     assert p["land_min_in"] == pytest.approx(nominal + land.LAND_WINDOW[0] / 25.4)

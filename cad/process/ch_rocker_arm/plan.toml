@@ -93,7 +93,7 @@ quantity = 20
 # not cut again); its length, the .32 MIN supply length (ch_rocker_hub_spec
 # SUPPLY_LENGTH_MIN) to .35, the .34 the hub traveler parts at plus .01 for
 # the blade's wander; Setup 2 sets a longer hub aside.
-hub_land_min_in = 0.3978
+hub_land_min_in = 0.3980
 hub_land_max_in = 0.3993
 hub_supply_length_min_in = 0.32
 hub_supply_length_max_in = 0.35
