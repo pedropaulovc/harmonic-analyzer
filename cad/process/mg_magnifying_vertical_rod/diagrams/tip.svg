@@ -39,8 +39,8 @@
   <line class="dims" x1="335.0" y1="277.5" x2="335.0" y2="336"/>
   <line class="dims" x1="470" y1="239.5" x2="470" y2="336"/>
   <text class="label" x="355.0" y="324">{{process.end_stickout_in:.2dot}} out (tip)</text>
-  <line class="leader" x1="420.0" y1="220.8" x2="390.0" y2="290"/>
-  <text class="label" x="320.0" y="304">#4-40 blank, shoulder at Z{{cad.step_datum_out_far_z_mm:in.2dot}}</text>
+  <line class="leader" x1="450.0" y1="216.8" x2="486.0" y2="344"/>
+  <text class="label" x="486.0" y="358">#4-40 blank, shoulder at Z{{cad.step_datum_out_far_z_mm:in.2dot}}</text>
   <text class="label" x="552.0" y="300">facing the sawn end,</text>
   <text class="label" x="552.0" y="316">.03 off, to Z+{{process.tip_stub_in:.2dot}}</text>
 </svg>

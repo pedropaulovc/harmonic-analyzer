@@ -191,7 +191,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Scribe {{process.blank_length_in:.2dot}} in from the bar's end and saw on the waste side of the scribe. Then saw a {{process.trial_offcut_in:.2dot}} in trial offcut the same way. File the burr off the offcut's end that goes into the jaws (the blank's ends are faced off later)."
+instruction = "Scribe {{process.blank_length_in:.2dot}} in from the bar's end and saw on the waste side of the scribe. Then saw a {{process.trial_offcut_in:.2dot}} in trial offcut the same way."
 feed = "saw arm lowered by hand"
 
 [[setups]]
@@ -385,7 +385,7 @@ instruction = "Set the bit to the bar's radius, about R{{cad.dome_far_form_radiu
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Inner frame parallel to the axis: bring the carriage up until the bit's tip just touches the faced end; lock the carriage and zero the DRO Z. The pivot is now one radius behind the faced plane, so the apex stays on it. The carriage stays locked until the dome is done."
+instruction = "Inner frame parallel to the axis, the cross slide set so the bit's tip meets the faced end within .04 of its centre (on the flat inside the chamfer, never on the chamfer): bring the carriage up until the tip just touches; lock the carriage and zero the DRO Z. The pivot is now one radius behind the faced plane, so the apex stays on it. The carriage stays locked until the dome is done."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -449,7 +449,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Ball turner in its holder, bit as set in Op 220 (set screw untouched), inner frame parallel to the axis: bring the carriage up until the tip just touches the faced end; lock the carriage and zero the DRO Z. It stays locked until the dome is done."
+instruction = "Ball turner in its holder, bit as set in Op 220 (set screw untouched), inner frame parallel to the axis, the cross slide set so the tip meets the faced end within .04 of its centre (on the flat inside the chamfer, never on the chamfer): bring the carriage up until the tip just touches; lock the carriage and zero the DRO Z. It stays locked until the dome is done."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -485,7 +485,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished rod: the #4-40 thread, the relief, the 1/4 body and the R.13 dome." }
+diagram = { file = "diagrams/inspect.svg", alt = "The finished rod: the shoulder's outer edge to break; the #4-40 thread, the relief, the 1/4 body and the R.13 dome left as they are." }
 
 [[setups.operations]]
 speed_kind = "other"

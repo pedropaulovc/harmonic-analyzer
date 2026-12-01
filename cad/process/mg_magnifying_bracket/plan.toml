@@ -268,9 +268,11 @@ vise_width_inset_mm = -52.21
 foot_jaw_clear_mm = 2.0
 neck_overhang_mm = 5.175
 nose_overhang_mm = 19.43
-# The rod between the sawn end and the moving jaw (mg-magnifying-bracket-03-notch to mg-magnifying-bracket-04-low): a 1/4 in
-# round, the shank of the 1/4 in HSS end mill or any 1/4 pin.
-rod_dia_mm = 6.35
+# The rod between the sawn end and the moving jaw (mg-magnifying-bracket-03-notch to mg-magnifying-bracket-04-low): the
+# shop's 1/8 in vise rod, 6 in of O1 drill rod kept with the mill vise
+# (cad/config/shop-equipment/stock-bought.toml stock.drill-rod-1-8, its
+# allocation), lying along the jaws.
+rod_dia_mm = 3.175
 # Machine-capacity inputs (mm): heights from the table, tool lengths from
 # spindle nose to tip.
 r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm.
@@ -421,7 +423,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Saw one blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long off the bar, square, the bar flat in the saw's vise. Mark one long edge O with marking fluid (the outer face: it is never cut, so keep it free of dings)."
 feed = "saw arm lowered by hand"
-inspection = "The blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long, calipers: mg-magnifying-bracket-01-width's passes and the offcut spacer of Setups 7 and 8 are laid out for it."
+inspection = "The blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long, calipers. Not over {{process.blank_length_max_in:.2f}}: mg-magnifying-bracket-01-width's passes run {{process.blank_length_max_in:.2f}} long, and Setup 3 stands the faced seat at most {{process.seat_above_plate_in:.2dot}} above the 4 in angle plate ({{process.blank_length_max_in:.2f}} − the {{process.seat_skim_mm:in.3dot}} skim − 4.00 = .78)."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
 
 [[setups.operations]]
@@ -447,14 +449,14 @@ instruction_detailed = "Before loading the blank, the jaws open: 3D probe, ball 
 
 [[setups.operations]]
 instruction = "Load and clamp the blank (Holding). `G54` X0 the blank's left end, Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "Load and clamp the blank (Holding). 3D probe: on the fixed jaw's face beside the blank toward +Y, its ball .10 below the jaw top, `G10 L20 P1 Y-.0549`; on the blank's LEFT end toward +X, its ball .10 below the blank's top, `G10 L20 P1 X-.0549`. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
+instruction_detailed = "Load and clamp the blank (Holding). 3D probe: on the fixed jaw's face beside the blank toward +Y, its ball .10 below the jaw top, `G10 L20 P1 Y-.0549`; on the blank's LEFT end toward +X, its ball .10 below the blank's top, `G10 L20 P1 X-.0549`."
 
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-magnifying-bracket-01-width (`M6 T1`, 1/2 in end mill; set 2450: the display rests near 2485, not 2380): face the top edge down to Z {{cad.outer_face_length_mm:in.4dot}} in equal levels of {{process.width_level_mm:in.3dot}}, in passes along the blank no wider than {{process.skim_stepover_max_mm:in.3dot}}. Unclamp; calipers across it. Mark this edge F."
+instruction = "Run mg-magnifying-bracket-01-width (`M6 T1`: the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet; set 2450): face the top edge down to Z {{cad.outer_face_length_mm:in.4dot}} in equal levels of {{process.width_level_mm:in.3dot}}, in passes along the blank no wider than {{process.skim_stepover_max_mm:in.3dot}}. Unclamp; calipers across it. Mark this edge F."
 settings = "em-half-carbide-1018-3439-face"
 inspection = "Length {{cad.outer_face_length_min_in:.3dot}}–{{cad.outer_face_length_max_in:.3dot}}, O to F, calipers at both ends."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_face_length_band_mm}}" }]
@@ -480,19 +482,22 @@ vise_hold = "other"
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.angle_plate_height_mm}}"], section_mm = { x = "{{cad.outer_face_length_mm}}", y = "{{process.bar_thickness_min_mm}}" } }
 
 [[setups.operations]]
-instruction = "Before the blank goes on: jog over the plate's face and its left and right ends (the X and Y travel reach the whole blank); square the face along X: 3D probe toward +Y near each end, ball .10 below the top; tap the plate round and touch again until the two agree within .001, step clamps tight. Load and clamp the blank (Holding). `G54` X0 the free end F, Y0 the plate's face: 3D probe."
-instruction_detailed = "Before the blank goes on: jog over the plate's face and its left and right ends (the X and Y travel reach the whole blank); square the face along X: 3D probe toward +Y near each end, ball .10 below the top; tap the plate round and touch again until the two DRO Y readings agree within .001, step clamps tight. Load and clamp the blank (Holding). 3D probe: on the plate's face beside the blank toward +Y, its ball .10 below the plate's top, `G10 L20 P1 Y-.0549`; on F (the blank's RIGHT side) toward −X, its ball .10 below the sawn top, `G10 L20 P1 X.0549`."
+instruction = "Before the blank goes on, square the plate's face along X: jog over its face and its left and right ends (the X and Y travel reach the whole blank); 3D probe toward +Y near each end, ball .10 below the top; tap the plate round and touch again until the two DRO Y readings agree within .001; step clamps tight."
+
+[[setups.operations]]
+instruction = "Load and clamp the blank (Holding). `G54` X0 the free end F, Y0 the plate's face: 3D probe."
+instruction_detailed = "Load and clamp the blank (Holding). 3D probe: on the plate's face beside the blank toward +Y, its ball .10 below the plate's top, `G10 L20 P1 Y-.0549`; on F (the blank's RIGHT side) toward −X, its ball .10 below the sawn top, `G10 L20 P1 X.0549`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced seat, the sawn top's high point less the {{process.seat_skim_mm:in.3dot}} skim."
-instruction_detailed = "3D probe, ball over the highest point of the sawn top: `G10 L20 P1 Z.0200` (the {{process.seat_skim_mm:in.3dot}} skim). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
+instruction_detailed = "3D probe, ball over the highest point of the sawn top: `G10 L20 P1 Z.0200` (the {{process.seat_skim_mm:in.3dot}} skim)."
 
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-magnifying-bracket-02-seat (`M6 T1`, 1/2 in end mill; 2450, display near 2485): face the seat at Z0, {{process.seat_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.skim_stepover_max_mm:in.3dot}}; the file then stops at its `M6 T2`."
+instruction = "Run mg-magnifying-bracket-02-seat (`M6 T1`: the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet; set 2450): face the seat at Z0, {{process.seat_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.skim_stepover_max_mm:in.3dot}}; the file then stops at its `M6 T2`."
 inspection = "At the `M6 T2` stop: the whole end faced, Ra {{cad.seat_finish_ra:.1f}} µm (125 µin) or finer: an even end-mill finish, no tears, no sawn patch left."
 gauge_checks = "other"
 settings = "em-half-carbide-1018-3439-face"
@@ -543,15 +548,15 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Three supports lying along the jaws, each 1-1/2 in tall: a 15/16 in parallel on a 9/16 in against the FIXED jaw; the same stack under the blank's sawn end, its outer face flush with that end; under the middle, a 1-2-3 block lying flat with the 1/2 in pair on edge on it. The blank on them ACROSS the jaws, L down, the seat against the FIXED jaw, O to the LEFT, centred; a {{process.rod_dia_mm:in.3dot}} rod between the sawn end and the moving jaw. The jaws grip the lower {{process.lying_grip_mm:in.3dot}} of the ends."
+holding = "Three supports lying along the jaws, each 1-1/2 in tall: a 15/16 in parallel on a 9/16 in against the FIXED jaw; the same stack under the blank's sawn end, its outer face flush with that end; under the middle, a 1-2-3 block lying flat with the 1/2 in pair on edge on it. The blank on them ACROSS the jaws, L down, the seat against the FIXED jaw, O to the LEFT, centred; the shop's {{process.rod_dia_mm:in.3dot}} vise rod (6 in of 1/8 O1 drill rod) lying along the moving jaw, between it and the sawn end. The jaws grip the lower {{process.lying_grip_mm:in.3dot}} of the ends."
 datum = "Program mg-magnifying-bracket-03-notch. `G54`: X0 O (the blank's LEFT side), +X toward F; Y0 the fixed jaw's face (the seat), +Y toward it; Z0 the stacks' top (L). The foot's underside at Y −{{cad.foot_underside_thickness_mm:in.4dot}}; the notch from {{process.neck_stock_mm:in.3dot}} past the neck to F, down to Z {{process.notch_split_mm:in.4dot}}."
-diagram = { file = "diagrams/notch.svg", alt = "From above: the blank lying across the jaws on three 1-1/2 in supports, L down, the seat against the fixed jaw and a 1/4 in rod at the sawn end; the 1/2 in end mill, to scale, on a pass facing H; the notch it then mills between the foot and the neck, open at F. A section through the notch at that pass: the end mill on H, the notch half the part's width deep." }
+diagram = { file = "diagrams/notch.svg", alt = "From above: the blank lying across the jaws on three 1-1/2 in supports, L down, the seat against the fixed jaw and the 1/8 in vise rod along the moving jaw at the sawn end; the 1/2 in end mill, to scale, on a pass facing H; the notch it then mills between the foot and the neck, open at F. A section through the notch at that pass: the end mill on H, the notch half the part's width deep." }
 envelope = { x_span_mm = ["{{cad.outer_face_length_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.bar_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.notch_split_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_length_max_mm}}", along_jaws_mm = "{{cad.outer_face_length_mm}}", part_height_mm = "{{process.bar_thickness_max_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_width_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "sawn", moving_jaw_contact = "rod" }
 beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_length_max_mm}}"], supports_mm = [0, "{{process.blank_length_min_mm}}"], section_mm = { x = 13.0, z = "{{process.bar_thickness_min_mm}}" } }
 
 [[setups.operations]]
-instruction = "Load the blank: hold the rod at the blank's mid-height until the moving jaw nips it (nothing under the rod); tap the blank down onto all three supports while closing."
+instruction = "Load the blank: hold the vise rod along the moving jaw at the blank's mid-height until the jaw nips it (nothing under the rod); tap the blank down onto all three supports while closing."
 
 [[setups.operations]]
 instruction = "`G54` X0 O, Y0 the fixed jaw's face (the seat): 3D probe."
@@ -591,9 +596,9 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "As Setup 4, the blank turned over: H DOWN on the three supports (the middle one under the neck); the seat against the FIXED jaw, the rod at the sawn end at mid-height; O to the RIGHT, centred. L, up, still the bar's face."
+holding = "As Setup 4, the blank turned over: H DOWN on the three supports (the middle one under the neck); the seat against the FIXED jaw, the vise rod along the moving jaw at the sawn end, at mid-height; O to the RIGHT, centred. L, up, still the bar's face."
 datum = "Program mg-magnifying-bracket-04-low. `G54`: X0 O (the blank's RIGHT side), the part to −X; Y0 the fixed jaw's face (the seat); Z0 the stacks' top (H)."
-diagram = { file = "diagrams/low.svg", alt = "From above: the blank across the jaws on the same three supports, H down, O to the right, the seat at the fixed jaw, the rod at the sawn end; the 1/2 in end mill, to scale, on a pass facing L. A section through the notch at that pass: the end mill on L, mg-magnifying-bracket-03-notch's half-notch underneath, the notch's other half milled through to it." }
+diagram = { file = "diagrams/low.svg", alt = "From above: the blank across the jaws on the same three supports, H down, O to the right, the seat at the fixed jaw, the 1/8 in vise rod along the moving jaw at the sawn end; the 1/2 in end mill, to scale, on a pass facing L. A section through the notch at that pass: the end mill on L, mg-magnifying-bracket-03-notch's half-notch underneath, the notch's other half milled through to it." }
 envelope = { x_span_mm = ["{{cad.outer_face_length_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.high_level_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.notch_through_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_length_max_mm}}", along_jaws_mm = "{{cad.outer_face_length_mm}}", part_height_mm = "{{process.high_level_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_width_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "sawn", moving_jaw_contact = "rod" }
 beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_length_max_mm}}"], supports_mm = [0, "{{process.blank_length_min_mm}}"], section_mm = { x = 13.0, z = "{{cad.high_side_width_mm}}" } }

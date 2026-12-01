@@ -36,7 +36,6 @@
   <text class="label-on-clamp" x="648.2" y="86.0" text-anchor="middle">fixed jaw</text>
   <rect class="part-kept" x="570.0" y="100.0" width="156.5" height="134.1"/>
   <rect class="part-removed" x="595.1" y="141.4" width="38.0" height="92.8"/>
-  <rect class="part-removed" x="595.1" y="127.4" width="17.3" height="14.0"/>
   <line class="active-face" x1="570.0" y1="100.0" x2="570.0" y2="234.1"/>
   <text class="label" x="564.0" y="254.1">TOP face (X0): the chamfer is</text>
   <text class="label" x="564.0" y="270.1">on the roof's corner, at the top</text>
