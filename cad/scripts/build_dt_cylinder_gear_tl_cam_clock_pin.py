@@ -1,12 +1,12 @@
 r"""Build MHA-DT-12-TL-02, the cam fixture's clock pin (shop tooling).
 
 The stepped pin of the cylinder-gear cam-turning kit
-(``dt_cylinder_gear_tl_cam_clock_pin_spec``): a shank turned to press into
-the MHA-DT-12-TL-01 body's .0615 ream and a Ø.0375 tip that stands in the
-gear's notched tooth space, turned from 1/16 O1 drill rod.
+(``dt_cylinder_gear_tl_cam_clock_pin_spec``): a shank turned to slip into
+the MHA-DT-12-TL-01 body's .0615 ream and bonded there, and a Ø.0375 tip
+that stands in the gear's notched tooth space, turned from 1/16 O1 drill rod.
 
 Layout: axis local +Y through the origin. ``PinProfile`` is a Front-plane
-half-section (sketch x -> model X, y -> model Y): the shank from its pressed
+half-section (sketch x -> model X, y -> model Y): the shank from its bonded
 end face at y = 0 to the shoulder at y = SHANK_LENGTH, the tip from there to
 y = PIN_LENGTH, revolved 360 deg about the axis centerline (``Pin``). Both
 diameters are doubled centerline-to-outline dimensions; both lengths run

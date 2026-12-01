@@ -1,0 +1,16 @@
+# The cam fixture clock pin's guards (tolerance-policy.md, "Checks in spec
+# modules and tests"; cad/scripts/check_register.py). MHA-DT-12-TL-02, made
+# from the owned 1/16 O1 drill rod (owner rulings 2026-11-30, Q2 B and A).
+checks:
+  - id: C-01
+    check: "the shank does not clean up on the 1/16 drill rod"
+    kind: gap
+    reason: "rod skin left on the shank; it will not slide"
+    source: "stock.drill-rod-1-16, .0625 ±.0005 (cad/process/shop stock record) against the .0615 shank"
+    basis: worst_case
+  - id: C-02
+    check: "the tip does not step down from the shank"
+    kind: gap
+    reason: "no shoulder; the tip's stand is lost"
+    source: "the module: the tip's Ø.0385 largest against the .0615 shank"
+    basis: worst_case

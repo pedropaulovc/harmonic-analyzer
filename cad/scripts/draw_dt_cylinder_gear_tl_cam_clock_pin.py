@@ -33,6 +33,7 @@ from solidworks_mcp.adapters.solidworks.drawing import dimension_name, place_vie
 
 import _telemetry
 import dt_cylinder_gear_tl_cam_clock_pin_spec as spec
+from dt_cylinder_gear_tl_cam_clock_pin_spec import GEOMETRIC_TOLERANCES_IN
 from _check import check
 from _com import _early_bound
 from _drawing_centerline import add_view_centerline
@@ -396,7 +397,7 @@ def build(adapter: Any) -> dict[str, str]:
         leader_attach_xy=RUNOUT_LANDING,
         frame_xy=RUNOUT_FRAME,
         characteristic="circular_runout",
-        tolerance=spec.GEOMETRIC_TOLERANCES_IN["tip circular runout to shank"],
+        tolerance=GEOMETRIC_TOLERANCES_IN["tip circular runout to shank"],
         datums=(spec.SHANK_DATUM,),
         label=RUNOUT_LABEL,
     )

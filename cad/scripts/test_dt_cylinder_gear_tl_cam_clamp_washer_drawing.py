@@ -83,7 +83,7 @@ def test_the_washer_turns_from_the_owned_4140_bar() -> None:
 def test_the_contract_names_the_fixture_imports() -> None:
     assert spec.PART_NAME == "dt-cylinder-gear-tl-cam-clamp-washer"
     assert spec.OD == pytest.approx(0.47 * INCH)
-    assert spec.OD_BAND == pytest.approx((0.01 * INCH, -0.01 * INCH))
+    assert not hasattr(spec, "OD_BAND")
     assert (spec.OD_MIN, spec.OD_MAX) == pytest.approx((0.46 * INCH, 0.48 * INCH))
     assert spec.BORE_DIA == pytest.approx(0.1960 * INCH)
     assert spec.BORE_DIA == pytest.approx(NUMBER_DRILL_MM["#9"], abs=0.001)

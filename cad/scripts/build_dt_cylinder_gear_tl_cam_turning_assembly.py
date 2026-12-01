@@ -64,8 +64,8 @@ def build(adapter) -> dict[str, str]:
         euler_from_rows(body_rows),
         body_rows,
     )
-    # The other parts keep their part frames: axis +Y, pressed or bearing
-    # face at their local origin.
+    # The other parts keep their part frames: axis +Y, seated (pressed,
+    # bonded or bearing) face at their local origin.
     rows = [list(row) for row in IDENTITY]
     place_component(
         adapter,

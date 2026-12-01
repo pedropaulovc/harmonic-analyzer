@@ -172,7 +172,7 @@ def test_the_tip_runs_true_to_the_shank() -> None:
     keywords = {k.arg: ast.unparse(k.value) for k in frames[0].keywords}
     assert keywords["characteristic"] == "'circular_runout'"
     assert keywords["tolerance"] == (
-        "spec.GEOMETRIC_TOLERANCES_IN['tip circular runout to shank']"
+        "GEOMETRIC_TOLERANCES_IN['tip circular runout to shank']"
     )
     assert keywords["datums"] == "(spec.SHANK_DATUM,)"
     datums = [

@@ -68,9 +68,8 @@ _XXX = printed_band_mm(3, unit=UNIT)
 # --- The washer -----------------------------------------------------------
 OD = 0.47 * INCH
 OD_PLACES = 2
-OD_BAND = (_XX, -_XX)
-OD_MIN = OD + OD_BAND[1]
-OD_MAX = OD + OD_BAND[0]
+OD_MIN = OD - _XX  # the title block's .XX row: the OD prints no band
+OD_MAX = OD + _XX
 
 BORE_HOLE = HoleSpec("drilled_number", "#9")
 BORE_DIA = 0.1960 * INCH

@@ -20,6 +20,10 @@ parallel along each jaw, gripped across the register, its front face over
 the jaw tops: dt-cylinder-gear-tl-cam-fixture-01-holes spots both holes,
 drills 23/64 and reams the .3740 stub hole through into the gap between the
 parallels, then drills #53 and reams the .0615 clock-pin hole blind.
+dt-cylinder-gear-tl-cam-fixture-02-pin-deepen is Op 200's remedy for a
+clock-pin hole found short (Z0 lowered by the shortfall first): 01's #53 and
+.0615 reamer sections only, so the spot never reaches the finished mouth and
+the accepted stub bore is not reamed again.
 
 Work frame (G54): the model frame moved to the front face: X0 Y0 the
 register's axis (probed on the register), +Y the model's +Y (toward the
@@ -39,6 +43,7 @@ from typing import Any
 STEM = "dt_cylinder_gear_tl_cam_fixture"
 COMMENT = "MHA-DT-12-TL-01 cylinder gear cam turning fixture"
 PROGRAM = "dt-cylinder-gear-tl-cam-fixture-01-holes"
+DEEPEN = "dt-cylinder-gear-tl-cam-fixture-02-pin-deepen"
 # Programs in order, each listing its operation keys, one section per
 # group (a FreeCAD Job), joined at M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
@@ -52,8 +57,15 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
             ("pin_ream",),
         ),
     ),
+    (
+        "dt-cylinder-gear-tl-cam-fixture-02-pin-deepen",
+        (
+            ("pin_drill",),
+            ("pin_ream",),
+        ),
+    ),
 )
-# The program loads its own first tool (M6, the tool setter).
+# Each program loads its own first tool (M6, the tool setter).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the saw, the lathe tool, the probe, the gauges and the
@@ -597,6 +609,32 @@ def context(
         ]
     for k in (2, 4):
         expect.append([f"{PROGRAM}@{k}", "feed_out", {"z_top": 0.0}])
+    # The deepen file: the #53 and the .0615 reamer in the clock-pin hole
+    # only, their paths 01's (the shortfall is taken by lowering Z0).
+    expect += [
+        [
+            DEEPEN,
+            "tool_changes",
+            {
+                "z_top": 0.0,
+                "tools": [t["drill-53"], t["reamer-0615"]],
+                "loads_first": True,
+            },
+        ],
+        [
+            DEEPEN,
+            "spindle",
+            {"rpm": [[speeds[c][0]] for c in ("pin drill", "pin ream")]},
+        ],
+        [DEEPEN, "pauses", {"z_top": 0.0, "count": 0}],
+        [DEEPEN, "depth", {"z_min": _r(pin_drill_tip)}],
+    ]
+    for k, (bottom, dia) in enumerate(((pin_drill_tip, d53), (pin_ream_tip, r615))):
+        expect += [
+            [f"{DEEPEN}@{k}", check, kwargs]
+            for check, kwargs in hole_checks([pin], bottom, dia / 2)
+        ]
+    expect.append([f"{DEEPEN}@1", "feed_out", {"z_top": 0.0}])
 
     return {
         "stem": STEM,
