@@ -137,7 +137,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Lay the bar in the saw's vise square to the blade, its end {{process.bar_length_in:g}} in past the blade, and clamp it close to the cut. Saw the blank off; file the burr off both sawn ends."
+instruction = "Lay the bar in the saw's vise square to the blade, its end {{process.bar_length_in:g}} in past the blade, and clamp it close to the cut. Saw the blank off; file the burr off the end that goes into the chuck (Op 20 faces the other)."
 feed = "saw arm lowered by hand"
 
 [[setups]]
@@ -249,7 +249,7 @@ inspection = "Nut face: Look: an even satin face, flat out to the rim, no file m
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "If the washer is thinner than {{cad.length_min_in:.3dot}} in Op 80, or the face keeps marks the roll cannot take out in Op 90: scrapped, not reworked; make another from Setup 1."
+instruction = "If the nut face keeps marks the roll cannot take out in Op 90: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
 speed_kind = "other"

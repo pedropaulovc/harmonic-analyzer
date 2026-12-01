@@ -18,7 +18,7 @@
   <line class="arrow" x1="140" y1="170" x2="300" y2="170"/>
   <line class="arrow" x1="300" y1="170" x2="140" y2="170"/>
   <text class="label" x="304" y="174">stroke along the file</text>
-  <text class="label" x="40" y="96">the washer, nose face (Op 10) up,</text>
+  <text class="label" x="40" y="96">the washer, nose face (Op 20) up,</text>
   <text class="label" x="40" y="112">nut face (parted) down on the file</text>
   <line class="leader" x1="100" y1="116" x2="135" y2="225"/>
   <circle class="leader-dot" cx="135" cy="225" r="2"/>
