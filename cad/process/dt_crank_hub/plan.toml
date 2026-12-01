@@ -46,7 +46,7 @@ title = "Crank Hub"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "1018 cold-finished steel, 1 in round (drawing: {{cad.material_spec}})"
-stock = "Lot: {{process.quantity:d}} hub. Ø{{process.bar_dia_in:.3dot}} bar; Setup 1 takes about {{process.bar_use_in:.2dot}} in of it: saw a 3 in piece off it for the lathe (1.36 out of the jaws, .50 in them), never the whole bar (it would run out past the spindle's rear end)."
+stock = "Lot: {{process.quantity:d}} hub. Ø{{process.bar_dia_in:.3dot}} bar; Setup 1 takes about {{process.bar_use_in:.2dot}} in of it: saw a 3 in piece off it for the lathe."
 shop = "../shop"
 stock_refs = ["1018-round-1"]
 material_key = "lathe-1018-cold-finished"
@@ -138,10 +138,21 @@ drill_tip_mm = -24.7406
 # 1.8 in/min, as dt_pinion_cam's spots.
 spot_feed_per_min_mm = 45.72
 drill_14_feed_per_min_mm = 95.25
-# The seat's slip fit (fit audit question 21): passes of this much a side
-# once the seat is within .002 of the arm, trying the arm after each, so the
-# first fit that slides on stays inside the design's .0005-.003 diametral.
+# The seat's slip fit (fit audit question 21): Op 20 reads the arm's bore B
+# with a telescoping gauge on the micrometer (good to about .0005); Op 90
+# turns in .001 passes only to B + .002, then passes of this much a side,
+# trying the arm after each, so the first fit that slides on has 0 to .0004
+# diametral clearance (the pass before it never went on, and B + .002 less
+# the reading's .0005 still stands over the bore).
+# Op 90 then mikes that seat (D1) and takes one finish pass
+# of about .0006 a side to D, miked: the clearance is then (0 to .0004) +
+# (D1 − D). D1 − D at least the drawing's .0005 minimum and at most its
+# .003 maximum less the .0004 the first fit may already have lands the
+# clearance inside the drawing's .0005-.003 whatever the first fit was.
+# Both are micrometer readings on the same turned diameter (.0001).
 seat_trial_step_in = 0.0002
+seat_finish_cut_in = 0.0006
+seat_cut_max_in = 0.0026
 
 [[tools]]
 id = "ar"
@@ -190,6 +201,11 @@ name = "Files"
 ref = "jig-files"
 
 [[tools]]
+id = "telescoping"
+name = "Telescoping gauge, read on the 0–1 in micrometer: the arm's bore"
+ref = "telescoping-gauges-starrett-s579gz"
+
+[[tools]]
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
@@ -223,7 +239,11 @@ cut_diameter_mm = 25.4
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Mike crank arm MHA-DT-06's thickness at four places round its bore (the arm is made first); write the smallest on this sheet as T (about .3125)."
+speed_kind = "other"
+tool = "telescoping"
+drilling = "none"
+sizing = "other"
+instruction = "Mike crank arm MHA-DT-06's thickness at four places round its bore (the arm is made first); write the smallest on this sheet as T (about .3125). Read its bore with the telescoping gauge on the micrometer, two readings 90° apart; write the smaller as B (about .76): Op 90's trial passes start from it."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -253,7 +273,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.relief_dia_band_mm}}" 
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Barrel or relief over its band in Op 30 or Op 40: another finish pass, mike again; relief short: turn on to the length. Under a band, or a relief over {{cad.relief_length_max_in:.3dot}} long: part it off as scrap; chuck a fresh piece of the bar at least 1.86 long, 1.36 in out (rule), and start again at Op 10, keeping the T written in Op 20."
+instruction = "If the barrel or relief is over its band in Op 30 or Op 40: another finish pass, mike again. If the relief is short: turn on to the length. If under a band, or a relief over {{cad.relief_length_max_in:.3dot}} long: part it off as scrap; chuck a fresh piece of the bar at least 1.86 long, 1.36 in out (rule), and start again at Op 10, keeping the T written in Op 20. Otherwise on to Op 60."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -261,7 +281,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 2. Hands clear: let the hub fall; pick it up from the bed or the chip tray only after the spindle has stopped."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 2."
 diagram = { file = "diagrams/bar-part.svg", alt = "Op 60, to scale: the barrel and the relief turned; the P1 blade, its tailstock-side face at Z-{{process.part_off_in:.3dot}}, parting the hub off." }
 settings = "lathe-part-1018"
 cut_diameter_mm = 25.4
@@ -272,7 +292,7 @@ title = "Turned round: face to length, turn the seat to the arm, drill the bore"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a shim wrap of brass shim on the barrel, {{process.regrip_grip_in:.2dot}} in of the hub in the jaws from the rear face (the relief end inward), the parted end {{process.regrip_out_mm:in.2dot}} in out. Nothing seats the hub axially: the jaw tips may stand proud of the chuck face."
+holding = "3-jaw over a shim wrap of brass shim on the barrel, {{process.regrip_grip_in:.2dot}} in of the hub in the jaws from the rear face (the relief end inward), the parted end {{process.regrip_out_mm:in.2dot}} in out. Nothing seats the hub axially: the jaw tips may stand proud of the chuck face. Barrel, shim and jaws wiped dry; the chuck closed firmly with its key."
 datum = "Z0: the front face, faced in Op 80 to {{process.length_target_in:.3dot}} from the rear face, preset from the length miked there."
 diagram = { file = "diagrams/regrip.svg", alt = "Op 80, to scale: the hub turned round, its barrel {{process.regrip_grip_in:.2dot}} in the jaws over a shim wrap from the rear face, the parted end out; the AR tool faces it to Z0, {{process.length_target_in:.3dot}} from the rear face." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.barrel_dia_mm}}", stock_diameter_mm = "{{cad.barrel_dia_mm}}", stickout_mm = "{{process.regrip_out_mm}}", minimum_diameter_mm = "{{cad.seat_dia_ref_mm}}", support = "none" }
@@ -298,16 +318,16 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the seat from Z0 back to Z−S by the DRO, the shoulder faced square (the AR's R1/64 nose rounds its root: Op 110 squares it): rough to Ø.772, over the arm bore's .770 limit. Then, spindle stopped after each pass, try crank arm MHA-DT-06 square on the seat end, clean and dry: passes of .001 a side until its bore first starts onto the seat, then {{process.seat_trial_step_in:.4dot}} a side a pass until it slides on by hand to the shoulder."
+instruction = "Turn the seat from Z0 back to Z−S by the DRO, the shoulder faced square (Op 110 squares its root): rough to Ø.772, then .001 a side a pass to B + .002 (Op 20). Then, spindle stopped after each pass, try crank arm MHA-DT-06 square on the seat end, clean and dry: {{process.seat_trial_step_in:.4dot}} a side a pass until it first slides on by hand to the shoulder. Mike it: D1. One finish pass of {{process.seat_finish_cut_in:.4dot}} a side; mike it: D."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.seat_dia_ref_mm}}"
-inspection = "The arm slides on by hand to the shoulder, no force and no felt rock (the drawing's slip fit; MHA-DT-00 bonds it with LOCTITE 638). Shoulder: touch the AR on it, the DRO reads −T to −(T − .010)."
+inspection = "D1 − D {{cad.seat_diametral_clearance_min_in:.4dot}}–{{process.seat_cut_max_in:.4dot}}: the first slide-on fit's 0–.0004 plus that gives the drawing's BORE LESS {{cad.seat_diametral_clearance_min_in:.4dot}}–{{cad.seat_diametral_clearance_max_in:.3dot}} (MHA-DT-00 bonds it with LOCTITE 638). Shoulder: touch the AR on it, the DRO reads −T to −(T − .010)."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Arm will not go on in Op 90: another {{process.seat_trial_step_in:.4dot}} a side pass; shoulder short of −(T − .010): turn on to Z−S. The arm rocks on the seat (a pass taken too deep), or the shoulder past −T: scrapped, not reworked; make another from Setup 1."
+instruction = "If the arm will not go on in Op 90: another {{process.seat_trial_step_in:.4dot}} a side pass and try again. If D1 − D is under {{cad.seat_diametral_clearance_min_in:.4dot}}: another {{process.seat_trial_step_in:.4dot}} a side, mike again: D. If the shoulder is short of −(T − .010): turn on to Z−S. If D1 − D is over {{process.seat_cut_max_in:.4dot}} or the shoulder is past −T: scrapped, not reworked; make another from Setup 1. Otherwise on to Op 110."
 
 [[setups.operations]]
 fluid = "form"
@@ -316,7 +336,7 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "The sharp-nose tool, its nose sharp and unchipped under the loupe (it leaves R{{cad.shoulder_corner_radius_max_mm:in.3dot}} MAX). Mike the seat: D. Its zeros, spindle running, light touches: point on the front face, DRO Z0; on the seat, cross-slide DRO to D; on the shoulder, note Z as Zs. At D, never below it: feed toward the chuck to Zs, then out across the shoulder about .03 a side. The shoulder stays where Op 90 put it."
+instruction = "The sharp-nose tool, its nose sharp and unchipped under the loupe (it leaves R{{cad.shoulder_corner_radius_max_mm:in.3dot}} MAX). Its zeros, spindle running, light touches: point on the front face, DRO Z0; on the seat, cross-slide DRO to D (Op 90's reading); on the shoulder, note Z as Zs. At D, never below it: feed toward the chuck to Zs, then out across the shoulder about .03 a side. The shoulder stays where Op 90 put it."
 rpm = 400
 feed = "carriage and cross-slide handwheels, light"
 inspection = "The arm slides on again by hand and its inboard face meets the shoulder all round, no light under it; touch the sharp-nose tool on the shoulder: the DRO still reads −T to −(T − .010)."
@@ -366,7 +386,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1 in parallel, 1/8 in thick, against each jaw. The hub lying along the jaws, centred on them, front face to the LEFT, its barrel on the parallels' inner top edges and gripped by the jaws; the seat and relief hang clear of both. Between the parallels a {{process.cross_parallel_gap_mm:in.3dot}} gap: the #14 runs out into it. Wipe the barrel and the jaw faces dry. Tap the barrel down onto both edges while closing the vise, then close it with a full firm pull of the handle and check both parallels are pinned: neither slides under a finger."
-datum = "Program dt-crank-hub-01-pin-hole (`cam:dt_crank_hub`). `G54`: X0 the front face, +X toward the rear face; Y0 the barrel's axis, +Y toward the fixed (rear) jaw; Z0 the barrel's top line; the jaw tops stand {{process.cross_jaw_top_mm:in.3dot}} above Z0. After homing again (the standing page says when): check X0, Y0 and Z0 as Ops 150–170 set them (once the hole is spotted, Op 170's touch on the top line beside the hole, not over it); one off, set it again the same way. The hub disturbed: seat it again and repeat Ops 150–170; once cutting has begun, run the file again from its start (the spot and the #14 follow the started hole) and gauge this hub's hole station as Op 190 says; outside, it is scrap."
+datum = "Program dt-crank-hub-01-pin-hole (`cam:dt_crank_hub`). `G54`: X0 the front face, +X toward the rear face; Y0 the barrel's axis, +Y toward the fixed (rear) jaw; Z0 the barrel's top line; the jaw tops stand {{process.cross_jaw_top_mm:in.3dot}} above Z0. After homing again (the standing page says when): check X0, Y0 and Z0 as Ops 150–170 set them (once the hole is spotted, Op 160's touch on the top line beside the hole, not over it); one off, set it again the same way. The hub disturbed: seat it again and repeat Ops 150–170; once cutting has begun, run the file again from its start (the spot and the #14 follow the started hole) and gauge this hub's hole station as Op 190 says; outside, it is scrap."
 diagram = { file = "diagrams/cross.svg", alt = "dt-crank-hub-01-pin-hole T2, to scale: a section at the hole seen from the rear face, the fixed jaw at the right: the barrel on the inner top edges of two 1 in parallels against the jaws; the #14 down through the barrel and the bore, its point at Z-.9741 in the gap between the parallels. Beside it, from the front, the front face at the left: the hole {{cad.pin_hole_station_min_in:.2dot}}–{{cad.pin_hole_station_max_in:.2dot}} from it." }
 envelope = "other"
 # The jaws bear flat on the turned barrel (rule T22: a rod only on an
@@ -383,12 +403,12 @@ instruction = "`G54` Y0: the barrel's axis, half its miked diameter from the fix
 instruction_detailed = "Mike the barrel. 3D probe in, about 1 in left of the hub's front face, its ball's centre about .30 below the jaw top, above the parallel: touch the fixed jaw's face toward +Y from the hub's side: `G10 L20 P1 Y(half your barrel reading − .0549)`; for .880, Y.3851."
 
 [[setups.operations]]
-instruction = "`G54` X0: the front face, the 3D probe touching toward +X at Y0, its ball .16 below the top line (on the face, between the seat's top and the bore)."
-instruction_detailed = "3D probe down at Y0 left of the front face, its ball's centre .157 below the barrel's top line; touch the face toward +X: `G10 L20 P1 X-.0549`."
+instruction = "`G54` Z0: the barrel's top line, the 3D probe over it."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 Y0`; jog X until the ball is over the barrel about .7 in right of the front face (by eye); ball down onto the barrel's top: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
-instruction = "`G54` Z0: the barrel's top line, the 3D probe at the hole's station."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{cad.pin_hole_station_mm:in.4dot}} Y0`; ball over the barrel's top: `G10 L20 P1 Z0`. Probe out."
+instruction = "`G54` X0: the front face, the 3D probe touching toward +X at Y0, its ball's centre .157 below the top line (on the face, between the seat's top and the bore)."
+instruction_detailed = "Raise Z clear; jog X until the ball is about .3 left of the front face; MDI `G0 Z-.2195` (Z0 was set on the ball's bottom; its 1/8 ball's centre then stands .157 below the top line); touch the face toward +X: `G10 L20 P1 X-.0549`. Raise Z clear. Probe out."
 
 [[setups.operations]]
 fluid = "drill"
@@ -449,6 +469,7 @@ drilling = "none"
 sizing = "other"
 fluid = "drill"
 instruction = "Clear the #14's breakthrough burrs inside the bore: grip the 3/8 drill's shank upright in the vertical V-groove of the bench vise's aluminium soft jaws and turn the hub down over it by hand, always in the drill's cutting direction, through the full length; lift it off turning the same way. Blow out and wipe the bore."
+diagram = { file = "diagrams/deburr-bore.svg", alt = "Op 210, to scale: the 3/8 drill upright on its shank in the vertical V-groove of the bench vise's aluminium soft jaws, flutes up; the hub, front face up, turned clockwise seen from above down over it, clearing the #14's burrs inside the bore." }
 
 [[setups.operations]]
 instruction = "Mike the length across the front and rear faces. The bore is the 3/8 drill's (drawing: Ø.375 3/8 DRILL THRU, DRILLED HOLES): MHA-DT-11's shank is turned to it, so it is not gauged here."
@@ -456,7 +477,7 @@ inspection = "Length {{cad.rear_face_length_min_in:.3dot}}–{{cad.rear_face_len
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.rear_face_length_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Length outside its band in Op 220: scrapped, not reworked; make another from Setup 1."
+instruction = "If the length is outside its band in Op 220: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined, oiled): wipe the hub clean and give it a light coat of {{fluid.finish}}; leave the seat oiled too: MHA-DT-00 degreases it before the bond into MHA-DT-06. Tag the hub to that arm: its seat was turned to that arm's bore."

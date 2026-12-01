@@ -9,7 +9,7 @@
   <text class="label" x="308.24" y="69.78">3-jaw (schematic)</text>
   <rect class="part-rest" x="368.24" y="125.76" width="40" height="2"/>
   <rect class="part-rest" x="368.24" y="172.24" width="40" height="2"/>
-  <rect class="part-kept" x="40" y="127.78" width="368.24" height="44.45"/>
+  <rect class="part-kept" x="245.68" y="127.78" width="162.56" height="44.45"/>
   <rect class="part-kept" x="408.24" y="115" width="15.75" height="70"/>
   <rect class="part-kept" x="423.99" y="130.95" width="95.01" height="38.1"/>
   <rect class="part-removed" x="519" y="130.95" width="1" height="38.1"/>
@@ -21,8 +21,8 @@
   <circle class="leader-dot" cx="519.6" cy="134" r="2"/>
   <text class="label" x="30" y="70">journal (Ø.4375) in the chuck over a</text>
   <text class="label" x="30" y="86">brass shim, the centre-drilled end in</text>
-  <line class="leader" x1="140" y1="86" x2="200" y2="128"/>
-  <circle class="leader-dot" cx="200" cy="128" r="2"/>
+  <line class="leader" x1="140" y1="86" x2="280" y2="128"/>
+  <circle class="leader-dot" cx="280" cy="128" r="2"/>
   <text class="label" x="150" y="270">spigot Ø{{cad.spigot_dia_in:.3dot}}; stub (Ø{{cad.hub_shaft_dia_ref_in:.4dot}}), {{process.slug_face_stickout_mm:in.2f}} out</text>
   <line class="leader" x1="240" y1="258" x2="416.1" y2="184.8"/>
   <circle class="leader-dot" cx="416.1" cy="184.8" r="2"/>
