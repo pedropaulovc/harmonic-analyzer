@@ -19,7 +19,7 @@ from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_types import DrawingLayout
 from _inch_wall_limits import WALL_FLOOR_MM
 from _machinist_review_mode import MachinistReviewMode
-from _printed_tolerance import angular_band_deg, printed_band_mm
+from _printed_tolerance import printed_band_mm
 
 INCH = 25.4
 XX = printed_band_mm(2, unit="in")
@@ -215,7 +215,8 @@ def test_the_key_carries_the_clock_and_lies_under_every_blank() -> None:
     play = math.degrees(
         cone_land_key.KEYWAY_SIDE_CLEARANCE_MM[1] / 2.0 / (spec.BORE_MIN_MM / 2.0)
     )
-    assert play < angular_band_deg(unit="in")
+    assert play == pytest.approx(spec.KEY_CLOCK_PLAY_DEG)
+    assert play < spec.KEY_CLOCK_TOLERANCE_DEG
     far_end = spec.KEY_END_SET + XX + spec.KEY_LENGTH + XX
     assert far_end <= spec.SEAT_LENGTH - 2.0 * XX + 1e-9
     assert far_end < min(blank.face[0] for blank in spec.KEYED_GEARS)
