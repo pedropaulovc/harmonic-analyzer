@@ -339,7 +339,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.shoulder_head_band_mm}}" 
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the neck blank is over its band, or the head's rear face under {{cad.shoulder_head_min_in:.3dot}} from the seat face, in Op 70: cut it again (the face to Z-{{cad.shoulder_head_in:.3dot}}) and recheck, then Op 90. If the blank is under its band, or the rear face over {{cad.shoulder_head_max_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10; with under {{process.chuck_grip_in:.2dot}} + {{cad.stickout_in:.2dot}} in of blank left, saw a new one."
+instruction = "If the neck blank is over its band, or the head's rear face under {{cad.shoulder_head_min_in:.3dot}} from the seat face, in Op 70: cut it again (the face to Z-{{cad.shoulder_head_in:.3dot}}), recheck and write N0 again, then Op 90. If the blank is under its band, or the rear face over {{cad.shoulder_head_max_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10; with under {{process.chuck_grip_in:.2dot}} + {{cad.stickout_in:.2dot}} in of blank left, saw a new one."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -492,7 +492,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Dish cone, carriage still locked: each pass, from a start on the floor, feed the compound out about {{process.cone_compound_travel_in:.2dot}} until the nose leaves the face; wind it back to zero; step the cross slide out .010 or less. The last pass starts at X Ø{{process.recess_corner_x_dro_in:.3dot}}, the floor's corner. Then touch the three crests as in Op 210 and take their mean."
+instruction = "Dish cone, carriage still locked: each pass, from a start on the floor, feed the compound out about {{process.cone_compound_travel_in:.2dot}} until the nose leaves the face; wind it back to zero; step the cross slide out .010 or less. The last pass starts at X Ø{{process.recess_corner_x_dro_in:.3dot}}, the floor's corner. Then, spindle stopped, through the paper, touch a crest by each jaw in turn without resetting X; take the mean of the three X readings."
 settings = "lathe-ar-c360"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.recess_dia_mm}}"
