@@ -11,8 +11,8 @@
   <text class="label" x="140.0" y="338.0">1/2 in parallels on edge against the jaws (1/8 thick)</text>
   <line class="leader" x1="128" y1="270" x2="160" y2="325"/>
   <line class="leader" x1="392" y1="270" x2="360" y2="325"/>
-  <rect class="fixture-support" x="120" y="130" width="135" height="20"/>
-  <rect class="fixture-support" x="265" y="130" width="135" height="20"/>
+  <rect class="fixture-plate" x="120" y="130" width="135" height="20"/>
+  <rect class="fixture-plate" x="265" y="130" width="135" height="20"/>
   <text class="label" x="130.0" y="122.0">4 male halves</text>
   <text class="label" x="290.0" y="122.0">4 female halves</text>
   <rect class="part-kept" x="255" y="130" width="10" height="130"/>
