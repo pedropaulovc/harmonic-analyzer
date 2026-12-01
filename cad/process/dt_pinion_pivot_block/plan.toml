@@ -41,8 +41,10 @@
 #
 # Zeroing: every X, Y and Z zero is the 3D probe (spindle off); its 1/8 in
 # ball sets Z0 on a 1/8 in parallel's or stack's top and on a sawn face's
-# high point. Setup 5's Z0 is the 1-2-3 block's top less its miked thickness:
-# the jaw tops stand 1.27 above the 1/2 in parallels, past the stylus's reach.
+# high point. Setup 5's Z0 too, on the fixed-jaw 1/2 in parallel with the
+# jaws open: the jaw tops stand 1.27 above it, and the probe's 2.00 stylus
+# (owner 2026-12-01, #3906, gauges.touch-probe-3d) keeps its body .79 above
+# them, the ball resting on the parallel.
 #
 # NC (cam:dt_pinion_pivot_block, cad/process/dt_pinion_pivot_block/cam.py):
 # dt-pinion-pivot-block-01-bottom, dt-pinion-pivot-block-02-top-holds, dt-pinion-pivot-block-03-east-end, dt-pinion-pivot-block-04-width, dt-pinion-pivot-block-05-front-bores.
@@ -484,17 +486,14 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 4, the block turned over: the faced east end E down on both 1/2 in parallels, gripped across B and the top, the top against the FIXED jaw, K at the LEFT."
 datum = "Program dt-pinion-pivot-block-04-width. `G54`: X0 the back face K (the left), Y0 the fixed jaw's face (the top), Z0 the parallels' top (E); +Y toward the fixed jaw."
-diagram = { file = "diagrams/width.svg", alt = "Across the jaws from the front, 4 px/mm, K behind: the block upright on two 1/2 in parallels, the faced east end down, the top against the fixed jaw; the 1/2 in end mill, to scale, on its first level on a pass wholly over the block, running +X toward you, faces the west end down in levels to the width. The 1-2-3 block of the Z0 touch is lifted out before the block goes in (callout)." }
+diagram = { file = "diagrams/width.svg", alt = "Across the jaws from the front, 4 px/mm, K behind: the block upright on two 1/2 in parallels, the faced east end down, the top against the fixed jaw; the 1/2 in end mill, to scale, on its first level on a pass wholly over the block, running +X toward you, faces the west end down in levels to the width." }
 envelope = { x_span_mm = ["{{process.blank_thickness_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.top_face_height_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.short_parallel_height_mm}}", "{{process.upright_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.short_parallel_height_mm}}", "{{cad.east_end_width_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.top_face_height_mm}}", along_jaws_mm = "{{process.blank_thickness_max_mm}}", part_height_mm = "{{process.upright_top_max_mm}}", parallel_height_mm = "{{process.short_parallel_height_mm}}", overhang_mm = ["{{process.vise_thick_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.upright_top_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{process.blank_thickness_max_mm}}", y = "{{cad.top_face_height_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
-instruction = "Once a lot: mike a 1-2-3 block's 1 in thickness and write it down. Before each block goes in, a parallel against each jaw: close the jaws to about 2-1/8 in and lay the 1-2-3 block flat between them, 1 in up, its 2 in width resting 1/16 in on each parallel. It rocks or drops between them: reset the jaws."
-
-[[setups.operations]]
-instruction = "`G54` Z0: the parallels' top (E), touched with the 3D probe on the 1-2-3 block."
-instruction_detailed = "3D probe, ball over the 1-2-3 block's middle: `G10 L20 P1 Z(the 1-2-3 block's miked thickness)`; for 1.0000, Z1.0000. Raise Z; take the 1-2-3 block out. Not on the parallel: the jaw tops stand 1.27 above the 1/2 in parallels, past the probe's stylus."
+instruction = "Before each block goes in, `G54` Z0: the parallels' top (E), touched with the 3D probe on the fixed-jaw parallel, the jaws open."
+instruction_detailed = "Before each block goes in, a 1/2 in parallel against each jaw and the jaws open: 3D probe, ball over the fixed-jaw parallel's outer half, clear of the jaw: `G10 L20 P1 Z0`. Raise Z. Not with the block in: it covers the parallel."
 
 [[setups.operations]]
 instruction = "The block clamped as Holding says: repeat Setup 4's 3D probe X0 (on K) and Y0 (on the fixed jaw): the block was turned over. Probe out."
@@ -630,7 +629,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If the shaft refused: blow out the chips, flood the reamer with {{fluid.ream}}; re-ream by MDI, still clamped:\n1. `M3 S650`, `G0 Z{{process.ream_r_plane_mm:in.4dot}}`\n2. `G0 X{{cad.pivot_bore_y_from_min_mm:in.4dot}} Y-{{cad.pivot_bore_x_from_min_mm:in.4dot}}` (pivot bore)\n3. `G1 Z{{process.ream_tip_height_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.2f}}`, `G1 Z{{process.ream_r_plane_mm:in.4dot}}`\n4. `G0 Z{{process.ream_clear_mm:in.4dot}}`, `G0 X-.3150 Y-.2697` (off the block, left of B), `M5`; then try the shaft again (still refused: Op 380)."
+instruction = "If the shaft refused: blow out the chips, flood the reamer with {{fluid.ream}}; re-ream by MDI, still clamped:\n1. `M3 S650`, `G0 Z{{process.ream_r_plane_mm:in.4dot}}`\n2. `G0 X{{cad.pivot_bore_y_from_min_mm:in.4dot}} Y-{{cad.pivot_bore_x_from_min_mm:in.4dot}}` (pivot bore)\n3. `G1 Z{{process.ream_tip_height_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.2f}}`, `G1 Z{{process.ream_r_plane_mm:in.4dot}}`\n4. `G0 Z{{process.ream_clear_mm:in.4dot}}`, `G0 X-.3150 Y-.2697` (off the block, left of B), `M5`; then try the shaft again (still refused: Op 370)."
 inspection = "MHA-DT-19 enters its whole length and turns by hand."
 gauge_checks = "other"
 
@@ -686,7 +685,7 @@ inspection = "MHA-DT-17 slides and turns freely in the lift bore."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "If the rod is tight: clear the bore and deburr its mouths; try again. Still tight: mike the rod and try the .257 pin in the bore; the pin refused: ream the bore by hand with the adjustable reamer set to {{process.lift_bore_ream_in:.3dot}} (inside its {{cad.lift_bore_dia_min_in:.3dot}}–{{cad.lift_bore_dia_max_in:.3dot}}), then Op 430 again. The rod over its Ø band, or bent: it goes back to its own traveler to be brought into its band."
+instruction = "If the rod is tight: clear the bore and deburr its mouths; try again. Still tight: mike the rod and try the .257 pin in the bore; the pin refused: ream the bore by hand with the adjustable reamer set to {{process.lift_bore_ream_in:.3dot}} (inside its {{cad.lift_bore_dia_min_in:.3dot}}–{{cad.lift_bore_dia_max_in:.3dot}}), then Op 420 again. The rod over its Ø band, or bent: it goes back to its own traveler to be brought into its band."
 
 [[setups.operations]]
 instruction = "In band: go on to the blackening. If it must wait, wipe each block with {{fluid.rust}} against rust and bag it with its number; the next setup washes it off."
@@ -726,4 +725,4 @@ inspection = "An even blue-black all over, no bare spot and no coating wiping of
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "If MHA-DT-19 is tight after blackening: wipe the bore clean and try again; still tight, open it with the adjustable reamer as in Op 380 (the shaft + .0005), swab the bore with Oxpho-Blue, burnish and seal it as in Ops 490–520, then Op 520's check again."
+instruction = "If MHA-DT-19 is tight after blackening: wipe the bore clean and try again; still tight, open it with the adjustable reamer as in Op 370 (the shaft + .0005), swab the bore with Oxpho-Blue, burnish and seal it as in Ops 480–510, then Op 510's check again."
