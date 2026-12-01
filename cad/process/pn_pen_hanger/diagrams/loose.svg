@@ -1,20 +1,63 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" font-family="sans-serif" font-size="13">
-  <rect class="paper" x="0" y="0" width="760" height="320"/>
-  <text class="title" x="20" y="20">Setup 4: tapered strap (BACK up, foot left) off its tabs + bent C260 brass U-guide</text>
-  <path class="part-kept" d="M 623.4 139.5 L 623.4 70.0 L 40.0 105.7 L 40.0 149.6 Z"/>
-  <circle class="holes" cx="605.4" cy="86.5" r="6.22"/>
-  <circle class="holes" cx="605.4" cy="123.1" r="6.22"/>
-  <circle class="holes" cx="612.0" cy="104.7" r="2.86"/>
-  <circle class="holes" cx="596.4" cy="104.7" r="2.86"/>
-  <line class="leader" x1="40.0" y1="127.6" x2="50.0" y2="50.0"/>
-  <text class="label" x="40.0" y="44.0">foot end: .470–.490 across (calipers)</text>
-  <line class="leader" x1="623.4" y1="105.0" x2="603.4" y2="50.0"/>
-  <text class="label" x="373.4" y="44.0">top end: .750–.770 across</text>
-  <line class="leader" x1="605.4" y1="129.0" x2="545.4" y2="179.6"/>
-  <text class="label" x="355.4" y="193.6">2x #29 screws + 2x 1/16 pin pilots; BACK up</text>
-  <!-- Bent brass U-guide (side profile) -->
-  <path class="part-kept" d="M 60 220 H 215 V 286 H 204 V 231 H 71 V 286 H 60 Z"/>
-  <text class="label" x="240" y="246">one-piece bent .063 C260 brass U-guide</text>
-  <text class="label" x="240" y="264">1.69 outer span x .97 reach x .480 wide (R.06 inside bends)</text>
-  <text class="label" x="20" y="312">File all 14 tab stubs flush and deburr edges; keep the strap front under the U-guide flat for Setup 5.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 600" width="760" height="600" font-family="sans-serif" font-size="13">
+  <!-- Setup 4, Op 160. Plan (top) at 70 px/in: the 7.0 x 1-1/2 frame from Setup 2, BACK up, strap top end at the left, lying on the bench with its bottom tab row .06-.28 in past the bench edge; two C-clamps on the frame's back strip. Front view (bottom) at 20 px/in, looking at the bench edge: the 12 in hacksaw (12 in blade, 3.5 in deep bow) at 50 deg, its blade down through the kerf at tab 3 of the overhanging row. Tabs .10 x 1/8 kerf, stations from the Setup 2 program. -->
+  <rect class="paper" x="0" y="0" width="760" height="600"/>
+  <text class="title" x="20" y="22">Setup 4, Op 160: the frame clamped at the bench edge, a tab sawn off (plan to scale, 70 px/in)</text>
+  <rect class="fixture-table" x="20" y="40" width="720" height="139.5"/>
+  <text class="label" x="560" y="58">bench top</text>
+  <path class="part-rest" fill-rule="evenodd" d="M 40.0 120.0 H 530.0 V 225.0 H 40.0 Z M 53.3 137.2 L 517.4 141.2 L 517.4 192.3 L 53.3 207.8 Z"/>
+  <path class="part-kept" d="M 62.0 145.9 L 508.7 150.0 L 508.7 183.6 L 62.0 199.1 Z"/>
+  <circle class="holes" cx="75.8" cy="158.4" r="4.76"/>
+  <circle class="holes" cx="75.8" cy="186.4" r="4.76"/>
+  <circle class="holes" cx="70.8" cy="172.4" r="2.19"/>
+  <circle class="holes" cx="82.7" cy="172.4" r="2.19"/>
+  <rect class="part-rest" x="75.1" y="137.3" width="7.0" height="8.8"/>
+  <rect class="part-rest" x="75.1" y="198.5" width="7.0" height="8.8"/>
+  <rect class="part-rest" x="143.9" y="137.9" width="7.0" height="8.8"/>
+  <rect class="part-rest" x="143.9" y="196.1" width="7.0" height="8.8"/>
+  <rect class="part-rest" x="212.9" y="138.6" width="7.0" height="8.8"/>
+  <rect class="part-rest" x="212.9" y="193.7" width="7.0" height="8.8"/>
+  <rect class="part-rest" x="281.8" y="139.2" width="7.0" height="8.8"/>
+  <rect class="part-rest" x="281.8" y="191.3" width="7.0" height="8.8"/>
+  <rect class="part-rest" x="350.7" y="139.8" width="7.0" height="8.8"/>
+  <rect class="part-rest" x="350.7" y="188.9" width="7.0" height="8.8"/>
+  <rect class="part-rest" x="419.5" y="140.4" width="7.0" height="8.8"/>
+  <rect class="part-rest" x="419.5" y="186.5" width="7.0" height="8.8"/>
+  <rect class="part-rest" x="485.7" y="141.0" width="7.0" height="8.8"/>
+  <rect class="part-rest" x="485.7" y="184.2" width="7.0" height="8.8"/>
+  <line class="hidden" x1="20" y1="179.5" x2="740" y2="179.5"/>
+  <rect class="clamp" x="105.5" y="125.6" width="16" height="109.9"/>
+  <circle class="clamp" cx="113.5" cy="129.8" r="21.0"/>
+  <rect class="clamp" x="448.5" y="125.6" width="16" height="109.9"/>
+  <circle class="clamp" cx="456.5" cy="129.8" r="21.0"/>
+  <text class="label" x="232" y="84">C-clamp on the frame's back strip (2x)</text>
+  <line class="leader" x1="229" y1="80" x2="140" y2="112"/>
+  <circle class="leader-dot" cx="140" cy="112" r="2"/>
+  <rect class="cutter" x="188.4" y="196.9" width="38.5" height="2.4"/>
+  <line class="arrow" x1="174.4" y1="212.1" x2="237.4" y2="212.1"/>
+  <text class="label" x="152.9" y="279.0">hacksaw blade in the kerf, cutting tab 3 toward the foot</text>
+  <line class="leader" x1="212.9" y1="267.0" x2="212.9" y2="201.1"/>
+  <circle class="leader-dot" cx="212.9" cy="201.1" r="2"/>
+  <text class="label" x="538.0" y="183.5">bench edge</text>
+  <text class="label" x="538.0" y="207.5">tab row overhanging</text>
+  <text class="label" x="40.0" y="80">top end (BACK up)</text>
+  <text class="label" x="512" y="99">foot</text>
+  <text class="title" x="20" y="300">Front view, looking at the bench edge (to scale, 20 px/in)</text>
+  <rect class="fixture-table" x="20" y="500.0" width="720" height="30.0"/>
+  <rect class="part-rest" x="270.0" y="497.5" width="140.0" height="2.5"/>
+  <rect class="clamp" x="285.0" y="488.0" width="12" height="48.0"/>
+  <rect class="clamp" x="383.0" y="488.0" width="12" height="48.0"/>
+  <polygon class="cutter" points="267.2,563.7 421.4,379.9 419.9,378.6 265.6,562.5"/>
+  <polygon class="cutter" points="268.0,561.2 214.4,516.2 211.2,520.0 264.8,565.0"/>
+  <polygon class="cutter" points="422.3,377.3 368.7,332.3 365.4,336.2 419.1,381.2"/>
+  <polygon class="cutter" points="214.7,519.7 369.0,335.9 365.1,332.6 210.9,516.5"/>
+  <polygon class="cutter" points="426.0,383.7 464.6,337.8 453.9,328.8 415.3,374.7"/>
+  <line class="arrow" x1="420.8" y1="413.3" x2="350.1" y2="497.6"/>
+  <text class="label" x="434.8" y="417.3">push stroke along the blade;</text>
+  <text class="label" x="434.8" y="433.3">it runs clear in front of</text>
+  <text class="label" x="434.8" y="449.3">the bench edge</text>
+  <text class="label" x="469.2" y="333.3">12 in hacksaw, 24 TPI</text>
+  <text class="label" x="40" y="486.0">frame on the bench, edge on</text>
+  <line class="leader" x1="200" y1="490.0" x2="278.0" y2="498.8"/>
+  <circle class="leader-dot" cx="278.0" cy="498.8" r="2"/>
+  <text class="label" x="20" y="575">Saw the overhanging row's 7 tabs; turn the frame round, its sawn strip clamped, for the other 7. File every stub flush.</text>
 </svg>

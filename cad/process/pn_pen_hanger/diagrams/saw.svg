@@ -1,16 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" font-family="sans-serif" font-size="13">
-  <rect class="paper" x="0" y="0" width="760" height="310"/>
-  <text class="title" x="20" y="20">Setup 1: strap blank (1/8 x 1-1/2 steel), U-guide strip (.063 C260 brass), spoil plate</text>
-  <rect class="part-rest" x="20" y="65" width="720" height="72"/>
-  <rect class="part-kept" x="20.0" y="65" width="448.0" height="72"/>
-  <text class="label" x="24.0" y="155">1/8 x 1-1/2 1018 flat: strap blank 7.00–7.10 (aim 7.05), mark BACK on one face</text>
-  <text class="label" x="560.0" y="55">rest of bar →</text>
-  <rect class="part-rest" x="20" y="176" width="240" height="36"/>
-  <rect class="part-kept" x="20" y="176" width="160" height="36"/>
-  <text class="label" x="272" y="191">.063 C260 brass sheet: saw 3.55 x .60 blank</text>
-  <text class="label" x="272" y="207">(min 3.50 x .55; file to .480 x 3.406 in Setup 3)</text>
-  <rect class="part-rest" x="20" y="232" width="381.0" height="31.8"/>
-  <rect class="part-kept" x="20" y="232" width="88.9" height="31.8"/>
-  <text class="label" x="413.0" y="252.0">1/2 x 6 in 6061 flat: saw a 1.35–1.40 spoil plate off its end</text>
-  <text class="label" x="20" y="294">Deburr all saw cuts; keep the brass strip flat and burr-free for bending in Setup 3.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 485" width="760" height="485" font-family="sans-serif" font-size="13">
+  <!-- Setup 1, Op 10, plan of the Evolution saw bed at 60 px/in: the 1/8 x 1-1/2 1018 flat on the bed against the fence, its long end in the saw's vise, the blade (edge on, .09 kerf) at 7.05 from the bar end. Below at the same scale: the brass strip and the spoil plate laid out on their stock. -->
+  <rect class="paper" x="0" y="0" width="760" height="485"/>
+  <text class="title" x="20" y="22">Setup 1, Op 10: plan of the saw bed, the strap blank cut off the 1018 flat (to scale, 60 px/in)</text>
+  <rect class="fixture-table" x="20" y="40" width="720" height="175"/>
+  <rect class="fixture-plate" x="20" y="48" width="720" height="16"/>
+  <text class="label" x="30" y="60">fence</text>
+  <rect class="part-kept" x="30" y="64" width="423.0" height="90.0"/>
+  <path class="part-rest" d="M 458.4 64 H 735 L 729 94.0 L 737 124.0 L 731 154.0 H 458.4 Z"/>
+  <rect class="cutter" x="453.0" y="44" width="5.4" height="130.0"/>
+  <rect class="clamp" x="560" y="154.0" width="140" height="18"/>
+  <rect class="fixture-vise" x="560" y="172.0" width="140" height="22"/>
+  <text class="label-on-clamp" x="570" y="168.0">saw vise jaw</text>
+  <text class="label" x="180.0" y="114.0">strap blank, 7.00–7.10 (aim 7.05)</text>
+  <text class="label" x="473.0" y="114.0">long end, in the vise</text>
+  <text class="label" x="323.0" y="194.0">saw blade at the cut line</text>
+  <line class="leader" x1="441.0" y1="182.0" x2="453.0" y2="164.0"/>
+  <circle class="leader-dot" cx="453.0" cy="164.0" r="2"/>
+  <text class="label" x="30" y="194.0">1/8 x 1-1/2 1018 flat, flat on the bed</text>
+  <rect class="part-rest" x="30" y="245" width="360.0" height="54.0"/>
+  <rect class="part-kept" x="30" y="245" width="213.0" height="36.0"/>
+  <rect class="cutter" x="243.0" y="237" width="5.4" height="70.0"/>
+  <text class="label" x="404.0" y="261">.063 C260 brass sheet: a 3.55 x .60 strip,</text>
+  <text class="label" x="404.0" y="277">long end in the vise as above (min 3.50 x .55)</text>
+  <rect class="part-rest" x="30" y="330" width="360.0" height="120.0"/>
+  <rect class="part-kept" x="30" y="330" width="360.0" height="84.0"/>
+  <rect class="cutter" x="22" y="414.0" width="376.0" height="5.4"/>
+  <text class="label" x="404.0" y="360">Op 30: 1/2 x 6 in 6061 flat, a 1.35–1.40</text>
+  <text class="label" x="404.0" y="376">strip across its end (the spoil plate)</text>
+  <text class="label" x="20" y="476">File the burrs off the brass strip's edges; it bends flat in Setup 3.</text>
 </svg>
