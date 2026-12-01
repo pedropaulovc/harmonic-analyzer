@@ -370,7 +370,7 @@ cut_diameter_mm = "{{cad.step_pilot_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Threading bit on centre height, square to the axis, compound at 29°, gearbox on 32 TPI. Spindle stopped: touch its point on the stub's faced end, set DRO Z+{{process.centre_stub_in:.3dot}}; on the blank's O.D. over a cigarette paper, zero the cross slide. By hand: its point at Z+{{process.turn_start_z_in:.3dot}} over the stub tip clears the dead centre."
+instruction = "Spindle stopped: change the gears and set the knobs to the next op's 32 TPI settings. Threading bit on centre height, square to the axis, compound at 29°. Touch its point on the stub's faced end, set DRO Z+{{process.centre_stub_in:.3dot}}; on the blank's O.D. over a cigarette paper, zero the cross slide. By hand: its point at Z+{{process.turn_start_z_in:.3dot}} over the stub tip clears the dead centre."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -380,7 +380,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Single-point {{cad.thread_designation}}: each pass from Z+{{process.turn_start_z_in:.3dot}} toward the chuck; at DRO Z-{{process.thread_retract_start_in:.3dot}} back the cross slide out briskly, clear by Z-{{process.thread_retract_clear_in:.3dot}} (in the relief), stop, half-nuts closed; reverse back to Z+{{process.turn_start_z_in:.3dot}}, cross slide to its zero, compound in .002–.003, again. Stop at about .020 of compound."
 diagram = { file = "diagrams/long-thread.svg", alt = "To scale: the 5/16 threading bit, its point at Z+.20 over the stub tip, cutting the #8-32 toward the chuck and backed out in the relief; the dead centre in the stub tip." }
-settings = "lathe-thread-1018"
+settings = "lathe-thread-1018-32tpi"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -456,7 +456,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Before chucking: the arbor's length L end to end, calipers. Chucked: touch the AR on the parted end, DRO Z0. Face to Z-(L − 2.560) in passes of .005 or less, the last to the centre with no pip."
+instruction = "Before chucking: the arbor's length L end to end, calipers. Spindle stopped: change the gears back from the 32 TPI set to the feed gears this op's settings give. Chucked: touch the AR on the parted end, DRO Z0. Face to Z-(L − 2.560) in passes of .005 or less, the last to the centre with no pip."
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"

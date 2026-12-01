@@ -310,7 +310,7 @@ instruction = "Over {{process.thread_major_max_in:.4dot}}: take another light sk
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: the threading bit on centre height and square to the axis; touch its point on the stub's faced end and set DRO Z+{{process.stub_in:.3dot}}; then touch it on the rod's O.D. over a cigarette-paper shim and zero DRO X there: X0 is the cross slide's mark for every pass."
+instruction = "Spindle stopped: change the gears and set the knobs to Op 110's 20 TPI settings. The threading bit on centre height and square to the axis; touch its point on the stub's faced end and set DRO Z+{{process.stub_in:.3dot}}; then touch it on the rod's O.D. over a cigarette-paper shim and zero DRO X there: X0 is the cross slide's mark for every pass."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -436,7 +436,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the offcut's end square, about .02 off, to the centre with no pip."
+instruction = "Spindle stopped: change the gears back from the 20 TPI set to the feed gears this op's settings give. Face the offcut's end square, about .02 off, to the centre with no pip."
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"

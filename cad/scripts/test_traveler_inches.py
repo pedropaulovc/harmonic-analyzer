@@ -125,6 +125,7 @@ METRIC_MARKINGS: dict[str, dict[str, str]] = {
     },
     "pd_transgear_thumbnut": {".001 mm": _DTI, ".025 mm on the test indicator": _DTI},
     "pn_pen_frame": _CHAMFER,
+    "pn_pen_hanger": _CHAMFER,
     "pn_pen_rod": {
         "5 x 5 mm C36000 brass key stock": "the bought DIN 6880 key stock's metric size",
         "c360-square-5mm-key": "the stock catalogue id",
@@ -302,8 +303,8 @@ def test_every_shop_feed_prints_in_inches() -> None:
     for key, machine in shop["machines"].items():
         texts = [
             *machine.get("rpm_range_settings", []),
-            machine.get("feed_chart_fallback", ""),
             *(row["setting"] for row in machine.get("feed_chart", [])),
+            *(row["setting"] for row in machine.get("thread_chart", [])),
         ]
         found += [f"machines.{key}: {text!r} is marked mm" for text in texts if MM_UNIT.search(text)]
     assert found == []
@@ -320,10 +321,9 @@ def _cut_feed_mm_rev(value: object, parameters: dict) -> float | None:
 def lathe_feed_findings(plan: dict, shop: dict, power_feeds_in_rev: dict[str, list[float]]) -> list[str]:
     """Each lathe op fed by a per-rev setting either authors its hand feed
     (naming the handwheel) or declares its power feed's motion, which the
-    lathe gives (inside its power-feed range for that motion), which the
+    lathe gives (inside its chart plate's feeds for that motion), which the
     op's turning cuts were screened at (turning_deflection), and which the
-    machine record says how to set (a feed_chart row, or its fallback while
-    the chart is untranscribed)."""
+    machine record's feed_chart says how to set."""
     machine = shop["machines"][LATHE]
     parameters = plan.get("parameters", {})
     found = []
@@ -355,18 +355,21 @@ def lathe_feed_findings(plan: dict, shop: dict, power_feeds_in_rev: dict[str, li
                 screened = _cut_feed_mm_rev(cut.get("feed_mm_rev"), parameters)
                 if screened is None or screened < setting["feed_mm_rev"] - 1e-9:
                     found.append(f"{where}: cut {cut.get('name')!r} is screened below the printed feed")
-            if not any(row["motion"] == motion for row in machine.get("feed_chart", [])) and "feed_chart_fallback" not in machine:
-                found.append(f"{where}: machines.{LATHE} says nothing of how to set its {motion} feed")
+            if not any(row["motion"] == motion for row in machine.get("feed_chart", [])):
+                found.append(f"{where}: machines.{LATHE} has no {motion} feed_chart row")
     return found
 
 
 @functools.cache
 def _lathe_shop() -> tuple[dict, dict[str, list[float]]]:
-    record = _shop_equipment.load()["machines"][LATHE]
-    return _process_plans.load_shop(), {
-        "longitudinal": record["longitudinal_feed_in_rev"],
-        "cross": record["cross_feed_in_rev"],
-    }
+    """The prechips shop, and each motion's feeds over every column of the
+    lathe's chart plate (shop-equipment feed_plate), in/rev."""
+    plate = _shop_equipment.load()["machines"][LATHE]["feed_plate"]
+    ranges = {}
+    for motion in ("longitudinal", "cross"):
+        feeds = [feed for column in plate for feed in column[f"{motion}_in_rev"].values()]
+        ranges[motion] = [min(feeds), max(feeds)]
+    return _process_plans.load_shop(), ranges
 
 
 @pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
@@ -376,12 +379,27 @@ def test_every_lathe_power_feed_prints_its_gearbox_setting(stem: str) -> None:
     assert lathe_feed_findings(plan, shop, power_feeds) == []
 
 
+def test_the_lathe_feed_chart_is_the_plates_column_1() -> None:
+    """common.toml's feed_chart is the chart plate's feed column 1, the shop's
+    one change-gear set for power feeds: its gears and, knob by knob, its
+    feeds (the shop-equipment record's feed_plate[0])."""
+    shop, _ = _lathe_shop()
+    column = _shop_equipment.load()["machines"][LATHE]["feed_plate"][0]
+    expected = sorted(
+        (motion, round(feed * 25.4, 6), f"change gears {column['gears']}; feed rate knob {knob}; feed/thread knob at feed")
+        for motion in ("longitudinal", "cross")
+        for knob, feed in column[f"{motion}_in_rev"].items()
+    )
+    rows = shop["machines"][LATHE]["feed_chart"]
+    assert sorted((row["motion"], round(row["feed_mm_rev"], 6), row["setting"]) for row in rows) == expected
+
+
 def test_lathe_feed_findings_are_caught() -> None:
     shop = {
-        "machines": {LATHE: {"feed_chart_fallback": "from the chart"}},
+        "machines": {LATHE: {"feed_chart": [{"motion": "longitudinal", "feed_mm_rev": 0.0635, "setting": "gears 1, knob C"}]}},
         "settings": {"ar": {"feed_mm_rev": 0.1016}, "fine": {"feed_mm_rev": 0.0254}, "coarse": {"feed_mm_rev": 0.2032}},
     }
-    power_feeds = {"longitudinal": [0.0025, 0.012], "cross": [0.001, 0.0056]}
+    power_feeds = {"longitudinal": [0.0025, 0.012], "cross": [0.0015, 0.0056]}
     ops = [
         {"settings": "ar"},
         {"settings": "ar", "feed": "carriage handwheel", "power_feed": "cross"},
@@ -389,7 +407,7 @@ def test_lathe_feed_findings_are_caught() -> None:
         {"settings": "ar", "cut_kind": "longitudinal_turning", "power_feed": "cross"},
         {"settings": "ar", "power_feed": "longitudinal"},
         {"settings": "fine", "feed": "carriage handwheel, about .001 in/rev"},
-        {"settings": "coarse", "power_feed": "cross"},
+        {"settings": "coarse", "power_feed": "longitudinal"},
         {"settings": "ar", "power_feed": "longitudinal", "turning_cuts": [{"name": "rough", "feed_mm_rev": "{{process.turn_feed_mm_rev}}"}]},
     ]
     plan = {"parameters": {"turn_feed_mm_rev": 0.0508}, "setups": [{"machine_ref": LATHE, "operations": ops}]}
@@ -398,10 +416,9 @@ def test_lathe_feed_findings_are_caught() -> None:
         "setup 1, Op 20: power_feed beside an authored feed",
         "setup 1, Op 30: 0.0010 in/rev is outside the lathe's longitudinal power feeds",
         "setup 1, Op 40: longitudinal turning on the cross feed",
-        "setup 1, Op 70: 0.0080 in/rev is outside the lathe's cross power feeds",
+        "setup 1, Op 40: machines.pm-1127vf-lb has no cross feed_chart row",
         "setup 1, Op 80: cut 'rough' is screened below the printed feed",
     ]
-    del shop["machines"][LATHE]["feed_chart_fallback"]
-    assert lathe_feed_findings({"setups": [{"machine_ref": LATHE, "operations": [ops[4]]}]}, shop, power_feeds) == [
-        "setup 1, Op 10: machines.pm-1127vf-lb says nothing of how to set its longitudinal feed"
-    ]
+    coarse = {"setups": [{"machine_ref": LATHE, "operations": [{"settings": "coarse", "power_feed": "cross"}]}]}
+    shop["machines"][LATHE]["feed_chart"].append({"motion": "cross", "feed_mm_rev": 0.0762, "setting": "gears 1, knob B"})
+    assert lathe_feed_findings(coarse, shop, power_feeds) == ["setup 1, Op 10: 0.0080 in/rev is outside the lathe's cross power feeds"]

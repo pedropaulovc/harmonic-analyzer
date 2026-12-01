@@ -180,13 +180,23 @@ feed_unit = "in/rev"
 # #8-32 UNC; the keyed arbor's 1/4-28 UNF): the lathe's lowest speed, belt A's
 # 70 rpm, as the brass lever's 1/4-20 (mg.toml lathe-thread-c360), so the
 # cross slide can be backed out by hand in the thread relief at each pass's
-# end. The gearbox's TPI setting is the thread's.
-[settings.lathe-thread-1018]
+# end. Each thread's TPI is a row of the lathe's thread_chart (common.toml):
+# prechips prints its change gears and knobs ahead of the infeed text.
+[settings.lathe-thread-1018-32tpi]
 fluid = "form"
 tool = "threading-bits-lms-6685"
 material = "lathe-1018-cold-finished"
 rpm = 70
-feed = "compound at 29°, the bit on centre height and square to the axis; half-nuts on the thread's TPI gearbox setting; compound .002-.003 a pass, less near depth"
+thread_tpi = 32
+feed = "half-nuts closed; compound at 29°, the bit on centre height and square to the axis; compound .002-.003 a pass, less near depth"
+
+[settings.lathe-thread-1018-28tpi]
+fluid = "form"
+tool = "threading-bits-lms-6685"
+material = "lathe-1018-cold-finished"
+rpm = 70
+thread_tpi = 28
+feed = "half-nuts closed; compound at 29°, the bit on centre height and square to the axis; compound .002-.003 a pass, less near depth"
 
 [settings.lathe-part-1018]
 tool = "cutoff-blade-p1"

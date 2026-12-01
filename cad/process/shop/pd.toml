@@ -171,6 +171,17 @@ material = "lathe-1018-cold-finished"
 sfm = 800
 feed_mm_rev = 0.0635
 feed_unit = "in/rev"
+# The pin's seat, faced out to the head on the cross power feed: the lathe's
+# finest cross feed, .0015 in/rev (the chart plate, common.toml
+# machines.pm-1127vf-lb feed_chart: knob A on feed column 1), lathe.toml's
+# lathe-sharp-nose-1018 .001 being under every cross feed the plate gives.
+[settings.lathe-sharp-nose-face-1018]
+fluid = "form"
+tool = "lathe-tool-sharp-nose"
+material = "lathe-1018-cold-finished"
+sfm = 125
+feed_mm_rev = 0.0381
+feed_unit = "in/rev"
 [settings.lathe-groove-1018]
 tool = "grooving-tool-020"
 material = "lathe-1018-cold-finished"
@@ -275,8 +286,8 @@ feed = "8.4 in/min"
 # HSS (its R.003-.004 nose): the LittleMachineShop HSS turning row for brass
 # (lathe.toml header), 300-350 ft/min, at its low end. Its feed is not the
 # page's .004 in/rev roughing reference: the PM-1127's finest longitudinal
-# power feed, .0025 in/rev (shop machines.pm-1127vf-lb
-# longitudinal_feed_mm_rev), whose cusp the hub plan charges against the
+# power feed, .0025 in/rev (common.toml machines.pm-1127vf-lb feed_chart,
+# the chart plate's knob C on feed column 1), whose cusp the hub plan charges against the
 # spigot's band (Codjiflo #3407 P2).
 [settings.lathe-sharp-nose-c360]
 fluid = "form"
