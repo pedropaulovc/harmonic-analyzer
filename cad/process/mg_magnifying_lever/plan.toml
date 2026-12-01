@@ -99,6 +99,8 @@ ball_turner_rule_in = 0.3125
 # A trial offcut of the same bar, sawn with the blank, for setting the
 # radius: the .40 stick-out plus about .6 in the jaws.
 trial_offcut_in = 1.0
+# The trial offcut's facing (its op: about .02 off), drawn in its setup picture.
+trial_face_in = 0.02
 # The roughing chamfer's leg, ahead of the sweep: .55 × the tip's radius on
 # the smallest rod (r .124; dome pattern, 2026-11-23), under the leg that
 # would touch the sphere (cad.dome_datum_form_chamfer_max; the adapter
