@@ -53,11 +53,66 @@ spindle_to_table_mm = [62.484, 431.8]
 kind = "lathe"
 rpm_ranges = [[70, 380], [380, 2200]]
 rpm_range_settings = ["belt A", "belt B"]
-# The gearbox feed chart is not recorded yet: the owner is photographing the
-# installed lathe's feed/thread chart plate, to be transcribed as feed_chart
-# rows (motion, feed_mm_rev, the change gears and knob positions) in #3920.
-# Until then a power-fed operation prints its feed and this fallback.
-feed_chart_fallback = "set the gearbox from the headstock chart"
+# Gearbox charts: the installed lathe's chart plate, owner photo 2026-12-01
+# (20261201_002913788_iOS.jpg; the plate's grid, its "H" spacer, its dashes
+# and the knob names: cad/config/shop-equipment/machines.toml
+# machines.pm-1127vf-lb). Feeds in/rev × 25.4 (the plate prints the maker's
+# IPR figures). A gear column prints as the plate prints it, rows split by
+# " / ". The knobs: feed rate (centre, A B C) and feed/thread (right; left
+# for threads, right for feeds).
+# Power feeds: every power-fed op is set on one change-gear set, the plate's
+# feed column 1, so no op changes gears for its feed (only the feed rate
+# knob): column 1 alone gives the .0025 in/rev longitudinal feed the dt, mg,
+# pd and pn plans' finest settings take (the other columns start at .003), and
+# prechips prints the plate's nearest feed not above each setting's (a .004
+# setting prints .0025 longitudinal, .003 cross). Its rows here are the
+# plate's column 1, held equal to the shop-equipment record's feed_plate
+# (which holds all five columns) by cad/scripts/test_traveler_inches.py.
+# Which gears are on the banjo now is not on record (asked of the owner
+# 2026-11-30).
+feed_chart = [
+  { motion = "longitudinal", feed_mm_rev = 0.0635, setting = "change gears 30 75 / 80 25 / H 80; feed rate knob C; feed/thread knob at feed" },
+  { motion = "longitudinal", feed_mm_rev = 0.127, setting = "change gears 30 75 / 80 25 / H 80; feed rate knob A; feed/thread knob at feed" },
+  { motion = "longitudinal", feed_mm_rev = 0.254, setting = "change gears 30 75 / 80 25 / H 80; feed rate knob B; feed/thread knob at feed" },
+  { motion = "cross", feed_mm_rev = 0.0381, setting = "change gears 30 75 / 80 25 / H 80; feed rate knob A; feed/thread knob at feed" },
+  { motion = "cross", feed_mm_rev = 0.0762, setting = "change gears 30 75 / 80 25 / H 80; feed rate knob B; feed/thread knob at feed" },
+]
+# Threads: every row of the plate's n/1" (threads per inch) and mm tables,
+# each with its own change gears and feed rate knob letter.
+thread_chart = [
+  { tpi = 8, setting = "change gears H 80 / 30 40 / 60 H; feed rate knob B; feed/thread knob at thread" },
+  { tpi = 16, setting = "change gears H 80 / 30 40 / 60 H; feed rate knob A; feed/thread knob at thread" },
+  { tpi = 32, setting = "change gears H 80 / 30 40 / 60 H; feed rate knob C; feed/thread knob at thread" },
+  { tpi = 9, setting = "change gears H 70 / 50 75 / 60 H; feed rate knob B; feed/thread knob at thread" },
+  { tpi = 18, setting = "change gears H 70 / 50 75 / 60 H; feed rate knob A; feed/thread knob at thread" },
+  { tpi = 36, setting = "change gears H 70 / 50 75 / 60 H; feed rate knob C; feed/thread knob at thread" },
+  { tpi = 10, setting = "change gears H 70 / 40 50 / 80 H; feed rate knob B; feed/thread knob at thread" },
+  { tpi = 20, setting = "change gears H 70 / 40 50 / 80 H; feed rate knob A; feed/thread knob at thread" },
+  { tpi = 40, setting = "change gears H 70 / 40 50 / 80 H; feed rate knob C; feed/thread knob at thread" },
+  { tpi = 11, setting = "change gears H 80 / 30 60 / 55 H; feed rate knob B; feed/thread knob at thread" },
+  { tpi = 22, setting = "change gears H 80 / 30 60 / 55 H; feed rate knob A; feed/thread knob at thread" },
+  { tpi = 44, setting = "change gears H 80 / 30 60 / 55 H; feed rate knob C; feed/thread knob at thread" },
+  { tpi = 13, setting = "change gears H 80 / 30 60 / 65 H; feed rate knob B; feed/thread knob at thread" },
+  { tpi = 26, setting = "change gears H 80 / 30 60 / 65 H; feed rate knob A; feed/thread knob at thread" },
+  { tpi = 52, setting = "change gears H 80 / 30 60 / 65 H; feed rate knob C; feed/thread knob at thread" },
+  { tpi = 12, setting = "change gears H 55 / 50 75 / 80 H; feed rate knob B; feed/thread knob at thread" },
+  { tpi = 24, setting = "change gears H 55 / 50 75 / 80 H; feed rate knob A; feed/thread knob at thread" },
+  { tpi = 48, setting = "change gears H 55 / 50 75 / 80 H; feed rate knob C; feed/thread knob at thread" },
+  { tpi = 14, setting = "change gears H 60 / 40 70 / 80 H; feed rate knob B; feed/thread knob at thread" },
+  { tpi = 28, setting = "change gears H 60 / 40 70 / 80 H; feed rate knob A; feed/thread knob at thread" },
+  { tpi = 56, setting = "change gears H 60 / 40 70 / 80 H; feed rate knob C; feed/thread knob at thread" },
+  { pitch_mm = 1.75, setting = "change gears 55 75 / 80 45 / H 60; feed rate knob B; feed/thread knob at thread" },
+  { pitch_mm = 0.5, setting = "change gears 63 75 / 80 45 / H 60; feed rate knob C; feed/thread knob at thread" },
+  { pitch_mm = 1.0, setting = "change gears 63 75 / 80 45 / H 60; feed rate knob A; feed/thread knob at thread" },
+  { pitch_mm = 2.0, setting = "change gears 63 75 / 80 45 / H 60; feed rate knob B; feed/thread knob at thread" },
+  { pitch_mm = 1.25, setting = "change gears H 60 / 50 63 / 80 H; feed rate knob A; feed/thread knob at thread" },
+  { pitch_mm = 2.5, setting = "change gears H 60 / 50 63 / 80 H; feed rate knob B; feed/thread knob at thread" },
+  { pitch_mm = 0.7, setting = "change gears 63 70 / 75 55 / H 60; feed rate knob C; feed/thread knob at thread" },
+  { pitch_mm = 0.75, setting = "change gears 45 50 / 80 63 / H 60; feed rate knob C; feed/thread knob at thread" },
+  { pitch_mm = 1.5, setting = "change gears 45 50 / 80 63 / H 60; feed rate knob A; feed/thread knob at thread" },
+  { pitch_mm = 3.0, setting = "change gears 45 50 / 80 63 / H 60; feed rate knob B; feed/thread knob at thread" },
+  { pitch_mm = 0.8, setting = "change gears 45 50 / 80 63 / H 55; feed rate knob C; feed/thread knob at thread" },
+]
 # HA: envelope swing_over_bed_in 11, swing_over_cross_slide_in 6.66 and
 # between_centres_in 27.55 (45952b66bc inventory machines.PM-1127VF-LB), × 25.4;
 # read by the TL-VN-84 lathe setup's machine_capacity screen.

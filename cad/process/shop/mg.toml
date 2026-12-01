@@ -73,11 +73,14 @@ material = "lathe-c360"
 rpm = 300
 feed_mm_rev = 0.0635
 feed_unit = "in/rev"
+# The thread's 20 TPI is a row of the lathe's thread_chart (common.toml):
+# prechips prints its change gears and knobs ahead of the infeed text.
 [settings.lathe-thread-c360]
 tool = "threading-bits-lms-6685"
 material = "lathe-c360"
 rpm = 70
-feed = "compound at 29°, the bit on centre height and square to the axis; half-nuts on the 20 TPI gearbox setting; compound .003-.005 a pass, less near depth"
+thread_tpi = 20
+feed = "half-nuts closed; compound at 29°, the bit on centre height and square to the axis; compound .003-.005 a pass, less near depth"
 fluid = "form"
 
 # --- MHA-MG-06 output fixture (cad/process/mg_output_fixture/plan.toml) ------

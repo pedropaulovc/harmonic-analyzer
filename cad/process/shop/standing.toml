@@ -35,9 +35,9 @@
 # - Speeds: machines.pm-30mv and machines.pm-1127vf-lb rpm_ranges and
 #   rpm_range_settings (common.toml); the lathe's speed knob and spindle rpm
 #   readout: cad/config/shop-equipment/machines.toml machines.pm-1127vf-lb.
-# - Lathe feeds: the settings' feed_unit (in/rev) and power_feed; the gearbox
-#   positions print per operation once machines.pm-1127vf-lb feed_chart is
-#   transcribed from the lathe's chart plate (#3920).
+# - Lathe feeds: the settings' feed_unit (in/rev) and power_feed; each op
+#   prints its change gears and knob positions from machines.pm-1127vf-lb
+#   feed_chart and thread_chart (common.toml, the lathe's chart plate, #3920).
 # - Work stop: tools.work-stop-hhip-3900-2125 (common.toml); the clamp
 #   family's touch-off rule (CodeRabbit on #3510, 2026-11-24: a rod left locked
 #   from the setup before can lie under the end mill at the next Z0 touch).
