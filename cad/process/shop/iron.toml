@@ -1,0 +1,92 @@
+# Gray-iron records: the material key and its cutting settings, for the
+# plans that cut gray iron (MHA-DT-05 cone pivot post, MHA-MG-05 magnifying
+# wheel, MHA-SM-03 summing lever, MHA-FR-02 top frame).
+# A set several families need, so its own topic file (cad/process/README.md,
+# "Shop records"). Drills, reamers and taps keep their own records where
+# their other readers keep them; a plan's iron setting for one of them goes
+# in its family file, naming material "gray-iron".
+#
+# Material key: every gray-iron plan's material_key, lathe and mill alike
+# (ASTM A48 classes 20-40 share one row in each source below).
+
+# Cutting fluids: fluids.toml cutting_fluids.cast_iron (dry), with the
+# shop's other material groups.
+
+# --- Lathe ---------------------------------------------------------------------
+# LittleMachineShop, "Cutting Speeds" (https://littlemachineshop.com/pages/
+# cutting-speeds, read live 2026-12-01), Turning, row Cast Iron (ASTM Class
+# 20, 25, 30, 35, 40): HSS 145-215 ft/min, carbide 410 ft/min, at the page's
+# .004 in/rev and .040 depth; Drilling & Reaming, row Cast Iron: drilling
+# 80-100 ft/min, reaming 50-65 ft/min. The low end of each range is taken, as
+# lathe.toml's steel rows do. The AR's steel insert (lathe.toml
+# insert-tcmt-21-51-hfp, Haas HTP15) lists cast iron (K) as its secondary
+# material (Haas 02-0677 page, read 2026-11-29).
+[settings.lathe-ar-gray-iron]
+fluid = "turn"
+tool = "lathe-ar-tcmt-hfp"
+material = "gray-iron"
+sfm = 410
+feed_mm_rev = 0.1016
+feed_unit = "in/rev"
+
+# The sharp-nose HSS tool for the R.004 MAX roots: the HSS row's low end, at
+# the light .001 in/rev lathe-sharp-nose-1018 takes.
+[settings.lathe-sharp-nose-gray-iron]
+fluid = "form"
+tool = "lathe-tool-sharp-nose"
+material = "gray-iron"
+sfm = 145
+feed_mm_rev = 0.0254
+feed_unit = "in/rev"
+
+# The carbide centre drill from the tailstock: the drilling row's low end.
+[settings.lathe-centre-gray-iron]
+tool = "centre-drills-carbide-60"
+material = "gray-iron"
+sfm = 80
+feed = "tailstock quill by hand"
+fluid = "drill"
+
+# --- CNC mill: the owned 3-flute uncoated carbide end mills -------------------
+# (common.toml tools.endmill-carbide-3fl-*.) The Carbide End Mill Store,
+# "Carbide End Mill Speeds and Feeds, General Purpose, Uncoated"
+# (https://www.6gtools.com/uploaded/files/feedsandspeeds/Carbide_End_Mill_Feeds_And_Speeds_General_Purpose_Uncoated.pdf,
+# read live 2026-12-01), group K Cast Irons, row Medium: 300 SFM, feeds
+# .0006, .0017, .0025 and .0028 in/tooth for 1/8, 1/4, 3/8 and 1/2 in (the
+# same column as its Mild - 1018 row, the low end, chip-load factor 1.0, as
+# common.toml's 1018 settings take). The spindle tops out at 2800 rpm
+# (machines.pm-30mv): 92, 183 and 275 ft/min on the 1/8, 1/4 and 3/8 in,
+# under 300; the 1/2 in is held under it, 300 × 3.82 / .5 = 2292 rpm, taken
+# down to 2250 (295 ft/min).
+[settings.endmill-carbide-3fl-1-8-gray-iron]
+fluid = "mill"
+tool = "endmill-carbide-3fl-1-8"
+material = "gray-iron"
+rpm = 2800
+chip_load_mm_per_tooth = 0.01524  # .0006 in; 2800 × 3 × .0006 = 5.0 in/min
+flutes = 3
+feed_unit = "in/min"
+[settings.endmill-carbide-3fl-1-4-gray-iron]
+fluid = "mill"
+tool = "endmill-carbide-3fl-1-4"
+material = "gray-iron"
+rpm = 2800
+chip_load_mm_per_tooth = 0.04318  # .0017 in; 2800 × 3 × .0017 = 14.3 in/min
+flutes = 3
+feed_unit = "in/min"
+[settings.endmill-carbide-3fl-3-8-gray-iron]
+fluid = "mill"
+tool = "endmill-carbide-3fl-3-8"
+material = "gray-iron"
+rpm = 2800
+chip_load_mm_per_tooth = 0.0635  # .0025 in; 2800 × 3 × .0025 = 21.0 in/min
+flutes = 3
+feed_unit = "in/min"
+[settings.endmill-carbide-3fl-1-2-gray-iron]
+fluid = "mill"
+tool = "endmill-carbide-3fl-1-2"
+material = "gray-iron"
+rpm = 2250
+chip_load_mm_per_tooth = 0.07112  # .0028 in; 2250 × 3 × .0028 = 18.9 in/min
+flutes = 3
+feed_unit = "in/min"
