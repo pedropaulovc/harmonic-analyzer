@@ -41,12 +41,12 @@
   <circle class="fixture-support" cx="73.6" cy="567.15" r="12.7"/>
   <rect class="fixture-support" x="680.10" y="510.00" width="76.2" height="114.3"/>
   <circle class="fixture-support" cx="718.2" cy="567.15" r="9.52"/>
-  <!-- Midway along each overhang, 2.9 in past the jaw: a 3901-0076 screw jack (schematic) on a 7/8 in parallel on edge (4 in along Y) on a 1-2-3 block on its 1 x 3 face. -->
+  <!-- Midway along each overhang, 2.9 in past the jaw: a 3901-0076 screw jack (schematic) on seven parallels lying flat (4 in along X, the 15/16 on top) on a 1-2-3 block on its 1 x 3 face. -->
   <rect class="fixture-support" x="148.45" y="510.00" width="38.1" height="114.3"/>
-  <rect class="fixture-support" x="165.12" y="490.95" width="4.76" height="152.4"/>
+  <rect class="fixture-support" x="91.30" y="549.29" width="152.4" height="35.72"/>
   <circle class="fixture-support" cx="167.5" cy="567.15" r="9.52"/>
   <rect class="fixture-support" x="607.35" y="510.00" width="38.1" height="114.3"/>
-  <rect class="fixture-support" x="624.02" y="490.95" width="4.76" height="152.4"/>
+  <rect class="fixture-support" x="550.20" y="549.29" width="152.4" height="35.72"/>
   <circle class="fixture-support" cx="626.4" cy="567.15" r="9.52"/>
   <rect class="part-kept" x="54.53" y="560" width="682.75" height="14.29"/>
   <circle class="cutter" cx="472.5" cy="565.51" r="9.52"/>
@@ -57,10 +57,10 @@
   <text class="label" x="20" y="666">the sawn END A {{process.top_out_mm:in.2f}} in out past the jaws' right side; the far end about as far</text>
   <text class="label" x="20" y="682">out past their left side. Rest of the setup: the fixed jaw's face probed first (Y0).</text>
   <text class="label" x="120" y="640">a jack under each end, 1/2 in in; at END A</text>
-  <text class="label" x="120" y="654">on a 1-2-3 block, at the far end on the table;</text>
-  <text class="label" x="192" y="604">screw jack on a</text><text class="label" x="192" y="618">parallel on a block</text>
-  <line class="leader" x1="190" y1="600" x2="174" y2="590"/>
-  <circle class="leader-dot" cx="174" cy="590" r="2"/>
+  <text class="label" x="120" y="654">on a 1-2-3 block, at the far end on the table</text>
+  <text class="label" x="192" y="604">screw jack on a</text><text class="label" x="192" y="618">parallel stack on a block</text>
+  <line class="leader" x1="190" y1="600" x2="172" y2="574"/>
+  <circle class="leader-dot" cx="172" cy="574" r="2"/>
   <line class="leader" x1="118" y1="636" x2="78" y2="578"/>
   <circle class="leader-dot" cx="78" cy="578" r="2"/>
 </svg>
