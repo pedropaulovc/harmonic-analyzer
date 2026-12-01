@@ -136,6 +136,18 @@ sp01_table_z_mm = 35.9664
 sp02_x_set_mm = -14.095
 sp02_y_set_mm = 11.305
 sp02_parallel_z_mm = 10.5664
+# The work offsets (G54, machine mm) this setup allows, so that every file
+# stays inside the controller's soft limits (cnc.toml
+# cnc.pm-30mv-controller soft_limits_mm: X -531..0, Y -180..0): the soft
+# limits less the files' extreme work positions (cam.py checks every file
+# against this window, _gcode.check_travel), rounded inward to .1 mm. The
+# 5.075 in bar's 02-top spans Y -125.095 (the end stop's facing approach) to
+# +14.983 (the fence top's first pass), X -21.590 to +328.930; at G54 Y
+# -56.848 it raised ALARM:2 (owner, 2026-11-30).
+sp02_g54_x_min_mm = -509.4
+sp02_g54_x_max_mm = -329.0
+sp02_g54_y_min_mm = -54.9
+sp02_g54_y_max_mm = -15.0
 # Tapping under the spring tap guide (tools.tap-guide-fisher), on Setup 3's
 # 1.5 in parallels: the guide and the tap in its wrench together reach at
 # most tap_stack_max_mm below the collet face, the spindle-to-table maximum
@@ -334,7 +346,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Vise indicated <.001 along X. The 1 in and 1/2 in parallels stacked under each jaw (1.5 in), against the jaws, clear of the holes (the nearest is .85 in in from the back edge). The bar on them, underside down, its straighter, cleaner long edge at the fixed jaw (the back edge: the fence is cut .500 in front of it), the other at the moving jaw, gripped on its two as-received long edges (.27 in the jaws), centred on the jaws; mark the end at the left LEFT and the moving-jaw edge FRONT. Its top (Z0) stands .146 above the jaw tops and 3.38 in past each jaw, a jack under each end. Nothing to the right of or in front of the plate stands above the jaws: the end mill runs out past the right end and the front edge."
-datum = "Program ch-rocker-strap-tl-sub-plate-02-top, the plate's frame (the `G54` of the MHA-CH-13 programs): X0 the end-stop face it cuts, {{cad.stop_width_mm:in.3dot}} in in from the LEFT end; Y0 the fence face it cuts, {{cad.fence_width_in:.3dot}} in in front of the back edge (fixed jaw), +Y toward it; Z0 the plate top it cuts, {{cad.plate_top_height_mm:in.3dot}} above the underside. The plate moved or lifted: unclamp, run the first operation again and the file from its start."
+datum = "Program ch-rocker-strap-tl-sub-plate-02-top, the plate's frame (the `G54` of the MHA-CH-13 programs): X0 the end-stop face it cuts, {{cad.stop_width_mm:in.3dot}} in in from the LEFT end; Y0 the fence face it cuts, {{cad.fence_width_in:.3dot}} in in front of the back edge (fixed jaw), +Y toward it; Z0 the plate top it cuts, {{cad.plate_top_height_mm:in.3dot}} above the underside. Soft limits, once zeroed: on the DRO, machine X less work X is {{process.sp02_g54_x_min_mm:in.4dot}} to {{process.sp02_g54_x_max_mm:in.4dot}} and machine Y less work Y is {{process.sp02_g54_y_min_mm:in.4dot}} to {{process.sp02_g54_y_max_mm:in.4dot}}. Outside, a file runs past a soft limit (ALARM:2): move the vise (Y under the range: toward Y home; over it: away), indicate it and zero again. The plate moved or lifted: unclamp, run the first operation again and the file from its start."
 diagram = { file = "diagrams/top.svg", alt = "Plan of the plate in the vise, the fence along the back edge at the fixed jaw, the end stop at the left end, a jack under each end, the fence and end-stop tops this first cut faces hatched; the 1/2 in end mill, to scale, on the fence top's pass that stays off the fixed jaw, fed +X. Section across the jaws: the stacked parallels, the plate above the jaws, the end mill's tip at the fence height." }
 envelope = { x_span_mm = ["{{cad.length_mm}}", "{{process.half_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_width_mm}}", "{{process.half_cutter_dia_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.bar_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.drill_tip_below_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_projection_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_width_mm}}", along_jaws_mm = "{{cad.length_mm}}", part_height_mm = "{{process.bar_top_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.plate_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }

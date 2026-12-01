@@ -795,6 +795,41 @@ def check_bounds(
     return findings
 
 
+_AXIS_INDEX = {"X": 0, "Y": 1, "Z": 2}
+
+
+def check_travel(program: Program, axis: str, lo: float, hi: float) -> list[Finding]:
+    """Every position the whole file commands in part coordinates, rapids,
+    arcs' swept extremes and moves the reader leaves unmodelled (a tap file's
+    G0 over its hole after the G53 retract) included, keeps ``axis`` within
+    [``lo``, ``hi``]: the controller's soft limits less the range of work
+    offsets the traveler allows, so the file runs at any offset in that range
+    without a soft-limit alarm. Machine-coordinate (G53/G28/G30) and G10
+    words are not part positions."""
+    k = _AXIS_INDEX[axis]
+    values = [
+        p[k] for m in program.moves for p in (m.start, *m.extremes()) if math.isfinite(p[k])
+    ]
+    scale = 1.0
+    for raw in Path(program.path).read_text(encoding="utf-8").splitlines():
+        words = [(letter, float(value)) for letter, value in _WORD.findall(_COMMENT.sub("", raw).strip().upper())]
+        g = {v for letter, v in words if letter == "G"}
+        if g & {20, 21}:
+            scale = MM_PER_INCH if 20 in g else 1.0
+        if g & {10, 28, 30, 53}:
+            continue
+        values += [v for letter, v in _in_mm(words, scale) if letter == axis]
+    if not values:
+        return [Finding(program.name, "travel", f"no position on {axis}")]
+    got = (min(values), max(values))
+    if got[0] >= lo - _TOL_MM and got[1] <= hi + _TOL_MM:
+        return []
+    return [Finding(
+        program.name, "travel",
+        f"{axis}[{got[0]:.3f},{got[1]:.3f}] leaves [{lo:.3f},{hi:.3f}]: past a soft limit at some allowed work offset",
+    )]
+
+
 def check_side_passes(
     program: Program,
     axis: str,

@@ -972,6 +972,19 @@ def context(
         ]
     for k, checks in enumerate(sections):
         expect += [[f"{sp2}@{k}", check, kwargs] for check, kwargs in checks]
+    # Soft limits (cnc.toml cnc.pm-30mv-controller): every file stays inside
+    # them at any G54 the traveler allows (owner, 2026-11-30: the 5.075 in
+    # bar's 02-top raised ALARM:2 at G54 Y -56.848).
+    import cam_nc
+
+    limits = cam_nc.soft_limits_mm()
+    for axis in ("X", "Y"):
+        g54_lo = p[f"sp02_g54_{axis.lower()}_min_mm"]
+        g54_hi = p[f"sp02_g54_{axis.lower()}_max_mm"]
+        if g54_lo > g54_hi:
+            raise ValueError(f"G54 {axis} window [{g54_lo}, {g54_hi}] is empty")
+        lo, hi = limits[axis][0] - g54_lo, limits[axis][1] - g54_hi
+        expect += [[name, "travel", {"axis": axis, "lo": lo, "hi": hi}] for name, _ops in PROGRAMS]
 
     return {
         "stem": STEM,
