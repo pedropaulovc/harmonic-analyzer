@@ -50,4 +50,4 @@ necessity:
     feature: "sheets T030-T120, note 1, KEYWAY ... A TOOTH ON ITS CENTERLINE ±1.15°"
     kind: trace
     reason: "the keyway clock is each keyed gear's cam phase"
-    source: "error_budget.yaml cone_flat_clock 1.15 deg (owner ruling 2026-11-30, Pedro, option B): the band is looser than the title block's +/-1 deg, not tighter; the keyed arbor kit MHA-DT-03-TL-05 sets it and its whole stack summed at the worst reaches 1.11 deg (dt_cone_gear_tl_arbor_clock_stack, keyseat centred at .0005), so the sheet states the budget's angle: error_budget.py closes at 1.15 deg, pair expected worst coefficient 1.972 of 2.0 (1.971 at 1.0)"
+    source: "error_budget.yaml cone_flat_clock 1.15 deg (owner ruling 2026-11-30, Pedro, option B): the band is looser than the title block's +/-1 deg, not tighter; the keyed arbor kit MHA-DT-03-TL-05 sets it and its whole stack summed at the worst reaches 1.11 deg with the keyseat centred at .0005 (the kit's clock-stack check, #3940), so the sheet states the budget's angle: error_budget.py closes at 1.15 deg, pair expected worst coefficient 1.972 of 2.0 (1.971 at 1.0)"

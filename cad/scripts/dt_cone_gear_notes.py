@@ -20,16 +20,6 @@ CYLINDER_MATE_NUMBER = "MHA-DT-12"
 # an unflagged line in the general block (repeat review of 218c85b6).
 TOOTH_EDGE_NOTE = "NO EDGE BREAK ON TEETH."
 
-# The keyway-to-tooth clock of a keyed gear, T030-T120, on note 1's keyway
-# line (owner ruling 2026-11-30, Pedro, option B; rule 7's four lines): the
-# keyed arbor kit MHA-DT-03-TL-05 sets it, its whole stack summed at the
-# worst reaches 1.11 deg with the keyseat centred by the shop's two-touch
-# centre-find at .0005 (dt_cone_gear_tl_arbor_clock_stack), past the title
-# block's +/-1 deg; the error budget closes at 1.15 deg (error_budget.yaml
-# cone_flat_clock, which test_error_budget pins to this value).
-KEYWAY_CLOCK_DEG = 1.15
-KEYWAY_CLOCK_TEXT = f"A TOOTH ON ITS CENTERLINE \u00b1{KEYWAY_CLOCK_DEG:.2f}\u00b0"
-
 # T012's bore bears on MHA-DT-37's leaves over the spigot's root (owner
 # audit 2026-11-29, inside-corner seats; cone_tip_cluster): both its bore
 # edges are broken at least .001 over that root's R MAX, so either face may

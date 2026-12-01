@@ -221,7 +221,7 @@ def test_keyed_bore_area_is_the_round_bore_plus_the_keyway_outside_it() -> None:
 
 def test_no_bore_is_clock_dimensioned() -> None:
     # The keyway shares the front view's drawn centreline with the phase-0
-    # tooth: its clock prints in note 1 (dt_cone_gear_notes.KEYWAY_CLOCK_TEXT),
+    # tooth: its clock prints in note 1 (dt_cone_gear_callouts.KEYWAY_CLOCK_TEXT),
     # undimensioned (test_error_budget pins error_budget.yaml's
     # cone_flat_clock to it); the bonded round bores carry no clock.
     assert spec.DRAWING_DIMENSIONS[spec.BORE_SKETCH] == {"BoreCutDia"}

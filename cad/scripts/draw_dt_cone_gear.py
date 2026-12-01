@@ -85,9 +85,9 @@ from _session import run_build
 import _telemetry
 import cone_land_key
 from cone_shaft_land_bands import SECTION_DIA_BANDS
+from dt_cone_gear_callouts import KEYWAY_CLOCK_TEXT
 from dt_cone_gear_notes import (
     DRAWING_DIMENSIONS,
-    KEYWAY_CLOCK_TEXT,
     ROOT_SEAT_BREAK_TEXT,
     ROOT_SEAT_TEETH,
     TOOTH_EDGE_NOTE,
