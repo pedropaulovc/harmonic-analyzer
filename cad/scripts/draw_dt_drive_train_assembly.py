@@ -2268,8 +2268,8 @@ def rig_steps(*, pivot_blocks: int, cams: int, slotted: int) -> str:
             f"EASE IT OUT SQUARE IN SMALL STEPS UNTIL {CONE_TURN_CRANK_TURNS} CRANK TURNS "
             "RUN FREE.\n"
             f"A FEELER LEAF PASSES BETWEEN MHA-DT-38 AND GEAR 19 ({acceptance_ref('tip-look-leaf')}).\n"
-            "IF IT DOES NOT, MEASURE MHA-DT-04, MHA-DT-05, GEAR 19 (MHA-DT-12), MHA-DT-20, "
-            "MHA-DT-21, MHA-DT-38 AND MHA-DT-39 AGAINST THEIR PRINTS.\n"
+            "IF NOT, MEASURE MHA-DT-04, MHA-DT-05, GEAR 19 (MHA-DT-12), MHA-DT-20, "
+            "MHA-DT-21, MHA-DT-38 AND MHA-DT-39 TO THEIR PRINTS.\n"
             "CLAMP MHA-DT-20 TO MHA-FR-01.\n"
             "TRANSFER-PUNCH MHA-FR-01 THRU THE MHA-DT-20 PIVOT BORE.\n"
             "LIFT MHA-DT-20 OFF.\n"
@@ -2282,11 +2282,16 @@ def rig_steps(*, pivot_blocks: int, cams: int, slotted: int) -> str:
             # under the head, stacked here, take up the shake a platform
             # thinner than the shoulder leaves (MHA-DT-20 note 1, amended by
             # ruling Q9, auto-selected after timeout 2026-12-01, owner may
-            # reverse).  The remedy is its own line (rule 22), one row: the
-            # sheet 11 field has one row to spare.
+            # reverse).  The remedy is its own line (rule 22) and names the
+            # washers it stacks (machinist review of farm run
+            # 20261201T053522229Z: unnamed, 3 of 3): commodity steel shim
+            # washers on the 1/4 shoulder, the head's 3/8 OD, in .001 steps
+            # (cad/config/shop-equipment/fixtures.toml
+            # shim-washers-1-4-id-arbor-19).  Its two rows fit the sheet 11
+            # field because 23D says IF NOT ... TO THEIR PRINTS in two.
             "IF IT SHAKES, REDO "
             f"{_step_ref('other-base-mounting', 'K')}-{_step_ref('other-base-mounting', 'M')} "
-            "WITH SHIM WASHERS UNDER THE HEAD.\n"
+            "WITH 1/4 ID X 3/8 OD STEEL SHIM WASHERS (.001 STEPS) UNDER THE HEAD.\n"
             "RUN THE MHA-SH-VN-52 SWING STOP INTO MHA-FR-01 UNTIL IT SEATS.\n"
             "RECORD MHA-SH-VN-52'S TURNS FROM FIRST BITE TO SEATED.\n"
             "SWING THE CONE SET IN.\n"
