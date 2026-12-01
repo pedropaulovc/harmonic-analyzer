@@ -171,6 +171,12 @@ if abs(SET_SCREW_TAP_MAJOR - SET_SCREW.MAJOR_DIA) > 1e-9:
     raise AssertionError("the nut's tap and MHA-PD-VN-73 disagree on the #0-80 major")
 SET_SCREW_TAP_MAJOR_ALLOWANCE = 0.05
 _SET_SCREW_ENVELOPE_R = (SET_SCREW_TAP_MAJOR + SET_SCREW_TAP_MAJOR_ALLOWANCE) / 2.0
+# The tap drill the plan and the shop run (cad/process/shop tools.drill-3-64,
+# .0469): the callout names it after its exact decimal (rule 3).
+SET_SCREW_TAP_DRILL = "3/64"
+_TAP_DRILL_NUM, _TAP_DRILL_DEN = (int(part) for part in SET_SCREW_TAP_DRILL.split("/"))
+if abs(_TAP_DRILL_NUM / _TAP_DRILL_DEN * MM_PER_IN - SET_SCREW_TAP_DRILL_DIA) > 0.001:
+    raise AssertionError("the #0-80 tap drill is not the 3/64 the callout names")
 SET_SCREW_TAP_PLACES = 4  # the 3/64 tap drill, .0469
 SET_SCREW_AZIMUTH_DEG = 90.0  # local +Y
 SET_SCREW_STATION = 2.54  # .100 from the rear face
@@ -181,7 +187,7 @@ SET_SCREW_STATION_RANGE = (
 )
 # The spot: the 3/64 tap drill's point, run in ≈.03 past the tail's crest
 # at fit-up through the tap.
-SPOT_DRILL = "3/64"
+SPOT_DRILL = SET_SCREW_TAP_DRILL
 SPOT_DEPTH = 0.762  # .03
 SPOT_DIA = SET_SCREW_TAP_DRILL_DIA
 if SET_SCREW.CUP_DIA <= SPOT_DIA * 0.5 or SET_SCREW.CUP_DIA >= PIN.TAIL_DIA:
@@ -226,6 +232,7 @@ SPANNER_HOLE_SPEC = HoleSpec("drilled_fractional", "1/16", end="blind", depth_mm
 SPANNER_HOLE_DIA = blind_cut_dia_mm(SPANNER_HOLE_SPEC)  # .0625
 SPANNER_HOLE_DEPTH = SPANNER_HOLE_SPEC.depth_mm  # .09
 SPANNER_HOLE_DEPTH_PLACES = 2
+SPANNER_HOLE_PLACES = 4  # the 1/16 drill's exact decimal, .0625 (rule 3)
 SPANNER_CIRCLE_DIA = 7.112  # .28
 SPANNER_CIRCLE_PLACES = 2
 SPANNER_HOLE_ANGLES_DEG = (0.0, 180.0)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import inspect
 import math
 import re
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -20,7 +21,7 @@ from _drawing_contract import PRECISION_MIGRATED_DRAWINGS, model_toleranced_dime
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_types import DrawingLayout
 from _inch_wall_limits import WALL_FLOOR_MM
-from _layout_geometry import ARROW_TEXT_CLEARANCE_M, Box
+from _layout_geometry import ARROW_TEXT_CLEARANCE_M, Box, LeaderSegment, proper_crossing
 from _paths import CAD_ROOT
 from _surface_finish import MACHINED_UM, surface_finish_by_key
 
@@ -268,10 +269,108 @@ def test_check_register_names_the_spec_checks() -> None:
 
 
 def test_sheet_text_stays_short() -> None:
-    for text in (drawing.SPANNER_WALL_TEXT, drawing.SET_SCREW_CALLOUT_BELOW):
+    for text in (drawing.SPANNER_WALL_NOTE, drawing.SET_SCREW_CALLOUT_BELOW):
         lines = text.splitlines()
         assert len(lines) <= 4
         assert all(len(line) <= 70 for line in lines)
+
+
+def test_spanner_walls_move_to_note_1_which_their_callout_flags() -> None:
+    """Run 20261130T233409731Z's spanner callout carried three rows of words
+    under its size line (rule 7 allows two).  The three stated walls now sit
+    in numbered note 1, the sheet's one note, and the callout flags it."""
+    assert drawing.SPANNER_CALLOUT_BELOW == f"SEE NOTE {drawing.SPANNER_WALL_NOTE_NUMBER}"
+    for below in (drawing.SPANNER_CALLOUT_BELOW, drawing.SET_SCREW_CALLOUT_BELOW):
+        assert len(below.splitlines()) <= 2
+    note = drawing.SPANNER_WALL_NOTE.splitlines()
+    assert note[0].startswith(f"{drawing.SPANNER_WALL_NOTE_NUMBER}. 2X SPANNER HOLES: ")
+    for wall in spec.SPANNER_WALL_TEXT.splitlines():
+        assert sum(wall in line for line in note) == 1
+    assert drawing.DRAWING_NOTES == drawing.SPANNER_WALL_NOTE
+    source = inspect.getsource(drawing.build)
+    assert "SPANNER_WALL_TEXT" not in source
+    assert "_set_callout_below(spanner_callout, SPANNER_CALLOUT_BELOW" in source
+    assert "add_note(adapter, DRAWING_NOTES, *NOTES_XY)" in source
+    # The note's corner stands inside the sheet's left border, under the
+    # spanner callout.
+    assert drawing.NOTES_XY[0] > 0.0127
+    assert drawing.NOTES_XY[1] < drawing.SPANNER_CALLOUT_XY[1] - 0.020
+
+
+# Run 20261130T233409731Z's native definitions, as the callouts resolved
+# them: the spanner holes' one row, the set screw's drill row.
+_RUN6_SPANNER_ROW = "2X <MOD-DIAM><hw-diam> <HOLE-DEPTH><hw-depth>"
+
+
+def test_the_spanner_callout_reads_size_process_depth() -> None:
+    """Run 20261130T233409731Z printed '1/16 DRILL 2X Ø.063 ↧ .09': the
+    process and count ahead of the size (rule 26) and the 1/16 rounded
+    (rule 3).  It now reads 2X Ø.0625 (1/16 DRILL) ↧ .09."""
+    assert drawing.SPANNER_DRILL_TEXT == "(1/16 DRILL)"
+    assert drawing.SPANNER_CALLOUT_PRECISION == {
+        "hw-diam": spec.SPANNER_HOLE_PLACES,
+        "hw-depth": spec.SPANNER_HOLE_DEPTH_PLACES,
+    }
+    size = f"{spec.SPANNER_HOLE_DIA / MM_PER_IN:.{spec.SPANNER_HOLE_PLACES}f}".lstrip("0")
+    assert size == ".0625" == f"{1 / 16:.4f}".lstrip("0")
+    definitions = {5: _RUN6_SPANNER_ROW, 6: "", 7: "", 8: ""}
+    rewritten = drawing.drill_after_size(definitions, "hw-diam", drawing.SPANNER_DRILL_TEXT)
+    assert rewritten[5] == "2X <MOD-DIAM><hw-diam> (1/16 DRILL) <HOLE-DEPTH><hw-depth>"
+    assert {part: rewritten[part] for part in (6, 7, 8)} == {6: "", 7: "", 8: ""}
+    with pytest.raises(RuntimeError):
+        drawing.drill_after_size(rewritten, "hw-diam", drawing.SPANNER_DRILL_TEXT)
+    with pytest.raises(RuntimeError):
+        drawing.drill_after_size({5: "2X <MOD-DIAM>.0625"}, "hw-diam", "(1/16 DRILL)")
+    assert "process=" not in inspect.getsource(drawing.build)
+
+
+def test_the_0_80_tap_drill_prints_the_shop_3_64_exact() -> None:
+    """Run 20261130T233409731Z printed the #0-80 tap drill Ø.05.  The plan
+    and the shop run a 3/64 drill (.0469): the callout prints that exact
+    decimal and names the drill after it."""
+    shop = tomllib.loads(
+        (CAD_ROOT / "process" / "shop" / "common.toml").read_text(encoding="utf-8")
+    )
+    plan = tomllib.loads(
+        (CAD_ROOT / "process" / "pd_transgear_front_nut" / "plan.toml").read_text(
+            encoding="utf-8"
+        )
+    )
+    drill = shop["tools"]["drill-3-64"]
+    assert "drill-3-64" in {tool["ref"] for tool in plan["tools"]}
+    assert drill["description"].startswith(f"{spec.SET_SCREW_TAP_DRILL} (.0469 in)")
+    assert spec.SET_SCREW_TAP_DRILL_DIA == pytest.approx(drill["diameter_mm"], abs=0.001)
+    printed = f"{spec.SET_SCREW_TAP_DRILL_DIA / MM_PER_IN:.{spec.SET_SCREW_TAP_PLACES}f}"
+    assert printed.lstrip("0") == ".0469"
+    assert f"{drill['diameter_mm'] / MM_PER_IN:.4f}" == printed
+    assert drawing.SET_SCREW_DRILL_TEXT == f"({spec.SET_SCREW_TAP_DRILL} DRILL)"
+    for variable in drawing._TAP_DRILL_VARIABLES:
+        rewritten = drawing.drill_after_size(
+            {5: "", 6: "", 7: f"<MOD-DIAM><{variable}> <hw-thru>", 8: ""},
+            variable,
+            drawing.SET_SCREW_DRILL_TEXT,
+        )
+        assert rewritten[7] == f"<MOD-DIAM><{variable}> (3/64 DRILL) <hw-thru>"
+    source = inspect.getsource(drawing.build)
+    assert "{set_screw_drill: SET_SCREW_TAP_PLACES}" in source
+
+
+def test_the_4_40_leader_stops_on_the_near_rim_clear_of_the_spanner_circle() -> None:
+    """Run 20261130T233409731Z: the #4-40 callout's leader ran from the
+    bore's far rim, through its centre, to the shelf at (68.4, 214.4) mm and
+    crossed the Ø.28's dimension line (81.4,152.6)->(88.6,187.4) mm.  The
+    near-side leader stops on the rim facing its shelf and clears it."""
+    shelf = (0.0684, 0.2144)
+    spanner_dim = LeaderSegment("SpannerCircle", "dim", 0.0814, 0.1526, 0.0886, 0.1874)
+    run6 = LeaderSegment("RD1", "dim", 0.0870, 0.1647, *shelf)
+    assert proper_crossing(run6, spanner_dim, tol=1e-5) is not None
+    cx, cy = drawing.END_CENTER
+    r = spec.TAP_DRILL_DIA * drawing._S / 2.0
+    angle = math.atan2(shelf[1] - cy, shelf[0] - cx)
+    rim = (cx + r * math.cos(angle), cy + r * math.sin(angle))
+    near = LeaderSegment("RD1", "dim", *rim, *shelf)
+    assert proper_crossing(near, spanner_dim, tol=1e-5) is None
+    assert "set_near_side_diameter(" in inspect.getsource(drawing.build)
 
 
 def test_registry_row_is_the_turned_brass_mha_pd_29() -> None:

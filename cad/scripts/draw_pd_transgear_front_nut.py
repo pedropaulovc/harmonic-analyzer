@@ -9,8 +9,9 @@ profile's right end, the bevelled front face its left end; the set screw's
 tap on +Y faces the reader there.  The end view to its left (third angle,
 looking along -Z from the +Z end) shows the front face: the tap, the spanner
 holes and their circle.  The rear face carries its thrust finish.  Each wall
-the nut knowingly holds under the .060 floor is stated as a plain fact under
-its feature's callout (drawing-guidelines.md rule 20): the owner's Ø1/16
+the nut knowingly holds under the .060 floor is stated as a plain fact
+(drawing-guidelines.md rule 20), the set screw's under its callout, the
+spanner holes' three in note 1 their callout flags: the owner's Ø1/16
 holes on Ø.28 in a Ø.45 nut (owner ruling 2026-11-30, #3902, design F;
 the walls are delegated ruling 2026-11-30 (Main), #3902, kind-minor
 exceptions RV-01..RV-04 in cad/config/parts/pd-transgear-front-nut.yaml).
@@ -32,6 +33,7 @@ from typing import Any
 
 from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import (
+    add_note,
     dimension_name,
     place_view,
     view_name,
@@ -45,12 +47,14 @@ from _drawing_common import (
     finalize_drawing,
     new_project_drawing,
     read_required_properties,
+    rebuild_drawing,
     stamp_drawing_summary,
 )
 from _drawing_dimensions import assert_imported_precision
 from _drawing_finish import add_surface_finish
 from _drawing_hidden_sketches import curate_view_dimensions
 from _drawing_hole_callout import add_native_hole_callout, set_hole_callout_precision
+from _drawing_leaders import set_near_side_diameter
 from _drawing_notes import add_property_linked_note
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed
@@ -82,15 +86,19 @@ from pd_transgear_front_nut_spec import (
     OD,
     SET_SCREW_AZIMUTH_DEG,
     SET_SCREW_STATION,
+    SET_SCREW_TAP_DRILL,
     SET_SCREW_TAP_DRILL_DIA,
+    SET_SCREW_TAP_PLACES,
     SET_SCREW_TAP_SPEC,
     SET_SCREW_THREAD,
     SET_SCREW_TAP_TO_BEVEL_WORST,
     SPANNER_CIRCLE_DIA,
     SPANNER_HOLE_ANGLES_DEG,
     SPANNER_HOLE_DEPTH,
+    SPANNER_HOLE_DEPTH_PLACES,
     SPANNER_HOLE_DIA,
     SPANNER_HOLE_LIP_WORST,
+    SPANNER_HOLE_PLACES,
     SPANNER_HOLE_SPEC,
     SPANNER_HOLE_TO_OD_WORST,
     SPANNER_HOLE_TO_THREAD_WORST,
@@ -175,18 +183,45 @@ PROFILE_KEEP = {
 END_KEEP = {"SpannerCircle": (END_CENTER[0], END_CENTER[1] + 0.045)}
 
 
-# Rule 20: each wall under the .060 floor stated at its feature as a plain
-# fact, at the value the owner exception quotes (the spec's MINOR_EXCEPTIONS
-# and wall texts), which the worst case never falls under.
+# Rule 20: each wall under the .060 floor stated as a plain fact, at the
+# value the owner exception quotes (the spec's MINOR_EXCEPTIONS and wall
+# texts), which the worst case never falls under: the set screw's under its
+# callout, the spanner holes' three in numbered note 1, which their callout
+# flags (rule 7: a callout carries at most two rows of words under its size
+# line; run 20261130T233409731Z's carried all three).
 SET_SCREW_CALLOUT_BELOW = f"THRU INTO THREAD\n{SET_SCREW_WALL_TEXT}"
+SPANNER_WALL_NOTE_NUMBER = 1
+SPANNER_CALLOUT_BELOW = f"SEE NOTE {SPANNER_WALL_NOTE_NUMBER}"
+_SPANNER_WALLS = SPANNER_WALL_TEXT.splitlines()
+SPANNER_WALL_NOTE = "\n".join(
+    (
+        f"{SPANNER_WALL_NOTE_NUMBER}. 2X SPANNER HOLES: {_SPANNER_WALLS[0]},",
+        *(f"   {wall}," for wall in _SPANNER_WALLS[1:-1]),
+        f"   {_SPANNER_WALLS[-1]}.",
+    )
+)
 
 THREAD_CALLOUT_XY = (END_CENTER[0] - 0.040, END_CENTER[1] + 0.050)
 SPANNER_CALLOUT_XY = (END_CENTER[0] + 0.020, END_CENTER[1] - 0.055)
 SET_SCREW_CALLOUT_XY = (profile_x(SET_SCREW_STATION) + 0.030, _PROFILE_TOP + 0.040)
-# Native Hole Wizard length variables: the tap drills print .XXX (the
-# DRILLED HOLES row), the spanner depth .XX.
+# Native Hole Wizard length variables: the #43 prints .XXX (the DRILLED
+# HOLES row); the 1/16 and the 3/64 print their exact decimals, .0625 and
+# .0469 (rule 3; run 20261130T233409731Z printed the rounded .063 and .05),
+# the spanner depth .XX.
 TAP_CALLOUT_PRECISION = {"hw-thrutapdrldia": 3}
-SPANNER_CALLOUT_PRECISION = {"hw-diam": 3, "hw-depth": 2}
+SPANNER_CALLOUT_PRECISION = {
+    "hw-diam": SPANNER_HOLE_PLACES,
+    "hw-depth": SPANNER_HOLE_DEPTH_PLACES,
+}
+# Rule 26: size first, then process, then depth.  Each named drill follows
+# its exact decimal in parentheses (``2X Ø.0625 (1/16 DRILL) ↧ .09``,
+# ``Ø.0469 (3/64 DRILL) THRU``); run 20261130T233409731Z's prefix put
+# ``1/16 DRILL 2X`` ahead of the size.
+SPANNER_DRILL_TEXT = f"({drill_process(SPANNER_HOLE_SPEC)})"
+SET_SCREW_DRILL_TEXT = f"({SET_SCREW_TAP_DRILL} DRILL)"
+# A tap's drill size is <hw-tapdrldia>, or <hw-thrutapdrldia> on a THRU tap
+# (draw_dt_crank_arm); the set screw's runs up to the next face.
+_TAP_DRILL_VARIABLES = ("hw-tapdrldia", "hw-thrutapdrldia")
 # SolidWorks pins its own "<size> Tapped Hole" note beside each tap's native
 # callout, which already states the thread: run 20261130T215040293Z printed
 # '#4-40 Tapped Hole' across the end view's outline and centre mark and
@@ -209,8 +244,12 @@ ISO_NOTE_XY = (0.320, 0.150)
 # the part frame (revolved about +Z; rear face at z = 0 is the length datum,
 # front face at z = LENGTH).  Turned sizes use .XX, the bevel's angle the
 # angular row; the tap drills and the spanner holes the DRILLED HOLES row.
-# The sheet carries no manufacturing note: its wall facts ride the callouts.
-DRAWING_NOTES = ""
+# The sheet's one note is the spanner holes' walls, under the name
+# export_features reads a drawing's notes by.
+DRAWING_NOTES = SPANNER_WALL_NOTE
+# Top-left of the note: under the end view and its spanner callout, inside
+# the left border, clear of the title block.
+NOTES_XY = (0.016, 0.085)
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pd_transgear_front_nut"
 part_metadata(
@@ -311,7 +350,7 @@ requirement(
 )
 # The two spanner holes, blind in the front face on local ±X, the shop-made
 # pin spanner's pins (two Ø1/16 on .28 centres).  Their three walls under
-# the floor are stated under the callout (rule 20).
+# the floor are stated in note 1, which their callout flags (rule 20).
 for _index, _angle in enumerate(SPANNER_HOLE_ANGLES_DEG, 1):
     _x = SPANNER_CIRCLE_DIA / 2.0 * math.cos(math.radians(_angle))
     requirement(
@@ -323,12 +362,17 @@ for _index, _angle in enumerate(SPANNER_HOLE_ANGLES_DEG, 1):
             "at": ([_x, 0.0, LENGTH], ("SPANNER_CIRCLE_DIA", "SPANNER_HOLE_ANGLES_DEG")),
             "axis": ([0.0, 0.0, -1.0], ("SPANNER_HOLE_SPEC",)),
             "dia": (
-                drilled_limits(SPANNER_HOLE_DIA, 3, unit=UNIT),
-                ("SPANNER_HOLE_DIA", "UNIT", (_SELF, "SPANNER_CALLOUT_XY")),
+                drilled_limits(SPANNER_HOLE_DIA, SPANNER_HOLE_PLACES, unit=UNIT),
+                (
+                    "SPANNER_HOLE_DIA",
+                    "SPANNER_HOLE_PLACES",
+                    "UNIT",
+                    (_SELF, "SPANNER_CALLOUT_XY"),
+                ),
             ),
             "nominal_dia": (SPANNER_HOLE_DIA, ("SPANNER_HOLE_DIA",)),
             "depth": (
-                limits(SPANNER_HOLE_DEPTH, 2, unit=UNIT),
+                limits(SPANNER_HOLE_DEPTH, SPANNER_HOLE_DEPTH_PLACES, unit=UNIT),
                 ("SPANNER_HOLE_DEPTH", "UNIT", (_SELF, "SPANNER_CALLOUT_PRECISION")),
             ),
             "process": ("drill", ("SPANNER_HOLE_SPEC",)),
@@ -341,18 +385,22 @@ for _index, _angle in enumerate(SPANNER_HOLE_ANGLES_DEG, 1):
             "count": (len(SPANNER_HOLE_ANGLES_DEG), ("SPANNER_HOLE_ANGLES_DEG",)),
             "od_wall_min": (
                 SPANNER_HOLE_TO_OD_WORST,
-                ("SPANNER_HOLE_TO_OD_WORST", "SPANNER_WALL_TEXT"),
+                ("SPANNER_HOLE_TO_OD_WORST", "SPANNER_WALL_TEXT", (_SELF, "DRAWING_NOTES")),
             ),
             "lip_wall_min": (
                 SPANNER_HOLE_LIP_WORST,
-                ("SPANNER_HOLE_LIP_WORST", "SPANNER_WALL_TEXT"),
+                ("SPANNER_HOLE_LIP_WORST", "SPANNER_WALL_TEXT", (_SELF, "DRAWING_NOTES")),
             ),
             "thread_wall_min": (
                 SPANNER_HOLE_TO_THREAD_WORST,
-                ("SPANNER_HOLE_TO_THREAD_WORST", "SPANNER_WALL_TEXT"),
+                (
+                    "SPANNER_HOLE_TO_THREAD_WORST",
+                    "SPANNER_WALL_TEXT",
+                    (_SELF, "DRAWING_NOTES"),
+                ),
             ),
         },
-        precision={"dia": 3, "bolt_circle_dia": _P["SpannerCircle"]},
+        precision={"dia": SPANNER_HOLE_PLACES, "bolt_circle_dia": _P["SpannerCircle"]},
     )
 # The set screw's #0-80 tap: radial on +Y through the wall into the thread,
 # at its station from the rear face; its wall to the bevel's foot stated
@@ -370,8 +418,13 @@ requirement(
         "axis": ([0.0, -1.0, 0.0], ("SET_SCREW_AZIMUTH_DEG",)),
         "thread": (f"{SET_SCREW_THREAD} UNF-2B", ("SET_SCREW_THREAD", "SET_SCREW_TAP_SPEC")),
         "dia": (
-            drilled_limits(SET_SCREW_TAP_DRILL_DIA, 4, unit=UNIT),
-            ("SET_SCREW_TAP_DRILL_DIA", "UNIT", (_SELF, "SET_SCREW_CALLOUT_XY")),
+            drilled_limits(SET_SCREW_TAP_DRILL_DIA, SET_SCREW_TAP_PLACES, unit=UNIT),
+            (
+                "SET_SCREW_TAP_DRILL_DIA",
+                "SET_SCREW_TAP_PLACES",
+                "UNIT",
+                (_SELF, "SET_SCREW_CALLOUT_XY"),
+            ),
         ),
         "nominal_dia": (SET_SCREW_TAP_DRILL_DIA, ("SET_SCREW_TAP_DRILL_DIA",)),
         "into": ("tap", ((_SELF, "SET_SCREW_CALLOUT_BELOW"),)),
@@ -387,7 +440,7 @@ requirement(
             ("SET_SCREW_TAP_TO_BEVEL_WORST", "SET_SCREW_WALL_TEXT"),
         ),
     },
-    precision={"dia": 4, "station": _P["SetScrewStation"]},
+    precision={"dia": SET_SCREW_TAP_PLACES, "station": _P["SetScrewStation"]},
 )
 
 
@@ -406,6 +459,67 @@ def _set_callout_below(display: Any, text: str, *, label: str) -> None:
     native.SetText(4, text)  # swDimensionTextCalloutBelow
     if str(native.GetText(_CALLOUT_BELOW_DEFINITION) or "").rstrip() != text:
         raise RuntimeError(f"{label}: the callout's rows below did not persist")
+
+
+def drill_after_size(
+    definitions: dict[int, str], variable: str, drill_text: str
+) -> dict[int, str]:
+    """Rule 26: put ``drill_text`` right after the callout's one native
+    ``<variable>`` size, so the row reads size, process, then depth."""
+    token = f"<{variable}>"
+    joined = "\n".join(definitions.values())
+    if joined.count(token) != 1 or drill_text in joined:
+        raise RuntimeError(f"callout lacks one bare {token}: {definitions!r}")
+    return {
+        part: text.replace(token, f"{token} {drill_text}")
+        for part, text in definitions.items()
+    }
+
+
+def _name_drill_after_size(
+    display: Any, variable: str, drill_text: str, *, label: str
+) -> None:
+    """Write :func:`drill_after_size` into a native callout's definitions,
+    keeping every Hole Wizard variable, and prove it resolved."""
+    native = _early_bound(display, "IDisplayDimension")
+    definitions = {
+        definition: str(native.GetText(definition) or "")
+        for definition, _part in _HOLE_CALLOUT_DEFINITION_PARTS
+    }
+    updated = drill_after_size(definitions, variable, drill_text)
+    for definition, part in _HOLE_CALLOUT_DEFINITION_PARTS:
+        if updated[definition] != definitions[definition]:
+            native.SetText(part, updated[definition])
+    persisted = {
+        definition: str(native.GetText(definition) or "")
+        for definition, _part in _HOLE_CALLOUT_DEFINITION_PARTS
+    }
+    resolved = "\n".join(
+        str(native.GetText(part) or "") for _definition, part in _HOLE_CALLOUT_DEFINITION_PARTS
+    )
+    if (
+        persisted != updated
+        or resolved.count(drill_text) != 1
+        or resolved.lstrip().startswith(drill_text)
+    ):
+        raise RuntimeError(
+            f"{label}: the drill did not persist after its size: "
+            f"definitions={persisted!r}, resolved={resolved!r}"
+        )
+    _telemetry.info(f"{label}: {resolved!r}")
+
+
+def _tap_drill_variable(display: Any, label: str) -> str:
+    """The one native drill-size variable a tap callout carries."""
+    native = _early_bound(display, "IDisplayDimension")
+    definition = "\n".join(
+        str(native.GetText(definition) or "")
+        for definition, _part in _HOLE_CALLOUT_DEFINITION_PARTS
+    )
+    names = [name for name in _TAP_DRILL_VARIABLES if f"<{name}>" in definition]
+    if len(names) != 1:
+        raise RuntimeError(f"{label}: no single tap drill variable in {definition!r}")
+    return names[0]
 
 
 def _assert_native_thread(display: Any, thread: str, series: str, label: str) -> None:
@@ -560,6 +674,13 @@ def build(adapter: Any) -> dict[str, str]:
     set_hole_callout_precision(
         thread_callout, TAP_CALLOUT_PRECISION, label="nut #4-40 tap"
     )
+    # Run 20261130T233409731Z: the tap's leader ran through the bore to its
+    # centre, across the Ø.28's dimension line.  It now comes in from
+    # outside and stops on the bore's near rim (the washer's bore form).
+    set_near_side_diameter(
+        _early_bound(thread_callout, "IDisplayDimension").GetAnnotation(),
+        "nut #4-40 tap near-side leader",
+    )
 
     spanner_callout = add_native_hole_callout(
         adapter,
@@ -567,12 +688,14 @@ def build(adapter: Any) -> dict[str, str]:
         edge=visible_circle_edge(adapter, end, SPANNER_HOLE_DIA),
         callout_xy=SPANNER_CALLOUT_XY,
         label="nut spanner holes",
-        process=drill_process(SPANNER_HOLE_SPEC),
     )
     set_hole_callout_precision(
         spanner_callout, SPANNER_CALLOUT_PRECISION, label="nut spanner holes"
     )
-    _set_callout_below(spanner_callout, SPANNER_WALL_TEXT, label="nut spanner holes")
+    _name_drill_after_size(
+        spanner_callout, "hw-diam", SPANNER_DRILL_TEXT, label="nut spanner holes"
+    )
+    _set_callout_below(spanner_callout, SPANNER_CALLOUT_BELOW, label="nut spanner holes")
 
     # The radial tap faces the reader on the profile: picked on its rim at
     # the axis line, a radius ahead of its station.
@@ -588,9 +711,19 @@ def build(adapter: Any) -> dict[str, str]:
     )
     _assert_native_thread(set_screw_callout, SET_SCREW_THREAD, "UNF", "nut #0-80 tap")
     _omit_thread_class(set_screw_callout, SET_SCREW_TAP_SPEC, "nut #0-80 tap")
+    set_screw_drill = _tap_drill_variable(set_screw_callout, "nut #0-80 tap")
+    set_hole_callout_precision(
+        set_screw_callout, {set_screw_drill: SET_SCREW_TAP_PLACES}, label="nut #0-80 tap"
+    )
+    _name_drill_after_size(
+        set_screw_callout, set_screw_drill, SET_SCREW_DRILL_TEXT, label="nut #0-80 tap"
+    )
     _set_callout_below(
         set_screw_callout, SET_SCREW_CALLOUT_BELOW, label="nut set-screw tap"
     )
+    if add_note(adapter, DRAWING_NOTES, *NOTES_XY) is None:
+        raise RuntimeError("failed to add the nut's spanner-hole wall note")
+    rebuild_drawing(adapter, label="nut callouts, leaders and note")
 
     add_surface_finish(
         adapter,
