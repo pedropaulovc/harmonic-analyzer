@@ -163,6 +163,19 @@ def test_part_authored_callouts_name_each_band_s_mate() -> None:
     assert len(callouts.BAR_DEPTH_CALLOUT.replace(axle, "").split()) <= 6
     assert BACK_END_SUNK_MIN >= 0.0
     assert mg_wheel_bar_spec.BAR_DEPTH_BAND == pytest.approx((0.005 * IN, -0.005 * IN))
+    # Owner ruling 2026-12-01, traveler campaign Q8: the bore's printed
+    # limits, .1873 + .0042 floored to the .001 pin step, and the bond
+    # clearance the callout states is the wheel group's.
+    from mg_wheel_group import BAR_BOND_GAP
+
+    assert [x / IN for x in mg_wheel_bar_spec.AXLE_BORE_LIMITS] == pytest.approx(
+        [0.1875, 0.1910]
+    )
+    assert callouts.callout_rows(callouts.AXLE_BORE_CALLOUT) == (
+        "3/16 DRILL THRU",
+        f"BONDED ON {axle} (CLEARANCE {render_number(round(BAR_BOND_GAP[1] / IN, 4), 'in', 4)} MAX)",
+        "WALL .074 MIN",
+    )
     assert callouts.CLAMP_HOLE_CALLOUT == (
         "CLEARS MHA-SH-02 TAPS, SEE NOTE 1\nWALL .070 MIN"
     )
@@ -267,7 +280,7 @@ def test_every_wall_is_stated_at_the_full_worst_case() -> None:
     pin_r = (0.0625 + 0.004) * IN / 2.0
     tap_r = 0.1191 * IN / 2.0
     bores = {
-        "axle bore": ((0.1875 + 0.004) * IN / 2.0, row),
+        "axle bore": (0.1910 * IN / 2.0, row),
         "hanger taps": (tap_r, row),
         "clamp holes": ((geom.CLAMP_HOLE_DIA + 0.004 * IN) / 2.0, row),
     }
@@ -322,7 +335,9 @@ def test_every_wall_is_an_owner_declared_minor_stated_on_the_sheet() -> None:
     from machinist_exceptions import load_exceptions
 
     declared = load_exceptions(_config.CONFIG_DIR, "mg_wheel_bar", "part")
-    walls = [entry for entry in declared if entry.id != "RV-08"]
+    walls = [
+        entry for entry in declared if entry.kind == "minor" and entry.id != "RV-08"
+    ]
     assert len(walls) == len(mg_wheel_bar_spec.MINOR_WALLS) == 5
     texts = {
         "axle bore": callouts.AXLE_BORE_CALLOUT,
@@ -365,6 +380,12 @@ def test_marked_precision_and_no_model_bands() -> None:
         "HangerPinTopDrop2": 3,
     }
     assert model_toleranced_dimensions(part) == {}
+    # The axle bore prints its LIMIT pair (owner ruling 2026-12-01, traveler
+    # campaign Q8), the model at the minimum; the drawing's manifest reads
+    # the same limits.
+    assert part.AXLE_BORE_LIMITS is mg_wheel_bar_spec.AXLE_BORE_LIMITS
+    assert mg_wheel_bar_spec.AXLE_BORE_LIMITS[0] == mg_wheel_bar_spec.AXLE_BORE_DIA
+    assert "_axle_bore_limits(adapter)" in Path(part.__file__).read_text(encoding="utf-8")
 
 
 def test_part_stamps_make_critical_properties() -> None:
@@ -482,7 +503,7 @@ def test_bar_feature_bands_are_the_printed_ones() -> None:
     )
     bore = features["axle_bore"]
     assert bore["process"] == "drill" and bore["thru"] is True
-    assert bore["dia"] == pytest.approx([0.1875 * IN, 0.1915 * IN], abs=1e-3)
+    assert bore["dia"] == pytest.approx([0.1875 * IN, 0.1910 * IN], abs=1e-6)
     stations = {
         "hanger_tap_1": (0.185, 0.005),
         "hanger_tap_2": (0.585, 0.005),

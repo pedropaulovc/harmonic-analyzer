@@ -21,6 +21,7 @@ import mg_magnifying_wheel_geom
 import mg_wheel_axle_spacer_spec
 import mg_wheel_axle_spec
 import mg_wheel_group
+import mg_wheel_endshake
 from _drawing_common import is_pictorial_orientation
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_types import DRAWING_TEMPLATES, DrawingLayout
@@ -79,10 +80,10 @@ def test_the_stack_settings_are_the_group_stations_with_their_bands() -> None:
     assert not hasattr(stack, "PRESS_GAUGE_TOL")
     # The printed endshake band is exactly the group's set window.
     assert stack.ENDSHAKE - stack.ENDSHAKE_TOL == pytest.approx(
-        mg_wheel_group.ENDSHAKE_MIN
+        mg_wheel_endshake.ENDSHAKE_MIN
     )
     assert stack.ENDSHAKE + stack.ENDSHAKE_TOL == pytest.approx(
-        mg_wheel_group.ENDSHAKE_MAX
+        mg_wheel_endshake.ENDSHAKE_MAX
     )
     # Chain stations: bar far face, axle plain end, bar front face, spacer
     # outer face, shank step, drum face, spigot face, front washer, locknut
@@ -160,20 +161,22 @@ def test_the_axle_is_set_to_the_trial_stack_and_accepted_at_the_nuts() -> None:
     """Owner ruling 2026-11-24, fit audit part 2, C11 ("Yes, set to the trial
     stack") with question 18 (the axle is bonded): the axle goes in dry with
     its plain end flush, a trial of the stack accepts it on three things to
-    see, a short thread end slides it out to the window's middle in the one
+    see, a short thread end slides it out to the window's low limit in the one
     setting remedy, and the bond goes in at the recorded setting."""
     assert not hasattr(stack, "PRESS_GAUGE_LOW_LIMIT")
     gauge_callout = stack.SETTING_CALLOUTS[stack.FEATURE][stack.PRESS_GAUGE_DIMENSION][1]
     assert "SETTING" not in gauge_callout
     # The printed thread-end limits, in inches: the high side is the axle's
     # own limit and passes the flush start's long corner (the trial only
-    # slides the axle out), the slide's target sits in the window's middle;
+    # slides the axle out; the apex band's upper limit is derived from that
+    # corner, owner ruling 2026-12-01, Q7c), the slide's target is the
+    # window's low limit (owner ruling 2026-12-01, Q7b);
     # the low side keeps the locknut on full thread, the dome's incomplete
     # pitch past it.
     low_limit, high_limit = stack.LIMIT_DIMENSIONS[stack.THREAD_PAST_LOCKNUT_DIMENSION]
     assert mg_wheel_group.THREAD_PAST_LOCKNUT_MAX <= high_limit
     assert low_limit == mg_wheel_axle_spec.TIP_INCOMPLETE
-    assert mg_wheel_group.TRIAL_SLIDE_TARGET == pytest.approx((low_limit + high_limit) / 2.0)
+    assert mg_wheel_group.TRIAL_SLIDE_TARGET == low_limit
     assert mg_wheel_group.NUT_RUNOUT_MARGIN >= 0.0
     assert not hasattr(notes, "TRIAL_THREAD_PAST_LOCKNUT")
     assert "LOCKNUT ON FULL THREAD" not in drawing.PRESSED.label_text
@@ -185,7 +188,7 @@ def test_the_axle_is_set_to_the_trial_stack_and_accepted_at_the_nuts() -> None:
     ][1]
     # The shank step inside the wheel hub is read by the washer seat check
     # (Codjiflo r1 of #3529): a conforming set passes it at the flush start
-    # and after a slide to DETAIL B's middle.
+    # and after a slide to DETAIL B's low limit.
     assert mg_wheel_group.TRIAL_STEP_INSIDE_HUB_MIN > 0.0
     assert mg_wheel_group.TRIAL_ENDSHAKE_DROP == pytest.approx(
         2.0 * stack.ENDSHAKE_TOL
@@ -297,7 +300,7 @@ def test_the_axle_is_set_to_the_trial_stack_and_accepted_at_the_nuts() -> None:
         "IF ONE MEASURES OUTSIDE ITS LIMITS, REPLACE IT."
     )
     assert notes.STEP_TEXT["axle-replaced"].endswith(f"REPLACE {notes._AXLE}.")
-    assert "MIDDLE OF" in sunk and "CALIPER DEPTH ROD" in sunk
+    assert "LOW LIMIT OF" in sunk and "CALIPER DEPTH ROD" in sunk
     # A replaced wheel is scrapped with its cured drum (D38, #3618), and the
     # new wheel goes back through the drum bond with a new drum, whose last
     # sub-step rejoins the trial at the spacer, past the already made press
@@ -531,7 +534,7 @@ def test_the_axle_presses_push_on_the_step_through_a_sleeve() -> None:
     flat = spec.PIN_DIA - spec.PIN_DIA_TOL - 2.0 * edge_break
     assert spec.THREAD_MAJOR < notes.PRESS_SLEEVE_BORE < bore_max < flat
     assert notes.PRESS_SLEEVE_OD > spec.PIN_DIA + spec.PIN_DIA_TOL
-    longest_tip = spec.THREAD_LEN + spec.THREAD_LEN_BAND[0] + spec.DOME_H
+    longest_tip = spec.APEX_LEN + spec.APEX_LEN_BAND[0]
     assert notes.PRESS_SLEEVE_LENGTH > longest_tip
     # The top press force on the step stays inside the module's bearing
     # limit; on the neck it would be several times the yield.

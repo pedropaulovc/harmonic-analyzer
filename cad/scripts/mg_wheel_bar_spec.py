@@ -61,6 +61,12 @@ from mg_wheel_bar_geom import (  # noqa: F401 (re-export)
     PEN_HANGER_MIN_END_WALL,
     UNIT,
 )
+from mg_wheel_bar_axle_bore import (  # noqa: F401 (re-export)
+    AXLE_BOND_GAP_MAX_IN,
+    AXLE_BORE_LIMITS,
+    AXLE_SHANK_MIN_IN,
+    TOL_TYPE_LIMIT,
+)
 
 # Bar is modelled centred on the origin along X, so the left end sits at -L/2;
 # every hole station reads from that end.
@@ -159,7 +165,7 @@ _TAP_PIN_DY_MIN = (
 _TAP_PIN_C2C_MIN = math.hypot(_TAP_PIN_DX_MIN, _TAP_PIN_DY_MIN)
 
 BORE_BANDS = {
-    "axle bore": ((AXLE_BORE_DIA + AXLE_BORE_BAND[0]) / 2.0, _ROW),
+    "axle bore": (AXLE_BORE_LIMITS[1] / 2.0, _ROW),
     "hanger taps": (HANGER_TAP_ROOT_REF_DIA / 2.0, _ROW),
     "clamp holes": ((CLAMP_HOLE_DIA + DRILLED_HOLE_PLUS) / 2.0, _CLAMP_ROW),
 }  # bore -> (largest radius, the row's printed (lower, upper) deviations)
