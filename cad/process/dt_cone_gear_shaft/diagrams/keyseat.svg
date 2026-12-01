@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" width="760" height="500" font-family="sans-serif" font-size="13">
+  <!-- Hand picture: to scale at 100 px/in. Top: from above (+X right, +Y up), the shaft between the PM 6 in vise's jaws (their full 6.25 in length, schematic depth), land 1 gripped along them, the collar just outside their left side, X0 the collar's tip-side face, Y0 the axis; the 1/16 end mill (Ø.0625) on the keyseat, travelling -X from past land 1's end. Bottom: from the front (looking +Y), the shaft on the 1 in parallel on edge (4 in long), the fixed jaw's top behind (dashed), .39 over land 1's top (Z0). -->
+  <rect class="paper" x="0" y="0" width="760" height="500"/>
+  <text class="title" x="20" y="22">Setup 6, dt-cone-gear-shaft-01-keyseat T1: each level from past land 1's end toward the collar (to scale)</text>
+  <rect class="clamp" x="60" y="97.25" width="624.7" height="34"/>
+  <rect class="clamp" x="60" y="168.75" width="624.7" height="34"/>
+  <text class="label-on-clamp" x="66" y="117.25">fixed jaw (+Y)</text>
+  <text class="label-on-clamp" x="66" y="188.75">moving jaw</text>
+  <path class="part-kept" d="M54 118.75L41.5 118.75L41.5 128.12L-128.5 128.12L-128.5 171.88L41.5 171.88L41.5 181.25L54 181.25Z"/>
+  <path class="part-kept" d="M54 131.25L545.3 131.25L545.3 137.5L577.9 137.5L577.9 162.5L545.3 162.5L545.3 168.75L54 168.75Z"/>
+  <rect class="part-removed" x="55.9" y="146.9" width="489.4" height="6.2"/>
+  <circle class="cutter" cx="274" cy="150" r="3.13"/>
+  <line class="arrow" x1="344" y1="138" x2="288" y2="138"/>
+  <line class="datum" x1="54" y1="61.25" x2="54" y2="114.75"/>
+  <text class="datum-label" x="34" y="73.25">X0: the collar's tip-side face</text>
+  <text class="label" x="234" y="226.75">keyseat: from {{cad.keyseat_end_set_in:.2dot}} off the collar to land 1's end</text>
+  <line class="leader" x1="334" y1="214.75" x2="364" y2="153"/>
+  <circle class="leader-dot" cx="364" cy="153" r="2"/>
+  <path class="part-kept" d="M54 338.75L41.5 338.75L41.5 348.12L-128.5 348.12L-128.5 391.88L41.5 391.88L41.5 401.25L54 401.25Z"/>
+  <path class="part-kept" d="M54 351.25L545.3 351.25L545.3 357.5L577.9 357.5L577.9 382.5L545.3 382.5L545.3 388.75L54 388.75Z"/>
+  <rect class="fixture-support" x="84" y="388.75" width="400.0" height="100.0"/>
+  <text class="label" x="104" y="448.75">1 in parallel on edge, under land 1</text>
+  <path class="hidden" d="M60 311.8L684.7 311.8"/>
+  <text class="label" x="360" y="305.8">jaw tops (behind, dashed), {{process.jaw_top_over_land_mm:in.3dot}} over Z0</text>
+  <line class="datum" x1="494" y1="349.25" x2="494" y2="375.25"/>
+  <text class="datum-label" x="500" y="361.25"></text>
+  <line class="datum" x1="587.9" y1="351.25" x2="627.9" y2="351.25"/>
+  <text class="datum-label" x="633.9" y="355.25">Z0: land 1's top</text>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
+  <!-- Hand picture: from above, to scale at 260 px/in: land 1 in the 3-jaw over a brass shim wrap (shim not drawn: .005), .15 of it out, land 2 and the .15 stub beyond; the AR tool (60° insert, schematic size) facing the stub off; Z0 the tip, .326 from the step the tool was touched on. The chuck is schematic. -->
+  <rect class="paper" x="0" y="0" width="760" height="340"/>
+  <text class="title" x="20" y="22">Setup 4, Op 120: the AR tool faces the stub off to the tip (to scale)</text>
+  <rect class="clamp" x="55" y="75.25" width="195" height="46"/>
+  <rect class="clamp" x="55" y="218.75" width="195" height="46"/>
+  <rect class="fixture-vise" x="29" y="55.25" width="26" height="229.5"/>
+  <text class="label-on-clamp" x="59" y="91.25">3-jaw</text>
+  <path class="part-kept" d="M3 121.25L289 121.25L289 218.75L3 218.75Z"/>
+  <path class="part-kept" d="M289 137.5L373.76 137.5L373.76 137.5L412.76 137.5L412.76 202.5L373.76 202.5L373.76 202.5L289 202.5Z"/>
+  <line class="centre-line" x1="-4.8" y1="170" x2="602.76" y2="170"/>
+  <text class="label" x="62.8" y="63.25">3-jaw over the brass shim wrap on land 1</text>
+  <rect class="part-removed" x="373.76" y="137.5" width="39" height="65"/>
+  <path class="cutter" d="M412.76 202.5L440.76 250.5L384.76 250.5Z"/>
+  <line class="arrow" x1="456.76" y1="222.5" x2="456.76" y2="176"/>
+  <line class="datum" x1="373.76" y1="77.5" x2="373.76" y2="131.5"/>
+  <text class="datum-label" x="379.76" y="89.5">Z0: the tip, {{process.tip_from_step_in:.3dot}} from the step</text>
+  <text class="label" x="466.76" y="244">AR tool, skims to Z0</text>
+  <text class="label" x="229" y="288.75">the step: the AR tool touched here, DRO Z-{{process.tip_from_step_in:.4dot}}</text>
+  <line class="leader" x1="309" y1="276.75" x2="289" y2="210.75"/>
+  <circle class="leader-dot" cx="289" cy="210.75" r="2"/>
+</svg>

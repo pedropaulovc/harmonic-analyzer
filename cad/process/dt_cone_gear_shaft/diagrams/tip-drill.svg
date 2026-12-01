@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
+  <!-- Hand picture: from above, to scale at 260 px/in: land 1 in the 3-jaw over the shim wrap, the faced tip out; the #53 drill (Ø.0595) from the tailstock drill chuck, its point at process.socket_drill_depth_in, drawn short to a break line; the .0615 reamer follows to the socket's depth (dashed). -->
+  <rect class="paper" x="0" y="0" width="760" height="340"/>
+  <text class="title" x="20" y="22">Setup 4, Op 140: the #53 drill in the tip (to scale)</text>
+  <rect class="clamp" x="55" y="75.25" width="195" height="46"/>
+  <rect class="clamp" x="55" y="218.75" width="195" height="46"/>
+  <rect class="fixture-vise" x="29" y="55.25" width="26" height="229.5"/>
+  <text class="label-on-clamp" x="59" y="91.25">3-jaw</text>
+  <path class="part-kept" d="M3 121.25L289 121.25L289 218.75L3 218.75Z"/>
+  <path class="part-kept" d="M289 137.5L373.76 137.5L373.76 202.5L289 202.5Z"/>
+  <line class="centre-line" x1="-4.8" y1="170" x2="563.76" y2="170"/>
+  <text class="label" x="62.8" y="63.25">3-jaw over the brass shim wrap on land 1</text>
+  <path class="cutter" d="M308.76 170L313.41 162.26L523.76 162.26L527.76 170L523.76 177.74L313.41 177.74Z"/>
+  <line class="arrow" x1="513.76" y1="196" x2="433.76" y2="196"/>
+  <text class="label" x="473.76" y="222">#53 drill, point to {{process.socket_drill_depth_in:.3dot}}</text>
+  <path class="hidden" d="M321.76 156L321.76 184"/>
+  <text class="label" x="301.76" y="103.5">socket's floor, .20 (dashed): the reamer's depth</text>
+  <line class="leader" x1="311.76" y1="109.5" x2="321.76" y2="156"/>
+  <circle class="leader-dot" cx="321.76" cy="156" r="2"/>
+  <line class="datum" x1="373.76" y1="208.5" x2="373.76" y2="262.5"/>
+  <text class="datum-label" x="379.76" y="220.5">Z0: the tip</text>
+</svg>

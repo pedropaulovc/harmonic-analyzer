@@ -331,7 +331,7 @@ requirement(
         CylinderFace(spec.SOCKET_DIA, contains_z_mm=_TIP_Z - spec.SOCKET_DEPTH / 2.0, tolerance_mm=0.01),
         PlanarFace((0.0, 0.0, 1.0), spec.SOCKET_FLOOR_STATION + spec.FRONT_STUB),
     ),
-    requirements=("depth",),
+    requirements=("dia", "depth"),
     fields={
         "at": ([0.0, 0.0, _TIP_Z], ("SECTION_ENDS",)),
         "axis": ([0.0, 0.0, -1.0], (_FRAME,)),

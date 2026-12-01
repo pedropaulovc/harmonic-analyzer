@@ -84,8 +84,19 @@ description = "Broach bushing 3/8 style A collared"
 description = "Screw-slotting saw 2-3/4 x .014 x 1"
 [tools.gear-cutters-24dp-20pa]  # F-gear-cutter-10-289-242, F-gear-cutter-10-289-247
 description = "24DP 20PA involute gear cutters #2 and #7"
+# Chip load: "Speed and Feed Data for Regular HSS and Cobalt HSS End Mills in
+# Selected Materials" (a distributor's Industrial Catalog, p. 205,
+# https://cld.bz/users/user-vMzvKdr/Industrial-Catalog/205/, read live
+# 2026-12-01): HSS 2 or more flute, machine steel and mild steel, 60-80 SFM,
+# 1/16 mill diameter .0002-.0005 in/tooth; the low end is taken.
+# flute_length_mm: McMaster 2802A81, 7/32 length of cut (inventory record).
 [tools.keyseat-endmill-1-16]  # F-keyseat-endmill
 description = "1/16 HSS 2-flute DE end mill, 0/+.002"
+short = "1/16 HSS end mill"
+diameter_mm = 1.5875
+flute_length_mm = 5.55625
+maker_chip_load_mm_per_tooth = { steel_1018 = 0.00508 }
+maker_chip_load_source = "Speed and Feed Data for Regular HSS and Cobalt HSS End Mills in Selected Materials (Industrial Catalog p. 205, read 2026-12-01): HSS 2 or more flute, machine/mild steel, 1/16 in diameter, .0002-.0005 in/tooth"
 [tools.keyway-broach-1-16-a]  # F-keyway-broach
 description = "1/16 keyway broach, style A"
 # The owned 1.00 mm 2-flute end mills (inventory tools.endmills-1mm-2fl, a box
@@ -172,6 +183,24 @@ description = "PM-1127VF-LB steady rest"
 # lathe-ar-o1 (O1 drill rod, annealed as supplied; the 1/8 in rod may be O1 or
 # W1, stock-to-order drill-rod-1-8, the slower O1 row serves both) is in
 # lathe.toml: MHA-MG-07 needs it too.
+
+# MHA-DT-04's socket in 1018 (cad/process/dt_cone_gear_shaft/plan.toml):
+# LittleMachineShop "Cutting Speeds" (read live 2026-11-22, lathe.toml
+# header), Drilling & Reaming, Plain carbon steels 1006-1026: drilling 60-100,
+# reaming 40-65 ft/min; each takes the low end. The #53 asks about 3,850 rpm
+# and the .0615 reamer about 2,480; both clamp to the lathe's 2200.
+[settings.lathe-drill-53-1018]
+tool = "drill-53"
+material = "lathe-1018-cold-finished"
+sfm = 60
+feed = "tailstock quill by hand, light and steady; pecked, backing fully out"
+fluid = "drill"
+[settings.lathe-ream-0615-1018]
+tool = "reamer-0615"
+material = "lathe-1018-cold-finished"
+sfm = 40
+feed = "tailstock quill by hand, slow and light; withdraw with the spindle running"
+fluid = "ream"
 
 # --- MHA-DT-38 cone tip bushing (cad/process/dt_cone_tip_bushing/plan.toml) --
 # Facing, turning, chamfering and parting take shop/lathe.toml's C360 rows.
