@@ -270,7 +270,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Off the lathe, run the screw's tip into the split bush's faced end and turn the bush up the thread by hand until the under-head face stands {{process.head_gap_in:.2dot}} in off the bush's face ({{process.head_gap_min_in:.2dot}}–{{process.head_gap_max_in:.2dot}}, the calipers' inside jaws in the gap). The bush in the 6 in 3-jaw on {{process.bush_grip_in:.2dot}} in, its nick at jaw 1, its face {{process.bush_out_in:.2dot}} in out of the jaw fronts; the rest of the screw runs back through the chuck into the spindle bore. Jaws tightened with the chuck key until the head cannot be turned by hand: the jaws close the slit and the bush grips the thread. The jaws never touch the screw."
-datum = "None set: the chamfer is cut to the head's own edge and checked by its legs."
+datum = "Z0 (DRO Z): the head's under-head edge, at the insert's first touch on it in Op 80."
 diagram = { file = "diagrams/lathe.svg", alt = "Op 80, to scale: the bought screw in the threaded split bush, the bush in the 3-jaw on .25 with .20 out, the under-head face .25 off the bush's face; the AL's nose on the near side of the under-head edge, the compound at 45°." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{process.thread_minor_min_mm}}", support = "none" }
 
@@ -280,11 +280,11 @@ speed_kind = "spindle"
 tool = "al"
 drilling = "none"
 sizing = "other"
-instruction = "Compound at 45°, its feed running out from the axis toward the tailstock. Spindle stopped, rock the chuck by hand: the insert and holder clear the bush and the jaws. Spindle running: touch the nose on the under-head edge and zero the carriage dial. Feed the compound out past the head Ø, the carriage .002 toward the head between passes, until the dial reads {{cad.head_chamfer_in:.3dot}}."
+instruction = "Compound at 45°, its feed running out from the axis toward the tailstock. Spindle stopped, rock the chuck by hand: the insert and holder clear the bush and the jaws. Spindle running: touch the nose on the under-head edge and zero DRO Z. Feed the compound out past the head Ø, the carriage .002 toward the head between passes, until DRO Z reads {{cad.head_chamfer_in:.3dot}} toward the head."
 settings = "lathe-al-1018"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.head_dia_ref}}"
-inspection = "Chamfer {{cad.head_chamfer_min_in:.3dot}} min × 45°: the leg is the carriage dial's move from the first touch, {{cad.head_chamfer_min_in:.3dot}} or more; an even ring all round the head.\nStop: Under: another .002 pass."
+inspection = "Chamfer {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}} × 45° (the drawing's MIN, the title block's chamfer MAX): DRO Z's move from the first touch.\nStop: Under: another .002 pass. Over: the head's bearing ring is short; scrap the screw, make another."
 gauge_checks = "other"
 
 [[setups.operations]]

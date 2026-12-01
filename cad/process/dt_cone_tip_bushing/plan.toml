@@ -204,7 +204,7 @@ tool = "drill-53"
 drilling = "twist_drill"
 sizing = "other"
 instruction = "Feed the #53 drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill until the scale reads {{cad.run_in:.2dot}}, backing fully out to clear chips every .06 in (once its own diameter): the hole runs through the bushing and past the parting line. It leaves the reamer about .001 a side."
-diagram = { file = "diagrams/bar-drill.svg", alt = "The bar in the 3-jaw, faced, turned and chamfered: the #53 drill from the tailstock at the end of its cut, its point past the bushing's far end." }
+diagram = { file = "diagrams/bar-drill.svg", alt = "The bar in the 3-jaw, faced and turned: the #53 drill from the tailstock at the end of its cut, its point past the bushing's far end." }
 settings = "lathe-drill-53-c360"
 cut_diameter_mm = 1.5113
 hole_depth_mm = "{{cad.run_mm}}"

@@ -27,7 +27,7 @@
   <text class="label" x="330" y="40" text-anchor="middle">{{process.bush_out_in:.2dot}}</text>
   <text class="label" x="450" y="56">{{process.head_gap_in:.2dot}}: under-head face to bush face</text>
   <text class="label" x="450" y="72">{{process.bush_out_in:.2dot}}: bush face to jaw fronts</text>
-  <text class="label" x="530" y="290">under-head edge {{cad.head_chamfer_min_in:.3dot}} MIN</text>
+  <text class="label" x="530" y="290">under-head edge {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}}</text>
   <text class="label" x="530" y="306">× 45°, all round</text>
   <line class="leader" x1="526" y1="286" x2="437" y2="281.5"/>
   <circle class="leader-dot" cx="437" cy="281.5" r="2"/>
