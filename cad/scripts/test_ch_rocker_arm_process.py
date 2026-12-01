@@ -28,6 +28,7 @@ import _shop_equipment
 import cam_nc
 import ch_rocker_arm_spec
 import ch_rocker_hub_fit
+import ch_rocker_hub_land
 import ch_rocker_hub_spec
 import export_features
 
@@ -107,7 +108,7 @@ def test_the_members_are_the_hub_and_strap_travelers_products() -> None:
     # LAND_WINDOW is the land's deviation from the strap hole's reamer.
     hole = SHOP["tools"]["reamer-4000"]["diameter_mm"]
     land = (p["hub_land_min_in"] * IN - hole, p["hub_land_max_in"] * IN - hole)
-    assert land == pytest.approx(ch_rocker_hub_fit.LAND_WINDOW, abs=1e-6)
+    assert land == pytest.approx(ch_rocker_hub_land.LAND_WINDOW, abs=1e-6)
     assert (p["hub_land_min_in"], p["hub_land_max_in"]) == (
         HUB_PLAN["parameters"]["land_min_in"],
         HUB_PLAN["parameters"]["land_max_in"],
@@ -163,15 +164,18 @@ def test_the_bonded_pair_is_accepted_at_its_dry_fit_before_any_cut() -> None:
     assert bond < min(
         i for i, setup in enumerate(setups) if "machine_ref" in setup and i != makes
     )
-    # The dry fit reads the drawing's clearance and carries its own stop.
+    # The dry fit reads the drawing's clearance; the conditional op after it
+    # carries its stop.
     ops = setups[bond]["operations"]
     dry = next(
-        op
-        for op in ops
+        i
+        for i, op in enumerate(ops)
         if "{{process.bond_clearance_min_in" in op.get("inspection", "")
         and "{{process.bond_clearance_max_in" in op["inspection"]
     )
-    assert "never bond a pair that failed the dry fit" in dry["inspection"]
+    remedy = ops[dry + 1]["instruction"]
+    assert remedy.startswith("If the dry fit")
+    assert "never bond a pair that failed the dry fit" in remedy
 
 
 def test_a_bond_saddle_holds_every_hub_within_the_bonds_offset() -> None:

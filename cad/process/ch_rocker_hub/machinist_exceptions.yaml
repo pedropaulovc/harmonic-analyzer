@@ -1,0 +1,6 @@
+machinist_exceptions:
+  - id: TV-001
+    where: "Setup 2, Op 40: the land turned to the lot aim Ø.3980-.3993 and its strap trial, with the picture callouts 'turn to its measured mate, .0005-.0030 under'"
+    finding: "The land is turned to one fixed aim for the lot rather than to a strap hole measured on this sheet; the sheet does not measure the MHA-CH-13 hole the aim assumes"
+    reason: "Owner ruling Pedro 2026-11-30, traveler campaign Q2 option 3: the strap traveler (MHA-CH-13) proves every hub hole .3998-.4010 with the .400 minus pin entering and the .401 minus pin (+0/-.0002) not; the hub lot aim .3980-.3993 (the ruling's .3978 raised by .0002 for the pin's tolerance) then holds the drawing's .0005-.0030 clearance in every strap, and the rocker arm traveler's dry fit accepts each bonded pair. Scoped to this one check."
+    kind: accept

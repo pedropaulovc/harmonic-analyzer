@@ -6,16 +6,13 @@
   <path class="part-kept" d="M300 380L193.32 380L193.32 343.42L251.23 343.42L251.23 169.69L300 169.69Z"/>
   <rect class="holes" x="251.23" y="209.22" width="48.77" height="39.17"/>
   <text class="label" x="245.23" y="233.8" text-anchor="end">bore</text>
-  <line class="hidden" x1="173.32" y1="262.73" x2="360" y2="262.73"/>
-  <text class="label" x="364" y="266.73">jaw tops (the moving jaw, in front)</text>
+  <line class="hidden" x1="173.32" y1="262.73" x2="320" y2="262.73"/>
   <circle class="datum" cx="300" cy="169.69" r="3.5"/>
   <text class="datum-label" x="308" y="173.69">X0: I</text>
   <circle class="datum" cx="300" cy="380" r="3.5"/>
   <text class="datum-label" x="308" y="376">Z0 the parallels' top (the seat)</text>
-  <text class="label" x="364" y="320">1 in parallels</text>
-  <line class="leader" x1="360" y1="316" x2="288" y2="386"/>
-  <circle class="leader-dot" cx="288" cy="386" r="2"/>
-  <line class="centre-line" x1="275.62" y1="20" x2="275.62" y2="228.8"/>
+  <text class="label" x="364" y="320">parallels and jaw tops as in the #43 picture</text>
+  <line class="centre-line" x1="275.62" y1="28" x2="275.62" y2="228.8"/>
   <rect class="part-threads" x="267.08" y="169.69" width="17.07" height="39.53"/>
   <path class="cutter" d="M284.15 228.17L284.15 139.69L267.08 139.69L267.08 228.17A8.53 2.05 0 0 0 284.15 228.17Z"/>
   <rect class="cutter" x="215.62" y="131.69" width="120" height="8"/>
