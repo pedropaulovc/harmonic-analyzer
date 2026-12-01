@@ -18,7 +18,7 @@
   <line class="datum" x1="226.61" y1="250" x2="226.61" y2="286"/>
   <text class="datum-label" x="232.61" y="300">Z0</text>
   <text class="datum-label" x="232.61" y="316">the tip</text>
-  <text class="label" x="320" y="250">#4-40 die, lettered face toward the tip, its back square on the quill's face;</text>
+  <text class="label" x="320" y="250">#4-40 die, lettered face toward the chuck, its back square on the quill's face;</text>
   <text class="label" x="320" y="266">by hand: a half turn forward, a quarter back, the quill following, to the seat</text>
   <line class="leader" x1="318" y1="246" x2="210.61" y2="230"/>
   <circle class="leader-dot" cx="210.61" cy="230" r="2"/>
