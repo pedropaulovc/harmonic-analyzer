@@ -347,6 +347,7 @@ tool = "sharp"
 drilling = "none"
 sizing = "other"
 instruction = "The sharp-nose tool, its nose sharp and unchipped under the loupe (it leaves R{{cad.shoulder_corner_radius_max_mm:in.3dot}} MAX). Its zeros, spindle running, light touches: point on the front face, DRO Z0; on the seat, cross-slide DRO to D (Op 90's reading); on the shoulder, note Z as Zs. At D, never below it: feed toward the chuck to Zs, then out across the shoulder about .03 a side. The shoulder stays where Op 90 put it."
+diagram = { file = "diagrams/regrip-sharp.svg", alt = "Op 110, to scale: the seat turned; the sharp-nose tool's point at the shoulder's root, fed toward the chuck along the seat at D, then out across the shoulder." }
 rpm = 400
 feed = "carriage and cross-slide handwheels, light"
 inspection = "The arm slides on again by hand and its inboard face meets the shoulder all round, no light under it; touch the sharp-nose tool on the shoulder: the DRO still reads −T to −(T − .010)."
@@ -392,6 +393,7 @@ tool = "drill-30"
 drilling = "twist_drill"
 sizing = "other"
 instruction = "Mark a fine marker line round the barrel against the jaws' front faces: the slip witness. Feed the #30 in until its lips touch the spot; zero the tailstock quill scale. Drill through until it reads 1.26 in light pecks, backing fully out every .13; ease off as the point breaks out of the rear face inside the jaws."
+diagram = { file = "diagrams/regrip-drill-30.svg", alt = "Op 130, to scale: the #30 from the tailstock, run 1.26 on the quill from the spot: its point breaks out of the rear face into the chuck's bore." }
 settings = "lathe-drill-30-1018"
 feed = "tailstock quill by hand, light pecks"
 cut_diameter_mm = 3.2639
@@ -423,6 +425,7 @@ tool = "drill-5-16"
 drilling = "twist_drill"
 sizing = "other"
 instruction = "Open it with the 5/16 drill: lips on the L hole's edge, zero the quill scale, drill through until it reads 1.26 in light pecks, backing fully out every .31; ease off as it breaks out of the rear face inside the jaws."
+diagram = { file = "diagrams/regrip-drill-5-16.svg", alt = "Op 150, to scale: the 5/16 drill from the tailstock, run 1.26 on the quill from the L hole's edge, opening it through." }
 settings = "lathe-drill-5-16-1018"
 feed = "tailstock quill by hand, light pecks"
 cut_diameter_mm = 7.9375
