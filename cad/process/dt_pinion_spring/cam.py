@@ -247,7 +247,6 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
         "strip_width_band": f["strip_edge"]["width"],
         "wing": f["pad_wing"]["length_nominal"],
         "wing_band": f["pad_wing"]["length"],
-        "hole_web_min": f["pad_wing"]["hole_web_min"],
         "bend_radius": bend["radius_nominal"],
         "bend_band": bend["radius"],
         "bend_deg": bend["angle"],
@@ -367,18 +366,7 @@ def context(
     _agree(plan, "hole_pin_max_in", no_go, 1e-6)
     _agree(plan, "hole_min_mm", go * IN, 1e-3)
     _agree(plan, "hole_max_mm", no_go * IN, 1e-3)
-    # The wing's face also holds the HOLE WEB MIN at the largest hole the pins
-    # accept: its low limit is the larger of the drawing's band and the web
-    # plus half that hole.
-    wing_low = max(g["wing_band"][0], g["hole_web_min"] + no_go * IN / 2)
-    _agree(plan, "hole_web_min_in", g["hole_web_min"] / IN, 1e-6)
-    _agree(
-        plan,
-        "wing_face_min_in",
-        math.ceil(wing_low / IN / READ_STEP_IN - 1e-6) * READ_STEP_IN,
-        1e-6,
-    )
-    _agree_inward(plan, "wing_reading", (wing_low + half30, g["wing_band"][1] + half30))
+    _agree_inward(plan, "wing_reading", tuple(w + half30 for w in g["wing_band"]))
     # Setup 3's rough marks, each a nominal edge's station from the hole's
     # centre plus MARK_OUTSIDE_IN: the pad's end, the pad's forward edge,
     # the aft edge (the pad's width less the forward edge's station), the

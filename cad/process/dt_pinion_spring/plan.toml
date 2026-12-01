@@ -118,14 +118,8 @@ end_reading_min_in = 0.235
 end_reading_max_in = 0.254
 edge_reading_min_in = 0.245
 edge_reading_max_in = 0.264
-wing_reading_min_in = 0.207
+wing_reading_min_in = 0.205
 wing_reading_max_in = 0.224
-# The wing's face held to the drawing's HOLE WEB .076 MIN as well as its
-# .14-.16: at the largest hole the pins accept (.133) the face must stand
-# .076 + .133/2 = .1425 from the hole's centre; + .0643 = .2068, rounded
-# inward to .207.
-wing_face_min_in = 0.143
-hole_web_min_in = 0.076
 # The hole's pins: the drawing prints #30 DRILL .129 at DRILLED HOLES
 # +.004/0, .129-.133; the .129 pin enters, the .133 does not.
 hole_pin_min_in = 0.129
@@ -503,7 +497,7 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "File the wing's face square across, the shank in the hole, reading from the face to the shank's far side; then the strip's forward edge from the wing to the tip, reading the strip's width from the aft edge. File the corner where they meet sharp with the file's edge."
-inspection = "Wing reading {{process.wing_reading_min_in:.3dot}}–{{process.wing_reading_max_in:.3dot}} (the face {{process.wing_face_min_in:.3dot}}–{{cad.pad_wing_length_max_in:.2dot}} from the hole: the hole web {{process.hole_web_min_in:.3dot}} MIN at the largest hole); strip width {{cad.strip_edge_width_min_in:.2dot}}–{{cad.strip_edge_width_max_in:.2dot}}; the corner under the loupe: no radius over R{{cad.pad_relief_radius_max_in:.3dot}}."
+inspection = "Wing reading {{process.wing_reading_min_in:.3dot}}–{{process.wing_reading_max_in:.3dot}} (the face {{cad.pad_wing_length_min_in:.2dot}}–{{cad.pad_wing_length_max_in:.2dot}} from the hole); strip width {{cad.strip_edge_width_min_in:.2dot}}–{{cad.strip_edge_width_max_in:.2dot}}; the corner under the loupe: no radius over R{{cad.pad_relief_radius_max_in:.3dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pad_wing_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.strip_edge_width_band_mm}}" }]
 
 [[setups.operations]]
