@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <!-- Op 70. Left, from the side, cut through the washer's axis, the washer to scale at 400 px/in: outside Ø.450 (cad.outer_dia_mm) 180 px, the #30 hole Ø.1285 (cad.bore_dia_mm) 51.4 px, the parted thickness about .064 (.060 plus the .004 allowance) 25.6 px; the surface plate and the smooth file's thickness are schematic, the file drawn short to break lines. Right, from above at 100 px/in: the file's blade, 3/4 in wide (75 px), the washer Ø45 px on it; the arrow is the stroke along the file. Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="380"/>
-  <text class="title" x="20" y="22">Setup 2, Op 70: the nut face filed flat on the smooth file laid on the surface plate (plate and file schematic)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 80: the nut face filed flat on the smooth file laid on the surface plate (plate and file schematic)</text>
   <text class="label" x="40" y="54">From the side, cut through the axis (washer 400 px/in)</text>
   <text class="label" x="450" y="54">From above (100 px/in)</text>
   <rect class="fixture-table" x="40" y="260" width="360" height="60"/>
