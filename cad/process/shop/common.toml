@@ -68,8 +68,8 @@ rpm_range_settings = ["belt A", "belt B"]
 # setting prints .0025 longitudinal, .003 cross). Its rows here are the
 # plate's column 1, held equal to the shop-equipment record's feed_plate
 # (which holds all five columns) by cad/scripts/test_traveler_inches.py.
-# Which gears are on the banjo now is not on record (asked of the owner
-# 2026-11-30).
+# They are the gears installed now (owner photo 2026-12-01, shop-equipment
+# change_gears_installed; owner ruling 2026-12-01: column 1 stands).
 feed_chart = [
   { motion = "longitudinal", feed_mm_rev = 0.0635, setting = "change gears 30 75 / 80 25 / H 80; feed rate knob C; feed/thread knob at feed" },
   { motion = "longitudinal", feed_mm_rev = 0.127, setting = "change gears 30 75 / 80 25 / H 80; feed rate knob A; feed/thread knob at feed" },

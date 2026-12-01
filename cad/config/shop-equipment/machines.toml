@@ -112,9 +112,9 @@ tailstock_taper = "MT3"
 spindle_bore_in = 1.5
 # The headstock plates, owner photo 2026-12-01 (20261201_002913788_iOS.jpg,
 # the owner's OneDrive camera folder; read from full-resolution crops of the
-# HEIC original). The serial and date are stamped faintly: "Serial No. 2?0271"
-# (the second digit is 9, 8 or 3; unreadable) and "Date 11 1?" (the last
-# digit 9 or 8; unreadable), both asked of the owner 2026-11-30. The plate's
+# HEIC original). The serial and date are stamped faintly; the owner read them
+# on the machine (Pedro 2026-12-01, relayed by Main): "Serial No. 290271",
+# "Date 11 19". The plate's
 # part number is JY280VF-02-07EHC. Speed plate: "C r/min A 70-380 B 380-2200"
 # (common.toml rpm_ranges, already recorded). The gearbox front carries
 # three knobs, named as the 2015 manual names them (references/
@@ -126,8 +126,8 @@ spindle_bore_in = 1.5
 # selecting, shift the knob to the left and for feed selecting, shift the
 # knob to the right"). A crossed-out rotation icon over them: no change while
 # the spindle turns.
-serial_number = "2?0271"
-plate_date = "11 1?"
+serial_number = "290271"
+plate_date = "11 19"
 # The chart plate's change-gear columns are printed as three rows of two
 # (top, middle, bottom), the header labelling them Z1 Z2 / Z4 Z3 / L; "H" is
 # the plate's spacer (no gear), and a vertical dash joins two gears that mesh
@@ -136,10 +136,20 @@ plate_date = "11 1?"
 # in the toolbox"; "That line shows which gears should be meshed together").
 # The travelers print a column as the plate does, rows split by " / ":
 # "30 75 / 80 25 / H 80". Every tooth count the plate calls for, with
-# multiplicity (feed columns 1 and 4 use two 80s): which of them are in the
-# lathe's gear box and which are on the banjo now is not on record (asked of
-# the owner 2026-11-30); the photo shows the closed cover.
+# multiplicity (feed columns 1 and 4 use two 80s); which of them are in the
+# lathe's gear box is not on record.
 change_gears_charted = [20, 25, 30, 40, 45, 50, 55, 60, 63, 65, 70, 75, 80, 80]
+# Installed now: the plate's feed column 1, the shop's standing set (owner
+# ruling Pedro 2026-12-01: feed column 1 stands; the mg lever's 1/4-20 thread
+# swaps to the 20 TPI set and back). Owner photo 2026-12-01,
+# 20261201_030235534_iOS (gear cover off), teeth counted from each gear's
+# rim unrolled about its centre in the full-resolution HEIC (tooth pitch over
+# the visible arc): top stud a 30 in front (29-30 over 257°) and a 75 behind
+# (about 73 over 100°); middle stud an 80 in front (79-83), meshing the 30;
+# gearbox input an 80 (80-81) in the rear plane, behind the middle 80, so
+# driven by the middle stud's hidden rear gear (column 1's 25, inferred, not
+# seen). Two spacer collars lay on the bench.
+change_gears_installed = "30 75 / 80 25 / H 80"
 # Spindle speed: the owner read the headstock plate (Pedro 2026-11-30, relayed
 # by Main): belt A 70-380 rpm, belt B 380-2200 rpm, set on the variable-speed
 # knob; the lathe has the digital spindle rpm readout. The ranges and belt
@@ -178,6 +188,8 @@ cite = [
   "Owner photo 2026-12-01, 20261201_002913788_iOS (HEIC in the owner's OneDrive camera folder; JPG C:/tmp/owner-photos/), the PM-1127VF-LB headstock and gearbox front, read 2026-11-30 from full-resolution crops: the chart plate (change-gear grid, feed table, mm and n/1\" thread tables, plate JY280VF-02-07EHC), the speed plate, the serial and date stamps and the three gearbox knobs",
   "PM-1127VF-LB Operator's Manual 2015 (references/pm-1127vf-lb-manual), pp. 11-12, \"Head stock controls\" and Figure-12 \"Gearbox controls\": FEED RATE SELECTOR KNOB, FEED THREAD SELECTOR KNOB (\"For thread selecting, shift the knob to the left and for feed selecting, shift the knob to the right\"), FEED DIRECTION SELECTOR KNOB; read 2026-11-30 for the knob names only (the manual's chart is not this machine's)",
   "hobby-machinist.com, \"PM-1127 Change Gear Table confusion\" (https://www.hobby-machinist.com/threads/pm-1127-change-gear-table-confusion.72904/), posts of 2018-09-19 and 2019-04-04, read 2026-11-30: H is a spacer; the dash marks meshing gears",
+  "Owner (Pedro) 2026-12-01, relayed by Main: serial 290271, date 11 19; feed column 1 (30 75 / 80 25 / H 80) is the standing change-gear set, the mg 1/4-20 thread swaps to the 20 TPI set (H 70 / 40 50 / 80 H, knob A) and back",
+  "Owner photo 2026-12-01, 20261201_030235534_iOS (HEIC in the owner's OneDrive camera folder; JPG C:/tmp/owner-photos/), the change-gear side with the cover off, belt in B: the installed gears, counted 2026-11-30 (change_gears_installed)",
 ]
 note = "Ownership, the tailstock taper, the spindle bore, the headstock plates (serial, the feed plate's five change-gear columns; the thread tables are common.toml thread_chart) and the supported bar length behind the chuck (jaw_fronts_to_spindle_rear_in measured 17 in by the owner 2026-11-24; bar_behind_jaw_fronts_max_in is that less bar_behind_margin_in: bar ends inside the spindle unless an outboard support is declared); its other facts are cad/process/shop/, same key. Explicit on_hand preserves the pre-split ASSEMBLY.md OWNED, which read a shop.toml record with no present key as owned."
 
