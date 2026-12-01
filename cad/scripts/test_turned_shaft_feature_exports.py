@@ -284,8 +284,12 @@ def test_printed_bands_are_the_sheets() -> None:
     assert _inch(rod["cross_hole"]["station"]) == [0.15, 0.17]
 
     pin = manifest("mg_wheel_axle")["features"]
-    assert _inch(pin["shoulder"]["station"]) == [1.84, 1.86]
-    assert _inch(pin["step"]["thread_length"]) == [0.314, 0.334]
+    # Owner ruling 2026-12-01, traveler campaign Q7: printed to the dome's
+    # apex, its upper limit derived (Q7c); the run on the Ø to the tangent
+    # follows over the dome's R and the blank.
+    assert _inch(pin["step"]["thread_apex_length"]) == [0.342, 0.360]
+    assert _inch(pin["step"]["thread_length"]) == [0.3035, 0.3399]
+    assert pin["step"]["thread_length_nominal"] / IN == pytest.approx(0.324)
     assert pin["step"]["thread"] == "#4-40 UNC"
     assert _inch(pin["step"]["dia"]) == [0.1061, 0.1112]
     assert _inch(pin["groove"]["dia"]) == [0.066, 0.076]

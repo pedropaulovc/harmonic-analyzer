@@ -65,9 +65,15 @@
 #
 # Zeroing: every X/Y and Z zero the 3D probe (the standing
 # page's touch); its 1/8 in ball touches a 1/8 in parallel's top.
-# Except Setup 6's X0 and Y0: N stands 1.17 below the jaw tops in the .94
-# slot between them, past the probe's stylus, so the .200 edge finder
-# (900 rpm, its .100 radius) sets them; Z0 there is probed on a 1-2-3 block.
+# Except Setup 6's X0, on N: the foot's end, .20 tall, .70 right of the
+# strap, whose top stands 2.23-2.28 above the seat until Setup 6 faces it
+# (the blanks' lengths less the seat skim). A ball on N has its centre under
+# .20 above the seat, so the probe's body (Ø1.915, its face 2.00 above the
+# ball's centre: owner 2026-12-01, #3906, gauges.touch-probe-3d) would stand
+# under 2.20, below the strap's top, while reaching .90 past N, .20 over the
+# strap. The .200 edge finder (900 rpm, its .100 radius) sets that X0.
+# Setup 6's Y0 and Z0 are probed, the jaws open, before the first part goes
+# in.
 #
 # NC (cam:dt_arbor_pedestal, cad/process/dt_arbor_pedestal/cam.py):
 # dt-arbor-pedestal-01-width, dt-arbor-pedestal-02-depth, dt-arbor-pedestal-03-seat, dt-arbor-pedestal-04-step-bore, dt-arbor-pedestal-05-top-apex,
@@ -736,12 +742,12 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.east_side_width_mm}}",
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.upright_top_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{process.step_floor_mm}}", y = "{{cad.east_side_width_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
-instruction = "Before the first part goes in, `G54` Z0: the parallels' top (the seat), touched with the 3D probe on a 1-2-3 block across them."
-instruction_detailed = "Before the first part goes in, the parallels in place: a 1-2-3 block, its 1 in thickness miked, flat across both parallels, 1 in up (close the jaws until it bridges them). 3D probe, ball over its middle: `G10 L20 P1 Z(the block's miked thickness)`. Raise Z; take the block out; probe out. Not on a parallel: the jaw tops stand 1.27 above them, past the probe's stylus."
+instruction = "Before the first part goes in, the jaws open: `G54` Y0 the fixed jaw's face (W) and Z0 the parallels' top (the seat), touched with the 3D probe. Both stand for every part."
+instruction_detailed = "Before the first part goes in, the 1/2 in parallels in place and the jaws open. 3D probe: its ball .10 below the jaw top, touch the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0549`; raise Z; ball over the fixed-jaw parallel's outer half, clear of the jaw: `G10 L20 P1 Z0`. Raise Z; probe out."
 
 [[setups.operations]]
-instruction = "The part clamped as Holding says: `G54` X0 the near end N (the RIGHT side), Y0 the fixed jaw's face (W): the .200 edge finder, its tip on the foot above the parallels."
-instruction_detailed = "The part clamped as Holding says. Edge finder (900 rpm), N standing 1.17 below the jaw tops, past the probe's stylus: on the fixed jaw's face beside the part, `G10 L20 P1 Y-.1000`; its tip about .10 in above the seat, on the foot, on N from the right, `G10 L20 P1 X.1000`."
+instruction = "The part clamped as Holding says: `G54` X0 the near end N (the RIGHT side): the .200 edge finder, its tip on the foot above the parallels. Y0 stands."
+instruction_detailed = "The part clamped as Holding says. Edge finder (900 rpm), not the probe (on N, .20 tall, its body, 2.00 above the ball, would come down on the strap's top .70 away): its tip about .10 in above the seat, on the foot, on N from the right, `G10 L20 P1 X.1000`."
 
 [[setups.operations]]
 speed_kind = "spindle"

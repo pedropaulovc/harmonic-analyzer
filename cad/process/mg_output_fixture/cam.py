@@ -257,9 +257,14 @@ def context(
         raise ValueError("the parallels reach under the bore")
     # The spigot end stands out past the jaws' left side far enough for the
     # 3D probe's ball to touch the spigot's sides between its face and the
-    # jaws: the ball's diameter plus its side over-travel (only the stylus
-    # and ball go down beside the spigot; the probe's body stays above the
-    # jaws). The drill still runs within the bar's grip.
+    # jaws: the ball's diameter plus its side over-travel. Only the stylus
+    # and ball go down beside the spigot: its middle, the hex axis, stands
+    # cross_jaw_top_mm + half the hex across corners (8.09 + 6.42 = 14.50 mm,
+    # .571 in) below the jaw tops, the highest thing within the probe's body
+    # radius, and the body's face stands the stylus's 50.8 mm (2.00 in, ball
+    # centre to body face; owner 2026-12-01, #3906, inventory
+    # gauges.touch-probe-3d) above the ball's centre: 36.3 mm (1.43 in) above
+    # the jaw tops. The drill still runs within the bar's grip.
     jaw_from = p["jaw_side_from_face_mm"]
     if jaw_from < _shop_tool(plan, shop, "probe")["diameter_mm"] + PROBE_SIDE_OVERTRAVEL_MM:
         raise ValueError("the spigot face is too close to the jaws for the 3D probe")

@@ -412,6 +412,7 @@ sizing = "other"
 instruction = "Clear the pin hole's breakthrough burr inside the bore: turn the 5/16 drill through the bore and out again."
 feed = "by hand, T-handle tap wrench"
 fluid = "drill"
+diagram = { file = "diagrams/bench-drill.svg", alt = "Op 160, to scale: a section through the collar in the soft jaws; the 5/16 drill right through the bore in a T-handle tap wrench, turned by hand." }
 
 [[setups.operations]]
 instruction = "Length: calipers across face F and the parted face. Bore: the telescoping gauge at both ends, read on the micrometers."
@@ -437,6 +438,7 @@ inspection = "Bore at both ends: at least .313 (or the size MHA-DT-22's traveler
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.9375, 8.0391] }]
 fluid = "ream"
 feed = "by hand, T-handle tap wrench"
+diagram = { file = "diagrams/bench-ream.svg", alt = "Op 200, to scale: a section through the collar in the soft jaws; the adjustable reamer right through the bore in a T-handle tap wrench, turned by hand." }
 
 [[setups.operations]]
 instruction = "Wipe on {{fluid.finish}}, into the bore and the pin hole (FINISH: {{cad.finish}}). Bag the collar with its number."

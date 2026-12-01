@@ -618,7 +618,7 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "File the burr off both sawn faces and the edges of each strip. With marking fluid, on each: one bar face N, one sawn face E, one bar edge SEAT (the drawing names none; this traveler does, and the marks go back on after each cut)."
+instruction = "File the burr off both sawn faces and the edges of each strip. With marking fluid, on each: one bar face N, one sawn face E, one bar edge SEAT, so that with N down and SEAT away from you, E is on your left, as Setup 2 clamps it (the drawing names none; this traveler does, and the marks go back on after each cut)."
 
 [[setups]]
 machine_kind = "other"

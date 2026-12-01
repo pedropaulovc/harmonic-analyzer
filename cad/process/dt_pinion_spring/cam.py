@@ -367,6 +367,24 @@ def context(
     _agree(plan, "hole_min_mm", go * IN, 1e-3)
     _agree(plan, "hole_max_mm", no_go * IN, 1e-3)
     _agree_inward(plan, "wing_reading", tuple(w + half30 for w in g["wing_band"]))
+    # HOLE WEB: the hole's edge to the wing's inside corner (the wing's face
+    # meets the strip's forward edge there; aft of it the strip runs on past
+    # the face). The corner stands forward of the hole's centre by the
+    # strip's width less the hole's station from the aft edge (the pad's
+    # width less its station from the forward edge); at the bands' worst the
+    # least web is the face's least station and that offset, less the
+    # no-go pin's radius.
+    web_min = features["features"]["pad_wing"]["hole_web_min"]
+    _agree(plan, "hole_web_min_in", web_min / IN, 1e-6)
+    corner = g["strip_width_band"][0] - (g["pad_width_band"][1] - g["hole_z_band"][0])
+    _agree(plan, "web_corner_forward_min_in", corner / IN, PLAN_TOL_IN)
+    web = math.hypot(g["wing_band"][0], corner) - no_go * IN / 2
+    _agree(plan, "web_least_in", math.floor(web / IN * 1e4) / 1e4, 1e-6)
+    if web < web_min - 1e-6:
+        raise ValueError(
+            f"the filing bands leave a {web / IN:.4f} hole web, under the "
+            f"drawing's {web_min / IN:.3f} MIN"
+        )
     # Setup 3's rough marks, each a nominal edge's station from the hole's
     # centre plus MARK_OUTSIDE_IN: the pad's end, the pad's forward edge,
     # the aft edge (the pad's width less the forward edge's station), the

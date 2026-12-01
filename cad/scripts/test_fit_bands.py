@@ -272,8 +272,10 @@ INDEXED_FIT_BANDS: dict[tuple[str, str], str] = {
     ("sm_vn_gooseneck_shoulder_screw_spec", "SHOULDER_LENGTH_BAND"): (
         "catalogue shoulder-length band, indexed for the eye's axial play"
     ),
-    ("mg_wheel_axle_spec", "THREAD_LEN_BAND"): (
-        "equal band indexed into the native symmetric (+/-) tolerance"
+    ("mg_wheel_axle_spec", "APEX_LEN_BAND"): (
+        "apex band, its upper limit derived from the trial's flush start; "
+        "indexed for the thread end's limits (THREAD_END_LIMITS) and the "
+        "MHA-MG-00 press sleeve's longest tip"
     ),
     # Owner ruling 2026-11-24, fit audit question 17: an analysis band, not a
     # printed limit.
@@ -282,11 +284,11 @@ INDEXED_FIT_BANDS: dict[tuple[str, str], str] = {
         "no native band); indexed for the drum's worst wall and the spigot's "
         "least size under the bond clearance (SPIGOT_DIA_MIN)"
     ),
-    # Owner ruling 2026-11-24, fit audit question 18: likewise.
+    # Owner ruling 2026-11-24, fit audit question 18: likewise; owner ruling
+    # 2026-12-01 (traveler campaign Q8) prints the tighter AXLE_BORE_LIMITS.
     ("mg_wheel_bar_geom", "AXLE_BORE_BAND"): (
-        "title-block drilled-hole deviations (the 3/16 DRILL THRU callout's row, "
-        "no native band); indexed for the bar's row walls and the axle's bond "
-        "gap (mg_wheel_group.BAR_BOND_GAP)"
+        "title-block drilled-hole deviations of the 3/16 drill (no native "
+        "band); indexed to prove the printed AXLE_BORE_LIMITS tighten it"
     ),
     # Owner ruling 2026-11-24, fit audit question 20: an analysis band, not a
     # printed limit.

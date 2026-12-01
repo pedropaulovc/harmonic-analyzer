@@ -161,6 +161,86 @@ def _flat(xs: list[float], half: float, depth: float, clear: float) -> list[str]
     return lines + [f"G0 Z{_r(clear):.3f}"]
 
 
+def _cap(radius: float, half: float) -> float:
+    """A crown's height over the half-chord ``half``."""
+    return radius - math.sqrt(radius**2 - half**2)
+
+
+def _solve(f: Any, low: float, high: float) -> float:
+    """The root of ``f`` between ``low`` and ``high``; refused unless ``f``
+    changes sign across them."""
+    if (f(low) <= 0) == (f(high) <= 0):
+        raise ValueError("the crown feeler's gap has no root in the radius bracket")
+    for _ in range(100):
+        mid = (low + high) / 2
+        if (f(low) <= 0) == (f(mid) <= 0):
+            low = mid
+        else:
+            high = mid
+    return (low + high) / 2
+
+
+def _crown_checks(plan: dict[str, Any], f: dict[str, Any], flats: list) -> None:
+    """The crown check and the flats' stations over the drawing's radius band.
+
+    The 3/16 leaf across a crown rounder than it touches at the apex and
+    stands off the crown's rim by the normal gap L − √(r² + (L − h)²) (h the
+    crown's height over the half-chord r); across a flatter one it rests on
+    the rim and stands off the apex by h(L) − h(R). A feeler enters once the
+    gap reaches its thickness; the gaps are narrowest on the least O.D., so
+    the radii the check passes are taken there and must lie in the drawing's
+    band. The program cuts each flat from the apex, so its nearer end's
+    station from the root is that apex station less the crown's height: it
+    holds the root band for every crown in the drawing's band on any O.D. of
+    the bar."""
+    p = plan["parameters"]
+    far, outer = f["far_end"], f["outer"]
+    leaf = p["dome_form_radius_in"] * IN
+    (r_lo, r_hi), (d_lo, d_hi) = far["radius"], outer["dia"]
+    half = d_lo / 2
+    end, middle = (p[f"crown_feeler_{k}_in"] * IN for k in ("end", "middle"))
+
+    def end_gap(r: float) -> float:
+        return leaf - math.hypot(half, leaf - _cap(r, half))
+
+    r_min = _solve(lambda r: end_gap(r) - end, half * (1 + 1e-9), leaf)
+    r_max = _solve(lambda r: _cap(leaf, half) - _cap(r, half) - middle, leaf, 4 * leaf)
+    for key, value in (
+        ("crown_feeler_r_min_in", r_min),
+        ("crown_feeler_r_max_in", r_max),
+    ):
+        if not math.isclose(p[key], round(value / IN, 4), abs_tol=1e-9):
+            raise ValueError(
+                f"process.{key} {p[key]:g}, the feeler passes R{value / IN:.4f}"
+            )
+    if not (r_lo <= r_min and r_max <= r_hi):
+        raise ValueError("the crown feelers pass a radius outside the drawing's band")
+    # Op 220's crown height band: the heights every bar O.D. gives inside the
+    # drawing's radius band (the shallowest R on the largest O.D. to the
+    # tallest on the least), rounded inward to .0001, so no O.D. passes a
+    # radius outside it.
+    for key, value, step in (
+        ("crown_height_min", _cap(r_hi, d_hi / 2), math.ceil),
+        ("crown_height_max", _cap(r_lo, d_lo / 2), math.floor),
+    ):
+        printed = step(value / IN * 1e4 - (1e-6 if step is math.ceil else -1e-6)) / 1e4
+        if not math.isclose(p[f"{key}_in"], printed, abs_tol=1e-9):
+            raise ValueError(
+                f"process.{key}_in {p[f'{key}_in']:g}, the band is {printed:.4f}"
+            )
+        _agree(plan, f"{key}_mm", p[f"{key}_in"] * IN)
+    tall = _cap(r_lo, d_hi / 2)
+    short = _cap(r_hi, d_lo / 2)
+    for fl in flats:
+        low, high = f[fl["name"]]["station"]
+        near = fl["x"][0]
+        if not (low - 1e-6 <= near - tall and near - short <= high + 1e-6):
+            raise ValueError(
+                f"{fl['name']}: cut {near / IN:.4f} from the apex, its root station "
+                "leaves the drawing's band for some crown in the radius band"
+            )
+
+
 def context(
     features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any], step_path: str
 ) -> dict[str, Any]:
@@ -230,6 +310,7 @@ def context(
     if len({round(fl["depth"], 6) for fl in flats}) != 1:
         raise ValueError("the flats are cut to different depths")
     depth = flats[0]["depth"]
+    _crown_checks(plan, f, flats)
 
     # The rod on one parallel standing on edge, centred between the jaws, its
     # O.D. in the jaws: the jaw tops stand above Z0 (the O.D. top) by the jaw

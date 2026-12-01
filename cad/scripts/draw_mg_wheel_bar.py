@@ -16,6 +16,7 @@ Run with SolidWorks open::
 from __future__ import annotations
 
 import argparse
+import math
 import re
 import sys
 from typing import Any
@@ -65,6 +66,7 @@ from _column_clamp_interface import BAR_DEPTH
 import mg_wheel_bar_callouts as callouts
 from mg_wheel_bar_spec import (
     AXLE_BORE_DIA,
+    AXLE_BORE_LIMITS,
     AXLE_BORE_STATION,
     AXLE_BORE_X,
     BAR_DEPTH_BAND,
@@ -93,6 +95,7 @@ from mg_wheel_bar_spec import (
     HANGER_TAP_SPEC,
     LEFT_END_X,
     PIN_REFERENCE_DIMENSIONS,
+    TOL_TYPE_LIMIT,
     UNIT,
 )
 
@@ -338,12 +341,12 @@ requirement(
         "at": ([AXLE_BORE_X, 0.0, _FRONT_Z], ((_GEOM, "AXLE_BORE_X"), *_FRAME)),
         "axis": (_INTO_FRONT, _FRAME),
         "dia": (
-            drilled_limits(AXLE_BORE_DIA, _P["AxleBoreDia"], unit=UNIT),
-            ((_GEOM, "AXLE_BORE_DIA"), (_GEOM, "AXLE_BORE_BAND"), (_SELF, "FRONT_KEEP")),
+            list(AXLE_BORE_LIMITS),
+            (("mg_wheel_bar_axle_bore", "AXLE_BORE_LIMITS"), (_SELF, "FRONT_KEEP")),
         ),
         "nominal_dia": (AXLE_BORE_DIA, ((_GEOM, "AXLE_BORE_DIA"),)),
         "thru": (True, (("mg_wheel_bar_callouts", "AXLE_BORE_CALLOUT"),)),
-        "process": ("drill", (("mg_wheel_bar_callouts", "AXLE_BORE_CALLOUT"),)),
+        "process": ("drill", ((_GEOM, "AXLE_BORE_DRILL"),)),
         "callout": (
             callouts.AXLE_BORE_CALLOUT,
             (("mg_wheel_bar_callouts", "AXLE_BORE_CALLOUT"),),
@@ -599,6 +602,46 @@ def _assert_part_authored_text(adapter: Any, annotations: list[Any]) -> None:
     if wrong:
         raise RuntimeError(
             f"imported dimension text differs from the part's: {wrong!r}"
+        )
+
+
+@_telemetry.traced("drawing.mg_wheel_bar.axle_bore_limits")
+def _assert_axle_bore_limits(adapter: Any, annotations: list[Any]) -> None:
+    """The axle bore's Ø imported as its part's LIMIT pair (mg_wheel_bar_spec.
+    AXLE_BORE_LIMITS, build_mg_wheel_bar._axle_bore_limits) at its places:
+    a lost type or precision would print a bare Ø.1875 on the title block's
+    drilled row under a callout that states the LIMIT's clearance."""
+    name = "AxleBoreDia"
+    displays = [
+        _early_bound(
+            _early_bound(annotation, "IAnnotation").GetSpecificAnnotation(),
+            "IDisplayDimension",
+        )
+        for annotation in annotations
+        if dimension_name(adapter, annotation) == name
+    ]
+    if len(displays) != 1:
+        raise RuntimeError(f"{name} printed {len(displays)} times, not once")
+    display = displays[0]
+    dimension = _early_bound(display.GetDimension2(0), "IDimension")
+    tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
+    value = float(dimension.SystemValue)
+    read = (
+        value + float(tolerance.GetMinValue()),
+        value + float(tolerance.GetMaxValue()),
+    )
+    places = DRAWING_PRECISION["AxleBoreProfile"][name]
+    if (
+        int(tolerance.Type) != TOL_TYPE_LIMIT
+        or not all(
+            math.isclose(got, want / 1000.0, abs_tol=1e-9)
+            for got, want in zip(read, AXLE_BORE_LIMITS, strict=True)
+        )
+        or int(display.GetPrimaryTolPrecision2()) != places
+    ):
+        raise RuntimeError(
+            f"{name} lost its part's LIMIT: type {int(tolerance.Type)}, "
+            f"{read!r} m, tolerance places {int(display.GetPrimaryTolPrecision2())}"
         )
 
 
@@ -881,6 +924,7 @@ def build(adapter: Any) -> dict[str, str]:
     annotations = [*front_annotations, *right_annotations, *detail_annotations]
     _assert_part_authored_text(adapter, annotations)
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
+    _assert_axle_bore_limits(adapter, annotations)
     if not auto_center_marks(adapter, front, holes=True, size=0.0025):
         raise RuntimeError("failed to add ASME center marks to wheel-bar front view")
     if not auto_center_marks(adapter, detail, holes=True, size=0.0020):
@@ -980,6 +1024,7 @@ def build(adapter: Any) -> dict[str, str]:
         layout=SPEC.layout,
         redundant_note_substrings=("Tapped Hole",),
         expected_redundant_notes=0,
+        settled_checks=(lambda: _assert_axle_bore_limits(adapter, annotations),),
     )
 
 

@@ -289,7 +289,7 @@ if not (
     _axle.THREAD_MAJOR < PRESS_SLEEVE_BORE
     and _SLEEVE_BORE_MAX < _STEP_FLAT_DIA_MIN
     and PRESS_SLEEVE_OD > _axle.PIN_DIA + _axle.PIN_DIA_TOL
-    and PRESS_SLEEVE_LENGTH > _axle.THREAD_LEN + _axle.THREAD_LEN_BAND[0] + _axle.DOME_H
+    and PRESS_SLEEVE_LENGTH > _axle.APEX_LEN + _axle.APEX_LEN_BAND[0]
 ):
     raise AssertionError("the press sleeve does not bear on the axle step alone")
 # The step's bearing at the press's top force [hand estimate, #2399]: an oiled
@@ -475,15 +475,17 @@ STEP_TEXT = {
         f"{ENDSHAKE_DETAIL_TITLE} SETS IT (CALIPER DEPTH ROD)."
     ),
     # The one setting remedy: a short thread end moves the axle out, its
-    # plain end sunk by the shortfall to the window's middle, and the trial
-    # runs again from the washer seat. One action per step (rule 22).
+    # plain end sunk by the shortfall to the window's low limit (owner ruling
+    # 2026-12-01, traveler campaign Q7b: the setting mg_wheel_group's
+    # NUT_RUNOUT_MARGIN is checked at), and the trial runs again from the
+    # washer seat. One action per step (rule 22).
     "trial-nuts-off": (
         f"IF ONLY THE THREAD END FELL SHORT, REMOVE THE NUTS AND THE FEELER FROM "
         f"{_AXLE}."
     ),
     "axle-sunk": (
         f"IF ONLY THE THREAD END FELL SHORT, SLIDE {_AXLE} OUT BY ITS SHORTFALL TO "
-        f"THE MIDDLE OF {ENDSHAKE_DETAIL_TITLE}, READ AT ITS PLAIN END INSIDE THE "
+        f"THE LOW LIMIT OF {ENDSHAKE_DETAIL_TITLE}, READ AT ITS PLAIN END INSIDE THE "
         "BORE (CALIPER DEPTH ROD)."
     ),
     "trial-rerun": (

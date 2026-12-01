@@ -480,7 +480,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "The spot face: its depth below the rear face (the calipers' depth rod), subtracted from the thickness written at the blank's left end (the pivot end)."
-inspection = "Spot face floor {{cad.spot_face_floor_min_in:.4dot}}–{{cad.spot_face_floor_max_in:.4dot}} above face A (that thickness less the depth); Ø{{cad.spot_face_dia_min_in:.3dot}}–{{cad.spot_face_dia_max_in:.3dot}} (the calipers' inside jaws). Floor high by E, still clamped: console `M6 T4`; set 2650, `M3`; `G0 Z1.0000` (over the jaws), `G0 X{{process.pivot_from_end_mm:in.4dot}} Y-.5000`, `G0 Z.4000`, `G1 Z({{cad.spot_face_floor_in:.4dot}} less E) F1.4`, `G0 Z1.0000`, `M5`; check again. Floor low or Ø outside: the stock is gone; scrap it and make another from Setup 1."
+inspection = "Spot face floor {{cad.spot_face_floor_min_in:.4dot}}–{{cad.spot_face_floor_max_in:.4dot}} above face A (that thickness less the depth); Ø{{cad.spot_face_dia_min_in:.3dot}}–{{cad.spot_face_dia_max_in:.3dot}} (the calipers' inside jaws). Floor high by E, still clamped: console `M6 T4`; set 2650, `M3`; `G0 Z1.0000`, `G0 X{{process.pivot_from_end_mm:in.4dot}} Y-.5000`, `G0 Z.4000`, `G1 Z` ({{cad.spot_face_floor_in:.4dot}} less E, worked out) `F1.4`, `G0 Z1.0000`, `M5`; check again. Floor low or Ø outside: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.spot_face_floor_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.spot_face_dia_band_mm}}" },
@@ -572,7 +572,9 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Swap the wrench to the #4-40 plug tap. Run pd-transgear-arm-04-tap-pin: the guide stays in (`M6 T10` again), spindle off; the file ends Idle at the machine top over the pin hole. Tap #4-40 through the plate the same way. Jog Z up clear; blow the plate clean and stone its top flat of any raised thread. Both screws must run in by hand."
+instruction = "Swap the wrench to the #4-40 plug tap. Run pd-transgear-arm-04-tap-pin: the guide stays in (`M6 T10` again), spindle off; the file ends Idle at the machine top over the pin hole. Tap #4-40 through the plate the same way. Jog Z up clear; blow the plate clean and stone its top flat of any raised thread."
+inspection = "Each screw runs into its hole by hand. One binds: its tap through again under the guide; still binds with a second screw: the thread is torn: saw another sub-plate as Op 30 and start again from Op 160."
+gauge_checks = "other"
 diagram = { file = "diagrams/tap-pin.svg", alt = "To scale, the section at the pin station: the #4-40 tap in the wrench through the sub-plate, under the same tap guide, spindle off." }
 feed = "by hand, T-handle tap wrench"
 fluid = "aluminium.tap"
@@ -619,7 +621,7 @@ tool = "em-quarter"
 drilling = "none"
 sizing = "other"
 instruction = "If the station is over: set `G54` X on the square end and cut it back by D, straight passes along Y with the 1/4 in end mill's side at full depth, at most .010 a pass; set 2800."
-instruction_detailed = "If the station is over: 3D probe on the square end's face toward −X at Y −1.5000, its ball at the arm's mid-thickness: `G10 L20 P1 X{{process.end_x_set_mm:in.4dot}}`. Console `M6 T11`; set 2800, `M3`; `G0 Z1.0000`; each pass `G0 X… Y-1.0500`, `G1 Z-.0100 F1.0`, `G1 Y-1.9500 F14.3`, `G0 Z1.0000`. D .010 or less: one pass at X {{process.end_cut_x_mm:in.4dot}} less D. Over .010: X {{process.end_cut_x_mm:in.4dot}} less .010 the first, .010 lower each next, the last less D. `M5`."
+instruction_detailed = "If the station is over: 3D probe on the square end's face toward −X at Y −1.5000, its ball at mid-thickness: `G10 L20 P1 X{{process.end_x_set_mm:in.4dot}}`. Console `M6 T11`; set 2800, `M3`; `G0 Z1.0000`; each pass `G0 X` (the pass's X) `Y-1.0500`, `G1 Z-.0100 F1.0`, `G1 Y-1.9500 F14.3`, `G0 Z1.0000`; then `M5`. The pass's X: D .010 or less, one pass at {{process.end_cut_x_mm:in.4dot}} less D; over .010, {{process.end_cut_x_mm:in.4dot}} less .010 the first, .010 lower each next, the last less D."
 inspection = "Arm lifted off, the station as in Op 280 and the width across the corners (it grows about .085 x D): station {{cad.end_face_station_min_in:.2f}}–{{cad.end_face_station_max_in:.2f}}, width {{cad.end_face_width_min_in:.2f}}–{{cad.end_face_width_max_in:.2f}}. Both in band: Setup 4. Still over: both ops again. Station under or width over: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.end_face_station_band_mm}}" },

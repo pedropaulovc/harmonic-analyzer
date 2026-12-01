@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" font-family="sans-serif" font-size="13">
   <!-- Setup 1, each bar from above, flat in the saw's vise, 56 px/in along the bars (the 12 in bar 672 px, the blank 2.45 in 137 px, the spoil block 3.5 in 196 px); the bars' widths, the saw's vise and its blade are drawn schematic (the saw's vise is not on record). -->
   <rect class="paper" x="0" y="0" width="760" height="390"/>
-  <text class="title" x="20" y="20">Setup 1: each bar flat in the saw's vise, from above (the vise and blade schematic)</text>
+  <text class="title" x="20" y="20">Setup 1: each bar flat in the saw's vise, from above (lengths to scale; the bars' widths, the vise and the blade schematic)</text>
   <rect class="fixture-vise" x="320" y="54" width="170" height="16"/>
   <rect class="fixture-vise" x="320" y="154" width="170" height="16"/>
   <rect class="part-rest" x="30" y="70" width="672" height="84"/>

@@ -27,11 +27,14 @@ def _wall_row(bore: str) -> str:
     return f"WALL {render_number(WALL_CALLOUT_MIN_IN[bore], 'in', 3)} MIN"
 
 
-# The 3/16 drilled bore (owner ruling 2026-11-24, fit audit question 18)
-# names its bonded fit on the axle by number with the clearance the drill's
-# DRILLED HOLES row leaves over the drill rod's band.
+# The axle bore prints its LIMIT (mg_wheel_bar_spec.AXLE_BORE_LIMITS, owner
+# ruling 2026-12-01, traveler campaign Q8) over the process that makes it,
+# the 3/16 drill (drawing-guidelines.md rule 12: a hole callout says what to
+# do), and names its bonded fit on the axle by number with the clearance
+# those limits leave over the drill rod's band (test_mg_wheel_bar_drawing
+# pins it to mg_wheel_group.BAR_BOND_GAP).
 AXLE_BORE_CALLOUT = (
-    "3/16 DRILL THRU\nBONDED ON MHA-MG-07 (CLEARANCE .0042 MAX)\n"
+    "3/16 DRILL THRU\nBONDED ON MHA-MG-07 (CLEARANCE .0037 MAX)\n"
     + _wall_row("axle bore")
 )
 # The depth's .XXX sets the stack that places the bonded axle's end under

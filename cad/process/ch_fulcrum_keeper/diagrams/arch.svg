@@ -11,6 +11,7 @@
   <path class="part-kept" d="M420 80 H281.4 A38.4 38.4 0 0 0 281.4 156.8 H420 Z"/>
   <line class="centre-line" x1="232" y1="118.4" x2="430" y2="118.4"/>
   <circle class="cutter" cx="205.26" cy="118.4" r="34.92"/>
+  <path class="arrow" fill="none" d="M220 163.2 A76 76 0 0 1 220 73.6"/>
   <line class="arrow" x1="160" y1="130.4" x2="160" y2="102.4"/>
   <text class="label" x="154" y="122.4" text-anchor="end">+Y</text>
   <circle class="datum" cx="420" cy="80" r="3.5"/>
@@ -29,9 +30,12 @@
   <line class="hidden" x1="183.24" y1="338.35" x2="440" y2="338.35"/>
   <line class="hidden" x1="183.24" y1="315.93" x2="440" y2="315.93"/>
   <path class="cutter" d="M240.19 287.94L240.19 222L236.31 225L232.43 222L228.55 225L224.67 222L220.79 225L216.91 222L213.02 225L209.14 222L205.26 225L201.38 222L197.5 225L193.62 222L189.74 225L185.86 222L181.98 225L178.1 222L174.22 225L170.34 222L170.34 287.94A34.92 8.38 0 0 0 240.19 287.94Z"/>
-  <text class="label" x="14" y="252">1/2 in end mill,</text>
-  <text class="label" x="14" y="268">first level, at the</text>
-  <text class="label" x="14" y="284">crown's left point</text>
+  <text class="label" x="14" y="236">1/2 in end mill,</text>
+  <text class="label" x="14" y="252">first level, at the</text>
+  <text class="label" x="14" y="268">crown's left point,</text>
+  <text class="label" x="14" y="284">going ⊗ into the page</text>
+  <text class="label" x="14" y="300">(N to F)</text>
+  <text class="label" x="205.26" y="262" text-anchor="middle" font-size="16">⊗</text>
   <line class="leader" x1="150" y1="264" x2="170.34" y2="274"/>
   <circle class="leader-dot" cx="170.34" cy="274" r="2"/>
   <text class="label" x="490" y="275.23">I (up); the crown cut {{process.arch_past_mm:in.3dot}} past</text>

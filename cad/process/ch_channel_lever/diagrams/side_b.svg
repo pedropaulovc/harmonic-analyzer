@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Setup 2: four blanks B up on the spoil plate across the jaws; face B, pocket B (slot, arc, rings), bore and holes. The outline is not cut yet. Geometry from plan.toml/cam.py (2.6 px/mm; detail 6.5 px/mm). Section across the jaws at 2.6 px/mm from the plan's [parameters]: the 15/16 in parallels (parallel_height_mm, parallel_thickness_mm), the plate faced to .583 (spoil_plate_thickness_mm) and 3.950 wide (spoil_plate_width_mm) against the fixed jaw, the jaws' height (vise_jaw_height_mm), the blanks 7.9375 bought and 7.6327 faced (blank_thickness_max_mm, hub_thickness_mm), the moving jaw at the nominal 4.000 load, T1 (face_cutter_dia_mm, half_mill_projection_mm) on ch-channel-lever-01-face-b's row over the moving jaw (Y -101.55, the program's row there). Schematic: the jaws' depth (6 mm drawn) and the vise bed. Styles: prechips.palette. -->
+<!-- Setup 2: four blanks B up on the spoil plate across the jaws; face B, pocket B (slot, arc, rings), bore and holes. The outline is not cut yet. Geometry from plan.toml/cam.py (2.6 px/mm; detail 6.5 px/mm). Section across the jaws at 2.6 px/mm from the plan's [parameters]: the 15/16 in parallels (parallel_height_mm, parallel_thickness_mm), the plate faced to .583 (spoil_plate_thickness_mm) and 3.950 wide (spoil_plate_width_mm) against the fixed jaw, the jaws' height (vise_jaw_height_mm), the blanks 7.9375 bought and 7.6327 faced (blank_thickness_max_mm, hub_thickness_mm), the moving jaw at the nominal 4.000 load, T1 (face_cutter_dia_mm, half_mill_projection_mm) on a ch-channel-lever-01-face-b row over blank 2 (about Y -38.1). Schematic: the jaws' depth (6 mm drawn) and the vise bed. Styles: prechips.palette. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 625" width="1010" height="625" font-family="sans-serif" font-size="12">
 <rect class="paper" width="1010" height="625"/>
 <text class="label" x="20" y="20">Side B up: face, pocket, rings, bore and holes (top view)</text>
@@ -129,11 +129,11 @@
 <rect class="part-kept" x="832.08" y="209.75" width="66.04" height="19.85"/>
 <rect class="part-kept" x="898.12" y="209.75" width="66.04" height="19.85"/>
 <rect class="part-removed" x="700" y="208.96" width="264.16" height="0.79"/>
-<path class="cutter" d="M980.5 205.79L980.5 135.75L976.4 138.75L972.3 135.75L968.1 138.75L964 135.75L959.9 138.75L955.8 135.75L951.6 138.75L947.5 135.75L947.5 205.79A16.5 3.96 0 0 0 980.5 205.79Z"/>
-<text class="label" x="940" y="160" text-anchor="end">T1, 1/2 in: ch-channel-lever-01-face-b faces B</text>
-<circle class="leader" cx="930" cy="181" r="5" fill="none"/>
-<path class="leader" d="M926.5 177.5L933.5 184.5M933.5 177.5L926.5 184.5"/>
-<text class="label" x="920" y="185" text-anchor="end">zigzag rows along X, into and out of the view</text>
+<path class="cutter" d="M815.56 205.79L815.56 165.75L811.46 168.75L807.36 165.75L803.16 168.75L799.06 165.75L794.96 168.75L790.86 165.75L786.66 168.75L782.56 165.75L782.56 205.79A16.5 3.96 0 0 0 815.56 205.79Z"/>
+<text class="label" x="660" y="136">T1, 1/2 in, over blank 2: ch-channel-lever-01-face-b</text>
+<text class="label" x="660" y="152">faces B in rows along X, into and out of the view</text>
+<circle class="leader" cx="830" cy="185" r="5" fill="none"/>
+<path class="leader" d="M826.5 181.5L833.5 188.5M833.5 181.5L826.5 188.5"/>
 <line class="datum" x1="662" y1="229.6" x2="684" y2="229.6"/>
 <text class="datum-label" x="682" y="225" text-anchor="end">Z0</text>
 <text class="label" x="684.4" y="204">fixed jaw</text>
