@@ -509,18 +509,18 @@ feed_unit = "in/min"
 [settings.pd-removable-spot-1-steel]
 fluid = "drill"
 tool = "centre-drills-carbide-60"
-material = "lathe-1018-cold-finished"
+material = "rocker-1018-cold-finished"
 rpm = 1831
 feed = "1.83 in/min"
 [settings.pd-removable-drill-40-steel]
 fluid = "drill"
 tool = "drill-40"
-material = "lathe-1018-cold-finished"
+material = "rocker-1018-cold-finished"
 rpm = 2369
 feed = "2.37 in/min"
 # The two gap pins the wheels are gripped by (ownership and the making:
 # cad/config/shop-equipment/fixtures.toml, same key).
 [tools.pd-transgear-removable-gap-pins]  # inventory fixtures.pd-transgear-removable-gap-pins
-description = "Two gap pins, 5/32 in O1 drill rod, each 7/8 in long, ends filed square"
+description = "Two gap pins, 5/32 in O1 drill rod, each 1/2 in long, ends filed square"
 short = "gap pins"
 diameter_mm = 3.96875

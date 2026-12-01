@@ -700,10 +700,10 @@ note = "Not made: the MHA-PN-05 pen V-block (cad/process/pn_pen_v_block/plan.tom
 
 # --- MHA-PD-09 removable wheels: the vise grips each wheel by two pins standing in opposite tooth gaps (cad/process/pd_transgear_removable/plan.toml)
 [fixtures.pd-transgear-removable-gap-pins]
-name = "Two gap pins for MHA-PD-09, 5/32 in O1 drill rod, 7/8 in long"
+name = "Two gap pins for MHA-PD-09, 5/32 in O1 drill rod, 1/2 in long"
 kind = "fixture"
 status = "to_make"
 supply = "shop_made"
-purchase = "Saw two 1 in lengths off the owned 5/32 in O1 drill rod (stock.o1-drill-rod-5-32) with the junior hacksaw, the rod in the bench vise; file each end square and to .875 +/-.010 long (calipers), and break both ends' edges with a file. The ground diameter stays as supplied."
-note = "Not made: shop-made from owned stock. MHA-PD-09 Setup 1: each wheel flat on two stacks of parallels in the PM 6 in vise, the pins standing on the stacks in two opposite tooth gaps, the jaws closed on the pins; the pins' sides are the wheel's work zero."
+purchase = "Saw two 5/8 in lengths off the owned 5/32 in O1 drill rod (stock.o1-drill-rod-5-32) with the junior hacksaw, the rod in the bench vise; file each end square and to .500 +/-.010 long (calipers), and break both ends' edges with a file. The ground diameter stays as supplied."
+note = "Not made: shop-made from owned stock. MHA-PD-09 Setup 1: each wheel flat on two stacks of parallels in the PM 6 in vise, the pins standing on the stacks in two opposite tooth gaps, the jaws closed on the pins; the pins' sides are the wheel's work zero (5/32 in: a pin bears on both flanks of its gap and stands .03 proud of the tooth tips, so the jaws meet the pins alone)."
 pieces = 2

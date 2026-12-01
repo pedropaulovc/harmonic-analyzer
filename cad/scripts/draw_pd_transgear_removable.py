@@ -466,6 +466,7 @@ for _name, _sign, _station in _PIN_STATIONS:
             ),
             "offset_nominal": (PIN_CIRCLE_RADIUS, ((_SEAT, "PIN_CIRCLE_RADIUS"),)),
             "offset_from": ("bore", ((_SELF, "FRONT_KEEP"),)),
+            "offset_axis": ("y", ("__frame__",)),
         },
         precision={
             "dia": DRAWING_PRECISION_BY_NAME["PinPosDia"],
