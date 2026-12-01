@@ -541,9 +541,11 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Read Setup 5's template's 1.000 in bar with the calipers before the first bend."
-inspection = "Bar .995–1.005, else stop: the sheet did not print full size. Print it again at 100 % (never fit to page) and read the bar again; never bend against a template out of scale."
-gauge_checks = "other"
+steps = [
+  { kind = "action", text = "Read Setup 5's template's 1.000 in bar with the calipers before the first bend." },
+  { kind = "check", text = "Bar .995–1.005." },
+  { kind = "stop", text = "Out of band: the sheet did not print full size. Print it again at 100 % (never fit to page), then this op again." },
+]
 
 [[setups.operations]]
 steps = [
@@ -591,7 +593,7 @@ vise_hold = "other"
 beam = "other"
 inspection = [
   "Foot bend's tangent {{cad.bend_foot_len_min_in:.3dot}}–{{cad.bend_foot_len_max_in:.3dot}} from the hole; the kink's start {{cad.kink_free_h_min_in:.3dot}}–{{cad.kink_free_h_max_in:.3dot}} from the hole and {{cad.kink_free_v_min_in:.3dot}}–{{cad.kink_free_v_max_in:.3dot}} from the foot (FREE); the flat {{cad.kink_included_angle_min_deg:.0f}}°–{{cad.kink_included_angle_max_deg:.0f}}° to the blade and {{cad.flat_length_min_in:.2dot}}–{{cad.flat_length_max_in:.2dot}} long: each inside its band on the template.",
-  "Both bends' radii are the shank's: inside R{{process.formed_radius_min_mm:in.4dot}}–{{process.formed_radius_max_mm:in.4dot}} at the strip's limits (the drawing's R{{cad.bend_radius_min_in:.3dot}}–{{cad.bend_radius_max_in:.3dot}}), not gauged.",
+  "Both bends are formed over the Ø{{process.shank_dia_mm:in.4dot}} #2 shank; let go, the strip springs back to an inside R{{process.formed_radius_min_mm:in.4dot}}–{{process.formed_radius_max_mm:in.4dot}} at its thickness limits, inside the drawing's R{{cad.bend_radius_min_in:.3dot}}–{{cad.bend_radius_max_in:.3dot}}; not gauged.",
 ]
 gauge_checks = "other"
 

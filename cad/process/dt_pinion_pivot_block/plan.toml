@@ -343,14 +343,14 @@ instruction_detailed = "3D probe: the fixed jaw's face beside the blank toward +
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced B, the sawn top's high point less the {{process.bottom_skim_mm:in.3dot}} skim."
-instruction_detailed = "Ball over the highest point of the sawn top: `G10 L20 P1 Z{{process.bottom_skim_mm:in.4dot}}` (the skim). Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
+instruction_detailed = "Ball over the highest point of the sawn top: `G10 L20 P1 Z{{process.bottom_skim_mm:in.4dot}}` (the skim). Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-pinion-pivot-block-01-bottom (`M6 T1`, 1/2 in end mill; set 2450: the display rests near 2485, not 2380): skim the sawn top at Z0, {{process.bottom_skim_mm:in.3dot}} off its high point, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}."
+instruction = "Run dt-pinion-pivot-block-01-bottom. At its opening `M6 T1`: the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet; set 2450 (the display rests near 2485, not 2380). Skim the sawn top at Z0, {{process.bottom_skim_mm:in.3dot}} off its high point, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}."
 settings = "em-half-carbide-1018-3439-face"
 milling_cuts = [
   { name = "bottom face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.bottom_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.blank_width_max_mm}}"] },
@@ -662,7 +662,7 @@ sizing = "other"
 instruction = "Deburr every edge and both ends of each hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), the rest with the scraper and smooth file; in the bores the scraper only at the mouths, nothing inside."
 
 [[setups.operations]]
-instruction = "Bore positions, one bore at a time, a pin from the pin-gauge set in the bore: the .250 in the pivot bore, the .257 in the lift bore, each miked first (P). Each reading the calipers' outside jaws from the face to the far side of the pin, less P/2. Pivot bore from W and from B; lift bore from W."
+instruction = "Bore positions, one bore at a time, a pin from the pin-gauge set in the bore: the .250 in the pivot bore, the .257 in the lift bore, each miked first (P). Each reading the calipers' outside jaws from the face to the far side of the pin, less P/2. Pivot bore from W and from B; on block 1, the lift bore from W too."
 inspection = "Pivot bore from W {{cad.pivot_bore_x_from_west_min_in:.3dot}}–{{cad.pivot_bore_x_from_west_max_in:.3dot}} and from B {{cad.pivot_bore_height_min_in:.3dot}}–{{cad.pivot_bore_height_max_in:.3dot}}. First article only (block 1): spacing along the width, the pivot bore's reading from W less the lift bore's, {{cad.lift_bore_spacing_min_in:.3dot}}–{{cad.lift_bore_spacing_max_in:.3dot}}. The pivot bore as left by the reamer, the lift bore by the F drill (the drawing's Ra): no tears or chatter marks."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.pivot_bore_x_from_west_band_mm}}" },
@@ -681,7 +681,12 @@ inspection = "Each hold-down {{cad.west_hold_down_z_from_front_min_in:.3dot}}–
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.west_hold_down_z_from_front_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Fit, if the MHA-DT-17 pinion lift rod is at hand: it slides and turns freely in the lift bore. Tight: clear the bore and deburr its mouths; try again. Still tight: mike the rod and try the .257 pin in the bore. The pin refused: ream the bore by hand with the adjustable reamer set to {{process.lift_bore_ream_in:.3dot}} (inside its {{cad.lift_bore_dia_min_in:.3dot}}–{{cad.lift_bore_dia_max_in:.3dot}}). The rod over its Ø band, or bent: it goes back to its own traveler to be brought into its band."
+instruction = "Try the MHA-DT-17 pinion lift rod in the lift bore."
+inspection = "MHA-DT-17 slides and turns freely in the lift bore."
+gauge_checks = "other"
+
+[[setups.operations]]
+instruction = "If the rod is tight: clear the bore and deburr its mouths; try again. Still tight: mike the rod and try the .257 pin in the bore; the pin refused: ream the bore by hand with the adjustable reamer set to {{process.lift_bore_ream_in:.3dot}} (inside its {{cad.lift_bore_dia_min_in:.3dot}}–{{cad.lift_bore_dia_max_in:.3dot}}), then Op 430 again. The rod over its Ø band, or bent: it goes back to its own traveler to be brought into its band."
 
 [[setups.operations]]
 instruction = "In band: go on to the blackening. If it must wait, wipe each block with {{fluid.rust}} against rust and bag it with its number; the next setup washes it off."
@@ -721,4 +726,4 @@ inspection = "An even blue-black all over, no bare spot and no coating wiping of
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "If MHA-DT-19 is tight after blackening: wipe the bore clean and try again; still tight, open it with the adjustable reamer as in Op 380 (the shaft + .0005), swab the bore with Oxpho-Blue, burnish and seal it as in Ops 480–510, then Op 510's check again."
+instruction = "If MHA-DT-19 is tight after blackening: wipe the bore clean and try again; still tight, open it with the adjustable reamer as in Op 380 (the shaft + .0005), swab the bore with Oxpho-Blue, burnish and seal it as in Ops 490–520, then Op 520's check again."
