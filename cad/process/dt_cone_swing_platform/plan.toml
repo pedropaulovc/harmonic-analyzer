@@ -75,7 +75,9 @@
 # grit by the parallels. The top face is as supplied too (Ra 125).
 #
 # Drawing note 1, FIT TOP RELIEF DEPTH TO MHA-DT-VN-52 SHOULDER: SWINGS
-# FREE, NO AXIAL SHAKE. Owner decision 2026-09-22 (cnc rulings record):
+# FREE. SHIM WASHERS SET AT MHA-DT-00 TAKE UP AXIAL SHAKE (amended by ruling
+# Q9, auto-selected after timeout 2026-12-01, owner may reverse). Owner
+# decision 2026-09-22 (cnc rulings record):
 # "fit the actual purchased shoulder and finished plate; do not invent a
 # numerical axial-clearance band." Owner ruling 2026-11-22 (issue #3363,
 # option B of C:/farm-runs/triage-2026-11-19/cnc/questions/flat-a-platform-
@@ -989,7 +991,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "FIT branch only (REF: skip to the shims op). Take out the hold-down and the post screws. Lay the platform on the plate, its bore over the wedge seat (the flat face L was read on); VN-52 down through the bore into that seat, tight. Swing the platform a few degrees each way, clear of the clamps; push and pull its free end along the screw's axis."
-inspection = "Swings free with no tight spot and no axial shake felt (drawing note 1). Free: skip the next op. Tight: the next op. Shake: the floor is too deep for the shoulder alone: cut no more; the shim washers take up the shake at assembly, as the REF branch (the shims op)."
+inspection = "Swings free with no tight spot (drawing note 1); shake along the screw felt or not. Free, no shake: skip the next op. Tight: the next op. Shake: the floor is too deep for the shoulder alone: cut no more; the shim washers set at MHA-DT-00 take up the shake (drawing note 1), as the REF branch (the shims op)."
 gauge_checks = "other"
 
 [[setups.operations]]

@@ -294,6 +294,11 @@ name = "12 in combination square"
 ref = "combination-square-starrett-c11h-12"
 
 [[tools]]
+id = "loupe"
+name = "10x measuring loupe with reticle"
+ref = "loupe-10x-reticle"
+
+[[tools]]
 id = "feelers"
 name = "Feeler gauges"
 ref = "feeler-gauges"
@@ -455,7 +460,7 @@ speed_kind = "spindle"
 tool = "chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T7` (the 90° chamfer mill; set 2800): plunge its point down the pin bore to {{process.chamfer_tip_mm:in.4dot}} above face A and out at feed: a .008 × 45° break on the pin bore's rear mouth (the face opposite A), over the drawing's .006 MIN and inside the title block's .010 break."
+instruction = "Same file, `M6 T7` (the 90° chamfer mill; set 2800): plunge its point down the pin bore to {{process.chamfer_tip_mm:in.4dot}} above face A and out at feed: a .008 × 45° break on the pin bore's rear mouth (the face opposite A), inside the drawing's {{cad.pin_mouth_leg_min_in:.3dot}}–{{cad.pin_mouth_leg_max_in:.3dot}} × 45° band."
 diagram = { file = "diagrams/holes-chamfer.svg", alt = "To scale, the section at the pin bore C: the 90° chamfer mill's point {{process.chamfer_tip_mm:in.4dot}} above face A, breaking C's rear mouth." }
 rpm = 2800
 feed = "1.4 in/min"
@@ -470,7 +475,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "The pin bore."
-inspection = "Pin bore (drawing: Ø.126 REAM THRU, MHA-PD-23 BONDED): the .127 pin does not enter from either face, by hand, never forced. The MHA-PD-23 pin is fitted to this bore on its own traveler. Rear mouth: an even ring of break all round; its .008 ±.002 size is held by T7's depth in op 120, not gauged. .127 enters: oversize; scrap it and make another from Setup 1."
+inspection = "Pin bore (drawing: Ø.126 REAM THRU, MHA-PD-23 BONDED): the .127 pin does not enter from either face, by hand, never forced. The MHA-PD-23 pin is fitted to this bore on its own traveler. Rear mouth: an even ring of break all round; its size is read by the loupe in Setup 5. .127 enters: oversize; scrap it and make another from Setup 1."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -698,7 +703,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Deburr and inspect"
-uses = ["stone", "deburr", "pin-gauges"]
+uses = ["stone", "deburr", "pin-gauges", "loupe"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished arm: the pivot round with its drilled bore and rear spot face, the tapering flanks, the pin bore with its rear break, the square end with the latch-pin hole." }
@@ -712,6 +717,21 @@ tool = "files"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr the outline's edges with the smooth file and the 320-grit face of the two-grit sharpening stone (strokes along the edge, never across the ground faces), and the bores' and the latch hole's mouths with the deburring scraper: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. Do not touch the pin bore's .008 break."
+
+# The pin bore's rear mouth prints its band, the title block's CHAMFER .010
+# MAX its top (ruling Q10, auto-selected after timeout 2026-12-01, owner may
+# reverse): both ends are read from the face, the loupe
+# (tools.loupe-10x-reticle, .1 mm reticle divisions, .0039 in) resting on
+# the rear face, where a 45° chamfer's band is as wide as its leg: the band's
+# ends are 1.52 and 2.54 divisions (.152-.254 mm); T7 cuts about 2.
+[[setups.operations]]
+speed_kind = "other"
+tool = "loupe"
+drilling = "none"
+sizing = "other"
+instruction = "The pin bore's rear mouth (the face opposite A): rest the loupe on that face over the bore, looking straight down; the band from the bore's edge to the face is the break's leg."
+inspection = "The band {{cad.pin_mouth_leg_min_in:.3dot}}–{{cad.pin_mouth_leg_max_in:.3dot}} wide (1½–2½ divisions) and even all round. Narrower somewhere: a few light turns of the deburring set's countersink there, then read again. Wider than 2½ divisions anywhere: scrap it and make another from Setup 1."
+gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Inspect the pivot round and the latch hole's height."

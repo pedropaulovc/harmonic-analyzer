@@ -643,14 +643,16 @@ instruction = "Lay the stick tape-up on the surface plate. Hold it down flat wit
 instruction = "Residue: any CA spot on the stick: acetone on a rag (acetone softens CA); tape adhesive film: isopropyl alcohol. Peel any tape left on the bar and wipe the bar."
 
 # The ruled-face chamfers clear the MHA-MS-02 rebate's roof corner (drawing
-# section G-G).
+# section G-G); the sheet prints their band, the title block's CHAMFER .010
+# MAX its top (ruling Q10, auto-selected after timeout 2026-12-01, owner may
+# reverse), so two leaves check both ends.
 [[setups.operations]]
 speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Chamfer the RULED FACE's two long edges {{cad.ruled_edge_chamfers_leg_min_in:.3dot}} MIN × 45° full length with the air chamfer tool (its included inserts, depth 0.2 mm, .008, tried on a scrap edge first and read there as below): its base flat on the RULED FACE, its bearing on the edge, one steady pass end to end along each (Setup 6's polish takes off any mark the base leaves)."
-inspection = "Chamfers {{cad.ruled_edge_chamfers_leg_min_in:.3dot}} MIN × 45°: the chamfer line past a .005 feeler leaf stood edge-on on the RULED FACE at its side.\nStop: Under: a pass .002 deeper."
+instruction = "Chamfer the RULED FACE's two long edges {{cad.ruled_edge_chamfers_leg_min_in:.3dot}}–{{cad.ruled_edge_chamfers_leg_max_in:.3dot}} × 45° full length with the air chamfer tool (its included inserts, depth 0.2 mm, .008, tried on a scrap edge first and read there as below): its base flat on the RULED FACE, its bearing on the edge, one steady pass end to end along each (Setup 6's polish takes off any mark the base leaves)."
+inspection = "Chamfers {{cad.ruled_edge_chamfers_leg_min_in:.3dot}}–{{cad.ruled_edge_chamfers_leg_max_in:.3dot}} × 45°: the chamfer line past a {{cad.ruled_edge_chamfers_leg_min_in:.3dot}} feeler leaf and inside a {{cad.ruled_edge_chamfers_leg_max_in:.3dot}} leaf, each stood edge-on on the RULED FACE at its side.\nStop: Under: a pass .002 deeper. Over: scrap the stick (the tool's depth was not as tried)."
 gauge_checks = "other"
 
 [[setups.operations]]

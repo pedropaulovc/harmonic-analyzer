@@ -112,6 +112,11 @@ short = "smooth file"
 ref = "jig-files"
 
 [[tools]]
+id = "loupe"
+name = "10x measuring loupe with reticle"
+ref = "loupe-10x-reticle"
+
+[[tools]]
 id = "deburr"
 name = "Deburring countersink"
 short = "hand countersink"
@@ -243,6 +248,7 @@ indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished ring: its {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} length between the two thrust faces, the turned outside and the F hole through." }
 vise_hold = "other"
 beam = "other"
+uses = ["loupe"]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -251,12 +257,22 @@ drilling = "none"
 sizing = "other"
 instruction = "Deburr the outside edges with the smooth file: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, without touching either face's flat."
 
+# The bore mouths print their band, the title block's CHAMFER .010 MAX its
+# top (ruling Q10, auto-selected after timeout 2026-12-01, owner may
+# reverse). Both ends are read from the face (#3970: calipers' jaws in a
+# chamfer touch at an unknown depth): the loupe (tools.loupe-10x-reticle, .1
+# mm reticle divisions, .0039 in) rests on the face and, looking straight
+# down, a 45° chamfer's band is as wide as its leg: the band's ends are 1.52
+# and 2.54 divisions (.152-.254 mm); the cut stops at 2 (.20 mm, .0079). At
+# the band's top the mouth is the .257 bore plus .020, inside the Ø.28 MAX.
 [[setups.operations]]
 speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Chamfer both ends of the bore with the deburring set's countersink by hand, a few twists at a time, until each mouth reads the bore plus .012 to the bore plus .020 across, never over Ø.28 (the calipers' inside jaw tips): the sheet's .006 MIN X 45° each end, the title block's chamfer {{cad.chamfer_max_in:.3dot}} max. No burr standing on either face."
+instruction = "Chamfer both ends of the bore with the deburring set's countersink by hand to a leg of {{cad.countersink_bore_mouths_leg_min_in:.3dot}}–{{cad.countersink_bore_mouths_leg_max_in:.3dot}} × 45°, a few twists at a time. Between twists, blow out and rest the loupe on the face, looking straight down: the band from the bore's edge to the face is the leg. Stop at 2 reticle divisions (.004 each) all round. No burr standing on either face."
+inspection = "Each mouth, by the loupe on the face: the band {{cad.countersink_bore_mouths_leg_min_in:.3dot}}–{{cad.countersink_bore_mouths_leg_max_in:.3dot}} wide (1½–2½ divisions) and even all round. Narrower somewhere: a few more twists. Wider than 2½ divisions anywhere: scrap it; make another from Setup 1 on the bar."
+gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Bore, with the pin gauges: the {{cad.bore_dia_min_in:.3dot}} pin from both ends, then the {{cad.bore_dia_max_in:.3dot}} pin from both ends."

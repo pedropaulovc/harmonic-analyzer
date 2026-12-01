@@ -6,7 +6,9 @@
 # lathe (2 screws)"). The head seats on MHA-DT-05's counterbore floor, whose
 # corner is R.005 MAX, and can lie against the counterbore wall; the chamfer
 # clears that corner by .001 (dt_vn_post_mount_screw_spec
-# HEAD_EDGE_CORNER_MARGIN_MM), the title block's .010 chamfer its cap.
+# HEAD_EDGE_CORNER_MARGIN_MM), the title block's .010 chamfer its cap; the
+# sheet prints the band, HEAD UNDERSIDE EDGE .006-.010 X 45° (ruling Q10,
+# auto-selected after timeout 2026-12-01, owner may reverse).
 # On the manual lathe (owner ruling 2026-11-21: turned parts get lathe
 # travelers, no NC).
 #
@@ -294,7 +296,7 @@ instruction = "Compound at 45°, feeding out toward the tailstock; rock the chuc
 settings = "lathe-al-1018"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.head_dia_ref}}"
-inspection = "Chamfer {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}} × 45° (drawing MIN, title-block MAX): DRO Z {{process.chamfer_z_min_in:.3dot}}–{{process.chamfer_z_max_in:.3dot}} (the leg + .0092 for the nose radius, held inside).\nStop: Under: another .002 pass. Over: the head's bearing ring is short; scrap the screw, make another."
+inspection = "Chamfer {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}} × 45° (the drawing's band): DRO Z {{process.chamfer_z_min_in:.3dot}}–{{process.chamfer_z_max_in:.3dot}} (the leg + .0092 for the nose radius, held inside).\nStop: Under: another .002 pass. Over: the head's bearing ring is short; scrap the screw, make another."
 gauge_checks = "other"
 
 [[setups.operations]]

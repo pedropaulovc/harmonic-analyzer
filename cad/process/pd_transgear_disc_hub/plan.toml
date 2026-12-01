@@ -347,6 +347,11 @@ name = "Files"
 ref = "jig-files"
 
 [[tools]]
+id = "loupe"
+name = "10x measuring loupe with reticle"
+ref = "loupe-10x-reticle"
+
+[[tools]]
 id = "deburr"
 name = "Deburring countersink"
 short = "hand countersink"
@@ -738,7 +743,7 @@ instruction = "The .061 pin not entering to the stop in Op 340: lift it out, blo
 [[setups]]
 machine_kind = "other"
 title = "Bench: deburr, clear the bore, try the pin's ream, oil"
-uses = ["soft-jaws", "pins"]
+uses = ["soft-jaws", "pins", "loupe"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"
@@ -753,12 +758,21 @@ drilling = "none"
 sizing = "other"
 instruction = "Deburr: break the outside edges, the flange holes' mouths and the chord hole's mouths, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. Leave the spigot's root corner as turned (sharp) and the flange's rear face and the spigot's end flat."
 
+# The bore mouths print their band, the title block's CHAMFER .010 MAX its
+# top (ruling Q10, auto-selected after timeout 2026-12-01, owner may
+# reverse). Both ends are read from the face (#3970: calipers' jaws in a
+# chamfer touch at an unknown depth): the loupe (tools.loupe-10x-reticle, .1
+# mm reticle divisions, .0039 in) rests on the face and, looking straight
+# down, a 45° chamfer's band is as wide as its leg: the band's ends are 1.52
+# and 2.54 divisions (.152-.254 mm); the cut stops at 2 (.20 mm, .0079).
 [[setups.operations]]
 speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Chamfer both ends of the bore with the deburring set's countersink by hand, a few twists at a time, until each mouth reads the bore plus .012–.020 across (the calipers' inside jaw tips): the sheet's 2X .006 MIN X 45°, the title block's chamfer {{cad.chamfer_max_in:.3dot}} max. The spigot's end stays flat out to the mouth: no burr standing on it."
+instruction = "Chamfer both ends of the bore with the deburring set's countersink by hand to a leg of {{cad.bore_mouths_leg_min_in:.3dot}}–{{cad.bore_mouths_leg_max_in:.3dot}} × 45°, a few twists at a time. Between twists, blow out and rest the loupe on the face, looking straight down: the band from the bore's edge to the face is the leg. Stop at 2 reticle divisions (.004 each) all round. The spigot's end stays flat out to the mouth: no burr standing on it."
+inspection = "Each mouth, by the loupe on the face: the band {{cad.bore_mouths_leg_min_in:.3dot}}–{{cad.bore_mouths_leg_max_in:.3dot}} wide (1½–2½ divisions) and even all round. Narrower somewhere: a few more twists. Wider than 2½ divisions anywhere: scrap it and make another from Setup 1."
+gauge_checks = "other"
 
 [[setups.operations]]
 fluid = "ream"

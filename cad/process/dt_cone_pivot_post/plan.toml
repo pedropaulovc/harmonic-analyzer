@@ -39,7 +39,7 @@ ref = "endmill-carbide-3fl-1-4"  # drawing cross-check 2026-11-19: 2X .453 count
 [[tools]]
 id = "deburring-set"
 name = "Deburring scraper and countersink set"
-ref = "deburring-set"  # owner audit 2026-11-29 (inside-corner seats): BREAK .003 MIN BOTH BORE RIMS, .001 over MHA-DT-04's collar ROOTS R.002 MAX
+ref = "deburring-set"  # owner audit 2026-11-29 (inside-corner seats): BREAK .003-.010 BOTH BORE RIMS (ruling Q10, auto-selected after timeout 2026-12-01, owner may reverse), .001 over MHA-DT-04's collar ROOTS R.002 MAX
 
 [[setups]]
 machine_kind = "other"

@@ -306,7 +306,11 @@ speed_kind = "spindle"
 tool = "chamfer-mill"
 drilling = "none"
 sizing = "other"
-instruction = "Chamfer the #20 hole's edge on the pocket floor with the 1/4 in 90° chamfer mill from the tailstock (its .250 body clears the .270–{{cad.pocket_dia_max_in:.3dot}} pocket wall): touch the edge, then feed about .007 by the quill scale (drawn {{cad.chamfer_bore_leg_min_in:.3dot}} MIN × 45°)."
+# The floor-hole mouth prints its band, the title block's CHAMFER .010 MAX
+# its top (ruling Q10, auto-selected after timeout 2026-12-01, owner may
+# reverse): the 90° mill's leg is its feed past the touch, read on the quill.
+instruction = "Chamfer the #20 hole's edge on the pocket floor with the 1/4 in 90° chamfer mill from the tailstock (its .250 body clears the .270–{{cad.pocket_dia_max_in:.3dot}} pocket wall): spindle running, feed it in until its flutes just touch the edge and zero the quill scale there; feed on to .007 by the scale and back it out (drawn {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45°)."
+inspection = "Chamfer {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45°: the quill scale read {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} past the touch when the mill stopped (a 90° mill's leg is its feed past the touch), and an even ring shows all round the hole's edge with the lamp in the pocket. Under: feed on to .007 again from the same zero. Over: scrap it and start again from Setup 1."
 diagram = { file = "diagrams/bar-chamfer.svg", alt = "Op 130, to scale: the 1/4 90° chamfer mill from the tailstock on the #20 hole's edge at the pocket floor." }
 settings = "lathe-chamfer-1-4-1018"
 cut_diameter_mm = 6.35
