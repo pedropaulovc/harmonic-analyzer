@@ -953,7 +953,7 @@ milling_cuts = [
 instruction = "ch-connecting-rod-06-bore ends with T1 parked for the saw: up to Z{{process.saw_park_z_mm:in.4dot}}, along X past the crowns, along Y in line with the fork against the fixed jaw (X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}; the saw's rim will sit .118 in over its crown). Leave the head there."
 
 [[setups.operations]]
-instruction = "Every load, still clamped: each bore."
+instruction = "Every load, still clamped: each bore. Write its smaller reading on its ring's F face in marker (Op 610 works its mouth chamfers from it)."
 inspection = "Bore Ø{{cad.strap_bore_dia_min_in:.4dot}}–{{cad.strap_bore_dia_max_in:.4dot}}: telescoping gauge, two places 90° apart, each miked; a bright, even wall (Ra {{cad.strap_bore_finish_ra_uin:d}} µin), no chatter rings or tears by eye and fingernail. Under: run ch-connecting-rod-06-bore again, whole file, same tool and set, once. Still under: fit a sharp T1, run it again and measure. Still under, over, or rings: that rod is scrap; look T1's edges over before the next load."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.strap_bore_dia_band_mm}}" }]
 
@@ -1209,7 +1209,7 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Both mouths of the bore (the ring goes on its cam either way round): scrape a 45° chamfer round each with the deburring tool's blade, even all round, leg {{cad.strap_bore_mouth_chamfer_nominal_in:.3dot}}. It clears MHA-DT-12's R{{cad.strap_bore_mouth_chamfer_clears_in:.3dot}} MAX cam root, so the ring lies flat on the gear's web. Read each mouth's diameter with the calipers' inside jaws at the face: the leg is half of (mouth − the bore's reading on the mill)."
+instruction = "Both mouths of the bore (the ring goes on its cam either way round): scrape a 45° chamfer round each with the deburring tool's blade, even all round, leg {{cad.strap_bore_mouth_chamfer_nominal_in:.3dot}}. It clears MHA-DT-12's R{{cad.strap_bore_mouth_chamfer_clears_in:.3dot}} MAX cam root, so the ring lies flat on the gear's web. Read each mouth's diameter with the calipers' inside jaws at the face: the leg is half of (mouth − the bore reading written on the ring in Op 330)."
 inspection = "Each rod, each mouth: leg {{cad.strap_bore_mouth_chamfer_min_in:.3dot}}–{{cad.strap_bore_mouth_chamfer_max_in:.3dot}}, even all round. Short: scrape on. Over: the rod is rejected: mark REJECT on it and scrap it; a new rod from a new blank replaces it."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.strap_bore_mouth_chamfer_band_mm}}" }]
 
