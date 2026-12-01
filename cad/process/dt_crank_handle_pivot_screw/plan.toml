@@ -514,7 +514,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.relief_dia_band_mm}}" }, 
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the relief floor is over {{cad.relief_dia_max_in:.3dot}}: unlock the carriage, set the compound square and re-square the holder, touch the blade off on the tip as Op 210, put its chuck-side face on Z−({{process.seat_z_in:.3dot}} − {{process.relief_step_in:.4dot}}) and lock the carriage; touch the blade lightly on the relief floor, zero the cross-slide there and feed in (the floor read − {{process.relief_aim_dia_in:.3dot}})/2 on the radius; back out, and the same with the face on Z−{{process.seat_z_in:.3dot}} (Op 240's place), then Op 270 again. Floor under {{cad.relief_dia_min_in:.3dot}}, or the width outside {{cad.relief_width_min_in:.2dot}}–{{cad.relief_width_max_in:.2dot}}: scrap the blank and make another from Setup 2. A nut that binds at the relief: scrap the blank and make another from Setup 2."
+instruction = "If the relief floor is over {{cad.relief_dia_max_in:.3dot}}: unlock the carriage, set the compound square and re-square the holder, touch the blade off on the tip as Op 210, put its chuck-side face on Z−({{process.seat_z_in:.3dot}} − {{process.relief_step_in:.4dot}}) and lock the carriage; touch the blade lightly on the relief floor, zero the cross-slide there and feed in (the floor read − {{process.relief_aim_dia_in:.3dot}})/2 on the radius; back out. Unlock the carriage and cut the lead again as Op 260 down to the new floor, then Op 270 again. Floor under {{cad.relief_dia_min_in:.3dot}}, or the width outside {{cad.relief_width_min_in:.2dot}}–{{cad.relief_width_max_in:.2dot}}: scrap the blank and make another from Setup 2. A nut that binds at the relief: scrap the blank and make another from Setup 2."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -523,7 +523,7 @@ tool = "part"
 drilling = "none"
 sizing = "other"
 feed = "compound handwheel at 45°, steady, carriage locked; back out to clear chips"
-instruction = "Head chamfer 45°, {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}}: unlock the carriage; compound at 45° (its feed in and toward the tip), the blade's holder re-squared; touch the blade off on the tip as Op 210. Its chuck-side corner on the head's O.D. at Z−(U + {{process.head_chamfer_aim_in:.3dot}}), the compound zeroed. Spindle on: feed {{process.head_chamfer_compound_in:.3dot}} along the compound, .015 then to .030, so the 45° break meets the under-head face at Z−U; wind the compound back to its zero."
+instruction = "Head chamfer 45°, {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}}: unlock the carriage; compound at 45° (its feed in and toward the tip), the blade's holder re-squared; touch the blade off on the tip as Op 210. Its chuck-side corner on the head's O.D. at Z−(U + {{process.head_chamfer_aim_in:.3dot}}), the carriage locked there, the compound zeroed. Spindle on: feed {{process.head_chamfer_compound_in:.3dot}} along the compound, .015 then to .030, so the 45° break meets the under-head face at Z−U; wind the compound back to its zero."
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.head_aim_dia_mm}}"
 
@@ -534,7 +534,7 @@ tool = "part"
 drilling = "none"
 sizing = "other"
 fluid = "form"
-instruction = "Part off on the centre: compound square, holder re-squared; touch off on the tip as Op 210, DRO Z +(.002 + the blade's width) so it reads the tailstock-side face. That face on Z−P, the cross-slide zeroed on the head. Spindle on: feed in steadily, backing out for chips, (Op 160's head − .060)/2 on the radius: a Ø.060 core. Spindle stopped, tailstock away: rock the screw by its head until the core breaks."
+instruction = "Part off on the centre: carriage unlocked, compound square, holder re-squared; touch off on the tip as Op 210, DRO Z +(.002 + the blade's width) (its tailstock-side face). That face on Z−P, the carriage locked, the cross-slide zeroed on the head. Spindle on: feed in, backing out for chips, (Op 160's head − .060)/2 on the radius: a Ø.060 core. Spindle stopped, tailstock away: rock the screw by its head until the core breaks."
 diagram = { file = "diagrams/turn-part.svg", alt = "Op 300, to scale: the dead centre in the tip; the P1 blade, its tailstock-side face on Z−P, in to a Ø.060 core." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.head_aim_dia_mm}}"

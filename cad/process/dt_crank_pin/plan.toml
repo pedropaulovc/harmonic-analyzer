@@ -130,7 +130,6 @@ drill_45_projection_min_mm = 26.0
 # radius .215) stands 0-.003 proud of the rim plane .005 in from the rim, so
 # the reading runs long by that much: the station is the reading less D/2
 # less half of it, station_crown (cam.py checks it), within .0015.
-station_crown_in = 0.0015
 station_crown_mm = 0.0381
 # The Y pick-up's station: nearer the rim than the hole, so the probe's 1/8
 # ball (centre X .100, edge X .163) stays clear of the jaws' left face
@@ -276,8 +275,8 @@ gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.ring_hole_dia_band_mm}}
 instruction = "If the {{cad.ring_hole_dia_min_in:.3dot}} pin gauge does not enter: look for a burr at the mouths, deburr as Op 90, then Op 100 again. Still does not enter, or the {{cad.ring_hole_dia_max_in:.3dot}} pin gauge enters: scrap the pin and take another from the pack (Setup 1)."
 
 [[setups.operations]]
-instruction = "Find the largest pin gauge D that enters the hole (.001 steps). With D through it, read with the calipers from the big end's rim to D's far side, the jaw tips overlapping the rim's edge .005 at most (the crown there makes the reading up to .003 long). The station is the reading less D/2 less {{process.station_crown_in:.4dot}}; write it on this sheet."
-inspection = "Station (reading − D/2 − {{process.station_crown_in:.4dot}}) {{cad.ring_hole_station_min_in:.2dot}}–{{cad.ring_hole_station_max_in:.2dot}}."
+instruction = "Find the largest pin gauge D that enters the hole (.001 steps). With D through it, read with the calipers from the big end's rim to D's far side, the jaw tips overlapping the rim's edge .005 at most (the crown there makes the reading up to .003 long). The station is the reading less D/2 less {{process.station_crown_mm:in.4dot}}; write it on this sheet."
+inspection = "Station (reading − D/2 − {{process.station_crown_mm:in.4dot}}) {{cad.ring_hole_station_min_in:.2dot}}–{{cad.ring_hole_station_max_in:.2dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.ring_hole_station_band_mm}}" }]
 
 [[setups.operations]]
