@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, section through the axis, to scale at 400 px/in: the faced end with the 23/64 hole; the 5/8 in 90° countersink (Ø.625, its shank schematic) from the tailstock, in to a mouth Ø.496 at the face (its apex .248 inside). -->
+  <rect class="paper" x="0" y="0" width="760" height="350"/>
+  <text class="title" x="20" y="22">Setup 1, Op 50: the 5/8 in 90° countersink in the hole's mouth (to scale, 400 px/in)</text>
+  <line class="centre-line" x1="30" y1="180" x2="750" y2="180"/>
+  <path class="part-kept" d="M60 50L330 50L330 310L60 310Z"/>
+  <rect class="holes" x="60" y="108.12" width="270" height="143.76"/>
+  <path class="cutter" d="M230.8 180L355.8 55L640 55L640 130L720 130L720 230L640 230L640 305L355.8 305Z"/>
+  <line class="datum" x1="330" y1="300" x2="330" y2="340"/>
+  <text class="datum-label" x="336" y="338">Z0 the south face</text>
+  <line class="arrow" x1="600" y1="41" x2="520" y2="41"/>
+  <text class="label" x="500" y="338">mouth Ø{{process.csk_mouth_aim_in:.3dot}} across at the face</text>
+  <line class="leader" x1="498" y1="334" x2="330" y2="279.2"/>
+  <circle class="leader-dot" cx="330" cy="279.2" r="2"/>
+  <text class="label" x="70" y="126.12">23/64 hole</text>
+</svg>

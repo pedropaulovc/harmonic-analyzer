@@ -200,6 +200,18 @@ kind = "countersink"
 status = "to_order"
 note = "Not owned: to buy. MHA-PD-13 Ø.27 MAX X 90° BOTH ENDS: both thread-entry cones of the 1/4-20 thumbnut, fed from the tailstock (cad/process/pd_transgear_thumbnut)."
 
+# --- 5/8 in 90° countersink (MHA-DT-07 crank drive gear) ---------------------
+
+# Same key as its prechips record in cad/process/shop/dt.toml. The 64T's bore
+# mouth chamfer, .06 X 45° on the Ø.3760 ream, is Ø.496 across: past the 3/8
+# in countersink above and the 1/4 in chamfer mills. Fed from the lathe's
+# tailstock (cad/process/dt_crank_drive_gear). Any 90° single-flute
+# countersink of 1/2 in or over serves; no listing was read (not priced).
+[tools.countersink-90-5-8]
+kind = "countersink"
+status = "to_order"
+note = "Not owned: to buy. A 5/8 in 90 deg HSS single-flute countersink, 1/4 or 3/8 in shank (M.A. Ford Uniflute or equal). MHA-DT-07 bore mouth .06 X 45°."
+
 # --- McMaster-Carr PO 0803PCAMPOS (owned) ------------------------------------
 
 # Every tool, gauge, cutter, insert, holder, saw and shop fluid on the owner's

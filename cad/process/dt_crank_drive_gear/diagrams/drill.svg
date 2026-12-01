@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, section through the axis, to scale at 220 px/in: the piece's faced end (Z0), broken off at the left and above and below; the 23/64 drill (Ø.3594, 118° point) from the tailstock at the end of its cut, its lips' full diameter .60 from the face, past the part-off groove's place (Z-.300 to Z-.3625, dashed); the drill drawn short to a break line. -->
+  <rect class="paper" x="0" y="0" width="760" height="320"/>
+  <text class="title" x="20" y="22">Setup 1, Op 40: the 23/64 drill at the end of its cut (to scale, 220 px/in)</text>
+  <line class="centre-line" x1="30" y1="170" x2="750" y2="170"/>
+  <path class="part-kept" d="M60 50L470 50L470 290L60 290Z"/>
+  <path class="part-removed" d="M470 130.47L338 130.47L314.25 170L338 209.53L470 209.53Z"/>
+  <path class="cutter" d="M314.25 170L338 130.47L700 130.47L710 150.23L700 170L710 189.77L700 209.53L338 209.53Z"/>
+  <line class="hidden" x1="404" y1="50" x2="404" y2="290"/>
+  <line class="hidden" x1="390.25" y1="50" x2="390.25" y2="290"/>
+  <text class="label" x="80" y="310">dashed: the part-off groove's place (Op 70)</text>
+  <line class="datum" x1="470" y1="30" x2="470" y2="60"/>
+  <text class="datum-label" x="476" y="44">Z0 the south face</text>
+  <line class="arrow" x1="640" y1="108.47" x2="560" y2="108.47"/>
+  <text class="label" x="500" y="250">23/64 drill: lips' full diameter</text>
+  <text class="label" x="500" y="266">{{process.drill_depth_in:.2dot}} deep on the quill scale</text>
+  <line class="leader" x1="498" y1="246" x2="338" y2="209.53"/>
+  <circle class="leader-dot" cx="338" cy="209.53" r="2"/>
+</svg>
