@@ -116,7 +116,7 @@ ref = "dti"
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges .377 and .381"
-ref = "pin-gauges"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "mandrel-bolt"
@@ -261,4 +261,4 @@ instruction = "Deburr: break both outside edges and both ends of the hole R{{cad
 [[setups.operations]]
 instruction = "Check the hole: a Ø{{cad.bore_dia_min_in:.3dot}} pin gauge enters and a Ø{{cad.bore_dia_max_in:.3dot}} does not."
 inspection = "Hole Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }]
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.bore_dia_band_mm}}" }]

@@ -343,7 +343,7 @@ ref = "air-chamfer-inserts-steel"
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges (Class ZZ set)"
-ref = "pin-gauges"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "deburr"
@@ -805,7 +805,7 @@ gauge_checks = "other"
 instruction = "Inspect the bracket; record the readings. Each mounting hole's station: calipers over a pin in it, less half the pin's Ø (.051). The lever tap: a 1/4-20 screw through it by hand."
 inspection = "Mounting holes: a {{cad.mounting_hole_1_dia_min_in:.3dot}} pin gauge enters each; from F {{cad.mounting_hole_1_station_min_in:.3dot}}–{{cad.mounting_hole_1_station_max_in:.3dot}} and {{cad.mounting_hole_2_station_min_in:.3dot}}–{{cad.mounting_hole_2_station_max_in:.3dot}}, from L {{cad.mounting_hole_1_lateral_min_in:.3dot}}–{{cad.mounting_hole_1_lateral_max_in:.3dot}}. The screw runs through. A pin will not enter: turn the #37 drill through by hand and gauge again. The screw binds: run the 1/4-20 tap through again by hand in its wrench ({{fluid.tap}}), blow out, try again. A station or distance from L out of band: the hole is out of position: scrap."
 gauge_checks = [
-  { gauge = "pin-gauges", band_mm = "{{cad.mounting_hole_1_dia_band_mm}}" },
+  { gauge = "pin-gauges-minus", band_mm = "{{cad.mounting_hole_1_dia_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.mounting_hole_1_station_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.mounting_hole_2_station_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.mounting_hole_1_lateral_band_mm}}" },

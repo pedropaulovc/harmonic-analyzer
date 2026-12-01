@@ -290,7 +290,7 @@ ref = "tap-2-56-bottoming"
 [[tools]]
 id = "pins"
 name = "Pin gauges .011-.500"
-ref = "pin-gauges"
+ref = "pin-gauges-minus"
 [[tools]]
 id = "saw"
 name = "Evolution miter saw"
@@ -535,7 +535,7 @@ milling_cuts = [
   { name = "slot test plunge", kind = "plunge", phase = "finish", cutter_dia_mm = "{{process.slot_cutter_dia_mm}}", stations_mm = "{{process.slot_test_x_mm}}" },
 ]
 inspection = "By pins: the {{process.slot_go_pin_in:.3dot}} (GO) enters the test hole, the {{process.slot_nogo_pin_in:.3dot}} (NO-GO) does not: a cut inside the {{process.slot_cut_min_mm:in.3dot}}–{{process.slot_cut_max_mm:in.3dot}} that puts the rebate's height (the cut plus two wall passes) in its band."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = ["{{process.slot_cut_min_mm}}", "{{process.slot_cut_max_mm}}"] }]
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = ["{{process.slot_cut_min_mm}}", "{{process.slot_cut_max_mm}}"] }]
 
 [[setups.operations]]
 instruction = "Only if either pin failed: set another unchipped 1/8 in end mill at least .60 out, console `M6 T2`, and repeat the test plunge and the pins at X{{process.slot_test_x_mm:in.4dot}} Y-{{process.test_far_y_mm:in.4dot}} (the waste end by the moving jaw). That fails too: do not run the rebate; get a 1/8 in end mill that passes and note the two failed cutters in the logbook."

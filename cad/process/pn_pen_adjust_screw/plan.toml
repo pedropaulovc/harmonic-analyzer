@@ -197,7 +197,7 @@ ref = "die-stock-13-16"
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges .055 and .059"
-ref = "pin-gauges"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "probe"
@@ -351,7 +351,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "Unclamp; a .055 pin gauge enters the eye through, a .059 does not."
 inspection = "Eye Ø{{cad.cross_hole_dia_min_in:.3dot}}–{{cad.cross_hole_dia_max_in:.3dot}}."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.cross_hole_dia_band_mm}}" }]
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.cross_hole_dia_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "The .055 pin does not enter, or the .059 does: the drill is not a #54 or ran out; scrap the blank and make another from Setup 1."

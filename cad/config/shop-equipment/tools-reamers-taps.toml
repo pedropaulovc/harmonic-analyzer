@@ -4,7 +4,7 @@
 # file: anything prechips can hold (machines, chucks, measuring ranges and
 # resolutions, tools' sizing data, cutting settings) is in cad/process/shop/,
 # and no field here repeats one there. An object may appear in both files with
-# disjoint fields (gauges.dti, gauges.pin-gauges).
+# disjoint fields (gauges.dti, gauges.pin-gauges-minus).
 #
 # TOML, deliberately not YAML: a *.yaml file in cad/config joins
 # _buildgraph.all_config_files() and would re-key every whole-config consumer.
@@ -176,7 +176,7 @@ dia_in = [0.0365, 0.0367]
 name = ".3760 in over reamer (3/8 in, REAM_SLIDE)"
 kind = "reamer"
 status = "on_hand"
-note = "MHA-CH-06-TL-21 carrier A1, B1, A2, B2 .3760-.3770 REAM THRU (owner ruling 2026-11-13: checked .376 GO / .377 NO-GO with pin gauges; the pin-gauge set is not owned, owner inventory 2026-11-17, gauges.pin-gauges)"
+note = "MHA-CH-06-TL-21 carrier A1, B1, A2, B2 .3760-.3770 REAM THRU (owner ruling 2026-11-13: checked .376 GO / .377 NO-GO with pin gauges; the pin-gauge set was not owned at owner inventory 2026-11-17, minus sets ordered 2026-11-28 as gauges.pin-gauges-minus)"
 
 # Plug taps the carrier plan names besides the 8-32 (tools.taps-unc-hand).
 [tools.jig-tap-4-40-plug]

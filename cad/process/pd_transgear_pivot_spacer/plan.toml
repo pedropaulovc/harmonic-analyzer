@@ -127,7 +127,7 @@ ref = "cutoff-blade-p1"
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges, .001 steps: .191 to .196"
-ref = "pin-gauges"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "file"

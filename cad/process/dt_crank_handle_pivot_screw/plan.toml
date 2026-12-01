@@ -39,7 +39,7 @@
 # the spindle stops; the tip chamfer is filed at the bench with the
 # shoulder gripped next to the seat, the tip .38 past the soft jaws.
 #
-# Flagged: the pin gauges (gauges.pin-gauges, the slot's two pins) and the
+# Flagged: the pin gauges (gauges.pin-gauges-minus, the slot's two pins) and the
 # bench vise's aluminium soft jaws (tools-hand.toml soft-jaws-aluminium-5) are
 # to order; the junior hacksaw (tools-hand.toml junior-hacksaw) is on hand. The owned
 # 1 in x .032 slitting saw
@@ -233,7 +233,7 @@ ref = "soft-jaws-aluminium-5"
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges (Class ZZ set)"
-ref = "pin-gauges"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "feelers"
@@ -567,7 +567,7 @@ diagram = { file = "diagrams/slot-saw.svg", alt = "Op 340, to scale: the head's 
 [[setups.operations]]
 instruction = "Gauge the slot: a {{cad.slot_width_min_in:.3dot}} pin gauge enters it end to end, a {{cad.slot_width_max_in:.3dot}} does not; its floor lies between the scribed lines on both sides."
 inspection = "Slot {{cad.slot_width_min_in:.2dot}}–{{cad.slot_width_max_in:.2dot}} wide, {{cad.slot_depth_min_in:.2dot}}–{{cad.slot_depth_max_in:.2dot}} deep."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.slot_width_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.slot_depth_band_mm}}" }]
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.slot_width_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.slot_depth_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "The {{cad.slot_width_min_in:.3dot}} pin does not enter: saw once more down the slot, the blade pressed against one wall, and gauge again as Op 350. The floor short of the first line on either side: saw on down to between the lines and gauge again as Op 350. The {{cad.slot_width_max_in:.3dot}} pin enters, or the floor past the second line: scrap the screw and make another from Setup 2."

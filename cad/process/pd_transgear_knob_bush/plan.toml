@@ -60,7 +60,7 @@
 # interference and no diameter band, so the pictures print the fit to the
 # measured mate; the checks on the press diameter are against the written
 # PILOT reading.
-# The minus pin gauges (gauges.toml pin-gauges, to
+# The minus pin gauges (gauges.toml pin-gauges-minus, to
 # order) are for Op 160's pin in the B hole. The .2490 reamer (reamer-2490, to order) is
 # MHA-PD-00's, not this traveler's.
 title = "Transgear Knob Bush"
@@ -120,7 +120,7 @@ finish_radial_doc_mm = 0.05
 turn_feed_mm_rev = 0.1016
 turn_start_z_mm = 0.5
 # Ops 160-180, the B hole's squareness to the shoulder over a gauge pin. The pin
-# is the largest minus pin of the set (gauges.toml pin-gauges, Class ZZ, .001
+# is the largest minus pin of the set (gauges.toml pin-gauges-minus, Class ZZ, .001
 # steps) that enters by hand, pushed in pin_depth_in; the indicator reads it
 # at pin_near_in and pin_far_in out of the rear face, with a chuck mark at
 # top, bottom, front and back. A difference across the turn (top less bottom, front less back)

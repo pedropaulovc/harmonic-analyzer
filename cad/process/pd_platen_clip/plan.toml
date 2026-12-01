@@ -42,7 +42,7 @@
 # To order: the strip (stock-to-order.toml c260-h02-strip-032x2, McMaster
 # 8859K86; its rest goes to MHA-PD-14), the 1/16 downcut end mill
 # (tools-special-cutters.toml endmill-carbide-3fl-1-16-downcut, Harvey Tool
-# 896262, #3740) and the pin gauges (gauges.pin-gauges). The spoil plate is
+# 896262, #3740) and the pin gauges (gauges.pin-gauges-minus). The spoil plate is
 # to make from owned stock.
 # On hand: the junior hacksaw (tools-hand.toml junior-hacksaw), the blue tape, the CA glue and its accelerator (consumables.toml
 # hold-painters-tape-ca).
@@ -294,7 +294,7 @@ ref = "feeler-gauges"
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges"
-ref = "pin-gauges"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "probe"
@@ -492,7 +492,7 @@ gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.far_end_length_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.rail_edge_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.spring_edge_width_band_mm}}" },
-  { gauge = "pin-gauges", band_mm = "{{cad.screw_holes_dia_band_mm}}" },
+  { gauge = "pin-gauges-minus", band_mm = "{{cad.screw_holes_dia_band_mm}}" },
 ]
 
 [[setups.operations]]

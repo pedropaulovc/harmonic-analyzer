@@ -22,7 +22,7 @@ ref = "drill-15-64"  # owner fact 2026-11-24 (stock plate): "3x screw holes thru
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges .011-.500"
-ref = "pin-gauges"  # A1-pin-set-061-250, A1-pin-set-061-500-combined
+ref = "pin-gauges-minus"  # A1-pin-set-061-250, A1-pin-set-061-500-combined
 
 [[tools]]
 id = "endmill-carbide-3fl-1-4"

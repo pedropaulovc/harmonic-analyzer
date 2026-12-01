@@ -44,7 +44,7 @@
 # (edge A or B, 3/8 in, or the back face) and Z0 is that reading below it.
 #
 # Not on hand, to buy before Setup 3 (flagged): the pin-gauge sets
-# (gauges.pin-gauges, to_order) for the drilled holes. The axle bore is
+# (gauges.pin-gauges-minus, to_order) for the drilled holes. The axle bore is
 # drilled 3/16 from the owned drill index (shop-equipment tools.drill-3-16;
 # owner ruling 2026-11-24, fit audit question 18: the axle is bonded in it
 # with LOCTITE 638 at assembly), so no reamer and no Class ZZ pins.
@@ -276,7 +276,7 @@ ref = "deburring-set"
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges .011-.500"
-ref = "pin-gauges"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "air-chamfer"
@@ -641,8 +641,8 @@ gauge_checks = "other"
 instruction = "Hole sizes: the pin gauges in each clamp hole; the 3/16 drill's shank and the pin gauges in the axle bore; a #4-40 screw through both hanger taps."
 inspection = "Clamp holes Ø{{cad.clamp_hole_1_dia_min_in:.3dot}}–{{cad.clamp_hole_1_dia_max_in:.3dot}}: the .196 pin enters (GO), the .200 does not (NO-GO). Axle bore Ø{{cad.axle_bore_dia_min_in:.4dot}}–{{cad.axle_bore_dia_max_in:.4dot}}: the 3/16 drill's shank enters, the .192 pin does not. Hanger taps: a #4-40 screw runs cleanly through both. A GO that will not enter: turn that hole's own drill or tap through it by hand and gauge it again. A NO-GO that enters: the bar is scrap."
 gauge_checks = [
-  { gauge = "pin-gauges", band_mm = "{{cad.clamp_hole_1_dia_band_mm}}" },
-  { gauge = "pin-gauges", band_mm = "{{cad.axle_bore_dia_band_mm}}" },
+  { gauge = "pin-gauges-minus", band_mm = "{{cad.clamp_hole_1_dia_band_mm}}" },
+  { gauge = "pin-gauges-minus", band_mm = "{{cad.axle_bore_dia_band_mm}}" },
 ]
 
 [[setups.operations]]

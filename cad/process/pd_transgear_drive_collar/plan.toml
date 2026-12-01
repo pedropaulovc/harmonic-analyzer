@@ -71,7 +71,7 @@
 #
 # Not on hand (to order): the .0930 and .0615 chucking reamers
 # (cad/config/shop-equipment/tools-reamers-taps.toml reamer-0930,
-# reamer-0615) and the .001-step pin gauge set (gauges.toml pin-gauges; the
+# reamer-0615) and the .001-step pin gauge set (gauges.toml pin-gauges-minus; the
 # bore's .191 and .195, the .093 and .061 for the flat pin's centre).
 #
 # NC (cad/process/pd_transgear_drive_collar/cam.py): pd-transgear-drive-collar-01-holes. Program
@@ -257,7 +257,7 @@ ref = "drill-11"
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges, .001 steps: the bore's .191 and .195, the .093 and the .061"
-ref = "pin-gauges"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "files"
@@ -502,7 +502,7 @@ instruction = "Clear the #11's sliver from the flat pin's hole, where the bore c
 [[setups.operations]]
 instruction = "The set's .191 pin passes the full length of the bore, past the flat pin's hole; the .195 pin enters from neither end. Keep the largest pin that enters as the bore's pin for Op 220 and write its marked size here as Pb. MHA-PD-08's D-core is turned to slide in this bore, so no closer size is read."
 inspection = "Bore Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}} through (the title block's DRILLED HOLES row)."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }]
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.bore_dia_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "The bore's pin through the bore and the set's .093 pin through the dowel hole beside the flat pin's hole, each standing about .3 out of the rear face. Mike over the two pins as M. That hole's centre from the bore's axis is D = M − (Pb + .093)/2: write D here. D feeds Op 230; it is not an acceptance."

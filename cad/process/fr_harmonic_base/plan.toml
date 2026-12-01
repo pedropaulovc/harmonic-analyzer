@@ -37,7 +37,7 @@ ref = "jig-drill-7"  # Drills #7
 # near-wall clearance stays the #5 stub of the owner's 2026-11-05 wording.
 # The hole is Ø.206 +.004/0 (.206-.210); a #5 (.2055) cutting to size leaves
 # it under .206, so the traveler to come gauges it with the .061-.500 minus
-# pin box (pin-gauges): GO the .207 minus pin (.2068-.2070, so a hole it
+# pin box (pin-gauges-minus): GO the .207 minus pin (.2068-.2070, so a hole it
 # enters is over .206), NO-GO the .210 minus (.2098-.2100). GO refused: open
 # the hole by hand with the owned #4 (.2090) jobber from the 115-piece index
 # in the T-handle tap wrench, following the drilled hole (.0018 a side), and

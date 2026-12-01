@@ -723,7 +723,7 @@ def context(
     # the gauge's count (half a count for the reading from A; a full count
     # for the bore from B, the difference of two readings). The bore's GO pin
     # plays half the bore's band; drilled B takes the largest pin of the
-    # .001-step pin-gauge sets that enters it, which plays at most half a
+    # .001-step minus pin-gauge set that enters it, which plays at most half a
     # step (b_pin_step_mm). Each reading's band is the zone's radius less its
     # error about its BASIC (outside it no bore is in the zone); the radial
     # test, each axis's error added, then accepts the bore.

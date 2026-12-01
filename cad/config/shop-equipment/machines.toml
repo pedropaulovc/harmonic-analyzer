@@ -4,7 +4,7 @@
 # file: anything prechips can hold (machines, chucks, measuring ranges and
 # resolutions, tools' sizing data, cutting settings) is in cad/process/shop/,
 # and no field here repeats one there. An object may appear in both files with
-# disjoint fields (gauges.dti, gauges.pin-gauges).
+# disjoint fields (gauges.dti, gauges.pin-gauges-minus).
 #
 # TOML, deliberately not YAML: a *.yaml file in cad/config joins
 # _buildgraph.all_config_files() and would re-key every whole-config consumer.

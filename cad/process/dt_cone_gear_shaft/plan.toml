@@ -22,7 +22,7 @@ ref = "lathe-tool-sharp-nose"  # owner audit 2026-11-29 (inside-corner seats): t
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges .011-.500"
-ref = "pin-gauges"  # A1-pin-set-061-250, A1-pin-set-061-500-combined; reads the MHA-DT-03 24T and MHA-DT-05 bores the journal and land 2 are turned to
+ref = "pin-gauges-minus"  # A1-pin-set-061-250, A1-pin-set-061-500-combined; reads the MHA-DT-03 24T and MHA-DT-05 bores the journal and land 2 are turned to
 
 [[tools]]
 id = "drill-53"
