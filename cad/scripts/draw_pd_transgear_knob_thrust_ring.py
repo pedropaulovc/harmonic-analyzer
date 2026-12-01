@@ -137,23 +137,36 @@ def _sheet_x(model_y_mm: float) -> float:
     return SIDE_CENTER[0] + (model_y_mm - LENGTH / 2.0) * _S / 1000.0
 
 
+# The native finish symbol's ink about its anchor (sheet m), as measured on
+# MHA-PD-28's sheet (draw_pd_transgear_knob_bush) and matched on this one by
+# farm run 20261130T103659311Z: the leader leaves 6.3 mm right of the anchor
+# at its height, the symbol rises 7.2 mm, and "Ra 63" spans these offsets
+# (left, bottom, right, top).
+FINISH_LEADER_DX_M = 0.0063
+FINISH_SYMBOL_HEIGHT_M = 0.0072
+FINISH_TEXT_BOX_M = (0.0053, 0.0043, 0.0137, 0.0068)
 # Each face's pick lies on its edge line, between the bore and the O.D.
-# radii, below the axis and clear of the length dimension above.  The front
-# face's symbol stands left of and below the part, clear of the leg's lines
-# (machinist review r3 of d2c6f37), its leader running up to the face; the
-# rear face's stands right of the part in the O.D.'s witness band, between
-# the bore's lower witness and the O.D.'s, short of the bore's line.  The
-# front symbol's leader leaves the right end of its line, under its "Ra 63":
-# from (-0.025, 0.130) it rose about 55 degrees through that text (machinist
-# review of farm run 20261201T053522229Z, 3 of 3, rule 14), so the symbol
-# stands farther left and higher and its pick lower on the face, 2.4 mm
-# over the O.D.'s corner: the leader rises about 13 degrees, under the text.
+# radii, below the axis and clear of the length dimension above.  The rear
+# face's symbol stands right of the part in the O.D.'s witness band, between
+# the bore's lower witness and the O.D.'s, short of the bore's line, its
+# leader running level left to the face.  The front face's stands left of
+# and below the part, under the leg's dimension line (machinist review r3 of
+# d2c6f37); its leader rises right to the face, so it rises at most
+# FRONT_LEADER_RISE across the symbol's own text and passes under it
+# (machinist review of run 20261130T103659311Z, rule 14: rising at 1.08 it
+# struck the "6" of "Ra 63").
 _FACE_PICK_Y = SIDE_CENTER[1] - (ID + OD) / 4.0 * _S / 1000.0
-_FRONT_FACE_PICK_Y = SIDE_CENTER[1] - OD / 2.0 * _S / 1000.0 + 0.0024
+FRONT_LEADER_RISE = 0.3
+_FRONT_SYMBOL_Y = 0.140
+_FRONT_SYMBOL_X = (
+    _sheet_x(0.0)
+    - FINISH_LEADER_DX_M
+    - (_FACE_PICK_Y - _FRONT_SYMBOL_Y) / FRONT_LEADER_RISE
+)
 FACE_FINISHES = {
     "front_face": (
-        (_sheet_x(0.0), _FRONT_FACE_PICK_Y),
-        (_sheet_x(0.0) - 0.040, 0.136),
+        (_sheet_x(0.0), _FACE_PICK_Y),
+        (_FRONT_SYMBOL_X, _FRONT_SYMBOL_Y),
     ),
     "rear_face": (
         (_sheet_x(LENGTH), _FACE_PICK_Y),

@@ -3,10 +3,13 @@
 ``pd_transgear_pin`` is turned from 1/4 in bar on ``turned_shaft``: the tip end
 out on a tailstock centre in a stub beyond the tip plane, the one-diameter
 journal finish-turned, polished and tried in its mates and in the MHA-PD-18
-arm it is bonded in, then turned round twice to face and dome each end. The
-adapter binds the drawing module's bands; these tests hold the plan's own
-numbers to them: the head's facing window, the stub and the stub cut, the
-polish allowance and the regrip stickouts.
+arm it is bonded in, its #4-40 tail turned to the die's major, the tip dome
+plunged with the centre in and the stub cut off at the tip's station, the
+dome filed and the tail die-cut from the tailstock quill on the bar, then
+turned round once in a split bush to face and dome the head. The adapter
+binds the drawing module's bands; these tests hold the plan's own numbers
+to them: the head's facing window, the stub and the stub cut, the polish
+allowance, the tail's shoulder and the regrip stickout.
 """
 
 from __future__ import annotations
@@ -101,8 +104,8 @@ def test_the_head_window_holds_the_head_land_for_any_head_dia(
         )
 
 
-def test_the_stub_carries_the_centre_and_is_cut_short_of_the_tip_station(
-    parameters: dict, features: dict
+def test_the_stub_carries_the_centre_and_is_cut_at_the_tip_station(
+    plan: dict, parameters: dict, features: dict
 ) -> None:
     stub = parameters["centre_stub_in"]
     assert parameters["centre_stub_mm"] == pytest.approx(stub * IN)
@@ -110,12 +113,22 @@ def test_the_stub_carries_the_centre_and_is_cut_short_of_the_tip_station(
     assert parameters["face_allowance_in"] == pytest.approx(stub + 0.02)
     # The passes start in the stub, short of the centre's point.
     assert 0 < parameters["turn_start_z_mm"] < parameters["centre_stub_mm"]
-    # The stub is cut a facing skim beyond the tip's station from the seat,
-    # inside the station's band.
-    station = features["far_end"]["station"]
-    nominal = features["far_end"]["station_nominal"]
-    assert nominal < parameters["tip_cut_in"] * IN <= station[1]
+    # The blade's DRO is set from the seat so Z0 is the tip's station; the
+    # dome's steps are plunged there and the stub cut at Z0, no facing after
+    # (the station prints .XX). The cut is read from the seat.
+    assert "tip_cut_in" not in parameters
+    ops = plan["setups"][0]["operations"]
+    steps, cut = ops[17], ops[18]
+    assert steps["tool"] == cut["tool"] == "blade"
+    assert "-{{cad.far_end_station_in:.3dot}}" in steps["instruction"]
+    for k in (1, 2, 3):
+        assert f"{{{{cad.dome_far_step_{k}_end_z_mm:in.4dot}}}}" in steps["instruction"]
+    assert "chuck-side face at Z0" in cut["instruction"]
+    assert cut["gauge_checks"] == [
+        {"gauge": "calipers", "band_mm": "{{cad.far_end_station_band_mm}}"}
+    ]
     # The land is roughed short of the seat, which the sharp-nose tool faces.
+    nominal = features["far_end"]["station_nominal"]
     assert parameters["seat_rough_z_mm"] == pytest.approx(-(nominal - 0.005 * IN))
 
 
@@ -128,13 +141,13 @@ def test_the_head_is_turned_past_the_part_off_kerf(
     assert parameters["head_turn_end_z_mm"] < -kerf_end
 
 
-def test_the_journal_is_polished_to_the_shims_bore_and_accepted_on_its_mates(
+def test_the_journal_is_polished_to_its_band_top_and_accepted_on_its_mates(
     plan: dict, parameters: dict, features: dict
 ) -> None:
     """Fit audit 2026-11-23: the journal is made to fit. The micrometer only
-    steers the polish (never over the bought shims' bore); the mates tried on
-    the journal accept it, and no step quotes the drawing module's analysis
-    band or clearance."""
+    steers the polish (never over the top of the shank's modelled band); the
+    mates tried on the journal accept it, and no step quotes the drawing
+    module's analysis band or clearance."""
     low, high = (d / IN for d in features["outer"]["dia"])
     assert parameters["polish_stop_in"] == pytest.approx(high)
     assert parameters["polish_dia_min_in"] > parameters["polish_stop_in"]
@@ -166,9 +179,13 @@ def test_the_journal_is_polished_to_the_shims_bore_and_accepted_on_its_mates(
         assert "{{cad.outer_mates}}" in step["instruction"]
 
 
-def test_each_regrip_stands_within_the_shops_stickout(
-    parameters: dict, features: dict, shop: dict
+def test_the_head_regrip_stands_within_the_shops_stickout(
+    plan: dict, parameters: dict, features: dict, shop: dict
 ) -> None:
+    """Head out in the split bush, inside 3 × the shank. The tip is not
+    turned round: in the bush the Ø.112 tail would stand .34 out, over
+    3 × its least major (.318), so its dome and thread are made on the bar
+    in Setup 1, under the tailstock (Main, 2026-11-30, #3902)."""
     ratio = shop["limits"]["stickout_ld_max"]
     head_dia = features["step_head"]["dia"][1] / IN
     radius = parameters["dome_datum_leaf_radius_min_in"]
@@ -180,12 +197,61 @@ def test_each_regrip_stands_within_the_shops_stickout(
     assert parameters["head_face_max_in"] < out
     assert out <= ratio * shank_dia[0] / IN
     assert _cap(radius, head_dia) < parameters["head_face_max_in"]
-    # Tip out: the bush's front on the journal past the groove.
-    groove = features["groove"]
-    tip = features["far_end"]["station"][1] - groove["station"][0]
-    out = parameters["regrip_stickout_far_in"]
-    assert out * IN > tip + groove["width"][1]
-    assert out <= ratio * groove["dia"][0] / IN
+    # No tip-out regrip: the tail out of the bush would break the rule.
+    tail = features["step"]
+    tail_out = (features["far_end"]["station_nominal"] - tail["station_nominal"]) / IN
+    assert tail_out > ratio * tail["dia"][0] / IN
+    assert "regrip_stickout_far_in" not in parameters
+    bar = plan["setups"][0]
+    assert bar["lathe_hold"]["support"] == "tailstock"
+    assert [setup["lathe_hold"]["support"] for setup in plan["setups"][1:3]] == [
+        "none",
+        "none",
+    ]
+
+
+def test_the_tail_is_turned_and_die_cut_with_the_owned_die(
+    plan: dict, parameters: dict, features: dict
+) -> None:
+    """Owner ruling 2026-11-30, #3902, design F: the tail is turned to the
+    die's major and cut #4-40 with the owned Drill America die, its stock
+    squared on the tailstock quill, on the bar (Setup 1), then tried in the
+    MHA-PD-29 nut; the die's runout is the drawing's; no groove, ring or shim
+    survives in the plan. The die runs in two operations (rule T12: one was
+    eleven printed lines): to the shoulder, then turned over, its back face
+    leading, to take the full thread to within the drawing's runout."""
+    tools = {tool["id"]: tool["ref"] for tool in plan["tools"]}
+    assert tools["die"] == "dies-zoro-wb7365521946"
+    assert tools["die-stock"] == "die-stock-13-16"
+    assert "groove" not in tools and "feelers" not in tools
+    bar = plan["setups"][0]
+    assert "die-stock" in bar["uses"]
+    dies = [op for op in bar["operations"] if op.get("tool") == "die"]
+    assert len(dies) == 2
+    first, second = dies
+    index = bar["operations"].index(first)
+    assert bar["operations"][index + 1] is second
+    assert "squared flat against the quill's face" in first["instruction"]
+    assert "Turn the die over" in second["instruction"]
+    assert "squared on the quill" in second["instruction"]
+    assert "{{cad.thread_incomplete_max_in:.2dot}}" in second["instruction"]
+    ops = [op for setup in plan["setups"] for op in setup["operations"]]
+    assert [op for op in ops if op.get("tool") == "die"] == dies
+    nut = bar["operations"][index + 2]
+    assert "MHA-PD-29" in nut["instruction"]
+    assert "{{cad.thread_incomplete_max_in:.2dot}}" in nut["inspection"]
+    assert features["step"]["thread_incomplete_max"] == pytest.approx(0.04 * IN)
+    # The shoulder the plan reads is the drawing's .XX station.
+    station = features["step"]["station"]
+    for end, value in zip(("min", "max"), station, strict=True):
+        assert parameters[f"tail_shoulder_{end}_mm"] == pytest.approx(value)
+        assert parameters[f"tail_shoulder_{end}_in"] * IN == pytest.approx(value)
+    assert parameters["tail_shoulder_in"] * IN == pytest.approx(
+        features["step"]["station_nominal"]
+    )
+    text = _process_plans.plan_path(STEM).read_text(encoding="utf-8")
+    for retired in ("groove", "shim"):
+        assert retired not in text, retired
 
 
 def test_the_jaws_never_grip_the_shank(plan: dict, parameters: dict) -> None:
@@ -193,14 +259,13 @@ def test_the_jaws_never_grip_the_shank(plan: dict, parameters: dict) -> None:
     2026-11-24, #3489), over the pin's Ø.125 shank. The jaws grip the 1/4 in
     bar, then a split bush of 1/2 in brass that closes on the shank."""
     least_grip_in = 0.175
-    grips = [setup["lathe_hold"]["grip_diameter_mm"] for setup in plan["setups"][:4]]
+    grips = [setup["lathe_hold"]["grip_diameter_mm"] for setup in plan["setups"][:3]]
     assert grips == [
         "{{cad.stock_dia_mm}}",
         "{{process.bush_dia_mm}}",
         "{{process.bush_dia_mm}}",
-        "{{process.bush_dia_mm}}",
     ]
-    assert "lathe_hold" not in plan["setups"][4]
+    assert "lathe_hold" not in plan["setups"][3]
     assert parameters["stock_dia_in"] > least_grip_in
     assert parameters["bush_dia_in"] > least_grip_in
     assert parameters["bush_dia_mm"] == pytest.approx(parameters["bush_dia_in"] * IN)

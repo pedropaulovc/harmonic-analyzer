@@ -1,24 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- To scale, 300 px/in along and across the axis, from above (the cross-slide at the bottom): the Ø.625 bar (stock_dia_in), the jaw fronts 1.298 behind Z0 (cad.jaw_z_mm), the part-off face at Z-1.163 (cad.part_off_in) with the 1/16 blade's kerf behind it: the bar from Z0 back to the kerf's far face is the bush's stock. The 3-jaw's body and jaws are schematic (their sizes are not on record). The AR tool is schematic (its holder's size is not on record), its point on Z0 part way in, facing toward the axis. Hatched: the face it takes off. The hub and press diameters, the shoulder, the B hole and the part-off come later in the setup and are not drawn (the later pictures show them). -->
+  <!-- To scale, 300 px/in along and across the axis, from above (the cross-slide at the bottom): the Ø.750 bar (stock_dia_in), the jaw fronts 1.395 behind Z0 (cad.jaw_z_mm), the part-off face at Z-1.220 (cad.part_off_in) with the 1/16 blade's kerf behind it: the bar from Z0 back to the kerf's far face is the bush's stock. The 3-jaw's body and jaws are schematic (their sizes are not on record). The AR tool is schematic (its holder's size is not on record), its point on Z0 part way in, facing toward the axis. Hatched: the face it takes off. The Ø.64 and press diameters, the shoulder, the B hole and the part-off come later in the setup and are not drawn (the later pictures show them). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 2, Op 50: the AR tool faces the rear face to Z0 (to scale, 300 px/in)</text>
-  <rect class="fixture-vise" x="114.6" y="65.25" width="56" height="279.5"/>
-  <path class="part-rest" d="M30 111.25L232.35 111.25L232.35 298.75L30 298.75L27 291.54L30 284.33L27 277.12L30 269.9L27 262.69L30 255.48L27 248.27L30 241.06L27 233.85L30 226.63L27 219.42L30 212.21L27 205L30 197.79L27 190.58L30 183.37L27 176.15L30 168.94L27 161.73L30 154.52L27 147.31L30 140.1L27 132.88L30 125.67L27 118.46Z"/>
-  <rect class="part-kept" x="232.35" y="111.25" width="367.65" height="187.5"/>
-  <rect class="part-removed" x="600" y="111.25" width="4.5" height="187.5"/>
-  <rect class="clamp" x="170.6" y="77.25" width="40" height="34"/>
-  <rect class="clamp" x="170.6" y="298.75" width="40" height="34"/>
+  <rect class="fixture-vise" x="85.5" y="46.5" width="56" height="317"/>
+  <path class="part-rest" d="M30 92.5L215.25 92.5L215.25 317.5L30 317.5L27 310L30 302.5L27 295L30 287.5L27 280L30 272.5L27 265L30 257.5L27 250L30 242.5L27 235L30 227.5L27 220L30 212.5L27 205L30 197.5L27 190L30 182.5L27 175L30 167.5L27 160L30 152.5L27 145L30 137.5L27 130L30 122.5L27 115L30 107.5L27 100Z"/>
+  <rect class="part-kept" x="215.25" y="92.5" width="384.75" height="225"/>
+  <rect class="part-removed" x="600" y="92.5" width="4.5" height="225"/>
+  <rect class="clamp" x="141.5" y="58.5" width="40" height="34"/>
+  <rect class="clamp" x="141.5" y="317.5" width="40" height="34"/>
   <line class="centre-line" x1="20" y1="205" x2="740" y2="205"/>
   <path class="cutter" d="M600 265L630 277L630 385L622 382L614 385L606 385L606 289Z"/>
   <line class="arrow" x1="644" y1="315" x2="644" y2="271"/>
-  <line class="datum" x1="600" y1="52" x2="600" y2="96"/>
+  <line class="datum" x1="600" y1="52" x2="600" y2="88.5"/>
   <text class="datum-label" x="594" y="62" text-anchor="end">Z0 the rear face</text>
   <text class="label" x="586" y="384" text-anchor="end">AR facing, {{process.face_allowance_in:.3dot}} off</text>
   <line class="leader" x1="588" y1="380" x2="608" y2="345"/>
   <circle class="leader-dot" cx="608" cy="345" r="2"/>
   <text class="label" x="20" y="384">3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, {{cad.stickout_in:.2dot}} out of the jaw fronts</text>
-  <line class="leader" x1="140" y1="372" x2="190.6" y2="322.75"/>
-  <circle class="leader-dot" cx="190.6" cy="322.75" r="2"/>
+  <line class="leader" x1="120" y1="372" x2="161.5" y2="334.5"/>
+  <circle class="leader-dot" cx="161.5" cy="334.5" r="2"/>
   <text class="label" x="20" y="40">hatched: the face this pass takes off;</text>
   <text class="label" x="20" y="56">the turning, the B hole and the part-off come later</text>
   <line class="leader" x1="300" y1="60" x2="602.25" y2="125"/>

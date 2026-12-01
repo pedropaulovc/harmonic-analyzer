@@ -3,14 +3,26 @@ plate it is pressed in, the knob-shaft stack and the paper-drive assembly.
 
 Owner ruling 2026-11-20 (Pedro), #2425: the MHA-PD-19 plate is a flat .197
 plate, and the knob shaft's (MHA-PD-08) bearing is this turned, flanged
-steel bush pressed into it.  The hub (Ø.52) stands in front of the plate's
-face A and is the shoulder: its rear face seats on face A, its front face
-(the hub face) is the MHA-PD-15 thrust ring's seat at the chain-plane station.
-The press (Ø.4385 REF, turned to the plate's measured hole) runs from the
+steel bush pressed into it.  The hub stands in front of the plate's face A:
+its rear face, the shoulder, seats on face A; its front face (the hub face)
+is the MHA-PD-15 thrust ring's seat at the chain-plane station.  The press
+(Ø.4385 REF, turned to the plate's measured hole) runs from the
 shoulder through the plate and on behind
 it to the rear face, the MHA-PD-16 cup's thrust face.  The bore is drilled
 .238 (letter B) with the turning and reamed .249 through after pressing, so
 the press's closing-in never reaches the running fit.
+
+Owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): the hub is
+stepped, as the video shows it forward of the arm: a Ø.64 shoulder section
+on face A, standing .14 forward of the arm's front-face station, then the
+Ø.52 boss to the hub face.  The thrust ring shortened .267 -> .21, so the
+hub lengthened by the same .057 (.809 -> .866) and F does not move.
+
+Datum scheme (the least demanding one): the shoulder on face A stays the
+bush's one axial locator.  K stands in the plate's tail, clear of the
+MHA-PD-18 arm's outline (the arm never reaches the bush), so the Ø.64
+section's front step bears on nothing: it is a free step at the title
+block's .XX row, and no second seat over-constrains the press.
 
 Every nominal is the exact millimetre value of its printed inch value (#290).
 
@@ -43,18 +55,34 @@ UNIT = drawing_unit(
     "parts/pd-transgear-knob-bush", _config.parts("pd-transgear-knob-bush")
 )
 
-# --- Hub: the shoulder in front of face A -------------------------------------
+# --- Hub: the Ø.52 boss and the Ø.64 shoulder in front of face A --------------
 # Ø.52, the MHA-PD-15 thrust ring's O.D. matches it (owner: "thrust ring
 # diameter changed to match diameter of bush").  Nothing fits on it: .XX.
 HUB_DIA = 13.208  # .52
 HUB_DIA_PLACES = 2
-# The hub face's station from the shoulder (face A): the plate's former
-# .809 hub station (R9-25), the chain plane (contract §13) and the first term
-# of the disc cluster's stack (F, transgear_cluster_fit), which sets the
-# collar's air: .XXX at the cluster's ±.001 (#2124).
-HUB_LENGTH = 20.5486  # .809
+# The hub face's station from the shoulder (face A): the chain plane
+# (contract §13) and the first term of the disc cluster's stack (F,
+# transgear_cluster_fit), which sets the collar's air: .XXX at the cluster's
+# ±.001 (#2124).  .866: the plate's former .809 hub station (R9-25) plus the
+# .057 the MHA-PD-15 ring gave up (.267 -> .21, owner ruling 2026-11-29,
+# #3902), so F keeps its station.
+HUB_LENGTH = 21.9964  # .866
 HUB_LENGTH_PLACES = 3
 HUB_LENGTH_BAND = FIT_LENGTH_BAND_IN
+# The Ø.64 shoulder section (owner ruling 2026-11-29, #3902, operation video
+# 2:07: Ø.64 x .14 showing forward of the arm).  It runs from face A to the
+# step BOSS_LENGTH behind the hub face; that step stands .14 forward of the
+# 3/8 arm's front-face station (.516 from face A, asserted in
+# pd_transgear_knob_bush_spec, which reads the arm).  The step bears on
+# nothing (the arm's outline never reaches K), so both sizes print at the
+# title block's .XX row: the step's station from the hub face, as the hub
+# length is.  The section's rear face is the shoulder that seats on face A,
+# a wider land than the boss gave.
+SHOULDER_DIA = 16.256  # .64
+SHOULDER_DIA_PLACES = 2
+BOSS_LENGTH = 8.89  # .35, hub face to the Ø.64 step
+BOSS_LENGTH_PLACES = 2
+SHOULDER_SECTION_LENGTH = HUB_LENGTH - BOSS_LENGTH  # 13.1064, .516 REF
 # The press acceptance (registry process): a .002 feeler does not enter
 # under the shoulder.  One-sided: the hub face may stand at most this much
 # further forward of face A than HUB_LENGTH, never further back.  .002 is
@@ -71,8 +99,8 @@ SHOULDER_SEAT_GAP_MAX = 0.0508  # .002
 # The knob's end float runs between the thrust ring on the hub face and the
 # cup on the rear face, so this length sets the cup's station on the shaft
 # (pd_transgear_knob_shaft_spec.CUP_FACE_STATION_BAND): the plate's former
-# hub-to-boss length and band.
-LENGTH = 29.0322  # 1.143
+# hub-to-boss length and band, lengthened with the hub (.057, #3902).
+LENGTH = 30.48  # 1.200
 LENGTH_PLACES = 3
 LENGTH_BAND = 0.0508  # ±.002, knob float
 # Shoulder to rear face: the stub behind face A that the cup meets (REF).
@@ -156,14 +184,17 @@ KNOB_BORE_LENGTH_MIN_MM = LENGTH - LENGTH_BAND - 2.0 * EDGE_BREAK_MAX_MM
 # The title block lets an inside corner run to R.040, which would ride the
 # press hole's mouth and hold the shoulder off face A, so the root carries
 # its own smaller limit as a native fillet (title_block.yaml, #1625/#1636),
-# printed R.005 MAX.  MHA-PD-19's hole mouth at face A carries a .015 x 45°
+# printed R.005 MAX.  MHA-PD-19's hole mouth at face A carries a .02 x 45°
 # chamfer (#2425, the press's lead-in; the plate reads it here as it reads
-# PRESS_HOLE_BAND), its printed .XXX leg never under the root, so the
-# shoulder seats.
+# PRESS_HOLE_BAND), its printed .XX leg (.01-.03) never under the root, so
+# the shoulder seats.  Two places, not three (rule 3): since the Ø.64
+# shoulder section (owner ruling 2026-11-29, #3902) bears on face A, the
+# .03 upper leg still leaves SHOULDER_LAND_WORST of flat land below, where
+# the former Ø.52 boss left only .0255 of leg and needed .015 +/-.005.
 SHOULDER_ROOT_R_MAX_MM = 0.127  # .005 MAX
 SHOULDER_ROOT_R_PLACES = 3
-PRESS_HOLE_MOUTH_CHAMFER = 0.381  # .015 x 45°, on MHA-PD-19
-PRESS_HOLE_MOUTH_CHAMFER_PLACES = 3
+PRESS_HOLE_MOUTH_CHAMFER = 0.508  # .02 x 45°, on MHA-PD-19
+PRESS_HOLE_MOUTH_CHAMFER_PLACES = 2
 _MOUTH_BAND = printed_band_mm(PRESS_HOLE_MOUTH_CHAMFER_PLACES, unit=UNIT)
 PRESS_HOLE_MOUTH_CHAMFER_MIN = PRESS_HOLE_MOUTH_CHAMFER - _MOUTH_BAND
 PRESS_HOLE_MOUTH_CHAMFER_MAX = PRESS_HOLE_MOUTH_CHAMFER + _MOUTH_BAND
@@ -207,10 +238,11 @@ WALL_WORST = min(worst for _nominal, worst in WALLS.values())  # the press, .068
 # floored to three places so it never claims more than is left.
 WALL_STATED_MIN = math.floor(WALL_WORST / 25.4 * 1000.0 + 1e-9) / 1000.0 * 25.4
 # Informational, not a rule-17 wall: the shoulder's flat radial land on
-# face A, the smallest hub over the largest press hole, less the hole
-# mouth's largest chamfer leg and the break on the hub's rim.
+# face A, the smallest Ø.64 section over the largest press hole, less the
+# hole mouth's largest chamfer leg and the break on the section's rim.
+_SHOULDER_DIA_MIN = SHOULDER_DIA - printed_band_mm(SHOULDER_DIA_PLACES, unit=UNIT)
 SHOULDER_LAND_WORST = (
-    (_HUB_DIA_MIN - _PRESS_HOLE_MAX) / 2.0
+    (_SHOULDER_DIA_MIN - _PRESS_HOLE_MAX) / 2.0
     - PRESS_HOLE_MOUTH_CHAMFER_MAX
     - EDGE_BREAK_MAX_MM
 )

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- To scale, 300 px/in, from above (the cross-slide at the bottom): the split bush Ø.500 x .75 (bush_dia_in, bush_length_in) in the 3-jaw on .50 (bush_grip_in), its nick at jaw 1; the pin's head Ø.20 (cad.step_head_dia_mm) out .20 from the bush's face (cad.outer_stickout_datum_mm), the seat .12 behind the faced end, the Ø.125 shank inside the bush (hidden) and on into the chuck. The jaws and the chuck's body schematic (their sizes are not on record). The AR tool schematic (not on record), its point on the face. Hatched: the face's .005. The R.18 dome comes later in the setup (its own picture, head-dome.svg) and is not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 3, Op 290: the pin in the split bush, head out; the AR tool faces the head (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 380: the pin in the split bush, head out; the AR tool faces the head (to scale, 300 px/in)</text>
   <rect class="fixture-vise" x="219" y="70" width="56" height="260"/>
   <rect class="clamp" x="275" y="125" width="225" height="150"/>
   <rect class="clamp" x="275" y="91" width="150" height="34"/>

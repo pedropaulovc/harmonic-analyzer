@@ -47,12 +47,13 @@ ID = 6.5278  # .257
 # dimension carries no band of its own (machinist review: a restated row is
 # over-specification).
 ID_BAND = (drilled_oversize_mm(unit=UNIT), 0.0)  # (upper, lower) deviations
-# #2019: the 3/8 arm's rear face (the plate's seat) stands .0625 further back,
-# and the bush's hub face keeps the plate hub's station from it, so the ring
-# takes the .0625, less a half thousandth onto the grid: the knob's F stands
-# .0005 behind its 5/16-arm station, never forward onto the drive collar's
-# knob wheel.  .267, was .205.
-LENGTH = 6.7818  # .267
+# #2019: the 3/8 arm's rear face (the plate's seat) stood .0625 further back,
+# and the ring took it (.205 -> .267).  Owner ruling 2026-11-29 (#3902,
+# operation video 2:07, the ring Ø.52 x .21 measured side-on at 23.7 px/mm):
+# the ring is .21 and the MHA-PD-28 bush's hub lengthened by the .057 it gave
+# up (pd_transgear_knob_bush_geometry.HUB_LENGTH, .809 -> .866), so the
+# knob's F keeps its station and the 15T/150T mesh plane does not move.
+LENGTH = 5.334  # .210
 # The forward stop of the knob's end float (contract §12): explicit ± band.
 # It spaces the knob shaft's pinion (MHA-PD-08) from the bush's hub face
 # (MHA-PD-28), so the knob's F datum, chain plane and disc/platen gap stacks

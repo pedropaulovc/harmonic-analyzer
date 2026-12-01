@@ -6,7 +6,7 @@
 # journal and only spaces its pinion from the MHA-PD-28 bush.
 necessity:
   - id: N-01
-    feature: "sheet 1, side view, length .267 ±.001 (SPACES MHA-PD-08 FROM MHA-PD-28)"
+    feature: "sheet 1, side view, length .210 ±.001 (SPACES MHA-PD-08 FROM MHA-PD-28)"
     kind: gap
     reason: "with MHA-PD-08 and MHA-PD-28, sets the MHA-PD-16 pilot's float"
     source: "pd_transgear_knob_thrust_ring_spec.LENGTH_TOL (FIT_LENGTH_BAND_IN), a term of pd_transgear_knob_shaft_spec.JOURNAL_STANDOUT_BAND; at ±.003 pd_transgear_knob_cup_spec raises: MHA-PD-16's supplied pilot is shallower than the float needs"

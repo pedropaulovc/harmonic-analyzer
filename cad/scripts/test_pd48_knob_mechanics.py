@@ -93,128 +93,75 @@ def test_actual_pin_is_supported_at_every_manufactured_corner():
         with pytest.raises(ValueError):
             shaft.tooth_space_gauge_contacts(diameter)
     assert shaft.TOOTH_SPACE_RUNOUT_TIR_MM == quality.toothspace_runout_tir_mm()
-    assert shaft.CORE_TOTAL_RUNOUT == pytest.approx(0.0508)  # .002
-    assert shaft.CORE_TOTAL_RUNOUT >= quality.shaft_turned_runout_mm()
+    # Unframed (Codjiflo r2 P2 on #3914): the shop's turned-shaft grade.
+    assert shaft.KNURL_TOTAL_RUNOUT == quality.shaft_turned_runout_mm()
     assert shaft.JOURNAL_DIA_BAND is fits.SHAFT_G6_3_TO_6_MM
     assert "TO A" in shaft.TOOTH_SPACE_CALLOUT
     assert shaft.TOOTH_SPACE_CALLOUT_POINT_MM[2] == 0.0
 
 
-def test_true_front_disk_clears_active_core_and_both_neck_corners():
+def test_true_front_disk_clears_the_knurl_the_stud_and_both_neck_corners():
     profiles = shaft.manufactured_profiles()
     root_min = min(p.root_radius_min_mm for p in profiles)
     error = max(p.geometry_error_bound_mm for p in profiles)
-    core_air = root_min - (
-        (shaft.CORE_DIA + max(shaft.CORE_DIA_BAND)) / 2.0
-        + shaft.CORE_TOTAL_RUNOUT / 2.0
-        + shaft.TOOTH_SPACE_RUNOUT_TIR_MM / 2.0
+    tir = shaft.TOOTH_SPACE_RUNOUT_TIR_MM
+    turned = quality.shaft_turned_runout_mm()
+    # The teeth are cut before the band is knurled: the cutter meets the
+    # .247 blank at its .XXX-row maximum, never the crests.
+    knurl_air = root_min - (
+        shaft.KNURL_BLANK_DIA_MAX / 2.0 + turned / 2.0 + tir / 2.0
+    ) - error
+    stud_air = root_min - (
+        max(shaft.THREAD_BLANK_LIMITS) / 2.0 + turned / 2.0 + tir / 2.0
     ) - error
     neck_air = root_min - (
         shaft.FRONT_RELIEF_DIA_MAX / 2.0 + shaft.FRONT_CORNER_RADIUS_MAX
-        + shaft.FRONT_RELIEF_TOTAL_RUNOUT / 2.0
-        + shaft.TOOTH_SPACE_RUNOUT_TIR_MM / 2.0
+        + turned / 2.0 + tir / 2.0
     ) - error
-    assert core_air == pytest.approx(shaft.FRONT_CORE_AIR_MIN)
+    assert knurl_air == pytest.approx(shaft.KNURL_CUTTER_AIR_MIN)
+    assert stud_air == pytest.approx(shaft.STUD_CUTTER_AIR_MIN)
     assert neck_air == pytest.approx(shaft.FRONT_NECK_AIR_MIN)
-    assert core_air > 0.035
-    assert neck_air > 0.320
-    # Negative control: a core grown to the printed root limit has no air
-    # once its runout and the tooth-space TIR are charged.
+    assert shaft.CUTTER_AIR_READING_MIN <= knurl_air < stud_air < neck_air
+    # Negative control: the turned crests' analysis maximum closes under the
+    # shop's .001 reading, which is why the teeth come before the knurl.
     assert root_min - (
-        shaft.ROOT_DIA_MIN / 2.0 + shaft.CORE_TOTAL_RUNOUT / 2.0
-        + shaft.TOOTH_SPACE_RUNOUT_TIR_MM / 2.0
-    ) - error < 0.0
+        shaft.KNURL_DIA_MAX / 2.0 + turned / 2.0 + tir / 2.0
+    ) - error < shaft.CUTTER_AIR_READING_MIN
     for profile in profiles:
         lo, hi = cutter_end_volume_bounds_mm3(
             profile, shaft.CUTTER_DIA,
-            outer_radius_mm=(
-                shaft.CORE_DIA + shaft.CORE_TOTAL_RUNOUT + shaft.TOOTH_SPACE_RUNOUT_TIR_MM
-            ) / 2.0,
-            inner_radius_mm=0.0, start_offset_mm=0.0, end_offset_mm=5.25,
+            outer_radius_mm=(shaft.KNURL_BLANK_DIA_MAX + turned + tir) / 2.0,
+            inner_radius_mm=0.0, start_offset_mm=0.0, end_offset_mm=shaft.TIP_STATION,
             absolute_error_mm3=0.001,
         )
         assert lo == 0.0
         assert hi < 1e-6
 
 
-def test_physical_flat_terminal_has_two_actual_end_limits():
-    assert shaft.FRONT_RELIEF_DIA == 3.937  # .155
-    assert shaft.FRONT_RELIEF_DIA_MIN == pytest.approx(3.81)
-    assert shaft.FRONT_RELIEF_DIA_MAX == pytest.approx(3.937)
-    # One printed limit, .007 MAX from F (rule 4: a single limit, set by the
-    # neck's air): the flat's end lies in the neck's air, never short of it.
-    assert shaft.CORE_FLAT_CUT_END_FROM_F == pytest.approx(0.1778)
-    assert shaft.CORE_FLAT_CUT_END_LIMITS == (0.0, 0.1778)
-    assert shaft.CORE_FLAT_CUT_END_Z == -shaft.CORE_FLAT_CUT_END_FROM_F
-    assert shaft.FRONT_RELIEF_WIDTH_MIN - max(shaft.CORE_FLAT_CUT_END_LIMITS) == pytest.approx(0.1016)
-    # Rounding is already INCLUDED in the physical foremost-point dimension.
-    assert shaft.CORE_FLAT_GEAR_AIR_MIN == pytest.approx(0.0)
-    assert shaft.CORE_FLAT_REACH_PAST_SHOULDER_MIN == pytest.approx(0.1016)
-    # The tool end lies in air under the neck: detail B prints both limits as
-    # the part's own FlatEnd (LIMIT from F) and FlatToolRadius (MAX)
-    # dimensions, from these constants; no note repeats them.
-    assert {"FlatEnd", "FlatToolRadius"} <= shaft.DRAWING_DIMENSIONS["CoreFlatProfile"]
-    assert shaft.TEETH == 15
-    assert not hasattr(shaft, "CORE_FLAT_TOOL_REACH_NOTE")
-    assert shaft.CORE_FLAT_TOOL_END_RADIUS_MAX == pytest.approx(0.1016)
+def test_neck_is_the_wheels_run_out_and_the_knurl_ends_in_the_collar_body():
+    # Owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): a .030
+    # neck at F, Ø.20 at the .XX row, where the knurl wheel runs out; the
+    # knurl's press is the collar's whole drive path.
+    assert shaft.FRONT_RELIEF_DIA == 5.08  # .20
+    assert shaft.FRONT_RELIEF_DIA_MIN == pytest.approx(4.826)
+    assert shaft.FRONT_RELIEF_DIA_MAX == pytest.approx(5.334)
+    assert shaft.FRONT_RELIEF_DIA_MAX < shaft.KNURL_BLANK_DIA
     assert shaft.FRONT_RELIEF_WIDTH_MIN > 2.0 * shaft.FRONT_CORNER_RADIUS_MAX
-
-
-def test_round_bore_and_flat_pin_clear_the_neck_without_float_credit():
-    neck_crown = (
-        shaft.FRONT_RELIEF_DIA_MAX / 2.0
-        + (shaft.CORE_TOTAL_RUNOUT + shaft.FRONT_RELIEF_TOTAL_RUNOUT) / 2.0
+    assert shaft.FRONT_RELIEF_AREA_MIN == pytest.approx(math.pi * 4.826**2 / 4.0)
+    # The shortest band (its front's .XX low limit to the widest neck) is
+    # the press's engaged length, and its front at the .XX high limit still
+    # ends inside the shortest fitted collar body.
+    assert shaft.KNURL_LENGTH_MIN == pytest.approx(0.045 * 25.4)
+    assert collar.KNURL_BODY_INSET_MIN >= -1e-9
+    assert collar.KNURL_TORQUE_CAPACITY_NMM >= (
+        collar.KNURL_TORQUE_MARGIN_MIN * collar.KNURL_TORQUE_DEMAND_NMM
     )
-    bore_r_min = (collar.BORE_DIA + min(collar.BORE_DIA_BAND)) / 2.0
-    # The core is turned to slide in the drilled bore by hand: the float is
-    # half the fitted clearance, never a stack of the two analysis bands.
-    float_max = max(shaft.CORE_FIT_CLEARANCE) / 2.0
-    assert collar.ROUND_FIT_FLOAT_MAX == pytest.approx(float_max)
-    # #2409: the round rear mouth spends the whole float and both runouts
-    # over the neck's largest radius and its largest root corner.
-    air = bore_r_min - neck_crown - shaft.FRONT_CORNER_RADIUS_MAX - float_max
-    assert collar.ROOT_CORNER_BORE_AIR_MIN == pytest.approx(air)
-    assert air == pytest.approx(0.27559)  # .0109
-    # The flat pin's lowest crest stands off the neck crown with the same
-    # charges, so the pressed pin, which runs back to F, never rides the neck.
-    crest_min = min(collar.FLAT_PIN_CREST_LIMITS)
-    assert crest_min - neck_crown - float_max > 0.0
-    # Within the root corner's radius of F the corner reaches further; the
-    # crest alone gives it no air (with the centre's .0012 reading bias
-    # charged, D6, it falls that much inside), so the collar's rear
-    # bore-mouth break, cut through the crest after facing (its least leg at
-    # its steepest angle, one corner radius in), lifts the crest corner off it.
-    corner_reach = neck_crown + shaft.FRONT_CORNER_RADIUS_MAX + float_max
-    assert crest_min - corner_reach == pytest.approx(
-        -collar.FLAT_PIN_CENTRE_READ_BIAS, abs=1e-6
-    )
-    assert collar.REAR_BREAK_LIMITS == pytest.approx((0.0762, 0.3302))
-    assert collar.REAR_BREAK_ANGLE_LIMITS == pytest.approx((44.0, 46.0))
-    break_r = (
-        bore_r_min
-        + min(collar.REAR_BREAK_LIMITS)
-        - shaft.FRONT_CORNER_RADIUS_MAX * math.tan(math.radians(max(collar.REAR_BREAK_ANGLE_LIMITS)))
-    )
-    corner_air = max(crest_min, break_r) - corner_reach
-    assert collar.FLAT_PIN_CREST_CORNER_AIR_MIN == pytest.approx(corner_air)
-    assert corner_air == pytest.approx(0.24658, abs=1e-5)  # .0097
-    # The flat is milled to the crest: its fitted air starts at touching.
-    assert min(collar.FLAT_PIN_CREST_CLEARANCE) >= 0.0
-    assert collar.STUD_FLAT_PIN_AIR > 0.0
+    assert shaft.TEETH == 15
 
 
-def test_shortened_drive_face_is_real_not_old_full_core_length():
-    assert shaft.CORE_FRONT_FROM_F == 5.334
-    assert shaft.CORE_ACTIVE_LENGTH == pytest.approx(4.9276)
-    assert shaft.CORE_ACTIVE_LENGTH_MIN == pytest.approx(4.5466)
-    # #2409: the pressed pin's least length on the D-core over every fitted
-    # body length, floor and core-front corner, behind the crest relief the
-    # rear break cuts from F.
-    assert collar.FLAT_PIN_CORE_ENGAGEMENT_MIN == pytest.approx(0.88872, abs=1e-5)
-    assert shaft.FRONT_RELIEF_AREA_MIN == pytest.approx(math.pi * 3.81**2 / 4.0)
-    assert collar.FLAT_PIN_CORE_ENGAGEMENT_MIN > 0.0
-    assert collar.LENGTH == collar.SET_NOMINAL == 6.1722
-    assert (collar.LENGTH_FITTED_MIN, collar.LENGTH_FITTED_MAX) == (3.8862, 6.8834)
+def test_collar_body_length_and_blank():
+    assert collar.LENGTH == collar.SET_NOMINAL == 3.2004  # .126
+    assert (collar.LENGTH_FITTED_MIN, collar.LENGTH_FITTED_MAX) == (2.794, 3.9116)
     assert collar.BODY_BLANK_LENGTH_MIN >= collar.LENGTH_FITTED_MAX + collar.FACING_ALLOWANCE
     assert collar.BODY_REAR_FACE_FROM_F == 0.0
 
@@ -282,12 +229,13 @@ def test_bearing_material_charges_breaks_axis_error_and_loose_float():
     # Regression value, not a load floor: the spec's physical gate is a
     # positive face. It charges bore, edge break, bore-axis error at F and
     # half the 0.0508 tooth-space TIR, so it sits below the uncharged ring;
-    # the 15T tip's +0/-.0015 (owner ruling 2026-11-24, C3) trims it.
-    assert collar.FRONT_BEARING_AREA_MIN == pytest.approx(20.944554, abs=1e-3)
+    # the 15T tip's +0/-.0015 (owner ruling 2026-11-24, C3) trims it, the
+    # .2510 bore (#3902) narrows it, and the unframed knurl's runout is the
+    # shop's turned-shaft grade (Codjiflo r2 P2 on #3914).
+    assert collar.FRONT_BEARING_AREA_MIN == pytest.approx(10.723510314148278, abs=1e-3)
     assert shaft.RING_TRANSVERSE_FLOAT_MAX >= (ring.ID + max(ring.ID_BAND) - shaft.JOURNAL_DIA_MIN) / 2.0
     assert shaft.RING_TRANSVERSE_FLOAT_MAX == pytest.approx(0.18802833069091696)
-    assert collar.BORE_SUPPORT_LENGTH_MIN == pytest.approx(shaft.CORE_ACTIVE_LENGTH_MIN)
-    assert collar.BORE_AXIS_AT_F_FROM_JOURNAL_MAX == pytest.approx(0.06742351955307258)
+    assert collar.KNURL_LENGTH_MIN == shaft.KNURL_LENGTH_MIN
     assert shaft.REAR_BEARING_INNER_RADIUS_MAX == pytest.approx(3.782128330690917)
     assert shaft.REAR_BEARING_INNER_RADIUS_MAX > shaft.ROOT_DIA_EXACT_MIN / 2.0
     assert shaft.REAR_BEARING_AREA_MIN > 1.0
@@ -302,7 +250,10 @@ def test_bearing_material_charges_breaks_axis_error_and_loose_float():
 
 
 def test_retained_walls_and_axial_stations_need_no_new_waiver():
-    assert collar.PILOT_WALL_WORST >= 2.0
+    # #3902: the collar's pilot over the .2510 bore is a stated .070 MIN wall
+    # (rule 20), under the .080 target and over the .060 floor.
+    assert collar.WALL_FLOOR - 1e-9 <= collar.PILOT_WALL_WORST < 2.0
+    assert collar.PILOT_WALL_WORST == pytest.approx(0.070 * 25.4)
     assert collar.BORE_PIN_WALL_WORST >= 2.0
     assert ring.WALL_WORST >= 2.0
     assert cup.PILOT_WALL_WORST >= 2.0
@@ -317,8 +268,8 @@ def test_retained_walls_and_axial_stations_need_no_new_waiver():
     assert min(cup.BORE_JOURNAL_CLEARANCE) == pytest.approx(0.01778)
     assert max(cup.BORE_JOURNAL_CLEARANCE) == pytest.approx(0.127)
     assert max(cup.BORE_JOURNAL_CLEARANCE) <= cup.LOCTITE_641_GAP_MAX
-    assert ring.LENGTH == 6.7818  # .267, the 3/8 arm (#2019)
-    assert bush.HUB_LENGTH == pytest.approx(20.5486)  # .809
+    assert ring.LENGTH == pytest.approx(0.210 * 25.4)  # .210 (#3902)
+    assert bush.HUB_LENGTH == pytest.approx(21.9964)  # .866
     assert shaft.CUP_FACE_Z == pytest.approx(41.91)
     assert shaft.REAR_END_Z == pytest.approx(45.2628)
     assert collar.COLLAR_DISC_AIR_MIN == 0.1016
@@ -389,10 +340,13 @@ def test_public_end_volume_disjoint_slab_composition():
 
 
 @pytest.mark.parametrize(
-    "builder",
-    ("build_pd_transgear_knob_shaft.py", "build_pd_transgear_drive_collar.py"),
+    ("builder", "feed_drag"),
+    (
+        ("build_pd_transgear_knob_shaft.py", False),
+        ("build_pd_transgear_drive_collar.py", True),
+    ),
 )
-def test_production_recipe_contains_real_profile_cap_and_grade_sources(builder):
+def test_production_recipe_contains_real_profile_cap_and_grade_sources(builder, feed_drag):
     # Exercise the ACTUAL production graph, not a copied AST fixture.
     import _buildgraph as graph
     from pathlib import Path
@@ -407,8 +361,12 @@ def test_production_recipe_contains_real_profile_cap_and_grade_sources(builder):
         "_gear_quality",
         "_config",
     } <= modules
-    # The retired rear endcut model no longer reaches the recipe's cache key.
-    assert "paper_drive_stock_envelope" not in modules
+    # The retired rear endcut model no longer reaches the shaft's cache key.
+    # The collar's knurl torque demand is the feed drag at the sleeve
+    # (pd_feed_drag.FEED_TORQUE_AT_SLEEVE_NMM, owner-approved basis, #3902),
+    # whose model brings the stock envelope into the collar's recipe.
+    assert ("pd_feed_drag" in modules) is feed_drag
+    assert ("paper_drive_stock_envelope" in modules) is feed_drag
     tokens = graph.config_files_of(script)
     assert "tolerances/stock_form_quality.yaml" in tokens
     assert "test_pd48_knob_mechanics" not in modules

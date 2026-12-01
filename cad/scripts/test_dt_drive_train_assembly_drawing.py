@@ -1358,7 +1358,10 @@ def test_every_sheet_16_row_is_cited_by_its_step_and_fits_its_sheet(
     bottom = table.anchor[1] - table.RowCount * table.ROW_HEIGHT
     right = table.anchor[0] + sum(table.widths.values())
     left, top = drawing.ACCEPTANCE_REFERENCE_KEEP_OUT
-    assert right <= left and bottom >= top
+    # The view sits in the lower-right corner: the table clears it by
+    # ending left of its padded outline or above it (step 4's proud row,
+    # the 20th, takes the bottom under the view's top, still left of it).
+    assert right <= left or bottom >= top
     # Positive control: a table reaching into the reference view is refused.
     assert drawing.acceptance_table_violations((table.anchor[0], top - 0.001, left + 0.001, 0.2))
 

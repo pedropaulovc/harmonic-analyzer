@@ -3,24 +3,27 @@ r"""Create the manufacturing drawing for the transgear disc hub (MHA-PD-17).
 The edge view is the ``*Top`` orientation turned a quarter turn so the hub's
 axis lies horizontal, as it sits in the lathe (drawing-guidelines.md rule 11 (turned parts read like the lathe)): the hub front
 face on the left, the flange and the spigot on the right.  It carries the
-turned profile: the three diameters beside their steps, the spigot's and
-flange's lengths from the flange's rear face, the overall (spigot end to hub
-front) printed to the disc cluster stack's band, and the flange's rear face
-and the spigot's end square to the bore, datum A.  Looking down on +Y it sees the
-radial oil hole end-on, so it also carries the hole's size and its
-match-drill callout, and the station of the key pin's chord hole, which
-the oil hole shares (a hidden reference line on the hub's O.D.).  The face
-view is the ``*Back`` orientation (looking at the hub front) turned to
-match -- exactly the third-angle LEFT view of that profile -- so it sits
-on the profile's axis to its left and carries the reamed bore (datum A)
-and the screw holes on their printed bolt circle.  SECTION A-A, cut across
-the edge view at that station and removed right of it, carries the chord
-hole: its ream with the pin's press fit, its #56 knockout, its chord
-offset and its stop.
+turned profile: the four diameters beside their steps, the spigot's, the
+flange's and the base step's lengths from the flange's rear face, the
+overall (spigot end to hub front) printed to the disc cluster stack's band,
+and the flange's rear face and the spigot's end square to the bore, datum A.
+Looking down on +Y it sees the radial oil hole end-on, so it also carries
+the hole's size, its match-drill callout and the station of the radial
+holes' shared axis from the flange's rear face (a hidden reference line on
+the base step's O.D.).  The face view is the ``*Back`` orientation (looking
+at the hub front) turned to match -- exactly the third-angle LEFT view of
+that profile -- so it sits on the profile's axis to its left and carries the
+reamed bore (datum A) and the screw holes on their printed bolt circle.
+VIEW A, removed below the face view, looks along +Y at the base step from
+the -Y side, as the arrow on the face view's horizontal centreline shows: it
+sees the set screw's radial tap end-on and carries its drill size under the
+thread and its station from the flange's rear face, the edge view's .XXX.
+A standard tap through into the bore is fully defined by its callout (rule
+9), so no section is cut.
 
-The bore and the key-pin ream import their reamers' sizes with no band; the
-spigot, made to the disc's bore, prints in parentheses as a reference.
-Decimal-inch sheet (#290); the model keeps its millimetre nominals.
+The bore imports its reamer's size with no band; the spigot, made to the
+disc's bore, prints in parentheses as a reference.  Decimal-inch sheet
+(#290); the model keeps its millimetre nominals.
 """
 
 from __future__ import annotations
@@ -55,7 +58,6 @@ from _drawing_detail_crop import native_circle_geometry
 from _drawing_dimensions import (
     assert_imported_precision,
     set_dimension_callouts,
-    set_dimension_suffixes,
     set_reference_dimensions,
 )
 from _drawing_edges import ViewEdge, ViewEdges, scan_view_edges
@@ -65,7 +67,7 @@ from _drawing_leader_notes import add_leader_note
 from _drawing_leaders import set_near_side_diameter
 from _drawing_projection import model_point_in_view, model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
-from _drawing_sections import create_section_view
+from _drawing_view_arrow import square_view_arrow
 from _drawing_view_display import set_hidden_lines_removed
 from _feature_requirements import part_metadata, requirement
 from _gear_drawing_entities import visible_circle_edge
@@ -73,12 +75,10 @@ from _gtol_cone import ConeFace
 from _gtol_cylinder import CylinderFace
 from _gtol_face_read import face_geometry
 from _gtol_planar import PlanarFace
-from _layout_geometry import Box
 from _machinist_review_mode import MachinistReviewMode
 from _paths import CAD_ROOT
 from _part_properties import part_drawing_unit
 from _printed_limits import drilled_limits, limits
-from _section_axis import position_section_caption
 from _session import run_build
 import _telemetry
 import pd_transgear_disc_hub_geometry as _geom
@@ -94,25 +94,21 @@ from pd_transgear_disc_hub_spec import (
     FLANGE_THICK,
     FLANGE_THICK_CALLOUT,
     GEOMETRIC_TOLERANCES_IN,
-    HUB_DIA,
-    HUB_DIA_CALLOUT_BELOW,
     HUB_FRONT_Z,
     HUB_LENGTH_CALLOUT,
-    KEY_PIN_CALLOUT_BELOW,
-    KEY_PIN_CHORD_OFFSET,
-    KEY_PIN_DRILL_CALLOUT_BELOW,
-    KEY_PIN_SUFFIX,
-    KEY_PIN_STOP,
-    KEY_PIN_STOP_SUFFIX,
-    KEY_PIN_Z,
     OIL_HOLE_CALLOUT_BELOW,
     SCREW_HOLE_CALLOUT_ABOVE,
     SCREW_HOLE_CALLOUT_BELOW,
+    SET_SCREW_CALLOUT_BELOW,
+    SET_SCREW_STATION,
+    SET_SCREW_TAP_TEXT,
+    SET_SCREW_Z,
     SPIGOT_CALLOUT_BELOW,
     SPIGOT_DIA,
     SPIGOT_LENGTH,
     SPIGOT_LENGTH_CALLOUT,
     STACK_TEXT,
+    STEP_DIA,
 )
 
 
@@ -131,8 +127,8 @@ SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
-# A Ø1.01 × .539 part: 3:1 keeps the #0-80 holes, the #57 oil hole and the
-# thin flange legible with two views across the landscape sheet.
+# A Ø.84 × .354 part: 3:1 keeps the #0-80 holes and tap, the #57 oil hole
+# and the thin flange legible with three views across the landscape sheet.
 SHEET_SCALE = (3.0, 1.0)
 VIEW_SCALE = (3, 1)
 _S = SHEET_SCALE[0] / SHEET_SCALE[1] / 1000.0  # sheet metres per model mm
@@ -148,33 +144,38 @@ END_CENTER = (0.090, AXIS_Y)
 # view's top-left arc (run 20261028T041908587Z) sat under the callout's
 # widest line, so the view drops below that row and steps right of its end.
 ISO_CENTER = (0.379, 0.188)
+# The part's z span, which every view of its profile centres on.
+_Z_MID = (HUB_FRONT_Z + SPIGOT_LENGTH) / 2.0
 
 
 def _side_x(z_mm: float) -> float:
     """Sheet X of a model-Z station on the edge view (the view centres on the
     part's z span, HUB_FRONT_Z..SPIGOT_LENGTH)."""
-    return SIDE_CENTER[0] + (z_mm - (HUB_FRONT_Z + SPIGOT_LENGTH) / 2.0) * _S
+    return SIDE_CENTER[0] + (z_mm - _Z_MID) * _S
 
 
 HUB_FRONT_X = _side_x(HUB_FRONT_Z)
 SPIGOT_END_X = _side_x(SPIGOT_LENGTH)
+_STATION_X = _side_x(SET_SCREW_Z)
 _FLANGE_R = FLANGE_DIA / 2.0 * _S
+_STEP_R = STEP_DIA / 2.0 * _S
 _SPIGOT_R = SPIGOT_DIA / 2.0 * _S
 
 # The numbered notes the callouts link (the stack the overall and the
-# spigot's length set, and the three fits: the bore's, the key pin's and
-# the spigot's), one line each; top-left anchored in the empty field above
-# the face view, left of the overall's callout.
+# spigot's length set, and the two fits: the bore's and the spigot's), one
+# line each; top-left anchored in the empty field above the face view, left
+# of the overall's callout.
 _NOTE_WIDTH = 96
 # The spigot's root corner, its largest radius on a leader to the corner
-# itself (rule 16): the lower corner on the edge view, where the flange's
-# rear face meets the spigot.  The row stands in the air under the spigot
-# Ø's lower extension line and over the flange face's perpendicularity
-# frame (12 mm apart on the render of run 20261124T033556296Z), right of
-# the corner: top-left anchored, 3.6 mm under the extension line, 24 mm
-# wide, ending 6 mm short of the frame's right end.
-SPIGOT_ROOT_XY = (_side_x(0.0), AXIS_Y - _SPIGOT_R)
-SPIGOT_ROOT_TEXT_XY = (SPIGOT_ROOT_XY[0] + 0.0143, SPIGOT_ROOT_XY[1] - 0.0036)
+# itself (rule 16): the upper corner on the edge view, where the flange's
+# rear face meets the spigot.  Under the spigot the Ø.84 flange leaves its
+# perpendicularity frame no room for the row beside it, so the row stands
+# above: right of the spigot end's extension line, 3.6 mm over the
+# spigot Ø's upper extension line, under the flange Ø's and well under the
+# spigot length's dimension line, clear above the spigot end's frame.  Its
+# leader runs down-left to the corner.
+SPIGOT_ROOT_XY = (_side_x(0.0), AXIS_Y + _SPIGOT_R)
+SPIGOT_ROOT_TEXT_XY = (SPIGOT_ROOT_XY[0] + 0.0143, SPIGOT_ROOT_XY[1] + 0.0071)
 
 
 def _numbered(number: int, text: str) -> str:
@@ -198,48 +199,52 @@ NOTES_XY = (0.020, 0.262)
 #   circle's centreline drawn through the three hole centres (machinist
 #   review: with no circle they ended in air; near-side, its shelf ran
 #   into the screw holes' callout), the screw-hole size (3X,
-#   drilled through the flange) above-right, each with its callout under
-#   it.  The bore's size and fit hang below-left, one arrow on the bore
-#   (near-side): through the centre its line crossed the bolt circle's and
-#   ran almost on the vertical centreline (machinist review r6).
-#   SolidWorks lands that arrow on the bore's radius toward the shelf's near
-#   end, so the leader runs on the ray from the bore's centre to that end.
-#   Hung below-right, the block's lower-left corner put that ray at about
-#   287 degrees, beside the bolt circle diameter's line, which runs through
-#   the centre from its text above-left and leaves at about 298 degrees: the
-#   two lines ran almost on top of each other through the view (machinist
-#   review 2026-11-24, two runs of three; rule 14).  Below-left, the near
-#   end is the block's lower-right corner, the shoulder, on a ray chosen
-#   first (_BORE_LEADER_DEG): the leader leaves the bore down-left, well off
-#   the diameter's line, between the 210-degree hole and the vertical
-#   centreline and clear of both centrelines, the holes' centre marks and
-#   datum A's leader.  The block extends left from the shoulder, under the
-#   flange, left of the oil hole's block and well clear of the title block.
-# - Edge view: the hub's diameter inline left of the hub front face; the
-#   spigot's and then the flange's inline right of the spigot's end, the
-#   flange's outermost so the spigot's extension lines end inside it, the
-#   spigot's callout under its text, clear of the part, the block set a
-#   little low between its extension lines to leave the spigot end's frame
-#   room above it.  One row above: the key-pin hole's station from the hub
-#   front face, its text between its extension lines left of the flange, and
-#   the spigot's length from the flange's rear face, at the title block's
-#   row, its text right of the spigot, its whole callout block (the stack
-#   note's link) right of the spigot end's extension line (the overall's
-#   rises through that row) and so clear of the flange's
-#   dimension line.  The overall, printed to the disc cluster stack's band, on the
-#   next row up, outermost, its text and stack callout right of the spigot end's
-#   extension line.  Its ends are the spigot's and the hub's +X corners, so
-#   from a row above its extension lines rise off the part; from below they
-#   ran down across the hub front and the spigot end.  Below the part: the
+#   drilled through the flange, its wall to the rim) above-right, each with
+#   its callout under it.  The bore's size and fit hang below-left, one
+#   arrow on the bore (near-side): through the centre its line crossed the
+#   bolt circle's and ran almost on the vertical centreline (machinist
+#   review r6).  SolidWorks lands that arrow on the bore's radius toward the
+#   shelf's near end, so the leader runs on the ray from the bore's centre
+#   to that end.  Hung below-right, the block's lower-left corner put that
+#   ray at about 287 degrees, beside the bolt circle diameter's line, which
+#   runs through the centre from its text above-left and leaves at about
+#   298 degrees: the two lines ran almost on top of each other through the
+#   view (machinist review 2026-11-24, two runs of three; rule 14).
+#   Below-left, the near end is the block's lower-right corner, the
+#   shoulder, on a ray chosen first (_BORE_LEADER_DEG): the leader leaves
+#   the bore down-left, well off the diameter's line, between the
+#   210-degree hole and the vertical centreline and clear of both
+#   centrelines, the holes' centre marks and datum A's leader.  The block
+#   extends left from the shoulder, left of VIEW A and well clear of the
+#   title block.  VIEW A's viewing arrow points right onto the flange's
+#   rim on the horizontal centreline, left of the view.
+# - Edge view: the base step's diameter inline left of the hub front face
+#   (its front face); the spigot's and then the flange's
+#   inline right of the spigot's end, the flange's outermost so the
+#   spigot's extension lines end inside it, the spigot's callout under its
+#   text, clear of the part, the block set a little low between its
+#   extension lines to leave the spigot end's frame room above it.  The
+#   lengths run from the flange's rear face in rows above the part, the
+#   shorter inside: on the first row the radial holes' station, its text
+#   left of the hub front face's extension line (the .075 between it and
+#   the station's own is too short for it), and
+#   the spigot's length, at the title block's row, its text right of the
+#   spigot, its whole callout block (the stack note's link) right of the
+#   spigot end's extension line (the overall's rises through that row) and
+#   so clear of the flange's dimension line; the overall, printed to the
+#   disc cluster stack's band, on the second row, outermost, its text and
+#   stack callout right of the spigot end's extension line.  Its ends are
+#   the spigot's and the hub's +X corners, so from a row above its
+#   extension lines rise off the part; from below they ran down across the
+#   hub front and the spigot end.  Below the part: the
 #   flange's thickness, its text and reach callout wholly right of the
 #   flange's extension lines (machinist review: they ran through the text),
 #   under the flange's frame; and the oil hole's size with its match-drill
 #   callout below-left of the hole, its block ending left of the hole so its
 #   leader leaves the block's lower-right corner (SolidWorks' shoulder) and
-#   rises steeply to the hole through the hub's underside, crossing no
+#   rises steeply to the hole through the base step's underside, crossing no
 #   dimension (machinist review: from a block centred under the hole the
-#   leader left its right end and ran through the flange thickness), and
-#   leaning off section A-A's cutting line at the same station.
+#   leader left its right end and ran through the flange thickness).
 # - The two perpendicularity frames stand right of the spigot's end, each
 #   level with its leader's landing so the leader runs square onto its face's
 #   line: the flange's below the spigot, between the spigot's and the
@@ -272,17 +277,19 @@ END_KEEP = {
         _BORE_SHOULDER[1] + BORE_TEXT_BLOCK[1] / 2.0,
     ),
 }
-_KEY_PIN_X = _side_x(KEY_PIN_Z)
-# Estimated (width, height) of the oil hole's and the flange thickness's
-# text blocks (3.5 mm caps, 2.61 mm advance).
-OIL_HOLE_TEXT_BLOCK = (0.076, 0.017)
+# Estimated (width, height) of the oil hole's (four rows) and the flange
+# thickness's (three rows) text blocks (3.5 mm caps, 2.61 mm advance).
+OIL_HOLE_TEXT_BLOCK = (0.076, 0.023)
 FLANGE_THICK_TEXT_BLOCK = (0.047, 0.017)
-# The hub O.D.'s size and the wall it holds, in the lane between the face
-# view's datum tag and the hub, 4 mm clear of the hub's front face.
-HUB_DIA_TEXT_BLOCK = (0.040, 0.016)
-_OIL_HOLE_SHOULDER = (_KEY_PIN_X - 0.008, AXIS_Y - _FLANGE_R - 0.033)
+# The base step's size, one row, inline in the lane between the face
+# view's datum tag and the hub, 5 mm clear of the hub's front face.
+DIA_TEXT_WIDTH = 0.0105
+_STEP_DIA_X = HUB_FRONT_X - 0.005 - DIA_TEXT_WIDTH / 2.0
+# The length rows above the part, from the flange's Ø's upper extension line.
+_LENGTH_ROWS = tuple(AXIS_Y + _FLANGE_R + rise for rise in (0.009, 0.020))
+_OIL_HOLE_SHOULDER = (_STATION_X - 0.008, AXIS_Y - _FLANGE_R - 0.033)
 SIDE_KEEP = {
-    "HubDia": (HUB_FRONT_X - 0.004 - HUB_DIA_TEXT_BLOCK[0] / 2.0, AXIS_Y),
+    "StepDia": (_STEP_DIA_X, AXIS_Y),
     "SpigotDia": (SPIGOT_END_X + 0.040, AXIS_Y - 0.003),
     # Clear the spigot's whole fit-callout box, not just its dimension line.
     "FlangeDia": (SPIGOT_END_X + 0.083, AXIS_Y),
@@ -290,19 +297,18 @@ SIDE_KEEP = {
         _side_x(0.0) + 0.004 + FLANGE_THICK_TEXT_BLOCK[0] / 2.0,
         AXIS_Y - _FLANGE_R - 0.014,
     ),
-    "KeyPinStation": (
-        (HUB_FRONT_X + _KEY_PIN_X) / 2.0,
-        AXIS_Y + _FLANGE_R + 0.009,
-    ),
-    "SpigotLength": (SPIGOT_END_X + 0.026, AXIS_Y + _FLANGE_R + 0.009),
-    "HubLength": (SPIGOT_END_X + 0.056, AXIS_Y + _FLANGE_R + 0.026),
+    # Left of the hub front face's extension line, which rises past this
+    # row, in the air before the hub.
+    "SetScrewStation": (HUB_FRONT_X - 0.004 - DIA_TEXT_WIDTH / 2.0, _LENGTH_ROWS[0]),
+    "SpigotLength": (SPIGOT_END_X + 0.026, _LENGTH_ROWS[0]),
+    "HubLength": (SPIGOT_END_X + 0.056, _LENGTH_ROWS[1]),
     "OilHoleDia": (
         _OIL_HOLE_SHOULDER[0] - OIL_HOLE_TEXT_BLOCK[0] / 2.0,
         _OIL_HOLE_SHOULDER[1] + OIL_HOLE_TEXT_BLOCK[1] / 2.0,
     ),
 }
 # Datum A on the bore's round side, its symbol right of the flange, in the
-# lane between the face view and the edge view's Ø.540: SolidWorks' own
+# lane between the face view and the edge view's diameters: SolidWorks' own
 # placement of an axis datum put the tag inside the flange, on the
 # lower-left hole (machinist review).  Once the symbol moves, SolidWorks
 # re-solves the triangle onto the bore circle on the RADIAL line from the
@@ -315,208 +321,123 @@ SIDE_KEEP = {
 # leader climbs from it to the symbol above the lower-right hole's centre
 # mark, on the bore's round side.
 DATUM_A_SYMBOL = (END_CENTER[0] + _FLANGE_R + 0.014, AXIS_Y + 0.015)
+
+# VIEW A, removed: the hub seen along +Y from the -Y side, so the set
+# screw's radial tap shows end-on (the edge view sees the oil hole there,
+# on +Y).  Projected from the face view along its arrow, it stands as that
+# projection would (model +X up, the hub front -Z to the right), so it is
+# not rotated; it is at the sheet's 3:1, so its label prints no scale
+# (rule 9).  It stands in the free field under the face view, left of the
+# oil hole's callout and right of the bore's, over the bottom border.
+VIEW_A_LETTER = "A"
+VIEW_A_LABEL = f"VIEW {VIEW_A_LETTER}"
+VIEW_A_CENTER = (0.100, 0.075)  # where the hub axis at the part's mid-span lands
+VIEW_POSITION_TOL_M = 1e-4
+# A projected 1 mm step reads off the sheet's axes by less than this.
+_VIEW_FRAME_TOL_M = 1e-8
+
+
+def _view_a_xy(x_mm: float, z_mm: float) -> tuple[float, float]:
+    """Sheet point of the model point (``x_mm``, 0, ``z_mm``) on VIEW A
+    (model +X up, -Z right, centred on the part's z span)."""
+    return VIEW_A_CENTER[0] - (z_mm - _Z_MID) * _S, VIEW_A_CENTER[1] + x_mm * _S
+
+
+# The label, top-left anchored, 4 mm under the flange's lower rim and set
+# left of the view's middle so the tap's leader passes right of it.
+VIEW_A_LABEL_XY = (VIEW_A_CENTER[0] - 0.016, VIEW_A_CENTER[1] - _FLANGE_R - 0.004)
+# The tap's size (its thread above, the run and its wall below) hangs
+# right of the view and under it: the block's lower-left corner is its
+# shoulder, and the leader rises from it steeply to the tap, entering
+# through the base step's underside short of the step's front corner so it
+# crosses neither the hub front face's line nor the flange's.
+SET_SCREW_TAP_TEXT_BLOCK = (0.038, 0.0235)
+_SET_SCREW_TAP_SHOULDER = (VIEW_A_CENTER[0] + 0.011, 0.024)
+# The tap's station from the flange's rear face, the same .XXX the edge
+# view prints to the oil hole (machinist review, farm run
+# 20261130T103659311Z: the tap's axial place stood on no dimension): on a
+# row 9 mm over the flange's upper rim, its text right of the tap's
+# extension line (the .135 span, 10 mm on the sheet, is about the text's
+# own width), over the base step and clear of the face view above.
+_VIEW_A_STATION_ROW = VIEW_A_CENTER[1] + _FLANGE_R + 0.009
+VIEW_A_KEEP = {
+    "SetScrewTapDia": (
+        _SET_SCREW_TAP_SHOULDER[0] + SET_SCREW_TAP_TEXT_BLOCK[0] / 2.0,
+        _SET_SCREW_TAP_SHOULDER[1] + SET_SCREW_TAP_TEXT_BLOCK[1] / 2.0,
+    ),
+    "SetScrewTapStation": (
+        _view_a_xy(0.0, SET_SCREW_Z)[0] + 0.008,
+        _VIEW_A_STATION_ROW,
+    ),
+}
+# The letter arrow on the face view naming VIEW A: on the horizontal
+# centreline left of the flange, its tip short of the rim, pointing right
+# (the sight along +Y; draw_pd_transgear_feed_pinion's view arrows).
+VIEW_LETTER_HEIGHT = 0.005
+VIEW_LETTER_WIDTH = 0.0037
+VIEW_ARROW_TIP_GAP = 0.0035
+VIEW_ARROW_LEADER = 0.009
+_VIEW_A_TIP = (END_CENTER[0] - _FLANGE_R - VIEW_ARROW_TIP_GAP, AXIS_Y)
+VIEW_A_ARROW = (
+    (
+        _VIEW_A_TIP[0] - VIEW_ARROW_LEADER - VIEW_LETTER_WIDTH,
+        _VIEW_A_TIP[1] + VIEW_LETTER_HEIGHT / 2.0,
+    ),
+    _VIEW_A_TIP,
+)
+
 DIMENSION_CALLOUTS_BELOW = {
     "BoreDia": BORE_CALLOUT_BELOW,
-    "HubDia": HUB_DIA_CALLOUT_BELOW,
     "ScrewHoleDia": SCREW_HOLE_CALLOUT_BELOW,
     "OilHoleDia": OIL_HOLE_CALLOUT_BELOW,
+    "SetScrewTapDia": SET_SCREW_CALLOUT_BELOW,
     "SpigotDia": SPIGOT_CALLOUT_BELOW,
     "SpigotLength": SPIGOT_LENGTH_CALLOUT,
     "HubLength": HUB_LENGTH_CALLOUT,
     "FlangeThick": FLANGE_THICK_CALLOUT,
 }
-DIMENSION_CALLOUTS_ABOVE = {"ScrewHoleDia": SCREW_HOLE_CALLOUT_ABOVE}
+# The tap's thread stands over its drill's size (build_pd_support_bar's
+# pivot tap form).
+DIMENSION_CALLOUTS_ABOVE = {
+    "ScrewHoleDia": SCREW_HOLE_CALLOUT_ABOVE,
+    "SetScrewTapDia": SET_SCREW_TAP_TEXT,
+}
 # The bolt circle's centreline: thin, black, centre-line font (Y14.2), in
 # the face view's sketch, straight to the database so no inference snaps it
 # onto a hole (draw_ch_connecting_rod's detail fence recipe).
 CENTER_LINE_STYLE = 4  # swLineStyles_e.swLineCENTER
 CENTER_LINE_WEIGHT = 0  # swLineWeights_e.swLW_THIN
 
-# SECTION A-A cuts across the hub at the key pin's station (rule 9: the
-# chord hole runs through the bore's wall, which no outside view shows) and
-# carries the chord hole's ream, knockout, chord offset and stop.  The
-# cutting plane is the hidden station plane the hole's profile is sketched
-# on, so those dimensions import from it.  On the edge view (model +X up,
-# -Z left) that plane is the vertical at the station.  Drawn bottom to top
-# (-X to +X), the line's arrows point right (draw_pd_transgear_feed_pinion:
-# drawn top to bottom they point left), so the sight runs along model +Z,
-# toward the flange; the section prints its cut face only, so the flange
-# beyond never shows.
-#
-# SolidWorks sets each letter just past its arrow's tip: GetTextInfo's
-# upper-left origin .0050 right of the tip and .0019 above the arrow, the
-# letter CharHeight .00635 tall, the arrows .0120 long (r6 layout audit).
-# That column (x .233-.239) is the flange's: its rear face's line, with the
-# spigot length's extension line rising off it to y .2094 and the flange
-# thickness's falling to .1017 (r6 audit), struck both letters when the line
-# ended 2 mm past the hub's O.D. (r6 machinist review, rule 14).  So the
-# line runs on past that ink each side: the upper letter between the spigot
-# length's extension end and the overall's dimension line (y .2254), the
-# lower under the flange thickness's extension end, each with its air.
-SECTION_LABEL = "A"
-SECTION_ARROW_LENGTH = 0.012
-SECTION_LETTER_ORIGIN = (0.0050, 0.0019)
-SECTION_LETTER_HEIGHT = 0.00635
-SECTION_LETTER_AIR = 0.0045
-REAR_FACE_INK_Y = (0.1017, 0.2094)
-OVERALL_LINE_Y = 0.2254
-_SECTION_ARROW_Y = (
-    REAR_FACE_INK_Y[0] - SECTION_LETTER_AIR - SECTION_LETTER_ORIGIN[1],
-    OVERALL_LINE_Y - SECTION_LETTER_AIR - SECTION_LETTER_ORIGIN[1],
-)
-_HUB_R_MM = HUB_DIA / 2.0
-SECTION_LINE_MODEL = tuple(
-    ((y - AXIS_Y) / _S, 0.0, KEY_PIN_Z) for y in _SECTION_ARROW_Y
-)
-
-
-def _side_view_xy(point_mm: tuple[float, float, float]) -> tuple[float, float]:
-    """Sheet point of a model point on the edge view (model -Z left, +X up,
-    the bore's axis on AXIS_Y)."""
-    x, _y, z = point_mm
-    return _side_x(z), AXIS_Y + x * _S
-
-
-SECTION_LINE = tuple(_side_view_xy(point) for point in SECTION_LINE_MODEL)
-
-
-def section_letter_box(tail: tuple[float, float]) -> Box:
-    """The letter SolidWorks prints at the right-pointing arrow whose tail is
-    ``tail``: one CharHeight square from its upper-left origin."""
-    left = tail[0] + SECTION_ARROW_LENGTH + SECTION_LETTER_ORIGIN[0]
-    top = tail[1] + SECTION_LETTER_ORIGIN[1]
-    return Box(left, top - SECTION_LETTER_HEIGHT, left + SECTION_LETTER_HEIGHT, top)
-
-
-# The section stands removed at the sheet's 3:1 (so its caption prints no
-# scale) in the field right of the edge view's Ø1.05 and over the title
-# block, which run 20261107T180459203Z left empty at x .290-.418, y
-# .068-.124 (the isometric's shaded ink reaches down to y .147 from x .335).
-# Seen along +Z with model +X up, model +Y runs right: the oil hole on the
-# right, the key pin's chord hole on the left, the ream entering from the
-# top -- the face view's frame.  _orient_section reads that frame back.
-SECTION_CENTER = (0.3735, 0.105)  # where the hub axis lands
-SECTION_POSITION_TOL_M = 1e-4
-# A projected 1 mm step reads off the sheet's axes by less than this.
-_SECTION_FRAME_TOL_M = 1e-8
-
-
-def _section_xy(x_mm: float, y_mm: float) -> tuple[float, float]:
-    """Sheet point of the model point (``x_mm``, ``y_mm``) on the cutting
-    plane, in the laid and centred section."""
-    return (
-        SECTION_CENTER[0] + y_mm * _S,
-        SECTION_CENTER[1] + x_mm * _S,
-    )
-
-
-# The centrelines run 1 mm (3 on the sheet) past the O.D., as the hole's
-# profile does past it; the chord's ream starts there.
-SECTION_CENTERLINE_OVERRUN_MM = 1.0
-_SECTION_REACH_MM = _HUB_R_MM + SECTION_CENTERLINE_OVERRUN_MM
-# The chord hole's dimensions, imported from its station-plane profile,
-# print left of the section, in the air between the flange thickness's
-# block and the ring: the ream's size, REF depth and note link beside the
-# ream, three rows under the Ø1.05's lower extension line (y .125), the
-# knockout's beside the knockout, their dimension lines running straight
-# across the hole; the chord offset above the ring, its text right of the
-# hub axis's extension line and clear of the chord hole's (r5 review: a
-# line ran into the .17).  The ream's stop, its floor from the hub axis,
-# controls the callout's REF depth (rule 26) and prints between the two
-# blocks as run 20261124T013305458Z printed it, the same model dimension:
-# SolidWorks set its arrows outside the 12 mm between its extension lines
-# (the hub axis's level and the floor's), centred its text on the arrows'
-# column between them and drew no line there, so the ream's dimension line,
-# 2.6 mm over the text, passes between the extension lines and crosses
-# nothing.  Its note link rides the value's row (a row under it would sit on
-# the floor's extension line), so the text runs 15 characters, centred 6 mm
-# left of that run's column to stay 5 mm off the ring; the ream's block keeps
-# that run's point, three rows as then (one row more had the stop's upper
-# arrow run through the callout text, run 20261124T050324452Z), now
-# narrower, its right end 4 mm left of the arrows.  The knockout's block
-# drops 2 mm so the stop's lower arrow ends 2.7 mm over its second row.
-SECTION_STOP_ARROW_X = 0.329
-SECTION_KEEP = {
-    "KeyPinChord": (
-        SECTION_CENTER[0] + 0.019,
-        _section_xy(_SECTION_REACH_MM, 0.0)[1] + 0.004,
-    ),
-    "KeyPinStop": (
-        SECTION_STOP_ARROW_X,
-        _section_xy(-KEY_PIN_STOP / 2.0, 0.0)[1],
-    ),
-    "KeyPinDia": (0.3125, SECTION_CENTER[1] + 0.0065),
-    "KeyPinDrillDia": (
-        0.315,
-        _section_xy(-(KEY_PIN_STOP + _SECTION_REACH_MM) / 2.0, 0.0)[1] - 0.002,
-    ),
-}
-SECTION_CALLOUTS_BELOW = {
-    "KeyPinDia": KEY_PIN_CALLOUT_BELOW,
-    "KeyPinDrillDia": KEY_PIN_DRILL_CALLOUT_BELOW,
-}
-# REAM stands beside the ream's size, and the stop's note link beside the
-# stop, each on the value's own row.
-SECTION_SUFFIXES = {"KeyPinDia": KEY_PIN_SUFFIX, "KeyPinStop": KEY_PIN_STOP_SUFFIX}
-# Centrelines across the cut, each ending 1 mm past the O.D. where it crosses
-# it: the bore's two, the horizontal one the oil hole's axis, and the chord
-# hole's axis.  The section arrives centre-marked, the mark's arms running
-# far past the ring through the dimensions, the caption and the isometric
-# (r5 review, rule 14); the mark is deleted and these drawn instead.
-_CENTER_MARK_ANNOTATION = 13  # swAnnotationType_e.swCenterMarkSym
-_SECTION_CHORD_REACH_MM = (
-    math.sqrt(_HUB_R_MM**2 - KEY_PIN_CHORD_OFFSET**2) + SECTION_CENTERLINE_OVERRUN_MM
-)
-SECTION_CENTERLINES_MODEL = (
-    ((-_SECTION_REACH_MM, 0.0), (_SECTION_REACH_MM, 0.0)),
-    ((0.0, -_SECTION_REACH_MM), (0.0, _SECTION_REACH_MM)),
-    (
-        (-_SECTION_CHORD_REACH_MM, -KEY_PIN_CHORD_OFFSET),
-        (_SECTION_CHORD_REACH_MM, -KEY_PIN_CHORD_OFFSET),
-    ),
-)
-# The native caption, top-centre anchored, stands 3 mm under the lowest
-# centreline end, over the title block.
-SECTION_CAPTION_XY = (
-    SECTION_CENTER[0],
-    _section_xy(-_SECTION_REACH_MM, 0.0)[1] - 0.006,
-)
-
 # Feature-export declarations (export_features; cad/docs/pipeline/
 # features-travelers.md): what this sheet prints, in the part frame
 # (build_pd_transgear_disc_hub: the gear axis on model Z, the flange's rear
-# face at z = 0, the spigot toward +Z, the flange and the hub body toward -Z;
-# screw 0° on +X; the key pin's chord parallel to X on -Y, its ream entering
-# from +X; the oil hole on +Y).  The bore is reamed through, datum A; the
-# flange's rear face and the spigot's end are square to it; the overall
-# prints the disc cluster stack's band (note 1); the flange, the hub, the
-# spigot's length, the flange thickness and the bolt circle the title
-# block's rows; the screw holes and the #56 knockout its DRILLED HOLES row;
-# the chord ream its press-fit band, its chord offset and stop from the hub
-# axis and its station .XX from the hub front face (SECTION A-A).  The oil
-# hole is match-drilled with MHA-PD-10 at assembly, never by the part's
-# traveler.  The hub body is a plain "diameter", not an outside cylinder:
-# the screw holes run through the flange beside it, never along it.  The
-# declarations print nothing.
+# face at z = 0, the spigot toward +Z, the flange and the base step toward
+# -Z; screw 0° on +X; the set screw's tap on -Y and the oil hole
+# on +Y, both at the station from the flange's rear face).  The bore is
+# reamed through, datum A; the flange's rear face and the spigot's end are
+# square to it; the overall prints the disc cluster stack's band (note 1);
+# the flange, the base step, the spigot's length, the flange thickness,
+# the station and the bolt circle the title block's rows; the screw holes
+# and the tap drill its DRILLED HOLES row.
+# The tap's clocking is the face view's: on the horizontal centreline
+# (VIEW A's arrow), 90° from the 0° screw hole on the vertical one.  The
+# oil hole is match-drilled with MHA-PD-10 at assembly, never by the part's
+# traveler.  The base step is a plain "diameter", not an outside
+# cylinder: the screw holes run past the flange beside the step,
+# never along it.  The declarations print nothing.
 DRAWING_NOTES = NOTES_TEXT
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pd_transgear_disc_hub"
 _GEOM = "pd_transgear_disc_hub_geometry"
 _UNIT = _geom.UNIT
-_PLUS_MINUS = {
-    "HubLength": (_spec.HUB_LENGTH_BAND, -_spec.HUB_LENGTH_BAND),
-    "KeyPinChord": (_spec.KEY_PIN_CHORD_BAND, -_spec.KEY_PIN_CHORD_BAND),
-}
-KEY_PIN_STOP_LIMITS = limits(
-    KEY_PIN_STOP, _spec.KEY_PIN_LOCATION_PLACES, unit=_UNIT
-)
+_PLUS_MINUS = {"HubLength": (_spec.HUB_LENGTH_BAND, -_spec.HUB_LENGTH_BAND)}
 part_metadata(
     model_sources=(
         (_GEOM, "SPIGOT_LENGTH"),
         "FLANGE_THICK",
         "HUB_LENGTH",
         "HUB_FRONT_Z",
-        "KEY_PIN_Z",
+        "SET_SCREW_Z",
     ),
     precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
     datums={
@@ -526,6 +447,7 @@ part_metadata(
         )
     },
 )
+
 requirement(
     "front_face",
     kind="face",
@@ -632,7 +554,7 @@ requirement(
     precision={"dia": _P["FlangeDia"]},
 )
 # The spigot: made to the MHA-PD-06 disc's reamed bore (its size REF, the
-# clearance in that bore the requirement, note 4), its root sharp, its
+# clearance in that bore the requirement, note 3), its root sharp, its
 # length from the flange's rear face at the title block's row.
 requirement(
     "spigot",
@@ -669,29 +591,25 @@ requirement(
     },
     precision={"dia_ref": _P["SpigotDia"], "length": _P["SpigotLength"]},
 )
-# The hub body, from the hub front face to the flange: its third place holds
-# the wall over the chord ream, printed under the size.
+# The base step, from the hub front face back to the flange's front face:
+# it carries the radial tap and the oil hole; its length is the overall
+# less the spigot and is not printed.
 requirement(
-    "hub_body",
+    "step",
     kind="diameter",
-    faces=(CylinderFace(HUB_DIA),),
-    requirements=("dia", "pin_ream_wall_min"),
+    faces=(CylinderFace(STEP_DIA),),
+    requirements=("dia",),
     fields={
-        "at": ([0.0, 0.0, HUB_FRONT_Z], ("HUB_FRONT_Z",)),
+        "at": ([0.0, 0.0, _spec.STEP_FRONT_Z], ("STEP_FRONT_Z",)),
         "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
         "dia": (
-            limits(HUB_DIA, _P["HubDia"], unit=_UNIT),
-            ("HUB_DIA", (_GEOM, "UNIT"), (_SELF, "SIDE_KEEP")),
+            limits(STEP_DIA, _P["StepDia"], unit=_UNIT),
+            ("STEP_DIA", (_GEOM, "UNIT"), (_SELF, "SIDE_KEEP")),
         ),
-        "nominal_dia": (HUB_DIA, ("HUB_DIA",)),
-        "length_nominal": (_spec.HUB_BODY_LENGTH, ("HUB_BODY_LENGTH",)),
-        "pin_ream_wall_min": (
-            _spec.DISC.inch_floor_mm(_spec.KEY_PIN_WALL_WORST, 3),
-            ("KEY_PIN_WALL_WORST", "HUB_DIA_CALLOUT_BELOW"),
-        ),
-        "callout": (HUB_DIA_CALLOUT_BELOW, ("HUB_DIA_CALLOUT_BELOW",)),
+        "nominal_dia": (STEP_DIA, ("STEP_DIA",)),
+        "length_nominal": (_spec.STEP_LENGTH, ("STEP_LENGTH",)),
     },
-    precision={"dia": _P["HubDia"]},
+    precision={"dia": _P["StepDia"]},
 )
 # The bore, datum A: reamed through, a sliding fit on the MHA-PD-10 boss.
 # The sheet prints the reamer's size and no band: ``dia`` and the clearance
@@ -791,6 +709,10 @@ for _index, (_x, _y) in enumerate(_geom.screw_centres(), 1):
                 ((_GEOM, "SCREW_COUNT"), "SCREW_HOLE_CALLOUT_ABOVE"),
             ),
             "mate": ("MHA-SH-VN-59", ("SCREW_NUMBER",)),
+            "rim_wall_min": (
+                _spec.DISC.inch_floor_mm(_spec.HOLE_TO_RIM_WORST, 3),
+                ("HOLE_TO_RIM_WORST", "SCREW_HOLE_RIM_WALL_TEXT"),
+            ),
             "callout": (
                 f"{SCREW_HOLE_CALLOUT_ABOVE} {SCREW_HOLE_CALLOUT_BELOW}",
                 ("SCREW_HOLE_CALLOUT_ABOVE", "SCREW_HOLE_CALLOUT_BELOW"),
@@ -798,131 +720,84 @@ for _index, (_x, _y) in enumerate(_geom.screw_centres(), 1):
         },
         precision={"dia": _P["ScrewHoleDia"], "bolt_circle_dia": _P["BoltCircleDia"]},
     )
-# The key pin's chord ream (SECTION A-A): from the +X O.D. to its stop
-# short of the -X O.D., a press fit for the MHA-PD-VN-69 pin, its chord
-# offset and stop from the hub axis, its station from the hub front face.
-# Its blind depth runs from the entry (the nominal O.D. meeting the chord) to
-# the printed stop's band: the callout prints its nominal as REF, and the
-# stop on the section controls it.
+# The set screw's #0-80 tap (VIEW A): radial on -Y, its drill from the base
+# step's O.D. through into the bore, at the station from the flange's rear
+# face, on the face view's horizontal centreline 90° from the 0° screw hole;
+# its least ligament to the step's faces stated under it.
 requirement(
-    "pin_ream",
-    kind="hole",
-    faces=(CylinderFace(_spec.KEY_PIN_HOLE_DIA),),
-    requirements=("dia", "chord", "stop", "station", "depth"),
+    "set_screw_tap",
+    kind="threaded_hole",
+    faces=(CylinderFace(_spec.SET_SCREW_TAP_DRILL_DIA),),
+    requirements=("thread", "dia", "station"),
     fields={
         "at": (
-            [_spec.KEY_PIN_ENTRY_X, -KEY_PIN_CHORD_OFFSET, KEY_PIN_Z],
-            ("HUB_DIA", "KEY_PIN_CHORD_OFFSET", "KEY_PIN_Z", "KEY_PIN_ENTRY_X"),
+            [0.0, -STEP_DIA / 2.0, SET_SCREW_Z],
+            ("STEP_DIA", "SET_SCREW_Z", "SET_SCREW_AZIMUTH_DEG"),
         ),
-        "axis": ([-1.0, 0.0, 0.0], ("__frame__",)),
+        "axis": ([0.0, 1.0, 0.0], ("SET_SCREW_AZIMUTH_DEG",)),
+        "thread": (
+            SET_SCREW_TAP_TEXT,
+            ("SET_SCREW_TAP_TEXT", (_SELF, "DIMENSION_CALLOUTS_ABOVE")),
+        ),
         "dia": (
-            limits(
-                _spec.KEY_PIN_HOLE_DIA,
-                _P["KeyPinDia"],
-                _spec.KEY_PIN_HOLE_BAND,
-                unit=_UNIT,
+            drilled_limits(
+                _spec.SET_SCREW_TAP_DRILL_DIA, _P["SetScrewTapDia"], unit=_UNIT
             ),
-            ("KEY_PIN_HOLE_DIA", "KEY_PIN_HOLE_BAND", (_SELF, "SECTION_KEEP")),
+            ("SET_SCREW_TAP_DRILL_DIA", (_GEOM, "UNIT"), (_SELF, "VIEW_A_KEEP")),
         ),
-        "dia_basis": ("analysis", ("KEY_PIN_HOLE_BAND", "KEY_PIN_SUFFIX")),
-        "nominal_dia": (_spec.KEY_PIN_HOLE_DIA, ("KEY_PIN_HOLE_DIA",)),
-        "process": ("ream", ("KEY_PIN_SUFFIX",)),
-        "depth": (
-            [_spec.KEY_PIN_ENTRY_X + stop for stop in KEY_PIN_STOP_LIMITS],
-            ("KEY_PIN_ENTRY_X", (_SELF, "KEY_PIN_STOP_LIMITS")),
-        ),
-        "depth_nominal": (
-            _spec.KEY_PIN_DEPTH_REF,
-            ("KEY_PIN_DEPTH_REF", "KEY_PIN_CALLOUT_BELOW"),
-        ),
-        "chord": (
-            limits(
-                KEY_PIN_CHORD_OFFSET,
-                _P["KeyPinChord"],
-                _PLUS_MINUS["KeyPinChord"],
-                unit=_UNIT,
-            ),
-            ("KEY_PIN_CHORD_OFFSET", "KEY_PIN_CHORD_BAND", (_SELF, "SECTION_KEEP")),
-        ),
-        "chord_nominal": (KEY_PIN_CHORD_OFFSET, ("KEY_PIN_CHORD_OFFSET",)),
-        "chord_from": ("bore", ((_SELF, "SECTION_KEEP"),)),
-        "chord_axis": ("y", ("__frame__",)),
-        "stop": (
-            KEY_PIN_STOP_LIMITS,
-            ("KEY_PIN_STOP", (_GEOM, "UNIT"), (_SELF, "SECTION_KEEP")),
-        ),
-        "stop_nominal": (KEY_PIN_STOP, ("KEY_PIN_STOP",)),
-        "stop_x": (-KEY_PIN_STOP, ("KEY_PIN_STOP_X",)),
-        "stop_callout": (KEY_PIN_STOP_SUFFIX.strip(), ("KEY_PIN_STOP_SUFFIX",)),
+        "nominal_dia": (_spec.SET_SCREW_TAP_DRILL_DIA, ("SET_SCREW_TAP_DRILL_DIA",)),
+        "process": ("drill", ("SET_SCREW_TAP_SPEC",)),
+        "into": ("bore", ("SET_SCREW_CALLOUT_BELOW",)),
         "station": (
-            limits(_spec.KEY_PIN_STATION, _P["KeyPinStation"], unit=_UNIT),
-            ("KEY_PIN_STATION", (_GEOM, "UNIT"), (_SELF, "SIDE_KEEP")),
+            limits(SET_SCREW_STATION, _P["SetScrewTapStation"], unit=_UNIT),
+            ("SET_SCREW_STATION", (_GEOM, "UNIT"), (_SELF, "VIEW_A_KEEP")),
         ),
-        "station_nominal": (_spec.KEY_PIN_STATION, ("KEY_PIN_STATION",)),
-        "station_from": ("front_face", ((_SELF, "SIDE_KEEP"),)),
-        "mate": ("MHA-PD-VN-69", ("KEY_PIN_NUMBER", "KEY_PIN_NOTE_TEXT")),
-        "fit": ("press", ("KEY_PIN_NOTE_TEXT",)),
-        "diametral_interference": (
-            list(_spec.KEY_PIN_INTERFERENCE),
-            ("KEY_PIN_INTERFERENCE",),
+        "station_nominal": (SET_SCREW_STATION, ("SET_SCREW_STATION",)),
+        "station_from": ("flange_rear_face", ((_SELF, "VIEW_A_KEEP"),)),
+        "angle_deg": (
+            _spec.SET_SCREW_AZIMUTH_DEG,
+            ("SET_SCREW_AZIMUTH_DEG", (_SELF, "VIEW_A_ARROW")),
         ),
-        "callout": (KEY_PIN_CALLOUT_BELOW, ("KEY_PIN_CALLOUT_BELOW",)),
-        "note": (
-            _spec.KEY_PIN_NOTE_TEXT,
-            ("KEY_PIN_NOTE_TEXT", (_SELF, "DRAWING_NOTES")),
+        "wall_min": (
+            _spec.DISC.inch_floor_mm(min(_spec.SET_SCREW_TAP_TO_STEP_FACES_WORST), 3),
+            ("SET_SCREW_TAP_TO_STEP_FACES_WORST", "SET_SCREW_TAP_WALL_TEXT"),
+        ),
+        "view": (VIEW_A_LABEL, ((_SELF, "VIEW_A_LABEL"),)),
+        "callout": (
+            f"{SET_SCREW_TAP_TEXT}\n{SET_SCREW_CALLOUT_BELOW}",
+            ("SET_SCREW_TAP_TEXT", "SET_SCREW_CALLOUT_BELOW"),
         ),
     },
-    precision={
-        "dia": _P["KeyPinDia"],
-        "chord": _P["KeyPinChord"],
-        "stop": _spec.KEY_PIN_LOCATION_PLACES,
-        "depth": _spec.KEY_PIN_LOCATION_PLACES,
-        "station": _P["KeyPinStation"],
-    },
-)
-# The #56 knockout, drilled on through from the ream's entry past the -X O.D.
-requirement(
-    "pin_knockout",
-    kind="hole",
-    faces=(CylinderFace(_spec.KEY_PIN_DRILL_DIA),),
-    requirements=("dia",),
-    fields={
-        "at": (
-            [_spec.KEY_PIN_ENTRY_X, -KEY_PIN_CHORD_OFFSET, KEY_PIN_Z],
-            ("HUB_DIA", "KEY_PIN_CHORD_OFFSET", "KEY_PIN_Z", "KEY_PIN_ENTRY_X"),
-        ),
-        "axis": ([-1.0, 0.0, 0.0], ("__frame__",)),
-        "dia": (
-            drilled_limits(_spec.KEY_PIN_DRILL_DIA, _P["KeyPinDrillDia"], unit=_UNIT),
-            ("KEY_PIN_DRILL_DIA", (_GEOM, "UNIT"), (_SELF, "SECTION_KEEP")),
-        ),
-        "nominal_dia": (_spec.KEY_PIN_DRILL_DIA, ("KEY_PIN_DRILL_DIA",)),
-        "thru": (True, ("KEY_PIN_DRILL_CALLOUT_BELOW",)),
-        "process": ("drill", ("KEY_PIN_DRILL_CALLOUT_BELOW",)),
-        "drill": ("#56", ("KEY_PIN_DRILL_CALLOUT_BELOW",)),
-        "callout": (KEY_PIN_DRILL_CALLOUT_BELOW, ("KEY_PIN_DRILL_CALLOUT_BELOW",)),
-    },
-    precision={"dia": _P["KeyPinDrillDia"]},
+    precision={"dia": _P["SetScrewTapDia"], "station": _P["SetScrewTapStation"]},
 )
 # The oil hole: match-drilled with MHA-PD-10 into the bore at assembly
-# (MHA-PD-00), at the key pin's station; no part of this traveler.
+# (MHA-PD-00), on +Y at the set screw's station; no part of this traveler.
 requirement(
     "oil_hole",
     kind="hole",
     faces=(CylinderFace(_spec.OIL_HOLE_DIA),),
     requirements=("dia",),
     fields={
-        "at": ([0.0, HUB_DIA / 2.0, KEY_PIN_Z], ("HUB_DIA", "KEY_PIN_Z")),
-        "axis": ([0.0, -1.0, 0.0], ("__frame__",)),
+        "at": (
+            [0.0, STEP_DIA / 2.0, SET_SCREW_Z],
+            ("STEP_DIA", "SET_SCREW_Z", "OIL_HOLE_AZIMUTH_DEG"),
+        ),
+        "axis": ([0.0, -1.0, 0.0], ("OIL_HOLE_AZIMUTH_DEG",)),
         "dia": (
             drilled_limits(_spec.OIL_HOLE_DIA, _P["OilHoleDia"], unit=_UNIT),
             ("OIL_HOLE_DIA", (_GEOM, "UNIT"), (_SELF, "SIDE_KEEP")),
         ),
         "nominal_dia": (_spec.OIL_HOLE_DIA, ("OIL_HOLE_DIA",)),
         "into": ("bore", ("OIL_HOLE_CALLOUT_BELOW",)),
-        "station_nominal": (_spec.KEY_PIN_STATION, ("KEY_PIN_STATION",)),
+        "station_nominal": (SET_SCREW_STATION, ("SET_SCREW_STATION",)),
+        "station_from": ("flange_rear_face", ((_SELF, "SIDE_KEEP"),)),
+        "angle_deg": (_spec.OIL_HOLE_AZIMUTH_DEG, ("OIL_HOLE_AZIMUTH_DEG",)),
         "made_at": ("assembly", ("OIL_HOLE_CALLOUT_BELOW",)),
         "mate": ("MHA-PD-10", ("SLEEVE_NUMBER", "OIL_HOLE_CALLOUT_BELOW")),
+        "wall_min": (
+            _spec.DISC.inch_floor_mm(min(_spec.OIL_HOLE_TO_STEP_FACES_WORST), 3),
+            ("OIL_HOLE_TO_STEP_FACES_WORST", "OIL_HOLE_WALL_TEXT"),
+        ),
         "callout": (OIL_HOLE_CALLOUT_BELOW, ("OIL_HOLE_CALLOUT_BELOW",)),
     },
     precision={"dia": _P["OilHoleDia"]},
@@ -1022,20 +897,17 @@ def _datum_a_landing(adapter: Any, view: Any) -> tuple[float, float]:
 # can satisfy.  The leader lands on the face's projected line at a model x,
 # placed between the rim's projected ends at run time, and the frame stands
 # level with the landing, so the leader runs square onto the face's line.
-# - Flange rear face, z 0, rim r 13.34: its line spans r 6.36-13.34 each side
+# - Flange rear face, z 0, rim r 10.67: its line spans r 6.06-10.67 each side
 #   of the axis.  On +X the 0-degree screw hole's edge on the face projects
-#   across r 8.65-10.35 (BC 9.50 +/- 0.85) and the spigot length's extension
+#   across r 8.04-9.74 (BC 8.89 +/- 0.85) and the spigot length's extension
 #   line rises from the spigot's +X corner along the whole stretch; on -X the
-#   120- and 240-degree holes project at r 3.90-5.60, behind the spigot.  The
-#   leader lands at x -11.34, 2.00 (6.0 on the sheet) inside the rim: at
-#   mid-stretch (r 9.85) it ran level through section A-A's lower letter,
-#   then on the flange (r4 layout audit, leader-through-text); the letter now
-#   stands under the flange, and the leader keeps its landing, its frame in
-#   the band between the spigot's and the flange's extension lines.
-# - Spigot end, z 3.65, rim r 6.55: an annulus out from its round bore.
+#   120- and 240-degree holes project at r 3.59-5.30, behind the spigot.  The
+#   leader lands at x -8.67, 2.00 (6.0 on the sheet) inside the rim, its
+#   frame in the band between the spigot's and the flange's extension lines.
+# - Spigot end, z 3.66, rim r 6.06: an annulus out from its round bore.
 #   Its frame stands inside the spigot's extension
 #   lines, its top FRAME_AIR under the upper one; the leader lands level with
-#   the frame's middle, at x +4.71, on the annulus at the view's mid-depth
+#   the frame's middle, at x +4.22, on the annulus at the view's mid-depth
 #   and 5.5 on the sheet from the corner the face shares with the spigot's
 #   O.D.  The spigot's length and the overall end at its +X corner and print
 #   above, so their extension lines rise off the line.
@@ -1201,369 +1073,95 @@ def _face_attachment(
     return face, landing
 
 
-def _section_frame(
+
+
+def _view_a_frame(
     adapter: Any, view: Any
 ) -> tuple[tuple[float, float], tuple[float, float], tuple[float, float]]:
-    """Section A-A's sheet point of the hub axis on the cutting plane and the
-    sheet steps of 1 mm along model +X and +Y (draw_pd_transgear_drive_collar)."""
-    station = KEY_PIN_Z / 1000.0
-    centre, plus_x, plus_y = model_points_in_view(
+    """VIEW A's sheet point of the hub axis at the part's mid-span and the
+    sheet steps of 1 mm along model +X and +Z."""
+    z = _Z_MID / 1000.0
+    centre, plus_x, plus_z = model_points_in_view(
         adapter,
         view,
-        ((0.0, 0.0, station), (0.001, 0.0, station), (0.0, 0.001, station)),
-        label="disc hub section A-A frame",
-        names=("hub axis", "plus x", "plus y"),
+        ((0.0, 0.0, z), (0.001, 0.0, z), (0.0, 0.0, z + 0.001)),
+        label="disc hub view A frame",
+        names=("hub axis", "plus x", "plus z"),
     )
     return (
         centre,
         (plus_x[0] - centre[0], plus_x[1] - centre[1]),
-        (plus_y[0] - centre[0], plus_y[1] - centre[1]),
+        (plus_z[0] - centre[0], plus_z[1] - centre[1]),
     )
 
 
-def _orient_section(adapter: Any, section: Any) -> None:
-    """Hold A-A to its designed frame: seen along +Z (the arrows right),
-    model +X up the sheet and +Y right, the chord hole on the left.
-
-    The handedness of +Y and +X on the sheet says which way the section
-    looks: seen along -Z, +Y would run left, so the cut is reversed
-    (draw_dt_crank_drive_gear).  Then any turn left between +X and the
-    sheet's up is taken out (draw_ch_rocker_arm_tl_oblique_end_bracket);
-    a turn is logged.
-    """
-    native = _early_bound(section, "IView")
-    _, plus_x, plus_y = _section_frame(adapter, native)
-    if plus_y[0] * plus_x[1] - plus_y[1] * plus_x[0] < 0.0:
-        raw_cut = native.GetSection()
-        if raw_cut is None:
-            raise RuntimeError("disc hub section A-A has no native cutting direction")
-        cut = _early_bound(raw_cut, "IDrSection")
-        reversed_cut = not bool(cut.GetReversedCutDirection())
-        cut.SetReversedCutDirection(reversed_cut)  # VT_VOID; read back.
-        rebuild_drawing(adapter, label="disc hub section A-A cut reversed")
-        if bool(cut.GetReversedCutDirection()) != reversed_cut:
-            raise RuntimeError("disc hub section A-A cutting direction did not persist")
-        _telemetry.info("disc hub section A-A looked along -Z; its cut was reversed")
-        _, plus_x, plus_y = _section_frame(adapter, native)
+def _orient_view_a(adapter: Any, view: Any) -> None:
+    """Hold VIEW A to its projection from the face view's arrow: model +X up
+    the sheet, +Z left (the hub front to the right).  Any turn between +X and
+    the sheet's up is taken out and logged; a view still showing +Z to the
+    right looks from +Y, the wrong side, and fails."""
+    native = _early_bound(view, "IView")
+    _, plus_x, plus_z = _view_a_frame(adapter, native)
     turn = math.remainder(
         math.pi / 2.0 - math.atan2(plus_x[1], plus_x[0]), 2.0 * math.pi
     )
     if abs(turn) > 1e-9:
         native.Angle = float(native.Angle) + turn
-        rebuild_drawing(adapter, label="disc hub section A-A turned")
+        rebuild_drawing(adapter, label="disc hub view A turned")
         _telemetry.info(
-            f"disc hub section A-A turned {math.degrees(turn):.3f} deg to stand "
+            f"disc hub view A turned {math.degrees(turn):.3f} deg to stand "
             "model +X up the sheet"
         )
-        _, plus_x, plus_y = _section_frame(adapter, native)
+        _, plus_x, plus_z = _view_a_frame(adapter, native)
     if (
         plus_x[1] <= 0.0
-        or abs(plus_x[0]) > _SECTION_FRAME_TOL_M
-        or plus_y[0] <= 0.0
-        or abs(plus_y[1]) > _SECTION_FRAME_TOL_M
+        or abs(plus_x[0]) > _VIEW_FRAME_TOL_M
+        or plus_z[0] >= 0.0
+        or abs(plus_z[1]) > _VIEW_FRAME_TOL_M
     ):
-        raise RuntimeError(
-            f"disc hub section A-A has the wrong frame: {plus_x=}, {plus_y=}"
-        )
-    _telemetry.info(f"disc hub section A-A angle={float(native.Angle):.6f} rad")
+        raise RuntimeError(f"disc hub view A has the wrong frame: {plus_x=}, {plus_z=}")
+    _telemetry.info(f"disc hub view A angle={float(native.Angle):.6f} rad")
 
 
-def _show_cut_face_only(adapter: Any, section: Any) -> None:
-    """A-A prints its cut face only: looking along +Z the flange stands
-    beyond the plane, and a station section shows the hole, not the flange
-    (draw_pd_transgear_arm section D-D)."""
-    native = _early_bound(section, "IView")
-    cut = _early_bound(native.GetSection(), "IDrSection")
-    # R2026x declares SetDisplayOnlySurfaceCut as a void setter; only its
-    # dedicated bool getter may be truth-tested.
-    cut.SetDisplayOnlySurfaceCut(True)
-    rebuild_drawing(adapter, label="disc hub section A-A cut face")
-    if not bool(cut.GetDisplayOnlySurfaceCut()):
-        raise RuntimeError("disc hub section A-A still prints beyond its cut face")
-
-
-def _centre_section(adapter: Any, section: Any) -> None:
-    """Land the hub axis on SECTION_CENTER: a section's Position is its
-    cut-plane origin, not its outline's centre
+def _centre_view_a(adapter: Any, view: Any) -> None:
+    """Land the hub axis at the part's mid-span on VIEW_A_CENTER, read back
     (draw_ch_rocker_arm_tl_oblique_end_bracket ``_centre_section``)."""
-    native = _early_bound(section, "IView")
+    native = _early_bound(view, "IView")
     for _attempt in range(3):
-        centre, _, _ = _section_frame(adapter, native)
-        shift = (SECTION_CENTER[0] - centre[0], SECTION_CENTER[1] - centre[1])
-        if math.hypot(*shift) <= SECTION_POSITION_TOL_M:
+        centre, _, _ = _view_a_frame(adapter, native)
+        shift = (VIEW_A_CENTER[0] - centre[0], VIEW_A_CENTER[1] - centre[1])
+        if math.hypot(*shift) <= VIEW_POSITION_TOL_M:
             return
         position = tuple(float(value) for value in native.Position)
         if not native.SetViewPosition(
             double_array([position[0] + shift[0], position[1] + shift[1]]), False
         ):
-            raise RuntimeError("failed to centre the disc hub section A-A")
-        rebuild_drawing(adapter, label="disc hub section A-A centred")
-    centre, _, _ = _section_frame(adapter, native)
-    if math.dist(centre, SECTION_CENTER) > SECTION_POSITION_TOL_M:
-        raise RuntimeError(
-            f"disc hub section A-A hub axis sits at {centre}, not {SECTION_CENTER}"
-        )
+            raise RuntimeError("failed to centre the disc hub view A")
+        rebuild_drawing(adapter, label="disc hub view A centred")
+    centre, _, _ = _view_a_frame(adapter, native)
+    if math.dist(centre, VIEW_A_CENTER) > VIEW_POSITION_TOL_M:
+        raise RuntimeError(f"disc hub view A hub axis sits at {centre}, not {VIEW_A_CENTER}")
 
 
-def _delete_section_centre_marks(adapter: Any, section: Any) -> None:
-    """Delete every centre mark the section arrived with and read none back
-    (draw_dt_cone_gear_shaft ``_delete_centre_mark``: a full section gets
-    one); A-A's own centrelines replace them."""
-    label = "disc hub section A-A centre marks"
-    native = _early_bound(section, "IView")
-    marks = tuple(native.GetAnnotationsByType(_CENTER_MARK_ANNOTATION) or ())
-    if not marks:
-        _telemetry.info(f"{label}: none drawn")
-        return
-    draw = adapter.currentModel
-    draw.ClearSelection2(True)
-    for index, mark in enumerate(marks):
-        if not _early_bound(mark, "IAnnotation").Select2(index > 0, 0):
-            raise RuntimeError(f"cannot select {label} {index}")
-    draw.EditDelete()  # VT_VOID: the re-read below is the proof
-    draw.ClearSelection2(True)
-    rebuild_drawing(adapter, label=f"delete {label}")
-    left = tuple(native.GetAnnotationsByType(_CENTER_MARK_ANNOTATION) or ())
-    if left:
-        raise RuntimeError(f"{label} survived deletion ({len(left)} left)")
-    _telemetry.info(f"{label}: {len(marks)} deleted")
+def _add_view_a_arrow(adapter: Any, face: Any) -> None:
+    """The letter arrow on the face view naming VIEW A, square onto the
+    flange's rim along the horizontal centreline: the letter slides in y by
+    any miss (_drawing_view_arrow.square_view_arrow)."""
+    text_xy, tip_xy = VIEW_A_ARROW
+    label = f"view {VIEW_A_LETTER} viewing arrow"
+    note = add_leader_note(
+        adapter, VIEW_A_LETTER, text_xy=text_xy, attach_xy=tip_xy, view=face, label=label,
+    )
+    square_view_arrow(
+        adapter, note, text_xy=text_xy, tip_xy=tip_xy, axis=1, label=label,
+        letter_height=VIEW_LETTER_HEIGHT,
+    )
 
 
 def _precision_of(keep: dict[str, tuple[float, float]]) -> dict[str, int]:
     """The part-authored places of the dimensions one view keeps: each view's
     import proves its own, never another view's."""
     return {name: DRAWING_PRECISION_BY_NAME[name] for name in keep}
-
-
-@_telemetry.traced("drawing.disc_hub.key_pin_dimensions")
-def _key_pin_dimensions(adapter: Any, section: Any) -> None:
-    """The chord hole in A-A: the model's marked ream and knockout sizes
-    and chord offset, their authored places proven, REAM beside the
-    ream's size, its depth, pin and the knockout's drill callouts under
-    them."""
-    annotations = curate_view_dimensions(
-        adapter,
-        section,
-        keep=SECTION_KEEP,
-        view_label="section A-A",
-        dimensions_by_feature=DRAWING_DIMENSIONS,
-    )
-    assert_imported_precision(adapter, annotations, _precision_of(SECTION_KEEP))
-    set_dimension_callouts(adapter, annotations, SECTION_CALLOUTS_BELOW)
-    set_dimension_suffixes(adapter, annotations, SECTION_SUFFIXES)
-
-
-@_telemetry.traced("drawing.disc_hub.section_centerlines")
-def _add_section_centerlines(adapter: Any, section: Any) -> None:
-    """Draw SECTION_CENTERLINES_MODEL across A-A, in the section's own sketch
-    frame and straight to the database so no inference snaps them onto the
-    bore's or the hole's lines (draw_fr_top_frame ``_add_view_centerlines``);
-    their ends are read back."""
-    draw = adapter.currentModel
-    drawing = _early_bound(draw, "IDrawingDoc")
-    native = _early_bound(section, "IView")
-    if not drawing.ActivateView(view_name(adapter, section)):
-        raise RuntimeError(
-            "failed to activate the disc hub section A-A for its centrelines"
-        )
-    draw.ClearSelection2(True)
-    sketch = _early_bound(native.GetSketch(), "ISketch")
-    transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
-    utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
-    manager = _early_bound(draw.SketchManager, "ISketchManager")
-    station = KEY_PIN_Z / 1000.0
-    for index, (start, end) in enumerate(SECTION_CENTERLINES_MODEL):
-        label = f"disc hub section A-A centreline {index}"
-        ends = model_points_in_view(
-            adapter,
-            native,
-            tuple(
-                (x / 1000.0, y / 1000.0, station) for x, y in (start, end)
-            ),
-            label=label,
-            names=("start", "end"),
-        )
-        points = []
-        for x, y in ends:
-            point = _early_bound(
-                utility.CreatePoint(double_array([x, y, 0.0])), "IMathPoint"
-            )
-            projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
-            points.append(tuple(float(value) for value in projected.ArrayData))
-        previous_add_to_db = bool(manager.AddToDB)
-        previous_display = bool(manager.DisplayWhenAdded)
-        manager.AddToDB = True
-        manager.DisplayWhenAdded = True
-        try:
-            centerline = manager.CreateCenterLine(*points[0], *points[1])
-        finally:
-            manager.AddToDB = previous_add_to_db
-            manager.DisplayWhenAdded = previous_display
-        if centerline is None:
-            raise RuntimeError(f"failed to sketch {label}")
-        line = _early_bound(centerline, "ISketchLine")
-        for expected, accessor in zip(points, ("GetStartPoint2", "GetEndPoint2")):
-            raw = adapter._get_attr_or_call(line, accessor)
-            if raw is None:
-                raise RuntimeError(f"{label} has no {accessor} point")
-            placed = _early_bound(raw, "ISketchPoint")
-            actual = [
-                float(adapter._get_attr_or_call(placed, axis))
-                for axis in ("X", "Y", "Z")
-            ]
-            drift = max(abs(a - b) for a, b in zip(actual, expected))
-            if drift > 1e-9:
-                raise RuntimeError(
-                    f"{label} {accessor} point sits "
-                    f"{drift * 1000.0:.4g} mm from where it was authored"
-                )
-        segment = _early_bound(centerline, "ISketchSegment")
-        segment.Color = 0  # COLORREF black, not the under-defined sketch blue.
-        if int(segment.Color) != 0:
-            raise RuntimeError(f"{label} colour did not persist")
-        draw.ClearSelection2(True)
-    rebuild_drawing(adapter, label="disc hub section A-A centrelines")
-
-
-def caption_without_scale(linked_text: str) -> str | None:
-    """The section caption's linked fields with its scale line removed: the
-    label line (``<VLNAME>`` and ``<VLLABEL>``) alone; None unless the text
-    is exactly a label line and one scale line (blank lines aside)."""
-    lines = [line for line in linked_text.replace("\r\n", "\n").split("\n") if line.strip()]
-    scale_lines = [line for line in lines if "<VLSCALE" in line]
-    kept = [line for line in lines if "<VLSCALE" not in line]
-    if (
-        len(scale_lines) != 1
-        or len(kept) != 1
-        or "<VLNAME>" not in kept[0]
-        or "<VLLABEL>" not in kept[0]
-    ):
-        return None
-    return kept[0]
-
-
-@_telemetry.traced("drawing.disc_hub.section_caption_scale")
-def _drop_sheet_scale_from_caption(adapter: Any, section: Any) -> None:
-    """SECTION A-A is drawn at the sheet's scale, so its caption prints no
-    scale (rule 9: a scale equal to the sheet's restates the title block;
-    round 5 machinist review).  SolidWorks links one anyway for a section
-    given its own ratio, so the scale line is removed from the native
-    caption's linked fields, as draw_pd_transgear_arm sets a section
-    caption's fields."""
-    native = _early_bound(section, "IView")
-    ratio = tuple(float(value) for value in native.ScaleRatio)
-    if abs(ratio[0] / ratio[1] - SHEET_SCALE[0] / SHEET_SCALE[1]) > 1e-9:
-        raise RuntimeError(f"disc hub section A-A is not at the sheet scale: {ratio!r}")
-    captions = []
-    for raw_note in native.GetNotes() or ():
-        note = _early_bound(raw_note, "INote")
-        linked_text = str(note.PropertyLinkedText or "")
-        if "<VLLABEL>" in linked_text:
-            captions.append((note, linked_text))
-    if len(captions) != 1:
-        raise RuntimeError(
-            f"expected one native section A-A caption, found {len(captions)}"
-        )
-    note, linked_text = captions[0]
-    _telemetry.info(f"disc hub section A-A caption fields {linked_text!r}")
-    if "<VLSCALE" not in linked_text:
-        return
-    wanted = caption_without_scale(linked_text)
-    if wanted is None:
-        # An unforeseen field layout keeps its scale line rather than lose
-        # the sheet: the caption's text is logged above.
-        _telemetry.warn(
-            f"disc hub section A-A caption scale line not separable: {linked_text!r}"
-        )
-        return
-    note.PropertyLinkedText = wanted
-    rebuild_drawing(adapter, label="disc hub section A-A caption without scale")
-    if str(note.PropertyLinkedText or "") != wanted:
-        raise RuntimeError("disc hub section A-A caption fields did not persist")
-
-
-def _section_a_a(adapter: Any, side: Any) -> Any:
-    """SECTION A-A, cut across the edge view at the key pin's station: cut
-    face only, laid +X up, hidden lines removed, centred, captioned, the
-    chord hole dimensioned and the centrelines drawn."""
-    section = create_section_view(
-        adapter,
-        side,
-        line_start=SECTION_LINE[0],
-        line_end=SECTION_LINE[1],
-        view_xy=SECTION_CENTER,
-        section_label=SECTION_LABEL,
-        scale=VIEW_SCALE,
-        label="disc hub key-pin chord section A-A",
-    )
-    _show_cut_face_only(adapter, section)
-    _orient_section(adapter, section)
-    # A section shows no hidden lines (rule 9), set before centring so the
-    # display change cannot shift the ink.
-    set_hidden_lines_removed(adapter, section)
-    _centre_section(adapter, section)
-    _delete_section_centre_marks(adapter, section)
-    position_section_caption(
-        adapter, section, SECTION_CAPTION_XY, label="disc hub section A-A"
-    )
-    _drop_sheet_scale_from_caption(adapter, section)
-    _key_pin_dimensions(adapter, section)
-    _add_section_centerlines(adapter, section)
-    _assert_section_letters_clear(section)
-    return section
-
-
-# Each printed letter lands within this of where section_letter_box puts it.
-SECTION_LETTER_SETTLE_M = 0.0005
-
-
-def flange_ink_boxes() -> tuple[Box, Box]:
-    """The edge view's flange outline and the vertical ink through the
-    letters' column at its rear face (the face's line with the spigot
-    length's and the flange thickness's extension lines off it)."""
-    rear_x = _side_x(0.0)
-    flange = Box(
-        _side_x(-FLANGE_THICK), AXIS_Y - _FLANGE_R, rear_x, AXIS_Y + _FLANGE_R
-    )
-    return flange, Box(rear_x, REAR_FACE_INK_Y[0], rear_x, REAR_FACE_INK_Y[1])
-
-
-def _assert_section_letters_clear(section: Any) -> None:
-    """Read A-A's arrows and letters back (IDrSection.GetArrowInfo: each
-    arrow's start and end; GetTextInfo: each letter's upper-left origin, both
-    on the sheet, draw_dt_cone_gear_shaft) and fail unless each letter
-    printed where section_letter_box puts it, clear of the flange's ink."""
-    native = _early_bound(section, "IView")
-    cut = _early_bound(native.GetSection(), "IDrSection")
-    arrows = [float(value) for value in cut.GetArrowInfo() or ()]
-    texts = [float(value) for value in cut.GetTextInfo() or ()]
-    height = float(_early_bound(cut.GetTextFormat(), "ITextFormat").CharHeight)
-    if len(arrows) != 12 or len(texts) != 6:
-        raise RuntimeError(f"section A-A: arrows {arrows!r}, letters {texts!r}")
-    ink = flange_ink_boxes()
-    for index in range(2):
-        tail = (arrows[6 * index], arrows[6 * index + 1])
-        tip = (arrows[6 * index + 3], arrows[6 * index + 4])
-        left, top = texts[3 * index], texts[3 * index + 1]
-        printed = Box(left, top - height, left + height, top)
-        planned = section_letter_box(tail)
-        drift = max(
-            abs(a - b)
-            for a, b in zip(
-                (printed.xmin, printed.ymin, printed.xmax, printed.ymax),
-                (planned.xmin, planned.ymin, planned.xmax, planned.ymax),
-            )
-        )
-        _telemetry.info(
-            f"section A-A letter {index}: tail={tail!r} tip={tip!r} "
-            f"printed={printed!r} planned={planned!r}"
-        )
-        if drift > SECTION_LETTER_SETTLE_M:
-            raise RuntimeError(
-                f"section A-A letter {index} printed at {printed!r}, not {planned!r}"
-            )
-        if any(printed.gap(box) < SECTION_LETTER_AIR - SECTION_LETTER_SETTLE_M for box in ink):
-            raise RuntimeError(f"section A-A letter {index} meets the flange's ink: {printed!r}")
 
 
 def build(adapter: Any) -> dict[str, str]:
@@ -1618,9 +1216,13 @@ def build(adapter: Any) -> dict[str, str]:
         if abs(math.remainder(float(native.Angle) - angle, 2.0 * math.pi)) > 1e-9:
             raise RuntimeError(f"failed to rotate the disc-hub {label}")
     drawing_model.EditRebuild3()
+    view_a = place_view(adapter, str(SOURCE), "*Bottom", *VIEW_A_CENTER, scale=VIEW_SCALE)
+    _orient_view_a(adapter, view_a)
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=VIEW_SCALE)
-    for view in (end, side, iso):
+    for view in (end, side, view_a, iso):
         set_hidden_lines_removed(adapter, view)
+    # Centred after the display change so it cannot shift the ink.
+    _centre_view_a(adapter, view_a)
 
     end_annotations = curate_view_dimensions(
         adapter,
@@ -1636,21 +1238,30 @@ def build(adapter: Any) -> dict[str, str]:
         view_label="edge",
         dimensions_by_feature=DRAWING_DIMENSIONS,
     )
-    annotations = [*end_annotations, *side_annotations]
+    view_a_annotations = curate_view_dimensions(
+        adapter,
+        view_a,
+        keep=VIEW_A_KEEP,
+        view_label="view A",
+        dimensions_by_feature=DRAWING_DIMENSIONS,
+    )
+    annotations = [*end_annotations, *side_annotations, *view_a_annotations]
     # Decimal places (and so the general-tolerance row each dimension claims)
     # are authored on the part; the sheet only proves the import kept them.
     # Each view proves the names it keeps; every marked name is kept in
-    # exactly one view, so the face and edge views here and section A-A
-    # (_key_pin_dimensions) prove them all.
-    assert_imported_precision(
-        adapter, annotations, _precision_of({**END_KEEP, **SIDE_KEEP})
-    )
+    # exactly one view, so the three prove them all.
+    for view_annotations, keep in (
+        (end_annotations, END_KEEP),
+        (side_annotations, SIDE_KEEP),
+        (view_a_annotations, VIEW_A_KEEP),
+    ):
+        assert_imported_precision(adapter, view_annotations, _precision_of(keep))
     set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS_BELOW)
     set_dimension_callouts(
         adapter, annotations, DIMENSION_CALLOUTS_ABOVE, location="above"
     )
     set_reference_dimensions(adapter, side_annotations, _spec.REFERENCE_DIMENSIONS)
-    for view, label in ((end, "face"), (side, "edge")):
+    for view, label in ((end, "face"), (side, "edge"), (view_a, "view A")):
         if not auto_center_marks(adapter, view, holes=True, size=0.0025):
             raise RuntimeError(
                 f"failed to add ASME center marks to the hub {label} view"
@@ -1696,17 +1307,17 @@ def build(adapter: Any) -> dict[str, str]:
         view=side,
         label="spigot root radius",
     )
-    # The stack note the overall's callout links, and the three fit notes.
+    # VIEW A: its arrow on the face view and its label under it.
+    _add_view_a_arrow(adapter, end)
+    if add_note(adapter, VIEW_A_LABEL, *VIEW_A_LABEL_XY) is None:
+        raise RuntimeError("failed to label the disc hub's view A")
+    # The stack note the overall's callout links, and the two fit notes.
     if add_note(adapter, NOTES_TEXT, *NOTES_XY) is None:
         raise RuntimeError("failed to add the disc hub's stack note")
-    # SECTION A-A, cut last so every face- and edge-view step above runs on
-    # the views it was proven on; it imports only the chord hole's sizes and
-    # locations.
-    section = _section_a_a(adapter, side)
     # Re-assert the display mode now the last annotation has landed: an
     # annotation attached after placement can leave a view's edge set
     # unregenerated, and only a real mode change rebuilds it.
-    for view in (end, side, section):
+    for view in (end, side, view_a):
         set_hidden_lines_removed(adapter, view)
 
     return finalize_drawing(

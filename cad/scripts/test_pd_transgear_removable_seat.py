@@ -15,10 +15,9 @@ from _package_units import drawing_unit
 from _printed_tolerance import drilled_oversize_mm
 import build_dt_drive_train_assembly as bdt
 import dt_crank_hub_geometry as hub
-import dt_vn_crank_seat_drive_pin_spec as crank_pin
 import dt_crankshaft_spec as crank
 import pd_transgear_drive_collar_spec as collar
-import pd_vn_transgear_knob_drive_pin_spec as knob_pin
+import sh_vn_sprocket_drive_pin_spec as seat_pin
 import pd_vn_transgear_latch_pin_spec as dowel_spec
 import pd_transgear_removable_spec as spec
 import _sprocket_seat_geometry as seat_geometry
@@ -138,7 +137,7 @@ def _wheel_float(hole_dia: float) -> float:
         "parts/pd-transgear-removable", _config.parts("pd-transgear-removable")
     )
     hole_max = hole_dia + drilled_oversize_mm(unit=wheel_unit)
-    dowel_min = crank_pin.DIA + dowel_spec.DIA_BAND_IN[0] * dowel_spec.MM_PER_IN
+    dowel_min = seat_pin.DIA + dowel_spec.DIA_BAND_IN[0] * dowel_spec.MM_PER_IN
     return (
         (hole_max - dowel_min) / 2.0
         + crank.DRIVE_PIN_OFFSET_TOL
@@ -293,7 +292,7 @@ def test_wheel_seat_floats_charge_what_each_sheet_prints() -> None:
     slip = _wheel_float(seat_geometry.PIN_HOLE_DIA) - (
         crank.WHEEL_SEAT_PIN_CENTRE_TOL + crank.WHEEL_SEAT_HOLE_CENTRE_TOL
     )
-    assert knob_pin.DIA_BAND_IN[0] == dowel_spec.DIA_BAND_IN[0]
+    assert seat_pin.DIA_BAND_IN[0] == dowel_spec.DIA_BAND_IN[0]
     assert paper.KNOB_WHEEL_SEAT_FLOAT == pytest.approx(
         min(
             slip + paper.KNOB_SEAT_PIN_CENTRE_TOL + paper.KNOB_SEAT_HOLE_CENTRE_TOL,
@@ -321,13 +320,14 @@ def test_knob_pin_holes_obey_the_wall_floor_or_run_through() -> None:
     # Negative control: the old blind hole, reamed to the pin's press depth
     # (4.7625 - 2.4 = 2.3625) in the first 3.6 collar, left a 1.2375 floor.
     # The old guard only refused a breakthrough (floor > 0) and passed it.
-    old_depth = knob_pin.LENGTH - seat_geometry.DRIVE_PIN_PROUD
+    old_depth = seat_pin.LENGTH - seat_geometry.DRIVE_PIN_PROUD
     assert old_depth == pytest.approx(2.3625)
     first_collar = 3.6
     assert 0.0 < first_collar - old_depth < collar.WALL_FLOOR
     assert not collar.pin_hole_meets_wall_floor(first_collar, old_depth)
-    # Blind in the 4.000 collar it would leave 1.6375, over the floor.
-    assert collar.pin_hole_meets_wall_floor(collar.LENGTH, old_depth)
+    # Blind in the 3.2004 collar (owner ruling 2026-11-29, #3902) it would
+    # leave 0.8379, under the floor: the holes must run through.
+    assert not collar.pin_hole_meets_wall_floor(collar.LENGTH, old_depth)
     # A blind hole is fine exactly at the floor, and not a hair under it.
     assert collar.pin_hole_meets_wall_floor(3.6, 3.6 - collar.WALL_FLOOR)
     assert not collar.pin_hole_meets_wall_floor(3.6, 3.6 - collar.WALL_FLOOR + 0.01)
@@ -336,39 +336,41 @@ def test_knob_pin_holes_obey_the_wall_floor_or_run_through() -> None:
 def test_knob_pin_tip_stays_inside_the_thinnest_wheel_under_the_thumbnut() -> None:
     # The press stop sets the tip at .089-.099 (.094 at the title block's
     # .XXX band); the thinnest wheel is 2.7.
-    assert knob_pin.PROUD_RANGE == pytest.approx((2.2606, 2.5146))
-    assert knob_pin.THINNEST_PLATE == pytest.approx(2.7)
-    assert knob_pin.TIP_INSET_WORST == pytest.approx(0.1854)
-    assert knob_pin.checked_tip_inset(2.7 - knob_pin.TIP_INSET_MIN, 2.7) == (
-        pytest.approx(knob_pin.TIP_INSET_MIN)
+    assert seat_pin.PROUD_RANGE == pytest.approx((2.2606, 2.5146))
+    assert seat_pin.THINNEST_PLATE == pytest.approx(2.7)
+    assert seat_pin.TIP_INSET_WORST == pytest.approx(0.1854)
+    assert seat_pin.checked_tip_inset(2.7 - seat_pin.TIP_INSET_MIN, 2.7) == (
+        pytest.approx(seat_pin.TIP_INSET_MIN)
     )
-    # Negative control: pressed to a floor like the crank's pins, the pin's
-    # proud carries the depth band and the dowel's length grade (2.754 max).
-    # The old check held that against the NOMINAL 2.8 plate and passed it; on
-    # the thinnest wheel the tip stands out under the thumbnut's neck.
+    # Negative control: pressed to a floor like the former crank pins, the
+    # pin's proud carries the depth's .XXX band (.005) and the dowel's length
+    # grade (2.754 max).  The old check held that against the NOMINAL 2.8
+    # plate and passed it; on the thinnest wheel the tip stands out under the
+    # thumbnut's neck.
     floor_pressed_max = (
-        seat_geometry.DRIVE_PIN_PROUD + crank.DRIVE_PIN_DEPTH_TOL + seat_geometry.DRIVE_PIN_LENGTH_GRADE
+        seat_geometry.DRIVE_PIN_PROUD + 0.127 + seat_geometry.DRIVE_PIN_LENGTH_GRADE
     )
     assert floor_pressed_max < seat_geometry.PLATE
     with pytest.raises(AssertionError, match="thumbnut"):
-        knob_pin.checked_tip_inset(floor_pressed_max, knob_pin.THINNEST_PLATE)
+        seat_pin.checked_tip_inset(floor_pressed_max, seat_pin.THINNEST_PLATE)
     with pytest.raises(AssertionError):
-        knob_pin.checked_tip_inset(2.7 - knob_pin.TIP_INSET_MIN + 0.01, 2.7)
+        seat_pin.checked_tip_inset(2.7 - seat_pin.TIP_INSET_MIN + 0.01, 2.7)
 
 
 def test_knob_pin_pressed_end_stays_inside_the_collar() -> None:
     # Nominal: the set body less (4.7625 - 2.4).  Worst: the longest 3/16
     # dowel set lowest in the shortest fitted body.
-    assert collar.LENGTH == pytest.approx(6.1722)
-    assert collar.PIN_REAR_INSET == pytest.approx(3.8097)
-    assert collar.PIN_REAR_INSET_WORST == pytest.approx(1.1303)
-    # Negative control: the crank's 1/4 dowel set to the same stop in the
-    # same shortest collar would stand out of its rear face toward the 12T.
+    assert collar.LENGTH == pytest.approx(3.2004)
+    assert collar.PIN_REAR_INSET == pytest.approx(0.8379)
+    assert collar.PIN_REAR_INSET_WORST == pytest.approx(0.0381)
+    # Negative control: the former 1/4 crank dowel (MHA-DT-VN-67, retired
+    # 2026-11-29) set to the same stop in the same shortest collar would stand
+    # out of its rear face.
     assert collar.pin_rear_inset(
         collar.LENGTH_FITTED_MIN,
-        crank_pin.LENGTH + seat_geometry.DRIVE_PIN_LENGTH_GRADE,
-        min(knob_pin.PROUD_RANGE),
-    ) == pytest.approx(-0.4572)
+        0.25 * 25.4 + seat_geometry.DRIVE_PIN_LENGTH_GRADE,
+        min(seat_pin.PROUD_RANGE),
+    ) == pytest.approx(-1.5494)
 
 
 _CRANK_SEAT = dict(
@@ -381,8 +383,8 @@ _CRANK_SEAT = dict(
 
 def test_crank_pin_tips_are_checked_against_the_hub_rear_face() -> None:
     # Hand check, dome-root stations: the seat at its forward printed limit,
-    # the longest tip in front of it, hub rear long .990 + .004; floated onto
-    # the short hub (.990 - .010, the title block's side) the thinnest wheel
+    # the longest tip in front of it, hub rear long 1.10 + .01; floated onto
+    # the short hub (1.10 - .01, the title block's .XX both sides) the thinnest wheel
     # moves off the seat by the seat's rear printed limit less the wheel and
     # the short hub.
     air, engagement = crank.drive_pin_front_clearances(
@@ -390,14 +392,14 @@ def test_crank_pin_tips_are_checked_against_the_hub_rear_face() -> None:
     )
     least, most = crank.DRIVE_PIN_PROUD_RANGE
     seat_low, seat_high = (crank.SEAT_COLLAR + d for d in sorted(crank.SEAT_COLLAR_BAND))
-    assert air == pytest.approx(seat_low - most - (25.146 + 0.1016))
-    assert engagement == pytest.approx(least - (seat_high - 2.7 - (25.146 - 0.254)))
+    assert air == pytest.approx(seat_low - most - (27.94 + 0.254))
+    assert engagement == pytest.approx(least - (seat_high - 2.7 - (27.94 - 0.254)))
     assert (air, engagement) == (
         crank.DRIVE_PIN_HUB_AIR_WORST,
         crank.DRIVE_PIN_ENGAGEMENT_WORST,
     )
-    # The longest pin standing past the thinnest wheel is not a contact.
-    assert max(crank.DRIVE_PIN_PROUD_RANGE) > seat_geometry.PLATE + min(seat_geometry.PLATE_BAND)
+    # Set on its stop, the highest pin stays inside the thinnest wheel.
+    assert max(crank.DRIVE_PIN_PROUD_RANGE) < seat_geometry.PLATE + min(seat_geometry.PLATE_BAND)
 
 
 def test_crank_pin_check_refuses_a_hub_the_old_plate_check_passed() -> None:
@@ -405,10 +407,10 @@ def test_crank_pin_check_refuses_a_hub_the_old_plate_check_passed() -> None:
     # The old check: both limits inside the NOMINAL plate.  It never looked at
     # the hub, so it passes these pins whatever the hub does.
     assert 0.0 < proud[0] < proud[1] < seat_geometry.PLATE
-    # Negative control: a hub 0.2 longer closes the tip's air.
+    # Negative control: a hub 0.6 longer closes the tip's air.
     with pytest.raises(AssertionError, match="hub's rear face"):
         crank.drive_pin_front_clearances(
-            proud, hub_rear=crank.HUB_LENGTH + 0.2, **_CRANK_SEAT
+            proud, hub_rear=crank.HUB_LENGTH + 0.6, **_CRANK_SEAT
         )
     # Negative control: a hub 1.1 shorter lets the wheel float off the pins.
     with pytest.raises(AssertionError, match="leaves the drive pins"):
@@ -418,18 +420,12 @@ def test_crank_pin_check_refuses_a_hub_the_old_plate_check_passed() -> None:
 
 
 def test_moved_seat_refuses_the_hub_it_left_behind() -> None:
-    # Ruling 2026-09-30: the seat face came 1.8 forward (30.5 -> 28.7 from
-    # the dome root) and the hub shortened with it (27.0 -> 25.2; .990 since
-    # #290).
+    # Owner ruling 2026-11-29 (#3902): the seat face went .117 rearward
+    # (28.7 -> 31.67 from the dome root) and the hub grew .99 -> 1.10 with it.
     proud = crank.DRIVE_PIN_PROUD_RANGE
-    assert crank.SEAT_COLLAR == pytest.approx(28.7)
-    assert crank.HUB_LENGTH == pytest.approx(0.99 * 25.4)
-    first = dict(_CRANK_SEAT, seat_face=30.5)
-    # A pair moved together keeps the same air: only the offset matters.
-    air, _ = crank.drive_pin_front_clearances(
-        proud, hub_rear=crank.HUB_LENGTH + 1.8, **first
-    )
-    assert air == pytest.approx(crank.DRIVE_PIN_HUB_AIR_WORST)
-    # Negative control: the first hub under the moved seat meets the pins.
-    with pytest.raises(AssertionError, match="hub's rear face"):
-        crank.drive_pin_front_clearances(proud, hub_rear=27.0, **_CRANK_SEAT)
+    assert crank.SEAT_COLLAR == pytest.approx(31.67)
+    assert crank.HUB_LENGTH == pytest.approx(1.10 * 25.4)
+    # Negative control: the .99 hub under the moved seat lets the wheel walk
+    # off its pins.
+    with pytest.raises(AssertionError, match="leaves the drive pins"):
+        crank.drive_pin_front_clearances(proud, hub_rear=0.99 * 25.4, **_CRANK_SEAT)

@@ -10,11 +10,12 @@
 # wrap, the parted end out; nothing seats it axially, so the length is set
 # from the micrometer (the MHA-MG-10 drum's regrip), and, the band being
 # ±.001, the tool is touched on through a .002 feeler leaf (no touch mark):
-# mike the length, preset the DRO to the miked length less the .267 nominal,
-# face to Z0. Both faces are thrust faces (Ra 63): faced with the AR, never
-# left parted. Bench: deburr, chamfer the bore's mouths (read by the loupe),
-# check the bore with the minus pin gauges (F drill, the DRILLED HOLES row),
-# the length again.
+# mike the length, preset the DRO to the miked length less the .210 nominal
+# (owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): the ring is
+# .21), face to Z0. Both faces are thrust faces (Ra 63): faced with the AR,
+# never left parted. Bench: deburr, chamfer the bore's mouths (read by the
+# loupe), check the bore with the minus pin gauges (F drill, the DRILLED
+# HOLES row), the length again.
 #
 # The bore's .257/.261 pins are the minus set's (cad/config/shop-equipment/
 # gauges.toml gauges.pin-gauges-minus, Haas 09-0116 .251-.500 by .001): a

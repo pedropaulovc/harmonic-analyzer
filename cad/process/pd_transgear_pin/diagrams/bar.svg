@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- To scale, 220 px/in along and across the axis, from above (the cross-slide at the bottom): the Ø.250 bar (cad.stock_dia_mm), the jaw fronts 2.385 behind Z0, the tip plane (cad.jaw_z_mm); the sawn end .22 out (cad.face_allowance_mm), faced to the .20 stub's end (centre_stub_in). The bar from the part-off face at Z-2.29 (head_turn_end_z_mm) to the stub is the pin's stock; the stub (dotted) from the tip cut's chuck-side face, .0625 past Z0, to the faced end. The 3-jaw's body and jaws are schematic (their sizes are not on record); the MT3 dead centre is schematic (its sizes are not on record), the bar's rest runs on into the chuck. The AR tool schematic (not on record), its point on the faced end. The dead centre drawn backed off: it comes up in Op 60, after the centre drill. Hatched: the face it takes off. The journal, the head, the groove, the tip cut and the part-off come later in the setup and are not drawn (their own pictures show them). -->
+  <!-- To scale, 220 px/in along and across the axis, from above (the cross-slide at the bottom): the Ø.250 bar (cad.stock_dia_mm), the jaw fronts 2.155 behind Z0, the tip plane (cad.jaw_z_mm); the sawn end .22 out (cad.face_allowance_mm), faced to the .20 stub's end (centre_stub_in). The bar from the part-off blade's chuck-side face, 2.04 behind Z0 (cad.part_off_in plus the blade's width), to Z0 is the pin's stock; the stub (dotted) from Z0, where Op 190's blade cuts, to the faced end. The 3-jaw's body and jaws are schematic (their sizes are not on record); the MT3 dead centre is schematic (its sizes are not on record), the bar's rest runs on into the chuck. The AR tool schematic (not on record), its point on the faced end. The dead centre drawn backed off: it comes up in Op 60, after the centre drill. Hatched: the face it takes off. The journal, the head, the tail, the dome, the tip cut and the part-off come later in the setup and are not drawn (their own pictures show them). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 1, Op 40: the AR tool faces the bar end square, .02 off (to scale, 220 px/in)</text>
-  <rect class="fixture-vise" x="34" y="130.5" width="56" height="139"/>
-  <path class="part-rest" d="M20 172.5L155.78 172.5L155.78 227.5L20 227.5L17 219.64L20 211.79L17 203.93L20 196.07L17 188.21L20 180.36Z"/>
-  <rect class="part-kept" x="155.78" y="172.5" width="513.77" height="55"/>
-  <rect class="part-waste" x="669.55" y="172.5" width="29.15" height="55"/>
-  <rect class="part-removed" x="698.7" y="172.5" width="4.4" height="55"/>
-  <rect class="clamp" x="90" y="142.5" width="40" height="30"/>
-  <rect class="clamp" x="90" y="227.5" width="40" height="30"/>
+  <rect class="fixture-vise" x="84.53" y="130.5" width="56" height="139"/>
+  <path class="part-rest" d="M20 172.5L205.28 172.5L205.28 227.5L20 227.5L17 219.64L20 211.79L17 203.93L20 196.07L17 188.21L20 180.36Z"/>
+  <rect class="part-kept" x="205.28" y="172.5" width="449.42" height="55.0"/>
+  <rect class="part-waste" x="654.7" y="172.5" width="44.0" height="55.0"/>
+  <rect class="part-removed" x="698.7" y="172.5" width="4.4" height="55.0"/>
+  <rect class="clamp" x="140.53" y="142.5" width="40" height="30"/>
+  <rect class="clamp" x="140.53" y="227.5" width="40" height="30"/>
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
   <path class="clamp" d="M729.1 200L760 182.16L760 217.84Z"/>
   <path class="cutter" d="M698.7 213.2L728.7 225.2L728.7 323.2L720.7 320.2L712.7 323.2L704.7 323.2L704.7 237.2Z"/>
@@ -21,15 +21,15 @@
   <circle class="leader-dot" cx="716.7" cy="293.2" r="2"/>
   <text class="label" x="560" y="110">dead centre, backed off:</text>
   <text class="label" x="560" y="126">in the stub from Op 60</text>
-  <text class="label" x="560" y="142">until Op 180 cuts it off</text>
+  <text class="label" x="560" y="142">until Op 190 cuts it off</text>
   <line class="leader" x1="712" y1="136" x2="751.1" y2="196"/>
   <circle class="leader-dot" cx="751.1" cy="196" r="2"/>
   <text class="label" x="20" y="384">3-jaw on the Ø{{cad.stock_dia_mm:in.3dot}} bar, {{cad.stickout_in:.2dot}} out</text>
-  <line class="leader" x1="110" y1="372" x2="110" y2="247.5"/>
-  <circle class="leader-dot" cx="110" cy="247.5" r="2"/>
-  <text class="label" x="160" y="60">The journal, the head, the groove, the tip cut</text>
-  <text class="label" x="160" y="76">and the part-off come later in the setup.</text>
-  <text class="label" x="150" y="300">the pin's stock, head at the chuck end</text>
-  <line class="leader" x1="260" y1="288" x2="302.7" y2="209.75"/>
-  <circle class="leader-dot" cx="302.7" cy="209.75" r="2"/>
+  <line class="leader" x1="160.53" y1="372" x2="160.53" y2="247.5"/>
+  <circle class="leader-dot" cx="160.53" cy="247.5" r="2"/>
+  <text class="label" x="200" y="60">The journal, the head, the tail, the dome, the tip cut</text>
+  <text class="label" x="200" y="76">and the part-off come later in the setup.</text>
+  <text class="label" x="200" y="300">the pin's stock, head at the chuck end</text>
+  <line class="leader" x1="300" y1="288" x2="342.7" y2="209.75"/>
+  <circle class="leader-dot" cx="342.7" cy="209.75" r="2"/>
 </svg>

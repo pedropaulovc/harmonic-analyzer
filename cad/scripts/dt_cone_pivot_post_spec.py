@@ -446,7 +446,7 @@ JOURNAL_REFERENCE_Z = JOURNAL_REFERENCE_LENGTH * math.cos(math.radians(INCLINE_D
 CRANK_BOSS_NEAR_Z = abs(CRANK_BOSS_START_Z)
 
 # The foot seat's symbol names the mate it seats on (rule 7, say why at the
-# callout), as pd_transgear_front_bushing names its thrust faces' mates.
+# callout), as pd_transgear_knob_bush names its thrust faces' mates.
 FOOT_SEAT_FINISH_TARGET = "SEATS ON MHA-DT-20"
 SURFACE_FINISHES = (
     # The post is a casting that may be left as-cast everywhere else; the

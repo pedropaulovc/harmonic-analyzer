@@ -1,13 +1,14 @@
 """The disc cluster's two air stacks: collar to disc, and disc to platen.
 
 The cluster's lengths print (``transgear_cluster_fit``; its end float is
-shimmed at assembly, owner ruling 2026-11-01, #2124) and its air stacks use
+set at assembly by the MHA-PD-29 front nut on a feeler, owner ruling
+2026-11-30, #3902, design F) and its air stacks use
 the repository's air-stack method (machining-dfm.md, ``dt_cone_tip_air``
 precedent): worst-case arithmetic over every source if both stacks clear;
 otherwise, for both, the nominal air minus the arithmetic sum of the
 in-service clearances (the parts can take them all up together) minus the
 root sum of squares of the independent printed manufacturing and set
-tolerances (the shim fit-up's window is one).  Every source is in exactly
+tolerances (the nut's feeler window is one).  Every source is in exactly
 one class; an unclassified source is refused.  The projections of one error
 are summed into that one source.  The disc's end float and the hub's recess
 stay worst case (``transgear_cluster_fit``).
@@ -38,11 +39,12 @@ import pd_rack_pinion_spec as DISC
 import pd_transgear_disc_hub_spec as HUB
 import pd_transgear_drive_collar_spec as COLLAR
 import pd_transgear_feed_pinion_spec as SLEEVE
-import pd_transgear_front_bushing_spec as FRONT_BUSHING
+import pd_transgear_front_nut_spec as NUT
 import pd_transgear_knob_shaft_spec as KNOB_SHAFT
 import pd_transgear_knob_bush_geometry as BUSH
 import pd_transgear_knob_thrust_ring_spec as KNOB_RING
 import pd_transgear_pin_spec as PIN
+import pd_transgear_thrust_washer_spec as WASHER
 import transgear_cluster_fit as FIT
 from _printed_tolerance import edge_break_chamfer_mm, printed_band_mm
 
@@ -70,11 +72,19 @@ COLLAR_AIR_MIN = COLLAR.COLLAR_DISC_AIR_MIN  # 0.10
 # paper_drive_arm_registration.S_AXIS_ZONE_DIAMETER_MM.  So the
 # collar gate drops those terms; every other source still clears the same
 # floor by stack, and the platen stack and the meshes still charge them.
+# The same acceptance reads the MHA-PD-29 nut's setting (delegated ruling
+# 2026-11-30 (Main), #3902, design F, pending the owner): the nut is locked
+# on the stationary pin before it, so its feeler window and its face's tilt
+# on the tail stand fixed in space where the disc stops forward; if the air
+# reads short the nut is re-set toward the window's .008 or the step
+# re-faced.
 ASSEMBLY_ACCEPTED_COLLAR_SOURCES = frozenset(
     {
         "sleeve step face perpendicularity",
         "hub spigot end perpendicularity",
         "pin S projected axis zone",
+        "front nut tilt on the tail thread",
+        FIT.FLOAT_WINDOW_LABEL,
     }
 )
 
@@ -85,9 +95,7 @@ ASSEMBLY_ACCEPTED_COLLAR_SOURCES = frozenset(
 # add arithmetically.
 IN_SERVICE_CLEARANCES = frozenset(
     {
-        "hub rock on the sleeve boss",
         "sleeve cocking on the pin",
-        "front bushing and ring cocking on the pin",
         "knob journal tilt in the plate bore",
         "platen float at the near lock",
         "arm plate loaded-seat change",
@@ -98,21 +106,30 @@ _LENGTHS = (
     FIT.PS,
     FIT.TR,
     FIT.FW,
-    FIT.GS,
-    FIT.RT,
     FIT.AT,
     FIT.OL,
     FIT.TL,
     FIT.SP,
     FIT.LHUB,
-    FIT.LFB,
     FIT.LRB,
 )
 # Independent printed manufacturing and set tolerances: root sum of squares.
+# Three are residuals of settings made once at assembly and frozen, not
+# service motions (delegated ruling 2026-11-30 (Main), #3902, design F,
+# pending the owner): the nut's feeler window and its tilt on the tail (the
+# nut is locked by its set screw in a spot), and the hub's rock on the boss
+# (the hub is clamped on the sleeve's flat by its MHA-PD-VN-73 set screw,
+# owner ruling 2026-11-29, so it cannot rock in service).  tolerance-policy.md,
+# "Checks in spec modules and tests", basis after_setting (owner ruling
+# 2026-11-24): what is left after a setting may be combined by root sum
+# square.  MHA-PD-00 reads both airs after the settings: the collar air on
+# its .004 feeler, the platen air on the .002 leaf.
 INDEPENDENT_TOLERANCES = frozenset(
     {
         *(label for label, _, _ in _LENGTHS),
-        FIT.SHIM_WINDOW_LABEL,
+        FIT.FLOAT_WINDOW_LABEL,
+        "front nut tilt on the tail thread",
+        "hub rock on the sleeve boss",
         "sleeve step face perpendicularity",
         "hub spigot end perpendicularity",
         "hub flange rear face perpendicularity",
@@ -187,34 +204,27 @@ DISC_TIP_R = DISC.OUTSIDE_DIA / 2.0
 COLLAR_RIM_R = (COLLAR.OD + max(COLLAR.OD_BAND)) / 2.0  # 8.75
 # Q: the disc's tip under the collar's rim (the rim reaches past the tips).
 Q_FROM_DISC_AXIS = min(DISC_TIP_R, DISC.CENTRE_DISTANCE + COLLAR_RIM_R)
-# The disc's forward stop, cluster forward: the hub's front face on the front
-# bushing (recess 0) or the sleeve's nose on it with the spigot's end on the
-# sleeve's step (recess > 0); every contact edge less the title block's
-# break, the step's tooth tips excepted (never broken, HUB.SEAT_CONTACT_R).
-# The disc's tilts pivot on the least of these edges.
+# The disc's forward stop, cluster forward: the hub's front face on the
+# thrust washer (recess 0) or the sleeve's nose on it with the spigot's end
+# on the sleeve's step (recess > 0); every contact edge less the title
+# block's break, the step's tooth tips excepted (never broken,
+# HUB.SEAT_CONTACT_R).  The disc's tilts pivot on the least of these edges.
 HUB_FACE_STOP_R = (
     min(
-        HUB.HUB_DIA - printed_band_mm(HUB.HUB_DIA_PLACES, unit=HUB.UNIT),
-        FRONT_BUSHING.OD
-        - printed_band_mm(FRONT_BUSHING.OD_PLACES, unit=FRONT_BUSHING.UNIT),
+        HUB.STEP_DIA - printed_band_mm(HUB.STEP_DIA_PLACES, unit=HUB.UNIT),
+        WASHER.OD_MIN,
     )
     / 2.0
     - EDGE_BREAK_MAX
 )
 NOSE_STOP_R = (SLEEVE.BOSS_DIA + min(SLEEVE.BOSS_DIA_BAND)) / 2.0 - EDGE_BREAK_MAX
 DISC_STOP_R = min(HUB.SEAT_CONTACT_R, HUB_FACE_STOP_R, NOSE_STOP_R)
-# The bushing is loose on the pin and held by the MHA-PD-VN-61 ring, which
-# bears only on the groove's load wall (codjiflo P2 on 69223db92): bushing
-# and ring cock together on the pin, as far as the bushing's bore lets them,
-# about the load wall's broken outer edge, the one fixed support.  That moves
-# the disc's contact on the bushing forward by the cock times its reach
-# beyond that edge; the disc's own tilts then pivot on its contact.
-PIN_LOAD_WALL_R = PIN.DIA_MIN / 2.0 - EDGE_BREAK_MAX
-FRONT_BUSHING_COCK = math.atan(
-    FIT.BORE_DIAMETRAL_CLEARANCE[1]
-    / (FRONT_BUSHING.LENGTH - FRONT_BUSHING.LENGTH_BAND - 2.0 * EDGE_BREAK_MAX)
-)
-FRONT_BUSHING_COCK_REACH = max(HUB_FACE_STOP_R, NOSE_STOP_R) - PIN_LOAD_WALL_R
+# The MHA-PD-29 nut is locked on the pin's tail, the washer loose between it
+# and the nose: the nut's rear face stands as tilted as its thread's
+# clearance on the tail lets it (pd_transgear_front_nut_spec.TILT_MAX), and
+# the washer, seated on that face, carries the tilt to the disc's contact at
+# its reach from the pin's axis.
+NUT_TILT_REACH = max(HUB_FACE_STOP_R, NOSE_STOP_R)
 # The knob's axial stop: the 15T's rear tooth ends (never broken) on the
 # thrust ring (its O.D. edge broken), the ring on the plate's hub face.
 KNOB_STOP_R = min(
@@ -262,8 +272,10 @@ def collar_terms() -> dict[str, float]:
         {
             "hub rock on the sleeve boss": HUB_ROCK * DISC_TILT_LEVER,
             "sleeve cocking on the pin": SLEEVE_COCK * DISC_TILT_LEVER,
-            "front bushing and ring cocking on the pin": FRONT_BUSHING_COCK
-            * FRONT_BUSHING_COCK_REACH,
+            "front nut tilt on the tail thread": NUT.TILT_MAX * NUT_TILT_REACH,
+            # The nut's feeler setting: its whole window, one set tolerance
+            # (rule 19: what the setting leaves, not the lengths it reads).
+            FIT.FLOAT_WINDOW_LABEL: FIT.FLOAT_WINDOW,
             "knob journal tilt in the plate bore": KNOB_JOURNAL_TILT * KNOB_TILT_LEVER,
             "sleeve step face perpendicularity": STEP_SLOPE * Q_FROM_DISC_AXIS,
             "hub spigot end perpendicularity": SPIGOT_SLOPE * Q_FROM_DISC_AXIS,

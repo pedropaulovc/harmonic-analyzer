@@ -1,11 +1,20 @@
 # The disc cluster's air-stack floors (tolerance-policy.md, "Checks in spec
 # modules and tests"; cad/scripts/check_register.py). Fit batch PD,
 # 2026-11-24: entered when D10 confirmed the platen-air floor (owner
-# question Q10).
+# question Q10). Design F (owner ruling 2026-11-30, #3902): the MHA-PD-29
+# nut's setting and the hub's rock are residuals of settings, accepted at
+# MHA-PD-00 after the nut is locked (delegated rulings 2026-11-30 (Main),
+# #3902, pending the owner).
 checks:
   - id: C-01
     check: "PLATEN_AIR_MIN"
     kind: gap
     reason: "the MHA-PD-06 disc grazes the MHA-PD-02 platen"
-    source: "delegated ruling 2026-11-24 (Main), D10 (fit-batch owner question Q10, option A: 0.03 mm confirmed), no precedent; owner review on #2144 (https://github.com/pedropaulovc/harmonic-analyzer/issues/2144#issuecomment-7139937225); first set in 198518aabe (2026-10-02)"
+    source: "delegated ruling 2026-11-24 (Main), D10 (fit-batch owner question Q10, option A: 0.03 mm confirmed), no precedent; owner review on #2144 (https://github.com/pedropaulovc/harmonic-analyzer/issues/2144#issuecomment-7139937225); first set in 198518aabe (2026-10-02); delegated ruling 2026-11-30 (Main), #3902 (2), pending the owner: the hub's rock on the sleeve boss is an after-setting residual summed by root sum square (tolerance-policy.md, basis after_setting, owner ruling 2026-11-24), and MHA-PD-00 accepts this air after the nut lock, cluster pushed rearward and the disc turned a full turn, on the .002 leaf of the Pittsburgh set, whose least (.0015, less its .0005 error) is over this .0012 floor"
+    basis: after_setting
+  - id: C-02
+    check: "COLLAR_AIR_MIN"
+    kind: gap
+    reason: "the MHA-PD-22 collar rubs the MHA-PD-06 disc"
+    source: "pd_transgear_drive_collar_spec.COLLAR_DISC_AIR_MIN (.004 MIN); delegated ruling 2026-11-30 (Main), #3902 (1), pending the owner: the locked MHA-PD-29 nut's tilt on the tail and its .006 feeler window are accepted by MHA-PD-00's collar acceptance (disc and collar pushed together, the disc turned one full turn, .004 MIN on the .004 leaf), which follows the nut-lock step; if it reads short the nut is re-set toward .008 or the step re-faced (ASSEMBLY_ACCEPTED_COLLAR_SOURCES)"
     basis: after_setting

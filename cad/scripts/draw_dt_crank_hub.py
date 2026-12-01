@@ -73,7 +73,6 @@ from dt_crank_hub_notes import (
     BORE_CALLOUT,
     CROSS_HOLE_CALLOUT,
     CROSS_HOLE_NOTE,
-    HUB_LENGTH_CALLOUT,
     SEAM_CALLOUT,
     SEAT_CALLOUT,
     SEAT_LENGTH_CALLOUT,
@@ -120,7 +119,10 @@ _S = VIEW_SCALE[0] / 1000.0  # sheet metres per model millimetre
 # seam at six o'clock.
 SIDE_VIEW_ANGLE = math.pi / 2.0
 END_VIEW_ANGLE = math.pi
-SIDE_CENTER = (0.200, 0.160)
+# The 1.10 hub (owner ruling 2026-11-29, #3902) grew toward the inboard end:
+# the side view's centre moved left by half the .11 so the outboard end, and
+# every callout keyed to it, stays where the .99 hub's sheet had it.
+SIDE_CENTER = (0.1972, 0.160)
 END_CENTER = (0.295, SIDE_CENTER[1])
 # Raised 4 mm so ISO_NOTE clears the four-line pin-proud block below.
 ISO_CENTER = (0.380, 0.232)
@@ -157,7 +159,7 @@ BARREL_BOTTOM = _sheet_y(HUB_BARREL_DIA / 2.0)
 BARREL_FACE_PICK = ((RELIEF_X + SERVICE_PIN_CENTER[0]) / 2.0, SIDE_CENTER[1] + 0.015)
 # Dimension layout outside silhouettes:
 # - Below side view: SeatLength (REF, right of outboard end), ServicePinStation
-#   and ReliefLength on upper rows, toleranced HubLength below them.
+#   and ReliefLength on upper rows, HubLength below them.
 # - Left of inboard end: ReliefDia and BarrelDia. Right of outboard end: SeatDia.
 # - Above barrel: MHA-DT-09 cross-hole callout referencing note 1 (notes at
 #   bottom left, clear of the title block).
@@ -199,7 +201,7 @@ SIDE_KEEP = {
     # Reference depth from outboard face; text sits right of outboard end because
     # "(.17)" exceeds the 8.6 mm span between extension lines.
     "SeamDepth": (OUTBOARD_X + 0.010, SEAT_BOTTOM - 0.007),
-    # Text sits right of outboard face so the two-line callout clears its span.
+    # Text sits right of outboard face, clear of the seat's lines.
     "HubLength": (OUTBOARD_X + 0.032, _ROW_Y[1]),
     # Text sits left of rear face outside the narrow relief span.
     "ReliefLength": (INBOARD_X - 0.030, _ROW_Y[0]),
@@ -224,14 +226,13 @@ DIMENSION_CALLOUTS = {
     "BoreDia": BORE_CALLOUT,
     "SeatDia": SEAT_CALLOUT,
     "SeatLength": SEAT_LENGTH_CALLOUT,
-    "HubLength": HUB_LENGTH_CALLOUT,
     "ShoulderR": SHOULDER_ROOT_CALLOUT,
 }
 
 # Feature-export declarations in model frame (revolve about +Y, outboard front
 # face at y = 0, rear face at y = HUB_LENGTH, seam at +Z, MHA-DT-09 pilot
 # along X). Seat is REF turned to MHA-DT-06 bore (length matched to arm per
-# note 2); barrel/relief use .XX; overall uses +.004/-.010; bore and #14 pilot
+# note 2); barrel, relief and overall use .XX; bore and #14 pilot
 # use DRILLED HOLES (pilot taper-reamed at assembly, note 1); seam is
 # match-reamed at assembly.
 DRAWING_NOTES = SHEET_NOTES
@@ -287,7 +288,6 @@ requirement(
         ),
         "length_nominal": (HUB_LENGTH, ((_GEOM, "HUB_LENGTH"),)),
         "length_from": ("front_face", ((_SELF, "SIDE_KEEP"),)),
-        "callout": (HUB_LENGTH_CALLOUT, ((_NOTES, "HUB_LENGTH_CALLOUT"),)),
     },
     precision={"length": _P["HubLength"]},
 )

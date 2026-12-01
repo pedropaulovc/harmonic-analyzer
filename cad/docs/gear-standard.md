@@ -255,12 +255,12 @@ most one .001 division (radial): the bottom rail is set with the rack's crests
 gauge's test indicator (MHA-PD-00 step 3B; delegated ruling 2026-11-26 (Main),
 no precedent; owner review #2144 (D48, fit audit part 2, B4): before, the
 first set allowed twice the ±.002 band, .004). These are independent, and
-the loose side takes their root sum square: 0.168 mm of backlash at the
+the loose side takes their root sum square: 0.170 mm of backlash at the
 loosest feel set. Against coming loose and for a feed at constant speed, every
-printed corner must keep a contact ratio of at least 1.0 there; it is 1.167
+printed corner must keep a contact ratio of at least 1.0 there; it is 1.164
 (`pd_paper_drive_assembly_steps.FEED_LOOSEST_MESH`). If every term stacks
-(0.249 mm, `FEED_WORST_CASE_MESH`), the contact ratio is 1.028, also gated
-(0.932 with the .004 of drift the first set allowed before). The 1.0 floor and
+(0.252 mm, `FEED_WORST_CASE_MESH`), the contact ratio is 1.023, also gated
+(0.928 with the .004 of drift the first set allowed before). The 1.0 floor and
 the root sum square are delegated rulings (Main,
 2026-11-11, under the owner's #2416 direction; owner review #2144):
 continuous conjugate action is what "paper advances at constant speed" asks,

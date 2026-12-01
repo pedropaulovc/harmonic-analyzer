@@ -68,16 +68,13 @@ fluid = "mill_hss"
 [tools.drill-57]  # Drills #57
 description = "#57 (.0430 in) drill, 115-piece index"
 diameter_mm = 1.0922
-[tools.drill-56]  # Drills #56
-description = "#56 (.0465 in) drill, 115-piece index"
-diameter_mm = 1.1811
 [tools.drill-44]  # Drills #44
 description = "#44 (.0860 in) drill, 115-piece index"
 diameter_mm = 2.1844
 [tools.drill-40]  # Drills #40
 description = "#40 (.0980 in) drill, 115-piece index"
 diameter_mm = 2.4892
-[tools.drill-11]  # 115-piece index #11; MHA-PD-22 #11 DRILL THRU (fit audit 2026-11-23); MHA-PD-20 #11 DRILL THRU (D17, Q7b)
+[tools.drill-11]  # 115-piece index #11; MHA-PD-20 #11 DRILL THRU (D17, Q7b)
 description = "#11 (.1910 in) drill, 115-piece index"
 diameter_mm = 4.8514
 [tools.drill-33]  # Drills #33
@@ -92,9 +89,12 @@ diameter_mm = 10.31875
 [tools.reamer-2490]  # B-reamer-.2490
 description = ".2490 in HSS chucking reamer"
 diameter_mm = 6.3246
-[tools.reamer-5010]  # B-reamer-.5010
-description = ".5010 in HSS chucking reamer"
-diameter_mm = 12.7254
+[tools.reamer-4800]  # MHA-PD-06 Ø.4800 bore (owner ruling 2026-11-29, #3902, H2)
+description = ".4800 in HSS chucking reamer"
+diameter_mm = 12.192
+[tools.drill-15-32]  # Drills 15/32, under the .4800 reamer
+description = "15/32 (.4688 in) drill, 115-piece index"
+diameter_mm = 11.90625
 [tools.tap-4-40-spiral-point]  # Owner ruling 2026-11-20, #2427: MHA-PD-11 and MHA-PD-27 #4-40 THRU taps
 description = "Spiral-point (gun) hand tap #4-40 UNC, HSS; T-handle tap wrench with a centre hole in its top"
 short = "#4-40 tap"
@@ -120,6 +120,12 @@ short = "dial indicator"
 [tools.knurl-straight-25tpi]  # MHA-PD-13 STRAIGHT KNURL 25 TPI
 description = "Lathe knurling holder with straight 25 TPI wheel"
 short = "straight knurl"
+[tools.knurl-straight-40tpi]  # MHA-PD-08 STRAIGHT KNURL 40 TPI (owner ruling 2026-11-29, #3902)
+description = "Straight 40 TPI knurl wheel, 1/2 in diameter x 3/16 in wide x 3/16 in hole"
+short = "40 TPI knurl"
+[tools.knurl-holder-bump-1-2]  # MHA-PD-08 STRAIGHT KNURL 40 TPI (owner ruling 2026-11-29, #3902)
+description = "Bump-type single-wheel knurling holder, 1/2 in square shank, for 1/2 x 3/16 x 3/16 wheels"
+short = "knurling holder"
 [tools.pd-latch-hook-former]  # MHA-PD-14 R3.13 ±.02, R.38 ±.02
 description = "Shop-made latch-hook former: R3.13 roll and R.38 tab form"
 [tools.pd-platen-clip-bow-former]  # MHA-PD-03 FORMED, 6X (R1.36), .06 BOW RISE
@@ -128,8 +134,8 @@ short = "bow former"
 [tools.pd-rack-pinion-cutting-arbor]  # inventory fixtures.pd-rack-pinion-cutting-arbor
 description = "Shop-made work arbor with two backing discs for cutting the MHA-PD-06 teeth"
 
-# --- MHA-PD-24/-25 transgear bushings (cad/process/pd_transgear_*_bushing) --
-# The Ø.1260-.1265 running bores on the MHA-PD-23 pin, drilled #31 and reamed
+# --- MHA-PD-24 transgear rear bushing (cad/process/pd_transgear_rear_bushing) -
+# The Ø.1260-.1265 running bore on the MHA-PD-23 pin, drilled #31 and reamed
 # .1260 from the tailstock (C36000, dry). LittleMachineShop "Cutting Speeds"
 # (read live 2026-11-22, lathe.toml header), Drilling & Reaming, Brass
 # (C36000): drilling and reaming both 160-175 ft/min. The low end asks about
@@ -148,6 +154,42 @@ material = "lathe-c360"
 sfm = 160
 feed = "tailstock quill by hand, slow and light; withdraw with the spindle running"
 fluid = "ream"
+
+# --- MHA-PD-30 transgear thrust washer (cad/process/pd_transgear_thrust_washer)
+# The #30 DRILL THRU from the tailstock in 1018: LittleMachineShop "Cutting
+# Speeds" (read live 2026-11-22, lathe.toml header), Drilling & Reaming, Low
+# Carbon Steel (1018), 60 ft/min as shop/lathe.toml's 1018 drill rows: about
+# 1,780 rpm at .1285. The hole is .135 deep, about one diameter: one steady
+# feed, no peck. The drill is common.toml tools.riser-drill-30.
+[settings.lathe-drill-30-1018]
+tool = "riser-drill-30"
+material = "lathe-1018-cold-finished"
+sfm = 60
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
+
+# --- MHA-PD-29 transgear front nut (cad/process/pd_transgear_front_nut) -----
+# The #43 (.089 in, tools.jig-drill-43), the #4-40 tap drill, from the
+# tailstock in C36000: LittleMachineShop "Cutting Speeds" (read live
+# 2026-11-22, lathe.toml header), Drilling & Reaming, Brass (C36000),
+# 160 ft/min as the MHA-PD-24 #31 row above; .45 deep, about five
+# diameters: pecked every .09 in the plan.
+[settings.lathe-drill-43-c360]
+tool = "jig-drill-43"
+material = "lathe-c360"
+sfm = 160
+feed = "tailstock quill by hand, light and steady"
+fluid = "drill"
+# The 2X 1/16 spanner holes on the PM-30MV: the sources of the MHA-PD-26
+# block below (LittleMachineShop Brass (C36000) 160-175 ft/min, 9780 rpm on
+# the 1/16, so the spindle's 2800; AutoDrill row Brass, 1/16 in .001 in/rev):
+# 2800 × .001 = 2.8 in/min, as the MHA-PD-17 3/64 row.
+[settings.pd-nut-drill-1-16-c360]
+fluid = "drill"
+tool = "drill-1-16"
+material = "lathe-c360"
+rpm = 2800
+feed = "2.8 in/min"
 
 # --- MHA-PD-23 transgear pin (cad/process/pd_transgear_pin) -----------------
 # Turned from the 1/4 in 1018 bar. Speeds: lathe.toml header (LittleMachineShop
@@ -190,22 +232,42 @@ feed = "cross-slide handwheel, light and steady"
 fluid = "form"
 
 # --- MHA-PD-13 transgear thumbnut (cad/process/pd_transgear_thumbnut) ---------
-# The #29 tap drill and the 90° chamfer mill's countersinks from the tailstock
+# The #7 tap drill and the 3/8 in 90° countersink from the tailstock
 # (C36000, dry): LittleMachineShop "Cutting Speeds" (read live 2026-11-22,
 # lathe.toml header), Drilling & Reaming, Brass (C36000), 160-175 ft/min; both
-# clamp to the lathe's 2200 rpm top speed.
-[settings.lathe-drill-29-c360]
-tool = "jig-drill-29"
+# clamp to the lathe's 2200 rpm top speed.  The 1/4-20 thread (owner ruling
+# 2026-11-29, #3902) wants a Ø.26 countersink, past the 1/4 in chamfer
+# mill's reach.
+[tools.countersink-90-3-8]  # MHA-PD-13 Ø.27 MAX X 90° BOTH ENDS; inventory tools.countersink-90-3-8
+description = "3/8 in 90° HSS single-flute countersink, 1/4 in shank"
+short = "countersink"
+diameter_mm = 9.525
+[settings.lathe-drill-7-c360]
+tool = "jig-drill-7"
 material = "lathe-c360"
 sfm = 160
 feed = "tailstock quill by hand, pecking"
 fluid = "drill"
 [settings.lathe-csk-c360]
-tool = "chamfer-mill-330ch-1-4-90"
+tool = "countersink-90-3-8"
 material = "lathe-c360"
 sfm = 160
 feed = "tailstock quill by hand, light; a turn's dwell at depth"
-fluid = "mill"
+fluid = "drill"
+# The concave neck (owner ruling 2026-11-29, #3902, operation video
+# 2:07/3:35) with one shop-ground form tool: the R7/32 (.219) arc across its
+# whole .325-.330 width, plunged once to the waist.  Hand-fed like the R.024
+# groover's form plunge (mg.toml settings.fixture-form-r024-c360): an
+# authored 300 rpm, 43 ft/min on the Ø.55 blank.  No maker's figure.
+[tools.form-tool-r219]  # MHA-PD-13 (R.22) neck form; inventory tools.form-tool-r219
+description = "Shop-ground HSS neck form tool: R7/32 (.219) convex arc across a .325-.330 in wide nose, from a 3/8 x 3/8 in blank"
+short = "neck form tool"
+[settings.lathe-form-r219-c360]
+tool = "form-tool-r219"
+material = "lathe-c360"
+rpm = 300
+feed = "cross slide by hand, slow and steady"
+fluid = "form"
 # Straight knurling the Ø.81 head: Accu-Trak "Speeds & Feeds for Knurling"
 # (https://accu-trak.com/speeds-feeds-for-knurling, read 2026-11-22) caps form
 # knurling at about 150 ft/min and its "Knurling Tips" start slow with a firm
@@ -223,8 +285,13 @@ fluid = "knurl"
 # downcut-c260): the MHA-DT-03-TL-02 comb cuts with them too (#3740).
 
 # --- MHA-PD-22 drive collar (cad/process/pd_transgear_drive_collar/plan.toml) -
-# Lathe: facing, turning and parting take shop/lathe.toml's C360 rows; the
-# lathe drills no hole (the bore is drilled last on the mill).
+# Lathe: facing, turning and parting take shop/lathe.toml's C360 rows, the
+# centre drill lathe.toml's lathe-centre-c360 and the B drill this file's
+# lathe-drill-b-c360. The bore's .2510 reamer (dt.toml tools.reamer-2510,
+# the owned over/under set's member) in the tailstock: the same
+# LittleMachineShop row's 160 ft/min, fed by hand as lathe-ream-1260-c360
+# (owner ruling 2026-11-29, #3902: the bore reamed .2510 for MHA-PD-08's
+# knurled press).
 # Mill (PM-30MV low belt, 100-2800 rpm): LittleMachineShop "Cutting Speeds"
 # (read live 2026-11-22, lathe.toml header), Drilling & Reaming, Brass
 # (C36000): drilling 160-175 ft/min; AutoDrill "Suggested drilling feed
@@ -235,12 +302,17 @@ fluid = "knurl"
 #   so 2800; .001 in/rev: 2.8 in/min.
 # - #43 (.089 in) and #53 (.0595 in): 160 ft/min is 6870 and 10270 rpm, so
 #   2800; .001 in/rev: 2.8 in/min.
-# - #11 (.191 in), the bore: 160 ft/min is 3200 rpm, so 2800; .191 lies
-#   between the 1/8 and 1/4 in columns, .003 in/rev: 8.4 in/min.
 # - .0930 and .0615 chucking reamers (to buy): the same row's 160 ft/min is
 #   the ceiling; the author reams at half the spindle's 2800, 1400 rpm (34
 #   and 23 ft/min), at the 1/16 in column's .001 in/rev: 1.4 in/min, fed in
-#   and fed out.
+#   and fed out. The collar now runs only the #43 and the .0930; the #53 and
+#   .0615 rows stay for the plans that still name them.
+[settings.lathe-ream-2510-c360]
+tool = "reamer-2510"
+material = "lathe-c360"
+sfm = 160
+feed = "tailstock quill by hand, slow and light; withdraw with the spindle running"
+fluid = "ream"
 [settings.pd-collar-spot-c360]
 fluid = "drill"
 tool = "jig-spot"
@@ -271,12 +343,6 @@ tool = "reamer-0615"
 material = "lathe-c360"
 rpm = 1400
 feed = "1.4 in/min"
-[settings.pd-collar-drill-11-c360]
-fluid = "drill"
-tool = "drill-11"
-material = "lathe-c360"
-rpm = 2800
-feed = "8.4 in/min"
 
 # --- MHA-PD-17 disc hub (cad/process/pd_transgear_disc_hub/plan.toml) --------
 # Lathe: facing, turning, the centre drill, the N drill and parting take
@@ -297,8 +363,8 @@ sfm = 300
 feed_mm_rev = 0.0635
 feed_unit = "in/rev"
 # Mill (PM-30MV low belt, 100-2800 rpm), the rows the MHA-PD-22 block above
-# cites: #51 (.067 in) and #56 (.0465 in) at 160 ft/min are 9120 and 13140
-# rpm, so 2800; the AutoDrill 1/16 in column's .001 in/rev (the #56 under
+# cites: #51 (.067 in) and 3/64 (.0469 in) at 160 ft/min are 9120 and 13030
+# rpm, so 2800; the AutoDrill 1/16 in column's .001 in/rev (the 3/64 under
 # the first column takes it): 2.8 in/min.
 [settings.pd-hub-drill-51-c360]
 fluid = "drill"
@@ -306,36 +372,37 @@ tool = "drill-51"
 material = "lathe-c360"
 rpm = 2800
 feed = "2.8 in/min"
-[settings.pd-hub-drill-56-c360]
+[settings.pd-hub-drill-3-64-c360]
 fluid = "drill"
-tool = "drill-56"
+tool = "drill-3-64"
 material = "lathe-c360"
 rpm = 2800
 feed = "2.8 in/min"
-# MHA-PD-17's flat with the owned Kyocera 1800.0625.200 1/16 in (.0625)
-# 4-flute carbide square end mill, .200 in of flutes, 1/8 in shank, 1-1/2 in
-# OAL, 30° helix (cad/config/shop-equipment/tools-cutting.toml
-# tools.endmill-kyocera-1800-1-16, on hand, #3739; replaces MSC 35497056):
-# pd-transgear-disc-hub-02-pin-hole needs only .10 in (2.54 mm) of flute reach above the flat, well inside
-# its .200 in (5.08 mm) flutes. Speed and feed keep the conservative miniature
-# carbide plunge figure from Harvey Tool Speeds & Feeds, Miniature End Mills -
-# Square - Long Reach, Stub Flute, 9x Reach Multiple (W.C. Chapman's copy,
-# read 2026-11-21), row Brass (C2xxxx-C4xxxx): 500 SFM, .062 in Slotting
-# .00035 in/tooth. Plunged at the spindle's 2800 rpm and .0005 in/rev (half a
-# drill's feed, an end mill plunged off square): .0005 / 4 = .000125 in/tooth,
-# well under the table's figure; 2800 × .0005 = 1.4 in/min.
+# The set-screw tap's spot: the #1 of the carbide centre drill set, whose
+# 1/8 body clears the flange beside the tap (the #2's 3/16 does not), at
+# the spots' 2800 rpm and .001 in/rev.
+[settings.pd-hub-spot-1-c360]
+fluid = "drill"
+tool = "centre-drills-carbide-60"
+material = "lathe-c360"
+rpm = 2800
+feed = "2.8 in/min"
+# Setup 3's workholding (design F's .150 base step is under the shop's
+# least vise grip): ownership and the making are cad/config/shop-equipment/
+# fixtures.toml, same key.
+[tools.pd-transgear-disc-hub-flange-mandrel]  # inventory fixtures.pd-transgear-disc-hub-flange-mandrel
+description = "Shop-made flange mandrel for MHA-PD-17: a 1/2 in round body with a Ø.3125 pilot on its seat face, tapped #8-32, with an #8-32 socket head cap screw and a brass #10 washer to clamp the hub down"
+short = "flange mandrel"
+# The owned Kyocera 1800.0625.200 1/16 in (.0625) 4-flute carbide square end
+# mill, .200 in of flutes, 1/8 in shank, 1-1/2 in OAL, 30° helix
+# (cad/config/shop-equipment/tools-cutting.toml
+# tools.endmill-kyocera-1800-1-16, on hand, #3739).
 [tools.endmill-kyocera-1800-1-16]
 description = "1/16 in (.0625) 4-flute carbide square end mill, .200 in LOC, 1-1/2 in OAL, 1/8 in shank (Kyocera 1800.0625.200)"
 short = "1/16 end mill"
 diameter_mm = 1.5875
 flute_length_mm = 5.08
 helix_deg = 30
-[settings.pd-hub-plunge-1-16-c360]
-fluid = "mill"
-tool = "endmill-kyocera-1800-1-16"
-material = "lathe-c360"
-rpm = 2800
-feed = "1.4 in/min"
 
 # --- Stock the process plans name (stock_refs) ---------------------------------
 # One record per cad/config/shop-equipment/stock-*.toml key a plan names, so
@@ -350,6 +417,8 @@ description = "1018 cold-finish carbon steel, flat bar, 3/8 x 1 in"
 description = "1018 cold-finish carbon steel, flat bar, 3/8 x 1/2 in"
 [stock.1018-ground-flat-3-8x1]
 description = "AISI 1018 cold-finished steel, precision ground, flat bar, 3/8 x 1 in"
+[stock.1018-round-3-4]
+description = "1018 cold-finish carbon steel, round bar, 3/4 in"
 [stock.1018-strip-1-16x5-8]
 description = "AISI 1018 cold-drawn low-carbon steel, flat bar, 1/16 x 5/8 in"
 [stock.c260-h02-strip-032x2]

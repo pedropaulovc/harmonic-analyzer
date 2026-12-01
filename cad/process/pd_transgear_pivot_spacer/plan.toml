@@ -34,7 +34,7 @@ title = "Transgear Pivot Spacer"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "C36000 free-machining brass round bar, H02 half hard, 1/2 in"
-stock = "Lot: {{process.quantity:d}} spacer. Ø{{process.stock_dia_in:.3dot}} bar, shared with MHA-PD-24, MHA-PD-25 and MHA-MG-11."
+stock = "Lot: {{process.quantity:d}} spacer. Ø{{process.stock_dia_in:.3dot}} bar, shared with MHA-PD-24, MHA-PD-29 and MHA-MG-11."
 shop = "../shop"
 stock_refs = ["c360-round-1-2"]
 material_key = "lathe-c360"
@@ -69,7 +69,7 @@ stock_dia_in = 0.5
 bond_clearance_min_in = 0.0035
 bond_clearance_max_in = 0.0085
 # A working piece sawn off the 12 in bar on hand (stock-bought.toml
-# c360-round-1-2 length_in, shared with MHA-PD-24, MHA-PD-25 and MHA-MG-11):
+# c360-round-1-2 length_in, shared with MHA-PD-24, MHA-PD-29 and MHA-MG-11):
 # short enough to stand behind the jaws (the fleet's 10 in limit), and with
 # the two 3 in bushing pieces and the 1 in pusher it leaves 1 in of the bar.
 bar_length_in = 4.0

@@ -25,8 +25,9 @@ SHANK_LEN = 0.25 * IN
 LENGTH_MINUS = 0.03 * IN
 MAJOR = 0.060 * IN
 PITCH = IN / 80.0
-# MHA-PD-17 flange .094 (title block 3-place +/-.005); MHA-PD-06 face .118 +/-.005.
-FLANGE = 0.094 * IN
+# MHA-PD-17 flange .060 (title block 3-place +/-.005; owner ruling 2026-11-29,
+# #3902); MHA-PD-06 face .118 +/-.005.
+FLANGE = 0.060 * IN
 FACE = 0.118 * IN
 THREE_PLACE = printed_band_mm(3, unit="in")
 # MHA-PD-06's tap mouths: a .004 burr break on each, its loss counted from the
@@ -43,18 +44,19 @@ def _exec_fresh(module) -> None:
 
 
 def test_uncut_stock_tip_stands_proud_of_the_disc_rear_face() -> None:
-    """Negative control on the old joint: the longest stock on the thinnest
-    flange and disc stands .048 proud of the disc's rear face, into the
-    platen's path; the shortest on the thickest stops .002 inside."""
+    """Negative control on the uncut joint: the longest stock on the
+    thinnest flange and disc stands .082 proud of the disc's rear face, into
+    the platen's path; the shortest on the thickest still stands .032 proud,
+    so every stock screw is cut."""
     proud = SHANK_LEN - (FLANGE - THREE_PLACE) - (FACE - THREE_PLACE)
     inside = (FLANGE + THREE_PLACE) + (FACE + THREE_PLACE) - (SHANK_LEN - LENGTH_MINUS)
-    assert proud == pytest.approx(0.048 * IN, abs=1e-9)
-    assert inside == pytest.approx(0.002 * IN, abs=1e-9)
+    assert proud == pytest.approx(0.082 * IN, abs=1e-9)
+    assert inside == pytest.approx(-0.032 * IN, abs=1e-9)
     assert screw.STOCK_TIP_PROUD_MAX == pytest.approx(proud)
     assert screw.STOCK_TIP_INSIDE_REAR_MAX == pytest.approx(inside)
-    # Proud stock is outside the cut window; the shortest needs no cut.
+    # All stock stands proud of the cut window; none stops short of it.
     assert not screw.TIP_BELOW_REAR_FACE[0] <= -proud
-    assert screw.TIP_BELOW_REAR_FACE[0] <= inside <= screw.TIP_BELOW_REAR_FACE[1]
+    assert inside < screw.TIP_BELOW_REAR_FACE[0]
 
 
 def test_cut_tips_sit_inside_the_disc_and_keep_one_and_a_half_d() -> None:
@@ -94,9 +96,9 @@ def test_a_disc_too_thin_for_the_cut_screw_is_refused(monkeypatch) -> None:
 
 
 def test_a_stock_screw_stopping_short_of_the_window_is_refused(monkeypatch) -> None:
-    # A disc that may run .016 thick leaves the shortest stock .013 inside:
+    # A disc that may run .168 thick leaves the shortest stock .013 inside:
     # no cut can bring it back into the window.
-    monkeypatch.setattr(disc, "FACE_WIDTH_MAX", FACE + 0.016 * IN)
+    monkeypatch.setattr(disc, "FACE_WIDTH_MAX", FACE + 0.050 * IN)
     with pytest.raises(AssertionError, match="MHA-SH-VN-59 DiscScrew tip .* shortest"):
         _exec_fresh(screw)
 
@@ -105,9 +107,12 @@ def test_platen_float_checked_by_leaves_keeps_the_disc_clear_of_the_platen() -> 
     """Owner ruling 2026-11-28 (Pedro), audit part 2 question C4 option B:
     frameless MHA-PD-20 spacer, rails .383 +.000/-.003, check "A .004 LEAF
     ENTERS AND A .013 LEAF DOES NOT". The air is the assembly's statistical
-    disc-to-platen stack with the float at the .013 leaf: 0.0409 on this
-    stack (the MHA-PD-17 spigot length at the title block), 0.051 on the stack
-    the owner's sketch read. His 2026-11-24 .017 leaf gives -0.117 here."""
+    disc-to-platen stack with the float at the .013 leaf: 0.1020 on this
+    stack since design F (owner ruling 2026-11-30, #3902: the shim window
+    left the stack and the hub's rock, frozen by its set screw, is a set
+    tolerance, delegated ruling 2026-11-30 (Main)); 0.0403 before it, 0.051
+    on the stack the owner's sketch read. His 2026-11-24 .017 leaf closes
+    it (about -0.06 here)."""
     import build_pd_paper_drive_assembly as assembly
 
     assert guide.LOCK_GAP_FIT == pytest.approx((0.004 * IN, 0.013 * IN))
@@ -116,7 +121,7 @@ def test_platen_float_checked_by_leaves_keeps_the_disc_clear_of_the_platen() -> 
         guide.LOCK_GAP_FIT[1] * assembly.PLATEN_YAW_LEVER
     )
     assert assembly.DISC_PLATEN_AIR >= assembly.DISC_PLATEN_AIR_MIN
-    assert assembly.DISC_PLATEN_AIR == pytest.approx(0.0409, abs=5e-4)
+    assert assembly.DISC_PLATEN_AIR == pytest.approx(0.1020, abs=5e-4)
     # As made, rail .380-.383 on bar .371-.375 (#1563 option C): .005 to
     # .012, inside the two leaves on every part the sheets allow.
     as_made = ((0.383 - 0.003) * IN - 0.375 * IN, 0.383 * IN - 0.371 * IN)

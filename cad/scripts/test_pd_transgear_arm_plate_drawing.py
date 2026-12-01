@@ -151,7 +151,7 @@ def test_the_worst_case_walls_hold_at_the_printed_bands() -> None:
     brk = geometry.OUTLINE_EDGE_BREAK_MAX_MM
     assert brk == pytest.approx(0.254) and arm.DRILL_RUN_OFF_DEG == 0.3
     press_r_max = (geometry.PRESS_HOLE_DIA + geometry.PRESS_HOLE_LIMITS[1]) / 2.0
-    # The face-A mouth's .015 X 45° lead-in at its .XXX upper limit (.020)
+    # The face-A mouth's .02 X 45° lead-in at its .XX upper limit (.030)
     # governs that mouth over the title block's .010 break.
     chamfer_max = bush.PRESS_HOLE_MOUTH_CHAMFER_MAX
     assert max(geometry.PRESS_HOLE_CHAMFER_LIMITS) == chamfer_max > brk
@@ -292,16 +292,16 @@ def test_the_flat_plate_needs_no_section() -> None:
 def test_the_press_hole_chamfer_is_the_bushs_and_is_modelled_and_printed(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The face-A mouth's .015 X 45° lead-in (#2425): sized by the bush
+    """The face-A mouth's .02 X 45° lead-in (#2425): sized by the bush
     geometry, cut natively on the part (its volume in the build's and the
     mass oracle's), and printed in the press hole's callout."""
-    assert geometry.PRESS_HOLE_CHAMFER == bush.PRESS_HOLE_MOUTH_CHAMFER == pytest.approx(0.381)
-    assert geometry.PRESS_HOLE_CHAMFER_PLACES == bush.PRESS_HOLE_MOUTH_CHAMFER_PLACES == 3
+    assert geometry.PRESS_HOLE_CHAMFER == bush.PRESS_HOLE_MOUTH_CHAMFER == pytest.approx(0.508)
+    assert geometry.PRESS_HOLE_CHAMFER_PLACES == bush.PRESS_HOLE_MOUTH_CHAMFER_PLACES == 2
     c, r = geometry.PRESS_HOLE_CHAMFER, geometry.PRESS_HOLE_DIA / 2.0
     # Pappus: the c x c triangle's area about K at its centroid's radius.
     assert geometry.PRESS_HOLE_CHAMFER_VOLUME_MM3 == pytest.approx(math.pi * c * c * (r + c / 3.0))
     assert part.PRESS_HOLE_CHAMFER_VOLUME_MM3 is geometry.PRESS_HOLE_CHAMFER_VOLUME_MM3
-    assert ".015 X 45\u00b0 AT FACE A" in drawing.PLAN_CALLOUTS["PressHoleDia"].splitlines()
+    assert ".02 X 45\u00b0 AT FACE A" in drawing.PLAN_CALLOUTS["PressHoleDia"].splitlines()
     chamfered = geometry.nominal_material_properties()["volume_mm3"]
     monkeypatch.setattr(geometry, "PRESS_HOLE_CHAMFER_VOLUME_MM3", 0.0)
     plain = geometry.nominal_material_properties()["volume_mm3"]
@@ -734,26 +734,25 @@ def test_the_callouts_name_each_fit_and_the_matched_pair() -> None:
     assert press is notes.PRESS_HOLE_CALLOUT
     assert press.splitlines()[0] == "REAM THRU, PRESS FIT"
     # Reamed with the set reamer: no band, no interference range; the fit
-    # rides on the process line and the two lines of words give the
-    # three-place chamfer its function (rule 3) and say the mate is turned
-    # to this bore, in rule 4's words (its acceptance prints once, on
-    # MHA-PD-28).  No necessity reason is printed: it is in the register.
+    # rides on the process line and the one line of words says the mate is
+    # turned to this bore, in rule 4's words (its acceptance prints once, on
+    # MHA-PD-28).  The two-place chamfer needs no stated function (rule 3).
+    # No necessity reason is printed: it is in the register.
     assert press.splitlines()[2:] == [
-        f"CLEARS {numbers['BUSH_NUMBER']} SHOULDER ROOT",
         f"{numbers['BUSH_NUMBER']} IS TURNED TO THIS BORE",
     ]
-    for word in ("HOLDS", "KEEPS", "SETS", "FASTENER"):
+    for word in ("HOLDS", "KEEPS", "SETS", "FASTENER", "CLEARS"):
         assert word not in press, word
     # The chamfer's window: over the bush's root radius, under the leg that
-    # still leaves a shoulder land; no two-place value fits inside it.
+    # still leaves a land on the Ø.64 shoulder (owner ruling 2026-11-29,
+    # #3902); .02 +/-.01 is the two-place value inside it, so no third place.
     low = bush.SHOULDER_ROOT_R_MAX_MM / 25.4
     high = (
-        (bush.HUB_DIA / 25.4 - 0.01) - (bush.PRESS_DIA + max(bush.PRESS_HOLE_BAND)) / 25.4
+        (bush.SHOULDER_DIA / 25.4 - 0.01) - (bush.PRESS_DIA + max(bush.PRESS_HOLE_BAND)) / 25.4
     ) / 2.0 - 0.010
-    assert low == pytest.approx(0.005) and high == pytest.approx(0.0255, abs=1e-4)
-    for nominal in (0.01, 0.02):
-        assert not (low <= nominal - 0.01 and nominal + 0.01 <= high), nominal
-    assert low <= 0.015 - 0.005 and 0.015 + 0.005 <= high
+    assert low == pytest.approx(0.005) and high == pytest.approx(0.0855, abs=1e-4)
+    assert not low <= 0.01 - 0.01
+    assert low <= 0.02 - 0.01 and 0.02 + 0.01 <= high
     assert max(map(len, press.splitlines())) <= 33
     assert "INTERFERENCE" not in press and not re.search(r"\.\d{4}", press)
     locator = flat(drawing.LOCATOR_CALLOUT)
@@ -966,7 +965,7 @@ def test_the_plate_feature_bands_are_the_printed_ones() -> None:
     f = export_features.requirement_manifest("pd_transgear_arm_plate")["features"]
     assert f["rear_face"]["thickness"] == pytest.approx([_in(0.192), _in(0.202)], abs=1e-3)
     assert f["press_hole"]["dia"] == pytest.approx([_in(0.4385), _in(0.4390)], abs=1e-4)
-    assert f["press_hole"]["chamfer_leg"] == pytest.approx([_in(0.010), _in(0.020)])
+    assert f["press_hole"]["chamfer_leg"] == pytest.approx([_in(0.010), _in(0.030)])
     assert f["press_hole"]["chamfer_at"] == "face_a" and f["press_hole"]["thru"] is True
     assert f["outline"]["end_r"] == pytest.approx([_in(0.48), _in(0.50)], abs=1e-3)
     assert f["outline"]["edge_left_x"] == pytest.approx([_in(0.74), _in(0.76)], abs=1e-3)

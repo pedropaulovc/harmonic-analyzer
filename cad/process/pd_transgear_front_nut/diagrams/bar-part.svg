@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- To scale, 300 px/in along and across the axis, from above (the cross-slide at the bottom): the bar, the outside, the bevel and the tapped hole to Z-.45 as before; the 1/16 P1 blade (blade_width_in, 18.75 px) seen edge on, its tailstock-side face at Z-.900 (slug_in), its tip on the axis; its body and holder are schematic and drawn short to a break line. The slug: Z0 back to the blade, the nut, its Setup 4 kerf and the uncut stub. The jaw fronts 1.075 behind Z0. Styles: prechips.palette. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 1, Op 100: part the slug off at Z-.9000 (to scale, 300 px/in)</text>
+  <rect class="fixture-vise" x="61.5" y="84" width="56" height="242"/>
+  <rect class="clamp" x="117.5" y="96" width="40" height="34"/>
+  <rect class="clamp" x="117.5" y="280" width="40" height="34"/>
+  <path class="part-rest" d="M30 130L191.25 130L191.25 280L30 280L30 272.86L27 265.71L30 258.57L27 251.43L30 244.29L27 237.14L30 230L27 222.86L30 215.71L27 208.57L30 201.43L27 194.29L30 187.14L27 180L30 172.86L27 165.71L30 158.57L27 151.43L30 144.29L27 137.14Z"/>
+  <rect class="part-kept" x="210" y="130" width="174" height="150"/>
+  <path class="part-kept" d="M384 137.5L468 137.5L480 141.87L480 268.13L468 272.5L384 272.5Z"/>
+  <rect class="holes" x="345" y="191.65" width="135" height="26.7"/>
+  <line class="centre-line" x1="20" y1="205" x2="740" y2="205"/>
+  <path class="cutter" d="M191.25 205L210 205L210 380L191.25 380Z"/>
+  <line class="arrow" x1="226" y1="330" x2="226" y2="290"/>
+  <line class="datum" x1="480" y1="72" x2="480" y2="128"/>
+  <text class="datum-label" x="474" y="84" text-anchor="end">Z0 the front face</text>
+  <text class="label" x="260" y="330">P1 blade, 1/16, its tailstock-side</text>
+  <text class="label" x="260" y="346">face at Z-{{process.slug_in:.3dot}}, tip on centre height</text>
+  <line class="leader" x1="258" y1="334" x2="202" y2="300"/>
+  <circle class="leader-dot" cx="202" cy="300" r="2"/>
+  <line class="dims" x1="210" y1="112" x2="480" y2="112"/>
+  <line class="dims" x1="210" y1="106" x2="210" y2="126"/>
+  <line class="dims" x1="480" y1="106" x2="480" y2="137"/>
+  <text class="label" x="40" y="56">the slug, {{process.slug_in:.2dot}}: the nut, its kerf and</text>
+  <text class="label" x="40" y="72">the uncut stub the vise grips</text>
+  <line class="leader" x1="150" y1="76" x2="300" y2="112"/>
+  <circle class="leader-dot" cx="300" cy="112" r="2"/>
+</svg>

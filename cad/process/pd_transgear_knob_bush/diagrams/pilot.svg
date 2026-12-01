@@ -1,26 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
-  <!-- To scale, 300 px/in, from above (the cross-slide at the bottom): the Ø.625 bar about 1 in out (pilot_stickout_in; jaw fronts drawn .985 behind the squared end), the pilot Ø.44 (pilot_rough_dia_in) .06 long (pilot_length_in). The AR tool is schematic (not on record), its point at the pilot's diameter at the end of its pass, feeding toward the chuck. The 3-jaw's body and jaws are schematic. MHA-PD-19 is offered to the pilot in Op 20 (a later moment) and is not drawn. -->
-  <rect class="paper" x="0" y="0" width="760" height="360"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
+  <!-- To scale, 300 px/in, from above (the cross-slide at the bottom): the Ø.750 bar about 1 in out (pilot_stickout_in; jaw fronts drawn .985 behind the squared end), the pilot Ø.44 (pilot_rough_dia_in) .06 long (pilot_length_in). The AR tool is schematic (not on record), its point at the pilot's diameter at the end of its pass, feeding toward the chuck. The 3-jaw's body and jaws are schematic. MHA-PD-19 is offered to the pilot in Op 20 (a later moment) and is not drawn. -->
+  <rect class="paper" x="0" y="0" width="760" height="380"/>
   <text class="title" x="20" y="22">Setup 1, Op 10: the AR tool turns the pilot on the bar's end (to scale, 300 px/in)</text>
-  <rect class="fixture-vise" x="168.5" y="45.25" width="56" height="279.5"/>
-  <path class="part-rest" d="M30 91.25L542 91.25L542 278.75L30 278.75L27 271.54L30 264.33L27 257.12L30 249.9L27 242.69L30 235.48L27 228.27L30 221.06L27 213.85L30 206.63L27 199.42L30 192.21L27 185L30 177.79L27 170.58L30 163.37L27 156.15L30 148.94L27 141.73L30 134.52L27 127.31L30 120.1L27 112.88L30 105.67L27 98.46Z"/>
-  <rect class="part-rest" x="542" y="119" width="18" height="132"/>
-  <rect class="part-removed" x="542" y="91.25" width="18" height="27.75"/>
-  <rect class="part-removed" x="542" y="251" width="18" height="27.75"/>
-  <rect class="clamp" x="224.5" y="57.25" width="40" height="34"/>
-  <rect class="clamp" x="224.5" y="278.75" width="40" height="34"/>
-  <line class="centre-line" x1="20" y1="185" x2="740" y2="185"/>
-  <path class="cutter" d="M542 251L572 263L572 351L564 348L556 351L548 351L548 275Z"/>
-  <line class="arrow" x1="612" y1="311" x2="582" y2="311"/>
-  <text class="label" x="522" y="296" text-anchor="end">AR: face the sawn end, then turn the first</text>
-  <text class="label" x="522" y="312" text-anchor="end">{{process.pilot_length_in:.2dot}} to Ø{{process.pilot_rough_dia_in:.4dot}}, feeding toward the chuck</text>
-  <line class="leader" x1="524" y1="292" x2="554" y2="301"/>
-  <circle class="leader-dot" cx="554" cy="301" r="2"/>
+  <rect class="fixture-vise" x="168.5" y="41.5" width="56" height="317"/>
+  <path class="part-rest" d="M30 87.5L542 87.5L542 312.5L30 312.5L27 305L30 297.5L27 290L30 282.5L27 275L30 267.5L27 260L30 252.5L27 245L30 237.5L27 230L30 222.5L27 215L30 207.5L27 200L30 192.5L27 185L30 177.5L27 170L30 162.5L27 155L30 147.5L27 140L30 132.5L27 125L30 117.5L27 110L30 102.5L27 95Z"/>
+  <rect class="part-rest" x="542" y="134" width="18" height="132"/>
+  <rect class="part-removed" x="542" y="87.5" width="18" height="46.5"/>
+  <rect class="part-removed" x="542" y="266" width="18" height="46.5"/>
+  <rect class="clamp" x="224.5" y="53.5" width="40" height="34"/>
+  <rect class="clamp" x="224.5" y="312.5" width="40" height="34"/>
+  <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
+  <path class="cutter" d="M542 266L572 278L572 366L564 363L556 366L548 366L548 290Z"/>
+  <line class="arrow" x1="612" y1="326" x2="582" y2="326"/>
+  <text class="label" x="522" y="311" text-anchor="end">AR: face the sawn end, then turn the first</text>
+  <text class="label" x="522" y="327" text-anchor="end">{{process.pilot_length_in:.2dot}} to Ø{{process.pilot_rough_dia_in:.4dot}}, feeding toward the chuck</text>
+  <line class="leader" x1="524" y1="307" x2="554" y2="316"/>
+  <circle class="leader-dot" cx="554" cy="316" r="2"/>
   <text class="label" x="380" y="48">the pilot, left over MHA-PD-19's hole; Op 20 brings it down</text>
   <text class="label" x="380" y="64">with the 220 strip on the file, Op 40 faces it off</text>
-  <line class="leader" x1="470" y1="64" x2="551" y2="125"/>
-  <circle class="leader-dot" cx="551" cy="125" r="2"/>
-  <text class="label" x="20" y="344">3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, about {{process.pilot_stickout_in:g}} in out</text>
-  <line class="leader" x1="140" y1="332" x2="244.5" y2="302.75"/>
-  <circle class="leader-dot" cx="244.5" cy="302.75" r="2"/>
+  <line class="leader" x1="545" y1="74" x2="551" y2="140"/>
+  <circle class="leader-dot" cx="551" cy="140" r="2"/>
+  <text class="label" x="20" y="372">3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, about {{process.pilot_stickout_in:g}} in out</text>
+  <line class="leader" x1="140" y1="360" x2="244.5" y2="329.5"/>
+  <circle class="leader-dot" cx="244.5" cy="329.5" r="2"/>
 </svg>

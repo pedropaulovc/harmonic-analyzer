@@ -1,7 +1,7 @@
 r"""Create the manufacturing drawing for the transgear rear bushing (MHA-PD-24).
 
 A turned brass ring: Ø.35 O.D. over a reamed Ø.126 bore, its length printed
-to the band that holds the shim count, under the stack callout.  The profile
+±.001 under the stack callout (it sets the disc's station).  The profile
 lies as it sits in the lathe (axis horizontal): the ``*Top`` view turned a
 quarter turn, so model +Z runs LEFT and the arm face (z 0) is the profile's
 right end, the sleeve face its left end.  The sleeve face carries its thrust
@@ -66,6 +66,7 @@ from pd_transgear_rear_bushing_spec import (
     DRAWING_PRECISION_BY_NAME,
     ISOMETRIC_VIEW_SCALE,
     LENGTH,
+    LENGTH_BAND,
     LENGTH_CALLOUT,
     OD,
     SURFACE_FINISHES,
@@ -172,8 +173,8 @@ requirement(
         "plane": ({"frame": "model", "axis": "z", "value": 0.0}, ("LENGTH",)),
         "outward": ([0.0, 0.0, -1.0], ("LENGTH",)),
         "length": (
-            limits(LENGTH, _P["RingLength"], unit=UNIT),
-            ("LENGTH", "UNIT", (_SELF, "PROFILE_KEEP")),
+            limits(LENGTH, _P["RingLength"], (LENGTH_BAND, -LENGTH_BAND), unit=UNIT),
+            ("LENGTH", "LENGTH_BAND", (_SELF, "PROFILE_KEEP")),
         ),
         "length_nominal": (LENGTH, ("LENGTH",)),
         "length_from": ("datum_end", ((_SELF, "PROFILE_KEEP"),)),

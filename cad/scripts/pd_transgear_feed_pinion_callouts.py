@@ -36,7 +36,6 @@ from pd_transgear_feed_pinion_spec import (
     TOOTHSPACE_GAUGE_DIA_MM,
     TOOTH_SPACE_RUNOUT_TIR_MM,
 )
-from pd_transgear_pin_spec import FRONT_BUSHING_NUMBER
 
 # The screwed feed rack (#2410), read from its registry row.  It lives here,
 # not in the spec, so naming it re-keys only this sheet; the spec's unread
@@ -82,29 +81,31 @@ HUB_NAME = "DISC HUB"
 BOSS_REF_PREFIX = "(<MOD-DIAM>"
 BOSS_REF_SUFFIX = ")"
 BOSS_CALLOUT = f"TURN TO {HUB_NAME} {HUB_NUMBER}: SLIDES ON, NO ROCK"
-# #2409: the flat takes the side of the hub's MHA-PD-VN-69 chord key pin,
-# which keys hub and disc to the sleeve; the hub's plain bore fits the boss
-# only.  The pin bears across the flat, so the pin is the mate it names.
-# Its ±.002 is under the title block's row for the pin's gap to the flat
-# (pd_transgear_disc_hub_spec.KEY_PIN_FLAT_AIR, .0006 least); the reason is
-# in the part's necessity file, not on the sheet (owner ruling 2026-11-24).
-# Two rows no wider than the pin's number: VIEW E prints the text right of
-# its dimension line on a shelf as long as its widest row, and the boss's
-# dimension line stands 40 mm right of it.  "KEYS MHA-PD-VN-69", five
-# characters wider, ran that shelf across the boss's line (leaf
-# 20261124T014755Z, layout audit shoulder-crosses-line: the drawing leaf
-# failed).
-FLAT_CALLOUT = "\n".join(("KEYS PIN", HUB.KEY_PIN_NUMBER))
+# The flat takes the cup of the hub's MHA-PD-VN-73 radial set screw, which
+# drives hub and disc on the sleeve (owner ruling 2026-11-29, #3902); the
+# hub's plain bore fits the boss only.  The screw bears on the flat, so the
+# screw is the mate it names.  The flat keeps the shop's milled ±.002 row:
+# the cup lands wholly on it at every limit
+# (pd_transgear_disc_hub_spec.SET_SCREW_FLAT_CHORD_MIN and
+# SET_SCREW_FLAT_END_CLEARANCE_WORST); the reason is in the part's necessity
+# file, not on the sheet (owner ruling 2026-11-24).  Two rows no wider than
+# the screw's number: VIEW E prints the text right of its dimension line on
+# a shelf as long as its widest row, and the boss's dimension line stands
+# 40 mm right of it (a wider row ran that shelf across the boss's line, leaf
+# 20261124T014755Z, layout audit shoulder-crosses-line).
+FLAT_CALLOUT = "\n".join(("SET SCREW", HUB.SET_SCREW_NUMBER))
 # The step seats the hub's spigot: the tooth length places hub and disc.  Its
 # ±band is a term of the disc cluster's printed stack (transgear_cluster_fit.TL):
 # it keeps the hub's front face .000-.006 behind the sleeve's nose
 # (RECESS_RANGE; .004 proud at the title block's ±.005), the reason its
 # necessity file gives.  The row names the mate the step seats.
 FACE_WIDTH_CALLOUT = f"SEATS {HUB_NUMBER} SPIGOT"
-# The overall sets the hub's recess behind the nose and carries the front
-# bushing's thrust: a term of the disc cluster's printed stack
-# (transgear_cluster_fit.OL).
-OVERALL_CALLOUT = "\n".join((f"SETS {HUB_NUMBER}, {FRONT_BUSHING_NUMBER}", STACK_NAME))
+# The overall sets the hub's recess behind the nose, which the MHA-PD-30
+# washer bears on (owner ruling 2026-11-30, #3902, design F): a term of the
+# disc cluster's printed stack (transgear_cluster_fit.OL).  It names the
+# hub alone: the .892 overall's extension lines leave no room for a second
+# mate on the row.
+OVERALL_CALLOUT = "\n".join((f"SETS {HUB_NUMBER}", STACK_NAME))
 # The cutter stations name themselves under their values: neither ends at an
 # edge of the section, which cuts through teeth, so they print on view C.
 # The full depth's teeth cover the rack's whole reach

@@ -1,0 +1,13 @@
+checks:
+  - id: C-01
+    check: "CHAIN_DISC_AXIAL_AIR_WORST"
+    kind: gap
+    reason: "the bought chain rubs the 150T disc face"
+    source: "test_pd_paper_drive_assembly_stack: DISC_Z0 less the seat face plus the chain floated rearmost on the thinnest knob wheel (_sprocket_seat_geometry CHAIN_REACH_REAR_WORST); bounds the .117 rearward chain-plane move, owner ruling 2026-11-29 (#3902, operation video 2:07/3:35)"
+    basis: worst_case
+  - id: C-02
+    check: "PLATEN_LEAF_MOST"
+    kind: gap
+    reason: "a sound build nips the platen leaf; the acceptance fails"
+    source: "delegated ruling 2026-11-30 (Main), #3902, pending the owner: MHA-PD-00 accepts the disc-to-platen air on the .002 leaf; at its most (dt_feeler_leaves.LEAF_TOLERANCE, .0025) it stays under build_pd_paper_drive_assembly.PLATEN_AIR's statistical air (.0040), so a build inside its sheets passes; the least side is checks/pd-paper-drive-assembly-steps.yaml C-05"
+    basis: after_setting

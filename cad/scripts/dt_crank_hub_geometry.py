@@ -124,7 +124,7 @@ RELIEF_LENGTH_TOL = GENERAL_2PL_TOL_MM
 # that pose): then the wheel's front face and the shoulder both ride the hub
 # rear face, the hub and seat stations cancel, and the air is the relief
 # plus the wheel's plate less the chain's reach ahead of the wheel's rear
-# face.  That pose governs (the seated one has stack B's 0.7 air on top), so
+# face.  That pose governs (the seated one has stack B's 0.93 air on top), so
 # the relief is the shortest .XX length whose worst floated air, thinnest
 # wheel and shortest relief, holds CHAIN_SHOULDER_AIR_MIN: the seated worst
 # PR1 accepted before the float was counted (Main, PR1 Codex review 2).
@@ -140,13 +140,17 @@ RELIEF_LENGTH = (
 # fitter sets the front face flush with the crankshaft's dome root
 # (CRANK_FACE_Z) before the MHA-DT-09 match-ream, so this length (not the arm's
 # stock thickness) places the rear face: the air to the removable and, with
-# the relief, the chain's air to the shoulder.  Only its long side is
-# functional: at +.004 the worst hub-to-T12 air and the drive-pin tips' stay
-# open, which the title block's +.01 would all but close.  Short, it only
-# opens those airs, so that side is the title block's (HUB_LENGTH_BAND;
-# owner ruling 2026-10-31, machinist review of main 31cea0b73).
-HUB_LENGTH = 25.146  # .99
-HUB_LENGTH_TOL = 0.1016  # .004
+# the relief, the chain's air to the shoulder.  At the title block's .XX
+# (HUB_LENGTH_BAND) every one of those airs stays open at the long limit
+# (dt_crank_hub_notes: stack B 0.146, the drive-pin tips 0.432, the seated
+# chain 0.470), and short it only opens them, so the overall takes the
+# title block (rule 4).  The owner's +.004 (2026-10-31) held them on the
+# .99 hub; on the 1.10 hub nothing fails without it (Codjiflo on #3914).
+# Owner ruling 2026-11-29 (#3902): the chain plane and the crank seat came
+# .117 rearward, so the hub grew .99 -> 1.10 to keep retaining the wheel; the
+# crank face, arm and handle stay.
+HUB_LENGTH = 27.94  # 1.10
+HUB_LENGTH_BAND = (GENERAL_2PL_TOL_MM, -GENERAL_2PL_TOL_MM)  # (upper, lower)
 HUB_SHOULDER_TO_REAR = HUB_LENGTH - HUB_SEAT_LENGTH
 HUB_BARREL_LENGTH = round(HUB_SHOULDER_TO_REAR - RELIEF_LENGTH, 6)
 
@@ -168,7 +172,7 @@ def chain_shoulder_axial_air(
     (+ rearward).  Raises when either worst case falls under
     CHAIN_SHOULDER_AIR_MIN."""
     shoulder = HUB_LENGTH - relief_length
-    shoulder_fwd = HUB_LENGTH + HUB_LENGTH_TOL - (relief_length - RELIEF_LENGTH_TOL)
+    shoulder_fwd = HUB_LENGTH + max(HUB_LENGTH_BAND) - (relief_length - RELIEF_LENGTH_TOL)
     seat_fwd = seat_face + min(seat_face_band)
     relief_short = relief_length - RELIEF_LENGTH_TOL
     plate_thin = plate + min(plate_band)
@@ -261,9 +265,6 @@ if SEAM_HOLE_DIA_MAX - AXIAL_PIN_DIA > _LOCTITE_638_MAX_GAP_MM:
 HUB_SEAT_DIA_MIN_GENERAL = HUB_SEAT_DIA - GENERAL_2PL_TOL_MM
 HUB_SEAT_DIA_MAX_GENERAL = HUB_SEAT_DIA + GENERAL_2PL_TOL_MM
 HUB_BORE_DIA_MAX = HUB_BORE_DIA + HUB_BORE_BAND[0]
-# The printed overall, (upper, lower): functional on its long side only, the
-# title block's .XX on the other (see HUB_LENGTH_TOL).
-HUB_LENGTH_BAND = (HUB_LENGTH_TOL, -GENERAL_2PL_TOL_MM)
 # drawing-guidelines.md rule 17 (walls and webs) (U27): MHA-DT-09 ream ligaments at the worst case of the printed
 # bands.  The ream never exceeds the pin's big end, which stands proud of the
 # hub.  The ream is placed from the front face by the .XX station; ahead of it

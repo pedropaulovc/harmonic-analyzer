@@ -7,16 +7,13 @@ the part.
 
 from __future__ import annotations
 
+import _config
 from _surface_finish import surface_finish_by_key
 import dt_crank_hub_geometry as hub
 import dt_crank_pinion_spec as pinion
 from dt_crank_drive_gear_spec import inch_text
 from dt_crankshaft_spec import (
-    DRIVE_PIN_DEPTH_TOL,
-    DRIVE_PIN_KNOCKOUT_PROCESS,
-    DRIVE_PIN_KNOCKOUT_RIM_WORST,
     DRIVE_PIN_SPIGOT_RIM_WORST,
-    HOLE_CALLOUT_PLACES,
     JOURNAL_BORE_BAND,
     JOURNAL_BORE_DIA,
     JOURNAL_DIA,
@@ -103,25 +100,47 @@ FIT_NOTE_NUMBER = 3
 FIT_CALLOUT = see_note(FIT_NOTE_NUMBER)
 SLIDING_FIT = "SLIDING FIT"
 JOURNAL_FIT = "2X RUNNING FIT"
+# Each mate by part name and number (machinist review of farm run
+# 20261130T123926464Z: MHA-DT-05 and MHA-DT-10 had no name on the sheet).
+# The names are the drive-train BOM's (draw_dt_drive_train_assembly
+# .BOM_DESCRIPTIONS, up to any comma), which the offline test holds these to:
+# importing that script would put its whole import closure in this drawing's
+# key (dodo.module_deps_of).  The numbers are the registry's, read by literal
+# stem so the config read-set stays these three rows (_buildgraph).
+FIT_MATE_NAMES = {
+    "dt-crank-hub": "CRANK HUB",
+    "dt-cone-pivot-post": "CONE PIVOT POST AND CRANK COLUMN",
+    "dt-crank-pinion": "CRANK PINION",
+}
+_HUB_NUMBER = _config.parts("dt-crank-hub")["number"]
+_POST_NUMBER = _config.parts("dt-cone-pivot-post")["number"]
+_PINION_NUMBER = _config.parts("dt-crank-pinion")["number"]
 FIT_CLEARANCES = {
     # The drilled hub bore is measured (its smallest reading) and the stub
     # turned to it, so the clearance is the turning's own (D27).
-    "MHA-DT-31": (hub.SHAFT_CLEARANCE_MIN, hub.SHAFT_CLEARANCE_MAX),
-    "MHA-DT-05": _clearance(JOURNAL_BORE_DIA, JOURNAL_BORE_BAND, JOURNAL_DIA, JOURNAL_DIA_BAND),
-    "MHA-DT-10": _clearance(
+    _HUB_NUMBER: (hub.SHAFT_CLEARANCE_MIN, hub.SHAFT_CLEARANCE_MAX),
+    _POST_NUMBER: _clearance(
+        JOURNAL_BORE_DIA, JOURNAL_BORE_BAND, JOURNAL_DIA, JOURNAL_DIA_BAND
+    ),
+    _PINION_NUMBER: _clearance(
         pinion.BORE_DIA, pinion.BORE_DIA_BAND, PINION_SEAT_DIA, PINION_SEAT_DIA_BAND
     ),
 }
 if len({tuple(round(v, 6) for v in pair) for pair in FIT_CLEARANCES.values()}) != 1:
     raise AssertionError(f"note 3 states one clearance for three fits: {FIT_CLEARANCES}")
 _FIT_LEAST, _FIT_MOST = next(iter(FIT_CLEARANCES.values()))
+# One fit to a row under the lead-in: with the names, the three on one row
+# ran past the 73-character row the sheet has proven.
 FIT_NOTE = "\n".join(
     (
         f"{FIT_NOTE_NUMBER}. TURN EACH FIT TO ITS MATE'S BORE LESS "
         f"{inch_text(_FIT_LEAST, 4)}-{inch_text(_FIT_MOST, 4)}:",
-        f"   <MOD-DIAM>{inch_text(SHAFT_DIA, 4)} IN MHA-DT-31, "
-        f"2X <MOD-DIAM>{inch_text(JOURNAL_DIA, 4)} IN MHA-DT-05, "
-        f"<MOD-DIAM>{inch_text(PINION_SEAT_DIA, 4)} IN MHA-DT-10.",
+        f"   <MOD-DIAM>{inch_text(SHAFT_DIA, 4)} IN "
+        f"{FIT_MATE_NAMES['dt-crank-hub']} {_HUB_NUMBER};",
+        f"   2X <MOD-DIAM>{inch_text(JOURNAL_DIA, 4)} IN "
+        f"{FIT_MATE_NAMES['dt-cone-pivot-post']} {_POST_NUMBER};",
+        f"   <MOD-DIAM>{inch_text(PINION_SEAT_DIA, 4)} IN "
+        f"{FIT_MATE_NAMES['dt-crank-pinion']} {_PINION_NUMBER}.",
     )
 )
 
@@ -141,8 +160,23 @@ CENTRE_STUB_NOTE = "\n".join(
     )
 )
 
+# Note 5: the thinnest wall round the drive-pin holes, to the seat spigot's
+# rim, at the printed worst case (crankshaft_spec rounds it down): stated as
+# the fact the shop holds (rule 20), on a flag note the holes' callout links
+# (rule 7: a callout carries at most two lines of words; machinist review of
+# farm run 20261130T103659311Z counted three under it).
+# Emits approved declaration dt-crankshaft RV-02 (owner rulings 2026-10-18,
+# #991, and 2026-11-13, #1679: accepted for good, as on the original).
+DRIVE_PIN_RIM_NOTE_NUMBER = 5
+DRIVE_PIN_RIM_NOTE = (
+    f"{DRIVE_PIN_RIM_NOTE_NUMBER}. DRIVE-PIN HOLE TO SPIGOT RIM "
+    f"{inch_text(DRIVE_PIN_SPIGOT_RIM_WORST, 3)} MIN."
+)
+
 # The sheet's numbered notes, in one block under the general note.
-SHEET_NOTES = "\n".join((CROSS_HOLE_NOTE, SPIGOT_NOTE, FIT_NOTE, CENTRE_STUB_NOTE))
+SHEET_NOTES = "\n".join(
+    (CROSS_HOLE_NOTE, SPIGOT_NOTE, FIT_NOTE, CENTRE_STUB_NOTE, DRIVE_PIN_RIM_NOTE)
+)
 
 # The Depth names its stack on its own row: a callout below would lift the
 # value into the row above.  No AIR (rule 26).  The two three-place far-end
@@ -158,42 +192,21 @@ SHAFT_LENGTH_MATE = " SETS CLEARANCE MHA-DT-31 TO MHA-PD-09"
 # machinist review), and nX names identical features (ASME Y14.5).
 NECKS = "2X"
 
-# The thinnest wall round the drive-pin holes, to the seat spigot's rim, at
-# the printed worst case (crankshaft_spec rounds it down): stated as the fact
-# the shop holds, under the holes' own callout.
-# Emits approved declaration dt-crankshaft RV-02 (owner rulings 2026-10-18,
-# #991, and 2026-11-13, #1679: accepted for good, as on the original).
-DRIVE_PIN_RIM_NOTE = f"DRIVE-PIN HOLE TO SPIGOT RIM {inch_text(DRIVE_PIN_SPIGOT_RIM_WORST, 3)} MIN."
-
-# Under the native REAM callout on the seat spigot's two blind holes (.0930
-# reamer, no band, pin is the gauge), two lines of words (rule 7): dowel
-# acceptance by feel, the driven sprocket (named once here since location
-# dimensions carry value and band only), and the rim wall (fit audit
-# 2026-11-23, MHA-DT-11.drive_pin_holes). Press depth belongs to MHA-DT-00
-# step 4 (rule 7).
+# Under the native 2X Ø.0930 REAM THRU callout on the seat spigot's two holes
+# (.0930 reamer, no band, the pin is the gauge; fit audit 2026-11-23,
+# MHA-DT-11.drive_pin_holes), two lines of words (rule 7): the dowel's press
+# fit, its acceptance by feel and the driven sprocket (named once here, since
+# location dimensions carry value and band only), then the link to note 5's
+# rim wall.  The press direction and its proud stop are assembly
+# instructions (rules 7 and 23: print it where it is made): MHA-DT-00 step 4
+# and its sheet 16 row carry them, at the shared
+# sh_vn_sprocket_drive_pin_spec.PROUD_RANGE.
+DRIVE_PIN_NUMBER = _config.parts("sh-vn-sprocket-drive-pin")["number"]
 DRIVE_PIN_CALLOUT = "\n".join(
     (
-        "MHA-DT-VN-67 PRESSES IN, NOT BY HAND; DRIVES MHA-PD-09",
-        DRIVE_PIN_RIM_NOTE,
+        f"{DRIVE_PIN_NUMBER} PRESS FIT, NOT BY HAND; DRIVES MHA-PD-09",
+        see_note(DRIVE_PIN_RIM_NOTE_NUMBER),
     )
-)
-
-# The native REAM callout prints the hole depth bare, at the callout's four
-# places, which no title-block row covers, though the cut's depth carries the
-# .XXX row's +/-.005 (crankshaft_spec: pressed to the floor, the depth sets
-# the pin's proud length).  The band is appended to the depth at the end of the
-# callout's own format text, in inches at the callout's places:
-# draw_dt_crankshaft refuses any other sheet.
-DRIVE_PIN_DEPTH_BAND = f"<MOD-PM>{inch_text(DRIVE_PIN_DEPTH_TOL, HOLE_CALLOUT_PLACES)}"
-
-# The pins' knockouts (dt_crankshaft_spec DRIVE_PIN_KNOCKOUT_SPEC) print as a
-# native Hole Wizard callout on the lower hole's floor: the drill reads above
-# the native size so the three short rows fit the field under the end view.
-KNOCKOUT_CALLOUT_ABOVE = DRIVE_PIN_KNOCKOUT_PROCESS
-# Its wall to the spigot rim prints as a fact under the purpose (rules 17 and
-# 20; declaration dt-crankshaft RV-07, owner ruling 2026-11-13, #1679).
-KNOCKOUT_CALLOUT_BELOW = (
-    f"DRIVE-PIN KNOCKOUT\nWALL {inch_text(DRIVE_PIN_KNOCKOUT_RIM_WORST, 3)} MIN"
 )
 
 # Punched witness on the dome, flagged with a leader (drawing-guidelines.md

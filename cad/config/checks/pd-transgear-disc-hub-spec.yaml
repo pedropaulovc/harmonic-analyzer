@@ -8,3 +8,63 @@ checks:
     reason: "the spigot's bore edge rides the root and tilts"
     source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): a 45° chamfer of leg c clears a root fillet of radius r once c >= r, the hub sliding on the boss with no radial clearance to spare (BOSS_CLEARANCE_LIMITS from .0000); BORE_MOUTH_CHAMFER_LIMITS' .006 MIN against pd_transgear_feed_pinion_spec.BOSS_ROOT_RADIUS_MAX, R.004, the sharp-nose tool's corner (cad/config/shop-equipment tools.lathe-tool-sharp-nose); BOSS_ROOT_MOUTH_MARGIN, .002, at least the shop's .001 size reading (tolerance-policy.md)"
     basis: worst_case
+  - id: C-02
+    check: "SET_SCREW_ENGAGEMENT_FLOOR_D"
+    kind: thread
+    reason: "the set screw strips the step's thread; the hub slips"
+    source: "drawing-guidelines.md rule 18's 1.5D (owner-ruled threshold), read through pd_rack_pinion_spec.ENGAGEMENT_FLOOR_D; the step's full thread (SET_SCREW_WALL_TERMS: the least .XX step over the largest bore, both rounds' sag across the #0-80 major, the one-pitch entry chamfer) overlapped with MHA-PD-VN-73's own full thread at either ASME B18.3 length limit (±.01) on either flat limit: .0909, 1.515D, at the 5/32 length (the 1/8 holds 1.36D)"
+    basis: worst_case
+  - id: C-03
+    check: "SET_SCREW_TORQUE_MARGIN_MIN"
+    kind: joint
+    reason: "the hub slips on the flat; the feed stalls"
+    source: "owner ruling 2026-11-29 (#3902, via Main, torque basis (a)): demand is the platen's drag at the 12T, pd_feed_drag.FEED_TORQUE_AT_SLEEVE_NMM 61.7 N mm (C36000 platen at 8.50 g/cm3 x 1.5, dry mild-steel static friction 0.74 from Engineering ToolBox); capacity is the Unbrako socket set screw sheet's #0 cup-point axial holding power, 50 lbf at its 1.0 lbf.in seating torque, at the flat's least lever .136: 768 N mm, margin 12.5. The 8.0 is the upper end of the same sheet's 4.0-8.0 dynamic-load safety factor, since the feed reverses when paper is wound back. Past it the hub slips on the flat before any part breaks; the feed rack sets paper position, so a slip costs no part"
+    basis: worst_case
+  - id: C-04
+    check: "MHA-PD-VN-73 reaches the sleeve flat's end wall: "
+    kind: gap
+    reason: "the screw lands off the flat; the hub cocks"
+    source: "the stack's shortest teeth and spigot plus the station's low limit, less the tap's largest major radius, against the flat's end station at its longest plus the title-block inside corner (pd_transgear_feed_pinion_spec FLAT_END_STATION, STATION_TOL): SET_SCREW_FLAT_END_CLEARANCE_WORST .100"
+    basis: worst_case
+  - id: C-05
+    check: "MHA-PD-VN-73 lands past the sleeve's nose"
+    kind: gap
+    reason: "the cup misses the sleeve; the hub has no drive"
+    source: "the shortest sleeve less the longest stack to the station and the tap's largest major radius: SET_SCREW_NOSE_CLEARANCE_WORST .220"
+    basis: worst_case
+  - id: C-06
+    check: "MHA-PD-VN-73's cup overhangs the sleeve's flat"
+    kind: gap
+    reason: "the cup rides the round; the screw loosens"
+    source: "the flat's least chord (boss at its least, flat at its deepest), SET_SCREW_FLAT_CHORD_MIN .1399, against ASME B18.3's #0 cup diameter maximum .033 (MSC Inch Series Socket Set Screws table)"
+    basis: worst_case
+  - id: C-07
+    check: "MHA-PD-17's set screw station leaves the base step"
+    kind: wall
+    reason: "the tap breaks out of the step's face"
+    source: "owner ruling 2026-11-29 (#3902), video t141/t194: the radial hole is in the base step; the .135 ±.005 station sits between the thickest flange and the shortest step, its ligaments owner-accepted thin (RV-07, RV-08)"
+    basis: worst_case
+  - id: C-08
+    check: "OWNER_ACCEPTED_SHORTFALLS"
+    kind: wall
+    reason: "a thin wall breaks out under the drill or screw"
+    source: "owner ruling 2026-11-29 (#3902): video-faithful disc hub, accept thin walls; each worst case is held at or above the value its pd-transgear-disc-hub.yaml exception quotes (RV-06 hole to rim .004, RV-07 tap to step faces .033, RV-08 oil hole to step faces .040, RV-09 head air to step .021, RV-10 oil hole to the MHA-PD-10 nose .042, delegated ruling 2026-11-30 (Main), #3902) and above zero"
+    basis: worst_case
+  - id: C-09
+    check: "MHA-PD-17's flange is not the smallest that holds the heads"
+    kind: gap
+    reason: "a disc-screw head overhangs the flange rim"
+    source: "Main 2026-11-29 (#3902): Ø.84 is the smallest flange at video BC .70 that keeps the heads wholly on the flange (HEADS_ON_FLANGE_WORST .001 past the rim's .010 break) and the #51 hole off the rim (HOLE_TO_RIM_WORST .0045); Ø.83 fails one of them"
+    basis: worst_case
+  - id: C-10
+    check: "MHA-PD-VN-73's socket meets a disc-screw head"
+    kind: gap
+    reason: "the hex key fouls a disc-screw head"
+    source: "the proud socket beside the nearest head on its innermost position: SET_SCREW_TO_HEAD_AIR_WORST .094"
+    basis: worst_case
+  - id: C-11
+    check: "a disc-screw hole cuts into MHA-PD-17's base step"
+    kind: wall
+    reason: "the #51 drill breaks into the base step"
+    source: "BC .70 at its least position less the largest #51 hole, against the largest step: HOLE_TO_STEP_WORST .0345"
+    basis: worst_case

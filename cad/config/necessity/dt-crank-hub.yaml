@@ -8,13 +8,13 @@
 # ruling 2026-11-25 (Main), precedent: the fit-necessity rule of the
 # owner-approved fit policy (drawing-simplicity-policy.md; owner ruling
 # 2026-11-24): a bore with no failing check takes the plain drill; no owner
-# number changed; owner review #2144 (D27)).
+# number changed; owner review #2144 (D27)).  N-02 (the overall's 1.100
+# +.004, owner ruling 2026-10-31) is removed: on the 1.10 hub of owner
+# ruling 2026-11-29 (#3902) the title block's .XX overall still leaves stack
+# B 0.146 mm, the drive-pin tips 0.432 mm and the seated chain 0.470 mm
+# (dt_crank_hub_notes), so no check fails and the overall prints 1.10 at
+# the title block (Codjiflo P1 on #3914).
 necessity:
-  - id: N-02
-    feature: "sheet 1, .99 +.004 overall length"
-    kind: gap
-    reason: "long closes the air to T12 and pin tips"
-    source: "owner ruling 2026-10-31, machinist review of main 31cea0b73 (HUB_LENGTH_TOL)"
   - id: N-03
     feature: "sheet 1, note 2, seat length +.000/-.010 to MHA-DT-06"
     kind: gap

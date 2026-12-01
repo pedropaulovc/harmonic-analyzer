@@ -53,6 +53,12 @@ GROUPS = [
         "ch-rocker-arm-tl-vn-oblique-t-nut": "TNut",
         "ch-rocker-arm-tl-vn-oblique-flange-nut": "FlangeNut",
     }),
+    # #3902: the knob collar's and the crank seat's sprocket drive pins
+    # (McMaster-Carr 98381A433) became one shared identity.
+    ("sh-vn-sprocket-drive-pin", "MHA-SH-VN-60", "Default", {
+        "dt-vn-crank-seat-drive-pin": "Default",
+        "pd-vn-transgear-knob-drive-pin": "Default",
+    }),
 ]
 # The oblique jig's parent-scoped Amazon kits (#2187): one native part per kit,
 # its members as configurations, each prior stem paired with its member only.

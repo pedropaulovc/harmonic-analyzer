@@ -276,6 +276,11 @@ def context(
     _agree(plan, "cross_axis_height_mm", drop)
     jaw_top = p["vise_jaw_height_mm"] - p["parallel_height_mm"] - drop - radius
     _agree(plan, "cross_jaw_top_mm", jaw_top)
+    # Centred along the jaws, each end inside the jaw ends by half the jaw
+    # width less the hub.
+    _agree(plan, "cross_jaw_overhang_mm", -(p["vise_jaw_width_mm"] - length) / 2)
+    _agree(plan, "cross_seat_start_mm", g["barrel"][0])
+    _agree(plan, "cross_seat_end_mm", g["barrel"][1])
     # Only the barrel rests on the edges: the seat and relief, smaller,
     # stand clear above them.
     for name in ("seat", "relief"):

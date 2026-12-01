@@ -64,16 +64,16 @@
 # journals .4375 0/-.0008" (the journals now print as REF under note 3).
 #
 # The drive-pin holes are the .0930 reamer's, no band (fit audit 2026-11-23,
-# MHA-DT-11.drive_pin_holes): MHA-DT-VN-67 pressing in at MHA-DT-00 step 4 is
-# their acceptance, so no NO-GO is used; the .0930 plus pin stays as the
-# reading rod for the offsets, the depth and the pins' line (owner ruling
-# 2026-11-23, tool audit Q1: "the traveler mikes each pin"; its .0935 minus
-# partner, zz-pins-0930-0935, still serves MHA-PD-22).
+# MHA-DT-11.drive_pin_holes), reamed through the collar (owner ruling
+# 2026-11-29, #3902): MHA-SH-VN-60 pressing in at MHA-DT-00 is their
+# acceptance, so no NO-GO is used; the .0930 plus pin stays as the reading
+# rod for the offsets and the pins' line (owner ruling 2026-11-23, tool audit
+# Q1: "the traveler mikes each pin"; its .0935 minus partner,
+# zz-pins-0930-0935, still serves MHA-PD-22).
 #
 # To order before Setup 7: the drill chuck on its straight arbor
 # (holders.drill-chuck-jt33-straight-1-2), the 1/8 carbide spot drill
-# (tools.spot-drill-carbide-1-8), the #54 taper-length drill
-# (tools.drill-54-taper-length), the .0930 and .4385 reamers
+# (tools.spot-drill-carbide-1-8), the .0930 and .4385 reamers
 # (tools.reamer-0930, tools.reamer-4385), the .0930 plus pin
 # (zz-pins-0930-0935); to make: the jig (fixtures.dt-crankshaft-drive-pin-jig).
 #
@@ -166,16 +166,16 @@ overall_max_mm = 130.556
 dome_height_in = 0.08
 # Setup 5: the slug 2.90 in out of the jaw fronts, its faced end centre-
 # drilled and on the dead centre; from that end the journal to Z-1.60 (under
-# the jig's set screw), the spigot to Z-1.872 (.272 thick, as the shaft's),
-# the stub on to the part-off at Z-2.622 (.75 long), turned to Z-2.75 so the
+# the jig's set screw), the spigot to Z-1.755 (.155 thick, as the shaft's),
+# the stub on to the part-off at Z-2.622 (.867 long), turned to Z-2.75 so the
 # blade parts through Ø.375, .15 clear of the jaws.
 slug_stickout_mm = 73.66
 slug_rear_z_in = 1.6
-slug_seat_z_in = 1.872
+slug_seat_z_in = 1.755
 slug_stub_end_z_in = 2.75
 slug_part_z_in = 2.622
-# Setup 6: the slug's journal in the 3-jaw over brass shim, the stub (.75)
-# and the spigot (.272) out, the journal's last .08 too: 1.10 in out.
+# Setup 6: the slug's journal in the 3-jaw over brass shim, the stub (.867)
+# and the spigot (.155) out, the journal's last .08 too: 1.10 in out.
 slug_face_stickout_mm = 27.94
 # Setup 7 (owner ruling 2026-11-22, option C2): the jig bored in place, the
 # .4385 reamer (owner ruling 2026-11-23, tool audit Q11: the journals' own
@@ -194,30 +194,24 @@ jig_clearance_max_in = 0.0025
 # The cross-slide DRO targets for the two holes, ±7.000 mm from the stub's
 # axis (the drawing's .2756), each move ending in −X with the gib locked.
 pin_x_mm = 7.0
-# Each cutter's stickout from the drill chuck: the stub and dome stand 1.21
+# Each cutter's stickout from the drill chuck: the stub and dome stand 1.33
 # proud of the spigot face, 7.0 − 4.76 = 2.24 mm off the cutter's axis, so
 # the chuck's nose must stay .10 clear of the dome's apex with the cutter's
-# tip at its deepest: 1.21 + that depth + .10. The spot 1.35 (2.00 long), the
-# #43 1.51 (its point at .202), the .0930 reamer 1.48 (its end at about .17),
-# the #54 1.63 (its tip at .32; 3.00 long).
-spot_stickout_in = 1.35
-drill_43_stickout_in = 1.51
-ream_stickout_in = 1.48
-knockout_stickout_in = 1.63
+# tip at its deepest: 1.33 + that depth + .10. The spot 1.47 (2.00 long), the
+# #43 1.63 (its point at .202), the .0930 reamer 1.63 (its end at .200).
+spot_stickout_in = 1.47
+drill_43_stickout_in = 1.63
+ream_stickout_in = 1.63
 # Depths from the seat face (carriage DRO, each cutter touched on it): the
-# spot to Ø.070 (.035 deep, 90°); the #43 to full diameter .175 (its point
-# .027 more); the .0930 reamer's full diameter to the .1555 printed; the #54
-# from the hole's floor through the .272 spigot into the gap behind it, its
-# tip to .32.
+# spot to Ø.070 (.035 deep, 90°); the #43 through the spigot (.155, at most
+# .165 at its printed stations) into the 1/8 gap behind it, full diameter to
+# .175 (its point .027 more); the .0930 reamer through it the same way, its
+# end to .200, so its chamfer (.020 at most on a .0930 chucking reamer) leaves
+# the full diameter past the longest spigot. Both tips stay inside the gap.
 spot_depth_in = 0.035
 drill_43_depth_in = 0.175
 drill_43_tip_in = 0.202
-knockout_tip_in = 0.32
-# The .0930 reamer's chamfer length is not measurable with the shop's
-# gauges: the slug is reamed with the tip .010 past the .1555 full-diameter
-# depth, its full-diameter depth read with the .0930 plus pin, and the difference
-# (the chamfer allowance c) written and used for the shaft.
-ream_tip_in = 0.1655
+ream_tip_in = 0.2
 # The DTI's X0 sweep: its front and back readings agree within .010 mm
 # (.0004 in, inside the shop's ±.0005 indicator row), at the seat face and
 # 20 mm out; the slug proves out what is left.
@@ -243,7 +237,7 @@ pin_go_in = 0.093
 # 3.55 = 2.697); on it the proof slug, journal toward F, the journal's end
 # 1.20 right of F: the journal (1.60) runs to 2.80, so the spigot (Ø.687)
 # hangs past the parallel's end and the jaws; the slug's centre of mass
-# (about 2.49) lies over the parallel. The slug sits on the parallel's
+# (about 2.47) lies over the parallel. The slug sits on the parallel's
 # corner, .023 lower than the shaft: only its diameter sets the jaw. The
 # shaft clears that parallel by the same .023. The 1.20 gap leaves the 3D
 # probe room to touch F (its ball .2 right of F).
@@ -358,13 +352,8 @@ name = ".0930 reamer"
 ref = "reamer-0930"
 
 [[tools]]
-id = "drill-54"
-name = "#54 taper-length drill"
-ref = "drill-54-taper-length"
-
-[[tools]]
 id = "pin-plugs"
-name = "Class ZZ pin .0930 plus: the offset and depth reading rod (the pair's .0935 minus is not used here)"
+name = "Class ZZ pin .0930 plus: the offset reading rod (the pair's .0935 minus is not used here)"
 ref = "zz-pins-0930-0935"
 
 [[tools]]
@@ -994,7 +983,7 @@ speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "The #43 drill {{process.drill_43_stickout_in:.2f}} in out of the drill chuck; Z set at X0 on the slug's end to +H. Each hole, moved to as above: its tip to Z-{{process.drill_43_tip_in:.3dot}} (full diameter at {{process.drill_43_depth_in:.3dot}}) in one steady feed (L/D 2)."
+instruction = "The #43 drill {{process.drill_43_stickout_in:.2f}} in out of the drill chuck; Z set at X0 on the slug's end to +H. Each hole, moved to as above: through the spigot into the gap behind it, its tip to Z-{{process.drill_43_tip_in:.3dot}} (full diameter at {{process.drill_43_depth_in:.3dot}}) in one steady feed."
 diagram = { file = "diagrams/jig-drill-43.svg", alt = "Plan from above, 8 px/mm: the slug's journal in the jig bore, the 1/8 spacer gap behind the spigot; the #43 drill in the drill chuck, {{process.drill_43_stickout_in:.2f}} in out, {{process.pin_x_mm:in.4dot}} off the stub's axis, its tip at Z-{{process.drill_43_tip_in:.3dot}} from the spigot face." }
 rpm = 1800
 feed = "carriage handwheel, steady"
@@ -1008,29 +997,15 @@ speed_kind = "spindle"
 tool = "reamer-0930"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.drive_pin_1_dia_band_mm}}" }
-instruction = "The .0930 reamer {{process.ream_stickout_in:.2f}} in out of the drill chuck; Z set at X0 on the slug's end to +H. Each hole, moved to as above: its tip to Z-{{process.ream_tip_in:.4dot}} ({{cad.drive_pin_1_depth_in:.4dot}} plus .010 for its chamfer, proved below), fed in and back out with the spindle running."
-diagram = { file = "diagrams/jig-ream-0930.svg", alt = "As Op 650's picture: the .0930 reamer, {{process.ream_stickout_in:.2f}} in out, its tip at Z-{{process.ream_tip_in:.4dot}} from the spigot face." }
+instruction = "The .0930 reamer {{process.ream_stickout_in:.2f}} in out of the drill chuck; Z set at X0 on the slug's end to +H. Each hole, moved to as above: through the spigot into the gap behind it, its tip to Z-{{process.ream_tip_in:.3dot}}, fed in and back out with the spindle running."
+diagram = { file = "diagrams/jig-ream-0930.svg", alt = "As Op 650's picture: the .0930 reamer, {{process.ream_stickout_in:.2f}} in out, through the spigot into the spacer gap, its tip at Z-{{process.ream_tip_in:.3dot}} from the spigot face." }
 rpm = 600
 feed = "carriage handwheel, steady"
 fluid = "ream"
 
 [[setups.operations]]
 cut_kind = "other"
-speed_kind = "spindle"
-tool = "drill-54"
-drilling = "twist_drill"
-sizing = "other"
-instruction = "The #54 taper-length drill {{process.knockout_stickout_in:.2f}} in out of the drill chuck; Z set at X0 on the slug's end to +H. Each hole, moved to as above, from the reamed hole's floor on through the spigot into the gap behind it, its tip to Z-{{process.knockout_tip_in:.2dot}}, pecking .02."
-diagram = { file = "diagrams/jig-drill-54.svg", alt = "As Op 650's picture: the #54 drill, {{process.knockout_stickout_in:.2f}} in out, on through the spigot into the spacer gap, its tip at Z-{{process.knockout_tip_in:.2dot}}." }
-rpm = 2000
-feed = "carriage handwheel, pecking"
-fluid = "drill"
-hole_depth_mm = 8.128
-peck = { step_mm = 0.508, retract = "full" }
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "The slug out (the jig, the cross slide and the drill chuck untouched). Each hole: the .0930 plus pin goes in (the hole is the reamer's, drawing: no band; it is the reading rod for what follows)."
+instruction = "The slug out (the jig, the cross slide and the drill chuck untouched). Each hole: the .0930 plus pin goes in at the spigot face and out of its rear face (the hole is the reamer's, drawing: no band; the pin is the reading rod for what follows)."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1041,16 +1016,6 @@ cut_kind = "other"
 instruction = "With the .0930 plus pin in each hole in turn, mike over the pin and the stub's far side beside the spigot face; offset = reading − stub/2 + .09325/2 − the pin's written reading (the anvil pushes the pin onto the hole's inner wall). Write both offsets."
 inspection = "Each offset {{cad.drive_pin_1_offset_min_in:.4dot}}–{{cad.drive_pin_1_offset_max_in:.4dot}} (the drawing's band); the slug passes within {{process.pin_guard_in:.4dot}} of {{cad.drive_pin_1_offset_in:.4dot}} (the band less the reading's ±{{process.pin_uncertainty_in:.4dot}})."
 gauge_checks = [{ gauge = "micrometers", band_mm = [6.9848, 7.0152] }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Slug hole depth: mike the .0930 plus pin's length; stand it in a hole, where it stops at the reamer's chamfer; the calipers' depth rod from the spigot face to the pin's top reads its protrusion. Depth = the pin's length − the protrusion. Write c = {{process.ream_tip_in:.4dot}} − that depth: the reamer's chamfer allowance for the shaft."
-inspection = "c between .000 and .020 (a .0930 chucking reamer's chamfer); outside it, read again."
-gauge_checks = [{ gauge = "calipers", band_mm = [3.6957, 4.2037] }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "c still outside .000–.020 on a second reading: do not ream the shaft. Clean the hole and stand the pin again; look at the reamer's chamfer under the loupe (chipped or ground long: a new .0930 reamer). Then prove the targets again on a new slug (Setups 5 and 6, then this setup's slug ops) and note c in the logbook."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1070,7 +1035,7 @@ instruction = "An offset outside {{cad.drive_pin_1_offset_min_in:.4dot}}–{{cad
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A slug hole the .0930 plus pin does not enter: ream it again by the re-ream ops at the end of this setup, its tip to Z-{{process.ream_tip_in:.4dot}} as at first (not the shaft's .1555 + c), then read it as above."
+instruction = "A slug hole the .0930 plus pin does not pass through: ream it again by the re-ream ops at the end of this setup, then read it as above."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1103,7 +1068,7 @@ speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "The shaft: the #43 as for the slug, Z set at X0 on the dome's apex to +H; each hole, its tip to Z-{{process.drill_43_tip_in:.3dot}} in one steady feed; the moves as above."
+instruction = "The shaft: the #43 as for the slug, Z set at X0 on the dome's apex to +H; each hole through the spigot into the gap, its tip to Z-{{process.drill_43_tip_in:.3dot}} in one steady feed; the moves as above."
 rpm = 1800
 feed = "carriage handwheel, steady"
 fluid = "drill"
@@ -1116,23 +1081,10 @@ speed_kind = "spindle"
 tool = "reamer-0930"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.drive_pin_1_dia_band_mm}}" }
-instruction = "The shaft: the .0930 reamer as for the slug, Z set at X0 on the dome's apex to +H; each hole, its tip to Z-({{cad.drive_pin_1_depth_in:.4dot}} + c, c written from the slug), fed in and back out running; the moves as above."
+instruction = "The shaft: the .0930 reamer as for the slug, Z set at X0 on the dome's apex to +H; each hole through the spigot into the gap, its tip to Z-{{process.ream_tip_in:.3dot}}, fed in and back out running; the moves as above."
 rpm = 600
 feed = "carriage handwheel, steady"
 fluid = "ream"
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "spindle"
-tool = "drill-54"
-drilling = "twist_drill"
-sizing = "other"
-instruction = "The shaft: the #54 as for the slug, Z set at X0 on the dome's apex to +H; each hole from the reamed floor through the spigot into the gap, its tip to Z-{{process.knockout_tip_in:.2dot}}, pecking .02; the moves as above."
-rpm = 2000
-feed = "carriage handwheel, pecking"
-fluid = "drill"
-hole_depth_mm = 8.128
-peck = { step_mm = 0.508, retract = "full" }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1146,17 +1098,17 @@ instruction = "Moved by more than {{process.dti_x0_mm:.3f}} mm: the next op's re
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The shaft out. Each hole: the .0930 plus pin goes in; offset as for the slug. Depth: mike the pin's length; stand it in the hole, where it stops on the step to the Ø.089 drilled hole below the ream; the calipers' depth rod from the spigot face to the pin's top reads its protrusion. Depth = the pin's length − the protrusion."
-inspection = "Offsets {{cad.drive_pin_1_offset_min_in:.4dot}}–{{cad.drive_pin_1_offset_max_in:.4dot}}; depth {{cad.drive_pin_1_depth_min_in:.4dot}}–{{cad.drive_pin_1_depth_max_in:.4dot}}. The holes' size is the reamer's: MHA-DT-VN-67 pressing in at MHA-DT-00 accepts them."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.drive_pin_1_offset_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.drive_pin_1_depth_band_mm}}" }]
+instruction = "The shaft out. Each hole: the .0930 plus pin goes in at the spigot face and out of its rear face; offset as for the slug."
+inspection = "Offsets {{cad.drive_pin_1_offset_min_in:.4dot}}–{{cad.drive_pin_1_offset_max_in:.4dot}}. The holes' size is the reamer's: MHA-SH-VN-60 pressing in at MHA-DT-00 accepts them."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.drive_pin_1_offset_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A hole the .0930 plus pin does not enter: the work back in the jig as Op 780 loads it, set screw snug only. The .0930 reamer in the drill chuck, {{process.ream_stickout_in:.2f}} in out; the cross slide to that hole's proved target, the move ending in −X, gib locked."
+instruction = "A hole the .0930 plus pin does not pass through: the work back in the jig as Op 750 loads it, set screw snug only. The .0930 reamer in the drill chuck, {{process.ream_stickout_in:.2f}} in out; the cross slide to that hole's proved target, the move ending in −X, gib locked."
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: turn the work in the jig by hand until the reamer's tip, fed in by hand on the carriage, enters the hole freely. Snug the set screw (not tight), as Op 780. Withdraw the reamer on the carriage clear of the stub's end."
+instruction = "Spindle stopped: turn the work in the jig by hand until the reamer's tip, fed in by hand on the carriage, enters the hole freely. Snug the set screw (not tight), as Op 750. Withdraw the reamer on the carriage clear of the stub's end."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1172,14 +1124,14 @@ speed_kind = "spindle"
 tool = "reamer-0930"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.drive_pin_1_dia_band_mm}}" }
-instruction = "Cross slide to that hole's proved target, the move ending in −X, gib locked, DRO re-read. Ream it again, its tip to Z-({{cad.drive_pin_1_depth_in:.4dot}} + c, as for the shaft), fed in and back out running; then gauge and read it again as above."
+instruction = "Cross slide to that hole's proved target, the move ending in −X, gib locked, DRO re-read. Ream it again through the spigot, its tip to Z-{{process.ream_tip_in:.3dot}}, fed in and back out running; then gauge and read it again as above."
 rpm = 600
 feed = "carriage handwheel, steady"
 fluid = "ream"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "An offset or a depth outside its band: the shaft is scrap (a reamed hole cannot be moved). Make a new shaft and a new slug (Setups 1–6); in Setup 7 the jig is not bored again: start at the slug's sweep, from the last written targets."
+instruction = "An offset outside its band: the shaft is scrap (a reamed hole cannot be moved). Make a new shaft and a new slug (Setups 1–6); in Setup 7 the jig is not bored again: start at the slug's sweep, from the last written targets."
 
 [[setups]]
 machine_kind = "other"
@@ -1275,14 +1227,14 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished crankshaft: F with its centre, the (Ø.3125) pinion seat, the (Ø.4375) journals, the Ø.41 relief, the Ø.687 spigot with the two .0930 drive-pin holes and their knockouts, the (Ø.3750) stub with the #9 cross hole, the SR.26 dome." }
+diagram = { file = "diagrams/inspect.svg", alt = "The finished crankshaft: F with its centre, the (Ø.3125) pinion seat, the (Ø.4375) journals, the Ø.41 relief, the Ø.687 spigot with the two .0930 drive-pin holes reamed through it, the (Ø.3750) stub with the #9 cross hole, the SR.26 dome." }
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr both ends of the cross hole with the smooth file's corner, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, never on the stub's O.D.; the drive-pin holes' mouths and the knockouts' exits the same."
+instruction = "Deburr both ends of the cross hole with the smooth file's corner, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, never on the stub's O.D.; both ends of each drive-pin hole the same."
 
 [[setups.operations]]
 speed_kind = "other"

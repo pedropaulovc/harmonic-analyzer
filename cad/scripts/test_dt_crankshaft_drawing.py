@@ -110,8 +110,8 @@ def test_seat_collar_lands_the_wheel_seat_and_bears_on_the_post_boss() -> None:
     # The inch spigot (.689) is the wheel's seat to within its print grid.
     assert spec.SPIGOT_DIA == pytest.approx(removable.SEAT_SPIGOT_DIA, abs=0.001)
     assert not hasattr(spec, "COLLAR_DIA")
-    # The blind drive-pin holes end in the collar, short of its rear face.
-    assert spec.SEAT_COLLAR < spec.DRIVE_PIN_FLOOR < spec.COLLAR_REAR
+    # The pressed drive pins end inside the collar, short of its rear face.
+    assert spec.SEAT_COLLAR < spec.DRIVE_PIN_PRESSED_END < spec.COLLAR_REAR
     # The rear face from the post's own boss face, floored to its .XX print.
     boss_south = spec.POST_BORE_END - post.CRANK_BOSS_LENGTH
     assert spec.POST_BOSS_SOUTH == pytest.approx(boss_south)
@@ -141,9 +141,12 @@ def test_seat_collar_lands_the_wheel_seat_and_bears_on_the_post_boss() -> None:
         >= spec.BORE_MOUTH_BREAK_MAX - 1e-9
     )
     assert spec.BORE_MOUTH_BREAK_MAX == 0.25
-    # Bottomed dowels stand proud by the drive-train's pin length budget.
+    # Pressed to their proud, the dowels' tips stand on the drive train's
+    # pin-tip plane.
     assert (
-        bdt.CRANKSHAFT_Z0 + spec.DRIVE_PIN_FLOOR - spec.dt_vn_crank_seat_drive_pin_spec.LENGTH
+        bdt.CRANKSHAFT_Z0
+        + spec.DRIVE_PIN_PRESSED_END
+        - spec.sh_vn_sprocket_drive_pin_spec.LENGTH
         == (pytest.approx(removable.DRIVE_PIN_TIP_Z))
     )
 
@@ -162,67 +165,77 @@ def test_spigot_rim_is_the_shortfall_the_sheet_states() -> None:
     rim = spec.DRIVE_PIN_SPIGOT_RIM_WORST
     assert worst - 0.0254 < rim <= worst
     assert 0.0 < rim < spec.WALL_FLOOR_MM
-    printed = re.search(r"SPIGOT RIM (\.\d{3}) MIN\.", notes.DRIVE_PIN_CALLOUT)
+    # Stated on note 5, which the holes' callout links (rule 7: at most two
+    # lines of words under the callout's size and process lines).
+    rim_note = notes.DRIVE_PIN_RIM_NOTE
+    printed = re.fullmatch(r"5\. DRIVE-PIN HOLE TO SPIGOT RIM (\.\d{3}) MIN\.", rim_note)
     assert printed
     assert float(printed.group(1)) * 25.4 == pytest.approx(rim)
+    assert rim_note in notes.SHEET_NOTES.splitlines()
+    assert notes.DRIVE_PIN_CALLOUT.splitlines()[-1] == "SEE NOTE 5"
+    assert "SPIGOT RIM" not in notes.DRIVE_PIN_CALLOUT
 
 
-def test_knockout_wall_is_the_shortfall_its_callout_states() -> None:
-    # Owner ruling 2026-11-13 (#1679, RV-07): each knockout runs on its pin
-    # hole's axis, so its wall to the spigot rim is thicker than the pin
-    # hole's and still under the floor; its callout prints the worst case.
-    worst = (spec.SPIGOT_DIA + spec.SPIGOT_DIA_BAND[1]) / 2.0 - (
-        spec.DRIVE_PIN_CIRCLE_RADIUS
-        + spec.DRIVE_PIN_OFFSET_TOL
-        + spec._KNOCKOUT_DIA_MAX / 2.0
+def test_drive_pins_press_direction_and_proud_print_at_their_assembly_step() -> None:
+    # Owner ruling 2026-11-29 (#3902): the holes are reamed through the
+    # collar, so no depth prints.  The press direction and the shared
+    # .094 +/-.005 proud stop are assembly instructions (rules 7 and 23):
+    # MHA-DT-00 step 4 and its sheet 16 row print them, from the one spec
+    # window; the part sheet keeps the hole, its mate and NOT BY HAND.  The
+    # pressed ends stay inside the shortest collar while the shortest pin
+    # set highest keeps a press.
+    import dt_drive_train_acceptance_assembly_sheet as acceptance
+    import dt_drive_train_steps as steps
+
+    dowel = spec.sh_vn_sprocket_drive_pin_spec
+    assert spec.DRIVE_PIN_PROUD_RANGE == dowel.PROUD_RANGE
+    rows = notes.DRIVE_PIN_CALLOUT.splitlines()
+    assert rows == ["MHA-SH-VN-60 PRESS FIT, NOT BY HAND; DRIVES MHA-PD-09", "SEE NOTE 5"]
+    assert "PROUD" not in notes.DRIVE_PIN_CALLOUT and "SEAT FACE" not in notes.DRIVE_PIN_CALLOUT
+    (row,) = (row for row in acceptance.ACCEPTANCES if row[0] == "crank-seat-pins-proud")
+    assert row[1] == str(steps.step_number("crank-mesh-checked"))
+    assert row[3] == ".089-.099"
+    lo, hi = (float(v) * 25.4 for v in row[3].split("-"))
+    assert (lo, hi) == pytest.approx(spec.DRIVE_PIN_PROUD_RANGE)
+    assert notes.DRIVE_PIN_NUMBER == "MHA-SH-VN-60"
+    assert spec.DRIVE_PIN_REAR_INSET_WORST == pytest.approx(
+        spec.COLLAR_LENGTH_MIN
+        - (dowel.LENGTH + spec.seat_geometry.DRIVE_PIN_LENGTH_GRADE - min(dowel.PROUD_RANGE))
     )
-    wall = spec.DRIVE_PIN_KNOCKOUT_RIM_WORST
-    assert worst - 0.0254 < wall <= worst
-    assert spec.DRIVE_PIN_SPIGOT_RIM_WORST < wall < spec.WALL_FLOOR_MM
-    printed = re.search(r"(\.\d{3}) MIN", notes.KNOCKOUT_CALLOUT_BELOW)
-    assert printed
-    assert float(printed.group(1)) * 25.4 == pytest.approx(wall)
+    assert spec.DRIVE_PIN_REAR_INSET_WORST > 0.0
+    assert spec.DRIVE_PIN_PRESS_LENGTH_WORST > 0.0
+    assert not any("DrivePinDepth" in places for places in spec.HOLE_CALLOUT_PRECISION.values())
 
 
-def test_drive_pin_depth_prints_its_band_after_the_native_depth() -> None:
-    # Machinist review of f7c9771b3: the bare 3.95 read under the title
-    # block's .XX and left 5.75 - 4.46 = 1.29 of spigot under the holes.  The
-    # callout carries the cut's own band, the one the proud stack reads.
-    floor = spec.COLLAR_LENGTH_MIN - (spec.DRIVE_PIN_DEPTH + spec.DRIVE_PIN_DEPTH_TOL)
-    assert floor == pytest.approx(spec.DRIVE_PIN_FLOOR_WALL_WORST)
-    assert floor >= spec.WALL_FLOOR_MM
-    band = notes.DRIVE_PIN_DEPTH_BAND
+def test_drive_pin_ream_joins_the_native_thru_row() -> None:
     process = spec.DRIVE_PIN_HOLE_PROCESS
     # The farm's native split: the count and diameter modifier in the
     # prefix, the depth in a later compartment.  Rule 26: size, process,
-    # depth (round-3 machinist review), so REAM joins the depth's part.
-    depth = "<HOLE-DEPTH> <hw-depth>"
+    # depth (round-3 machinist review), so REAM joins the THRU's part.
 
-    def parts(prefix: str = "2X <MOD-DIAM>", suffix: str = depth) -> dict:
+    def parts(prefix: str = "2X <MOD-DIAM>", suffix: str = "THRU ALL") -> dict:
         return {5: prefix, 6: suffix, 7: "", 8: ""}
 
-    assert drawing._depth_banded_definition(parts(), band, process) == (
-        6,
-        f" {process} {depth} {band}",
-    )
-    whole = "2X <MOD-DIAM><hw-diam> <HOLE-DEPTH> <hw-depth>"
-    assert drawing._depth_banded_definition(
-        parts(prefix=whole, suffix=""), band, process
-    ) == (
+    assert drawing._thru_row_definition(parts(), process) == (6, f" {process} THRU ALL")
+    whole = "2X <MOD-DIAM><hw-diam> THRU ALL"
+    assert drawing._thru_row_definition(parts(prefix=whole, suffix=""), process) == (
         5,
-        f"2X <MOD-DIAM><hw-diam> {process} <HOLE-DEPTH> <hw-depth> {band}",
+        f"2X <MOD-DIAM><hw-diam> {process} THRU ALL",
+    )
+    assert drawing._thru_row_definition(parts(suffix="<hw-thru>"), process) == (
+        6,
+        f" {process} <hw-thru>",
     )
     for broken in (
-        parts(suffix="THRU ALL"),
-        parts(suffix=f"{depth} {band}"),
-        parts(suffix=f"{depth} PRESS FIT"),
-        parts(suffix=f"<HOLE-DEPTH> 1.0 {depth}"),
-        parts(prefix=f"2X {depth}"),
+        parts(suffix="<HOLE-DEPTH> <hw-depth>"),
+        parts(suffix="THRU THRU"),
+        parts(prefix="2X THRU", suffix="THRU ALL"),
         parts(prefix=f"2X {process} <MOD-DIAM>"),
-        {5: "2X <MOD-DIAM>", 6: depth},
+        {5: "2X <MOD-DIAM>", 6: "", 7: "", 8: "THRU ALL"},
+        {5: "2X <MOD-DIAM>", 6: "THRU ALL"},
     ):
         with pytest.raises(RuntimeError):
-            drawing._depth_banded_definition(broken, band, process)
+            drawing._thru_row_definition(broken, process)
 
 
 def test_integral_dome_is_the_only_outboard_shaft_projection() -> None:
@@ -246,6 +259,50 @@ def test_sheet_note_rows_end_left_of_the_title_block() -> None:
     # ran across the title block's border (machinist review of 76e4489d85).
     rows = notes.SHEET_NOTES.replace("<MOD-DIAM>", "Ø").splitlines()
     assert max(len(row) for row in rows) <= 73
+
+
+def test_note_3_names_each_mate_by_part_name_and_number() -> None:
+    """Machinist review of farm run 20261130T123926464Z: note 3 named its
+    mates by number only, and MHA-DT-05 and MHA-DT-10 had no name anywhere on
+    the sheet.  Each fit's row names its mate as the drive-train BOM does,
+    with the registry's number."""
+    import _config
+    import draw_dt_drive_train_assembly as train
+
+    rows = notes.FIT_NOTE.replace("<MOD-DIAM>", "Ø").splitlines()
+    assert rows[0] == "3. TURN EACH FIT TO ITS MATE'S BORE LESS .0010-.0023:"
+    for stem, name in notes.FIT_MATE_NAMES.items():
+        assert name == train.BOM_DESCRIPTIONS[stem].split(",")[0], stem
+    assert rows[1:] == [
+        f"   Ø.3750 IN CRANK HUB {_config.parts('dt-crank-hub')['number']};",
+        "   2X Ø.4375 IN CONE PIVOT POST AND CRANK COLUMN "
+        f"{_config.parts('dt-cone-pivot-post')['number']};",
+        f"   Ø.3125 IN CRANK PINION {_config.parts('dt-crank-pinion')['number']}.",
+    ]
+    assert set(notes.FIT_CLEARANCES) == {row.split()[-1].rstrip(";.") for row in rows[1:]}
+
+
+def test_sheet_notes_block_rises_with_its_rows() -> None:
+    """Note 3's mate names take two more rows.  The block keeps the last row
+    on the floor run 20261130T123926464Z proved (1.07 mm above the inner
+    border) and rises a row pitch for each row, its general note still
+    left of and below the overall length's dimension line."""
+    rows = len(notes.SHEET_NOTES.splitlines())
+    assert rows == 11
+    bottom = drawing.SHEET_NOTES_XY[1] - rows * drawing.SHEET_NOTE_ROW_PITCH
+    assert bottom == pytest.approx(drawing.SHEET_NOTES_FLOOR)
+    assert bottom > 0.0127 + 0.001  # ASME B inner border
+    # Nine rows put the block where that run printed it.
+    assert drawing.SHEET_NOTES_FLOOR + 9 * drawing.SHEET_NOTE_ROW_PITCH == pytest.approx(
+        0.0545, abs=1e-5
+    )
+    assert drawing.NOTES_XY[1] - drawing.SHEET_NOTES_XY[1] == pytest.approx(0.0075)
+    # The overall length's line (2.9 mm under its text anchor) spans the
+    # shaft from the dome tip; the general note's top stays 2 mm below it and
+    # its row ends left of the dome tip's extension line.
+    overall_line = drawing.SIDE_KEEP["OverallLength"][1] - 0.0029
+    assert drawing.NOTES_XY[1] < overall_line - 0.002
+    assert drawing.NOTES_XY[0] + 0.0633 < drawing.DOME_TIP_X  # "INSIDE CORNERS ..." row
 
 
 def test_mha024_station_and_notes_belong_to_hub_and_shaft() -> None:
@@ -322,16 +379,23 @@ def test_pin_locations_print_value_and_band_only() -> None:
         assert x + _PIN_VALUE_TEXT_WIDTH + 0.001 < drawing.DOME_TIP_X, name
 
 
-def test_blind_pin_holes_bottom_in_the_collar_short_of_its_rear_face() -> None:
-    # The holes lie wholly inside the spigot, which runs to the rear face:
-    # the floor is the collar's worst-case length less the deepest hole,
-    # over the 2.0 wall target.
+def test_through_pin_holes_stay_inside_the_spigot() -> None:
+    # The holes lie wholly inside the spigot, which runs to the rear face,
+    # and each runs the collar's length.
+    from _feature_requirements import requirements_for
+
     assert spec.DRIVE_PIN_CIRCLE_RADIUS + spec.DRIVE_PIN_HOLE_DIA / 2.0 < (
         spec.SPIGOT_DIA / 2.0
     )
-    collar_min = spec.COLLAR_LENGTH - 2.0 * spec.COLLAR_STATION_TOL
-    deepest = spec.DRIVE_PIN_DEPTH + spec.DRIVE_PIN_DEPTH_TOL
-    assert collar_min - deepest >= 2.0
+    declared = requirements_for(drawing)
+    assert {r.kind for r in declared.values() if r.name.startswith("drive_pin")} == {"hole"}
+    for name in ("drive_pin_1", "drive_pin_2"):
+        fields = declared[name].fields
+        assert "thru" in declared[name].requirements
+        assert "depth" not in fields
+        assert fields["thru"][0] is True
+        assert fields["length_nominal"][0] == spec.COLLAR_LENGTH
+        assert fields["mate"][0] == "MHA-SH-VN-60"
 
 
 def test_sheet_placements_stay_inside_the_border() -> None:
@@ -635,5 +699,17 @@ def test_turned_fits_print_ref_and_the_holes_print_the_reamer() -> None:
     assert not toleranced & (fits | {"DrivePinHoleDia"})
     assert notes.FIT_NOTE.startswith("3. TURN EACH FIT TO ITS MATE'S BORE LESS .0010-.0023:")
     assert notes.DRIVE_PIN_CALLOUT.splitlines()[0] == (
-        "MHA-DT-VN-67 PRESSES IN, NOT BY HAND; DRIVES MHA-PD-09"
+        "MHA-SH-VN-60 PRESS FIT, NOT BY HAND; DRIVES MHA-PD-09"
     )
+
+
+def test_spigot_diameter_block_ends_left_of_the_journal_leader() -> None:
+    # Machinist review of farm run 20261130T103659311Z (rule 14): at +7.5 mm
+    # into the collar the Ø.689's stacked .000 overprinted 2X RUNNING FIT and
+    # SEE NOTE 2 touched the journal leader's shelf.  The dragged diameter's
+    # line stays on the collar, and its ~26 mm text block (measured on that
+    # sheet) ends at least 3 mm left of JournalDiaDim's line.
+    spigot_x, _ = drawing.DIAMETER_POSITIONS["SpigotDiaDim"]
+    journal_x, _ = drawing.DIAMETER_POSITIONS["JournalDiaDim"]
+    assert drawing.COLLAR_SEAT_X < spigot_x < drawing.COLLAR_REAR_X
+    assert journal_x - (spigot_x + 0.0265) >= 0.003

@@ -138,9 +138,11 @@ _FACES: dict[tuple[str, str | None], dict[str, FaceGeometry]] = {
     ),
     ("pd_transgear_knob_bush", None): {
         "datum_end": _plane(_MINUS_Y, 0.0),
+        "shoulder_boss": _plane(_MINUS_Y, -knob_bush.BOSS_LENGTH),
         "shoulder": _plane(_Y, knob_bush.HUB_LENGTH),
         "far_end": _plane(_Y, knob_bush.LENGTH),
-        "outer": _cylinder(knob_bush.HUB_DIA, _Y),
+        "outer": _cylinder(knob_bush.SHOULDER_DIA, _Y),
+        "step_boss": _cylinder(knob_bush.HUB_DIA, _Y),
         "step": _cylinder(knob_bush.PRESS_DIA, _Y),
         "bore": _cylinder(knob_bush.BORE_DIA, _Y),
     },
@@ -245,7 +247,7 @@ def test_printed_bands_are_the_sheets() -> None:
 def test_the_paper_drive_bushes_print_the_sheets_bands() -> None:
     manifest = export_features.requirement_manifest
     ring = manifest("pd_transgear_knob_thrust_ring")["features"]
-    assert _inch(ring["far_end"]["length"]) == [0.266, 0.268]
+    assert _inch(ring["far_end"]["length"]) == [0.209, 0.211]
     assert _inch(ring["outer"]["dia"]) == [0.51, 0.53]
     assert _inch(ring["bore"]["dia"]) == [0.257, 0.261]
     assert ring["bore"]["process"] == "drill"
@@ -263,16 +265,20 @@ def test_the_paper_drive_bushes_print_the_sheets_bands() -> None:
     assert _inch([pivot["outer"]["runout"]]) == [0.016]
 
     bush = manifest("pd_transgear_knob_bush")["features"]
-    assert _inch(bush["outer"]["dia"]) == [0.51, 0.53]
+    # Owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): the Ø.64
+    # shoulder section, the Ø.52 boss in front of it, the step between them.
+    assert _inch(bush["outer"]["dia"]) == [0.63, 0.65]
+    assert _inch(bush["step_boss"]["dia"]) == [0.51, 0.53]
+    assert _inch(bush["shoulder_boss"]["station"]) == [0.34, 0.36]
     # Made to the plate's measured hole: the export declares the (Ø.4385)
     # reference and the interference, no diameter band, so the traveler's
     # pictures print the fit to the measured mate (traveler review r2).
     assert "dia" not in bush["step"]
     assert _inch([bush["step"]["dia_ref"]]) == [0.4385]
     assert _inch(bush["step"]["diametral_interference"]) == [0.0005, 0.0016]
-    assert _inch(bush["shoulder"]["station"]) == [0.808, 0.81]
+    assert _inch(bush["shoulder"]["station"]) == [0.865, 0.867]
     assert _inch([bush["shoulder"]["root_radius_max"]]) == [0.005]
-    assert _inch(bush["far_end"]["length"]) == [1.141, 1.145]
+    assert _inch(bush["far_end"]["length"]) == [1.198, 1.202]
     # Reamed through after pressing, at MHA-PD-00: the bush's own traveler
     # leaves its drilled hole for that ream.
     assert _inch(bush["bore"]["dia"]) == [0.249, 0.2495]

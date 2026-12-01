@@ -64,18 +64,21 @@ DRIVE_PIN_OFFSET_TOL = 0.02286  # .0009
 # title block's drilled-hole row in pd_transgear_removable_notes, not here.
 BORE_PIN_WEB = PIN_CIRCLE_RADIUS - PIN_HOLE_DIA / 2.0 - BORE_DIA / 2.0  # 0.60
 
-# User ruling 2026-09-30: 1.8 forward of the first seat (-152.5); the chain
-# plane, both wheels and both shafts' seat faces moved with it.
-SEAT_FACE_Z = -154.3  # wheel rear face = shaft seat face (the stack datum)
-BAND_FRONT_Z = SEAT_FACE_Z - PLATE  # -157.1, wheel front face
-CHAIN_MID_Z = SEAT_FACE_Z - PLATE / 2.0  # -155.7, the ONE chain plane
+# Owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): the chain plane
+# moved .117 (2.97) rearward at both wheels, read off frame t127 (2:07) by
+# scaling the 15T OD; it supersedes the 2026-09-30 ruling.  The chain's rear
+# envelope (CHAIN_REACH_REAR_WORST) clearing the 150T disc's front face
+# bounds the move (cad/config/dimensions.yaml, chain plane row).
+SEAT_FACE_Z = -151.33  # wheel rear face = shaft seat face (the stack datum)
+BAND_FRONT_Z = SEAT_FACE_Z - PLATE  # -154.13, wheel front face
+CHAIN_MID_Z = SEAT_FACE_Z - PLATE / 2.0  # -152.73, the ONE chain plane
 
-# Two purchased 3/32 dowels pressed into each shaft's seat face, rounded end
-# proud by DRIVE_PIN_PROUD: 1/4 long in the crank (MHA-DT-VN-67), 3/16 in the
-# knob shaft (MHA-PD-VN-54).  Each pin spec asserts the interface's diameter.
+# Two purchased 3/32 x 3/16 dowels (the shared MHA-SH-VN-60) pressed through
+# each seat collar, rounded end proud by DRIVE_PIN_PROUD.  The pin spec
+# asserts the interface's diameter.
 DRIVE_PIN_DIA = 3.0 / 32.0 * _MM_PER_IN  # 2.38125
 DRIVE_PIN_PROUD = 2.4
-DRIVE_PIN_TIP_Z = SEAT_FACE_Z - DRIVE_PIN_PROUD  # -156.7
+DRIVE_PIN_TIP_Z = SEAT_FACE_Z - DRIVE_PIN_PROUD  # -153.73
 # Reamed for a light press of the hardened 3/32 dowel: .0930 REAM_H7
 # (.0930/.0935, #290 fit row D14, the .0930 reamer, to order), one hole for
 # the crank seat and the drive collar.  The crankshaft spec checks the press

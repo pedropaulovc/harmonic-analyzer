@@ -2,17 +2,22 @@ r"""Build the integral finite-stock 48DP pinion knob shaft MHA-PD-08.
 
 The pure source owns the actual stock-form master (``CUTTER_NUMBER``,
 ``TEETH`` teeth), printed-span-inverted tool setting, contact-critical
-blank, D-core, conventional front neck, #8-32 stud, 6g6 running journal
-and the journal's rear #2-56 blind tap (a native Hole Wizard feature) for
-the MHA-PD-VN-71 cup screw. F and the chain stations are unchanged. Exact finite
-gaps run straight at full depth through the whole face width; the stock
-disk runs out in air over the neck, D-core and journal, so no generated-
-profile shift, endcut or flat end-mill slot is modelled.
+blank, the front neck, the straight-knurled band pressed into the MHA-PD-22
+drive collar (owner ruling 2026-11-29 (#3902, operation video 2:07/3:35)),
+the 1/4-20 stud, 6g6 running journal and the journal's rear #2-56 blind tap
+(a native Hole Wizard feature) for the MHA-PD-VN-71 cup screw. F and the
+chain stations are unchanged. Exact finite gaps run straight at full depth
+through the whole face width; the stock disk runs out in air over the neck,
+the knurl and the journal, so no generated-profile shift or endcut is
+modelled.
 
-Driven tangent-span carriers use the same physical finite
-contact curves. The running-journal datum and source-approved core controls
-are saved on the native part. Local D-flat normal is -Y; the assembly owns
-clocking of the complete collar/wheel/dowel stack to the phased shaft.
+The knurl is modelled as a plain cylinder at its crest envelope, line to
+line with the collar's .2510 ream; its Ø prints REF with the knurl callout
+authored on the source dimension.  The stud carries a native 1/4-20
+cosmetic thread.  Driven tangent-span carriers use the same physical finite
+contact curves. The running-journal datum and the knurl's runout control are
+saved on the native part; the assembly owns clocking of the complete
+collar/wheel/dowel stack to the phased shaft.
 
 Every physical volume gate reads the actual single native solid. Authored
 contracts and static binding audits are not a substitute for the final
@@ -69,21 +74,11 @@ from paper_drive_stock_native import (
     suppress_dimension_input,
 )
 from pd_transgear_knob_shaft_spec import (
-    CORE_DIA,
-    CORE_FLAT_FROM_AXIS,
-    CORE_FRONT_FROM_F,
-    CORE_ACTIVE_LENGTH,
-    CORE_FLAT_CUT_END_Z,
-    CORE_FLAT_TOOL_END_RADIUS,
-    CORE_FLAT_TOOL_END_RADIUS_TOL_TYPE,
-    CORE_FLAT_CUT_END_TOL_TYPE,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
     FACE_WIDTH,
     FACE_WIDTH_BAND,
     FRONT_RELIEF_DIA,
-    FRONT_RELIEF_DIA_BAND,
-    FRONT_RELIEF_DIA_TOL_TYPE,
     FRONT_RELIEF_WIDTH,
     FRONT_CORNER_RADIUS,
     FRONT_CORNER_RADIUS_TOL_TYPE,
@@ -92,6 +87,12 @@ from pd_transgear_knob_shaft_spec import (
     JOURNAL_CORNER_RADIUS_TOL_TYPE,
     JOURNAL_DIA,
     JOURNAL_LENGTH,
+    KNURL_CALLOUT,
+    KNURL_DIA,
+    KNURL_DIA_TEXT_PREFIX,
+    KNURL_DIA_TEXT_SUFFIX,
+    KNURL_FRONT_FROM_F,
+    KNURL_LENGTH,
     OUTSIDE_DIA_BAND,
     OUTSIDE_DIA,
     OVERALL_LENGTH,
@@ -116,7 +117,9 @@ from pd_transgear_knob_shaft_spec import (
     STOCK_PROFILE,
     SURFACE_FINISHES,
     TEETH,
+    THREAD,
     THREAD_BLANK_DIA,
+    THREAD_END_FROM_TIP,
     THREAD_END_Z,
     TIP_CHAMFER,
     TIP_STATION,
@@ -130,7 +133,7 @@ from pd_transgear_knob_shaft_spec import (
 PART_NAME = "pd-transgear-knob-shaft"
 MATERIAL = "Plain Carbon Steel"  # contract §1.1: steel, made
 
-_R_CORE = CORE_DIA / 2.0
+_R_KNURL = KNURL_DIA / 2.0
 _R_RELIEF = RELIEF_DIA / 2.0
 _R_BLANK = THREAD_BLANK_DIA / 2.0
 _R_JOURNAL = JOURNAL_DIA / 2.0
@@ -143,9 +146,9 @@ V_FRONT_CORNERS = 2.0 * math.pi * (
 )
 V_STUD = (
     math.pi * _R_NECK**2 * FRONT_RELIEF_WIDTH
-    + math.pi * _R_CORE**2 * CORE_ACTIVE_LENGTH
+    + math.pi * _R_KNURL**2 * KNURL_LENGTH
     + V_FRONT_CORNERS
-    + math.pi * _R_RELIEF**2 * (PLAIN_CORE - CORE_FRONT_FROM_F)
+    + math.pi * _R_RELIEF**2 * (PLAIN_CORE - KNURL_FRONT_FROM_F)
     + math.pi * _R_BLANK**2 * (TIP_STATION - PLAIN_CORE)
     - math.pi * TIP_CHAMFER**2 * (_R_BLANK - TIP_CHAMFER / 3.0)
 )
@@ -158,7 +161,6 @@ V_JOURNAL_ROOT = 2.0 * math.pi * (
 V_JOURNAL = (
     math.pi * _R_JOURNAL**2 * JOURNAL_LENGTH - REAR_CHAMFER_VOLUME + V_JOURNAL_ROOT
 )
-
 
 
 
@@ -309,22 +311,22 @@ def _stud_profile(adapter: Any) -> list[tuple[str, str]]:
         [(radius, _R_NECK), (FRONT_RELIEF_WIDTH - radius, _R_NECK)],
         close=False,
     )
-    core_corner = _native_arc(
-        adapter, "core neck corner",
+    knurl_corner = _native_arc(
+        adapter, "knurl neck corner",
         FRONT_RELIEF_WIDTH - radius, _R_NECK + radius,
         FRONT_RELIEF_WIDTH - radius, _R_NECK,
         FRONT_RELIEF_WIDTH, _R_NECK + radius,
     )
     (
-        neck_step, core, core_step, relief, thread_end,
+        neck_step, knurl, knurl_step, relief, thread_end,
         blank, chamfer, tip_face, axis_edge,
     ) = add_line_chain(
         adapter,
         [
             (FRONT_RELIEF_WIDTH, _R_NECK + radius),
-            (FRONT_RELIEF_WIDTH, _R_CORE),
-            (CORE_FRONT_FROM_F, _R_CORE),
-            (CORE_FRONT_FROM_F, _R_RELIEF),
+            (FRONT_RELIEF_WIDTH, _R_KNURL),
+            (KNURL_FRONT_FROM_F, _R_KNURL),
+            (KNURL_FRONT_FROM_F, _R_RELIEF),
             (PLAIN_CORE, _R_RELIEF),
             (PLAIN_CORE, _R_BLANK),
             (TIP_STATION - TIP_CHAMFER, _R_BLANK),
@@ -356,8 +358,8 @@ def _stud_profile(adapter: Any) -> list[tuple[str, str]]:
         (front_face, "vertical"),
         (neck_floor, "horizontal"),
         (neck_step, "vertical"),
-        (core, "horizontal"),
-        (core_step, "vertical"),
+        (knurl, "horizontal"),
+        (knurl_step, "vertical"),
         (relief, "horizontal"),
         (thread_end, "vertical"),
         (blank, "horizontal"),
@@ -372,7 +374,7 @@ def _stud_profile(adapter: Any) -> list[tuple[str, str]]:
         )
     for first, second in (
         (front_face, front_corner), (front_corner, neck_floor),
-        (neck_floor, core_corner), (core_corner, neck_step),
+        (neck_floor, knurl_corner), (knurl_corner, neck_step),
     ):
         check(
             "tangent physical neck corner",
@@ -380,7 +382,7 @@ def _stud_profile(adapter: Any) -> list[tuple[str, str]]:
         )
     check(
         "equal physical neck radii",
-        adapter.add_sketch_constraint(front_corner, core_corner, "equal"),
+        adapter.add_sketch_constraint(front_corner, knurl_corner, "equal"),
     )
     check(
         "dimension physical front corner",
@@ -430,11 +432,11 @@ def _stud_profile(adapter: Any) -> list[tuple[str, str]]:
     )
     profile.record("TipChamferRise", '"TipChamfer"')
     # The stud chucking's lengths run from its faced tip (rule 11): F
-    # (TipStation, above), the core's front and the thread's end.  The neck's
-    # width is its groove's own size beside F.
+    # (TipStation, above), the knurl's front and the thread's end.  The
+    # neck's width is its groove's own size beside F.
     for name, line, value, expr in (
-        ("CoreFromTip", core_step, TIP_STATION - CORE_FRONT_FROM_F, '"TipStation" - "CoreFront"'),
-        ("ThreadEndFromTip", thread_end, TIP_STATION - PLAIN_CORE, '"TipStation" - "PlainCore"'),
+        ("KnurlFromTip", knurl_step, TIP_STATION - KNURL_FRONT_FROM_F, '"TipStation" - "KnurlFront"'),
+        ("ThreadEndFromTip", thread_end, THREAD_END_FROM_TIP, '"TipStation" - "PlainCore"'),
     ):
         dimension_between(
             adapter,
@@ -473,9 +475,9 @@ def _stud_profile(adapter: Any) -> list[tuple[str, str]]:
     )
     profile.record("OverallLength", '"TipStation" + "FaceWidth" + "JournalLength"')
     for name, target, xy in (
-        ("CoreDia", core, ((FRONT_RELIEF_WIDTH + CORE_FRONT_FROM_F) / 2.0, _R_CORE + 5.0)),
+        ("KnurlDia", knurl, ((FRONT_RELIEF_WIDTH + KNURL_FRONT_FROM_F) / 2.0, _R_KNURL + 5.0)),
         ("FrontReliefDia", neck_floor, (FRONT_RELIEF_WIDTH / 2.0, _R_NECK + 5.0)),
-        ("ReliefDia", relief, ((CORE_FRONT_FROM_F + PLAIN_CORE) / 2.0, _R_RELIEF + 5.0)),
+        ("ReliefDia", relief, ((KNURL_FRONT_FROM_F + PLAIN_CORE) / 2.0, _R_RELIEF + 5.0)),
         (
             "ThreadBlankDia",
             blank,
@@ -506,153 +508,6 @@ def _revolve_profile(adapter: Any, label: str, feature: str) -> None:
         adapter.create_revolve(RevolveParameters(angle=360.0)),
     )
     name_last_feature(adapter, feature)
-
-
-def _cut_core_flat(
-    adapter: Any, drive_jobs: list[tuple[str, str]], volume: float
-) -> float:
-    """Mill the local -Y D face; the signed physical tool end stays before F."""
-    from solidworks_mcp.adapters.base import ExtrusionParameters
-
-    end = -CORE_FLAT_CUT_END_Z
-    radius = CORE_FLAT_TOOL_END_RADIUS
-    floor = -CORE_FLAT_FROM_AXIS
-    bottom = -CORE_DIA  # closure is wholly outside the turned body
-    dims = SketchDims()
-    _create_sketch(adapter, "Right", "D core flat")
-    set_sketch_direct_db(adapter, True)
-    bottom_edge, core_end, flat = add_line_chain(
-        adapter,
-        [(end, bottom), (CORE_FRONT_FROM_F, bottom),
-         (CORE_FRONT_FROM_F, floor), (end + radius, floor)],
-        close=False,
-    )
-    corner = _native_arc(
-        adapter, "signed physical flat-tool end",
-        end + radius, floor - radius, end + radius, floor, end, floor - radius,
-    )
-    (tool_end,) = add_line_chain(
-        adapter, [(end, floor - radius), (end, bottom)], close=False
-    )
-    set_sketch_direct_db(adapter, False)
-    for segment, relation in (
-        (bottom_edge, "horizontal"), (core_end, "vertical"),
-        (flat, "horizontal"), (tool_end, "vertical"),
-    ):
-        check(
-            f"flat profile {relation}",
-            adapter.add_sketch_constraint(segment, None, relation),
-        )
-    for segment in (flat, tool_end):
-        check(
-            "tangent physical flat-tool corner",
-            adapter.add_sketch_constraint(segment, corner, "tangent"),
-        )
-    dimension_between(
-        adapter, f"{flat}.start", "origin", "vertical_distance",
-        CORE_FLAT_FROM_AXIS, "actual D flat plane",
-    )
-    dims.record("FlatToAxis", '"CoreFlat"')
-    dimension_between(
-        adapter, f"{core_end}.start", "origin", "horizontal_distance",
-        CORE_FRONT_FROM_F, "flat front shoulder station",
-    )
-    dims.record("FlatCoreFront", '"CoreFront"')
-    # Anchored at the tool end's lower tangent point, not its far closure
-    # corner, so Detail B's fence holds both of FlatEnd's references.
-    dimension_between(
-        adapter, f"{tool_end}.start", "origin", "horizontal_distance",
-        end, "signed physical tool end station",
-    )
-    dims.record("FlatEnd", '"FlatEnd"')
-    dimension_between(
-        adapter, f"{bottom_edge}.start", "origin", "vertical_distance",
-        -bottom, "flat closure outside body",
-    )
-    dims.record("FlatClosure", '"CoreDia"')
-    check(
-        "actual physical flat-tool corner radius",
-        adapter.add_sketch_dimension(corner, None, "radial", radius),
-    )
-    dims.record("FlatToolRadius")
-    ensure_fully_defined(adapter, "physical D-flat tool profile")
-    check("exit_sketch D core flat", adapter.exit_sketch())
-    name_last_feature(adapter, "CoreFlatProfile")
-    drive_jobs.extend(dims.apply(adapter, "CoreFlatProfile"))
-    check(
-        "cut actual solid D core",
-        adapter.create_cut_extrude(
-            ExtrusionParameters(depth=CORE_DIA, both_directions=True)
-        ),
-    )
-    name_last_feature(adapter, "CoreFlat")
-    r = CORE_DIA / 2.0
-    h = CORE_FLAT_FROM_AXIS
-    removed = (r**2 * math.acos(h / r) - h * math.sqrt(r**2 - h**2)) * CORE_ACTIVE_LENGTH
-    return _native_volume_check(
-        adapter, "actual D circular-segment removal", volume - removed, volume - removed,
-        0.005 * removed,
-    )
-
-
-# The flat's printed distance from the axis rides a hidden Front-plane
-# reference sketch (drawing-simplicity-policy.md's reference-sketch
-# allowance) so it prints in the end view from the tip, where the flat shows
-# true.  CoreFlatProfile's own FlatToAxis lies in the Right plane and prints
-# only in the side view, where the flat stands edge-on beside the thread
-# (machinist review r7: its line ran over the #8-32 thread, level with the
-# thread's lower edge).  One construction line runs along the flat from
-# under the axis to a witness station 0.85 of the half-chord out on model
-# -X, which the tip-end view shows on the right.
-_FLAT_HALF_CHORD = math.sqrt(_R_CORE**2 - CORE_FLAT_FROM_AXIS**2)
-FLAT_WITNESS_STATION = 0.85 * _FLAT_HALF_CHORD
-
-
-def _flat_end_view_reference(adapter: Any) -> list[tuple[str, str]]:
-    """The printed FlatToAxis, driven by the same ``CoreFlat`` global as the cut."""
-    dims = SketchDims()
-    floor = -CORE_FLAT_FROM_AXIS
-    _create_sketch(adapter, "Front", "D flat end-view reference")
-    set_sketch_direct_db(adapter, True)
-    flat = check(
-        "D flat reference line",
-        adapter.add_centerline(-FLAT_WITNESS_STATION, floor, 0.0, floor),
-    )
-    set_sketch_direct_db(adapter, False)
-    check(
-        "D flat reference horizontal",
-        adapter.add_sketch_constraint(flat, None, "horizontal"),
-    )
-    check(
-        "D flat reference under the axis",
-        adapter.add_sketch_constraint(f"{flat}.end", "origin", "vertical_points"),
-    )
-    dimension_between(
-        adapter,
-        f"{flat}.start",
-        "origin",
-        "horizontal_distance",
-        FLAT_WITNESS_STATION,
-        "D flat witness station",
-    )
-    dims.record("FlatWitnessStation")
-    dimension_between(
-        adapter,
-        f"{flat}.start",
-        "origin",
-        "vertical_distance",
-        CORE_FLAT_FROM_AXIS,
-        "printed D flat from axis",
-    )
-    dims.record("FlatToAxis", '"CoreFlat"')
-    ensure_fully_defined(adapter, "D flat end-view reference")
-    check("exit_sketch D flat end-view reference", adapter.exit_sketch())
-    name_last_feature(adapter, "CoreFlatReference")
-    jobs = dims.apply(adapter, "CoreFlatReference")
-    # Saved hidden so no part image or assembly renders it (#880); the
-    # drawing shows it in its tip-end view only (_drawing_hidden_sketches).
-    blank_reference_sketches(adapter, ("CoreFlatReference",))
-    return jobs
 
 
 def _root_profile(adapter: Any) -> list[tuple[str, str]]:
@@ -710,37 +565,9 @@ def _apply_root_min(adapter: Any) -> None:
     _apply_single_limit(adapter, "RootProfile", "RootDia", ROOT_DIA_MIN, ROOT_DIA_TOL_TYPE)
 
 
-def _apply_native_limits(
-    adapter: Any, feature: str, name: str, nominal: float,
-    band: tuple[float, float], tolerance_type: int,
-) -> None:
-    """Print an actual driving feature dimension as lower/upper LIMITS."""
-    lower, upper = deviations(band)
-    set_dimension_bilateral_tolerance(adapter, feature, name, lower, upper, display_unit=UNIT)
-    _, dimension = _named_dimension(adapter, feature, name)
-    if not math.isclose(float(dimension.SystemValue) * 1000.0, nominal, abs_tol=1e-6):
-        raise RuntimeError(f"{name}: actual controlled feature nominal changed")
-    raw_tolerance = dimension.Tolerance
-    if raw_tolerance is None:
-        raise RuntimeError(f"{name}: no native tolerance")
-    tolerance = _early_bound(raw_tolerance, "IDimensionTolerance")
-    tolerance.Type = tolerance_type
-    if int(tolerance.Type) != tolerance_type or not (
-        math.isclose(float(tolerance.GetMinValue()) * 1000.0, lower, abs_tol=1e-9)
-        and math.isclose(float(tolerance.GetMaxValue()) * 1000.0, upper, abs_tol=1e-9)
-    ):
-        raise RuntimeError(f"{name}: native LIMITS readback changed")
-
-
-def _apply_neck_and_flat_limits(adapter: Any) -> None:
-    _apply_native_limits(
-        adapter,
-        "StudProfile",
-        "FrontReliefDia",
-        FRONT_RELIEF_DIA,
-        FRONT_RELIEF_DIA_BAND,
-        FRONT_RELIEF_DIA_TOL_TYPE,
-    )
+def _apply_corner_limits(adapter: Any) -> None:
+    """Both sharp-nose corners print R.004 MAX: the neck's at F and the
+    journal's root at the pinion's rear face."""
     _apply_single_limit(
         adapter, "StudProfile", "FrontCornerRadius", FRONT_CORNER_RADIUS,
         FRONT_CORNER_RADIUS_TOL_TYPE,
@@ -749,14 +576,34 @@ def _apply_neck_and_flat_limits(adapter: Any) -> None:
         adapter, "JournalProfile", "JournalCornerRadius", JOURNAL_CORNER_RADIUS_MAX,
         JOURNAL_CORNER_RADIUS_TOL_TYPE,
     )
-    _apply_single_limit(
-        adapter, "CoreFlatProfile", "FlatEnd", -CORE_FLAT_CUT_END_Z,
-        CORE_FLAT_CUT_END_TOL_TYPE,
-    )
-    _apply_single_limit(
-        adapter, "CoreFlatProfile", "FlatToolRadius", CORE_FLAT_TOOL_END_RADIUS,
-        CORE_FLAT_TOOL_END_RADIUS_TOL_TYPE,
-    )
+
+
+def _knurl_dia_reference(adapter: Any) -> None:
+    """KnurlDia as the reference "(Ø.2510)" with the knurl callout under it.
+
+    The crests are turned last to the MHA-PD-22 collar's reamed bore as
+    measured (rule 4, form 2), so the size carries no native tolerance and
+    prints in parentheses; the callout rows (designation, mate, interference
+    range) are authored on the source dimension, as
+    build_pd_transgear_knob_bush authors its press Ø, so the drawing imports
+    and only reads them back (text set from a drawing writes through to the
+    part, fleet issue #1942)."""
+    display, dimension = _named_dimension(adapter, "StudProfile", "KnurlDia")
+    if not math.isclose(float(dimension.SystemValue) * 1000.0, KNURL_DIA, abs_tol=1e-6):
+        raise RuntimeError("KnurlDia: the modelled crest envelope is not the collar's ream")
+    tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
+    tolerance.Type = 0  # swTolType_e.swTolNONE
+    display = _early_bound(display, "IDisplayDimension")
+    display.SetText(1, KNURL_DIA_TEXT_PREFIX)  # swDimensionTextPrefix
+    display.SetText(2, KNURL_DIA_TEXT_SUFFIX)  # swDimensionTextSuffix
+    display.SetText(4, KNURL_CALLOUT)  # swDimensionTextCalloutBelow
+    if (
+        int(tolerance.Type) != 0
+        or str(display.GetText(1) or "") != KNURL_DIA_TEXT_PREFIX
+        or str(display.GetText(2) or "") != KNURL_DIA_TEXT_SUFFIX
+        or str(display.GetText(4) or "").replace("\r\n", "\n") != KNURL_CALLOUT
+    ):
+        raise RuntimeError("KnurlDia: the reference form or its callout did not persist")
 
 
 def _journal_profile(adapter: Any) -> list[tuple[str, str]]:
@@ -866,7 +713,7 @@ def _journal_profile(adapter: Any) -> list[tuple[str, str]]:
 
 
 def build(adapter: Any) -> dict[str, str]:
-    from solidworks_mcp.adapters.base import CreatePlaneParameters
+    from solidworks_mcp.adapters.base import AddThreadParameters, CreatePlaneParameters
 
     check("create_part", adapter.create_part())
     # #290: the row's inch calculation units, before the first global.
@@ -877,14 +724,12 @@ def build(adapter: Any) -> dict[str, str]:
         ("FaceWidth", FACE_WIDTH),
         ("OutsideDia", OUTSIDE_DIA),
         ("RootDia", ROOT_DIA_MIN),
-        ("CoreDia", CORE_DIA),
-        ("CoreFront", CORE_FRONT_FROM_F),
+        ("KnurlDia", KNURL_DIA),
+        ("KnurlFront", KNURL_FRONT_FROM_F),
         ("FrontReliefDia", FRONT_RELIEF_DIA),
         ("FrontReliefWidth", FRONT_RELIEF_WIDTH),
         ("FrontCornerRadius", FRONT_CORNER_RADIUS),
         ("JournalCornerRadius", JOURNAL_CORNER_RADIUS_MAX),
-        ("CoreFlat", CORE_FLAT_FROM_AXIS),
-        ("FlatEnd", -CORE_FLAT_CUT_END_Z),
         ("ReliefDia", RELIEF_DIA),
         ("PlainCore", PLAIN_CORE),
         ("ThreadBlankDia", THREAD_BLANK_DIA),
@@ -903,10 +748,9 @@ def build(adapter: Any) -> dict[str, str]:
 
     drive_jobs += _stud_profile(adapter)
     volume = _native_volume_check(
-        adapter, "actual neck core relief and stud", volume + V_STUD, volume + V_STUD,
-        0.005 * V_STUD,
+        adapter, "actual neck, knurl, relief and stud", volume + V_STUD,
+        volume + V_STUD, 0.005 * V_STUD,
     )
-    volume = _cut_core_flat(adapter, drive_jobs, volume)
 
     drive_jobs += _journal_profile(adapter)
     volume = _native_volume_check(
@@ -939,9 +783,9 @@ def build(adapter: Any) -> dict[str, str]:
     )
 
     # Both cutter terminals are genuinely empty by the pure envelope proofs:
-    # the run-out clears the neck and D-core at F and the journal at the rear.
+    # the run-out clears the neck and the knurl at F and the journal at the
+    # rear.
     author_span(adapter, STOCK_PROFILE, SPAN_TEETH, places=SPAN_PLACES, unit=UNIT)
-    drive_jobs += _flat_end_view_reference(adapter)
     drive_jobs += _root_profile(adapter)
 
     stations = (
@@ -974,23 +818,44 @@ def build(adapter: Any) -> dict[str, str]:
         lower_volume, upper_volume, 0.005 * V_JOURNAL,
     )
 
+    # The 1/4-20 cosmetic thread from the tip chamfer's major edge back to
+    # the relief's front shoulder (THREAD TO RELIEF), so the shaded views
+    # show the thread the callout names.  It cuts nothing.
+    adapter._zoom_to_fit(adapter.currentModel)
+    check(
+        f"cosmetic thread {THREAD}",
+        adapter.add_thread(
+            AddThreadParameters(
+                edge_point=[0.0, _R_BLANK, TIP_Z + TIP_CHAMFER],
+                standard="ansi_inch",
+                size=THREAD,
+                end_type="blind",
+                depth=THREAD_END_FROM_TIP - TIP_CHAMFER,
+            )
+        ),
+    )
+    _native_volume_check(
+        adapter, "cosmetic thread cuts nothing",
+        lower_volume, upper_volume, 0.005 * V_JOURNAL,
+    )
+
     # The 15T's face width: a disc-cluster stack term at the cluster's band.
     set_dimension_symmetric_tolerance(
         adapter, "GearBlank", "FaceWidth", FACE_WIDTH_BAND, display_unit=UNIT
     )
-    # The D-core and its flat are made to fit MHA-PD-22 (sheet note 2): both
-    # print as REF, so neither carries a native band (the spec's
-    # CORE_DIA_BAND and CORE_FLAT_BAND are analysis numbers).
     set_dimension_bilateral_tolerance(
         adapter, "StudProfile", "OutsideDia", *deviations(OUTSIDE_DIA_BAND), display_unit=UNIT
     )
-    _apply_neck_and_flat_limits(adapter)
+    _apply_corner_limits(adapter)
     apply_span_limits(
         adapter, nominal_mm=SPAN_NOMINAL, deviations=SPAN_DEVIATIONS,
         places=SPAN_PLACES, prefix=SPAN_PREFIX, unit=UNIT,
     )
     _apply_root_min(adapter)
     set_dimension_prefix(adapter, "RootProfile", "RootDia", ROOT_PREFIX)
+    # The knurl's crests are made to the collar's measured bore: REF, with
+    # its callout on the source dimension.
+    _knurl_dia_reference(adapter)
 
     apply_material(adapter, MATERIAL)
     report_mass_properties(adapter)

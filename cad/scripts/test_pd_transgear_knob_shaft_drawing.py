@@ -24,6 +24,7 @@ from _drawing_contract import (
     PRECISION_MIGRATED_DRAWINGS,
     model_toleranced_dimensions,
 )
+from _gear_quality import shaft_turned_runout_mm
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_notes import property_link
 from _printed_tolerance import printed_band_mm
@@ -121,14 +122,30 @@ def test_all_accepted_corners_keep_genuine_finite_ground_tip_in_air() -> None:
         replace(spec.STOCK_PROFILE, blank_radius_mm=support + 0.001)
 
 
-def test_front_core_and_journal_clear_the_straight_through_cutter() -> None:
+def test_front_neck_knurl_stud_and_journal_clear_the_straight_through_cutter() -> None:
     # #2034: straight full-depth gaps through the face, no rear endcut; the
-    # cutter runs out over the D-core at F and over the journal at the rear.
-    assert spec.FRONT_CORE_AIR_MIN > 0.0
+    # cutter runs out over the neck, the knurl's blank and the stud at F and
+    # over the journal at the rear (#3902: "stud major .250 clears the 15T
+    # root").  Each front section is charged the shop's turned-shaft runout
+    # (none is framed) and every air holds the shop's .001 reading.
+    geometry = max(p.geometry_error_bound_mm for p in spec._PROFILE_CORNERS)
+    tir = spec.TOOTH_SPACE_RUNOUT_TIR_MM
+    turned = shaft_turned_runout_mm()
+    assert spec.KNURL_BLANK_DIA_MAX == pytest.approx(0.252 * spec.MM_PER_IN)
+    assert spec.KNURL_CUTTER_AIR_MIN == pytest.approx(
+        (spec.ROOT_DIA_EXACT_MIN - spec.KNURL_BLANK_DIA_MAX - turned - tir) / 2 - geometry
+    )
+    assert spec.STUD_CUTTER_AIR_MIN == pytest.approx(
+        (spec.ROOT_DIA_EXACT_MIN - max(spec.THREAD_BLANK_LIMITS) - turned - tir) / 2
+        - geometry
+    )
+    assert spec.CUTTER_AIR_READING_MIN == pytest.approx(0.0254)
+    for air in (spec.KNURL_CUTTER_AIR_MIN, spec.STUD_CUTTER_AIR_MIN, spec.FRONT_NECK_AIR_MIN):
+        assert air >= spec.CUTTER_AIR_READING_MIN
     journal_max = spec.JOURNAL_DIA + max(spec.JOURNAL_DIA_BAND)
-    assert spec.ROOT_DIA_EXACT_MIN > journal_max + spec.TOOTH_SPACE_RUNOUT_TIR_MM
+    assert spec.ROOT_DIA_EXACT_MIN > journal_max + tir
     assert spec.JOURNAL_CUTTER_AIR_MIN == pytest.approx(
-        (spec.ROOT_DIA_EXACT_MIN - journal_max - spec.TOOTH_SPACE_RUNOUT_TIR_MM) / 2
+        (spec.ROOT_DIA_EXACT_MIN - journal_max - tir) / 2 - geometry
     )
     assert spec.JOURNAL_CUTTER_AIR_MIN > spec.JOURNAL_CUTTER_AIR_FLOOR
     for retired in (
@@ -137,77 +154,104 @@ def test_front_core_and_journal_clear_the_straight_through_cutter() -> None:
         "HUB_BORE_FROM_F_WORST", "cutter_runout", "endcut_volume_bounds_mm3",
     ):
         assert not hasattr(spec, retired), retired
-    # Negative controls: a core enlarged to Ø6.6 and a Ø6.7 journal both
-    # stand in the cutter's path.
-    assert spec.ROOT_DIA_EXACT_MIN - 6.6 - spec.CORE_TOTAL_RUNOUT - spec.TOOTH_SPACE_RUNOUT_TIR_MM < 0.0
-    assert spec.ROOT_DIA_EXACT_MIN - 6.7 - spec.TOOTH_SPACE_RUNOUT_TIR_MM < 0.0
+    # Negative controls: the knurl's raw crests (~Ø.259 before they are
+    # turned to the bore) stand in the cutter's path, and even the turned
+    # crests' analysis maximum closes under the shop's .001 reading, so the
+    # teeth are cut before the band is knurled; a Ø6.7 journal stands in it.
+    raw_crests = 0.259 * spec.MM_PER_IN
+    assert spec.ROOT_DIA_EXACT_MIN - raw_crests - turned - tir < 0.0
+    assert (
+        spec.ROOT_DIA_EXACT_MIN - spec.KNURL_DIA_MAX - turned - tir
+    ) / 2 - geometry < spec.CUTTER_AIR_READING_MIN
+    assert spec.ROOT_DIA_EXACT_MIN - 6.7 - tir < 0.0
 
 
-def test_real_d_core_thread_and_inch_g6_source() -> None:
-    # Fit audit 2026-11-23: the core and the D-flat are made to fit MHA-PD-22
-    # by feel and print as REF; their bands are analysis only (the collar's
-    # drilled bore and pin crest less the fitted air).
-    inch = 25.4
-    assert spec.CORE_DIA == 4.8514 and spec.CORE_DIA_PLACES == 3  # .191
-    assert spec.CORE_FIT_CLEARANCE == pytest.approx((0.0005 * inch, 0.0023 * inch))
-    assert spec.CORE_DIA_BAND == pytest.approx((0.0035 * inch, -0.0023 * inch))
-    assert spec.CORE_FLAT_FROM_AXIS == 2.1336 and spec.CORE_FLAT_PLACES == 3  # .084
-    assert spec.CORE_FLAT_FIT_AIR == pytest.approx((0.0, 2.0 * spec.CORE_FLAT_FIT_STEP))
-    assert spec.CORE_FLAT_BAND == pytest.approx((0.00595 * inch, -0.00255 * inch))
+def test_knurl_thread_and_inch_g6_source() -> None:
+    # Owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): a straight
+    # 40 TPI knurl pressed into the MHA-PD-22 collar's .2510 ream drives the
+    # shaft; its crests print REF, made to the measured bore.
+    inch = spec.MM_PER_IN
+    assert spec.KNURL_DIA == 6.3754 and spec.KNURL_DIA_PLACES == 4  # .2510
+    assert spec.KNURL_TPI == 40
+    assert spec.KNURL_BLANK_DIA == pytest.approx(0.247 * inch)
+    assert spec.KNURL_INTERFERENCE == pytest.approx((0.0010 * inch, 0.0025 * inch))
+    assert spec.KNURL_FRONT_FROM_F == pytest.approx(0.09 * inch)
+    assert spec.KNURL_LENGTH == pytest.approx(0.060 * inch)
+    # The stud's largest 2A blank passes the collar's ream to reach it.
+    assert max(spec.THREAD_BLANK_LIMITS) < spec.KNURL_DIA + min(spec.REAM_H7)
     assert spec.JOURNAL_DIA == 6.3246 and spec.JOURNAL_DIA_BAND == (-0.00508, -0.0127)
     # The thread length reads from the relief's shoulder (machinist review r8).
-    assert spec.THREAD == "#8-32"
-    assert spec.THREAD_CALLOUT == "#8-32 UNC\nTHREAD TO RELIEF"
+    assert spec.THREAD == "1/4-20"
+    assert spec.THREAD_CALLOUT == "1/4-20 UNC\nTHREAD TO RELIEF"
     assert spec.RELIEF_DIA_MAX < spec.THREAD_ROOT_2A_MIN
     assert spec.TIP_CHAMFER_MAX < spec.THREAD_PITCH
-    # The #8-32 UNC-2A class governs the blank: no separate printed band.
+    # The 1/4-20 UNC-2A class governs the blank: no separate printed band.
     assert spec.THREAD_BLANK_LIMITS == spec.THREAD_MAJOR_2A
     assert not hasattr(spec, "THREAD_BLANK_DIA_BAND")
     blank_min, blank_max = spec.THREAD_BLANK_LIMITS
     assert blank_min < spec.THREAD_BLANK_DIA < blank_max
     # The chamfer runs to the minor, so its worst depth follows the largest
-    # 2A blank; a Ø5.0 blank's chamfer would pass the one-pitch budget.
+    # 2A blank.
     assert spec.TIP_CHAMFER_MAX == pytest.approx(
         (spec.THREAD_MAJOR_2A[1] - spec.THREAD_BASIC_MINOR) / 2.0
     )
-    assert (5.0 - spec.THREAD_BASIC_MINOR) / 2.0 > spec.THREAD_PITCH
     assert spec.TIP_CHAMFER_CALLOUT == "CHAMFER 45° TO MINOR"
-    assert ring.LENGTH == 6.7818  # .267, the 3/8 arm (#2019)
+    assert ring.LENGTH == pytest.approx(0.210 * inch)
 
 
 def test_single_point_thread_retains_the_functional_relief() -> None:
     # Pedro 2026-11-05: no die-lead requirement, but the thumbnut must cross
     # the relief and the tool must exit below the thread root.
-    assert spec.PLAIN_CORE == pytest.approx(0.30 * spec.MM_PER_IN)
-    assert spec.CORE_FRONT_FROM_F == pytest.approx(0.21 * spec.MM_PER_IN)
-    assert spec.RELIEF_WIDTH_MIN == pytest.approx(0.07 * spec.MM_PER_IN)
+    assert spec.PLAIN_CORE == pytest.approx(0.21 * spec.MM_PER_IN)
+    assert spec.RELIEF_WIDTH_MIN == pytest.approx(0.10 * spec.MM_PER_IN)
     assert spec.RELIEF_WIDTH_MIN > 0.0
     assert spec.RELIEF_DIA_MAX < spec.THREAD_ROOT_2A_MIN
     assert spec.RELIEF_DIA_MAX < thumbnut.TAP_MINOR_2B_MIN
 
 
+def test_the_knurl_wheel_ends_inside_the_relief() -> None:
+    # #3902: the 1/2 x 3/16 straight 40 TPI wheel (Travers 30-901-240) set
+    # with its rear edge .005 in front of F, inside the shortest neck, rolls
+    # the whole band at its longest and ends inside the relief at the thread
+    # end's shortest station, .0075 clear (the relief turns away its knurl
+    # in front of the band).
+    inch = spec.MM_PER_IN
+    rear_edge = 0.005 * inch
+    front_edge = rear_edge + 0.1875 * inch
+    assert rear_edge < spec.FRONT_RELIEF_WIDTH_MIN
+    assert front_edge > spec.KNURL_FRONT_FROM_F + spec._KNURL_FRONT_TOL
+    margin = spec.PLAIN_CORE - spec._PLAIN_CORE_TOL - front_edge
+    assert margin == pytest.approx(0.0075 * inch)
+    # Negative control: the 3/8-wide wheel rolls over the thread.
+    assert rear_edge + 0.375 * inch > spec.PLAIN_CORE + spec._PLAIN_CORE_TOL
+
+
 def test_the_stud_neck_is_no_longer_the_weak_section_under_the_tool() -> None:
     # #2419: the relief is the stud's least section while it is threaded.
-    # At the title block's row its least carries at least 1.7x the bending
-    # section of the Ø.090 the .XX-row Ø.10 relief allowed, with no band
-    # tighter than the row (rule 4); the .XX row could not hold the root.
+    # Its least carries at least 1.7x the bending section of the Ø.090 the
+    # .XX-row Ø.10 relief allowed.  At .XXX its largest exits .005 under the
+    # 1/4-20's root estimate; the .XX row would leave a hair.
     old_least = 0.090 * spec.MM_PER_IN
     assert (spec.RELIEF_DIA_MIN / old_least) ** 3 >= 1.7
     assert spec.RELIEF_DIA_PLACES == 3
     assert spec.RELIEF_DIA_MAX - spec.RELIEF_DIA_MIN == pytest.approx(
         2.0 * printed_band_mm(3, unit=spec.UNIT)
     )
-    assert spec.RELIEF_DIA + printed_band_mm(2, unit=spec.UNIT) > spec.THREAD_ROOT_2A_MIN
+    assert spec.THREAD_ROOT_2A_MIN - spec.RELIEF_DIA_MAX >= 0.005 * spec.MM_PER_IN - 1e-9
+    two_place_max = spec.RELIEF_DIA + printed_band_mm(2, unit=spec.UNIT)
+    assert spec.THREAD_ROOT_2A_MIN - two_place_max < 0.001 * spec.MM_PER_IN
 
 
 def test_machine_and_float_stations() -> None:
     # #2425: the journal ends .140 behind the MHA-PD-28 bush's rear face, so
-    # the rear face moves forward; the tip, F and the pinion stay.
+    # the rear face moves forward; F and the pinion stay.  #3902: the stud
+    # shortens to the 1/4-20, its tip at .770 from F.
     for local, machine in (
-        (spec.TIP_Z, -171.976), (spec.THREAD_END_Z, -155.72),
+        (spec.TIP_Z, -167.658), (spec.THREAD_END_Z, -153.434),
         (spec.PINION_REAR_Z, -142.2072), (spec.REAR_END_Z, -102.8372),
     ):
         assert F_MACHINE_Z + local == pytest.approx(machine, abs=0.005)
+    assert spec.TIP_STATION == pytest.approx(0.770 * spec.MM_PER_IN)
     assert spec.CUP_FACE_STATION == pytest.approx(ring.LENGTH + bush.LENGTH + spec.END_FLOAT)
     assert spec.CUP_FACE_STATION_BAND == pytest.approx(
         ring.LENGTH_TOL + bush.LENGTH_BAND + spec.END_FLOAT_SET_TOL
@@ -218,27 +262,27 @@ def test_machine_and_float_stations() -> None:
         ring.LENGTH + bush.LENGTH + spec.JOURNAL_STANDOUT
     )
     assert spec.JOURNAL_LENGTH == pytest.approx(1.550 * spec.MM_PER_IN)
-    assert spec.OVERALL_LENGTH == pytest.approx(69.1388, abs=0.005)
+    assert spec.OVERALL_LENGTH == pytest.approx(64.8208, abs=0.005)
     assert not hasattr(spec, "JOURNAL_REAR_EXTENSION")
 
 
 def test_each_chucking_dimensions_from_its_faced_end() -> None:
-    # Stud chucking: F, the core's front and the thread's end from the tip
+    # Stud chucking: F, the knurl's front and the thread's end from the tip
     # face at .XXX; rear chucking: the controlled journal, pinion rear face
     # to the rear face, at .XX; the overall a .XX reference.
     assert spec.STUD_STATION_PLACES == 3
     stations = spec.DRAWING_PRECISION["StudProfile"]
-    assert stations["TipStation"] == stations["CoreFromTip"] == stations["ThreadEndFromTip"] == 3
+    assert stations["TipStation"] == stations["KnurlFromTip"] == stations["ThreadEndFromTip"] == 3
     assert stations["OverallLength"] == 2
     assert spec.DRAWING_PRECISION["JournalProfile"]["JournalLength"] == 2
-    assert spec.CORE_FRONT_FROM_TIP == pytest.approx(0.730 * spec.MM_PER_IN)
-    assert spec.THREAD_END_FROM_TIP == pytest.approx(0.640 * spec.MM_PER_IN)
+    assert spec.KNURL_FRONT_FROM_TIP == pytest.approx(0.680 * spec.MM_PER_IN)
+    assert spec.THREAD_END_FROM_TIP == pytest.approx(0.560 * spec.MM_PER_IN)
     # Two .XXX stations apart, the F-referenced stations hold the .XX band
     # their stacks charge, never looser.
     xx = printed_band_mm(2, unit=spec.UNIT)
     xxx = printed_band_mm(3, unit=spec.UNIT)
     assert 2.0 * xxx <= xx + 1e-12
-    assert spec.CORE_FRONT_FROM_F_PLACES == spec.PLAIN_CORE_PLACES == spec.TIP_STATION_PLACES == 2
+    assert spec.KNURL_FRONT_FROM_F_PLACES == spec.PLAIN_CORE_PLACES == spec.TIP_STATION_PLACES == 2
     # The stand-out reads the journal's own ±.01 (and the face width's .001
     # kept as an allowance); behind the bush it adds the ring's and the
     # bush's (.014, what MHA-PD-16's fitted range prints from).
@@ -252,9 +296,9 @@ def test_each_chucking_dimensions_from_its_faced_end() -> None:
     assert drawing.REFERENCE_DIMENSIONS["OverallLength"] is False
     # The from-tip dimensions stack outward from the tip's witness line, each
     # starting right of the next one's foot.
-    rows = [drawing.SIDE_KEEP[name][1] for name in ("ThreadEndFromTip", "CoreFromTip", "TipStation")]
+    rows = [drawing.SIDE_KEEP[name][1] for name in ("ThreadEndFromTip", "KnurlFromTip", "TipStation")]
     assert rows == sorted(rows, reverse=True)
-    assert drawing.F_X < drawing.CORE_END_X < drawing.THREAD_END_X < drawing.TIP_X
+    assert drawing.F_X < drawing.NECK_X < drawing.KNURL_END_X < drawing.THREAD_END_X < drawing.TIP_X
     # Round 2: each .XXX tip station names what it serves, by its link on the
     # value's line to a note naming the mate whose stack needs .XXX.  Machinist
     # review r1 of #2019 (rule 7): one reason a note, no values in its text.
@@ -262,26 +306,28 @@ def test_each_chucking_dimensions_from_its_faced_end() -> None:
     # a .XX reference; neither carries words (r3 gated a reason on the
     # overall, r4 its bare third place).
     notes = dict(drawing.NOTE_TEXTS)
-    note = notes[drawing.STATIONS_NOTE] + notes[drawing.THREAD_NOTE]
+    note = notes[drawing.KNURL_LENGTH_NOTE] + notes[drawing.THREAD_NOTE]
     for name, link in (
-        ("TipStation", drawing.STATIONS_LINK),
-        ("CoreFromTip", drawing.STATIONS_LINK),
+        ("TipStation", drawing.KNURL_LENGTH_LINK),
+        ("KnurlFromTip", drawing.KNURL_LENGTH_LINK),
         ("ThreadEndFromTip", drawing.THREAD_LINK),
     ):
         assert drawing.DIMENSION_SUFFIXES[name] == f" {link}", name
-    for value in (spec.TIP_STATION, spec.CORE_FRONT_FROM_TIP, spec.THREAD_END_FROM_TIP):
+    for value in (spec.TIP_STATION, spec.KNURL_FRONT_FROM_TIP, spec.THREAD_END_FROM_TIP):
         assert spec.inch_text(value, 3) not in drawing.NOTES
-    assert "D-FLAT SEAT" in notes[drawing.STATIONS_NOTE]
+    assert notes[drawing.KNURL_LENGTH_NOTE] == (
+        f"KNURL LENGTH ENGAGED IN DRIVE COLLAR {spec.DRIVE_COLLAR_NUMBER} BODY."
+    )
     assert "FULL THREAD" in notes[drawing.THREAD_NOTE]
     cup = _config.parts("pd-transgear-knob-cup")["number"]
     for name in ("OverallLength", "JournalLength"):
         assert name not in drawing.DIMENSION_SUFFIXES
         assert name not in drawing.DIMENSION_CALLOUTS_BELOW
         assert name not in drawing.DIMENSION_CALLOUTS_ABOVE
-    assert spec.inch_text(spec.OVERALL_LENGTH, 2) == "2.72"
+    assert spec.inch_text(spec.OVERALL_LENGTH, 2) == "2.55"
     assert spec.inch_text(spec.JOURNAL_LENGTH, 2) == "1.55"
     assert spec.JOURNAL_LENGTH == pytest.approx(1.55 * spec.MM_PER_IN)
-    assert "2.72" not in drawing.NOTES and cup not in drawing.NOTES
+    assert "2.55" not in drawing.NOTES and cup not in drawing.NOTES
     # The cup's least facing stays positive on the journal's two-place band.
     import pd_transgear_knob_cup_spec as cup_spec
 
@@ -297,7 +343,7 @@ def test_each_chucking_dimensions_from_its_faced_end() -> None:
     # width's left witness line (the pinion's rear face, which drops with its
     # arrow to the text's height) and of the rear witness line.
     x, _y = drawing.SIDE_KEEP["OverallLength"]
-    chars = len("(2.72)")
+    chars = len("(2.55)")
     assert drawing.OVERALL_TEXT_CHARS == chars
     half = chars * 0.00275 / 2
     assert x + half <= drawing.PINION_REAR_X - 0.005
@@ -356,63 +402,32 @@ def test_rear_tap_takes_the_cup_screw_with_wall_and_lead_room() -> None:
     assert y - half_h > drawing.SIDE_KEEP["OverallLength"][1] + 0.012
 
 
-def test_d_flat_uses_signed_physical_round_tool_end_and_real_neck() -> None:
-    assert spec.FRONT_RELIEF_DIA == 3.937
-    assert spec.FRONT_RELIEF_WIDTH == 0.4064
-    assert spec.FRONT_CORNER_RADIUS == 0.1016
-    assert spec.FRONT_CORNER_RADIUS_MAX == 0.1016
-    assert spec.CORE_ACTIVE_LENGTH == pytest.approx(4.9276)
-    # One printed limit, .007 MAX from F (rule 4: a single limit, set by the
-    # neck's air): modelled at it, accepted anywhere short of F.
-    assert -spec.CORE_FLAT_CUT_END_Z == pytest.approx(0.1778)
-    assert spec.CORE_FLAT_CUT_END_LIMITS == (0.0, 0.1778)
-    assert spec.FRONT_RELIEF_WIDTH_MIN - 0.1778 >= 0.1016 - 1e-12
-    # .XXX general ±.005 on the terminal could overrun F; not equivalent.
-    assert 0.1016 - 0.127 < 0.0
-    # The old 4.050 neck misses the adopted full-relative-axis D-plane charge.
-    flat_min = spec.CORE_FLAT_FROM_AXIS + min(spec.CORE_FLAT_BAND)
-    assert flat_min - ((4.050 + 0.130) / 2 + 0.050) < 0.0
-    assert flat_min - (spec.FRONT_RELIEF_DIA_MAX / 2 + 0.050) > 0.0
-
-
-def test_neck_diameter_prints_limits_and_one_reason() -> None:
-    # LIMITS on the neck (owner ruling r8); its mate and reasons are the neck
-    # note's, which its Ø and the D-flat tool end's limits link (round 2:
-    # the tool end's .005 band named no mate).
-    assert spec.FRONT_RELIEF_DIA_TOL_TYPE == 3
-    assert spec.FRONT_RELIEF_DIA_PLACES == 3
-    assert spec.FRONT_RELIEF_DIA_MAX == spec.FRONT_RELIEF_DIA == 3.937
-    assert spec.FRONT_RELIEF_DIA_MIN == 3.81
-    hi, lo = spec.FRONT_RELIEF_DIA_BAND
-    assert hi == 0.0
-    assert spec.FRONT_RELIEF_DIA + lo == pytest.approx(spec.FRONT_RELIEF_DIA_MIN)
-    assert spec.FRONT_RELIEF_AREA_MIN == pytest.approx(math.pi * 3.81**2 / 4.0)
-    neck = dict(drawing.NOTE_TEXTS)[drawing.NECK_NOTE]
-    assert neck == (
-        f"NECK AND D-FLAT END UNDER DRIVE COLLAR {spec.DRIVE_COLLAR_NUMBER}; "
-        "GEAR FACE UNCUT."
-    )
-    assert drawing.DIMENSION_SUFFIXES["FrontReliefDia"] == f" {drawing.NECK_LINK}"
-    assert drawing.NECK_LINK == f"SEE NOTE {drawing.NECK_NOTE}"
-    # Rounds 4-5: the nominal flat end coincides with the neck corner's
-    # tangent, so its limit links the neck note, which names the D-flat end
-    # in words (a bare link read as the tangent; a bare label as coined).
-    # The value's line carries the limit word; the link is the row below.
-    assert drawing.DIMENSION_SUFFIXES["FlatEnd"] == " MAX"
-    assert drawing.DIMENSION_CALLOUTS_BELOW["FlatEnd"] == drawing.NECK_LINK
-    assert "D-FLAT END" in neck
+def test_neck_is_the_knurl_wheels_run_out_at_the_title_block_row() -> None:
+    # Owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): a .030
+    # neck at F, Ø.20 at the .XX row; nothing fits on it, so its Ø carries
+    # no limits, no link and no reason.
+    assert spec.FRONT_RELIEF_DIA == 5.08 and spec.FRONT_RELIEF_DIA_PLACES == 2
+    assert spec.FRONT_RELIEF_WIDTH == 0.762 and spec.FRONT_RELIEF_WIDTH_PLACES == 3
+    assert spec.FRONT_CORNER_RADIUS == spec.FRONT_CORNER_RADIUS_MAX == 0.1016
+    for retired in ("FRONT_RELIEF_DIA_TOL_TYPE", "FRONT_RELIEF_DIA_BAND"):
+        assert not hasattr(spec, retired), retired
+    assert "FrontReliefDia" not in drawing.DIMENSION_SUFFIXES
     assert "FrontReliefDia" not in drawing.DIMENSION_CALLOUTS_BELOW
-    # Negative control: the two-place general band would put the neck's
-    # crown into the torqued core-flat plane.
-    flat_min = spec.CORE_FLAT_FROM_AXIS + min(spec.CORE_FLAT_BAND)
-    runouts = (spec.CORE_TOTAL_RUNOUT + spec.FRONT_RELIEF_TOTAL_RUNOUT) / 2
-    two_place_max = spec.FRONT_RELIEF_DIA + printed_band_mm(2, unit=spec.UNIT)
-    assert flat_min - two_place_max / 2 - runouts < 0.0
-    assert flat_min - spec.FRONT_RELIEF_DIA_MAX / 2 - runouts > 0.0
-    # The neck width keeps three places: two would leave the flat no reach
-    # past the core shoulder.  A length carries its value alone.
-    assert spec.FRONT_RELIEF_WIDTH_PLACES == 3
-    assert spec.FRONT_RELIEF_WIDTH - printed_band_mm(2, unit=spec.UNIT) - 0.1778 < 0.1016
+    assert "FrontReliefDia" not in drawing.DIMENSION_CALLOUTS_ABOVE
+    # The wheel runs out in it (its largest Ø under the knurl blank) and the
+    # cutter clears its corners.
+    assert spec.FRONT_RELIEF_DIA_MAX < spec.KNURL_BLANK_DIA
+    assert spec.FRONT_NECK_AIR_MIN > 0.0
+    # Its width keeps .XXX and links note 2: at its widest the knurl keeps
+    # its least engaged length in the collar; the .XX row's widest would
+    # not.  A length carries its value alone.
+    xx = printed_band_mm(2, unit=spec.UNIT)
+    assert spec.KNURL_LENGTH_MIN == pytest.approx(
+        spec.KNURL_FRONT_FROM_F - xx - spec.FRONT_RELIEF_WIDTH_MAX
+    )
+    assert spec.KNURL_LENGTH_MIN == pytest.approx(0.045 * spec.MM_PER_IN)
+    assert spec.KNURL_FRONT_FROM_F - xx - (spec.FRONT_RELIEF_WIDTH + xx) < spec.KNURL_LENGTH_MIN
+    assert drawing.DIMENSION_SUFFIXES["FrontReliefWidth"] == f" {drawing.KNURL_LENGTH_LINK}"
     for name in ("FrontReliefWidth", "JournalLength"):
         assert name not in drawing.DIMENSION_CALLOUTS_BELOW, name
 
@@ -441,11 +456,8 @@ def test_journal_root_prints_a_maximum_the_ring_mouths_clear() -> None:
     assert min(spec.RING_MOUTH_CHAMFER_LIMITS) >= spec.JOURNAL_CORNER_RADIUS_MAX
 
 
-def test_complete_nominal_native_volume_uses_full_face_gaps_and_true_d() -> None:
+def test_complete_nominal_native_volume_uses_full_face_gaps_and_the_knurl_envelope() -> None:
     lower, upper = spec.expected_volume_bounds_mm3()
-    r = spec.CORE_DIA / 2
-    h = spec.CORE_FLAT_FROM_AXIS
-    flat_removed = (r*r*math.acos(h/r) - h*math.sqrt(r*r-h*h)) * spec.CORE_ACTIVE_LENGTH
     from _holes import blind_hole_volume_mm3
 
     rear_tap = blind_hole_volume_mm3(spec.REAR_TAP_DRILL_DIA, spec.REAR_TAP_DRILL_DEPTH)
@@ -463,9 +475,11 @@ def test_complete_nominal_native_volume_uses_full_face_gaps_and_true_d() -> None
     assert part.V_JOURNAL == pytest.approx(
         math.pi * r_journal**2 * spec.JOURNAL_LENGTH - rear_chamfer + root
     )
+    # The knurl is its crest envelope, line to line with the collar's ream,
+    # in the build's V_STUD; the cosmetic thread cuts nothing.
     turned = (
         math.pi * spec.STOCK_PROFILE.blank_radius_mm**2 * spec.FACE_WIDTH
-        + part.V_STUD + part.V_JOURNAL - flat_removed - rear_tap
+        + part.V_STUD + part.V_JOURNAL - rear_tap
     )
     straight = spec.TEETH * spec.STOCK_PROFILE.gap_area_mm2 * spec.FACE_WIDTH
     assert lower <= turned - straight <= upper
@@ -478,12 +492,12 @@ def test_complete_nominal_native_volume_uses_full_face_gaps_and_true_d() -> None
 
 def test_every_native_dimension_is_placed_once_with_model_places() -> None:
     marked = set().union(*spec.DRAWING_DIMENSIONS.values())
-    keeps = (drawing.SIDE_KEEP, drawing.END_KEEP, drawing.DETAIL_KEEP, drawing.ENLARGED_KEEP)
+    keeps = (drawing.SIDE_KEEP, drawing.DETAIL_KEEP, drawing.ENLARGED_KEEP)
     assert sum(len(keep) for keep in keeps) == len(marked)
     assert set().union(*keeps) == marked
     assert set(spec.DRAWING_PRECISION_BY_NAME) == marked
-    assert spec.DRAWING_DIMENSIONS["CoreFlatProfile"] == {"FlatEnd", "FlatToolRadius"}
-    assert spec.DRAWING_DIMENSIONS["CoreFlatReference"] == {"FlatToAxis"}
+    # The front end view carries no dimension.
+    assert not hasattr(drawing, "END_KEEP")
     # The gear's acceptance prints as native dimensions in the 4:1 view from
     # the tip (codjiflo P2 on cb74f3d8d): the span over two teeth from its
     # driven carrier, the root envelope's MIN from its hidden circle.  The
@@ -500,12 +514,10 @@ def test_every_native_dimension_is_placed_once_with_model_places() -> None:
     assert "TipChamfer" not in marked  # "CHAMFER 45 DEG TO MINOR" sizes it
     assert not {"FullDepth", "CutterRunout"} & marked
     assert not {"FullDepth", "CutterRunout"} & set(drawing.SIDE_KEEP)
-    assert set(drawing.END_KEEP) == {"FlatToAxis"}
-    assert "FlatToAxis" not in drawing.SIDE_KEEP
-    assert "OverallLength" in drawing.SIDE_KEEP
-    detail = {"FrontReliefDia", "FrontReliefWidth", "FrontCornerRadius"}
-    assert set(drawing.DETAIL_KEEP) == detail | {"FlatEnd", "FlatToolRadius"}
+    assert {"OverallLength", "KnurlDia", "KnurlFromTip"} <= set(drawing.SIDE_KEEP)
+    assert set(drawing.DETAIL_KEEP) == {"FrontReliefDia", "FrontReliefWidth", "FrontCornerRadius"}
     assert spec.DRAWING_PRECISION["StudProfile"]["ThreadBlankDia"] == 3
+    assert spec.DRAWING_PRECISION["StudProfile"]["KnurlDia"] == spec.KNURL_DIA_PLACES == 4
     # The journal's length controls; the overall prints as a reference.  The
     # journal's Ø is made to fit the bush's reamed bore (rule 4): REF.
     assert spec.DRAWING_PRECISION["JournalProfile"]["JournalLength"] == 2
@@ -513,8 +525,6 @@ def test_every_native_dimension_is_placed_once_with_model_places() -> None:
         "OverallLength": False,
         "JournalDia": True,
         "ThreadBlankDia": True,
-        "CoreDia": True,
-        "FlatToAxis": False,
     }
     assert drawing.REFERENCE_DIMENSIONS == references
 
@@ -571,45 +581,61 @@ def test_journal_rear_chamfer_seats_the_end_flat_on_the_cup_web() -> None:
     assert drawing.JOURNAL_FINISH_SYMBOL[0] - 0.0064 > x + half + 0.010
 
 
-def test_tool_end_limits_print_as_native_detail_dimensions() -> None:
-    # The D-flat tool's end prints in detail B as the part's own FlatEnd
-    # (LIMIT from F) and FlatToolRadius (MAX); no note repeats it.
-    assert not hasattr(spec, "CORE_FLAT_TOOL_REACH_NOTE")
-    assert not hasattr(spec, "DRAWING_NOTES")
-    places = spec.DRAWING_PRECISION["CoreFlatProfile"]
-    assert places == {"FlatEnd": 3, "FlatToolRadius": 3}
-    flat_places = spec.DRAWING_PRECISION["CoreFlatReference"]
-    assert flat_places == {"FlatToAxis": spec.CORE_FLAT_PLACES}
-    assert spec.CORE_FLAT_TOOL_END_RADIUS_TOL_TYPE == 0
-    assert spec.CORE_FLAT_CUT_END_TOL_TYPE == 0
-    assert drawing.DIMENSION_SUFFIXES["FlatToolRadius"] == " MAX"
+def test_knurl_prints_reference_crests_with_its_press_fit_callout() -> None:
+    # Rule 4 form 2 (owner ruling 2026-11-29 (#3902, operation video
+    # 2:07/3:35)): the crests are turned last to the MHA-PD-22 collar's
+    # reamed bore as measured plus the interference, so the Ø prints REF and
+    # the callout names the knurl, its mate and the fit.  The part authors
+    # both (fleet issue #1942); the sheet only reads them back.
+    rows = spec.KNURL_CALLOUT.splitlines()
+    assert rows == [
+        "STRAIGHT KNURL 40 TPI",
+        f"PRESS FIT IN {spec.DRIVE_COLLAR_NUMBER} BORE",
+        "CRESTS TO MEASURED BORE +.0010/+.0025",
+    ]
+    assert drawing.PART_DIMENSION_CALLOUTS == {"KnurlDia": spec.KNURL_CALLOUT}
+    for lane in (
+        drawing.DIMENSION_CALLOUTS_ABOVE, drawing.DIMENSION_CALLOUTS_BELOW,
+        drawing.DIMENSION_SUFFIXES, drawing.REFERENCE_DIMENSIONS,
+    ):
+        assert "KnurlDia" not in lane
+    assert (spec.KNURL_DIA_TEXT_PREFIX, spec.KNURL_DIA_TEXT_SUFFIX) == ("(<MOD-DIAM>", ")")
+    assert spec.inch_text(spec.KNURL_DIA, 4) == ".2510"
+    assert "_knurl_dia_reference(adapter)" in Path(part.__file__).read_text(encoding="utf-8")
+    # The analysis crest band: the bore's H7 and the interference.
+    assert spec.KNURL_DIA_MIN == pytest.approx(spec.KNURL_DIA + min(spec.KNURL_INTERFERENCE))
+    assert spec.KNURL_DIA_MAX == pytest.approx(
+        spec.KNURL_DIA + max(spec.REAM_H7) + max(spec.KNURL_INTERFERENCE)
+    )
     # The edge-break note is one short line leadered to a tooth; the collar's
     # bearing on F is the paper-drive assembly step's, not this sheet's.
     assert "\n" not in drawing.TOOTH_EDGE_NOTE
     assert not hasattr(drawing, "BEARING_LEADER_NOTE")
-    # The flat end prints its value and limit word, the note's link below.
-    assert not hasattr(spec, "CORE_FLAT_CUT_END_PREFIX")
-    assert "FlatEnd" not in drawing.DIMENSION_CALLOUTS_ABOVE
+    assert not hasattr(spec, "DRAWING_NOTES")
 
 
 def test_model_bands_and_source_linked_properties() -> None:
     bands = model_toleranced_dimensions(part)
-    # Made to fit by feel, printed REF: none carries a native tolerance.
-    assert ("StudProfile", "CoreDia") not in bands
-    assert ("JournalProfile", "JournalDia") not in bands
-    assert ("CoreFlatReference", "FlatToAxis") not in bands
-    assert ("CoreFlatProfile", "FlatToAxis") not in bands
+    # Made to fit, printed REF, or a title-block size: none carries a native
+    # tolerance.
+    for name in (
+        ("StudProfile", "KnurlDia"), ("JournalProfile", "JournalDia"),
+        ("StudProfile", "FrontReliefDia"),
+    ):
+        assert name not in bands, name
     assert bands[("StudProfile", "OutsideDia")] == "*deviations(OUTSIDE_DIA_BAND)"
     assert bands[("GearBlank", "FaceWidth")] == "FACE_WIDTH_BAND"
     assert spec.FACE_WIDTH_BAND == FIT_LENGTH_BAND_IN
     assert spec.FACE_WIDTH_BAND < printed_band_mm(spec.FACE_WIDTH_PLACES, unit=spec.UNIT)
     assert Path(drawing.__file__).name in PRECISION_MIGRATED_DRAWINGS
-    controls = {control.key: control for control in spec.GEOMETRIC_CONTROLS}
-    assert set(drawing.CONTROL_ATTACHMENTS) == set(controls)
-    assert drawing.CONTROL_ATTACHMENTS["core_total_runout"][0] != drawing.CONTROL_ATTACHMENTS["front_neck_total_runout"][0]
-    for key, control in controls.items():
-        assert control.datums == ("A",)
-        assert float(control.tolerance) * 25.4 == pytest.approx(spec.CORE_TOTAL_RUNOUT)
+    # No frame on the knurl (Codjiflo r2 P2 on #3914): nothing fails
+    # without one; only datum A, for the tooth-space callout.
+    assert spec.GEOMETRIC_CONTROLS == ()
+    assert spec.GEOMETRIC_TOLERANCES_IN == spec.GEOMETRIC_TOLERANCES_MM == {}
+    assert spec.KNURL_TOTAL_RUNOUT == shaft_turned_runout_mm()
+    assert [datum.letter for datum in spec.PART_DATUMS] == ["A"]
+    for retired in ("CONTROL_ATTACHMENTS", "CONTROL_VIEWS", "KNURL_RUNOUT_FRAME"):
+        assert not hasattr(drawing, retired), retired
     assert not hasattr(spec, "ROOT_ACCEPTANCE")
     # The model value prints with the limit word after it: the circle is
     # the printed limit, floored from every accepted corner's root.  The
@@ -860,11 +886,10 @@ def test_part_record_and_running_finishes() -> None:
     assert config["material"] == "LOW-CARBON STEEL, E.G. 1018 CF"
     assert config["material_specification"] == "LOW-CARBON STEEL, E.G. 1018 CF"
     assert int(config["quantity"]) == 1
-    # One running surface; the D-core is a sliding seat with no finish mark.
+    # One running surface; the knurl is a press seat with no finish mark.
     faces = {control.key: control.face for control in spec.SURFACE_FINISHES}
     assert set(faces) == {"journal"}
     assert faces["journal"].diameter_mm == spec.JOURNAL_DIA
-    assert not hasattr(drawing, "CORE_FINISH_SYMBOL")
     # The face width's band names its stack and the parts it stacks with to
     # place F, by drawing number (round 2 blocker), in two lines.
     face = drawing.DIMENSION_CALLOUTS_BELOW["FaceWidth"]
@@ -888,13 +913,11 @@ def test_tight_bands_name_their_mates_once_by_name_and_number() -> None:
     # The journal Ø's mate link is its above-callout (its below row carries
     # the rear chamfer), so the above lane wins the merge.
     callouts = {**below, **above}
-    # Each matched fit is one numbered note its dimensions link; the
-    # D-section's Ø and flat share one (rule 4: one feature names its mate
-    # once), each mate by its config title and number.
+    # The journal's running fit is one numbered note its Ø links (rule 4:
+    # one feature names its mate once), the mate by its config title and
+    # number.
     links = {
         "JournalDia": (drawing.JOURNAL_FIT_NOTE, "pd-transgear-knob-bush", "RUNNING FIT IN"),
-        "CoreDia": (drawing.D_SECTION_FIT_NOTE, "pd-transgear-drive-collar", "MADE TO FIT"),
-        "FlatToAxis": (drawing.D_SECTION_FIT_NOTE, "pd-transgear-drive-collar", "MADE TO FIT"),
     }
     notes = dict(drawing.NOTE_TEXTS)
     printed = " ".join(drawing.NOTES.split())
@@ -909,9 +932,12 @@ def test_tight_bands_name_their_mates_once_by_name_and_number() -> None:
     for name, text in callouts.items():
         assert "MHA-PD-22" not in text, name
         assert name == "FaceWidth" or "MHA-PD-28" not in text, name
-    # The collar is the D-section's fit mate (note 2) and the neck's (note 4),
-    # and the stations note names what its lengths set under it.
-    assert sum("MHA-PD-22" in text for _number, text in drawing.NOTE_TEXTS) == 3
+    # The collar is named once on the sheet's notes, by note 2 (the knurl's
+    # engaged length); the knurl's press fit names it on its own callout,
+    # authored on the part.
+    assert sum("MHA-PD-22" in text for _number, text in drawing.NOTE_TEXTS) == 1
+    knurl = drawing.PART_DIMENSION_CALLOUTS["KnurlDia"]
+    assert f"PRESS FIT IN {spec.DRIVE_COLLAR_NUMBER} BORE" in knurl.splitlines()
     assert all(len(line) <= drawing.NOTES_LINE_CHARS_MAX for line in drawing.NOTES.splitlines())
     # The journal is made to fit: its note says how it is accepted (by feel
     # in the bush's reamed bore), with no number and no reason;
@@ -938,11 +964,10 @@ def test_tight_bands_name_their_mates_once_by_name_and_number() -> None:
         f"MATES WITH:  {disc_part['title'].upper()}\n   {disc_part['number']}"
         in drawing.GEAR_DATA_NOTE
     )
-    assert drawing.DIMENSION_SUFFIXES["FrontReliefDia"] == f" {drawing.NECK_LINK}"
     # Vertical Ø callouts go above their text (a below one would sit on the
     # Ø's own line).
     assert not set(above) & set(below)
-    assert set(below) & set(drawing.DIMENSION_SUFFIXES) == {"RearChamferSize", "FlatEnd"}
+    assert set(below) & set(drawing.DIMENSION_SUFFIXES) == {"RearChamferSize"}
 
 
 def test_gear_data_span_fit_is_accepted_by_the_trial_with_the_mate() -> None:
@@ -982,80 +1007,51 @@ def _inside(point_mm, focus_mm, radius_mm) -> bool:
 def test_neck_detail_fence_holds_every_detail_reference() -> None:
     # A crop drops a dimension whose reference it cuts away: FrontReliefDia
     # measures from the axis to the floor, FrontReliefWidth from F's origin
-    # to the step, the corner R is its arc; both floors carry the Ø's arrows.
+    # to the step, the corner R is its arc; both floors carry the Ø's arrows,
+    # and the placement is proved on the knurl's top.
     focus, radius = drawing.DETAIL_FOCUS_MM, drawing.DETAIL_RADIUS_MM
     floor = spec.FRONT_RELIEF_DIA / 2.0
     width = spec.FRONT_RELIEF_WIDTH
     corner = spec.FRONT_CORNER_RADIUS
+    knurl = spec.KNURL_DIA / 2.0
     references = [
         (0.0, 0.0),
         (-width, 0.0),
         (-corner, floor + corner),
-        (-width, spec.CORE_DIA / 2.0),
+        (-width, knurl),
         *((-z, sign * floor) for z in (corner, width - corner) for sign in (1, -1)),
-        # FlatEnd's tool-end point (the end arc's lower tangent) and the arc.
-        (
-            spec.CORE_FLAT_CUT_END_Z,
-            -spec.CORE_FLAT_FROM_AXIS - spec.CORE_FLAT_TOOL_END_RADIUS,
-        ),
-        (
-            spec.CORE_FLAT_CUT_END_Z - spec.CORE_FLAT_TOOL_END_RADIUS,
-            -spec.CORE_FLAT_FROM_AXIS,
-        ),
+        (-0.20, -floor),  # the Ø's lower arrow
+        (drawing.KNURL_LANDING_Z_MM, knurl),
     ]
     for point in references:
         assert _inside(point, focus, radius), point
-    # Sheet: the crop is inside the sheet border, the frame row under it.
+    # Sheet: the crop is inside the sheet border.
     center, crop = drawing.DETAIL_CENTER, drawing.DETAIL_CROP_RADIUS
     assert crop == pytest.approx(radius * drawing.DETAIL_SCALE[0] / 1000.0)
     assert center[0] - crop > 0.0254 / 2 and center[1] + crop < 0.2667
-    frame_x, frame_top = drawing.NECK_RUNOUT_FRAME
-    # The frame's box corner nearest the crop stands clear of the circle.
-    corner_xy = (frame_x, frame_top - drawing._FRAME_HEIGHT)
-    assert corner_xy[0] > center[0]
-    assert math.dist(corner_xy, center) - crop >= 0.002
-    assert frame_top <= 0.2667 - 0.0015
-    landing = drawing.NECK_RUNOUT_LANDING
-    # The landing is on the straight floor, between the corner tori.
-    assert -width + corner < drawing.NECK_LANDING_Z_MM < -corner
-    assert math.dist(landing, center) < crop
-    assert frame_x > landing[0]
-    # The Ø's line rises left of the frame's leader, inside the neck.
+    # The landing is on the knurl's top behind the neck step, inside the
+    # crop.
+    landing = drawing.KNURL_LANDING
+    assert -spec.KNURL_FRONT_FROM_F < drawing.KNURL_LANDING_Z_MM < -width
+    assert landing[1] == pytest.approx(drawing._detail_xy(0.0, knurl)[1])
+    assert math.dist(landing, center) < crop - 0.0005
+    # The Ø's line rises over the straight floor.
     dia_x = drawing.DETAIL_KEEP["FrontReliefDia"][0]
-    assert drawing._detail_xy(-corner, 0.0)[0] < dia_x < landing[0] - 0.001
+    assert drawing._detail_xy(-corner, 0.0)[0] < dia_x < drawing._detail_xy(-(width - corner), 0.0)[0]
+    assert dia_x < landing[0] - 0.001
 
 
-def test_neck_dia_block_and_frames_share_the_band_over_the_crop() -> None:
-    # Owner ruling r8: the neck Ø prints LIMITS with both jobs, a block that
-    # runs from ~7.8 mm under its keep to ~5.7 mm over it (LIMITS stack two
-    # 4.5 mm rows, the MIN row 5.5 mm more; run 20261101T035809796Z: the
-    # flat's LIMITS and three rows ran from 13.3 under to 11.2 over).  It
-    # hangs left of its line over its shoulder; the neck frame stands right
-    # of its plumb leader, over the core frame.
+def test_neck_dia_prints_one_line_over_the_crop() -> None:
+    # Ø.20 at the title block's row: one value, no limits, no link.  Its
+    # one-line block (~2.5 mm under its keep to 3.5 mm over it) hangs left of
+    # its line over the crop, under the border.
+    assert "FrontReliefDia" not in drawing.DIMENSION_SUFFIXES
     center, crop = drawing.DETAIL_CENTER, drawing.DETAIL_CROP_RADIUS
     x, y = drawing.DETAIL_KEEP["FrontReliefDia"]
-    shoulder, top = y - 0.0078, y + 0.0057
+    shoulder, top = y - 0.0025, y + 0.0035
     crop_top = center[1] + math.sqrt(crop**2 - (x - center[0]) ** 2)
     assert shoulder > crop_top + 0.001
     assert top <= 0.2667 - 0.001
-    # Negative control: both jobs as two rows under the value top out past
-    # the border.
-    assert top + 0.0055 / 2 + 0.0005 > 0.2667
-    neck_x, neck_top = drawing.NECK_RUNOUT_FRAME
-    neck_bottom = neck_top - drawing._FRAME_HEIGHT
-    landing = drawing.NECK_RUNOUT_LANDING
-    assert neck_x == pytest.approx(landing[0] + drawing._FRAME_SHOULDER)
-    # The plumb leader rises right of the Ø's line and its shoulder.
-    assert landing[0] > x + 0.001
-    core_x, core_top = drawing.CORE_RUNOUT_FRAME
-    core_mid = core_top - drawing._FRAME_HEIGHT / 2
-    core_shoulder = (core_x - drawing._FRAME_SHOULDER, core_mid)
-    # The core frame stands a row under the neck frame; its leader descends
-    # to the core under the neck frame's box.
-    assert core_top < neck_bottom - 0.001
-    assert core_shoulder[1] < neck_bottom
-    assert drawing.CORE_RUNOUT_LANDING[1] < neck_bottom
-    assert core_x + drawing._FRAME_WIDTH > neck_x + drawing._FRAME_WIDTH
 
 
 def test_neck_detail_annotations_stay_clear_of_the_side_and_end_views() -> None:
@@ -1084,9 +1080,9 @@ def test_neck_detail_annotations_stay_clear_of_the_side_and_end_views() -> None:
     assert 0.100 + 0.010 < pick_x < journal_line - 0.010
     assert drawing.REAR_X < pick_x < drawing.PINION_REAR_X
     assert math.dist((symbol_x, symbol_y + 0.005), center) > crop + 0.003
-    # The tool end's texts stand outside the crop.
-    for name in ("FlatEnd", "FlatToolRadius"):
-        assert math.dist(drawing.DETAIL_KEEP[name], center) > crop, name
+    # The kept texts stand outside the crop.
+    for name, keep in drawing.DETAIL_KEEP.items():
+        assert math.dist(keep, center) > crop, name
 
 
 def test_controlled_overall_runs_on_the_last_row_clear_of_the_gear_data() -> None:
@@ -1095,6 +1091,10 @@ def test_controlled_overall_runs_on_the_last_row_clear_of_the_gear_data() -> Non
     x, y = drawing.SIDE_KEEP["OverallLength"]
     assert drawing.REAR_X - drawing.GEAR_DATA_RIGHT >= 0.003
     assert y == drawing._ROW_Y[5] + drawing._OVERALL_LIFT > 0.0127 + 0.005
+    # Lifted 5 mm over VIEW C's span text, its text still reads apart from
+    # the face width's block over it.
+    face = drawing.text_box("FaceWidth")
+    assert drawing.text_gap(drawing.text_box("OverallLength"), face) >= drawing.TEXT_SEPARATION
     assert drawing.REAR_X < x < drawing.TIP_X
 
 
@@ -1145,31 +1145,28 @@ def test_tip_chamfer_callout_ends_short_of_the_tooth_space_leader() -> None:
 
 
 def _dia_block(name: str) -> tuple[float, float, float, float, float]:
-    """(line x, left, right, bottom, top) of a vertical Ø text and its
-    one-line above callout, if any: left of the view's centre it hangs right
-    of its line, else left; the block runs 7.3 mm under the keep to the
-    callout's row 8.7 mm over it (run 20261031T205208603Z,
-    draw_dt_cone_gear_shaft)."""
-    x, y = drawing.SIDE_KEEP[name]
-    char_w = drawing.ABOVE_CALLOUT_CHAR_WIDTH
-    width = len(drawing.DIMENSION_CALLOUTS_ABOVE.get(name, "")) * char_w
-    left, right = (x, x + width) if x < drawing.SIDE_CENTER[0] else (x - width, x)
-    return x, left, right, y - 0.0073, y + 0.0087 + 0.0036
+    """(line x, left, right, bottom, top) of a vertical Ø text with all its
+    rows, as the layout audit read it in run 20261130T103659311Z
+    (drawing.TEXT_EXTENTS)."""
+    box = drawing.text_box(name)
+    return drawing.SIDE_KEEP[name][0], box.xmin, box.xmax, box.ymin, box.ymax
 
 
 def test_vertical_dia_shoulders_cross_no_other_dia_line() -> None:
     # Run 20261031T205208603Z: the journal's shoulder (240.6 -> 136.3 mm at y
     # 182.2) crossed the core's and the relief's lines.  Every above callout
     # prints on one line; no Ø line rises through another's block, no two
-    # blocks overlap, and the blocks stay clear of detail B and the border.
+    # blocks read as one callout, and the blocks stay clear of detail B and
+    # the border.
     above = drawing.DIMENSION_CALLOUTS_ABOVE
     assert all("\n" not in text for text in above.values())
-    names = ("JournalDia", "OutsideDia", "CoreDia", "ReliefDia")
+    names = ("JournalDia", "OutsideDia", "KnurlDia", "ReliefDia")
     blocks = {name: _dia_block(name) for name in names}
+    assert drawing.KNURL_BLOCK == drawing.text_box("KnurlDia")
     feature_r = {
         "JournalDia": spec.JOURNAL_DIA,
         "OutsideDia": spec.OUTSIDE_DIA,
-        "CoreDia": spec.CORE_DIA,
+        "KnurlDia": spec.KNURL_DIA,
         "ReliefDia": spec.RELIEF_DIA,
     }
     for name, (line_x, _l, _r, bottom, _t) in blocks.items():
@@ -1181,62 +1178,66 @@ def test_vertical_dia_shoulders_cross_no_other_dia_line() -> None:
             crossed = crosses_x and o_bottom < bottom and o_top > line_bottom
             assert not crossed, (name, other)
     for a, b in itertools.combinations(names, 2):
-        _, al, ar, ab, at = blocks[a]
-        _, bl, br, bb, bt = blocks[b]
-        assert ar < bl or br < al or at + 0.0005 < bb or bt + 0.0005 < ab, (a, b)
+        gap = drawing.text_gap(drawing.text_box(a), drawing.text_box(b))
+        assert gap >= drawing.TEXT_SEPARATION, (a, b)
     center, crop = drawing.DETAIL_CENTER, drawing.DETAIL_CROP_RADIUS
     for _x, left, _r, _b, top in blocks.values():
         assert left > center[0] + crop + 0.002
         assert top < 0.2667 - 0.003
-    # Negative control: the run's journal row and three-line run cross the
-    # core's line.
-    char_w = drawing.ABOVE_CALLOUT_CHAR_WIDTH
-    run_right = drawing.SIDE_KEEP["JournalDia"][0] + 38 * char_w
-    assert run_right > drawing.SIDE_KEEP["CoreDia"][0]
-
-
-def test_core_frame_stands_in_detail_b_clear_of_every_dia_line() -> None:
-    # Main and run 20261031T233549214Z: from over the thread blank the core
-    # frame's leader (240.2, 172.0) -> (229.5, 167.3) mm crossed the relief
-    # Ø's line at x 238.6; in detail B it reaches the core from the right.
-    assert drawing.CONTROL_VIEWS == {
-        "core_total_runout": "detail",
-        "front_neck_total_runout": "detail",
-    }
-    landing, (frame_x, frame_top) = drawing.CONTROL_ATTACHMENTS["core_total_runout"]
-    center, crop = drawing.DETAIL_CENTER, drawing.DETAIL_CROP_RADIUS
-    # On the core's round top, behind its step, inside the crop.
-    assert -spec.FRONT_RELIEF_WIDTH > drawing.CORE_LANDING_Z_MM
-    assert landing[1] == pytest.approx(drawing._detail_xy(0.0, spec.CORE_DIA / 2.0)[1])
-    assert math.dist(landing, center) < crop - 0.0005
-    # The neck Ø's line rises left of the leader, which descends from the
-    # shoulder on the box's left.
-    assert landing[0] > drawing.DETAIL_KEEP["FrontReliefDia"][0] + 0.003
-    shoulder_x = frame_x - drawing._FRAME_SHOULDER
-    mid = frame_top - drawing._FRAME_HEIGHT / 2.0
-    assert shoulder_x > landing[0] and mid > landing[1]
-    # The box stands right of the crop, left of the relief's block, over
-    # the journal's, and under the border.
-    assert frame_x - drawing._FRAME_SHOULDER > center[0] + 0.020
-    assert frame_x + drawing._FRAME_WIDTH < _dia_block("ReliefDia")[1] - 0.002
-    assert frame_top - drawing._FRAME_HEIGHT > _dia_block("JournalDia")[4] + 0.010
-    assert frame_top < 0.2667 - 0.004
-    # Negative control: the side view's frame over the thread blank put its
-    # shoulder right of the relief's line and its landing left of it.
+    # Negative control: run 20261130T103659311Z's relief, 18 mm over the
+    # knurl, stood 3.20 mm off it, under a text height (the audit's
+    # text-separation).
+    knurl_y = drawing.SIDE_KEEP["KnurlDia"][1]
+    run_relief = drawing.text_box(
+        "ReliefDia", (drawing.SIDE_KEEP["ReliefDia"][0], knurl_y + 0.018)
+    )
+    run_gap = drawing.text_gap(run_relief, drawing.text_box("KnurlDia"))
+    assert run_gap == pytest.approx(0.0032, abs=2e-4)  # extents rounded to 0.1 mm
+    assert run_gap < drawing.TEXT_SEPARATION
+    # The knurl's line rises from the knurl, the relief's from the relief,
+    # 3 mm left of the thread callout's text.
+    knurl_x = drawing.SIDE_KEEP["KnurlDia"][0]
     relief_x = drawing.SIDE_KEEP["ReliefDia"][0]
-    assert drawing.CORE_END_X < relief_x < drawing.THREAD_END_X + 0.0003
+    assert drawing.NECK_X < knurl_x < drawing.KNURL_END_X
+    assert drawing.KNURL_END_X < relief_x < drawing.THREAD_END_X
+    assert relief_x < drawing.THREAD_NOTE_XY[0] - 0.003
+
+
+def test_run_103659_journal_root_radius_clears_the_tip_dia() -> None:
+    # Machinist review, run 20261130T103659311Z: "R.004 MAX" [167.9,
+    # 179.6]..[191.1, 183.2] mm printed over the tip Ø's ".3533 -.0015" row
+    # [178.3, 180.1]..[209.5, 183.7], their leader shoulders at 178.7 and
+    # 179.2.  The tip Ø now climbs 7 mm: its block stands a text height
+    # over the radius's, and its shoulder a text height over the radius's.
+    tip, radius = drawing.text_box("OutsideDia"), drawing.text_box("JournalCornerRadius")
+    assert drawing.text_gap(tip, radius) >= drawing.TEXT_SEPARATION
+    assert tip.xmin < radius.xmax  # stacked, not side by side
+    drop = drawing.SHOULDER_DROP
+    tip_shoulder = drawing.SIDE_KEEP["OutsideDia"][1] - drop["OutsideDia"]
+    radius_shoulder = drawing.SIDE_KEEP["JournalCornerRadius"][1] - drop["JournalCornerRadius"]
+    assert tip_shoulder - radius_shoulder >= drawing.TEXT_SEPARATION
+    # The radius keeps its place over the journal, under the tip Ø's block
+    # and right of the journal Ø's, its leader short to the corner.
+    journal_top = drawing._sheet_y(spec.JOURNAL_DIA / 2.0)
+    assert radius.ymin > journal_top + 0.005
+    assert radius.xmax < drawing.PINION_REAR_X
+    # Negative control: the run's tip Ø on the journal's row overprinted it.
+    run_tip = drawing.text_box(
+        "OutsideDia", (drawing.SIDE_KEEP["OutsideDia"][0], drawing._DIA_ROW_Y0)
+    )
+    assert drawing.text_gap(run_tip, radius) < 0.0
+    # The raised block still passes under the knurl's callout.
+    assert drawing.text_gap(tip, drawing.KNURL_BLOCK) >= drawing.TEXT_SEPARATION
 
 
 def test_run_233549_text_clears_the_border_lines_and_labels() -> None:
     # The neck Ø's one line hangs left of its keep at 2.75 mm a character
     # (36 characters read [7.0, 106.1] mm): it starts inside the border.
-    # LIMITS (stacked, one value wide) with its one reason on the value's line.
     char_w = (0.1061 - 0.0070) / 36
     keep_x = drawing.DETAIL_KEEP["FrontReliefDia"][0]
-    suffix = drawing.DIMENSION_SUFFIXES["FrontReliefDia"]
-    text = f"\N{DIAMETER SIGN}3.95{suffix}"
+    text = f"\N{DIAMETER SIGN}{spec.inch_text(spec.FRONT_RELIEF_DIA, 2)}"
+    assert text == "\N{DIAMETER SIGN}.20"
     assert keep_x - len(text) * char_w > 0.0127 + 0.005
-    assert keep_x - 36 * char_w < 0.0127
     # The corner R's 23.5 mm text, centred on its keep, ends short of the
     # crop circle at its own height (run: the circle crossed its last letter).
     center, crop = drawing.DETAIL_CENTER, drawing.DETAIL_CROP_RADIUS
@@ -1244,6 +1245,7 @@ def test_run_233549_text_clears_the_border_lines_and_labels() -> None:
     low = y - 0.0019
     circle_x = center[0] - math.sqrt(crop**2 - (low - center[1]) ** 2)
     assert x + 0.01175 < circle_x - 0.002
+    assert x - 0.01175 > 0.0127 + 0.005
     assert x + 0.004 + 0.01175 > circle_x - 0.002  # the run's keep
     # The mark's "B" (2 mm wide) stands between the face width's rear
     # witness line and the tooth-tip Ø's lower arrow, 2 mm clear of each.
@@ -1268,26 +1270,6 @@ def test_run_004958_journal_finish_stands_clear() -> None:
     assert sx - 0.0064 > drawing.SIDE_KEEP["JournalDia"][0] + 0.002
     assert sx - 0.0064 > drawing.SIDE_KEEP["JournalLength"][0] + 0.0085 + 0.002
     assert sx - 0.0022 + 0.0167 < drawing.PINION_REAR_X - 0.003
-
-
-def test_run_022045_flat_prints_in_the_tip_end_view_clear_of_its_neighbours() -> None:
-    # Machinist review r7: in the side view the flat's line ran over the
-    # #8-32 thread, level with the thread's lower edge, and read as the
-    # thread's radius.  It prints in the end view from the tip instead.
-    assert "FlatToAxis" in drawing.END_KEEP and "FlatToAxis" not in drawing.SIDE_KEEP
-    x, y = drawing.END_KEEP["FlatToAxis"]
-    cx, cy = drawing.FRONT_CENTER
-    flat_y = cy - spec.CORE_FLAT_FROM_AXIS * drawing._S / 1000.0
-    # The line stands right of the tooth tips.  The rows stay within 12
-    # characters; the block hangs right of the line (32.8 mm, from 12.8 mm
-    # under the keep to 12.9 mm over it in run 20261101T022045634Z).
-    assert x > cx + drawing.HALF_OD + 0.003
-    assert max(map(len, drawing.DIMENSION_CALLOUTS_BELOW["FlatToAxis"].splitlines())) <= 12
-    # Its top stands under the flat's arrow, its bottom over the tooth-space
-    # note (top 112.4 mm), its right end inside the border (419.1 mm).
-    assert y + 0.0129 < flat_y - 0.002
-    assert y - 0.0128 > 0.1124 + 0.005
-    assert x + 0.0328 < 0.4191 - 0.005
 
 
 def _front_view_point(radius_mm: float, model_deg: float) -> tuple[float, float]:
@@ -1357,94 +1339,28 @@ def test_sheet_note_reads_back_its_last_line(monkeypatch, readback, ok) -> None:
             call()
 
 
-def test_run_035809_detail_b_blocks_stand_clear() -> None:
-    # The D-flat tool's end prints its one limit on the value's line and the
-    # neck note's link on the row below, the neck width its value and link,
-    # each on its own dimension line.  The block is charged the former
-    # stacked limits' extent, keep - 4.5 mm to keep + 3.5 mm (run
-    # 20261101T035809796Z).
+def test_run_035809_detail_b_width_stands_clear() -> None:
+    # The neck width prints its value and the knurl-length link on one
+    # dimension line under the crop, left of F's witness line and over the
+    # rear view (round 6 measures: text keep - 1.9 to + 1.5 mm, line keep
+    # - 2.8 mm).
     char_w = 0.0026
     center, crop = drawing.DETAIL_CENTER, drawing.DETAIL_CROP_RADIUS
-    below = drawing.DIMENSION_CALLOUTS_BELOW
-    fx, fy = drawing.DETAIL_KEEP["FlatEnd"]
-    flat_rows = (".007" + drawing.DIMENSION_SUFFIXES["FlatEnd"], below["FlatEnd"])
-    assert flat_rows == (".007 MAX", "SEE NOTE 4")
-    flat_half = max(len(row) for row in flat_rows) * char_w / 2
-    flat_line = fy - 0.0045
-    flat_top = fy + 0.0035
-    # Its line stays over the end view's teeth (top 0.1735) and the
-    # journal's outline (0.169); its text stands outside the crop, ends
-    # short of F's witness line and starts right of the end view's tooth
-    # tips (x ~0.0585).
-    assert flat_line >= 0.1735 - 1e-9
-    assert math.dist((fx + flat_half, flat_top), center) > crop + 0.002
-    assert fx + flat_half < drawing._F_DETAIL_X - 0.003
-    assert fx - flat_half > drawing.END_CENTER[0] + drawing.HALF_OD
     wx, wy = drawing.DETAIL_KEEP["FrontReliefWidth"]
-    assert "FrontReliefWidth" not in below
-    # Round 7: the neck width (.XXX: at .XX its least falls under the flat
-    # end's .007) links the neck note on its value's line; its ~39 mm text
-    # stands left of F's witness line over the flat end's block (round 6
-    # measures: text keep - 1.9 to + 1.5 mm, line keep - 2.8 mm; the flat
-    # end's stacked limits to its keep + 4.3 mm).
-    assert spec.FRONT_RELIEF_WIDTH - printed_band_mm(2, unit=spec.UNIT) < max(
-        spec.CORE_FLAT_CUT_END_LIMITS
-    )
-    assert drawing.DIMENSION_SUFFIXES["FrontReliefWidth"] == f" {drawing.NECK_LINK}"
+    assert "FrontReliefWidth" not in drawing.DIMENSION_CALLOUTS_BELOW
+    assert drawing.DIMENSION_SUFFIXES["FrontReliefWidth"] == f" {drawing.KNURL_LENGTH_LINK}"
     text = spec.inch_text(spec.FRONT_RELIEF_WIDTH, 3) + drawing.DIMENSION_SUFFIXES["FrontReliefWidth"]
-    assert text == ".016 SEE NOTE 4"
+    assert text == ".030 SEE NOTE 2"
     half = len(text) * char_w / 2
     width_line, width_top = wy - 0.0028, wy + 0.0015
     assert drawing.DETAIL_TEXT_WIDTH_BOX == pytest.approx((wx - half, width_line, wx + half, width_top))
-    flat_block_top = fy + 0.0043
-    assert drawing.DETAIL_TEXT_FLAT_END_TOP == pytest.approx(flat_block_top)
-    # Round 1: the two lines 2.3 mm apart read as one line carrying both
-    # values.  Each keeps its own line, the neck width's 2 mm over the flat
-    # end's block and 11 mm over its line.
-    assert width_line - flat_block_top >= 0.002
-    assert width_line - flat_line >= 0.004
-    # Left of F's witness line, outside the crop, right of the end view's
-    # tooth tips, under the flat end radius's text (keep - 2 mm).
     assert wx + half <= drawing._F_DETAIL_X - 0.003
     assert math.dist((wx + half, width_top), center) >= crop + 0.003
-    assert wx - half >= drawing.END_CENTER[0] + drawing.HALF_OD + 0.002
-    assert width_top < drawing.DETAIL_KEEP["FlatToolRadius"][1] - 0.002 - 0.005
+    assert width_line > drawing.END_CENTER[1] + drawing.HALF_OD + 0.005
+    assert wx - half > 0.0127 + 0.005
+    # Under the detail label's two rows.
+    assert width_top < drawing.DETAIL_LABEL_XY[1] - 2 * 0.0045 - 0.003
 
-
-def test_flat_reference_sketch_carries_the_printed_flat_on_the_front_plane(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    seat = stub_seat(monkeypatch, part, keep=("_flat_end_view_reference",))
-    seat.check.side_effect = lambda _label, result: result
-    adapter = offline_adapter()
-    adapter.add_centerline.return_value = "Line1"
-    part._flat_end_view_reference(adapter)
-
-    assert seat._create_sketch.call_args.args[1] == "Front"
-    h, station = spec.CORE_FLAT_FROM_AXIS, part.FLAT_WITNESS_STATION
-    # One construction line on the flat, from under the axis out to the
-    # witness on model -X: the tip-end view mirrors X, so it shows right,
-    # toward the dimension line.  The witness lies on the flat inside the
-    # core circle and outside the thread blank's.
-    assert adapter.add_centerline.call_args.args == (-station, -h, 0.0, -h)
-    assert spec.THREAD_BLANK_DIA / 2.0 < math.hypot(station, h) < spec.CORE_DIA / 2.0
-    constraints = [call.args for call in adapter.add_sketch_constraint.call_args_list]
-    assert constraints == [
-        ("Line1", None, "horizontal"),
-        ("Line1.end", "origin", "vertical_points"),
-    ]
-    dimensions = [call.args[1:5] for call in seat.dimension_between.call_args_list]
-    assert dimensions == [
-        ("Line1.start", "origin", "horizontal_distance", station),
-        ("Line1.start", "origin", "vertical_distance", h),
-    ]
-    # The printed one is driven by the cut's own CoreFlat global.
-    records = [call.args for call in seat.SketchDims.return_value.record.call_args_list]
-    assert records == [("FlatWitnessStation",), ("FlatToAxis", '"CoreFlat"')]
-    names = [name for name, _args, _kwargs in seat.mock_calls]
-    assert names.index("name_last_feature") < names.index("blank_reference_sketches")
-    assert seat.name_last_feature.call_args.args[1] == "CoreFlatReference"
-    assert seat.blank_reference_sketches.call_args.args[1] == ("CoreFlatReference",)
 
 
 def test_root_profile_is_a_hidden_front_plane_circle_at_the_printed_min(
@@ -1499,16 +1415,42 @@ def test_enlarged_span_stands_out_along_its_bisector_past_the_tips() -> None:
     assert out == pytest.approx(0.026)
     assert out > drawing.ENLARGED_HALF_OD + 0.005
     # The text stands up and right, past the end of the bisector's
-    # construction line (2 blank radii out).  Its block (limits and mate
-    # row) printed 6.7 mm under to 7.3 mm over its point in run
-    # 20261101T210436532Z, where its top stood 1.52 mm under the (70.74)
-    # text (from 77.8 mm; the audit needs 1.78 of air, and 3.57 not to read
-    # the two as one callout: 3.22 in run 20261101T214844567Z).
+    # construction line (2 blank radii out) and over the tooth tips.
     assert along > 0.010
-    assert y + 0.0073 < 0.0778 - 0.0036 - 0.0005
+    box = drawing.SPAN_TEXT_BOX
+    assert box == drawing._span_box(drawing.SPAN_TEXT_EXTENT)
     bisector_end = spec.OUTSIDE_DIA * drawing._ES / 1000.0  # two blank radii
-    assert y - 0.0067 > cy + bisector_end * math.sin(bisector) + 0.002
-    assert y - 0.0067 > cy + drawing.ENLARGED_HALF_OD + 0.005
+    assert box.ymin > cy + bisector_end * math.sin(bisector) + 0.002
+    assert box.ymin > cy + drawing.ENLARGED_HALF_OD + 0.005
+    assert box.xmax < 0.216 - 0.010  # left of the title block
+
+
+def test_run_103659_centre_mark_clears_the_span_text() -> None:
+    # Machinist review, run 20261130T103659311Z: VIEW C's centre mark ran
+    # its vertical line (x 160.0, to 58.8 mm) up through the "A" of the
+    # span's "SEE GEAR DATA" row (57.1-60.7 mm, x 132.3-167.3).  The row now
+    # stands a half text height over the line's end; the overall's
+    # dimension line, lifted with its text, stands that far over the block,
+    # and the two texts no longer read as one callout (3.00 mm apart there).
+    cx, cy = drawing.ENLARGED_CENTER
+    mark_top = cy + drawing.ENLARGED_CENTRE_MARK_REACH
+    assert mark_top == pytest.approx(0.0588)
+    row = drawing.SPAN_LAST_ROW_BOX
+    assert row.xmin < cx < row.xmax  # the row still straddles the line...
+    assert row.ymin - mark_top >= drawing.TEXT_CLEARANCE  # ...over its end
+    overall_line = drawing.SIDE_KEEP["OverallLength"][1] - drawing.OVERALL_LINE_DROP
+    assert overall_line - drawing.SPAN_TEXT_BOX.ymax >= drawing.TEXT_CLEARANCE
+    overall = drawing.text_box("OverallLength")
+    assert drawing.text_gap(drawing.SPAN_TEXT_BOX, overall) >= drawing.TEXT_SEPARATION
+    # Negative control: the run's 18.5 mm along put the row on the line.
+    bisector = drawing.SPAN_BISECTOR_SHEET_RAD
+    run_keep = (
+        cx + 0.026 * math.cos(bisector) + 0.0185 * math.sin(bisector),
+        cy + 0.026 * math.sin(bisector) - 0.0185 * math.cos(bisector),
+    )
+    assert run_keep == pytest.approx((0.14984, 0.06625), abs=1e-4)
+    run_row_bottom = run_keep[1] + drawing.SPAN_LAST_ROW_EXTENT[1]
+    assert run_row_bottom < mark_top
 
 
 def test_enlarged_root_leader_runs_out_along_a_gap_bisector() -> None:
@@ -1543,7 +1485,6 @@ class _BuildRecorder:
     def __init__(self, monkeypatch, tmp_path) -> None:
         self.calls: list[tuple[str, object]] = []
         self.made: dict[str, list[tuple[tuple, dict]]] = {}
-        self.frame_views: list[object] = []
         source = tmp_path / "pd-transgear-knob-shaft.SLDPRT"
         source.write_bytes(b"")
         monkeypatch.setattr(drawing, "SOURCE", source)
@@ -1555,10 +1496,10 @@ class _BuildRecorder:
             "check", "require_source_control", "stamp_drawing_summary",
             "set_hidden_lines_removed", "set_dimension_callouts",
             "assert_imported_precision", "add_view_centerline", "add_attached_note",
-            "add_surface_finish", "add_datum_feature", "add_feature_control_frame",
+            "add_surface_finish", "add_datum_feature",
             "add_toothspace_callout", "_mark_detail_on_side", "_label_views",
             "_add_sheet_note", "_add_view_arrow", "visible_circle_edge",
-            "_set_dimension_suffixes", "set_reference_dimension",
+            "_set_dimension_suffixes", "_assert_part_callouts", "set_reference_dimension",
             "_require_saved_rear_tap", "_add_rear_tap_callout", "remove_notes_matching",
         ):
             monkeypatch.setattr(drawing, name, self._recorder(name))
@@ -1596,8 +1537,6 @@ class _BuildRecorder:
             )
             self.calls.append((name, kwargs.get("label") or view))
             self.made.setdefault(name, []).append((args, kwargs))
-            if name == "add_feature_control_frame":
-                self.frame_views.append(view)
             return True
 
         return record
@@ -1638,16 +1577,10 @@ class _BuildRecorder:
         )
 
 
-def test_build_takes_its_controls_and_callouts_from_the_spec(monkeypatch, tmp_path) -> None:
-    # Run 10: a silhouette hit-test on the 0.3 mm neck floor took a
-    # neighbour; each frame now lands on its resolved source FACE.
-
+def test_build_takes_its_callouts_from_the_spec(monkeypatch, tmp_path) -> None:
     seat = _BuildRecorder(monkeypatch, tmp_path)
     drawing.build(seat.adapter)
-    for (_args, kwargs) in seat.made["add_feature_control_frame"]:
-        key = kwargs["label"]
-        assert kwargs["entity_type"] == "FACE" and kwargs["entity"] == key
-        assert kwargs["leader_attach_xy"] == drawing.CONTROL_ATTACHMENTS[key][0]
+    assert "add_feature_control_frame" not in seat.made
     ((_args, callout),) = seat.made["add_toothspace_callout"]
     assert callout["profile"] is spec.STOCK_PROFILE
     assert callout["actual_pin_diameter_mm"] == spec.TOOTH_SPACE_GAUGE_PIN_DIA_MM
@@ -1677,6 +1610,10 @@ def test_build_takes_its_controls_and_callouts_from_the_spec(monkeypatch, tmp_pa
         args[1]: kwargs["diameter"] for args, kwargs in made["set_reference_dimension"]
     }
     assert references == drawing.REFERENCE_DIMENSIONS
+    # The knurl's part-authored callout and REF form are read back after the
+    # sheet's own text; the front end view takes no dimension.
+    assert seat.index("_assert_part_callouts") > seat.index("_set_dimension_suffixes")
+    assert set(seat.keeps) == {"enlarged gear end", "side"}
     # The thread and the tip chamfer each carry one attached callout; the
     # edge-break note leads to a tooth tip in the front end view.
     attached = seat.made["add_attached_note"]
@@ -1711,6 +1648,86 @@ def test_build_takes_its_controls_and_callouts_from_the_spec(monkeypatch, tmp_pa
     assert seat.made["_require_saved_rear_tap"]
     [(sweep_args, _sweep)] = seat.made["remove_notes_matching"]
     assert sweep_args[1] == drawing.TAPPED_HOLE_NOTE
+
+
+def test_build_threads_the_stud_cosmetically_and_authors_the_knurl_reference(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # #3902: the 1/4-20 is a native cosmetic thread from the tip chamfer's
+    # major edge back to the relief, added once the source oracle holds and
+    # proved to cut nothing; the knurl's REF form and callout are authored
+    # after the part's other dimension text.
+    seat = stub_seat(monkeypatch, part)
+    seat.wizard_holes.return_value = SimpleNamespace(
+        depth_mm=spec.REAR_TAP_DRILL_DEPTH, hole_dia_mm=spec.REAR_TAP_DRILL_DIA,
+        placement_drive_jobs=[],
+    )
+    seat.name_dimensions.return_value = ["Offset"]
+    adapter = offline_adapter()
+    seat.attach_mock(adapter, "adapter")
+    part.build(adapter)
+
+    names = [name for name, _args, _kwargs in seat.mock_calls]
+    globals_ = [args[1] for name, args, _kwargs in seat.mock_calls if name == "set_global"]
+    assert globals_ == [
+        "FaceWidth", "OutsideDia", "RootDia", "KnurlDia", "KnurlFront", "FrontReliefDia",
+        "FrontReliefWidth", "FrontCornerRadius", "JournalCornerRadius", "ReliefDia",
+        "PlainCore", "ThreadBlankDia", "TipStation", "TipChamfer", "JournalDia",
+        "JournalLength", "RearChamferSize",
+    ]
+    checks = [
+        (args[1], args[2:4]) for name, args, _kwargs in seat.mock_calls
+        if name == "_native_volume_check"
+    ]
+    labels = [label for label, _bounds in checks]
+    oracle = labels.index("complete finite-stock shaft source oracle")
+    assert labels[oracle + 1] == "cosmetic thread cuts nothing"
+    assert checks[oracle + 1][1] == spec.expected_volume_bounds_mm3()
+    check_at = [k for k, name in enumerate(names) if name == "_native_volume_check"]
+    thread_at = names.index("adapter.add_thread")
+    assert check_at[oracle] < names.index("adapter._zoom_to_fit") < thread_at
+    assert thread_at < check_at[oracle + 1]
+    (params,) = adapter.add_thread.call_args.args
+    assert params.edge_point == [0.0, spec.THREAD_BLANK_DIA / 2.0, spec.TIP_Z + spec.TIP_CHAMFER]
+    assert (params.standard, params.size, params.end_type) == ("ansi_inch", "1/4-20", "blind")
+    assert params.depth == pytest.approx(spec.THREAD_END_FROM_TIP - spec.TIP_CHAMFER)
+    assert names.index("_apply_corner_limits") < names.index("_knurl_dia_reference")
+    assert (
+        names.index("set_dimension_prefix") < names.index("_knurl_dia_reference")
+        < names.index("apply_material")
+    )
+
+
+def test_knurl_reference_and_callout_are_authored_on_the_part(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seat = stub_seat(monkeypatch, part, keep=("_knurl_dia_reference",))
+    texts: dict[int, str] = {}
+    display = MagicMock()
+    display.SetText.side_effect = lambda slot, text: texts.__setitem__(slot, text)
+    # SolidWorks reads multi-line text back with CRLF.
+    display.GetText.side_effect = lambda slot: texts.get(slot, "").replace("\n", "\r\n")
+    dimension = MagicMock(SystemValue=spec.KNURL_DIA / 1000.0)
+    seat._named_dimension.return_value = (display, dimension)
+    seat._early_bound.side_effect = lambda obj, _iface: obj
+    part._knurl_dia_reference(offline_adapter())
+
+    assert seat._named_dimension.call_args.args[1:] == ("StudProfile", "KnurlDia")
+    assert dimension.Tolerance.Type == 0
+    assert texts == {
+        1: spec.KNURL_DIA_TEXT_PREFIX,
+        2: spec.KNURL_DIA_TEXT_SUFFIX,
+        4: spec.KNURL_CALLOUT,
+    }
+    # A moved crest envelope, or text that did not persist, refuses.
+    dimension.SystemValue = (spec.KNURL_DIA + 0.01) / 1000.0
+    with pytest.raises(RuntimeError, match="KnurlDia"):
+        part._knurl_dia_reference(offline_adapter())
+    dimension.SystemValue = spec.KNURL_DIA / 1000.0
+    display.SetText.side_effect = None
+    texts.clear()
+    with pytest.raises(RuntimeError, match="did not persist"):
+        part._knurl_dia_reference(offline_adapter())
 
 
 # The stock-gear part builds, run offline with their seat stubbed
@@ -1816,11 +1833,11 @@ def test_neck_corners_are_equal_tangent_quarter_arcs_with_a_radial_size(
         assert math.dist((cx, cy), (ex, ey)) == pytest.approx(radius)
         assert math.dist((sx, sy), (ex, ey)) == pytest.approx(radius * math.sqrt(2.0))
         assert min(sy, ey) == pytest.approx(part._R_NECK)
-    front, core = (name for name, _points in arcs)
+    front, knurl = (name for name, _points in arcs)
     constraints = [call.args for call in adapter.add_sketch_constraint.call_args_list]
-    for arc in (front, core):
+    for arc in (front, knurl):
         assert sum(1 for c in constraints if arc in c[:2] and c[2] == "tangent") == 2
-    assert (front, core, "equal") in constraints
+    assert (front, knurl, "equal") in constraints
     # The overall witness hangs off the tip face's top corner.
     assert any(c[2] == "coincident" and str(c[1]).endswith(".end") for c in constraints)
     dimensions = [call.args for call in adapter.add_sketch_dimension.call_args_list]

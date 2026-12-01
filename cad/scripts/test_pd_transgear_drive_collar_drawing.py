@@ -14,11 +14,10 @@ import yaml
 import _config
 import build_pd_transgear_drive_collar as part
 import draw_pd_transgear_drive_collar as drawing
-import paper_drive_geom
 import pd_paper_drive_assembly_steps as steps
 import pd_transgear_drive_collar_spec as spec
 import pd_transgear_knob_shaft_spec as shaft
-import pd_vn_transgear_collar_flat_pin_spec as flat_pin
+import pd_transgear_thumbnut_spec as nut
 import _sprocket_seat_geometry as removable
 from _assembly_contract import assembly_contract
 from _drawing_contract import PRECISION_MIGRATED_DRAWINGS, model_toleranced_dimensions
@@ -101,59 +100,6 @@ def test_turned_diameters_and_lengths_print_on_the_side_view() -> None:
     pilot_witness_end = drawing.SIDE_KEEP["PilotDia"][0] + 0.002
     assert drawing.SIDE_KEEP["CollarDia"][0] - od_half > pilot_witness_end + 0.0018
     assert drawing.SIDE_KEEP["PilotDia"][0] > drawing._PILOT_X
-    # The flat pin's ream reads below the axis.  Its size line (value, band,
-    # process, REF depth) and mate rows stand below the ream as one block
-    # ending at its dimension line, clear of the end view's outline, above the
-    # length row and under the centre's text.
-    hole_r = spec.FLAT_PIN_HOLE_DIA * drawing._S / 2000.0
-    dia_x, dia_y = drawing.SIDE_KEEP["FlatPinDia"]
-    size_row = "Ø.0615 +.0005" + drawing.DIMENSION_SUFFIXES["FlatPinDia"].replace(
-        "<HOLE-DEPTH>", "D"
-    )
-    rows = [size_row, *drawing.DIMENSION_CALLOUTS_BELOW["FlatPinDia"].splitlines()]
-    # Its widest rows, measured on run 20261117T123054105Z: the size row
-    # 63.9 mm (Ø to ")"), a 27-character mate row 63.6 mm.  Longer rows
-    # need a new measurement.  The two spaces of ink air ending every row
-    # print 1.3 mm each, and the block's widest row ends at the line.
-    assert max(len(r.rstrip()) for r in rows) <= 27
-    block = 0.0639 + 2 * 0.0013
-    assert dia_x - block > END_VIEW_RIGHT + 0.002
-    # The block centres on its text point; the stacked size row's top prints
-    # 5.6 mm above it (run 20261117T122426763Z) and stands clear under the
-    # ream's lower witness, which struck "(.163)" there.
-    assert dia_y + 0.0056 < drawing._FLAT_PIN_Y - hole_r - 0.0005
-    assert dia_y - len(rows) * NOTE_LINE_PITCH > row + NOTE_LINE_PITCH
-    # The centre's span crosses the size's: its dimension line stands between
-    # the rear face and where the size's witnesses start, so neither crosses
-    # the other's witness; its text reads above the axis, over the size's
-    # block, under the rear break's witnesses and 2 mm right of that break's
-    # dimension line, whose lower arrow runs down past its span.
-    centre_x, centre_y = drawing.SIDE_KEEP["FlatPinCentre"]
-    assert drawing._REAM_RUN_X + 0.001 < centre_x < drawing._REAR_X - 0.001
-    assert dia_x < drawing._REAM_RUN_X - 0.002
-    assert drawing.SIDE_CENTER[1] + 0.003 < centre_y < drawing._BORE_EDGE_Y - 0.0028
-    assert dia_y + 3.5 * NOTE_LINE_PITCH < centre_y - 0.002
-    break_x, break_y = drawing.SIDE_KEEP["RearBreak"]
-    assert centre_x - CENTRE_TEXT_WIDTH > break_x + 0.002
-    # The floor station's text stands outside left of its span, between the
-    # floor's and the rear face's witnesses.
-    floor_x, floor_y = drawing.SIDE_KEEP["FlatPinFloor"]
-    floor_half = len(".08") * DIM_CHAR_WIDTH / 2.0
-    assert drawing._REAR_X + 0.001 < floor_x - floor_half
-    assert floor_x + floor_half < drawing._FLAT_PIN_FLOOR_X - 0.001
-    assert row + NOTE_LINE_PITCH < floor_y < view_bottom - 0.002
-    # The rear break's one-line text and its two mate rows stand up and left
-    # of the +Y mouth as one block ending at its dimension line, in air left
-    # of the rear face, under the overall reference's row; the rows clear the
-    # break's own witnesses below them.
-    break_text = f".008±.002{drawing.DIMENSION_SUFFIXES['RearBreak']}"
-    break_rows = drawing.DIMENSION_CALLOUTS_BELOW["RearBreak"].splitlines()
-    block = max(len(break_text), *map(len, break_rows)) * DIM_CHAR_WIDTH
-    assert break_x < drawing._REAR_X - 0.003
-    assert break_x - block > END_VIEW_RIGHT + 0.002
-    assert drawing._BORE_EDGE_Y + 0.008 < break_y < drawing.OVERALL_TEXT_XY[1] - NOTE_LINE_PITCH
-    rim_y = drawing._BORE_EDGE_Y + spec.REAR_BREAK * drawing._S / 1000.0
-    assert break_y - (len(break_rows) + 0.5) * NOTE_LINE_PITCH > rim_y + 0.001
 
 
 def _segments_cross(a, b, c, d) -> bool:
@@ -179,9 +125,8 @@ def _clearance(segment, point) -> float:
 
 
 def test_end_view_texts_stay_inside_the_left_border() -> None:
-    """The end view sits 5 mm left of its old place to make room for the
-    section's flat-pin block; its dowel callout and pin locations still clear
-    the sheet's left border."""
+    """The end view stands left of the section; its dowel callout and pin
+    locations clear the sheet's left border."""
     dowel_x, _ = drawing.END_KEEP["PinPosDia"]
     rows = drawing.DIMENSION_CALLOUTS_BELOW["PinPosDia"].splitlines()
     assert dowel_x - max(map(len, rows)) * DIM_CHAR_WIDTH / 2.0 > BORDER + 0.002
@@ -218,27 +163,23 @@ def test_end_view_leaders_run_straight_in_without_crossing() -> None:
     assert _clearance(run7_pin, (cx, cy)) < bore_r
 
 
-def test_the_round_bore_and_the_flat_pin_ream_are_the_marked_sizes() -> None:
+def test_the_reamed_bore_is_the_marked_size_line_to_line_with_the_knurl() -> None:
+    """Owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): the bore is
+    the .2510 reamer's, pressed on MHA-PD-08's knurl, the collar's one torque
+    path."""
+    assert set(spec.DRAWING_DIMENSIONS) == {"BodyProfile", "BoreProfile", "PinHoleProfile"}
     assert spec.DRAWING_DIMENSIONS["BoreProfile"] == {"BoreDia"}
     assert "BoreDia" in drawing.END_KEEP
-    assert spec.DRAWING_DIMENSIONS["FlatPinProfile"] == {
-        "FlatPinDia", "FlatPinCentre", "FlatPinFloor"
-    }
-    assert spec.DRAWING_DIMENSIONS["FlatPinProfile"] <= set(drawing.SIDE_KEEP)
-    # The bore is the #11 drill at the DRILLED HOLES row; the shaft's core is
-    # turned to fit it and modelled line to line with it.
-    assert spec.BORE_DRILL == "#11"
-    assert spec.BORE_DIA == pytest.approx(0.191 * 25.4) == shaft.CORE_DIA
-    assert spec.BORE_DIA_BAND == pytest.approx((0.004 * 25.4, 0.0))
-    assert spec.FLAT_PIN_HOLE_DIA == pytest.approx(0.0615 * 25.4)
-    assert spec.FLAT_PIN_CENTRE == pytest.approx(0.118 * 25.4)
-    assert spec.FLAT_PIN_FLOOR == pytest.approx(0.08 * 25.4)
-    # The pin as modelled is the catalogue pin faced flush with the model's
-    # nominal rear face.
-    assert spec.FLAT_PIN_LENGTH == pytest.approx(spec.LENGTH - spec.FLAT_PIN_FLOOR)
-    assert spec.FLAT_PIN_LENGTH < flat_pin.LENGTH
-    # The ream breaks into the bore: the crest stands inside it.
-    assert spec.FLAT_PIN_CENTRE - flat_pin.DIA / 2.0 < spec.BORE_DIA / 2.0
+    assert spec.BORE_DIA == pytest.approx(0.2510 * 25.4) == shaft.KNURL_DIA
+    # The analysis band the walls charge: what the reamer is taken to cut.
+    assert spec.BORE_DIA_BAND == pytest.approx((0.0005 * 25.4, 0.0))
+    assert max(shaft.KNURL_DIA_BAND) == pytest.approx(
+        max(spec.BORE_DIA_BAND) + max(shaft.KNURL_INTERFERENCE)
+    )
+    for retired in (
+        "BORE_DRILL", "BORE_CORE_CLEARANCE", "circle_overlap_area", "cone_cylinder_volume",
+    ):
+        assert not hasattr(spec, retired), retired
 
 
 def _fresh_collar_spec():
@@ -248,215 +189,52 @@ def _fresh_collar_spec():
     return fresh
 
 
-def test_fits_refuse_round_and_crest_binding_independently(monkeypatch) -> None:
-    """Both fits are made by feel on MHA-PD-08; the shaft's analysis bands
-    must be this collar's sizes less the fitted air, and each fitted air
-    must leave the feel .001 to land in."""
-    inch = 25.4
-    assert _fresh_collar_spec().BORE_CORE_CLEARANCE == pytest.approx(
-        (0.0005 * inch, 0.0023 * inch)
-    )
-    monkeypatch.setattr(shaft, "CORE_DIA_BAND", (0.030, 0.0))
-    with pytest.raises(AssertionError, match="core analysis band is not"):
-        _fresh_collar_spec()
-    monkeypatch.undo()
-    monkeypatch.setattr(shaft, "CORE_FIT_CLEARANCE", (0.0127, 0.030))
-    monkeypatch.setattr(shaft, "CORE_DIA_BAND", (max(spec.BORE_DIA_BAND) - 0.0127, -0.030))
-    with pytest.raises(AssertionError, match="fit by feel has no .001 to land in"):
-        _fresh_collar_spec()
-    monkeypatch.undo()
-    monkeypatch.setattr(shaft, "CORE_FLAT_BAND", (0.040, 0.0))
-    with pytest.raises(AssertionError, match="flat analysis band is not"):
-        _fresh_collar_spec()
-    monkeypatch.undo()
-    crest_low, crest_high = spec.FLAT_PIN_CREST_LIMITS
-    monkeypatch.setattr(shaft, "CORE_FLAT_FIT_AIR", (0.0, 0.010))
-    monkeypatch.setattr(
-        shaft,
-        "CORE_FLAT_BAND",
-        (crest_high - shaft.CORE_FLAT_FROM_AXIS, crest_low - 0.010 - shaft.CORE_FLAT_FROM_AXIS),
-    )
-    with pytest.raises(AssertionError, match="fitted crest air is negative or under .001"):
+def test_the_knurl_band_must_be_this_bore_plus_its_press(monkeypatch) -> None:
+    monkeypatch.setattr(shaft, "KNURL_DIA_BAND", (0.030, 0.0))
+    with pytest.raises(AssertionError, match="knurl analysis band is not"):
         _fresh_collar_spec()
 
 
-def test_round_stud_must_pass_the_flat_pin_crest(monkeypatch) -> None:
-    # D6: the crest charged the .0012 over-pins reading bias (.0031 before).
-    assert spec.STUD_FLAT_PIN_AIR == pytest.approx(0.0019 * 25.4)
-    monkeypatch.setattr(shaft, "THREAD_BLANK_LIMITS", (4.30, 4.40))
-    with pytest.raises(AssertionError, match="stud cannot pass"):
+def test_the_stud_passes_the_reamed_bore(monkeypatch) -> None:
+    assert max(shaft.THREAD_BLANK_LIMITS) < spec.BORE_DIA + min(spec.BORE_DIA_BAND)
+    monkeypatch.setattr(shaft, "THREAD_BLANK_LIMITS", (6.30, 6.40))
+    with pytest.raises(AssertionError, match="stud does not pass the reamed bore"):
         _fresh_collar_spec()
 
 
-def test_the_flat_pin_crest_drives_the_core_flat_with_bounded_play() -> None:
-    inch = 25.4
-    assert spec.FLAT_PIN_CREST_LIMITS == pytest.approx((0.08345 * inch, 0.08995 * inch))
-    # The flat is milled last until the collar slides on: the air is what
-    # that trial leaves (two .001 cuts), not a stack of printed bands.
-    assert spec.FLAT_PIN_CREST_CLEARANCE == pytest.approx((0.0, 0.002 * inch))
-    assert spec.FLAT_PIN_CREST_CLEARANCE == shaft.CORE_FLAT_FIT_AIR
-    # Over half the pin lies in its ream at the drilled bore's largest radius.
-    assert spec.FLAT_PIN_RETAINED_MARGIN == pytest.approx(0.0173 * inch)
-    # The pin's front end stands on the core's flat over a real length at
-    # every corner of the fitted body, floor, pin and core-front bands, behind
-    # the rear break's relief of its crest.
-    assert spec.FLAT_PIN_CORE_ENGAGEMENT_MIN == pytest.approx(0.03499 * inch, abs=1e-4)
-    nominal = spec.flat_pin_core_engagement(
-        spec.LENGTH, spec.FLAT_PIN_FLOOR, spec.FLAT_PIN_LENGTH, shaft.CORE_FRONT_FROM_F
+def test_the_knurled_press_holds_the_hand_torque_with_the_joint_margin(monkeypatch) -> None:
+    """The brass sheared between the crests along the shortest knurl, half
+    the cylinder and halved again for partial engagement, against the feed
+    drag through 15:150 and a hand on the thumbnut (owner ruling 2026-11-29,
+    #3902)."""
+    capacity = (
+        221.0 * 0.5 * 0.5 * math.pi * spec.BORE_DIA * shaft.KNURL_LENGTH_MIN
+        * spec.BORE_DIA / 2.0
     )
-    assert nominal > spec.FLAT_PIN_CORE_ENGAGEMENT_MIN
-    # Negative control: a floor at the rear face puts the pin behind F.
-    assert spec.flat_pin_core_engagement(
-        spec.LENGTH, spec.LENGTH, spec.FLAT_PIN_LENGTH, shaft.CORE_FRONT_FROM_F
-    ) <= 0.0
-    # Lost motion: square at zero clearance, growing as the crest backs off.
-    flat = shaft.CORE_FLAT_FROM_AXIS
-    pin_r = flat_pin.DIA / 2.0
-    assert spec.flat_pin_play_deg(flat + pin_r, pin_r, flat) == pytest.approx(0.0)
-    assert spec.FLAT_PIN_PLAY_DEG == pytest.approx((0.0, 10.71), abs=0.01)
-    # Never more than RV-04 accepted when the flat carried a printed band.
-    assert max(spec.FLAT_PIN_PLAY_DEG) < spec.FLAT_PIN_PLAY_ACCEPTED_DEG == 17.2
-    assert spec.FLAT_PIN_CONTACT_EDGE_MARGIN == pytest.approx(0.1512, abs=1e-4)  # .0060
+    assert spec.KNURL_TORQUE_CAPACITY_NMM == pytest.approx(capacity)
+    assert spec.KNURL_TORQUE_CAPACITY_NMM == pytest.approx(4032.0, abs=1.0)
+    import pd_feed_drag
 
-
-def test_the_flat_pin_centre_takes_the_shop_row_for_a_reamed_location() -> None:
-    # drawing-guidelines.md's row for a reamed hole's location is ±.002: the
-    # centre carries it, and the flat fitted to the crest never leaves the
-    # crest in the flat.
-    assert spec.FLAT_PIN_CENTRE == pytest.approx(0.118 * 25.4)
-    assert spec.FLAT_PIN_CENTRE_TOL == pytest.approx(0.002 * 25.4)
-    assert min(spec.FLAT_PIN_CREST_CLEARANCE) >= 0.0
-
-
-def test_the_rear_break_lifts_the_pin_crest_off_the_root_corner() -> None:
-    """Within the shaft's largest root corner of F, its corner reaches the
-    neck's largest radius plus that corner, both runouts and the whole float;
-    the rear break's cone, at its smallest leg and steepest angle, stands the
-    crest clear of it.  Without the break the crest falls the reading bias
-    inside it."""
-    reach = (
-        shaft.FRONT_RELIEF_DIA_MAX / 2.0 + shaft.FRONT_CORNER_RADIUS_MAX
-        + (shaft.CORE_TOTAL_RUNOUT + shaft.FRONT_RELIEF_TOTAL_RUNOUT) / 2.0
-        + spec.ROUND_FIT_FLOAT_MAX
+    assert spec.KNURL_TORQUE_DEMAND_NMM == pytest.approx(
+        pd_feed_drag.FEED_TORQUE_AT_SLEEVE_NMM * 15 / 150
     )
-    bore_r_min = spec.BORE_DIA / 2.0 + min(spec.BORE_DIA_BAND) / 2.0
-    cone_r = spec.rear_break_radius(
-        shaft.FRONT_CORNER_RADIUS_MAX, bore_r_min, min(spec.REAR_BREAK_LIMITS),
-        max(spec.REAR_BREAK_ANGLE_LIMITS),
+    assert spec.HAND_TORQUE_ABUSE_NMM == 800.0
+    assert spec.KNURL_TORQUE_CAPACITY_NMM >= spec.KNURL_TORQUE_MARGIN_MIN * max(
+        spec.KNURL_TORQUE_DEMAND_NMM, spec.HAND_TORQUE_ABUSE_NMM
     )
-    assert cone_r > min(spec.FLAT_PIN_CREST_LIMITS)
-    assert spec.FLAT_PIN_CREST_CORNER_AIR_MIN == pytest.approx(cone_r - reach)
-    assert spec.FLAT_PIN_CREST_CORNER_AIR_MIN == pytest.approx(0.2466, abs=1e-4)  # .0097
-    # Negative control: the bare crest, no break cone, has no air there.
-    assert min(spec.FLAT_PIN_CREST_LIMITS) - reach <= 1e-9
-
-
-def test_the_rear_break_ends_inside_the_neck() -> None:
-    # The break takes the title block's ±.005 (rule 4: nothing fails at the
-    # title block).  Its .013 leg at 44°, the widest and shallowest,
-    # ends .0135 in: inside the neck's widest .021, so the bore's support on
-    # the core, counted from that width, is whole.
-    assert spec.REAR_BREAK == pytest.approx(0.008 * 25.4)
-    assert spec.REAR_BREAK_TOL == pytest.approx(printed_band_mm(3, unit=spec.UNIT))
-    assert spec.REAR_BREAK_DEPTH_MAX == pytest.approx(0.3419, abs=1e-4)  # .0135
-    assert spec.REAR_BREAK_DEPTH_MAX <= shaft.FRONT_RELIEF_WIDTH_MAX
-    # The widest, shallowest cone from the largest drilled bore reaches down
-    # to the lowest crest .0280 in from F; the pin bears on the flat only
-    # behind it, past the neck's widest .021.
-    bore_r_max = spec.BORE_DIA / 2.0 + max(spec.BORE_DIA_BAND) / 2.0
-    assert spec.rear_break_radius(
-        spec.FLAT_PIN_CREST_RELIEF_MAX, bore_r_max, max(spec.REAR_BREAK_LIMITS),
-        min(spec.REAR_BREAK_ANGLE_LIMITS),
-    ) == pytest.approx(min(spec.FLAT_PIN_CREST_LIMITS))
-    assert spec.FLAT_PIN_CREST_RELIEF_MAX == pytest.approx(0.02801 * 25.4, abs=1e-4)
-    assert spec.FLAT_PIN_CREST_RELIEF_MAX > shaft.FRONT_RELIEF_WIDTH_MAX
-
-
-def test_the_knob_reversal_play_costs_a_fraction_of_a_millimetre_of_paper() -> None:
-    """RV-04 states the stack: both ways at the knob, through 15:150 to the
-    feed sleeve, and on the feed pinion's pitch circle on the rack."""
-    knob = spec.KNOB_REVERSAL_PLAY_DEG
-    assert knob == pytest.approx(2.0 * max(spec.FLAT_PIN_PLAY_DEG))
-    sleeve = knob * paper_drive_geom.GEAR_RATIO
-    paper = math.pi * paper_drive_geom.FEED_PITCH_DIA * sleeve / 360.0
-    assert (knob, sleeve, paper) == pytest.approx((21.42, 2.14, 0.18), abs=0.01)
-    ruling = next(
-        r for r in _config.parts(part.PART_NAME)["machinist_exceptions"] if r["id"] == "RV-04"
-    )
-    assert ruling["kind"] == "accept"
-    stated = f"{ruling['finding']} {ruling['reason']}"
-    for figure in (
-        f"±{max(spec.FLAT_PIN_PLAY_DEG):.0f}°",
-        f"{knob:.0f}°",
-        f"{sleeve:.1f}°",
-        f"{paper:.2f} mm",
-    ):
-        assert figure in stated, figure
-
-
-def test_the_flat_pin_ream_keeps_its_walls_and_stays_in_the_body() -> None:
-    # The web to the -Y drive-pin hole and the hole's wall to the pilot
-    # undercut fall short of the target, over the floor, each printed as a
-    # MIN note (the undercut wall RV-06, re-declared .068 MIN by owner ruling
-    # (Pedro), 2026-11-29, option A); the O.D. wall meets the target.
-    assert spec.FLAT_PIN_WEB_WORST == pytest.approx(0.074 * 25.4)
-    assert spec.WALL_FLOOR <= spec.FLAT_PIN_WEB_WORST < spec.WALL_TARGET_MM
-    assert f"{_in(spec.FLAT_PIN_WEB_WORST)} MIN" in spec.DRAWING_NOTES
-    assert spec.FLAT_PIN_OD_WALL_WORST >= spec.WALL_TARGET_MM
-    # Traveler review 2026-11-25 on #3569: the wall runs from the corner to
-    # the hole's end, which is the #53 pilot's full diameter .005 past the
-    # shallowest floor (at the reamed hole's largest radius) and its
-    # 118-degree point, not the floor's edge.  Since the 2026-11-29 undercut
-    # the corner is the undercut's smallest floor (Ø.355) on the front face.
-    inch = 25.4
-    corner = (0.355 / 2.0 - (0.118 + 0.002 + 0.0012)) * inch
-    radius = spec._FLAT_PIN_HOLE_R_MAX
-    station = (0.07 - 0.005) * inch
-    point = radius / math.tan(math.radians(59.0))
-    assert spec.FLAT_PIN_DRILL_STATION_MIN == pytest.approx(station)
-    assert spec.FLAT_PIN_DRILL_TIP_MIN == pytest.approx(station - point)
-    # The nearest point of the cone's flank from the corner, by hand.
-    flank = (-radius, -point)
-    t = ((corner - radius) * flank[0] + (0.0 - station) * flank[1]) / (
-        flank[0] ** 2 + flank[1] ** 2
-    )
-    assert 0.0 < t < 1.0
-    wall = math.hypot(corner - (radius + t * flank[0]), station + t * flank[1])
-    assert spec.FLAT_PIN_SHOULDER_WALL_WORST == pytest.approx(wall)
-    assert round(wall / inch, 4) == 0.0687
-    # Before the undercut, to the pilot's own .380 shoulder: the 2026-11-25
-    # ruling's .0752.
-    shoulder_corner = (0.380 / 2.0 - (0.118 + 0.002 + 0.0012)) * inch
-    assert spec._distance_to_segment(
-        (shoulder_corner, 0.0), (radius, station), (0.0, station - point)
-    ) / inch == pytest.approx(0.0752, abs=5e-5)
-    assert spec.WALL_FLOOR <= spec.FLAT_PIN_SHOULDER_WALL_WORST < spec.WALL_TARGET_MM
-    assert spec.FLAT_PIN_SHOULDER_WALL_PRINTED == pytest.approx(0.068 * inch)
-    assert spec.FLAT_PIN_SHOULDER_WALL_ACCEPTED == pytest.approx(0.068 * inch)
-    shoulder = spec.DRAWING_NOTES.splitlines()[spec.SHOULDER_NOTE - 1]
-    assert shoulder == (
-        f"{spec.SHOULDER_NOTE}. WALL FROM PIN {spec.FLAT_PIN_NUMBER} HOLE TO PILOT UNDERCUT .068 MIN."
-    )
-    # The drill point stays behind the front face and the pressed pin's rear
-    # end inside the supplied body.
-    assert spec.FLAT_PIN_DRILL_TIP_MIN > 0.0
-    assert spec.FLAT_PIN_BLANK_INSET_MIN >= 0.0
-
-
-def test_a_larger_flat_pin_ream_is_refused_at_the_drive_pin_web(monkeypatch) -> None:
-    monkeypatch.setattr(flat_pin, "PRESS_HOLE_DIA", 3.0)
-    with pytest.raises(AssertionError, match="flat-pin hole to drive-pin hole"):
+    # Negative control: a knurl a fifth as long no longer holds the hand.
+    monkeypatch.setattr(shaft, "KNURL_LENGTH_MIN", shaft.KNURL_LENGTH_MIN / 5.0)
+    with pytest.raises(AssertionError, match="knurled press holds"):
         _fresh_collar_spec()
 
 
 def test_fits_carry_named_bands_and_the_lengths_print_their_places() -> None:
-    # Fit audit 2026-11-23: the drilled bore takes the DRILLED HOLES row, the
-    # reamed pin holes print their reamer size with no band (their dowels are
-    # the gauges) and the drive-pin offsets are REF targets, so none carries a
+    # The reamed bore and pin holes print their reamers' sizes with no band
+    # (the knurl is turned to the bore, the dowels are the pin holes' gauges)
+    # and the drive-pin offsets are REF targets, so only the O.D. carries a
     # native tolerance.
     assert model_toleranced_dimensions(part) == {
         ("BodyProfile", "CollarDia"): "*deviations(OD_BAND)",
-        ("FlatPinProfile", "FlatPinCentre"): "FLAT_PIN_CENTRE_TOL",
     }
     # The seat O.D. and the drive-pin layout are the crank spigot's, so the
     # removable wheels fit either shaft.
@@ -465,18 +243,10 @@ def test_fits_carry_named_bands_and_the_lengths_print_their_places() -> None:
     assert spec.PIN_HOLE_DIA == removable.DRIVE_PIN_HOLE_DIA
     assert spec.DRAWING_PRECISION_BY_NAME["CollarLength"] == 3
     assert spec.DRAWING_PRECISION_BY_NAME["PinPosY"] == 3
-    assert spec.DRAWING_PRECISION_BY_NAME["FlatPinDia"] == 4
-    assert spec.DRAWING_PRECISION_BY_NAME["FlatPinCentre"] == 3
-    # The floor station takes the title block's .XX row: over .07-.09 the
-    # drill point stays in the body, the undercut wall holds RV-06's .068
-    # and the pin still bears on the core.
-    assert spec.DRAWING_PRECISION_BY_NAME["FlatPinFloor"] == 2
-    assert spec.FLAT_PIN_FLOOR_LIMITS == pytest.approx((0.07 * 25.4, 0.09 * 25.4))
-    assert spec.FLAT_PIN_DRILL_TIP_MIN > 0.0
-    assert spec.FLAT_PIN_SHOULDER_WALL_PRINTED >= spec.FLAT_PIN_SHOULDER_WALL_ACCEPTED - 1e-9
-    assert spec.FLAT_PIN_CORE_ENGAGEMENT_MIN > 0.0
-    assert spec.FLAT_PIN_BLANK_INSET_MIN >= 0.0
-    assert spec.DRAWING_PRECISION_BY_NAME["RearBreak"] == 3
+    assert spec.DRAWING_PRECISION_BY_NAME["BoreDia"] == 4
+    assert spec.DRAWING_PRECISION_BY_NAME["PilotDia"] == 3
+    assert spec.DRAWING_PRECISION_BY_NAME["UndercutDia"] == 3
+    assert spec.DRAWING_PRECISION_BY_NAME["UndercutCornerR"] == 3
 
 
 def test_every_tight_band_names_its_registered_mate_at_its_callout() -> None:
@@ -485,45 +255,24 @@ def test_every_tight_band_names_its_registered_mate_at_its_callout() -> None:
     carries only its value and band (rule 7)."""
     mates = {
         "BoreDia": "pd-transgear-knob-shaft",
-        "PinPosDia": "pd-vn-transgear-knob-drive-pin",
+        "PinPosDia": "sh-vn-sprocket-drive-pin",
         "PilotDia": "pd-transgear-removable",
         "CollarDia": "pd-transgear-removable",
-        "FlatPinDia": "pd-vn-transgear-collar-flat-pin",
-        "RearBreak": "pd-transgear-knob-shaft",
     }
     for name, stem in mates.items():
         callout = " ".join(drawing.DIMENSION_CALLOUTS_BELOW[name].split())
         assert _config.parts(stem)["number"] in callout, name
-    # The pressed pin is the collar's for good: its pin and fit, then the
-    # linked gauge note (rule 7).  Why it is tight is the registry's.
-    pin_rows = [row.rstrip() for row in drawing.DIMENSION_CALLOUTS_BELOW["FlatPinDia"].splitlines()]
-    assert pin_rows == [
-        f"PRESS FIT, PIN {spec.FLAT_PIN_NUMBER}", f"SEE NOTE {spec.REAM_NOTE}"
-    ]
-    # rule 16: the package declares the pin permanent, in the part notes.
-    assert f"PERMANENT PIN {spec.FLAT_PIN_NUMBER}" in spec.DRAWING_NOTES
-    shaft_number = _config.parts("pd-transgear-knob-shaft")["number"]
-    # Rule 26: size, process, depth.  The ream's process follows the value on
-    # its line, as the sheet's other reams read, then its depth: a REF from the
-    # section's nominal fitted rear face, the .XX floor controlling.  The depth
-    # symbol marks it blind.
-    depth = spec.LENGTH - spec.FLAT_PIN_FLOOR
-    assert depth == pytest.approx(0.163 * 25.4)
-    assert drawing.DIMENSION_SUFFIXES["FlatPinDia"] == " REAM <HOLE-DEPTH> (.163)  "
-    assert all("REAM" not in row for row in pin_rows)
-    # The block hangs left of its own dimension line, whose arrowhead the
-    # widest row's last glyph met (run 20261117T123054105Z): every printed row
-    # ends in two spaces of ink air.
-    printed = (
-        *drawing.DIMENSION_CALLOUTS_BELOW["FlatPinDia"].splitlines(),
-        drawing.DIMENSION_SUFFIXES["FlatPinDia"],
-    )
-    assert all(row.endswith("  ") for row in printed)
-    # The drilled bore names its drill, then the mate made to fit it: no
-    # range prints on either sheet.
+    assert spec.DOWEL_NUMBER == _config.parts("sh-vn-sprocket-drive-pin")["number"]
+    # The reamed bore: its process, then the mate pressed in it, made to it
+    # (rule 4 form 2; machinist review of run 20261130T103659311Z); no range
+    # prints (the knurl, made last, carries the acceptance).
     bore_rows = drawing.DIMENSION_CALLOUTS_BELOW["BoreDia"].splitlines()
-    assert bore_rows[0] == f"{spec.BORE_DRILL} DRILL THRU"
-    assert shaft_number in bore_rows[1] and "TO FIT" in bore_rows[-1]
+    assert bore_rows == [
+        "REAM THRU",
+        f"PRESS FIT; {spec.SHAFT_NUMBER} KNURL",
+        "IS TURNED TO THIS BORE",
+    ]
+    assert f"{spec.SHAFT_NUMBER} KNURL IS TURNED TO THIS BORE" in " ".join(bore_rows)
     assert not re.search(r"\.\d", drawing.DIMENSION_CALLOUTS_BELOW["BoreDia"])
     # The reamed dowel holes: process and the linked gauge note, then the
     # mate and fit.  No reason line prints (owner ruling 2026-11-24): each
@@ -538,25 +287,19 @@ def test_every_tight_band_names_its_registered_mate_at_its_callout() -> None:
             encoding="utf-8"
         )
     )["necessity"]
-    assert [row["id"] for row in registry] == ["N-01", "N-02", "N-03", "N-04", "N-05", "N-06"]
+    assert [row["id"] for row in registry] == ["N-01", "N-02", "N-03", "N-04", "N-05"]
     for row in registry:
         assert row["kind"] in {"trace", "mesh", "gap", "joint", "bought_seat"}
         assert len(row["reason"].split()) <= 10, row["id"]
-    for needle in ("Ø.0930", "Ø.0615", ".118 ±.002", "Ø.689", "Ø.360", "R.005 MAX"):
+    for needle in ("Ø.0930", "Ø.2510", "Ø.689", "Ø.378", "R.004 MAX"):
         assert sum(needle in row["feature"] for row in registry) == 1, needle
+    bore_row = next(row for row in registry if "Ø.2510" in row["feature"])
+    assert bore_row["kind"] == "joint"
     # Their acceptance is the pins themselves and the wheels' trial (notes).
     ream_note = spec.DRAWING_NOTES.splitlines()[spec.REAM_NOTE - 1]
-    assert ream_note == "3. PRESS FIT: THE PIN IS THE GAUGE; NONE ENTERS ITS HOLE BY HAND."
+    assert ream_note == "2. PRESS FIT: THE PIN IS THE GAUGE; NONE ENTERS ITS HOLE BY HAND."
     assert f"ALL 3 {spec.SPROCKET_NUMBER} WHEELS DROP ON FREELY" in spec.DRAWING_NOTES
-    # The rear break's leg and angle share one line; its mate rows name the
-    # shaft corner it clears, short enough to hang left of its dimension line.
-    assert drawing.DIMENSION_SUFFIXES["RearBreak"] == " X 45°"
-    assert drawing.DIMENSION_SUFFIXES.keys() == {"RearBreak", "FlatPinDia", "UndercutCornerR"}
-    assert drawing.DIMENSION_SUFFIXES["UndercutCornerR"] == " MAX"
-    assert "ROOT CORNER" in drawing.DIMENSION_CALLOUTS_BELOW["RearBreak"]
-    assert all(len(r) <= 21 for r in drawing.DIMENSION_CALLOUTS_BELOW["RearBreak"].splitlines())
-    for location in ("FlatPinCentre", "FlatPinFloor"):
-        assert location not in drawing.DIMENSION_CALLOUTS_BELOW
+    assert drawing.DIMENSION_SUFFIXES == {"UndercutCornerR": " MAX"}
     # Each REF offset links the flag note that gives its trial (rule 4).
     link = f"SEE NOTE {spec.TRIAL_NOTE}"
     assert drawing.DIMENSION_CALLOUTS_BELOW["PinPosY"] == link
@@ -605,42 +348,49 @@ def test_drive_pin_rim_is_the_seat_shortfall() -> None:
     assert spec.DRIVE_PIN_COLLAR_RIM_WORST > 0.0
 
 
-def test_pilot_wall_worst_and_the_one_decimal_control() -> None:
+def test_the_walls_over_the_bore_are_stated_at_or_over_the_floor() -> None:
+    """Owner ruling 2026-11-29 (#3902) 1/4-20 stud: over the .2510 bore the
+    pilot (Ø.398 at .XXX) and its undercut (Ø.378) hold walls under the .080
+    target and at or over the .060 floor, stated on the sheet (rule 20)."""
+    inch = 25.4
     assert spec.PILOT_WALL == pytest.approx((spec.PILOT_DIA - spec.BORE_DIA) / 2.0)
-    assert spec.PILOT_WALL_WORST == pytest.approx(2.3368)  # .092, over .080
-    assert spec.PILOT_WALL_WORST >= 0.080 * 25.4
-    assert spec.PILOT_WALL_WORST >= 2.0
-    # Negative control: a pilot narrower than the bore leaves no wall.
-    assert (spec.BORE_DIA - (spec.BORE_DIA + max(spec.BORE_DIA_BAND))) / 2.0 < 0.0
+    assert spec.PILOT_WALL_WORST == pytest.approx(0.070 * inch)
+    assert spec.UNDERCUT_WALL_WORST == pytest.approx(0.06075 * inch)
+    assert spec.UNDERCUT_WALL_PRINTED == pytest.approx(0.060 * inch)
+    for wall in (spec.PILOT_WALL_WORST, spec.UNDERCUT_WALL_WORST):
+        assert spec.WALL_FLOOR - 1e-9 <= wall < spec.WALL_TARGET_MM
+    wall_note = spec.DRAWING_NOTES.splitlines()[spec.WALL_NOTE - 1]
+    assert wall_note == f"{spec.WALL_NOTE}. WALL OVER BORE: PILOT .070 MIN, UNDERCUT .060 MIN."
+    for word in ("EXCEPTION", "ACCEPTED", "RULING", "RULE"):
+        assert word not in wall_note
+    # Negative control: the former Ø.39 (.XX) pilot's Ø.360 undercut leaves
+    # its floor under .060 over this bore.
+    bore_max = 0.2510 + 0.0005
+    assert (0.360 - 0.005 - bore_max) / 2.0 < 0.060
 
 
 def test_drive_pin_holes_clear_the_bore_and_the_pilot() -> None:
     # The unchanged dowel circle clears the bore and pilot.
-    assert spec.BORE_PIN_WALL_WORST == pytest.approx(3.28525)  # .1293
-    assert spec.BORE_PIN_WALL_WORST >= spec.WALL_FLOOR
+    assert spec.BORE_PIN_WALL_WORST == pytest.approx(2.5677)  # .1011
+    assert spec.BORE_PIN_WALL_WORST >= spec.WALL_TARGET_MM
     assert spec.PIN_HOLE_INNER_R_MIN == pytest.approx(5.76175)
     assert spec.PIN_HOLE_INNER_R_MIN > spec.PILOT_R_MAX
-    # Negative controls: holes on a 6.0 radius break into the pilot; on the
-    # pilot's own 5.0 radius they leave 0.605 to the bore.
+    # Negative controls: holes on a 6.0 radius break into the pilot; on a
+    # 4.0 radius they leave the bore no wall.
     assert 6.0 - 0.051 - 1.19 < spec.PILOT_R_MAX
     assert 4.0 - 0.051 - 1.19 - (spec.BORE_DIA + max(spec.BORE_DIA_BAND)) / 2.0 < spec.WALL_FLOOR
 
 
-def test_bore_slides_on_the_core_and_the_pilot_in_the_wheel() -> None:
-    # Diametral, as the core's fit by hand leaves it: .0005-.0023.
-    assert spec.BORE_CORE_CLEARANCE == pytest.approx((0.0127, 0.05842))
-    assert spec.BORE_CORE_CLEARANCE == shaft.CORE_FIT_CLEARANCE
-    # Radial: (10.3124 - 10.16) / 2 and (10.3124 + 0.1016 - 9.652) / 2. The pilot
-    # only clears the bore, so the title block's .XX row governs both limits
-    # (Codjiflo, #2148): .39 ±.01, never an authored band.
-    assert spec.PILOT_DIA_PLACES == 2
-    assert spec.PILOT_DIA_BAND == pytest.approx((0.254, -0.254))
-    assert spec.PILOT_BORE_CLEARANCE == pytest.approx((0.0762, 0.381))
-    # Negative controls: a core over the drilled bore's largest size binds; a
-    # pilot at the wheel's bore size has no air.
-    assert spec.BORE_DIA + max(spec.BORE_DIA_BAND) - (
-        shaft.CORE_DIA + max(shaft.CORE_DIA_BAND)
-    ) == pytest.approx(min(spec.BORE_CORE_CLEARANCE))
+def test_the_pilot_clears_the_wheel_bore() -> None:
+    # Radial: (10.3124 - 10.2362) / 2 and (10.3124 + 0.1016 - 9.9822) / 2.
+    # The pilot only clears the bore, at the title block's .XXX row (the .XX
+    # row would break the wall over the bore): .398 ±.005, never an authored
+    # band.
+    assert spec.PILOT_DIA == pytest.approx(0.398 * 25.4)
+    assert spec.PILOT_DIA_PLACES == 3
+    assert spec.PILOT_DIA_BAND == pytest.approx((0.127, -0.127))
+    assert spec.PILOT_BORE_CLEARANCE == pytest.approx((0.0381, 0.2159))
+    # Negative control: a pilot at the wheel's bore size has no air.
     assert (removable.BORE_DIA - removable.BORE_DIA) / 2.0 <= 0.0
 
 
@@ -711,7 +461,7 @@ def test_the_pilot_length_callout_points_at_its_facing_step() -> None:
 def test_the_thumbnut_bears_on_the_pilot_and_the_knob_wheel_floats() -> None:
     # The nut's rear countersink leaves a real annulus on the pilot.
     pilot_min = spec.PILOT_DIA + min(spec.PILOT_DIA_BAND)
-    assert spec.NUT_PILOT_BEARING_WORST == pytest.approx((pilot_min - 4.572) / 2.0)
+    assert spec.NUT_PILOT_BEARING_WORST == pytest.approx((pilot_min - nut.CSK_DIA) / 2.0)
     assert spec.NUT_PILOT_BEARING_WORST > 0.0
     assert min(spec.KNOB_FLOAT_RANGE) > 0.0
     # Negative control: a pilot faced flush with the wheel leaves no float.
@@ -719,8 +469,8 @@ def test_the_thumbnut_bears_on_the_pilot_and_the_knob_wheel_floats() -> None:
 
 
 def test_body_rear_face_reacts_at_f_over_the_whole_fitted_domain() -> None:
-    assert spec.LENGTH == pytest.approx(6.1722)
-    assert (spec.LENGTH_FITTED_MIN, spec.LENGTH_FITTED_MAX) == pytest.approx((3.8862, 6.8834))
+    assert spec.LENGTH == pytest.approx(3.2004)
+    assert (spec.LENGTH_FITTED_MIN, spec.LENGTH_FITTED_MAX) == pytest.approx((2.794, 3.9116))
     assert spec.BODY_REAR_FACE_FROM_F == 0.0
     assert spec.BODY_BLANK_LENGTH_MIN >= spec.LENGTH_FITTED_MAX + spec.FACING_ALLOWANCE
     assert drawing.BODY_FIT_STEP_KEY == "collar-rear-faced-to-fit"
@@ -735,27 +485,29 @@ def test_body_rear_face_reacts_at_f_over_the_whole_fitted_domain() -> None:
     assert f"FITTED {steps.inch_window((spec.LENGTH_FITTED_MIN, spec.LENGTH_FITTED_MAX), 3)}" in note
     assert spec.THUMBNUT_ENGAGEMENT_WORST >= shaft.ENGAGEMENT_FLOOR_D * shaft.THREAD_MAJOR
     assert spec.FRONT_BEARING_AREA_MIN > 0.0
-    assert spec.NUT_CORE_STEP_AIR > 0.0
+    assert spec.NUT_KNURL_STEP_AIR > 0.0
+    # The press is for good: the rear is faced before it (FIT_UP_NOTE).
+    assert "BEFORE PRESSING" in spec.FIT_UP_NOTE.replace("\n", " ")
 
 
-def test_notes_and_recipe_have_no_obsolete_front_pin_or_slot() -> None:
+def test_notes_name_only_the_live_features() -> None:
     notes = f"{spec.DRAWING_NOTES}\n{drawing.FIT_NOTES}"
     assert f"{_in(spec.DRIVE_PIN_COLLAR_RIM_WORST)} MIN" in notes
-    assert f"{_in(spec.FLAT_PIN_WEB_WORST)} MIN" in notes
+    assert f"{_in(spec.PILOT_WALL_WORST)} MIN" in notes
     assert f"{_in(spec.BODY_BLANK_LENGTH_MIN)} MIN" in notes
     # drawing-guidelines.md rule 7 (notes: few, flagged, never a method):
     # the part's notes, then the drawing's numbered fit notes, each linked
     # from its feature by SEE NOTE n.
     assert [line[:3] for line in notes.splitlines() if not line.startswith(" ")] == [
-        "1. ", "2. ", "3. ", "4. ", "5. ", "6. ", "7. "
+        "1. ", "2. ", "3. ", "4. ", "5. ", "6. "
     ]
     assert "BROACH" not in notes and "EDM" not in notes
     assert drawing.NOTES_TEXT.startswith(
         f'$PRPSHEET:"Manufacturing Notes"\n{drawing.PILOT_NOTE}. '
     )
-    assert "SLOT" not in notes
-    assert "SPRING PIN" not in notes
-    assert "PILOT WALL" not in notes  # the former named shortfall is gone
+    for retired in ("SLOT", "SPRING PIN", "FLAT", "PERMANENT PIN", "BREAK"):
+        assert retired not in notes, retired
+
 
 def _notes_box(text: str, left: float, top: float) -> tuple[float, float, float]:
     """(right, bottom, top) of a top-left anchored default-format note."""
@@ -804,7 +556,7 @@ def test_detail_b_and_the_undercut_dimensions_stand_clear() -> None:
     assert label_bottom - NOTE_LINE_PITCH > iso_top + gap
     # Every detail text stays inside the border and above the label's row.
     corner_x, corner_y = drawing.DETAIL_KEEP["UndercutCornerR"]
-    corner_half = len("R.005 MAX") * NOTE_CHAR_WIDTH / 2.0
+    corner_half = len("R.004 MAX") * NOTE_CHAR_WIDTH / 2.0
     assert corner_x + corner_half < right_border - gap
     # Wholly outside the detail's circle (Codjiflo r2 on #3838).
     assert corner_x - corner_half > cx + crop + gap
@@ -813,37 +565,44 @@ def test_detail_b_and_the_undercut_dimensions_stand_clear() -> None:
     assert cy + crop < top_border - gap
     assert width_y + NOTE_LINE_PITCH < top_border - gap
     assert width_y > drawing._PILOT_TOP_IN_DETAIL + NOTE_LINE_PITCH
-    # The undercut's Ø on the section reads between the pilot's front face
-    # and the pilot's own three-row block.
-    under_x, _ = drawing.SIDE_KEEP["UndercutDia"]
-    pilot_x, _ = drawing.SIDE_KEEP["PilotDia"]
-    under_half = len("Ø.360") * DIM_CHAR_WIDTH / 2.0
-    pilot_half = len("OF MHA-PD-09") * DIM_CHAR_WIDTH / 2.0
+    # The undercut's Ø and its note link read over the pilot's upper
+    # witness, right of the overall's pilot witness and left of the O.D.'s
+    # block; its dimension line runs up past the pilot's block, whose rows
+    # start right of it.
+    under_x, under_y = drawing.SIDE_KEEP["UndercutDia"]
+    pilot_x, pilot_y = drawing.SIDE_KEEP["PilotDia"]
+    under_half = len("SEE NOTE 4") * DIM_CHAR_WIDTH / 2.0
+    pilot_half = max(map(len, drawing.DIMENSION_CALLOUTS_BELOW["PilotDia"].splitlines())) * DIM_CHAR_WIDTH / 2.0
     assert under_x - under_half > drawing._PILOT_X + gap
-    assert under_x + under_half + gap < pilot_x - pilot_half
+    pilot_top = drawing.SIDE_CENTER[1] + drawing.HALF_PILOT
+    under_bottom = under_y - 1.5 * NOTE_LINE_PITCH
+    assert under_bottom > pilot_top + gap
+    assert under_x + under_half + gap < od_x - od_half
+    assert under_x + gap < pilot_x - pilot_half
     assert pilot_x + pilot_half + gap < od_x
+    assert pilot_y == drawing.SIDE_CENTER[1]
 
 
-def test_volume_gate_removes_only_the_ream_and_break_outside_the_bore() -> None:
-    # Two unit circles a radius apart share 2*acos(1/2) - sqrt(3)/2; apart
-    # they share nothing, one inside the other the smaller whole.
-    assert spec.circle_overlap_area(1.0, 1.0, 1.0) == pytest.approx(
-        2.0 * math.acos(0.5) - math.sqrt(3.0) / 2.0
+def test_both_three_place_diameters_link_the_wall_note() -> None:
+    """Machinist review of run 20261130T103659311Z: note 4's walls over the
+    bore are linked from the Ø.398 and the Ø.378 that hold them (rules 3, 7);
+    each callout keeps at most two lines of words."""
+    link = f"SEE NOTE {spec.WALL_NOTE}"
+    for name in ("PilotDia", "UndercutDia"):
+        rows = drawing.DIMENSION_CALLOUTS_BELOW[name].splitlines()
+        assert rows[-1] == link, name
+        assert len(rows) <= 2, name
+    assert spec.DRAWING_NOTES.splitlines()[spec.WALL_NOTE - 1].startswith(
+        f"{spec.WALL_NOTE}. WALL OVER BORE: "
     )
-    assert spec.circle_overlap_area(1.0, 0.5, 2.5) == 0.0
-    assert spec.circle_overlap_area(1.0, 0.5, 0.1) == pytest.approx(math.pi * 0.25)
-    # A 45° cone wholly inside a coaxial cylinder is the cone's own frustum.
-    assert spec.cone_cylinder_volume(1.0, 0.5, 5.0, 0.0) == pytest.approx(
-        math.pi * 0.5 * (1.0 + 0.5 + 0.25) / 3.0
-    )
-    bore_r, ream_r = spec.BORE_DIA / 2.0, spec.FLAT_PIN_HOLE_DIA / 2.0
+
+
+def test_volume_gate_removes_the_undercut_bore_and_pin_holes() -> None:
+    bore_r = spec.BORE_DIA / 2.0
     assert part.V_BORE == pytest.approx(math.pi * bore_r**2 * (spec.LENGTH + spec.PILOT_LENGTH))
-    full_ream = math.pi * ream_r**2 * (spec.LENGTH - spec.FLAT_PIN_FLOOR)
-    assert 0.0 < part.V_FLAT_PIN_HOLE < full_ream
-    # The break's whole ring, less what the ream has already opened.
-    leg = spec.REAR_BREAK
-    full_ring = math.pi * leg**2 * (bore_r + leg / 3.0)
-    assert 0.8 * full_ring < part.V_REAR_BREAK < full_ring
+    assert part.V_PIN_HOLES == pytest.approx(
+        2.0 * math.pi * (spec.PIN_HOLE_DIA / 2.0) ** 2 * spec.LENGTH
+    )
     # The pilot-root undercut's ring, less its seat corner's round (owner
     # ruling (Pedro), 2026-11-29, option A).
     undercut_r, corner = spec.UNDERCUT_DIA / 2.0, spec.UNDERCUT_CORNER_R_MAX
@@ -853,7 +612,9 @@ def test_volume_gate_removes_only_the_ream_and_break_outside_the_bore() -> None:
         (1.0 - math.pi / 4.0) * corner**2 * 2.0 * math.pi * (undercut_r + corner / 3.0),
         rel=0.05,
     )
-    assert 0.0 < part.V_TOTAL < part.V_COLLAR + part.V_PILOT - part.V_UNDERCUT
+    assert part.V_TOTAL == pytest.approx(
+        part.V_COLLAR + part.V_PILOT - part.V_UNDERCUT - part.V_BORE - part.V_PIN_HOLES
+    )
 
 
 def test_registry_row_is_the_turned_brass_mha_152() -> None:
@@ -892,25 +653,25 @@ def test_body_reference_refuses_method_shaped_text_readback(monkeypatch) -> None
         part._fitted_length_reference(object(), "CollarLength", spec.LENGTH)
 
 
-def test_the_round_bore_clears_the_root_corner_and_bears_on_the_whole_core(monkeypatch) -> None:
+def test_the_rear_mouth_clears_the_neck_and_the_knurl_stays_in_the_body(monkeypatch) -> None:
     inch = 25.4
-    # The rear mouth's 45° break, not an entry chamfer, meets the neck; it
-    # ends inside the neck so the bore bears on the core's length.
-    assert spec.REAR_BREAK_DEPTH_MAX <= shaft.FRONT_RELIEF_WIDTH_MAX
-    assert spec.ROUND_FIT_FLOAT_MAX == pytest.approx(0.00115 * inch)
-    assert spec.ROOT_CORNER_BORE_AIR_MIN == pytest.approx(0.01085 * inch)
-    assert spec.BORE_AXIS_AT_F_FROM_JOURNAL_MAX == pytest.approx(0.06742, abs=1e-5)  # .0027
+    # The rear mouth, at the title block's break, stands clear of the neck's
+    # largest root corner (the knurl's runout spent); the press leaves no float.
+    reach = (
+        shaft.FRONT_RELIEF_DIA_MAX / 2.0 + shaft.FRONT_CORNER_RADIUS_MAX
+        + shaft.KNURL_TOTAL_RUNOUT / 2.0
+    )
+    assert spec.ROOT_CORNER_BORE_AIR_MIN == pytest.approx(spec.BORE_DIA / 2.0 - reach)
+    assert spec.ROOT_CORNER_BORE_AIR_MIN == pytest.approx(0.3941, abs=1e-6)  # .0155
     # The rear face's bearing annulus on the gear starts outside the mouth,
-    # its break, the bore's tilt at F and the gear's runout.
-    assert spec.FRONT_BEARING_INNER_RADIUS_MAX > spec.BORE_DIA / 2.0 + max(spec.REAR_BREAK_LIMITS)
-    # The largest drilled bore (.195) and the .013 break start the annulus
-    # further out than the former .1925 ream and .010 break did; the 15T
-    # tip's -.0015 (C3) trims it from 20.99.
-    assert spec.FRONT_BEARING_AREA_MIN == pytest.approx(20.94, abs=0.01)
-    # Negative control: a neck narrower than the mouth's break would leave
-    # the break on the core, shortening the bore's support.
-    monkeypatch.setattr(shaft, "FRONT_RELIEF_WIDTH_MAX", spec.REAR_BREAK_DEPTH_MAX / 2.0)
-    with pytest.raises(AssertionError, match="recompute the bore's support"):
+    # its break, the knurl's runout and the gear's runout.
+    assert spec.FRONT_BEARING_INNER_RADIUS_MAX > spec.BORE_DIA / 2.0 + spec.BORE_EDGE_BREAK_MAX
+    assert spec.FRONT_BEARING_AREA_MIN == pytest.approx(10.72, abs=0.01)
+    # The knurl ends inside the shortest fitted body, behind the front
+    # mouth's break: the press never loads the pilot's thin wall.
+    assert spec.KNURL_BODY_INSET_MIN >= -1e-9
+    monkeypatch.setattr(shaft, "KNURL_FRONT_FROM_F", shaft.KNURL_FRONT_FROM_F + 0.5)
+    with pytest.raises(AssertionError, match="knurl's press reaches the pilot's thin wall"):
         _fresh_collar_spec()
 
 
@@ -945,9 +706,6 @@ def test_the_collar_declares_one_owner_per_face() -> None:
         "bore",
         "dowel_a",
         "dowel_b",
-        "flat_pin_hole",
-        "flat_pin_floor",
-        "rear_break",
     ]
     length, pilot = spec.LENGTH, spec.PILOT_LENGTH
     r = spec.PIN_CIRCLE_RADIUS
@@ -955,23 +713,12 @@ def test_the_collar_declares_one_owner_per_face() -> None:
         "seat_face": _plane((0.0, 0.0, -1.0), 0.0),
         "pilot_face": _plane((0.0, 0.0, -1.0), pilot),
         "rear_face": _plane((0.0, 0.0, 1.0), length),
-        "flat_pin_floor": _plane((0.0, 0.0, 1.0), spec.FLAT_PIN_FLOOR),
         "outer": _cylinder(spec.OD, 0.0, 0.0, length),
         "pilot": _cylinder(spec.PILOT_DIA, 0.0, -pilot, 0.0),
         "pilot_undercut": _cylinder(spec.UNDERCUT_DIA, 0.0, -spec.UNDERCUT_WIDTH, 0.0),
         "bore": _cylinder(spec.BORE_DIA, 0.0, -pilot, length),
         "dowel_a": _cylinder(spec.PIN_HOLE_DIA, r, 0.0, length),
         "dowel_b": _cylinder(spec.PIN_HOLE_DIA, -r, 0.0, length),
-        "flat_pin_hole": _cylinder(
-            spec.FLAT_PIN_HOLE_DIA, -spec.FLAT_PIN_CENTRE, spec.FLAT_PIN_FLOOR, length
-        ),
-        "rear_break": FaceGeometry(
-            None,
-            4003,
-            (0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 2.6, math.radians(45.0), 1.0, 0.0, 0.0),
-            None,
-            (),
-        ),
     }
     selectors = export_features.feature_selectors("pd_transgear_drive_collar")
     for name, face in faces.items():
@@ -982,7 +729,7 @@ def test_the_collar_declares_one_owner_per_face() -> None:
         ]
         assert owners == [name], name
     # The undercut's seat corner: a torus round the axis, its tube the
-    # corner's R.005 MAX, centred that far out from the floor.
+    # corner's R.004 MAX, centred that far out from the floor.
     corner = FaceGeometry(
         None,
         4005,
@@ -1016,16 +763,20 @@ def test_collar_feature_bands_are_the_printed_ones() -> None:
     manifest = export_features.requirement_manifest("pd_transgear_drive_collar")
     features = manifest["features"]
     assert features["outer"]["dia"] == pytest.approx([_in(0.685), _in(0.689)], abs=1e-3)
-    assert features["pilot"]["dia"] == pytest.approx([_in(0.38), _in(0.40)])
-    # Detail B's undercut (owner ruling (Pedro), 2026-11-29, option A).
+    assert features["pilot"]["dia"] == pytest.approx([_in(0.393), _in(0.403)])
+    # Detail B's undercut (owner ruling (Pedro), 2026-11-29, option A; owner
+    # ruling 2026-11-29 (#3902) 1/4-20 stud).
     undercut = features["pilot_undercut"]
-    assert undercut["dia"] == pytest.approx([_in(0.355), _in(0.365)])
+    assert undercut["dia"] == pytest.approx([_in(0.373), _in(0.383)])
     assert undercut["width"] == pytest.approx([_in(0.05), _in(0.07)])
-    assert undercut["corner_radius_max"] == pytest.approx(_in(0.005))
+    assert undercut["corner_radius_max"] == pytest.approx(_in(0.004))
     assert undercut["mate"] == "MHA-PD-09"
-    # The drilled bore: the #11 at the DRILLED HOLES row.
-    assert features["bore"]["dia"] == pytest.approx([_in(0.191), _in(0.195)])
-    assert features["bore"]["thru"] is True and features["bore"]["process"] == "drill"
+    # The reamed bore: the reamer's size, its analysis band (no printed
+    # band), pressed on MHA-PD-08's knurl.
+    bore = features["bore"]
+    assert bore["dia"] == pytest.approx([_in(0.2510), _in(0.2515)])
+    assert bore["thru"] is True and bore["process"] == "ream"
+    assert bore["mate"] == "MHA-PD-08"
     for name, sign in (("dowel_a", 1.0), ("dowel_b", -1.0)):
         dowel = features[name]
         # ANALYSIS bands, bound only because the adapter requires limits: the
@@ -1037,22 +788,14 @@ def test_collar_feature_bands_are_the_printed_ones() -> None:
         assert dowel["offset"] == pytest.approx(offset, abs=2e-3)
         assert dowel["at"] == pytest.approx([0.0, sign * spec.PIN_CIRCLE_RADIUS, 0.0])
         assert dowel["thru"] is True and dowel["process"] == "ream"
-        assert dowel["mate"] == "MHA-PD-VN-54"
-    flat = features["flat_pin_hole"]
-    assert flat["dia"] == pytest.approx([_in(0.0615), _in(0.0620)])
-    assert flat["centre"] == pytest.approx([_in(0.116), _in(0.120)])
-    assert flat["depth_nominal"] == pytest.approx(_in(0.163), abs=1e-3)
-    assert flat["process"] == "ream" and flat["mate"] == "MHA-PD-VN-70"
-    floor = features["flat_pin_floor"]
-    assert floor["station"] == pytest.approx([_in(0.07), _in(0.09)])
+        assert dowel["mate"] == "MHA-SH-VN-60"
     # Supplied long, faced to fit at assembly (notes 5 and 6).
     pilot, rear = features["pilot_face"], features["rear_face"]
     assert pilot["supply_length_min"] == pytest.approx(_in(0.134))
-    assert rear["supply_length_min"] == pytest.approx(_in(0.292))
-    assert rear["fitted_length"] == pytest.approx([_in(0.153), _in(0.271)])
+    assert rear["supply_length_min"] == pytest.approx(_in(0.175))
+    assert rear["fitted_length"] == pytest.approx([_in(0.110), _in(0.154)])
     assert pilot["note"].startswith(f"{drawing.PILOT_NOTE}. PILOT: SUPPLY .134 MIN")
-    assert rear["note"].startswith(f"{drawing.BODY_NOTE}. BODY: SUPPLY .292 MIN")
+    assert rear["note"].startswith(f"{drawing.BODY_NOTE}. BODY: SUPPLY .175 MIN")
     assert pilot["faced_at"] == rear["faced_at"] == "assembly"
-    # The rear mouth's break is cut at assembly (MHA-PD-00 step 31).
-    assert features["rear_break"]["made_at"] == "assembly"
-    assert features["rear_break"]["leg"] == pytest.approx([_in(0.003), _in(0.013)])
+    for retired in ("flat_pin_hole", "flat_pin_floor", "rear_break"):
+        assert retired not in features

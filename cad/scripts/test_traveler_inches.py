@@ -122,7 +122,7 @@ METRIC_MARKINGS: dict[str, dict[str, str]] = {
     "pd_transgear_disc_hub": {"within .025 mm": _DTI},
     "pd_transgear_knob_bush": {
         "{{process.pin_tilt_reading_max_mm:.3f}} mm on the 0.001 mm indicator": _DTI,
-        "{{process.pin_tilt_reading_max_mm:.3f}} mm in Op 180": _DTI,
+        "{{process.pin_tilt_reading_max_mm:.3f}} mm in Op 120": _DTI,
     },
     "pd_transgear_thumbnut": {".001 mm": _DTI, ".025 mm on the test indicator": _DTI},
     "pn_pen_frame": _CHAMFER,

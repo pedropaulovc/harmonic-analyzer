@@ -7,4 +7,10 @@ pd-transgear-thumbnut:
   quantity: 1
   tolerance_class: machined_block
   drawing_unit: in
-  process: "turned from bar (brass): straight-knurl the head, turn the waist and flange, dish the front face, tap #8-32 through, countersink both ends"
+  process: "turned from bar (brass): straight-knurl the head, form the concave neck, dish the front face, tap 1/4-20 through, countersink both ends"
+  machinist_exceptions:
+    - id: "RV-01"
+      kind: "minor"
+      where: "sheet note: WALL AT WAIST .069 MIN"
+      finding: "wall from the Ø.40 waist to the 1/4-20 tap's major below the .080 target (rules 17, 20)"
+      reason: "owner ruling 2026-11-29 (#3902) 1/4-20 stud (operation video 2:07/3:35): the mushroom knob's Ø.40 waist (frame t127, 23.7 px/mm from the 15T's OD) over the 1/4-20 stud the owner chose. At the printed worst case, the waist at its smallest and the thread major at its largest, the wall is .0690 (pd_transgear_thumbnut_spec.WAIST_WALL_WORST), over the .060 floor the spec refuses below; every other wall on the nut holds the .080 target. The nut is a static clamp on the drive collar's pilot (the knurled press and the dowels drive), so the waist carries only the clamp's tension. Stated on the sheet as a plain fact (rule 20)."

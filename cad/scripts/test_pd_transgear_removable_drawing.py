@@ -267,12 +267,12 @@ def test_notes_stay_within_four_lines_and_never_restate_the_title_block() -> Non
 def test_the_pin_locations_name_exactly_the_parts_the_drive_pins_press_into() -> None:
     """The holes slip over pins pressed into a host part; each banded pin
     location names each host by number.  Hosts are the assemblies' press-fit
-    pairs: MHA-DT-VN-67 in the crankshaft, MHA-PD-VN-54 in the knob's drive
+    pairs: the shared MHA-SH-VN-60 in the crankshaft and in the knob's drive
     collar (not the shaft)."""
     from _dt_drive_train_interference import ALLOWED_PAIRS as drive_train
     from _pd_paper_drive_interference import ALLOWED_PAIRS as paper_drive
 
-    pins = {"dt-vn-crank-seat-drive-pin", "pd-vn-transgear-knob-drive-pin"}
+    pins = {"sh-vn-sprocket-drive-pin"}
     hosts: set[str] = set()
     for table in (drive_train, paper_drive):
         for pair in table:

@@ -4,8 +4,8 @@
 # registry reason."). Read by the machinist review only. The gear's outside
 # diameter and its tooth data keep the gear data block's rules. The boss is
 # rule 4, form 2 (its mate is made to it). The bore is form 3: the MHA-PD-23
-# pin passes through this bore, MHA-PD-24's and MHA-PD-25's and is turned to
-# them, so the three take one reamer; its modelled cut is the owner's ruling
+# pin passes through this bore and MHA-PD-24's and is turned to them, so the
+# two take one reamer; its modelled cut is the owner's ruling
 # of 2026-11-24 on fit audit question 5. The collar-to-disc air is one budget
 # (delegated ruling 2026-11-25 (Main), D21, #2144): the MHA-PD-17 spigot
 # length spends it at the title block and the bores keep it;
@@ -15,22 +15,22 @@ necessity:
     feature: "sheet 1, section B-B, Ø.126 REAM THRU bore, MHA-PD-23 IS TURNED TO THIS BORE"
     kind: gap
     reason: "cocked on the pin, MHA-PD-06 closes its air to MHA-PD-22"
-    source: "pd_cluster_air.COLLAR_AIR, statistical, floor 0.1016 mm: 0.1366 as modelled; with this bore's clearance on the pin .002 looser the sleeve cocks further and the air is 0.0675, under the floor (test_pd_collar_air_necessity)"
+    source: "pd_cluster_air.COLLAR_AIR, statistical, floor 0.1016 mm: 0.2111 as modelled; with this bore's clearance on the pin .002 looser the sleeve cocks further and the air is 0.1274 (test_pd_collar_air_necessity)"
   - id: N-02
     feature: "sheet 1, section B-B, tooth length .535 ±.001 to the step (SEATS MHA-PD-17 SPIGOT)"
     kind: gap
     reason: "keeps hub MHA-PD-17 front face behind the sleeve nose"
     source: "transgear_cluster_fit.RECESS_RANGE: .0000-.0060 at ±.001, .0040 proud at ±.005"
   - id: N-03
-    feature: "sheet 1, section B-B, overall length 1.077 ±.001 (DISC CLUSTER STACK)"
+    feature: "sheet 1, section B-B, overall length .892 ±.001 (DISC CLUSTER STACK)"
     kind: gap
-    reason: "term of hub recess and MHA-PD-25 end float stack"
-    source: "transgear_cluster_fit.RECESS_CHAIN and SLEEVE_REAR_FORWARD_CHAIN (OL)"
+    reason: "term of the hub recess stack behind the nose"
+    source: "transgear_cluster_fit.RECESS_CHAIN (OL): RECESS_RANGE .0000-.0060 at ±.001 (owner ruling 2026-11-30, #3902, design F: the nose shortened 1.077 to .892, the recess kept)"
   - id: N-04
-    feature: "sheet 1, VIEW E, flat .138 ±.002 from the axis (KEYS PIN MHA-PD-VN-69)"
+    feature: "sheet 1, VIEW E, flat .138 ±.002 from the axis (SET SCREW MHA-PD-VN-73)"
     kind: gap
-    reason: "keeps key pin MHA-PD-VN-69 gap; hub still slides on"
-    source: "pd_transgear_disc_hub_spec.KEY_PIN_FLAT_AIR (.0006 least)"
+    reason: "MHA-PD-VN-73 set screw's cup lands wholly on the flat"
+    source: "owner ruling 2026-11-29 (#3902, hub drive by set screw on the flat); pd_transgear_disc_hub_spec.SET_SCREW_FLAT_CHORD_MIN (.1399 least chord over the .033 cup) and SET_SCREW_FLAT_END_CLEARANCE_WORST (.100 ahead of the end wall)"
   - id: N-05
     feature: "sheet 1, end view, SPAN 2 TEETH .1523/.1515 (MATCHED FIT, SEE GEAR DATA)"
     kind: mesh

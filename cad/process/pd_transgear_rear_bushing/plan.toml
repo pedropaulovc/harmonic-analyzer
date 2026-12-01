@@ -5,11 +5,12 @@
 # Setup 1, the bar: face the end (Z0: the thrust face MHA-PD-10 runs on, so it takes
 # the faced finish), turn the outside to its .34-.36 band back past the
 # parting line, spot, drill #31 and ream .1260 through and past the parting
-# line in the same chucking, part off at the length; the parted face is the
-# arm face, which only seats on the MHA-PD-VN-68 shims (the length's .XXX
-# band moves only the shim count, owner ruling 2026-11-01, #2124).
-# Bench: file the parting burr off the arm face flat, break the edges and the
-# bore's ends, mike the length. The drawing prints the bore as the reamer's
+# line in the same chucking, part off .004 long; the parted face is the
+# arm face, which seats on the MHA-PD-18 arm. The length is ±.001: with the
+# cluster shims retired it sets the disc's station (owner ruling 2026-11-30,
+# #3902, design F), and parting holds no such band.
+# Bench: file the arm face flat and down to the length, miking, break the
+# edges and the bore's ends. The drawing prints the bore as the reamer's
 # size with no band (rule 4, form 2; its modelled cut is the owner's ruling
 # of 2026-11-24 on fit audit question 5): its
 # fit is accepted on the MHA-PD-23 pin, which is turned last to this bore and
@@ -20,8 +21,8 @@
 # cut); it sizes the reaming op and is no acceptance.
 #
 # Not on hand (cad/config/shop-equipment/, to order): the .1260 chucking
-# reamer (tools-reamers-taps.toml reamer-1260; it serves MHA-PD-25 and
-# MHA-PN-05 too).
+# reamer (tools-reamers-taps.toml reamer-1260; it serves MHA-PN-05
+# too).
 title = "Transgear Rear Bushing"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -39,7 +40,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Fit", "The bore's fit is accepted on the MHA-PD-23 pin, which is turned last to this bushing: keep the bushing with MHA-PD-18, MHA-PD-10 and MHA-PD-25."],
+  ["Fit", "The bore's fit is accepted on the MHA-PD-23 pin, which is turned last to this bushing: keep the bushing with MHA-PD-18 and MHA-PD-10."],
 ]
 
 [cad]
@@ -62,6 +63,8 @@ part_kerf_in = 0.075
 # tools-cutting.toml tools.cutoff-blade-p1 width_in, the makers' 1/16 in).
 # The part-off op mikes the blade's cutting edge and presets the DRO to that.
 blade_width_in = 0.0625
+# Left on the length at the part-off for the bench to file to the ±.001 band.
+length_allowance_in = 0.004
 parts_per_pull = 1
 # The parting blade's clearance to the jaw fronts.
 jaw_clearance_in = 0.1
@@ -103,6 +106,11 @@ short = "smooth file"
 ref = "jig-files"
 
 [[tools]]
+id = "surface-plate"
+name = "Surface plate"
+ref = "surface-plate"
+
+[[tools]]
 id = "deburr"
 name = "Deburring countersink"
 short = "hand countersink"
@@ -110,7 +118,7 @@ ref = "deburring-set"
 
 [[setups]]
 machine_kind = "lathe"
-title = "Bar: face, turn, drill and ream the bore, part off at length"
+title = "Bar: face, turn, drill and ream the bore, part off long"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -193,14 +201,15 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}, the length's middle. Hands clear: let the bushing fall; pick it up from the bed or the chip tray only after the spindle has stopped."
-diagram = { file = "diagrams/bar-part.svg", alt = "To scale: the 1/16 P1 blade, its tailstock-side face at Z-{{cad.part_off_in:.3dot}}, its tip at the reamed bore." }
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}} (the length's middle) less a further {{process.length_allowance_in:.3dot}} toward the chuck: the bench files it to length. Hands clear: let the bushing fall; pick it up from the bed or the chip tray only after the spindle has stopped."
+diagram = { file = "diagrams/bar-part.svg", alt = "To scale: the 1/16 P1 blade, its tailstock-side face {{process.length_allowance_in:.3dot}} past Z-{{cad.part_off_in:.3dot}}, its tip at the reamed bore." }
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
 [[setups]]
 machine_kind = "other"
-title = "Bench: deburr and check"
+title = "Bench: file to length, deburr and check"
+uses = ["surface-plate"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"
@@ -213,7 +222,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Lay the parted face (the arm face) flat on the smooth file and stroke only the parting burr off, until the face is flat all round (a thou or two: the length keeps its band); break both outside edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
+instruction = "Lay the smooth file flat on the surface plate and stroke the parted face (the arm face) on it, the bushing held square by its outside, turning it a quarter between strokes, until the face is flat all round and the length mikes {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} (mike between every few strokes: a stroke takes well under a thou); break both outside edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
 
 [[setups.operations]]
 speed_kind = "other"

@@ -4,7 +4,7 @@ The ``DiscScrew`` member of MHA-SH-VN-59 (``sh_vn_fillister_screw_91794a055_spec
 MHA-PD-VN-55 until 2026-11-14, #2410), the transgear disc screws (x3): 18-8
 stainless slotted fillister head, #0-80 x 1/4, fully threaded (contract §2.6,
 ruling 4).  They pass through the brass hub's flange clearance holes and
-thread into the 120T disc's #0-80 through taps.
+thread into the 150T disc's #0-80 through taps.
 
 Catalogue (McMaster 91794A055 page, read 2026-09-30): #0-80 UNF class 2A,
 1/4 in under the head, fully threaded, high narrow fillister head Ø0.096 in
@@ -141,10 +141,10 @@ if TIP_CHAMFER > FIRST_THREAD_LOSS:
 
 # --- as installed: cut to fit (R9-47) ------------------------------------------
 # The platen slides close behind the 150T disc, and the longest stock on the
-# thinnest flange and disc stands STOCK_TIP_PROUD_MAX (.048) proud of the
+# thinnest flange and disc stands STOCK_TIP_PROUD_MAX (.082) proud of the
 # disc's rear face.  So each tip is cut at assembly to sit this far under
 # the rear face, (min, max), and the cut end broken.  A stock tip already
-# inside the window stays uncut.  MHA-PD-00 step 16 prints the min only:
+# inside the window would stay uncut.  MHA-PD-00 step 16 prints the min only:
 # each tip dressed flush, a straightedge lying flat on the rear face
 # (drawing-guidelines rule 4: the trial on the mate; fit audit part 2, B3).
 # The max is not printed and not widened: it is the
@@ -159,7 +159,7 @@ TIP_BELOW_REAR_FACE_TEXT = (
 # engagement stack carry that maximum.
 CUT_END_BREAK_MAX = edge_break_chamfer_mm(unit="in")
 # The model is the installed screw, its tip mid-window under the nominal
-# flange and disc: .094 + .118 - .004 = .208.  Placement, interference and
+# flange and disc: .060 + .118 - .004 = .174.  Placement, interference and
 # the assembly's tip checks read LENGTH.
 TIP_BELOW_REAR_FACE_MODEL = sum(TIP_BELOW_REAR_FACE) / 2.0
 CUT_LENGTH = FLANGE_THICK + FACE_WIDTH - TIP_BELOW_REAR_FACE_MODEL
@@ -170,9 +170,9 @@ _FLANGE_BAND = printed_band_mm(FLANGE_THICK_PLACES, unit=HUB_UNIT)
 STOCK_TIP_PROUD_MAX = (
     SHANK_LEN + STOCK_LENGTH_BAND[0] - (FLANGE_THICK - _FLANGE_BAND) - FACE_WIDTH_MIN
 )
-# The shortest stock on the thickest flange and disc stops this far inside
-# the rear face uncut (.002): already in the window, so every stock screw
-# reaches it and none is ever too short.
+# The shortest stock on the thickest flange and disc: negative when it still
+# stands proud (-.032 on the .060 flange of owner ruling 2026-11-29, #3902),
+# so every stock screw is cut and none ever stops short of the window.
 STOCK_TIP_INSIDE_REAR_MAX = (
     FLANGE_THICK + _FLANGE_BAND + FACE_WIDTH_MAX - (SHANK_LEN - STOCK_LENGTH_BAND[1])
 )

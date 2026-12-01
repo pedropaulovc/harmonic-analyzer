@@ -93,6 +93,7 @@ NUMBER_DRILL_MM = {  # number drills cut diameter exactly
     "#19": 4.216,
     "#20": 4.089,
     "#21": 4.039,
+    "#30": 3.264,  # 0.1285in: the MHA-PD-30 thrust washer's bore on the Ø1/8 pin
     "#29": 3.454,
     "#14": 4.623,
     "#37": 2.642,
