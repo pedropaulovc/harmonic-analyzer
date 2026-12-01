@@ -14,9 +14,9 @@
   <rect class="clamp" x="-877.0" y="350.0" width="1076.7" height="53.3"/>
   <circle class="holes" cx="294.7" cy="250.4" r="13.3"/>
   <circle class="holes" cx="294.7" cy="157.1" r="13.3"/>
-  <circle class="clamp" cx="294.7" cy="250.4" r="19.6"/>
+  <circle class="clamp" cx="294.7" cy="250.4" r="26.7"/>
   <circle class="clamp" cx="294.7" cy="250.4" r="11.7"/>
-  <circle class="clamp" cx="294.7" cy="157.1" r="19.6"/>
+  <circle class="clamp" cx="294.7" cy="157.1" r="26.7"/>
   <circle class="clamp" cx="294.7" cy="157.1" r="11.7"/>
   <path class="arrow" fill="none" d="M281.0,78.1 A160.0,160.0 0 0 0 388.0,357.1 L499.7,357.1"/>
   <circle class="cutter" cx="281.0" cy="78.1" r="6.7"/>

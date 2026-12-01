@@ -202,7 +202,7 @@ ball_projection_mm = 40.64
 
 [[tools]]
 id = "spoil-board"
-name = "Spoil board, MDF, 9.5 x 6.5 x 3/4 in, with two 1/4 x 1 in hex lag screws and 1/4 flat washers"
+name = "Spoil board, MDF, 9.5 x 6.5 x 3/4 in, with two 1/4 x 1 in hex lag screws and 1/4 x 1 in fender washers"
 ref = "sm-gooseneck-form-spoil-board"
 
 [[tools]]
@@ -354,7 +354,7 @@ uses = ["spoil-board", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off. Plate A, its A face up and its back edge toward the column, centred on the 3/4 in MDF spoil board (9.5 x 6.5 in) on the table, under three step clamps (LMS 1268) bearing through to it: left {{process.clamp_left_from_end_mm:in.2f}} in from the left end and {{process.clamp_left_from_back_mm:in.2f}} in from the back edge; middle {{process.clamp_mid_from_end_mm:in.2f}} and {{process.clamp_mid_from_back_mm:in.2f}}; waste {{process.clamp_waste_from_end_mm:in.2f}} and {{process.clamp_waste_from_back_mm:in.3f}}. The arc's last level cuts about .04 into the board. At the file's stop two 1/4 x 1 in hex lag screws, each with a flat washer, go through the stud holes into the board. The left and middle straps from studs beyond the left end, the waste strap from a stud beyond the right end."
+holding = "Vise off. Plate A, its A face up and its back edge toward the column, centred on the 3/4 in MDF spoil board (9.5 x 6.5 in) on the table, under three step clamps (LMS 1268) bearing through to it: left {{process.clamp_left_from_end_mm:in.2f}} in from the left end and {{process.clamp_left_from_back_mm:in.2f}} in from the back edge; middle {{process.clamp_mid_from_end_mm:in.2f}} and {{process.clamp_mid_from_back_mm:in.2f}}; waste {{process.clamp_waste_from_end_mm:in.2f}} and {{process.clamp_waste_from_back_mm:in.3f}}. The arc's last level cuts about .04 into the board. At the file's stop two 1/4 x 1 in hex lag screws, each with a 1 in O.D. washer, go through the stud holes into the board. The left and middle straps from studs beyond the left end, the waste strap from a stud beyond the right end."
 datum = "Program sm-gooseneck-01-form-a (`cam:sm_gooseneck`). `G54`: X0 Y0 the arc's centre, {{process.arc_from_end_mm:in.3f}} in from the left end and {{process.form_back_y_mm:in.3f}} in in front of the back edge; Z0 the plate top. +Y toward the column. After homing again (the standing page says when), once the arc is cut through, the back edge is taken on the form, left of the arc. One off, or the plate moved once cutting has begun: the cut made so far no longer lines up with the file: scrap the plate, saw another (Setup 2) and run this setup again. The plate moved before any cut: clamp it again and repeat the touch-off operation."
 diagram = { file = "diagrams/form_a.svg", alt = "Plan of plate A on the spoil board, to scale (2.1 px/mm): three step clamps, two on the form from the left, one on the waste corner from the right; the left end and back edge touched off. The 1/2 in end mill pecking the first stud hole; the arc and the groove have their own pictures." }
 envelope = { x_span_mm = ["{{process.plate_length_mm}}", "{{process.half_cutter_dia_mm}}"], y_span_mm = ["{{process.tool_y_span_mm}}", "{{process.half_cutter_dia_mm}}"], work_top_mm = ["{{process.spoil_thickness_mm}}", "{{process.plate_top_max_mm}}"], deepest_cut_mm = ["{{process.spoil_thickness_mm}}", "{{process.tip_over_underside_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.ball_projection_mm}}"] }
@@ -388,7 +388,7 @@ speed_kind = "other"
 tool = "wrench"
 drilling = "none"
 sizing = "other"
-instruction = "At the file's stop: a 1/4 x 1 in hex lag screw with its 1/4 flat washer through each stud hole into the spoil board, snug with the 7/16 wrench (the form is then screwed down before the arc frees it); the wrench off the table. Cycle start."
+instruction = "At the file's stop: a 1/4 x 1 in hex lag screw with its 1/4 in washer, 1 in O.D., through each stud hole, centred in it, into the spoil board, snug with the 7/16 wrench (the form is then screwed down before the arc frees it); the wrench off the table. Cycle start."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -425,7 +425,7 @@ steps = [
 instruction = "Only if the trial piece will not go in: the calipers' depth rod down to the channel's bottom at its middle, from the plate top. Under {{process.groove_radius_mm:in.3dot}} by d: `G10 L20 P1 Z(the DRO Z + d)`; run sm-gooseneck-01-form-a again from its start (take the two lag screws out first; T1 retraces its cuts; at its stop put them back) and lay the trial piece in again."
 
 [[setups.operations]]
-instruction = "Only if the channel reads {{process.groove_radius_mm:in.3dot}} deep or more and the trial piece still will not go in: mike the ball end mill across its ball. Under {{process.ball_cutter_dia_mm:in.4dot}}: it cut the channel narrow: fit one that mikes it, run the file again from its start and lay the trial piece in again. It mikes right: blow the chips out, stone any ridge left between the ball's steps and lay it in again; still not: re-cut this plate (Setup 2, then this setup)."
+instruction = "Only if the channel reads {{process.groove_radius_mm:in.3dot}} deep or more and the trial piece still will not go in: mike the ball end mill across its ball. Under {{process.ball_cutter_dia_mm:in.4dot}}: it cut the channel narrow: fit one that mikes it, run the file again from its start (take the two lag screws out first; at its stop put them back) and lay the trial piece in again. It mikes right: blow the chips out, stone any ridge left between the ball's steps and lay it in again; still not: re-cut this plate (Setup 2, then this setup)."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -474,7 +474,7 @@ speed_kind = "other"
 tool = "wrench"
 drilling = "none"
 sizing = "other"
-instruction = "At the file's stop: a 1/4 x 1 in hex lag screw with its 1/4 flat washer through each stud hole into the spoil board, snug with the 7/16 wrench (the form is then screwed down before the arc frees it); the wrench off the table. Cycle start."
+instruction = "At the file's stop: a 1/4 x 1 in hex lag screw with its 1/4 in washer, 1 in O.D., through each stud hole, centred in it, into the spoil board, snug with the 7/16 wrench (the form is then screwed down before the arc frees it); the wrench off the table. Cycle start."
 
 [[setups.operations]]
 speed_kind = "spindle"

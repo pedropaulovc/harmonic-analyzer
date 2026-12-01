@@ -218,3 +218,14 @@ def test_a_seeded_fault_in_the_program_is_caught(
     _post(seeded, tmp_path)
     found = _findings(seeded, tmp_path)
     assert any(check in f"{finding.check} {finding.detail}" for finding in found), found
+
+
+def test_the_screw_stop_without_its_spindle_stop_is_caught(context, tmp_path) -> None:
+    """The operator's hands go under T1 at the screw stop: an M0 with the
+    spindle still running is refused."""
+    seeded = copy.deepcopy(context)
+    stop = seeded["manual"]["screws_a"]
+    stop["gcode"] = [line for line in stop["gcode"] if line != "M5"]
+    _post(seeded, tmp_path)
+    found = _findings(seeded, tmp_path)
+    assert any(f.check == "pauses" for f in found), found

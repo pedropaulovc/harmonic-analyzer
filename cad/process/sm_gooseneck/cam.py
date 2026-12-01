@@ -88,12 +88,12 @@ STRAP_RUN_MM = 4 * IN
 STRAP_TOP_MM = 1000.0
 # The screw stop (a manual section after the stud holes): the end mill lifted
 # this far above the plate, room for the wrench; then a 1/4 x 1 in hex lag
-# screw and its 1/4 USS flat washer (Ø.734 in, .065 in thick; head .17 in
+# screw and its 1/4 x 1 in fender washer (Ø1.00 in, .065 in thick; head .17 in
 # high) through each stud hole into the spoil board, so the form is screwed
 # down before the arc frees it. Keep-out round each: the washer's radius,
 # up to the head's top.
 SCREW_LIFT_MM = 50.8
-SCREW_WASHER_R_MM = 0.367 * IN
+SCREW_WASHER_R_MM = 0.5 * IN
 SCREW_HEAD_TOP_MM = (0.065 + 0.17) * IN
 # A stud hole keeps this much plate round it, to the groove and the edges
 # (the author's 1/4 in: the flange nut seats on it).
@@ -714,7 +714,7 @@ def context(
                 {"z_top": 0.0, "tools": [t1, t2], "loads_first": True},
             ],
             [name, "spindle", {"rpm": [[rpm1], [rpm2]]}],
-            [name, "pauses", {"z_top": 0.0, "count": 1}],
+            [name, "pauses", {"z_top": 0.0, "count": 1, "spindle_off": True}],
             [name, "rapids_clear", {"z_top": 0.0, "open_holes": holes}],
             [name, "air_feed", {"z_top": 0.0}],
             [f"{name}@0", "depth", {"z_min": _r(g["tip"])}],
