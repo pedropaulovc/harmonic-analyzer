@@ -497,7 +497,7 @@ settings = "lathe-ar-c360"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.recess_dia_mm}}"
 diagram = { file = "diagrams/regrip-recess.svg", alt = "The AR on the swung compound cutting the dish's cone from the floor's corner up to the rim face." }
-inspection = "One clean cone from the floor's corner to the face. Rim Ø{{cad.recess_dia_min_in:.2dot}}–{{cad.recess_dia_max_in:.2dot}}, which no tool reads on its edge: held when the crests' mean is D0 − {{process.crest_drift_scrap_in:.3dot}} to D0 + {{process.crest_drift_recut_in:.3dot}} (the touch-off, depth and angle errors allowed for). The floor is held by Op 220's X DRO figure; calipers on it ride the cone's wall, so they are no check."
+inspection = "One clean cone from the floor's corner to the face. Rim Ø{{cad.recess_dia_min_in:.2dot}}–{{cad.recess_dia_max_in:.2dot}}, which no tool reads on its edge: held when the crests' mean is D0 − {{process.crest_drift_scrap_in:.3dot}} to D0 + {{process.crest_drift_recut_in:.3dot}}. The floor is held by Op 220's X DRO figure (calipers ride the cone)."
 gauge_checks = "other"
 
 [[setups.operations]]
