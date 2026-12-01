@@ -20,11 +20,11 @@
   <text class="label" x="20" y="390">3-jaw on the Ø{{process.bar_dia_in:.3dot}} bar, {{process.stickout_mm:in.2dot}} out (before facing)</text>
   <line class="leader" x1="120" y1="378" x2="274" y2="319.5"/>
   <circle class="leader-dot" cx="274" cy="319.5" r="2"/>
-  <text class="label" x="560" y="210">hatched: the face this pass</text>
-  <text class="label" x="560" y="226">takes off; the bore, the</text>
-  <text class="label" x="560" y="242">outside, the pilot and the</text>
-  <text class="label" x="560" y="258">slug's part-off come later</text>
-  <line class="leader" x1="558" y1="206" x2="522" y2="160"/>
+  <text class="label" x="560" y="232">hatched: the face this pass</text>
+  <text class="label" x="560" y="248">takes off; the bore, the</text>
+  <text class="label" x="560" y="264">outside, the pilot and the</text>
+  <text class="label" x="560" y="280">slug's part-off come later</text>
+  <line class="leader" x1="558" y1="228" x2="522" y2="160"/>
   <circle class="leader-dot" cx="522" cy="160" r="2"/>
   <text class="label" x="560" y="104">the slug: Z0 back to its</text>
   <text class="label" x="560" y="120">part-off face at Z-{{process.slug_in:.3dot}}</text>

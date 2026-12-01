@@ -144,7 +144,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Made first", "One pin, fitted to the reamed MHA-PD-18 arm and to MHA-PD-10 and MHA-PD-24, its thread tried in the MHA-PD-29 front nut: make (and ream) them first."],
+  ["Route", "The pin is turned on the bar under the tailstock centre (Setup 1); Setup 2 makes the split brass bush that holds it at the bench for the tip (Setup 3) and head out on the lathe for the head (Setup 4)."],
 ]
 
 [cad]
@@ -476,7 +476,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Polish the journal (Ra 63 or finer): spindle about 600 rpm, 400-grit abrasive cloth backed by a flat file, stroked steadily along the journal from the seat to the stub, never wrapped round the work; keep it off the seat's face. Every few strokes stop the spindle and mike it at three stations: by the seat, the middle and by the tip. Stop when every station first reads {{process.polish_stop_in:.4dot}} or just under: the mates are tried in Op 430."
+instruction = "Polish the journal (Ra 63 or finer): spindle about 600 rpm, 400-grit abrasive cloth backed by a flat file, stroked steadily along the journal from the seat to Z-.3300 (the tail starts there), never wrapped round the work; keep it off the seat's face. Every few strokes stop the spindle and mike it at three stations: by the seat, the middle and by Z-.4000. Stop when every station first reads {{process.polish_stop_in:.4dot}} or just under: the mates are tried in Op 430."
 inspection = "No station reads over {{process.polish_stop_in:.4dot}} (note 1's .0010 least clearance in a bore the .126 pin enters) or under .1245 (drawing note 1: the bond's clearance in MHA-PD-18 stays at or under .0025 in a bore the .127 pin does not enter); the three stations read alike, no taper you can mike. The running fit itself is accepted in Op 430, on the mates."
 gauge_checks = "other"
 
@@ -507,12 +507,12 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "Finish the tail over the same length to Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}} (the #4-40 UNC-2A major), miking at both ends between light passes (spindle stopped). Spindle stopped, read the shoulder from the seat face with the calipers: one jaw on the seat beside the journal, the other on the shoulder."
+instruction = "Finish the tail over the same length to Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}} (the #4-40 UNC-2A major), miking at both ends between light passes (spindle stopped). Spindle stopped, touch the tool's point lightly on the seat face, then on the shoulder: the difference of the two DRO Z readings is the shoulder's distance from the seat."
 settings = "lathe-sharp-nose-1018"
 feed = "carriage handwheel, about .001 in/rev"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 inspection = "Tail Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}}; shoulder {{process.tail_shoulder_min_in:.2dot}}–{{process.tail_shoulder_max_in:.2dot}} from the seat."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_dia_band_mm}}" }, { gauge = "calipers", band_mm = ["{{process.tail_shoulder_min_mm}}", "{{process.tail_shoulder_max_mm}}"] }]
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_dia_band_mm}}" }, { gauge = "lathe-z-dro", band_mm = ["{{process.tail_shoulder_min_mm}}", "{{process.tail_shoulder_max_mm}}"] }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -671,7 +671,7 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "The stub in the soft jaws as Holding, the pin held up by hand: saw the tip's core through with the junior hacksaw in the blade's cut, against the pin's side. The cut stands about .04–.10 above the jaws. Stone the pip off the apex, then read the pin with the calipers from the seat face (one jaw beside the journal) to the apex."
+instruction = "The stub in the soft jaws as Holding, the pin held up by hand: saw the tip's core through with the junior hacksaw in the blade's cut, against the pin's side. The cut stands about .04–.10 above the jaws. Stone the pip off the apex. With the calipers' outside jaws read the pin from the apex to the head's parted end, then the head from the seat face (one jaw tip beside the journal) to that end: the first less the second is seat to apex."
 inspection = "Seat face to apex {{cad.far_end_station_min_in:.3dot}}–{{cad.far_end_station_max_in:.3dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.far_end_station_band_mm}}" }]
 
@@ -717,12 +717,12 @@ feed = "by hand, die stock"
 fluid = "thread"
 
 [[setups.operations]]
-instruction = "Wipe the thread; run the MHA-PD-29 front nut on by hand from the tip until it stops. Take the pin out of the bush. Read it with the calipers from the seat face (one jaw beside the journal) to the nut's rear face, as the shoulder was read in Op 160. Run the nut off."
+instruction = "Wipe the thread; run the MHA-PD-29 front nut on by hand from the tip until it stops. Take the pin out of the bush. Read it with the calipers' inside jaws, beside the journal, from the seat face to the nut's rear face. Run the nut off."
 inspection = "The nut runs on without forcing and without shake you can feel, no torn thread, and stops within {{cad.thread_incomplete_max_in:.2dot}} of the shoulder: the reading no more than Op 160's shoulder reading plus {{cad.thread_incomplete_max_in:.2dot}} (the die's runout)."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "If tight on the nut: close the die's adjusting screw an eighth of a turn, the pin back in the bush, run the die down again as in Op 330, then Op 340 again. The nut stopping further than {{cad.thread_incomplete_max_in:.2dot}} short of the shoulder: run the die down again, back face leading, firmly to the shoulder, then Op 340 again. Shake, a torn thread, or still short: scrap the pin and make another from Op 40, the blank rechucked as in Setup 1's Holding."
+instruction = "If tight on the nut: close the die, its adjusting screw backed out an eighth of a turn and the stock's side screws tightened, the pin back in the bush, run the die down again as in Op 330, then Op 340 again. The nut stopping further than {{cad.thread_incomplete_max_in:.2dot}} short of the shoulder: run the die down again, back face leading, firmly to the shoulder, then Op 340 again. Shake, a torn thread, or still short: scrap the pin and make another from Op 40, the blank rechucked as in Setup 1's Holding."
 
 [[setups]]
 machine_kind = "lathe"
