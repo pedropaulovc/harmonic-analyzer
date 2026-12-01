@@ -436,7 +436,7 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "Break out, deburr and inspect strap"
-uses = ["hacksaw", "air-chamfer", "air-chamfer-steel", "deburr"]
+uses = ["files", "air-chamfer", "air-chamfer-steel", "deburr"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/loose.svg", alt = "Op 160: plan of the Setup 2 frame clamped to the bench with its bottom tab row past the bench edge, and a front view of the 12 in hacksaw's blade down through the kerf at a tab." }

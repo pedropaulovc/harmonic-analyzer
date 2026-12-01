@@ -83,9 +83,6 @@ diameter_mm = 4.8514
 [tools.drill-33]  # Drills #33
 description = "#33 (.1130 in) drill, 115-piece index"
 diameter_mm = 2.8702
-[tools.drill-1-8]  # Drills 1/8
-description = "1/8 (.1250 in) drill, 115-piece index"
-diameter_mm = 3.175
 [tools.drill-27]  # Drills #27
 description = "#27 (.1440 in) drill, 115-piece index"
 diameter_mm = 3.6576
