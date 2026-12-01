@@ -21,7 +21,10 @@
   <text class="label" x="194.25" y="112">the sheet); then snip cut 2 along the blank's long edge</text>
   <text class="label" x="50" y="197.5">snip cut 2</text>
   <text class="label" x="168.25" y="169.5">snip cut 1</text>
-  <text class="label" x="400" y="300">two outer edges: the sheet's own;</text>
-  <text class="label" x="400" y="316">snipped edges: curl pressed flat,</text>
-  <text class="label" x="400" y="332">burr filed off on the spoil plate (Op 30)</text>
+  <text class="label" x="8" y="100">outer edges:</text>
+  <text class="label" x="8" y="116">the sheet's own</text>
+  <line class="leader" x1="60" y1="120" x2="75" y2="140"/>
+  <circle class="leader-dot" cx="75" cy="140" r="2"/>
+  <line class="leader" x1="20" y1="120" x2="40" y2="158"/>
+  <circle class="leader-dot" cx="40" cy="158" r="2"/>
 </svg>

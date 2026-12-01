@@ -28,7 +28,9 @@
   <text class="label" x="290" y="366">the blank (+Y) to the spring arm's</text>
   <text class="label" x="290" y="382">front edge, then round the U</text>
   <text class="label" x="290" y="398">anticlockwise, {{process.level_count:g}} levels</text>
-  <text class="label-halo" x="130" y="150">stepped arm toward the fixed jaw</text>
+  <text class="label-halo" x="130" y="118">stepped arm toward the fixed jaw</text>
+  <line class="leader" x1="170" y1="122" x2="165" y2="163"/>
+  <circle class="leader-dot" cx="165" cy="163" r="2"/>
   <text class="label" x="4" y="189">open</text>
   <line class="leader" x1="32" y1="185" x2="99.7" y2="185"/>
   <circle class="leader-dot" cx="99.7" cy="185" r="2"/>
@@ -45,9 +47,9 @@
   <text class="title" x="520" y="110">Detail: section at X 2.6250,</text>
   <text class="title" x="520" y="126">from the right end, +Y right (20 px/mm)</text>
   <path class="fixture-plate" d="M530 250L730 250L727 257.5L730 265L727 272.5L730 280L530 280L527 272.5L530 265L527 257.5Z"/>
-  <rect class="bond" x="544" y="244.4" width="186" height="5.6"/>
+  <path class="bond" d="M544 244.4L727.76 244.4L730 250L544 250Z"/>
   <rect class="bond" x="530" y="247.2" width="14" height="2.8"/>
-  <rect class="part-kept" x="544" y="234.24" width="186" height="10.16"/>
+  <path class="part-kept" d="M544 234.24L730.3 234.24L730 235L727 242.5L727.76 244.4L544 244.4Z"/>
   <rect class="part-removed" x="544" y="234.24" width="152.39" height="8.38"/>
   <path class="cutter" d="M696.39 238.84L696.39 150L680.64 148L664.89 150L664.89 238.84A15.75 3.78 0 0 0 696.39 238.84Z"/>
   <line class="arrow" x1="604" y1="168" x2="656" y2="168"/>
@@ -59,9 +61,10 @@
   <circle class="leader-dot" cx="538" cy="249.2" r="2"/>
   <text class="label" x="564" y="322">tape, CA, tape: stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}};</text>
   <text class="label" x="564" y="338">in front, the plate's tape alone</text>
-  <line class="leader" x1="700" y1="224" x2="716" y2="236"/>
+  <line class="leader" x1="712" y1="223" x2="716" y2="236"/>
   <circle class="leader-dot" cx="716" cy="236" r="2"/>
-  <text class="label" x="690" y="218">blank {{cad.top_stock_thickness_mm:in.3dot}}</text>
+  <text class="label" x="702" y="204">blank</text>
+  <text class="label" x="702" y="219">{{cad.top_stock_thickness_mm:in.3dot}}</text>
   <text class="label" x="520" y="396">the 1/16 end mill to scale; its</text>
   <text class="label" x="520" y="412">collet stand-out {{process.em_sixteenth_projection_min_mm:in.2dot}}–{{process.em_sixteenth_projection_max_mm:in.2dot}}</text>
   <text class="label" x="520" y="428">drawn short (break). Each level</text>

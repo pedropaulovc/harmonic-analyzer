@@ -3,10 +3,10 @@
   <text class="title" x="20" y="24">The finished comb: what the calipers read (to scale)</text>
   <g transform="translate(0,46)">
     <path class="part-kept" d="M60.0,238.3 L727.5,238.3 L727.5,73.7 L60.0,73.7 L60.0,120.0 L127.7,120.0 L127.7,128.2 L182.5,128.2 L182.5,139.6 L235.6,139.6 L235.6,150.9 L290.4,150.9 L290.4,161.7 L327.0,161.7 L327.0,120.0 L630.6,120.0 A50.9,50.9 0 0 1 630.6,221.9 L60.0,221.9 Z"/>
-    <line class="datum" x1="30" y1="120" x2="150" y2="120"/>
+    <line class="datum" x1="30" y1="120" x2="327" y2="120"/>
     <text class="datum-label" x="14" y="92"><tspan x="14" y="92">seat</tspan><tspan x="14" y="110">line</tspan></text>
-    <line class="datum" x1="60" y1="44" x2="60" y2="268"/>
-    <text class="datum-label" x="20" y="286">open end</text>
+    <line class="datum" x1="60" y1="44" x2="60" y2="306"/>
+    <text class="datum-label" x="20" y="322">open end</text>
     <line class="dims" x1="60" y1="60" x2="127.7" y2="60"/>
     <line class="dims" x1="127.7" y1="56" x2="127.7" y2="120"/>
     <text class="label" x="131.7" y="65">.37</text>
@@ -23,13 +23,32 @@
     <line class="dims" x1="327.0" y1="-8" x2="327.0" y2="120"/>
     <text class="label" x="331.0" y="1">1.46 level end</text>
     <text class="label" x="440" y="28">risers from the open end</text>
-    <text class="label" x="340" y="142">depths under the seat line:</text>
-    <text class="label" x="340" y="160">.045 / .107 / .169 / .228</text>
-    <text class="label" x="340" y="186">grip span .557 (slot)</text>
-    <text class="label" x="360" y="258">spring arm .09</text>
-    <text class="label" x="580" y="66">length 3.65</text>
-    <text class="label" x="734" y="160">height</text>
-    <text class="label" x="734" y="178">.90</text>
-    <text class="label" x="470" y="210">slot 3.12 to full R</text>
+    <line class="dims" x1="155" y1="120" x2="155" y2="128.2"/>
+    <text class="label" x="141" y="144">.045</text>
+    <line class="dims" x1="209" y1="120" x2="209" y2="139.6"/>
+    <text class="label" x="195" y="155">.107</text>
+    <line class="dims" x1="263" y1="120" x2="263" y2="150.9"/>
+    <text class="label" x="249" y="166">.169</text>
+    <line class="dims" x1="308.7" y1="120" x2="308.7" y2="161.7"/>
+    <text class="label" x="294" y="177">.228</text>
+    <text class="label" x="337" y="140">depths: the seat line to each level</text>
+    <line class="dims" x1="100" y1="120" x2="100" y2="221.9"/>
+    <text class="label" x="106" y="190">grip span .557</text>
+    <line class="centre-line" x1="622.6" y1="170.95" x2="638.6" y2="170.95"/>
+    <line class="centre-line" x1="630.6" y1="162.95" x2="630.6" y2="178.95"/>
+    <line class="dims" x1="630.6" y1="178.95" x2="630.6" y2="204"/>
+    <line class="dims" x1="60" y1="200" x2="630.6" y2="200"/>
+    <text class="label" x="380" y="194">slot 3.12 to the R's centre</text>
+    <line class="dims" x1="200" y1="221.9" x2="200" y2="238.3"/>
+    <line class="leader" x1="204" y1="252" x2="200" y2="238.3"/>
+    <text class="label" x="206" y="262">spring arm .09</text>
+    <line class="dims" x1="60" y1="300" x2="727.5" y2="300"/>
+    <line class="dims" x1="727.5" y1="242" x2="727.5" y2="304"/>
+    <text class="label" x="360" y="294">length 3.65</text>
+    <line class="dims" x1="731" y1="73.7" x2="749" y2="73.7"/>
+    <line class="dims" x1="731" y1="238.3" x2="749" y2="238.3"/>
+    <line class="dims" x1="745" y1="73.7" x2="745" y2="238.3"/>
+    <text class="label" x="750" y="160">height</text>
+    <text class="label" x="750" y="178">.90</text>
   </g>
 </svg>

@@ -181,7 +181,7 @@ ref = "jig-files"
 id = "plate"
 name = "Spoil plate"
 ref = "sheet-spoil-plate"
-description = "Spoil plate 6 x 5 x 1/2 in 6061, made beforehand: a 5 in length sawn off the owned 1/2 x 6 in bar, sawn ends deburred, top as supplied"
+description = "Spoil plate 6 x 5 x 1/2 in 6061, made beforehand: a 5 in length sawn off 1/2 x 6 in 6061 bar, sawn ends deburred, top as supplied"
 
 [[tools]]
 id = "tape"
@@ -333,40 +333,37 @@ instruction = "3D probe, ball over the bare plate top right of the tape: `G10 L2
 steps = [
   { kind = "action", text = "Check, stack: spindle stopped, the tip dragging a .002 leaf on the blank's top at op 60's three spots; read Z. Stack = reading − .0020 (the leaf) − that spot's op 60 thickness." },
   { kind = "check", text = "Every stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}; the two ends within .002 of each other." },
-  { kind = "stop", text = "Outside the band or ends differing more: Z up, plate left in the vise (`G54` stands); free the blank as ops 200–210 free the comb, peel the plate's tape; ops 70–110, then this op again." },
+  { kind = "stop", text = "Outside the band or ends differing more: Z up, plate left in the vise (`G54` stands); free the blank as ops 190–200 free the comb, peel the plate's tape; ops 70–110, then this op again." },
 ]
 
 [[setups.operations]]
 steps = [
   { kind = "action", text = "Check, push test: jog Z up 1 in clear. With the heel of the hand push the blank hard along and across; try to lift each corner with a thumbnail." },
   { kind = "check", text = "No movement, no creak, no lifted corner." },
-  { kind = "stop", text = "Any movement: the plate left in the vise, free the blank as ops 200–210 free the comb, peel the plate's tape, then ops 70–110 and ops 130–140 again." },
+  { kind = "stop", text = "Any movement: the plate left in the vise, free the blank as ops 190–200 free the comb, peel the plate's tape, then ops 70–110 and ops 130–140 again." },
 ]
 
 # Two levels, each one pass at the finished size, entered from the air
 # through the blank's margin and left back out the same way. The last level
 # cuts through both tapes and the glue, so the comb and the waste each stay
-# on their own island of tape.
+# on their own island of tape. CA softens with heat (the brief's cut
+# caution): the stop stops the feed and, by Reset, the spindle (FluidNC
+# refuses a jog in Hold), then waits for the blank to cool; the standing
+# page's Feed Hold row reruns the file.
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-sixteenth"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-gear-tl-phasing-comb-01-outline (`M6 T1`: set 2800; about 6 min): in through the margin, round the U anticlockwise at size and out, {{process.level_count:g}} times, each {{process.level_depth_mm:in.4dot}} deeper, the last {{process.outline_tip_into_plate_mm:in.3dot}} into the plate. Chips: a light air blast from a nozzle held well clear of the spindle, hands off the work; no coolant or water (paper tape soaks and lets go)."
+steps = [
+  { kind = "action", text = "Run dt-cone-gear-tl-phasing-comb-01-outline (`M6 T1`: set 2800; about 6 min): in from the margin, anticlockwise round the U and out, {{process.level_count:g}} levels each {{process.level_depth_mm:in.4dot}} deeper, the last {{process.outline_tip_into_plate_mm:in.3dot}} into the plate. Chips: air blast, nozzle clear of the spindle, hands off; no coolant (the tape soaks)." },
+  { kind = "stop", text = "Smoke or a hot smell (CA softens): Feed Hold, Reset, jog Z up; let the blank cool to a finger." },
+]
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-16-downcut-c260"
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{process.blank_length_mm}}"], seat = "spoil plate", seat_mm = ["{{process.plate_from_x_mm}}", "{{process.plate_to_x_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "comb", kind = "part", area_mm2 = "{{process.comb_bond_area_mm2}}", width_mm = "{{process.comb_spring_width_mm}}" }, { name = "waste", kind = "waste", area_mm2 = "{{process.waste_bond_area_mm2}}" }] } }
 milling_cuts = [
   { name = "outline", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.outline_cutter_dia_mm}}", axial_doc_mm = "{{process.level_depth_mm}}", radial_woc_mm = "{{process.outline_cutter_dia_mm}}", traverse_mm = ["{{process.outline_from_x_mm}}", "{{process.outline_to_x_mm}}"] },
-]
-
-# CA softens with heat (the brief's cut caution): the remedy stops the feed
-# and, by Reset, the spindle (FluidNC refuses a jog in Hold), then waits for
-# the blank to cool; the standing page's Feed Hold row reruns the file.
-[[setups.operations]]
-steps = [
-  { kind = "action", text = "CA softens with heat; never touch the work while dt-cone-gear-tl-phasing-comb-01-outline runs." },
-  { kind = "stop", text = "The cut smokes or smells hot: Feed Hold, then Reset (the spindle stops); jog Z up clear and wait until the blank is cool to a finger." },
 ]
 
 [[setups.operations]]
@@ -425,9 +422,18 @@ speed_kind = "other"
 tool = "stone"
 drilling = "none"
 sizing = "other"
-instruction = "Rub each face of the comb flat on the 320-grit face of the two-grit sharpening stone to take the cut's burr off. Break the outer edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the smooth file; leave both arms' inner edges (the spring arm's, and the stepped arm's at every level and the seat) sharp, burr off only (the sheet's leader note)."
-inspection = "Flat on the bare plate top: no arm rocks or stands up when pressed at its end, no light under either arm.\nStop: An arm up: scrap the comb and cut another by repeating Setups 1 to 3 (a bent arm moves its blade and the grip span read on the tape)."
-gauge_checks = "other"
+steps = [
+  { kind = "action", text = "Rub each face of the comb flat on the stone's 320-grit face: the cut's burr off." },
+  { kind = "check", text = "Flat on the bare plate top: no arm rocks or stands up pressed at its end; no light under either arm." },
+  { kind = "stop", text = "An arm up: scrap the comb, cut another (Setups 1 to 3): a bent arm moves its blade and the grip span read on the tape." },
+]
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "file"
+drilling = "none"
+sizing = "other"
+instruction = "Break the outer edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the smooth file; leave both arms' inner edges (the spring arm's, and the stepped arm's at every level and the seat) sharp, burr off only (drawing MHA-DT-03-TL-02 leader note)."
 
 [[setups.operations]]
 instruction = "Measure the U with calipers: the setup's first three inspection lines, the grip span as read on the tape."
@@ -436,4 +442,4 @@ instruction = "Measure the U with calipers: the setup's first three inspection l
 instruction = "Measure the blade steps with calipers: each riser from the open end along the stepped arm; each level's depth as the stepped arm's width at that level less its width at the MHA-DT-03-T030 seat (the seat line is the stepped arm's inner edge at the open end): the setup's last two inspection lines."
 
 [[setups.operations]]
-instruction = "Any size out of its band: scrap the comb (no rework on a cut sheet part); cut another from the rest of the sheet by repeating Setups 1 to 3. Bag the comb with its number (FINISH: as cut)."
+instruction = "Bag the comb with its number (FINISH: as cut)."

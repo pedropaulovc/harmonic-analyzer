@@ -262,6 +262,7 @@ ref = "dead-centre-mt3"
 [[tools]]
 id = "sharp"
 name = "Sharp-nose tool"
+description = "Sharp-nose tool: lathe turning tool, nose radius .004 in or less, tip under .016 wide"
 ref = "lathe-tool-sharp-nose"
 
 [[tools]]
@@ -316,7 +317,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Scribe {{process.blank_length_in:.2dot}} in from the bar end and saw on the waste side of the line. File the burrs off both sawn ends."
+instruction = "Scribe {{process.blank_length_in:.2dot}} in from the bar end and saw on the waste side of the line."
 feed = "saw arm lowered by hand"
 
 [[setups]]
@@ -521,7 +522,7 @@ sizing = "other"
 [[setups.operations]]
 instruction = "`G54` Y0 the seat's axis: two touches on its sides, Y0 at the midpoint."
 instruction_detailed = "MDI `G0 X-.8000 Y-{{process.centre_touch_y_mm:in.4dot}}`, then down to `G0 Z{{process.centre_touch_z_mm:in.4dot}}`: the ball beside the seat, clear of the moving jaw. Touch the seat toward +Y: `G10 L20 P1 Y0`. Raise to `G0 Z.1000`; MDI `G0 Y{{process.centre_far_y_mm:in.4dot}}`, down to `G0 Z{{process.centre_touch_z_mm:in.4dot}}`; touch toward −Y: `G10 L20 P1 Y(half the DRO's work Y)`. Raise."
-inspection = "Touch both sides again, lowered at Y-{{process.centre_touch_y_mm:in.4dot}} and Y{{process.centre_touch_y_mm:in.4dot}}: the two readings equal and opposite within {{process.probe_agreement_in:.3dot}}, so the keyseat lands within .0005 of the seat's axis, as the arbor kit's keyway clock (the gear sheets' 1.15°) books it. Not: centre again."
+inspection = "Touch both sides again, lowered at Y-{{process.centre_touch_y_mm:in.4dot}} and Y{{process.centre_touch_y_mm:in.4dot}}: the two readings equal and opposite within {{process.probe_agreement_in:.3dot}}: the keyseat centred on the seat. Not: centre again."
 tool = "probe"
 speed_kind = "other"
 drilling = "none"
