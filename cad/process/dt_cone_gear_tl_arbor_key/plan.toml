@@ -182,7 +182,7 @@ diagram = { file = "diagrams/vise-file.svg", alt = "Op 80, from the front: the s
 [[setups]]
 machine_kind = "other"
 title = "Bench: break the cut ends, check the length, clean off the layout"
-uses = []
+uses = ["saw"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"
@@ -200,7 +200,7 @@ inspection = "Length {{cad.far_end_length_min_in:.2dot}}–{{cad.far_end_length_
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.far_end_length_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Over {{cad.far_end_length_max_in:.2dot}}: file the sawn end again as in Op 80, then repeat Op 90. Under {{cad.far_end_length_min_in:.2dot}}: scrap it, not reworked; make another from Op 10 (the chamfered end holds one piece)."
+instruction = "Over {{cad.far_end_length_max_in:.2dot}}: file the sawn end again as in Op 80, then repeat Op 90. Under {{cad.far_end_length_min_in:.2dot}}: scrap it, not reworked; saw what is left of the chamfered end off the bar with the junior hacksaw and make another from Op 10."
 
 [[setups.operations]]
 instruction = "Wipe the marker and the blue off B and the two side faces with acetone on a clean rag, then a fresh rag; let the key dry. Handle it by the cut ends from here: the faces are bonded."

@@ -10,7 +10,7 @@
   <rect class="part-kept" x="320" y="200" width="100" height="20"/>
   <rect class="part-removed" x="320" y="217" width="100" height="3"/>
   <text class="label" x="170" y="214">B (up)</text>
-  <path class="cutter" d="M320 120L560 120L557 113L560 106L320 106L323 113Z M320 120L560 120L560 320L320 320Z M320 320L560 320L557 327L560 334L320 334L323 327Z"/>
+  <path class="cutter" d="M320 106L437 106L440 113L443 106L560 106L560 334L443 334L440 327L437 334L320 334Z"/>
   <path class="hidden" d="M320 200L420 200L420 220L320 220M320 217L420 217"/>
   <line class="datum" x1="320" y1="192" x2="320" y2="228"/>
   <line class="leader" x1="300" y1="94" x2="320" y2="194"/>
@@ -21,7 +21,7 @@
   <text class="label" x="586" y="120">B's front edge, stroked</text>
   <text class="label" x="586" y="136">across the bar (↑),</text>
   <text class="label" x="586" y="152">its near edge on the line</text>
-  <line class="dims" x1="260" y1="284" x2="260" y2="380"/>
+  <line class="dims" x1="260" y1="284" x2="260" y2="400"/>
   <line class="dims" x1="420" y1="224" x2="420" y2="400"/>
   <line class="dims" x1="320" y1="338" x2="320" y2="380"/>
   <line class="dims" x1="260" y1="396" x2="420" y2="396"/>
@@ -34,7 +34,7 @@
   <line class="datum" x1="706" y1="214" x2="706" y2="224"/>
   <line class="datum" x1="720" y1="230" x2="730" y2="230"/>
   <line class="datum" x1="720" y1="238" x2="730" y2="238"/>
-  <polygon class="cutter" points="684,184 748,248 757.9,238.1 693.9,174.1"/>
+  <path class="cutter" d="M684 184L748 248L750.1 240.2L757.9 238.1L693.9 174.1L691.8 181.9Z"/>
   <text class="arrow" x="680" y="178" font-size="18" text-anchor="middle">↖</text>
   <text class="label" x="598" y="206">B (up)</text>
   <line class="leader" x1="646" y1="204" x2="656" y2="214"/>
