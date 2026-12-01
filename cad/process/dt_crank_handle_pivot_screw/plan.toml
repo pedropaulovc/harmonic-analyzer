@@ -18,14 +18,16 @@
 #   end play).
 # - Saw a blank. Lathe, 3-jaw, the tip about .75 out: face and centre-drill
 #   it; on the tailstock dead centre ("CENTRE OK" at the tip) turn the #4-40
-#   blank to the seat; withdraw the centre and run the die to the seat;
-#   centre back in, plunge the relief at the seat with the blade and cut its
-#   45° lead with the blade's corner on the compound. Then draw the rod out
+#   blank to the seat; withdraw the centre and run the die to the seat. Then
+#   draw the rod out
 #   to S and turn on the centre: the head's diameter over the whole length
 #   out of the jaws; the shoulder to the under-head station, roughed to
 #   Ø.1654, then finished to the drawn .1535-.1585 (both pass over the
 #   thread in air); the 1/16 P1 blade squares the under-head corner sharp
-#   (R.004 MAX; the AR insert's R0.4 nose cannot). Chamfer the head; part
+#   (R.004 MAX; the AR insert's R0.4 nose cannot). Plunge the relief at the
+#   seat with the blade and cut its 45° lead with the blade's corner on the
+#   compound (after the turning: the Ø.070 neck would carry the centre's
+#   load). Chamfer the head; part
 #   in at the head's length to a Ø.060 core, the centre still in, and break
 #   the screw off by hand.
 # - Bench: file the part-off pip, saw the screwdriver slot with the 32 TPI
@@ -35,7 +37,7 @@
 # Rigidity (owner ruling 2026-11-29, Pedro: rigidity gates; turned work more
 # than about 3 diameters out needs the tailstock or a steady under a cut):
 # the rod stands 2.86-3.09 in (8 diameters) out for the turning, so the tip
-# is faced, centre-drilled, threaded and relieved about .75 out (round 1
+# is faced, centre-drilled and threaded about .75 out (round 1
 # traveler review: the die, with the centre out, ran 2.45-3.06 past the
 # jaws with nothing under the work) before it is drawn out, and the
 # part-off runs on the centre to a core, broken by hand once
@@ -289,13 +291,13 @@ feed = "saw arm lowered by hand"
 
 [[setups]]
 machine_kind = "lathe"
-title = "Lathe: thread the tip short, then turn the screw on the centre, part off"
+title = "Lathe: thread the tip short, then turn the screw on the centre, relief, part off"
 uses = ["feelers", "dead-centre", "die-stock"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the rod: first about .75 out of the jaw fronts, the rest into the chuck, to face, centre-drill, turn, thread and relieve the tip (Ops 50–190), every cut within .75 of the jaws; then drawn out to S (Setup 1), jaw fronts to the faced tip, set with the calipers' depth rod (Op 200), for the head and the shoulder. The tailstock dead centre, a dab of {{fluid.centre}} on its point, in the tip's centre hole for every cut but the die: in for Ops 70–100 and 150–300, the quill backed off for each touch-off on the tip and for the readings (Ops 150, 180, 200, 260, 270, 290, 300) and brought back snug; out for the die (Ops 110–140, the quill squaring it)."
-datum = "Z0 (carriage DRO) the tip's faced plane, set in Op 70 and again once the rod is drawn out (Op 200); each tool touched on the tip again when it takes over (Ops 150, 260, 290, 300). The seat at Z−{{process.seat_z_in:.3dot}}; the under-head face at Z−U and the part-off at Z−P from Setup 1."
+holding = "3-jaw on the rod: first about .75 out of the jaw fronts, the rest into the chuck, to face, centre-drill, turn and thread the tip (Ops 50–140), every cut within .75 of the jaws; then drawn out to S (Setup 1), jaw fronts to the faced tip, set with the calipers' depth rod (Op 150), for the head, the shoulder and the relief. The tailstock dead centre, a dab of {{fluid.centre}} on its point, in the tip's centre hole for every cut but the die: in for Ops 70–100 and 150–300, the quill backed off for each touch-off on the tip and for the readings (Ops 150, 210, 220, 270, 290, 300) and brought back snug; out for the die (Ops 110–140, the quill squaring it)."
+datum = "Z0 (carriage DRO) the tip's faced plane, set in Op 70 and again once the rod is drawn out (Op 150); each tool touched on the tip again when it takes over (Ops 210, 290, 300). The seat at Z−{{process.seat_z_in:.3dot}}; the under-head face at Z−U and the part-off at Z−P from Setup 1."
 diagram = { file = "diagrams/turn.svg", alt = "Op 50, to scale: the rod about .75 out of the 3-jaw, the rest in the chuck, the AR tool facing the tip square, about .03 off." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.stock_dia_mm}}", stock_diameter_mm = "{{process.stock_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{process.thread_dia_min_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = "{{process.jaw_front_z_mm}}", centre_z_mm = 0.0 }
@@ -362,7 +364,7 @@ instruction = "If the blank is under {{cad.thread_dia_min_in:.4dot}}: scrap the 
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: back the tailstock away and take the dead centre out of the quill (it goes back in for the relief, Op 150)."
+instruction = "Spindle stopped: back the tailstock away and take the dead centre out of the quill (it goes back in once the rod is drawn out, Op 150)."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -386,50 +388,10 @@ tool = "die"
 drilling = "none"
 sizing = "other"
 fluid = "thread"
-instruction = "Turn the die over (lettered face toward the seat) and run it on again to the seat the same way, so its lead's incomplete threads end where the relief goes. Back it off and back the tailstock away."
+instruction = "Turn the die over (lettered face toward the seat) and run it on again to the seat the same way, so its lead's incomplete threads end where the relief goes. Back it off and back the tailstock away; run the #4-40 nut on by hand to the seat and off."
+inspection = "The nut runs on by hand to the seat. Binds: close the split die a little with its adjusting screw, run it over once more as Op 130, then this check again."
+gauge_checks = "other"
 feed = "by hand, die stock"
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "spindle"
-tool = "part"
-drilling = "none"
-sizing = "other"
-instruction = "Relief, first plunge, the blade on centre height, square. Spindle stopped, the centre still out: touch the blade's chuck-side face on the tip over the .002 leaf, DRO Z +.002. The dead centre back in, a dab of {{fluid.centre}}, snug. That face on Z−{{process.seat_z_in:.3dot}} (the seat face); lock the carriage; zero the cross-slide on the thread's crest. Spindle on: feed in (Op 90's blank − {{process.lead_outer_dia_in:.3dot}})/2 on the radius, to Ø{{process.lead_outer_dia_in:.3dot}}; back out."
-settings = "lathe-part-1018"
-cut_diameter_mm = "{{process.thread_aim_dia_mm}}"
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "spindle"
-tool = "part"
-drilling = "none"
-sizing = "other"
-fluid = "form"
-instruction = "Relief, second plunge: unlock the carriage and move it {{process.relief_step_in:.4dot}} toward the tip (DRO Z−{{process.seat_z_in:.3dot}} + {{process.relief_step_in:.4dot}}); lock it and feed in (Op 90's blank − {{process.relief_aim_dia_in:.3dot}})/2 on the radius from the crest zero, to the Ø{{process.relief_aim_dia_in:.3dot}} floor; back out for chips."
-diagram = { file = "diagrams/turn-relief.svg", alt = "Op 160, to scale: the rod still about .75 out, the thread cut and the first plunge made at the seat face; the P1 blade moved {{process.relief_step_in:.4dot}} toward the tip, fed in to the Ø{{process.relief_aim_dia_in:.3dot}} relief floor, the dead centre in." }
-settings = "lathe-part-1018"
-cut_diameter_mm = "{{process.thread_aim_dia_mm}}"
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "spindle"
-tool = "part"
-drilling = "none"
-sizing = "other"
-instruction = "Relief lead, 45° from the floor up into the seat face: the compound set at 45° (its feed in and toward the tip), the holder square. Spindle stopped: unlock the carriage, the blade's chuck-side face back on the seat face, its tip at Ø{{process.lead_outer_dia_in:.3dot}} (the first plunge's floor); lock the carriage, zero the compound. Spindle on: feed {{process.lead_compound_in:.3dot}} along the compound to cut the lead to the floor, then wind the compound back to its zero."
-settings = "lathe-part-1018"
-cut_diameter_mm = "{{process.thread_aim_dia_mm}}"
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Spindle stopped: back the quill until the centre clears the tip. Read the relief's floor with the calipers' jaw tips and its width with the inside jaws; run the #4-40 nut on by hand to the relief and off. Under the loupe: the lead's 45° runs from the floor into the seat face. Bring the centre back snug."
-inspection = "Relief Ø{{cad.relief_dia_min_in:.3dot}}–{{cad.relief_dia_max_in:.3dot}}, {{cad.relief_width_min_in:.2dot}}–{{cad.relief_width_max_in:.2dot}} wide; the nut runs on by hand to the relief."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.relief_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.relief_width_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "If the relief floor is over {{cad.relief_dia_max_in:.3dot}}: plunge again as Op 160, .002 deeper on the cross-slide dial (on the radius), then Op 180 again. Floor under {{cad.relief_dia_min_in:.3dot}}, or the width outside {{cad.relief_width_min_in:.2dot}}–{{cad.relief_width_max_in:.2dot}}: scrap the blank and make another from Setup 2. A nut that binds: close the split die a little with its adjusting screw, run it over once more as Ops 130–140, then Op 180 again; still binding: scrap the blank and make another from Setup 2."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -454,7 +416,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.head_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the head is under {{cad.head_dia_min_in:.3dot}}: scrap the blank and make another from Setup 2. If over {{cad.head_dia_max_in:.3dot}}: another light pass, then Op 210's check again."
+instruction = "If the head is under {{cad.head_dia_min_in:.3dot}}: scrap the blank and make another from Setup 2. If over {{cad.head_dia_max_in:.3dot}}: another light pass, then Op 160's check again."
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
@@ -488,7 +450,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.shoulder_dia_band_mm}}
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the shoulder is under Ø{{cad.shoulder_dia_min_in:.4dot}} at any reading: scrap the blank and make another from Setup 2. Over Ø{{cad.shoulder_dia_max_in:.4dot}} at both ends: another light pass. One end over, the other in band: set the tailstock over by half the ends' difference (toward the tool if the tip end is larger) and skim. Either way, then Op 240's check again."
+instruction = "If the shoulder is under Ø{{cad.shoulder_dia_min_in:.4dot}} at any reading: scrap the blank and make another from Setup 2. Over Ø{{cad.shoulder_dia_max_in:.4dot}} at both ends: another light pass. One end over, the other in band: set the tailstock over by half the ends' difference (toward the tool if the tip end is larger) and skim. Either way, then Op 190's check again."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -497,7 +459,7 @@ tool = "part"
 drilling = "none"
 sizing = "other"
 instruction = "Under-head corner, R{{cad.shoulder_corner_radius_max_mm:in.3dot}} MAX: the blade on centre height, square to the axis. Spindle stopped: back the quill until the centre clears the tip. With the .002 feeler leaf on the faced tip, touch the blade's chuck-side face on it and set DRO Z to +.002; bring the centre back snug. Bring the blade's chuck-side face on Z−U, lock the carriage. Spindle on: plunge to the shoulder's O.D., stopping as it marks."
-diagram = { file = "diagrams/turn-corner.svg", alt = "Op 260, to scale: the head and the shoulder finished, the thread and relief at the tip, the dead centre in the tip; the P1 blade's chuck-side face on Z−U, plunged to the shoulder's O.D. to square the under-head corner." }
+diagram = { file = "diagrams/turn-corner.svg", alt = "Op 210, to scale: the head and the shoulder finished, the thread and relief at the tip, the dead centre in the tip; the P1 blade's chuck-side face on Z−U, plunged to the shoulder's O.D. to square the under-head corner." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.head_aim_dia_mm}}"
 
@@ -517,7 +479,49 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Head chamfer 45°, {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}}: unlock the carriage; compound at 45° (its feed in and toward the tip), the blade's holder re-squared; touch the blade off on the tip as Op 260. Its chuck-side corner on the head's O.D. at Z−(U + {{process.head_chamfer_aim_in:.3dot}}), the compound zeroed. Spindle on: feed {{process.head_chamfer_compound_in:.3dot}} along the compound, .015 then to .030, so the 45° break meets the under-head face at Z−U; wind the compound back to its zero."
+instruction = "Relief, first plunge, the blade as in Op 210. Spindle stopped: unlock the carriage; the blade's chuck-side face on Z−{{process.seat_z_in:.3dot}} (the seat face); lock the carriage; zero the cross-slide on the thread's crest. Spindle on: feed in (Op 90's blank − {{process.lead_outer_dia_in:.3dot}})/2 on the radius, to Ø{{process.lead_outer_dia_in:.3dot}}; back out."
+settings = "lathe-part-1018"
+cut_diameter_mm = "{{process.thread_aim_dia_mm}}"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "part"
+drilling = "none"
+sizing = "other"
+fluid = "form"
+instruction = "Relief, second plunge: unlock the carriage and move it {{process.relief_step_in:.4dot}} toward the tip (DRO Z−{{process.seat_z_in:.3dot}} + {{process.relief_step_in:.4dot}}); lock it and feed in (Op 90's blank − {{process.relief_aim_dia_in:.3dot}})/2 on the radius from the crest zero, to the Ø{{process.relief_aim_dia_in:.3dot}} floor; back out for chips."
+diagram = { file = "diagrams/turn-relief.svg", alt = "Op 250, to scale: the thread cut and the first plunge made at the seat face; the P1 blade moved {{process.relief_step_in:.4dot}} toward the tip, fed in to the Ø{{process.relief_aim_dia_in:.3dot}} relief floor, the dead centre in." }
+settings = "lathe-part-1018"
+cut_diameter_mm = "{{process.thread_aim_dia_mm}}"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "part"
+drilling = "none"
+sizing = "other"
+instruction = "Relief lead, 45° from the floor up into the seat face: the compound set at 45° (its feed in and toward the tip), the holder square. Spindle stopped: unlock the carriage, the blade's chuck-side face back on the seat face, its tip at Ø{{process.lead_outer_dia_in:.3dot}} (the first plunge's floor); lock the carriage, zero the compound. Spindle on: feed {{process.lead_compound_in:.3dot}} along the compound to cut the lead to the floor, then wind the compound back to its zero."
+settings = "lathe-part-1018"
+cut_diameter_mm = "{{process.thread_aim_dia_mm}}"
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Spindle stopped: back the quill until the centre clears the tip. Read the relief's floor with the calipers' jaw tips and its width with the inside jaws; run the #4-40 nut on by hand to the relief and off. Under the loupe: the lead's 45° runs from the floor into the seat face. Bring the centre back snug."
+inspection = "Relief Ø{{cad.relief_dia_min_in:.3dot}}–{{cad.relief_dia_max_in:.3dot}}, {{cad.relief_width_min_in:.2dot}}–{{cad.relief_width_max_in:.2dot}} wide; the nut runs on by hand to the relief."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.relief_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.relief_width_band_mm}}" }]
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "If the relief floor is over {{cad.relief_dia_max_in:.3dot}}: plunge again as Op 250, .002 deeper on the cross-slide dial (on the radius), then Op 270 again. Floor under {{cad.relief_dia_min_in:.3dot}}, or the width outside {{cad.relief_width_min_in:.2dot}}–{{cad.relief_width_max_in:.2dot}}: scrap the blank and make another from Setup 2. A nut that binds at the relief: scrap the blank and make another from Setup 2."
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "part"
+drilling = "none"
+sizing = "other"
+instruction = "Head chamfer 45°, {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}}: unlock the carriage; compound at 45° (its feed in and toward the tip), the blade's holder re-squared; touch the blade off on the tip as Op 210. Its chuck-side corner on the head's O.D. at Z−(U + {{process.head_chamfer_aim_in:.3dot}}), the compound zeroed. Spindle on: feed {{process.head_chamfer_compound_in:.3dot}} along the compound, .015 then to .030, so the 45° break meets the under-head face at Z−U; wind the compound back to its zero."
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.head_aim_dia_mm}}"
 
@@ -528,7 +532,7 @@ tool = "part"
 drilling = "none"
 sizing = "other"
 fluid = "form"
-instruction = "Part off on the centre: compound square, holder re-squared; touch off on the tip as Op 260, DRO Z +(.002 + the blade's width) so it reads the tailstock-side face. That face on Z−P, the cross-slide zeroed on the head. Spindle on: feed in steadily, backing out for chips, (Op 210's head − .060)/2 on the radius: a Ø.060 core. Spindle stopped, tailstock away: rock the screw by its head until the core breaks."
+instruction = "Part off on the centre: compound square, holder re-squared; touch off on the tip as Op 210, DRO Z +(.002 + the blade's width) so it reads the tailstock-side face. That face on Z−P, the cross-slide zeroed on the head. Spindle on: feed in steadily, backing out for chips, (Op 160's head − .060)/2 on the radius: a Ø.060 core. Spindle stopped, tailstock away: rock the screw by its head until the core breaks."
 diagram = { file = "diagrams/turn-part.svg", alt = "Op 300, to scale: the dead centre in the tip; the P1 blade, its tailstock-side face on Z−P, in to a Ø.060 core." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.head_aim_dia_mm}}"
