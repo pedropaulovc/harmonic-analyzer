@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 485" width="760" height="485" font-family="sans-serif" font-size="13">
-  <!-- Setup 1, Op 30, plan of the Evolution saw bed at 60 px/in: the 1/2 x 6 in 6061 flat on the bed, a 6 in edge against the fence, its long end in the saw's vise, the blade (edge on, .09 kerf) 1.40 from its end: the 1.40 x 6 spoil plate. The bar's length beyond is broken. -->
+  <!-- Setup 1, Op 30, plan of the Evolution saw bed at 60 px/in: the 1/2 x 6 in 6061 flat on the bed, one long edge against the fence (its 6 in width across the bed), its long end in the saw's vise, the blade (edge on, .09 kerf) 1.40 from its end: the 1.40 x 6 spoil plate. The bar's length beyond is broken. -->
   <rect class="paper" x="0" y="0" width="760" height="485"/>
   <text class="title" x="20" y="22">Setup 1, Op 30: plan of the saw bed, the spoil plate cut off the 6061 flat (to scale, 60 px/in)</text>
   <rect class="fixture-table" x="20" y="40" width="720" height="414"/>

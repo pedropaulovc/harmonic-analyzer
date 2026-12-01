@@ -294,7 +294,7 @@ speed_kind = "other"
 tool = "cutoff-saw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw a 1.40 in strip across the end of the 1/2 x 6 in 6061 flat (spoil plate, 1.40 x 6 in): the flat on the saw bed, its long end in the saw's vise. File the burrs off its sawn edge: it goes on the parallels in Setup 2."
+instruction = "Saw a 1.40 in strip across the end of the 1/2 x 6 in 6061 flat (spoil plate, 1.40 x 6 in): the flat on the saw bed, its long end in the saw's vise. File the burrs off its edges: it goes on the parallels in Setup 2."
 diagram = { file = "diagrams/saw-spoil.svg", alt = "Op 30, to scale: plan of the saw bed, the 1/2 x 6 in 6061 flat against the fence, its long end in the saw vise, the blade 1.40 from its end." }
 feed = "saw arm lowered by hand"
 inspection = "Width 1.35–1.40 (calipers): narrower than the 1-1/2 in bar so the jaws grip the bar only. Over 1.40: saw again; under 1.35: saw another strip."
