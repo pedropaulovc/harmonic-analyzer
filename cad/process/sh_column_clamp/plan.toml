@@ -926,7 +926,15 @@ instruction = "The 8-32 plug tap, its thread at least .750 long (a standard hand
 instruction = "Before the first tap file: measure the 8-32 tap in the T-handle wrench from its point to the wrench's centre hole (calipers, or the combination square's 12 in blade). It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the stacks, this half, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: slide the tap farther into the wrench's chuck and measure again."
 
 [[setups.operations]]
-instruction = "If no T-handle wrench with a centre hole takes the tap, or the tap still measures over: tap both holes here by hand without the guide, still clamped. Start the tap square: the combination square's blade on the outside face against the tap, at two sides 90° apart, over its first three turns; a half turn back each turn, until its full thread runs out of the mating face. Then each hole as Ops 530–540 say from the screw check; the next back as this setup says."
+speed_kind = "other"
+tool = "tap-8-32"
+drilling = "none"
+sizing = "other"
+instruction = "If no T-handle wrench with a centre hole takes the tap, or the tap still measures over: tap both holes here by hand without the guide, still clamped. Pencil-mark the tap {{process.tap_point_depth_mm:in.3dot}} from its point. Start it square: the combination square's blade on the outside face against the tap, at two sides 90° apart, over its first three turns; a half turn back each turn; stop when the mark reaches the outside face. Back it out, blow the hole out."
+inspection = "A #8-32 screw runs through each thread by hand. Binds: run the tap through again by hand the same way and try again; still binds: scrap the back and make another from Setup 1. Then the next back as this setup says."
+gauge_checks = "other"
+feed = "by hand, T-handle tap wrench"
+fluid = "tap"
 
 [[setups.operations]]
 speed_kind = "other"

@@ -12,7 +12,7 @@
   <rect class="part-kept" x="200.0" y="191.7" width="101.6" height="55.9"/>
   <rect class="holes" x="225.45" y="191.7" width="50.70" height="55.90"/>
   <line class="centre-line" x1="250.8" y1="98.00" x2="250.8" y2="267.6"/>
-  <path class="cutter" d="M276.15 252.56L276.15 106.00 L269.81 109.00 L263.47 106.00 L257.14 109.00 L250.80 106.00 L244.46 109.00 L238.13 106.00 L231.79 109.00 L225.45 106.00 L225.45 252.56A25.35 3.04 0 0 0 276.15 252.56Z"/>
+  <path class="cutter" d="M276.15 249.52L276.15 106.00 L269.81 109.00 L263.47 106.00 L257.14 109.00 L250.80 106.00 L244.46 109.00 L238.13 106.00 L231.79 109.00 L225.45 106.00 L225.45 249.52A25.35 6.08 0 0 0 276.15 249.52Z"/>
   <line class="arrow" x1="211.45" y1="128" x2="211.45" y2="162"/>
   <text class="label-on-clamp" x="175.0" y="390.0" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="326.6" y="390.0" text-anchor="middle">fixed</text>

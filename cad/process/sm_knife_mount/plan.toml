@@ -834,7 +834,7 @@ instruction = "If the coupon T gauges good (GO enters, NO-GO does not): unclamp 
 instruction = "If GO is refused (coupon or blank), still clamped: blow the chips out of the bore and re-ream it once by MDI, T6 still in the 7/16 collet, its tool length active; set 190; flood the reamer with {{fluid.ream}}:\n1. `G0 Z{{process.bore_ream_clear_mm:in.4dot}}`, `G0 X{{cad.knife_bore_y_from_max_mm:in.4dot}} Y-{{process.bore_y_mm:in.4dot}}`\n2. `M3 S190`, `G0 Z{{process.bore_ream_r_plane_mm:in.4dot}}`\n3. `G1 Z{{process.bore_ream_tip_height_mm:in.4dot}} F{{process.bore_ream_feed_per_min_mm:in.2dot}}`, `G1 Z{{process.bore_ream_r_plane_mm:in.4dot}}`\n4. `G0 Z{{process.bore_ream_clear_mm:in.4dot}}`, `M5`; gauge it again as Op 590."
 
 [[setups.operations]]
-instruction = "If the coupon's GO is still refused after that pass (the pins refuse this reamer's holes): do not ream the blanks with it. Note the readings in the logbook and get a larger reamer; with it, this setup again on the same coupon from Op 520."
+instruction = "If the coupon's GO is still refused after that pass (the pins refuse this reamer's holes): do not ream the blanks with it. Note the readings in the logbook and get a larger reamer; with it, a new coupon sawn from the bar (Op 20) and faced in Setups 2 and 3, then this setup from Op 520, the new coupon first."
 
 [[setups.operations]]
 instruction = "If NO-GO enters (the reamer cuts oversize in this bar): no cut remedies an oversize bore; do not ream another piece with this reamer. Note the readings in the logbook and get a smaller reamer. The coupon: saw a new one from the bar (Op 20) and face it in Setups 2 and 3; a blank: scrap it and make another from Setup 1. Then this setup from Op 520, the new coupon first."
