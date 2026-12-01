@@ -21,6 +21,6 @@
   <circle class="leader-dot" cx="717.8" cy="114" r="2"/>
   <line class="datum" x1="40" y1="90" x2="40" y2="172.57"/>
   <text class="datum-label" x="44" y="84">LEFT end (marked)</text>
-  <text class="label-halo" x="100" y="129.29">3/8 x 1/2 in 1018 CF flat, a 1/2 in face down</text>
+  <text class="label-halo" x="100" y="129.29">3/8 x 1/2 in 1018 CF flat, a wide face down</text>
   <text class="label" x="20" y="236">The bar lying flat in the saw's vise.</text>
 </svg>

@@ -34,24 +34,24 @@
   <text class="label" x="440" y="206.7">its one level: {{process.underside_skim_mm:in.3dot}} off</text>
   <line class="leader" x1="438" y1="186.7" x2="298" y2="241.33"/>
   <circle class="leader-dot" cx="298" cy="241.33" r="2"/>
-  <text class="label" x="440" y="236.7">A 3/8 in face up, gripped across the</text>
-  <text class="label" x="440" y="252.7">two 1/2 in faces, centred on the jaws,</text>
+  <text class="label" x="440" y="236.7">A wide face up, gripped across the</text>
+  <text class="label" x="440" y="252.7">two narrow faces, centred on the jaws,</text>
   <text class="label" x="440" y="268.7">both ends about 2.3 in out past them.</text>
   <text class="label" x="440" y="284.7">It becomes U (Ra {{cad.bottom_face_finish_callout}}).</text>
   <text class="label" x="440" y="440">1 in + 1/2 in parallels, one stack</text>
   <text class="label" x="440" y="456">against each jaw; {{process.lying_grip_mm:in.3dot}} in the jaws</text>
   <line class="leader" x1="438" y1="436" x2="293.65" y2="430"/>
   <circle class="leader-dot" cx="293.65" cy="430" r="2"/>
-  <!-- From the front, 1 px/mm: the vise (jaw and body schematic), the rail on its stacks, a jack screw (1/2 in body, schematic) on a 1-2-3 block (on its 1 x 3 face, 2 in high) under each end, .55 in (14 px) in. -->
+  <!-- From the front, 1 px/mm: the vise (jaw and body schematic), the rail on its stacks, at the LEFT end the 3900-0070 machinist's jack (3/4 in body, schematic) on a 1-2-3 block lying flat (1 in high), at the right end the 3900-0266 jack screw (1/2 in body, schematic) on a 1-2-3 block on its 1 x 3 face (2 in high), .55 in (14 px) in. -->
   <rect class="fixture-table" x="440" y="638" width="315.84" height="8"/>
   <rect class="part-kept" x="460" y="517.53" width="275.84" height="9.07"/>
   <rect class="fixture-vise" x="518.59" y="564.7" width="158.67" height="73.3"/>
   <rect class="clamp" x="518.59" y="519.75" width="158.67" height="44.95"/>
-  <rect class="fixture-support" x="461.3" y="587.2" width="25.4" height="50.8"/>
-  <rect class="fixture-support" x="467.65" y="526.6" width="12.7" height="60.6"/>
+  <rect class="fixture-support" x="448.6" y="612.60" width="50.8" height="25.4"/>
+  <rect class="fixture-support" x="464.5" y="526.60" width="19" height="86.00"/>
   <rect class="fixture-support" x="709.14" y="587.2" width="25.4" height="50.8"/>
   <rect class="fixture-support" x="715.49" y="526.6" width="12.7" height="60.6"/>
-  <text class="title" x="20" y="521.53">From the front (1 px/mm): a jack screw</text>
+  <text class="title" x="20" y="521.53">From the front (1 px/mm): a jack</text>
   <text class="label" x="20" y="537.53">on a 1-2-3 block under each end, .55 in</text>
   <text class="label" x="20" y="553.53">in, run up finger-tight to the rail once</text>
   <text class="label" x="20" y="569.53">the vise is closed</text>

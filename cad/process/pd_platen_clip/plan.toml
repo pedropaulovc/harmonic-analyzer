@@ -582,7 +582,7 @@ steps = [
 instruction = "If a bow is high only: lay the clip bow up on the spoil plate, press the crest down a little with a thumb, and measure it again: op 320 again."
 
 [[setups.operations]]
-instruction = "If a bow is low only: squeeze the clip again in the former, harder, and measure it again. Still low: tape a .005 feeler leaf, 1/2 in wide, on the male stack's profile across that bow's crest, squeeze again and measure; add a .005 leaf at a time until the bow is in band (pressed high: op 330). Keep the leaves on for the second clip; then op 320 again."
+instruction = "If a bow is low only: squeeze the clip again in the former, harder, and measure it again. Still low: tape .005 feeler leaves, 1/2 in wide, on the male stack's crest at that bow and on the female stack's two flats either side of it (the bow then forms .005 deeper); squeeze again and measure; add a set at a time until it is in band (pressed high: op 330). Keep the leaves on for the second clip; then op 320 again."
 
 # Tip length with the bows in band (owner 2026-11-29: a concrete remedy). The
 # bow is three tangent arcs (R 1.3616, 12.05°, 24.10°, 12.05°: features.toml

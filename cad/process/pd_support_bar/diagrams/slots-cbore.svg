@@ -24,11 +24,13 @@
   <text class="label" x="400" y="266">the slot's two end centres, {{cad.clamp_slot_3_run_in:.3dot}} apart</text>
   <line class="leader" x1="398" y1="246" x2="258.95" y2="190"/>
   <circle class="leader-dot" cx="258.95" cy="190" r="2"/>
-  <text class="title" x="20" y="366">From above (1.5 px/mm), the fixed jaw at the top</text>
+  <text class="title" x="20" y="350">From above (1.5 px/mm), the fixed jaw at the top</text>
   <rect class="clamp" x="277.91" y="382" width="238.01" height="18"/>
   <rect class="clamp" x="277.91" y="442.6" width="238.01" height="18"/>
   <text class="label-on-clamp" x="396.92" y="395" text-anchor="middle">fixed jaw</text>
   <text class="label-on-clamp" x="396.92" y="456.6" text-anchor="middle">moving jaw</text>
+  <rect class="fixture-support" x="81.55" y="361.77" width="38.1" height="114.3"/>
+  <circle class="fixture-support" cx="100.6" cy="418.915" r="9.52"/>
   <rect class="part-kept" x="54.53" y="400" width="680.47" height="37.83"/>
   <rect class="fixture-support" x="358.82" y="437.83" width="76.2" height="4.76"/>
   <rect class="holes" x="120.62" y="417.21" width="12.08" height="7.58"/>

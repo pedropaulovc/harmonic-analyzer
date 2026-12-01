@@ -62,16 +62,16 @@
   <text class="label" x="20" y="62">Drawn true: on this pass the end mill's end passes</text>
   <text class="label" x="20" y="78">{{process.height_jaw_clear_mm:in.3dot}} over both jaw tops, .0988 over the</text>
   <text class="label" x="20" y="94">fixed jaw and .0197 past the moving jaw's face.</text>
-  <!-- From the front, 1 px/mm: the vise (jaw and body schematic), the rail on its stacks, a jack screw (1/2 in body, schematic) on a 1-2-3 block (on its 1 x 3 face, 2 in high) under each end, .55 in (14 px) in. -->
+  <!-- From the front, 1 px/mm: the vise (jaw and body schematic), the rail on its stacks, at the LEFT end the 3900-0070 machinist's jack (3/4 in body, schematic) on a 1-2-3 block lying flat (1 in high), at the right end the 3900-0266 jack screw (1/2 in body, schematic) on a 1-2-3 block on its 1 x 3 face (2 in high), .55 in (14 px) in. -->
   <rect class="fixture-table" x="440" y="638" width="315.84" height="8"/>
   <rect class="part-kept" x="460" y="518.44" width="275.84" height="7.37"/>
   <rect class="fixture-vise" x="518.59" y="564.7" width="158.67" height="73.3"/>
   <rect class="clamp" x="518.59" y="519.75" width="158.67" height="44.95"/>
-  <rect class="fixture-support" x="461.3" y="587.2" width="25.4" height="50.8"/>
-  <rect class="fixture-support" x="467.65" y="525.8" width="12.7" height="61.4"/>
+  <rect class="fixture-support" x="448.6" y="612.60" width="50.8" height="25.4"/>
+  <rect class="fixture-support" x="464.5" y="525.80" width="19" height="86.80"/>
   <rect class="fixture-support" x="709.14" y="587.2" width="25.4" height="50.8"/>
   <rect class="fixture-support" x="715.49" y="525.8" width="12.7" height="61.4"/>
-  <text class="title" x="20" y="522.44">From the front (1 px/mm): a jack screw</text>
+  <text class="title" x="20" y="522.44">From the front (1 px/mm): a jack</text>
   <text class="label" x="20" y="538.44">on a 1-2-3 block under each end, .55 in</text>
   <text class="label" x="20" y="554.44">in, run up finger-tight to the rail once</text>
   <text class="label" x="20" y="570.44">the vise is closed</text>

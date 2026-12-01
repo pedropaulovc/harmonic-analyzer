@@ -485,23 +485,19 @@ def context(
     # Holds A and B leave the other end inside the jaws by this much.
     _agree(plan, "measure_inset_mm", p["measure_overhang_mm"] + jaw_w - length)
     # The windows the table prints: tap 1's tooth within half a pitch of its
-    # nominal station, cut back to its printed band where that is closer.
+    # printed nominal (the band's middle, 2.06), a whole pitch wide so some
+    # tooth always falls in it, and inside the printed band.
     band_1 = g["stations"][0]
-    _agree(
-        plan,
-        "tap_1_window_min_mm",
-        max(g["station_nominals"][0] - half_pitch, band_1[0]),
-    )
-    _agree(
-        plan,
-        "tap_1_window_max_mm",
-        min(g["station_nominals"][0] + half_pitch, band_1[1]),
-    )
+    printed_1 = (band_1[0] + band_1[1]) / 2
+    _agree(plan, "tap_1_window_min_mm", printed_1 - half_pitch)
+    _agree(plan, "tap_1_window_max_mm", printed_1 + half_pitch)
     if not (
         band_1[0] - SIZE_TOL_MM <= p["tap_1_window_min_mm"]
         and p["tap_1_window_max_mm"] <= band_1[1] + SIZE_TOL_MM
     ):
         raise ValueError("tap 1's window is not inside its printed station band")
+    if p["tap_1_window_max_mm"] - p["tap_1_window_min_mm"] < g["pitch"] - SIZE_TOL_MM:
+        raise ValueError("tap 1's window is narrower than a tooth pitch")
     for k, band in enumerate(g["stations"], 1):
         _agree(plan, f"tap_{k}_station_min_mm", band[0])
         _agree(plan, f"tap_{k}_station_max_mm", band[1])

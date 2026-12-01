@@ -250,12 +250,12 @@ half_pitch_mm = 1.2468
 # centre stands .204 mm over the crests (the header), so the finder's tip
 # goes .008 over them to meet it at its widest.
 rod_dia_mm = 1.8542
-# Tap 1's window: its tooth within half a pitch of the nominal station, cut
-# back to the drawing's printed 2.06 ±.05 (2.010-2.110; the export's
-# 2.0617 nominal prints as 2.06); the printed station bands in mm for the
+# Tap 1's window: its tooth within half a pitch of the drawing's printed
+# 2.06 (2.010-2.110 at ±.05; the export's 2.0617 nominal prints as 2.06),
+# a whole pitch wide so a tooth always falls in it; the printed station bands in mm for the
 # table (cam.py _printed_band and checks them).
-tap_1_window_min_mm = 51.1196
-tap_1_window_max_mm = 53.594
+tap_1_window_min_mm = 51.0772
+tap_1_window_max_mm = 53.5708
 tap_1_station_min_mm = 51.054
 tap_1_station_max_mm = 53.594
 tap_2_station_min_mm = 54.737
@@ -284,12 +284,12 @@ drill_tip_over_stack_mm = 0.9758  # The thinnest strip's section plus drill_tip_
 spot_feed_mm_min = 71.12
 drill_feed_mm_min = 71.12
 # The plug tap's point stops at the drill's shallowest shoulder (.124). The
-# bottoming tap's stop is .110 (the full thread's nominal) plus its own
-# chamfer, n threads of 1/80 counted on the tap in Op 160: 1 thread .1225,
-# 1 1/2 threads .1288, both above the drill's .129 full-diameter depth; a
-# tap with more chamfer cannot reach .105 and is not used. Counted to the
-# half thread, the count is off a quarter thread (.003) at most: the full
-# thread .107-.113.
+# bottoming tap's stop Db is .110 (the full thread's nominal) plus its own
+# chamfer, n threads of 1/80 counted on the tap in Op 160, but never deeper
+# than .125: the Z-stop chain below (.0039) must stay above the drill's .129
+# full-diameter shoulder. n = 1: .1225, the full thread .110; n = 1 1/2:
+# .1250, the full thread about .106. Counted to the half thread, the count
+# is off a quarter thread (.003) at most. A tap with more chamfer is not used.
 tap_point_depth_mm = 3.1496
 # Machine-capacity inputs (mm): tool lengths from the spindle nose to tip.
 drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm.
@@ -539,7 +539,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.section_mm}}", alo
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.length_target_mm}}"], clamp_mm = ["{{process.hole_overhang_mm}}", "{{process.hole_clamp_end_mm}}"], section_mm = { y = "{{process.section_min_mm}}", z = "{{process.section_min_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Before clamping: of the two #0-80 taps, the plug has 3–5 chamfered threads at its point, the bottoming tap fewer. Tag them. Count the bottoming tap's chamfered threads under a magnifier, to the half thread: n. Its stop depth Db = .110 + n × .0125 (n = 1: .1225; 1 1/2: .1288). More than 1 1/2: do not tap; get a bottoming tap with 1–1 1/2, as Db would pass the drill's {{cad.tap_1_drill_depth_in:.3dot}}."
+instruction = "Before clamping: of the two #0-80 taps, the plug has 3–5 chamfered threads at its point, the bottoming tap fewer. Tag them. Count the bottoming tap's chamfered threads under a magnifier, to the half thread: n. Its stop depth Db: n = 1, .1225; n = 1 1/2, .1250 (no deeper: the tap must stop clear of the drill's {{cad.tap_1_drill_depth_in:.3dot}}). More than 1 1/2: do not tap; get a bottoming tap with 1–1 1/2."
 
 [[setups.operations]]
 instruction = "Stop check before clamping: each tap in the T-handle wrench measures at most {{process.tap_wrench_reach_max_mm:in.2f}} in from its point to the wrench's centre hole (the mill's 17 in less the vise, the stack, the strip, the collet, the guide's 3 1/8 in and 1 in to bring the point down). Over: slide the tap farther into the wrench's chuck and measure again."
@@ -590,7 +590,7 @@ tool = "tap-guide"
 drilling = "none"
 sizing = "other"
 instruction = "Hole 1: X0 onto it (This job), the spindle over its hole, run pd-feed-rack-05-tap once: `M6 T4`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole. From here until both taps are done: no `M6` and no other file (a probe of the guide moves the tool offset under Zp and Zb)."
-diagram = { file = "diagrams/tap.svg", alt = "To scale, from the front at tap 1 (the strip cut away on the tap line): the #0-80 tap in the T-handle wrench in hole 1, the tap guide in the spindle, its spring point in the wrench's centre hole; the tap's point to stop {{process.tap_point_depth_mm:in.3dot}} under the flat top. The wrench and the tap's length schematic." }
+diagram = { file = "diagrams/tap.svg", alt = "To scale, from the front at tap 1 (the strip cut away on the tap line): the #0-80 plug tap in the T-handle wrench in hole 1, the tap guide in the spindle, its spring point in the wrench's centre hole; the plug tap's point to stop {{process.tap_point_depth_mm:in.3dot}} under the flat top, the bottoming tap's to Db. The wrench and the tap's length schematic." }
 
 [[setups.operations]]
 instruction = "The plug tap in the wrench, chucked once for all four holes. Zp beside hole 1: the DRO's work Z with its point on the flat top and the guide's point pushed home in the wrench."

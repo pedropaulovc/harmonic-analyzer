@@ -37,13 +37,8 @@
   <rect class="clamp" x="277.91" y="574.29" width="238.01" height="18"/>
   <text class="label-on-clamp" x="396.92" y="555" text-anchor="middle">fixed jaw</text>
   <text class="label-on-clamp" x="396.92" y="588.29" text-anchor="middle">moving jaw</text>
-  <!-- Four jack screws (5/8 in head, schematic) under the bottom edge, each on a 1-2-3 block lying on its 2 x 3 face (2 in along X, 3 in across): 1 1/2 in out past each jaw side and 1/2 in in from each end. -->
-  <rect class="fixture-support" x="35.50" y="510.00" width="76.2" height="114.3"/>
-  <circle class="fixture-support" cx="73.6" cy="567.15" r="9.52"/>
-  <rect class="fixture-support" x="182.70" y="510.00" width="76.2" height="114.3"/>
-  <circle class="fixture-support" cx="220.8" cy="567.15" r="9.52"/>
-  <rect class="fixture-support" x="535.00" y="510.00" width="76.2" height="114.3"/>
-  <circle class="fixture-support" cx="573.1" cy="567.15" r="9.52"/>
+  <!-- A jack under each end of the bottom edge, 1/2 in in: at the far end the 3900-0070 (1 in base, schematic) on the table, at END A the 3900-0266 (5/8 in head, schematic) on a 1-2-3 block lying on its 2 x 3 face (2 in along X, 3 in across). -->
+  <circle class="fixture-support" cx="73.6" cy="567.15" r="12.7"/>
   <rect class="fixture-support" x="680.10" y="510.00" width="76.2" height="114.3"/>
   <circle class="fixture-support" cx="718.2" cy="567.15" r="9.52"/>
   <rect class="part-kept" x="54.53" y="560" width="682.75" height="14.29"/>
@@ -54,8 +49,8 @@
   <text class="datum-label" x="731" y="532" text-anchor="end">X0, {{process.end_a_skim_mm:in.3dot}} inside the sawn END A</text>
   <text class="label" x="20" y="666">the sawn END A {{process.top_out_mm:in.2f}} in out past the jaws' right side; the far end about as far</text>
   <text class="label" x="20" y="682">out past their left side. Rest of the setup: the fixed jaw's face probed first (Y0).</text>
-  <text class="label" x="120" y="640">four jack screws on 1-2-3 blocks:</text>
-  <text class="label" x="120" y="654">1 1/2 in past each jaw, 1/2 in in from each end</text>
-  <line class="leader" x1="150" y1="628" x2="200" y2="618"/>
-  <circle class="leader-dot" cx="200" cy="618" r="2"/>
+  <text class="label" x="120" y="640">a jack under each end, 1/2 in in; at END A</text>
+  <text class="label" x="120" y="654">on a 1-2-3 block, at the far end on the table</text>
+  <line class="leader" x1="118" y1="636" x2="78" y2="578"/>
+  <circle class="leader-dot" cx="78" cy="578" r="2"/>
 </svg>
