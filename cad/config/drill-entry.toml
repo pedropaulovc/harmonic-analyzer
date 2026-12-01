@@ -98,6 +98,15 @@ spot = "spot"
 reason = "The F drill crosses the hex through its corners, entering the top corner's ridge square to it; the centre drill spots that corner first (Setup 2)."
 
 [[declared]]
+plan = "pd_transgear_front_nut"
+hole = "set_screw_tap"
+condition = "entry"
+mitigation = "spotted"
+drill = "drill-3-64"
+spot = "spot-1"
+reason = "The 3/64 tap drill enters the nut's O.D.; the #1 centre drill's pilot point spots it on the top line first (Setup 3)."
+
+[[declared]]
 plan = "pn_pen_adjust_screw"
 hole = "cross_hole"
 condition = "entry"

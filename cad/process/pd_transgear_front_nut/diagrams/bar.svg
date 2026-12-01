@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- To scale, 300 px/in along and across the axis, from above (the cross-slide at the bottom): the Ø.500 bar (bar_dia_in) 1.095 out of the jaw fronts (stickout_mm) before facing, so the jaw fronts stand 1.075 behind Z0 once faced. The 3-jaw's body and jaws are schematic (their sizes are not on record). The AR tool is schematic (its holder's size is not on record), its point on Z0 part way in, facing toward the axis. Hatched: the 0.02 face it takes off (face_allowance_in). The outside, the bevel, the hole, the tap and the slug's part-off come later in the setup, each drawn in its own operation's picture or not at all, and are not drawn. Styles: prechips.palette. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 1, Op 10: the AR tool faces the bar end to Z0, the nut's front face (to scale, 300 px/in)</text>
+  <rect class="fixture-vise" x="61.5" y="84" width="56" height="242"/>
+  <rect class="clamp" x="117.5" y="96" width="40" height="34"/>
+  <rect class="clamp" x="117.5" y="280" width="40" height="34"/>
+  <path class="part-rest" d="M30 130L187.5 130L187.5 280L30 280L30 272.86L27 265.71L30 258.57L27 251.43L30 244.29L27 237.14L30 230L27 222.86L30 215.71L27 208.57L30 201.43L27 194.29L30 187.14L27 180L30 172.86L27 165.71L30 158.57L27 151.43L30 144.29L27 137.14Z"/>
+  <rect class="part-kept" x="187.5" y="130" width="292.5" height="150"/>
+  <rect class="part-removed" x="480" y="130" width="6" height="150"/>
+  <line class="centre-line" x1="20" y1="205" x2="740" y2="205"/>
+  <path class="cutter" d="M480 253L510 265L510 373L502 370L494 373L486 373L486 277Z"/>
+  <line class="arrow" x1="524" y1="303" x2="524" y2="259"/>
+  <line class="datum" x1="480" y1="72" x2="480" y2="128"/>
+  <text class="datum-label" x="474" y="84" text-anchor="end">Z0 the nut's front face</text>
+  <text class="label" x="530" y="330">AR tool facing toward the axis,</text>
+  <text class="label" x="530" y="346">{{process.face_allowance_in:.2dot}} off the sawn end</text>
+  <line class="leader" x1="528" y1="326" x2="494" y2="293"/>
+  <circle class="leader-dot" cx="494" cy="293" r="2"/>
+  <text class="label" x="20" y="384">3-jaw on the Ø{{process.bar_dia_in:.3dot}} bar, {{process.stickout_mm:in.3dot}} out of the jaw fronts (before facing)</text>
+  <line class="leader" x1="200" y1="372" x2="137.5" y2="310"/>
+  <circle class="leader-dot" cx="137.5" cy="310" r="2"/>
+  <text class="label" x="500" y="56">hatched: the face this pass takes off</text>
+  <line class="leader" x1="498" y1="60" x2="483" y2="145"/>
+  <circle class="leader-dot" cx="483" cy="145" r="2"/>
+  <text class="label" x="40" y="56">the slug: Z0 back to the part-off at Z-{{process.slug_in:.3dot}}</text>
+  <text class="label" x="40" y="72">and its kerf (the nut, its kerf and a stub)</text>
+  <line class="leader" x1="150" y1="76" x2="345" y2="166"/>
+  <circle class="leader-dot" cx="345" cy="166" r="2"/>
+</svg>
