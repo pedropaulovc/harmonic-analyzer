@@ -21,7 +21,7 @@
 title = "Transgear Knob Thrust Ring"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C36000 free-machining brass round bar, 5/8 in"
+material = "C36000 free-machining brass round bar, H02 half hard, 5/8 in"
 stock = "Lot: {{process.quantity:d}} ring. Ø{{process.stock_dia_in:.3dot}} bar (a {{process.bar_length_in:g}} in piece); the ring takes {{cad.pitch_in:.2dot}} in of it."
 shop = "../shop"
 stock_refs = ["c360-round-5-8"]
@@ -256,7 +256,7 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Chamfer both ends of the bore with the deburring set's countersink by hand, a few twists at a time, until each mouth reads at least the bore plus .012 and at most Ø.28 across (the calipers' inside jaw tips): the sheet's .006 MIN X 45° each end, the title block's chamfer {{cad.chamfer_max_in:.3dot}} max. No burr standing on either face."
+instruction = "Chamfer both ends of the bore with the deburring set's countersink by hand, a few twists at a time, until each mouth reads the bore plus .012 to the bore plus .020 across, never over Ø.28 (the calipers' inside jaw tips): the sheet's .006 MIN X 45° each end, the title block's chamfer {{cad.chamfer_max_in:.3dot}} max. No burr standing on either face."
 
 [[setups.operations]]
 instruction = "Bore, with the pin gauges: the {{cad.bore_dia_min_in:.3dot}} pin from both ends, then the {{cad.bore_dia_max_in:.3dot}} pin from both ends."

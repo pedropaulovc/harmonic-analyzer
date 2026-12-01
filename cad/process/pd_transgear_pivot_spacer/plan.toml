@@ -33,7 +33,7 @@
 title = "Transgear Pivot Spacer"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C36000 free-machining brass round bar, 1/2 in"
+material = "C36000 free-machining brass round bar, H02 half hard, 1/2 in"
 stock = "Lot: {{process.quantity:d}} spacer. Ø{{process.stock_dia_in:.3dot}} bar, shared with MHA-PD-24, MHA-PD-25 and MHA-MG-11."
 shop = "../shop"
 stock_refs = ["c360-round-1-2"]
