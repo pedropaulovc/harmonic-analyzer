@@ -23,7 +23,13 @@ from _fit_deviations import deviations
 import mg_wheel_axle_spacer_spec as _spacer
 import mg_wheel_bar_geom as _bar
 from _gtol_cylinder import CylinderFace
+from _external_thread_limits import THREAD_MAJOR_MIN_2A_MM
 from _hole_spec import THREAD_MAJOR_MM
+import mg_magnifying_wheel_geom as _wheel
+import mg_vn_wheel_axle_back_washer_spec as _back
+import mg_vn_wheel_axle_front_washer_spec as _front
+import mg_vn_wheel_axle_nut_spec as _nut
+from mg_wheel_endshake import ENDSHAKE_MIN
 from _package_units import drawing_unit
 from _printed_tolerance import printed_deviations
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
@@ -104,24 +110,51 @@ if not THREAD_PITCH <= RELIEF_WIDTH_MIN < RELIEF_WIDTH:
     raise AssertionError("wheel-axle relief MIN is under one pitch")
 if 2.0 * RELIEF_ROOT_R >= RELIEF_WIDTH_MIN:
     raise AssertionError("wheel-axle relief roots meet across the groove")
-# Step to thread end. The step is the gauged face the nut stack hangs off,
-# so the thread reads from it (drawing-guidelines.md rule 10 (dimension from a real feature)'s functional datum) and the
-# shank's band stays out of the thread's stack. The band is the user's option
-# (c) of 2026-10-12 restated in inches: +/-.010 on .324, the shortest length
-# whose FULL thread still clears the locknut's outer face at the worst corner
-# (the gauge's, washers', hub's and nuts' printed bands in the stack), and whose long
-# corner leaves at most .114 of thread past the locknut (the ruled 2.9,
-# floored to the inch grid; mg_wheel_group), measured from the thread end
-# (the dome's tangent), not the dome's tip.
+# Step to thread end (the dome's tangent): the model's thread, .324, the
+# user's option (c) of 2026-10-12 restated in inches (the shortest length
+# whose FULL thread still clears the locknut's outer face, at most .114 of
+# thread past the locknut, the ruled 2.9 floored to the inch grid;
+# mg_wheel_group). The tangent is an edge nobody can measure, so it prints
+# REF (owner ruling 2026-12-01 (Pedro), traveler campaign Q7 option a).
 THREAD_LEN = 8.2296  # .324
-THREAD_LEN_BAND = (0.254, -0.254)  # +/-.010
 THREAD_LEN_PLACES = 3
 THREAD_PAST_LOCKNUT_LIMIT = 2.8956  # .114
+
+
+def dome_cap(radius: float, major: float) -> float:
+    """The dome's height over the thread end: a sphere of ``radius`` cut by
+    the turned blank of diameter ``major``."""
+    return radius - math.sqrt(radius**2 - (major / 2.0) ** 2)
+
+
 # The spherical tip through the thread-major edge: its R prints .XX, the
 # height follows from it.
 DOME_R = 1.778  # .07
-DOME_H = DOME_R - math.sqrt(DOME_R**2 - (THREAD_MAJOR / 2.0) ** 2)  # .028
+DOME_R_PLACES = 2
+DOME_H = dome_cap(DOME_R, THREAD_MAJOR)  # .028
 PIN_LEN = SHANK_LEN + THREAD_LEN + DOME_H  # a reference: the dome sets it
+# Step to the dome's APEX, the printed thread length (owner ruling
+# 2026-12-01, Q7 option a: "derive the value from the model"). The step is
+# the gauged face the nut stack hangs off, so the thread reads from it
+# (drawing-guidelines.md rule 10 (dimension from a real feature)'s functional
+# datum) and the shank's band stays out of the thread's stack; the apex is
+# the end a caliper depth rod finds. Its band follows the trial's flush
+# start below.
+APEX_LEN = THREAD_LEN + DOME_H  # .352
+APEX_LEN_PLACES = 3
+
+# The thread end follows the apex less the dome's cap, over the dome R's
+# printed .XX limits and the turned blank (the #4-40 UNC-2A major, ASME B1.1
+# .1061 MIN; the basic major the model turns, never under the class's
+# largest): deepest at R.06 on the basic major, shallowest at R.08 on the 2A
+# minimum. mg_wheel_group sizes the stack at these limits.
+_DOME_R_DEV = printed_deviations(DOME_R, DOME_R_PLACES, unit=UNIT)
+DOME_H_LIMITS = (
+    dome_cap(DOME_R + _DOME_R_DEV[1], THREAD_MAJOR_MIN_2A_MM[THREAD]),
+    dome_cap(DOME_R + _DOME_R_DEV[0], THREAD_MAJOR),
+)  # .0201 .. .0385
+if not DOME_H_LIMITS[0] < DOME_H < DOME_H_LIMITS[1]:
+    raise AssertionError("wheel-axle dome cap limits do not hold the model's cap")
 
 # The step station past the spacer's outer face: the model's nominal
 # setting, .768, the rev-10 19.5 the washer, hub and nut stack need, snapped
@@ -160,6 +193,43 @@ BACK_END_SUNK_MAX = (BAR_DEPTH + _DEPTH[1]) - (
 if BACK_END_SUNK_MIN < 0.0:
     raise AssertionError("wheel-axle back end stands proud of the bar")
 
+# The trial's flush start (owner ruling 2026-11-24, fit audit part 2, C11):
+# the axle goes in dry with its plain end flush on the plate, so the step
+# stands the shank less the bar's depth off the bar's front face, and the
+# stack hangs the locknut's outer face off the hub's front face at the go
+# leaf's endshake. mg_wheel_group checks the trial at these corners.
+FLUSH_STEP = (
+    (SHANK_LEN + _SHANK[0]) - (BAR_DEPTH + _DEPTH[1]),
+    (SHANK_LEN + _SHANK[1]) - (BAR_DEPTH + _DEPTH[0]),
+)  # 1.461 .. 1.491
+HUB_FRONT = (
+    _spacer.LENGTH_LIMITS[0] + _back.THICKNESS_MIN + _wheel.HUB_LEN_LIMITS[0],
+    _spacer.LENGTH_LIMITS[1] + _back.THICKNESS_MAX + _wheel.HUB_LEN_LIMITS[1],
+)  # 1.523 .. 1.557
+FLUSH_INSIDE_MIN = HUB_FRONT[0] - FLUSH_STEP[1]  # .032, the step inside the hub
+# The locknut's outer face nearest the step: the go leaf, the thinnest
+# washer and nuts.
+FLUSH_LOCKNUT_FACE_MIN = (
+    FLUSH_INSIDE_MIN + ENDSHAKE_MIN + _front.THICKNESS_MIN + 2.0 * _nut.THICKNESS_MIN
+)  # .226
+# The apex's printed band: -.010, the user's option (c) of 2026-10-12, and
+# the upper limit derived from the honest worst case (owner ruling
+# 2026-12-01 (Pedro), traveler campaign Q7c option 2: "Tighten the apex's
+# upper limit so THREAD_PAST_LOCKNUT_MAX closes at DETAIL B's printed .114
+# in the honest worst case (R.08 on the Ø.1061 blank)"): the longest apex
+# whose shallowest cap leaves at most .114 of thread past the locknut at the
+# flush start, floored to the printed .001. The trial can only slide the
+# axle out, so a longer thread end has no remedy.
+_APEX_MAX = THREAD_PAST_LOCKNUT_LIMIT + FLUSH_LOCKNUT_FACE_MIN + DOME_H_LIMITS[0]
+_APEX_UPPER_IN = (
+    math.floor((_APEX_MAX - APEX_LEN) / MM_PER_IN / 0.001 + 1e-9) * 0.001
+)  # .008
+APEX_LEN_BAND = (round(_APEX_UPPER_IN * MM_PER_IN, 6), -0.254)  # +.008/-.010
+THREAD_END_LIMITS = (
+    APEX_LEN + APEX_LEN_BAND[1] - DOME_H_LIMITS[1],
+    APEX_LEN + APEX_LEN_BAND[0] - DOME_H_LIMITS[0],
+)  # .3035 .. .3391
+
 STEP_Y = STEP_STATION
 BACK_Y = STEP_Y - SHANK_LEN  # -8.91: 0.59 inside the 9.5 bar's back face
 THREAD_END_Y = STEP_Y + THREAD_LEN
@@ -173,6 +243,7 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
         "PinDia",
         "ShankLength",
         "ThreadLength",
+        "ThreadTangentLength",
         "PinLength",
         "DomeR",
         "ReliefWidth",
@@ -181,7 +252,7 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "ReliefRoots": {"ReliefRootR"},
 }
 DRAWING_BANDS: dict[tuple[str, str], tuple[float, float]] = {
-    ("PinProfile", "ThreadLength"): THREAD_LEN_BAND,
+    ("PinProfile", "ThreadLength"): APEX_LEN_BAND,
 }
 # The relief's root radius prints as a single MAX limit (model value =
 # limit); its width as a LIMIT pair, (MIN, MAX) mm, the model at the MAX; its
@@ -198,9 +269,10 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "PinProfile": {
         "PinDia": 2,
         "ShankLength": SHANK_LEN_PLACES,
-        "ThreadLength": THREAD_LEN_PLACES,
+        "ThreadLength": APEX_LEN_PLACES,
+        "ThreadTangentLength": THREAD_LEN_PLACES,
         "PinLength": 2,
-        "DomeR": 2,
+        "DomeR": DOME_R_PLACES,
         "ReliefWidth": RELIEF_PLACES,
         "ReliefDia": RELIEF_PLACES,
     },
@@ -221,8 +293,9 @@ for (_feature, _name), (_low, _high) in LIMIT_PAIRS.items():
     _places = DRAWING_PRECISION[_feature][_name]
     if not (_prints_as_authored(_low, _places) and _prints_as_authored(_high, _places)):
         raise AssertionError(f"wheel-axle {_name} limits do not print as authored")
-# The overall is the shank, the thread and the dome summed: a reference.
-REFERENCE_DIMENSIONS = frozenset({"PinLength"})
+# The overall is the shank, the thread and the dome summed (driven), and the
+# step to the dome's tangent an edge nobody measures (Q7): references.
+REFERENCE_DIMENSIONS = frozenset({"PinLength", "ThreadTangentLength"})
 
 # drawing-guidelines.md rule 7 (notes: few, flagged, never a method): no general notes. The setting
 # and the bond are MHA-MG-00's steps and DETAIL A

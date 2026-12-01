@@ -5,7 +5,7 @@ checks:
     check: "TRIAL_STEP_INSIDE_HUB_MIN"
     kind: gap
     reason: "washer grounds on the pin step; endshake not set"
-    source: "the module computes it: the step inside the hub at the trial's two settings, the flush start (spacer, back washer and hub less the shank less the bar's depth, .032 in) and the slide to DETAIL B's middle (thread less .0695, the go leaf, the thickest washer and nuts, .0145 in), so the washer seat check rejects no conforming set; owner ruling 2026-11-24, fit audit C11 (the axle set to the trial stack); Codjiflo r1 of #3529"
+    source: "the module computes it: the step inside the hub at the trial's two settings, the flush start (spacer, back washer and hub less the shank less the bar's depth, .032 in) and the slide to DETAIL B's low limit (the shortest thread end less .025, the go leaf, the thickest washer and nuts, .0485 in), so the washer seat check rejects no conforming set; owner ruling 2026-11-24, fit audit C11 (the axle set to the trial stack); owner ruling 2026-12-01 (Pedro), traveler campaign Q7b (the slide stops at DETAIL B's low limit); Codjiflo r1 of #3529"
     basis: after_setting
   - id: C-02
     check: "BAR_BOND_GAP"
@@ -17,11 +17,11 @@ checks:
     check: "NUT_RUNOUT_MARGIN"
     kind: thread
     reason: "first nut reaches the relief; trial nut check fails"
-    source: "the module computes it: the first nut's inner face past the latest full-thread start (FULL_THREAD_FROM_STEP_MAX, .043) at the trial's flush start (.009 in) and after the slide to DETAIL B's middle (.0055 in); drawing-guidelines.md rule 18 (full threads only); owner ruling 2026-11-24, fit audit C11"
+    source: "the module computes it: the first nut's inner face past the latest full-thread start (FULL_THREAD_FROM_STEP_MAX, .043) at the trial's flush start (.009 in) and after the slide to DETAIL B's low limit (.0395 in), the thread end the printed apex less the dome's cap (mg_wheel_axle_spec.THREAD_END_LIMITS); drawing-guidelines.md rule 18 (full threads only); owner ruling 2026-11-24, fit audit C11; owner ruling 2026-12-01 (Pedro), traveler campaign Q7b option c: \"The joint is set at assembly, so NUT_RUNOUT is checked at the setting the assembler makes (near DETAIL B's .025 low limit, margin +.0090)\""
     basis: after_setting
   - id: C-04
     check: "THREAD_PAST_LOCKNUT_MAX"
     kind: gap
     reason: "thread end runs past DETAIL B's maximum at flush"
-    source: "the module computes it: the flush start's long corner at the go leaf, .108 in, against THREAD_PAST_LOCKNUT_LIMIT .114 (the user's option (c) of 2026-10-12); the trial only slides the axle out (owner ruling 2026-11-24, fit audit C11)"
+    source: "the module computes it: the flush start's long corner at the go leaf, .1139 in (the longest apex .360 less the shallowest dome cap, R.08 on the Ø.1061 blank), against THREAD_PAST_LOCKNUT_LIMIT .114 (the user's option (c) of 2026-10-12); the apex band's upper limit +.008 is derived from this corner (mg_wheel_axle_spec.APEX_LEN_BAND; owner ruling 2026-12-01 (Pedro), traveler campaign Q7c option 2: \"Tighten the apex's upper limit so THREAD_PAST_LOCKNUT_MAX closes at DETAIL B's printed .114 in the honest worst case (R.08 on the Ø.1061 blank)\"); the trial only slides the axle out (owner ruling 2026-11-24, fit audit C11)"
     basis: after_setting

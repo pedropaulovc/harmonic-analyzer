@@ -37,6 +37,7 @@ import mg_wheel_axle_spec as _pin
 import mg_wheel_bar_geom as _bar
 import mg_magnifying_wheel_geom as _wheel
 import mg_wheel_group as _group
+import mg_wheel_endshake as _endshake
 from sh_vn_music_wire_lever_geom import WHEEL_X
 from mg_wheel_bar_geom import WHEEL_BAR_Y
 from _assembly_contract import assembly_contract
@@ -72,9 +73,9 @@ BAR_FRONT_Z = _bar.BAR_FRONT_Z
 # not proud: mg_wheel_group.TRIAL_*), so it prints as a reference.
 PRESS_GAUGE = _pin.PRESS_GAUGE
 # The modelled endshake sits mid-band, so its band prints symmetric.
-ENDSHAKE = _group.ENDSHAKE
-ENDSHAKE_TOL = _group.ENDSHAKE_MAX - _group.ENDSHAKE
-if abs((_group.ENDSHAKE - _group.ENDSHAKE_MIN) - ENDSHAKE_TOL) > 1e-9:
+ENDSHAKE = _endshake.ENDSHAKE
+ENDSHAKE_TOL = _endshake.ENDSHAKE_MAX - _endshake.ENDSHAKE
+if abs((_endshake.ENDSHAKE - _endshake.ENDSHAKE_MIN) - ENDSHAKE_TOL) > 1e-9:
     raise AssertionError("the endshake band is not symmetric about its model value")
 
 # The stack lengths the MHA-MG-00 sheet prints, each a model length on the

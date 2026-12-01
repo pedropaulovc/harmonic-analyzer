@@ -14,7 +14,8 @@ thread to THREAD_END_Y, dome to TIP_Y. Assembly mates Axis1 and Front Plane.
 
 Built as one Front-plane revolve (``PinProfile`` -> ``Pin``) plus the relief's
 two root rounds (``ReliefRoots``). Every printed diameter and length is a named
-dimension (shank from back end, thread from gauged step) inserted as model
+dimension (shank from back end, thread from gauged step to the dome's apex,
+the step to the dome's tangent a reference) inserted as model
 items (``mg_wheel_axle_spec.DRAWING_DIMENSIONS``). Relief width is a LIMIT pair
 and root radius a single MAX limit; all callouts are authored on their source
 dimensions (``mg_wheel_axle_callouts``, #1942). The #4-40 end carries a
@@ -61,11 +62,14 @@ from _drawing_precision import (
     _named_dimensions,
     apply_drawing_precision,
 )
-from _drawing_tolerances import set_dimension_symmetric_tolerance
+from _drawing_tolerances import set_dimension_bilateral_tolerance
+from _fit_deviations import deviations
 from _part_pmi import author_part_pmi
 import _telemetry
 import mg_wheel_axle_callouts as callouts
 from mg_wheel_axle_spec import (
+    APEX_LEN,
+    APEX_LEN_BAND,
     BACK_Y,
     DOME_H,
     DOME_R,
@@ -82,7 +86,6 @@ from mg_wheel_axle_spec import (
     THREAD,
     THREAD_END_Y,
     THREAD_LEN,
-    THREAD_LEN_BAND,
     THREAD_MAJOR,
     RELIEF_DIA,
     RELIEF_ROOT_R,
@@ -120,6 +123,16 @@ V_RELIEF_GROOVE = math.pi * (THREAD_R**2 - RELIEF_R**2) * RELIEF_WIDTH
 PIN_VOLUME_TOL = 0.25 * V_RELIEF_GROOVE
 ROOTS_VOLUME_TOL = 0.25 * V_RELIEF_ROOTS
 NEUTRAL_VOLUME_TOL = 0.01
+
+
+def _make_driven(adapter, dimension_id: str, label: str) -> None:
+    """Convert a newly created sketch dimension to driven (reference)
+    (``build_mg_magnifying_vertical_rod._make_driven``)."""
+    display = _early_bound(adapter._sketch_entities[dimension_id], "IDisplayDimension")
+    dimension = _early_bound(display.GetDimension2(0), "IDimension")
+    dimension.DrivenState = 1  # swDimensionDrivenState_e.swDimensionDriven
+    if int(dimension.DrivenState) != 1:
+        raise RuntimeError(f"{label}: dimension did not become driven")
 
 
 @_telemetry.traced("wheel_axle.single_limits")
@@ -209,7 +222,7 @@ def build(adapter) -> dict[str, str]:
         ("PinDia", PIN_DIA),
         ("ShankLength", SHANK_LEN),
         ("ThreadDia", THREAD_MAJOR),
-        ("ThreadLength", THREAD_LEN),
+        ("ThreadLength", APEX_LEN),
         ("DomeHeight", DOME_H),
         ("StepStation", STEP_STATION),
         ("ReliefWidth", RELIEF_WIDTH),
@@ -285,18 +298,18 @@ def build(adapter) -> dict[str, str]:
         "ThreadDia",
     )
     profile.record("ThreadDia", '"ThreadDia"')
-    # The thread from the step: the gauged face the nut stack hangs off
-    # (drawing-guidelines.md rule 10 (dimension from a real feature)'s functional datum, mg_wheel_axle_spec.THREAD_LEN),
-    # to the thread end at the dome's tangent.
+    # The step to the dome's tangent, the thread end the model cuts: a
+    # reference on the sheet (owner ruling 2026-12-01, traveler campaign Q7),
+    # driven from the apex length less the dome's height.
     dimension_between(
         adapter,
         f"{step}.end",
         f"{thread}.end",
         "vertical_distance",
         THREAD_LEN,
-        "thread length",
+        "thread to tangent",
     )
-    profile.record("ThreadLength", '"ThreadLength"')
+    profile.record("ThreadTangentLength", '"ThreadLength" - "DomeHeight"')
     # The relief: its width along the floor from the step, its Ø MAX.
     check(
         "relief width",
@@ -308,8 +321,9 @@ def build(adapter) -> dict[str, str]:
     )
     profile.record("ReliefDia", '"ReliefDia"')
     # Overall from the back end's outer corner (where the drawing's extension
-    # lines rise).
-    dimension_between(
+    # lines rise): made before the apex length (so it never over-defines) and
+    # turned driven at once, a parenthesised reference.
+    overall = dimension_between(
         adapter,
         f"{shank}.start",
         f"{closure}.start",
@@ -317,7 +331,21 @@ def build(adapter) -> dict[str, str]:
         PIN_LEN,
         "pin length",
     )
-    profile.record("PinLength", '"ShankLength" + "ThreadLength" + "DomeHeight"')
+    _make_driven(adapter, overall, "pin length")
+    profile.record("PinLength")
+    # The thread from the step: the gauged face the nut stack hangs off
+    # (drawing-guidelines.md rule 10 (dimension from a real feature)'s
+    # functional datum), to the dome's apex, the end a caliper depth rod
+    # finds (owner ruling 2026-12-01, traveler campaign Q7).
+    dimension_between(
+        adapter,
+        f"{step}.end",
+        f"{closure}.start",
+        "vertical_distance",
+        APEX_LEN,
+        "thread length",
+    )
+    profile.record("ThreadLength", '"ThreadLength"')
     check(
         "dome radius",
         adapter.add_sketch_dimension(dome, None, "radial", DOME_R),
@@ -387,12 +415,13 @@ def build(adapter) -> dict[str, str]:
 
     apply_material(adapter, MATERIAL)
     report_mass_properties(adapter)
-    # Equal deviations print as one symmetric +/- band.
-    set_dimension_symmetric_tolerance(
+    # The apex's band: +.008/-.010, its upper limit derived from the trial's
+    # flush start (mg_wheel_axle_spec.APEX_LEN_BAND).
+    set_dimension_bilateral_tolerance(
         adapter,
         "PinProfile",
         "ThreadLength",
-        THREAD_LEN_BAND[0],
+        *deviations(APEX_LEN_BAND),
         places=DRAWING_PRECISION["PinProfile"]["ThreadLength"],
         display_unit=UNIT,
     )

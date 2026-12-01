@@ -109,17 +109,6 @@ dome_steps = 3
 # between them, inside the drawn R.06-.08.
 leaf_radius_min_in = 0.0625
 leaf_radius_max_in = 0.078125
-# The thread read from the shoulder face to the dome's apex (the dome's root
-# is an edge on the thread; the calipers' beam end seats on the apex): the
-# thread is .314-.334 from the dome's tangent, which lies one dome height
-# below the apex. That height is R - √(R² - (Ø/2)²) for whatever radius the
-# leaves pass on whatever blank Op 80 read: at most .0340 (R.0625 on Ø.1112),
-# at least .0208 (R.0781 on Ø.1061). The window that holds the thread for
-# all of them is .314 + .0340 to .334 + .0208, rounded inward.
-thread_apex_min_in = 0.348
-thread_apex_max_in = 0.3547
-thread_apex_min_mm = 8.8392
-thread_apex_max_mm = 9.00938
 
 [[tools]]
 id = "saw"
@@ -393,7 +382,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished axle: the 1.85 shank, the .324 #4-40 thread, the relief and the R.07 dome." }
+diagram = { file = "diagrams/inspect.svg", alt = "The finished axle: the 1.85 shank, the #4-40 thread .352 from the shoulder to the dome's apex, the relief and the R.07 dome." }
 
 [[setups.operations]]
 speed_kind = "other"
@@ -405,8 +394,8 @@ instruction = "Break the back end's edge and the shoulder's outer edge R{{cad.ed
 [[setups.operations]]
 feed = "calipers' depth rod"
 instruction = "Read the thread from the shoulder face to the dome's apex with the calipers' depth rod: the beam's end on the apex, the rod down beside the thread onto the shoulder face. Look over the shank where the jaws held it."
-inspection = "Shoulder to apex {{process.thread_apex_min_in:.4dot}}–{{process.thread_apex_max_in:.4dot}}: the thread is then {{cad.thread_length_min_in:.3dot}}–{{cad.thread_length_max_in:.3dot}} to the dome's tangent for any blank and any dome the leaves passed; shank: no mark you can feel."
-gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.thread_apex_min_mm}}", "{{process.thread_apex_max_mm}}"] }]
+inspection = "Shoulder to apex {{cad.thread_apex_length_min_in:.3dot}}–{{cad.thread_apex_length_max_in:.3dot}}; shank: no mark you can feel."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.thread_apex_length_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "If shoulder to apex is out of its band, or the shank has a mark you can feel: scrap the axle and make another from Setup 1."

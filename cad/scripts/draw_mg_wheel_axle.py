@@ -65,6 +65,8 @@ from _surface_finish import surface_finish_by_key
 import _telemetry
 import mg_wheel_axle_callouts as callouts
 from mg_wheel_axle_spec import (
+    APEX_LEN,
+    APEX_LEN_BAND,
     BACK_Y,
     DOME_H,
     DOME_R,
@@ -84,9 +86,9 @@ from mg_wheel_axle_spec import (
     STEP_Y,
     SURFACE_FINISHES,
     THREAD_CALLOUT,
+    THREAD_END_LIMITS,
     THREAD_END_Y,
     THREAD_LEN,
-    THREAD_LEN_BAND,
     THREAD_MAJOR,
     TIP_Y,
     TOL_TYPE_LIMIT,
@@ -110,7 +112,7 @@ _CALLOUTS = "mg_wheel_axle_callouts"
 # and mg_rod_clamp_joint state the same pair): the die-cut blank's band.
 THREAD_MAJOR_2A_IN = (0.1061, 0.1112)
 part_metadata(
-    model_sources=("PIN_DIA", "SHANK_LEN", "THREAD_LEN", "DOME_R"),
+    model_sources=("PIN_DIA", "SHANK_LEN", "THREAD_LEN", "APEX_LEN", "DOME_R"),
     precision_sources=("DRAWING_PRECISION",),
 )
 requirement(
@@ -179,7 +181,7 @@ requirement(
     "step",
     kind="diameter",
     faces=(CylinderFace(THREAD_MAJOR),),
-    requirements=("dia", "thread_length"),
+    requirements=("dia", "thread_length", "thread_apex_length"),
     fields={
         "axis": ([0.0, 1.0, 0.0], ("THREAD_MAJOR",)),
         "at": ([0.0, 0.0, 0.0], ("THREAD_MAJOR",)),
@@ -190,15 +192,26 @@ requirement(
         ),
         "dia_nominal": (THREAD_MAJOR_2A_IN[1] * 25.4, ((_SELF, "THREAD_MAJOR_2A_IN"),)),
         "thread": (THREAD_CALLOUT, ("THREAD_CALLOUT",)),
+        # The thread prints to the dome's apex (owner ruling 2026-12-01,
+        # traveler campaign Q7): thread_apex_length is that band, from the
+        # step. The thread's run on this diameter, step to the dome's
+        # tangent (the sheet's REF), follows from it less the dome's cap
+        # over its printed R and the blank (THREAD_END_LIMITS): the length a
+        # die cuts.
         "thread_length": (
-            limits(THREAD_LEN, _P["ThreadLength"], THREAD_LEN_BAND, unit=UNIT),
-            ("THREAD_LEN", "THREAD_LEN_BAND", "UNIT"),
+            [round(value, 12) for value in THREAD_END_LIMITS],
+            ("THREAD_END_LIMITS",),
         ),
         "thread_length_nominal": (THREAD_LEN, ("THREAD_LEN",)),
+        "thread_apex_length": (
+            limits(APEX_LEN, _P["ThreadLength"], APEX_LEN_BAND, unit=UNIT),
+            ("APEX_LEN", "APEX_LEN_BAND", "UNIT"),
+        ),
+        "thread_apex_length_nominal": (APEX_LEN, ("APEX_LEN",)),
         "thread_end": ("far_end", ("THREAD_LEN",)),
         "thread_process": ("die", ("THREAD_CALLOUT",)),
     },
-    precision={"dia": 4, "thread_length": _P["ThreadLength"]},
+    precision={"dia": 4, "thread_length": 4, "thread_apex_length": _P["ThreadLength"]},
 )
 requirement(
     "groove",
@@ -266,16 +279,18 @@ TIP_X = _sheet_x(TIP_Y)
 
 # Rows below the profile: shank and thread baseline from the gauged step
 # (ASME dimension-origin circles on the step extension line), with overall REF
-# below. Thread value and band sit on one line.
+# below. Thread value and band sit on one line. The step-to-tangent REF, the
+# shortest length off the step, rides the shank's row inside its own span.
 _ROW_Y = (SIDE_CENTER[1] - 0.032, SIDE_CENTER[1] - 0.0588, SIDE_CENTER[1] - 0.0800)
 # Thread text (~26 mm) sits left of the step extension line (4 mm clearance for
 # the origin circle) and clear of the overall extension line on the right.
 _THREAD_BLOCK_HALF = 0.014
-# Break the overall reference's dimension line so parentheses clear the line.
-BROKEN_LINE_DIMENSIONS = ("PinLength",)
+# Break the reference dimension lines so parentheses clear the line.
+BROKEN_LINE_DIMENSIONS = ("PinLength", "ThreadTangentLength")
 BROKEN_LINE_ALIGNED_TEXT = 3  # swDisplayDimensionLeaderText_e.swBrokenLeaderAlignedText
 SIDE_KEEP = {
     "ShankLength": ((BACK_X + STEP_X) / 2.0, _ROW_Y[0]),
+    "ThreadTangentLength": ((STEP_X + THREAD_END_X) / 2.0, _ROW_Y[0]),
     "ThreadLength": (STEP_X - 0.004 - _THREAD_BLOCK_HALF, _ROW_Y[1]),
     "PinLength": ((BACK_X + TIP_X) / 2.0, _ROW_Y[2]),
     # High enough to clear the shank and Ra symbol below while keeping the

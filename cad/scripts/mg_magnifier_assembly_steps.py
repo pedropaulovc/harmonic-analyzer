@@ -96,7 +96,7 @@ STEPS: tuple[tuple[str, ...], ...] = (
     # further) the plain end not proud, and on the front washer seated on
     # the hub, which reads the shank step inside it (mg_wheel_group
     # TRIAL_STEP_INSIDE_HUB_MIN). A short thread end slides the axle out by
-    # the shortfall to the window's middle and trials again from the seat.
+    # the shortfall to the window's low limit and trials again from the seat.
     # Any other failure strips the trial and pushes the axle out; a part out
     # of its limits (the bar's depth, the spacer's length, the hub's, the
     # washers' and nuts' thickness), else the axle, is replaced, and the
