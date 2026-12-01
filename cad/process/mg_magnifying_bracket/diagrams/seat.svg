@@ -1,12 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 3: upright on the vise bed, a sawn end up; mg-magnifying-bracket-02-seat faces the seat, spots and drills the two #37 holes down through the foot. Left: 2 px/mm looking along the jaws from the right end; right: the seat from above, 3 px/mm. -->
+  <!-- Setup 3: upright on the table against the angle plate, a sawn end up; mg-magnifying-bracket-02-seat faces the seat, spots and drills the two #37 holes down through the foot. Left: 2 px/mm looking along X from the right end; right: the seat from above, 3 px/mm. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="20">Setup 3 (mg-magnifying-bracket-02-seat): the seat skim; the #37 drill has its own picture</text>
-  <rect class="fixture-vise" x="40" y="385" width="200" height="12"/>
-  <rect class="clamp" x="77" y="295.1" width="60" height="89.9"/>
-  <rect class="clamp" x="162.4" y="295.1" width="60" height="89.9"/>
-  <text class="label-on-clamp" x="107" y="312" text-anchor="middle">moving</text>
-  <text class="label-on-clamp" x="192.4" y="312" text-anchor="middle">fixed</text>
+  <!-- The table at y 385. The 4 x 4 x 4 in angle plate, its upright leg's
+       face on L (Y0) at x 162.4, the leg drawn .50 thick (schematic: its
+       wall is not on record), 4 in tall (203.2 px, top at y 181.8), its base
+       leg along the table to the right. Two C-clamps (schematic) over the
+       blank and the plate: the screw's pad on the blank's front face, the
+       anvil on the plate's back; the lower one 1 in up (y 334.2), the upper
+       one .25 under the plate's top (y 194.5); their frames lie beside the
+       blank, not drawn. The base leg's step clamps: not drawn. -->
+  <rect class="fixture-table" x="40" y="385" width="360" height="12"/>
+  <rect class="fixture-plate" x="162.4" y="181.8" width="25.4" height="203.2"/>
+  <rect class="fixture-plate" x="162.4" y="359.6" width="203.2" height="25.4"/>
+  <rect class="clamp" x="100" y="329.2" width="37" height="10"/>
+  <rect class="clamp" x="187.8" y="329.2" width="14" height="10"/>
+  <rect class="clamp" x="100" y="189.5" width="37" height="10"/>
+  <rect class="clamp" x="187.8" y="189.5" width="14" height="10"/>
+  <line class="leader" x1="100" y1="194.5" x2="92" y2="214"/>
+  <text class="label" x="20" y="226">upper C-clamp,</text>
+  <text class="label" x="20" y="242">.25 under the</text>
+  <text class="label" x="20" y="258">plate's top</text>
+  <line class="leader" x1="100" y1="334.2" x2="92" y2="312"/>
+  <text class="label" x="20" y="290">lower C-clamp,</text>
+  <text class="label" x="20" y="306">about 1 in up</text>
   <rect class="part-arriving" x="137" y="141.2" width="25.4" height="243.8"/>
   <rect class="part-kept" x="137" y="144.2" width="25.4" height="240.8"/>
   <rect class="part-removed" x="137" y="141.2" width="25.4" height="3"/>
@@ -28,20 +45,23 @@
   <line class="leader" x1="160" y1="150.5" x2="250" y2="122"/>
   <circle class="leader-dot" cx="160" cy="150.5" r="2"/>
   <text class="label" x="250" y="126">the foot's underside {{cad.foot_underside_thickness_in:.3dot}} down (hidden)</text>
-  <text class="label" x="250" y="300">jaw tops: the lower {{process.vise_jaw_height_mm:in.2dot}} gripped</text>
-  <text class="label" x="250" y="380">on the vise bed, no parallels</text>
+  <line class="leader" x1="187.8" y1="181.8" x2="246" y2="176"/>
+  <text class="label" x="250" y="172">plate's top: the seat</text>
+  <text class="label" x="250" y="188">{{process.seat_above_plate_in:.2dot}} above it</text>
+  <line class="leader" x1="260" y1="359.6" x2="270" y2="338"/>
+  <text class="label" x="250" y="330">angle plate, on the table</text>
   <text class="label" x="470" y="186">The seat from above:</text>
   <rect class="part-kept" x="470" y="210" width="162.8" height="38.1"/>
   <line class="datum" x1="632.8" y1="204" x2="632.8" y2="254.1"/>
   <text class="datum-label" x="638.8" y="252.1">X0: F</text>
   <line class="datum" x1="464" y1="210" x2="638.8" y2="210"/>
-  <text class="datum-label" x="470" y="203">Y0: the fixed jaw (L)</text>
+  <text class="datum-label" x="470" y="203">Y0: the plate's face (L)</text>
   <!-- The same end mill, the same place: mid-way along its pass (X -27),
        passing +X. -->
   <circle class="cutter" cx="551.8" cy="230.9" r="19.05"/>
   <line class="arrow" x1="574" y1="244" x2="598" y2="244"/>
   <text class="label" x="464" y="230" text-anchor="end">O</text>
   <text class="label" x="470" y="274">the #37 drill: its own picture</text>
-  <text class="label" x="470" y="330">Looking along the jaws from the right end:</text>
-  <text class="label" x="470" y="346">L at the fixed jaw, on your right.</text>
+  <text class="label" x="470" y="330">Looking along X from the right end:</text>
+  <text class="label" x="470" y="346">L on the plate, on your right.</text>
 </svg>

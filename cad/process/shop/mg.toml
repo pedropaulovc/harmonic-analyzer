@@ -200,3 +200,10 @@ description = "C36000 free-machining brass (360-H02, extruded), hex bar, 7/16 in
 description = "C36000 free-machining brass, round bar, 7/16 in"
 [stock.o1-drill-rod-3-16]
 description = "AISI O1 drill rod, precision ground, round bar, 3/16 in"
+
+# --- MHA-MG-01 magnifying bracket (cad/process/mg_magnifying_bracket/plan.toml) ---
+# Setup 3 clamps the upright blank to the angle plate (tools.angle-plate-4,
+# fr.toml); owner ruling 2026-11-30 (Q1 = A). Not owned: to buy
+# (cad/config/shop-equipment/ fixtures.c-clamps-3).
+[tools.c-clamps-3]
+description = "C-clamps, 3 in opening, two"

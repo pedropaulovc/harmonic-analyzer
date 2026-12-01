@@ -294,7 +294,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-magnifying-clamp-01-bottom (`M6 T1`, 1/2 in end mill at least 1.00 in out of the collet; set 2800): face the bottom end at Z0, {{process.bottom_skim_mm:in.3dot}} off the high point, two passes. At the `M6 T2` stop look: the whole end faced. No chamfer or spotface at this end: it is the MHA-MG-04 shoulder seat."
+instruction = "Run mg-magnifying-clamp-01-bottom (`M6 T1`, 1/2 in end mill at least 1.00 in out of the collet; set 2800): face the bottom end at Z0, {{process.bottom_skim_mm:in.3dot}} off the high point, two passes. At the `M6 T2` stop look: the whole end faced."
 settings = "clamp-em-half-brass"
 milling_cuts = [
   { name = "bottom face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.bottom_skim_mm}}", radial_woc_mm = "{{process.face_stepover_mm}}", stations_mm = "{{process.upright_top_max_mm}}" },
@@ -331,10 +331,11 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "The 4-40 tap goes in the T-handle tap wrench with the centre hole in its top: the tap guide's point seats in that hole."
-
-[[setups.operations]]
-instruction = "Stop check before the first tap file: measure the 4-40 tap in the T-handle wrench from its point to the wrench's centre hole (calipers, or the combination square's 12 in blade). It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, this clamp, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: do not tap on this setup; fit a shorter tap or the other T-handle wrench and measure again."
+steps = [
+  { kind = "action", text = "The 4-40 tap in the T-handle tap wrench with the centre hole in its top (the tap guide's point seats in it). Before the first tap file, measure it from its point to the wrench's centre hole: calipers, or the combination square's 12 in blade." },
+  { kind = "check", text = "At most {{process.tap_wrench_reach_max_mm:in.2f}} in." },
+  { kind = "stop", text = "Over: do not tap on this setup; fit a shorter tap or the other T-handle wrench and measure again." },
+]
 
 [[setups.operations]]
 speed_kind = "other"

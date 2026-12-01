@@ -1167,6 +1167,11 @@ def context(
             ),
         ]
 
+    plate_h = p["angle_plate_height_mm"]
+    plate_top = plate_h - (blank_min - seat_skim)
+    seat_above = p["seat_above_plate_in"] * IN
+    if long_max - plate_h > seat_above + 1e-6 or seat_above > IN:
+        raise ValueError("the seat stands more than seat_above_plate_in over the angle plate")
     neck_jaws = (jaw_left, jaw_left + jaw_w)
     nose_jaws = (jaw_right - jaw_w, jaw_right)
     keep = {
@@ -1174,11 +1179,23 @@ def context(
         "width": jaws(jaw_h, centred((0.0, blank_max), jaw_w), (-t_max, 0.0)),
         # Upright on the vise bed: the jaw tops jaw_h above the shortest
         # blank's lower end.
-        "seat": jaws(
-            jaw_h - (blank_min - seat_skim),
-            centred((-width, 0.0), jaw_w),
-            (-t_max, 0.0),
-        ),
+        # Upright on the table against the angle plate (Y0 its face), the
+        # plate's top angle_plate_height_mm above the table; the C-clamps over
+        # the plate and the blank's front face reach no higher than it.
+        "seat": [
+            _box(
+                "angle plate",
+                centred((-width, 0.0), plate_h),
+                (0.0, plate_h),
+                plate_top,
+            ),
+            _box(
+                "C-clamps",
+                centred((-width, 0.0), IN * 1.5),
+                (-t_max - IN, 0.0),
+                plate_top,
+            ),
+        ],
         "notch": across(lying_grip, (0.0, width), p["bar_thickness_max_mm"]),
         "low": across(lying_grip, (-width, 0.0), high_level),
         # On edge (mg-magnifying-bracket-05-neck, mg-magnifying-bracket-06-nose) the foot stands the part's width tall.

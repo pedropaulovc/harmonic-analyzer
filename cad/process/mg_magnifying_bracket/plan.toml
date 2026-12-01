@@ -9,7 +9,7 @@
 # are both faced, so every long edge of the finished part is a milled one.
 #
 # Route: saw; Setup 2 on edge on the vise bed, face the upper edge to
-# the foot's length (F) (mg-magnifying-bracket-01-width); Setup 3 upright on the vise bed, face the
+# the foot's length (F) (mg-magnifying-bracket-01-width); Setup 3 upright on the table, clamped to the angle plate, face the
 # seat and drill the two #37 mounting holes down from it, through the foot
 # into the notch's waste (mg-magnifying-bracket-02-seat); Setup 4 lying on three 1-1/2 in supports
 # (an end stack under each end, a 1-2-3 block and the 1/2 in pair mid-span),
@@ -236,13 +236,22 @@ tap_drill_feed_per_min_mm = 87.63
 # in thick): on edge for F, the vise bed; on edge for the nose, a 1 in
 # parallel against each jaw; lying, the 15/16 in on the 9/16 in pair against
 # each jaw (1.5 in) and a 1-2-3 block with the 1/2 in pair on edge under the
-# middle; on edge for the neck, the 1 in + 1/2 in stacks; upright, the vise bed.
+# middle; on edge for the neck, the 1 in + 1/2 in stacks; upright, the table and the angle plate.
 parallel_height_mm = 25.4
 riser_height_mm = 38.1
 parallel_thickness_mm = 3.175
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
+# Setup 3 (owner ruling 2026-11-30, Q1 = A): the blank upright on the table
+# against the 4 x 4 x 4 in angle plate (fixtures.angle-plate-4), two C-clamps
+# (fixtures.c-clamps-3) over plate and blank, the upper one
+# upper_clamp_below_plate_top_in under the plate's top: the seat, at most the
+# longest blank tall, stands seat_above_plate_in over the plate (T9: under
+# about 1 in from the support).
+angle_plate_height_mm = 101.6
+upper_clamp_below_plate_top_in = 0.25
+seat_above_plate_in = 0.8
 # Grips: jaw height less the parallels (on edge) or the stacks (lying).
 upright_grip_mm = 19.5453
 lying_grip_mm = 6.8453
@@ -377,6 +386,16 @@ id = "probe"
 name = "3D touch probe"
 ref = "touch-probe-3d"
 
+[[tools]]
+id = "angle-plate"
+name = "4 in angle plate"
+ref = "angle-plate-4"
+
+[[tools]]
+id = "c-clamps"
+name = "C-clamps, 3 in, two"
+ref = "c-clamps-3"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
@@ -449,20 +468,20 @@ instruction = "Over {{cad.outer_face_length_max_in:.3dot}}: reclamp as before; `
 [[setups]]
 machine_kind = "other"
 title = "Seat; the two mounting holes from the seat"
-uses = ["probe"]
-machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+uses = ["probe", "angle-plate", "c-clamps"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / angle plate on the table"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "No parallels. The blank upright on the vise bed, a sawn end up (it becomes the seat), gripped on its two flat faces, O to the LEFT, F to the RIGHT, centred on the jaws. Tap it down onto the bed with a soft mallet while closing the vise. The lower {{process.vise_jaw_height_mm:in.2dot}} of it is in the jaws. The face against the FIXED jaw becomes L: mark it."
-datum = "Program mg-magnifying-bracket-02-seat. `G54`: X0 the free end F (the blank's RIGHT side), the blank to −X; Y0 the fixed jaw's face (L), +Y toward it; Z0 the faced seat. The holes at X −{{cad.mounting_hole_1_station_mm:in.4dot}} and −{{cad.mounting_hole_2_station_mm:in.4dot}}, Y −{{process.mount_y_mm:in.4dot}}: {{process.mount_y_mm:in.3dot}} from this face now, {{cad.mounting_hole_1_lateral_in:.3dot}} from L once Setup 5 takes {{process.low_skim_mm:in.3dot}} off it."
-diagram = { file = "diagrams/seat.svg", alt = "The blank upright on the vise bed, a sawn end up, F to the right; the 1/2 in end mill, to scale, on a pass over the seat, skims it. From above: the same end mill on the seat; the #37 drill has its own picture." }
-envelope = { x_span_mm = ["{{cad.outer_face_length_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.bar_thickness_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.blank_length_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.blank_length_min_mm}}", "{{process.mount_tip_z_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_37_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_thickness_max_mm}}", along_jaws_mm = "{{cad.outer_face_length_mm}}", part_height_mm = "{{process.blank_length_max_mm}}", parallel_height_mm = 0, overhang_mm = ["{{process.vise_width_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
-beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.vise_jaw_height_mm}}"], section_mm = { x = "{{cad.outer_face_length_mm}}", y = "{{process.bar_thickness_min_mm}}" }, vise_left = "other" }
+holding = "The vise stays on. The 4 in angle plate on the table right of the vise, its upright face along X toward you, its base held by two LMS 1268 step clamps. The blank upright on the table, a sawn end up (it becomes the seat), a flat face against the plate's face (it becomes L: mark it), O to the LEFT, F to the RIGHT, centred on the plate. Two C-clamps over the plate and the blank: one about 1 in above the table, one {{process.upper_clamp_below_plate_top_in:.2dot}} in below the plate's top. The seat stands {{process.seat_above_plate_in:.2dot}} in above the plate."
+datum = "Program mg-magnifying-bracket-02-seat. `G54`: X0 the free end F (the blank's RIGHT side), the blank to −X; Y0 the plate's face (L), +Y toward it; Z0 the faced seat. The holes at X −{{cad.mounting_hole_1_station_mm:in.4dot}} and −{{cad.mounting_hole_2_station_mm:in.4dot}}, Y −{{process.mount_y_mm:in.4dot}}: {{process.mount_y_mm:in.3dot}} from this face now, {{cad.mounting_hole_1_lateral_in:.3dot}} from L once Setup 5 takes {{process.low_skim_mm:in.3dot}} off it."
+diagram = { file = "diagrams/seat.svg", alt = "The blank upright on the table, clamped by two C-clamps to the 4 in angle plate, the seat .73 above the plate; the 1/2 in end mill, to scale, on a pass over the seat, skims it. From above: the same end mill on the seat; the #37 drill has its own picture." }
+envelope = { x_span_mm = ["{{cad.outer_face_length_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.bar_thickness_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.blank_length_max_mm}}"], deepest_cut_mm = ["{{process.blank_length_min_mm}}", "{{process.mount_tip_z_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_37_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
+vise_hold = "other"
+beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.angle_plate_height_mm}}"], section_mm = { x = "{{cad.outer_face_length_mm}}", y = "{{process.bar_thickness_min_mm}}" } }
 
 [[setups.operations]]
-instruction = "`G54` X0 the free end F, Y0 the fixed jaw's face: 3D probe."
-instruction_detailed = "3D probe: on the fixed jaw's face beside the blank toward +Y, its ball .10 below the jaw top, `G10 L20 P1 Y-.0549`; on F (the blank's RIGHT side) toward −X, its ball .10 below the sawn top, `G10 L20 P1 X.0549`."
+instruction = "Jog the spindle over the plate's face and over its left and right ends: the X and Y travel reach the whole blank. `G54` X0 the free end F, Y0 the plate's face: 3D probe."
+instruction_detailed = "Jog the spindle over the plate's face and over its left and right ends: the X and Y travel reach the whole blank. 3D probe: on the plate's face beside the blank toward +Y, its ball .10 below the plate's top, `G10 L20 P1 Y-.0549`; on F (the blank's RIGHT side) toward −X, its ball .10 below the sawn top, `G10 L20 P1 X.0549`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced seat, the sawn top's high point less the {{process.seat_skim_mm:in.3dot}} skim."
@@ -508,7 +527,7 @@ drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.mounting_hole_1_dia_band_mm}}" }
 instruction = "Same file, `M6 T3`: #37 drill down from the seat at both holes, one plunge each, its full diameter {{process.mount_drill_past_mm:in.3dot}} past the foot's underside ({{cad.foot_underside_thickness_in:.3dot}} below the seat) into the waste the notch removes; set 2200."
 fluid = "drill"
-diagram = { file = "diagrams/seat-drill.svg", alt = "The blank upright on the vise bed; the #37 drill, to scale, down from the seat at mounting hole 1, its full diameter .039 past the foot's underside into the notch's waste; the top of the blank enlarged; from above, the drill in hole 1." }
+diagram = { file = "diagrams/seat-drill.svg", alt = "The blank upright on the table, clamped to the angle plate; the #37 drill, to scale, down from the seat at mounting hole 1, its full diameter .039 past the foot's underside into the notch's waste; the top of the blank enlarged; from above, the drill in hole 1." }
 rpm = 2200
 feed = "{{process.mount_drill_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{cad.foot_underside_thickness_mm}}"
