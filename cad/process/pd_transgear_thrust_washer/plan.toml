@@ -21,7 +21,7 @@ title = "Transgear Thrust Washer"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "1018 cold-finished steel round bar, 1/2 in"
-stock = "Lot: {{process.quantity:d}} washer. Ø{{process.stock_dia_in:.3dot}} bar: saw a {{process.bar_length_in:g}} in piece off it for the lathe, never the whole bar (it would run out past the spindle's rear end); the washer takes {{cad.pitch_in:.2dot}} in of it."
+stock = "Lot: {{process.quantity:d}} washer. Ø{{process.stock_dia_in:.3dot}} × {{process.bar_length_in:g}} in blank sawn off the bar; the washer takes {{cad.pitch_in:.2dot}} in of it."
 shop = "../shop"
 stock_refs = ["1018-round-1-2"]
 material_key = "lathe-1018-cold-finished"
@@ -107,6 +107,11 @@ short = "220 sanding roll"
 ref = "sanding-roll-220"
 
 [[tools]]
+id = "saw"
+name = "Metal-cutting saw"
+ref = "saw-evolution-14"
+
+[[tools]]
 id = "deburr"
 name = "Deburring countersink"
 short = "hand countersink"
@@ -115,12 +120,13 @@ ref = "deburring-set"
 [[setups]]
 machine_kind = "lathe"
 title = "Bar: face, turn, drill #30 through, part off long"
+uses = ["saw"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
+holding = "The {{process.bar_length_in:g}} in blank, sawn off the Ø{{process.stock_dia_in:.3dot}} bar with the metal-cutting saw and its burr filed off, in the 3-jaw {{process.chuck_grip_in:.2dot}} in in the jaws, the rest inside the chuck (nothing past the spindle's rear end); {{cad.stickout_in:.2dot}} in out of the jaw fronts."
 datum = "Z0 (carriage DRO) the bar end faced in Op 10: the washer's nose face, against MHA-PD-10."
-diagram = { file = "diagrams/bar.svg", alt = "The 1/2 in steel bar in the 3-jaw: the end faced, the outside turned, the #30 hole spotted and drilled through past the parting line; the washer parted off .004 long." }
+diagram = { file = "diagrams/bar.svg", alt = "The 1/2 in steel bar in the 3-jaw: the AR facing the end to Z0, the nose face. The drill and the part-off each have their own picture." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
 
@@ -130,11 +136,11 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the bar end square, {{process.face_allowance_in:.2dot}} in off, finishing with a light skim from the centre out; set DRO Z0 on it. This end is the nose face, thrust from MHA-PD-10, a running face at Ra 63."
+instruction = "Face the bar end square, {{process.face_allowance_in:.2dot}} in off, the AR on centre height (to the tailstock centre: no pip), finishing with a light skim from the centre out; set DRO Z0 on it. This end is the nose face, thrust from MHA-PD-10, a running face at Ra 63."
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
-inspection = "Nose face: Look: a bright, even face with no tears or chatter rings, by eye and fingernail (Ra 63: the R0.4 nose at .004 in/rev leaves about Ra 32)."
+inspection = "Nose face: Look: a bright, even face with no tears or chatter rings, by eye and fingernail (Ra 63)."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -146,7 +152,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the outside from Z0 back past the parting line to Z{{cad.run_end_z_mm:in.2dot}}, to Ø{{cad.outer_dia_mm:in.3dot}} (the band's middle), miking between passes (spindle stopped, the tool backed off) and taking the last one light."
+instruction = "Turn the outside from Z0 back past the parting line to Z{{cad.run_end_z_mm:in.2dot}}, to Ø{{cad.outer_dia_mm:in.3dot}} (the band's middle), miking between passes and taking the last one light."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
@@ -155,7 +161,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Outside over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another light pass and mike again. Under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
+instruction = "If the outside is over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another light pass and mike again, then Op 40. If under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -178,6 +184,7 @@ settings = "lathe-drill-30-1018"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
 hole_depth_mm = "{{cad.run_mm}}"
 peck = "none"
+diagram = { file = "diagrams/bar-drill.svg", alt = "The #30 drill from the tailstock, its full diameter through the washer and past the parting line." }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -185,9 +192,10 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}} less a further {{process.length_allowance_in:.3dot}} toward the chuck, into the bore: the bench files it to thickness. Hands clear: let the washer fall; pick it up from the bed or the chip tray only after the spindle has stopped."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Blade tip on centre height (to the tailstock centre). Part off with that face at Z-{{cad.part_off_in:.3dot}} less a further {{process.length_allowance_in:.3dot}} toward the chuck, into the bore: the bench files it to thickness."
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
+diagram = { file = "diagrams/bar-part.svg", alt = "The P1 blade, its tailstock-side face .004 past Z-{{cad.part_off_in:.3dot}}, parting the washer off into the #30 hole." }
 
 [[setups]]
 machine_kind = "other"
@@ -196,7 +204,7 @@ uses = ["surface-plate", "drill-30"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished washer: its {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} thickness from the faced nose face, the turned outside and the #30 hole through." }
+diagram = { file = "diagrams/file.svg", alt = "Op 70: the smooth file flat on the surface plate, the washer on it nut face down under two fingertips, stroked along the file." }
 vise_hold = "other"
 beam = "other"
 
@@ -219,7 +227,7 @@ inspection = "Nut face: Look: an even satin face, flat out to the rim, no file m
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Thinner than {{cad.length_min_in:.3dot}} in Op 70, or a face with marks the roll cannot take out in Op 80: scrapped, not reworked; make another from Setup 1."
+instruction = "If the washer is thinner than {{cad.length_min_in:.3dot}} in Op 70, or the face keeps marks the roll cannot take out in Op 80: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -234,7 +242,7 @@ inspection = "The shank passes through from both faces with no burr catching. Th
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "The shank catching in Op 110: break that mouth again with the countersink and try again."
+instruction = "If the shank catches in Op 110: break that mouth again with the countersink and try again."
 
 [[setups.operations]]
 instruction = "Finish (drawing: oiled): wipe the washer clean and give it a light coat of {{fluid.finish}}."

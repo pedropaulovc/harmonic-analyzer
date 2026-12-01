@@ -16,7 +16,7 @@
   <line class="datum" x1="440" y1="72" x2="440" y2="128"/>
   <text class="datum-label" x="434" y="84" text-anchor="end">Z0 the thrust face</text>
   <text class="label" x="470" y="330">P1 blade, its tailstock-side face</text>
-  <text class="label" x="470" y="346">{{process.length_allowance_in:.3dot}} past Z-{{cad.part_off_in:.3dot}}; hands clear, let it fall</text>
+  <text class="label" x="470" y="346">{{process.length_allowance_in:.3dot}} past Z-{{cad.part_off_in:.3dot}}</text>
   <line class="leader" x1="468" y1="326" x2="373.1" y2="330"/>
   <circle class="leader-dot" cx="373.1" cy="330" r="2"/>
   <text class="label" x="470" y="56">the reamed bore through, past the kerf</text>

@@ -24,8 +24,8 @@
 #   holes .09 deep on the Ø.28 circle at X ±.14.
 # - Setup 3, PM-30MV, vise: the slug lying along the jaws on two 1 in
 #   parallels' inner top edges, gripped across its stub, the turned nut out
-#   past the jaws' left face, an offcut of the same bar at the jaws' right
-#   end so the moving jaw closes square; turned until the 1/16 drill's
+#   past the jaws' left face, an offcut of the same bar lying along the jaws
+#   the same way at their right ends so the moving jaw closes square; turned until the 1/16 drill's
 #   shank, in one spanner hole and then the other, reads the same Z on the
 #   3D probe, so the tap stands 90° from the spanner holes (the title block's
 #   ±1° on the drawing's implied 90°). X0 the front face, Y0 the outside's
@@ -36,14 +36,15 @@
 # - Setup 4, lathe, the stub in the 3-jaw: part the nut off .004 over its
 #   .220 length, into the thread.
 # - Setup 5, bench: file the parted rear face (thrust on MHA-PD-30, Ra 63)
-#   flat on the surface plate to .218-.222 and finish it on the 220 roll (a
-#   .22 nut turned round would leave the jaws about .10 of grip on the
-#   outside behind the bevel; the bench holds the face as MHA-PD-24's does);
-#   deburr, chase the #4-40 through to clear the 3/64's breakthrough, try
-#   both threads, read the set screw's station, oil.
-# The .218-.222 filing band is tighter than the drawing's .21-.23 because
-# the set screw's .095-.105 station from the rear face is drilled from the
-# front face (.120) before the rear face is made.
+#   flat on the surface plate, aiming at .218-.222, and finish it on the 220
+#   roll (a .22 nut turned round would leave the jaws about .10 of grip on
+#   the outside behind the bevel; the bench holds the face as MHA-PD-24's
+#   does); chase the #4-40 through to clear the 3/64's breakthrough, deburr,
+#   try both threads, read the set screw's station, oil.
+# The .218-.222 filing aim keeps the set screw's .095-.105 station from the
+# rear face centred (it is drilled from the front face, .120, before the
+# rear face is made); the nut is accepted on the drawing's .21-.23 length
+# and the station read directly (traveler review rH).
 # Left to MHA-PD-00: the spot on the MHA-PD-23 tail drilled with the 3/64
 # through this tap at fit-up, and the MHA-PD-VN-73 set screw set in it.
 #
@@ -342,7 +343,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Outside over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another light pass and mike again. Under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{process.stickout_mm:in.3dot}} in again and start again at Op 10."
+instruction = "If the outside is over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another light pass and mike again, then Op 40. If under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{process.stickout_mm:in.3dot}} in again and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -394,7 +395,7 @@ speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle off, in its lowest back-gear range so the chuck is stiff to turn. Pencil-mark the plug tap {{process.tap_mark_in:.2dot}} from its point and fit it in the T-handle tap wrench (centre hole in its top); the MT3 dead centre in the tailstock, its point in the wrench's centre hole to keep the tap on axis."
+instruction = "Spindle off, belt A, so the chuck is stiff to turn by hand. Pencil-mark the plug tap {{process.tap_mark_in:.2dot}} from its point and fit it in the T-handle tap wrench (centre hole in its top); the MT3 dead centre in the tailstock, its point in the wrench's centre hole to keep the tap on axis."
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
 
@@ -415,7 +416,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{process.slug_in:.3dot}}, the tip on centre height: the slug goes to the mill whole. Hands clear: let it fall; pick it up only after the spindle has stopped."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{process.slug_in:.3dot}}, the tip on centre height: the slug goes to the mill whole."
 diagram = { file = "diagrams/bar-part.svg", alt = "To scale: the 1/16 P1 blade, its tailstock-side face at Z-{{process.slug_in:.3dot}}, behind the turned length: the slug is the nut, its kerf and an uncut stub." }
 settings = "lathe-part-c360"
 cut_diameter_mm = 12.7
@@ -475,7 +476,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1 in parallel, 1/8 thick, against each jaw, their left ends flush with the jaws' left face. The slug lying along the jaws, its stub on the parallels' inner top edges, gripped across the stub; the stub's turned end on the jaws' left face, the nut out past it. An offcut of the same bar, about 1 in long, across the jaws on the parallels at their right ends, so the moving jaw closes square. Wipe the stub, the offcut and the jaw faces dry before loading."
+holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1 in parallel, 1/8 thick, against each jaw, their left ends flush with the jaws' left face. The slug lying along the jaws, its stub on the parallels' inner top edges, gripped across the stub; the stub's turned end on the jaws' left face, the nut out past it. An offcut of the same bar, about 1 in long, lying along the jaws the same way on the parallels' inner top edges at their right ends, so the moving jaw closes square. Wipe the stub, the offcut and the jaw faces dry before loading."
 datum = "Programs pd-transgear-front-nut-02-set-screw and pd-transgear-front-nut-03-set-screw-tap. `G54`: X0 the front face, +X along the slug toward the jaws; Y0 the turned outside's axis; Z0 its top line at the hole. The hole at X{{process.tap_x_mm:in.4dot}} Y0. The jaw tops stand {{process.cross_jaw_top_mm:in.3dot}} above Z0; moves between cuts run above them."
 diagram = { file = "diagrams/cross.svg", alt = "pd-transgear-front-nut-02-set-screw T3, to scale: from the front with the moving jaw removed, the slug's stub on the parallels in the fixed jaw, the nut out past the jaws' left face, X0 its front face; the 3/64 down through the wall at X.1200, its full diameter at the thread's axis. Beside it, a section at the hole from the nut's front: the stub on the inner top edges of two 1 in parallels, the spanner holes level either side of the tapped hole." }
 envelope = "other"
@@ -488,13 +489,13 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = 12.7, along_jaws_mm = 22.86, 
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, 22.86], clamp_mm = ["{{process.cross_overhang_mm}}", 22.86], section_mm = { diameter = "{{cad.outer_dia_least_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Load the slug as Holding, the offcut at the jaws' right ends. Tap it down onto the parallels while snugging the vise; Ops 160–180 orient it."
+instruction = "Load the slug as Holding, the offcut at the jaws' right ends. Tap it down onto the parallels while snugging the vise; Ops 160–180 orient it. 3D probe in (console `M6 T99`), spindle off."
 
 [[setups.operations]]
-instruction = "Orient: the 1/16 drill, shank first, pushed to the floor of spanner hole 1 and resting there (do not lift it); the 3D probe down on the shank's top about .2 out from the front face: read the DRO's Z. Move the shank to hole 2 and read again at the same X."
+instruction = "Orient: the 1/16 drill, shank first, pushed to the floor of spanner hole 1 and resting there (do not lift it); the 3D probe's Z touch (the standing page's Zeroing) on the shank's top about .2 out from the front face: read the DRO's work Z. Move the shank to hole 2 and touch and read again at the same X."
 
 [[setups.operations]]
-instruction = "Readings more than {{process.orient_band_mm:in.4dot}} apart: loosen, turn the slug a touch by the stub (the higher hole down), snug, and repeat Op 160."
+instruction = "If the readings are more than {{process.orient_band_mm:in.4dot}} apart: loosen, turn the slug a touch by the stub (the higher hole down), snug, and repeat Op 160."
 
 [[setups.operations]]
 instruction = "Readings inside: close the vise with a full firm pull of the handle and check both parallels are pinned, neither sliding under a finger; read both holes once more, then pull the shank out."
@@ -503,7 +504,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "`G54` X0: the front face; Y0: the outside's axis; Z0: its top line at the hole. All with the 3D probe."
-instruction_detailed = "3D probe in (console `M6 T99`). Ball about .10 below the nut's top and near its axis in Y, left of the front face: touch toward +X, `G10 L20 P1 X-.0549`. Raise; jog to X.1800 about .4 off the outside toward −Y, lower to about .23 below the top: touch toward +Y, `G10 L20 P1 Y0`; raise, cross over, lower and touch toward −Y, `G10 L20 P1 Y(half the DRO's work Y)`. Raise; MDI `G0 X{{process.tap_x_mm:in.4dot}} Y0`, ball over the top line: `G10 L20 P1 Z0`. Probe out; console `M6 T1` (#1 centre drill)."
+instruction_detailed = "The 3D probe still in from Op 150. Ball about .10 below the nut's top and near its axis in Y, left of the front face: touch toward +X, `G10 L20 P1 X-.0549`. Raise; jog to X.1800 about .4 off the outside toward −Y, lower to about .23 below the top: touch toward +Y, `G10 L20 P1 Y0`; raise, cross over, lower and touch toward −Y, `G10 L20 P1 Y(half the DRO's work Y)`. Raise; MDI `G0 X{{process.tap_x_mm:in.4dot}} Y0`, ball over the top line: `G10 L20 P1 Z0`. Probe out; console `M6 T1` (#1 centre drill)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -573,7 +574,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the front face and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}, the tip on centre height, through into the thread: the bench files the {{process.length_allowance_in:.3dot}} over the .220 off. Hands clear: let the nut fall; pick it up only after the spindle has stopped."
+instruction = "Bring the blade's chuck-side face onto the front face and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}, the tip on centre height, through into the thread: the bench files the {{process.length_allowance_in:.3dot}} over the .220 off."
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
@@ -593,9 +594,9 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Lay the smooth file flat on the surface plate and stroke the parted face (the rear face) on it, the nut held square by its outside, turning it a quarter between strokes, until the face is flat all round and the length mikes {{process.length_file_min_in:.3dot}}–{{process.length_file_max_in:.3dot}} (mike between every few strokes)."
-inspection = "Length {{process.length_file_min_in:.3dot}}–{{process.length_file_max_in:.3dot}} across the faces at the rim, micrometer (in the drawing's {{cad.far_end_length_min_in:.2dot}}–{{cad.far_end_length_max_in:.2dot}}; the set screw's station from this face needs it)."
-gauge_checks = [{ gauge = "micrometers", band_mm = [5.5372, 5.6388] }]
+instruction = "Lay the smooth file flat on the surface plate and stroke the parted face (the rear face) on it, the nut held square by its outside, turning it a quarter between strokes, until the face is flat all round and the length mikes {{process.length_file_min_in:.3dot}}–{{process.length_file_max_in:.3dot}} (the aim: it keeps the set screw's station centred; mike between every few strokes)."
+inspection = "Length {{cad.far_end_length_min_in:.2dot}}–{{cad.far_end_length_max_in:.2dot}} across the faces at the rim, micrometer."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.far_end_length_band_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -607,14 +608,7 @@ inspection = "Rear face: Look: an even satin face, flat out to the rim, no file 
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Under {{process.length_file_min_in:.3dot}} in Op 280 (the set screw's station would fall off its band): scrapped, not reworked; make another from Setup 1."
-
-[[setups.operations]]
-speed_kind = "other"
-tool = "deburr"
-drilling = "none"
-sizing = "other"
-instruction = "Deburr with a light twist of the deburring set's countersink by hand: both mouths of the thread, the set-screw tap's mouth on the outside and the spanner holes' mouths, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; then break the rear face's outside edge the same. Leave the faces' flats untouched."
+instruction = "If the length is under {{cad.far_end_length_min_in:.2dot}} in Op 280: scrapped, not reworked; make another from Setup 1. A length under the aim but in the band goes on: Op 330 reads the station."
 
 [[setups.operations]]
 fluid = "tap"
@@ -626,12 +620,19 @@ instruction = "Chase the thread: the #4-40 plug tap in the T-handle wrench, star
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
+speed_kind = "other"
+tool = "deburr"
+drilling = "none"
+sizing = "other"
+instruction = "Deburr with a light twist of the deburring set's countersink by hand: both mouths of the thread, the set-screw tap's mouth on the outside and the spanner holes' mouths, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; then break the rear face's outside edge the same. Leave the faces' flats untouched."
+
+[[setups.operations]]
 instruction = "A #4-40 screw (a MHA-DT-VN-60 socket head screw serves) runs through the nut by hand from either face; the MHA-PD-VN-73 set screw runs into the #0-80 tap by hand to the thread. Then the 3/64 drill's shank in the #0-80 tap: calipers from the rear face to the shank's far side, less half the miked shank, is the station."
 inspection = "Both screws run in by hand. Station {{cad.set_screw_tap_station_min_in:.3dot}}–{{cad.set_screw_tap_station_max_in:.3dot}} from the rear face."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.set_screw_tap_station_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "A screw binding in Op 330: blow the thread out and chase it again by hand (Op 320, or the #0-80 tap square to the outside by eye), then try again; still binding (the thread is torn), or the station outside its band: scrapped; make another from Setup 1."
+instruction = "If a screw binds in Op 330: blow the thread out and chase it again by hand (the #4-40 as Op 310; the #0-80 tap started in its thread so it follows it), then try again. If it still binds (the thread is torn), or the station is outside its band: scrapped; make another from Setup 1."
 
 [[setups.operations]]
 instruction = "Finish (drawing: {{cad.finish}}): wipe the nut clean and give it a light coat of {{fluid.finish}}, into the threads too."

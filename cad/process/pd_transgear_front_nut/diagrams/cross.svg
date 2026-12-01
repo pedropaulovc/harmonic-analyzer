@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" width="760" height="500" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale. Left: a section along the slug's axis through the hole (the plane Y0), seen from the moving jaw's side with that jaw removed, 8 px/mm: X0 the front face, +X toward the stub, Z0 the outside's top line. The slug (22.86 mm, slug_in) lies along the jaws on the 1 in parallels' inner top edges (parallel_height_mm, parallel_thickness_mm 3.175: gap 6.35 mm, the axis 5.4993 mm over their tops, cross_axis_height_mm); the stub's turned end on the jaws' left face, 8.128 mm from X0 (cross_overhang_mm); the fixed jaw behind the cut, its top 8.331 mm over Z0 (cross_jaw_top_mm), drawn short to a break line on the right (the offcut at the jaws' right end is off the page); the parallels drawn to a break line below. The nut's outside Ø11.43, its .04 x 20° bevel, the #43 hole 11.43 mm deep. The 3/64 (drill-3-64, Ø1.1906) at X3.048 (tap_x_mm), its full diameter at the thread's axis (5.715 below Z0, cad.set_screw_tap_into_axis_mm), its 118 deg point below; the spot before it is not drawn. Right: a section at the hole seen from the front face, 8 px/mm, the parallels' inner top edges under the stub, the jaws, the spanner holes in the front face level either side of the thread. Styles: prechips.palette. -->
-  <rect class="paper" x="0" y="0" width="760" height="430"/>
+  <rect class="paper" x="0" y="0" width="760" height="500"/>
   <text class="title" x="20" y="22">Setup 3, pd-transgear-front-nut-02-set-screw T3: the 3/64 down into the thread at X.1200 (8 px/mm)</text>
   <path class="clamp" d="M205.02 133.35L500 133.35L497 140.52L500 147.68L497 154.85L500 162.02L497 169.18L500 176.35L497 183.52L500 190.68L497 197.85L500 205.01L497 212.18L500 219.35L497 226.51L500 233.68L497 240.84L500 248.01L497 255.18L500 262.34L497 269.51L500 276.68L497 283.84L500 291.01L497 298.17L500 305.34L497 312.51L500 319.67L497 326.84L500 334.01L497 341.17L500 348.34L497 355.5L500 362.67L497 369.84L500 377L497 384.17L500 391.34L497 398.5L500 405.67L497 412.83L500 420L205.02 420Z"/>
   <path class="fixture-support" d="M205.02 289.71L500 289.71L500 420L205.02 420Z"/>
@@ -24,9 +24,16 @@
   <text class="label" x="20" y="346">left face; dashed: its part-off</text>
   <line class="leader" x1="120" y1="318" x2="170.48" y2="275.72"/>
   <circle class="leader-dot" cx="170.48" cy="275.72" r="2"/>
-  <text class="label-halo" x="300" y="300">behind the cut: the fixed jaw, its top</text>
-  <text class="label-halo" x="300" y="316">{{process.cross_jaw_top_mm:in.3dot}} over Z0, on the stub; the 1 in</text>
-  <text class="label-halo" x="300" y="332">parallels under it</text>
+  <text class="label" x="215" y="446">behind the cut: the fixed jaw, its top</text>
+  <text class="label" x="215" y="462">{{process.cross_jaw_top_mm:in.3dot}} over Z0, on the stub; the 1 in</text>
+  <text class="label" x="215" y="478">parallels under it</text>
+  <line class="leader" x1="300" y1="434" x2="300" y2="360"/>
+  <circle class="leader-dot" cx="300" cy="360" r="2"/>
+  <text class="label" x="300" y="88">at the jaws' right ends, off the picture:</text>
+  <text class="label" x="300" y="104">an offcut of the same bar lying along</text>
+  <text class="label" x="300" y="120">the jaws on the parallels, as the slug</text>
+  <line class="leader" x1="505" y1="124" x2="499" y2="230"/>
+  <circle class="leader-dot" cx="499" cy="230" r="2"/>
   <rect class="clamp" x="549.2" y="133.35" width="40" height="286.65"/>
   <rect class="clamp" x="690.8" y="133.35" width="40" height="286.65"/>
   <rect class="fixture-support" x="589.2" y="289.71" width="25.4" height="130.29"/>
@@ -39,6 +46,8 @@
   <path class="cutter" d="M644.76 70L644.76 245.72L640 248.58L635.24 245.72L635.24 70L637.62 67L640 70L642.38 67Z"/>
   <line class="centre-line" x1="560" y1="245.72" x2="720" y2="245.72"/>
   <text class="title" x="652" y="56">from the front face</text>
-  <text class="label-halo" x="560" y="400">spanner holes level, the stub</text>
-  <text class="label-halo" x="560" y="416">on the parallels' inner edges</text>
+  <text class="label" x="560" y="446">spanner holes level, the stub</text>
+  <text class="label" x="560" y="462">on the parallels' inner edges</text>
+  <line class="leader" x1="620" y1="434" x2="602" y2="296"/>
+  <circle class="leader-dot" cx="602" cy="296" r="2"/>
 </svg>

@@ -18,18 +18,19 @@
   <text class="label" x="470" y="306">the pencil mark at the front face</text>
   <line class="leader" x1="500" y1="278" x2="420" y2="221.8"/>
   <circle class="leader-dot" cx="420" cy="221.8" r="2"/>
+  <path class="arrow" fill="none" d="M560 244Q582 272 604 244"/>
   <text class="label" x="560" y="120">T-handle tap wrench</text>
   <text class="label" x="560" y="136">(schematic), turned by hand</text>
   <line class="leader" x1="600" y1="140" x2="582" y2="175"/>
   <circle class="leader-dot" cx="582" cy="175" r="2"/>
-  <text class="label" x="560" y="254">MT3 dead centre in its</text>
-  <text class="label" x="560" y="270">centre hole (schematic)</text>
-  <line class="leader" x1="640" y1="242" x2="660" y2="213"/>
-  <circle class="leader-dot" cx="660" cy="213" r="2"/>
+  <text class="label" x="606" y="160">MT3 dead centre, its point</text>
+  <text class="label" x="606" y="176">in the wrench (schematic)</text>
+  <line class="leader" x1="680" y1="180" x2="680" y2="197"/>
+  <circle class="leader-dot" cx="680" cy="197" r="2"/>
   <text class="label" x="40" y="56">the #43 hole to Z-{{process.tap_drill_run_in:.2dot}}</text>
   <line class="leader" x1="150" y1="60" x2="351" y2="191.65"/>
   <circle class="leader-dot" cx="351" cy="191.65" r="2"/>
-  <text class="label" x="20" y="384">spindle off, lowest back-gear range; the chuck held by hand</text>
+  <text class="label" x="20" y="384">spindle off, belt A; the chuck held by hand</text>
   <line class="leader" x1="200" y1="372" x2="137.5" y2="310"/>
   <circle class="leader-dot" cx="137.5" cy="310" r="2"/>
 </svg>
