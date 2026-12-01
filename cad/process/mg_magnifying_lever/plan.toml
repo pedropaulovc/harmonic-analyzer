@@ -227,7 +227,7 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Before sawing, mike the bar at three places along the blank and slide the MHA-MG-02 clamp (made first) along it. Then scribe {{process.blank_length_in:.2dot}} in from the bar end and saw on the waste side of the line. Then saw a {{process.trial_offcut_in:.2dot}} in trial offcut the same way. File the burrs off every sawn end."
-inspection = "Before sawing: every reading .248–.250 (the lever's O.D. is the bar as bought); the clamp slides without catching. Either fails: do not cut that bar; order another."
+inspection = "Every reading .248–.250 (the O.D. as bought: with the MHA-MG-02 bore at .257–.261, the drawing's .007–.013 clearance); the clamp slides without catching. Either fails: do not cut that bar."
 gauge_checks = [{ gauge = "micrometers", band_mm = [6.2992, 6.35] }]
 feed = "saw arm lowered by hand"
 
@@ -332,7 +332,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Return the cross slide to its mark, feed the compound, and repeat Op 110 until Ops 130 and 150 pass; the half-nuts stay closed until then."
+instruction = "Return the cross slide to its mark, feed the compound, and repeat Op 110 until Ops 130 and 140 pass; the half-nuts stay closed until then."
 
 [[setups.operations]]
 cut_kind = "other"
