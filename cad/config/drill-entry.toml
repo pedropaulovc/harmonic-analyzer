@@ -149,3 +149,23 @@ mitigation = "drilled_first"
 drill = "drill-30"
 before = ["drill-43"]
 reason = "The #30 pivot bore is drilled in solid (Setup 7) before the #43 set-screw tap drill breaks into it (Setup 8)."
+
+[[declared]]
+plan = "dt_cone_tip_gear_tl_cutter_bar"
+hole = "cross_hole"
+condition = "entry"
+mitigation = "spotted"
+drill = "drill-30"
+spot = "spot"
+setup = 4
+reason = "The #30 enters the bar's O.D.; the #2 centre drill spots it on the bar's top first (Setup 4)."
+
+[[declared]]
+plan = "dt_cone_tip_gear_tl_cutter_bar"
+hole = "cross_hole"
+condition = "side"
+mitigation = "drilled_first"
+drill = "drill-30"
+before = ["drill-43"]
+setup = 4
+reason = "The #30 cross hole is drilled in solid (Setup 4) before the #43 set-screw tap drill breaks into it from the cutting end (Setup 5)."

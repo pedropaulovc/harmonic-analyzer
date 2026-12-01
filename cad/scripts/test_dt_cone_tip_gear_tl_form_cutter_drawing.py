@@ -82,7 +82,7 @@ def test_the_printed_envelope_is_sheet_two_of_the_gear() -> None:
     assert part.DRAWING_DIMENSIONS[part.FORM_REFERENCE_SKETCH] == set(
         part.REFERENCE_DIMENSIONS
     )
-    assert f"{tip.PART_NUMBER}, SHEET 2" in part.SHEET_NOTES
+    assert f"{tip.PART_NUMBER}, SHEET 2" in part.DRAWING_NOTES
 
 
 def test_the_form_fits_the_rod_with_a_shoulder_each_side() -> None:
@@ -183,11 +183,19 @@ def test_the_flat_band_holds_zero_rake_and_the_tooth_space() -> None:
 
 
 def test_the_notes_state_facts_in_at_most_four_lines() -> None:
-    lines = part.SHEET_NOTES.splitlines()
+    lines = part.DRAWING_NOTES.splitlines()
     assert len(lines) <= 4
-    text = part.SHEET_NOTES.upper()
+    text = part.DRAWING_NOTES.upper()
     for method in ("GRIND", "STONE", "HONE", "QUENCH", "TEMPER AT"):
         assert method not in text, method
+
+
+def test_the_finish_prints_the_hardened_length_the_screw_needs() -> None:
+    """The title block's finish carries HARDENED_LENGTH_MAX, the length the
+    fixture's proof (j) keeps short of the set screw's cup."""
+    finish = _config.parts(part.STEM)["finish"]
+    assert f"{part.HARDENED_LENGTH_MAX / 25.4:.2f}".lstrip("0") in finish
+    assert "shank soft" in finish
 
 
 def test_the_draw_script_owns_placement_only() -> None:

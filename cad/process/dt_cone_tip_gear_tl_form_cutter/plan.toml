@@ -1,22 +1,473 @@
-# Placeholder process plan (owner 2026-11-19): the tools this part needs, from
-# quotes-2026-11-17-rev3.xlsx, until its traveler is written. Not enrolled in
-# _process_plans.TRAVELER_STEMS; see cad/process/README.md, "Placeholder plans".
+# Fly-cutter bit MHA-DT-37-TL-01 (qty 1), the DT6-FORM1 single-point form
+# tool that cuts MHA-DT-37's six tooth spaces, from the owned 1/8 in O1 drill
+# rod (stock.drill-rod-1-8, McMaster-Carr 8893K148). Its cutting end is
+# hardened (owner on #2527: "the cone-tip gear form cutter MHA-DT-37-TL-01
+# keeps its hardened cutting end").
+# Route: the bit is made on the end of a 3 in blank, so the flat is milled
+# and the form filed with a handle to hold (tl-panel review 2026-11-30,
+# F-10); it is cut to length before the soft trial cut, because any rod
+# left past the bar's far side would swing outside the tip's radius into
+# the work (traveler machinist review round 6):
+# - Setup 1, bench: hacksaw the 3 in blank.
+# - Setup 2, mill: the blank in a V-block in the vise, its end .30 in out;
+#   dt-cone-tip-gear-tl-form-cutter-01-flat-form mills the flat to centre
+#   with the 1/8 in end mill and scribes the form's outline on it with the
+#   engraving bit, the line just outside the form (machining-dfm.md, T006
+#   special cutter: the form is filed by hand and accepted by the gear it
+#   cuts).
+# - Setup 3, bench: file the form to the line with its front and side
+#   clearance, soft; saw the bit off and file it to length.
+# - Setup 4, lathe and mill: the soft trial cut on the MHA-DT-37 traveler.
+# - Setup 5, bench: harden the tip (torch in a firebrick chamber, oil; the
+#   bit held by its shank end in the chain-nose pliers, which stay on it
+#   through the quench and keep the shank soft) and
+#   temper it (a kitchen oven at 400 °F for 2 h; by colour without one):
+#   O1 quenched from about 1475 °F and tempered at 400 °F is 60-62 HRC
+#   (PRESCO O-1 data sheet, pmsteel.com, tempering table), held 1 h per inch
+#   of thickness, 2 h at least (Hudson Tool Steel O1 technical data); the
+#   colour fallback is the light straw of the same temper.
+# - Setup 6, bench: hone the face, oil.
+#
+# NC (cam:dt_cone_tip_gear_tl_form_cutter,
+# cad/process/dt_cone_tip_gear_tl_form_cutter/cam.py):
+# dt-cone-tip-gear-tl-form-cutter-01-flat-form. The program name, the
+# [parameters] and the milling_cuts names are a contract with that recipe.
+# Tool numbers are the places in the tools list among the mill's tools: T1
+# the 1/8 in end mill, T2 the engraving bit.
 title = "Cone Tip Gear Fly Cutter Bit"
-part = "MHA-DT-37-TL-01 Cone Tip Gear Fly Cutter Bit"
-revision = "placeholder"
-material = "AISI O1 oil-hardening tool steel drill rod, 1/8 in, ASTM A681"
-stock = "To be written"
+part = "{{cad.drawing_number}}"
+revision = "{{cad.revision}}"
+material = "AISI O1 drill rod, 1/8 in, annealed as supplied (drawing: {{cad.material_spec}})"
+stock = "Qty {{process.quantity:g}}. 1/8 in O1 drill rod: one blank {{process.blank_x_in:g}} in long. The soft trial cut: 1/4 in C360 rod, about 1 in per trial blank."
 shop = "../shop"
+stock_refs = ["drill-rod-1-8", "c360-round-1-4"]
+material_key = "lathe-o1-drill-rod"
+milling_material = "steel_o1"
+
+standing = true
+
+[[notes]]
+title = "This job"
+rows = [
+  ["Tip end", "TIP END: the blank's sawn end the form is made on (Setups 2-5); P1, the form's tip centre, is .02 in back from it until Setup 3 files that stock away."],
+  ["Face", "FACE: the milled flat, the cutting face."],
+  ["The form", "The face form is MHA-DT-37 sheet 2's tooth space (the bit's note 1). Print MHA-DT-37 sheet 2 at 20:1 for Setup 3; the scribed line is its outline on the face, .002 in outside it."],
+]
+
+[cad]
+file = "../../out/features/dt_cone_tip_gear_tl_form_cutter/features.toml"
+adapter = "drilled_block"
+part = "dt-cone-tip-gear-tl-form-cutter"
+
+[parameters]
+quantity = 1
+rod_dia_in = 0.125
+rod_dia_mm = 3.175
+# The blank the bit is cut from (stock_fit: envelope X, Y, Z; X the axis): a
+# 3 in length of the rod, the bit .44 off its end plus a handle.
+blank_x_in = 3.0
+blank_y_in = 0.125
+blank_z_in = 0.125
+# Setup 2 (mill, shop workholding.vise-pm-6, tools.v-blocks): one V-block
+# standing in the vise on a parallel, its V up and along the jaws, its top
+# at or above the jaw tops; the blank in the V, the tip end .30 in out past
+# the block's left end face, the block's clamp at its far (right) end.
+tip_overhang_mm = 7.62
+v_block_length_mm = 50.8
+v_block_half_width_mm = 19.05
+# P1 (the form's tip centre) stands this far back from the sawn end: the
+# end is filed square only by eye, so the form starts in clean, full rod.
+tip_stock_mm = 0.508
+# The V-block's top (and with it the jaw tops) over the rod's top, at most:
+# a 1/8 rod sits deep in the V. The keep-out boxes stand this high; moves to
+# and from the work run CLEAR_MM above it.
+v_block_top_over_rod_mm = 10.0
+# The clamp's yoke and screw at the block's far end: its keep-out starts
+# this far from the block's left face, and stands this high over the rod.
+clamp_from_face_mm = 38.1
+clamp_top_over_rod_mm = 40.0
+# Each tool stands at least this far out of its collet, so the spindle nose
+# (1.736 in OD, machines.pm-30mv) passes over the V-block and the jaw tops at
+# the deepest cut; cam.py checks it against both and against each tool's length.
+tool_projection_min_mm = 25.4
+endmill_oal_mm = 38.1
+# The flat: the face (cad.rod_dia/2 − the face's .0005 over the axis) under
+# Z0, in two levels; at each level the end mill sweeps once across the rod
+# along Y, its centre a radius short of the flat's end (P1's stock plus
+# FlatLength from the tip end), so its side cuts the flat's end wall
+# straight and its far side clears the rod's end in air. Material width
+# under the cutter: the flat's end from the tip end.
+flat_levels = 2
+face_z_mm = -1.5748
+flat_doc_mm = 0.7874
+flat_end_in = 0.10
+flat_end_x_mm = 0.9525
+flat_woc_mm = 2.54
+flat_y_mm = 3.675
+# The form's shoulders (the bit spec's SHOULDER_X and twice FLANK_END_Z):
+# back from P1 and across, for the setup 3 picture; cam.py checks both
+# against the declared form.
+shoulder_in = 0.0337
+shoulder_width_in = 0.0876
+# The 1/8 in end mill (shop tools.endmill-carbide-3fl-1-8.diameter_mm);
+# cam.py checks it. Speed authored, no source on record: the 1018 setting's
+# 2800 rpm (common.toml endmill-carbide-3fl-1-8-1018-cf; the PM-30MV's top
+# speed, about 92 ft/min, under carbide's range for annealed O1) at .001
+# in/tooth, the first row of prechips' feed-factor table: .001 × 3 × 2800 =
+# 8.4 in/min, in .031 in levels. The scribe's 1.0 in/min: ms.toml's
+# brass engraving feed (2.8 in/min at 2800 rpm) cut for annealed O1.
+endmill_dia_mm = 3.175
+endmill_rpm = 2800
+endmill_feed_per_min_mm = 213.36
+# The scribe: the engraving bit .001 in under the face; its 0.1 mm tip and
+# 30° V cut a line 0.114 mm wide there, run with its inner edge on the form
+# (the path 0.057 mm outside it).
+scribe_depth_mm = 0.0254
+scribe_offset_mm = 0.0568
+scribe_rpm = 2800
+scribe_feed_per_min_mm = 71.12
+scribe_plunge_per_min_mm = 35.56
+# Setup 2's X0: the 3D probe's effective ball radius (as dt_crank_pin); its
+# Y pick-ups and Z0 touch in the overhang, past the flat's end.
+probe_radius_mm = 1.395
+probe_x_mm = 4.5
+# Setup 3: the length's cut, a little long; filed back to BitLength.
+cut_off_in = 0.47
+# Setup 5: hardened from the tip back at most cad.flat_hardened_length_max_mm;
+# the temper colour is run from about .25 in back, in front of the pliers
+# on the shank's last .10.
+temper_heat_in = 0.25
+pliers_grip_in = 0.1
+# The as-quenched file test: hard at the flank wall, soft on the round
+# just behind the drawing's .15 hard limit, marked with the calipers. The set screw bears
+# on the shank at the bar's axis: P1 is the assembly's .100 stick-out
+# (dt_cone_tip_gear_tl_cutter_spec.STICK_OUT, .080-.120) plus the bar's
+# .1875 radius in front of it, about .29 back.
+screw_station_in = 0.29
+# The soft trial cut's floor: MHA-DT-37's floor Ø.0840-.0867 at its
+# largest (dt_cone_tip_gear_spec.FLOOR_LIMITS_MM), the shallowest legal
+# space, where the over-pins reading is judged.
+trial_floor_in = 0.0867
+# Setup 3's grip, 1 in back from the tip; Setup 6's, the shank from .15 in
+# back to its end, behind the flat's end (.10) so the hone lies on the face
+# clear of the jaws.
+file_grip_in = 1
+hone_grip_in = 0.15
 
 [[tools]]
-id = "needle-files-swiss"
+id = "hacksaw"
+name = "Junior hacksaw, 32 TPI"
+ref = "junior-hacksaw"
+
+[[tools]]
+id = "soft-jaws"
+name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
+ref = "soft-jaws-aluminium-5"
+
+[[tools]]
+id = "file"
+name = "Files"
+ref = "jig-files"
+
+[[tools]]
+id = "v-blocks"
+name = "V-block with its clamp"
+ref = "v-blocks"
+
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
+
+[[tools]]
+id = "endmill"
+name = "1/8 in 3-flute carbide end mill"
+ref = "endmill-carbide-3fl-1-8"
+
+[[tools]]
+id = "engraver"
+name = "Engraving bit, 30° V, .004 flat tip"
+ref = "engravers-esao-30-0-1"
+
+[[tools]]
+id = "needle-files"
 name = "Swiss needle files"
-ref = "needle-files-swiss"  # drawing cross-check 2026-11-19: file the tooth-space form (.0114-.0323)
+ref = "needle-files-swiss"
+
+[[tools]]
+id = "loupe"
+name = "10x measuring loupe with reticle"
+ref = "loupe-10x-reticle"
+
+[[tools]]
+id = "torch"
+name = "Hand propane/MAPP torch"
+ref = "torch-propane-hand"
+
+[[tools]]
+id = "magnet"
+name = "Magnet"
+ref = "magnet-pocket"
+
+[[tools]]
+id = "quench-oil"
+name = "Quench oil (canola)"
+ref = "quench-oil-canola"
+
+[[tools]]
+id = "anti-scale"
+name = "Anti-scale paste (boric acid)"
+ref = "anti-scale-boric"
+
+[[tools]]
+id = "hone"
+name = "Fine diamond hone, 600 grit or finer"
+ref = "diamond-hone-fine"
+
+[[tools]]
+id = "digital-angle-gauge"
+name = "Digital angle gauge"
+ref = "digital-angle-gauge"
+
+[[tools]]
+id = "pliers"
+name = "Chain-nose pliers, smooth jaws, 5 in"
+ref = "pliers-chain-nose-smooth"
+
+[[tools]]
+id = "firebricks"
+name = "Soft insulating firebricks, K23 or K26, 2.5 x 4.5 x 9 in"
+ref = "firebricks-soft-k23"
+
+[[tools]]
+id = "cutter-bar"
+name = "Fly cutter bar MHA-DT-37-TL-02"
+ref = "dt-cone-tip-cutter-bar"
+
+[[tools]]
+id = "pins"
+name = "Pin gauges, the .047 minus and the .047 plus"
+ref = "pin-gauges"
 
 [[setups]]
 machine_kind = "other"
-machine = "To be written"
-title = "Traveler to come"
+title = "Bench: the blank"
+uses = ["soft-jaws", "file"]
+machine = "Bench"
+holding = "Bench vise with aluminium soft jaws on the rod, the cut .5 in out of them."
+indexing = "none"
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+diagram = { file = "diagrams/blank.svg", alt = "To scale: the {{process.blank_x_in:g}} in blank sawn off the 1/8 rod, its sawn end (the tip end) filed square by eye." }
 
 [[setups.operations]]
-instruction = "Process not written yet."
+speed_kind = "other"
+tool = "hacksaw"
+drilling = "none"
+sizing = "other"
+instruction = "Saw a {{process.blank_x_in:g}} in blank off the 1/8 O1 rod. File one sawn end square by eye: the tip end. Take the burrs off both ends."
+
+[[setups]]
+machine_kind = "other"
+title = "Mill: the flat and the scribed form"
+uses = ["v-blocks", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+indexing = "none"
+machine_ref = "pm-30mv"
+holding = "One V-block stood on a parallel in the PM 6 in vise, its V up and running along the jaws, its top at or above the jaw tops, gripped on its sides. The blank in the V, the tip end to the LEFT, {{process.tip_overhang_mm:in.2dot}} in out past the block's left end face (calipers' depth rod), never under .27 nor over .33; the V-block's clamp tightened over the blank at the block's right end. Nothing under the overhang."
+datum = "Program dt-cone-tip-gear-tl-form-cutter-01-flat-form (`cam:dt_cone_tip_gear_tl_form_cutter`). `G54`: X0 the tip end, +X along the blank toward the block; Y0 the blank's axis, +Y toward the fixed jaw; Z0 the blank's top. The file starts with an `M6` for the end mill."
+diagram = { file = "diagrams/mill.svg", alt = "dt-cone-tip-gear-tl-form-cutter-01-flat-form, to scale, from the front and from above: the blank in the V-block, the tip end {{process.tip_overhang_mm:in.2dot}} in out past its left face; T1 mills the flat from the tip end back {{process.flat_end_in:.2dot}}; T2 scribes the form's outline on it, P1 {{process.tip_stock_mm:in.2dot}} back from the end." }
+envelope = "other"
+vise_hold = "other"
+beam = { axis = "x", hold = "cantilever", extent_mm = [0, 76.2], clamp_mm = ["{{process.tip_overhang_mm}}", 50.8], section_mm = { diameter = "{{process.rod_dia_mm}}" } }
+
+[[setups.operations]]
+instruction = "`G54` Y0 the blank's axis: 3D probe on both sides of the overhang."
+instruction_detailed = "3D probe in, its ball level with the blank's axis at X about .18 in from the tip end: from the −Y side, `G10 L20 P1 Y0`; jog Z up clear, then from the +Y side `G10 L20 P1 Y(half the DRO's work Y reading)`."
+
+[[setups.operations]]
+instruction = "`G54` X0 the tip end: 3D probe toward +X on the blank's axis."
+instruction_detailed = "Jog Z up until the ball clears the blank's top; X left until the ball is about .2 in left of the tip end; MDI `G0 Y.0000`; jog Z down to the blank's axis height; touch the tip end toward +X: `G10 L20 P1 X-{{process.probe_radius_mm:in.4dot}}`. Jog X left .2 in and Z up clear."
+
+[[setups.operations]]
+instruction = "`G54` Z0: the blank's top past the flat, the 3D probe over the axis. Probe out."
+instruction_detailed = "MDI `G0 X{{process.probe_x_mm:in.4dot}} Y.0000`: over the blank, past where the flat will end; ball over the blank's top: `G10 L20 P1 Z0`. Probe out."
+
+[[setups.operations]]
+speed_kind = "spindle"
+fluid = "mill"
+tool = "endmill"
+drilling = "none"
+sizing = "other"
+instruction = "Run dt-cone-tip-gear-tl-form-cutter-01-flat-form (`M6 T1`, the 1/8 in end mill at least {{process.tool_projection_min_mm:in.2dot}} in out of the collet; set {{process.endmill_rpm:g}}): it sweeps across the blank along Y, {{process.flat_levels:g}} levels to Z{{process.face_z_mm:in.4dot}}, milling the flat from the tip end back {{process.flat_end_in:.2dot}}."
+rpm = 2800
+feed = "{{process.endmill_feed_per_min_mm:in.1f}} in/min"
+milling_cuts = [
+  { name = "flat", kind = "end", phase = "finish", cutter_dia_mm = "{{process.endmill_dia_mm}}", flutes = 3, rpm = 2800, feed_mm_min = "{{process.endmill_feed_per_min_mm}}", axial_doc_mm = "{{process.flat_doc_mm}}", radial_woc_mm = "{{process.flat_woc_mm}}", traverse_mm = [0, "{{process.flat_woc_mm}}"] },
+]
+
+[[setups.operations]]
+speed_kind = "spindle"
+fluid = "mill"
+tool = "engraver"
+drilling = "none"
+sizing = "other"
+instruction = "Same file, `M6 T2` (the engraving bit, at least {{process.tool_projection_min_mm:in.2dot}} in out of the collet; set {{process.scribe_rpm:g}}): it scribes the form's outline on the flat, {{process.scribe_depth_mm:in.3dot}} in deep, dry, the line just outside the form: from the rod's edge along one shoulder, round the tip and back to the other edge."
+diagram = { file = "diagrams/scribe.svg", alt = "To scale, enlarged: the face from above, T2's tip on the scribed line just outside the form, its path arrowed from one rod edge along the shoulder, round the tip and out along the other shoulder." }
+rpm = 2800
+feed = "{{process.scribe_feed_per_min_mm:in.1f}} in/min"
+milling_cuts = [
+  { name = "scribe", kind = "slot", phase = "finish", cutter_dia_mm = 0.1, flutes = 1, rpm = 2800, feed_mm_min = "{{process.scribe_feed_per_min_mm}}", axial_doc_mm = "{{process.scribe_depth_mm}}", radial_woc_mm = 0.1, traverse_mm = [0, 1.4] },
+]
+
+[[setups.operations]]
+instruction = "The program has ended with the spindle stopped. Unclamp the blank; mike across the flat to the rod's far side."
+inspection = "Flat to far side {{cad.flat_depth_min_in:.3dot}}–{{cad.flat_depth_max_in:.3dot}}; flat {{cad.flat_length_min_in:.2dot}}–{{cad.flat_length_max_in:.2dot}} back from P1 (the program's path, not gauged)."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.flat_depth_band_mm}}" }]
+
+[[setups.operations]]
+instruction = "Outside {{cad.flat_depth_min_in:.3dot}}–{{cad.flat_depth_max_in:.3dot}}: Z0 was off; saw a new blank (Setup 1) and run this setup again."
+
+[[setups]]
+machine_kind = "other"
+title = "Bench: file the form to the line"
+uses = ["soft-jaws", "loupe", "digital-angle-gauge", "file"]
+machine = "Bench"
+holding = "Bench vise with aluminium soft jaws on the blank {{process.file_grip_in:g}} in back from the tip end, the face up and level (a parallel laid flat on the face, overhanging the tip; the digital angle gauge on the parallel reads 0°)."
+indexing = "none"
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+diagram = { file = "diagrams/form.svg", alt = "To scale, enlarged: the face with the scribed line just outside the form: the tip (P1, {{process.tip_stock_mm:in.2dot}} back from the end), the flanks running out to the shoulders {{process.shoulder_in:.4dot}} back from P1 and {{process.shoulder_width_in:.4dot}} apart; the waste between the line and the sawn end." }
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "needle-files"
+drilling = "none"
+sizing = "other"
+instruction = "File the waste outside the line away: the stock past the tip, then each side down to the shoulders. Stop .002 short of the line; check under the loupe."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "needle-files"
+drilling = "none"
+sizing = "other"
+instruction = "File each flank and the tip down to the line, the wall leaning in {{cad.flat_side_clearance_deg:g}}° on the flanks and back {{cad.flat_front_clearance_deg:g}}° at the tip under the face (the digital angle gauge stuck on the file's side reads the tilt). Stop when the line just vanishes: under the loupe, straight down, no wall shows outside the edge and the edge matches the 20:1 print of MHA-DT-37 sheet 2, the flanks running on to the shoulders."
+inspection = "Form: MHA-DT-37 sheet 2's tooth space, to the line; clearances {{cad.flat_front_clearance_deg:g}}° front and {{cad.flat_side_clearance_deg:g}}° side (the file's tilt, not gauged on the bit). Accepted by the trial cut."
+gauge_checks = "other"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "hacksaw"
+drilling = "none"
+sizing = "other"
+instruction = "Mark the blank {{process.cut_off_in:.2dot}} in back from P1 with the calipers. Grip it by the rest of the blank, away from the tip, the mark about .25 in out of the jaws, and saw on the jaws' side of the mark."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "file"
+drilling = "none"
+sizing = "other"
+instruction = "Grip the bit in the soft jaws by its middle, the shank end up. File the shank end square."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "file"
+drilling = "none"
+sizing = "other"
+instruction = "With the calipers' jaws over P1 and the shank end (the jaws flat, never on the edge), file the shank end back to the length; then break its edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
+inspection = "P1 to shank end {{cad.rod_length_min_in:.2dot}}–{{cad.rod_length_max_in:.2dot}}."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rod_length_band_mm}}" }]
+
+[[setups]]
+machine_kind = "other"
+title = "Lathe and mill: the soft trial cut"
+uses = ["cutter-bar", "pins"]
+machine = "PM-1127VF-LB lathe, then PM-30MV CNC, as the MHA-DT-37 traveler"
+holding = "The trial blank is held, zeroed and cut as the MHA-DT-37 traveler holds, zeroes and cuts its gear blank: this setup follows that traveler's turning and gear-cutting setups, the bit (soft, cut to length) in MHA-DT-37-TL-02 as the cutter."
+indexing = "none"
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+diagram = { file = "diagrams/trial.svg", alt = "To scale: the C360 trial blank end-on, OD .1696; the soft bit in MHA-DT-37-TL-02 cutting one space down to the floor Ø{{process.trial_floor_in:.4dot}}, its feed arrowed." }
+
+[[setups.operations]]
+instruction = "Trial, soft: fit the bit in MHA-DT-37-TL-02 by the MHA-DT-37-TL-00 fitting sheet."
+
+[[setups.operations]]
+instruction = "On the lathe, as the MHA-DT-37 traveler turns its gear blank: turn a trial blank of the 1/4 C360 rod to the MHA-DT-37 OD .1696."
+
+[[setups.operations]]
+instruction = "On the mill, as the MHA-DT-37 traveler cuts its gear: cut two opposite spaces in the trial blank with this bit, to its floor Ø{{process.trial_floor_in:.4dot}} (the floor's largest). Mike it over two Ø.047 pins in opposite spaces; ink a flank with a marker and cut it again for rub marks."
+inspection = "Trial over pins .2023–.2048 with the micrometer (MHA-DT-37 gear data); no rub marks behind the edge on a marker-inked flank."
+diagram = { file = "diagrams/pins.svg", alt = "To scale: the trial blank with both spaces cut, a Ø.047 pin in each, the micrometer (schematic) over the pins reading .2023–.2048." }
+gauge_checks = "other"
+
+[[setups.operations]]
+instruction = "Within .2023–.2048 and no rub marks: go on to Setup 5. Over .2048 at Ø{{process.trial_floor_in:.4dot}}: the form is narrow; saw a new blank (Setup 1). Under .2023: file the form's flanks a little narrower to the print, then Op 140 again and a new trial blank. Rub marks: file that wall's lean deeper, then Op 140 again and a new trial blank."
+
+[[setups]]
+machine_kind = "other"
+title = "Bench: harden and temper the tip"
+uses = ["torch", "magnet", "quench-oil", "anti-scale", "firebricks", "pliers", "file", "hone"]
+machine = "Bench, on a non-combustible surface (concrete or a steel plate), away from anything that burns"
+holding = "Chain-nose pliers on the bit's shank end, its last {{process.pliers_grip_in:.2dot}} in the jaws; the pliers stay on it through the quench and draw heat out of the shank. Three firebricks stood as a small chamber open at the front: two on edge as walls about 1 in apart, one across them as the roof; a fourth as its back if it is to hand. The bit enters the open front, the tip just inside the mouth."
+indexing = "none"
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+diagram = { file = "diagrams/harden.svg", alt = "To scale, from the side, the near wall not drawn: the firebrick chamber open at the front; the bit in from the front in the pliers by its shank end, the tip just inside the mouth; the torch's flame on the last .15 in from below; the magnet beside the tip." }
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "torch"
+drilling = "none"
+sizing = "other"
+instruction = "Brush anti-scale paste on the last .25 of the tip. Hold the tip in the chamber's mouth; play the flame on only the last {{cad.flat_hardened_length_max_mm:in.2dot}}, from below and the shank side, never on the edge, until the magnet no longer pulls the tip, then about 10 s more to soak."
+
+[[setups.operations]]
+instruction = "Plunge the bit, still in the pliers, straight down into the quench oil at once, point first, the pliers' tips in the oil with it; stir in small circles until it is cool, then open the pliers. Wipe it clean. As quenched, a file run lightly along a flank's wall, below the face and away from the edge, skates; mark {{cad.flat_hardened_length_max_mm:in.2dot}} back from the tip with the calipers: on the round just behind the mark it bites (the set screw bears about {{process.screw_station_in:.2dot}} back)."
+diagram = { file = "diagrams/quench.svg", alt = "To scale, from the side: the bit still in the chain-nose pliers by its shank end, plunged point first into the quench oil, the pliers' tips in the oil with it." }
+inspection = "As quenched: tip file-hard over at most {{cad.flat_hardened_length_max_mm:in.2dot}} in; the shank soft where the set screw bears ({{cad.finish}})."
+gauge_checks = "other"
+
+[[setups.operations]]
+instruction = "The file skates behind the {{cad.flat_hardened_length_max_mm:in.2dot}} mark: the hard zone is too long. In the pliers, heat the whole bit to red in the mouth, set it down on the chamber's floor, close the mouth with a brick and let it cool there (annealed), then harden again from Op 180 with the flame on a shorter zone. The file bites the flank: harden again from Op 180."
+
+[[setups.operations]]
+instruction = "Temper at once, as soon as the bit is cool enough to hold: rub the face bright on the hone, lay the bit on a baking tray in a kitchen oven at 400 °F for 2 hours, then let it cool in air. The face comes out light straw; the file still skates on the flank wall."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "torch"
+drilling = "none"
+sizing = "other"
+instruction = "Without an oven, temper by colour: rub the face bright on the hone; with the pliers on the shank end again, heat the shank gently about {{process.temper_heat_in:.2dot}} in back from the tip, watching the face: when light straw reaches the tip, quench at once."
+
+[[setups.operations]]
+instruction = "Past straw at the tip (brown or blue), or a file that bites the flank wall after tempering: harden again from Op 180."
+
+[[setups]]
+machine_kind = "other"
+title = "Bench: hone, check, oil"
+uses = ["soft-jaws", "loupe", "digital-angle-gauge"]
+machine = "Bench"
+holding = "Bench vise with aluminium soft jaws on the bit's shank, from {{process.hone_grip_in:.2dot}} in back from the tip to the shank end, the face up and level (the hone laid flat on the face, the digital angle gauge on the hone reads 0°); the jaws stay behind the flat's end, clear of the hone."
+indexing = "none"
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+diagram = { file = "diagrams/finish.svg", alt = "To scale: the bit in the soft jaws from {{process.hone_grip_in:.2dot}} in back from the tip to its shank end, the face up; the hone (schematic) flat on the face, its edge at the flat's end." }
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "hone"
+drilling = "none"
+sizing = "other"
+instruction = "Lay the fine diamond hone flat on the face, its edge at the flat's end, clear of the round behind it; a few light strokes across the face, no rocking. Under the loupe the edges are keen, with no burr and no rounding; the face is bright to the edge."
+inspection = "Zero rake face; cutting edges sharp, no burr (note 2)."
+gauge_checks = "other"
+
+[[setups.operations]]
+instruction = "Wipe on {{fluid.rust}} against rust. Bag the bit with its number, the tip in a short length of tube."

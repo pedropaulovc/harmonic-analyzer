@@ -534,7 +534,7 @@ cite = ["McMaster-Carr packing list, PO 1103PCAMPOS (8227120-01, 11/03/2026), li
 [stock.drill-rod-1-8]
 form = "round_bar"
 material = "AISI O1 tool steel rod, oil-hardening, tight tolerance"
-note = "Bought (McMaster-Carr PO 1103PCAMPOS, packing list line 75): 8893K148 tight-tolerance oil-hardening O1 tool steel rod, .1250 in diameter, 3 ft, 1 each. Allocation: dt-crank-pinion-pin (MHA-DT-29), one .56 in pin (dt_crank_pinion_pin_spec.PIN_LEN 14.224 mm) plus facing, parting and a chucking end, diameter as supplied; and a 6 in vise rod kept with the mill vise (traveler rule T22: the round at the moving jaw in pd-platen-bottom-guide, pd-platen-guide, ms-stop-block and sm-knife-mount)."
+note = "Bought (McMaster-Carr PO 1103PCAMPOS, packing list line 75): 8893K148 tight-tolerance oil-hardening O1 tool steel rod, .1250 in diameter, 3 ft, 1 each. Allocation: dt-crank-pinion-pin (MHA-DT-29), one .56 in pin (dt_crank_pinion_pin_spec.PIN_LEN 14.224 mm) plus facing, parting and a chucking end, diameter as supplied; a 6 in vise rod kept with the mill vise (traveler rule T22: the round at the moving jaw in pd-platen-bottom-guide, pd-platen-guide, ms-stop-block and sm-knife-mount; MHA-DT-37-TL-02 checks its cross hole with it); and a 3 in blank for the MHA-DT-37-TL-01 form-cutter bit."
 dia_in = [0.125]
 length_in = [36.0]
 status = "on_hand"

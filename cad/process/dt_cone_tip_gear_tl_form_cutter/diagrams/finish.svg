@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, side view, to scale at 400 px/in: the hardened bit (1/8 rod, process.rod_dia_in, .44 long, cut to length in Setup 3) in the bench vise's soft jaws (schematic) from .15 back from the tip (process.hone_grip_in) to past its shank end, the face up; the fine diamond hone (schematic plate, to a break line) flat on the face, its edge at the flat's end (.08 from P1), stroked across the face. -->
+  <rect class="paper" x="0" y="0" width="760" height="300"/>
+  <text class="title" x="20" y="22">Setup 6: hone the face flat, the hone's edge at the flat's end (to scale, 400 px/in)</text>
+  <path class="part-kept" d="M300 169.8L332 169.8L332 145L476 145L476 195L300 195Z"/>
+  <path class="cutter" d="M60 139.8L63 143.55L60 147.3L63 151.05L60 154.8L63 158.55L60 162.3L63 166.05L60 169.8L332 169.8L332 139.8Z"/>
+  <rect class="clamp" x="360" y="115" width="380" height="30"/>
+  <rect class="clamp" x="360" y="195" width="380" height="30"/>
+  <text class="label" x="60" y="60">fine diamond hone (schematic), flat on the face, stroked across;</text>
+  <text class="label" x="60" y="76">its edge at the flat's end, clear of the round</text>
+  <line class="leader" x1="60" y1="80" x2="328" y2="141.8"/>
+  <circle class="leader-dot" cx="328" cy="141.8" r="2"/>
+  <text class="label" x="120" y="280">the face, up (P1 at the tip, left)</text>
+  <line class="leader" x1="120" y1="268" x2="310" y2="171.8"/>
+  <circle class="leader-dot" cx="310" cy="171.8" r="2"/>
+  <text class="label" x="510" y="40">soft jaws (schematic), .15 back</text>
+  <text class="label" x="510" y="56">from the tip to past the shank end</text>
+  <line class="leader" x1="510" y1="60" x2="510" y2="115"/>
+  <circle class="leader-dot" cx="510" cy="115" r="2"/>
+  <text class="label" x="560" y="280">the bit's shank end, inside the jaws</text>
+  <line class="leader" x1="560" y1="268" x2="476" y2="189"/>
+  <circle class="leader-dot" cx="476" cy="189" r="2"/>
+</svg>

@@ -129,20 +129,30 @@ if tip.CUTTER_RUNOFF_MM <= 0.0:
 # 1/8 is the smallest stock drill rod that holds the full finite form (2.225
 # mm wide at the shoulders) with a shoulder each side.  Supplied ground to the
 # drill rod's +/-.0005 (dt_pinion_cam_pin_spec's convention); the band is the
-# slip fit in the bar's reamed cross hole.
+# slip fit in the bar's #30 drilled cross hole.
 BIT_DIA = 3.175  # .1250
 BIT_DIA_PLACES = 4
 BIT_DIA_TOL = 0.0127  # +/-.0005, as supplied
 BIT_RADIUS = BIT_DIA / 2.0
 BIT_DIA_LIMITS = (BIT_DIA - BIT_DIA_TOL, BIT_DIA + BIT_DIA_TOL)
-# Shank end to P1, .XX: the fixture's stick-out leaves the tail inside the bar.
-BIT_LENGTH = 11.43  # .45
+# Shank end to P1, .XX: across its title-block band and the stick-out window
+# the tail stays inside the bar, past the screw (the fixture's proof (e)).
+BIT_LENGTH = 11.176  # .44
 BIT_LENGTH_PLACES = 2
+BIT_LENGTH_TOL = 0.254  # +/-.01, the title block's .XX row
 # The rod as revolved runs this far past P1; the form cut takes it back.
 TIP_STOCK = 0.254
-# Flat to centre: from P1 back past the gear blank's reach, .XX.
-FLAT_LENGTH = 1.524  # .06
+# Flat to centre: from P1 back past the gear blank's reach, .XX.  At its
+# title-block short end the full round behind the flat, swung at the
+# shortest stick-out, still clears the blank's OD at full depth (the
+# fixture's proof (h); at .05 it touched: tl-panel CT-07).
+FLAT_LENGTH = 2.032  # .08
 FLAT_LENGTH_PLACES = 2
+FLAT_LENGTH_TOL = 0.254  # +/-.01, the title block's .XX row
+# Only the cutting end is hardened (the owner's #2527 ruling): at most this
+# far back from P1, short of where the set screw's cup bears at the shortest
+# stick-out (the fixture's proof (j)), so the cup still bites soft steel.
+HARDENED_LENGTH_MAX = 3.81  # .15
 # The flat's depth, printed as what stays: the flat to the rod's far side,
 # read with a micrometer, a plain .063 on the title block's .XXX grid and
 # band, so the face (the cutting edge) stands FACE_HEIGHT (.0005) above the
@@ -451,13 +461,13 @@ DIMENSION_CALLOUTS: dict[str, str] = {
     "FrontClearance": "FRONT CLEARANCE",
     "SideClearance": "SIDE CLEARANCE,\nBOTH FLANKS",
 }
-SHEET_NOTES = "\n".join(
+DRAWING_NOTES = "\n".join(
     (
         f"1. FACE FORM: TOOTH SPACE OF {GEAR_NUMBER}, SHEET 2 (P1-P17), CENTERED ON BIT AXIS.",
         "2. ZERO RAKE; CUTTING EDGES SHARP, NO BURR.",
-        f"3. ACCEPT BY THE GEAR IT CUTS: {GEAR_NUMBER} OVER-PINS AND ASSEMBLY BACKLASH.",
+        f"3. ACCEPT BY THE GEAR IT CUTS: {GEAR_NUMBER} OVER PINS, THEN ITS MESH AT ASSEMBLY.",
     )
 )
-if len(SHEET_NOTES.splitlines()) > 4:
+if len(DRAWING_NOTES.splitlines()) > 4:
     raise AssertionError("at most four note lines")
 ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 5:1"

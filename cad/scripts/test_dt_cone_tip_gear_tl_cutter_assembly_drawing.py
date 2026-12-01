@@ -134,19 +134,41 @@ def test_the_sheet_is_bom_balloons_and_one_action_steps() -> None:
     # names the tool it is read with and its acceptance.
     (setting,) = (step for step in steps if "SET THE STICK-OUT" in step)
     assert "LIMITS" in setting and "(CALIPER)" in setting and "FACE" not in setting
-    (squaring,) = (step for step in steps if "PARALLEL" in step)
-    assert "SQUARE" in squaring and "NO LIGHT" in squaring
+    (squaring,) = (step for step in steps if "1-2-3 BLOCK" in step)
+    assert "SURFACE PLATE" in squaring and "NO LIGHT" in squaring
     assert cite not in squaring
+    # The screw starts snug before either setting, so the bit holds while
+    # they are made (tl-panel CT-08).
+    (start,) = (step for step in steps if "START ITEM 3" in step)
+    assert steps.index(start) < steps.index(setting) < steps.index(squaring)
     # Item 3 clamps item 2's plain round at an adjustable setting (rule 23's
     # adjustable-clamp row): the step names what it bears on, and later steps
-    # check the clamp holds and the setting survived it, each on its own.
+    # check the clamp holds and both settings survived it.
     (clamp,) = (step for step in steps if "TIGHTEN ITEM 3" in step)
     assert "ITEM 2'S ROUND" in clamp
     after = steps[steps.index(clamp) + 1 :]
-    assert any("DOES NOT TURN OR SLIDE BY HAND" in step for step in after)
+    assert any("DOES NOT TURN OR SLIDE" in step for step in after)
     assert any(
-        cite in step and "LIMITS" in step and "(CALIPER)" in step for step in after
+        cite in step
+        and "LIMITS" in step
+        and "(CALIPER)" in step
+        and "NO LIGHT" in step
+        for step in after
     )
+
+
+def test_the_setting_proofs_book_every_band() -> None:
+    """tl-panel review: the tail across the bit length's band, the face's
+    offset with the cross hole's, the round behind the flat, the spindle
+    nose over the gear's axis and the screw's cup on soft shank."""
+    assert 0.0 < fixture.RAKE_ERROR_DEG_MAX <= fixture.RAKE_ERROR_DEG_LIMIT
+    assert fixture.FACE_OFFSET_MAX == pytest.approx(
+        fixture.bit.FLAT_FACE_OFFSET_MAX + fixture.bar.CROSS_HOLE_OFFSET_MAX
+    )
+    assert fixture.SHANK_SWEEP_CLEARANCE_MIN >= 0.25
+    assert fixture.bar.NOSE_RISE_MIN >= fixture.NOSE_RISE_REQUIRED
+    assert fixture.CUP_FROM_P1_MIN - fixture.bit.HARDENED_LENGTH_MAX >= 1.27
+    assert fixture.bar.SET_SCREW_PROUD_MAX < 0.0
 
 
 def test_the_references_are_the_spec_values_at_the_spec_places() -> None:

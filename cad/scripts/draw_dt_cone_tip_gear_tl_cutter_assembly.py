@@ -85,10 +85,11 @@ if SPEC.layout is not DrawingLayout.LANDSCAPE:
     raise AssertionError("the fly-cutter sheets must remain landscape")
 
 DRAWING_NUMBER = fixture.DRAWING_NUMBER
-# A Ø.375 x 1.75 bar with a .10 stick-out: 3:1 prints the stick-out 7.6 mm.
-SHEET_SCALE = (3.0, 1.0)
-VIEW_SCALE = (3, 1)
-ISO_SCALE = (2, 1)
+# A Ø.375 x 2.50 bar with a .10 stick-out: 2:1 stands the bar 127 mm tall
+# inside the border and prints the stick-out 5.1 mm.
+SHEET_SCALE = (2.0, 1.0)
+VIEW_SCALE = (2, 1)
+ISO_SCALE = (3, 2)
 _S = VIEW_SCALE[0] / VIEW_SCALE[1] / 1000.0
 # Sheet 1 carries the assembled views, BOM, settings and steps; sheet 2 the
 # exploded view, at the same scale.
@@ -135,20 +136,20 @@ if set(FRONT_ITEMS) | set(BOTTOM_ITEMS) != set(BOM_COMPONENTS):
 _STATION = fixture.bar.CROSS_HOLE_STATION
 # The bar's axis as an owned centreline, end to end with a short overrun.
 AXIS_ENDS_MM = ((0.0, -2.0, 0.0), (0.0, fixture.bar.BAR_LENGTH + 2.0, 0.0))
-# Both texts right of P1 (about 0.11-0.14 m), outside their extension lines,
+# Both texts right of P1 (about 0.10-0.13 m), outside their extension lines,
 # so no extension line strikes a text and no text sits on the bar: the
 # stick-out 18 mm over the bit, the swing radius 18 mm above it (its
 # extension line up from P1 passes left of the stick-out's text), both left
 # of the isometric.
-_SETTINGS_TEXT_X = FRONT_ORIGIN[0] + (fixture.SWING_RADIUS + 7.0) * _S
+_SETTINGS_TEXT_X = FRONT_ORIGIN[0] + (fixture.SWING_RADIUS + 10.5) * _S
 SETTINGS_TEXT_XY = {
     fixture.STICK_OUT_DIMENSION: (
         _SETTINGS_TEXT_X,
-        FRONT_ORIGIN[1] + (_STATION + 6.0) * _S,
+        FRONT_ORIGIN[1] + (_STATION + 9.0) * _S,
     ),
     fixture.SWING_RADIUS_DIMENSION: (
         _SETTINGS_TEXT_X,
-        FRONT_ORIGIN[1] + (_STATION + 12.0) * _S,
+        FRONT_ORIGIN[1] + (_STATION + 18.0) * _S,
     ),
 }
 SETTINGS_EXPECTED_MM = {

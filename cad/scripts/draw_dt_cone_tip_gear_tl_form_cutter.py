@@ -43,9 +43,128 @@ from _drawing_hidden_sketches import curate_view_dimensions
 from _drawing_projection import model_point_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
 from _machinist_review_mode import MachinistReviewMode
 from _paths import CAD_ROOT
+from _printed_limits import limits
 from _session import run_build
+
+# --- Requirement declarations (cad/out/features/dt_cone_tip_gear_tl_form_cutter)
+# Seat-free requirement metadata for the traveler (adapter drilled_block), in
+# the model frame: the bit's axis along X, P1 (the origin) at the tip, the
+# shank end at x = -BitLength; the face (zero rake) FACE_HEIGHT above the
+# axis, facing +Y.  The form's outline is the face section the sheet's note 1
+# names (MHA-DT-37 sheet 2), sampled for the traveler's scribed line; its
+# widths are the sheet's references.  The declarations print nothing.
+_P = part.DRAWING_PRECISION_BY_NAME
+_SPEC = "dt_cone_tip_gear_tl_form_cutter_spec"
+_FRAME = ("build_dt_cone_tip_gear_tl_form_cutter", "__frame__")
+_FORM_SOURCES = (
+    (_SPEC, "upper_edge_mm"),
+    (_SPEC, "SHOULDER_X"),
+    (_SPEC, "FLANK_END_Z"),
+    (_SPEC, "BIT_RADIUS"),
+)
+
+
+def _form_outline() -> list[list[float]]:
+    """The face form, face (x, z) mm: from the rod's +Z side along the
+    shoulder, out the upper flank to P1 and back down the lower flank to
+    the rod's -Z side."""
+    upper = [[round(x, 4), round(z, 4)] for x, z in reversed(part.upper_edge_mm(24))]
+    lower = [[x, -z] for x, z in reversed(upper[:-1])]
+    shoulder = round(part.SHOULDER_X, 4)
+    edge = round(part.BIT_RADIUS, 4)
+    return [[shoulder, edge], *upper, *lower, [shoulder, -edge]]
+
+
+part_metadata(
+    model_sources=(_FRAME, (_SPEC, "BIT_LENGTH"), (_SPEC, "FACE_HEIGHT")),
+    precision_sources=((_SPEC, "DRAWING_PRECISION"),),
+)
+# The shank end, faced to BitLength (.XX) from P1.
+requirement(
+    "shank_end",
+    kind="face",
+    faces=(PlanarFace((-1.0, 0.0, 0.0), part.BIT_LENGTH),),
+    requirements=("plane",),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "x", "value": -part.BIT_LENGTH},
+            (_FRAME, (_SPEC, "BIT_LENGTH")),
+        )
+    },
+)
+# The 1/8 drill rod as supplied (BitDia, STOCK, AS SUPPLIED), shank end to
+# P1 (BitLength, .XX).
+requirement(
+    "rod",
+    kind="outside_cylinder",
+    faces=(CylinderFace(part.BIT_DIA),),
+    requirements=("length",),
+    fields={
+        "at": ([-part.BIT_LENGTH, 0.0, 0.0], (_FRAME, (_SPEC, "BIT_LENGTH"))),
+        "axis": ([1.0, 0.0, 0.0], (_FRAME,)),
+        "dia_ref": (part.BIT_DIA, ((_SPEC, "BIT_DIA"),)),
+        "length": (
+            limits(part.BIT_LENGTH, _P["BitLength"], unit=part.UNIT),
+            ((_SPEC, "BIT_LENGTH"), (_SPEC, "UNIT"), (_SPEC, "DRAWING_PRECISION")),
+        ),
+        "length_nominal": (part.BIT_LENGTH, ((_SPEC, "BIT_LENGTH"),)),
+    },
+    precision={"length": _P["BitLength"]},
+)
+# The flat to centre: the face, FlatLength (.XX) back from P1, FlatDepth
+# (.XXX) from the face to the rod's far side (the micrometer's reading). The
+# face carries the form (note 1): its outline, its widths (references), its
+# clearances (FrontClearance, SideClearance, whole degrees at the title
+# block's angular row) and the cutting end's hardened length (the registry's
+# finish); one feature, as no native face may be claimed twice.
+requirement(
+    "flat",
+    kind="flat",
+    faces=(PlanarFace((0.0, 1.0, 0.0), part.FACE_HEIGHT),),
+    requirements=("length", "depth"),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "y", "value": part.FACE_HEIGHT},
+            (_FRAME, (_SPEC, "FACE_HEIGHT")),
+        ),
+        "length": (
+            limits(part.FLAT_LENGTH, _P["FlatLength"], unit=part.UNIT),
+            ((_SPEC, "FLAT_LENGTH"), (_SPEC, "UNIT"), (_SPEC, "DRAWING_PRECISION")),
+        ),
+        "length_nominal": (part.FLAT_LENGTH, ((_SPEC, "FLAT_LENGTH"),)),
+        "depth": (
+            limits(part.FLAT_DEPTH, _P["FlatDepth"], unit=part.UNIT),
+            ((_SPEC, "FLAT_DEPTH"), (_SPEC, "UNIT"), (_SPEC, "DRAWING_PRECISION")),
+        ),
+        "depth_nominal": (part.FLAT_DEPTH, ((_SPEC, "FLAT_DEPTH"),)),
+        "outline": (_form_outline(), _FORM_SOURCES),
+        "tip_width_ref": (part.TIP_WIDTH, ((_SPEC, "TIP_WIDTH"),)),
+        "junction_width_ref": (part.JUNCTION_WIDTH, ((_SPEC, "JUNCTION_WIDTH"),)),
+        "junction_depth_ref": (part.JUNCTION_DEPTH, ((_SPEC, "JUNCTION_DEPTH"),)),
+        "form_width_ref": (part.FORM_WIDTH, ((_SPEC, "FORM_WIDTH"),)),
+        "form_depth_ref": (part.FORM_DEPTH, ((_SPEC, "FORM_DEPTH"),)),
+        "shoulder_x": (part.SHOULDER_X, ((_SPEC, "SHOULDER_X"),)),
+        "flank_end_z": (part.FLANK_END_Z, ((_SPEC, "FLANK_END_Z"),)),
+        "front_clearance_deg": (
+            part.FRONT_CLEARANCE_DEG,
+            ((_SPEC, "FRONT_CLEARANCE_DEG"),),
+        ),
+        "side_clearance_deg": (
+            part.SIDE_CLEARANCE_DEG,
+            ((_SPEC, "SIDE_CLEARANCE_DEG"),),
+        ),
+        "hardened_length_max_mm": (
+            part.HARDENED_LENGTH_MAX,
+            ((_SPEC, "HARDENED_LENGTH_MAX"),),
+        ),
+    },
+    precision={"length": _P["FlatLength"], "depth": _P["FlatDepth"]},
+)
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
 MACHINIST_REVIEW = MachinistReviewMode.ENFORCE
@@ -58,8 +177,8 @@ OUTPUTS = DrawingOutputs(
 )
 SLDDRW, PDF, PNG = OUTPUTS.slddrw, OUTPUTS.pdf, OUTPUTS.png
 
-# A Ø.125 x .45 rod whose tip is .011 wide: 10:1 prints the tip 2.9 mm and
-# the whole bit 114 mm long.
+# A Ø.125 x .44 rod whose tip is .011 wide: 10:1 prints the tip 2.9 mm and
+# the whole bit 112 mm long.
 SHEET_SCALE = (10.0, 1.0)
 VIEW_SCALE = (10, 1)
 RATIO = VIEW_SCALE[0] / VIEW_SCALE[1]
@@ -225,7 +344,7 @@ def build(adapter: Any) -> dict[str, str]:
     drawing.ClearSelection2(True)
     _early_bound(drawing, "IDrawingDoc").EditSheet()
     for text, xy, label in (
-        (part.SHEET_NOTES, NOTES_XY, "numbered notes"),
+        (part.DRAWING_NOTES, NOTES_XY, "numbered notes"),
         (part.ISOMETRIC_VIEW_NOTE, ISO_NOTE_XY, "isometric scale note"),
     ):
         if add_note(adapter, text, *xy) is None:

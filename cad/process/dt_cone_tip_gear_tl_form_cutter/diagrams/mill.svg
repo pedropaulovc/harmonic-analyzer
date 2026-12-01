@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 740" width="760" height="740" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 10 px/mm, two views: from the front (looking +Y; +X right, +Z up) and from above (+Y up the page). The 1/8 O1 blank (process.rod_dia_mm), its tip end (X0) .30 past the V-block's left face (process.tip_overhang_mm), in the V-block (block 2 in long, process.v_block_length_mm; its top process.v_block_top_over_rod_mm over the rod at most; the V and the block's height schematic), the clamp at its right end (schematic); the vise jaws, their tops at or under the block's, not drawn. T1 the 1/8 end mill (Ø3.175) on its second level at Z process.face_z_mm, its centre at X process.flat_end_x_mm, sweeping along Y; the flat from X0 to process.flat_end_in, P1 process.tip_stock_mm from X0; the blank runs on past the block to break lines. Inset, at 3 px/mm, looking along X: the vise jaws (shop workholding.vise-pm-6, 44.95 mm high) gripping the V-block's sides (1.5 in square, process.v_block_half_width_mm), their tops at the block's; a parallel (schematic height) under the block on the vise bed; the 90° V (schematic depth) holding the rod. -->
+  <rect class="paper" x="0" y="0" width="760" height="740"/>
+  <text class="title" x="20" y="22">Setup 2, dt-cone-tip-gear-tl-form-cutter-01-flat-form T1: the end mill sweeps the flat, front and above (10 px/mm)</text>
+  <path class="fixture-support" d="M226.2 90L734.2 90L731.2 110L734.2 130L731.2 150L734.2 170L731.2 190L734.2 210L731.2 230L734.2 250L226.2 250Z"/>
+  <rect class="clamp" x="607.2" y="76" width="127" height="14"/>
+  <path class="part-kept" d="M150 205.75L175.4 205.75L175.4 190L748 190L745 193.97L748 197.94L745 201.91L748 205.88L745 209.84L748 213.81L745 217.78L748 221.75L150 221.75Z"/>
+  <rect class="part-removed" x="150" y="190" width="25.4" height="15.75"/>
+  <path class="cutter" d="M143.65 60L143.65 201.94A34.98 34.98 0 0 0 175.4 201.94L175.4 60Z"/>
+  <line class="datum" x1="150" y1="120" x2="150" y2="251.75"/>
+  <text class="datum-label" x="144" y="265.75" text-anchor="end">X0 tip end</text>
+  <line class="datum" x1="80" y1="190" x2="210" y2="190"/>
+  <text class="datum-label" x="76" y="194" text-anchor="end">Z0 rod top</text>
+  <text class="label" x="270" y="70">T1 1/8 end mill, its centre at X.0375, its side</text>
+  <text class="label" x="270" y="86">stopping the flat .10 from X0; last level Z-.0620</text>
+  <line class="leader" x1="270" y1="90" x2="175.53" y2="90"/>
+  <circle class="leader-dot" cx="175.53" cy="90" r="2"/>
+  <text class="label" x="330" y="240">V-block, its left face .30 from X0 (top schematic)</text>
+  <line class="leader" x1="330" y1="228" x2="256.2" y2="110"/>
+  <circle class="leader-dot" cx="256.2" cy="110" r="2"/>
+  <text class="label" x="750" y="70" text-anchor="end">clamp, at the block's right end</text>
+  <rect class="fixture-support" x="226.2" y="313.41" width="505" height="173.18"/>
+  <path class="part-kept" d="M175.4 384.12L748 384.12L745 388.09L748 392.06L745 396.03L748 400L745 403.97L748 407.94L745 411.91L748 415.88L175.4 415.88Z"/>
+  <rect class="part-removed" x="150" y="384.12" width="25.4" height="31.75"/>
+  <line class="centre-line" x1="30" y1="400" x2="750" y2="400"/>
+  <circle class="cutter" cx="159.53" cy="436.75" r="15.88"/>
+  <line class="arrow" x1="184.53" y1="436.75" x2="184.53" y2="396.75"/>
+  <circle class="leader-dot" cx="155.08" cy="400" r="3"/>
+  <text class="label" x="151.08" y="376" text-anchor="middle">P1</text>
+  <line class="leader" x1="155.08" y1="380" x2="155.08" y2="397"/>
+  <text class="label" x="230" y="480">from above: T1 sweeps across the rod along Y (+Y up the page),</text>
+  <text class="label" x="230" y="496">the flat (hatched) from X0 to .10, two levels</text>
+  <line class="leader" x1="230" y1="468" x2="159.53" y2="452.75"/>
+  <circle class="leader-dot" cx="159.53" cy="452.75" r="2"/>
+  <text class="label" x="560" y="280">V-block (from above)</text>
+  <line class="leader" x1="560" y1="284" x2="606.2" y2="340"/>
+  <circle class="leader-dot" cx="606.2" cy="340" r="2"/>
+  <rect class="clamp" x="132.85" y="560" width="30" height="134.84"/>
+  <rect class="clamp" x="277.15" y="560" width="30" height="134.84"/>
+  <rect class="fixture-support" x="172.85" y="674.3" width="94.3" height="20.54"/>
+  <rect class="fixture-vise" x="102.85" y="694.84" width="234.3" height="14"/>
+  <path class="fixture-support" d="M162.85 560L184 560L220 596L256 560L277.15 560L277.15 674.3L162.85 674.3Z"/>
+  <circle class="part-kept" cx="220" cy="589.26" r="4.76"/>
+  <text class="label" x="40" y="548">End view, looking along X (3 px/mm):</text>
+  <text class="label" x="380" y="600">the V-block's V, the blank in it</text>
+  <line class="leader" x1="380" y1="588" x2="222" y2="584.5"/>
+  <circle class="leader-dot" cx="222" cy="584.5" r="2"/>
+  <text class="label" x="380" y="650">vise jaws on the block's sides, their tops at its top</text>
+  <line class="leader" x1="380" y1="638" x2="307.15" y2="600"/>
+  <circle class="leader-dot" cx="307.15" cy="600" r="2"/>
+  <text class="label" x="380" y="700">a parallel under the block (schematic height)</text>
+  <line class="leader" x1="380" y1="688" x2="220" y2="682.3"/>
+  <circle class="leader-dot" cx="220" cy="682.3" r="2"/>
+</svg>

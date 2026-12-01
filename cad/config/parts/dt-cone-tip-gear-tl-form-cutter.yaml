@@ -7,8 +7,8 @@ dt-cone-tip-gear-tl-form-cutter:
   number: MHA-DT-37-TL-01
   material: O1 TOOL STEEL DRILL ROD, 1/8 IN
   material_specification: AISI O1 oil-hardening tool steel drill rod, 1/8 in, ASTM A681
-  finish: cutting end hardened and tempered, file-hard
+  finish: tip hardened and tempered, file-hard, at most .15 back from the tip; shank soft
   quantity: 1
   tolerance_class: machined_block
   drawing_unit: in
-  process: "cut 1/8 O1 drill rod to length; file the flat to centre and the tooth-space form on the face with its front and side clearance while soft; harden and temper the cutting end; hone the face"
+  process: "on the end of a long 1/8 O1 drill rod, while soft: mill the flat to centre, scribe the tooth-space form on the face, file the form to the line with its front and side clearance, trial-cut brass; harden and temper the tip only; hone the face; cut to length and face the shank end"

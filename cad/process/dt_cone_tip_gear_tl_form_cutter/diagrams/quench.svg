@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from the side, to scale at 100 px/in: the quench oil in a jar (schematic, about 2.4 in across); the bit (.44 long, 1/8 rod) point down, its shank end's last .10 (process.pliers_grip_in) in the chain-nose pliers' jaws, the jaws' tips under the oil with the bit; the pliers above to a break line (schematic). -->
+  <rect class="paper" x="0" y="0" width="760" height="380"/>
+  <text class="title" x="20" y="22">Setup 5, Op 190: the bit quenched still in the pliers, point first (to scale, 100 px/in)</text>
+  <rect class="part-rest" x="250" y="150" width="8" height="210"/>
+  <rect class="part-rest" x="502" y="150" width="8" height="210"/>
+  <rect class="part-rest" x="250" y="352" width="260" height="8"/>
+  <line class="leader" x1="258" y1="200" x2="502" y2="200"/>
+  <text class="label" x="498" y="194" text-anchor="end">oil surface</text>
+  <path class="part-kept" d="M373.75 256L386.25 256L386.25 300L373.75 300Z"/>
+  <rect class="active-face" x="373.75" y="285" width="12.5" height="15"/>
+  <rect class="clamp" x="368.75" y="196" width="5" height="70"/>
+  <rect class="clamp" x="386.25" y="196" width="5" height="70"/>
+  <path class="clamp" d="M368.75 196L340 60L350 60L373.75 196Z"/>
+  <path class="clamp" d="M391.25 196L420 60L410 60L386.25 196Z"/>
+  <line class="arrow" x1="450" y1="90" x2="450" y2="150"/>
+  <text class="label" x="520" y="70">plunge point first at once; stir in</text>
+  <text class="label" x="520" y="86">small circles until cool, then open</text>
+  <line class="leader" x1="520" y1="90" x2="450" y2="120"/>
+  <circle class="leader-dot" cx="450" cy="120" r="2"/>
+  <text class="label" x="520" y="250">the pliers' tips in the oil with the bit,</text>
+  <text class="label" x="520" y="266">on its last .10</text>
+  <line class="leader" x1="520" y1="270" x2="391.25" y2="262"/>
+  <circle class="leader-dot" cx="391.25" cy="262" r="2"/>
+  <text class="label" x="500" y="320">the tip's last .15 (the hardened zone)</text>
+  <line class="leader" x1="500" y1="308" x2="386.25" y2="294"/>
+  <circle class="leader-dot" cx="386.25" cy="294" r="2"/>
+  <text class="label" x="40" y="120">chain-nose pliers (schematic above the jaws)</text>
+  <line class="leader" x1="40" y1="108" x2="344" y2="70"/>
+  <circle class="leader-dot" cx="344" cy="70" r="2"/>
+</svg>

@@ -1,0 +1,33 @@
+# The MHA-DT-37-TL-02 fly-cutter bar's numeric checks (tolerance-policy.md,
+# "Checks in spec modules and tests"; cad/scripts/check_register.py).
+checks:
+  - id: C-01
+    check: "the largest bit must slide into the smallest drilled hole"
+    kind: gap
+    reason: "the 1/8 bit cannot enter the #30 cross hole"
+    source: "the #30 drill's diameter and the drill rod's supplied diameter, the module that computes them"
+    basis: worst_case
+  - id: C-02
+    check: "the set-screw tap must give the screw 1.5D of thread"
+    kind: thread
+    reason: "the #4-40 set screw strips the 1018 thread"
+    source: "SET_SCREW_MIN_ENGAGEMENT, 1.5D of thread in steel"
+    basis: worst_case
+  - id: C-03
+    check: "the seated set screw must stay below the end face"
+    kind: gap
+    reason: "the screw stands proud and strikes the gear's leaves"
+    source: "the cross hole's station band (CROSS_HOLE_STATION_TOL) and the screw's length (tl-panel review 2026-11-30, CT-08/F-12)"
+    basis: worst_case
+  - id: C-04
+    check: "the seated set screw must keep 1.5D of thread"
+    kind: thread
+    reason: "the #4-40 set screw strips the 1018 thread"
+    source: "SET_SCREW_MIN_ENGAGEMENT, 1.5D of thread in steel, across the station band"
+    basis: worst_case
+  - id: C-05
+    check: "the cross hole leaves under .080 of wall"
+    kind: wall
+    reason: "the cross hole breaks out of the bar"
+    source: "authored .080 in (2.032 mm) of wall; a guess, no ruling"
+    basis: worst_case
