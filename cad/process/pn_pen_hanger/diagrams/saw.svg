@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 485" width="760" height="485" font-family="sans-serif" font-size="13">
-  <!-- Setup 1, Op 10, plan of the Evolution saw bed at 60 px/in: the 1/8 x 1-1/2 1018 flat on the bed against the fence, its long end in the saw's vise, the blade (edge on, .09 kerf) at 7.05 from the bar end. Below at the same scale: the brass strip and the spoil plate laid out on their stock. -->
-  <rect class="paper" x="0" y="0" width="760" height="485"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" font-family="sans-serif" font-size="13">
+  <!-- Setup 1, Op 10, plan of the Evolution saw bed at 60 px/in: the 1/8 x 1-1/2 1018 flat on the bed against the fence, its long end in the saw's vise, the blade (edge on, .09 kerf) at 7.05 from the bar end. The brass strip is sawn the same way (Op 10's text); the spoil plate has its own picture (Op 30). -->
+  <rect class="paper" x="0" y="0" width="760" height="220"/>
   <text class="title" x="20" y="22">Setup 1, Op 10: plan of the saw bed, the strap blank cut off the 1018 flat (to scale, 60 px/in)</text>
   <rect class="fixture-table" x="20" y="40" width="720" height="175"/>
   <rect class="fixture-plate" x="20" y="48" width="720" height="16"/>
@@ -17,15 +17,4 @@
   <line class="leader" x1="441.0" y1="182.0" x2="453.0" y2="164.0"/>
   <circle class="leader-dot" cx="453.0" cy="164.0" r="2"/>
   <text class="label" x="30" y="194.0">1/8 x 1-1/2 1018 flat, flat on the bed</text>
-  <rect class="part-rest" x="30" y="245" width="360.0" height="54.0"/>
-  <rect class="part-kept" x="30" y="245" width="213.0" height="36.0"/>
-  <rect class="cutter" x="243.0" y="237" width="5.4" height="70.0"/>
-  <text class="label" x="404.0" y="261">.063 C260 brass sheet: a 3.55 x .60 strip,</text>
-  <text class="label" x="404.0" y="277">long end in the vise as above (min 3.50 x .55)</text>
-  <rect class="part-rest" x="30" y="330" width="360.0" height="120.0"/>
-  <rect class="part-kept" x="30" y="330" width="360.0" height="84.0"/>
-  <rect class="cutter" x="22" y="414.0" width="376.0" height="5.4"/>
-  <text class="label" x="404.0" y="360">Op 30: 1/2 x 6 in 6061 flat, a 1.35–1.40</text>
-  <text class="label" x="404.0" y="376">strip across its end (the spoil plate)</text>
-  <text class="label" x="20" y="476">File the burrs off the brass strip's edges; it bends flat in Setup 3.</text>
 </svg>
