@@ -66,7 +66,8 @@ adapter = "drilled_block"
 part = "dt-vn-post-mount-screw"
 
 [parameters]
-# The under-head chamfer, set from the AL insert's two touches (TCMT110204,
+# The under-head chamfer, set from the AL insert's two touches, the compound
+# not moved between them (TCMT110204,
 # nose radius 0.4 mm = .0157): with DRO X zeroed on the head's Ø and DRO Z on
 # the under-head face, the nose's centre stands r outside both, and a 45°
 # pass tangent to the nose cuts the leg L at a Z move of L + r(2 − √2) =
@@ -289,11 +290,11 @@ speed_kind = "spindle"
 tool = "al"
 drilling = "none"
 sizing = "other"
-instruction = "Compound at 45°, its feed running out from the axis toward the tailstock; spindle stopped, rock the chuck by hand: the insert clears the bush and the jaws. Spindle running: touch the nose on the head's Ø, zero DRO X; then, moving only the carriage, on the under-head face, zero DRO Z. Cross-slide at X0, compound passes out through the corner, the carriage .002 toward the head each pass, to DRO Z {{process.chamfer_z_aim_in:.3dot}}."
+instruction = "Compound at 45°, its feed out from the axis toward the tailstock; spindle stopped, rock the chuck: the insert clears the bush and the jaws. Spindle running, the compound untouched from here: nose on the under-head face, zero DRO Z; carriage back, cross-slide out, carriage beside the head, nose on its Ø, zero DRO X. At X0, compound passes out through the corner, the carriage .002 toward the head each pass, to DRO Z {{process.chamfer_z_aim_in:.3dot}}."
 settings = "lathe-al-1018"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.head_dia_ref}}"
-inspection = "Chamfer {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}} × 45° (the drawing's MIN, the title block's chamfer MAX): DRO Z {{process.chamfer_z_min_in:.3dot}}–{{process.chamfer_z_max_in:.3dot}} (the leg plus .009 for the nose radius).\nStop: Under: another .002 pass. Over: the head's bearing ring is short; scrap the screw, make another."
+inspection = "Chamfer {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}} × 45° (the drawing's MIN, the title block's chamfer MAX): DRO Z {{process.chamfer_z_min_in:.3dot}}–{{process.chamfer_z_max_in:.3dot}} (the leg + .0092 for the nose radius, held inside).\nStop: Under: another .002 pass. Over: the head's bearing ring is short; scrap the screw, make another."
 gauge_checks = "other"
 
 [[setups.operations]]
