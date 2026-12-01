@@ -23,9 +23,9 @@ the air over the neck. dt-cone-gear-tl-keyed-arbor-02-keyseat roughs the
 keyseat with the 1.00 mm end mill, a contour round the slot under its
 narrowest key at each level, every level entered in the air over the pilot
 through the seat's end. Each walls program (03 to 08) runs the same contour
-once at the floor, its width one .0005 step wider: the operator runs the one
-for the miked key, then the next until the key slides in with no shake
-(note 1: cut to the key, .0000-.0005).
+down the keyseat's step-down levels to the floor, its width one .0005 step
+wider: the operator runs the one for the miked key, then the next until the
+key slides in with no shake (note 1: cut to the key, .0000-.0005).
 
 Work frame (G54): X0 the thread end, +X toward it along the axis; Y0 the
 axis, +Y toward the fixed jaw; Z0 the seat's top over the axis.
@@ -273,6 +273,8 @@ def context(
     if grip_r - (lower_y + ball_r) < 0.5:
         raise ValueError("centre_touch_y_mm: the ball comes down within .5 mm of a jaw")
     _agree(plan, "centre_far_y_mm", touch_y + lower_y)
+    # X0's touch on the thread end: the ball's equator at the axis's height.
+    _agree(plan, "probe_x_touch_z_mm", -(seat_r + ball_r))
 
     # The tools.
     quarter = _shop_tool(plan, shop, "em-quarter")

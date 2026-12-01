@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 300 px/in: the arbor from Z+.10 to Z-1.50 after Op 80, the pilot Ø.275 to Z-.710, the seat Ø.3758 to Z-.930, the neck Ø.495; the dead centre in the thread end (schematic). The sharp-nose tool is schematic (its sizes are not on record; its R.004 nose and tip under .016 wide are the shop record's); its left side at Z-.720 facing the seat's end, the groove at Z-.930 to -.950 and the shoulder at Z-.950 next (Op 100), their place dashed. -->
+  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 300 px/in: the arbor from Z+.10 to Z-1.50 at Op 70, the pilot Ø.275 to Z-.710, the seat to Z-.930 (roughed; drawn at its finished Ø.3758, .0045 a side under the rough), the neck Ø.495; the dead centre in the thread end (schematic). The sharp-nose tool is schematic (its sizes are not on record; its R.004 nose and tip under .016 wide are the shop record's); its left side at Z-.720 facing the seat's end, the groove at Z-.930 to -.950 and the shoulder at Z-.950 next (Op 80), their place dashed. -->
   <rect class="paper" x="0" y="0" width="760" height="330"/>
-  <text class="title" x="20" y="22">Setup 2, Op 80: the sharp-nose tool's left side on the seat's end at Z-.7200 (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Setup 2, Op 70: the sharp-nose tool's left side on the seat's end at Z-.7200 (to scale, 300 px/in)</text>
   <line class="centre-line" x1="140" y1="150" x2="640" y2="150"/>
   <path class="part-kept" d="M600 112.95L462 112.95L462 108.75L387 108.75L387 93.63L321 93.63L321 75.75L150 75.75L150 224.25L321 224.25L321 206.37L387 206.37L387 191.25L462 191.25L462 187.05L600 187.05Z"/>
   <path class="hidden" d="M384 93.63L321 93.63L321 99L315 99L315 75.75L150 75.75"/>

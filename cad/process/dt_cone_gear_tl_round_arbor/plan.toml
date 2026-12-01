@@ -142,6 +142,7 @@ grip_stickout_mm = 6.35
 [[tools]]
 id = "ar"
 name = "AR turning tool"
+short = "AR turning tool"
 ref = "lathe-ar-tcmt-hfp"
 
 [[tools]]
@@ -350,7 +351,7 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "Shoulder groove: the sharp-nose tool's chuck-side corner on the shoulder face, DRO Z set there to {{cad.step_seat_far_out_far_z_mm:in.3dot}}; cross slide zeroed on the roughed seat. Plunge (the roughed seat's reading − .220)/2 on the radius, back out, move .010 toward the tailstock and plunge again: Ø{{cad.groove_dia_min_in:.2dot}}–{{cad.groove_dia_max_in:.2dot}}, {{cad.groove_width_min_in:.2dot}}–{{cad.groove_width_max_in:.2dot}} wide, corners R{{cad.groove_corner_r_max_in:.3dot}} max (the nose)."
+instruction = "Shoulder groove: mike the sharp-nose tool's tip width w. Its chuck-side corner on the shoulder face, DRO Z set there to {{cad.step_seat_far_out_far_z_mm:in.3dot}}; cross slide zeroed on the roughed seat. Plunge (the roughed seat's reading − .220)/2 on the radius and back out; then with the chuck-side corner at DRO Z({{cad.groove_far_out_near_z_mm:in.3dot}} − w), its tailstock side at Z{{cad.groove_far_out_near_z_mm:in.3dot}}, plunge again; clean between at the same depth: Ø{{cad.groove_dia_min_in:.2dot}}–{{cad.groove_dia_max_in:.2dot}}, {{cad.groove_width_min_in:.2dot}}–{{cad.groove_width_max_in:.2dot}} wide, corners R{{cad.groove_corner_r_max_in:.3dot}} max (the nose)."
 diagram = { file = "diagrams/long-groove.svg", alt = "To scale: the sharp-nose tool plunged into the roughed seat at the shoulder face to Ø.22, the shoulder groove .02 wide; the dead centre in the stub tip." }
 settings = "lathe-sharp-nose-1018"
 feed = "cross-slide handwheel, light"

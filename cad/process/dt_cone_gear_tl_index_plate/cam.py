@@ -405,7 +405,6 @@ def context(
     # The OD on tabs.
     r_path = r_outline + r_em
     _agree(plan, "outline_path_r_mm", r_path)
-    _agree(plan, "tab_top_z_mm", p["tab_top_z_mm"])
     _agree(plan, "tab_thickness_min_mm", p["tab_top_z_mm"] + t_min)
     _agree(plan, "tab_thickness_max_mm", p["tab_top_z_mm"] + t_max)
     if not levels[-2] > p["tab_top_z_mm"] > levels[-1]:

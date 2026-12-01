@@ -56,7 +56,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Make first", "The keyed blanks of MHA-DT-03 and MHA-DT-07, bored and broached: Op 70 fits the seat to them. The key MHA-DT-03-TL-06: Setup 4 cuts the keyseat to it. The nut MHA-DT-03-TL-VN-50 tries the thread (Op 120)."],
+  ["Make first", "The keyed blanks of MHA-DT-03 and MHA-DT-07, bored and broached: Op 90 fits the seat to them. The key MHA-DT-03-TL-06: Setup 4 cuts the keyseat to it. The nut MHA-DT-03-TL-VN-50 tries the thread (Op 120)."],
   ["Stations", "Setup 2 cuts every station from the thread end; Setup 3 faces the grip end to the overall, so the stations land from it as the drawing prints them."],
 ]
 
@@ -232,8 +232,10 @@ centre_far_y_mm = 10.4089
 # Op 190's check: the two side readings equal and opposite within this.
 probe_agreement_in = 0.001
 # X0: the ball touches the thread end .07 off the axis (outside the centre
-# hole's .0375 radius, inside the thread's root).
+# hole's .0375 radius, inside the thread's root), its equator at the axis's
+# height: Z0 (the seat's top) less the seat's radius and the ball's.
 probe_x_offset_y_mm = 1.778
+probe_x_touch_z_mm = -6.3652
 # Setup 5: the key over the seat, and S read as that less the key.
 s_min_in = 0.331
 s_max_in = 0.335
@@ -391,19 +393,6 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.pilot_dia_band_mm}}" }
 [[setups.operations]]
 cut_kind = "other"
 speed_kind = "spindle"
-tool = "ar"
-drilling = "none"
-sizing = "other"
-instruction = "Finish the seat from Z-.7100 to Z-{{process.groove_far_z_in:.3dot}} toward Ø{{process.seat_aim_in:.4dot}}, the last passes .0005 a side or less. Spindle stopped, tailstock back: try each keyed blank (MHA-DT-03, MHA-DT-07) on from the thread end to the shoulder by the fingers; then the dead centre back as in Op 40."
-settings = "lathe-ar-1018"
-power_feed = "longitudinal"
-cut_diameter_mm = "{{process.seat_rough_mm}}"
-inspection = "Every blank slides on to the shoulder, and the seat mikes Ø{{cad.seat_dia_min_in:.4dot}} or over (so the largest printed bore, Ø{{process.blank_bore_max_in:.4dot}}, keeps note 1's .0013). Tight on one: another .0002 a side. Under Ø{{cad.seat_dia_min_in:.4dot}}: scrap; saw another piece (Setup 1)."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.seat_dia_band_mm}}" }]
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
@@ -427,10 +416,23 @@ cut_diameter_mm = "{{process.neck_aim_mm}}"
 [[setups.operations]]
 cut_kind = "other"
 speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "AR tool back in the post. Spindle stopped: touch it on the faced end's rim, DRO Z0 again. Finish the seat from Z-.7100 to Z-{{process.groove_far_z_in:.3dot}} (into the groove) toward Ø{{process.seat_aim_in:.4dot}}, the last passes .0005 a side or less. Spindle stopped, tailstock back: try each keyed blank (MHA-DT-03, MHA-DT-07) on from the thread end to the shoulder by the fingers; then the dead centre back as in Op 40."
+settings = "lathe-ar-1018"
+power_feed = "longitudinal"
+cut_diameter_mm = "{{process.seat_rough_mm}}"
+inspection = "Every blank slides on to the shoulder, and the seat mikes Ø{{cad.seat_dia_min_in:.4dot}} or over (so the largest printed bore, Ø{{process.blank_bore_max_in:.4dot}}, keeps note 1's .0013). Tight on one: another .0002 a side. Under Ø{{cad.seat_dia_min_in:.4dot}}: scrap; saw another piece (Setup 1)."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.seat_dia_band_mm}}" }]
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Blade on centre, square. Spindle stopped: its chuck-side face on the faced end's rim (beside the dead centre), DRO Z set to the blade's width, miked ({{process.blade_width_in:.4dot}} nominal): the DRO reads its tailstock-side face. Plunge the relief with that face at Z-{{process.relief_z_in:.4dot}} to Ø{{process.relief_aim_in:.2dot}}."
+instruction = "Blade on centre, square. Spindle stopped: bring its chuck-side face onto the faced end's rim (beside the dead centre) and set DRO Z there to the blade's width, miked ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Plunge the relief with that face at Z-{{process.relief_z_in:.4dot}} to Ø{{process.relief_aim_in:.2dot}}."
 diagram = { file = "diagrams/relief.svg", alt = "To scale: the parting blade's tailstock-side face at Z-.4675, plunged to the Ø.18 relief between the thread and the pilot." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.thread_aim_mm}}"
@@ -458,7 +460,7 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Dead centre back, a dab of {{fluid.centre}} on its point, snug. Spindle stopped: touch the blade's chuck-side face on the faced end's rim, DRO Z to its width, as in Op 100. Its tailstock-side face at Z-{{process.part_z_in:.3dot}} (.02 past the grip end): plunge to a Ø{{process.neck_dia_in:.2dot}} neck and stop. Spindle stopped: hacksaw through the neck in the groove, steadying the arbor; tailstock off, lift it away."
+instruction = "Dead centre back, a dab of {{fluid.centre}} on its point, snug. Spindle stopped: bring the blade's chuck-side face onto the faced end's rim and set DRO Z there to the blade's width, as in Op 100: the DRO then reads its tailstock-side face. Plunge with that face at Z-{{process.part_z_in:.3dot}} (.02 past the grip end) to a Ø{{process.neck_dia_in:.2dot}} neck and stop. Spindle stopped: hacksaw through the neck in the groove, steadying the arbor; tailstock off, lift it away."
 diagram = { file = "diagrams/part.svg", alt = "To scale: the parting blade at Z-3.0000, .02 past the grip end, plunged to a Ø.10 neck; the dead centre still in." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.grip_aim_mm}}"
@@ -518,7 +520,7 @@ sizing = "other"
 
 [[setups.operations]]
 instruction = "`G54` X0 the thread end: 3D probe."
-instruction_detailed = "Raise; jog the ball to about .2 past the thread end, MDI `G0 Y{{process.probe_x_offset_y_mm:in.4dot}}`, then down to `G0 Z-.1880` (the axis's height, the ball off the centre hole). Touch the thread end toward −X: `G10 L20 P1 X{{process.probe_radius_mm:in.4dot}}`. Raise."
+instruction_detailed = "Raise; jog the ball to about .2 past the thread end, MDI `G0 Y{{process.probe_x_offset_y_mm:in.4dot}}`, then down to `G0 Z{{process.probe_x_touch_z_mm:in.4dot}}` (the ball's equator at the axis's height, the ball off the centre hole). Touch the thread end toward −X: `G10 L20 P1 X{{process.probe_radius_mm:in.4dot}}`. Raise."
 tool = "probe"
 speed_kind = "other"
 drilling = "none"

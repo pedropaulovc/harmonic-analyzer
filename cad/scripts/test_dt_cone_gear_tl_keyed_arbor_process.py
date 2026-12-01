@@ -96,7 +96,7 @@ def test_context_reads_the_model_and_the_shop(context) -> None:
 
 
 def test_the_printed_blank_bores_are_the_specs() -> None:
-    """Op 80 accepts the seat on its band because every keyed blank's
+    """Op 90 accepts the seat on its band because every keyed blank's
     printed bore then has note 1's clearance: the bores it prints are the
     spec's, and the seat band sits between them less the clearance."""
     p = PLAN["parameters"]
