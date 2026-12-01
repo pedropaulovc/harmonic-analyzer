@@ -1,0 +1,6 @@
+machinist_exceptions:
+  - id: TV-001
+    where: "Setup 1, Op 130's check and Op 140: the journal polished to .1250 or just under and scrapped when a station reads under .1245"
+    finding: "Drawing note 1 prints the shank as (Ø.125) REF and accepts it on its mates with a bond clearance of .0010-.0025 in MHA-PD-18, yet the traveler scraps a journal under .1245 that a smaller arm bore could still hold inside .0025"
+    reason: "Owner ruling 2026-11-24, Pedro, fit audit question 5: \"pin +0/-.0005\" (and \"bores +.001\"): the shank is modelled .1245-.1250 (pd_transgear_pin_spec DIA_BAND), and the bond clearance the sheet prints, .0010-.0025, is derived from it against the arm's .127 no-go pin (BOND_GAP_ACCEPTED_MAX = .127 less the shank's .1245), the arm's one bore check, kept by owner ruling 2026-12-01 ('keep the .127 scrap (ruling A) for now; revisit with the pin traveler and pin spec together in or after #3914'; MHA-PD-18's traveler exception TV-001). The arm's bore is known only to lie between its .126 and .127 pins, so a journal under .1245 can exceed the printed .0025 in a bore the arm accepts; the pin is made last and its band is the ruling's. Scoped to the .1245 floor."
+    kind: accept

@@ -1,37 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 4, 300 px to the inch, both views the axis at y 230 and Z0 (the step's top line) at y 149, the jaw tops at y 67.5. Left: section at the hole, seen along +X, the moving jaw at the left: the step (r 81) on the inner top edges (x 156.5, 243.5) of two 1 in parallels against the jaws (faces x 119, 281), their tops at y 298.3; the orienting pin in the flange hole 30° off the top on the moving-jaw side (in front of the section, dashed) at x 147.5; the 3/64 at the end of its feed, its full diameter at the axis. Right: seen from the front, the moving jaw removed: the flange's front face on the jaws' left face at x 520, the spigot's end at x 458.8, X0 the flange's rear face at x 502, the hole at x 542.5. The parallels below y 380 and the spacer at the jaws' right ends are not drawn. Styles: prechips.palette. -->
+  <!-- Setup 4, Op 300, 300 px to the inch, both views the axis at y 230 and Z0 (the step's top line) at y 149, the jaw tops at y 67.5; both views the same moment, the #1 centre drill at the end of its feed. Left: section at the hole, seen along +X, the moving jaw at the left: the step (r 81) on the inner top edges (x 156.5, 243.5) of two 1 in parallels against the jaws (faces x 119, 281), their tops at y 298.3 (the spacer S stands behind the step, the same Ø, hidden by it). Right: seen from the front, the moving jaw removed: the flange's front face on the jaws' left face at x 520, the spigot's end at x 458.8, X0 the flange's rear face at x 502, the hole at x 542.5, the step's end (the hub front face) at x 565; the fixed jaw broken out between x 600 and 620 (about 5 in of it not drawn), and the spacer S, the turned slug (Ops 60–70), the step's Ø, .30 long (90 px), at the jaws' right end. The drills' chucks and the parallels below y 380 are not drawn. Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 4: the hub lying along the jaws on the step; pd-transgear-disc-hub-02-set-screw drills the tap hole</text>
+  <text class="title" x="20" y="22">Setup 4, Op 300: the hub lying along the jaws on the step; the #1 centre drill spots the tap hole</text>
   <rect class="clamp" x="40" y="67.5" width="79" height="312.5"/>
   <rect class="clamp" x="281" y="67.5" width="79" height="312.5"/>
   <rect class="fixture-support" x="119" y="298.3" width="37.5" height="81.7"/>
   <rect class="fixture-support" x="243.5" y="298.3" width="37.5" height="81.7"/>
   <circle class="part-kept" cx="200" cy="230" r="81"/>
   <circle class="holes" cx="200" cy="230" r="47"/>
-  <rect class="holes" x="192.97" y="149" width="14.06" height="34"/>
-  <circle class="hidden" cx="147.5" cy="139.1" r="9.75"/>
   <line class="centre-line" x1="200" y1="40" x2="200" y2="380"/>
   <line class="centre-line" x1="100" y1="230" x2="300" y2="230"/>
   <line class="datum" x1="119" y1="149" x2="281" y2="149"/>
-  <!-- The 3/64 drill (Ø.0469 = 14.06 px) to scale, 118 deg point, at the end of its feed: its full diameter at the bore's axis, its point at Z tap_drill_tip_mm -7.216. Drawn short to a break line (its chuck is not drawn). -->
-  <path class="cutter" d="M207.03 40L207.03 230L200 234.22L192.97 230L192.97 40L196.49 37L200 40L203.51 37Z"/>
-  <rect class="clamp" x="520" y="67.5" width="220" height="312.5"/>
-  <polygon class="part-kept" points="458.8,158.45 502,158.45 502,104 520,104 520,149 565,149 565,164 620.5,164 620.5,296 565,296 565,311 520,311 520,356 502,356 502,301.55 458.8,301.55"/>
-  <rect class="holes" x="535.47" y="149" width="14.06" height="34"/>
-  <line class="hidden" x1="458.8" y1="183" x2="620.5" y2="183"/>
-  <line class="hidden" x1="458.8" y1="277" x2="620.5" y2="277"/>
+  <!-- The #1 centre drill at the end of its feed, both views: its pilot's point in to Ø.040 (process.tap_spot_dia_mm), about .012 below Z0; its pilot (3/64) to scale, its body (1/8) and lengths schematic (not on record), drawn short to a break line (its chuck is not drawn). -->
+  <path class="cutter" d="M218.75 40.00L218.75 111.20L207.03 131.50L207.03 148.38L200.00 152.60L192.97 148.38L192.97 131.50L181.25 111.20L181.25 40.00L190.62 37.00L200.00 40.00L209.38 37.00Z"/>
+  <path class="clamp" d="M520 67.5L600 67.5L604 120L596 180L604 240L596 300L600 380L520 380Z"/>
+  <path class="clamp" d="M620 67.5L740 67.5L740 380L620 380L624 300L616 240L624 180L616 120Z"/>
+  <rect class="fixture-support" x="645" y="149" width="90" height="162"/>
+  <polygon class="part-kept" points="458.8,158.45 502,158.45 502,104 520,104 520,149 565,149 565,311 520,311 520,356 502,356 502,301.55 458.8,301.55"/>
+  <line class="hidden" x1="458.8" y1="183" x2="565" y2="183"/>
+  <line class="hidden" x1="458.8" y1="277" x2="565" y2="277"/>
   <line class="centre-line" x1="440" y1="230" x2="640" y2="230"/>
+  <path class="cutter" d="M561.25 40.00L561.25 111.20L549.53 131.50L549.53 148.38L542.50 152.60L535.47 148.38L535.47 131.50L523.75 111.20L523.75 40.00L533.12 37.00L542.50 40.00L551.88 37.00Z"/>
   <line class="datum" x1="502" y1="40" x2="502" y2="380"/>
   <line class="leader" x1="265" y1="149" x2="330" y2="60"/>
   <text class="datum-label" x="300" y="56">Z0: the step's top line</text>
-  <line class="leader" x1="138" y1="132" x2="80" y2="50"/>
-  <text class="label" x="20" y="46">pin in the flange hole, Y{{process.orient_pin_y_mm:in.4dot}}</text>
   <line class="leader" x1="243.5" y1="320" x2="215" y2="350"/>
   <text class="label" x="160" y="366">1 in parallels</text>
   <line class="leader" x1="502" y1="90" x2="560" y2="50"/>
   <text class="datum-label" x="564" y="46">X0: the flange's rear face</text>
-  <line class="leader" x1="549" y1="160" x2="640" y2="110"/>
-  <text class="label" x="644" y="106">3/64, X{{cad.set_screw_tap_station_mm:in.4dot}}</text>
+  <line class="leader" x1="561.25" y1="100" x2="640" y2="102"/>
+  <text class="label" x="644" y="106">#1 centre drill,</text>
+  <text class="label" x="644" y="122">X{{cad.set_screw_tap_station_mm:in.4dot}}</text>
   <text class="label" x="44" y="376">moving jaw</text>
   <text class="label" x="290" y="376">fixed jaw</text>
+  <line class="leader" x1="690" y1="311" x2="680" y2="380"/>
+  <text class="label" x="538" y="392">spacer S (Ops 60–70), jaws' right end</text>
+  <line class="arrow" x1="235" y1="45" x2="235" y2="85"/>
+  <line class="arrow" x1="512" y1="45" x2="512" y2="85"/>
 </svg>

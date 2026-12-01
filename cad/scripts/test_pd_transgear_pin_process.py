@@ -79,7 +79,9 @@ def test_the_arm_is_tried_on_the_shank_and_nothing_is_turned_to_a_reading(
         for op in ops
         if "the arm slides on by hand up to the seat" in op.get("inspection", "")
     ]
-    assert len(trials) == 2
+    # Tried once, on the finished pin at the bench (rule T9: never polished
+    # again off the centre).
+    assert len(trials) == 1
 
 
 def test_the_head_window_holds_the_head_land_for_any_head_dia(
@@ -118,15 +120,34 @@ def test_the_stub_carries_the_centre_and_is_cut_at_the_tip_station(
     # (the station prints .XX). The cut is read from the seat.
     assert "tip_cut_in" not in parameters
     ops = plan["setups"][0]["operations"]
-    steps, cut = ops[17], ops[18]
-    assert steps["tool"] == cut["tool"] == "blade"
+    steps, cut, head, head_saw = ops[17], ops[18], ops[19], ops[20]
+    assert steps["tool"] == cut["tool"] == head["tool"] == "blade"
     assert "-{{cad.far_end_station_in:.3dot}}" in steps["instruction"]
     for k in (1, 2, 3):
         assert f"{{{{cad.dome_far_step_{k}_end_z_mm:in.4dot}}}}" in steps["instruction"]
     assert "chuck-side face at Z0" in cut["instruction"]
-    assert cut["gauge_checks"] == [
+    # Rule T9: no core is cut through under power, and no cut runs on the pin
+    # once the centre is out: both ends are cut in with the centre in, the
+    # head's core is sawn by hand with the centre still in, and the tip's
+    # core at the bench, the stub in the vise.
+    assert len(ops) == 21
+    for op in (cut, head):
+        assert "the centre still in" in op["instruction"]
+    assert head_saw["tool"] == "hacksaw"
+    assert "the centre still in" in head_saw["instruction"]
+    blade = parameters["blade_width_in"]
+    part_off = features["far_end"]["length_ref"] / IN + parameters["regrip_allowance_in"]
+    assert parameters["head_cut_chuck_face_in"] == pytest.approx(part_off + blade, abs=1e-4)
+    tip = plan["setups"][2]
+    assert "lathe_hold" not in tip and tip["vise_hold"] == "other"
+    tip_saw = tip["operations"][0]
+    assert tip_saw["tool"] == "hacksaw"
+    assert tip_saw["gauge_checks"] == [
         {"gauge": "calipers", "band_mm": "{{cad.far_end_station_band_mm}}"}
     ]
+    tail = features["far_end"]["station_nominal"] - features["step"]["station_nominal"]
+    assert parameters["tail_out_in"] == pytest.approx(tail / IN, abs=1e-3)
+    assert parameters["tail_out_in"] < 1.0
     # The land is roughed short of the seat, which the sharp-nose tool faces.
     nominal = features["far_end"]["station_nominal"]
     assert parameters["seat_rough_z_mm"] == pytest.approx(-(nominal - 0.005 * IN))
@@ -172,8 +193,8 @@ def test_the_journal_is_polished_to_its_band_top_and_accepted_on_its_mates(
         for op in setup["operations"]
         if "turns free" in op.get("inspection", "")
     ]
-    # On the lathe once the stub is cut off, and again at the bench.
-    assert len(steps) == 2
+    # Once, on the finished pin at the bench.
+    assert len(steps) == 1
     for step in steps:
         assert "no shake" in step["inspection"]
         assert "{{cad.outer_mates}}" in step["instruction"]
@@ -183,9 +204,10 @@ def test_the_head_regrip_stands_within_the_shops_stickout(
     plan: dict, parameters: dict, features: dict, shop: dict
 ) -> None:
     """Head out in the split bush, inside 3 × the shank. The tip is not
-    turned round: in the bush the Ø.112 tail would stand .34 out, over
-    3 × its least major (.318), so its dome and thread are made on the bar
-    in Setup 1, under the tailstock (Main, 2026-11-30, #3902)."""
+    turned round: in the bush the Ø.112 tail would stand .33 out, over
+    3 × its least major (.318), so its dome is stepped on the bar under the
+    tailstock, and filed and die-cut at the bench, the bush in the vise
+    (rule T9, traveler review 2026-12-01)."""
     ratio = shop["limits"]["stickout_ld_max"]
     head_dia = features["step_head"]["dia"][1] / IN
     radius = parameters["dome_datum_leaf_radius_min_in"]
@@ -204,7 +226,7 @@ def test_the_head_regrip_stands_within_the_shops_stickout(
     assert "regrip_stickout_far_in" not in parameters
     bar = plan["setups"][0]
     assert bar["lathe_hold"]["support"] == "tailstock"
-    assert [setup["lathe_hold"]["support"] for setup in plan["setups"][1:3]] == [
+    assert [plan["setups"][i]["lathe_hold"]["support"] for i in (1, 3)] == [
         "none",
         "none",
     ]
@@ -214,30 +236,31 @@ def test_the_tail_is_turned_and_die_cut_with_the_owned_die(
     plan: dict, parameters: dict, features: dict
 ) -> None:
     """Owner ruling 2026-11-30, #3902, design F: the tail is turned to the
-    die's major and cut #4-40 with the owned Drill America die, its stock
-    squared on the tailstock quill, on the bar (Setup 1), then tried in the
-    MHA-PD-29 nut; the die's runout is the drawing's; no groove, ring or shim
-    survives in the plan. The die runs in two operations (rule T12: one was
-    eleven printed lines): to the shoulder, then turned over, its back face
-    leading, to take the full thread to within the drawing's runout."""
+    die's major and cut #4-40 with the owned Drill America die in its stock,
+    at the bench, the pin in the split bush in the vise (Setup 3; rule T9,
+    traveler review 2026-12-01: run on the bar it stood 2.18 in out with no
+    support), then tried in the MHA-PD-29 nut; the die's runout is the
+    drawing's; no groove, ring or shim survives in the plan. The die runs
+    in two operations (rule T12: one was eleven printed lines): to the
+    shoulder, then turned over, its back face leading, to take the full
+    thread to within the drawing's runout."""
     tools = {tool["id"]: tool["ref"] for tool in plan["tools"]}
     assert tools["die"] == "dies-zoro-wb7365521946"
     assert tools["die-stock"] == "die-stock-13-16"
     assert "groove" not in tools and "feelers" not in tools
-    bar = plan["setups"][0]
-    assert "die-stock" in bar["uses"]
-    dies = [op for op in bar["operations"] if op.get("tool") == "die"]
+    tip = plan["setups"][2]
+    assert "die-stock" in tip["uses"]
+    dies = [op for op in tip["operations"] if op.get("tool") == "die"]
     assert len(dies) == 2
     first, second = dies
-    index = bar["operations"].index(first)
-    assert bar["operations"][index + 1] is second
-    assert "squared flat against the quill's face" in first["instruction"]
+    index = tip["operations"].index(first)
+    assert tip["operations"][index + 1] is second
+    assert "small square" in first["instruction"]
     assert "Turn the die over" in second["instruction"]
-    assert "squared on the quill" in second["instruction"]
     assert "{{cad.thread_incomplete_max_in:.2dot}}" in second["instruction"]
     ops = [op for setup in plan["setups"] for op in setup["operations"]]
     assert [op for op in ops if op.get("tool") == "die"] == dies
-    nut = bar["operations"][index + 2]
+    nut = tip["operations"][index + 2]
     assert "MHA-PD-29" in nut["instruction"]
     assert "{{cad.thread_incomplete_max_in:.2dot}}" in nut["inspection"]
     assert features["step"]["thread_incomplete_max"] == pytest.approx(0.04 * IN)
@@ -259,13 +282,14 @@ def test_the_jaws_never_grip_the_shank(plan: dict, parameters: dict) -> None:
     2026-11-24, #3489), over the pin's Ø.125 shank. The jaws grip the 1/4 in
     bar, then a split bush of 1/2 in brass that closes on the shank."""
     least_grip_in = 0.175
-    grips = [setup["lathe_hold"]["grip_diameter_mm"] for setup in plan["setups"][:3]]
+    grips = [plan["setups"][i]["lathe_hold"]["grip_diameter_mm"] for i in (0, 1, 3)]
     assert grips == [
         "{{cad.stock_dia_mm}}",
         "{{process.bush_dia_mm}}",
         "{{process.bush_dia_mm}}",
     ]
-    assert "lathe_hold" not in plan["setups"][3]
+    assert "lathe_hold" not in plan["setups"][2]
+    assert "lathe_hold" not in plan["setups"][4]
     assert parameters["stock_dia_in"] > least_grip_in
     assert parameters["bush_dia_in"] > least_grip_in
     assert parameters["bush_dia_mm"] == pytest.approx(parameters["bush_dia_in"] * IN)

@@ -1,21 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- To scale, 220 px/in along and across the axis, from above (the cross-slide at the bottom): the Ø.250 bar (cad.stock_dia_mm), the jaw fronts 2.155 behind Z0, the tip plane (cad.jaw_z_mm); the sawn end .22 out (cad.face_allowance_mm), faced to the .20 stub's end (centre_stub_in). The 3-jaw's body and jaws are schematic (their sizes are not on record); the MT3 dead centre is schematic (its sizes are not on record), the bar's rest runs on into the chuck. The No. 1 centre drill (tools.centre-drills-carbide-60, for a 3/64 drill): its 3/64 pilot (10.3 px) and 60 deg countersink to about Ø.08 at the stub's end, to scale across; the pilot's length and the body's Ø are not on record: the pilot drawn .04 long and the body at the countersink's Ø.08, schematic, to a break line. -->
+  <!-- To scale, 220 px/in along and across the axis, from above (the cross-slide at the bottom): the Ø.250 bar (cad.stock_dia_mm), faced, its end .60 out of the jaw fronts (face_stickout_in less the .02 Op 40 faced off), the .20 stub (centre_stub_in) beyond the tip plane. The 3-jaw's body and jaws are schematic (their sizes are not on record), the bar's rest runs on into the chuck. The No. 1 centre drill (tools.centre-drills-carbide-60, trade size 1, for a 3/64 drill, McMaster 2925A11): its 3/64 pilot (10.3 px), its 60 deg countersink to about Ø.08 at the stub's end and its 1/8 body (27.5 px, the trade size's body), to scale across; the pilot's length is not on record, drawn .04 long; the body runs on to a break line. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 1, Op 50: the No. 1 centre drill from the tailstock in the stub's end (to scale, 220 px/in)</text>
-  <rect class="fixture-vise" x="84.53" y="130.5" width="56" height="139"/>
   <path class="part-rest" d="M20 172.5L698.7 172.5L698.7 227.5L20 227.5L17 219.64L20 211.79L17 203.93L20 196.07L17 188.21L20 180.36Z"/>
-  <rect class="clamp" x="140.53" y="142.5" width="40" height="30"/>
-  <rect class="clamp" x="140.53" y="227.5" width="40" height="30"/>
+  <rect class="fixture-vise" x="470.7" y="130.5" width="56" height="139"/>
+  <rect class="clamp" x="526.7" y="142.5" width="40" height="30"/>
+  <rect class="clamp" x="526.7" y="227.5" width="40" height="30"/>
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
-  <path class="cutter" d="M740 191.2L698.7 191.2L692.39 194.84L683.59 194.84L680.49 200L683.59 205.16L692.39 205.16L698.7 208.8L740 208.8L737 200Z"/>
-  <line class="arrow" x1="730" y1="170" x2="680" y2="170"/>
+  <path class="cutter" d="M740 186.25L707.27 186.25L698.7 191.2L692.39 194.84L683.59 194.84L680.49 200L683.59 205.16L692.39 205.16L698.7 208.8L707.27 213.75L740 213.75L737 200Z"/>
+  <line class="arrow" x1="730" y1="165" x2="680" y2="165"/>
   <line class="datum" x1="654.7" y1="50" x2="654.7" y2="92"/>
   <text class="datum-label" x="648.7" y="60" text-anchor="end">Z0 the tip plane</text>
+  <text class="datum-label" x="648.7" y="76" text-anchor="end">(set in Op 60)</text>
   <text class="label" x="400" y="330">No. 1 centre drill to about Ø.08 at the countersink:</text>
   <text class="label" x="400" y="346">the hole stays inside the stub (Z0 to Z+{{process.centre_stub_in:.2dot}})</text>
-  <line class="leader" x1="560" y1="318" x2="718.7" y2="208.8"/>
-  <circle class="leader-dot" cx="718.7" cy="208.8" r="2"/>
-  <text class="label" x="20" y="384">3-jaw on the Ø{{cad.stock_dia_mm:in.3dot}} bar, {{cad.stickout_in:.2dot}} out</text>
-  <line class="leader" x1="160.53" y1="372" x2="160.53" y2="247.5"/>
-  <circle class="leader-dot" cx="160.53" cy="247.5" r="2"/>
+  <line class="leader" x1="560" y1="318" x2="718.7" y2="213.75"/>
+  <circle class="leader-dot" cx="718.7" cy="213.75" r="2"/>
+  <text class="label" x="20" y="316">3-jaw on the Ø{{cad.stock_dia_mm:in.3dot}} bar, {{process.face_stickout_in:.2dot}} out</text>
+  <line class="leader" x1="270" y1="312" x2="546.7" y2="250"/>
+  <circle class="leader-dot" cx="546.7" cy="250" r="2"/>
 </svg>

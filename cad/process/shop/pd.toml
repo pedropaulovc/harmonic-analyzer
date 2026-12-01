@@ -391,7 +391,7 @@ feed = "2.8 in/min"
 # least vise grip): ownership and the making are cad/config/shop-equipment/
 # fixtures.toml, same key.
 [tools.pd-transgear-disc-hub-flange-mandrel]  # inventory fixtures.pd-transgear-disc-hub-flange-mandrel
-description = "Shop-made flange mandrel for MHA-PD-17: a 1/2 in round body with a Ø.3125 pilot on its seat face, tapped #8-32, with an #8-32 socket head cap screw and a brass #10 washer to clamp the hub down"
+description = "Shop-made flange mandrel for MHA-PD-17: a 1/2 in round body with a pilot on its seat face fitted to the hub's bore (about Ø.3135), tapped #8-32, with an #8-32 socket head cap screw and a brass #10 washer to clamp the hub down"
 short = "flange mandrel"
 # The owned Kyocera 1800.0625.200 1/16 in (.0625) 4-flute carbide square end
 # mill, .200 in of flutes, 1/8 in shank, 1-1/2 in OAL, 30° helix

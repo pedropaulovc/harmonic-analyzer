@@ -29,8 +29,8 @@
 #   (.134 MIN) are supplied long: MHA-PD-00 faces both to fit (sheet notes 5
 #   and 6), the rear before the press, so the parted rear face is not faced
 #   again; the reamed holes run full size past the longest body.
-# - Setup 4, bench: deburr, gauge the bore with single pins of the .001 set
-#   and write its size for MHA-PD-08's knurl, oil.
+# - Setup 4, bench: deburr, read the bore's size on single pins of the .001
+#   set and write it for MHA-PD-08's knurl, oil.
 # Left to MHA-PD-00: the MHA-SH-VN-60 dowel presses, the three MHA-PD-09
 # wheels tried on the dowels, the pilot faced to fit, the rear faced to fit
 # and the collar pressed on MHA-PD-08's knurl until the rear seats on F.
@@ -40,11 +40,10 @@
 # (owner, 2026-11-23: "can the holes not be reamed in the first place"):
 # - The bore prints the .2510 reamer's size and no band (rule 4 form 2):
 #   MHA-PD-08's knurl crests are turned last to it as measured, so the
-#   bench reads its size over single pins and writes it down. Two single
-#   limits are read, each a pin of the .001 set (not a gauge bought for one
-#   size): the .249 pin passes (the largest 1/4-20 stud, .2489, slides
-#   through) and the .252 pin enters neither end (over it the undercut's
-#   floor falls under the .060 wall floor).
+#   bench reads its size, the largest pin of the .001 set that passes it,
+#   and writes it down. It is accepted by its mate, not gauged to a band
+#   (traveler review 2026-12-01: a GO / NO-GO pair scrapped collars the
+#   drawing accepts); only note 4's walls over it are checked (Op 190).
 # - The dowel holes are reamed to the bought pins, which are their gauges:
 #   none enters by hand. No band is gauged, no pin or reamer is miked, no
 #   trial hole is reamed. A pin that does enter by hand is in a hole of
@@ -62,7 +61,7 @@
 # yet received); to order, the .0930 chucking reamer (reamer-0930), the
 # sharp-nose tool (tools-special-cutters.toml lathe-tool-sharp-nose), the
 # AR's brass inserts and the .001-step pin gauge set (gauges.toml
-# pin-gauges; the .249 and .252 and the bore's own).
+# pin-gauges, read for the bore's size).
 #
 # NC (cad/process/pd_transgear_drive_collar/cam.py): pd-transgear-drive-collar-01-holes. Program
 # names, the [parameters] and the milling_cuts names are a contract with that
@@ -71,8 +70,8 @@
 title = "Transgear Drive Collar"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C36000 free-machining brass, 7/8 in round (drawing: {{cad.material_name}})"
-stock = "Lot: {{process.quantity:d}} collar. Ø{{process.bar_dia_in:.3dot}} bar; Setup 1 takes about {{process.bar_use_in:.2dot}} in of it: saw a 3 in piece off it for the lathe, never the whole bar (it would run out past the spindle's rear end)."
+material = "C36000 free-machining brass, 360-H02 half-hard, extruded, 7/8 in round (drawing: {{cad.material_name}})"
+stock = "Lot: {{process.quantity:d}} collar. A 3 in piece of the Ø{{process.bar_dia_in:.3dot}} bar; Setup 1 takes about {{process.bar_use_in:.2dot}} in of it."
 shop = "../shop"
 stock_refs = ["c360-round-7-8"]
 material_key = "lathe-c360"
@@ -89,7 +88,8 @@ title = "This job"
 rows = [
   ["Left long", "The body and the pilot leave this traveler long (supply {{cad.rear_face_supply_length_min_mm:in.3dot}} and {{cad.pilot_face_supply_length_min_mm:in.3dot}} MIN): MHA-PD-00 faces both to fit."],
   ["Gauges", "The dowel holes' gauges are their own pins (2 MHA-SH-VN-60 dowels): have them at the mill."],
-  ["Bore", "The bore's size, read on the bench, goes with the collar: MHA-PD-08's knurl is turned to it."],
+# The bore's size, read on the bench (Op 190), goes with the collar: no
+# head row repeats it (traveler review 2026-12-01).
 ]
 
 [cad]
@@ -123,10 +123,15 @@ partoff_stickout_mm = 12.7
 # Supply lengths (the sheet's .134 and .175 MIN, faced to fit at MHA-PD-00):
 # the pilot from the faced end to the seat face, the body from the seat face
 # to the parted rear face. With the part-off fixed at Z-.325, the seat
-# face's window is the body's mirrored (cam.py checks it).
+# face's window is the body's mirrored (cam.py checks it). Both windows are
+# in-process targets, never acceptance: the drawing accepts the pilot at
+# .134 MIN and the body at .175 MIN, so Op 70 scraps only a seat face past
+# pilot_scrap_in (.325 - .175 = .150, the body then short of its supply)
+# and Op 170 only a body under .175.
 pilot_supply_in = 0.14
 pilot_supply_min_in = 0.137
 pilot_supply_max_in = 0.143
+pilot_scrap_in = 0.15
 body_supply_in = 0.185
 body_min_in = 0.18
 body_max_in = 0.19
@@ -140,6 +145,10 @@ bore_drill_run_in = 0.45
 bore_ream_run_in = 0.42
 # The undercut starts this far in front of the seat face (its .06 width).
 undercut_width_in = 0.06
+# The sharp-nose tool plunges this far in front of the seat face it touched
+# with its chuck-side flank: the .06 width less about .015, the nose's own
+# width at the undercut's .010 depth (its tip under .016 wide, R.004).
+undercut_plunge_in = 0.045
 # The P1 cutoff blade's width: its record (cad/config/shop-equipment/
 # tools-cutting.toml tools.cutoff-blade-p1 width_in, the makers' 1/16 in).
 blade_width_in = 0.0625
@@ -198,8 +207,14 @@ drill_feed_per_min_mm = 71.12
 ream_feed_per_min_mm = 35.56
 
 [[tools]]
+id = "saw"
+name = "Metal-cutting saw"
+ref = "saw-evolution-14"
+
+[[tools]]
 id = "ar"
 name = "AR turning tool"
+short = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
 
 [[tools]]
@@ -245,7 +260,7 @@ ref = "reamer-0930"
 
 [[tools]]
 id = "pin-gauges"
-name = "Pin gauges, .001 steps: the .249, the .252 and the bore's own"
+name = "Pin gauge set, .001 steps (reads the bore's size)"
 ref = "pin-gauges"
 
 [[tools]]
@@ -261,10 +276,11 @@ ref = "touch-probe-3d"
 [[setups]]
 machine_kind = "lathe"
 title = "Bar: ream the bore, turn the outside and the pilot, part the slug off"
+uses = ["saw"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the Ø{{process.bar_dia_in:.3dot}} bar, {{process.stickout_mm:in.2dot}} in out of the jaw fronts (rule)."
+holding = "A 3 in piece sawn off the Ø{{process.bar_dia_in:.3dot}} bar with the metal-cutting saw, in the 3-jaw {{process.stickout_mm:in.2dot}} in out of the jaw fronts (rule), the rest inside the chuck."
 datum = "Z0 (carriage DRO): the bar end faced in Op 10, the pilot's front face. The tailstock quill's scale sets the bore's depths."
 diagram = { file = "diagrams/bar.svg", alt = "To scale: the 7/8 in bar in the 3-jaw; the AR tool facing the end to Z0, the pilot's front face; hatched, the face it takes off. The bore, the outside, the pilot and the slug's part-off come later." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 22.225, stock_diameter_mm = 22.225, stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{cad.pilot_dia_least_mm}}", support = "none" }
@@ -297,6 +313,7 @@ tool = "drill-b"
 drilling = "twist_drill"
 sizing = "other"
 instruction = "Feed the B drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill until the scale reads {{process.bore_drill_run_in:.2dot}}: the drill's full diameter then runs through the collar and past its parting line. It leaves the reamer about .006 a side."
+diagram = { file = "diagrams/bar-drill.svg", alt = "To scale, cut through the axis: the B drill from the tailstock, its full diameter {{process.bore_drill_run_in:.2dot}} past Z0, past the collar's part-off." }
 settings = "lathe-drill-b-c360"
 cut_diameter_mm = 6.0452
 hole_depth_mm = 11.43
@@ -308,7 +325,8 @@ speed_kind = "spindle"
 tool = "reamer-2510"
 drilling = "none"
 sizing = "other"
-instruction = "Ream .2510 from the tailstock, spindle running: feed the reamer in until its lead chamfer meets the hole's mouth and zero the quill scale there; feed slowly until it reads {{process.bore_ream_run_in:.2dot}} (past the collar's parting line, inside the drill's full diameter), and withdraw with the spindle still running. This is the finished bore (the sheet's REAM THRU); the bench reads its size in Op 200."
+instruction = "Ream .2510 from the tailstock, spindle running: feed the reamer in until its lead chamfer meets the hole's mouth and zero the quill scale there; feed slowly until it reads {{process.bore_ream_run_in:.2dot}} (past the collar's parting line, inside the drill's full diameter), and withdraw with the spindle still running. This is the finished bore (the sheet's REAM THRU); the bench reads its size in Op 190."
+diagram = { file = "diagrams/bar-ream.svg", alt = "To scale, cut through the axis: the .2510 reamer from the tailstock, its end {{process.bore_ream_run_in:.2dot}} past Z0, inside the drill's full diameter." }
 settings = "lathe-ream-2510-c360"
 cut_diameter_mm = 6.3754
 
@@ -335,12 +353,12 @@ instruction = "Turn the pilot from Z0 back to Z-{{process.pilot_supply_in:.3dot}
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.pilot_dia_mm}}"
-inspection = "Pilot Ø{{cad.pilot_dia_min_in:.3dot}}–{{cad.pilot_dia_max_in:.3dot}}, micrometer; the seat face {{process.pilot_supply_min_in:.3dot}}–{{process.pilot_supply_max_in:.3dot}} from Z0 (the body behind it then parts off inside its window), calipers' depth rod on the pilot's front face."
+inspection = "Pilot Ø{{cad.pilot_dia_min_in:.3dot}}–{{cad.pilot_dia_max_in:.3dot}}, micrometer; the seat face at {{process.pilot_supply_min_in:.3dot}}–{{process.pilot_supply_max_in:.3dot}} from Z0, an in-process target (the body behind it then parts off near {{process.body_supply_in:.3dot}}), calipers' depth rod on the pilot's front face."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.pilot_dia_band_mm}}" }, { gauge = "calipers", band_mm = [3.4798, 3.6322] }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Outside or pilot over its band in Op 50 or Op 60: another finish pass, mike again. The seat face under {{process.pilot_supply_min_in:.3dot}} from Z0: face the step again, a little deeper, and re-measure. Outside or pilot under its band, or the seat face over {{process.pilot_supply_max_in:.3dot}}: part the turned length off as scrap and start again at Op 10."
+instruction = "If the outside or the pilot is over its band in Op 50 or Op 60: another finish pass, then that check again. If the seat face is short of {{process.pilot_supply_min_in:.3dot}} from Z0: face the step again, a little deeper, then Op 60's check again; if it lies past {{process.pilot_supply_max_in:.3dot}} but not past {{process.pilot_scrap_in:.3dot}}: go on to Op 80 (the body still parts off over its supply). If the outside or pilot is under its band, or the seat face past {{process.pilot_scrap_in:.3dot}} (the body would part off under its {{cad.rear_face_supply_length_min_mm:in.3dot}} supply): part the turned length off as scrap and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -348,9 +366,10 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "The pilot's root undercut (section A-A Ø.378, detail B: .06 wide, R.004 MAX), the sharp-nose tool on centre. Touch its nose on the seat face, a cigarette paper just dragging, and write the DRO's Z there as S. At Z S+{{process.undercut_width_in:.3dot}} feed in to Ø.378 on the cross-slide DRO, then feed toward the chuck along the floor until the DRO reads S again, and withdraw straight out: the nose's own radius is the seat corner."
+instruction = "The pilot's root undercut (section A-A Ø.378, detail B: .06 wide, R.004 MAX), the sharp-nose tool on centre. Touch its tip on the miked pilot and set the cross-slide DRO X (diameter) to that reading; touch its chuck-side flank on the seat face, a cigarette paper just dragging: the DRO's Z there is S. At S+{{process.undercut_plunge_in:.3dot}} feed in to X.3780, then toward the chuck along the floor to S; withdraw straight out: the nose's radius is the seat corner."
+diagram = { file = "diagrams/bar-undercut.svg", alt = "A detail to scale, the front half of the pilot's root: the sharp-nose tool plunged at S+.045 to the Ø.378 floor, then traversing toward the chuck to S, the seat face; hatched, the undercut it cuts." }
 feed = "cross-slide and carriage handwheels, light"
-inspection = "The undercut's floor Ø.373–.383, the calipers' outside jaw tips in it; the seat face flat into the undercut, no step or ring standing at its corner."
+inspection = "The undercut's floor Ø.373–.383, the calipers' outside jaw tips in it; the width .05–.07 held by the DRO move (.045 plus the tip's width, under .016); the seat face flat into the undercut, no step or ring standing at its corner."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pilot_undercut_dia_band_mm}}" }]
 settings = "lathe-sharp-nose-c360"
 cut_diameter_mm = "{{cad.pilot_dia_mm}}"
@@ -361,7 +380,8 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{process.slug_in:.3dot}}, the tip on centre height: the slug (the collar and its uncut stub) goes to the mill whole. Hands clear: let it fall; pick it up only after the spindle has stopped."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{process.slug_in:.3dot}}, the tip on centre height: the slug (the collar and its uncut stub) goes to the mill whole."
+diagram = { file = "diagrams/bar-part.svg", alt = "To scale, cut through the axis: the turned collar on the bar, the P1 blade drawn 1/16 wide, its tailstock-side face at Z-.9500, cutting in from the front; hatched, the slot it cuts." }
 settings = "lathe-part-c360"
 cut_diameter_mm = 22.225
 
@@ -420,7 +440,7 @@ sizing = "other"
 instruction = "Same file, `M6 T3` (the .0930 reamer, at least {{process.tool_out_min_in:.2dot}} out of the chuck): ream both dowel holes, its end {{process.ream_past_mm:in.3dot}} past the longest body's rear face, fed in and fed out, no peck; set 1400. The file ends with the spindle stopped and the reamer raised clear: still clamped, offer a MHA-SH-VN-60 dowel to each hole's mouth by hand."
 diagram = { file = "diagrams/mill-ream-dowel.svg", alt = "To scale, the same section: the .0930 reamer in dowel hole A, its end {{process.ream_past_mm:in.3dot}} past the longest body's rear face, above the drill's cone; its lead chamfer drawn schematic." }
 settings = "pd-collar-ream-0930-c360"
-inspection = "Dowel holes: the MHA-SH-VN-60 dowel is the gauge. It does not enter either hole by hand past its lead."
+inspection = "Dowel holes: the MHA-SH-VN-60 dowel is the gauge. It does not enter either hole by hand past its lead. Drawing note 1 (hole to rim .018 MIN) is held by the program: half the least outside (Ø.685) less the .2756 offset from the probed axis less the hole's .0465 radius leaves .0204."
 gauge_checks = "other"
 milling_cuts = [
   { name = "dowel ream", kind = "drill", phase = "finish", cutter_dia_mm = 2.3622, flutes = 4, rpm = 1400, feed_mm_min = "{{process.ream_feed_per_min_mm}}", stations_mm = ["{{cad.dowel_a_offset_mm}}"] },
@@ -446,19 +466,15 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the pilot's front face and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}, the tip on centre height, through to the bore: the body {{process.body_supply_in:.3dot}} long behind the seat face. Hands clear: let the collar fall; pick it up only after the spindle has stopped."
+instruction = "Bring the blade's chuck-side face onto the pilot's front face and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}, the tip on centre height, through to the bore: the body about {{process.body_supply_in:.3dot}} long behind the seat face."
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
+inspection = "Body B, calipers across the outer rim from the seat face to the parted rear face: {{cad.rear_face_supply_length_min_mm:in.3dot}} MIN (the sheet's supply)."
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{cad.rear_face_supply_length_min_mm}}", 4.826] }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Calipers across the outer rim, from the seat face to the parted rear face: write it on this sheet as B (about {{process.body_supply_in:.3dot}})."
-inspection = "Body B {{process.body_min_in:.3dot}}–{{process.body_max_in:.3dot}} (the sheet's supply {{cad.rear_face_supply_length_min_mm:in.3dot}} MIN), calipers."
-gauge_checks = [{ gauge = "calipers", band_mm = [4.572, 4.826] }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "B under {{process.body_min_in:.3dot}} in Op 170: scrapped, not reworked (the body is short of its supply); make another from Setup 1. B over {{process.body_max_in:.3dot}}: carry on; MHA-PD-00 faces the rear to fit, shorter than {{process.body_max_in:.3dot}}, where the reamed holes are full size."
+instruction = "If B is under {{cad.rear_face_supply_length_min_mm:in.3dot}} in Op 160: scrapped, not reworked (the body is short of its supply); make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -482,12 +498,18 @@ speed_kind = "other"
 tool = "pin-gauges"
 drilling = "none"
 sizing = "other"
-instruction = "The set's .249 pin passes the full length of the bore; the .252 pin enters from neither end. Then find the largest pin of the set that passes the full length and write its marked size on the collar's tag as the bore's size: MHA-PD-08's knurl crests are turned to it."
-inspection = "The .249 pin passes; the .252 pin does not enter."
+instruction = "Find the largest pin of the set that passes the full length of the bore by hand, never forced: b. Write it on the collar's tag as the bore's size: MHA-PD-08's knurl crests are turned to it."
+inspection = "Drawing note 4's walls over the bore: b .251 or under (the .252 pin does not pass) holds them on the least pilot (Ø.393) and the least undercut floor (Ø.373)."
 gauge_checks = "other"
 
+# Note 4 (WALL OVER BORE: PILOT .070 MIN, UNDERCUT .060 MIN) is the bore's
+# only printed limit: the bore itself is accepted by MHA-PD-08's knurl,
+# turned to b. (.393 - .252) / 2 = .0705 and (.373 - .252) / 2 = .0605, so
+# a bore the .252 pin does not pass holds both walls on any pilot and floor
+# in band; a larger b is judged on the walls themselves, from this collar's
+# own pilot and floor, never by a pin limit (traveler review 2026-12-01).
 [[setups.operations]]
-instruction = "The .249 pin refused in Op 200: break both mouths again and gauge again. Still refused, or the .252 pin entering: scrapped, not reworked; make another from Setup 1."
+instruction = "If b is .252 or over: mike the pilot (P) and read the undercut's floor with the calipers' outside jaw tips (U). (P − b − .001) / 2 .070 or more and (U − b − .001) / 2 .060 or more: go on to Op 210. Either under: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined, oiled): wipe the collar clean and give it a light coat of {{fluid.finish}}; wipe the bore and the dowel holes dry for their presses."
