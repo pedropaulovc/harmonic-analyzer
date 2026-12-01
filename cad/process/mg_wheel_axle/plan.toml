@@ -282,7 +282,7 @@ speed_kind = "spindle"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle at the low range, the tailstock away: file the steps off the dome with the smooth file, stroking from the apex out to the rim, blending the Ø{{cad.dome_far_step_3_dia_in:.2dot}} face left at the apex into the dome, until the step corners are just gone. Light strokes: the end has no centre."
+instruction = "Spindle at the low range, the tailstock away: file the steps off the dome with the smooth file, stroking from the apex out to the rim, blending the Ø{{cad.dome_far_step_3_dia_in:.2dot}} face left at the apex into the dome, until the step corners are just gone. Light strokes: the end has no centre. The file in its handle, held left-handed, knuckles and sleeve clear of the turning jaws."
 rpm = 200
 
 [[setups.operations]]
