@@ -214,14 +214,6 @@ COLLAR_STOCK_CALLOUT = "\n".join(
         f"ROOTS R{inch_text(COLLAR_ROOT_RADIUS_MAX, 3)} MAX",
     )
 )
-# The post's journal rims' break, the ring's other bounding edge: the
-# minimum the collar root needs (the title block bounds it above), as text
-# for the post sheet's journal-bore requirement record.
-POST_JOURNAL_RIM_BREAK = (
-    f"RIMS BREAK {inch_text(dt_cone_pivot_post_spec.JOURNAL_RIM_BREAK_MIN, 3)} MIN"
-)
-
-
 def _gear(teeth: int) -> str:
     return f"T{teeth:03d}"
 

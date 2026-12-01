@@ -269,9 +269,13 @@ def test_engraving_sizes_are_min_limits_and_graduation_depth_keeps_its_stock() -
         "Tick0Width": (0.0, spec.TICK_WIDTH),
         "TickDepth": (0.0, spec.TICK_DEPTH),
         "NumeralDepth": (0.0, spec.NUMERAL_DEPTH),
-        "RuledEdgeChamferSize": (0.0, spec.RULED_EDGE_CHAMFER),
     }
     assert not set(spec.MIN_LIMIT_DEVIATIONS_MM) & set(spec.DRAWING_TOLERANCES)
+    # The ruled-edge chamfer prints its two limits (ruling Q10, auto-selected
+    # after timeout 2026-12-01, owner may reverse), the model at the minimum.
+    assert spec.LIMIT_TOL_TYPE == 3  # swTolType_e.swTolLIMIT
+    assert spec.LIMITS_MM == {"RuledEdgeChamferSize": spec.RULED_EDGE_CHAMFER_LIMITS}
+    assert not set(spec.LIMITS_MM) & {*spec.MIN_LIMIT_DEVIATIONS_MM, *spec.DRAWING_TOLERANCES}
     values = spec.DRAWING_VALUES_BY_NAME
     assert spec.GRADUATION_FLOOR_MIN_MM == spec.WALL_TARGET_MM
     assert spec.GRADUATION_FLOOR_CALLOUT == "STOCK UNDER GROOVE .080 MIN"
@@ -545,7 +549,9 @@ def test_drawing_reads_back_part_callouts_and_min_limit_types(monkeypatch) -> No
     good = {}
     for lane, texts in callouts.LANES:
         for name, text in texts.items():
-            good.setdefault(name, _TextDisplay()).SetText(lane, text.replace("\n", "\r\n"))
+            tol_type = spec.LIMIT_TOL_TYPE if name in spec.LIMITS_MM else spec.MIN_LIMIT_TOL_TYPE
+            good.setdefault(name, _TextDisplay(tol_type=tol_type)).SetText(
+                lane, text.replace("\n", "\r\n"))
     drawing._assert_imported_text_and_limits(None, _imported(monkeypatch, good))
     with pytest.raises(RuntimeError, match="differ from the part"):
         drawing._assert_imported_text_and_limits(
@@ -556,6 +562,12 @@ def test_drawing_reads_back_part_callouts_and_min_limit_types(monkeypatch) -> No
     retyped = {**good, "NumeralDepth": _TextDisplay(callouts.CALLOUTS["NumeralDepth"], tol_type=0)}
     with pytest.raises(RuntimeError, match="tolerance type"):
         drawing._assert_imported_text_and_limits(None, _imported(monkeypatch, retyped))
+    # The ruled-edge chamfer prints its Q10 band as native limits.
+    as_min_display = _TextDisplay()
+    as_min_display.lanes = dict(good["RuledEdgeChamferSize"].lanes)
+    as_min = {**good, "RuledEdgeChamferSize": as_min_display}
+    with pytest.raises(RuntimeError, match="tolerance type"):
+        drawing._assert_imported_text_and_limits(None, _imported(monkeypatch, as_min))
     with pytest.raises(RuntimeError, match="missing from the sheet"):
         drawing._assert_imported_text_and_limits(
             None, _imported(monkeypatch, {k: v for k, v in good.items() if k != "BodyWidth"}))

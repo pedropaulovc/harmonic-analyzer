@@ -751,11 +751,13 @@ def test_head_seat_breaks_clear_each_mating_corner_and_keep_a_bearing_flat() -> 
     assert under_head == pytest.approx(seat.UNDER_HEAD_AIR_MIN, abs=1e-6)
     assert head_edge == pytest.approx(seat.HEAD_EDGE_AIR_MIN, abs=1e-6)
     assert min(under_head, head_edge) > 0.0
-    # #3743 option A: the cup's floor-hole mouth break keeps its single limit
-    # .005 MIN (capped by the cup sheet's .010 edge break), while the screw's
-    # outer under-head break prints .021 at the title block's .XXX +/-.005 row
-    # (.016-.026) so its .016 lower limit clears MHA-DT-35's R.015 MAX corner.
-    assert cup_seat.MIN_TOL_TYPE == 5  # swTolMIN
+    # #3743 option A: the cup's floor-hole mouth break prints its two limits
+    # .005-.010 (the cup sheet's .010 edge break the maximum; ruling Q10,
+    # auto-selected after timeout 2026-12-01, owner may reverse), while the
+    # screw's outer under-head break prints .021 at the title block's .XXX
+    # +/-.005 row (.016-.026) so its .016 lower limit clears MHA-DT-35's
+    # R.015 MAX corner.
+    assert cup_seat.LIMIT_TOL_TYPE == 3  # swTolLIMIT
     assert not hasattr(seat, "HEAD_CHAMFER_TOL_TYPE")
     assert seat.HEAD_CHAMFER == pytest.approx(0.021 * 25.4)
     assert seat.HEAD_CHAMFER_LIMITS == pytest.approx((0.016 * 25.4, 0.026 * 25.4))

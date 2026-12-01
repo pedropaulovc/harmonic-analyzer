@@ -30,3 +30,8 @@ necessity:
     kind: gap
     reason: "a larger corner lifts spring MHA-PD-VN-63's rim"
     source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); transgear_hanger_joints.SPRING_RIM_CLEARANCE covers pd_transgear_arm_geometry.SPOT_FACE_CORNER_R_MAX"
+  - id: N-06
+    feature: "sheet 2, section D-D, pin bore rear mouth .006-.010 X 45° MOUTH OPPOSITE DATUM A"
+    kind: gap
+    reason: "a smaller mouth rides MHA-PD-23's seat fillet, lifting its head"
+    source: "Codjiflo #2124; pd_transgear_pin_spec checks pd_transgear_arm_geometry.PIN_MOUTH_CHAMFER_LIMITS[0] against the pin's SEAT_FILLET_R; the .010 is the title block's chamfer cap, printed with the minimum by ruling Q10 (auto-selected after timeout 2026-12-01, owner may reverse)"

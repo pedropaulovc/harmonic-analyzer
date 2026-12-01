@@ -12,10 +12,11 @@ acceptance, flush to the spec band's allowance short of the MHA-DT-20
 underside, and the engagement minimum as a plain fact (rule 20). The cut
 end's break is the title block's general edge break; the sheet carries no
 part-local break limit (Main's ruling on the run-7 sheet). The head's
-under-head edge carries HEAD UNDERSIDE EDGE .006 MIN X 45° on a leader to
+under-head edge carries HEAD UNDERSIDE EDGE .006-.010 X 45° on a leader to
 the chamfer's circle on the under-head face (owner ruling 2026-11-29
-(Pedro), DT-05 counterbores option C; the title block's .010 chamfer its
-cap). The other note says the undimensioned purchased geometry is
+(Pedro), DT-05 counterbores option C; the band's .010 is the title block's
+chamfer cap, printed by ruling Q10, auto-selected after timeout 2026-12-01,
+owner may reverse). The other note says the undimensioned purchased geometry is
 reference; the stock rows name what it is made from.
 
 Run with SolidWorks open::
@@ -149,7 +150,7 @@ MID_TOL_M = 0.00005
 # leader; rule 1: no detail view for a plain chamfer).  The leader lands on
 # the chamfer's inner circle where it meets the under-head face, the edge the
 # 1:1 Front shows edge-on as the under-head line, HEAD_EDGE_LANDING_INSET_MM
-# in from its upper end (the chamfer itself is .006 on the sheet).  The note
+# in from its upper end (the model's chamfer is the band's .006).  The note
 # stands up-right of the landing, over open sheet above the shank and left of
 # the isometric, so its leader leaves the note's start down-left, clear of
 # its letters (farm machinist review: up-left, the leader struck the 'H').

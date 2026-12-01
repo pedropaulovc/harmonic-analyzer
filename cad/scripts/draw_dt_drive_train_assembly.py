@@ -2277,7 +2277,16 @@ def rig_steps(*, pivot_blocks: int, cams: int, slotted: int) -> str:
             f"DRILL AND TAP {pivot_screw.THREAD} THERE PER MHA-FR-01.\n"
             "RUN OILED MHA-DT-VN-52 THRU MHA-DT-20 UNTIL ITS SHOULDER SEATS.\n"
             "RECORD MHA-DT-VN-52'S TURNS FROM FIRST BITE TO SEATED.\n"
-            "CHECK THAT MHA-DT-20 SWINGS FREELY UNDER THE HEAD.\n"
+            "CHECK THAT MHA-DT-20 SWINGS FREELY UNDER THE HEAD WITH NO SHAKE.\n"
+            # Owner ruling 2026-11-22 (#3363, option B): steel shim washers
+            # under the head, stacked here, take up the shake a platform
+            # thinner than the shoulder leaves (MHA-DT-20 note 1, amended by
+            # ruling Q9, auto-selected after timeout 2026-12-01, owner may
+            # reverse).  The remedy is its own line (rule 22), one row: the
+            # sheet 11 field has one row to spare.
+            "IF IT SHAKES, REDO "
+            f"{_step_ref('other-base-mounting', 'K')}-{_step_ref('other-base-mounting', 'M')} "
+            "WITH SHIM WASHERS UNDER THE HEAD.\n"
             "RUN THE MHA-SH-VN-52 SWING STOP INTO MHA-FR-01 UNTIL IT SEATS.\n"
             "RECORD MHA-SH-VN-52'S TURNS FROM FIRST BITE TO SEATED.\n"
             "SWING THE CONE SET IN.\n"
@@ -2440,7 +2449,7 @@ CHECKS = _note_text(
         f"5H. VERIFY MHA-DT-VN-52'S STEP {_step_ref('other-base-mounting', 'L')} TURNS "
         f"({acceptance_ref('pivot-screw-engagement')}).",
         "5J. CHECK THAT MHA-DT-20 AND THE MHA-DT-VN-52 SHOULDER STAY SEATED.",
-        f"5K. VERIFY MHA-SH-VN-52'S STEP {_step_ref('other-base-mounting', 'P')} TURNS "
+        f"5K. VERIFY MHA-SH-VN-52'S STEP {_step_ref('other-base-mounting', 'Q')} TURNS "
         f"({acceptance_ref('stop-screw-engagement')}).",
         "5L. CHECK THAT ITS HEAD IS FULLY SEATED.",
         # Rubric sample round 2: the notch's reference, the running direction

@@ -123,7 +123,7 @@ def test_ring_bore_and_opposed_axial_faces_consume_the_new_interface() -> None:
     assert spec.DRAWING_DIMENSIONS["BoreMouths"] == {"BoreMouthChamfer"}
     assert spec.DRAWING_PRECISION["BoreMouths"] == {"BoreMouthChamfer": 3}
     assert spec.DIMENSION_CALLOUTS["BoreMouths"] == {
-        "BoreMouthChamfer": "MIN X 45\u00b0\nBOTH ENDS"
+        "BoreMouthChamfer": "X 45\u00b0\nBOTH ENDS"
     }
     assert "BoreMouthChamfer" in drawing.SIDE_KEEP
     assert spec.BORE_MOUTH_CHAMFER_LIMITS == pytest.approx((0.006 * 25.4, 0.010 * 25.4))

@@ -511,13 +511,15 @@ def test_journal_rims_print_the_thrust_ring_break() -> None:
     assert "JournalRimBreak" not in set().union(*spec.DRAWING_DIMENSIONS.values())
     # Owner audit 2026-11-29 (inside-corner seats): the break's least leg
     # clears MHA-DT-04's collar ROOTS R.002 MAX by .001, so the collar seats
-    # flat.  Only that minimum prints: the .003-.004 band was over-specified
-    # (machinist review of #3841, farm run 20261129T183935745Z).
-    assert drawing.JOURNAL_RIM_BREAK_NOTE == "BREAK .003 MIN\nBOTH BORE RIMS"
+    # flat.  The .003-.004 band was over-specified (machinist review of
+    # #3841, farm run 20261129T183935745Z); the minimum prints with the
+    # title block's largest break over it (ruling Q10, auto-selected after
+    # timeout 2026-12-01, owner may reverse).
+    assert drawing.JOURNAL_RIM_BREAK_NOTE == "BREAK .003-.010\nBOTH BORE RIMS"
     assert spec.JOURNAL_RIM_BREAK_MIN - shaft.COLLAR_ROOT_RADIUS_MAX >= 0.0254 - 1e-9
     assert spec.JOURNAL_RIM_BREAK_MAX == pytest.approx(0.010 * 25.4)
     assert spec.JOURNAL_RIM_BREAK_MIN < spec.JOURNAL_RIM_BREAK < spec.JOURNAL_RIM_BREAK_MAX
-    assert shaft.POST_JOURNAL_RIM_BREAK == "RIMS BREAK .003 MIN"
+    assert drawing.JOURNAL_BORE.fields["note"][0] == "BREAK .003-.010 BOTH BORE RIMS"
     assert drawing.DIMENSION_CALLOUTS["JournalBoreDia"] == "REAM THRU, SEE NOTE 2"
     assert "BREAK" not in drawing.SHEET_NOTES
     assert shaft.inch_text(break_max, 3) not in drawing.SHEET_NOTES

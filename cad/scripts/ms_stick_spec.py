@@ -92,11 +92,14 @@ TICK_OVERHANG = 1.0
 # Owner audit 2026-11-29 (inside-corner seats): the thumbscrew seats the
 # ruled face on the MHA-MS-02 rebate's roof and the stick may lie against
 # the back wall, whose corner with the roof is ms_stop_spec's R.003 MAX. Both
-# long edges of the ruled face are chamfered .005 MIN x 45 deg (the stick
-# goes in either way round), so that corner never lifts the face off the
-# roof; the title block's .010 chamfer caps them. Cut before the ticks.
-RULED_EDGE_CHAMFER = 0.127  # .005 MIN
-RULED_EDGE_CHAMFER_LIMITS = (RULED_EDGE_CHAMFER, edge_break_chamfer_mm(unit=UNIT))
+# long edges of the ruled face are chamfered at least .005 x 45 deg (the
+# stick goes in either way round), so that corner never lifts the face off
+# the roof; the title block's .010 chamfer caps them, and the sheet prints
+# both limits (swTolLIMIT, the model cut at the minimum: ruling Q10,
+# auto-selected after timeout 2026-12-01, owner may reverse). Cut before the
+# ticks.
+RULED_EDGE_CHAMFER_LIMITS = (0.127, edge_break_chamfer_mm(unit=UNIT))  # .005-.010
+RULED_EDGE_CHAMFER = RULED_EDGE_CHAMFER_LIMITS[0]
 _REFERENCES = Path(__file__).resolve().parents[1] / "references"
 # One DXF per stroke layer (gen_ms_stick_numerals_dxf colours overlapping
 # strokes apart; a drafted cut needs disjoint profiles). Literal names keep
@@ -210,8 +213,11 @@ MIN_LIMIT_DEVIATIONS_MM = {
     "Tick0Width": (0.0, TICK_WIDTH),
     "TickDepth": (0.0, TICK_DEPTH),
     "NumeralDepth": (0.0, NUMERAL_DEPTH),
-    "RuledEdgeChamferSize": (0.0, RULED_EDGE_CHAMFER),
 }
+# swTolType_e.swTolLIMIT prints the two (minimum, maximum) limits, the model
+# cut at the minimum (_minimum_limits_tolerance.set_limits_at_minimum).
+LIMIT_TOL_TYPE = 3
+LIMITS_MM = {"RuledEdgeChamferSize": RULED_EDGE_CHAMFER_LIMITS}
 
 # Construction chords use the actual finished edge and actual groove/glyph
 # extents. The 10-tick land and both pitch chords terminate at true groove

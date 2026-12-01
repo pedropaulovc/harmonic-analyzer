@@ -76,6 +76,7 @@ from _drawing_marks import (
 from _drawing_precision import _named_dimension, _named_dimensions, apply_drawing_precision
 from _named_views import name_octant_views, octant_key
 from _drawing_tolerances import set_dimension_symmetric_tolerance
+from _minimum_limits_tolerance import set_limits_at_minimum
 from ms_stick_geom import (
     DIVISION_COUNT,
     DIVISION_SPACING,
@@ -90,6 +91,7 @@ from ms_stick_spec import (
     DRAWING_PRECISION,
     DRAWING_TOLERANCES,
     DRAWING_VALUES_BY_NAME,
+    LIMITS_MM,
     MIN_LIMIT_DEVIATIONS_MM,
     MIN_LIMIT_TOL_TYPE,
     HALF_TICK_LENGTH,
@@ -996,6 +998,9 @@ def build(adapter) -> dict[str, str]:
                     places=DRAWING_PRECISION[feature][name], display_unit=UNIT)
             if name in MIN_LIMIT_DEVIATIONS_MM:
                 _min_limit(adapter, feature, name)
+            if name in LIMITS_MM:
+                set_limits_at_minimum(adapter, feature, name, limits=LIMITS_MM[name],
+                                      places=DRAWING_PRECISION[feature][name], display_unit=UNIT)
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)

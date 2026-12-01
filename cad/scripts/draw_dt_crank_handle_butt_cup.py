@@ -103,7 +103,7 @@ from dt_crank_handle_butt_cup_seat_spec import (
     CUP_DRAWING_PRECISION_BY_NAME as DRAWING_PRECISION_BY_NAME,
     FLOOR_HOLE_CHAMFER,
     FLOOR_HOLE_CHAMFER_LIMITS,
-    MIN_TOL_TYPE,
+    LIMIT_TOL_TYPE,
 )
 from _fit_deviations import deviations
 from dt_crank_handle_spec import COUNTERBORE_GLUE_LINE
@@ -384,7 +384,7 @@ requirement(
     fields={
         "leg": (
             list(FLOOR_HOLE_CHAMFER_LIMITS),
-            ((_SEAT, "FLOOR_HOLE_CHAMFER_LIMITS"), (_SEAT, "MIN_TOL_TYPE")),
+            ((_SEAT, "FLOOR_HOLE_CHAMFER_LIMITS"), (_SEAT, "LIMIT_TOL_TYPE")),
         ),
         "leg_nominal": (FLOOR_HOLE_CHAMFER, ((_SEAT, "FLOOR_HOLE_CHAMFER"),)),
         "angle_deg": (45.0, ((_NOTES, "FLOOR_HOLE_CHAMFER_CALLOUT"),)),
@@ -408,7 +408,7 @@ def _detail_xy(model_x_mm: float, model_y_mm: float) -> tuple[float, float]:
     )
 
 
-# Axial leg of the mouth break: MIN limit plus three callout rows over a
+# Axial leg of the mouth break: its two limits plus three callout rows over a
 # dimension line 4 mm above the crop circle. The block sits 4 mm right of both
 # extension lines so neither line strikes the text.
 FLOOR_HOLE_CHAMFER_TEXT_WIDTH = 0.044
@@ -422,8 +422,9 @@ DETAIL_KEEP = {
 
 
 def _dress_floor_hole_chamfer(annotation: Any) -> None:
-    """Prove the imported mouth break prints the model's single MIN limit,
-    the title block's edge break its native upper deviation."""
+    """Prove the imported mouth break prints the model's two native limits,
+    the title block's edge break the upper one (ruling Q10, auto-selected
+    after timeout 2026-12-01, owner may reverse)."""
     label = "MHA-DT-35 FloorHoleChamfer"
     annotation = _early_bound(annotation, "IAnnotation")
     display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
@@ -436,7 +437,7 @@ def _dress_floor_hole_chamfer(annotation: Any) -> None:
     )
     if (
         not math.isclose(nominal, FLOOR_HOLE_CHAMFER, abs_tol=1e-6)
-        or int(tolerance.Type) != MIN_TOL_TYPE
+        or int(tolerance.Type) != LIMIT_TOL_TYPE
         or any(
             not math.isclose(actual, expected, abs_tol=1e-6)
             for actual, expected in zip(limits, FLOOR_HOLE_CHAMFER_LIMITS, strict=True)

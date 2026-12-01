@@ -1383,7 +1383,8 @@ def test_the_pivot_seat_is_transferred_and_trusted() -> None:
         "LIFT MHA-DT-20 OFF.",
         "SPOT-DRILL THE PUNCH MARK.",
         f"DRILL AND TAP {pivot_screw.THREAD} THERE PER MHA-FR-01.",
-        "CHECK THAT MHA-DT-20 SWINGS FREELY UNDER THE HEAD.",
+        "CHECK THAT MHA-DT-20 SWINGS FREELY UNDER THE HEAD WITH NO SHAKE.",
+        f"IF IT SHAKES, REDO {number}K-{number}M WITH SHIM WASHERS UNDER THE HEAD.",
     ]
     assert f"{number}A." in step
     positions = [step.index(part) for part in route]

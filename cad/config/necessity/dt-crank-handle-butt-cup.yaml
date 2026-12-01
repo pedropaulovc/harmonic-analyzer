@@ -9,3 +9,8 @@ necessity:
     kind: gap
     reason: "a larger corner props the MHA-DT-32 head off the floor"
     source: "owner ruling 2026-11-26, issue #3743"
+  - id: N-02
+    feature: "sheet 1, detail, floor-hole mouth chamfer .005-.010 X 45° CLEARS MHA-DT-32 UNDER-HEAD RADIUS"
+    kind: gap
+    reason: "a smaller break props the MHA-DT-32 head off the floor"
+    source: "delegated ruling 2026-11-12 (#1757, #2144); dt_crank_handle_butt_cup_seat_spec.FLOOR_HOLE_CHAMFER_LIMITS against dt_crank_handle_head_seat_spec.UNDER_HEAD_RADIUS_MAX; the .010 is the title block's chamfer cap, printed with the minimum by ruling Q10 (auto-selected after timeout 2026-12-01, owner may reverse)"

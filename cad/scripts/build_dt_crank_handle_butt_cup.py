@@ -50,7 +50,7 @@ from _drawing_dimension_insert import add_diametric_linear_dimension
 from _drawing_precision import _named_dimension, apply_drawing_precision
 from _drawing_marks import apply_drawing_properties, clear_dimensions_for_drawing, mark_dimensions_for_drawing
 from _fit_deviations import deviations
-from _single_limit_tolerance import set_single_limit
+from _minimum_limits_tolerance import set_limits_at_minimum
 from dt_crank_handle_butt_cup_notes import ISOMETRIC_VIEW_NOTE
 from dt_crank_handle_butt_cup_spec import (
     BODY_CHAMFER,
@@ -62,13 +62,13 @@ from dt_crank_handle_butt_cup_spec import (
     POCKET_FLOOR_CORNER_R_BAND,
     POCKET_FLOOR_CORNER_R_MAX,
     POCKET_FLOOR_CORNER_R_TOL_TYPE,
+    UNIT,
 )
 from dt_crank_handle_butt_cup_seat_spec import (
     CUP_DRAWING_DIMENSIONS as DRAWING_DIMENSIONS,
     CUP_DRAWING_PRECISION as DRAWING_PRECISION,
     FLOOR_HOLE_CHAMFER,
     FLOOR_HOLE_CHAMFER_LIMITS,
-    MIN_TOL_TYPE,
 )
 
 PART_NAME = "dt-crank-handle-butt-cup"
@@ -329,15 +329,17 @@ def build(adapter) -> dict[str, str]:
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     _pocket_floor_max_limit(adapter)
-    # The mouth break prints its single limit .005 MIN; the title block's
-    # edge break bounds it above (dt_crank_handle_butt_cup_seat_spec).
-    set_single_limit(
+    # The mouth break, cut at its minimum, prints its two limits .005-.010,
+    # the title block's edge break the maximum (dt_crank_handle_butt_cup_
+    # seat_spec; ruling Q10, auto-selected after timeout 2026-12-01, owner
+    # may reverse).
+    set_limits_at_minimum(
         adapter,
         "CupProfile",
         "FloorHoleChamfer",
-        limit=FLOOR_HOLE_CHAMFER,
-        band=(FLOOR_HOLE_CHAMFER_LIMITS[1] - FLOOR_HOLE_CHAMFER, 0.0),
-        tol_type=MIN_TOL_TYPE,
+        limits=FLOOR_HOLE_CHAMFER_LIMITS,
+        places=DRAWING_PRECISION["CupProfile"]["FloorHoleChamfer"],
+        display_unit=UNIT,
     )
     apply_drawing_properties(
         adapter,

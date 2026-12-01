@@ -162,7 +162,6 @@ def test_the_latch_pin_hole_depth_is_a_min_over_a_drill_point() -> None:
     assert authored == {
         "'SpotFaceDia'": {"lane": "1", "text": "COUNTERBORE_PREFIX"},
         "'PinHoleDepth'": {"lane": "2", "text": "MIN_SUFFIX", "limit": "PIN_HOLE_DEPTH"},
-        "'PinMouthChamfer'": {"lane": "2", "text": "MIN_SUFFIX", "limit": "PIN_MOUTH_CHAMFER"},
         "'SpotCornerR'": {
             "lane": "2", "text": "MAX_SUFFIX", "limit": "SPOT_FACE_CORNER_R_MAX",
         },
@@ -485,11 +484,12 @@ def test_the_pin_is_bonded_in_the_bore_with_clearance_at_every_limit() -> None:
     assert min(geometry.PIN_BORE_DIA_BAND) == 0.0 < max(geometry.PIN_BORE_DIA_BAND)
 
 
-def test_the_rear_mouth_prints_its_minimum_on_its_native_leg_in_d_d() -> None:
+def test_the_rear_mouth_prints_its_band_on_its_native_leg_in_d_d() -> None:
     """#2174 (Codjiflo on #2124): the rear mouth's leg is the revolved
     profile's native dimension, and the pin's root-clearance check reads its
-    limits. Fit batch review r3: it prints one limit, .006 MIN (the model
-    value with a MIN suffix); its upper limit is the title block's break.
+    limits. It prints both, .006-.010 (ruling Q10, auto-selected after
+    timeout 2026-12-01, owner may reverse): the model value is the minimum,
+    the title block's break the native upper limit.
     Section D-D cuts on the profile's plane; its text stands off the line,
     left of the cut face, its shoulder at the mouth's height, clear of the
     border, the plan and the title block."""
@@ -500,8 +500,8 @@ def test_the_rear_mouth_prints_its_minimum_on_its_native_leg_in_d_d() -> None:
     assert geometry.PIN_MOUTH_CHAMFER_LIMITS == pytest.approx((0.1524, 0.254))
     source = Path(part.__file__).read_text(encoding="utf-8")
     assert (
-        'adapter, "PinBoreRearMouthProfile", "PinMouthChamfer", lane=2,\n'
-        "        text=MIN_SUFFIX, limit=PIN_MOUTH_CHAMFER,"
+        'set_limits_at_minimum(\n        adapter, "PinBoreRearMouthProfile", "PinMouthChamfer",\n'
+        "        limits=PIN_MOUTH_CHAMFER_LIMITS,"
     ) in source
     # Round 4: the mouth is named by the datum its face is opposite, never by
     # the undefined direction word REAR.

@@ -193,16 +193,19 @@ INSIDE_CORNER_RADIUS_MAX = inside_corner_radius_mm(unit=UNIT)
 # The hub slides on with no radial clearance to spare (BOSS_CLEARANCE_LIMITS
 # from .0000), so the leg alone must cover the radius.  Both ends take it,
 # so the bore reads the same from either end; the front mouth's break was
-# already the title block's.  The sheet prints that one limit, `.006 MIN`
-# (MHA-PD-18's pin-bore mouth precedent), as a row of the bore's callout;
-# the upper limit is the title block's chamfer break, which the seat
-# annulus and the round engagement below already charge.  The model cuts
-# the minimum.
+# already the title block's.  The upper limit is the title block's chamfer
+# break, which the seat annulus and the round engagement below already
+# charge.  The sheet prints both, `.006-.010`, as a row of the bore's callout
+# (ruling Q10, auto-selected after timeout 2026-12-01, owner may reverse: the
+# title block's CHAMFER .010 MAX caps every MIN-only chamfer and the drawing
+# prints that band).  The model cuts the minimum.
 BORE_MOUTH_CHAMFER = 0.1524  # .006 MIN
 BORE_MOUTH_CHAMFER_PLACES = 3
 BORE_MOUTH_CHAMFER_LIMITS = (BORE_MOUTH_CHAMFER, edge_break_chamfer_mm(unit=UNIT))
 BORE_MOUTH_CHAMFER_TEXT = (
-    f"2X {inch_text(BORE_MOUTH_CHAMFER, BORE_MOUTH_CHAMFER_PLACES)} MIN X 45\u00b0"
+    "2X "
+    + "-".join(inch_text(leg, BORE_MOUTH_CHAMFER_PLACES) for leg in BORE_MOUTH_CHAMFER_LIMITS)
+    + " X 45\u00b0"
 )
 # The least chamfer covers the largest root by at least the shop's .001
 # size reading (tolerance-policy.md: a margin under it is no evidence).

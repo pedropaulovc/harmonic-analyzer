@@ -249,15 +249,17 @@ NOTES_XY = (0.020, 0.262)
 # Estimated (width, height) of the bore's block: the size row, REAM THRU,
 # the mouths' chamfer, the fit note's link and the wall row (5.3 mm a row
 # with its spacing, 2.73 mm a character on the r1 render of 2026-11-23; the
-# chamfer row, 17 characters, is the widest).
-BORE_TEXT_BLOCK = (0.0464, 0.0335)
+# chamfer row, 18 characters since ruling Q10 printed its band, is the
+# widest).
+BORE_TEXT_BLOCK = (0.0491, 0.0335)
 # The bore leader's ray from the face view's centre (degrees counter-
-# clockwise from sheet +X) and the shoulder's distance along it: 51 degrees
-# off the bolt circle diameter's line, 23 off the vertical centreline and
-# 37 off the 210-degree hole; at that reach the block's upper-right corner
-# stands 6 mm off the flange.
-_BORE_LEADER_DEG = 247.0
-_BORE_LEADER_REACH = 0.070
+# clockwise from sheet +X) and the shoulder's distance along it: 49 degrees
+# off the bolt circle diameter's line, 21 off the vertical centreline and
+# 39 off the 210-degree hole.  Ruling Q10's wider chamfer row moved the
+# shoulder 2 degrees round and 1.5 mm out (247 degrees, 0.070), so the
+# block keeps 3 mm inside the border and 4 mm off the flange.
+_BORE_LEADER_DEG = 249.0
+_BORE_LEADER_REACH = 0.0715
 _BORE_SHOULDER = (
     END_CENTER[0] + _BORE_LEADER_REACH * math.cos(math.radians(_BORE_LEADER_DEG)),
     AXIS_Y + _BORE_LEADER_REACH * math.sin(math.radians(_BORE_LEADER_DEG)),
@@ -728,9 +730,10 @@ requirement(
     },
     precision={"dia": _P["BoreDia"]},
 )
-# Both bore mouths: 2X .006 MIN X 45° (the bore's callout row), clearing
+# Both bore mouths: 2X .006-.010 X 45° (the bore's callout row), clearing
 # the MHA-PD-10 boss's root at the step the spigot seats on; the title
-# block's chamfer break caps them.
+# block's chamfer break is the printed maximum (ruling Q10, auto-selected
+# after timeout 2026-12-01, owner may reverse).
 requirement(
     "bore_mouths",
     kind="chamfer",
