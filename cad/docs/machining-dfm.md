@@ -1223,7 +1223,7 @@ with change gears, so the BS-0 cannot index them on its stock plates.
 | `dt-cone-gear` T030 | 30 | #4 | 1 turn + 5 on 15 |
 | `dt-cone-gear` T036 | 36 | #3 | 1 turn + 2 on 18 |
 | `dt-cone-gear` T042 | 42 | #3 | 20 on 21 |
-| `dt-cone-gear` T048 | 48 | #3 | 15 on 18 |
+| `dt-cone-gear` T048 | 48 | #3 | 20 on 24 (MHA-DT-03-TL-01) |
 | `dt-cone-gear` T054 | 54 | #3 | 20 on 27 |
 | `dt-cone-gear` T060 | 60 | #2 | 10 on 15 |
 | `dt-cone-gear` T066 | 66 | #2 | 20 on 33 |
@@ -1235,7 +1235,7 @@ with change gears, so the BS-0 cannot index them on its stock plates.
 | `dt-cone-gear` T102 | 102 | #2 | 20 on 51 (MHA-DT-03-TL-01) |
 | `dt-cone-gear` T108 | 108 | #2 | 10 on 27 |
 | `dt-cone-gear` T114 | 114 | #2 | 20 on 57 (MHA-DT-03-TL-01) |
-| `dt-cone-gear` T120 | 120 | #2 | 5 on 15 |
+| `dt-cone-gear` T120 | 120 | #2 | 6 on 18 |
 | `dt-cylinder-gear` ×20 | 120 | #2 | 5 on 15 |
 | `dt-alignment-pinion` | 32 | #4 | 1 turn + 4 on 16 |
 
@@ -1254,6 +1254,11 @@ index arm reaches
 ([#2157](https://github.com/pedropaulovc/harmonic-analyzer/issues/2157)). Differential indexing on a
 universal head with change gears is the alternative. Those tooth counts did not change with the
 pitch, so this was already true of the old train.
+
+Each keyed blank's first index (MHA-DT-03-TL-05's setup table, half a tooth from the key) is half
+its index per tooth on the same circle, so the head is never re-plated between the first index and
+the cut: T048 is indexed 20 on 24 and T120 6 on 18 for that reason (15 on 18 and 5 on 15 halve to
+no whole hole; two-model tooling panel 2026-11-30).
 
 Each gear is modelled as the gap its stock cutter makes: the tooth of the lowest count in the
 cutter's range. Each cone is cut at standard depth, so the cutter's pitch line sits on the cone's
@@ -1275,17 +1280,26 @@ against the cone's .2934 (the comparison is in the folder named above).
 
 T030 to T120 and the 64T are bored Ø.375 and broached before their teeth are cut, then cut on the
 keyed arbor MHA-DT-03-TL-03 (kit MHA-DT-03-TL-05: arbor, key MHA-DT-03-TL-06, three backing
-collars MHA-DT-03-TL-04 and a 1/4-28 nut). The arbor's key carries the blank's clock: the kit
-sheet's fitting steps point the key at the cutter before the blank goes on, then turn the head by
-the blank's first index from the kit's setup table, which centres a tooth on the keyway as the gear
-sheets draw it. The 64T's index prints as REF (any index serves): its 16T is match-drilled to the
+collars MHA-DT-03-TL-04 and a 1/4-28 nut). The arbor's key carries the blank's clock. The key is
+bonded in a keyseat cut to its width, and the same CNC setup mills a witness flat on the arbor's
+grip. Before the blank goes on, the kit sheet's fitting steps stand that flat upright facing the
+cutter (a .250 sweep by Z, zero within .0003), which points the key at the cutter. They then turn
+the head by the blank's first index from the kit's setup table, which centres a tooth on the
+keyway as the gear sheets draw it. Summed at their worst, the blank's play on the key, the key's
+setting, the first index, the blank floating in the seat's play, a .0005 cutter centring and the
+keyseat's .0005 centring on the arbor (the shop's two-touch probe centre-find) hold every cut
+gear's keyway clock at 1.09 to 1.11 degrees, inside the 1.15 degrees the gear sheets' note 1
+prints (owner ruling 2026-11-30: the error budget closes there). The 64T's
+index prints as REF (any index serves): its 16T is match-drilled to the
 crankshaft wherever it meshes, so nothing reads its clock on the key. Use the largest collar under the blank's root
 (Ø.50 for T030 to T048, Ø1.00 for T054 to T084, Ø1.75 for T090 to T120 and the 64T) and feed
-toward the collar. Every blank is cut with the arbor's Ø.62 end gripped in the head's chuck against
-its step, from the key's clock through the blank's mount, which leaves the blank more than .75 in
-clear of the jaws for the cutter to run out; indicate the seat within the sheet's setup allowance
-before cutting. The cone gears add the tailstock centre in the arbor's threaded end once the nut is
-tight; for the 64T the head is tilted and there is no tail centre.
+toward the collar. Every blank is cut with the arbor's Ø.61 grip in the head's chuck, its shoulder
+1.26 to 1.30 from the jaw faces, from the key's clock through the blank's mount: the 24DP cutter's
+radius, its run past the blank's face and air, on the head tilted 12° (the 1.75 and 2.25 cutters
+reach .88 and 1.13 behind the face they cross). The grip is turned with the seat in one chucking,
+so the kit's step 12 reads the seat's runout on the neck and pilot within .0005 before any blank
+goes on (shimming a jaw if needed). The cone gears add the tailstock centre in the arbor's threaded
+end once the nut is tight at 30 in-lb; for the 64T the head is tilted and there is no tail centre.
 
 ### T024 on the round arbor
 
@@ -1295,9 +1309,11 @@ its one Ø.38 collar MHA-DT-03-TL-08 and a purchased #8-32 hex nut (McMaster 904
 T024's root (owner ruling 2026-11-20 on
 [#2356](https://github.com/pedropaulovc/harmonic-analyzer/issues/2356#issuecomment-7051703304),
 Option 2). The round bore takes no clock: index from wherever the first tooth lands. Grip the
-arbor's Ø.62 end in the head's chuck against its step, indicate the seat within the sheet's setup
-allowance and feed toward the collar. There is no tail centre: the overhang is the owner-accepted
-compliance.
+arbor's Ø.61 in the head's chuck with its shoulder at least .98 from the jaw faces (the 48DP
+cutter's radius, its run past the blank's face and air), indicate its Ø.40 neck and Ø.220 pilot
+within .0005 TIR as the head turns (shim a jaw if needed), tighten the nut at most 10 in-lb dry
+(its #8-32 relief is the arbor's weakest section) and feed toward the collar. There is no tail
+centre: the overhang is the owner-accepted compliance.
 
 ### Cylinder-gear cam
 

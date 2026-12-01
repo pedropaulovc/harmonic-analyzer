@@ -189,6 +189,9 @@ def build(adapter) -> dict[str, str]:
         [[-spec.PILOT_DIA / 2.0, 0.0, spec.SEAT_END_Z]],
         volume,
     )
+    removed = _cut_witness_flat(adapter, drive_jobs)
+    volume -= removed
+    volume_check(adapter, "witness flat", volume, 0.1 * removed)
 
     force_rebuild(adapter)
     for dimension_name, expression in drive_jobs:
@@ -315,12 +318,12 @@ def _union_volume(sections) -> float:
 
 
 def _cut_centres(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:
-    """Revolve-cut both 60° center holes and return the volume removed.
+    """Revolve-cut the 60° tail center hole and return the volume removed.
 
     Right-plane layout (per ``build_pd_transgear_thumbnut``): centerline from
-    grip end (origin) to thread end, with a cone/face/axis triangle at each
-    end mapped through ``ModelToSketchTransform``. Sized by mouth diameter and
-    axial cone depth (``mouth / 2 / tan(30°)``).
+    grip end (origin) to thread end, with a cone/face/axis triangle at the
+    thread end mapped through ``ModelToSketchTransform``. Sized by mouth
+    diameter and axial cone depth (``mouth / 2 / tan(30°)``).
 
     Axial depth is used instead of an angular dimension because SolidWorks
     reads ``AddDimension`` text coordinates in model space; on the Right Plane
@@ -344,20 +347,8 @@ def _cut_centres(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:
     axis_relation, face_relation = (
         ("horizontal", "vertical") if along_x else ("vertical", "horizontal")
     )
-    head_dia, tail_dia = spec.HEAD_CENTRE_DIA, spec.TAIL_CENTRE_DIA
+    tail_dia = spec.TAIL_CENTRE_DIA
     profiles = (
-        (
-            "head",
-            [
-                point(0.0, spec.centre_depth_mm(head_dia)),
-                point(head_dia / 2.0, 0.0),
-                point(0.0, 0.0),
-            ],
-            0.0,
-            "HeadCentreDia",
-            "HeadCentreDepth",
-            head_dia,
-        ),
         (
             "tail",
             [
@@ -384,7 +375,7 @@ def _cut_centres(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:
         (
             f"{label} axis at the thread end",
             f"{axis}.end",
-            f"{chains[1][1][1]}.end",
+            f"{chains[0][1][1]}.end",
             "coincident",
         ),
     ):
@@ -408,18 +399,10 @@ def _cut_centres(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:
             f"{end_label} centre axis",
             adapter.add_sketch_constraint(centre, None, axis_relation),
         )
-        if z == 0.0:
-            check(
-                f"{end_label} centre at the origin",
-                adapter.add_sketch_constraint(
-                    f"{face}.end", "origin", "coincident"
-                ),
-            )
-        else:
-            anchor_point_to_origin(
-                adapter, f"{face}.end", *point(0.0, z), f"{end_label} centre station"
-            )
-            dims.record("CentreOverall", spec.OVERALL_EXPRESSION)
+        anchor_point_to_origin(
+            adapter, f"{face}.end", *point(0.0, z), f"{end_label} centre station"
+        )
+        dims.record("CentreOverall", spec.OVERALL_EXPRESSION)
         text = point(dia / 2.0 + 1.0, z)
         add_diametric_linear_dimension(
             adapter,
@@ -551,6 +534,116 @@ def _cut_keyseat(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:
     (length,) = name_dimensions(adapter, spec.KEYSEAT_FEATURE, ["KeyseatLength"])
     drive_jobs.append((length, spec.KEYSEAT_LENGTH_EXPRESSION))
     return spec.KEYSEAT_VOLUME
+
+
+def _cut_witness_flat(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:
+    """Cut the witness flat on the grip and return the volume removed.
+
+    The keyseat's form on the grip: a plane at the neck's step (the grip's end
+    station), a rectangle beyond the flat's line on +X (the keyseat's side),
+    1 mm clear of the grip, with a construction line along x from the grip's
+    far side to the line's midpoint carrying ``WitnessFlatAcross``; cut back
+    toward the grip's end face by ``WitnessFlatLength``.
+    """
+    from solidworks_mcp.adapters.base import CreatePlaneParameters, ExtrusionParameters
+
+    label = "witness flat"
+    radius = spec.GRIP_DIA / 2.0
+    flat = spec.WITNESS_FLAT_X
+    reach = radius + 1.0
+    check(
+        f"create_plane {spec.WITNESS_FLAT_PLANE}",
+        adapter.create_plane(
+            CreatePlaneParameters(
+                mode="offset", base_plane="Front Plane", offset=spec.GRIP_LENGTH
+            )
+        ),
+    )
+    name_last_feature(adapter, spec.WITNESS_FLAT_PLANE)
+    (station,) = name_dimensions(adapter, spec.WITNESS_FLAT_PLANE, ["WitnessFlatStation"])
+    drive_jobs.append((station, '"GripLength"'))
+    dims = SketchDims()
+    check(f"create_sketch {label}", adapter.create_sketch(spec.WITNESS_FLAT_PLANE))
+    sign = _sketch_x_per_model_x(adapter)
+    bottom, outer, top, line = add_line_chain(
+        adapter,
+        [
+            (sign * flat, -reach),
+            (sign * reach, -reach),
+            (sign * reach, reach),
+            (sign * flat, reach),
+        ],
+    )
+    for edge, direction in (
+        (bottom, "horizontal"),
+        (outer, "vertical"),
+        (top, "horizontal"),
+        (line, "vertical"),
+    ):
+        check(
+            f"{label} {direction} {edge}",
+            adapter.add_sketch_constraint(edge, None, direction),
+        )
+    dimension_between(
+        adapter,
+        f"{bottom}.start",
+        f"{bottom}.end",
+        "horizontal_distance",
+        reach - flat,
+        f"{label} reach",
+    )
+    dims.record("WitnessFlatReach")
+    dimension_between(
+        adapter,
+        f"{line}.start",
+        f"{line}.end",
+        "vertical_distance",
+        2.0 * reach,
+        f"{label} height",
+    )
+    dims.record("WitnessFlatHeight")
+    (across,) = add_line_chain(
+        adapter, [(-sign * radius, 0.0), (sign * flat, 0.0)], close=False
+    )
+    _as_construction(adapter, across)
+    check(
+        f"{label} across line horizontal",
+        adapter.add_sketch_constraint(across, None, "horizontal"),
+    )
+    anchor_point_to_origin(
+        adapter, f"{across}.start", -sign * radius, 0.0, f"{label} far side"
+    )
+    dims.record("WitnessFlatFarSide", '"GripDia" / 2')
+    check(
+        f"{label} across line meets the flat",
+        adapter.add_sketch_constraint(f"{across}.end", line, "midpoint"),
+    )
+    dimension_between(
+        adapter,
+        f"{across}.start",
+        f"{across}.end",
+        "horizontal_distance",
+        spec.WITNESS_FLAT_ACROSS,
+        f"{label} across",
+    )
+    dims.record("WitnessFlatAcross", '"WitnessFlatAcross"')
+    ensure_fully_defined(adapter, f"{label} sketch")
+    check(f"exit_sketch {label}", adapter.exit_sketch())
+    name_last_feature(adapter, spec.WITNESS_FLAT_SKETCH)
+    drive_jobs += dims.apply(adapter, spec.WITNESS_FLAT_SKETCH)
+    check(
+        f"cut {label}",
+        adapter.create_cut_extrude(
+            ExtrusionParameters(depth=spec.WITNESS_FLAT_LENGTH)
+        ),
+    )
+    name_last_feature(adapter, spec.WITNESS_FLAT_FEATURE)
+    (length,) = name_dimensions(
+        adapter, spec.WITNESS_FLAT_FEATURE, ["WitnessFlatLength"]
+    )
+    drive_jobs.append((length, '"WitnessFlatLength"'))
+    blank_reference_geometry(adapter, ((spec.WITNESS_FLAT_PLANE, "PLANE"),))
+    return spec.WITNESS_FLAT_VOLUME
 
 
 def _cut_keyseat_end(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:

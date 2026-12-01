@@ -1,9 +1,9 @@
 r"""Create the manufacturing drawing for MHA-DT-03-TL-03, the keyed cutting arbor.
 
-Shop tooling (issue #2465). The side view draws the arbor as it lies between
-its centres (rule 11): every diameter on its own step, every length a
-baseline from the grip's end face with the overall tying the thread's end
-(rule 10), both centre holes in symbol form. The end view from the thread
+Shop tooling (issue #2465). The side view draws the arbor as it lies on the
+lathe (rule 11): every diameter on its own step, every length a baseline
+from the grip's end face with the overall tying the thread's end (rule 10),
+the tail centre hole in symbol form. The end view from the thread
 end, projected left of it, prints the keyseat's width and S on the seat's
 outline. One note states the seat's matched fit and the keyseat's key; the
 kit's fitting steps (MHA-DT-03-TL-05) say how the key is set. Detail A
@@ -65,27 +65,28 @@ OUTPUTS = DrawingOutputs(
     png=SPEC.outputs["png"],
 )
 
-# Sheet metres. The 2.58 arbor at 3:1 spans 197 mm of the B sheet, its grip
+# Sheet metres. The 2.98 arbor at 3:1 spans 227 mm of the B sheet, its grip
 # end right; the end view from the thread end stands left of it at the same
 # scale and height (third-angle), the keyseat's width between the two.
-# Detail A (_arbor_root_detail) stands right of the grip's end over the
+# The two views stand .011 further apart than for the 2.58 arbor, so the
+# end view's keyseat callouts clear the thread end (Codjiflo round 1 on
+# #3940). Detail A (_arbor_root_detail) stands right of the grip's end over the
 # isometric, which sits above the title block, the note block lower left.
 # Nothing stands in the field below the title block's top (0.066).
 SHEET_SCALE = (3.0, 1.0)
 SIDE_SCALE = (3, 1)
 ISO_SCALE = (1, 1)
-SIDE_CENTER = (0.2083, 0.170)
-END_CENTER = (0.045, 0.170)
+SIDE_CENTER = (0.2133, 0.170)
+END_CENTER = (0.039, 0.170)
 ISO_CENTER = (0.375, 0.105)
 NOTES_XY = (0.020, 0.060)
 ISO_NOTE_XY = (0.345, 0.080)
-# Detail A at 4:1, right of the head centre's callout, which ends 0.343
-# across at 0.202-0.213 up.
+# Detail A at 4:1, over the grip's end.
 DETAIL = RootDetail(
     spec=spec,
     source=str(SOURCE),
     scale=(4, 1),
-    center=(0.366, 0.222),
+    center=(0.368, 0.230),
     side_scale=SIDE_SCALE[0] / SIDE_SCALE[1],
 )
 
@@ -115,7 +116,6 @@ DIA_TEXT: dict[str, tuple[float, float, float]] = {
     "SeatDia": (spec.SEAT_END_Z, TOWARD_HEAD, 0.023),
     "StandoffDia": ((spec.GRIP_LENGTH + spec.SHOULDER_Z) / 2.0, TOWARD_HEAD, 0.014),
     "GripDia": (0.0, TOWARD_TAIL, 0.014),
-    "HeadCentreDia": (0.0, TOWARD_HEAD, 0.014),
 }
 # The keyseat end's set: its short text toward the head, past the shoulder's
 # extension line and over the standoff, so its dimension line runs away from
@@ -123,6 +123,10 @@ DIA_TEXT: dict[str, tuple[float, float, float]] = {
 # review of farm 20261129T171344244Z), just over the grip's top.
 KEYSEAT_END_SET_RUN = 0.0075
 KEYSEAT_END_SET_RISE = 0.006
+# The witness flat's length: its text over the flat at the same low rise,
+# under the standoff's Ø text and clear of the keyseat end's set by the
+# shoulder.
+FLAT_LENGTH_RISE = 0.006
 # Below the arbor: every length a baseline from the grip's end face, the
 # shortest nearest, each text at its span's middle (a longer span's
 # extension line ends above a nearer tier, so none strikes a text).
@@ -147,9 +151,12 @@ LENGTH_TIER = 0.009
 # outside, right of the floor's.
 END_S_DROP = 0.014
 END_S_TEXT = 0.026
-END_WIDTH_RUN = 0.015
+END_WIDTH_RUN = 0.012
 END_WIDTH_RISE = 0.012
 END_WIDTH_TEXT = 0.027
+# The witness flat's across (.560 over SEE NOTE 2): above the end view, its
+# stacked callout clear of the grip's outline.
+END_ACROSS_RISE = 0.014
 # The keyseat's floor corners (2X R.004 MAX): below the width's text, right
 # of the end view's outer circle and left of the tail centre's line.
 END_CORNER_RUN = 0.026
@@ -187,6 +194,7 @@ def _side_keep(adapter: Any, side: Any) -> dict[str, tuple[float, float]]:
         "head": (0.0, 0.0, 0.0),
         "tail": (0.0, 0.0, spec.ARBOR_END_Z),
         "keyend": (0.0, 0.0, spec.KEY_END_Z),
+        "flat": (0.0, 0.0, (spec.WITNESS_FLAT_START_Z + spec.GRIP_LENGTH) / 2.0),
         "shoulder": (0.0, 0.0, spec.SHOULDER_Z),
     }
     sheet = _sheet_points(adapter, side, points, "keyed arbor side stations")
@@ -207,14 +215,16 @@ def _side_keep(adapter: Any, side: Any) -> dict[str, tuple[float, float]]:
         sheet["shoulder"][0] + outward * KEYSEAT_END_SET_RUN,
         top_y + KEYSEAT_END_SET_RISE,
     )
+    keep["WitnessFlatLength"] = (sheet["flat"][0], top_y + FLAT_LENGTH_RISE)
     if set(keep) & set(DETAIL_NAMES):
         raise AssertionError("a detail-A dimension is laid out in the side view")
     return keep
 
 
 def _end_keep(adapter: Any, end: Any) -> dict[str, tuple[float, float]]:
-    """The keyseat's S under the end view, its width toward the side view and
-    its floor corners' radius under the width."""
+    """The keyseat's S under the end view, its width toward the side view,
+    its floor corners' radius under the width, the witness flat's across
+    above the view."""
     radius = spec.SEAT_DIA / 2.0
     z = spec.SEAT_END_Z
     sheet = _sheet_points(
@@ -226,6 +236,9 @@ def _end_keep(adapter: Any, end: Any) -> dict[str, tuple[float, float]]:
             "floor": (spec.KEYSEAT_FLOOR_OFFSET, 0.0, z),
             "centre": (0.0, 0.0, z),
             "bottom": (0.0, -spec.GRIP_DIA / 2.0, z),
+            "top": (0.0, spec.GRIP_DIA / 2.0, z),
+            "flat": (spec.WITNESS_FLAT_X, 0.0, z),
+            "grip_far": (-spec.GRIP_DIA / 2.0, 0.0, z),
         },
         "end view keyseat",
     )
@@ -246,6 +259,10 @@ def _end_keep(adapter: Any, end: Any) -> dict[str, tuple[float, float]]:
         "KeyseatCornerR": (
             sheet["keyseat"][0] + END_CORNER_RUN,
             sheet["centre"][1] - END_CORNER_DROP,
+        ),
+        "WitnessFlatAcross": (
+            (sheet["flat"][0] + sheet["grip_far"][0]) / 2.0,
+            sheet["top"][1] + END_ACROSS_RISE,
         ),
     }
 

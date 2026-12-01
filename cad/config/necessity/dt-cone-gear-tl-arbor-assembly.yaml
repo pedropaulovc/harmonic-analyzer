@@ -1,22 +1,43 @@
-# Why step 13's key level stays at .001 on MHA-DT-03-TL-05, the keyed arbor
-# kit (drawing-guidelines rule 4; owner ruling 2026-11-24: the reason lives
-# in the registry, not on the sheet). Read by the machinist review only.
-# Restoration round 1, 2026-11-25.
+# Why the witness flat's sweep stays at .0003 on MHA-DT-03-TL-05, the keyed
+# arbor kit (drawing-guidelines rule 4; owner ruling 2026-11-24: the reason
+# lives in the registry, not on the sheet). Read by the machinist review only.
+# Owner rulings A2 and the reading route, 2026-11-30.
 #
-# The reading is 2 r sin(e) about the cutting axis (r at least .1850, the
-# keyseat edge, dt_cone_gear_tl_arbor_assembly_spec KEY_SIDE_LEVER_MIN): it
-# turns the blank about the axis it is indexed and cut on, so it adds no
-# tooth runout and no lead to the cut gears, only the keyed cone gears'
-# keyway-to-tooth clock. The gear sheets hold that clock at the title
-# block's 1.0 deg (error_budget.yaml cone_flat_clock, a channel phase term);
-# the blank's play on the key takes 0.610 deg (KEY_CLOCK_PLAY_DEG), leaving
-# a 0.390 deg setting allowance, half of it (0.195 deg) for the key. At .001
-# the key takes 0.155 deg (worst cut clock 0.764 deg); at the title block's
-# .005 it takes 0.774 deg and the cut clock reaches 1.384 deg. The reading
-# is no narrower than its shop row (lever test indicator, .0005).
+# Item 1's witness flat is milled square to the keyseat in its setup, and the
+# keyseat is cut to the key (.0000-.0005), so the flat carries the key's clock
+# to within the key's centring in that cut, .076 deg at the least bore radius
+# (KEY_CLOCK_FROM_CENTRING_DEG). The sweep reads .250 * tan(e) for a lean e
+# about the cutting axis: it turns the blank about the axis it is indexed and
+# cut on, so it adds no tooth runout and no lead, only the keyed cone gears'
+# keyway-to-tooth clock. The gear sheets' note 1 holds that clock at 1.15 deg
+# (error_budget.yaml cone_flat_clock, a channel phase term; owner ruling
+# 2026-11-30, option B: error_budget.py closes there, pair expected worst
+# 1.972 of 2.0). The whole
+# stack, every term at its worst (dt_cone_gear_tl_arbor_clock_stack
+# CONE_CLOCK_STACK_DEG, computed from the sources):
+#   blank's play on the key 0.610 (KEY_CLOCK_PLAY_DEG)
+#   key setting 0.145: flat sweep .0003 over .250 0.069 + key centring 0.076
+#     (0.270 deg half allowance; at .0005 the sweep is 0.115, 0.191 together)
+#   first index 0.015 (MHA-DT-03-TL-01's pin and hole error, INDEX_ERROR_GEAR_DEG)
+#   blank centre floating .00065 in the seat's play, c (1/r_bore - 1/r_pitch):
+#     T030 0.079 ... T120 0.168
+#   cutter centring .0005 (gear travelers, #3941), e / r_pitch:
+#     T030 0.092 ... T120 0.023
+#   keyseat centring .0005 on item 1 (the shop's two-touch probe centre-find
+#     on the seat, touches agreeing within .001, the keyed arbor's traveler;
+#     owner ruling 2026-11-30, option B), e / r_bore: 0.152
+#   total T030 1.093, T048 1.103, T060 1.106, T096 1.112, T120 1.113 deg
+# At .0005 the stack reaches 1.159 deg (T120); at the title block's .005 the
+# sweep alone takes 1.146 deg. .0003 is 7-8 graduations of the owned 0.001 mm
+# lever indicator.
 necessity:
   - id: N-01
-    feature: "sheet 2, fitting step 13: CHECK: THE INDICATOR READS ZERO WITHIN .001 (item 5 key level)"
+    feature: "sheet 2, fitting steps 18 and 27: CHECK: THE INDICATOR READS (THE READING IS) ZERO WITHIN .0003 (item 1's witness flat, swept .250 by Z)"
     kind: trace
-    reason: "key clock becomes the cone gears' tooth clock"
-    source: "cone_flat_clock (error_budget.yaml, 1.0 deg title-block keyway-to-tooth clock): the key's clock from the reading, KEY_CLOCK_FROM_READING_DEG, 0.155 deg of the 0.195 deg half allowance at .001 (the spec raises past half); at .005 0.774 deg, and with the blank's 0.610 deg play on the key the cut clock is 1.384 deg against cone_flat_clock's 1.0 deg"
+    reason: "flat's clock becomes the cone gears' tooth clock"
+    source: "cone_flat_clock (error_budget.yaml, the gear sheets' 1.15 deg keyway-to-tooth clock, owner ruling 2026-11-30 option B): dt_cone_gear_tl_arbor_clock_stack.CONE_CLOCK_STACK_DEG, 1.093-1.113 deg over T030-T120 with the sweep at .0003 (KEY_CLOCK_FROM_FLAT_DEG 0.069), the key's centring in its cut-to-key keyseat (0.076) and the keyseat's .0005 centring on the seat (0.152); at .0005 the stack passes 1.15 deg (1.159 at T120); owner rulings 2026-11-30 (A2, the reading route)"
+  - id: N-02
+    feature: "sheet 2, fitting step 12: CHECK: EACH READS .0005 TOTAL OR LESS (item 1's Ø.50 and Ø.275 in the dividing head's 3-jaw chuck)"
+    kind: mesh
+    reason: "seat runout becomes the cut gears' tooth runout"
+    source: "dt_cone_gear_tl_keyed_arbor_spec.SEAT_RUNOUT_ALLOWANCE_MM: the cut teeth's runout TOOTH_RUNOUT_TIR_MM less the seat's play on the blank's bore (SEAT_PLAY_TIR_MM) leaves .0007 TIR for the seat in the head; the neck and pilot are turned with the seat in one chucking, so their reading is the seat's. The reading is the lever test indicator's .0005 (drawing-guidelines, What the shop holds); at the title block a 3-jaw's .002-.003 would pass four times the allowance (dt_cone_gear_tl_arbor_assembly_spec.SEAT_RUNOUT_READING; two-model tooling panel 2026-11-30)"

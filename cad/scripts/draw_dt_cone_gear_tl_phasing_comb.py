@@ -28,6 +28,7 @@ from solidworks_mcp.adapters.solidworks.drawing import (
 )
 
 import _telemetry
+import dt_cone_gear_tl_phasing_comb_notes as notes
 import dt_cone_gear_tl_phasing_comb_spec as part
 from _check import check
 from _com import _early_bound
@@ -46,6 +47,7 @@ from _drawing_dimensions import (
     set_reference_dimension,
 )
 from _drawing_hidden_sketches import curate_view_dimensions
+from _drawing_leader_notes import add_leader_note
 from _drawing_notes import add_property_linked_note
 from _drawing_projection import model_point_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
@@ -83,6 +85,14 @@ BOTTOM_CENTER_Y = 0.105
 # under it.
 ISO_CENTER = (0.150, 0.062)
 ISO_NOTE_XY = (0.120, 0.040)
+# The edge note inside the slot past the deepest level, its leader to that
+# level: its top-left corner, model mm.
+EDGE_NOTE_AT_MM = (part.LEVEL_END_MM + 0.12 * 25.4, -0.24 * 25.4)
+# The leader's tip: the deepest level's middle on the stepped arm's inner edge.
+EDGE_NOTE_TIP_MM = (
+    (part.BLADE_START_MM[part.GEARS[-1]] + part.LEVEL_END_MM) / 2.0,
+    -part.BLADE_DEPTH_MM[part.GEARS[-1]],
+)
 
 
 def front_xy(x_mm: float, y_mm: float) -> tuple[float, float]:
@@ -402,6 +412,14 @@ def text_blocks() -> dict[str, tuple[float, float, float, float]]:
         left = x - width if name in OUTSIDE_LEFT else x - width / 2.0
         half = (1 + len(callout)) * LINE_HEIGHT / 2.0
         blocks[name] = (left, y - half, left + width, y + half)
+    lines = notes.EDGE_NOTE.splitlines()
+    x, top = front_xy(*EDGE_NOTE_AT_MM)
+    blocks["edge_note"] = (
+        x,
+        top - len(lines) * LINE_HEIGHT,
+        x + max(map(len, lines)) * CHAR_WIDTH,
+        top,
+    )
     return blocks
 
 
@@ -549,6 +567,14 @@ def build(adapter: Any) -> dict[str, str]:
     drawing.ClearSelection2(True)
     _early_bound(drawing, "IDrawingDoc").EditSheet()
     add_property_linked_note(adapter, "Isometric View Note", *ISO_NOTE_XY)
+    add_leader_note(
+        adapter,
+        notes.EDGE_NOTE,
+        text_xy=front_xy(*EDGE_NOTE_AT_MM),
+        attach_xy=front_xy(*EDGE_NOTE_TIP_MM),
+        view=front,
+        label="stepped edge note",
+    )
     return finalize_drawing(
         adapter,
         OUTPUTS,

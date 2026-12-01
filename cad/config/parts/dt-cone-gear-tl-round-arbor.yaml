@@ -7,8 +7,8 @@ dt-cone-gear-tl-round-arbor:
   # ruling 2026-11-20 (Pedro), #2356: "Option 2. #8-32 end, Ø.38 collar,
   # purchased #8-32 nut under the root, no tail centre; the overhung compliance
   # (1.85-2.59x the 64T setup, estimated 0.65-1.3x its deflection at the
-  # lighter 48 DP cut) is accepted." Gripped on its Ø.62 in the BS-0 3-jaw, no
-  # centre holes. A standalone shop tool (no kit assembly); never in a machine
+  # lighter 48 DP cut) is accepted." Gripped on its Ø.61 in the BS-0 3-jaw, its
+  # shoulder clear of the jaws by the 48 DP cutter's reach, no centre holes. A standalone shop tool (no kit assembly); never in a machine
   # assembly or BOM.
   number: MHA-DT-03-TL-07
   material: LOW-CARBON STEEL, E.G. 12L14 CF
@@ -17,7 +17,7 @@ dt-cone-gear-tl-round-arbor:
   quantity: 1
   tolerance_class: machined_block
   drawing_unit: in
-  process: "turn from 5/8 in round in one chucking: the standoff to the shoulder, the seat, pilot and thread relief, the shoulder's relief groove and the seat's end root with the sharp-nose tool; single-point or die the #8-32 thread; part off and face the grip end; no centre holes; break edges, not the groove's or the seat end's roots"
+  process: "turn from 5/8 in round in one chucking: the grip, the neck to the shoulder, the seat, pilot and thread relief, the shoulder's relief groove and the seat's end root with the sharp-nose tool; single-point or die the #8-32 thread; part off and face the grip end; no centre holes; break edges, not the groove's or the seat end's roots"
   machinist_exceptions:
     - id: "RV-01"
       kind: "accept"

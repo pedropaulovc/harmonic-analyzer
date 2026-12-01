@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
-  <!-- Scale 1 in = 800 px: the 1/16 key stock (blank_width_in .0625) is 50 px wide; its end stands 1/32 in (25 px) above the jaw tops (Op 20). The soft jaws and the file's section are not on record: drawn schematic. The file's stroke runs along its length, across the end; the bar below the jaws is broken (12 in bar). -->
+  <!-- Scale 1 in = 800 px: the 1/16 key stock (blank_width_in .0625) is 50 px wide; its end stands 1/32 in (25 px) above the jaw tops (Op 60). The soft jaws and the file's section are not on record: drawn schematic. The file's stroke runs along its length, across the end; the bar below the jaws is broken (12 in bar). -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="22">Setup 1, Op 20: file the bar end square, seen from the front (1 in = 800 px)</text>
+  <text class="title" x="20" y="22">Setup 2, Op 60: file the bar end square, seen from the front (1 in = 800 px)</text>
   <path class="fixture-vise" d="M195 380L195 250L305 250L305 380L297.67 377L290.33 380L283 377L275.67 380L268.33 377L261 380L253.67 377L246.33 380L239 377L231.67 380L224.33 377L217 380L209.67 377L202.33 380Z"/>
   <path class="fixture-vise" d="M355 380L355 250L465 250L465 380L457.67 377L450.33 380L443 377L435.67 380L428.33 377L421 380L413.67 377L406.33 380L399 377L391.67 380L384.33 377L377 380L369.67 377L362.33 380Z"/>
   <text class="label-on-clamp" x="207" y="366">soft jaw</text>
@@ -20,7 +20,7 @@
   <text class="label" x="507" y="264">gripped on two opposite flats</text>
   <text class="label" x="20" y="72">8 in smooth file (section schematic)</text>
   <text class="label" x="20" y="88">flat across the end, square to the flats</text>
-  <line class="leader" x1="200" y1="84" x2="220" y2="218"/>
+  <line class="leader" x1="230" y1="96" x2="220" y2="218"/>
   <circle class="leader-dot" cx="220" cy="218" r="2"/>
   <text class="label" x="365" y="408">the 1/16 square bar, the rest below the jaws (broken)</text>
 </svg>

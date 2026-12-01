@@ -9,6 +9,7 @@ import pytest
 
 import _buildgraph as bg
 import _config
+import _shop_equipment
 import build_dt_cone_gear_tl_keyed_arbor as part
 import cone_land_key
 import draw_dt_cone_gear_tl_keyed_arbor as drawing
@@ -18,7 +19,7 @@ from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_types import DrawingLayout
 from _inch_wall_limits import WALL_FLOOR_MM
 from _machinist_review_mode import MachinistReviewMode
-from _printed_tolerance import angular_band_deg, printed_band_mm
+from _printed_tolerance import printed_band_mm
 
 INCH = 25.4
 XX = printed_band_mm(2, unit="in")
@@ -97,10 +98,15 @@ def test_the_note_names_every_mate_by_its_drawing_number() -> None:
         ), blank.tag
         assert blank.number in (row[0] for row in kit.SETUP_TABLE_ROWS), blank.tag
     assert (
-        f"KEY {spec.KEY_NUMBER} SLIDES IN, BONDED WITH {spec.KEY_BOND}, CLEARANCE .000-.004."
+        f"KEYSEAT: CUT TO KEY {spec.KEY_NUMBER}, CLEARANCE .0000-.0005, BONDED WITH "
+        f"{spec.KEY_BOND}."
     ) in note
     assert f"COAT ITEM 5 WITH {spec.KEY_BOND}." in kit.ASSEMBLY_STEPS
-    assert len(spec.SHEET_NOTES.splitlines()) <= 4
+    # Rule 7's four lines a note; note 2 ties the witness flat to the keyseat.
+    first, second = spec.SHEET_NOTES.split(f"\n{spec.FLAT_NOTE_NUMBER}. ")
+    assert len(first.splitlines()) <= 4
+    assert second == "FLAT: IN THE KEYSEAT'S SETUP."
+    assert spec.CALLOUTS_BELOW["WitnessFlatAcross"] == spec.FLAT_NOTE_FLAG
     assert max(map(len, spec.SHEET_NOTES.splitlines())) <= 72
     # The pilot only carries the loose collars: a clearance size at the title
     # block's .XXX band, never a fit name.
@@ -134,11 +140,32 @@ def test_no_two_place_pilot_clears_the_collar_bore_and_backs_t030() -> None:
 
 def test_the_blank_stands_clear_of_the_jaws_and_the_seat_ends_inside_it() -> None:
     """Every station is from the grip's end face, so a length between two of
-    them holds twice the .XX band."""
-    assert spec.STANDOFF - 2.0 * XX >= 0.75 * INCH - 1e-9
+    them holds twice the .XX band. Two-model tooling panel 2026-11-30: the
+    cutter, run .05 past the blank's near face, reaches its radius behind it;
+    the jaw faces stand that and .05 more away, along the 64T's head tilted
+    12°, with the jaws still on .75 of grip."""
+    records = _shop_equipment.load()["tools"]
+    assert "1-3/4 OD" in records["gear-cutters-48dp-20pa"]["name"]
+    assert "2-1/4 OD" in records["gear-cutters-24dp-20pa"]["name"]
+    tilt = math.cos(math.radians(12.0247))
+    for radius, cosine in ((1.75 / 2.0, 1.0), (2.25 / 2.0, tilt)):
+        assert (radius + 0.10) * INCH / cosine <= spec.CHUCK_STANDOFF_SET + 1e-6
+    assert spec.CHUCK_STANDOFF_SET == pytest.approx(1.26 * INCH)
+    assert spec.SHOULDER_Z - XX - spec.CHUCK_STANDOFF_SET >= 0.75 * INCH - 1e-9
     for blank in spec.KEYED_GEARS:
         assert spec.SEAT_LENGTH + 2.0 * XX < blank.face[0], blank.tag
         assert spec.PILOT_END - 2.0 * XX > blank.face[1], blank.tag
+
+
+def test_the_cutter_passes_over_the_grip_behind_the_neck() -> None:
+    """Only the Ø.50 neck stands under T030's root: at its start, .34 - .02
+    behind the shoulder, the 48DP cutter run .05 past T030's near face clears
+    the grip's Ø.61 (at its top limit and the radius's .XX) by the air."""
+    t030 = spec.KEYED_GEARS[0]
+    radius = 1.75 / 2.0 * INCH
+    behind = spec.NECK_LENGTH - 2.0 * XX - 0.05 * INCH
+    rim = t030.root_min_dia / 2.0 + radius - math.sqrt(radius**2 - behind**2)
+    assert rim - (spec.GRIP_DIA / 2.0 + XX) >= spec.AIR_MIN
 
 
 def test_every_blank_is_backed_under_its_root_by_the_largest_clear_collar() -> None:
@@ -178,8 +205,7 @@ def test_the_nut_clamps_on_full_thread_with_thread_to_spare() -> None:
     assert (spec.RELIEF_END - XX) - (spec.PILOT_END + XX) >= pitch
 
 
-def test_both_centres_hold_their_walls() -> None:
-    assert spec.HEAD_CENTRE_DIA + XX <= 0.125 * INCH + 1e-9
+def test_the_tail_centre_holds_its_wall() -> None:
     wall = (spec.THREAD_ROOT_MIN - (spec.TAIL_CENTRE_DIA + XXX)) / 2.0
     assert wall >= WALL_FLOOR_MM
     assert spec.TAIL_CENTRE_DIA - XXX > spec.CENTRE_PILOT_MAX
@@ -189,7 +215,8 @@ def test_the_key_carries_the_clock_and_lies_under_every_blank() -> None:
     play = math.degrees(
         cone_land_key.KEYWAY_SIDE_CLEARANCE_MM[1] / 2.0 / (spec.BORE_MIN_MM / 2.0)
     )
-    assert play < angular_band_deg(unit="in")
+    assert play == pytest.approx(spec.KEY_CLOCK_PLAY_DEG)
+    assert play < spec.KEY_CLOCK_TOLERANCE_DEG
     far_end = spec.KEY_END_SET + XX + spec.KEY_LENGTH + XX
     assert far_end <= spec.SEAT_LENGTH - 2.0 * XX + 1e-9
     assert far_end < min(blank.face[0] for blank in spec.KEYED_GEARS)
@@ -199,10 +226,31 @@ def test_the_key_carries_the_clock_and_lies_under_every_blank() -> None:
     assert spec.KEYSEAT_S == cone_land_key.KEYSEAT_S_MM
 
 
+def test_the_witness_flat_is_wider_than_its_sweep_and_clear_of_jaws_and_neck() -> None:
+    """Owner ruling A2 (2026-11-30): .05 deep on the Ø.61 from 1.29 to the
+    neck's step; at every printed limit it stays wider than the kit's .25
+    sweep, above the neck it runs out at, and past the 3-jaw's face; the
+    keyseat cut to the key stays inside its analysis band."""
+    assert spec.WITNESS_FLAT_DEPTH == pytest.approx(0.05 * INCH)
+    assert spec.WITNESS_FLAT_ACROSS == pytest.approx(0.56 * INCH)
+    assert spec.WITNESS_FLAT_START_Z == pytest.approx(1.29 * INCH)
+    assert spec.WITNESS_FLAT_START_Z + spec.WITNESS_FLAT_LENGTH == pytest.approx(
+        spec.GRIP_LENGTH
+    )
+    assert spec.WITNESS_FLAT_WIDTH_MIN > spec.WITNESS_FLAT_SWEEP + 0.02 * INCH
+    # Nominal flat above the neck it ends at; at the limits a ledge of the
+    # step face, the neck itself never cut (the flat stops at the step).
+    assert spec.WITNESS_FLAT_X > spec.STANDOFF_DIA / 2.0
+    jaw_face_max = spec.SHOULDER_Z + XX - spec.CHUCK_STANDOFF_SET
+    assert spec.WITNESS_FLAT_START_Z - 2.0 * XX - jaw_face_max >= spec.FLAT_JAW_ROOM
+    assert spec.DRAWING_PRECISION_BY_NAME["WitnessFlatAcross"] == 3
+    assert spec.KEY_CLEARANCE_MM == pytest.approx((0.0, 0.0005 * INCH))
+
+
 def test_the_stations_and_volume_close_on_the_sections() -> None:
     lengths = [
         (spec.GRIP_DIA, spec.GRIP_LENGTH),
-        (spec.STANDOFF_DIA, spec.STANDOFF),
+        (spec.STANDOFF_DIA, spec.NECK_LENGTH),
         (spec.SEAT_DIA, spec.SEAT_LENGTH),
         (spec.PILOT_DIA, spec.PILOT_END - spec.SEAT_LENGTH),
         (spec.RELIEF_DIA, spec.RELIEF_END - spec.PILOT_END),

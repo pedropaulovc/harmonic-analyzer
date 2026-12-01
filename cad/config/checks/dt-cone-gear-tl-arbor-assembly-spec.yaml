@@ -1,0 +1,31 @@
+# The keyed arbor kit's fitting checks (tolerance-policy.md, "Checks in spec
+# modules and tests"; cad/scripts/check_register.py). Entered with the
+# two-model tooling panel 2026-11-30 (Fable, Gemini): the seat's runout in
+# the head and the nut's torque; owner rulings 2026-11-30 (A2, the reading
+# route): the key's setting on the witness flat (the whole keyway clock is
+# dt-cone-gear-tl-arbor-clock-stack.yaml's).
+checks:
+  - id: C-01
+    check: "SEAT_RUNOUT_READING"
+    kind: mesh
+    reason: "the seat's runout passes into the cut teeth"
+    source: "dt_cone_gear_tl_keyed_arbor_spec.SEAT_RUNOUT_ALLOWANCE_MM (.0007 TIR after the seat's play); the .0005 is the lever test indicator's reading (drawing-guidelines, What the shop holds)"
+    basis: worst_case
+  - id: C-02
+    check: "NUT_PRELOAD_STRESS_PSI"
+    kind: thread
+    reason: "the nut's torque necks the thread relief"
+    source: "nut factor .2 dry unplated (Shigley, Table 8-15); AISI 1018 cold drawn yield 53.7 ksi (MatWeb); 60% of yield over the relief's Ø.17 least section"
+    basis: worst_case
+  - id: C-03
+    check: "KEY_CLOCK_FROM_READING_DEG"
+    kind: trace
+    reason: "the key's setting spends past its keyway clock share"
+    source: "owner rulings 2026-11-30 (A2, the reading route): the witness flat's .0003 over .250 (0.069 deg) plus the key's centring in a keyseat cut to it, half of .0005 at the least bore radius (0.076 deg), 0.145 of the 0.270 deg half setting allowance (arbor.KEY_SETTING_ALLOWANCE_DEG, half of cone_flat_clock's 1.15 less the blank's 0.610 play)"
+    basis: worst_case
+  - id: C-04
+    check: "at the window's far end the jaws hold under .70 of grip"
+    kind: gap
+    reason: "the shoulder window leaves too little grip in the jaws"
+    source: "GRIP_SHOULDER_MAX, the 1.26 standoff plus a .04 rule-read window; arbor CHUCK_GRIP_MIN .75 less .05 at the shoulder's .XX low limit"
+    basis: worst_case

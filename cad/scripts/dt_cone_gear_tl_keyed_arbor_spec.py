@@ -9,25 +9,31 @@ the machine's own undersized 1/16 stock (MHA-DT-03-TL-06), bears on the
 integral shoulder, and is clamped there by one backing collar
 (MHA-DT-03-TL-04, three sizes) and a 1/4-28 hex nut (MHA-DT-03-TL-VN-50).
 
-One hold for every blank: the BS-0's 3-jaw grips the Ø.62 grip with its jaw
-faces on the grip's step, from the key's clock through the blank's mount
-(MHA-DT-03-TL-05's fitting steps), so the clock set on the bare key is never
-left to a head centre and a dog. The blank's near face (the shoulder) then
-stands STANDOFF from the jaws, at least the .75 the #2533 setup asks (issue
-#2465 comment), so the cutter on the vertical stub arbor runs out past the
-face. A cone blank adds the tailstock centre in the 1/4-28 end once the nut
-is tight; the 64T's head, tilted 12° (machining-dfm.md, crossed crank pair),
-leaves no tailstock. A 60° centre hole in each end (the arbor is turned
-between them): Ø.11 in the grip end, Ø.070 in the 1/4-28 end, the largest
-whose wall to the thread root stays over rule 17's .060 floor.
+One hold for every blank: the BS-0's 3-jaw grips the Ø.61 grip, from the
+key's clock through the blank's mount (MHA-DT-03-TL-05's fitting steps), so
+the clock set on the bare key is never left to a head centre and a dog. The
+blank's near face (the shoulder) then stands at least CHUCK_STANDOFF_MIN from
+the jaw faces: the largest cutter's radius (the 64T's 24 DP, on the head
+tilted 12°) plus its overrun past that face and air, so the cutter on the
+vertical stub arbor cuts the space full depth across the face and never
+reaches a jaw (two-model tooling panel 2026-11-30; the .75 the #2533 setup asked,
+issue #2465 comment, was shorter than either cutter's radius). Only a short
+Ø.50 neck at the shoulder stands under T030's root; the rest is the grip's
+Ø.61, which the cutter's rim clears there. A cone blank adds the tailstock
+centre in the 1/4-28 end once the nut is tight; the 64T's head, tilted 12°
+(machining-dfm.md, crossed crank pair), leaves no tailstock. One 60° centre
+hole, Ø.070 in the 1/4-28 end, the largest whose wall to the thread root
+stays over rule 17's .060 floor.
 
 Frame (the SolidWorks model, MHA-DT-04's recipe): the axis is model +Z; z = 0
 is the grip's end face, the shoulder (the blank's datum) stands at
-SHOULDER_Z, and the keyseat is centred on +X. The arbor is turned between
-its centres in one setup, so every length is a station from the grip's end
-face (rule 10's one datum, rule 11's faced end) and the overall length ties
-the thread's end to it; a length between two blank-side stations (the
-shoulder to the seat's end, say) then holds twice the .XX band.
+SHOULDER_Z, and the keyseat is centred on +X. The arbor is turned in one
+chucking from a longer bar, the tail centre in its thread end, the grip
+turned with the seat so the two run true together, and parted off at the
+grip's end face; every length is a station from that face (rule 10's one
+datum) and the overall length ties the thread's end to it; a length between
+two blank-side stations (the shoulder to the seat's end, say) then holds
+twice the .XX band.
 
 Every number below is derived and asserted here; ``KEYED_GEARS`` names each
 blank the arbor carries with its printed bore, face and root limits.
@@ -46,7 +52,7 @@ import dt_cone_gear_spec as cone
 import dt_crank_drive_gear_spec as crank
 from _inch_wall_limits import WALL_FLOOR_MM
 from _package_units import drawing_unit
-from _printed_tolerance import angular_band_deg, drilled_oversize_mm, printed_band_mm
+from _printed_tolerance import drilled_oversize_mm, printed_band_mm
 from _turned_corner_volume import (
     arc_fillet_volume_mm3,
     ring_fillet_volume_mm3,
@@ -180,17 +186,44 @@ SEAT_RUNOUT_ALLOWANCE_MM = TOOTH_RUNOUT_TIR_MM - SEAT_PLAY_TIR_MM
 # --- Sections, inch (rule 3 grid) ------------------------------------------------
 # Two blank-side stations from the grip's end face: a length between them.
 _PAIR = 2.0 * _XX
-# Grip: 5/8 cold-finished bar left at stock (.623-.625 lies in .62 +/-.01),
-# the 3-jaw's land. Its step is the jaw stop.
-GRIP_DIA = 0.62 * INCH
-GRIP_LENGTH = 0.75 * INCH
-# Standoff: Ø.50, under T030's root, from the grip's step to the shoulder;
-# its end face is the integral shoulder the blank bears on.
+# Cutters (cad/config/shop-equipment/tools-gear-cutting.toml): the TTC 48 DP
+# set is "1-3/4 OD", the 24 DP #2 that cuts the 64T "2-1/4 OD". To cut a
+# space full depth across a blank's chuck-side face, the cutter's centre runs
+# to that face (CUTTER_OVERRUN past it, the traveler's stop), so its rim
+# reaches one radius behind it. The jaw faces stand that far and JAW_AIR more
+# from the shoulder: along the 64T's head tilted 12° the distance shrinks by
+# the tilt's cosine (two-model tooling panel 2026-11-30).
+CUTTER_RADIUS_48DP = 1.75 / 2.0 * INCH
+CUTTER_RADIUS_24DP = 2.25 / 2.0 * INCH
+CUTTER_OVERRUN = 0.05 * INCH
+JAW_AIR = 0.05 * INCH
+HEAD_TILT_DEG = crank.TOOTH_INCLINATION_DEG
+CHUCK_STANDOFF_MIN = max(
+    CUTTER_RADIUS_48DP + CUTTER_OVERRUN + JAW_AIR,
+    (CUTTER_RADIUS_24DP + CUTTER_OVERRUN + JAW_AIR)
+    / math.cos(math.radians(HEAD_TILT_DEG)),
+)
+# The shoulder's least distance from the jaw faces, as the kit's fitting
+# step prints it for a rule: CHUCK_STANDOFF_MIN up to the .01 grid.
+CHUCK_STANDOFF_SET = math.ceil(CHUCK_STANDOFF_MIN / INCH * 100.0 - 1e-9) / 100.0 * INCH
+# Grip: turned Ø.61 from the 5/8 cold-finished bar in the chucking that turns
+# the seat, so the grip and the seat run true together and the BS-0's jaws
+# need only their own runout shimmed out (the kit's fitting steps). The
+# jaws hold at least CHUCK_GRIP_MIN of it.
+GRIP_DIA = 0.61 * INCH
+CHUCK_GRIP_MIN = 0.75 * INCH
+STANDOFF = 1.28 * INCH
+SHOULDER_Z = CHUCK_GRIP_MIN + STANDOFF
+if SHOULDER_Z - _XX - CHUCK_STANDOFF_SET < CHUCK_GRIP_MIN - 1e-9:
+    raise AssertionError("the jaws hold too little grip with the shoulder clear")
+# Neck: Ø.50, under T030's root, from the grip's Ø.61 to the shoulder; its
+# end face is the integral shoulder the blank bears on. Long enough that a
+# 48 DP cutter run CUTTER_OVERRUN past the smallest blank's near face passes
+# over the grip's Ø.61 by AIR_MIN (below) at the neck's start: the rim's least
+# radius u behind the cutter's centre is root + R - sqrt(R² - u²).
 STANDOFF_DIA = 0.50 * INCH
-STANDOFF = 0.88 * INCH
-CHUCK_STANDOFF_MIN = 0.75 * INCH  # issue #2465 comment: #2 cutter run-out
-if STANDOFF - _PAIR < CHUCK_STANDOFF_MIN - 1e-9:
-    raise AssertionError("the blank's near face stands closer than .75 to the jaws")
+NECK_LENGTH = 0.34 * INCH
+GRIP_LENGTH = SHOULDER_Z - NECK_LENGTH
 # Every inside corner the shop turns here is the sharp-nose HSS tool's
 # (cad/process/shop: tools.lathe-tool-sharp-nose, nose R.004 or less, tip
 # under .016 wide), printed as a single limit "R.004 MAX". No native
@@ -266,10 +299,10 @@ if RELIEF_WIDTH_MIN < THREAD_PITCH:
     raise AssertionError("the thread relief is under one pitch (rule 16)")
 if not PILOT_DIA - _XXX > THREAD_MAJOR:
     raise AssertionError("the pilot no longer stands over the thread")
-OVERALL_LENGTH = GRIP_LENGTH + STANDOFF + ARBOR_END
+OVERALL_LENGTH = SHOULDER_Z + ARBOR_END
 STOCK_DIA = 0.625 * INCH
-if not GRIP_DIA - _XX <= STOCK_DIA - 0.002 * INCH and STOCK_DIA <= GRIP_DIA + _XX:
-    raise AssertionError("5/8 stock no longer passes as the grip")
+if GRIP_DIA + _XX > STOCK_DIA - 0.002 * INCH:
+    raise AssertionError("the grip's Ø.61 does not clean up 5/8 stock")
 
 # The shoulder (the blank's datum face) has no root of its own: the relief
 # groove above runs it down under every bore. The groove is not the arbor's
@@ -280,11 +313,6 @@ if (SHOULDER_GROOVE_DIA - _XX) - (RELIEF_DIA + _XX) < 0.001 * INCH:
 # --- Centre holes ------------------------------------------------------------------
 CENTRE_INCLUDED_ANGLE_DEG = 60.0
 CENTRE_HALF_ANGLE_DEG = CENTRE_INCLUDED_ANGLE_DEG / 2.0
-# The grip end: the head's driving centre, within a #1 centre drill's
-# Ø.125 body at the band's top.
-HEAD_CENTRE_DIA = 0.11 * INCH
-if HEAD_CENTRE_DIA + _XX > 0.125 * INCH + 1e-9:
-    raise AssertionError("the head centre is over a #1 centre drill's body")
 # The thread end: the tailstock centre. Its mouth at .XXX holds the wall to
 # the thread root over rule 17's floor (rule 3: stated on the callout).
 TAIL_CENTRE_DIA = 0.070 * INCH
@@ -329,8 +357,8 @@ if (
 # key rode would stop the blanks sliding on. R.004 MAX, not R.005: the key's
 # chamfer is ruled .010 X 45° (.005 MIN), and R.004 leaves the shop's .001
 # between them (tolerance-policy.md, "Checks in spec modules and tests";
-# the cross-part check is dt_cone_gear_tl_arbor_key_spec's). The 1/16 square
-# end mill's own corner makes them.
+# the cross-part check is dt_cone_gear_tl_arbor_key_spec's). The square end
+# mill's own corner makes them.
 KEYSEAT_CORNER_R = 0.004 * INCH
 _SEAT_RADIUS_MIN = SEAT_DIA_MIN / 2.0
 _SEAT_RADIUS_MAX = SEAT_DIA / 2.0
@@ -385,11 +413,15 @@ KEY_ENGAGEMENT_MIN = KEY_LENGTH - _XX
 # own side play never reaches the blank; the blank turns on the key only by
 # half its keyway's side clearance, at the bore's radius (the least radius a
 # keyway flank meets the key at). That must stay inside the gear sheets'
-# keyway-to-tooth clock, the title block's angle (error_budget cone_flat_clock).
+# keyway-to-tooth clock, the error budget's cone_flat_clock, which their note 1
+# prints (owner ruling 2026-11-30, option B: 1.15 deg; test_error_budget pins
+# the two together).
 KEY_CLOCK_PLAY_DEG = math.degrees(
     cone_land_key.KEYWAY_SIDE_CLEARANCE_MM[1] / 2.0 / (BORE_MIN_MM / 2.0)
 )
-KEY_CLOCK_TOLERANCE_DEG = angular_band_deg(unit=cone.UNIT)
+KEY_CLOCK_TOLERANCE_DEG = float(
+    _config._doc("error_budget")["critical_features"]["cone_flat_clock"]["tolerance"]
+)
 if KEY_CLOCK_PLAY_DEG >= KEY_CLOCK_TOLERANCE_DEG:
     raise AssertionError("the blank's play on the key exceeds the keyway clock")
 KEY_SETTING_ALLOWANCE_DEG = KEY_CLOCK_TOLERANCE_DEG - KEY_CLOCK_PLAY_DEG
@@ -423,6 +455,68 @@ def collar_reach_mm(index: int) -> float:
 
 
 SHOULDER_REACH = STANDOFF_DIA / 2.0 + _XX
+
+
+def cutter_rim_radius_mm(
+    root_radius_mm: float, radius_mm: float, behind_mm: float
+) -> float:
+    """Least radius from the arbor's axis the rim of a cutter of ``radius_mm``
+    reaches ``behind_mm`` behind its centre, the centre at the blank's root."""
+    if behind_mm >= radius_mm:
+        return math.inf
+    return root_radius_mm + radius_mm - math.sqrt(radius_mm**2 - behind_mm**2)
+
+
+# The neck's start: the 48 DP cutter, run CUTTER_OVERRUN past the smallest
+# cone blank's near face, passes over the grip's Ø.61 there by AIR_MIN (the
+# 64T's root stands far over it).
+NECK_START_BEHIND_MIN = NECK_LENGTH - _PAIR - CUTTER_OVERRUN
+GRIP_RIM_AIR = min(
+    cutter_rim_radius_mm(
+        blank.root_min_dia / 2.0, CUTTER_RADIUS_48DP, NECK_START_BEHIND_MIN
+    )
+    for blank in KEYED_GEARS
+    if blank.tag.startswith("T")
+) - (GRIP_DIA / 2.0 + _XX)
+if GRIP_RIM_AIR < AIR_MIN - 1e-9:
+    raise AssertionError("the cutter's rim meets the grip's Ø.61 behind the neck")
+
+# --- The witness flat: the key's clock, read on the head -------------------------------
+# The bonded key's side faces are too small for a reading (.06 wide, its
+# lever at most its height), so the keyseat's CNC setup mills a flat on the
+# grip's Ø.61 square to it (owner ruling A2, 2026-11-30): the kit's fitting
+# steps stand the flat upright facing the cutter and sweep it by Z
+# (dt_cone_gear_tl_arbor_assembly_spec). It runs from WITNESS_FLAT_START_Z to
+# the neck's step, past the 3-jaw's face, and at .05 deep it stays wider than
+# the sweep at every printed limit; its across (.XXX) is the depth's only band.
+WITNESS_FLAT_DEPTH = 0.05 * INCH
+WITNESS_FLAT_ACROSS = GRIP_DIA - WITNESS_FLAT_DEPTH
+WITNESS_FLAT_LENGTH = 0.40 * INCH
+WITNESS_FLAT_START_Z = GRIP_LENGTH - WITNESS_FLAT_LENGTH
+WITNESS_FLAT_X = WITNESS_FLAT_ACROSS - GRIP_DIA / 2.0
+WITNESS_FLAT_SWEEP = 0.25 * INCH
+_GRIP_RADIUS_MIN = (GRIP_DIA - _XX) / 2.0
+WITNESS_FLAT_WIDTH_MIN = 2.0 * math.sqrt(
+    _GRIP_RADIUS_MIN**2 - (WITNESS_FLAT_ACROSS + _XXX - _GRIP_RADIUS_MIN) ** 2
+)
+# The indicator's tip stays .01 off each edge of the flat over its sweep.
+WITNESS_FLAT_EDGE_MARGIN = 0.01 * INCH
+if WITNESS_FLAT_WIDTH_MIN < WITNESS_FLAT_SWEEP + 2.0 * WITNESS_FLAT_EDGE_MARGIN:
+    raise AssertionError("the witness flat is narrower than its sweep")
+# At the printed limits the flat's plane may stand .010 under the neck's top
+# (Ø.62 grip, .555 across, Ø.51 neck). The flat ends at the neck's step and
+# the neck lies past it, so no flat cut reaches the neck the kit indicates;
+# what is left is a ledge of the step face beside the flat, nothing bears on.
+# The indicator's lever, its body clear of the 3-jaw (about .25 for the owned
+# lever indicator's tip and arm), reads the flat from its start: the start
+# (the grip's length less the flat's, both .XX) stands that far past the jaw
+# face at its farthest (the shoulder's window from step 9).
+FLAT_JAW_ROOM = 0.25 * INCH
+FLAT_JAW_ROOM_MIN = (WITNESS_FLAT_START_Z - _PAIR) - (
+    SHOULDER_Z + _XX - CHUCK_STANDOFF_SET
+)
+if FLAT_JAW_ROOM_MIN < FLAT_JAW_ROOM:
+    raise AssertionError("the witness flat starts inside the indicator's room off the 3-jaw")
 
 
 def _collar_for(blank: Blank) -> int:
@@ -509,7 +603,7 @@ KIT_BLANK_FACE = crank.FACE_WIDTH
 # is the axis; z = 0 (the Front Plane) is the grip's end face, the datum;
 # SHOULDER_Z is the shoulder face (the ShoulderPlane) the blank bears on. The
 # keyseat is centred on +X (cone_land_key's clock).
-SHOULDER_Z = GRIP_LENGTH + STANDOFF
+# SHOULDER_Z: the grip's end face to the shoulder (CHUCK_GRIP_MIN + STANDOFF).
 SEAT_END_Z = SHOULDER_Z + SEAT_LENGTH
 PILOT_END_Z = SHOULDER_Z + PILOT_END
 RELIEF_END_Z = SHOULDER_Z + RELIEF_END
@@ -545,9 +639,8 @@ def _union_volume() -> float:
 
 
 TURNED_VOLUME = _union_volume()
-CENTRE_VOLUME = sum(
-    math.pi * (dia / 2.0) ** 2 * centre_depth_mm(dia) / 3.0
-    for dia in (HEAD_CENTRE_DIA, TAIL_CENTRE_DIA)
+CENTRE_VOLUME = (
+    math.pi * (TAIL_CENTRE_DIA / 2.0) ** 2 * centre_depth_mm(TAIL_CENTRE_DIA) / 3.0
 )
 
 
@@ -598,6 +691,11 @@ SEAT_END_ROOT_VOLUME = ring_fillet_volume_mm3(SEAT_END_R, PILOT_DIA / 2.0)
 KEYSEAT_CORNERS_VOLUME = 2.0 * straight_fillet_volume_mm3(
     KEYSEAT_CORNER_R, KEYSEAT_CUT_LENGTH
 ) + arc_fillet_volume_mm3(KEYSEAT_CORNER_R, KEYSEAT_WIDTH / 2.0, math.pi)
+# The witness flat: the grip circle's segment beyond the flat, over its length.
+WITNESS_FLAT_VOLUME = (
+    (GRIP_DIA / 2.0) ** 2 * math.acos(WITNESS_FLAT_X / (GRIP_DIA / 2.0))
+    - WITNESS_FLAT_X * math.sqrt((GRIP_DIA / 2.0) ** 2 - WITNESS_FLAT_X**2)
+) * WITNESS_FLAT_LENGTH
 FINISHED_VOLUME = (
     TURNED_VOLUME
     - CENTRE_VOLUME
@@ -607,6 +705,7 @@ FINISHED_VOLUME = (
     - KEYSEAT_END_VOLUME
     + KEYSEAT_CORNERS_VOLUME
     + SEAT_END_ROOT_VOLUME
+    - WITNESS_FLAT_VOLUME
 )
 
 # Model globals (mm); the build sets each and drives its dimensions from it.
@@ -624,13 +723,14 @@ GLOBALS: dict[str, float] = {
     "ReliefEndZ": RELIEF_END_Z,
     "ThreadDia": THREAD_MAJOR,
     "OverallLength": OVERALL_LENGTH,
-    "HeadCentreDia": HEAD_CENTRE_DIA,
     "TailCentreDia": TAIL_CENTRE_DIA,
     "KeyseatW": KEYSEAT_WIDTH,
     "KeyseatS": KEYSEAT_S,
     "KeyseatEndSet": KEY_END_SET,
     "ShoulderGrooveDia": SHOULDER_GROOVE_DIA,
     "ShoulderGrooveWidth": SHOULDER_GROOVE_WIDTH,
+    "WitnessFlatAcross": WITNESS_FLAT_ACROSS,
+    "WitnessFlatLength": WITNESS_FLAT_LENGTH,
 }
 SHOULDER_EXPRESSION = '"ShoulderZ"'
 OVERALL_EXPRESSION = '"OverallLength"'
@@ -653,6 +753,11 @@ SHOULDER_GROOVE_FEATURE = "ShoulderGroove"
 SHOULDER_GROOVE_ROOTS = "ShoulderGrooveRoots"
 SEAT_END_ROOT = "SeatEndRoot"
 KEYSEAT_CORNERS = "KeyseatCorners"
+# The witness flat: a cut from the neck's step (WITNESS_FLAT_PLANE, at the
+# grip's end station) back over the grip, its across on the end view's sketch.
+WITNESS_FLAT_PLANE = "WitnessFlatPlane"
+WITNESS_FLAT_SKETCH = "WitnessFlatProfile"
+WITNESS_FLAT_FEATURE = "WitnessFlat"
 # Each corner limit: (fillet feature, its dimension, the radius it prints).
 CORNER_LIMITS: tuple[tuple[str, str, float], ...] = (
     (SHOULDER_GROOVE_ROOTS, "ShoulderGrooveR", SHOULDER_GROOVE_R),
@@ -704,9 +809,11 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
         for s, (_dia, length) in SECTION_DIMENSIONS.items()
         if length in SHEET_LENGTHS
     },
-    CENTRE_SKETCH: {"HeadCentreDia", "TailCentreDia", "CentreOverall"},
+    CENTRE_SKETCH: {"TailCentreDia", "CentreOverall"},
     KEYSEAT_SKETCH: {"KeyseatWidth", "KeyseatS"},
     KEYSEAT_END_SKETCH: {"KeyseatEndSet"},
+    WITNESS_FLAT_SKETCH: {"WitnessFlatAcross"},
+    WITNESS_FLAT_FEATURE: {"WitnessFlatLength"},
     SHOULDER_GROOVE_SKETCH: {"ShoulderGrooveDia", "ShoulderGrooveWidth"},
     **{feature: {name} for feature, name, _radius in CORNER_LIMITS},
 }
@@ -723,11 +830,12 @@ _PLACES_BY_NAME: dict[str, int] = {
     "ReliefDia": 2,
     "ReliefEnd": 2,
     "CentreOverall": 2,
-    "HeadCentreDia": 2,
     "TailCentreDia": 3,
     "KeyseatWidth": KEYSEAT_PLACES,
     "KeyseatS": KEYSEAT_S_PLACES,
     "KeyseatEndSet": KEY_END_SET_PLACES,
+    "WitnessFlatAcross": 3,
+    "WitnessFlatLength": 2,
     "ShoulderGrooveDia": 2,
     "ShoulderGrooveWidth": 2,
     **{name: 3 for _feature, name, _radius in CORNER_LIMITS},
@@ -754,11 +862,12 @@ DRAWING_VALUES_BY_NAME: dict[str, float] = {
     "ReliefDia": RELIEF_DIA,
     "ReliefEnd": RELIEF_END_Z,
     "CentreOverall": OVERALL_LENGTH,
-    "HeadCentreDia": HEAD_CENTRE_DIA,
     "TailCentreDia": TAIL_CENTRE_DIA,
     "KeyseatWidth": KEYSEAT_WIDTH,
     "KeyseatS": KEYSEAT_S,
     "KeyseatEndSet": KEY_END_SET,
+    "WitnessFlatAcross": WITNESS_FLAT_ACROSS,
+    "WitnessFlatLength": WITNESS_FLAT_LENGTH,
     "ShoulderGrooveDia": SHOULDER_GROOVE_DIA,
     "ShoulderGrooveWidth": SHOULDER_GROOVE_WIDTH,
     **{name: radius for _feature, name, radius in CORNER_LIMITS},
@@ -774,13 +883,12 @@ for _name, _value in DRAWING_VALUES_BY_NAME.items():
 # (feature, dimension) -> (upper, lower) band, mm. The keyseat's S keeps
 # cone_land_key's band: at the title block's +.005 the key's top meets a
 # blank's keyway top (KEY_TOP_CLEARANCE_MIN, necessity register N-02, gap).
-# The keyseat width prints (.0625) REF: the key is bonded, so its side play
-# never reaches the blank (above), and note 1's key trial governs a cut by
-# one pass of a standard 1/16 end mill, cone_land_key's KEYSEAT_WIDTH_BAND
-# staying the analysis band of that cut (machinist review r1, farm run
-# 20261124T110807008Z; drawing-guidelines rule 4, form 3: the bonded key is
-# the gauge, its .000-.004 clearance inside LOCTITE 638's .0098 gap). The seat
-# has none (its fit is note 1's).
+# The keyseat width prints (.0625) REF: the CNC cuts it to the bonded key
+# (note 1, KEY_CLEARANCE_MM below; owner ruling A2, 2026-11-30), so its side
+# play never reaches the blank and the key is the gauge (drawing-guidelines
+# rule 4, form 3); cone_land_key's KEYSEAT_WIDTH_BAND stays the analysis band,
+# which every cut to the key lies inside (machinist review r1, farm run
+# 20261124T110807008Z). The seat has none (its fit is note 1's).
 MODEL_BANDS_MM: dict[tuple[str, str], tuple[float, float]] = {
     (KEYSEAT_SKETCH, "KeyseatS"): KEYSEAT_S_BAND,
 }
@@ -796,8 +904,9 @@ MODEL_BANDS_MM: dict[tuple[str, str], tuple[float, float]] = {
 # the cone blanks, and the crank drive gear MHA-DT-07. "The keyed bores of"
 # MHA-DT-03 picks exactly those members, so the note names both drawings
 # within rule 7's four lines, each under the 72 characters a note line runs
-# to before the title block (draw_dt_cone_gear_shaft's note budget). The
-# key's clock and its setting are the kit's fitting steps, not this sheet's.
+# to before the title block (draw_dt_cone_gear_shaft's note budget). Note 2
+# ties the witness flat to the keyseat's setup. The key's clock and its
+# setting are the kit's fitting steps, not this sheet's.
 KEY_NUMBER = str(_config.parts("dt-cone-gear-tl-arbor-key")["number"])
 KEY_BOND = "LOCTITE 638"
 SEAT_NOTE_NUMBER = 1
@@ -805,9 +914,18 @@ SEAT_NOTE_FLAG = f"SEE NOTE {SEAT_NOTE_NUMBER}"
 SEAT_CLEARANCE_TEXT = "-".join(
     inch_text(value, 4) if value > 1e-9 else ".0000" for value in SEAT_CLEARANCE_MM
 )
-# The bonded key's side clearance in the end mill's cut (rule 23: a bonded
-# fit prints its clearance, inside the compound's gap).
-KEY_CLEARANCE_MM = cone_land_key.KEYSEAT_SIDE_CLEARANCE_MM
+# The bonded key's side clearance: the keyseat is cut to the key, its walls
+# interpolated with a smaller end mill (the owned 1.00 mm 2-flute,
+# tools.endmills-1mm-2fl), so the key's centre stands within half of it of
+# the keyseat's, the flat's (rule 23: a bonded fit prints its clearance,
+# inside the compound's gap). Every such cut lies inside the analysis band.
+KEY_CLEARANCE_MM = (0.0, 0.0005 * INCH)
+if (
+    cone_land_key.limits(cone_land_key.KEY_SIZE_MM, cone_land_key.KEY_STOCK_BAND)[1]
+    + KEY_CLEARANCE_MM[1]
+    > cone_land_key.limits(KEYSEAT_WIDTH, KEYSEAT_WIDTH_BAND)[1] + 1e-9
+):
+    raise AssertionError("a keyseat cut to the key leaves its analysis band")
 if KEY_BOND != cone_tip_cluster.RETAINING_COMPOUND or not (
     0.0
     <= KEY_CLEARANCE_MM[0]
@@ -815,7 +933,11 @@ if KEY_BOND != cone_tip_cluster.RETAINING_COMPOUND or not (
     <= cone_tip_cluster.RETAINING_COMPOUND_MAX_GAP_MM
 ):
     raise AssertionError("the arbor key's clearance leaves LOCTITE 638's gap")
-KEY_CLEARANCE_TEXT = "-".join(inch_text(value, 3) for value in KEY_CLEARANCE_MM)
+KEY_CLEARANCE_TEXT = "-".join(
+    inch_text(value, 4) if value > 1e-9 else ".0000" for value in KEY_CLEARANCE_MM
+)
+FLAT_NOTE_NUMBER = 2
+FLAT_NOTE_FLAG = f"SEE NOTE {FLAT_NOTE_NUMBER}"
 NOTE_LINE_CHARS = 72
 CONE_NUMBER = str(_config.parts("dt-cone-gear")["number"])
 CRANK_NUMBER = str(_config.parts("dt-crank-drive-gear")["number"])
@@ -834,8 +956,9 @@ SHEET_NOTES = "\n".join(
             subsequent_indent="   ",
             break_on_hyphens=False,
         ),
-        f"   KEYSEAT: KEY {KEY_NUMBER} SLIDES IN, BONDED WITH {KEY_BOND},",
-        f"   CLEARANCE {KEY_CLEARANCE_TEXT}.",
+        f"   KEYSEAT: CUT TO KEY {KEY_NUMBER}, CLEARANCE {KEY_CLEARANCE_TEXT},",
+        f"   BONDED WITH {KEY_BOND}.",
+        f"{FLAT_NOTE_NUMBER}. FLAT: IN THE KEYSEAT'S SETUP.",
     )
 )
 if max(map(len, SHEET_NOTES.splitlines())) > NOTE_LINE_CHARS:
@@ -851,9 +974,8 @@ CALLOUTS_BELOW: dict[str, str] = {
     "SeatDia": SEAT_NOTE_FLAG,
     "KeyseatWidth": SEAT_NOTE_FLAG,
     "KeyseatS": SEAT_NOTE_FLAG,
-    "GripDia": "STOCK OK",
+    "WitnessFlatAcross": FLAT_NOTE_FLAG,
     "PilotDia": f"CLEARS {_COLLAR_SHORT}",
-    "HeadCentreDia": "CENTRE HOLE",
     "TailCentreDia": (
         f"CENTRE HOLE\nHOLDS WALL {inch_text(TAIL_CENTRE_WALL_TEXT * INCH, 3)} MIN"
     ),
@@ -862,12 +984,10 @@ CALLOUTS_BELOW: dict[str, str] = {
 CALLOUTS_ABOVE: dict[str, str] = {"ShoulderGrooveR": "2X", "KeyseatCornerR": "2X"}
 # The keyseat width is a reference (MODEL_BANDS_MM above): parenthesized.
 DIMENSION_PREFIXES: dict[str, str] = {
-    "HeadCentreDia": CENTRE_PREFIX,
     "TailCentreDia": CENTRE_PREFIX,
     "KeyseatWidth": "(",
 }
 DIMENSION_SUFFIXES: dict[str, str] = {
-    "HeadCentreDia": CENTRE_SUFFIX,
     "TailCentreDia": CENTRE_SUFFIX,
     "KeyseatWidth": ")",
 }

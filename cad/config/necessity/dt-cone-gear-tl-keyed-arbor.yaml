@@ -3,10 +3,11 @@
 # owner ruling 2026-11-24: "In the part's registry file, not on the sheet.").
 # Read by the machinist review only. The keyseat width prints (.0625) REF:
 # the key MHA-DT-03-TL-06 is bonded with LOCTITE 638, so its side play never
-# reaches the blank, and note 1's key trial governs (no entry). Machinist
-# review r1 (farm run 20261124T110807008Z); drawing-guidelines rule 4, form 3
-# for the width (the bonded key is the gauge; its .000-.004 clearance sits
-# inside LOCTITE 638's .0098 gap) and form 2 for the seat (N-01 below).
+# reaches the blank; the CNC cuts it to the key (note 1, N-06 below).
+# Machinist review r1 (farm run 20261124T110807008Z); drawing-guidelines
+# rule 4, form 3 for the width (the bonded key is the gauge; its .0000-.0005
+# clearance sits inside LOCTITE 638's .0098 gap) and form 2 for the seat
+# (N-01 below).
 #
 # N-01: the seat's play is the blank's offset on the arbor, so the cut teeth
 # run that play TIR about the gear's bore. cone_set_stack books every cone's
@@ -19,6 +20,13 @@
 # N-02: S's upper limit sets the key's top; at the title block's +.005 it
 # stands .0035 above a blank's keyway top (cone_land_key's T at its minimum),
 # so the blank no longer slides over the key (floor .0015, as MHA-DT-04's S).
+# N-06/N-07 (owner ruling A2, 2026-11-30): the kit clocks the key on the
+# witness flat (MHA-DT-03-TL-05 N-01), so the flat must be square to the
+# keyseat (one setup, note 2) and the key centred on the keyseat, which its
+# cut to the key holds to half of .0005, 0.076 deg at the least bore radius.
+# The title block's .000-.004 cut (one pass of a 1/16 end mill on .0605-.0625
+# key stock) lets the key stand .002 off, 0.611 deg, over twice the key's
+# 0.270 deg share of the keyway clock.
 necessity:
   - id: N-01
     feature: "sheet 1, front view, Ø.376 seat (SEE NOTE 1), CLEARANCE .0000-.0013 IN EACH BORE"
@@ -45,3 +53,18 @@ necessity:
     kind: gap
     reason: "a larger corner radius lifts the key off the floor"
     source: "owner ruling 2026-11-29 (Pedro, keyseat option A; inside-corner seats, R040SeatAudit); dt_cone_gear_tl_arbor_key_spec.BOTTOM_CHAMFER_CORNER_AIR_MIN"
+  - id: N-06
+    feature: "sheet 1, note 1: KEYSEAT: CUT TO KEY MHA-DT-03-TL-06, CLEARANCE .0000-.0005"
+    kind: trace
+    reason: "key's offset in its keyseat becomes the gears' tooth clock"
+    source: "error_budget.yaml cone_flat_clock; dt_cone_gear_tl_arbor_assembly_spec.KEY_CLOCK_FROM_CENTRING_DEG (0.076 deg) and dt_cone_gear_tl_arbor_clock_stack.CONE_CLOCK_STACK_DEG; owner ruling A2, 2026-11-30"
+  - id: N-07
+    feature: "sheet 1, note 2: FLAT: IN THE KEYSEAT'S SETUP (witness flat .560 across, SEE NOTE 2)"
+    kind: trace
+    reason: "flat's clock off the keyseat becomes the gears' tooth clock"
+    source: "MHA-DT-03-TL-05 necessity N-01 (the flat's .0003 sweep sets the key's clock); a second setup re-clocks the flat by its own indicating, unbounded on the sheet; owner ruling A2, 2026-11-30"
+  - id: N-08
+    feature: "sheet 1, end view: the witness flat's .560 across, SEE NOTE 2"
+    kind: gap
+    reason: "flat must stay wider than the indicator's sweep"
+    source: "dt_cone_gear_tl_keyed_arbor_spec.WITNESS_FLAT_WIDTH_MIN (check register C-10): on the Ø.60 grip at .XXX the flat is .281 wide, over the .250 sweep and its .010 margins (.270); at .XX (.570) it is .262"

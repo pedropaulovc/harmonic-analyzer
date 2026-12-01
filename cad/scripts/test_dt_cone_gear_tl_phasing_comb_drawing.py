@@ -10,6 +10,7 @@ import _config
 import build_dt_cone_gear_tl_phasing_comb as part
 import draw_dt_cone_gear_tl_phasing_comb as drawing
 import dt_cone_gear_spec as family
+import dt_cone_gear_tl_phasing_comb_notes as notes
 import dt_cone_gear_tl_phasing_comb_spec as spec
 from _drawing_contract import model_toleranced_dimensions
 from _drawing_registry import DRAWINGS_BY_NAME
@@ -239,7 +240,8 @@ def test_every_dimension_prints_at_the_title_block() -> None:
 def test_each_depth_states_its_function_and_each_gear_is_named_once() -> None:
     """Rules 3 and 4: each bonded blade's depth says, after its value, the
     root it clears and names that gear; the grip span names T030, whose
-    blades it spans. Rule 7: each reason at most six words, no note."""
+    blades it spans. Rule 7: each reason at most six words; the one note
+    states the inner edge's condition (necessity N-01), never a method."""
     for teeth in spec.BONDED_TEETH:
         assert spec.DEPTH_SUFFIX[spec.blade_depth_name(teeth)] == (
             f", CLEARS {spec.gear_number(teeth)} ROOT"
@@ -261,10 +263,18 @@ def test_each_depth_states_its_function_and_each_gear_is_named_once() -> None:
     named = "\n".join((*spec.CALLOUTS_BELOW.values(), *spec.DEPTH_SUFFIX.values()))
     for teeth in spec.GEARS:
         assert named.count(spec.gear_number(teeth)) == 1, teeth
-    assert not hasattr(spec, "SHEET_NOTES")
+    assert notes.EDGE_NOTE.splitlines() == [
+        "BOTH ARMS' INNER EDGES: BURRS",
+        "OFF ONLY, NO EDGE BREAK",
+    ]
+    # The leader lands on the deepest level, under the note's left end.
+    tip = drawing.front_xy(*drawing.EDGE_NOTE_TIP_MM)
+    note = drawing.text_blocks()["edge_note"]
+    assert tip[0] < note[0] and note[1] < tip[1] < note[3] + 0.010
     # No method (rule 7).
-    for word in ("MILL", "SAW", "FILE", "SNIP", "PHASE", "BEND"):
+    for word in ("MILL", "SAW", "FILE", "SNIP", "PHASE", "BEND", "STONE"):
         assert word not in named
+        assert word not in notes.EDGE_NOTE
 
 
 def _apart(a: tuple[float, ...], b: tuple[float, ...]) -> bool:

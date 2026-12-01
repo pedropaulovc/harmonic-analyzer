@@ -1,0 +1,12 @@
+# The whole keyway-to-tooth clock of each keyed cone gear cut on the keyed
+# arbor kit MHA-DT-03-TL-05 (tolerance-policy.md, "Checks in spec modules and
+# tests"; cad/scripts/check_register.py). Owner, 2026-11-30: the check sums
+# every term from its source, the blank's centre float and the cutter's
+# centring and the keyseat's centring on item 1 included.
+checks:
+  - id: C-01
+    check: "CONE_CLOCK_STACK_DEG"
+    kind: trace
+    reason: "a cut gear's keyway clock passes the gear sheets' angle"
+    source: "error_budget.yaml cone_flat_clock 1.15 deg, the gear sheets' note 1 (owner ruling 2026-11-30, option B; error_budget.py closes at it, pair expected worst 1.972 of 2.0): the blank's play on the key, the key's setting, MHA-DT-03-TL-01's index error, the blank's centre floating in the seat's .0013 play and the cutter's .0005 centring (#3941) and the keyseat's .0005 (the shop's two-touch probe centre-find, touches agreeing within .001; owner ruling 2026-11-30, option B), summed per keyed cone gear: 1.093 (T030) to 1.113 (T120) deg"
+    basis: worst_case

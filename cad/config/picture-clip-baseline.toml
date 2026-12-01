@@ -19,11 +19,6 @@ findings = [
   "LEADER | The 1 x 1-1/4 in flat bar with 2 blanks 2.25–2.30 in long marked off its end, a saw kerf between them. | each 2.25–2.30 in long",
 ]
 
-[plans.dt_cone_gear_tl_arbor_key]
-findings = [
-  "LEADER | Op 20, from the front: the 1/16 square bar upright in the bench vise's soft jaws, gripped on two opposite flats, its end 1/32 above the jaw tops; the smooth file flat across the end files it square, the datum end. Drawn 1 in = 800 px; the jaws and the file's section are schematic. | flat across the end, square to the flats",
-]
-
 [plans.dt_cone_tip_block]
 findings = [
   "LEADER | Across the jaws from the right end, 5 px/mm: the strip lying N down on the 1 in + 1/2 in stacks, gripped on the bar's edges, SEAT at the fixed jaw; the 1/2 in end mill on its first level, on the pass over the strip's middle, running into the page: the face up becomes S. | 1 in + 1/2 in parallels",
