@@ -23,10 +23,10 @@
   <text class="label" x="470" y="190">T-handle wrench (schematic)</text>
   <line class="leader" x1="466" y1="186" x2="440" y2="188.6"/>
   <circle class="leader-dot" cx="440" cy="188.6" r="2"/>
-  <text class="label" x="470" y="264">#4-40 tap (.112, in the .120 hole)</text>
-  <text class="label" x="470" y="280">into the plate by hand, {{process.tap_4_40_turns:d}} turns</text>
-  <text class="label" x="470" y="296">past the first bite ({{process.tap_4_40_depth_mm:in.2f}} in), a half</text>
-  <text class="label" x="470" y="312">turn back each turn</text>
-  <line class="leader" x1="466" y1="260" x2="384" y2="350.32"/>
+  <text class="label" x="470" y="226">#4-40 tap (.112, in the .120 hole)</text>
+  <text class="label" x="470" y="242">into the plate by hand, {{process.tap_4_40_turns:d}} turns</text>
+  <text class="label" x="470" y="258">past the first bite ({{process.tap_4_40_depth_mm:in.2f}} in), a half</text>
+  <text class="label" x="470" y="274">turn back each turn</text>
+  <line class="leader" x1="466" y1="282" x2="384" y2="350.32"/>
   <circle class="leader-dot" cx="384" cy="350.32" r="2"/>
 </svg>

@@ -13,10 +13,10 @@
   <path class="cutter" d="M229.98 92L229.98 241.86L214.66 251.06L199.34 241.86L199.34 92L207 89L214.66 92L222.32 89Z"/>
   <line class="arrow" x1="185.34" y1="98" x2="185.34" y2="128"/>
   <text class="datum-label" x="40" y="194">Z0 the underside (U, up)</text>
-  <text class="label" x="380" y="52">#7 through each hole in one feed, its point</text>
-  <text class="label" x="380" y="68">at Z{{process.drill_7_tip_mm:in.4dot}}, into air: the two post taps,</text>
-  <text class="label" x="380" y="84">then the wedge screw's hole</text>
-  <line class="leader" x1="376" y1="48" x2="231.98" y2="116"/>
+  <text class="label" x="380" y="40">#7 through each hole in one feed, its point</text>
+  <text class="label" x="380" y="56">at Z{{process.drill_7_tip_mm:in.4dot}}, into air: the two post taps,</text>
+  <text class="label" x="380" y="72">then the wedge screw's hole</text>
+  <line class="leader" x1="376" y1="36" x2="231.98" y2="116"/>
   <circle class="leader-dot" cx="231.98" cy="116" r="2"/>
   <text class="label" x="226" y="284">jack (schematic)</text>
   <text class="label" x="226" y="300">on a 1-2-3 block</text>

@@ -607,7 +607,7 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-swing-platform-01-holes (`M6 T1`, 1/4 in end mill; set 2800): face the marked end {{process.south_face_mm:in.3dot}} in and the pivot end to {{process.faced_length_mm:in.3f}} overall, the end mill's side square across the bar, {{process.end_levels:d}} levels of {{process.end_level_mm:in.3dot}} through, each plunged in air beside an edge."
+instruction = "Run dt-cone-swing-platform-01-holes (`M6 T1`, 1/4 in end mill; set 2800): face the marked end {{process.south_face_mm:in.3dot}} in and the pivot end to {{process.faced_length_mm:in.3f}} overall, the end mill's side square across the bar, {{process.end_levels:d}} levels of {{process.end_level_mm:in.3dot}} through, each plunged in air beside an edge. Why: Setup 4's outline takes only the last {{process.south_waste_mm:in.3dot}} and {{process.north_waste_mm:in.3dot}} off the faced ends in its one rough pass; a sawn end stands too far out (and out of square) for it."
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-1018-cf"
 rpm = 2800
@@ -943,7 +943,7 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-swing-platform-08-outline (`M6 T1`, 1/4 in end mill, at least {{process.quarter_projection_min_mm:in.3dot}} out; set 2800), one running file in three stages: a clearing pass along the chamfer takes the blank's corner; the rough pass {{process.finish_stock_mm:in.3dot}} outside the line, {{process.outline_levels:d}} levels of {{process.outline_level_mm:in.3dot}}; the finish pass on the line, {{process.finish_levels:d}} levels of {{process.finish_level_mm:in.3dot}}. Each level plunged in air beside E, all `G3`, {{process.outline_through_mm:in.3dot}} into the plate; E is cut only at the pivot-end corner's round."
+instruction = "Run dt-cone-swing-platform-08-outline (`M6 T1`, 1/4 in end mill, at least {{process.quarter_projection_min_mm:in.3dot}} out; set 2800), one running file in three stages: a clearing pass along the chamfer takes the blank's corner; the rough pass {{process.finish_stock_mm:in.3dot}} outside the line, {{process.outline_levels:d}} levels of {{process.outline_level_mm:in.3dot}}; the finish pass on the line, {{process.finish_levels:d}} levels of {{process.finish_level_mm:in.3dot}}. Each level plunged in air beside E, all `G3`, {{process.outline_through_mm:in.3dot}} into the plate; E is cut only at the marked-end chamfer and the pivot-end corner's round."
 fluid = "mill"
 diagram = { file = "diagrams/outline-mill.svg", alt = "Plan, 2.5 px/mm: the 1/4 in end mill on dt-cone-swing-platform-08-outline's first pass, along the chamfer at Z.2206, taking the blank's corner; then round the outline anticlockwise. Under the plate (dashed) the left blocks and the pivot block; the left step clamps on the plate; the post screws' ends in the post taps." }
 settings = "endmill-carbide-3fl-1-4-1018-cf"
@@ -956,7 +956,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Spindle stopped, blow the chips away. Console `M6 T99`: the 3D probe in place of T1. Touch the pivot-end edge toward −X at Y0. X0 is the pivot's axis, so the DRO X there less .0549 is that edge's station."
-inspection = "Pivot-end edge {{process.north_station_min_mm:in.4dot}}–{{process.north_station_max_mm:in.4dot}} from the pivot's axis. Outside: the outline stands off the pivot and no cut moves it back: scrap the blank; make another from Setup 1. Not gauged, held by the paths (dt-cone-swing-platform-01-holes drilled them with the pivot): the rest of the outline, the post, hold-down and wedge holes. The next op checks the notch's width, Setup 5 the relief's."
+inspection = "Pivot-end edge {{process.north_station_min_mm:in.4dot}}–{{process.north_station_max_mm:in.4dot}} from the pivot's axis. Outside: the outline stands off the pivot and no cut moves it back: scrap the blank; make another from Setup 1. Not gauged, held by the paths (dt-cone-swing-platform-01-holes drilled them with the pivot): the rest of the outline, the post, hold-down and wedge holes. The next op checks the notch's width."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.north_edge_station_band_mm}}" }]
 
 [[setups.operations]]
@@ -1036,9 +1036,9 @@ instruction = "Run the 1/4-20 tap through both post taps again by hand to clear 
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
-instruction = "The relief: calipers' inside jaws across it, square to its two straight sides."
-inspection = "{{cad.top_relief_width_min_in:.2f}}–{{cad.top_relief_width_max_in:.2f}} wide. Narrow: file its two straight sides evenly with the smooth file, breaking the edges again, and measure again. Wide: the metal is gone: scrap the platform and make another from Setup 1."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.top_relief_width_band_mm}}" }]
+instruction = "Look at the relief: one flat floor, open to the pivot-end edge and round the bore, no step where the end mill went in or came out."
+inspection = "Not gauged: its width ({{cad.top_relief_width_min_in:.2dot}}–{{cad.top_relief_width_max_in:.2dot}}) is dt-cone-swing-platform-09-relief's path ({{process.relief_path_radius_mm:in.3dot}} each side of the centre line) plus the 1/4 in end mill; its wall, {{process.relief_ref_mm:in.3dot}} high or less, is too low for the calipers' jaws to bear on. A ridge on the floor: scrape it off with the deburring tool."
+gauge_checks = "other"
 
 [[setups]]
 machine_kind = "other"

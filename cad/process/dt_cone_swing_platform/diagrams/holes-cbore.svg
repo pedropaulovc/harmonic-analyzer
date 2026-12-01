@@ -13,7 +13,7 @@
   <rect class="holes" x="206.17" y="200" width="32" height="21.03"/>
   <path class="cutter" d="M238.17 218.75L238.17 92L228.65 89L219.12 92L219.12 218.75A9.52 2.29 0 0 0 238.17 218.75Z"/>
   <line class="arrow" x1="205.12" y1="98" x2="205.12" y2="128"/>
-  <text class="datum-label" x="40" y="194">Z0 the underside (U, up)</text>
+  <text class="datum-label" x="380" y="205">Z0 the underside (U, up)</text>
   <text class="label" x="380" y="52">1/8 in end mill, G2 helix of {{process.cbore_path_radius_mm:in.4dot}} radius,</text>
   <text class="label" x="380" y="68">{{process.cbore_helix_pitch_mm:in.3dot}} a turn, to {{cad.holddown_cbore_depth_nominal_in:.3dot}} deep: Ø{{cad.holddown_cbore_dia_nominal_in:.3dot}}</text>
   <line class="leader" x1="376" y1="48" x2="240.17" y2="116"/>
