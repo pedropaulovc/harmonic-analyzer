@@ -21,7 +21,7 @@
 # spot, drill and ream the pin hole (ch-connecting-rod-08-pin). Setup 6, the same clamping: cut
 # the outline on seven tabs, the 1/8 in end mill leaving the shank's four
 # corners at its R.0625 (ch-connecting-rod-09-outline). Setup 7, bench: break the rods out, file the
-# stubs, deburr, chamfer the bore's two mouths (they clear MHA-DT-12's cam
+# stubs, deburr, chamfer the bore's two mouths by hand (they clear MHA-DT-12's cam
 # root: owner audit 2026-11-29, inside-corner seats), inspect. Setup 8: black oxide in the shop, Brownells
 # Oxpho-Blue.
 #
@@ -615,6 +615,10 @@ id = "deburr"
 name = "Deburring tool"
 short = "deburring tool"
 ref = "deburring-set"
+[[tools]]
+id = "loupe"
+name = "10x measuring loupe with reticle"
+ref = "loupe-10x-reticle"
 
 [[tools]]
 id = "feelers"
@@ -670,7 +674,7 @@ inspection = "Each blank {{process.blank_length_in:.2f}}–{{process.blank_lengt
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Mic each blank's thickness at both ends and the middle, and its width at the middle. Mark one wide face D with marking fluid along its length; the other is F. Number the blanks 1–{{process.quantity:d}} in marker on one sawn end face (no cut reaches it); that end is the left end in every setup. Write each blank's width (to .0001) beside its number. Pair them into loads of two whose thickness readings agree within .0005, and keep each load's two together."
+instruction = "Mic each blank's thickness at both ends and the middle, and its width at the middle. Mark one wide face D with marking fluid along its length; the other is F. Number the blanks 1–{{process.quantity:d}} in marker on one sawn end face, within .5 in of one long edge (the ring's cuts break through the face's middle .2); that end is the left end in every setup. Write each blank's width (to .0001) beside its number. Pair them into loads of two whose thickness readings agree within .0005, and keep each load's two together."
 inspection = "Every thickness reading {{process.blank_thickness_min_mm:in.4dot}}–{{process.blank_thickness_max_mm:in.4dot}}: this traveler's incoming-stock gate (the fork, ({{cad.fork_far_face_thickness_in:.3dot}}) REF on the drawing, is skimmed from F to this traveler's {{process.fork_thickness_mm:in.4dot}}). Width 1.9950–2.0020: this traveler's gate, which keeps the support plate (3.940–3.960) narrower than any pair and on the moving parallel under the widest, and the frame beside each ring. Outside either: scrap that blank and saw another."
 gauge_checks = [
   { gauge = "micrometers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] },
@@ -953,7 +957,7 @@ milling_cuts = [
 instruction = "ch-connecting-rod-06-bore ends with T1 parked for the saw: up to Z{{process.saw_park_z_mm:in.4dot}}, along X past the crowns, along Y in line with the fork against the fixed jaw (X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}; the saw's rim will sit .118 in over its crown). Leave the head there."
 
 [[setups.operations]]
-instruction = "Every load, still clamped: each bore. Write its smaller reading on its ring's F face in marker (Op 600 works its mouth chamfers from it)."
+instruction = "Every load, still clamped: each bore."
 inspection = "Bore Ø{{cad.strap_bore_dia_min_in:.4dot}}–{{cad.strap_bore_dia_max_in:.4dot}}: telescoping gauge, two places 90° apart, each miked; a bright, even wall (Ra {{cad.strap_bore_finish_ra_uin:d}} µin), no chatter rings or tears by eye and fingernail. Under: run ch-connecting-rod-06-bore again, whole file, same tool and set, once. Still under: fit a sharp T1, run it again and measure. Still under, over, or rings: that rod is scrap; look T1's edges over before the next load."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.strap_bore_dia_band_mm}}" }]
 
@@ -1031,7 +1035,7 @@ gauge_checks = "other"
 instruction = "Only after homing (`$H`) since ch-connecting-rod-06-bore parked T1: from the homed Z, MDI `G0 X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` (the station, X and Y only), then the touch-off below, Z only."
 
 [[setups.operations]]
-instruction = "`G54` Z0 again, from the saw's lower face (the tool setter cannot measure a saw): spindle stopped, turn the saw by hand until the tooth marked LOW is over the fork against the fixed jaw, the rim .118 in over its crown. Jog Z only, down in CNCjs (.001 in steps near the leaf), until a .002 feeler leaf just drags under the saw on the fork's F face; `G10 L20 P1 Z{{process.fork_touch_z_mm:in.4dot}}` (the fork's {{process.fork_thickness_mm:in.4dot}} plus the leaf). ch-connecting-rod-07-slot loads no tool."
+instruction = "`G54` Z0 again, from the saw's lower face (the tool setter cannot measure a saw): spindle stopped, turn the saw by hand until the tooth marked LOW is over the fork against the fixed jaw, the rim .118 in over its crown. Jog Z only, down in CNCjs (.001 in steps near the leaf), until a .002 feeler leaf just drags under the saw on the fork's F face; `G10 L20 P1 Z{{process.fork_touch_z_mm:in.4dot}}` (the fork's {{process.fork_thickness_mm:in.4dot}} plus the leaf). Loads after the first, S written in Op 470: `G10 L20 P1 X(the DRO X + S)` too. ch-connecting-rod-07-slot loads no tool."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1070,7 +1074,7 @@ steps = [
   { kind = "check", text = "Lines unbroken; width {{cad.fork_slot_width_min_in:.4dot}}–{{cad.fork_slot_width_max_in:.4dot}}: the .1040 gauge block enters, the .1080 does not." },
   { kind = "stop", text = "Width tight, near tine in band: `G10 L20 P1 Z(the DRO Z − s)`, s = .1040 − the largest block that enters + .001; run ch-connecting-rod-07-slot again; check again. A line broken: redo the first-load saw ops before the next load." },
 ]
-inspection = "Every load: near tine {{cad.fork_slot_near_tine_min_in:.4dot}}–{{cad.fork_slot_near_tine_max_in:.4dot}}, far {{cad.fork_slot_far_tine_min_in:.4dot}}–{{cad.fork_slot_far_tine_max_in:.4dot}} (jaw tips at the crown). First load: depth {{cad.fork_slot_depth_min_in:.3dot}}–{{cad.fork_slot_depth_max_in:.3dot}} from the crown (depth rod); shallow: `G10 L20 P1 X(the DRO X + the shortfall)`, the file again, check, then `G10 L20 P1 X(the DRO X − the shortfall)` before ch-connecting-rod-08-pin. Width over, a tine out or depth deep: REJECT; scrap once unclamped, make another."
+inspection = "Every load: near tine {{cad.fork_slot_near_tine_min_in:.4dot}}–{{cad.fork_slot_near_tine_max_in:.4dot}}, far {{cad.fork_slot_far_tine_min_in:.4dot}}–{{cad.fork_slot_far_tine_max_in:.4dot}} (jaw tips at the crown). First load: depth {{cad.fork_slot_depth_min_in:.3dot}}–{{cad.fork_slot_depth_max_in:.3dot}} from the crown (depth rod); shallow: write the shortfall on this sheet as S (every later load is cut with it, Op 430); `G10 L20 P1 X(the DRO X + S)`, the file again, check. Width over, a tine out or depth deep: REJECT; scrap once unclamped, make another."
 gauge_checks = [
   { gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.fork_slot_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.fork_slot_depth_band_mm}}" },
@@ -1079,7 +1083,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Jog Z only, up (X and Y untouched), until the clamped saw clears the blanks and the arbor can drop out of the spindle. Lift the arbor out, the saw still clamped on it (the screw untouched); console `M6 T99` for the 3D probe. The drill chuck goes in at the file's `M6 T3`."
+instruction = "Jog Z only, up (X and Y untouched), until the clamped saw clears the blanks and the arbor can drop out of the spindle. S written in Op 470: `G10 L20 P1 X(the DRO X − S)`, X0 back on the blanks' ends for ch-connecting-rod-08-pin. Lift the arbor out, the saw still clamped on it (the screw untouched); console `M6 T99` for the 3D probe. The drill chuck goes in at the file's `M6 T3`."
 
 [[setups.operations]]
 instruction = "`G54` Z0 again for T3, the #1 centre drill: 3D probe, ball over the fork's F face of the blank against the fixed jaw ({{process.fork_thickness_mm:in.4dot}} above the plate): `G10 L20 P1 Z{{process.fork_thickness_mm:in.4dot}}`."
@@ -1168,7 +1172,7 @@ uses = ["probe"]
 [[setups]]
 machine_kind = "other"
 title = "Break out, deburr and inspect"
-uses = ["hacksaw", "feelers", "files", "air-chamfer-steel", "reamer-0775", "stone"]
+uses = ["hacksaw", "feelers", "files", "air-chamfer-steel", "reamer-0775", "stone", "loupe"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "A finished rod: the ring with its bore, the stepped-down shank, the fork with its slot through the thickness and the pin hole across both tines." }
@@ -1201,14 +1205,27 @@ instruction = "Clear the slot's burrs inside the pin hole: turn the .0775 reamer
 inspection = "Each rod: the edges, the slot's and the pin hole's mouths broken, no burr left in the slot or the pin hole."
 gauge_checks = "other"
 
+# The bore's mouth chamfers (.010 X 45° both ends, leg band from the export's
+# strap_bore mouth_chamfer, .005-.015) are cut by hand with the deburring
+# set's blade: no machine tool reaches both mouths (the D mouth lies on the
+# support plate through Setups 4-6; the owned RD16.5 countersink stops at
+# 16.5 mm, the bore is 30.9). A hand cut has no depth stop, so the leg is
+# read at the cut, from the face: the loupe (tools.loupe-10x-reticle, .1 mm
+# reticle divisions) rests on the ring's face and, looking straight down, a
+# 45° chamfer's band is as wide as its leg. The band's ends are 1.27 and 3.81
+# divisions (.127-.381 mm); the cut stops at 2.5 (.25 mm, .0098, the band's
+# middle). The check takes 2 or more everywhere, even all round; rejected
+# only plainly past 4 divisions (.4 mm, .0157), a reading over the .015 max; the earlier
+# calipers' mouth reading (inside jaws not held at the face) is withdrawn
+# (#3970).
 [[setups.operations]]
 speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Both mouths of the bore (the ring goes on its cam either way round): scrape a 45° chamfer round each with the deburring tool's blade, even all round, leg {{cad.strap_bore_mouth_chamfer_nominal_in:.3dot}}. It clears MHA-DT-12's R{{cad.strap_bore_mouth_chamfer_clears_in:.3dot}} MAX cam root, so the ring lies flat on the gear's web. Read each mouth's diameter with the calipers' inside jaws at the face: the leg is half of (mouth − the bore reading written on the ring in Op 330)."
-inspection = "Each rod, each mouth: leg {{cad.strap_bore_mouth_chamfer_min_in:.3dot}}–{{cad.strap_bore_mouth_chamfer_max_in:.3dot}}, even all round. Short: scrape on. Over: the rod is rejected: mark REJECT on it and scrap it; a new rod from a new blank replaces it."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.strap_bore_mouth_chamfer_band_mm}}" }]
+instruction = "Both mouths of the bore (the ring goes on its cam either way round): a 45° chamfer round each by hand, the deburring tool's blade in light strokes all round. Between strokes, the loupe on the ring's face, straight down: the band from face to bore is the leg. Stop at 2½ reticle divisions (.004 each), leg {{cad.strap_bore_mouth_chamfer_nominal_in:.3dot}}, all round: it clears MHA-DT-12's R{{cad.strap_bore_mouth_chamfer_clears_in:.3dot}} MAX cam root."
+inspection = "Each mouth, by the loupe: the chamfer even all round, its band 2 divisions (.008) or more everywhere; the leg {{cad.strap_bore_mouth_chamfer_min_in:.3dot}}–{{cad.strap_bore_mouth_chamfer_max_in:.3dot}} is held by the hand cut. Narrower: scrape on there. Plainly over 4 divisions (.016) anywhere: REJECT, scrap; a new rod from a new blank."
+gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Each rod, after the reamer: try an MHA-SH-VN-58 pin by hand in its pin hole again, chamfered end first, and take it out again."

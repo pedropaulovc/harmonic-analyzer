@@ -837,6 +837,11 @@ diameter_mm = 6.35
 [tools.deburring-set]  # inventory tools.deburring-set (McMaster 4289A78 = Noga SP1007); MHA-MS-03 and MHA-PD-27 edges and hole mouths; MHA-PD-19 K chamfer (RD16.5)
 description = "7-piece deburring scraper and countersink set, Noga SP1007 (McMaster 4289A78), with the RD16.5 RotoDrive 90° countersink, 1-16.5 mm"
 short = "deburring set"
+# The 10x measuring loupe (inventory tools-hand.toml tools.loupe-10x-reticle,
+# owner 2026-11-30; its reticle in .1 mm divisions): MHA-DT-37-TL-01 compares
+# the filed form with its line; MHA-CH-03 reads its bore mouth chamfers' band.
+[tools.loupe-10x-reticle]
+description = "10x measuring loupe with reticle"
 # The mini air chamfer tool (inventory tools.air-chamfer-tool, bought by the
 # owner 2026-11-28) breaks the outside edges of the milled flat and square
 # bar parts at the bench: a 45° chamfer, depth set 0.1-0.9 mm (Amazon
