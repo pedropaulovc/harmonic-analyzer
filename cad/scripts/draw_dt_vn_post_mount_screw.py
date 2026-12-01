@@ -16,7 +16,8 @@ under-head edge carries HEAD UNDERSIDE EDGE .006-.010 X 45° on a leader to
 the chamfer's circle on the under-head face (owner ruling 2026-11-29
 (Pedro), DT-05 counterbores option C; the band's .010 is the title block's
 chamfer cap, printed by ruling Q10, auto-selected after timeout 2026-12-01,
-owner may reverse). The other note says the undimensioned purchased geometry is
+owner may reverse; delegated ruling 2026-12-01, no precedent, owner review
+#2144). The other note says the undimensioned purchased geometry is
 reference; the stock rows name what it is made from.
 
 Run with SolidWorks open::

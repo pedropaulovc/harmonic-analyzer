@@ -424,7 +424,8 @@ DETAIL_KEEP = {
 def _dress_floor_hole_chamfer(annotation: Any) -> None:
     """Prove the imported mouth break prints the model's two native limits,
     the title block's edge break the upper one (ruling Q10, auto-selected
-    after timeout 2026-12-01, owner may reverse)."""
+    after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01,
+    no precedent, owner review #2144)."""
     label = "MHA-DT-35 FloorHoleChamfer"
     annotation = _early_bound(annotation, "IAnnotation")
     display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
