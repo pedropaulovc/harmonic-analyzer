@@ -373,6 +373,150 @@ def test_the_4_40_leader_stops_on_the_near_rim_clear_of_the_spanner_circle() -> 
     assert "set_near_side_diameter(" in inspect.getsource(drawing.build)
 
 
+# Standard view frames as (sheet right, sheet up) in model axes.
+_VIEW_FRAMES = {
+    "*Front": ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0)),
+    "*Top": ((1.0, 0.0, 0.0), (0.0, 0.0, -1.0)),
+}
+_TOWARD_READER = {"*Front": (0.0, 0.0, 1.0), "*Top": (0.0, 1.0, 0.0)}
+
+
+def _turned_frame(orientation: str, angle: float) -> tuple[tuple[float, ...], ...]:
+    """The model vectors a view turned ``angle`` (counter-clockwise) shows
+    at sheet right and sheet up."""
+    right, up = _VIEW_FRAMES[orientation]
+    c, s = math.cos(angle), math.sin(angle)
+    return (
+        tuple(c * r - s * u for r, u in zip(right, up, strict=True)),
+        tuple(s * r + c * u for r, u in zip(right, up, strict=True)),
+    )
+
+
+def _on_sheet(frame: tuple[tuple[float, ...], ...], vector: tuple[float, ...]) -> tuple[float, float]:
+    right, up = frame
+    return (
+        sum(a * b for a, b in zip(vector, right, strict=True)),
+        sum(a * b for a, b in zip(vector, up, strict=True)),
+    )
+
+
+def test_the_end_view_projects_from_the_profile() -> None:
+    """Run 20261130T233409731Z (blocker, 3/3 runs): the unturned end view
+    put the spanner holes on the horizontal centreline the profile projects
+    the tap onto, against the iso, which shows the tap 90° from them as the
+    model cuts it (holes on ±X, tap on +Y).  Turned with the profile, the
+    end view reads the profile's up and shows the tap's side, +Y, facing it."""
+    profile = _turned_frame("*Top", drawing.PROFILE_ANGLE)
+    end = _turned_frame("*Front", drawing.END_ANGLE)
+    tap = (0.0, 1.0, 0.0)  # SET_SCREW_AZIMUTH_DEG on local +Y
+    assert spec.SET_SCREW_AZIMUTH_DEG == 90.0
+    assert _on_sheet(profile, (0.0, 0.0, 1.0)) == pytest.approx((-1.0, 0.0))  # +Z left
+    assert profile[1] == pytest.approx(end[1])  # one up across the two views
+    # Third angle, left of the profile: its right side faces the profile's reader.
+    assert end[0] == pytest.approx(_TOWARD_READER["*Top"])
+    assert _on_sheet(end, tap) == pytest.approx((1.0, 0.0))
+    assert _on_sheet(profile, tap) == pytest.approx((0.0, 0.0))  # faces the reader
+    for angle in spec.SPANNER_HOLE_ANGLES_DEG:
+        hole = (math.cos(math.radians(angle)), math.sin(math.radians(angle)), 0.0)
+        assert _on_sheet(end, hole)[0] == pytest.approx(0.0)  # vertical centreline
+    # The failing case: run 6's unturned *Front read +Y up, not the profile's -X.
+    assert _turned_frame("*Front", 0.0)[1] != pytest.approx(profile[1])
+    # The spanner callout's pick is the lower (+X) hole's bottom rim.
+    cx, cy = drawing.END_CENTER
+    hx, hy = _on_sheet(end, (spec.SPANNER_CIRCLE_DIA / 2.0, 0.0, 0.0))
+    assert (hx, hy) == pytest.approx((0.0, -spec.SPANNER_CIRCLE_DIA / 2.0))
+    rim = (cx, cy + (hy - spec.SPANNER_HOLE_DIA / 2.0) * drawing._S)
+    assert drawing.SPANNER_EDGE_XY == pytest.approx(rim)
+
+
+# Run 20261130T233409731Z's callout text, 3.5 mm Century Gothic, relative to
+# its callout point (sheet m): rows centred on it, baselines +5.5, -0.1,
+# -5.6 and -11.2 mm; the shelf under the bottom row runs 1.6 mm past the
+# widest row.  The O.D.'s vertical text stood 7.17..3.67 mm left of its line.
+_RUN6_TEXT_HEIGHT = 0.0035
+_RUN6_ROW_BASELINES = (0.0055, -0.0001, -0.0056, -0.0112)
+_RUN6_SHELF_OVERHANG = 0.0016
+_RUN6_OD_TEXT_LEFT_OF_LINE = (0.00717, 0.00367)
+_RUN6_DIAMETER_GLYPH = 0.00528
+_RUN6_WALL_ROW_ADVANCE = 0.0544 / len("WALL .024 MIN TO BEVEL")
+_RUN6_SET_SCREW_ROW_WIDTHS = (0.0330, 0.0416, 0.0544)  # thread, THRU INTO, WALL
+_RUN6_SET_SCREW_LEADER = LeaderSegment("RD1", "dim", 0.2113, 0.1730, 0.2125, 0.2274)
+
+
+def _set_screw_block() -> tuple[Box, tuple[float, float]]:
+    """The set screw's four rows and its shelf's near (left) end."""
+    x, y = drawing.SET_SCREW_CALLOUT_XY
+    drill_row = f" .0469 {drawing.SET_SCREW_DRILL_TEXT} THRU"
+    widest = max(
+        _RUN6_DIAMETER_GLYPH + len(drill_row) * _RUN6_WALL_ROW_ADVANCE,
+        *_RUN6_SET_SCREW_ROW_WIDTHS,
+    )
+    bottom = y + min(_RUN6_ROW_BASELINES)
+    block = Box(
+        x - widest / 2.0,
+        bottom,
+        x + widest / 2.0,
+        y + max(_RUN6_ROW_BASELINES) + _RUN6_TEXT_HEIGHT,
+    )
+    return block, (block.xmin - _RUN6_SHELF_OVERHANG, bottom)
+
+
+def test_the_set_screw_leader_leaves_by_the_rear_face_clear_of_the_od() -> None:
+    """Run 20261130T233409731Z: the set screw's leader climbed from the tap
+    over the top of the profile (25.6 mm over the part, 13.0 past its
+    shortest approach) and crossed the O.D.'s upper extension line.  It now
+    leaves for the rear face, the nearest edge, to a callout standing
+    between the O.D.'s extension lines and left of its text."""
+    block, shelf = _set_screw_block()
+    od_x = drawing.PROFILE_KEEP["NutOd"][0]
+    top_extension = LeaderSegment(
+        "NutOd", "dim", drawing._BEVEL_FOOT_X, drawing._PROFILE_TOP, od_x + 0.001, drawing._PROFILE_TOP
+    )
+    assert proper_crossing(_RUN6_SET_SCREW_LEADER, top_extension, tol=1e-5) is not None
+    # Between the extension lines, above the finish's method row.
+    assert drawing._PROFILE_TOP - block.ymax >= ARROW_TEXT_CLEARANCE_M
+    assert block.ymin - _finish_method_box().ymax >= ARROW_TEXT_CLEARANCE_M
+    # Left of the O.D.'s text, right of the rear face.
+    assert od_x - _RUN6_OD_TEXT_LEFT_OF_LINE[0] - block.xmax >= ARROW_TEXT_CLEARANCE_M
+    assert shelf[0] > drawing._PROFILE_REAR_X + ARROW_TEXT_CLEARANCE_M
+    # The leader: from the tap's rim toward the shelf's near end.
+    hx, hy = drawing.profile_x(spec.SET_SCREW_STATION), drawing.PROFILE_CENTER[1]
+    r = spec.SET_SCREW_TAP_DRILL_DIA * drawing._S / 2.0
+    angle = math.atan2(shelf[1] - hy, shelf[0] - hx)
+    rim = (hx + r * math.cos(angle), hy + r * math.sin(angle))
+    leader = LeaderSegment("RD1", "dim", *rim, *shelf)
+    assert proper_crossing(leader, top_extension, tol=1e-5) is None
+    assert rim[1] > hy and shelf[1] > hy  # above the axis centreline
+    # Over the part only to the rear face: within its shortest approach
+    # plus the audit's 10 mm detour.
+    over = (drawing._PROFILE_REAR_X - rim[0]) / math.cos(angle)
+    shortest = drawing._PROFILE_REAR_X - (hx + r)
+    assert over <= shortest + 0.010
+    assert block.ymin < drawing._PROFILE_TOP  # beside the profile, not above it
+
+
+def test_the_spanner_callout_and_circle_clear_the_turned_end_view() -> None:
+    """The spanner callout sits below-right of its lower hole, under the
+    O.D.; the Ø.28's line runs clear of both holes."""
+    cx, cy = drawing.END_CENTER
+    od_bottom = cy - spec.OD * drawing._S / 2.0
+    x, y = drawing.SPANNER_CALLOUT_XY
+    assert y + max(_RUN6_ROW_BASELINES[:2]) + _RUN6_TEXT_HEIGHT <= od_bottom - ARROW_TEXT_CLEARANCE_M
+    assert x > drawing.SPANNER_EDGE_XY[0]
+    kx, ky = drawing.END_KEEP["SpannerCircle"]
+    direction = math.atan2(ky - cy, kx - cx)
+    r_circle = spec.SPANNER_CIRCLE_DIA * drawing._S / 2.0
+    r_hole = spec.SPANNER_HOLE_DIA * drawing._S / 2.0
+    for hole_y in (cy + r_circle, cy - r_circle):
+        # Distance from each hole centre (on the vertical centreline) to the
+        # Ø.28's diameter line through the centre.
+        distance = abs(math.cos(direction) * (hole_y - cy))
+        assert distance > r_hole + ARROW_TEXT_CLEARANCE_M
+    thread = math.atan2(drawing.THREAD_CALLOUT_XY[1] - cy, drawing.THREAD_CALLOUT_XY[0] - cx)
+    gap = abs(math.remainder(thread - direction, math.pi))
+    assert gap > math.radians(30.0)
+
+
 def test_registry_row_is_the_turned_brass_mha_pd_29() -> None:
     row = _config.parts(part.PART_NAME)
     assert row["number"] == "MHA-PD-29"

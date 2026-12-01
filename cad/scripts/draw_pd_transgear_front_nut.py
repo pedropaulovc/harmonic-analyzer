@@ -7,9 +7,11 @@ profile lies as it sits in the lathe (axis horizontal): the ``*Top`` view
 turned a quarter turn, so model +Z runs LEFT and the rear face (z 0) is the
 profile's right end, the bevelled front face its left end; the set screw's
 tap on +Y faces the reader there.  The end view to its left (third angle,
-looking along -Z from the +Z end) shows the front face: the tap, the spanner
-holes and their circle.  The rear face carries its thrust finish.  Each wall
-the nut knowingly holds under the .060 floor is stated as a plain fact
+looking along -Z from the +Z end, ``*Front`` turned the same quarter turn so
+it projects from the profile) shows the front face: the tapped bore, and
+the spanner holes on its vertical centreline, 90° from the set screw's tap
+(+Y, the side facing the profile).  The rear face carries its thrust finish.
+Each wall the nut knowingly holds under the .060 floor is stated as a plain fact
 (drawing-guidelines.md rule 20), the set screw's under its callout, the
 spanner holes' three in note 1 their callout flags: the owner's Ø1/16
 holes on Ø.28 in a Ø.45 nut (owner ruling 2026-11-30, #3902, design F;
@@ -134,7 +136,13 @@ _S = SHEET_SCALE[0] / SHEET_SCALE[1] / 1000.0  # model mm -> sheet m
 PROFILE_ANGLE = -math.pi / 2.0
 PROFILE_CENTER = (0.210, 0.170)
 # Third angle: the end view seen from the +Z end sits left of the profile on
-# its axis.
+# its axis, turned with it so it projects from it: both read model -X up,
+# and the end view's right side (+Y, the set screw's tap) faces the
+# profile's reader.  Run 20261130T233409731Z left the *Front unturned
+# (+X right): its spanner holes then sat on the horizontal centreline that
+# the profile projects the tap onto, while the iso shows the tap 90° from
+# them, as the model cuts it (build: holes on ±X, tap on +Y).
+END_ANGLE = PROFILE_ANGLE
 END_CENTER = (0.085, PROFILE_CENTER[1])
 ISO_CENTER = (0.345, 0.200)
 
@@ -162,14 +170,16 @@ _BEVEL_HALF = math.radians(BEVEL_ANGLE_DEG / 2.0)
 # leg above its corner and its angle ahead of the front face.  The O.D.
 # stands past the rear-face finish's method row ("THRUST ON MHA-PD-30"):
 # at 20 mm out (run 20261130T215040293Z) its dimension line ran through
-# that row, whose 2.5 mm text reached 41.2 mm right of the symbol.
+# that row, whose 2.5 mm text reached 41.2 mm right of the symbol.  It
+# stands past the set screw's callout too, which sits between its
+# extension lines (SET_SCREW_CALLOUT_XY).
 PROFILE_KEEP = {
     "NutLength": (PROFILE_CENTER[0], _PROFILE_BOTTOM - 0.022),
     "SetScrewStation": (
         (_PROFILE_REAR_X + profile_x(SET_SCREW_STATION)) / 2.0,
         _PROFILE_BOTTOM - 0.010,
     ),
-    "NutOd": (_PROFILE_REAR_X + 0.055, PROFILE_CENTER[1]),
+    "NutOd": (_PROFILE_REAR_X + 0.085, PROFILE_CENTER[1]),
     "BevelAxial": (
         profile_x(LENGTH - BEVEL_AXIAL / 2.0),
         _PROFILE_TOP + 0.012,
@@ -179,8 +189,10 @@ PROFILE_KEEP = {
         _PROFILE_TOP - _BEVEL_ANGLE_TEXT_R * math.sin(_BEVEL_HALF),
     ),
 }
-# The spanner circle on the end view, above its centre.
-END_KEEP = {"SpannerCircle": (END_CENTER[0], END_CENTER[1] + 0.045)}
+# The spanner circle on the end view, up and right of its centre: its
+# diameter line runs at about 50°, clear of the two holes on the vertical
+# centreline and of the #4-40 leader's upper-left quadrant.
+END_KEEP = {"SpannerCircle": (END_CENTER[0] + 0.032, END_CENTER[1] + 0.040)}
 
 
 # Rule 20: each wall under the .060 floor stated as a plain fact, at the
@@ -202,8 +214,20 @@ SPANNER_WALL_NOTE = "\n".join(
 )
 
 THREAD_CALLOUT_XY = (END_CENTER[0] - 0.040, END_CENTER[1] + 0.050)
-SPANNER_CALLOUT_XY = (END_CENTER[0] + 0.020, END_CENTER[1] - 0.055)
-SET_SCREW_CALLOUT_XY = (profile_x(SET_SCREW_STATION) + 0.030, _PROFILE_TOP + 0.040)
+# The spanner holes stand on the turned end view's vertical centreline (+X
+# down).  The callout takes the lower hole, picked on its bottom rim (the
+# diameter tie-break picks the -X hole, the upper one, whose leader would
+# cross the whole face), and sits below-right of it under the O.D.
+SPANNER_EDGE_XY = (
+    END_CENTER[0],
+    END_CENTER[1] - (SPANNER_CIRCLE_DIA + SPANNER_HOLE_DIA) / 2.0 * _S,
+)
+SPANNER_CALLOUT_XY = (END_CENTER[0] + 0.0455, END_CENTER[1] - 0.042)
+# The set screw's callout stands right of the rear face between the O.D.'s
+# extension lines, its leader leaving the tap's rim for the nearest edge,
+# the rear face.  Run 20261130T233409731Z's, above the profile, crossed the
+# O.D.'s upper extension line and ran 25.6 mm over the part.
+SET_SCREW_CALLOUT_XY = (_PROFILE_REAR_X + 0.038, PROFILE_CENTER[1] + 0.017)
 # Native Hole Wizard length variables: the #43 prints .XXX (the DRILLED
 # HOLES row); the 1/16 and the 3/64 print their exact decimals, .0625 and
 # .0469 (rule 3; run 20261130T233409731Z printed the rounded .063 and .05),
@@ -549,7 +573,7 @@ CENTER_MARK_SINGLE = 2
 
 
 def _mark_axis(adapter: Any, view: Any) -> None:
-    """One centre mark on the tapped bore, picked on its -X point."""
+    """One centre mark on the tapped bore, picked on its left rim."""
     draw = adapter.currentModel
     drawing = _early_bound(draw, "IDrawingDoc")
     if not drawing.ActivateView(view_name(adapter, view)):
@@ -618,13 +642,14 @@ def build(adapter: Any) -> dict[str, str]:
 
     end = place_view(adapter, str(SOURCE), "*Front", *END_CENTER, scale=VIEW_SCALE)
     profile = place_view(adapter, str(SOURCE), "*Top", *PROFILE_CENTER, scale=VIEW_SCALE)
-    native_profile = _early_bound(profile, "IView")
-    native_profile.Angle = PROFILE_ANGLE
-    if (
-        abs(math.remainder(float(native_profile.Angle) - PROFILE_ANGLE, 2.0 * math.pi))
-        > 1e-9
+    for view, angle, label in (
+        (end, END_ANGLE, "the nut end view"),
+        (profile, PROFILE_ANGLE, "the nut profile"),
     ):
-        raise RuntimeError("failed to lay the nut profile horizontal")
+        native_view = _early_bound(view, "IView")
+        native_view.Angle = angle
+        if abs(math.remainder(float(native_view.Angle) - angle, 2.0 * math.pi)) > 1e-9:
+            raise RuntimeError(f"failed to turn {label} a quarter turn")
     drawing_model.EditRebuild3()
     iso = place_view(
         adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=ISOMETRIC_VIEW_SCALE
@@ -685,7 +710,7 @@ def build(adapter: Any) -> dict[str, str]:
     spanner_callout = add_native_hole_callout(
         adapter,
         end,
-        edge=visible_circle_edge(adapter, end, SPANNER_HOLE_DIA),
+        edge_xy=SPANNER_EDGE_XY,
         callout_xy=SPANNER_CALLOUT_XY,
         label="nut spanner holes",
     )
