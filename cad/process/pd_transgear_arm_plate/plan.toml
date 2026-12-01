@@ -619,7 +619,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "If a pin's end sits higher than {{process.sink_pin_depth_min_mm:in.4dot}} below the rear face (rim small): sink that hole alone deeper by its shortfall, the target {{process.sink_pin_depth_mid_mm:in.4dot}} less that pin end's depth below the rear face, and stand the .250 pin in it again."
-instruction_detailed = "If a pin's end sits higher than {{process.sink_pin_depth_min_mm:in.4dot}} below the rear face: its shortfall is the target {{process.sink_pin_depth_mid_mm:in.4dot}} less that reading. Console `M6 T6`; set 420, `M3`; `G0 Z.5000`, then `G0 X{{process.screw_x_mm:in.4dot}} Y{{process.screw_1_y_mm:in.4dot}}` (the hole farther from the C edge) or `G0 X{{process.screw_x_mm:in.4dot}} Y{{process.screw_2_y_mm:in.4dot}}` (the nearer); `G1 Z` at the op above's point height {{process.sink_tip_mm:in.4dot}} less the shortfall, `F.84`; `G0 Z.5000`, `M5`. Z0 is not moved."
+instruction_detailed = "If a pin's end sits higher than {{process.sink_pin_depth_min_mm:in.4dot}} below the rear face: its shortfall is the target {{process.sink_pin_depth_mid_mm:in.4dot}} less that reading. Console `M6 T6`; set 420, `M3`; `G0 Z.5000`, then `G0 X{{process.screw_x_mm:in.4dot}} Y{{process.screw_1_y_mm:in.4dot}}` (the hole farther from the C edge) or `G0 X{{process.screw_x_mm:in.4dot}} Y{{process.screw_2_y_mm:in.4dot}}` (the nearer); `G1 Z` at that hole's last plunge Z (the first time, the op above's {{process.sink_tip_mm:in.4dot}}) less the shortfall, `F.84`; write the new Z down; `G0 Z.5000`, `M5`. Z0 is not moved."
 inspection = "The pin's end {{process.sink_pin_depth_min_mm:in.4dot}}–{{process.sink_pin_depth_max_mm:in.4dot}} below the rear face, both countersinks. Both in band: go on. Still higher: this op again. Lower: the countersink is oversize; scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.sink_pin_depth_min_mm}}", "{{process.sink_pin_depth_max_mm}}"] }]
 
@@ -713,7 +713,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Before the edge break: mike the thickness at four places round the plate (it sets the screws' reach into MHA-PD-18)."
+instruction = "Before the edge break: scrape the rear face's outline burrs and K's rear-face mouth flush with the deburring scraper, so neither face rocks on a burr; then mike the thickness at four places round the plate (it sets the screws' reach into MHA-PD-18)."
 inspection = "Thickness {{cad.rear_face_thickness_min_in:.3dot}}–{{cad.rear_face_thickness_max_in:.3dot}}. Over: lap the rear face on a strip of the 220 sanding roll laid on the surface plate, figure-eight strokes, even pressure, until it mikes in band; then the .250 pin check of Setup 2 on both countersinks again, either outside: scrap. Under: scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.rear_face_thickness_band_mm}}" }]
 
@@ -743,7 +743,7 @@ speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Break every outside edge of the outline on both faces to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first; the smooth file where it does not reach); deburr the screw holes' face-A mouths and K's rear-face mouth flush with the deburring scraper (not K's chamfer, not the countersinks). Wash off the chips."
+instruction = "Break every outside edge of the outline on both faces to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first; the smooth file where it does not reach); scrape flush any burr the edge break raises at a hole mouth (not K's chamfer, not the countersinks). Wash off the chips."
 inspection = "No sharp edge or burr anywhere."
 gauge_checks = "other"
 
