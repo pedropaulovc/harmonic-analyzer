@@ -1029,7 +1029,7 @@ gauge_checks = "other"
 instruction = "Only after homing (`$H`) since ch-connecting-rod-06-bore parked T1: from the homed Z, MDI `G0 X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` (the station, X and Y only), then the touch-off below, Z only."
 
 [[setups.operations]]
-instruction = "`G54` Z0 again, from the saw's lower face (the tool setter cannot measure a saw): spindle stopped, turn the saw by hand until the tooth marked LOW is over the fork against the fixed jaw, the rim .118 in over its crown. Jog Z only, down in CNCjs (.001 in steps near the leaf), until a .002 feeler leaf just drags under the saw on the fork's F face; `G10 L20 P1 Z{{process.fork_touch_z_mm:in.4dot}}` (the fork's {{process.fork_thickness_mm:in.4dot}} plus the leaf). Loads after the first, S written in Op 450: `G10 L20 P1 X(the DRO X + S)` too. ch-connecting-rod-07-slot loads no tool."
+instruction = "`G54` Z0 again, from the saw's lower face (the tool setter cannot measure a saw): spindle stopped, turn the saw by hand until the tooth marked LOW is over the fork against the fixed jaw, the rim .118 in over its crown. Jog Z only, down in CNCjs (.001 in steps near the leaf), until a .002 feeler leaf just drags under the saw on the fork's F face; `G10 L20 P1 Z{{process.fork_touch_z_mm:in.4dot}}` (the fork's {{process.fork_thickness_mm:in.4dot}} plus the leaf). ch-connecting-rod-07-slot loads no tool."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1068,7 +1068,7 @@ steps = [
   { kind = "check", text = "Lines unbroken; width {{cad.fork_slot_width_min_in:.4dot}}–{{cad.fork_slot_width_max_in:.4dot}}: the .1040 gauge block enters, the .1080 does not." },
   { kind = "stop", text = "Width tight, near tine in band: `G10 L20 P1 Z(the DRO Z − s)`, s = .1040 − the largest block that enters + .001; run ch-connecting-rod-07-slot again; check again. A line broken: redo the first-load saw ops before the next load." },
 ]
-inspection = "Every load: near tine {{cad.fork_slot_near_tine_min_in:.4dot}}–{{cad.fork_slot_near_tine_max_in:.4dot}}, far {{cad.fork_slot_far_tine_min_in:.4dot}}–{{cad.fork_slot_far_tine_max_in:.4dot}} (jaw tips at the crown). First load: depth {{cad.fork_slot_depth_min_in:.3dot}}–{{cad.fork_slot_depth_max_in:.3dot}} from the crown (depth rod); shallow: write the shortfall on this sheet as S (every later load is cut with it, Op 410); `G10 L20 P1 X(the DRO X + S)`, the file again, check. Width over, a tine out or depth deep: REJECT; scrap once unclamped, make another."
+inspection = "Every load: near tine {{cad.fork_slot_near_tine_min_in:.4dot}}–{{cad.fork_slot_near_tine_max_in:.4dot}}, far {{cad.fork_slot_far_tine_min_in:.4dot}}–{{cad.fork_slot_far_tine_max_in:.4dot}} (jaw tips at the crown); depth {{cad.fork_slot_depth_min_in:.3dot}}–{{cad.fork_slot_depth_max_in:.3dot}} from the crown (depth rod). Shallow: `G10 L20 P1 X(the DRO X + the shortfall)`, the file again, check, then at once `G10 L20 P1 X(the DRO X − the shortfall)`. Width over, a tine out or depth deep: REJECT; scrap once unclamped, make another."
 gauge_checks = [
   { gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.fork_slot_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.fork_slot_depth_band_mm}}" },
@@ -1077,7 +1077,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Jog Z only, up (X and Y untouched), until the clamped saw clears the blanks and the arbor can drop out of the spindle. S written in Op 450: `G10 L20 P1 X(the DRO X − S)`, X0 back on the blanks' ends for ch-connecting-rod-08-pin. Lift the arbor out, the saw still clamped on it (the screw untouched); console `M6 T99` for the 3D probe. The drill chuck goes in at the file's `M6 T3`."
+instruction = "Jog Z only, up (X and Y untouched), until the clamped saw clears the blanks and the arbor can drop out of the spindle. Lift the arbor out, the saw still clamped on it (the screw untouched); console `M6 T99` for the 3D probe. The drill chuck goes in at the file's `M6 T3`."
 
 [[setups.operations]]
 instruction = "`G54` Z0 again for T3, the #1 centre drill: 3D probe, ball over the fork's F face of the blank against the fixed jaw ({{process.fork_thickness_mm:in.4dot}} above the plate): `G10 L20 P1 Z{{process.fork_thickness_mm:in.4dot}}`."
