@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
+    <!-- Hand picture, the bar in the 3-jaw seen from the operator's side, a section on the axis, to scale at 300 px/in (Z0 the pocket end at x 560): the Ø.500 bar (process.stock_dia_in) .56 out of the jaw fronts (cad.stickout_in), the body turned Ø.447 (the middle of cad.outer_dia) back to Z-.43 (cad.run_end_z), the cup .34 long (cad.length) and .02 over for Setup 3, parted at Z-.36; the #20 hole Ø.161 (cad.bore_dia) through to Z-.43; the pocket Ø.275 (cad.pocket_dia_ref), .217 deep (cad.pocket_depth). The chuck and jaws are schematic (their sizes are not on record). The #1 drill (shop drill-1, Ø.228) to scale, its full diameter .18 deep from the zero at the #20 hole's edge, its 118° point running in the #20 hole; it runs on to a break line out of the tailstock. -->
+  <rect class="paper" x="0" y="0" width="760" height="430"/>
+  <text class="title" x="20" y="22">Setup 2, Op 70: the #1 drill from the tailstock, its full diameter .18 deep, short of the pocket floor (to scale, 300 px/in)</text>
+  <rect class="clamp" x="332.00" y="135" width="60" height="40"/>
+  <rect class="clamp" x="332.00" y="325" width="60" height="40"/>
+  <path class="part-rest" d="M431.00 175 L431.00 183 L452.00 183 L452.00 317 L431.00 317 L431.00 325 L300 325 L300.00 325.00 L296.00 300.00 L300.00 275.00 L296.00 250.00 L300.00 225.00 L296.00 200.00 L300.00 175.00 Z"/>
+  <rect class="part-kept" x="452.00" y="183" width="108.00" height="134"/>
+  <rect class="holes" x="431.00" y="225.8" width="129.00" height="48.4"/>
+  <path class="holes" d="M560 215.80 L506.00 215.80 L485.45 250 L506.00 284.20 L560 284.20 Z"/>
+  <path class="cutter" d="M720 215.80 L506.00 215.80 L485.45 250 L506.00 284.20 L720 284.20 L720.00 284.20 L724.00 267.10 L720.00 250.00 L724.00 232.90 L720.00 215.80 Z"/>
+  <line class="arrow" x1="660" y1="201.80" x2="610" y2="201.80"/>
+  <text class="label" x="420" y="110">#1 drill from the tailstock: its full</text>
+  <text class="label" x="420" y="126">diameter .18 deep, the point in the #20 hole</text>
+  <line class="leader" x1="640" y1="130" x2="640" y2="215.80"/>
+  <circle class="leader-dot" cx="640" cy="215.80" r="2"/>
+  <line class="centre-line" x1="290" y1="250" x2="740" y2="250"/>
+  <line class="datum" x1="560" y1="330" x2="560" y2="350"/>
+  <text class="datum-label" x="554" y="350" text-anchor="end">Z0 the pocket end</text>
+  <text class="label" x="40" y="80">3-jaw chuck, jaws on the bar Ø.500</text>
+  <line class="leader" x1="200" y1="84" x2="362.00" y2="150"/>
+  <circle class="leader-dot" cx="362.00" cy="150" r="2"/>
+</svg>

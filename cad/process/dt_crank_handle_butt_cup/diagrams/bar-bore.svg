@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
+    <!-- Hand picture, the bar in the 3-jaw seen from the operator's side, a section on the axis, to scale at 300 px/in (Z0 the pocket end at x 560): the Ø.500 bar (process.stock_dia_in) .56 out of the jaw fronts (cad.stickout_in), the body turned Ø.447 (the middle of cad.outer_dia) back to Z-.43 (cad.run_end_z), the cup .34 long (cad.length) and .02 over for Setup 3, parted at Z-.36; the #20 hole Ø.161 (cad.bore_dia) through to Z-.43; the pocket Ø.275 (cad.pocket_dia_ref), .217 deep (cad.pocket_depth). The chuck and jaws are schematic (their sizes are not on record). The pocket plunged .250 (Op 80-90) and bored here .0125 a side to Ø.275 (hatched). The 3/16 end mill (shop endmill-carbide-3fl-3-16, Ø.1875) to scale, parallel to the spindle axis, its end on the pocket floor (Z-D), its flute on the operator's-side wall, about .40 out of the AXA No. 2 V-groove holder (holder schematic, not on record); its square end drawn as a shallow arc. -->
+  <rect class="paper" x="0" y="0" width="760" height="430"/>
+  <text class="title" x="20" y="22">Setup 2, Op 110: the 3/16 end mill in the AXA No. 2 holder bores the pocket wall to Ø.275, its end at Z-D (to scale, 300 px/in)</text>
+  <rect class="clamp" x="332.00" y="135" width="60" height="40"/>
+  <rect class="clamp" x="332.00" y="325" width="60" height="40"/>
+  <path class="part-rest" d="M431.00 175 L431.00 183 L452.00 183 L452.00 317 L431.00 317 L431.00 325 L300 325 L300.00 325.00 L296.00 300.00 L300.00 275.00 L296.00 250.00 L300.00 225.00 L296.00 200.00 L300.00 175.00 Z"/>
+  <rect class="part-kept" x="452.00" y="183" width="108.00" height="134"/>
+  <rect class="holes" x="431.00" y="225.8" width="129.00" height="48.4"/>
+  <rect class="holes" x="494.90" y="208.75" width="65.10" height="82.50"/>
+  <rect class="part-removed" x="494.90" y="208.75" width="65.10" height="3.75"/>
+  <rect class="part-removed" x="494.90" y="287.50" width="65.10" height="3.75"/>
+  <path class="cutter" d="M614.90 235.00 L501.65 235.00 Q488.15 263.12 501.65 291.25 L614.90 291.25 Z"/>
+  <path class="cutter" d="M614.90 215.00 L684.90 215.00 L684.90 331.25 L614.90 331.25 Z"/>
+  <line class="arrow" x1="554.90" y1="305" x2="504.90" y2="305"/>
+  <text class="label" x="300" y="390">3/16 end mill in the AXA No. 2 holder (schematic):</text>
+  <text class="label" x="300" y="406">fed to Z-D along the wall, .005, .005, .0025 out</text>
+  <line class="leader" x1="560" y1="378" x2="644.90" y2="331.25"/>
+  <circle class="leader-dot" cx="644.90" cy="331.25" r="2"/>
+  <text class="label" x="420" y="110">pocket Ø.270–.280 to the floor at Z-D</text>
+  <line class="leader" x1="520" y1="114" x2="530" y2="208.75"/>
+  <circle class="leader-dot" cx="530" cy="208.75" r="2"/>
+  <line class="centre-line" x1="290" y1="250" x2="740" y2="250"/>
+  <line class="datum" x1="560" y1="330" x2="560" y2="350"/>
+  <text class="datum-label" x="554" y="350" text-anchor="end">Z0 the pocket end</text>
+  <text class="label" x="40" y="80">3-jaw chuck, jaws on the bar Ø.500</text>
+  <line class="leader" x1="200" y1="84" x2="362.00" y2="150"/>
+  <circle class="leader-dot" cx="362.00" cy="150" r="2"/>
+</svg>

@@ -2,12 +2,15 @@
 # (owner ruling 2026-11-21: turned parts get lathe travelers, no NC). Route
 # chosen for speed: one chucking on 9/16 in C36000 rod, its outside left as
 # supplied (drawing: ROD AS SUPPLIED, skimmed with MHA-DT-08 after cure):
-# mike the rod, face the end (Z0), spot, drill N (the drawing's N DRILL Ø.302
+# face the end (Z0), spot, drill N (the drawing's N DRILL Ø.302
 # THRU at DRILLED HOLES, .302-.306) past the parting line, part off .28 from the faced
 # end; the parted face is the ferrule's other face, held to the .27-.29 band
 # by the DRO. Owner ruling 2026-11-24, fit audit question 15: the hole is the
 # N drill's, no pin reading and no tag; MHA-DT-08's tenon is turned to the
-# hole at the handle. Bench: deburr and check the length.
+# hole at the handle. Bench: deburr and check the length. The rod is not
+# miked (round 1 traveler review: its outside is REF, as supplied, and no
+# cut here depends on its size); its outside edges are broken after the skim
+# at the handle, which cuts away any break made here.
 #
 # Stock: 9/16 in C36000 rod is to order (cad/config/shop-equipment/
 # stock-to-order.toml c360-round-9-16, 1.5 in); none is on hand.
@@ -82,15 +85,9 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.4dot}} rod, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
-datum = "Z0 (carriage DRO) the rod end faced in Op 20."
-diagram = { file = "diagrams/bar.svg", alt = "The 9/16 in rod in the 3-jaw: the end faced, centre-spotted and drilled N past the parting line; the ferrule parted off {{cad.part_off_in:.2dot}} from the faced end." }
+datum = "Z0 (carriage DRO) the rod end faced in Op 10."
+diagram = { file = "diagrams/bar.svg", alt = "The 9/16 in rod in the 3-jaw, its end faced to Z0 (Op 10)." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Mike the rod where the ferrule will come from: every reading at least {{cad.outer_stock_dia_min_in:.4dot}}, else stop (the outside is left as supplied)."
-inspection = "Rod Ø{{cad.outer_stock_dia_min_in:.4dot}} min."
-gauge_checks = [{ gauge = "micrometers", band_mm = ["{{cad.outer_stock_dia_min_mm}}", "{{cad.outer_dia_mm}}"] }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -120,6 +117,7 @@ tool = "drill-n"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
 instruction = "Feed the N (.302) drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill until the scale reads {{cad.run_in:.2dot}}: the drill's full diameter then runs through the ferrule and past the parting line (the drawing's N DRILL THRU, Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}} at DRILLED HOLES: the hole is the drill's, not read)."
+diagram = { file = "diagrams/bar-drill.svg", alt = "Op 30: the N drill from the tailstock at the end of its run, through the ferrule and past the parting line." }
 settings = "lathe-drill-n-c360"
 cut_diameter_mm = 7.6708
 hole_depth_mm = "{{cad.run_mm}}"
@@ -131,7 +129,8 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}. Hands clear: let the ferrule fall; pick it up from the bed or the chip tray only after the spindle has stopped."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}."
+diagram = { file = "diagrams/bar-part.svg", alt = "Op 40: the parting blade at Z-{{cad.part_off_in:.2dot}}, cutting the ferrule off the drilled rod." }
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
@@ -150,15 +149,9 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr: file the parting burr off the parted face flat on the smooth file, break the outside edges and both ends of the hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
-
-[[setups.operations]]
-instruction = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}} across the faces, calipers."
+instruction = "Deburr: file the parting burr off the parted face flat on the smooth file and break both ends of the hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. Measure the length across the faces with the calipers; long: file the parted face down a few more strokes and measure again."
 inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "A ferrule that fails the check in Op 70 is scrapped, not reworked: make another by repeating Setup 1 and Ops 60–70."
-
-[[setups.operations]]
-instruction = "The ferrule leaves this traveler bare. Its outside skim to the installed diameter with {{cad.bore_mate}} after the bond cures (drawing note 1) and the drawing's clear-lacquer finish are both done there, after bonding, not here."
+instruction = "The ferrule leaves this traveler bare. Its outside skim to the installed diameter with {{cad.bore_mate}} after the bond cures (drawing note 1), the break of its outside edges after that skim, and the drawing's clear-lacquer finish are all done there, after bonding, not here."

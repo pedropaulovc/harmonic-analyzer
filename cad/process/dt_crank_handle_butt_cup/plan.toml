@@ -160,7 +160,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Scribe {{process.bar_length_in:g}} in from the bar end and saw on the waste side of the line; let the piece drop clear and pick it up only after the blade has stopped. File the burrs off the sawn ends. The piece makes the one cup; never chuck the whole bar in the lathe (it would run out past the spindle's rear end)."
+instruction = "Scribe {{process.bar_length_in:g}} in from the bar end and saw on the waste side of the line. The piece makes the one cup; never chuck the whole bar in the lathe (it would run out past the spindle's rear end)."
 feed = "saw arm lowered by hand"
 
 [[setups]]
@@ -171,7 +171,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} piece from Setup 1, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
 datum = "Z0 (carriage DRO) the bar end, faced in this setup: the pocket end, left flat (it shows flush in the handle's butt)."
-diagram = { file = "diagrams/bar.svg", alt = "The 1/2 in bar in the 3-jaw, pocket end out: the end faced, the body turned, the #20 hole drilled through, the pocket cut to a flat floor, the cup parted off .02 long." }
+diagram = { file = "diagrams/bar.svg", alt = "Op 30: the 1/2 in bar in the 3-jaw, pocket end out, the end faced to Z0." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
 
@@ -186,7 +186,7 @@ tool = "telescoping-gauges-starrett-s579gz"
 # its own work bores it with the lathe boring bar; a large one leaves no
 # body inside the cup's band, so that handle is remade.
 instruction = "Measure the MHA-DT-08 handle's butt counterbore with a telescoping gauge and the micrometer and write it on this sheet: the body is that counterbore less {{cad.outer_clearance_min_in:.3dot}}–{{cad.outer_clearance_max_in:.3dot}} (drawing note 2)."
-inspection = "The body inside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}. A counterbore needing a body under Ø{{cad.outer_dia_min_in:.3dot}}: bore the handle's counterbore larger until it needs a body inside that band, then measure it again. One needing a body over Ø{{cad.outer_dia_max_in:.3dot}}: that handle is scrap; turn the body to the next handle's counterbore."
+inspection = "The body inside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}. Under Ø{{cad.outer_dia_min_in:.3dot}} (counterbore small): bore the handle's butt counterbore larger with the lathe boring bar to the MHA-DT-08 drawing, then Op 20 again. Over Ø{{cad.outer_dia_max_in:.3dot}} (counterbore large): make a new handle to MHA-DT-08, then Op 20 on it."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -211,6 +211,7 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Turn the body from Z0 back past the parting line to Z{{cad.run_end_z_mm:in.2dot}}: rough to {{process.finish_allowance_in:.3dot}} a side over the target, then finish in light passes, miking between them, to the recorded counterbore less {{cad.outer_clearance_min_in:.3dot}}–{{cad.outer_clearance_max_in:.3dot}}."
+diagram = { file = "diagrams/bar-turn.svg", alt = "Op 40: the body turned from Z0 back past the parting line." }
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
@@ -234,6 +235,7 @@ tool = "drill-20"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
 instruction = "Feed the drill in until its lips just touch the spot's rim and zero the tailstock quill scale there (its point is then about .04 below the faced end). Drill #20 until the scale reads {{cad.run_in:.2dot}}, backing out to clear chips every {{cad.bore_dia_mm:in.2dot}} in: through the cup and past the parting line."
+diagram = { file = "diagrams/bar-drill.svg", alt = "Op 60: the #20 drill from the tailstock at the end of its run, through the cup and past the parting line." }
 settings = "lathe-drill-20-1018"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
 hole_depth_mm = "{{cad.run_mm}}"
@@ -247,6 +249,7 @@ tool = "drill-1"
 drilling = "twist_drill"
 sizing = "other"
 instruction = "Feed the #1 drill in until its lips just touch the #20 hole's edge and zero the quill scale there (its point is then about .05 below the faced end). Drill until it reads .20: the full diameter is then about .18 deep and the drill's cone meets the #20 hole about .20 deep, above the {{cad.pocket_depth_min_in:.3dot}} floor; the point itself runs in the #20 hole. It leaves the end mill about .010 a side."
+diagram = { file = "diagrams/bar-drill1.svg", alt = "Op 70, to scale: the #1 drill from the tailstock, its full diameter .18 deep, its point in the #20 hole." }
 settings = "lathe-drill-1-steady-1018"
 cut_diameter_mm = 5.7912
 hole_depth_mm = 4.572
@@ -260,6 +263,7 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 instruction = "Put the 1/4 end mill in the tailstock drill chuck gripped on its shank only, all its flutes out of the jaws, tightened at all three key holes. Spindle running, touch its end on the faced end and zero the quill scale. Feed it in with the quill, light and steady, backing out to clear chips, until the scale reads .205."
+diagram = { file = "diagrams/bar-pocket.svg", alt = "Op 80: the 1/4 end mill from the tailstock plunged to the pocket floor." }
 settings = "lathe-endmill-1-4-plunge-1018"
 cut_diameter_mm = 6.35
 
@@ -277,7 +281,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pocket_depth_band_mm}}" }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Clamp the 3/16 carbide square end mill on its shank in the AXA No. 2 V-groove boring holder on center height, parallel to the spindle axis, projecting about .40. Spindle stopped: bring its end lightly onto Op 90's flat floor over a cigarette paper (~.001) and set DRO Z there to -D + .001 (so Z-D sits on the floor); then bring its cutting flute lightly against the .250 plunged pocket wall and zero the cross-slide."
+instruction = "Clamp the 3/16 carbide square end mill on its shank in the AXA No. 2 V-groove boring holder on center height, parallel to the spindle axis, projecting about .40. Before clamping, turn it in the groove so one flute's cutting edge is at centre height, its rake face toward the work coming round, to cut the near (operator's side) wall. Spindle stopped: bring its end lightly onto Op 90's flat floor over a cigarette paper (~.001) and set DRO Z there to -D + .001 (so Z-D sits on the floor); then bring its cutting flute lightly against the .250 plunged pocket wall and zero the cross-slide."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -286,12 +290,13 @@ tool = "bore-em"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle on: bore the pocket wall out .0125 a side to Ø{{cad.pocket_ref_in:.3dot}} (.270–{{cad.pocket_dia_max_in:.3dot}}) in three light passes (.005, .005 and .0025 radial on the cross-slide) to Z-D, matching Op 90's floor without leaving a ledge or deepening it; the square end-mill corner leaves the floor corner well inside R{{cad.pocket_corner_r_max_in:.3dot}} max."
+diagram = { file = "diagrams/bar-bore.svg", alt = "Op 110, to scale: the 3/16 end mill in the AXA No. 2 holder, its end on the pocket floor at Z-D, boring the wall out to Ø.275." }
 settings = "dt-lathe-bore-em-3-16-1018"
 cut_diameter_mm = "{{cad.pocket_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped, the pocket blown clean: try the .270 GO pin and the {{cad.pocket_dia_max_in:.3dot}} NO-GO pin of the set to the bottom of the pocket by hand, clean and dry, no force, and re-check the floor depth at the bored rim with the calipers' depth rod."
+instruction = "Spindle stopped, the pocket blown clean: try the .270 pin and the {{cad.pocket_dia_max_in:.3dot}} pin of the set to the bottom of the pocket by hand, clean and dry, no force, and re-check the floor depth at the bored rim with the calipers' depth rod."
 inspection = "Pocket Ø.270–{{cad.pocket_dia_max_in:.3dot}}, depth {{cad.pocket_depth_min_in:.3dot}}–{{cad.pocket_depth_max_in:.3dot}} flat across the floor: the .270 pin bottoms cleanly and the {{cad.pocket_dia_max_in:.3dot}} pin does not enter. Tight (.270 refuses): take a spring pass or .001 radial skim to Z-D as Op 110 and recheck; {{cad.pocket_dia_max_in:.3dot}} enters or depth over {{cad.pocket_depth_max_in:.3dot}}: scrap."
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = [6.858, 7.112] }, { gauge = "calipers", band_mm = "{{cad.pocket_depth_band_mm}}" }]
 
@@ -301,7 +306,8 @@ speed_kind = "spindle"
 tool = "chamfer-mill"
 drilling = "none"
 sizing = "other"
-instruction = "Chamfer the #20 hole's edge on the pocket floor with the 1/4 in 90° chamfer mill from the tailstock (its .250 body clears the .270–{{cad.pocket_dia_max_in:.3dot}} pocket wall): touch the edge, then feed about .007 by the quill scale (drawn {{cad.chamfer_bore_leg_min_in:.3dot}} MIN × 45°; the title block's chamfer {{cad.chamfer_bore_leg_max_in:.3dot}} max caps it)."
+instruction = "Chamfer the #20 hole's edge on the pocket floor with the 1/4 in 90° chamfer mill from the tailstock (its .250 body clears the .270–{{cad.pocket_dia_max_in:.3dot}} pocket wall): touch the edge, then feed about .007 by the quill scale (drawn {{cad.chamfer_bore_leg_min_in:.3dot}} MIN × 45°)."
+diagram = { file = "diagrams/bar-chamfer.svg", alt = "Op 130, to scale: the 1/4 90° chamfer mill from the tailstock on the #20 hole's edge at the pocket floor." }
 settings = "lathe-chamfer-1-4-1018"
 cut_diameter_mm = 6.35
 
@@ -311,7 +317,8 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 3. Hands clear: let the cup fall; pick it up from the bed or the chip tray only after the spindle has stopped."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 3."
+diagram = { file = "diagrams/bar-part.svg", alt = "Op 140: the parting blade at Z-{{cad.part_off_in:.3dot}}, the cup parted off .02 long." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 

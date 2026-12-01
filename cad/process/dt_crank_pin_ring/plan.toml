@@ -37,9 +37,11 @@ stock_dia_in = 0.04
 # Each piece: the developed length plus about .03 to file the second end
 # square to length.
 blank_length_in = 1.5
-# The filed length's band: +/-.005 moves the closed ID by .005/pi, under
-# .002, inside the drawing's .XX band (authored; the calipers read .001).
-length_band_in = 0.005
+# The filed length's in-process band: +/-.015 moves the closed ID by
+# .015/pi, about .005, half the drawing's +/-.01 ID band, leaving the rest
+# for the winding and closing; Op 80's ID check accepts the ring (round 2
+# traveler review: +/-.005 rejected lengths that make good rings).
+length_band_in = 0.015
 
 [[tools]]
 id = "files"
@@ -102,7 +104,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Turn the piece over, clamp it with the other end standing just above the jaws' top and file it down, checking with the calipers, to the developed length {{cad.ring_developed_length_in:.3dot}} (the wire's centreline round the closed ring, less the butt gap)."
 diagram = { file = "diagrams/cut-length.svg", alt = "Op 30, to scale: the piece turned over, its other end just above the jaws' top, filed down flush to the developed length {{cad.ring_developed_length_in:.3dot}}." }
-inspection = "Length {{cad.ring_developed_length_in:.3dot}} ±{{process.length_band_in:.3dot}} (calipers)."
+inspection = "Length {{cad.ring_developed_length_in:.3dot}} ±{{process.length_band_in:.3dot}} (calipers), an in-process aim: Op 80's ID check accepts the ring."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -110,7 +112,7 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "Only if Op 30 failed. Over the band: file a few more strokes and check again. Under it: set the piece aside and cut and file a new {{process.blank_length_in:.2dot}} piece from the coil (Ops 10–30) in its place."
+instruction = "If Op 30's length is over the band: a few more strokes, then Op 30's check again. If it is under: set the piece aside, cut and file a new {{process.blank_length_in:.2dot}} piece from the coil (Ops 10–30), then Op 50."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -146,7 +148,7 @@ speed_kind = "other"
 tool = "pliers"
 drilling = "none"
 sizing = "other"
-instruction = "Slide the ring off the shank. A chain-nose pliers on the wire either side of the joint, twist the ends sideways (never pull them apart radially, which opens the circle into an oval) until they line up and press them together end to end: a butt joint, ends square, NOT soldered (the drawing's note). Round the ring with the fingers if it has gone oval."
+instruction = "Slide the ring off the shank. With one pair of chain-nose pliers on the wire each side of the joint, twist the ends sideways (never pull them apart radially, which opens the circle into an oval) until they line up and press them together end to end: a butt joint, ends square, NOT soldered (the drawing's note). Round the ring with the fingers if it has gone oval."
 diagram = { file = "diagrams/close.svg", alt = "Op 70, to scale, from above: the ring off the shank, the two chain-nose pliers either side of the joint twisting the ends sideways into a square butt joint." }
 
 [[setups.operations]]
@@ -163,7 +165,14 @@ speed_kind = "other"
 tool = "pliers"
 drilling = "none"
 sizing = "other"
-instruction = "Only if Op 80 failed. Gap the leaf enters: press the ends closer and check again. ID over the band with the ends butted: open the ring, file one end shorter by three times the excess (.001 of ID is about .003 of length), close and check again. ID under the band: set the ring aside; cut and file a new piece (Ops 10–50) and wind it."
+instruction = "If the .010 leaf enters the joint: press the ends closer. If the ends overlap or the ring does not lie flat: twist the ends back into line with the two pliers as in Op 70. Either way, then Op 80 again. If the ID is under the band: set the ring aside, cut and file a new piece (Ops 10–50), then Op 60."
 
 [[setups.operations]]
-instruction = "Wind, close and inspect the spare the same way (Ops 60–90). Bag the ring and the spare together, labelled with the drawing number: bright brass, no oil and no coating (the drawing's finish). The ring is opened, threaded through the crank pin's hole and closed again at assembly (MHA-DT-00), not here."
+speed_kind = "other"
+tool = "files"
+drilling = "none"
+sizing = "other"
+instruction = "If the ID is over the band with the ends butted: open the ring and clamp it in the soft jaws, the end to shorten level with their top as in Op 20. File it shorter by three times the excess (.001 of ID is about .003 of length) and deburr it as in Op 50. Close it as in Op 70, then Op 80 again."
+
+[[setups.operations]]
+instruction = "Wind, close and inspect the spare the same way (Ops 60–100). Bag the ring and the spare together, labelled with the drawing number: bright brass, no oil and no coating (the drawing's finish). The ring is opened, threaded through the crank pin's hole and closed again at assembly (MHA-DT-00), not here."
