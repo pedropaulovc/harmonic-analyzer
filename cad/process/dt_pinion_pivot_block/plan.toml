@@ -496,7 +496,8 @@ instruction = "Before each block goes in, `G54` Z0: the parallels' top (E), touc
 instruction_detailed = "Before each block goes in, a 1/2 in parallel against each jaw and the jaws open: 3D probe, ball over the fixed-jaw parallel's outer half, clear of the jaw: `G10 L20 P1 Z0`. Raise Z. Not with the block in: it covers the parallel."
 
 [[setups.operations]]
-instruction = "The block clamped as Holding says: repeat Setup 4's 3D probe X0 (on K) and Y0 (on the fixed jaw): the block was turned over. Probe out."
+instruction = "The block clamped as Holding says: `G54` X0 the back face K (left), Y0 the fixed jaw's face (the top): 3D probe, as in Setup 4 (the block was turned over)."
+instruction_detailed = "The block clamped as Holding says. 3D probe: the fixed jaw's face beside the block toward +Y, `G10 L20 P1 Y-.0549`; its ball .10 below the block's top (the west waste), K toward +X, `G10 L20 P1 X-.0549`. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"
