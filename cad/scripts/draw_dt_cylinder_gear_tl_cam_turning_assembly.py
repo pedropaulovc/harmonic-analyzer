@@ -472,7 +472,7 @@ SETTING_TABLE_ROWS = (
     (
         f"{GRIP_STEP}",
         "JAW CLEARANCE",
-        f"{fixture.JAW_CLEARANCE_TEXT} MIN, FACE TO JAWS",
+        f"{fixture.JAW_CLEARANCE_MIN_TEXT}, FACE TO JAWS",
         "CALIPER DEPTH ROD",
     ),
     (f"{REGISTER_STEP}", "ITEM 1 OD RUNOUT", f"{fixture.REGISTER_TIR_TEXT} TIR", _DTI),

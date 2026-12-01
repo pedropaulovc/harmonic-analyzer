@@ -837,8 +837,10 @@ SCREW_ENGAGEMENT_TEXT = f"{inch_text(SCREW_ENGAGEMENT_MIN_PRINTED * INCH, 2)} MI
 # The register's set-up: item 1's OD (its sheet's Ø3.25) indicated to the
 # REGISTER_TIR the phase budget carries, with a dial test indicator.
 BODY_DIA_TEXT = inch_text(BODY_DIA, 2)
-# The register's clearance to the 4-jaw's jaws (step 7).
+# Item 1's front face clear of the 4-jaw's jaw fronts (TL-00 step 14 and its
+# setting-table row, read with the caliper's depth rod).
 JAW_CLEARANCE_TEXT = inch_text(JAW_CLEARANCE, 2)
+JAW_CLEARANCE_MIN_TEXT = f"{JAW_CLEARANCE_TEXT} MIN"
 REGISTER_TIR_TEXT = inch_text(REGISTER_TIR, 4)
 # The throw setting: the wrung stack's blocks, and the check's band on the
 # dial test indicator.
