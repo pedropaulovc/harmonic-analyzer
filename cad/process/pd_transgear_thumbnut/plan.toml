@@ -502,7 +502,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "After the last cone pass, the nose clear of the face: back the cross slide out past the knurl, then wind the compound back to its dial's zero (Op 210's X holds only there). Spindle stopped, through the paper, touch a crest by each jaw in turn without resetting X; take the mean of the three X readings."
+instruction = "Spindle stopped. After the last cone pass, the nose clear of the face: back the cross slide out until the X DRO reads Ø.85 or more, then wind the compound back to its dial's zero (Op 210's X holds only there). Through the paper, touch a crest by each jaw in turn without resetting X; take the mean of the three X readings."
 inspection = "Rim Ø{{cad.recess_dia_min_in:.2dot}}–{{cad.recess_dia_max_in:.2dot}}, which no tool reads on its edge: held when the crests' mean is D0 − {{process.crest_drift_scrap_in:.3dot}} to D0 + {{process.crest_drift_recut_in:.3dot}}."
 gauge_checks = "other"
 
