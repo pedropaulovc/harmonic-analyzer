@@ -148,14 +148,14 @@ HEAD_LAND_MID_X = (HEAD_BACK_X + SEAT_X) / 2.0
 # (head seat to shoulder) and the head land; row 2 carries the tip apex
 # station from the seat; row 3 carries the reference overall length.  The
 # head-dome height sits right of the head.  Diameters sit above the profile,
-# the shank's and the tail's each over its own length with its two-row
-# callout; seat-root R MAX sits left of the seat.
+# the shank's and the tail's each over its own length with its callout;
+# seat-root R MAX sits left of the seat.
 _ROW_Y = SIDE_CENTER[1] - 0.036
 SIDE_KEEP = {
     "TailShoulderStation": ((SEAT_X + SHOULDER_X) / 2.0, _ROW_Y),
     "HeadLand": (HEAD_APEX_X + 0.010, _ROW_Y),
     "HeadDia": (HEAD_LAND_MID_X, HEAD_TOP_Y + 0.010),
-    # At shank mid-length so the two-row callout clears the Ra symbol and
+    # At shank mid-length so the SEE NOTE 1 callout clears the Ra symbol and
     # head Ø.
     "ShankDia": (SHANK_MID_X, SHANK_TOP_Y + 0.046),
     # Over the tail, its thread callout under the reference Ø, right of the

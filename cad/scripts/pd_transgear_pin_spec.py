@@ -72,8 +72,8 @@ HEAD_SEAT_MACHINE_Z = round(ARM.FRONT_FACE_MACHINE_Z + ARM.THICKNESS, 6)  # -114
 # build_pd_paper_drive_assembly gates it).  Its top stops at .1250 and its
 # bottom is .1245 (owner ruling 2026-11-24, fit audit question 5: "pin
 # +0/-.0005"; it was .1248): the collar air carries a running clearance to
-# .0025, the range the shank's callout prints as a reference
-# (pd_transgear_pin_callouts.RUNNING_CLEARANCE_TEXT).
+# .0025, an analysis range the stacks read; the sheet prints none (note 1
+# accepts the running fits by feel).
 DIA = 3.175  # .125
 DIA_BAND = (0.0, -0.0127)  # (upper, lower) ANALYSIS deviations, +.0000/-.0005 in
 DIA_MIN = round(DIA + DIA_BAND[1], 6)

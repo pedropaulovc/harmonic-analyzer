@@ -238,7 +238,7 @@ def test_the_part_authors_every_callout_on_a_marked_dimension() -> None:
 
 def test_the_tail_diameter_clears_the_shank_diameter_callout() -> None:
     """The shank's and the tail's reference Ø each stand over their own
-    length, far enough apart that their two-row callouts do not meet."""
+    length, far enough apart that their callouts do not meet."""
     shank_x, shank_y = drawing.SIDE_KEEP["ShankDia"]
     tail_x, tail_y = drawing.SIDE_KEEP["TailDia"]
     assert drawing.TIP_X < tail_x < drawing.SHOULDER_X < shank_x < drawing.SEAT_X
@@ -428,9 +428,9 @@ def test_the_shank_is_made_to_fit_and_prints_no_limits() -> None:
     size and no reason (machinist review r1 of the fit batch, rule 7: the
     reference size has no band to answer for; the bores' REAM callouts
     carry the necessity answers); the modelled clearance is an analysis
-    result the stacks read, printed once as a reference range under the
-    note's link (owner ruling 2026-11-24, fit audit question 5), never as
-    limits of size."""
+    result the stacks read and prints nowhere (machinist review of farm run
+    6, #3902: under the note's link it repeated the bond's range as a
+    running band), never as limits of size."""
     import pd_transgear_feed_pinion_spec as sleeve
 
     notes = " ".join(line.strip() for line in callouts.DRAWING_NOTES.splitlines())
@@ -443,19 +443,14 @@ def test_the_shank_is_made_to_fit_and_prints_no_limits() -> None:
     assert "KEEPS" not in callouts.DRAWING_NOTES
     assert not hasattr(callouts, "SHANK_NECESSITY")
     # Owner ruling 2026-11-24, fit audit question 5: the modelled shank in the
-    # reamer's modelled bore, a range .0015 wide, which the shank's callout
-    # prints once as a reference under the note's link (rule 4: a made-to-fit
-    # mate may print a clearance range at least .001 wide; rule 7: two lines
-    # of words).
+    # reamer's modelled bore, a range .0015 wide, read by the stacks.  The
+    # shank's callout is the link alone (rule 7: note 1 states each fit).
     least, greatest = sleeve.BORE_DIAMETRAL_CLEARANCE
     assert (least, greatest) == spec.RUNNING_CLEARANCE
     assert (least, greatest) == pytest.approx((0.0010 * 25.4, 0.0025 * 25.4))
-    assert greatest - least >= 0.001 * 25.4 - 1e-9
-    assert callouts.SHANK_CALLOUT.split("\n") == [
-        "SEE NOTE 1",
-        "(RUNNING CLEARANCE .0010-.0025 REF)",
-    ]
-    assert callouts.RUNNING_CLEARANCE_TEXT == callouts.SHANK_CALLOUT.split("\n")[1]
+    assert callouts.SHANK_CALLOUT == "SEE NOTE 1"
+    assert not hasattr(callouts, "RUNNING_CLEARANCE_TEXT")
+    assert "RUNNING CLEARANCE" not in callouts.DRAWING_NOTES
     # Codjiflo on #3506 and its round 2: neither the callout's module nor
     # the drawing script imports a mate's spec, so a sleeve edit does not
     # re-key this part; the requirement reads the pin's own clearance.

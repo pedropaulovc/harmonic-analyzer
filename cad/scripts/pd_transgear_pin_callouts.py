@@ -16,7 +16,6 @@ from pd_transgear_pin_spec import (
     ARM_NUMBER,
     BOND_CLEARANCE_PRINTED,
     RETAINING_COMPOUND,
-    RUNNING_CLEARANCE,
     RUNNING_MATES,
     SEAT_FILLET_SUFFIX,
     TAIL_THREAD,
@@ -98,25 +97,15 @@ TAIL_CALLOUT = (
     f"{TAIL_THREAD} {TAIL_THREAD_CLASS} FULL THREAD\n"
     f"TO WITHIN {inch_text(TAIL_THREAD_RUNOUT, TAIL_THREAD_RUNOUT_PLACES)} OF SHOULDER"
 )
-# The shank's reference Ø links its fits in numbered note 1 (rule 7: a
-# callout carries at most two lines of words; the fit route is the note's).
-# Under the link, the running fit's clearance as a reference (owner ruling
-# 2026-11-24, fit audit question 5): with the disc
-# cluster .005 back the range is .0015 wide, so rule 4 lets a made-to-fit
-# mate print it beside the acceptance by feel.  It is the modelled result
-# the stacks read (pd_transgear_pin_spec.RUNNING_CLEARANCE: the one
-# reamer's analysis band on the shank's), rounded outward; it prints on
-# this sheet only, never on the two bores (limits are not printed on
-# both members of a pair).  It is a reference, not an acceptance: the
-# acceptance is note 1's, by feel.
-RUNNING_CLEARANCE_PLACES = 4
-RUNNING_CLEARANCE_TEXT = (
-    "(RUNNING CLEARANCE "
-    f"{inch_text(inch_floor_mm(min(RUNNING_CLEARANCE), RUNNING_CLEARANCE_PLACES), RUNNING_CLEARANCE_PLACES)}-"
-    f"{inch_text(inch_ceil_mm(max(RUNNING_CLEARANCE), RUNNING_CLEARANCE_PLACES), RUNNING_CLEARANCE_PLACES)}"
-    " REF)"
-)
-SHANK_CALLOUT = f"SEE NOTE {SHANK_FIT_NOTE}\n{RUNNING_CLEARANCE_TEXT}"
+# The shank's reference Ø links its fits in numbered note 1 and prints
+# nothing else (rule 7: a numbered note linked to a feature carries the
+# fit; the callout repeats no value of it).  Machinist review of farm run 6
+# (#3902) gated the "(RUNNING CLEARANCE .0010-.0025 REF)" row that stood
+# under the link: it printed the bond's range under the running fits' label
+# and read as a band on the running bores, which are made to by feel.  The
+# modelled running clearance (pd_transgear_pin_spec.RUNNING_CLEARANCE) stays
+# an analysis value the stacks and the feature declaration read.
+SHANK_CALLOUT = f"SEE NOTE {SHANK_FIT_NOTE}"
 # The tail's shoulder station prints value only (rule 7: a location
 # dimension carries no label): the chains it must suit, the nut's thread on
 # full tail thread and the sleeve's bore clear of the tail
