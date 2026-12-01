@@ -70,7 +70,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Finished", "{{cad.far_side_width_min_in:.3dot}}–{{cad.far_side_width_max_in:.3dot}} wide (F to N), {{cad.foot_tip_length_min_in:.3dot}}–{{cad.foot_tip_length_max_in:.3dot}} long (I to the foot tip); the lug {{cad.lug_outer_face_thickness_min_in:.3dot}}–{{cad.lug_outer_face_thickness_max_in:.3dot}} thick (I to its outer face O), the foot {{cad.foot_top_height_min_in:.3dot}}–{{cad.foot_top_height_max_in:.3dot}} high (the seat to the foot top)."],
+  ["Finished", "The width is checked at Op 80; the length, the lug and the foot at Op 240; the bore, the foot hole and the crown hole in Setup 8."],
   ["Zeros", "Each blank gets its own zeros (no vise stop): in every mill setup, repeat the probe and Z touch-off ops for each blank clamped, before its run."],
 ]
 
@@ -655,13 +655,19 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Any of the three under its band: the part is scrap. Foot over its band (the X of the last pass sets it; a Z drop cannot): in the re-cut below, after the X0 pick-up, `G10 L20 P1 X(the DRO X + the excess)`. Lug over: the drop d = the lug reading − {{cad.lug_outer_face_thickness_mm:in.4dot}}; d shortens the length too (one Z0). If the length reading − d would fall under {{cad.foot_tip_length_min_in:.3dot}}: no drop (d = 0; re-cut only for the foot); rub O flat on the stone's 320 face until the lug miks in its band."
+instruction = "If any of the three reads under its band (Op 240): the part is scrap; make another from Setup 1."
 
 [[setups.operations]]
-instruction = "Only the length over: d = the length reading − {{cad.foot_tip_length_mm:in.3dot}}, but never more than the lug reading − {{cad.lug_outer_face_thickness_min_in:.4dot}} − .001 (the lug stays in its band). If that cap leaves the length over: after the re-cut, rub the foot tip flat on the stone's 320 face, square to I, until the length miks in its band (Setup 8 reads the foot hole from it)."
+instruction = "If the lug, the length or the foot reads over its band (Op 240): work out the re-cut's two shifts. X shift e: the foot over: the foot reading − {{cad.foot_top_height_mm:in.3dot}}; else 0. Z drop d (one drop thins the lug and shortens the length alike): the lug over: the lug reading − {{cad.lug_outer_face_thickness_mm:in.4dot}}; only the length over: the length reading − {{cad.foot_tip_length_mm:in.3dot}}, at most the lug reading − {{cad.lug_outer_face_thickness_min_in:.4dot}} − .001; only the foot over: 0. If the length reading − d would fall under {{cad.foot_tip_length_min_in:.3dot}}: d = 0. Then Op 270."
 
 [[setups.operations]]
-instruction = "If the lug, length or foot read over its band (Op 240): re-cut by d (only the foot over: d = 0, Z0 unchanged): reclamp as before; pick up X0 (the seat) and Y0 (the fixed jaw) again with the 3D probe as at this setup's start (Z0 stays the stacks' top). `G10 L20 P1 Z(the DRO Z + d)`. Run ch-fulcrum-keeper-05-step again (its upper levels cut air) and check again: lug, length, foot."
+instruction = "If e or d is not 0: reclamp as before; pick up X0 (the seat) and Y0 (the fixed jaw) with the 3D probe as at this setup's start, then `G10 L20 P1 X(the DRO X + e)` and `G10 L20 P1 Z(the DRO Z + d)` (Z0 then sits d under the stacks' top). Run ch-fulcrum-keeper-05-step again (its upper levels cut air). Unclamp; mic as in Op 240."
+inspection = "All three in band: Setup 7. The lug still over (d was 0): rub O flat on the stone's 320 face until it miks in band. The length still over (d was capped): rub the foot tip flat on the stone's 320 face, square to I, until it miks in band (Setup 8 reads the foot hole from it). Then Setup 7."
+gauge_checks = [
+  { gauge = "micrometers", band_mm = "{{cad.lug_outer_face_thickness_band_mm}}" },
+  { gauge = "micrometers", band_mm = "{{cad.foot_tip_length_band_mm}}" },
+  { gauge = "calipers", band_mm = "{{cad.foot_top_height_band_mm}}" },
+]
 
 [[setups]]
 machine_kind = "other"
