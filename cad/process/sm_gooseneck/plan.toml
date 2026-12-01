@@ -670,7 +670,7 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "Leg in the bench vise's aluminium soft jaws. Saw the foot's end off just outside the mark, square to the leg."
+instruction = "Leg in the bench vise's aluminium soft jaws, the mark just above the jaw tops. Saw the foot's end off just outside the mark, square to the leg."
 
 [[setups.operations]]
 speed_kind = "other"
