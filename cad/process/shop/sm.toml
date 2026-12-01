@@ -15,8 +15,13 @@
 # The gooseneck bend form plates' spoil board: cad/config/shop-equipment/
 # fixtures.sm-gooseneck-form-spoil-board, same key.
 [tools.sm-gooseneck-form-spoil-board]
-description = "Spoil board, 3/4 in MDF, 9.5 x 6.5 in, flat on the mill table under the bend form plate"
+description = "Spoil board, 3/4 in MDF, 9.5 x 6.5 in, flat on the mill table under the bend form plate, with two 1/4 x 1 in hex lag screws and two 1/4 USS flat washers that screw the form down through its stud holes"
 short = "spoil board"
+
+# cad/config/shop-equipment/tools-hand.toml, same key (on hand).
+[tools.combination-wrenches-tekton-wcb90302]
+description = "TEKTON WCB90302 combination wrench set, 1/4-1 in and 6-24 mm"
+short = "wrench"
 
 [tools.drill-36]  # Drills #36
 description = "#36 (.1065 in) drill, 115-piece index"

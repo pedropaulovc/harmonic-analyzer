@@ -45,7 +45,8 @@ def context() -> dict:
 def _post(ctx: dict, out: Path) -> None:
     """Each program as the runtime posts it: the grbl preamble, then per
     section an M6 block (M5, the operator's %msg, M6, M3) and its lines, the
-    feeds in in/min."""
+    feeds in in/min; a manual section (the screw stop) as its own G-code, the
+    same tool's next section from its own M3."""
     sections = {op[0]: job for job in ctx["jobs"] for op in job["ops"]}
     lines_of = {op[0]: op[2] for job in ctx["jobs"] for op in job["ops"]}
     for name, groups in RECIPE.PROGRAMS:
@@ -57,15 +58,23 @@ def _post(ctx: dict, out: Path) -> None:
             "G20",
             "G54",
         ]
+        previous = None
         for keys in groups:
+            if keys[0] in ctx["manual"]:
+                manual = ctx["manual"][keys[0]]
+                text += manual["gcode"]
+                previous = manual["tool"]
+                continue
             job = sections[keys[0]]
             number = ctx["numbers"][job["tool"]]
-            text += [
-                "M5",
-                f"%msg TOOL CHANGE: T{number} {ctx['names'][job['tool']]}, SET SPINDLE TO {job['rpm']:g} RPM",
-                f"M6 T{number}",
-                f"M3 S{job['rpm']:g}",
-            ]
+            if number != previous:
+                text += [
+                    "M5",
+                    f"%msg TOOL CHANGE: T{number} {ctx['names'][job['tool']]}, SET SPINDLE TO {job['rpm']:g} RPM",
+                    f"M6 T{number}",
+                ]
+            text.append(f"M3 S{job['rpm']:g}")
+            previous = number
             for key in keys:
                 text += [
                     line.format(

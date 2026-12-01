@@ -14,6 +14,10 @@
   <rect class="clamp" x="560.3" y="350.0" width="1076.7" height="53.3"/>
   <circle class="holes" cx="465.3" cy="250.4" r="13.3"/>
   <circle class="holes" cx="465.3" cy="157.1" r="13.3"/>
+  <circle class="clamp" cx="465.3" cy="250.4" r="19.6"/>
+  <circle class="clamp" cx="465.3" cy="250.4" r="11.7"/>
+  <circle class="clamp" cx="465.3" cy="157.1" r="19.6"/>
+  <circle class="clamp" cx="465.3" cy="157.1" r="11.7"/>
   <path class="arrow" fill="none" d="M479.0,78.1 A160.0,160.0 0 0 1 372.0,357.1 L260.3,357.1"/>
   <circle class="cutter" cx="479.0" cy="78.1" r="6.7"/>
   <line class="leader" x1="556.0" y1="56.0" x2="486.0" y2="74.1"/>
@@ -28,7 +32,7 @@
   <circle class="leader-dot" cx="515.9" cy="144.7" r="2.5"/>
   <text class="label-halo" x="555.9" y="188.7">cove</text>
   <text class="label-halo" x="556.5" y="323.1">waste</text>
-  <text class="label-halo" x="431.3" y="135.1">stud holes</text>
+  <text class="label-halo" x="425.3" y="131.1">lag screws</text>
   <text class="label" x="20.0" y="530.0">sm-gooseneck-01-form-a, T2: the first pass, centred on the groove's centre line, plunges past the back edge, runs round</text>
   <text class="label" x="20.0" y="548.0">the cove and down the channel to the tube stop (arrow). Then steps round that line, each the other way:</text>
   <text class="label" x="20.0" y="566.0">the form-side steps channel and cove, the outer-side steps the channel only. Spoil board dotted. To scale.</text>

@@ -202,8 +202,13 @@ ball_projection_mm = 40.64
 
 [[tools]]
 id = "spoil-board"
-name = "Spoil board, MDF, 9.5 x 6.5 x 3/4 in"
+name = "Spoil board, MDF, 9.5 x 6.5 x 3/4 in, with two 1/4 x 1 in hex lag screws and 1/4 flat washers"
 ref = "sm-gooseneck-form-spoil-board"
+
+[[tools]]
+id = "wrench"
+name = "7/16 in combination wrench"
+ref = "combination-wrenches-tekton-wcb90302"
 
 [[tools]]
 id = "saw"
@@ -330,7 +335,7 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr every sawn edge of both plates: they lie flat on the spoil board next."
+instruction = "Deburr every sawn edge of both plates."
 
 [[setups.operations]]
 instruction = "Mike each plate's thickness at both ends."
@@ -349,7 +354,7 @@ uses = ["spoil-board", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off. Plate A, its A face up and its back edge toward the column, centred on the 3/4 in MDF spoil board (9.5 x 6.5 in) on the table, under three step clamps (LMS 1268) bearing through to it: left {{process.clamp_left_from_end_mm:in.2f}} in from the left end and {{process.clamp_left_from_back_mm:in.2f}} in from the back edge; middle {{process.clamp_mid_from_end_mm:in.2f}} and {{process.clamp_mid_from_back_mm:in.2f}}; waste {{process.clamp_waste_from_end_mm:in.2f}} and {{process.clamp_waste_from_back_mm:in.3f}}. The arc's last level cuts about .04 into the board. The left and middle straps from studs beyond the left end, the waste strap from a stud beyond the right end."
+holding = "Vise off. Plate A, its A face up and its back edge toward the column, centred on the 3/4 in MDF spoil board (9.5 x 6.5 in) on the table, under three step clamps (LMS 1268) bearing through to it: left {{process.clamp_left_from_end_mm:in.2f}} in from the left end and {{process.clamp_left_from_back_mm:in.2f}} in from the back edge; middle {{process.clamp_mid_from_end_mm:in.2f}} and {{process.clamp_mid_from_back_mm:in.2f}}; waste {{process.clamp_waste_from_end_mm:in.2f}} and {{process.clamp_waste_from_back_mm:in.3f}}. The arc's last level cuts about .04 into the board. At the file's stop two 1/4 x 1 in hex lag screws, each with a flat washer, go through the stud holes into the board. The left and middle straps from studs beyond the left end, the waste strap from a stud beyond the right end."
 datum = "Program sm-gooseneck-01-form-a (`cam:sm_gooseneck`). `G54`: X0 Y0 the arc's centre, {{process.arc_from_end_mm:in.3f}} in from the left end and {{process.form_back_y_mm:in.3f}} in in front of the back edge; Z0 the plate top. +Y toward the column. After homing again (the standing page says when), once the arc is cut through, the back edge is taken on the form, left of the arc. One off, or the plate moved once cutting has begun: the cut made so far no longer lines up with the file: scrap the plate, saw another (Setup 2) and run this setup again. The plate moved before any cut: clamp it again and repeat the touch-off operation."
 diagram = { file = "diagrams/form_a.svg", alt = "Plan of plate A on the spoil board, to scale (2.1 px/mm): three step clamps, two on the form from the left, one on the waste corner from the right; the left end and back edge touched off. The 1/2 in end mill pecking the first stud hole; the arc and the groove have their own pictures." }
 envelope = { x_span_mm = ["{{process.plate_length_mm}}", "{{process.half_cutter_dia_mm}}"], y_span_mm = ["{{process.tool_y_span_mm}}", "{{process.half_cutter_dia_mm}}"], work_top_mm = ["{{process.spoil_thickness_mm}}", "{{process.plate_top_max_mm}}"], deepest_cut_mm = ["{{process.spoil_thickness_mm}}", "{{process.tip_over_underside_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.ball_projection_mm}}"] }
@@ -363,7 +368,7 @@ instruction = "Clamp plate A on the spoil board as the setup's holding says, A f
 
 [[setups.operations]]
 instruction = "3D probe, ball over the plate top: `G10 L20 P1 Z0`; on the left end: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}`; on the back edge: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
-instruction_detailed = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. On the left end toward +X, 1/2 in behind the front edge, clear of the left block: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}`; on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`. Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
+instruction_detailed = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. On the left end toward +X, 1/2 in behind the front edge, clear of the left clamp: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}`; on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`. Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
 
 [[setups.operations]]
 fluid = "mill_hss"
@@ -371,7 +376,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sm-gooseneck-01-form-a (`M6 T1`, 1/2 in end mill; set 1250). It pecks the two stud holes through first, {{process.hole_peck_mm:in.3dot}} a peck."
+instruction = "Run sm-gooseneck-01-form-a (`M6 T1`, 1/2 in end mill; set 1250). It pecks the two stud holes through first, {{process.hole_peck_mm:in.3dot}} a peck, then stops: spindle off, the end mill raised 2 in."
 rpm = 1250
 feed = "{{process.stud_plunge_feed_per_min_mm:in.1f}} in/min plunge"
 milling_cuts = [
@@ -379,12 +384,19 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+speed_kind = "other"
+tool = "wrench"
+drilling = "none"
+sizing = "other"
+instruction = "At the file's stop: a 1/4 x 1 in hex lag screw with its 1/4 flat washer through each stud hole into the spoil board, snug with the 7/16 wrench (the form is then screwed down before the arc frees it); the wrench off the table. Cycle start."
+
+[[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, no stop: the arc through, every level the same way (conventional), levels {{process.outline_level_mm:in.3dot}}, tip {{process.cutter_tip_below_mm:in.2dot}} under the plate: each in from the front, up the front at X0, round the arc and out past the back edge. The waste comes free on its own clamp after the last level."
-diagram = { file = "diagrams/form_a-arc.svg", alt = "Plan of plate A as the setup picture: the 1/2 in end mill in front of the plate on X0, where each level comes in; its path up the front and round the arc to the back edge arrowed, the kerf hatched, the waste corner beyond it on its own clamp." }
+instruction = "Same file, after the stop: the arc through, every level the same way (conventional), levels {{process.outline_level_mm:in.3dot}}, tip {{process.cutter_tip_below_mm:in.2dot}} under the plate: each in from the front, up the front at X0, round the arc and out past the back edge. The waste comes free on its own clamp after the last level."
+diagram = { file = "diagrams/form_a-arc.svg", alt = "Plan of plate A as the setup picture, the form screwed down through its stud holes: the 1/2 in end mill in front of the plate on X0, where each level comes in; its path up the front and round the arc to the back edge arrowed, the kerf hatched, the waste corner beyond it on its own clamp." }
 settings = "basebar-slot-rough-6061-t6511"
 milling_cuts = [
   { name = "form outline", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.half_cutter_dia_mm}}", flutes = 2, axial_doc_mm = "{{process.outline_level_mm}}", radial_woc_mm = "{{process.half_cutter_dia_mm}}", rpm = 1250, feed_mm_min = 127.0, traverse_mm = ["{{process.a_outline_from_mm}}", "{{process.a_outline_to_mm}}"] },
@@ -404,13 +416,13 @@ diagram = { file = "diagrams/form_a-groove.svg", alt = "Plan of plate A, to scal
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "The file has ended, the ball raised clear. Take the waste's strap, block and cut-free corner off; the form's two straps stay tight (Z0 stands for a re-run). Scrape the groove's burr; lay the trial piece in A's channel, its end on the closed end." },
+  { kind = "action", text = "The file has ended, the ball raised clear. Take the waste's strap and cut-free corner off; the form's two straps stay tight (Z0 stands for a re-run). Scrape the groove's burr; lay the trial piece in A's channel, its end on the closed end." },
   { kind = "check", text = "It lies down in the channel its full length and does not rock." },
   { kind = "stop", text = "It rides on a ridge or burr: stone the groove's edge and lay it in again. It will not go in at all: the next op." },
 ]
 
 [[setups.operations]]
-instruction = "Only if the trial piece will not go in: the calipers' depth rod down to the channel's bottom at its middle, from the plate top. Under {{process.groove_radius_mm:in.3dot}} by d: `G10 L20 P1 Z(the DRO Z + d)`; run sm-gooseneck-01-form-a again from its start (T1 retraces its cuts) and lay the trial piece in again."
+instruction = "Only if the trial piece will not go in: the calipers' depth rod down to the channel's bottom at its middle, from the plate top. Under {{process.groove_radius_mm:in.3dot}} by d: `G10 L20 P1 Z(the DRO Z + d)`; run sm-gooseneck-01-form-a again from its start (take the two lag screws out first; T1 retraces its cuts; at its stop put them back) and lay the trial piece in again."
 
 [[setups.operations]]
 instruction = "Only if the channel reads {{process.groove_radius_mm:in.3dot}} deep or more and the trial piece still will not go in: mike the ball end mill across its ball. Under {{process.ball_cutter_dia_mm:in.4dot}}: it cut the channel narrow: fit one that mikes it, run the file again from its start and lay the trial piece in again. It mikes right: blow the chips out, stone any ridge left between the ball's steps and lay it in again; still not: re-cut this plate (Setup 2, then this setup)."
@@ -420,7 +432,7 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Unclamp the form. Deburr the cut edges and both stud holes."
+instruction = "Take the two lag screws out and unclamp the form. Deburr the cut edges and both stud holes."
 
 # --- Setup 4: plate B (plate A mirrored) -------------------------------------
 [[setups]]
@@ -430,7 +442,7 @@ uses = ["spoil-board", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "As plate A, mirrored: plate B, its B face up and its back edge toward the column, centred on the spoil board under three step clamps (LMS 1268): the form's clamps {{process.clamp_left_from_end_mm:in.2f}} and {{process.clamp_mid_from_end_mm:in.2f}} in from the right end, from studs beyond the right end; the waste's {{process.clamp_waste_from_end_mm:in.2f}} in from the right end, from a stud beyond the left end. Distances from the back edge as plate A's."
+holding = "As plate A, mirrored: plate B, its B face up and its back edge toward the column, centred on the spoil board under three step clamps (LMS 1268): the form's clamps {{process.clamp_left_from_end_mm:in.2f}} and {{process.clamp_mid_from_end_mm:in.2f}} in from the right end, from studs beyond the right end; the waste's {{process.clamp_waste_from_end_mm:in.2f}} in from the right end, from a stud beyond the left end. Distances from the back edge, and the lag screws at the file's stop, as plate A's."
 datum = "Program sm-gooseneck-02-form-b (`cam:sm_gooseneck`). `G54`: X0 Y0 the arc's centre, {{process.arc_from_end_mm:in.3f}} in from the right end and {{process.form_back_y_mm:in.3f}} in in front of the back edge; Z0 the plate top. +Y toward the column. After homing again (the standing page says when), once the arc is cut through, the back edge is taken on the form, right of the arc. One off, or the plate moved once cutting has begun: the cut made so far no longer lines up with the file: scrap the plate, saw another (Setup 2) and run this setup again. The plate moved before any cut: clamp it again and repeat the touch-off operation."
 diagram = { file = "diagrams/form_b.svg", alt = "Plan of plate B on the spoil board, to scale (2.1 px/mm), plate A mirrored: the form's two clamps from the right, the waste corner's from the left; the right end and back edge touched off. The 1/2 in end mill pecking the first stud hole; the arc and the groove have their own pictures." }
 envelope = { x_span_mm = ["{{process.plate_length_mm}}", "{{process.half_cutter_dia_mm}}"], y_span_mm = ["{{process.tool_y_span_mm}}", "{{process.half_cutter_dia_mm}}"], work_top_mm = ["{{process.spoil_thickness_mm}}", "{{process.plate_top_max_mm}}"], deepest_cut_mm = ["{{process.spoil_thickness_mm}}", "{{process.tip_over_underside_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.ball_projection_mm}}"] }
@@ -442,7 +454,7 @@ instruction = "Clamp plate B on the spoil board as the setup's holding says, B f
 
 [[setups.operations]]
 instruction = "3D probe, ball over the plate top: `G10 L20 P1 Z0`; on the right end: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}`; on the back edge: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
-instruction_detailed = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. On the right end toward −X, 1/2 in behind the front edge, clear of the right block: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}`; on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`. Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
+instruction_detailed = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. On the right end toward −X, 1/2 in behind the front edge, clear of the right clamp: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}`; on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`. Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
 
 [[setups.operations]]
 fluid = "mill_hss"
@@ -450,7 +462,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sm-gooseneck-02-form-b (`M6 T1`, 1/2 in end mill; set 1250). It pecks the two stud holes through first, {{process.hole_peck_mm:in.3dot}} a peck."
+instruction = "Run sm-gooseneck-02-form-b (`M6 T1`, 1/2 in end mill; set 1250). It pecks the two stud holes through first, {{process.hole_peck_mm:in.3dot}} a peck, then stops: spindle off, the end mill raised 2 in."
 rpm = 1250
 feed = "{{process.stud_plunge_feed_per_min_mm:in.1f}} in/min plunge"
 milling_cuts = [
@@ -458,11 +470,18 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+speed_kind = "other"
+tool = "wrench"
+drilling = "none"
+sizing = "other"
+instruction = "At the file's stop: a 1/4 x 1 in hex lag screw with its 1/4 flat washer through each stud hole into the spoil board, snug with the 7/16 wrench (the form is then screwed down before the arc frees it); the wrench off the table. Cycle start."
+
+[[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, no stop: the arc through, every level the same way (conventional), levels {{process.outline_level_mm:in.3dot}}, tip {{process.cutter_tip_below_mm:in.2dot}} under the plate: each in from past the back edge, round the arc to the right and down the front at X0, out past the front. The waste comes free on its own clamp after the last level."
+instruction = "Same file, after the stop: the arc through, every level the same way (conventional), levels {{process.outline_level_mm:in.3dot}}, tip {{process.cutter_tip_below_mm:in.2dot}} under the plate: each in from past the back edge, round the arc to the right and down the front at X0, out past the front. The waste comes free on its own clamp after the last level."
 diagram = { file = "diagrams/form_b-arc.svg", alt = "Plan of plate B as the setup picture: the 1/2 in end mill past the back edge, where each level comes in; its path round the arc and down the front at X0 arrowed, the kerf hatched, the waste corner beyond it on its own clamp." }
 settings = "basebar-slot-rough-6061-t6511"
 milling_cuts = [
@@ -489,14 +508,14 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "Only if the trial piece will not go in: the channel's depth as plate A's. Under {{process.groove_radius_mm:in.3dot}} by d: `G10 L20 P1 Z(the DRO Z + d)`; run sm-gooseneck-02-form-b again from its start (T1 retraces its cuts) and lay the trial piece in again. {{process.groove_radius_mm:in.3dot}} or more: the ball end mill and the ridges as plate A's; still not: re-cut this plate (Setup 2, then this setup)."
+instruction = "Only if the trial piece will not go in: the channel's depth as plate A's. Under {{process.groove_radius_mm:in.3dot}} by d: `G10 L20 P1 Z(the DRO Z + d)`; run sm-gooseneck-02-form-b again from its start (take the two lag screws out first; T1 retraces its cuts; at its stop put them back) and lay the trial piece in again. {{process.groove_radius_mm:in.3dot}} or more: the ball end mill and the ridges as plate A's; still not: re-cut this plate (Setup 2, then this setup)."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Unclamp the form. Deburr the cut edges and both stud holes."
+instruction = "Take the two lag screws out and unclamp the form. Deburr the cut edges and both stud holes."
 
 # --- Setup 5: the bend --------------------------------------------------------
 [[setups]]
@@ -605,7 +624,7 @@ title = "Saw and file the ends; finish"
 uses = ["soft-jaws", "oil"]
 machine = "Bench / mill table"
 indexing = "none"
-holding = "Bench vise, aluminium soft jaws on their flat faces, for sawing and filing; the mill table as the flat for the height gauge."
+holding = "Bench vise, aluminium soft jaws on their flat faces, for sawing and filing, snug only (the tube must not go oval); the mill table as the flat for the height gauge."
 datum = "The leg's outer side (the side away from the arm) for the reach; the arm's top for the overall height."
 diagram = { file = "diagrams/ends.svg", alt = "To scale, from the front with the moving jaw taken away: the arm in the bench vise's soft jaws at their right end, turned so the bend lies in the jaws' plane and sweeps out past that end, clear of the screw and slide; a .500 packing of the trial tube at the jaws' left end; the jaw tops just below the scribed line; the junior hacksaw's blade square to the arm just outside the line, the 2 in tail coming off. A small view across the jaws: the .500 tube between them." }
 envelope = "other"
