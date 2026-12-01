@@ -277,10 +277,10 @@ def test_wheel_group_stack_fits_the_pin() -> None:
 
 def test_pin_fits_are_bonded_in_the_bar_and_running_in_the_wheel() -> None:
     assert min(group.HUB_RUNNING) > 0.0
-    # Owner ruling 2026-11-24, fit audit question 18: the 3/16 drill's
-    # DRILLED HOLES row (+.004/0) on the drill rod's +/-.0002, inside
-    # LOCTITE 638's gap.
-    assert group.BAR_BOND_GAP == pytest.approx((-0.0002 * 25.4, 0.0042 * 25.4))
+    # Owner ruling 2026-11-24, fit audit question 18, and 2026-12-01,
+    # traveler campaign Q8: the bar's printed .1875-.1910 on the drill rod's
+    # +/-.0002, inside the ruled .0042 and LOCTITE 638's gap.
+    assert group.BAR_BOND_GAP == pytest.approx((-0.0002 * 25.4, 0.0037 * 25.4))
     assert group.BAR_BOND_GAP[1] <= mg_magnifying_wheel_geom.LOCTITE_638_GAP_MAX
     assert mg_magnifying_wheel_geom.BORE_DIA > spec.PIN_DIA + spec.PIN_DIA_TOL
     assert mg_wheel_bar_geom.AXLE_BORE_DRILL == "3/16"

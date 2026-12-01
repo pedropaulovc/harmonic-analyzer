@@ -282,11 +282,11 @@ INDEXED_FIT_BANDS: dict[tuple[str, str], str] = {
         "no native band); indexed for the drum's worst wall and the spigot's "
         "least size under the bond clearance (SPIGOT_DIA_MIN)"
     ),
-    # Owner ruling 2026-11-24, fit audit question 18: likewise.
+    # Owner ruling 2026-11-24, fit audit question 18: likewise; owner ruling
+    # 2026-12-01 (traveler campaign Q8) prints the tighter AXLE_BORE_LIMITS.
     ("mg_wheel_bar_geom", "AXLE_BORE_BAND"): (
-        "title-block drilled-hole deviations (the 3/16 DRILL THRU callout's row, "
-        "no native band); indexed for the bar's row walls and the axle's bond "
-        "gap (mg_wheel_group.BAR_BOND_GAP)"
+        "title-block drilled-hole deviations of the 3/16 drill (no native "
+        "band); indexed to prove the printed AXLE_BORE_LIMITS tighten it"
     ),
     # Owner ruling 2026-11-24, fit audit question 20: an analysis band, not a
     # printed limit.

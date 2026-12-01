@@ -65,6 +65,7 @@ from _column_clamp_interface import BAR_DEPTH
 import mg_wheel_bar_callouts as callouts
 from mg_wheel_bar_spec import (
     AXLE_BORE_DIA,
+    AXLE_BORE_LIMITS,
     AXLE_BORE_STATION,
     AXLE_BORE_X,
     BAR_DEPTH_BAND,
@@ -338,12 +339,12 @@ requirement(
         "at": ([AXLE_BORE_X, 0.0, _FRONT_Z], ((_GEOM, "AXLE_BORE_X"), *_FRAME)),
         "axis": (_INTO_FRONT, _FRAME),
         "dia": (
-            drilled_limits(AXLE_BORE_DIA, _P["AxleBoreDia"], unit=UNIT),
-            ((_GEOM, "AXLE_BORE_DIA"), (_GEOM, "AXLE_BORE_BAND"), (_SELF, "FRONT_KEEP")),
+            list(AXLE_BORE_LIMITS),
+            ("AXLE_BORE_LIMITS", (_SELF, "FRONT_KEEP")),
         ),
         "nominal_dia": (AXLE_BORE_DIA, ((_GEOM, "AXLE_BORE_DIA"),)),
         "thru": (True, (("mg_wheel_bar_callouts", "AXLE_BORE_CALLOUT"),)),
-        "process": ("drill", (("mg_wheel_bar_callouts", "AXLE_BORE_CALLOUT"),)),
+        "process": ("drill", ((_GEOM, "AXLE_BORE_DRILL"),)),
         "callout": (
             callouts.AXLE_BORE_CALLOUT,
             (("mg_wheel_bar_callouts", "AXLE_BORE_CALLOUT"),),

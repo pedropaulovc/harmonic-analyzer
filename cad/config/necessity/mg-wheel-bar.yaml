@@ -1,0 +1,15 @@
+# MHA-MG-08 wheel bar: why each limit the title block does not give stays
+# (drawing-guidelines.md rule 4; owner ruling 2026-11-24: the reason lives
+# here, not on the sheet). Read by the machinist review only.
+# Owner ruling 2026-12-01 (Pedro), traveler campaign Q8 option d: the axle
+# bore prints the bond's own limit, Ø.1875-.1910, instead of the 3/16 drill's
+# DRILLED HOLES row (.1915). The upper limit is the drill rod's least shank
+# (.1873) plus the ruled .0042 bond clearance, floored to the .001 pin step,
+# so one pin of the shop's .001 set is its NO-GO (mg_wheel_bar_spec
+# AXLE_BORE_LIMITS; mg_wheel_group.BAR_BOND_GAP proves -.0002 to .0037).
+necessity:
+  - id: N-01
+    feature: "front view, axle bore Ø.1910/.1875 THRU, BONDED ON MHA-MG-07 (CLEARANCE .0037 MAX)"
+    kind: gap
+    reason: "a looser bore opens the MHA-MG-07 bond past .0042"
+    source: "owner ruling 2026-12-01 (Pedro), traveler campaign Q8; mg_wheel_bar_spec AXLE_BORE_LIMITS; mg_wheel_group BAR_BOND_GAP"

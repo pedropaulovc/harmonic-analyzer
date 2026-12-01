@@ -76,7 +76,11 @@ from _drawing_marks import (
     clear_dimensions_for_drawing,
     mark_dimensions_for_drawing,
 )
-from _drawing_precision import _named_dimensions, apply_drawing_precision
+from _drawing_precision import (
+    _named_dimension,
+    _named_dimensions,
+    apply_drawing_precision,
+)
 from _column_clamp_interface import BAR_DEPTH
 from mg_wheel_bar_geom import (
     AXLE_BORE_DIA,
@@ -105,6 +109,7 @@ from mg_wheel_bar_geom import (
 )
 import mg_wheel_bar_callouts as callouts
 from mg_wheel_bar_spec import (
+    AXLE_BORE_LIMITS,
     AXLE_BORE_STATION,
     BORE_ROW_FROM_TOP,
     DRAWING_DIMENSIONS,
@@ -119,6 +124,42 @@ MATERIAL = "Plain Carbon Steel"
 PEN_HANGER_END_WALL = require_hanger_end_wall(
     HANGER_SCREW_X[0], HANGER_TAP_ROOT_REF_DIA
 )
+
+
+TOL_TYPE_LIMIT = 3  # swTolType_e.swTolLIMIT
+
+
+@_telemetry.traced("dim.mg_wheel_bar.axle_bore_limits")
+def _axle_bore_limits(adapter) -> None:
+    """Print the axle bore's Ø as its LIMIT pair (mg_wheel_bar_spec.
+    AXLE_BORE_LIMITS), the model at the minimum, at the dimension's own places,
+    read back (build_mg_wheel_axle._limit_pairs' form)."""
+    feature, name = "AxleBoreProfile", "AxleBoreDia"
+    label = f"{name}@{feature}"
+    low, high = AXLE_BORE_LIMITS
+    display, dimension = _named_dimension(adapter, feature, name)
+    value = float(dimension.SystemValue) * 1000.0
+    if not math.isclose(value, low, abs_tol=1e-6):
+        raise RuntimeError(f"{label}: nominal {value:.7f} is not its MIN {low}")
+    lower, upper = 0.0, (high - low) / 1000.0
+    tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
+    tolerance.Type = TOL_TYPE_LIMIT
+    if tolerance.SetValues(lower, upper) is not True:
+        raise RuntimeError(f"{label}: LIMIT deviations were rejected")
+    if (
+        int(tolerance.Type) != TOL_TYPE_LIMIT
+        or not math.isclose(float(tolerance.GetMinValue()), lower, abs_tol=1e-12)
+        or not math.isclose(float(tolerance.GetMaxValue()), upper, abs_tol=1e-12)
+    ):
+        raise RuntimeError(f"{label}: LIMIT tolerance readback changed")
+    places = DRAWING_PRECISION[feature][name]
+    display = _early_bound(display, "IDisplayDimension")
+    display.SetPrecision3(-1, -1, places, -1)
+    if int(display.GetPrimaryTolPrecision2()) != places:
+        raise RuntimeError(f"{label}: LIMIT precision did not persist")
+    _telemetry.success(
+        f"{label}: LIMIT {high / 25.4:.{places}f}/{low / 25.4:.{places}f} in"
+    )
 
 
 def _as_construction(adapter, entity_id: str, label: str) -> None:
@@ -525,6 +566,7 @@ def build(adapter) -> dict[str, str]:
     apply_material(adapter, MATERIAL)
     report_mass_properties(adapter)
 
+    _axle_bore_limits(adapter)
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)

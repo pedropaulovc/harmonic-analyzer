@@ -62,9 +62,33 @@ from mg_wheel_bar_geom import (  # noqa: F401 (re-export)
     UNIT,
 )
 
+IN = 25.4
+
 # Bar is modelled centred on the origin along X, so the left end sits at -L/2;
 # every hole station reads from that end.
 AXLE_BORE_STATION = AXLE_BORE_X - LEFT_END_X  # 60.9976
+
+# The axle bore prints its own limits, Ø.1875-.1910 (owner ruling 2026-12-01
+# (Pedro), traveler campaign Q8 option d), tighter than the 3/16 drill's
+# DRILLED HOLES row (mg_wheel_bar_geom.AXLE_BORE_BAND, .1915). What fails
+# looser: the bond on MHA-MG-07 opens past its ruled .0042 MAX diametral
+# clearance over the drill rod's least shank (.1873, the supplier's -.0002;
+# MHA-MG-07 stays out of this recipe, so mg_wheel_group asserts the literal).
+# The upper limit is that sum floored to the .001 pin-gauge step, so one minus
+# pin of the set is its exact NO-GO (drawing-guidelines.md rule 4: one pin of
+# the .001-step set used as a single limit is no special gauge). The model
+# stays at the 3/16 nominal, the LIMIT's minimum. Necessity: N-01 in
+# cad/config/necessity/mg-wheel-bar.yaml.
+AXLE_BOND_GAP_MAX_IN = 0.0042
+AXLE_SHANK_MIN_IN = 0.1873
+PIN_GAUGE_STEP_IN = 0.001
+_AXLE_BORE_MAX_IN = (
+    math.floor((AXLE_SHANK_MIN_IN + AXLE_BOND_GAP_MAX_IN) / PIN_GAUGE_STEP_IN + 1e-9)
+    * PIN_GAUGE_STEP_IN
+)  # .191
+AXLE_BORE_LIMITS = (AXLE_BORE_DIA, round(_AXLE_BORE_MAX_IN * IN, 6))  # (min, max) mm
+if not AXLE_BORE_DIA < AXLE_BORE_LIMITS[1] < AXLE_BORE_DIA + AXLE_BORE_BAND[0]:
+    raise AssertionError("wheel-bar axle bore limit does not tighten the drilled row")
 
 # Height grown downward from the photographed 10 (owner ruling 2026-10-24).
 # It prints .XX: at the title block's .X (+/-.1) the walls under the bores
@@ -159,7 +183,7 @@ _TAP_PIN_DY_MIN = (
 _TAP_PIN_C2C_MIN = math.hypot(_TAP_PIN_DX_MIN, _TAP_PIN_DY_MIN)
 
 BORE_BANDS = {
-    "axle bore": ((AXLE_BORE_DIA + AXLE_BORE_BAND[0]) / 2.0, _ROW),
+    "axle bore": (AXLE_BORE_LIMITS[1] / 2.0, _ROW),
     "hanger taps": (HANGER_TAP_ROOT_REF_DIA / 2.0, _ROW),
     "clamp holes": ((CLAMP_HOLE_DIA + DRILLED_HOLE_PLUS) / 2.0, _CLAMP_ROW),
 }  # bore -> (largest radius, the row's printed (lower, upper) deviations)
