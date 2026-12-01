@@ -13,8 +13,8 @@
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
   <rect class="cutter" x="357" y="60" width="78.5" height="280"/>
   <rect class="cutter" x="365" y="98.4" width="62.5" height="203.1"/>
-  <rect class="cutter" x="381" y="24" width="30.5" height="36"/>
-  <rect class="cutter" x="381" y="340" width="30.5" height="36"/>
+  <path class="cutter" d="M381 60L381 44L386 40L391 46L396 40L401 46L406 40L411.5 44L411.5 60Z"/>
+  <path class="cutter" d="M381 340L381 356L386 360L391 354L396 360L401 354L406 360L411.5 356L411.5 340Z"/>
   <path class="part-rest" d="M435.5 140L740 140L736 170L740 200L736 230L740 260L435.5 260Z"/>
   <line class="arrow" x1="345" y1="40" x2="285" y2="40"/>
   <text class="label" x="470" y="92">#4-40 die in the die stock, turned by hand:</text>

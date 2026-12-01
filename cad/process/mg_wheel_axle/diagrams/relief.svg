@@ -9,7 +9,7 @@
   <rect class="clamp" x="90" y="240.5" width="210" height="30"/>
   <rect class="part-rest" x="90" y="162.5" width="269.2" height="75"/>
   <rect class="part-threads" x="359.2" y="178.4" width="129.6" height="43.2"/>
-  <rect class="part-kept" x="488.8" y="178.4" width="11.2" height="43.2"/>
+  <path class="part-kept" d="M488.8 178.4L489.6 178.4A28 28 0 0 1 489.6 221.6L488.8 221.6Z"/>
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
   <rect class="part-removed" x="359.2" y="178.4" width="8" height="7.4"/>
   <rect class="part-removed" x="359.2" y="214.2" width="8" height="7.4"/>
