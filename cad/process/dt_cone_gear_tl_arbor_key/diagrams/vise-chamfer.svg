@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
-  <!-- From above, 1 in = 320 px: the 1/16 key stock (blank_width_in .0625) is 20 px wide; its laid-out end stands 1/2 in (160 px) out past the soft jaws' end; the witness line is 5/16 in (100 px) from the end, so the file's near edge stays 3/16 in (60 px) clear of the jaws. The jaws' depth and the 8 in smooth file's face width are not on record: drawn schematic (the file 3/4 in wide, its length broken). The file lies at 45 degrees on B's front edge, stroked square across the bar. Section, 1 in = 800 px (bar 50 px square, chamfer legs .010 = 8 px), cut through the file looking toward the bar end: the jaws are behind the cut, nothing under the file. -->
+  <!-- From above, 1 in = 320 px: the 1/16 key stock (blank_width_in .0625) is 20 px wide; its laid-out end stands 1/2 in (160 px) out past the soft jaws' end; the witness line is 5/16 in (100 px) from the end, so the file's near edge stays 3/16 in (60 px) clear of the jaws. The jaws' depth and the 8 in smooth file's face width are not on record: drawn schematic (the file 3/4 in wide, its length broken). The file lies at 45 degrees on B's front edge, stroked square across the bar; from above it hides the bar's end, drawn hidden under it. The file's section in the inset is schematic. Section, 1 in = 800 px (bar 50 px square, chamfer legs .010 = 8 px), cut through the file looking toward the bar end: the jaws are behind the cut, nothing under the file. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
   <text class="title" x="20" y="22">Setup 1, Op 40: chamfer B's front edge on the bar's end, from above (1 in = 320 px)</text>
   <path class="clamp" d="M20 140L260 140L260 200L20 200L23 190L20 180L23 170L20 160L23 150Z"/>
@@ -10,7 +10,8 @@
   <rect class="part-kept" x="320" y="200" width="100" height="20"/>
   <rect class="part-removed" x="320" y="217" width="100" height="3"/>
   <text class="label" x="170" y="214">B (up)</text>
-  <path class="cutter" fill-opacity="0.5" d="M320 120L560 120L557 113L560 106L320 106L323 113Z M320 120L560 120L560 320L320 320Z M320 320L560 320L557 327L560 334L320 334L323 327Z"/>
+  <path class="cutter" d="M320 120L560 120L557 113L560 106L320 106L323 113Z M320 120L560 120L560 320L320 320Z M320 320L560 320L557 327L560 334L320 334L323 327Z"/>
+  <path class="hidden" d="M320 200L420 200L420 220L320 220M320 217L420 217"/>
   <line class="datum" x1="320" y1="192" x2="320" y2="228"/>
   <line class="leader" x1="300" y1="94" x2="320" y2="194"/>
   <circle class="leader-dot" cx="320" cy="194" r="2"/>
@@ -34,9 +35,10 @@
   <polygon class="cutter" points="652,190 740,278 751.3,266.7 663.3,178.7"/>
   <text class="arrow" x="676" y="174" font-size="18" text-anchor="middle">↖</text>
   <text class="label" x="660" y="272">B</text>
-  <text class="label" x="596" y="304">section at the file,</text>
-  <text class="label" x="596" y="320">toward the bar end</text>
-  <text class="label" x="596" y="336">(1 in = 800 px):</text>
-  <text class="label" x="596" y="352">.010 lines; nothing</text>
-  <text class="label" x="596" y="368">under the file</text>
+  <text class="label" x="596" y="302">section at the file</text>
+  <text class="label" x="596" y="318">(file section schematic),</text>
+  <text class="label" x="596" y="334">toward the bar end</text>
+  <text class="label" x="596" y="350">(1 in = 800 px):</text>
+  <text class="label" x="596" y="366">.010 lines; nothing</text>
+  <text class="label" x="596" y="382">under the file</text>
 </svg>
