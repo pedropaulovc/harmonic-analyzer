@@ -497,7 +497,7 @@ inspection = "Jaws' top .237–.260 above the plate's top (about .249 on a .583 
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.jaw_top_min_mm}}", "{{process.jaw_top_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "Open the vise a quarter turn, the jaws just off the plate: it stays on the parallels, the moving one under its milled edge (pushed out with the jaw: slide it back flush with that edge). Then `G54` Z0 on the spoil plate's top with the 3D probe; the plate is not lifted again this lot."
+instruction = "Open the vise a quarter turn, the jaws just off the plate: it stays on the parallels, the moving one under its milled edge (pushed out with the jaw: slide it back flush with that edge). Then `G54` Z0 on the spoil plate's top with the 3D probe; the plate is not lifted again this lot. Plate or a parallel moved after Op 190: this touch again, Z set to the sum of the shifts written on the plate; then Op 150."
 instruction_detailed = "Open the vise a quarter turn, the jaws just off the plate: it stays on the parallels, the moving one under its milled edge (pushed out with the jaw: slide it back flush with that edge). 3D probe, ball over the plate's top: `G10 L20 P1 Z0`. This Z0 stays for every load and both sides; from here on the plate is only brushed and stoned in place, never lifted or clamped. If the plate or a parallel moves after Op 190: this touch again, sending `G10 L20 P1 Z(the sum of the shifts written on the plate)` in place of `Z0`; then Op 150."
 
 [[setups.operations]]
@@ -528,7 +528,7 @@ inspection = "Hub thickness {{cad.hub_far_face_length_min_in:.4dot}}–{{cad.hub
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.hub_far_face_length_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "If the op before read over .3010 (first load only, once): lower Z0 by the excess and run ch-channel-lever-01-face-b again, then the next op."
+instruction = "If the op before read over .3010 (first load only, once): lower Z0 by the excess, write that shift, signed, on the plate's left end, and run ch-channel-lever-01-face-b again, then the next op."
 instruction_detailed = "First load, if Op 190 read over .3010: `G10 L20 P1 Z(the DRO Z + (the reading − {{process.hub_thickness_mm:in.4dot}}))`; write that shift, signed, on the plate's left end in marker, under any earlier one. Run ch-channel-lever-01-face-b again, then Op 210. The corrected Z0 stays for ch-channel-lever-02-pocket-b onward, for every later load and for side A."
 
 [[setups.operations]]
