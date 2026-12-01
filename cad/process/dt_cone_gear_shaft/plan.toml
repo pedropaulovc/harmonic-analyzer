@@ -229,7 +229,7 @@ ref = "lathe-tool-sharp-nose"
 
 [[tools]]
 id = "loupe"
-name = "10x measuring loupe, .1 mm reticle"
+name = "10x measuring loupe with reticle"
 ref = "loupe-10x-reticle"
 
 [[tools]]
