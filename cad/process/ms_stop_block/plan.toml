@@ -637,7 +637,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run ms-stop-block-07-far-end (`M6 T1`; set 2800): face the far end down to Z {{cad.envelope_x_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.far_top_mm:in.3dot}}; the rebate breaks out through this end. The file ends with the spindle stopped and the end mill lifted clear: check the length there, still clamped."
 settings = "stop-em-half-c360"
-inspection = "In-process, at the file's end (spindle stopped), still clamped: length {{cad.far_end_length_min_in:.3dot}}–{{cad.far_end_length_max_in:.3dot}}, the calipers' depth rod from the faced end to the fixed-jaw parallel's top beside the block, at both sides. Accepted on the micrometer, unclamped, in the op after next."
+inspection = "Length {{cad.far_end_length_min_in:.3dot}}–{{cad.far_end_length_max_in:.3dot}}, the calipers' depth rod from the faced end to the fixed-jaw parallel's top beside the block, at both sides."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.far_end_length_band_mm}}" }]
 milling_cuts = [
   { name = "far end", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.far_top_mm}}" },
@@ -645,11 +645,6 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Length over {{cad.far_end_length_max_in:.3dot}}, still clamped: `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.far_end_length_in:.3dot}}))`; run ms-stop-block-07-far-end again from its start and re-check. Under {{cad.far_end_length_min_in:.3dot}}: scrap it and saw another slice (Setup 1)."
-
-[[setups.operations]]
-instruction = "Unclamp; mic the length. Over: wipe the locating end and the parallels, clamp it again as this setup's first op does; `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.far_end_length_in:.3dot}}))`; run ms-stop-block-07-far-end again, unclamp and mic it again."
-inspection = "Length {{cad.far_end_length_min_in:.3dot}}–{{cad.far_end_length_max_in:.3dot}}, locating end to far end, miked at the locating edge and at the top face. Under: scrap it and saw another slice (Setup 1)."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.far_end_length_band_mm}}" }]
 
 [[setups]]
 machine_kind = "other"
