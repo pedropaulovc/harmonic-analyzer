@@ -111,7 +111,7 @@ def _pin_centre(teeth: int, pin_dia: float) -> float:
 
 
 def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
-    assert ctx["numbers"] == {"endmill": 1, "spot-1": 2, "drill-40": 3}
+    assert ctx["numbers"] == {"endmill": 1, "drill-13-32": 2, "spot-1": 3, "drill-40": 4}
     assert [name for name, _ops in RECIPE.PROGRAMS] == [
         "pd-transgear-removable-01-t12-hub",
         "pd-transgear-removable-02-t12-holes",
@@ -139,7 +139,6 @@ def test_the_plan_is_an_enrolled_traveler_and_cam_stem() -> None:
         tools["pin-gauges"]["ref"],
     }
     assert "stock_refs" not in PLAN
-    assert "drill-13-32" not in {t["ref"] for t in PLAN["tools"]}
 
 
 def test_the_tooth_counts_and_blanks_are_the_specs() -> None:
@@ -221,10 +220,14 @@ def test_the_hub_circles_stay_inside_the_gap_pins_and_reach_the_bore(ctx) -> Non
         assert max(drops) <= p["hub_level_max_in"] * IN + 2e-3
 
 
-def test_the_bore_is_milled_inside_its_band_and_the_bands_hold_the_web() -> None:
+def test_the_bore_is_drilled_inside_its_band_and_the_bands_hold_the_web() -> None:
     p = PLAN["parameters"]
     lo, hi = FEATURES["features"]["bore"]["dia"]
-    assert lo < p["bore_aim_mm"] < p["bore_aim_mm"] + 2 * p["bore_open_mm"] <= hi
+    # The drawing's 13/32 DRILL THRU: the drill sizes the bore, the mill
+    # leaves it 1/64 to take.
+    assert lo <= 13 / 32 * IN <= hi
+    assert p["bore_mill_mm"] == pytest.approx(25 / 64 * IN, abs=1e-6)
+    assert lo < p["bore_open_dia_mm"] < hi
     # Drawing note 4: the web left at the bore's and a hole's largest size
     # and the offset's low limit, as the sheet states it.
     hole = FEATURES["features"]["pin_hole_a"]
@@ -252,9 +255,11 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("bore_floor_mm", -2.8, "bore_floor_mm"),
         ("drill_tip_mm", -3.5, "drill_tip_mm"),
         ("spot_dia_mm", 2.6, "under the drill"),
-        ("bore_aim_mm", 10.5, "bore_finish_mm"),
-        ("bore_open_mm", 0.05, "bore's band"),
-        ("bore_rough_2_mm", 2.1, "roughing circles"),
+        ("bore_drill_allow_mm", 1.0, "bore_mill_mm"),
+        ("bore_open_dia_mm", 10.5, "bore's band"),
+        ("bore_rough_mm", 2.1, "roughing circle"),
+        ("bore_drill_tip_mm", -5.0, "bore_drill_tip_mm"),
+        ("bore_drill_out_min_in", 0.5, "bore_drill_out_min_in"),
         ("hub_first_woc_mm", 3.0, "hub_first_woc_mm"),
         ("hub_level_mm", 1.2, "hub_level_mm"),
         ("endmill_out_min_in", 0.4, "endmill_out_min_in"),
@@ -295,6 +300,8 @@ def _seed(ctx: dict, key: str, old: str, new: str) -> dict:
         ("t18_hub", "G1 Z9.144 F{feed}", "G0 Z9.144", "rapid"),
         # The bore's finish circle stopped short of its floor.
         ("t18_bore", "G1 Z-3.308 F{plunge}", "G1 Z-2.000 F{plunge}", "bounds"),
+        # The 13/32 drill stopped with its lips inside the plate.
+        ("t24_bore_drill", "G1 Z-6.408 F{feed}", "G1 Z-3.000 F{feed}", "holes"),
         # A pin hole drilled off the drawn pattern's line.
         ("t24_drill", "G0 X0.914 Y6.940", "G0 X0.000 Y7.000", "holes"),
         # A pin hole's #40 stopped inside the plate.
@@ -314,9 +321,9 @@ def test_the_route_is_one_mill_setup_and_the_bench() -> None:
     mill, bench = PLAN["setups"]
     assert mill["machine_ref"] == "pm-30mv"
     tools = [op.get("tool") for op in mill["operations"] if op.get("tool")]
-    # The hub and the bore with the end mill, then the spot and the #40:
-    # no drill is run down the supplied bore.
-    assert tools == ["endmill", "endmill", "spot-1", "drill-40"]
+    # The hub and the bore with the end mill, then the 13/32 drill in the
+    # milled bore (never in the supplied one), then the spot and the #40.
+    assert tools == ["endmill", "endmill", "drill-13-32", "spot-1", "drill-40"]
     read = next(op for op in bench["operations"] if op.get("tool") == "pin-gauges")
     assert {check["gauge"] for check in read["gauge_checks"]} == {"micrometers", "pin-gauges"}
     hold = mill["vise_hold"]

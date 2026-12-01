@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Setup 1, Op 30, T1: the 1/4 in end mill on its first circle round the hub (the 24-tooth wheel drawn, 120 px/in)</text>
+  <text class="title" x="20" y="22">Setup 1, Op 40, T1: the 1/4 in end mill on its first circle round the hub (the 24-tooth wheel drawn, 120 px/in)</text>
   <rect class="clamp" x="25.6" y="104.0" width="268.8" height="19.2"/>
   <rect class="clamp" x="25.6" y="376.8" width="268.8" height="19.2"/>
   <rect class="fixture-support" x="25.6" y="123.2" width="268.8" height="15.0"/>
@@ -9,8 +9,8 @@
   <circle class="part-removed" cx="160.0" cy="250.0" r="90.00"/>
   <circle class="hidden" cx="160.0" cy="250.0" r="90.00"/>
   <circle class="holes" cx="160.0" cy="250.0" r="22.50"/>
-  <circle class="stop-rod" cx="160.0" cy="132.5" r="9.38"/>
-  <circle class="stop-rod" cx="160.0" cy="367.5" r="9.38"/>
+  <circle class="part-rest" cx="160.0" cy="132.5" r="9.38"/>
+  <circle class="part-rest" cx="160.0" cy="367.5" r="9.38"/>
   <line class="centre-line" x1="22.0" y1="250.0" x2="298.0" y2="250.0"/>
   <line class="centre-line" x1="160.0" y1="146.8" x2="160.0" y2="353.2"/>
   <text class="label-on-clamp" x="160.0" y="118.5" text-anchor="middle">fixed jaw (+Y)</text>
@@ -33,16 +33,16 @@
   <path class="fixture-support" d="M691.8 253.2L706.8 253.2L706.8 303.6L705.6 299.6L704.3 303.6L703.1 299.6L701.8 303.6L700.6 299.6L699.3 303.6L698.1 299.6L696.8 303.6L695.6 299.6L694.3 303.6L693.1 299.6L691.8 303.6Z"/>
   <path class="clamp" d="M434.0 235.9L453.2 235.9L453.2 303.6L451.6 299.6L450.0 303.6L448.4 299.6L446.8 303.6L445.2 299.6L443.6 303.6L442.0 299.6L440.4 303.6L438.8 299.6L437.2 303.6L435.6 299.6L434.0 303.6Z"/>
   <path class="fixture-support" d="M453.2 253.2L468.2 253.2L468.2 303.6L466.9 299.6L465.7 303.6L464.4 299.6L463.2 303.6L461.9 299.6L460.7 303.6L459.4 299.6L458.2 303.6L456.9 299.6L455.7 303.6L454.4 299.6L453.2 303.6Z"/>
-  <rect class="part-rest" x="687.1" y="240.0" width="15.8" height="13.2"/>
-  <rect class="part-rest" x="457.1" y="240.0" width="15.8" height="13.2"/>
+  <rect class="part-kept" x="687.1" y="240.0" width="15.8" height="13.2"/>
+  <rect class="part-kept" x="457.1" y="240.0" width="15.8" height="13.2"/>
   <rect class="section" x="602.5" y="240.0" width="84.6" height="13.2"/>
   <rect class="part-removed" x="602.5" y="178.2" width="67.5" height="61.8"/>
   <rect class="hidden" x="602.5" y="178.2" width="67.5" height="61.8"/>
-  <rect class="stop-rod" x="688.1" y="193.2" width="18.8" height="60.0"/>
+  <rect class="part-rest" x="688.1" y="193.2" width="18.8" height="60.0"/>
   <rect class="section" x="472.9" y="240.0" width="84.6" height="13.2"/>
   <rect class="part-removed" x="490.0" y="178.2" width="67.5" height="61.8"/>
   <rect class="hidden" x="490.0" y="178.2" width="67.5" height="61.8"/>
-  <rect class="stop-rod" x="453.2" y="193.2" width="18.8" height="60.0"/>
+  <rect class="part-rest" x="453.2" y="193.2" width="18.8" height="60.0"/>
   <line class="centre-line" x1="580.0" y1="120.0" x2="580.0" y2="303.6"/>
   <text class="label" x="716.4" y="319.6" text-anchor="middle">fixed jaw</text>
   <text class="label" x="443.6" y="319.6" text-anchor="middle">moving jaw</text>

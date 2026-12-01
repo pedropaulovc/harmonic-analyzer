@@ -20,9 +20,11 @@ parallels in the vise, gripped by two gap pins standing in the tooth gaps
 facing the jaws. ``-NN-tNN-hub`` mills the hub off in levels down to the
 plate's upper face with the 1/4 in end mill, in circles that stay inside
 the gap pins; after the work zero is taken again from the pins,
-``-NN-tNN-holes`` mills the bore round about that zero with the same end
-mill, then spots and drills the two #40 pin holes. ``-07-bore-open`` runs
-only when the .406 pin refuses a bore: the finish circle again, larger.
+``-NN-tNN-holes`` mills the bore round about that zero 1/64 under size with
+the same end mill, drills it 13/32 (the drawing's callout; the drill
+follows the milled hole), then spots and drills the two #40 pin holes.
+``-07-bore-open`` runs only when the .406 pin refuses a bore: one milled
+circle inside the band.
 
 Work frame (G54): X0 Y0 the wheel's axis (the hub files: the hub's; the
 holes files: midway between the gap pins), +Y toward the fixed jaw, the gap
@@ -52,18 +54,18 @@ WHEELS: tuple[tuple[str, int], ...] = (("t12", 12), ("t18", 18), ("t24", 24))
 # at M6 tool changes. A literal: _cam_programs reads the names statically.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("pd-transgear-removable-01-t12-hub", (("t12_hub",),)),
-    ("pd-transgear-removable-02-t12-holes", (("t12_bore",), ("t12_spot",), ("t12_drill",))),
+    ("pd-transgear-removable-02-t12-holes", (("t12_bore",), ("t12_bore_drill",), ("t12_spot",), ("t12_drill",))),
     ("pd-transgear-removable-03-t18-hub", (("t18_hub",),)),
-    ("pd-transgear-removable-04-t18-holes", (("t18_bore",), ("t18_spot",), ("t18_drill",))),
+    ("pd-transgear-removable-04-t18-holes", (("t18_bore",), ("t18_bore_drill",), ("t18_spot",), ("t18_drill",))),
     ("pd-transgear-removable-05-t24-hub", (("t24_hub",),)),
-    ("pd-transgear-removable-06-t24-holes", (("t24_bore",), ("t24_spot",), ("t24_drill",))),
+    ("pd-transgear-removable-06-t24-holes", (("t24_bore",), ("t24_bore_drill",), ("t24_spot",), ("t24_drill",))),
     ("pd-transgear-removable-07-bore-open", (("bore_open",),)),
 )
 # Every program loads its own first tool (M6, the tool setter).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the gap pins, the probe and the gauges are not).
-CAM_TOOLS = ("endmill", "spot-1", "drill-40")
+CAM_TOOLS = ("endmill", "drill-13-32", "spot-1", "drill-40")
 IN = 25.4
 # ANSI #1 combined drill and countersink, 60° included, its pilot ground
 # with a 118° point: the shop record names the set, not its geometry.
@@ -310,10 +312,16 @@ def context(
     p = plan["parameters"]
     plate = g["plate"]
 
-    # Tools: the end mill under the supplied bores' largest and inside the
-    # finished bore; the #40 inside its hole's band; the spot under the #40.
+    # Tools: the end mill under the supplied bores' largest; the 13/32 drill
+    # inside the bore's band; the #40 inside its hole's band; the spot under
+    # the #40.
     cutter = _shop_tool(plan, shop, "endmill")["diameter_mm"]
     cutter_r = cutter / 2
+    d1332 = _shop_tool(plan, shop, "drill-13-32")["diameter_mm"]
+    if not g["bore_band"][0] <= d1332 <= g["bore_band"][1]:
+        raise ValueError(f"drill-13-32 Ø{d1332} is outside the bore's band {g['bore_band']}")
+    if not math.isclose(_cut(plan, "bore drill", "cutter_dia_mm"), d1332, abs_tol=1e-6):
+        raise ValueError("'bore drill' cutter_dia_mm is not the 13/32's")
     d40 = _shop_tool(plan, shop, "drill-40")["diameter_mm"]
     if not g["pin_band"][0] <= d40 <= g["pin_band"][1]:
         raise ValueError(f"drill-40 Ø{d40} is outside its hole band {g['pin_band']}")
@@ -347,8 +355,11 @@ def context(
     _agree(plan, "bore_floor_mm", floor)
     drill_tip = floor - _point(d40)
     _agree(plan, "drill_tip_mm", drill_tip)
+    bore_tip = floor - _point(d1332)
+    _agree(plan, "bore_drill_tip_mm", bore_tip)
     for key, deepest in (
         ("endmill_out_min_in", -floor),
+        ("bore_drill_out_min_in", -bore_tip),
         ("spot_out_min_in", spot),
         ("drill_out_min_in", -drill_tip),
     ):
@@ -363,23 +374,27 @@ def context(
         if not math.isclose(_cut(plan, cut, "axial_doc_mm"), -floor, abs_tol=PLAN_TOL_MM):
             raise ValueError(f"'{cut}' axial_doc_mm is not the bore's depth {-floor:.3f}")
 
-    # The bore: the finish circle's radius from the aim, inside the band;
-    # the opened bore still inside it.
+    # The bore: milled round about the zero bore_drill_allow_mm under the
+    # 13/32 drill (one roughing circle, the finish circle twice), then
+    # drilled to size: the drill follows the milled hole. The open file's
+    # circle is inside the band and over the drill.
     lo, hi = g["bore_band"]
-    aim = p["bore_aim_mm"]
-    finish = (aim - cutter) / 2
+    milled = d1332 - p["bore_drill_allow_mm"]
+    _agree(plan, "bore_mill_mm", milled)
+    if not 0.2 <= p["bore_drill_allow_mm"] <= 0.8:
+        raise ValueError("process.bore_drill_allow_mm: the drill takes 0.2-0.8 mm on the diameter")
+    finish = (milled - cutter) / 2
     _agree(plan, "bore_finish_mm", finish)
-    opened = finish + p["bore_open_mm"]
-    if not lo < aim < aim + 2 * p["bore_open_mm"] <= hi:
-        raise ValueError("process.bore_aim_mm and its opened size are not inside the bore's band")
-    bore_radii = [p["bore_rough_1_mm"], p["bore_rough_2_mm"], finish, finish]
-    if not 0 < bore_radii[0] < bore_radii[1] < finish:
-        raise ValueError("the bore's roughing circles do not step out to the finish circle")
-    widest = max(bore_radii[0], bore_radii[1] - bore_radii[0])
-    if not math.isclose(_cut(plan, "bore rough", "radial_woc_mm"), widest, abs_tol=PLAN_TOL_MM):
-        raise ValueError(f"'bore rough' radial_woc_mm is not {widest:.4f}")
+    if not max(lo, d1332) < p["bore_open_dia_mm"] < hi:
+        raise ValueError("process.bore_open_dia_mm is not over the drill and inside the bore's band")
+    opened = (p["bore_open_dia_mm"] - cutter) / 2
+    bore_radii = [p["bore_rough_mm"], finish, finish]
+    if not 0 < bore_radii[0] < finish:
+        raise ValueError("the bore's roughing circle is not inside the finish circle")
+    if not math.isclose(_cut(plan, "bore rough", "radial_woc_mm"), bore_radii[0], abs_tol=PLAN_TOL_MM):
+        raise ValueError(f"'bore rough' radial_woc_mm is not {bore_radii[0]:.4f}")
     if not math.isclose(
-        _cut(plan, "bore finish", "radial_woc_mm"), finish - bore_radii[1], abs_tol=PLAN_TOL_MM
+        _cut(plan, "bore finish", "radial_woc_mm"), finish - bore_radii[0], abs_tol=PLAN_TOL_MM
     ):
         raise ValueError("'bore finish' radial_woc_mm is not the finish circle's step")
     # Rule T21: each pin hole is drilled in solid beside the finished bore.
@@ -388,10 +403,11 @@ def context(
 
     speeds = {
         name: _setting(plan, shop, name)
-        for name in ("hub circles", "bore finish", "spot", "pin drill")
+        for name in ("hub circles", "bore finish", "bore drill", "spot", "pin drill")
     }
     for name, key in (
         ("hub circles", "endmill_feed_per_min_mm"),
+        ("bore drill", "bore_drill_feed_per_min_mm"),
         ("spot", "spot_feed_per_min_mm"),
         ("pin drill", "drill_feed_per_min_mm"),
     ):
@@ -508,6 +524,11 @@ def context(
                 "ops": [[f"{wheel}_bore", "mill the bore round", _bore_lines(bore_radii, floor, clear)]],
             },
             {
+                **section("drill-13-32", d1332, "drill", "bore drill", DRILL_POINT_DEG, flat),
+                "label": f"{wheel} bore drill",
+                "ops": [[f"{wheel}_bore_drill", "drill the bore 13/32", _plunge([0.0, 0.0], bore_tip, clear)]],
+            },
+            {
                 **section("spot-1", CENTRE_DRILL["body_mm"], "drill", "spot", CENTRE_DRILL["point_deg"], flat),
                 "label": f"{wheel} spots",
                 "ops": [[f"{wheel}_spot", "spot the two pin holes", [line for xy in holes_xy for line in _plunge(xy, -spot, clear)]]],
@@ -520,12 +541,17 @@ def context(
         ]
         expect += [
             [holes_name, "tool_changes", {"z_top": pin_top, "tools": [t[k] for k in CAM_TOOLS], "loads_first": True}],
-            [holes_name, "spindle", {"rpm": [[speeds[cut][0]] for cut in ("bore finish", "spot", "pin drill")]}],
+            [holes_name, "spindle", {"rpm": [[speeds[cut][0]] for cut in ("bore finish", "bore drill", "spot", "pin drill")]}],
             [holes_name, "pauses", {"z_top": pin_top, "count": 0}],
-            [holes_name, "depth", {"z_min": _r(drill_tip)}],
+            [holes_name, "depth", {"z_min": _r(bore_tip)}],
         ]
         expect += _bore_checks(f"{holes_name}@0", finish, floor, cutter_r, boxes, pins)
-        for k, (bottom, radius) in enumerate(((-spot, CENTRE_DRILL["body_mm"] / 2), (drill_tip, d40 / 2)), 1):
+        expect += [
+            [f"{holes_name}@1", "holes", {"centres": [[0.0, 0.0]], "z_bottom": _r(bore_tip)}],
+            [f"{holes_name}@1", "air_feed", {"z_top": 0.0}],
+            [f"{holes_name}@1", "keep_out", {"radius": d1332 / 2, "boxes": boxes, "circles": pins}],
+        ]
+        for k, (bottom, radius) in enumerate(((-spot, CENTRE_DRILL["body_mm"] / 2), (drill_tip, d40 / 2)), 2):
             expect += [
                 [f"{holes_name}@{k}", "holes", {"centres": holes_xy, "z_bottom": _r(bottom)}],
                 [f"{holes_name}@{k}", "rapids_clear", {"z_top": 0.0}],
@@ -544,8 +570,8 @@ def context(
         if not math.isclose(_cut(plan, cut, key), value, abs_tol=PLAN_TOL_MM):
             raise ValueError(f"'{cut}' {key} is not {value:.4f}")
 
-    # The open file: the finish circle again, bore_open_mm larger, on the
-    # largest wheel's keep-outs' place (the cutter stays inside the bore).
+    # The open file: one circle of Ø bore_open_dia_mm, run twice, on the
+    # smallest wheel's keep-outs' place (the cutter stays inside the bore).
     open_name = PROGRAMS[-1][0]
     small = wheels["t12"]["pins"]
     small_jaw = p["t12_pin_centre_mm"] + pin_d / 2
