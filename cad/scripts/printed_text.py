@@ -99,6 +99,16 @@ STANDING_REPEATS: tuple[tuple[re.Pattern[str], str], ...] = (
 # no Z word. Rule T12 writes it `Z<the DRO Z + .0100>`, which the controller
 # refuses as printed, and the standing page says once what `<...>` means.
 COMMENTED_VALUE = re.compile(r"(?<![A-Za-z])[A-Z][-−]?\(")
+_PLACEHOLDER = re.compile(r"<[^<>]*>")
+
+
+def commented_value(span: str) -> re.Match[str] | None:
+    """A parenthesis straight after a word's letter in a line to type, outside
+    any ``<...>`` placeholder (a formula inside one, ``Z<L-(the reading)>``,
+    is the builder's arithmetic, not a word)."""
+    return COMMENTED_VALUE.search(_PLACEHOLDER.sub("<>", span))
+
+
 # The words a bare "hand" cell may add without naming what is used (the
 # lubricant is not what feeds the cut).
 _HAND_ONLY = frozenset(
@@ -212,7 +222,7 @@ def findings(sheet: str) -> list[str]:
         if any(bare_hand(line) for line in cell.splitlines()):
             found.append(f"unqualified 'hand' in a tool/settings cell: {' '.join(cell.split())!r}")
     for code in parser.code:
-        if match := COMMENTED_VALUE.search(code):
+        if match := commented_value(code):
             found.append(f"a parenthesis after {match[0][:-1]!r} in a line to type is a controller comment; write <...>: {code!r}")
     return found
 

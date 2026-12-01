@@ -33,7 +33,7 @@ from collections.abc import Iterator
 import pytest
 
 import _process_plans
-from printed_text import COMMENTED_VALUE
+from printed_text import commented_value
 
 CODE_SPAN = re.compile(r"`[^`\n]*`")
 G_WORD = re.compile(r"(?<![\w$#-])G\d{1,2}(?:\.\d)?(?!\w|\.\d)")
@@ -126,7 +126,7 @@ def findings(texts: Iterator[tuple[str, str]]) -> list[str]:
         found += [
             f"{where}: {span[0]!r} puts a number to work out in parentheses (a controller comment); write <...>"
             for span in CODE_SPAN.finditer(text)
-            if COMMENTED_VALUE.search(span[0])
+            if commented_value(span[0])
         ]
     return found
 
@@ -180,7 +180,7 @@ def test_a_parenthesised_number_in_a_span_is_caught() -> None:
         "setups": [{
             "operations": [
                 {"instruction": "Over: `G10 L20 P1 Z(the DRO Z + .0100)`; run it again (the file's first part)."},
-                {"inspection": "Short: `G10 L20 P1 X−(R + .0549)`, then `G0 Y<half that reading>` and `M0 (MSG, CHECK)`."},
+                {"inspection": "Short: `G10 L20 P1 X−(R + .0549)`, then `G0 Y<half that reading>`, `G10 L20 P1 Z<L-(the reading − T)>` and `M0 (MSG, CHECK)`."},
             ],
         }],
     }
