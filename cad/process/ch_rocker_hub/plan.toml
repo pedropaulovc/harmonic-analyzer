@@ -149,7 +149,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Scribe {{process.bar_length_in:g}} in from the bar end and saw on the waste side of the line. File the burrs off the sawn ends. The piece makes {{cad.parts_per_bar:d}} hubs; never chuck the whole bar in the lathe (it would run out past the spindle's rear end)."
+instruction = "Scribe {{process.bar_length_in:g}} in from the bar end and saw on the waste side of the line. File the burr off the end that goes into the chuck and the spindle bore; Op 20 faces the other. The piece makes {{cad.parts_per_bar:d}} hubs; never chuck the whole bar in the lathe (it would run out past the spindle's rear end)."
 feed = "saw arm lowered by hand"
 
 [[setups]]
