@@ -32,9 +32,10 @@
 # - Setup 5 (bench): the free form on a 1:1 template printed on this sheet;
 #   degrease (FINISH).
 #
-# Flagged: the 17-7 PH roll (McMaster-Carr 2325K19) and the pin gauges
-# (gauges.pin-gauges) are to order, not on hand; the spoil plate and the
-# drill cover are to make from owned 6061.
+# Flagged: the 17-7 PH roll (McMaster-Carr 2325K19) is to order, not on
+# hand; the hole's .129 and .133 pins come from the owned minus set
+# (gauges.pin-gauges-minus); the spoil plate and the drill cover are to make
+# from owned 6061.
 title = "Pinion Return Leaf Spring"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -43,7 +44,7 @@ material_key = "mill-17-7-ph-c"
 # prechips' milling-material row nearest the strip (it computes no force for
 # a drilled hole); the speeds are the shop setting's.
 milling_material = "stainless_304"
-stock = "Qty {{process.quantity:g}}. 17-7 PH stainless shim stock, full hard, .015 x 6 x 50 in roll (McMaster-Carr 2325K19): one {{process.blank_width_in:.2dot}} x {{process.blank_length_in:.2dot}} in piece off a corner of the roll, its length along the roll's length. The rest of the roll replaces a piece that fails a check."
+stock = "Qty {{process.quantity:g}}. .015 x 6 x 50 in roll (McMaster-Carr 2325K19): one {{process.blank_width_in:.2dot}} x {{process.blank_length_in:.2dot}} in piece off a corner, its length along the roll's length; the rest replaces a failed piece."
 shop = "../shop"
 stock_refs = ["ss177-c-roll-015x6"]
 
@@ -244,7 +245,7 @@ description = "Spoil plate 6 x 5 x 1/2 in 6061, made beforehand: a 5 in length s
 id = "cover"
 name = "Drill cover"
 ref = "dt-pinion-spring-drill-cover"
-description = "A 1 in length of the owned 1/2 x 3/4 in 6061 bar, made beforehand, sawn ends deburred"
+description = "Drill cover: a 1 in length of the owned 1/2 x 3/4 in 6061 bar, made beforehand, sawn ends deburred"
 
 [[tools]]
 id = "tape"
@@ -299,8 +300,8 @@ description = "PEC rectangular-head protractor (LMS 2748)"
 
 [[tools]]
 id = "pin-gauges"
-name = "Pin gauges (Class ZZ set)"
-ref = "pin-gauges"
+name = "Pin gauge set, minus, .061–.250 in .001 steps"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "probe"
@@ -470,7 +471,7 @@ steps = [
 [[setups.operations]]
 instruction = "Gauge the hole: the {{process.hole_pin_min_in:.3dot}} pin enters it, the {{process.hole_pin_max_in:.3dot}} pin does not."
 inspection = "Hole Ø{{process.hole_pin_min_in:.3dot}}–{{process.hole_pin_max_in:.3dot}} (#30 DRILL .129, +.004/0)."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = ["{{process.hole_min_mm}}", "{{process.hole_max_mm}}"] }]
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = ["{{process.hole_min_mm}}", "{{process.hole_max_mm}}"] }]
 
 [[setups.operations]]
 instruction = "If the {{process.hole_pin_min_in:.3dot}} pin does not enter or the {{process.hole_pin_max_in:.3dot}} pin enters: scrap the piece and start again from Setup 1."
