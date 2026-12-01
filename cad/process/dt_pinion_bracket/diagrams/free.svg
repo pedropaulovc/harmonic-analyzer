@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 5 px/mm: the cut blank face B up, X0 its left end; each strap round within its 1/8 slot, held by its 3.0 mm bridge at the arbor end (process.bridge_width_mm). Each saw line 1.5 mm past an arbor end's apex (process.saw_offset_mm: X 54.0 and 107.0), the saw's 2.4 mm kerf (process.saw_kerf_mm) on its far side from the strap, to scale: the stub left on the arbor end is 1.5 mm, filed back to the round (Op 200). The blank is clamped flat in the saw's vise: not drawn, it would hide the straps (a callout says so). The blade over saw line 1, its kerf; line 2 hatched. -->
+  <!-- Hand picture, from above, to scale at 5 px/mm: the cut blank face B up, X0 its left end; each strap round within its 1/8 slot, held by its 3.0 mm bridge at the arbor end (process.bridge_width_mm). Each saw line 1.5 mm past an arbor end's apex (process.saw_offset_mm: X 54.0 and 107.0), the saw's 2.4 mm kerf (process.saw_kerf_mm) on its far side from the strap, to scale: the stub left on the arbor end is 1.5 mm, filed back to the round (Op 190). The blank is clamped flat in the saw's vise, its jaws (schematic, not on record) on the blank's long edges right of saw line 1, off the straps. The blade over saw line 1, its kerf; line 2 hatched. -->
   <rect class="paper" x="0" y="0" width="760" height="330"/>
   <text class="title" x="20" y="22">Setup 3: the saw across each bridge, the kerf on the line's far side from the strap (to scale, 5 px/mm)</text>
   <rect class="part-rest" x="50" y="110" width="584.2" height="158.75"/>
@@ -20,8 +20,11 @@
   <rect class="part-removed" x="585" y="110" width="12" height="158.75"/>
   <line class="datum" x1="585" y1="84" x2="585" y2="294.75"/>
   <text class="datum-label" x="593" y="80">saw line 2</text>
-  <text class="label" x="380" y="100">strap 2</text>
-  <text class="label" x="40" y="50">clamped flat in the saw's vise (not drawn: it would hide the straps)</text>
+  <text class="label" x="482" y="100">strap 2</text>
+  <rect class="clamp" x="345" y="88" width="130" height="22"/>
+  <rect class="clamp" x="345" y="268.75" width="130" height="16"/>
+  <text class="label-on-clamp" x="351" y="104">saw vise</text>
+  <text class="label" x="40" y="50">clamped flat in the saw's vise, its jaws on the blank's long edges (schematic)</text>
   <text class="label" x="40" y="300">each line {{process.saw_offset_mm:in.3dot}} past an arbor end's apex, across the bridge, the kerf on its far</text>
   <text class="label" x="40" y="316">side from the strap: the strap drops free; file the stub back to the round</text>
   <line class="leader" x1="300" y1="282" x2="316.25" y2="219.38"/>
