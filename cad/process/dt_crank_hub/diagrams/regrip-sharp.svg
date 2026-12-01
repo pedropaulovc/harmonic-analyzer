@@ -16,11 +16,11 @@
   <line class="arrow" x1="448" y1="282" x2="448" y2="300"/>
   <line class="datum" x1="520" y1="60" x2="520" y2="92"/>
   <text class="datum-label" x="526" y="70">Z0: the front face</text>
-  <text class="label" x="520" y="360">at D along the seat to Zs, then out across</text>
-  <text class="label" x="520" y="376">the shoulder about .03 a side: R.004 MAX left</text>
-  <text class="label" x="520" y="392">at the root, the shoulder where Op 90 put it</text>
-  <line class="leader" x1="518" y1="356" x2="462" y2="279"/>
-  <circle class="leader-dot" cx="462" cy="279" r="2"/>
+  <text class="label" x="470" y="360">at D along the seat to Zs, then out across</text>
+  <text class="label" x="470" y="376">the shoulder about .03 a side: R.004 MAX left</text>
+  <text class="label" x="470" y="392">at the root, the shoulder where Op 90 put it</text>
+  <line class="leader" x1="466" y1="352" x2="458" y2="280"/>
+  <circle class="leader-dot" cx="458" cy="280" r="2"/>
   <text class="label" x="30" y="44">seat turned until the arm slides on, back to the shoulder at Z−S</text>
   <line class="leader" x1="200" y1="48" x2="490" y2="124"/>
   <circle class="leader-dot" cx="490" cy="124" r="2"/>
