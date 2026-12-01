@@ -151,14 +151,6 @@ kind = "drill"
 status = "on_hand"
 source = "owner 2026-11-19"
 
-# The MHA-MG-06 output fixture's G drill; its shank is the clamp bore's NO-GO
-# (gauges.clamp-bore-drill-shanks). Its description is cad/process/shop/
-# tools.clamp-drill-g, same key.
-[tools.clamp-drill-g]
-kind = "drill"
-status = "on_hand"
-note = "The G (.261 in) drill of the owned 115-piece index (owner 2026-11-17, as gauges.clamp-bore-drill-shanks records): cad/process/mg_output_fixture/plan.toml. No purchase (#3429)."
-
 [tools.drill-25-64]
 kind = "drill"
 status = "on_hand"

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" font-family="sans-serif" font-size="13">
+  <!-- Setup 8: the finished lever in the bench vise, soft jaws over the shim
+       wrap on plain rod near end B, the thread clear of the jaws; the smooth
+       file on the thread's start. Not to scale. -->
+  <rect class="paper" x="0" y="0" width="760" height="300"/>
+  <text class="title" x="20" y="24">Setup 8: the lever in the bench vise (not to scale): the thread clear of the soft jaws</text>
+  <rect class="clamp" x="128" y="131" width="184" height="6"/>
+  <rect class="clamp" x="128" y="163" width="184" height="6"/>
+  <rect class="clamp" x="140" y="86" width="160" height="45"/>
+  <rect class="clamp" x="140" y="169" width="160" height="45"/>
+  <rect class="part-kept" x="20" y="137" width="320" height="26"/>
+  <rect class="part-threads" x="340" y="137" width="284" height="26"/>
+  <line class="centre-line" x1="10" y1="150" x2="700" y2="150"/>
+  <rect class="cutter" x="616" y="70" width="12" height="160"/>
+  <line class="arrow" x1="650" y1="200" x2="650" y2="110"/>
+  <text class="label" x="140" y="62">aluminium soft jaws, light grip</text>
+  <line class="leader" x1="306" y1="133" x2="360" y2="100"/>
+  <text class="label" x="364" y="98">brass shim wrap on plain rod</text>
+  <text class="label" x="360" y="190">1/4-20 thread, clear of the jaws</text>
+  <text class="label" x="440" y="250">smooth file on the thread's start</text>
+  <text class="label" x="662" y="110">end B</text>
+  <line class="leader" x1="664" y1="116" x2="632" y2="146"/>
+  <text class="label" x="20" y="250">plain rod to the SR.125 tip (left, not drawn whole)</text>
+</svg>

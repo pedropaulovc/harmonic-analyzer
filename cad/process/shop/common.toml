@@ -636,23 +636,6 @@ chip_load_mm_per_tooth = 0.0254  # .001 in; 2800 × 3 × .001 = 8.4 in/min
 flutes = 3
 feed_unit = "in/min"
 
-# --- MHA-MG-02 magnifying clamp (cad/process/mg_magnifying_clamp/plan.toml) ---
-
-# The bore's Ø.257 +.004/0 has no gauge of its class on record (pin gauges
-# and reamers of the size are not owned, owner 2026-11-17). Owner decision
-# 2026-11-17 (relayed by Main): the F drill's shank is the GO and the G
-# drill's shank the NO-GO, each miked first. G (.261 in) is a member of the
-# owned 115-piece index (letter drills A-Z among its 115, as jig-drill-f);
-# diameter_mm is its nominal × 25.4. The pair reads no scale: its
-# resolution is the micrometers' (gauges.micrometers) reading of each shank;
-# its range is the drawing band: the traveler accepts an F shank of
-# .2570-.2575 as the GO and a G shank of .2600-.2610 as the NO-GO.
-# A shank is not ground to a gauge class; an F shank under .2570 cannot be
-# the GO, and the lower limit then rests on the F drill alone.
-[gauges.clamp-bore-drill-shanks]
-range_mm = [6.5278, 6.6294]
-resolution_mm = 0.00254
-
 # --- 1/4-20 tapping (fr, dt, mg plans) ---
 
 # The 1/4-20 tap's drill: #7 (.201 in) is a member of the owned 115-piece
@@ -1081,6 +1064,11 @@ short = "hacksaw"
 # fixtures.bench-vise-irwin-4-5.
 [tools.soft-jaws-aluminium-5]
 description = "Magnetic aluminium soft jaws for the 4.5 in bench vise, 5 x 1-1/8 in prism face (a horizontal and a vertical V-groove), pair"
+
+# The 4 in angle plate: MHA-FR-01/02 on edge (fr) and the MHA-MG-01 bracket
+# upright (mg). Ownership: cad/config/shop-equipment/ fixtures.angle-plate-4.
+[tools.angle-plate-4]  # F-angle-plate-LMS-5386
+description = "Angle plate 4x4x4 webbed end (LMS 5386)"
 
 # --- Stock the process plans name (stock_refs) ---------------------------------
 # One record per cad/config/shop-equipment/stock-*.toml key a plan names, so

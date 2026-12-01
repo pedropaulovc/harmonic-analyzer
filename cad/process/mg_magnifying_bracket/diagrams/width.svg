@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 2: on edge on the 1 in parallels, O down; mg-magnifying-bracket-01-width faces the top edge to the foot's length (F). 3 px/mm, looking along the jaws from the right end (-X). -->
+  <!-- Setup 2: on edge on the vise bed, O down; mg-magnifying-bracket-01-width faces the top edge to the foot's length (F). 3 px/mm, looking along the jaws from the right end (-X). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="20">Setup 2 (mg-magnifying-bracket-01-width): the upper edge faced to the foot's length; it becomes F</text>
   <rect class="fixture-vise" x="40" y="380" width="220" height="14"/>
@@ -7,35 +7,30 @@
   <rect class="clamp" x="168.1" y="245.2" width="60" height="134.8"/>
   <text class="label-on-clamp" x="100" y="262" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="198.1" y="262" text-anchor="middle">fixed</text>
-  <rect class="fixture-support" x="130" y="303.8" width="9.5" height="76.2"/>
-  <rect class="fixture-support" x="158.6" y="303.8" width="9.5" height="76.2"/>
-  <rect class="part-arriving" x="130" y="132.3" width="38.1" height="171.5"/>
-  <rect class="part-kept" x="130" y="141.1" width="38.1" height="162.7"/>
-  <rect class="part-removed" x="130" y="132.3" width="38.1" height="8.8"/>
-  <line class="active-face" x1="130" y1="141.1" x2="168.1" y2="141.1"/>
+  <rect class="part-arriving" x="130" y="208.5" width="38.1" height="171.5"/>
+  <rect class="part-kept" x="130" y="217.3" width="38.1" height="162.7"/>
+  <rect class="part-removed" x="130" y="208.5" width="38.1" height="8.8"/>
+  <line class="active-face" x1="130" y1="217.3" x2="168.1" y2="217.3"/>
   <!-- The 1/2 in end mill to scale (face_cutter_dia_mm 12.7 = 38.1 px at
        3 px/mm), half_mill_projection_mm 28.45 (85 px) out of the collet, on
        mg-magnifying-bracket-01-width's first level (Z 56.268, the widest bar) on its pass at Y -6.977
        (cutter centre), the pass least past the blank's sides: .025 past the
        moving-jaw side. Square end drawn as the near half of the end face,
        12 % deep. The collet is not drawn (its size is not on record). -->
-  <path class="cutter" d="M166.2 130.4L166.2 49.6L128.1 49.6L128.1 130.4A19.1 4.6 0 0 0 166.2 130.4Z"/>
-  <line class="arrow" x1="173.8" y1="40" x2="147.2" y2="40"/>
-  <text class="label" x="190" y="44">stepovers Y +.0751, −.0998, −.2747 (cutter centre), each pass along the blank</text>
-  <text class="label" x="190" y="72">1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet, on the first level</text>
-  <line class="leader" x1="166" y1="141.1" x2="300" y2="141.1"/>
-  <circle class="leader-dot" cx="166" cy="141.1" r="2"/>
-  <text class="label" x="300" y="145.1">F: Z {{cad.outer_face_length_mm:in.4dot}} above the parallels, in {{process.width_level_mm:in.3dot}} levels</text>
-  <line class="leader" x1="166" y1="303.8" x2="300" y2="303.8"/>
-  <circle class="leader-dot" cx="166" cy="303.8" r="2"/>
-  <text class="label" x="300" y="307.8">O, as bought, on the parallels: Z0</text>
+  <path class="cutter" d="M166.2 206.6L166.2 125.8L128.1 125.8L128.1 206.6A19.1 4.6 0 0 0 166.2 206.6Z"/>
+  <line class="arrow" x1="173.8" y1="116" x2="147.2" y2="116"/>
+  <text class="label" x="190" y="100">1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet, on the first level</text>
+  <text class="label" x="190" y="120">stepovers Y +.0751, −.0998, −.2747 (cutter centre), each pass along the blank</text>
+  <line class="leader" x1="166" y1="217.3" x2="300" y2="217.3"/>
+  <circle class="leader-dot" cx="166" cy="217.3" r="2"/>
+  <text class="label" x="300" y="221.3">F: Z {{cad.outer_face_length_mm:in.4dot}} above the bed, in {{process.width_level_mm:in.3dot}} levels</text>
   <line class="hidden" x1="40" y1="245.2" x2="290" y2="245.2"/>
-  <text class="label" x="300" y="249.2">jaw tops: {{process.upright_grip_mm:in.3dot}} gripped</text>
-  <circle class="datum" cx="168.1" cy="303.8" r="3.5"/>
-  <text class="datum-label" x="300" y="200">Y0 the fixed jaw; X0 the blank's left end (far side)</text>
-  <text class="label" x="300" y="360">Looking along the jaws from the right end;</text>
-  <text class="label" x="300" y="376">the fixed jaw on your right.</text>
-  <line class="leader" x1="163" y1="340" x2="300" y2="330"/>
-  <circle class="leader-dot" cx="163" cy="340" r="2"/>
-  <text class="label" x="300" y="334">a 1 in parallel against each jaw</text>
+  <text class="label" x="300" y="249.2">jaw tops: {{process.vise_jaw_height_mm:in.3dot}} gripped</text>
+  <text class="datum-label" x="300" y="290">Y0 the fixed jaw; X0 the blank's left end (far side)</text>
+  <line class="leader" x1="166" y1="378" x2="300" y2="350"/>
+  <circle class="leader-dot" cx="166" cy="378" r="2"/>
+  <text class="label" x="300" y="354">O, as bought, on the vise bed: Z0</text>
+  <circle class="datum" cx="168.1" cy="380" r="3.5"/>
+  <text class="label" x="300" y="44">Looking along the jaws from the right end;</text>
+  <text class="label" x="300" y="60">the fixed jaw on your right. No parallels.</text>
 </svg>

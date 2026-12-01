@@ -56,21 +56,6 @@ material = "clamp-brass-hex"
 rpm = 2400
 feed = "9.6 in/min"
 
-# The bore's Ø.257 +.004/0 has no gauge of its class on record (pin gauges
-# and reamers of the size are not owned, owner 2026-11-17). Owner decision
-# 2026-11-17 (relayed by Main): the F drill's shank is the GO and the G
-# drill's shank the NO-GO, each miked first. G (.261 in) is a member of the
-# owned 115-piece index (letter drills A-Z among its 115, as jig-drill-f);
-# diameter_mm is its nominal × 25.4. The pair reads no scale: its
-# resolution is the micrometers' (gauges.micrometers) reading of each shank;
-# its range is the drawing band: the traveler accepts an F shank of
-# .2570-.2575 as the GO and a G shank of .2600-.2610 as the NO-GO.
-# A shank is not ground to a gauge class; an F shank under .2570 cannot be
-# the GO, and the lower limit then rests on the F drill alone.
-[tools.clamp-drill-g]
-description = "G (.261 in) drill, 115-piece index; its shank the bore's NO-GO"
-diameter_mm = 6.6294
-
 # --- MHA-MG-03 magnifying lever (cad/process/mg_magnifying_lever/plan.toml) ---
 # Its facing takes shop/lathe.toml lathe-ar-c360. Authored, no source on
 # record, in the lathe's low range (70-380 rpm): single-pointing runs at the
@@ -215,3 +200,10 @@ description = "C36000 free-machining brass (360-H02, extruded), hex bar, 7/16 in
 description = "C36000 free-machining brass, round bar, 7/16 in"
 [stock.o1-drill-rod-3-16]
 description = "AISI O1 drill rod, precision ground, round bar, 3/16 in"
+
+# --- MHA-MG-01 magnifying bracket (cad/process/mg_magnifying_bracket/plan.toml) ---
+# Setup 3 clamps the upright blank to the angle plate (tools.angle-plate-4,
+# common.toml); owner ruling 2026-11-30 (Q1 = A). Not owned: to buy
+# (cad/config/shop-equipment/ fixtures.c-clamps-3).
+[tools.c-clamps-3]
+description = "C-clamps, 3 in opening, two"

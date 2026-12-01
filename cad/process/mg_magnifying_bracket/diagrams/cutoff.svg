@@ -24,5 +24,5 @@
   <line class="leader" x1="308.9" y1="220" x2="420" y2="200"/>
   <circle class="leader-dot" cx="308.9" cy="220" r="2"/>
   <text class="label" x="420" y="196">the nose (Setup 8) inside the saw cut</text>
-  <text class="label" x="40" y="340">The part flat in the saw's vise; file the sawn end's burr.</text>
+  <text class="label" x="40" y="340">The part flat in the saw's vise.</text>
 </svg>

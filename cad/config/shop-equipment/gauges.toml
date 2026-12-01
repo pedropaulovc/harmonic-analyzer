@@ -125,10 +125,6 @@ note = "The PM-1127VF-LB's DRO, carriage (Z) axis (dro.pm-1127vf-lb: 5 um, owner
 status = "on_hand"
 note = "The PM-1127VF-LB's DRO, cross-slide (X) axis (dro.pm-1127vf-lb: 5 um, owner 2026-11-21; axes, owner 2026-11-24: \"dro main slide and cross sline not compound\": the carriage and the cross slide, not the compound). Its accuracy over the 7 mm drive-pin offset is not recorded (flagged): the dt_crankshaft plan proves the offsets on a slug before the shaft."
 
-[gauges.clamp-bore-drill-shanks]
-status = "on_hand"
-note = "The F and G drill shanks of the owned 115-piece index (tools.jig-drill-f, owner 2026-11-19; G per cad/process/shop/ tools.clamp-drill-g, owner 2026-11-17)."
-
 [gauges.ms-plate-hole-drill-shanks]
 status = "on_hand"
 note = "The #40 and #41 drill shanks of the owned 115-piece index (cad/process/shop/ tools.drill-40, tools.drill-41), miked: the MHA-MS-03 plate holes' NO-GO and the drill that cuts them."

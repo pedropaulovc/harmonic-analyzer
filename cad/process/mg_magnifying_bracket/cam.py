@@ -707,7 +707,8 @@ def context(
         if op["hole_depth_mm"] != depth or op["peck"] != "none":
             raise ValueError(f"{op['tool']}: hole_depth_mm or peck is not the recipe's")
 
-    # Vise: on edge on the 1 in pair, lying on the stacks, upright on the bed.
+    # Vise: on edge on the bed (mg-magnifying-bracket-01-width), on the 1 in
+    # pair, or lying on the stacks.
     jaw_h = p["vise_jaw_height_mm"]
     upright_grip = jaw_h - p["parallel_height_mm"]
     lying_grip = jaw_h - p["riser_height_mm"]
@@ -958,7 +959,7 @@ def context(
     # tops at each program's deepest end-mill cut. mg-magnifying-bracket-05-neck's longer set is
     # checked above.
     for program, deepest, highest in (
-        ("mg-magnifying-bracket-01-width", width, max(w_max, upright_grip)),
+        ("mg-magnifying-bracket-01-width", width, max(w_max, jaw_h)),
         ("mg-magnifying-bracket-02-seat", 0.0, seat_skim),
         ("mg-magnifying-bracket-03-notch", split, max(t_max, lying_grip)),
         ("mg-magnifying-bracket-04-low", through, max(high_level, lying_grip)),
@@ -1135,7 +1136,9 @@ def context(
 
     # Gripped across the length (mg-magnifying-bracket-03-notch to mg-magnifying-bracket-04-low): the fixed jaw on the seat; one
     # stack against it under the seat end, the other under the sawn end, its
-    # outer face flush with it; the rod between the sawn end and the moving
+    # outer face flush with it, and a third under the middle (a 1-2-3 block
+    # lying flat, the 1/2 in pair on edge on it: the span between the end
+    # stacks is over 4 in); the rod between the sawn end and the moving
     # jaw at the part's mid-height, wherever the blank's length puts them.
     near_end = -(blank_min - seat_skim)
     rod_d = p["rod_dia_mm"]
@@ -1156,20 +1159,41 @@ def context(
                 (-long_max, near_end + t),
                 0.0,
             ),
+            _box(
+                "middle support",
+                centred(x, 3 * IN),
+                (near_end / 2 - IN, near_end / 2 + IN),
+                0.0,
+            ),
         ]
 
+    plate_h = p["angle_plate_height_mm"]
+    plate_top = plate_h - (blank_min - seat_skim)
+    seat_above = p["seat_above_plate_in"] * IN
+    if long_max - plate_h > seat_above + 1e-6 or seat_above > IN:
+        raise ValueError("the seat stands more than seat_above_plate_in over the angle plate")
     neck_jaws = (jaw_left, jaw_left + jaw_w)
     nose_jaws = (jaw_right - jaw_w, jaw_right)
     keep = {
-        "width": jaws(upright_grip, centred((0.0, blank_max), jaw_w), (-t_max, 0.0))
-        + parallels(0.0, centred((0.0, blank_max), PARALLEL_LENGTH_MM), (-t_max, 0.0)),
-        # Upright on the vise bed: the jaw tops jaw_h above the shortest
-        # blank's lower end.
-        "seat": jaws(
-            jaw_h - (blank_min - seat_skim),
-            centred((-width, 0.0), jaw_w),
-            (-t_max, 0.0),
-        ),
+        # On edge on the vise bed, O down: the jaw tops jaw_h above O.
+        "width": jaws(jaw_h, centred((0.0, blank_max), jaw_w), (-t_max, 0.0)),
+        # Upright on the table against the angle plate (Y0 its face), the
+        # plate's top angle_plate_height_mm above the table; the C-clamps over
+        # the plate and the blank's front face reach no higher than it.
+        "seat": [
+            _box(
+                "angle plate",
+                centred((-width, 0.0), plate_h),
+                (0.0, plate_h),
+                plate_top,
+            ),
+            _box(
+                "C-clamps",
+                centred((-width, 0.0), IN * 1.5),
+                (-t_max - IN, 0.0),
+                plate_top,
+            ),
+        ],
         "notch": across(lying_grip, (0.0, width), p["bar_thickness_max_mm"]),
         "low": across(lying_grip, (-width, 0.0), high_level),
         # On edge (mg-magnifying-bracket-05-neck, mg-magnifying-bracket-06-nose) the foot stands the part's width tall.

@@ -15,10 +15,12 @@
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
   <!-- Op 10, the setup's first cut: the AR tool facing the end toward the
        centre, about .020 off (the removed strip at the face). Schematic. -->
-  <path class="cutter" d="M600 236L632 250L632 352L607 352L607 262Z"/>
+  <path class="cutter" d="M600 236L632 250L632 352L628 349L623.8 352L619.5 349L615.3 352L611.2 349L607 352L607 262Z"/>
   <line class="arrow" x1="652" y1="336" x2="652" y2="262"/>
   <text class="label" x="662" y="300">facing to</text>
   <text class="label" x="662" y="316">the centre</text>
+  <text class="label" x="662" y="340">AR tool</text>
+  <text class="label" x="662" y="356">(schematic)</text>
   <line class="datum" x1="600" y1="90" x2="600" y2="110"/>
   <text class="datum-label" x="528" y="84">Z0 spigot face</text>
   <line class="dims" x1="315.0" y1="360" x2="600" y2="360"/>

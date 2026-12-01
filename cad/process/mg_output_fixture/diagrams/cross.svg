@@ -28,6 +28,7 @@
   <line class="leader" x1="420" y1="300" x2="380" y2="275"/>
   <line class="leader" x1="150" y1="68" x2="240" y2="150"/>
   <text class="label" x="20" y="96">X0 spigot face</text>
+  <line class="leader" x1="112" y1="92" x2="120" y2="104"/>
   <text class="label" x="20" y="118">Z0 top corner</text>
   <text class="label" x="20" y="56">F through both corners,</text>
   <text class="label" x="20" y="72">into air below the bar</text>
