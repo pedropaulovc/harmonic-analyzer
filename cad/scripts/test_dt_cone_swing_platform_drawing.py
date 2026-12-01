@@ -195,7 +195,7 @@ def test_pivot_relief_runs_out_through_the_north_edge() -> None:
     # The fit names its mate and a checkable acceptance (machinist review r1:
     # "MINIMAL AXIAL PLAY" could not be checked); the shim washers set at
     # MHA-DT-00 take up the axial shake (owner ruling 2026-11-22, #3363;
-    # ruling Q9, auto-selected after timeout 2026-12-01, owner may reverse).
+    # ruling Q9, auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, precedent owner ruling 2026-11-22 #3363, owner review #2144).
     lines = spec.PIVOT_RELIEF_FIT_REQUIREMENT.split("\n")
     flat = " ".join(lines)
     assert "TOP RELIEF" in flat and "FIT DEPTH" in flat

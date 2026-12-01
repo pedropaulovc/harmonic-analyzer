@@ -90,7 +90,7 @@ PIVOT_BEARING_THICKNESS = PLATE_THICKNESS - PIVOT_BEARING_RELIEF_DEPTH
 # washers under the MHA-DT-VN-52 head, stacked at assembly (MHA-DT-00),
 # take up the axial shake a bar thinner than the shoulder leaves; cutting
 # the relief removes interference, never clearance.  Note 1 says so (ruling
-# Q9, auto-selected after timeout 2026-12-01, owner may reverse).
+# Q9, auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, precedent owner ruling 2026-11-22 #3363, owner review #2144).
 PIVOT_RELIEF_FIT_REQUIREMENT = (
     "TOP RELIEF: FIT DEPTH TO MHA-DT-VN-52\n"
     "SHOULDER: SWINGS FREE.\n"

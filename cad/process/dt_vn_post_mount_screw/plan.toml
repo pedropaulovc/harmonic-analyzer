@@ -8,7 +8,7 @@
 # clears that corner by .001 (dt_vn_post_mount_screw_spec
 # HEAD_EDGE_CORNER_MARGIN_MM), the title block's .010 chamfer its cap; the
 # sheet prints the band, HEAD UNDERSIDE EDGE .006-.010 X 45° (ruling Q10,
-# auto-selected after timeout 2026-12-01, owner may reverse).
+# auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144).
 # On the manual lathe (owner ruling 2026-11-21: turned parts get lathe
 # travelers, no NC).
 #

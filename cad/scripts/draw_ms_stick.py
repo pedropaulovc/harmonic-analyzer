@@ -424,7 +424,7 @@ requirement(
 )
 # The ruled face's two long edges, 2X .005-.010 x 45 deg full length (the
 # title block's .010 chamfer the printed maximum, ruling Q10, auto-selected
-# after timeout 2026-12-01, owner may reverse; SECTION_KEEP "RuledEdgeChamferSize"):
+# after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144; SECTION_KEEP "RuledEdgeChamferSize"):
 # they keep the stop rebate's R.003 MAX roof corner from lifting the face off
 # the roof (owner audit 2026-11-29, inside-corner seats). A profile: the
 # traveler's flat_bar adapter takes no chamfer kind.

@@ -245,7 +245,7 @@ requirement(
 # Both bore mouths: .006-.010 X 45° on the chamfer feature's own dimension
 # (section A-A, SIDE_KEEP "BoreMouthChamfer"), clearing the MHA-PD-08
 # journal root; the title block's chamfer break is the printed maximum
-# (ruling Q10, auto-selected after timeout 2026-12-01, owner may reverse).
+# (ruling Q10, auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144).
 # Exported as the turned_bush adapter's ``chamfer`` (one cone selector owns
 # both mouths, counted 2, the drum's MHA-MG-10 form), so the traveler binds
 # the printed leg band.  The earlier ``countersink`` export bound only an

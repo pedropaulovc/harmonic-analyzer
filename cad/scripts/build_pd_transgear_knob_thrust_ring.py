@@ -207,7 +207,7 @@ def build(adapter) -> dict[str, str]:
     )
     # Both bore mouths, cut at the minimum that clears MHA-PD-08's root,
     # print their two limits .006-.010, the title block's break the maximum
-    # (ruling Q10, auto-selected after timeout 2026-12-01, owner may reverse).
+    # (ruling Q10, auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144).
     set_limits_at_minimum(
         adapter, "BoreMouths", "BoreMouthChamfer",
         limits=BORE_MOUTH_CHAMFER_LIMITS,

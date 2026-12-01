@@ -23,7 +23,7 @@ from _printed_tolerance import edge_break_chamfer_mm
 #
 # Printed as its two limits .005-.010 (swTolLIMIT prints them stacked; the
 # model is cut at the minimum, _minimum_limits_tolerance): ruling Q10,
-# auto-selected after timeout 2026-12-01, owner may reverse (the title
+# auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144 (the title
 # block's CHAMFER .010 MAX caps every MIN-only chamfer and the drawing prints
 # that band).  The single limit .005 MIN it replaces (machinist review r1,
 # farm run 20261124T110807008Z) left the cap to the title block; the band's

@@ -339,7 +339,7 @@ def test_cut_end_features_are_driven_by_the_model_dimensions() -> None:
 def test_head_edge_callout_is_the_rulings_band_formatted_from_its_limits() -> None:
     """Owner ruling 2026-11-29 (Pedro), DT-05 counterbores option C, printed
     as its band (ruling Q10, auto-selected after timeout 2026-12-01, owner
-    may reverse): the MIN from the constant, the title block's chamfer the cap."""
+    may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144): the MIN from the constant, the title block's chamfer the cap."""
     assert spec.HEAD_EDGE_CHAMFER_CALLOUT == "HEAD UNDERSIDE EDGE .006-.010 X 45\u00b0"
     assert spec.HEAD_EDGE_CHAMFER == pytest.approx(0.006 * IN)
     assert spec.HEAD_EDGE_CHAMFER_LIMITS == (

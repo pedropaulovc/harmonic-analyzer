@@ -96,7 +96,7 @@ TICK_OVERHANG = 1.0
 # stick goes in either way round), so that corner never lifts the face off
 # the roof; the title block's .010 chamfer caps them, and the sheet prints
 # both limits (swTolLIMIT, the model cut at the minimum: ruling Q10,
-# auto-selected after timeout 2026-12-01, owner may reverse). Cut before the
+# auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144). Cut before the
 # ticks.
 RULED_EDGE_CHAMFER_LIMITS = (0.127, edge_break_chamfer_mm(unit=UNIT))  # .005-.010
 RULED_EDGE_CHAMFER = RULED_EDGE_CHAMFER_LIMITS[0]

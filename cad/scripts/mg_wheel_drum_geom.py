@@ -68,7 +68,7 @@ DRUM_BORE_BAND = (drilled_oversize_mm(unit=UNIT), 0.0)
 # mouth is chamfered 45 deg, at least .005; the title block's .010
 # edge-break chamfer is its upper limit.  The sheet prints both limits
 # (swTolLIMIT, the model cut at the minimum: _minimum_limits_tolerance):
-# ruling Q10, auto-selected after timeout 2026-12-01, owner may reverse (the
+# ruling Q10, auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144 (the
 # title block's CHAMFER .010 MAX caps every MIN-only chamfer and the drawing
 # prints that band).  Both mouths, so the drum has no wrong way round on the
 # spigot.  (min, max) legs; the wheel geom books the seat against them.

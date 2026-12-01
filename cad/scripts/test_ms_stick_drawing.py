@@ -272,7 +272,7 @@ def test_engraving_sizes_are_min_limits_and_graduation_depth_keeps_its_stock() -
     }
     assert not set(spec.MIN_LIMIT_DEVIATIONS_MM) & set(spec.DRAWING_TOLERANCES)
     # The ruled-edge chamfer prints its two limits (ruling Q10, auto-selected
-    # after timeout 2026-12-01, owner may reverse), the model at the minimum.
+    # after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144), the model at the minimum.
     assert spec.LIMIT_TOL_TYPE == 3  # swTolType_e.swTolLIMIT
     assert spec.LIMITS_MM == {"RuledEdgeChamferSize": spec.RULED_EDGE_CHAMFER_LIMITS}
     assert not set(spec.LIMITS_MM) & {*spec.MIN_LIMIT_DEVIATIONS_MM, *spec.DRAWING_TOLERANCES}

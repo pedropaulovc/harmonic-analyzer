@@ -424,7 +424,7 @@ if STOCK_LENGTH_MM - FACTORY_TIP_CHAMFER_MM <= CUT_LENGTH_MM:
 # radius.  The shop chamfers the edge on the lathe: .006 MIN X 45°, the
 # title block's .010 chamfer its cap.  The sheet prints both ends, .006-.010
 # X 45° (ruling Q10, auto-selected after timeout 2026-12-01, owner may
-# reverse: the title block's CHAMFER .010 MAX caps every MIN-only chamfer and
+# reverse; delegated ruling 2026-12-01, no precedent, owner review #2144: the title block's CHAMFER .010 MAX caps every MIN-only chamfer and
 # the drawing prints that band).  The model cuts the minimum.
 HEAD_EDGE_CHAMFER = 0.1524  # .006 MIN
 HEAD_EDGE_CHAMFER_PLACES = 3

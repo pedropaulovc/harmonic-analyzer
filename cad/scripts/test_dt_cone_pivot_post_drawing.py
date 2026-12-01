@@ -514,7 +514,7 @@ def test_journal_rims_print_the_thrust_ring_break() -> None:
     # flat.  The .003-.004 band was over-specified (machinist review of
     # #3841, farm run 20261129T183935745Z); the minimum prints with the
     # title block's largest break over it (ruling Q10, auto-selected after
-    # timeout 2026-12-01, owner may reverse).
+    # timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144).
     assert drawing.JOURNAL_RIM_BREAK_NOTE == "BREAK .003-.010\nBOTH BORE RIMS"
     assert spec.JOURNAL_RIM_BREAK_MIN - shaft.COLLAR_ROOT_RADIUS_MAX >= 0.0254 - 1e-9
     assert spec.JOURNAL_RIM_BREAK_MAX == pytest.approx(0.010 * 25.4)

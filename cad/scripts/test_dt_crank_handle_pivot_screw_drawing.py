@@ -753,7 +753,7 @@ def test_head_seat_breaks_clear_each_mating_corner_and_keep_a_bearing_flat() -> 
     assert min(under_head, head_edge) > 0.0
     # #3743 option A: the cup's floor-hole mouth break prints its two limits
     # .005-.010 (the cup sheet's .010 edge break the maximum; ruling Q10,
-    # auto-selected after timeout 2026-12-01, owner may reverse), while the
+    # auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144), while the
     # screw's outer under-head break prints .021 at the title block's .XXX
     # +/-.005 row (.016-.026) so its .016 lower limit clears MHA-DT-35's
     # R.015 MAX corner.

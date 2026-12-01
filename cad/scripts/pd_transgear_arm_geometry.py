@@ -276,7 +276,7 @@ PIN_BORE_DIA_MIN = round(PIN_BORE_DIA + PIN_BORE_DIA_BAND[1], 6)
 # root clears it and the head lands on the face (Codjiflo, #2124). The sheet
 # prints that minimum and the title block's chamfer break, which every edge
 # takes, as the band's two limits, .006-.010 (ruling Q10, auto-selected after
-# timeout 2026-12-01, owner may reverse; fit batch review r3 had retired a
+# timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144; fit batch review r3 had retired a
 # two-sided ±.002 band about .008).  ``pd_transgear_pin_spec`` checks the
 # clearance against the pin's root.  The model value is the printed minimum
 # (#2174: the build prints the mouth profile's native leg dimension, which

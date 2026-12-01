@@ -733,7 +733,7 @@ requirement(
 # Both bore mouths: 2X .006-.010 X 45° (the bore's callout row), clearing
 # the MHA-PD-10 boss's root at the step the spigot seats on; the title
 # block's chamfer break is the printed maximum (ruling Q10, auto-selected
-# after timeout 2026-12-01, owner may reverse).
+# after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144).
 requirement(
     "bore_mouths",
     kind="chamfer",

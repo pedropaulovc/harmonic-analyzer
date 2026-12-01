@@ -488,7 +488,7 @@ def test_the_rear_mouth_prints_its_band_on_its_native_leg_in_d_d() -> None:
     """#2174 (Codjiflo on #2124): the rear mouth's leg is the revolved
     profile's native dimension, and the pin's root-clearance check reads its
     limits. It prints both, .006-.010 (ruling Q10, auto-selected after
-    timeout 2026-12-01, owner may reverse): the model value is the minimum,
+    timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144): the model value is the minimum,
     the title block's break the native upper limit.
     Section D-D cuts on the profile's plane; its text stands off the line,
     left of the cut face, its shoulder at the mouth's height, clear of the

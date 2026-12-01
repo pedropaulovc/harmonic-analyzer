@@ -332,7 +332,7 @@ def build(adapter) -> dict[str, str]:
     # The mouth break, cut at its minimum, prints its two limits .005-.010,
     # the title block's edge break the maximum (dt_crank_handle_butt_cup_
     # seat_spec; ruling Q10, auto-selected after timeout 2026-12-01, owner
-    # may reverse).
+    # may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144).
     set_limits_at_minimum(
         adapter,
         "CupProfile",

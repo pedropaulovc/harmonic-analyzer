@@ -751,7 +751,7 @@ requirement(
 )
 # The pin bore's rear mouth (opposite datum A): .006-.010 X 45° (section
 # D-D PIN_SECTION_KEEP "PinMouthChamfer"; ruling Q10, auto-selected after
-# timeout 2026-12-01, owner may reverse), clearing the MHA-PD-23 seat fillet.
+# timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144), clearing the MHA-PD-23 seat fillet.
 requirement(
     "pin_mouth",
     kind="chamfer",

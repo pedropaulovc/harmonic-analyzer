@@ -645,7 +645,7 @@ instruction = "Residue: any CA spot on the stick: acetone on a rag (acetone soft
 # The ruled-face chamfers clear the MHA-MS-02 rebate's roof corner (drawing
 # section G-G); the sheet prints their band, the title block's CHAMFER .010
 # MAX its top (ruling Q10, auto-selected after timeout 2026-12-01, owner may
-# reverse), so two leaves check both ends.
+# reverse; delegated ruling 2026-12-01, no precedent, owner review #2144), so two leaves check both ends.
 [[setups.operations]]
 speed_kind = "other"
 tool = "air-chamfer"

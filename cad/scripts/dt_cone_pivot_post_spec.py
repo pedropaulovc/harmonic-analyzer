@@ -133,7 +133,7 @@ BORE_DIA = 11.1379  # .4385 in
 # 20261124T110807008Z: a 20:1 detail for one break was over-specification).
 # The note prints that minimum and the title block's largest break, which
 # caps it, as the band BREAK .003-.010 / BOTH BORE RIMS (ruling Q10,
-# auto-selected after timeout 2026-12-01, owner may reverse: the title
+# auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144: the title
 # block's .010 caps every MIN-only chamfer and the drawing prints that band).
 # The model breaks both rims with a .004 45-degree chamfer, inside both
 # limits.

@@ -2282,7 +2282,7 @@ def rig_steps(*, pivot_blocks: int, cams: int, slotted: int) -> str:
             # under the head, stacked here, take up the shake a platform
             # thinner than the shoulder leaves (MHA-DT-20 note 1, amended by
             # ruling Q9, auto-selected after timeout 2026-12-01, owner may
-            # reverse).  The remedy is its own line (rule 22) and names the
+            # reverse; delegated ruling 2026-12-01, precedent owner ruling 2026-11-22 #3363, owner review #2144).  The remedy is its own line (rule 22) and names the
             # washers it stacks (machinist review of farm run
             # 20261201T053522229Z: unnamed, 3 of 3): commodity steel shim
             # washers on the 1/4 shoulder, the head's 3/8 OD, in .001 steps

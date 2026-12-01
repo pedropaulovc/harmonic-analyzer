@@ -1166,7 +1166,7 @@ def build(adapter: Any) -> dict[str, str]:
     # The rear mouth's leg, cut at the minimum that clears the MHA-PD-23 seat
     # fillet (pd_transgear_pin_spec), prints its two limits .006-.010, the
     # maximum the title block's break (ruling Q10, auto-selected after
-    # timeout 2026-12-01, owner may reverse).
+    # timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144).
     set_limits_at_minimum(
         adapter, "PinBoreRearMouthProfile", "PinMouthChamfer",
         limits=PIN_MOUTH_CHAMFER_LIMITS,

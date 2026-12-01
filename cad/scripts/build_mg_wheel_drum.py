@@ -181,7 +181,7 @@ def build(adapter) -> dict[str, str]:
     # The mouth chamfer, cut at its minimum, prints its two limits .005-.010:
     # the minimum clears the spigot's root, the maximum is the title block's
     # edge-break chamfer (mg_wheel_drum_geom; ruling Q10, auto-selected after
-    # timeout 2026-12-01, owner may reverse).
+    # timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144).
     set_limits_at_minimum(
         adapter,
         "BoreChamfer",

@@ -760,7 +760,7 @@ instruction = "Deburr: break the outside edges, the flange holes' mouths and the
 
 # The bore mouths print their band, the title block's CHAMFER .010 MAX its
 # top (ruling Q10, auto-selected after timeout 2026-12-01, owner may
-# reverse). Both ends are read from the face (#3970: calipers' jaws in a
+# reverse; delegated ruling 2026-12-01, no precedent, owner review #2144). Both ends are read from the face (#3970: calipers' jaws in a
 # chamfer touch at an unknown depth): the loupe (tools.loupe-10x-reticle, .1
 # mm reticle divisions, .0039 in) rests on the face and, looking straight
 # down, a 45° chamfer's band is as wide as its leg: the band's ends are 1.52

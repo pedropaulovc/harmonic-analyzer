@@ -22,4 +22,4 @@ necessity:
     feature: "sheet 4, section G-G, ruled face long edges 2X .005-.010 X 45° FULL LENGTH"
     kind: gap
     reason: "the MHA-MS-02 rebate's roof corner lifts the stick"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); ms_stick_spec.RULED_EDGE_CHAMFER_LIMITS; the .010 is the title block's chamfer cap, printed with the minimum by ruling Q10 (auto-selected after timeout 2026-12-01, owner may reverse)"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); ms_stick_spec.RULED_EDGE_CHAMFER_LIMITS; the .010 is the title block's chamfer cap, printed with the minimum by ruling Q10 (auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144)"

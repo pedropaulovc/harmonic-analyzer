@@ -94,7 +94,7 @@ if WALL_WORST < WALL_FLOOR - 1e-9:
 # The sheet prints the least leg and the title block's chamfer break, which
 # the shaft's rear bearing area already charges, as the band's two limits,
 # .006-.010 (ruling Q10, auto-selected after timeout 2026-12-01, owner may
-# reverse), on the chamfer feature's own dimension in section A-A
+# reverse; delegated ruling 2026-12-01, no precedent, owner review #2144), on the chamfer feature's own dimension in section A-A
 # (BoreMouths BoreMouthChamfer, the dt_cone_tip_bushing EndChamferSize
 # precedent), its rows under it.  pd_transgear_knob_shaft_spec checks it
 # against the root.  The model cuts the minimum.

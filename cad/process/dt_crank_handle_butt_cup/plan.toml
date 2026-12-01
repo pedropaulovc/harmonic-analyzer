@@ -308,7 +308,7 @@ drilling = "none"
 sizing = "other"
 # The floor-hole mouth prints its band, the title block's CHAMFER .010 MAX
 # its top (ruling Q10, auto-selected after timeout 2026-12-01, owner may
-# reverse): the 90° mill's leg is its feed past the touch, read on the quill.
+# reverse; delegated ruling 2026-12-01, no precedent, owner review #2144): the 90° mill's leg is its feed past the touch, read on the quill.
 instruction = "Chamfer the #20 hole's edge on the pocket floor with the 1/4 in 90° chamfer mill from the tailstock (its .250 body clears the .270–{{cad.pocket_dia_max_in:.3dot}} pocket wall): spindle running, feed it in until its flutes just touch the edge and zero the quill scale there; feed on to .007 by the scale and back it out (drawn {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45°)."
 inspection = "Chamfer {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45°: the quill read {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} past the touch (a 90° mill's leg is its feed); an even ring all round. Under: feed on to .007 from the same zero. Over: scrap; start again from Setup 1."
 gauge_checks = "other"

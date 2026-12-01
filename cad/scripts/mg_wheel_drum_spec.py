@@ -33,7 +33,7 @@ from mg_wheel_drum_geom import (  # noqa: F401 (re-export)
 # three-place limits .005-.010 (the geom's DRUM_BORE_CHAMFER_LIMITS: the
 # minimum clears the MHA-MG-05 spigot's root radius, the maximum is the title
 # block's edge-break chamfer; ruling Q10, auto-selected after timeout
-# 2026-12-01, owner may reverse).
+# 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144).
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "DrumProfile": {"DrumOd", "DrumBore", "DrumLen"},
     "BoreChamfer": {"BoreChamferSize"},

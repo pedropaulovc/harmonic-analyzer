@@ -145,7 +145,7 @@ DIMENSION_CALLOUTS = {
 # printed .77, round the exact wire-seat model value), the bore its 1/2
 # drill under the DRILLED HOLES row, each bore mouth's 45 deg chamfer its
 # two limits .005-.010, the maximum the title block's edge-break chamfer
-# (ruling Q10, auto-selected after timeout 2026-12-01, owner may reverse; one
+# (ruling Q10, auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144; one
 # native feature on both mouths, so one requirement holds both cone faces).
 # Each ``span`` is a diameter's model-Z extent. The declarations print
 # nothing.

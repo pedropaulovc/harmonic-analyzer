@@ -14,4 +14,4 @@ necessity:
     feature: "sheet 1, section A-A, bore mouths .006-.010 X 45° BOTH ENDS"
     kind: gap
     reason: "a smaller chamfer lets MHA-PD-08's root corner lift the ring"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); pd_transgear_knob_shaft_spec checks BORE_MOUTH_CHAMFER_LIMITS against JOURNAL_CORNER_RADIUS_MAX; the .010 is the title block's chamfer cap, printed with the minimum by ruling Q10 (auto-selected after timeout 2026-12-01, owner may reverse)"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); pd_transgear_knob_shaft_spec checks BORE_MOUTH_CHAMFER_LIMITS against JOURNAL_CORNER_RADIUS_MAX; the .010 is the title block's chamfer cap, printed with the minimum by ruling Q10 (auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144)"

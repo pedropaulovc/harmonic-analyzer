@@ -196,7 +196,7 @@ INSIDE_CORNER_RADIUS_MAX = inside_corner_radius_mm(unit=UNIT)
 # already the title block's.  The upper limit is the title block's chamfer
 # break, which the seat annulus and the round engagement below already
 # charge.  The sheet prints both, `.006-.010`, as a row of the bore's callout
-# (ruling Q10, auto-selected after timeout 2026-12-01, owner may reverse: the
+# (ruling Q10, auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144: the
 # title block's CHAMFER .010 MAX caps every MIN-only chamfer and the drawing
 # prints that band).  The model cuts the minimum.
 BORE_MOUTH_CHAMFER = 0.1524  # .006 MIN

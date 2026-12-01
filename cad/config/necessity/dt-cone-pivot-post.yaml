@@ -25,7 +25,7 @@ necessity:
     feature: "journal bore, leader note BREAK .003-.010 BOTH BORE RIMS"
     kind: gap
     reason: "a smaller rim break lifts the collar's root R"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_cone_pivot_post_spec.JOURNAL_RIM_BREAK_MIN against MHA-DT-04's ROOTS R.002 MAX (dt_cone_gear_shaft_spec.COLLAR_SEAT_RIM_MARGIN_MM); the .010 is the title block's largest break, printed with the minimum by ruling Q10 (auto-selected after timeout 2026-12-01, owner may reverse)"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_cone_pivot_post_spec.JOURNAL_RIM_BREAK_MIN against MHA-DT-04's ROOTS R.002 MAX (dt_cone_gear_shaft_spec.COLLAR_SEAT_RIM_MARGIN_MM); the .010 is the title block's largest break, printed with the minimum by ruling Q10 (auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144)"
   - id: N-05
     feature: "2X mounting counterbores, FLOOR CORNERS R.005 MAX"
     kind: gap
