@@ -955,7 +955,7 @@ tool = "saw-arbor"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped (`M5`), the head where ch-amplitude-bar-03-top-end parked it: do not jog X or Y. Jog Z only, up, until the arbor can go up into the spindle with its saw clear above the bars. Take out the collet and end mill. Wipe the saw arbor's shank and the spindle's taper clean and mount the arbor (drawbar tight), the saw still clamped on it as checked in Setup 3, teeth cutting with `M3`. Do not move the bars."
-inspection = "Witness lines unbroken and the screw untouched since Setup 3: its t, D and R hold for the top notch (its t limits cover both widths, the {{cad.top_notch_depth_min_in:.2f}}–{{cad.top_notch_depth_max_in:.2f}} top depth the foot's swing). Otherwise: redo Setup 3's first-load saw ops, from the miking, to the same limits."
+inspection = "Witness lines unbroken and the screw untouched since Setup 3: its t, D and R hold for the top notch, because Setup 3 set them to the limits of both notches' widths and depths. Otherwise: redo Setup 3's first-load saw ops, from the miking, to the same limits."
 gauge_checks = "other"
 
 [[setups.operations]]

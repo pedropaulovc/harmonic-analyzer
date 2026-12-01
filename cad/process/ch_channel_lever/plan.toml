@@ -90,7 +90,7 @@ rows = [
   ["Faces", "B, the hub's near face, is faced in Setup 2; A, the far face, stays as bought. Mark A on each blank in Setup 1 and keep it readable."],
   ["Words", "The spoil plate is the aluminium plate the blanks lie on (Z0); the web is the lever's thin section along its bar (the drawing's plate, .114–.120 thick)."],
   ["Order", "Setup 2 for all the loads; then Setups 3 and 4 back to back on each load (the same clamping) before the next load."],
-  ["Zeros", "`G54` Z0 (the spoil plate's top) stays for every load and both sides while the vise, parallels and plate stay put; Y0 is the fixed jaw's face, shifted in Setup 3 by each load's width; X0 is picked up on every load. If the plate or a parallel moved: set Z0 and Y0 again (Ops 140 and 150)."],
+  ["Zeros", "`G54` Z0 (the spoil plate's top, with any Op 200 correction) and Y0 (the fixed jaw's face, shifted in Setup 3 by each load's width) stay while the vise, parallels and plate stay put; X0 is picked up on every load. If the plate or a parallel moved: Ops 140 and 150 again, then the Op 200 shift."],
 ]
 
 [cad]
@@ -460,7 +460,7 @@ beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.blank_length_m
 instruction = "Every lot, before the first load: calipers across the new spoil plate's width at its LEFT end: W."
 
 [[setups.operations]]
-instruction = "Set up to mill one long edge of the plate. On the vise bed, the set's 1/2 in pair at the fixed jaw and its 9/16 in pair at the moving jaw; on each pair two 1-2-3 blocks on end (3 in up, 1 in across the jaws, 2 in along X), end to end and centred on the jaws, each block on both parallels of its pair. Stand the plate on one long edge on the vise bed between the blocks, LEFT end to the left, its ends 1 in past the blocks. Close the vise on the blocks, tapping the plate onto the bed and the blocks onto their parallels: its top .39–.45 over the blocks' tops."
+instruction = "Set up to mill one long edge of the plate. On the vise bed, the set's 1/2 in pair at the fixed jaw and its 9/16 in pair at the moving jaw; on each pair two 1-2-3 blocks on end (3 in up, 1 in across the jaws, 2 in along X), end to end and centred on the jaws, each block on both parallels of its pair. Stand the plate on one long edge on the vise bed between the blocks, LEFT end to the left, its ends 1 in past the blocks. Close the vise on the blocks, tapping the plate onto the bed and the blocks onto their parallels: its top about .44–.50 over the blocks' tops (.39–.45 once milled)."
 
 [[setups.operations]]
 instruction = "Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). Spindle stopped, touch the T1 tip on the plate's top edge at the LEFT end over a .002 feeler leaf and note Z. Lift, pull the leaf and jog clear past the plate's RIGHT end."
@@ -505,7 +505,7 @@ instruction = "`G54` Y0 the fixed jaw's face: 3D probe, from the blanks' side. S
 instruction_detailed = "3D probe, its ball .10 below the jaw top, touched on the fixed jaw's face from the blanks' side toward +Y: `G10 L20 P1 Y-.0549`. Y0 stays for every Setup 2 load; Setup 3 touches the jaw again the same way before each load goes in, shifted by its width."
 
 [[setups.operations]]
-instruction = "Every load: brush the plate clean of chips and burrs. Lay the load's four blanks side by side across the jaws on it, B up, numbers to the left, the lowest number against the fixed jaw. Flush the left ends with a 1-2-3 block's 3 in edge set twice, overlapping (across blanks 1–3 and the plate's left edge, then across blanks 2–4); feel all four ends flush. Close the vise on the blanks, tapping them down onto the plate."
+instruction = "Every load: brush the plate clean of chips and burrs. Lay the load's four blanks side by side across the jaws on it, B up, numbers to the left, the lowest number against the fixed jaw. Flush the left ends with a 1-2-3 block's 3 in edge set twice, overlapping (across blanks 1–3 and the plate's left edge, then across blanks 2–4); feel all four ends flush. Close the vise on the blanks, tapping them down onto the plate; take the block away."
 
 [[setups.operations]]
 instruction = "Every load: `G54` X0 the left end of the blank against the fixed jaw: 3D probe, from the left."
@@ -669,7 +669,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "First load only, still clamped: each hole's place, a shank standing in it."
-inspection = "Pin hole {{cad.bar_pin_hole_location_min_in:.3f}}–{{cad.bar_pin_hole_location_max_in:.3f}} and spring hole {{cad.spring_hole_location_min_in:.3f}}–{{cad.spring_hole_location_max_in:.3f}} from the bore, on the blank against the fixed jaw: the #47 and #21 drills' shanks standing in the holes and the F drill's shank in the bore; the 3D probe touches each shank's left and right sides; each centre is the mean of its two X readings. Outside: measure again; still outside: this load's four are scrap; check X0 (Op 170) before the next load."
+inspection = "Pin hole {{cad.bar_pin_hole_location_min_in:.3f}}–{{cad.bar_pin_hole_location_max_in:.3f}} and spring hole {{cad.spring_hole_location_min_in:.3f}}–{{cad.spring_hole_location_max_in:.3f}} from the bore, on the blank against the fixed jaw: the #47 and #21 drills' shanks standing in the holes and the F drill's shank in the bore; the 3D probe touches each shank's left and right sides; each centre is the mean of its two X readings. Outside: this load's four are scrap; check X0 (Op 170) before the next load."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.bar_pin_hole_location_band_mm}}" },
   { gauge = "mill-x-dro", band_mm = "{{cad.spring_hole_location_band_mm}}" },
@@ -702,7 +702,7 @@ instruction = "Every load, before its four go in (the vise open, the spoil plate
 instruction_detailed = "W = the sum of the four widths written on this load's blanks in Setup 1. 3D probe, its ball .10 below the jaw top, touched on the fixed jaw's face from the blanks' side toward +Y: `G10 L20 P1 Y(−.0549 + (W − 4.0000))`, which moves Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Example: W = 3.9940 enters `G10 L20 P1 Y-.0609`."
 
 [[setups.operations]]
-instruction = "Every load: turn the four over together as one stack (A up) and lay them on the plate, left ends to the left. Flush the left ends with the 1-2-3 block as in Op 160 and close the vise on the blanks, tapping them down onto the plate."
+instruction = "Every load: turn the four over together as one stack (A up) and lay them on the plate, left ends to the left. Flush the left ends with the 1-2-3 block as in Op 160 and close the vise on the blanks, tapping them down onto the plate; take the block away."
 
 [[setups.operations]]
 instruction = "Every load, clamped: 3D probe: `G54` X0 on the left end of the blank against the fixed jaw, from the left; then console `M6 T1`."
