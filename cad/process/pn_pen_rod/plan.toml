@@ -349,7 +349,7 @@ instruction = "If L is over 4.91: file the sawn end back square into 4.84–4.91
 [[setups]]
 machine_kind = "lathe"
 title = "Pivot end: face to length, turn the pivot, groove"
-uses = ["feelers", "v-block"]
+uses = ["feelers", "v-block", "pin-gauges", "gauge-blocks"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"

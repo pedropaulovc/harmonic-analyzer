@@ -59,7 +59,7 @@
 title = "Pen V block"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C360 free-machining brass, 360-H02 (half hard) extruded, 3/4 x 1-1/4 in flat bar, faces as supplied (drawing: {{cad.material_spec}})"
+material = "C360 free-machining brass, 360-H02 (half hard) extruded, 3/4 x 1-1/4 in flat bar (drawing: {{cad.material_spec}})"
 stock = "{{process.blank_y_in:fraction}} x {{process.blank_z_in:fraction}} in flat bar; {{process.quantity:d}} × {{process.blank_x_in:.2f}}–{{process.blank_x_max_in:.2f}} in blank."
 shop = "../shop"
 stock_refs = ["c360-flat-3-4x1-1-4"]
