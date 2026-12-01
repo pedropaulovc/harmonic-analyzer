@@ -688,7 +688,7 @@ inspection = "Every reading {{process.riser_height_min_mm:in.3dot}}–{{process.
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.riser_height_min_mm}}", "{{process.riser_height_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "Only if the check above or a seat sweep (Ops 200, 470) sent you here (otherwise skip): stone the bottoms' burrs, brush the parallels and the vise bed, set the blocks back on the parallels and clamp as above, tapping each down. Z0 again with the 3D probe on the higher top (`G10 L20 P1 Z0`) and run ch-amplitude-bar-00-riser-face again ({{process.riser_face_mm:in.3dot}} more). Break the edges again."
+instruction = "Only if the check above sent you here (otherwise skip): stone the bottoms' burrs, brush the parallels and the vise bed, set the blocks back on the parallels and clamp as above, tapping each down. Z0 again with the 3D probe on the higher top (`G10 L20 P1 Z0`) and run ch-amplitude-bar-00-riser-face again ({{process.riser_face_mm:in.3dot}} more). Break the edges again."
 inspection = "Mic again as above: every reading {{process.riser_height_min_mm:in.3dot}}–{{process.riser_height_max_mm:in.3dot}}, all eight within .001. Spread or a reading still over, with every reading {{process.riser_height_min_mm:in.3dot}} or more and the highest {{process.riser_reface_floor_mm:in.3dot}} or more: do this op again. Otherwise outside: scrap the blocks and make a new riser from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.riser_height_min_mm}}", "{{process.riser_height_max_mm}}"] }]
 
@@ -723,7 +723,7 @@ uses = ["dti", "dti-holder"]
 
 [[setups.operations]]
 instruction = "Jog Y only (X and Z stay) to the middle of the P2, P3 and P4 bars and write each reading in mm, + up, then back to P1: it must read 0 ±{{process.sweep_zero_return_mm:.3f}} mm, or the zero slipped: zero it there again and repeat the sweep. For each bar: d = its reading ÷ 25.4 − (its foot-end L-to-R reading − P1's)."
-inspection = "Every d within ±{{process.seat_offset_max_mm:in.4dot}}: that bar's down face, where its notch is cut, stands within P1's (the saw's Z0), so its ledge stays inside {{cad.foot_notch_ledge_min_in:.3dot}}–{{cad.foot_notch_ledge_max_in:.3dot}}. Over: brush the riser and bars, reseat, tap down while closing, sweep again. Over twice: another blank in that place. That one over too: the riser is out across its width; bars out, Setup 2 again from Op 100 (Op 160 whatever Op 150 reads), then this setup again."
+inspection = "Every d within ±{{process.seat_offset_max_mm:in.4dot}}: that bar's down face, where its notch is cut, stands within P1's (the saw's Z0), so its ledge stays inside {{cad.foot_notch_ledge_min_in:.3dot}}–{{cad.foot_notch_ledge_max_in:.3dot}}. Over: brush the riser and bars, reseat, tap down while closing, sweep again. Over twice: another blank in that place. That one over too: the riser is out across its width; bars out, make a new riser (Setups 1 and 2), then this setup again from its first op."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -910,7 +910,7 @@ uses = ["dti", "dti-holder"]
 
 [[setups.operations]]
 instruction = "Jog Y only (X and Z stay) to the middle of the P2, P3 and P4 bars and write each reading in mm, + up, then back to P1: it must read 0 ±{{process.sweep_zero_return_mm:.3f}} mm, or the zero slipped: zero it there again and repeat the sweep. For each bar: d = its reading ÷ 25.4 − (its top-end L-to-R reading − P1's)."
-inspection = "Every d within ±{{process.seat_offset_max_mm:in.4dot}}: that bar's down face, where its notch is cut, stands within P1's (the saw's Z0), so its ledge stays inside {{cad.top_notch_ledge_min_in:.3dot}}–{{cad.top_notch_ledge_max_in:.3dot}}. Over: brush the riser and bars, reseat, tap down while closing, sweep again. Over twice: that bar to a later load, another of its x in. That one over too: the riser is out across its width; bars out, Setup 2 again from Op 100 (Op 160 whatever Op 150 reads), then this setup again."
+inspection = "Every d within ±{{process.seat_offset_max_mm:in.4dot}}: that bar's down face, where its notch is cut, stands within P1's (the saw's Z0), so its ledge stays inside {{cad.top_notch_ledge_min_in:.3dot}}–{{cad.top_notch_ledge_max_in:.3dot}}. Over: brush the riser and bars, reseat, tap down while closing, sweep again. Over twice: that bar to a later load, another of its x in. That one over too: the riser is out across its width; bars out, make a new riser (Setups 1 and 2), then this setup again from its first op."
 gauge_checks = "other"
 
 [[setups.operations]]
