@@ -71,11 +71,6 @@ quantity = 20
 # test_ch_rocker_hub_drawing binds both).
 land_min_in = 0.3978
 land_max_in = 0.3993
-# Every strap hole as its traveler proves it: the .400 minus pin enters, the
-# .401 minus pin does not (ch_rocker_hub_land.STRAP_HOLE_PROVEN, owner ruling
-# 2026-11-30; test_ch_rocker_hub_drawing binds both).
-strap_hole_min_in = 0.3998
-strap_hole_max_in = 0.4008
 stock_dia_in = 0.5
 # The piece Setup 1 saws off the bar: it makes the 20 hubs (prechips'
 # parts_per_bar) and, at the first pull, leaves about 9 in behind the jaw
@@ -204,16 +199,16 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Finish the land over the same length in light passes to the aim Ø{{process.land_min_in:.4dot}}–{{process.land_max_in:.4dot}}, the turning target that leaves the drawing's clearance in every strap hole: the strap traveler proves each Ø{{process.strap_hole_min_in:.4dot}}–{{process.strap_hole_max_in:.4dot}} (the .400 minus pin enters, the .401 does not). Mike each hub's land; once in the aim, slide a finished MHA-CH-13 strap onto the bar end and over it by hand."
+instruction = "Finish the land over the same length in light passes to the aim Ø{{process.land_min_in:.4dot}}–{{process.land_max_in:.4dot}}, which clears every MHA-CH-13 hole {{cad.outer_clearance_min_in:.4dot}}–{{cad.outer_clearance_max_in:.4dot}}. Mike each hub's land; once in the aim, slide a finished MHA-CH-13 strap onto the bar end and over it by hand."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "The strap slides over each land by hand, no force, no shake (the drawing's {{cad.outer_clearance_min_in:.4dot}}–{{cad.outer_clearance_max_in:.4dot}} clearance). The rocker arm traveler (MHA-CH-06, Setup 1) pairs each hub with a strap and accepts the pair at its dry fit."
+inspection = "Each land miked in the aim; the strap slides over it by hand, no force."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the strap will not slide over a land: another light pass, then Op 40's check again. If it slides but shakes: part both hubs off and scrap them; pull the piece and start the pair again from Op 20 (if the piece runs short, saw another, Setup 1)."
+instruction = "If the strap will not slide over a land: mike it again; over the aim, another light pass, then Op 40's check again; in the aim, try another finished strap. A land under the aim: part both hubs off and scrap them; pull the piece and start the pair again from Op 20 (if the piece runs short, saw another, Setup 1)."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -221,7 +216,7 @@ speed_kind = "spindle"
 tool = "centre"
 drilling = "none"
 sizing = "other"
-instruction = "Spot the centre from the tailstock, about Ø.18 across the countersink: under the D drill, so the drill removes it."
+instruction = "First pull only: spot the centre from the tailstock, about Ø.18 across the countersink: under the D drill, so the drill removes it. Every later pull's faced end already has the last D hole in it."
 settings = "lathe-centre-1018"
 cut_diameter_mm = 2.778
 
@@ -231,7 +226,7 @@ speed_kind = "spindle"
 tool = "drill-d"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
-instruction = "Feed the D drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill until the scale reads {{cad.run_in:.2dot}}, backing fully out to clear chips every {{cad.bore_dia_mm:in.2dot}} in: the drill's full diameter then runs through both hubs and past the second parting line."
+instruction = "Feed the D drill in until its lips just touch the rim of the spot (later pulls: of the hole already there) and zero the tailstock quill scale there. Drill until the scale reads {{cad.run_in:.2dot}}, backing fully out to clear chips every {{cad.bore_dia_mm:in.2dot}} in: the drill's full diameter then runs through both hubs and past the second parting line."
 diagram = { file = "diagrams/bar-drill.svg", alt = "The D drill from the tailstock, to scale, at the end of its cut: its full diameter through both hubs and past the second parting line." }
 settings = "lathe-drill-d-1018"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"

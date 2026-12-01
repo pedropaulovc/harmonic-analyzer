@@ -180,6 +180,4 @@ def test_the_traveler_land_window_reads_the_drawing_clearance() -> None:
     nominal = rocker.HUB_DIA / 25.4
     assert p["land_min_in"] == pytest.approx(nominal + land.LAND_WINDOW[0] / 25.4)
     assert p["land_max_in"] == pytest.approx(nominal + land.LAND_WINDOW[1] / 25.4)
-    assert p["strap_hole_min_in"] == pytest.approx(nominal + land.STRAP_HOLE_PROVEN[1] / 25.4)
-    assert p["strap_hole_max_in"] == pytest.approx(nominal + land.STRAP_HOLE_PROVEN[0] / 25.4)
     assert "plug-gauges-" not in plan_text

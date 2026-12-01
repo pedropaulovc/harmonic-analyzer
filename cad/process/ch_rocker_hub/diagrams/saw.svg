@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" font-family="sans-serif" font-size="13">
   <!-- Setup 1, from the front, 1 in = 50 px: the Ø.50 bar (stock_dia_in, 25 px)
        and the 10 in piece (bar_length_in, 500 px) to scale. The saw is not on
-       record: its vise and blade are drawn schematic (the blade's thickness
+       record: its bed, vise and blade are drawn schematic (the blade's thickness
        exaggerated); the rest of the bar runs on past the view. -->
   <rect class="paper" x="0" y="0" width="760" height="240"/>
   <text class="title" x="20" y="20">Setup 1: the Ø{{process.stock_dia_in:.2dot}} bar on the saw (1 in = 50 px; the saw schematic)</text>
+  <rect class="fixture-table" x="430" y="66" width="330" height="114"/>
   <rect class="fixture-vise" x="580" y="85" width="140" height="25"/>
   <rect class="fixture-vise" x="580" y="135" width="140" height="25"/>
   <rect class="part-rest" x="536" y="110" width="224" height="25"/>
@@ -16,4 +17,7 @@
   <text class="label" x="60" y="196">{{process.bar_length_in:g}} in piece (bar end): the {{cad.parts_per_bar:d}} hubs</text>
   <text class="label" x="586" y="76">saw vise on the bar</text>
   <text class="label" x="544" y="60">blade</text>
+  <line class="leader" x1="600" y1="206" x2="640" y2="176"/>
+  <circle class="leader-dot" cx="640" cy="176" r="2"/>
+  <text class="label" x="560" y="222">saw bed, under the bar</text>
 </svg>
