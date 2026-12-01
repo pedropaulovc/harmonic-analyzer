@@ -12,7 +12,6 @@
   <line class="arrow" x1="384.5" y1="58" x2="384.5" y2="88"/>
   <line class="arrow" x1="374.5" y1="88" x2="374.5" y2="58"/>
   <text class="datum-label" x="210" y="184" text-anchor="end">Z0 the plate's top</text>
-  <text class="label" x="216" y="360">the blank, top up (U down), on the spoil plate; the pivot block under the plate (cut short)</text>
   <text class="label" x="556" y="60">the .2510 reamer, in and</text>
   <text class="label" x="556" y="76">out at feed: its tip</text>
   <text class="label" x="556" y="92">{{process.ream_past_mm:in.3dot}} into the plate</text>

@@ -13,7 +13,6 @@
   <path class="cutter" d="M299.96 52L299.96 266.01L290.91 271.44L281.87 266.01L281.87 52L290.91 49Z"/>
   <line class="arrow" x1="267.87" y1="58" x2="267.87" y2="88"/>
   <text class="datum-label" x="210" y="184" text-anchor="end">Z0 the plate's top</text>
-  <text class="label" x="216" y="360">the blank, top up (U down), on the spoil plate; the pivot block under the plate (cut short)</text>
   <text class="label" x="556" y="60">#43 down through the</text>
   <text class="label" x="556" y="76">hold-down hole, {{process.holddown_seat_depth_mm:in.3dot}} into</text>
   <text class="label" x="556" y="92">the plate, pecks of {{process.peck_43_mm:in.3dot}}</text>

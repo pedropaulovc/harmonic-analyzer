@@ -5,8 +5,6 @@
   <rect class="part-kept" x="40" y="200" width="333.83" height="38.1"/>
   <rect class="fixture-support" x="40" y="238.1" width="77.45" height="76.2"/>
   <rect class="hidden" x="40" y="120.07" width="77.45" height="194.23"/>
-  <text class="label" x="44" y="96.07">moving jaw (in front,</text>
-  <text class="label" x="44" y="112.07">outline); parallel below</text>
   <rect class="fixture-support" x="239.97" y="238.1" width="114.3" height="9"/>
   <rect class="fixture-support" x="262.82" y="247.1" width="68.6" height="67.2"/>
   <rect class="holes" x="213.03" y="200" width="18.29" height="38.1"/>
@@ -17,8 +15,4 @@
   <text class="label" x="380" y="68">the top face, its point at Z{{process.drill_31_tip_mm:in.4dot}}</text>
   <line class="leader" x1="376" y1="48" x2="233.32" y2="116"/>
   <circle class="leader-dot" cx="233.32" cy="116" r="2"/>
-  <text class="label" x="380" y="280">pivot end's machinist's jack (schematic),</text>
-  <text class="label" x="380" y="296">on the table, 5/8 in nearer you</text>
-  <line class="leader" x1="376" y1="276" x2="331.42" y2="272"/>
-  <circle class="leader-dot" cx="331.42" cy="272" r="2"/>
 </svg>

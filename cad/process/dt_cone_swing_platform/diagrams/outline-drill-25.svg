@@ -9,8 +9,7 @@
   <path class="cutter" d="M331.9 52L331.9 285.6L316.71 294.73L301.52 285.6L301.52 52L309.12 49L316.71 52L324.31 49Z"/>
   <line class="arrow" x1="287.52" y1="58" x2="287.52" y2="88"/>
   <text class="datum-label" x="210" y="184" text-anchor="end">Z0 the plate's top</text>
-  <text class="label" x="216" y="306">the blank, top up (U down), on the spoil plate; 2 in of air under the plate</text>
-  <text class="label" x="216" y="322">here (the pivot block stands .65 in nearer you)</text>
+  <text class="label" x="216" y="306">2 in of air under the plate here (the pivot block stands .65 in nearer you)</text>
   <text class="label" x="556" y="60">#25 down through the</text>
   <text class="label" x="556" y="76">wedge screw's hole and the</text>
   <text class="label" x="556" y="92">plate, pecks of {{process.peck_25_mm:in.3dot}};</text>

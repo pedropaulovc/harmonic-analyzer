@@ -25,10 +25,4 @@
   <text class="label" x="400" y="392">past the top face; the hole runs through into air</text>
   <line class="leader" x1="396" y1="356" x2="211.98" y2="319.05"/>
   <circle class="leader-dot" cx="211.98" cy="319.05" r="2"/>
-  <text class="label" x="20" y="230">moving jaw (in front, outline)</text>
-  <text class="label" x="20" y="246">and parallel, right</text>
-  <text class="label" x="20" y="372">marked end's jack (schematic)</text>
-  <text class="label" x="20" y="388">on a 1-2-3 block</text>
-  <line class="leader" x1="100" y1="362" x2="145.72" y2="345"/>
-  <circle class="leader-dot" cx="145.72" cy="345" r="2"/>
 </svg>

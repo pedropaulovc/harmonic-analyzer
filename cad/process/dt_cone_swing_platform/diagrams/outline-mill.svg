@@ -35,19 +35,10 @@
   <text class="label" x="30" y="522.19">{{process.outline_level_mm:in.3dot}} round the outline {{process.finish_stock_mm:in.3dot}} outside the line, anticlockwise (G3), and the finish pass</text>
   <line class="leader" x1="140" y1="494.19" x2="74.52" y2="304.62"/>
   <circle class="leader-dot" cx="74.52" cy="304.62" r="2"/>
-  <text class="label" x="420" y="470.19">1-2-3 blocks under the plate (dashed</text>
-  <text class="label" x="420" y="486.19">under the blank): left pair, pivot block</text>
-  <line class="leader" x1="560" y1="458.19" x2="586.55" y2="309.62"/>
-  <circle class="leader-dot" cx="586.55" cy="309.62" r="2"/>
-  <line class="leader" x1="416" y1="466.19" x2="89.05" y2="381.69"/>
-  <circle class="leader-dot" cx="89.05" cy="381.69" r="2"/>
-  <text class="label" x="200" y="470.19">step clamps on the left blocks</text>
-  <line class="leader" x1="196" y1="466.19" x2="89.05" y2="382.31"/>
-  <circle class="leader-dot" cx="89.05" cy="382.31" r="2"/>
-  <text class="label" x="110" y="42.69">1/4-20 SHCS ends in the post taps</text>
-  <line class="leader" x1="150" y1="46.69" x2="146.82" y2="226.44"/>
-  <circle class="leader-dot" cx="146.82" cy="226.44" r="2"/>
-  <text class="label" x="740" y="42.69" text-anchor="end">#4-40 hold-down and #10-24 wedge screw heads</text>
-  <line class="leader" x1="560" y1="46.69" x2="624.47" y2="203.06"/>
-  <circle class="leader-dot" cx="624.47" cy="203.06" r="2"/>
+  <text class="label" x="740" y="42.69" text-anchor="end">#10-24 wedge screw head</text>
+  <line class="leader" x1="600" y1="46.69" x2="627.6" y2="198.2"/>
+  <circle class="leader-dot" cx="627.6" cy="198.2" r="2"/>
+  <text class="label" x="740" y="470.19" text-anchor="end">#4-40 hold-down screw head</text>
+  <line class="leader" x1="620" y1="458.19" x2="620.41" y2="287"/>
+  <circle class="leader-dot" cx="620.41" cy="287" r="2"/>
 </svg>

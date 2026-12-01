@@ -706,7 +706,7 @@ instruction = "Counterbore shallow, its Ø inside the band: `G10 L20 P1 Z(the DR
 # the bar, the collet, the tap guide's 3 1/8 in and 1 in to bring the point
 # down onto the wrench.
 [[setups.operations]]
-instruction = "Stop check before the tap files: the 1/4-20 tap in the T-handle wrench, its point to the wrench's centre hole at most {{process.tap_wrench_reach_max_mm:in.2f}} in (calipers), or it will not fit under the tap guide. Over: skip Ops 180–200; in Op 210, after unclamping and before the deburr, tap both post holes at the bench from U: the blank on its edges in the bench vise between scrap wood blocks, the tap square against the combination square's blade, until its full threads show past the top face."
+instruction = "Stop check before the tap files: the 1/4-20 tap in the T-handle tap wrench with the centre hole in its top (the one the #4-40 tap uses in Setup 4), its point to the wrench's centre hole at most {{process.tap_wrench_reach_max_mm:in.2f}} in (calipers), or it will not fit under the tap guide. Over: skip Ops 180–200; in Op 210, after unclamping and before the deburr, tap both post holes at the bench from U: the blank on its edges in the bench vise between scrap wood blocks, the tap square against the combination square's blade, until its full threads show past the top face."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -1032,7 +1032,7 @@ speed_kind = "other"
 tool = "tap-1-4-20"
 drilling = "none"
 sizing = "other"
-instruction = "Run the 1/4-20 tap through both post taps again by hand to clear the burrs; wash off the oil and chips."
+instruction = "Run the 1/4-20 tap through both post taps again by hand to clear the burrs; blow out the chips (the alcohol wipe before blackening takes off the oil)."
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
