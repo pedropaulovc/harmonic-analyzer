@@ -76,12 +76,10 @@ HANGER_PIN_MACHINE_X = WHEEL_BAR_X0 + HANGER_PIN_X
 
 # Wheel-axle bore: drilled 3/16 through at the wheel station (owner ruling
 # 2026-11-24, fit audit question 18; the owned drill index's 3/16,
-# shop-equipment tools.drill-3-16). AXLE_BORE_BAND is that drill's DRILLED
-# HOLES row (+.004/0); the sheet prints the bond's tighter LIMIT
-# (mg_wheel_bar_spec.AXLE_BORE_LIMITS, owner ruling 2026-12-01, traveler
-# campaign Q8). The 3/16 mg-wheel-axle is bonded in it with LOCTITE 638
-# (mg_wheel_group.BAR_BOND_GAP), its back end near the back face
-# (mg_wheel_axle_spec).
+# shop-equipment tools.drill-3-16), the DRILLED HOLES row's +.004/0 its
+# analysis band (the sheet prints the drill, no band). The 3/16
+# mg-wheel-axle is bonded in it with LOCTITE 638 (mg_wheel_group.BAR_BOND_GAP),
+# its back end near the back face (mg_wheel_axle_spec).
 WHEEL_X = 53.0  # magnifying-wheel centre, machine x
 AXLE_BORE_X = WHEEL_X - WHEEL_BAR_X0  # -56
 AXLE_BORE_DRILL = "3/16"
