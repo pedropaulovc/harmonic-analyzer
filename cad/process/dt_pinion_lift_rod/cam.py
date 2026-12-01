@@ -60,6 +60,9 @@ JAW_DEPTH_MM = IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
 
+# The height gauge's and the calipers' read: the apex windows round inward to it.
+READ_STEP_IN = 0.001
+
 
 def _plan_operations(plan: dict[str, Any]):
     for setup in plan["setups"]:
@@ -161,6 +164,43 @@ def _flat(xs: list[float], half: float, depth: float, clear: float) -> list[str]
     return lines + [f"G0 Z{_r(clear):.3f}"]
 
 
+def _crown_windows(plan: dict[str, Any], f: dict[str, Any]) -> None:
+    """The plan's apex-read windows: the crown's height R − √(R² − r²) runs
+    from the greatest radius of the far end's band on the least O.D. to the
+    least radius on the largest; a length read from the apex holds its
+    root-referenced band for any crown in it from the least station plus the
+    tallest crown to the greatest plus the shallowest, rounded inward to the
+    .001 the height gauge and calipers read."""
+    far, outer = f["far_end"], f["outer"]
+    (r_lo, r_hi), (d_lo, d_hi) = far["radius"], outer["dia"]
+    tall = r_lo - math.sqrt(r_lo**2 - (d_hi / 2) ** 2)
+    short = r_hi - math.sqrt(r_hi**2 - (d_lo / 2) ** 2)
+    p = plan["parameters"]
+    for key, cap in (("crown_height_min_in", short), ("crown_height_max_in", tall)):
+        if not math.isclose(p[key], round(cap / IN, 4), abs_tol=1e-9):
+            raise ValueError(f"process.{key} {p[key]:g}, the crown is {cap / IN:.4f}")
+    for key, band in (
+        ("apex_length", far["body_length"]),
+        ("flat_back_apex", f["flat_back"]["station"]),
+        ("flat_front_apex", f["flat_front"]["station"]),
+    ):
+        low = math.ceil((band[0] + tall) / IN / READ_STEP_IN - 1e-6) * READ_STEP_IN
+        high = math.floor((band[1] + short) / IN / READ_STEP_IN + 1e-6) * READ_STEP_IN
+        if low > high:
+            raise ValueError(f"{key}: no apex window holds the root band for every crown")
+        for end, value in (("min", low), ("max", high)):
+            if not math.isclose(p[f"{key}_{end}_in"], value, abs_tol=1e-9):
+                raise ValueError(
+                    f"process.{key}_{end}_in {p[f'{key}_{end}_in']:g}, the recipe "
+                    f"computes {value:.3f}"
+                )
+            _agree(plan, f"{key}_{end}_mm", value * IN)
+        if key == "apex_length" and not math.isclose(
+            p["apex_length_in"], round((low + high) / 2, 3), abs_tol=1e-9
+        ):
+            raise ValueError("process.apex_length_in is not the window's middle")
+
+
 def context(
     features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any], step_path: str
 ) -> dict[str, Any]:
@@ -189,6 +229,7 @@ def context(
     length = abs(apex("far_end") - apex("datum_end"))
     if not math.isclose(p["stock_dia_in"] * IN, dia, abs_tol=1e-6):
         raise ValueError(f"process.stock_dia_in is not the O.D. Ø{dia:.4f}")
+    _crown_windows(plan, f)
 
     em = _shop_tool(plan, shop, "em-eighth")["diameter_mm"]
     # The vise picture draws the end mill from the plan's restatement.

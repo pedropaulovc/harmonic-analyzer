@@ -126,6 +126,19 @@ hole_pin_min_in = 0.129
 hole_pin_max_in = 0.133
 hole_min_mm = 3.2766
 hole_max_mm = 3.3782
+# HOLE WEB .076 MIN (cad pad_wing hole_web_min) is the web from the hole's
+# edge to the wing's inside corner, where the wing's face meets the strip's
+# forward edge: the strip runs on past the face aft of that corner, so the
+# face is no edge opposite the hole's centre. The corner stands forward of
+# the hole's centre by the strip's width less the hole's station from the
+# aft edge (the pad's width less its station from the forward edge), at
+# least .24 − (.39 − .18) = .03 on Ops 240–250's bands; with the face no
+# nearer than .14 and the hole no larger than .133 the web is at least
+# √(.14² + .03²) − .133/2 = .0766 (cam.py recomputes each and refuses bands
+# that leave it under the drawing's minimum).
+hole_web_min_in = 0.076
+web_corner_forward_min_in = 0.03
+web_least_in = 0.0766
 # Setup 3's rough marks, each from the hole's centre: a nominal edge's
 # station (the pad's end .18, the pad's forward edge .19, the aft edge .19,
 # the wing's face .15 toward the tip, the strip's forward edge .06 forward,
@@ -478,7 +491,7 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "File the pad's end square to the strip, the #30 drill's shank pushed through the hole, reading with the calipers from the pad's end to the shank's far side."
-diagram = { file = "diagrams/readings.svg", alt = "To scale, the piece from above, pad end left: the #30 drill's shank in the hole and the calipers readings over it (the pad's end, its forward edge, the wing's face), the pad's and the strip's widths, the tip and the two bend marks from the pad's end." }
+diagram = { file = "diagrams/readings.svg", alt = "To scale, the piece from above, pad end left: the #30 drill's shank in the hole and the calipers readings over it (the pad's end, its forward edge, the wing's face), the pad's and the strip's widths, the hole web from the hole to the wing's inside corner, the tip and the two bend marks from the pad's end." }
 inspection = "Reading {{process.end_reading_min_in:.3dot}}–{{process.end_reading_max_in:.3dot}}: the hole {{cad.hole_x_min_in:.2dot}}–{{cad.hole_x_max_in:.2dot}} from the pad's end."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.hole_x_band_mm}}" }]
 
@@ -497,7 +510,7 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "File the wing's face square across, the shank in the hole, reading from the face to the shank's far side; then the strip's forward edge from the wing to the tip, reading the strip's width from the aft edge. File the corner where they meet sharp with the file's edge."
-inspection = "Wing reading {{process.wing_reading_min_in:.3dot}}–{{process.wing_reading_max_in:.3dot}} (the face {{cad.pad_wing_length_min_in:.2dot}}–{{cad.pad_wing_length_max_in:.2dot}} from the hole); strip width {{cad.strip_edge_width_min_in:.2dot}}–{{cad.strip_edge_width_max_in:.2dot}}; the corner under the loupe: no radius over R{{cad.pad_relief_radius_max_in:.3dot}}."
+inspection = "Wing reading {{process.wing_reading_min_in:.3dot}}–{{process.wing_reading_max_in:.3dot}} (the face {{cad.pad_wing_length_min_in:.2dot}}–{{cad.pad_wing_length_max_in:.2dot}} from the hole); strip width {{cad.strip_edge_width_min_in:.2dot}}–{{cad.strip_edge_width_max_in:.2dot}}; corner (loupe) R{{cad.pad_relief_radius_max_in:.3dot}} max. With Op 240's these hold HOLE WEB {{process.hole_web_min_in:.3dot}} MIN, hole to the wing's inside corner, ≥ {{cad.strip_edge_width_min_in:.2dot}} − ({{cad.pad_edge_width_max_in:.2dot}} − {{cad.hole_z_min_in:.2dot}}) = {{process.web_corner_forward_min_in:.2dot}} forward of the hole's centre: √({{cad.pad_wing_length_min_in:.2dot}}² + {{process.web_corner_forward_min_in:.2dot}}²) − {{process.hole_pin_max_in:.3dot}}/2 = {{process.web_least_in:.4dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pad_wing_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.strip_edge_width_band_mm}}" }]
 
 [[setups.operations]]
