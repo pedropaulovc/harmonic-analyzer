@@ -1,6 +1,6 @@
 machinist_exceptions:
   - id: TV-001
     where: "Setup 5, the hub-hole pin check after the burr stoning (the .400 and .401 minus pins), its scrap Stop, and the 'Pin gauges .400 and .401 minus' tools entry"
-    finding: "The reamed hub hole is gated .3998-.4008 by a .400 GO and a .401 NO-GO minus pin, with scrap on either failing, while the drawing prints Ø.400 REAM THRU with no band (MHA-CH-12 is turned to the hole)"
-    reason: "Owner ruling Pedro 2026-11-30, traveler campaign Q2 option 3: the strap traveler adds '.401 minus pin does not enter'; the hub hole is proven .3998-.4008 so MHA-CH-12's lot aim .3978-.3993 holds the drawing's .0005-.0030 clearance. The scrap on either pin is the ruling's fail action. Scoped to this one check."
+    finding: "The reamed hub hole is gated .3998-.4010 by a .400 GO and a .401 NO-GO minus pin (ZZ minus pins run +0/-.0002), with scrap on either failing, while the drawing prints Ø.400 REAM THRU with no band (MHA-CH-12 is turned to the hole)"
+    reason: "Owner ruling Pedro 2026-11-30, traveler campaign Q2 option 3: the strap traveler adds '.401 minus pin does not enter', proving the hub hole so MHA-CH-12's lot aim holds the drawing's .0005-.0030 clearance. The minus pins prove .3998-.4010 (ch_rocker_hub_land.STRAP_HOLE_PROVEN), and the hub lot aim is Ø.3980-.3993 against it (#3967). The scrap on either pin is the ruling's fail action. Scoped to this one check."
     kind: accept
