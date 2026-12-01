@@ -3,7 +3,8 @@
 ``swTolLIMIT`` prints the upper limit over the lower and no nominal.  Where
 the model sits at the lower limit (a chamfer cut to its least leg, its upper
 limit the title block's cap: ruling Q10, auto-selected after timeout
-2026-12-01, owner may reverse), the lower deviation is zero and the upper is
+2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent,
+owner review #2144), the lower deviation is zero and the upper is
 the band's width; ``_limit_tolerance.set_limits`` keeps its nominal strictly
 inside the limits, so it cannot carry this case without moving the model.
 The two limits print at the caller's places.  Separate (as
