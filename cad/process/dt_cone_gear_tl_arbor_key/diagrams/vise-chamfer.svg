@@ -1,34 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
-  <!-- Scale 1 in = 800 px: the 1/16 key stock (blank_width_in .0625) is 50 px square, seen end-on; B up, 1/32 in (25 px) above the jaw tops (Op 40). The chamfer's legs are .010 (8 px), filed to the scribed lines .010 down each side face and .010 in from B's edge; the limit lines are .015 (12 px). The soft jaws and the file's section are not on record: drawn schematic. The file is drawn at 45 degrees on the first edge's chamfer; its stroke runs along the bar, into the page. -->
+  <!-- From above, 1 in = 320 px: the 1/16 key stock (blank_width_in .0625) is 20 px wide; its laid-out end stands 1/2 in (160 px) out past the soft jaws' end; the witness line is 5/16 in (100 px) from the end, so the file's near edge stays 3/16 in (60 px) clear of the jaws. The jaws' depth and the 8 in smooth file's face width are not on record: drawn schematic (the file 3/4 in wide, its length broken). The file lies at 45 degrees on B's front edge, stroked square across the bar. Section, 1 in = 800 px (bar 50 px square, chamfer legs .010 = 8 px), cut through the file looking toward the bar end: the jaws are behind the cut, nothing under the file. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="22">Setup 1, Op 40: chamfer B's first edge to its lines, the bar seen end-on (1 in = 800 px)</text>
-  <path class="clamp" d="M195 380L195 250L305 250L305 380L297.67 377L290.33 380L283 377L275.67 380L268.33 377L261 380L253.67 377L246.33 380L239 377L231.67 380L224.33 377L217 380L209.67 377L202.33 380Z"/>
-  <path class="clamp" d="M355 380L355 250L465 250L465 380L457.67 377L450.33 380L443 377L435.67 380L428.33 377L421 380L413.67 377L406.33 380L399 377L391.67 380L384.33 377L377 380L369.67 377L362.33 380Z"/>
-  <text class="label-on-clamp" x="207" y="366">soft jaw</text>
-  <text class="label-on-clamp" x="367" y="366">soft jaw</text>
-  <polygon class="part-kept" points="313,225 355,225 355,275 305,275 305,233"/>
-  <polygon class="part-removed" points="305,225 313,225 305,233"/>
-  <line class="datum" x1="280" y1="233" x2="305" y2="233"/>
-  <line class="datum" x1="280" y1="237" x2="305" y2="237"/>
-  <line class="datum" x1="313" y1="190" x2="313" y2="225"/>
-  <line class="datum" x1="317" y1="190" x2="317" y2="225"/>
-  <text class="datum-label" x="276" y="225" text-anchor="end">side-face lines .010 and .015:</text>
-  <text class="datum-label" x="276" y="241" text-anchor="end">filed to .010, .015 the limit</text>
-  <line class="leader" x1="372" y1="176" x2="319" y2="194"/>
-  <circle class="leader-dot" cx="319" cy="194" r="2"/>
-  <text class="datum-label" x="376" y="168">lines on B .010 and .015 in from the edge:</text>
-  <text class="datum-label" x="376" y="184">filed to .010, .015 the limit</text>
-  <text class="label" x="362" y="240">B (up)</text>
-  <path class="cutter" d="M304 234L318 220L300 202L286 216Z"/>
-  <text class="arrow" x="302" y="224" font-size="16" text-anchor="middle">⊗</text>
-  <line class="leader" x1="200" y1="156" x2="292" y2="214"/>
-  <circle class="leader-dot" cx="292" cy="214" r="2"/>
-  <text class="label" x="20" y="132">8 in smooth file at 45° (section schematic),</text>
-  <text class="label" x="20" y="148">stroked along the bar (⊗, into the page), light</text>
-  <line class="dims" x1="359" y1="225" x2="499" y2="225"/>
-  <line class="dims" x1="469" y1="250" x2="499" y2="250"/>
-  <line class="dims" x1="489" y1="225" x2="489" y2="250"/>
-  <text class="label" x="507" y="242">B 1/32 above the jaw tops,</text>
-  <text class="label" x="507" y="258">gripped on the two side faces</text>
-  <text class="label" x="200" y="408">the 1/16 square bar end-on; the scribed inch lies in the jaws</text>
+  <text class="title" x="20" y="22">Setup 1, Op 40: chamfer B's front edge on the bar's end, from above (1 in = 320 px)</text>
+  <path class="clamp" d="M20 140L260 140L260 200L20 200L23 190L20 180L23 170L20 160L23 150Z"/>
+  <path class="clamp" d="M20 220L260 220L260 280L20 280L23 270L20 260L23 250L20 240L23 230Z"/>
+  <text class="label-on-clamp" x="40" y="176">soft jaw (back)</text>
+  <text class="label-on-clamp" x="40" y="256">soft jaw (front)</text>
+  <path class="part-rest" d="M20 200L320 200L320 220L20 220L23 213L20 207Z"/>
+  <rect class="part-kept" x="320" y="200" width="100" height="20"/>
+  <rect class="part-removed" x="320" y="217" width="100" height="3"/>
+  <text class="label" x="170" y="214">B (up)</text>
+  <path class="cutter" fill-opacity="0.5" d="M320 120L560 120L557 113L560 106L320 106L323 113Z M320 120L560 120L560 320L320 320Z M320 320L560 320L557 327L560 334L320 334L323 327Z"/>
+  <line class="datum" x1="320" y1="192" x2="320" y2="228"/>
+  <line class="leader" x1="300" y1="94" x2="320" y2="194"/>
+  <circle class="leader-dot" cx="320" cy="194" r="2"/>
+  <text class="datum-label" x="300" y="88" text-anchor="end">witness line 5/16 from the end</text>
+  <text class="arrow" x="574" y="226" font-size="22" text-anchor="middle">↑</text>
+  <text class="label" x="586" y="104">8 in smooth file at 45° on</text>
+  <text class="label" x="586" y="120">B's front edge, stroked</text>
+  <text class="label" x="586" y="136">across the bar (↑),</text>
+  <text class="label" x="586" y="152">its near edge on the line</text>
+  <line class="dims" x1="260" y1="284" x2="260" y2="380"/>
+  <line class="dims" x1="420" y1="224" x2="420" y2="400"/>
+  <line class="dims" x1="320" y1="338" x2="320" y2="380"/>
+  <line class="dims" x1="260" y1="396" x2="420" y2="396"/>
+  <line class="dims" x1="260" y1="376" x2="320" y2="376"/>
+  <text class="label" x="190" y="372" text-anchor="middle">3/16 clear of the jaws</text>
+  <text class="label" x="340" y="412" text-anchor="middle">1/2 out past the jaws' end</text>
+  <polygon class="part-kept" points="650,230 692,230 700,238 700,280 650,280"/>
+  <polygon class="part-removed" points="692,230 700,230 700,238"/>
+  <line class="datum" x1="692" y1="222" x2="692" y2="230"/>
+  <line class="datum" x1="700" y1="238" x2="708" y2="238"/>
+  <polygon class="cutter" points="652,190 740,278 751.3,266.7 663.3,178.7"/>
+  <text class="arrow" x="676" y="174" font-size="18" text-anchor="middle">↖</text>
+  <text class="label" x="660" y="272">B</text>
+  <text class="label" x="596" y="304">section at the file,</text>
+  <text class="label" x="596" y="320">toward the bar end</text>
+  <text class="label" x="596" y="336">(1 in = 800 px):</text>
+  <text class="label" x="596" y="352">.010 lines; nothing</text>
+  <text class="label" x="596" y="368">under the file</text>
 </svg>
