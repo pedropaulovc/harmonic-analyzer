@@ -613,7 +613,7 @@ NOTE_WIDTH = 58
 # flags states their limit after the fit (RELIEF_CORNER_TEXT).  The fit
 # names the shim washers that take up the shake at MHA-DT-00 (owner ruling
 # 2026-11-22, #3363 option B; note 1 amended by ruling Q9, auto-selected
-# after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144): the note takes a third row,
+# after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, precedent owner ruling 2026-11-22 #3363, owner review #2144): the note takes a third row,
 # its upper-left kept, its last row's ink still over the title block (0.066).
 RELIEF_FIT_TEXT = (
     "FIT TOP RELIEF DEPTH TO MHA-DT-VN-52 SHOULDER: SWINGS FREE. "
