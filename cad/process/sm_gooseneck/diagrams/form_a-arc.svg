@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" font-family="sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="760" height="560"/>
-  <!-- Hand picture, plan view, column at the top, to scale at 2.1 px/mm (generated from the plan's [parameters]: the plate 9.0 x 6.0 in, the arc's centre X0 Y0 113.52 mm from the left end and 50.988 in front of the back edge (back edge 42 deg above the arc's quarter), the bend radius 76.2, the 1/2 in end mill 12.7, the 1/4 in ball 6.35, the stud holes, the clamp points; the spoil board 9.5 x 6.5 in (spoil_margin_mm round the plate) dotted under it). The step clamps' straps and studs are not on record: drawn schematic. -->
+  <!-- Hand picture, plan view, column at the top, to scale at 2.1 px/mm (generated from the plan's [parameters]: the plate 9.0 x 6.0 in, the arc's centre X0 Y0 113.52 mm from the left end and 50.988 in front of the back edge (back edge 42 deg above the arc's quarter), the bend radius 76.2, the 1/2 in end mill 12.7, the 1/4 in ball 6.35, the stud holes, the clamp points; the spoil board 9.5 x 6.5 in (spoil_margin_mm round the plate) under it, fixture-plate fill). The step clamps' straps and studs are not on record: drawn schematic. -->
   <text class="title" x="20.0" y="18.0">Setup 3: the same file, the end mill cuts plate A's arc through, into the spoil board (plan, 2.1 px/mm)</text>
   <rect class="fixture-table" x="0" y="28" width="760" height="482"/>
-  <rect class="fixture-support" x="120.3" y="76.7" width="506.7" height="346.7"/>
+  <rect class="fixture-plate" x="120.3" y="76.7" width="506.7" height="346.7"/>
   <path class="part-kept" d="M133.6,410.0 L358.7,410.0 L358.7,356.5 A160.0,160.0 0 0 0 490.9,90.0 L133.6,90.0 Z"/>
   <path class="part-removed" d="M358.7,410.0 L385.3,410.0 L385.3,383.3 A186.7,186.7 0 0 0 524.9,90.0 L490.9,90.0 A160.0,160.0 0 0 1 358.7,356.5 Z"/>
   <path class="part-waste" d="M385.3,410.0 L613.7,410.0 L613.7,90.0 L524.9,90.0 A186.7,186.7 0 0 1 385.3,383.3 Z"/>
@@ -21,16 +21,11 @@
   <line class="datum" x1="362.0" y1="197.1" x2="382.0" y2="197.1"/>
   <line class="datum" x1="372.0" y1="187.1" x2="372.0" y2="207.1"/>
   <text class="datum-label" x="314.0" y="243.1">X0 Y0</text>
-  <line class="datum" x1="133.6" y1="356.0" x2="133.6" y2="380.0"/>
-  <text class="datum-label" x="20.0" y="422.0">left end: X touched off here</text>
-  <line class="leader" x1="133.6" y1="380.0" x2="127.6" y2="410.0"/>
-  <line class="datum" x1="276.0" y1="90.0" x2="300.0" y2="90.0"/>
-  <text class="datum-label" x="288.0" y="71.0" text-anchor="middle">back edge: Y touched off here</text>
   <text class="label-halo" x="556.5" y="323.1">waste</text>
   <text class="label-halo" x="425.3" y="131.1">lag screws</text>
   <line class="leader" x1="420.0" y1="480.0" x2="381.0" y2="445.7"/>
   <text class="label" x="424.0" y="486.0">1/2 in end mill, in from the front on X0</text>
   <text class="label" x="20.0" y="470.7">the arc: up the front at X0, round the arc</text>
   <text class="label" x="20.0" y="530.0">sm-gooseneck-01-form-a, same file: T1 cuts the arc through in four levels (arrow), hatched, the last .04 into the spoil board;</text>
-  <text class="label" x="20.0" y="548.0">the form and the waste stay on the board under their own clamps. Lag screws through the stud holes. Spoil board dotted.</text>
+  <text class="label" x="20.0" y="548.0">the form and the waste stay on the board under their own clamps. Lag screws through the stud holes.</text>
 </svg>

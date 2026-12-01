@@ -153,6 +153,34 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> N
         _context(plan)
 
 
+@pytest.mark.parametrize("spoil_cut_max_mm", [0.5, 1.2])
+def test_the_arc_cut_deeper_into_the_board_than_allowed_is_refused(spoil_cut_max_mm) -> None:
+    """The arc's last level goes 1.27 mm below the thinnest plate's
+    underside: a spoil_cut_max_mm under that is refused."""
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"]["spoil_cut_max_mm"] = spoil_cut_max_mm
+    with pytest.raises(ValueError, match="deeper into the spoil board than spoil_cut_max_mm"):
+        _context(plan)
+
+
+@pytest.mark.parametrize(
+    "washer_r_mm",
+    [
+        # A 2 in O.D. washer.
+        RECIPE.IN,
+        # A washer whose edge just passes the kerf's inner edge (the bend
+        # radius) beyond the farther stud hole.
+        FEATURES["features"]["bend"]["centreline_radius"]
+        - math.hypot(PLAN["parameters"]["stud_hole_x_mm"], PLAN["parameters"]["stud_hole_1_y_mm"])
+        + 0.01,
+    ],
+)
+def test_a_lag_screw_washer_reaching_the_arcs_kerf_is_refused(monkeypatch, washer_r_mm) -> None:
+    monkeypatch.setattr(RECIPE, "SCREW_WASHER_R_MM", washer_r_mm)
+    with pytest.raises(ValueError, match="washers reach .* into the arc's kerf"):
+        _context()
+
+
 def _seed(ctx: dict, op: str, pick, change) -> dict:
     """``ctx`` with the first line of operation ``op`` that ``pick`` accepts
     replaced by ``change(line)``."""
