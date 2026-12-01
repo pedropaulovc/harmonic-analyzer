@@ -499,7 +499,7 @@ instruction = "Over {{cad.top_face_height_max_in:.3dot}}: reclamp as before; `G1
 [[setups]]
 machine_kind = "other"
 title = "Rebate"
-uses = ["gauge-blocks", "probe"]
+uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"

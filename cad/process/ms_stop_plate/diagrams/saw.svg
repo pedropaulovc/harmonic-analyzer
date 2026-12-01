@@ -8,7 +8,7 @@
   <rect class="fixture-plate" x="270" y="150" width="108" height="150"/>
   <rect class="part-rest" x="378" y="150" width="4" height="150"/>
   <rect class="fixture-plate" x="382" y="150" width="108" height="150"/>
-  <path class="cutter" d="M180 120A460 460 0 0 1 580 120L580 60L180 60Z"/>
+  <path class="cutter" d="M180 120A460 460 0 0 0 580 120L580 60L180 60Z"/>
   <line class="arrow" x1="620" y1="70" x2="620" y2="140"/>
   <text class="label" x="60" y="360">saw's vise jaws</text>
   <line class="leader" x1="120" y1="350" x2="230" y2="290"/>
