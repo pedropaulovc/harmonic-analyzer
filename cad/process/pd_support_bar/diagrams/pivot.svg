@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 720" width="780" height="720" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, the section to scale at 4 px/mm at the pivot hole (X168.060 Y-14.500, posted pd-support-bar-05-back-csk), seen from the far end (on the right in the plan), the fixed jaw on the right; the plan at 1.5 px/mm. The bar turned over end for end, the back face up (Z0), F down. 1/4 in 90° chamfer mill (shop chamfer-mill-carbide-1-4-90): body Ø6.35 mm, its 90° point at csk_tip_mm -2.007, drawn as a sharp point (the tip's flat is not on record), short to a break line, the collet not drawn. The #29 hole and F's countersink (csk_dia_mm 4.0132, 90°: 0.279 mm deep) from Setup 3 drawn; in the plan the clamp holes 1 and 2 and the slots 3 and 4, already cut, drawn through. Three stacks 1.5 in high (riser_height_mm 38.1): 1 in + 1/2 in at the fixed jaw, 1 in + 1/2 in under the bottom edge and the two 3/4 in outside it under the .125 pin (Ø3.175 mm), the moving jaw on the pin. The pin's length is not on record: drawn 2 in, schematic. The vise jaws' thickness is not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm), jaw width 158.6738 mm (vise_jaw_width_mm); the parallels 1/8 in thick (parallel_thickness_mm), 4 in long (fixtures.parallels-lms-6745). -->
+  <!-- Hand picture, the section to scale at 4 px/mm at the pivot hole (X168.060 Y-14.500, posted pd-support-bar-05-back-csk), seen from the far end (on the right in the plan), the fixed jaw on the right; the plan at 1.5 px/mm. The bar turned over end for end, the back face up (Z0), F down. 1/4 in 90° chamfer mill (shop chamfer-mill-carbide-1-4-90): body Ø6.35 mm, its 90° point at csk_tip_mm -2.007, drawn as a sharp point (the tip's flat is not on record), short to a break line, the collet not drawn. The #29 hole and F's countersink (csk_dia_mm 4.0132, 90°: 0.279 mm deep) from Setup 3 drawn; in the plan the clamp holes 1 and 2 and the slots 3 and 4, already cut, drawn through. Three stacks 1.5 in high (riser_height_mm 38.1): 1 in + 1/2 in at the fixed jaw, 1 in + 1/2 in under the bottom edge and the two 3/4 in outside it under the 1/8 vise rod (Ø3.175 mm), the moving jaw on the rod. The vise rod (the shop's 1/8 in O1 drill rod) 6 in long, centred on the jaws. The vise jaws' thickness is not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm), jaw width 158.6738 mm (vise_jaw_width_mm); the parallels 1/8 in thick (parallel_thickness_mm), 4 in long (fixtures.parallels-lms-6745). -->
   <rect class="paper" x="0" y="0" width="780" height="720"/>
   <text class="title" x="20" y="24">pd-support-bar-05-back-csk: the chamfer mill countersinks the pivot hole's back mouth (to scale, 4 px/mm; plan 1.5 px/mm)</text>
   <rect class="fixture-vise" x="156.41" y="470" width="293.59" height="14"/>
@@ -32,7 +32,7 @@
   <text class="label" x="480" y="370">the #29 hole (Setup 3)</text>
   <line class="leader" x1="478" y1="366" x2="306.91" y2="327.6"/>
   <circle class="leader-dot" cx="306.91" cy="327.6" r="2"/>
-  <text class="label" x="480" y="400">three 1.5 in stacks; the .125 pin on</text>
+  <text class="label" x="480" y="400">three 1.5 in stacks; the 1/8 vise rod on</text>
   <text class="label" x="480" y="416">the outer one, the moving jaw on it</text>
   <line class="leader" x1="478" y1="396" x2="252.76" y2="430"/>
   <circle class="leader-dot" cx="252.76" cy="430" r="2"/>
@@ -44,7 +44,7 @@
   <text class="label-on-clamp" x="383.08" y="555" text-anchor="middle">fixed jaw</text>
   <text class="label-on-clamp" x="383.08" y="616.6" text-anchor="middle">moving jaw</text>
   <rect class="part-kept" x="45" y="560" width="680.47" height="37.83"/>
-  <rect class="fixture-support" x="344.98" y="597.83" width="76.2" height="4.76"/>
+  <rect class="fixture-support" x="268.79" y="597.83" width="228.6" height="4.76"/>
   <circle class="cutter" cx="297.09" cy="581.75" r="4.76"/>
   <circle class="holes" cx="62.34" cy="581" r="3.73"/>
   <circle class="holes" cx="114.84" cy="581" r="3.73"/>

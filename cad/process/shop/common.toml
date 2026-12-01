@@ -284,7 +284,7 @@ description = "#2 centre drill"
 description = "#29 (.136 in) drill"
 diameter_mm = 3.4544
 [tools.jig-tap-8-32-plug]
-description = "8-32 UNC plug tap; T-handle wrench"
+description = "8-32 UNC plug tap; small T-handle tap wrench with a centre hole in its top (for a tap guide's or a dead centre's point)"
 short = "#8-32 tap"
 tap_drill_mm = 3.4544
 [tools.jig-files]
