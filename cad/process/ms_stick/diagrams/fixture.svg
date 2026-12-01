@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Setup 2: the fixture bar on edge in the vise, its top faced (ms-stick-01-fixture-face). Left: seen from the bar's right end (looking toward -X), so +Y and the fixed jaw are on the right; 6 px/mm. Right: from above, 1.2 px/mm. Both views show T1 on ms-stick-01-fixture-face's second pass, Y −9.525 (pass 1 hangs over the fixed jaw's side): the 1/2 in end mill Ø12.7 (face_cutter_dia_mm) = 76.2 px left, 15.2 px right, its end on the faced top, Z −0.254; it stands 1.50 in out of the collet (half_mill_projection_mm), drawn short and broken off. Hand-drawn; styles: prechips.palette. -->
+<!-- Setup 2: the fixture bar on edge in the vise, its top faced (ms-stick-01-fixture-face); a jack screw on a 1-2-3 block under each overhang (from above only). Left: seen from the bar's right end (looking toward -X), so +Y and the fixed jaw are on the right; 6 px/mm. Right: from above, 1.2 px/mm. Both views show T1 on ms-stick-01-fixture-face's second pass, Y −9.525 (pass 1 hangs over the fixed jaw's side): the 1/2 in end mill Ø12.7 (face_cutter_dia_mm) = 76.2 px left, 15.2 px right, its end on the faced top, Z −0.254; it stands 1.50 in out of the collet (half_mill_projection_mm), drawn short and broken off. Hand-drawn; styles: prechips.palette. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <text class="title" x="12" y="20">Setup 2: fixture bar, top faced by ms-stick-01-fixture-face (left: seen from its right end; right: from above)</text>
   <g transform="translate(0,100)">
@@ -39,7 +39,17 @@
   <text class="label-on-clamp" x="530" y="150">fixed jaw (rear)</text>
   <rect class="clamp" x="478" y="195" width="190" height="60"/>
   <text class="label-on-clamp" x="524" y="232">moving jaw (front)</text>
+  <!-- Under each overhang, 3/4 in (22.9 px) in from the bar's end: a Little Giant jack screw (head 3/4 in, schematic; base taken as 1 in) on a 1-2-3 block lying flat (2 x 3 in, 61 x 91 px), drawn under the bar. -->
+  <rect class="fixture-support" x="382.4" y="142" width="61" height="91"/>
+  <rect class="fixture-support" x="702.6" y="142" width="61" height="91"/>
+  <circle class="fixture-support" cx="412.9" cy="187.5" r="15"/>
+  <circle class="fixture-support" cx="733.1" cy="187.5" r="15"/>
   <rect class="fixture-plate" x="390" y="180" width="366" height="15"/>
+  <circle class="hidden" cx="412.9" cy="187.5" r="11.4"/>
+  <circle class="hidden" cx="733.1" cy="187.5" r="11.4"/>
+  <text class="label" x="390" y="400">under each overhang, {{process.jack_inset_in:.2dot}} in from the end: a jack</text>
+  <text class="label" x="390" y="416">screw on a 1-2-3 block, snug under the bar</text>
+  <path class="leader" d="M750 392 L745 205"/>
   <!-- The two facing passes: right to left, then left to right. -->
   <line class="arrow" x1="770" y1="184" x2="380" y2="184"/>
   <line class="arrow" x1="380" y1="191" x2="770" y2="191"/>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Setup 6: the finished plate held by its edges; both faces, every edge, the chamfers and both holes take the brass black. Hand-drawn at 300 px/in; styles: prechips.palette. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300" font-family="Arial, Helvetica, sans-serif" font-size="13">
-  <text class="title" x="12" y="20">Setup 6: blacken (once the Brass Black is bought)</text>
+  <text class="title" x="12" y="20">Setup 6: blacken</text>
   <path class="part-kept" d="M144 240 L396 240 L396 84 L384 72 L156 72 L144 84 Z"/>
   <path class="active-face" d="M144 240 L396 240 L396 84 L384 72 L156 72 L144 84 Z"/>
   <circle class="holes" cx="351" cy="192" r="14.4"/>

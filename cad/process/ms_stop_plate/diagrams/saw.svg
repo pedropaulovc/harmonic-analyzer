@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Setup 1, Op 30, schematic (the saw's vise and the boards have no size on record): looking at the blade's face, the cut plane in the page. The .040 sheet stands between two scrap boards, the three clamped together in the saw's vise jaws on the saw bed; the blade (its lower rim only, an arc) coming down into them just outside the scribed line, on the waste side, fed down. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 1, Op 30: the sheet sawn out between two scrap boards in the saw's vise (schematic)</text>
+  <rect class="fixture-table" x="60" y="300" width="640" height="30"/>
+  <rect class="clamp" x="200" y="170" width="70" height="130"/>
+  <rect class="clamp" x="490" y="170" width="70" height="130"/>
+  <rect class="fixture-plate" x="270" y="150" width="108" height="150"/>
+  <rect class="part-rest" x="378" y="150" width="4" height="150"/>
+  <rect class="fixture-plate" x="382" y="150" width="108" height="150"/>
+  <path class="cutter" d="M180 120A460 460 0 0 0 580 120L580 60L180 60Z"/>
+  <line class="arrow" x1="620" y1="70" x2="620" y2="140"/>
+  <text class="label" x="60" y="360">saw's vise jaws</text>
+  <line class="leader" x1="120" y1="350" x2="230" y2="290"/>
+  <circle class="leader-dot" cx="230" cy="290" r="2"/>
+  <text class="label" x="280" y="360">the sheet between two scrap boards</text>
+  <line class="leader" x1="380" y1="348" x2="380" y2="290"/>
+  <circle class="leader-dot" cx="380" cy="290" r="2"/>
+  <text class="label" x="600" y="170">blade lowered by hand,</text>
+  <text class="label" x="600" y="186">just outside the line</text>
+</svg>

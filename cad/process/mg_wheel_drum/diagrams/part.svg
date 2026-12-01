@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Setup 1, Op 70. Side elevation from the operator's side, to scale at 250 px/in, held as in Op 10: the outside turned Ø.770 to Z-.44, the Ø.500 bore (125 px) drilled past the parting line, hidden. The P1 cutoff blade 1/16 wide (process.blade_width_in .0625 = 15.6 px), its tailstock-side face at Z-.364 (cad.part_off_in, 91 px from Z0), plunged from the operator's side mid-cut; the groove so far hatched. Blade body schematic, drawn short to a break line. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 1, Op 70: the parting blade parts the drum off .02 long (to scale, 250 px/in)</text>
+  <rect class="part-rest" x="90" y="90.6" width="217.5" height="218.8"/>
+  <rect class="part-rest" x="307.5" y="103.75" width="3.4" height="192.5"/>
+  <rect class="part-rest" x="310.9" y="103.75" width="15.6" height="171.25"/>
+  <rect class="part-removed" x="310.9" y="275" width="15.6" height="21.25"/>
+  <rect class="part-kept" x="326.5" y="103.75" width="91" height="192.5"/>
+  <rect class="fixture-vise" x="40" y="30" width="50" height="340"/>
+  <rect class="clamp" x="90" y="60.6" width="187.5" height="30"/>
+  <rect class="clamp" x="90" y="309.4" width="187.5" height="30"/>
+  <line class="hidden" x1="279.25" y1="137.5" x2="417.5" y2="137.5"/>
+  <line class="hidden" x1="279.25" y1="262.5" x2="417.5" y2="262.5"/>
+  <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
+  <path class="datum" d="M411 104.3L417.5 104.3L417.5 110.8Z"/>
+  <text class="datum-label" x="425" y="100">Z0</text>
+  <path class="cutter" d="M310.9 285L326.5 285L326.5 385L321 381L316 385L310.9 381Z"/>
+  <line class="arrow" x1="345" y1="370" x2="345" y2="315"/>
+  <line class="dims" x1="326.5" y1="60" x2="417.5" y2="60"/>
+  <line class="dims" x1="326.5" y1="52" x2="326.5" y2="68"/>
+  <line class="dims" x1="417.5" y1="52" x2="417.5" y2="68"/>
+  <text class="label" x="430" y="65">Z-{{cad.part_off_in:.4dot}} to the blade's tailstock-side face</text>
+  <text class="label" x="360" y="340">parting blade, {{process.blade_width_in:.4dot}} wide,</text>
+  <text class="label" x="360" y="356">fed in to the bore</text>
+  <text class="label" x="520" y="230">the drum</text>
+  <line class="leader" x1="516" y1="226" x2="400" y2="240"/>
+  <circle class="leader-dot" cx="400" cy="240" r="2"/>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Setup 2, Op 80. Detail at the tip, to scale at 1200 px/in (the blank broken off at the left): the thread blank Ø.108 (r 64.8 px), Z0 the tip's plane, the .15 stub beyond it on the dead centre (its 60 deg point in the Ø.08 centre hole; body schematic, broken short). The dome's three steps from the turned_shaft table (cad.dome_far_step_k): Z-.0210 to Ø.100, Z-.0140 to Ø.084, Z-.0070 to Ø.061, each plunged with the .020 grooving tool (24 px), its chuck-side edge on the step's Z, the wider tool also cutting into the stub past Z0; the last plunge drawn, fed in from the operator's side. Removed hatched. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 2, Op 80: the grooving tool plunges the dome's steps, the centre still in (detail, 1200 px/in)</text>
+  <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
+  <rect class="part-waste" x="395.6" y="135.2" width="164.4" height="129.6"/>
+  <rect class="part-waste" x="380" y="163.4" width="15.6" height="73.2"/>
+  <rect class="part-removed" x="354.8" y="135.2" width="8.4" height="4.8"/>
+  <rect class="part-removed" x="354.8" y="260" width="8.4" height="4.8"/>
+  <rect class="part-removed" x="363.2" y="135.2" width="8.4" height="14.4"/>
+  <rect class="part-removed" x="363.2" y="250.4" width="8.4" height="14.4"/>
+  <rect class="part-removed" x="371.6" y="135.2" width="24" height="28.2"/>
+  <rect class="part-removed" x="371.6" y="236.6" width="24" height="28.2"/>
+  <path class="part-kept" d="M140 135.2L354.8 135.2L354.8 140L363.2 140L363.2 149.6L371.6 149.6L371.6 163.4L380 163.4L380 236.6L371.6 236.6L371.6 250.4L363.2 250.4L363.2 260L354.8 260L354.8 264.8L140 264.8L132 232.4L140 200L132 167.6Z"/>
+  <path class="part-rest" d="M476.9 200L632.7 110L740 110L736 155L740 200L736 245L740 290L632.7 290Z"/>
+  <path class="cutter" d="M371.6 236.6L395.6 236.6L395.6 385L383.6 381L371.6 385Z"/>
+  <line class="arrow" x1="413.6" y1="370" x2="413.6" y2="266.6"/>
+  <text class="label" x="440" y="345">.020 grooving tool, chuck-side edge on each Z:</text>
+  <text class="label" x="440" y="361">Z{{cad.dome_far_step_1_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_1_dia_in:.3dot}}, Z{{cad.dome_far_step_2_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_2_dia_in:.3dot}},</text>
+  <text class="label" x="440" y="377">Z{{cad.dome_far_step_3_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_3_dia_in:.3dot}} (shown)</text>
+  <line class="leader" x1="436" y1="341" x2="395.6" y2="330"/>
+  <circle class="leader-dot" cx="395.6" cy="330" r="2"/>
+  <text class="label" x="560" y="60">dead centre still in the stub</text>
+  <line class="leader" x1="600" y1="64" x2="640" y2="110"/>
+  <circle class="leader-dot" cx="640" cy="110" r="2"/>
+  <text class="label" x="140" y="60">the thread blank, Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}}</text>
+  <line class="leader" x1="170" y1="64" x2="200" y2="135.2"/>
+  <circle class="leader-dot" cx="200" cy="135.2" r="2"/>
+  <path class="datum" d="M373.5 163.9L380.5 163.9L380.5 170.4Z"/>
+  <text class="datum-label" x="350" y="151.4">Z0</text>
+  <text class="label" x="430" y="120">stub: waste</text>
+  <line class="leader" x1="440" y1="124" x2="500" y2="145.2"/>
+  <circle class="leader-dot" cx="500" cy="145.2" r="2"/>
+</svg>

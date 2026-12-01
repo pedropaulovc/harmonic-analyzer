@@ -43,4 +43,5 @@
   <text class="label" x="639.7" y="228.1">MATING</text>
   <text class="label" x="639.7" y="114.0">BACK</text>
   <text class="label" x="16.0" y="406.0">Section across the jaws; the top face to the left (X0). The rebate breaks out through this end.</text>
+  <line class="arrow" x1="164" y1="80" x2="198" y2="80"/>
 </svg>

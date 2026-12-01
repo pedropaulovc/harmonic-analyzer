@@ -39,7 +39,7 @@
   <!-- The block's window, cut by the section: air under the plate's holes, end to end. -->
   <rect class="paper" x="352" y="158" width="168" height="66"/>
   <line class="dims" x1="352" y1="224" x2="520" y2="224"/>
-  <text class="label" x="400" y="214" font-size="12">MHA-MS-02 window (cut)</text>
+  <text class="label" x="360" y="214" font-size="12">MHA-MS-02 window (cut)</text>
   <rect class="part-kept" x="352" y="150" width="168" height="8"/>
   <rect class="part-removed" x="480.4" y="150" width="19.2" height="8"/>
   <rect class="part-removed" x="372.4" y="150" width="19.2" height="8"/>

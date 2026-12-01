@@ -1,3 +1,25 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- The tip end out of the 3-jaw: faced, thread blank turned, dome stepped from the table and filed, thread die-cut, relief grooved. Shell: prechips.shaft_diagrams; styles: prechips.palette. -->
-<svg xmlns="http://www.w3.org/2000/svg" data-cad-template="turned-shaft" data-hold="blank" data-out="far" data-work="face turn dome steps thread groove"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Setup 2, Op 20. Side elevation from the operator's side (chuck left, tailstock right, cross-slide at the bottom), to scale at 400 px/in: the Ø.1875 rod (75 px) in the 3-jaw over the brass shim wrap (drawn 3 px, schematic), .30 out of the jaw fronts (120 px) for the facing only; about .03 faced off (12 px), hatched. Jaws and the chuck's body schematic. The AR tool schematic, its point at the rim at the start of the pass, fed in to the centre. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 2, Op 20: the AR tool faces the rod end, .30 out (to scale, 400 px/in)</text>
+  <rect class="fixture-vise" x="40" y="92.5" width="50" height="215"/>
+  <rect class="part-rest" x="90" y="159.5" width="210" height="3"/>
+  <rect class="part-rest" x="90" y="237.5" width="210" height="3"/>
+  <rect class="clamp" x="90" y="129.5" width="210" height="30"/>
+  <rect class="clamp" x="90" y="240.5" width="210" height="30"/>
+  <rect class="part-rest" x="90" y="162.5" width="330" height="75"/>
+  <rect class="part-removed" x="420" y="162.5" width="12" height="75"/>
+  <rect class="part-arriving" x="90" y="162.5" width="342" height="75"/>
+  <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
+  <path class="cutter" d="M420.5 234.5L452.5 246.5L452.5 385L426.5 385L426.5 256.5Z"/>
+  <line class="arrow" x1="470" y1="307.5" x2="470" y2="210"/>
+  <text class="label" x="484" y="277.5">AR fed in to the centre,</text>
+  <text class="label" x="484" y="293.5">about .03 off, no pip</text>
+  <line class="dims" x1="300" y1="70" x2="420" y2="70"/>
+  <line class="dims" x1="300" y1="62" x2="300" y2="78"/>
+  <line class="dims" x1="420" y1="62" x2="420" y2="78"/>
+  <text class="label" x="310" y="58">.30 out of the jaw fronts for the facing</text>
+  <text class="label" x="20" y="384">3-jaw over the brass shim wrap on the rod</text>
+  <line class="leader" x1="150" y1="372" x2="200" y2="160.5"/>
+  <circle class="leader-dot" cx="200" cy="160.5" r="2"/>
+</svg>

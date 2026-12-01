@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 430" font-family="sans-serif" font-size="13">
-  <rect class="paper" x="0" y="0" width="780" height="430"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 500" font-family="sans-serif" font-size="13">
+  <rect class="paper" x="0" y="0" width="780" height="500"/>
   <text class="title" x="20" y="20">Setup 2, section across the jaws, from the RIGHT end (1 in = 100 px)</text>
   <line class="fixture-table" x1="60" y1="400" x2="420" y2="400"/>
   <rect class="clamp" x="140" y="223" width="60" height="177"/>
@@ -37,4 +37,16 @@
   <text class="label" x="330" y="320">F against the fixed jaw, ends 1.6 in out past the jaws</text>
   <line class="leader" x1="231" y1="350" x2="330" y2="350"/>
   <text class="label" x="335" y="354">a 1/2 + 9/16 in parallel stacked against each jaw</text>
+  <!-- Inset (rule T9 jacks, traveler review 2026-11-30): from the front at 1 in = 14 px; the vise bed 2.886 in over the table, the stack 1.0625 in, the jaws 6.15 in wide, a Little Giant jack {{process.jack_inset_in}} in in from each end on a 1-2-3 block lying flat. -->
+  <text class="label" x="470" y="410">From the front, 1 in = 14 px</text>
+  <line class="fixture-table" x1="470" y1="490" x2="760" y2="490"/>
+  <rect class="fixture-vise" x="572.0" y="424.8" width="86.1" height="65.2"/>
+  <rect class="part-kept" x="549.5" y="417.2" width="130.9" height="17.6"/>
+  <rect class="fixture-support" x="553.0" y="476" width="14" height="14"/>
+  <rect class="fixture-support" x="556.5" y="434.7" width="7" height="41.3"/>
+  <rect class="fixture-support" x="663.0" y="476" width="14" height="14"/>
+  <rect class="fixture-support" x="666.5" y="434.7" width="7" height="41.3"/>
+  <line class="leader" x1="404" y1="466" x2="556.0" y2="466"/>
+  <text class="label" x="400" y="462" text-anchor="end">a jack screw on a 1-2-3 block</text>
+  <text class="label" x="400" y="478" text-anchor="end">under each end, {{process.jack_inset_in:.2dot}} in from it</text>
 </svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Setup 2, Op 130. Side elevation from the operator's side, to scale at 250 px/in: the axle's tip end .50 out of the jaw fronts (125 px) over the shim wrap, the thread blank Ø.108 back to the shoulder .352 from the tip, the dome filed. The #4-40 round die 13/16 across (203 px) and 1/4 thick (62.5 px) mid-run, threaded from the tip to its chuck-side face; the die stock schematic around it, its handles broken short; all in the tool colour. The tailstock quill's face (schematic, broken short) behind the die stock. Spindle stopped. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 2, Op 130: the #4-40 die run on by hand, squared by the quill (to scale, 250 px/in)</text>
+  <rect class="fixture-vise" x="40" y="110.6" width="50" height="178.9"/>
+  <rect class="part-rest" x="90" y="173.6" width="210" height="3"/>
+  <rect class="part-rest" x="90" y="223.4" width="210" height="3"/>
+  <rect class="clamp" x="90" y="147.6" width="210" height="26"/>
+  <rect class="clamp" x="90" y="226.4" width="210" height="26"/>
+  <rect class="part-rest" x="90" y="176.6" width="247" height="46.9"/>
+  <rect class="part-kept" x="337" y="186.5" width="28" height="27"/>
+  <rect class="part-threads" x="365" y="186.5" width="60" height="27"/>
+  <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
+  <rect class="cutter" x="357" y="60" width="78.5" height="280"/>
+  <rect class="cutter" x="365" y="98.4" width="62.5" height="203.1"/>
+  <path class="cutter" d="M381 60L381 44L386 40L391 46L396 40L401 46L406 40L411.5 44L411.5 60Z"/>
+  <path class="cutter" d="M381 340L381 356L386 360L391 354L396 360L401 354L406 360L411.5 356L411.5 340Z"/>
+  <path class="part-rest" d="M435.5 140L740 140L736 170L740 200L736 230L740 260L435.5 260Z"/>
+  <line class="arrow" x1="345" y1="40" x2="285" y2="40"/>
+  <text class="label" x="470" y="92">#4-40 die in the die stock, turned by hand:</text>
+  <text class="label" x="470" y="108">a half turn forward, a quarter back</text>
+  <line class="leader" x1="468" y1="88" x2="435.5" y2="110"/>
+  <circle class="leader-dot" cx="435.5" cy="110" r="2"/>
+  <text class="label" x="500" y="300">the tailstock quill's face, its centre out,</text>
+  <text class="label" x="500" y="316">following the die square</text>
+  <line class="leader" x1="560" y1="286" x2="600" y2="260"/>
+  <circle class="leader-dot" cx="600" cy="260" r="2"/>
+  <text class="label" x="20" y="384">run on until it stops at the shoulder</text>
+  <line class="leader" x1="120" y1="372" x2="337" y2="223.4"/>
+  <circle class="leader-dot" cx="337" cy="223.4" r="2"/>
+</svg>

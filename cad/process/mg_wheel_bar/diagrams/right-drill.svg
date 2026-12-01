@@ -3,7 +3,7 @@
   <text class="title" x="20" y="20">Setup 4, #9 drill: section at a clamp hole, from the RIGHT end (1 in = 100 px)</text>
   <line class="fixture-table" x1="60" y1="400" x2="380" y2="400"/>
   <!-- Section at the hole, from the RIGHT end: the moving jaw on the LEFT;
-       both 1 + 1/2 in stacks at it, the .125 pin at B, the bar .840 across
+       both 1 + 1/2 in stacks at it, the 1/8 in vise rod at B, the bar .840 across
        (T at the fixed jaw), .375 thick, F down. -->
   <rect class="clamp" x="131" y="223" width="60" height="177"/>
   <rect class="clamp" x="287.5" y="223" width="60" height="177"/>
@@ -27,7 +27,7 @@
   <line class="leader" x1="267.8" y1="261.1" x2="267.8" y2="410"/>
   <text class="label" x="261.8" y="422" text-anchor="end">the point exits here, in the air</text>
   <line class="leader" x1="197" y1="238" x2="160" y2="200"/>
-  <text class="label" x="60" y="196">.125 pin at B</text>
+  <text class="label" x="60" y="196">1/8 vise rod at B</text>
   <line class="leader" x1="209" y1="330" x2="120" y2="330"/>
   <text class="label" x="20" y="326">both 1 + 1/2 in</text>
   <text class="label" x="20" y="342">stacks, under B</text>

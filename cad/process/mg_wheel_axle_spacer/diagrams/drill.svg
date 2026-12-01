@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Setup 1, Op 40. Side elevation from the operator's side, to scale at 300 px/in, the bar held as in Op 20 (Ø.4375 = 131.25 px, .95 out of the jaw fronts = 285 px). The #10 drill (Ø.1935 = 58 px) from the tailstock at the end of its feed: the quill scale at .83 (cad.run_in) from the lips touching the spot's Ø.15 rim, which puts its point .875 deep and its full diameter .817 deep, past the parting line at .752 (cad.part_off_in) and the blade's .0625 kerf (.8145). The parting line dashed. Drawn short to a break line (its length out of the chuck is not on record). The centre drill's spot is not drawn. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 1, Op 40: the #10 drill from the tailstock, past the parting line (to scale, 300 px/in)</text>
+  <rect class="fixture-vise" x="40" y="50" width="50" height="300"/>
+  <rect class="part-rest" x="90" y="134.4" width="510" height="131.2"/>
+  <rect class="part-removed" x="337.5" y="171" width="262.5" height="58"/>
+  <rect class="clamp" x="90" y="100" width="225" height="34.4"/>
+  <rect class="clamp" x="90" y="265.6" width="225" height="34.4"/>
+  <line class="hidden" x1="374.4" y1="134.4" x2="374.4" y2="265.6"/>
+  <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
+  <path class="datum" d="M594 135L600.5 135L600.5 141.5Z"/>
+  <text class="datum-label" x="606" y="128">Z0</text>
+  <path class="cutter" d="M740 171L354.9 171L337.5 200L354.9 229L740 229L737 214.5L740 200L737 185.5Z"/>
+  <line class="arrow" x1="720" y1="150" x2="650" y2="150"/>
+  <text class="label" x="560" y="300">#10 drill, quill scale to {{cad.run_in:.2dot}},</text>
+  <text class="label" x="560" y="316">backing out to clear chips</text>
+  <line class="leader" x1="620" y1="288" x2="680" y2="229"/>
+  <circle class="leader-dot" cx="680" cy="229" r="2"/>
+  <text class="label" x="230" y="384">parting line, Z-{{cad.part_off_in:.4dot}}: the drill's full Ø runs past it</text>
+  <line class="leader" x1="330" y1="372" x2="374.4" y2="262"/>
+  <circle class="leader-dot" cx="374.4" cy="262" r="2"/>
+</svg>
