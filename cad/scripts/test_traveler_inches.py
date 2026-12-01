@@ -128,7 +128,6 @@ METRIC_MARKINGS: dict[str, dict[str, str]] = {
         "{{process.pin_tilt_reading_max_mm:.3f}} mm on the 0.001 mm indicator": _DTI,
         "{{process.pin_tilt_reading_max_mm:.3f}} mm in Op 120": _DTI,
     },
-    "pd_transgear_thumbnut": {".001 mm": _DTI, ".025 mm on the test indicator": _DTI},
     "pn_pen_frame": _CHAMFER,
     "pn_pen_hanger": _CHAMFER,
     "pn_pen_rod": {

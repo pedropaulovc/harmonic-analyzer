@@ -326,7 +326,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the crests are over {{cad.outer_dia_max_in:.3dot}} in Op 50: take another pass with more infeed, then mike the crests and write D0 again. If under {{cad.outer_dia_min_in:.3dot}}, or double-tracked: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10; with under {{process.chuck_grip_in:.2dot}} + {{cad.stickout_in:.2dot}} in of blank left, saw a new one."
+instruction = "If the crests are under {{cad.outer_dia_min_in:.3dot}} in Op 50 and the teeth not yet full: another pass with more infeed, then mike the crests and write D0 again. If over {{cad.outer_dia_max_in:.3dot}}: skim the crests with a light AR pass to about .810, then mike and write D0 again. If the teeth are full and the crests still under {{cad.outer_dia_min_in:.3dot}}, or double-tracked: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10; with under {{process.chuck_grip_in:.2dot}} + {{cad.stickout_in:.2dot}} in of blank left, saw a new one."
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
@@ -504,12 +504,12 @@ settings = "lathe-ar-c360"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.recess_dia_mm}}"
 diagram = { file = "diagrams/regrip-recess.svg", alt = "The AR on the swung compound cutting the dish's cone from the floor's corner up to the rim face." }
-inspection = "One clean cone from the floor's corner to the face. Floor Ø{{cad.recess_floor_dia_min_in:.2dot}}–{{cad.recess_floor_dia_max_in:.2dot}}, the calipers' inside jaws flat on it (about {{process.floor_flat_nominal_in:.3dot}}; over: read again, the jaws held down). The rim then lies in Ø{{cad.recess_dia_min_in:.2dot}}–{{cad.recess_dia_max_in:.2dot}}, not gauged."
+inspection = "One clean cone from the floor's corner to the face. Floor Ø{{cad.recess_floor_dia_min_in:.2dot}}–{{cad.recess_floor_dia_max_in:.2dot}}, the calipers' inside jaws flat on it (about {{process.floor_flat_nominal_in:.3dot}}; over: read again, jaws held down). Rim Ø{{cad.recess_dia_min_in:.2dot}}–{{cad.recess_dia_max_in:.2dot}}, which no tool reads on its edge: held when the crests' mean is D0 − {{process.crest_drift_scrap_in:.3dot}} to D0 + {{process.crest_drift_recut_in:.3dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.recess_floor_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If Op 230 left a step at the corner or the cone short of the face: repeat the last cone pass. If the crest mean is over D0 + {{process.crest_drift_recut_in:.3dot}} (the dish cut small): touch off X again (Op 210), face the floor out to X Ø{{process.recess_corner_x_dro_in:.3dot}} and repeat the cones. If it is under D0 − {{process.crest_drift_scrap_in:.3dot}}: touch off X again (Op 210) and read the floor again; the floor decides. If the floor is under {{cad.recess_floor_dia_min_in:.2dot}}: face it out by {{process.floor_flat_nominal_in:.3dot}} less the reading, repeat the cones. If it is over {{cad.recess_floor_dia_max_in:.2dot}} held down: scrapped; make another from Setup 1."
+instruction = "If Op 230 left a step at the corner or the cone short of the face: repeat the last cone pass. If the crest mean is over D0 + {{process.crest_drift_recut_in:.3dot}} (the dish cut small): touch off X again (Op 210), face the floor out to X Ø{{process.recess_corner_x_dro_in:.3dot}} and repeat the cones. If the floor is under {{cad.recess_floor_dia_min_in:.2dot}}: face it out by {{process.floor_flat_nominal_in:.3dot}} less the reading, repeat the cones. If the crest mean is under D0 − {{process.crest_drift_scrap_in:.3dot}} (the rim cut over {{cad.recess_dia_max_in:.2dot}}), or the floor over {{cad.recess_floor_dia_max_in:.2dot}} held down: scrapped; make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"

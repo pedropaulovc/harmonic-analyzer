@@ -140,18 +140,18 @@ press_step_mm = 8.4836
 # bottom, front less back) is twice the pin's offset from the spindle axis
 # in that plane, so the far difference less the near one is twice the tilt
 # in that plane times the stations' .80 spacing; the pin's offset at the
-# mouth cancels. The pin can lie in the hole tilted by its fit: under the
-# next size up plus the ZZ minus tolerance, .001 + .0002, over pin_depth_in.
-# The bore's Ø.002 zone over its longest length (1.202) allows .002/1.202 of
-# tilt; less the pin's .0012/1.00 that leaves .00046, and /√2 for each of
-# the two planes: 2 x .00033 x .80 = .00052 in (.0133 mm), set down to
-# .013 mm on the 0.001 mm indicator. test_pd_transgear_knob_bush_drawing
+# mouth cancels. The two planes' changes A and B combine as √(A² + B²), twice
+# the tilt times .80. The bore's Ø.002 zone over its longest length (1.202)
+# allows .002/1.202 of tilt: 2 x .00166 x .80 = .00266 in (.0676 mm), set
+# down to .067 mm on the 0.001 mm indicator. That is the drawing's band, not
+# a tighter one (traveler review r3: a guard band for the pin's fit and a
+# per-plane split scrapped holes the drawing accepts); the largest minus pin
+# that enters lies in the hole within a thou. test_pd_transgear_knob_bush_drawing
 # holds it to the spec and the geometry.
 pin_depth_in = 1.0
 pin_near_in = 0.1
 pin_far_in = 0.9
-pin_fit_max_in = 0.0012
-pin_tilt_reading_max_mm = 0.013
+pin_tilt_reading_max_mm = 0.067
 # The feeler leaf the tools are touched through (the shop's feeler gauges,
 # cad/config/shop-equipment/gauges.toml feeler-gauges).
 touch_leaf_in = 0.002
@@ -373,13 +373,13 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "The same four readings at {{process.pin_far_in:.2dot}} out, and the same two differences. Pull the pin."
-inspection = "Each difference here less its Op 110 difference, either sign: at most {{process.pin_tilt_reading_max_mm:.3f}} mm on the 0.001 mm indicator (a full-swing difference reads twice the tilt)."
+inspection = "A, B: each difference here less its Op 110 difference (top less bottom, front less back). √(A² + B²) at most {{process.pin_tilt_reading_max_mm:.3f}} mm on the 0.001 mm indicator (a full-swing difference reads twice the tilt)."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, "{{process.pin_tilt_reading_max_mm}}"] }]
 load_diameter_mm = "{{cad.outer_turn_min_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If either difference is over {{process.pin_tilt_reading_max_mm:.3f}} mm in Op 120 (the B hole has run off): part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 50."
+instruction = "If √(A² + B²) is over {{process.pin_tilt_reading_max_mm:.3f}} mm in Op 120 (the B hole has run off): part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 50."
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
