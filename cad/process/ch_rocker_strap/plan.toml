@@ -398,7 +398,7 @@ ref = "ca-accelerator-starbond"
 description = "Starbond CA accelerator spray: misted on the blank's tape so the glue grabs at once"
 [[tools]]
 id = "pin-gauges"
-name = "Pin gauge .400 minus"
+name = "Pin gauges .400 and .401 minus"
 ref = "pin-gauges-minus"
 [[tools]]
 id = "dti"
@@ -695,7 +695,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Bond to the plate; outline"
-uses = ["stone", "feelers", "tape", "ca-glue", "gauge-blocks", "fixture", "ca-accelerator"]
+uses = ["stone", "pin-gauges", "feelers", "tape", "ca-glue", "gauge-blocks", "fixture", "ca-accelerator"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -719,6 +719,17 @@ steps = [
   { kind = "action", text = "Per blank. Rub each face of the reamed blank flat across the hub hole on the 320-grit face of the two-grit sharpening stone: the burr off, both edges left sharp." },
   { kind = "check", text = "Hub hole: both edges sharp, no burr." },
   { kind = "stop", text = "Burr: stone it off flat again and check again. An edge rounded over: the blank is scrap, before it is taped." },
+]
+
+# The hub hole proven .3998-.4008 with the class ZZ minus pins (-.0002):
+# the .400 enters, the .401 does not (owner ruling Pedro 2026-11-30, Q2
+# option 3, relayed by TravelerReviewCampaign; the hub's side,
+# ch_rocker_hub_fit, turns to that band).
+[[setups.operations]]
+steps = [
+  { kind = "action", text = "Per blank, the hub hole wiped clean: try the .400 minus pin, then the .401 minus pin, by hand, no force." },
+  { kind = "check", text = "The .400 pin goes through the whole thickness; the .401 pin does not start." },
+  { kind = "stop", text = "The .400 does not go through, or the .401 starts: the blank is scrap, before it is taped." },
 ]
 
 # The bond (owner rulings 2026-11-23, R1/R2): blue painter's tape on both
