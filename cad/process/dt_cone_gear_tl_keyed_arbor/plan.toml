@@ -439,7 +439,7 @@ cut_diameter_mm = "{{process.thread_aim_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Threading bit on centre, square to the axis, the compound at 29°, the gearbox on 28 TPI. Spindle stopped: touch the point on the faced end's rim, DRO Z0; touch it on the major over a cigarette paper, cross-slide DRO X0 (each pass's mark). Dry run, half-nuts open, carriage by hand from Z+{{process.thread_start_z_in:.3dot}} (clear of the dead centre) to Z-{{process.thread_retract_clear_in:.3dot}}."
+instruction = "Spindle stopped: change the gears and set the knobs to the next op's 28 TPI settings. Threading bit on centre, square to the axis, the compound at 29°. Touch the point on the faced end's rim, DRO Z0; touch it on the major over a cigarette paper, cross-slide DRO X0 (each pass's mark). Dry run, half-nuts open, carriage by hand from Z+{{process.thread_start_z_in:.3dot}} (clear of the dead centre) to Z-{{process.thread_retract_clear_in:.3dot}}."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -449,7 +449,7 @@ drilling = "none"
 sizing = "other"
 instruction = "One pass: half-nuts closed, from Z+{{process.thread_start_z_in:.3dot}} toward the chuck; at DRO Z-{{process.thread_retract_start_in:.3dot}} back the cross slide out briskly, clear by Z-{{process.thread_retract_clear_in:.3dot}}; stop; reverse to Z+{{process.thread_start_z_in:.3dot}}; stop; cross slide to its mark, the compound in .002–.003. Near depth, spindle stopped, cross slide out, tailstock back: the 28 TPI pitch-gauge leaf seats, the nut MHA-DT-03-TL-VN-50 tries the thread, the centre cone is bright, round, unscored."
 diagram = { file = "diagrams/thread.svg", alt = "To scale: the threading bit's point at Z+.05 beside the dead centre, cutting the 1/4-28 thread toward the chuck and backing out in the relief." }
-settings = "lathe-thread-1018"
+settings = "lathe-thread-1018-28tpi"
 cut_diameter_mm = "{{process.thread_aim_mm}}"
 inspection = "1/4-28 UNF: the nut runs the full thread to the relief by hand without binding. Tight: dead centre back as in Op 40, the next pass. A torn thread or the pitch out of step: scrap; saw another piece (Setup 1). A scored cone: touch it up with the centre drill to {{process.centre_quill_depth_in:.4dot}} at most."
 gauge_checks = "other"
@@ -486,7 +486,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Chuck it. Spindle stopped: touch the AR tool on the parted face's rim, DRO Z0. Face the stub off and on to Z−(L − 2.980) in skims, aiming {{process.overall_aim_min_in:.3dot}}–{{process.overall_aim_max_in:.3dot}} overall; break the outer edge lightly (the title block's edge break). Out of the chuck: calipers end to end, over the centre hole's rim, and from the grip end to the grip's step and to the shoulder."
+instruction = "Chuck it. Spindle stopped: change the gears back from the 28 TPI set to the feed gears this op's settings give; touch the AR tool on the parted face's rim, DRO Z0. Face the stub off and on to Z−(L − 2.980) in skims, aiming {{process.overall_aim_min_in:.3dot}}–{{process.overall_aim_max_in:.3dot}} overall; break the outer edge lightly (the title block's edge break). Out of the chuck: calipers end to end, over the centre hole's rim, and from the grip end to the grip's step and to the shoulder."
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.grip_dia_mm}}"
