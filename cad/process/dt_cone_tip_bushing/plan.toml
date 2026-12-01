@@ -31,7 +31,7 @@ title = "Cone Tip Bushing"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "C36000 free-machining brass round bar, 1/4 in"
-stock = "Lot: {{process.quantity:d}} bushing. Ø{{process.stock_dia_in:.3dot}} bar: saw a {{process.bar_length_in:g}} in piece off it for the lathe, never the whole bar (it would run out past the spindle's rear end); the bushing takes {{cad.pitch_in:.2dot}} in of it."
+stock = "Lot: {{process.quantity:d}} bushing. Ø{{process.stock_dia_in:.3dot}} bar; the bushing takes {{cad.pitch_in:.2dot}} in of a {{process.bar_length_in:g}} in piece."
 shop = "../shop"
 stock_refs = ["c360-round-1-4"]
 material_key = "lathe-c360"
@@ -149,7 +149,7 @@ title = "Bar: face, turn, chamfer, drill and ream the bore, part off long"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
+holding = "3-jaw on a {{process.bar_length_in:g}} in piece sawn off the Ø{{process.stock_dia_in:.3dot}} bar (the whole bar would run out past the spindle's rear end), {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
 datum = "Z0 (carriage DRO) the bar end faced in Op 10. DRO X reads diameter."
 diagram = { file = "diagrams/bar.svg", alt = "The 1/4 in bar in the 3-jaw, {{cad.stickout_in:.2dot}} in out of the jaw fronts: the AR facing the end to Z0, the stock it takes off." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }

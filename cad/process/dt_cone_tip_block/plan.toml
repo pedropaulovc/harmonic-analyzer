@@ -1033,7 +1033,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.width_target_mm}}"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.length_target_mm}}"], clamp_mm = [0, "{{process.length_target_mm}}"], section_mm = { y = "{{process.width_target_mm}}", z = "{{process.depth_target_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Input H: the MHA-DT-05 journal axis height above MHA-DT-20, as measured for MHA-DT-00 (drawing NOTE 2), to .0001 in. Not yet measured (MHA-DT-05 waits for the foundry quotes): tag the block AWAITING DT-05 HEIGHT and stop here."
+instruction = "Input H: the MHA-DT-05 journal axis height above MHA-DT-20, as measured for MHA-DT-00 (drawing NOTE 2), to .0001 in. Not yet measured: tag the block AWAITING DT-05 HEIGHT and stop here."
 inspection = "H written on the block's tag (the drawn axis height is REF: the adjuster is made to H, within the match of Setup 11)."
 gauge_checks = "other"
 
