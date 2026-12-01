@@ -5,8 +5,8 @@
   <rect class="fixture-vise" x="87.92" y="349.06" width="432.55" height="10"/>
   <rect class="fixture-support" x="198.47" y="250" width="312" height="99.06"/>
   <rect class="part-kept" x="423.3" y="205.75" width="136.7" height="44.25"/>
-  <rect class="hidden" x="97.92" y="232.2" width="412.55" height="116.86"/>
   <rect class="part-rest" x="97.92" y="200.47" width="52.83" height="148.59"/>
+  <rect class="hidden" x="97.92" y="232.2" width="412.55" height="116.86"/>
   <rect class="cutter" x="554.38" y="225.43" width="181.61" height="4.23"/>
   <path class="cutter" d="M603.91 225.43L603.91 146L611.42 143L618.92 146L626.43 143L633.93 146L641.43 143L648.94 146L656.44 143L663.95 146L671.45 143L678.96 146L686.46 146L686.46 225.43Z"/>
   <rect class="cutter" x="603.91" y="229.66" width="82.55" height="33.02"/>
@@ -40,6 +40,6 @@
   <line class="leader" x1="60" y1="196" x2="117.92" y2="224"/>
   <circle class="leader-dot" cx="117.92" cy="224" r="2"/>
   <text class="label" x="120" y="372">moving jaw (in front, outline); N behind</text>
-  <line class="leader" x1="200" y1="360" x2="404" y2="328"/>
-  <circle class="leader-dot" cx="404" cy="328" r="2"/>
+  <line class="leader" x1="174" y1="360" x2="174" y2="232.2"/>
+  <circle class="leader-dot" cx="174" cy="232.2" r="2"/>
 </svg>

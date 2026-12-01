@@ -519,7 +519,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.east_side_width_max_in:.3dot}}: reclamp as before; `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.east_side_width_mm:in.3dot}}))`; run dt-arbor-pedestal-01-width again and mic again. Under {{cad.east_side_width_min_in:.3dot}}: the blank is scrap."
+instruction = "Over {{cad.east_side_width_max_in:.3dot}}: reclamp as before; `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.east_side_width_mm:in.3dot}}))`; run dt-arbor-pedestal-01-width again and mic again. Under {{cad.east_side_width_min_in:.3dot}}: the blank is scrap. After a shift, before the next blank goes in: `G54` Z0 on the stacks' top again, as op 60."
 
 [[setups]]
 machine_kind = "other"
@@ -564,7 +564,7 @@ milling_cuts = [
 # band and leaves the gap under the strap (F to N less F to the floor less
 # J, Setup 7) unchanged. The far face then takes s less; at
 # near_end_depth_max F to N, Setup 8 still faces .010 off F.
-instruction = "Over {{process.depth_top_max_mm:in.4dot}}: reclamp as before; `G10 L20 P1 Z(the DRO Z + (the reading − {{process.depth_top_mm:in.4dot}}))`; run dt-arbor-pedestal-02-depth again and read again. Under {{process.depth_top_min_mm:in.4dot}} but {{cad.near_end_depth_max_in:.3dot}} or more: write s = {{process.depth_top_mm:in.4dot}} less the reading on N; Setup 5 cuts the step s nearer F and the far face takes s less. Under {{cad.near_end_depth_max_in:.3dot}}: the part is scrap."
+instruction = "Over {{process.depth_top_max_mm:in.4dot}}: reclamp as before; `G10 L20 P1 Z(the DRO Z + (the reading − {{process.depth_top_mm:in.4dot}}))`; run dt-arbor-pedestal-02-depth again and read again. Under {{process.depth_top_min_mm:in.4dot}} but {{cad.near_end_depth_max_in:.3dot}} or more: write s = {{process.depth_top_mm:in.4dot}} less the reading on W, by the blank's number; Setup 5 cuts the step s nearer F and the far face takes s less. Under {{cad.near_end_depth_max_in:.3dot}}: the part is scrap. After a shift, before the next blank goes in: `G54` Z0 on the stacks' top again, as op 100."
 
 [[setups]]
 machine_kind = "other"
@@ -703,7 +703,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Unclamp. Mic the strap beside the bore; calipers across the foot."
-inspection = "Strap with the far face's stock {{process.step_floor_min_mm:in.4dot}}–{{process.step_floor_max_mm:in.4dot}} (F to the step's floor; s less on a part marked s), miked beside the bore. Foot {{cad.foot_top_height_min_in:.3dot}}–{{cad.foot_top_height_max_in:.3dot}} thick (the seat to the foot top), calipers."
+inspection = "Strap with the far face's stock {{process.step_floor_min_mm:in.4dot}}–{{process.step_floor_max_mm:in.4dot}} (F to the step's floor; s less on a part marked s), miked beside the bore. Foot {{cad.foot_top_height_min_in:.3dot}}–{{cad.foot_top_height_max_in:.3dot}} thick (the seat to the foot top), calipers.\nStop: Strap or foot under its band: the part is scrap (cut away); op 280."
 gauge_checks = [
   { gauge = "micrometers", band_mm = ["{{process.step_floor_min_mm}}", "{{process.step_floor_max_mm}}"] },
   { gauge = "calipers", band_mm = "{{cad.foot_top_height_band_mm}}" },
@@ -719,10 +719,7 @@ instruction = "Strap or foot over its band: reclamp as before (Z0 stays where th
 instruction_detailed = "Strap or foot over: reclamp; 3D probe on the seat toward −X, `G10 L20 P1 X(.0549 − e)`, e the foot's reading less {{cad.foot_top_height_mm:in.4dot}} (0 with the foot in band): X0 moves e toward +X, the step's wall e toward the seat. The strap's target: {{process.step_floor_mm:in.4dot}} less s (s = 0 unmarked). `G10 L20 P1 Z(the DRO Z + (the strap reading − the target))`; add the strap reading − the target to t (the strap in band: skip it). Run dt-arbor-pedestal-04-step-bore; feed hold at the `M6 T2` and reset (the bore is drilled). Unclamp; op 260 again."
 
 [[setups.operations]]
-steps = [
-  { kind = "stop", text = "Strap under {{process.step_floor_min_mm:in.4dot}} (s less on a part marked s), or the foot under {{cad.foot_top_height_min_in:.3dot}}: the part is scrap (cut away); note the reading in the logbook." },
-  { kind = "action", text = "Every part, kept or scrap, before the next goes in: `G10 L20 P1 Z(the DRO Z − t)`: Z0 is the stacks' top again." },
-]
+instruction = "Every part, kept or scrap, before the next goes in: `G10 L20 P1 Z(the DRO Z − t)`: Z0 is the stacks' top again."
 
 [[setups]]
 machine_kind = "other"
@@ -791,7 +788,7 @@ milling_cuts = [
 # point down onto the wrench.
 [[setups.operations]]
 instruction = "The 4-40 tap goes in the T-handle tap wrench with the centre hole in its top: the tap guide's point seats in that hole."
-inspection = "The tap's point to the wrench's centre hole at most {{process.tap_wrench_reach_max_mm:in.2f}} in, calipers or the combination square's 12 in blade: longer will not fit under the tap guide.\nStop: Over: do not tap on this setup."
+inspection = "The tap's point to the wrench's centre hole at most {{process.tap_wrench_reach_max_mm:in.2f}} in, calipers or the combination square's 12 in blade: longer will not fit under the tap guide.\nStop: Over: the part stays clamped; put the tap in a shorter T-handle wrench with a centre hole in its top, then this check again."
 gauge_checks = "other"
 
 [[setups.operations]]

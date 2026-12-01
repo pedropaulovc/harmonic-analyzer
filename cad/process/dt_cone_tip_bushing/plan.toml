@@ -15,7 +15,9 @@
 # MHA-DT-37's pivot root), checked with two minus pins: a pin smaller than
 # the 90° break's mouth (Ø.0615 + 2 × the break, .0715-.0775) drops into it
 # and is caught; a larger one sits flat on the face and slides across. The
-# .072 caught and the .078 sliding hold the break at about .0053-.0083.
+# .072 caught and the .077 sliding hold the break at .00525-.00775, inside
+# the band (the .078 would pass .00825); both are in the owned minus set
+# (gauges.pin-gauges-minus, Haas 09-0101 .061-.250 by .001).
 #
 # The bore prints the .0615 reamer's size with no band: the reamer is the
 # gauge (fit audit 2026-11-23, F10) and MHA-DT-37 prints its pivot's own band
@@ -29,7 +31,7 @@ title = "Cone Tip Bushing"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "C36000 free-machining brass round bar, 1/4 in"
-stock = "Lot: {{process.quantity:d}} bushing. Ø{{process.stock_dia_in:.3dot}} bar: saw a {{process.bar_length_in:g}} in piece off it for the lathe, never the whole bar (it would run out past the spindle's rear end); the bushing takes {{cad.pitch_in:.2dot}} in of it."
+stock = "Lot: {{process.quantity:d}} bushing. Ø{{process.stock_dia_in:.3dot}} bar; the bushing takes {{cad.pitch_in:.2dot}} in of a {{process.bar_length_in:g}} in piece."
 shop = "../shop"
 stock_refs = ["c360-round-1-4"]
 material_key = "lathe-c360"
@@ -88,13 +90,22 @@ bore_break_max_in = 0.008
 # mm, .0157) is zeroed by two touches, the compound not moved between them:
 # DRO Z on the end face, DRO X on the outside. Its centre then stands r
 # outside both, and a 45° pass tangent to the nose cuts the leg L at a
-# cross-slide move of L + r(2 − √2) = L + .0092. DRO X reads the diameter,
-# so twice that: the band is .0784-.1184; held inside at .083-.102 (legs
-# .032-.042, clear of the regrip's .055 MIN stickout far end) and aimed at
-# .091 (the .036 leg).
-chamfer_dro_min_in = 0.083
-chamfer_dro_max_in = 0.102
+# cross-slide move of L + r(2 − √2) = L + .0092 (chamfer_nose_in). DRO X
+# reads the diameter (and the cross-slide only, not the compound: dro.toml),
+# so it reads −2 × (L + .0092): the drawing's band gives −2 × (.030 + .0092)
+# = −.0784 to −2 × (.050 + .0092) = −.1184, the accept and scrap limits
+# (the DRO reads .0002). The aim, −.091, is the .036 leg: at the far end
+# the nose's chuck-side edge reaches L + .0046 back from the faced end, so
+# a leg near the aim keeps it clear of the jaws (.055 MIN stickout), and
+# only the aim, not the limits, is narrowed for that.
+# test_dt_cone_tip_bushing_drawing holds these to the drawing's band.
+chamfer_nose_in = 0.0092
+chamfer_dro_min_in = 0.0784
+chamfer_dro_max_in = 0.1184
 chamfer_dro_aim_in = 0.091
+# The bore-mouth break's pins (the comment at the top).
+bore_pin_caught_in = 0.072
+bore_pin_sliding_in = 0.077
 
 [[tools]]
 id = "ar"
@@ -129,7 +140,7 @@ ref = "deburring-set"
 
 [[tools]]
 id = "pins"
-name = "Pin gauges, minus, .001 steps: the .072 and the .078"
+name = "Pin gauges, minus, .001 steps: the .072 and the .077"
 ref = "pin-gauges-minus"
 
 [[setups]]
@@ -138,8 +149,8 @@ title = "Bar: face, turn, chamfer, drill and ream the bore, part off long"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
-datum = "Z0 (carriage DRO) the bar end faced in Op 10."
+holding = "3-jaw on a {{process.bar_length_in:g}} in piece sawn off the Ø{{process.stock_dia_in:.3dot}} bar (the whole bar would run out past the spindle's rear end), {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
+datum = "Z0 (carriage DRO) the bar end faced in Op 10. DRO X reads diameter."
 diagram = { file = "diagrams/bar.svg", alt = "The 1/4 in bar in the 3-jaw, {{cad.stickout_in:.2dot}} in out of the jaw fronts: the AR facing the end to Z0, the stock it takes off." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
@@ -182,16 +193,16 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Compound at 45°, parallel to the chamfer, untouched from here. Spindle running: nose on the faced end, zero DRO Z; carriage back, cross-slide out, carriage beside the outside, nose on it, zero DRO X; carriage to Z0, locked. Each light pass: the cross-slide in, then the compound toward the chuck through the corner; to DRO X −{{process.chamfer_dro_aim_in:.3dot}}."
+instruction = "Compound at 45°, parallel to the chamfer, untouched from here. Spindle running: nose on the faced end, zero DRO Z; carriage back, cross-slide out, carriage beside the outside, nose on it, zero DRO X; carriage to Z0, locked. Each light pass: the cross-slide in, then the compound toward the chuck through the corner; aim at DRO X −{{process.chamfer_dro_aim_in:.3dot}}."
 settings = "lathe-ar-c360"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Chamfer {{cad.chamfer_datum_leg_min_in:.3dot}}–{{cad.chamfer_datum_leg_max_in:.3dot}} × 45°: held by DRO X's −{{process.chamfer_dro_min_in:.3dot}} to −{{process.chamfer_dro_max_in:.3dot}} (twice the leg + .0092 for the nose, held inside); an even ring all round the end."
+inspection = "Chamfer {{cad.chamfer_datum_leg_min_in:.3dot}}–{{cad.chamfer_datum_leg_max_in:.3dot}} × 45°: DRO X = −2 × (leg + {{process.chamfer_nose_in:.4dot}} for the nose), so DRO X −{{process.chamfer_dro_min_in:.4dot}} to −{{process.chamfer_dro_max_in:.4dot}}; an even ring all round the end."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If DRO X stopped short of −{{process.chamfer_dro_min_in:.3dot}} in Op 40: another light pass, then the Op 40 check again. Past −{{process.chamfer_dro_max_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
+instruction = "If DRO X stopped short of −{{process.chamfer_dro_min_in:.4dot}} in Op 40: another light pass, then the Op 40 check again. Past −{{process.chamfer_dro_max_in:.4dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -222,7 +233,7 @@ speed_kind = "spindle"
 tool = "reamer"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
-instruction = "Ream .0615 from the tailstock, spindle running: feed the reamer in until its lead chamfer meets the hole's mouth and zero the quill scale there; feed slowly until it reads {{cad.run_in:.2dot}} (past the parting line), and withdraw with the spindle still running."
+instruction = "Ream .0615 from the tailstock, spindle running: feed the reamer in until its lead chamfer meets the hole's mouth and zero the quill scale there; feed slowly until it reads {{cad.run_in:.2dot}} (past the parting line), then withdraw."
 diagram = { file = "diagrams/bar-ream.svg", alt = "The bar in the 3-jaw: the .0615 reamer from the tailstock at the end of its cut, through the bushing and past the parting line." }
 inspection = "The bore: not gauged; the .0615 reamer holds its size. MHA-DT-37's pivot, made to its own printed band, is tried in it at assembly before the Loctite 638 bond."
 gauge_checks = "other"
@@ -247,8 +258,8 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the outside in the jaws from the chamfered Setup 1 end, the wrap cut no wider than that so it stands no further out than the jaws; the parted end {{cad.outer_stickout_far_mm:in.2dot}} in out. Nothing seats the bushing axially: the jaw tips may stand proud of the chuck face."
-datum = "Z0: the parted face, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end, preset from the length miked in Op 100; the setting error, about .0005 either way, plus a touch mark of at most .001, which only shortens it, stays well inside the {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} band."
-diagram = { file = "diagrams/regrip.svg", alt = "The bushing turned round, its chamfered end in the jaws over a shim wrap with nothing behind it: the parted end faced to length from the miked length and its outside edge chamfered." }
+datum = "Z0: the parted face, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end, preset from the length miked in Op 100; the setting error, about .0005 either way, plus a touch mark of at most .001, which only shortens it, stays well inside the {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} band. DRO X reads diameter."
+diagram = { file = "diagrams/regrip.svg", alt = "The bushing turned round, its chamfered end in the jaws over a shim wrap with nothing behind it: the parted end faced to length from the miked length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -274,16 +285,16 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Chuck it again as Op 100. Compound at 45°, parallel to the chamfer, untouched from here. Spindle running: nose on the end face, zero DRO Z; carriage back, cross-slide out, carriage beside the outside, nose on it, zero DRO X; carriage to Z0, locked. Each light pass: the cross-slide in, then the compound toward the chuck through the corner, stopping as the nose leaves the outside, short of the jaws; to DRO X −{{process.chamfer_dro_aim_in:.3dot}}."
+instruction = "Chuck it again as Op 100. Compound at 45°, parallel to the chamfer, untouched from here. Spindle running: nose on the end face, zero DRO Z; carriage back, cross-slide out, carriage beside the outside, nose on it, zero DRO X; carriage to Z0, locked. Each light pass: the cross-slide in, then the compound toward the chuck through the corner, stopping as the nose leaves the outside, short of the jaws; aim at DRO X −{{process.chamfer_dro_aim_in:.3dot}}."
 settings = "lathe-ar-c360"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Chamfer {{cad.chamfer_far_leg_min_in:.3dot}}–{{cad.chamfer_far_leg_max_in:.3dot}} × 45°: held by DRO X's −{{process.chamfer_dro_min_in:.3dot}} to −{{process.chamfer_dro_max_in:.3dot}} (twice the leg + .0092 for the nose, held inside); an even ring all round the end."
+inspection = "Chamfer {{cad.chamfer_far_leg_min_in:.3dot}}–{{cad.chamfer_far_leg_max_in:.3dot}} × 45°: DRO X = −2 × (leg + {{process.chamfer_nose_in:.4dot}} for the nose), so DRO X −{{process.chamfer_dro_min_in:.4dot}} to −{{process.chamfer_dro_max_in:.4dot}}; an even ring all round the end."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If DRO X stopped short of −{{process.chamfer_dro_min_in:.3dot}} in Op 120: another light pass, then the Op 120 check again. Past −{{process.chamfer_dro_max_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
+instruction = "If DRO X stopped short of −{{process.chamfer_dro_min_in:.4dot}} in Op 120: another light pass, then the Op 120 check again. Past −{{process.chamfer_dro_max_in:.4dot}}: scrapped, not reworked; make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -292,7 +303,7 @@ uses = ["pins"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished bushing: its {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} length, the turned outside, both end chamfers and the reamed bore through." }
+diagram = { file = "diagrams/inspect.svg", alt = "Op 140, a section on the axis, to scale: the bushing with both end chamfers and the reamed bore; the hand countersink's 90° cone in the left bore mouth, turned by hand and pressed in, breaking the mouth .005–.008." }
 vise_hold = "other"
 beam = "other"
 
@@ -302,7 +313,7 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Break both bore mouths {{process.bore_break_min_in:.3dot}}–{{process.bore_break_max_in:.3dot}} with a twist of the deburring set's RD16.5 countersink by hand: either end may seat on MHA-DT-37's pivot root, R.004 max. Keep off the faces' flats and the bore's wall."
-inspection = "Each mouth: the .072 pin's end drops in and is caught; the .078 pin's end sits flat on the face and slides across the mouth.\nStop: The .072 slides off: another twist, check again. The .078 caught: scrapped; make another from Setup 1."
+inspection = "Each mouth (Ø.0615 + twice the break): the {{process.bore_pin_caught_in:.3dot}} pin's end drops in and is caught; the {{process.bore_pin_sliding_in:.3dot}} pin's end sits flat on the face and slides across.\nStop: The {{process.bore_pin_caught_in:.3dot}} slides off: another twist, check again. The {{process.bore_pin_sliding_in:.3dot}} caught: scrapped; make another from Setup 1."
 gauge_checks = "other"
 
 [[setups.operations]]

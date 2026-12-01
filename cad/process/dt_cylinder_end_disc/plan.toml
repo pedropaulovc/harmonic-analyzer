@@ -199,7 +199,7 @@ instruction = "Thick CA on the plate's tape in a zigzag inside the blank's place
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle off: set the AR tool's tip on the out face at about Ø2.25 (by rule) and turn the chuck a full turn by hand: no jaw may touch the tool or its holder. If one does: loosen the jaws, bring the plate out off the steps until they clear, tighten them in turn with the plate's front face out equal at all four jaws (the calipers' depth rod, within .001), then this check again."
+instruction = "Spindle off: set the AR tool's tip on the out face at about Ø2.25 (by rule) and turn the chuck a full turn by hand: no jaw may touch the tool or its holder. If one does: loosen the jaws, bring the plate out off the steps until they clear, tighten them in turn with the plate's front face out equal at all four jaws (the calipers' depth rod, within .005), then this check again."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -240,12 +240,12 @@ peck = "none"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Free the blank: slide a single-edge razor blade between the two tapes at an edge and work it round a little at a time until the blank comes away; never lever it up by an edge. Lay it tape up on the bench, hold it flat and peel the tape back on itself; acetone on a rag for any CA spot. Mike the disc inside Ø2.17 at four places."
-inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}, by micrometer, four places."
+inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}, by micrometer, four places. All four inside: on to Setup 3; Op 110 is skipped."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If a reading is under {{cad.length_min_in:.3dot}}: scrap it and make another from Setup 1. If one is over {{cad.length_max_in:.3dot}}: the cut is the thickest less .118; the thinnest less the cut under {{cad.length_min_in:.3dot}} is scrap. Else tape and bond it as Ops 40–50, the tape cut clear of both V holes and no CA within .1 of them; centre it on the V drill in the tailstock chuck (Op 90) run through it into the plate's hole; press it flat round the drill with a block by hand 1 minute; after 5, back the drill out. Zero the DRO Z on the out face, face to Z minus the cut, then Op 100 again."
+instruction = "If any reading is under {{cad.length_min_in:.3dot}}: scrap it; make another from Setup 1. If any is over {{cad.length_max_in:.3dot}}: the cut is the thickest less .118; if the thinnest less the cut is under {{cad.length_min_in:.3dot}}, scrap it; make another from Setup 1. If not: peel the old tape and CA off the plate; tape and bond the disc as Ops 40–50, the tape cut clear of both V holes and no CA within .1 of them; centre it on the V drill in the tailstock chuck (Op 90) run through it into the plate's hole; press it flat round the drill with a block by hand 1 minute; after 5, back the drill out. Zero the DRO Z on the out face, face to Z minus the cut, then Op 100 again."
 
 [[setups]]
 machine_kind = "lathe"
