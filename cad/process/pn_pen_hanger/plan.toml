@@ -503,11 +503,11 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = 113.792, along_jaws_mm = "{{p
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.guide_plates_reach_mm}}"], clamp_mm = 16.37, section_mm = { x = "{{cad.guide_plates_thickness_as_supplied_mm}}", y = "{{cad.slots_arm_width_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
-instruction = "`G54` Y0 fixed-side packing block's inner face (flush with U-guide outer side): 3D probe toward +Y. `G54` X0 foot end (lower flange outer face): 3D probe toward +X."
-instruction_detailed = "3D probe on fixed-side packing block's inner face toward +Y: `G10 L20 P1 Y-.0549`. Then on lower flange outer face, ball .10 below flange end, toward +X: `G10 L20 P1 X-.0549`."
+instruction = "`G54` Y0 fixed-side packing block's inner face (flush with U-guide outer side): 3D probe toward +Y, ball .10 below the block's top, about .6 past the upper flange. `G54` X0 foot end (lower flange outer face): 3D probe toward +X, ball .10 below the flange end."
+instruction_detailed = "3D probe, ball .10 below the packing block's top and about .6 past the upper flange (clear of the U-guide), on the fixed-side block's inner face toward +Y: `G10 L20 P1 Y-.0549`. Then on lower flange outer face, ball .10 below flange end, toward +X: `G10 L20 P1 X-.0549`."
 
 [[setups.operations]]
-instruction = "Read strap rise and upper flange drop on the X DRO, touching the 3D probe on the strap top end toward −X, then on the upper flange outer face toward −X."
+instruction = "Read strap rise and upper flange drop on the X DRO: touch the 3D probe toward −X on the strap top end (ball .06 below the strap front, at Y-.2400), then on the upper flange outer face (ball .10 below the flange end, at Y-.2400)."
 inspection = "Rise (top end X less .0549 probe radius, from foot X0) {{cad.foot_rise_min_in:.2f}}–{{cad.foot_rise_max_in:.2f}}; upper flange drop (top end X less upper flange X) {{cad.guide_plates_upper_drop_min_in:.2f}}–{{cad.guide_plates_upper_drop_max_in:.2f}}. Outside: do not cut the slots; scrap the hanger and make a new one from Setup 1."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.foot_rise_band_mm}}" },
