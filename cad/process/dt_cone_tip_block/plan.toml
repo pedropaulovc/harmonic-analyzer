@@ -650,7 +650,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-01-depth (`M6 T1`, 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet; set 2450: the display rests near 2485, not 2380): face the face up down to Z {{process.depth_target_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.bar_thickness_max_mm:in.3dot}} (the thickest bar: a thinner one cuts air first). Unclamp; mark this face S; mic N to S."
+instruction = "Run dt-cone-tip-block-01-depth (`M6 T1`, 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet; set 2450: the display rests near 2485, not 2380): face the face up down to Z {{process.depth_target_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.bar_thickness_max_mm:in.3dot}} (the thickest bar: a thinner one cuts air first). Unclamp; mark this face S; mic N to S at the four corners and the middle; write the middle reading on S."
 settings = "em-half-carbide-1018-3439-face"
 inspection = "Depth {{cad.south_face_depth_min_in:.3dot}}–{{cad.south_face_depth_max_in:.3dot}}, N to S, miked at all four corners."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.south_face_depth_band_mm}}" }]
@@ -665,7 +665,7 @@ instruction = "Over {{cad.south_face_depth_max_in:.3dot}}: wipe N and the stacks
 instruction = "The second strip: this setup's ops again, from the first (mic, clamp, 3D probe, Z0, dt-cone-tip-block-01-depth), to the same depth check."
 
 [[setups.operations]]
-instruction = "Mic both strips N to S at the middle and write both down. The thicker one is the block from here on; the other is Setup 10's vise spacer, and nothing else is done to it. (A spacer thicker than the block would take the jaws' grip off the block under the saw.)"
+instruction = "Compare the two strips' middle readings written on S. The thicker one is the block from here on; the other is Setup 10's vise spacer, and nothing else is done to it. (A spacer thicker than the block would take the jaws' grip off the block under the saw.)"
 inspection = "The spacer no thicker than the block and at most {{process.spacer_under_max_mm:in.3dot}} thinner. Thinner by more: write the difference on it; Setup 10 makes it up with feeler leaves."
 gauge_checks = "other"
 
@@ -1226,8 +1226,8 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Side runout, at every mounting of the arbor, spindle stopped: the lever indicator's base on the mill's head, its stylus on the saw's upper face 1/8 in in from the teeth. One full turn by hand, backward (anticlockwise from above). K = the swing + the written saw thickness."
-inspection = "K ≤ {{process.kerf_max_mm:in.3dot}} ({{process.saw_side_tir_nominal_mm:in.3dot}}, 0.10 mm, of swing for a .064 saw). Over: remount the arbor, shank and taper wiped; read again. Still over: at the bench loosen, wipe, turn the saw 1/4 turn, retorque to {{process.saw_clamp_torque_nm:g}} N·m; both runouts again. Over after two tries: saw bent; mount a new one; restart this setup."
+instruction = "Side runout, at every mounting of the arbor, spindle stopped: the lever indicator's base on the mill's head, its stylus on the saw's upper face 1/8 in in from the teeth. One full turn by hand, backward (anticlockwise from above). K = the swing in inches (the indicator's mm ÷ 25.4) + the written saw thickness."
+inspection = "K ≤ {{process.kerf_max_mm:in.3dot}}. Over: remount the arbor, shank and taper wiped; read again. Still over: at the bench loosen, wipe, turn the saw 1/4 turn, retorque to {{process.saw_clamp_torque_nm:g}} N·m; both runouts again. Over after two tries: saw bent; mount a new one; restart this setup."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -1321,7 +1321,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "The adjuster's height: SEAT down on the surface plate, a 1/4-28 screw through the adjuster. Height gauge over the screw's thread crest twice: resting down, then lifted by hand against the upper flanks. The mean, less half its miked major diameter, is the axis height (the screw's thread play cancels)."
-inspection = "H ±{{cad.adjuster_height_match_max_in:.3dot}} (Setup 8's H). Outside: the block is scrap (the adjuster cannot move): note the reading in the logbook and make another from Setup 1."
+inspection = "H ±{{cad.adjuster_height_match_max_in:.3dot}} (Setup 8's H). Outside: the block is scrap (the adjuster cannot move); make another from Setup 1."
 gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{process.adjuster_height_check_min_mm}}", "{{process.adjuster_height_check_max_mm}}"] }]
 
 [[setups.operations]]

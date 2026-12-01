@@ -198,3 +198,44 @@ def test_bore_edge_break_clears_the_pivot_root() -> None:
     params = plan["parameters"]
     assert params["bore_break_min_in"] == pytest.approx(lo / IN, abs=1e-9)
     assert params["bore_break_max_in"] == pytest.approx(hi / IN, abs=1e-9)
+
+
+def _plan_parameters() -> dict:
+    import tomllib
+
+    import _process_plans
+
+    plan = tomllib.loads(
+        _process_plans.plan_path("dt_cone_tip_bushing").read_text(encoding="utf-8")
+    )
+    return plan["parameters"]
+
+
+def test_chamfer_dro_window_is_the_drawing_band() -> None:
+    """The traveler's chamfer check reads DRO X (diameter) = -2 x (leg + the
+    0.4 mm nose's r(2 - sqrt 2)): its accept and scrap limits are the
+    drawing's .030-.050 leg band through that formula, not a narrower one."""
+    params = _plan_parameters()
+    nose = 0.4 / IN * (2.0 - math.sqrt(2.0))
+    assert params["chamfer_nose_in"] == pytest.approx(round(nose, 4), abs=1e-9)
+    lo, hi = spec.END_CHAMFER_MIN / IN, spec.END_CHAMFER_MAX / IN
+    nose = params["chamfer_nose_in"]
+    assert params["chamfer_dro_min_in"] == pytest.approx(2 * (lo + nose), abs=1e-9)
+    assert params["chamfer_dro_max_in"] == pytest.approx(2 * (hi + nose), abs=1e-9)
+    assert (
+        params["chamfer_dro_min_in"]
+        < params["chamfer_dro_aim_in"]
+        < params["chamfer_dro_max_in"]
+    )
+
+
+def test_bore_break_pins_pass_only_the_drawing_break() -> None:
+    """A pin caught in the 90 deg break's mouth (bore + 2 x break) and a
+    larger one sliding across it pass only breaks inside the drawing's band."""
+    params = _plan_parameters()
+    bore = spec.BORE_DIA / IN
+    lo, hi = tip.STEM_BORE_EDGE_BREAK_MM
+    caught, sliding = params["bore_pin_caught_in"], params["bore_pin_sliding_in"]
+    assert (caught - bore) / 2 >= lo / IN - 1e-9
+    assert (sliding - bore) / 2 <= hi / IN + 1e-9
+    assert caught < sliding

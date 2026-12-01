@@ -99,7 +99,7 @@ METRIC_MARKINGS: dict[str, dict[str, str]] = {
         "endmills-1mm-2fl": "the owned metric end mills' inventory key",
         "box label 1.00 mm": "the owned end mills' box label (owner ruling A2 names them)",
     },
-    "dt_cone_tip_block": _M8_HEX | _CHAMFER | {"hex socket screw, 5 mm": _HEX, "0.10 mm, of swing": _DTI},
+    "dt_cone_tip_block": _M8_HEX | _CHAMFER | {"hex socket screw, 5 mm": _HEX},
     "dt_crank_arm": _CHAMFER,
     "dt_crankshaft": {"{{process.dti_x0_mm:.3f}} mm": _DTI, "{{process.pin_level_dti_mm:.2f}} mm": _DTI},
     "dt_pinion_bracket": _CHAMFER,
