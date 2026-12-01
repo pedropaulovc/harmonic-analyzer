@@ -13,7 +13,8 @@
   <line class="centre-line" x1="300" y1="36" x2="300" y2="350"/>
   <line class="datum" x1="67.5" y1="150" x2="127.5" y2="150"/>
   <text class="datum-label" x="67.5" y="144">Z0 the front face</text>
-  <text class="label" x="330" y="60">23/64 drill through the stub hole,</text>
+  <text class="label" x="330" y="44">23/64 drill, at least {{process.drill_23_out_min_in:.2dot}} out of</text>
+  <text class="label" x="330" y="60">the chuck, through the stub hole,</text>
   <text class="label" x="330" y="76">one feed: its full diameter {{process.drill_past_mm:in.3dot}}</text>
   <text class="label" x="330" y="92">past the back face, into the gap</text>
   <line class="leader" x1="328" y1="88" x2="283.95" y2="125"/>

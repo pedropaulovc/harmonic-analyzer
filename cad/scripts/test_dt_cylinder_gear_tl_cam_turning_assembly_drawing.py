@@ -156,6 +156,8 @@ def test_every_kit_setting_prints_in_the_setting_table_the_steps_cite() -> None:
     calipers, dti = "CALIPER DEPTH ROD", "DIAL TEST INDICATOR"
     expected = {
         "ITEM 2 STAND": (sheet.STUB_PRESS_STEP, fixture.STUB_STAND_TEXT, calipers),
+        # #3974: step 14's clearance names what it clears and its instrument.
+        "JAW CLEARANCE": (sheet.GRIP_STEP, fixture.JAW_CLEARANCE_TEXT, calipers),
         "ITEM 3 TIP STAND": (sheet.PIN_STAND_STEP, fixture.PIN_STAND_TEXT, calipers),
         "ITEM 1 OD RUNOUT": (
             sheet.REGISTER_STEP,
@@ -181,9 +183,10 @@ def test_every_kit_setting_prints_in_the_setting_table_the_steps_cite() -> None:
     assert fixture.THROW_STACK_TOTAL_TEXT in rows["THROW CHECK"][2]
     assert abs(fixture.THROW_STACK - 2.0 * fixture.STUB_OFFSET) < 1e-9
     assert not any("DTI" in cell for row in sheet.SETTING_TABLE_ROWS for cell in row)
+    assert "FACE TO JAWS" in rows["JAW CLEARANCE"][2]
     assert sheet.SETTING_TABLE_TITLE.endswith(
         f"STEPS {sheet.STUB_PRESS_STEP}, {sheet.PIN_STAND_STEP} AND "
-        f"{sheet.REGISTER_STEP}-{sheet.CROSS_CHECK_STEP}"
+        f"{sheet.GRIP_STEP}-{sheet.CROSS_CHECK_STEP}"
     )
     # The table stands right of the throw's set-up steps, above the steps for
     # each gear.
@@ -247,8 +250,11 @@ def test_one_sequence_each_check_follows_the_work_it_verifies() -> None:
     # gripped with its face clear of the jaws (tooling panel 2026-11-30).
     assert "IN LINE WITH ONE JAW PAIR" in _step(bond + 7)
     grip = _step(bond + 8)
+    assert sheet.GRIP_STEP == bond + 8
     assert grip.startswith("GRIP ITEM 1 BY ITS BACK")
-    assert f"{fixture.JAW_CLEARANCE_TEXT} OR MORE CLEAR" in grip
+    assert (
+        f"{fixture.JAW_CLEARANCE_TEXT} OR MORE CLEAR OF THE JAWS' FRONT FACES" in grip
+    )
     # The register set-up, then the throw set on item 2, its check and remedy.
     assert sheet.REGISTER_STEP == bond + 9 == sheet.THROW_ZERO_STEP - 1
     indicate = _step(sheet.REGISTER_STEP)
@@ -290,7 +296,7 @@ def test_one_sequence_each_check_follows_the_work_it_verifies() -> None:
     assert "REWORK" not in sheet.ASSEMBLY_STEPS
     assert "FIRST CAM" not in sheet.ASSEMBLY_STEPS
     # Each gear: clean, slide on, check; turn onto the pin, fit item 5, tighten,
-    # check, run, and hold the gear while item 5 is loose.
+    # check, run, then take the gear off and go back for the next (#3974).
     gear_steps = sheet.STEPS[sheet.FIRST_GEAR_STEP - 1 :]
     assert sheet.FIRST_GEAR_STEP == sheet.CROSS_CHECK_STEP + 2
     assert gear_steps[0].startswith("BRUSH CHIPS")
@@ -305,7 +311,10 @@ def test_one_sequence_each_check_follows_the_work_it_verifies() -> None:
     assert "TORQUE" not in sheet.ASSEMBLY_STEPS and "FIRMLY" not in sheet.ASSEMBLY_STEPS
     assert gear_steps[6] == "CHECK: THE GEAR DOES NOT TURN COUNTER-CLOCKWISE BY HAND."
     assert gear_steps[7].startswith("TURN THE CAM, SPINDLE FORWARD ONLY")
-    assert gear_steps[8] == "HOLD THE GEAR WHILE ITEM 5 IS LOOSE."
+    assert gear_steps[8] == (
+        "LOOSEN ITEM 5, TAKE OFF ITEMS 5, 4 AND THE GEAR; NEXT GEAR FROM STEP "
+        f"{sheet.FIRST_GEAR_STEP}."
+    )
     assert len(sheet.STEPS) == 31
 
 

@@ -129,8 +129,8 @@ if set(MOVED) | set(PROFILE_KEEP) | {"WasherBore"} != set(
 # (build_dt_cylinder_gear_tl_cam_clamp_washer: axis +Y through the origin,
 # y = 0 the bearing face, the screw-head face at the thickness). The bearing
 # face is the datum end the thickness runs from; each ``span`` is a
-# diameter's model-Y extent. The OD and thickness take the .XXX row, the
-# bore the DRILLED HOLES row. The declarations print nothing.
+# diameter's model-Y extent. The OD takes the .XX row, the thickness the
+# .XXX row, the bore the DRILLED HOLES row. The declarations print nothing.
 _P = spec.DRAWING_PRECISION_BY_NAME
 _C = spec.DIMENSION_CALLOUTS_BY_NAME
 _SELF = "draw_dt_cylinder_gear_tl_cam_clamp_washer"

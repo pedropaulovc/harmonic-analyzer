@@ -2,8 +2,9 @@ r"""Reproduction script: dt-cylinder-gear-tl-cam-turning.SLDASM (MHA-DT-12-TL-00
 
 The cylinder gears' cam turning fixture kit, a shop fixture (issue #2361):
 the fixture body dt-cylinder-gear-tl-cam-fixture (MHA-DT-12-TL-01) with the
-stub dowel and clock pin pressed in it, and the clamp screw and washer that
-hold each MHA-DT-12 gear while its cam is turned. Every part is fixed
+stub dowel pressed in it and the clock pin bonded in it (Loctite 638), and
+the clamp screw and washer that hold each MHA-DT-12 gear while its cam is
+turned. Every part is fixed
 (0 DOF) at the pose ``dt_cylinder_gear_tl_cam_fixture_spec`` gives it; the
 gear is the workpiece and is not placed, so the washer and screw stand where
 a nominal gear holds them. The ``_tl_`` stem keeps the kit out of every

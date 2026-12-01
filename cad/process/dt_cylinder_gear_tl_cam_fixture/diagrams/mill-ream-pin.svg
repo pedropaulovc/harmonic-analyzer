@@ -9,7 +9,8 @@
   <path class="holes" d="M198.26 192L222.06 192L222.06 196L210.16 203.15L198.26 196Z"/>
   <path class="cutter" d="M222.46 36L222.46 190L220.46 192L199.86 192L197.86 190L197.86 36L204.01 33L210.16 36L216.31 33Z"/>
   <line class="arrow" x1="170.16" y1="50" x2="170.16" y2="90"/>
-  <text class="label-halo" x="230" y="150">the .0615 reamer, fed in and out: its</text>
+  <text class="label-halo" x="230" y="134">the .0615 reamer, at least {{process.ream_0615_out_min_in:.2dot}} out of the</text>
+  <text class="label-halo" x="230" y="150">chuck, fed in and out: its</text>
   <text class="label-halo" x="230" y="166">end at Z{{process.pin_ream_tip_mm:in.4dot}}, inside the #53's hole;</text>
   <text class="label-halo" x="230" y="182">full size .195–.205 deep behind its lead</text>
   <line class="leader" x1="228" y1="162" x2="223.06" y2="162"/>
