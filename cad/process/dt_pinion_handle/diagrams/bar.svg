@@ -1,13 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 200 px/in along and across the axis: the Ø.250 piece (cad.stock_dia_mm), 2.60 sawn (process.saw_length_in), the jaw fronts 0.26 behind Z0 (cad.outer_regrip_jaw_z_datum_mm), the sawn end .28 out (cad.outer_stickout_datum_mm). The AR holder and insert are schematic (no size on record), its point on the face it cuts. The 3-jaw's body and jaws are schematic (their sizes are not on record). The brass shim wrap's thickness is not on record: drawn 2 px. The piece's far end runs on through the jaws into the spindle bore. Hatched: the .02 faced off (process.face_allowance_in). -->
+  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 200 px/in along and across the axis: the Ø.250 piece (cad.stock_dia_mm), 2.60 sawn (process.saw_length_in), the jaw fronts 0.26 behind Z0 (cad.outer_regrip_jaw_z_datum_mm), the sawn end .28 out (cad.outer_stickout_datum_mm). The AR holder and insert are schematic (no size on record), its point on the face it cuts. The 3-jaw's body and jaws are schematic (their sizes are not on record). The brass shim wrap's thickness is not on record: drawn 4 px in the jaw fill between the jaws and the piece. The piece's far end runs on through the jaws into the spindle bore. Hatched: the .02 faced off (process.face_allowance_in). -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
   <text class="title" x="20" y="22">Setup 2, Op 20: the AR tool faces the sawn end square, .02 off (to scale, 200 px/in)</text>
   <rect class="fixture-vise" x="492" y="107" width="56" height="146"/>
   <path class="part-kept" d="M40 155L640 155L640 205L40 205L37 197.86L40 190.71L37 183.57L40 176.43L37 169.29L40 162.14Z"/>
   <rect class="part-removed" x="640" y="155" width="4" height="50"/>
-  <rect class="clamp" x="548" y="119" width="40" height="34"/>
-  <rect class="clamp" x="548" y="207" width="40" height="34"/>
-  <rect class="fixture-support" x="548" y="153" width="40" height="54"/>
+  <rect class="clamp" x="548" y="119" width="40" height="32"/>
+  <rect class="clamp" x="548" y="209" width="40" height="32"/>
+  <rect class="clamp" x="548" y="151" width="40" height="4"/>
+  <rect class="clamp" x="548" y="205" width="40" height="4"/>
+  <text class="label" x="470" y="246" text-anchor="end">brass shim wrap</text>
+  <line class="leader" x1="472" y1="242" x2="556" y2="207"/>
+  <circle class="leader-dot" cx="556" cy="207" r="2"/>
   <rect class="part-kept" x="548" y="155" width="40" height="50"/>
   <line class="centre-line" x1="20" y1="180" x2="740" y2="180"/>
   <path class="cutter" d="M640 188L670 200L670 298L662 295L654 298L646 298L646 212Z"/>

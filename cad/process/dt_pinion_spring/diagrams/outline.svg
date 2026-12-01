@@ -16,7 +16,7 @@
   <text class="title" x="20.00" y="290.00">From the front, aft edge up: the piece between two wood blocks in the bench vise (blocks, jaw and blade schematic)</text>
   <rect class="clamp" x="20.63" y="470.00" width="566.93" height="46.00"/>
   <text class="label-on-clamp" x="30.63" y="498.00">bench vise jaw</text>
-  <rect class="fixture-support" x="20.63" y="400.00" width="566.93" height="70.00"/>
+  <rect class="clamp" x="20.63" y="400.00" width="566.93" height="70.00"/>
   <text class="label" x="597.56" y="426.00">wood block (one each</text>
   <text class="label" x="597.56" y="442.00">side of the piece)</text>
   <rect class="part-waste" x="60.00" y="384.25" width="500.00" height="15.75"/>

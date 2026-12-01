@@ -41,8 +41,8 @@ findings = [
 
 [plans.dt_pinion_lift_rod]
 findings = [
-  "LEADER | The rod turned round, the far end out: faced to length, then crowned by the ball turner swept about its pivot on the axis. | Z0",
-  "LEADER | The trial offcut in the 3-jaw over the shim wrap, its end faced; the ball turner's pivot on the axis one radius behind the faced end, its bit swept from the apex toward you. | Z0",
+  "LEADER | Op 110: the ball turner's pivot on the axis one radius behind the faced end, its bit swept from the apex toward you. | Z0",
+  "LEADER | Op 200: the far end crowned by the ball turner swept about its pivot on the axis. | Z0",
 ]
 
 [plans.dt_pinion_pivot_block]
@@ -52,9 +52,9 @@ findings = [
 
 [plans.dt_pinion_pivot_shaft]
 findings = [
-  "LEADER | The shaft turned round again, end A out: crowned by the ball turner swept about its pivot on the axis. | Z0",
-  "LEADER | The shaft turned round, end B out (faced first, Op 170): crowned by the ball turner swept about its pivot on the axis. | Z0",
-  "LEADER | The trial offcut in the 3-jaw over the shim wrap, its end faced; the ball turner's pivot on the axis one radius behind the faced end, its bit swept from the apex toward you. | Z0",
+  "LEADER | Op 280: end A crowned by the ball turner swept about its pivot on the axis. | Z0",
+  "LEADER | Op 200: end B crowned by the ball turner swept about its pivot on the axis. | Z0",
+  "LEADER | Op 110: the ball turner's pivot on the axis one radius behind the faced end, its bit swept from the apex toward you. | Z0",
 ]
 
 [plans.mg_magnifying_bracket]

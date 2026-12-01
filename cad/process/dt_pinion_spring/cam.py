@@ -356,9 +356,17 @@ def context(
     half30 = d30 / 2
     _agree_inward(plan, "end_reading", tuple(x + half30 for x in g["hole_x_band"]))
     _agree_inward(plan, "edge_reading", tuple(z + half30 for z in g["hole_z_band"]))
+    # The hole's go and no-go pins: the drawing prints the #30's size rounded
+    # to .001 (.129) under the title block's DRILLED HOLES +.004/0, so the go
+    # pin is that printed size and the no-go pin its top (.133), the band's
+    # width above it.
+    go = math.ceil(g["hole_dia"][0] / IN / READ_STEP_IN - 1e-6) * READ_STEP_IN
+    no_go = go + (g["hole_dia"][1] - g["hole_dia"][0]) / IN
+    _agree(plan, "hole_pin_min_in", go, 1e-6)
+    _agree(plan, "hole_pin_max_in", no_go, 1e-6)
+    _agree(plan, "hole_min_mm", go * IN, 1e-3)
+    _agree(plan, "hole_max_mm", no_go * IN, 1e-3)
     _agree_inward(plan, "wing_reading", tuple(w + half30 for w in g["wing_band"]))
-    # The hole's go and no-go pins: its band, inward to the pins' .001 steps.
-    _agree_inward(plan, "hole_pin", tuple(g["hole_dia"]))
     # Setup 3's rough marks, each a nominal edge's station from the hole's
     # centre plus MARK_OUTSIDE_IN: the pad's end, the pad's forward edge,
     # the aft edge (the pad's width less the forward edge's station), the

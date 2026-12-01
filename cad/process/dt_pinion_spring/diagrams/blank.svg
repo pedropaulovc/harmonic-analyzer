@@ -18,7 +18,7 @@
   <text class="title" x="20.00" y="250.00">From the front: the roll on edge between two wood blocks in the bench vise (blocks, jaw and blade schematic: no record)</text>
   <rect class="clamp" x="70.00" y="420.00" width="400.00" height="70.00"/>
   <text class="label-on-clamp" x="80.00" y="442.00">bench vise jaw</text>
-  <rect class="fixture-support" x="70.00" y="370.00" width="400.00" height="50.00"/>
+  <rect class="clamp" x="70.00" y="370.00" width="400.00" height="50.00"/>
   <text class="label" x="480.00" y="400.00">wood block (one each</text>
   <text class="label" x="480.00" y="416.00">side of the roll)</text>
   <path class="part-rest" d="M320.00 370.00 L320.00 310.00 L530.00 310.00 L526.00 310.00 L534.00 325.00 L526.00 340.00 L534.00 355.00 L526.00 370.00 Z"/>

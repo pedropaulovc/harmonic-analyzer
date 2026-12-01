@@ -1,17 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 60 px/in: the Ø1/4 bar (process.stock_dia_in), a 2.60 piece (process.saw_length_in) marked off its end, the blade on the far side of the line. The saw's vise jaws are schematic (not on record); the blade's kerf is not on record: drawn as a heavy line at the cut. The bar's length is not on record: it runs on to a break line. -->
+  <!-- Hand picture, from the front of the saw, to scale at 60 px/in: the Ø1/4 bar (process.stock_dia_in, 15 px) on the saw bed, a 2.60 piece (process.saw_length_in, 156 px) scribed off its end, the blade on the line's far (waste) side. The blade is seen edge-on, its kerf not on record: drawn 5 px; its 14 in diameter runs off the top (schematic). The saw's vise is schematic (its size is not on record): its back jaw drawn behind the bar, the front jaw left out so the bar shows. The bar's length is not on record: it runs on to a break line. -->
   <rect class="paper" x="0" y="0" width="760" height="250"/>
-  <text class="title" x="20" y="22">Setup 1, Op 10: a 2.60 piece off the 1/4 bar, from above (to scale, 60 px/in)</text>
-  <rect class="fixture-table" x="20" y="62.5" width="720" height="125"/>
-  <rect class="part-kept" x="40" y="132.5" width="156" height="15"/>
-  <path class="part-rest" d="M196 132.5L730 132.5L727 140L730 147.5L196 147.5Z"/>
-  <rect class="clamp" x="286" y="98.5" width="130" height="34"/>
-  <rect class="clamp" x="286" y="147.5" width="130" height="34"/>
-  <text class="label-on-clamp" x="294" y="120.5">saw vise</text>
-  <text class="label" x="286" y="88.5">saw vise on the long end (jaws schematic)</text>
-  <rect class="cutter" x="196" y="90" width="3" height="100"/>
-  <text class="label" x="40" y="126">the rod's piece</text>
-  <text class="label" x="40" y="212">scribe line {{process.saw_length_in:.2dot}} from the bar end; the blade on its far side;</text>
-  <text class="label" x="40" y="228">the piece drops clear onto the saw base: pick it up only once the blade stops</text>
-  <text class="label" x="40" y="244">Ø1/4 cold-finished bar; file the burrs off both sawn ends</text>
+  <text class="title" x="20" y="22">Setup 1, Op 10: a 2.60 piece off the 1/4 bar, seen from the front (to scale, 60 px/in)</text>
+  <rect class="fixture-table" x="20" y="170" width="720" height="30"/>
+  <rect class="clamp" x="286" y="130" width="130" height="40"/>
+  <rect class="part-kept" x="40" y="155" width="156" height="15"/>
+  <path class="part-rest" d="M203 155L730 155L727 162.5L730 170L203 170Z"/>
+  <line class="datum" x1="195" y1="132" x2="195" y2="176"/>
+  <rect class="cutter" x="198" y="40" width="5" height="136"/>
+  <line class="arrow" x1="222" y1="60" x2="222" y2="120"/>
+  <text class="label" x="230" y="70">blade edge-on, lowered by hand</text>
+  <text class="label" x="296" y="124">saw vise (back jaw; front jaw not shown)</text>
+  <text class="label" x="40" y="146">the rod's piece</text>
+  <text class="label" x="440" y="190">saw bed</text>
+  <text class="label" x="40" y="222">scribe line {{process.saw_length_in:.2dot}} from the bar end; the blade on its far side</text>
+  <text class="label" x="40" y="238">Ø1/4 cold-finished bar, clamped in the saw's vise on the long end</text>
 </svg>

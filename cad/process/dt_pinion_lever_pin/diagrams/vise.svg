@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, the bench vise from the front, to scale at 300 px/in: the Ø1/16 rod (process.stock_dia_in, 18.75 px). The bench vise's soft jaws are schematic (their size is not on record), seen from the front. The 8 in smooth file and the junior hacksaw's blade are schematic (their widths and thicknesses are not on record); the rod below the jaws runs on to a break line. The rod's end 1/16 above the jaw tops (Op 20); hatched: about .01 filed off (process.face_allowance_in). The file drawn at the filed end, coming across from the right. -->
+  <!-- Hand picture, the bench vise from the front, to scale at 300 px/in: the Ø1/16 rod (process.stock_dia_in, 18.75 px). The bench vise's soft jaws are schematic (their size is not on record), seen from the front. The 8 in smooth file and the junior hacksaw's blade are schematic (their widths and thicknesses are not on record), cut off at a break line; the rod below the jaws runs on to a break line. The rod's end 1/16 above the jaw tops (Op 10); hatched: about .01 filed off (process.face_allowance_in). The file drawn at the filed end, coming across from the right. -->
   <rect class="paper" x="0" y="0" width="760" height="340"/>
-  <text class="title" x="20" y="22">Setup 1, Op 20: the rod end 1/16 above the soft jaws, filed square (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Setup 1, Op 10: the rod end 1/16 above the soft jaws, filed square (to scale, 300 px/in)</text>
   <rect class="clamp" x="250.62" y="200" width="120" height="130"/>
   <rect class="clamp" x="389.38" y="200" width="120" height="130"/>
   <text class="label-on-clamp" x="260.62" y="222">soft jaw</text>
   <text class="label-on-clamp" x="399.38" y="222">soft jaw</text>
   <path class="part-rest" d="M370.62 338L370.62 181.25L389.38 181.25L389.38 338L380 335Z"/>
   <rect class="part-removed" x="370.62" y="178.25" width="18.75" height="3"/>
-  <rect class="cutter" x="389.38" y="172.25" width="290.62" height="9"/>
+  <path class="cutter" d="M389.38 172.25L680 172.25L676 174.5L684 176.75L676 179L680 181.25L389.38 181.25Z"/>
   <line class="arrow" x1="540" y1="147.25" x2="440" y2="147.25"/>
   <line class="datum" x1="330" y1="181.25" x2="366.62" y2="181.25"/>
   <text class="datum-label" x="324" y="185.25" text-anchor="end">filed end: the datum end</text>
