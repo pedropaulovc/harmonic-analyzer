@@ -310,6 +310,13 @@ lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm
 
 [[setups.operations]]
 cut_kind = "other"
+speed_kind = "spindle"
+tool = "al"
+drilling = "none"
+sizing = "other"
+settings = "lathe-al-1018"
+feed = "carriage and cross-slide handwheels, touch only"
+cut_diameter_mm = "{{cad.head_dia_ref}}"
 instruction = "Compound at 45°, feeding out toward the tailstock; rock the chuck by hand: the insert clears the jaws. Spindle running, compound untouched until both zeros are set: nose on the under-head face, zero DRO Z; carriage back, cross-slide out, carriage beside the head, nose on its Ø, zero DRO X; carriage back to Z0."
 
 [[setups.operations]]
