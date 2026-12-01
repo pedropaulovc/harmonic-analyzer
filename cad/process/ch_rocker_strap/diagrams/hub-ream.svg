@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Setup 4, the hub ream. The same section as hub-drill.svg (X 152.400, 5 px/mm, Z0 at y 250). The .4000 chucking reamer to scale (hub_reamer_dia_mm 10.16), its 45 deg lead chamfer schematic (no size on record), its end at Z -4.0 (ream_tip_z_mm), in the drilled hole over the counterbore. Drawn short to a break line. Generated once from these numbers; nothing reads it back. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="24">Setup 4, T5, the .4000 reamer: section across the jaws at the hub hole</text>
+  <rect class="clamp" x="139" y="205.11" width="40" height="177.72"/>
+  <rect class="clamp" x="560" y="205.11" width="40" height="177.72"/>
+  <path class="fixture-support" d="M194.88 302.83L194.88 382.83L190.91 385.83L186.94 382.83L182.97 385.83L179 382.83L179 302.83Z"/>
+  <path class="fixture-support" d="M560 302.83L560 382.83L556.03 385.83L552.06 382.83L548.09 385.83L544.12 382.83L544.12 302.83Z"/>
+  <path class="fixture-plate" d="M179 302.83L179 250L496.5 250L496.5 239.97L560 239.97L560 302.83Z"/>
+  <rect class="holes" x="337.75" y="250" width="63.5" height="23.5"/>
+  <rect class="holes" x="359.4" y="273.5" width="20.19" height="29.33"/>
+  <rect class="part-kept" x="306" y="237.55" width="190.5" height="12.45"/>
+  <path class="cutter" d="M394.9 110L394.9 268L392.9 270L346.1 270L344.1 268L344.1 110L356.8 106L369.5 110L382.2 106Z"/>
+  <line class="centre-line" x1="369.5" y1="100" x2="369.5" y2="312.83"/>
+  <line class="arrow" x1="314.1" y1="120" x2="314.1" y2="155"/>
+  <text class="label" x="424.9" y="60">.4000 reamer through the blank into the</text>
+  <text class="label" x="424.9" y="76">plate's counterbore, its end stopped above</text>
+  <text class="label" x="424.9" y="92">the counterbore's floor; fed in and back out</text>
+  <line class="leader" x1="422.9" y1="96" x2="394.9" y2="130"/>
+  <circle class="leader-dot" cx="394.9" cy="130" r="2"/>
+  <text class="label" x="185" y="232">Z0, the plate top</text>
+  <line class="leader" x1="225" y1="236" x2="240" y2="250"/>
+  <circle class="leader-dot" cx="240" cy="250" r="2"/>
+  <text class="label" x="610" y="225.97">fence</text>
+  <line class="leader" x1="606" y1="222" x2="528" y2="246"/>
+  <circle class="leader-dot" cx="528" cy="246" r="2"/>
+  <text class="label" x="215" y="345">counterbore Ø{{process.hub_relief_dia_mm:in.3dot}} × {{process.hub_relief_depth_mm:in.3dot}}</text>
+  <line class="leader" x1="300" y1="333" x2="341.75" y2="269.5"/>
+  <circle class="leader-dot" cx="341.75" cy="269.5" r="2"/>
+  <text class="label" x="185" y="190">blank against the fence</text>
+  <line class="leader" x1="260" y1="194" x2="326" y2="243.78"/>
+  <circle class="leader-dot" cx="326" cy="243.78" r="2"/>
+  <text class="label" x="608" y="330">1 in parallels</text>
+  <text class="label" x="608" y="346">(broken)</text>
+  <line class="leader" x1="606" y1="326" x2="552.06" y2="332.83"/>
+  <circle class="leader-dot" cx="552.06" cy="332.83" r="2"/>
+  <text class="label" x="135" y="394.83">moving jaw</text>
+  <text class="label" x="560" y="394.83">fixed jaw</text>
+</svg>

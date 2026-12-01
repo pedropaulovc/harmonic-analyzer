@@ -16,15 +16,6 @@
   <text class="label" x="399.5" y="92">the underside</text>
   <line class="leader" x1="397.5" y1="96" x2="379.6" y2="130"/>
   <circle class="leader-dot" cx="379.6" cy="130" r="2"/>
-  <text class="label" x="610" y="254">Z0, the plate top</text>
-  <line class="leader" x1="606" y1="250" x2="471.5" y2="250"/>
-  <circle class="leader-dot" cx="471.5" cy="250" r="2"/>
-  <text class="label" x="610" y="226.6">fence</text>
-  <text class="label" x="608" y="330">1 in + 1/2 in</text>
-  <text class="label" x="608" y="346">parallels (broken),</text>
-  <text class="label" x="608" y="362">clear of the holes</text>
-  <line class="leader" x1="606" y1="326" x2="552.06" y2="332.83"/>
-  <circle class="leader-dot" cx="552.06" cy="332.83" r="2"/>
   <text class="label" x="135" y="394.83">moving jaw</text>
   <text class="label" x="560" y="394.83">fixed jaw</text>
 </svg>

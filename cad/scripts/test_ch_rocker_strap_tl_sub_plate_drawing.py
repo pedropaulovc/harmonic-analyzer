@@ -106,8 +106,15 @@ def test_each_notch_covers_its_plan_station_at_the_worst_case() -> None:
 
 
 def test_the_clamp_seats_on_its_pocket_and_its_tap() -> None:
-    assert spec.POCKET_BACK_WALL_Y + spec.CLAMP_C == pytest.approx(spec.BLANK_EDGE_Y)
-    assert spec.BLANK_EDGE_Y - spec.CLAMP_A == pytest.approx(spec.CLAMP_SCREW_Y)
+    # Owner ruling 2026-11-30 (#3730, option B): wall 1.877 +/-.002, the
+    # clamp admitted at its low limit on a full bar, at most .008 off the
+    # narrowest bar's edge at its high limit (shimmed); the tap at 1.66.
+    assert -spec.POCKET_BACK_WALL_Y == pytest.approx(1.877 * INCH)
+    assert -spec.CLAMP_SCREW_Y == pytest.approx(1.66 * INCH)
+    assert spec.CLAMP_GAP_MIN == pytest.approx(0.0, abs=1e-9)
+    assert spec.CLAMP_GAP_MAX == pytest.approx(0.008 * INCH)
+    assert spec._SCREW_TOWARD_HEEL_MIN == pytest.approx(-0.004 * INCH)
+    assert spec._SCREW_TOWARD_HEEL_MAX == pytest.approx(0.0315 * INCH)
     assert spec.POCKET_DEPTH == spec.CLAMP_B
     # A square body clears both R.07 MAX corners at the pocket's shortest.
     assert spec.POCKET_END_CLEARANCE == pytest.approx(
@@ -160,14 +167,10 @@ def test_the_hub_tap_states_its_worst_case_engagement() -> None:
     assert spec.HUB_CBORE_TIP_CLEARANCE_MIN > 0.001 * INCH
 
 
-def test_the_counterbore_is_what_the_plug_mirrors() -> None:
-    import ch_rocker_strap_tl_hub_plug_spec as plug
-
+def test_the_counterbore_is_the_drill_and_reamer_relief() -> None:
     assert spec.HUB_CBORE_DIA == pytest.approx(0.500 * INCH)
     assert spec.HUB_CBORE_DEPTH == pytest.approx(0.185 * INCH)
     assert spec.COUNTERBORE_FLOOR_Z == pytest.approx(-spec.HUB_CBORE_DEPTH)
-    assert plug.COUNTERBORE_DIA == spec.HUB_CBORE_DIA
-    assert plug.COUNTERBORE_DEPTH == spec.HUB_CBORE_DEPTH
 
 
 def test_the_hub_is_one_wizard_counterbore_over_its_tap_drill() -> None:
@@ -218,7 +221,8 @@ def test_finished_volume_is_the_blank_less_every_cut() -> None:
         - math.pi / 4.0 * 4.0386**2 * (10.5664 - 4.699)
     )
     assert spec.V_FINISHED == pytest.approx(expected)
-    assert pocket_width == pytest.approx(spec.CLAMP_C)
+    # Owner ruling 2026-11-30 (#3730): the wall .002 past C.
+    assert pocket_width == pytest.approx(spec.CLAMP_C + 0.002 * 25.4)
 
 
 def test_printed_dimensions_sit_on_their_inch_grid() -> None:
@@ -1256,12 +1260,12 @@ def test_tap_callouts_open_with_the_count_then_thread_then_drill() -> None:
 def test_the_hub_hole_callout_prints_drill_thread_counterbore_and_shortfall() -> None:
     """mr7: the counterbore's depth printed alone in B-B. The wizard
     counterbore's native callout carries the drill, the thread on the same
-    THRU, the counterbore's Ø and depth (native variables, ⌴ and ↧) with the
-    plug it holds (TL-02 floats in it, #3713), and the engagement
-    shortfall: four rows, the audit's tall-block limit."""
+    THRU, the counterbore's Ø and depth (native variables, ⌴ and ↧; nothing
+    sits in it since the hub plug's retirement, owner ruling 2026-11-30),
+    and the engagement shortfall: four rows, the audit's tall-block limit."""
     hub = drawing.hub_hole_definitions(dict(_NATIVE_CBORE_PARTS))
     assert hub == {
-        5: "<HOLE-SPOT><MOD-DIAM><hw-cbdiam> <HOLE-DEPTH><hw-cbdepth> FOR TL-02",
+        5: _NATIVE_CBORE_PARTS[5],
         6: "",
         7: "<MOD-DIAM><hw-diam> DRILL <hw-thru>\n10-32 UNF <hw-thru>",
         8: spec.HUB_ENGAGEMENT_STATEMENT,
@@ -1269,7 +1273,7 @@ def test_the_hub_hole_callout_prints_drill_thread_counterbore_and_shortfall() ->
     assert _hub_callout_rows() == [
         "Ø.159 DRILL THRU ALL",
         "10-32 UNF THRU ALL",
-        "⌴Ø.500 ↧.185 FOR TL-02",
+        "⌴Ø.500 ↧.185",
         "ENGAGEMENT .18 MIN (.97D)",
     ]
     assert len(_hub_callout_rows()) <= TEXT_ROW_LIMIT
@@ -1278,13 +1282,6 @@ def test_the_hub_hole_callout_prints_drill_thread_counterbore_and_shortfall() ->
         "hw-cbdiam": 3,
         "hw-diam": 3,
     }
-    # The plug mirrors the counterbore's Ø and depth: one mate for both.
-    import ch_rocker_strap_tl_hub_plug_spec as plug
-
-    assert (plug.COUNTERBORE_DIA, plug.COUNTERBORE_DEPTH) == (
-        spec.HUB_CBORE_DIA,
-        spec.HUB_CBORE_DEPTH,
-    )
     # No separate counterbore dimension prints anywhere.
     assert not {"HubCboreDia", "HubCboreDepth"} & drawing.sheet_dimension_names()
     for bad in (

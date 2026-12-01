@@ -296,37 +296,6 @@ sfm = 350
 feed = "tailstock quill by hand, light and steady, under .005 in/rev, backing out for chips"
 fluid = "mill"
 
-# MHA-CH-13-TL-02 hub plug (6061-T6511 round, to order); its H hole is
-# shallow, drilled without pecking.
-[settings.lathe-ar-6061]
-fluid = "turn"
-tool = "lathe-ar-tcgt-hal"
-material = "lathe-6061"
-sfm = 2820
-feed_mm_rev = 0.1016
-feed_unit = "in/rev"
-
-[settings.lathe-centre-6061]
-tool = "centre-drills-carbide-60"
-material = "lathe-6061"
-sfm = 350
-feed = "tailstock quill by hand"
-fluid = "drill"
-
-[settings.lathe-drill-7-6061]
-tool = "jig-drill-7"
-material = "lathe-6061"
-sfm = 350
-feed = "tailstock quill by hand, steady"
-fluid = "drill"
-
-[settings.lathe-part-6061]
-tool = "cutoff-blade-p1"
-material = "lathe-6061"
-rpm = 300
-feed = "cross-slide handwheel, steady; back out to clear chips"
-fluid = "form"
-
 # The turned shafts and pins (ch_fulcrum_shaft, dt_crank_pinion_pin,
 # dt_pinion_pivot_shaft and mg_wheel_axle plans; lathe-ar-o1 moved here from
 # dt.toml, a second family needing it). Speeds from the LittleMachineShop "Cutting Speeds"

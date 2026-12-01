@@ -429,7 +429,7 @@ The measuring-stick cutover is recorded here and in the current registries, not 
 | new tooling part (2026-11-20) | — | — | — | — | `dt-cone-gear-tl-round-arbor` | MHA-DT-03-TL-07 |
 | new tooling part (2026-11-20) | — | — | — | — | `dt-cone-gear-tl-round-arbor-collar` | MHA-DT-03-TL-08 |
 | new tooling part (2026-11-17) | — | — | — | — | `ch-rocker-strap-tl-sub-plate` | MHA-CH-13-TL-01 |
-| new tooling part (2026-11-17) | — | — | — | — | `ch-rocker-strap-tl-hub-plug` | MHA-CH-13-TL-02 |
+| retired tooling part (added 2026-11-17) | — | — | `ch-rocker-strap-tl-hub-plug` | — | — | MHA-CH-13-TL-02 (retired 2026-11-30; never reissued) |
 | retired tooling part (added 2026-11-17) | — | — | `ch-rocker-strap-tl-hub-washer` | — | — | MHA-CH-13-TL-03 (retired 2026-11-23; never reissued) |
 | new tooling vendor part (2026-11-17) | — | — | — | — | `ch-rocker-strap-tl-vn-edge-clamp` | MHA-CH-13-TL-VN-50 |
 | new tooling vendor part (2026-11-17) | — | — | — | — | `ch-rocker-strap-tl-vn-hub-screw` | MHA-CH-13-TL-VN-51 |
@@ -736,3 +736,6 @@ A retired Number is never reused. A family added after a cutover takes the next 
 | retired | `pn-vn-hanger-screw` | MHA-PN-VN-50 | Owner ruling 2026-11-29 (operation video 4/4 at 9:30): replaced by two front-driven shared #4-40 x 3/8 fillister screws `sh-vn-fillister-screw-90280a108` (MHA-SH-VN-52) into tapped holes in MHA-MG-08; no registry, builder or drawing; stem and Number never reissued |
 | retired | `pn-vn-pen-hanger-nut` | MHA-PN-VN-54 | Owner ruling 2026-11-29 (operation video 4/4 at 9:30): the two MHA-SH-VN-52 screws thread directly into MHA-MG-08, so no #8-32 nut remains on the pen hanger; no registry, builder or drawing; stem and Number never reissued |
 | retired | `pn-vn-pen-hanger-jam-nut` | MHA-PN-VN-55 | Owner ruling 2026-11-29 (operation video 4/4 at 9:30): retired with MHA-PN-VN-50 and MHA-PN-VN-54; no registry, builder or drawing; stem and Number never reissued |
+| retired | `ch-rocker-strap-tl-hub-plug` | MHA-CH-13-TL-02 | Owner ruling 2026-11-30 (Pedro, relayed by Main): "A, retire TL-02. Use a feeler gauge instead for the wrong-end check". The plug located nothing (the fence and end stop locate the blank) and needed 9/16 in 6061 round to order; the counterbore stays as the hub drill's and reamer's relief, empty. No registry, builder, drawing or traveler; stem and Number never reissued, no alias; its last sources are at `bfb90eb809` |
+| changed | `ch-rocker-strap-tl-fixture` | MHA-CH-13-TL-00 | Owner ruling 2026-11-30: the kit is TL-01, the bought TL-VN-52, four TL-VN-50 and TL-VN-51 (was with the made TL-02 until 2026-11-30); one part made |
+| changed | `ch-rocker-strap-tl-sub-plate` | MHA-CH-13-TL-01 | Owner ruling 2026-11-30 (#3730, option B: "wall 1.877 ±.002, tap 1.665 .XX ... use a shim if needed"): the clamp pockets' back wall at 1.877 ±.002 (was 1.875) and the clamp taps at 1.66 (was 1.650); the hub counterbore no longer names a plug |

@@ -7,11 +7,10 @@ strap blank (not in the fixture) in phantom where it lies; the shaded
 isometric; the parts list; the fitting steps (vise, fence indicated along X,
 work zero, clamps). Sheet 2: the exploded front view (rule 22) at 1:1, one
 view per item family (draw_dt_cone_tip_gear_tl_cutter_assembly's
-``_item_view``): the plug, the washer and the hub screw drawn up out of the
-counterbore in fitting order, the four clamps up out of their pockets, item
-2 ballooned (the washer hides it in the plan view), every loose item
-labelled with its facing; the screw schedule (thread and torque) and each
-blank's steps. Poses, items and the sheet words come from the spec; this recipe
+``_item_view``): the washer and the hub screw drawn up over the
+counterbore in fitting order, the four clamps up out of their pockets,
+every loose item labelled with its facing; the screw schedule (thread and
+torque) and each blank's steps. Poses, items and the sheet words come from the spec; this recipe
 only lays the sheets out and never edits the source assembly.
 """
 
@@ -75,8 +74,8 @@ if SPEC.layout is not DrawingLayout.LANDSCAPE:
 
 DRAWING_NUMBER = spec.DRAWING_NUMBER
 # Sheet 1 at 1:2, so the 13 in plate and its isometric fit the left half;
-# sheet 2's exploded front view at 1:1, so the .140 pockets, the plug and
-# the clamps read, the 13 in plate end to end across the sheet.
+# sheet 2's exploded front view at 1:1, so the .140 pockets and the clamps
+# read, the 13 in plate end to end across the sheet.
 SHEET_NAMES = ("ASSEMBLY", "EXPLODED VIEW")
 SHEET_SCALE = (1.0, 2.0)
 EXPLODED_SCALE = (1.0, 1.0)
@@ -88,7 +87,7 @@ _S1 = PLAN_SCALE[0] / PLAN_SCALE[1] / 1000.0
 
 BOM_COMPONENTS = spec.BOM_ORDER
 BOM_ITEMS = spec.BOM_ITEMS
-PLATE, PLUG, WASHER, CLAMP, SCREW = BOM_COMPONENTS
+PLATE, WASHER, CLAMP, SCREW = BOM_COMPONENTS
 
 # --- Sheet 1 (sheet metres) -----------------------------------------------------
 # Plan view top-left (origin at X0 end-stop, Y0 fence; 317.5 x 63.5 mm plate is
@@ -101,7 +100,7 @@ ISO_POINT_MM = (spec.plate.HUB_X, spec.plate.HUB_Y, 0.0)
 STEPS_XY = (0.240, 0.264)
 BOM_ANCHOR = (0.198, 0.144)
 BOM_HEIGHT = 0.0665  # measured native parts list height
-TABLE_XY = (0.017, 0.080)  # the schedule title's top left; the table under it
+TABLE_XY = (0.017, 0.050)  # the schedule title's top left; the table under it
 TABLE_CHAR_WIDTH = 0.0028
 TABLE_CELL_PAD = 0.003
 TABLE_ROW_HEIGHT = 0.0055
@@ -223,23 +222,16 @@ BALLOON_ANCHORS: dict[str, BalloonAnchor] = {
             spec.HUB_SCREW_HEAD_DIA / 2.0, spec.hub_screw.SIDE_TOP_Y, SCREW_RIM_DEG
         )
     ),
-    # Sheet 2's front view looks along +Y: the plug's shoulder rim on its
-    # viewer's side, a third of the way round from +X.
-    PLUG: BalloonAnchor(
-        point_mm=(
-            spec.plug.BODY_DIA / 4.0,
-            -spec.plug.BODY_DIA / 2.0 * math.sin(math.radians(60.0)),
-            spec.plug.BODY_LENGTH,
-        )
-    ),
 }
 
 # --- Sheet 2: exploded front view -----------------------------------------------
 # One 1:1 front view (SolidWorks *Bottom: +X right, +Z up) per item family,
-# stacked vertically in fitting order: item 4 clamps clear of pockets, then
-# item 2 plug, item 3 washer, and item 5 screw above. Each band starts
+# stacked vertically in fitting order: item 3 clamps clear of pockets, then
+# item 2 washer and item 4 screw above. Each band starts
 # VIEW_PAD_MM + BAND_AIR_MM above the previous ink so view outlines stay disjoint.
-EXPLODED_ORIGIN = (0.050, 0.112)  # item 1's X0, Z0, sheet m
+# Item 1 sits low (its padded outline just over the title block's top), the
+# screw schedule under its left end, so each blank's steps clear the clamps.
+EXPLODED_ORIGIN = (0.050, 0.086)  # item 1's X0, Z0, sheet m
 VIEW_PAD_MM = 5.6
 BAND_AIR_MM = 3.0
 EXPLODE_GAP = VIEW_PAD_MM + BAND_AIR_MM
@@ -250,40 +242,30 @@ _CLAMP_DZ = (
     - spec.plate.POCKET_FLOOR_Z
 )
 _CLAMP_TOP_Z = spec.CLAMP_POSITIONS[0][2] + _CLAMP_DZ + spec.clamp.TOP_Z
-_PLUG_DZ = _CLAMP_TOP_Z + EXPLODE_GAP - spec.PLUG_POSITION[2]
-_PLUG_TOP_Z = spec.PLUG_POSITION[2] + _PLUG_DZ + spec.plug.OVERALL_LENGTH
-_WASHER_DZ = _PLUG_TOP_Z + EXPLODE_GAP - spec.WASHER_POSITION[2]
+_WASHER_DZ = _CLAMP_TOP_Z + EXPLODE_GAP - spec.WASHER_POSITION[2]
 _WASHER_TOP_Z = spec.WASHER_POSITION[2] + _WASHER_DZ + spec.washer.THICKNESS
 _SCREW_DZ = _WASHER_TOP_Z + EXPLODE_GAP + spec.HUB_SCREW_LENGTH - spec.SCREW_POSITION[2]
 EXPLODE_OFFSETS_MM: dict[str, Point3] = {
     PLATE: (0.0, 0.0, 0.0),
-    PLUG: (0.0, 0.0, _PLUG_DZ),
     WASHER: (0.0, 0.0, _WASHER_DZ),
     CLAMP: (0.0, 0.0, _CLAMP_DZ),
     SCREW: (0.0, 0.0, _SCREW_DZ),
 }
-EXPLODED_BALLOONED = (PLUG,)
 EXPLODED_LABELS: dict[str, str] = {
     PLATE: f"ITEM {BOM_ITEMS[PLATE]}, FENCE AT THE BACK",
-    PLUG: f"ITEM {BOM_ITEMS[PLUG]}, PILOT UP",
     WASHER: f"ITEM {BOM_ITEMS[WASHER]}",
     CLAMP: f"ITEM {BOM_ITEMS[CLAMP]}, 4X, CLAMPING EDGE TOWARD THE FENCE",
     SCREW: f"ITEM {BOM_ITEMS[SCREW]}",
 }
 # Each leader's tip, seated assembly mm, on a face the view shows: item 1's
-# front face under clamp 1's pocket's right; item 2's pilot; item 3's front;
-# clamp 1's body; item 5's head.
+# front face under clamp 1's pocket's right; item 2's front; clamp 1's body;
+# item 4's head.
 _HUB_X = spec.plate.HUB_X
 LABEL_TIPS_MM: dict[str, Point3] = {
     PLATE: (
         spec.CLAMP_POSITIONS[0][0] + 20.0,
         spec.plate.FRONT_EDGE_Y,
         spec.plate.UNDERSIDE_Z / 2.0,
-    ),
-    PLUG: (
-        _HUB_X,
-        spec.plate.HUB_Y - spec.plug.PILOT_DIA / 2.0,
-        spec.PLUG_POSITION[2] + spec.plug.OVERALL_LENGTH - 1.0,
     ),
     WASHER: (
         _HUB_X - spec.washer.OUTER_DIA / 4.0,
@@ -303,11 +285,10 @@ LABEL_TIPS_MM: dict[str, Point3] = {
 }
 # Each label's upper-left corner from its tip, sheet m: wholly to one side
 # of its tip, so its leader leaves the text's end, clear of the letters.
-# Item 4 above the clamps, left of the hub stack; items 2 and 3 left of the
-# stack, item 2's balloon on its right; item 5 right of its head.
+# Item 3 above the clamps, left of the hub stack; item 2 left of the
+# stack; item 4 right of its head.
 LABEL_OFFSETS: dict[str, tuple[float, float]] = {
     PLATE: (0.010, -0.010),
-    PLUG: (-0.050, 0.002),
     WASHER: (-0.040, 0.006),
     CLAMP: (-0.010, 0.050),
     SCREW: (0.012, 0.015),
@@ -423,29 +404,6 @@ def _bom_items(table: Any, configuration: str) -> dict[str, str]:
             f"strap-fixture BOM numbers its rows {printed!r}, not {BOM_ITEMS!r}"
         )
     return printed
-
-
-def _bom_feature_name(table: Any) -> str:
-    """The inserted BOM's feature name, the key a view links to it by."""
-    bom = _early_bound(table, "IBomTableAnnotation")
-    feature = _early_bound(bom.BomFeature, "IBomFeature")
-    name = str(feature.Name or "")
-    if not name:
-        raise RuntimeError("strap-fixture BOM feature has no name")
-    return name
-
-
-def _link_view_to_bom(view: Any, bom_name: str, *, label: str) -> None:
-    """Number a view's balloons from the BOM another view is the parent of,
-    read back."""
-    view = _early_bound(view, "IView")
-    if not view.SetKeepLinkedToBOM(True, bom_name):
-        raise RuntimeError(f"{label}: SetKeepLinkedToBOM({bom_name!r}) returned false")
-    if (
-        not bool(view.GetKeepLinkedToBOM())
-        or str(view.GetKeepLinkedToBOMName() or "") != bom_name
-    ):
-        raise RuntimeError(f"{label}: view is not linked to BOM {bom_name!r}")
 
 
 def _move_model_point(
@@ -567,10 +525,10 @@ def _draw_blank(adapter: Any, view: Any) -> Callable[[], None]:
     return lambda: placed("settled")
 
 
-def _place_sheet(adapter: Any) -> tuple[Callable[[], None], list[BalloonLanding], str]:
+def _place_sheet(adapter: Any) -> tuple[Callable[[], None], list[BalloonLanding]]:
     """Sheet 1: the plan view and the isometric, the parts list, the
     balloons and the fitting steps (the screw schedule is sheet 2's).
-    Returns its settled check, its balloons and the BOM's feature name."""
+    Returns its settled check and its balloons."""
     plan = place_view(adapter, str(SOURCE), "*Front", *PLAN_ORIGIN, scale=PLAN_SCALE)
     set_hidden_lines_removed(adapter, plan)
     configuration = apply_view_configuration(adapter, plan, label="strap fixture plan")
@@ -622,7 +580,7 @@ def _place_sheet(adapter: Any) -> tuple[Callable[[], None], list[BalloonLanding]
         _assert_at(adapter, iso, ISO_POINT_MM, ISO_CENTER, label="isometric")
         blank_settled()
 
-    return settled, landings, _bom_feature_name(table)
+    return settled, landings
 
 
 def _item_view(adapter: Any, stem: str, target: tuple[float, float]) -> Any:
@@ -639,12 +597,10 @@ def _item_view(adapter: Any, stem: str, target: tuple[float, float]) -> Any:
     return view
 
 
-def _place_exploded_sheet(
-    adapter: Any, bom_name: str
-) -> tuple[Callable[[], None], list[BalloonLanding]]:
+def _place_exploded_sheet(adapter: Any) -> Callable[[], None]:
     """Sheet 2: item 1 at EXPLODED_ORIGIN, every other family where its
-    explode offset lands in item 1's view; item 2 ballooned, every family
-    labelled; the caption."""
+    explode offset lands in item 1's view, every family labelled; the
+    caption. Every item is ballooned on sheet 1's plan view."""
     label = "strap-fixture exploded view"
     _activate_sheet(adapter, SHEET_NAMES[1])
     targets = {PLATE: EXPLODED_ORIGIN}
@@ -670,19 +626,6 @@ def _place_exploded_sheet(
     )
     for stem in loose:
         views[stem] = _item_view(adapter, stem, targets[stem])
-    landings: list[BalloonLanding] = []
-    for stem in EXPLODED_BALLOONED:
-        _activate_sheet(adapter, SHEET_NAMES[1])
-        _link_view_to_bom(views[stem], bom_name, label=f"{label} {stem}")
-        landings += add_component_bom_balloons(
-            adapter,
-            views[stem],
-            items=((stem, BOM_ITEMS[stem]),),
-            anchors=BALLOON_ANCHORS,
-            label=f"{label} {stem} balloon",
-            margin=BALLOON_MARGIN,
-            explode_offsets={},
-        )
     for stem, text in EXPLODED_LABELS.items():
         (tip,) = model_points_in_view(
             adapter,
@@ -709,7 +652,7 @@ def _place_exploded_sheet(
                 adapter, view, (0.0, 0.0, 0.0), targets[stem], label=f"{label} {stem}"
             )
 
-    return settled, landings
+    return settled
 
 
 @_telemetry.traced("drawing.ch_rocker_strap_tl_fixture_assembly")
@@ -741,11 +684,11 @@ def build(adapter: Any) -> dict[str, str]:
         if not sheet.SetScale(*SHEET_SCALES[name], False, False):
             raise RuntimeError(f"failed to set strap-fixture sheet scale: {name}")
     _activate_sheet(adapter, SHEET_NAMES[0])
-    sheet_settled, landings, bom_name = _place_sheet(adapter)
-    exploded_settled, exploded_landings = _place_exploded_sheet(adapter, bom_name)
+    sheet_settled, landings = _place_sheet(adapter)
+    exploded_settled = _place_exploded_sheet(adapter)
 
     def settled() -> None:
-        assert_balloon_landings(adapter, [*landings, *exploded_landings])
+        assert_balloon_landings(adapter, landings)
         sheet_settled()
         exploded_settled()
 

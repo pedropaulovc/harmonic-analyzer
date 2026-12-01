@@ -408,8 +408,9 @@ note = "MHA-CH-06-TL-21 carrier and TL-20 base bar table setups"
 # Owner-chosen route (2026-11-17, relayed by Main): a shop-made sub-plate in
 # the PM vise, the blank against its fence under four low-profile edge clamps.
 # The fixture is drawn as MHA-CH-13-TL-00 (drawing
-# ch_rocker_strap_tl_fixture_assembly; parts TL-01 sub-plate, TL-02 hub plug,
-# TL-VN-52 hub washer, TL-VN-50 edge clamp, TL-VN-51 hub screw). The plan's
+# ch_rocker_strap_tl_fixture_assembly; parts TL-01 sub-plate, TL-VN-52 hub
+# washer, TL-VN-50 edge clamp, TL-VN-51 hub screw; the TL-02 hub plug retired
+# 2026-11-30). The plan's
 # [parameters] carry the sizes prechips reads (plate_*, fence_*,
 # clamp_height_mm, hub_relief_dia_mm, bushing_*); they are not repeated here.
 [fixtures.strap-sub-plate]
@@ -444,17 +445,6 @@ source = "https://www.shars.com/mitee-bite-26000-4-40-knife-edge-pitbull-clamp-8
 note = "Ordered 2026-11-28 (not yet received; owner approved, 2026-11-17). MHA-CH-13 Setups 2-4, at the plan's clamp stations: pushes the blank's edge toward the fence and down onto the plate."
 cite = ["Mitee-Bite Pitbull Clamp inch instructions 0426, table row 26000 (A .150, B .140, C .375, D* .075 minimum clamp height, 4-40 SHCS, 1.30 ft-lb, 650 lb, throw .0075, 8 per package) and its installation section: https://www.miteebite.com/wp-content/uploads/2026/04/PITBULL-INST-0426.pdf", "Owner (Pedro) 2026-11-28, Shars Order #200093600 (placed Nov 28, 2026, 6:36:12 PM; FedEx Express Saver flat rate $17.85; Black Friday 20% -$10.99 applied to the pin set and tap guide; grand total $247.29): 1x 212-4411 Mitee-Bite 26000 4-40 Knife Edge Pitbull Clamp 8 pcs Set, $83.99"]
 
-# Outline hold-down for MHA-CH-13 (owner decision 2026-11-17: no tabs; tape
-# under the strap and a screw through the reamed hub hole). Sizes follow the
-# hub hole's .4000-.4005 band and the sub-plate's .500 x .185 counterbore.
-[fixtures.strap-hub-plug]
-name = "MHA-CH-13-TL-02 rocker-strap hub plug, shop-made"
-kind = "locating_plug"
-status = "to_make"
-supply = "shop_made"
-purchase = "Turn to drawing MHA-CH-13-TL-02 (ch_rocker_strap_tl_hub_plug) from 6061 aluminium round bar on hand, 9/16 in or over (no stock is allocated here). Body .47 dia (.46-.48) x .165 long, dropping into the sub-plate's .500 counterbore (.490-.510) with .010 or more; pilot .393 dia (.388-.398) x .107 (.002-.0125 clearance in the strap's .4000-.4005 hub hole), standing .087 above the plate top when seated, under the strap's .098 plus tape; .272 overall; bore .201 (#7 drill) through for the #10-32 screw (owner ruling 2026-11-23: \"the plug's bore .201 (#7 drill)\"; was .266, the H drill, for 2026-11-17's \"Use a 1/4-20 hub screw\"). It floats: the fence and end stop locate the blank (#3713; delegated ruling 2026-11-26 (Main), no precedent; owner review #2144 (D55))."
-note = "Not made: shop-made on the lathe. MHA-CH-13 Setup 5: the pilot guides the reamed hub hole down over the counterbore; the fence and end stop locate the blank. Out of the plate for Setup 4, where the drill and reamer run into the counterbore."
-
 # Owner ruling 2026-11-23: "The washer is then a #10 SAE washer you already
 # own (McMaster 96659A104, .219 x .500, pack of 100 from PO 1103PCAMPOS),
 # used as supplied. The made washer, its drawing and its lathe traveler are
@@ -484,7 +474,7 @@ kind = "fastener"
 status = "to_order"
 sku = "McMaster 91255A267"
 purchase = "One (pack of 50, $13.21, read live 2026-11-23). Black-oxide alloy steel, #10-32 UNF class 3A, button head .361 in dia x .101 in high (ASME B18.3), 1/8 hex. 5/8 long: through the washer (.036-.065), the strap and tape and the .185 counterbore it engages the sub-plate's whole .231 of #10-32 thread (.97 diameters at the .186 minimum, the counterbore's depth at its Hole Wizard .XX, #3622) and stands about .025-.051 out under the plate, between the parallels. Owner ruling 2026-11-23: \"change the screw to #10-32. The sub-plate's tapped hole becomes #10-32 and the plug's bore .201 (#7 drill).\" It reverses 2026-11-17's \"Use a 1/4-20 hub screw. The .23 in of thread in the 6061 plate is accepted: the screw only snugs the strap during the outline.\" (McMaster 91255A539, head .437 x .132); the thread acceptance stands."
-note = "Not owned: to buy (the only purchase the #10-32 hub clamp needs). MHA-CH-13 Setup 5: hub hold-down through fixtures.strap-hub-washer and fixtures.strap-hub-plug."
+note = "Not owned: to buy (the only purchase the #10-32 hub clamp needs). MHA-CH-13 Setup 5: hub hold-down through fixtures.strap-hub-washer into the sub-plate's tap."
 
 [fixtures.dt-cone-gear-cutting-arbor]
 kind = "fixture"

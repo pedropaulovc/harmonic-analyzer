@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Plan as top.svg: 2 px/mm, fixed jaw at the top, X0 Y0 (the stop and fence faces) at (65.4, 85.4), +Y up; the hub counterbore at X 6.000, Y -1.000, the clamp pockets at X 1.000, 4.250, 7.750, 11.000, Y -1.500 to -1.875. -->
+  <!-- Plan as top.svg: 2 px/mm, fixed jaw at the top, X0 Y0 (the stop and fence faces) at (65.4, 85.4), +Y up; the hub counterbore at X 6.000, Y -1.000, the clamp pockets at X 1.000, 4.250, 7.750, 11.000, Y -1.500 to -1.877. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="18">The finished plate. Bench: thickness and threads; hub and far walls are checked in Setup 3</text>
+  <text class="title" x="20" y="18">The finished plate. Bench: thickness and threads</text>
   <rect class="part-kept" x="40" y="60" width="660" height="152.4"/>
   <rect class="paper" x="65.4" y="76.76" width="46.74" height="8.64"/>
   <rect class="paper" x="628.26" y="76.76" width="71.74" height="8.64"/>
@@ -17,15 +17,6 @@
   <circle class="part-threads" cx="624.2" cy="169.22" r="2.3"/>
   <circle class="holes" cx="370.2" cy="136.2" r="12.7"/>
   <circle class="part-threads" cx="370.2" cy="136.2" r="5.1"/>
-  <!-- Y0 (the fence face) to the pockets' back walls. -->
-  <line class="dims" x1="720" y1="85.4" x2="720" y2="180.65"/>
-  <line class="dims" x1="640" y1="180.65" x2="728" y2="180.65"/>
-  <line class="dims" x1="700" y1="85.4" x2="728" y2="85.4"/>
-  <line class="leader" x1="720" y1="48" x2="720" y2="85.4"/>
-  <text class="label" x="752" y="44" text-anchor="end">Y0 to the pockets' far walls 1.875 ±.002</text>
-  <line class="leader" x1="370.2" y1="148.9" x2="370.2" y2="234"/>
-  <text class="label" x="330" y="248">hub 6.000, 1.000 ±.002 from X0, Y0; Ø.500 × .185, 10-32 thru</text>
-  <text class="label" x="40" y="280">notches .17 deep back from Y0; fence and stop .074 ±.005 above Z0</text>
   <!-- Section: overall thickness over the fence. -->
   <polygon class="section" points="240,343.8 240,322.67 367,322.67 367,318.91 392.4,318.91 392.4,343.8"/>
   <line class="dims" x1="410" y1="318.91" x2="410" y2="343.8"/>

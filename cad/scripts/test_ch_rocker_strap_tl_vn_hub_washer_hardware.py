@@ -21,7 +21,6 @@ import _mcmaster_91255a267 as screw
 import build_ch_rocker_strap_tl_vn_hub_washer as part
 import ch_rocker_hub_fit
 import ch_rocker_strap_spec as strap
-import ch_rocker_strap_tl_hub_plug_spec as plug
 import ch_rocker_strap_tl_sub_plate_spec as plate
 import ch_rocker_strap_tl_vn_hub_washer_spec as spec
 import hardware_schedule
@@ -108,8 +107,6 @@ def test_mirrors_agree_with_their_authorities() -> None:
         strap.HOLE_DIA + ch_rocker_hub_fit.STRAP_HOLE_BAND[0]
     )
     assert spec.HUB_LOCATION_TOL == plate.HUB_LOCATION_TOL
-    assert plug.COUNTERBORE_LOCATION_TOL == plate.HUB_LOCATION_TOL
-    assert plug.WASHER_NUMBER == spec.PART_NUMBER
     assert part.SKU == spec.SKU
     # The selection limits' copies: the strap traveler and the fixture record.
     assert plan["washer_od_max_mm"] == pytest.approx(spec.SELECT_OD_MAX)
@@ -146,7 +143,7 @@ def test_pushed_to_one_side_the_selected_washer_stays_inside_the_guarded_radius(
     # cutter passes its whole 0.5 mm off.
     assert spec.REACH_CENTRED_MAX <= spec.PLAN_FLANGE_DIA / 2.0
     text = PLAN.read_text(encoding="utf-8")
-    assert "centred on the hub hole by eye" in text
+    assert "centred on the hub hole: its rim even all round the hole" in text
     assert "watch the first level pass outside the washer" in text
     # An unselected washer (the standard's largest OD and bore) would not.
     worst = DIMS.od_max / 2.0 + (DIMS.id_max - screw.MAJOR_DIA_MIN) / 2.0

@@ -1,7 +1,7 @@
 r"""Reproduction script: ch-rocker-strap-tl-fixture.SLDASM (MHA-CH-13-TL-00).
 
 The rocker-strap sub-plate fixture, a shop fixture (owner ask 2026-11-17;
-``ch_rocker_strap_tl_fixture_spec``): the sub-plate, the hub plug, the hub
+``ch_rocker_strap_tl_fixture_spec``): the sub-plate, the hub
 washer, four Pitbull edge clamps and the hub screw, each fixed at its kit
 pose in the plate's frame, the strap programs' G54 (0 DOF). The ``_tl_``
 stem keeps the kit out of every machine assembly and BOM
@@ -55,9 +55,6 @@ def build(adapter) -> dict[str, str]:
     euler = euler_from_rows(rows)
     place_component(
         adapter, "ch-rocker-strap-tl-sub-plate", [0.0, 0.0, 0.0], euler, rows
-    )
-    place_component(
-        adapter, "ch-rocker-strap-tl-hub-plug", list(spec.PLUG_POSITION), euler, rows
     )
     place_component(
         adapter,

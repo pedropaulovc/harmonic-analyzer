@@ -12,7 +12,6 @@ import math
 import pytest
 
 import ch_rocker_hub_spec as hub
-import ch_rocker_strap_tl_hub_plug_spec as plug
 import dt_cone_gear_tl_arbor_collar_spec as collar
 import dt_crank_handle_butt_cup_seat_spec as cup_seat
 import dt_crank_handle_butt_cup_spec as cup
@@ -82,16 +81,6 @@ _FACES: dict[tuple[str, str | None], dict[str, FaceGeometry]] = {
         "far_end": _plane(_Z, hub.SUPPLY_LENGTH_MIN / 2),
         "outer": _cylinder(hub.LAND_DIA, _Z),
         "bore": _cylinder(hub.SUPPLY_BORE_DIA, _Z),
-    },
-    ("ch_rocker_strap_tl_hub_plug", None): {
-        "datum_end": _plane(_MINUS_Z, 0.0),
-        "shoulder": _plane(_Z, plug.BODY_LENGTH),
-        "far_end": _plane(_Z, plug.OVERALL_LENGTH),
-        "outer": _cylinder(plug.BODY_DIA, _Z),
-        "step": _cylinder(plug.PILOT_DIA, _Z),
-        "bore": _cylinder(plug.BORE_DIA, _Z),
-        "chamfer_far": _cone(plug.OVERALL_LENGTH - plug.CHAMFER, plug.OVERALL_LENGTH),
-        "chamfer_datum": _cone(0.0, plug.BODY_CHAMFER),
     },
     ("dt_cone_gear_tl_arbor_collar", None): _annulus(
         collar.LENGTH, collar.OD_BY_CONFIGURATION["C175"], collar.BORE
@@ -213,14 +202,6 @@ def test_printed_bands_are_the_sheets() -> None:
     assert hub_features["far_end"]["length_min"] == pytest.approx(0.32 * IN)
     assert _inch(hub_features["bore"]["dia"]) == [0.246, 0.25]
 
-    plug_features = manifest("ch_rocker_strap_tl_hub_plug")["features"]
-    assert _inch(plug_features["step"]["dia"]) == [0.388, 0.398]
-    assert _inch(plug_features["outer"]["dia"]) == [0.46, 0.48]
-    assert _inch(plug_features["shoulder"]["station"]) == [0.16, 0.17]
-    assert _inch(plug_features["far_end"]["length"]) == [0.267, 0.277]
-    assert _inch(plug_features["chamfer_far"]["leg"]) == [0.01, 0.03]
-    assert _inch(plug_features["chamfer_datum"]["leg"]) == [0.05, 0.07]
-
     collar_features = manifest("dt_cone_gear_tl_arbor_collar")["features"]
     assert [
         collar_features[name]["dia_ref"]
@@ -313,7 +294,6 @@ def test_manifest_notes_are_the_printed_notes() -> None:
         == ferrule_notes.SHEET_NOTES.replace("<MOD-DIAM>", "Ø").splitlines()
     )
     for stem in (
-        "ch_rocker_strap_tl_hub_plug",
         "dt_cone_gear_tl_arbor_collar",
         "dt_cylinder_end_disc",
         "mg_wheel_axle_spacer",

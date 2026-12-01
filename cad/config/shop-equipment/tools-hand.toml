@@ -133,11 +133,36 @@ note = "On hand (owner, 2026-11-24). Sizes in the set not stated. A T-handle doe
 # The MHA-CH-13 edge clamps are tightened to 6 in-lb (cad/process/ch_rocker_strap
 # plan clamp_torque_in_lb), under the Pitbull maker's 1.3 ft-lb (15.6 in-lb)
 # maximum (fixtures.edge-clamps-low-profile max_torque_ft_lb). #3083 row 10.
+# Owner ruling 2026-11-30 (Pedro, relayed by Main, Q3 of the strap-fixture
+# panel review): "A, buy the low-range torque screwdriver" (not the owned
+# Real Avid at 10 in-lb). Spec: a slipping (torque-limiting) screwdriver
+# whose range covers 6 in-lb with room either side, 1/4 in hex drive for a
+# 3/32 hex bit (the Pitbull's #4-40 socket head cap screw).
 [tools.torque-screwdriver]
-name = "Torque screwdriver reading in-lb"
+name = "Torque screwdriver, 2-12 in-lb, 1/4 in hex drive"
 kind = "torque_screwdriver"
+make = "MariTool"
+sku = "TSW-2-12"
 status = "to_order"
-note = "Not owned: to buy. MHA-CH-13 Setups 2-4: the TL-VN-50 edge clamps at 6 in-lb. A driver whose range includes 6 in-lb (e.g. 2.5-11.5 in-lb) serves; the 15.6 in-lb clamp maximum is never a setting. The owned Real Avid Smart-Torq (tools.torque-driver-real-avid-smart-torq) starts at 10 in-lb, so it does not serve here."
+range_in_lb = [2, 12]
+source = "https://www.maritool.com/Mill-Tool-Holders-Wrenches-Torque-Wrenches/c23_85_563/p18995/Torque-Screwdriver-2-12-in-lb-with-1/4-hex-drive/product_info.html"
+purchase = "MariTool TSW-2-12, $77.75, in stock (read live 2026-11-30): 1/4 hex drive, 2-12 in-lb, slips when the set torque is exceeded, ±3%, DIN ISO 6789 and ASME B107.300-2010, 7.1 in long, takes 2 in long 1/4 hex power bits, calibration certificate. Any slipping screwdriver covering 6 in-lb with a 1/4 hex drive serves."
+cite = ["Owner (Pedro) 2026-11-30, relayed by Main: \"Q3: A, buy the low-range torque screwdriver (to_order with spec).\"", "MariTool TSW-2-12 product page, read 2026-11-30"]
+note = "Not owned: to buy. MHA-CH-13 Setups 2-4: the TL-VN-50 edge clamps at 6 in-lb, with tools.hex-bit-3-32; the 15.6 in-lb clamp maximum is never a setting. The owned Real Avid Smart-Torq (tools.torque-driver-real-avid-smart-torq) starts at 10 in-lb, so it does not serve here."
+
+# The Pitbull 26000's #4-40 socket head cap screw takes a 3/32 hex key; the
+# torque screwdriver takes 2 in long 1/4 hex power bits. None owned (the
+# Real Avid kit's hex bits are 3 mm, 7/64, 5/32 and 3/16).
+[tools.hex-bit-3-32]
+name = "3/32 in hex power bit, 1/4 in hex shank, 2 in long"
+kind = "hex_bit"
+make = "VEGA Industries"
+sku = "150H0664A-4"
+status = "to_order"
+source = "https://www.amazon.com/VEGA-Power-Bits-Professional-150H0664A-4/dp/B07KGJXTKK"
+purchase = "VEGA 150H0664A-4, 3/32 hex, 1/4 hex shank, 2 in, S2 steel, pack of 4 (Amazon listing read 2026-11-30; no featured price shown, other sellers). Any 2 in 3/32 hex power bit on a 1/4 hex shank serves."
+cite = ["Amazon B07KGJXTKK, VEGA 3/32\" Hex Power Bits 150H0664A-4, read 2026-11-30"]
+note = "Not owned: to buy, with tools.torque-screwdriver. Drives the MHA-CH-13-TL-VN-50 clamp screws at 6 in-lb."
 
 # Owner (Pedro) 2026-11-24, relayed by Main, verbatim: "also own Husky
 # Professional #39104 - 1/2” Torque Wrench - 50-250 ft/lbs w/ Case and  Real

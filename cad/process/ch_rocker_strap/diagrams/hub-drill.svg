@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Setup 4, the hub drill. Section across the jaws at X 152.400 (the hub hole), 5 px/mm, front at the left, Z0 the plate top at y 250: the sub-plate 3.00 wide between the jaws (1 in parallels under it, jaw tops 8.98 mm above Z0 from shop vise-pm-6 jaw_height_mm 44.9453 less the parallels 25.4 and plate_top_height_mm 10.5664), its underside 10.566 below Z0, the fence 2.007 up at the back (fence_width_mm 12.7). The counterbore Ø12.7 x 4.7 (hub_relief_*) at Y -25.400 with the #21 tapped hole under it (Ø4.039). The blank 1.500 wide on the plate against the fence, .098 thick after its faces. The 25/64 drill to scale (hub_drill_dia_mm 9.921875), 118 deg point, its point at Z -4.0 (drill_tip_z_mm). Drawn short to a break line (chuck not drawn). Edge clamps (X 4.25 and 7.75) are not in this section. Generated once from these numbers; nothing reads it back. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="24">Setup 4, T4, the 25/64 drill: section across the jaws at the hub hole</text>
+  <rect class="clamp" x="139" y="205.11" width="40" height="177.72"/>
+  <rect class="clamp" x="560" y="205.11" width="40" height="177.72"/>
+  <path class="fixture-support" d="M194.88 302.83L194.88 382.83L190.91 385.83L186.94 382.83L182.97 385.83L179 382.83L179 302.83Z"/>
+  <path class="fixture-support" d="M560 302.83L560 382.83L556.03 385.83L552.06 382.83L548.09 385.83L544.12 382.83L544.12 302.83Z"/>
+  <path class="fixture-plate" d="M179 302.83L179 250L496.5 250L496.5 239.97L560 239.97L560 302.83Z"/>
+  <rect class="holes" x="337.75" y="250" width="63.5" height="23.5"/>
+  <rect class="holes" x="359.4" y="273.5" width="20.19" height="29.33"/>
+  <rect class="part-kept" x="306" y="237.55" width="190.5" height="12.45"/>
+  <path class="cutter" d="M394.3 110L394.3 255.1L369.5 270L344.7 255.1L344.7 110L357.1 106L369.5 110L381.9 106Z"/>
+  <line class="centre-line" x1="369.5" y1="100" x2="369.5" y2="312.83"/>
+  <line class="arrow" x1="314.7" y1="120" x2="314.7" y2="155"/>
+  <text class="label" x="424.3" y="60">25/64 drill through the blank into the</text>
+  <text class="label" x="424.3" y="76">plate's counterbore, its point stopped</text>
+  <text class="label" x="424.3" y="92">above the counterbore's floor</text>
+  <line class="leader" x1="422.3" y1="96" x2="394.3" y2="130"/>
+  <circle class="leader-dot" cx="394.3" cy="130" r="2"/>
+  <text class="label" x="185" y="232">Z0, the plate top</text>
+  <line class="leader" x1="225" y1="236" x2="240" y2="250"/>
+  <circle class="leader-dot" cx="240" cy="250" r="2"/>
+  <text class="label" x="610" y="225.97">fence</text>
+  <line class="leader" x1="606" y1="222" x2="528" y2="246"/>
+  <circle class="leader-dot" cx="528" cy="246" r="2"/>
+  <text class="label" x="215" y="345">counterbore Ø{{process.hub_relief_dia_mm:in.3dot}} × {{process.hub_relief_depth_mm:in.3dot}}</text>
+  <line class="leader" x1="300" y1="333" x2="341.75" y2="269.5"/>
+  <circle class="leader-dot" cx="341.75" cy="269.5" r="2"/>
+  <text class="label" x="185" y="190">blank against the fence</text>
+  <line class="leader" x1="260" y1="194" x2="326" y2="243.78"/>
+  <circle class="leader-dot" cx="326" cy="243.78" r="2"/>
+  <text class="label" x="608" y="330">1 in parallels</text>
+  <text class="label" x="608" y="346">(broken)</text>
+  <line class="leader" x1="606" y1="326" x2="552.06" y2="332.83"/>
+  <circle class="leader-dot" cx="552.06" cy="332.83" r="2"/>
+  <text class="label" x="135" y="394.83">moving jaw</text>
+  <text class="label" x="560" y="394.83">fixed jaw</text>
+</svg>

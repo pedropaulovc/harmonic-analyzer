@@ -829,8 +829,11 @@ def context(
             f"G0 Z{safe_b:.3f}",
         ]
     notches.append(f"G0 Z{clear_b:.3f}")
-    # Pockets: each level plunged at the centre, the centre line both ways,
-    # then the walls clockwise round it (conventional).
+    # Pockets: each level plunged on the first of the lanes that clear the
+    # middle between the two wall passes, each lane both ways, then the
+    # walls clockwise round them (conventional). The lanes split that middle
+    # evenly at no more than the cutter's diameter apart (the 1.877 wall,
+    # .377 wide, needs two; a pocket of exactly C, one).
     pocket_lines = [f"G0 Z{clear_b:.3f}"]
     pocket_rects, pocket_points = [], []
     pocket_floor = _r(pockets[0]["floor_z"])
@@ -843,26 +846,29 @@ def context(
         back_y, near_y = q["y_walls"]
         length = sum(q["length"]) / 2
         dx = _r(length / 2 - r8)
-        yb_p, yn_p, yc = _r(back_y + r8), _r(near_y - r8), _r((back_y + near_y) / 2)
-        if (
-            yc - d8 / 2 > yb_p + d8 / 2 + 1e-3
-            or yc + d8 / 2 < yn_p - d8 / 2 - 1e-3
-            or dx <= 0
-        ):
+        yb_p, yn_p = _r(back_y + r8), _r(near_y - r8)
+        gaps = math.ceil((yn_p - yb_p - 1e-3) / d8)
+        if gaps < 2 or dx <= 0:
             raise ValueError(
-                f"pocket at X {s}: its walls and centre line leave stock between them"
+                f"pocket at X {s}: no lane fits between its wall passes"
             )
-        pocket_lines += [f"G0 X{_r(s):.3f} Y{yc:.3f}", f"G0 Z{safe_b:.3f}"]
+        lanes = [_r(yb_p + (yn_p - yb_p) * k / gaps) for k in range(1, gaps)]
+        pocket_lines += [f"G0 X{_r(s):.3f} Y{lanes[0]:.3f}", f"G0 Z{safe_b:.3f}"]
         for z in pocket_levels:
+            pocket_lines.append(f"G1 Z{z:.3f} F{{plunge}}")
+            for k, lane in enumerate(lanes):
+                if k:
+                    pocket_lines.append(f"G1 Y{lane:.3f}")
+                pocket_lines += [
+                    f"G1 X{_r(s - dx):.3f}" + (" F{feed}" if not k else ""),
+                    f"G1 X{_r(s + dx):.3f}",
+                ]
             pocket_lines += [
-                f"G1 Z{z:.3f} F{{plunge}}",
-                f"G1 X{_r(s - dx):.3f} F{{feed}}",
-                f"G1 X{_r(s + dx):.3f}",
                 f"G1 Y{yb_p:.3f}",
                 f"G1 X{_r(s - dx):.3f}",
                 f"G1 Y{yn_p:.3f}",
                 f"G1 X{_r(s + dx):.3f}",
-                f"G1 Y{yc:.3f}",
+                f"G1 Y{lanes[0]:.3f}",
                 f"G1 X{_r(s):.3f}",
             ]
         pocket_lines.append(f"G0 Z{clear_b:.3f}")
