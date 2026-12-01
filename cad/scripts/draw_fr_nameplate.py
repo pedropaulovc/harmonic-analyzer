@@ -77,6 +77,139 @@ from fr_nameplate_drawing_spec import (
 )
 from _part_properties import part_drawing_unit
 from fr_nameplate_spec import PLATE_HEIGHT, PLATE_THICKNESS, PLATE_WIDTH, SCREW_XY
+from fr_nameplate_drawing_spec import (
+    FIELD_DEPTH_LIMITS,
+    HOLE_EDGE_STATIONS,
+    MANUFACTURING_NOTES,
+    OUTLINE_DXF_NAME,
+    UNIT,
+)
+from _dxf_text import read_lwpolylines
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
+from _paths import REFERENCES_DIR
+from _printed_limits import drilled_limits, limits
+
+# --- Traveler feature declarations (export_features; prechips drilled_block) ---
+# Plate-local frame: X along the 3.95 width, Y the 1.79 height from the
+# outline's lower-left, the decorated face at Z0 and the sheet's back at
+# -thickness. The outline is the release DXF's traced loop, already in
+# plate-local mm: its vertices are the feature's polyline, which the CNC
+# recipe profiles.
+DRAWING_NOTES = MANUFACTURING_NOTES
+_P = DRAWING_PRECISION_BY_NAME
+_OUTLINE_TEXT = (REFERENCES_DIR / OUTLINE_DXF_NAME).read_text(encoding="ascii")
+_OUTLINE_LOOP = read_lwpolylines(_OUTLINE_TEXT[_OUTLINE_TEXT.find("\nENTITIES\n") :])[0][0]
+
+
+def _outline_walls() -> tuple[PlanarFace, ...]:
+    """One wall per edge of the traced loop: its outward normal and offset."""
+    ring = list(_OUTLINE_LOOP)
+    edges = list(zip(ring, ring[1:] + ring[:1]))
+    sign = 1.0 if sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in edges) > 0 else -1.0
+    walls = []
+    for (x0, y0), (x1, y1) in edges:
+        length = math.hypot(x1 - x0, y1 - y0)
+        if length == 0.0:  # the loop's closing vertex repeats its first
+            continue
+        nx, ny = sign * (y1 - y0) / length, -sign * (x1 - x0) / length
+        walls.append(
+            PlanarFace(
+                (nx, ny, 0.0), nx * x0 + ny * y0, contains_x_mm=(x0 + x1) / 2.0,
+                tolerance_mm=0.01,
+            )
+        )
+    return tuple(walls)
+
+
+part_metadata(
+    model_sources=("PLATE_WIDTH", "PLATE_HEIGHT", "PLATE_THICKNESS"),
+    precision_sources=(("fr_nameplate_drawing_spec", "DRAWING_PRECISION_BY_NAME"),),
+)
+requirement(
+    "face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), 0.0),),
+    requirements=("plane",),
+    fields={"plane": ({"frame": "model", "axis": "z", "value": 0.0}, ("PLATE_THICKNESS",))},
+)
+requirement(
+    "back",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), PLATE_THICKNESS),),
+    requirements=("plane", "thickness"),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "z", "value": -PLATE_THICKNESS},
+            ("PLATE_THICKNESS",),
+        ),
+        "thickness": (
+            limits(PLATE_THICKNESS, _P["PlateThick"], unit=UNIT),
+            ("PLATE_THICKNESS", "PLATE_THICKNESS_PRECISION"),
+        ),
+        "thickness_nominal": (PLATE_THICKNESS, ("PLATE_THICKNESS",)),
+    },
+    precision={"thickness": _P["PlateThick"]},
+)
+requirement(
+    "outline",
+    kind="profile",
+    faces=_outline_walls(),
+    requirements=("width", "height"),
+    fields={
+        "width": (limits(PLATE_WIDTH, _P["PlateWidth"], unit=UNIT), ("PLATE_WIDTH",)),
+        "width_nominal": (PLATE_WIDTH, ("PLATE_WIDTH",)),
+        "height": (limits(PLATE_HEIGHT, _P["PlateHeight"], unit=UNIT), ("PLATE_HEIGHT",)),
+        "height_nominal": (PLATE_HEIGHT, ("PLATE_HEIGHT",)),
+        "polyline": (
+            [[round(x, 6), round(y, 6)] for x, y in _OUTLINE_LOOP],
+            (("fr_nameplate_drawing_spec", "OUTLINE_DXF_NAME"),),
+        ),
+    },
+    precision={"width": _P["PlateWidth"], "height": _P["PlateHeight"]},
+)
+requirement(
+    "field",
+    kind="profile",
+    faces=(PlanarFace((0.0, 0.0, 1.0), -FIELD_DEPTH),),
+    requirements=("depth",),
+    fields={
+        "depth": (list(FIELD_DEPTH_LIMITS), (("fr_nameplate_drawing_spec", "FIELD_DEPTH_LIMITS"),)),
+        "depth_nominal": (FIELD_DEPTH, (("fr_nameplate_drawing_spec", "FIELD_DEPTH"),)),
+        "process": ("acid etched", (("fr_nameplate_drawing_spec", "MANUFACTURING_NOTES"),)),
+    },
+    precision={"depth": _P["FieldDepth"]},
+)
+for _n, (_hx, _hy) in enumerate(SCREW_XY, 1):
+    requirement(
+        f"hole_{_n}",
+        kind="hole",
+        faces=(CylinderFace(SCREW_HOLE_DIA, contains_x_mm=_hx, contains_y_mm=_hy),),
+        requirements=("dia", "thru", "x", "y"),
+        fields={
+            "at": ([_hx, _hy, 0.0], ("SCREW_XY",)),
+            "axis": ([0.0, 0.0, -1.0], ("SCREW_XY",)),
+            "dia": (
+                drilled_limits(SCREW_HOLE_DIA, 3, unit=UNIT),
+                (("fr_nameplate_drawing_spec", "SCREW_HOLE_DIA"),),
+            ),
+            "nominal_dia": (SCREW_HOLE_DIA, (("fr_nameplate_drawing_spec", "SCREW_HOLE_DIA"),)),
+            "process": ("drill", (("fr_nameplate_drawing_spec", "SCREW_HOLE_DIA"),)),
+            "thru": (True, ("PLATE_THICKNESS",)),
+            "x": (
+                limits(HOLE_EDGE_STATIONS["left"], _P["S0X"], unit=UNIT),
+                (("fr_nameplate_drawing_spec", "HOLE_EDGE_STATIONS"),),
+            ),
+            "x_nominal": (HOLE_EDGE_STATIONS["left"], (("fr_nameplate_drawing_spec", "HOLE_EDGE_STATIONS"),)),
+            "y": (
+                limits(HOLE_EDGE_STATIONS["bottom"], _P["S0Z"], unit=UNIT),
+                (("fr_nameplate_drawing_spec", "HOLE_EDGE_STATIONS"),),
+            ),
+            "y_nominal": (HOLE_EDGE_STATIONS["bottom"], (("fr_nameplate_drawing_spec", "HOLE_EDGE_STATIONS"),)),
+        },
+        precision={"dia": 3, "x": _P["S0X"], "y": _P["S0Z"]},
+    )
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
 MACHINIST_REVIEW = MachinistReviewMode.ENFORCE

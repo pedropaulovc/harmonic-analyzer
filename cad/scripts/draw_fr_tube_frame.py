@@ -75,6 +75,82 @@ from fr_tube_frame_spec import (
     LOWER_CROSS_HOLE_Y,
     OUTER_DIA,
 )
+from fr_tube_frame_spec import (
+    DRAWING_PRECISION_BY_NAME as _P,
+    SUPPLY_LENGTH_MIN,
+    UNIT,
+    WALL_THICKNESS,
+)
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
+from _printed_limits import drilled_limits, limits
+
+# --- Traveler feature declarations (export_features; prechips formed_blank) ---
+# The column is the supplied DOM length: its bottom end is deburred and
+# chamfered by its traveler; the top end is cut, chamfered and both cross
+# holes drilled at MHA-FR-00 (note 2 and the hole callout).
+part_metadata(
+    model_sources=("OUTER_DIA", "COLUMN_LENGTH"),
+    precision_sources=("DRAWING_PRECISION_BY_NAME",),
+)
+requirement(
+    "blank",
+    kind="blank",
+    faces=(CylinderFace(OUTER_DIA),),
+    requirements=("section", "od", "wall", "developed_length"),
+    fields={
+        "section": ("tube", ("OUTER_DIA", "WALL_THICKNESS")),
+        "od": (OUTER_DIA, ("OUTER_DIA",)),
+        "wall": (WALL_THICKNESS, ("WALL_THICKNESS",)),
+        "developed_length": (
+            SUPPLY_LENGTH_MIN,
+            ("SUPPLY_LENGTH_MIN", "LENGTH_SUPPLY_CALLOUT"),
+        ),
+        "length_ref": (COLUMN_LENGTH, ("COLUMN_LENGTH",)),
+    },
+    precision={"developed_length": 2, "length_ref": _P["Length"]},
+)
+requirement(
+    "bottom_end",
+    kind="face",
+    faces=(PlanarFace((0.0, -1.0, 0.0), 0.0),),
+    requirements=("plane",),
+    fields={
+        "plane": ({"frame": "model", "axis": "y", "value": 0.0}, ("COLUMN_LENGTH",)),
+    },
+)
+requirement(
+    "end_chamfers",
+    kind="profile",
+    faces=(ConeFace(45.0),),
+    requirements=("leg",),
+    fields={
+        "leg": (
+            limits(END_CHAMFER, _P["EndChamfer"], unit=UNIT),
+            ("END_CHAMFER", "UNIT"),
+        ),
+        "leg_nominal": (END_CHAMFER, ("END_CHAMFER",)),
+    },
+    precision={"leg": _P["EndChamfer"]},
+)
+requirement(
+    "cross_holes",
+    kind="hole",
+    faces=(CylinderFace(CROSS_HOLE_DIAMETER),),
+    requirements=("dia", "made_at"),
+    fields={
+        "at": ([0.0, LOWER_CROSS_HOLE_Y, OUTER_DIA / 2.0], ("LOWER_CROSS_HOLE_Y",)),
+        "axis": ([0.0, 0.0, -1.0], ("LOWER_CROSS_HOLE_Y",)),
+        "dia": (
+            drilled_limits(CROSS_HOLE_DIAMETER, _P["CrossHoleDia"], unit=UNIT),
+            ("CROSS_HOLE_DIAMETER", "UNIT"),
+        ),
+        "nominal_dia": (CROSS_HOLE_DIAMETER, ("CROSS_HOLE_DIAMETER",)),
+        "made_at": ("assembly", ("CROSS_HOLE_CALLOUT",)),
+    },
+    precision={"dia": _P["CrossHoleDia"]},
+)
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
 MACHINIST_REVIEW = MachinistReviewMode.ENFORCE
@@ -143,6 +219,8 @@ NOTES = "\n".join(
         f"    INSIDE SEAT, ITS SKIRT CLEAR OF THE {_TOP_ROW['number']} RECESS FLOOR.",
     )
 )
+# The sheet's notes as the feature manifest reads them (export_features).
+DRAWING_NOTES = NOTES
 # Upper-left of the note block: under the length view and the cross-hole
 # callout, above the title block (top 65.8 mm).
 NOTES_XY = (0.020, 0.100)

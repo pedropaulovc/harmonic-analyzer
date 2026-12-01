@@ -91,6 +91,7 @@ materials = [
   "mill-17-7-ph-c",
   "lathe-18-8",
   "sus304",
+  "fr-1020-dom",
 ]
 drill = "vipers-venom"
 ream = "vipers-venom"

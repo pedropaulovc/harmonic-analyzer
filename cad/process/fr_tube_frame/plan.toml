@@ -1,44 +1,191 @@
-# Placeholder process plan (owner 2026-11-19): the tools this part needs, from
-# quotes-2026-11-17-rev3.xlsx, until its traveler is written. Not enrolled in
-# _process_plans.TRAVELER_STEMS; see cad/process/README.md, "Placeholder plans".
-title = "Tube Frame"
-part = "MHA-FR-03 Tube Frame"
-revision = "placeholder"
-material = "ASTM A513 T5 SAE1020 DOM 1x.120in"
-stock = "To be written"
+# Tube frame column MHA-FR-03, four off and one spare. Route chosen for speed:
+# bench only, no machine. The column is the supplied DOM length (the sheet's
+# SUPPLY 40.51 MIN): its top end is cut to the cap stack, chamfered and both
+# cross holes match-drilled at MHA-FR-00 (note 2 and the hole callout; steps
+# 9-37), so this traveler makes only the bottom end: square, deburred and
+# its .02 X 45° break filed, then the O.D. polished and oiled.
+#
+# Stock: Metal Supermarkets invoice EC234347, five 41.000 in pieces of 1020
+# DOM 1.000 x .120 (cad/config/shop-equipment/stock-bought.toml
+# 1020-dom-tube-1x0120), on hand. The supplier's saw cut is the end used:
+# no op saws the tube (T22: the stock is accepted as bought; the length is
+# checked against the supply minimum, the end against the title block's ±1°
+# on its implied 90°, which a square and a feeler read).
+#
+# The bottom end is the one that reads squarer in Op 30; the other end is
+# MHA-FR-00's to cut. The .02 X 45° O.D. break's least .010 clears MHA-FR-01's
+# R.008 MAX socket floor corner (owner audit 2026-11-29), so the leg is held
+# to the drawing's .010-.030 with the loupe's .1 mm divisions (accept 3-7, aim 5).
+#
+# Tool refs: the placeholder's 48 in rule and 10 in mill file stay; its #8
+# drill and transfer punches are MHA-FR-00's (steps 12-14 and 32-34), not
+# this traveler's, and leave the plan.
+title = "Tube Frame Column"
+part = "{{cad.drawing_number}}"
+revision = "{{cad.revision}}"
+material = "{{cad.material_spec}}, O.D. and I.D. as bought"
+stock = "Qty {{process.quantity:g}} and one spare. Five {{process.blank_length_in:.3dot}} pieces of 1.000 x .120 1020 DOM tube as cut by the supplier; none is sawn here."
 shop = "../shop"
 stock_refs = ["1020-dom-tube-1x0120"]
+material_key = "fr-1020-dom"
+standing = true
+
+notes = [
+  { title = "This job", rows = [
+    ["Ends", "Only the bottom end is finished here: squared, deburred and chamfered. MHA-FR-00 cuts the top end to the cap stack, chamfers it and match-drills both cross holes (Ø{{cad.cross_holes_dia_min_in:.3dot}}), so the top end stays as supplied."],
+    ["Pieces", "Four columns and one spare go through every op; the spare is kept with the set for MHA-FR-00."],
+  ] },
+]
+
+[cad]
+file = "../../out/features/fr_tube_frame/features.toml"
+adapter = "formed_blank"
+part = "fr-tube-frame"
+
+[parameters]
+quantity = 4
+# The supplied length (invoice EC234347) and the bought section.
+blank_length_in = 41.0
+stock_od_in = 1.0
+stock_wall_in = 0.12
+# The title block's ±1° on the end's implied 90°, read across the 1.000 O.D.:
+# tan 1° x 1.000 = .0175, so a .017 feeler leaf under the square's blade at
+# the far edge is the limit.
+square_gap_in = 0.017
+# The loupe's reticle reads .1 mm a division (tools.loupe-10x-reticle, the
+# bought tool's own marking): the leg's .010-.030 band is 2.5-7.6 divisions;
+# accept 3-7 (.012-.028), aim 5 (.020, the nominal).
+reticle_div_mm = 0.1
+reticle_accept_min_div = 3
+reticle_accept_max_div = 7
+reticle_aim_div = 5
+# Op 10 accepts a piece this much over the supply minimum: the most the end
+# face loses to the filing of Ops 40 and 60 (two .02 refacings and the
+# chamfer's square-up), so a piece accepted stays at the minimum or over.
+file_allowance_in = 0.05
+accept_length_in = 40.56
+# The bottom end out past the soft jaws' end: under the shop's 1 in limit for
+# a file worked on an unsupported end, room for the file at 45°.
+stick_out_in = 1.0
 
 [[tools]]
-id = "drill-8"
-name = "#8 drill"
-ref = "drill-8"  # Drills #8
-
-[[tools]]
-id = "steel-rule-48"
+id = "rule"
 name = "48 in steel rule"
-ref = "steel-rule-48"  # F-steel-rule-48
+ref = "steel-rule-48"
 
-# Tool audit 2026-11-23 (row transfer-punches): the fractional set only.
 [[tools]]
-id = "transfer-punches"
-name = "Transfer punches, fractional set"
-ref = "transfer-punches"
+id = "square"
+name = "12 in combination square"
+ref = "combination-square-starrett-c11h-12"
 
-# Owner audit 2026-11-29 (inside-corner seats): both ends' OD take the
-# sheet's .02 X 45° break (.010-.030), the bottom end after the rough cut, the
-# top at MHA-FR-00's cut-to-mark, each filed at 45° all round. The bottom
-# end's least .010 clears MHA-FR-01's R.008 MAX socket floor corner, so the
-# tube seats flat on the socket floor.
 [[tools]]
-id = "file-nicholson-10-second-cut"
-name = "10 in mill file, second cut (both end chamfers)"
+id = "feelers"
+name = "Feeler gauges"
+ref = "feeler-gauges"
+
+[[tools]]
+id = "file"
+name = "10 in mill file, second cut"
 ref = "file-nicholson-10-second-cut"
+
+[[tools]]
+id = "deburr"
+name = "Hand deburring tool"
+ref = "deburring-set"
+
+[[tools]]
+id = "loupe"
+name = "10x measuring loupe with reticle"
+description = "10x measuring loupe, its reticle in .1 mm divisions"
+ref = "loupe-10x-reticle"
+
+[[tools]]
+id = "soft-jaws"
+name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
+ref = "soft-jaws-aluminium-5"
+
+[[tools]]
+id = "sanding-roll"
+name = "220 sanding roll, 2 in wide"
+ref = "sanding-roll-220"
 
 [[setups]]
 machine_kind = "other"
-machine = "To be written"
-title = "Traveler to come"
+title = "Bench: check the pieces, finish the bottom end, polish"
+uses = ["soft-jaws"]
+machine = "Bench vise, aluminium soft jaws"
+indexing = "none"
+holding = "The tube in the soft jaws' horizontal V-groove along their 5 in length, its bottom end {{process.stick_out_in:.2dot}} out past the jaws' end; the tube slopes down to the bench at its far end. Snug the vise by hand: a hard grip ovals the .120 wall."
+datum = "The bottom end chosen in Op 30: its face and its outside edge are the chamfer's two legs."
+diagram = { file = "diagrams/bench.svg", alt = "Op 50, to scale, from above: the tube in the soft jaws' V-groove, its bottom end 1 in out, the mill file held at 45° across the outside edge." }
+envelope = "other"
+vise_hold = "other"
+beam = "other"
 
 [[setups.operations]]
-instruction = "Process not written yet."
+speed_kind = "other"
+tool = "rule"
+drilling = "none"
+sizing = "other"
+instruction = "Each piece, on the bench: lay the 48 in rule along it, its zero at one end, and read the other end."
+inspection = "Every piece {{process.accept_length_in:.2dot}} long or more (steel rule): the supply minimum {{cad.blank_developed_length_in:.2dot}} and {{process.file_allowance_in:.2dot}} for the filing of the bottom end."
+gauge_checks = "other"
+
+[[setups.operations]]
+instruction = "If a piece is short: it cannot be a column. Keep the four longest as columns and the next as the spare; with fewer than four good pieces, order more of the same tube, then Op 10 on the new pieces."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "square"
+drilling = "none"
+sizing = "other"
+uses = ["feelers"]
+instruction = "Each piece, each end: the square's head flat along the tube, its blade across the end face. Slide feeler leaves into any gap between blade and face at the far edge. The end with the smaller gap is the bottom end."
+inspection = "Bottom end square within ±1°: the {{process.square_gap_in:.3dot}} leaf does not enter under the blade, checked twice at 90° round the tube (feelers)."
+gauge_checks = "other"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "file"
+drilling = "none"
+sizing = "other"
+instruction = "If the {{process.square_gap_in:.3dot}} leaf entered on the bottom end: clamp the tube as in Holding and file the high side of the end face down, the file flat across it, then Op 30's check again, and Op 10's length check against {{cad.blank_developed_length_in:.2dot}} MIN."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "file"
+drilling = "none"
+sizing = "other"
+uses = ["loupe"]
+instruction = "Clamp the tube as in Holding. With the file held at 45° to the axis, take even strokes across the bottom end's outside edge, turning the tube a sixth of a turn in the jaws between rounds, until the chamfer runs evenly all round. Between rounds, look at the end face through the loupe: the band from the O.D. in is the leg. Stop at {{process.reticle_aim_div:d}} divisions (.020)."
+inspection = "Bottom end: the chamfer even all round, leg {{cad.end_chamfers_leg_min_in:.3dot}}–{{cad.end_chamfers_leg_max_in:.3dot}}: {{process.reticle_accept_min_div:d}}–{{process.reticle_accept_max_div:d}} loupe divisions at four places round the end; the end face flat, no burr at either edge of the chamfer."
+gauge_checks = "other"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "file"
+drilling = "none"
+sizing = "other"
+instruction = "If the leg reads under {{process.reticle_accept_min_div:d}} divisions somewhere: file on there to {{process.reticle_aim_div:d}}. If over {{process.reticle_accept_max_div:d}}: file the end face back about .02 (the method of Op 40, then Op 30's check), and chamfer it again. Then Op 50's check again, and Op 10's length check against {{cad.blank_developed_length_in:.2dot}} MIN."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "deburr"
+drilling = "none"
+sizing = "other"
+instruction = "Break the bottom end's inside edge with the deburring tool's blade, one light turn round the bore, and take the supplier's burr off the top end's inside and outside edges the same way (the top end is cut again at assembly; its burr is taken off only for handling)."
+inspection = "Both ends: no burr left at an edge (a fingertip run round it catches nothing)."
+gauge_checks = "other"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "sanding-roll"
+drilling = "none"
+sizing = "other"
+instruction = "Polish the O.D. of each piece, out of the vise and laid on the bench: a 12 in strip of the roll wrapped half round the tube, pulled back and forth like a shoe-shine while walking it along the whole length, turning the tube a quarter turn between passes."
+inspection = "O.D. evenly bright from end to end, no scale, rust or mill stain left (looked at under the shop light, turned in the hand)."
+gauge_checks = "other"
+
+[[setups.operations]]
+fluid = "finish"
+instruction = "Wipe each piece clean with a dry rag, then wipe a thin film of {{fluid.finish}} over the O.D. (the drawing's oil after inspection; the I.D. stays as bought). Store the five pieces lying flat together, bottom ends one way, for MHA-FR-00."

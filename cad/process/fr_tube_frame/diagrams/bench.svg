@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, the tube's bottom end seen from above, to scale at 80 px/in: the Ø1.000 O.D. (80 px) and its .120 wall (9.6 px, the bore dashed), 1 in out past the soft jaws' end (80 px). The soft jaws 5 in long (shop tools.soft-jaws-aluminium-5, 400 px), one each side of the tube, the tube in their horizontal V-groove; seen from above, their thickness is not on record and is drawn schematic, their 1-1/8 in height is not seen. The rest of the tube runs on to a break line. The 10 in mill file (shop tools.file-nicholson-10-second-cut) is drawn short at 45° across the outside edge, ending in a break line; its width and thickness are not on record and are drawn schematic. -->
+  <rect class="paper" x="0" y="0" width="760" height="420"/>
+  <text class="title" x="20" y="22">Setup 1, Op 50, from above: the bottom end 1 in out past the soft jaws, the file at 45° on its outside edge (to scale, 80 px/in)</text>
+  <path class="part-rest" d="M30 190L120 190L120 270L30 270L34 250L26 230L34 210Z"/>
+  <rect class="clamp" x="120" y="172" width="400" height="18"/>
+  <rect class="clamp" x="120" y="270" width="400" height="18"/>
+  <text class="label-on-clamp" x="126" y="166">soft jaws, 5 in, one each side, the tube in their horizontal V-groove</text>
+  <rect class="part-kept" x="120" y="190" width="480" height="80"/>
+  <line class="hidden" x1="120" y1="199.6" x2="600" y2="199.6"/>
+  <line class="hidden" x1="120" y1="260.4" x2="600" y2="260.4"/>
+  <path class="cutter" d="M585 175L615 205L705 115L700 108L695 113L690 106L685 111L649 75L638 86Z"/>
+  <line class="arrow" x1="650" y1="160" x2="690" y2="200"/>
+  <text class="label" x="696" y="208">stroke</text>
+  <line class="datum" x1="600" y1="150" x2="600" y2="320"/>
+  <text class="datum-label" x="606" y="336">bottom end face</text>
+  <text class="label" x="612" y="240">chamfer .02 X 45°,</text>
+  <text class="label" x="612" y="256">read with the loupe</text>
+  <line class="leader" x1="610" y1="236" x2="598" y2="194"/>
+  <circle class="leader-dot" cx="598" cy="194" r="2"/>
+  <text class="label" x="560" y="64">10 in mill file, drawn short</text>
+  <line class="dims" x1="520" y1="300" x2="520" y2="345"/>
+  <line class="dims" x1="520" y1="340" x2="600" y2="340"/>
+  <text class="label" x="524" y="362">1 in out</text>
+  <text class="label" x="30" y="300">rest of the tube, about 35 in,</text>
+  <text class="label" x="30" y="316">sloping down to the bench</text>
+</svg>
