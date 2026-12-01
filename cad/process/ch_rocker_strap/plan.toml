@@ -931,7 +931,7 @@ drilling = "none"
 sizing = "other"
 steps = [
   { kind = "action", text = "The top arc's two edges, where MHA-CH-01's foot notch (roots R{{process.foot_notch_root_r_max_in:.3dot}} MAX) seats (BOTH EDGES .02 X 45°): file each {{process.top_arc_chamfer_min_in:.3dot}}–{{process.top_arc_chamfer_max_in:.3dot}} × 45°, tip land to tip land." },
-  { kind = "check", text = "Each face, arc ends and middle: the chamfer's band no narrower than a {{process.top_arc_chamfer_min_in:.3dot}} feeler leaf's edge and no wider than a {{process.top_arc_chamfer_max_in:.3dot}} leaf's, the leaves held edge-on beside it." },
+  { kind = "check", text = "Each face, arc ends and middle: the chamfer's band between a {{process.top_arc_chamfer_min_in:.3dot}} and a {{process.top_arc_chamfer_max_in:.3dot}} feeler leaf's edge held beside it." },
   { kind = "stop", text = "Narrower: file both edges again alike. Wider: scrap." },
 ]
 
