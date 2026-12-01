@@ -28,7 +28,7 @@
   <rect class="clamp" x="465.23" y="652.6" width="238.01" height="18"/>
   <text class="label-on-clamp" x="584.23" y="605" text-anchor="middle">fixed jaw</text>
   <text class="label-on-clamp" x="584.23" y="666.6" text-anchor="middle">moving jaw</text>
-  <rect class="part-kept" x="39.53" y="610" width="682.75" height="37.83"/>
+  <rect class="part-kept" x="39.53" y="610" width="680.47" height="37.83"/>
   <rect class="fixture-support" x="469.94" y="647.83" width="228.6" height="4.76"/>
   <circle class="cutter" cx="729.52" cy="628.92" r="9.52"/>
   <line class="arrow" x1="747.52" y1="646.92" x2="747.52" y2="602.92"/>

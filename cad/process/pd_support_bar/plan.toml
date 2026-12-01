@@ -695,7 +695,7 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "The pivot hole: back countersink and 8-32 thread"
-uses = ["square", "pin-gauges", "probe"]
+uses = ["square", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
