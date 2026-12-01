@@ -103,6 +103,7 @@ instruction = "Over the bar's first 1 in, mark one long face B in marker: it goe
 
 [[setups.operations]]
 instruction = "Lay the bar B down on the surface plate. Set the height gauge's scriber {{cad.bottom_chamfers_leg_nominal_in:.3dot}} over the plate and scribe a line along the side face toward it over the 1 in; turn the bar end for end, B still down, and scribe the other side face. Then lay the bar on each side face in turn and scribe B {{cad.bottom_chamfers_leg_nominal_in:.3dot}} in from the upper edge: Op 10's reading less {{cad.bottom_chamfers_leg_nominal_in:.3dot}} over the plate."
+inspection = "Four lines, each the whole inch long: the scriber read on the height gauge before each one."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.bottom_chamfers_leg_band_mm}}" }]
 
 [[setups.operations]]
