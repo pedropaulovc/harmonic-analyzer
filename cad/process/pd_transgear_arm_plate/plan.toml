@@ -448,7 +448,7 @@ instruction = "Pick the straighter long edge as the C edge (datum C) and mark it
 
 [[setups.operations]]
 instruction = "Mic the blank's thickness at its middle and 1/2 in in from each end, 1/2 in in from its front edge, and its width at both ends. Write each thickness on the rear face over its spot with marking fluid (face A is degreased and bonded): Setup 2 checks the tape stack from the end ones and sets Z0 from the middle one."
-inspection = "Every thickness reading {{process.blank_thickness_min_mm:in.4dot}}–{{process.blank_thickness_max_mm:in.4dot}} and the width {{process.blank_width_min_mm:in.4dot}}–{{process.blank_width_max_mm:in.4dot}}: the bar as supplied (incoming-stock gate). A thickness under {{process.blank_thickness_min_mm:in.4dot}} but over {{cad.rear_face_thickness_max_in:.3dot}}: go on; Z0 comes from the written readings. A thickness over {{process.blank_thickness_max_mm:in.4dot}}, or the width outside: the facing is sized to the supplied band; scrap the blank and saw no plate from this bar."
+inspection = "Every thickness reading over {{cad.rear_face_thickness_max_in:.3dot}} and at most {{process.blank_thickness_max_mm:in.4dot}} (Z0 comes from the written readings); the width {{process.blank_width_min_mm:in.4dot}}–{{process.blank_width_max_mm:in.4dot}}. Any reading outside: the facing cannot make the plate from it; scrap the blank and saw no plate from this bar."
 gauge_checks = [
   { gauge = "micrometers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] },
   { gauge = "micrometers", band_mm = ["{{process.blank_width_min_mm}}", "{{process.blank_width_max_mm}}"] },
@@ -514,11 +514,8 @@ instruction = "`G54` Z0: face A, from the thickness written on the blank and the
 instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}` (the blank's middle, 1/2 in in from its front edge). 3D probe, ball over the blank: `G10 L20 P1 Z(the written thickness)`. Probe out; console `M6 T1` (3/8 in end mill, at least 1.00 in out of its collet)."
 
 [[setups.operations]]
-instruction = "Only after homing again (the standing page says when): check the blank has not moved on its bond, then check `G54` as the next op says. Once pd-transgear-arm-plate-03-outline has begun (it cuts away the R end and the C edge beside K), set X0 Y0 on the .438 pin stood in K, the 3D probe's ball on the pin above the plate: toward −Y at X0, `G10 L20 P1 Y{{process.k_pin_set_mm:in.4dot}}`; toward −X at Y0, `G10 L20 P1 X{{process.k_pin_set_mm:in.4dot}}`. Pin out."
-
-[[setups.operations]]
-instruction = "Only after homing again, `G54` check with the 3D probe: before pd-transgear-arm-plate-03-outline, the C edge toward −Y, 1/2 in in from the R end, reads Y {{process.y_set_mm:in.4dot}} and the R end toward −X at mid-width X {{process.x_set_mm:in.4dot}}; once it has begun, the pin in K as the op above. The blank's top reads Z (the written thickness) before pd-transgear-arm-plate-01-holes has faced it, Z {{process.thickness_target_mm:in.4dot}} once it has."
-inspection = "A zero off: X0 Y0 as Op 120, or on the pin as Op 150 once 03-outline has begun; Z as Op 140, or `G10 L20 P1 Z{{process.thickness_target_mm:in.4dot}}` on the top once 01-holes has faced it. Moved before any hole: peel it off as Setup 3 frees the plate, mic and write its thickness again, bond again from this setup's first op. Moved after a hole: scrap it; make another from Setup 1."
+instruction = "If homed again during this setup (the standing page says when): check before re-setting. The blank still sits as bonded (no movement, no creak). Then `G54` with the 3D probe: before pd-transgear-arm-plate-03-outline, the C edge toward −Y, 1/2 in in from the R end, reads Y {{process.y_set_mm:in.4dot}} and the R end toward −X at mid-width X {{process.x_set_mm:in.4dot}}; once it has begun, the .438 pin stood in K, the ball on the pin above the plate, reads Y {{process.k_pin_set_mm:in.4dot}} toward −Y at X0 and X {{process.k_pin_set_mm:in.4dot}} toward −X at Y0. The top reads Z (the written thickness) before 01-holes has faced it, Z {{process.thickness_target_mm:in.4dot}} once it has."
+inspection = "A zero off: `G10 L20 P1` with the reading above (X0 Y0 as Op 120 before 03-outline, on the pin after; Z as Op 140, or on the faced top), then run the interrupted file again from its start. Moved before any hole: peel it off as Setup 3, mic and write its thickness, bond again from this setup's first op. Moved after a hole: scrap it; make another from Setup 1."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -740,19 +737,17 @@ gauge_checks = [
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "air-chamfer"
-drilling = "none"
-sizing = "other"
-instruction = "Break every outside edge of the outline on both faces to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first; the smooth file where it does not reach); scrape flush any burr the edge break raises at a hole mouth (not K's chamfer, not the countersinks). Wash off the chips."
-inspection = "No sharp edge or burr on the outline."
-gauge_checks = "other"
-
-[[setups.operations]]
-speed_kind = "other"
 tool = "hand-countersink"
 drilling = "none"
 sizing = "other"
 instruction = "Break the two screw holes' face-A mouths and K's rear-face mouth, {{cad.chamfer_max_in:.3dot}} max, with one light turn of the RD16.5 countersink by hand each. Not K's face-A chamfer, not the countersinks."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "air-chamfer"
+drilling = "none"
+sizing = "other"
+instruction = "Break every outside edge of the outline on both faces to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first; the smooth file where it does not reach); scrape flush any burr the edge break raises at a hole mouth (not K's chamfer, not the countersinks). Wash off the chips."
 inspection = "No sharp edge or burr anywhere."
 gauge_checks = "other"
 
