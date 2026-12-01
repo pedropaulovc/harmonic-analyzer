@@ -32,6 +32,7 @@
   <text class="title" x="20" y="460">Section across the bar at X5.3543, seen from the left end (1 in = 50 px): back on the left</text>
   <line class="fixture-table" x1="150" y1="720" x2="600" y2="720"/>
   <rect class="fixture-support" x="275" y="670" width="150" height="50"/>
+  <rect class="fixture-support" x="250" y="670" width="200" height="50"/>
   <rect class="fixture-support" x="440" y="670" width="20" height="50"/>
   <rect class="fixture-support" x="240" y="670" width="20" height="50"/>
   <rect class="fixture-plate" x="200" y="645" width="300" height="25"/>
@@ -50,7 +51,8 @@
   <text class="label" x="580" y="620">({{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, drawn thicker)</text>
   <line class="leader" x1="576" y1="644" x2="492.84" y2="662.13"/>
   <circle class="leader-dot" cx="492.84" cy="662.13" r="2"/>
-  <text class="label" x="580" y="648">fixture bar on its 1-2-3 blocks</text>
+  <text class="label" x="580" y="648">fixture bar on its 1-2-3 blocks and</text>
+  <text class="label" x="580" y="664">1 in parallels (one in view, across it)</text>
   <line class="leader" x1="576" y1="688" x2="460" y2="704.25"/>
   <circle class="leader-dot" cx="460" cy="704.25" r="2"/>
   <text class="label" x="580" y="692">screw jack, near each long edge (schematic)</text>

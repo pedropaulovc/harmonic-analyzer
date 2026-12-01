@@ -12,12 +12,14 @@
 # ±.001, the tool is touched on through a .002 feeler leaf (no touch mark):
 # mike the length, preset the DRO to the miked length less the .267 nominal,
 # face to Z0. Both faces are thrust faces (Ra 63): faced with the AR, never
-# left parted. Bench: deburr, check the bore with pin gauges (F drill, the
-# DRILLED HOLES row), the length again.
+# left parted. Bench: deburr, read the bore with the minus pin gauges (F
+# drill, the DRILLED HOLES row), chamfer its mouths from that reading, the
+# length again.
 #
-# Not on hand (cad/config/shop-equipment/gauges.toml pin-gauges, to order;
-# owner 2026-11-21: "ill buy pin gauges"): the .257 and .261 pins of the
-# .061-.500 set for the bore check.
+# The bore's .257/.261 pins are the minus set's (cad/config/shop-equipment/
+# gauges.toml gauges.pin-gauges-minus, Haas 09-0116 .251-.500 by .001): a
+# minus pin passes a hole up to .0002 under its size, nothing against a
+# drilled band .004 wide, so no plus pin is bought for this check.
 title = "Transgear Knob Thrust Ring"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -102,8 +104,8 @@ ref = "feeler-gauges"
 
 [[tools]]
 id = "pins"
-name = "Pin gauges .257 and .261"
-ref = "pin-gauges"
+name = "Class ZZ minus pin gauges, .251–.500 set (Haas 09-0116)"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "file"
@@ -252,16 +254,16 @@ sizing = "other"
 instruction = "Deburr the outside edges with the smooth file: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, without touching either face's flat."
 
 [[setups.operations]]
+instruction = "Bore, with the minus pin gauges: the largest pin that enters from both ends by hand, never forced, starting at the {{cad.bore_dia_min_in:.3dot}} pin; write its size down. A burr at a mouth stops a pin: scrape that burr off with the deburring set's scraper and try again."
+inspection = "Bore Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}: the {{cad.bore_dia_min_in:.3dot}} pin enters from both ends and the {{cad.bore_dia_max_in:.3dot}} pin from neither. If the {{cad.bore_dia_min_in:.3dot}} pin does not enter, or the {{cad.bore_dia_max_in:.3dot}} pin enters: scrap it; make another from Setup 1 on the bar."
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.bore_dia_band_mm}}" }]
+
+[[setups.operations]]
 speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Chamfer both ends of the bore with the deburring set's countersink by hand, a few twists at a time, until each mouth reads the bore plus .012 to the bore plus .020 across, never over Ø.28 (the calipers' inside jaw tips): the sheet's .006 MIN X 45° each end, the title block's chamfer {{cad.chamfer_max_in:.3dot}} max. No burr standing on either face."
-
-[[setups.operations]]
-instruction = "Bore, with the pin gauges: the {{cad.bore_dia_min_in:.3dot}} pin from both ends, then the {{cad.bore_dia_max_in:.3dot}} pin from both ends."
-inspection = "Bore Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}: the {{cad.bore_dia_min_in:.3dot}} pin enters from both ends and the {{cad.bore_dia_max_in:.3dot}} pin from neither. If the {{cad.bore_dia_min_in:.3dot}} pin does not enter or the {{cad.bore_dia_max_in:.3dot}} pin enters: scrap it; make another from Setup 1 on the bar."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }]
+instruction = "Chamfer both ends of the bore with the deburring set's countersink by hand, a few twists at a time, until each mouth reads the written bore plus .012 to the written bore plus .020 across, and never over Ø.28 (the calipers' inside jaw tips): the sheet's .006 MIN X 45° each end, the title block's chamfer {{cad.chamfer_max_in:.3dot}} max. No burr standing on either face."
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined, oiled): wipe the ring clean and give it a light coat of {{fluid.finish}}."

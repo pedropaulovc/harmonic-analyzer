@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 60 px/in: the Ø1/2 C360 bar (process.stock_dia_in, 30 px), the 4 in working piece (process.bar_length_in, 240 px) marked off its end and sawn on the waste side of the line. The bench vise's jaws are schematic (their size is not on record); the hacksaw's blade is drawn as its kerf, fed down through the bar, arrowed across it. The bar's remaining length is not on record: it runs on to a break line. -->
+  <rect class="paper" x="0" y="0" width="760" height="250"/>
+  <text class="title" x="20" y="22">Setup 1, Op 10: the 4 in working piece off the 1/2 in brass bar, from above (to scale, 60 px/in)</text>
+  <rect class="fixture-table" x="20" y="55" width="720" height="140"/>
+  <rect class="part-kept" x="40" y="125" width="240" height="30"/>
+  <path class="part-rest" d="M284 125L730 125L727 132.5L730 140L727 147.5L730 155L284 155Z"/>
+  <rect class="clamp" x="330" y="91" width="150" height="34"/>
+  <rect class="clamp" x="330" y="155" width="150" height="34"/>
+  <text class="label-on-clamp" x="338" y="113">bench vise</text>
+  <text class="label" x="330" y="81">bench vise on the long end (jaws schematic)</text>
+  <rect class="cutter" x="280" y="85" width="4" height="110"/>
+  <line class="arrow" x1="296" y1="90" x2="296" y2="122"/>
+  <text class="label" x="40" y="80">{{process.bar_length_in:g}} in working piece</text>
+  <line class="leader" x1="100" y1="84" x2="140" y2="125"/>
+  <circle class="leader-dot" cx="140" cy="125" r="2"/>
+  <text class="label" x="200" y="214">hacksaw blade on the waste side of the scribe, fed down</text>
+  <line class="leader" x1="270" y1="202" x2="282" y2="195"/>
+  <circle class="leader-dot" cx="282" cy="195" r="2"/>
+</svg>

@@ -16,8 +16,10 @@
   <text class="label" x="550" y="134">even pressure down</text>
   <line class="datum" x1="40" y1="200" x2="136" y2="200"/>
   <text class="datum-label" x="40" y="194">face A, up</text>
-  <text class="label-halo" x="20" y="300">two 1 in parallels on the bench</text>
-  <text class="label-halo" x="20" y="316">(schematic), K over the gap</text>
+  <text class="label" x="20" y="110">two 1 in parallels on the bench</text>
+  <text class="label" x="20" y="126">(schematic), K over the gap</text>
+  <line class="leader" x1="100" y1="132" x2="146" y2="286"/>
+  <circle class="leader-dot" cx="146" cy="286" r="2"/>
   <text class="label" x="560" y="230">K Ø.4385, through</text>
   <line class="leader" x1="558" y1="226" x2="470" y2="240"/>
   <circle class="leader-dot" cx="470" cy="240" r="2"/>

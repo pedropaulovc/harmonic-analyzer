@@ -448,7 +448,7 @@ instruction = "Pick the straighter long edge as the C edge (datum C) and mark it
 
 [[setups.operations]]
 instruction = "Mic the blank's thickness at its middle and 1/2 in in from each end, 1/2 in in from its front edge, and its width at both ends. Write each thickness on the rear face over its spot with marking fluid (face A is degreased and bonded): Setup 2 checks the tape stack from the end ones and sets Z0 from the middle one."
-inspection = "Every thickness reading {{process.blank_thickness_min_mm:in.4dot}}–{{process.blank_thickness_max_mm:in.4dot}} and the width {{process.blank_width_min_mm:in.4dot}}–{{process.blank_width_max_mm:in.4dot}}: the bar as supplied (incoming-stock gate). A thickness under {{process.blank_thickness_min_mm:in.4dot}} but over {{cad.rear_face_thickness_max_in:.3dot}}: go on; Z0 comes from the written readings. A thickness over {{process.blank_thickness_max_mm:in.4dot}}, or the width outside: the facing is sized to the supplied band; scrap the blank and saw no plate from this bar."
+inspection = "Every thickness reading over {{cad.rear_face_thickness_max_in:.3dot}} and at most {{process.blank_thickness_max_mm:in.4dot}} (Z0 comes from the written readings); the width {{process.blank_width_min_mm:in.4dot}}–{{process.blank_width_max_mm:in.4dot}}. Any reading outside: the facing cannot make the plate from it; scrap the blank and saw no plate from this bar."
 gauge_checks = [
   { gauge = "micrometers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] },
   { gauge = "micrometers", band_mm = ["{{process.blank_width_min_mm}}", "{{process.blank_width_max_mm}}"] },
@@ -484,14 +484,9 @@ instruction = "Burnish both tapes down hard with the round back of a screwdriver
 instruction = "1-2-3 block on the fixed jaw's top, its 3 in face against the spoil block's edge. GH1200 thick (1500 cps) CA on the block's tape: a zigzag bead about 1/16 in wide, lines about 3/4 in apart, 1/4 in inside the blank's place (about 1 x 2 in, about 4 in of bead); no glue on bare metal. Mist Starbond accelerator, two or three sprays, on face A's tape. Within about 10 seconds lower the blank on, face A down, C edge against the 1-2-3 block, R end on the pencil line: it grabs at once; no sliding. Press it down all over by hand 1 minute; take the 1-2-3 block away. Wait 5 minutes before touching it."
 
 [[setups.operations]]
-instruction = "Console `M6 T1` (3/8 in end mill, at least 1.00 in out of its collet). Spindle stopped, its end just dragging a .002 feeler leaf, note the machine Z (MPos) on the blank's top 1/2 in in from the R end and from the front edge, then on the bare block 1 in in front of the blank at the same X. The same at the far end."
-
-[[setups.operations]]
-steps = [
-  { kind = "action", text = "Each end's tape stack: its blank reading less its block reading less that end's written thickness." },
-  { kind = "check", text = "Both stacks {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, and within .002 of each other." },
-  { kind = "stop", text = "Outside, or the ends differ more: peel the blank off as Setup 3 frees the plate, clean both faces, and tape and bond again from this setup's first op." },
-]
+instruction = "Console `M6 T1` (3/8 in end mill, 1.00 in out at least). Spindle stopped, its end just dragging a .002 leaf: note the MPos Z on the blank's top 1/2 in in from the R end and the front edge, then on the bare block 1 in in front, same X; the same at the far end."
+inspection = "Each end's tape stack (blank reading less block reading less that end's written thickness) {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, the two within .002. Outside, or the ends differ more: peel the blank off as Setup 3 frees the plate, clean both faces, and tape and bond again from this setup's first op."
+gauge_checks = "other"
 
 [[setups.operations]]
 steps = [
@@ -511,14 +506,11 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "`G54` Z0: face A, from the thickness written on the blank and the 3D probe touched on its top over the miked spot."
-instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}` (the blank's middle, 1/2 in in from its front edge). 3D probe, ball over the blank: `G10 L20 P1 Z(the written thickness)`. Probe out; console `M6 T1` (3/8 in end mill, at least 1.00 in out of its collet)."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}` (the blank's middle, 1/2 in in from its front edge). 3D probe, ball over the blank: `G10 L20 P1 Z` followed by the written thickness. Probe out; console `M6 T1` (3/8 in end mill, at least 1.00 in out of its collet)."
 
 [[setups.operations]]
-instruction = "Only after homing again (the standing page says when): check the blank has not moved on its bond, then check `G54` as the next op says. Once pd-transgear-arm-plate-03-outline has begun (it cuts away the R end and the C edge beside K), set X0 Y0 on the .438 pin stood in K, the 3D probe's ball on the pin above the plate: toward −Y at X0, `G10 L20 P1 Y{{process.k_pin_set_mm:in.4dot}}`; toward −X at Y0, `G10 L20 P1 X{{process.k_pin_set_mm:in.4dot}}`. Pin out."
-
-[[setups.operations]]
-instruction = "Only after homing again, `G54` check with the 3D probe: before pd-transgear-arm-plate-03-outline, the C edge toward −Y, 1/2 in in from the R end, reads Y {{process.y_set_mm:in.4dot}} and the R end toward −X at mid-width X {{process.x_set_mm:in.4dot}}; once it has begun, the pin in K as the op above. The blank's top reads Z (the written thickness) before pd-transgear-arm-plate-01-holes has faced it, Z {{process.thickness_target_mm:in.4dot}} once it has."
-inspection = "A zero off: X0 Y0 as Op 120, or on the pin as Op 150 once 03-outline has begun; Z as Op 140, or `G10 L20 P1 Z{{process.thickness_target_mm:in.4dot}}` on the top once 01-holes has faced it. Moved before any hole: peel it off as Setup 3 frees the plate, mic and write its thickness again, bond again from this setup's first op. Moved after a hole: scrap it; make another from Setup 1."
+instruction = "After homing again during this setup (the standing page says when): check before re-setting. The blank still sits as bonded (no movement, no creak). Then `G54` with the 3D probe: before pd-transgear-arm-plate-03-outline, the C edge toward −Y, 1/2 in in from the R end, reads Y {{process.y_set_mm:in.4dot}} and the R end toward −X at mid-width X {{process.x_set_mm:in.4dot}}; once it has begun, the .438 pin stood in K, the ball on the pin above the plate, reads Y {{process.k_pin_set_mm:in.4dot}} toward −Y at X0 and X {{process.k_pin_set_mm:in.4dot}} toward −X at Y0; pin out. The top reads Z (the written thickness) before 01-holes has faced it, Z {{process.thickness_target_mm:in.4dot}} once it has."
+inspection = "A zero off: `G10 L20 P1` with the reading above (X0 Y0 as Op 110 before 03-outline, on the pin after, the pin out again; Z as Op 130, or on the faced top), then run the interrupted file again from its start. Moved before any hole: peel it off as Setup 3, mic and write its thickness, bond again from this setup's first op. Moved after a hole: scrap it; make another from Setup 1."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -697,14 +689,14 @@ drilling = "none"
 sizing = "other"
 instruction = "Chamfer K's face-A mouth by hand: the plate face A up on two 1 in parallels on the bench, K over the gap between them, the RD16.5 RotoDrive countersink (deburring set) square in K, a few light turns clockwise with even pressure; blow out, stand the .450 pin in K and check. Repeat in light turns until in band."
 diagram = { file = "diagrams/chamfer-k.svg", alt = "A section through K, the plate face A up on two 1 in parallels on the bench, K over the gap: the RD16.5 RotoDrive 90° countersink square in K's face-A mouth, turned clockwise by hand, its point below the plate." }
-instruction_detailed = "Turn the RD16.5 RotoDrive 90° countersink in K's face-A mouth, aiming at .015 x 45°. Then the .450 pin standing in K, its end on the chamfer: the calipers' depth rod from face A beside it to the pin's top, less the pin's miked length, is where its end sits."
+instruction_detailed = "The plate face A up on two 1 in parallels on the bench, K over the gap between them, held flat by the other hand. Turn the RD16.5 RotoDrive 90° countersink in K's face-A mouth, aiming at .015 x 45°. Then the .450 pin standing in K, its end on the chamfer: the calipers' depth rod from face A beside it to the pin's top, less the pin's miked length, is where its end sits."
 inspection = "The pin's end {{process.chamfer_pin_depth_min_mm:in.4dot}}–{{process.chamfer_pin_depth_max_mm:in.4dot}} below face A (chamfer {{cad.press_hole_chamfer_leg_min_in:.3dot}}–{{cad.press_hole_chamfer_leg_max_in:.3dot}} x 45°). Higher: more light turns, then the pin check again. Lower: the chamfer is oversize; scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.chamfer_pin_depth_min_mm}}", "{{process.chamfer_pin_depth_max_mm}}"] }]
 
 [[setups]]
 machine_kind = "other"
 title = "Inspect, deburr, oil"
-uses = ["feeler-gauges", "deburr", "air-chamfer-steel", "pin-gauges", "sanding-roll"]
+uses = ["feeler-gauges", "deburr", "air-chamfer-steel", "hand-countersink", "pin-gauges", "sanding-roll"]
 machine = "Bench, surface plate"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished plate face A up: K with its chamfer, the two screw holes (countersunk on the far face), the end round, the tapers, the top edge; the side-edge and round distances from the .438 pin in K; the screw holes' distances from K." }
@@ -737,6 +729,13 @@ gauge_checks = [
   { gauge = "calipers", band_mm = ["{{process.screw_1_from_k_min_mm}}", "{{process.screw_1_from_k_max_mm}}"] },
   { gauge = "calipers", band_mm = ["{{process.screw_2_from_k_min_mm}}", "{{process.screw_2_from_k_max_mm}}"] },
 ]
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "hand-countersink"
+drilling = "none"
+sizing = "other"
+instruction = "Break the two screw holes' face-A mouths and K's rear-face mouth, {{cad.chamfer_max_in:.3dot}} max, with one light turn of the RD16.5 countersink by hand each. Not K's face-A chamfer, not the countersinks."
 
 [[setups.operations]]
 speed_kind = "other"
