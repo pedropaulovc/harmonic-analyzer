@@ -330,7 +330,7 @@ diagram = { file = "diagrams/trial-crown.svg", alt = "To scale: the trial offcut
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Spindle stopped: hold the radius gauges' {{cad.dome_far_form_radius_in:fraction}} leaf (concave) square across the crown through the axis, at two places 90° apart, against a light."
-inspection = "Crown R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}: no light under the {{cad.dome_far_form_radius_in:fraction}} leaf; no pip, flat or ring at the apex."
+inspection = "Trial crown R{{cad.dome_far_form_radius_in:.3dot}}, the leaf's own size (inside the drawing's R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}): no light under the {{cad.dome_far_form_radius_in:fraction}} leaf; no pip, flat or ring at the apex."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -394,7 +394,7 @@ instruction = "If a flat shows at the apex (the pivot short of the axis): one mo
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Stand the pin on end A on the surface plate against the 1-2-3 block's face. Height gauge: read the apex. Then lower the scriber .001 at a time, each time sliding its tip in from outside the O.D.: the root is the highest setting at which it catches on the cylindrical O.D. without riding onto the crown. Crown height = apex − root."
+instruction = "Stand the pin on end A on the surface plate against the 1-2-3 block's face. Height gauge: read the apex. The crown meets the O.D. at a sharp edge (about 40° to it, its break comes in Setup 6): bring the scriber's tip level with that edge, sighted under the loupe against a light, and read the root. Crown height = apex − root."
 inspection = "Root length {{cad.dome_far_root_station_min_in:.2dot}}–{{cad.dome_far_root_station_max_in:.2dot}} from end A; crown {{process.crown_height_min_in:.4dot}}–{{process.crown_height_max_in:.4dot}} high (R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}})."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.dome_far_root_station_band_mm}}" }, { gauge = "height-gauge", band_mm = "{{cad.dome_far_height_band_mm}}" }]
 

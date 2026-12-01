@@ -526,7 +526,7 @@ speed_kind = "spindle"
 tool = "reamer"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T3`: .2510 reamer through the bar, {{process.ream_past_mm:in.3dot}} past its underside, fed in and fed back out with the spindle running; set 400. Flood the reamer."
+instruction = "Same file, `M6 T3`: .2510 reamer through the bar, {{process.ream_past_mm:in.3dot}} past its underside, fed in and fed back out with the spindle running; set 400. At the `M6 T3` stop, before Cycle Start, wet the reamer and the hole's mouth with {{fluid.ream}}."
 fluid = "ream"
 diagram = { file = "diagrams/cross-ream.svg", alt = "dt-pinion-arbor-01-cross-hole T3, to scale: the .2510 reamer through the C hole, its end at Z{{process.cross_ream_tip_mm:in.4dot}}, {{process.ream_past_mm:in.3dot}} under the bar." }
 rpm = 400
@@ -763,7 +763,7 @@ rpm = 200
 [[setups]]
 machine_kind = "lathe"
 title = "The shaft, between the chuck and the tailstock centre"
-uses = ["soft-jaws", "follow-rest", "dead-centre"]
+uses = ["follow-rest", "dead-centre"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw, follow rest"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -857,7 +857,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "AR tool back (re-zero it on the rear face if its holder was moved, the rest off for the touch). Rough from the back end toward Z+{{process.rest_joint_in:.2f}} in cuts of {{process.rough_doc_in:.3dot}} per side to Ø{{process.rough_dia_in:.3dot}}, the follow rest's jaws, ahead of the tool, set on the diameter the last pass left; stop each pass at Z+{{process.rest_joint_in:.2f}}."
+instruction = "AR tool back: the rest lifted off, its left edge on the head's rear face, DRO Z0 again, the rest bolted back. Rough from the back end toward Z+{{process.rest_joint_in:.2f}} in cuts of {{process.rough_doc_in:.3dot}} per side to Ø{{process.rough_dia_in:.3dot}}, the follow rest's jaws, ahead of the tool, set on the diameter the last pass left; stop each pass at Z+{{process.rest_joint_in:.2f}}."
 diagram = { file = "diagrams/shaft-rest.svg", alt = "To scale: the AR tool roughing from the back end toward Z+{{process.rest_joint_in:.2f}}, the follow rest bolted to the saddle, its jaws L ahead of the tool on the diameter the last pass left." }
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
@@ -1063,8 +1063,8 @@ inspection = "MHA-DT-15's 1/4 rod enters the cross hole by hand; the cross hole 
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.cross_hole_station_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Pin hole: an MHA-DT-VN-63 pin, tried by hand at each end, does not enter (it must be driven at assembly). Mike the 1/16 drill's shank; with the shank in the hole, the calipers' step faces (both faces point to the back end): the beam's end on the head's rear face, the slider's step on the shank's far side, {{process.pin_far_side_min_in:.4dot}}–{{process.pin_far_side_max_in:.4dot}} for a {{process.pin_shank_in:.4dot}} shank (a smaller shank reads half its shortfall less)."
-inspection = "MHA-DT-VN-63 does not enter the pin hole by hand; the pin hole {{cad.pin_hole_station_min_in:.2dot}}–{{cad.pin_hole_station_max_in:.2dot}} from the head's rear face."
+instruction = "Pin hole: mike the 1/16 drill's shank; with the shank in the hole, the calipers' step faces (both faces point to the back end): the beam's end on the head's rear face, the slider's step on the shank's far side, {{process.pin_far_side_min_in:.4dot}}–{{process.pin_far_side_max_in:.4dot}} for a {{process.pin_shank_in:.4dot}} shank (a smaller shank reads half its shortfall less)."
+inspection = "The pin hole {{cad.pin_hole_station_min_in:.2dot}}–{{cad.pin_hole_station_max_in:.2dot}} from the head's rear face."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pin_hole_station_band_mm}}" }]
 
 [[setups.operations]]
