@@ -9,6 +9,7 @@
   <line class="datum" x1="560" y1="40" x2="560" y2="70"/>
   <text class="datum-label" x="566" y="52">Z0</text>
   <path class="cutter" d="M470.0 262.4L740.0 262.4L740.0 300L470.0 300Z"/>
-  <text class="label" x="570" y="232">.3760 reamer through, quill at {{process.drill_depth_in:.2dot}}:</text>
-  <text class="label" x="570" y="248">out of the back into the chuck's bore</text>
+  <text class="label" x="570" y="216">.3760 reamer through,</text>
+  <text class="label" x="570" y="232">quill at {{process.drill_depth_in:.2dot}}: out of the</text>
+  <text class="label" x="570" y="248">back, into the chuck's bore</text>
 </svg>
