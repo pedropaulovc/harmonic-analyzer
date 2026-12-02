@@ -462,7 +462,7 @@ tool = "em-eighth"
 drilling = "none"
 sizing = "other"
 instruction = "Run dt-pinion-lever-03-top-root (`M6 T3`, 1/8 in carbide end mill, .75 out of the 1/8 in collet; set 2800): the rod's root each side, in levels from just over the rod's top to just past its axis, round the hub's wall and along the rod, then round the wall over the rod's top: corners R.0625, the cutter's own (2X R.065 (.060-.070)). Then the rod's tip face beside the tip tab, its R.0625 corners at the tab's sides."
-diagram = { file = "diagrams/top-root.svg", alt = "T3, to scale: dt-pinion-lever-03-top-root, plan from above at the rod's root; the 1/8 in end mill on the deepest of 27 levels, Z-.2100, in the corner between the rod's moving-jaw side and the hub's wall (X.2430 Y-.1513), running round the wall and out +X along the rod; the other side's corner still to cut." }
+diagram = { file = "diagrams/top-root.svg", alt = "T3, to scale: dt-pinion-lever-03-top-root, plan from above at the rod's root; the 1/8 in end mill on the deepest of 27 levels, Z-.2100, in the corner between the rod's moving-jaw side and the hub's wall (X.2598 Y-.1825), running round the wall and out +X along the rod; the other side's corner still to cut." }
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
   { name = "root", kind = "side", phase = "finish", cutter_dia_mm = "{{process.root_cutter_dia_mm}}", axial_doc_mm = "{{process.root_level_max_mm}}", radial_woc_mm = "{{process.root_cutter_dia_mm}}", stations_mm = "{{process.hub_from_end_mm}}" },
@@ -609,7 +609,7 @@ tool = "em-eighth"
 drilling = "none"
 sizing = "other"
 instruction = "Run dt-pinion-lever-07-crown-root (`M6 T3`, 1/8 in carbide end mill; set 2800): the root's lower half, the crest and the tip face beside the tip tab, as in Setup 2."
-diagram = { file = "diagrams/crown-root.svg", alt = "T3, to scale: dt-pinion-lever-07-crown-root, plan from above at the rod's root, the rod to the left, the window open through; the 1/8 in end mill on the deepest of 27 levels, Z.1900, in the corner between the rod's moving-jaw side and the hub's wall below the crown (X-.2430 Y-.1513), coming +X along the rod, then round the wall." }
+diagram = { file = "diagrams/crown-root.svg", alt = "T3, to scale: dt-pinion-lever-07-crown-root, plan from above at the rod's root, the rod to the left, the window open through; the 1/8 in end mill on the deepest of 27 levels, Z.1900, in the corner between the rod's moving-jaw side and the hub's wall below the crown (X-.2598 Y-.1825), coming +X along the rod, then round the wall." }
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
   { name = "crown root", kind = "side", phase = "finish", cutter_dia_mm = "{{process.root_cutter_dia_mm}}", axial_doc_mm = "{{process.root_level_max_mm}}", radial_woc_mm = "{{process.root_cutter_dia_mm}}", stations_mm = "{{process.hub_from_end_mm}}" },
