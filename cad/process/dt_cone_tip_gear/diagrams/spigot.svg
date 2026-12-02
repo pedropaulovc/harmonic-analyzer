@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 330 px/in, from above: the leaves (south face Z-.8434) and the chuck stub (its face Z-1.6034) at Ø.1692, the spigot between them turned to Ø.0607, the sharp-nose tool (tip .016 wide) at the end of a pass with its chuck-side corner at the chuck stub's face; the dead centre in the tail end at right; the material the passes take off shaded. -->
+  <!-- Hand picture, to scale at 330 px/in, from above: the leaves (bar-side face Z-.8434) and the chuck stub (its face Z-1.6034) at Ø.1692, the spigot between them turned to Ø.0607, the sharp-nose tool (tip .016 wide) at the end of a pass with its chuck-side corner at the chuck stub's face; the dead centre in the tail end at right; the material the passes take off shaded. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Op 70: the spigot to Ø{{process.stem_aim_in:.4dot}}, the tool at the end of a pass (to scale, 330 px/in)</text>
   <rect class="part-kept" x="421.68" y="162.08" width="278.32" height="55.84"/>

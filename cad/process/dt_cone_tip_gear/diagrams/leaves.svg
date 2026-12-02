@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 200 px/in, from above (X right, +Y up: away from the operator): the BS-0's 3-jaw (jaws schematic, body cut short) on the bar end, the piece, the head tailstock's centre in the tail end; X0 the north face; the fly cutter's swing circle (R.2875) on the operator's side at the finish depth with its centre at X-.4934 over the spigot, the Y entry and the +X feed to X.0600 arrowed, the swing's end position dashed. -->
+  <!-- Hand picture, to scale at 200 px/in, from above (X right, +Y up: away from the operator): the BS-0's 3-jaw (jaws schematic, body cut short) on the bar end, the piece, the head tailstock's centre in the tail end; X0 the leaves' tail-side face; the fly cutter's swing circle (R.2875) on the operator's side at the finish depth with its centre at X-.4934 over the spigot, the Y entry and the +X feed to X.0600 arrowed, the swing's end position dashed. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
   <text class="title" x="20" y="22">Setup 3, dt-cone-tip-gear-01-leaves: the fly cutter at its entry over the spigot (to scale, 200 px/in)</text>
   <rect class="part-kept" x="550.00" y="158.08" width="60.00" height="33.84"/>

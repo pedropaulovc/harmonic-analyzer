@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 1500 px/in, end-on: the six leaves (Ø.1692, the floor Ø.0854) with spaces 1 and 4 cut (the DT6-FORM1 form), a Ø.047 pin in each, centres .0783 from the axis; the micrometer's faces on the pins, W across them. -->
+  <!-- Hand picture, to scale at 1500 px/in, end-on: the six leaves (Ø.1692, the floor Ø.0854) with spaces 1 and 4 cut (the bit's form), a Ø.047 pin in each, centres .0783 from the axis; the micrometer's faces on the pins, W across them. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <text class="title" x="20" y="22">Op 150: W over two Ø.047 pins in spaces 1 and 4 (to scale, 1500 px/in)</text>
   <circle class="part-kept" cx="380.00" cy="235.00" r="126.90"/>
