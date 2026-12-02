@@ -319,15 +319,18 @@ requirement(
 # Sheet metres. The 5.95 arbor at 2:1 spans 302 mm of the B sheet, its grip
 # end right, high on the sheet so its five length tiers end above the field
 # where detail A (lower left, the note block under its label) and the
-# isometric (lower right, over the title block) stand. Nothing stands in the
+# isometric (lower right, over the title block) stand. The view's tail end
+# stands 59 mm inside the border, room for the centre hole's three-line
+# callout toward the tail. The isometric at 1:2 stands below the length
+# tiers and left of the grip end's extension line. Nothing stands in the
 # field below the title block's top (0.066) right of its left edge (0.216).
 SHEET_SCALE = (2.0, 1.0)
 SIDE_SCALE = (2, 1)
-ISO_SCALE = (1, 1)
-SIDE_CENTER = (0.215, 0.200)
-ISO_CENTER = (0.335, 0.108)
+ISO_SCALE = (1, 2)
+SIDE_CENTER = (0.222, 0.200)
+ISO_CENTER = (0.335, 0.104)
 NOTES_XY = (0.020, 0.045)
-ISO_NOTE_XY = (0.290, 0.078)
+ISO_NOTE_XY = (0.300, 0.078)
 DETAIL = GrooveDetail(
     spec=spec,
     source=str(SOURCE),
@@ -341,16 +344,17 @@ DETAIL = GrooveDetail(
 # dimension line (TEXT_GAP) on one side, at a rise over the grip's top (the
 # keyed arbor's layout). A text that reaches over a neighbouring step's
 # dimension line stands above that line's own text, so no line strikes it:
-# at the tail face the thread's designation toward the head, low, over the
-# thread, and the tail centre's callout toward the tail and above; the
-# relief's toward the tail over the thread's text; the seat's and the
-# pilot's toward the head in a staircase, the pilot's highest.
+# at the tail face the tail centre's callout toward the tail and the
+# thread's designation toward the head over the thread, above the relief's
+# text (toward the tail from the relief, over the thread), so the relief's
+# line drops clear of the designation; the seat's and the pilot's toward
+# the head in a staircase, the pilot's highest.
 TOWARD_HEAD = 1.0
 TOWARD_TAIL = -1.0
 TEXT_GAP = 0.003
 DIA_TEXT: dict[str, tuple[float, float, float]] = {
     # name: (model station z mm, side, rise over the grip's top, m)
-    "ThreadDia": (spec.ARBOR_END_Z, TOWARD_HEAD, 0.011),
+    "ThreadDia": (spec.ARBOR_END_Z, TOWARD_HEAD, 0.032),
     "TailCentreDia": (spec.ARBOR_END_Z, TOWARD_TAIL, 0.028),
     "ReliefDia": (spec.RELIEF_END_Z, TOWARD_TAIL, 0.021),
     "PilotDia": (spec.PILOT_END_Z, TOWARD_HEAD, 0.036),
