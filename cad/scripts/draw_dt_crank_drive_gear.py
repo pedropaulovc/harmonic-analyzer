@@ -177,7 +177,10 @@ requirement(
             ("TOOTH_SPACE_CROSSING", "TOOTH_SPACE_CROSSING_PLACES", "UNIT"),
         ),
         "crossing_nominal_mm": (_spec.TOOTH_SPACE_CROSSING, ("TOOTH_SPACE_CROSSING",)),
-        "crossing_from": ("south_face", ("TOOTH_SPACE_CROSSING",)),
+        # The face the station is measured from: not a `_from` key, which
+        # would claim a station of the tips' own (an outside has none along
+        # its axis; prechips refuses it).
+        "crossing_face": ("south_face", ("TOOTH_SPACE_CROSSING",)),
         "root_dia_ref_mm": (_spec.ROOT_DIA, ("ROOT_DIA",)),
     },
     precision={

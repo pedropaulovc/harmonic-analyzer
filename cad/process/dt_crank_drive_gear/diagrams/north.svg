@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" width="760" height="480" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 100 px/in: the blank (Ø2.786, .30 thick as parted) in the 3-jaw on its turned outside, its chamfered face back on the ledge of the jaws' step (the jaws' shape schematic: a block behind the blank, a lip over its outside), the parted face .15 out of the jaw fronts; the neck's stub and the .038 to face off shown removed; the AR tool's insert (schematic size) at the rim, feeding toward the bore. -->
+  <rect class="paper" x="0" y="0" width="760" height="480"/>
+  <text class="title" x="20" y="22">Setup 2, Op 90: the AR tool faces the parted face to the width (to scale, 100 px/in)</text>
+  <line class="centre-line" x1="120" y1="240" x2="460" y2="240"/>
+  <rect class="fixture-vise" x="181" y="50" width="34" height="380"/>
+  <rect class="clamp" x="215" y="56.7" width="70" height="84"/>
+  <rect class="clamp" x="285" y="56.7" width="15" height="44"/>
+  <rect class="clamp" x="215" y="339.3" width="70" height="84"/>
+  <rect class="clamp" x="285" y="379.3" width="15" height="44"/>
+  <rect class="part-kept" x="285" y="100.7" width="30" height="278.6"/>
+  <rect class="part-removed" x="311.2" y="100.7" width="3.8" height="278.6"/>
+  <rect class="part-removed" x="315" y="175" width="3" height="130"/>
+  <line class="hidden" x1="285" y1="221.2" x2="315" y2="221.2"/>
+  <line class="hidden" x1="285" y1="258.8" x2="315" y2="258.8"/>
+  <text class="label-on-clamp" x="221" y="409.3">3-jaw</text>
+  <path class="cutter" d="M315 379.3L345 425.3L311 425.3Z"/>
+  <line class="arrow" x1="365" y1="409.3" x2="365" y2="329.3"/>
+  <text class="label" x="390" y="140">chamfered face back on the ledge</text>
+  <text class="label" x="390" y="156">of the jaws' step</text>
+  <line class="leader" x1="388" y1="136" x2="287" y2="130.7"/>
+  <circle class="leader-dot" cx="287" cy="130.7" r="2"/>
+  <text class="label" x="390" y="284">the neck's stub and .038:</text>
+  <text class="label" x="390" y="300">faced off to the {{process.width_aim_in:.4dot}} width</text>
+  <line class="leader" x1="388" y1="280" x2="315" y2="280"/>
+  <circle class="leader-dot" cx="315" cy="280" r="2"/>
+  <text class="label" x="390" y="409.3">AR tool, rim to bore</text>
+  <line class="hidden" x1="285" y1="99.2" x2="300" y2="99.2"/>
+  <line class="hidden" x1="285" y1="380.8" x2="300" y2="380.8"/>
+  <text class="label" x="390" y="80.7">strip of paper between the jaws and the turned outside</text>
+  <line class="leader" x1="388" y1="76.7" x2="292" y2="99.2"/>
+  <circle class="leader-dot" cx="292" cy="99.2" r="2"/>
+</svg>
