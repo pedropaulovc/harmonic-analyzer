@@ -997,7 +997,7 @@ instruction = "The cutter's burrs off the tooth ends at F and R: the smooth file
 
 [[setups.operations]]
 instruction = "Pass the shaft through the loose MHA-PD-15 thrust ring into the bush from the front, meshing with the disc (the front stub still on). Turn the shaft by the knurl with the fingers: the disc one full turn, then back."
-inspection = "No tight spot: the push stays the same all the way round, both ways; nowhere does it stiffen, catch or stop. If no tight spot: the fit is done; the shaft out, Setup 10 next. If a tight spot below {{cad.tips_plunge_max_mm:in.4dot}} written: the shaft out, Setup 9 next. If a tight spot at {{cad.tips_plunge_max_mm:in.4dot}} written: no more depth; the D Setup 3 wrote against {{cad.tips_dia_min_in:.4dot}}–{{cad.tips_dia_max_in:.4dot}} (no later op cuts the tips), the MHA-PD-06 disc to its sheet; the part out of its sheet is made again."
+inspection = "No tight spot: the push stays the same all the way round, both ways; nowhere does it stiffen, catch or stop. If none: the fit is done, Setup 10 next. If one, below {{cad.tips_plunge_max_mm:in.4dot}} written: Setup 9 next; at {{cad.tips_plunge_max_mm:in.4dot}}: no more depth; Setup 3's D against {{cad.tips_dia_min_in:.4dot}}–{{cad.tips_dia_max_in:.4dot}} and the MHA-PD-06 disc to its sheet; the part out is made again."
 gauge_checks = "other"
 
 [[setups]]

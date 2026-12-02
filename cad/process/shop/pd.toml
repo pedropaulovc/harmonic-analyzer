@@ -422,10 +422,9 @@ material = "lathe-1018-cold-finished"
 sfm = 60
 feed = "tailstock quill by hand, pecking"
 fluid = "drill"
-# TEMPORARY, MHA-PD-08's 48DP cutter on 1018: this record moves to
-# shop/gears.toml (beside gear-cutter-24dp-1018 and gear-cutter-48dp-c360)
-# once PR #4030 lands, with the header's Speeds line "48DP, Ø1-3/4, 1018"
-# (agreed with the gears.toml owner). Machinery's Handbook HSS milling
+# MHA-PD-08's 48DP cutter on 1018, kept here by the gears.toml owner's
+# ruling of 2026-12-02 (no gears.toml change queued for it to ride on).
+# Machinery's Handbook HSS milling
 # speeds, low-carbon steel 60-100 ft/min (gears.toml's Speeds note): the
 # PM-30MV rests every 107.7 rpm, so 108 rpm = 49 ft/min under the band's low
 # end, kept for prechips' .001 in a tooth floor at 1.5 in/min on 12 teeth
