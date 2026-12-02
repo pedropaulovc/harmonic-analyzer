@@ -103,7 +103,7 @@ SAFE_MM = 1.0
 # The plan's lengths agree with the recipe's to this.
 PLAN_TOL_MM = 0.01
 # Height-map cell for the roughing and floor masks, and the path steps.
-MASK_MM = 0.25
+MASK_MM = 0.125
 PATH_MM = 0.25
 # A polyline keeps a point wherever dropping it would move the path by more.
 CHORD_MM = 0.003
@@ -329,7 +329,9 @@ class _Surface:
             a, b = self.ribs[index]
             rho = np.where((z >= a) & (z <= b), g["crest_r"], rho)
         high = max(level, 0.0)
-        return np.minimum(self.side_x(z), -np.sqrt(np.clip(rho * rho - high * high, 0.0, None)))
+        boss = g["tip_x"] - np.sqrt(np.clip(g["boss_r"] ** 2 - z * z, 0.0, None))
+        web = np.where(np.abs(z) <= g["boss_r"], boss, self.side_x(z))
+        return np.minimum(web, -np.sqrt(np.clip(rho * rho - high * high, 0.0, None)))
 
 
 class _Path:
@@ -439,23 +441,30 @@ def _runs(column: Any) -> list[tuple[int, int]]:
     return [(int(a), int(b) - 1) for a, b in zip(change[::2], change[1::2], strict=True)]
 
 
-def _stations(surface: _Surface, radius: float, allowance: float, woc: float) -> list[float]:
-    """Z of the lines across the bar: each bay from wall to wall no more
-    than ``woc`` apart, each rib's width covered."""
+def _stations(surface: _Surface, radius: float, allowance: float, woc: float, inset: float = 0.0) -> list[float]:
+    """Z of the lines across the bar: each bay from wall to wall (``inset``
+    more off each wall) no more than ``woc`` apart, each rib's width covered."""
     out: list[float] = []
     for index, (a, b) in enumerate(surface.ribs):
-        lo = a + radius if index == 0 else a - radius + min(2 * radius, b - a)
-        hi = b - radius if index == 2 else b + radius - min(2 * radius, b - a)
+        lo = a + radius + inset if index == 0 else a - radius + min(2 * radius, b - a)
+        hi = b - radius - inset if index == 2 else b + radius - min(2 * radius, b - a)
         if index == 1:
             lo = hi = (a + b) / 2
         lo, hi = min(lo, hi), max(lo, hi)
         n = math.ceil((hi - lo) / woc - 1e-9)
         out += [lo + (hi - lo) * k / n for k in range(n + 1)] if n else [(lo + hi) / 2]
     for a, b in surface.bays:
-        lo, hi = a + radius + allowance, b - radius - allowance
+        lo, hi = a + radius + allowance + inset, b - radius - allowance - inset
         n = max(1, math.ceil((hi - lo) / woc - 1e-9))
         out += [lo + (hi - lo) * k / n for k in range(n + 1)]
-    return sorted(out)
+    out = sorted(out)
+    # Between a rib's lines and a bay's: no gap wider than ``woc`` either,
+    # so the corners beside a rib's end are reached.
+    filled = out[:1]
+    for z in out[1:]:
+        n = math.ceil((z - filled[-1]) / woc - 1e-9)
+        filled += [filled[-1] + (z - filled[-1]) * k / n for k in range(1, n + 1)] if n > 1 else [z]
+    return filled
 
 
 def _clear_segment(ok: Any, xs: Any, zs: Any, a: tuple[float, float], b: tuple[float, float]) -> bool:
@@ -480,7 +489,7 @@ def _lines(
     lines = []
     for index, z in enumerate(stations):
         k = int(round((z - zs[0]) / MASK_MM))
-        column = ok[:, k - 1] & ok[:, k] & ok[:, k + 1]
+        column = ok[:, k]
         if need is not None:
             column = column & need[:, k]
         for i0, i1 in _runs(column):
@@ -493,7 +502,7 @@ def _lines(
 
 def _link_lines(
     path: _Path, grid: tuple[Any, Any, Any], ok: Any, level: float, stations: list[float],
-    lines: list[tuple[int, float, float, bool, bool]],
+    lines: list[tuple[int, float, float, bool, bool]], skip_under: float,
 ) -> None:
     """Cut ``lines`` at ``level``: enter each chain at an open end, in air,
     and link to a line of the next station wherever the straight move
@@ -530,24 +539,44 @@ def _link_lines(
             first = ends(line)[start]
             path.enter(first[0], first[1], level)
         else:
-            # A closed pocket: back along a line already cut, from its open end.
+            # A closed pocket: back along lines already cut, from an open
+            # end, to the nearest line that links to it.
             route = None
-            for old in done:
-                if not (old[3] or old[4]):
-                    continue
-                opening = 0 if old[3] else 1
+            trails = [
+                [ends(old)[0 if old[3] else 1], ends(old)[1 if old[3] else 0], old]
+                for old in done if old[3] or old[4]
+            ]
+            seen = {id(trail[-1]) for trail in trails}
+            while trails and route is None:
+                trail = trails.pop(0)
+                old = trail[-1]
                 for turn in ends(old):
+                    points = trail[:-1] + ([turn] if turn != trail[-2] else [])
                     hit = linked(turn, old[0], todo)
                     if hit is not None:
-                        route = (ends(old)[opening], turn, hit)
+                        route = (points, hit)
                         break
-                if route:
-                    break
+                    for other in done:
+                        if id(other) in seen or abs(other[0] - old[0]) != 1:
+                            continue
+                        for k, end in enumerate(ends(other)):
+                            if _clear_segment(ok, xs, zs, turn, end):
+                                seen.add(id(other))
+                                trails.append(points + [end, ends(other)[1 - k], other])
+                                break
             if route is None:
-                raise ValueError(f"level {level:.3f}: {len(todo)} lines cannot be reached without a plunge")
-            path.enter(route[0][0], route[0][1], level)
-            path.cut(route[1][0], route[1][1])
-            line, start = route[2]
+                # A pocket shorter than the cutter's radius that nothing
+                # reaches is left to the finishing cutter.
+                short = [ln for ln in todo if ln[2] - ln[1] < skip_under]
+                if not short:
+                    raise ValueError(f"level {level:.3f}: {len(todo)} lines cannot be reached without a plunge")
+                for ln in short:
+                    todo.remove(ln)
+                continue
+            path.enter(route[0][0][0], route[0][0][1], level)
+            for point in route[0][1:]:
+                path.cut(point[0], point[1])
+            line, start = route[1]
             first = ends(line)[start]
             path.cut(first[0], first[1])
         while True:
@@ -584,19 +613,41 @@ def _rough(surface: _Surface, s: dict[str, Any]) -> _Path:
     g = surface.g
     radius, allowance = s["rough_dia"] / 2, s["allowance"]
     grid = _grid(surface, radius + 2.0)
-    stations = _stations(surface, radius, allowance, s["rough_woc"])
+    # The mask reads a line's clearance to within a cell and a half.
+    stations = _stations(surface, radius, allowance, s["rough_woc"], 1.6 * MASK_MM)
     path = _Path(g["top"], s["clear"])
     floor = g["half_t"] + allowance
     for level in s["rough_levels"]:
         ok, lines = _lines(surface, grid, level, radius, allowance, stations)
-        _link_lines(path, grid, ok, level, stations, lines)
+        _link_lines(path, grid, ok, level, stations, lines, radius)
+        if level < g["half_t"]:
+            # Along the web's edge, so the lines' ends leave an even allowance.
+            reach = radius + allowance
+            z = np.arange(surface.bays[0][0] + reach, surface.bays[1][1] - reach + PATH_MM / 2, PATH_MM)
+            dz = np.linspace(-reach, reach, 241)
+            x = np.min(
+                surface.outline_x(z[:, None] + dz[None, :], g["half_t"])
+                - np.sqrt(np.clip(reach**2 - dz[None, :] ** 2, 0.0, None)),
+                axis=1,
+            )
+            line = _thin(np.column_stack((x, z)))
+            off = g["stock_x"][0] - radius - 1.0
+            path.enter(off, float(line[0][1]), level)
+            path.follow(line)
+            path.cut(off, float(line[-1][1]))
+    path.retract()
     # Finer levels: one line along each side of the cylinder in each bay,
     # entered sideways from over the face, and one line over each rib.
     rib_stations = [k for k, z in enumerate(stations) if any(a <= z <= b for a, b in surface.ribs)]
+    # Lines a full cutter and allowance off every rib: cut at every level.
+    bay_stations = [
+        z for z in stations
+        if any(a + radius + allowance <= z <= b - radius - allowance for a, b in surface.bays)
+    ]
     for level in s["fine_levels"]:
         for bay in surface.bays:
             for side in (1.0, -1.0):
-                line = _hug(surface, bay, side, level - allowance, radius, allowance)
+                line = _hug(surface, bay, side, level - allowance, radius, allowance + 1.6 * MASK_MM)
                 lead = side * (math.sqrt(g["crest_r"] ** 2 - floor**2) + radius + allowance + 1.0)
                 if abs(lead) <= abs(line[0][0]):
                     raise ValueError("the fine levels' entry is not clear of the cylinder")
@@ -604,7 +655,31 @@ def _rough(surface: _Surface, s: dict[str, Any]) -> _Path:
                 path.follow(line)
                 path.cut(lead, float(line[-1][1]))
         ok, lines = _lines(surface, grid, level, radius, allowance, stations)
-        _link_lines(path, grid, ok, level, stations, [ln for ln in lines if ln[0] in rib_stations])
+        xs, zs, _ = grid
+        for index, x0, x1, open0, open1 in lines:
+            if index not in rib_stations:
+                continue
+            z = stations[index]
+            if open0 or open1:
+                path.enter(x0 if open0 else x1, z, level)
+                path.cut(x1 if open0 else x0, z)
+                continue
+            # Closed at both ends: in sideways from the bay beside the rib,
+            # already cut below this level.
+            middle = (x0 + x1) / 2
+            beside = next(
+                (zb for zb in sorted(bay_stations, key=lambda zb: abs(zb - z))[:2]
+                 if _clear_segment(ok, xs, zs, (middle, zb), (middle, z))),
+                None,
+            )
+            if beside is None:
+                if x1 - x0 < radius:
+                    continue
+                raise ValueError(f"level {level:.3f}: the line over the rib at Z{z:.3f} cannot be reached")
+            path.enter(middle, beside, level)
+            path.cut(middle, z)
+            path.cut(x0, z)
+            path.cut(x1, z)
     path.retract()
     return path
 
@@ -632,34 +707,40 @@ def _finish(surface: _Surface, s: dict[str, Any]) -> _Path:
     to just past the mid-plane."""
     g = surface.g
     radius, t2 = s["finish_dia"] / 2, g["half_t"]
-    grid = _grid(surface, radius + 2.0)
-    xs, zs, height = grid
     path = _Path(g["top"], s["clear"])
-    # Faces: only where the cutter overlaps a face.
+    # Faces: lines across the bar wherever the cutter stands on a face and
+    # clears every wall, read from the surface itself (a wall end to .005).
     stations = _stations(surface, radius, 0.0, s["finish_woc"])
-    face = np.isclose(height, t2)
-    need = ndimage.distance_transform_edt(~face) * MASK_MM < radius
-    ok, lines = _lines(surface, grid, t2, radius, 0.0, stations, need)
-    # The mask stops a cell or two short of each wall; run each closed end on
-    # to the wall itself.
+    dx, dz = _disc(radius * (1 - 1e-6))
+    probe = np.arange(g["stock_x"][0] - radius, g["stock_x"][1] + radius, 0.1)
     exact = []
-    for index, x0, x1, open0, open1 in lines:
-        z = stations[index]
-        ends = []
-        for x, step in ((x0, -1.0), (x1, 1.0)):
-            probe = x + step * np.arange(0.0, 4 * MASK_MM, 0.005)
-            clear = _flat_height(surface, probe, np.full(probe.shape, z), radius * (1 - 1e-6)) <= t2 + 1e-6
-            stop = int(np.argmin(clear)) if not clear.all() else len(probe)
-            ends.append(float(probe[max(stop - 1, 0)]))
-        exact.append((index, ends[0], ends[1], open0, open1))
-    _link_faces(path, exact, stations, t2, g, radius)
+    for index, z in enumerate(stations):
+        h = surface(probe[:, None] + dx[None, :], z + dz[None, :])
+        h = np.where(np.isinf(h), AIR, h)
+        clear = h.max(axis=1) <= t2 + 1e-6
+        for i0, i1 in _runs(clear & (h == t2).any(axis=1)):
+            if (i1 - i0) * 0.1 < 0.5:
+                continue
+            ends = []
+            for i, step in ((i0, -1), (i1, 1)):
+                if 0 <= i + step < len(probe) and not clear[i + step]:
+                    fine = probe[i] + step * np.arange(0.0, 0.1, 0.005)
+                    good = _flat_height(surface, fine, np.full(fine.shape, z), radius * (1 - 1e-6)) <= t2 + 1e-6
+                    ends.append((float(fine[np.flatnonzero(good)[-1]]), False))
+                else:
+                    # Not a wall: run on past the roughing allowance, into air.
+                    ends.append((float(probe[i]) + step * (s["allowance"] + 1.5), True))
+            exact.append((index, ends[0][0], ends[1][0], ends[0][1], ends[1][1]))
+    _link_faces(path, surface, exact, stations, t2, radius)
     # The cylinder's foot, in steps up to where the ball takes over.
     for bay in surface.bays:
         for side in (1.0, -1.0):
             for level in s["foot_levels"]:
                 line = _hug(surface, bay, side, level, radius, 0.0)
                 lead = float(line[0][0]) + side * 2.0
-                path.enter(lead, float(line[0][1]), level)
+                # In from the bay's side of the rib wall's allowance.
+                path.enter(lead, float(line[0][1]) + s["allowance"] + 1.0, level)
+                path.cut(lead, float(line[0][1]))
                 path.follow(line)
                 path.cut(float(line[-1][0]) + side * 2.0, float(line[-1][1]))
     # Round the boss at the web's face, then its top.
@@ -700,37 +781,65 @@ def _finish(surface: _Surface, s: dict[str, Any]) -> _Path:
 
 
 def _link_faces(
-    path: _Path, lines: list[tuple[int, float, float, bool, bool]], stations: list[float], level: float,
-    g: dict[str, Any], radius: float,
+    path: _Path, surface: _Surface, lines: list[tuple[int, float, float, bool, bool]], stations: list[float], level: float,
+    radius: float,
 ) -> None:
-    """Face lines, station by station on each X side: enter at the end away
-    from the cylinder (over the roughed outline or off the stock), then
-    zigzag while the next station's line starts within reach."""
+    """Face lines, station by station on each X side: enter at an end that
+    is in air (past the web's edge or the plate's), zigzag while the next
+    station's line starts within reach; never plunge."""
     for side in (1.0, -1.0):
         chain = sorted((ln for ln in lines if side * (ln[1] + ln[2]) > 0), key=lambda ln: (ln[0], ln[1]))
-        outer_first = True
-        last: tuple[int, float] | None = None
-        for index, x0, x1, _open0, _open1 in chain:
-            outer, inner = (x1, x0) if side > 0 else (x0, x1)
+        last: tuple[int, tuple[float, float]] | None = None
+        for index, x0, x1, air0, air1 in chain:
             z = stations[index]
-            start, end = (outer, inner) if outer_first else (inner, outer)
-            near = last is not None and index - last[0] == 1 and abs(start - last[1]) <= 2 * radius
-            if near:
-                path.cut(start, z)
-            else:
-                start, end = outer, inner
+            ends = ((x0, air0), (x1, air1))
+            start = None
+            if last is not None and index - last[0] == 1:
+                # Along the line just cut to over an end of this one, then
+                # straight across to it, where no wall stands between.
+                low, high = sorted(last[1])
+                z_old = stations[last[0]]
+                hop = np.linspace(0.0, 1.0, 41)
+                for near in sorted((end[0] for end in ends), key=lambda x: abs(x - last[1][0])):
+                    over = _flat_height(
+                        surface, np.full(hop.shape, near), z_old + (z - z_old) * hop, radius * (1 - 1e-6),
+                    )
+                    if low - 1e-9 <= near <= high + 1e-9 and over.max() <= level + 1e-6:
+                        path.cut(near, z_old)
+                        start = near
+                        path.cut(start, z)
+                        break
+                if start is None:
+                    # Or straight across from an end of the line just cut
+                    # into the middle of this one.
+                    for old in last[1]:
+                        over = _flat_height(
+                            surface, np.full(hop.shape, old), z_old + (z - z_old) * hop, radius * (1 - 1e-6),
+                        )
+                        if x0 <= old <= x1 and over.max() <= level + 1e-6:
+                            path.cut(old, z_old)
+                            path.cut(old, z)
+                            path.cut(x0, z)
+                            start = x0
+                            break
+            if start is None:
+                start = next((x for x, air in ends if air), None)
+                if start is None:
+                    raise ValueError(f"face line at Z{z:.3f} cannot be reached without a plunge")
                 path.enter(start, z, level)
+            end = x1 if start == x0 else x0
             path.cut(end, z)
-            last = (index, end)
-            outer_first = end == inner
+            last = (index, (end, start))
         path.retract()
 
 
-def _ball_height(surface: _Surface, x: Any, z: float, radius: float, span: tuple[float, float]) -> Any:
+def _ball_height(
+    surface: _Surface, x: Any, z: float, radius: float, span: tuple[float, float], fine: bool = False,
+) -> Any:
     """Height of a ball's centre resting on the surface at each (x, ``z``),
     reading the surface between ``span``'s Z limits only (the walls there
     are the ball's to touch)."""
-    dx, dz = _disc(radius, 24, 72)
+    dx, dz = _disc(radius, 48, 288) if fine else _disc(radius, 24, 72)
     cap = np.sqrt(np.clip(radius**2 - dx * dx - dz * dz, 0.0, None))
     zz = np.clip(z + dz, span[0] + 1e-9, span[1] - 1e-9)
     h = surface(np.asarray(x)[:, None] + dx[None, :], zz[None, :])
@@ -748,7 +857,6 @@ def _round(surface: _Surface, s: dict[str, Any]) -> _Path:
     reach = max(g["rib_reach"], g["crest_r"], -g["tip_x"]) + 2 * radius
     x = np.arange(-reach, reach + PATH_MM / 2, PATH_MM)
     zero = int(np.argmin(np.abs(x)))
-    forward = True
     spans: list[tuple[tuple[float, float], float, float]] = []
     for a, b in surface.bays:
         spans.append(((a, b), a + radius, b - radius))
@@ -759,19 +867,32 @@ def _round(surface: _Surface, s: dict[str, Any]) -> _Path:
     for span, lo, hi in sorted(spans, key=lambda item: item[1]):
         n = max(1, math.ceil((hi - lo) / s["ball_step"] - 1e-9))
         for z in (lo + (hi - lo) * k / n for k in range(n + 1)):
+            # Near where a side arc runs into the cylinder the web's edge
+            # passes under the ball: read the surface finer there.
+            near = np.clip(z + np.linspace(-radius, radius, 9), surface.bays[0][0], surface.bays[1][1])
+            edge = surface.side_x(near)
+            fine = bool(np.any(np.isfinite(edge) & (edge > -(g["cyl_r"] + 2 * s["ball_dia"]))))
             centre = _ball_height(surface, x, z, radius, span)
+            if fine:
+                beside = (x < 0.0) & (x > -(g["cyl_r"] + 2 * s["ball_dia"]))
+                centre[beside] = _ball_height(surface, x[beside], z, radius, span, True)
             under = surface(x, np.full(x.shape, min(max(z, span[0] + 1e-9), span[1] - 1e-9)))
             done = ((centre <= t2 + radius + 1e-4) & np.isclose(under, t2)) | (centre <= s["ball_stop"] + radius)
             first = zero - int(np.argmax(done[zero::-1])) if done[zero::-1].any() else 0
             last = zero + int(np.argmax(done[zero:])) if done[zero:].any() else len(x) - 1
+            # Not the sample past a free end, where nothing holds the ball.
+            while first < zero and centre[first] < s["ball_stop"] + radius - 0.5:
+                first += 1
+            while last > zero and centre[last] < s["ball_stop"] + radius - 0.5:
+                last -= 1
             if centre[zero] - radius < t2 + 1e-6 or last - first < 3:
                 continue
             line = _thin(np.column_stack((x[first:last + 1], np.full(last + 1 - first, z), centre[first:last + 1] - radius)))
-            line = line if forward else line[::-1]
-            out = 1.0 if line[0][0] > 0 else -1.0
-            path.enter(float(line[0][0]) + out * 0.5, z, float(line[0][2]) + 0.5)
+            # Every pass from its +X end, over the finished plate face.
+            line = line[::-1]
+            # In from a ball's radius out, clear of the stock on a rib's end.
+            path.enter(float(line[0][0]) + radius + 0.3, z, float(line[0][2]) + 0.5)
             path.follow(line)
-            path.cut(float(line[-1][0]) - out * 0.5, z, float(line[-1][2]) + 0.5)
-            forward = not forward
+            path.cut(float(line[-1][0]) - 0.5, z, float(line[-1][2]) + 0.5)
     path.retract()
     return path
