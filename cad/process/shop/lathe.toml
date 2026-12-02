@@ -81,7 +81,7 @@ iso = "TCGT110204-HAL"
 ansi = "TCGT-21.51"
 grade = "HTSU10"
 coating = "uncoated"
-materials = ["brass", "aluminum_6061", "stainless_304"]
+materials = ["brass", "bronze", "aluminum_6061", "stainless_304"]
 
 [tools.insert-tcmt-21-51-hfp]
 name = "Haas 02-0677"

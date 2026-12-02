@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 220 px/in, from above (the tail end right, Z0; -Z toward the chuck, left): the piece 2.05 out of the 3-jaw (jaws schematic, body cut short), the dead centre in the tail end; the AR tool at the end of the finish pass, the piece Ø.1692 from Z0 to Z-1.90; ticked, the stations: tail stub to Z-.30, pivot to Z-.55, leaves to Z-.8434, spigot to Z-1.6034, chuck stub to Z-1.90. -->
+  <rect class="paper" x="0" y="0" width="760" height="470"/>
+  <text class="title" x="20" y="22">Op 60: the piece Ø{{process.leaves_aim_in:.4dot}} from Z0 to Z-{{process.z_bar_in:.2dot}} (to scale, 220 px/in)</text>
+  <rect class="part-kept" x="-10.00" y="161.25" width="242.00" height="137.50"/>
+  <rect class="part-kept" x="232.00" y="211.39" width="418.00" height="37.22"/>
+  <rect class="clamp" x="122.00" y="95.25" width="77.00" height="66.00"/>
+  <rect class="clamp" x="122.00" y="298.75" width="77.00" height="66.00"/>
+  <rect class="fixture-vise" x="67.00" y="65.00" width="55.00" height="330.00"/>
+  <line class="centre-line" x1="57.00" y1="230.00" x2="848.00" y2="230.00"/>
+  <path class="part-rest" d="M642.30 230.00L672.00 208.00L837.00 208.00L837.00 252.00L672.00 252.00Z"/>
+  <path class="cutter" d="M232.00 248.61L287.00 261.81L287.00 395.00L243.00 395.00Z"/>
+  <line class="datum" x1="650.00" y1="140.00" x2="650.00" y2="330.00"/>
+  <text class="datum-label" x="654.0" y="152.0">Z0</text>
+  <line class="dims" x1="584.00" y1="200.00" x2="584.00" y2="146.00"/>
+  <text class="label" x="584.0" y="140.0" text-anchor="middle">Z-{{process.z_pivot_end_in:.2dot}}</text>
+  <line class="dims" x1="529.00" y1="200.00" x2="529.00" y2="124.00"/>
+  <text class="label" x="529.0" y="118.0" text-anchor="middle">Z-{{process.z_north_in:.2dot}}</text>
+  <line class="dims" x1="464.45" y1="200.00" x2="464.45" y2="146.00"/>
+  <text class="label" x="464.5" y="140.0" text-anchor="middle">Z-{{process.z_south_in:.4dot}}</text>
+  <line class="dims" x1="297.25" y1="200.00" x2="297.25" y2="124.00"/>
+  <text class="label" x="297.3" y="118.0" text-anchor="middle">Z-{{process.z_spigot_end_in:.4dot}}</text>
+  <line class="dims" x1="232.00" y1="200.00" x2="232.00" y2="146.00"/>
+  <text class="label" x="232.0" y="140.0" text-anchor="middle">Z-{{process.z_bar_in:.2dot}}</text>
+  <text class="label" x="617.0" y="206.0" text-anchor="middle">tail stub</text>
+  <text class="label" x="556.5" y="206.0" text-anchor="middle">pivot</text>
+  <text class="label" x="496.7" y="206.0" text-anchor="middle">leaves</text>
+  <text class="label" x="380.9" y="206.0" text-anchor="middle">spigot</text>
+  <text class="label" x="264.6" y="206.0" text-anchor="middle">chuck stub</text>
+  <text class="label" x="400.0" y="430.0">AR tool, end of the finish pass</text>
+  <line class="leader" x1="402.00" y1="416.00" x2="265.00" y2="340.00"/>
+  <circle class="leader-dot" cx="265.00" cy="340.00" r="2.00"/>
+  <text class="label" x="670.0" y="400.0">dead centre</text>
+  <line class="leader" x1="672.00" y1="386.00" x2="738.00" y2="252.00"/>
+  <circle class="leader-dot" cx="738.00" cy="252.00" r="2.00"/>
+</svg>

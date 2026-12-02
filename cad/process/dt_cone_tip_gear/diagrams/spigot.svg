@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 330 px/in, from above: the leaves (bar-side face Z-.8434) and the chuck stub (its face Z-1.6034) at Ø.1692, the spigot between them turned to Ø.0607, the sharp-nose tool (tip .016 wide) at the end of a pass with its chuck-side corner at the chuck stub's face; the dead centre in the tail end at right; the material the passes take off shaded. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Op 70: the spigot to Ø{{process.stem_aim_in:.4dot}}, the tool at the end of a pass (to scale, 330 px/in)</text>
+  <rect class="part-kept" x="421.68" y="162.08" width="278.32" height="55.84"/>
+  <rect class="part-kept" x="170.88" y="179.98" width="250.80" height="20.03"/>
+  <rect class="part-kept" x="73.00" y="162.08" width="97.88" height="55.84"/>
+  <rect class="part-removed" x="170.88" y="162.08" width="250.80" height="17.90"/>
+  <rect class="part-removed" x="170.88" y="200.02" width="250.80" height="17.90"/>
+  <line class="centre-line" x1="20.00" y1="190.00" x2="750.00" y2="190.00"/>
+  <path class="part-rest" d="M688.45 190.00L733.00 170.20L760.00 170.20L760.00 209.80L733.00 209.80Z"/>
+  <path class="cutter" d="M170.88 200.02L176.16 200.02L192.66 315.52L154.38 315.52Z"/>
+  <line class="arrow" x1="210.88" y1="282.52" x2="140.88" y2="282.52"/>
+  <text class="label" x="214.9" y="286.5">feed toward the chuck</text>
+  <line class="dims" x1="421.68" y1="130.00" x2="421.68" y2="90.00"/>
+  <line class="dims" x1="170.88" y1="130.00" x2="170.88" y2="90.00"/>
+  <text class="label" x="421.7" y="84.0" text-anchor="middle">Z-{{process.z_south_in:.4dot}}</text>
+  <text class="label" x="170.9" y="84.0" text-anchor="middle">Z-{{process.z_spigot_end_in:.4dot}}</text>
+  <text class="label" x="40.0" y="370.0">sharp-nose tool, its corners R.004 max</text>
+  <line class="leader" x1="42.00" y1="356.00" x2="174.88" y2="239.62"/>
+  <circle class="leader-dot" cx="174.88" cy="239.62" r="2.00"/>
+  <text class="label" x="560.0" y="60.0">leaves</text>
+  <line class="leader" x1="562.00" y1="65.00" x2="470.09" y2="162.08"/>
+  <circle class="leader-dot" cx="470.09" cy="162.08" r="2.00"/>
+  <text class="label" x="40.0" y="60.0">chuck stub</text>
+  <line class="leader" x1="42.00" y1="65.00" x2="104.88" y2="162.08"/>
+  <circle class="leader-dot" cx="104.88" cy="162.08" r="2.00"/>
+</svg>

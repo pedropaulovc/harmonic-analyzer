@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 330 px/in, from above: the tail stub (its face Z-.30) and the leaves (tail-side face Z-.55) at Ø.1692, the pivot between them turned to Ø.0607, the spigot already turned beyond the leaves; the sharp-nose tool at the end of a pass with its chuck-side corner at the tail-side face; the dead centre in the tail end; the material the passes take off shaded. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Op 80: the pivot to Ø{{process.stem_aim_in:.4dot}}, the tool at the end of a pass (to scale, 330 px/in)</text>
+  <rect class="part-kept" x="601.00" y="162.08" width="99.00" height="55.84"/>
+  <rect class="part-kept" x="518.50" y="179.98" width="82.50" height="20.03"/>
+  <rect class="part-kept" x="421.68" y="162.08" width="96.82" height="55.84"/>
+  <rect class="part-kept" x="170.88" y="179.98" width="250.80" height="20.03"/>
+  <rect class="part-kept" x="73.00" y="162.08" width="97.88" height="55.84"/>
+  <rect class="part-removed" x="518.50" y="162.08" width="82.50" height="17.90"/>
+  <rect class="part-removed" x="518.50" y="200.02" width="82.50" height="17.90"/>
+  <line class="centre-line" x1="20.00" y1="190.00" x2="750.00" y2="190.00"/>
+  <path class="part-rest" d="M688.45 190.00L733.00 170.20L760.00 170.20L760.00 209.80L733.00 209.80Z"/>
+  <path class="cutter" d="M518.50 200.02L523.78 200.02L540.28 315.52L502.00 315.52Z"/>
+  <line class="arrow" x1="558.50" y1="282.52" x2="488.50" y2="282.52"/>
+  <text class="label" x="562.5" y="286.5">feed toward the chuck</text>
+  <line class="dims" x1="601.00" y1="130.00" x2="601.00" y2="90.00"/>
+  <line class="dims" x1="518.50" y1="130.00" x2="518.50" y2="90.00"/>
+  <text class="label" x="601.0" y="84.0" text-anchor="middle">Z-{{process.z_pivot_end_in:.2dot}}</text>
+  <text class="label" x="518.5" y="84.0" text-anchor="middle">Z-{{process.z_north_in:.2dot}}</text>
+  <text class="label" x="250.0" y="340.0">sharp-nose tool</text>
+  <line class="leader" x1="252.00" y1="326.00" x2="522.50" y2="239.62"/>
+  <circle class="leader-dot" cx="522.50" cy="239.62" r="2.00"/>
+  <text class="label" x="330.0" y="60.0">leaves</text>
+  <line class="leader" x1="332.00" y1="65.00" x2="470.09" y2="162.08"/>
+  <circle class="leader-dot" cx="470.09" cy="162.08" r="2.00"/>
+  <text class="label" x="640.0" y="60.0">tail stub</text>
+  <line class="leader" x1="642.00" y1="65.00" x2="650.50" y2="162.08"/>
+  <circle class="leader-dot" cx="650.50" cy="162.08" r="2.00"/>
+</svg>
