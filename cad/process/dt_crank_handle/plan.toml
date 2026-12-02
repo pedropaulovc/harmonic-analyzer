@@ -384,7 +384,7 @@ tool = "part"
 fluid = "form"
 drilling = "none"
 sizing = "other"
-instruction = "Blade on centre, square. Spindle stopped: bring the blade's chuck-side face onto the butt end's flat and set the DRO to Z+D plus the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Move to Z-{{process.part_z_in:.3dot}} and plunge to a Ø{{process.part_neck_dia_in:.2dot}} neck. Spindle stopped: saw through the neck with the hacksaw, in the groove, holding the handle; then the tailstock back and the handle off the centre."
+instruction = "Blade on centre, square. Spindle stopped: bring the blade's chuck-side face onto the butt end's flat and set DRO Z to +D plus the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Plunge with that face at Z-{{process.part_z_in:.3dot}} to a Ø{{process.part_neck_dia_in:.2dot}} neck. Spindle stopped: saw through the neck with the hacksaw, in the groove, holding the handle; then the tailstock back and the handle off the centre."
 diagram = { file = "diagrams/part.svg", alt = "To scale: the parting blade's tailstock-side face at Z-{{process.part_z_in:.3dot}} from the counterbore's floor, plunged to a neck round the hole." }
 rpm = 1200
 feed = "cross-slide handwheel, light and steady"

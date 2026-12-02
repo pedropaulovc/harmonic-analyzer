@@ -64,9 +64,9 @@ def test_the_piece_holds_the_handle_the_blade_and_the_grip() -> None:
 
 def test_the_step_table_is_the_profile_plus_the_stock() -> None:
     picture = (PLAN_PATH.parent / "diagrams" / "steps.svg").read_text(encoding="utf-8")
-    number = r"Z([+-])(\d*\.\d\d)"
+    number = r"([+\u2212])(\d*\.\d\d)"
     rows = [
-        (float(a + b), float(c + d), float(e))
+        (float(a.replace("\u2212", "-") + b), float(c.replace("\u2212", "-") + d), float(e))
         for a, b, c, d, e in re.findall(number + " to " + number + r": Ø(\.\d\d)<", picture)
     ]
     band, over = P["step_band_in"], P["step_over_in"]

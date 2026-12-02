@@ -20,7 +20,7 @@ from _drawing_contract import PRECISION_MIGRATED_DRAWINGS, model_toleranced_dime
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_types import DrawingLayout
 from _hole_spec import THREAD_MAJOR_MM
-from _printed_tolerance import drilled_oversize_mm, edge_break_chamfer_mm, printed_band_mm
+from _printed_tolerance import edge_break_chamfer_mm, printed_band_mm
 from _surface_finish import MACHINED_UM
 
 

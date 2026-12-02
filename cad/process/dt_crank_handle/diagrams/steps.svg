@@ -20,25 +20,25 @@
   <text class="label" x="582.00" y="256.00">hole's mouth on the floor</text>
   <path class="cutter" d="M362.00 227.00L371.00 251.00L371.00 311.00L353.00 311.00L353.00 251.00Z"/>
   <text class="label" x="150" y="370.00">sharp-nose tool: each band to its diameter, from the butt end toward the chuck</text>
-  <text class="label" x="40" y="402.00">Band, carriage DRO (Z0 the floor): its diameter on the cross-slide DRO</text>
-  <text class="label" x="40" y="422.00">Z+.17 to Z+.07: Ø.82</text>
-  <text class="label" x="40" y="440.00">Z+.07 to Z-.03: Ø.83</text>
-  <text class="label" x="40" y="458.00">Z-.03 to Z-.13: Ø.84</text>
-  <text class="label" x="40" y="476.00">Z-.13 to Z-.23: Ø.85</text>
-  <text class="label" x="40" y="494.00">Z-.23 to Z-.33: Ø.85</text>
-  <text class="label" x="218" y="422.00">Z-.33 to Z-.43: Ø.85</text>
-  <text class="label" x="218" y="440.00">Z-.43 to Z-.53: Ø.85</text>
-  <text class="label" x="218" y="458.00">Z-.53 to Z-.63: Ø.85</text>
-  <text class="label" x="218" y="476.00">Z-.63 to Z-.73: Ø.84</text>
-  <text class="label" x="218" y="494.00">Z-.73 to Z-.83: Ø.82</text>
-  <text class="label" x="396" y="422.00">Z-.83 to Z-.93: Ø.79</text>
-  <text class="label" x="396" y="440.00">Z-.93 to Z-1.03: Ø.76</text>
-  <text class="label" x="396" y="458.00">Z-1.03 to Z-1.13: Ø.71</text>
-  <text class="label" x="396" y="476.00">Z-1.13 to Z-1.23: Ø.65</text>
-  <text class="label" x="396" y="494.00">Z-1.23 to Z-1.33: Ø.59</text>
-  <text class="label" x="574" y="422.00">Z-1.33 to Z-1.43: Ø.51</text>
-  <text class="label" x="574" y="440.00">Z-1.43 to Z-1.53: Ø.45</text>
-  <text class="label" x="574" y="458.00">Z-1.53 to Z-1.63: Ø.41</text>
-  <text class="label" x="574" y="476.00">Z-1.63 to Z-1.73: Ø.42</text>
-  <text class="label" x="574" y="494.00">Z-1.73 to Z-1.83: Ø.52</text>
+  <text class="label" x="40" y="402.00">Band, carriage DRO Z (Z0 the floor), toward the chuck: its diameter on the cross-slide DRO</text>
+  <text class="label" x="40" y="422.00">+.17 to +.07: Ø.82</text>
+  <text class="label" x="40" y="440.00">+.07 to −.03: Ø.83</text>
+  <text class="label" x="40" y="458.00">−.03 to −.13: Ø.84</text>
+  <text class="label" x="40" y="476.00">−.13 to −.23: Ø.85</text>
+  <text class="label" x="40" y="494.00">−.23 to −.33: Ø.85</text>
+  <text class="label" x="218" y="422.00">−.33 to −.43: Ø.85</text>
+  <text class="label" x="218" y="440.00">−.43 to −.53: Ø.85</text>
+  <text class="label" x="218" y="458.00">−.53 to −.63: Ø.85</text>
+  <text class="label" x="218" y="476.00">−.63 to −.73: Ø.84</text>
+  <text class="label" x="218" y="494.00">−.73 to −.83: Ø.82</text>
+  <text class="label" x="396" y="422.00">−.83 to −.93: Ø.79</text>
+  <text class="label" x="396" y="440.00">−.93 to −1.03: Ø.76</text>
+  <text class="label" x="396" y="458.00">−1.03 to −1.13: Ø.71</text>
+  <text class="label" x="396" y="476.00">−1.13 to −1.23: Ø.65</text>
+  <text class="label" x="396" y="494.00">−1.23 to −1.33: Ø.59</text>
+  <text class="label" x="574" y="422.00">−1.33 to −1.43: Ø.51</text>
+  <text class="label" x="574" y="440.00">−1.43 to −1.53: Ø.45</text>
+  <text class="label" x="574" y="458.00">−1.53 to −1.63: Ø.41</text>
+  <text class="label" x="574" y="476.00">−1.63 to −1.73: Ø.42</text>
+  <text class="label" x="574" y="494.00">−1.73 to −1.83: Ø.52</text>
 </svg>
