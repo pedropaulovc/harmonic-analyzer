@@ -560,16 +560,6 @@ feed = "tailstock quill by hand, steady"
 fluid = "drill"
 
 # Parting with the P1 HSS blade: lathe.toml's parting rule (University of
-# MHA-DT-10's turned band: the P1 blade plunged, then traversed toward the
-# chuck by the carriage into the groove; shop/lathe.toml's lathe-part-1018
-# speed.
-[settings.lathe-part-traverse-1018]
-tool = "cutoff-blade-p1"
-material = "lathe-1018-cold-finished"
-rpm = 300
-feed = "carriage and cross-slide handwheels, steady; back out to clear chips"
-fluid = "form"
-
 # Florida EML2322L, "Parting Facts": about 60 % of the turning speed, under
 # 600 rpm, fed by hand) on Machinery's Handbook Table 1's HSS turning speed
 # for these alloy steels at 275-325 HB, 60 (50) ft/min, the bracketed 50:
@@ -693,6 +683,14 @@ material = "lathe-1018-cold-finished"
 sfm = 20
 feed = "tailstock quill by hand, slow and steady; withdraw with the spindle running"
 fluid = "ream"
+# The turned band: the P1 blade plunged, then traversed toward the chuck by
+# the carriage into the groove; shop/lathe.toml's lathe-part-1018 speed.
+[settings.lathe-part-traverse-1018]
+tool = "cutoff-blade-p1"
+material = "lathe-1018-cold-finished"
+rpm = 300
+feed = "carriage and cross-slide handwheels, steady; back out to clear chips"
+fluid = "form"
 
 # --- MHA-DT-01 alignment pinion drum (cad/process/dt_alignment_pinion) ------
 # MHA-DT-01's Setup 5: the drum on its tips in the steady rest's fingers. The
@@ -720,7 +718,7 @@ rpm = 600
 feed = "tailstock quill by hand, out to clear the chips every 1/4 in"
 fluid = "drill"
 
-# The 5/16 bore from each end, 3.05 deep, at lathe.toml's C360 drilling row
+# The 5/16 bore from each end, 3.10 deep, at lathe.toml's C360 drilling row
 # (160 ft/min, as the N and letter drills there).
 [settings.lathe-drill-5-16-c360]
 tool = "block-drill-5-16"
