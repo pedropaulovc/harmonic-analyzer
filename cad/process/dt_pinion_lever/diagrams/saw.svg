@@ -16,7 +16,10 @@
   <text class="label" x="196.84" y="65.41" text-anchor="middle">4.75 marked: at least 4.72, not over {{process.piece_max_mm:in.1dot}}</text>
   <text class="label" x="60.8" y="149.7">the piece: one lever,</text>
   <text class="label" x="60.8" y="165.7">face B up (marked)</text>
-  <text class="label" x="361.69" y="63.81">saw blade</text>
+  <circle class="leader" cx="353.69" cy="46" r="7"/>
+  <line class="leader" x1="348.79" y1="41.1" x2="358.59" y2="50.9"/>
+  <line class="leader" x1="348.79" y1="50.9" x2="358.59" y2="41.1"/>
+  <text class="label" x="366.69" y="50.81">saw blade: the arm comes down, into the page</text>
   <text class="label" x="410.89" y="165.31">rest of the bar:</text>
   <text class="label" x="410.89" y="181.31">MHA-DT-21, MHA-DT-18,</text>
   <text class="label" x="410.89" y="197.31">MHA-MG-01</text>

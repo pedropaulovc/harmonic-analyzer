@@ -587,7 +587,7 @@ speed_kind = "other"
 tool = "deburring-set"
 drilling = "none"
 sizing = "other"
-instruction = "Unclamp; scrape the bore's mouth and the reference hole's exit flush (the piece lies on face B's frame next). Blow the chips out of the window."
+instruction = "Unclamp; scrape the reference hole's exit flush (Setup 3 probes the hole from the exit's face). Blow the chips out of the window."
 
 [[setups]]
 machine_kind = "other"
