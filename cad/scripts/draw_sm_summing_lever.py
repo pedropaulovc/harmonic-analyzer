@@ -18,6 +18,8 @@ Sheet 2 shows VIEW F at 1:1, a complete 10:1 knife detail D cut from that
 view, and a shaded underside isometric. VIEW F carries the blind bracket
 receivers, the uniform coefficient plate's visible free-end thickness and
 the receiver row's centreline below the unchanged hex centre.
+Sheet 1's detail E (2:1, from the plan) sizes the +Z knife-insert slot and
+the insert's shank; note 2 gives the 4140 HT insert and its bond.
 The ordinary views and native receiver drill/thread-depth callout retain
 the manufacturing definition without auxiliary sections.  The sheet prints
 decimal inch (the part's ``drawing_unit: in``); the model keeps its
@@ -114,10 +116,27 @@ from sm_summing_lever_notes import (
     DRAWING_NOTES,
     DRAWING_DIMENSIONS,
     FRONT_VIEW_LETTER,
+    INSERT_NOTE,
+    SLOT_DETAIL_LETTER,
     SPRING_ROW_LOCATORS,
     SPRING_TAP_CALLOUT_BELOW,
     SPRING_TAP_PRECISION,
     RECEIVER_ISOMETRIC_OCTANT,
+)
+from sm_summing_lever_cut_spec import (
+    DRAWING_PRECISION,
+    KNIFE_INSERT_BAR_DIA,
+    KNIFE_RIDGES_IN_LINE,
+    KNIFE_SHANK_CLEARANCE,
+    KNIFE_SHANK_L,
+    KNIFE_SHANK_TOP_Y,
+    KNIFE_SLOT_END_R_MAX,
+    KNIFE_SLOT_ENDS,
+    KNIFE_SLOT_FLOOR_Y,
+    KNIFE_SLOT_L,
+    KNIFE_SLOT_W,
+    MILLED_CORNER_COUNT,
+    MILLED_CORNER_R,
 )
 from sm_summing_lever_spec import (
     ANCHOR_H,
@@ -130,7 +149,6 @@ from sm_summing_lever_spec import (
     COUNTER_FLANK_ANGLE_DEG,
     COUNTER_HOLE_SPEC,
     COUNTER_WEB_T,
-    DRAWING_PRECISION,
     GEOMETRIC_TOLERANCES_IN,
     HEX_DEPTH,
     HEX_H,
@@ -145,8 +163,6 @@ from sm_summing_lever_spec import (
     HOLE_Z_LAST,
     KNIFE_FLANK_TO_SIDE_DEG,
     KNIFE_RIDGE_R,
-    MILLED_CORNER_COUNT,
-    MILLED_CORNER_R,
     PLATE_L,
     KNIFE_RIDGE_R_TOL_TYPE,
     KNIFE_RIDGE_TANGENT_XY,
@@ -209,7 +225,8 @@ BACK_CENTER = (0.335, 0.150)
 SHEET_NAMES = ("Lever Geometry", "Bracket Receiver")
 
 # One complete 10:1 knife detail in sheet 2's open left field. A 6 mm model
-# fence holds the entire envelope and ridge round without the pivot rib.
+# fence holds the entire envelope and ridge round without the pivot rib; the
+# insert shank's top edge crosses it 5.56 above the axis, .42 over the ridge.
 # It is cut from VIEW F so no extra parent view or cross-sheet move is needed.
 DETAIL_LETTER = "D"
 DETAIL_CENTER = (0.115, 0.150)
@@ -220,6 +237,26 @@ DETAIL_LABEL_XY = (0.115, 0.071)
 # SetLabelPosition leaves the source circle and datum A unchanged.
 DETAIL_LETTER_OFFSET = (0.085, 0.020)
 KNIFE_SKETCHES = ("KnifeEnvelopeReference",)
+# The +Z knife-insert slot at 2:1 in sheet 1's open lower-left field, cut
+# from the plan: a 20 mm model fence (10 mm on the 1:2 plan) from the slot's
+# inner end to the start of the stub. Its sizes come from the hidden
+# KnifeSlotReference (build_sm_summing_lever._knife_slot_reference).
+SLOT_DETAIL_CENTRE_Z = PLATE_Z_PLUS - 12.0
+SLOT_DETAIL_CENTER = (0.062, 0.090)
+SLOT_DETAIL_SCALE = (2.0, 1.0)
+SLOT_DETAIL_RADIUS_M = 0.010
+SLOT_DETAIL_LABEL_XY = (0.062, 0.042)
+SLOT_DETAIL_LETTER_OFFSET = (-0.016, 0.004)
+SLOT_SKETCHES = ("KnifeSlotReference",)
+# Sheet positions in detail E (2:1): the end face prints at y 0.066, the
+# shank's inner end at 0.117, the slot's at 0.127, the walls at x 0.051 and
+# 0.073. The width stands above the fence, both lengths to its right, clear
+# of the plan's 3.00 at x 0.149.
+SLOT_KEEP = {
+    "KnifeSlotWidth": (0.062, 0.145),
+    "KnifeShankLength": (0.114, 0.091),
+    "KnifeSlotLength": (0.131, 0.106),
+}
 _COSMETIC_THREAD_ANNOTATION = 1  # swAnnotationType_e.swCosmeticThread
 
 # Match the builder's native nominal checks (1e-6 mm), not manufacturing
@@ -254,6 +291,7 @@ def _top_xy(mx: float, mz: float) -> tuple[float, float]:
 # declarations print nothing.
 _SELF = "draw_sm_summing_lever"
 _SPEC = "sm_summing_lever_spec"
+_CUT = "sm_summing_lever_cut_spec"
 _NOTES = "sm_summing_lever_notes"
 _BUILD = "build_sm_summing_lever"
 _JOINT = "magnifying_bracket_joint_layout"
@@ -294,6 +332,7 @@ part_metadata(
     ),
     precision_sources=(
         (_SPEC, "DRAWING_PRECISION"),
+        (_CUT, "DRAWING_PRECISION"),
         (_NOTES, "SPRING_TAP_PRECISION"),
         (_NOTES, "COUNTER_TAP_PRECISION"),
         (_NOTES, "BASIC_PLACES"),
@@ -458,10 +497,10 @@ requirement(
         "counter_angle_nominal_deg": (COUNTER_FLANK_ANGLE_DEG, ((_SPEC, "COUNTER_FLANK_ANGLE_DEG"),)),
         "corner_r": (
             _printed(MILLED_CORNER_R, "WebBossCornerFillets", "MilledCornerRadius"),
-            ((_SPEC, "MILLED_CORNER_R"), *_KEEP),
+            ((_CUT, "MILLED_CORNER_R"), (_CUT, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "TOP_KEEP")),
         ),
-        "corner_r_nominal": (MILLED_CORNER_R, ((_SPEC, "MILLED_CORNER_R"),)),
-        "corner_count": (MILLED_CORNER_COUNT, ((_SPEC, "MILLED_CORNER_COUNT"),)),
+        "corner_r_nominal": (MILLED_CORNER_R, ((_CUT, "MILLED_CORNER_R"),)),
+        "corner_count": (MILLED_CORNER_COUNT, ((_CUT, "MILLED_CORNER_COUNT"),)),
         "corner_callout": (
             DIMENSION_CALLOUTS_BELOW["MilledCornerRadius"], ((_NOTES, "DIMENSION_CALLOUTS_BELOW"),)
         ),
@@ -613,6 +652,65 @@ requirement(
         "length": _places("KnifeStubReference", "KnifeStubLength"),
         "height": _places("KnifeEnvelopeReference", "HexHeight"),
         "ridge_from_side": _places("KnifeEnvelopeReference", "RidgeFromLeft"),
+    },
+)
+# Each knife-insert slot (detail E, the +Z one; both one cut): .44 wide
+# (SLOT_KEEP "KnifeSlotWidth"), 1.19 from the end face (KnifeSlotLength), its
+# floor .22 below the pivot axis and its inner corners R.19 MAX (note 2); the
+# insert's shank 1.00 from the end face (KnifeShankLength), square to the slot
+# less the bonded clearance, cut from the .500 4140 HT bar, the two ridges in
+# line within .004 after the cure (note 2).
+_SLOT_SOURCES = ((_CUT, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "SLOT_KEEP"))
+requirement(
+    "knife_slots",
+    kind="slot",
+    faces=(
+        PlanarFace(_Z, KNIFE_SLOT_ENDS[0][1]),
+        PlanarFace((0.0, 0.0, -1.0), -KNIFE_SLOT_ENDS[1][1]),
+        *(
+            PlanarFace(
+                _Y, KNIFE_SHANK_TOP_Y, contains_x_mm=0.0,
+                contains_z_mm=(end_z + shank_z) / 2.0,
+            )
+            for end_z, _inner_z, shank_z in KNIFE_SLOT_ENDS
+        ),
+    ),
+    requirements=("width", "length", "shank_length"),
+    fields={
+        "count": (len(KNIFE_SLOT_ENDS), ((_CUT, "KNIFE_SLOT_ENDS"),)),
+        "axis": (_Y, (*_FRAME,)),
+        "width": (
+            _printed(KNIFE_SLOT_W, "KnifeSlotReference", "KnifeSlotWidth"),
+            ((_CUT, "KNIFE_SLOT_W"), *_SLOT_SOURCES),
+        ),
+        "width_nominal": (KNIFE_SLOT_W, ((_CUT, "KNIFE_SLOT_W"),)),
+        "length": (
+            _printed(KNIFE_SLOT_L, "KnifeSlotReference", "KnifeSlotLength"),
+            ((_CUT, "KNIFE_SLOT_L"), *_SLOT_SOURCES),
+        ),
+        "length_nominal": (KNIFE_SLOT_L, ((_CUT, "KNIFE_SLOT_L"),)),
+        "length_from": ("end_b", ((_SELF, "SLOT_KEEP"),)),
+        "shank_length": (
+            _printed(KNIFE_SHANK_L, "KnifeSlotReference", "KnifeShankLength"),
+            ((_CUT, "KNIFE_SHANK_L"), *_SLOT_SOURCES),
+        ),
+        "shank_length_nominal": (KNIFE_SHANK_L, ((_CUT, "KNIFE_SHANK_L"),)),
+        "floor_y": (KNIFE_SLOT_FLOOR_Y, ((_CUT, "KNIFE_SLOT_FLOOR_Y"),)),
+        "shank_top_y": (KNIFE_SHANK_TOP_Y, ((_CUT, "KNIFE_SHANK_TOP_Y"),)),
+        "end_r_max": (KNIFE_SLOT_END_R_MAX, ((_CUT, "KNIFE_SLOT_END_R_MAX"),)),
+        "ends_z": (
+            [list(stations) for stations in KNIFE_SLOT_ENDS], ((_CUT, "KNIFE_SLOT_ENDS"),)
+        ),
+        "insert_bar_dia": (KNIFE_INSERT_BAR_DIA, ((_CUT, "KNIFE_INSERT_BAR_DIA"),)),
+        "shank_clearance": (list(KNIFE_SHANK_CLEARANCE), ((_CUT, "KNIFE_SHANK_CLEARANCE"),)),
+        "ridges_in_line": (KNIFE_RIDGES_IN_LINE, ((_CUT, "KNIFE_RIDGES_IN_LINE"),)),
+        "insert_note": (INSERT_NOTE, ((_NOTES, "INSERT_NOTE"),)),
+        "detail": (SLOT_DETAIL_LETTER, ((_NOTES, "SLOT_DETAIL_LETTER"),)),
+    },
+    precision={
+        "width": _places("KnifeSlotReference", "KnifeSlotWidth"),
+        "length": _places("KnifeSlotReference", "KnifeSlotLength"),
+        "shank_length": _places("KnifeSlotReference", "KnifeShankLength"),
     },
 )
 
@@ -1199,8 +1297,11 @@ def _assert_spring_row_locators(adapter: Any, annotations: list[Any]) -> None:
             raise RuntimeError(f"{name} prefix {prefix!r} is not {wanted!r}")
 
 
-# Datum A's box sits above the actual ridge round in Detail D.
-RIDGE_DATUM_RISE = 0.001
+# Datum A's box stands beside the ridge round in Detail D, on the +X flank's
+# side (left on the sheet), between that flank and the insert shank's top
+# edge behind the stub: its foot RIDGE_DATUM_RISE below the vertex.
+RIDGE_DATUM_RISE = -0.005
+RIDGE_DATUM_SHIFT_X = -0.015
 
 
 def _ridge_datum(adapter: Any, detail: Any) -> Any:
@@ -1235,7 +1336,7 @@ def _ridge_datum(adapter: Any, detail: Any) -> Any:
         detail,
         edge_entity=ridge_round.edge,
         leader_attach_xy=crest,
-        symbol_xy=(vertex[0], vertex[1] + RIDGE_DATUM_RISE),
+        symbol_xy=(vertex[0] + RIDGE_DATUM_SHIFT_X, vertex[1] + RIDGE_DATUM_RISE),
         datum="A",
         label="knife-edge pivot axis",
         position_tolerance_m=0.003,
@@ -2257,9 +2358,9 @@ MOUNTING_CALLOUT_XY = (BACK_CENTER[0] + 0.025, BACK_CENTER[1] - 0.035)
 # Keep the caption below the complete receiver callout; native regeneration
 # must check its clearance after any wording change.
 BACK_VIEW_NOTE_XY = (BACK_CENTER[0] - 0.075, BACK_CENTER[1] - 0.066)
-# Detail D's one numbered note, in the open band under its label, left of
-# the title block (its top-left corner).
-NOTES_XY = (0.016, 0.040)
+# The two numbered notes, in the open band under detail D's label, left of
+# the title block (their top-left corner): seven lines down to about 0.020, under the SCALE line.
+NOTES_XY = (0.016, 0.053)
 # Sheet 1's plan names sheet 2's view: a letter arrow onto the -Z end, the
 # face VIEW F looks at (fr_rocker_arm_support's VIEW B arrow).  Its tip is
 # on the receiver rib's outer edge at model x 21.4 (sheet x 0.246), between
@@ -2685,6 +2786,32 @@ def build(adapter: Any) -> dict[str, str]:
     _add_view_arrow(adapter, top, BACK_VIEW_LETTER, VIEW_F_ARROW)
     _add_view_arrow(adapter, top, FRONT_VIEW_LETTER, VIEW_G_ARROW)
     add_property_linked_note(adapter, "Front View Note", *FRONT_VIEW_NOTE_XY)
+    # Detail E: the +Z knife-insert slot and shank from the plan, sized by
+    # the hidden slot reference shown only while the detail is made.
+    with part_sketches_shown(
+        adapter, source_model, SLOT_SKETCHES, label="knife slot reference", base_view=top,
+    ):
+        slot_detail = _detail_view(
+            adapter,
+            top,
+            centre_mm=(0.0, KNIFE_SHANK_TOP_Y, SLOT_DETAIL_CENTRE_Z),
+            radius_m=SLOT_DETAIL_RADIUS_M,
+            at_xy=SLOT_DETAIL_CENTER,
+            scale=SLOT_DETAIL_SCALE,
+            letter=SLOT_DETAIL_LETTER,
+            label_xy=SLOT_DETAIL_LABEL_XY,
+            letter_offset=SLOT_DETAIL_LETTER_OFFSET,
+            label="knife slot detail",
+        )
+        _hidden_lines_removed_without_greyed_pass(slot_detail)
+        slot_annotations = curate_hidden_dimensions(
+            adapter,
+            slot_detail,
+            keep=SLOT_KEEP,
+            view_label="knife slot detail",
+            dimensions_by_feature=DIMENSIONS_BY_FEATURE,
+        )
+    _apply_callouts(adapter, slot_annotations, label="knife slot detail")
 
     # The isometric's view label, under the iso.
     add_property_linked_note(adapter, "Isometric View Note", 0.330, 0.205)
@@ -2777,6 +2904,7 @@ def build(adapter: Any) -> dict[str, str]:
             (SHEET_NAMES[0], "VIEW G", front, FRONT_KEEP),
             (SHEET_NAMES[0], "top", top, TOP_KEEP),
             (SHEET_NAMES[0], "geometry isometric", iso, ()),
+            (SHEET_NAMES[0], "knife slot detail E", slot_detail, SLOT_KEEP),
             (SHEET_NAMES[1], "knife detail D", detail, DETAIL_KEEP),
             (SHEET_NAMES[1], "VIEW F", back, BACK_KEEP),
             (SHEET_NAMES[1], "receiver isometric", receiver_iso, ()),

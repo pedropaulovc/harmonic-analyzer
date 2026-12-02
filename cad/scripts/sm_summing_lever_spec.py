@@ -95,7 +95,9 @@ KNIFE_RIDGE_TANGENT_XY = (
 # drawing-simplicity-policy.md; updates T1 ±.5°, #2144 rulings.md D24): worst
 # knife rock is 8.16° vs 5.0° floor (8.53° at ±.5°). Worst shoulder sits at
 # KNIFE_SHOULDER_X_MAX and KNIFE_SHOULDER_DROP_MIN (flank KNIFE_FLANK_HALF_MAX_DEG
-# off vertical). Edge is gray iron as machined, unhardened (#1611).
+# off vertical). Each stub is the hex end of a 4140 HT insert bonded into a
+# slot in the iron body (owner ruling 2026-12-02, Q29 P;
+# sm_summing_lever_cut_spec), as hard as the MHA-SM-02 seat.
 KNIFE_FLANK_TO_SIDE_DEG = round(180.0 - RIDGE_ANGLE_DEG / 2.0, 1)  # 122.4 printed
 KNIFE_FLANK_TO_SIDE_TOL_DEG = angular_band_deg(unit=UNIT)  # the title block's ±1°
 RIDGE_FROM_SIDE = HEX_W / 2.0  # 4.040 from each side face, printed .159
@@ -116,13 +118,13 @@ KNIFE_FLANK_HALF_MAX_DEG = 180.0 - (
 KNIFE_SHOULDER_DROP_MIN = KNIFE_SHOULDER_X_MAX / math.tan(
     math.radians(KNIFE_FLANK_HALF_MAX_DEG)
 )
-# Both stubs are one prism through the body (build_sm_summing_lever._hex_knife,
+# In the model both stubs are one prism (build_sm_summing_lever._hex_knife,
 # verified by _assert_knife_sides_coplanar), so their side faces share planes.
-# Each ridge sits RIDGE_FROM_SIDE +/-RIDGE_FROM_SIDE_TOL from the same side
-# plane, bounding inter-ridge offset to KNIFE_STUB_RIDGE_OFFSET_MAX over
+# Each ridge sits RIDGE_FROM_SIDE +/-RIDGE_FROM_SIDE_TOL from its side, and the
+# two bonded inserts are checked in line within KNIFE_STUB_RIDGE_OFFSET_MAX
+# (the lever sheet's bond note), bounding the inter-ridge offset over
 # KNIFE_RIDGE_CONTACT_SPAN and capping hook-arm spread at
-# KNIFE_HOOK_ARM_SPREAD_MAX. Print keeps C09 symmetry wording without a
-# separate coplanarity frame.
+# KNIFE_HOOK_ARM_SPREAD_MAX.
 KNIFE_STUB_RIDGE_OFFSET_MAX = 2.0 * RIDGE_FROM_SIDE_TOL  # 0.1016
 KNIFE_RIDGE_CONTACT_SPAN = PLATE_L + HEX_DEPTH  # 180.467 stub mid to stub mid
 
@@ -188,21 +190,6 @@ RIB_BLEND_R = inside_corner_radius_mm(unit=UNIT)
 RIB_BLEND_R_PLACES = 3
 RIB_BLEND_R_BAND = (0.0, -RIB_BLEND_R)  # (upper, lower), R.040 MAX
 RIB_BLEND_R_TOL_TYPE = 6  # swTolType_e.swTolMAX
-# Local inside-corner limit (owner rulings 2026-12-02 (Pedro), Q28 A and
-# Q28b A: "print 12X R.13 (.12-.14), NOTHING SEATS IN THESE CORNERS"; "R.13
-# ring fillets all round each rib wall with the owned 1/4 ball end mill ...
-# where the +X flanks have a real wall (.33) the fillet is plain there").
-# A 1/4 in cutter is the smallest the shop runs in gray iron to these
-# depths, so the title block's R.040 MAX cannot be cut where a rib wall meets
-# the pivot cylinder (4 walls, seen from both sides: 8) or where a web side
-# arc meets the cylinder (2) or the boss (2). The radius prints at two
-# places, so the title block's .XX band is its .12-.14 limit. The ribs stand
-# only RIB_WRAP_R - CYL_R = .10 above the cylinder, less than the radius: a
-# ring fillet is tangent to the cylinder and ends on the rib's crest, beside
-# the wall's plane, and the wall is left only where a flank rises above it.
-MILLED_CORNER_R = 0.13 * MM_PER_IN  # 3.302
-MILLED_CORNER_R_PLACES = 2
-MILLED_CORNER_COUNT = 12
 
 # Counter-spring lower anchor (McMaster 9490T1, sm-vn-boss-hook) threads
 # directly through the summation-anchor boss without a nut, cut after the
@@ -250,7 +237,6 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "MiddleRibProfile": {"MiddleRibCounterAngle": 1},
     "KnifeStubReference": {"KnifeStubLength": 2},
     "KnifeRidgeFillet": {"KnifeRidgeRadius": KNIFE_RIDGE_R_PLACES},
-    "WebBossCornerFillets": {"MilledCornerRadius": MILLED_CORNER_R_PLACES},
     "KnifeEnvelopeReference": {
         name: KNIFE_ENVELOPE_PLACES
         for name in ("HexWidth", "HexHeight", "RidgeFromLeft", "RidgeFromRight")

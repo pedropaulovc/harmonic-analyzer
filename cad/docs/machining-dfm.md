@@ -43,8 +43,10 @@ its first-root position; no second general note restates that location.
      Period mitigation: the tip gears were a harder yellow metal.
   2. **`sm-summing-lever` knife edge:** the sharp top-vertex ridge of a hex trunnion that protrudes
      **21.717 mm unsupported** past each end of a casting-shaped organic lever. Delicate (nicks/rounds)
-     *and* fixturing-hostile from bar. Per §6 the edge should be a **separate hardened tool-steel
-     insert**, not this parent, which also removes it from this part's machining hazard.
+     *and* fixturing-hostile from bar. As §6 asks, the edge is a **separate insert** (owner ruling
+     2026-12-02): machined from pre-hardened 4140 HT bar, as hard as the MHA-SM-02 seat, and bonded
+     into a slot milled from the top at each end of the iron body, which removes it from the body's
+     machining hazard.
   3. **The bonded cone tip** (owner decision C1 keyed, 2026-11-09, PR #1992): T024 bonded with LOCTITE 638
      on round land 2 one .019 feeler setting off T030 (0.37 to 0.52 mm stack float); T018 and T012 bonded on the
      MHA-DT-37 spigot, whose end is bonded in the reamed Ø.0615 × .20 in socket in MHA-DT-04's end; land 2

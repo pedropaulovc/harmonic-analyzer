@@ -10,7 +10,7 @@ references/.../ch18_images/page001_img0{1,3}, photogrammetry 194637152 /
 194651412) and is tuned against the knife-mount fit and ch30 parity. The shared
 spec and owner rulings govern over historical .cs/KCL geometry.
 
-Seven principal features:
+Eight principal features:
 
 1. Coefficients plate: uniform 7 mm +X slab centred at Y0 (Y±3.50), matching
    the centred 7 mm -X counter web (owner decision #2129). Body runs Z -82.55
@@ -29,6 +29,10 @@ Seven principal features:
    for the counter-spring boss-hook.
 7. Middle rib: Front-plane diamond spanning the lever with tangent lines meeting
    coradial arcs wrapping the pivot cylinder.
+8. Knife-insert slots (owner ruling 2026-12-02, Q29 P): one cut from the top
+   at each end; the 4140 HT inserts' square shanks fill their lower part, so
+   the finished solid keeps the open slot above each shank and a gap at its
+   inner end, and each hex stub is the insert's (``sm_summing_lever_cut_spec``).
 
 Part-local frame: origin on the knife-edge line, placed identity at machine
 (-15, 979.6932, 0), so local axes match machine axes (+X channel-spring arm /
@@ -127,6 +131,17 @@ from sm_summing_lever_notes import (
     RECEIVER_ISOMETRIC_OCTANT,
     RECEIVER_ISOMETRIC_VIEW_NOTE,
 )
+from sm_summing_lever_cut_spec import (
+    DRAWING_PRECISION,
+    KNIFE_SHANK_L,
+    KNIFE_SHANK_TOP_Y,
+    KNIFE_SLOT_ENDS,
+    KNIFE_SLOT_FLOOR_Y,
+    KNIFE_SLOT_L,
+    KNIFE_SLOT_W,
+    MILLED_CORNER_R,
+    MILLED_CORNER_R_PLACES,
+)
 from sm_summing_lever_spec import (
     ANCHOR_H,
     COEFFICIENT_BOTTOM_Y,
@@ -137,7 +152,6 @@ from sm_summing_lever_spec import (
     CHANNEL_PITCH,
     CHANNEL_Z0,
     COUNTER_HOLE_SPEC,
-    DRAWING_PRECISION,
     HOLE_COUNT,
     HOLE_END_OFFSET_LAST,
     HOLE_SPEC,
@@ -153,8 +167,6 @@ from sm_summing_lever_spec import (
     KNIFE_RIDGE_R_BAND,
     KNIFE_RIDGE_R_PLACES,
     KNIFE_RIDGE_R_TOL_TYPE,
-    MILLED_CORNER_R,
-    MILLED_CORNER_R_PLACES,
     PLATE_L,
     PLATE_W_DEVIATIONS,
     PLATE_Z_MINUS,
@@ -1455,7 +1467,7 @@ def counter_flank_crease_x() -> float:
 
 
 # The corner families a 1/4 in cutter leaves at the printed local limit
-# (sm_summing_lever_spec.MILLED_CORNER_R); every other family is modelled at
+# (sm_summing_lever_cut_spec.MILLED_CORNER_R); every other family is modelled at
 # the title block's R.040 MAX.
 MILLED_CORNER_FAMILIES = ("WebBossCornerFillets", "CounterWebSideRootFillets")
 
@@ -1576,29 +1588,7 @@ def rib_root_edge_families() -> tuple[tuple[str, list[list[float]], float], ...]
         [[-CYL_R, 0.0, summation_side_z(-CYL_R, sign)] for sign in (1.0, -1.0)],
         2.0 * COUNTER_WEB_T + 8.0 * MILLED_CORNER_R,
     ))
-    # Both stub roots at the body end faces: two hexagon perimeters plus
-    # one-radius corner neighbourhoods.
-    families.append((
-        "KnifeShoulderFillets",
-        knife_shoulder_picks(),
-        2.0 * (HEX_H + 4.0 * math.hypot(HEX_W / 2.0, HEX_H / 4.0)) + 14.0 * RIB_BLEND_R,
-    ))
     return tuple(families)
-
-
-def knife_shoulder_picks() -> list[list[float]]:
-    """Each stub root's six lateral-face edges and ridge round at the body end."""
-    w2, h2, h4 = HEX_W / 2.0, HEX_H / 2.0, HEX_H / 4.0
-    half = math.radians(RIDGE_ANGLE_DEG) / 2.0
-    crest = h2 - KNIFE_RIDGE_R / math.sin(half) + KNIFE_RIDGE_R
-    flank = (h2 + h4) / 2.0
-    section = [
-        (-w2 / 2.0, flank), (-w2, 0.0), (-w2 / 2.0, -flank),
-        (w2 / 2.0, -flank), (w2, 0.0), (w2 / 2.0, flank), (0.0, crest),
-    ]
-    return [
-        [x, y, body_end] for body_end in (PLATE_Z_PLUS, PLATE_Z_MINUS) for x, y in section
-    ]
 
 
 def _assert_root_feature_bounds(adapter, name: str, minimum_faces: int) -> None:
@@ -1606,9 +1596,7 @@ def _assert_root_feature_bounds(adapter, name: str, minimum_faces: int) -> None:
     raw = _early_bound(adapter.currentModel, "IPartDoc").FeatureByName(name)
     feature = _early_bound(raw, "IFeature")
     count = seen = 0
-    knife = name == "KnifeShoulderFillets"
     expected_radius = root_family_radius(name)
-    reach = [0.0, 0.0, 0.0]  # knife roots: max |x|, |y| and |z| measured
     longitudinal = {
         family: (x_sign, face_y) for family, x_sign, face_y in longitudinal_root_families()
     }.get(name)
@@ -1679,15 +1667,6 @@ def _assert_root_feature_bounds(adapter, name: str, minimum_faces: int) -> None:
             for side in (1.0, -1.0)
         }
         covered_sides = set()
-    elif knife:
-        # Around each hexagon, inside one radius of the body end face. The
-        # roots meet mitred at the sharp bottom vertex, R/sin(half angle) out.
-        mitre = RIB_BLEND_R / math.sin(math.radians(RIDGE_ANGLE_DEG) / 2.0)
-        envelope = (
-            (-HEX_W / 2.0 - RIB_BLEND_R, HEX_W / 2.0 + RIB_BLEND_R),
-            (-HEX_H / 2.0 - mitre, HEX_H / 2.0 + mitre),
-            None,
-        )
     for raw_face in feature.GetFaces() or ():
         seen += 1
         face = _early_bound(raw_face, "IFace2")
@@ -1722,19 +1701,7 @@ def _assert_root_feature_bounds(adapter, name: str, minimum_faces: int) -> None:
             raise RuntimeError(
                 f"{name}: R{expected_radius} root face grows beyond X{RIB_REACH}: {extrema}"
             )
-        if knife:
-            near, far = sorted((abs(z_min), abs(z_max)))
-            body_end = PLATE_Z_PLUS if z_min > 0.0 else -PLATE_Z_MINUS
-            if (
-                z_min * z_max <= 0.0 or near < body_end - 1e-5
-                or far > body_end + RIB_BLEND_R + 1e-5
-            ):
-                raise RuntimeError(f"{name}: shoulder blend leaves the stub root: {extrema}")
-            reach = [
-                max(reach[0], abs(x_min), abs(x_max)), max(reach[1], abs(y_min), abs(y_max)),
-                max(reach[2], far - body_end),
-            ]
-        elif name == "CounterWebSideRootFillets":
+        if name == "CounterWebSideRootFillets":
             near, far = sorted((abs(z_min), abs(z_max)))
             side_band = side_bands[math.copysign(1.0, z_min)]
             if z_min * z_max <= 0.0 or near < side_band[0] - 1e-5 or far > side_band[1] + 1e-5:
@@ -1790,11 +1757,6 @@ def _assert_root_feature_bounds(adapter, name: str, minimum_faces: int) -> None:
         raise RuntimeError(f"{name}: missing native longitudinal blend run: {sorted(covered_runs)}")
     if name == "CounterWebSideRootFillets" and covered_sides != {1.0, -1.0}:
         raise RuntimeError(f"{name}: missing native side-arc blend at Z side: {sorted(covered_sides)}")
-    if knife:
-        _telemetry.info(
-            f"{name}: native roots reach |X| {reach[0]:.4f}, |Y| {reach[1]:.4f}, "
-            f"{reach[2]:.4f} mm beyond the body end"
-        )
 
 
 def _assert_rib_ring(adapter, name: str, wall_z: float, side: float) -> None:
@@ -2426,6 +2388,55 @@ def _knife_stub_reference(adapter, drive_jobs: list[tuple[str, str]]) -> None:
     blank_reference_sketches(adapter, ("KnifeStubReference",))
 
 
+def _knife_slot_reference(adapter, drive_jobs: list[tuple[str, str]]) -> None:
+    """Hidden Top-plane reference for the +Z slot's plan sizes: the slot's
+    length down its -X wall and the insert shank's down its +X wall, both
+    from the end face, and the slot's width across the shank's inner end.
+    Each line lies on a slot edge, so the plan shows nothing new; the slot
+    detail prints them for both slots (the cut's own dimensions are side
+    profiles). The Top-plane sketch maps world Z to -sketchY."""
+    reference = SketchDims()
+    end_z, inner_z, shank_z = KNIFE_SLOT_ENDS[0]
+    half = KNIFE_SLOT_W / 2.0
+    check("create knife-slot reference", adapter.create_sketch("Top"))
+    set_sketch_direct_db(adapter, True)
+    slot = check(
+        "knife-slot length reference", adapter.add_line(-half, -end_z, -half, -inner_z)
+    )
+    shank = check(
+        "knife-shank length reference", adapter.add_line(half, -end_z, half, -shank_z)
+    )
+    width = check(
+        "knife-slot width reference", adapter.add_line(-half, -shank_z, half, -shank_z)
+    )
+    set_sketch_direct_db(adapter, False)
+    for line, kind, span, name, drive, start, stem in (
+        (slot, "vertical", KNIFE_SLOT_L, "KnifeSlotLength", '"KnifeSlotL"', (-half, -end_z), "KnifeSlotRef"),
+        (shank, "vertical", KNIFE_SHANK_L, "KnifeShankLength", '"KnifeShankL"', (half, -end_z), "KnifeShankRef"),
+        (width, "horizontal", KNIFE_SLOT_W, "KnifeSlotWidth", '"KnifeSlotW"', (-half, -shank_z), "KnifeSlotWidthRef"),
+    ):
+        _as_construction(adapter, line)
+        check(
+            f"{name} reference {kind}", adapter.add_sketch_constraint(line, None, kind)
+        )
+        dimension_between(
+            adapter, f"{line}.start", f"{line}.end", f"{kind}_distance", span,
+            f"{name} reference",
+        )
+        reference.record(name, drive)
+        anchor_point_to_origin(adapter, f"{line}.start", *start, f"{name} reference start")
+        reference.record(f"{stem}X", '"KnifeSlotW" / 2')
+        reference.record(
+            f"{stem}Z",
+            '"PlateZPlus" - "KnifeShankL"' if stem == "KnifeSlotWidthRef" else '"PlateZPlus"',
+        )
+    ensure_fully_defined(adapter, "knife-slot reference sketch")
+    check("exit knife-slot reference", adapter.exit_sketch())
+    name_last_feature(adapter, "KnifeSlotReference")
+    drive_jobs += reference.apply(adapter, "KnifeSlotReference")
+    blank_reference_sketches(adapter, ("KnifeSlotReference",))
+
+
 def _reference_display(adapter, feature_name: str, name: str) -> None:
     """Print ``name@feature_name`` as a reference, "(8.080)": untoleranced,
     in parentheses (its prefix and suffix)."""
@@ -2805,6 +2816,144 @@ def _bracket_mounting_taps(adapter) -> None:
     )
 
 
+# Above every crest the slot cuts through (the end rib's R.60): the open top
+# of each slot's side profile.
+KNIFE_SLOT_PROFILE_TOP = ARC_R + 4.0
+
+
+def knife_slot_profile(end_z: float, inner_z: float, shank_z: float) -> list[tuple[float, float]]:
+    """One slot's side profile on the Right plane, sketch (u, v) = (-Z, Y):
+    the inner-end wall from the open top to the floor, the floor across the
+    gap, the shank's inner end up to its top, the shank's top to the end
+    face, and up the end face's plane. The shank fills the rest of the slot."""
+    return [
+        (-inner_z, KNIFE_SLOT_PROFILE_TOP),
+        (-inner_z, KNIFE_SLOT_FLOOR_Y),
+        (-shank_z, KNIFE_SLOT_FLOOR_Y),
+        (-shank_z, KNIFE_SHANK_TOP_Y),
+        (-end_z, KNIFE_SHANK_TOP_Y),
+        (-end_z, KNIFE_SLOT_PROFILE_TOP),
+    ]
+
+
+def knife_slot_volume_bounds() -> tuple[float, float]:
+    """What both cuts can remove (mm^3): the pivot cylinder alone above each
+    floor and shank top, and at most the end rib's crest radius above the
+    shank top over the whole shank length."""
+    half = KNIFE_SLOT_W / 2.0
+
+    def strip(radius: float, above: float) -> float:
+        return (
+            half * math.sqrt(radius**2 - half**2)
+            + radius**2 * math.asin(half / radius)
+            - 2.0 * half * above
+        )
+
+    gap = (KNIFE_SLOT_L - KNIFE_SHANK_L) * strip(CYL_R, KNIFE_SLOT_FLOOR_Y)
+    low = 2.0 * (gap + KNIFE_SHANK_L * strip(CYL_R, KNIFE_SHANK_TOP_Y))
+    high = 2.0 * (gap + KNIFE_SHANK_L * strip(ARC_R, KNIFE_SHANK_TOP_Y))
+    return low, high
+
+
+def _assert_knife_slot_planes(adapter) -> None:
+    """Read the slots' planar faces back: walls at +/- half the width, the
+    floor and the shank tops, the inner ends and the shank ends, nothing else
+    (the end-face stretch of each profile cuts no face)."""
+    raw = _early_bound(adapter.currentModel, "IPartDoc").FeatureByName("KnifeSlots")
+    if raw is None:
+        raise RuntimeError("KnifeSlots: missing native slot cut")
+    found: dict[int, list[float]] = {0: [], 1: [], 2: []}
+    for raw_face in _early_bound(raw, "IFeature").GetFaces() or ():
+        surface = _early_bound(_early_bound(raw_face, "IFace2").GetSurface(), "ISurface")
+        if surface is None or not surface.IsPlane():
+            raise RuntimeError("KnifeSlots: a slot face is not planar")
+        values = tuple(float(value) for value in surface.PlaneParams)
+        axis = max(range(3), key=lambda index: abs(values[index]))
+        if abs(abs(values[axis]) - 1.0) > 1e-7:
+            raise RuntimeError(f"KnifeSlots: oblique native face {values}")
+        found[axis].append(values[3 + axis] * 1000.0)
+    expected = {
+        0: (-KNIFE_SLOT_W / 2.0, KNIFE_SLOT_W / 2.0),
+        1: (KNIFE_SLOT_FLOOR_Y, KNIFE_SHANK_TOP_Y),
+        2: tuple(z for _end, inner, shank in KNIFE_SLOT_ENDS for z in (inner, shank)),
+    }
+    for axis, stations in expected.items():
+        if not all(
+            any(abs(value - station) <= 1e-5 for value in found[axis]) for station in stations
+        ) or any(
+            min(abs(value - station) for station in stations) > 1e-5 for value in found[axis]
+        ):
+            raise RuntimeError(f"KnifeSlots: native planes {found} are not {expected}")
+    _telemetry.success(f"KnifeSlots: native planes {found}")
+
+
+def _knife_slots(adapter, drive_jobs: list[tuple[str, str]]) -> None:
+    """Feature 9: both knife-insert slots as one mid-plane cut of the slot's
+    width through two Right-plane side profiles (``knife_slot_profile``),
+    after every addition and tap so nothing refills them. The hex prism's
+    stubs stay joined to the body through the region the shanks fill."""
+    from solidworks_mcp.adapters.base import ExtrusionParameters
+
+    before = _measured_volume(adapter, "before the knife slots")
+    dims = SketchDims()
+    check("create_sketch knife slots", adapter.create_sketch("Right"))
+    chains = []
+    for end_z, inner_z, shank_z in KNIFE_SLOT_ENDS:
+        points = knife_slot_profile(end_z, inner_z, shank_z)
+        set_sketch_direct_db(adapter, True)
+        chains.append((add_line_chain(adapter, points), points, end_z))
+        set_sketch_direct_db(adapter, False)
+    for lines, points, end_z in chains:
+        plus = end_z > 0.0
+        stem = "KnifeSlotPlus" if plus else "KnifeSlotMinus"
+        define_rectilinear_chain(
+            adapter,
+            lines,
+            points,
+            anchor=1,
+            label=f"{stem} side profile",
+            dims=dims,
+            names=[
+                f"{stem}Rise",
+                f"{stem}Gap",
+                f"{stem}ShankHeight",
+                f"{stem}ShankLength",
+                f"{stem}InnerZ",
+                f"{stem}FloorY",
+            ],
+            drives=[
+                None,
+                '"KnifeSlotL" - "KnifeShankL"',
+                '"KnifeSlotW"',
+                '"KnifeShankL"',
+                '"PlateZPlus" - "KnifeSlotL"' if plus
+                else '"PlateL" - "PlateZPlus" - "KnifeSlotL"',
+                '"KnifeSlotW" / 2',
+            ],
+        )
+    ensure_fully_defined(adapter, "knife slot side profiles")
+    check("exit_sketch knife slots", adapter.exit_sketch())
+    name_last_feature(adapter, "KnifeSlotProfile")
+    drive_jobs += dims.apply(adapter, "KnifeSlotProfile")
+    check(
+        "cut knife slots",
+        adapter.create_cut_extrude(
+            ExtrusionParameters(depth=KNIFE_SLOT_W, both_directions=True)
+        ),
+    )
+    name_last_feature(adapter, "KnifeSlots")
+    [width] = name_dimensions(adapter, "KnifeSlots", ["KnifeSlotCutWidth"])
+    drive_jobs.append((width, '"KnifeSlotW"'))
+    removed = before - _measured_volume(adapter, "after the knife slots")
+    low, high = knife_slot_volume_bounds()
+    if not low <= removed <= high:
+        raise RuntimeError(
+            f"KnifeSlots removed {removed:.3f} mm^3, outside [{low:.3f}, {high:.3f}]"
+        )
+    _assert_knife_slot_planes(adapter)
+    _telemetry.success(f"KnifeSlots: removed {removed:.3f} mm^3 in [{low:.3f}, {high:.3f}]")
+
+
 def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
@@ -2836,6 +2985,9 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "HexH", f"{HEX_H}mm")
     set_global(adapter, "HexDepth", f"{HEX_DEPTH}mm")
     set_global(adapter, "KnifeRidgeR", f"{KNIFE_RIDGE_R}mm")
+    set_global(adapter, "KnifeSlotW", f"{KNIFE_SLOT_W}mm")
+    set_global(adapter, "KnifeSlotL", f"{KNIFE_SLOT_L}mm")
+    set_global(adapter, "KnifeShankL", f"{KNIFE_SHANK_L}mm")
     set_global(adapter, "ArcR", '"CylR" + "RibPad"')
     # Keep the derivation native: a degree literal was rounded to angular places.
     set_global(
@@ -2877,9 +3029,11 @@ def build(adapter) -> dict[str, str]:
     _rib_root_fillets(adapter, drive_jobs)
     _counter_anchor_tap(adapter, drive_jobs)
     _bracket_mounting_taps(adapter)
+    _knife_slots(adapter, drive_jobs)
     _knife_envelope_reference(adapter, drive_jobs)
     _cylinder_reference(adapter, drive_jobs)
     _knife_stub_reference(adapter, drive_jobs)
+    _knife_slot_reference(adapter, drive_jobs)
 
     # Apply deferred drive equations after full rebuild, then verify measured
     # as-built volume stays unchanged.

@@ -15,3 +15,13 @@ necessity:
     kind: trace
     reason: "ridge offset skews the knife line; hook arms differ"
     source: "fit audit 2026-11-23 MHA-SM-03.ridge_from_side (keep as is): hook-arm spread 0.0815 mm over the 144.78 mm hole column at ±.002, 0.2038 at ±.005 (sm_summing_lever_spec RIDGE_FROM_SIDE_TOL)"
+  - id: N-02
+    feature: "note 2, both knife-insert ridges in line within .004 after the cure"
+    kind: trace
+    reason: "ridge offset skews the knife line; hook arms differ"
+    source: "the same fit audit as N-01: the two ridges were one prism's within 2 x .002 (sm_summing_lever_spec KNIFE_STUB_RIDGE_OFFSET_MAX), hook-arm spread 0.0815 mm over the 144.78 mm hole column; owner ruling 2026-12-02 (Pedro), Q29 P makes them two bonded inserts, so the bond must hold what the prism held"
+  - id: N-03
+    feature: "note 2, insert shank square .001-.002 under the slot as measured (LOCTITE 638)"
+    kind: joint
+    reason: "a loose shank weakens the bond holding the knife insert"
+    source: "drawing-guidelines rule 23 (a bonded fit prints its clearance inside the grade's gap); owner ruling 2026-12-02 (Pedro), Q29 P: shank fitted .001-.002 under the measured slot; knife-stub study 2 (calc3.py): 20 N/mm2 allowed fitted against 6 N/mm2 with a wide gap, peak shear 1.4 N/mm2 from the 0.74 N m tipping moment"

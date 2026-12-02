@@ -22,6 +22,7 @@ import build_sm_summing_lever as lever_build
 import draw_sm_summing_lever as drawing
 from _cone_axis_constants import SUMMING_Z
 import rocker_bank_layout
+import sm_summing_lever_cut_spec as cut
 import sm_summing_lever_notes as notes
 import sm_summing_lever_spec
 from stock_anchor_geom import ANCHOR_9489T111, ANCHOR_9490T1
@@ -299,12 +300,14 @@ def test_marked_dimensions_are_all_placed_and_their_callouts_land() -> None:
         **drawing.DETAIL_KEEP,
         **drawing.TOP_KEEP,
         **drawing.BACK_KEEP,
+        **drawing.SLOT_KEEP,
     }
     placed = [
         *drawing.FRONT_KEEP,
         *drawing.DETAIL_KEEP,
         *drawing.TOP_KEEP,
         *drawing.BACK_KEEP,
+        *drawing.SLOT_KEEP,
     ]
     assert len(placed) == len(keeps), "a dimension is kept in two views"
     marked = set().union(*notes.DRAWING_DIMENSIONS.values())
@@ -826,6 +829,12 @@ def test_back_projected_knife_detail_uses_model_owned_spans_and_exterior_angle()
     assert blocks["HexWidth"][0] > cx + hw + 0.002
     datum_foot = vertex[1] + drawing.RIDGE_DATUM_RISE
     assert datum_foot + 0.007 < cy + fence
+    # Beside the ridge, under the insert shank's top edge and above the +X
+    # flank (left on the sheet) across the box's width.
+    assert datum_foot + 0.007 < cy + cut.KNIFE_SHANK_TOP_Y * scale - 0.001
+    box_right = vertex[0] + drawing.RIDGE_DATUM_SHIFT_X + 0.0035
+    flank_drop = (vertex[0] - box_right) * (spec.HEX_H / 4.0) / (spec.HEX_W / 2.0)
+    assert datum_foot > vertex[1] - flank_drop + 0.001
     # R7's complete R0.1 text must clear the x155.4 width witness, not
     # merely sit to the right of the ridge centre.
     assert blocks["KnifeRidgeRadius"][0] > 0.1554 + 0.002
@@ -863,9 +872,16 @@ def test_notes_are_short_stated_shortfalls() -> None:
         notes.FRONT_VIEW_NOTE,
         notes.DRAWING_NOTES,
     ):
-        assert len(text.splitlines()) <= 4
-        for word in ("RULE", "EXCEPTION", "RULING", "NYLON", "LOCTITE", "THREADLOCK"):
+        # The insert note carries rule 23's bond (grade, clearance, degrease,
+        # apply, hold, cure) and the ridges' check: seven lines in all.
+        assert len(text.splitlines()) <= (7 if text is notes.DRAWING_NOTES else 4)
+        for word in ("RULE", "EXCEPTION", "RULING", "NYLON", "THREADLOCK"):
             assert word not in text.upper()
+        # The one compound is the insert bond's retaining grade, by number.
+        assert text.upper().count("LOCTITE") == text.upper().count("LOCTITE 638")
+    assert "LOCTITE 638" in notes.DRAWING_NOTES
+    # Every note line fits the band left of the title block (about 78 capitals).
+    assert max(len(line) for line in notes.DRAWING_NOTES.splitlines()) <= 78
     # The uniform plate retains 1.5D of full #6-32 thread at its lower limit.
     assert notes.SPRING_TAP_ENGAGEMENT_MIN >= 1.5 * notes.SPRING_TAP_MAJOR_DIA
     # The 20X callout prints that full thread (round 3 read VIEW G's .20 web
@@ -962,13 +978,14 @@ def test_radius_nominal_readback_has_one_nanometre_budget(
 
 
 def test_title_block_and_mass_material_name_one_gray_iron() -> None:
-    # #1611 delegated ruling 2026-11-17 (review #2144; precedent #2334 B1):
-    # the printed material is one gray-iron grade with no alternative, the
-    # SolidWorks library material behind the mass properties is the same
-    # iron, and the finish states the knife edges' unhardened condition.
+    # Owner ruling 2026-12-02 (Q29 P): one gray-iron body grade with no
+    # alternative and 4140 HT knife inserts; the SolidWorks library material
+    # behind the mass properties is the iron (the inserts are a small share
+    # of the volume); the finish masks the bare inserts.
     row = _config.parts("sm-summing-lever")
-    assert row["material"] == row["material_specification"]
-    assert " OR " not in row["material"]
-    assert "GRAY IRON" in row["material"]
+    for field in ("material", "material_specification"):
+        assert " OR " not in row[field]
+        assert "GRAY IRON" in row[field] and "4140 HT" in row[field]
     assert "Gray" in lever_build.MATERIAL
-    assert "KNIFE EDGES (AS MACHINED, NOT HARDENED)" in row["finish"]
+    assert "MASK THREADS AND KNIFE INSERTS" in row["finish"]
+    assert "NOT HARDENED" not in row["finish"]
