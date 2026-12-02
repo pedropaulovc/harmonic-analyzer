@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager, contextmanager
 from contextvars import ContextVar
 from dataclasses import asdict
 from copy import deepcopy
+import errno
 import hashlib
 import json
 import os
@@ -47,25 +48,36 @@ _ATTEMPT_DEADLINE: ContextVar[float | None] = ContextVar("machinist_review_attem
 # Match the existing OMP event bound, with room for batched results; this is a
 # parser limit, not an eagerly allocated buffer.
 MAX_EVENT_BUFFER_BYTES = 256 * 1024 * 1024
-# Captured from installed OMP v18.7.0 get_state, not its unrendered PROJECT
-# template. Only OS/architecture/model vary; the native critical block is fixed.
-_OMP_CRITICAL = (
+# Captured from installed OMP get_state (v18.7.0 through 18.20.0, then 19.4.1),
+# not its unrendered PROJECT template. Only OS/architecture/model vary; each
+# release family's native critical block is fixed, so a new wording fails
+# closed until it is captured here (#4025).
+_OMP_CRITICAL_BLOCKS = (
     "<critical>\n"
     "- Each response MUST advance the task; completion only stopping condition.\n"
     "- MUST default to informed action; do not ask for confirmation when tools or repo context can answer.\n"
     "- Before yielding, MUST verify significant behavioral changes: run the specific test, command, or scenario covering the change.\n"
-    "</critical>"
+    "</critical>",
+    "<critical>\n"
+    "- Each response MUST advance the task; completion only stopping condition.\n"
+    "- MUST default to informed action; do not ask for confirmation when tools or repo context can answer.\n"
+    "- Before yielding, MUST verify every code change after your last edit: the cheapest checks that cover it, plus each edge case the request names. NEVER run checks while edits are still coming.\n"
+    "- A reply to a code change MUST name the checks you ran after your last edit, and their results. None? You are not done: run them, then reply.\n"
+    "</critical>",
 )
 OMP_PROJECT_CONTEXT_RE = re.compile(
     r"<project-context>\n<workstation>\n"
     r"- OS: [^\n<>]+\n- Arch: [A-Za-z0-9_-]+\n"
     r"- Model: anthropic/[A-Za-z0-9._:/-]+\n"
-    r"</workstation>\n</project-context>\n\n" + re.escape(_OMP_CRITICAL)
+    r"</workstation>\n</project-context>\n\n"
+    r"(?:" + "|".join(map(re.escape, _OMP_CRITICAL_BLOCKS)) + r")"
 )
 OMP_EFFECTIVE_CONFIG = {
     "disabledProviders": ["native", "agents", "agents-md", "claude", "claude-md", "codex", "gemini", "github", "opencode"],
     "mcp": {"startupTimeoutMs": 0, "enableProjectConfig": True},
     "memory": {"backend": "off"}, "autolearn": {"enabled": False, "autoContinue": False},
+    # `--tools` loads Auto-QA's report_issue unless it is off.
+    "dev": {"autoqa": False},
     "includeWorkspaceTree": False,
 }
 
@@ -116,7 +128,24 @@ def register_state(home: Path) -> None:
         owner.add(home)
 
 
-def cleanup_state(provenance) -> None:
+# omp 19 leaves a child process holding the private home's files for seconds
+# after the RPC process exits (#4025: 3 s bare, over 16 s after a review);
+# Windows refuses to delete them until it ends.
+STATE_CLEANUP_PATIENCE_S = 60.0
+
+
+def _held_by_exiting_child(exc: OSError) -> bool:
+    """A removal the exiting child can still race: a file it holds open
+    (denied, or delete-pending so its directory is not yet empty) or one it
+    deletes itself mid-walk."""
+    return (
+        isinstance(exc, (PermissionError, FileNotFoundError))
+        or exc.errno == errno.ENOTEMPTY
+        or getattr(exc, "winerror", None) == 145  # ERROR_DIR_NOT_EMPTY
+    )
+
+
+def cleanup_state(provenance, *, patience_s: float = STATE_CLEANUP_PATIENCE_S) -> None:
     """Delete lifecycle-owned native transcripts/blobs, never retained evidence."""
     value = provenance.get("private_home")
     if not value:
@@ -124,20 +153,35 @@ def cleanup_state(provenance) -> None:
     home = Path(value)
     if not home.is_absolute() or not home.name.startswith("machrev-home-"):
         raise ValueError("refusing to remove an unowned reviewer state directory")
-    try:
-        if home.exists():
-            shutil.rmtree(home)
-        provenance["state_cleanup"] = "removed"
-    except OSError as exc:
+    started = time.monotonic()
+    retries = 0
+    while True:
+        try:
+            if home.exists():
+                shutil.rmtree(home)
+        except OSError as exc:
+            error = exc
+            if _held_by_exiting_child(exc) and time.monotonic() - started < patience_s:
+                retries += 1
+                time.sleep(0.5)
+                continue
+        else:
+            provenance["state_cleanup"] = "removed"
+            if retries:
+                _telemetry.event("machinist_review.state_cleanup_wait", retries=retries,
+                                 waited_s=round(time.monotonic() - started, 1))
+            return
         provenance["state_cleanup"] = "incomplete"
-        _telemetry.warn("machinist_review.state_cleanup", outcome="incomplete", error_category=type(exc).__name__)
+        _telemetry.warn("machinist_review.state_cleanup", outcome="incomplete", error_category=type(error).__name__)
+        return
 
 
 @contextmanager
 def session_lifecycle():
     """Own every registered reviewer state home until the aggregate completes.
 
-    Each attempt removes its own state; this retries any incomplete removal.
+    Each attempt removes its own state, waiting out omp's child; this final
+    sweep tries each remaining home once, never another full wait per home.
     """
     states: set[Path] = set()
     token = _SESSION_STATES.set(states)
@@ -146,7 +190,7 @@ def session_lifecycle():
     finally:
         _SESSION_STATES.reset(token)
         for home in states:
-            cleanup_state({"private_home": str(home)})
+            cleanup_state({"private_home": str(home)}, patience_s=0.0)
 
 
 class TransportError(RuntimeError):
@@ -682,8 +726,11 @@ async def _omp_session(*, executable, broker_env, config, schema, model, effort,
     model_id = model.removeprefix("anthropic/")
     if "/" in model_id:
         raise ValueError("OMP Claude fallback requires the Anthropic provider")
+    # The sheet tools by name, never `--no-tools`: since omp 19 that flag also
+    # skips MCP, leaving get_state with no tools at all (#4025).
     command = [executable, "--mode", "rpc", "--no-ui", "--cwd", cwd,
-               "--config", str(overlay), "--no-tools", "--no-extensions", "--no-skills", "--no-rules",
+               "--config", str(overlay), "--tools", ",".join(sorted(OMP_TOOLS)),
+               "--no-extensions", "--no-skills", "--no-rules",
                "--no-lsp", "--no-pty", "--no-prewalk", "--no-title", "--auto-approve",
                "--system-prompt", OMP_SYSTEM_PROMPT,
                "--model", "anthropic/" + model_id, "--thinking", effort, "--session-dir", str(sessions)]
