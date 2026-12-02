@@ -132,7 +132,7 @@ inspection = "Every piece {{process.accept_length_in:.2dot}} long or more (steel
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "If a piece is short: it cannot be a column. Keep the four longest as columns and the next as the spare; with fewer than four good pieces, order more of the same tube, then Op 10 on the new pieces."
+instruction = "If a piece is short: set it aside; it is not a column, not the spare, and is not worked further. Four good pieces are the columns and a fifth good one the spare; with fewer than four good pieces, order more of the same tube, then Op 10 on the new pieces."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -140,8 +140,8 @@ tool = "square"
 drilling = "none"
 sizing = "other"
 uses = ["feelers"]
-instruction = "One piece at a time, each end: the square's head flat along the tube, its blade across the end face. Slide feeler leaves into any gap between blade and face at the far edge. The end with the smaller gap is the bottom end: blue the other end's face with layout blue before the next piece. From here on the blued end is the top end."
-inspection = "Bottom end square within ±1°: the {{process.square_gap_in:.3dot}} leaf does not enter under the blade, checked twice at 90° round the tube (feelers)."
+instruction = "One piece at a time, each end: the square's head flat along the tube, its blade across the end face. Turn the tube one full turn and slide feeler leaves into the widest gap under the blade, at either edge. The end with the smaller gap is the bottom end: blue the other end's face with layout blue before the next piece. From here on the blued end is the top end."
+inspection = "Bottom end square within ±1°: the {{process.square_gap_in:.3dot}} leaf does not enter under the blade at either edge, anywhere in one full turn of the tube (feelers)."
 gauge_checks = "other"
 
 [[setups.operations]]
