@@ -661,3 +661,54 @@ rpm = 2800
 chip_load_mm_per_tooth = 0.05588  # .0022 in; 2800 × 3 × .0022 = 18.5 in/min
 flutes = 3
 feed_unit = "in/min"
+
+# --- MHA-DT-03 cone gears and MHA-DT-37 cone tip gear (cad/process/dt_cone_gear,
+# cad/process/dt_cone_tip_gear) ------------------------------------------------
+# C67500 manganese bronze: the tip gears T012, T018, T024 and MHA-DT-37 (the
+# registry's material_tip_specification; stock.c675-round-5-8). Its material
+# key, lathe-c675, cuts dry with the copper alloys (fluids.toml).
+# LittleMachineShop "Cutting Speeds" (lathe.toml header; read live
+# 2026-12-02), row Bronze (C65500, C22600, C65100, C67500): turning HSS
+# 200-250 ft/min, carbide 715; milling 30-80 ft/min; drilling 120-140;
+# reaming 110-120. The settings take each range's low end and the turning
+# rows' .004 in/rev; the sharp-nose tool (HSS) the C360 setting's .0025
+# in/rev, the lathe's finest power feed (pd.toml lathe-sharp-nose-c360).
+# The AR takes the HAL insert: the Haas chart's N4 row (copper, brass and
+# zinc alloys) is HTSU10's (lathe.toml). Parting starts at 300 rpm for every
+# material (lathe.toml header).
+[settings.lathe-ar-c675]
+fluid = "turn"
+tool = "lathe-ar-tcgt-hal"
+material = "lathe-c675"
+sfm = 715
+feed_mm_rev = 0.1016
+feed_unit = "in/rev"
+[settings.lathe-sharp-nose-c675]
+fluid = "form"
+tool = "lathe-tool-sharp-nose"
+material = "lathe-c675"
+sfm = 200
+feed_mm_rev = 0.0635
+feed_unit = "in/rev"
+[settings.lathe-centre-c675]
+tool = "centre-drills-carbide-60"
+material = "lathe-c675"
+sfm = 120
+feed = "tailstock quill by hand"
+fluid = "drill"
+[settings.lathe-part-c675]
+tool = "cutoff-blade-p1"
+material = "lathe-c675"
+rpm = 300
+feed = "cross-slide handwheel, steady; back out to clear chips"
+fluid = "form"
+# The DT6-FORM1 fly cutter (MHA-DT-37-TL-01 in TL-02, swing R.288 REF:
+# Ø.575): the milling row's 80 ft/min is 531 rpm, its 30 ft/min 199; the
+# PM-30MV's stops fall every 107.7 rpm (gears.toml), so 431 rpm, 65 ft/min.
+# One edge at .001 in a turn (the feed table's first row): .44 in/min.
+[settings.fly-cutter-dt6-c675]
+tool = "dt-cone-tip-form-cutter"
+material = "lathe-c675"
+rpm = 431
+feed = "0.44 in/min"
+fluid = "mill_hss"
