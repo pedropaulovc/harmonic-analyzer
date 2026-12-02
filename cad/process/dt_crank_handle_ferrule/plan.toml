@@ -83,6 +83,11 @@ id = "lacquer"
 name = "Clear lacquer spray"
 ref = "clear-lacquer-spray-rustoleum-1906830"
 
+[[tools]]
+id = "tape"
+name = "Blue painter's tape"
+ref = "tape-scotchblue-2090"
+
 [[setups]]
 machine_kind = "lathe"
 title = "Rod: face, drill 3/16, part off"
@@ -163,4 +168,5 @@ speed_kind = "other"
 tool = "lacquer"
 drilling = "none"
 sizing = "other"
-instruction = "Wipe the ring clean and give its outside and faces a thin coat of the clear lacquer spray (the drawing's finish), the hole kept dry on a wire through it: it runs on the MHA-DT-32 shoulder. Let it dry on the wire."
+uses = ["tape"]
+instruction = "Wipe the ring clean, a disc of tape on each face, and hang it on a wire through the hole. A thin coat of the clear lacquer spray on the outside (the drawing's finish); the faces and the hole stay bare: they bear on MHA-DT-08's nose, the arm and the MHA-DT-32 shoulder, and a film on the faces would take from the handle's end play. Let it dry on the wire; peel the tape."
