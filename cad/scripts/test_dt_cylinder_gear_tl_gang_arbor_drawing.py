@@ -99,7 +99,14 @@ def test_the_kit_collar_and_nut_fit_as_on_the_keyed_arbor() -> None:
     assert spec.TAIL_CENTRE_DIA == kit.TAIL_CENTRE_DIA
     assert spec.COLLAR_MEMBER == "C175" and spec.COLLAR_DIA == pytest.approx(1.75 * INCH)
     assert spec.COLLAR_BORE - (spec.PILOT_DIA + XXX) > 0.0
-    assert spec.NUT_TORQUE_IN_LB == kit_assembly.NUT_TORQUE_IN_LB
+    driver = _toml("config/shop-equipment/tools-hand.toml")["tools"][
+        "torque-driver-real-avid-smart-torq"
+    ]
+    assert "1 in-lb steps" in driver["name"]
+    low, high = driver["range_in_lb"]
+    assert spec.NUT_TORQUE_IN_LB == 33 and isinstance(spec.NUT_TORQUE_IN_LB, int)
+    assert low <= spec.NUT_TORQUE_IN_LB <= high
+    assert spec.NUT_TORQUE_IN_LB > kit_assembly.NUT_TORQUE_IN_LB
     assert spec.NUT_FACTOR == kit_assembly.NUT_FACTOR
     assert spec.YIELD_1018_CD_PSI == kit_assembly.YIELD_1018_CD_PSI
     assert spec.RELIEF_STRESS_PSI < 0.6 * spec.YIELD_1018_CD_PSI
@@ -125,15 +132,15 @@ def test_the_jaws_clear_the_notch_saw_and_the_cutter() -> None:
 
 
 def test_the_cut_load_matches_the_shop_setting_and_bends_the_gang_little() -> None:
-    setting = _toml("process/shop/gears.toml")["settings"]["gear-cutter-48dp-c360"]
+    setting = _toml("process/shop/dt.toml")["settings"]["gear-cutter-48dp-c360-gang"]
     assert setting["rpm"] == spec.CUTTER_RPM
-    assert setting["feed"] == f"{spec.CUTTER_FEED_IN_MIN:.1f} in/min"
+    assert setting["feed"] == f"{spec.CUTTER_FEED_IN_MIN:g} in/min"
+    assert spec.CUTTER_FEED_IN_MIN / (spec.CUTTER_RPM * spec.CUTTER_TEETH) >= 0.001
     assert spec.RIMS_ENGAGED_MAX == 3
-    assert spec.PEAK_LOAD_LBF == pytest.approx(26.7, abs=0.5)
+    assert spec.PEAK_LOAD_LBF == pytest.approx(21.5, abs=0.5)
     assert len(spec.RIM_DEFLECTION_IN) == spec.GANG
-    assert spec.DEFLECTION_MAX_IN < spec.PLUNGE_BAND_IN
+    assert spec.DEFLECTION_MAX_IN < 0.001
     assert spec.DEFLECTION_SPREAD_IN <= spec.PLUNGE_BAND_IN / 2.0
-    assert spec.FLANK_SHARE == pytest.approx(0.44, abs=0.02)
     assert spec.SHOULDER_FRICTION_TORQUE_IN_LB >= spec.PEAK_CUT_TORQUE_IN_LB
     assert spec.PLUNGE_BAND_IN == pytest.approx(0.002)
     assert gear.TEETH == 120

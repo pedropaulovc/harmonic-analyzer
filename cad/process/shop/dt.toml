@@ -152,6 +152,20 @@ description = "Shop-made cam turning fixture MHA-DT-12-TL-01 (stub, clamp, clock
 [tools.dt-cylinder-gear-gang-arbor]  # inventory fixtures.dt-cylinder-gear-gang-arbor; owner ruling 2026-12-02 (Q24 b): MHA-DT-12 teeth cut as two gangs of ten
 description = "Shop-made gang arbor MHA-DT-12-TL-04 for ten MHA-DT-12 blanks, with the keyed arbor kit's C175 collar MHA-DT-03-TL-04 and 1/4-28 nut MHA-DT-03-TL-VN-50"
 short = "gang arbor"
+# The cylinder gear's teeth cut through a gang of ten blanks on that arbor
+# (MHA-DT-12): the cutter's chord reaches up to three rims at once, all on a
+# slender Ø3/8 seat, so the gang is fed lighter than one blank on a kit
+# arbor (shop/gears.toml settings.gear-cutter-48dp-c360, 4.0 in/min): .001 in
+# a tooth on the fewest teeth the cutter may carry (10), prechips' milling
+# feed table's first row. The arbor's load, deflection and slip bounds rest
+# on this feed (cad/scripts/dt_cylinder_gear_tl_gang_arbor_spec.py; its test
+# pins it).
+[settings.gear-cutter-48dp-c360-gang]
+tool = "gear-cutters-48dp-20pa"
+material = "lathe-c360"
+rpm = 323
+feed = "3.23 in/min"
+fluid = "mill_hss"
 [tools.follow-rest-pm-1127]  # inventory fixtures.follow-rest-pm-1127
 description = "PM-1127VF-LB follow rest"
 [tools.needle-files-swiss]  # MHA-DT-37-TL-01 file the tooth-space form (.0114-.0323)
