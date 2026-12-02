@@ -1,22 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 300 px/in: the parted sleeve in the 3-jaw on its tooth tips over a strip of paper (schematic jaws), the step toward the chuck, the parted rear end .25 out (process.s4_out_in) at the right; the AR tool (schematic) facing it toward the bore. X here is the distance from the rear face, positive toward the chuck. -->
-  <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="22">Setup 4, Op 230: the parted end faced to the .892 length (to scale, 300 px/in)</text>
-  <rect class="fixture-vise" x="-30" y="-60" width="90" height="540"/>
-  <rect class="clamp" x="240" y="22.23" width="30" height="120"/>
-  <rect class="clamp" x="240" y="277.77" width="30" height="120"/>
-  <rect class="part-kept" x="169.5" y="142.23" width="160.5" height="135.54"/>
-  <rect class="part-kept" x="62.4" y="163" width="107.1" height="93.99"/>
-  <rect class="part-removed" x="330" y="142.23" width="6" height="135.54"/>
-  <rect class="holes" x="62.4" y="191.1" width="273.6" height="37.8"/>
-  <line class="centre-line" x1="-45" y1="210" x2="690" y2="210"/>
-  <path class="cutter" d="M336 281.77L366 291.77L366 391.77L344 391.77L344 301.77Z"/>
-  <text class="label" x="470" y="70">parted end: faced in skims of .005</text>
-  <text class="label" x="470" y="86">to Z−&lt;L − .8920&gt;</text>
-  <line class="leader" x1="468" y1="82" x2="333" y2="165"/>
-  <circle class="leader-dot" cx="333" cy="165" r="2"/>
-  <text class="label" x="40" y="380">3-jaw on the tooth tips over paper,</text>
-  <text class="label" x="40" y="396">the step toward the chuck</text>
-  <line class="leader" x1="240" y1="366" x2="240" y2="307.77"/>
-  <circle class="leader-dot" cx="240" cy="307.77" r="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 300 px/in: the parted sleeve in the 3-jaw (schematic body and jaws) on its tooth tips over a strip of paper, the step toward the chuck, the parted rear end .25 out (process.s4_out_in) at the right, the bore dashed; hatched: the .02 over the length and the neck's stub (Ø.20) left by the hacksaw, both faced away; the AR tool (schematic) facing toward the bore. X here is the distance from the rear face, positive toward the chuck. -->
+  <rect class="paper" x="0" y="0" width="760" height="430"/>
+  <text class="title" x="20" y="22">Setup 4, Op 230: the neck's stub and the .02 faced off to the .892 length (to scale, 300 px/in)</text>
+  <rect class="fixture-vise" x="60" y="35" width="90" height="360"/>
+  <rect class="clamp" x="150" y="57.23" width="195" height="90"/>
+  <rect class="clamp" x="150" y="282.77" width="195" height="90"/>
+  <rect class="part-kept" x="259.5" y="147.23" width="160.5" height="135.54"/>
+  <rect class="part-kept" x="152.4" y="168" width="107.1" height="93.99"/>
+  <rect class="part-removed" x="420" y="147.23" width="6" height="135.54"/>
+  <rect class="part-removed" x="426" y="185" width="9" height="60"/>
+  <line class="hidden" x1="152.4" y1="196.1" x2="435" y2="196.1"/>
+  <line class="hidden" x1="152.4" y1="233.9" x2="435" y2="233.9"/>
+  <line class="centre-line" x1="45" y1="215" x2="720" y2="215"/>
+  <path class="cutter" d="M435 286.77L465 296.77L465 386.77L443 386.77L443 306.77Z"/>
+  <text class="label" x="480" y="60">the neck's stub and the .02: faced</text>
+  <text class="label" x="480" y="76">off in skims of .005</text>
+  <line class="leader" x1="478" y1="72" x2="432" y2="191"/>
+  <circle class="leader-dot" cx="432" cy="191" r="2"/>
+  <text class="label" x="40" y="410">3-jaw on the tooth tips over paper,</text>
+  <text class="label" x="40" y="426">the step toward the chuck</text>
+  <line class="leader" x1="240" y1="396" x2="240" y2="372.77"/>
+  <circle class="leader-dot" cx="240" cy="372.77" r="2"/>
 </svg>

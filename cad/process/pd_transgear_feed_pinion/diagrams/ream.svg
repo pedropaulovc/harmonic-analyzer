@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, a section through the axis from above, to scale at 200 px/in: the turned piece in the 3-jaw as Op 60's picture, the #31 hole dashed; the .1260 reamer (shop reamer-1260) from the tailstock with its short lead, fed 1.05 deep from the nose (process.ream_depth_in), past the part-off's place (dashed). The reamer runs on to a break line; its length is not on record. -->
+  <rect class="paper" x="0" y="0" width="760" height="420"/>
+  <text class="title" x="20" y="22">Setup 1, Op 70: the .1260 reamer from the tailstock, 1.05 deep (to scale, 200 px/in)</text>
+  <rect class="fixture-vise" x="10" y="60" width="100" height="300"/>
+  <rect class="clamp" x="110" y="70" width="80" height="90"/>
+  <rect class="clamp" x="110" y="260" width="80" height="90"/>
+  <rect class="part-rest" x="70" y="160" width="166" height="100"/>
+  <rect class="part-kept" x="236" y="164.82" width="212.6" height="90.36"/>
+  <rect class="part-kept" x="448.6" y="178.67" width="71.4" height="62.66"/>
+  <rect class="holes" x="308" y="197.4" width="212" height="25.2"/>
+  <line class="centre-line" x1="60" y1="210" x2="640" y2="210"/>
+  <path class="cutter" d="M740 197.4L310 197.4L307 199.4L307 220.6L310 222.6L740 222.6L737 216.3L740 210L737 203.7Z"/>
+  <line class="hidden" x1="337.6" y1="150" x2="337.6" y2="270"/>
+  <line class="hidden" x1="325" y1="150" x2="325" y2="270"/>
+  <line class="arrow" x1="700" y1="140" x2="640" y2="140"/>
+  <text class="label" x="300" y="60">part-off's place (dashed): the</text>
+  <text class="label" x="300" y="76">reamer's full size passes it</text>
+  <line class="leader" x1="332" y1="80" x2="332" y2="150"/>
+  <circle class="leader-dot" cx="332" cy="150" r="2"/>
+  <text class="label" x="430" y="360">.1260 reamer, 1.05 deep: the bore's</text>
+  <text class="label" x="430" y="376">size is the reamer's</text>
+  <line class="leader" x1="428" y1="356" x2="420" y2="222.6"/>
+  <circle class="leader-dot" cx="420" cy="222.6" r="2"/>
+</svg>

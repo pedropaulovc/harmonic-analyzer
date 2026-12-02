@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
   <!-- Hand picture, schematic (no size on record): the BS-0's direct-index plate, 24 notches round the spindle, the plunger in a notch; for 12 spaces the plunger moves on 2 notches each time. -->
   <rect class="paper" x="0" y="0" width="760" height="340"/>
-  <text class="title" x="20" y="22">Setup 2, Op 180: one index step is 2 notches of the direct plate's 24 (schematic)</text>
+  <text class="title" x="20" y="22">Setup 2, Op 80: one index step is 2 notches of the direct plate's 24 (schematic)</text>
   <circle class="fixture-plate" cx="180" cy="180" r="135"/>
   <circle class="clamp" cx="180" cy="60" r="6"/>
   <circle class="holes" cx="211.06" cy="64.09" r="4"/>
