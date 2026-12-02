@@ -21,9 +21,10 @@
 # out to Ø.270-.280 with the 3/16 carbide end mill in AXA #2, check with .270
 # and .280 pins, and chamfer the #20 hole's floor-side edge with the owned 1/4
 # 90° chamfer mill. Part off .02 long. Setup 3, the cup turned round on its
-# body over a shim wrap: mike its length, touch the AR on the parted end and
-# preset the DRO from that length (nothing seats the cup axially), face the far
-# end to length and chamfer its outside edge. Bench: deburr and check.
+# body over a shim wrap: read its length with the calipers, touch the AR on
+# the parted end and preset the DRO from that length (nothing seats the cup
+# axially), face the far end to length and chamfer its outside edge. Bench:
+# deburr and check.
 title = "Crank Handle Butt Cup"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -66,7 +67,8 @@ regrip_allowance_in = 0.02
 part_kerf_in = 0.075
 # The P1 cutoff blade's width: its record (cad/config/shop-equipment/
 # tools-cutting.toml tools.cutoff-blade-p1 width_in, the makers' 1/16 in).
-# The part-off op mikes the blade's cutting edge and presets the DRO to that.
+# The part-off op reads the blade's cutting edge with the calipers and
+# presets the DRO to that.
 blade_width_in = 0.0625
 parts_per_pull = 1
 # The parting blade's clearance to the jaw fronts.
@@ -322,7 +324,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 3."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 3."
 diagram = { file = "diagrams/bar-part.svg", alt = "Op 140: the parting blade at Z-{{cad.part_off_in:.3dot}}, the cup parted off .02 long." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
@@ -333,9 +335,9 @@ title = "Turned round on the body: face to length, chamfer the far edge"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a shim wrap on the body, {{process.regrip_grip_in:.2dot}} in of it in the jaws from the pocket end, closed lightly (the pocket wall is about .08); the parted end {{cad.outer_stickout_far_mm:in.2dot}} in out. Nothing seats the cup axially: Op 150 locates the pocket end by the miked length instead."
-datum = "The pocket end (in the jaws), located through the miked length: Op 150 presets the DRO so the pocket end is Z-{{cad.length_in:.3dot}} and the faced far end Z0. The setting error, about .002 (the micrometer reading and the tool's touch on the face), stays inside the {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} band; a cup pushed back in the light grip only comes out long."
-diagram = { file = "diagrams/regrip.svg", alt = "The cup turned round, its pocket end in the jaws over a shim wrap: the parted end faced to length from the miked pocket end and its outside edge chamfered." }
+holding = "3-jaw over a shim wrap on the body, {{process.regrip_grip_in:.2dot}} in of it in the jaws from the pocket end, closed lightly (the pocket wall is about .08); the parted end {{cad.outer_stickout_far_mm:in.2dot}} in out. Nothing seats the cup axially: Op 150 locates the pocket end by the length read instead."
+datum = "The pocket end (in the jaws), located through the length read: Op 150 presets the DRO so the pocket end is Z-{{cad.length_in:.3dot}} and the faced far end Z0. The setting error, about .002 (the calipers' reading and the tool's touch on the face), stays inside the {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} band; a cup pushed back in the light grip only comes out long."
+diagram = { file = "diagrams/regrip.svg", alt = "The cup turned round, its pocket end in the jaws over a shim wrap: the parted end faced to length from the pocket end through the length read, and its outside edge chamfered." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -344,7 +346,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Before chucking, mike the cup's length across both ends and write it on this sheet as L0 (about {{cad.part_off_in:.2dot}}). Chuck it, then with the spindle running bring the AR in until it just marks the parted end and set the DRO Z there to L0 less {{cad.length_in:.3dot}}. Face the parted end in light skims to Z0: the length is then {{cad.length_in:.3dot}} within the .002 setting error (miked at the bench, Op 180)."
+instruction = "Before chucking, calipers over the cup's length across both ends; write it on this sheet as L0 (about {{cad.part_off_in:.2dot}}). Chuck it, then with the spindle running bring the AR in until it just marks the parted end and set the DRO Z there to L0 less {{cad.length_in:.3dot}}. Face the parted end in light skims to Z0: the length is then {{cad.length_in:.3dot}} within the .002 setting error (calipers at the bench, Op 180)."
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
@@ -380,9 +382,9 @@ sizing = "other"
 instruction = "Deburr: break the pocket mouth, the outside edge of the pocket end and the #20 hole's far end R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; keep the pocket-end face flat and the body diameter otherwise untouched."
 
 [[setups.operations]]
-instruction = "Mike the length across both ends."
+instruction = "Calipers over the length across both ends."
 inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Check the #20 hole: a Ø{{cad.bore_dia_min_in:.3dot}} pin gauge enters and a Ø{{cad.bore_dia_max_in:.3dot}} does not."

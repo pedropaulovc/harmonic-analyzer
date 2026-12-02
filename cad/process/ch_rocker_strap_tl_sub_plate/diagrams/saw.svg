@@ -17,5 +17,5 @@
   <text class="label" x="490" y="150">rest of bar</text>
   <text class="label" x="372" y="62">saw blade</text>
   <line class="dims" x1="20" y1="70" x2="20" y2="222.4"/>
-  <text class="label" x="14" y="290">{{process.blank_width_in:g}} in bar, {{process.blank_thickness_in:fraction}} in thick, flat on the bed; deburr both sawn ends; mic the thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}</text>
+  <text class="label" x="14" y="290">{{process.blank_width_in:g}} in bar, {{process.blank_thickness_in:fraction}} in thick, flat on the bed; deburr both sawn ends; calipers: thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}</text>
 </svg>

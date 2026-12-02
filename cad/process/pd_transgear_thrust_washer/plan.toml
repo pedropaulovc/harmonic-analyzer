@@ -55,7 +55,7 @@ face_allowance_in = 0.02
 part_kerf_in = 0.075
 # The P1 cutoff blade's width: its record (cad/config/shop-equipment/
 # tools-cutting.toml tools.cutoff-blade-p1 width_in, the makers' 1/16 in).
-# The part-off op mikes the blade's cutting edge and presets the DRO to that.
+# The part-off op reads the blade's cutting edge with the calipers and presets the DRO to that.
 blade_width_in = 0.0625
 # Left on the thickness at the part-off for the bench to file flat (the
 # parting blade's marks and any dish across the face).
@@ -174,16 +174,16 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the outside from Z0 back past the parting line to Z{{cad.run_end_z_mm:in.4dot}}, to Ø{{cad.outer_dia_mm:in.3dot}} (the band's middle), miking between passes and taking the last one light."
+instruction = "Turn the outside from Z0 back past the parting line to Z{{cad.run_end_z_mm:in.4dot}}, to Ø{{cad.outer_dia_mm:in.3dot}} (the band's middle), reading it with the calipers between passes and taking the last one light."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, micrometer."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }]
+inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, calipers."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the outside is over {{cad.outer_dia_max_in:.3dot}} in Op 30: take another light pass and mike again, then Op 50. If under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 20."
+instruction = "If the outside is over {{cad.outer_dia_max_in:.3dot}} in Op 30: take another light pass and read it again, then Op 50. If under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 20."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -214,7 +214,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Blade tip on centre height (to the tailstock centre). Part off with that face at Z-{{process.part_off_dro_in:.4dot}} ({{process.length_allowance_in:.3dot}} over the thickness), into the bore: the bench files it to thickness."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Blade tip on centre height (to the tailstock centre). Part off with that face at Z-{{process.part_off_dro_in:.4dot}} ({{process.length_allowance_in:.3dot}} over the thickness), into the bore: the bench files it to thickness."
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 diagram = { file = "diagrams/bar-part.svg", alt = "The P1 blade, its tailstock-side face .004 past Z-{{cad.part_off_in:.3dot}}, parting the washer off into the #30 hole." }
@@ -235,9 +235,9 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Lay the smooth file flat on the surface plate and stroke the parted face (the nut face) on it, the washer pressed flat under two fingertips, turning it a quarter between strokes, until the face is flat all round with no parting marks left and the thickness mikes {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}."
-inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} across the faces at three places round the rim, micrometer."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
+instruction = "Lay the smooth file flat on the surface plate and stroke the parted face (the nut face) on it, the washer pressed flat under two fingertips, turning it a quarter between strokes, until the face is flat all round with no parting marks left and the thickness reads {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} on the calipers."
+inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} across the faces at three places round the rim, calipers."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"

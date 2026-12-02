@@ -133,7 +133,8 @@ tap_drill_depth_mm = 8.636
 # hole's near wall .27-.29: the seated screw's 1.5D (.168) and more.
 tap_mark_in = 0.38
 # Setup 6: the cross hole's station read over the bit's own rod (a 1/8
-# drill-rod offcut, miked), calipers from the cutting end to its far side.
+# drill-rod offcut, read with the calipers), calipers from the cutting end to
+# its far side.
 rod_dia_in = 0.125
 
 [[tools]]
@@ -456,7 +457,7 @@ sizing = "other"
 instruction = "Deburr the tapped hole's mouth in the cutting end with the deburring set's countersink, a few turns by hand: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, the face itself untouched."
 
 [[setups.operations]]
-instruction = "Push the 6 in 1/8 O1 vise rod kept with the mill vise (the same 1/8 O1 stock as MHA-DT-37-TL-01) through the cross hole by hand. Mike it; with it in the hole, read with the calipers from the cutting end to the rod's far side. The station is the reading less half the miked rod; write both."
+instruction = "Push the 6 in 1/8 O1 vise rod kept with the mill vise (the same 1/8 O1 stock as MHA-DT-37-TL-01) through the cross hole by hand. Calipers over the rod; with it in the hole, read with the calipers from the cutting end to the rod's far side. The station is the reading less half the rod's reading; write both."
 inspection = "The 1/8 rod passes through by hand; station {{cad.cross_hole_station_min_in:.2dot}}–{{cad.cross_hole_station_max_in:.2dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.cross_hole_station_band_mm}}" }]
 

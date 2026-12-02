@@ -322,7 +322,7 @@ feed = "by hand, die stock"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Relief: the {{process.blade_width_in:.4dot}} cutoff blade (mike its width: {{cad.groove_width_min_in:.3dot}}–{{cad.groove_width_max_in:.3dot}}), on centre height and square to the axis. Spindle stopped: bring the blade's chuck-side face on the shoulder face, just gripping a cigarette paper, and lock the carriage there. Zero the cross-slide dial with the blade's tip touching the thread's crest."
+instruction = "Relief: the {{process.blade_width_in:.4dot}} cutoff blade (read its width with the calipers: {{cad.groove_width_min_in:.3dot}}–{{cad.groove_width_max_in:.3dot}}), on centre height and square to the axis. Spindle stopped: bring the blade's chuck-side face on the shoulder face, just gripping a cigarette paper, and lock the carriage there. Zero the cross-slide dial with the blade's tip touching the thread's crest."
 
 [[setups.operations]]
 cut_kind = "other"

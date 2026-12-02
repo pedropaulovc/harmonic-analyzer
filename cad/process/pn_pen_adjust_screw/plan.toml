@@ -277,7 +277,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Turned round: 3-jaw on the blank, the thread end {{process.end_stickout_in:.2dot}} in out of the jaw fronts."
-datum = "Z0 (carriage DRO) the thread end as faced; the length is miked across both faces (Op 80), from the head end faced in Op 40."
+datum = "Z0 (carriage DRO) the thread end as faced; the length is read with the calipers across both faces (Op 80), from the head end faced in Op 40."
 diagram = { file = "diagrams/thread-end.svg", alt = "The blank turned round, the thread end out: faced to the screw's length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
@@ -294,9 +294,9 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Between skims, stop the spindle, take the blank out and mike it across both faces; chuck it again, the thread end {{process.end_stickout_in:.2dot}} in out. Write the final reading on the traveler: Op 160 sets the shoulder from it."
+instruction = "Between skims, stop the spindle, take the blank out and read it across both faces with the calipers; chuck it again, the thread end {{process.end_stickout_in:.2dot}} in out. Write the final reading on the traveler: Op 160 sets the shoulder from it."
 inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}}."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -318,7 +318,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], 
 
 [[setups.operations]]
 instruction = "`G54` Y0 the blank's axis from the fixed jaw, X0 the head end: 3D probe."
-instruction_detailed = "3D probe. Y, before the blank goes in, the vise open: on the fixed jaw's face toward +Y, `G10 L20 P1 Y<the miked O.D./2 − .0549>`; for .2500, Y.0701. X, the blank clamped: its ball level with the blank's axis, on the head end toward +X, `G10 L20 P1 X-.0549`."
+instruction_detailed = "3D probe. Y, before the blank goes in, the vise open: on the fixed jaw's face toward +Y, `G10 L20 P1 Y<the O.D. read/2 − .0549>`; for .2500, Y.0701. X, the blank clamped: its ball level with the blank's axis, on the head end toward +X, `G10 L20 P1 X-.0549`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the top of the O.D., touched with the 3D probe over the axis."
@@ -424,7 +424,7 @@ speed_kind = "other"
 tool = "die"
 drilling = "none"
 sizing = "other"
-instruction = "Mike the die's thickness T. The #0-80 split die in the die stock, its start (chamfered) side down, its adjusting (spreading) screw turned in until the die is at its largest; start it square on the spigot's end."
+instruction = "Read the die's thickness T with the calipers. The #0-80 split die in the die stock, its start (chamfered) side down, its adjusting (spreading) screw turned in until the die is at its largest; start it square on the spigot's end."
 feed = "by hand, die stock"
 
 [[setups.operations]]

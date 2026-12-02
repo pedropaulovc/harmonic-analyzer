@@ -478,13 +478,13 @@ gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.spoil_plate_width_mi
 instruction = "Every lot: take the blocks and the 1/2 and 9/16 in pairs out. Stack the set's 1 in pair on its 1/2 in pair, one stack against each jaw, centred along the jaws. Lay the plate flat on them, centred (its ends about 1 in past the stacks), milled edge toward the moving jaw, LEFT end to the left. Tap it down while closing the vise on the plate alone: its top stands about .36 above the jaws."
 
 [[setups.operations]]
-instruction = "Mic the plate at both ends (the anvil under its end, past the stacks): T, the thicker reading. Spindle stopped, touch the T1 tip on its top over a .002 feeler leaf at that end and note Z. Lift, pull the leaf and jog clear past the RIGHT end."
+instruction = "Calipers across the plate at both ends (the jaws over its end, past the stacks): T, the thicker reading. Spindle stopped, touch the T1 tip on its top over a .002 feeler leaf at that end and note Z. Lift, pull the leaf and jog clear past the RIGHT end."
 
 [[setups.operations]]
 instruction = "Face the plate's top: set 2650, start the spindle and bring Z to the noted Z less (.002 + T − .583). Face the whole top by hand jog in overlapping passes along X at most .4 apart, running off both ends and over both jaws' tops, so no lip is left at the edges; more than .050 to take off: two levels. Lift Z clear and stop the spindle."
 diagram = { file = "diagrams/plate_face.svg", alt = "Section across the jaws from the LEFT end: the spoil plate flat on the parallel set's 1 in pair stacked on its 1/2 in pair, one stack against each jaw, the jaws gripping the plate, its top about .36 above them; T1, to scale, on a facing pass along X." }
-inspection = "Still clamped: .578–.588 (the micrometers at both ends, the anvil under the plate's end). Over .588: face it again (Op 100 and this op) with the thicker reading as T. Under .578: saw a new plate and start again from Op 40."
-gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.spoil_plate_thickness_min_mm}}", "{{process.spoil_plate_thickness_max_mm}}"] }]
+inspection = "Still clamped: .578–.588 (the calipers at both ends, across the plate's end). Over .588: face it again (Op 100 and this op) with the thicker reading as T. Under .578: saw a new plate and start again from Op 40."
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.spoil_plate_thickness_min_mm}}", "{{process.spoil_plate_thickness_max_mm}}"] }]
 
 [[setups.operations]]
 instruction = "Open the vise and lift the plate out; take the stacks out. File the burr off the plate's four top edges with light strokes, never below the faced top."
@@ -493,7 +493,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Every lot: the 15/16 in pair (4 in long) on the vise bed, one against each jaw, both wiped clean, their left ends at the jaws' left side; the plate on them, faced side up, its as-bought long edge against the fixed jaw and its LEFT end .75 out past the jaws' left side (the blanks flushed with that end then sit centred in the jaws). Tap it down while closing the vise on the plate alone."
-inspection = "Jaws' top .237–.260 above the plate's top (about .249 on a .583 plate): the calipers' depth rod beside each jaw, near the jaws' left side and the plate's right end. Outside, or the four over .002 apart: wipe the parallels, bed and plate, reclamp, check again. Still outside: check it is the 15/16 pair and mic the plate (.578–.588); both right: stone the bed's and parallels' high spots."
+inspection = "Jaws' top .237–.260 above the plate's top (about .249 on a .583 plate): the calipers' depth rod beside each jaw, near the jaws' left side and the plate's right end. Outside, or the four over .002 apart: wipe the parallels, bed and plate, reclamp, check again. Still outside: check it is the 15/16 pair and the plate on the calipers (.578–.588); both right: stone the bed's and parallels' high spots."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.jaw_top_min_mm}}", "{{process.jaw_top_max_mm}}"] }]
 
 [[setups.operations]]

@@ -316,7 +316,7 @@ speed_kind = "spindle"
 tool = "groove"
 drilling = "none"
 sizing = "other"
-instruction = "Relief: mike the grooving tool's width; touch its chuck-side edge on the shoulder face again and zero the DRO Z there. Zero the cross-slide dial with its tip touching the thread blank's O.D. Plunge (the miked blank − {{cad.groove_dia_in:.3dot}})/2 in on the radius, to Ø{{cad.groove_dia_min_in:.3dot}}–{{cad.groove_dia_max_in:.3dot}}."
+instruction = "Relief: read the grooving tool's width with the calipers; touch its chuck-side edge on the shoulder face again and zero the DRO Z there. Zero the cross-slide dial with its tip touching the thread blank's O.D. Plunge (the miked blank − {{cad.groove_dia_in:.3dot}})/2 in on the radius, to Ø{{cad.groove_dia_min_in:.3dot}}–{{cad.groove_dia_max_in:.3dot}}."
 settings = "lathe-groove-o1"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 diagram = { file = "diagrams/relief.svg", alt = "The grooving tool, its chuck-side edge on the shoulder face, plunged in from the operator's side to the relief's root." }

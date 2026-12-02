@@ -60,7 +60,7 @@
 # to_order in cad/config/shop-equipment/): the .2510 reamer
 # (tools.reamer-2510). Setup 7 reads the bore positions over pins from the
 # owned pin-gauge set, .250 in the pivot bore and .257 in the lift bore, each
-# miked first.
+# read with the calipers first.
 title = "Pinion pivot block"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -88,7 +88,7 @@ part = "dt-pinion-pivot-block"
 [parameters]
 quantity = 2
 # The bar (stock.1018-flat-1-2x2-1-4, 19 in on hand) and the blank the
-# programs are posted for. Width and thickness bands: the author's, a mike
+# programs are posted for. Width and thickness bands: the author's, a calipers
 # check of the bar before sawing (outside them the programs' stock tops and
 # clearances are not proved). Sawn length: 1.10 ±.05 for the saw.
 blank_width_min_in = 2.245
@@ -302,11 +302,11 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Mike the bar before sawing: width (the 2-1/4) {{process.blank_width_min_in:.3dot}}–{{process.blank_width_max_in:.3dot}} and thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}} where the blanks come from. Outside either: do not saw there; take the blanks from a stretch of bar inside both (the programs are proved for these)."
-inspection = "Bar width {{process.blank_width_min_in:.3dot}}–{{process.blank_width_max_in:.3dot}} and thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}, micrometers."
+instruction = "Read the bar with the calipers before sawing: width (the 2-1/4) {{process.blank_width_min_in:.3dot}}–{{process.blank_width_max_in:.3dot}} and thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}} where the blanks come from. Outside either: do not saw there; take the blanks from a stretch of bar inside both (the programs are proved for these)."
+inspection = "Bar width {{process.blank_width_min_in:.3dot}}–{{process.blank_width_max_in:.3dot}} and thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}, calipers."
 gauge_checks = [
-  { gauge = "micrometers", band_mm = ["{{process.blank_width_min_mm}}", "{{process.blank_width_max_mm}}"] },
-  { gauge = "micrometers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] },
+  { gauge = "calipers", band_mm = ["{{process.blank_width_min_mm}}", "{{process.blank_width_max_mm}}"] },
+  { gauge = "calipers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] },
 ]
 
 [[setups.operations]]
@@ -518,7 +518,7 @@ instruction_detailed = "Over {{cad.east_end_width_max_in:.3dot}}: `G10 L20 P1 Z<
 
 [[setups.operations]]
 instruction = "Every block: unclamp, then check both hold-downs' stations from W before going on."
-inspection = "West hold-down {{cad.west_hold_down_x_from_west_min_in:.3dot}}–{{cad.west_hold_down_x_from_west_max_in:.3dot}} and east {{cad.east_hold_down_x_from_west_min_in:.3dot}}–{{cad.east_hold_down_x_from_west_max_in:.3dot}} from W, on the top: the calipers from W over the #9 drill's shank in the hole, less half the shank's miked Ø."
+inspection = "West hold-down {{cad.west_hold_down_x_from_west_min_in:.3dot}}–{{cad.west_hold_down_x_from_west_max_in:.3dot}} and east {{cad.east_hold_down_x_from_west_min_in:.3dot}}–{{cad.east_hold_down_x_from_west_max_in:.3dot}} from W, on the top: the calipers from W over the #9 drill's shank in the hole, less half the shank's Ø (calipers)."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.west_hold_down_x_from_west_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.east_hold_down_x_from_west_band_mm}}" },
@@ -662,7 +662,7 @@ sizing = "other"
 instruction = "Deburr every edge and both ends of each hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), the rest with the scraper and smooth file; in the bores the scraper only at the mouths, nothing inside."
 
 [[setups.operations]]
-instruction = "Bore positions, one bore at a time, a pin from the pin-gauge set in the bore: the .250 in the pivot bore, the .257 in the lift bore, each miked first (P). Each reading the calipers' outside jaws from the face to the far side of the pin, less P/2. Pivot bore from W and from B; on block 1, the lift bore from W too."
+instruction = "Bore positions, one bore at a time, a pin from the pin-gauge set in the bore: the .250 in the pivot bore, the .257 in the lift bore, each read with the calipers first (P). Each reading the calipers' outside jaws from the face to the far side of the pin, less P/2. Pivot bore from W and from B; on block 1, the lift bore from W too."
 inspection = "Pivot bore from W {{cad.pivot_bore_x_from_west_min_in:.3dot}}–{{cad.pivot_bore_x_from_west_max_in:.3dot}} and from B {{cad.pivot_bore_height_min_in:.3dot}}–{{cad.pivot_bore_height_max_in:.3dot}}. First article only (block 1): spacing along the width, the pivot bore's reading from W less the lift bore's, {{cad.lift_bore_spacing_min_in:.3dot}}–{{cad.lift_bore_spacing_max_in:.3dot}}. The pivot bore as left by the reamer, the lift bore by the F drill (the drawing's Ra): no tears or chatter marks."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.pivot_bore_x_from_west_band_mm}}" },
@@ -676,7 +676,7 @@ inspection = "Rise {{cad.lift_bore_rise_min_in:.3dot}}–{{cad.lift_bore_rise_ma
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.lift_bore_rise_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "First article only (block 1): hold-downs from the front face, on the top; the #9 drill's shank (miked) in each hole as the pin, the calipers from the front face over the shank, less half its Ø."
+instruction = "First article only (block 1): hold-downs from the front face, on the top; the #9 drill's shank (calipers over it) in each hole as the pin, the calipers from the front face over the shank, less half its Ø."
 inspection = "Each hold-down {{cad.west_hold_down_z_from_front_min_in:.3dot}}–{{cad.west_hold_down_z_from_front_max_in:.3dot}} from the front face."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.west_hold_down_z_from_front_band_mm}}" }]
 

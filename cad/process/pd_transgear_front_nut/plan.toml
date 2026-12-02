@@ -334,16 +334,16 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the outside from Z0 back to Z-{{process.outer_run_in:.2dot}} by the DRO, past the nut's part-off and its kerf, to Ø{{cad.outer_dia_in:.3dot}} (the band's middle), miking between passes (spindle stopped, the tool backed off) and taking the last one light. Write the last reading down as D."
+instruction = "Turn the outside from Z0 back to Z-{{process.outer_run_in:.2dot}} by the DRO, past the nut's part-off and its kerf, to Ø{{cad.outer_dia_in:.3dot}} (the band's middle), the calipers between passes (spindle stopped, the tool backed off) and taking the last one light. Write the last reading down as D."
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, micrometer."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }]
+inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, calipers."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the outside is over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another light pass and mike again, then Op 40. If under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{process.stickout_mm:in.3dot}} in again and start again at Op 10."
+instruction = "If the outside is over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another light pass and read it again, then Op 40. If under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{process.stickout_mm:in.3dot}} in again and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -416,7 +416,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{process.slug_in:.3dot}}, the tip on centre height: the slug goes to the mill whole."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{process.slug_in:.3dot}}, the tip on centre height: the slug goes to the mill whole."
 diagram = { file = "diagrams/bar-part.svg", alt = "To scale: the 1/16 P1 blade, its tailstock-side face at Z-{{process.slug_in:.3dot}}, behind the turned length: the slug is the nut, its kerf and an uncut stub." }
 settings = "lathe-part-c360"
 cut_diameter_mm = 12.7
@@ -574,7 +574,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the front face and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}, the tip on centre height, through into the thread: the bench files the {{process.length_allowance_in:.3dot}} over the .220 off."
+instruction = "Bring the blade's chuck-side face onto the front face and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}, the tip on centre height, through into the thread: the bench files the {{process.length_allowance_in:.3dot}} over the .220 off."
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
@@ -627,7 +627,7 @@ sizing = "other"
 instruction = "Deburr with a light twist of the deburring set's countersink by hand: both mouths of the thread, the set-screw tap's mouth on the outside and the spanner holes' mouths, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; then break the rear face's outside edge the same. Leave the faces' flats untouched."
 
 [[setups.operations]]
-instruction = "A #4-40 screw (a MHA-DT-VN-60 socket head screw serves) runs through the nut by hand from either face; the MHA-PD-VN-73 set screw runs into the #0-80 tap by hand to the thread. Then the 3/64 drill's shank in the #0-80 tap: calipers from the rear face to the shank's far side, less half the miked shank, is the station."
+instruction = "A #4-40 screw (a MHA-DT-VN-60 socket head screw serves) runs through the nut by hand from either face; the MHA-PD-VN-73 set screw runs into the #0-80 tap by hand to the thread. Then the 3/64 drill's shank in the #0-80 tap: calipers from the rear face to the shank's far side, less half the shank read with the calipers, is the station."
 inspection = "Both screws run in by hand. Station {{cad.set_screw_tap_station_min_in:.3dot}}–{{cad.set_screw_tap_station_max_in:.3dot}} from the rear face."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.set_screw_tap_station_band_mm}}" }]
 

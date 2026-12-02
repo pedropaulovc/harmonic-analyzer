@@ -345,7 +345,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Turned round in the split bush: end B {{process.end_stickout_in:.2dot}} in out of the bush's front face, end A toward the chuck; the bush in the 3-jaw on {{process.bush_grip_in:.2dot}} in, its nick at jaw 1, the jaws closed until the blank cannot be turned by hand."
-datum = "End B's length is read by micrometer across both faces (Op 170). For the crown the DRO Z is zeroed where the ball turner's tip touches end B's faced end (Op 190)."
+datum = "End B's length is read by the calipers across both faces (Op 170). For the crown the DRO Z is zeroed where the ball turner's tip touches end B's faced end (Op 190)."
 diagram = { file = "diagrams/end-b.svg", alt = "To scale: the blank turned round in the split bush, end B .40 out: the AR tool faces it to length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
@@ -355,12 +355,12 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face end B square in light skims toward {{cad.faced_length_in:.3dot}}; stop inside {{cad.faced_length_min_in:.3dot}}–{{cad.faced_length_max_in:.3dot}}. Between skims, spindle stopped: slack the jaws, draw the blank out and mike it across both faces, then push it back, end B {{process.end_stickout_in:.2dot}} in out, and close the jaws."
+instruction = "Face end B square in light skims toward {{cad.faced_length_in:.3dot}}; stop inside {{cad.faced_length_min_in:.3dot}}–{{cad.faced_length_max_in:.3dot}}. Between skims, spindle stopped: slack the jaws, draw the blank out and read it across both faces with the calipers, then push it back, end B {{process.end_stickout_in:.2dot}} in out, and close the jaws."
 settings = "lathe-ar-o1"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 inspection = "Faced length {{cad.faced_length_min_in:.3dot}}–{{cad.faced_length_max_in:.3dot}}."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.faced_length_band_mm}}" }]
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.faced_length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"

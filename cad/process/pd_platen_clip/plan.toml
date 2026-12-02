@@ -553,7 +553,7 @@ vise_hold = "other"
 beam = "other"
 # Every clip: the bows are formed one clip at a time.
 inspection = [
-  "Every clip, each of its two bows: the calipers' reading less the finger's thickness miked on the flat beside that bow, {{cad.bows_rise_min_in:.3dot}}–{{cad.bows_rise_max_in:.3dot}} (the bow's rise).",
+  "Every clip, each of its two bows: the calipers' reading less the finger's thickness read with the calipers on the flat beside that bow, {{cad.bows_rise_min_in:.3dot}}–{{cad.bows_rise_max_in:.3dot}} (the bow's rise).",
   "Every clip: length over the spring tips {{cad.far_end_length_min_in:.2dot}}–{{cad.far_end_length_max_in:.2dot}}, tips flush with the rail ends.",
 ]
 gauge_checks = [
@@ -573,7 +573,7 @@ instruction = "Stand a clip on edge between the stacks, rail down, hanging betwe
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Each bow: mike the finger's flat beside it, then calipers with one jaw across the two flats either side of the bow on its hollow side, the other on the crest. Then the length over the spring tips." },
+  { kind = "action", text = "Each bow: calipers over the finger's flat beside it, then calipers with one jaw across the two flats either side of the bow on its hollow side, the other on the crest. Then the length over the spring tips." },
   { kind = "check", text = "The readings are in the setup's inspection lines." },
   { kind = "stop", text = "A bow out of band: the next two ops; press no other clip until it is in band. Bows in band but the length over the spring tips out: op 350 (over) or op 360 (under); press no other clip until it is in band." },
 ]

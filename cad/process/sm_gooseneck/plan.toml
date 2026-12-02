@@ -343,9 +343,9 @@ sizing = "other"
 instruction = "Deburr every sawn edge of both plates."
 
 [[setups.operations]]
-instruction = "Mike each plate's thickness at both ends."
-inspection = "Every reading {{process.plate_thickness_min_in:.3dot}}–{{process.plate_thickness_max_in:.3dot}} (the programs are posted for that band). A plate outside: mike the bar along its length and saw that plate again where it reads in the band."
-gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.plate_thickness_min_mm}}", "{{process.plate_top_max_mm}}"] }]
+instruction = "Calipers: each plate's thickness at both ends."
+inspection = "Every reading {{process.plate_thickness_min_in:.3dot}}–{{process.plate_thickness_max_in:.3dot}} (the programs are posted for that band). A plate outside: read the bar along its length and saw that plate again where it reads in the band."
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.plate_thickness_min_mm}}", "{{process.plate_top_max_mm}}"] }]
 
 # --- Setup 3: plate A ---------------------------------------------------------
 # One clamping, on the spoil board. The form (left of the cut and inside the
@@ -618,7 +618,7 @@ machine_kind = "other"
 title = "Accept the bend"
 machine = "Bench"
 indexing = "none"
-diagram = { file = "diagrams/bend_check.svg", alt = "The bent tube: the micrometer across the middle of the bend, once in the bend's plane and once square to it; the inside of the bend free of ripples." }
+diagram = { file = "diagrams/bend_check.svg", alt = "The bent tube: the calipers across the middle of the bend, once in the bend's plane and once square to it; the inside of the bend free of ripples." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -629,7 +629,7 @@ inspection = "{{cad.bend_callout}}: no crease, ripple or wrinkle on the inside o
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Diagnostic for a kink starting: mike the O.D. at the middle of the bend across the bend's plane and square to it. A round bend's difference stays within {{process.ovality_max_mm:in.3dot}}; over it, look again for a kink."
+instruction = "Diagnostic for a kink starting: read the O.D. with the calipers at the middle of the bend, across the bend's plane and square to it. A round bend's difference stays within {{process.ovality_max_mm:in.3dot}}; over it, look again for a kink."
 
 [[setups.operations]]
 instruction = "A kink or a crease (the sheet's {{cad.bend_callout}}): scrap the tube. Order another 48 in of the tube (OnlineMetals 7322) and start again at Setup 1; the form is kept."

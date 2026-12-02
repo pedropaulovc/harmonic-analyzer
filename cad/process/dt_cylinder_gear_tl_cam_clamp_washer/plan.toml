@@ -15,7 +15,7 @@
 # .049 thick as parted, too thin to stand out of the 3-jaw over a shim wrap
 # (the MHA-PD-15 regrip), and a stub mandrel's pilot (the MHA-PD-20 route)
 # would have to be shorter than .045 in a 4140 hole. The thickness band is
-# ±.005, so a lap held by the micrometer meets it, and a lapped face is flat
+# ±.005, so a lap held by the calipers meets it, and a lapped face is flat
 # by construction, which is what the washer needs (it must sit flat between
 # the screw head and the brass). The bearing face stays the faced one; it is
 # lapped too only if it rocks (stress let go by the parting).
@@ -71,7 +71,7 @@ regrip_allowance_in = 0.004
 part_kerf_in = 0.075
 # The P1 cutoff blade's width: its record (cad/config/shop-equipment/
 # tools-cutting.toml tools.cutoff-blade-p1 width_in, the makers' 1/16 in).
-# The part-off op mikes the blade's cutting edge and presets the DRO to that.
+# The part-off op reads the blade's cutting edge with the calipers and presets the DRO to that.
 blade_width_in = 0.0625
 parts_per_pull = 1
 # The parting blade's clearance to the jaw fronts.
@@ -154,16 +154,16 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the outside from Z0 back past the parting line to Z{{cad.run_end_z_mm:in.2dot}}: rough to Ø{{cad.outer_rough_dia_mm:in.2dot}}, mike it, then one finish pass to Ø{{cad.outer_dia_mm:in.3dot}} (the band's middle)."
+instruction = "Turn the outside from Z0 back past the parting line to Z{{cad.run_end_z_mm:in.2dot}}: rough to Ø{{cad.outer_rough_dia_mm:in.2dot}}, read it with the calipers, then one finish pass to Ø{{cad.outer_dia_mm:in.3dot}} (the band's middle)."
 settings = "lathe-ar-4140-ht"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Outside Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}, micrometer."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }]
+inspection = "Outside Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}, calipers."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Outside over {{cad.outer_dia_max_in:.2dot}} in Op 20: take another finish pass and mike again. Under {{cad.outer_dia_min_in:.2dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
+instruction = "Outside over {{cad.outer_dia_max_in:.2dot}} in Op 20: take another finish pass and read it again. Under {{cad.outer_dia_min_in:.2dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -194,7 +194,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.3dot}} over the thickness, for the lap. Hands clear: let the washer fall; pick it out of the chip tray only after the spindle has stopped."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.3dot}} over the thickness, for the lap. Hands clear: let the washer fall; pick it out of the chip tray only after the spindle has stopped."
 settings = "lathe-part-4140-ht"
 diagram = { file = "diagrams/part.svg", alt = "To scale: the 1/16 P1 blade plunged to the hole, its tailstock-side face at Z-{{cad.part_off_in:.3dot}}; the washer between it and Z0." }
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
@@ -215,9 +215,9 @@ speed_kind = "other"
 tool = "roll"
 drilling = "none"
 sizing = "other"
-instruction = "Rub the head face on the strip in figure-8 strokes, the pressure light and even, turning the washer a quarter turn every ten strokes, until no parting mark is left anywhere on it. Mike it at four places round the rim."
-inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} at every place, micrometer. Over: more strokes, then mike again."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
+instruction = "Rub the head face on the strip in figure-8 strokes, the pressure light and even, turning the washer a quarter turn every ten strokes, until no parting mark is left anywhere on it. Read it with the calipers at four places round the rim."
+inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} at every place, calipers. Over: more strokes, then read again."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Under {{cad.length_min_in:.3dot}} in Op 70: scrap it; make another from Setup 1, the bar pulled out to {{cad.stickout_in:.2dot}} in again."
@@ -236,4 +236,4 @@ inspection = "It does not rock on either face; no burr stands proud of either fa
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Rocks in Op 100 with a face down: rub that face on the strip as in Op 70, a few strokes at a time, until it lies still; break its two edges again as in Op 90, mike it again (Op 70's band) and check again as in Op 100."
+instruction = "Rocks in Op 100 with a face down: rub that face on the strip as in Op 70, a few strokes at a time, until it lies still; break its two edges again as in Op 90, read it again (Op 70's band) and check again as in Op 100."

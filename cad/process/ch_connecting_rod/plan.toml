@@ -928,11 +928,11 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "First load only: unclamp, lift out the blank against the fixed jaw and mic its ring and shank, then put it back flush and clamp again."
-inspection = "Ring {{cad.ring_far_face_thickness_min_in:.4dot}}–{{cad.ring_far_face_thickness_max_in:.4dot}} thick; shank {{cad.shank_far_face_thickness_min_in:.3dot}}–{{cad.shank_far_face_thickness_max_in:.3dot}} (the micrometers). Ring over: write the excess (the reading − {{cad.ring_far_face_thickness_in:.4dot}}) on this sheet for the later loads; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.ring_far_face_thickness_in:.4dot}})>`, and run ch-connecting-rod-05-finish-2 again. Ring under, or shank outside its band: the load is scrap; touch Z0 on the plate again before the next load."
+instruction = "First load only: unclamp, lift out the blank against the fixed jaw, read its ring and shank, then put it back flush and clamp again."
+inspection = "Ring {{cad.ring_far_face_thickness_min_in:.4dot}}–{{cad.ring_far_face_thickness_max_in:.4dot}} thick (the micrometers); shank {{cad.shank_far_face_thickness_min_in:.3dot}}–{{cad.shank_far_face_thickness_max_in:.3dot}} (the calipers). Ring over: write the excess (the reading − {{cad.ring_far_face_thickness_in:.4dot}}) on this sheet for the later loads; `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.ring_far_face_thickness_in:.4dot}})>`, and run ch-connecting-rod-05-finish-2 again. Ring under, or shank outside its band: the load is scrap; touch Z0 on the plate again before the next load."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.ring_far_face_thickness_band_mm}}" },
-  { gauge = "micrometers", band_mm = "{{cad.shank_far_face_thickness_band_mm}}" },
+  { gauge = "calipers", band_mm = "{{cad.shank_far_face_thickness_band_mm}}" },
 ]
 
 # Not measured: owner (Pedro), 2026-11-22, on full-width passes: "same log

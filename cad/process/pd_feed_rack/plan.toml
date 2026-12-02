@@ -5,7 +5,7 @@
 # its ends milled to the 10.62 length and four #0-80 taps drilled into its
 # flat top, each on a tooth's centre (ON TOOTH CENTRES ±.005).
 #
-# Route: Setup 1 bench, mike the section and saw the piece with the 12 in
+# Route: Setup 1 bench, calipers the section and saw the piece with the 12 in
 # hacksaw. Setup 2 CNC teeth up on one parallel stack against the fixed jaw:
 # the LEFT end .30 in past the jaws' left side, pd-feed-rack-01-left mills it with the
 # cutter's side; re-gripped with the RIGHT end .30 in past the right side,
@@ -388,9 +388,9 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Mike the rack's height (flat top to the tooth crests) and its face width, 1 in from the end."
+instruction = "Calipers the rack's height (flat top to the tooth crests) and its face width, 1 in from the end."
 inspection = "Both {{process.section_min_mm:in.4dot}}–{{process.section_max_mm:in.4dot}}. Outside: do not cut this rack; the holds and the tap line assume it."
-gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.section_min_mm}}", "{{process.section_max_mm}}"] }]
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.section_min_mm}}", "{{process.section_max_mm}}"] }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -653,6 +653,6 @@ inspection = "No burr at either end; the teeth at the ends unbent."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Hole 1's inset: the #0-80 screw run into it; the calipers from the front face over its thread, less half the screw's miked thread."
+instruction = "Hole 1's inset: the #0-80 screw run into it; the calipers from the front face over its thread, less half the screw's thread read with the calipers."
 inspection = "{{cad.tap_1_inset_min_in:.3dot}}–{{cad.tap_1_inset_max_in:.3dot}} from the front face. The other holes are on the same Y0, not gauged. Outside: scrap it and saw another piece (Setup 1)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.tap_1_inset_band_mm}}" }]

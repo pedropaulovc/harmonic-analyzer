@@ -2,13 +2,13 @@
 # (owner ruling 2026-11-21: turned parts get lathe travelers, no NC). Route
 # chosen for speed: the outside is the 7/16 in C36000 bar as supplied (.4375,
 # inside the drawing's .43-.45 band; registry: O.D. as supplied), so nothing
-# is turned. Setup 1 on the bar: mike the bar, face the end (Z0), spot, drill
+# is turned. Setup 1 on the bar: calipers the bar, face the end (Z0), spot, drill
 # #10 (.1935, inside the .193-.197 DRILL THRU) through and past the parting
 # line, part off .02 long. Setup 2: the spacer turned round, the faced end
 # .40 in the 3-jaw over a shim wrap, the parted end out. Nothing seats it
 # axially (the jaw tips may stand proud of the chuck face), so the length is
-# set from the micrometer, not from a stop: mike the length at the outer rim,
-# touch the AR lightly at that rim and preset the DRO to the miked length less
+# set from the calipers, not from a stop: calipers the length at the outer rim,
+# touch the AR lightly at that rim and preset the DRO to that length less
 # the .732 nominal, face to Z0 in one setting. The length prints .732 at the
 # title block's .727-.737 (owner ruling 2026-11-21: MHA-MG-00 gauges the
 # axle's press from the spacer's outer face), so one preset holds it. Bench:
@@ -52,7 +52,7 @@ regrip_allowance_in = 0.02
 part_kerf_in = 0.075
 # The P1 cutoff blade's width: its record (cad/config/shop-equipment/
 # tools-cutting.toml tools.cutoff-blade-p1 width_in, the makers' 1/16 in).
-# The part-off op mikes the blade's cutting edge and presets the DRO to that.
+# The part-off op reads the blade's cutting edge with the calipers and presets the DRO to that.
 blade_width_in = 0.0625
 parts_per_pull = 1
 # The parting blade's clearance to the jaw fronts.
@@ -103,9 +103,9 @@ lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Mike the bar where the spacer will come from: every reading {{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}, else stop (the outside is left as supplied)."
+instruction = "Calipers across the bar where the spacer will come from: every reading {{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}, else stop (the outside is left as supplied)."
 inspection = "Bar Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }]
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -147,7 +147,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.4dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 2. Hands clear: let the spacer fall; pick it up from the bed or the chip tray only after the spindle has stopped."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.4dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 2. Hands clear: let the spacer fall; pick it up from the bed or the chip tray only after the spindle has stopped."
 settings = "lathe-part-c360"
 diagram = { file = "diagrams/part.svg", alt = "The 1/16 in parting blade fed in from the operator's side, its tailstock-side face at Z-{{cad.part_off_in:.3dot}}, the #10 hole through the spacer." }
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
@@ -159,7 +159,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in in the jaws from the Setup 1 faced end (a pencil line that far from it at the jaw fronts); the parted end {{cad.outer_stickout_far_mm:in.2dot}} in out. Nothing seats the spacer axially: the jaw tips may stand proud of the chuck face."
-datum = "Z0: the parted face, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end, preset from the length miked in Op 60; the setting error, about .0005 either way, plus a touch mark of at most .001, which only shortens it, stays well inside the {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} band."
+datum = "Z0: the parted face, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end, preset from the length read in Op 60; the setting error, about .001 either way, plus a touch mark of at most .001, which only shortens it, stays well inside the {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} band."
 diagram = { file = "diagrams/regrip.svg", alt = "The spacer turned round, its faced end {{process.regrip_grip_in:.2dot}} in the jaws over the brass shim wrap with nothing behind it; the AR tool faces the parted end to length, fed in to the centre." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
@@ -169,16 +169,16 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Mike the length at the outer rim; write it down (about {{cad.part_off_in:.3dot}} the first time). Chuck it; spindle running, touch the AR lightly on the parted end's outer rim, a mark no deeper than .001, and set DRO Z to that length less {{cad.length_nominal_in:.3dot}}. Face in light skims to Z0; unchuck and mike at the rim."
+instruction = "Calipers the length at the outer rim; write it down (about {{cad.part_off_in:.3dot}} the first time). Chuck it; spindle running, touch the AR lightly on the parted end's outer rim, a mark no deeper than .001, and set DRO Z to that length less {{cad.length_nominal_in:.3dot}}. Face in light skims to Z0; unchuck and calipers it at the rim."
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
-inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} across the faces, micrometer."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
+inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} across the faces, calipers."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If over {{cad.length_max_in:.3dot}} in Op 60: chuck it again and face it as in Op 60 from that reading (re-touch, preset, face to Z0), then mike it again."
+instruction = "If over {{cad.length_max_in:.3dot}} in Op 60: chuck it again and face it as in Op 60 from that reading (re-touch, preset, face to Z0), then calipers it again."
 
 [[setups]]
 machine_kind = "other"

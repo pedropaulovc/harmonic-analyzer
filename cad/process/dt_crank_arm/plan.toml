@@ -579,7 +579,7 @@ inspection = "Leg {{cad.hub_seat_mouth_chamfer_min_in:.3dot}}–{{cad.hub_seat_m
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.hub_seat_mouth_chamfer_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Anchor edge offset: a #50 shank in the anchor hole; calipers from the T edge to the shank's far side, less half the shank's miked diameter."
+instruction = "Anchor edge offset: a #50 shank in the anchor hole; calipers from the T edge to the shank's far side, less half the shank's diameter, read with the calipers."
 inspection = "Anchor {{cad.anchor_tap_edge_offset_min_in:.3dot}}–{{cad.anchor_tap_edge_offset_max_in:.3dot}} from the T edge. Out: scrap the arm (a hole cannot move) and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.anchor_tap_edge_offset_band_mm}}" }]
 

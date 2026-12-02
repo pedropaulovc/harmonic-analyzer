@@ -96,7 +96,7 @@ blade_width_in = 0.0625
 part_kerf_in = 0.075
 # Turning: shop settings.lathe-ar-c360 (sourced there).
 # The groove: the groover's half width, its record's R.024 nose (.048
-# wide; a stock 3/64 nose is .0469). Op 40 mikes the tool and sets the DRO
+# wide; a stock 3/64 nose is .0469). Op 40 reads the tool with the calipers and sets the DRO
 # to half its reading with its chuck-side flank on the face, so the DRO
 # reads its arc's centre; this is the figure the op quotes.
 form_half_width_in = 0.024
@@ -238,9 +238,9 @@ instruction = "Turn the spigot to Z−{{cad.spigot_length_in:.3dot}}: rough to �
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.spigot_dia_mm}}"
-inspection = "Spigot Ø{{cad.spigot_dia_min_in:.3dot}}–{{cad.spigot_dia_max_in:.3dot}} (micrometer, at both ends of it); its length, the spigot face to the shoulder, {{cad.spigot_length_min_in:.3dot}}–{{cad.spigot_length_max_in:.3dot}} (the calipers' depth rod from the face to the shoulder)."
+inspection = "Spigot Ø{{cad.spigot_dia_min_in:.3dot}}–{{cad.spigot_dia_max_in:.3dot}} (calipers, at both ends of it); its length, the spigot face to the shoulder, {{cad.spigot_length_min_in:.3dot}}–{{cad.spigot_length_max_in:.3dot}} (the calipers' depth rod from the face to the shoulder)."
 gauge_checks = [
-  { gauge = "micrometers", band_mm = "{{cad.spigot_dia_band_mm}}" },
+  { gauge = "calipers", band_mm = "{{cad.spigot_dia_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.spigot_length_band_mm}}" },
 ]
 
@@ -254,7 +254,7 @@ speed_kind = "spindle"
 tool = "form"
 drilling = "none"
 sizing = "other"
-instruction = "Mike the groover across its nose (about .048) and set it on centre height, square to the axis. Bring it past the spigot face, its chuck-side flank onto the face, and set the DRO Z there to half your reading (about {{process.form_half_width_in:.3dot}}): the DRO then reads the centre of its arc. Move to Z−{{cad.groove_station_in:.3dot}}, the groove's centre ({{cad.groove_station_min_in:.3dot}}–{{cad.groove_station_max_in:.3dot}} from the face)."
+instruction = "Read the groover across its nose with the calipers (about .048) and set it on centre height, square to the axis. Bring it past the spigot face, its chuck-side flank onto the face, and set the DRO Z there to half your reading (about {{process.form_half_width_in:.3dot}}): the DRO then reads the centre of its arc. Move to Z−{{cad.groove_station_in:.3dot}}, the groove's centre ({{cad.groove_station_min_in:.3dot}}–{{cad.groove_station_max_in:.3dot}} from the face)."
 settings = "fixture-form-r024-c360"
 cut_diameter_mm = "{{cad.spigot_dia_mm}}"
 
@@ -400,7 +400,7 @@ lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 11.1125, stock_diamete
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Bring the blade's chuck-side face onto the spigot face and set DRO Z to the blade's width as you mike it across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face."
+instruction = "Bring the blade's chuck-side face onto the spigot face and set DRO Z to the blade's width as you read it across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face."
 
 [[setups.operations]]
 cut_kind = "other"

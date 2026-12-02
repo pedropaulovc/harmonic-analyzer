@@ -9,7 +9,7 @@
 # parting line, spot, drill #25, tap #10-24 with the plug then the bottoming
 # tap from the tailstock, part off .02 long. Setup 3, the plug turned round
 # on its head over a shim wrap: measure the MHA-SM-01 bore (note 1 turns the
-# spigot to it), mike the parted plug's length, then touch the AR on the
+# spigot to it), read the parted plug's length with the calipers, then touch the AR on the
 # parted end and preset the DRO from that length, so Z is measured from the
 # head-end face, the end the drawing dimensions the length and the shoulder
 # from; face to length and turn the spigot to the measured bore less the
@@ -61,7 +61,7 @@ centre_spot_dia_in = 0.12
 part_kerf_in = 0.075
 # The P1 cutoff blade's width: its record (cad/config/shop-equipment/
 # tools-cutting.toml tools.cutoff-blade-p1 width_in, the makers' 1/16 in).
-# The part-off op mikes the blade's cutting edge and presets the DRO to that.
+# The part-off op reads the blade's cutting edge with the calipers and presets the DRO to that.
 blade_width_in = 0.0625
 parts_per_pull = 1
 # The parting blade's clearance to the jaw fronts.
@@ -184,8 +184,8 @@ instruction = "Turn Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Head Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}, by micrometer."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }]
+inspection = "Head Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}, calipers."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -242,7 +242,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 3."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 3."
 diagram = { file = "diagrams/bar-part.svg", alt = "The bar in the 3-jaw, the head turned, drilled and tapped: the parting blade at the parting line, fed in." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
@@ -253,9 +253,9 @@ title = "Turned round on the head: face to length, turn the spigot"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a shim wrap on the head, {{process.regrip_grip_in:.2dot}} in of it in the jaws from the head end; the parted end {{cad.outer_stickout_far_mm:in.2dot}} in out. Nothing seats the plug axially: Op 100 locates the head-end face by the miked length instead."
-datum = "The head-end face (in the jaws), located through the miked length: Op 100 presets the DRO so the head-end face is Z-{{cad.length_in:.3dot}} and the faced spigot end Z0. The length and the shoulder are both cut from that face, as the drawing dimensions them; the setting error, about .002 (the micrometer reading and the tool's touch on the face), stays inside their {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} and {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}} bands."
-diagram = { file = "diagrams/regrip.svg", alt = "The plug turned round, its head in the jaws over a shim wrap: the AR tool facing the parted end to length from the miked head-end face, the setup's first cut." }
+holding = "3-jaw over a shim wrap on the head, {{process.regrip_grip_in:.2dot}} in of it in the jaws from the head end; the parted end {{cad.outer_stickout_far_mm:in.2dot}} in out. Nothing seats the plug axially: Op 100 locates the head-end face by the length read instead."
+datum = "The head-end face (in the jaws), located through the length read: Op 100 presets the DRO so the head-end face is Z-{{cad.length_in:.3dot}} and the faced spigot end Z0. The length and the shoulder are both cut from that face, as the drawing dimensions them; the setting error, about .003 (the calipers reading and the tool's touch on the face), stays inside their {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} and {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}} bands."
+diagram = { file = "diagrams/regrip.svg", alt = "The plug turned round, its head in the jaws over a shim wrap: the AR tool facing the parted end to length from the head-end face, located through the length read, the setup's first cut." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.outer_regrip_jaw_z_far_mm}}" }
 
@@ -265,7 +265,7 @@ speed_kind = "other"
 drilling = "none"
 sizing = "other"
 tool = "telescoping-gauges-starrett-s579gz"
-instruction = "Measure the MHA-SM-01 tube's bore at its end with a telescoping gauge and the micrometer and write it on this sheet: the spigot is that bore less {{cad.step_clearance_min_in:.3dot}}–{{cad.step_clearance_max_in:.3dot}} (drawing note 1). Before chucking the plug, mike its length with the micrometer's spindle on the parted end's outer rim, clear of any parting pip at its centre, and write it on this sheet as L0 (about {{cad.part_off_in:.2dot}})."
+instruction = "Measure the MHA-SM-01 tube's bore at its end with a telescoping gauge and the micrometer and write it on this sheet: the spigot is that bore less {{cad.step_clearance_min_in:.3dot}}–{{cad.step_clearance_max_in:.3dot}} (drawing note 1). Before chucking the plug, read its length with the calipers, the jaw tips on the parted end's outer rim, clear of any parting pip at its centre, and write it on this sheet as L0 (about {{cad.part_off_in:.2dot}})."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -340,12 +340,12 @@ sizing = "other"
 instruction = "Deburr: break the outside edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, and the thread's mouth; leave the spigot's diameter, the shoulder face and its sharp root otherwise untouched (they bond into MHA-SM-01, whose arm end seats on the shoulder)."
 
 [[setups.operations]]
-instruction = "Mike the length across both ends. Measure the head length, from the head-end face to the shoulder face, with the calipers' outside jaws across the head."
+instruction = "Calipers: the length across both ends, then the head length, from the head-end face to the shoulder face, with the outside jaws across the head."
 inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}; head length (head-end face to shoulder) {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}}."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.shoulder_band_mm}}" }]
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.shoulder_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Long overall (Op 160): mike a new L0 as in Op 90 (the bore record stands), then Op 100 with it (the shoulder untouched), Op 150 (the spigot end's edge broken again) and Op 160. Short overall or head length out (Op 160), or spigot under the recorded bore less {{cad.step_clearance_max_in:.3dot}} (Op 110): scrap; make another from a new sawn piece (Setups 1 and 2)."
+instruction = "Long overall (Op 160): read a new L0 as in Op 90 (the bore record stands), then Op 100 with it (the shoulder untouched), Op 150 (the spigot end's edge broken again) and Op 160. Short overall or head length out (Op 160), or spigot under the recorded bore less {{cad.step_clearance_max_in:.3dot}} (Op 110): scrap; make another from a new sawn piece (Setups 1 and 2)."
 
 [[setups.operations]]
 instruction = "Wipe the plug clean, then a light film of {{fluid.finish}} over the head and into the tapped hole (finish: bare, oiled); leave the spigot and the shoulder dry and clean for the Loctite 638 bond."

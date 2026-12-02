@@ -7,7 +7,7 @@
 # blank (ends upright, edges on edge, faces lying), then the window and the
 # thumb-screw tap.
 #
-# Route: saw and mic the bar; Setups 2-3 upright on the 1 in parallels,
+# Route: saw the bar, read it on the calipers; Setups 2-3 upright on the 1 in parallels,
 # gripped on the bar's two wide faces: face the top end T (pn-pen-frame-01-top-end), turn over,
 # face the bottom end to the height (pn-pen-frame-02-height); Setups 4-5 on edge on the same
 # parallels, gripped on the same faces: skim the left face L (pn-pen-frame-03-left-face), turn
@@ -106,7 +106,7 @@ edge_level_mm = 31.242
 face_level_mm = 9.017
 face_step_max_mm = 1.27
 # pn-pen-frame-03-left-face and pn-pen-frame-05-back-face skim L and the back face at a fixed height above the
-# parallels (the nominal bar less the .020 skim): the bar is miked before
+# parallels (the nominal bar less the .020 skim): the bar is read on the calipers before
 # Setup 2 and must give each skim at least bar_skim_min_mm (.005 in, the
 # least that cleans the extruded skin, as the V block plan's window) and at
 # most one face level (face_step_max_mm). cam.py checks the windows.
@@ -304,11 +304,11 @@ inspection = "Blank {{process.blank_length_min_in:.2f}}–{{process.blank_length
 gauge_checks = [{ gauge = "calipers", band_mm = [41.91, 44.45] }]
 
 [[setups.operations]]
-instruction = "Mic the blank's thickness (across the wide faces) and width (across the narrow faces), each at both ends. Setups 4 and 6 skim L and BK at a fixed height above the parallels: these windows give each skim {{process.bar_skim_min_mm:in.3dot}}–{{process.face_step_max_mm:in.3dot}}."
-inspection = "Thickness {{process.bar_thick_min_mm:in.3dot}}–{{process.bar_thick_max_mm:in.3dot}} and width {{process.bar_width_min_mm:in.3dot}}–{{process.bar_width_max_mm:in.3dot}}, micrometers. Outside either: the bar is not the 3/8 × 1-1/4 these programs are posted for; do not cut this blank: saw one from bar inside both bands."
+instruction = "Calipers: the blank's thickness (across the wide faces) and width (across the narrow faces), each at both ends. Setups 4 and 6 skim L and BK at a fixed height above the parallels: these windows give each skim {{process.bar_skim_min_mm:in.3dot}}–{{process.face_step_max_mm:in.3dot}}."
+inspection = "Thickness {{process.bar_thick_min_mm:in.3dot}}–{{process.bar_thick_max_mm:in.3dot}} and width {{process.bar_width_min_mm:in.3dot}}–{{process.bar_width_max_mm:in.3dot}}, calipers. Outside either: the bar is not the 3/8 × 1-1/4 these programs are posted for; do not cut this blank: saw one from bar inside both bands."
 gauge_checks = [
-  { gauge = "micrometers", band_mm = ["{{process.bar_thick_min_mm}}", "{{process.bar_thick_max_mm}}"] },
-  { gauge = "micrometers", band_mm = ["{{process.bar_width_min_mm}}", "{{process.bar_width_max_mm}}"] },
+  { gauge = "calipers", band_mm = ["{{process.bar_thick_min_mm}}", "{{process.bar_thick_max_mm}}"] },
+  { gauge = "calipers", band_mm = ["{{process.bar_width_min_mm}}", "{{process.bar_width_max_mm}}"] },
 ]
 
 [[setups]]
@@ -327,7 +327,7 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, 44.45], clamp_mm = [0,
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0 the bar's axis: 3D probe on the fixed jaw and on the blank's left and right edges."
-instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y<half the miked 3/8 thickness − .0549>`; for .375, Y.1326. X: its ball .10 below the sawn top, on the blank's LEFT edge toward +X, `G10 L20 P1 X0`; on its RIGHT edge toward −X, `G10 L20 P1 X<half the DRO X reading>`."
+instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y<half the 3/8 thickness read in Op 20 − .0549>`; for .375, Y.1326. X: its ball .10 below the sawn top, on the blank's LEFT edge toward +X, `G10 L20 P1 X0`; on its RIGHT edge toward −X, `G10 L20 P1 X<half the DRO X reading>`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced top end, the sawn top's high point less the {{process.end_skim_mm:in.3dot}} skim."
@@ -373,10 +373,10 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run pn-pen-frame-02-height (`M6 T1`; set 2800): face the sawn end down to Z {{cad.top_face_height_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.upright_top_max_mm:in.3dot}} (the longest blank: a shorter one cuts air first). Unclamp; mic the height. This end is B, the bottom end the tap goes into: mark it."
+instruction = "Run pn-pen-frame-02-height (`M6 T1`; set 2800): face the sawn end down to Z {{cad.top_face_height_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.upright_top_max_mm:in.3dot}} (the longest blank: a shorter one cuts air first). Unclamp; read the height with the calipers. This end is B, the bottom end the tap goes into: mark it."
 settings = "pn-em-half-c360"
-inspection = "Height {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}}, T to B, miked at both edges."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.top_face_height_band_mm}}" }]
+inspection = "Height {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}}, T to B, calipers at both edges."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.top_face_height_band_mm}}" }]
 milling_cuts = [
   { name = "height", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.upright_top_max_mm}}" },
 ]
@@ -442,10 +442,10 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run pn-pen-frame-04-width (`M6 T1`; set 2800): face the edge up down to Z {{cad.right_face_width_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}. Unclamp; mic the width."
+instruction = "Run pn-pen-frame-04-width (`M6 T1`; set 2800): face the edge up down to Z {{cad.right_face_width_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}. Unclamp; read the width with the calipers."
 settings = "pn-em-half-c360"
-inspection = "Width {{cad.right_face_width_min_in:.3dot}}–{{cad.right_face_width_max_in:.3dot}}, L to the right face, miked near both ends."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.right_face_width_band_mm}}" }]
+inspection = "Width {{cad.right_face_width_min_in:.3dot}}–{{cad.right_face_width_max_in:.3dot}}, L to the right face, calipers near both ends."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.right_face_width_band_mm}}" }]
 milling_cuts = [
   { name = "width", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{cad.top_face_height_mm}}"] },
 ]
@@ -621,7 +621,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Still clamped: mic the #43 drill's shank and stand it shank-down in the hole. The calipers' outside jaws from L over the shank, less half the shank's Ø: the hole from L. The same from BK (it stands above the fixed jaw) over the shank: the hole from BK."
+instruction = "Still clamped: read the #43 drill's shank with the calipers and stand it shank-down in the hole. The calipers' outside jaws from L over the shank, less half the shank's Ø: the hole from L. The same from BK (it stands above the fixed jaw) over the shank: the hole from BK."
 inspection = "Hole from L {{cad.thumb_screw_tap_station_min_in:.3dot}}–{{cad.thumb_screw_tap_station_max_in:.3dot}}; from BK {{cad.thumb_screw_tap_depth_station_min_in:.3dot}}–{{cad.thumb_screw_tap_depth_station_max_in:.3dot}} (with the depth inside its band this keeps the thread's wall to each face at least {{process.tap_wall_min_mm:in.3dot}}, the drawing's WALL MIN). Outside either: the hole is drilled off its place: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.thumb_screw_tap_station_band_mm}}" },

@@ -409,10 +409,10 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Mic the bar's thickness at three places along the blank's length, and calipers across its width."
-inspection = "Thickness {{process.bar_thickness_min_in:.3dot}}–{{process.bar_thickness_max_in:.3dot}} everywhere (micrometers); width {{process.bar_width_min_in:.3dot}}–{{process.bar_width_max_in:.3dot}} (calipers). Every program assumes this bar. Either outside its band: do not saw there; take the blank from a stretch of bar inside both bands."
+instruction = "Calipers across the bar's thickness at three places along the blank's length, and across its width."
+inspection = "Thickness {{process.bar_thickness_min_in:.3dot}}–{{process.bar_thickness_max_in:.3dot}} everywhere; width {{process.bar_width_min_in:.3dot}}–{{process.bar_width_max_in:.3dot}}. Every program assumes this bar. Either outside its band: do not saw there; take the blank from a stretch of bar inside both bands."
 gauge_checks = [
-  { gauge = "micrometers", band_mm = ["{{process.bar_thickness_min_mm}}", "{{process.bar_thickness_max_mm}}"] },
+  { gauge = "calipers", band_mm = ["{{process.bar_thickness_min_mm}}", "{{process.bar_thickness_max_mm}}"] },
   { gauge = "calipers", band_mm = ["{{process.bar_width_min_mm}}", "{{process.bar_width_max_mm}}"] },
 ]
 
@@ -613,11 +613,11 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-magnifying-bracket-04-low (`M6 T1`; set 2650): face L down to Z {{cad.high_side_width_mm:in.4dot}}, {{process.low_skim_mm:in.3dot}} off; then the notch down to Z {{process.notch_through_mm:in.3dot}}, through mg-magnifying-bracket-03-notch's, in {{process.notch_level_mm:in.3dot}} levels; last, the foot's underside pass (climb). The notch opens both mounting holes. Unclamp; mic the width; calipers the foot; each mounting hole from L: calipers from L over the {{cad.mounting_hole_1_dia_min_in:.3dot}} pin gauge in it, less half its Ø. Mark this face L."
+instruction = "Run mg-magnifying-bracket-04-low (`M6 T1`; set 2650): face L down to Z {{cad.high_side_width_mm:in.4dot}}, {{process.low_skim_mm:in.3dot}} off; then the notch down to Z {{process.notch_through_mm:in.3dot}}, through mg-magnifying-bracket-03-notch's, in {{process.notch_level_mm:in.3dot}} levels; last, the foot's underside pass (climb). The notch opens both mounting holes. Unclamp; calipers the width and the foot; each mounting hole from L: calipers from L over the {{cad.mounting_hole_1_dia_min_in:.3dot}} pin gauge in it, less half its Ø. Mark this face L."
 settings = "endmill-carbide-3fl-1-2-1018-cf"
-inspection = "Width {{cad.high_side_width_min_in:.3dot}}–{{cad.high_side_width_max_in:.3dot}}, L to H, miked on the neck and on the foot. Foot {{cad.foot_underside_thickness_min_in:.3dot}}–{{cad.foot_underside_thickness_max_in:.3dot}} thick (the seat to the underside), calipers beside F; no step where the two halves meet. Each mounting hole {{cad.mounting_hole_1_lateral_min_in:.3dot}}–{{cad.mounting_hole_1_lateral_max_in:.3dot}} from L: facing L moves them, so they are gauged here, while L can still come down."
+inspection = "Width {{cad.high_side_width_min_in:.3dot}}–{{cad.high_side_width_max_in:.3dot}}, L to H, on the neck and on the foot. Foot {{cad.foot_underside_thickness_min_in:.3dot}}–{{cad.foot_underside_thickness_max_in:.3dot}} thick (the seat to the underside), calipers beside F; no step where the two halves meet. Each mounting hole {{cad.mounting_hole_1_lateral_min_in:.3dot}}–{{cad.mounting_hole_1_lateral_max_in:.3dot}} from L: facing L moves them, so they are gauged here, while L can still come down."
 gauge_checks = [
-  { gauge = "micrometers", band_mm = "{{cad.high_side_width_band_mm}}" },
+  { gauge = "calipers", band_mm = "{{cad.high_side_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.foot_underside_thickness_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.mounting_hole_1_lateral_band_mm}}" },
 ]
@@ -684,10 +684,10 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-magnifying-bracket-05-neck (`M6 T1`; set 2650): face the neck down to Z {{cad.neck_inner_face_thickness_mm:in.4dot}} in {{process.neck_level_mm:in.3dot}} levels, each in passes from the nose end to the foot's underside; the end mill's corner takes off mg-magnifying-bracket-03-notch's R.25 there. Unclamp; mic the neck."
+instruction = "Run mg-magnifying-bracket-05-neck (`M6 T1`; set 2650): face the neck down to Z {{cad.neck_inner_face_thickness_mm:in.4dot}} in {{process.neck_level_mm:in.3dot}} levels, each in passes from the nose end to the foot's underside; the end mill's corner takes off mg-magnifying-bracket-03-notch's R.25 there. Unclamp; calipers the neck."
 settings = "endmill-carbide-3fl-1-2-1018-cf"
-inspection = "Neck {{cad.neck_inner_face_thickness_min_in:.3dot}}–{{cad.neck_inner_face_thickness_max_in:.3dot}} thick (O to the inner face), miked by the nose and by the foot. Visual: no trace of mg-magnifying-bracket-03-notch's R.25 left in the inside corner under the foot; the end mill's sharp corner leaves it inside R.040 max."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.neck_inner_face_thickness_band_mm}}" }]
+inspection = "Neck {{cad.neck_inner_face_thickness_min_in:.3dot}}–{{cad.neck_inner_face_thickness_max_in:.3dot}} thick (O to the inner face), calipers by the nose and by the foot. Visual: no trace of mg-magnifying-bracket-03-notch's R.25 left in the inside corner under the foot; the end mill's sharp corner leaves it inside R.040 max."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.neck_inner_face_thickness_band_mm}}" }]
 milling_cuts = [
   { name = "neck", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.neck_level_mm}}", radial_woc_mm = 3.833, traverse_mm = ["{{cad.foot_underside_thickness_mm}}", "{{process.part_length_max_mm}}"] },
 ]

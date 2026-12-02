@@ -259,7 +259,7 @@ flange_jaw_top_mm = -6.1087
 # the owned pack of hardware.ch-rocker-arm-tl-vn-oblique-bracket-screw), its
 # head Ø.270 x .164 at most and its major .164 (ASME B18.3, #8), through one
 # brass #10 washer, .200 x .438 (McMaster 92916A480, from the owned pack of
-# hardware.mg-vn-wheel-axle-back-washer), miked at most 1/16 thick in Op 200
+# hardware.mg-vn-wheel-axle-back-washer), read at most 1/16 thick on the calipers in Op 200
 # (its thickness is not on record). Pushed aside on the screw the washer
 # reaches .237 from the axis, inside the #2 centre drill's body at the holes
 # (.256), and bears on the spigot's end outside the largest bore; the head's
@@ -471,12 +471,12 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the flange from Z0 back to Z-{{process.flange_run_in:.2dot}}, past the parting line: rough to Ø.85, then finish in light passes, miking between them, to Ø{{cad.flange_dia_in:.3dot}} (the band's middle)."
+instruction = "Turn the flange from Z0 back to Z-{{process.flange_run_in:.2dot}}, past the parting line: rough to Ø.85, then finish in light passes, the calipers between them, to Ø{{cad.flange_dia_in:.3dot}} (the band's middle)."
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.flange_dia_mm}}"
-inspection = "Flange Ø{{cad.flange_dia_min_in:.3dot}}–{{cad.flange_dia_max_in:.3dot}}, micrometer."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.flange_dia_band_mm}}" }]
+inspection = "Flange Ø{{cad.flange_dia_min_in:.3dot}}–{{cad.flange_dia_max_in:.3dot}}, calipers."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flange_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -484,16 +484,16 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the step from Z0 back to Z-{{process.flange_front_z_mm:in.3dot}} by the DRO: rough to Ø.55, then finish in light passes, miking between them, to Ø{{cad.step_dia_in:.3dot}}. Face the shoulder square out to the flange's rim: this is the flange's front face."
+instruction = "Turn the step from Z0 back to Z-{{process.flange_front_z_mm:in.3dot}} by the DRO: rough to Ø.55, then finish in light passes, the calipers between them, to Ø{{cad.step_dia_in:.3dot}}. Face the shoulder square out to the flange's rim: this is the flange's front face."
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
-inspection = "Step Ø{{cad.step_dia_min_in:.3dot}}–{{cad.step_dia_max_in:.3dot}}, micrometer; the shoulder (an in-process target) at {{process.flange_front_z_mm:in.3dot}} ±.002 from Z0, the AR touched on it reading the DRO: Op 110 then faces the flange to size with the spigot in its band."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_dia_band_mm}}" }]
+inspection = "Step Ø{{cad.step_dia_min_in:.3dot}}–{{cad.step_dia_max_in:.3dot}}, calipers; the shoulder (an in-process target) at {{process.flange_front_z_mm:in.3dot}} ±.002 from Z0, the AR touched on it reading the DRO: Op 110 then faces the flange to size with the spigot in its band."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.step_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If a diameter is over its band in Ops 20–30: another finish pass, mike again; if a shoulder is short: face on to its Z; then Op 50. If a diameter is under its band, or a shoulder past its Z by more than its band: part the turned length off as scrap and start again at Op 10."
+instruction = "If a diameter is over its band in Ops 20–30: another finish pass, the calipers again; if a shoulder is short: face on to its Z; then Op 50. If a diameter is under its band, or a shoulder past its Z by more than its band: part the turned length off as scrap and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -501,7 +501,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over the overall, for Setup 2. Let the hub fall into the chip tray."
+instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over the overall, for Setup 2. Let the hub fall into the chip tray."
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.flange_dia_mm}}"
 diagram = { file = "diagrams/bar-part.svg", alt = "To scale: the hub's flange and step turned on the bar; the P1 blade, drawn 1/16 wide, its tailstock-side face .374 from Z0, cutting in from the front; hatched, the slot it cuts." }
@@ -579,12 +579,12 @@ instruction = "Write F = T (Op 80) less {{cad.flange_front_face_thickness_mm:in.
 settings = "lathe-sharp-nose-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.spigot_dia_ref_mm}}"
-inspection = "The reamed MHA-PD-06 disc on the spigot to the flange, the carriage DTI on a tooth's top; push the disc to and from the DTI, hub still: the reading's change S {{cad.spigot_diametral_clearance_min_in:.3dot}}–{{cad.spigot_diametral_clearance_max_in:.3dot}}. Flange face Z-{{cad.spigot_length_min_in:.3dot}} to Z-{{cad.spigot_length_max_in:.3dot}}, tool point on it; flange {{cad.flange_front_face_thickness_min_in:.3dot}}–{{cad.flange_front_face_thickness_max_in:.3dot}} thick at the rim, micrometer."
-gauge_checks = [{ gauge = "dti", band_mm = "{{cad.spigot_diametral_clearance_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.flange_front_face_thickness_band_mm}}" }]
+inspection = "The reamed MHA-PD-06 disc on the spigot to the flange, the carriage DTI on a tooth's top; push the disc to and from the DTI, hub still: the reading's change S {{cad.spigot_diametral_clearance_min_in:.3dot}}–{{cad.spigot_diametral_clearance_max_in:.3dot}}. Flange face Z-{{cad.spigot_length_min_in:.3dot}} to Z-{{cad.spigot_length_max_in:.3dot}}, tool point on it; flange {{cad.flange_front_face_thickness_min_in:.3dot}}–{{cad.flange_front_face_thickness_max_in:.3dot}} thick at the rim, calipers."
+gauge_checks = [{ gauge = "dti", band_mm = "{{cad.spigot_diametral_clearance_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flange_front_face_thickness_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the disc does not go on in Op 110: feed in .0005 (.001 off the diameter), a spring pass, try again. If its shake S is under {{cad.spigot_diametral_clearance_min_in:.3dot}}: feed in half of ({{process.spigot_aim_shake_in:.3dot}} less S), a spring pass, try again. Once S reads in its band, finish Op 110: face the flange's rear face at Z-F. The face short of Z-{{cad.spigot_length_min_in:.3dot}} or the flange over {{cad.flange_front_face_thickness_max_in:.3dot}}: face on until the flange mikes {{cad.flange_front_face_thickness_mm:in.3dot}}, never past Z-{{cad.spigot_length_max_in:.3dot}}; then Op 130. The shake over {{cad.spigot_diametral_clearance_max_in:.3dot}}, the face past Z-{{cad.spigot_length_max_in:.3dot}}, the flange under {{cad.flange_front_face_thickness_min_in:.3dot}}, or still over {{cad.flange_front_face_thickness_max_in:.3dot}} with the face at Z-{{cad.spigot_length_max_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
+instruction = "If the disc does not go on in Op 110: feed in .0005 (.001 off the diameter), a spring pass, try again. If its shake S is under {{cad.spigot_diametral_clearance_min_in:.3dot}}: feed in half of ({{process.spigot_aim_shake_in:.3dot}} less S), a spring pass, try again. Once S reads in its band, finish Op 110: face the flange's rear face at Z-F. The face short of Z-{{cad.spigot_length_min_in:.3dot}} or the flange over {{cad.flange_front_face_thickness_max_in:.3dot}}: face on until the calipers give the flange as {{cad.flange_front_face_thickness_mm:in.3dot}}, never past Z-{{cad.spigot_length_max_in:.3dot}}; then Op 130. The shake over {{cad.spigot_diametral_clearance_max_in:.3dot}}, the face past Z-{{cad.spigot_length_max_in:.3dot}}, the flange under {{cad.flange_front_face_thickness_min_in:.3dot}}, or still over {{cad.flange_front_face_thickness_max_in:.3dot}} with the face at Z-{{cad.spigot_length_max_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -662,9 +662,9 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Load the hub on the mandrel as Holding. `G54` Z0: the flange's rear face, the 3D probe at X0 Y.3150, clear of the spigot, the washer and the holes."
-instruction_detailed = "Mike the washer before it goes on. 3D probe in (console `M6 T99`), Z clear of the work and the screw's head; MDI `G0 X0 Y.3150`, ball over the flange's rear face: `G10 L20 P1 Z0`. Probe out; console `M6 T1` (#2 centre drill), at least {{process.flange_tool_out_min_in:.2dot}} out of the chuck."
-inspection = "Washer {{process.clamp_washer_max_mm:in.3dot}} or under thick, micrometer: the moves between holes clear the screw's head over it. Thicker: take another from the pack."
-gauge_checks = [{ gauge = "micrometers", band_mm = [0.0, "{{process.clamp_washer_max_mm}}"] }]
+instruction_detailed = "The calipers on the washer before it goes on. 3D probe in (console `M6 T99`), Z clear of the work and the screw's head; MDI `G0 X0 Y.3150`, ball over the flange's rear face: `G10 L20 P1 Z0`. Probe out; console `M6 T1` (#2 centre drill), at least {{process.flange_tool_out_min_in:.2dot}} out of the chuck."
+inspection = "Washer {{process.clamp_washer_max_mm:in.3dot}} or under thick, calipers: the moves between holes clear the screw's head over it. Thicker: take another from the pack."
+gauge_checks = [{ gauge = "calipers", band_mm = [0.0, "{{process.clamp_washer_max_mm}}"] }]
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -718,7 +718,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.step_dia_mm}}", along_
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.spigot_end_length_mm}}"], clamp_mm = ["{{process.cross_overhang_mm}}", "{{cad.spigot_end_length_mm}}"], section_mm = { diameter = "{{cad.spigot_dia_ref_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Mike the step across its O.D. as D and write it here. Load the hub as Holding, the spacer S (Ops 60–70) on the parallels at the jaws' right ends, across the jaws. Tap the hub down onto the parallels while snugging the vise; Ops 250–280 orient it."
+instruction = "Read the step across its O.D. with the calipers as D and write it here. Load the hub as Holding, the spacer S (Ops 60–70) on the parallels at the jaws' right ends, across the jaws. Tap the hub down onto the parallels while snugging the vise; Ops 250–280 orient it."
 
 [[setups.operations]]
 instruction = "`G54` Y0: the axis, half of D from the fixed jaw, the 3D probe."
@@ -831,7 +831,7 @@ sizing = "other"
 instruction = "Clear the tap's breakthrough burr inside the bore: grip the adjustable reamer's shank upright in the vertical V-groove of the bench vise's aluminium soft jaws, still set as it last reamed the bore, and lower the hub's bore over it by hand, turning the hub clockwise as seen from above, never backwards, through the full length; lift it off still turning clockwise. Blow out the bore and the tap."
 
 [[setups.operations]]
-instruction = "A #0-80 screw (the MHA-PD-VN-73 set screw serves) runs into the tap by hand and through into the bore. Then the 3/64 drill's shank in the tap: calipers from the flange's rear face to the shank's far side, less half the miked shank, is the station."
+instruction = "A #0-80 screw (the MHA-PD-VN-73 set screw serves) runs into the tap by hand and through into the bore. Then the 3/64 drill's shank in the tap: calipers from the flange's rear face to the shank's far side, less half the shank's Ø read with the calipers, is the station."
 inspection = "The screw runs in by hand to the bore. Station {{cad.set_screw_tap_station_min_in:.3dot}}–{{cad.set_screw_tap_station_max_in:.3dot}} from the flange's rear face."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.set_screw_tap_station_band_mm}}" }]
 

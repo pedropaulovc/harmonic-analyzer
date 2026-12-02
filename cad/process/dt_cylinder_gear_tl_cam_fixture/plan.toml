@@ -16,7 +16,7 @@
 #   owner should confirm the jaws close on Ø4 with .40 or more of the slice in
 #   them.
 # - Setup 3, lathe, turned round: 3-jaw on .40 of that Ø3.25 length, .60
-#   out. The thickness preset from the slice's miked thickness; face the
+#   out. The thickness preset from the slice's thickness read; face the
 #   front face (the gear's seat) to 1.000 and turn the rest of the register
 #   Ø3.25 back .50 (it runs .05 onto Setup 2's length), in this one chucking,
 #   so the seat is square to the register's front length: the length
@@ -292,13 +292,13 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on {{process.s3_grip_in:.2dot}} of the register length turned in Op 30, the back face toward the chuck, about {{process.s3_out_mm:in.2dot}} out of the jaw fronts before facing (.60 once faced; rule); the raw Ø{{process.bar_dia_in:.3dot}} ring out."
-datum = "Z0 (carriage DRO): the front face, faced in Op 60 at 1.000 from the back face, preset from the thickness L miked in Op 50."
+datum = "Z0 (carriage DRO): the front face, faced in Op 60 at 1.000 from the back face, preset from the thickness L read in Op 50."
 diagram = { file = "diagrams/lathe-front.svg", alt = "To scale: the slice turned round, {{process.s3_grip_in:.2dot}} of its Ø3.25 register in the 3-jaw, the raw ring out; the AR facing the sawn front face to Z0, 1.000 from the back face; hatched, what it takes off." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.register_dia_mm}}", stock_diameter_mm = 101.6, stickout_mm = "{{process.s3_out_mm}}", minimum_diameter_mm = "{{cad.register_dia_mm}}", support = "none" }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Before chucking: mike the slice from the back face to the sawn front face at four places 90° apart on the rim, 1-2 in micrometer; write the largest here as L (about 1.15)."
+instruction = "Before chucking: read the slice from the back face to the sawn front face with the calipers at four places 90° apart on the rim; write the largest here as L (about 1.15)."
 
 [[setups.operations]]
 cut_kind = "other"

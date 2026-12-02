@@ -411,8 +411,8 @@ instruction = "Spindle stopped: run the carriage by hand to Z−(P + .10); the t
 settings = "dt-lathe-ar-1018-centre"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.stock_dia_mm}}"
-inspection = "Head Ø{{cad.head_dia_min_in:.3dot}}–{{cad.head_dia_max_in:.3dot}}, miked."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.head_dia_band_mm}}" }]
+inspection = "Head Ø{{cad.head_dia_min_in:.3dot}}–{{cad.head_dia_max_in:.3dot}}, calipers."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.head_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"

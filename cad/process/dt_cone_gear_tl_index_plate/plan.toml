@@ -13,7 +13,7 @@
 # in-process window.
 #
 # Route (two-model panel consensus, 2026-11-30, PR #3940): one CNC setup on
-# the PM-30MV. Setup 1 at the saw: mike the bar (the T4 gate: its thickness
+# the PM-30MV. Setup 1 at the saw: the calipers on the bar (the T4 gate: its thickness
 # is the plate's), saw a 5.00 in blank off the 1/4 x 5 bar and a 4.85-4.90
 # in spoil plate off the owned 1/2 x 6 bar (narrower than the blank, so the
 # jaws grip the blank alone, as MHA-PN-02's strap on its spoil plate).
@@ -222,15 +222,15 @@ machine_kind = "other"
 title = "Saw: check the bar, saw the blank and the spoil plate"
 machine = "Bench and 14 in metal-cutting miter saw"
 indexing = "none"
-diagram = { file = "diagrams/saw.svg", alt = "The 1/4 x 5 in bar with the 5.00 in blank marked at its end and the 1/2 x 6 in bar with the 4.875 in spoil plate marked at its end; the three micrometer spots on the 1/4 bar." }
+diagram = { file = "diagrams/saw.svg", alt = "The 1/4 x 5 in bar with the 5.00 in blank marked at its end and the 1/2 x 6 in bar with the 4.875 in spoil plate marked at its end; the three calipers' spots on the 1/4 bar." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Mike the 1/4 x 5 bar 1 in from its end: at both edges and the middle."
+instruction = "Calipers across the 1/4 x 5 bar 1 in from its end: at both edges and the middle."
 inspection = "All three {{cad.front_face_thickness_min_in:.3dot}}–{{cad.front_face_thickness_max_in:.3dot}}, else stop: the plate keeps the bar's thickness, so this bar cannot make it."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.front_face_thickness_band_mm}}" }]
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.front_face_thickness_band_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"
