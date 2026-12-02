@@ -22,8 +22,8 @@ Owner ruling 2026-12-02 (Pedro, #3891, Q18 option A): the frame is a welded
 from round bar, the front, rear and west rails milled to their T from flat
 bar, the crossbar with its four gussets from one flat, and the east rail
 with its hub and set-screw boss from square bar.  Each piece is milled
-before welding, the frame is welded, roughed on every machined face and
-unclamped to let it move (Q54 d, provisional: no stress relief) and then
+before welding, the frame is welded, roughed on every machined face,
+unclamped and rested overnight (Q54, final: no stress relief) and then
 finished on its seats: the faced top and underside planes;
 the four corner-boss tops; the two west bosses' keeper reliefs (owner
 ruling 2026-11-11, #1038, K5: ``KEEPER_BOSS_RELIEF_FROM_SOCKET``); the edge
