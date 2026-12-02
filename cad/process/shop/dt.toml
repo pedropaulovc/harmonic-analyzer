@@ -55,6 +55,9 @@ diameter_mm = 7.366
 [tools.drill-m]  # Drills M
 description = "M (.2950 in) drill, 115-piece index"
 diameter_mm = 7.493
+[tools.drill-m-taper-length]  # MHA-DT-05 2X Ø.295 (M) DRILL THRU ALL
+description = "M (.2950 in) taper-length HSS drill, 4 in flute, 6-3/8 in overall (Qualtech DWDTLM)"
+diameter_mm = 7.493
 [tools.drill-v]  # Drills V
 description = "V (.3770 in) drill, 115-piece index"
 diameter_mm = 9.5758
