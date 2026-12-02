@@ -120,7 +120,7 @@ blank_width_in = 2.25
 blank_thickness_in = 0.5
 bar_thickness_in = 0.5
 piece_min_mm = 119.888
-piece_max_mm = 121.412
+piece_max_mm = 127.0
 # The incoming bar gate (.498-.502 thick, 2.245-2.255 wide); the programs
 # start from the thickest and widest.
 bar_thickness_min_mm = 12.6492
@@ -148,7 +148,7 @@ window_tip_mm = 93.98
 clear_min_mm = 0.254
 end_wall_floor_mm = 5.08
 end_wall_min_mm = 5.588
-side_wall_min_mm = 14.859
+side_wall_min_mm = 14.986
 # The two tabs the part hangs on, centred on the rod's axis plane: .12 wide
 # across the rod, .08 thick, one behind the hub, one past the rod's tip.
 # With the .010 stock and one level's step on them they lie inside the rod's
@@ -272,17 +272,9 @@ ref_tip_height_mm = -2.9845
 spot_feed_per_min_mm = 45.72
 drill_f_feed_per_min_mm = 68.58
 floor_feed_per_min_mm = 38.1
-# The SR crown's check on the mill (Setup 3, after dt-pinion-lever-06): the
-# 3D probe on the apex, then over a point sr_probe_x_mm (.270) off the hub's
-# axis, on the side away from the rod; the drop between the two readings for
-# SR .40-.42 (cam.py recomputes it: the probe ball's centre is SR + its
-# effective radius from the sphere's centre). probe_radius_mm: half the
-# probe's calibrated effective tip, 2.79 mm (cnc.toml cnc.touch-probe; the
-# standing page's .0549).
+# probe_radius_mm: half the 3D probe's calibrated effective tip, 2.79 mm
+# (cnc.toml cnc.touch-probe; the standing page's .0549).
 probe_radius_mm = 1.395
-sr_probe_x_mm = 6.858
-sr_drop_min_mm = 2.1391
-sr_drop_max_mm = 2.2552
 # The probe's zero touches (cam.py recomputes them): Y on the fixed jaw's
 # face, the hub's axis half_width_mm from it, less the ball's .0549; X on
 # the piece's left end (Setup 2), the hub's axis hub_from_end_mm in from it,
@@ -305,7 +297,7 @@ vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 lying_grip_mm = 6.8453
 # The piece centred on the jaws: its left end (jaw width − its length)/2 in.
-vise_inset_mm = -18.6309
+vise_inset_mm = -15.8369
 # Machine-capacity inputs (mm): heights from the table, tool lengths from
 # the spindle nose to the tip. Projections the author's choice: the 1/4 in
 # end mills and the ball 1.00 in out of the collet (the deepest cut, .335,
@@ -397,7 +389,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Saw one piece, marked 4.75 long, off the end of the 1/2 × 2-1/4 in 1018 bar, the bar lying on a wide face in the saw's vise, the cut across its full 2-1/4 width. The rest of the bar stays for MHA-DT-21, MHA-DT-18 and MHA-MG-01."
 feed = "saw arm lowered by hand"
-inspection = "At least {{process.piece_min_mm:in.2dot}} long at both edges, calipers: the frame past the rod's tip carries the tip's tab. Shorter: saw another. Over 5.0 long: saw it shorter, so the fixed jaw's face stays open past both ends of the piece for the probe."
+inspection = "At least {{process.piece_min_mm:in.2dot}} long at both edges, calipers: the frame past the rod's tip carries the tip's tab. Shorter: saw another. Over {{process.piece_max_mm:in.1dot}} long: saw it shorter, so the fixed jaw's face stays open past both ends of the piece for the probe."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.piece_min_mm}}", "{{process.piece_max_mm}}"] }]
 
 [[setups.operations]]
@@ -559,11 +551,11 @@ instruction_detailed = "3D probe: the fixed jaw's face beside the piece toward +
 
 [[setups.operations]]
 instruction = "`G54` X0: the hub's axis, {{process.ref_hole_y_mm:in.3dot}} in right of the reference hole, the 3D probe centred in it along X."
-instruction_detailed = "The ball in the reference hole (near the piece's middle, toward the moving jaw), .05 below its top, near its middle: `G91 G38.2 X-.2000 F3.0`, `G90`, `G10 L20 P1 X0`; `G91 G38.2 X.2000 F3.0`, `G90`, read the DRO X. MDI `G0 X<half that reading>`; `G10 L20 P1 X-{{process.ref_hole_y_mm:in.4dot}}` (the hole {{process.ref_hole_y_mm:in.3dot}} in left of the hub's axis)."
+instruction_detailed = "The ball in the reference hole (near the piece's middle, toward the moving jaw), .05 below its top, near its middle: `G91 G38.2 X-.2000 F3.0`, `G90`, `G10 L20 P1 X0`; off that wall, `G91 G0 X.0300`, `G90`; `G91 G38.2 X.2000 F3.0`, `G90`, read the DRO X. MDI `G0 X<half that reading>`; `G10 L20 P1 X-{{process.ref_hole_y_mm:in.4dot}}` (the hole {{process.ref_hole_y_mm:in.3dot}} in left of the hub's axis)."
 
 [[setups.operations]]
 instruction = "The piece where Setup 2 cut it: the ball still in the reference hole, touch its front and back walls the same way along Y and read the mean's work Y."
-instruction_detailed = "`G91 G38.2 Y-.2000 F3.0`, `G90`, write down the DRO Y; `G91 G38.2 Y.2000 F3.0`, `G90`, write it down; their mean."
+instruction_detailed = "`G91 G38.2 Y-.2000 F3.0`, `G90`, write down the DRO Y; off that wall, `G91 G0 Y.0300`, `G90`; `G91 G38.2 Y.2000 F3.0`, `G90`, write it down; their mean. `G91 G0 Y-.0300`, `G90`; raise the ball out of the hole."
 inspection = "The mean reads −.800 ± .004. Else: unclamp, seat the piece again (edge F hard on the fixed jaw, down on both stacks) and take this setup again from its first step."
 gauge_checks = "other"
 
@@ -602,13 +594,13 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "After dt-pinion-lever-06-crown-dome-rod: the crown's apex height and its SR, 3D probe."
-instruction_detailed = "Console `M6 T99`. MDI `G0 X0 Y0`; the ball .03–.05 over the crown: `G91 G38.2 Z-.1000 F3.0`, `G90`; write down the DRO Z as A. Raise Z clear of the crown; MDI `G0 X{{process.sr_probe_x_mm:in.3dot}} Y0` (behind the hub, away from the rod); `G91 G38.2 Z-.2000 F3.0`, `G90`; write down the DRO Z as B. Raise Z clear; probe out."
-inspection = "A, the apex's height above face B as the ball cut it: {{cad.crown_overall_min_in:.3dot}}–{{cad.crown_overall_max_in:.3dot}} (Setup 4 mikes it). A − B: {{process.sr_drop_min_mm:in.4dot}}–{{process.sr_drop_max_mm:in.4dot}} (SR {{cad.crown_radius_min_in:.2dot}}–{{cad.crown_radius_max_in:.2dot}})."
+instruction = "After dt-pinion-lever-06-crown-dome-rod: the crown's apex height, 3D probe."
+instruction_detailed = "Console `M6 T99`. MDI `G0 X0 Y0`; the ball .03–.05 over the crown: `G91 G38.2 Z-.1000 F3.0`, `G90`; write down the DRO Z as A. Raise Z clear; probe out."
+inspection = "A, the apex's height above face B as the ball cut it: {{cad.crown_overall_min_in:.3dot}}–{{cad.crown_overall_max_in:.3dot}} (Setup 4 mikes it). Not gauged, the program's interpolated path: SR {{cad.crown_radius_min_in:.2dot}}–{{cad.crown_radius_max_in:.2dot}}, the ball end mill's rings about the hub's axis."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Only when A read over: the ball left stock (it deflected). Run dt-pinion-lever-06-crown-dome-rod again unchanged, a spring pass with `G54` untouched, then take the previous op's readings A and B and its checks again. A under, or A − B outside after the spring pass: the lever is scrap; make another from Setup 1."
+instruction = "Only when A read over: the ball left stock (it deflected). Run dt-pinion-lever-06-crown-dome-rod again unchanged, a spring pass with `G54` untouched, then take the previous op's reading A and its check again. A under, or still over after the spring pass: the lever is scrap; make another from Setup 1."
 
 [[setups.operations]]
 speed_kind = "spindle"

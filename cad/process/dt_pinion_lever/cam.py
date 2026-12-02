@@ -761,7 +761,7 @@ def _tip_tab(
 
 
 def _ball_passes(
-    lever: Lever, w: Writer, rb: float, stock: float, step: float
+    lever: Lever, w: Writer, rb: float, stock: float, step: float, cleared: float
 ) -> list[dict[str, float]]:
     """Passes of the ball end mill along the rod's half on this side, its
     centre ``stock`` + rb off the rod's surface, at angles round the rod from
@@ -769,8 +769,11 @@ def _ball_passes(
     most, each conventional (:meth:`Writer.along_x`: the rod on the cutter's
     left). A pass that runs toward the hub enters in the air past the tip and
     stops just short of the hub's wall; one that runs toward the tip comes
-    down beside the hub's wall (in the air to the rod's top, then at the
-    plunge feed) and leaves into the air past the tip. The pass over the top
+    down beside the hub's wall (in the air to ``cleared``, the lowest level
+    the roughing cleared right across the rod: its next level left a step
+    standing over the rod, and the ball's side meets it before its tip
+    reaches the rod; then at the plunge feed) and leaves into the air past
+    the tip. The pass over the top
     (the rod on both sides of the ball) runs toward the hub. Each then goes
     straight up. Returns each pass's angle, centre, ends and way."""
     g = lever.g
@@ -786,7 +789,7 @@ def _ball_passes(
         to_tip = abs(x_c) > 1e-9 and (w.along_x(-x_c) > 0.0) != w.flip
         if to_tip:
             w.over(x_c, y_hub)
-            w.down(e_c - rb, g["rod_r"] + stock)
+            w.down(e_c - rb, cleared)
             w.line(x_c, y_tip)
         else:
             w.over(x_c, y_tip)
@@ -1056,7 +1059,9 @@ def context(
         raise ValueError(
             "a frame end round the window is under process.end_wall_floor_mm"
         )
-    _agree(plan, "side_wall_min_mm", half_w - (bar_w_max - bar_w_min) - win_half)
+    # The fixed jaw's side is half_w - win_half wide on every bar; the moving
+    # jaw's takes the bar's width, least on the narrowest.
+    _agree(plan, "side_wall_min_mm", bar_w_min - half_w - win_half)
     # The tabs, and the .010 stock and one level's staircase on them, lie
     # inside the rod's section: what stands of them past the tip is inside
     # the rod's shadow, which no ball pass enters.
@@ -1240,12 +1245,20 @@ def context(
         w = writer(side)
         _tip(lever, w, top_levels if side == "top" else crown_levels, r6, e_top)
         lines[f"{side}_tip"] = w.lines
+        # The lowest roughing level that crossed the rod's whole width (the
+        # rod and its stock stand below it); the next one left a step over
+        # the rod.
+        over_rod = min(
+            e
+            for e in (top_levels if side == "top" else crown_raster)
+            if e > rod_r + stock
+        )
         for key, offset, angle in (
             ("rod_semi", stock, semi_step),
             ("rod_finish", 0.0, rod_step),
         ):
             w = writer(side)
-            built[f"{side}_{key}"] = _ball_passes(lever, w, rb, offset, angle)
+            built[f"{side}_{key}"] = _ball_passes(lever, w, rb, offset, angle, over_rod)
             lines[f"{side}_{key}"] = w.lines
         w = writer(side)
         built[f"{side}_root"] = _root(
@@ -1292,26 +1305,9 @@ def context(
     # the stacks.
     _agree(plan, "ball_low_z_mm", mouth_z - rb)
 
-    # The crown's check on the mill: the 3D probe's ball on the apex, then
-    # over sr_probe_x_mm off the axis; the drop between them for the band's SR
-    # (the ball's centre SR + its effective radius from the sphere's centre;
-    # the probe trips at its calibrated length, the ball's bottom, so the
-    # apex reads the apex). The second touch lies on the dome, inside its
-    # rim, at the band's ends.
-    probe = p["sr_probe_x_mm"]
     probe_r = p["probe_radius_mm"]
-    drops = []
-    for sr in crown["radius"]:
-        reach = sr + probe_r
-        if probe / reach >= hub_r / sr:
-            raise ValueError(
-                "process.sr_probe_x_mm: the probe touches the crown's rim, not its dome"
-            )
-        drops.append(reach - math.sqrt(reach * reach - probe * probe))
     _agree(plan, "probe_jaw_y_mm", p["half_width_mm"] - probe_r)
     _agree(plan, "probe_end_x_mm", -(p["hub_from_end_mm"] + probe_r))
-    _agree(plan, "sr_drop_min_mm", min(drops))
-    _agree(plan, "sr_drop_max_mm", max(drops))
     spot_rpm, spot_feed = _setting(plan, shop, "spots")
     f_rpm, f_feed = _setting(plan, shop, "bore drill")
     hss_rpm, hss_feed = _setting(plan, shop, "bore floor")

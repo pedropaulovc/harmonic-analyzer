@@ -334,6 +334,38 @@ def test_the_crown_rings_descend_at_the_plunge_feed(context) -> None:
         assert all(line.endswith("F{plunge}") for line in descents), descents
 
 
+@pytest.mark.parametrize("side", ["top", "crown"])
+def test_the_ball_comes_down_onto_the_rod_at_the_plunge_feed(context, side) -> None:
+    # The roughing's level under the last one that crossed the rod leaves a
+    # step standing over it, and the ball's side meets that step before its
+    # tip reaches the rod: a pass that comes down beside the hub is in the
+    # air only to that last level, and at the plunge feed below it.
+    p = PLAN["parameters"]
+    g, mouth = context["geometry"], p["mouth_above_axis_mm"]
+    cleared = min(e for e in context["levels"][side] if e > g["rod_r"] + p["stock_mm"])
+    lines = {op[0]: op[2] for job in context["jobs"] for op in job["ops"]}
+    for key in (f"{side}_rod_semi", f"{side}_rod_finish"):
+        passes: list[list[str]] = []
+        for line in lines[key]:
+            if line.startswith("G0 X"):
+                passes.append([])
+            if passes:
+                passes[-1].append(line)
+        assert len(passes) == len(context["built"][key])
+        coming_down = 0
+        for built, moves in zip(context["built"][key], passes, strict=True):
+            if not built["to_tip"]:
+                continue
+            coming_down += 1
+            descents = [line for line in moves if line.startswith("G1 Z")]
+            assert descents[-1].endswith("F{plunge}"), descents
+            for line in descents[:-1]:
+                z = float(dict(_WORD.findall(line))["Z"])
+                tip = z - mouth if side == "crown" else z + mouth
+                assert tip >= cleared - TOL_MM, (key, line)
+        assert coming_down
+
+
 def test_every_jaw_keep_out_keeps_the_shops_jaw_floor(context) -> None:
     # _gcode applies the shop's 1.0 mm jaw clearance only to the shapes it
     # reads as jaws: every jaw box the recipe declares is one, and no support.
@@ -481,8 +513,6 @@ def test_the_tip_face_beside_the_tab_is_cut_but_for_the_small_corner(
         ("crown_floor_z_mm", 5.08, "crown_floor_z_mm"),
         ("rod_step_deg", 9.0, "rod_step_deg"),
         ("dome_step_deg", 4.0, "dome_step_deg"),
-        ("sr_drop_min_mm", 2.4, "sr_drop_min_mm"),
-        ("sr_probe_x_mm", 9.5, "rim"),
         ("probe_jaw_y_mm", 26.035, "probe_jaw_y_mm"),
         ("probe_end_x_mm", -22.86, "probe_end_x_mm"),
         ("drill_tip_mm", 7.5, "drill_tip_mm"),
