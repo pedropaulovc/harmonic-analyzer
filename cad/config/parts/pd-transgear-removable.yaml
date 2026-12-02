@@ -8,7 +8,7 @@ pd-transgear-removable:
   quantity: 1
   tolerance_class: machined_block
   drawing_unit: in
-  process: "modify McMaster 6793K4 (T12) / 6793K11 (T18) / 6793K17 (T24) steel plain-bore ANSI #25 sprockets, teeth, OD and plate faces as supplied: turn the hub off flush with the supplied plate; drill the bore 13/32 (.406) through; drill two #40 (.098) drive-pin holes through on a .551 pitch circle"
+  process: "modify McMaster 6793K4 (T12) / 6793K11 (T18) / 6793K17 (T24) steel plain-bore ANSI #25 sprockets, teeth, OD and plate faces as supplied, each on the CNC mill in one vise set-up located from the teeth: mill the hub off flush with the supplied plate; mill the bore round and drill it 13/32 (.406) through; drill two #40 (.098) drive-pin holes through on a .551 pitch circle"
   machinist_exceptions:
     - id: "RV-01"
       kind: "minor"
