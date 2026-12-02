@@ -60,7 +60,7 @@ SPOTFACE_FLOOR_CORNER_TEXT = _corner_text(SPOTFACE_FLOOR_CORNER_R_MAX)
 
 
 # --- Weldment (owner rulings 2026-12-02, #3891: Q19 A a welded box of seven
-# 1018 pieces, Q21 process-neutral welding, Q22 a outside stress relief,
+# 1018 pieces, Q21 process-neutral welding, Q54 d no stress relief,
 # Q23 one drawing with the pieces as items, AWS A2.4 symbols and a general
 # weld note, _weld_notes.WELD_NOTES) ----------------------------------------
 #
@@ -89,7 +89,7 @@ if sum(int(row[1]) for row in WELDMENT_ITEMS) != 7:
 # plate edge's .39 of contact under the deck step.  W2, the plate's edge on
 # its long wall, 2 places, and W3, a long wall's end on its end bar, 4
 # places: a 3/16 bevel groove from outside, flush (the pad, flange and
-# underside are machined after stress relief).  W4, each rib on the deck
+# underside are machined after welding).  W4, each rib on the deck
 # plate, 2 places: a 3/16 fillet one side.  The loads are the instrument's
 # own weight and the seated parts', a few pounds: the sizes are the
 # smallest that fuse 1018 this thick, and keep the heat low.

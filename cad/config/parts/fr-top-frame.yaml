@@ -3,12 +3,13 @@ fr-top-frame:
   # Owner rulings 2026-12-02 (#3891): Q18 A, a welded fabrication of nine
   # pieces of AISI 1018 cold-finished bar, superseding the gray-iron casting
   # of owner ruling 2026-11-10 (#2333 option a); Q21, welded at the
-  # makerspace, process-neutral, ER70S-6 filler, no preheat; Q22 a, stress
-  # relieved outside at 1100-1250 °F, both frame weldments in one lot, before
-  # finish machining; Q23, one drawing with the pieces as items, AWS A2.4
-  # weld symbols and a general weld note (sheet 7).
+  # makerspace, process-neutral, ER70S-6 filler, no preheat; Q54 d
+  # (provisional), no stress relief: every face roughed leaving .02,
+  # unclamped to let it move, then finished (Q22's fallback); Q23, one
+  # drawing with the pieces as items, AWS A2.4 weld symbols and a general
+  # weld note (sheet 7).
   material: LOW-CARBON STEEL, AISI 1018 CF BAR, WELDED
-  material_specification: AISI 1018 cold-finished steel bar, welded with ER70S-6 filler, stress relieved
+  material_specification: AISI 1018 cold-finished steel bar, welded with ER70S-6 filler
   # One RAL on the three frame sheets, RAL 6005: owner ruling 2026-11-20
   # (Pedro), #2394: "RAL 6005 on the base, top frame and rocker support;
   # deck and column clamps plain black enamel."
@@ -48,7 +49,7 @@ fr-top-frame:
   # keeper-foot and head-recess stacks charge this frame, and with the barrel
   # plumb the cross-screw head stays .011 under the counterbore mouth at
   # every printed limit at once (the casting's #2516 residual is gone).
-  process: "welded 1018 fabrication: nine pieces cut from cold-finished bar, the east rail's set-screw tap and spot face cut before welding (#3891 Q47 A), welded per the sheet 7 symbols, stress relieved outside at 1100-1250 °F, then machined on the seats: the faced top and underside planes, the four boss tops, the faced top carried into the two west bosses under the MHA-CH-07 keeper feet (owner ruling 2026-11-11, #1038, option K5: the proud .18 removed inboard of a step .67 from each socket axis, its floor one plane with the faced top, root R.02 max), the edge breaks bordering those faced planes, tube sockets, cap recesses and their mouth chamfers, gooseneck bore and its mouth chamfer, cross-screw counterbores, clearance holes and far-wall taps, hanger holes, dowel reams and knockouts, and the keeper taps transferred at assembly"
+  process: "welded 1018 fabrication: nine pieces cut from cold-finished bar, the east rail's set-screw tap and spot face cut before welding (#3891 Q47 A), welded per the sheet 7 symbols, roughed on every machined face leaving .02 and unclamped to let it move, then finished on the seats: the faced top and underside planes, the four boss tops, the faced top carried into the two west bosses under the MHA-CH-07 keeper feet (owner ruling 2026-11-11, #1038, option K5: the proud .18 removed inboard of a step .67 from each socket axis, its floor one plane with the faced top, root R.02 max), the edge breaks bordering those faced planes, tube sockets, cap recesses and their mouth chamfers, gooseneck bore and its mouth chamfer, cross-screw counterbores, clearance holes and far-wall taps, hanger holes, dowel reams and knockouts, and the keeper taps transferred at assembly"
   machinist_exceptions:
     - id: "RV-01"
       kind: "accept"

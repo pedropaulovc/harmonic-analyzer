@@ -638,18 +638,8 @@ note = "Ordered 2026-12-06 (Travers Order #24536029), not yet received. Budget A
 cite = ["Owner (Pedro) 2026-11-28: inserts for steel must be bought", "Owner (Pedro) 2026-12-01, relayed by Main: the on-hand blades are non-ferrous; a steel chamfer op gets a to_order record with the exact code", "Owner (Pedro) 2026-12-06, calipers + loupe on included AVL055 blade: L = 7.66 mm, H_top = 6.77 mm, H_bot = 5.96 mm, S = 2.65 mm, dual-angle flank breaking halfway down the height, R1.5 notch left", "Owner (Pedro) 2026-12-06, Travers Tool Order #24536029 confirmation: 4 × 85-100-701 TTC A100 TPGT1.5(1.5)1, $43.40 (order subtotal $109.93, shipping $11.35, tax $12.81, total $134.09, USPS Economy Ground)", "https://www.travers.com/product/ttc-a100-tpgt1-5-1-5-1-triangle-indexable-carbide-turning-boring-insert-for-ttc-pneumatic-chamfering-tool-85-100-701 read with scrapfly 2026-12-06: TTC A100, $10.85/ea in pairs, 1010 in stock", "https://www.haastooling.com/p/02-1594 and https://www.haastooling.com/p/02-1595 read with scrapfly 2026-12-06: verified dual-flank P-Steel A100 4-packs ($44.97 / $58.97)", "https://www.mscdirect.com/product/details/59143545 and https://www.kbctools.com/itemdetail/1-2448-730 read with scrapfly 2026-12-06: standard ISO 080204/1.5(1.5)1 turning inserts are S = 2.38 mm (3/32 in) single 11° taper", "The tool's manual, owner photo 20261201_003046735_iOS: \"C-type blade for steel: except for copper and aluminum non-ferrous metals, all can be used\""]
 
 # Welding the two frame weldments (owner ruling 2026-12-02 (Pedro), #3891
-# Q21, relayed by the coordinator): the angle grinder and the clamps and
-# magnets the owner brings to the makerspace, where not owned.
-[tools.angle-grinder-4-1-2]
-name = "Angle grinder, 4-1/2 in, 8 A corded, trigger grip, BAUER"
-kind = "angle_grinder"
-make = "BAUER"
-sku = "64742"
-status = "to_order"
-purchase = "Harbor Freight item 64742, $34.99 (read live 2026-12-02)."
-note = "Not owned: to buy. 5/8-11 spindle for consumables.flap-disc-80-type-29: mill scale off each joint face before fit-up, tack and weld cleanup on the frame weldments."
-cite = ["https://www.harborfreight.com/power-tools/grinders/angle-grinders/8-amp-4-12-in-trigger-grip-angle-grinder-64742.html read live 2026-12-02: BAUER 8 Amp, 4-1/2 in. Trigger-Grip Angle Grinder, 34 dollars and 99 cents", "Owner ruling 2026-12-02 (Pedro), #3891 Q21"]
-
+# Q21, relayed by the coordinator): the magnets the owner brings to the
+# makerspace (Q56: the grinder and F-clamps are his or the makerspace's).
 [tools.welding-magnets-4]
 name = "Magnetic welding holders, 45/90/135 degree, four, CHICAGO ELECTRIC"
 kind = "welding_magnet"
@@ -660,14 +650,3 @@ pieces = 4
 purchase = "Harbor Freight item 93898, $4.79 for four (read live 2026-12-02)."
 note = "Not owned: to buy. Hold a rail square to its boss and a base wall to its end bar while it is clamped and tacked; 10 lb working load each, so they hold a piece, never the frame."
 cite = ["https://www.harborfreight.com/4-piece-magnetic-welding-holders-93898.html read live 2026-12-02: CHICAGO ELECTRIC Magnetic Welding Holders, 4-Pack, $4.79; Quantity 4; Working Load 10 lb.", "Owner ruling 2026-12-02 (Pedro), #3891 Q21"]
-
-[tools.welding-clamps-f-style]
-name = "F-style welding clamps, 4-1/2 and 8-1/2 in, two, TITANIUM"
-kind = "clamp"
-make = "TITANIUM"
-sku = "70985"
-status = "to_order"
-pieces = 2
-purchase = "Harbor Freight item 70985, $39.99 for the pair (read live 2026-12-02)."
-note = "Not owned: to buy. Clamp the frame pieces to the weld table across its edge where its own clamps do not reach; spatter-resistant screws."
-cite = ["https://www.harborfreight.com/4-12-in-8-12-in-f-style-welding-clamp-set-2-piece-70985.html read live 2026-12-02: TITANIUM 4-1/2 in., 8-1/2 in. F-Style Welding Clamp Set, 2-Piece, $39.99; Quantity 2", "Owner ruling 2026-12-02 (Pedro), #3891 Q21"]

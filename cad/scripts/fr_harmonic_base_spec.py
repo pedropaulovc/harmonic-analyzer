@@ -398,12 +398,12 @@ if min(DRAWING_PRECISION_BY_NAME.values()) < 2:
 LINEAR_BAND_MM = printed_band_mm(2, unit=UNIT)
 
 # --- Weldment (owner rulings 2026-12-02, #3891: Q19 A a welded box of 1018,
-# Q21 process-neutral welding, Q22 a outside stress relief, Q23 one drawing
+# Q21 process-neutral welding, Q54 d no stress relief, Q23 one drawing
 # with the pieces as items, AWS A2.4 symbols and a general weld note) -------
 #
 # The pieces are milled before welding; the deck, green land, underside,
-# pad and flange outlines, sockets and every seat are machined after stress
-# relief.  Every dimension with an end the welding can move carries the top
+# pad and flange outlines, sockets and every seat are roughed, let move and
+# finished after welding.  Every dimension with an end the welding can move carries the top
 # frame's as-welded band (owner ruling B2's ±.03, fr_top_frame_spec): the
 # pocket outline and the ribs, socket bosses and lugs standing in it, and the
 # rib relief and lug bottoms off the faced underside.  The pocket depth keeps

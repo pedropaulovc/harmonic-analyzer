@@ -1408,7 +1408,7 @@ if not LONG_RIB_SHAPE[1] < UNDERSIDE_CUT_X < LONG_RIB_SHAPE[2]:
 # and rib thicknesses clear of their witness lines. PocketX/PocketY remain
 # baselines from the hole table's real flange-corner origin.
 UNDERSIDE_BOTTOM_KEEP = {
-    "PocketLen": (0.170, 0.130),
+    "PocketLen": (0.163, 0.130),
     "PocketWid": (0.222, 0.200),
     "PocketX": (0.1010, 0.2267),
     "PocketY": (0.0800, 0.2120),
@@ -1437,7 +1437,9 @@ UNDERSIDE_BOTTOM_CALLOUTS = {
 UNDERSIDE_OUTSIDE_Y_MM = -24.0
 UNDERSIDE_SECTION_TEXT_MM = {
     "PocketDepth": (UNDERSIDE_OUTSIDE_Y_MM, -40.0),
-    "LugBottom": (UNDERSIDE_OUTSIDE_Y_MM, 80.0),
+    # Its 4X text ends short of the underside's line (farm run
+    # 20261202T210050933Z: at -24 it ran .9 mm over it).
+    "LugBottom": (-30.0, 80.0),
     "RibRelief": (UNDERSIDE_OUTSIDE_Y_MM, 0.0),
 }
 # B-B cuts only the long rib, but the cross rib's relief is the same
@@ -1467,20 +1469,23 @@ LUGS_BASELINE_ROW_M = 0.0057
 # X rows compact after removing the interior-island dimensions. Y columns
 # keep the proven positions so their texts remain clear of extension lines.
 # The socket-boss stations (#3124) nest outside them by length: the 1.24
-# nearest, its text left of X0 (its span is shorter than the text and the
-# 1.56 extension line rises just right of it), the 16.76 outermost. The 1.25
-# is too short for its arrows, whose upper one overruns X0 by about 10 mm,
-# so its column stands left of the 1.24 text (farm leaf
-# drawing:fr_harmonic_base 20261119T225309Z: text-on-line at 14 mm).
+# nearest, its text right of the 1.56's extension line (its span is shorter
+# than the text), the 16.76 outermost. The 1.25 is too short for its arrows,
+# whose upper one overruns X0 by about 10 mm, so its column stands just
+# right of the 2.70's dimension line (farm leaf drawing:fr_harmonic_base
+# 20261119T225309Z: text-on-line at 14 mm).
 LUGS_X_ROWS = (
-    ("SocketBossNearX", -251.0),
+    # Right of the boss station and the 1.56's extension line, under the
+    # 1.56's own text: left of X0 its text straddled X0's extension line and
+    # the 1.25's dimension line (farm run 20261202T210050933Z).
+    ("SocketBossNearX", -158.0),
     ("Lug1X", -166.5),
     ("CrossRibX", CROSS_RIB_CENTER_X - 90.0),
     ("Lug3X", -19.8),
     ("SocketBossFarX", 100.0),
 )
 LUGS_Y_COLUMNS = (
-    ("SocketBossNearY", 22.0, 8.0),
+    ("SocketBossNearY", 19.0, 8.0),
     ("Lug1Y", 34.25, 28.0),
     ("LongRibY", 54.75, 52.0),
     ("Lug0Y", 76.25, 86.0),
@@ -1537,7 +1542,7 @@ _SW_BALLOON_FIT_2_CHARS = 2  # swBalloonFit_e
 WELD_W1_SYMBOL_XY = (0.200, 0.200)
 WELD_W4_SYMBOL_XY = (0.200, 0.110)
 WELD_W2_SYMBOL_XY = (0.060, 0.255)
-WELD_W3_SYMBOL_XY = (0.195, 0.255)
+WELD_W3_SYMBOL_XY = (0.155, 0.255)
 WELDMENT_TABLE_TOP_LEFT = (0.240, 0.262)
 WELD_NOTE_XY = (0.240, 0.175)
 
