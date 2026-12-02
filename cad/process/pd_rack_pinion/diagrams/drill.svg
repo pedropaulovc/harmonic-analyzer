@@ -17,7 +17,7 @@
   <path class="cutter" d="M740 228.91L340.5 228.91L327.83 250L340.5 271.09L740 271.09L737 264.06L740 257.03L737 250L740 242.97L737 235.94Z"/>
   <line class="arrow" x1="700" y1="203.91" x2="640" y2="203.91"/>
   <text class="label" x="430" y="340">15/32 drill through, its full diameter</text>
-  <text class="label" x="430" y="356">.05 into the plate: the quill at .32</text>
+  <text class="label" x="430" y="356">.05 into the plate: the quill at .25</text>
   <line class="leader" x1="428" y1="336" x2="386.82" y2="271.09"/>
   <circle class="leader-dot" cx="386.82" cy="271.09" r="2"/>
 </svg>

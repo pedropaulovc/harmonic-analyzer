@@ -12,7 +12,7 @@
   <rect class="clamp" x="450" y="188.2" width="4.8" height="73.6"/>
   <rect class="clamp" x="454.8" y="197.4" width="30.4" height="55.2"/>
   <rect class="clamp" x="485.2" y="207.48" width="3.36" height="35.04"/>
-  <path class="fixture-vise" d="M486 225L498 217.8L518 217.8L518 185L638 185L638 265L518 265L518 232.2L498 232.2Z"/>
+  <path class="clamp" d="M486 225L498 217.8L518 217.8L518 185L638 185L638 265L518 265L518 232.2L498 232.2Z"/>
   <line class="centre-line" x1="248.56" y1="225" x2="646" y2="225"/>
   <circle class="cutter" cx="415.76" cy="417.92" r="70"/>
   <line class="arrow" x1="335.76" y1="437.92" x2="335.76" y2="397.92"/>

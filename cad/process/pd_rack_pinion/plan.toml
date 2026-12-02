@@ -41,11 +41,17 @@
 # hub's flange (drawing note 2): not on this traveler; their 3/64 drill and
 # #0-80 plug tap stay on the shop's list through the MHA-PD-26 rack's plan.
 #
-# Default pending owner ruling (sent with the #3891 pd batch, 2026-12-02):
-# the cutting arbor's lengths (body .90 out of the head's jaws, Ø.480
-# journal .60, 7/16-20 thread .50, 3.10 overall) and its backing discs made
-# by Setups 1-2's method; the 4 in backing plate; the Z transfer from the
-# 1-2-3 block.
+# Route choices (decided without a ruling, 2026-12-02): the cutting arbor's
+# lengths (body .90 out of the head's jaws, Ø.480 journal .60, 7/16-20
+# thread .50, 3.10 overall) and its backing discs made by Setups 1-2's
+# method; the 4 in backing plate; the Z transfer from the 1-2-3 block.
+#
+# The span: the drawing's 17-tooth limits are the cutter's setting window
+# (drawing exception RV-04 on MHA-PD-06, as RV-06 on MHA-PD-10), and the
+# owner's ruling Q35a of 2026-12-02 (on the knob shaft, naming this disc and
+# MHA-PD-10) accepts them so: the trial mesh at MHA-PD-00 step 12 proves
+# them. This sheet holds the span by the cutter's depth, set from the
+# probed outside radius, and reads W against a calipers blunder band.
 title = "Reducer Disc"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -95,10 +101,12 @@ thickness_gate_in = 0.12
 od_aim_in = 3.1635
 od_cut_z_in = 0.123
 # The 15/32 drill and the .4800 reamer each end .05 into the plate: the blank
-# and the bond .130, plus .05; the drill's 118° point adds .141, the reamer's
-# lead .02 (quill scales zeroed at the lips' and the lead's touch).
-drill_quill_in = 0.32
-drill_depth_mm = 8.13
+# and the bond .130, plus .05. The drill's quill scale is zeroed with its
+# lips on the Ø.25 spot's rim, where its corner stands (.2344 - .125) /
+# tan 59° = .066 off the face: .130 + .05 + .066 = .246, the quill at .25.
+# The reamer's is zeroed with its .02 lead in the mouth: .20.
+drill_quill_in = 0.25
+drill_depth_mm = 6.35
 ream_quill_in = 0.2
 # Setup 3, the arbor (fixtures.pd-rack-pinion-cutting-arbor): the shoulder
 # .85-.95 from the head's jaw faces; body Ø.75 (A, miked in Op 150); discs
@@ -533,7 +541,7 @@ tool = "cutter"
 drilling = "none"
 sizing = "other"
 instruction = "Run pd-rack-pinion-01-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass. Between runs: unlock the head's spindle, index one space (the Index line; the crank always the same way), lock, tally the space. After space {{process.span_stop_space:g}}, spindle stopped: calipers' knife edges over 17 teeth, square to the teeth, rocked for the least reading: W."
-inspection = "W {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}: the depth is set; carry on to space 150. Out of it: Op 250. Not gauged, the cutter's depth from R (Op 230): the drawing's span {{cad.tips_span_min_in:.4dot}}–{{cad.tips_span_max_in:.4dot}}, a band the calipers cannot read; this W registers that depth."
+inspection = "W {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}: the depth is set; carry on to space 150. Out of it: Op 250. W is a depth gate, not acceptance: the drawing's span {{cad.tips_span_min_in:.4dot}}–{{cad.tips_span_max_in:.4dot}} is the cutter's setting window, held by the depth set from R (Op 230) and proved by the trial mesh at MHA-PD-00 step 12."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.span_check_min_mm}}", "{{process.span_check_max_mm}}"] }]
 diagram = { file = "diagrams/index.svg", alt = "The index plate's 15-hole circle with the sector arms taking in 5 holes: the pin moves from the first arm's hole to the second's, 4 spaces, then the arms are swung on." }
 fluid = "mill_hss"
@@ -570,21 +578,21 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/finish.svg", alt = "The finished disc from its front face: 150 teeth, the reamed bore with its chamfer; the calipers' place over 17 teeth." }
+diagram = { file = "diagrams/finish.svg", alt = "The finished disc from its front face: 150 teeth, the reamed bore with its chamfer." }
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "The cutter's burrs off the tooth ends: the smooth file flat on each face, light strokes, until the burr is gone and no further. The flanks, tips and roots keep their cut edges: no chamfer, no blend."
+instruction = "The cutter's burrs off the tooth ends: the smooth file flat on each face, light strokes, until the burr is gone. Then break the tooth ends' edges with one light stroke, .010 at most."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "The RD16.5 countersink in its handle, by hand in the front face's bore mouth, a little at a time. Calipers' inside jaws across the mouth; stop at Ø{{process.csk_mouth_aim_in:.3dot}}: the bore's .010 X 45°. The rear mouth: its burr off with a light turn, no chamfer."
+instruction = "The RD16.5 countersink in its handle, by hand in the front face's bore mouth, a little at a time. Calipers' inside jaws across the mouth; stop at Ø{{process.csk_mouth_aim_in:.3dot}}: the bore's .010 X 45°. The rear mouth: its burr off with a light turn, its edge broken .010 at most."
 inspection = "Mouth Ø{{process.csk_mouth_min_in:.3dot}}–{{process.csk_mouth_max_in:.3dot}}: the drawing's chamfer {{cad.bore_chamfer_min_in:.3dot}}–{{cad.bore_chamfer_max_in:.3dot}} on the Ø.480 bore. Over: scrap; make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.csk_mouth_min_mm}}", "{{process.csk_mouth_max_mm}}"] }]
 
