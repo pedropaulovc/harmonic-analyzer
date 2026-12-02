@@ -220,8 +220,6 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("y_set_mm", -143.637, "y_set_mm"),
         ("z_touch_y_mm", -122.174, "z_touch_y_mm"),
         ("z_touch_inset_in", 0.3, "overhangs the blank"),
-        ("edge_x_set_mm", 2.54, "edge_x_set_mm"),
-        ("edge_y_set_mm", -2.54, "edge_y_set_mm"),
         ("third_cut_max_mm", 4.7, "third_cut_max_mm"),
         ("final_face_doc_max_mm", 0.6223, "final_face_doc_max_mm"),
         ("face_cut_mm", 0.78, "third_cut_min_mm"),

@@ -600,8 +600,8 @@ all reviewers are on the same page on what is common sense"). Every review
 receives its text with the sheet. Anything it covers is common sense in this
 shop: units and `G20` (owner 2026-11-29: every file, console entry and DRO
 reading in inches, the controller never switched to mm), speeds and belts,
-homing and when to home again, the
-re-check of a zero after homing, Feed Hold / Reset, tool changes at an `M6`,
+homing and when to home again, what follows
+a homing again (owner 2026-12-02: no setup prints its own branch), Feed Hold / Reset, tool changes at an `M6`,
 proving a file in air, burrs off before a face seats, the work stop and its rod
 before a touch-off, what to do on a failed check, the finishing chemicals'
 hazards (owner 2026-11-29: once per product, not in every op), the picture colours

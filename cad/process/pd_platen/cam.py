@@ -582,8 +582,7 @@ def context(
         raise ValueError(f"the thinnest blank leaves {last[0]:.3f} for the last face")
     # Setup 6's Z0: T1 touched over the spot Setup 5 mics, the middle of the
     # nominal blank's FRONT edge and the inset in from it, the tool's whole
-    # tip on the blank wherever it was placed. After a reset, X and Y on the
-    # plate's own edges at the probe's radius.
+    # tip on the blank wherever it was placed.
     inset = p["z_touch_inset_in"] * IN
     if inset - tol <= r:
         raise ValueError(
@@ -591,8 +590,6 @@ def context(
         )
     _agree(plan, "z_touch_x_mm", blank_left + blank_l / 2 - x0_bar)
     _agree(plan, "z_touch_y_mm", inset - y0_bar)
-    _agree(plan, "edge_x_set_mm", -probe_r)
-    _agree(plan, "edge_y_set_mm", probe_r)
     face_rpm, face_feed = _setting(plan, shop, "face")
     for name in ("face", "face 2", "face 3", "thickness", "edge rough", "edge finish"):
         _same(plan, name, "cutter_dia_mm", "face_cutter_dia_mm")

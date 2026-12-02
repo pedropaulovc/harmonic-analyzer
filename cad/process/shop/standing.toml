@@ -117,11 +117,12 @@ rows = [
   ["Speeds", "Low belt, 100–2800 rpm: no belt change. Set the rpm by hand when the step or the `M6` stop names it."],
   ["Switching on", "CNCjs units at `G20` (inches), again after any reset (it wakes in `G21`). Home the mill (`$H`) once. Every `M6`'s trip to the puck and any file's `G53` retract count from home."],
   ["Home again only after", "A power cycle or a controller restart, an E-stop, an alarm, a limit switch hit, a stall or a crash. Homing brings the stored `G54` back."],
-  # Correction after the owner's approval (Main, 2026-11-25; HomeOnce, from
-  # Codjiflo on #3521): a zero swept with an indicator in a bore cannot be
-  # re-checked with the edge finder. Was "X and Y with the edge finder and Z
-  # as its step touched it"; now each zero is checked the way its step set it.
-  ["After homing again", "Check every zero of the setup again, each the way its step set it: each must read what its step set, within .001 in. One does not, cannot be reached with the part in, or the part may have moved: do what that setup's Datum says for it; where the Datum says nothing, take the setup again from its first step, the part out. They all do: run the interrupted file again from its start."],
+  # Owner ruling (Pedro, 2026-12-02): homing brings the stored `G54` back, so
+  # no zero is re-checked after it, and no setup prints an "After homing
+  # again" branch: a per-setup recovery for an event that can come at any step
+  # is hedging. Replaces the 2026-11-25 row that re-checked every zero the way
+  # its step set it and sent the operator to each setup's Datum.
+  ["After homing again", "The stored `G54` is back on the part: run the interrupted file again from its start (cuts made cut air). A stall or a crash moved the part: take the setup again from its first step; a part whose cuts no longer line up is scrap."],
   # Owner's shop notes, 2026-11-29 (relayed verbatim by Main): "RESET - NOT
   # AN E-STOP: reboots controller; motors/spindle NOT cut. After: reconnect
   # CNCjs, re-home. For a stop use CNCjs feed hold (!) or Ctrl-X." The switch

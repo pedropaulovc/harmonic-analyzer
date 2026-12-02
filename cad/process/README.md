@@ -260,7 +260,7 @@ insert's materials, and its operations print the hand, holder and insert.
 
 `standing.toml` is the shop's **standing instructions** page (owner
 2026-11-25): what is common sense on every traveler (units, speeds, homing
-and the zero re-check, Feed Hold, tool changes, proving a file, burrs, the
+and what follows a homing again, Feed Hold, tool changes, proving a file, burrs, the
 work stop, picture colours, what to do on a failed check and on chatter in a
 cut whose speed is not proven, the finishing
 chemicals' hazards, and that a traveler is
@@ -287,7 +287,9 @@ written without it):
    text, detail, steps, inspection) that says again what a standing row says:
    - units and G20 (and any "send G20" / "send G21": nothing switches units);
    - speeds and belt;
-   - homing once, homing again, and the zero re-check;
+   - homing once, homing again, and any zero re-check or recovery after a
+     homing again (owner 2026-12-02: the standing row covers it; no setup
+     prints an "After homing again" branch);
    - Feed Hold / Reset, including "(the controller keeps G54...)";
    - "(the tool setter measures it)" and "tool lengths from the tool setter";
    - "press Cycle Start only with hands clear" at an M6 stop (row Tool
@@ -635,10 +637,11 @@ file was stopped. FluidNC's documentation, read 2026-11-24:
   its plan what comes first: a console `M6` for the tool in the spindle, or
   the saw's own touch-off.
 - After a homing the stored G54 comes back with the home, as near as the home
-  switches repeat, and that figure is not on record (#3581). So the travelers
-  check every zero of the setup again, each the way its step set it, and take
-  the setup again, the part out, if one reads off by more than .001 in, cannot
-  be reached with the part in, or the part may have moved.
+  switches repeat; that figure is not on record (#3581). Owner ruling
+  2026-12-02 (Pedro): the travelers take the home as bringing G54 back, so
+  the standing row "After homing again" runs the interrupted file again from
+  its start and no setup prints its own re-check; a part that a stall or a
+  crash moved is set up again from its first step.
 
 ## NC programs (FreeCAD CAM)
 

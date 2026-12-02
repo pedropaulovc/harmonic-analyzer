@@ -44,7 +44,7 @@ _LOST = re.compile(r"power cycle|restart|E-stop|alarm|limit switch|stall|crash",
 # A step that depends on the homed position itself.
 _NEEDS_HOME = re.compile(
     r"Only after homing \(`?\$H`?\)|if not yet homed this session|if it has not been homed this session"
-    r"|a new session: home|do not home|no homing|after homing again",
+    r"|a new session: home|do not home|no homing",
     re.IGNORECASE,
 )
 # "the homed Z", "the homed top": a place, not an action.
@@ -53,7 +53,10 @@ _HOMES = re.compile(r"\$H\b|\b(?:re-?)?hom(?:e|ed|ing)\b(?! in the wrench)", re.
 # The tap guide's point is "pushed home" in the wrench: not the mill's home.
 _NOT_THE_MILL = re.compile(r"(?:pushed?|point|push it)(?: \w+){0,3} home|home again and to read", re.IGNORECASE)
 _OLD_RULE = re.compile(
-    r"a FluidNC reset loses home|at the start of (?:every|each|the) mill setup|a stop resets the controller",
+    r"a FluidNC reset loses home|at the start of (?:every|each|the) mill setup|a stop resets the controller"
+    # Owner 2026-12-02: the standing row says what follows a homing again;
+    # a setup printing its own branch for it is hedging.
+    r"|after homing again",
     re.IGNORECASE,
 )
 _SENTENCE = re.compile(r"(?<=[.;])\s+(?=[A-Z(`])")
@@ -124,4 +127,5 @@ def test_no_step_homes_out_of_habit(stem: str, plan: dict) -> None:
 
 @pytest.mark.parametrize(("stem", "plan"), PLANS, ids=[stem for stem, _plan in PLANS])
 def test_the_note_keeps_no_old_rule(stem: str, plan: dict) -> None:
-    assert not _OLD_RULE.search(plan.get("note", "")), stem
+    notes = [plan.get("note", "")] + [text for _path, text in _strings(plan.get("notes", []))]
+    assert not any(_OLD_RULE.search(text) for text in notes), stem
