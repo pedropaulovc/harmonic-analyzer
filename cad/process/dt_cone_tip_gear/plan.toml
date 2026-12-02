@@ -109,11 +109,8 @@
 # - Tool length offsets: Op 110 loads the probe by console `M6 T99` and ends
 #   with console `G49`, so Op 130's hand Z0 is stored with no offset active;
 #   the file loads no tool. A Reset after a Feed Hold keeps G54 and clears
-#   only an offset, and none is active (standing page: the file again from
-#   its start). After homing again the standing page checks every zero the
-#   way its op set it; Setup 3's datum turns the head 2 holes for Op 140's
-#   touch, so the bit meets a leaf's tip and not a cut space, and gives the
-#   reading after Op 160's shifts (a re-set Y0 would undo them).
+#   only an offset, and none is active; after homing again the stored G54 is
+#   back too (standing page: the file again from its start).
 # - Walls at the drawing's limits: the floor's Ø.0840-.0867 against the
 #   stems' Ø.0602-.0612 leaves .011 a side at the worst; W .2023-.2048 is the
 #   drawing's over-pins band, the leaves' least width at W min.
@@ -222,9 +219,8 @@ x_probe_set_in = -0.9985
 leaf_in = 0.002
 bit_radius_in = 0.0625
 # Y0: the bit's tip .004 short of the leaves' outside (the first run's
-# allowance); on the .002 leaf it stands at Y.0020.
+# allowance).
 first_run_shallow_in = 0.004
-y_touch_set_in = 0.002
 # The plunge, from the leaves' Ø.1692 to the floor's mid-band .0854: .0419;
 # the rough pass .020 short.
 plunge_in = 0.0419
@@ -505,7 +501,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head level at the table'
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.05, positions = 6 }
 holding = "The piece's bar end in the head's 3-jaw, the jaw faces {{process.head_out_in:.2dot}} from the tail end (the bar's face .15 out); the tail end's centre hole on the head tailstock's centre, snug, a dab of {{fluid.centre}} on it. The leaves' outside indicated {{process.leaves_tir_in:.4dot}} TIR. The head's spindle locked for every cut."
-datum = "Program dt-cone-tip-gear-01-leaves (`cam:dt_cone_tip_gear`); it loads no tool and runs on the fly cutter's own touch-offs, made with no tool length offset (`G49`, Op 110). `G54`: X0 the tail-side face, +X toward the tail, set from the bar's face {{process.face_to_north_in:.4dot}} from it (Op 110); Z0 the bit's axis on the gear's axis (Op 130); Y0 the bit's tip {{process.first_run_shallow_in:.3dot}} short of the leaves' outside, +Y into the work (Op 140). After homing again, checking the zeros: Op 140's touch with the head turned 2 holes (a leaf's tip to the bit), then back; it reads Y<{{process.y_touch_set_in:.4dot}} − the Op 160 shifts made>."
+datum = "Program dt-cone-tip-gear-01-leaves (`cam:dt_cone_tip_gear`); it loads no tool and runs on the fly cutter's own touch-offs, made with no tool length offset (`G49`, Op 110). `G54`: X0 the tail-side face, +X toward the tail, set from the bar's face {{process.face_to_north_in:.4dot}} from it (Op 110); Z0 the bit's axis on the gear's axis (Op 130); Y0 the bit's tip {{process.first_run_shallow_in:.3dot}} short of the leaves' outside, +Y into the work (Op 140)."
 diagram = { file = "diagrams/leaves.svg", alt = "dt-cone-tip-gear-01-leaves, to scale, from above: the piece between the head's 3-jaw and its tailstock centre; the fly cutter's swing (R.288) on the operator's side with its centre .20 before the bar-side face over the spigot, the Y entry and the +X feed to .06 past the tail-side face arrowed." }
 envelope = { x_span_mm = 30.0, y_span_mm = 30.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.work_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.bar_out_mm}}", shortest_tool_mm = "{{process.bar_out_mm}}" }
 vise_hold = "other"

@@ -123,7 +123,6 @@ def test_a_move_off_the_cutters_plane_is_caught(context, tmp_path) -> None:
         ("x_end_in", 0.11),
         ("stem_aim_in", 0.07),
         ("rough_plunge_in", 0.045),
-        ("y_touch_set_in", -0.006),
         ("y_clear_in", 0.01),
         ("cutter_rpm", 200),
         ("cutter_feed_in_min", 1.0),
