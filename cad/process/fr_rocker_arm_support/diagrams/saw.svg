@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 1.5 px/mm (38 px/in), side B up as Setup 4 left it (+Y away from the FOOT, which is toward you). Left, plan from above: the outline 192.02 x 177.8; pocket B 165.1 square, corners R6.35; the cavity slot between the cavity wall (127 square, corners R12.7) and the boss (its web ledge 107.95 square, its uncut block 101.6 square); the four tabs 6.35 wide across the slot, pinwheel, 25.4 off each side's middle (-Y wall at X +25.4, +X wall at Y +25.4, +Y wall at X -25.4, -X wall at Y -25.4); the four 1-2-3 blocks on end (1 x 2 in up), dashed, under the slant rim at the corners. The junior hacksaw's blade (6 in, tools-hand.toml junior-hacksaw; frame not drawn) down the slot against the -X wall at its tab. Right, section along X at Y -25.4 through that tab, from the front: the bench, the blocks (in front of this section, dashed) 76.2 up, the side A slant face level on them (the slab's 7.5 deg tilt about X does not show in this section), the frame's end bars 46.8 thick here, the web 12.7, the boss 76.2 thick hanging 61.5 over a rag, the tab 2.79 high on the slot's floor, the blade beside it. -->
+  <rect class="paper" x="0" y="0" width="760" height="460"/>
+  <text class="title" x="20" y="22">Op 290: saw the four tabs, side B up on four 1-2-3 blocks on end (to scale, 38 px/in)</text>
+  <!-- Plan. -->
+  <rect class="part-kept" x="46.0" y="96.65" width="288.0" height="266.7"/>
+  <rect class="part-kept" x="66.2" y="106.2" width="247.6" height="247.6" rx="9.5"/>
+  <rect class="holes" x="94.75" y="134.75" width="190.5" height="190.5" rx="19.05"/>
+  <rect class="part-kept" x="109.0" y="149.0" width="161.9" height="161.9"/>
+  <rect class="part-kept" x="113.8" y="153.8" width="152.4" height="152.4"/>
+  <rect class="part-kept" x="223.3" y="310.96" width="9.5" height="14.3"/>
+  <rect class="part-kept" x="270.96" y="187.1" width="14.3" height="9.5"/>
+  <rect class="part-kept" x="147.1" y="134.75" width="9.5" height="14.3"/>
+  <rect class="part-kept" x="94.75" y="263.3" width="14.3" height="9.5"/>
+  <rect class="hidden" x="49.3" y="285.9" width="38.1" height="76.2" fill="none"/>
+  <rect class="hidden" x="292.6" y="285.9" width="38.1" height="76.2" fill="none"/>
+  <rect class="hidden" x="49.3" y="97.9" width="38.1" height="76.2" fill="none"/>
+  <rect class="hidden" x="292.6" y="97.9" width="38.1" height="76.2" fill="none"/>
+  <rect class="cutter" x="95.6" y="180.0" width="1.6" height="175.0"/>
+  <line class="arrow" x1="80" y1="215" x2="80" y2="320"/>
+  <line class="arrow" x1="80" y1="320" x2="80" y2="215"/>
+  <text class="label-halo" x="150" y="236">boss</text>
+  <text class="label" x="20" y="396">FOOT, toward you</text>
+  <text class="label" x="20" y="414">dashed: the 1-2-3 blocks on end, under the slant rim</text>
+  <text class="label" x="20" y="432">at each corner; arrows: the blade's stroke, along the wall</text>
+  <text class="label" x="20" y="60">blade in the slot against the −X wall, at its tab;</text>
+  <text class="label" x="20" y="76">the other three tabs pinwheel round the boss</text>
+  <line class="leader" x1="96" y1="82" x2="96.4" y2="185"/>
+  <circle class="leader-dot" cx="96.4" cy="185" r="2"/>
+  <!-- Section along X at Y -25.4. -->
+  <rect class="fixture-table" x="400" y="380" width="340" height="20"/>
+  <rect class="hidden" x="418.3" y="265.7" width="38.1" height="114.3" fill="none"/>
+  <rect class="hidden" x="663.7" y="265.7" width="38.1" height="114.3" fill="none"/>
+  <rect class="fixture-support" x="490" y="372" width="140" height="8"/>
+  <rect class="part-kept" x="416.0" y="195.5" width="20.2" height="70.2"/>
+  <rect class="part-kept" x="683.8" y="195.5" width="20.2" height="70.2"/>
+  <rect class="part-kept" x="436.2" y="221.1" width="28.55" height="19.0"/>
+  <rect class="part-kept" x="655.25" y="221.1" width="28.55" height="19.0"/>
+  <polygon class="part-kept" points="483.8,173.45 636.2,173.45 636.2,221.1 640.96,221.1 640.96,240.1 636.2,240.1 636.2,287.75 483.8,287.75 483.8,240.1 479.04,240.1 479.04,221.1 483.8,221.1"/>
+  <rect class="part-kept" x="464.75" y="234.8" width="14.29" height="4.2"/>
+  <rect class="cutter" x="466.2" y="110" width="1.6" height="124.8"/>
+  <text class="label" x="400" y="60">section along X through the −X tab:</text>
+  <text class="label" x="400" y="76">the blade strokes along the wall,</text>
+  <text class="label" x="400" y="92">into and out of the page</text>
+  <line class="leader" x1="467" y1="98" x2="467" y2="150"/>
+  <circle class="leader-dot" cx="467" cy="150" r="2"/>
+  <text class="label" x="560" y="128">boss, on the four tabs</text>
+  <line class="leader" x1="600" y1="134" x2="590" y2="180"/>
+  <circle class="leader-dot" cx="590" cy="180" r="2"/>
+  <text class="label" x="404" y="170">tab</text>
+  <line class="leader" x1="420" y1="174" x2="470" y2="236"/>
+  <circle class="leader-dot" cx="470" cy="236" r="2"/>
+  <text class="label" x="510" y="336">rag under the boss</text>
+  <line class="leader" x1="560" y1="342" x2="560" y2="372"/>
+  <text class="label" x="400" y="420">blocks on end (in front, dashed): side A's slant face</text>
+  <text class="label" x="400" y="436">lies on them at the four corners</text>
+  <line class="leader" x1="440" y1="410" x2="437" y2="390"/>
+</svg>

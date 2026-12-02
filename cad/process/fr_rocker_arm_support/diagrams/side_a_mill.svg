@@ -18,8 +18,8 @@
   <circle class="holes" cx="211.6" cy="229.8" r="6.0"/>
   <line class="leader" x1="207.4" y1="225.6" x2="215.8" y2="233.9"/>
   <line class="leader" x1="207.4" y1="233.9" x2="215.8" y2="225.6"/>
-  <text class="label" x="82.6" y="225.8">feed along X, away</text>
-  <text class="label" x="82.6" y="241.8">from you (toward −X)</text>
+  <text class="label" x="82.6" y="225.8">feed toward −X,</text>
+  <text class="label" x="82.6" y="241.8">into the page</text>
   <line class="datum" x1="217.6" y1="244.8" x2="542.4" y2="244.8"/>
   <text class="datum-label" x="546.4" y="248.8">Z0</text>
   <text class="label" x="30.0" y="60.0">3/8 in end mill, 2.50 out of the collet,</text>
