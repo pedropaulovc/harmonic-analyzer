@@ -3,8 +3,8 @@
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 10, Op 520: the P1 blade cuts the front stub's core at the tip (to scale, 180 px/in)</text>
   <line class="centre-line" x1="40" y1="190" x2="742.4" y2="190"/>
-  <rect class="bond" x="85" y="167.1" width="63" height="0.5"/>
-  <rect class="bond" x="85" y="212.4" width="63" height="0.5"/>
+  <rect class="part-rest" x="85" y="167.1" width="63" height="0.5"/>
+  <rect class="part-rest" x="85" y="212.4" width="63" height="0.5"/>
   <rect class="fixture-vise" x="58" y="36" width="27" height="358"/>
   <rect class="clamp" x="85" y="127.5" width="63" height="39.6"/>
   <rect class="clamp" x="85" y="212.9" width="63" height="39.6"/>

@@ -6,8 +6,8 @@
   <rect class="part-kept" x="40" y="150.2" width="340" height="99.6"/>
   <rect class="part-removed" x="380" y="150.2" width="4" height="99.6"/>
   <rect class="part-removed" x="384" y="192" width="12" height="16"/>
-  <rect class="bond" x="196" y="149" width="140" height="1.2"/>
-  <rect class="bond" x="196" y="249.8" width="140" height="1.2"/>
+  <rect class="part-rest" x="196" y="149" width="140" height="1.2"/>
+  <rect class="part-rest" x="196" y="249.8" width="140" height="1.2"/>
   <rect class="fixture-vise" x="136" y="36" width="60" height="368"/>
   <rect class="clamp" x="196" y="61" width="140" height="88"/>
   <rect class="clamp" x="196" y="251" width="140" height="88"/>

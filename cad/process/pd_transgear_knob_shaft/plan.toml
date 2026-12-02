@@ -721,7 +721,7 @@ tool = "cutter"
 drilling = "none"
 sizing = "other"
 instruction = "Run pd-transgear-knob-shaft-01-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass to Y{{process.first_pass_in:.4dot}}; write that depth down for Setup 9. Between runs: unlock the head's spindle, index one space (the Index line, the crank always the same way), lock, tally. After space {{process.span_stop_space:g}}, spindle stopped: calipers' knife edges over the 2 teeth between the three spaces, rocked for the least reading: W. In band: on to space 15."
-inspection = "Sanity check, not the acceptance: W {{process.span_check_min_in:.4dot}}–{{process.span_check_max_in:.4dot}} (about .0969). The first pass stands {{process.first_pass_short_in:.4dot}} short of the fitting window's {{cad.tips_plunge_fit_min_mm:in.4dot}}: Setup 9 deepens the teeth to mesh with the made MHA-PD-06."
+inspection = "Sanity check, not the acceptance: W {{process.span_check_min_in:.4dot}}–{{process.span_check_max_in:.4dot}} (about .0969). Setup 9 runs only if Op 410 finds a tight spot."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.span_check_min_mm}}", "{{process.span_check_max_mm}}"] }]
 diagram = { file = "diagrams/index.svg", alt = "The index plate's 15-hole circle with the sector arms taking in 11 holes: two full turns of the crank, then the pin moves from the first arm's hole to the second's, 10 spaces; then the arms are swung on." }
 fluid = "mill_hss"
@@ -997,7 +997,7 @@ instruction = "The cutter's burrs off the tooth ends at F and R: the smooth file
 
 [[setups.operations]]
 instruction = "Pass the shaft through the loose MHA-PD-15 thrust ring into the bush from the front, meshing with the disc (the front stub still on). Turn the shaft by the knurl with the fingers: the disc one full turn, then back."
-inspection = "No tight spot: the push stays the same all the way round, both ways; nowhere does it stiffen, catch or stop. If no tight spot: the fit is done; the shaft out, Setup 10 next. If a tight spot: the shaft out, Setup 9 next."
+inspection = "No tight spot: the push stays the same all the way round, both ways; nowhere does it stiffen, catch or stop. If no tight spot: the fit is done; the shaft out, Setup 10 next. If a tight spot below {{cad.tips_plunge_max_mm:in.4dot}} written: the shaft out, Setup 9 next. If a tight spot at {{cad.tips_plunge_max_mm:in.4dot}} written: no more depth; mike D ({{cad.tips_dia_min_in:.4dot}}–{{cad.tips_dia_max_in:.4dot}}) and inspect the MHA-PD-06 disc to its sheet; the part out of its sheet is made again."
 gauge_checks = "other"
 
 [[setups]]
@@ -1067,7 +1067,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Crank the head one full turn of the piece, back to the same hole: lever indicator on its base on the table, on the tips near F, then on the journal by the jaws."
+instruction = "Unlock the head's spindle; crank one full turn of the piece, back to the same hole; lock. Lever indicator on its base on the table, on the tips near F, then on the journal by the jaws."
 inspection = "Each reads {{process.tir_in:.3dot}} total or less. If over: jaws snug, a layer of aluminium foil under the jaw at the high reading, tighten; re-pick the space and indicate again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
@@ -1076,8 +1076,8 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "The fitted pinion has .0005 of room: depth {{cad.tips_plunge_fit_min_mm:in.4dot}}–{{cad.tips_plunge_max_mm:in.4dot}}. The cutter at Y{{process.y_index_in:.4dot}}: `G10 L20 P1 Y<{{process.y_index_in:.4dot}} − s>`, s {{process.deepen_first_in:.4dot}} the first time (to {{cad.tips_plunge_fit_min_mm:in.4dot}}), {{process.deepen_in:.4dot}} after. Run pd-transgear-knob-shaft-01-teeth on all 15 spaces as Setup 4; the rough pass cuts air. Write the new depth down: the last + s."
-inspection = "Depth {{cad.tips_plunge_max_mm:in.4dot}} MAX below the nominal tips: the depth written never past it; the last s only reaches it. If the pair still has a tight spot at {{cad.tips_plunge_max_mm:in.4dot}}: stop, no more depth; the shaft and the MHA-PD-06 disc are inspected to their sheets."
+instruction = "Here only after a tight spot in Op 410. The fitted pinion has .0005 of room: {{cad.tips_plunge_fit_min_mm:in.4dot}} (the first deepening) to {{cad.tips_plunge_max_mm:in.4dot}} MAX. The cutter at Y{{process.y_index_in:.4dot}}: `G10 L20 P1 Y<{{process.y_index_in:.4dot}} − s>`, s {{process.deepen_first_in:.4dot}} the first time, {{process.deepen_in:.4dot}} after. Run pd-transgear-knob-shaft-01-teeth on all 15 spaces as Setup 4; the rough pass cuts air. Write the new depth down: the last + s."
+inspection = "Depth {{cad.tips_plunge_max_mm:in.4dot}} MAX below the nominal tips: the depth written never past it; the last s only reaches it."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = ["{{cad.tips_plunge_fit_min_mm}}", "{{cad.tips_plunge_max_mm}}"] }]
 fluid = "mill_hss"
 rpm = 108
@@ -1117,7 +1117,7 @@ machine_kind = "other"
 title = "Bench: the tip's pip, F to tip, tooth-space runout, oil"
 uses = ["soft-jaws", "surface-plate", "dti", "pins"]
 machine = "Bench"
-holding = "The bench vise's soft jaws over a brass shim wrap on the journal, tip up; then the journal along the V of one V-block on the surface plate, held down in the V by hand."
+holding = "The bench vise's soft jaws over a brass shim wrap on the journal just behind R, tip up, the tip 1.0 above the jaws (rule); then the journal along the V of one V-block on the surface plate, held down in the V by hand."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"

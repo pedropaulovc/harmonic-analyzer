@@ -3,8 +3,8 @@
   <rect class="paper" x="0" y="0" width="760" height="560"/>
   <text class="title" x="20" y="22">Setup 9: the teeth deepened, the journal in the head's 3-jaw (to scale, 160 px/in)</text>
   <line class="centre-line" x1="60" y1="150" x2="692.3" y2="150"/>
-  <rect class="bond" x="108" y="129.6" width="72" height="0.5"/>
-  <rect class="bond" x="108" y="169.9" width="72" height="0.5"/>
+  <rect class="part-rest" x="108" y="129.6" width="72" height="0.5"/>
+  <rect class="part-rest" x="108" y="169.9" width="72" height="0.5"/>
   <rect class="fixture-vise" x="76" y="36" width="24" height="518"/>
   <rect class="clamp" x="100" y="73.6" width="80" height="56"/>
   <rect class="clamp" x="100" y="170.4" width="80" height="56"/>

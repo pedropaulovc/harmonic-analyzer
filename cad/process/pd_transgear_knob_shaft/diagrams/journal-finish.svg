@@ -8,8 +8,8 @@
   <rect class="part-kept" x="232.8" y="150.2" width="467.2" height="99.6"/>
   <rect class="part-removed" x="232.8" y="149" width="467.2" height="1.2"/>
   <rect class="part-removed" x="232.8" y="249.8" width="467.2" height="1.2"/>
-  <rect class="bond" x="140" y="127.1" width="52.8" height="2.4"/>
-  <rect class="bond" x="140" y="270.5" width="52.8" height="2.4"/>
+  <rect class="part-rest" x="140" y="127.1" width="52.8" height="2.4"/>
+  <rect class="part-rest" x="140" y="270.5" width="52.8" height="2.4"/>
   <rect class="clamp" x="12.8" y="39.1" width="180" height="88"/>
   <rect class="clamp" x="12.8" y="272.9" width="180" height="88"/>
   <text class="label-on-clamp" x="16.8" y="354.9">4-jaw</text>

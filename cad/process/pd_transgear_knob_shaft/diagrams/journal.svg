@@ -10,8 +10,8 @@
   <rect class="part-kept" x="266.4" y="149.2" width="279.6" height="51.6"/>
   <rect class="part-removed" x="266.4" y="137.5" width="279.6" height="11.7"/>
   <rect class="part-removed" x="266.4" y="200.8" width="279.6" height="11.7"/>
-  <rect class="bond" x="140" y="138.5" width="26.4" height="1.2"/>
-  <rect class="bond" x="140" y="210.3" width="26.4" height="1.2"/>
+  <rect class="part-rest" x="140" y="138.5" width="26.4" height="1.2"/>
+  <rect class="part-rest" x="140" y="210.3" width="26.4" height="1.2"/>
   <rect class="fixture-vise" x="46.4" y="36" width="30" height="298"/>
   <rect class="clamp" x="76.4" y="88.5" width="90" height="50"/>
   <rect class="clamp" x="76.4" y="211.5" width="90" height="50"/>
