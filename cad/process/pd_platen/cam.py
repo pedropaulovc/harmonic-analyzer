@@ -591,8 +591,6 @@ def context(
         )
     _agree(plan, "z_touch_x_mm", blank_left + blank_l / 2 - x0_bar)
     _agree(plan, "z_touch_y_mm", inset - y0_bar)
-    _agree(plan, "edge_x_set_mm", -probe_r)
-    _agree(plan, "edge_y_set_mm", probe_r)
     face_rpm, face_feed = _setting(plan, shop, "face")
     for name in ("face", "face 2", "face 3", "thickness", "edge rough", "edge finish"):
         _same(plan, name, "cutter_dia_mm", "face_cutter_dia_mm")

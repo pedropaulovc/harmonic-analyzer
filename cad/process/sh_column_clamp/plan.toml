@@ -819,7 +819,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "First front only, still clamped: each hole's X from N, the calipers from the right end over the largest pin gauge that slips in, less half its Ø. Again on any front loaded after the stop or the vise was moved, or after homing again."
+instruction = "First front only, still clamped: each hole's X from N, the calipers from the right end over the largest pin gauge that slips in, less half its Ø. Again on any front loaded after the stop or the vise was moved."
 inspection = "Near hole {{cad.ear_near_x_min_in:.3dot}}–{{cad.ear_near_x_max_in:.3dot}} and far hole {{cad.ear_far_x_min_in:.3dot}}–{{cad.ear_far_x_max_in:.3dot}} from N: the drawing's {{cad.ear_station_min_in:.3dot}}–{{cad.ear_station_max_in:.3dot}} about the bore, which the pair bore (Setup 9) puts {{cad.bore_location_in:.3dot}} from N (MIN EAR WALL {{cad.ear_wall_min_in:.3dot}}). Outside: the hole is drilled off its place: scrap it and make another from Setup 1; take X0 on N again and reset the work stop before the next front."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.ear_near_x_band_mm}}" },

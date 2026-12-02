@@ -963,7 +963,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Unchanged from Setup 4: the same load, F up, still clamped."
-datum = "Programs ch-connecting-rod-07-slot (the saw) and ch-connecting-rod-08-pin (T3, T4, T5). `G54` X0 and Y0 unchanged; Z0 touched again from the saw, then with the 3D probe for T3. After homing again (the standing page says when) with the saw mounted: X and Y stay as the stored `G54` brings them back, unchecked (the probe does not fit with the arbor in); touch Z0 again on the saw."
+datum = "Programs ch-connecting-rod-07-slot (the saw) and ch-connecting-rod-08-pin (T3, T4, T5). `G54` X0 and Y0 unchanged; Z0 touched again from the saw, then with the 3D probe for T3."
 diagram = { file = "diagrams/fork.svg", alt = "From above: the slitting saw, to scale, horizontal over fork 1 on its light pass, fed along +Y. Section along fork 1: the saw's rim in the crown, its lower face just over the plate's top level, the arbor's cap and body beyond the crown, the fork in the air past the jaws and the plate." }
 # The saw arbor is the shortest tool: its saw's lower face is at least the
 # saw's own thickness below the nose (the shoulder's height below the nose

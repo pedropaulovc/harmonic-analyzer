@@ -237,12 +237,6 @@ k_drill_past_mm = 3.2
 drill_1_tip_mm = -2.2399
 drill_2764_tip_mm = -6.4193
 ream_tip_mm = -2.7
-# X0 and Y0 picked up again on K once the outline has begun (owner ruling
-# 2026-11-29, failure actions; Codjiflo r2 on #3876: the outline cuts away
-# the R end and the C edge's stretch beside K that X0 Y0 were set from): the
-# .438 pin standing in K, the 3D probe on it toward -X and toward -Y:
-# plug_radius_mm plus the probe's .0549 radius (probe_radius_mm), on either axis.
-k_pin_set_mm = 6.9576
 # A countersink sunk again on its own (Setup 2): the screw holes in the
 # bond frame, as cam.py places them (pd-transgear-arm-plate-02-sink).
 screw_x_mm = -30.7277
@@ -507,11 +501,6 @@ gauge_checks = "other"
 [[setups.operations]]
 instruction = "`G54` Z0: face A, from the thickness written on the blank and the 3D probe touched on its top over the miked spot."
 instruction_detailed = "Raise Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}` (the blank's middle, 1/2 in in from its front edge). 3D probe, ball over the blank: `G10 L20 P1 Z` followed by the written thickness. Probe out; console `M6 T1` (3/8 in end mill, at least 1.00 in out of its collet)."
-
-[[setups.operations]]
-instruction = "After homing again during this setup (the standing page says when): check before re-setting. The blank still sits as bonded (no movement, no creak). Then `G54` with the 3D probe: before pd-transgear-arm-plate-03-outline, the C edge toward −Y, 1/2 in in from the R end, reads Y {{process.y_set_mm:in.4dot}} (C edge .7500 + probe radius .0549) and the R end toward −X at mid-width X {{process.x_set_mm:in.4dot}} (end round .4900 + waste {{process.round_waste_mm:in.4dot}} + probe radius .0549); once it has begun, the .438 pin stood in K, the ball on the pin above the plate, reads Y {{process.k_pin_set_mm:in.4dot}} (half the pin .2190 + probe radius .0549) toward −Y at X0 and X {{process.k_pin_set_mm:in.4dot}} (half the pin .2190 + probe radius .0549) toward −X at Y0; pin out. The top reads Z (the written thickness) before 01-holes has faced it, Z {{process.thickness_target_mm:in.4dot}} (the thickness target) once it has."
-inspection = "A zero off: `G10 L20 P1` with the reading above (X0 Y0 as Op 110 before 03-outline, on the pin after, the pin out again; Z as Op 130, or on the faced top), then run the interrupted file again from its start. Moved before any hole: peel it off as Setup 3, mic and write its thickness, bond again from this setup's first op. Moved after a hole: scrap it; make another from Setup 1."
-gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Through this setup no flood or mist coolant and no water, at most a light air blast (the paper tape soaks and lets go); a fluid only where an op names one, a drop on the tool, never poured on the work. CA softens with heat: if the blank is too warm to hold a finger on, Feed Hold and let it cool."
