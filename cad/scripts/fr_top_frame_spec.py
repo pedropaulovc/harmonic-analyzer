@@ -22,8 +22,9 @@ Owner ruling 2026-12-02 (Pedro, #3891, Q18 option A): the frame is a welded
 from round bar, the front, rear and west rails milled to their T from flat
 bar, the crossbar with its four gussets from one flat, and the east rail
 with its hub and set-screw boss from square bar.  Each piece is milled
-before welding, the frame is welded, stress relieved at an outside shop
-(Q22 a) and then machined on its seats: the faced top and underside planes;
+before welding, the frame is welded, roughed on every machined face and
+unclamped to let it move (Q54 d, provisional: no stress relief) and then
+finished on its seats: the faced top and underside planes;
 the four corner-boss tops; the two west bosses' keeper reliefs (owner
 ruling 2026-11-11, #1038, K5: ``KEEPER_BOSS_RELIEF_FROM_SOCKET``); the edge
 breaks bordering those faced planes; the tube sockets, cap recesses and
@@ -994,7 +995,7 @@ _EDGE_CHAMFER_TEXT = render_number(
 DRAWING_NOTES = f"CONVEX EDGES {_EDGE_CHAMFER_TEXT} X 45° WHERE SHOWN."
 
 # --- Weldment (owner rulings 2026-12-02, #3891: Q18 A nine pieces of 1018,
-# Q21 process-neutral welding, Q22 a outside stress relief, Q23 one drawing
+# Q21 process-neutral welding, Q54 d no stress relief, Q23 one drawing
 # with the pieces as items, AWS A2.4 symbols and a general weld note) -------
 #
 # Sheet 7's item table: each piece's quantity and the 1018 cold-finished bar

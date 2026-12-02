@@ -358,20 +358,12 @@ cite = ["Owner (Pedro) 2026-11-29, relayed by Main (TravelerFailureActions): hea
 # Welding the two frame weldments at the makerspace (owner ruling 2026-12-02
 # (Pedro), #3891 Q21, relayed by the coordinator: "no welder is bought;
 # welding is done at a makerspace or on a borrowed machine", the travelers
-# list what the owner must bring as to_order records where not owned:
-# helmet, gloves (consumables.heat-gloves-leather above), jacket, angle
-# grinder + flap discs, clamps/magnets (tools-hand.toml) and a welding
-# plate/table surface (fixtures.weld-table-makerspace)).
-[consumables.welding-helmet-auto-darkening]
-name = "Auto-darkening welding helmet, shade 9-13, VULCAN ARCSAFE 10.1 sq in"
-kind = "ppe"
-make = "VULCAN"
-sku = "63749"
-status = "to_order"
-purchase = "Harbor Freight item 63749, $139.99 (read live 2026-12-02)."
-note = "Not owned: to buy. Every arc of the frame weldments' tack and weld steps."
-cite = ["https://www.harborfreight.com/101-sq-in-arcsafe-auto-darkening-welding-helmet-63749.html read live 2026-12-02: VULCAN 10.1 sq. in. ARCSAFE Auto-Darkening Welding Helmet, 139 dollars and 99 cents", "https://go.harborfreight.com/sku/63749/ read live 2026-12-02: Item 63749, $139.99", "Owner ruling 2026-12-02 (Pedro), #3891 Q21"]
-
+# list what the owner must bring as to_order records where not owned).
+# Owner 2026-12-02, #3891 Q56, relayed by the coordinator: he has, or the
+# makerspace provides, the helmet, the angle grinder, the flap discs and the
+# F-clamps (no records); the FR jacket below and the magnets
+# (tools.welding-magnets-4) stay to buy; Q55: MIG with the makerspace's own
+# wire and gas (no record).
 [consumables.welding-jacket-fr-cotton]
 name = "Flame-resistant cotton welding jacket, 9 oz, Tillman (Westex FR7A, ASTM D6413)"
 kind = "ppe"
@@ -381,17 +373,6 @@ status = "to_order"
 purchase = "Northern Safety item 146722, $38.76-$46.52 by size (read live 2026-12-02)."
 note = "Not owned: to buy. Worn for every tack, weld and grind of the frame weldments; light MIG spatter, cooler than leather. The owner picks the size."
 cite = ["https://www.northernsafety.com/Product/146722/146722%20L/Tillman/Orange-9oz-Flame-Resistant-Cotton-Welding-Jacket read live 2026-12-02: $38.76, $46.52; \"FR7A® – cotton fabric meets ASTM D6413-10\"", "Owner ruling 2026-12-02 (Pedro), #3891 Q21"]
-
-[consumables.flap-disc-80-type-29]
-name = "Flap discs, 4-1/2 in x 5/8-11 hub, 80 grit ceramic, type 29, HERCULES"
-kind = "abrasive"
-make = "HERCULES"
-sku = "58622"
-status = "to_order"
-pieces = 2
-purchase = "Harbor Freight item 58622, $14.99 each (read live 2026-12-02); two."
-note = "Not owned: to buy. On tools.angle-grinder-4-1-2 (5/8-11 spindle): mill scale off each joint face before fit-up, and the tack and weld cleanup of the frame weldments. Two discs."
-cite = ["https://www.harborfreight.com/4-12-in-x-58-in-11-unc-80-grit-type-29-flap-disc-with-plastic-backing-and-ceramic-grain-58622.html read live 2026-12-02: HERCULES 4-1/2 in. x 5/8 in. -11 UNC, 80-Grit, Type 29 Flap Disc with Plastic Backing and Ceramic Grain, $14.99", "Owner ruling 2026-12-02 (Pedro), #3891 Q21"]
 
 # Owner (Pedro) 2026-11-17: "i have oxpho blue". A cold blue for steel: the
 # maker's instructions and catalogue name guns, tools and steel, never brass,
