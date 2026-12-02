@@ -72,6 +72,8 @@ inserts = ["TCMT1102", "TCGT1102"]
 # The R.0157 nose is the "R0.4 mm" and "R.016" the plans' text reads. The
 # corners printed R.004 to R.010 MAX are finished with the sharp-nose HSS
 # tool (common.toml lathe-tool-sharp-nose), not the AR.
+# Gray iron (prechips' gray_iron, iron.toml's settings) takes the HFP insert:
+# the Haas 02-0677 page gives cast iron (K) as HTP15's secondary material.
 [tools.insert-tcgt-21-51-hal]
 name = "Haas 02-0737"
 description = "TCGT2151-HAL / TCGT110204-HAL carbide turning insert, HTSU10, polished high-positive aluminium chipbreaker, R1/64 corner"
@@ -88,7 +90,7 @@ iso = "TCMT110204-HFP"
 ansi = "TCMT-21.51"
 grade = "HTP15"
 coating = "MT-CVD coated"
-materials = ["steel_1018", "steel_o1"]
+materials = ["steel_1018", "steel_o1", "gray_iron"]
 
 # The AR with each insert: the brass, aluminium and 18-8 plans name the
 # first, the 1018 and O1 plans the second. A steel plan's AR also skims the

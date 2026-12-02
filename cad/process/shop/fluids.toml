@@ -151,3 +151,30 @@ saw = "tap-magic-aluminum"
 centre = "grease-sta-plex-red"
 fit = "wd-40"
 finish = "oil-iso-vg32"
+
+# Gray iron (iron.toml's material key): dry. Machinery's Handbook, 27th
+# ed., "Cutting Fluids", printed p. 1146 ("Cast Iron: Ordinarily, cast iron
+# is machined dry.") and the table "Cutting Fluids Recommended for Machining
+# Operations", printed p. 1147, row Cast Iron: Turning Dry, Milling Dry,
+# Drilling Dry, Tapping Dry (or 25 per cent lard
+# oil with 75 per cent mineral oil). Reaming, forming and sawing follow the
+# same row: the chip is graphite-laden dust, not a curl a fluid would
+# lubricate. Footnote c (a soluble oil to keep the dust down) is not taken:
+# the shop runs no flood coolant. A dead centre's point is still greased
+# (centre) and the finished part still oiled (finish), as on steel.
+[cutting_fluids.cast_iron]
+materials = ["gray-iron"]
+drill = "dry"
+ream = "dry"
+tap = "dry"
+thread = "dry"
+turn = "dry"
+form = "dry"
+knurl = "dry"
+mill = "dry"
+mill_hss = "dry"
+saw = "dry"
+centre = "grease-sta-plex-red"
+fit = "wd-40"
+rust = "wd-40"
+finish = "oil-iso-vg32"
