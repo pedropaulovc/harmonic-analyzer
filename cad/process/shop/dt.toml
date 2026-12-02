@@ -683,3 +683,54 @@ material = "lathe-c675"
 rpm = 431
 feed = "0.44 in/min"
 fluid = "mill_hss"
+# The cone gears' bores from the tailstock. C360 (T030-T120): 23/64 then the
+# .3760 reamer, at the C360 drilling and reaming rows the other C360 bores
+# use (160 ft/min, pd.toml). C675 (T012, T018, T024): the #53 then the .0615
+# reamer, the C then the .2510 reamer, at LittleMachineShop's C67500 rows
+# (header above): drilling 120 ft/min, reaming 110.
+[settings.lathe-drill-23-64-c360]
+tool = "jig-drill-23-64"
+material = "lathe-c360"
+sfm = 160
+feed = "tailstock quill by hand, steady; back out to clear chips every 1/4 in"
+fluid = "drill"
+[settings.lathe-ream-0376-c360]
+tool = "reamer-0376"
+material = "lathe-c360"
+sfm = 160
+feed = "tailstock quill by hand, slow and light; withdraw with the spindle running"
+fluid = "ream"
+[settings.lathe-drill-53-c675]
+tool = "drill-53"
+material = "lathe-c675"
+sfm = 120
+feed = "tailstock quill by hand, light and steady; back fully out to clear chips"
+fluid = "drill"
+[settings.lathe-ream-0615-c675]
+tool = "reamer-0615"
+material = "lathe-c675"
+sfm = 110
+feed = "tailstock quill by hand, slow and light; withdraw with the spindle running"
+fluid = "ream"
+[settings.lathe-drill-c-c675]
+tool = "drill-c"
+material = "lathe-c675"
+sfm = 120
+feed = "tailstock quill by hand, steady; back out to clear chips every 1/4 in"
+fluid = "drill"
+[settings.lathe-ream-2510-c675]
+tool = "reamer-2510"
+material = "lathe-c675"
+sfm = 110
+feed = "tailstock quill by hand, slow and light; withdraw with the spindle running"
+fluid = "ream"
+# The 48DP cutters (Ø1-3/4) on C67500 (T012, T018, T024): LittleMachineShop's
+# milling row for C67500 is 30-80 ft/min (header above), under the C360
+# setting's 148 (gears.toml); the PM-30MV's lowest stop, 108 rpm, is 49
+# ft/min. Feed at the C360 setting's chip, .0008 in a tooth of 12: 1.0 in/min.
+[settings.gear-cutter-48dp-c675]
+tool = "gear-cutters-48dp-20pa"
+material = "lathe-c675"
+rpm = 108
+feed = "1.0 in/min"
+fluid = "mill_hss"

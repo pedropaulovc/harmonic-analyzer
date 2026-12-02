@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 220 px/in, from above (the end right, -Z toward the chuck, left): the 3 in piece 2.05 out of the 3-jaw (jaws schematic, body cut short); the AR tool facing the end toward the centre, the .02 it takes off shaded; Z0 the faced end. -->
+  <!-- Hand picture, to scale at 220 px/in, from above (the end right, -Z toward the chuck, left): the 3 in piece 1.80 out of the 3-jaw (jaws schematic, body cut short); the AR tool facing the end toward the centre, the .02 it takes off shaded; Z0 the faced end. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
   <text class="title" x="20" y="22">Setup 2, Op 20: face the end, Z0 (to scale, 220 px/in)</text>
   <rect class="part-kept" x="-10.00" y="146.25" width="660.00" height="137.50"/>
@@ -16,7 +16,7 @@
   <text class="label" x="560.0" y="410.0">AR tool</text>
   <line class="leader" x1="562.00" y1="396.00" x2="720.40" y2="171.00"/>
   <circle class="leader-dot" cx="720.40" cy="171.00" r="2.00"/>
-  <text class="label" x="30.0" y="410.0">3-jaw, {{process.s2_out_in:.2dot}} out of the jaw fronts</text>
-  <line class="leader" x1="32.00" y1="396.00" x2="169.00" y2="313.75"/>
-  <circle class="leader-dot" cx="169.00" cy="313.75" r="2.00"/>
+  <text class="label" x="30.0" y="410.0">3-jaw, {{process.s1_face_out_in:.2dot}} out of the jaw fronts</text>
+  <line class="leader" x1="32.00" y1="396.00" x2="224.00" y2="313.75"/>
+  <circle class="leader-dot" cx="224.00" cy="313.75" r="2.00"/>
 </svg>
