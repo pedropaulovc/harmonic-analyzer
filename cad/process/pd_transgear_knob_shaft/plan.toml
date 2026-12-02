@@ -295,12 +295,12 @@ span_stop_space = 3
 # Setup 9: the journal in the head's 3-jaw over the shim, .45 gripped: F
 # 1.33 from the jaw faces, the cutter's rim (X-1.165 at most) .165 clear of
 # them. The axis check on the journal at X-1.150 and X-.550; the probe's Y0
-# on the journal's axis: half of .249 + .0549.
+# on the journal's axis: half of .2485 + .0549 (the reading is relative).
 s9_grip_in = 0.45
 s9_out_in = 1.33
 s9_check_x1_in = -1.15
 s9_check_dx_in = 0.6
-probe_y_journal_in = -0.1794
+probe_y_journal_in = -0.1792
 phase_y_in = 0.044
 s9_piece_length_mm = 69.901
 s9_jaw_face_mm = 11.43
