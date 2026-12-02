@@ -135,6 +135,9 @@ KEEP_HAND_Z: dict[str, dict[str, str]] = {
     "pd_transgear_feed_pinion": {
         "between that tooth's flat side and the block's top: `G10 L20 P1 Z<K + .0020 + half of w>`": "the form cutter is the tool and its file loads none: its own central plane is zeroed, from a tooth's flat side on the 1-2-3 block whose height the probe read; the tool setter would meet the stub arbor's nut, not the cutter",
     },
+    "pd_transgear_knob_shaft": {
+        "until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>`": _GEAR_CUTTER,
+    },
 }
 # The standing page's shop-values row names the edge finder's radius for the
 # plans above that keep it (#3993): it sets no zero itself.

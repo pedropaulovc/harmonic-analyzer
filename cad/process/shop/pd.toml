@@ -389,6 +389,54 @@ diameter_mm = 1.5875
 flute_length_mm = 5.08
 helix_deg = 30
 
+# --- MHA-PD-08 transgear knob shaft (cad/process/pd_transgear_knob_shaft) -----
+# Lathe: facing, turning, the centre drill and parting take shop/lathe.toml's
+# 1018 rows (and lathe-ar-light-1018 above, between the chuck and the dead
+# centre); the sharp-nose finishing lathe.toml's lathe-sharp-nose-1018.
+# - The 1/4-20 thread: lathe.toml's 1018 threading rows at 20 TPI (a row of
+#   the lathe's thread_chart, common.toml), the lathe's lowest speed, belt
+#   A's 70 rpm, so the cross slide is backed out by hand in the .120 relief.
+# - The straight 40 TPI knurl on the Ø.247 stud: Accu-Trak "Speeds & Feeds
+#   for Knurling" (read 2026-11-22, the thumbnut's row above) starts slow
+#   with a firm infeed so the wheel tracks; 300 rpm is 19 ft/min at Ø.247,
+#   slow for a stud between the chuck and the dead centre (authored).
+# - The #50 (.070 in) tap drill from the tailstock: the centre drills'
+#   drilling row (lathe.toml lathe-centre-1018, 60 ft/min), which clamps to
+#   the lathe's 2200 rpm top speed; fed by hand, pecking.
+[settings.lathe-thread-1018-20tpi]
+fluid = "form"
+tool = "threading-bits-lms-6685"
+material = "lathe-1018-cold-finished"
+rpm = 70
+thread_tpi = 20
+feed = "half-nuts closed; compound at 29°, the bit on centre height and square to the axis; compound .002-.003 a pass, less near depth"
+[settings.lathe-knurl-1018]
+tool = "knurl-straight-40tpi"
+material = "lathe-1018-cold-finished"
+rpm = 300
+feed = "cross slide by hand, one firm plunge; the wheel wider than the band, no traverse"
+fluid = "knurl"
+[settings.lathe-drill-50-1018]
+tool = "drill-50"
+material = "lathe-1018-cold-finished"
+sfm = 60
+feed = "tailstock quill by hand, pecking"
+fluid = "drill"
+# TEMPORARY, MHA-PD-08's 48DP cutter on 1018: this record moves to
+# shop/gears.toml (beside gear-cutter-24dp-1018 and gear-cutter-48dp-c360)
+# once PR #4030 lands, with the header's Speeds line "48DP, Ø1-3/4, 1018"
+# (agreed with the gears.toml owner). Machinery's Handbook HSS milling
+# speeds, low-carbon steel 60-100 ft/min (gears.toml's Speeds note): the
+# PM-30MV rests every 107.7 rpm, so 108 rpm = 49 ft/min under the band's low
+# end, kept for prechips' .001 in a tooth floor at 1.5 in/min on 12 teeth
+# (.0012), as the 24DP row.
+[settings.gear-cutter-48dp-1018]
+tool = "gear-cutters-48dp-20pa"
+material = "lathe-1018-cold-finished"
+rpm = 108
+feed = "1.5 in/min"
+fluid = "mill_hss"
+
 # --- Stock the process plans name (stock_refs) ---------------------------------
 # One record per cad/config/shop-equipment/stock-*.toml key a plan names, so
 # prechips can check each plan's stock_refs. Description only: the ownership

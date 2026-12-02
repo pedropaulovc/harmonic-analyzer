@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 160 px/in: the BS-0's 3-jaw (schematic) on the rear .375, F 1.30 from the jaw faces, the head's fixed tailstock centre in the front stub; the #7 48DP cutter (Dia 1.75) on the operator's side at its Y entry, its centre at X-.290, .058 behind R over the run-out, its tip Y-.050; the feed +X arrowed out through F. -->
+  <rect class="paper" x="0" y="0" width="760" height="560"/>
+  <text class="title" x="20" y="22">Setup 4: pd-transgear-knob-shaft-01-teeth, from above (to scale, 160 px/in)</text>
+  <line class="centre-line" x1="60" y1="150" x2="687.2" y2="150"/>
+  <rect class="fixture-vise" x="76" y="36" width="24" height="518"/>
+  <rect class="clamp" x="100" y="64" width="80" height="56"/>
+  <rect class="clamp" x="100" y="180" width="80" height="56"/>
+  <text class="label-on-clamp" x="104" y="230">BS-0 3-jaw</text>
+  <rect class="part-kept" x="84" y="120" width="202.9" height="60"/>
+  <rect class="part-kept" x="511.2" y="136.4" width="32" height="27.2"/>
+  <rect class="part-kept" x="392.8" y="130.2" width="118.4" height="39.5"/>
+  <rect class="part-kept" x="388" y="134" width="4.8" height="32"/>
+  <rect class="part-kept" x="350.9" y="121.8" width="37.1" height="56.4"/>
+  <rect class="part-kept" x="286.9" y="129.6" width="64" height="40.8"/>
+  <polygon class="clamp" points="530.7,150 575.2,124.3 663.2,124.3 663.2,175.7 575.2,175.7"/>
+  <circle class="cutter" cx="341.6" cy="326.9" r="140"/>
+  <circle class="leader-dot" cx="341.6" cy="326.9" r="3"/>
+  <line class="arrow" x1="285.6" y1="366.9" x2="397.6" y2="366.9"/>
+  <text class="label" x="285.6" y="386.9">feed +X, out through F</text>
+  <text class="label" x="242.4" y="278.9">#7 48DP cutter, Ø1.75: its centre</text>
+  <text class="label" x="242.4" y="294.9">at X{{process.x_start_in:.3dot}}, its tip at Y{{process.y_clear_in:.3dot}}</text>
+  <line class="datum" x1="388" y1="114.8" x2="388" y2="82.8"/>
+  <text class="datum-label" x="376" y="76.8">X0 F</text>
+  <line class="datum" x1="350.9" y1="114.8" x2="350.9" y2="98.8"/>
+  <text class="datum-label" x="346.9" y="92.8">R</text>
+  <text class="label" x="508" y="102">tailstock centre</text>
+  <text class="label" x="20" y="548">Operator's side (−Y) toward the bottom of the picture.</text>
+</svg>

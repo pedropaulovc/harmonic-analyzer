@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 420" width="520" height="420" font-family="sans-serif" font-size="13">
+  <!-- Schematic: plate A's 15-hole circle; the sector arms take in 11 holes (10 spaces). One index step: 2 full turns of the crank, then the pin from the first arm's hole to the second's; then the arms swung on. -->
+  <rect class="paper" x="0" y="0" width="520" height="420"/>
+  <text class="title" x="20" y="22">Setup 4, Op 180: the index plate's 15-hole circle</text>
+  <circle class="fixture-plate" cx="260" cy="215" r="172"/>
+  <circle class="holes" cx="260" cy="75" r="8"/>
+  <circle class="holes" cx="316.9" cy="87.1" r="8"/>
+  <circle class="holes" cx="364" cy="121.3" r="8"/>
+  <circle class="holes" cx="393.1" cy="171.7" r="8"/>
+  <circle class="holes" cx="399.2" cy="229.6" r="8"/>
+  <circle class="holes" cx="381.2" cy="285" r="8"/>
+  <circle class="holes" cx="342.3" cy="328.3" r="8"/>
+  <circle class="holes" cx="289.1" cy="351.9" r="8"/>
+  <circle class="holes" cx="230.9" cy="351.9" r="8"/>
+  <circle class="holes" cx="177.7" cy="328.3" r="8"/>
+  <circle class="holes" cx="138.8" cy="285" r="8"/>
+  <circle class="holes" cx="120.8" cy="229.6" r="8"/>
+  <circle class="holes" cx="126.9" cy="171.7" r="8"/>
+  <circle class="holes" cx="156" cy="121.3" r="8"/>
+  <circle class="holes" cx="203.1" cy="87.1" r="8"/>
+  <line class="dims" x1="260" y1="215" x2="260" y2="47"/>
+  <line class="dims" x1="260" y1="215" x2="114.5" y2="299"/>
+  <circle class="datum" cx="260" cy="75" r="5"/>
+  <text class="label" x="196" y="221">2 turns + 10 spaces</text>
+  <text class="label" x="20" y="408">The pin in the first arm's hole; the arms take in 11 holes.</text>
+</svg>
