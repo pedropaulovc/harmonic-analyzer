@@ -34,6 +34,7 @@ from dt_pinion_lever_geometry import (
     UNIT as UNIT,
     WALL_T as WALL_T,
 )
+from dt_pinion_lever_root import ROOT_CORNER_PLACES, ROOT_CORNER_SKETCH
 
 LIFT_ROD_NUMBER = "MHA-DT-17"
 
@@ -83,6 +84,10 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "PinHoleStationReference": {"PinHoleFromB"},
     "BoreDepthReference": {"BoreDepthFromB"},
     "OverallLengthReference": {"OverallFromB"},
+    # The root's 2X R.065 (dt_pinion_lever_root): the hidden reference arc
+    # on the fillet's section in the rod's axis plane, printed in the front
+    # view.
+    ROOT_CORNER_SKETCH: {"RootCornerR"},
 }
 # All saved hidden (#880); the drawing's hub detail is created and dimensioned
 # while the part shows them (_drawing_hidden_sketches.part_sketches_shown).
@@ -96,7 +101,8 @@ REFERENCE_SKETCHES = (
 # Decimal places state the tolerance (drawing-simplicity-policy.md); the part
 # authors them and the drawing reads them back. Three places on the F drilled
 # bore (.257, fit audit F23) and the drilled pin hole (Ø.064, +.004/0 under the
-# title block's DRILLED HOLES row). Two places (.XX) everywhere else: rig
+# title block's DRILLED HOLES row). Three on the root's R.065, the ruled
+# .060-.070 (dt_pinion_lever_root). Two places (.XX) everywhere else: rig
 # stacks read the grip stations, and no feature is routine enough for .X.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "BarrelProfile": {"HubOd": 2, "HubBore": 3},
@@ -107,6 +113,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "PinHoleStationReference": {"PinHoleFromB": 2},
     "BoreDepthReference": {"BoreDepthFromB": BORE_DEPTH_PLACES},
     "OverallLengthReference": {"OverallFromB": OVERALL_FROM_B_PLACES},
+    ROOT_CORNER_SKETCH: {"RootCornerR": ROOT_CORNER_PLACES},
 }
 _PRECISION_NAMES = [
     (feature, name) for feature, names in DRAWING_PRECISION.items() for name in names
@@ -124,8 +131,9 @@ if set(DRAWING_PRECISION_BY_NAME) != set().union(*DRAWING_DIMENSIONS.values()):
 SURFACE_FINISHES = ()
 
 # The match-drill requirement rides the pin hole's own callout (drawing-guidelines.md
-# rule 7: notes belong on the feature). The title block supplies the shop's
-# inside-corner ceiling; RV-01 preserves the accepted sharp rod-to-hub geometry.
+# rule 7: notes belong on the feature). The root's two corners print their own
+# limit, 2X R.065 (dt_pinion_lever_root, RV-01); every other inside corner
+# takes the title block's ceiling.
 # The grip-parked pose and the drive and peen belong to
 # dt_pinion_lever_pin_spec.ASSEMBLY_STEP (LEVER PIN SET).
 PIN_HOLE_CALLOUT = f"MATCH-DRILL THRU AT ASSEMBLY ON {LIFT_ROD_NUMBER}"

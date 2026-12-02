@@ -687,7 +687,8 @@ flutes = 3
 feed_unit = "in/min"
 
 # --- MHA-CH-13 rocker strap (cad/process/ch_rocker_strap/plan.toml), also
-# MHA-DT-14's outline (cad/process/dt_pinion_bracket/plan.toml) ---
+# MHA-DT-14's outline (cad/process/dt_pinion_bracket/plan.toml) and MHA-DT-16's
+# rod root (cad/process/dt_pinion_lever/plan.toml) ---
 # The 1/8 in carbide end mill at Tru-Edge's chip load (owner ruling
 # 2026-11-17, relayed by Main): Tru-Edge "Solid Carbide Endmills Feeds and
 # Speeds" (PDF read 2026-11-17), row Low Carbon Steel - 1018, 1/8 in: .001

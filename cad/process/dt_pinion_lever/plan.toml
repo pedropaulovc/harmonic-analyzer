@@ -17,7 +17,7 @@
 # window round the part to a ball's radius past the rod's axis plane in
 # passes along the rod, each cut one way, and finishes the hub's wall and the
 # rod's tip face, dt-pinion-lever-02-top-rod finishes the rod's upper half with the 1/4 in
-# ball end mill, dt-pinion-lever-03-top-root cuts the rod's root with the 1/16 in end mill
+# ball end mill, dt-pinion-lever-03-top-root cuts the rod's root with the 1/8 in end mill
 # and finishes the tip face beside the tip tab, dt-pinion-lever-04-top-holes drills the
 # bore F, flattens its floor and drills the reference hole F; turned end for
 # end, mouth face down (Setup 3): dt-pinion-lever-05-crown-rough clears the rest of the
@@ -35,15 +35,15 @@
 # floor, taking out the drill point's cone (a plunged .250 end mill alone
 # would leave the wall's last .09 Ø.250, under the band).
 #
-# The root (INSIDE CORNERS R.040 MAX, RV-01): only a cutter of Ø.080 or
-# under leaves R.040, and it must reach the rod's axis plane beside the
-# hub's wall with its shank clear of face B (top side) and of the crown's
-# dome (crown side): .210 and .233 of flutes (cam.py recomputes them). No
-# owned cutter does: the smallest owned square end mill is 1/8 (R.0625), and
-# the owned Kyocera 1800.0625.200 1/16 end mill (owner's #3750 record:
-# .200 length of cut, 1/8 shank) is .010 and .033 short. The plain MSC
-# 35497056 1/16 in end mill (.500 of flutes; inventory to_order, owner
-# approved) reaches both; MHA-DT-16 is the only part that needs it.
+# The root (2X R.065 (.060-.070), NOTHING SEATS IN THESE CORNERS; RV-01):
+# the owned 1/8 in carbide end mill (McMaster 88815A18) leaves its own
+# radius at the rod's two corners with the hub's wall, R.0625 (its diameter
+# -.002/0: R.0615-.0625, inside the band). It reaches the rod's axis plane
+# beside the hub's wall with its shank (its own 1/8) clear of face B on the
+# top side and of the crown's dome on the crown side: .210 of its .500 of
+# flutes (cam.py recomputes it). Over the rod's top the hub's wall comes
+# down to the rod sharp: the root's levels over the top sweep round the wall
+# across the crest.
 #
 # The flip (Setup 2 to Setup 3), against the rod's Ø.24 ±.01 (the only
 # printed size cut half in each setup; the shop's own figures): Z, the
@@ -82,7 +82,7 @@
 # dt-pinion-lever-05-crown-rough, dt-pinion-lever-06-crown-dome-rod, dt-pinion-lever-07-crown-root. Program names, the
 # [parameters] and the milling_cuts names are a contract with that recipe.
 # Tool numbers are the places in the tools list among the mill's tools: T1
-# 1/4 in carbide end mill, T2 1/4 in ball end mill, T3 1/16 in end mill, T4
+# 1/4 in carbide end mill, T2 1/4 in ball end mill, T3 1/8 in end mill, T4
 # centre drill, T5 F drill, T6 1/4 in HSS end mill.
 title = "Pinion engage lever"
 part = "{{cad.drawing_number}}"
@@ -198,41 +198,43 @@ semi_step_deg = 15.0
 scallop_max_mm = 0.0254
 rod_step_deg = 10.5058
 dome_step_deg = 3.8898
-# The rod's root (INSIDE CORNERS R.040 MAX): the 1/16 in end mill (shop
-# endmill-carbide-3fl-1-16-loc-1-2, TO BUY; its R.031 under R.040), in
-# levels down its sides from the rod's top to .010 past the axis plane,
-# each from root_overlap_mm (.020) past where the 1/4 in end mill's arc
-# began on the hub's wall, round the wall and along the rod's side to
-# past where the ball's last pass touched the rod. Each level's step leaves
-# a stair no taller than root_cusp_max_mm (.0025) on the rod's surface,
-# and is never deeper than root_level_max_mm (.30 × the cutter's diameter,
-# Harvey Tool's roughing axial depth for .062-.500 in cutters: Miniature
-# End Mills - Square - Long Reach, Stub Flute, 9x Reach Multiple, W.C.
-# Chapman's copy, read 2026-11-27). root_reach_mm: the flutes it needs below
-# the highest part its 1/8 in shank could meet (cam.py recomputes it).
-# Feed: that table's Carbon Steels, Free-Machining/Low Carbon row (10xx -
-# 1029), .062 in Roughing .00017 in/tooth (its 9x table, the next longer
-# than the cutter's 8x flutes; pd.toml's pd-hub-plunge-1-16-c360 reads the
-# same table, its Brass row), at the spindle's 2800 rpm (600 SFM would be
-# 36,700): 2800 × 3 × .00017 = 1.43 in/min.
-root_cutter_dia_mm = 1.5875
+# The rod's root (2X R.065 (.060-.070)): the 1/8 in end mill (shop
+# endmill-carbide-3fl-1-8, its R.0625 inside the band), in levels down its
+# sides from under the lowest roughing level over the rod (the step it left
+# there) to .010 past the axis plane, each from root_overlap_mm (.020) past
+# where the 1/4 in end mill's arc began on the hub's wall, round the wall
+# and along the rod's side to past where the ball's last pass touched the
+# rod; at each level on or over the rod's top, an arc round the wall over
+# the crest from one side's cut to the other's. Each level's step leaves a
+# stair no taller than root_cusp_max_mm (.0025) on the rod's surface, and is
+# never deeper than root_level_max_mm (.30 × the cutter's diameter, the
+# author's choice: Harvey Tool's roughing axial depth for .062-.500 in
+# cutters in Miniature End Mills - Square - Long Reach, Stub Flute, 9x Reach
+# Multiple, W.C. Chapman's copy, read 2026-11-27, held for this 4 × D
+# cutter). root_reach_mm: the flutes it needs below the highest part its
+# shank could meet (cam.py recomputes it). Speed and feed: the shop's 1/8 in
+# setting at Tru-Edge's chip load (settings.endmill-carbide-3fl-1-8-1018-cf-tru-edge:
+# 2800 rpm, .001 in/tooth, 8.4 in/min).
+root_cutter_dia_mm = 3.175
 root_cusp_max_mm = 0.0635
-root_level_max_mm = 0.47625
-root_reach_mm = 5.917
+root_level_max_mm = 0.9525
+root_reach_mm = 5.334
 root_overlap_mm = 0.508
-root_feed_per_min_mm = 36.271
-# The rod's tip face beside the tip tab (Setups 2 and 3, the same 1/16 in end
+# The rod's tip face beside the tip tab (Setups 2 and 3, the same 1/8 in end
 # mill after the root): the 1/4 in end mill's radius is more than the rod's
 # half less the tab's, so beside the tab it leaves its own corner on the
-# face. The 1/16 in end mill takes that corner at each level from the lowest
-# the 1/4 in end mill crossed the whole tip at down to the root's bottom, in
-# the root's steps: passes along the face from beside the tab's .010 stock out
-# past the rod's side, tip_tab_step_mm apart (the corner's depth there in
-# equal steps no wider than the cutter's radius, so its far half runs in the
-# cut before; cam.py recomputes it), each conventional. Its R.031 corners
-# stand at the tip stub's sides. tip_station_mm: the tip face from the
-# piece's left end in Setup 2.
-tip_tab_step_mm = 0.433
+# face. The 1/8 in end mill takes that corner down to its own at each level
+# from the lowest the 1/4 in end mill crossed the whole tip at down to the
+# root's bottom, in the root's steps: passes along the face from beside the
+# tab's .010 stock out past the rod's side, tip_tab_step_mm apart (the
+# corner's depth there in equal steps no wider than the cutter's radius, so
+# its far half runs in the cut before; cam.py recomputes it), each
+# conventional. Its radius too is more than the rod's half less the tab's
+# and its stock: its R.0625 corners at the tip stub's sides reach across the
+# face to the rod's sides, at most .0625 proud at the stub, filed with the
+# stub in Setup 4. tip_station_mm: the tip face from the piece's left end in
+# Setup 2.
+tip_tab_step_mm = 0.2163
 tip_station_mm = 106.426
 # cam.py's keep-out bands for the part (the rod and the crown in bands this
 # tall, each shape inside the part over its band).
@@ -301,9 +303,9 @@ vise_inset_mm = -15.8369
 # Machine-capacity inputs (mm): heights from the table, tool lengths from
 # the spindle nose to the tip. Projections the author's choice: the 1/4 in
 # end mills and the ball 1.00 in out of the collet (the deepest cut, .335,
-# with the collet nut clear of the frame's top), the 1/16 in its 1/8 in
-# collet .75 out (its .500 of flutes clear, its shank gripped 1.75 of its
-# 2.50). The #2 combined drill and countersink 1-7/8 in overall; the F drill
+# with the collet nut clear of the frame's top), the 1/8 in end mill in its
+# 1/8 in collet .75 out (its .500 of flutes clear, its shank gripped .75 of
+# its 1.50). The #2 combined drill and countersink 1-7/8 in overall; the F drill
 # a jobber's 4-1/8 in overall (the longest tool), in the drill chuck.
 r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm.
 drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm.
@@ -324,9 +326,10 @@ id = "ball"
 name = "1/4 in carbide ball end mill"
 ref = "ball-endmill-carbide-2fl-1-4"
 [[tools]]
-id = "em-sixteenth"
-name = "1/16 in carbide end mill, .500 of flutes"
-ref = "endmill-carbide-3fl-1-16-loc-1-2"
+id = "em-eighth"
+name = "1/8 in carbide end mill"
+short = "1/8 carbide end mill"
+ref = "endmill-carbide-3fl-1-8"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -455,17 +458,15 @@ instruction_detailed = "Console `M6 T99`. MDI `G0 X1.5750 Y0` (over the rod's ax
 
 [[setups.operations]]
 speed_kind = "spindle"
-tool = "em-sixteenth"
+tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-pinion-lever-03-top-root (`M6 T3`, 1/16 in end mill, .75 out of the 1/8 in collet; set 2800): the rod's root each side, in levels from the rod's top to just past its axis, round the hub's wall and along the rod: corner R.031 (R.040 MAX). Then the rod's tip face beside the tip tab, R.031 corners at the tab's sides."
-diagram = { file = "diagrams/top-root.svg", alt = "T3, to scale: dt-pinion-lever-03-top-root, plan from above at the rod's root; the 1/16 in end mill on the deepest of 27 levels, Z-.2100, in the corner between the rod's moving-jaw side and the hub's wall (X.2430 Y-.1513), running round the wall and out +X along the rod; the other side's corner still to cut." }
-rpm = 2800
-feed = "{{process.root_feed_per_min_mm:in.2f}} in/min"
-fluid = "mill"
+instruction = "Run dt-pinion-lever-03-top-root (`M6 T3`, 1/8 in carbide end mill, .75 out of the 1/8 in collet; set 2800): the rod's root each side, in levels from just over the rod's top to just past its axis, round the hub's wall and along the rod, then round the wall over the rod's top: corners R.0625, the cutter's own (2X R.065 (.060-.070)). Then the rod's tip face beside the tip tab, its R.0625 corners at the tab's sides."
+diagram = { file = "diagrams/top-root.svg", alt = "T3, to scale: dt-pinion-lever-03-top-root, plan from above at the rod's root; the 1/8 in end mill on the deepest of 27 levels, Z-.2100, in the corner between the rod's moving-jaw side and the hub's wall (X.2430 Y-.1513), running round the wall and out +X along the rod; the other side's corner still to cut." }
+settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
-  { name = "root", kind = "side", phase = "finish", cutter_dia_mm = "{{process.root_cutter_dia_mm}}", flutes = 3, rpm = 2800, feed_mm_min = "{{process.root_feed_per_min_mm}}", axial_doc_mm = "{{process.root_level_max_mm}}", radial_woc_mm = "{{process.root_cutter_dia_mm}}", stations_mm = "{{process.hub_from_end_mm}}" },
-  { name = "tip beside tab", kind = "side", phase = "finish", cutter_dia_mm = "{{process.root_cutter_dia_mm}}", flutes = 3, rpm = 2800, feed_mm_min = "{{process.root_feed_per_min_mm}}", axial_doc_mm = "{{process.root_level_max_mm}}", radial_woc_mm = "{{process.tip_tab_step_mm}}", stations_mm = "{{process.tip_station_mm}}" },
+  { name = "root", kind = "side", phase = "finish", cutter_dia_mm = "{{process.root_cutter_dia_mm}}", axial_doc_mm = "{{process.root_level_max_mm}}", radial_woc_mm = "{{process.root_cutter_dia_mm}}", stations_mm = "{{process.hub_from_end_mm}}" },
+  { name = "tip beside tab", kind = "side", phase = "finish", cutter_dia_mm = "{{process.root_cutter_dia_mm}}", axial_doc_mm = "{{process.root_level_max_mm}}", radial_woc_mm = "{{process.tip_tab_step_mm}}", stations_mm = "{{process.tip_station_mm}}" },
 ]
 
 [[setups.operations]]
@@ -604,17 +605,15 @@ instruction = "Only when A read over: the ball left stock (it deflected). Run dt
 
 [[setups.operations]]
 speed_kind = "spindle"
-tool = "em-sixteenth"
+tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-pinion-lever-07-crown-root (`M6 T3`, 1/16 in end mill; set 2800): the root's lower half and the tip face beside the tip tab, as in Setup 2."
-diagram = { file = "diagrams/crown-root.svg", alt = "T3, to scale: dt-pinion-lever-07-crown-root, plan from above at the rod's root, the rod to the left, the window open through; the 1/16 in end mill on the deepest of 27 levels, Z.1900, in the corner between the rod's moving-jaw side and the hub's wall below the crown (X-.2430 Y-.1513), coming +X along the rod, then round the wall." }
-rpm = 2800
-feed = "{{process.root_feed_per_min_mm:in.2f}} in/min"
-fluid = "mill"
+instruction = "Run dt-pinion-lever-07-crown-root (`M6 T3`, 1/8 in carbide end mill; set 2800): the root's lower half, the crest and the tip face beside the tip tab, as in Setup 2."
+diagram = { file = "diagrams/crown-root.svg", alt = "T3, to scale: dt-pinion-lever-07-crown-root, plan from above at the rod's root, the rod to the left, the window open through; the 1/8 in end mill on the deepest of 27 levels, Z.1900, in the corner between the rod's moving-jaw side and the hub's wall below the crown (X-.2430 Y-.1513), coming +X along the rod, then round the wall." }
+settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
-  { name = "crown root", kind = "side", phase = "finish", cutter_dia_mm = "{{process.root_cutter_dia_mm}}", flutes = 3, rpm = 2800, feed_mm_min = "{{process.root_feed_per_min_mm}}", axial_doc_mm = "{{process.root_level_max_mm}}", radial_woc_mm = "{{process.root_cutter_dia_mm}}", stations_mm = "{{process.hub_from_end_mm}}" },
-  { name = "crown tip beside tab", kind = "side", phase = "finish", cutter_dia_mm = "{{process.root_cutter_dia_mm}}", flutes = 3, rpm = 2800, feed_mm_min = "{{process.root_feed_per_min_mm}}", axial_doc_mm = "{{process.root_level_max_mm}}", radial_woc_mm = "{{process.tip_tab_step_mm}}", stations_mm = "{{process.tip_station_mm}}" },
+  { name = "crown root", kind = "side", phase = "finish", cutter_dia_mm = "{{process.root_cutter_dia_mm}}", axial_doc_mm = "{{process.root_level_max_mm}}", radial_woc_mm = "{{process.root_cutter_dia_mm}}", stations_mm = "{{process.hub_from_end_mm}}" },
+  { name = "crown tip beside tab", kind = "side", phase = "finish", cutter_dia_mm = "{{process.root_cutter_dia_mm}}", axial_doc_mm = "{{process.root_level_max_mm}}", radial_woc_mm = "{{process.tip_tab_step_mm}}", stations_mm = "{{process.tip_station_mm}}" },
 ]
 
 [[setups.operations]]
@@ -644,7 +643,7 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "File the back stub to the hub's round and the tip stub flush with the rod's tip face, with the small R.031 corners the 1/16 in end mill left at its sides."
+instruction = "File the back stub to the hub's round and the tip stub flush with the rod's tip face, with the R.0625 corners the 1/8 in end mill left at its sides (they reach out to the rod's sides, at most .06 proud at the stub)."
 
 [[setups.operations]]
 speed_kind = "other"

@@ -92,7 +92,7 @@ def test_context_accepts_the_plan_and_numbers_the_tools(context) -> None:
     assert context["numbers"] == {
         "em-quarter": 1,
         "ball": 2,
-        "em-sixteenth": 3,
+        "em-eighth": 3,
         "spot": 4,
         "drill-f": 5,
         "em-hss": 6,
@@ -175,14 +175,55 @@ def test_the_root_sweeps_the_rods_crest_beside_the_hub(context, side) -> None:
         assert b["y_start"] > dip
 
 
-def test_the_owned_short_sixteenth_does_not_reach_the_root() -> None:
-    # The owned Kyocera 1800.0625.200 (#3750: .200 of flutes) is why the
-    # plan buys the .500-flute 1/16 in end mill.
-    assert PLAN["parameters"]["root_reach_mm"] > 0.200 * 25.4
-    assert (
-        SHOP["tools"]["endmill-carbide-3fl-1-16-loc-1-2"]["flute_length_mm"]
-        >= (PLAN["parameters"]["root_reach_mm"])
+@pytest.mark.parametrize("side", ["top", "crown"])
+def test_the_crest_arcs_sweep_the_walls_corner_over_the_rods_top(context, side) -> None:
+    # Each side's pass over the rod's top stands at x = r5 and meets the hub's
+    # wall there, leaving the wall's corner between the two (|x| under r5,
+    # from the wall out to where the passes meet it) up to the lowest
+    # roughing level over the rod. An arc round the wall at the cutter's
+    # radius crosses it at every level from there down to the rod's top,
+    # never deeper than a root level and never below the top.
+    g, r5 = context["geometry"], context["cutters"]["r5"]
+    p = PLAN["parameters"]
+    crest = context["built"][f"{side}_root_crest"]
+    levels = [c["e"] for c in crest]
+    assert levels[-1] == pytest.approx(g["rod_r"])
+    over_rod = min(
+        e for e in context["levels"][side] if e > g["rod_r"] + p["stock_mm"]
     )
+    above = over_rod
+    for e in levels:
+        assert 0.0 < above - e <= p["root_level_max_mm"] + 1e-9
+        above = e
+    sides = [b for b in context["built"][f"{side}_root"] if b["e"] >= g["rod_r"] - 1e-9]
+    assert {b["e"] for b in sides} == set(levels)
+    for c in crest:
+        assert c["radius"] == pytest.approx(g["hub_r"] + r5)
+        # Its ends lie inside the side passes' arcs (from their meet with the
+        # wall round toward the rod's side).
+        meet_angle = math.atan2(math.sqrt(c["radius"] ** 2 - r5**2), r5)
+        assert c["a_end"] < meet_angle
+        assert c["a_end"] > max(b["a6"] for b in sides)
+
+
+def test_the_owned_eighth_reaches_the_root() -> None:
+    # The 1/8 in end mill's .500 of flutes reach the root's bottom from face
+    # B (its shank, its own diameter, runs in the cut above them).
+    tool = next(t for t in PLAN["tools"] if t["id"] == "em-eighth")
+    assert tool["ref"] == "endmill-carbide-3fl-1-8"
+    assert SHOP["tools"][tool["ref"]]["flute_length_mm"] >= PLAN["parameters"]["root_reach_mm"]
+
+
+def test_the_root_cutters_radius_is_the_drawings_corner() -> None:
+    # 2X R.065 (.060-.070): the 1/8 in end mill's R.0625 less its diameter's
+    # -.002 still inside; a cutter whose radius leaves the band is refused.
+    band = FEATURES["features"]["grip_rod"]["root_corner_r"]
+    r5 = SHOP["tools"]["endmill-carbide-3fl-1-8"]["diameter_mm"] / 2
+    assert band[0] <= r5 - 0.001 * 25.4 and r5 <= band[1]
+    features = copy.deepcopy(FEATURES)
+    features["features"]["grip_rod"]["root_corner_r"] = [1.0, 1.5]
+    with pytest.raises(ValueError, match="root cutter's radius"):
+        RECIPE.context(features, PLAN, SHOP, "lever.step")
 
 
 def test_the_floor_circle_sits_in_the_bores_band(context) -> None:
@@ -435,7 +476,7 @@ def _uncut_beside_the_tab(context: dict, side: str, tip_tab: bool) -> list:
     """Points of the material beyond the rod's tip face beside the tip tab's
     stock (model x, y and e, at each of ``side``'s tip-tab levels) that no
     flat cutter of either setup reaches: the 1/4 in end mill's roughing, wall
-    and tip passes and, with ``tip_tab``, the 1/16 in end mill's passes beside
+    and tip passes and, with ``tip_tab``, the 1/8 in end mill's passes beside
     the tab. A point at height e on ``side`` stands until a cutter's end
     comes within its radius at or below e on that side, or at or below -e on
     the other (cutting through from it)."""
@@ -482,15 +523,24 @@ def test_the_tip_face_beside_the_tab_is_cut_but_for_the_small_corner(
 ) -> None:
     # The 1/4 in end mill cannot reach the tip face beside the tab (its radius
     # is more than the rod's half less the tab's): it leaves its own corner
-    # there, up to its radius proud. The 1/16 in end mill takes it all but
+    # there, up to its radius proud. The 1/8 in end mill takes it all but
     # what lies within its radius of the tab's stock: its corner with the face
-    # and the cusps between its rows along the tab, filed off with the stub.
+    # (its radius too reaches past the rod's side) and what stands along the
+    # tab past it, filed off with the stub.
     g, r5 = context["geometry"], context["cutters"]["r5"]
     tab = g["tab_half_w"] + PLAN["parameters"]["stock_mm"]
     before = _uncut_beside_the_tab(context, side, tip_tab=False)
-    assert any(abs(x) - tab >= r5 and y - g["tip_y"] >= r5 for x, y, _e in before)
     left = _uncut_beside_the_tab(context, side, tip_tab=True)
     assert left
+    # What the 1/8 in end mill takes: the 1/4 in end mill's corner outside
+    # its own on the face.
+    taken = {
+        (x, y, e) for x, y, e in before
+        if y - g["tip_y"] < r5
+        and math.hypot(abs(x) - tab - r5, y - g["tip_y"] - r5) <= r5 - TOL_MM
+    }
+    assert taken
+    assert not taken & set(left)
     for x, y, e in left:
         assert abs(x) - tab < r5, (x, y, e)
         # On the face itself, only the corner the cutter's radius leaves.
@@ -527,7 +577,7 @@ def test_the_tip_face_beside_the_tab_is_cut_but_for_the_small_corner(
         # Clear of the moving jaw's stack on the widest bar, not the narrowest.
         ("ref_hole_x_mm", 21.8, "ref_hole_x_mm"),
         ("rough_woc_mm", 5.1435, "rough_woc_mm"),
-        ("tip_tab_step_mm", 0.5373, "tip_tab_step_mm"),
+        ("tip_tab_step_mm", 0.433, "tip_tab_step_mm"),
         ("tip_station_mm", 106.0, "tip_station_mm"),
     ],
 )
@@ -573,7 +623,7 @@ def _seed(ctx: dict, key: str, pick, change, last: bool = False) -> dict:
         (
             "top_tip_tab",
             lambda line: line.startswith("G1 X"),
-            lambda line: re.sub(r"Y-?\d+\.\d+", "Y-3.500", line),
+            lambda line: re.sub(r"Y-?\d+\.\d+", "Y-4.200", line),
             False,
             "cut",
         ),

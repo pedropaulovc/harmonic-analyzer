@@ -53,12 +53,10 @@ from _drawing_view_display import set_hidden_lines_removed
 from _machinist_review_mode import MachinistReviewMode
 from _part_properties import part_drawing_unit
 from _printed_limits import drilled_limits, limits
-from _printed_tolerance import inside_corner_radius_mm
 from _paths import CAD_ROOT
 from _section_axis import position_section_caption
 from _session import run_build
 import _telemetry
-from _title_block_units import inside_corner_display
 from dt_pinion_lever_geometry import BORE, BORE_DEPTH, BORE_DEPTH_PLACES
 from dt_pinion_lever_geometry import ROD_DIA as GRIP_ROD_DIA
 from dt_pinion_lever_spec import (
@@ -81,6 +79,11 @@ from dt_pinion_lever_spec import (
 from dt_pinion_lift_rod_spec import ROD_DIA, ROD_DIA_BAND
 from dt_pinion_lever_spec import BORE_FLOOR_CORNER_R_MAX, BORE_FLOOR_CORNER_TEXT
 import dt_pinion_lever_seat_spec  # noqa: F401  (the floor corner's seat check runs with the sheet)
+from dt_pinion_lever_root import (
+    ROOT_CORNER_COUNT,
+    ROOT_CORNER_R,
+    ROOT_CORNER_REASON,
+)
 
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
@@ -138,17 +141,23 @@ def _front_y(model_y_mm: float) -> float:
 
 
 ROD_DIA_TEXT_Y = 20.0  # model height of the rod-diameter text, clear of the hub
+# The root's 2X R.065 stands up-right of the hub: its text and two callout
+# lines ride above the hub's Ø.51 and its leader runs down-left onto the +X
+# root (the reference arc), so the rod's Ø.24 reads on the rod's left.
+ROOT_CORNER_TEXT_Y = 27.0
 
 
 FRONT_KEEP = {
-    # Up-right of the hub between the rod Ø6.0 line and section A-A's letter,
-    # keeping the leader clear of the section line's lower arrowhead.
+    # Up-right of the hub between the root's callout and section A-A's
+    # letter, keeping the leader clear of the section line's lower arrowhead.
     "HubOd": (0.100, _front_y(0.0) + 0.0095),
     # Right of the bore axis so the leader climbs up-left away from its own
     # text and stays below DETAIL B's fence.
     "HubBore": (0.1225, _front_y(-HUB_OD / 2.0) - 0.024),
     "RodTipY": (0.035, FRONT_CENTER[1] + 0.010),
-    "RodDia": (0.105, _front_y(ROD_DIA_TEXT_Y)),
+    # Left of the rod, between it and the 3.39's dimension line.
+    "RodDia": (0.047, _front_y(ROD_DIA_TEXT_Y)),
+    "RootCornerR": (0.100, _front_y(ROOT_CORNER_TEXT_Y)),
 }
 TOP_KEEP = {"CapR": (0.105, TOP_CENTER[1] + 0.012)}
 NEAR_SIDE_DIAMETERS = ("HubOd", "HubBore")
@@ -193,6 +202,8 @@ DIMENSION_CALLOUTS = {
     "HubBore": HUB_BORE_CALLOUT,
     # The match-drill and its mate only: MHA-DT-00 names the hole in its step.
     "PinHoleDia": PIN_HOLE_CALLOUT,
+    # Why the root may stand over INSIDE CORNERS R.040 MAX.
+    "RootCornerR": ROOT_CORNER_REASON,
 }
 
 
@@ -487,6 +498,7 @@ _GEOM = "dt_pinion_lever_geometry"
 _FRAME = (_SPEC, "__frame__")
 _UNIT = (_GEOM, "UNIT")
 _CONFIG = ("_config", "parts")
+_ROOT = "dt_pinion_lever_root"
 _MOUTH_Z = HUB_LEN / 2.0
 _APEX_Z = _MOUTH_Z - OVERALL_FROM_B
 _DETAIL = ((_SELF, "DETAIL_KEEP"),)
@@ -553,9 +565,10 @@ requirement(
     precision={"radius": _P["CapR"], "overall": _P["OverallFromB"]},
 )
 # The grip rod, Ø.24 (FRONT_KEEP "RodDia"), its tip 3.39 from the hub axis
-# (FRONT_KEEP "RodTipY"), its axis .20 from B (DETAIL_KEEP "GripFromB"). RV-01
-# (cad/config/parts/dt-pinion-lever.yaml): the sharp rod-to-hub inside corner
-# takes the title block's inside-corner ceiling.
+# (FRONT_KEEP "RodTipY"), its axis .20 from B (DETAIL_KEEP "GripFromB"). Its
+# root's two corners print 2X R.065 (.060-.070) (FRONT_KEEP "RootCornerR";
+# RV-01, cad/config/parts/dt-pinion-lever.yaml), the owned 1/8 in end mill's
+# radius, over the title block's inside-corner ceiling.
 requirement(
     "grip_rod",
     kind="boss",
@@ -563,7 +576,7 @@ requirement(
         CylinderFace(GRIP_ROD_DIA, contains_y_mm=ROD_LEN / 2.0),
         PlanarFace((0.0, 1.0, 0.0), ROD_LEN),
     ),
-    requirements=("dia", "length", "station", "root_corner_r_max"),
+    requirements=("dia", "length", "station", "root_corner_r"),
     fields={
         "at": ([0.0, 0.0, 0.0], (_FRAME,)),
         "axis": ((0.0, 1.0, 0.0), (_FRAME,)),
@@ -585,17 +598,24 @@ requirement(
         "station_nominal": (_MOUTH_Z, ((_GEOM, "HUB_LEN"),)),
         "station_from": ("mouth_face_b", _DETAIL),
         "extent_y": ([-HUB_OD / 2.0, ROD_LEN], ((_GEOM, "HUB_OD"), (_GEOM, "ROD_LEN"))),
-        "root_corner_r_max": (
-            inside_corner_radius_mm(unit=UNIT),
-            (("_printed_tolerance", "inside_corner_radius_mm"), _UNIT, _CONFIG),
+        "root_corner_r": (
+            limits(ROOT_CORNER_R, _P["RootCornerR"], unit=UNIT),
+            ((_ROOT, "ROOT_CORNER_R"), _UNIT, (_SELF, "FRONT_KEEP")),
         ),
+        "root_corner_r_nominal": (ROOT_CORNER_R, ((_ROOT, "ROOT_CORNER_R"),)),
+        "root_corner_count": (ROOT_CORNER_COUNT, ((_ROOT, "ROOT_CORNER_PREFIX"),)),
         "root_corner_callout": (
-            inside_corner_display(unit=UNIT),
-            (("_title_block_units", "inside_corner_display"), _CONFIG),
+            ROOT_CORNER_REASON,
+            ((_ROOT, "ROOT_CORNER_REASON"), (_SELF, "DIMENSION_CALLOUTS")),
         ),
         "root_corner_exception": ("RV-01", (_CONFIG,)),
     },
-    precision={"dia": _P["RodDia"], "length": _P["RodTipY"], "station": _P["GripFromB"]},
+    precision={
+        "dia": _P["RodDia"],
+        "length": _P["RodTipY"],
+        "station": _P["GripFromB"],
+        "root_corner_r": _P["RootCornerR"],
+    },
 )
 # The blind bore, Ø.257 (FRONT_KEEP "HubBore"), F DRILL with no band, the
 # MHA-DT-17 rod entering by hand as acceptance (fit audit F23; ``dia`` and
@@ -674,6 +694,25 @@ requirement(
 )
 
 
+def _land_root_corner_leader(adapter: Any, annotations: list[Any]) -> None:
+    """Carry RootCornerR's leader onto the root it measures.
+
+    SolidWorks ends a radial leader at the circle point facing its text; the
+    root's short reference arc does not reach that point, so the arrow would
+    meet the circle in air.  ``ArcExtensionLineOrOppositeSide`` draws the
+    arc's extension out to it (draw_ch_channel_lever's root corners)."""
+    found = [a for a in annotations if dimension_name(adapter, a) == "RootCornerR"]
+    if len(found) != 1:
+        raise RuntimeError(f"expected one RootCornerR dimension, found {len(found)}")
+    annotation = _early_bound(found[0], "IAnnotation")
+    display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
+    if bool(display.Diametric):
+        raise RuntimeError("the imported root corner radius is not radial")
+    display.ArcExtensionLineOrOppositeSide = True
+    if not bool(display.ArcExtensionLineOrOppositeSide):
+        raise RuntimeError("RootCornerR refused its arc extension line")
+
+
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
@@ -738,6 +777,8 @@ def build(adapter: Any) -> dict[str, str]:
             raise RuntimeError(f"expected one {name} dimension, found {len(matches)}")
         set_near_side_diameter(matches[0], f"lever {name}")
     rebuild_drawing(adapter, label="hub diameters' near-side leaders")
+    _land_root_corner_leader(adapter, front_annotations)
+    rebuild_drawing(adapter, label="root corner's leader")
     top_annotations = curate_view_dimensions(
         adapter,
         top,

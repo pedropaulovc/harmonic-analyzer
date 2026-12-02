@@ -6,14 +6,14 @@ part's exported ``features.toml`` and the plan/shop TOML, then runs
 checks the posted G-code against :func:`expectations`. The lever's sizes come
 from the feature export (the Ø.51 hub on +Z, the SR crown on its far end,
 the Ø.24 grip rod on +Y from the hub's axis, its station from the mouth face,
-the F-drilled flat-bottom bore, the root's inside-corner ceiling); the piece,
+the F-drilled flat-bottom bore, the root's corner band); the piece,
 the window round the part, the tabs, levels, steps, scallop and the holes
 from ``plan.toml`` ``[parameters]``; the cutters' diameters, speeds and feeds
 from the shop (``shop/``) or the plan's authored operations. Every path is
 written here (``rt.custom``): lines and arcs a recipe can state exactly.
 Typed here, because neither record carries them: the #2 centre drill's
-catalogue geometry, the twist drill's 118° point, the 1/16 in end mill's
-1/8 in shank, the approach, safe and clearance heights and the vise jaws'
+catalogue geometry, the twist drill's 118° point, the 1/8 in end mill's
+shank and diameter tolerance, the approach, safe and clearance heights and the vise jaws'
 depth (keep-out shapes only).
 
 Route (plan text in ``plan.toml``): the whole lever is milled out of a
@@ -29,8 +29,10 @@ dt-pinion-lever-01-top-rough clears the window to a ball's radius past the axis 
 .010 stock round the part at each level) and finishes the hub's wall and the
 rod's tip face; dt-pinion-lever-02-top-rod finishes the rod's upper half with the 1/4 in
 ball end mill in passes along it; dt-pinion-lever-03-top-root cuts the rod's root with the
-1/16 in end mill in fine levels (INSIDE CORNERS R.040 MAX) and finishes the
-rod's tip face beside the tip tab, where the 1/4 in end mill cannot reach;
+1/8 in end mill in fine levels (the drawing's 2X R.065 (.060-.070), the
+cutter's own radius), sweeps the rod's crest beside the hub's wall and
+finishes the rod's tip face beside the tip tab, where the 1/4 in end mill
+cannot reach;
 dt-pinion-lever-04-top-holes spots, drills the bore with the F drill, flattens its floor
 with the 1/4 in HSS end mill, and drills F through the reference hole.
 Turned end for end about the jaws' axis (mouth face down), dt-pinion-lever-05-crown-rough
@@ -113,15 +115,17 @@ LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 CAM_TOOLS = (
     "em-quarter",
     "ball",
-    "em-sixteenth",
+    "em-eighth",
     "spot",
     "drill-f",
     "em-hss",
 )
-# The 1/16 in end mill's shank (MSC 35497056, read 2026-11-24, #3568: 1/8 in;
-# the shop record gives its diameter and its .500 of flutes only).
-SIXTEENTH_SHANK_MM = 25.4 / 8
 IN = 25.4
+# The 1/8 in end mill (McMaster 88815A18, read 2026-11-17, common.toml): its
+# shank is its own 1/8 in, its mill diameter -.0020/0 (the shop record gives
+# its diameter and its .500 of flutes only).
+EIGHTH_SHANK_MM = IN / 8
+EIGHTH_DIA_TOL_MM = 0.002 * IN
 # ANSI #2 combined drill and countersink, 60° included: the shop record names
 # the tool, not its geometry.
 CENTRE_DRILL = {
@@ -687,10 +691,10 @@ def _tab_corner(g: dict[str, float], r6: float, stock: float) -> tuple[float, fl
 def tip_tab_rows(
     g: dict[str, float], r5: float, r6: float, stock: float
 ) -> tuple[list[float], float]:
-    """The rows (model y of the 1/16 in end mill's centre) finishing the tip
+    """The rows (model y of the 1/8 in end mill's centre) finishing the tip
     face beside the tip tab, outermost first, equally spaced no more than r5
     apart, the last on the face (tip_y + r5); and the row that would just
-    touch the corner (:func:`_tab_corner`) where the 1/16 in end mill stands
+    touch the corner (:func:`_tab_corner`) where the 1/8 in end mill stands
     beside the tab's stock (x = tab_half_w + stock + r5), one step outside
     the first."""
     cx, cy = _tab_corner(g, r6, stock)
@@ -711,7 +715,7 @@ def _tip_tab(
     stock: float,
     e_top: float,
 ) -> list[dict[str, float]]:
-    """Finish the rod's tip face beside the tip tab with the 1/16 in end mill,
+    """Finish the rod's tip face beside the tip tab with the 1/8 in end mill,
     where the 1/4 in end mill leaves its corner (:func:`_tab_corner`): each
     side of the tab in turn, at each level, a pass along the face on each of
     :func:`tip_tab_rows`, outermost first, from beside the tab's stock (the
@@ -719,20 +723,28 @@ def _tip_tab(
     edge, the last out past the rod's side and its stock. Each runs +x in
     model terms (clockwise round the part: conventional), its far half inside
     the row before. Between passes the cutter rises to the level above (cut
-    already), crosses there and plunges; between levels it crosses at the
-    level just cut. The tab's stock keeps the cutter's radius in its corner
-    with the face. ``e_top``: the lowest level the 1/4 in end mill crossed
-    the whole tip at. Returns each pass's level, row and ends (model x)."""
+    already), crosses there and plunges; between levels it rises clear and
+    comes down over the next level's first row. The tab's stock keeps the cutter's radius in its corner
+    with the face: its centre beside the stock stands past the rod's side
+    (the radius is more than the rod's half less the tab's and its stock),
+    so that corner spans the face from the stub to the rod's side, at most
+    the radius proud at the stub, filed with it. ``e_top``: the lowest level
+    the 1/4 in end mill crossed the whole tip at. Returns each pass's level,
+    row and ends (model x)."""
     g = lever.g
     x_in = g["tab_half_w"] + stock + r5
-    if x_in >= g["rod_r"]:
-        raise ValueError("the 1/16 in end mill does not fit beside the tip tab")
+    if x_in - r5 >= g["rod_r"]:
+        raise ValueError("the tip tab's stock is wider than the rod")
     cx, cy = _tab_corner(g, r6, stock)
     rows, _raw = tip_tab_rows(g, r5, r6, stock)
     out = []
     for sign in (1.0, -1.0):
-        above, at = e_top, None
+        above = e_top
         for e in levels:
+            # Each level from the clearance height: crossing back at the level
+            # just cut would run its last pass again the other way.
+            w.up()
+            at = None
             cap = lever.rod_reach(e) + stock + r5
             for y in rows:
                 # Where the corner meets the row's lower edge.
@@ -852,7 +864,8 @@ def root_levels(
 ) -> list[float]:
     """The root's levels from the rod's top down to ``bottom``: the first on
     the top itself (the crest beside the hub's wall, which the ball's pass
-    over the top stops short of), then each step as deep as leaves a stair
+    over the top stops short of; :func:`_root` adds the levels above it),
+    then each step as deep as leaves a stair
     no taller than ``cusp`` normal to the rod's surface (a step ``s`` at
     height ``e`` stands ``s * e / rod_r`` off the surface: the full step on
     the flat top, nothing at the side), and never deeper than ``max_step``;
@@ -875,13 +888,18 @@ def _root(
     r6: float,
     rb: float,
     overlap: float,
-) -> list[dict[str, float]]:
-    """The rod's root with the 1/16 in end mill in fine levels down from the
-    rod's top, each side in turn, every level conventional: in from past
-    where the 1/4 in end mill's arc began on the hub's wall, round the wall
-    and along the rod's side to past where the ball's last pass touched it,
-    then up, back over the next level's start and down to it. The rod and
-    the hub's wall meet at the small cutter's radius."""
+) -> tuple[list[dict[str, float]], list[dict[str, float]]]:
+    """The rod's root with the 1/8 in end mill in fine levels, ``levels``
+    from the lowest roughing level over the rod (it left a step standing
+    there) down past the axis plane, each side in turn, every level
+    conventional: in from past where the 1/4 in end mill's arc began on the
+    hub's wall, round the wall and along the rod's side to past where the
+    ball's last pass touched it, then up, back over the next level's start
+    and down to it. The rod and the hub's wall meet at the cutter's radius.
+    Then, at each level on or over the rod's top, the crest: an arc round the
+    hub's wall from one side's cut over the rod to the other's, taking the
+    cusp of the wall's corner the two sides' passes leave between them over
+    the rod's top. Returns the side passes and the crest arcs."""
     g = lever.g
     rod_r, hub_r = g["rod_r"], g["hub_r"]
     big = hub_r + r5
@@ -915,7 +933,23 @@ def _root(
             out.append(
                 {"e": e, "x": sign * side_x, "y_start": y_start, "meet": meet, "a6": a6}
             )
-    return out
+    # Over the top each side's pass stands at x = r5 (the rod is no wider):
+    # the arcs start and end overlap inside those passes' cut.
+    crest = []
+    a_end = math.atan2(math.sqrt(big * big - r5 * r5), r5) - overlap / big
+    for e in (e for e in levels if e >= rod_r - 1e-9):
+        path = w.conventional(
+            [
+                ("P", (-big * math.cos(a_end), big * math.sin(a_end))),
+                ("A", (big * math.cos(a_end), big * math.sin(a_end)), (0.0, 0.0), True),
+            ]
+        )
+        w.over(*path[0][1])
+        w.down(e)
+        w.path(path)
+        w.up()
+        crest.append({"e": e, "a_end": a_end, "radius": big})
+    return out, crest
 
 
 def _spot(xy: tuple[float, float], z: float) -> list[str]:
@@ -1004,13 +1038,17 @@ def context(
     # Cutters.
     r6 = _shop_tool(plan, shop, "em-quarter")["diameter_mm"] / 2
     rb = _shop_tool(plan, shop, "ball")["diameter_mm"] / 2
-    sixteenth = _shop_tool(plan, shop, "em-sixteenth")
-    r5 = sixteenth["diameter_mm"] / 2
+    eighth = _shop_tool(plan, shop, "em-eighth")
+    r5 = eighth["diameter_mm"] / 2
     d_f = _shop_tool(plan, shop, "drill-f")["diameter_mm"]
     d_hss = _shop_tool(plan, shop, "em-hss")["diameter_mm"]
-    if r5 > rod["root_corner_r_max"]:
+    # The root's corners are the cutter's own radius: its whole diameter
+    # band inside the drawing's.
+    corner_lo, corner_hi = rod["root_corner_r"]
+    if not (corner_lo - 1e-6 <= r5 - EIGHTH_DIA_TOL_MM / 2 and r5 <= corner_hi + 1e-6):
         raise ValueError(
-            f"the root cutter's radius {r5:.3f} exceeds R {rod['root_corner_r_max']:.3f} max"
+            f"the root cutter's radius {r5:.4f} (-{EIGHTH_DIA_TOL_MM / 2:.4f}) is not "
+            f"inside R {corner_lo:.3f}-{corner_hi:.3f}"
         )
     # The F drill is the bore (drawing: F DRILL, the title block's DRILLED
     # HOLES band); the 1/4 in HSS end mill flattens the floor inside it.
@@ -1119,7 +1157,7 @@ def context(
     levels_root = root_levels(
         rod_r, -overlap, p["root_cusp_max_mm"], p["root_level_max_mm"]
     )
-    # The tip face beside the tip tab, with the 1/16 in end mill: from the
+    # The tip face beside the tip tab, with the 1/8 in end mill: from the
     # lowest level each setup's 1/4 in end mill crossed the whole tip at
     # (above the tab) down to the root's bottom, in the root's steps.
     tab_free = {
@@ -1133,16 +1171,16 @@ def context(
     tab_rows, tab_raw = tip_tab_rows(g, r5, r6, stock)
     _agree(plan, "tip_tab_step_mm", tab_raw - tab_rows[0])
     _agree(plan, "tip_station_mm", from_end + tip_y)
-    # The 1/16 in end mill's flutes reach the root's lowest level from above
-    # the highest part its 1/8 in shank could meet beside the root: face B on
-    # the top side, the crown's dome (inside the shank's reach of the hub's
-    # axis) on the crown side.
-    shank_rho = hub_r + r5 - SIXTEENTH_SHANK_MM / 2
+    # The 1/8 in end mill's flutes reach the root's lowest level from above
+    # the highest part its shank could meet beside the root: face B on the
+    # top side, the crown's dome (inside the shank's reach of the hub's axis)
+    # on the crown side.
+    shank_rho = hub_r + r5 - EIGHTH_SHANK_MM / 2
     dome_e = math.sqrt(crown_r**2 - max(shank_rho, 0.0) ** 2) - crown_c
     reach_need = max(hub_half, dome_e) - levels_root[-1]
-    if sixteenth["flute_length_mm"] < reach_need:
+    if eighth["flute_length_mm"] < reach_need:
         raise ValueError(
-            f"em-sixteenth: {sixteenth['flute_length_mm']:.3f} of flutes, the root needs {reach_need:.3f}"
+            f"em-eighth: {eighth['flute_length_mm']:.3f} of flutes, the root needs {reach_need:.3f}"
         )
     _agree(plan, "root_reach_mm", reach_need)
     if p["rough_stepover_mm"] > 2 * r6 + 1e-9:
@@ -1261,8 +1299,10 @@ def context(
             built[f"{side}_{key}"] = _ball_passes(lever, w, rb, offset, angle, over_rod)
             lines[f"{side}_{key}"] = w.lines
         w = writer(side)
-        built[f"{side}_root"] = _root(
-            lever, w, levels_root, r5, r6, rb, p["root_overlap_mm"]
+        # The root starts under the lowest roughing level over the rod.
+        root_from = _levels(over_rod, rod_r, p["root_level_max_mm"])[:-1]
+        built[f"{side}_root"], built[f"{side}_root_crest"] = _root(
+            lever, w, root_from + levels_root, r5, r6, rb, p["root_overlap_mm"]
         )
         lines[f"{side}_root"] = w.lines
         w = writer(side)
@@ -1397,7 +1437,7 @@ def context(
         )
         jobs.append(
             job(
-                "em-sixteenth",
+                "em-eighth",
                 side,
                 "endmill",
                 2 * r5,
@@ -1586,7 +1626,7 @@ def context(
             ),
             (
                 PROGRAM_NAMES[side]["root"],
-                "em-sixteenth",
+                "em-eighth",
                 rpm5,
                 r5,
                 flat_shapes,
@@ -1673,7 +1713,7 @@ def context(
                     },
                 ]
             )
-        # The tip face beside the tab (the 1/16 in end mill): its rows across
+        # The tip face beside the tab (the 1/8 in end mill): its rows across
         # the face, the corner the 1/4 in end mill left on the hub's side of
         # them, each pass the same way along frame Y on both sides of the tab.
         way = w.conventional([("P", (0.0, 0.0)), ("L", (1.0, 0.0))])
