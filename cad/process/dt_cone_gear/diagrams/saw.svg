@@ -1,19 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300" font-family="sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 340" width="560" height="340" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 60 px/in, from the front: the 2-5/8 bar lying in the saw's vise (the rear jaw behind it), the blade coming down through it 2.25 in from the bar's end, its travel arrowed; the other bars are cut the same way. -->
-  <rect class="paper" x="0" y="0" width="560" height="300"/>
+  <rect class="paper" x="0" y="0" width="560" height="340"/>
   <text class="title" x="20" y="22">Setup 1: a 2.25 in piece off the 2-5/8 bar (to scale, 60 px/in)</text>
   <rect class="clamp" x="60.00" y="106.25" width="90.00" height="187.50"/>
   <rect class="part-kept" x="335.00" y="121.25" width="135.00" height="157.50"/>
   <rect class="part-rest" x="20.00" y="121.25" width="309.00" height="157.50"/>
-  <rect class="cutter" x="329.00" y="85.25" width="6.00" height="54.00"/>
-  <line class="arrow" x1="332.00" y1="40.25" x2="332.00" y2="79.25"/>
-  <text class="label" x="341.0" y="58.2">arm down</text>
+  <rect class="cutter" x="329.00" y="91.25" width="6.00" height="48.00"/>
+  <line class="arrow" x1="332.00" y1="52.25" x2="332.00" y2="85.25"/>
+  <text class="label" x="341.0" y="70.2">arm down</text>
   <line class="dims" x1="335.00" y1="303.75" x2="470.00" y2="303.75"/>
   <text class="label" x="402.5" y="320.8" text-anchor="middle">2.25 in (rule)</text>
-  <text class="label" x="300.0" y="50.0">saw blade</text>
-  <line class="leader" x1="302.00" y1="55.00" x2="332.00" y2="103.25"/>
-  <circle class="leader-dot" cx="332.00" cy="103.25" r="2.00"/>
-  <text class="label" x="30.0" y="290.0">rear vise jaw</text>
-  <line class="leader" x1="32.00" y1="276.00" x2="80.00" y2="289.75"/>
+  <text class="label" x="250.0" y="60.0">saw blade</text>
+  <line class="leader" x1="252.00" y1="65.00" x2="329.00" y2="109.25"/>
+  <circle class="leader-dot" cx="329.00" cy="109.25" r="2.00"/>
+  <text class="label" x="30.0" y="330.0">rear vise jaw</text>
+  <line class="leader" x1="32.00" y1="316.00" x2="80.00" y2="289.75"/>
   <circle class="leader-dot" cx="80.00" cy="289.75" r="2.00"/>
 </svg>

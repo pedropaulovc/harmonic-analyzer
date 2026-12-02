@@ -7,7 +7,7 @@
   <circle class="part-rest" cx="380.00" cy="128.85" r="10.00"/>
   <path class="part-removed" d="M395.04 339.10L393.08 334.10L385.78 312.75L374.22 312.75L366.92 334.10L364.96 339.10Z"/>
   <circle class="part-rest" cx="380.00" cy="331.15" r="10.00"/>
-  <circle class="part-removed" cx="380.00" cy="230.00" r="15.50"/>
+  <circle class="paper" cx="380.00" cy="230.00" r="15.50"/>
   <rect class="part-rest" x="340.00" y="88.85" width="80.00" height="30.00"/>
   <rect class="part-rest" x="340.00" y="341.15" width="80.00" height="30.00"/>
   <line class="dims" x1="480.00" y1="118.85" x2="480.00" y2="341.15"/>

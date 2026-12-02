@@ -7,9 +7,9 @@
   <rect class="part-kept" x="422.98" y="152.69" width="97.02" height="53.01"/>
   <rect class="part-kept" x="422.98" y="224.30" width="97.02" height="53.01"/>
   <rect class="part-removed" x="511.00" y="152.69" width="9.00" height="53.01"/>
-  <rect class="clamp" x="355.00" y="12.50" width="90.00" height="90.00"/>
-  <rect class="clamp" x="355.00" y="327.50" width="90.00" height="90.00"/>
-  <rect class="fixture-vise" x="280.00" y="-32.50" width="75.00" height="495.00"/>
+  <rect class="clamp" x="395.00" y="57.50" width="50.00" height="45.00"/>
+  <rect class="clamp" x="395.00" y="327.50" width="50.00" height="45.00"/>
+  <rect class="fixture-vise" x="365.00" y="42.50" width="30.00" height="345.00"/>
   <line class="centre-line" x1="10.00" y1="215.00" x2="750.00" y2="215.00"/>
   <path class="cutter" d="M520.00 155.00L538.00 80.00L655.00 80.00L655.00 140.00Z"/>
   <line class="arrow" x1="595.00" y1="50.00" x2="595.00" y2="95.00"/>

@@ -9,13 +9,13 @@
   <rect class="fixture-support" x="500.00" y="158.00" width="17.00" height="44.00"/>
   <rect class="fixture-support" x="517.00" y="167.50" width="18.00" height="25.00"/>
   <path class="part-rest" d="M535.00 180.00L545.00 174.00L630.00 174.00L630.00 186.00L545.00 186.00Z"/>
-  <rect class="clamp" x="277.66" y="119.50" width="35.00" height="30.00"/>
-  <rect class="clamp" x="277.66" y="210.50" width="35.00" height="30.00"/>
-  <rect class="fixture-vise" x="252.66" y="104.50" width="25.00" height="151.00"/>
+  <rect class="clamp" x="262.66" y="104.50" width="50.00" height="45.00"/>
+  <rect class="clamp" x="262.66" y="210.50" width="50.00" height="45.00"/>
+  <rect class="fixture-vise" x="232.66" y="89.50" width="30.00" height="181.00"/>
   <line class="centre-line" x1="20.00" y1="180.00" x2="740.00" y2="180.00"/>
   <circle class="cutter" cx="435.66" cy="389.90" r="87.50"/>
-  <line class="arrow" x1="318.16" y1="369.90" x2="318.16" y2="334.90"/>
-  <text class="label" x="312.2" y="379.9" text-anchor="end">1. in by Y</text>
+  <line class="arrow" x1="541.16" y1="404.90" x2="541.16" y2="364.90"/>
+  <text class="label" x="549.2" y="389.9">1. in by Y</text>
   <line class="arrow" x1="445.66" y1="492.40" x2="485.00" y2="492.40"/>
   <text class="label" x="491.0" y="496.4">2. feed +X to X.0500</text>
   <line class="datum" x1="470.00" y1="35.00" x2="470.00" y2="50.00"/>
@@ -32,7 +32,7 @@
   <text class="label" x="40.0" y="500.0">head 3-jaw on the grip</text>
   <line class="leader" x1="42.00" y1="486.00" x2="270.00" y2="230.00"/>
   <circle class="leader-dot" cx="270.00" cy="230.00" r="2.00"/>
-  <text class="label" x="600.0" y="505.0">#2 cutter, Ø1.75</text>
-  <line class="leader" x1="602.00" y1="491.00" x2="488.16" y2="442.40"/>
-  <circle class="leader-dot" cx="488.16" cy="442.40" r="2.00"/>
+  <text class="label" x="40.0" y="420.0">#2 cutter, Ø1.75</text>
+  <line class="leader" x1="42.00" y1="406.00" x2="374.41" y2="389.90"/>
+  <circle class="leader-dot" cx="374.41" cy="389.90" r="2.00"/>
 </svg>
