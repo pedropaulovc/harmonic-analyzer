@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
+  <!-- Hand picture: from above, to scale at 260 px/in: land 1 in the 3-jaw over a brass shim wrap (drawn 5 px thick; the shim is about .005), .15 of land 1 out, land 2 beyond. The chuck is schematic. The .15 stub beyond land 2; the AR tool (60° insert, schematic size) facing it off; Z0 the tip, .326 from the step the tool was touched on. -->
+  <rect class="paper" x="0" y="0" width="760" height="340"/>
+  <text class="title" x="20" y="22">Setup 4, Op 120: the AR tool faces the stub off to the tip (to scale)</text>
+  <rect class="clamp" x="55" y="70.25" width="195" height="46"/>
+  <rect class="clamp" x="55" y="223.75" width="195" height="46"/>
+  <rect class="fixture-vise" x="29" y="50.25" width="26" height="239.5"/>
+  <text class="label-on-clamp" x="59" y="86.25">3-jaw</text>
+  <path class="part-kept" d="M3 121.25L289 121.25L289 218.75L3 218.75Z"/>
+  <path class="part-kept" d="M289 137.5L373.76 137.5L373.76 137.5L412.76 137.5L412.76 202.5L373.76 202.5L373.76 202.5L289 202.5Z"/>
+  <line class="centre-line" x1="-4.8" y1="170" x2="602.76" y2="170"/>
+  <rect class="fixture-support" x="55" y="116.25" width="195" height="5"/>
+  <rect class="fixture-support" x="55" y="218.75" width="195" height="5"/>
+  <text class="label" x="94" y="55.25">brass shim wrap between the jaws and land 1</text>
+  <line class="leader" x1="124" y1="59.25" x2="238" y2="118.25"/>
+  <circle class="leader-dot" cx="238" cy="118.25" r="2"/>
+  <rect class="part-removed" x="373.76" y="137.5" width="39" height="65"/>
+  <path class="cutter" d="M412.76 202.5L440.76 250.5L384.76 250.5Z"/>
+  <line class="arrow" x1="456.76" y1="222.5" x2="456.76" y2="176"/>
+  <line class="datum" x1="373.76" y1="97.5" x2="373.76" y2="131.5"/>
+  <text class="datum-label" x="379.76" y="109.5">Z0: the tip, {{process.tip_from_step_in:.3dot}} from the step</text>
+  <text class="label" x="466.76" y="244">AR tool, skims to Z0</text>
+  <text class="label" x="229" y="298.75">the step: the AR tool touched here, DRO Z-{{process.tip_from_step_in:.4dot}}</text>
+  <line class="leader" x1="309" y1="286.75" x2="289" y2="210.75"/>
+  <circle class="leader-dot" cx="289" cy="210.75" r="2"/>
+</svg>

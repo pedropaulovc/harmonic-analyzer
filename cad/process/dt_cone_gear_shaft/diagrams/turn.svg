@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" font-family="sans-serif" font-size="13">
+  <!-- Hand picture: from above (the cross-slide at the bottom), to scale at 80 px/in: the 8.25 piece in the 3-jaw, .48 in the jaws and 7.75 out (process.stickout_in), the MT3 dead centre (schematic: its sizes are not on record) in end T's centre hole, Z0 end T. The chuck is schematic; the AR tool's insert is its 60° triangle, schematic size. The first roughing pass, at Z-3.00 on its way to the collar's seat; the roughed lands dashed. -->
+  <rect class="paper" x="0" y="0" width="760" height="320"/>
+  <text class="title" x="20" y="22">Setup 3, Op 50: the AR tool roughs the lands toward the chuck, the dead centre in (to scale)</text>
+  <rect class="clamp" x="20" y="79" width="40" height="46"/>
+  <rect class="clamp" x="20" y="175" width="40" height="46"/>
+  <rect class="fixture-vise" x="-6" y="59" width="26" height="182"/>
+  <text class="label-on-clamp" x="24" y="95">3-jaw</text>
+  <path class="part-kept" d="M21.6 125L680 125L680 175L21.6 175Z"/>
+  <line class="centre-line" x1="12" y1="150" x2="755" y2="150"/>
+  <path class="clamp" d="M680 150L702 137L750 132L750 168L702 163Z"/>
+  <line class="datum" x1="680" y1="55" x2="680" y2="120"/>
+  <text class="datum-label" x="618" y="67">Z0: end T</text>
+  <text class="label" x="682" y="202">MT3 dead</text>
+  <text class="label" x="682" y="218">centre</text>
+  <path class="cutter" d="M440 175L468 223L412 223Z"/>
+  <line class="arrow" x1="510" y1="241" x2="440" y2="241"/>
+  <text class="label" x="110" y="263">AR tool, toward the chuck: the lands roughed from Z0 to the collar's seat</text>
+  <path class="hidden" d="M680 140L641.92 140L641.92 135L248.88 135L248.88 125"/>
+  <path class="hidden" d="M680 160L641.92 160L641.92 165L248.88 165L248.88 175"/>
+  <text class="label" x="218.88" y="54">collar's seat, Z-{{process.seat_z_in:.3dot}}</text>
+  <line class="leader" x1="268.88" y1="58" x2="248.88" y2="125"/>
+  <circle class="leader-dot" cx="248.88" cy="125" r="2"/>
+  <text class="label" x="392" y="90">land 1 and land 2 (dashed), {{process.rough_stock_in:.3dot}} left on each</text>
+</svg>
