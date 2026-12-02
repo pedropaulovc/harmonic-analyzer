@@ -970,7 +970,7 @@ short = "3D probe"
 [tools.gauge-blocks-mitutoyo]  # inventory gauges.gauge-blocks-mitutoyo
 description = "Mitutoyo 81-piece inch gauge block set, shop grade"
 [tools.surface-plate]  # inventory gauges.surface-plate; MHA-PD-24's length filed to ±.001 on it
-description = "Surface plate"
+description = "Granite surface plate, grade unmarked"
 short = "surface plate"
 [tools.grooving-tool-020]  # MHA-MG-04 thread relief, corners R.008 max.; MHA-MG-07 thread relief, corners R.008 max.
 description = "HSS lathe grooving bit, .020 in wide or less, corners R.008 max."

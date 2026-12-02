@@ -157,10 +157,10 @@ status = "on_hand"
 pieces = 3
 
 [gauges.surface-plate]
-name = "Surface plate"
+name = "Granite surface plate"
 kind = "surface_plate"
 status = "on_hand"
-note = "Owned (Pedro, 2026-11-17, PR #2874: \"I do have surface plate, and feeler gauges\"). Size, material and grade unrecorded."
+note = "Owned (Pedro, 2026-11-17, PR #2874: \"I do have surface plate, and feeler gauges\"). Material granite and grade unmarked: each auto-selected after timeout 2026-12-02 (owner question Q59), owner may reverse. Size and maker unrecorded."
 
 [gauges.depth-micrometer]
 name = "Depth micrometer (or depth gauge)"
