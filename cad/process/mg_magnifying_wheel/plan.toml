@@ -26,7 +26,8 @@
 #   is turned until the drum MHA-MG-10 slides on (drawing note 2); its root
 #   with the sharp-nose tool (R.004 MAX).
 # - Setup 4, PM-30MV: the wheel back down on the spoil plate, bonded with the
-#   shop's taped hold under the hub and the rim (consumables.
+#   shop's taped hold under the rim's back face alone, the hub's back face
+#   .0035 proud of it and clear of the bare plate (consumables.
 #   hold-painters-tape-ca, owner ruling 2026-11-23), X0 Y0 probed on the
 #   spigot, Z0 its face. One file: TIE 1 spotted, counter-drilled #50 and
 #   drilled #60 into the plate, then the six windows milled out whole with
@@ -34,9 +35,9 @@
 #   back recess leaves over the plate. A second, stop file parks the centre
 #   drill's point over the rim's front face on TIE 2's clock line: the dot
 #   marked there clocks Setup 5.
-# - Setup 5, PM-30MV: the wheel on edge, its rim's two faces in the vise
-#   jaws, on the 1/2 in parallels, the rim against the work stop so it turns
-#   in place; X0 the wheel's centre (probe on the rim both sides), Y0 the
+# - Setup 5, PM-30MV: the wheel on edge on the vise bed between four 1-2-3
+#   blocks stood 3 in tall, one between each jaw and the rim each side of
+#   the hub; X0 the wheel's centre (probe on the rim both sides), Y0 the
 #   rim's mid-width (probe on both faces), Z0 the rim's top. The dot under
 #   the drill's point at X0; #60 through the rim from the groove's bottom
 #   (the groove cradles the point: the drawing's entry).
@@ -121,11 +122,14 @@ plate_length_in = 5.0
 # Its strengths are the stresses accepted for the hold, used as written (the
 # same record's accepted_shear_kpa and accepted_tensile_kpa: 0.6 MPa); the
 # operator proves the bond by a push test. The bonded area: the rim's back
-# face and the hub's (cam.py recomputes it).
+# face alone (cam.py recomputes it): the hub's back face stands 0.09 proud of
+# the rim's (Op 40), so a wheel taped under both would rock on the hub or
+# leave the rim's tape short of the plate. Seated on the rim's tape stack,
+# the hub hangs 0.19 clear of the bare plate.
 tape_stack_mm = 0.28
 bond_accepted_shear_mpa = 0.6
 bond_accepted_tensile_mpa = 0.6
-bond_area_mm2 = 2461.0
+bond_area_mm2 = 1771.9
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 plate_parallel_mm = 25.4
@@ -459,7 +463,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the axle does not enter in Op 120: ream again, slower, with fresh oil, and try again. If it shakes: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
+instruction = "If the axle does not enter in Op 120: ream again, slower, with fresh {{fluid.ream}}, and try again. If it shakes: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
 
 [[setups]]
 machine_kind = "lathe"
@@ -474,7 +478,7 @@ lathe_hold = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-uses = ["dti", "telescoping"]
+uses = ["dti"]
 instruction = "Indicate, turning the chuck by hand: the lever indicator's point in the gap on the rim's front face, tapping the high side back; then on the rim's O.D. beside the jaws, moving opposite jaws. Repeat both until they hold, then tighten the jaws in turn and read again."
 inspection = "Rim's front face and rim O.D. each within {{process.indicate_tir_in:.3dot}} TIR."
 gauge_checks = "other"
@@ -527,6 +531,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rim_bore_dia_band_mm}}" }
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
+uses = ["telescoping"]
 drilling = "none"
 sizing = "other"
 instruction = "Tool post back, the AR square, touched on the spigot's face: Z0. Turn the boss from Z-{{cad.boss_face_station_in:.4dot}} to the recess's floor, to Ø{{cad.boss_dia_in:.2dot}}. Read the drum MHA-MG-10's bore with a telescoping gauge on the micrometer, two places 90° apart: write the smaller as B. Turn the spigot from Z0 to the boss face in light passes from Ø{{process.spigot_rough_dia_in:.2dot}}, .005 a side or less near size, miking it after each, to B − {{process.spigot_aim_under_in:.4dot}}."
@@ -568,15 +573,16 @@ instruction = "Hub long in Op 210: chuck and indicate again (Holding, Op 140); w
 # Setup 4 by the numbers (mm; Z from the spigot's face, down negative).
 # Grip: the spoil plate, 12.7 thick, stands on 25.4 parallels; the jaws are
 # 44.9453 high, so they cover the plate's whole 12.7 (limits.vise_grip_min_mm
-# 6.0) and their tops stand 6.85 over its top, at Z-13.03. Across the jaws
+# 6.0) and their tops stand 6.85 over its top, at Z-12.94. Across the jaws
 # the plate is 127.0 and the rim 100.0: each jaw stands 13.5 outside the rim's
 # O.D., and the end mill's outermost edge reaches radius 44.0 (the rim bore),
 # 19.5 from a jaw.
-# Bond: tape and CA under the hub's back face and the rim's back face,
-# process.bond_area_mm2; the spokes stand 2.0 over the plate, so the end mill
-# ends 0.56 below them (window_past_mm) and 1.81 over the plate's top.
+# Bond: tape and CA under the rim's back face alone, process.bond_area_mm2
+# (the hub's back face, 0.09 proud of it, hangs 0.19 over the bare plate);
+# the spokes stand 2.28 over the plate, so the end mill ends 0.56 below them
+# (window_past_mm) and 1.72 over the plate's top.
 # Probe (Ops 250-270): the ball at Z-2.54 beside the spigot, 6.46 over the
-# boss face and 10.5 over the jaw tops; nothing else stands that high.
+# boss face and 10.4 over the jaw tops; nothing else stands that high.
 # Rapids: between holes and windows at Z+5.0 (over the spigot's face, the
 # highest thing in the vise); the end mill's R plane, Z-12.51, is 1.0 over
 # the spokes' top face and is only taken inside a window's outline, where
@@ -595,9 +601,9 @@ uses = ["probe", "spoil-plate", "tape", "ca-glue", "ca-accelerator"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 1 in parallels on the vise bed, one against each jaw; the spoil plate on them, its 6 in along the jaws, centred, gripped across its 5 in. The wheel back down on the plate, about central, bonded: blue tape on the plate, blue tape on the hub's back face and all round the rim's back face, thick CA between. The plate lies under the hub and the whole rim; the spokes stand {{cad.spokes_station_in:.2dot}} over it."
+holding = "Two 1 in parallels on the vise bed, one against each jaw; the spoil plate on them, its 6 in along the jaws, centred, gripped across its 5 in. The wheel back down on the plate, about central, bonded by its rim's back face alone: blue tape in a ring on the plate, blue tape all round the rim's back face, thick CA between. The hub's back face, .0035 proud of the rim's, hangs clear over the bare plate; the spokes stand {{cad.spokes_station_in:.2dot}} over the rim's back face."
 datum = "Programs mg-magnifying-wheel-01-windows (T1–T4) and mg-magnifying-wheel-03-clock-point (T1) (`cam:mg_magnifying_wheel`). `G54`: X0 Y0 the spigot's axis (3D probe, Ops 250–260), +Y toward the fixed jaw; Z0 the spigot's face (Op 270). The wheel's clock on the plate is free: the file places the boss-face wire tie hole (on +Y, toward the fixed jaw), the spokes and the dot together."
-diagram = { file = "diagrams/mill-flat.svg", alt = "To scale, a section across the jaws through the wheel's axis: the spoil plate on the parallels in the vise, the wheel back down on it, taped under the hub and the rim; the #50 drill in the drill chuck counter-drilling the boss-face wire tie hole beside the spigot, on the fixed jaw's side." }
+diagram = { file = "diagrams/mill-flat.svg", alt = "To scale, a section across the jaws through the wheel's axis: the spoil plate on the parallels in the vise, the wheel back down on it, taped under the rim; the #50 drill in the drill chuck counter-drilling the boss-face wire tie hole beside the spigot, on the fixed jaw's side." }
 envelope = "other"
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = 127.0, along_jaws_mm = 152.4, part_height_mm = "{{process.plate_thickness_mm}}", parallel_height_mm = "{{process.plate_parallel_mm}}", overhang_mm = [-3.1369, -3.1369], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.rim_dia_mm}}"], seat = "spoil plate", seat_mm = [0, "{{cad.rim_dia_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "wheel", kind = "part", area_mm2 = "{{process.bond_area_mm2}}", width_mm = "{{cad.rim_dia_mm}}" }] } }
@@ -608,7 +614,7 @@ tool = "tape"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
-instruction = "Wipe the plate's top, the hub's back face and the rim's back face with denatured alcohol. Tape the plate where the wheel will sit, strips butted, never overlapped. Tape the hub's back face and the rim's back face, knife-trimmed flush with their edges and clear of the bore; burnish all down hard. No bubble, no lifted edge."
+instruction = "Wipe the plate's top and the rim's back face with denatured alcohol. Tape the plate in a ring where the rim will sit, strips butted, never overlapped, none under the hub. Tape the rim's back face all round, knife-trimmed flush with its edges; burnish all down hard. No bubble, no lifted edge."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -616,7 +622,7 @@ tool = "ca-glue"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
-instruction = "Thick CA on the plate's tape in a ring under the rim and a spot under the hub, none on bare metal; mist the accelerator on the wheel's tape. Within about 10 seconds set the wheel on and press it down at the hub and round the rim for a minute; wait 5 minutes."
+instruction = "Thick CA on the plate's tape in a ring under the rim, none on bare metal; mist the accelerator on the wheel's tape. Within about 10 seconds set the wheel on and press it down round the rim, never on the hub, for a minute; wait 5 minutes."
 inspection = "Push test: a firm push by hand at the rim, along X and along Y, moves nothing. Moved: peel it off, clean both faces, tape and bond again."
 gauge_checks = "other"
 
@@ -665,8 +671,8 @@ speed_kind = "spindle"
 tool = "drill-60"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T3` (#60, at least {{process.drill_60_out_min_in:.2dot}} out of the chuck; set 2800): the wire tie hole through from the #50's point, pecks of {{process.drill_60_peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_60_past_mm:in.3dot}} past the hub's back face into the tape and the plate."
-diagram = { file = "diagrams/mill-tie1.svg", alt = "To scale, a section across the jaws through the boss-face wire tie hole: the #60 drill down the #50 counter-drill and through the hub's back face into the tape and the spoil plate; the spigot beside it, the chuck above the spigot's face." }
+instruction = "Same file, `M6 T3` (#60, at least {{process.drill_60_out_min_in:.2dot}} out of the chuck; set 2800): the wire tie hole through from the #50's point, pecks of {{process.drill_60_peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_60_past_mm:in.3dot}} past the hub's back face, across the gap under it, into the plate."
+diagram = { file = "diagrams/mill-tie1.svg", alt = "To scale, a section across the jaws through the boss-face wire tie hole: the #60 drill down the #50 counter-drill and through the hub's back face into the spoil plate; the spigot beside it, the chuck above the spigot's face." }
 settings = "mg-wheel-drill-60-1018"
 # The #60's own hole is the 2.6 mm under the #50 counter-drill (the drawing's
 # counter-drill exists to keep it that short): from the #50's full diameter
@@ -682,7 +688,7 @@ speed_kind = "spindle"
 tool = "em"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T4` (3/16 end mill in the 3/16 collet, at least {{process.em_out_min_in:.2dot}} out so the spindle nose clears the spigot; set 2800): the six windows, one at a time. Each is milled out whole in three levels, arcs from its middle outward, then one finish pass round its outline at full depth, the cutter's end {{process.window_past_mm:in.3dot}} below the spokes in the gap over the plate. When the file ends, brush the chips out of the windows."
+instruction = "Same file, `M6 T4` (3/16 end mill in the 3/16 collet, at least {{process.em_out_min_in:.2dot}} out so the spindle nose clears the spigot; set 2800): the six windows, one at a time. Each is milled out whole in three levels, arcs from its middle outward and once round {{process.window_finish_mm:in.3dot}} inside its outline, then one finish pass round the outline at full depth, the cutter's end {{process.window_past_mm:in.3dot}} below the spokes in the gap over the plate. When the file ends, brush the chips out of the windows."
 diagram = { file = "diagrams/mill-window.svg", alt = "To scale. From above: one window between two spokes, the 3/16 end mill's arcs across it from its middle outward and the finish pass round its outline: the spoke flanks, the R{{cad.hub_fillets_radius_in:.2dot}} fillets at the boss and the R{{cad.rim_fillets_radius_in:.2dot}} fillets at the rim bore. Section from the axis out through the window: the end mill, its end {{process.window_past_mm:in.3dot}} below the spokes in the gap over the plate, the spindle nose clear over the spigot." }
 settings = "mg-wheel-em-3-16-1018"
 milling_cuts = [
@@ -699,7 +705,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "If a spoke is over .24 in Op 320: run mg-magnifying-wheel-02-windows-again (`M6 T4`, the end mill alone, the same passes) as a spring pass and measure again. Under: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
+instruction = "If a spoke is over .24 in Op 320: run mg-magnifying-wheel-02-windows-again (`M6 T4`, the end mill alone, the finish pass round each outline) as a spring pass and measure again. Under: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
 
 [[setups.operations]]
 instruction = "Run mg-magnifying-wheel-03-clock-point (`M6 T1`, the #2 centre drill, spindle off): it ends with the point over the rim's front face on the radial wire tie hole's clock line. Jog Z down until the point is a paper's thickness off the face; mark a fine dot on the face exactly under the point, in marker. Jog Z up."
@@ -761,12 +767,12 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "`G54` Y0: the rim's mid-width, the 3D probe on both faces at X0."
-instruction_detailed = "At X0, the ball {{process.face_probe_below_in:.2dot}} below the rim's top, .05–.10 off its −Y face: touch toward +Y, `G10 L20 P1 Y0`. Raise Z above the rim, cross over, lower to the same Z and touch the +Y face toward −Y: `G10 L20 P1 Y<half the DRO Y>`. Then the Z touch again at X0, beside the groove: `G10 L20 P1 Z0`. Probe out."
+instruction_detailed = "At X0, the ball {{process.face_probe_below_in:.2dot}} below the rim's top, .05–.10 off its −Y face: touch toward +Y, `G10 L20 P1 Y0`. Raise Z above the rim, cross over, lower to the same Z and touch the +Y face toward −Y: `G10 L20 P1 Y<half the DRO Y>`. Then the Z touch again at X0, beside the groove: `G10 L20 P1 Z0`."
 inspection = "Touch both faces again: the two DRO Y readings are equal and opposite within .0010; else set Y0 again."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Check the clock: console `M6 T3`, the #60 drill in the chuck, {{process.tie2_out_min_in:.2dot}}–.60 out, the spindle left off. Jog to X0, the point in front of the rim's front face, level with the dot."
+instruction = "Check the clock: probe out; console `M6 T3`, the #60 drill in the chuck, {{process.tie2_out_min_in:.2dot}}–.60 out, the spindle left off. Jog to X0, the point in front of the rim's front face, level with the dot."
 inspection = "The dot is behind the point within .010 by eye. If not: slacken the vise, turn the wheel by that much, tighten, and do Ops 360–390 again."
 gauge_checks = "other"
 

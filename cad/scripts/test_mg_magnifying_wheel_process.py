@@ -288,3 +288,51 @@ def test_a_window_arc_left_out_leaves_metal_the_cleared_check_finds(
     del lines[start + 6 : end - 1]
     _post(seeded, tmp_path)
     assert "cleared" in {finding.check for finding in _findings(seeded, tmp_path)}
+
+
+def _fillet_arcs(lines: list[str]) -> list[float]:
+    """The Z of every arc not struck about the wheel's axis: an outline's
+    fillets (the roughing arcs and the rim and boss arcs are about the axis)."""
+
+    def word(line: str, letter: str) -> float | None:
+        for token in line.split():
+            if token[0] == letter:
+                return float(token[1:])
+        return None
+
+    x = y = z = 0.0
+    found = []
+    for line in lines:
+        i, j = word(line, "I"), word(line, "J")
+        if i is not None and j is not None and math.hypot(x + i, y + j) > 1.0:
+            found.append(z)
+        x, y, z = (
+            word(line, "X") if word(line, "X") is not None else x,
+            word(line, "Y") if word(line, "Y") is not None else y,
+            word(line, "Z") if word(line, "Z") is not None else z,
+        )
+    return found
+
+
+def test_every_level_ends_round_its_outline_and_the_spring_pass_is_the_outline_alone(
+    ctx,
+) -> None:
+    """The finish pass meets process.window_finish_mm of metal all round only
+    if each roughing level traces the outline that far inside the wall: four
+    fillets a window, at each of the three levels and again on the finish
+    pass. The spring pass is that last outline alone, entered in the open
+    window."""
+    ops = {o[0]: o[2] for job in ctx["jobs"] for o in job["ops"]}
+    p = PLAN["parameters"]
+    bottom = p["window_bottom_mm"]
+    levels = sorted({round(z, 3) for z in _fillet_arcs(ops["windows"])})
+    assert len(levels) == 3 and levels[0] == bottom
+    per_level = {
+        level: sum(1 for z in _fillet_arcs(ops["windows"]) if round(z, 3) == level)
+        for level in levels
+    }
+    assert per_level == {levels[0]: 6 * 4 * 2, levels[1]: 6 * 4, levels[2]: 6 * 4}
+    again = ops["windows_again"]
+    assert [round(z, 3) for z in _fillet_arcs(again)] == [bottom] * (6 * 4)
+    assert sum(1 for line in again if line.startswith("G1 Z")) == 6
+    assert len(again) < len(ops["windows"]) / 5

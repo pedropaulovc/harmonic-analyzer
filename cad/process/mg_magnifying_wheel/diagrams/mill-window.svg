@@ -41,15 +41,14 @@
   <line class="leader" x1="273.00" y1="346.00" x2="87.68" y2="311.49"/>
   <circle class="leader-dot" cx="87.68" cy="311.49" r="2.00"/>
   <text class="label" x="20" y="400">from above: the boss at the lower left, the rim at the upper right</text>
-  <rect class="fixture-plate" x="460.00" y="216.09" width="248.19" height="33.00"/>
-  <rect class="bond" x="470.00" y="214.88" width="64.96" height="2.71"/>
-  <rect class="bond" x="660.55" y="214.88" width="25.98" height="2.71"/>
+  <rect class="fixture-plate" x="460.00" y="215.70" width="248.19" height="33.00"/>
+  <rect class="bond" x="660.55" y="214.49" width="25.98" height="2.71"/>
   <path class="part-kept" d="M480.36 130.00L497.50 130.00L497.50 168.98L534.97 168.98L534.97 214.89L480.36 214.89Z"/>
   <path class="part-kept" d="M660.55 179.85L686.53 179.85L686.53 194.54L682.63 197.18L686.53 199.82L686.53 214.50L660.55 214.50Z"/>
   <path class="cutter" d="M589.61 60.00L610.23 60.00L610.23 205.68Q599.92 210.83 589.61 205.68Z"/>
   <rect class="cutter" x="539.92" y="40.00" width="120.00" height="20.00"/>
   <line class="arrow" x1="621.92" y1="70.00" x2="621.92" y2="104.00"/>
-  <line class="centre-line" x1="470.00" y1="30.00" x2="470.00" y2="256.09"/>
+  <line class="centre-line" x1="470.00" y1="30.00" x2="470.00" y2="255.70"/>
   <line class="datum" x1="504.65" y1="130.00" x2="565.28" y2="130.00"/>
   <text class="datum-label" x="505" y="124">Z0</text>
   <text class="label" x="455" y="300">section from the axis out through the window,</text>

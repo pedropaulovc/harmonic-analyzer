@@ -474,11 +474,13 @@ def _window_lines(
     levels: list[float],
     stepover: float,
     finish: float,
-) -> tuple[list[str], list[float]]:
+) -> tuple[list[str], list[str], list[float]]:
     """One window milled out whole: per level, arcs about the axis from the
     middle one outward to the rim, then from the middle inward to the boss,
-    the first ramping down along itself in zigzag legs; then the outline once at the last
-    level, counter-clockwise. Returns the lines and the arcs' radii."""
+    the first ramping down along itself in zigzag legs, then the level's own
+    outline ``finish`` inside the wall; then the outline once at the last
+    level, counter-clockwise. Returns the lines, the spring pass's lines (the
+    last outline alone, for a window already open) and the arcs' radii."""
     off = radius + finish
     low, high = window.hub + off, window.rim - off
     count = math.ceil((high - low) / stepover - 1e-9)
@@ -493,7 +495,26 @@ def _window_lines(
             rho * math.sin(a1),
         )
 
+    def traced(elements: list[dict[str, Any]]) -> list[str]:
+        """An outline's elements from the rim arc's start, counter-clockwise."""
+        out = []
+        for element in elements[3:] + elements[:3]:
+            if "centre" in element:
+                out.append(
+                    _arc(
+                        element["turn"],
+                        element["start"],
+                        element["end"],
+                        element["centre"],
+                    )
+                )
+            else:
+                end_xy = element["end"]
+                out.append(f"G1 X{_r(end_xy[0]):.3f} Y{_r(end_xy[1]):.3f} F{{feed}}")
+        return out
+
     first = ends(radii[mid])
+    rim_low, _rim_high = ends(radii[-1])
     lines = [
         f"G0 Z{_r(CLEAR_MM):.3f}",
         f"G0 X{_r(first[0][0]):.3f} Y{_r(first[0][1]):.3f}",
@@ -534,26 +555,36 @@ def _window_lines(
         lines.append(f"G1 X{_r(here[0]):.3f} Y{_r(here[1]):.3f} F{{feed}}")
         if not at_low:
             lines.append(_arc("G2", first[1], first[0], origin))
+        # This level's outline, ``finish`` inside the wall: the arcs' ends and
+        # their links leave wedges on the flanks and in the fillets, and the
+        # finish pass must meet ``finish`` of metal all round, no more.
+        lines.append(f"G1 X{_r(rim_low[0]):.3f} Y{_r(rim_low[1]):.3f} F{{feed}}")
+        lines += _outline_pass(window, off, traced)
+        lines.append(f"G1 X{_r(rim_low[0]):.3f} Y{_r(rim_low[1]):.3f} F{{feed}}")
+        lines.append(f"G1 X{_r(first[0][0]):.3f} Y{_r(first[0][1]):.3f} F{{feed}}")
     # The outline at the last level: in to the rim arc's start, then round.
-    outline = window.elements(radius)
-    order = outline[3:] + outline[:3]
-    lead = order[0]["start"]
-    a, _b = ends(radii[-1])
-    lines.append(f"G1 X{_r(a[0]):.3f} Y{_r(a[1]):.3f} F{{feed}}")
-    lines.append(f"G1 X{_r(lead[0]):.3f} Y{_r(lead[1]):.3f} F{{feed}}")
-    for element in order:
-        if "centre" in element:
-            lines.append(
-                _arc(
-                    element["turn"], element["start"], element["end"], element["centre"]
-                )
-            )
-        else:
-            lines.append(
-                f"G1 X{_r(element['end'][0]):.3f} Y{_r(element['end'][1]):.3f} F{{feed}}"
-            )
+    lines.append(f"G1 X{_r(rim_low[0]):.3f} Y{_r(rim_low[1]):.3f} F{{feed}}")
+    lines += _outline_pass(window, radius, traced)
     lines += [f"G0 Z{_r(top + SAFE_MM):.3f}", f"G0 Z{_r(CLEAR_MM):.3f}"]
-    return lines, radii
+    # The spring pass alone, for a window already milled out: down in the
+    # open window ``finish`` inside its wall, then the same outline.
+    again = [
+        f"G0 Z{_r(CLEAR_MM):.3f}",
+        f"G0 X{_r(rim_low[0]):.3f} Y{_r(rim_low[1]):.3f}",
+        f"G0 Z{_r(top + SAFE_MM):.3f}",
+        f"G1 Z{_r(levels[-1]):.3f} F{{feed}}",
+        *_outline_pass(window, radius, traced),
+        f"G0 Z{_r(top + SAFE_MM):.3f}",
+        f"G0 Z{_r(CLEAR_MM):.3f}",
+    ]
+    return lines, again, radii
+
+
+def _outline_pass(window: _Window, radius: float, traced: Any) -> list[str]:
+    """The finish pass: onto the outline at the rim arc's start, then round."""
+    outline = window.elements(radius)
+    lead = (outline[3:] + outline[:3])[0]["start"]
+    return [f"G1 X{_r(lead[0]):.3f} Y{_r(lead[1]):.3f} F{{feed}}", *traced(outline)]
 
 
 def context(
@@ -647,7 +678,11 @@ def context(
     _agree(plan, "drill_50_tip_mm", counter_tip)
     if counter_tip <= hub_back:
         raise ValueError("the #50's point leaves the hub")
-    plate_top = hub_back - p["tape_stack_mm"]
+    # The wheel seats on its rim's back face alone: the hub's back face
+    # stands proud of it and hangs clear over the bare plate.
+    plate_top = rim_back - p["tape_stack_mm"]
+    if hub_back - plate_top < 0.1:
+        raise ValueError("the hub's back face does not clear the spoil plate")
     tie1_tip = hub_back - p["drill_60_past_mm"] - _point(d60)
     _agree(plan, "drill_60_tip_mm", tie1_tip)
     if tie1_tip <= plate_top - p["plate_thickness_mm"]:
@@ -718,9 +753,10 @@ def context(
         )
     windows = [_Window(g, k) for k in range(6)]
     window_lines: list[str] = []
+    again_lines: list[str] = []
     radii: list[float] = []
     for k, window in enumerate(windows):
-        lines, radii = _window_lines(
+        lines, again, radii = _window_lines(
             window,
             k,
             radius,
@@ -730,14 +766,13 @@ def context(
             p["window_finish_mm"],
         )
         window_lines += lines
+        again_lines += again
     step = radii[1] - radii[0]
     if step > p["window_stepover_mm"] + 1e-9:
         raise ValueError("the arcs stand further apart than process.window_stepover_mm")
 
-    # The taped hold: the rim's back face and the hub's.
-    area = math.pi * (g["rim_r"] ** 2 - g["rim_bore_r"] ** 2) + math.pi * (
-        g["boss_r"] ** 2 - g["bore_r"] ** 2
-    )
+    # The taped hold: the rim's back face alone.
+    area = math.pi * (g["rim_r"] ** 2 - g["rim_bore_r"] ** 2)
     if not math.isclose(p["bond_area_mm2"], area, abs_tol=0.5):
         raise ValueError(
             f"process.bond_area_mm2 {p['bond_area_mm2']:g}, the recipe computes {area:.1f}"
@@ -947,7 +982,7 @@ def context(
         {
             **section("em", em, "endmill", "window slot", None, "flat", flat_stock),
             "label": "windows again",
-            "ops": [["windows_again", "mill the six windows again", window_lines]],
+            "ops": [["windows_again", "the six windows' outlines again", again_lines]],
         },
         {
             **section(
@@ -999,12 +1034,84 @@ def context(
         "z_top": _r(boss_face),
     }
 
+    # The vise and what stands in it (cam_nc.verify holds the shop's
+    # jaw-clearance floor over every shape named a jaw). Setup 4: the jaws
+    # close on the spoil plate across Y. Setup 5: the jaws close on the four
+    # 1-2-3 blocks, the blocks on the rim's two faces.
+    vise = shop["workholding"]["vise-pm-6"]
+    for key in ("jaw_height_mm", "jaw_width_mm"):
+        if not math.isclose(p[f"vise_{key}"], vise[key], abs_tol=1e-6):
+            raise ValueError(f"process.vise_{key} is not the shop's vise-pm-6 {key}")
+    half_jaw = vise["jaw_width_mm"] / 2
+    jaw_deep = 50.0  # each jaw drawn this far back from its face
+    flat_bed = plate_top - p["plate_thickness_mm"] - p["plate_parallel_mm"]
+    flat_jaw_top = _r(flat_bed + vise["jaw_height_mm"])
+    half_plate = p["plate_length_in"] * IN / 2
+    if half_plate - g["rim_r"] < 2 * radius:
+        raise ValueError("the jaws stand within a cutter's width of the rim")
+
+    def box(
+        name: str, x: tuple[float, float], y: tuple[float, float], z_top: float
+    ) -> dict[str, Any]:
+        return {
+            "name": name,
+            "x": [_r(x[0]), _r(x[1])],
+            "y": [_r(y[0]), _r(y[1])],
+            "z_top": z_top,
+        }
+
+    flat_jaws = [
+        box(
+            "fixed jaw",
+            (-half_jaw, half_jaw),
+            (half_plate, half_plate + jaw_deep),
+            flat_jaw_top,
+        ),
+        box(
+            "moving jaw",
+            (-half_jaw, half_jaw),
+            (-half_plate - jaw_deep, -half_plate),
+            flat_jaw_top,
+        ),
+    ]
+    half_rim = (rim_front - rim_back) / 2
+    block_thick = 25.4
+    block_wide = 50.8
+    near = p["block_from_axis_in"] * IN
+    edge_bed = -2 * g["rim_r"]
+    block_top = _r(edge_bed + p["block_height_mm"])
+    edge_jaw_top = _r(edge_bed + vise["jaw_height_mm"])
+    edge_shapes = [
+        box(
+            "fixed jaw",
+            (-half_jaw, half_jaw),
+            (half_rim + block_thick, half_rim + block_thick + jaw_deep),
+            edge_jaw_top,
+        ),
+        box(
+            "moving jaw",
+            (-half_jaw, half_jaw),
+            (-half_rim - block_thick - jaw_deep, -half_rim - block_thick),
+            edge_jaw_top,
+        ),
+    ] + [
+        box(
+            f"{'back' if side_y > 0 else 'front'} {'right' if side_x > 0 else 'left'} 1-2-3 block",
+            tuple(sorted((side_x * near, side_x * (near + block_wide)))),
+            tuple(sorted((side_y * half_rim, side_y * (half_rim + block_thick)))),
+            block_top,
+        )
+        for side_x in (1, -1)
+        for side_y in (1, -1)
+    ]
+
     def hole_checks(
         top: float,
         bottom_z: float,
         tool_r: float,
         circles: list[dict[str, Any]],
         centre: list[float],
+        boxes: list[dict[str, Any]],
     ) -> list[list[Any]]:
         checks: list[list[Any]] = [
             ["holes", {"centres": [centre], "z_bottom": _r(bottom_z)}],
@@ -1012,8 +1119,9 @@ def context(
             ["vertical_below_top", {"z_top": _r(top)}],
             ["air_feed", {"z_top": _r(top)}],
         ]
-        if circles:
-            checks.append(["keep_out", {"radius": tool_r, "circles": circles}])
+        checks.append(
+            ["keep_out", {"radius": tool_r, "circles": circles, "boxes": boxes}]
+        )
         return checks
 
     t = numbers
@@ -1034,7 +1142,7 @@ def context(
         expect += [
             [f"{WINDOWS}@{k}", check, kwargs]
             for check, kwargs in hole_checks(
-                boss_face, bottom_z, dia / 2, [spigot], tie1_c
+                boss_face, bottom_z, dia / 2, [spigot], tie1_c, flat_jaws
             )
         ]
     # The windows: nothing left standing at the last level, the boss and the
@@ -1061,7 +1169,11 @@ def context(
         ],
         [f"{WINDOWS}@3", "rapids_clear", {"z_top": _r(web_top)}],
         [f"{WINDOWS}@3", "air_feed", {"z_top": _r(web_top + SAFE_MM)}],
-        [f"{WINDOWS}@3", "keep_out", {"radius": radius, "circles": [spigot, boss]}],
+        [
+            f"{WINDOWS}@3",
+            "keep_out",
+            {"radius": radius, "circles": [spigot, boss], "boxes": flat_jaws},
+        ],
         [f"{WINDOWS}@3", "depth", {"z_min": _r(bottom)}],
         [
             AGAIN,
@@ -1070,14 +1182,13 @@ def context(
         ],
         [AGAIN, "spindle", {"rpm": [[speeds["window slot"][0]]]}],
         [AGAIN, "pauses", {"z_top": 0.0, "count": 0}],
-        [
-            f"{AGAIN}@0",
-            "cleared",
-            {"points": grid, "radius": radius, "z": _r(bottom)},
-        ],
         [f"{AGAIN}@0", "rapids_clear", {"z_top": _r(web_top)}],
         [f"{AGAIN}@0", "air_feed", {"z_top": _r(web_top + SAFE_MM)}],
-        [f"{AGAIN}@0", "keep_out", {"radius": radius, "circles": [spigot, boss]}],
+        [
+            f"{AGAIN}@0",
+            "keep_out",
+            {"radius": radius, "circles": [spigot, boss], "boxes": flat_jaws},
+        ],
         [f"{AGAIN}@0", "depth", {"z_min": _r(bottom)}],
         [
             CLOCK,
@@ -1096,7 +1207,9 @@ def context(
     ]
     expect += [
         [f"{TIE2}@0", check, kwargs]
-        for check, kwargs in hole_checks(0.0, tie2_tip, d60 / 2, [], [0.0, 0.0])
+        for check, kwargs in hole_checks(
+            0.0, tie2_tip, d60 / 2, [], [0.0, 0.0], edge_shapes
+        )
     ]
 
     return {
