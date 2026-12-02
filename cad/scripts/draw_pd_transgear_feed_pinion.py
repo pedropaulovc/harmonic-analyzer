@@ -108,6 +108,182 @@ from pd_transgear_feed_pinion_spec import (
     TOOTH_EDGE_NOTE,
     WHOLE_DEPTH,
 )
+import pd_transgear_feed_pinion_spec as _spec
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
+from _printed_limits import limits
+
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md), in
+# the model frame: the sleeve's axis +Z, z = 0 the rear face, the step onto
+# the boss at z = FACE_WIDTH, the nose at z = OVERALL_LENGTH, the D-flat on
+# -Y. The teeth are B-spline flanks no selector names, so the gear data the
+# traveler cuts and checks to rides on the tip cylinder. The Ø.043 set-screw
+# hole is match-drilled at assembly (MHA-PD-00) and is not declared: no
+# traveler op cuts it.
+_P = DRAWING_PRECISION_BY_NAME
+_PRINT = ("UNIT", "DRAWING_PRECISION_BY_NAME")
+_FIT = (_spec.FACE_WIDTH_BAND, -_spec.FACE_WIDTH_BAND)
+_NOSE = (_spec.OVERALL_LENGTH_BAND, -_spec.OVERALL_LENGTH_BAND)
+
+part_metadata(
+    model_sources=("FACE_WIDTH", "OVERALL_LENGTH", "OUTSIDE_DIA", "BOSS_DIA", "BORE_DIA"),
+    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
+)
+requirement(
+    "rear_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), 0.0),),
+    requirements=("plane",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": 0.0}, ("FACE_WIDTH",)),
+        "outward": ([0.0, 0.0, -1.0], ("FACE_WIDTH",)),
+    },
+)
+requirement(
+    "step_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), FACE_WIDTH),),
+    requirements=("station", "perpendicularity"),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": FACE_WIDTH}, ("FACE_WIDTH",)),
+        "outward": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "station": (
+            limits(FACE_WIDTH, _P["FaceWidth"], _FIT, unit=_spec.UNIT),
+            ("FACE_WIDTH", "FACE_WIDTH_BAND", *_PRINT),
+        ),
+        "station_nominal": (FACE_WIDTH, ("FACE_WIDTH",)),
+        "station_from": ("rear_face", ("FACE_WIDTH",)),
+        "perpendicularity": (
+            _spec.STEP_FACE_PERPENDICULARITY,
+            ("STEP_FACE_PERPENDICULARITY",),
+        ),
+        "perpendicularity_to": ("bore", ("BORE_DATUM",)),
+        "root_radius_max": (_spec.BOSS_ROOT_RADIUS_MAX, ("BOSS_ROOT_RADIUS_MAX",)),
+    },
+    precision={"station": _P["FaceWidth"]},
+)
+requirement(
+    "nose_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), OVERALL_LENGTH),),
+    requirements=("station",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": OVERALL_LENGTH}, ("OVERALL_LENGTH",)),
+        "outward": ([0.0, 0.0, 1.0], ("OVERALL_LENGTH",)),
+        "station": (
+            limits(OVERALL_LENGTH, _P["OverallLength"], _NOSE, unit=_spec.UNIT),
+            ("OVERALL_LENGTH", "OVERALL_LENGTH_BAND", *_PRINT),
+        ),
+        "station_nominal": (OVERALL_LENGTH, ("OVERALL_LENGTH",)),
+        "station_from": ("rear_face", ("OVERALL_LENGTH",)),
+    },
+    precision={"station": _P["OverallLength"]},
+)
+requirement(
+    "tips",
+    kind="outside_cylinder",
+    faces=(CylinderFace(OUTSIDE_DIA),),
+    requirements=("dia", "span", "runout_max", "full_depth_min", "cutter_runout_max"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("FACE_WIDTH",)),
+        "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "dia": (
+            limits(OUTSIDE_DIA, _P["OutsideDia"], _spec.OUTSIDE_DIA_BAND, unit=_spec.UNIT),
+            ("OUTSIDE_DIA", "OUTSIDE_DIA_BAND", *_PRINT),
+        ),
+        "nominal_dia": (OUTSIDE_DIA, ("OUTSIDE_DIA",)),
+        "length_nominal": (FACE_WIDTH, ("FACE_WIDTH",)),
+        # Gear data: the accepted base tangent span over ``span_teeth``
+        # teeth, and the tooth-space runout to the bore over the gauge pin.
+        "span": (list(_spec.SPAN_LIMITS), ("SPAN_LIMITS",)),
+        "span_teeth": (_spec.SPAN_TEETH, ("SPAN_TEETH",)),
+        "runout_max": (_spec.TOOTH_SPACE_RUNOUT_TIR_MM, ("TOOTH_SPACE_RUNOUT_TIR_MM",)),
+        "runout_pin_dia_mm": (TOOTHSPACE_GAUGE_DIA_MM, ("TOOTHSPACE_GAUGE_DIA_MM",)),
+        "teeth": (TEETH, ("TEETH",)),
+        "cutter_dp": (DIAMETRAL_PITCH, ("DIAMETRAL_PITCH",)),
+        "cutter_number": (CUTTER_NUMBER, ("CUTTER_NUMBER",)),
+        "cutter_dia_max_mm": (_spec.CUTTER_DIA_MAX, ("CUTTER_DIA_MAX",)),
+        "plunge_ref_mm": (WHOLE_DEPTH, ("WHOLE_DEPTH",)),
+        "root_dia_min_mm": (_spec.ROOT_DIA_MIN, ("ROOT_DIA_MIN",)),
+        # The spaces stand at full depth this far from the rear face at
+        # least; the cutter's run-out on the boss ends by ``cutter_runout_max``.
+        "full_depth_min": (_spec.FULL_DEPTH_MIN, ("FULL_DEPTH_MIN",)),
+        "cutter_runout_max": (CUTTER_RUNOUT_MAX, ("CUTTER_RUNOUT_MAX",)),
+    },
+    precision={
+        "dia": _P["OutsideDia"],
+        "span": _spec.SPAN_PLACES,
+        "full_depth_min": _P["FullDepth"],
+        "cutter_runout_max": _P["CutterRunout"],
+    },
+)
+# (Ø.313) is a reference: the boss is turned to the MHA-PD-17 hub's bore;
+# ``dia`` is the analysis band, never a printed limit.
+requirement(
+    "boss",
+    kind="outside_cylinder",
+    faces=(CylinderFace(BOSS_DIA),),
+    requirements=("dia_ref",),
+    fields={
+        "at": ([0.0, 0.0, FACE_WIDTH], ("FACE_WIDTH",)),
+        "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "dia_ref": (
+            limits(BOSS_DIA, _P["BossDia"], _spec.BOSS_DIA_BAND, unit=_spec.UNIT),
+            ("BOSS_DIA", "BOSS_DIA_BAND", *_PRINT),
+        ),
+        "nominal_dia": (BOSS_DIA, ("BOSS_DIA",)),
+        "length_nominal": (OVERALL_LENGTH - FACE_WIDTH, ("OVERALL_LENGTH", "FACE_WIDTH")),
+        "fit_to": (HUB_NUMBER, ("HUB_NUMBER",)),
+    },
+    precision={"dia_ref": _P["BossDia"]},
+)
+# Ø.126 REAM THRU prints no band (MHA-PD-23 is turned to this bore);
+# ``dia`` is the analysis band, what the reamer is taken to cut.
+requirement(
+    "bore",
+    kind="hole",
+    faces=(CylinderFace(BORE_DIA),),
+    requirements=("dia", "thru"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("BORE_DIA",)),
+        "axis": ([0.0, 0.0, 1.0], ("BORE_DIA",)),
+        "dia": (
+            limits(BORE_DIA, _P["BoreDia"], _spec.BORE_DIA_BAND, unit=_spec.UNIT),
+            ("BORE_DIA", "BORE_DIA_BAND", *_PRINT),
+        ),
+        "nominal_dia": (BORE_DIA, ("BORE_DIA",)),
+        "thru": (True, ("BORE_DIA",)),
+        "process": ("ream", ("BORE_DIA",)),
+        "datum": (BORE_DATUM, ("BORE_DATUM",)),
+    },
+    precision={"dia": _P["BoreDia"]},
+)
+# The D-flat on -Y, from the nose back to its end wall; the cutter's corner
+# radius is free between the end wall's printed limits.
+requirement(
+    "flat",
+    kind="flat",
+    faces=(PlanarFace((0.0, -1.0, 0.0), _spec.FLAT_TO_AXIS),),
+    requirements=("to_axis", "end_station", "wall_min"),
+    fields={
+        "normal": ([0.0, -1.0, 0.0], ("FLAT_TO_AXIS",)),
+        "span": ([_spec.FLAT_END_STATION, OVERALL_LENGTH], ("FLAT_END_STATION", "OVERALL_LENGTH")),
+        "to_axis": (
+            limits(_spec.FLAT_TO_AXIS, _P["FlatToAxis"], _spec.FLAT_TO_AXIS_BAND, unit=_spec.UNIT),
+            ("FLAT_TO_AXIS", "FLAT_TO_AXIS_BAND", *_PRINT),
+        ),
+        "to_axis_nominal": (_spec.FLAT_TO_AXIS, ("FLAT_TO_AXIS",)),
+        "depth_ref_mm": (_spec.FLAT_DEPTH, ("FLAT_DEPTH",)),
+        "end_station": (
+            [_spec.FLAT_END_MIN, _spec.FLAT_END_STATION],
+            ("FLAT_END_MIN", "FLAT_END_STATION"),
+        ),
+        "end_station_from": ("rear_face", ("FLAT_END_STATION",)),
+        "wall_min": (_spec.FLAT_WALL_PRINTED, ("FLAT_WALL_PRINTED",)),
+    },
+    precision={"to_axis": _P["FlatToAxis"], "end_station": _P["FlatEnd"], "wall_min": 3},
+)
 
 MACHINIST_REVIEW = MachinistReviewMode.ENFORCE
 
