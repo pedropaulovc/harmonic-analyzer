@@ -13,7 +13,7 @@
   <text class="datum-label" x="618" y="67">Z0: end T</text>
   <text class="label" x="682" y="202">MT3 dead</text>
   <text class="label" x="682" y="218">centre</text>
-  <path class="cutter" d="M152 168.8L180 216.8L124 216.8Z"/>
+  <path class="cutter" d="M152 168.8L169.32 198.49L134.68 198.49Z"/>
   <line class="arrow" x1="222" y1="234.8" x2="152" y2="234.8"/>
   <text class="label" x="132" y="256.8">AR tool, toward the chuck: the journal roughed to Ø{{process.journal_rough_in:.3dot}}, stopped at Z-{{process.journal_end_z_in:.2dot}}</text>
   <text class="label" x="86.48" y="54">started {{process.ar_start_clear_in:.3dot}} clear of the collar's thrust face</text>

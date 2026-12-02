@@ -620,7 +620,7 @@ tool = "paper-600"
 drilling = "none"
 sizing = "other"
 instruction = "Slide MHA-DT-05's cone bore onto the journal by the fingers, over the nib, up to the thrust face, and turn it."
-inspection = "MHA-DT-05 slides on and turns freely with no shake felt (the journal's callout). Tight: spindle at 300, a strip of 600 paper with a drop of {{fluid.finish}} run along the journal for a few strokes, wipe, try again. Shakes: scrap the piece; saw another (Setup 1)."
+inspection = "MHA-DT-05 slides on and turns freely, no shake (the journal's callout, CLEARANCE {{cad.journal_diametral_clearance_min_in:.4dot}}–{{cad.journal_diametral_clearance_max_in:.4dot}}). Tight: at 300 rpm, a few strokes of 600 paper with {{fluid.finish}}; wipe, mike both ends as Op 200, try again. Shakes or mikes under: scrap; saw another (Setup 1)."
 gauge_checks = "other"
 
 [[setups]]
@@ -703,7 +703,7 @@ inspection = "Tip {{cad.tip_end_station_min_in:.3dot}}–{{cad.tip_end_station_m
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.tip_end_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.land_1_length_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "If the tip reads long: chuck the shaft as Setup 4's Holding says, set Z as its Datum says, skim the tip to Z0 as Op 120, and ream the socket again as Op 150 to its depth; then Op 300 again."
+instruction = "If the tip reads long: chuck the shaft as Setup 4's Holding says, set Z as its Datum says, skim the tip to Z0 as Op 120, and ream the socket again as Op 150 to its depth; break the tip's outer edge and burr off the socket's mouth as Op 290; then Op 300 again."
 
 [[setups.operations]]
 instruction = "Mike the key's height K. Seat it in the keyseat by the fingers, chamfered edges down: it lies flat on the floor, no rock. Hold it there and mike over it and land 1's far side: R. S = R − K."

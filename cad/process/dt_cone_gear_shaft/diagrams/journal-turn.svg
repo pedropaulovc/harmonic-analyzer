@@ -19,9 +19,9 @@
   <path class="part-removed" d="M216.82 113.44L222.77 113.44L244.88 126.22L216.82 126.22Z"/>
   <path class="part-removed" d="M216.82 216.56L222.77 216.56L244.88 203.78L216.82 203.78Z"/>
   <text class="label" x="232" y="100">Setup 3's step and ramp: roughed off first</text>
-  <path class="cutter" d="M360.38 203.78L388.38 251.78L332.38 251.78Z"/>
-  <line class="arrow" x1="430.38" y1="267.77" x2="360.38" y2="267.77"/>
-  <text class="label" x="300.38" y="289.77">AR tool, from Z+{{process.journal_pass_start_in:.2dot}} toward the collar, to Z+{{process.journal_stop_in:.3dot}}</text>
+  <path class="cutter" d="M360.38 203.78L396.1 265.02L324.66 265.02Z"/>
+  <line class="arrow" x1="430.38" y1="279.77" x2="360.38" y2="279.77"/>
+  <text class="label" x="300.38" y="301.77">AR tool, from Z+{{process.journal_pass_start_in:.2dot}} toward the collar, to Z+{{process.journal_stop_in:.3dot}}</text>
   <line class="datum" x1="216.82" y1="55" x2="216.82" y2="109.44"/>
   <text class="datum-label" x="222.82" y="67">Z0: the roughed thrust face (Op 200)</text>
 </svg>

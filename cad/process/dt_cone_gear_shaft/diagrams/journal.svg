@@ -17,8 +17,8 @@
   <rect class="fixture-support" x="504.17" y="76.22" width="18" height="50"/>
   <rect class="fixture-support" x="504.17" y="203.78" width="18" height="50"/>
   <text class="label" x="363.17" y="68.22">steady rest fingers on the roughed journal</text>
-  <path class="cutter" d="M660.02 216.56L688.02 264.56L632.02 264.56Z"/>
-  <line class="arrow" x1="700.02" y1="236.56" x2="700.02" y2="171"/>
-  <text class="label" x="460.02" y="290.56">AR tool faces the stub's end</text>
+  <path class="cutter" d="M660.02 216.56L695.74 277.8L624.3 277.8Z"/>
+  <line class="arrow" x1="708.02" y1="236.56" x2="708.02" y2="171"/>
+  <text class="label" x="440.02" y="296.56">AR tool faces the stub's end</text>
   <text class="label" x="251.25" y="316.56">roughed journal: dialed true beside the collar and near the stub</text>
 </svg>

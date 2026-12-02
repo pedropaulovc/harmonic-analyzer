@@ -8,7 +8,7 @@
   <text class="label-on-clamp" x="166" y="96.25">3-jaw</text>
   <path class="part-kept" d="M106 126.25L470 126.25L470 213.75L106 213.75Z"/>
   <line class="centre-line" x1="92" y1="170" x2="510" y2="170"/>
-  <path class="cutter" d="M470 213.75L498 261.75L442 261.75Z"/>
+  <path class="cutter" d="M470 213.75L500.31 265.71L439.69 265.71Z"/>
   <line class="arrow" x1="510" y1="233.75" x2="510" y2="176"/>
   <line class="datum" x1="470" y1="76.25" x2="470" y2="120.25"/>
   <text class="datum-label" x="476" y="88.25">Z0: end T, faced</text>
