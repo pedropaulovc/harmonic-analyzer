@@ -197,13 +197,18 @@ note = "Owner ruling 2026-11-10 (#2333, option a): a one-off gray-iron sand cast
 status = "to_order"
 cite = ["https://github.com/pedropaulovc/harmonic-analyzer/issues/2333"]
 
-# MHA-DT-05 cone pivot post casting (owner ruling 2026-11-20 (Pedro), #2359).
-[stock.gray-iron-casting-cone-pivot-post]
-form = "casting"
-material = "gray iron (class not ruled)"
-note = "Owner ruling 2026-11-20 (Pedro, triage of 2026-11-19, #2359 option A): 'A likely cast'. MHA-DT-05 stays one integral part with its crank boss (no two-piece post); its blank is a gray-iron casting, as the registry process ('machined from solid stock or casting') and the sheet's LOW-CARBON STEEL OR GRAY IRON already allow. Allocation: dt-cone-pivot-post (MHA-DT-05), one. Finished envelope 1.68 x 2.84 x 3.73 in (head diameter; crank-boss end to the far head tangent; height: dt_cone_pivot_post_spec HEAD_DIA, CRANK_BOSS_START_Z to CRANK_BOSS_END_Z, BLOCK_HEIGHT), 0.84 kg finished (HARVESTED_MASS_KG, at 7.20 g/cc). Class, foundry, pattern and machining stock are not ruled: none chosen, contacted or quoted. The solid route the casting replaces (2 x 3 in 1018 flat about 3.9 long, milled round, the 1-3 mm root sectors under the boss filed; #2359) stays allowed by the registry process and is not stocked. Not owned."
+# MHA-DT-05 cone pivot post: Dura-Bar G2 bar, machined from solid (owner
+# ruling 2026-12-02 (Pedro), Q20 B: "cone pivot post from solid Dura-Bar G2
+# bar, no drawing change"), replacing the casting of the 2026-11-20 ruling
+# (#2359), whose row this was.
+[stock.gray-iron-g2-rect-2-1-4x3-1-4]
+form = "flat_bar"
+material = "Dura-Bar G2 continuous-cast gray iron, ASTM A48 class 40, as cast"
+note = "To order: one 5-1/4 in cut of 2-1/4 x 3-1/4 in G2 gray-iron rectangle, as cast (rough skin, sizes actual; it cleans up to 2.070 x 3.070, Dura-Bar's maximum finish size for this bar). Speedy Metals sells it by the inch as 'Gray Cast Iron Class 40', cut +1/8/-0, no minimum, to individuals: $6.76 per inch, so $35.49 for 5-1/4 in before shipping (read live 2026-12-02); its 1.9025 lb per inch is Dura-Bar's 22.8 lb/ft for this as-cast size, and its 'finishes 1/4 in under' is Dura-Bar's stock allowance. Allocation: dt-cone-pivot-post (MHA-DT-05), one. The part's plan outline (the Ø1.68 head and the crank boss, .842 north and 1.994 south of the post axis: 2.836 by 1.68) lies inside the 2.07 x 3.07 clean section, the post axis 1.049 from one narrow face; the 5-1/4 in length is the 3.73 post, a .15 face-off at the foot (its centre hole), a 1.00 x .60 chucking spigot at the head end (its centre hole for the dividing-head tailstock) and the facing allowances. Chosen over the 3 in round ($5.44 per inch at the same supplier): the part fits a Ø2.90 circle, so the round leaves .05 a side and offers no flat face to locate on."
+section_mm = [82.55, 57.15]
+length_mm = 133.35
 status = "to_order"
-cite = ["https://github.com/pedropaulovc/harmonic-analyzer/issues/2359", "cad/config/parts/dt-cone-pivot-post.yaml process", "cad/scripts/dt_cone_pivot_post_spec.py HEAD_DIA, CRANK_BOSS_END_Z, BLOCK_HEIGHT, HARVESTED_MASS_KG"]
+cite = ["Owner ruling 2026-12-02 (Pedro), Q20 B (relayed by PlaceholderTravelers3891): 'cone pivot post from solid Dura-Bar G2 bar, no drawing change'", "Speedy Metals, 2-1/4 x 3-1/4 Gray Cast Iron Class 40, https://www.speedymetals.com/showproduct.aspx?productid=4267 read live 2026-12-02: dimensions actual, finishes 1/4 in under; by the inch $6.76, 1.9025 lb; cut +1/8 -0", "Speedy Metals material page https://www.speedymetals.com/information/material25.html read 2026-12-02: Class 40 gray cast iron, ASTM A48 class 40, pearlitic; flats finish about 1/4 in below produced size", "Dura-Bar Stock List (Dura-Bar Metal Services, dura-barms.com), G2 Gray Iron Rectangles, read 2026-12-02: as-cast 2.250 x 3.250, maximum finish 2.070 x 3.070, 22.8 lb/ft", "cad/scripts/dt_cone_pivot_post_spec.py HEAD_DIA, CRANK_BOSS_NORTH_FACE, CRANK_BOSS_LENGTH, BLOCK_HEIGHT", "cad/process/dt_cone_pivot_post/plan.toml"]
 
 # MHA-PD-14 latch hook (#2527; owner ruling 2026-11-20 (Pedro): "no heat
 # treatment for now; pd-latch-hook should be changed to not require heat
