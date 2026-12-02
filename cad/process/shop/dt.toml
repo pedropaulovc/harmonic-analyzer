@@ -914,3 +914,28 @@ short = "320 paper"
 [tools.clear-lacquer-spray-rustoleum-1906830]
 description = "Rust-Oleum Specialty Lacquer spray, clear gloss (1906830)"
 short = "clear lacquer spray"
+# --- MHA-DT-10 crank pinion (cad/process/dt_crank_pinion/plan.toml) ----------
+# The Ø.3135 bore: the N drill (.302) from the tailstock at lathe.toml's 1018
+# drilling row, then the owned adjustable reamer (LMS 5948), set over its
+# blades by micrometer and proved in a trial hole in the piece's own stub.
+# A bladed reamer runs slow: a third of the drilling row, about 20 ft/min.
+[settings.lathe-drill-n-1018]
+tool = "drill-n"
+material = "lathe-1018-cold-finished"
+sfm = 60
+feed = "tailstock quill by hand, pecking every 1/4 in"
+fluid = "drill"
+[settings.lathe-ream-adjustable-1018]
+tool = "reamers-adjustable-lms-5948"
+material = "lathe-1018-cold-finished"
+sfm = 20
+feed = "tailstock quill by hand, slow and steady; withdraw with the spindle running"
+fluid = "ream"
+# The turned band: the P1 blade plunged, then traversed toward the chuck by
+# the carriage into the groove; shop/lathe.toml's lathe-part-1018 speed.
+[settings.lathe-part-traverse-1018]
+tool = "cutoff-blade-p1"
+material = "lathe-1018-cold-finished"
+rpm = 300
+feed = "carriage and cross-slide handwheels, steady; back out to clear chips"
+fluid = "form"
