@@ -40,33 +40,16 @@ DRAWING_NOTES = BUILT_UP_PERMISSION_NOTE
 # ruling 2026-12-02, Q43a (i)).
 ROOF_WALL_NOTE = pieces.ROOF_WALL_NOTE
 
-# The item table: each piece as it is made, before the bond (rule 26: a
-# location may be a table row).  Item 1's outside is sheet 1's; its holes
-# take their title-block grades and name the item each is made for (rule 3:
-# a three-place size states its function).  Items 2 and 3 print their
-# diameters REF: each is made to its hole (note 4).  The socket corners and
-# the plug's seated-end chamfer let each plug land on its floor
-# (``dt_cone_pivot_post_pieces.PLUG_SEAT_CHAMFER``).
+# The item table: each piece as it is made, before the bond.  Item 1's
+# outside is sheet 1's and its holes are dimensioned where the sections cut
+# them (rule 7: sizes and locations on the views; machinist review run
+# cpp-bu-r3).  Items 2 and 3 print their diameters REF: each is made to its
+# hole (note 4).  The plug's seated-end chamfer lets it land on its floor
+# past the socket's corner fillet (``dt_cone_pivot_post_pieces.PLUG_SEAT_CHAMFER``).
 ITEM_TABLE_TITLE = "ITEMS, AS MADE BEFORE BONDING"
 ITEM_TABLE_HEADER = ("ITEM", "QTY", "PIECE")
 ITEM_TABLE_ROWS = (
-    ("1", "1", "BODY, TURNED TO THE SHEET 1 OUTSIDE;"),
-    (
-        "",
-        "",
-        f"CROSS-BORE Ø{inch_text(pieces.CROSS_BORE_DIA, pieces.CROSS_BORE_PLACES)} THRU ON CRANK AXIS FOR ITEM 2;",
-    ),
-    (
-        "",
-        "",
-        f"2X SOCKET Ø{inch_text(pieces.SOCKET_DIA, pieces.SOCKET_PLACES)} ON CONE BORE AXIS FOR ITEMS 3;",
-    ),
-    (
-        "",
-        "",
-        f"FLAT FLOOR {inch_text(pieces.SOCKET_FLOOR, pieces.SOCKET_FLOOR_PLACES)} FROM POST AXIS,"
-        f" CORNERS R{inch_text(pieces.SOCKET_FLOOR_CORNER_R_MAX, 3)} MAX",
-    ),
+    ("1", "1", "BODY: SHEET 1 OUTSIDE, HOLES ON SECTIONS D-D, E-E"),
     (
         "2",
         "1",
@@ -85,6 +68,21 @@ ITEM_TABLE_ROWS = (
         f"{inch_text(pieces.PLUG_SEAT_CHAMFER, pieces.PLUG_SEAT_CHAMFER_PLACES)} X 45° CHAMFER ON THE SEATED END",
     ),
 )
+
+# Item 1's holes, called out on the sections that cut them (rule 3: a
+# three-place size states its function, here the item it is made for).  The
+# socket floors' station is a dimension from the post axis (rule 26), 2X:
+# both floors stand the same distance either side.
+CROSS_BORE_CALLOUT = "\n".join(
+    (f"Ø{inch_text(pieces.CROSS_BORE_DIA, pieces.CROSS_BORE_PLACES)} THRU", "FOR ITEM 2")
+)
+SOCKET_CALLOUT = "\n".join(
+    (
+        f"{pieces.SOCKET_COUNT}X Ø{inch_text(pieces.SOCKET_DIA, pieces.SOCKET_PLACES)} FOR ITEMS 3",
+        f"CORNERS R{inch_text(pieces.SOCKET_FLOOR_CORNER_R_MAX, 3)} MAX",
+    )
+)
+SOCKET_FLOOR_PREFIX = f"{pieces.SOCKET_COUNT}X "
 
 # The leader labels naming each item where the sections cut it.
 ITEM_LABELS = {1: "ITEM 1", 2: "ITEM 2", 3: f"{pieces.PLUG_COUNT}X ITEM 3"}

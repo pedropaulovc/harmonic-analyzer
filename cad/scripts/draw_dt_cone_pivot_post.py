@@ -37,6 +37,7 @@ from solidworks_mcp.adapters.solidworks.drawing import (
     auto_center_marks,
     dimension_name,
     place_view,
+    view_name,
 )
 
 import _surface_finish
@@ -395,7 +396,7 @@ _SLEEVE_FIELDS = {
     "sleeve_length_nominal": (pieces.SLEEVE_LENGTH, ((_PIECES, "SLEEVE_LENGTH"),)),
     "cross_bore_dia": (_band(pieces.CROSS_BORE_DIA, pieces.CROSS_BORE_PLACES, unit=cone.UNIT), ((_PIECES, "CROSS_BORE_DIA"), "UNIT")),
     "cross_bore_dia_nominal": (pieces.CROSS_BORE_DIA, ((_PIECES, "CROSS_BORE_DIA"),)),
-    "cross_bore_thru": (True, ((_PIECE_NOTES, "ITEM_TABLE_ROWS"),)),
+    "cross_bore_thru": (True, ((_PIECE_NOTES, "CROSS_BORE_CALLOUT"),)),
     **_BOND_FIELDS,
 }
 _SLEEVE_REQUIREMENTS = ("sleeve_length", "cross_bore_dia", "bond_clearance")
@@ -416,7 +417,7 @@ _PLUG_FIELDS = {
     # axis: the frame's origin, so no feature names it (``_from`` names one).
     "socket_floor": (_band(pieces.SOCKET_FLOOR, pieces.SOCKET_FLOOR_PLACES, unit=cone.UNIT), ((_PIECES, "SOCKET_FLOOR"), "UNIT")),
     "socket_floor_nominal": (pieces.SOCKET_FLOOR, ((_PIECES, "SOCKET_FLOOR"),)),
-    "socket_floor_corner_r_max": (pieces.SOCKET_FLOOR_CORNER_R_MAX, ((_PIECES, "SOCKET_FLOOR_CORNER_R_MAX"), (_PIECE_NOTES, "ITEM_TABLE_ROWS"))),
+    "socket_floor_corner_r_max": (pieces.SOCKET_FLOOR_CORNER_R_MAX, ((_PIECES, "SOCKET_FLOOR_CORNER_R_MAX"), (_PIECE_NOTES, "SOCKET_CALLOUT"))),
     "plug_seat_chamfer": (pieces.PLUG_SEAT_CHAMFER, ((_PIECES, "PLUG_SEAT_CHAMFER"), (_PIECE_NOTES, "ITEM_TABLE_ROWS"))),
     **_BOND_FIELDS,
 }
@@ -1931,6 +1932,20 @@ PLUG_SECTION_LABELS = (
     (piece_notes.ITEM_LABELS[1], _cone_plane_point(-0.25, -0.65), (0.205, 0.222)),
     (piece_notes.ITEM_LABELS[3], _cone_plane_point(0.62, 0.28), (0.350, 0.176)),
 )
+# Item 1's holes (machinist review run cpp-bu-r3: sizes and locations on
+# the views, rule 7).  The cross-bore's callout lands on its west seam inside
+# the head, its text in the clear between the elevation and the boss; the
+# sockets' callout on the north socket's east wall, its text up and right of
+# the north pad; the floor's station runs from the post axis to the south
+# floor, its text out past the body's rim west of the cone axis.
+CROSS_BORE_CALLOUT_POINT_MM = (-pieces.SLEEVE_SEAM_X, cone.CRANK_BORE_HEIGHT, 0.55 * cone.MM_PER_IN)
+CROSS_BORE_CALLOUT_XY = (0.090, 0.121)
+SOCKET_CALLOUT_POINT_MM = _cone_plane_point(-0.55, pieces.PLUG_SEAM_ACROSS / cone.MM_PER_IN)
+SOCKET_CALLOUT_XY = (0.345, 0.257)
+SOCKET_FLOOR_TEXT_XY = (0.256, 0.181)
+# The south socket's east floor piece (pieces.plug_seam_segments' order:
+# end +1, side +1, wall then floor).
+_SOUTH_FLOOR_SEGMENT = 1
 # The roof's leader lands mid-way between the crank boss's top and the
 # post's top, a little off the elevation's centerline.
 _ROOF_POINT_MM = (
@@ -1941,24 +1956,43 @@ _ROOF_POINT_MM = (
 _SW_LINE_CONTINUOUS = 0  # swLineStyles_e.swLineCONTINUOUS
 
 
-def _sheet_line(
+def _view_sketch_point(adapter: Any, view: Any, point_mm: tuple[float, float, float], *, label: str) -> tuple[float, float, float]:
+    """A model point (mm) in the ACTIVE ``view``'s own sketch space, through
+    the view sketch's transform from sheet points (``_cone_gear_sheet``'s
+    ``sketch_view_circle``)."""
+    sheet = model_point_in_view(adapter, view, tuple(v / 1000.0 for v in point_mm), label=label)
+    sketch = _early_bound(_early_bound(view, "IView").GetSketch(), "ISketch")
+    transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
+    utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
+    point = _early_bound(utility.CreatePoint(double_array([sheet[0], sheet[1], 0.0])), "IMathPoint")
+    projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
+    return tuple(float(value) for value in projected.ArrayData)
+
+
+def _activate(adapter: Any, view: Any, label: str) -> None:
+    name = view_name(adapter, view)
+    if not _early_bound(adapter.currentModel, "IDrawingDoc").ActivateView(name):
+        raise RuntimeError(f"failed to activate the {label} {name!r}")
+    adapter.currentModel.ClearSelection2(True)
+
+
+def _view_line(
     adapter: Any, view: Any, ends_mm: tuple[tuple[float, float, float], ...], *, style: int, label: str
-) -> None:
-    """A sheet-owned black line between two model points projected through
-    ``view`` (as Section A-A's bore axis is drawn), in ``style``."""
+) -> Any:
+    """A black line in ``view``'s own sketch between two model points (so a
+    dimension across it reads model inches), in ``style``."""
+    _activate(adapter, view, label)
     ends = [
-        model_point_in_view(adapter, view, tuple(v / 1000.0 for v in end), label=f"{label} end {index}")
+        _view_sketch_point(adapter, view, end, label=f"{label} end {index}")
         for index, end in enumerate(ends_mm)
     ]
-    drawing = _early_bound(adapter.currentModel, "IDrawingDoc")
-    drawing.EditSheet()
     sketch_manager = _early_bound(adapter.currentModel.SketchManager, "ISketchManager")
     # Straight into the database: a seam ends on the section's outline, and
     # screen-space inference would otherwise snap its ends to that geometry.
     sketch_manager.AddToDB = True
     try:
         create = sketch_manager.CreateCenterLine if style == _SW_LINE_CENTER else sketch_manager.CreateLine
-        line = create(ends[0][0], ends[0][1], 0.0, ends[1][0], ends[1][1], 0.0)
+        line = create(*ends[0], *ends[1])
     finally:
         sketch_manager.AddToDB = False
     if line is None:
@@ -1971,9 +2005,57 @@ def _sheet_line(
         raise RuntimeError(
             f"{label} did not keep its font: color={int(segment.Color)}, style={int(segment.Style)}"
         )
-    drawn, wanted = float(segment.GetLength()), math.dist(ends[0][:2], ends[1][:2])
+    drawn, wanted = float(segment.GetLength()), math.dist(ends[0], ends[1])
     if abs(drawn - wanted) > 1e-6:
         raise RuntimeError(f"{label} drew {drawn * 1000:.4f} mm, not its {wanted * 1000:.4f} mm")
+    return segment
+
+
+def _view_point(adapter: Any, view: Any, point_mm: tuple[float, float, float], *, label: str) -> Any:
+    """A sketch point in ``view``'s own sketch at a model point (mm)."""
+    _activate(adapter, view, label)
+    where = _view_sketch_point(adapter, view, point_mm, label=label)
+    sketch_manager = _early_bound(adapter.currentModel.SketchManager, "ISketchManager")
+    sketch_manager.AddToDB = True
+    try:
+        point = sketch_manager.CreatePoint(*where)
+    finally:
+        sketch_manager.AddToDB = False
+    adapter.currentModel.ClearSelection2(True)
+    if point is None:
+        raise RuntimeError(f"failed to sketch {label}")
+    return point
+
+
+def _point_to_line_dimension(
+    adapter: Any, view: Any, point: Any, segment: Any, *, text_xy: tuple[float, float],
+    expected_mm: float, prefix: str, label: str,
+) -> Any:
+    """A dimension from a view sketch point to a view sketch line, its value
+    read back against ``expected_mm`` and ``prefix`` written ahead of it."""
+    _activate(adapter, view, label)
+    draw = adapter.currentModel
+    manager = _early_bound(draw.SelectionManager, "ISelectionMgr")
+    data = manager.CreateSelectData()
+    data.View = view
+    if not _early_bound(point, "ISketchPoint").Select4(False, data):
+        raise RuntimeError(f"failed to select the {label} point")
+    if not _early_bound(segment, "ISketchSegment").Select4(True, data):
+        raise RuntimeError(f"failed to select the {label} line")
+    if int(manager.GetSelectedObjectCount2(-1)) != 2:
+        raise RuntimeError(f"{label}: selection did not hold the point and the line")
+    dimension = draw.AddDimension2(text_xy[0], text_xy[1], 0.0)
+    draw.ClearSelection2(True)
+    if dimension is None:
+        raise RuntimeError(f"failed to add the {label} dimension")
+    display = _early_bound(dimension, "IDisplayDimension")
+    measured = float(_early_bound(display.GetDimension2(0), "IDimension").SystemValue) * 1000.0
+    if abs(measured - expected_mm) > 1e-3:
+        raise RuntimeError(f"{label} measures {measured:.4f} mm, not {expected_mm:.4f} mm")
+    display.SetText(_DIMENSION_TEXT_PREFIX, prefix)
+    if str(display.GetText(_DIMENSION_TEXT_PREFIX) or "") != prefix:
+        raise RuntimeError(f"{label}: prefix {prefix!r} did not persist")
+    return dimension
 
 
 def _prepare_joint_section(adapter: Any, view: Any, label: str) -> None:
@@ -2065,7 +2147,7 @@ def _draw_pieces_sheet(adapter: Any) -> list[Any]:
         )[:2], label="pieces elevation body axis",
     )
     overshoot = _CENTERLINE_OVERSHOOT_MM
-    _sheet_line(
+    _view_line(
         adapter, sleeve,
         (
             (0.0, CRANK_BORE_HEIGHT, CRANK_BOSS_START_Z - overshoot),
@@ -2074,26 +2156,45 @@ def _draw_pieces_sheet(adapter: Any) -> list[Any]:
         style=_SW_LINE_CENTER, label="section D-D crank axis",
     )
     reach_in = (CONE_BOSS_LENGTH / 2.0 + overshoot) / cone.MM_PER_IN
-    _sheet_line(
+    _view_line(
         adapter, plug,
         (_cone_plane_point(-reach_in, 0.0), _cone_plane_point(reach_in, 0.0)),
         style=_SW_LINE_CENTER, label="section E-E cone axis",
     )
-    # The seams: each piece fills its hole, so the line between two items is
-    # drawn where the pieces module puts it, on the plane each section cuts.
+    # The seams: each is its hole's wall in item 1, drawn where the pieces
+    # module puts it, on the plane each section cuts.
     for index, ((x0, z0), (x1, z1)) in enumerate(pieces.sleeve_seam_segments()):
-        _sheet_line(
+        _view_line(
             adapter, sleeve,
             ((x0, CRANK_BORE_HEIGHT, z0), (x1, CRANK_BORE_HEIGHT, z1)),
             style=_SW_LINE_CONTINUOUS, label=f"crank sleeve seam {index}",
         )
-    for index, ((x0, z0), (x1, z1)) in enumerate(pieces.plug_seam_segments()):
-        _sheet_line(
+    plug_seams = [
+        _view_line(
             adapter, plug,
             ((x0, BORE_HEIGHT, z0), (x1, BORE_HEIGHT, z1)),
             style=_SW_LINE_CONTINUOUS, label=f"pad plug seam {index}",
         )
+        for index, ((x0, z0), (x1, z1)) in enumerate(pieces.plug_seam_segments())
+    ]
+    post_axis = _view_point(adapter, plug, (0.0, BORE_HEIGHT, 0.0), label="section E-E post axis")
     rebuild_drawing(adapter, label="joint seams and axes")
+    _point_to_line_dimension(
+        adapter, plug, post_axis, plug_seams[_SOUTH_FLOOR_SEGMENT],
+        text_xy=SOCKET_FLOOR_TEXT_XY, expected_mm=pieces.SOCKET_FLOOR,
+        prefix=piece_notes.SOCKET_FLOOR_PREFIX, label="section E-E socket floor station",
+    )
+    for text, view, point_mm, text_xy, name in (
+        (piece_notes.CROSS_BORE_CALLOUT, sleeve, CROSS_BORE_CALLOUT_POINT_MM, CROSS_BORE_CALLOUT_XY, "D-D cross-bore"),
+        (piece_notes.SOCKET_CALLOUT, plug, SOCKET_CALLOUT_POINT_MM, SOCKET_CALLOUT_XY, "E-E sockets"),
+    ):
+        add_leader_note(
+            adapter, text, text_xy=text_xy,
+            attach_xy=model_point_in_view(
+                adapter, view, tuple(v / 1000.0 for v in point_mm), label=f"{name} callout"
+            )[:2],
+            view=view, label=f"section {name} callout",
+        )
     for view, labels, name in (
         (sleeve, SLEEVE_SECTION_LABELS, "D-D"),
         (plug, PLUG_SECTION_LABELS, "E-E"),
