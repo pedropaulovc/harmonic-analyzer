@@ -4,6 +4,9 @@
 # journals and bond lands; that traveler measures the drum's bore and, when
 # its numbers ask for it, sends the drum back here for Ops 290-300 (owner
 # ruling 2026-11-30, Q5: the arbor only measures, the mates' travelers ream).
+# The drawing's finish agrees (owner ruling 2026-12-02, Q50 b): BORE DRILLED;
+# MAY BE REAMED TO FIT MHA-DT-22 WITHIN .3125-.3165, the front end the end
+# MHA-DT-22 marks.
 #
 # Route (gear conventions: cad/process/shop/gears.toml):
 # - Setup 1, lathe: the 3/4 in bar through the spindle, end A .60 out: face
@@ -83,7 +86,7 @@ standing = true
 title = "This job"
 rows = [
   ["Ends", "End A: faced and drilled first (Setup 1), on the dead centres in Setups 2–4. End B: the parted end, faced to the length and drilled in Setup 5."],
-  ["Bore", "5/16, drilled 3.10 from each end; the two holes meet in the middle. MHA-DT-22's traveler measures it; when its journals ask for it, it sends the drum back for Op 290 or Op 300, which stay inside the drawing's .3125–.3165."],
+  ["Bore", "5/16, drilled 3.10 from each end; the two holes meet in the middle. MHA-DT-22's traveler measures it; when its journals ask for it, it sends the drum back for Op 290 or Op 300: the drawing lets the bore be reamed to fit it within .3125–.3165, the front end the end it marks."],
 ]
 
 [cad]

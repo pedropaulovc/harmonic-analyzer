@@ -111,7 +111,7 @@ def test_the_drum_bond_is_the_fitup_step_not_a_note() -> None:
 def test_part_metadata_preserves_material_finish_quantity() -> None:
     config = _config.parts("dt-alignment-pinion")
     assert config["material_specification"] == "C36000 free-machining brass"
-    assert config["finish"] == "bore as drilled; teeth as cut"
+    assert config["finish"] == "bore drilled; may be reamed to fit MHA-DT-22 within .3125–.3165 (front end: the end MHA-DT-22 marks); teeth as cut"
     assert int(config["quantity"]) == 1
 
 

@@ -3,7 +3,7 @@ dt-alignment-pinion:
   title: Alignment Pinion Drum
   material: Brass
   material_specification: C36000 free-machining brass
-  finish: bore as drilled; teeth as cut
+  finish: "bore drilled; may be reamed to fit MHA-DT-22 within .3125–.3165 (front end: the end MHA-DT-22 marks); teeth as cut"
   quantity: 1
   tolerance_class: machined_block
   fit_class: gear_mesh
