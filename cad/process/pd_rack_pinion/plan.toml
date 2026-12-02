@@ -25,13 +25,16 @@
 #   over the Ø3.00 discs, so the 7/8 stub arbor's nut under the cutter would
 #   land on a disc before a tooth reached the rim. Y from a tooth tip on a
 #   leaf on the outside, referred to the drawing's Ø3.1655 so the plunge is
-#   the drawing's REF plunge whatever D is (the radial setting is the
-#   spec's). pd-rack-pinion-01-teeth cuts one space a run (rough .020 short,
-#   then the REF plunge); 150 runs, 4 spaces on plate A's 15-hole circle
-#   each. The span over 17 teeth (a .0007 band) is past the calipers: after
-#   space 18 it is read against a wider blunder band; the drawing's span is
-#   accepted at the trial mesh of MHA-PD-00. Tooth-space runout: the .040 pin
-#   in 12 spaces on the arbor.
+#   the drawing's REF plunge (the spec's radial setting) whatever the turned
+#   outside is; that outside's radius R is read by the probe from the
+#   arbor's axis (calipers would leave .0005 of doubt in the depth).
+#   pd-rack-pinion-01-teeth cuts one space a run (rough .020 short, then the
+#   REF plunge); 150 runs, 4 spaces on plate A's 15-hole circle each. The
+#   span over 17 teeth (a .0007 band) is past the calipers: it is held by
+#   that depth (process-held, rule T10's form), and after space 18 the
+#   calipers read it against a wider blunder band; MHA-PD-00's trial mesh
+#   proves it again. Tooth-space runout: the .040 pin in 12 spaces on the
+#   arbor.
 # - Setup 4, bench: burrs off the tooth ends, the front bore mouth's .010 X
 #   45° with the deburring set's 90° countersink, oil.
 # The three #0-80 holes are match-drilled and tapped at assembly through the
@@ -110,9 +113,10 @@ disc_thickness_in = 0.25
 od_tir_in = 0.001
 od_tir_mm = 0.0254
 # The probe (cnc.toml cnc.touch-probe): .0549 effective radius. Y0 on the
-# body's axis, .375 + .0549 from the ball's centre; the second touch .50 on.
+# body's axis, half of A + .0549 from the ball's centre (A miked); the
+# second touch .50 on. R, the blank's outside radius, is read by the same
+# ball from the same side, so the ball's radius error cancels.
 probe_radius_mm = 1.395
-probe_y_set_in = -0.4299
 check_dx_in = 0.5
 axis_agree_in = 0.001
 # X0 the blank's rear face: the ball on the outer disc's face stands t
@@ -146,11 +150,11 @@ leaf_in = 0.002
 # - Op 230 brings the cutter down to Z0 at Y-2.7 (the probe's Y0 on the
 #   axis): its edge 1.825 off the axis, the stub arbor's nut (under the
 #   cutter's centre) 2.7 off.
-# The span over 17 teeth: the drawing's band is past the calipers, so after
-# space 18 it is read against a blunder band; a span changes 2 sin(π·17/150)
-# = .697 per unit of radial setting, so the Y shift is 1.43 × its excess.
-span_mid_in = 1.0586
-span_gain = 1.43
+# The span over 17 teeth (a .0007 band, the spec's radial setting) is held
+# by the depth: R by the probe (about .0002), the leaf (.0003) and the
+# axis's repeat put the root within about .0005, the span (.697 of it, 2
+# sin(π·17/150)) within about .00035 of mid-band. After space 18 the
+# calipers read W against a blunder band, the drawing's band inside it.
 span_stop_space = 18
 span_check_min_in = 1.057
 span_check_max_in = 1.06
@@ -361,6 +365,7 @@ speed_kind = "other"
 drilling = "none"
 sizing = "other"
 instruction = "Thick CA on the plate's tape in a zigzag inside the blank's place, none on bare metal; mist the accelerator on the blank's tape. Within about 10 seconds set the blank on, its punch mark on the dead centre's point, and bring the quill up snug; wait 5 minutes, then withdraw the tailstock."
+diagram = { file = "diagrams/bond.svg", alt = "Op 50, to scale: a section through the 4-jaw, the backing plate on the jaw steps, the blank set on the CA with its punch mark on the MT3 dead centre's point, the tailstock quill brought up snug." }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -383,7 +388,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the outside across the blank's thickness with the carriage handwheel, never past Z−{{process.od_cut_z_in:.4dot}} (into the tape, short of the plate), light cuts at the sawn flats, the last two .002 a side, to Ø{{process.od_aim_in:.4dot}}. Spindle stopped: calipers over it at three places; write the least as D (Setup 3 sets the cutter from it)."
+instruction = "Turn the outside across the blank's thickness with the carriage handwheel, never past Z−{{process.od_cut_z_in:.4dot}} (into the tape, short of the plate), light cuts at the sawn flats, the last two .002 a side, to Ø{{process.od_aim_in:.4dot}}. Spindle stopped: calipers over it at three places."
 diagram = { file = "diagrams/turn.svg", alt = "Op 80, to scale: the AR tool turning the blank's outside to Ø{{process.od_aim_in:.4dot}}, its tip through the blank into the tape at Z−{{process.od_cut_z_in:.4dot}}, short of the plate." }
 settings = "lathe-ar-c360"
 feed = "carriage handwheel, light"
@@ -436,7 +441,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.rear_face_width_band_m
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If any reading is under {{cad.rear_face_width_min_in:.3dot}}: scrap it; make another from Setup 1. If any is over {{cad.rear_face_width_max_in:.3dot}}: peel the old tape and CA off the plate; tape and bond the disc as Ops 40–50, the tape cut clear of the bore and no CA within .1 of it, centred on the .4800 reamer in the tailstock chuck run into the plate's hole; after 5 minutes back the reamer out. Zero the DRO Z on the front face, face to Z minus (the thickest less .118), then Op 120 again."
+instruction = "If any reading is under {{cad.rear_face_width_min_in:.3dot}}: scrap it; make another from Setup 1. If any is over {{cad.rear_face_width_max_in:.3dot}}: peel the old tape and CA off the plate; tape and bond the disc as Ops 40–50, the tape cut clear of the bore and no CA within .1 of it, centred on the .4800 reamer in the tailstock chuck run into the plate's hole; after 5 minutes back the reamer out. Zero the DRO Z on the front face, face to Z−<the thickest − .118> with Op 70's tool, then Op 120 again."
 
 [[setups]]
 machine_kind = "other"
@@ -446,7 +451,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head level at the table'
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 150 }
 holding = "The cutting arbor by its Ø.75 body in the head's 3-jaw, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces. On its journal: a backing disc, the blank (front face toward the chuck), the other backing disc, the washer and the 7/16-20 nut, tight. The BS-0 tailstock's centre in the arbor's end. Rigidity: arbor held at both ends, the blank 1.21 out; the cut's side load, under 1 lb ({{process.side_load_lb:g}} lb allowed), bends it under {{process.arbor_deflection_in:.4dot}}. The discs back the web to .036 under the roots."
-datum = "Program pd-rack-pinion-01-teeth (`cam:pd_rack_pinion`); it loads no tool and runs on the cutter's own touch-offs. `G54`: X0 the blank's rear face, +X toward the tail (Op 190); Z0 the cutter's central plane on the head's axis (Op 220); Y0 the cutter's tooth tip on Ø{{process.od_nominal_in:.4dot}}, +Y into the blank (Op 230)."
+datum = "Program pd-rack-pinion-01-teeth (`cam:pd_rack_pinion`); it loads no tool and runs on the cutter's own touch-offs. `G54`: X0 the blank's rear face, +X toward the tail (Op 200); Z0 the cutter's central plane on the head's axis (Op 220); Y0 the cutter's tooth tip on Ø{{process.od_nominal_in:.4dot}}, +Y into the blank (Op 230). The cutter's depth, set from the probed outside, holds the drawing's span."
 diagram = { file = "diagrams/teeth.svg", alt = "pd-rack-pinion-01-teeth, to scale. From above: the head's 3-jaw, the arbor's body, the backing discs either side of the blank, the washer and nut, the tailstock centre; the cutter on the operator's side at its Y entry behind the front face, the feed +X arrowed." }
 envelope = { x_span_mm = 80.0, y_span_mm = 120.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.rim_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
 vise_hold = "other"
@@ -473,7 +478,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "Unlock the head's spindle. Lever indicator on its base on the table, stylus on the blank's turned outside: turn the head one full turn by its crank."
-inspection = "{{process.od_tir_in:.3dot}} total or less: the outside was turned with the bore, so this holds the spaces' runout to the bore ({{cad.tips_runout_max_mm:in.3dot}} TIR on the drawing). Over: a layer of aluminium foil under the jaw at the high reading; indicate again."
+inspection = "{{process.od_tir_in:.3dot}} total or less (the outside was turned with the bore). Over: centre back, jaws slack, aluminium foil under the jaw at the high reading, jaws tight, centre in snug and locked; indicate again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.od_tir_mm}}"] }]
 
 [[setups.operations]]
@@ -481,8 +486,8 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`). Its ball beside the body's operator side, .15 from the jaw faces, level with the body's axis by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_set_in:.4dot}}` (the probe's Y0 on the axis). `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`: along the axis. Touch toward +Y again; read DRO Y."
-inspection = "DRO Y within {{process.axis_agree_in:.4dot}} of {{process.probe_y_set_in:.4dot}}: the head's axis runs along X. Not: slacken the head's and the tailstock's bolts, tap both round together toward the reading, tighten; Op 170, then this op again."
+instruction = "3D probe in (console `M6 T99`). Its ball beside the body's operator side, .15 from the jaw faces, level with the body's axis by eye: touch toward +Y, `G10 L20 P1 Y<−(half of A + .0549)>` (the probe's Y0 on the axis). `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`: along the axis. Touch toward +Y again; read DRO Y."
+inspection = "DRO Y within {{process.axis_agree_in:.4dot}} of −(half of A + .0549): the head's axis runs along X. Not: slacken the head's and the tailstock's bolts, tap both round together toward the reading, tighten; Op 170, then this op again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -490,14 +495,14 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. Raise the ball over the discs' rims; bring it down beside the outer disc's face, .3 past it on the tail side, about 1.2 above the axis by eye (over the nut and washer), `G0 Y0`. Touch the face toward −X: `G10 L20 P1 X<t + .0549>` (the ball's centre stands t + .0549 past the rear face)."
+instruction = "Stand the 1-2-3 block on end on the table in front of the head, clear of the work, 3 in tall. Touch its top downward: `G10 L20 P1 Z0`. Raise over the discs' rims; move over the body's crest midway between the jaws and the inner disc, `G0 Y0`. Touch the crest downward: write the DRO Z as H. Raise. Leave the block where it stands."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Stand the 1-2-3 block on end on the table in front of the head, clear of the work, 3 in tall. Touch its top downward: `G10 L20 P1 Z0`. Raise over the discs' rims; move over the body's crest midway between the jaws and the inner disc, `G0 Y0`. Touch the crest downward: write the DRO Z as H. Raise; probe out. Leave the block where it stands."
+instruction = "X0 and R. Over the discs' rims, bring the ball down beside the outer disc's face, .3 past it on the tail side, 1.2 above the axis by eye, `G0 Y0`. Touch the face toward −X: `G10 L20 P1 X<t + .0549>`. Raise; `G0 X{{process.x_touch_y_in:.4dot}} Y-1.8000`, `G0 Z<H − half of A − .0625>` (the ball's centre at the axis's height). Touch the blank's outside toward +Y: write R = −(the DRO Y) − .0549. Raise; probe out."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -520,7 +525,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0. Z up clear; `G0 Y-2.7000` (Op 180's Y0 is on the axis: the cutter's edge then stands about .24 outside the blank). `G0 X{{process.x_touch_y_in:.4dot}}`, `G0 Z0`. Turn a tooth to point at the blank. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the blank's outside: `G10 L20 P1 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0. Z up clear; `G0 Y-2.7000` (Op 180's Y0 is on the axis: the cutter's edge then stands about .24 outside the blank). `G0 X{{process.x_touch_y_in:.4dot}}`, `G0 Z0`. Turn a tooth to point at the blank. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the blank's outside: `G10 L20 P1 Y<half of {{process.od_nominal_in:.4dot}} − R − .0020>`. `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -528,7 +533,7 @@ tool = "cutter"
 drilling = "none"
 sizing = "other"
 instruction = "Run pd-rack-pinion-01-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass. Between runs: unlock the head's spindle, index one space (the Index line; the crank always the same way), lock, tally the space. After space {{process.span_stop_space:g}}, spindle stopped: calipers' knife edges over 17 teeth, square to the teeth, rocked for the least reading: W."
-inspection = "W {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}: carry on to space 150. Over: Op 250. Under: the teeth are thin; scrap, make another from Setup 1."
+inspection = "W {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}: the depth is set; carry on to space 150. Out of it: Op 250. Not gauged, the cutter's depth from R (Op 230): the drawing's span {{cad.tips_span_min_in:.4dot}}–{{cad.tips_span_max_in:.4dot}}, a band the calipers cannot read; this W registers that depth."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.span_check_min_mm}}", "{{process.span_check_max_mm}}"] }]
 diagram = { file = "diagrams/index.svg", alt = "The index plate's 15-hole circle with the sector arms taking in 5 holes: the pin moves from the first arm's hole to the second's, 4 spaces, then the arms are swung on." }
 fluid = "mill_hss"
@@ -540,19 +545,19 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over {{process.span_check_max_in:.3dot}}: re-check D and Op 230's arithmetic. Then `G10 L20 P1 Y<the DRO Y − {{process.span_gain:.2dot}} × (W − {{process.span_mid_in:.4dot}})>`, which deepens every cut by that much. Carry on as Op 240 for {{process.span_stop_space:g}} more spaces and read W over 17 of the new teeth: in band, carry on round past space 150 and through the first shallow spaces again. Still over: this op again."
+instruction = "If W is under {{process.span_check_min_in:.3dot}}: the teeth are thin; scrap, make another from Setup 1. If over {{process.span_check_max_in:.3dot}}: the spaces are shallow. Re-check R and Op 230's arithmetic, then Op 230 again, the leaf on a tooth's tip. Carry on as Op 240 for {{process.span_stop_space:g}} more spaces and read W over 17 of the new teeth: in band, carry on round past space 150 and through the first shallow spaces again. Still over: stop; scrap, make another from Setup 1."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "pin-gauges"
 drilling = "none"
 sizing = "other"
-instruction = "After the last space, spindle stopped, the cutter clear. The .040 pin laid in the top space along the teeth; lever indicator on its base on the table, stylus on the pin's top: zero it. Index 12 spaces (13 every other time: 12, 13, 12 …), the pin in the top space each time, and read: 12 readings round the disc."
+instruction = "After the last space, spindle stopped, the cutter clear. The .040 pin laid in the top space along the teeth; lever indicator on its base on the table, stylus on the pin's top: zero it. Index 12 spaces (13 every other time: 12, 13, 12 …), the pin in the top space each time, and read: 12 readings round the blank."
 inspection = "Largest less smallest {{cad.tips_runout_max_mm:in.3dot}} or less. Over: scrap; the setup again from Op 160 with a new blank, indicating the outside first."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{cad.tips_runout_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "Withdraw the tailstock's centre; nut, washer and outer disc off; slide the disc off the journal."
+instruction = "Withdraw the tailstock's centre; nut, washer and outer backing disc off; slide the blank off the journal."
 inspection = "150 spaces, every tooth alike where the circle closed. A thin tooth where it closed: scrap; the setup again from Op 160 with a new blank."
 gauge_checks = "other"
 
