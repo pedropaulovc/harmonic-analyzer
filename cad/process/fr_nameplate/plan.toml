@@ -492,7 +492,7 @@ gauge_checks = [
 
 [[setups.operations]]
 uses = ["snips"]
-instruction = "Peel the tape strip off the fixed jaw's face. Spoil plate out of the vise, on the bench. No solvent soak: the pieces come off by peeling. Waste first: slide a thin blade (single-edge razor or .010 feeler) flat under the plate's tape at the waste's sawn edge, work it along, and peel the waste off with its tape. Snip its wide right-hand end, about 1.8 x 2.2 in, off the two thin rails with the aviation snips and peel its tape: it is Setup 4's trial piece."
+instruction = "Peel the tape strip off the fixed jaw's face. Spoil plate out of the vise, on the bench. No solvent soak: the pieces come off by peeling. Waste first: slide a single-edge razor blade flat under the plate's tape at the waste's sawn edge, work it along, and peel the waste off with its tape. Snip its wide right-hand end, about 1.8 x 2.2 in, off the two thin rails with the aviation snips and peel its tape: it is Setup 4's trial piece."
 
 [[setups.operations]]
 steps = [
