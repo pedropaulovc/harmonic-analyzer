@@ -210,3 +210,82 @@ description = "AISI O1 drill rod, precision ground, round bar, 3/16 in"
 # (cad/config/shop-equipment/ fixtures.c-clamps-3).
 [tools.c-clamps-3]
 description = "C-clamps, 3 in opening, two"
+
+# --- MHA-MG-05 magnifying wheel (cad/process/mg_magnifying_wheel/plan.toml) ---
+# Machined from the owned 4 in 1018 CF round (owner ruling 2026-12-01). Its
+# facing and turning take shop/lathe.toml lathe-ar-1018, the spigot's root
+# lathe-sharp-nose-1018, the bore's centre drill lathe-centre-1018. Every
+# setting it names is under the one material key lathe-1018-cold-finished.
+# Lathe, the Ø3.94 rim:
+# - The P1 blade plunged behind the rim and the R.024 groover at the rim: the
+#   parting rule of shop/lathe.toml's header, 60 % of the LMS HSS turning
+#   speed for 1018 (125-215 ft/min, so about 75 ft/min), is 73 rpm at Ø3.94;
+#   belt A's 70 rpm bottom speed is 72 ft/min there. Fed by hand.
+# - #16 (.177 in) from the tailstock: LittleMachineShop "Cutting Speeds"
+#   (shop/lathe.toml header), Drilling & Reaming, Plain carbon steels
+#   1006-1026: drilling 60-100, reaming 40-65 ft/min, each the low end.
+# Mill (PM-30MV, stops 107.7 rpm apart, top 2800), the same LMS rows and
+# AutoDrill "Suggested drilling feed rates" (read 2026-11-20, as dt.toml's
+# cam fixture rows), Stl, Carbon: 1/16 in .001 in/rev, a size between two
+# columns taking the lower one's feed:
+# - #2 centre drill: 1831 rpm (stop 17, as ch_rocker_arm) x .001 = 1.83 in/min.
+# - #50 (.070): 60 ft/min is 3274 rpm, so the top stop 2800 x .001 =
+#   2.8 in/min.
+# - #60 (.040): 60 ft/min is 5730 rpm, so 2800 (29 ft/min). .040 is under the
+#   chart's smallest column; its 1/16 in feed scaled by diameter is .00064
+#   in/rev, taken as .0005: 1.4 in/min. Authored below the chart.
+# - The 3/16 carbide end mill (common.toml): The Carbide End Mill Store
+#   "Carbide End Mill Speeds and Feeds, General Purpose, Uncoated"
+#   (6gtools.com, PDF read live 2026-12-02), row Mild - 1018: 350 SFM, 3/16 in
+#   .0011 in/tooth at chip-load factor 1.0 (50 % radial engagement and
+#   more). 350 x 3.82 / .1875 = 7131 rpm, so 2800 (137 ft/min).
+[settings.mg-wheel-part-1018]
+tool = "cutoff-blade-p1"
+material = "lathe-1018-cold-finished"
+rpm = 70
+feed = "cross-slide handwheel, steady; back out to clear chips"
+fluid = "form"
+[settings.mg-wheel-form-r024-1018]
+tool = "form-tool-r024"
+material = "lathe-1018-cold-finished"
+rpm = 70
+feed = "cross slide by hand, slow and steady"
+fluid = "form"
+[settings.mg-wheel-drill-16-1018]
+tool = "drill-16"
+material = "lathe-1018-cold-finished"
+sfm = 60
+feed = "tailstock quill by hand, pecking"
+fluid = "drill"
+[settings.mg-wheel-ream-1885-1018]
+tool = "reamer-1885"
+material = "lathe-1018-cold-finished"
+sfm = 40
+feed = "tailstock quill by hand, steady, in and out without stopping"
+fluid = "ream"
+[settings.mg-wheel-spot-1018]
+fluid = "drill"
+tool = "jig-spot"
+material = "lathe-1018-cold-finished"
+rpm = 1831
+feed = "1.83 in/min"
+[settings.mg-wheel-drill-50-1018]
+fluid = "drill"
+tool = "drill-50"
+material = "lathe-1018-cold-finished"
+rpm = 2800
+feed = "2.8 in/min"
+[settings.mg-wheel-drill-60-1018]
+fluid = "drill"
+tool = "drill-60"
+material = "lathe-1018-cold-finished"
+rpm = 2800
+feed = "1.4 in/min"
+[settings.mg-wheel-em-3-16-1018]
+fluid = "mill"
+tool = "endmill-carbide-3fl-3-16"
+material = "lathe-1018-cold-finished"
+rpm = 2800
+chip_load_mm_per_tooth = 0.02794  # .0011 in; 2800 x 3 x .0011 = 9.24 in/min
+flutes = 3
+feed_unit = "in/min"

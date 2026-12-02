@@ -513,6 +513,14 @@ short = "1/8 end mill"
 diameter_mm = 3.175
 flute_length_mm = 12.7
 helix_deg = 30
+# 3/16 in: read by MHA-DT-35 (the butt cup's pocket, bored on the lathe with it
+# in the AXA No. 2 boring holder, shop/dt.toml) and MHA-MG-05 (the wheel's
+# spoke windows, shop/mg.toml). Its page's length of cut and helix are not on
+# record.
+[tools.endmill-carbide-3fl-3-16]
+description = "3/16 in 3-flute uncoated carbide square end mill, 2 in OAL (McMaster 88815A23)"
+short = "3/16 end mill"
+diameter_mm = 4.7625
 [tools.endmill-carbide-3fl-1-4]
 description = "1/4 in 3-flute uncoated carbide square end mill, 3 in OAL (McMaster 88815A43)"
 short = "1/4 end mill"
@@ -877,6 +885,8 @@ short = "steel rule"
 # 115-piece index (no plan names a number-size punch).
 [tools.transfer-punches]  # F-transfer-punches-fractional
 description = "Transfer punch set, fractional 3/32-1/2 by 64ths"
+[tools.blocks-123]  # inventory fixtures.blocks-123 (five on hand)
+description = "1-2-3 blocks"
 [tools.v-blocks]  # F-v-blocks; owner 2026-11-24 (matched or not: not stated)
 description = "V-blocks, two, 1.5 x 2 in, with two clamps"
 
@@ -1179,6 +1189,10 @@ description = "1018 cold-finish carbon steel, round bar, 1/4 in"
 description = "1018 cold-finish carbon steel, round bar, 3/8 in"
 [stock.1018-round-5-8]
 description = "1018 cold-finish carbon steel, round bar, 5/8 in"
+# The 3 in piece of 4 in round: MHA-DT-12-TL-01's slice and MHA-MG-05's
+# (moved here from dt.toml).
+[stock.1018-round-4]
+description = "1018 cold-finish carbon steel, round bar, 4 in"
 [stock.1018-square-3-4]
 description = "1018 cold-finish carbon steel, square bar, 3/4 x 3/4 in"
 [stock.6061-flat-1-2x6-54in]
