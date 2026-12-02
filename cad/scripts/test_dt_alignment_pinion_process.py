@@ -141,7 +141,8 @@ def test_the_lengths_are_the_drawings() -> None:
     assert P["blank_z_in"] >= P["s2_out_in"] + P["grip_in"] + P["face_allowance_in"]
     # The two drillings meet: each 3.05 deep from its end, the length shorter
     # than their sum.
-    assert 2 * P["drill_depth_in"] > P["length_aim_in"]
+    assert 2 * P["drill_depth_in"] - F["front_end"]["length"][1] / IN >= 0.1
+    assert P["drill_depth_in"] / 0.3125 <= 10.0
     assert P["s1_out_in"] < P["drill_depth_in"]
     # The tips' aim inside the drawing's band; the neck inside the root.
     tlo, thi = (v / IN for v in TIPS["dia"])
@@ -167,7 +168,9 @@ def test_the_reams_are_the_arbors() -> None:
     # and depths here are the arbor plan's.
     assert P["tight_ream_in"] == ARBOR["drum_tight_ream_in"]
     assert P["ream_max_in"] == ARBOR["drilled_bore_max_in"]
-    assert P["ream_reach_in"] == ARBOR["drum_ream_reach_in"] == P["drill_depth_in"]
+    assert P["ream_reach_in"] == ARBOR["drum_ream_reach_in"] <= P["drill_depth_in"]
+    # The reamer from each end overlaps itself at the longest drum.
+    assert 2 * P["ream_reach_in"] > F["front_end"]["length"][1] / IN
     assert P["front_ream_depth_in"] == ARBOR["drum_front_ream_depth_in"]
     blo, bhi = (v / IN for v in F["bore"]["dia"])
     assert blo <= P["tight_ream_in"] <= P["ream_max_in"] <= bhi + 1e-4

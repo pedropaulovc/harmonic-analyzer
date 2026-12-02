@@ -21,7 +21,8 @@
   <text class="label" x="380" y="268">tips .75 from end B</text>
   <line class="leader" x1="533" y1="238" x2="533" y2="224.6"/>
   <circle class="leader-dot" cx="533" cy="224.6" r="2"/>
-  <text class="label" x="650" y="230">AR tool</text>
-  <line class="leader" x1="647" y1="223" x2="626" y2="208.6"/>
+  <text class="label" x="668" y="236">AR tool</text>
+  <line class="leader" x1="665" y1="229" x2="626" y2="208.6"/>
   <circle class="leader-dot" cx="626" cy="208.6" r="2"/>
+  <line class="arrow" x1="646" y1="224.6" x2="646" y2="168"/>
 </svg>

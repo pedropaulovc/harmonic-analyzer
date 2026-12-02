@@ -9,8 +9,8 @@
   <text class="label-on-clamp" x="63.9" y="204.25">3-jaw</text>
   <path class="part-kept" d="M610 135.78L184.4 135.78L184.4 139.7L108.8 139.7L108.8 133.75L61.9 133.75L61.9 186.25L108.8 186.25L108.8 180.3L184.4 180.3L184.4 184.22L610 184.22Z"/>
   <path class="clamp" d="M589.99 160L652 135.5L722 135.5L722 184.5L652 184.5Z"/>
-  <path class="hidden" d="M610 149.06L396.5 149.06"/>
-  <path class="hidden" d="M610 170.94L396.5 170.94"/>
+  <path class="hidden" d="M610 149.06L393 149.06"/>
+  <path class="hidden" d="M610 170.94L393 170.94"/>
   <path class="cutter" d="M110.8 180.3L119.8 196.3L101.8 196.3Z"/>
   <line class="datum" x1="610" y1="56" x2="610" y2="131.78"/>
   <text class="datum-label" x="530" y="50">Z0 end A</text>
@@ -29,4 +29,5 @@
   <circle class="leader-dot" cx="505" cy="170.94" r="2"/>
   <line class="dims" x1="103.9" y1="270" x2="610" y2="270"/>
   <text class="label" x="430" y="296">{{process.s2_out_in:.2dot}} out of the jaw fronts</text>
+  <line class="arrow" x1="158.8" y1="206.3" x2="122.8" y2="206.3"/>
 </svg>
