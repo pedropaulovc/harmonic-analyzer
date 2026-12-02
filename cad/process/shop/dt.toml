@@ -633,11 +633,10 @@ chip_load_mm_per_tooth = 0.05588  # .0022 in; 2800 × 3 × .0022 = 18.5 in/min
 flutes = 3
 feed_unit = "in/min"
 
-# --- MHA-DT-03 cone gears and MHA-DT-37 cone tip gear (cad/process/dt_cone_gear,
-# cad/process/dt_cone_tip_gear) ------------------------------------------------
-# C67500 manganese bronze: the tip gears T012, T018, T024 and MHA-DT-37 (the
-# registry's material_tip_specification; stock.c675-round-5-8). Its material
-# key, lathe-c675, cuts dry with the copper alloys (fluids.toml).
+# --- C67500 manganese bronze: MHA-DT-37 cone tip gear (cad/process/dt_cone_tip_gear)
+# and the cone gear's tip gears T012, T018, T024 --------------------------------
+# The registry's material_tip_specification; stock.c675-round-5-8. Its
+# material key, lathe-c675, cuts dry with the copper alloys (fluids.toml).
 # LittleMachineShop "Cutting Speeds" (lathe.toml header; read live
 # 2026-12-02), row Bronze (C65500, C22600, C65100, C67500): turning HSS
 # 200-250 ft/min, carbide 715; milling 30-80 ft/min; drilling 120-140;
@@ -683,6 +682,8 @@ material = "lathe-c675"
 rpm = 431
 feed = "0.44 in/min"
 fluid = "mill_hss"
+
+# --- MHA-DT-03 cone gears (cad/process/dt_cone_gear) ---------------------------
 # The cone gears' bores from the tailstock. C360 (T030-T120): 23/64 then the
 # .3760 reamer, at the C360 drilling and reaming rows the other C360 bores
 # use (160 ft/min, pd.toml). C675 (T012, T018, T024): the #53 then the .0615
