@@ -541,7 +541,7 @@ instruction = "The stud: from Z0 to Z-{{process.neck_z_in:.3dot}} in passes of .
 settings = "lathe-ar-light-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = 8.9586
-inspection = "Ø{{process.stud_min_in:.4dot}}–{{process.stud_max_in:.4dot}} everywhere: the aim for the knurl and the thread. If over: one more light pass. If under the 2A major's Ø{{cad.thread_major_min_in:.4dot}}: scrap; a new piece from Setup 1. Between: carry on."
+inspection = "Ø{{process.stud_min_in:.4dot}}–{{process.stud_max_in:.4dot}} everywhere: the aim (the thread's blank, and the knurl's). If over: one more light pass. If under the 2A major's Ø{{cad.thread_major_min_in:.4dot}}: scrap; a new piece from Setup 1. Between: carry on."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.stud_min_mm}}", "{{process.stud_max_mm}}"] }]
 
 [[setups.operations]]
