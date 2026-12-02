@@ -334,7 +334,7 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "File the burrs off the sawn ends and the four long edges so the slab seats flat on the blocks. Calipers: the bar's thickness at the four corners. With a marker write A on one 8 x 8 face and B on the other, and FOOT along one bar edge (not a sawn end)."
+instruction = "Calipers: the bar's thickness at the four corners. With a marker write A on one 8 x 8 face and B on the other, and FOOT along one bar edge (not a sawn end)."
 inspection = "Thickness {{process.bar_thickness_min_mm:in.3dot}}–{{process.bar_thickness_max_mm:in.3dot}} at every corner. Write H, half the mean of the four ({{process.half_thickness_min_mm:in.3dot}}–{{process.half_thickness_max_mm:in.3dot}}), in the middle of side A and of side B: each side's Z0 is set from it."
 gauge_checks = [
   { gauge = "calipers", band_mm = ["{{process.bar_thickness_min_mm}}", "{{process.bar_thickness_max_mm}}"] },
@@ -412,7 +412,7 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-101.6, 101.6], supports_mm = [-63.5, 63.5], section_mm = { y = 177.8, z = 35.56 } }
 
 [[setups.operations]]
-instruction = "Before clamping, the 3D probe in the spindle: jog Y to each bar edge. The ball must drop clear past both edges (the end mill runs past each). If a travel limit stops it short of one: shift the slab and its blocks along Y and try both again."
+instruction = "Before clamping, the 3D probe in the spindle: jog Y to each bar edge. The ball must drop clear past both edges (the end mill runs past each). If a travel limit stops it short of one: stop here; the slab cannot move off the middle T-slot, which its stud holes must stay over. Note it in the logbook."
 
 [[setups.operations]]
 instruction = "Clamped: `G54` X0 midway between the sawn ends, Y0 midway between the bar edges, Z0 H below side A (3D probe)."
@@ -554,12 +554,12 @@ beam = { axis = "x", hold = "between", extent_mm = [-96.012, 96.012], supports_m
 
 [[setups.operations]]
 instruction = "`G54` X0 midway between the two empty stud holes, Y0 midway between the bar edges (3D probe)."
-instruction_detailed = "3D probe 1/2 in down the left stud hole: touch its left wall toward −X: `G10 L20 P1 X0`. Raise Z clear; 1/2 in down the right stud hole: touch its right wall toward +X: `G10 L20 P1 X<half the DRO X>`. At X0 touch the FOOT edge toward +Y: `G10 L20 P1 Y0`; raise, cross over, touch the far edge toward −Y: `G10 L20 P1 Y<half the DRO Y>`."
-inspection = "The DRO X at the right hole's wall, before halving, 2.792–2.800 (the holes 2.500 apart). If outside: a chip is in a hole; blow both out and probe again. If still outside: halve the reading as it is and go on; note it in the logbook."
+instruction_detailed = "3D probe 1/2 in down the left stud hole: touch its left wall toward −X: `G10 L20 P1 X0`. Raise Z clear; 1/2 in down the right stud hole: touch its right wall toward +X: `G10 L20 P1 X<half the DRO X>`. At X0, the ball 1/4 in below side B on the uncut bar edges: touch the FOOT edge toward +Y: `G10 L20 P1 Y0`; raise, cross over, touch the far edge toward −Y: `G10 L20 P1 Y<half the DRO Y>`."
+inspection = "The DRO X at the right hole's wall, before halving, 2.792–2.800 (the holes 2.500 apart). If outside: a chip is in a hole; blow both out and probe again. If still outside: set X0 midway between the sawn ends instead, as in Op 70, the ball 1/4 in below side B."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = [70.917, 71.120] }]
 
 [[setups.operations]]
-instruction = "Touch the left sawn end toward +X and the FOOT edge toward +Y; write down both DRO readings. Drop each stud through its hole into its T-nut, a flange nut on each on the boss, on full thread, tight; each stud's end at most {{process.stud_above_seat_mm:in.2f}} above the boss. Touch both again."
+instruction = "The ball 1/4 in below side B: touch the left sawn end toward +X and the FOOT edge toward +Y; write down both DRO readings. Drop each stud through its hole into its T-nut, a flange nut on each on the boss, on full thread, tight; each stud's end at most {{process.stud_above_seat_mm:in.2dot}} above the boss. Touch both again."
 inspection = "Each touch reads within .001 of the reading written down. If one moved: loosen both nuts, tap the part back, tighten, and touch both again."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = [0.0, 0.0254] },
@@ -717,7 +717,7 @@ inspection = "The nearer pair {{cad.foot_hole_a1_station_min_in:.3dot}}–{{cad.
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.foot_hole_a1_station_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Paint (FINISH: {{cad.finish}}): RAL 6005 moss-green alkyd enamel over alkyd metal primer. Wash the part in detergent, rinse, dry thoroughly. Mask the foot underside and the top face (tape, trimmed to the edges) and the foot holes (a 5/16 bolt or a rolled paper plug in each)."
+instruction = "Paint (FINISH: {{cad.finish}}): RAL 6005 moss-green alkyd enamel over alkyd metal primer. Wash the part in detergent, rinse, dry thoroughly. Mask the foot underside and the top face (tape, trimmed to the edges)."
 
 [[setups.operations]]
 instruction = "Primer, then enamel, by each can's label: light coats, the can moving and at one distance, no runs; the enamel within the primer's recoat window. Let it dry as the enamel's label says before handling."
@@ -725,4 +725,4 @@ inspection = "Every unmasked face green, no bare patch, no run. If a bare patch 
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Unmask; wipe the bare foot underside, the top face and the holes with {{fluid.finish}}."
+instruction = "Unmask; wipe the bare foot underside and the top face with {{fluid.finish}}."

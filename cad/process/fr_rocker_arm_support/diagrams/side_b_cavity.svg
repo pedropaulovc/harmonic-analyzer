@@ -20,7 +20,8 @@
   <path class="cutter" d="M310.6 275.0L310.6 179.8L324.9 179.8L324.9 275.0A7.1 1.8 0 0 1 310.6 275.0Z"/>
   <line class="hidden" x1="310.6" y1="208.4" x2="324.9" y2="208.4"/>
   <rect class="cutter" x="295.7" y="149.8" width="44.0" height="30.0"/>
-  <text class="label" x="300.0" y="60.0">3/8 in end mill at the slot's bottom</text>
+  <text class="label" x="300.0" y="60.0">(plunged in levels, fed round the boss)</text>
+  <text class="label" x="300.0" y="44.0">3/8 in end mill at the slot's bottom</text>
   <line class="leader" x1="330.0" y1="66.0" x2="325.8" y2="221.6"/>
   <circle class="leader-dot" cx="325.8" cy="221.6" r="2.0"/>
   <text class="label" x="30.0" y="60.0">boss on its studs and tabs</text>

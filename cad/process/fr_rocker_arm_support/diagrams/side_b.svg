@@ -12,16 +12,20 @@
   <rect class="hidden" x="138.8" y="168.8" width="152.4" height="152.4" fill="none"/>
   <rect class="fixture-support" x="157.8" y="264.1" width="114.3" height="38.1"/>
   <rect class="fixture-support" x="34.0" y="321.2" width="114.3" height="38.1"/>
-  <circle class="holes" cx="110.2" cy="340.2" r="12.0"/>
+  <circle class="fixture-support" cx="110.2" cy="340.2" r="12.0"/>
+  <circle class="hidden" cx="110.2" cy="340.2" r="12.0" fill="none"/>
   <rect class="fixture-support" x="281.7" y="321.2" width="114.3" height="38.1"/>
-  <circle class="holes" cx="319.8" cy="340.2" r="12.0"/>
+  <circle class="fixture-support" cx="319.8" cy="340.2" r="12.0"/>
+  <circle class="hidden" cx="319.8" cy="340.2" r="12.0" fill="none"/>
   <circle class="fixture-support" cx="215.0" cy="340.2" r="8.0"/>
   <circle class="holes" cx="215.0" cy="340.2" r="3.5"/>
   <rect class="fixture-support" x="157.8" y="187.8" width="114.3" height="38.1"/>
   <rect class="fixture-support" x="34.0" y="130.7" width="114.3" height="38.1"/>
-  <circle class="holes" cx="110.2" cy="149.8" r="12.0"/>
+  <circle class="fixture-support" cx="110.2" cy="149.8" r="12.0"/>
+  <circle class="hidden" cx="110.2" cy="149.8" r="12.0" fill="none"/>
   <rect class="fixture-support" x="281.7" y="130.7" width="114.3" height="38.1"/>
-  <circle class="holes" cx="319.8" cy="149.8" r="12.0"/>
+  <circle class="fixture-support" cx="319.8" cy="149.8" r="12.0"/>
+  <circle class="hidden" cx="319.8" cy="149.8" r="12.0" fill="none"/>
   <circle class="fixture-support" cx="215.0" cy="149.8" r="8.0"/>
   <circle class="holes" cx="215.0" cy="149.8" r="3.5"/>
   <circle class="fixture-support" cx="110.2" cy="245.0" r="8.0"/>
@@ -32,9 +36,9 @@
   <circle class="clamp" cx="262.6" cy="245.0" r="19.0"/>
   <text class="label" x="161.0" y="338.0">boss</text>
   <text class="label" x="161.0" y="219.5">blocks under the boss</text>
-  <text class="label" x="71.0" y="383.0">FOOT edge, toward you</text>
+  <text class="label" x="71.0" y="395.0">FOOT edge, toward you</text>
   <text class="label" x="10.0" y="50.0">dashed: outline, pocket wall and boss, under side B</text>
-  <text class="label" x="440.0" y="46.0">white discs: 4 jack screws, each on a parallel</text>
+  <text class="label" x="440.0" y="46.0">large discs: 4 jack screws, each on a parallel</text>
   <text class="label" x="440.0" y="62.0">laid flat along an outer T-slot</text>
   <line class="leader" x1="436.0" y1="52.0" x2="327.8" y2="143.8"/>
   <circle class="leader-dot" cx="327.8" cy="143.8" r="2.0"/>

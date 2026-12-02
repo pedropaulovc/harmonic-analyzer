@@ -24,7 +24,7 @@
   <text class="label" x="440.0" y="76.0">(one each side of this section); clamps off</text>
   <line class="leader" x1="470.0" y1="82.0" x2="383.0" y2="205.8"/>
   <circle class="leader-dot" cx="383.0" cy="205.8" r="2.0"/>
-  <text class="label" x="311.0" y="208.8">boss, uncut</text>
+  <text class="label" x="308.0" y="229.8">boss, uncut</text>
   <text class="label" x="458.0" y="277.8">web face</text>
   <line class="leader" x1="479.0" y1="263.8" x2="479.0" y2="235.2"/>
   <circle class="leader-dot" cx="479.0" cy="235.2" r="2.0"/>
