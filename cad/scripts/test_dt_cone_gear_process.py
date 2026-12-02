@@ -1,0 +1,209 @@
+"""The cone gears' plan and CAM recipe agree with the 19 configurations.
+
+``cad/process/dt_cone_gear/cam.py`` writes its three one-space programs
+itself; its ``context`` runs here on the drawing's requirement manifest (the
+default configuration, T120) with no FreeCAD and no SolidWorks, and refuses
+any plan number that breaks a clearance. The posted programs are stood in for
+by the recipe's own lines under the grbl post's spindle start, so every check
+the recipe declares runs on them, and seeded faults show the checks catch
+what they guard. The plan's per-gear tables (the turned outside, the cutter,
+the index, the first index, the collar, W over the pins), the groups'
+plunges and tip radii are recomputed from ``dt_cone_gear_spec`` and the
+keyed arbor kit's setup table.
+"""
+
+from __future__ import annotations
+
+import copy
+import tomllib
+from fractions import Fraction
+from pathlib import Path
+
+import pytest
+
+import _cam_programs
+import _gcode
+import _process_plans
+import cam_nc
+import dt_cone_gear_spec as spec
+import dt_cone_gear_tl_arbor_assembly_spec as kit
+import export_features
+
+STEM = "dt_cone_gear"
+SHOP = _process_plans.load_shop()
+PLAN = tomllib.loads(_process_plans.plan_path(STEM).read_text(encoding="utf-8"))
+RECIPE = _cam_programs.load_recipe(STEM)
+FEATURES = export_features.requirement_manifest(STEM)
+IN = 25.4
+P = PLAN["parameters"]
+TEETH = tuple(spec.CONFIGURATION_TEETH)
+# The BS-0's plates (machines.toml machines.bs-0) and TL-01's circles.
+PLATES = {"A": (15, 16, 17, 18, 19, 20), "B": (21, 23, 27, 29, 31, 33), "C": (37, 39, 41, 43, 47, 49), "TL-01": (24, 51, 57)}
+
+
+def _table(title: str) -> dict[int, list[str]]:
+    rows = next(n["rows"] for n in PLAN["notes"] if n["title"] == title)
+    return {int(r[0][1:]): r for r in rows[1:]}
+
+
+def _num(text: str) -> float:
+    return float(text)
+
+
+def _band(text: str) -> tuple[float, float]:
+    lo, hi = text.split("–")
+    return float(lo), float(hi)
+
+
+def _context(plan: dict | None = None) -> dict:
+    return RECIPE.context(FEATURES, plan or PLAN, SHOP, "gear.step")
+
+
+@pytest.fixture(scope="module")
+def context() -> dict:
+    return _context()
+
+
+def _post(prog: dict, name: str, ctx: dict, out: Path, lines: list[str] | None = None, spindle: str = "M3") -> None:
+    tool = prog["tool"]
+    text = [f"({name})", f"({ctx['comment']})", "(Begin preamble)", "G17 G90", "G20", "G54", f"{spindle} S{tool['rpm']:g}"]
+    text += [line.format(feed=f"{tool['feed']:.3f}", plunge=f"{tool['plunge']:.3f}") for line in (lines or prog["lines"])]
+    text += ["M5", "G17 G90", "M2"]
+    (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, text)) + "\n", encoding="utf-8")
+
+
+def _post_all(ctx: dict, out: Path, edit: dict[str, list[str]] | None = None, spindle: str = "M3") -> list:
+    for (name, _keys), prog in zip(RECIPE.PROGRAMS, ctx["programs"], strict=True):
+        _post(prog, name, ctx, out, (edit or {}).get(name), spindle)
+    return cam_nc.verify(RECIPE.expectations(ctx), out)
+
+
+def test_the_posted_spaces_pass_their_checks(context, tmp_path) -> None:
+    assert _post_all(context, tmp_path) == []
+
+
+def test_the_programs_run_on_the_cutter_already_touched_off() -> None:
+    assert RECIPE.LOAD_FIRST_TOOL == ()
+    assert [name for name, _keys in RECIPE.PROGRAMS] == [
+        "dt-cone-gear-01-bar-end",
+        "dt-cone-gear-02-round-arbor",
+        "dt-cone-gear-03-keyed",
+    ]
+
+
+def test_a_climb_pass_is_caught(context, tmp_path) -> None:
+    name, prog = RECIPE.PROGRAMS[2][0], context["programs"][2]
+    x0, x1 = (f"X{P[k] * IN:.4f}" for k in ("x_start_round_in", "x_end_in"))
+    swapped = [line.replace(x0, "@").replace(x1, x0).replace("@", x1) for line in prog["lines"]]
+    findings = _post_all(context, tmp_path, {name: swapped})
+    assert any(f.check in ("passes", "cut") for f in findings)
+
+
+def test_a_reversed_spindle_is_caught(context, tmp_path) -> None:
+    assert any(f.check == "cut" for f in _post_all(context, tmp_path, spindle="M4"))
+
+
+def test_a_move_off_the_cutters_plane_is_caught(context, tmp_path) -> None:
+    name, prog = RECIPE.PROGRAMS[0][0], context["programs"][0]
+    lines = [line.replace("Z0.0000", "Z-0.2540") for line in prog["lines"]]
+    assert any(f.check == "depth" for f in _post_all(context, tmp_path, {name: lines}))
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("x_start_air_in", -0.58),  # the bar's entry no longer in air
+        ("x_start_air_in", -0.65),  # the rim reaches the bar's step
+        ("neck_end_in", 1.15),
+        ("bs0_out_in", 1.45),
+        ("x_start_round_in", -0.45),  # the round arbor's jaws / the keyed grip
+        ("x_start_round_in", -0.25),  # the entry in front of the face
+        ("round_standoff_in", 0.90),
+        ("tip_r_keyed_in", 0.25),
+        ("x_end_in", -0.01),
+        ("width_aim_in", 0.30),
+        ("y_touch_set_in", 0.004),
+        ("cutter_feed_c360_mm_min", 76.2),
+        ("cutter_rpm_c675", 215),
+    ],
+)
+def test_context_refuses_a_plan_number_that_breaks_a_clearance(key, value) -> None:
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"][key] = value
+    with pytest.raises(ValueError):
+        _context(plan)
+
+
+def _groups() -> dict[str, tuple[int, ...]]:
+    return {"bar": (12, 18), "round": (24,), "keyed": tuple(n for n in TEETH if spec.keyed(n))}
+
+
+def test_each_groups_plunge_is_its_deepest_and_its_tip_its_least() -> None:
+    for name, teeth in _groups().items():
+        plunges = {n: spec.stock_form_profile(n).plunge_mm / IN for n in teeth}
+        tips = {n: spec.outside_dia_mm(n) / IN / 2 - plunges[n] for n in teeth}
+        assert P[f"plunge_{name}_in"] == pytest.approx(max(plunges.values()), abs=0.00005)
+        assert P[f"plunge_{name}_mm"] == pytest.approx(P[f"plunge_{name}_in"] * IN, abs=0.0005)
+        assert P[f"rough_{name}_mm"] == pytest.approx((P[f"plunge_{name}_in"] - RECIPE.ROUGH_SHORT_IN) * IN, abs=0.0005)
+        assert P[f"tip_r_{name}_in"] == pytest.approx(min(tips.values()), abs=0.0002)
+
+
+def test_the_keyed_roots_clear_their_collars() -> None:
+    collar = {"Ø.50": 0.50, "Ø1.00": 1.00, "Ø1.75": 1.75}
+    rows = _table("Teeth")
+    for n in TEETH:
+        if not spec.keyed(n):
+            continue
+        root = spec.outside_dia_mm(n) / IN - 2 * spec.stock_form_profile(n).plunge_mm / IN
+        assert collar[rows[n][4]] < root - 0.02, n
+
+
+def test_the_turned_outsides_are_the_drawings() -> None:
+    rows = _table("Blanks: the turned outside")
+    assert sorted(rows) == sorted(TEETH)
+    for n in TEETH:
+        od = spec.outside_dia_mm(n) / IN
+        lo, hi = _band(rows[n][3])
+        assert (lo, hi) == pytest.approx((od - 0.002, od), abs=0.00006), n
+        assert _num(rows[n][2]) == pytest.approx(od - 0.001, abs=0.00006), n
+        bar = rows[n][1].split()[0]
+        whole, _, frac = bar.partition("-")
+        dia = float(Fraction(whole)) + (float(Fraction(frac)) if frac else 0.0) if frac else float(Fraction(whole))
+        assert dia > od + 0.03, n
+
+
+def test_the_cutters_index_first_index_and_pins_are_the_gears() -> None:
+    rows = _table("Teeth")
+    assert sorted(rows) == sorted(TEETH)
+    first = {r[0]: r[3] for r in kit.SETUP_TABLE_ROWS}
+    for n in TEETH:
+        row = rows[n]
+        assert row[1] == f"#{spec.stock_form_profile(n).template.cutter_number}", n
+        lo, hi = (v / IN for v in spec.over_pins_limits_mm(n))
+        assert _band(row[5]) == pytest.approx((lo, hi), abs=0.00006), n
+        assert spec.over_pins_pin_dia_mm(n) == pytest.approx(0.040 * IN, abs=0.001)
+        # "1 turn + 5 holes, 15 circle (A)" / "20 holes, 21 circle (B)"
+        text, plate = row[2].rsplit(" (", 1)
+        plate = plate.rstrip(")")
+        parts = text.split(", ")
+        circle = int(parts[1].split()[0])
+        assert circle in PLATES[plate], n
+        moves = parts[0].split(" + ")
+        turns = int(moves[0].split()[0]) if len(moves) == 2 else 0
+        holes = int(moves[-1].split()[0])
+        assert Fraction(turns) + Fraction(holes, circle) == Fraction(40, n), n
+        if spec.keyed(n):
+            # Half a tooth on the same circle, the kit's first index.
+            half = int(row[3].split()[0])
+            assert Fraction(half, circle) == Fraction(20, n) - Fraction(20, n).numerator // Fraction(20, n).denominator, n
+            assert float(first[f"MHA-DT-03-T{n:03d}"].rstrip("°")) == pytest.approx(180 / n, abs=0.005), n
+        # The opposite space is 20 crank turns on every gear.
+        assert n % 2 == 0 and Fraction(40, n) * (n // 2) == 20
+
+
+def test_the_cutter_settings_are_the_shops() -> None:
+    c675 = SHOP["settings"]["gear-cutter-48dp-c675"]
+    c360 = SHOP["settings"]["gear-cutter-48dp-c360"]
+    assert P["cutter_rpm_c675"] == c675["rpm"] and P["cutter_rpm_c360"] == c360["rpm"]
+    assert P["cutter_feed_c675_mm_min"] == pytest.approx(float(c675["feed"].split()[0]) * IN)
+    assert P["cutter_feed_c360_mm_min"] == pytest.approx(float(c360["feed"].split()[0]) * IN)

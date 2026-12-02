@@ -316,7 +316,7 @@ cut_kind = "other"
 tool = "dead-centre"
 drilling = "none"
 sizing = "other"
-instruction = "Loosen the chuck, draw the piece out to {{process.s2_out_in:.2dot}} in out of the jaw fronts (rule), tighten. Swap the drill chuck for the dead centre, a dab of {{fluid.centre}} on its point; bring it into the centre hole just snug and lock the tailstock and quill. Recheck it snug before each op: the piece lengthens as it warms."
+instruction = "Loosen the chuck, draw the piece out to {{process.s2_out_in:.2dot}} in out of the jaw fronts (rule), tighten; touch the AR tool on the faced end's rim again: DRO Z0. Swap the drill chuck for the dead centre, a dab of {{fluid.centre}} on its point; bring it into the centre hole just snug and lock the tailstock and quill. Recheck it snug before each op: the piece lengthens as it warms."
 
 [[setups.operations]]
 cut_kind = "other"

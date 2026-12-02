@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 500 px/in: T018 end-on, its two opposite spaces cut (the first .004 shallow), a Ø.040 pin in each; the micrometer's faces over the pins reading W. -->
+  <rect class="paper" x="0" y="0" width="760" height="440"/>
+  <text class="title" x="20" y="22">Op 350: W over two Ø.040 pins in opposite spaces (T018; to scale, 500 px/in)</text>
+  <circle class="part-kept" cx="380.00" cy="230.00" r="104.10"/>
+  <path class="part-removed" d="M364.96 120.90L366.92 125.90L374.22 147.25L385.78 147.25L393.08 125.90L395.04 120.90Z"/>
+  <circle class="part-rest" cx="380.00" cy="128.85" r="10.00"/>
+  <path class="part-removed" d="M395.04 339.10L393.08 334.10L385.78 312.75L374.22 312.75L366.92 334.10L364.96 339.10Z"/>
+  <circle class="part-rest" cx="380.00" cy="331.15" r="10.00"/>
+  <circle class="part-removed" cx="380.00" cy="230.00" r="15.50"/>
+  <rect class="part-rest" x="340.00" y="88.85" width="80.00" height="30.00"/>
+  <rect class="part-rest" x="340.00" y="341.15" width="80.00" height="30.00"/>
+  <line class="dims" x1="480.00" y1="118.85" x2="480.00" y2="341.15"/>
+  <text class="label" x="486.0" y="234.0">W</text>
+  <text class="label" x="560.0" y="80.0">micrometer's faces</text>
+  <line class="leader" x1="562.00" y1="85.00" x2="395.00" y2="103.85"/>
+  <circle class="leader-dot" cx="395.00" cy="103.85" r="2.00"/>
+  <text class="label" x="80.0" y="420.0">Ø.040 pin</text>
+  <line class="leader" x1="82.00" y1="406.00" x2="375.00" y2="330.00"/>
+  <circle class="leader-dot" cx="375.00" cy="330.00" r="2.00"/>
+</svg>

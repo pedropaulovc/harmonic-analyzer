@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 150 px/in, from above: the BS-0's 3-jaw turned so one jaw stands toward the operator; the 3D probe's ball (Ø.11) touching that jaw's front face .50 from the bar; S from the jaw faces to the free face, X0. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Op 310: X0 from a jaw's front face (to scale, 150 px/in)</text>
+  <rect class="part-kept" x="267.50" y="103.12" width="112.50" height="93.75"/>
+  <rect class="part-kept" x="380.00" y="137.25" width="131.49" height="25.50"/>
+  <rect class="part-kept" x="511.49" y="118.84" width="48.51" height="62.31"/>
+  <rect class="clamp" x="275.00" y="196.88" width="52.50" height="112.50"/>
+  <rect class="fixture-vise" x="237.50" y="-45.00" width="37.50" height="390.00"/>
+  <line class="centre-line" x1="20.00" y1="150.00" x2="740.00" y2="150.00"/>
+  <circle class="probe" cx="335.75" cy="271.88" r="8.25"/>
+  <line class="probe" x1="335.75" y1="271.88" x2="425.75" y2="271.88"/>
+  <line class="arrow" x1="388.25" y1="253.88" x2="350.75" y2="253.88"/>
+  <text class="label" x="395.8" y="257.9">touch toward −X</text>
+  <line class="dims" x1="327.50" y1="75.00" x2="560.00" y2="75.00"/>
+  <text class="label" x="443.8" y="69.0" text-anchor="middle">S</text>
+  <line class="datum" x1="560.00" y1="45.00" x2="560.00" y2="210.00"/>
+  <text class="datum-label" x="564.0" y="57.0">X0</text>
+  <text class="label" x="40.0" y="380.0">the jaw toward the operator</text>
+  <line class="leader" x1="42.00" y1="366.00" x2="297.50" y2="285.00"/>
+  <circle class="leader-dot" cx="297.50" cy="285.00" r="2.00"/>
+  <text class="label" x="560.0" y="380.0">3D probe's ball</text>
+  <line class="leader" x1="562.00" y1="366.00" x2="335.75" y2="280.12"/>
+  <circle class="leader-dot" cx="335.75" cy="280.12" r="2.00"/>
+</svg>
