@@ -52,15 +52,20 @@
 # assumes a laser printer (toner) is at hand to print the film; an inkjet
 # print does not transfer.
 #
+# Material and stock lines name the one sheet the plate is cut from, the
+# owned McMaster-Carr 8956K455 (its temper, H02, from that item's page, cited
+# in stock-bought.toml); the drawing's title block reads only "Brass", so
+# the part spec's reference SKU (OnlineMetals 23624) is not printed.
+#
 # NC (cam:fr_nameplate): fr-nameplate-01-sheet. The program name, the
 # [parameters] and the milling_cuts name are a contract with the recipe.
 title = "Nameplate"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "{{cad.material_spec}}"
+material = "C26000 cartridge brass sheet, H02 (half hard), .063 in (drawing: {{cad.material_name}})"
 material_key = "c260-soft-sheet"
 milling_material = "brass"
-stock = "Qty {{process.quantity:g}}. C26000 brass sheet, .063 x 6 x 6 in (McMaster-Carr 8956K455): one {{process.blank_y_in:.2dot}} x {{process.blank_x_in:.2dot}} in strip sawn off one edge."
+stock = "Qty {{process.quantity:g}}. The 6 x 6 in sheet, McMaster-Carr 8956K455: one {{process.blank_y_in:.2dot}} x {{process.blank_x_in:.2dot}} in strip sawn off one edge."
 shop = "../shop"
 stock_refs = ["c260-sheet-063-6x6"]
 standing = true
@@ -635,9 +640,11 @@ tool = "brass-black"
 drilling = "none"
 sizing = "other"
 uses = ["cleaner-degreaser", "swabs"]
-instruction = "Clean the face with the Cleaner-Degreaser, then rinse with clear water; hold the plate by its edges. Swab the Brass Black over the whole face, into every corner of the field and round every letter; let it act about one minute. Rinse in cold water; pat dry."
-inspection = "The field evenly black to its edges, no bright patch. If a bright patch shows: degrease and swab that patch again."
-gauge_checks = "other"
+steps = [
+  { kind = "action", text = "Clean the face with the Cleaner-Degreaser, then rinse with clear water; hold the plate by its edges. Swab the Brass Black over the whole face, into every corner of the field and round every letter; let it act about one minute. Rinse in cold water; pat dry." },
+  { kind = "check", text = "The field evenly black to its edges, no bright patch." },
+  { kind = "stop", text = "If a bright patch shows: degrease and swab that patch again." },
+]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -648,6 +655,8 @@ instruction = "A fresh sheet of the 600 paper, dry, on the surface plate: rub th
 
 [[setups.operations]]
 uses = ["polish", "oil"]
-instruction = "A dab of Simichrome on a sheet of plain paper lying on the surface plate: rub the face on it the same way, then wipe the face once with a clean dry cloth stretched over a flat block. Wipe Barricade oil over the whole plate; leave it overnight, then wipe off the excess."
-inspection = "FINISH: {{cad.finish}}. The border, every letter and the ornament bright, the field black, no bright scratch across the field. If the field is scratched or grey: Op 350 again on the field, then Op 360 and this op."
-gauge_checks = "other"
+steps = [
+  { kind = "action", text = "A dab of Simichrome on a sheet of plain paper lying on the surface plate: rub the face on it the same way, then wipe the face once with a clean dry cloth stretched over a flat block. Wipe Barricade oil over the whole plate; leave it overnight, then wipe off the excess." },
+  { kind = "check", text = "FINISH: {{cad.finish}}. The border, every letter and the ornament bright, the field black, no bright scratch across the field." },
+  { kind = "stop", text = "If the field is scratched or grey: Op 350 again on the field, then Op 360 and this op." },
+]
