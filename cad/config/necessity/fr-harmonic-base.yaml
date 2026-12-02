@@ -1,6 +1,9 @@
 # MHA-FR-01 two-plate frame base: why each limit tighter than the title
 # block stays (drawing-guidelines.md rule 4; owner ruling 2026-11-24: the
 # reason lives here, not on the sheet). Read by the machinist review only.
+# The weldment's as-welded ±.03 (#3891 Q19 A, the top frame's B2 band) is
+# looser than the title block, and the pocket corners' R.26 MAX is the
+# owner's single limit (Q19 A): neither takes an entry.
 necessity:
   - id: N-01
     feature: "sheet 2, note 2, A1-A4 socket FLOOR CORNER R.008 MAX"

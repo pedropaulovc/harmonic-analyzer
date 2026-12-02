@@ -258,7 +258,7 @@ HOLE_TABLE_ANCHOR = (0.018, 0.260)
 # screen 20261107T081227004Z: the six-line leader note on A2 broke the two-line
 # limit, and the rows named MHA-FR-02 while the leader named MHA-FR-03). It
 # names the tube the bores fit and the frame whose sockets they are
-# transferred from: MHA-FR-02's bored sockets follow its cast bosses, so the
+# transferred from: MHA-FR-02's bored sockets follow its welded bosses, so the
 # top frame is the master and its pattern is carried to the base (#2386,
 # owner comment 2026-11-10); the pattern's 8.820 row pitch is past the
 # mill's 8.75 Y travel, so neither part can hold it to the table grid in one
@@ -1403,7 +1403,7 @@ if not any(
 if not LONG_RIB_SHAPE[1] < UNDERSIDE_CUT_X < LONG_RIB_SHAPE[2]:
     raise AssertionError("section B-B misses the long rib that carries RibRelief")
 
-# Bottom-view texts, sheet metres, outside the casting's footprint. The
+# Bottom-view texts, sheet metres, outside the weldment's footprint. The
 # pocket size reads below the view, the socket/fillet group to its left,
 # and rib thicknesses clear of their witness lines. PocketX/PocketY remain
 # baselines from the hole table's real flange-corner origin.
@@ -1421,7 +1421,7 @@ UNDERSIDE_BOTTOM_NOTE_XY = (0.030, 0.258)
 # The socket bosses stand on the sockets' own ColumnX/ColumnZ stations, and
 # sheet 4 locates their centres from X0 Y0 (2X 1.24/16.76, 2X 1.25/10.07).
 # 'COAXIAL WITH SOCKETS' was the only location before (PR #2702 proof); it
-# left the cast bosses unlocated, the sockets being reference stations
+# left the bosses unlocated, the sockets being reference stations
 # transferred from MHA-FR-02 (machinist review, #3124 farm run
 # 20261119T202848942Z), and now would only restate the dimensions.
 UNDERSIDE_BOTTOM_CALLOUTS = {

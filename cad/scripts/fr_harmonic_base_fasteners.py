@@ -3,7 +3,7 @@
 Deck holes are native through taps. Depths below are material intervals measured
 DOWN from the finished deck, not drilling/thread-depth requirements. The native
 builder independently reads those intervals back before and after cutting.
-Horizontal frame cross screws clear the near casting wall and thread into the
+Horizontal frame cross screws clear the near wall and thread into the
 far wall only (owner ruling 2026-11-05; the shared joint contract lives in
 fr_frame_cross_screw); the far-wall tap stays blind.
 Swing-stop receiver validation and its platform thickness allowance live here;
@@ -157,7 +157,7 @@ BASE_CROSS_SCREW_FAR_WALL_MIN_ENGAGEMENT = min(
 )
 if BASE_CROSS_SCREW_FAR_WALL_MIN_ENGAGEMENT < FAR_WALL_ENGAGEMENT_FLOOR_MM:
     raise AssertionError(
-        f"base far casting wall engages MHA-FR-VN-53 "
+        f"base far wall engages MHA-FR-VN-53 "
         f"{BASE_CROSS_SCREW_FAR_WALL_MIN_ENGAGEMENT:.3f} mm < 1.5D at the printed bands"
     )
 
@@ -299,7 +299,7 @@ def _fillet_footprint_bounds_mm() -> tuple[tuple[float, ...], ...]:
     The twelve rib and four lug/wall patches fit their tangent squares.
     Each round junction fits the centre/tangent/corner polygon used above;
     clipping to the adjoining finite face excludes the hidden other branch.
-    These are conservative clearance bounds, not extra casting geometry.
+    These are conservative clearance bounds, not extra welded geometry.
     In particular there is no horizontal rib/ceiling root fillet.
     """
     radius = POCKET_CORNER_FILLET_R
@@ -409,7 +409,7 @@ def through_seat_pocket_clearances_mm(
 def retained_material_segments_mm(
     x_mm: float, z_mm: float, *, fillet_radius_mm: float = POCKET_CORNER_FILLET_R,
 ) -> tuple[tuple[float, float], ...]:
-    """Uncut retained casting at a deck station, as downward depth intervals.
+    """Uncut retained metal at a deck station, as downward depth intervals.
 
     Covers the entire deck, including partial rib/wall/fillet intersections
     and the transferred pedestal envelope. Horizontal socket/cross cavities
@@ -462,7 +462,7 @@ def through_seat_material(
 ) -> ThroughSeatMaterial:
     """Bound retained metal over the whole thread and transfer rectangle.
 
-    A bounding rectangle encloses the circular thread plus station and cast
+    A bounding rectangle encloses the circular thread plus station and as-welded
     outline allowances. Containment in any retained primitive proves its full
     axial extent; partial/interrupted ribs cannot count as complete threads.
     """

@@ -110,7 +110,7 @@ def test_nominal_corner_bores_and_cap_recesses_clear_the_installed_stack() -> No
         4.0513,
         abs_tol=1e-6,
     )
-    # The taps' plane is the attachment's TOP_SCREW_Y in the casting's frame:
+    # The taps' plane is the attachment's TOP_SCREW_Y in the part's own frame:
     # .72 below the rail top, .90 below the .18 boss top.
     assert spec.SCREW_AXIS_Y == pytest.approx(TOP_SCREW_Y - TOP_FRAME_MID_Y)
     assert spec.SCREW_AXIS_BELOW_RAIL_TOP == pytest.approx(0.72 * 25.4)
@@ -479,8 +479,8 @@ def test_complete_keeper_foot_clears_boss_at_every_printed_fitup_corner(
         keeper.OVERALL_LENGTH, overall_places, overall_direction
     )
     # Owner ruling K5 (#1038): the foot's limit is the relief step, machined
-    # .67 from its own socket axis at the title block's .XX; the as-cast
-    # barrel's size, position and draft no longer reach it.  The sockets
+    # .67 from its own socket axis at the title block's .XX; the welded
+    # boss's size and position no longer reach it.  The sockets
     # hold Ø.010 to each other, so the pitch the feet are located across
     # closes by that much.
     boss_radius = spec.KEEPER_BOSS_RELIEF_FROM_SOCKET + (
@@ -528,12 +528,11 @@ def _in_corner_crop(dx: float, dz: float, triangle=part.CORNER_CROP_TRIANGLE) ->
 
 
 def test_boss_additions_match_an_independent_t_section_area_integral() -> None:
-    # The barrel and every wall are plumb: count plan cells of each slice,
+    # The barrel and every wall are plumb: count plan cells of each prism,
     # not the builder's chord integrals.
     import numpy as np
 
     step = 0.05
-    draft = 0.0
     radius = part.BOSS_DIA / 2.0
     count = round(2.0 * radius / step)
     offsets = (np.arange(count) + 0.5) * step - radius
@@ -547,38 +546,20 @@ def test_boss_additions_match_an_independent_t_section_area_integral() -> None:
     crop = np.logical_and.reduce([sign > 0.0 for sign in signs]) | (
         np.logical_and.reduce([sign < 0.0 for sign in signs])
     )
+    ox, oz = part.RAIL_W_SIDE / 2.0, part.RAIL_W_FR / 2.0
+    flange = (u <= ox) & (v <= oz) & ~((u < -ox) & (v < -oz)) & ~crop
+    half = part.WEB_T / 2.0
+    web = (u <= half) & (v <= half) & ~((u < -half) & (v < -half))
+    barrel = u * u + v * v <= radius**2
 
-    def flange(y: float):
-        recede = (part.HALF_H - y) * draft
-        ox, oz = part.RAIL_W_SIDE / 2.0 - recede, part.RAIL_W_FR / 2.0 - recede
-        return (u <= ox) & (v <= oz) & ~((u < -ox) & (v < -oz)) & ~crop
+    def added(rail, height: float) -> float:
+        return np.count_nonzero(barrel & ~rail) * step**2 * height
 
-    def web(y: float):
-        half = part.WEB_T / 2.0 + (y + part.HALF_H) * draft
-        return (u <= half) & (v <= half) & ~((u < -half) & (v < -half))
-
-    def added(y_low: float, y_high: float, rail, slices: int = 24) -> float:
-        height = (y_high - y_low) / slices
-        total = 0.0
-        for index in range(slices):
-            y = y_low + (index + 0.5) * height
-            barrel = u * u + v * v <= (radius - (part.HALF_H - y) * draft) ** 2
-            total += np.count_nonzero(barrel & ~rail(y)) * step**2 * height
-        return total
-
-    def frustum(r0: float, r1: float, height: float) -> float:
-        return math.pi * height / 3.0 * (r0 * r0 + r0 * r1 + r1 * r1)
-
-    upper = frustum(radius, radius - part.BOSS_ABOVE * draft, part.BOSS_ABOVE)
-    underside_radius = radius - part.RING_HEIGHT * draft
+    upper = math.pi * radius**2 * part.BOSS_ABOVE
     lower = (
-        added(part.FLANGE_BOT_Y, part.HALF_H, flange)
-        + added(-part.HALF_H, part.FLANGE_BOT_Y, web)
-        + frustum(
-            underside_radius,
-            underside_radius - part.BOSS_BELOW * draft,
-            part.BOSS_BELOW,
-        )
+        added(flange, part.HALF_H - part.FLANGE_BOT_Y)
+        + added(web, part.FLANGE_BOT_Y + part.HALF_H)
+        + math.pi * radius**2 * part.BOSS_BELOW
     )
     actual_upper, actual_lower = part._boss_add_volumes()
     assert actual_upper == pytest.approx(upper, abs=1e-6)
@@ -598,15 +579,13 @@ def test_counterbore_and_cross_tap_volumes_match_smooth_integrals() -> None:
     bore_radius = part.BORE_DIA / 2.0
     floor_offset = part.COUNTERBORE_FLOOR - abs(part.FRONT_COLUMN_Z)
     assert part.COUNTERBORE_PLANE > abs(part.FRONT_COLUMN_Z) + boss_radius
-    draft = 0.0
     steps = 4096
     theta_step = math.pi / steps
     counterbore_volume = tap_volume = 0.0
     for index in range(steps):
         theta = -math.pi / 2.0 + (index + 0.5) * theta_step
         sine, cosine = math.sin(theta), math.cos(theta)
-        height = part.SCREW_AXIS_Y + counterbore_radius * sine
-        barrel = boss_radius - (part.HALF_H - height) * draft
+        barrel = boss_radius
         half = counterbore_radius * cosine
         counterbore_volume += (
             (
@@ -685,7 +664,6 @@ def test_flange_corner_crops_remove_all_four_nibs_outside_the_barrels() -> None:
     # leaves stands inside the barrel.  The faces fall between grid lines, so
     # the last cell of each run is clipped to them.
     step = 0.02
-    draft = 0.0
 
     def cells(start: float, stop: float):
         """Midpoints and widths of step cells tiling [start, stop] exactly."""
@@ -696,17 +674,13 @@ def test_flange_corner_crops_remove_all_four_nibs_outside_the_barrels() -> None:
 
     x0 = min(point[0] for point in part.CORNER_CROP_TRIANGLE)
     z0 = min(point[1] for point in part.CORNER_CROP_TRIANGLE)
-    areas = []
-    for depth in (0.0, part.FLANGE / 2.0, part.FLANGE):
-        recede = depth * draft
-        crop = 0.0
-        for dx, width in cells(x0, a - recede):
-            for dz, deep in cells(z0, b - recede):
-                cropped = _in_corner_crop(dx, dz)
-                crop += width * deep * cropped
-                assert cropped or math.hypot(dx, dz) <= radius - recede, (depth, dx, dz)
-        areas.append(crop)
-    volume = 4.0 * part.FLANGE * (areas[0] + 4.0 * areas[1] + areas[2]) / 6.0
+    crop = 0.0
+    for dx, width in cells(x0, a):
+        for dz, deep in cells(z0, b):
+            cropped = _in_corner_crop(dx, dz)
+            crop += width * deep * cropped
+            assert cropped or math.hypot(dx, dz) <= radius, (dx, dz)
+    volume = 4.0 * part.FLANGE * crop
     assert part._corner_crop_removal() == pytest.approx(volume, abs=0.5)
     assert part._corner_crop_removal() == pytest.approx(572.7111, abs=1e-3)
     # The model is empty in all four nibs at mid-flange, solid on the
@@ -994,7 +968,7 @@ def test_knife_seat_footprints_cover_every_printed_extreme() -> None:
 def test_knife_seat_footprint_charges_the_centring_on_d(monkeypatch) -> None:
     # Owner ruling 2026-11-08 (Pedro), #2144 item 11.3: the ream stands its
     # .XXX station off the #10 axis, which stands on D within ⌖.010|D (owner
-    # ruling 2026-11-06), so the footprint's along-line band is D's as-cast
+    # ruling 2026-11-06), so the footprint's along-line band is D's as-welded
     # station from the west bosses' tangent (owner ruling D2) plus that
     # centring plus the station; the centring does not enter across the line.
     original = part._knife_seat_footprint(part.STUD_Z_FRONT)
@@ -1016,7 +990,7 @@ def test_knife_seat_footprints_cover_the_one_pin_and_its_yaw() -> None:
     """Owner ruling 2026-11-08 (Pedro), #2144 item 11.3 (scheme S1): each
     knife mount hangs on one +X pin (its round hole, datum B), so it fits one
     way round only, and may turn about that pin until the MHA-SM-00 gauge bar
-    sets it.  Along the line D's as-cast band from the west bosses' tangent, the #10
+    sets it.  Along the line D's as-welded band from the west bosses' tangent, the #10
     axis's ⌖.010|D centring and the ream's .XXX station; across it the screw
     axis's band and the ream's implied-zero .XXX; each with the round hole's
     slip.  The hull holds the block's print-worst corners at the along- and
@@ -2065,7 +2039,7 @@ def test_side_rail_and_crossbar_print_as_two_sections_without_a_sheet_scale() ->
     assert drawing.CROSSBAR_SECTION_LETTER not in {"A", "B", "D", "E", "F", "G", "H", "J", "K", "L"}
     assert not hasattr(drawing, "RAIL_SECTION_SCALE_LABEL")
     assert "SCALE 1 : 3" not in Path(drawing.__file__).read_text(encoding="utf-8")
-    # Each section imports the model's own as-cast dimensions (owner ruling
+    # Each section imports the model's own as-welded dimensions (owner ruling
     # B2, #2333): E-E the side web under its 2X WEB, M-M the crossbar's web
     # and its pockets' depth, with the rails' flange a reference beside them.
     tree = _drawing_tree()
@@ -2200,7 +2174,7 @@ def test_set_screw_boss_carries_the_spot_face_proud_of_the_rail() -> None:
     ]
     assert spec.printed_limit(spec.HUB_SET_SPOT_DIA, 2, -1.0) > 6.35 * math.sqrt(2.0)
     band = spec.PRINTED_LINEAR_BAND_MM
-    cast = spec.AS_WELDED_BAND
+    welded = spec.AS_WELDED_BAND
     station = spec.HUB_SET_FROM_AXIS_BAND
     assert station == pytest.approx(0.04 * 25.4)
     spot_r = (
@@ -2218,7 +2192,7 @@ def test_set_screw_boss_carries_the_spot_face_proud_of_the_rail() -> None:
     assert part.SET_SPOT_STOCK_MIN == pytest.approx(stock)
     leg = part.EDGE_BREAK_PRINTED_MAX
     lands = {
-        "across the boss": (spec.HUB_SET_BOSS_W - cast) / 2.0 - (leg - stock) - spot_r,
+        "across the boss": (spec.HUB_SET_BOSS_W - welded) / 2.0 - (leg - stock) - spot_r,
         "under the faced top": axis_drop - axis_band - leg - spot_r,
         "over the faced underside": part.RING_HEIGHT
         - axis_drop
@@ -2329,7 +2303,7 @@ def test_hub_boss_section_layout_replays_historical_ink() -> None:
     """Q5 layout with its measured historical D-D caption envelope.
 
     The current K-K view keeps the thread and spot-face geometry and text
-    placement; the cast boss face's .95 left it for DETAIL J (owner ruling
+    placement; the former boss face's .95 left it for DETAIL J (owner ruling
     B4, #2333).  Replaying the old caption is baseline evidence only; native
     inspection must establish the new caption's clearance.
     """
@@ -2412,8 +2386,8 @@ def _layout_box(box):
 
 def test_hub_side_boss_width_and_spot_face_stand_clear_of_their_ink() -> None:
     """Q5: the 1:2 side view sees the boss face on.  The width's rows stand
-    straight over it: the model's own .71 ±.03 with SET-SCREW BOSS and,
-    the side walls being drafted from there, AT UNDERSIDE; the tap callout's
+    straight over it: the model's own .71 ±.03 with SET-SCREW BOSS (the
+    walls are plumb, so the row names no station); the tap callout's
     leader leaves under the right extension line's foot and the Ø10.0 spot
     face's under the left one, each an ink clearance off, and the spot
     leader's run over the part stays inside the leader-over-part detour
@@ -2547,7 +2521,7 @@ def test_knife_hanger_is_a_plain_10_clearance_e_drill_hole() -> None:
 
 def test_crossbar_median_control_cancels_the_socket_station_chain() -> None:
     # Owner ruling 2026-11-06: the #10 axes on D within ⌖.010|D, the drilled
-    # row's ±.005.  D is the median plane of both as-cast crossbar sides
+    # row's ±.005.  D is the median plane of both as-welded crossbar sides
     # (owner ruling B5), so a side stands half the least .99 -.03 from it.
     assert spec.HANGER_CROSSBAR_CENTER_ZONE == pytest.approx(0.254)  # .010
     assert spec.HANGER_CROSSBAR_CENTER_TOL == pytest.approx(0.127)
@@ -2639,7 +2613,7 @@ def test_retired_cast_datum_frame_leaves_no_trace() -> None:
 
 def test_sockets_hold_position_to_each_other_square_to_the_faced_underside() -> None:
     """The 4X socket pattern stands ⌖Ø.010|A, square to the faced underside
-    and to each other; the casting's ⌖Ø.06|E|F|G frame (owner rulings D2 and
+    and to each other; the former ⌖Ø.06|E|F|G frame (owner rulings D2 and
     D6, #2333) went with its datum targets (#3891 Q18 A).  Datum B (D3), the
     pattern the rail webs and bosses are held to, hangs on the frame."""
     assert spec.GEOMETRIC_TOLERANCES_IN["tube socket pattern position"] == ".010"
@@ -3235,7 +3209,7 @@ def test_ream_sketch_holds_two_driven_circles_and_prints_no_band() -> None:
     # prints the .1240 reamer's size and no band (drawing-guidelines rule 4,
     # form 3: the MHA-SM-VN-53 dowel is the gauge); REAM_H7 stays the
     # analysis band, and on it the press holds; the symmetric band is the
-    # as-cast dimensions' alone.
+    # as-welded dimensions' alone.
     from _fit_deviations import deviations
     import sm_vn_knife_mount_dowel_spec as dowel
 
@@ -3468,7 +3442,7 @@ def test_hanger_walls_meet_the_target_after_drift() -> None:
     clearance_r = spec.HANGER_CLEARANCE_DIA_MAX/2
     off = spec.HANGER_PIN_X_TOL
 
-    # D is the median of both as-cast sides: each stands half the least
+    # D is the median of both as-welded sides: each stands half the least
     # .99 -.03 from it (owner ruling B5).
     outer_loss = spec.AS_WELDED_BAND / 2.0
     walls = {
@@ -3515,23 +3489,23 @@ def test_hanger_walls_meet_the_target_after_drift() -> None:
     # ream sits across the line at its implied-zero .XXX off the screw axis.
     # The nearer station (the rear one since #1038 moved the front one .25
     # out) stands at its .XXX from the rear sockets' axis (#2628 (d)); a
-    # pocket end stands two as-cast bands out (its station from the front
+    # pocket end stands two as-welded bands out (its station from the front
     # socket and the chained length), and the rear axis stands the socket
     # pattern's Ø.010 refinement off the front one.
     pocket = part.BAR_POCKET_HOLE_WALLS
-    cast = spec.AS_WELDED_BAND
+    welded = spec.AS_WELDED_BAND
     assert part._POCKET_STATION == pytest.approx(
         min(abs(part.STUD_Z_FRONT), abs(part.STUD_Z_REAR))
         - spec.PRINTED_LINEAR_BAND_MM[3]
         - spec.SOCKET_PATTERN_ZONE
     )
-    assert part._POCKET_END == pytest.approx(part.BAR_POCKET_Z + 2.0 * cast)
+    assert part._POCKET_END == pytest.approx(part.BAR_POCKET_Z + 2.0 * welded)
     station = part._POCKET_STATION - part._POCKET_END
     assert set(pocket) == {"hanger clearance hole", "dowel ream", "dowel knockout"}
     assert pocket["hanger clearance hole"] == pytest.approx(
         station
         - clearance_r
-        - per_mm * (spec.HANGER_GRIP + spec.HANGER_GRIP_TOL - (part.FLANGE - cast))
+        - per_mm * (spec.HANGER_GRIP + spec.HANGER_GRIP_TOL - (part.FLANGE - welded))
     )
     assert pocket["dowel ream"] == pytest.approx(station - off - ream_r - drift)
     assert pocket["dowel knockout"] == pytest.approx(
@@ -4942,7 +4916,7 @@ def test_side_rail_web_text_stands_beside_its_own_section() -> None:
 
 def test_flange_widths_are_plumb_and_need_no_station() -> None:
     """The weldment's flange rims are plumb (#3891 Q18 A), so the 1.50 and
-    1.35 flange widths hold top to bottom and say no station: the casting's
+    1.35 flange widths hold top to bottom and say no station: the former
     AT FACED TOP row (owner ruling D1, #2333) is gone, and with it the
     half row pitch it lifted each text point."""
     callouts = {
@@ -5104,7 +5078,7 @@ def test_crossbar_pocket_depth_stands_between_the_side_rail_and_the_t() -> None:
     from _layout_geometry import Box, Segment, segment_box_distance, segment_box_overlap_length
 
     # Owner ruling B2 (#2333): the depth, the length and the front end's
-    # station are the model's own as-cast dimensions, each with its ±.03.
+    # station are the model's own as-welded dimensions, each with its ±.03.
     assert drawing.CROSSBAR_SECTION_KEEP["PocketDepth"] == drawing.CROSSBAR_POCKET_DEPTH_LINE_XY
     assert drawing.CROSSBAR_SECTION_CALLOUTS["PocketDepth"] == "2X POCKET"
     assert drawing.UNDERSIDE_KEEP["PocketLength"] == drawing.POCKET_LENGTH_TEXT_XY
@@ -5123,7 +5097,7 @@ def test_crossbar_pocket_depth_stands_between_the_side_rail_and_the_t() -> None:
     )
     assert drawing.POCKET_FROM_SOCKET_LINE_XY[0] == drawing.POCKET_LENGTH_TEXT_XY[0]
     assert drawing.SHEET_FRAME[0] < drawing.POCKET_FROM_SOCKET_LINE_XY[0]
-    # The pocket is the .XXX grip less the flange, so its as-cast band prints
+    # The pocket is the .XXX grip less the flange, so its as-welded band prints
     # at the grip's places; no sheet-derived reference states it any more.
     assert spec.DRAWING_PRECISION["BarPockets"] == {"PocketDepth": spec.HANGER_GRIP_PLACES}
     assert "crossbar pocket depth" not in spec.DRAWING_REFERENCE_PRECISION
@@ -5192,11 +5166,11 @@ def test_keeper_feet_stay_on_the_faced_rail_top_and_keep_their_ligaments() -> No
     # (.06 + .01).  The flange's faces and the web's median each stand off
     # the rail's socket-axis line: half the flange's ±.03 and half the web's
     # ⌖.06 zone.
-    cast = spec.AS_WELDED_BAND
+    welded = spec.AS_WELDED_BAND
     chamfer_places = spec.DRAWING_REFERENCE_PRECISION["top rim chamfer"]
     foot_places = keeper.DRAWING_PRECISION["Foot"]["Depth"]
-    half_flange = (part.RAIL_W_SIDE - cast) / 2.0
-    median = part.RAIL_WEB_POSITION_ZONE / 2.0 + cast / 2.0
+    half_flange = (part.RAIL_W_SIDE - welded) / 2.0
+    median = part.RAIL_WEB_POSITION_ZONE / 2.0 + welded / 2.0
     offset = (
         abs(part._keeper_printed(keeper.KEEPER_FITUP_X_FROM_WEB_MM, keeper.KEEPER_FITUP_PLACES))
         + keeper.KEEPER_FITUP_X_BAND_MM
