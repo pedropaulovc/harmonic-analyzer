@@ -107,6 +107,7 @@ METRIC_MARKINGS: dict[str, dict[str, str]] = {
         "{{process.dti_x0_mm:.3f}} mm": _DTI,
         "{{process.pin_level_dti_mm:.2f}} mm": _DTI,
     },
+    "fr_tube_frame": {"its reticle in .1 mm divisions": "the bought 10x loupe's own reticle marking"},
     "dt_pinion_bracket": _CHAMFER,
     "dt_pinion_pivot_block": _CHAMFER,
     "mg_magnifying_bracket": _CHAMFER,
