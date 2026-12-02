@@ -146,10 +146,14 @@ CHUCK_STANDOFF_MIN = (
 )
 CHUCK_STANDOFF_SET = math.ceil(CHUCK_STANDOFF_MIN / INCH * 100.0 - 1e-9) / 100.0 * INCH
 # Grip: the keyed arbor's Ø.61 from the 5/8 cold-finished bar, turned with
-# the seat in one chucking; the jaws hold at least CHUCK_GRIP_MIN of it. It
-# runs to the shoulder: no neck, since the blanks' root stands far over it.
+# the seat in one chucking. It runs to the shoulder: no neck, since the
+# blanks' root stands far over it. The jaws hold at least CHUCK_GRIP_MIN of
+# it, .10 less than the keyed arbor's .75, so the whole arbor stays inside
+# the shop's 6 in calipers (its overall is read end to end) with the thread
+# long enough for its designation on the sheet.
 GRIP_DIA = kit.GRIP_DIA
-CHUCK_GRIP_MIN = kit.CHUCK_GRIP_MIN
+CHUCK_GRIP_MIN = 0.65 * INCH
+CALIPER_RANGE = 6.0 * INCH
 STOCK_DIA = kit.STOCK_DIA
 STANDOFF = 1.50 * INCH
 SHOULDER_Z = CHUCK_GRIP_MIN + STANDOFF
@@ -212,6 +216,8 @@ RELIEF_WIDTH_MIN = (RELIEF_END - _XX) - (PILOT_END + _XX)
 if RELIEF_WIDTH_MIN < THREAD_PITCH:
     raise AssertionError("the thread relief is under one pitch (rule 16)")
 OVERALL_LENGTH = SHOULDER_Z + ARBOR_END
+if OVERALL_LENGTH + _XX > CALIPER_RANGE + 1e-9:
+    raise AssertionError("the overall no longer reads in the 6 in calipers")
 if GRIP_DIA + _XX > STOCK_DIA - 0.002 * INCH:
     raise AssertionError("the grip's Ø.61 does not clean up 5/8 stock")
 if (SHOULDER_GROOVE_DIA - _XX) - (RELIEF_DIA + _XX) < 0.001 * INCH:

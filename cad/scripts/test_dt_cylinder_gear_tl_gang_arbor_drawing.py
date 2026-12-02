@@ -147,7 +147,7 @@ def test_the_stations_and_volume_close_on_the_sections() -> None:
         (spec.THREAD_MAJOR, spec.ARBOR_END - spec.RELIEF_END),
     ]
     assert sum(length for _dia, length in lengths) == pytest.approx(spec.OVERALL_LENGTH)
-    assert spec.OVERALL_LENGTH == pytest.approx(6.05 * INCH)
+    assert spec.OVERALL_LENGTH == pytest.approx(5.95 * INCH)
     turned = sum(math.pi / 4.0 * dia**2 * length for dia, length in lengths)
     assert spec.TURNED_VOLUME == pytest.approx(turned, rel=1e-9)
     assert 0.0 < spec.FINISHED_VOLUME < spec.TURNED_VOLUME

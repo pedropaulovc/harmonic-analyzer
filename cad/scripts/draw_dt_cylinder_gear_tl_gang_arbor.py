@@ -316,7 +316,7 @@ requirement(
     precision={"dia": _P["ShoulderGrooveDia"], "width": _P["ShoulderGrooveWidth"]},
 )
 
-# Sheet metres. The 6.05 arbor at 2:1 spans 307 mm of the B sheet, its grip
+# Sheet metres. The 5.95 arbor at 2:1 spans 302 mm of the B sheet, its grip
 # end right, high on the sheet so its five length tiers end above the field
 # where detail A (lower left, the note block under its label) and the
 # isometric (lower right, over the title block) stand. Nothing stands in the
