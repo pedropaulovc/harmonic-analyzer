@@ -102,12 +102,11 @@ from _document_units import apply_package_model_units
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
 from _package_units import drawing_unit
 from _dimensions import drive_dimension, name_dimensions, set_global
-from _drafted_extrude import (
-    assert_drafted,
-    drafted_extrude,
-    drafted_forms,
+from _offset_extrude import (
+    assert_undrafted,
     name_feature_dimensions,
-    set_draft_angle_tolerance,
+    offset_extrude,
+    offset_forms,
 )
 from _drill_point_cut import cut_drill_point, drill_point_volume
 from _feature_tree import name_last_feature
@@ -150,8 +149,8 @@ from _gtol_face_resolve import resolve_faces
 from _part_pmi import author_part_pmi
 from _named_views import name_octant_views
 from fr_top_frame_spec import (
-    AS_CAST_BAND,
-    AS_CAST_DIMENSIONS,
+    AS_WELDED_BAND,
+    AS_WELDED_DIMENSIONS,
     BORE_DIA,
     BOSS_ABOVE,
     BOSS_DIA,
@@ -167,15 +166,6 @@ from fr_top_frame_spec import (
     KEEPER_BOSS_RELIEF_PLACES,
     KEEPER_BOSS_RELIEF_ROOT_R_MAX,
     DRAWING_REFERENCE_PRECISION,
-    DRAFT_ADDED_DEG_MIN,
-    DRAFT_ANGLE_DIMENSIONS,
-    DRAFT_DEG,
-    DRAFT_DEG_MAX,
-    DRAFT_DEG_MIN,
-    DRAFT_TAKEN_OUT_ON_UNNAMED_FACES,
-    DATUM_TARGET_BARREL_HEIGHT,
-    DATUM_TARGET_BOTTOM_RADIUS,
-    DRAFT_TAN,
     EDGE_CHAMFER,
     FLANGE_THICKNESS_MM,
     HANGER_CROSSBAR_WIDTH,
@@ -189,12 +179,13 @@ from fr_top_frame_spec import (
     HUB_SET_BOSS_W,
     HUB_SET_SPOT_DIA,
     HUB_SET_SPOT_FROM_AXIS,
-    HUB_SET_SPOT_PLACES,
+    HUB_SET_FROM_AXIS_BAND,
+    HUB_SET_FROM_AXIS_DIMENSIONS,
     RAIL_SECTION_X,
     RAIL_WEB_POSITION_ZONE,
     BOSS_POSITION_ZONE,
     SIDE_SECTION_Z,
-    SOCKET_PATTERN_REFINEMENT_ZONE,
+    SOCKET_PATTERN_ZONE,
     HANGER_WASHER,
     HANGER_WASHER_FLOAT_MAX,
     HANGER_WASHER_CONCENTRIC_ANNULUS_MIN,
@@ -227,7 +218,6 @@ from fr_top_frame_spec import (
     STUD_Z_REAR,
     KEEPER_TAP_CALLOUT_PRECISION,
     KEEPER_TAP_DRILL_WANDER_DEG,
-    KEEPER_TAP_WALL_ACCEPTED_MM,
     DRILL_DRIFT_PER_MM,
     PRINTED_DRILLED_HOLE_PLUS_MM,
     PRINTED_LINEAR_BAND_MM,
@@ -239,6 +229,7 @@ from fr_top_frame_spec import (
     RING_HEIGHT,
     SURFACE_FINISHES,
     WEB_T,
+    CROSSBAR_WEB_T,
 )
 from _cone_axis_constants import (
     FRAME_COLUMN_Z_CENTER,
@@ -255,6 +246,7 @@ from fr_frame_attachment_spec import (
     TOP_SCREW_SEAT_Z,
 )
 from fr_frame_cross_screw import (
+    CROSS_SCREW_MAJOR,
     FAR_WALL_ENGAGEMENT_FLOOR_MM,
     NEAR_WALL_CLEARANCE_DIAMETER,
     NEAR_WALL_CLEARANCE_FIT,
@@ -302,7 +294,7 @@ from ch_keeper_fitup import FACE_DEVIATIONS_MM as KEEPER_FACE_DEVIATIONS_MM
 import _telemetry
 
 PART_NAME = "fr-top-frame"
-MATERIAL = "Gray Cast Iron"  # green-painted casting like the base
+MATERIAL = "Plain Carbon Steel"  # AISI 1018 bar, welded; see _appearance.apply_material
 
 # --- Plan geometry (machine == part-local x/z; part y = machine y - TOP_FRAME_MID_Y)
 #
@@ -372,80 +364,15 @@ BAR_X0, BAR_X1 = (
 )
 GUSSET = 18.034  # .71 plan gusset legs at the four rail junctions
 
-# --- Cast datum targets (owner rulings B6 and D2, #2333) ---------------------
-# Six fixture points for the first cut: E1-E3 on three corner-boss bottoms
-# (DATUM_TARGET_BOTTOM_RADIUS from each socket axis; E1-E3 hypotenuse clears the
-# frame centre by CAST_DATUM_E_MARGIN = 13.9 on the hub side). F1/F2 sit on the
-# rear barrels' rear generators and G1 on the rear-west barrel's west generator
-# (owner ruling D2), DATUM_TARGET_BARREL_HEIGHT above boss bottom. Taken-out
-# barrel draft (D1) places F and G planes DATUM_TARGET_BARREL_R off the socket
-# axes; their corner is the hole-table origin, and datum D prints from G.
 BOSS_BOTTOM_Y = -(HALF_H + BOSS_BELOW)  # -24.6761
-DATUM_TARGET_Y = BOSS_BOTTOM_Y + DATUM_TARGET_BARREL_HEIGHT  # -21.3741
-DATUM_TARGET_BARREL_R = BOSS_DIA / 2.0 - (HALF_H - DATUM_TARGET_Y) * DRAFT_TAN  # 21.0953
-CAST_DATUM_TARGETS: dict[str, tuple[float, float, float]] = {
-    "E1": (COLUMN_X, BOSS_BOTTOM_Y, REAR_COLUMN_Z - DATUM_TARGET_BOTTOM_RADIUS),
-    "E2": (-COLUMN_X - DATUM_TARGET_BOTTOM_RADIUS, BOSS_BOTTOM_Y, REAR_COLUMN_Z),
-    "E3": (-COLUMN_X, BOSS_BOTTOM_Y, FRONT_COLUMN_Z - DATUM_TARGET_BOTTOM_RADIUS),
-    "F1": (COLUMN_X, DATUM_TARGET_Y, REAR_COLUMN_Z + DATUM_TARGET_BARREL_R),
-    "F2": (-COLUMN_X, DATUM_TARGET_Y, REAR_COLUMN_Z + DATUM_TARGET_BARREL_R),
-    "G1": (COLUMN_X + DATUM_TARGET_BARREL_R, DATUM_TARGET_Y, REAR_COLUMN_Z),
-}
-CAST_DATUM_ORIGIN_XZ = (
-    COLUMN_X + DATUM_TARGET_BARREL_R,
-    REAR_COLUMN_Z + DATUM_TARGET_BARREL_R,
-)  # the F and G planes' corner: (218.0977, 133.1093)
-D_STATION = CAST_DATUM_ORIGIN_XZ[0] - HANGER_X  # 233.0977, 9.18 from G
+# Datum D (the crossbar's median, owner ruling B5) prints its station from
+# the west (A3-A4) socket axes, the pattern datum B's own line: 8.35.
+D_STATION = COLUMN_X - HANGER_X  # 212.0024
 # The construction line that carries D's station stands this far in front of
 # the frame's centre (6 past the front bosses), and the span that finds the
-# bar's median a step in front of that: the casting's rear is where the
-# datum-target symbols stand.
+# bar's median a step in front of that.
 D_STATION_LINE_Z = FRONT_COLUMN_Z - BOSS_DIA / 2.0 - 6.0  # -140.493
 D_STATION_SPAN_STEP = 5.0
-# A boss-bottom target keeps this much of the bottom's ring either side of
-# it, and a barrel target this much of the barrel's free band above and
-# below it: the ring runs from the socket bore to the bottom's edge break,
-# the band from that break's upper edge to the faced underside.
-DATUM_TARGET_LAND_MIN = 1.5
-_BOSS_BOTTOM_EDGE_R = (
-    BOSS_DIA / 2.0 - (RING_HEIGHT + BOSS_BELOW) * DRAFT_TAN - EDGE_CHAMFER
-)  # 19.456
-_BOSS_BOTTOM_BREAK_TOP_Y = BOSS_BOTTOM_Y + EDGE_CHAMFER * math.sin(
-    math.radians(45.0)
-) / math.sin(math.radians(45.0 - DRAFT_DEG)) * math.cos(math.radians(DRAFT_DEG))
-DATUM_TARGET_LANDS = (
-    DATUM_TARGET_BOTTOM_RADIUS - BORE_DIA / 2.0,  # 3.251
-    _BOSS_BOTTOM_EDGE_R - DATUM_TARGET_BOTTOM_RADIUS,  # 3.454
-    DATUM_TARGET_Y - _BOSS_BOTTOM_BREAK_TOP_Y,  # 1.723
-    -HALF_H - DATUM_TARGET_Y,  # 3.124
-)
-if min(DATUM_TARGET_LANDS) < DATUM_TARGET_LAND_MIN:
-    raise AssertionError(
-        f"a cast datum target stands {min(DATUM_TARGET_LANDS):.3f} mm from the "
-        f"edge of its face; needs {DATUM_TARGET_LAND_MIN:g}"
-    )
-
-
-def _e_triangle_margin() -> float:
-    """How far the frame's centre stands inside the E1-E2-E3 triangle, mm."""
-    points = [(x, z) for x, _y, z in (CAST_DATUM_TARGETS[k] for k in ("E1", "E2", "E3"))]
-    margins = []
-    for i in range(3):
-        (x0, z0), (x1, z1), (x2, z2) = points[i], points[(i + 1) % 3], points[(i + 2) % 3]
-        length = math.hypot(x1 - x0, z1 - z0)
-        side = ((x1 - x0) * (z2 - z0) - (z1 - z0) * (x2 - x0)) / length
-        centre = ((x1 - x0) * (0.0 - z0) - (z1 - z0) * (0.0 - x0)) / length
-        margins.append(centre if side > 0.0 else -centre)
-    return min(margins)
-
-
-CAST_DATUM_E_MARGIN = _e_triangle_margin()  # 13.91
-CAST_DATUM_E_MARGIN_MIN = 10.0
-if CAST_DATUM_E_MARGIN < CAST_DATUM_E_MARGIN_MIN:
-    raise AssertionError(
-        f"the frame's centre stands {CAST_DATUM_E_MARGIN:.2f} mm inside the E "
-        f"targets' triangle; needs {CAST_DATUM_E_MARGIN_MIN:g}"
-    )
 
 
 def swept_contours_disjoint(
@@ -572,38 +499,22 @@ LAND_MARGIN = 6.096  # .24 land pad past each gusset leg
 LAND_X0 = BAR_X0 - GUSSET - LAND_MARGIN  # -51.703; crossbar junction land pads
 LAND_X1 = BAR_X1 + GUSSET + LAND_MARGIN  # +21.703; front/rear inner faces
 # Crossbar T-section: flanking pockets over |z| <= BAR_POCKET_Z thin the bar to
-# WEB_T below FLANGE, stopping .24 short of the gusset legs (z +/-74.93) so the
+# CROSSBAR_WEB_T below FLANGE, stopping .24 short of the gusset legs (z +/-74.93) so the
 # full-depth hanger ends stay clear of pocket-end edge breaks.
-BAR_WEB_X0 = HANGER_X - WEB_T / 2.0  # -21.477
-BAR_WEB_X1 = HANGER_X + WEB_T / 2.0  # -8.523
+BAR_WEB_X0 = HANGER_X - CROSSBAR_WEB_T / 2.0  # -21.477
+BAR_WEB_X1 = HANGER_X + CROSSBAR_WEB_T / 2.0  # -8.523
 BAR_POCKET_Z = 68.834  # 2.71: pocket length 5.42; its end from the socket axis flows through
 
-# --- Draft (owner ruling B1, #2333) -------------------------------------------
-# All drag faces lean DRAFT_DEG toward the cast underside. Added draft holds
-# nominal on the underside (webs, crossbar, gussets, lands, hub rib, V-gussets,
-# set-boss sides); taken-out draft holds nominal on the faced top (flange rims,
-# corner-boss barrels, set-boss face) or underside (hub boss barrel). Land and
-# hub-rib faces continuing a taken-out rim are sketched offset by RIM_RECEDE on
-# the underside so they stay coplanar with the rim above. Proofs charge the
-# binding draft angle extreme.
-DRAFT_T = DRAFT_TAN
-RIM_RECEDE = RING_HEIGHT * DRAFT_T  # 1.2746, a rim face over the rail band
-LAND_FACE_Z0 = INNER_Z + RIM_RECEDE  # land window faces on the underside
-RIB_OUT_X0 = OUTER_X - RIM_RECEDE  # hub rib faces on the underside
-RIB_IN_X0 = INNER_X + RIM_RECEDE
 POCKET_H = RING_HEIGHT - FLANGE  # 28.37, underside to flange underside
 # Construction overruns, no printed meaning: the lands' web edge buried in
-# the web, the crossbar pockets' outer edge past the bar side (it must beat
-# the two faces' lean over the pocket), the V-gusset plate past its ramps.
+# the web, the crossbar pockets' outer edge past the bar side, the V-gusset
+# plate past its ramps.
 LAND_WEB_BURY = 1.0
 BAR_POCKET_OVERRUN = 3.0
-if BAR_POCKET_OVERRUN <= 2.0 * POCKET_H * DRAFT_T:
-    raise AssertionError("crossbar pocket overrun shorter than its faces' lean")
 HUB_GUSSET_BOTTOM_Y = -HALF_H - HUB_BOSS_DROP
 HUB_GUSSET_PLATE_HALF = HUB_GUSSET_HALF_OUT + 2.0
-SET_BOSS_FACE_X0 = SET_BOSS_FACE_X + RIM_RECEDE  # the cast face on the underside
-SET_BOSS_INNER_X0 = -RIB_OUT_X0 + 2.0  # its sketch edge, inside the rib
-SET_BOSS_PROUD = -SET_BOSS_FACE_X - OUTER_X  # 6.985 past the rail face, constant
+SET_BOSS_INNER_X0 = -OUTER_X + 2.0  # its sketch edge, inside the rib
+SET_BOSS_PROUD = -SET_BOSS_FACE_X - OUTER_X  # 6.985 past the rail face
 
 # Flange corner crops (user ruling 2026-10-14): R22.479 corner bosses stop short
 # of the rectangular flange corners (25.60 from each boss axis), so one triangle
@@ -628,52 +539,40 @@ def _printed_nominal(value: float, places: int) -> float:
     return value + (lower + upper) / 2.0
 
 
-def _tan(deg: float) -> float:
-    return math.tan(math.radians(deg))
+def _welded_limit(value: float, sign: float) -> float:
+    """``value`` at the far (``sign`` > 0) or near limit of its as-welded band
+    (owner ruling B2: ±.03 on every printed dimension with an end the welding
+    can move)."""
+    return value + math.copysign(AS_WELDED_BAND, sign)
 
 
-DRAFT_T_MIN = _tan(DRAFT_DEG_MIN)  # 1°, the shallowest taken-out face
-DRAFT_T_MAX = _tan(DRAFT_DEG_MAX)  # 3°, the steepest face
-DRAFT_T_ADDED_MIN = _tan(DRAFT_ADDED_DEG_MIN)  # 2°, an added face's least
+# The least printed barrel, plumb from the faced top to the boss bottom.
+CORNER_CROP_BOSS_R_MIN = _welded_limit(BOSS_DIA, -1.0) / 2.0  # 22.098
 
 
-def _cast_limit(value: float, sign: float) -> float:
-    """``value`` at the far (``sign`` > 0) or near limit of its as-cast band
-    (owner ruling B2: ±.03 on every printed dimension with an as-cast end)."""
-    return value + math.copysign(AS_CAST_BAND, sign)
-
-
-# The barrels are taken out: the least Ø1.77 stands on the faced top plane
-# and narrows below it, steepest at 3°, to the flange underside.
-CORNER_CROP_BOSS_R_TOP_MIN = _cast_limit(BOSS_DIA, -1.0) / 2.0  # 22.098
-CORNER_CROP_BOSS_R_MIN = CORNER_CROP_BOSS_R_TOP_MIN - FLANGE * DRAFT_T_MAX  # 21.672
-
-
-def _cast_face_offsets(extent: float, pitch: float) -> tuple[float, float]:
+def _welded_face_offsets(extent: float, pitch: float) -> tuple[float, float]:
     """Least and greatest offset of an outer flange face from its boss axis on
     the faced top.
 
     The plan centres the rail flange extents on the socket pattern, so each
     outer face stands half the extent less half the socket pitch off its
-    boss's axis.  Face and barrel are one pattern's: half the extent's
-    as-cast band at each face, plus the barrel's own as-cast station.
+    boss's axis.  Each rail is welded to its bosses: half the extent's
+    as-welded band at each face, plus the barrel's own as-welded station.
     """
     offset = (extent - pitch) / 2.0
-    return offset - AS_CAST_BAND, offset + AS_CAST_BAND
+    return offset - AS_WELDED_BAND, offset + AS_WELDED_BAND
 
 
 CORNER_CROP_FACE_OFFSETS = {
-    "side": _cast_face_offsets(2.0 * OUTER_X, 2.0 * COLUMN_X),  # 16.383 .. 17.907
-    "front/rear": _cast_face_offsets(
+    "side": _welded_face_offsets(2.0 * OUTER_X, 2.0 * COLUMN_X),  # 16.383 .. 17.907
+    "front/rear": _welded_face_offsets(
         2.0 * OUTER_Z, 2.0 * abs(FRONT_COLUMN_Z)
     ),  # 18.288 .. 19.812
 }
-# On the flange underside the taken-out faces have receded at least their
-# 1° lean over the flange; the chord's ends stand where those farthest faces
-# cross the smallest barrel there.
-_CROP_SIDE_FACE_MAX = CORNER_CROP_FACE_OFFSETS["side"][1] - FLANGE * DRAFT_T_MIN
-_CROP_FR_FACE_MAX = CORNER_CROP_FACE_OFFSETS["front/rear"][1] - FLANGE * DRAFT_T_MIN
-# The chord's ends, as plan offsets (x, z) from the boss axis outward.
+# The chord's ends stand where the farthest faces cross the smallest barrel,
+# as plan offsets (x, z) from the boss axis outward.
+_CROP_SIDE_FACE_MAX = CORNER_CROP_FACE_OFFSETS["side"][1]
+_CROP_FR_FACE_MAX = CORNER_CROP_FACE_OFFSETS["front/rear"][1]
 _CROP_SIDE_END = (
     _CROP_SIDE_FACE_MAX,
     math.sqrt(CORNER_CROP_BOSS_R_MIN**2 - _CROP_SIDE_FACE_MAX**2),
@@ -697,8 +596,8 @@ def _crop_chord_x(z: float) -> float:
     return _CROP_FR_END[0] - (z - _CROP_FR_END[1]) / _CROP_SLOPE
 
 
-# The sketched triangle: apex past the farthest plan corner on the faced top,
-# then the chord carried past the farthest side and front/rear faces.
+# The sketched triangle: apex past the farthest plan corner, then the chord
+# carried past the farthest side and front/rear faces.
 _CROP_APEX = (
     CORNER_CROP_FACE_OFFSETS["side"][1] + CORNER_CROP_OVERRUN,
     CORNER_CROP_FACE_OFFSETS["front/rear"][1] + CORNER_CROP_OVERRUN,
@@ -708,28 +607,18 @@ CORNER_CROP_TRIANGLE = (
     (_CROP_APEX[0], _crop_chord_z(_CROP_APEX[0])),
     (_crop_chord_x(_CROP_APEX[1]), _CROP_APEX[1]),
 )
-# The printed web stays clear of the triangle at every height: its outer
-# face stands at most half the thickest web, its median's offset and its
-# steepest added lean at the flange underside off the boss axis, and the
+# The printed web stays clear of the triangle: its outer face stands at most
+# half the thickest web and its median's offset off the boss axis, and the
 # chord passes outside that web corner.
 CORNER_CROP_WEB_FACE_MAX = (
-    _cast_limit(WEB_T, 1.0) / 2.0
-    + RAIL_WEB_POSITION_ZONE / 2.0
-    + POCKET_H * DRAFT_T_MAX
-)  # 9.106
-# Every printed face position, on the faced top and on the flange
-# underside, crosses the chord inside that level's smallest barrel.
-_CROP_LEVELS = (
-    (CORNER_CROP_BOSS_R_TOP_MIN, 0.0, 0.0),
-    (CORNER_CROP_BOSS_R_MIN, FLANGE * DRAFT_T_MAX, FLANGE * DRAFT_T_MIN),
-)
+    _welded_limit(WEB_T, 1.0) / 2.0 + RAIL_WEB_POSITION_ZONE / 2.0
+)  # 8.763
+# Every printed face position crosses the chord inside the smallest barrel.
 if not (
     math.hypot(RAIL_W_SIDE / 2.0, RAIL_W_FR / 2.0) > BOSS_DIA / 2.0
     and all(
-        math.hypot(side - recede, _crop_chord_z(side - recede)) <= radius + 1e-9
-        and math.hypot(_crop_chord_x(fr - recede), fr - recede) <= radius + 1e-9
-        for radius, steep, shallow in _CROP_LEVELS
-        for recede in (steep, shallow)
+        math.hypot(side, _crop_chord_z(side)) <= CORNER_CROP_BOSS_R_MIN + 1e-9
+        and math.hypot(_crop_chord_x(fr), fr) <= CORNER_CROP_BOSS_R_MIN + 1e-9
         for side in CORNER_CROP_FACE_OFFSETS["side"]
         for fr in CORNER_CROP_FACE_OFFSETS["front/rear"]
     )
@@ -747,7 +636,7 @@ THROUGH_CUT_DEPTH = 110.0  # mid-plane total; > boss stack (47.3)
 # Convention (2026-08-03): chamfer external edges, fillet internal junctions.
 # User ruling 2026-10-14: 1/16 in x 45 (EDGE_CHAMFER) on external convex edges,
 # top and bottom, except edges excluded by _external_edge_breaks.
-ROOT_FILLET_R = 3.048  # .12 internal web/flange T-root blends (cast root, ch19 img04)
+ROOT_FILLET_R = 3.048  # .12 internal web/flange T-root blends, milled before welding
 # Guards charge the printed worst chamfer leg (1.778 at .XX); picks and volumes
 # use the nominal model leg.
 _EDGE_BREAK_PLACES = DRAWING_REFERENCE_PRECISION["top rim chamfer"]
@@ -756,9 +645,9 @@ EDGE_BREAK_PRINTED_MAX = _printed_limit(EDGE_CHAMFER, _EDGE_BREAK_PLACES, 1.0)  
 # Least land two separate edge-break features may leave between their faces.
 EDGE_BREAK_SLIVER_MIN = 0.1
 # Print-worst reach of a finished edge-break band into the underside: the
-# edge off its nominal by two as-cast bands (as the pocket end: its station
+# edge off its nominal by two as-welded bands (as the pocket end: its station
 # from the front socket and its chained length) and the printed worst leg.
-_EDGE_LOCATION_BAND = 2.0 * AS_CAST_BAND
+_EDGE_LOCATION_BAND = 2.0 * AS_WELDED_BAND
 KNIFE_SEAT_EDGE_BREAK_MIN_CLEARANCE = 0.5
 # Owner ruling 2026-11-07 (RV-04): edges skipped by _external_edge_breaks take
 # the title-block .010 break (radius or chamfer), staying inside the knife
@@ -774,11 +663,10 @@ if TITLE_BLOCK_EDGE_BREAK_MAX >= KNIFE_SEAT_EDGE_BREAK_MIN_CLEARANCE:
 # .02 x 45 top-end bore lead-ins (sized for K5 keeper relief #1038 / PR #2599
 # so west boss top keeps KEEPER_RELIEF_RECESS_MOUTH_LAND); low ends take .010.
 BORE_CHAMFER = 0.508
-# Owner ruling B4: the set boss's cast face stands .95 from the bore axis on
-# the faced top (its as-cast band) and recedes below it at its taken-out
-# draft, while the machined spot face prints .83 (.XX).  The spot face's
-# deepest point, the axis low in its band and the widest spot, sits on the
-# least stock at the steepest draft; that stock stays positive.
+# Owner ruling B4: the set boss's face stands .95 from the bore axis, plumb,
+# and the spot face .83 (#3891 Q47 A: both cut on the east-rail piece before
+# welding, both ±.04 from the bore drilled after it).  The spot face's floor
+# keeps stock under the boss face at both far limits.
 _SET_SPOT_R_MAX = (
     HUB_SET_SPOT_DIA
     + PRINTED_LINEAR_BAND_MM[DRAWING_PRECISION["SetSpotProfile"]["SetSpotDia"]]
@@ -786,22 +674,20 @@ _SET_SPOT_R_MAX = (
 _SET_AXIS_BAND = PRINTED_LINEAR_BAND_MM[
     DRAWING_REFERENCE_PRECISION["set screw axis from rail top"]
 ]
-SET_SPOT_STOCK_MIN = (
-    _cast_limit(HUB_SET_BOSS_FROM_AXIS, -1.0)
-    - (SCREW_AXIS_BELOW_RAIL_TOP + _SET_AXIS_BAND + _SET_SPOT_R_MAX) * DRAFT_T_MAX
-    - (HUB_SET_SPOT_FROM_AXIS + PRINTED_LINEAR_BAND_MM[HUB_SET_SPOT_PLACES])
-)  # 0.794, .031
+SET_SPOT_STOCK_MIN = (HUB_SET_BOSS_FROM_AXIS - HUB_SET_FROM_AXIS_BAND) - (
+    HUB_SET_SPOT_FROM_AXIS + HUB_SET_FROM_AXIS_BAND
+)  # 1.016, .040
 if SET_SPOT_STOCK_MIN <= 0.0:
     raise AssertionError(
-        f"set-screw spot face has no stock under the cast face: {SET_SPOT_STOCK_MIN:.3f}"
+        f"set-screw spot face has no stock under the boss face: {SET_SPOT_STOCK_MIN:.3f}"
     )
-# The spot face keeps a land inside its cast face's edge breaks
+# The spot face keeps a land inside its boss face's edge breaks
 # (drawing-guidelines.md rule 17 (walls and webs)): each break's printed worst
 # leg past the least stock reaches the spot's floor, round the widest spot
 # across the narrowest boss and from the faced top and underside.
 _SET_SPOT_BREAK_REACH = EDGE_BREAK_PRINTED_MAX - SET_SPOT_STOCK_MIN  # 0.984
 SET_SPOT_LAND_MIN = {
-    "across the boss": _cast_limit(HUB_SET_BOSS_W, -1.0) / 2.0
+    "across the boss": _welded_limit(HUB_SET_BOSS_W, -1.0) / 2.0
     - _SET_SPOT_BREAK_REACH
     - _SET_SPOT_R_MAX,  # 2.572
     "under the faced top": SCREW_AXIS_BELOW_RAIL_TOP
@@ -821,37 +707,44 @@ for _label, _land in SET_SPOT_LAND_MIN.items():
             f"land {_land:.3f}"
         )
 # Owner ruling B4: the full-height boss's face projects past the east corner
-# bosses' tangent line by .065 nominal (the hole-table origin is the west/rear
-# F-G corner, so nothing locates on the east tangent any more): negative.
+# bosses' tangent line by .065 nominal (nothing locates on the east tangent):
+# negative.
 SET_BOSS_FACE_TANGENT_MARGIN = BOSS_DIA / 2.0 - HUB_SET_BOSS_FROM_AXIS  # -1.651
 if abs(GOOSENECK_X + COLUMN_X) > 1e-9:
     raise AssertionError("the set-screw boss is not on the east bosses' axis line")
-# Edge-break eligibility is judged at print limits (owner rulings B1/B2): edges
+# Edge-break eligibility is judged at print limits (owner ruling B2): edges
 # too short or on a flange shelf too narrow for the worst .06 leg plus sliver
 # land stay unbroken at .06 (_external_edge_breaks) and take the .010 break.
-# T-flange shelf check charges narrowest flange (steepest taken-out draft),
-# thickest web (steepest added draft), web position (⌖.06), face band, and
-# max R.12 root: rails keep 3.04 and 4.94, crossbar keeps none (stays unbroken).
-_ROOT_R_PRINTED_MAX = _cast_limit(ROOT_FILLET_R, 1.0)  # 3.810
+# T-flange shelf check charges the narrowest flange, the thickest web, the
+# web position (⌖.06), the face band and the largest R.12 root.
+_ROOT_R_PRINTED_MAX = _welded_limit(ROOT_FILLET_R, 1.0)  # 3.810
 
 
-def _t_flange_shelf_printed_min(width: float, median_offset: float) -> float:
-    flange_half = _cast_limit(width, -1.0) / 2.0 - FLANGE * DRAFT_T_MAX
-    web_half = _cast_limit(WEB_T, 1.0) / 2.0 + POCKET_H * DRAFT_T_MAX
+def _t_flange_shelf_printed_min(
+    width: float, web: float, median_offset: float
+) -> float:
+    flange_half = _welded_limit(width, -1.0) / 2.0
+    web_half = _welded_limit(web, 1.0) / 2.0
     return flange_half - web_half - median_offset - _ROOT_R_PRINTED_MAX
 
 
-_RAIL_WEB_MEDIAN_OFFSET = RAIL_WEB_POSITION_ZONE / 2.0 + AS_CAST_BAND / 2.0
+_RAIL_WEB_MEDIAN_OFFSET = RAIL_WEB_POSITION_ZONE / 2.0 + AS_WELDED_BAND / 2.0
 T_FLANGE_SHELF_PRINTED_MIN = {
-    "side rail": _t_flange_shelf_printed_min(RAIL_W_SIDE, _RAIL_WEB_MEDIAN_OFFSET),
-    "front/rear rail": _t_flange_shelf_printed_min(RAIL_W_FR, _RAIL_WEB_MEDIAN_OFFSET),
-    "crossbar": _t_flange_shelf_printed_min(BAR_X1 - BAR_X0, AS_CAST_BAND),
+    "side rail": _t_flange_shelf_printed_min(
+        RAIL_W_SIDE, WEB_T, _RAIL_WEB_MEDIAN_OFFSET
+    ),
+    "front/rear rail": _t_flange_shelf_printed_min(
+        RAIL_W_FR, WEB_T, _RAIL_WEB_MEDIAN_OFFSET
+    ),
+    "crossbar": _t_flange_shelf_printed_min(
+        BAR_X1 - BAR_X0, CROSSBAR_WEB_T, AS_WELDED_BAND
+    ),
 }
 # Hub rib outer bottom stubs either side of set-screw boss (4.953 nominal,
 # 4.191 min at print limits) clear the printed worst break legs at both ends,
 # joining the boss breaks into the rib chain.
 HUB_RIB_STUB_PRINTED_MIN = (
-    _cast_limit(HUB_RIB_W, -1.0) - _cast_limit(HUB_SET_BOSS_W, 1.0)
+    _welded_limit(HUB_RIB_W, -1.0) - _welded_limit(HUB_SET_BOSS_W, 1.0)
 ) / 2.0  # 4.191
 HUB_RIB_STUB_LAND_MIN = HUB_RIB_STUB_PRINTED_MIN - EDGE_BREAK_PRINTED_MAX  # 2.413
 if HUB_RIB_STUB_LAND_MIN < EDGE_BREAK_SLIVER_MIN:
@@ -873,9 +766,9 @@ if STUD_Z_REAR + HANGER_WASHER.OD_MAX / 2.0 >= INNER_Z + GUSSET:
 _PIN_HOLE_MAX_R = HANGER_PIN_HOLE_DIA_MAX / 2.0
 _CLEARANCE_MAX_R = HANGER_CLEARANCE_DIA_MAX / 2.0
 HANGER_REAM_DRIFT_MAX = DRILL_DRIFT_PER_MM * (HANGER_GRIP + HANGER_GRIP_TOL)  # 0.192
-# Datum D is the median of both as-cast crossbar side faces (owner ruling B5);
-# narrowest on the underside where added draft starts.
-HANGER_BAR_HALF_WIDTH_MIN = _cast_limit(BAR_X1 - BAR_X0, -1.0) / 2.0  # 12.192
+# Datum D is the median of both crossbar side faces (owner ruling B5), the
+# width at its as-welded least.
+HANGER_BAR_HALF_WIDTH_MIN = _welded_limit(BAR_X1 - BAR_X0, -1.0) / 2.0  # 12.192
 # A ream axis's least reach to its crossbar face: its #10 axis within the
 # ⌖.010|D centring of D, the ream at its .XXX station from that axis.
 _REAM_BAR_FACE_REACH = (
@@ -922,23 +815,22 @@ for _label, _value in (
 # Crossbar pockets (drawing-guidelines.md rule 17, print-worst): hanger holes
 # stay in the full-depth ends beyond the pocket ends. Rear station prints from
 # the rear socket axis (owner rulings D2 and 2026-11-20 (Pedro), #2628 (d));
-# pocket ends carry two as-cast bands (front station + chained length) plus
-# socket-pattern Ø.010 refinement, max hole size, and 0.3 deg underside drift.
+# pocket ends carry two as-welded bands (front station + chained length) plus
+# the socket pattern's Ø.010, max hole size, and 0.3 deg underside drift.
 HANGER_STATION_BAND = PRINTED_LINEAR_BAND_MM[3]
 _POCKET_STATION = (
     min(abs(STUD_Z_FRONT), abs(STUD_Z_REAR))
     - HANGER_STATION_BAND
-    - SOCKET_PATTERN_REFINEMENT_ZONE
+    - SOCKET_PATTERN_ZONE
 )
-_POCKET_END = BAR_POCKET_Z + 2.0 * AS_CAST_BAND  # 70.358
+_POCKET_END = BAR_POCKET_Z + 2.0 * AS_WELDED_BAND  # 70.358
 # The plain through hole's drift is greatest at the finished top, its
 # farthest printed height above the underside entry.
 HANGER_DRIFT_AT_TOP = DRILL_DRIFT_PER_MM * (HANGER_GRIP + HANGER_GRIP_TOL)
-# Fore/aft outer rail faces on the faced top, where the taken-out rims stand
-# at their nominal: the least as-cast width, half the band again for the
-# face's own station, and the socket pattern's Ø.010 refinement for the far
-# face measured from the other socket row.
-_FR_RAIL_HALF_WIDTH_MIN = _cast_limit(RAIL_W_FR, -1.0) / 2.0 - AS_CAST_BAND / 2.0
+# Fore/aft outer rail faces on the faced top: the least as-welded width, half
+# the band again for the face's own station, and the socket pattern's Ø.010
+# for the far face measured from the other socket row.
+_FR_RAIL_HALF_WIDTH_MIN = _welded_limit(RAIL_W_FR, -1.0) / 2.0 - AS_WELDED_BAND / 2.0
 # Match build_sm_summing_assembly.HANGER_SCREW_MISMATCH without importing a COM
 # recipe (owner ruling 2026-11-08 (Pedro), #2144 item 11.3, scheme S1). Along
 # dowel line: ream .XXX station, tap position radius (⌖|A|B|C▷; owner ruling
@@ -1003,7 +895,7 @@ _HANGER_WASHER_FRONT_END_WALL = min(
     station
     - FRONT_COLUMN_Z
     + _FR_RAIL_HALF_WIDTH_MIN
-    - SOCKET_PATTERN_REFINEMENT_ZONE
+    - SOCKET_PATTERN_ZONE
     - _HANGER_WASHER_Z_REACH
     for station in (STUD_Z_FRONT, STUD_Z_REAR)
 )
@@ -1081,7 +973,7 @@ BAR_POCKET_HOLE_WALLS = {
     "hanger clearance hole": _POCKET_STATION
     - _CLEARANCE_MAX_R
     - DRILL_DRIFT_PER_MM
-    * (HANGER_GRIP + HANGER_GRIP_TOL - _cast_limit(FLANGE, -1.0))
+    * (HANGER_GRIP + HANGER_GRIP_TOL - _welded_limit(FLANGE, -1.0))
     - _POCKET_END,
     "dowel ream": _POCKET_STATION
     - HANGER_PIN_X_TOL  # SAME Z at the ream's general .XXX band
@@ -1138,14 +1030,13 @@ def _knife_seat_footprint(station_z: float) -> list[tuple[float, float]]:
     """Print-worst (x, z) hull of one knife-mount block's top seat on its
     one pin."""
     slip = KNIFE_DOWEL.SLIP_CLEARANCE_MAX / 2.0
-    # Along the line: D from the west bosses' tangent (its as-cast band,
-    # owner ruling D2), the #10 axis off D by its centring, the ream off that
-    # axis; across it: the screw axis's .XXX station from the rear socket
-    # axis, the pattern's Ø.010 between that axis and the front socket the
-    # underside edges stand from (_EDGE_LOCATION_BAND, #2628 (d)), the ream
-    # off its line.
-    x_band = AS_CAST_BAND + HANGER_CROSSBAR_CENTER_TOL + HANGER_PIN_X_TOL + slip
-    z_band = HANGER_STATION_BAND + SOCKET_PATTERN_REFINEMENT_ZONE + HANGER_PIN_X_TOL + slip
+    # Along the line: D from the west socket axes (its as-welded band), the
+    # #10 axis off D by its centring, the ream off that axis; across it: the
+    # screw axis's .XXX station from the rear socket axis, the pattern's
+    # Ø.010 between that axis and the front socket the underside edges stand
+    # from (_EDGE_LOCATION_BAND, #2628 (d)), the ream off its line.
+    x_band = AS_WELDED_BAND + HANGER_CROSSBAR_CENTER_TOL + HANGER_PIN_X_TOL + slip
+    z_band = HANGER_STATION_BAND + SOCKET_PATTERN_ZONE + HANGER_PIN_X_TOL + slip
     reach = max(
         KNIFE_MOUNT.HOLE_ROW_FACE_DISTANCE + KNIFE_MOUNT.HOLE_ROW_FACE_TOL,
         (KNIFE_MOUNT.SUPPORT_Z_THICK + KNIFE_MOUNT.BLOCK_SIZE_TOL)
@@ -1208,20 +1099,13 @@ _SOCKET_BARREL_OFFSET = BOSS_POSITION_ZONE / 2.0
 
 
 def _counterbore_mouth_low_z(
-    boss_r_top: float, draft_t: float, counterbore_r: float, axis_y: float
+    boss_r: float, counterbore_r: float
 ) -> float:
-    low = math.inf
-    for k in range(720):
-        theta = 2.0 * math.pi * k / 720.0
-        u = counterbore_r * math.cos(theta)
-        r = boss_r_top - (HALF_H - (axis_y + counterbore_r * math.sin(theta))) * draft_t
-        low = min(low, math.sqrt(r * r - u * u))
-    return abs(FRONT_COLUMN_Z) + low
+    """The counterbore mouth's lowest point on the plumb barrel, as |z|."""
+    return abs(FRONT_COLUMN_Z) + math.sqrt(boss_r * boss_r - counterbore_r * counterbore_r)
 
 
-COUNTERBORE_MOUTH_LOW_Z = _counterbore_mouth_low_z(
-    BOSS_DIA / 2.0, DRAFT_T, COUNTERBORE_DIA / 2.0, SCREW_AXIS_Y
-)
+COUNTERBORE_MOUTH_LOW_Z = _counterbore_mouth_low_z(BOSS_DIA / 2.0, COUNTERBORE_DIA / 2.0)
 COUNTERBORE_HEAD_RECESS = COUNTERBORE_MOUTH_LOW_Z - (
     COUNTERBORE_FLOOR + CROSS_SCREW_HEAD_H
 )  # 1.050 nominal
@@ -1230,7 +1114,7 @@ _COUNTERBORE_FLOOR_PLACES = DRAWING_REFERENCE_PRECISION[
     "counterbore floor from socket axis"
 ]
 _AXIS_PLACES = DRAWING_REFERENCE_PRECISION["cross screw axis from boss top"]
-COUNTERBORE_MIN_BOSS_RADIUS = _cast_limit(BOSS_DIA, -1.0) / 2.0
+COUNTERBORE_MIN_BOSS_RADIUS = _welded_limit(BOSS_DIA, -1.0) / 2.0
 COUNTERBORE_MAX_RADIUS = (
     _printed_limit(COUNTERBORE_DIA, _COUNTERBORE_DIA_PLACES, 1.0) / 2.0
 )
@@ -1244,10 +1128,7 @@ COUNTERBORE_MIN_FLOOR_OFFSET = _printed_limit(
     COUNTERBORE_FLOOR - abs(FRONT_COLUMN_Z), _COUNTERBORE_FLOOR_PLACES, -1.0
 )
 COUNTERBORE_PRINTED_HEAD_RECESS = _counterbore_mouth_low_z(
-    COUNTERBORE_MIN_BOSS_RADIUS,
-    DRAFT_T_MAX,
-    COUNTERBORE_MAX_RADIUS,
-    SCREW_AXIS_Y - PRINTED_LINEAR_BAND_MM[_AXIS_PLACES],
+    COUNTERBORE_MIN_BOSS_RADIUS, COUNTERBORE_MAX_RADIUS
 ) - (abs(FRONT_COLUMN_Z) + COUNTERBORE_MAX_FLOOR_OFFSET + CROSS_SCREW_HEAD_H)
 COUNTERBORE_PRINTED_HEAD_CLEARANCE = (
     COUNTERBORE_MIN_RADIUS - CROSS_SCREW_HEAD_DIA / 2.0
@@ -1269,7 +1150,7 @@ if (
 # air in the smallest counterbore, so the head seats flat on the floor.
 if COUNTERBORE_PRINTED_HEAD_CLEARANCE - COUNTERBORE_FLOOR_CORNER_R_MAX < 0.0254:  # .001
     raise AssertionError("counterbore floor corner lifts the MHA-FR-VN-53 head")
-# The near casting wall between the counterbore floor and the socket bore,
+# The near boss wall between the counterbore floor and the socket bore,
 # which the #10 clearance crosses: the most-inboard printed floor against
 # the largest printed bore.
 COUNTERBORE_PRINTED_NEAR_WALL = (
@@ -1292,23 +1173,21 @@ if min(COUNTERBORE_PRINTED_NEAR_WALL, COUNTERBORE_PRINTED_CAP_LIGAMENT) < WALL_T
     raise AssertionError(
         "top cross-screw counterbore leaves under .080 to the bore or cap recess"
     )
-# Machined socket and cap recess inside as-cast barrel (owner rulings B1/B2):
-# smallest barrel at steepest taken-out draft vs largest bore plus barrel offset.
+# Machined socket and cap recess inside the as-welded barrel (owner ruling
+# B2): smallest barrel vs largest bore plus the barrel's offset.
 SOCKET_BOSS_WALL = (
     COUNTERBORE_MIN_BOSS_RADIUS
-    - (RING_HEIGHT + BOSS_BELOW) * DRAFT_T_MAX
     - _printed_limit(BORE_DIA, DRAWING_PRECISION["BoreProfile"]["B0Dia"], 1.0) / 2.0
     - _SOCKET_BARREL_OFFSET
-)  # 6.272, .247
+)  # 7.341, .289
 CAP_RECESS_BOSS_WALL = (
     COUNTERBORE_MIN_BOSS_RADIUS
-    - BOSS_ABOVE * DRAFT_T_MAX
     - CAP_RECESS_DIAMETER_MAX / 2.0
     - _SOCKET_BARREL_OFFSET
-)  # 7.278, .287
+)  # 7.518, .296
 if min(SOCKET_BOSS_WALL, CAP_RECESS_BOSS_WALL) < WALL_TARGET_MM:
     raise AssertionError(
-        "socket or cap recess leaves under .080 of as-cast barrel at the print's limits"
+        "socket or cap recess leaves under .080 of the barrel at the print's limits"
     )
 # Near-wall clearance (drawing-guidelines.md rule 17, print-worst): largest
 # drill keeps a floor land (1.65) and .080 ligament (3.38) under the cap recess.
@@ -1336,8 +1215,23 @@ TOP_CROSS_SCREW_FAR_WALL_MIN_ENGAGEMENT = far_wall_full_thread_min_mm(
 )  # 13.11 (2.72D); 12.48 (2.59D) at a 1.5-pitch tip
 if TOP_CROSS_SCREW_FAR_WALL_MIN_ENGAGEMENT < FAR_WALL_ENGAGEMENT_FLOOR_MM:
     raise AssertionError(
-        "top far casting wall engages MHA-FR-VN-53 "
+        "top far wall engages MHA-FR-VN-53 "
         f"{TOP_CROSS_SCREW_FAR_WALL_MIN_ENGAGEMENT:.3f} mm < 1.5D at the printed bands"
+    )
+# The far thread is tapped after welding, through the boss and on into the
+# side rail's coped end across J1's interface.  The boss alone, from the far
+# wall's deepest thread start to where the widest web meets the smallest
+# barrel, still holds one screw diameter, the usual engagement in a steel
+# receiver: the interface costs the joint no strength it relies on.
+TOP_CROSS_SCREW_BOSS_ONLY_ENGAGEMENT = (
+    COUNTERBORE_MAX_FLOOR_OFFSET
+    - TOP_CROSS_SCREW_FAR_WALL_START_MAX
+    + math.sqrt(CORNER_CROP_BOSS_R_MIN**2 - CORNER_CROP_WEB_FACE_MAX**2)
+)  # 6.78, 1.40D
+if TOP_CROSS_SCREW_BOSS_ONLY_ENGAGEMENT < CROSS_SCREW_MAJOR:
+    raise AssertionError(
+        "the far wall's thread inside the corner boss alone is under one screw"
+        f" diameter: {TOP_CROSS_SCREW_BOSS_ONLY_ENGAGEMENT:.3f} mm"
     )
 SIDE_TAP_THREAD_MAJOR_DIA = THREAD_MAJOR_MM[SIDE_TAP_SPEC.size]
 SIDE_TAP_THREAD_END_Z = COUNTERBORE_FLOOR - CASTING_FULL_THREAD_DEPTH
@@ -1346,12 +1240,13 @@ SIDE_TAP_DRILL_POINT_Z = (
     - TOP_CASTING_TAP_DRILL_DEPTH
     - SIDE_TAP_DRILL_DIA / 2.0 * DRILL_POINT_H
 )
-# Far tap continues inward into the full-height side-rail web (boss union web
-# gives uninterrupted metal past z=112-R22.5), so the web's X faces govern
-# (owner rulings B2 and D3, #2333: .51 - .03 on underside minus .03 median
-# offset; added draft thickens above). Printed ligaments: thread 2.921, drill
-# 3.315 (4.064 and 4.458 nominal).
-_SIDE_TAP_WEB_HALF_MIN = _cast_limit(WEB_T, -1.0) / 2.0 - RAIL_WEB_POSITION_ZONE / 2.0
+# Far tap continues inward past the barrel into the side rail's web (the
+# rail's coped end is welded to the barrel all round, J1), so the web's X
+# faces govern (owner rulings B2 and D3, #2333: .60 - .03 minus the .03
+# median offset).  The full thread inside the boss alone, from the far wall's
+# start to where the web meets the barrel, still holds rule 18's 1.5D, so the
+# joint's unfused interface inside J1 costs no engagement (checked below).
+_SIDE_TAP_WEB_HALF_MIN = _welded_limit(WEB_T, -1.0) / 2.0 - RAIL_WEB_POSITION_ZONE / 2.0
 SIDE_TAP_THREAD_WALL_MARGIN = _SIDE_TAP_WEB_HALF_MIN - SIDE_TAP_THREAD_MAJOR_DIA / 2.0
 SIDE_TAP_DRILL_WALL_MARGIN = _SIDE_TAP_WEB_HALF_MIN - SIDE_TAP_DRILL_DIA / 2.0
 if min(SIDE_TAP_THREAD_WALL_MARGIN, SIDE_TAP_DRILL_WALL_MARGIN) < WALL_TARGET_MM:
@@ -1400,8 +1295,8 @@ KEEPER_OVERALL_LENGTH_PLACES = KEEPER_DRAWING_PRECISION["OverallLengthReference"
 KEEPER_PRINTED_MAX_OUTBOARD_REACH = _keeper_printed(
     KEEPER_OVERALL_LENGTH, KEEPER_OVERALL_LENGTH_PLACES, 1.0
 )
-# Step is machined from the socket axis at .XX, so barrel as-cast bands and
-# draft no longer affect foot clearance.
+# Step is machined from the socket axis at .XX, so the barrel's as-welded
+# band does not affect foot clearance.
 KEEPER_PRINTED_MAX_RELIEF_FROM_SOCKET = _printed_limit(
     KEEPER_BOSS_RELIEF_FROM_SOCKET, KEEPER_BOSS_RELIEF_PLACES, 1.0
 )  # 17.272, .68
@@ -1410,7 +1305,7 @@ KEEPER_PRINTED_MIN_RELIEF_FROM_SOCKET = _printed_limit(
 )  # 16.764, .66
 KEEPER_PRINTED_MIN_SOCKET_PITCH = (
     REAR_COLUMN_Z - FRONT_COLUMN_Z
-) - SOCKET_PATTERN_REFINEMENT_ZONE
+) - SOCKET_PATTERN_ZONE
 # The lug inner faces as fit-up leaves them (ch_keeper_fitup, C10: the front
 # by DRO, the rear pushed up to the lever stack over a leaf).
 KEEPER_FOOT_PRINTED_BOSS_MARGINS = (
@@ -1493,7 +1388,7 @@ KEEPER_MAX_FOOT_WIDTH = _keeper_printed(
 # Keeper foot must stay on the faced rail top (user ruling 2026-10-11), clear
 # of both top-rim breaks (charging web median ⌖.06 and flange rim bands).
 KEEPER_FOOT_PRINTED_FLAT_TOP_SIDE_MARGIN = (
-    _cast_limit(RAIL_W_SIDE, -1.0) / 2.0
+    _welded_limit(RAIL_W_SIDE, -1.0) / 2.0
     - _RAIL_WEB_MEDIAN_OFFSET
     - (
         abs(_keeper_printed(KEEPER_FITUP_X_FROM_WEB_MM, KEEPER_FITUP_PLACES))
@@ -1529,10 +1424,10 @@ KEEPER_MAX_WEB_CENTRE_OFFSET = (
     + KEEPER_MAX_TRANSVERSE_OFFSET
     + RAIL_WEB_POSITION_ZONE / 2.0
 )
-# H-H prints finished top-flange thickness TYP from faced top to cast underside,
-# so facing takes no second allowance off its minimum.
-KEEPER_MIN_FLANGE_THICKNESS = _cast_limit(FLANGE, -1.0)
-KEEPER_MIN_ROOT_RADIUS = _cast_limit(ROOT_FILLET_R, -1.0)
+# H-H prints finished top-flange thickness TYP from the faced top to the
+# milled underside, so facing takes no second allowance off its minimum.
+KEEPER_MIN_FLANGE_THICKNESS = _welded_limit(FLANGE, -1.0)
+KEEPER_MIN_ROOT_RADIUS = _welded_limit(ROOT_FILLET_R, -1.0)
 KEEPER_MAX_FULL_THREAD_DEPTH = _printed_limit(
     KEEPER_TAP_SPEC.overrides_mm["ThreadDepth"],
     KEEPER_TAP_CALLOUT_PRECISION["hw-threaddepth"],
@@ -1549,23 +1444,14 @@ KEEPER_TAP_AXIS_WANDER_MM = KEEPER_MAX_TAP_DRILL_DEPTH * math.tan(
 _KEEPER_DRILL_BOTTOM_Y = HALF_H - KEEPER_MAX_TAP_DRILL_DEPTH
 
 
-def _keeper_web_half_width_min(y: float) -> float:
-    """The thinnest printed web's half width at height ``y``: its as-cast
-    minimum on the underside, thickened by its least (2°) added draft."""
-    return _cast_limit(WEB_T, -1.0) / 2.0 + (y + HALF_H) * DRAFT_T_ADDED_MIN
-
-
-# The drill's cylinder is narrowest-walled at its bottom; the thread's
-# limiting corner sits at the T-root's lower tangent.
-KEEPER_MIN_WEB_HALF_WIDTH = _keeper_web_half_width_min(_KEEPER_DRILL_BOTTOM_Y)
-_KEEPER_ROOT_WEB_HALF_WIDTH = _keeper_web_half_width_min(
-    FLANGE_BOT_Y - KEEPER_MIN_ROOT_RADIUS
-)
+# The thinnest printed web's half width: plumb, so the drill's bottom and the
+# thread's limiting corner at the T-root's lower tangent see the same wall.
+KEEPER_MIN_WEB_HALF_WIDTH = _welded_limit(WEB_T, -1.0) / 2.0  # 7.239
 # Shortest normal distance from the limiting full-thread corner to the
 # quarter-circle T-root arc (reduces to bare web wall below the arc).
 KEEPER_TAP_THREAD_WALL_MARGIN_NO_WANDER = (
     math.hypot(
-        _KEEPER_ROOT_WEB_HALF_WIDTH
+        KEEPER_MIN_WEB_HALF_WIDTH
         + KEEPER_MIN_ROOT_RADIUS
         - KEEPER_MAX_WEB_CENTRE_OFFSET
         - KEEPER_TAP_THREAD_MAJOR_DIA / 2.0,
@@ -1596,19 +1482,13 @@ KEEPER_TAP_DRILL_WALL_MARGIN_NO_WANDER = (
 KEEPER_TAP_DRILL_WALL_MARGIN = (
     KEEPER_TAP_DRILL_WALL_MARGIN_NO_WANDER - KEEPER_TAP_AXIS_WANDER_MM
 )
-# Owner rulings D3/D4 (#2333) leave the drill wall its least at the 2°
-# minimum added draft; with the lug centre charged at MHA-CH-00's printed
-# .114 ±.004 it is .0767, under the .080 target. Delegated ruling 2026-11-24
-# (Main), precedent: owner ruling 2026-11-01 (thin walls accepted as minor);
-# no owner number changed, #2144 (rulings.md D15): the tap wall .0767 is
-# accepted against the .080 target (floor .060) as an exception entry
-# (RV-14), held at KEEPER_TAP_WALL_ACCEPTED_MM (.076); the floor still binds.
+# Owner ruling #3891 Q52 A: the rail webs grow .51 -> .60, so the keeper tap
+# wall holds the .080 target with the lug centre charged at MHA-CH-00's
+# printed .114 ±.004 and the drill's wander (RV-14 retired).
 _KEEPER_TAP_WALL = min(KEEPER_TAP_THREAD_WALL_MARGIN, KEEPER_TAP_DRILL_WALL_MARGIN)
-if _KEEPER_TAP_WALL < WALL_FLOOR_MM:
-    raise AssertionError("keeper receiver leaves less than .060 with drill wander")
-if _KEEPER_TAP_WALL < KEEPER_TAP_WALL_ACCEPTED_MM:
+if _KEEPER_TAP_WALL < WALL_TARGET_MM:
     raise AssertionError(
-        "keeper receiver leaves less than D15's accepted .076 with drill wander"
+        f"keeper receiver leaves {_KEEPER_TAP_WALL:.3f} mm with drill wander, under .080"
     )
 KEEPER_MAX_STOCK_ENTRY = FOOT_SCREW_LENGTH_MM - _keeper_printed(
     FOOT_H, KEEPER_DRAWING_PRECISION["FootProfile"]["FootRise"], -1.0
@@ -1681,8 +1561,7 @@ if KEEPER_CROSS_TAP_WALL < WALL_FLOOR_MM:
 
 
 # --------------------------------------------------------------------------
-# Analytic expectations.  Every drafted prism's plan section is a polynomial
-# in its height, so Simpson's rule integrates it exactly; where a section
+# Analytic expectations.  Every wall is a straight prism; where a section
 # meets a barrel its plan area is a one-dimensional chord integral.
 # --------------------------------------------------------------------------
 
@@ -1720,86 +1599,56 @@ def _chord_area(radius: float, u_lo: float, u_hi: float, clip, n: int = 400) -> 
     return _simpson(length, u_lo, u_hi, n)
 
 
-def _web_ring_area(rise: float) -> float:
-    """The web ring's plan area ``rise`` above the underside (added draft)."""
-    d = rise * DRAFT_T
-    return 4.0 * ((WEB_OUT_X + d) * (WEB_OUT_Z + d) - (WEB_IN_X - d) * (WEB_IN_Z - d))
+def _web_ring_area() -> float:
+    """The web ring's plan area."""
+    return 4.0 * (WEB_OUT_X * WEB_OUT_Z - WEB_IN_X * WEB_IN_Z)
 
 
 def _web_ring_volume() -> float:
-    return _simpson(_web_ring_area, 0.0, RING_HEIGHT, 2)
+    return _web_ring_area() * RING_HEIGHT
 
 
 def _flange_add_volume() -> float:
-    """The taken-out flange band less the web ring already inside it."""
-
-    def added(depth: float) -> float:
-        d = depth * DRAFT_T
-        band = 4.0 * ((OUTER_X - d) * (OUTER_Z - d) - (INNER_X + d) * (INNER_Z + d))
-        return band - _web_ring_area(RING_HEIGHT - depth)
-
-    return _simpson(added, 0.0, FLANGE, 2)
+    """The flange band less the web ring already inside it."""
+    band = 4.0 * (OUTER_X * OUTER_Z - INNER_X * INNER_Z)
+    return (band - _web_ring_area()) * FLANGE
 
 
 def _hub_rib_add_volume() -> float:
-    """The rib's faces continue the rims' planes and the web leans as far the
-    other way, so under the flange each side adds a constant width."""
-    width = 2.0 * (RECESS_SIDE - RIM_RECEDE)
-    return width * (HUB_RIB_W * POCKET_H + DRAFT_T * POCKET_H**2)
-
-
-def _gusset_leg(d: float) -> float:
-    """A plan gusset's leg at outward draft offset ``d``: its hypotenuse moves
-    out while the bar side and the land face close in on its corner."""
-    return GUSSET - (2.0 - math.sqrt(2.0)) * d
+    """The rib's faces continue the rims' planes: under the flange each side
+    adds the recess's width over the rib."""
+    return 2.0 * RECESS_SIDE * HUB_RIB_W * POCKET_H
 
 
 def _crossbar_add_volume() -> float:
     """The crossbar, its plan gussets and the junction lands, one polygon:
     the part in the window over the whole band, the lands under the flange."""
-
-    def in_window(rise: float) -> float:
-        d = rise * DRAFT_T
-        bar = (BAR_X1 - BAR_X0 + 2.0 * d) * 2.0 * (LAND_FACE_Z0 - d)
-        return bar + 2.0 * _gusset_leg(d) ** 2
-
-    lands = (
-        2.0
-        * (WEB_IN_Z - LAND_FACE_Z0)
-        * ((LAND_X1 - LAND_X0) * POCKET_H + DRAFT_T * POCKET_H**2)
-    )
-    return _simpson(in_window, 0.0, RING_HEIGHT, 2) + lands
+    in_window = (BAR_X1 - BAR_X0) * 2.0 * INNER_Z + 2.0 * GUSSET**2
+    lands = 2.0 * (WEB_IN_Z - INNER_Z) * (LAND_X1 - LAND_X0) * POCKET_H
+    return in_window * RING_HEIGHT + lands
 
 
 def _bar_pocket_removal() -> float:
-    """Both pockets: each removes the bar between its side and the web, whose
-    faces lean alike, over the pocket's length closing in toward its roof."""
-    width = (BAR_X1 - BAR_X0) - WEB_T
-    return width * 2.0 * (BAR_POCKET_Z * POCKET_H - DRAFT_T * POCKET_H**2 / 2.0)
+    """Both pockets: each removes the bar between its side and the web over
+    the pocket's length."""
+    width = (BAR_X1 - BAR_X0) - CROSSBAR_WEB_T
+    return width * 2.0 * BAR_POCKET_Z * POCKET_H
 
 
 def _corner_crop_removal() -> float:
-    """The four corner triangles' cut through the taken-out flange band: each
-    the right triangle the chord leaves in the plan corner at that depth."""
-
-    def area(depth: float) -> float:
-        d = depth * DRAFT_T
-        ox, oz = RAIL_W_SIDE / 2.0 - d, RAIL_W_FR / 2.0 - d
-        return (
-            max(0.0, ox - _crop_chord_x(oz)) * max(0.0, oz - _crop_chord_z(ox)) / 2.0
-        )
-
-    return 4.0 * _simpson(area, 0.0, FLANGE, 2)
+    """The four corner triangles' cut through the flange band: each the right
+    triangle the chord leaves in the plan corner."""
+    ox, oz = RAIL_W_SIDE / 2.0, RAIL_W_FR / 2.0
+    area = max(0.0, ox - _crop_chord_x(oz)) * max(0.0, oz - _crop_chord_z(ox)) / 2.0
+    return 4.0 * area * FLANGE
 
 
-def _corner_rail_area(radius: float, y: float, in_flange: bool) -> float:
-    """Rail plan area inside a corner barrel of ``radius`` at height ``y``,
-    in the barrel's frame (u, v outward along x, z): the cropped flange band
-    (``in_flange``), or under it the L of the two webs.  The caller names the
-    side, so an integral ending on the flange underside reads its own."""
+def _corner_rail_area(radius: float, in_flange: bool) -> float:
+    """Rail plan area inside a corner barrel of ``radius``, in the barrel's
+    frame (u, v outward along x, z): the cropped flange band (``in_flange``),
+    or under it the L of the two webs."""
     if in_flange:
-        d = (HALF_H - y) * DRAFT_T
-        ox, oz = RAIL_W_SIDE / 2.0 - d, RAIL_W_FR / 2.0 - d
+        ox, oz = RAIL_W_SIDE / 2.0, RAIL_W_FR / 2.0
         band = _chord_area(radius, -radius, ox, lambda u, c: (-c, min(oz, c)))
         window = _chord_area(radius, -radius, -ox, lambda u, c: (-c, min(-oz, c)))
         crop = _chord_area(
@@ -1809,32 +1658,21 @@ def _corner_rail_area(radius: float, y: float, in_flange: bool) -> float:
             lambda u, c: (max(_crop_chord_z(u), -c), min(oz, c)),
         )
         return band - window - crop
-    a = WEB_T / 2.0 + (y + HALF_H) * DRAFT_T
+    a = WEB_T / 2.0
     strip = _chord_area(radius, -a, a, lambda u, c: (-c, min(a, c)))
     return 2.0 * strip - (2.0 * a) ** 2
-
-
-def _boss_radius(y: float) -> float:
-    """A corner barrel's radius at height ``y``: taken out from the faced top
-    both ways."""
-    return BOSS_DIA / 2.0 - abs(HALF_H - y) * DRAFT_T
 
 
 def _boss_add_volumes() -> tuple[float, float]:
     """(upper, lower) additions of one corner boss: upper barrel above faced
     top, lower barrel down to boss bottom minus existing rail solid."""
-
-    def disc(y: float) -> float:
-        return math.pi * _boss_radius(y) ** 2
-
-    def lower(y: float, in_flange: bool) -> float:
-        return disc(y) - _corner_rail_area(_boss_radius(y), y, in_flange)
-
-    upper = _simpson(disc, HALF_H, HALF_H + BOSS_ABOVE, 2)
+    radius = BOSS_DIA / 2.0
+    disc = math.pi * radius**2
+    upper = disc * BOSS_ABOVE
     down = (
-        _simpson(lambda y: lower(y, True), FLANGE_BOT_Y, HALF_H, 8)
-        + _simpson(lambda y: lower(y, False), -HALF_H, FLANGE_BOT_Y, 8)
-        + _simpson(disc, -HALF_H - BOSS_BELOW, -HALF_H, 2)
+        (disc - _corner_rail_area(radius, True)) * FLANGE
+        + (disc - _corner_rail_area(radius, False)) * POCKET_H
+        + disc * BOSS_BELOW
     )
     return upper, down
 
@@ -1846,24 +1684,12 @@ def _hub_gusset_ramp_half(rise: float) -> float:
     ) / HUB_BOSS_DROP
 
 
-def _hub_gusset_thickness(rise: float) -> float:
-    """The V-gussets' thickness along x ``rise`` above their bottom flat."""
-    return HUB_GUSSET_T + 2.0 * rise * DRAFT_T
-
-
 def _hub_gusset_volumes() -> tuple[float, float]:
-    """(plate, ramp cuts): the drafted plate from the bottom flat up to the
+    """(plate, ramp cuts): the plate from the bottom flat up to the
     underside, then what the two ramp cuts take back off it."""
-    plate = _simpson(
-        lambda s: _hub_gusset_thickness(s)
-        * 2.0
-        * (HUB_GUSSET_PLATE_HALF + s * DRAFT_T),
-        0.0,
-        HUB_BOSS_DROP,
-        2,
-    )
+    plate = HUB_GUSSET_T * 2.0 * HUB_GUSSET_PLATE_HALF * HUB_BOSS_DROP
     kept = _simpson(
-        lambda s: _hub_gusset_thickness(s) * 2.0 * _hub_gusset_ramp_half(s),
+        lambda s: HUB_GUSSET_T * 2.0 * _hub_gusset_ramp_half(s),
         0.0,
         HUB_BOSS_DROP,
         2,
@@ -1872,14 +1698,13 @@ def _hub_gusset_volumes() -> tuple[float, float]:
 
 
 def _hub_boss_add_volume() -> float:
-    """The hub barrel below the underside (nominal there, narrowing down)
-    less the V-gussets already through it."""
+    """The hub barrel below the underside less the V-gussets already through
+    it."""
+    r = HUB_BOSS_DIA / 2.0
+    w = HUB_GUSSET_T / 2.0
 
     def added(depth: float) -> float:
-        r = HUB_BOSS_DIA / 2.0 - depth * DRAFT_T
-        rise = HUB_BOSS_DROP - depth
-        w = _hub_gusset_thickness(rise) / 2.0
-        span = _hub_gusset_ramp_half(rise)
+        span = _hub_gusset_ramp_half(HUB_BOSS_DROP - depth)
         plate = _chord_area(r, -w, w, lambda u, c: (-min(span, c), min(span, c)))
         return math.pi * r * r - plate
 
@@ -1887,25 +1712,20 @@ def _hub_boss_add_volume() -> float:
 
 
 def _set_boss_add_volume() -> float:
-    """The set-screw boss proud of the rail's outer face: its face and that
-    face lean alike, so it stands a constant SET_BOSS_PROUD out over a span
-    widening up at its added sides."""
-    return SET_BOSS_PROUD * (
-        HUB_SET_BOSS_W * RING_HEIGHT + DRAFT_T * RING_HEIGHT**2
-    )
+    """The set-screw boss proud of the rail's outer face."""
+    return SET_BOSS_PROUD * HUB_SET_BOSS_W * RING_HEIGHT
 
 
 def _set_spot_removal() -> float:
-    """The spot face from its floor out to the leaning cast face: linear
-    across the round spot, so its axis height gives the mean depth."""
-    face = -SET_BOSS_FACE_X - (HALF_H - SCREW_AXIS_Y) * DRAFT_T
-    return math.pi * (HUB_SET_SPOT_DIA / 2.0) ** 2 * (face + SET_SPOT_FACE_X)
+    """The spot face from its floor out to the boss face."""
+    return math.pi * (HUB_SET_SPOT_DIA / 2.0) ** 2 * (SET_SPOT_FACE_X - SET_BOSS_FACE_X)
 
 
 def _counterbore_removal() -> float:
-    """Material one Ø.35 counterbore removes from its taken-out barrel: the
+    """Material one Ø.35 counterbore removes from its barrel: the
     floor-to-surface length over the bore's disc, summed in polar rings so
     the round rim is exact."""
+    r = BOSS_DIA / 2.0
     r_d = COUNTERBORE_DIA / 2.0
     rings, spokes = 400, 720
     total = 0.0
@@ -1913,15 +1733,14 @@ def _counterbore_removal() -> float:
         rho = (i + 0.5) * r_d / rings
         for j in range(spokes):
             phi = (j + 0.5) * 2.0 * math.pi / spokes
-            u, v = rho * math.cos(phi), rho * math.sin(phi)
-            r = _boss_radius(SCREW_AXIS_Y + v)
+            u = rho * math.cos(phi)
             surf = abs(FRONT_COLUMN_Z) + math.sqrt(max(0.0, r * r - u * u))
             total += max(0.0, min(surf, COUNTERBORE_PLANE) - COUNTERBORE_FLOOR) * rho
     return total * (r_d / rings) * (2.0 * math.pi / spokes)
 
 
 def _side_tap_removal() -> float:
-    """Casting removed by one blind tap continued across the column bore."""
+    """Material removed by one blind tap continued across the column bore."""
     r_h = SIDE_TAP_DRILL_DIA / 2.0
     r_v = BORE_DIA / 2.0
     step = 0.001
@@ -1973,25 +1792,18 @@ def _chamfer_section_area(c: float, angle_deg: float) -> float:
     )
 
 
-# Every face meeting the faced top leans out 2° toward it (added and taken-out
-# draft alike), and every face meeting the underside or a boss end leans in.
-TOP_EDGE_DEG = 90.0 - DRAFT_DEG
-BOTTOM_EDGE_DEG = 90.0 + DRAFT_DEG
-
-
 def _top_rim_removal() -> tuple[float, float]:
     """(outer, window) EDGE_CHAMFER x 45 removals round the faced top's rims.
 
-    Every top edge is 88°. Outer runs span barrel to barrel (minus each barrel's
-    chamfer cap and the east set-screw boss width); window rims run to square
-    corners with 90°/135° mitres and 2° drafted crossbar/gusset faces.
+    Every top edge is square. Outer runs span barrel to barrel (minus each
+    barrel's chamfer cap and the east set-screw boss width); window rims run
+    to square corners with 90°/135° mitres.
     """
     radius = BOSS_DIA / 2.0
     chamfer = EDGE_CHAMFER
     a, b = RAIL_W_SIDE / 2.0, RAIL_W_FR / 2.0
     if not max(a, b) < radius < math.hypot(a - chamfer, b - chamfer):
         raise AssertionError("top-rim formula requires separate rail/boss plan corners")
-    factor = _chamfer_section_area(chamfer, TOP_EDGE_DEG) / (chamfer**2 / 2.0)
 
     def cap_integral(offset: float) -> float:
         def primitive(distance: float) -> float:
@@ -2007,45 +1819,41 @@ def _top_rim_removal() -> tuple[float, float]:
             - chamfer * _circle_cap_area(radius, offset)
         )
 
-    set_boss_top = HUB_SET_BOSS_W + 2.0 * RIM_RECEDE
-    outer = factor * (
+    outer = (
         4.0 * (abs(FRONT_COLUMN_Z) + COLUMN_X) * chamfer**2 / 2.0
         - 2.0 * (cap_integral(a) + cap_integral(b))
-        - set_boss_top * chamfer**2 / 2.0
+        - HUB_SET_BOSS_W * chamfer**2 / 2.0
     )
-    leg = _gusset_leg(RIM_RECEDE)
-    foot = RIM_RECEDE + leg  # gusset foot off its bar side, on the top
     side_run = 2.0 * INNER_Z
-    east_fr = INNER_X - (abs(BAR_X0) + foot)
-    west_fr = INNER_X - (BAR_X1 + foot)
-    hyp = leg * math.sqrt(2.0)
-    flank = 2.0 * (INNER_Z - leg)
+    east_fr = INNER_X - (abs(BAR_X0) + GUSSET)
+    west_fr = INNER_X - (BAR_X1 + GUSSET)
+    hyp = GUSSET * math.sqrt(2.0)
+    flank = 2.0 * (INNER_Z - GUSSET)
     window_perimeter = (
         2.0 * side_run + 2.0 * east_fr + 2.0 * west_fr + 4.0 * hyp + 2.0 * flank
     )
     # Each six-sided window has two 90-degree and four 135-degree corners.
     window_mitres = 2.0 * (2.0 + 4.0 * (math.sqrt(2.0) - 1.0))
-    window = factor * window_perimeter * chamfer**2 / 2.0 + window_mitres * chamfer**3 / 3.0
+    window = window_perimeter * chamfer**2 / 2.0 + window_mitres * chamfer**3 / 3.0
     return outer, window
 
 
 def _t_root_add() -> float:
     """Volume R3 internal T-root fillets add along the web-flange shelves.
 
-    92° reentrant junctions on both outer and window sides of every rail (split
-    by hub rib and junction lands) plus both crossbar web roots. Fillet ends
-    dying into walls sit inside the check tolerance; vertical coves stay sharp.
+    Square reentrant junctions on both outer and window sides of every rail
+    (split by hub rib and junction lands) plus both crossbar web roots. Fillet
+    ends dying into walls sit inside the check tolerance; vertical coves stay
+    sharp.
     """
-    area = _fillet_section_area(ROOT_FILLET_R, BOTTOM_EDGE_DEG)
-    d = POCKET_H * DRAFT_T
-    a = WEB_T / 2.0 + d
-    cut = math.sqrt(_boss_radius(FLANGE_BOT_Y) ** 2 - a * a)
-    rib = HUB_RIB_W + 2.0 * d
+    area = _fillet_section_area(ROOT_FILLET_R)
+    a = WEB_T / 2.0
+    cut = math.sqrt((BOSS_DIA / 2.0) ** 2 - a * a)
     side = 2.0 * (abs(FRONT_COLUMN_Z) - cut)  # one side-rail run, west
     fr = 2.0 * (COLUMN_X - cut)  # one front/rear run, uninterrupted
-    outer = side + (side - rib) + 2.0 * fr
-    window = side + (side - rib) + 2.0 * (fr - (LAND_X1 - LAND_X0 + 2.0 * d))
-    crossbar = 2.0 * 2.0 * (BAR_POCKET_Z - d)
+    outer = side + (side - HUB_RIB_W) + 2.0 * fr
+    window = side + (side - HUB_RIB_W) + 2.0 * (fr - (LAND_X1 - LAND_X0))
+    crossbar = 2.0 * 2.0 * BAR_POCKET_Z
     return area * (outer + window + crossbar)
 
 
@@ -2055,7 +1863,7 @@ def _keeper_relief_removal() -> float:
     top = HALF_H + BOSS_ABOVE
 
     def cap(y: float) -> float:
-        radius = min(_boss_radius(y), _boss_radius(top) - EDGE_CHAMFER + (top - y))
+        radius = min(BOSS_DIA / 2.0, BOSS_DIA / 2.0 - EDGE_CHAMFER + (top - y))
         return _circle_cap_area(radius, KEEPER_BOSS_RELIEF_FROM_SOCKET)
 
     return 2.0 * _simpson(cap, HALF_H, top, 8)
@@ -2070,22 +1878,19 @@ def _bore_chamfer_removal() -> float:
     return 4.0 * ring(CAP_RECESS_DIAMETER) + ring(GOOSENECK_BORE_DIA)
 
 
-def _casting_occupies(x: float, y: float, z: float) -> bool:
-    """Point-in-solid test for the casting before external edge breaks.
+def _solid_occupies(x: float, y: float, z: float) -> bool:
+    """Point-in-solid test for the weldment before external edge breaks.
 
-    Covers the drafted rail T-ring (corners cropped), hub rib and set-screw
-    boss (with spot face cut), crossbar polygon with T pockets, corner/hub
+    Covers the rail T-ring (corners cropped), hub rib and set-screw boss
+    (with spot face cut), crossbar polygon with T pockets, corner/hub
     barrels, and V-gussets. Exact around all edge-break picks.
     """
     ax, az = abs(x), abs(z)
-    drop = HALF_H - y  # below the faced top: taken-out faces recede
-    d = (y + HALF_H) * DRAFT_T  # above the underside: added faces lean out
     if FLANGE_BOT_Y <= y <= HALF_H:
-        recede = drop * DRAFT_T
         if (
-            ax <= OUTER_X - recede
-            and az <= OUTER_Z - recede
-            and not (ax < INNER_X + recede and az < INNER_Z + recede)
+            ax <= OUTER_X
+            and az <= OUTER_Z
+            and not (ax < INNER_X and az < INNER_Z)
         ):
             u, v = ax - COLUMN_X, az - abs(FRONT_COLUMN_Z)
             cropped = (
@@ -2094,24 +1899,18 @@ def _casting_occupies(x: float, y: float, z: float) -> bool:
             if not cropped:
                 return True
     if -HALF_H <= y <= HALF_H:
-        if WEB_IN_X - d <= ax <= WEB_OUT_X + d and az <= WEB_OUT_Z + d:
+        if WEB_IN_X <= ax <= WEB_OUT_X and az <= WEB_OUT_Z:
             return True
-        if WEB_IN_Z - d <= az <= WEB_OUT_Z + d and ax <= WEB_OUT_X + d:
+        if WEB_IN_Z <= az <= WEB_OUT_Z and ax <= WEB_OUT_X:
             return True
         if y <= FLANGE_BOT_Y:
-            if (
-                LAND_X0 - d <= x <= LAND_X1 + d
-                and LAND_FACE_Z0 - d <= az <= WEB_IN_Z + LAND_WEB_BURY + d
-            ):
+            if LAND_X0 <= x <= LAND_X1 and INNER_Z <= az <= WEB_IN_Z + LAND_WEB_BURY:
                 return True
-            if (
-                -RIB_OUT_X0 - d <= x <= -RIB_IN_X0 + d
-                and abs(z - GOOSENECK_Z) <= HUB_RIB_W / 2.0 + d
-            ):
+            if -OUTER_X <= x <= -INNER_X and abs(z - GOOSENECK_Z) <= HUB_RIB_W / 2.0:
                 return True
         if (
-            SET_BOSS_FACE_X0 - d <= x <= -RIB_OUT_X0
-            and abs(z - GOOSENECK_Z) <= HUB_SET_BOSS_W / 2.0 + d
+            SET_BOSS_FACE_X <= x <= -OUTER_X
+            and abs(z - GOOSENECK_Z) <= HUB_SET_BOSS_W / 2.0
             and not (
                 x < SET_SPOT_FACE_X
                 and math.hypot(y - SCREW_AXIS_Y, z - GOOSENECK_Z)
@@ -2119,30 +1918,27 @@ def _casting_occupies(x: float, y: float, z: float) -> bool:
             )
         ):
             return True
-        if az <= LAND_FACE_Z0 - d:
-            in_bar = BAR_X0 - d <= x <= BAR_X1 + d
-            # Each plan gusset's hypotenuse moves its own d outward.
-            spread = az - (LAND_FACE_Z0 - GUSSET - d * math.sqrt(2.0))
+        if az <= INNER_Z:
+            in_bar = BAR_X0 <= x <= BAR_X1
+            spread = az - (INNER_Z - GUSSET)
             in_gusset = spread >= 0.0 and BAR_X0 - spread <= x <= BAR_X1 + spread
             pocket = (
                 y < FLANGE_BOT_Y
-                and az < BAR_POCKET_Z - d
-                and (BAR_X0 - BAR_POCKET_OVERRUN + d < x < BAR_WEB_X0 - d
-                     or BAR_WEB_X1 + d < x < BAR_X1 + BAR_POCKET_OVERRUN - d)
+                and az < BAR_POCKET_Z
+                and (BAR_X0 - BAR_POCKET_OVERRUN < x < BAR_WEB_X0
+                     or BAR_WEB_X1 < x < BAR_X1 + BAR_POCKET_OVERRUN)
             )
             if (in_bar or in_gusset) and not pocket:
                 return True
     if -(HALF_H + BOSS_BELOW) <= y <= HALF_H + BOSS_ABOVE:
-        if math.hypot(ax - COLUMN_X, az - abs(FRONT_COLUMN_Z)) <= _boss_radius(y):
+        if math.hypot(ax - COLUMN_X, az - abs(FRONT_COLUMN_Z)) <= BOSS_DIA / 2.0:
             return True
     if HUB_GUSSET_BOTTOM_Y <= y <= -HALF_H:
-        if math.hypot(x - GOOSENECK_X, z - GOOSENECK_Z) <= (
-            HUB_BOSS_DIA / 2.0 - (-HALF_H - y) * DRAFT_T
-        ):
+        if math.hypot(x - GOOSENECK_X, z - GOOSENECK_Z) <= HUB_BOSS_DIA / 2.0:
             return True
         rise = y - HUB_GUSSET_BOTTOM_Y
         if (
-            abs(x - GOOSENECK_X) <= _hub_gusset_thickness(rise) / 2.0
+            abs(x - GOOSENECK_X) <= HUB_GUSSET_T / 2.0
             and abs(z - GOOSENECK_Z) <= _hub_gusset_ramp_half(rise)
         ):
             return True
@@ -2153,7 +1949,7 @@ def _interior_angle(
     point: tuple[float, float, float], axis: tuple[float, float, float]
 ) -> float:
     """The solid's angle (deg) about the edge through ``point`` along ``axis``:
-    the share of 72 rays round it, a hair long, that land in the casting."""
+    the share of 72 rays round it, a hair long, that land in the solid."""
     norm = math.sqrt(sum(a * a for a in axis))
     a = tuple(value / norm for value in axis)
     ref = (0.0, 1.0, 0.0) if abs(a[1]) < 0.9 else (1.0, 0.0, 0.0)
@@ -2174,7 +1970,7 @@ def _interior_angle(
     for k in range(rays):
         theta = 2.0 * math.pi * (k + 0.5) / rays
         c, s = math.cos(theta), math.sin(theta)
-        inside += _casting_occupies(
+        inside += _solid_occupies(
             *(point[i] + reach * (c * u[i] + s * w[i]) for i in range(3))
         )
     return 360.0 * inside / rays
@@ -2245,8 +2041,8 @@ def _external_edge_breaks() -> tuple[
     knife-seat clearance dict).
 
     Covers all remaining external convex edges after top-rim and bore-top breaks:
-    outer/window flange undersides (92°), web/land/crossbar/hub-rib bottoms (92°),
-    near-vertical corners (90°), set-screw boss edges, and corner/hub boss rims.
+    outer/window flange undersides, web/land/crossbar/hub-rib bottoms, vertical
+    corners, set-screw boss edges, and corner/hub boss rims; every one square.
 
     Invariants enforced at import:
     - Edges sharing a vertex belong to one group so SolidWorks blends corners;
@@ -2254,7 +2050,7 @@ def _external_edge_breaks() -> tuple[
     - Straight breaks exceed 2*EDGE_BREAK_PRINTED_MAX; edges failing print-limit
       length (``printed_length``) or shelf (``T_FLANGE_SHELF_PRINTED_MIN``) are
       skipped.
-    - Each pick is checked convex against ``_casting_occupies`` at its angle.
+    - Each pick is checked convex against ``_solid_occupies`` at its angle.
     - Underside print-worst bands clear both knife-seat hulls by
       ``KNIFE_SEAT_EDGE_BREAK_MIN_CLEARANCE``.
 
@@ -2267,21 +2063,15 @@ def _external_edge_breaks() -> tuple[
     """
     c = EDGE_CHAMFER
     z_col = abs(FRONT_COLUMN_Z)
-    lean = POCKET_H * DRAFT_T  # an added face's lean at the flange underside
-    recede = FLANGE * DRAFT_T  # a rim's recession at the flange underside
-    r_under = _boss_radius(FLANGE_BOT_Y)
-    r_bottom = _boss_radius(-HALF_H)
-    side_cut = math.sqrt(r_under**2 - (RAIL_W_SIDE / 2.0 - recede) ** 2)  # 14.43
-    fr_cut = math.sqrt(r_under**2 - (RAIL_W_FR / 2.0 - recede) ** 2)  # 11.85
-    web_cut = math.sqrt(r_bottom**2 - (WEB_T / 2.0) ** 2)  # 20.19
-    rib_lo = GOOSENECK_Z - HUB_RIB_W / 2.0  # on the underside
+    r_boss = BOSS_DIA / 2.0
+    side_cut = math.sqrt(r_boss**2 - (RAIL_W_SIDE / 2.0) ** 2)  # 15.47
+    fr_cut = math.sqrt(r_boss**2 - (RAIL_W_FR / 2.0) ** 2)  # 13.05
+    web_cut = math.sqrt(r_boss**2 - (WEB_T / 2.0) ** 2)  # 21.15
+    rib_lo = GOOSENECK_Z - HUB_RIB_W / 2.0
     rib_hi = GOOSENECK_Z + HUB_RIB_W / 2.0
-    rib_lo_u, rib_hi_u = rib_lo - lean, rib_hi + lean  # at the flange underside
-    out_x_u, in_x_u = OUTER_X - recede, INNER_X + recede
-    out_z_u, in_z_u = OUTER_Z - recede, INNER_Z + recede
     y_under = FLANGE_BOT_Y
     y_bottom = -HALF_H
-    under = BOTTOM_EDGE_DEG
+    under = 90.0  # every underside edge is square
     # Each flange underside's printed worst shelf, by T family.
     side_shelf = T_FLANGE_SHELF_PRINTED_MIN["side rail"]
     fr_shelf = T_FLANGE_SHELF_PRINTED_MIN["front/rear rail"]
@@ -2307,7 +2097,7 @@ def _external_edge_breaks() -> tuple[
         if measured >= 180.0 or abs(measured - angle) > 5.0:
             raise AssertionError(
                 f"edge-break pick at {point} claims a convex {angle:g}-degree edge;"
-                f" the casting holds {measured:g} degrees round it"
+                f" the solid holds {measured:g} degrees round it"
             )
 
     def edge(
@@ -2361,7 +2151,7 @@ def _external_edge_breaks() -> tuple[
             half = length / 2.0 + _EDGE_LOCATION_BAND
             dx, dz = axis[0], axis[2]
             nx, nz = dz, -dx
-            if not _casting_occupies(x + 0.01 * nx, y_bottom + 0.01, z + 0.01 * nz):
+            if not _solid_occupies(x + 0.01 * nx, y_bottom + 0.01, z + 0.01 * nz):
                 nx, nz = -nx, -nz
             underside_bands.append(
                 (
@@ -2427,7 +2217,7 @@ def _external_edge_breaks() -> tuple[
     # west and front/rear outer flange undersides, the west web bottoms and
     # the front/rear outer web bottoms.
     along_z(
-        out_x_u,
+        OUTER_X,
         y_under,
         -(z_col - side_cut),
         z_col - side_cut,
@@ -2436,7 +2226,7 @@ def _external_edge_breaks() -> tuple[
     )
     for sz in (-1.0, 1.0):
         along_x(
-            sz * out_z_u,
+            sz * OUTER_Z,
             y_under,
             -(COLUMN_X - fr_cut),
             COLUMN_X - fr_cut,
@@ -2454,28 +2244,28 @@ def _external_edge_breaks() -> tuple[
     # vertical corner; the rear full-depth side bottoms from the pocket ends
     # to the gusset legs. The T flange's underside edges are picked only on
     # a printed shelf that holds a break (T_FLANGE_SHELF_PRINTED_MIN). The
-    # front side bottoms, clear of every mate, stay as cast (#2620 option B),
+    # front side bottoms, clear of every mate, stay sharp (#2620 option B),
     # and the knife-mount seats sit over every gusset hypotenuse; those
     # bottoms take the title block's .010 break instead.
     for x_web in (BAR_WEB_X0, BAR_WEB_X1):
         along_z(x_web, y_bottom, -BAR_POCKET_Z, BAR_POCKET_Z, under)
-    for x_bar, out in ((BAR_X0, -1.0), (BAR_X1, 1.0)):
+    for x_bar in (BAR_X0, BAR_X1):
         along_z(
-            x_bar + out * lean,
+            x_bar,
             y_under,
-            -(BAR_POCKET_Z - lean),
-            BAR_POCKET_Z - lean,
+            -BAR_POCKET_Z,
+            BAR_POCKET_Z,
             under,
             printed_shelf=bar_shelf,
         )
-        along_z(x_bar, y_bottom, BAR_POCKET_Z, LAND_FACE_Z0 - GUSSET, under)
+        along_z(x_bar, y_bottom, BAR_POCKET_Z, INNER_Z - GUSSET, under)
     for sz in (-1.0, 1.0):
         along_x(sz * BAR_POCKET_Z, y_bottom, BAR_X0, BAR_WEB_X0, under)
         along_x(sz * BAR_POCKET_Z, y_bottom, BAR_WEB_X1, BAR_X1, under)
-        for x_bar, out in ((BAR_X0, -1.0), (BAR_X1, 1.0)):
+        for x_bar in (BAR_X0, BAR_X1):
             between(
                 (x_bar, y_bottom, sz * BAR_POCKET_Z),
-                (x_bar + out * lean, y_under, sz * (BAR_POCKET_Z - lean)),
+                (x_bar, y_under, sz * BAR_POCKET_Z),
             )
     start("WestWindowBreaks")
     # The west window's flange underside, round its corners into the
@@ -2483,17 +2273,17 @@ def _external_edge_breaks() -> tuple[
     # corners, end bottoms and short window-face bottoms (to the gusset
     # hypotenuse, unbroken at .06), and the front/rear window web bottoms the land
     # ends meet.
-    along_z(in_x_u, y_under, -in_z_u, in_z_u, under, printed_shelf=side_shelf)
+    along_z(INNER_X, y_under, -INNER_Z, INNER_Z, under, printed_shelf=side_shelf)
     for sz in (-1.0, 1.0):
         along_x(
-            sz * in_z_u, y_under, LAND_X1 + lean, in_x_u, under, printed_shelf=fr_shelf
+            sz * INNER_Z, y_under, LAND_X1, INNER_X, under, printed_shelf=fr_shelf
         )
         between(
-            (LAND_X1, y_bottom, sz * LAND_FACE_Z0),
-            (LAND_X1 + lean, y_under, sz * in_z_u),
+            (LAND_X1, y_bottom, sz * INNER_Z),
+            (LAND_X1, y_under, sz * INNER_Z),
         )
-        along_z(LAND_X1, y_bottom, sz * LAND_FACE_Z0, sz * WEB_IN_Z, under)
-        along_x(sz * LAND_FACE_Z0, y_bottom, BAR_X1 + GUSSET, LAND_X1, under)
+        along_z(LAND_X1, y_bottom, sz * INNER_Z, sz * WEB_IN_Z, under)
+        along_x(sz * INNER_Z, y_bottom, BAR_X1 + GUSSET, LAND_X1, under)
         along_x(sz * WEB_IN_Z, y_bottom, LAND_X1, COLUMN_X - web_cut, under)
     start("HubRailBreaks")
     # The east (hub) side, all one chain: the outer and window flange
@@ -2502,28 +2292,28 @@ def _external_edge_breaks() -> tuple[
     # bottom at one vertex: the boss chord stays inside the web), the east
     # web bottoms, and the east window's front/rear runs, land edges and
     # window web bottoms as on the west.
-    along_z(-out_x_u, y_under, -(z_col - side_cut), rib_lo_u, under, printed_shelf=side_shelf)
-    along_z(-out_x_u, y_under, rib_hi_u, z_col - side_cut, under, printed_shelf=side_shelf)
-    along_z(-in_x_u, y_under, -in_z_u, rib_lo_u, under, printed_shelf=side_shelf)
-    along_z(-in_x_u, y_under, rib_hi_u, in_z_u, under, printed_shelf=side_shelf)
-    for z_rib, z_rib_u in ((rib_lo, rib_lo_u), (rib_hi, rib_hi_u)):
-        for x_face, x_face_u in ((-RIB_OUT_X0, -out_x_u), (-RIB_IN_X0, -in_x_u)):
-            between((x_face, y_bottom, z_rib), (x_face_u, y_under, z_rib_u))
-        along_x(z_rib, y_bottom, -RIB_OUT_X0, -WEB_OUT_X, under)
-        along_x(z_rib, y_bottom, -WEB_IN_X, -RIB_IN_X0, under)
+    along_z(-OUTER_X, y_under, -(z_col - side_cut), rib_lo, under, printed_shelf=side_shelf)
+    along_z(-OUTER_X, y_under, rib_hi, z_col - side_cut, under, printed_shelf=side_shelf)
+    along_z(-INNER_X, y_under, -INNER_Z, rib_lo, under, printed_shelf=side_shelf)
+    along_z(-INNER_X, y_under, rib_hi, INNER_Z, under, printed_shelf=side_shelf)
+    for z_rib in (rib_lo, rib_hi):
+        for x_face in (-OUTER_X, -INNER_X):
+            between((x_face, y_bottom, z_rib), (x_face, y_under, z_rib))
+        along_x(z_rib, y_bottom, -OUTER_X, -WEB_OUT_X, under)
+        along_x(z_rib, y_bottom, -WEB_IN_X, -INNER_X, under)
     for x_web in (WEB_OUT_X, WEB_IN_X):
         along_z(-x_web, y_bottom, -(z_col - web_cut), rib_lo, under)
         along_z(-x_web, y_bottom, rib_hi, z_col - web_cut, under)
     for sz in (-1.0, 1.0):
         along_x(
-            sz * in_z_u, y_under, -in_x_u, LAND_X0 - lean, under, printed_shelf=fr_shelf
+            sz * INNER_Z, y_under, -INNER_X, LAND_X0, under, printed_shelf=fr_shelf
         )
         between(
-            (LAND_X0, y_bottom, sz * LAND_FACE_Z0),
-            (LAND_X0 - lean, y_under, sz * in_z_u),
+            (LAND_X0, y_bottom, sz * INNER_Z),
+            (LAND_X0, y_under, sz * INNER_Z),
         )
-        along_z(LAND_X0, y_bottom, sz * LAND_FACE_Z0, sz * WEB_IN_Z, under)
-        along_x(sz * LAND_FACE_Z0, y_bottom, LAND_X0, BAR_X0 - GUSSET, under)
+        along_z(LAND_X0, y_bottom, sz * INNER_Z, sz * WEB_IN_Z, under)
+        along_x(sz * INNER_Z, y_bottom, LAND_X0, BAR_X0 - GUSSET, under)
         along_x(sz * WEB_IN_Z, y_bottom, -(COLUMN_X - web_cut), LAND_X0, under)
     # Set-screw boss vertical and bottom edges (clearing Ø10 spot face by
     # SET_SPOT_LAND_MIN). Rib outer-bottom stubs join it into HubRailBreaks
@@ -2532,7 +2322,7 @@ def _external_edge_breaks() -> tuple[
     boss_hi = GOOSENECK_Z + HUB_SET_BOSS_W / 2.0
     stubs = (
         along_z(
-            -RIB_OUT_X0,
+            -OUTER_X,
             y_bottom,
             rib_lo,
             boss_lo,
@@ -2540,7 +2330,7 @@ def _external_edge_breaks() -> tuple[
             printed_length=HUB_RIB_STUB_PRINTED_MIN,
         ),
         along_z(
-            -RIB_OUT_X0,
+            -OUTER_X,
             y_bottom,
             boss_hi,
             rib_hi,
@@ -2550,13 +2340,13 @@ def _external_edge_breaks() -> tuple[
     )
     if not any(stubs):
         start("HubSetBossBreaks")
-    for z_side, out in ((boss_lo, -1.0), (boss_hi, 1.0)):
+    for z_side in (boss_lo, boss_hi):
         between(
-            (SET_BOSS_FACE_X0, y_bottom, z_side),
-            (SET_BOSS_FACE_X, HALF_H, z_side + out * RIM_RECEDE),
+            (SET_BOSS_FACE_X, y_bottom, z_side),
+            (SET_BOSS_FACE_X, HALF_H, z_side),
         )
-        along_x(z_side, y_bottom, SET_BOSS_FACE_X0, -RIB_OUT_X0, under)
-    along_z(SET_BOSS_FACE_X0, y_bottom, boss_lo, boss_hi, under)
+        along_x(z_side, y_bottom, SET_BOSS_FACE_X, -OUTER_X, under)
+    along_z(SET_BOSS_FACE_X, y_bottom, boss_lo, boss_hi, under)
     # Boss rims: four corner bosses (top and bottom) and hub boss (isolated loops).
     start("BossRimBreaks")
     rims: list[tuple[tuple[float, float, float], float]] = []
@@ -2574,12 +2364,8 @@ def _external_edge_breaks() -> tuple[
     for sx in (-1.0, 1.0):
         for z_world in (FRONT_COLUMN_Z, REAR_COLUMN_Z):
             for y_rim in (HALF_H + BOSS_ABOVE, -(HALF_H + BOSS_BELOW)):
-                rim((sx * COLUMN_X, y_rim, z_world), _boss_radius(y_rim), sx)
-    rim(
-        (GOOSENECK_X, HUB_GUSSET_BOTTOM_Y, GOOSENECK_Z),
-        HUB_BOSS_DIA / 2.0 - HUB_BOSS_DROP * DRAFT_T,
-        -1.0,
-    )
+                rim((sx * COLUMN_X, y_rim, z_world), r_boss, sx)
+    rim((GOOSENECK_X, HUB_GUSSET_BOTTOM_Y, GOOSENECK_Z), HUB_BOSS_DIA / 2.0, -1.0)
     # Edges meeting at a vertex must share one feature for corner blending; all
     # other pairs stay >= 2*EDGE_BREAK_PRINTED_MAX + EDGE_BREAK_SLIVER_MIN apart.
     reach = 2.0 * EDGE_BREAK_PRINTED_MAX + EDGE_BREAK_SLIVER_MIN
@@ -2820,14 +2606,14 @@ def _qualify_machined_faces(adapter) -> None:
 
     ``resolve_faces`` confirms uniqueness; the 5% area check catches station
     typos while absorbing tap/clearance windows (~1.4%), bore lead-ins, and
-    drafted rim-break leg placement.
+    rim-break leg placement.
     """
     faces = resolve_faces(
         adapter.currentModel,
         {control.key: control.face for control in SURFACE_FINISHES},
     )
     socket_wall = math.pi * BORE_DIA * (CAP_RECESS_FLOOR_Y + HALF_H + BOSS_BELOW)
-    boss_top_rim = _boss_radius(HALF_H + BOSS_ABOVE) - EDGE_CHAMFER
+    boss_top_rim = BOSS_DIA / 2.0 - EDGE_CHAMFER
     boss_top = math.pi * (
         boss_top_rim**2 - (CAP_RECESS_DIAMETER / 2.0 + BORE_CHAMFER) ** 2
     )
@@ -2925,9 +2711,9 @@ STATION_TOL_MM = 1e-3
 def _assert_station(
     adapter, label: str, direction: tuple[float, float, float], expected: dict
 ) -> None:
-    """Prove where a drafted feature landed: the solid's furthest point along
-    ``direction`` reads ``expected`` ({axis index: mm}).  A drafted prism's
-    volume cannot tell which side of its sketch plane it stands on."""
+    """Prove where an offset feature landed: the solid's furthest point along
+    ``direction`` reads ``expected`` ({axis index: mm}).  A prism's volume
+    cannot tell which side of its sketch plane it stands on."""
     point = _extreme_point(adapter, direction)
     off = {
         "xyz"[axis]: (point[axis], value)
@@ -2969,6 +2755,7 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "HubBossDrop", f"{HUB_BOSS_DROP}mm")
     set_global(adapter, "HubBossDia", f"{HUB_BOSS_DIA}mm")
     set_global(adapter, "WebT", f"{WEB_T}mm")
+    set_global(adapter, "BarWebT", f"{CROSSBAR_WEB_T}mm")
     set_global(adapter, "Flange", f"{FLANGE}mm")
     set_global(adapter, "HangerPinHoleDia", f"{HANGER_PIN_HOLE_DIA}mm")
     set_global(adapter, "HangerPinHoleDepth", f"{HANGER_PIN_HOLE_DEPTH}mm")
@@ -2980,22 +2767,13 @@ def build(adapter) -> dict[str, str]:
     drive_jobs: list[tuple[str, str]] = []
     ref_planes: list[str] = []  # created offset planes, blanked before save
 
-    # Every cast wall is a blind extrude drafted from the faced plane its
-    # nominal stands on (_drafted_extrude): added draft starts on the
-    # underside and widens up, taken-out draft starts on the faced top (the
-    # hub barrel on the underside) and narrows away from it.  Each is accepted
-    # by its drafted prism's volume and named with its depth, its start and
-    # its draft angle.
+    # Every wall is a blind extrude from the faced plane its nominal stands
+    # on (_offset_extrude), accepted by its prism's volume and named with its
+    # depth and its start.
     volume = 0.0
-    drafted_depths: dict[str, float] = {}
-    if not DRAFT_TAKEN_OUT_ON_UNNAMED_FACES:
-        raise AssertionError(
-            "owner ruling D1 (#2333) takes the draft out on the flange rims, the"
-            " hub boss barrel and the set-screw boss face; this recipe builds and"
-            " proves that sense only"
-        )
+    prism_depths: dict[str, float] = {}
 
-    def drafted(
+    def prism(
         sketch: str,
         feature: str,
         label: str,
@@ -3004,33 +2782,28 @@ def build(adapter) -> dict[str, str]:
         depth_name: str,
         start: float,
         up: bool,
-        narrowing: bool,
         change: float,
         tol: float,
         cut: bool = False,
     ) -> None:
         nonlocal volume
-        volume = drafted_extrude(
+        volume = offset_extrude(
             adapter,
             sketch,
             feature,
             label,
             cut=cut,
             depth=depth,
-            angle_deg=DRAFT_DEG,
-            forms=drafted_forms(
-                cut=cut, start=start, along_normal=up, narrowing=narrowing
-            ),
+            forms=offset_forms(cut=cut, start=start, along_normal=up),
             volume=volume,
             change=change,
             tol=tol,
         )
-        drafted_depths[feature] = depth
+        prism_depths[feature] = depth
         name_feature_dimensions(
             adapter,
             feature,
             lengths={depth_name: depth, f"{feature}Start": start},
-            angles={f"{feature}Draft": DRAFT_DEG},
         )
 
     def across(
@@ -3046,9 +2819,9 @@ def build(adapter) -> dict[str, str]:
         dimension_between(adapter, first, second, kind, value, label)
         sketch_dims.record(name, drive)
 
-    # 1. Web ring: full-height thin T-rail web (nested origin-centred rectangles
-    #    drafted outward from the underside). Inner rectangle is sized by the
-    #    printed web thicknesses on construction lines at their section stations.
+    # 1. Web ring: full-height thin T-rail web (nested origin-centred
+    #    rectangles). Inner rectangle is sized by the printed web thicknesses
+    #    on construction lines at their section stations.
     #    Top plane sketch maps (x, y) -> (X, -Z).
     web = SketchDims()
     check("create_sketch web ring", adapter.create_sketch("Top"))
@@ -3157,7 +2930,7 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "WebProfile")
     drive_jobs += web.apply(adapter, "WebProfile")
     v_web = _web_ring_volume()
-    drafted(
+    prism(
         "WebProfile",
         "WebRing",
         "web ring",
@@ -3165,21 +2938,14 @@ def build(adapter) -> dict[str, str]:
         depth_name="RingHeight",
         start=-HALF_H,
         up=True,
-        narrowing=False,
         change=v_web,
         tol=0.001 * v_web,
     )
     drive_jobs.append(("RingHeight@WebRing", '"RingHeight"'))
     _assert_station(adapter, "web ring top", (0.0, 1.0, 0.0), {1: HALF_H})
     _assert_station(adapter, "web ring underside", (0.0, -1.0, 0.0), {1: -HALF_H})
-    _assert_station(
-        adapter,
-        "web ring widest on the top",
-        (1.0, 0.0, 0.0),
-        {0: WEB_OUT_X + RIM_RECEDE, 1: HALF_H},
-    )
 
-    # 2. Top flange ring: full-width .32 band drafted inward from the faced top.
+    # 2. Top flange ring: full-width .32 band down from the faced top.
     #    Outer rectangle owns marked Width/Depth dims (OuterProfile contract);
     #    window is sized by the two printed flange widths on construction lines.
     outer = SketchDims()
@@ -3276,7 +3042,7 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "OuterProfile")
     drive_jobs += outer.apply(adapter, "OuterProfile")
     # New material only where the flange band is not already web solid.
-    drafted(
+    prism(
         "OuterProfile",
         "TopFlange",
         "top flange",
@@ -3284,7 +3050,6 @@ def build(adapter) -> dict[str, str]:
         depth_name="FlangeT",
         start=HALF_H,
         up=False,
-        narrowing=True,
         change=_flange_add_volume(),
         tol=100.0,
     )
@@ -3303,10 +3068,10 @@ def build(adapter) -> dict[str, str]:
     rib = SketchDims()
     check("create_sketch hub rib", adapter.create_sketch("Top"))
     rib_pts = [
-        (-RIB_OUT_X0, -(GOOSENECK_Z + HUB_RIB_W / 2.0)),
-        (-RIB_IN_X0, -(GOOSENECK_Z + HUB_RIB_W / 2.0)),
-        (-RIB_IN_X0, -(GOOSENECK_Z - HUB_RIB_W / 2.0)),
-        (-RIB_OUT_X0, -(GOOSENECK_Z - HUB_RIB_W / 2.0)),
+        (-OUTER_X, -(GOOSENECK_Z + HUB_RIB_W / 2.0)),
+        (-INNER_X, -(GOOSENECK_Z + HUB_RIB_W / 2.0)),
+        (-INNER_X, -(GOOSENECK_Z - HUB_RIB_W / 2.0)),
+        (-OUTER_X, -(GOOSENECK_Z - HUB_RIB_W / 2.0)),
     ]
     rib_lines = add_line_chain(adapter, rib_pts)
     define_rectilinear_chain(
@@ -3321,7 +3086,7 @@ def build(adapter) -> dict[str, str]:
     check("exit_sketch hub rib", adapter.exit_sketch())
     name_last_feature(adapter, "RibProfile")
     drive_jobs += rib.apply(adapter, "RibProfile")
-    drafted(
+    prism(
         "RibProfile",
         "HubRib",
         "hub rib",
@@ -3329,16 +3094,15 @@ def build(adapter) -> dict[str, str]:
         depth_name="RibHeight",
         start=-HALF_H,
         up=True,
-        narrowing=False,
         change=_hub_rib_add_volume(),
         tol=30.0,
     )
 
-    # 4. Integral crossbar, four plan gussets, and junction lands: one 16-vertex
-    #    polygon drafted outward from the underside so printed widths (bar width
+    # 4. Crossbar, four plan gussets, and junction lands: one 16-vertex
+    #    polygon up from the underside so printed widths (bar width
     #    datum D, gusset run, land ends) bind directly to vertices. Land window
-    #    faces sit at LAND_FACE_Z0 (coplanar with rims); backs bury LAND_WEB_BURY.
-    z_land, z_bury = LAND_FACE_Z0, WEB_IN_Z + LAND_WEB_BURY
+    #    faces sit at INNER_Z (coplanar with rims); backs bury LAND_WEB_BURY.
+    z_land, z_bury = INNER_Z, WEB_IN_Z + LAND_WEB_BURY
     bar_pts_part = [
         (BAR_X0, -z_land + GUSSET),  # 0 east side, front gusset
         (BAR_X0 - GUSSET, -z_land),  # 1 its foot on the front land
@@ -3431,12 +3195,11 @@ def build(adapter) -> dict[str, str]:
         z_bury - z_land,
         "LandDepthRear",
     )
-    # Datum D's station (owner ruling D2).  Two equal construction halves
-    # span the bar from side to side, so the point they share stands on its
-    # median; a third line carries the printed station to that median from
-    # the G plane, the rear-west barrel's datum-target tangent.  Both stand
-    # in front of the front bosses, so the dimension's extension lines start
-    # clear of the casting.
+    # Datum D's station.  Two equal construction halves span the bar from
+    # side to side, so the point they share stands on its median; a third
+    # line carries the printed station to that median from the west (A3-A4)
+    # socket axes.  Both stand in front of the front bosses, so the
+    # dimension's extension lines start clear of the frame.
     span_y, station_y = -(D_STATION_LINE_Z - D_STATION_SPAN_STEP), -D_STATION_LINE_Z
     half_east, half_west = add_line_chain(
         adapter, [(BAR_X0, span_y), (HANGER_X, span_y), (BAR_X1, span_y)], close=False
@@ -3458,7 +3221,7 @@ def build(adapter) -> dict[str, str]:
         "vertical_distance", abs(span_y), "DSpanLevel",
     )
     station = _carrier(
-        adapter, (CAST_DATUM_ORIGIN_XZ[0], station_y), (HANGER_X, station_y)
+        adapter, (COLUMN_X, station_y), (HANGER_X, station_y)
     )
     _relate(adapter, "datum D station line level", station, None, "horizontal")
     _relate(
@@ -3470,7 +3233,7 @@ def build(adapter) -> dict[str, str]:
         "vertical_distance", abs(station_y), "DStationLevel",
     )
     across(
-        bar, "datum D station from G", f"{station}.start", f"{station}.end",
+        bar, "datum D station from the west socket axes", f"{station}.start", f"{station}.end",
         "horizontal_distance", D_STATION, "DStation",
     )
     ensure_fully_defined(adapter, "crossbar sketch")
@@ -3480,7 +3243,7 @@ def build(adapter) -> dict[str, str]:
     v_bar = _crossbar_add_volume()
     # The full-height extrude depth is the finished top-to-underside grip at
     # the hanger holes; RingHeight drives it with the ring.
-    drafted(
+    prism(
         "BarProfile",
         "Crossbar",
         "crossbar",
@@ -3488,19 +3251,17 @@ def build(adapter) -> dict[str, str]:
         depth_name="HangerGrip",
         start=-HALF_H,
         up=True,
-        narrowing=False,
         change=v_bar,
         tol=0.001 * v_bar,
     )
     drive_jobs.append(("HangerGrip@Crossbar", '"RingHeight"'))
 
-    # 5. Crossbar T-section: two pockets either side of the WEB_T web, cut
-    #    up from the underside to the flange and drafted in, over |z| <= 69
-    #    (6 short of the gusset legs, clear of the knife-mount seats).  Each
-    #    overruns its bar side by BAR_POCKET_OVERRUN so the leaning side stays
-    #    inside it.  The web is the gap between the pockets, and they stand
-    #    off the front socket axis on a construction line down the knife
-    #    line.  Sketch z flipped: (x, y) -> (X, -Z).
+    # 5. Crossbar T-section: two pockets either side of the CROSSBAR_WEB_T
+    #    web, cut up from the underside to the flange over |z| <= 69 (6 short
+    #    of the gusset legs, clear of the knife-mount seats).  Each overruns
+    #    its bar side by BAR_POCKET_OVERRUN.  The web is the gap between the
+    #    pockets, and they stand off the front socket axis on a construction
+    #    line down the knife line.  Sketch z flipped: (x, y) -> (X, -Z).
     y_front, y_rear = BAR_POCKET_Z, -BAR_POCKET_Z
     pocket_east = [
         (BAR_X0 - BAR_POCKET_OVERRUN, y_rear),
@@ -3590,9 +3351,9 @@ def build(adapter) -> dict[str, str]:
         f"{east[1]}.start",
         f"{west[0]}.start",
         "horizontal_distance",
-        WEB_T,
+        CROSSBAR_WEB_T,
         "CrossbarWebT",
-        '"WebT"',
+        '"BarWebT"',
     )
     across(
         bar_pockets,
@@ -3621,7 +3382,7 @@ def build(adapter) -> dict[str, str]:
     check("exit_sketch crossbar pockets", adapter.exit_sketch())
     name_last_feature(adapter, "BarPocketProfile")
     drive_jobs += bar_pockets.apply(adapter, "BarPocketProfile")
-    drafted(
+    prism(
         "BarPocketProfile",
         "BarPockets",
         "crossbar pockets",
@@ -3630,7 +3391,6 @@ def build(adapter) -> dict[str, str]:
         depth_name="PocketDepth",
         start=-HALF_H,
         up=True,
-        narrowing=True,
         change=-_bar_pocket_removal(),  # 47278
         tol=50.0,
     )
@@ -3677,8 +3437,8 @@ def build(adapter) -> dict[str, str]:
     v_crops = _corner_crop_removal()  # 666.5
     volume = volume_check(adapter, "flange corner crops", volume - v_crops, 1.0)
 
-    # 6. Corner bosses: identical circle sets drafted inward up to boss top and
-    #    down to boss bottom from the faced top plane (where Ø1.77 stands).
+    # 6. Corner bosses: identical circle sets up to boss top and down to boss
+    #    bottom from the faced top plane.
     v_boss_up, v_boss_down = _boss_add_volumes()
     r_boss = BOSS_DIA / 2.0
     for updown, depth, depth_name, feat, v_one in (
@@ -3707,7 +3467,7 @@ def build(adapter) -> dict[str, str]:
         name_last_feature(adapter, profile)
         drive_jobs += bosses.apply(adapter, profile)
         v_add = 4.0 * v_one
-        drafted(
+        prism(
             profile,
             feat,
             f"bosses {updown}",
@@ -3715,7 +3475,6 @@ def build(adapter) -> dict[str, str]:
             depth_name=depth_name,
             start=HALF_H,
             up=updown == "up",
-            narrowing=True,
             change=v_add,
             tol=0.002 * v_add + 20.0,
         )
@@ -3728,10 +3487,9 @@ def build(adapter) -> dict[str, str]:
     )
 
     # 7. Gooseneck hub, below the underside.  First the twin V-gussets: one
-    #    plate across the hub drafted out from its bottom flat up to the
-    #    underside, so its two faces lean; then the two ramps cut plumb
-    #    through it along X, feathering it from the full drop at
-    #    |z-3.088| <= 8 to the underside at |z-3.088| = 30 ...
+    #    plate across the hub up from its bottom flat to the underside; then
+    #    the two ramps cut through it along X, feathering it from the full
+    #    drop at |z-3.088| <= 8 to the underside at |z-3.088| = 30 ...
     half_t = HUB_GUSSET_T / 2.0
     plate_pts = [
         (GOOSENECK_X - half_t, -(GOOSENECK_Z + HUB_GUSSET_PLATE_HALF)),
@@ -3755,7 +3513,7 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "HubGussetPlateProfile")
     plate.apply(adapter, "HubGussetPlateProfile")
     v_plate, v_ramps = _hub_gusset_volumes()
-    drafted(
+    prism(
         "HubGussetPlateProfile",
         "HubGussetPlate",
         "hub gusset plate",
@@ -3763,7 +3521,6 @@ def build(adapter) -> dict[str, str]:
         depth_name="GusDrop",
         start=HUB_GUSSET_BOTTOM_Y,
         up=True,
-        narrowing=False,
         change=v_plate,
         tol=20.0,
     )
@@ -3772,7 +3529,7 @@ def build(adapter) -> dict[str, str]:
     )
     # Ramp cuts on a negative Right-plane offset east of the plate (negative
     # offset mirrors sketch x = -(model Z); reversed cut runs +X through plate).
-    ramp_reach = half_t + HUB_BOSS_DROP * DRAFT_T + 1.0
+    ramp_reach = half_t + 1.0
     gusset_plane = check(
         "create_plane hub gusset ramps",
         adapter.create_plane(
@@ -3787,7 +3544,7 @@ def build(adapter) -> dict[str, str]:
     ref_planes.append(gusset_plane_name)
     ramp_slope = (HUB_GUSSET_HALF_OUT - HUB_GUSSET_HALF_IN) / HUB_BOSS_DROP
     ramp_below = 1.0
-    ramp_far = HUB_GUSSET_PLATE_HALF + HUB_BOSS_DROP * DRAFT_T + 1.0
+    ramp_far = HUB_GUSSET_PLATE_HALF + 1.0
 
     def ramp_polygon(side: float) -> list[tuple[float, float]]:
         return [
@@ -3868,7 +3625,7 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "HubGussetRamps")
     volume = volume_check(adapter, "hub gusset ramps", volume - v_ramps, 15.0)
 
-    # Underside hub boss drafted inward down from underside (Ø1.18 there).
+    # Underside hub boss, down from the underside.
     hub = SketchDims()
     check("create_sketch hub boss", adapter.create_sketch("Top"))
     define_circle(
@@ -3885,7 +3642,7 @@ def build(adapter) -> dict[str, str]:
     check("exit_sketch hub boss", adapter.exit_sketch())
     name_last_feature(adapter, "HubBossProfile")
     drive_jobs += hub.apply(adapter, "HubBossProfile")
-    drafted(
+    prism(
         "HubBossProfile",
         "HubBoss",
         "hub boss",
@@ -3893,25 +3650,22 @@ def build(adapter) -> dict[str, str]:
         depth_name="HubBossDrop",
         start=-HALF_H,
         up=False,
-        narrowing=True,
         change=_hub_boss_add_volume(),
         tol=30.0,
     )
     drive_jobs.append(("HubBossDrop@HubBoss", '"HubBossDrop"'))
 
     # 8. Set-screw boss on the hub rib (east outer face, -X): the full rail
-    #    height, flush with the faced top (owner ruling B4), drafted out from
-    #    the underside so its side walls widen up (B1).  Its cast face stands
-    #    HUB_SET_BOSS_FROM_AXIS off the bore axis on the faced top (owner
-    #    ruling D1): that distance is a construction line from the axis, and
-    #    the face starts SetBossFaceDraftRun short of its end on the
-    #    underside.  Sketch z flipped: (x, y) -> (X, -Z).
+    #    height, flush with the faced top (owner ruling B4).  Its face stands
+    #    HUB_SET_BOSS_FROM_AXIS off the bore axis (owner ruling D1): that
+    #    distance is a construction line from the axis, the face's corners
+    #    plumb over its end.  Sketch z flipped: (x, y) -> (X, -Z).
     half_w = HUB_SET_BOSS_W / 2.0
     sb_pts = [
-        (SET_BOSS_FACE_X0, -(GOOSENECK_Z - half_w)),
+        (SET_BOSS_FACE_X, -(GOOSENECK_Z - half_w)),
         (SET_BOSS_INNER_X0, -(GOOSENECK_Z - half_w)),
         (SET_BOSS_INNER_X0, -(GOOSENECK_Z + half_w)),
-        (SET_BOSS_FACE_X0, -(GOOSENECK_Z + half_w)),
+        (SET_BOSS_FACE_X, -(GOOSENECK_Z + half_w)),
     ]
     set_boss = SketchDims()
     check("create_sketch set boss", adapter.create_sketch("Top"))
@@ -3927,21 +3681,26 @@ def build(adapter) -> dict[str, str]:
          abs(GOOSENECK_Z), "SetBossAxisZ", '"GooseneckZ"'),
         ("set boss face from the bore axis", f"{face_line}.start", f"{face_line}.end",
          "horizontal_distance", HUB_SET_BOSS_FROM_AXIS, "SetBossFace", None),
-        ("set boss face draft run", f"{face_line}.end", f"{sb_lines[0]}.start",
-         "horizontal_distance", RIM_RECEDE, "SetBossFaceDraftRun", None),
         ("set boss run", f"{sb_lines[0]}.start", f"{sb_lines[0]}.end",
-         "horizontal_distance", SET_BOSS_INNER_X0 - SET_BOSS_FACE_X0, "SetBossRun", None),
+         "horizontal_distance", SET_BOSS_INNER_X0 - SET_BOSS_FACE_X, "SetBossRun", None),
         ("set boss width", f"{sb_lines[3]}.start", f"{sb_lines[3]}.end",
          "vertical_distance", HUB_SET_BOSS_W, "SetBossWidth", None),
         ("set boss half width", f"{face_line}.start", f"{sb_lines[0]}.start",
          "vertical_distance", half_w, "SetBossHalfWidth", None),
     ):
         across(set_boss, label, first, second, kind, value, name, drive)
+    _relate(
+        adapter,
+        "set boss face on the face line's end",
+        f"{face_line}.end",
+        f"{sb_lines[0]}.start",
+        "vertical_points",
+    )
     ensure_fully_defined(adapter, "set boss sketch")
     check("exit_sketch set boss", adapter.exit_sketch())
     name_last_feature(adapter, "SetBossProfile")
     drive_jobs += set_boss.apply(adapter, "SetBossProfile")
-    drafted(
+    prism(
         "SetBossProfile",
         "SetBoss",
         "set boss",
@@ -3949,7 +3708,6 @@ def build(adapter) -> dict[str, str]:
         depth_name="SetBossHeight",
         start=-HALF_H,
         up=True,
-        narrowing=False,
         change=_set_boss_add_volume(),
         tol=20.0,
     )
@@ -3959,9 +3717,9 @@ def build(adapter) -> dict[str, str]:
         (-1.0, 0.0, 0.0),
         {0: SET_BOSS_FACE_X, 1: HALF_H},
     )
-    # The spot face, from a Right-plane offset at the cast face's top station
-    # (negative offset: sketch x = -(model Z), the reversed cut runs toward
-    # +X), in to its floor.
+    # The spot face, from a Right-plane offset at the boss face (negative
+    # offset: sketch x = -(model Z), the reversed cut runs toward +X), in to
+    # its floor.
     boss_plane = check(
         "create_plane set spot face",
         adapter.create_plane(
@@ -4002,7 +3760,7 @@ def build(adapter) -> dict[str, str]:
 
     # 9. Side-screw counterbores: Ø8.89 (.35) from the 134.893 cut plane to
     #    the |z|=127.762 floor (.62 from the socket axis, owner ruling D5),
-    #    for the stock fillister head on the drafted boss.
+    #    for the stock fillister head on the boss.
     v_cbore = _counterbore_removal()
     for side, sign, reverse in SIDE_SCREW_FACES:
         cb_plane = check(
@@ -4379,25 +4137,20 @@ def build(adapter) -> dict[str, str]:
     volume = volume_check(adapter, "keeper taps", volume - v_keeper, 10.0)
 
     # 16. Internal T-root fillets: R3 along web-to-flange-underside junctions
-    #     (ch19 img04; added faces sit root_lean out at y +10.12). SolidWorks
-    #     attaches the radius dimension to the first edge in the plane normal
-    #     to it, and drawing views only import it where that edge shows end-on
-    #     (farm run 20261111T004615500Z). Place the +Z rail's window root at
-    #     section H-H (RAIL_SECTION_X) first so H-H owns RootR.
-    root_lean = POCKET_H * DRAFT_T  # 0.991
-    x_shelf_out = WEB_OUT_X + root_lean
-    x_shelf_in = WEB_IN_X - root_lean
-    z_shelf_out = WEB_OUT_Z + root_lean
-    z_shelf_in = WEB_IN_Z - root_lean
-    rib_lo = GOOSENECK_Z - HUB_RIB_W / 2.0 - root_lean
-    rib_hi = GOOSENECK_Z + HUB_RIB_W / 2.0 + root_lean
-    root_cut = math.sqrt(
-        _boss_radius(FLANGE_BOT_Y) ** 2 - (WEB_T / 2.0 + root_lean) ** 2
-    )
+    #     (ch19 img04). SolidWorks attaches the radius dimension to the first
+    #     edge in the plane normal to it, and drawing views only import it
+    #     where that edge shows end-on (farm run 20261111T004615500Z). Place
+    #     the +Z rail's window root at section H-H (RAIL_SECTION_X) first so
+    #     H-H owns RootR.
+    x_shelf_out, x_shelf_in = WEB_OUT_X, WEB_IN_X
+    z_shelf_out, z_shelf_in = WEB_OUT_Z, WEB_IN_Z
+    rib_lo = GOOSENECK_Z - HUB_RIB_W / 2.0
+    rib_hi = GOOSENECK_Z + HUB_RIB_W / 2.0
+    root_cut = math.sqrt((BOSS_DIA / 2.0) ** 2 - (WEB_T / 2.0) ** 2)
     east_mid_lo = (-abs(FRONT_COLUMN_Z) + root_cut + rib_lo) / 2.0
     east_mid_hi = (rib_hi + abs(FRONT_COLUMN_Z) - root_cut) / 2.0
-    land_mid_w = (LAND_X0 - root_lean - COLUMN_X + root_cut) / 2.0
-    land_mid_e = (LAND_X1 + root_lean + COLUMN_X - root_cut) / 2.0
+    land_mid_w = (LAND_X0 - COLUMN_X + root_cut) / 2.0
+    land_mid_e = (LAND_X1 + COLUMN_X - root_cut) / 2.0
     check(
         "fillet T-roots",
         adapter.add_fillet(
@@ -4420,15 +4173,13 @@ def build(adapter) -> dict[str, str]:
                 [land_mid_w, FLANGE_BOT_Y, z_shelf_in],
                 [land_mid_e, FLANGE_BOT_Y, -z_shelf_in],
                 # crossbar web, both sides
-                [BAR_WEB_X0 - root_lean, FLANGE_BOT_Y, 0.0],
-                [BAR_WEB_X1 + root_lean, FLANGE_BOT_Y, 0.0],
+                [BAR_WEB_X0, FLANGE_BOT_Y, 0.0],
+                [BAR_WEB_X1, FLANGE_BOT_Y, 0.0],
             ],
         ),
     )
     name_last_feature(adapter, "TRootFillets")
-    name_feature_dimensions(
-        adapter, "TRootFillets", lengths={"RootR": ROOT_FILLET_R}, angles={}
-    )
+    name_feature_dimensions(adapter, "TRootFillets", lengths={"RootR": ROOT_FILLET_R})
     v_root = _t_root_add()
     volume = volume_check(
         adapter, "T-root fillets", volume + v_root, 0.03 * v_root + 80.0
@@ -4436,16 +4187,15 @@ def build(adapter) -> dict[str, str]:
 
     # 17. External top-face rim breaks: EDGE_CHAMFER x 45 on outer and window
     #     rims. Corner crops leave each outer face running barrel to barrel
-    #     (east side split by the set-screw boss); crossbar sides and gussets
-    #     stand RIM_RECEDE out of their underside stations.
+    #     (east side split by the set-screw boss).
     v_outer, v_window = _top_rim_removal()
     rim_cut = math.sqrt((BOSS_DIA / 2.0) ** 2 - (RAIL_W_SIDE / 2.0) ** 2)
-    set_boss_reach = HUB_SET_BOSS_W / 2.0 + RIM_RECEDE
+    set_boss_reach = HUB_SET_BOSS_W / 2.0
     east_rim_lo = (-abs(FRONT_COLUMN_Z) + rim_cut + GOOSENECK_Z - set_boss_reach) / 2.0
     east_rim_hi = (GOOSENECK_Z + set_boss_reach + abs(FRONT_COLUMN_Z) - rim_cut) / 2.0
-    top_leg = _gusset_leg(RIM_RECEDE)
-    top_foot = RIM_RECEDE + top_leg  # a gusset's foot off its bar side
-    bar_top_e, bar_top_w = BAR_X0 - RIM_RECEDE, BAR_X1 + RIM_RECEDE
+    top_leg = GUSSET
+    top_foot = GUSSET  # a gusset's foot off its bar side
+    bar_top_e, bar_top_w = BAR_X0, BAR_X1
     check(
         "chamfer top rims",
         adapter.add_chamfer(
@@ -4519,7 +4269,7 @@ def build(adapter) -> dict[str, str]:
         )
 
     # 19. Keeper reliefs (owner ruling 2026-11-11, #1038, K5): machined after
-    #     the casting's own breaks.  On the boss-top plane, one rectangle
+    #     the weldment's own breaks.  On the boss-top plane, one rectangle
     #     over each west barrel from its chord inboard, cut down the proud
     #     .18 to the faced top, so the rail top's plane runs on under the
     #     keeper feet to a plumb step KeeperReliefFromSocket from the socket
@@ -4613,27 +4363,28 @@ def build(adapter) -> dict[str, str]:
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)
     force_rebuild(adapter)
-    # Every drafted feature still reads its depth and its draft once the
-    # equations drive it.  Then the model carries the bands the sheet prints:
-    # owner ruling D4's on each draft angle, B2's on each as-cast dimension.
-    if set(drafted_depths) != set(DRAFT_ANGLE_DIMENSIONS):
-        raise AssertionError(
-            "drafted features and the spec's draft-angle table differ:"
-            f" {sorted(set(drafted_depths) ^ set(DRAFT_ANGLE_DIMENSIONS))}"
-        )
-    for feature_name, depth in drafted_depths.items():
-        assert_drafted(adapter, feature_name, depth, DRAFT_DEG)
-        angle_name, (upper_deg, lower_deg) = DRAFT_ANGLE_DIMENSIONS[feature_name]
-        set_draft_angle_tolerance(
-            adapter, feature_name, angle_name, lower_deg, upper_deg
-        )
-    for feature_name, dimension_names in AS_CAST_DIMENSIONS.items():
+    # Every prism still reads its depth and no draft once the equations drive
+    # it.  Then the model carries the bands the sheet prints: B2's on each
+    # as-welded dimension, Q47's on the set-screw boss face.
+    for feature_name, depth in prism_depths.items():
+        assert_undrafted(adapter, feature_name, depth)
+    for feature_name, dimension_names in AS_WELDED_DIMENSIONS.items():
         for dimension_name in dimension_names:
             set_dimension_symmetric_tolerance(
                 adapter,
                 feature_name,
                 dimension_name,
-                AS_CAST_BAND,
+                AS_WELDED_BAND,
+                places=DRAWING_PRECISION[feature_name][dimension_name],
+                display_unit=UNIT,
+            )
+    for feature_name, dimension_names in HUB_SET_FROM_AXIS_DIMENSIONS.items():
+        for dimension_name in dimension_names:
+            set_dimension_symmetric_tolerance(
+                adapter,
+                feature_name,
+                dimension_name,
+                HUB_SET_FROM_AXIS_BAND,
                 places=DRAWING_PRECISION[feature_name][dimension_name],
                 display_unit=UNIT,
             )
@@ -4663,7 +4414,7 @@ def build(adapter) -> dict[str, str]:
         tol_type=SW_TOL_MIN,
     )
     volume = volume_check(
-        adapter, "driven casting (equations neutral)", volume, 200.0
+        adapter, "driven weldment (equations neutral)", volume, 200.0
     )
     _assert_flange_corners_cropped(adapter)
 
