@@ -146,12 +146,25 @@ def test_counterbore_floor_corner_prints_a_max_radius_the_head_clears() -> None:
 def test_section_keeps_hold_their_lanes() -> None:
     keep = drawing.FRONT_KEEP
     spec = dt_crank_handle_spec
-    # The nose-to-floor length runs inside the open hole, under the axis.
-    y = keep["NoseToFloor"][1]
-    assert drawing._front_y(-spec.PIVOT_BORE_DIA / 2.0) < y < drawing.FRONT_CENTER[1]
+    # The nose-to-floor length runs under the section, below the swell, and
+    # the drilled hole's text stands between them, right of the length's text
+    # and clear of the swell, so neither leader crosses the other's line.
+    under_swell = drawing._front_y(-spec.HANDLE_MAX_DIA / 2.0)
+    length_x, length_y = keep["NoseToFloor"]
+    bore_x, bore_y = keep["PivotBoreDia"]
+    assert length_y <= under_swell - 0.018
+    assert length_y < bore_y - 0.010
+    assert bore_y + 0.006 <= under_swell
+    assert bore_x + 0.034 <= drawing._front_x(spec.PEAK_X)
+    assert length_x + 0.035 < bore_x
     nose_x = drawing._front_x(spec.NOSE_X)
     floor_x = drawing._front_x(spec.COUNTERBORE_FLOOR_X)
-    assert nose_x < keep["NoseToFloor"][0] < floor_x
+    assert nose_x < length_x - 0.035 and bore_x < floor_x
+    # The length's line, reaching the floor over the title block, clears its
+    # top edge.
+    assert length_y > 0.0653 + 0.004
+    # The dome radius text clears the counterbore depth's floor extension.
+    assert keep["DomeR"][0] + 0.008 < floor_x
     # The nose diameter's line stands left of the nose face, clear of it.
     assert keep["NoseDia"][0] < nose_x
     # Stations past the waist stand above the S-curve's concave centre.

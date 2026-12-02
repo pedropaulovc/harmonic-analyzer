@@ -366,39 +366,39 @@ _ROW = (0.195, 0.205, 0.242, 0.250, 0.258)
 _SHELF = 0.0015
 _BELOW = 0.098
 _CALLOUT_ROW = 0.080
-# The nose-to-floor length runs inside the open hole, below the axis, its
-# extension lines the nose face and the counterbore floor themselves, its
-# function line under it still inside the hole.
-# The hole is 9.5 mm high either side of the axis on the sheet: the value
-# 2.4 mm under the axis, its function line under that.
-_IN_HOLE_Y = _front_y(-PIVOT_BORE_DIA / 2.0 * 0.25)
+# The nose-to-floor length runs under the section, below the swell, its
+# extension lines down from the nose face and the counterbore floor, its text
+# left of the drilled hole's so the hole's leader stops above its line.
+_UNDER_SWELL_Y = _front_y(-HANDLE_MAX_DIA / 2.0)
+_LENGTH_ROW = _UNDER_SWELL_Y - 0.018
 FRONT_KEEP = {
     "WaistStation": (_front_x((NOSE_X + WAIST_X) / 2.0), _ROW[0]),
     "InflectionStation": (_front_x((NOSE_X + INFLECTION[0]) / 2.0), _ROW[2]),
     "PeakStation": (_front_x((NOSE_X + PEAK_X) / 2.0), _ROW[3]),
     "OverallLength": (_front_x(FRONT_BBOX_CX), _ROW[4]),
     "CounterboreDepth": (_front_x(OAK_END_X - COUNTERBORE_DEPTH / 2.0), _ROW[1]),
-    "NoseToFloor": (_front_x((NOSE_X + COUNTERBORE_FLOOR_X) / 2.0), _IN_HOLE_Y),
+    "NoseToFloor": (_front_x(NOSE_X) + 0.040, _LENGTH_ROW),
     # Radii sit between station extension lines below the rows: convex arcs
     # outside, concave arcs between centre and arc. SConvexR at 105 deg clears
     # the inflection extension line and the counterbore floor block.
     "FlareR": _on_radius(FLARE_CENTER, 5.3, 245.0),
     "SConcaveR": _on_radius(S_CONCAVE_CENTER, 15.5, 285.0),
     "SConvexR": _on_radius(S_CONVEX_CENTER, S_CONVEX_R + 5.0, 105.0),
-    # Left-side keep keeps the dome radius clear of the oak-end extension line
-    # and the end-round callout.
-    "DomeR": (_front_x(OAK_END_X) - 0.0125, 0.185),
+    # Left-side keep keeps the dome radius clear of the counterbore depth's
+    # extension lines and the end-round callout.
+    "DomeR": (_front_x(OAK_END_X) - 0.030, 0.185),
     "EndRoundR": _on_radius(END_ROUND_CENTER, 8.1, 42.5),
     # Diameters across their own cut: the nose's left of the nose face, its
-    # dimension line clear of the in-hole length, its shelf running left; the
-    # waist's shelf under the section; the counterbore's below it, above the
-    # title block; the drilled hole's lower still, clear of the swell.
+    # shelf running left; the waist's shelf under the section; the
+    # counterbore's below it, above the title block; the drilled hole's under
+    # the swell's left flank, clear of the swell and above the nose-to-floor
+    # line.
     "NoseDia": (_front_x(NOSE_X) - 0.004, _BELOW),
     "WaistDia": (_front_x(WAIST_X) + _SHELF, _BELOW),
     # InflectionDia sits 7 mm below the waist row so it clears the dropping
     # swell outline.
     "InflectionDia": (_front_x(INFLECTION[0]) + _SHELF, _BELOW - 0.007),
-    "PivotBoreDia": (0.146, 0.068),
+    "PivotBoreDia": (_front_x(PEAK_X) - 0.035, _UNDER_SWELL_Y - 0.007),
     "CounterboreDia": (
         _front_x(OAK_END_X - COUNTERBORE_DEPTH) + 0.0055,
         _CALLOUT_ROW + 0.0015,
