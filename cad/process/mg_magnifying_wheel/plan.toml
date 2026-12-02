@@ -705,7 +705,17 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "If a spoke is over .24 in Op 320: run mg-magnifying-wheel-02-windows-again (`M6 T4`, the end mill alone, the finish pass round each outline) as a spring pass and measure again. Under: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
+speed_kind = "spindle"
+tool = "em"
+drilling = "none"
+sizing = "other"
+instruction = "If a spoke is over .24 in Op 320: run mg-magnifying-wheel-02-windows-again (`M6 T4`, the 3/16 end mill as Op 310 left it, at least {{process.em_out_min_in:.2dot}} out; set 2800): the finish pass round each outline again, as a spring pass. Then Op 320 again. Under: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
+settings = "mg-wheel-em-3-16-1018"
+# The spring pass takes what the finish pass's deflection left: screened at
+# 0.05 radial, the whole depth.
+milling_cuts = [
+  { name = "window spring", kind = "side", phase = "finish", cutter_dia_mm = 4.7625, axial_doc_mm = 4.56, radial_woc_mm = 0.05, stations_mm = [20.0, 50.0, 80.0] },
+]
 
 [[setups.operations]]
 instruction = "Run mg-magnifying-wheel-03-clock-point (`M6 T1`, the #2 centre drill, spindle off): it ends with the point over the rim's front face on the radial wire tie hole's clock line. Jog Z down until the point is a paper's thickness off the face; mark a fine dot on the face exactly under the point, in marker. Jog Z up."
