@@ -20,3 +20,6 @@ PIVOT_BORE_CALLOUT = f"{PIVOT_BORE_DRILL} DRILL THRU"
 NOSE_TO_FLOOR_CALLOUT = f"SETS END PLAY ON {SCREW_NUMBER}"
 # The counterbore floor's single limit names the head that seats on it.
 COUNTERBORE_FLOOR_CALLOUT = f"{SCREW_NUMBER}\nHEAD SEAT"
+
+# The sheet prints no numbered note (export_features reads this).
+DRAWING_NOTES = ""

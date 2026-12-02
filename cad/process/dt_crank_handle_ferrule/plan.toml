@@ -78,6 +78,11 @@ name = "Smooth file"
 short = "smooth file"
 ref = "jig-files"
 
+[[tools]]
+id = "lacquer"
+name = "Clear lacquer spray"
+ref = "clear-lacquer-spray-rustoleum-1906830"
+
 [[setups]]
 machine_kind = "lathe"
 title = "Rod: face, drill 3/16, part off"
@@ -154,4 +159,8 @@ inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} (
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Wipe the ring clean and give its outside and faces a thin coat of clear lacquer (the drawing's finish), the hole kept dry: it runs on the MHA-DT-32 shoulder."
+speed_kind = "other"
+tool = "lacquer"
+drilling = "none"
+sizing = "other"
+instruction = "Wipe the ring clean and give its outside and faces a thin coat of the clear lacquer spray (the drawing's finish), the hole kept dry on a wire through it: it runs on the MHA-DT-32 shoulder. Let it dry on the wire."

@@ -61,11 +61,17 @@ from _drawing_notes import add_property_linked_note
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_sections import create_section_view
 from _drawing_view_display import set_hidden_lines_removed
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
+from _gtol_torus import TorusFace
 from _machinist_review_mode import MachinistReviewMode
 from _paths import CAD_ROOT
+from _printed_limits import drilled_limits, limits
 from _section_axis import create_section_axis_centerline, position_section_caption
 from _session import run_build
 import _telemetry
+import dt_crank_handle_spec as spec
 from dt_crank_handle_spec import (
     COUNTERBORE_DEPTH,
     COUNTERBORE_FLOOR_X,
@@ -111,6 +117,201 @@ OUTPUTS = DrawingOutputs(
 SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
+
+# The traveler's requirements (cad/process/dt_crank_handle): the model frame
+# is the revolve's, X along the axis from the MHA-DT-10 arm face, the nose
+# face at NOSE_X; every station prints from that face.
+_P = DRAWING_PRECISION_BY_NAME
+_NOTES = "dt_crank_handle_notes"
+
+
+def _xx(value: float, name: str) -> list[float]:
+    """``value``'s printed limits at the places the sheet prints ``name`` at."""
+    return limits(value, _P[name], unit=UNIT)
+
+
+part_metadata(
+    model_sources=("NOSE_X", "WAIST_X", "PEAK_X", "COUNTERBORE_FLOOR_X", "OAK_END_X"),
+    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
+)
+# The nose face, bearing on the loose MHA-DT-34 ring: the stations' origin;
+# its diameter at .XX is the edge where the flare starts.
+requirement(
+    "nose_end",
+    kind="face",
+    faces=(PlanarFace((-1.0, 0.0, 0.0), -NOSE_X),),
+    requirements=("plane", "dia"),
+    fields={
+        "plane": ({"frame": "model", "axis": "x", "value": NOSE_X}, ("NOSE_X",)),
+        "outward": ([-1.0, 0.0, 0.0], ("NOSE_X",)),
+        "dia": (_xx(spec.NOSE_DIA, "NoseDia"), ("NOSE_DIA", "UNIT")),
+        "dia_nominal": (spec.NOSE_DIA, ("NOSE_DIA",)),
+        "bears_on": (spec.RING_NUMBER, ("RING_NUMBER",)),
+        "wall_min": (spec.NOSE_WALL_MIN, ("NOSE_WALL_MIN",)),
+    },
+    precision={"dia": _P["NoseDia"]},
+)
+# The grip's profile: the flare to the waist, the S-curve to the swell and
+# the dome to the end round; the stations from the nose face and the
+# diameters at .XX, the tangency-fixed radii and the tangent point's diameter
+# references.  The faces named are the profile's tori with their tube
+# centres off the axis (the S-curve's convex arc and the dome turn about
+# centres below it); the corners at the swell bound the part across the axis.
+requirement(
+    "grip",
+    kind="profile",
+    faces=(
+        TorusFace(spec.WAIST_R + spec.FLARE_R, spec.FLARE_R, (WAIST_X, 0.0, 0.0)),
+        TorusFace(spec.WAIST_R + spec.S_CONCAVE_R, spec.S_CONCAVE_R, (WAIST_X, 0.0, 0.0)),
+        TorusFace(spec.END_ROUND_CY, spec.END_ROUND_R, (spec.END_ROUND_CX, 0.0, 0.0)),
+    ),
+    requirements=(
+        "waist_station",
+        "waist_dia",
+        "inflection_station",
+        "peak_station",
+        "peak_dia",
+        "crest_dia",
+        "end_round_r",
+    ),
+    fields={
+        "axis": ([1.0, 0.0, 0.0], ("NOSE_X",)),
+        "station_from": ("nose_end", ("NOSE_X",)),
+        "corners": (
+            [
+                [PEAK_X, spec.PEAK_R, 0.0],
+                [PEAK_X, -spec.PEAK_R, 0.0],
+                [PEAK_X, 0.0, spec.PEAK_R],
+                [PEAK_X, 0.0, -spec.PEAK_R],
+            ],
+            ("PEAK_X", "PEAK_R"),
+        ),
+        "waist_station": (_xx(WAIST_X - NOSE_X, "WaistStation"), ("WAIST_X", "NOSE_X", "UNIT")),
+        "waist_station_nominal": (WAIST_X - NOSE_X, ("WAIST_X", "NOSE_X")),
+        "waist_dia": (_xx(2.0 * spec.WAIST_R, "WaistDia"), ("WAIST_R", "UNIT")),
+        "waist_dia_nominal": (2.0 * spec.WAIST_R, ("WAIST_R",)),
+        "waist_wall_min": (spec.WAIST_WALL_MIN, ("WAIST_WALL_MIN",)),
+        "inflection_station": (
+            _xx(spec.INFLECTION_X - NOSE_X, "InflectionStation"),
+            ("INFLECTION_X", "NOSE_X", "UNIT"),
+        ),
+        "inflection_station_nominal": (spec.INFLECTION_X - NOSE_X, ("INFLECTION_X", "NOSE_X")),
+        "inflection_dia_ref": (2.0 * INFLECTION[1], ("INFLECTION", "TANGENT_POINT_DIAMETERS")),
+        "peak_station": (_xx(PEAK_X - NOSE_X, "PeakStation"), ("PEAK_X", "NOSE_X", "UNIT")),
+        "peak_station_nominal": (PEAK_X - NOSE_X, ("PEAK_X", "NOSE_X")),
+        "peak_dia": (_xx(HANDLE_MAX_DIA, "PeakDia"), ("HANDLE_MAX_DIA", "UNIT")),
+        "peak_dia_nominal": (HANDLE_MAX_DIA, ("HANDLE_MAX_DIA",)),
+        "crest_dia": (_xx(spec.CREST_DIA, "CrestDia"), ("CREST_DIA", "UNIT")),
+        "crest_dia_nominal": (spec.CREST_DIA, ("CREST_DIA",)),
+        "end_round_r": (_xx(spec.END_ROUND_R, "EndRoundR"), ("END_ROUND_R", "UNIT")),
+        "end_round_r_nominal": (spec.END_ROUND_R, ("END_ROUND_R",)),
+        "flare_r_ref": (spec.FLARE_R, ("FLARE_R", "REFERENCE_RADII")),
+        "s_concave_r_ref": (spec.S_CONCAVE_R, ("S_CONCAVE_R", "REFERENCE_RADII")),
+        "s_convex_r_ref": (S_CONVEX_R, ("S_CONVEX_R", "REFERENCE_RADII")),
+        "dome_r_ref": (spec.DOME_R, ("DOME_R", "REFERENCE_RADII")),
+        "flare_center": (list(FLARE_CENTER), ("FLARE_CENTER",)),
+        "s_concave_center": (list(S_CONCAVE_CENTER), ("S_CONCAVE_CENTER",)),
+        "s_convex_center": (list(S_CONVEX_CENTER), ("S_CONVEX_CENTER",)),
+        "dome_center": (list(spec.DOME_CENTER), ("DOME_CENTER",)),
+        "end_round_center": (list(END_ROUND_CENTER), ("END_ROUND_CENTER",)),
+        "dome_end": (list(spec.DOME_END), ("DOME_END",)),
+    },
+    precision={
+        "waist_station": _P["WaistStation"],
+        "waist_dia": _P["WaistDia"],
+        "inflection_station": _P["InflectionStation"],
+        "peak_station": _P["PeakStation"],
+        "peak_dia": _P["PeakDia"],
+        "crest_dia": _P["CrestDia"],
+        "end_round_r": _P["EndRoundR"],
+    },
+)
+# The oak's butt end, flat round the counterbore: the overall from the nose
+# face, a reference (the nose-to-floor length and the depth print).
+requirement(
+    "butt_end",
+    kind="face",
+    faces=(PlanarFace((1.0, 0.0, 0.0), OAK_END_X),),
+    requirements=("plane",),
+    fields={
+        "plane": ({"frame": "model", "axis": "x", "value": OAK_END_X}, ("OAK_END_X",)),
+        "outward": ([1.0, 0.0, 0.0], ("OAK_END_X",)),
+        "station": (spec.OVERALL_LENGTH, ("OVERALL_LENGTH", "REFERENCE_DIMENSIONS")),
+        "station_from": ("nose_end", ("NOSE_X",)),
+    },
+)
+# The counterbore the MHA-DT-32 head sits in: diameter and depth at .XX; the
+# floor corner's single limit.
+requirement(
+    "counterbore",
+    kind="counterbore",
+    faces=(CylinderFace(spec.COUNTERBORE_DIA),),
+    requirements=("dia", "depth", "corner_radius_max"),
+    fields={
+        "axis": ([-1.0, 0.0, 0.0], ("COUNTERBORE_DIA",)),
+        "at": ([OAK_END_X, 0.0, 0.0], ("OAK_END_X",)),
+        "dia": (_xx(spec.COUNTERBORE_DIA, "CounterboreDia"), ("COUNTERBORE_DIA", "UNIT")),
+        "dia_nominal": (spec.COUNTERBORE_DIA, ("COUNTERBORE_DIA",)),
+        "depth": (_xx(COUNTERBORE_DEPTH, "CounterboreDepth"), ("COUNTERBORE_DEPTH", "UNIT")),
+        "depth_nominal": (COUNTERBORE_DEPTH, ("COUNTERBORE_DEPTH",)),
+        "corner_radius_max": (
+            INSIDE_CORNER_R_MAX,
+            ("INSIDE_CORNER_R_MAX", "INSIDE_CORNER_R_TOL_TYPE"),
+        ),
+        "wall_min": (spec.BUTT_WALL_MIN, ("BUTT_WALL_MIN",)),
+    },
+    precision={
+        "dia": _P["CounterboreDia"],
+        "depth": _P["CounterboreDepth"],
+        "corner_radius_max": _P["CounterboreFloorRadius"],
+    },
+)
+# The counterbore's floor, the MHA-DT-32 head's seat: it stands the
+# nose-to-floor length from the nose face at .XXX (it sets the end play).
+requirement(
+    "head_seat",
+    kind="face",
+    faces=(PlanarFace((1.0, 0.0, 0.0), COUNTERBORE_FLOOR_X),),
+    requirements=("plane", "station"),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "x", "value": COUNTERBORE_FLOOR_X},
+            ("COUNTERBORE_FLOOR_X",),
+        ),
+        "outward": ([1.0, 0.0, 0.0], ("COUNTERBORE_FLOOR_X",)),
+        "station": (
+            limits(spec.NOSE_TO_FLOOR, _P["NoseToFloor"], unit=UNIT),
+            ("NOSE_TO_FLOOR", "NOSE_TO_FLOOR_PLACES", "UNIT", (_NOTES, "NOSE_TO_FLOOR_CALLOUT")),
+        ),
+        "station_nominal": (spec.NOSE_TO_FLOOR, ("NOSE_TO_FLOOR",)),
+        "station_from": ("nose_end", ("NOSE_X",)),
+        "seats": (spec.SCREW_NUMBER, ("SCREW_NUMBER", (_NOTES, "COUNTERBORE_FLOOR_CALLOUT"))),
+    },
+    precision={"station": _P["NoseToFloor"]},
+)
+# The pivot hole: the 3/16 drill's, at DRILLED HOLES, drilled from the
+# counterbore's floor through the nose.
+requirement(
+    "pivot_bore",
+    kind="hole",
+    faces=(CylinderFace(spec.PIVOT_BORE_DIA),),
+    requirements=("dia", "thru"),
+    fields={
+        "axis": ([-1.0, 0.0, 0.0], ("PIVOT_BORE_DIA",)),
+        "at": ([COUNTERBORE_FLOOR_X, 0.0, 0.0], ("COUNTERBORE_FLOOR_X",)),
+        "span": ([NOSE_X, COUNTERBORE_FLOOR_X], ("NOSE_X", "COUNTERBORE_FLOOR_X")),
+        "dia": (
+            drilled_limits(spec.PIVOT_BORE_DIA, _P["PivotBoreDia"], unit=UNIT),
+            ("PIVOT_BORE_DIA", "PIVOT_BORE_BAND", "UNIT"),
+        ),
+        "nominal_dia": (spec.PIVOT_BORE_DIA, ("PIVOT_BORE_DIA",)),
+        "thru": (True, ((_NOTES, "PIVOT_BORE_CALLOUT"),)),
+        "process": ("drill", ((_NOTES, "PIVOT_BORE_CALLOUT"),)),
+        "drill": (spec.PIVOT_BORE_DRILL, ("PIVOT_BORE_DRILL", (_NOTES, "PIVOT_BORE_CALLOUT"))),
+        "eccentricity_max": (spec.BORE_ECCENTRICITY, ("BORE_ECCENTRICITY",)),
+    },
+    precision={"dia": _P["PivotBoreDia"]},
+)
 
 # 4:1 gives the five-arc profile room for its stations, diameters and radii:
 # the section reads 224 x 84 on the sheet.

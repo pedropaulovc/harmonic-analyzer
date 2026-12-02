@@ -565,3 +565,36 @@ status = "to_order"
 purchase = "One roll, any office supplier; none if one is in the house."
 note = "Not on record as owned: to buy if the house has none. MHA-FR-04 nameplate: masks the plate's back from the etchant, and lifts toner fills off the resist (the film maker's method)."
 cite = ["Techniks, How To (https://www.techniks.com/how_to.htm), read 2026-12-01: 'cover the imaged copper board with clear packing tape, and then remove. This will pull all unwanted filled areas off the board'."]
+
+# MHA-DT-08's finish (P220; ebonize; 3x satin poly, P320 between): owner
+# ruling 2026-12-01 (placeholder-traveler question 1, option A) put the ink,
+# the varnish and the 320 paper on the to-buy list. The P220 is the owned 220
+# roll (consumables.sanding-roll-220).
+[consumables.india-ink-speedball-super-black]
+name = "Speedball Super Black India Ink, 2 oz"
+kind = "ink"
+make = "Speedball"
+status = "to_order"
+cite = ["cad/config/parts/dt-crank-handle.yaml finish", "https://www.speedballart.com (Super Black India Ink: carbon black, waterproof once dry; read 2026-12-01)"]
+
+[consumables.wipe-on-poly-satin-minwax]
+name = "Minwax Wipe-On Poly, clear satin, oil-based, 1 pint"
+kind = "varnish"
+make = "Minwax"
+status = "to_order"
+cite = ["cad/config/parts/dt-crank-handle.yaml finish", "https://www.minwax.com/en/products/protective-finishes/wipe-on-poly (apply with a clean lint-free cloth; recoat after 2-3 hours; sand lightly with 220 grit or finer between coats; read 2026-12-01)"]
+
+[consumables.sandpaper-320]
+name = "320 grit aluminium-oxide sandpaper sheets"
+kind = "abrasive_sheet"
+status = "to_order"
+cite = ["cad/config/parts/dt-crank-handle.yaml finish"]
+
+# MHA-DT-34's finish (bright turned, clear lacquer), put on at the end of its
+# own traveler.
+[consumables.clear-lacquer-spray-rustoleum-1906830]
+name = "Rust-Oleum Specialty Lacquer spray, clear gloss, 11 oz (1906830)"
+kind = "lacquer"
+make = "Rust-Oleum"
+status = "to_order"
+cite = ["cad/config/parts/dt-crank-handle-ferrule.yaml finish", "https://www.rustoleum.com/product-catalog/consumer-brands/specialty/lacquer-spray (Specialty Lacquer Spray, 1906830 gloss clear)"]

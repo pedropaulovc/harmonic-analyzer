@@ -308,20 +308,29 @@ def uv_error(stderr: str) -> str | None:
     return None
 
 
-def traveler_command(uv: str, version: str, plan: Path, profile: str, html: Path) -> list[str]:
+def traveler_command(
+    uv: str, version: str, plan: Path, profile: str, html: Path,
+    turning_config: Path | None = None,
+) -> list[str]:
+    """``turning_config``: the partial prechips turning config the plan's
+    material asks (``_process_plans.turning_config``), else none."""
+    extra = [] if turning_config is None else ["--turning-config", str(turning_config)]
     return [
         uv, "tool", "run", "--from", f"{PACKAGE}=={version}", PACKAGE, "traveler",
-        str(plan), "--profile", profile, "--out", str(html),
+        str(plan), "--profile", profile, "--out", str(html), *extra,
     ]
 
 
 def placeholder_command(
     uv: str, version: str, plan: Path, part_id: str, shared_pdf: str, html: Path,
+    turning_config: Path | None = None,
 ) -> list[str]:
     """One family part's placeholder: the plan passes the same checks as its
     ``PDF_PROFILE`` sheet, then prechips prints the pointer page instead."""
     return [
-        *traveler_command(uv, version, plan, _process_plans.PDF_PROFILE, html),
+        *traveler_command(
+            uv, version, plan, _process_plans.PDF_PROFILE, html, turning_config
+        ),
         "--placeholder", part_id, "--shared-file", shared_pdf,
     ]
 
@@ -480,6 +489,12 @@ def main(argv: list[str] | None = None) -> int:
             parts = _process_plans.part_stems(args.stem)
         except (OSError, ValueError, KeyError):
             parts = ()
+        # A wood plan drills deeper (owner ruling 2026-12-02, Q41 a); a plan
+        # or shop that cannot be read is prechips' to refuse.
+        try:
+            turning = _process_plans.turning_config(args.stem)
+        except (OSError, ValueError, KeyError):
+            turning = None
         try:
             _features_provenance.require_current(parts, args.out)
         except _features_provenance.StaleBundle as exc:
@@ -506,12 +521,15 @@ def main(argv: list[str] | None = None) -> int:
         _telemetry.info(f"{args.stem}: prechips {version} (latest PyPI release)", prechips_version=version)
         paths[0].parent.mkdir(parents=True, exist_ok=True)
         renders = [
-            (f"--profile {profile}", profile, traveler_command(uv, version, plan, profile, html))
+            (
+                f"--profile {profile}", profile,
+                traveler_command(uv, version, plan, profile, html, turning),
+            )
             for profile, html in zip(_process_plans.TRAVELER_PROFILES.values(), paths, strict=True)
         ] + [
             (
                 f"--placeholder {part_id}", _process_plans.PDF_PROFILE,
-                placeholder_command(uv, version, plan, part_id, pdf.name, html),
+                placeholder_command(uv, version, plan, part_id, pdf.name, html, turning),
             )
             for part_id, (html, _pdf) in placeholders.items()
         ]

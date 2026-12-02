@@ -11,6 +11,8 @@ cad/process/
   <stem>/plan.toml          one prechips plan per part (enrolled or placeholder),
                             or one family plan for several parts (see Family plans)
   placeholder-profile.toml  no-check prechips profile for the placeholder plans
+  wood-turning.toml         prechips turning override a wood plan renders with:
+                            twist drills past 10 D (owner ruling 2026-12-02)
   <stem>/diagrams/*.svg     optional setup diagrams the plan names
   <stem>/cam.py             CAM recipe of a part milled on the CNC mill
 ```
