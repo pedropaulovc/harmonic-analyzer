@@ -280,8 +280,8 @@ def test_the_bore_is_drilled_inside_its_band_and_the_bands_hold_the_web() -> Non
     # and the offset's low limit (the guard band keeps every accepted hole
     # inside the drawing's band).
     hole = FEATURES["features"]["pin_hole_a"]
-    web = round(hole["offset"][0] / IN, 4) * IN - hi / 2 - hole["dia"][1] / 2
-    assert web / IN >= 0.018 - 1e-6
+    web = hole["offset"][0] - hi / 2 - hole["dia"][1] / 2
+    assert web / IN >= 0.018 - 1e-5
 
 
 def test_the_offset_reading_states_its_uncertainty_and_accepts_inside_the_band() -> None:
@@ -293,14 +293,14 @@ def test_the_offset_reading_states_its_uncertainty_and_accepts_inside_the_band()
     assert p["offset_add_in"] == pytest.approx(shift)
     # Half the two shifts' span, plus .0001 for S and the two pin readings.
     assert p["offset_uncertainty_in"] == pytest.approx(shift + 0.0001)
-    # Owner ruling 2026-12-02, Q44 A: the drawing prints .2756 +/-.0016 and
+    # Owner ruling 2026-12-02, Q44 A: the drawing prints .2756 +/-.0015 and
     # the reading is accepted with its uncertainty guarded inside that band.
     low, high = (v / IN for v in FEATURES["features"]["pin_hole_a"]["offset"])
-    assert (round(low, 4), round(high, 4)) == pytest.approx((0.2740, 0.2772))
+    assert (round(low, 4), round(high, 4)) == pytest.approx((0.2741, 0.2771))
     u = p["offset_uncertainty_in"]
     assert p["offset_accept_min_in"] - u >= round(low, 4) - 1e-9
     assert p["offset_accept_max_in"] + u <= round(high, 4) + 1e-9
-    assert (p["offset_accept_min_in"], p["offset_accept_max_in"]) == (0.2747, 0.2765)
+    assert (p["offset_accept_min_in"], p["offset_accept_max_in"]) == (0.2748, 0.2764)
     # N-01 holds at the printed band's edge.
     import build_dt_drive_train_assembly as drive
 

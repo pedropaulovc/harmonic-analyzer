@@ -72,11 +72,11 @@ def test_one_drive_pin_hole_serves_both_seats_at_the_d14_press() -> None:
     press = tuple(value / 25.4 for value in crank.DRIVE_PIN_PRESS_INTERFERENCE)
     assert press == pytest.approx((0.00035, 0.00105))
     # Each pin centre .2756 +/-.0009 on both shafts; the wheel's holes
-    # +/-.0016 (owner ruling 2026-12-02, Q44 A).
+    # +/-.0015 (owner ruling 2026-12-02, Q44 A).
     assert crank.DRIVE_PIN_OFFSET_TOL == collar.PIN_OFFSET_TOL
     assert seat_geometry.DRIVE_PIN_OFFSET_TOL == pytest.approx(0.0009 * 25.4)
     assert spec.PIN_LOCATION_TOL == wheel_holes.WHEEL_PIN_HOLE_OFFSET_TOL
-    assert wheel_holes.WHEEL_PIN_HOLE_OFFSET_TOL == pytest.approx(0.0016 * 25.4)
+    assert wheel_holes.WHEEL_PIN_HOLE_OFFSET_TOL == pytest.approx(0.0015 * 25.4)
     assert seat_geometry.DRIVE_PIN_OFFSET_PLACES == 4
     # The wheel's drilled bore and pin holes are the seat's (.406, .098).
     assert (spec.BORE_DIA, spec.PIN_HOLE_DIA) == (

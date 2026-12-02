@@ -324,8 +324,8 @@ def test_every_tight_band_names_its_registered_mate_at_its_callout() -> None:
 
     # The wheels' holes keep a printed band (the trial bounds only the
     # spacing, and their shift floats the chain toward MHA-DT-11's spigot):
-    # +/-.0016 since owner ruling 2026-12-02, Q44 A.
-    assert wheel.PIN_LOCATION_TOL == pytest.approx(0.0016 * 25.4)
+    # +/-.0015 since owner ruling 2026-12-02, Q44 A.
+    assert wheel.PIN_LOCATION_TOL == pytest.approx(0.0015 * 25.4)
     # No wall reads the spacing analysis: each moves by the whole shift.
     hole_r = (spec.PIN_HOLE_DIA + max(spec.PIN_HOLE_BAND)) / 2.0
     inner = spec.PIN_CIRCLE_RADIUS - spec.PIN_CENTRE_SHIFT_MAX - hole_r

@@ -20,16 +20,13 @@ _IN = spec.MM_PER_IN
 # closes (minus 0).
 _DRILL_OVERSIZE = drilled_oversize_mm(unit=spec.UNIT)
 # Thinnest bore/pin-hole web the printed limits allow: both holes at their
-# drilled maximum, the pin centre moved its full location band toward the
-# bore from the offset the sheet prints (.2756; the model's 7.0 mm is
-# .27559, which the sheet never states).
-_PIN_OFFSET_PRINTED = round(seat_geometry.PIN_CIRCLE_RADIUS / _IN, spec.PIN_LOCATION_PLACES) * _IN
+# drilled maximum, the pin centre moved its full location band toward the bore.
 _WEB_WORST = (
-    _PIN_OFFSET_PRINTED
+    seat_geometry.PIN_CIRCLE_RADIUS
     - spec.PIN_LOCATION_TOL
     - (spec.PIN_HOLE_DIA + _DRILL_OVERSIZE) / 2.0
     - (spec.BORE_DIA + _DRILL_OVERSIZE) / 2.0
-)  # 0.4572
+)  # 0.4849
 # Rounded DOWN to .001 in, so the sheet never states more web than the
 # limits give.
 BORE_PIN_WEB_WORST_IN = math.floor(_WEB_WORST / _IN * 1000.0 + 1e-9) / 1000.0

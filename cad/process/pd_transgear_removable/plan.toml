@@ -15,7 +15,7 @@
 #   coordinator confirmed b over the first default a, milling to size).
 # - Q13 (accept the pin-offset reading on the printed band) is superseded
 #   by owner ruling 2026-12-02 (Pedro), Q44 A: the requirement is split by
-#   function. The drawing prints each hole .2756 +/-.0016, the band the
+#   function. The drawing prints each hole .2756 +/-.0015, the band the
 #   chain air and the bore web allow (necessity N-01); the reading is
 #   accepted with a guard band inside it, the reading's own uncertainty on
 #   each side; the dowel fit is the drawing's 2X callout, SLIPS FREELY ONTO
@@ -25,7 +25,7 @@
 # bore runs out to them (about .003 eccentric), so the bore and both
 # drive-pin holes are cut in one set-up whose work zero is taken from the
 # teeth, never from the supplied bore, and each pin hole's offset from the
-# bore axis (.2756 +/-.0016) is read with a named tool.
+# bore axis (.2756 +/-.0015) is read with a named tool.
 # Route:
 # - Setup 1, PM-30MV, vise, each wheel in turn: the wheel lies hub up on a
 #   1-1/2 in stack of parallels against each jaw, two stacks side by side
@@ -81,14 +81,14 @@
 # pin up to .0002 under its mark) and each pin sits 0 to .0006 toward the
 # other: offset = S - (b + p)/2 + .0006, within +/-.0006, +/-.0001 for the
 # three readings: +/-.0007. The reading is accepted only inside the
-# drawing's band less .0007 on each side (Q44 A's guard band: .2747-.2765
-# as read keeps the true offset inside .2740-.2772), so every accepted
+# drawing's band less .0007 on each side (Q44 A's guard band: .2748-.2764
+# as read keeps the true offset inside .2741-.2771), so every accepted
 # hole is inside the printed band; that band is narrower than every
 # hole-location row of "What the shop holds" (drawing exception RV-02). At
 # the band's edge the requirements behind it hold: Note 4 (BORE TO
-# DRIVE-PIN HOLE WEB .018 MIN): .2740 - .4100/2 - .1020/2 = .0180; N-01,
+# DRIVE-PIN HOLE WEB .018 MIN): .2741 - .4100/2 - .1020/2 = .0181; N-01,
 # the ANSI #25 chain-to-spigot radial air on MHA-DT-11
-# (build_dt_drive_train_assembly.CHAIN_SPIGOT_RADIAL_AIR_ANSI), 0.011 mm
+# (build_dt_drive_train_assembly.CHAIN_SPIGOT_RADIAL_AIR_ANSI), 0.0135 mm
 # over its 0.010 mm floor.
 #
 # Tools against the placeholder: the square's blade stays, the flush
@@ -267,8 +267,8 @@ offset_add_in = 0.0006
 offset_uncertainty_in = 0.0007
 # Op 130 accepts as read: the drawing's offset band less the uncertainty on
 # each side, to .0001 (the recipe recomputes both from the export).
-offset_accept_min_in = 0.2747
-offset_accept_max_in = 0.2765
+offset_accept_min_in = 0.2748
+offset_accept_max_in = 0.2764
 
 [[tools]]
 id = "gap-pins"

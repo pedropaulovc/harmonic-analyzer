@@ -16,9 +16,9 @@ necessity:
   # The wheel trial (owner ruling 2026-11-24, fit audit question 8) accepts
   # the pins' spacing only. The wheel's offset on the shaft comes from the
   # pins alone: its bore has .018 radial air round the shank. With the
-  # MHA-PD-09 holes at their ±.0016 (owner ruling 2026-12-02, Q44 A) the
-  # ANSI #25 plate keeps 0.011 mm to the spigot at this band; at the ±.002
-  # reamed-hole row it would overlap the spigot by 0.017 mm. The band stays
+  # MHA-PD-09 holes at their ±.0015 (owner ruling 2026-12-02, Q44 A) the
+  # ANSI #25 plate keeps 0.0135 mm to the spigot at this band; at the ±.002
+  # reamed-hole row it would overlap the spigot by 0.014 mm. The band stays
   # by D12, delegated ruling 2026-11-24 (Main), no precedent; owner review
   # #2144 (N-02 names the failing check; batch-dt/crank/Q8-dt11-centre-
   # shift.png): "Q8 chain clearance: MHA-DT-11 and the three MHA-PD-09

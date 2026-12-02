@@ -314,7 +314,7 @@ if seat_geometry.PIN_HOLE_ANGLES_DEG != (90.0, 270.0):
     raise AssertionError("the drive-pin holes are laid out on local +/-Z only")
 DRIVE_PIN_CIRCLE_RADIUS = seat_geometry.PIN_CIRCLE_RADIUS
 # #290: each pin located .2756 +/-.0009 from the axis, this seat's own band
-# (MHA-PD-09's holes print +/-.0016: wheel_holes.WHEEL_PIN_HOLE_OFFSET_TOL).
+# (MHA-PD-09's holes print +/-.0015: wheel_holes.WHEEL_PIN_HOLE_OFFSET_TOL).
 DRIVE_PIN_OFFSET_TOL = seat_geometry.DRIVE_PIN_OFFSET_TOL
 DRIVE_PIN_OFFSET_PLACES = seat_geometry.DRIVE_PIN_OFFSET_PLACES
 DRIVE_PIN_HOLE_DIA = seat_geometry.DRIVE_PIN_HOLE_DIA
@@ -463,7 +463,7 @@ _DRILL_OVERSIZE = drilled_oversize_mm(
 # A pin centre and its hole centre each at their limit, opposite ways along
 # the pins' line.  Each term is what its sheet prints for that centre: this
 # sheet's DrivePinOffset band (+/-.0009) and MHA-PD-09's PinPosY/PinNegY
-# band (+/-.0016), which pd_transgear_removable_spec.PIN_LOCATION_TOL takes
+# band (+/-.0015), which pd_transgear_removable_spec.PIN_LOCATION_TOL takes
 # from the shared seat interface (read here, not from the part spec, so the
 # crankshaft's recipe stays clear of the paper drive's;
 # test_pd_transgear_removable_seat checks both terms against the
@@ -478,7 +478,7 @@ _WHEEL_BORE_FLOAT = (
     + _DRILL_OVERSIZE
     - (SHAFT_DIA + SHAFT_DIA_BAND[1])
 ) / 2.0
-WHEEL_SEAT_FLOAT = min(_WHEEL_PIN_FLOAT, _WHEEL_BORE_FLOAT)  # 0.167
+WHEEL_SEAT_FLOAT = min(_WHEEL_PIN_FLOAT, _WHEEL_BORE_FLOAT)  # 0.164
 # The stop sets the tip (MHA-DT-00's crank step prints the band).
 DRIVE_PIN_PROUD_RANGE = sh_vn_sprocket_drive_pin_spec.PROUD_RANGE
 

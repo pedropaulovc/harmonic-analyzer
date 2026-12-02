@@ -179,22 +179,23 @@ if type(CHAIN_LINK_COUNT) is not int or CHAIN_LINK_COUNT <= 0 or CHAIN_LINK_COUN
 # band every chain-float and drive-pin stack reads; the pilot is faced to
 # the measured plate at assembly.
 PLATE_PLACES = 3
-# Each pin centre prints .2756 (the shared 7.0 at four places) +/-.0016,
-# wheel_holes.WHEEL_PIN_HOLE_OFFSET_TOL (owner ruling 2026-12-02, Q44 A), looser
-# than the +/-.0009 the crank seat's pins carry.
+# Each pin centre prints .2756 (the shared 7.0 at four places) +/-.0015,
+# wheel_holes.WHEEL_PIN_HOLE_OFFSET_TOL (owner ruling 2026-12-02, Q44 A),
+# looser than the +/-.0009 the crank seat's pins carry.
 # The wheel rides its seat on the two pins (its bore has .015-.018 radial air
 # on the crank shaft), so each centre's error floats the wheel, and the #25
 # chain wrapping it, toward MHA-DT-11's seat spigot: dt_crankshaft_spec.
 # WHEEL_SEAT_FLOAT charges this band, and the drive train's ANSI chain-plate
-# air to the spigot is +0.011 mm with it, -0.075 mm at the shop's drilled-hole
-# row (+/-.005), against its 0.010 mm floor; the band's low side also keeps
-# the bore-to-hole web at .018 MIN (pd_transgear_removable_notes).  A trial
+# air to the spigot is +0.0135 mm with it, -0.075 mm at the shop's drilled-
+# hole row (+/-.005), against its 0.010 mm floor; the band's low side keeps
+# the bore-to-hole web at .018 MIN (pd_transgear_removable_notes; .0001
+# wider would not).  A trial
 # of the wheel on the pins bounds only the holes' spacing, never a shift of
 # the whole pattern, so fit audit question 8's REF-by-trial is applied to
 # MHA-PD-22's pins only (cad/config/necessity/pd-transgear-removable.yaml
 # N-01).  The datum is the bore axis: the bore and both holes are drilled in
 # one CNC set-up whose centre is swept true to the supplied teeth, so the
-# pattern is true to the pitch circle the chain rides on.  +/-.0016 is inside
+# pattern is true to the pitch circle the chain rides on.  +/-.0015 is inside
 # no row of "What the shop holds" (the narrowest hole location there is
 # +/-.002, reamed or bored; drilled +/-.005): RV-02 accepts it, and the
 # traveler (cad/process/pd_transgear_removable/plan.toml) states how it is

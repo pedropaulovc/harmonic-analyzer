@@ -32,7 +32,7 @@ dt-crankshaft:
       kind: "accept"
       where: "end view: the 2X .2756 ±.0009 locations of the 2X Ø.0930 REAM THRU drive-pin holes from the axis"
       finding: "a reamed-hole location band of ±.0009 (.0018 total) is narrower than the ±.002 shop-table row with no transfer route, and ±.0009 is a converted millimetre band (rule 4)"
-      reason: "Delegated ruling 2026-11-07 (Main), no precedent; owner review #2144 (fan-out ruling F4). The band is _sprocket_seat_geometry.DRIVE_PIN_OFFSET_TOL, this seat's own (MHA-PD-09's holes print ±.0016 since owner ruling 2026-12-02, Q44 A, which made the dowels' slip into the wheels a trial fit, not a spacing stack). It stays ±.0009 for the chain: the wheel floats on these pins, and at the ±.002 reamed-hole row the ANSI #25 plates would close on the seat spigot past the 0.010 mm floor (necessity N-02). Accepts this location band only, no other departure."
+      reason: "Delegated ruling 2026-11-07 (Main), no precedent; owner review #2144 (fan-out ruling F4). The band is _sprocket_seat_geometry.DRIVE_PIN_OFFSET_TOL, this seat's own (MHA-PD-09's holes print ±.0015 since owner ruling 2026-12-02, Q44 A, which made the dowels' slip into the wheels a trial fit, not a spacing stack). It stays ±.0009 for the chain: the wheel floats on these pins, and at the ±.002 reamed-hole row the ANSI #25 plates would close on the seat spigot past the 0.010 mm floor (necessity N-02). Accepts this location band only, no other departure."
     # RV-05 (the four-place .1555 ±.0050 depth of the blind drive-pin holes;
     # owner ruling 2026-11-08, #2144 item 8.1, Q-DT11-2) retired: owner
     # ruling 2026-11-29 (#3902) reams the holes through the collar, so no
