@@ -9,13 +9,13 @@
   <rect class="fixture-vise" x="412.4" y="203.42" width="115.2" height="37.44"/>
   <rect class="part-rest" x="269.6" y="138.0" width="16.8" height="192.0"/>
   <circle class="cutter" cx="470" cy="78.84" r="5.28"/>
-  <line class="cutter" x1="470" y1="78.84" x2="470" y2="-15.84"/>
+  <line class="cutter" x1="470" y1="78.84" x2="470" y2="34"/>
   <circle class="cutter" cx="278.0" cy="136.68" r="5.28"/>
-  <line class="cutter" x1="278.0" y1="136.68" x2="278.0" y2="42.0"/>
+  <line class="cutter" x1="278.0" y1="136.68" x2="278.0" y2="60"/>
   <text class="label" x="489.2" y="64.2">probe on blank 5's crest:</text>
   <text class="label" x="489.2" y="80.2">Z0 = half its tips</text>
-  <text class="label" x="230.0" y="102.0">4.000 gauge block on the table:</text>
-  <text class="label" x="230.0" y="118.0">its top probed (Zb); the</text>
-  <text class="label" x="230.0" y="134.0">cutter's tooth later on a leaf on it</text>
-  <text class="label" x="412.4" y="210.6">BS-0 (schematic)</text>
+  <text class="label" x="30" y="190">4.000 gauge block on the table:</text>
+  <text class="label" x="30" y="206">its top probed (Zb); the</text>
+  <text class="label" x="30" y="222">cutter's tooth later on a leaf on it</text>
+  <text class="label" x="412.4" y="258">BS-0 (schematic)</text>
 </svg>

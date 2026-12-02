@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 370" width="760" height="370" font-family="sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 88 px/in: the gang arbor by its Ø.61 grip in the 3-jaw (jaws and body schematic), its shoulder 1.49 from the jaw fronts; ten blanks (rim .118 wide, Ø1.92 boss) on the seat, back faces toward the shoulder; the C175 collar and the nut; the MT3 dead centre (schematic) in the tail centre. The AR tool's insert (schematic) on the rims' near side, feeding toward the chuck. -->
-  <rect class="paper" x="0" y="0" width="760" height="370"/>
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 4, Op 140: the AR tool turns the ten rims, the dead centre in (to scale, 88 px/in)</text>
   <line class="centre-line" x1="40" y1="205" x2="740" y2="205"/>
   <path class="part-rest" d="M11.68 178.16L200 178.16L200 188.46L456.96 188.46L456.96 192.9L476.32 192.9L476.32 197.08L482.48 197.08L482.48 194.13L534.4 194.13L534.4 215.87L482.48 215.87L482.48 212.92L476.32 212.92L476.32 217.1L456.96 217.1L456.96 221.54L200 221.54L200 231.84L11.68 231.84Z"/>
@@ -25,7 +25,8 @@
   <text class="datum-label" x="206" y="52">Z0 blank 1's back face</text>
   <path class="cutter" d="M376.0 319.4L406.0 371.4L346.0 371.4Z"/>
   <line class="arrow" x1="336.0" y1="381.4" x2="226.0" y2="381.4"/>
-  <text class="label" x="420" y="345">AR tool: the ten rims together to the tips' Ø, toward the chuck</text>
+  <text class="label" x="470" y="345">AR tool: the ten rims together</text>
+  <text class="label" x="470" y="361">to the tips' Ø, toward the chuck</text>
   <text class="label" x="560" y="70">C175 collar and nut,</text>
   <text class="label" x="560" y="86">30 in-lb</text>
   <line class="leader" x1="556" y1="66" x2="481.6" y2="128.0"/>

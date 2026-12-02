@@ -266,8 +266,8 @@ index_circle = 15
 notch_in = 0.12
 saw_x_start_in = -0.05
 saw_rpm = 215
-saw_feed_in_min = 1.0
-saw_plunge_feed_in_min = 0.5
+saw_feed_in_min = 15.5
+saw_plunge_feed_in_min = 7.5
 saw_dia_in = 2.75
 saw_width_in = 0.014
 saw_touch_z_in = 0.0332
@@ -296,7 +296,7 @@ cutter_feed_mm_min = 101.6
 saw_dia_mm = 69.85
 saw_width_mm = 0.3556
 notch_mm = 3.048
-saw_feed_mm_min = 25.4
+saw_feed_mm_min = 393.7
 # Setup 7 and 8, the cam. The drop below the axis with the notch level:
 # the throw's .3402 × sin(3° ∓ .7°) = .01365-.02195, inward .0137-.0219.
 # The gear hangs on the mandrel by its bore's top: its axis .1881 under the
@@ -311,8 +311,6 @@ notch_pin_below_mandrel_in = 0.1816
 phase_pin_in = 0.013
 throw_swing_min_in = 0.6764
 throw_swing_max_in = 0.6844
-throw_swing_min_mm = 17.18056
-throw_swing_max_mm = 17.38376
 cam_aim_in = 1.204
 cam_rough_in = 1.215
 cam_rough_z_in = 0.005
@@ -515,7 +513,7 @@ diagram = { file = "diagrams/boss.svg", alt = "To scale: the AR tool facing the 
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.slice_dia_mm}}"
-inspection = "In-process target (the drawing's (.182) is REF; Setup 3 accepts the rim, back face to web face, on its band): the calipers' depth rod from the cam face to the web face, spindle stopped, at three places, {{process.boss_length_min_in:.3dot}}–{{process.boss_length_max_in:.3dot}}. Short: face the web face again. Long: carry on; Setup 3's rim check decides."
+inspection = "In-process target (the drawing's (.182) is REF): calipers' depth rod, cam face to web face, at three places: {{process.boss_length_min_in:.3dot}}–{{process.boss_length_max_in:.3dot}}. Short: face the web face again. Long: carry on; Setup 3's rim check decides."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.boss_length_min_mm}}", "{{process.boss_length_max_mm}}"] }]
 
 [[setups.operations]]
@@ -550,7 +548,7 @@ instruction = "Ream .3760 from the tailstock: feed the reamer slowly through unt
 diagram = { file = "diagrams/ream.svg", alt = "To scale: the .3760 reamer through the slice from the cam face, out of its back into the chuck's bore." }
 settings = "lathe-ream-0376-c360"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
-inspection = "Spindle stopped: the 3/8 setting mandrel enters the bore from the cam face by hand and turns in it with no shake felt at its end (the drawing's MHA-DT-13 ENTERS, NO SHAKE). The bore bright, no chatter rings or drill marks. It will not enter, or it shakes, or marks are left: scrap; saw another slice."
+inspection = "Spindle stopped: the 3/8 setting mandrel enters from the cam face by hand and turns with no shake (the drawing's MHA-DT-13 ENTERS, NO SHAKE); the bore bright, no chatter or drill marks. Not: scrap; saw another slice."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -582,11 +580,11 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped: touch the AR tool on the back face's rim, DRO Z0. Mike the blank on the boss (cam face to back face) out of the chuck first: write T. Face from the rim to the bore in skims to Z−<T − the aim − {{process.thickness_rough_over_in:.3dot}}>. Out of the chuck: mike at three places 120° apart over the boss. Chuck it again as Holding, touch, Z0, and take the excess off in one skim; mike again at the three places."
+instruction = "Spindle stopped: touch the AR tool on the back face's rim, DRO Z0. Out of the chuck, mike the blank over the boss: write T. Face rim to bore in skims to Z−<T − the aim − {{process.thickness_rough_over_in:.3dot}}>. Out of the chuck, mike at three places 120° apart; chuck it again, touch, Z0, take the rest in one skim; mike the three again and write the mean on the card."
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{process.slice_dia_mm}}"
-inspection = "Thickness {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}} (the drawing's) at all three places, and within .0002 of its aim (the set's running sum, an in-process target: off it but in band, write the mean; the next gear's aim takes it up). The rim, back face to web face, {{cad.web_face_width_min_in:.3dot}}–{{cad.web_face_width_max_in:.3dot}}. Write the mean on the card. Over: skim again. The three differ by more than .0005: it sat cocked; wipe the jaw fronts, seat it again, skim. Thickness under {{cad.cam_face_thickness_min_in:.4dot}} or the rim under {{cad.web_face_width_min_in:.3dot}}: scrap; saw another slice."
+inspection = "Thickness {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}} and rim {{cad.web_face_width_min_in:.3dot}}–{{cad.web_face_width_max_in:.3dot}} (the drawing's) at the three places; the aim ±.0002 is an in-process target (off it but in band: the next aim takes it up). Three apart over .0005: reseat, skim. Over: skim. Under either: scrap; saw another slice."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cam_face_thickness_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.web_face_width_band_mm}}" }]
 
 [[setups.operations]]
@@ -614,6 +612,7 @@ cut_kind = "other"
 instruction = "Load: the load's ten gears onto the arbor's seat from its thread end in gear order, back faces toward the shoulder; blank 1, on the shoulder, is the load's lowest gear (blank n is gear n − 1, then gear n + 9). Each slides on by hand. The collar MHA-DT-03-TL-04 on the pilot against blank 10's cam face, then the nut MHA-DT-03-TL-VN-50 by hand."
 
 [[setups.operations]]
+cut_kind = "other"
 speed_kind = "other"
 tool = "dti"
 drilling = "none"
@@ -623,6 +622,7 @@ inspection = "{{process.arbor_tir_in:.4dot}} total or less. Over: a strip of alu
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.arbor_tir_mm}}"] }]
 
 [[setups.operations]]
+cut_kind = "other"
 speed_kind = "other"
 tool = "torque-driver"
 drilling = "none"
@@ -688,7 +688,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Z0. Raise the ball over blank 5's crest, `G0 X{{process.x_touch_in:.4dot}}`, its crest by eye, the ball .10 above it: `G91 G38.2 Z-.2000 F3.0`, `G90`, `G10 L20 P1 Z<half of blank 5's tips from the card>`: Z0 the gang's axis. `G0 Z3.0000`. Stand the 4.000 gauge block on the clean table at about X{{process.block_x_in:.4dot}} Y{{process.block_y_in:.4dot}} (in front of the gang, clear of the head's base); the ball over its middle, .10 above its top: `G91 G38.2 Z-.2000 F3.0`, `G90`; write Zb, the DRO Z. `G0 Z3.0000`."
+instruction = "Z0. The ball .10 over blank 5's crest at `G0 X{{process.x_touch_in:.4dot}}`, the crest by eye: `G91 G38.2 Z-.2000 F3.0`, `G90`, `G10 L20 P1 Z<half blank 5's tips (card)>`: Z0 the axis. `G0 Z3.0000`. The 4.000 gauge block on the clean table near X{{process.block_x_in:.4dot}} Y{{process.block_y_in:.4dot}}, clear of the head's base; the ball .10 over its middle: `G91 G38.2 Z-.2000 F3.0`, `G90`; write Zb (DRO Z). `G0 Z3.0000`."
 diagram = { file = "diagrams/zero.svg", alt = "To scale, from the operator's side: the probe on blank 5's crest (Z0 the axis), then on the 4.000 gauge block standing on the table in front of the gang; the cutter's tooth later on a leaf on the block's top." }
 
 [[setups.operations]]
@@ -704,7 +704,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped (`M5`): the 7/8 stub arbor in the 3/4 R8 collet, the #2 cutter on it over its key, teeth cutting with `M3` (clockwise seen from above), its nut tight. Count the cutter's teeth; mike its width across the flat sides of its teeth, inside the form: write w; calipers across the arbor's nut. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand, tooth to tooth."
-inspection = "{{process.cutter_teeth_min:g}} teeth or more; the nut Ø{{process.stub_nut_max_in:.2dot}} or under; side to side {{process.cutter_side_tir_in:.3dot}} total or less. Fewer teeth or a wider nut: do not run the file with this cutter or arbor (the cut's load bound and the nut's clearance under the rims rest on them). Runout over: cutter off, wipe its faces and the arbor's, mount and read again."
+inspection = "{{process.cutter_teeth_min:g}} teeth or more, the nut Ø{{process.stub_nut_max_in:.2dot}} or under, side to side {{process.cutter_side_tir_in:.3dot}} or less. Fewer teeth or a wider nut: not this cutter or arbor (the load bound and the nut's clearance rest on them). Runout over: wipe the faces, mount again, read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
 [[setups.operations]]
@@ -745,7 +745,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped, the cutter out at Y{{process.y_index_in:.4dot}}. Unlock; 10 whole crank turns (spaces 1 and 61 now at the top and the bottom); lock. A .040 pin in each, lying along the gang, held with a dab of {{fluid.centre}}, the pins' ends standing past blank 1's back face and past blank 10's rim. Mike over the two pins beside blank 1's back face, then beside blank 10's rim; less that blank's tips from the card: P1 and P10."
 diagram = { file = "diagrams/pins.svg", alt = "To scale, across the gang: two .040 pins in opposite spaces at the top and the bottom, the micrometer over them; the reading less the blank's tips." }
-inspection = "First run: about {{process.pins_first_in:.4dot}} (.004 shallow); the next op sets the depth. After it: P1 and P10 both {{process.pins_less_od_min_in:.4dot}}–{{process.pins_less_od_max_in:.4dot}}: unlock, 10 turns back, lock, and carry on (the op after next). Either under {{process.pins_less_od_min_in:.4dot}}: the teeth are thin; the load is scrap, ten more blanks from Setup 1. The two more than {{process.pins_spread_stop_in:.4dot}} apart: the gang has moved on the arbor; cut no more, back to Setup 4 for this load."
+inspection = "First run: about {{process.pins_first_in:.4dot}} (.004 shallow; the next op sets the depth). Later: P1 and P10 {{process.pins_less_od_min_in:.4dot}}–{{process.pins_less_od_max_in:.4dot}}: 10 turns back, lock, carry on (the op after next). Under {{process.pins_less_od_min_in:.4dot}}: thin teeth; the load is scrap. Over {{process.pins_spread_stop_in:.4dot}} apart: the gang moved; back to Setup 4."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.pins_less_od_min_mm}}", "{{process.pins_less_od_max_mm}}"] }]
 
 [[setups.operations]]
@@ -773,7 +773,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "The head left locked on space 61. Spindle stopped, the cutter out at Y{{process.y_index_in:.4dot}}: the stub arbor and cutter out. Mike the saw's width: write s. The saw on the stepped saw arbor's 1 in step against its shoulder, teeth cutting with `M3`, the cap on, its M8 screw at 15 ft·lb (the torque wrench and the arbor's hex bit); the saw does not turn on the arbor by hand. Stand the 4.000 block back at X{{process.block_x_in:.4dot}} Y{{process.block_y_in:.4dot}}; `G0 X{{process.block_x_in:.4dot}} Y<{{process.block_y_in:.4dot}} − .7000>`: the saw's rim over the block, its cap clear of it. A {{process.leaf_in:.3dot}} leaf under the saw on the block's top: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of s>`. `G0 Z.5000`; lift the block away."
+instruction = "Spindle stopped, the head still on space 61: the stub arbor and cutter out. Mike the saw: write s. The saw on the stepped arbor's 1 in step, teeth cutting with `M3`, the cap's M8 screw at 15 ft·lb on the torque wrench. The block back; `G0 X{{process.block_x_in:.4dot}} Y<{{process.block_y_in:.4dot}} − .7000>`, the rim over it. A {{process.leaf_in:.3dot}} leaf under the saw on the block's top: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of s>`. `G0 Z.5000`; the block away."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -790,7 +790,7 @@ sizing = "other"
 instruction = "Run dt-cylinder-gear-02-notch (set {{process.saw_rpm:g}}): the saw in by Y to {{process.notch_in:.3dot}} with its centre behind blank 1's back face, one pass +X through space 61 of the ten rims, out to Y{{process.y_index_in:.4dot}}."
 fluid = "saw"
 rpm = 215
-feed = "1.0 in/min; Y entry .5 in/min"
+feed = "15.5 in/min; Y entry 7.5 in/min"
 diagram = { file = "diagrams/notch.svg", alt = "dt-cylinder-gear-02-notch, to scale, from above: the .014 saw on the operator's side at its Y entry behind blank 1's back face, the feed +X through the space, its reach toward the jaws marked." }
 milling_cuts = [
   { name = "notch", kind = "side", phase = "finish", cutter_dia_mm = "{{process.saw_dia_mm}}", flutes = 72, axial_doc_mm = "{{process.saw_width_mm}}", radial_woc_mm = "{{process.notch_mm}}", rpm = 215, feed_mm_min = "{{process.saw_feed_mm_min}}", traverse_mm = [0.0, "{{process.rim_end_mm}}"] },
@@ -875,6 +875,7 @@ inspection = "Cam Ø{{cad.cam_dia_min_in:.3dot}}–{{cad.cam_dia_max_in:.3dot}},
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cam_dia_band_mm}}" }]
 
 [[setups.operations]]
+cut_kind = "other"
 instruction = "Stop after the first gear of each load (gears 0 and 10): take it through Setup 8's throw and phase reads now; turn the next only when they pass. Either fails: stop and set the fixture again by the sheet's steps 16–22."
 
 [[setups]]
@@ -896,14 +897,14 @@ drilling = "none"
 sizing = "other"
 instruction = "Throw: gears 0 and 10 at Setup 7's stop, then gears 5 and 15. The dial indicator's plunger on the cam's outside at its top, square to it; turn the gear one full turn on the mandrel: write the swing."
 inspection = "Swing {{process.throw_swing_min_in:.4dot}}–{{process.throw_swing_max_in:.4dot}}: twice the throw's {{cad.cam_throw_min_in:.4dot}}–{{cad.cam_throw_max_in:.4dot}}. Out: the gear is scrap; set the fixture again by the sheet's steps 16–22 before the next."
-gauge_checks = [{ gauge = "dial-indicators", band_mm = ["{{process.throw_swing_min_mm}}", "{{process.throw_swing_max_mm}}"] }]
+gauge_checks = "other"
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "pins"
 drilling = "none"
 sizing = "other"
-instruction = "Phase: gears 0 and 10 at Setup 7's stop. Read the mandrel's top with the height gauge on the surface plate. The .013 pin in the notch; turn the gear until the pin's top reads the mandrel's top less {{process.notch_pin_below_mandrel_in:.4dot}} with the notch out to the right (the notch level with the gear's axis); hold the rim to the V-block with tape. Read the cam's top and its bottom: the gear's axis (the mandrel's top less {{process.axis_below_mandrel_in:.4dot}}) less half their sum is the cam's drop below the axis."
+instruction = "Phase: gears 0 and 10 at Setup 7's stop. Height gauge on the surface plate: read the mandrel's top. The .013 pin in the notch; turn the gear until the pin's top reads the mandrel's top less {{process.notch_pin_below_mandrel_in:.4dot}}, the notch out to the right; tape the rim to the V-block. Read the cam's top and bottom: the axis (mandrel top less {{process.axis_below_mandrel_in:.4dot}}) less half their sum is the drop."
 inspection = "Drop {{process.phase_drop_min_in:.4dot}}–{{process.phase_drop_max_in:.4dot}}: the lobe 3° ±.7° clockwise of the notch. Out: the gear is scrap; check the fixture's clock pin (the sheet's steps 9–12) before the next."
 gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{process.phase_drop_min_mm}}", "{{process.phase_drop_max_mm}}"] }]
 

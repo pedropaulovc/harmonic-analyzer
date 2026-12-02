@@ -162,14 +162,19 @@ feed_mm_rev = 0.0254
 feed_unit = "in/rev"
 # The notch: the .014 screw-slotting saw (72 teeth) on the stepped saw arbor.
 # HSS in free-cutting brass, 150-300 ft/min (gears.toml's speeds note): the
-# spindle's 215 rpm stop is 155 ft/min at Ø2-3/4, the low end for a blade
-# this thin; 1.0 in/min is .00006 in a tooth, light, so the blade runs
-# straight through the ten rims.
+# spindle's 215 rpm is 155 ft/min at Ø2-3/4, the low end for a blade this
+# thin. Feed .001 in a tooth (15.5 in/min), prechips' milling table's first
+# row and half the low end of the saw makers' starting range for HSS saws
+# (Martindale/Gaylee, Cutting Recommendations for Circular Saws, read
+# 2026-12-02: H.S.S. saws .002-.006 in per tooth; copper alloys, wrought,
+# 80-500 ft/min). At the notch's .12 depth the chip thins to about .0004
+# (2 × .001 × √(.12 / 2.75)), light, so the blade runs straight through the
+# ten rims.
 [settings.cylinder-notch-saw-c360]
 tool = "cylinder-notch-saw"
 material = "lathe-c360"
 rpm = 215
-feed = "1.0 in/min"
+feed = "15.5 in/min"
 fluid = "saw"
 
 # --- Drawing cross-check additions (2026-11-19) -------------------------------

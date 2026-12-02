@@ -11,9 +11,7 @@
   <text class="datum-label" x="526" y="52">Z0 the back face</text>
   <path class="cutter" d="M520 100.0L572 130.0L572 70.0Z"/>
   <line class="arrow" x1="610" y1="140.0" x2="610" y2="252.4"/>
-  <text class="label" x="560" y="170.0">AR tool: skims to the</text>
-  <text class="label" x="560" y="186.0">gear's thickness aim</text>
-  <text class="label" x="80" y="80">web face flat on the jaw fronts</text>
-  <line class="leader" x1="200" y1="86" x2="492.4" y2="80.0"/>
-  <circle class="leader-dot" cx="492.4" cy="80.0" r="2"/>
+  <text class="label" x="620" y="170.0">AR tool skims</text>
+  <text class="label" x="620" y="186.0">to the aim</text>
+  <text class="label" x="80" y="80">the web face flat on the jaw fronts</text>
 </svg>
