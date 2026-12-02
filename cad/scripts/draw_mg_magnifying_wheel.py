@@ -174,7 +174,9 @@ PNG = OUTPUTS.png
 _G = "mg_magnifying_wheel_geom"
 _RG = "_mg_wheel_rim_geometry"
 _REQ_PLACES = {
-    name: places for names in DRAWING_PRECISION.values() for name, places in names.items()
+    name: places
+    for names in DRAWING_PRECISION.values()
+    for name, places in names.items()
 }
 _UNIT = _geom.UNIT
 _HUB_LEN = _geom.HUB_LEN
@@ -221,7 +223,12 @@ requirement(
         "outward": ([0.0, 0.0, -1.0], ("__frame__",)),
         "length": (
             limits(_HUB_LEN, _REQ_PLACES["HubLength"], unit=_UNIT),
-            ((_G, "HUB_LEN"), (_G, "HUB_LEN_PLACES"), (_G, "UNIT"), "DRAWING_PRECISION"),
+            (
+                (_G, "HUB_LEN"),
+                (_G, "HUB_LEN_PLACES"),
+                (_G, "UNIT"),
+                "DRAWING_PRECISION",
+            ),
         ),
         "length_nominal": (_HUB_LEN, ((_G, "HUB_LEN"),)),
         "length_from": ("back_face", ("DRAWING_DIMENSIONS",)),
@@ -770,11 +777,15 @@ def tie2_window_point(s: float, t: float) -> tuple[float, float]:
     )
 
 
-# Radius leader shoulder offset from text centre (mm): half the two-line
-# block ("R.12" over "12X") plus the leader's run-in.  SolidWorks draws the
-# leader along the ray from the arc centre through the shoulder end, so each
-# shoulder sits on a ray intersecting its fillet arc.
-_RADIUS_SHOULDER_LEFT = 7.0
+# Radius text centre's offset from its leader's shoulder end (mm): half the
+# two-line block ("R.12" over "12X") plus the leader's run-in.  SolidWorks
+# underlines the block and runs the leader from the underline's end nearer
+# the arc's centre, along the ray from that centre: each text therefore
+# stands on the far side of its shoulder end from its arc's centre (a text
+# between the two takes the leader from its other end: 2026-12-02, the rim
+# R's text left of a shoulder right of its centre put the arrow 35 deg off
+# the arc), and each shoulder end sits on a ray intersecting its fillet arc.
+_RADIUS_TEXT_PAST_SHOULDER = 7.0
 
 
 def _out_to(
@@ -792,7 +803,8 @@ def _out_to(
 # side (an inside arrow from the opposite side lands on the undrawn near side
 # of the fillet circle). Hub fillet leader exits right at 10 deg above the
 # spoke widths to a shoulder right of the wheel; rim fillet leader exits
-# parallel to the 60 deg spoke pitch line (6.7 mm left) to a shoulder above.
+# parallel to the 60 deg spoke pitch line (6.7 mm right of it) to a shoulder
+# above the wheel.
 _HUB_FILLET_LEADER = 10.0
 _HUB_FILLET_SHOULDER = _out_to(
     _HUB_FILLET[0], _HUB_FILLET_LEADER, RIM_OUTER_DIA / 2.0 + 6.0
@@ -844,14 +856,16 @@ FRONT_KEEP = {
     "BoreDiaDim": _over(
         (_BORE_BLOCK_X, _BORE_SHOULDER_Y), 2 + len(BORE_CALLOUT.splitlines())
     ),
-    # Each fillet R on its own fillet (_HUB_FILLET_SHOULDER right of the
-    # wheel, its text right of the shoulder; _RIM_FILLET_SHOULDER above it,
-    # its text left of the shoulder).
+    # Each fillet R on its own fillet, its text right of its shoulder end
+    # (_HUB_FILLET_SHOULDER right of the wheel, _RIM_FILLET_SHOULDER above
+    # it): both arcs' centres lie left of their shoulders.
     "HubFilletR": _over(
-        (_HUB_FILLET_SHOULDER[0] + _RADIUS_SHOULDER_LEFT, _HUB_FILLET_SHOULDER[1]), 2
+        (_HUB_FILLET_SHOULDER[0] + _RADIUS_TEXT_PAST_SHOULDER, _HUB_FILLET_SHOULDER[1]),
+        2,
     ),
     "RimFilletR": _over(
-        (_RIM_FILLET_SHOULDER[0] - _RADIUS_SHOULDER_LEFT, _RIM_FILLET_SHOULDER[1]), 2
+        (_RIM_FILLET_SHOULDER[0] + _RADIUS_TEXT_PAST_SHOULDER, _RIM_FILLET_SHOULDER[1]),
+        2,
     ),
     # The spoke pattern's 6X 60° between the 60 and 120 deg spokes'
     # centrelines, above the wheel: the one-line value centres half a text
@@ -1024,7 +1038,9 @@ SECTION_KEEP = {
         SECTION_CENTER[1] - SPIGOT_DIA / 2000.0 - 0.012 + _TEXT_LINE / 2.0,
     ),
     # Its ".16" centred three characters off the rim's back face.
-    "SpokeAxial": _beside(_section_x(RIM_AXIAL / 2.0), -1, 3, _SPOKE_ROW + _ONE_LINE_UP),
+    "SpokeAxial": _beside(
+        _section_x(RIM_AXIAL / 2.0), -1, 3, _SPOKE_ROW + _ONE_LINE_UP
+    ),
     "SpigotLength": _beside(
         _section_x(HUB_FRONT_Z),
         1,
@@ -1642,7 +1658,9 @@ def _start_spoke_witnesses(adapter: Any, spoke: Any) -> None:
         raise RuntimeError(f"SpokeAxial's extension lines start apart: {before}")
     rise = _SPOKE_WITNESS_START - before[0]
     if rise <= 0.0:
-        _telemetry.info(f"SpokeAxial: extension lines already start at y={before[0]:.5f} m")
+        _telemetry.info(
+            f"SpokeAxial: extension lines already start at y={before[0]:.5f} m"
+        )
         return
     for index in (0, 1):
         ok, _use_doc, old_gap = display.GetWitnessLineGap(index, False, 0.0)

@@ -134,9 +134,10 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 # (spoke index from +X seed, spoke-frame side). Both sit above A-A's cutting
 # plane so neither leader crosses it: R3.0 on the 120 deg spoke's hub fillet
 # (120-180 window, leader through 0-60 window), R4.0 on the 60 deg spoke's rim
-# fillet (60-120 window, leader out through rim).
+# fillet on its 0-60 window side (leader out through the rim, its text right
+# of it, clear of the 6X 60 deg pitch's extension lines).
 HUB_FILLET_PRINTED = (2, 1)
-RIM_FILLET_PRINTED = (1, 1)
+RIM_FILLET_PRINTED = (1, -1)
 # Decimal places per marked dimension (drawing-guidelines.md rule 3 (decimal places carry the tolerance)), in inches:
 # every size a wall, the groove seat or the lever-wire run reads prints at
 # .XX or finer (the inch .X row, +/-.1, would swallow the walls), the hub
