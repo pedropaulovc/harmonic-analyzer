@@ -38,8 +38,9 @@
 #   far slower and takes a setting of its own.
 # Feeds: TTC lists no tooth count; a 2-1/4 in involute cutter has 12 teeth
 # and a 1-3/4 in one 12 or 14, so 1.5 in/min at 108 rpm is .0012 in a tooth
-# and 3.0 in/min at 323 rpm .0008 or less: light, for a blank on a Ø3/8
-# arbor. Starting values (the standing page's Chatter row).
+# and 4.0 in/min at 323 rpm .0010 on 12 teeth (prechips' milling feed table
+# starts at .001 in a tooth): light, for a blank on a Ø3/8 arbor. Starting
+# values (the standing page's Chatter row).
 [settings.gear-cutter-24dp-1018]
 tool = "gear-cutters-24dp-20pa"
 material = "lathe-1018-cold-finished"
@@ -51,7 +52,7 @@ fluid = "mill_hss"
 tool = "gear-cutters-48dp-20pa"
 material = "lathe-c360"
 rpm = 323
-feed = "3.0 in/min"
+feed = "4.0 in/min"
 fluid = "mill_hss"
 
 # The kit nuts' torque (MHA-DT-03-TL-05 step 23: 30 in-lb, dry; the round
