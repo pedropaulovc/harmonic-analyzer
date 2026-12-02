@@ -550,6 +550,7 @@ diameter_mm = 2.38125
 [settings.pd-drill-30-c260]
 tool = "riser-drill-30"
 material = "c260-h02"
+fluid = "drill"
 rpm = 2800
 feed = "2.8 in/min"
 [stock.c260-sheet-032-6x6]

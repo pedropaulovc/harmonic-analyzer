@@ -559,7 +559,7 @@ steps = [
 [[setups]]
 machine_kind = "other"
 title = "Bench: free the hook and the trial strip, deburr, check the flat hook"
-uses = ["plate"]
+uses = ["plate", "feelers"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The flat hook, to scale, from above as it lay on the plate: the top bar's length and width, the arm's width below the root and past the taper, where the calipers read them; every other station is the program's." }
@@ -652,7 +652,7 @@ sizing = "other"
 instruction = "Run pd-latch-hook-02-former (`M6 T2`: set 2800, then Cycle Start; about 25 min). It cuts the channel between the two faces the blank's whole length, five levels down to {{process.sheet_tip_into_plate_mm:in.3dot}} into the plate, then cuts each half round: its back edge, ends and face. Air blast the chips out of the channel as it goes."
 rpm = 2800
 feed = "18.5 in/min"
-fluid = "mill"
+fluid = "aluminium.mill"
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{process.die_blank_width_mm}}"], seat = "spoil plate", seat_mm = ["{{process.plate_from_x_mm}}", "{{process.plate_to_x_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "outer die half", kind = "part", area_mm2 = "{{process.outer_die_bond_area_mm2}}", width_mm = "{{process.die_least_width_mm}}" }, { name = "inner die half", kind = "part", area_mm2 = "{{process.inner_die_bond_area_mm2}}", width_mm = "{{process.die_least_width_mm}}" }] } }
 milling_cuts = [
   { name = "former", kind = "slot", phase = "finish", material = "aluminum_6061", cutter_dia_mm = "{{process.die_cutter_dia_mm}}", flutes = 3, rpm = 2800, feed_mm_min = "{{process.former_feed_mm_min}}", axial_doc_mm = "{{process.die_level_depth_mm}}", radial_woc_mm = "{{process.die_cutter_dia_mm}}", traverse_mm = [0, "{{process.former_to_x_mm}}"] },
