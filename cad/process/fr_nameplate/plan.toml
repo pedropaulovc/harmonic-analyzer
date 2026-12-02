@@ -69,7 +69,7 @@ standing = true
 title = "This job"
 rows = [
   ["Rest of the sheet", "About 3.7 x 6 in is left after the saw cut: keep it for MHA-PD-12 and MHA-PN-02, and for a second plate if this one is scrapped."],
-  ["Artwork", "fr-nameplate-resist.dxf, in the release bundle's pdf folder beside the drawing: its outer loop is the plate's outline, its inner loops the resist over the border and the letters."],
+  ["Artwork", "fr-nameplate-resist.dxf, in the release bundle's pdf folder beside the drawing: its outer loop is the plate's outline, its inner loops the resist over the border, the letters and the scroll ornament between the two lines."],
   ["Printer", "The film takes a laser printer's or photocopier's toner; an inkjet print does not transfer."],
 ]
 
@@ -543,7 +543,7 @@ speed_kind = "other"
 tool = "film"
 drilling = "none"
 sizing = "other"
-instruction = "Open fr-nameplate-resist.dxf in a vector drawing program (Inkscape reads it). Fill its loops black, even-odd: the border and the letters black, the field and the letters' counters clear. Mirror it left to right; laser-print it at 100 % on the film's dull side, darkest setting."
+instruction = "Open fr-nameplate-resist.dxf in a vector drawing program (Inkscape reads it). Fill its loops black, even-odd: the border, the letters and the ornament black, the field and the letters' counters clear. Mirror it left to right; laser-print it at 100 % on the film's dull side, darkest setting."
 inspection = "On the film the lettering reads backwards; the printed outline measures 3.93–3.97 x 1.77–1.81 (calipers laid on the film). If the size is off: print again at actual size, no fit to page."
 gauge_checks = [{ gauge = "calipers", band_mm = [99.82, 100.84] }]
 
@@ -565,8 +565,8 @@ steps = [
 uses = ["packing-tape", "acetone"]
 steps = [
   { kind = "action", text = "Look over the resist, by eye and through a magnifier. Toner bridging a letter's counter or a gap: press a piece of packing tape over it and peel it off; the bridge comes away with it." },
-  { kind = "check", text = "The border and every letter solid and unbroken, edges crisp; the field and every counter bare brass; the resist's outer edge on the plate's edge all round, by eye." },
-  { kind = "stop", text = "If a letter or the border is broken, lifted or out of place: wipe all the resist off with acetone, then Op 230's polish and wash again and a fresh print." },
+  { kind = "check", text = "The border, every letter and the ornament solid and unbroken, edges crisp; the field and every counter bare brass; the resist's outer edge on the plate's edge all round, by eye." },
+  { kind = "stop", text = "If a letter, the ornament or the border is broken, lifted or out of place: wipe all the resist off with acetone, then Op 230's polish and wash again and a fresh print." },
 ]
 
 [[setups.operations]]
@@ -647,10 +647,10 @@ speed_kind = "other"
 tool = "wetordry"
 drilling = "none"
 sizing = "other"
-instruction = "A fresh sheet of the 600 paper, dry, on the surface plate: rub the plate face down along its length under two fingers, light strokes, until the border and every letter are bright again. The paper touches only what stands proud; the field stays black. Rub the outline's edge bright on the paper the same way."
+instruction = "A fresh sheet of the 600 paper, dry, on the surface plate: rub the plate face down along its length under two fingers, light strokes, until the border, every letter and the ornament are bright again. The paper touches only what stands proud; the field stays black. Rub the outline's edge bright on the paper the same way."
 
 [[setups.operations]]
 uses = ["polish", "oil"]
 instruction = "A dab of Simichrome on a sheet of plain paper lying on the surface plate: rub the face on it the same way, then wipe the face once with a clean dry cloth stretched over a flat block. Wipe Barricade oil over the whole plate; leave it overnight, then wipe off the excess."
-inspection = "FINISH: {{cad.finish}}. The border and every letter bright, the field black, no bright scratch across the field. If the field is scratched or grey: Op 360 again on the field, then Op 370 and this op."
+inspection = "FINISH: {{cad.finish}}. The border, every letter and the ornament bright, the field black, no bright scratch across the field. If the field is scratched or grey: Op 360 again on the field, then Op 370 and this op."
 gauge_checks = "other"
