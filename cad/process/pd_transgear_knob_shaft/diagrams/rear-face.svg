@@ -15,7 +15,7 @@
   <polygon class="cutter" points="380,200 396,320 396,400 508,400 508,248"/>
   <line class="arrow" x1="540" y1="360" x2="540" y2="248"/>
   <text class="label" x="548" y="320">AR tool, to the axis</text>
-  <line class="datum" x1="380" y1="128" x2="380" y2="64"/>
-  <text class="datum-label" x="320" y="58">Z−&lt;L − {{process.length_aim_in:.3dot}}&gt;</text>
-  <text class="label" x="186" y="-48">{{process.s7_out_in:.2dot}} out of the jaws (rule)</text>
+  <line class="datum" x1="380" y1="128" x2="380" y2="80"/>
+  <text class="datum-label" x="388" y="74">Z−&lt;L − {{process.length_aim_in:.3dot}}&gt;</text>
+  <text class="label" x="344" y="40">{{process.s7_out_in:.2dot}} out of the jaws (rule)</text>
 </svg>
