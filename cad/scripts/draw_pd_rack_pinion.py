@@ -231,14 +231,14 @@ SECTION_CENTER = (0.320, 0.175)
 ISO_CENTER = (0.383, 0.210)  # clears the right zone border
 # Static bore seat (clamped to MHA-PD-17 flange): no finish symbol.
 # The GEAR DATA block is the sheet's (pd_rack_pinion_callouts.GEAR_DATA_NOTE:
-# the part's cutting rows, the mate and its backlash acceptance), top-left.
+# the part's cutting rows, the span's reference and the mate), top-left.
 GEAR_DATA_XY = (0.018, 0.262)
 GEAR_DATA_CHAR_HEIGHT = 0.0022
 # Numbered notes sit in the lower-left lane under the tap callout shoulder and
 # left of the title block (x=0.216).
 NOTES_XY = (0.020, 0.080)
 # Three rows sit in the upper-right lane above the gear views; x=0.262 routes
-# the leader to gap 18 cleanly right of the ToothSpan text.
+# the leader to gap 18.
 TOOTH_SPACE_CALLOUT_XY = (0.262, 0.260)
 TOOTH_SPACE_CALLOUT_CHAR_HEIGHT = 0.0035  # standard note font
 TOOTH_SPACE_GAP_INDEX = 18  # actual upper-right flank under the control-note lane

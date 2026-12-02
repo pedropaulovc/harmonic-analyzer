@@ -196,19 +196,13 @@ NOT_FIT_BANDS: dict[tuple[str, str], str] = {
         "for the stock's reach past the disc's rear face before its cut"
     ),
     ("pd_rack_pinion_spec", "_SPAN_DESIGN_SETTING_BAND"): (
-        "the cutter radial-setting design band the printed span limits are solved from"
+        "the cutter radial-setting design band the blank's support setting is solved from"
     ),
     ("pd_rack_pinion_spec", "RADIAL_SETTING_BAND"): (
-        "the cutter radial setting implied by the printed span limits (a machine setting)"
-    ),
-    ("pd_transgear_feed_pinion_spec", "_SPAN_DESIGN_SETTING_BAND"): (
-        "the cutter radial-setting design band the printed span limits are solved from"
-    ),
-    ("pd_transgear_knob_shaft_spec", "_SPAN_DESIGN_SETTING_BAND"): (
-        "the cutter radial-setting design band the printed span limits are solved from"
+        "the cutter radial setting implied by the depth-of-cut limits (a machine setting)"
     ),
     ("pd_transgear_knob_shaft_spec", "RADIAL_SETTING_BAND"): (
-        "the cutter radial setting implied by the printed span limits (a machine setting)"
+        "the cutter radial setting implied by the depth-of-cut window (a machine setting)"
     ),
     ("pd_vn_guide_lock_screw_spec", "SHANK_LEN_BAND"): (
         "the pan-head screw's B18.6.3 length tolerance (plus, minus): "

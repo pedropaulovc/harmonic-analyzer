@@ -520,13 +520,11 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "GearBlank": {"FaceWidth"},
     "GearBlankProfile": {"OutsideDia"},
     "BoreProfile": {"BoreDia"},
-    "SpanProfile": {"ToothSpan"},
 }
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "GearBlank": {"FaceWidth": FACE_WIDTH_PLACES},
     "GearBlankProfile": {"OutsideDia": OUTSIDE_DIA_PLACES},
     "BoreProfile": {"BoreDia": BORE_PLACES},
-    "SpanProfile": {"ToothSpan": SPAN_PLACES},
 }
 DRAWING_PRECISION_BY_NAME: dict[str, int] = {
     name: places

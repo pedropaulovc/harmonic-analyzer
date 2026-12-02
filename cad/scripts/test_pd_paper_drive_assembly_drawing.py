@@ -711,17 +711,21 @@ def test_view_k_carries_the_set_coordinates_as_assembly_model_dimensions() -> No
     assert knob_setting.TRIAL_AWAY_ROOM_MM < knob_setting.TRIAL_MOVE_MIN_IN * 25.4
     assert knob_setting.TRIAL_MOVE_AWAY_MM is None
     assert drawing.KNOB_TRIAL_AWAY_MOVE_TEXT is None
-    # Toward S the limit leaves .00116, but the pressed-shut mesh binds with
-    # N under -.00079: the derived move is .0006 each way (.00085 along S-K).
+    # Toward S the limit leaves .00116. Only a pair that reads shake over the
+    # ceiling is moved, and it is thinner than any printed pair (owner ruling
+    # 2026-12-02, Q51 C2), so the move is the whole counts nearest the ruled
+    # .001 inside that room: .0008 along, .0006 across (.00099 along S-K).
     toward = knob_setting.TRIAL_MOVE_TOWARD_MM
-    assert toward == pytest.approx((0.0006 * 25.4, 0.0006 * 25.4))
-    assert drawing.KNOB_TRIAL_MOVE_TEXT == ".0006 ALONG AND .0006 ACROSS"
+    assert toward == pytest.approx((0.0008 * 25.4, 0.0006 * 25.4))
+    assert drawing.KNOB_TRIAL_MOVE_TEXT == ".0008 ALONG AND .0006 ACROSS"
     lowest = knob_setting.setting_radius(-1, toward) - error
     assert lowest == pytest.approx(knob_setting.TRIAL_LOWEST_CENTRE_MM)
-    assert lower < lowest and not knob_setting.binds(lowest)
-    # The .0008/.0006 pair the old rule printed would bind there.
-    old = (0.0008 * 25.4, 0.0006 * 25.4)
-    assert knob_setting.binds(knob_setting.setting_radius(-1, old) - error)
+    assert lower < lowest and not knob_setting.moved_pair_binds(lowest)
+    # The tightest printed pair would bind there; it is never moved, and
+    # keeps backlash at DETAIL K's setting less TRUE's error.
+    assert knob_setting.binds(lowest)
+    assert knob_setting.SET_LOWEST_CENTRE_MM == pytest.approx(aim - error)
+    assert not knob_setting.binds(knob_setting.SET_LOWEST_CENTRE_MM)
     highest = aim + error
     assert highest == pytest.approx(knob_setting.TRIAL_HIGHEST_CENTRE_MM) and highest < upper
     # C3's gate at the top, every gate at the bottom.
@@ -2940,8 +2944,14 @@ def test_no_step_solders_and_the_rack_rework_resets_its_guide() -> None:
     )
     assert crest_row[-1] == "TEST INDICATOR, HEIGHT GAUGE"
     # Every term stacked, the level first set keeps the feed mesh's floor.
-    assert steps.FEED_WORST_CASE_MESH.contact_ratio_min == pytest.approx(1.0228, abs=1e-4)
-    assert steps.FEED_LOOSEST_MESH.contact_ratio_min == pytest.approx(1.1637, abs=1e-4)
+    # MHA-PD-10's depth band .0680-.0700 (owner ruling 2026-12-02, Q51 B).
+    assert steps.FEED_WORST_CASE_MESH.contact_ratio_min == pytest.approx(0.9722, abs=1e-4)
+    assert (
+        steps.FEED_WORST_CASE_MESH.contact_ratio_min
+        >= steps.FEED_WORST_CASE_CONTACT_RATIO_FLOOR
+        == 0.972
+    )
+    assert steps.FEED_LOOSEST_MESH.contact_ratio_min == pytest.approx(1.1130, abs=1e-4)
     assert steps.FEED_LOOSE_TERMS_MM["rack crest drift along the run"] == pytest.approx(
         2.0 * steps.LEVEL_RACK_CREST_DRIFT * math.tan(math.radians(20.0))
     )
@@ -3117,9 +3127,9 @@ def test_every_failure_branch_has_a_pass_exit() -> None:
     assert move_row[2] == (
         f"TABLE MOVED TOWARD S FROM {drawing.KNOB_SETTING_VIEW_NAME}'S SETTING (SHEET 7)"
     )
-    # Three .0002 counts of the installed DRO on each axis: a plain .0005 is
+    # Whole .0002 counts of the installed DRO on each axis: a plain .0005 is
     # not a reading it shows (pd_paper_drive_knob_setting_spec.DRO_COUNT_MM).
-    assert move_row[3] == drawing.KNOB_TRIAL_MOVE_TEXT == ".0006 ALONG AND .0006 ACROSS"
+    assert move_row[3] == drawing.KNOB_TRIAL_MOVE_TEXT == ".0008 ALONG AND .0006 ACROSS"
     assert move_row[4] == "DRO"
     # The re-indication reads N at the table's setting, DETAIL K's or as
     # moved, so a moved plate reaches the pass exit (Codjiflo r2 on #3539).
@@ -3526,8 +3536,10 @@ def test_the_reducer_dial_window_is_what_a_build_inside_its_drawings_reads() -> 
     pitch = disc.PITCH_DIA / 2.0
     readings = [
         backlash * tip / pitch
-        # C1: the trial's one move toward S reaches below the set band.
-        for centre in (drawing.knob_setting.TRIAL_LOWEST_CENTRE_MM, *disc.CENTRE_DISTANCE_WINDOW)
+        # A pair inside its drawings stands no closer than DETAIL K's setting
+        # less TRUE's error: it never reads over the ceiling, so the trial
+        # never moves it toward S (owner ruling 2026-12-02, Q51 C2).
+        for centre in (drawing.knob_setting.SET_LOWEST_CENTRE_MM, disc.CENTRE_DISTANCE_WINDOW[1])
         for closure in closures
         for backlash in drawing.mesh_check.reducer_mesh(centre - closure).backlash_mm
         for tip in tips

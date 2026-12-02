@@ -882,15 +882,15 @@ GEOMETRIC_CONTROLS: tuple[GeometricControl, ...] = ()
 # rear face (OverallLength), drawing-simplicity-policy.md `How the
 # repository implements the guidelines`'s reference-sketch allowance, so
 # every turned size imports natively beside its axial extent.  The gear's
-# acceptance prints natively in an enlarged view from the tip:
-# ``SpanProfile`` carries the tangent span over two teeth as its driven
-# LIMIT carrier, and ``RootProfile``, a hidden Front-plane construction
-# circle, the root envelope's MIN.  ``JournalProfile`` is the revolve behind
+# root envelope prints natively in an enlarged view from the tip:
+# ``RootProfile``, a hidden Front-plane construction circle, carries its MIN.
+# ``SpanProfile``'s driven span over two teeth stays in the model with its
+# reference limits and is not marked: the span prints as a reference in
+# GEAR DATA (owner ruling Q45 c).  ``JournalProfile`` is the revolve behind
 # the teeth; its length, the rest of the overall, prints as a reference.
 # ``GearBlank`` owns the face width, which is also the straight gaps' depth.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "GearBlank": {"FaceWidth"},
-    "SpanProfile": {"ToothSpan"},
     "RootProfile": {"RootDia"},
     "StudProfile": {
         "KnurlDia",
@@ -911,7 +911,6 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 }
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "GearBlank": {"FaceWidth": FACE_WIDTH_PLACES},
-    "SpanProfile": {"ToothSpan": SPAN_PLACES},
     "RootProfile": {"RootDia": ROOT_DIA_PLACES},
     "StudProfile": {
         "KnurlDia": KNURL_DIA_PLACES,

@@ -596,7 +596,6 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "RootProfile": {"RootDia"},
     "FlatProfile": {"FlatEnd"},
     "FlatReference": {"FlatToAxis"},
-    "SpanProfile": {"ToothSpan"},
 }
 
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
@@ -613,7 +612,6 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "RootProfile": {"RootDia": ROOT_DIA_PLACES},
     "FlatProfile": {"FlatEnd": FLAT_END_PLACES},
     "FlatReference": {"FlatToAxis": FLAT_TO_AXIS_PLACES},
-    "SpanProfile": {"ToothSpan": SPAN_PLACES},
 }
 DRAWING_PRECISION_BY_NAME: dict[str, int] = {
     name: decimals

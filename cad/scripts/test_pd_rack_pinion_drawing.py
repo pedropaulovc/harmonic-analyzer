@@ -14,7 +14,6 @@ import pytest
 import _config
 import build_pd_rack_pinion as part
 import draw_pd_rack_pinion as drawing
-import pd_paper_drive_assembly_steps as steps
 import pd_rack_pinion_callouts as callouts
 import pd_rack_pinion_spec as spec
 import pd_transgear_feed_pinion_spec as feed_spec
@@ -42,9 +41,9 @@ def test_every_marked_dimension_is_kept_once_with_part_authored_places() -> None
     assert part.DRAWING_DIMENSIONS is spec.DRAWING_DIMENSIONS
     marked = set().union(*spec.DRAWING_DIMENSIONS.values())
     kept = [*drawing.FRONT_KEEP, *drawing.SECTION_KEEP]
-    assert sorted(kept) == sorted(marked) == [
-        "BoreDia", "FaceWidth", "OutsideDia", "ToothSpan"
-    ]
+    # The span prints as a reference in GEAR DATA (owner ruling Q45 c), so
+    # its native dimension is neither marked nor imported.
+    assert sorted(kept) == sorted(marked) == ["BoreDia", "FaceWidth", "OutsideDia"]
     # The modelled bore chamfer is never imported (farm r3: a chamfer's size
     # is undetectable in a detail): its leadered note sizes it.
     assert "BoreFrontChamfer" not in spec.DRAWING_DIMENSIONS
@@ -53,7 +52,6 @@ def test_every_marked_dimension_is_kept_once_with_part_authored_places() -> None
         "FaceWidth": 3,
         "OutsideDia": 4,
         "BoreDia": 3,
-        "ToothSpan": 4,
     }
     assert "draw_pd_rack_pinion.py" in PRECISION_MIGRATED_DRAWINGS
     # The reamed bore prints the reamer's size and no band (rule 4).
@@ -358,9 +356,12 @@ def test_bore_callout_links_its_fit_note() -> None:
 
 
 def test_sheet_gear_data_names_the_mesh_once_with_its_acceptance() -> None:
-    """Policy 3: the span and tip keep their bands; their fit route is the
-    trial against MHA-PD-08, by feel: no feeler backlash row (owner ruling
-    2026-11-24, audit part 2 question C2)."""
+    """Owner ruling 2026-12-02 (Pedro), Q51 C2 and B: the disc is cut to
+    number, depth of cut .0448-.0468 below the nominal tip; the MHA-PD-08
+    pinion is cut to mesh with it and prints the acceptance (rule 4 form 2),
+    so this sheet names the mate and says it is cut to this gear. Q45 c: the
+    span prints as a reference in parentheses. No feeler backlash row (owner
+    ruling 2026-11-24, audit part 2 question C2)."""
 
     data = callouts.GEAR_DATA_NOTE
     rows = data.splitlines()
@@ -372,57 +373,43 @@ def test_sheet_gear_data_names_the_mesh_once_with_its_acceptance() -> None:
         f"PITCH DIAMETER (REF):  {spec.PITCH_DIA / 25.4:.4f}".replace("0.", ".", 1),
         f"WHOLE DEPTH (REF):  {spec.WHOLE_DEPTH / 25.4:.4f}".replace("0.", ".", 1),
         "CUTTER:  #1, 135T-RACK",
-        f"MATES WITH:  KNOB SHAFT MHA-PD-08, {spec.MESH_PINION_TEETH}T",
+        "DEPTH OF CUT:  .0448 TO .0468",
+        "   BELOW THE \u00d83.1655 TIP",
+        "SPAN OVER 17 TEETH:  (1.0582 TO 1.0596)",
+        f"MATES WITH:  KNOB SHAFT MHA-PD-08, {spec.MESH_PINION_TEETH}T;",
+        "   MHA-PD-08 IS CUT TO MESH WITH THIS GEAR",
     ):
         assert row in rows
-    # The heading, nine rows and the B7 span row's continuation line.
-    assert len(rows) == 11
+    assert len(rows) == 12
+    assert spec.DEPTH_LIMITS == pytest.approx((0.0448 * 25.4, 0.0468 * 25.4))
+    # The table's milled row (.002 wide), not narrower.
+    assert spec.DEPTH_LIMITS[1] - spec.DEPTH_LIMITS[0] == pytest.approx(0.002 * 25.4)
     assert spec.CUTTER_NUMBER == 1
     assert spec.CUTTER_REFERENCE_TEETH == 135 != spec.TEETH == 150
     assert spec.CUTTER_TOOTH_RANGE == (135, None)
-    for banned in ("CERTIFIED", "PREMISE", "PROFILE SHIFT", "CIRCULAR THICKNESS", "None"):
+    for banned in (
+        "CERTIFIED", "PREMISE", "PROFILE SHIFT", "CIRCULAR THICKNESS", "None",
+        "LIMITS SHOWN", "MATCHED", "ACCEPTED", "RULING",
+    ):
         assert banned not in data
     assert not hasattr(spec, "PROFILE_SHIFT")
     assert not hasattr(spec, "MESH_PINION_PROFILE_SHIFT")
-    # The span prints once, on the face view; the block carries its route.
-    for limit in spec.SPAN_LIMITS:
-        assert f"{limit / 25.4:.4f}".lstrip("0") not in data
-    assert "SPAN MATCHED FIT:  RUNS ON MATE WITH NO TIGHT SPOT" in rows
-    # Fit audit part 2, B7: the limits are the cutting aim; the pair is
-    # accepted at MHA-PD-00's trial mesh, the located step.
-    trial = steps.step_ref("arm-plate-located")
-    assert trial == "MHA-PD-00 STEP 12"
-    assert (
-        f"SPAN: CUT TO THE LIMITS SHOWN; PROVED AT {trial} BY THE TRIAL MESH"
-        in " ".join(data.split())
-    )
-    assert max(map(len, data.splitlines())) == len(
-        "SPAN MATCHED FIT:  RUNS ON MATE WITH NO TIGHT SPOT"
-    )
     assert "FEELER" not in data and "BACKLASH" not in data
-    # Rule 4: the teeth's one mate is named once on the sheet; span and tip
-    # link the block.
+    # Rule 4: the teeth's one mate is named on the sheet in the block only;
+    # the tip links it.
     sheet_text = "\n".join(
         (
-            data,
             callouts.DRAWING_NOTES,
             callouts.TAP_CALLOUT_QUALIFIER,
             *drawing.DIMENSION_CALLOUTS.values(),
-            *drawing.DIMENSION_CALLOUTS_ABOVE.values(),
             *drawing.SECTION_DIMENSION_CALLOUTS.values(),
             callouts.CHAMFER_NOTE,
         )
     )
-    assert sheet_text.count(callouts.KNOB_NUMBER) == 1
+    assert callouts.KNOB_NUMBER not in sheet_text
     assert drawing.DIMENSION_CALLOUTS["OutsideDia"] == "SEE GEAR DATA"
-    # The span's .0007 band is under the milled row and still controls (the
-    # mesh gates read its translation corners): its callout names the route
-    # on ONE line (round 2 printed nothing of a two-line above-callout), no
-    # wider than the 22 characters that keep it left of the tooth-space
-    # control's leader.
-    assert drawing.DIMENSION_CALLOUTS_ABOVE == {"ToothSpan": "MATCHED, SEE GEAR DATA"}
-    assert len(drawing.DIMENSION_CALLOUTS_ABOVE["ToothSpan"]) <= 22
-    assert spec.SPAN_LIMITS[1] - spec.SPAN_LIMITS[0] < 2 * 0.001 * 25.4  # milled ±.001
+    assert not hasattr(drawing, "DIMENSION_CALLOUTS_ABOVE")
+    assert not hasattr(callouts, "SPAN_CALLOUT")
 
 
 def test_numbered_notes_fit_the_lower_left_lane() -> None:
@@ -436,43 +423,42 @@ def test_numbered_notes_fit_the_lower_left_lane() -> None:
     assert box.ymax < drawing._TAP_SHOULDER[1] - 0.005
 
 
-def test_printed_span_limits_define_every_accepted_translation_corner() -> None:
-    from stock_form_cutter import translation_for_tangent_span
+def test_depth_of_cut_limits_define_every_accepted_translation_corner() -> None:
+    from stock_form_cutter import StockFormProfile
 
     assert spec.SPAN_TEETH == 17
-    assert spec.SPAN_LIMITS == pytest.approx((1.0582 * 25.4, 1.0589 * 25.4))
-    assert spec.RADIAL_SETTING_LIMITS[0] < 3.959
-    assert spec.RADIAL_SETTING_LIMITS[1] > 3.979
-    for limit, setting, sign in zip(
-        spec.SPAN_LIMITS, spec.RADIAL_SETTING_LIMITS, (-1.0, 1.0), strict=True
-    ):
-        target = limit + sign * 2.0 * spec._SPAN_GEOMETRY_ERROR
-        inverse = translation_for_tangent_span(
-            spec.TEETH,
-            spec.CUTTER_TEMPLATE,
-            target,
-            spec.SPAN_TEETH,
-            translation_bounds_mm=spec._SPAN_INVERSE_BOUNDS,
+    # The settings are the depth of cut's, below the nominal tip circle.
+    assert spec.RADIAL_SETTING_LIMITS == pytest.approx(
+        tuple(spec.setting_for_depth(depth) for depth in reversed(spec.DEPTH_LIMITS))
+    )
+    for setting, depth in zip(spec.RADIAL_SETTING_LIMITS, reversed(spec.DEPTH_LIMITS)):
+        nominal_tip = StockFormProfile(
+            spec.TEETH, spec.CUTTER_TEMPLATE, spec.OUTSIDE_DIA / 2.0, setting
         )
-        assert inverse == pytest.approx(setting, abs=1e-12)
+        assert nominal_tip.plunge_mm == pytest.approx(depth)
+    assert spec.RADIAL_SETTING_LIMITS[0] < spec.RADIAL_SETTING < spec.RADIAL_SETTING_LIMITS[1]
+    # The deep limit stays on the blank's support; one .0001 deeper does not.
+    assert spec.RADIAL_SETTING_LIMITS[0] >= spec._SUPPORT_SETTING
+    assert spec.setting_for_depth(spec.DEPTH_LIMITS[1] + 0.0001 * 25.4) < spec._SUPPORT_SETTING
     assert {profile.radial_translation_mm for profile in spec.manufactured_profiles()} == set(
         spec.RADIAL_SETTING_LIMITS
     )
+    # The span over 17 teeth the corners give, outward to .0001: a reference.
+    assert spec.SPAN_LIMITS == pytest.approx((1.0582 * 25.4, 1.0596 * 25.4))
     for profile in spec.manufactured_profiles():
         a, b = span_contact_points_mm(profile, spec.SPAN_TEETH)
         assert math.dist(a, b) == pytest.approx(profile.tangent_span_mm(spec.SPAN_TEETH))
         assert max(math.hypot(*a), math.hypot(*b)) <= profile.blank_radius_mm
-        allowance = 4.0 * profile.geometry_error_bound_mm
-        assert spec.SPAN_LIMITS[0] - allowance <= profile.tangent_span_mm(spec.SPAN_TEETH)
-        assert profile.tangent_span_mm(spec.SPAN_TEETH) <= spec.SPAN_LIMITS[1] + allowance
+        allowance = 2.0 * profile.geometry_error_bound_mm
+        assert spec.SPAN_LIMITS[0] <= profile.tangent_span_mm(spec.SPAN_TEETH) - allowance
+        assert profile.tangent_span_mm(spec.SPAN_TEETH) + allowance <= spec.SPAN_LIMITS[1]
 
 
-def test_finite_blank_cap_uses_the_lowest_printed_span_inverted_translation() -> None:
+def test_finite_blank_cap_uses_the_blank_support_setting() -> None:
     from stock_form_cutter import StockFormProfile
 
     lowest = StockFormProfile(
-        150, spec.CUTTER_TEMPLATE, spec.PITCH_DIA / 2.0,
-        spec.RADIAL_SETTING_LIMITS[0],
+        150, spec.CUTTER_TEMPLATE, spec.PITCH_DIA / 2.0, spec._SUPPORT_SETTING,
     )
     cap = 2.0 * lowest.support_radius_max_mm
     assert spec.SUPPORT_OUTSIDE_DIA_MM == pytest.approx(cap)
@@ -592,7 +578,6 @@ def test_tooth_space_control_fits_the_upper_right_note_lane() -> None:
     assert control.xmax <= 0.4191
     assert control.ymax <= 0.2667
     assert control.ymin > drawing.FRONT_CENTER[1] + drawing.HALF_OD + 0.010
-    assert control.ymin > drawing.FRONT_KEEP["ToothSpan"][1] + 0.010
 
 
 def test_saved_crlf_control_passes_and_a_changed_line_is_refused() -> None:
@@ -694,7 +679,6 @@ def test_model_and_drawing_consume_the_spec_geometry() -> None:
         "BoreDia": callouts.BORE_CALLOUT,
         "OutsideDia": callouts.MESH_CALLOUT,
     }
-    assert drawing.DIMENSION_CALLOUTS_ABOVE == {"ToothSpan": callouts.SPAN_CALLOUT}
     assert drawing.SECTION_DIMENSION_CALLOUTS == {"FaceWidth": callouts.FACE_WIDTH_CALLOUT}
 
 

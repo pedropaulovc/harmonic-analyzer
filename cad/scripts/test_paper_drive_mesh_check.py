@@ -36,9 +36,11 @@ def test_reducer_centre_band_is_plus_only_inside_the_gate_window() -> None:
     # Both ends of the set band hold the contact-ratio floors.
     assert all(check.failures() == [] for check in mesh.reducer_band_meshes())
     # The gate window around the set band, each edge where its gate bites.
+    # Below, root clearance at the shallow ends of the depth bands (owner
+    # ruling 2026-12-02, Q51 B: disc .0448-.0468, pinion window .0462-.0467).
     # Above, since the owner's C3 ruling (2026-11-24, 15T tip +0/-.0015) the
     # runout extreme's 1.1, read at three places, bites at the band's top.
-    usable_low = 43.735
+    usable_low = 43.759
     assert mesh.reducer_mesh(usable_low).failures() == []
     assert mesh.reducer_mesh(usable_low - 0.001).failures() != []
     top_only = replace(mesh.reducer_mesh(high + 0.001), contact_ratio_floor=None)
@@ -209,5 +211,5 @@ def test_numeric_rack_contact_ratio_agrees_with_the_closed_form() -> None:
             continue
         distance = mesh.feed_rack_axis_distance_mm(loose, profile.radial_translation_mm)
         numeric.append(_numeric_rack_contact_ratio(profile, distance))
-    assert min(numeric) >= mesh.CONTACT_RATIO_FLOOR
+    assert min(numeric) >= mesh.RACK_CONTACT_RATIO_FLOOR
     assert min(numeric) == pytest.approx(mesh.feed_rack_mesh().contact_ratio_min, abs=0.01)
