@@ -1,7 +1,9 @@
-r"""Reproduction script: top frame casting (2026-08-02 rederive; 1 used).
+r"""Reproduction script: top frame weldment (2026-08-02 rederive; 1 used).
 
-One-piece green cast iron frame with an integral full-height top crossbar and
-east-rail gooseneck hub (-X crank side, square-head set screw). Derived from
+One-piece welded 1018 frame (owner rulings #3891: Q18 A nine cold-finished
+bar pieces, Q23 one drawing, pieces as items) with an integral full-height
+top crossbar and east-rail gooseneck hub (-X crank side, square-head set
+screw); the model is the single finished body. Derived from
 ch30 eight views (anchored on the 394 x 224 column pitch), the GT bundle solve
 rescaled onto the model column grid, and ch19 close-ups (webbing, hub, screw):
 
@@ -12,20 +14,21 @@ rescaled onto the model column grid, and ch19 close-ups (webbing, hub, screw):
   window x +/-179.8574). Front/rear rails (along X at z -/+112.014): 38.1 (1.50)
   wide (outer z -/+131.064, window z -/+92.964).
 * Corner bosses: O44.958 (1.77), y 993.267..1040.765 (.18 proud above rail top,
-  .253 below underside, 1.87 overall), all four cast alike (user ruling
+  .253 below underside, 1.87 overall), all four alike (user ruling
   2026-10-10). Under owner ruling 2026-11-11 (#1038, K5), the two west barrels
   are machined flush to the faced rail top inboard of a chord .67 from each
-  socket axis (step .18 high, 5.46 off barrel edge; pattern unchanged, east
-  bosses uncut) so the outward keeper feet sit flat. O25.5016 column bores and
+  socket axis (step .18 high, 5.46 off barrel edge; east bosses uncut) so the
+  outward keeper feet sit flat. O25.5016 column bores and
   O27.5082 cap recesses follow the column/attachment specs. Four stock 1-3/4 in
   cross screws seat flush in front/rear O8.89 (.35) counterbores, pass #10 close
-  clearance through the near casting wall (owner ruling 2026-11-05) and tube
+  clearance through the near boss wall (owner ruling 2026-11-05) and tube
   walls, and thread into #10-32 far-wall taps on TOP_SCREW_Y (.72 below rail
-  top, .90 below boss top).
+  top, .90 below boss top); each far tap runs from the boss into the side
+  rail's coped end across their weld (TOP_CROSS_SCREW_BOSS_ONLY_ENGAGEMENT).
 * Top face: rail flange tops, crossbar, and gussets between the four bosses are
   faced to Ra 125 µin (user rulings 2026-10-11 and 2026-10-14); the keeper rail
   is flat within 0.04 so both keeper feet share one plane. H-H top flange
-  thickness is .32 ±.03 as cast (min 7.366).
+  thickness is .32 ±.03 as welded (min 7.366).
 * Integral crossbar: 25.146 (.99) wide, centred on knife line x -15.0, flush
   with both rail faces at junctions (faced underside 999.6932 is the knife-mount
   seat), with 18.034 (.71) plan gussets at all four junctions. At z 3.088 - 93.41
@@ -35,7 +38,7 @@ rescaled onto the model column grid, and ch19 close-ups (webbing, hub, screw):
   diameter over 118 deg drill point, owner decision 2026-11-19, #3124 item 3)
   for a 98381A473 dowel with a #51 knockout drilled up from the drill point
   (owner ruling 2026-10-24, T+H3; +/-.005 coaxiality). Over |z| <= 68.834 the
-  bar has a T section (.99 x .32 top flange over .51 web, R.12 roots).
+  bar has a T section (.99 x .32 top flange over a .51 web, R.12 roots).
 * Underside face (999.6932): rail web bottoms, junction lands, plan gussets,
   and full-depth crossbar ends between the bosses are faced to Ra 125 µin (user
   ruling 2026-10-12); corner-boss bottoms (.253 below) and hub boss/V-gussets
@@ -43,26 +46,23 @@ rescaled onto the model column grid, and ch19 close-ups (webbing, hub, screw):
   through from it (Q7 option C) and dowel reams locate from each #10 axis there
   (sheet 6). Finished top-to-underside grip is 1.437 at title-block .XXX
   (HangerGrip driven by RingHeight; owner ruling 2026-10-18: each MHA-SM-VN-52
-  is cut to measured grip at MHA-SM-00). Datum D on the as-cast crossbar width
+  is cut to measured grip at MHA-SM-00). Datum D on the crossbar width
   (owner ruling B5) sets the median plane; hanger axes centre within +/-.005.
 * Gooseneck hub (east rail -X, z +3.088): full-height rib 1.10 wide, 33/64
   (O.5156) drilled slip bore for bare 1/2 in leg, underside boss O1.18 x .31
-  with twin V-gussets (ch30 p004), full-height square-sided cast boss flush
+  with twin V-gussets (ch30 p004), full-height square-sided boss flush
   with faced top (ch19 img04; user ruling 2026-10-12; owner ruling B4, #2333)
-  with cast face .95 and spot face .83 from bore axis, and 1/4-20 tap on the
+  with its face .95 and spot face .83 (±.04: cut on the east-rail piece
+  before welding, #3891 Q47 A) from bore axis, and 1/4-20 tap on the
   cross-tap plane .72 below rail top (book p.45).
-* T-rail webbing: .32 full-thickness top flange over a .51 web centred on each
-  rail through the bottom edge (sized for keeper receiver wall and drill-wander
-  stack); full-thickness lands remain at bosses, hub rib, and crossbar junctions.
-* Cast draft (gray iron, machined on seats only; owner rulings B1-B6 and D1-D6,
-  #2333; see fr_top_frame_spec): 2 deg about the nominal faced plane. Added
-  draft (2 +1/-0 deg, nominal on underside, thicker toward top) on rail webs,
-  crossbar web/sides, plan gussets, junction lands, hub rib, V-gussets, and
-  set-screw boss side walls. Taken-out draft (2 +/-1 deg, narrowing away from
-  nominal plane) on corner-boss barrels (O1.77 on faced top), flange outer and
-  window rims, hub boss barrel (O1.18 on underside), and set-screw boss face.
-  Machined surfaces are plumb. As-cast dimensions carry +/-.03.
-* Edge finishing: R.12 cast fillets along internal web/flange T-roots (ch19
+* T-rail webbing: .32 full-thickness top flange over a .60 web (#3891 Q52 A)
+  centred on each rail through the bottom edge (sized for keeper receiver wall
+  and drill-wander stack); full-thickness lands remain at bosses, hub rib, and
+  crossbar junctions.
+* Weldment (owner rulings #3891 Q18 A, Q21-Q23; see fr_top_frame_spec): every
+  wall is plumb (no draft); as-welded dimensions carry +/-.03 (owner ruling
+  B2's band), machined surfaces the title block.
+* Edge finishing: R.12 milled fillets along internal web/flange T-roots (ch19
   img04); .06 x 45 breaks (1/16 in) on outer/window top rims and eligible
   external convex edges; .02 x 45 lead-ins on bore top ends. Corner flanges
   (25.60 from boss centres vs R.885 bosses) are cropped back to the boss barrels
@@ -74,8 +74,8 @@ rescaled onto the model column grid, and ch19 close-ups (webbing, hub, screw):
 Layout: plan profile in XZ about ring mid-plane (rails y -18.2499..+18.2499
 local). Top-plane sketches map (x, y) -> (X, -Z); Right-plane offsets map
 (x, y) -> (Z, Y), with negative offsets mirroring sketch x (see gusset/boss
-sites and build_fr_rocker_arm_support). Built additively from drafted blind
-extrudes (_drafted_extrude): web ring -> top-flange ring -> hub rib -> crossbar
+sites and build_fr_rocker_arm_support). Built additively from plumb blind
+extrudes (_offset_extrude): web ring -> top-flange ring -> hub rib -> crossbar
 with gussets and lands -> crossbar T pockets -> flange corner crops -> corner
 bosses (up/down) -> hub V-gusset plate and ramp cuts -> hub boss -> set-screw
 boss and spot face -> counterbores -> column bores -> gooseneck bore -> #10
@@ -328,7 +328,7 @@ if CAP_RECESS_DIAMETRAL_CLEARANCE <= 0.0:
     raise AssertionError("purchased cap does not clear the top-frame recess")
 # Owner audit 2026-11-29 (inside-corner seats): the machined recess's floor
 # corner prints no radius, so it takes the title block's INSIDE CORNERS
-# R.040 MAX (note 2 limits only the cast corners). Its round, read at the
+# R.040 MAX (no general note limits inside corners). Its round, read at the
 # largest cap skirt in the smallest recess, must stay under the cap's mouth,
 # which stands off the shallowest floor (the depth's band only deepens it):
 # a taller round would hold the cap off its tube end.
@@ -430,18 +430,18 @@ HUB_BOSS_DIA = 29.972  # 1.18 underside boss around the bore exit
 HUB_GUSSET_T = 7.112  # .28 V-gusset thickness along X, centred on the bore
 HUB_GUSSET_HALF_IN = 8.0  # full-depth span |z - 3.088| <= 8 (ramp start, not printed)
 HUB_GUSSET_HALF_OUT = 29.972  # feathers to the underside at |z - 3.088| = 29.972 (span 2.36)
-# Set-screw boss (fr_top_frame_spec, owner ruling B4): its cast face at the
-# faced top and its spot face, as model X on the east side.
+# Set-screw boss (fr_top_frame_spec, owner ruling B4): its face and its spot
+# face, as model X on the east side.
 SET_BOSS_FACE_X = GOOSENECK_X - HUB_SET_BOSS_FROM_AXIS  # -221.1324
 SET_SPOT_FACE_X = GOOSENECK_X - HUB_SET_SPOT_FROM_AXIS  # -218.0844
 # The tap opens into the gooseneck bore; it has no blind thread-depth limit.
 SET_TAP_SPEC = HoleSpec("tapped", SET_SCREW_THREAD, end="through_next")
 
-# --- Cross screws (frame -> tube-frame columns -> far casting wall) ----------
+# --- Cross screws (frame -> tube-frame columns -> far boss wall) -------------
 # Flush counterbores: the Ø9 cut starts 0.4 outside the boss crown and stops
 # at the screw seat, deep enough that the stock fillister head sits below
 # the mouth's lowest barrel point (guards below). From each floor the near
-# casting wall is a #10 close clearance into the socket and only the far
+# boss wall is a #10 close clearance into the socket and only the far
 # wall is tapped (owner ruling 2026-11-05, fr_frame_cross_screw).
 COUNTERBORE_DIA = TOP_SCREW_COUNTERBORE_DIAMETER
 COUNTERBORE_PLANE = abs(FRONT_COLUMN_Z) + BOSS_DIA / 2.0 + 0.4
@@ -520,7 +520,7 @@ SET_BOSS_PROUD = -SET_BOSS_FACE_X - OUTER_X  # 6.985 past the rail face
 # of the rectangular flange corners (25.60 from each boss axis), so one triangle
 # cut per corner trims the protruding nib before the bosses are added. The crop
 # chord is placed inside the smallest printed barrel at the farthest printed
-# outer faces (so no flange protrudes on an R22.1 casting), with CORNER_CROP_OVERRUN
+# outer faces (so no flange protrudes on an R22.1 barrel), with CORNER_CROP_OVERRUN
 # outside the faces; the subsequent boss union restores the barrel segment.
 _BOSS_R = BOSS_DIA / 2.0
 CORNER_SIDE_CUT = math.sqrt(_BOSS_R**2 - (RAIL_W_SIDE / 2.0) ** 2)  # 14.538
@@ -1179,7 +1179,7 @@ SOCKET_BOSS_WALL = (
     COUNTERBORE_MIN_BOSS_RADIUS
     - _printed_limit(BORE_DIA, DRAWING_PRECISION["BoreProfile"]["B0Dia"], 1.0) / 2.0
     - _SOCKET_BARREL_OFFSET
-)  # 7.341, .289
+)  # 8.522, .336
 CAP_RECESS_BOSS_WALL = (
     COUNTERBORE_MIN_BOSS_RADIUS
     - CAP_RECESS_DIAMETER_MAX / 2.0
@@ -3844,7 +3844,7 @@ def build(adapter) -> dict[str, str]:
 
     # Four recessed seats hide the purchased cap skirts while leaving the
     # cross-screw station intact below. The positive-offset Top plane's default
-    # cut direction is toward the casting, opposite its +Y sketch normal.
+    # cut direction is toward the part, opposite its +Y sketch normal.
     recess_plane = check(
         "create_plane cap recess mouths",
         adapter.create_plane(
@@ -4055,7 +4055,7 @@ def build(adapter) -> dict[str, str]:
 
     # 13. Cross-screw taps (#10-32 UNF-2B bottoming): one per boss,
     #     46.0 mm full thread in a 49.2 mm cylindrical drill. Each path
-    #     starts on its counterbore floor, crosses the near casting wall and column
+    #     starts on its counterbore floor, crosses the near boss wall and column
     #     bore, then continues into the far boss/centred side-rail web.
     #     Opposed holes remain one two-position Hole Wizard feature per side.
     #     The #10 close clearance is then cut from the same floor, so only

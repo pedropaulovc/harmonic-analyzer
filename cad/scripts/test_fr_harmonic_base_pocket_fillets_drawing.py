@@ -39,16 +39,19 @@ import fr_harmonic_base_spec as spec
 import fr_harmonic_base_fasteners as fasteners
 from fr_frame_cross_screw import NEAR_WALL_CLEARANCE_DIAMETER
 
-# Standard casting-fillet radii, largest first, capped at the R.23 the
-# socket-boss junctions already carry: .23, .19, .16, .12, .10, .08.
-STANDARD_RADII = (5.842, 4.826, 4.064, 3.048, 2.54, 2.032)
+# Standard corner radii, largest first, capped at the R.26 of the 1/2 end
+# mill the end bars' pockets are milled with before welding (#3891 Q19 A):
+# .26, .23, .19, .16, .12, .10, .08.
+STANDARD_RADII = (6.604, 5.842, 4.826, 4.064, 3.048, 2.54, 2.032)
 LIGAMENT_FLOOR = WALL_FLOOR_MM  # rule 17 (walls and webs): hard floor
 
-_BAND = base._general_band_mm()  # .XX: bounds every location term (.010)
-# A cast outline moves by its location band plus half its size band.
-_CAST_SHIFT = _BAND + _BAND / 2.0
-# Two cast features can each run that far toward one another.
-_RELATIVE_CAST_SHIFT = 2.0 * _CAST_SHIFT
+_BAND = base._general_band_mm()  # .XX: bounds every machined location (.010)
+# Every retained outline in the pocket is as welded (#3891).
+_WELDED = spec.AS_WELDED_BAND_MM
+# A welded outline moves by its location band plus half its size band.
+_WELDED_SHIFT = _WELDED + _WELDED / 2.0
+# Two welded features can each run that far toward one another.
+_RELATIVE_WELDED_SHIFT = 2.0 * _WELDED_SHIFT
 _DRILL_OVERSIZE_R = drilled_oversize_mm(unit=spec.UNIT) / 2.0
 _HOLE_SHIFT = math.hypot(_BAND, _BAND)  # both table coordinates against it
 _CEILING = base.POCKET_CEILING_Y
@@ -610,7 +613,7 @@ def hole_ligament(hole: VerticalHole | CrossTap, f: Fillet) -> float:
         if _inside(zone, hole.centre)[0]:
             return -math.inf
         plan = float(_point_polygon_distance(zone, np.array([hole.centre]))[0])
-        plan -= hole.radius + hole.shift + _CAST_SHIFT
+        plan -= hole.radius + hole.shift + _WELDED_SHIFT
         rise = max(0.0, y_lo - hole.y_hi, hole.y_lo - y_hi)
         return _worst(plan, rise - hole.depth_band - _BAND)
     dense = np.vstack(
@@ -624,7 +627,7 @@ def hole_ligament(hole: VerticalHole | CrossTap, f: Fillet) -> float:
     dz = np.maximum.reduce([dense[:, 1] - z1, np.zeros(len(dense)), z0 - dense[:, 1]])
     dz = np.maximum(0.0, dz - hole.depth_band)
     dy = abs(min(max(hole.y, y_lo), y_hi) - hole.y)
-    gap = np.sqrt(dx**2 + dy**2 + dz**2) - hole.radius - hole.shift - _CAST_SHIFT
+    gap = np.sqrt(dx**2 + dy**2 + dz**2) - hole.radius - hole.shift - _WELDED_SHIFT
     return float(gap.min())
 
 
@@ -658,8 +661,8 @@ def radius_margins(r: float) -> dict[str, Margin]:
 
     - "ligament": hole wall to a new fillet's section, against the 1.5 floor;
     - "face run": face left past a tangent point before the face ends (a
-      convex corner) or another feature takes it, against the relative cast
-      shift, so a fillet cannot run off a retained rib or lug face;
+      convex corner) or another feature takes it, against the relative
+      as-welded shift, so a fillet cannot run off a retained rib or lug face;
     - "feature gap": air between a new fillet and any third feature;
     - "fillet gap": air between two fillets (new or existing R6) that share
       height, so no fillet bridges into another at the worst case.
@@ -678,17 +681,17 @@ def radius_margins(r: float) -> dict[str, Margin]:
         for slack, why in f.face_slack():
             keep(
                 "face run",
-                slack - _RELATIVE_CAST_SHIFT,
+                slack - _RELATIVE_WELDED_SHIFT,
                 f"{f.corner.name}: {why} {slack:.2f} past the tangent",
             )
         zone = f.zone
         for c in others:
-            gap = float(c.clearance(zone).min()) - _RELATIVE_CAST_SHIFT
+            gap = float(c.clearance(zone).min()) - _RELATIVE_WELDED_SHIFT
             keep("feature gap", gap, f"{f.corner.name} to {c.name}")
         for g in (*existing, *new):
             if g is f or not _heights_overlap(f.corner, g.corner):
                 continue
-            gap = _zone_gap(f, g) - _RELATIVE_CAST_SHIFT
+            gap = _zone_gap(f, g) - _RELATIVE_WELDED_SHIFT
             keep("fillet gap", gap, f"{f.corner.name} to {g.corner.name}")
         for hole in pocket_holes():
             keep("ligament", hole_ligament(hole, f), f"{hole.label} to {f.corner.name}")
@@ -731,16 +734,17 @@ def _skin_exit_clearances(
 ) -> dict[str, float]:
     """Independent full-footprint air gaps to every retained shape and fillet patch.
 
-    Enclose the transfer rectangle in its circumscribed circle. Three printed
-    .XX bands, their half-last-place rounding and the edge break bound each
-    axial separating face; sqrt(2) encloses both adverse coordinate shifts.
+    Enclose the transfer rectangle in its circumscribed circle. The hole's
+    printed .XX band, two as-welded bands, their half-last-place rounding and
+    the edge break bound each axial separating face; sqrt(2) encloses both
+    adverse coordinate shifts.
     The native corner polygons need a chord allowance as well: an arc sample
     must never turn a touching bore into a clear one.
     """
     radius = _seat_radius(seat.size, TAP_DRILL_MM[seat.size])
     rounding = 0.05
     edge_break = fasteners.EDGE_BREAK_MAX_MM
-    axial_shift = 3.0 * (_BAND + rounding) + edge_break
+    axial_shift = (_BAND + rounding) + 2.0 * (_WELDED + rounding) + edge_break
     reach = radius + math.hypot(*envelope) + math.sqrt(2.0) * axial_shift
     point = np.array([xz])
     gaps = {f.name: float(f.clearance(point)[0]) - reach for f in pocket_features()}
@@ -889,7 +893,7 @@ def test_shifted_whole_rib_keeps_its_full_section_and_eight_real_connections() -
     cross = next(f for f in pocket_features() if f.kind == "cross rib")
     left = spec.CROSS_RIB_CENTER_X - spec.RIB_THICKNESS / 2.0
     right = spec.CROSS_RIB_CENTER_X + spec.RIB_THICKNESS / 2.0
-    assert (left, right) == pytest.approx((6.096, 16.002))  # .240, .630
+    assert (left, right) == pytest.approx((6.096, 15.748))  # .240, .620
     assert cross.shape == (
         "rect",
         left,
@@ -915,8 +919,8 @@ def test_shifted_whole_rib_keeps_its_full_section_and_eight_real_connections() -
         for x in (left, right)
         for z in (
             -spec.POCKET_HALF_Z,
-            -spec.RIB_THICKNESS / 2.0,
-            spec.RIB_THICKNESS / 2.0,
+            spec.LONG_RIB_CENTER_Z - spec.RIB_THICKNESS / 2.0,
+            spec.LONG_RIB_CENTER_Z + spec.RIB_THICKNESS / 2.0,
             spec.POCKET_HALF_Z,
         )
     }
@@ -978,7 +982,7 @@ def test_nominal_face_gaps_and_a_clear_axis_cannot_hide_a_max_r6_interruption() 
     seat = base.BLOCK_SEAT_SPEC
     radius = _seat_radius(seat.size, TAP_DRILL_MM[seat.size])
     left = spec.CROSS_RIB_CENTER_X - spec.RIB_THICKNESS / 2.0
-    top = spec.RIB_THICKNESS / 2.0
+    top = spec.LONG_RIB_CENTER_Z + spec.RIB_THICKNESS / 2.0
     centre = (left - radius - 0.1, top + radius + 0.1)
     # The entire circular footprint clears both sharp ribs nominally, and
     # even the axis clears the real fillet. Its circumference does not.
@@ -1043,9 +1047,9 @@ def test_inner_block_gap_books_printed_location_size_rounding_and_edge_break() -
     assert len(inner) == 2 and inner[0][1] * inner[1][1] < 0.0
     for xz in inner:
         nominal = left - xz[0] - radius
-        conservative = nominal - 3.0 * _BAND
+        conservative = nominal - _BAND - 2.0 * _WELDED
         edge_break = fasteners.EDGE_BREAK_MAX_MM
-        printed = nominal - 3.0 * (_BAND + 0.05) - edge_break
+        printed = nominal - (_BAND + 0.05) - 2.0 * (_WELDED + 0.05) - edge_break
         gap = fasteners.through_seat_pocket_clearances_mm(
             seat,
             xz,

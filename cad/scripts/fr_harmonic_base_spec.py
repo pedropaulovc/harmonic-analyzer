@@ -80,11 +80,15 @@ POCKET_HALF_Z = TOP_WIDTH / 2.0 - POCKET_WALL
 POCKET_SKIN = 12.954  # .51
 POCKET_CEILING_Y = STACK_HEIGHT - POCKET_SKIN  # 1.49: also the pocket depth
 GREEN_SKIN = GREEN_TOP - POCKET_CEILING_Y  # .39
-RIB_THICKNESS = 9.906  # .39
-# Cross rib spans X=.240 to .630 (whole-rib relocation; joins both end walls
-# and the long rib at Z=0). CrossRibX (9.24) locates its west face from the
-# table origin.
-CROSS_RIB_CENTER_X = 11.049  # .435
+RIB_THICKNESS = 9.652  # .38: 3/8 cold-finished bar (#3891 Q19 A)
+# The long rib stands .005 rearward (+Z) of the centre plane, so its rear
+# face keeps its 5.46 station from X0 Y0 on the .01 grid (a centred .38
+# rib's face would stand at 5.465); the rib is welded to ±.03 anyway.
+LONG_RIB_CENTER_Z = 0.127  # .005
+# Cross rib spans X=.240 to .620 (whole-rib relocation; joins both end walls
+# and the long rib). CrossRibX (9.24) locates its west face from the table
+# origin.
+CROSS_RIB_CENTER_X = 10.922  # .430
 RIB_RELIEF = 3.048  # .12 rib bottoms clear the bench by this much
 SOCKET_BOSS_DIA = 41.402  # 1.63
 CROSS_TAP_LUG_BOTTOM_Y = 26.416  # 1.04
@@ -97,10 +101,11 @@ CROSS_TAP_LUG_INNER_X = 188.976  # 7.44
 CROSS_TAP_LUG_INNER_Z = 75.057  # 2.955
 CROSS_TAP_LUG_LENGTH = abs(FRAME_FRONT_COLUMN_Z) - CROSS_TAP_LUG_INNER_Z
 # One radius for every vertical reentrant pocket corner: socket-boss junctions
-# (PocketFillets) and rib/lug corners (PocketCornerFillets) print as "R.23 MAX".
-# Smaller radii down to sharp are allowed, so through-seat engagement never
-# depends on fillet metal.
-POCKET_CORNER_FILLET_R = 5.842  # .23
+# (PocketFillets) and rib/lug corners (PocketCornerFillets) print as "R.26 MAX"
+# (#3891 Q19 A: the 1/2 end mill's corner at L/D 3.0 in the 1.49 pocket of
+# each end bar, milled before welding). Smaller radii down to sharp are
+# allowed, so through-seat engagement never depends on fillet metal.
+POCKET_CORNER_FILLET_R = 6.604  # .26
 # swTolMAX prints the nominal then "MAX", so the model sits at the max: any
 # smaller fillet, down to sharp, keeps every wall the proof checked.
 POCKET_FILLET_TOL_TYPE = 6  # swTolType_e.swTolMAX
@@ -389,8 +394,37 @@ if len(DRAWING_PRECISION_BY_NAME) != len(_PRECISION_NAMES):
 if min(DRAWING_PRECISION_BY_NAME.values()) < 2:
     raise AssertionError("a fabricated base dimension prints .X")
 # Every location and size prints .XX or .XXX, so the .XX band bounds each
-# term of the import-time wall, land and engagement proofs.
+# machined term of the import-time wall, land and engagement proofs.
 LINEAR_BAND_MM = printed_band_mm(2, unit=UNIT)
+
+# --- Weldment (owner rulings 2026-12-02, #3891: Q19 A a welded box of 1018,
+# Q21 process-neutral welding, Q22 a outside stress relief, Q23 one drawing
+# with the pieces as items, AWS A2.4 symbols and a general weld note) -------
+#
+# The pieces are milled before welding; the deck, green land, underside,
+# pad and flange outlines, sockets and every seat are machined after stress
+# relief.  Every dimension with an end the welding can move carries the top
+# frame's as-welded band (owner ruling B2's ±.03, fr_top_frame_spec): the
+# pocket outline and the ribs, socket bosses and lugs standing in it, and the
+# rib relief and lug bottoms off the faced underside.  The pocket depth keeps
+# the title block: the underside is faced to it, measured from the plate's
+# underside, so the facing absorbs the fit-up.
+AS_WELDED_BAND_MM = 0.762  # ±.03
+AS_WELDED_DIMENSIONS: dict[str, tuple[str, ...]] = {
+    "PocketProfile": ("PocketLen", "PocketWid"),
+    "SocketBossProfile": UNDERSIDE_LOCATION_DIMENSIONS["SocketBossProfile"],
+    "LongRibProfile": ("LongRibY",),
+    "CrossRibProfile": ("CrossRibX",),
+    "LongRib": ("RibRelief",),
+    "CrossTapLugProfile": UNDERSIDE_LOCATION_DIMENSIONS["CrossTapLugProfile"],
+    "CrossTapLugs": ("LugBottom",),
+}
+if any(
+    name not in DRAWING_DIMENSIONS.get(feature, frozenset())
+    for feature, names in AS_WELDED_DIMENSIONS.items()
+    for name in names
+):
+    raise AssertionError("AS_WELDED_DIMENSIONS names a dimension the part never marks")
 
 # No Manufacturing Notes block. The one note it carried, a minimum finished
 # land between each bore and the casting edge, put a dimension in a note; the
