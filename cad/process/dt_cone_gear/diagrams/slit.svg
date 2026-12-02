@@ -7,7 +7,7 @@
   <circle class="part-kept" cx="380.00" cy="190.00" r="82.50"/>
   <circle class="holes" cx="380.00" cy="190.00" r="48.12"/>
   <rect class="part-removed" x="369.00" y="234.00" width="22.00" height="38.94"/>
-  <rect class="cutter" x="386.60" y="212.00" width="4.40" height="165.00"/>
+  <path class="cutter" d="M386.60 212.00L391.00 212.00L391.00 377.00L388.80 381.00L386.60 377.00Z"/>
   <line class="arrow" x1="435.00" y1="311.00" x2="435.00" y2="377.00"/>
   <line class="arrow" x1="435.00" y1="377.00" x2="435.00" y2="311.00"/>
   <text class="label" x="446.0" y="348.4">strokes</text>

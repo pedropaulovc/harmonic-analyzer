@@ -41,7 +41,7 @@
   <text class="label" x="580.0" y="380.0">keyway</text>
   <line class="leader" x1="582.00" y1="366.00" x2="460.00" y2="215.00"/>
   <circle class="leader-dot" cx="460.00" cy="215.00" r="2.00"/>
-  <path class="cutter" d="M348.00 31.00L700.00 31.00L700.00 107.00L348.00 107.00Z"/>
+  <path class="cutter" d="M348.00 31.00L700.00 31.00L704.00 36.07L700.00 41.13L704.00 46.20L700.00 51.27L704.00 56.33L700.00 61.40L704.00 66.47L700.00 71.53L704.00 76.60L700.00 81.67L704.00 86.73L700.00 91.80L704.00 96.87L700.00 101.93L704.00 107.00L348.00 107.00Z"/>
   <line class="arrow" x1="500.00" y1="49.00" x2="680.00" y2="49.00"/>
   <text class="label" x="704.0" y="55.0">stroke</text>
   <text class="label" x="40.0" y="60.0">smooth file, flat on the face</text>

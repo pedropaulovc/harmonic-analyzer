@@ -8,7 +8,7 @@
   <rect class="clamp" x="360.00" y="308.75" width="50.00" height="45.00"/>
   <rect class="fixture-vise" x="330.00" y="61.25" width="30.00" height="307.50"/>
   <line class="centre-line" x1="10.00" y1="215.00" x2="750.00" y2="215.00"/>
-  <path class="cutter" d="M410.00 215.00L432.16 178.12L750.00 178.12L750.00 251.88L432.16 251.88Z"/>
+  <path class="cutter" d="M410.00 215.00L432.16 178.12L740.00 178.12L744.00 183.39L740.00 188.66L744.00 193.93L740.00 199.20L744.00 204.46L740.00 209.73L744.00 215.00L740.00 220.27L744.00 225.54L740.00 230.80L744.00 236.07L740.00 241.34L744.00 246.61L740.00 251.88L432.16 251.88Z"/>
   <line class="arrow" x1="700.00" y1="295.00" x2="650.00" y2="295.00"/>
   <text class="label" x="640.0" y="299.0" text-anchor="end">feed</text>
   <text class="label" x="745.0" y="60.0" text-anchor="end">M drill, quill at .60</text>

@@ -5,7 +5,7 @@
   <rect class="part-kept" x="20.00" y="43.75" width="250.00" height="312.50"/>
   <rect class="part-kept" x="270.00" y="96.15" width="200.00" height="207.70"/>
   <rect class="part-removed" x="260.00" y="184.60" width="210.00" height="30.75"/>
-  <path class="cutter" d="M260.00 189.22L264.62 184.60L750.00 184.60L750.00 215.40L264.62 215.40L260.00 210.78Z"/>
+  <path class="cutter" d="M260.00 189.22L264.62 184.60L740.00 184.60L744.00 189.73L740.00 194.87L744.00 200.00L740.00 205.13L744.00 210.27L740.00 215.40L264.62 215.40L260.00 210.78Z"/>
   <line class="centre-line" x1="10.00" y1="200.00" x2="750.00" y2="200.00"/>
   <line class="arrow" x1="720.00" y1="250.00" x2="670.00" y2="250.00"/>
   <text class="label" x="660.0" y="254.0" text-anchor="end">feed</text>

@@ -14,7 +14,7 @@
   <rect class="clamp" x="356.25" y="258.00" width="108.00" height="135.00"/>
   <rect class="fixture-vise" x="63.75" y="258.00" width="72.00" height="135.00"/>
   <rect class="fixture-vise" x="464.25" y="258.00" width="72.00" height="135.00"/>
-  <rect class="cutter" x="66.00" y="133.44" width="468.00" height="4.32"/>
+  <path class="cutter" d="M66.00 137.76L62.00 135.60L66.00 133.44L534.00 133.44L538.00 135.60L534.00 137.76Z"/>
   <line class="arrow" x1="444.00" y1="108.60" x2="525.00" y2="108.60"/>
   <line class="arrow" x1="444.00" y1="108.60" x2="363.00" y2="108.60"/>
   <text class="label" x="444.0" y="97.8" text-anchor="middle">light strokes</text>
