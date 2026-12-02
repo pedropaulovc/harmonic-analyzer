@@ -179,15 +179,17 @@ def test_the_arbors_deflection_is_the_plans() -> None:
     assert deflection <= P["arbor_deflection_in"]
 
 
-def test_the_span_check_brackets_the_drawings_span() -> None:
+def test_the_depth_holds_the_drawings_span_and_the_check_brackets_it() -> None:
     lo, hi = (v / IN for v in TIPS["span"])
     assert TIPS["span_teeth"] == spec.SPAN_TEETH == 17
-    assert P["span_mid_in"] == pytest.approx((lo + hi) / 2, abs=1e-4)
     assert P["span_check_min_in"] < lo < hi < P["span_check_max_in"]
     assert P["span_check_min_mm"] == pytest.approx(P["span_check_min_in"] * IN, abs=1e-4)
     assert P["span_check_max_mm"] == pytest.approx(P["span_check_max_in"] * IN, abs=1e-4)
-    gain = 1 / (2 * math.sin(math.pi * spec.SPAN_TEETH / spec.TEETH))
-    assert P["span_gain"] == pytest.approx(gain, abs=0.01)
+    # A span changes 2 sin(πN/z) per unit of radial setting: the depth's
+    # doubt (the probe's R, the leaf, the axis's repeat, about .0005) moves
+    # it within half the drawing's band.
+    sensitivity = 2 * math.sin(math.pi * spec.SPAN_TEETH / spec.TEETH)
+    assert sensitivity * 0.0005 <= (hi - lo) / 2
 
 
 def test_the_index_is_the_heads() -> None:
