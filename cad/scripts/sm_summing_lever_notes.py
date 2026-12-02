@@ -152,8 +152,6 @@ DIMENSION_CALLOUTS_BELOW: dict[str, str] = {
     "FlankToSide": KNIFE_SEAT_NOTE_LINK,
     "HexHeight": KNIFE_SEAT_NOTE_LINK,
     "AnchorOuterDia": "WEB ARCS RUN\nFROM QUADRANTS\nTO AXIS A AT ENDS",
-    # Why these corners may stand over the title block's R.040 MAX.
-    "MilledCornerRadius": "NOTHING SEATS IN\nTHESE CORNERS",
     "KnifeShankLength": f"INSERT SHANK, {INSERT_NOTE_LINK}",
     "KnifeSlotWidth": INSERT_NOTE_LINK,
 }
