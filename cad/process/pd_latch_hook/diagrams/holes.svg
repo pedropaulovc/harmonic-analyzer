@@ -27,7 +27,10 @@
   <rect class="part-kept" x="793.5" y="343.81" width="6.5" height="123.95"/>
   <path class="cutter" d="M741.83,470.19 L754.89,478.04 L767.94,470.19 L767.94,274.84 L741.83,274.84 Z"/>
   <path class="leader" d="M734.89,274.84 L741.55,268.84 L748.22,274.84 L754.89,268.84 L761.55,274.84 L768.22,268.84 L774.89,274.84"/>
+  <rect class="fixture-support" x="560.0" y="524.0" width="304.0" height="44.0"/>
+  <path class="leader" d="M560.0,568.0 L610.67,562.0 L661.33,568.0 L712.0,562.0 L762.67,568.0 L813.33,562.0 L864.0,568.0"/>
+  <text class="label" x="870.0" y="550.0">1 in parallel</text>
   <text class="label" x="560.0" y="464.0">spoil plate</text>
   <text class="label" x="814.0" y="347.81">ear</text>
-  <text class="label" x="560.0" y="548.0">From the moving jaw's side</text>
+  <text class="label" x="560.0" y="590.0">From the moving jaw's side</text>
 </svg>

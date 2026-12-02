@@ -5,6 +5,8 @@
   <rect class="clamp" x="57.45" y="70.0" width="634.7" height="40.0"/>
   <rect class="clamp" x="57.45" y="618.0" width="634.7" height="40.0"/>
   <text class="label-on-clamp" x="77.45" y="95.0">fixed jaw</text>
+  <rect class="bond" x="70.0" y="107.6" width="609.6" height="2.4"/>
+  <text class="label-on-clamp" x="170.0" y="95.0">1/8 in tape strip on its face: the blank's back edge against it</text>
   <text class="label-on-clamp" x="77.45" y="643.0">moving jaw</text>
   <rect class="fixture-plate" x="70.0" y="110.0" width="609.6" height="508.0"/>
   <rect class="bond" x="70.0" y="110.0" width="508.0" height="286.51"/>
@@ -23,11 +25,11 @@
   <text class="label" x="86.0" y="550.0">spoil plate on 1 in parallels; blue tape, CA glue, blue tape under the blank</text>
   <text class="label" x="530.0" y="344.0">first plunge: X.1190 Y-.7023</text>
   <line class="leader" x1="84.4" y1="184.0" x2="526.0" y2="338.0"/>
-  <rect class="part-kept" x="915.74" y="120.0" width="70.0" height="160.0"/>
+  <rect class="part-kept" x="915.74" y="120.0" width="162.56" height="160.0"/>
   <circle class="cutter" cx="900.0" cy="200.0" r="15.75"/>
   <line class="arrow" x1="900.0" y1="224.0" x2="900.0" y2="272.0"/>
   <text class="label" x="840.0" y="102.0">detail, 508 px/in: cutting down -Y</text>
-  <text class="label" x="991.74" y="205.0">hook's top bar</text>
+  <text class="label-halo" x="930.0" y="205.0">hook's top bar</text>
   <rect class="fixture-support" x="1123.65" y="495.4" width="6.35" height="50.8"/>
   <rect class="fixture-support" x="876.0" y="495.4" width="6.35" height="50.8"/>
   <rect class="fixture-plate" x="876.0" y="470.0" width="254.0" height="25.4"/>

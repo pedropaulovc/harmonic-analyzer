@@ -19,7 +19,12 @@
 # end mill (a 1/2 x 1 bar's 5 mm of body behind a face fails the bond's lift
 # screen). Setup 5 frees the halves and presses the trial strip between them
 # in the vise: its two caliper readings gate the former. Setup 6 bends the
-# ear 90° R.05 over a 3/32 drill's shank in the vise. Setup 7: the hook's
+# ear 90° R.05 over a 3/32 drill's shank in the vise: the strip wraps the
+# shank from the shank's centre height up, so the mark at the jaw tops is
+# the bend's start, the ear's outside height less the shank's radius and the
+# strip (ear_mark_from_end_mm; the recipe checks the base lands in its band
+# with the model's bend allowance). The squareness is read both ways: the
+# leaf at the ear's end outside (over-bent) and inside (under-bent). Setup 7: the hook's
 # base bonded flat to the plate, ear up; pd-latch-hook-03-holes drills the
 # 2X #30 screw holes from the formed ear's outer face and the base's low
 # edge. X0 is probed on the ear's outer face; Y0 on the ear's free edge
@@ -44,9 +49,12 @@
 # holds only within the yield window [parameters] window_yield_* (about ±2.7
 # MPa), so the trial strip, pressed before the hook, is the gate; a strip
 # out of its band gives the yield to post a new pair for
-# (relation_yield_per_in_mpa). The sheet's temper is not on its packing
-# list; the H02 range on record, the trial strip and the temper trial carry
-# that unknown.
+# (relation_yield_per_in_mpa), but only while that yield lies in the H02
+# range on record: a first reading outside the readings the dies give at
+# Y 359 and Y 290 (relation_tip_x_yhi_mm, _ylo_mm) means the sheet is not
+# half hard, and the hook is made from the H02 strip. The sheet's temper is
+# not on its packing list; the trial strip and the temper trial carry that
+# unknown.
 #
 # Program names, the [parameters] and the milling_cuts names are a contract
 # with cam.py. Tool numbers: T1 1/16 in end mill, T2 1/4 in end mill, T3 #30.
@@ -65,7 +73,7 @@ standing = true
 title = "This job"
 rows = [
   ["Parts", "One hook. The sheet file also cuts a trial strip beside it, and the former file cuts the former's two die halves from the 1/2 x 6 bar. The trial strip is pressed in the former before the hook and gates it. Keep the strip and the halves with the hook."],
-  ["Temper", "The drawing calls for H02 half hard; the sheet's packing list states no temper. The hook itself proves it: Setup 8 flexes the arm as the latch does, and an arm that takes a set means the sheet is not half hard."],
+  ["Temper", "The drawing calls for H02 half hard. The trial strip (Op 340) and the hook's flex (Op 480) prove the sheet: a strip that reads outside the half-hard band, or an arm that takes a set, means the sheet is not half hard, and the hook is made from the H02 strip."],
   ["Programs", "`cam:pd_latch_hook`: pd-latch-hook-01-sheet (Setup 2), pd-latch-hook-02-former (Setup 4), pd-latch-hook-03-holes (Setup 7). The same spoil plate, 1 in parallels and vise seat serve all three."],
 ]
 
@@ -213,6 +221,10 @@ die_blank_back_y_abs_in = 0.394
 ear_formed_radius_min_mm = 1.2037
 ear_formed_radius_max_mm = 1.2091
 ear_press_deg = 90.8787
+# The ear's bend mark from the ear's end: the bend starts at the shank's
+# centre height, so the ear's outside height less the shank's radius and the
+# strip; recomputed.
+ear_mark_from_end_mm = 13.4906
 # The dies: each half's face runs past the tip by die_runout_mm (the
 # author's); the face's length along the chord, recomputed.
 die_runout_mm = 3.0
@@ -418,6 +430,11 @@ id = "pin-gauges"
 name = "Pin gauges"
 ref = "pin-gauges"
 
+[[tools]]
+id = "block-123"
+name = "1-2-3 block"
+ref = "blocks-123"
+
 [[setups]]
 machine_kind = "other"
 title = "Bench: mike the sheet and the 1/2 x 6 bar; saw the sheet blank and the die blank"
@@ -430,9 +447,11 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Mike the sheet 1 in in from two opposite edges, and the 1/2 x 6 bar's thickness 1 in from its end at both edges."
-inspection = "Sheet: both readings {{cad.strip_thickness_min_in:.3dot}}–{{cad.strip_thickness_max_in:.3dot}}. Bar: {{process.die_blank_thickness_min_mm:in.3dot}}–{{process.die_blank_thickness_max_mm:in.3dot}} (the former file starts its cut over the thickest). If a reading is out: stop; it is not the .032 sheet or the 1/2 in bar."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.strip_thickness_band_mm}}" }, { gauge = "micrometers", band_mm = ["{{process.die_blank_thickness_min_mm}}", "{{process.die_blank_thickness_max_mm}}"] }]
+steps = [
+  { kind = "action", text = "Mike the sheet 1 in in from two opposite edges, and the 1/2 x 6 bar's thickness 1 in from its end at both edges." },
+  { kind = "check", text = "Sheet: both readings {{cad.strip_thickness_min_in:.3dot}}–{{cad.strip_thickness_max_in:.3dot}}. Bar: {{process.die_blank_thickness_min_mm:in.3dot}}–{{process.die_blank_thickness_max_mm:in.3dot}} (the former file starts its cut over the thickest)." },
+  { kind = "stop", text = "If a reading is out: it is not the .032 sheet or the 1/2 in bar; stop and find the right stock before Op 20." },
+]
 
 [[setups.operations]]
 instruction = "With the square and a marker, mark a line {{process.blank_width_in:.2dot}} in in from one edge of the sheet, across it. Lay the sheet between two scrap wood blocks that run past the line, and clamp the stack in the bench vise, the line 1/2 in out past the vise jaws."
@@ -689,7 +708,7 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "If a reading is out in Op 330: the sheet is harder or softer than these dies were cut for. Log both readings. In this part's plan set `former_design_yield_mpa` to <324.5 − {{process.relation_yield_per_in_mpa:.0f}} × (the first reading − {{process.relation_tip_x_yd_mm:in.3dot}})>, post `cam:pd_latch_hook` again, and repeat Setups 1 to 5 for a new strip and a new pair."
+instruction = "If a reading is out in Op 330 and the first reading is {{process.relation_tip_x_yhi_mm:in.3dot}}–{{process.relation_tip_x_ylo_mm:in.3dot}}: the sheet is half hard but harder or softer than these dies were cut for. Log both readings. In this part's plan set `former_design_yield_mpa` to <324.5 − {{process.relation_yield_per_in_mpa:.0f}} × (the first reading − {{process.relation_tip_x_yd_mm:in.3dot}})>, post `cam:pd_latch_hook` again, and repeat Setups 1 to 5 for a new strip and a new pair. If the first reading is outside {{process.relation_tip_x_yhi_mm:in.3dot}}–{{process.relation_tip_x_ylo_mm:in.3dot}}: the sheet is not half hard; scrap the strip and make the hook from the C26000 H02 strip (McMaster-Carr 8859K86) by this traveler from Setup 1."
 
 [[setups]]
 machine_kind = "other"
@@ -700,9 +719,9 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/ear.svg", alt = "End view along the bend line, to scale: the flat hook gripped in the vise, the ear and arm between the jaws, the 3/32 drill's shank between the hook and the moving jaw at the jaw tops, the bend line at the shank's centre; the base standing up above the jaws, its bend over the shank to 91° arrowed. Below, the bent hook against the square." }
+diagram = { file = "diagrams/ear.svg", alt = "End view along the bend line, to scale: the flat hook gripped in the vise, the ear and arm between the jaws, the 3/32 drill's shank between the hook and the moving jaw at the jaw tops, its centre level with the mark at the jaw tops; the base standing up above the jaws, its bend over the shank to 91° arrowed. Below, the bent hook against the square." }
 inspection = [
-  "The ear's height {{cad.ear_top_height_min_in:.2dot}}–{{cad.ear_top_height_max_in:.2dot}} over the base's underside; the base {{cad.base_end_length_min_in:.2dot}}–{{cad.base_end_length_max_in:.2dot}} from the ear's outer face; the ear square to the base within 1°: no .011 feeler leaf enters between the square's blade and the ear's outer face at its top.",
+  "The ear's height {{cad.ear_top_height_min_in:.2dot}}–{{cad.ear_top_height_max_in:.2dot}} over the base's underside; the base {{cad.base_end_length_min_in:.2dot}}–{{cad.base_end_length_max_in:.2dot}} from the ear's outer face; the ear square to the base within 1°, read both ways at the ear's end: outside, no .011 feeler leaf enters between the square's blade and the ear's outer face; inside, no .010 leaf enters between the blade and the ear's inner face.",
 ]
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.ear_top_height_band_mm}}" },
@@ -710,7 +729,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "With the square and a marker, mark the bend line across the top bar {{cad.ear_bend_flat_centreline_mm:in.3dot}} from the ear's end (the end the arm hangs below). Grip the hook in the vise, the ear and the arm between the jaws, the base standing up above them; lay the 3/32 drill's shank across the hook against the moving jaw's side, its centre on the bend line at the jaw tops, and close the vise on hook and shank."
+instruction = "With the square and a marker, mark a line across the top bar {{process.ear_mark_from_end_mm:in.3dot}} from the ear's end (the end the arm hangs below): the bend starts there. Grip the hook in the vise, the ear and the arm between the jaws, the base standing up above them, the mark level with the jaw tops; lay the 3/32 drill's shank across the hook against the moving jaw's side, its centre level with the jaw tops, and close the vise on hook and shank."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -721,9 +740,9 @@ instruction = "Push the base over the shank toward the moving jaw with a flat bl
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Measure: the setup's inspection line, the square's stock on the base's underside, its blade against the ear's outer face." },
-  { kind = "check", text = "Each reading in its band and no leaf enters." },
-  { kind = "stop", text = "If under 90°: press the base over a little more and check again. If over 91°: open it a little by hand. If either size is out of its band: scrap the hook; cut a new blank and repeat Setups 1 to 3, then this setup." },
+  { kind = "action", text = "Measure: the setup's inspection line. Outside: the square's stock on the base's underside, its blade up the ear's outer face. Inside: the stock on the base's top face, the blade up the ear's inner face." },
+  { kind = "check", text = "Each reading in its band and neither leaf enters." },
+  { kind = "stop", text = "If the inside leaf enters (bent short of square): press the base over a little more and check again. If the outside leaf enters (bent past square): open it a little by hand and check again. If either size is out of its band: scrap the hook; cut a new blank and repeat Setups 1 to 3, then this setup." },
 ]
 
 [[setups]]
@@ -775,14 +794,16 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Plate out; free the base with the blade under the plate's tape and peel it. Break each hole's edge on both faces with the deburring set's countersink, turned by hand a turn or two: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
-inspection = "Each hole {{cad.screw_holes_dia_min_in:.3dot}}–{{cad.screw_holes_dia_max_in:.3dot}}: the .128 pin goes in, the .133 pin does not. Drawing: WALL .060 MIN TO EDGES: each hole's edge .060 or more from the base's two long edges and its end, calipers. If a hole is out: scrap the hook; cut a new blank and repeat Setups 1 to 3, 6 and 7."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.screw_holes_dia_band_mm}}" }]
+steps = [
+  { kind = "action", text = "Plate out; free the base with the blade under the tape; peel it. Deburr each hole both faces, the countersink turned by hand: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max." },
+  { kind = "check", text = "Holes {{cad.screw_holes_dia_min_in:.3dot}}–{{cad.screw_holes_dia_max_in:.3dot}}: .128 pin in, .133 out. Each hole's edge .060 min from the base's long edges and end, calipers." },
+  { kind = "stop", text = "If a hole is out: scrap the hook; repeat Setups 1 to 3, 6 and 7." },
+]
 
 [[setups]]
 machine_kind = "other"
 title = "Vise, spindle off: press the roll and the tab; check the hook; the temper trial"
-uses = ["square"]
+uses = ["square", "block-123"]
 machine = "PM-30MV vise, spindle off"
 indexing = "none"
 envelope = "other"
@@ -815,7 +836,7 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "Temper trial. Grip the base flat between two wood blocks in the bench vise, the arm free. Mark the arm's far face (the straight's face that looks away from the ear's side) {{cad.far_face_y_nominal_in:.2f}} below the base's low edge. Hold the calipers' depth rod square to the straight at the mark from a block clamped beside it on the far face's side; read it, then set the rod {{process.flex_worst_in:.3dot}} shorter."
+instruction = "Temper trial. Grip the base flat between two wood blocks in the bench vise, the arm free, and grip a 1-2-3 block in the same jaws beside them on the far face's side, its 3 in edge standing along the arm past the mark: the vise holds block and hook together. Mark the arm's far face (the straight's face that looks away from the ear's side) {{cad.far_face_y_nominal_in:.2f}} below the base's low edge. Butt the calipers' end on the 1-2-3 block, the depth rod square to the straight at the mark; read it, then set the rod {{process.flex_worst_in:.3dot}} shorter."
 
 [[setups.operations]]
 steps = [

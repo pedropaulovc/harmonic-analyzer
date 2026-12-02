@@ -994,6 +994,27 @@ def context(
         "ear_press_deg",
         ear["angle_nominal"] * (ear_rf + t / 2) / (ear_ri + t / 2),
     )
+    # The bend mark: the strip wraps the shank from the shank's centre height
+    # (the jaw tops) up, so the mark is the bend's start: the ear's outside
+    # height less the shank's radius and the strip. The model's own bend
+    # (flat_centreline at the middle of its allowance) gives the neutral
+    # offset; over the shank that allowance must still land the base's
+    # outside length in its printed band from the same flat top bar.
+    ear_h = f["ear_top"]["height_nominal"]
+    r_model = ear["radius_nominal"]
+    ear_straight = ear_h - r_model - t
+    allowance_model = 2 * (ear["flat_centreline"] - ear_straight)
+    neutral = allowance_model / (math.pi / 2) - r_model
+    flat_bar = ear_straight + allowance_model + (
+        f["base_end"]["length_nominal"] - r_model - t
+    )
+    mark = ear_h - ear_ri - t
+    base_out = flat_bar - mark - (math.pi / 2) * (ear_ri + neutral) + ear_ri + t
+    if not _within(base_out, f["base_end"]["length"]):
+        raise ValueError(
+            f"the ear bent from the mark leaves the base {base_out:.3f} mm, outside its band"
+        )
+    _agree(plan, "ear_mark_from_end_mm", mark)
 
     # The die faces: the strip's two faces as pressed at the design point,
     # in the chord frame (s from the outer face's top along the chord from

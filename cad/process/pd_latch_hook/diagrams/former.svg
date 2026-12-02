@@ -32,7 +32,7 @@
   <rect class="part-waste" x="919.5" y="444.04" width="190.5" height="25.4"/>
   <rect class="part-kept" x="1007.86" y="444.04" width="100.14" height="25.4"/>
   <rect class="part-kept" x="921.5" y="444.04" width="68.7" height="25.4"/>
-  <path class="cutter" d="M991.21,385.29 L991.21,447.26 A13.99,13.99 0 0 0 1003.91,447.26 L1003.91,385.29 Z"/>
+  <path class="cutter" d="M991.21,385.29 L991.21,447.26 A16.51,16.51 0 0 0 1003.91,447.26 L1003.91,385.29 Z"/>
   <path class="leader" d="M987.56,385.29 L990.89,379.29 L994.23,385.29 L997.56,379.29 L1000.89,385.29 L1004.23,379.29 L1007.56,385.29"/>
   <text class="label" x="856.0" y="578.2">Section across the jaws at X5.5118, 50.8 px/in,</text>
   <text class="label" x="856.0" y="596.2">from the plate's right end; fixed jaw at right</text>
