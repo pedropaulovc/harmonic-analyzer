@@ -108,6 +108,10 @@ turn_to_z_in = 0.45
 od_aim_in = 2.786
 # 23/64 through the blank and past the groove: lips' full diameter to .60.
 drill_depth_in = 0.6
+# The reamer from the countersunk mouth (.06 inside Z0): its full diameter
+# .03 behind its nose, so .42 on the quill puts it past the kerf (.3625) by
+# .03 and its nose .087 short of the drill's full diameter (.567).
+ream_depth_in = 0.42
 drill_depth_mm = 15.24
 # The chamfered face's mouth: .06 X 45° on the Ø.3760 bore is Ø.496 across; the
 # drawing's .05-.07 (cad.bore_chamfer) is Ø.476-.516.
@@ -141,6 +145,11 @@ x_rim_in = -0.42                # the probe's touch on the rim's top, mid-width
 # the axis; the rim's top corner stands 1.377 over the crossing, so 1.45
 # over that Z0: the ball travels at Z1.70, .25 over it.
 probe_clear_z_in = 1.7
+# Its centre at the cutter's height for the X0 touch: the crest's touch
+# left the ball's centre .0146 over the cutter's Z0 (crest .312 over the
+# axis, the axis .28 under the crossing there, the ball .0561 over the 12°
+# crest), so X0 is read on the face where it is defined.
+x0_probe_z_in = 0.0146
 # Y0 the cutter's tooth tip .004 short of the outside (the first run's
 # allowance): with the tip on the .002 leaf it stands at Y.0020. The file
 # goes to the drawing's REF plunge, a rough pass .020 short of it first, each
@@ -419,7 +428,7 @@ speed_kind = "spindle"
 tool = "reamer"
 drilling = "none"
 sizing = "other"
-instruction = "Ream .3760 from the tailstock: feed the reamer slowly through until the quill scale, zeroed with its lead chamfer in the mouth, reads {{process.drill_depth_in:.2dot}}; withdraw it turning. The bore's size is the reamer's: the arbor MHA-DT-03-TL-03 and the shaft MHA-DT-04 are turned to this bore."
+instruction = "Ream .3760 from the tailstock: feed the reamer slowly until the quill scale, zeroed with its lead chamfer in the mouth, reads {{process.ream_depth_in:.2dot}}; withdraw it turning. The bore's size is the reamer's: the arbor MHA-DT-03-TL-03 and the shaft MHA-DT-04 are turned to this bore."
 diagram = { file = "diagrams/ream.svg", alt = "To scale: the .3760 reamer through the countersunk 23/64 hole, past the part-off groove's place." }
 settings = "lathe-ream-0376-1018"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
@@ -434,7 +443,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Blade on centre, square. Spindle stopped: its chuck-side face on the faced end's rim, DRO Z set to its miked width ({{process.blade_width_in:.4dot}} nominal): the DRO reads its tailstock-side face. Plunge with that face at Z-{{process.part_z_in:.3dot}} to a Ø{{process.neck_dia_in:.2dot}} neck; every .10 deep, back out, cut once .010 toward the chuck, return. Spindle stopped: hacksaw through the neck in the groove, a hand under the blank."
 diagram = { file = "diagrams/part.svg", alt = "To scale: the P1 blade's tailstock-side face at Z-{{process.part_z_in:.3dot}}, plunged to the Ø{{process.neck_dia_in:.2dot}} neck round the bore; the turned outside runs past the groove." }
-settings = "lathe-part-1018-large"
+settings = "lathe-part-1018-3in"
 cut_diameter_mm = "{{cad.tips_dia_mm}}"
 
 [[setups]]
@@ -471,7 +480,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Burrs only, with a few light strokes of the smooth file: the bore's mouth on the parted face and both rims. No chamfer on the rims: they are the tooth tips' ends."
+instruction = "Burrs only, with a few light strokes of the smooth file: the bore's mouth and the rim on the parted face (it goes down on the press's plate). No chamfer on the rim: it is the tooth tips' end."
 
 [[setups]]
 machine_kind = "other"
@@ -490,7 +499,7 @@ speed_kind = "other"
 tool = "broach"
 drilling = "none"
 sizing = "other"
-instruction = "{{fluid.tap}} on the broach's teeth. The broach into the bushing's slot, pilot end down, teeth toward the slot's open side, square to the blank's face. Press it through in one steady pass, no shim; never draw it back up through the cut. Catch it below. Bushing out; brush the chips out."
+instruction = "{{fluid.tap}} on the broach's teeth. The broach into the bushing's slot, pilot end down, teeth toward the slot's open side, square to the blank's face. Press it through in one steady pass, no shim; never draw it back up through the cut. It drops through the plate's slot into a box set under it. Bushing out; brush the chips out."
 feed = "arbor press lever, steady"
 inspection = "Calipers' inside jaws from the bore's far wall to the keyway's floor: T {{cad.keyway_t_min_in:.4dot}}–{{cad.keyway_t_max_in:.4dot}}. The key MHA-DT-VN-71 slides through the keyway by the fingers. Out of band or the key refused: scrap; a new piece from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.keyway_t_band_mm}}" }]
@@ -524,7 +533,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "The arbor's Ø.61 grip in the head's 3-jaw, only the key on it, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces (calipers' depth rod). Lever indicator on its base on the table: on the Ø.50 neck, then on the Ø.275 pilot, as the head turns one full turn by its crank."
+instruction = "The arbor's Ø.61 grip in the head's 3-jaw, only the key on it, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces (calipers' depth rod). Lever indicator on its base on the table: on the Ø.50 neck, then on the Ø.275 pilot, as the head turns one full turn by its crank. Then turn the crank until the grip's witness flat faces straight down, off the probe's touches."
 inspection = "Each reads {{process.arbor_tir_in:.4dot}} total or less: this holds the teeth's runout to the bore ({{cad.tips_runout_max_mm:in.3dot}} TIR on the drawing). Over: a layer of aluminium foil under the jaw at the high reading; indicate both again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.arbor_tir_mm}}"] }]
 
@@ -551,7 +560,7 @@ speed_kind = "other"
 tool = "torque-driver"
 drilling = "none"
 sizing = "other"
-instruction = "Lock the head's spindle. Slide the blank onto the arbor over the key to the shoulder, its chamfered face toward the tail. The Ø{{process.collar_dia_in:.2dot}} collar on against it, then the 1/4-28 nut: {{process.nut_torque_in_lb:g}} in-lb, dry (torque driver, 7/16 socket). Stand a 1-2-3 block 3 in tall on the table about 3 in toward +X from the chamfered face, under the axis, its 2 in along X (Ops 180 and 200)."
+instruction = "Lock the head's spindle. Slide the blank onto the arbor over the key to the shoulder, its chamfered face toward the tail. The Ø{{process.collar_dia_in:.2dot}} collar on against it, then the 1/4-28 nut: {{process.nut_torque_in_lb:g}} in-lb, dry (torque driver, 7/16 socket). Stand a 1-2-3 block 3 in tall on the table under the axis, its 2 in along X, its ends about 2 in and 4 in toward +X from the chamfered face (Ops 180 and 200)."
 inspection = "The blank does not turn or slide by hand. It does: nut and collar off, wipe the faces and the seat, mount it again."
 gauge_checks = "other"
 
@@ -560,7 +569,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. The ball beside the nut on the operator's side, .30 in from the blank's outside and .08 past the chamfered face, level with the nut's centre: touch the chamfered face toward −X, `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (the ball's centre off the {{process.tilt_deg:g}}° face). `G0 Z{{process.probe_clear_z_in:.4dot}}`, `G0 X{{process.x_rim_in:.4dot}} Y0`: touch the rim's top downward, DRO Z: R. `G0 Z{{process.probe_clear_z_in:.4dot}}`, `G0 X3.0000 Y0`: touch the block's top downward, DRO Z: K. Raise; probe out."
+instruction = "X0. The ball beside the nut on the operator's side, .30 in from the blank's outside and .08 past the chamfered face, `G0 Z{{process.x0_probe_z_in:.4dot}}` (the ball's centre at the cutter's height): touch the chamfered face toward −X, `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (the ball's centre off the {{process.tilt_deg:g}}° face). `G0 Z{{process.probe_clear_z_in:.4dot}}`, `G0 X{{process.x_rim_in:.4dot}} Y0`: touch the rim's top downward, DRO Z: R. `G0 Z{{process.probe_clear_z_in:.4dot}}`, `G0 X3.0000 Y0`: touch the block's top downward, DRO Z: K. Raise; probe out."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -604,7 +613,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over {{cad.tips_span_max_in:.4dot}}: `G10 L20 P1 Y<the DRO Y − {{process.span_gain:.2dot}} × (W − {{process.span_mid_in:.4dot}})>`, which deepens every cut by that much. Carry on as Op 220 for {{process.span_stop_space:g}} more spaces and read W over 7 of the new teeth: in band, carry on round past space 64 and through the first shallow spaces again (the tally reaches 64 plus the shallow ones); the plate comes back to the same holes. Still over: this op again."
+instruction = "If W is over {{cad.tips_span_max_in:.4dot}}: `G10 L20 P1 Y<the DRO Y − {{process.span_gain:.2dot}} × (W − {{process.span_mid_in:.4dot}})>`, which deepens every cut by that much. Carry on as Op 220 for {{process.span_stop_space:g}} more spaces and read W over 7 of the new teeth: in band, carry on round past space 64 and again through every space cut before this correction (the tally shows them); the plate comes back to the same holes. Still over: this op again."
 
 [[setups.operations]]
 instruction = "After the last space, the spindle stopped and the cutter clear: nut and collar off; slide the gear off the arbor. Stand it on either face: the teeth nearest you rise to the right (right hand)."

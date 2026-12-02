@@ -13,19 +13,15 @@
   <rect class="clamp" x="253" y="295" width="77" height="44"/>
   <rect class="fixture-vise" x="219" y="34" width="34" height="312"/>
   <text class="label-on-clamp" x="257" y="59">3-jaw</text>
-  <rect class="cutter" x="367.62" y="235.5" width="4.38" height="182.01"/>
-  <line class="arrow" x1="388" y1="387.51" x2="388" y2="327.51"/>
+  <rect class="cutter" x="367.62" y="235.5" width="4.38" height="130"/>
+  <line class="arrow" x1="388" y1="362" x2="388" y2="322"/>
   <line class="datum" x1="393" y1="58.49" x2="393" y2="98.49"/>
   <text class="datum-label" x="399" y="70.49">Z0 the chamfered face</text>
   <text class="label" x="423" y="347.51">P1 blade, its tailstock-side face</text>
   <text class="label" x="423" y="363.51">at Z-{{process.part_z_in:.3dot}}, to a Ø{{process.neck_dia_in:.2dot}} neck</text>
   <line class="leader" x1="421" y1="343.51" x2="372" y2="307.51"/>
   <circle class="leader-dot" cx="372" cy="307.51" r="2"/>
-  <text class="label" x="423" y="194">bore, Ø.3760 (dashed)</text>
-  <line class="leader" x1="421" y1="190" x2="383" y2="203.16"/>
+  <text class="label" x="423" y="226">bore, Ø.3760 (dashed)</text>
+  <line class="leader" x1="421" y1="222" x2="383" y2="203.16"/>
   <circle class="leader-dot" cx="383" cy="203.16" r="2"/>
-  <text class="label" x="423" y="130">the hacksaw cuts the neck</text>
-  <text class="label" x="423" y="146">in the groove, spindle stopped</text>
-  <line class="leader" x1="421" y1="128" x2="369.81" y2="156.5"/>
-  <circle class="leader-dot" cx="369.81" cy="156.5" r="2"/>
 </svg>

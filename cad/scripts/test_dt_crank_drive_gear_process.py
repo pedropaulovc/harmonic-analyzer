@@ -212,6 +212,14 @@ def test_the_blank_leaves_the_facing_allowances() -> None:
     assert P["part_z_in"] > width + 0.02
     kerf_end = P["part_z_in"] + P["blade_width_in"]
     assert kerf_end < P["turn_to_z_in"] < P["drill_depth_in"] < P["s1_out_in"]
+    # The reamer, zeroed in the countersunk mouth (the chamfer's leg inside
+    # Z0), runs its full diameter (.03 behind its nose) past the kerf and
+    # stops its nose short of the drill's full diameter (the lips zeroed on
+    # the Ø.25 spot's rim, the corners .033 further out).
+    mouth = (P["csk_mouth_max_in"] - FEATURES["features"]["bore"]["dia"][0] / IN) / 2
+    full = P["ream_depth_in"] + mouth - 0.03
+    assert kerf_end + 0.02 < full
+    assert P["ream_depth_in"] + mouth < P["drill_depth_in"] - 0.033 - 0.05
     # The countersink's mouth is the drawing's chamfer on the bore.
     bore = FEATURES["features"]["bore"]
     lo, hi = (v / IN for v in bore["chamfer"])
