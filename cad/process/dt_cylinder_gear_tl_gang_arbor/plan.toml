@@ -35,11 +35,6 @@ name = "Sharp-nose tool"
 ref = "lathe-tool-sharp-nose"
 
 [[tools]]
-id = "part"
-name = "P1 HSS cutoff blade"
-ref = "cutoff-blade-p1"
-
-[[tools]]
 id = "thread"
 name = "60° HSS threading bit"
 ref = "threading-bits-lms-6685"
