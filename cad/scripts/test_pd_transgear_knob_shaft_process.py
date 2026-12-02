@@ -108,8 +108,8 @@ def test_a_move_off_the_cutters_plane_is_caught(context, tmp_path) -> None:
 @pytest.mark.parametrize(
     ("key", "value"),
     [
-        ("plunge_in", 0.0465),
-        ("deepen_total_max_in", 0.0010),
+        ("plunge_in", 0.0464),
+        ("first_pass_short_in", 0.0005),
         ("od_nominal_in", 0.36),
         ("r_z_in", 1.25),
         ("x_start_in", -0.20),
@@ -208,16 +208,23 @@ def test_the_aims_are_inside_the_drawing() -> None:
     assert F["rear_tap"]["thread_depth_min"] / IN < P["tap_mark_in"] - 0.02 < P["tap_mark_in"] < lo
 
 
-def test_the_fit_stays_inside_the_drawings_depth() -> None:
-    """Q51 C2: cut to mesh with the made MHA-PD-06. The first pass stands
-    short of the nominal depth (REF), every deepening allowed together stays
-    inside the printed MAX, and the caliper span is a sanity check only."""
+def test_the_fit_stays_inside_the_drawings_window() -> None:
+    """Q51 C2 and the final bands: cut to mesh with the made MHA-PD-06. The
+    first pass stands just short of the fitting window, each deepening keeps
+    inside it up to the printed MAX, and the caliper span is a sanity check
+    only."""
     plunge_max = TIPS["plunge_max"] / IN
+    fit_min = TIPS["plunge_fit_min_mm"] / IN
     assert "plunge_max" in TIPS["requirements"] and "span_ref" in TIPS
-    assert P["first_pass_in"] == P["plunge_in"] < TIPS["plunge_ref_mm"] / IN < plunge_max
-    assert P["plunge_in"] + P["deepen_total_max_in"] == pytest.approx(plunge_max, abs=5e-5)
-    assert P["deepen_min_in"] < P["deepen_max_in"] <= P["deepen_total_max_in"]
-    assert P["deepen_mm"] == pytest.approx(P["deepen_max_in"] * IN, abs=1e-4)
+    assert P["first_pass_in"] == P["plunge_in"]
+    assert P["plunge_in"] == pytest.approx(fit_min - P["first_pass_short_in"], abs=5e-5)
+    # The room the traveler states is the window's.
+    assert plunge_max - fit_min == pytest.approx(0.0005, abs=5e-5)
+    # The first s reaches the window, the next ones step inside it; the
+    # window holds at least two of them.
+    assert P["plunge_in"] + P["deepen_first_in"] == pytest.approx(fit_min, abs=5e-5)
+    assert 2 * P["deepen_in"] < plunge_max - fit_min
+    assert P["deepen_mm"] == pytest.approx(P["deepen_in"] * IN, abs=1e-4)
     assert P["plunge_mm"] == pytest.approx(P["plunge_in"] * IN, abs=1e-4)
     # The span the first pass gives (W moves 2 sin 20° per unit of depth from
     # the reference span at the nominal depth) sits inside the sanity band.

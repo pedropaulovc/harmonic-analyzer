@@ -31,7 +31,7 @@
 # - Setup 4, CNC mill: the rear .375 in the BS-0's 3-jaw, the head's fixed
 #   tailstock centre in the front stub; the #7 48DP cutter cuts the 15 spaces,
 #   one a run, in by Y just behind R and fed +X out through F: the first
-#   pass, .0459 deep, a caliper span sanity check.
+#   pass, .0461 deep, a caliper span sanity check.
 # - Setup 5, lathe: the rear .375 in the 3-jaw again, the dead centre in the
 #   front stub. Knurl (the wheel's rear edge .005 ahead of F, in the neck),
 #   the relief with the blade (removes the knurl's overrun), the tip chamfer,
@@ -55,7 +55,8 @@
 # - Setup 9, CNC mill: the journal in the head's 3-jaw over a shim, the
 #   tailstock centre in the front stub; X0, Z0 and Y0 again, a space
 #   re-picked with the stopped cutter (the piece turned in the snug jaws),
-#   every space deepened .0002-.0005, never past .0467; then Setup 8 again.
+#   every space deepened .0001 then .0002 a pass inside the fitting window
+#   .0462-.0467 (.0005 of room), never past .0467; then Setup 8 again.
 # - Setup 10, lathe, 3-jaw over the shim on the journal's rear, the dead
 #   centre in the front stub: part the front stub's core and saw it.
 # - Setup 11, bench: the tip's pip filed, F to tip, tooth-space runout to A
@@ -64,9 +65,10 @@
 # Owner rulings applied (2026-12-02): Q51 C2, made to fit: the drawing
 # prints the depth .0467 MAX below the nominal tip Ø (the WHOLE DEPTH a
 # REF) and the teeth are cut to mesh with the made MHA-PD-06, which is made
-# first: a first pass to .0459, the fitting trial on MHA-PD-00's set-up, then
-# .0002-.0005 deeper a pass, each tried, until the pair runs with no tight
-# spot, never past .0467. Q45c, the span prints as a REF and the caliper
+# first: a first pass to .0461, the fitting trial on MHA-PD-00's set-up, then
+# deeper a pass (.0001 into the window .0462-.0467, then .0002), each tried,
+# until the pair runs with no tight spot, never past .0467: the fitted
+# pinion has .0005 of room. Q45c, the span prints as a REF and the caliper
 # span is a sanity check (the earlier Q35a exception is gone). Q36a, the
 # journal is turned in the 4-jaw on the teeth over a brass shim, indicated
 # on a pin in a space. Q37a, the Ø.255 run-out behind R (the 3-jaw's turned
@@ -124,7 +126,7 @@
 #   the front stub, 2.30 from the jaw faces. The beam: pinned between the
 #   jaw faces (11.43 mm from the rear end) and the centre (69.90), section
 #   Ø.247 (the thread), the cut at the teeth's middle 42.32; each pass takes
-#   .0002-.0005 off a flank-and-root already cut.
+#   .0001-.0002 off a flank-and-root already cut.
 # - Setup 10: the journal's rear .35 in the 3-jaw over the shim, the front
 #   out: the tip's plane 2.20 out, the dead centre in the front stub 2.40
 #   out; the blade plunges at the tip's plane to a Ø.04 core, sawn by hand.
@@ -133,9 +135,9 @@
 # - Turning between the 3-jaw and the dead centre at 1.80 out: the section
 #   at the stud is Ø.247, so every pass is light (.010 a side roughing at
 #   .0025 in/rev, .002 finishing) and the centre is snug with centre lube.
-# - The teeth: 48DP cutter, .0459 deep first, 1.5 in/min, conventional; the
+# - The teeth: 48DP cutter, .0461 deep first, 1.5 in/min, conventional; the
 #   cut loads a pinned span of 57.66 mm on Ø.247; prechips milling_deflection
-#   screens it. Setup 9's passes are .0002-.0005 deep.
+#   screens it. Setup 9's passes are .0001-.0002 deep.
 # - The knurl: one firm plunge, slow (300 rpm), the wheel wider than the
 #   band; the band near mid-span between the jaws and the centre.
 # - The journal: Ø.249 over 1.80 between the 4-jaw and the dead centre; .002
@@ -245,12 +247,12 @@ x_end_in = 0.05
 x_touch_in = -0.116             # the cutter's centre for the touches: the teeth's middle
 y_touch_z_in = -0.85            # the cutter's centre for the Z touch: its rim .025 past the axis
 y_touch_clear_in = -1.2         # the cutter's centre for the Y touch's start: its rim .148 clear of the tips
-plunge_in = 0.0459
+plunge_in = 0.0461
 rough_plunge_in = 0.0264
 y_clear_in = -0.05
 y_index_in = -1.0
 leaf_in = 0.002
-first_pass_in = 0.0459
+first_pass_in = 0.0461
 od_nominal_in = 0.3533
 tir_in = 0.001
 tir_mm = 0.0254
@@ -271,21 +273,24 @@ plunge_feed_in_min = 0.5
 cutter_dia_in = 1.75
 cutter_side_tir_in = 0.001
 cutter_side_tir_mm = 0.0254
-# Made to fit (owner ruling 2026-12-02, Q51 C2): the drawing prints the
-# depth below the nominal tip Ø .3533 as .0467 MAX (the WHOLE DEPTH .0464
-# a REF) and the teeth are cut to mesh with the made MHA-PD-06. Setup 4 cuts
-# a first pass to .0459; the fitting trial (Setup 8) tells whether
-# the pair runs with no tight spot; Setup 9 deepens .0002-.0005 a pass,
-# each followed by the trial, never past .0467: the shifts' total stays
-# within .0008. Y0 is set from a tooth tip on the miked D, corrected by
-# half of (.3533 - D), so the finish pass's DRO Y reads the depth.
-deepen_min_in = 0.0002
-deepen_max_in = 0.0005
-deepen_total_max_in = 0.0008
-deepen_mm = 0.0127
+# Made to fit (owner rulings 2026-12-02, Q51 C2 and the final bands B): the
+# drawing prints the depth below the nominal tip Ø .3533 as .0467 MAX (the
+# WHOLE DEPTH .0464 a REF) and the teeth are cut to mesh with the made
+# MHA-PD-06 (its depth .0448-.0468). The fitting window is .0462-.0467
+# (cad tips plunge_fit_min_mm to plunge_max): .0005 of room. Setup 4 cuts
+# the first pass .0001 short of the window, .0461; the fitting trial (Setup
+# 8) tells whether the pair runs with no tight spot; Setup 9 deepens, the
+# first s .0001 (into the window), then .0002 a pass, each followed by the
+# trial, never past .0467: at most .0461, .0462, .0464, .0466, .0467. Y0 is
+# set from a tooth tip on the miked D, corrected by half of (.3533 - D), so
+# the finish pass's DRO Y reads the depth.
+first_pass_short_in = 0.0001
+deepen_first_in = 0.0001
+deepen_in = 0.0002
+deepen_mm = 0.00508
 # The caliper span over 2 teeth is a sanity check only (the span is a
 # reference on the drawing): W changes 2 sin 20° = .684 per unit of depth,
-# so the first pass reads about .0970; the band is that reading ± .0015: a
+# so the first pass reads about .0969; the band .0970 ± .0015: a
 # wrong cutter, D or touch-off, not the fit.
 span_check_min_in = 0.0955
 span_check_max_in = 0.0985
@@ -322,7 +327,7 @@ stud_dia_mm = 6.2738
 cutter_dia_mm = 44.45
 space_width_mm = 1.0
 rough_plunge_mm = 0.6706
-plunge_mm = 1.16586
+plunge_mm = 1.17094
 cutter_feed_mm_min = 38.1
 # Setup 5: DRO Z0 F, +Z toward the tailstock. The knurl wheel's chuck-side
 # edge .005 ahead of F; the relief between the knurl's front (.090) and the
@@ -712,7 +717,7 @@ tool = "cutter"
 drilling = "none"
 sizing = "other"
 instruction = "Run pd-transgear-knob-shaft-01-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass to Y{{process.first_pass_in:.4dot}}. Between runs: unlock the head's spindle, index one space (the Index line; the crank always the same way), lock, tally the space. After space {{process.span_stop_space:g}}, spindle stopped: calipers' knife edges over the 2 teeth between the three spaces, rocked for the least reading: W. In band: on to space 15."
-inspection = "Sanity check, not the acceptance: W {{process.span_check_min_in:.4dot}}–{{process.span_check_max_in:.4dot}} (about .0970). The first pass is the fit's start: Setup 9 deepens the teeth to mesh with the made MHA-PD-06."
+inspection = "Sanity check, not the acceptance: W {{process.span_check_min_in:.4dot}}–{{process.span_check_max_in:.4dot}} (about .0969). The first pass stands {{process.first_pass_short_in:.4dot}} short of the fitting window's {{cad.tips_plunge_fit_min_mm:in.4dot}}: Setup 9 deepens the teeth to mesh with the made MHA-PD-06."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.span_check_min_mm}}", "{{process.span_check_max_mm}}"] }]
 diagram = { file = "diagrams/index.svg", alt = "The index plate's 15-hole circle with the sector arms taking in 11 holes: two full turns of the crank, then the pin moves from the first arm's hole to the second's, 10 spaces; then the arms are swung on." }
 fluid = "mill_hss"
@@ -1067,9 +1072,9 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "The cutter at Y{{process.y_index_in:.4dot}}: `G10 L20 P1 Y<{{process.y_index_in:.4dot}} − s>`, s {{process.deepen_min_in:.4dot}}–{{process.deepen_max_in:.4dot}} (the larger for a hard tight spot, the smaller for a slight one). Run pd-transgear-knob-shaft-01-teeth on all 15 spaces as Setup 4; the rough pass cuts air. Write the depth down: {{process.first_pass_in:.4dot}} + every s so far."
-inspection = "Depth {{cad.tips_plunge_max_mm:in.4dot}} MAX below the nominal tips: every s together {{process.deepen_total_max_in:.4dot}} at most. If the next s would pass it: stop, no more depth; the shaft and the MHA-PD-06 disc are inspected to their sheets."
-gauge_checks = [{ gauge = "mill-y-dro", band_mm = ["{{process.plunge_mm}}", "{{cad.tips_plunge_max_mm}}"] }]
+instruction = "The fitted pinion has .0005 of room: depth {{cad.tips_plunge_fit_min_mm:in.4dot}}–{{cad.tips_plunge_max_mm:in.4dot}}. The cutter at Y{{process.y_index_in:.4dot}}: `G10 L20 P1 Y<{{process.y_index_in:.4dot}} − s>`, s {{process.deepen_first_in:.4dot}} the first time, {{process.deepen_in:.4dot}} after. Run pd-transgear-knob-shaft-01-teeth on all 15 spaces as Setup 4; the rough pass cuts air. Write the depth down: {{process.first_pass_in:.4dot}} + every s so far."
+inspection = "Depth {{cad.tips_plunge_max_mm:in.4dot}} MAX below the nominal tips: the depth written never past it; the last s only reaches it. If the pair still has a tight spot at {{cad.tips_plunge_max_mm:in.4dot}}: stop, no more depth; the shaft and the MHA-PD-06 disc are inspected to their sheets."
+gauge_checks = [{ gauge = "mill-y-dro", band_mm = ["{{cad.tips_plunge_fit_min_mm}}", "{{cad.tips_plunge_max_mm}}"] }]
 fluid = "mill_hss"
 rpm = 108
 feed = "1.5 in/min; Y entry .5 in/min"

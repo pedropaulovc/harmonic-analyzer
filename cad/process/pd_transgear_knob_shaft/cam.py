@@ -15,11 +15,11 @@ head's 3-jaw, the head level at the table's left end, its fixed tailstock's
 centre in the front stub; the 48DP #7 involute cutter on the 7/8 stub arbor
 in the spindle, on the operator's side. pd-transgear-knob-shaft-01-teeth
 cuts one tooth space and ends; the operator indexes the head one space and
-runs it again, 15 times. The teeth are made to fit (owner ruling Q51 C2):
-Setup 4 runs it to the first pass's depth; Setup 9 runs it again on the
-finished shaft, the journal in the head's 3-jaw, with Y0 moved in
-.0002-.0005 a time until the pair meshes with no tight spot, never past the
-drawing's depth MAX.
+runs it again, 15 times. The teeth are made to fit (owner rulings Q51 C2
+and the final bands): Setup 4 runs it to the first pass, just short of the
+drawing's fitting window; Setup 9 runs it again on the finished shaft, the
+journal in the head's 3-jaw, with Y0 moved in .0001 then .0002 a time until
+the pair meshes with no tight spot, never past the drawing's depth MAX.
 
 Work frame (G54), set by the traveler's touch-offs: X0 the teeth's front
 face F, +X toward the tailstock; Z0 the cutter's central plane at the
@@ -95,15 +95,16 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     teeth = int(tips["teeth"])
     plunge_ref_in = float(tips["plunge_ref_mm"]) / IN
     plunge_max_in = float(tips["plunge_max"]) / IN
+    fit_min_in = float(tips["plunge_fit_min_mm"]) / IN
     teeth_len_in = float(tips["length_nominal"]) / IN
     nominal_in = float(tips["nominal_dia"]) / IN
 
-    # The plan's printed numbers against the drawing's: the first pass under
-    # the nominal depth, and all the deepening it allows inside the MAX.
-    if not p["plunge_in"] < plunge_ref_in:
-        raise ValueError(f"plan parameter plunge_in = {p['plunge_in']}: the first pass must stand short of {plunge_ref_in:.4f}")
-    if p["plunge_in"] + p["deepen_total_max_in"] > plunge_max_in + PLAN_TOL_IN:
-        raise ValueError(f"the first pass {p['plunge_in']} + the deepening {p['deepen_total_max_in']} passes the drawing's {plunge_max_in:.4f} MAX")
+    # The plan's printed numbers against the drawing's: the first pass just
+    # short of the fitting window, the window inside the MAX.
+    if abs(p["plunge_in"] - (fit_min_in - p["first_pass_short_in"])) > PLAN_TOL_IN:
+        raise ValueError(f"plan parameter plunge_in = {p['plunge_in']}: the first pass stands {p['first_pass_short_in']} short of {fit_min_in:.4f}")
+    if not fit_min_in < plunge_ref_in < plunge_max_in:
+        raise ValueError("the drawing's fitting window does not hold the nominal depth")
     if abs(p["od_nominal_in"] - nominal_in) > PLAN_TOL_IN:
         raise ValueError("plan od_nominal_in is not the drawing's tip diameter")
     if abs((p["r_z_in"] - p["f_z_in"]) - teeth_len_in) > 0.001:
