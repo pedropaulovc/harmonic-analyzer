@@ -13,8 +13,6 @@ import pytest
 
 import ch_rocker_hub_spec as hub
 import dt_cone_gear_tl_arbor_collar_spec as collar
-import dt_crank_handle_butt_cup_seat_spec as cup_seat
-import dt_crank_handle_butt_cup_spec as cup
 import dt_crank_handle_ferrule_spec as ferrule
 import dt_cylinder_end_disc_spec as disc
 import export_features
@@ -101,19 +99,6 @@ _FACES: dict[tuple[str, str | None], dict[str, FaceGeometry]] = {
         "outer": _cylinder(ferrule.OUTER_DIA, _X),
         "bore": _cylinder(ferrule.BORE_DIA, _X),
     },
-    ("dt_crank_handle_butt_cup", None): {
-        "datum_end": _plane(_X, 0.0),
-        "far_end": _plane(_MINUS_X, cup.OVERALL_LENGTH),
-        "outer": _cylinder(cup.BODY_DIA, _X),
-        "pocket": _plane(_X, -cup.POCKET_DEPTH),
-        "bore": _cylinder(cup.FLOOR_HOLE_DIA, _X),
-        "chamfer_far": _cone_x(
-            -cup.OVERALL_LENGTH, -(cup.OVERALL_LENGTH - cup.BODY_CHAMFER)
-        ),
-        "chamfer_bore": _cone_x(
-            -(cup.POCKET_DEPTH + cup_seat.FLOOR_HOLE_CHAMFER), -cup.POCKET_DEPTH
-        ),
-    },
     ("sm_gooseneck_end_plug", None): {
         "datum_end": _plane(_MINUS_X, 0.0),
         "shoulder": _plane(_X, gooseneck.PLUG_HEAD_LENGTH),
@@ -147,7 +132,6 @@ _FACES: dict[tuple[str, str | None], dict[str, FaceGeometry]] = {
         "bore": _cylinder(knob_bush.BORE_DIA, _Y),
     },
 }
-_POCKET_WALL = ("dt_crank_handle_butt_cup", "pocket", _cylinder(cup.POCKET_DIA, _X))
 
 
 @pytest.mark.parametrize(("stem", "configuration"), sorted(_FACES, key=str))
@@ -158,15 +142,13 @@ def test_each_turned_face_has_exactly_one_owner(
     selectors = export_features.feature_selectors(stem, configuration)
     expected = dict(_FACES[stem, configuration])
     assert set(selectors) == set(expected)
-    if (stem, configuration) == (_POCKET_WALL[0], None):
-        expected["pocket wall"] = _POCKET_WALL[2]
     for name, face in expected.items():
         owners = [
             owner
             for owner, specs in selectors.items()
             if any(spec.matches(face) for spec in specs)
         ]
-        assert owners == [name.removesuffix(" wall")], name
+        assert owners == [name], name
 
 
 @pytest.mark.parametrize("stem", sorted({stem for stem, _ in _FACES}))
@@ -219,21 +201,12 @@ def test_printed_bands_are_the_sheets() -> None:
     assert _inch(disc_features["outer"]["dia"]) == [2.16, 2.18]
     assert _inch(disc_features["far_end"]["length"]) == [0.10, 0.12]
     ferrule_features = manifest("dt_crank_handle_ferrule")["features"]
-    # Codjiflo 3548-1: the N drill's .302 at DRILLED HOLES (+.004/0), what the
-    # sheet's N DRILL THRU prints.
-    assert _inch(ferrule_features["bore"]["dia"]) == [0.302, 0.306]
+    # Owner ruling 2026-12-02 (Q40 B): the 3/16 drill's .1875 at DRILLED
+    # HOLES (+.004/0), what the sheet's 3/16 DRILL THRU prints; the length
+    # at .XXX, one of the end play's printed terms.
+    assert _inch(ferrule_features["bore"]["dia"]) == [0.1875, 0.1915]
     assert ferrule_features["bore"]["process"] == "drill"
-    cup_features = manifest("dt_crank_handle_butt_cup")["features"]
-    assert _inch(cup_features["pocket"]["depth"]) == [0.212, 0.222]
-    # The pocket's own limits, unmatched to the head (fit audit question 15),
-    # in the turned_bush adapter's form: the reference size, the upper limit
-    # the .257 pin checks, and the head's clearance in the pocket.
-    pocket = cup_features["pocket"]
-    assert pocket["dia_ref"] == pytest.approx(0.275 * IN)
-    assert pocket["dia_max"] == pytest.approx(0.280 * IN)
-    assert _inch(pocket["diametral_clearance"]) == [0.003, 0.023]
-    assert "dia" not in pocket
-    assert _inch(cup_features["chamfer_bore"]["leg"]) == [0.005, 0.01]
+    assert _inch(ferrule_features["far_end"]["length"]) == [0.275, 0.285]
     plug_end = manifest("sm_gooseneck_end_plug")["features"]
     assert plug_end["tap"]["thread"] == "#10-24 UNC-2B"
     assert _inch(plug_end["tap"]["drill_depth"]) == [0.55, 0.57]
@@ -287,20 +260,10 @@ def test_the_paper_drive_bushes_print_the_sheets_bands() -> None:
 
 
 def test_manifest_notes_are_the_printed_notes() -> None:
-    import draw_dt_crank_handle_butt_cup as cup_drawing
-    import dt_crank_handle_ferrule_notes as ferrule_notes
-
-    notes = export_features.requirement_manifest("dt_crank_handle_butt_cup")["notes"][
-        "manufacturing"
-    ]
-    assert notes == cup_drawing.NOTES_TEXT.splitlines()
-    ferrule_manifest = export_features.requirement_manifest("dt_crank_handle_ferrule")
-    assert (
-        ferrule_manifest["notes"]["manufacturing"]
-        == ferrule_notes.SHEET_NOTES.replace("<MOD-DIAM>", "Ø").splitlines()
-    )
+    # None of these sheets prints a numbered note.
     for stem in (
         "dt_cone_gear_tl_arbor_collar",
+        "dt_crank_handle_ferrule",
         "dt_cylinder_end_disc",
         "mg_wheel_axle_spacer",
     ):

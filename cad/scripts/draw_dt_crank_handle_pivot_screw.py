@@ -193,7 +193,9 @@ SIDE_KEEP = {
     # Thread-relief groove against the seat face: ReliefWidth above, ReliefDia
     # below on the groove floor; the 45-degree lead is dimensioned in Detail A.
     "ReliefWidth": (RELIEF_MID_X, SIDE_CENTER[1] + 0.022),
-    "ReliefDia": (RELIEF_FLOOR_MID_X, SIDE_CENTER[1] - 0.016),
+    # Its line stands just left of the floor's middle, clear of detail A's
+    # fence on the side view.
+    "ReliefDia": (RELIEF_FLOOR_MID_X - 0.0006, SIDE_CENTER[1] - 0.016),
     # The tip chamfer's axial leg reads below-left of the tip, clear of the
     # thread size's extension line at the tip and of the callout above.
     "TipChamfer": (TIP_X - 0.020, SIDE_CENTER[1] - 0.016),
@@ -203,14 +205,14 @@ SIDE_KEEP = {
 # ReliefDia text moves onto an OffsetText leader so the seat-face extension line
 # does not cross it. Under OffsetText, the anchor is the center of the Ø line's
 # bottom edge (underline ~5.6 mm below). Placing the 46-mm block 12 mm right of
-# the seat face and 28 mm below axis keeps the leader clear of the thread callout
+# the seat face and 30 mm below axis keeps the leader clear of the thread callout
 # (left) and ShoulderDia arrow (right).
 RELIEF_DIA_TEXT_WIDTH = 0.046
 RELIEF_DIA_TEXT_UNDERLINE_DROP = 0.0056
 RELIEF_DIA_TEXT_CLEARANCE = 0.012
 RELIEF_DIA_TEXT_XY = (
     SEAT_X + RELIEF_DIA_TEXT_CLEARANCE + RELIEF_DIA_TEXT_WIDTH / 2.0,
-    SIDE_CENTER[1] - 0.028,
+    SIDE_CENTER[1] - 0.030,
 )
 # The 3-mm slot is narrower than the text, so SlotWidth sits above its extension lines.
 END_KEEP = {

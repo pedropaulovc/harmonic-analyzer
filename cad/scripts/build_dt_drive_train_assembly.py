@@ -343,9 +343,6 @@ from dt_crankshaft_spec import (  # noqa: E402
 )
 from dt_crank_handle_spec import HANDLE_LENGTH as HANDLE_BASIC_LENGTH  # noqa: E402
 from dt_crank_handle_spec import HANDLE_MAX_DIA  # noqa: E402
-from dt_crank_handle_ferrule_spec import (  # noqa: E402
-    INSTALLED_CONFIG as HANDLE_FERRULE_INSTALLED_CONFIG,
-)
 from dt_crank_handle_pivot_screw_spec import (  # noqa: E402
     INSTALLED_CONFIG as HANDLE_SCREW_INSTALLED_CONFIG,
     INSTALLED_THREAD_LENGTH as HANDLE_SCREW_INSTALLED_THREAD,
@@ -3718,8 +3715,8 @@ def build(adapter) -> dict[str, str]:
         ROT_Y_POS90,
         ground=False,
     )
-    # Ferrule MHA-DT-34 (skimmed to grip contour, user ruling 2026-10-01) and
-    # butt cup MHA-DT-35 bonded to oak handle (ch. 11 pp. 14-15, user ruling 2026-09-29).
+    # The loose brass ring MHA-DT-34 between the arm and the oak's nose (owner
+    # ruling 2026-12-02, Q40 B), in the handle's own frame.
     handle_ferrule = place_component(
         adapter,
         "dt-crank-handle-ferrule",
@@ -3727,17 +3724,7 @@ def build(adapter) -> dict[str, str]:
         [0.0, 90.0, 0.0],
         ROT_Y_POS90,
         ground=False,
-        label="crank-handle-ferrule (MHA-DT-34, on the handle tenon)",
-        configuration=HANDLE_FERRULE_INSTALLED_CONFIG,
-    )
-    handle_cup = place_component(
-        adapter,
-        "dt-crank-handle-butt-cup",
-        [X_CRANK, Y_CRANK - ARM_C2C, CRANK_ARM_Z0 - HANDLE_BASIC_LENGTH],
-        [0.0, 90.0, 0.0],
-        ROT_Y_POS90,
-        ground=False,
-        label="crank-handle-butt-cup (MHA-DT-35, in the handle butt)",
+        label="crank-handle-ferrule (MHA-DT-34, loose ring on the shoulder)",
     )
     # MHA-DT-32 in installed configuration (tip filed flush with arm inboard face).
     handle_screw = place_component(
@@ -3919,16 +3906,14 @@ def build(adapter) -> dict[str, str]:
         label="handle anti-spin (grip rest)",
         verify=(handle, hd_o),
     )
-    for bonded, what in (
-        (handle_ferrule, "MHA-DT-34 ferrule"),
-        (handle_cup, "MHA-DT-35 butt cup"),
-    ):
-        lock_mate(
-            adapter,
-            named_ref(f"Front Plane@{bonded}", "PLANE"),
-            named_ref(f"Front Plane@{handle}", "PLANE"),
-            label=f"{what} bonded to the handle",
-        )
+    # The ring spins free on the shoulder; shown located in the handle's
+    # frame, between the arm face and the oak's nose.
+    lock_mate(
+        adapter,
+        named_ref(f"Front Plane@{handle_ferrule}", "PLANE"),
+        named_ref(f"Front Plane@{handle}", "PLANE"),
+        label="MHA-DT-34 ring located with the handle",
+    )
     hs_o = _org(adapter, handle_screw)
     coincident_mate(
         adapter,

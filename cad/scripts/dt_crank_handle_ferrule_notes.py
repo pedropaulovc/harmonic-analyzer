@@ -29,3 +29,6 @@ BORE_CALLOUT = f"{BORE_DRILL} DRILL THRU"
 OUTER_DIA_CALLOUT = "ROD AS SUPPLIED"
 # Rule 4: a three-place size given a function names its mate.
 LENGTH_CALLOUT = f"SETS END PLAY ON {SCREW_NUMBER}"
+
+# The sheet prints no numbered note (export_features reads this).
+DRAWING_NOTES = ""

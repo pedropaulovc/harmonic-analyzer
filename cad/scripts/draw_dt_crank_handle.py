@@ -209,9 +209,10 @@ FRONT_KEEP = {
     # outline on the right.
     "CrestDia": (_front_x(OAK_END_X) + 0.025, 0.165),
     # Counterbore floor corner block sits up-left over the swell's left flank,
-    # clear of the swell-diameter line and the depth extension line. At 149 deg
-    # from the arc centre its leader lands directly on the upper-left arc.
-    "CounterboreFloorRadius": (_front_x(COUNTERBORE_FLOOR_X) - 0.0605, 0.1877),
+    # left of the swell station's extension line, its leader entering the oak
+    # under the swell's top and landing on the corner's upper-left quarter
+    # (about 160 deg from the arc centre).
+    "CounterboreFloorRadius": (_front_x(COUNTERBORE_FLOOR_X) - 0.085, 0.1852),
 }
 
 # Every band renders from its model dimension; the callouts carry the drill,

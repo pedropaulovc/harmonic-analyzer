@@ -906,10 +906,9 @@ description = "Carbide 1/4 in 90° chamfering end mill, 2-flute (McMaster 3073A4
 short = "chamfer mill"
 diameter_mm = 6.35
 flute_length_mm = 3.175
-# MHA-DT-35 chamfers the #20 floor hole inside the Ø.275 pocket with it
-# (#3743); inventory tools.chamfer-mill-330ch-1-4-90. MHA-FR-05 chamfers
-# with it. Tool Alliance 330CH, solid carbide, 1/4 in, 90° included, 2
-# flutes, 2-1/2 in overall (Pacific Industrial Supply's listing, read
+# Inventory tools.chamfer-mill-330ch-1-4-90; MHA-FR-05 chamfers with it.
+# Tool Alliance 330CH, solid carbide, 1/4 in, 90° included, 2 flutes,
+# 2-1/2 in overall (Pacific Industrial Supply's listing, read
 # 2026-12-02: https://www.pacificindustrialsupply.com/uncategorized/86539291).
 # flute_length_mm: the 45° cone from the 1/4 in diameter to its point.
 [tools.chamfer-mill-330ch-1-4-90]

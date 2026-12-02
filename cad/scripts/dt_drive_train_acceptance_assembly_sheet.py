@@ -160,7 +160,7 @@ ACCEPTANCES = (
     ),
     (
         "handle-end-play",
-        _step_ref("crank-handle-fitted", "K"),
+        _step_ref("crank-handle-fitted", "C"),
         "MHA-DT-08 END PLAY ON MHA-DT-32",
         inch_window(handle_screw.END_PLAY_RANGE, 3),
         "FEELERS",

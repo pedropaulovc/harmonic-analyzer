@@ -1,9 +1,8 @@
-"""Offline contracts for MHA-DT-34, the crank handle ferrule, and its drawing."""
+"""Offline contracts for MHA-DT-34, the crank handle ring, and its drawing."""
 
 from __future__ import annotations
 
 import math
-import runpy
 from pathlib import Path
 
 import pytest
@@ -14,11 +13,11 @@ import dt_crank_handle_ferrule_notes as notes
 import dt_crank_handle_ferrule_spec as spec
 import draw_dt_crank_handle_ferrule as drawing
 from _drawing_contract import PRECISION_MIGRATED_DRAWINGS, model_toleranced_dimensions
-from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
+from _inch_wall_limits import WALL_TARGET_MM
 from _printed_tolerance import drilled_oversize_mm, printed_band_mm
 from _drawing_registry import DRAWINGS_BY_NAME
-from _paths import CAD_ROOT
-from machinist_exceptions import load_exceptions
+
+IN = 25.4
 
 
 def test_required_drawing_paths_and_registry_entry() -> None:
@@ -34,194 +33,64 @@ def test_required_drawing_paths_and_registry_entry() -> None:
 
 def test_part_and_drawing_share_the_marked_dimension_contract() -> None:
     marked = set().union(*spec.DRAWING_DIMENSIONS.values())
-    expected = {"OuterDia", "BoreDia", "Length"}
-    assert set(drawing.SECTION_KEEP) == marked == expected
+    assert set(drawing.SECTION_KEEP) == marked == {"OuterDia", "BoreDia", "Length"}
     assert set(spec.DRAWING_PRECISION_BY_NAME) == marked
 
 
-def test_bore_is_the_n_drill_the_od_is_stock() -> None:
-    # User ruling 2026-09-29 (MHA-DT-34 review): the tenon is turned to suit this
-    # bore and the end play is fitted on the MHA-DT-32 shoulder.  The bore is
-    # the N drill's at DRILLED HOLES (codjiflo 3548-1, rule 3), inside the .XXX
-    # row it was first held to (#290; Codex P1/P2 on #1139: at .X the fitted
-    # tenon could outgrow the MHA-DT-08 seat shoulder or thin the oak over the
-    # pivot bore).  User ruling 2026-10-01 (local review of 47cb8a46b): the OD
-    # is the 9/16-in rod as supplied, a reference, skimmed to the grip contour
-    # with the oak after cure.
-    assert spec.DRAWING_PRECISION_BY_NAME["BoreDia"] == 3
+def test_loose_ring_per_the_simplified_handle_ruling() -> None:
+    # Owner ruling 2026-12-02 (Q40 B): a loose brass ring Ø.500 x .280 with a
+    # 3/16 hole, the thrust washer; no bond, no skim, one configuration.
+    assert spec.OUTER_DIA == spec.STOCK_DIA == pytest.approx(0.500 * IN)
+    assert spec.LENGTH == pytest.approx(0.280 * IN)
+    assert spec.DRAWING_PRECISION_BY_NAME["Length"] == spec.LENGTH_PLACES == 3
+    assert spec.BORE_DRILL == "3/16"
+    assert spec.BORE_DIA == pytest.approx(0.1875 * IN)
     assert (spec.BORE_DIA_MIN, spec.BORE_DIA_MAX) == pytest.approx(
         (spec.BORE_DIA, spec.BORE_DIA + drilled_oversize_mm(unit=spec.UNIT))
     )
-    third = printed_band_mm(3, unit=spec.UNIT)
-    assert spec.BORE_DIA_MIN >= 0.303 * 25.4 - third
-    assert spec.BORE_DIA_MAX <= 0.303 * 25.4 + third
-    assert spec.OUTER_DIA == spec.STOCK_DIA == pytest.approx(9 / 16 * 25.4)
-    assert spec.STOCK_FRACTION_DENOMINATOR == 16
-    assert not hasattr(spec, "OUTER_DIA_TOL")
-    assert spec.REFERENCE_DIMENSIONS == {"OuterDia"}
-    assert model_toleranced_dimensions(part) == {}
-    assert spec.WALL_WORST == pytest.approx((spec.STOCK_DIA_MIN - spec.BORE_DIA_MAX) / 2.0)
-    assert spec.WALL_WORST >= WALL_FLOOR_MM
-
-
-def test_installed_configuration_is_the_skimmed_ring() -> None:
-    import build_dt_drive_train_assembly as drive_train
-
-    assert spec.INSTALLED_CONFIG == "INSTALLED"
-    assert spec.INSTALLED_OUTER_DIA == pytest.approx(0.49 * 25.4)
-    installed_r = spec.INSTALLED_OUTER_DIA / 2.0
-    assert part.V_INSTALLED == pytest.approx(
-        math.pi * (installed_r**2 - (spec.BORE_DIA / 2.0) ** 2) * spec.LENGTH
-    )
-    assert drive_train.HANDLE_FERRULE_INSTALLED_CONFIG == spec.INSTALLED_CONFIG
-    assert _config.parts("dt-crank-handle-ferrule")["description"] == "CRANK HANDLE FERRULE"
-
-
-def test_fitted_tenon_keeps_its_seat_and_wall() -> None:
-    import dt_crank_handle_spec as handle
-
-    # The oak and the skimmed ring finish together at the skim contour (user
-    # rulings 2026-09-30 and 2026-10-01), so the seat is the face over the
-    # tenon outside its root relief; the bore keeps the wall floor of oak over
-    # the pivot bore with the bore's eccentricity.  Owner ruling 2026-10-24
-    # (#1900): cured on a mandrel through the pivot bore, the ring sits within
-    # the eccentricity of it, and the smallest stock still cleans up.
-    assert handle.SHOULDER_R == pytest.approx(spec.INSTALLED_OUTER_DIA / 2.0)
-    assert handle.FERRULE_OFFSET_MAX == handle.BORE_ECCENTRICITY
-    xx = printed_band_mm(2, unit=handle.UNIT)
-    ecc = handle.BORE_ECCENTRICITY
-    assert handle.FERRULE_SKIMMED_WALL_MIN == pytest.approx(
-        (spec.INSTALLED_OUTER_DIA - xx) / 2.0
-        - ecc
-        - (spec.BORE_DIA_MAX / 2.0 + ecc)
-    )
-    assert spec.STOCK_DIA_MIN / 2.0 >= (spec.INSTALLED_OUTER_DIA + xx) / 2.0 + 2.0 * ecc
-    assert handle.FERRULE_SEAT_RADIAL_MIN >= handle.FERRULE_SEAT_RADIAL_FLOOR
-    assert handle.TENON_STRAIGHT_WALL_MIN >= WALL_FLOOR_MM
-
-
-def test_ring_matches_the_photographed_brass_collar() -> None:
-    # eight-views-4, user 2026-09-30: skimmed from rod as installed.
-    assert spec.INSTALLED_OUTER_DIA < spec.STOCK_DIA_MIN
+    assert spec.DRAWING_PRECISION_BY_NAME["BoreDia"] == 4
+    for gone in ("INSTALLED_CONFIG", "INSTALLED_OUTER_DIA", "TENON_GLUE_LINE"):
+        assert not hasattr(spec, gone), gone
+    assert not hasattr(part, "V_INSTALLED")
     assert part.V_FERRULE == pytest.approx(
         math.pi * ((spec.STOCK_DIA / 2.0) ** 2 - (spec.BORE_DIA / 2.0) ** 2) * spec.LENGTH
     )
     assert part.MATERIAL == "Brass"
+    assert model_toleranced_dimensions(part) == {}
 
 
-def test_callouts_name_the_mating_tenon_and_flag_the_skim_note() -> None:
-    row = _config.parts("dt-crank-handle")
-    assert notes.HANDLE_NUMBER == row["number"]
-    # Rule 7: each callout is its size and process plus at most two lines of
-    # words; the OD's skim and the walls it leaves are numbered note 1,
-    # flagged from the OD.  Bonding the ring on is the assembly's business.
-    assert notes.HANDLE_NUMBER in notes.BORE_FIT_CALLOUT
-    # Codjiflo 3548-1 (rule 3): a bare decimal with DRILL read as a size under
-    # DRILLED HOLES that no drill in the index cuts; the hole is the N drill's,
-    # its own .302, and the callout names it.
-    assert notes.BORE_FIT_CALLOUT.splitlines()[0] == f"{notes.BORE_DRILL} DRILL THRU"
-    assert notes.BORE_DRILL == "N"
-    assert spec.BORE_DIA == pytest.approx(0.302 * 25.4)
-    for callout in (notes.BORE_FIT_CALLOUT, notes.OUTER_DIA_CALLOUT):
-        assert len(callout.splitlines()) <= 3
-        assert "EPOXY" not in callout and "LATHE" not in callout
-    assert f"SEE NOTE {notes.SKIM_NOTE}" in notes.OUTER_DIA_CALLOUT
-    assert notes.SHEET_NOTES.startswith(f"{notes.SKIM_NOTE}. ")
-    assert notes.HANDLE_NUMBER in notes.SHEET_NOTES
-    # The prose lives in the notes module, which the mating parts never import.
-    for name in ("DRAWING_NOTES", "HANDLE_NUMBER", "SEAT_FACE_WALL_MIN"):
-        assert not hasattr(spec, name), name
+def test_od_is_stock_and_the_wall_meets_the_target() -> None:
+    assert spec.STOCK_FRACTION_DENOMINATOR == 16
+    assert spec.REFERENCE_DIMENSIONS == {"OuterDia"}
+    assert spec.WALL_WORST == pytest.approx((spec.STOCK_DIA_MIN - spec.BORE_DIA_MAX) / 2.0)
+    assert spec.WALL_WORST >= WALL_TARGET_MM
 
 
-def test_seat_mouth_takes_only_the_edge_break() -> None:
-    import dt_crank_handle_spec as handle
-    from _printed_tolerance import edge_break_chamfer_mm
-
-    # Owner ruling 2026-10-24 (#1900, option 4) supersedes owner ruling A on
-    # #1661's chamfer: MHA-DT-08's tenon root is relieved into its shoulder,
-    # so the mouth keeps only the title block's edge break, which no longer
-    # has to clear the root round and is not modelled.
-    assert spec.SEAT_MOUTH_BREAK_MAX == edge_break_chamfer_mm(unit=spec.UNIT)
-    for name in (
-        "SEAT_MOUTH_CHAMFER",
-        "SEAT_MOUTH_CHAMFER_MIN",
-        "SEAT_MOUTH_CHAMFER_MAX",
-        "SEAT_MOUTH_CHAMFER_TOL",
-    ):
-        assert not hasattr(spec, name), name
-    assert not hasattr(notes, "SEAT_MOUTH_CHAMFER_CALLOUT")
-    # The relief keeps the root round behind the seat face, and the break
-    # alone comes off the shortest tenon's bonded length.
-    assert handle.TENON_ROOT_RELIEF_MIN >= handle.TENON_ROOT_ROUND_REACH
-    assert handle.TENON_GLUE_LENGTH_MIN == pytest.approx(
-        handle.TENON_LENGTH
-        - printed_band_mm(2, unit=handle.UNIT)
-        - handle.EDGE_BREAK_MAX_MM
-        - spec.SEAT_MOUTH_BREAK_MAX
-    )
-    assert handle.TENON_GLUE_LENGTH_MIN >= spec.TENON_GLUE_LENGTH_FLOOR
-
-
-def test_skimmed_walls_at_both_faces_are_stated_and_declared() -> None:
-    import dt_crank_handle_spec as handle
-
-    # #1900: the plain-bore wall missed the faces.  At the seat face only the
-    # bore mouth is broken (the OD edge is the skim line shared with the oak),
-    # over the rule-17 floor (owner ruling 2026-10-24).  At the arm face both
-    # edges are broken (owner ruling 2026-10-26).  Both print, floored.
-    thin_side = handle.FERRULE_SKIMMED_WALL_MIN
-    assert handle.FERRULE_MOUTH_WALL_MIN == pytest.approx(
-        thin_side - spec.SEAT_MOUTH_BREAK_MAX
-    )
-    assert handle.FERRULE_ARM_FACE_WALL_MIN == pytest.approx(
-        thin_side - spec.SEAT_MOUTH_BREAK_MAX - handle.EDGE_BREAK_MAX_MM
-    )
-    assert handle.FERRULE_MOUTH_WALL_MIN >= handle.TENON_WALL_FLOOR_MM
-    assert handle.FERRULE_MOUTH_WALL_MIN < WALL_TARGET_MM
-    assert handle.FERRULE_ARM_FACE_WALL_MIN >= handle.FERRULE_ARM_FACE_WALL_ACCEPTED_MM
-    assert notes.SEAT_FACE_WALL_MIN <= handle.FERRULE_MOUTH_WALL_MIN + 1e-9
-    assert notes.ARM_FACE_WALL_MIN <= handle.FERRULE_ARM_FACE_WALL_MIN + 1e-9
-    declared = {
-        entry.id: entry
-        for entry in load_exceptions(
-            CAD_ROOT / "config", "dt-crank-handle-ferrule", "part"
-        )
-    }
-    assert set(declared) == {"RV-01", "RV-02"}
-    assert {entry.kind for entry in declared.values()} == {"minor"}
-    assert "2026-10-24 (#1900" in declared["RV-01"].reason
-    assert "2026-10-26 (#1900, arm face)" in declared["RV-02"].reason
-
-
-def test_skimmed_mouth_wall_assert_fails_below_the_floor(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    import dt_crank_handle_spec as handle
-
-    # Source-mutation control: a mouth break that eats the margin over the
-    # floor must trip the #1900 check at the mouth, not pass on the plain bore.
-    monkeypatch.setattr(
-        spec,
-        "SEAT_MOUTH_BREAK_MAX",
-        handle.FERRULE_SKIMMED_WALL_MIN - WALL_FLOOR_MM + 0.0254,
-    )
-    with pytest.raises(AssertionError, match="broken seat mouth"):
-        runpy.run_path(handle.__file__)
+def test_callouts_name_the_drill_the_stock_and_the_end_play() -> None:
+    assert notes.BORE_CALLOUT == "3/16 DRILL THRU"
+    assert notes.OUTER_DIA_CALLOUT == "ROD AS SUPPLIED"
+    assert notes.LENGTH_CALLOUT == "SETS END PLAY ON MHA-DT-32"
+    assert notes.SCREW_NUMBER == _config.parts("dt-crank-handle-pivot-screw")["number"]
+    assert not hasattr(notes, "SHEET_NOTES")
+    assert notes.DRAWING_NOTES == ""
 
 
 def test_registry_row_is_the_title_block_source() -> None:
     row = _config.parts("dt-crank-handle-ferrule")
     assert row["number"] == "MHA-DT-34"
     assert row["title"] == "Crank Handle Ferrule"
+    assert row["description"] == "CRANK HANDLE FERRULE"
+    assert "1/2 in" in row["material"]
     assert len(str(row["material"])) <= 36
     assert int(row["quantity"]) == 1
+    assert "machinist_exceptions" not in row
 
 
 def _block(name: str, value: str, callout: str) -> tuple[float, float, float, float]:
     """Value plus callout rows (5.55 pitch, ~2.75 per character), centred on
     the keep point: (left, right, bottom, top)."""
     x, y = drawing.SECTION_KEEP[name]
-    rows = [value, *callout.replace("<MOD-DIAM>", "Ø").splitlines()]
+    rows = [value, *callout.splitlines()]
     half_width = max(len(row) for row in rows) * 0.00275 / 2.0
     half_height = len(rows) * 0.00555 / 2.0
     return x - half_width, x + half_width, y - half_height, y + half_height
@@ -236,25 +105,24 @@ def test_sheet_layout_keeps_annotations_inside_the_field() -> None:
         assert 0.012 < x < 0.420
         assert 0.012 < y < 0.267
         assert not (x > 0.216 and y < 0.070)
-    assert drawing.END_CENTER[0] + drawing.OUTER_R < drawing.SECTION_KEEP["OuterDia"][0] - 0.010
-    assert drawing.SECTION_KEEP["BoreDia"][0] + 0.020 < drawing.ISO_NOTE_POS[0]
     section_left = drawing.SECTION_CENTER[0] - drawing.HALF_LENGTH
-    bore_bottom_y = 2.0 * drawing.SECTION_CENTER[1] - drawing.BORE_TOP_Y
-    # The bore's block stands between its extension lines, right of the seat
+    bore_top_y = drawing.SECTION_CENTER[1] + spec.BORE_DIA * drawing.VIEW_SCALE[0] / 2000.0
+    bore_bottom_y = 2.0 * drawing.SECTION_CENTER[1] - bore_top_y
+    # The hole's block stands between its extension lines, right of the nose
     # face and clear of the isometric note.
-    left, right, bottom, top = _block(
-        "BoreDia", f"Ø{spec.BORE_DIA:.2f} ±0.1", notes.BORE_FIT_CALLOUT
-    )
-    assert left >= drawing.SEAT_FACE_X + 0.003
+    left, right, bottom, top = _block("BoreDia", "Ø.1875", notes.BORE_CALLOUT)
+    assert left >= drawing.NOSE_FACE_X + 0.003
     assert bottom >= bore_bottom_y + 0.003
-    assert top <= drawing.BORE_TOP_Y - 0.003
+    assert top <= bore_top_y - 0.003
     assert right <= drawing.ISO_NOTE_POS[0] - 0.003
     # The OD's block stands between its extension lines, left of the section
     # and right of the end view.
-    left, right, bottom, top = _block(
-        "OuterDia", f"(Ø{spec.OUTER_DIA:.2f})", notes.OUTER_DIA_CALLOUT
-    )
+    left, right, bottom, top = _block("OuterDia", "(Ø1/2)", notes.OUTER_DIA_CALLOUT)
     assert right <= section_left - 0.003
     assert left >= drawing.END_CENTER[0] + drawing.OUTER_R + 0.003
     assert bottom >= drawing.SECTION_CENTER[1] - drawing.OUTER_R + 0.003
     assert top <= drawing.SECTION_CENTER[1] + drawing.OUTER_R - 0.003
+    # The length's function line stands above its value, clear of the top
+    # border.
+    assert drawing.SECTION_KEEP["Length"][1] + 2 * 0.00555 < 0.267
+    assert printed_band_mm(3, unit=spec.UNIT) == pytest.approx(0.005 * IN)

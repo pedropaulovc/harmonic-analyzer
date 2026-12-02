@@ -798,7 +798,6 @@ BOM_PART_NUMBERS = {
     "dt-vn-keeper-chain-screw": "MHA-DT-VN-70",
     "dt-crank-handle": "MHA-DT-08",
     "dt-crank-handle-ferrule": "MHA-DT-34",
-    "dt-crank-handle-butt-cup": "MHA-DT-35",
     "dt-crank-handle-pivot-screw": "MHA-DT-32",
     "dt-crank-hub": "MHA-DT-31",
     "dt-vn-crank-hub-pin": "MHA-DT-VN-59",
@@ -859,7 +858,6 @@ BOM_DESCRIPTIONS = {
     "dt-vn-keeper-chain-screw": "#2-56 BINDING HEAD, MCMASTER 92443A077",
     "dt-crank-handle": "CRANK HANDLE",
     "dt-crank-handle-ferrule": "CRANK HANDLE FERRULE",
-    "dt-crank-handle-butt-cup": "CRANK HANDLE BUTT CUP",
     "dt-crank-handle-pivot-screw": "CRANK HANDLE PIVOT SCREW",
     "dt-crank-hub": "CRANK HUB",
     "dt-vn-crank-hub-pin": "5/32 X 1/2 DOWEL PIN, MCMASTER 98381A487",
@@ -1172,8 +1170,7 @@ def _feeler_stack_rows() -> tuple[tuple[str, str, str], ...]:
 
 FEELER_STACK_ROWS = _feeler_stack_rows()
 
-# Step 7's bond and release agents, named so the fitter buys the right ones.
-HANDLE_EPOXY = "30-MINUTE EPOXY"
+# Step 1Q's release agent, named so the fitter buys the right one.
 HANDLE_RELEASE = "PASTE WAX"
 # Rule 23 (#1174): MHA-DT-32's lock is the arm's tap mouth staked onto the
 # filed tip. It stands on its own: the MHA-PD-VN-57 pivot stake it once
@@ -1811,33 +1808,25 @@ CONE_CRANK_STEPS = _note_text(
         # Rule 23 (rubric sample round 12, #1): the taper-pinned crank arm's
         # bench acceptance.
         "6T. CHECK THAT MHA-DT-06 DOES NOT TURN OR SLIDE ON MHA-DT-11 BY HAND.",
-        # Local review of 747487c71 and owner ruling 2026-10-24 (#1900): the
-        # ferrule cures centred on the pivot bore.  Rule 23: the handle spins
-        # on the MHA-DT-32 shoulder, so the screw is staked in the arm's
-        # through tap (user ruling 2026-10-15); no threadlocker.
-        f"7. EPOXY MHA-DT-34 ON THE MHA-DT-08 TENON WITH {HANDLE_EPOXY}.",
-        "7A. EPOXY MHA-DT-35 IN THE MHA-DT-08 BUTT THE SAME WAY.",
-        f"7B. SLIDE MHA-DT-32 THROUGH BOTH BORES WITH A FILM OF {HANDLE_RELEASE} ON IT.",
-        # Rule 23 (rubric sample round 5): the epoxy's cure before load and the
-        # bond's bench acceptance.  Round 10 (rule 22): the cure is one action;
-        # the centring requirement it carried had no check.  D54 (#3646): the
-        # sheet names no epoxy product, so no maker's data sheet gives its
-        # cure; 24 h stands as the floor and defers to the product's own.
-        "7C. LEAVE MHA-DT-32 IN BOTH BORES THROUGH THE EPOXY'S CURE, 24 H MIN.",
-        "7D. CHECK BY HAND THAT NEITHER MHA-DT-34 NOR MHA-DT-35 MOVES.",
-        # D54 (#3646): a part that moves is not held, so it pulls off; heat
-        # is barred beside the oak (drawing-guidelines rule 23).
-        "7E. IF ONE MOVES, PULL IT OFF AND SCRAPE THE EPOXY OFF IT AND THE OAK.",
-        "7F. IF 7D FAILED, REDO 7 OR 7A AND 7B-7F FOR THAT PART.",
-        "7G. WIPE THE WAX OFF MHA-DT-32.",
-        "7H. SLIDE MHA-DT-08 ON MHA-DT-32.",
-        "7J. THREAD MHA-DT-32 INTO MHA-DT-06, NO THREADLOCKER, SHOULDER TIGHT.",
-        "7K. CHECK MHA-DT-08'S END PLAY ON MHA-DT-32 "
+        # Owner ruling 2026-12-02 (Q40 B, simplified custom handle): nothing
+        # is bonded; MHA-DT-34 is a loose ring and the end play comes from
+        # the three printed lengths, none cut to a measured stack.  Rule 23:
+        # the handle spins on the MHA-DT-32 shoulder, so the screw is staked
+        # in the arm's through tap (user ruling 2026-10-15); no threadlocker.
+        "7. PASS MHA-DT-32 THROUGH MHA-DT-08 FROM THE BUTT,",
+        "   ITS HEAD INTO THE COUNTERBORE.",
+        "7A. SLIDE MHA-DT-34 ON THE MHA-DT-32 SHOULDER AGAINST THE MHA-DT-08 NOSE.",
+        "7B. THREAD MHA-DT-32 INTO MHA-DT-06, NO THREADLOCKER, SHOULDER TIGHT.",
+        "7C. CHECK MHA-DT-08'S END PLAY ON MHA-DT-32 "
         f"({acceptance_ref('handle-end-play')}).",
-        "7L. FILE THE MHA-DT-32 TIP FLUSH TO THE ARM INBOARD FACE.",
-        f"7M. STAKE THE TAP MOUTH ONTO IT AT {HANDLE_STAKE_POINTS} (SHEET {FULL_DETAIL_SHEET}).",
-        "7N. CHECK THAT MHA-DT-32 DOES NOT TURN BY HAND.",
-        "7P. CHECK THAT MHA-DT-08 SPINS FREE.",
+        # Every term of the end play is a printed length, so a stack that
+        # fails has a part off its sheet.
+        "7D. IF 7C FAILED, REPLACE THE PART OFF ITS SHEET",
+        "   (MHA-DT-08, MHA-DT-32 OR MHA-DT-34) AND REDO 7-7C.",
+        "7E. FILE THE MHA-DT-32 TIP FLUSH TO THE ARM INBOARD FACE.",
+        f"7F. STAKE THE TAP MOUTH ONTO IT AT {HANDLE_STAKE_POINTS} (SHEET {FULL_DETAIL_SHEET}).",
+        "7G. CHECK THAT MHA-DT-32 DOES NOT TURN BY HAND.",
+        "7H. CHECK THAT MHA-DT-08 AND MHA-DT-34 SPIN FREE.",
     )
 )
 

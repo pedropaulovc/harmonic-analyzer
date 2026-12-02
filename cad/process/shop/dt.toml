@@ -173,17 +173,6 @@ fluid = "mill_hss"
 description = "PM-1127VF-LB follow rest"
 [tools.needle-files-swiss]  # MHA-DT-37-TL-01 file the tooth-space form (.0114-.0323)
 description = "Swiss-pattern needle file set"
-# Owner ruling 2026-11-26 (#3743, option A): owned 3/16 in carbide square end
-# mill (common.toml tools.endmill-carbide-3fl-3-16) clamped in the AXA No. 2
-# V-groove boring holder on center height to bore MHA-DT-35's .250 plunged
-# pocket .0125/side out to Ø.275 +/-.005, leaving its floor corner inside
-# R.015 MAX.
-[settings.dt-lathe-bore-em-3-16-1018]
-tool = "endmill-carbide-3fl-3-16"
-material = "lathe-1018-cold-finished"
-sfm = 350
-feed = "carriage by hand, light passes to the floor"
-fluid = "mill"
 [tools.reamer-3740]  # inventory tools.reamer-3740
 description = ".3740 in HSS chucking reamer (3/8 under, Shars 404-7303 set)"
 diameter_mm = 9.4996
@@ -306,8 +295,6 @@ description = "6061-T6511 aluminium, flat bar, 1/2 x 3/4 in, 12 in length"
 description = "6061-T6511 aluminium, flat bar, 1/4 x 5 in"
 [stock.c360-flat-1-8x2-1-2]
 description = "C36000 free-machining brass (360-H02, extruded), flat bar, 1/8 x 2-1/2 in"
-[stock.c360-round-9-16]
-description = "C36000 free-machining brass, round bar, 9/16 in"
 [stock.c360-round-gear-blanks]
 description = "C36000 free-cutting brass, H02, round bar, 2-5/8 in / 2-1/4 in / 1-3/4 in / 1-1/2 in / 1-1/8 in / 3/4 in"
 [stock.c675-round-5-8]

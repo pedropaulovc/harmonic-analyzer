@@ -35,3 +35,6 @@ SHOULDER_FIT_CALLOUT = "RUNNING FIT IN\nMHA-DT-08, MHA-DT-34"
 # MAX corner (rule 3's CLEARS form, rule 4).  Rows of 18 characters at most.
 UNDER_HEAD_RADIUS_CALLOUT = "SEATS HEAD ON\nMHA-DT-08 FLOOR"
 HEAD_CHAMFER_CALLOUT = f"{CHAMFER_CALLOUT}\nCLEARS MHA-DT-08\nFLOOR RADIUS"
+
+# The sheet prints no numbered note (export_features reads this).
+DRAWING_NOTES = ""

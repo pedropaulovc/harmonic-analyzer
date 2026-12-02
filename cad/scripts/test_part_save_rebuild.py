@@ -433,7 +433,6 @@ def _configuration_builders() -> set[str]:
 def test_configuration_creators_have_explicit_saved_cache_coverage() -> None:
     """Enroll actual calls, not comments; both missing and new producers fail."""
     assert _configuration_builders() == {
-        "build_dt_crank_handle_ferrule",
         "build_dt_cone_gear",
         "build_dt_crank_handle_pivot_screw",
         "build_dt_pinion_lever_pin",

@@ -4,7 +4,7 @@ The longitudinal section is a turned part's length view (drawing-guidelines.md r
 explicit centerline says which edges are the faced ends, and the cut exposes
 the bores so their diameters never land on hidden lines.  Lifted from
 ``draw_crank_pinion`` for the small turned parts that share the layout
-(MHA-DT-34, MHA-DT-35); only their drawings import it.
+(MHA-DT-34 among them); only drawings import it.
 """
 
 from __future__ import annotations
