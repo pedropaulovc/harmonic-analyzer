@@ -462,7 +462,7 @@ milling_cuts = [
   { name = "space rough", kind = "side", phase = "rough", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 1, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.rough_plunge_mm}}", rpm = 431, feed_mm_min = "{{process.cutter_feed_mm_min}}", stations_mm = "{{process.leaves_station_mm}}" },
   { name = "space finish", kind = "side", phase = "finish", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 1, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.finish_step_mm}}", rpm = 431, feed_mm_min = "{{process.cutter_feed_mm_min}}", stations_mm = "{{process.leaves_station_mm}}" },
 ]
-inspection = "Both pairs {{cad.tips_over_pins_min_in:.4dot}}–{{cad.tips_over_pins_max_in:.4dot}}; six leaves alike. A pair over: Op 160's Y shift from that pair's W, then run all six spaces again in hole order (4, 5, 6, 2, 3, 1) and read both pairs again. A pair under: scrap; a new piece from Setup 1."
+inspection = "Both pairs {{cad.tips_over_pins_min_in:.4dot}}–{{cad.tips_over_pins_max_in:.4dot}}; six leaves alike. A pair over: Op 160's Y shift from that pair's W, then run all six spaces again, the hole numbers rising from space 3 (hole 8): spaces 4, 5, 6, 1, 2, 3 (holes 12, 16, 20, 0, 4, 8); read both pairs again. A pair under: scrap; a new piece from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.tips_over_pins_band_mm}}" }]
 
 [[setups]]
