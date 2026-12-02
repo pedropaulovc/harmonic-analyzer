@@ -16,14 +16,14 @@
   <circle class="hidden" cx="250.00" cy="272.95" r="36.61"/>
   <circle class="hidden" cx="250.00" cy="272.95" r="15.50"/>
   <rect class="fixture-vise" x="46.43" y="395.00" width="407.38" height="14.00"/>
-  <path class="cutter" d="M248.50 44.00L251.50 44.00L251.50 148.00L250.00 148.91L248.50 148.00Z"/>
-  <rect class="cutter" x="224.00" y="30.00" width="52.00" height="14.00"/>
+  <path class="cutter" d="M248.50 114.81L251.50 114.81L251.50 148.00L250.00 148.91L248.50 148.00Z"/>
+  <rect class="cutter" x="224.00" y="100.81" width="52.00" height="14.00"/>
   <line class="centre-line" x1="250.00" y1="60.00" x2="250.00" y2="395.00"/>
   <circle class="leader-dot" cx="250.00" cy="158.23" r="2.50"/>
   <text class="label" x="20" y="60">#60 drill at X0, over</text>
   <text class="label" x="20" y="76">the rim's top</text>
-  <line class="leader" x1="148.00" y1="72.00" x2="247.00" y2="66.00"/>
-  <circle class="leader-dot" cx="247.00" cy="66.00" r="2.00"/>
+  <line class="leader" x1="148.00" y1="72.00" x2="247.00" y2="132.91"/>
+  <circle class="leader-dot" cx="247.00" cy="132.91" r="2.00"/>
   <text class="label" x="20" y="120">the dot, behind</text>
   <text class="label" x="20" y="136">the point</text>
   <line class="leader" x1="113.00" y1="132.00" x2="247.00" y2="158.23"/>
@@ -47,7 +47,8 @@
   <path class="part-kept" d="M600.24 165.55L600.24 150.91L608.52 150.91L610.00 153.11L611.49 150.91L619.77 150.91L619.77 165.55Z"/>
   <path class="part-kept" d="M572.14 278.79L572.14 288.45L594.11 288.45L594.11 309.57L619.99 309.57L619.99 278.79Z"/>
   <path class="part-kept" d="M600.24 380.36L600.24 395.00L608.52 395.00L610.00 392.80L611.49 395.00L619.77 395.00L619.77 380.36Z"/>
-  <path class="cutter" d="M608.50 44.00L611.50 44.00L611.50 152.20L610.00 153.10L608.50 152.20Z"/>
+  <path class="cutter" d="M608.50 119.00L611.50 119.00L611.50 152.20L610.00 153.10L608.50 152.20Z"/>
+  <rect class="cutter" x="584.00" y="105.00" width="52.00" height="14.00"/>
   <text class="label" x="690" y="80">drill in</text>
   <text class="label" x="690" y="96">the</text>
   <text class="label" x="690" y="112">groove</text>

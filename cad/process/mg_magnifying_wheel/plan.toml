@@ -384,7 +384,7 @@ speed_kind = "spindle"
 tool = "blade"
 drilling = "none"
 sizing = "other"
-instruction = "Mike the blade's width as B. Touch its chuck-side flank on the hub's back face and set DRO Z to B: the DRO then reads its tailstock-side flank. At Z-{{cad.rim_front_face_z_from_max_in:.4dot}} plunge to Ø{{process.gap_dia_in:.2dot}}: that flank cuts the rim's front face. Widen the gap toward the chuck: one more plunge at Z-{{process.gap_second_z_in:.4dot}}."
+instruction = "Mike the blade's width as W. Touch its chuck-side flank on the hub's back face and set DRO Z to W: the DRO then reads its tailstock-side flank. At Z-{{cad.rim_front_face_z_from_max_in:.4dot}} plunge to Ø{{process.gap_dia_in:.2dot}}: that flank cuts the rim's front face. Widen the gap toward the chuck: one more plunge at Z-{{process.gap_second_z_in:.4dot}}."
 diagram = { file = "diagrams/lathe-gap.svg", alt = "To scale, the rim enlarged: the parting blade plunged behind the rim to Ø{{process.gap_dia_in:.2dot}}, its tailstock-side flank at Z-{{cad.rim_front_face_z_from_max_in:.4dot}} cutting the rim's front face; the gap widened toward the chuck." }
 settings = "mg-wheel-part-1018"
 cut_diameter_mm = "{{cad.rim_dia_mm}}"
@@ -547,7 +547,7 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "The sharp-nose tool, touched on the spigot and on the boss face: clean the spigot's root into the corner, R{{process.root_radius_max_in:.3dot}} max, taking nothing off the spigot or the boss face. Try the drum again: it seats flat on the boss face all round."
+instruction = "The sharp-nose tool, touched on the spigot and on the boss face: clean the spigot's root into the corner, R{{process.root_radius_max_in:.3dot}} max, taking nothing off the spigot or the boss face. Try drum MHA-MG-10 on the spigot: it seats flat on the boss face all round."
 settings = "lathe-sharp-nose-1018"
 feed = "carriage and cross-slide handwheels, light"
 cut_diameter_mm = 12.7
@@ -563,7 +563,7 @@ gauge_checks = [
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Hub long in Op 210: chuck and indicate again (Holding, Op 140); face the excess off the spigot's face, then the same off the boss face so Op 170's step holds. Spokes thick: the AR along the bed as in Op 180, the excess off the front recess's floor. Then Op 210 again. Hub short or spokes thin: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
+instruction = "Hub long in Op 210: chuck and indicate again (Holding, Op 140); with the AR, face the excess off the spigot's face, then the same off the boss face so Op 170's step holds, and clean the root again (Op 200). Spokes thick: the AR along the bed as in Op 180, the excess off the front recess's floor. Then Op 210 again. Hub short or spokes thin: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
 
 # Setup 4 by the numbers (mm; Z from the spigot's face, down negative).
 # Grip: the spoil plate, 12.7 thick, stands on 25.4 parallels; the jaws are
@@ -641,7 +641,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-magnifying-wheel-01-windows (`M6 T1`, #2 centre drill, at least {{process.spot_out_min_in:.2dot}} out of the chuck so the chuck clears the spigot; set 1831): spot the boss-face wire tie hole Ø{{process.spot_dia_mm:in.3dot}} on its pilot's point, under the #50."
+instruction = "Run mg-magnifying-wheel-01-windows (`M6 T1`, #2 centre drill, at least {{process.spot_out_min_in:.2dot}} out of the chuck so the chuck clears the spigot; set 1831): spot the boss-face wire tie hole: a Ø{{process.spot_dia_mm:in.3dot}} spot, smaller than the #50 that follows."
 settings = "mg-wheel-spot-1018"
 milling_cuts = [
   { name = "tie spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 1831, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = [59.652] },
@@ -682,7 +682,7 @@ speed_kind = "spindle"
 tool = "em"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T4` (3/16 end mill in the 3/16 collet, at least {{process.em_out_min_in:.2dot}} out so the spindle nose clears the spigot; set 2800): the six windows, one at a time. Each is milled out whole in three levels, arcs from its middle outward, then one finish pass round its outline at full depth, the cutter's end {{process.window_past_mm:in.3dot}} below the spokes in the gap over the plate. Brush the chips out of each window as it finishes."
+instruction = "Same file, `M6 T4` (3/16 end mill in the 3/16 collet, at least {{process.em_out_min_in:.2dot}} out so the spindle nose clears the spigot; set 2800): the six windows, one at a time. Each is milled out whole in three levels, arcs from its middle outward, then one finish pass round its outline at full depth, the cutter's end {{process.window_past_mm:in.3dot}} below the spokes in the gap over the plate. When the file ends, brush the chips out of the windows."
 diagram = { file = "diagrams/mill-window.svg", alt = "To scale. From above: one window between two spokes, the 3/16 end mill's arcs across it from its middle outward and the finish pass round its outline: the spoke flanks, the R{{cad.hub_fillets_radius_in:.2dot}} fillets at the boss and the R{{cad.rim_fillets_radius_in:.2dot}} fillets at the rim bore. Section from the axis out through the window: the end mill, its end {{process.window_past_mm:in.3dot}} below the spokes in the gap over the plate, the spindle nose clear over the spigot." }
 settings = "mg-wheel-em-3-16-1018"
 milling_cuts = [
