@@ -69,17 +69,20 @@ ITEM_TABLE_ROWS = (
     ),
 )
 
-# Item 1's holes, called out on the sections that cut them (rule 3: a
-# three-place size states its function, here the item it is made for).  The
-# socket floors' station is a dimension from the post axis (rule 26), 2X:
-# both floors stand the same distance either side.
+# Item 1's holes, called out on the sections that cut them with their
+# process (rule 12: the decimal Ø and what to do; the flat-floored sockets
+# are milled, not drilled) and the item each is made for (rule 3: a
+# three-place size states its function).  The socket floors' station is a
+# dimension from the post axis (rule 26), 2X: both floors stand the same
+# distance either side.
 CROSS_BORE_CALLOUT = "\n".join(
-    (f"Ø{inch_text(pieces.CROSS_BORE_DIA, pieces.CROSS_BORE_PLACES)} THRU", "FOR ITEM 2")
+    (f"Ø{inch_text(pieces.CROSS_BORE_DIA, pieces.CROSS_BORE_PLACES)} MILL THRU", "FOR ITEM 2")
 )
 SOCKET_CALLOUT = "\n".join(
     (
-        f"{pieces.SOCKET_COUNT}X Ø{inch_text(pieces.SOCKET_DIA, pieces.SOCKET_PLACES)} FOR ITEMS 3",
+        f"{pieces.SOCKET_COUNT}X Ø{inch_text(pieces.SOCKET_DIA, pieces.SOCKET_PLACES)} MILL FLAT",
         f"CORNERS R{inch_text(pieces.SOCKET_FLOOR_CORNER_R_MAX, 3)} MAX",
+        "FOR ITEMS 3",
     )
 )
 SOCKET_FLOOR_PREFIX = f"{pieces.SOCKET_COUNT}X "
