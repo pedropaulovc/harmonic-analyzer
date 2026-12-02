@@ -10,7 +10,7 @@
   <path class="dims" d="M278 46L284 86L272 122L278 174"/>
   <text class="label" x="330" y="66">1/4 x 5 in 6061 bar: the blank</text>
   <text class="label" x="330" y="82">{{process.blank_length_in:.2dot}} long off its end; the dots:</text>
-  <text class="label" x="330" y="98">the micrometer spots, 1 in from</text>
+  <text class="label" x="330" y="98">the calipers' spots, 1 in from</text>
   <text class="label" x="330" y="114">the end, first</text>
   <circle class="leader-dot" cx="44" cy="59.6" r="3"/>
   <circle class="leader-dot" cx="44" cy="110" r="3"/>

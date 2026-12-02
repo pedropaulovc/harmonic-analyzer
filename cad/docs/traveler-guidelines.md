@@ -363,6 +363,13 @@ defect** (`over_specification`, rule T15) just as a broken check is:
   - multi-step surface-plate / sine-bar / gauge-block metrology setups on loose
     title-block bands where calipers, a rule, a mating part or the CNC program
     itself suffices;
+  - naming the micrometers for a band the calipers can judge: a band of
+    `.010 in` or wider is read with the calipers (their `.001 in`
+    repeatability is a tenth of it) unless the reading carries more than the
+    band (a tighter spread limit, a value written down and fed into an offset
+    or subtracted, a limit taken from another reading). The render refuses an
+    undeclared one (`cad/scripts/gauge_choice.py`,
+    `cad/config/gauge-choice.toml`);
   - checking un-toleranced or reference `(REF)` dimensions as pass/fail final
     acceptance (a T4 incoming-stock gate and a labelled in-process target are
     not over-inspection).

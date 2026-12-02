@@ -88,7 +88,7 @@ part = "dt-pinion-pivot-block"
 [parameters]
 quantity = 2
 # The bar (stock.1018-flat-1-2x2-1-4, 19 in on hand) and the blank the
-# programs are posted for. Width and thickness bands: the author's, a mike
+# programs are posted for. Width and thickness bands: the author's, a calipers
 # check of the bar before sawing (outside them the programs' stock tops and
 # clearances are not proved). Sawn length: 1.10 ±.05 for the saw.
 blank_width_min_in = 2.245
@@ -302,11 +302,11 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Mike the bar before sawing: width (the 2-1/4) {{process.blank_width_min_in:.3dot}}–{{process.blank_width_max_in:.3dot}} and thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}} where the blanks come from. Outside either: do not saw there; take the blanks from a stretch of bar inside both (the programs are proved for these)."
-inspection = "Bar width {{process.blank_width_min_in:.3dot}}–{{process.blank_width_max_in:.3dot}} and thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}, micrometers."
+instruction = "Read the bar with the calipers before sawing: width (the 2-1/4) {{process.blank_width_min_in:.3dot}}–{{process.blank_width_max_in:.3dot}} and thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}} where the blanks come from. Outside either: do not saw there; take the blanks from a stretch of bar inside both (the programs are proved for these)."
+inspection = "Bar width {{process.blank_width_min_in:.3dot}}–{{process.blank_width_max_in:.3dot}} and thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}, calipers."
 gauge_checks = [
-  { gauge = "micrometers", band_mm = ["{{process.blank_width_min_mm}}", "{{process.blank_width_max_mm}}"] },
-  { gauge = "micrometers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] },
+  { gauge = "calipers", band_mm = ["{{process.blank_width_min_mm}}", "{{process.blank_width_max_mm}}"] },
+  { gauge = "calipers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] },
 ]
 
 [[setups.operations]]

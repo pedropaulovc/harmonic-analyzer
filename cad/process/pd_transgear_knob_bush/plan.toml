@@ -310,13 +310,13 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the Ø.64 from Z0 back past the parting line to Z{{cad.run_end_z_mm:in.2dot}}: rough to Ø{{cad.outer_rough_dia_mm:in.3dot}}, then one finish pass to Ø{{cad.outer_dia_mm:in.3dot}}; mike it once. Op 140 turns the press diameter out of its end, back to the shoulder; Setup 3 the Ø.52 boss out of its other end."
+instruction = "Turn the Ø.64 from Z0 back past the parting line to Z{{cad.run_end_z_mm:in.2dot}}: rough to Ø{{cad.outer_rough_dia_mm:in.3dot}}, then one finish pass to Ø{{cad.outer_dia_mm:in.3dot}}; the calipers on it once. Op 140 turns the press diameter out of its end, back to the shoulder; Setup 3 the Ø.52 boss out of its other end."
 fluid = "turn"
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, micrometer."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }]
+inspection = "Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, calipers."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -493,13 +493,13 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the boss from Z0 back to its step at Z{{cad.step_boss_datum_out_far_z_mm:in.3dot}}: rough to Ø{{cad.step_boss_rough_dia_mm:in.3dot}}, each pass fed out along the step at that Z to face it, then one finish pass to Ø{{cad.step_boss_dia_mm:in.3dot}}; mike it once, and the step's depth from the hub face with the calipers' depth rod."
+instruction = "Turn the boss from Z0 back to its step at Z{{cad.step_boss_datum_out_far_z_mm:in.3dot}}: rough to Ø{{cad.step_boss_rough_dia_mm:in.3dot}}, each pass fed out along the step at that Z to face it, then one finish pass to Ø{{cad.step_boss_dia_mm:in.3dot}}; the calipers on it once, and the step's depth from the hub face with the calipers' depth rod."
 fluid = "turn"
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_boss_dia_mm}}"
-inspection = "Boss Ø{{cad.step_boss_dia_min_in:.3dot}}–{{cad.step_boss_dia_max_in:.3dot}}, micrometer; its step {{cad.shoulder_boss_min_in:.2dot}}–{{cad.shoulder_boss_max_in:.2dot}} from the hub face, calipers."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_boss_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.shoulder_boss_band_mm}}" }]
+inspection = "Boss Ø{{cad.step_boss_dia_min_in:.3dot}}–{{cad.step_boss_dia_max_in:.3dot}}, calipers; its step {{cad.shoulder_boss_min_in:.2dot}}–{{cad.shoulder_boss_max_in:.2dot}} from the hub face, calipers' depth rod."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.step_boss_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.shoulder_boss_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"

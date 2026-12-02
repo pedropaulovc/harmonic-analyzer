@@ -101,7 +101,7 @@ back_skim_mm = 0.508
 bottom_skim_mm = 0.508
 face_step_max_mm = 2.032
 # pn-pen-v-block-03-back and pn-pen-v-block-05-bottom skim the back face and B at a fixed height above the stacks
-# (the nominal bar less the .020 skim): the bar is miked before Setup 2 and
+# (the nominal bar less the .020 skim): the bar is read on the calipers before Setup 2 and
 # must give each skim at least bar_skim_min_mm (.005 in, the least that
 # cleans the extruded skin) and at most bar_skim_max_mm (.030 in, one light
 # pass). cam.py checks the windows.
@@ -331,11 +331,11 @@ gauge_checks = [{ gauge = "calipers", band_mm = [27.94, 29.21] }]
 instruction = "Blank shorter than {{process.blank_x_in:.2f}}: saw another. Longer than {{process.blank_x_max_in:.2f}}: saw it again."
 
 [[setups.operations]]
-instruction = "Mic the blank's thickness (across the wide faces) and width (across the narrow faces), each at both ends; note the least thickness (Op 50 sets Y0 from it). Setups 4 and 6 skim the back face and B at a fixed height above the stacks: these windows give each skim {{process.bar_skim_min_mm:in.3dot}}–{{process.bar_skim_max_mm:in.3dot}}."
-inspection = "Thickness {{process.bar_thick_min_mm:in.3dot}}–{{process.bar_thick_max_mm:in.3dot}} and width {{process.bar_width_min_mm:in.3dot}}–{{process.bar_width_max_mm:in.3dot}}, micrometers."
+instruction = "Calipers: the blank's thickness (across the wide faces) and width (across the narrow faces), each at both ends; note the least thickness (Op 50 sets Y0 from it). Setups 4 and 6 skim the back face and B at a fixed height above the stacks: these windows give each skim {{process.bar_skim_min_mm:in.3dot}}–{{process.bar_skim_max_mm:in.3dot}}."
+inspection = "Thickness {{process.bar_thick_min_mm:in.3dot}}–{{process.bar_thick_max_mm:in.3dot}} and width {{process.bar_width_min_mm:in.3dot}}–{{process.bar_width_max_mm:in.3dot}}, calipers."
 gauge_checks = [
-  { gauge = "micrometers", band_mm = ["{{process.bar_thick_min_mm}}", "{{process.bar_thick_max_mm}}"] },
-  { gauge = "micrometers", band_mm = ["{{process.bar_width_min_mm}}", "{{process.bar_width_max_mm}}"] },
+  { gauge = "calipers", band_mm = ["{{process.bar_thick_min_mm}}", "{{process.bar_thick_max_mm}}"] },
+  { gauge = "calipers", band_mm = ["{{process.bar_width_min_mm}}", "{{process.bar_width_max_mm}}"] },
 ]
 
 [[setups.operations]]
@@ -514,9 +514,9 @@ instruction_detailed = "Depth over {{cad.body_back_depth_max_in:.3dot}}: `G10 L2
 instruction = "Step face from P under its band: metal is left on it: `G10 L20 P1 X<the DRO X − the shortfall>`; run pn-pen-v-block-04-front again (the face passes cut air, the step reaches further) and check again. The step face over, or the front step out: scrap it and make another from Setup 1 (the file cuts the step's depth from the front face: a re-run cannot change it)."
 
 [[setups.operations]]
-instruction = "Unclamp; mark the face up FRONT. Mic the neck between the two step floors: .700 in nominal; the back step sits at the neck's thickness plus the front step from the front face."
-inspection = "Back step from the front face {{cad.neck_back_station_min_in:.3dot}}–{{cad.neck_back_station_max_in:.3dot}}: the front step (above) plus the miked neck."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.neck_back_station_band_mm}}" }]
+instruction = "Unclamp; mark the face up FRONT. Calipers' outside jaws: the neck between the two step floors, .700 in nominal; the back step sits at the neck's thickness plus the front step from the front face."
+inspection = "Back step from the front face {{cad.neck_back_station_min_in:.3dot}}–{{cad.neck_back_station_max_in:.3dot}}: the front step (above) plus the neck."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.neck_back_station_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Back step out of its band: scrap it and make another from Setup 1 (pn-pen-v-block-03-back cut it; nothing later moves it)."

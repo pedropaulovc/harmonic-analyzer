@@ -334,16 +334,16 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the outside from Z0 back to Z-{{process.outer_run_in:.2dot}} by the DRO, past the nut's part-off and its kerf, to Ø{{cad.outer_dia_in:.3dot}} (the band's middle), miking between passes (spindle stopped, the tool backed off) and taking the last one light. Write the last reading down as D."
+instruction = "Turn the outside from Z0 back to Z-{{process.outer_run_in:.2dot}} by the DRO, past the nut's part-off and its kerf, to Ø{{cad.outer_dia_in:.3dot}} (the band's middle), the calipers between passes (spindle stopped, the tool backed off) and taking the last one light. Write the last reading down as D."
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, micrometer."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }]
+inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, calipers."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the outside is over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another light pass and mike again, then Op 40. If under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{process.stickout_mm:in.3dot}} in again and start again at Op 10."
+instruction = "If the outside is over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another light pass and read it again, then Op 40. If under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{process.stickout_mm:in.3dot}} in again and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"

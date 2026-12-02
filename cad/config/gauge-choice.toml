@@ -1,0 +1,99 @@
+# Micrometer readings on bands the calipers could judge, and why each needs it.
+#
+# prechips_traveler.py refuses a traveler render (exit 2) when a gauge check
+# names the micrometers on a band of .010 in or wider (ten times the calipers'
+# .001 in repeatability, cad/docs/tolerance-gdt-assessment.md) and this file
+# does not declare that check, or when a declaration here covers no such check
+# (cad/scripts/gauge_choice.py; traveler rule T10). List the findings with
+#   uv run --frozen python cad/scripts/gauge_choice.py [stem ...]
+#
+# A wide band is read with the calipers unless the reading carries more than
+# the band: a spread limit tighter than .010 (every reading within .0005), a
+# value written down and subtracted or fed into an offset, a limit taken from
+# another recorded reading. The band alone never justifies the micrometer.
+#
+# Each [[micrometer]]: plan (the plan's stem), where (the place prechips' gauge
+# check names: "Setup N" for a setup's own checks, "Op N" for an operation's;
+# it covers every wide micrometer check there) and reason.
+#
+# Recorded from main 941bf664ce, every enrolled plan's bundle, 2026-12-02.
+
+[[micrometer]]
+plan = "ch_amplitude_bar"
+where = "Op 90"
+reason = "All eight corner readings must agree within the .003 riser spread limit, and the highest reading written on each block sets the face pass's touch-off."
+
+[[micrometer]]
+plan = "ch_amplitude_bar"
+where = "Op 150"
+reason = "All eight corner readings must agree within .001 for the bars' seating, a spread limit far tighter than the band."
+
+[[micrometer]]
+plan = "ch_amplitude_bar"
+where = "Op 160"
+reason = "The re-check holds all eight corner readings within .001, a spread limit far tighter than the band."
+
+[[micrometer]]
+plan = "ch_fulcrum_keeper"
+where = "Op 240"
+reason = "The lug reading sets the re-cut drop d, which Op 260 caps at the lug reading less its minimum less .001, a within-.001-of-a-limit computation."
+
+[[micrometer]]
+plan = "ch_fulcrum_keeper"
+where = "Op 270"
+reason = "The re-cut lug reading repeats Op 240's, and Op 260's drop cap holds it to within .001 of the lug's minimum."
+
+[[micrometer]]
+plan = "ch_pivot_bracket"
+where = "Op 240"
+reason = "The ear reading sets the re-cut drop d, which Op 260 caps at the ear reading less its minimum less .001, a within-.001-of-a-limit computation."
+
+[[micrometer]]
+plan = "dt_cone_tip_block"
+where = "Op 70"
+reason = "The middle N-to-S reading is written on each strip and the two strips' readings are compared: the spacer must be no thicker than the block and at most .002 thinner, and Setup 10 makes up the written difference with feeler leaves."
+
+[[micrometer]]
+plan = "dt_cone_tip_block"
+where = "Op 650"
+reason = "The largest saw-thickness reading is written down and added to the side runout as the kerf K, which must stay under .068 (the .070 slit less .002) with about .004 left for runout."
+
+[[micrometer]]
+plan = "dt_crank_arm"
+where = "Op 80"
+reason = "The two seat readings (telescoping gauge on the micrometer) go on the arm's tag, and MHA-DT-31's seat, turned to this arm by trial, and the pivot-station and mouth-chamfer checks are worked from them."
+
+[[micrometer]]
+plan = "dt_crank_handle_butt_cup"
+where = "Op 40"
+reason = "The body's limit is computed from another recorded reading: the recorded MHA-DT-08 counterbore less the .002-.006 clearance."
+
+[[micrometer]]
+plan = "pd_platen"
+where = "Setup 7"
+reason = "The thickness reading is summed with a feeler leaf against the .157 envelope limit, and when over, the excess is written down and entered as the G10 Z for the re-skim."
+
+[[micrometer]]
+plan = "pd_platen"
+where = "Op 340"
+reason = "The reading is written down and sets Setup 6's G10 Z0 for the final face to the ±.005 thickness band, whose budget already spends .002 on the tape stack."
+
+[[micrometer]]
+plan = "pd_transgear_front_nut"
+where = "Op 280"
+reason = "The length is filed to the .218-.222 aim, a .004 band that keeps the set screw's .095-.105 station from the rear face centred, inside the .21-.23 acceptance band."
+
+[[micrometer]]
+plan = "pd_transgear_thumbnut"
+where = "Op 50"
+reason = "The last crest reading is written down as D0 and sets the Setup 2 X datum at D0 + .002 (held to ±.001), and Op 240 accepts the rim against D0 - .001 to D0 + .005."
+
+[[micrometer]]
+plan = "sh_column_clamp"
+where = "Op 580"
+reason = "The recorded pre-face depths set the pair's Y0 and are subtracted in Op 730 to give the .015-.025 grip offset, and the SHORT window leaves only .001 of margin."
+
+[[micrometer]]
+plan = "sh_column_clamp"
+where = "Op 730"
+reason = "The grip offset limit (.015-.025) is computed from Op 580's recorded pre-face depth less this depth reading, and the same readings size the recut G10."

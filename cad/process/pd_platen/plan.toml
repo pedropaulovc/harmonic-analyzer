@@ -446,9 +446,9 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Mic the blank's thickness at the middle of each long edge and of each end."
+instruction = "Calipers the blank's thickness at the middle of each long edge and of each end."
 inspection = "Every reading {{process.blank_thickness_min_mm:in.3dot}}–{{process.blank_thickness_max_mm:in.3dot}}. Outside: do not use this blank; the programs are posted for this plate."
-gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] }]
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] }]
 
 [[setups.operations]]
 instruction = "Measure the blank's length and width with the combination square's 12 in blade."

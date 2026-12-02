@@ -19,7 +19,7 @@
 #   collar's far end, held to .65-.67 by the carriage DRO; no facing.
 # - Setup 5, bench: deburr, check, oil, bag.
 #
-# Checks: the O.D. on the lathe (micrometers); length, bore (telescoping
+# Checks: the O.D. on the lathe (calipers); length, bore (telescoping
 # gauge and micrometers), pin hole (an MHA-DT-VN-63 pin does not enter by
 # hand, fit audit F15) and the hole's station at the bench. The bore is a
 # plain drilled hole (DRILL THRU, +.004/0) that slides on the MHA-DT-22
@@ -262,12 +262,12 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the O.D. from Z0 to Z-{{process.turn_length_in:.2f}}: rough to Ø{{process.rough_dia_in:.3dot}}, then one finish pass to Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, aiming {{cad.outer_dia_in:.3dot}}. Spindle stopped: mike it by the faced end and at Z-.7000."
+instruction = "Turn the O.D. from Z0 to Z-{{process.turn_length_in:.2f}}: rough to Ø{{process.rough_dia_in:.3dot}}, then one finish pass to Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, aiming {{cad.outer_dia_in:.3dot}}. Spindle stopped: the calipers' outside jaws on it by the faced end and at Z-.7000."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 inspection = "O.D. Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}} at both stations."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }]
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"

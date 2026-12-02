@@ -207,7 +207,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Touch the AR tool's tip on the out face and zero the DRO Z. Face from the centre out to about Ø2.25 (Setup 3 turns off the ring outside it) in light skims, the last .002, down to Z minus (Op 30's reading less {{cad.length_in:.3dot}}): about {{cad.face_stock_in:.3dot}} comes off. The plate hides the back face: Op 100 mikes the freed disc."
+instruction = "Touch the AR tool's tip on the out face and zero the DRO Z. Face from the centre out to about Ø2.25 (Setup 3 turns off the ring outside it) in light skims, the last .002, down to Z minus (Op 30's reading less {{cad.length_in:.3dot}}): about {{cad.face_stock_in:.3dot}} comes off. The plate hides the back face: Op 100 reads the freed disc."
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
@@ -239,9 +239,9 @@ peck = "none"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Free the blank: slide a single-edge razor blade between the two tapes at an edge and work it round a little at a time until the blank comes away; never lever it up by an edge. Lay it tape up on the bench, hold it flat and peel the tape back on itself; acetone on a rag for any CA spot. Mike the disc inside Ø2.17 at four places."
-inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}, by micrometer, four places. All four inside: on to Setup 3; Op 110 is skipped."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
+instruction = "Free the blank: slide a single-edge razor blade between the two tapes at an edge and work it round a little at a time until the blank comes away; never lever it up by an edge. Lay it tape up on the bench, hold it flat and peel the tape back on itself; acetone on a rag for any CA spot. Calipers over the disc inside Ø2.17 at four places."
+inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}, by calipers, four places. All four inside: on to Setup 3; Op 110 is skipped."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"

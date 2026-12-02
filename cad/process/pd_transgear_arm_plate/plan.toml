@@ -705,9 +705,9 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Before the edge break: scrape the rear face's outline burrs and K's rear-face mouth flush with the deburring scraper, so neither face rocks on a burr; then mike the thickness at four places round the plate (it sets the screws' reach into MHA-PD-18)."
-inspection = "Thickness {{cad.rear_face_thickness_min_in:.3dot}}–{{cad.rear_face_thickness_max_in:.3dot}}. Over: lap the rear face on a strip of the 220 sanding roll laid on the surface plate, figure-eight strokes, even pressure, until it mikes in band; then the .250 pin check of Setup 2 on both countersinks again, either outside: scrap. Under: scrap it and make another from Setup 1."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.rear_face_thickness_band_mm}}" }]
+instruction = "Before the edge break: scrape the rear face's outline burrs and K's rear-face mouth flush with the deburring scraper, so neither face rocks on a burr; then the calipers on the thickness at four places round the plate (it sets the screws' reach into MHA-PD-18)."
+inspection = "Thickness {{cad.rear_face_thickness_min_in:.3dot}}–{{cad.rear_face_thickness_max_in:.3dot}}. Over: lap the rear face on a strip of the 220 sanding roll laid on the surface plate, figure-eight strokes, even pressure, until it reads in band; then the .250 pin check of Setup 2 on both countersinks again, either outside: scrap. Under: scrap it and make another from Setup 1."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rear_face_thickness_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Form, the thickness's envelope (Rule #1, perfect form at {{cad.rear_face_thickness_max_in:.3dot}}): the plate free on the surface plate, each face down in turn; the largest thickness reading plus the thickest feeler leaf that enters under it anywhere."

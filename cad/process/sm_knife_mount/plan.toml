@@ -63,7 +63,7 @@ part = "sm-knife-mount"
 quantity = 2
 # The bar (stock.4140-ht-flat-5-8x1-1-4, to buy). Pre-hard flat is sold
 # oversize (the record's Key Metals cite: +.020/+.045 thickness, +.060/+.120
-# width); these bands take it, and a mike check of the bar before sawing holds
+# width); these bands take it, and a calipers check of the bar before sawing holds
 # it to them (outside them the programs' stock tops are not proved). Sawn
 # length: 1.10 ±.05 for the saw.
 blank_thickness_min_in = 0.620
@@ -335,11 +335,11 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Mike the bar before sawing: width (the 1-1/4) {{process.blank_width_min_in:.3dot}}–{{process.blank_width_max_in:.3dot}} and thickness (the 5/8) {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}} where the pieces come from. Outside either: do not saw there (the programs are proved for these); take the pieces from bar inside both."
-inspection = "Bar width {{process.blank_width_min_in:.3dot}}–{{process.blank_width_max_in:.3dot}} and thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}, micrometers."
+instruction = "Calipers: the bar before sawing, width (the 1-1/4) {{process.blank_width_min_in:.3dot}}–{{process.blank_width_max_in:.3dot}} and thickness (the 5/8) {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}} where the pieces come from. Outside either: do not saw there (the programs are proved for these); take the pieces from bar inside both."
+inspection = "Bar width {{process.blank_width_min_in:.3dot}}–{{process.blank_width_max_in:.3dot}} and thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}, calipers."
 gauge_checks = [
-  { gauge = "micrometers", band_mm = ["{{process.blank_width_min_mm}}", "{{process.blank_width_max_mm}}"] },
-  { gauge = "micrometers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] },
+  { gauge = "calipers", band_mm = ["{{process.blank_width_min_mm}}", "{{process.blank_width_max_mm}}"] },
+  { gauge = "calipers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] },
 ]
 
 [[setups.operations]]

@@ -35,6 +35,8 @@ def process(tmp_path, monkeypatch):
     monkeypatch.setattr(wrapper._features_provenance, "features_current", lambda _stem, _out: [])
     # ... and with no geometry to read, no drill-entry hazard (test_drill_entry).
     monkeypatch.setattr(wrapper.drill_entry, "check", lambda _stem, _out: [])
+    # ... and no over-fine gauge (test_gauge_choice; the probe is a uv call).
+    monkeypatch.setattr(wrapper.gauge_choice, "check", lambda _stem, _uv, _version: [])
 
     def author(stem: str) -> None:
         plans.plan_path(stem).parent.mkdir(parents=True)

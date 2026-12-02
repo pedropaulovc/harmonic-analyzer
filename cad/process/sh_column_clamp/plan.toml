@@ -677,10 +677,10 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sh-column-clamp-04-height (`M6 T1`; 2450, display near 2485): face the top down to Z {{cad.height_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}. Unclamp; mic the height."
+instruction = "Run sh-column-clamp-04-height (`M6 T1`; 2450, display near 2485): face the top down to Z {{cad.height_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}. Unclamp; read the height with the calipers."
 settings = "em-half-carbide-1018-3439-face"
-inspection = "Height {{cad.height_min_in:.3dot}}–{{cad.height_max_in:.3dot}}, B to the top, miked at both ends."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.height_band_mm}}" }]
+inspection = "Height {{cad.height_min_in:.3dot}}–{{cad.height_max_in:.3dot}}, B to the top, calipers at both ends."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.height_band_mm}}" }]
 milling_cuts = [
   { name = "height", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{cad.width_mm}}"] },
 ]

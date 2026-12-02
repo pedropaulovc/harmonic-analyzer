@@ -174,16 +174,16 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the outside from Z0 back past the parting line to Z{{cad.run_end_z_mm:in.4dot}}, to Ø{{cad.outer_dia_mm:in.3dot}} (the band's middle), miking between passes and taking the last one light."
+instruction = "Turn the outside from Z0 back past the parting line to Z{{cad.run_end_z_mm:in.4dot}}, to Ø{{cad.outer_dia_mm:in.3dot}} (the band's middle), reading it with the calipers between passes and taking the last one light."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, micrometer."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }]
+inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, calipers."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the outside is over {{cad.outer_dia_max_in:.3dot}} in Op 30: take another light pass and mike again, then Op 50. If under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 20."
+instruction = "If the outside is over {{cad.outer_dia_max_in:.3dot}} in Op 30: take another light pass and read it again, then Op 50. If under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 20."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -235,9 +235,9 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Lay the smooth file flat on the surface plate and stroke the parted face (the nut face) on it, the washer pressed flat under two fingertips, turning it a quarter between strokes, until the face is flat all round with no parting marks left and the thickness mikes {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}."
-inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} across the faces at three places round the rim, micrometer."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
+instruction = "Lay the smooth file flat on the surface plate and stroke the parted face (the nut face) on it, the washer pressed flat under two fingertips, turning it a quarter between strokes, until the face is flat all round with no parting marks left and the thickness reads {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} on the calipers."
+inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} across the faces at three places round the rim, calipers."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"

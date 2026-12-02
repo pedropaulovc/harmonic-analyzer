@@ -179,7 +179,7 @@ bond_accepted_shear_mpa = 0.6
 bond_accepted_tensile_mpa = 0.6
 # The cover (fixtures.dt-pinion-spring-drill-cover): 1 in long along the
 # piece, its left end flush with the piece's, 1/2 in wide (under the
-# piece's .60) and its 3/4 in height miked inside this band before use
+# piece's .60) and its 3/4 in height read with the calipers inside this band before use
 # (authored: the bar's supply tolerance is not on record): the program's R
 # plane stands 1 mm over the highest top, and a cover at the band's foot
 # adds under 1 mm of air to the first peck.
@@ -359,9 +359,9 @@ instruction = "`G54` X0 the plate's left end, Y0 the fixed jaw's face: 3D probe.
 instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, the fixed jaw's face toward +Y from the plate's side, `G10 L20 P1 Y-.0549`. X: its ball .10 below the plate top, the plate's left end toward +X, `G10 L20 P1 X-.0549`. Probe out."
 
 [[setups.operations]]
-instruction = "Mike the cover across its 3/4 in height at both ends."
+instruction = "Read the cover across its 3/4 in height at both ends with the calipers."
 inspection = "Cover height {{process.cover_height_min_in:.3dot}}–{{process.cover_height_max_in:.3dot}} at both ends."
-gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.cover_height_min_mm}}", "{{process.cover_height_max_mm}}"] }]
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.cover_height_min_mm}}", "{{process.cover_height_max_mm}}"] }]
 
 [[setups.operations]]
 instruction = "If the cover is outside {{process.cover_height_min_in:.3dot}}–{{process.cover_height_max_in:.3dot}}: the program's R plane does not fit it. Make another cover from the bar, then op 60 again."

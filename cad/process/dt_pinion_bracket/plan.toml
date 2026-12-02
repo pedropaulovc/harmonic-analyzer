@@ -43,7 +43,7 @@
 #
 # Zeroing: every X, Y and Z zero is the 3D probe (spindle off).
 # dt-pinion-bracket-02-flat's Z0 is face A, set from the probe on face B and the blank's
-# miked thickness. dt-pinion-bracket-04-edge's X0 is the pivot
+# thickness (calipers). dt-pinion-bracket-04-edge's X0 is the pivot
 # bore's axis, found as the pivot end's apex plus the end's radius: dt-pinion-bracket-02-flat cut
 # that end round the reamed bore from the same zero.
 #
@@ -205,7 +205,7 @@ vise_blank_inset_mm = -20.28
 vise_strap_inset_mm = -57.84
 # dt-pinion-bracket-02-flat's Z0 touch-off: the 3D probe on face B (as bought) on the
 # blank's centre line near its left end, at least the 1/2 in end mill's radius
-# in; Z set to the micrometer's reading there (Op 30). cam.py checks it.
+# in; Z set to the calipers' reading there (Op 30). cam.py checks it.
 z_touch_x_mm = 10.0
 z_touch_y_mm = -15.875
 # dt-pinion-bracket-02-flat's probe ball depth below the blank's top: below the jaw tops
@@ -326,10 +326,10 @@ gauge_checks = [
 instruction = "Mark face A (either broad face, left as bought) with marking fluid and an A; keep it free of dings: it is the strap's face A."
 
 [[setups.operations]]
-instruction = "Mic the thickness at both ends; mark one end L on face B and write its reading beside the L (Setup 2 loads that end at the LEFT and sets Z0 from it)."
-inspection = "Thickness at both ends {{process.blank_z_min_in:.3dot}}–{{process.blank_z_max_in:.3dot}}, micrometers (face B's one level at .360 then takes .010–.020 off it). Outside: that length of bar is off: saw the blank from a length that mikes inside the band."
+instruction = "Read the thickness at both ends with the calipers; mark one end L on face B and write its reading beside the L (Setup 2 loads that end at the LEFT and sets Z0 from it)."
+inspection = "Thickness at both ends {{process.blank_z_min_in:.3dot}}–{{process.blank_z_max_in:.3dot}}, calipers (face B's one level at .360 then takes .010–.020 off it). Outside: that length of bar is off: saw the blank from a length that reads inside the band."
 gauge_checks = [
-  { gauge = "micrometers", band_mm = ["{{process.blank_z_min_mm}}", "{{process.blank_z_max_mm}}"] },
+  { gauge = "calipers", band_mm = ["{{process.blank_z_min_mm}}", "{{process.blank_z_max_mm}}"] },
 ]
 
 [[setups.operations]]
@@ -351,7 +351,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.blank_x_mm}}", along_j
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.blank_length_max_mm}}"], section_mm = { y = "{{cad.blank_x_mm}}", z = "{{cad.broad_face_b_thickness_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Load the blank centred on the stacks: check with the rule that it overhangs the stacks' ends equally, at least {{process.overhang_min_mm:in.3dot}} each end, so the micrometer's .250 anvil reaches under each end for the thickness check. Tap it down onto both stacks while closing the vise."
+instruction = "Load the blank centred on the stacks: check with the rule that it overhangs the stacks' ends equally, at least {{process.overhang_min_mm:in.3dot}} each end, so the calipers' jaws reach under each end for the thickness check. Tap it down onto both stacks while closing the vise."
 
 [[setups.operations]]
 instruction = "`G54` X0 the blank's left end, Y0 the fixed jaw's face: 3D probe."
@@ -368,8 +368,8 @@ drilling = "none"
 sizing = "other"
 instruction = "Run dt-pinion-bracket-02-flat (`M6 T1`, 1/2 in end mill; set 2450: the display rests near 2485, not 2380): face B down to Z {{cad.broad_face_b_thickness_mm:in.4dot}} in one level ({{process.face_b_skim_mm:in.3dot}} off the 3/8 in bar), in passes across the blank no wider than {{process.face_stepover_max_mm:in.3dot}}. At the `M6 T2` stop, still clamped: check the thickness."
 settings = "em-half-carbide-1018-3439-face"
-inspection = "Thickness {{cad.broad_face_b_thickness_min_in:.3dot}}–{{cad.broad_face_b_thickness_max_in:.3dot}} at the `M6 T2` stop: the 0–1 in micrometer at each end, between the jaws, its anvil under the blank where it overhangs the parallels."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.broad_face_b_thickness_band_mm}}" }]
+inspection = "Thickness {{cad.broad_face_b_thickness_min_in:.3dot}}–{{cad.broad_face_b_thickness_max_in:.3dot}} at the `M6 T2` stop: the calipers' outside jaws at each end, between the jaws, the lower jaw under the blank where it overhangs the parallels."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.broad_face_b_thickness_band_mm}}" }]
 milling_cuts = [
   { name = "face b", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_b_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.blank_length_max_mm}}"] },
 ]

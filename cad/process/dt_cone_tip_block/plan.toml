@@ -599,9 +599,9 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Mic the bar's thickness and its width near the end, at both edges."
+instruction = "Mic the bar's thickness near the end, at both edges; calipers over its width there."
 inspection = "Thickness {{process.bar_thickness_min_mm:in.3dot}}–{{process.bar_thickness_max_mm:in.3dot}}, width {{process.bar_width_min_mm:in.3dot}}–{{process.bar_width_max_mm:in.3dot}}. Outside: stop, the programs assume this section."
-gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.bar_thickness_min_mm}}", "{{process.bar_thickness_max_mm}}"] }, { gauge = "micrometers", band_mm = ["{{process.bar_width_min_mm}}", "{{process.bar_width_max_mm}}"] }]
+gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.bar_thickness_min_mm}}", "{{process.bar_thickness_max_mm}}"] }, { gauge = "calipers", band_mm = ["{{process.bar_width_min_mm}}", "{{process.bar_width_max_mm}}"] }]
 
 [[setups.operations]]
 speed_kind = "other"

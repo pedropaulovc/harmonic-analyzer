@@ -353,8 +353,8 @@ instruction = "Turn the pilot from Z0 back to Z-{{process.pilot_supply_in:.3dot}
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.pilot_dia_mm}}"
-inspection = "Pilot Ø{{cad.pilot_dia_min_in:.3dot}}–{{cad.pilot_dia_max_in:.3dot}}, micrometer; the seat face at {{process.pilot_supply_min_in:.3dot}}–{{process.pilot_supply_max_in:.3dot}} from Z0, an in-process target (the body behind it then parts off near {{process.body_supply_in:.3dot}}), calipers' depth rod on the pilot's front face."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.pilot_dia_band_mm}}" }, { gauge = "calipers", band_mm = [3.4798, 3.6322] }]
+inspection = "Pilot Ø{{cad.pilot_dia_min_in:.3dot}}–{{cad.pilot_dia_max_in:.3dot}}, calipers; the seat face at {{process.pilot_supply_min_in:.3dot}}–{{process.pilot_supply_max_in:.3dot}} from Z0, an in-process target (the body behind it then parts off near {{process.body_supply_in:.3dot}}), calipers' depth rod on the pilot's front face."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pilot_dia_band_mm}}" }, { gauge = "calipers", band_mm = [3.4798, 3.6322] }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -366,7 +366,7 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "The pilot's root undercut (section A-A Ø.378, detail B: .06 wide, R.004 MAX), the sharp-nose tool on centre. Touch its tip on the miked pilot and set the cross-slide DRO X (diameter) to that reading; touch its chuck-side flank on the seat face, a cigarette paper just dragging: the DRO's Z there is S. At S+{{process.undercut_plunge_in:.3dot}} feed in to X.3780, then toward the chuck along the floor to S; withdraw straight out: the nose's radius is the seat corner."
+instruction = "The pilot's root undercut (section A-A Ø.378, detail B: .06 wide, R.004 MAX), the sharp-nose tool on centre. Touch its tip on the pilot and set the cross-slide DRO X (diameter) to Op 60's reading; touch its chuck-side flank on the seat face, a cigarette paper just dragging: the DRO's Z there is S. At S+{{process.undercut_plunge_in:.3dot}} feed in to X.3780, then toward the chuck along the floor to S; withdraw straight out: the nose's radius is the seat corner."
 diagram = { file = "diagrams/bar-undercut.svg", alt = "A detail to scale, the front half of the pilot's root: the sharp-nose tool plunged at S+.045 to the Ø.378 floor, then traversing toward the chuck to S, the seat face; hatched, the undercut it cuts." }
 feed = "cross-slide and carriage handwheels, light"
 inspection = "The undercut's floor Ø.373–.383, the calipers' outside jaw tips in it; the width .05–.07 held by the DRO move (.045 plus the tip's width, under .016); the seat face flat into the undercut, no step or ring standing at its corner."

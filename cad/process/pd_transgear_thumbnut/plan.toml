@@ -13,7 +13,7 @@
 # from the tailstock, all in the chucking that faced the seat (the thread
 # square to the seat it bears on), part off .02 long.
 # Setup 2: the nut turned round, its knurled head in the 3-jaw over a shim
-# wrap with only the smaller neck behind it; mike the length, preset the DRO
+# wrap with only the smaller neck behind it; read the length on the calipers, preset the DRO
 # from it, face the rim to length; rechuck, set the compound to the dish's
 # flank by an indicator and turn the toolpost before any touch-off, then face
 # the dish's floor to its depth and corner on the DROs and cut the cone up
@@ -433,8 +433,8 @@ uses = ["centre-dead"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a shim wrap of brass shim on the knurled head, {{process.regrip_grip_in:.2dot}} in of it in the jaws from its rear face, the wrap cut no wider than that; the neck stands behind, inside the jaws' bore, and the parted rim end {{cad.outer_stickout_far_mm:in.2dot}} in out. The head, the wrap and the jaws wiped dry; the chuck closed firmly at each key socket in turn. Nothing seats the nut axially: Op 170 locates the seat face through the miked length."
-datum = "Z0: the faced rim, preset in Op 170 from the miked length so the seat face (in the chuck) is Z-{{cad.length_in:.2dot}}; the setting error, about .002, stays inside the {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}} band. After the length check the nut is rechucked, the compound set and the toolpost turned, and Z0 set again on the faced rim (Op 210); the dish's depth runs from it."
+holding = "3-jaw over a shim wrap of brass shim on the knurled head, {{process.regrip_grip_in:.2dot}} in of it in the jaws from its rear face, the wrap cut no wider than that; the neck stands behind, inside the jaws' bore, and the parted rim end {{cad.outer_stickout_far_mm:in.2dot}} in out. The head, the wrap and the jaws wiped dry; the chuck closed firmly at each key socket in turn. Nothing seats the nut axially: Op 170 locates the seat face through the length read on the calipers."
+datum = "Z0: the faced rim, preset in Op 170 from the length read on the calipers so the seat face (in the chuck) is Z-{{cad.length_in:.2dot}}; the setting error, about .002, stays inside the {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}} band. After the length check the nut is rechucked, the compound set and the toolpost turned, and Z0 set again on the faced rim (Op 210); the dish's depth runs from it."
 diagram = { file = "diagrams/regrip.svg", alt = "The nut turned round, its knurled head in the jaws over a shim wrap with the neck inside the jaws' bore: the AR facing the parted rim to length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 
@@ -444,12 +444,12 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Before chucking, mike the length across the seat face and the parted end's outer rim and write it down as L0 (about {{cad.part_off_in:.2dot}}). Chuck it; spindle running, touch the AR lightly on the parted end's outer rim and set DRO Z there to L0 less {{cad.length_in:.3dot}}. Face in light skims to Z0, the last one from the centre out; unchuck and mike the length."
+instruction = "Before chucking, read the length across the seat face and the parted end's outer rim with the calipers and write it down as L0 (about {{cad.part_off_in:.2dot}}). Chuck it; spindle running, touch the AR lightly on the parted end's outer rim and set DRO Z there to L0 less {{cad.length_in:.3dot}}. Face in light skims to Z0, the last one from the centre out; unchuck and read the length again."
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}} across the seat face and the rim, micrometer."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
+inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}} across the seat face and the rim, calipers."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"

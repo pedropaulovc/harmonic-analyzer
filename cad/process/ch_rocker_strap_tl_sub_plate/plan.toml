@@ -101,7 +101,7 @@ blank_length_in = 13.0
 saw_length_tol_mm = 2.54
 blank_width_in = 6.0
 blank_thickness_in = 0.5
-# The bar is miked before Setup 2: ch-rocker-strap-tl-sub-plate-01-split-edges and ch-rocker-strap-tl-sub-plate-02-top are posted for this band
+# The bar is read with the calipers before Setup 2: ch-rocker-strap-tl-sub-plate-01-split-edges and ch-rocker-strap-tl-sub-plate-02-top are posted for this band
 # (their stock top is the thickest bar's); a bar under .495 might not leave
 # the faced top, one over .505 is cut deeper than the declared cuts. Out of
 # band, stop.
@@ -313,9 +313,9 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw {{process.quantity:d}} × {{process.blank_length_in:.1f}} in from the {{process.blank_thickness_in:fraction}} × {{process.blank_width_in:g}} in bar, flat on the saw bed; the sawn length is the plate's finished length. Deburr both sawn ends. Mic the thickness at both ends: every reading {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}, else stop (the programs are posted for that band)."
-inspection = "Length {{cad.length_min_in:.1f}}–{{cad.length_max_in:.1f}} (tape measure). Thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}} at both ends (micrometer)."
-gauge_checks = [{ gauge = "micrometers", band_mm = [12.573, 12.827] }]
+instruction = "Saw {{process.quantity:d}} × {{process.blank_length_in:.1f}} in from the {{process.blank_thickness_in:fraction}} × {{process.blank_width_in:g}} in bar, flat on the saw bed; the sawn length is the plate's finished length. Deburr both sawn ends. Calipers across the thickness at both ends: every reading {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}, else stop (the programs are posted for that band)."
+inspection = "Length {{cad.length_min_in:.1f}}–{{cad.length_max_in:.1f}} (tape measure). Thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}} at both ends (calipers)."
+gauge_checks = [{ gauge = "calipers", band_mm = [12.573, 12.827] }]
 feed = "saw arm lowered by hand"
 
 # ch-rocker-strap-tl-sub-plate-01-split-edges, one clamping. The strip that becomes the plate sits on its own three
@@ -636,8 +636,8 @@ diagram = { file = "diagrams/inspect.svg", alt = "The finished plate: fence alon
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-inspection = ["Overall thickness {{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}} (micrometer) over the fence at both ends. Threads: a {{cad.clamp_thread}} and a {{cad.hub_thread}} screw run in by hand through each tapped hole."]
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.thickness_band_mm}}" }]
+inspection = ["Overall thickness {{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}} (calipers) over the fence at both ends. Threads: a {{cad.clamp_thread}} and a {{cad.hub_thread}} screw run in by hand through each tapped hole."]
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.thickness_band_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"

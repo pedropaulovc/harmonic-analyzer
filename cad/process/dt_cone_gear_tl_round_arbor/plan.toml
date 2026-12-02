@@ -269,8 +269,8 @@ instruction = "Turn the grip from Z+{{process.turn_start_z_in:.3dot}} to Z{{proc
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Grip Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}, micrometer, spindle stopped; over: another pass."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }]
+inspection = "Grip Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}, calipers, spindle stopped; over: another pass."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
@@ -315,8 +315,8 @@ instruction = "Turn from Z+{{process.turn_start_z_in:.3dot}} to Z{{process.pilot
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_pilot_dia_mm}}"
-inspection = "Pilot Ø{{cad.step_pilot_dia_min_in:.3dot}}–{{cad.step_pilot_dia_max_in:.3dot}}, micrometer; over: another pass."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_pilot_dia_band_mm}}" }]
+inspection = "Pilot Ø{{cad.step_pilot_dia_min_in:.3dot}}–{{cad.step_pilot_dia_max_in:.3dot}}, calipers; over: another pass."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.step_pilot_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"

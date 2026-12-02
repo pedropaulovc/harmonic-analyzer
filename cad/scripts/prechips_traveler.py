@@ -89,6 +89,12 @@ availability <plan>`` lists each item the plan's setups use with its status;
 it must equal ``stock_bom.plan_availability`` for the same plan, the stock
 list's reading of the same inventory, or the render exits 2, every output
 removed, naming each item they disagree on.
+
+Then ``gauge_choice.check`` resolves the plan's gauge checks with the same
+prechips release: a check naming the micrometers on a band of ``.010 in`` or
+wider (the calipers' job, traveler rule T10) that ``cad/config/gauge-choice.toml``
+does not declare, or a declaration the plan no longer bears out, exits 2,
+every output removed, each named.
 """
 
 from __future__ import annotations
@@ -116,6 +122,7 @@ import stock_bom
 import _telemetry
 import _process_plans
 import drill_entry
+import gauge_choice
 import picture_clip
 import printed_text
 import work_lines
@@ -534,6 +541,17 @@ def main(argv: list[str] | None = None) -> int:
             exc = RuntimeError(
                 "prechips availability and stock_bom.plan_availability disagree:\n  "
                 + "\n  ".join(disagree)
+            )
+            return _fail(root, args.stem, exc, 2, outputs)
+        try:
+            with _telemetry.span("gauge_choice", stem=args.stem):
+                overfine = gauge_choice.check(args.stem, uv, version)
+        except Exception as exc:  # noqa: BLE001 - any gate error refuses the render, outputs removed
+            return _fail(root, args.stem, exc, 2, outputs)
+        if overfine:
+            exc = RuntimeError(
+                "gauge choice (cad/scripts/gauge_choice.py, traveler rule T10):\n  "
+                + "\n  ".join(overfine)
             )
             return _fail(root, args.stem, exc, 2, outputs)
         sheets = dict(zip(_process_plans.TRAVELER_PROFILES.values(), paths, strict=True))

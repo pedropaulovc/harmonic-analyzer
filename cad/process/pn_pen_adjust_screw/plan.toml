@@ -277,7 +277,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Turned round: 3-jaw on the blank, the thread end {{process.end_stickout_in:.2dot}} in out of the jaw fronts."
-datum = "Z0 (carriage DRO) the thread end as faced; the length is miked across both faces (Op 80), from the head end faced in Op 40."
+datum = "Z0 (carriage DRO) the thread end as faced; the length is read with the calipers across both faces (Op 80), from the head end faced in Op 40."
 diagram = { file = "diagrams/thread-end.svg", alt = "The blank turned round, the thread end out: faced to the screw's length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
@@ -294,9 +294,9 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Between skims, stop the spindle, take the blank out and mike it across both faces; chuck it again, the thread end {{process.end_stickout_in:.2dot}} in out. Write the final reading on the traveler: Op 160 sets the shoulder from it."
+instruction = "Between skims, stop the spindle, take the blank out and read it across both faces with the calipers; chuck it again, the thread end {{process.end_stickout_in:.2dot}} in out. Write the final reading on the traveler: Op 160 sets the shoulder from it."
 inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}}."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"

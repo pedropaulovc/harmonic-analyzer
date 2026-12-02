@@ -563,9 +563,9 @@ inspection = "Blank {{process.blank_length_in:.2f}}–{{process.blank_length_max
 gauge_checks = [{ gauge = "steel-rule-48", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "Mic the blank's thickness at both ends and the middle, 1/2 in in from each long edge."
-inspection = "Every reading {{process.blank_thickness_min_mm:in.3dot}}–{{process.blank_thickness_max_mm:in.3dot}} (the drawing's thickness, as supplied). Outside: that length of bar is not the drawing's (no cut makes the thickness): saw the blank from a length of bar that mikes inside the band."
-gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] }]
+instruction = "Calipers over the blank's thickness at both ends and the middle, 1/2 in in from each long edge."
+inspection = "Every reading {{process.blank_thickness_min_mm:in.3dot}}–{{process.blank_thickness_max_mm:in.3dot}} (the drawing's thickness, as supplied). Outside: that length of bar is not the drawing's (no cut makes the thickness): saw the blank from a length of bar that reads inside the band."
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] }]
 
 [[setups.operations]]
 instruction = "Pick the better wide face as the UNDERSIDE (the sliding face, Ra {{cad.underside_finish_ra_uin:d}} µin as supplied) and the straighter long edge as edge E (sight both edges against the steel rule's edge). Mark U on the underside and E on that edge at one end with marking fluid: the MARKED end."

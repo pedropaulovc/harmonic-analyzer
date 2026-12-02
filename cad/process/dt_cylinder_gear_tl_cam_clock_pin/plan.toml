@@ -41,8 +41,8 @@
 # Lengths, both from end A (the drawing's datum end): overall .280 +/-.005
 #   (cad.length_*), shank .190 +/-.005 (cad.shoulder_*). The tip's stand is
 #   not printed; the DRO puts the shoulder at Z-.0900 from the faced tip end
-#   (.280 less .190), and the bench reads the shank as the miked overall
-#   less the tip's stand read with the calipers' depth rod (Op 200).
+#   (.280 less .190), and the bench reads the shank as the overall less the
+#   tip's stand, both read with the calipers (Op 200).
 # The fit is proven on the mate (Ops 120 and 200): end A slides into TL-01's
 #   finished ream by hand with no shake.
 #
@@ -415,10 +415,10 @@ sizing = "other"
 instruction = "On the 320-grit face of the two-grit stone, rolling the pin at a slant, break the edges of end A, the tip end and the shoulder, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; end A's edge break leads the shank into its ream. Never stone along the shank or the tip."
 
 [[setups.operations]]
-instruction = "Mike the pin's overall length across end A and the tip end, and read the tip's stand from the shoulder with the calipers' depth rod: the shank is the overall less the stand. Then slide end A into MHA-DT-12-TL-01's .0615 ream by hand, square to it, to the shoulder, rock it gently and pull it out by the tip."
+instruction = "Read the pin's overall length across end A and the tip end with the calipers' outside jaws, and the tip's stand from the shoulder with their depth rod: the shank is the overall less the stand. Then slide end A into MHA-DT-12-TL-01's .0615 ream by hand, square to it, to the shoulder, rock it gently and pull it out by the tip."
 diagram = { file = "diagrams/inspect.svg", alt = "The finished pin, to scale: from end A, the overall .275-.285 and the shank .185-.195 at its D - .0003 to D - .0001 target; the tip Ø.0365-.0385." }
 inspection = "Overall {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}; shank {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}}. End A slides into the ream by hand to the shoulder and does not rock in it."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.shoulder_band_mm}}" }]
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.shoulder_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Overall over {{cad.length_max_in:.3dot}} or shank over {{cad.shoulder_max_in:.3dot}}: rub end A square on the stone's 320-grit face, the pin held upright, a few strokes at a time, then Ops 190 and 200 again. Overall under {{cad.length_min_in:.3dot}}, shank under {{cad.shoulder_min_in:.3dot}}, or the shank will not enter the ream to the shoulder, or rocks in it: scrap the pin and make another from Setup 1."

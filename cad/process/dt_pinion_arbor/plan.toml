@@ -692,9 +692,9 @@ feed = "carriage and cross-slide handwheels, light"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: mike the head and the neck; across the head with the calipers' outside jaws, one jaw on the faced end's centre, the other on the ring of the head's rear face outside the neck."
+instruction = "Spindle stopped: the head and the neck with the calipers' outside jaws; across the head with them too, one jaw on the faced end's centre, the other on the ring of the head's rear face outside the neck."
 inspection = "Head Ø{{cad.head_dia_min_in:.3dot}}–{{cad.head_dia_max_in:.3dot}}; neck Ø{{cad.neck_dia_min_in:.3dot}}–{{cad.neck_dia_max_in:.3dot}}; faced end to the head's rear face aimed at {{process.head_rear_z_in:.4dot}} (in process), accepted from {{process.head_rear_min_in:.4dot}} to the lesser of {{process.head_rear_max_in:.4dot}} and the length written in Setup 3 less 9.3912 (the back crown's last step): the holes then stand .23 and 1.50 ±.01 from the rear face; Setup 8 accepts them."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.head_dia_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.neck_dia_band_mm}}" }]
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.head_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.neck_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -733,7 +733,7 @@ rpm = 200
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped. Sharp-nose tool (R.004): touch its nose on the apex and set DRO Z0 there; touch the nose on the head's miked O.D. and set the cross-slide DRO to that diameter (to its half if the DRO reads radius), so X and Z read the same point of the tool. Touch the nose on the crown at Ø.300 and at Ø.500, reading Z. The bands allow for the R.004 nose."
+instruction = "Spindle stopped. Sharp-nose tool (R.004): touch its nose on the apex and set DRO Z0 there; mike the head's O.D., touch the nose on it and set the cross-slide DRO to that reading (to its half if the DRO reads radius), so X and Z read the same point of the tool. Touch the nose on the crown at Ø.300 and at Ø.500, reading Z. The bands allow for the R.004 nose."
 inspection = "Crown at Ø.300 Z-.0276 to -.0290 and at Ø.500 Z-.0798 to -.0845 (SR{{cad.head_crown_radius_min_in:.2dot}}–{{cad.head_crown_radius_max_in:.2dot}}, read with the R.004 nose); no step left at the apex (the Ø.05 face blended in)."
 gauge_checks = [{ gauge = "lathe-z-dro", band_mm = "{{cad.head_crown_radius_band_mm}}" }]
 
@@ -970,9 +970,9 @@ feed = "carriage and cross-slide handwheels, light"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: mike the relief at both ends and its middle."
+instruction = "Spindle stopped: the relief with the calipers' outside jaws at both ends and its middle."
 inspection = "Relief Ø{{cad.bond_relief_dia_min_in:.3dot}}–{{cad.bond_relief_dia_max_in:.3dot}}."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.bond_relief_dia_band_mm}}" }]
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.bond_relief_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -980,7 +980,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Relief over {{cad.bond_relief_dia_max_in:.3dot}}: AR tool back; spindle stopped, the follow rest lifted off, its left edge on the head's rear face, DRO Z0 again; the rest bolted back, its jaws set as for the relief's passes; another .004 cut per side as before, then the sharp-nose ops above again; mike again. Under {{cad.bond_relief_dia_min_in:.3dot}}: the arbor is scrap; start again from Setup 1."
+instruction = "Relief over {{cad.bond_relief_dia_max_in:.3dot}}: AR tool back; spindle stopped, the follow rest lifted off, its left edge on the head's rear face, DRO Z0 again; the rest bolted back, its jaws set as for the relief's passes; another .004 cut per side as before, then the sharp-nose ops above again; read it again. Under {{cad.bond_relief_dia_min_in:.3dot}}: the arbor is scrap; start again from Setup 1."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.bond_relief_dia_mm}}"

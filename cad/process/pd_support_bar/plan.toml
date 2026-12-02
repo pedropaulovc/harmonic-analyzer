@@ -479,8 +479,8 @@ drilling = "none"
 sizing = "other"
 instruction = "Paint T with marking fluid. Run pd-support-bar-02-top (`M6 T1`, 1/2 in end mill; set 2450: the display rests near 2485, not 2380): skim T down to Z {{process.height_target_mm:in.4dot}} in levels no deeper than {{process.face_step_max_mm:in.4dot}} from {{process.bar_width_max_mm:in.3dot}} (the widest bar: a narrower one cuts air first), two passes along the bar per level, each no wider than {{process.face_stepover_max_mm:in.3dot}}. A travel alarm: the vise sits too far off the table's middle; move it and start this setup again. Unclamp."
 settings = "em-half-carbide-1018-3439-face"
-inspection = "Height, T to the bottom edge, {{cad.bottom_face_height_min_in:.3dot}}–{{cad.bottom_face_height_max_in:.3dot}}, miked at both ends and the middle; T bright from end to end, no marking fluid left (the top face, {{cad.top_face_finish_ra_uin:d}} µin Ra: the end mill's cut)."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.bottom_face_height_band_mm}}" }]
+inspection = "Height, T to the bottom edge, {{cad.bottom_face_height_min_in:.3dot}}–{{cad.bottom_face_height_max_in:.3dot}}, calipers at both ends and the middle; T bright from end to end, no marking fluid left (the top face, {{cad.top_face_finish_ra_uin:d}} µin Ra: the end mill's cut)."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.bottom_face_height_band_mm}}" }]
 milling_cuts = [
   { name = "top face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = ["{{process.sawn_end_a_mm}}", "{{process.bar_length_max_mm}}"] },
 ]

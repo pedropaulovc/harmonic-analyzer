@@ -630,9 +630,9 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: mike the relief and the spigot."
+instruction = "Spindle stopped: calipers over the relief; mike the spigot."
 inspection = "Relief Ø{{cad.relief_dia_min_in:.3dot}}–{{cad.relief_dia_max_in:.3dot}}; spigot Ø{{cad.spigot_dia_min_in:.3dot}}–{{cad.spigot_dia_max_in:.3dot}}."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.relief_dia_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.spigot_dia_band_mm}}" }]
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.relief_dia_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.spigot_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -642,7 +642,7 @@ gauge_checks = [{ gauge = "lathe-x-dro", band_mm = "{{cad.neck_inboard_dia_band_
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A fit diameter over its bore less .0010, or the relief or the spigot over its band: one more light pass over that feature only, the cross slide in by half the miked excess per side, and mike again. A fit diameter under its bore less .0023, or the relief or the spigot under its band: the shaft is scrap; start again from Setup 1."
+instruction = "A fit diameter over its bore less .0010, or the relief or the spigot over its band: one more light pass over that feature only, the cross slide in by half the excess read per side, and read it again. A fit diameter under its bore less .0023, or the relief or the spigot under its band: the shaft is scrap; start again from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"

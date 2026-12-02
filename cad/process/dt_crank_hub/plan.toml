@@ -261,12 +261,12 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the barrel from Z0 back to Z-{{process.barrel_run_in:.2dot}}, past the parting line: rough to Ø.89, then finish in light passes, miking between them, to Ø{{cad.barrel_dia_in:.3dot}} (the band's middle)."
+instruction = "Turn the barrel from Z0 back to Z-{{process.barrel_run_in:.2dot}}, past the parting line: rough to Ø.89, then finish in light passes, calipers between them, to Ø{{cad.barrel_dia_in:.3dot}} (the band's middle)."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.barrel_dia_mm}}"
-inspection = "Barrel Ø{{cad.barrel_dia_min_in:.3dot}}–{{cad.barrel_dia_max_in:.3dot}}, micrometer."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.barrel_dia_band_mm}}" }]
+inspection = "Barrel Ø{{cad.barrel_dia_min_in:.3dot}}–{{cad.barrel_dia_max_in:.3dot}}, calipers."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.barrel_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -274,16 +274,16 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the relief from Z0 back to Z-{{cad.relief_length_in:.3dot}} by the DRO: rough to Ø.66, then finish in light passes, miking between them, to Ø{{cad.relief_dia_in:.3dot}}; the AR leaves the step square to the axis."
+instruction = "Turn the relief from Z0 back to Z-{{cad.relief_length_in:.3dot}} by the DRO: rough to Ø.66, then finish in light passes, calipers between them, to Ø{{cad.relief_dia_in:.3dot}}; the AR leaves the step square to the axis."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.relief_dia_mm}}"
-inspection = "Relief Ø{{cad.relief_dia_min_in:.3dot}}–{{cad.relief_dia_max_in:.3dot}}, micrometer; {{cad.relief_length_min_in:.3dot}}–{{cad.relief_length_max_in:.3dot}} long from the rear face, calipers' depth rod."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.relief_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.relief_length_band_mm}}" }]
+inspection = "Relief Ø{{cad.relief_dia_min_in:.3dot}}–{{cad.relief_dia_max_in:.3dot}}, calipers; {{cad.relief_length_min_in:.3dot}}–{{cad.relief_length_max_in:.3dot}} long from the rear face, calipers' depth rod."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.relief_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.relief_length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the barrel or relief is over its band in Op 30 or Op 40: another finish pass, mike again. If the relief is short: turn on to the length. If under a band, or a relief over {{cad.relief_length_max_in:.3dot}} long: part it off as scrap; chuck a fresh piece of the bar at least 1.86 long, 1.36 in out (rule), and start again at Op 10, keeping the T written in Op 20. Otherwise on to Op 60."
+instruction = "If the barrel or relief is over its band in Op 30 or Op 40: another finish pass, read it again. If the relief is short: turn on to the length. If under a band, or a relief over {{cad.relief_length_max_in:.3dot}} long: part it off as scrap; chuck a fresh piece of the bar at least 1.86 long, 1.36 in out (rule), and start again at Op 10, keeping the T written in Op 20. Otherwise on to Op 60."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -546,9 +546,9 @@ instruction = "Clear the #14's breakthrough burrs inside the bore: grip the 3/8 
 diagram = { file = "diagrams/deburr-bore.svg", alt = "Op 230, to scale: the 3/8 drill upright on its shank in the vertical V-groove of the bench vise's aluminium soft jaws, flutes up; the hub, front face up, turned clockwise seen from above down over it, clearing the #14's burrs inside the bore." }
 
 [[setups.operations]]
-instruction = "Mike the length across the front and rear faces. The bore is the 3/8 drill's (drawing: Ø.375 3/8 DRILL THRU, DRILLED HOLES): MHA-DT-11's shank is turned to it, so it is not gauged here."
-inspection = "Length {{cad.rear_face_length_min_in:.3dot}}–{{cad.rear_face_length_max_in:.3dot}}, micrometer."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.rear_face_length_band_mm}}" }]
+instruction = "Calipers over the length across the front and rear faces. The bore is the 3/8 drill's (drawing: Ø.375 3/8 DRILL THRU, DRILLED HOLES): MHA-DT-11's shank is turned to it, so it is not gauged here."
+inspection = "Length {{cad.rear_face_length_min_in:.3dot}}–{{cad.rear_face_length_max_in:.3dot}}, calipers."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rear_face_length_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "If the length is outside its band in Op 240: scrapped, not reworked; make another from Setup 1."

@@ -238,9 +238,9 @@ instruction = "Turn the spigot to Z−{{cad.spigot_length_in:.3dot}}: rough to �
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.spigot_dia_mm}}"
-inspection = "Spigot Ø{{cad.spigot_dia_min_in:.3dot}}–{{cad.spigot_dia_max_in:.3dot}} (micrometer, at both ends of it); its length, the spigot face to the shoulder, {{cad.spigot_length_min_in:.3dot}}–{{cad.spigot_length_max_in:.3dot}} (the calipers' depth rod from the face to the shoulder)."
+inspection = "Spigot Ø{{cad.spigot_dia_min_in:.3dot}}–{{cad.spigot_dia_max_in:.3dot}} (calipers, at both ends of it); its length, the spigot face to the shoulder, {{cad.spigot_length_min_in:.3dot}}–{{cad.spigot_length_max_in:.3dot}} (the calipers' depth rod from the face to the shoulder)."
 gauge_checks = [
-  { gauge = "micrometers", band_mm = "{{cad.spigot_dia_band_mm}}" },
+  { gauge = "calipers", band_mm = "{{cad.spigot_dia_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.spigot_length_band_mm}}" },
 ]
 

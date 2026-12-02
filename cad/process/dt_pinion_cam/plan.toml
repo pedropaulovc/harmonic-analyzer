@@ -278,8 +278,8 @@ instruction = "Turn the O.D. {{process.turn_length_in:.2f}} in long: rough to Ø
 fluid = "turn"
 rpm = 1200
 feed = "0.002 in/rev"
-inspection = "O.D. Ø{{cad.cam_od_dia_min_in:.3dot}}–{{cad.cam_od_dia_max_in:.3dot}}, miked at both ends of the turned length; finish smooth to the eye and nail (Ra 63)."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cam_od_dia_band_mm}}" }]
+inspection = "O.D. Ø{{cad.cam_od_dia_min_in:.3dot}}–{{cad.cam_od_dia_max_in:.3dot}}, calipers at both ends of the turned length; finish smooth to the eye and nail (Ra 63)."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.cam_od_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"

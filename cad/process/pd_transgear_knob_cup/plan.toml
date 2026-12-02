@@ -12,7 +12,7 @@
 # and its clearance on the journal the requirement, sheet note 2, rule 4,
 # form 2), part off .02 long. Setup 2, the cup turned
 # round on its outside over a shim wrap: face the rear to length from the
-# miked length, plunge the 1/4 end mill for the head pocket. Bench: deburr,
+# length read on the calipers, plunge the 1/4 end mill for the head pocket. Bench: deburr,
 # check, oil.
 # Left for MHA-PD-00 step 24 (sheet note 1: LENGTH AND PILOT DEPTH ARE SUPPLY
 # SIZES): the front face is faced at fit-up until the pilot depth is the
@@ -191,12 +191,12 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the outside from Z0 back to Z-{{process.outside_run_in:.2dot}}, past the parting line: rough to Ø.45, then one finish pass to Ø{{cad.outside_dia_in:.2dot}}; mike it once."
+instruction = "Turn the outside from Z0 back to Z-{{process.outside_run_in:.2dot}}, past the parting line: rough to Ø.45, then one finish pass to Ø{{cad.outside_dia_in:.2dot}}; the calipers on it once."
 settings = "lathe-ar-c360"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outside_dia_mm}}"
-inspection = "Outside Ø{{cad.outside_dia_min_in:.3dot}}–{{cad.outside_dia_max_in:.3dot}}, micrometer."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outside_dia_band_mm}}" }]
+inspection = "Outside Ø{{cad.outside_dia_min_in:.3dot}}–{{cad.outside_dia_max_in:.3dot}}, calipers."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outside_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -274,7 +274,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the outside in the jaws from the front face (a pencil line that far from it at the jaw fronts), the wrap cut no wider than that, closed lightly (the pilot's wall is about .095); the parted end about .20 in out. Nothing seats the cup axially."
-datum = "Z0 (carriage DRO): the rear face, {{cad.rear_face_length_in:.2dot}} from the front face, preset from the length miked in Op 100 through a {{process.touch_leaf_in:.3dot}} feeler leaf. The pocket's depth runs from it by the tailstock quill scale."
+datum = "Z0 (carriage DRO): the rear face, {{cad.rear_face_length_in:.2dot}} from the front face, preset from the length read in Op 100 through a {{process.touch_leaf_in:.3dot}} feeler leaf. The pocket's depth runs from it by the tailstock quill scale."
 diagram = { file = "diagrams/regrip.svg", alt = "To scale: the cup turned round, the front end's {{process.regrip_grip_in:.2dot}} in the jaws over a shim wrap, nothing behind it; the AR tool facing the parted end to Z0, the rear face; the head pocket has its own picture." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outside_dia_mm}}", stock_diameter_mm = "{{cad.outside_dia_mm}}", stickout_mm = 5.08, minimum_diameter_mm = "{{cad.outside_dia_mm}}", support = "none" }
 
@@ -284,12 +284,12 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Mike the length at the outer rim (about {{process.part_off_in:.3dot}}). Chuck it. Spindle stopped, bring the AR's tip onto the parted end's outer rim with the {{process.touch_leaf_in:.3dot}} leaf between, until it just drags; set DRO Z to that length less {{cad.rear_face_length_in:.2dot}}, plus the leaf. Leaf out, spindle running, face in light skims to Z0; unchuck and mike at the rim."
+instruction = "The calipers on the length at the outer rim (about {{process.part_off_in:.3dot}}). Chuck it. Spindle stopped, bring the AR's tip onto the parted end's outer rim with the {{process.touch_leaf_in:.3dot}} leaf between, until it just drags; set DRO Z to that length less {{cad.rear_face_length_in:.2dot}}, plus the leaf. Leaf out, spindle running, face in light skims to Z0; unchuck and read it at the rim."
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.outside_dia_mm}}"
-inspection = "Length {{cad.rear_face_length_min_in:.2dot}}–{{cad.rear_face_length_max_in:.2dot}} across the faces, micrometer (a supply size); write it down."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.rear_face_length_band_mm}}" }]
+inspection = "Length {{cad.rear_face_length_min_in:.2dot}}–{{cad.rear_face_length_max_in:.2dot}} across the faces, calipers (a supply size); write it down."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rear_face_length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
