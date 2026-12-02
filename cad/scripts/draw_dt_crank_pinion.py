@@ -94,7 +94,7 @@ from dt_crank_pinion_spec import (
 # gear data the traveler cuts to rides on the tip cylinder.
 _P = DRAWING_PRECISION_BY_NAME
 _PRINT = ("UNIT", "DRAWING_PRECISION_BY_NAME")
-_BORE_MODEL_DIA = _spec.BORE_DIA
+_BORE_MODEL_DIA = _spec.BORE_DIA + min(_spec.BORE_DIA_BAND)
 
 part_metadata(
     model_sources=("FACE_WIDTH", "OVERALL_LENGTH", "OUTSIDE_DIA", "BORE_DIA"),
@@ -228,7 +228,7 @@ requirement(
             [_spec.BORE_DIA + min(_spec.BORE_DIA_BAND), _spec.BORE_DIA + max(_spec.BORE_DIA_BAND)],
             ("BORE_DIA", "BORE_DIA_BAND"),
         ),
-        "nominal_dia": (_BORE_MODEL_DIA, ("BORE_DIA",)),
+        "nominal_dia": (_BORE_MODEL_DIA, ("BORE_DIA", "BORE_DIA_BAND")),
         "thru": (True, ("BORE_DIA",)),
         "process": ("ream", ("BORE_PROCESS_CALLOUT",)),
     },

@@ -70,6 +70,11 @@ from _part_properties import part_drawing_unit
 from _paths import CAD_ROOT
 from _session import run_build
 import _telemetry
+import dt_crank_drive_gear_spec as _spec
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
+from _printed_limits import limits
 from dt_crank_drive_gear_notes import GEAR_DATA, KEY_MATE_NUMBER, SHAFT_MATE_NUMBER
 from dt_crank_drive_gear_spec import (
     BORE_DIA,
@@ -78,6 +83,132 @@ from dt_crank_drive_gear_spec import (
     FACE_WIDTH,
     OUTSIDE_DIA,
     inch_text,
+)
+
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md), in
+# the model frame: the gear's axis +Z, z = 0 the south (chamfered, collar)
+# face, the keyway on +X. The teeth are B-spline flanks no selector names, so
+# the gear data the traveler cuts and checks to rides on the tip cylinder.
+_P = DRAWING_PRECISION_BY_NAME
+_PRINT = ("UNIT", "DRAWING_PRECISION_BY_NAME")
+_BORE_MODEL_DIA = BORE_DIA + min(_spec.BORE_DIA_BAND)
+_KEYWAY_T_LIMITS = limits(
+    _spec.KEYWAY_T, _P["KeywayT"], _spec.KEYWAY_T_BAND, unit=_spec.UNIT
+)
+
+part_metadata(
+    model_sources=("FACE_WIDTH", "OUTSIDE_DIA", "BORE_DIA", "KEYWAY_TOP_OFFSET"),
+    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
+)
+requirement(
+    "south_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), 0.0),),
+    requirements=("plane",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": 0.0}, ("FACE_WIDTH",)),
+        "outward": ([0.0, 0.0, -1.0], ("FACE_WIDTH",)),
+    },
+)
+requirement(
+    "north_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), FACE_WIDTH),),
+    requirements=("width",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": FACE_WIDTH}, ("FACE_WIDTH",)),
+        "outward": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "width": (
+            limits(FACE_WIDTH, _P["FaceWidth"], _spec.FACE_WIDTH_BAND, unit=_spec.UNIT),
+            ("FACE_WIDTH", "FACE_WIDTH_BAND", *_PRINT),
+        ),
+        "width_nominal": (FACE_WIDTH, ("FACE_WIDTH",)),
+        "width_from": ("south_face", ("FACE_WIDTH",)),
+    },
+    precision={"width": _P["FaceWidth"]},
+)
+requirement(
+    "tips",
+    kind="outside_cylinder",
+    faces=(CylinderFace(OUTSIDE_DIA),),
+    requirements=("dia", "span", "runout_max"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("FACE_WIDTH",)),
+        "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "dia": (
+            limits(
+                OUTSIDE_DIA,
+                _P["OutsideDia"],
+                (_spec.OUTSIDE_DIA_TOLERANCE_MM, -_spec.OUTSIDE_DIA_TOLERANCE_MM),
+                unit=_spec.UNIT,
+            ),
+            ("OUTSIDE_DIA", "OUTSIDE_DIA_TOLERANCE_MM", *_PRINT),
+        ),
+        "nominal_dia": (OUTSIDE_DIA, ("OUTSIDE_DIA",)),
+        "length_nominal": (FACE_WIDTH, ("FACE_WIDTH",)),
+        # Gear data (dt_crank_drive_gear_notes.GEAR_DATA): the accepted base
+        # tangent span, normal to the teeth, over ``span_teeth`` teeth.
+        "span": (
+            list(_spec.BASE_TANGENT_SPAN_LIMITS_MM),
+            ("BASE_TANGENT_SPAN_LIMITS_MM",),
+        ),
+        "span_teeth": (_spec.BASE_TANGENT_SPAN_TEETH, ("BASE_TANGENT_SPAN_TEETH",)),
+        "runout_max": (_spec.TOOTH_RUNOUT_TIR_MM, ("TOOTH_RUNOUT_TIR_MM",)),
+        "teeth": (_spec.TEETH, ("TEETH",)),
+        "cutter_dp": (_spec.CUTTER_DIAMETRAL_PITCH, ("CUTTER_DIAMETRAL_PITCH",)),
+        "cutter_number": (_spec.CUTTER_NUMBER, ("CUTTER_NUMBER",)),
+        "inclination_deg": (
+            round(_spec.TOOTH_INCLINATION_DEG, _spec.TOOTH_INCLINATION_PLACES),
+            ("TOOTH_INCLINATION_DEG", "TOOTH_INCLINATION_PLACES"),
+        ),
+        "hand": (_spec.TOOTH_HAND, ("TOOTH_HAND",)),
+        "plunge_ref_mm": (_spec.TOOL_PLUNGE_MM, ("TOOL_PLUNGE_MM",)),
+        "crossing_ref_mm": (_spec.TOOTH_SPACE_CROSSING, ("TOOTH_SPACE_CROSSING",)),
+        "root_dia_ref_mm": (_spec.ROOT_DIA, ("ROOT_DIA",)),
+    },
+    precision={"dia": _P["OutsideDia"], "span": _spec.BASE_TANGENT_SPAN_PLACES},
+)
+# Ø.3760 REAM THRU prints no band (note 1: MHA-DT-04's land is turned to
+# it); ``dia`` is the reamer's size to the fit's widest bore.
+requirement(
+    "bore",
+    kind="hole",
+    faces=(CylinderFace(_BORE_MODEL_DIA),),
+    requirements=("dia", "thru", "chamfer"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("BORE_DIA",)),
+        "axis": ([0.0, 0.0, 1.0], ("BORE_DIA",)),
+        "dia": (
+            [BORE_DIA + min(_spec.BORE_DIA_BAND), BORE_DIA + max(_spec.BORE_DIA_BAND)],
+            ("BORE_DIA", "BORE_DIA_BAND"),
+        ),
+        "nominal_dia": (_BORE_MODEL_DIA, ("BORE_DIA", "BORE_DIA_BAND")),
+        "thru": (True, ("BORE_DIA",)),
+        "process": ("ream", ("BORE_DIA",)),
+        # The south entry's .06 X 45° chamfer, a field of the bore it breaks.
+        "chamfer": (
+            [_spec.BORE_SOUTH_CHAMFER_MIN, _spec.BORE_SOUTH_CHAMFER_MAX],
+            ("BORE_SOUTH_CHAMFER_MIN", "BORE_SOUTH_CHAMFER_MAX"),
+        ),
+        "chamfer_nominal": (_spec.BORE_SOUTH_CHAMFER, ("BORE_SOUTH_CHAMFER",)),
+    },
+    precision={"dia": _P["BoreDia"], "chamfer": _P["BoreSouthChamferSize"]},
+)
+requirement(
+    "keyway",
+    kind="keyway",
+    faces=(
+        PlanarFace((0.0, 1.0, 0.0), -_spec.KEYWAY_WIDTH / 2.0),
+        PlanarFace((0.0, -1.0, 0.0), -_spec.KEYWAY_WIDTH / 2.0),
+        PlanarFace((-1.0, 0.0, 0.0), -_spec.KEYWAY_TOP_OFFSET),
+    ),
+    requirements=("t",),
+    fields={
+        "t": (_KEYWAY_T_LIMITS, ("KEYWAY_T", "KEYWAY_T_BAND", *_PRINT)),
+        "t_nominal": (_spec.KEYWAY_T, ("KEYWAY_T",)),
+        "width_ref_mm": (_spec.KEYWAY_WIDTH, ("KEYWAY_WIDTH",)),
+    },
+    precision={"t": _P["KeywayT"]},
 )
 
 
@@ -182,6 +313,8 @@ BORE_FIT_NOTE = "\n".join(
 # lines), top-left anchored at the lower left: under the round bore's
 # callout, left of the title block (x 0.216), inside the border.
 SHEET_NOTES = BORE_FIT_NOTE
+# The sheet's notes for the feature manifest (export_features._notes_module).
+DRAWING_NOTES = SHEET_NOTES
 NOTES_XY = (0.016, 0.060)
 BORE_CALLOUT = f"REAM THRU\nSEE NOTE {BORE_FIT_NOTE_NUMBER}"
 # Keyway width (reference) and T print value and note flag only, matching
