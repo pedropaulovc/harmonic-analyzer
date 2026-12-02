@@ -1024,7 +1024,10 @@ WELDMENT_ITEMS: tuple[tuple[str, str, str, str], ...] = (
 # and keep the heat, and so the distortion, low.
 WELD_FILLET_SIZE = "3/16"
 WELD_GROOVE_DEPTH = "3/16"
-WELD_JOINT_COUNTS = {"J1": "8X", "J2": "2X"}
+# Each symbol's tail names how many joints it stands for.
+WELD_JOINT_COUNTS = {"J1": "8 PLACES", "J2": "2 PLACES"}
+# The crossbar's tongue into each rail land (the J2 seam the sheet draws).
+CROSSBAR_TONGUE = 10.16  # .40
 # The general weld note (rule 7: a spec, never a method): the weld metal's
 # strength, the stress relief the owner ruled (Q22 a) and Harvey's tip 5:
 # the drawing says the final sizes are taken after welding.
