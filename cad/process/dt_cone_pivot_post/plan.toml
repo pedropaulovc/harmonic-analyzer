@@ -7,7 +7,7 @@ revision = "placeholder"
 material = "LOW-CARBON STEEL OR GRAY IRON"
 stock = "To be written"
 shop = "../shop"
-stock_refs = ["gray-iron-casting-cone-pivot-post"]
+stock_refs = ["gray-iron-g2-rect-2-1-4x3-1-4"]
 
 [[tools]]
 id = "drill-m"
