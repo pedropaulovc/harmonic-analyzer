@@ -171,10 +171,13 @@ def gear_data(teeth: int) -> str:
     return "\n".join(("GEAR DATA", *(f"{label}:  {value}" for label, value in rows)))
 
 
-DRAWING_NOTES = "QTY 1 PER DRAWING NUMBER."
+# The part's Manufacturing Notes property; no sheet prints it (the title
+# block carries the quantity). The sheet's notes are draw_dt_cone_gear's
+# DRAWING_NOTES, which the feature manifest reads.
+QTY_NOTE = "QTY 1 PER DRAWING NUMBER."
 
 
 def drawing_notes(teeth: int) -> str:
     if teeth not in spec.CONFIGURATION_TEETH:
         raise ValueError(f"unsupported cone-gear tooth count {teeth}")
-    return DRAWING_NOTES
+    return QTY_NOTE

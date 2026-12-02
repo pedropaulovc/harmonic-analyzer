@@ -64,6 +64,11 @@ from _part_properties import part_drawing_unit
 from _paths import CAD_ROOT
 from _session import run_build
 import _telemetry
+import dt_crank_pinion_spec as _spec
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
+from _printed_limits import limits
 from dt_crank_pinion_notes import (
     BORE_FIT_NOTE_NUMBER,
     MESH_NOTE_NUMBER,
@@ -81,6 +86,184 @@ from dt_crank_pinion_spec import (
     SHOULDER_LENGTH,
     SHOULDER_RADIUS,
     SHOULDER_RADIUS_TOL_TYPE,
+)
+
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md), in
+# the model frame: the pinion's axis +Z, z = 0 the toothed south face, the
+# boss toward +Z. The teeth are B-spline flanks no selector names, so the
+# gear data the traveler cuts to rides on the tip cylinder.
+_P = DRAWING_PRECISION_BY_NAME
+_PRINT = ("UNIT", "DRAWING_PRECISION_BY_NAME")
+_BORE_MODEL_DIA = _spec.BORE_DIA + min(_spec.BORE_DIA_BAND)
+
+part_metadata(
+    model_sources=("FACE_WIDTH", "OVERALL_LENGTH", "OUTSIDE_DIA", "BORE_DIA"),
+    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
+)
+requirement(
+    "south_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), 0.0),),
+    requirements=("plane",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": 0.0}, ("FACE_WIDTH",)),
+        "outward": ([0.0, 0.0, -1.0], ("FACE_WIDTH",)),
+    },
+)
+requirement(
+    "boss_end",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), OVERALL_LENGTH),),
+    requirements=("length",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": OVERALL_LENGTH}, ("OVERALL_LENGTH",)),
+        "outward": ([0.0, 0.0, 1.0], ("OVERALL_LENGTH",)),
+        "length": (
+            limits(OVERALL_LENGTH, _P["OverallLength"], unit=_spec.UNIT),
+            ("OVERALL_LENGTH", *_PRINT),
+        ),
+        "length_nominal": (OVERALL_LENGTH, ("OVERALL_LENGTH",)),
+        "length_from": ("south_face", ("OVERALL_LENGTH",)),
+    },
+    precision={"length": _P["OverallLength"]},
+)
+requirement(
+    "tips",
+    kind="outside_cylinder",
+    faces=(CylinderFace(OUTSIDE_DIA),),
+    requirements=("dia", "shoulder_length", "face_width", "runout_max"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("FACE_WIDTH",)),
+        "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "dia": (
+            limits(
+                OUTSIDE_DIA,
+                _P["OutsideDia"],
+                (_spec.OUTSIDE_DIA_TOLERANCE_MM, -_spec.OUTSIDE_DIA_TOLERANCE_MM),
+                unit=_spec.UNIT,
+            ),
+            ("OUTSIDE_DIA", "OUTSIDE_DIA_TOLERANCE_MM", *_PRINT),
+        ),
+        "nominal_dia": (OUTSIDE_DIA, ("OUTSIDE_DIA",)),
+        "length_nominal": (SHOULDER_LENGTH, ("SHOULDER_LENGTH",)),
+        # The full-tip shoulder's length and the teeth's whole width, both
+        # from the south face.
+        "shoulder_length": (
+            limits(SHOULDER_LENGTH, _P["ShoulderLength"], _spec.SHOULDER_LENGTH_BAND, unit=_spec.UNIT),
+            ("SHOULDER_LENGTH", "SHOULDER_LENGTH_BAND", *_PRINT),
+        ),
+        "face_width": (
+            limits(FACE_WIDTH, _P["FaceWidth"], _spec.FACE_WIDTH_BAND, unit=_spec.UNIT),
+            ("FACE_WIDTH", "FACE_WIDTH_BAND", *_PRINT),
+        ),
+        "face_width_nominal": (FACE_WIDTH, ("FACE_WIDTH",)),
+        # Gear data (dt_crank_pinion_notes): the base tangent span is the
+        # cut's reference (REF), the mesh accepted at assembly.
+        "span_ref": (
+            list(_spec.BASE_TANGENT_SPAN_LIMITS_MM),
+            ("BASE_TANGENT_SPAN_LIMITS_MM",),
+        ),
+        "span_teeth": (_spec.BASE_TANGENT_SPAN_TEETH, ("BASE_TANGENT_SPAN_TEETH",)),
+        "runout_max": (_spec.TOOTH_RUNOUT_TIR_MM, ("TOOTH_RUNOUT_TIR_MM",)),
+        "teeth": (_spec.TEETH, ("TEETH",)),
+        "cutter_dp": (_spec.DIAMETRAL_PITCH, ("DIAMETRAL_PITCH",)),
+        "cutter_number": (_spec.CUTTER_NUMBER, ("CUTTER_NUMBER",)),
+        "plunge_ref_mm": (_spec.TOOL_PLUNGE_MM, ("TOOL_PLUNGE_MM",)),
+        "root_dia_ref_mm": (_spec.ROOT_DIA, ("ROOT_DIA",)),
+    },
+    precision={
+        "dia": _P["OutsideDia"],
+        "shoulder_length": _P["ShoulderLength"],
+        "face_width": _P["FaceWidth"],
+    },
+)
+requirement(
+    "turned_band",
+    kind="outside_cylinder",
+    faces=(CylinderFace(_spec.TURNED_DIA),),
+    requirements=("dia",),
+    fields={
+        "at": ([0.0, 0.0, SHOULDER_LENGTH], ("SHOULDER_LENGTH",)),
+        "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "dia": (
+            limits(
+                _spec.TURNED_DIA,
+                _P["TurnedDia"],
+                (_spec.TURNED_DIA_TOLERANCE_MM, -_spec.TURNED_DIA_TOLERANCE_MM),
+                unit=_spec.UNIT,
+            ),
+            ("TURNED_DIA", "TURNED_DIA_TOLERANCE_MM", *_PRINT),
+        ),
+        "nominal_dia": (_spec.TURNED_DIA, ("TURNED_DIA",)),
+        "length_nominal": (_spec.TURNED_LENGTH, ("TURNED_LENGTH",)),
+    },
+    precision={"dia": _P["TurnedDia"]},
+)
+requirement(
+    "boss",
+    kind="outside_cylinder",
+    faces=(CylinderFace(BOSS_DIA, contains_z_mm=(FACE_WIDTH + OVERALL_LENGTH) / 2.0),),
+    requirements=("dia", "shoulder_radius_max"),
+    fields={
+        "at": ([0.0, 0.0, FACE_WIDTH], ("FACE_WIDTH",)),
+        "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "dia": (limits(BOSS_DIA, _P["BossDia"], unit=_spec.UNIT), ("BOSS_DIA", *_PRINT)),
+        "nominal_dia": (BOSS_DIA, ("BOSS_DIA",)),
+        "length_nominal": (_spec.BOSS_LENGTH, ("BOSS_LENGTH",)),
+        "shoulder_radius_max": (SHOULDER_RADIUS, ("SHOULDER_RADIUS",)),
+    },
+    precision={"dia": _P["BossDia"], "shoulder_radius_max": _P["ShoulderRadius"]},
+)
+# The bore prints REAM THRU with no band (note 2: the crankshaft's seat is
+# turned to it); ``dia`` is the fit's analysis band.
+requirement(
+    "bore",
+    kind="hole",
+    faces=(CylinderFace(_BORE_MODEL_DIA),),
+    requirements=("dia", "thru"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("BORE_DIA",)),
+        "axis": ([0.0, 0.0, 1.0], ("BORE_DIA",)),
+        "dia": (
+            [_spec.BORE_DIA + min(_spec.BORE_DIA_BAND), _spec.BORE_DIA + max(_spec.BORE_DIA_BAND)],
+            ("BORE_DIA", "BORE_DIA_BAND"),
+        ),
+        "nominal_dia": (_BORE_MODEL_DIA, ("BORE_DIA", "BORE_DIA_BAND")),
+        "thru": (True, ("BORE_PROCESS_CALLOUT",)),
+        "process": ("ream", ("BORE_PROCESS_CALLOUT",)),
+    },
+    precision={"dia": _P["BoreDia"]},
+)
+# The Ø1/8 retention-pin cross hole (REF), match-drilled and reamed through
+# the boss and MHA-DT-11 together at assembly (note 3); its station from the
+# boss end prints its own band (PinFromBossEnd).
+_PIN_CALLOUT = (("dt_crank_pinion_notes", "PIN_HOLE_CALLOUT"),)
+requirement(
+    "pin_hole",
+    kind="hole",
+    faces=(CylinderFace(_spec.PIN_DIA),),
+    requirements=("thru", "process", "station"),
+    fields={
+        "at": ([-BOSS_DIA / 2.0, 0.0, _spec.PIN_STATION], ("BOSS_DIA", "PIN_STATION")),
+        "axis": ([1.0, 0.0, 0.0], ("PIN_STATION",)),
+        "dia_ref_mm": (_spec.PIN_DIA, ("PIN_DIA", *_PIN_CALLOUT)),
+        "thru": (True, _PIN_CALLOUT),
+        "process": ("match_drill", _PIN_CALLOUT),
+        "made_at": ("assembly", _PIN_CALLOUT),
+        "crosses": ("bore", ("PIN_STATION",)),
+        "station": (
+            limits(
+                _spec.PIN_FROM_BOSS_END,
+                _spec.PIN_FROM_BOSS_END_PLACES,
+                (_spec.PIN_FROM_BOSS_END_TOL, -_spec.PIN_FROM_BOSS_END_TOL),
+                unit=_spec.UNIT,
+            ),
+            ("PIN_FROM_BOSS_END", "PIN_FROM_BOSS_END_PLACES", "PIN_FROM_BOSS_END_TOL", "UNIT"),
+        ),
+        "station_nominal": (_spec.PIN_FROM_BOSS_END, ("PIN_FROM_BOSS_END",)),
+        "station_from": ("boss_end", ("PIN_FROM_BOSS_END",)),
+    },
+    precision={"station": _spec.PIN_FROM_BOSS_END_PLACES},
 )
 
 

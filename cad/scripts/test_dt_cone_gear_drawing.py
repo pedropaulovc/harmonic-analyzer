@@ -622,9 +622,9 @@ def test_notes_state_no_bore_joint_method_or_review_record() -> None:
     # reports actual cutter/mesh facts separately. The part's manufacturing
     # note carries no review history or waived floors; the teeth's do-not-cut
     # moved to the note flagged to them (sheet note 2).
-    expected = notes.DRAWING_NOTES.splitlines()
-    assert "T-CONFIGURATION" not in notes.DRAWING_NOTES
-    assert "EDGE" not in notes.DRAWING_NOTES
+    expected = notes.QTY_NOTE.splitlines()
+    assert "T-CONFIGURATION" not in notes.QTY_NOTE
+    assert "EDGE" not in notes.QTY_NOTE
     assert not hasattr(notes, "ATTACHMENT")
     for teeth in spec.CONFIGURATION_TEETH:
         text = notes.drawing_notes(teeth)

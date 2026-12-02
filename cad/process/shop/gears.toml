@@ -1,0 +1,67 @@
+# Gear cutting on the PM-30MV with the BS-0 dividing head: the records the
+# gear travelers of more than one family name (#3891; the dt gears and the
+# pd pinions). The cutters and stub arbors themselves stay where they were
+# recorded (common.toml tools.gear-cutters-48dp-20pa, gear-cutter-arbor-7-8
+# and gear-cutter-arbor-1; dt.toml the 24DP pair; pd.toml the 32DP cutter).
+#
+# Conventions every gear plan follows (the worked example is the crank
+# drive gear's plan, cam.py and process test, MHA-DT-07):
+# - The head at the left end of the table, its axis along X, nose toward +X;
+#   the cutter horizontal on the vertical spindle's stub arbor, on the
+#   operator's side (-Y) of the blank, its central plane at the blank's axis.
+# - `M3`: at the blank the teeth run +X, so the cut is fed +X (conventional)
+#   and pushes a blank on a kit arbor toward its collar and nut. The cutter
+#   comes in by Y just behind the blank's chuck-side face and feeds out
+#   through the tail side: the kit's standoff from the jaws leaves no room
+#   for an air start on the chuck side.
+# - One NC file cuts one space and ends (two passes: a rough one .020 short,
+#   then the drawing's plunge); the operator indexes by the sheet's Index
+#   line, tallies the space and runs the file again. The file loads no tool:
+#   the cutter is zeroed itself (Z its central plane, from a tooth's flat
+#   side on a feeler leaf; Y its tooth tip on the blank's outside, on the
+#   leaf); each plan's hand Z touch is listed in
+#   cad/scripts/test_traveler_zeroing.py KEEP_HAND_Z.
+# - First article: the first spaces are cut .004 shallow on purpose, the
+#   drawing's span or over-pins size is read after a few spaces, Y0 is
+#   shifted by the error and the cutting carries on round through the
+#   shallow spaces again (the plate comes back to the same holes).
+# - The recipe checks the posted file with _gcode.check_side_passes (cut =
+#   "conventional"), check_depth (the cutter never leaves Z0) and
+#   check_air_feed.
+#
+# Speeds. HSS form-relieved involute cutters, Machinery's Handbook
+# (references/machinerys-handbook, milling speeds table): low-carbon steel
+# 60-100 ft/min, free-cutting brass 150-300 ft/min for HSS. The PM-30MV's
+# spindle rests every 107.7 rpm (cad/config/shop-equipment/machines.toml):
+# - 24DP, Ø2-1/4, 1018: 108 rpm = 64 ft/min.
+# - 48DP, Ø1-3/4, C360: 323 rpm = 148 ft/min. C675 manganese bronze cuts
+#   far slower and takes a setting of its own.
+# Feeds: TTC lists no tooth count; a 2-1/4 in involute cutter has 12 teeth
+# and a 1-3/4 in one 12 or 14, so 1.5 in/min at 108 rpm is .0012 in a tooth
+# and 4.0 in/min at 323 rpm .0010 on 12 teeth (prechips' milling feed table
+# starts at .001 in a tooth): light, for a blank on a Ø3/8 arbor. Starting
+# values (the standing page's Chatter row).
+[settings.gear-cutter-24dp-1018]
+tool = "gear-cutters-24dp-20pa"
+material = "lathe-1018-cold-finished"
+rpm = 108
+feed = "1.5 in/min"
+fluid = "mill_hss"
+
+[settings.gear-cutter-48dp-c360]
+tool = "gear-cutters-48dp-20pa"
+material = "lathe-c360"
+rpm = 323
+feed = "4.0 in/min"
+fluid = "mill_hss"
+
+# The kit nuts' torque (MHA-DT-03-TL-05 step 23: 30 in-lb, dry; the round
+# arbor's #8-32 nut 10 in-lb at most): the owned Real Avid driver, 10-70
+# in-lb, on its 1/4 in square-drive adapter, and a socket for each nut.
+# Ownership: cad/config/shop-equipment/tools-hand.toml, same keys.
+[tools.torque-driver-real-avid-smart-torq]
+description = "Real Avid Smart-Torq torque driver, 10-70 in-lb, with its 1/4 in square-drive adapter"
+short = "torque driver"
+[tools.socket-7-16-quarter-drive]
+description = "7/16 in 6-point socket, 1/4 in square drive"
+short = "7/16 socket"
