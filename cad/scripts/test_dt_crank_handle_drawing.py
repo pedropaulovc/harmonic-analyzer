@@ -152,8 +152,8 @@ def test_section_keeps_hold_their_lanes() -> None:
     under_swell = drawing._front_y(-spec.HANDLE_MAX_DIA / 2.0)
     length_x, length_y = keep["NoseToFloor"]
     bore_x, bore_y = keep["PivotBoreDia"]
-    assert length_y <= under_swell - 0.018
-    assert length_y < bore_y - 0.010
+    assert length_y <= under_swell - 0.012
+    assert length_y < bore_y - 0.005
     assert bore_y + 0.006 <= under_swell
     assert bore_x + 0.034 <= drawing._front_x(spec.PEAK_X)
     assert length_x + 0.035 < bore_x
@@ -162,7 +162,7 @@ def test_section_keeps_hold_their_lanes() -> None:
     assert nose_x < length_x - 0.035 and bore_x < floor_x
     # The length's line, reaching the floor over the title block, clears its
     # top edge.
-    assert length_y > 0.0653 + 0.004
+    assert length_y - 0.005 > 0.0653 + 0.004
     # The dome radius text clears the counterbore depth's floor extension.
     assert keep["DomeR"][0] + 0.008 < floor_x
     # The nose diameter's line stands left of the nose face, clear of it.

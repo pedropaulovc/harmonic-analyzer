@@ -370,7 +370,8 @@ _CALLOUT_ROW = 0.080
 # extension lines down from the nose face and the counterbore floor, its text
 # left of the drilled hole's so the hole's leader stops above its line.
 _UNDER_SWELL_Y = _front_y(-HANDLE_MAX_DIA / 2.0)
-_LENGTH_ROW = _UNDER_SWELL_Y - 0.018
+# Its line prints about 5 mm under the text: kept 5 mm over the title block.
+_LENGTH_ROW = _UNDER_SWELL_Y - 0.013
 FRONT_KEEP = {
     "WaistStation": (_front_x((NOSE_X + WAIST_X) / 2.0), _ROW[0]),
     "InflectionStation": (_front_x((NOSE_X + INFLECTION[0]) / 2.0), _ROW[2]),
