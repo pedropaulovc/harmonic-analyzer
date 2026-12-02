@@ -135,6 +135,11 @@ from pd_transgear_knob_shaft_spec import (
     TIP_Z,
     inch_text,
 )
+import pd_transgear_knob_shaft_spec as _spec
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
+from _printed_limits import limits
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
 MACHINIST_REVIEW = MachinistReviewMode.ENFORCE
@@ -264,6 +269,260 @@ if max(map(len, NOTES.splitlines())) > NOTES_LINE_CHARS_MAX:
 JOURNAL_FIT_LINK = f"SEE NOTE {JOURNAL_FIT_NOTE}"
 KNURL_LENGTH_LINK = f"SEE NOTE {KNURL_LENGTH_NOTE}"
 THREAD_LINK = f"SEE NOTE {THREAD_NOTE}"
+
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md), in
+# the model frame: the shaft's axis +Z rearward, z = 0 the pinion's front
+# face F; the stud runs forward (-Z) to the tip face, the journal rearward
+# (+Z) from the pinion's rear face to the rear end. The teeth are B-spline
+# flanks no selector names, so the gear data the traveler cuts and checks to
+# rides on the tip cylinder.
+_P = DRAWING_PRECISION_BY_NAME
+_PRINT = ("UNIT", "DRAWING_PRECISION_BY_NAME")
+_FACE_BAND = (_spec.FACE_WIDTH_BAND, -_spec.FACE_WIDTH_BAND)
+
+part_metadata(
+    model_sources=("FACE_WIDTH", "OUTSIDE_DIA", "JOURNAL_DIA", "TIP_STATION", "JOURNAL_LENGTH"),
+    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
+)
+requirement(
+    "tip_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), TIP_STATION),),
+    requirements=("plane",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": TIP_Z}, ("TIP_Z",)),
+        "outward": ([0.0, 0.0, -1.0], ("TIP_Z",)),
+        # CHAMFER 45° TO MINOR: the leg that reaches the thread's basic minor.
+        "chamfer_ref_mm": (TIP_CHAMFER, ("TIP_CHAMFER",)),
+    },
+)
+requirement(
+    "front_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), 0.0),),
+    requirements=("station",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": 0.0}, ("TIP_STATION",)),
+        "outward": ([0.0, 0.0, -1.0], ("TIP_STATION",)),
+        "station": (
+            limits(TIP_STATION, _P["TipStation"], unit=_spec.UNIT),
+            ("TIP_STATION", *_PRINT),
+        ),
+        "station_nominal": (TIP_STATION, ("TIP_STATION",)),
+        "station_from": ("tip_face", ("TIP_STATION",)),
+    },
+    precision={"station": _P["TipStation"]},
+)
+requirement(
+    "pinion_rear",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), FACE_WIDTH),),
+    requirements=("width",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": FACE_WIDTH}, ("FACE_WIDTH",)),
+        "outward": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "width": (
+            limits(FACE_WIDTH, _P["FaceWidth"], _FACE_BAND, unit=_spec.UNIT),
+            ("FACE_WIDTH", "FACE_WIDTH_BAND", *_PRINT),
+        ),
+        "width_nominal": (FACE_WIDTH, ("FACE_WIDTH",)),
+        "width_from": ("front_face", ("FACE_WIDTH",)),
+        "root_radius_max": (
+            _spec.JOURNAL_CORNER_RADIUS_MAX,
+            ("JOURNAL_CORNER_RADIUS_MAX",),
+        ),
+    },
+    precision={"width": _P["FaceWidth"]},
+)
+requirement(
+    "rear_end",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), REAR_END_Z),),
+    requirements=("length", "chamfer"),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": REAR_END_Z}, ("REAR_END_Z",)),
+        "outward": ([0.0, 0.0, 1.0], ("REAR_END_Z",)),
+        "length": (
+            limits(_spec.JOURNAL_LENGTH, _P["JournalLength"], unit=_spec.UNIT),
+            ("JOURNAL_LENGTH", *_PRINT),
+        ),
+        "length_nominal": (_spec.JOURNAL_LENGTH, ("JOURNAL_LENGTH",)),
+        "length_from": ("pinion_rear", ("JOURNAL_LENGTH",)),
+        "overall_ref_mm": (_spec.OVERALL_LENGTH, ("OVERALL_LENGTH",)),
+        "chamfer": (
+            [_spec.REAR_CHAMFER_MIN, _spec.REAR_CHAMFER_MAX],
+            ("REAR_CHAMFER_MIN", "REAR_CHAMFER_MAX"),
+        ),
+        "chamfer_nominal": (_spec.REAR_CHAMFER, ("REAR_CHAMFER",)),
+    },
+    precision={"length": _P["JournalLength"], "chamfer": _P["RearChamferSize"]},
+)
+requirement(
+    "tips",
+    kind="outside_cylinder",
+    faces=(CylinderFace(OUTSIDE_DIA),),
+    requirements=("dia", "span", "runout_max"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("FACE_WIDTH",)),
+        "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "dia": (
+            limits(OUTSIDE_DIA, _P["OutsideDia"], _spec.OUTSIDE_DIA_BAND, unit=_spec.UNIT),
+            ("OUTSIDE_DIA", "OUTSIDE_DIA_BAND", *_PRINT),
+        ),
+        "nominal_dia": (OUTSIDE_DIA, ("OUTSIDE_DIA",)),
+        "length_nominal": (FACE_WIDTH, ("FACE_WIDTH",)),
+        # Gear data: the accepted base tangent span over ``span_teeth``
+        # teeth, and the tooth-space runout to the journal over the gauge pin.
+        "span": (list(_spec.SPAN_LIMITS), ("SPAN_LIMITS",)),
+        "span_teeth": (SPAN_TEETH, ("SPAN_TEETH",)),
+        "runout_max": (_spec.TOOTH_SPACE_RUNOUT_TIR_MM, ("TOOTH_SPACE_RUNOUT_TIR_MM",)),
+        "runout_pin_dia_mm": (
+            TOOTH_SPACE_GAUGE_PIN_DIA_MM,
+            ("TOOTH_SPACE_GAUGE_PIN_DIA_MM",),
+        ),
+        "teeth": (TEETH, ("TEETH",)),
+        "cutter_dp": (DIAMETRAL_PITCH, ("DIAMETRAL_PITCH",)),
+        "cutter_number": (CUTTER_NUMBER, ("CUTTER_NUMBER",)),
+        "cutter_dia_mm": (_spec.CUTTER_DIA, ("CUTTER_DIA",)),
+        "plunge_ref_mm": (WHOLE_DEPTH, ("WHOLE_DEPTH",)),
+        "root_dia_min_mm": (_spec.ROOT_DIA_MIN, ("ROOT_DIA_MIN",)),
+    },
+    precision={"dia": _P["OutsideDia"], "span": _spec.SPAN_PLACES},
+)
+# (Ø.2490) is a reference: the journal is turned to the MHA-PD-28 bush's
+# reamed bore (note 1); ``dia_ref`` is the analysis band, never a printed limit.
+requirement(
+    "journal",
+    kind="journal",
+    faces=(CylinderFace(JOURNAL_DIA),),
+    requirements=("dia_ref",),
+    fields={
+        "at": ([0.0, 0.0, FACE_WIDTH], ("FACE_WIDTH",)),
+        "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "dia_ref": (
+            [JOURNAL_DIA + min(JOURNAL_DIA_BAND), JOURNAL_DIA + max(JOURNAL_DIA_BAND)],
+            ("JOURNAL_DIA", "JOURNAL_DIA_BAND"),
+        ),
+        "nominal_dia": (JOURNAL_DIA, ("JOURNAL_DIA",)),
+        "length_nominal": (_spec.JOURNAL_LENGTH, ("JOURNAL_LENGTH",)),
+        "datum": ("A", ("PART_DATUMS",)),
+    },
+    precision={"dia_ref": _P["JournalDia"]},
+)
+# The neck at F: the knurl wheel's run-out, .030 wide, corners R.004 MAX.
+requirement(
+    "neck",
+    kind="groove",
+    faces=(CylinderFace(FRONT_RELIEF_DIA),),
+    requirements=("dia", "width"),
+    fields={
+        "at": ([0.0, 0.0, _spec.KNURL_REAR_Z], ("KNURL_REAR_Z",)),
+        "axis": ([0.0, 0.0, 1.0], ("KNURL_REAR_Z",)),
+        "dia": (
+            [_spec.FRONT_RELIEF_DIA_MIN, _spec.FRONT_RELIEF_DIA_MAX],
+            ("FRONT_RELIEF_DIA_MIN", "FRONT_RELIEF_DIA_MAX"),
+        ),
+        "nominal_dia": (FRONT_RELIEF_DIA, ("FRONT_RELIEF_DIA",)),
+        "width": (
+            [_spec.FRONT_RELIEF_WIDTH_MIN, _spec.FRONT_RELIEF_WIDTH_MAX],
+            ("FRONT_RELIEF_WIDTH_MIN", "FRONT_RELIEF_WIDTH_MAX"),
+        ),
+        "width_nominal": (FRONT_RELIEF_WIDTH, ("FRONT_RELIEF_WIDTH",)),
+        "width_from": ("front_face", ("FRONT_RELIEF_WIDTH",)),
+        "corner_radius_max": (FRONT_CORNER_RADIUS, ("FRONT_CORNER_RADIUS",)),
+    },
+    precision={"dia": _P["FrontReliefDia"], "width": _P["FrontReliefWidth"]},
+)
+# (Ø.2510) is a reference: the crests are turned last to the MHA-PD-22
+# collar's measured bore plus ``interference``; the band's front edge prints
+# from the tip.
+requirement(
+    "knurl",
+    kind="outside_cylinder",
+    faces=(CylinderFace(KNURL_DIA),),
+    requirements=("front_station", "interference"),
+    fields={
+        "at": ([0.0, 0.0, KNURL_FRONT_Z], ("KNURL_FRONT_Z",)),
+        "axis": ([0.0, 0.0, 1.0], ("KNURL_FRONT_Z",)),
+        "nominal_dia": (KNURL_DIA, ("KNURL_DIA",)),
+        "interference": (list(_spec.KNURL_INTERFERENCE), ("KNURL_INTERFERENCE",)),
+        "tpi": (_spec.KNURL_TPI, ("KNURL_TPI",)),
+        "blank_dia_ref_mm": (_spec.KNURL_BLANK_DIA, ("KNURL_BLANK_DIA",)),
+        "front_station": (
+            limits(_spec.KNURL_FRONT_FROM_TIP, _P["KnurlFromTip"], unit=_spec.UNIT),
+            ("KNURL_FRONT_FROM_TIP", *_PRINT),
+        ),
+        "front_station_nominal": (_spec.KNURL_FRONT_FROM_TIP, ("KNURL_FRONT_FROM_TIP",)),
+        "front_station_from": ("tip_face", ("KNURL_FRONT_FROM_TIP",)),
+        "length_min_mm": (_spec.KNURL_LENGTH_MIN, ("KNURL_LENGTH_MIN",)),
+    },
+    precision={"front_station": _P["KnurlFromTip"], "interference": 4},
+)
+requirement(
+    "relief",
+    kind="relief",
+    faces=(CylinderFace(_spec.RELIEF_DIA),),
+    requirements=("dia",),
+    fields={
+        "at": ([0.0, 0.0, THREAD_END_Z], ("THREAD_END_Z",)),
+        "axis": ([0.0, 0.0, 1.0], ("THREAD_END_Z",)),
+        "dia": (
+            [_spec.RELIEF_DIA_MIN, _spec.RELIEF_DIA_MAX],
+            ("RELIEF_DIA_MIN", "RELIEF_DIA_MAX"),
+        ),
+        "nominal_dia": (_spec.RELIEF_DIA, ("RELIEF_DIA",)),
+    },
+    precision={"dia": _P["ReliefDia"]},
+)
+# 1/4-20 UNC, class 2A by the title block, full thread to the relief; the
+# blank's (Ø.245) is a reference inside the 2A major's limits.
+requirement(
+    "thread",
+    kind="external_thread",
+    faces=(CylinderFace(_spec.THREAD_BLANK_DIA),),
+    requirements=("major", "end_station"),
+    fields={
+        "at": ([0.0, 0.0, TIP_Z], ("TIP_Z",)),
+        "axis": ([0.0, 0.0, 1.0], ("TIP_Z",)),
+        "thread": (_spec.THREAD, ("THREAD",)),
+        "tpi": (_spec.THREADS_PER_IN, ("THREADS_PER_IN",)),
+        "major": (list(_spec.THREAD_MAJOR_2A), ("THREAD_MAJOR_2A",)),
+        "nominal_dia": (_spec.THREAD_BLANK_DIA, ("THREAD_BLANK_DIA",)),
+        "minor_basic_mm": (_spec.THREAD_BASIC_MINOR, ("THREAD_BASIC_MINOR",)),
+        "end_station": (
+            limits(_spec.THREAD_END_FROM_TIP, _P["ThreadEndFromTip"], unit=_spec.UNIT),
+            ("THREAD_END_FROM_TIP", *_PRINT),
+        ),
+        "end_station_nominal": (_spec.THREAD_END_FROM_TIP, ("THREAD_END_FROM_TIP",)),
+        "end_station_from": ("tip_face", ("THREAD_END_FROM_TIP",)),
+    },
+    precision={"major": 4, "end_station": _P["ThreadEndFromTip"]},
+)
+# Ø.070 ↓.42, 2-56 UNC ↓.34 min, on the axis in the rear end.
+requirement(
+    "rear_tap",
+    kind="threaded_hole",
+    faces=(CylinderFace(REAR_TAP_DRILL_DIA),),
+    requirements=("depth", "thread_depth_min"),
+    fields={
+        "at": ([0.0, 0.0, REAR_END_Z], ("REAR_END_Z",)),
+        "axis": ([0.0, 0.0, -1.0], ("REAR_END_Z",)),
+        "thread": (_spec.REAR_TAP_THREAD, ("REAR_TAP_THREAD",)),
+        "drill_dia": (REAR_TAP_DRILL_DIA, ("REAR_TAP_DRILL_DIA",)),
+        "nominal_dia": (REAR_TAP_DRILL_DIA, ("REAR_TAP_DRILL_DIA",)),
+        "depth": (
+            limits(REAR_TAP_DRILL_DEPTH, REAR_TAP_DEPTH_PLACES, unit=_spec.UNIT),
+            ("REAR_TAP_DRILL_DEPTH", "REAR_TAP_DEPTH_PLACES", "UNIT"),
+        ),
+        "depth_nominal": (REAR_TAP_DRILL_DEPTH, ("REAR_TAP_DRILL_DEPTH",)),
+        "thread_depth_min": (REAR_TAP_FULL_THREAD_MIN, ("REAR_TAP_FULL_THREAD_MIN",)),
+        "thru": (False, ("REAR_TAP_DRILL_DEPTH",)),
+    },
+    precision={"depth": REAR_TAP_DEPTH_PLACES, "thread_depth_min": REAR_TAP_DEPTH_PLACES},
+)
+
+# The sheet's notes for the feature manifest (export_features._notes_module).
+DRAWING_NOTES = NOTES
 
 # GEAR DATA block: cutting rows, mate (MHA-PD-06), and trial-mesh acceptance
 # at MHA-PD-00 (Main ruling 2026-10-10; no backlash number per owner ruling
