@@ -549,7 +549,7 @@ instruction = "Before chucking: calipers over the two ends, write L. Chuck it. S
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
-inspection = "Out of the chuck: {{process.faced_length_in:.3dot}} long within .010 (calipers). If long: chuck it again and skim."
+inspection = "Out of the chuck: {{process.faced_length_in:.3dot}} long within .010 (calipers). If long: chuck it again and skim. If short, down to 2.980: carry on (the rear stub takes it up). Under 2.980: a new piece from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = [75.946, 76.454] }]
 
 [[setups.operations]]
@@ -636,8 +636,6 @@ instruction = "P1 blade on centre, square. Spindle stopped: its chuck-side face 
 diagram = { file = "diagrams/groove.svg", alt = "To scale, from above: the P1 blade's tailstock-side face at R, Z-{{process.r_z_in:.3dot}}, plunged to Ø{{process.runout_dia_in:.3dot}}; the tips between F and R." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.tips_dia_mm}}"
-inspection = "F to R {{cad.pinion_rear_width_min_in:.3dot}}–{{cad.pinion_rear_width_max_in:.3dot}} (micrometer over the two faces at the rim). If long: the blade .001 toward the tailstock, plunge again. If short: scrap; a new piece from Setup 1."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.pinion_rear_width_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -649,6 +647,8 @@ instruction = "Touch the AR tool on the faced end's rim, DRO Z0. The run-out: fr
 settings = "lathe-ar-light-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.tips_dia_mm}}"
+inspection = "F to R {{cad.pinion_rear_width_min_in:.3dot}}–{{cad.pinion_rear_width_max_in:.3dot}} (micrometer over the two faces at the rim, R open now). If long: the P1 blade again, its tailstock-side face .001 toward the tailstock, plunged to Ø{{process.runout_dia_in:.3dot}}. If short: scrap; a new piece from Setup 1."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.pinion_rear_width_band_mm}}" }]
 
 [[setups]]
 machine_kind = "other"
@@ -673,7 +673,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "The piece in the head as Holding. Lever indicator on its base on the table: on the tips near F, then on the .375 near the jaws, as the head turns one full turn by its crank."
-inspection = "Each reads {{process.tir_in:.3dot}} total or less (the teeth's runout to the journal: {{cad.tips_runout_max_mm:in.3dot}} TIR). If over: tailstock back, a layer of aluminium foil under the jaw at the high reading; centre in, indicate both again."
+inspection = "Each reads {{process.tir_in:.3dot}} total or less, 25 divisions of the 0.001 mm dial (the teeth's runout to the journal: {{cad.tips_runout_max_mm:in.3dot}} TIR). If over: tailstock back, a layer of aluminium foil under the jaw at the high reading; centre in, indicate both again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
 [[setups.operations]]
@@ -698,7 +698,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped (`M5`): the 7/8 stub arbor in the 3/4 R8 collet, the #7 cutter on it between its spacers, teeth leaning clockwise seen from above (they cut with `M3`), nut tight. Mike the cutter across the flat sides of its teeth, inside the form: write w. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand."
-inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} total or less. If over: cutter off; wipe its faces, the spacers and the arbor's shoulder; mount and read again."
+inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} total or less (25 divisions). If over: cutter off; wipe its faces, the spacers and the arbor's shoulder; mount and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
 [[setups.operations]]
@@ -733,7 +733,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is outside its band: stop. Mike D again, check the cutter is the #7 and the Z0 and Y0 arithmetic, and set Y0 again from a tooth tip on the leaf; never shift Y0 by W. Then run space 3 again and read W again."
+instruction = "If W is over its band: mike D again, check the cutter is the #7 and the Z0 and Y0 arithmetic, set Y0 again from a tooth tip on the leaf (never shift Y0 by W); run space 3 again, read W again. If W is under: stop; mike D and check the Y0 arithmetic. If Y0 was set wrong and the spaces are past {{cad.tips_plunge_max_mm:in.4dot}} deep: scrap; a new piece from Setup 1. If Y0 was right: on to space 15."
 
 [[setups.operations]]
 instruction = "After the last space, spindle stopped, the cutter clear: tailstock back, the piece out of the head's chuck."
@@ -849,7 +849,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "The Ø{{process.pin_in:.3dot}} pin laid along a space at the top, in the teeth's free .10 by R, a dab of {{fluid.centre}} under it. Lever indicator on its base, stylus on the pin's top beside R: rock the chuck for the high reading. The pin to the space nearest each jaw in turn, each brought to the top; adjust the jaws in opposite pairs, tighten evenly."
-inspection = "Four readings within {{process.indicate_in:.4dot}}. If not: adjust the jaws and read again."
+inspection = "Four readings within {{process.indicate_in:.4dot}} (12 divisions). If not: adjust the jaws and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.indicate_mm}}"] }]
 
 [[setups.operations]]
@@ -1039,7 +1039,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped (`M5`): the #7 cutter on the stub arbor as Setup 4, teeth leaning clockwise seen from above. Mike the cutter across the flat sides of its teeth, inside the form: write w. Lever indicator on its base on the head, stylus on a tooth's flat side: one turn by hand."
-inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} total or less. If over: cutter off; wipe its faces, the spacers and the arbor's shoulder; mount and read again."
+inspection = "Side to side {{process.cutter_side_tir_in:.3dot}} total or less (25 divisions). If over: cutter off; wipe its faces, the spacers and the arbor's shoulder; mount and read again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.cutter_side_tir_mm}}"] }]
 
 [[setups.operations]]
@@ -1067,8 +1067,8 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Unlock the head's spindle; crank one full turn of the piece, back to the same hole; lock. Lever indicator on its base on the table, on the tips near F, then on the journal by the jaws."
-inspection = "Each reads {{process.tir_in:.3dot}} total or less. If over: jaws snug, a layer of aluminium foil under the jaw at the high reading, tighten; re-pick the space and indicate again."
+instruction = "Unlock the head's spindle; crank one full turn of the piece, back to the same hole; lock. Lever indicator on its base on the table, on the front stub by the tailstock's centre, then on the journal by the jaws."
+inspection = "Each reads {{process.tir_in:.3dot}} total or less (25 divisions). If over: jaws snug, a layer of aluminium foil under the jaw at the high reading, tighten; re-pick the space and indicate again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.tir_mm}}"] }]
 
 [[setups.operations]]
@@ -1076,7 +1076,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Here only after a tight spot in Op 410. The fitted pinion has .0005 of room: {{cad.tips_plunge_fit_min_mm:in.4dot}} (the first deepening) to {{cad.tips_plunge_max_mm:in.4dot}} MAX. The cutter at Y{{process.y_index_in:.4dot}}: `G10 L20 P1 Y<{{process.y_index_in:.4dot}} − s>`, s {{process.deepen_first_in:.4dot}} the first time, {{process.deepen_in:.4dot}} after. Run pd-transgear-knob-shaft-01-teeth on all 15 spaces as Setup 4; the rough pass cuts air. Write the new depth down: the last + s."
+instruction = "Here only after a tight spot in Op 410. The fitted pinion has .0005 of room: {{cad.tips_plunge_fit_min_mm:in.4dot}} (the first deepening) to {{cad.tips_plunge_max_mm:in.4dot}} MAX. The new depth: the last + s, s {{process.deepen_first_in:.4dot}} the first time, {{process.deepen_in:.4dot}} after. The cutter at Y{{process.y_index_in:.4dot}}: `G10 L20 P1 Y<{{process.y_index_in:.4dot}} − (new − {{process.first_pass_in:.4dot}})>`: the file's Y{{process.first_pass_in:.4dot}} lands at the new depth. Spindle in gear. Run pd-transgear-knob-shaft-01-teeth on all 15 spaces as Setup 4. Write the new depth down."
 inspection = "Depth {{cad.tips_plunge_max_mm:in.4dot}} MAX below the nominal tips: the depth written never past it; the last s only reaches it."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = ["{{cad.tips_plunge_fit_min_mm}}", "{{cad.tips_plunge_max_mm}}"] }]
 fluid = "mill_hss"
@@ -1140,7 +1140,7 @@ drilling = "none"
 sizing = "other"
 instruction = "The journal along the V of one V-block on the surface plate, the rear end at the block's end, held down in the V by hand. The Ø{{process.pin_in:.3dot}} pin along the top space; lever indicator on its base on the plate, stylus on the pin's top: zero it. Turn the part one space at a time, the pin in the top space each time: 15 readings."
 diagram = { file = "diagrams/runout.svg", alt = "To scale: the journal along the V of one V-block on the surface plate, the teeth past its end, the Ø{{process.pin_in:.3dot}} pin in the top space, the lever indicator's stylus on the pin's top." }
-inspection = "All 15 within {{cad.tips_runout_max_mm:in.3dot}} total (the drawing's runout to A). If over: scrap; a new piece from Setup 1."
+inspection = "All 15 within {{cad.tips_runout_max_mm:in.3dot}} total, 51 divisions (the drawing's runout to A). If over: scrap; a new piece from Setup 1."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{cad.tips_runout_max_mm}}"] }]
 
 [[setups.operations]]
