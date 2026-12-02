@@ -171,6 +171,7 @@ PNG = OUTPUTS.png
 # prints the reamer's size and the axle as its gauge.  The spigot is a
 # reference size turned to the drum's bore at the clearance note 2 prints.
 # The declarations print nothing.
+_SELF = "draw_mg_magnifying_wheel"
 _G = "mg_magnifying_wheel_geom"
 _RG = "_mg_wheel_rim_geometry"
 _REQ_PLACES = {
@@ -475,7 +476,7 @@ requirement(
     "bore",
     kind="hole",
     faces=(CylinderFace(BORE_DIA),),
-    requirements=("dia", "process"),
+    requirements=("dia", "process", "finish_ra"),
     fields={
         "at": ([0.0, 0.0, HUB_BACK_Z], ((_G, "HUB_BACK_Z"),)),
         "axis": ([0.0, 0.0, -1.0], ("__frame__",)),
@@ -484,8 +485,10 @@ requirement(
             ((_G, "BORE_DIA"), ("mg_wheel_group", "WHEEL_BORE_MAX")),
         ),
         "nominal_dia": (BORE_DIA, ((_G, "BORE_DIA"),)),
-        "thru": (True, ("DRAWING_DIMENSIONS",)),
-        "process": ("ream", ("DRAWING_NOTES",)),
+        # REAM THRU prints in the bore's callout, the Ra on its symbol.
+        "thru": (True, ((_SELF, "BORE_CALLOUT"),)),
+        "process": ("ream", ((_SELF, "BORE_CALLOUT"),)),
+        "finish_ra": (_spec.SURFACE_FINISHES[0].roughness_um, ("SURFACE_FINISHES",)),
         "mate": (_spec.AXLE_NUMBER, ("AXLE_NUMBER", "DRAWING_NOTES")),
     },
     precision={"dia": _REQ_PLACES["BoreDiaDim"]},
@@ -506,8 +509,8 @@ requirement(
             ((_G, "TIE_HOLE_DIA"), (_G, "UNIT"), "DRAWING_PRECISION"),
         ),
         "nominal_dia": (TIE_HOLE_DIA, ((_G, "TIE_HOLE_DIA"),)),
-        "thru": (True, ("DRAWING_DIMENSIONS",)),
-        "process": ("drill", ("DRAWING_DIMENSIONS",)),
+        "thru": (True, ((_SELF, "TIE1_CALLOUT"),)),
+        "process": ("drill", ((_SELF, "TIE1_CALLOUT"),)),
         "station_x": (
             limits(TIE1_X, _REQ_PLACES["Tie1X"], unit=_UNIT),
             ((_G, "TIE1_X"), (_G, "TIE1_PLACES"), (_G, "UNIT"), "DRAWING_PRECISION"),
@@ -557,7 +560,7 @@ requirement(
             ),
         ),
         "depth_nominal": (TIE1_CDRILL_DEPTH, ((_G, "TIE1_CDRILL_DEPTH"),)),
-        "process": ("drill", ("DRAWING_DIMENSIONS",)),
+        "process": ("drill", ((_SELF, "TIE1_SECTION_SUFFIX"),)),
     },
     precision={
         "dia": _REQ_PLACES["Tie1CdrillDia"],
@@ -581,6 +584,8 @@ requirement(
             ((_G, "TIE_HOLE_DIA"), (_G, "UNIT"), "DRAWING_PRECISION"),
         ),
         "nominal_dia": (TIE_HOLE_DIA, ((_G, "TIE_HOLE_DIA"),)),
+        "thru": (True, ((_SELF, "TIE2_CALLOUT"),)),
+        "process": ("drill", ((_SELF, "TIE2_CALLOUT"),)),
         "from_spoke_deg": (TIE2_FROM_SPOKE_DEG, ("TIE2_FROM_SPOKE_DEG",)),
         "from_spoke_tol_deg": (
             angular_band_deg(unit=_UNIT),
