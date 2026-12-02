@@ -528,8 +528,8 @@ drilling = "none"
 sizing = "other"
 instruction = "Saw the pieces in the table 'Pieces' (rule): from the 2-5/8 bar one 2.40 in; from the 3/4 bar one 1.5 in and one 2.0 in; from the 5/8 C675 bar one 1.5 in and two 2.5 in. The 3 in bars are used whole. Tag each piece with its gears."
 feed = "saw arm lowered by hand"
-inspection = "The 2-5/8 piece 2.36–2.50 by the rule. Under 2.36: saw another 2.40 from the bar (T108 would lack its .80 in the jaws)."
-gauge_checks = [{ gauge = "steel-rule-48", band_mm = [59.944, 63.5] }]
+inspection = "The 2-5/8 piece 2.36–2.50, calipers. Under 2.36: saw another 2.40 from the bar (T108 would lack its .80 in the jaws)."
+gauge_checks = [{ gauge = "calipers", band_mm = [59.944, 63.5] }]
 
 [[setups]]
 machine_kind = "lathe"
