@@ -153,8 +153,6 @@ feed_unit = "in/rev"
 description = "C36000 free-machining brass (360-H02, extruded), flat bar, 3/8 x 1-1/4 in"
 [stock.c360-square-5mm-key]
 description = "C36000 brass key stock, DIN 6880 undersized, square bar, 5 x 5 mm"
-[stock.c260-sheet-063-6x6]
-description = "C26000 ultra-formable brass sheet, .063 x 6 x 6 in (McMaster-Carr 8956K455)"
 # The pen hanger tries its slots on a finished pen rod; the pen rod turns its
 # pivot to a finished pen V-block's bore.
 [tools.pn-pen-rod-try-rod]

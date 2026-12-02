@@ -23,6 +23,7 @@ STEMS = (
     "ch_rocker_strap",
     "dt_cone_gear_tl_phasing_comb",
     "dt_pinion_spring",
+    "fr_nameplate",
     "ms_stick",
     "pd_platen",
     "pd_platen_clip",

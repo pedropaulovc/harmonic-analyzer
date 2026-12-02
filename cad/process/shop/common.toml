@@ -1187,3 +1187,7 @@ description = "C36000 free-machining brass (360-H02, extruded), round bar, 7/8 i
 # and pn_pen_hanger_pin (MHA-PN-08), both sawn from the on-hand 3 ft O1 rod.
 [stock.drill-rod-1-16]
 description = "Drill rod (O1 or W1 tool steel, annealed, ground), round bar, 1/16 in"
+# Moved here from pn.toml (2026-12-01): shared by pn_pen_hanger (MHA-PN-02, its
+# U-guide strip) and fr_nameplate (MHA-FR-04, its 2.20 in strip).
+[stock.c260-sheet-063-6x6]
+description = "C26000 ultra-formable brass sheet, .063 x 6 x 6 in (McMaster-Carr 8956K455)"

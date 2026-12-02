@@ -65,6 +65,39 @@ description = "Steel number stamp set, characters about .14 in high"
 [tools.tap-10-32-bottoming-pulley]  # MHA-FR-01 10-32 UNF ↧ 1.81 from the spot face; MHA-FR-02 10-32 UNF ↧ 1.81 from the spot face
 description = "#10-32 UNF bottoming pulley tap, 6 in overall, 4 flutes (Regal 015326AS)"
 
+# --- MHA-FR-04 nameplate (cad/process/fr_nameplate) ---------------------------
+# The plate is cut from the owned .063 C26000 sheet (stock.c260-sheet-063-6x6,
+# common.toml: McMaster-Carr 8956K455, "ultra-formable", so not the half-hard
+# strip the c260-h02 records name). Its outline and holes run the sheet parts'
+# 1/16 downcut end mill (common.toml tools.endmill-carbide-3fl-1-16-downcut) at
+# the maker's own brass figures, which Harvey's table gives for the alloy
+# family (Copper Zinc alloys, C2xxxx), not by temper: the same 2800 rpm and
+# .000643 in/tooth (5.4 in/min) as settings.endmill-carbide-3fl-1-16-downcut-c260,
+# each level held to Harvey's .5 x D by the plan.
+[settings.endmill-carbide-3fl-1-16-downcut-c260-soft]
+fluid = "mill"
+tool = "endmill-carbide-3fl-1-16-downcut"
+material = "c260-soft-sheet"
+rpm = 2800
+chip_load_mm_per_tooth = 0.0163286  # .000643 in; 2800 x 3 x .000643 = 5.4 in/min
+flutes = 3
+feed_unit = "in/min"
+# The etch supplies (owner ruling 2026-11-20, #2313 "A": the field is etched
+# through a resist; supplies #3168; the products are the planner's default,
+# confirmed 2026-12-01). Ownership: cad/config/shop-equipment/consumables.toml,
+# same keys.
+[tools.ferric-chloride-mg-415]
+description = "MG Chemicals 415 ferric chloride etchant, ready to use, 945 mL bottle (415-1L)"
+short = "ferric chloride"
+[tools.press-n-peel-blue]
+description = "Techniks Press-n-Peel Blue toner transfer film, 8.5 x 11 in sheets (PNPB20)"
+short = "transfer film"
+[tools.acetone]
+description = "Acetone, hardware-store grade"
+[tools.packing-tape-clear]
+description = "Clear polypropylene packing tape, 2 in wide"
+short = "packing tape"
+
 # --- Stock the process plans name (stock_refs) ---------------------------------
 # One record per cad/config/shop-equipment/stock-*.toml key a plan names, so
 # prechips can check each plan's stock_refs. Description only: the ownership

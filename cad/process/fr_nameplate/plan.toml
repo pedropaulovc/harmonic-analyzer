@@ -1,27 +1,664 @@
-# Placeholder process plan (owner 2026-11-19): the tools this part needs, from
-# quotes-2026-11-17-rev3.xlsx, until its traveler is written. Not enrolled in
-# _process_plans.TRAVELER_STEMS; see cad/process/README.md, "Placeholder plans".
+# Nameplate MHA-FR-04 (qty 1): the maker's plate, .063 C26000 brass sheet,
+# its outline and four Ø.120 holes cut on the CNC mill, its field etched
+# .008-.012 through a toner resist (owner ruling 2026-11-20, #2313 "A"),
+# blackened, the letters and border left proud and polished.
+#
+# Route chosen for speed:
+# Setup 1, bench and saw: mike the owned 6 x 6 sheet (stock-bought.toml
+#   c260-sheet-063-6x6, McMaster-Carr 8956K455) and saw a 2.20 in strip off
+#   one edge, the sheet between scrap boards in the miter saw's vise (as
+#   ms_stop_plate saws its sheet). The strip keeps the sheet's full 6 in
+#   length and three factory edges.
+# Setup 2, PM-30MV: the spoil plate (fixtures.sheet-spoil-plate) on 1 in
+#   parallels across the vise jaws; the strip bonded to it on blue painter's
+#   tape both faces with CA glue between (the platen clip's hold, owner
+#   2026-11-23), factory long edge toward the fixed jaw, left end flush with
+#   the plate's left end. G54: X0 the plate's left end, Y0 the fixed jaw's
+#   face, Z0 the plate top. fr-nameplate-01-sheet (cam:fr_nameplate,
+#   cad/process/fr_nameplate/cam.py) runs the 1/16 downcut end mill (T1) in
+#   three equal levels, the last .004 into the spoil plate: each hole plunged
+#   near its centre and opened by one circle to the drilled band's middle,
+#   then the outline, traced from the drawing's DXF loop, cut round once.
+# Setup 3, bench: free the plate, deburr, check it.
+# Setup 4, bench: polish the face, iron on the laser-printed resist
+#   (fr-nameplate-resist.dxf, already widened .010 an edge for the etch's
+#   undercut), stop out the edges and hole walls with the black enamel and
+#   the back with packing tape, etch in ferric chloride to depth.
+# Setup 5, bench: strip the resist, blacken the face with Brass Black, rub
+#   the border and letters bright again on 600 paper and polish.
+#
+# The holes are interpolated, not drilled with the placeholder's #31: one
+# tool, no drill grabbing the bonded sheet as it breaks through; the
+# drawing's Ø.120 +.004/0 is the title block's drilled-hole band, which the
+# circle's middle (.122) holds. The #31 leaves the plan.
+#
+# Etch first or cut first: the plate is cut first, because the mill cannot
+# pick a zero off etched artwork, while the printed film registers to the
+# plate's own edges by eye (the border is .10-.14 wide; a film 1/64 off is
+# not seen). The price is that the etchant must be kept off the cut edges
+# and the hole walls (an unmasked wall etched at 1:1 would grow each hole
+# .020 and narrow the plate .020, both out of their bands): the enamel
+# stop-out, and the tape on the back.
+#
+# Etch time is not on record for this brass in this etchant (the maker
+# gives no rate; #3168 asks for a logbook test etch): Op "trial piece"
+# etches the strip's own offcut first and times it to the nominal .010, so
+# the plate is etched for a measured time and then read.
+#
+# To order: the 1/16 downcut end mill, the pin gauges, the ferric chloride,
+# the transfer film, the acetone, the packing tape, the black enamel, Brass
+# Black with its Cleaner-Degreaser and Barricade oil, the 600 paper and the
+# Simichrome. The spoil plate is to make from owned stock. The sheet
+# assumes a laser printer (toner) is at hand to print the film; an inkjet
+# print does not transfer.
+#
+# Material and stock lines name the one sheet the plate is cut from, the
+# owned McMaster-Carr 8956K455 (its temper, H02, from that item's page, cited
+# in stock-bought.toml); the drawing's title block reads only "Brass", so
+# the part spec's reference SKU (OnlineMetals 23624) is not printed.
+#
+# NC (cam:fr_nameplate): fr-nameplate-01-sheet. The program name, the
+# [parameters] and the milling_cuts name are a contract with the recipe.
 title = "Nameplate"
-part = "MHA-FR-04 Nameplate"
-revision = "placeholder"
-material = "Brass sheet, .063 in C260 (C26000 cartridge brass; OnlineMetals 23624)"
-stock = "To be written"
+part = "{{cad.drawing_number}}"
+revision = "{{cad.revision}}"
+material = "C26000 cartridge brass sheet, H02 (half hard), .063 in (drawing: {{cad.material_name}})"
+material_key = "c260-soft-sheet"
+milling_material = "brass"
+stock = "Qty {{process.quantity:g}}. The 6 x 6 in sheet, McMaster-Carr 8956K455: one {{process.blank_y_in:.2dot}} x {{process.blank_x_in:.2dot}} in strip sawn off one edge."
 shop = "../shop"
+stock_refs = ["c260-sheet-063-6x6"]
+standing = true
+
+[[notes]]
+title = "This job"
+rows = [
+  ["Rest of the sheet", "About 3.7 x 6 in is left after the saw cut: keep it for MHA-PD-12 and MHA-PN-02, and for a second plate if this one is scrapped."],
+  ["Artwork", "fr-nameplate-resist.dxf, in the release bundle's pdf folder beside the drawing: its outer loop is the plate's outline, its inner loops the resist over the border, the letters and the scroll ornament between the two lines."],
+  ["Printer", "The film takes a laser printer's or photocopier's toner; an inkjet print does not transfer."],
+]
+
+[cad]
+file = "../../out/features/fr_nameplate/features.toml"
+adapter = "drilled_block"
+part = "fr-nameplate"
+
+[parameters]
+quantity = 1
+# The strip: the sheet's full 6 in along X, 2.20 in sawn across, .063 as
+# bought (model X, Y, Z).
+blank_x_in = 6.0
+blank_y_in = 2.2
+blank_z_in = 0.063
+blank_length_mm = 152.4
+blank_width_mm = 55.88
+# The saw cut, on a scribed line, may wander this far (the platen clip's
+# 1/16 in): the strip is accepted 2.14-2.26 wide.
+saw_error_mm = 1.5875
+blank_width_min_in = 2.14
+blank_width_max_in = 2.26
+# The sheet's thickness as bought: .063 ±.003 (ASTM B248, as pn_pen_hanger
+# reads the same sheet), inside the drawing's .063 ±.005.
+sheet_thickness_min_mm = 1.524
+sheet_thickness_max_mm = 1.6764
+# --- Layout on the spoil plate (work X/Y) ---
+# The plate's left edge this far in from the strip's left end (X0), its top
+# edge this far from Y0 (the fixed jaw's face).
+part_left_x_mm = 5.08
+part_margin_y_mm = 5.08
+# What is left of the strip in front of the plate's bottom edge and right
+# of its right edge (the recipe recomputes both).
+blank_front_margin_mm = 5.334
+blank_right_margin_mm = 46.99
+# The spoil plate (fixtures.sheet-spoil-plate): the 1/2 x 6 in bar's 6 in
+# width along the jaws, its sawn 5 in length across them.
+plate_length_mm = 152.4
+plate_width_mm = 127.0
+plate_thickness_mm = 12.7
+plate_from_x_mm = 0.0
+plate_to_x_mm = 152.4
+# The cut along X: from the cutter's edge left of the plate's left edge to
+# its edge right of the right edge; and its way in beyond the spoil plate's
+# left end (machine capacity).
+sheet_from_x_mm = 4.2926
+sheet_to_x_mm = 106.1974
+entry_overhang_mm = 2.5748
+# The hold (owner 2026-11-23, the platen clip's): ScotchBlue 2090 on the
+# plate and on the strip's underside, GH1200 thick CA glue between. Stack
+# and band are the shop record's (consumables.hold-painters-tape-ca: .011
+# nominal, .009-.013); its strengths the stresses accepted for the hold.
+tape_stack_mm = 0.28
+tape_stack_min_mm = 0.23
+tape_stack_max_mm = 0.33
+bond_accepted_shear_mpa = 0.6
+bond_accepted_tensile_mpa = 0.6
+# The pieces the cut leaves on the tape (the recipe recomputes each): the
+# nameplate less its holes, and the rest of the strip round it.
+plate_bond_area_mm2 = 4517.314
+waste_bond_area_mm2 = 3968.631
+blank_area_mm2 = 8516.112
+# The cutter's tip .004 in into the spoil plate (Z0 its top), at least
+# through_margin_min_mm below the thinnest sheet's underside on the thinnest
+# stack, no deeper than spoil_cut_max_mm. The depth runs from the thickest
+# sheet's top on the thickest stack (.013 + .066) to the tip in level_count
+# equal levels, each at most Harvey's .5 x D slotting depth (SF_896200):
+# 2.108 / (.5 x 1.5748) = 2.68, so three levels of .7027 mm (.0277 in).
+sheet_tip_z_mm = -0.1016
+sheet_tip_into_plate_mm = 0.1016
+through_margin_min_mm = 0.2
+spoil_cut_max_mm = 0.254
+sheet_depth_mm = 2.108
+level_depth_max_fraction = 0.5
+level_count = 3
+level_depth_mm = 0.7027
+# The 1/16 end mill (shop tools.endmill-carbide-3fl-1-16-downcut
+# diameter_mm; the recipe checks it).
+sheet_cutter_dia_mm = 1.5748
+# The holes' finish circle cuts the middle of the drilled band, Ø.120
+# +.004/0.
+hole_dia_target_mm = 3.0988
+# Plunges into the sheet near each hole's centre at a quarter of the cutting
+# feed (the platen clip's).
+plunge_feed_fraction = 0.25
+plunge_feed_mm_min = 34.29
+# Machine-capacity inputs (mm): heights above the mill table, tool lengths
+# from spindle nose to tip.
+vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
+vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
+vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
+parallel_height_mm = 25.4        # 1 in parallels (shop-equipment fixtures.parallels-lms-6745).
+# The jaw tops above the plate top: jaw height - parallels - plate (recomputed).
+jaw_top_over_plate_mm = 6.8453
+# The collet's nose over the jaw tops with the tip at the cut, at the least
+# stickout: stickout + tip height - jaw top (recomputed).
+collet_over_jaw_mm = 12.1031
+plate_overhang_mm = 0.0
+r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm (as the base-bar plan).
+# The 1/16 end mill on its 1/8 shank, 1-1/2 in overall: 3/4 to 1 in out of
+# the 1/8 collet, so the collet's nose stays above the jaw tops at the cut.
+em_projection_min_mm = 19.05
+em_projection_max_mm = 25.4
+# --- The etch ---
+# The trial piece is etched and read every trial_interval_min minutes; the
+# plate's first immersion is the trial's time to .010 less this share, so
+# the first reading lands short of the band's top, never past it.
+trial_interval_min = 10
+first_etch_percent = 80
+# fr-nameplate-01-sheet's cycle time, rounded up (cam:fr_nameplate's
+# cycle_times.json; the recipe checks it).
+run_minutes = 9
+# The etchant's ceiling (MG Chemicals 415: never over 131 °F).
+etch_temp_max_f = 131
+# The enamel's cure before the etch (Rust-Oleum SRT-01: fully dry in 24 h).
+enamel_cure_h = 24
 
 [[tools]]
-id = "drill-31"
-name = "#31 drill"
-ref = "drill-31"  # Drills #31
+id = "saw"
+name = "Evolution miter saw; two scrap boards"
+ref = "saw-evolution-14"
 
-# The 2026-11-19 cross-check's V engraving bit (.028 ALL ENGRAVING) and the
-# 1/8 and 1/16 end mills (.016 SUNK FIELD, its corners) left with those
-# features: owner ruling 2026-11-20 (Pedro), #2313 ("A") etches the field
-# through a resist. The etching supplies are #3168.
+[[tools]]
+id = "square"
+name = "12 in combination square"
+ref = "combination-square-starrett-c11h-12"
+
+[[tools]]
+id = "file"
+name = "8 in smooth file"
+short = "smooth file"
+ref = "jig-files"
+
+[[tools]]
+id = "plate"
+name = "Spoil plate"
+ref = "sheet-spoil-plate"
+description = "Spoil plate 6 x 5 x 1/2 in 6061, made beforehand: a 5 in length sawn off 1/2 x 6 in 6061 bar, sawn ends deburred, top as supplied"
+
+[[tools]]
+id = "tape"
+name = "Blue painter's tape"
+ref = "tape-scotchblue-2090"
+description = "ScotchBlue Original Multi-Surface 2090 painter's tape, 1.41 in wide: on the plate and on the strip's underside"
+
+[[tools]]
+id = "glue"
+name = "CA glue, thick"
+ref = "ca-glue-gh1200"
+description = "GH1200 CA super glue, the 1500 cps thick bottle: the bead between the plate's tape and the strip's tape"
+
+[[tools]]
+id = "accelerator"
+name = "CA accelerator"
+ref = "ca-accelerator-starbond"
+description = "Starbond CA glue accelerator spray: misted on the strip's tape so the glue sets at once"
+
+[[tools]]
+id = "em-sixteenth"
+name = "1/16 in carbide downcut end mill"
+ref = "endmill-carbide-3fl-1-16-downcut"
+# Harvey Tool 896262: left-hand spiral, right-hand cut: its helix pushes the
+# sheet onto the tape.
+axial_direction = "down"
+
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
+
+[[tools]]
+id = "deburr"
+name = "Deburring set"
+ref = "deburring-set"
+
+[[tools]]
+id = "pin-gauges"
+name = "Pin gauges .120 and .124 minus"
+ref = "pin-gauges-minus"
+
+[[tools]]
+id = "snips"
+name = "Aviation snips"
+ref = "aviation-snips-straight"
+
+[[tools]]
+id = "surface-plate"
+name = "Surface plate"
+ref = "surface-plate"
+
+[[tools]]
+id = "wetordry"
+name = "600 grit wet-or-dry paper"
+ref = "wetordry-paper-600"
+
+[[tools]]
+id = "film"
+name = "Press-n-Peel Blue transfer film"
+ref = "press-n-peel-blue"
+
+[[tools]]
+id = "acetone"
+name = "Acetone"
+ref = "acetone"
+
+[[tools]]
+id = "packing-tape"
+name = "Clear packing tape, 2 in"
+ref = "packing-tape-clear"
+
+[[tools]]
+id = "enamel"
+name = "Rust-Oleum Flat Black 376855 enamel"
+ref = "black-alkyd-enamel"
+
+[[tools]]
+id = "swabs"
+name = "Cotton swabs"
+ref = "cotton-swabs"
+
+[[tools]]
+id = "etchant"
+name = "MG Chemicals 415 ferric chloride"
+ref = "ferric-chloride-mg-415"
+
+[[tools]]
+id = "brass-black"
+name = "Birchwood Casey Brass Black"
+ref = "brass-black-birchwood-casey"
+
+[[tools]]
+id = "cleaner-degreaser"
+name = "Birchwood Casey Cleaner-Degreaser"
+ref = "cleaner-degreaser-birchwood-casey"
+
+[[tools]]
+id = "oil"
+name = "Barricade oil"
+ref = "barricade-birchwood-casey"
+
+[[tools]]
+id = "polish"
+name = "Simichrome polish"
+ref = "metal-polish-simichrome"
 
 [[setups]]
 machine_kind = "other"
-machine = "To be written"
-title = "Traveler to come"
+title = "Bench and saw: check the sheet, saw the strip"
+uses = ["plate"]
+machine = "Bench / saw"
+indexing = "none"
+diagram = { file = "diagrams/blank.svg", alt = "To scale: the 6 x 6 in sheet with the strip marked off one edge, {{process.blank_y_in:.2dot}} wide and the sheet's full 6 in long, the scribed line and the saw's kerf on the far side of it; the strip's factory long edge marked BACK and its left end marked LEFT; the rest of the sheet kept." }
+envelope = "other"
+vise_hold = "other"
+beam = "other"
 
 [[setups.operations]]
-instruction = "Process not written yet."
+instruction = "Mike the sheet at three places along its straightest factory edge (Op 20 marks it BACK), 1/2 in in."
+inspection = "Every reading {{process.sheet_thickness_min_mm:in.3dot}}–{{process.sheet_thickness_max_mm:in.3dot}}. If one is outside: this is not the .063 sheet, and the route stops here (the cut's depth and the floor left under the etched field count on it)."
+gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.sheet_thickness_min_mm}}", "{{process.sheet_thickness_max_mm}}"] }]
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "square"
+drilling = "none"
+sizing = "other"
+instruction = "Pick the sheet's straightest factory edge: with a marker write BACK along it on the face that will go down, and LEFT at one end of it. Set the combination square's blade {{process.blank_y_in:.2dot}} out of its head and, the head run along the BACK edge, scribe a line the sheet's whole length with the blade's end."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "saw"
+drilling = "none"
+sizing = "other"
+feed = "saw arm lowered by hand"
+instruction = "Lay the sheet flat between the two scrap boards on the saw bed, all three against the fence and clamped in the saw's vise, the strip under the boards and the line just clear of the boards' ends, so the sheet cannot buckle. Saw just outside the line, on the side away from the BACK edge. The piece with the BACK edge is the strip."
+diagram = { file = "diagrams/saw.svg", alt = "Op 30, plan of the saw bed, to scale: the sheet flat between the two scrap boards against the fence, the saw vise's jaw on the boards, the strip under the boards with the scribed line just clear of their ends, and the blade, edge on, just outside the line on the side of the rest of the sheet." }
+inspection = "Strip {{process.blank_width_min_in:.2dot}} or more wide at both ends (calipers). If narrower: saw another strip off the rest of the sheet."
+gauge_checks = [{ gauge = "calipers", band_mm = [54.356, 57.404] }]
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "file"
+drilling = "none"
+sizing = "other"
+steps = [
+  { kind = "action", text = "Lay the strip on the spoil plate and file the saw burr off the sawn edge, the file flat on the plate." },
+  { kind = "check", text = "The strip lies flat on the spoil plate, marked face down: no end or corner rocks or stands up when pressed." },
+  { kind = "stop", text = "If a corner still stands: press it flat between thumb and plate; a kink that will not press out: saw a new strip off the rest of the sheet." },
+]
+
+[[setups]]
+machine_kind = "other"
+title = "CNC mill: bond the strip to the spoil plate; cut the holes and the outline"
+uses = ["plate", "accelerator", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
+indexing = "none"
+machine_ref = "pm-30mv"
+holding = "Spoil plate on 1 in parallels across the vise jaws, its back edge on the fixed jaw, centred along the jaws: the jaw tops stand {{process.jaw_top_over_plate_mm:in.3dot}} above the plate top, and at the least stickout the collet's nose passes {{process.collet_over_jaw_mm:in.2dot}} over them at the cut. The strip bonded to its top, marked face down: blue tape under its whole face, on the plate and on the strip, and a zigzag CA bead between (stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}); its LEFT end flush with the plate's left end, its BACK edge against a 1/8 in strip of the tape on the fixed jaw's face (so no glue reaches the jaw)."
+# Y0 is the fixed jaw's bare face: the strip's back edge stands .005 off it
+# on the jaw's tape strip, which the program does not need (it cuts from
+# G54, and the plate's top edge is .20 inside the strip).
+datum = "Program fr-nameplate-01-sheet. `G54`: X0 the spoil plate's left end, Y0 the fixed jaw's bare face (the spoil plate's back edge), Z0 the spoil plate's top, bare in front of the tape; +Y toward the fixed jaw. The file works {{process.tape_stack_mm:in.3dot}} above Z0 for the tape stack, starting each cut over the thickest stack ({{process.tape_stack_max_mm:in.3dot}}) and ending {{process.sheet_tip_into_plate_mm:in.3dot}} into the spoil plate. The nameplate's left edge at X {{process.part_left_x_mm:in.3dot}}, its top edge at Y −{{process.part_margin_y_mm:in.3dot}}. After homing again (the standing page says when): check that the strip has not moved or lifted on its bond. If it moved before the file has cut: bond it again (Op 160). If it moved after: the strip is scrap; Setup 1 again."
+diagram = { file = "diagrams/sheet.svg", alt = "Plan of the spoil plate in the vise, to scale: the plate's blue tape, two strips along the jaws, and the brass strip on it against the fixed jaw, flush with the plate's left end; the nameplate's outline and four holes in it, top edge toward the fixed jaw; the 1/16 in end mill at fr-nameplate-01-sheet's first plunge, in the left hole nearest the moving jaw. A section across the jaws: the spoil plate on a 1 in parallel at each jaw, its back edge on the fixed jaw, the strip on its tape stack on top, the jaw tops above it." }
+# Top: the thickest sheet on the thickest tape stack; deepest: the cutter's
+# tip, .004 into the spoil plate.
+envelope = { x_span_mm = ["{{process.blank_length_mm}}", "{{process.entry_overhang_mm}}"], y_span_mm = ["{{process.blank_width_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{process.tape_stack_max_mm}}", "{{process.sheet_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{process.sheet_tip_z_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_min_mm}}"] }
+vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.plate_width_mm}}", along_jaws_mm = "{{process.plate_length_mm}}", part_height_mm = "{{process.plate_thickness_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.plate_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
+beam = { axis = "x", hold = "plate", extent_mm = [0, "{{process.blank_length_mm}}"], seat = "spoil plate", seat_mm = ["{{process.plate_from_x_mm}}", "{{process.plate_to_x_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "strip", kind = "part", area_mm2 = "{{process.blank_area_mm2}}", width_mm = "{{process.blank_width_mm}}" }] } }
+
+[[setups.operations]]
+instruction = "Spoil plate on the 1 in parallels across the jaws, its back edge on the fixed jaw, centred along the jaws; close the vise and tap the plate down onto the parallels."
+
+[[setups.operations]]
+instruction = "`G54` X0 the spoil plate's left end, Y0 the fixed jaw's face: 3D probe."
+instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, touch the fixed jaw's face from the plate's side toward +Y, `G10 L20 P1 Y-.0549`. X: its ball .10 below the plate top, touch the spoil plate's left end toward +X, `G10 L20 P1 X-.0549`. Probe out."
+
+[[setups.operations]]
+instruction = "Mike the strip 1/2 in in from each end and write the two readings down: Op 140 subtracts them from its Z readings to find the tape stack."
+
+[[setups.operations]]
+instruction = "Clean: degrease the spoil plate's top and the strip's marked face with isopropyl alcohol on a clean rag; wipe each dry with a fresh rag."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "tape"
+drilling = "none"
+sizing = "other"
+instruction = "Tape the spoil plate: two strips of the blue tape (1.41 in wide) along the jaws, the plate's whole length, trimmed flush at both ends; the first against the fixed jaw, the second butted to it, never overlapped, no gap over 1/32. Seam 1.41 in from the fixed jaw; the tape ends 2.82 in from it, .62 past the brass strip. The plate in front of the tape stays bare."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "tape"
+drilling = "none"
+sizing = "other"
+steps = [
+  { kind = "action", text = "Tape the strip's whole marked face: two strips of the tape along its length, butted, trimmed flush with its edges and ends with a knife; the first flush with its sawn edge (seam .79 from the BACK edge, .62 off the plate's seam). Write BACK and LEFT again on the tape." },
+  { kind = "action", text = "Burnish both tapes down hard with the round back of a screwdriver handle: every strip, edges included. No bubble or lifted edge." },
+]
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "tape"
+drilling = "none"
+sizing = "other"
+instruction = "Tape the fixed jaw: knife a 1/8 in strip off the blue tape against a steel rule and lay it along the jaw's face over the plate's length, its lower edge down on the plate's tape. Glue squeezed out at the strip's BACK edge lands on it, not on jaw steel. It stays below the probe's touch (.10 below the jaw top) and above the plate's seat."
+
+[[setups.operations]]
+uses = ["glue"]
+steps = [
+  { kind = "action", text = "Thick CA on the plate's tape in the strip's place: a 1/16 zigzag bead, lines 3/4 in apart, from 1/16 in off the jaw's tape to 1/4 in inside the strip's sawn edge and ends; none on bare metal. Mist the accelerator on the strip's tape, two or three sprays." },
+  { kind = "action", text = "Within about 10 seconds: lower the strip, BACK edge on the jaw's tape, LEFT end on a steel rule held against the plate's left end (no sliding after). Press its whole face with a flat block 1 minute. Wait 5 minutes." },
+]
+
+[[setups.operations]]
+instruction = "3D probe, ball over the spoil plate's bare top in front of the tape: `G10 L20 P1 Z0`."
+
+[[setups.operations]]
+steps = [
+  { kind = "action", text = "Check, stack: 3D probe, ball over the strip's top 1/2 in in from each end; read Z. Stack = reading − that end's Op 70 thickness. Probe out; console `M6 T1` (1/16 in end mill, {{process.em_projection_min_mm:in.2dot}}–{{process.em_projection_max_mm:in.2dot}} out of the collet)." },
+  { kind = "check", text = "Both stacks {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}} and within .002 of each other." },
+  { kind = "stop", text = "If out of band or apart by more: Op 160, then this op again." },
+]
+
+[[setups.operations]]
+steps = [
+  { kind = "action", text = "Check, push test: jog Z up clear. With the heel of the hand push the strip hard along and across; try to lift each corner with a thumbnail." },
+  { kind = "check", text = "No movement, no creak, no lifted corner." },
+  { kind = "stop", text = "If it moves: Op 160, then Ops 140 and 150 again." },
+]
+
+[[setups.operations]]
+instruction = "If Op 140 or 150 stopped, or the strip was found moved before the file cut: jog Z up clear; the spoil plate stays in the vise. Free the strip with a thin blade under the plate's tape, worked along its length, peel all the tape off strip and plate, then Ops 80–120 again, Ops 130–150, and on to Op 170."
+
+# Three equal levels, the last with the tip into the spoil plate: the holes
+# plunged near their centres, the outline entered from the air beyond the
+# plate's left end. The last level cuts through both tapes and the glue, so
+# the nameplate and the waste round it each stay on their own tape.
+[[setups.operations]]
+speed_kind = "spindle"
+tool = "em-sixteenth"
+drilling = "none"
+sizing = "other"
+steps = [
+  { kind = "action", text = "Run fr-nameplate-01-sheet (`M6 T1`: set 2800, then Cycle Start; about {{process.run_minutes:d}} min): each hole plunged near its centre at a quarter feed and opened by one circle, then the outline cut round once from beyond the plate's left end. Three levels, the last {{process.sheet_tip_into_plate_mm:in.3dot}} into the spoil plate." },
+  { kind = "stop", text = "If the cut smokes or smells hot: Feed Hold; let the strip cool to a finger, then the file again." },
+]
+settings = "endmill-carbide-3fl-1-16-downcut-c260-soft"
+fluid = "mill"
+beam = { axis = "x", hold = "plate", extent_mm = [0, "{{process.blank_length_mm}}"], seat = "spoil plate", seat_mm = ["{{process.plate_from_x_mm}}", "{{process.plate_to_x_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "nameplate", kind = "part", area_mm2 = "{{process.plate_bond_area_mm2}}", width_mm = "{{cad.envelope_y_mm}}" }, { name = "waste", kind = "waste", area_mm2 = "{{process.waste_bond_area_mm2}}" }] } }
+milling_cuts = [
+  { name = "sheet", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.sheet_cutter_dia_mm}}", axial_doc_mm = "{{process.level_depth_mm}}", radial_woc_mm = "{{process.sheet_cutter_dia_mm}}", traverse_mm = ["{{process.sheet_from_x_mm}}", "{{process.sheet_to_x_mm}}"] },
+]
+
+[[setups]]
+machine_kind = "other"
+title = "Bench: free the plate, deburr, check"
+uses = ["plate"]
+machine = "Bench"
+indexing = "none"
+diagram = { file = "diagrams/inspect.svg", alt = "The nameplate, flat, to scale: its width and height over the edges, the calipers' jaws on the straight edges; its four holes with the pins each takes: the {{cad.hole_1_dia_min_in:.3dot}} minus pin goes in, the {{cad.hole_1_dia_max_in:.3dot}} minus pin does not." }
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+# One plate: the outline and the hole stations are the program's path
+# (cam:fr_nameplate checks the posted path against the drawing's bands), so
+# only the two overall sizes and the holes' diameter are gauged.
+inspection = [
+  "Width {{cad.outline_width_min_in:.2dot}}–{{cad.outline_width_max_in:.2dot}} and height {{cad.outline_height_min_in:.2dot}}–{{cad.outline_height_max_in:.2dot}} over the straight edges (calipers).",
+  "Each hole: the {{cad.hole_1_dia_min_in:.3dot}} minus pin goes in, the {{cad.hole_1_dia_max_in:.3dot}} minus pin does not.",
+  "Not gauged, the program's path: the corner shapes and each hole's {{cad.hole_1_edge_x_in:.2dot}} from its two edges.",
+]
+gauge_checks = [
+  { gauge = "calipers", band_mm = "{{cad.outline_width_band_mm}}" },
+  { gauge = "calipers", band_mm = "{{cad.outline_height_band_mm}}" },
+  { gauge = "pin-gauges-minus", band_mm = "{{cad.hole_1_dia_band_mm}}" },
+]
+
+[[setups.operations]]
+uses = ["snips"]
+instruction = "Peel the tape strip off the fixed jaw's face. Spoil plate out of the vise, on the bench. No solvent soak: the pieces come off by peeling. Waste first: slide a single-edge razor blade flat under the plate's tape at the waste's sawn edge, work it along, and peel the waste off with its tape. Snip its wide right-hand end, about 1.8 x 2.2 in, off the two thin rails with the aviation snips and peel its tape: it is Setup 4's trial piece."
+
+[[setups.operations]]
+uses = ["acetone"]
+steps = [
+  { kind = "action", text = "The nameplate: slide the blade flat under the plate's tape at a long edge and work it along the whole length a little at a time, so the tape, not the brass, bends. Never lever it up from one end." },
+  { kind = "action", text = "Lay it tape-up on the spoil plate, hold it down flat close to the peel line, and peel its tape back on itself, low and slow, along its length. CA spots: acetone on a rag. Tape film: isopropyl alcohol." },
+]
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "file"
+drilling = "none"
+sizing = "other"
+uses = ["deburr"]
+instruction = "Break the outline's edge on both faces, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, with the smooth file held at 45°, one light stroke along each edge and round each corner. Break each hole's edge on both faces with the deburring set's countersink, turned by hand a turn or two, no more. The face that was down on the tape is the rear face from here on: scribe an R on it."
+
+[[setups.operations]]
+uses = ["surface-plate"]
+steps = [
+  { kind = "action", text = "Measure the plate with the calipers and the pins: the setup's inspection lines. Lay it on the surface plate, each face down in turn." },
+  { kind = "check", text = "Sizes in the inspection lines; the plate does not rock on the surface plate." },
+  { kind = "stop", text = "If a size is out: scrap it, find the cause (cutter, `G54`, the strip's seat), then Setups 1 to 3 again with a strip off the rest of the sheet. If it rocks: press it flat on the surface plate with both thumbs and check again." },
+]
+
+[[setups]]
+machine_kind = "other"
+title = "Bench: resist, stop-out, etch"
+uses = ["surface-plate", "swabs"]
+machine = "Bench"
+indexing = "none"
+holding = "For the etch: a plastic or glass tray a little larger than the plate, never metal; the plate lies in it face up on the tape's own tabs, under 1/4 in of etchant."
+diagram = { file = "diagrams/etch.svg", alt = "Left, to scale: the plate's face with the resist on it, the border and the letters covered, the field bare; the enamel on the edges and in the four holes. Right, schematic section: the plate face up in the tray under the etchant, packing tape on its rear face, enamel on its edge, resist on the border and a letter, the field etched {{cad.field_depth_min_in:.3dot}}–{{cad.field_depth_max_in:.3dot}} deep between them." }
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "wetordry"
+drilling = "none"
+sizing = "other"
+steps = [
+  { kind = "action", text = "Polish the face (not the R side) and the trial piece's on 600 paper, wet, on the surface plate, until evenly bright. Wash with dish soap, rinse, dry; wipe with acetone. Hold by the edges." },
+  { kind = "check", text = "Rinse water sheets off the face without beading." },
+  { kind = "stop", text = "If it beads: wash and wipe again, then this check again." },
+]
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "film"
+drilling = "none"
+sizing = "other"
+instruction = "Open fr-nameplate-resist.dxf in a vector drawing program (Inkscape reads it). Fill its loops black, even-odd: the border, the letters and the ornament black, the field and the letters' counters clear. Mirror it left to right; laser-print it at 100 % on the film's dull side, darkest setting."
+inspection = "On the film the lettering reads backwards; the printed outline measures 3.93–3.97 x 1.77–1.81 (calipers laid on the film). If the size is off: print again at actual size, no fit to page."
+gauge_checks = [{ gauge = "calipers", band_mm = [99.82, 100.84] }]
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "film"
+drilling = "none"
+sizing = "other"
+uses = ["tape"]
+instruction = "Cut the film 1/4 in outside the printed outline. Lay the plate face up on a wood board and the film on it print down: the plate's edge shows through the film; bring the printed outline over it all round, and hinge the film to the board at one end with blue tape."
+
+[[setups.operations]]
+steps = [
+  { kind = "action", text = "A sheet of plain paper on top. Clothes iron, dry, at the polyester setting (275–325 °F): iron the whole plate with slow strokes and firm pressure for 4 minutes, until the print shows dark through the film everywhere. No steam." },
+  { kind = "action", text = "Lift board and plate together to the sink, quench under cold running water, and peel the film back slowly from one end." },
+]
+
+[[setups.operations]]
+uses = ["packing-tape", "acetone"]
+steps = [
+  { kind = "action", text = "Look over the resist, by eye and through a magnifier. Toner bridging a letter's counter or a gap: press a piece of packing tape over it and peel it off; the bridge comes away with it." },
+  { kind = "check", text = "The border, every letter and the ornament solid and unbroken, edges crisp; the field and every counter bare brass; the resist's outer edge on the plate's edge all round, by eye." },
+  { kind = "stop", text = "If a letter, the ornament or the border is broken, lifted or out of place: wipe all the resist off with acetone, then Op 220's polish and wash again and a fresh print." },
+]
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "enamel"
+drilling = "none"
+sizing = "other"
+instruction = "Stop-out: spray a little enamel into the can's cap. With a cotton swab paint the plate's edge all round, lapping onto the resist's border, never onto the bare field; with a toothpick, the wall of each hole. On the trial piece, paint a band 1/2 in wide across its polished face."
+
+[[setups.operations]]
+uses = ["packing-tape"]
+instruction = "Let the enamel cure {{process.enamel_cure_h:d}} hours. Then press one strip of packing tape along the whole rear face of the plate, rubbed down hard, its two ends left 1 in long and folded back on themselves as tabs; trim its sides flush with the plate. Tape the trial piece's rear face the same."
+
+[[setups.operations]]
+instruction = "Mike the plate, tape on, in the open field left of the ornament and right of it, and the trial piece beside its band. Write the three readings down."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "etchant"
+drilling = "none"
+sizing = "other"
+instruction = "Trial piece first. Etchant 1/4 in deep in the tray, at room temperature, never over {{process.etch_temp_max_f:d}} °F. Ferric chloride stains cloth, stone and steel for good: keep it off the sink, the surface plate and the tools. Lay the piece in face up; rock the tray every minute."
+
+[[setups.operations]]
+steps = [
+  { kind = "action", text = "Every {{process.trial_interval_min:d}} minutes lift the trial piece by a tab, rinse it under the tap, dry it and mike it at Op 290's place: the depth is that reading less this one. Write the minutes and the depth down; back in until it reads .010." },
+  { kind = "check", text = "Trial piece: the minutes to .010 written down. The enamel band and the tape still whole." },
+  { kind = "stop", text = "If the band or the tape has lifted: the plate stays out of the etchant. Strip it with acetone and go back to Op 220; cure the enamel 24 hours longer this time." },
+]
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "etchant"
+drilling = "none"
+sizing = "other"
+steps = [
+  { kind = "action", text = "The plate: lay it in face up, in the same etchant at the same temperature, for {{process.first_etch_percent:d}} % of the trial's minutes, rocking the tray every minute. Lift it by a tab, rinse it under the tap and dry it." },
+  { kind = "action", text = "Mike it at Op 290's two places in the field: the depth at each is that place's Op 290 reading less this one." },
+]
+inspection = "Field {{cad.field_depth_min_in:.3dot}}–{{cad.field_depth_max_in:.3dot}} deep at both places (micrometer, the two readings' difference)."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.field_depth_band_mm}}" }]
+
+[[setups.operations]]
+instruction = "If the field reads under {{cad.field_depth_min_in:.3dot}}: back into the etchant for the trial's minutes per .001 times the thousandths it is short of .010, then Op 320's readings again. If over {{cad.field_depth_max_in:.3dot}} at either place: the plate is scrap; Setups 1 to 4 again with a strip off the rest of the sheet and a shorter first immersion. In band: pour the etchant back into its own bottle through a plastic funnel for reuse; it never goes down the drain."
+
+[[setups]]
+machine_kind = "other"
+title = "Bench: strip, blacken the field, polish"
+uses = ["surface-plate"]
+machine = "Bench"
+indexing = "none"
+diagram = { file = "diagrams/finish.svg", alt = "Schematic section through the finished plate: the etched field black, the border and the letters proud of it and rubbed bright on the 600 paper lying on the surface plate; below, the finished face to scale, field black, border and letters bright." }
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "acetone"
+drilling = "none"
+sizing = "other"
+instruction = "Peel the packing tape off the rear face. Wipe the resist and the enamel off with acetone on a rag, a swab in the corners of the letters and a toothpick wrapped in rag through each hole, until no blue or black is left anywhere."
+inspection = "Each hole: the {{cad.hole_1_dia_min_in:.3dot}} minus pin still goes in and the {{cad.hole_1_dia_max_in:.3dot}} minus pin still does not (the stop-out kept the etchant off the wall). If the {{cad.hole_1_dia_max_in:.3dot}} pin enters: the plate is scrap; Setups 1 to 4 again, the enamel worked well into every hole."
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.hole_1_dia_band_mm}}" }]
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "brass-black"
+drilling = "none"
+sizing = "other"
+uses = ["cleaner-degreaser", "swabs"]
+steps = [
+  { kind = "action", text = "Clean the face with the Cleaner-Degreaser, then rinse with clear water; hold the plate by its edges. Swab the Brass Black over the whole face, into every corner of the field and round every letter; let it act about one minute. Rinse in cold water; pat dry." },
+  { kind = "check", text = "The field evenly black to its edges, no bright patch." },
+  { kind = "stop", text = "If a bright patch shows: degrease and swab that patch again." },
+]
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "wetordry"
+drilling = "none"
+sizing = "other"
+instruction = "A fresh sheet of the 600 paper, dry, on the surface plate: rub the plate face down along its length under two fingers, light strokes, until the border, every letter and the ornament are bright again. The paper touches only what stands proud; the field stays black. Rub the outline's edge bright on the paper the same way."
+
+[[setups.operations]]
+uses = ["polish", "oil"]
+steps = [
+  { kind = "action", text = "A dab of Simichrome on a sheet of plain paper lying on the surface plate: rub the face on it the same way, then wipe the face once with a clean dry cloth stretched over a flat block. Wipe Barricade oil over the whole plate; leave it overnight, then wipe off the excess." },
+  { kind = "check", text = "FINISH: {{cad.finish}}. The border, every letter and the ornament bright, the field black, no bright scratch across the field." },
+  { kind = "stop", text = "If the field is scratched or grey: Op 350 again on the field, then Op 360 and this op." },
+]
