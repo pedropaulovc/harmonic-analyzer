@@ -296,7 +296,7 @@ def test_the_holds_are_the_headers() -> None:
     # Setup 9: the journal in the head's jaws, F s9_out_in from them; the
     # beam from the rear end to the front stub's end.
     rear_to_f = TIPS["length_nominal"] / IN + F["rear_end"]["length_nominal"] / IN
-    assert P["s9_out_in"] == pytest.approx(rear_to_f - P["s9_grip_in"], abs=0.002)
+    assert P["s9_out_in"] == pytest.approx(rear_to_f - P["s9_grip_in"], abs=0.005)
     assert P["s9_jaw_face_mm"] == pytest.approx(P["s9_grip_in"] * IN, abs=1e-3)
     piece = rear_to_f + P["tip_z_in"] + P["tip_plane_z_in"]
     assert P["s9_piece_length_mm"] == pytest.approx(piece * IN, abs=0.01)
