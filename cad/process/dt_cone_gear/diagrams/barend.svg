@@ -12,16 +12,16 @@
   <rect class="fixture-vise" x="297.50" y="76.88" width="30.00" height="276.25"/>
   <line class="centre-line" x1="10.00" y1="215.00" x2="750.00" y2="215.00"/>
   <path class="cutter" d="M402.50 192.50L417.50 130.00L515.00 130.00L515.00 180.00Z"/>
-  <line class="arrow" x1="465.00" y1="102.50" x2="427.50" y2="102.50"/>
-  <text class="label" x="419.0" y="106.5" text-anchor="end">steps toward the chuck</text>
+  <line class="arrow" x1="502.50" y1="77.50" x2="465.00" y2="77.50"/>
+  <text class="label" x="508.5" y="81.5">steps toward the chuck</text>
   <line class="dims" x1="640.00" y1="277.50" x2="640.00" y2="317.50"/>
   <text class="label" x="640.0" y="333.5" text-anchor="middle">Z0</text>
   <line class="dims" x1="540.00" y1="277.50" x2="540.00" y2="317.50"/>
   <text class="label" x="540.0" y="333.5" text-anchor="middle">Z-.40</text>
   <line class="dims" x1="402.50" y1="277.50" x2="402.50" y2="317.50"/>
   <text class="label" x="402.5" y="333.5" text-anchor="middle">Z-.95</text>
-  <text class="label" x="560.0" y="70.0">the gear's outside, Ø.4154</text>
-  <line class="leader" x1="562.00" y1="75.00" x2="602.50" y2="163.07"/>
+  <text class="label" x="745.0" y="50.0" text-anchor="end">the gear's outside, Ø.4154</text>
+  <line class="leader" x1="743.00" y1="55.00" x2="602.50" y2="163.07"/>
   <circle class="leader-dot" cx="602.50" cy="163.07" r="2.00"/>
   <text class="label" x="250.0" y="330.0">Ø.18 neck</text>
   <line class="leader" x1="252.00" y1="316.00" x2="440.00" y2="237.50"/>

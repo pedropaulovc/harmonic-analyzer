@@ -38,15 +38,17 @@ FEATURES = export_features.requirement_manifest(STEM)
 IN = 25.4
 P = PLAN["parameters"]
 TEETH = tuple(spec.CONFIGURATION_TEETH)
-# The BS-0's plates (machines.toml machines.bs-0) and TL-01's circles.
+# The BS-0's plates (machines.toml machines.bs-0) and TL-01's circles; its
+# direct plate's notches.
 PLATES = {"A": (15, 16, 17, 18, 19, 20), "B": (21, 23, 27, 29, 31, 33), "C": (37, 39, 41, 43, 47, 49), "TL-01": (24, 51, 57)}
+DIRECT_NOTCHES = 24
 
 
 # A row of the table 'Gears': "<piece>. Outside Ø<aim>, band <lo>–<hi>. #<n> cutter; a tooth: <index>[; first
 # index <k> holes]. No collar. | Collar <c>. W <lo>–<hi> over two Ø.040 pins."
 GEAR_ROW = re.compile(
     r"(?P<piece>[^.]+(?:\.\d+)?[^.]*)\. Outside Ø(?P<aim>[\d.]+), band (?P<band>[\d.]+–[\d.]+)\. "
-    r"(?P<cutter>#\d) cutter; a tooth: (?P<index>[^;.]+\([A-Z0-9-]+\))(?:; first index (?P<first>\d+ holes))?\. "
+    r"(?P<cutter>#\d) cutter; a tooth: (?P<index>[^;.]+\((?:[A-Z0-9-]+|direct plate)\))(?:; first index (?P<first>\d+ holes))?\. "
     r"(?:No collar|Collar (?P<collar>Ø[\d.]+|TL-08))\. W (?P<w>[\d.]+–[\d.]+) over two Ø\.040 pins\."
 )
 
@@ -124,10 +126,11 @@ def test_a_move_off_the_cutters_plane_is_caught(context, tmp_path) -> None:
 @pytest.mark.parametrize(
     ("key", "value"),
     [
-        ("x_start_air_in", -0.58),  # the bar's entry no longer in air
-        ("x_start_air_in", -0.65),  # the rim reaches the bar's step
-        ("neck_end_in", 1.15),
-        ("bs0_out_in", 1.45),
+        ("x_start_bar_in", -0.29),  # the entry in front of the finished back face
+        ("x_start_bar_in", -0.42),  # the entry over the neck
+        ("neck_max_in", 0.21),  # the rim does not clear the neck
+        ("neck_end_in", 0.85),
+        ("bs0_out_in", 1.15),
         ("x_start_round_in", -0.45),  # the round arbor's jaws / the keyed grip
         ("x_start_round_in", -0.25),  # the entry in front of the face
         ("round_standoff_in", 0.90),
@@ -194,15 +197,18 @@ def test_the_cutters_index_first_index_and_pins_are_the_gears() -> None:
         lo, hi = (v / IN for v in spec.over_pins_limits_mm(n))
         assert _band(row["w"]) == pytest.approx((lo, hi), abs=0.00006), n
         assert spec.over_pins_pin_dia_mm(n) == pytest.approx(0.040 * IN, abs=0.001)
-        # "1 turn + 5 holes, 15 circle (A)" / "20 holes, 21 circle (B)"
+        # "1 turn + 5 holes, 15 circle (A)" / "20 holes, 21 circle (B)" / "1 notch, 24 notches (direct plate)"
         text, plate = row["index"].rsplit(" (", 1)
         plate = plate.rstrip(")")
         parts = text.split(", ")
         circle = int(parts[1].split()[0])
-        assert circle in PLATES[plate], n
         moves = parts[0].split(" + ")
         turns = int(moves[0].split()[0]) if len(moves) == 2 else 0
         holes = int(moves[-1].split()[0])
+        if plate == "direct plate":
+            assert circle == DIRECT_NOTCHES and turns == 0 and Fraction(holes, circle) == Fraction(1, n), n
+            continue
+        assert circle in PLATES[plate], n
         assert Fraction(turns) + Fraction(holes, circle) == Fraction(40, n), n
         if spec.keyed(n):
             # Half a tooth on the same circle, the kit's first index.
@@ -219,3 +225,36 @@ def test_the_cutter_settings_are_the_shops() -> None:
     assert P["cutter_rpm_c675"] == c675["rpm"] and P["cutter_rpm_c360"] == c360["rpm"]
     assert P["cutter_feed_c675_mm_min"] == pytest.approx(float(c675["feed"].split()[0]) * IN)
     assert P["cutter_feed_c360_mm_min"] == pytest.approx(float(c360["feed"].split()[0]) * IN)
+
+
+def test_the_bar_ends_beam_section_bends_as_its_segments() -> None:
+    """Setup 7's one declared section (prechips' beam takes one) bends at the
+    load as the bar's .30 of Ø.625, the neck at its least and the gear's
+    outside do, the load at the face's middle."""
+    out, step, gear = P["bs0_out_in"], P["neck_end_in"], P["bar_turn_in"]
+    load = P["width_aim_in"] / 2
+    span = (out - load) * IN
+    segments = [
+        (0.0, (out - step) * IN, 0.625 * IN),
+        ((out - step) * IN, (out - gear) * IN, P["neck_min_in"] * IN),
+        ((out - gear) * IN, span, 0.2906 * IN),
+    ]
+    bending = sum(((span - a) ** 3 - (span - b) ** 3) / 3 / (d**4) for a, b, d in segments)
+    equivalent = (span**3 / 3 / bending) ** 0.25
+    assert P["bar_beam_eq_mm"] == pytest.approx(equivalent, abs=0.005)
+    assert P["bar_grip_mm"] == pytest.approx((P["bar_piece_in"] - out) * IN)
+    assert P["bar_station_mm"] == pytest.approx((P["bar_piece_in"] - load) * IN, abs=0.01)
+
+
+def test_the_turning_screens_numbers_are_the_holds() -> None:
+    assert P["s2_chuck_z_mm"] == pytest.approx(-P["s2_out_in"] * IN)
+    assert P["s6_chuck_z_mm"] == pytest.approx(-P["s6_out_in"] * IN)
+    assert P["s6_out_mm"] == pytest.approx(P["s6_out_in"] * IN)
+    assert P["gear_out_end_z_mm"] == pytest.approx(-P["bar_turn_in"] * IN)
+    assert P["neck_end_z_mm"] == pytest.approx(-P["neck_end_in"] * IN)
+    assert P["neck_mm"] == pytest.approx(P["neck_in"] * IN)
+    assert P["blank_kept_z_mm"] == pytest.approx(-P["part_z_in"] * IN)
+    assert P["turn_end_z_mm"] == pytest.approx(-P["turn_to_z_in"] * IN)
+    # The bar's step stays inside the lathe's .10 margin and under Setup 7's jaws.
+    assert P["s6_out_in"] - P["neck_end_in"] == pytest.approx(0.10)
+    assert P["bs0_out_in"] > P["neck_end_in"]

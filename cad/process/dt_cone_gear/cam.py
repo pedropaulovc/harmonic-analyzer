@@ -15,7 +15,7 @@ in ``shop/dt.toml``) and the plan (C360). The path is written here
 
 Three programs, one a work-holding (``plan.toml``), each one tooth space:
 - dt-cone-gear-01-bar-end: T012 and T018 cut on the C675 bar's end, the bar
-  in the BS-0's 3-jaw; the Y entry in air over the Ø.17 neck.
+  in the BS-0's 3-jaw; the cutter's rim passes over the Ø.18 neck.
 - dt-cone-gear-02-round-arbor: T024 on the round arbor MHA-DT-03-TL-07.
 - dt-cone-gear-03-keyed: T030-T120 on the keyed arbor MHA-DT-03-TL-03.
 The operator indexes the BS-0 one tooth and runs the file again.
@@ -32,13 +32,13 @@ Toolpath rules (machining-dfm "Cutter plan"): the cutter turns M3 on the
 operator's side, so its edge runs +X at the work and the feed is +X,
 conventional, thrusting the blank toward the head. Each pass enters by Y
 behind the face toward the head and feeds along X until the cutter's centre
-is .05 past the face away from it. On the bar's end the entry is in air,
-the cutter's centre far enough behind the gear that its rim clears the
-gear's corner and short enough that it clears the bar's step. On the arbors
-the jaws (round) or the keyed arbor's grip under T030's shallow root leave
-no such room: the entry is the disc's radial in-feed into the blank's
-corner .05 behind its face, the way an involute cutter is fed (its
-periphery cuts; nothing plunges axially). A rough pass, then the finish.
+is .05 past the face away from it. The entry is the disc's radial in-feed
+into the blank's corner, the way an involute cutter is fed (its periphery
+cuts; nothing plunges axially): on the bar's end .010 behind the finished
+back face (inside the stock faced off later), its rim then clear of the
+neck, the bar's step and the jaws; on the arbors .05 behind the first face,
+where the jaws (round) or the keyed arbor's grip under T030's shallow root
+leave no more room. A rough pass, then the finish.
 """
 
 from __future__ import annotations
@@ -73,11 +73,11 @@ ROUGH_SHORT_IN = 0.02
 # The Y entry's feed (in/min).
 ENTRY_FEED_IN_MIN = 0.5
 # Each group: the plan's plunge (its gears' deepest), X start and least
-# tooth-tip radius keys; whether its entry is in air.
+# tooth-tip radius keys.
 GROUPS = {
-    "bar": {"plunge": "plunge_bar_in", "x_start": "x_start_air_in", "tip_r": "tip_r_bar_in", "in_air": True},
-    "round": {"plunge": "plunge_round_in", "x_start": "x_start_round_in", "tip_r": "tip_r_round_in", "in_air": False},
-    "keyed": {"plunge": "plunge_keyed_in", "x_start": "x_start_round_in", "tip_r": "tip_r_keyed_in", "in_air": False},
+    "bar": {"plunge": "plunge_bar_in", "x_start": "x_start_bar_in", "tip_r": "tip_r_bar_in"},
+    "round": {"plunge": "plunge_round_in", "x_start": "x_start_round_in", "tip_r": "tip_r_round_in"},
+    "keyed": {"plunge": "plunge_keyed_in", "x_start": "x_start_round_in", "tip_r": "tip_r_keyed_in"},
 }
 
 
@@ -100,6 +100,12 @@ def reach(tip_r_in: float, surface_r_in: float) -> float:
     the cutter's centre its rim meets a surface of that radius."""
     inset = surface_r_in - tip_r_in
     return math.sqrt(max(CUTTER_R_IN**2 - (CUTTER_R_IN - inset) ** 2, 0.0))
+
+
+def rim_r(tip_r_in: float, behind_in: float) -> float:
+    """How far from the gear's axis the cutter's rim stands ``behind_in``
+    along X from its centre, its tip ``tip_r_in`` from the axis."""
+    return tip_r_in + CUTTER_R_IN - math.sqrt(CUTTER_R_IN**2 - behind_in**2)
 
 
 def _space(x_start: float, x_end: float, plunges: list[float], y_near: float, y_clear: float) -> list[str]:
@@ -130,18 +136,21 @@ def _check_group(name: str, p: dict[str, Any], width_in: float) -> None:
     # the cutter's centre, on every gear of the group (it depends only on the
     # plunge).
     rim_at_face = x_start + math.sqrt(CUTTER_R_IN**2 - (CUTTER_R_IN - plunge) ** 2)
-    if g["in_air"] and rim_at_face > -width_in - CLEAR_MIN_IN:
-        raise ValueError(f"{name}: at the entry the cutter's rim reaches the gear's corner")
-    if not g["in_air"] and not (x_start < -width_in < rim_at_face):
+    if not (x_start < -width_in < rim_at_face):
         raise ValueError(f"{name}: the entry must stand behind the face, its rim in the blank's corner")
     if name == "bar":
-        # The bar's Ø.625 step at the neck's end, the BS-0's jaw faces, the neck.
+        # The neck from the gear's turned end, the bar's Ø.625 step at the
+        # neck's end, the BS-0's jaw faces. The cutter's lowest point stands
+        # over the gear's stock only (the entry is in front of the neck).
+        if not x_start > -float(p["bar_turn_in"]):
+            raise ValueError("bar: the entry stands over the neck")
+        neck_max_r = float(p["neck_max_in"]) / 2
+        if rim_r(tip_r, x_start + float(p["bar_turn_in"])) < neck_max_r + CLEAR_MIN_IN:
+            raise ValueError("bar: the cutter's rim does not clear the neck")
         if x_start - reach(tip_r, 0.3125) < -float(p["neck_end_in"]) + CLEAR_MIN_IN:
             raise ValueError("bar: at the entry the cutter's rim reaches the bar's step")
         if x_start - CUTTER_R_IN < -float(p["bs0_out_in"]) + CLEAR_MIN_IN:
             raise ValueError("bar: at the entry the cutter's rim reaches the BS-0's jaws")
-        if not tip_r > float(p["neck_in"]) / 2 + CLEAR_MIN_IN:
-            raise ValueError("bar: the cutter's tip does not clear the neck")
     elif name == "round":
         # The round arbor's jaws (.98 or more behind its shoulder, the first
         # face); its Ø.40 neck, TL-08's Ø.38 and the #8-32 nut's .397 corners.
@@ -268,13 +277,14 @@ def expectations(ctx: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
 
 
 def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
-    """Runs inside freecadcmd with ``rt`` = ``_freecad_cam_runtime``. One Job;
-    returns {"ops": {operation key: operation}}."""
+    """Runs inside freecadcmd with ``rt`` = ``_freecad_cam_runtime``. One Job
+    a program (a posted program is one Job's operations); returns
+    {"ops": {operation key: operation}}."""
     doc = rt.document()
     model = rt.import_step(doc, "Gear", ctx["step"], ctx["frame"]["origin"], ctx["frame"]["axes"])
-    target = rt.job(doc, "cone gear teeth", [model], ctx["stock"])
     ops = {}
     for prog in ctx["programs"]:
+        target = rt.job(doc, f"cone gear teeth, {prog['key']}", [model], ctx["stock"])
         tool = prog["tool"]
         tc = rt.tool_controller(
             doc, tool["name"], tool["number"], "endmill", tool["dia"], tool["rpm"], tool["feed"], tool["plunge"]

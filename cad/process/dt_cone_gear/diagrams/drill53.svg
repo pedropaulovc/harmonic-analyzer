@@ -9,8 +9,9 @@
   <line class="centre-line" x1="10.00" y1="200.00" x2="750.00" y2="200.00"/>
   <line class="arrow" x1="720.00" y1="250.00" x2="670.00" y2="250.00"/>
   <text class="label" x="660.0" y="254.0" text-anchor="end">feed</text>
-  <line class="dims" x1="270.00" y1="55.00" x2="270.00" y2="91.00"/>
-  <text class="label" x="270.0" y="49.0" text-anchor="middle">Z-.40</text>
+  <text class="label" x="330.0" y="385.0">Z-.40, the gear's end</text>
+  <line class="leader" x1="332.00" y1="371.00" x2="272.00" y2="301.85"/>
+  <circle class="leader-dot" cx="272.00" cy="301.85" r="2.00"/>
   <text class="label" x="560.0" y="70.0">#53 drill</text>
   <line class="leader" x1="562.00" y1="75.00" x2="700.00" y2="185.00"/>
   <circle class="leader-dot" cx="700.00" cy="185.00" r="2.00"/>

@@ -1,33 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" width="760" height="520" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 220 px/in, from the front: T018's piece upright in the bench vise's aluminium soft jaws, gripped on its Ø.625 below the neck's step; the Ø.18 neck and the gear (Ø.4154, its teeth cut) above; the junior hacksaw's blade across the neck just under the gear's end, its strokes arrowed. -->
-  <rect class="paper" x="0" y="0" width="760" height="520"/>
-  <text class="title" x="20" y="22">Setup 8: saw T018 off in the neck (to scale, 220 px/in)</text>
-  <rect class="part-kept" x="284.31" y="70.00" width="91.39" height="88.00"/>
-  <rect class="part-kept" x="310.20" y="158.00" width="39.60" height="121.00"/>
-  <rect class="part-kept" x="261.25" y="279.00" width="137.50" height="231.00"/>
-  <line class="hidden" x1="293.44" y1="72.00" x2="293.44" y2="156.00"/>
-  <line class="hidden" x1="311.72" y1="72.00" x2="311.72" y2="156.00"/>
-  <line class="hidden" x1="330.00" y1="72.00" x2="330.00" y2="156.00"/>
-  <line class="hidden" x1="348.28" y1="72.00" x2="348.28" y2="156.00"/>
-  <line class="hidden" x1="366.56" y1="72.00" x2="366.56" y2="156.00"/>
-  <rect class="clamp" x="129.25" y="323.00" width="132.00" height="176.00"/>
-  <rect class="clamp" x="398.75" y="323.00" width="132.00" height="176.00"/>
-  <rect class="fixture-vise" x="41.25" y="323.00" width="88.00" height="176.00"/>
-  <rect class="fixture-vise" x="530.75" y="323.00" width="88.00" height="176.00"/>
-  <rect class="cutter" x="44.00" y="159.76" width="572.00" height="5.28"/>
-  <line class="arrow" x1="550.00" y1="136.00" x2="660.00" y2="136.00"/>
-  <line class="arrow" x1="550.00" y1="136.00" x2="440.00" y2="136.00"/>
-  <text class="label" x="550.0" y="125.0" text-anchor="middle">light strokes</text>
-  <text class="label" x="560.0" y="60.0">T018, teeth cut</text>
-  <line class="leader" x1="562.00" y1="65.00" x2="363.00" y2="103.00"/>
-  <circle class="leader-dot" cx="363.00" cy="103.00" r="2.00"/>
-  <text class="label" x="600.0" y="470.0">junior hacksaw's blade</text>
-  <line class="leader" x1="602.00" y1="456.00" x2="605.00" y2="165.04"/>
-  <circle class="leader-dot" cx="605.00" cy="165.04" r="2.00"/>
-  <text class="label" x="40.0" y="250.0">Ø.18 neck</text>
-  <line class="leader" x1="42.00" y1="236.00" x2="310.20" y2="224.00"/>
-  <circle class="leader-dot" cx="310.20" cy="224.00" r="2.00"/>
-  <text class="label" x="40.0" y="505.0">soft jaws on the Ø.625, below the step</text>
-  <line class="leader" x1="42.00" y1="491.00" x2="198.00" y2="488.00"/>
-  <circle class="leader-dot" cx="198.00" cy="488.00" r="2.00"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 180 px/in, from the front: T018's piece upright in the bench vise's aluminium soft jaws, gripped on its Ø.625 below the neck's step; the Ø.18 neck and the gear (Ø.4154, its teeth cut) above; the junior hacksaw's blade across the neck just under the gear's end, its strokes arrowed. -->
+  <rect class="paper" x="0" y="0" width="760" height="470"/>
+  <text class="title" x="20" y="22">Setup 8: saw T018 off in the neck (to scale, 180 px/in)</text>
+  <rect class="part-kept" x="262.61" y="60.00" width="74.77" height="72.00"/>
+  <rect class="part-kept" x="283.80" y="132.00" width="32.40" height="99.00"/>
+  <rect class="part-kept" x="243.75" y="231.00" width="112.50" height="189.00"/>
+  <line class="hidden" x1="270.09" y1="62.00" x2="270.09" y2="130.00"/>
+  <line class="hidden" x1="285.05" y1="62.00" x2="285.05" y2="130.00"/>
+  <line class="hidden" x1="300.00" y1="62.00" x2="300.00" y2="130.00"/>
+  <line class="hidden" x1="314.95" y1="62.00" x2="314.95" y2="130.00"/>
+  <line class="hidden" x1="329.91" y1="62.00" x2="329.91" y2="130.00"/>
+  <rect class="clamp" x="135.75" y="258.00" width="108.00" height="135.00"/>
+  <rect class="clamp" x="356.25" y="258.00" width="108.00" height="135.00"/>
+  <rect class="fixture-vise" x="63.75" y="258.00" width="72.00" height="135.00"/>
+  <rect class="fixture-vise" x="464.25" y="258.00" width="72.00" height="135.00"/>
+  <rect class="cutter" x="66.00" y="133.44" width="468.00" height="4.32"/>
+  <line class="arrow" x1="444.00" y1="108.60" x2="525.00" y2="108.60"/>
+  <line class="arrow" x1="444.00" y1="108.60" x2="363.00" y2="108.60"/>
+  <text class="label" x="444.0" y="97.8" text-anchor="middle">light strokes</text>
+  <text class="label" x="600.0" y="60.0">T018, teeth cut</text>
+  <line class="leader" x1="602.00" y1="65.00" x2="327.00" y2="87.00"/>
+  <circle class="leader-dot" cx="327.00" cy="87.00" r="2.00"/>
+  <text class="label" x="600.0" y="175.0">junior hacksaw's blade</text>
+  <line class="leader" x1="602.00" y1="161.00" x2="516.00" y2="137.76"/>
+  <circle class="leader-dot" cx="516.00" cy="137.76" r="2.00"/>
+  <text class="label" x="600.0" y="225.0">Ø.18 neck</text>
+  <line class="leader" x1="602.00" y1="211.00" x2="316.20" y2="195.00"/>
+  <circle class="leader-dot" cx="316.20" cy="195.00" r="2.00"/>
+  <text class="label" x="40.0" y="455.0">soft jaws on the Ø.625, below the step</text>
+  <line class="leader" x1="42.00" y1="441.00" x2="192.00" y2="375.00"/>
+  <circle class="leader-dot" cx="192.00" cy="375.00" r="2.00"/>
 </svg>
