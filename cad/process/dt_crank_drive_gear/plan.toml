@@ -166,15 +166,17 @@ y_touch_set_in = 0.002
 # chamfered face, 12° off square to X, the ball's centre stands .0549 / cos off.
 probe_radius_mm = 1.395
 x_probe_set_in = 0.0561
+x_probe_lean_in = 0.0012       # .0549 / cos − .0549: the face's lean adds this
 # Ops 150 and 160, on the arbor's Ø.61 grip (the kit arbor's GRIP_DIA): Y0 for
 # the probe on the grip's axis, .305 + .0549 from the ball's centre; the
 # second touches .70 along X, where the axis stands .70 tan = .1491 higher.
 grip_dia_in = 0.61
+grip_r_in = 0.305
 probe_y_set_in = -0.3599
 check_dx_in = 0.7
 check_dz_in = 0.1491
-check_dz_min_in = 0.136
-check_dz_max_in = 0.162
+check_dz_min_in = 0.137        # .70 tan 11° = .1361, rounded in
+check_dz_max_in = 0.161        # .70 tan 13° = .1616, rounded in
 axis_agree_in = 0.001
 # Z0 through a 1-2-3 block: the stub arbor's spacers and nut hang under the
 # cutter, so its flat side cannot reach the rim's top over the collar and
@@ -547,7 +549,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`). Its ball beside the grip's operator side, .15 from the jaw faces, level with the grip's axis by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_set_in:.4dot}}` (the probe's Y0 on the grip's axis). `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}} Z{{process.check_dz_in:.4dot}}`, `G90`: along the axis. Touch toward +Y again; read DRO Y."
+instruction = "3D probe in (console `M6 T99`). Its ball beside the grip's operator side, .15 from the jaw faces, level with the grip's axis by eye: touch toward +Y, `G10 L20 P1 Y{{process.probe_y_set_in:.4dot}}` (grip to axis −{{process.grip_r_in:.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}): the probe's Y0 on the grip's axis. `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}} Z{{process.check_dz_in:.4dot}}`, `G90`: along the axis. Touch toward +Y again; read DRO Y."
 inspection = "DRO Y within {{process.axis_agree_in:.4dot}} of {{process.probe_y_set_in:.4dot}}: the head's axis runs along X. Not: slacken the head's bolts, tap its tail round toward the reading, tighten; this op again."
 gauge_checks = "other"
 
@@ -574,7 +576,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. The ball beside the nut on the operator's side, .30 in from the blank's outside and .08 past the chamfered face, `G0 Z{{process.x0_probe_z_in:.4dot}}` (the ball's centre at the cutter's height): touch the chamfered face toward −X, `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (the ball's centre off the {{process.tilt_deg:g}}° face). `G0 Z{{process.probe_clear_z_in:.4dot}}`, `G0 X{{process.x_rim_in:.4dot}} Y0`: touch the rim's top downward, DRO Z: R. `G0 Z{{process.probe_clear_z_in:.4dot}}`, `G0 X3.0000 Y0`: touch the block's top downward, DRO Z: K. Raise; probe out."
+instruction = "X0. The ball beside the nut on the operator's side, .30 in from the blank's outside and .08 past the chamfered face, `G0 Z{{process.x0_probe_z_in:.4dot}}` (the ball at the cutter's height): touch the chamfered face toward −X, `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (probe radius {{process.probe_radius_mm:in.4dot}} + face lean {{process.x_probe_lean_in:.4dot}}). `G0 Z{{process.probe_clear_z_in:.4dot}}`, `G0 X{{process.x_rim_in:.4dot}} Y0`: touch the rim's top downward, DRO Z: R. `G0 Z{{process.probe_clear_z_in:.4dot}}`, `G0 X3.0000 Y0`: touch the block's top downward, DRO Z: K. Raise; probe out."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -598,7 +600,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0. Jog Z up .05, then jog −Y (toward the operator) until the DRO reads Y-2.7000: the cutter stands clear beside the blank. `G0 X{{process.x_cross_in:.4dot}}`, `G0 Z0`. Turn a tooth to point at the blank. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the blank's outside: `G10 L20 P1 Y{{process.y_touch_set_in:.4dot}}`. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0. Jog Z up .05, then `G0 Y-2.7000` (toward the operator): the cutter stands clear beside the blank. `G0 X{{process.x_cross_in:.4dot}}`, `G0 Z0`. Turn a tooth to point at the blank. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the blank's outside: `G10 L20 P1 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>`. `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
 speed_kind = "spindle"

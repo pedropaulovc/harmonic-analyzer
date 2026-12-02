@@ -132,17 +132,19 @@ def test_the_tilted_heads_numbers_are_the_drawings() -> None:
     assert P["x_north_in"] == pytest.approx(-width / c, abs=1e-4)
     # The probe's ball on the leaning chamfered face.
     assert P["x_probe_set_in"] == pytest.approx(probe / c, abs=1e-4)
+    assert P["x_probe_set_in"] == pytest.approx(probe + P["x_probe_lean_in"], abs=1e-4)
     # The probe's Y0 on the grip's axis; the axis's rise along the check.
     assert P["grip_dia_in"] == pytest.approx(kit.arbor.GRIP_DIA / IN, abs=5e-3)
-    assert P["probe_y_set_in"] == pytest.approx(-(P["grip_dia_in"] / 2 + probe), abs=1e-4)
+    assert P["grip_r_in"] == pytest.approx(P["grip_dia_in"] / 2, abs=1e-4)
+    assert P["probe_y_set_in"] == pytest.approx(-(P["grip_r_in"] + probe), abs=1e-4)
     assert P["check_dz_in"] == pytest.approx(P["check_dx_in"] * t, abs=2e-4)
     # Accepted within the drawing's tooth-line band (tips.inclination_deg).
     lo, hi = TIPS["inclination_deg"]
     assert P["tilt_tol_deg"] == pytest.approx((hi - lo) / 2)
     assert lo <= P["tilt_deg"] <= hi
-    degree = math.radians(P["tilt_tol_deg"])
-    assert P["check_dz_min_in"] >= P["check_dx_in"] * math.tan(tilt - degree) - 5e-4
-    assert P["check_dz_max_in"] <= P["check_dx_in"] * math.tan(tilt + degree) + 5e-4
+    # The DRO window lies inside the drawing's band, not at its edges.
+    assert P["check_dz_min_in"] >= P["check_dx_in"] * math.tan(math.radians(lo))
+    assert P["check_dz_max_in"] <= P["check_dx_in"] * math.tan(math.radians(hi))
     # Z0 through the 1-2-3 block: the rim's top line stands D / 2c over the
     # axis and rises along it at the tilt from the chamfered face's centre
     # (crossing c along X and crossing s up from the crossing); the ball
