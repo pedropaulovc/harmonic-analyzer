@@ -1088,13 +1088,13 @@ KEEPER_TAP_THREAD_MAJOR_DIA = max(
 )
 if abs(KEEPER_TAP_X - COLUMN_X) + KEEPER_TAP_THREAD_MAJOR_DIA / 2.0 > WEB_T / 2.0:
     raise AssertionError("keeper taps break out of the west-rail web")
-# Flush counterbore (drawing-guidelines.md rule 17, print-worst). Barrel narrows
-# below the faced top (owner ruling B1; Ø1.77 ±.03 top, counterbore .X, floor
-# and axis .XX, B3). Under owner ruling D5 (#2333, floor .65 -> .62), coaxial
-# printed head recess is 0.022 (COUNTERBORE_PRINTED_HEAD_RECESS); charging
-# BOSS_POSITION_ZONE (.03 barrel-to-socket offset) allows up to 0.740 (.029)
-# worst-case standout vs 1.050 recessed nominal (accepted residual, #2516, since
-# cap ligament allows at most 0.277 more depth).
+# Flush counterbore (drawing-guidelines.md rule 17, print-worst): the plumb
+# barrel Ø1.77 ±.03, counterbore .X, floor and axis .XX (owner rulings B3 and
+# D5, #2333, floor .62).  The coaxial printed head recess is 1.046 (.041,
+# COUNTERBORE_PRINTED_HEAD_RECESS) and the barrel's .03 offset off its socket
+# (BOSS_POSITION_ZONE) leaves the head .011 under the mouth at worst
+# (COUNTERBORE_PRINTED_HEAD_STANDOUT_MAX negative): the #2516 residual of the
+# drafted barrel is gone.
 _SOCKET_BARREL_OFFSET = BOSS_POSITION_ZONE / 2.0
 
 

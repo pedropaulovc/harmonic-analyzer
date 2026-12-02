@@ -765,15 +765,15 @@ RIB_WIDTH_LINE_XY = (0.350, 0.174)
 RIB_WIDTH_TEXT_XY = (0.3952, 0.212)
 HUB_GUSSET_T_TEXT_XY = (0.300, 0.212)
 HUB_GUSSET_T_OFFSET_XY = (0.390, 0.243)
-# The cast set-screw boss face, the model's own SetBossFace, .95 ±.03 from
-# the bore axis on the faced top's plane (owner rulings B2, B4 and D1,
-# #2333): the face leans in under it, the draft taken out, so from below its
-# top edge is the boss's outer line (x 251.7 at 2:1, the bore at 300.0).
-# The line runs through the boss at y 180, 6 mm over the bore axis, and the
-# text parks out left of the fence, in the free band between it and the
-# underside locator: the fence crosses y 200 at x 228.6 and the rows end
-# 4.4 mm short of it, 4.6 off the locator's rail (at x 212 "AT FACED TOP"
-# touched the fence, farm run 20261111T023438415Z).
+# The set-screw boss face, the model's own SetBossFace, .95 ±.04 from the
+# bore axis (owner ruling B4, #2333; #3891 Q47 A: cut on the east-rail
+# piece before welding, the bore after), plumb, so from below its edge is
+# the boss's outer line (x 251.7 at 2:1, the bore at 300.0).  The line runs
+# through the boss at y 180, 6 mm over the bore axis, and the text parks out
+# left of the fence, in the free band between it and the underside locator:
+# the fence crosses y 200 at x 228.6 and the 24 mm "BOSS FACE" row ends
+# 8.5 mm short of it (at x 212 a 32 mm row touched the fence, farm run
+# 20261111T023438415Z).
 SET_BOSS_FACE_LINE_XY = (0.276, 0.180)
 SET_BOSS_FACE_TEXT_XY = (0.208, 0.200)
 HUB_BOTTOM_KEEP = {
@@ -786,7 +786,7 @@ HUB_BOTTOM_CALLOUTS = {
     "HubDia": "HUB BARREL",
     "RibWidth": "FULL-HEIGHT\nPAD WIDTH",
     "GussetT": "2X GUSSET",
-    "SetBossFace": "SET-SCREW BOSS FACE",
+    "SetBossFace": "BOSS FACE",
 }
 # The junction lands are located end by end from the crossbar's +X face on
 # the front land (land width 73.0 = 25.0 + 2 x 24.0, both ends alike): the
@@ -1101,12 +1101,12 @@ SIDE_SECTION_CAPTION_XY = (0.2967, 0.0815)
 # extension lines read as a width at the flange (takeover audit of
 # #2480).  Parked right of the rail (0.327) the 37.5 mm "2X SIDE RAIL WEB"
 # row ran out over M-M and read as M-M's (local machinist review of farm
-# run 20261107T170344738Z's PDF, r1, 2 of 3 runs).  E-E cuts the side rail
-# only, so "2X WEB" says it; the 31.4 mm "AT UNDERSIDE" row ends 2.3 mm left
-# of the web's left extension line (x 294.5) and starts 9.4 mm right of the
-# front view's RAIL HEIGHT text (x 251.4).
-SIDE_WEB_TEXT_XY = (0.2765, 0.10286)
-SIDE_WEB_QUALIFIER = "2X WEB"
+# run 20261107T170344738Z's PDF, r1, 2 of 3 runs).  Two rows (the value
+# over "2X WEB WIDTH", the H-H web's own words, 31.9 mm wide) since the
+# plumb web needs no station (#3891), the text point half a row pitch
+# (2.78 mm) under where three rows stood so the dimension line stays.
+SIDE_WEB_TEXT_XY = (0.2760, 0.10008)
+SIDE_WEB_QUALIFIER = "2X WEB WIDTH"
 # Each section's web axis centreline runs this far (paper mm, times the
 # section's scale denominator in model mm) past the T's top and underside.
 SECTION_AXIS_OVERRUN_MM = 2.0
@@ -1270,29 +1270,26 @@ GEOMETRY_TOP_KEEP = {
         0.2435,
     ),
     "Depth": (0.046, 0.1335),
-    "SideFlangeWidth": (0.250, 0.12278),
+    "SideFlangeWidth": (0.250, 0.12),
 }
 # The front view carries the rail's web depth -- the web ring's own driving
 # extrude depth, the same finished top-to-underside thickness F-F prints as
 # HangerGrip, so it prints as a reference with no band of its own
-# (_reference_model_rail_height).  The draft angles print on sheet 7's
-# elevation (DATUM_FRONT_KEEP).
+# (_reference_model_rail_height).
 GEOMETRY_FRONT_KEEP = {
     "RingHeight": (0.238, 0.091),
 }
-# A flange rim's draft is taken out (owner ruling D1, #2333), so a flange
-# width holds at the faced top and says so, as a web width says the
-# underside: 8.1 mm of flange at 2° ±1° moves each rim up to 0.43 mm, the
-# width up to 0.85, against a ±.03 (0.76) band.  The third row lifts each
-# block half a row pitch (2.78 mm), which keeps its dimension line where it
-# stood.
+# The weldment's flange rims are plumb (#3891), so a flange width holds top
+# to bottom and says no station; its two rows stand half a row pitch
+# (2.78 mm) under where the casting's three stood, which keeps its
+# dimension line where it stood.
 GEOMETRY_CALLOUTS = {
     "Width": "RAIL FLANGE EXTENT",
     "Depth": "RAIL FLANGE EXTENT",
     "SideFlangeWidth": "2X SIDE FLANGE",
     "RingHeight": "RAIL HEIGHT",
 }
-# The web width's three rows stand right of H-H's rail on its line under
+# The web width's two rows stand right of H-H's rail on its line under
 # the web, 2.6 mm right of the flange thickness's lower arrow tail (x 372).
 # The web root radius is the fillet feature's own dimension, which
 # SolidWorks hangs on the feature's first edge and shows only in a view
@@ -1305,8 +1302,8 @@ GEOMETRY_CALLOUTS = {
 # extension line (350.1, 206.3) and 3.2 off the end of the web width's
 # arrow tail (347.9, 186.5).
 RAIL_SECTION_KEEP = {
-    "FrWebT": (0.383, 0.1948),
-    "FrFlangeWidth": (0.328, 0.23278),
+    "FrWebT": (0.383, 0.19203),
+    "FrFlangeWidth": (0.328, 0.23),
     "FlangeT": (0.372, 0.2117),
     "RootR": (0.3235, 0.1845),
 }
@@ -1345,9 +1342,12 @@ SIDE_WEB_POSITION_FRAME_XY = (0.2608, 0.0923)
 # derive from the socket pattern -- so sheet 3 dimensions every hole from
 # the socket bore axes instead (``HOLE_STATIONS``, drawing-guidelines.md rule 10 (dimension from a real feature)).
 DETAIL_TOP_KEEP = {
-    # The boss diameter, as welded on the faced top's plane, under the socket
-    # block; its near-side leader climbs to the upper-left boss's rim.
-    "C0Dia": (0.035, 0.236),
+    # The boss diameter, as welded and plumb, under the socket block; its
+    # near-side leader climbs to the upper-left boss's rim.  Two rows (the
+    # value over "4X BOSS"; the casting's station row is gone), the text
+    # point half a row pitch (2.78 mm) under where three stood so the
+    # underline and its leader stay.
+    "C0Dia": (0.035, 0.23322),
     # Three rows (the value, the mating tube and the fit it holds, machinist
     # review r1), the widest 25 glyphs (2.58 mm each, farm run
     # 20261106T212431241Z: 64.5 mm).  It stands left of the plan over the
@@ -1357,11 +1357,12 @@ DETAIL_TOP_KEEP = {
     "B0Dia": (0.047, 0.2555),
 }
 # Sheet 3's tagged hole table: the four tube sockets, BASIC from the
-# rear-west socket's axis (the plan's lower right), so X counts left from
-# it and Y up, and the position frame on the sockets (SOCKET_POSITION_*)
-# holds the pattern to itself on A.  The table's native origin mark is
-# reattached to a view point on that axis, its X arrow under the boss and
-# its Y arrow right of it (TABLE_ORIGIN_*_ARROW).  The hanger holes are not
+# virtual sharp of the rear-west boss's west and rear tangents (the plan's
+# lower right, TABLE_ORIGIN_XZ), so X counts left from it and Y up, and the
+# position frame on the sockets (SOCKET_POSITION_*) holds the pattern to
+# itself on A.  The table's native origin mark is reattached to a view point
+# on that corner, its X arrow under it and its Y arrow right of it
+# (TABLE_ORIGIN_*_ARROW).  The hanger holes are not
 # in it: they stand on datum D by their own frame and take their Z stations
 # from the rear sockets (HANGER_Z_*).  The keeper taps stay out too:
 # MHA-CH-07 transfers them at assembly, so their callout places them.  The
@@ -1397,13 +1398,30 @@ HOLE_TAG_OUTBOARD = (0.01225, 0.00525)
 _HOLE_TAG_HALF = (0.0025, 0.00175)
 _TITLE_BLOCK_LEFT = 0.216
 SOCKET_TABLE_MATES = "MHA-FR-03, MHA-FR-01"
-TABLE_ORIGIN_XZ = (COLUMN_X, REAR_COLUMN_Z)
-# The origin mark's arrows about the axis, (length, offset) in sheet m: the
-# X arrow runs left 16 mm on a line 13.5 mm under the axis, under the boss
-# (11.2 mm of paper in radius at 1:2), over the table; the Y arrow up 6 mm
-# on a line 13.5 mm right of it, outside the boss.
-TABLE_ORIGIN_X_ARROW = (0.016, 0.0135)
-TABLE_ORIGIN_Y_ARROW = (0.006, 0.0135)
+# drawing-guidelines.md rule 10: the table's origin is a corner the shop
+# picks up with an edge finder, never a hole centre.  The weldment's
+# rear-west corner is the rear-west boss's barrel (item 1, plumb), so the
+# origin is the virtual sharp of its west and rear tangents, drawn as two
+# thin phantom traces from it; the socket pattern stands BASIC from there
+# under its ⌖Ø.010|A, and the bosses' ⌖Ø.06|A|B holds the barrel, and so
+# the corner, to the pattern.
+TABLE_ORIGIN_XZ = (COLUMN_X + BOSS_DIA / 2.0, REAR_COLUMN_Z + BOSS_DIA / 2.0)
+# The origin mark's arrows about the corner, (length, offset) in sheet m:
+# the X arrow runs left 16 mm on a line 7.3 mm under the corner, over the
+# table; the Y arrow up 6 mm on a line 4.5 mm right of it, its "Y" under the
+# keeper callout's leader, which crosses 16 mm over the corner there (at
+# 10 mm the leader ran through the letter, farm run 20261111T023438415Z),
+# and left of the keeper facing note's column.
+TABLE_ORIGIN_X_ARROW = (0.016, 0.0073)
+TABLE_ORIGIN_Y_ARROW = (0.006, 0.0045)
+# The two tangents' traces, thin phantom (swLineStyles_e.swLinePHANTOM,
+# swLW_THIN): the rear one from the corner to the rear-east boss's tangent
+# point, the west one from the corner up the rear-west boss past its
+# tangent point, 5 mm short of the keeper callout's leader (it crosses the
+# trace's line 19 mm over the corner).
+TABLE_TANGENT_LINE_STYLE = 2
+TABLE_TANGENT_LINE_WEIGHT = 0
+TABLE_WEST_LINE_FRONT_Z = REAR_COLUMN_Z - 7.0
 # (x, z, diameter, mate) in part mm.
 TABLE_HOLES: tuple[tuple[float, float, float, str], ...] = tuple(
     (x, z, BORE_DIA, SOCKET_TABLE_MATES)
@@ -1593,8 +1611,8 @@ def leading_zero_locations(rows: tuple[tuple[str, ...], ...]) -> list[str]:
 
 def negative_locations(rows: tuple[tuple[str, ...], ...]) -> list[str]:
     """The data rows' LOC cells (columns 1, 2) that print negative: from the
-    rear-west socket's axis every socket reads a positive distance along
-    each arrow."""
+    rear-west corner every socket reads a positive distance along each
+    arrow."""
     return [cell for row in rows for cell in row[1:3] if cell.startswith("-")]
 
 
@@ -3625,7 +3643,7 @@ def _hole_table_axes(edges: ViewEdges) -> tuple[Any, Any]:
     west rail (Z-running, at x OUTER_RIM_TOP_X).
 
     They give the native table its axis directions only; its origin is the
-    theoretical point on the rear-west socket's axis.
+    theoretical point on the rear-west boss's tangents' corner.
     """
     return (
         _face_line(
@@ -3677,7 +3695,7 @@ def _set_table_origin_arrows(adapter: Any, table: Any, corner_xy: tuple[float, f
 
 def _socket_hole_table(adapter: Any, view: Any, edges: ViewEdges) -> Any:
     """Sheet 3's TAG/X LOC/Y LOC/MATE table for TABLE_HOLES, BASIC from the
-    rear-west socket's axis, SIZE hidden."""
+    rear-west boss's tangents' corner, SIZE hidden."""
     corner_xy = model_point_in_view(
         adapter, view,
         (TABLE_ORIGIN_XZ[0] / 1000.0, HALF_H / 1000.0, TABLE_ORIGIN_XZ[1] / 1000.0),
@@ -3690,7 +3708,7 @@ def _socket_hole_table(adapter: Any, view: Any, edges: ViewEdges) -> Any:
     origin = create_view_theoretical_datum(
         adapter, view,
         point_xy=(corner_sketch[0], corner_sketch[1]),
-        label="rear-west socket axis table origin",
+        label="rear-west boss tangents table origin",
     )
     hole_entities = []
     hole_points = []
@@ -3783,6 +3801,35 @@ def _socket_hole_table(adapter: Any, view: Any, edges: ViewEdges) -> Any:
         raise RuntimeError(f"holes/sockets table reaches the edge-break note: {height:.4f} m tall")
     _place_hole_tags(adapter, view, {rows[row][0]: hole for row, hole in bound.items()})
     return table
+
+
+def _draw_table_corner_traces(adapter: Any, view: Any) -> None:
+    """The rear-west boss's two tangents' traces on the plan, thin phantom,
+    from their corner TABLE_ORIGIN_XZ: the rear one under the two rear
+    bosses to the rear-east one's tangent point, the west one up the
+    rear-west boss to TABLE_WEST_LINE_FRONT_Z."""
+    x0, z0 = TABLE_ORIGIN_XZ
+    corner, rear_end, west_end = (
+        model_point_in_view(
+            adapter, view, (x / 1000.0, HALF_H / 1000.0, z / 1000.0), label=label,
+        )
+        for x, z, label in (
+            (x0, z0, "hole-table corner"),
+            (-COLUMN_X, z0, "rear-east boss rear tangent point"),
+            (x0, TABLE_WEST_LINE_FRONT_Z, "west tangent trace front end"),
+        )
+    )
+    font = {"style": TABLE_TANGENT_LINE_STYLE, "width": TABLE_TANGENT_LINE_WEIGHT}
+    lines = sketch_lines(
+        adapter, view,
+        {
+            "rear tangent": (tuple(corner[:2]), tuple(rear_end[:2])),
+            "west tangent": (tuple(corner[:2]), tuple(west_end[:2])),
+        },
+        label="hole-table corner trace", **font,
+    )
+    rebuild_drawing(adapter, label="hole-table corner traces")
+    require_placed(adapter, lines, label="hole-table corner trace", stage="drawn", **font)
 
 
 def _place_hole_tags(adapter: Any, view: Any, tags: dict[str, int]) -> None:
@@ -4753,6 +4800,7 @@ def build(adapter: Any) -> dict[str, str]:
         )
 
     crossbar_median()
+    _draw_table_corner_traces(adapter, detail_top)
     # Each hanger hole's Z station, .XXX from the rear sockets' shared axis
     # (owner ruling D2, #2333: from the socket axes; owner ruling 2026-11-20
     # (Pedro), #2628 option (d): the rear pair's, so both values stand in
