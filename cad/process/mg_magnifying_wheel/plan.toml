@@ -64,7 +64,7 @@ rows = [
   ["Faces", "Back: the side faced first (Setup 2); the hub's back face is Z0 there. Front: the spigot's side (Setup 3). Both recesses, the spokes between them, are turned; the windows between the spokes are milled (Setup 4)."],
   ["Mates", "Axle MHA-MG-07 is the bore's gauge; the spigot is turned to drum MHA-MG-10's measured bore. Have both at the lathe."],
   ["Tie holes", "TIE 1: the drawing's #60 WIRE TIE HOLE in the boss face beside the spigot, with its #50 counter-drill. TIE 2: its RADIAL WIRE TIE HOLE, drilled from the groove's bottom through the rim."],
-  ["Stock", "Saw this slice before MHA-DT-12-TL-01's 1.20 slice comes off the same piece: the saw's vise then holds 2 in of bar here and 1.20 there."],
+  ["Stock", "The 3 in piece holds this {{process.slice_in:.2dot}} slice and MHA-DT-12-TL-01's 1.20 slice, and no spare of either. Saw this slice first: the saw's vise then holds 2 in of bar here and 1.20 there. A scrapped wheel needs another piece of the 4 in round."],
   ["Soft strips", "Setup 3: four strips of brass, copper or aluminium, {{process.strip_min_in:.3dot}}–{{process.strip_max_in:.3dot}} thick, about {{process.strip_width_in:.2dot}} x {{process.strip_length_in:.2dot}}, one between each jaw and the rim."],
 ]
 
@@ -323,7 +323,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Scribe {{process.slice_in:.2dot}} in from the piece's end and saw on the waste side of the line. File the burrs off the sawn faces' rims."
 feed = "saw arm lowered by hand"
-inspection = "Calipers across the slice at four places round its rim: every reading {{process.slice_min_in:.2dot}} or more (less leaves Setup 2 no room short of the jaws). Under: saw another slice."
+inspection = "Calipers across the slice at four places round its rim: every reading {{process.slice_min_in:.2dot}} or more (less leaves Setup 2 no room short of the jaws). Under: stop: the piece holds no second slice (This job: Stock)."
 gauge_checks = [{ gauge = "calipers", band_mm = [22.352, 25.4] }]
 
 [[setups]]
@@ -363,7 +363,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rim_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Rim over Ø{{cad.rim_dia_max_in:.2dot}} in Op 40: another light finish pass, measure again. Under Ø{{cad.rim_dia_min_in:.2dot}}: scrap; saw another slice (Setup 1)."
+instruction = "Rim over Ø{{cad.rim_dia_max_in:.2dot}} in Op 40: another light finish pass, measure again. Under Ø{{cad.rim_dia_min_in:.2dot}}: scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -459,7 +459,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the axle does not enter in Op 120: ream again, slower, with fresh oil, and try again. If it shakes: the wheel is scrap; saw another slice (Setup 1)."
+instruction = "If the axle does not enter in Op 120: ream again, slower, with fresh oil, and try again. If it shakes: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
 
 [[setups]]
 machine_kind = "lathe"
@@ -563,7 +563,7 @@ gauge_checks = [
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spigot over B − {{cad.spigot_diametral_clearance_min_in:.4dot}} in Op 190: another light pass, mike again. Hub or spokes over in Op 210: chuck and indicate again (Holding, Op 140), touch the AR on the face to cut, take the excess off and measure again. Spigot under B − {{cad.spigot_diametral_clearance_max_in:.4dot}}, or hub or spokes under: the wheel is scrap; saw another slice (Setup 1)."
+instruction = "Spigot over B − {{cad.spigot_diametral_clearance_min_in:.4dot}} in Op 190: another light pass, mike again. Hub or spokes over in Op 210: chuck and indicate again (Holding, Op 140), touch the AR on the face to cut, take the excess off and measure again. Spigot under B − {{cad.spigot_diametral_clearance_max_in:.4dot}}, or hub or spokes under: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
 
 # Setup 4 by the numbers (mm; Z from the spigot's face, down negative).
 # Grip: the spoil plate, 12.7 thick, stands on 25.4 parallels; the jaws are
@@ -699,7 +699,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "If a spoke is over .24 in Op 320: run mg-magnifying-wheel-02-windows-again (`M6 T4`, the end mill alone, the same passes) as a spring pass and measure again. Under: the wheel is scrap; saw another slice (Setup 1)."
+instruction = "If a spoke is over .24 in Op 320: run mg-magnifying-wheel-02-windows-again (`M6 T4`, the end mill alone, the same passes) as a spring pass and measure again. Under: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
 
 [[setups.operations]]
 instruction = "Run mg-magnifying-wheel-03-clock-point (`M6 T1`, the #2 centre drill, spindle off): it ends with the point over the rim's front face on TIE 2's clock line. Jog Z down until the point is a paper's thickness off the face; mark a fine dot on the face exactly under the point, in marker. Jog Z up."
