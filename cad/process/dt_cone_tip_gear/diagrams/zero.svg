@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 300 px/in, from the front (looking +Y, X right, Z up): the leaves (Ø.1692) on the axis, the .002 feeler blade on their crest, the fly cutter bar (Ø.375, cut short) above with its cutting end on the feeler blade, the bit (Ø.125) through the bar's cross hole .34 from that end, standing out .100; the calipers' reading H from the bar's end to the bit's top; the bit's axis H − .0625 over the bar's end; Z0 the gear's axis, where the bit's axis stands when cutting. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Op 130: Z0 from the bar's end on the feeler blade on the crest (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Op 130: Z0 from the fly cutter bar's end on the feeler blade on the crest (to scale, 300 px/in)</text>
   <rect class="part-kept" x="285.00" y="334.62" width="88.02" height="50.76"/>
   <rect class="part-kept" x="165.00" y="350.89" width="120.00" height="18.21"/>
   <rect class="part-kept" x="373.02" y="350.89" width="75.00" height="18.21"/>

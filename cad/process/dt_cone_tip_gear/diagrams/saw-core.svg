@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 220 px/in, from above: the bar (Ø.625) in the bench vise's aluminium soft jaws (cut short at left), its end .10 out past the jaws' side; the .0625 groove with the Ø.04 core across it; the gear level to the right: spigot, leaves, pivot, the Ø.110 tail stub; the junior hacksaw's blade (seen edge-on, .025 thick) in the groove against the bar; a fingertip under the leaves (hidden outline). -->
+  <rect class="paper" x="0" y="0" width="760" height="440"/>
+  <text class="title" x="20" y="22">Op 190: the junior hacksaw through the core, against the bar (to scale, 220 px/in)</text>
+  <rect class="part-kept" x="10.00" y="156.25" width="240.00" height="137.50"/>
+  <rect class="part-kept" x="250.00" y="220.60" width="13.75" height="8.80"/>
+  <rect class="part-kept" x="263.75" y="218.32" width="167.20" height="13.35"/>
+  <rect class="part-kept" x="430.95" y="206.39" width="64.55" height="37.22"/>
+  <rect class="part-kept" x="495.50" y="218.32" width="55.00" height="13.35"/>
+  <rect class="part-kept" x="550.50" y="212.90" width="66.00" height="24.20"/>
+  <rect class="clamp" x="10.00" y="79.25" width="218.00" height="77.00"/>
+  <rect class="clamp" x="10.00" y="293.75" width="218.00" height="77.00"/>
+  <line class="centre-line" x1="10.00" y1="225.00" x2="750.00" y2="225.00"/>
+  <rect class="cutter" x="250.00" y="60.00" width="5.50" height="330.00"/>
+  <line class="arrow" x1="280.00" y1="104.00" x2="280.00" y2="159.00"/>
+  <line class="arrow" x1="280.00" y1="159.00" x2="280.00" y2="104.00"/>
+  <text class="label" x="288.0" y="137.0">light strokes</text>
+  <ellipse class="hidden" cx="463.22" cy="225.00" rx="48.40" ry="28.60"/>
+  <line class="dims" x1="228.00" y1="381.75" x2="228.00" y2="407.75"/>
+  <line class="dims" x1="250.00" y1="297.75" x2="250.00" y2="407.75"/>
+  <text class="label" x="256.0" y="403.8">.10 out</text>
+  <text class="label" x="20.0" y="52.0">soft jaws, the bar in the horizontal V</text>
+  <line class="leader" x1="22.00" y1="57.00" x2="60.00" y2="112.25"/>
+  <circle class="leader-dot" cx="60.00" cy="112.25" r="2.00"/>
+  <text class="label" x="300.0" y="52.0">junior hacksaw blade, in the groove against the bar</text>
+  <line class="leader" x1="302.00" y1="57.00" x2="252.00" y2="71.00"/>
+  <circle class="leader-dot" cx="252.00" cy="71.00" r="2.00"/>
+  <text class="label" x="560.0" y="300.0">fingertip under the leaves</text>
+  <line class="leader" x1="562.00" y1="286.00" x2="496.22" y2="247.00"/>
+  <circle class="leader-dot" cx="496.22" cy="247.00" r="2.00"/>
+  <text class="label" x="560.0" y="120.0">tail stub</text>
+  <line class="leader" x1="562.00" y1="125.00" x2="583.50" y2="212.90"/>
+  <circle class="leader-dot" cx="583.50" cy="212.90" r="2.00"/>
+  <text class="label" x="330.0" y="420.0">Ø{{process.core_in:.3dot}} core</text>
+  <line class="leader" x1="332.00" y1="406.00" x2="256.88" y2="229.40"/>
+  <circle class="leader-dot" cx="256.88" cy="229.40" r="2.00"/>
+</svg>

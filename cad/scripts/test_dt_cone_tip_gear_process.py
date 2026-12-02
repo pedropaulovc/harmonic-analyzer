@@ -143,12 +143,15 @@ def test_the_stations_are_the_drawings() -> None:
     assert P["z_north_in"] - P["z_pivot_end_in"] == pytest.approx(pivot, abs=1e-4)
     assert P["z_south_in"] - P["z_north_in"] == pytest.approx(width, abs=1e-4)
     assert P["z_spigot_end_in"] - P["z_south_in"] == pytest.approx(spigot, abs=1e-4)
-    # Each stub holds the blade's kerf with room beside it; the piece holds
-    # the faced end and the setup's out-of-jaw length.
-    for stub in (P["z_pivot_end_in"], P["z_bar_in"] - P["z_spigot_end_in"]):
-        assert stub >= 4 * P["blade_width_in"]
-    assert P["s2_out_in"] > P["z_bar_in"]
+    # The bar past the spigot's end holds the blade's kerf (Setup 4); the
+    # tail stub carries the centre hole's Ø.07 with a rim; the piece holds
+    # the faced end, the setup's out-of-jaw length and a grip.
+    assert P["s2_out_in"] - P["z_spigot_end_in"] >= 2 * P["blade_width_in"]
+    assert P["tail_stub_dia_in"] - 0.07 >= 2 * 0.02 - 1e-9
+    assert P["tail_stub_dia_mm"] == pytest.approx(P["tail_stub_dia_in"] * IN, abs=1e-3)
+    assert P["s2_out_in"] > P["z_spigot_end_in"]
     assert P["piece_in"] >= P["s2_out_in"] + P["face_allowance_in"] + 0.75
+    assert P["s2_out_in"] / (P["bar_dia_mm"] / IN) <= SHOP["limits"]["stickout_ld_max"]
     assert P["s2_out_mm"] == pytest.approx(P["s2_out_in"] * IN, abs=0.01)
     # The aims inside the drawing's bands.
     assert spec.SPIGOT_DIA_BAND == spec.PIVOT_DIA_BAND
@@ -195,18 +198,18 @@ def test_the_over_pins_size_sets_the_depth() -> None:
     assert TIPS["pin_dia_mm"] / IN == pytest.approx(0.047, abs=1e-4)
 
 
-def test_x0_is_set_from_the_bars_shoulder() -> None:
+def test_x0_is_set_from_the_bars_face() -> None:
     probe = P["probe_radius_mm"] / IN
     ball = 0.0625  # the 1/8 ball's true radius (cnc.toml cnc.touch-probe)
-    assert P["shoulder_to_north_in"] == pytest.approx(P["z_bar_in"] - P["z_north_in"], abs=1e-4)
-    assert P["x_probe_set_in"] == pytest.approx(-P["shoulder_to_north_in"] + probe, abs=1e-4)
-    # A leaves' face is too narrow a ring for the ball; the shoulder's ring
-    # takes it: clear of the chuck stub, under the bar's outside.
+    assert P["face_to_north_in"] == pytest.approx(P["z_spigot_end_in"] - P["z_north_in"], abs=1e-4)
+    assert P["x_probe_set_in"] == pytest.approx(-P["face_to_north_in"] + probe, abs=1e-4)
+    # A leaves' face is too narrow a ring for the ball; the bar's face takes
+    # it: the ball's bottom over the spigot, its equator on the ring.
     face_ring = (P["leaves_aim_in"] - P["stem_aim_in"]) / 2
     assert face_ring < ball
     # G0 Z to probe_over_axis_in puts the ball's bottom there (Z was touched
-    # off with the ball on the crest): clear of the stub, its equator on the ring.
-    assert P["leaves_aim_in"] / 2 < P["probe_over_axis_in"]
+    # off with the ball on the crest).
+    assert P["stem_aim_in"] / 2 < P["probe_over_axis_in"]
     assert P["probe_over_axis_in"] + ball < P["bar_dia_mm"] / IN / 2
 
 
@@ -230,18 +233,16 @@ def test_the_cutter_setting_is_the_shops() -> None:
 
 def test_the_beams_section_bends_as_the_stepped_piece() -> None:
     # Clamped at the jaw faces, pinned on the centre at the tail end; the
-    # steps from the jaws: .15 of the bar, the chuck stub, the spigot, the
-    # leaves (at their floor), the pivot, the tail stub. The side load at the
-    # leaves' middle; the unit-load method on the propped cantilever.
+    # steps from the jaws: the bar out of the jaws to its face, the spigot,
+    # the leaves (at their floor), the pivot, the tail stub. The side load at
+    # the leaves' middle; the unit-load method on the propped cantilever.
     bar = P["bar_dia_mm"] / IN
-    jaw_gap = P["head_out_in"] - P["z_bar_in"]
     segs = [
-        (jaw_gap, bar),
-        (P["z_bar_in"] - P["z_spigot_end_in"], P["leaves_aim_in"]),
+        (P["head_out_in"] - P["z_spigot_end_in"], bar),
         (P["z_spigot_end_in"] - P["z_south_in"], P["stem_aim_in"]),
         (P["z_south_in"] - P["z_north_in"], _mid(TIPS["root_dia"])),
         (P["z_north_in"] - P["z_pivot_end_in"], P["stem_aim_in"]),
-        (P["z_pivot_end_in"], P["leaves_aim_in"]),
+        (P["z_pivot_end_in"], P["tail_stub_dia_in"]),
     ]
     edges = np.cumsum([0.0] + [s[0] for s in segs])
     span = edges[-1]
@@ -249,7 +250,7 @@ def test_the_beams_section_bends_as_the_stepped_piece() -> None:
     a = span - (P["z_south_in"] + P["z_north_in"]) / 2
     assert a * IN == pytest.approx(P["leaves_station_mm"], abs=0.01)
     x = np.linspace(0.0, span, 40001)
-    inertia = np.pi * np.array([segs[min(np.searchsorted(edges, v, side="right") - 1, 5)][1] for v in x]) ** 4 / 64
+    inertia = np.pi * np.array([segs[min(np.searchsorted(edges, v, side="right") - 1, len(segs) - 1)][1] for v in x]) ** 4 / 64
 
     def work(m1: np.ndarray, m2: np.ndarray) -> float:
         return float(np.trapezoid(m1 * m2 / inertia, x))
@@ -263,3 +264,28 @@ def test_the_beams_section_bends_as_the_stepped_piece() -> None:
     uniform = a**2 * (span - a) ** 2 / (3 * (math.pi * d**4 / 64) * span)
     assert uniform == pytest.approx(stepped, rel=0.02)
     assert MILL["beam"]["section_mm"]["diameter"] == "{{process.beam_equiv_dia_mm}}"
+
+
+def test_no_lathe_cut_turns_the_gear_by_a_stem() -> None:
+    # The header's torque check, in its numbers: C67500's shear yield
+    # 26 ksi on the stems' least diameter; a parting blade's force k_c ×
+    # width × feed, k_c 256 ksi, at .001 in/rev.
+    stem = F["spigot"]["dia"][0] / IN
+    t_yield = 26_000 * math.pi * stem**3 / 16
+    assert t_yield == pytest.approx(1.11, abs=0.01)
+    f_cut = 256_000 * P["blade_width_in"] * 0.001
+    # Parting the tail stub on the lathe would drive this through the stems:
+    # under 3x, so the stub is sawn at the bench.
+    assert t_yield / (f_cut * P["tail_stub_dia_in"] / 2) < 3
+    # Setup 4's only cut is into the bar, its torque from the jaws; the stems
+    # carry the dead centre's drag (10 lbf on the cone, μ .15, radius .03).
+    lathe4 = PLAN["setups"][3]
+    assert lathe4["machine_ref"] == "pm-1127vf-lb"
+    cuts = [op for op in lathe4["operations"] if op.get("tool") == "part"]
+    assert [op["cut_diameter_mm"] for op in cuts] == ["{{process.bar_dia_mm}}"]
+    drag = 10 * 0.15 * 0.03
+    assert t_yield / drag >= 3
+    assert 26_000 * math.pi * P["core_min_in"] ** 3 / 16 / drag >= 3
+    # The tail stub and the core are sawn in the bench vise.
+    bench = PLAN["setups"][4]
+    assert [op.get("tool") for op in bench["operations"]][:2] == ["hacksaw", "hacksaw"]

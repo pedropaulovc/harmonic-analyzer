@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 400 px/in, from above: the faced end of the 5/8 piece at left (its full Ø.625), the No. 1 centre drill (Ø.125 body, 60° countersink, Ø.047 pilot with its 118° point) from the tailstock chuck at right, sunk until the countersink is Ø.08 across at the face; its feed toward the chuck arrowed. -->
+  <!-- Hand picture, to scale at 400 px/in, from above: the faced end of the 5/8 piece at left (its full Ø.625), the No. 1 centre drill (Ø.125 body, 60° countersink, Ø.047 pilot with its 118° point) from the tailstock chuck at right, sunk until the countersink is Ø.07 across at the face; its feed toward the chuck arrowed. -->
   <rect class="paper" x="0" y="0" width="760" height="380"/>
   <text class="title" x="20" y="22">Op 30: the No. 1 centre drill in the faced end (to scale, 400 px/in)</text>
   <rect class="part-kept" x="40.00" y="75.00" width="290.00" height="250.00"/>
-  <path class="part-removed" d="M330.00 184.00L318.57 190.60L302.57 190.60L296.92 200.00L302.57 209.40L318.57 209.40L330.00 216.00Z"/>
-  <path class="cutter" d="M296.92 200.00L302.57 190.60L318.57 190.60L345.59 175.00L740.00 175.00L740.00 225.00L345.59 225.00L318.57 209.40L302.57 209.40Z"/>
+  <path class="part-removed" d="M330.00 186.00L322.03 190.60L306.03 190.60L300.38 200.00L306.03 209.40L322.03 209.40L330.00 214.00Z"/>
+  <path class="cutter" d="M300.38 200.00L306.03 190.60L322.03 190.60L349.05 175.00L740.00 175.00L740.00 225.00L349.05 225.00L322.03 209.40L306.03 209.40Z"/>
   <line class="centre-line" x1="20.00" y1="200.00" x2="750.00" y2="200.00"/>
   <line class="arrow" x1="560.00" y1="255.00" x2="500.00" y2="255.00"/>
   <text class="label" x="570.0" y="259.0">feed toward the chuck</text>
-  <line class="dims" x1="326.00" y1="184.00" x2="260.00" y2="184.00"/>
-  <line class="dims" x1="326.00" y1="216.00" x2="260.00" y2="216.00"/>
-  <line class="dims" x1="270.00" y1="144.00" x2="270.00" y2="184.00"/>
-  <line class="dims" x1="270.00" y1="256.00" x2="270.00" y2="216.00"/>
-  <text class="label" x="266.0" y="138.0" text-anchor="end">Ø.08 at the face</text>
+  <line class="dims" x1="326.00" y1="186.00" x2="260.00" y2="186.00"/>
+  <line class="dims" x1="326.00" y1="214.00" x2="260.00" y2="214.00"/>
+  <line class="dims" x1="270.00" y1="146.00" x2="270.00" y2="186.00"/>
+  <line class="dims" x1="270.00" y1="254.00" x2="270.00" y2="214.00"/>
+  <text class="label" x="266.0" y="140.0" text-anchor="end">Ø.07 at the face</text>
   <text class="label" x="440.0" y="70.0">No. 1 centre drill, from the tailstock chuck</text>
   <line class="leader" x1="442.00" y1="75.00" x2="640.00" y2="175.00"/>
   <circle class="leader-dot" cx="640.00" cy="175.00" r="2.00"/>

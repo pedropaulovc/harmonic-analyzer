@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 1500 px/in, end-on: the six leaves (Ø.1692, the floor Ø.0854) with spaces 1 and 4 cut (the bit's form), a Ø.047 pin in each, centres .0783 from the axis; the micrometer's faces on the pins, W across them. -->
+  <!-- Hand picture, to scale at 1500 px/in, end-on: the six leaves (Ø.1692) with spaces 1 and 4 cut (the bit's form), a Ø.047 pin in each, centres .0783 from the axis; the micrometer's faces on the pins, W across them. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <text class="title" x="20" y="22">Op 150: W over two Ø.047 pins in spaces 1 and 4 (to scale, 1500 px/in)</text>
   <circle class="part-kept" cx="380.00" cy="235.00" r="126.90"/>
@@ -7,7 +7,6 @@
   <circle class="part-rest" cx="380.00" cy="117.59" r="35.25"/>
   <path class="part-removed" d="M380.00 299.95L388.55 299.38L390.05 299.02L392.30 299.69L393.95 300.58L396.20 302.23L398.15 304.98L399.50 307.58L401.00 311.68L401.60 317.73L401.45 321.79L401.30 322.91L403.10 325.86L410.30 333.81L419.00 340.20L425.75 343.82L437.60 348.41L322.40 348.41L334.25 343.82L341.00 340.20L349.70 333.81L356.90 325.86L358.70 322.91L358.55 321.79L358.40 317.73L359.00 311.68L360.50 307.58L361.85 304.98L363.80 302.23L366.05 300.58L367.70 299.69L369.95 299.02L371.45 299.38L380.00 299.95Z"/>
   <circle class="part-rest" cx="380.00" cy="352.41" r="35.25"/>
-  <circle class="hidden" cx="380.00" cy="235.00" r="64.05"/>
   <rect class="part-rest" x="290.00" y="52.34" width="180.00" height="30.00"/>
   <rect class="part-rest" x="290.00" y="387.66" width="180.00" height="30.00"/>
   <line class="dims" x1="515.00" y1="82.34" x2="515.00" y2="387.66"/>
