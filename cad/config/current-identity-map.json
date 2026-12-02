@@ -1261,16 +1261,6 @@
       ]
     },
     {
-      "old_stem": "dt-crank-handle-butt-cup",
-      "old_number": "MHA-DT-035",
-      "new_identities": [
-        {
-          "stem": "dt-crank-handle-butt-cup",
-          "number": "MHA-DT-35"
-        }
-      ]
-    },
-    {
       "old_stem": "dt-crank-handle-ferrule",
       "old_number": "MHA-DT-034",
       "new_identities": [
@@ -2602,11 +2592,11 @@
           "parent": "dt-cylinder-gear-tl-cam-turning",
           "stem": "dt-cylinder-gear-tl-vn-cam-clamp-washer",
           "number": "MHA-DT-12-TL-VN-53"
-          }
-        ],
-        "status": "retired"
-      },
-      {
+        }
+      ],
+      "status": "retired"
+    },
+    {
       "old_stem": "ch-rocker-strap-tl-hub-plug",
       "old_number": null,
       "introduced": "2026-11-17",
@@ -3363,6 +3353,17 @@
           "parent": "pd-paper-drive",
           "stem": "pd-vn-transgear-cluster-shim",
           "number": "MHA-PD-VN-68"
+        }
+      ],
+      "status": "retired"
+    },
+    {
+      "old_stem": "dt-crank-handle-butt-cup",
+      "old_number": "MHA-DT-035",
+      "new_identities": [
+        {
+          "stem": "dt-crank-handle-butt-cup",
+          "number": "MHA-DT-35"
         }
       ],
       "status": "retired"

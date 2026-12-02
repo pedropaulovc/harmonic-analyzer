@@ -1,16 +1,17 @@
-r"""Build MHA-DT-34, the brass ferrule at the crank end of the handle.
+r"""Build MHA-DT-34, the brass ring at the crank end of the handle.
 
 User ruling 2026-09-29 (ch11 p.14/p.15 photographs): the bright ring between
-the crank arm and the ebonized grip is a separate brass ferrule, epoxied on
-the MHA-DT-08 tenon and seated on its shoulder; its outer end face runs against
-the arm.  Dimensions live in ``dt_crank_handle_ferrule_spec``.
+the crank arm and the ebonized grip is a separate brass part.  Owner ruling
+2026-12-02 (Q40 B, simplified custom handle): it is a loose ring on the
+MHA-DT-32 shoulder, the thrust washer between the oak's nose and the arm:
+1/2 in rod as supplied, drilled 3/16 and parted, nothing bonded or skimmed.
+Dimensions live in ``dt_crank_handle_ferrule_spec``.
 
 Layout: one revolve about local +X, in the handle's own frame -- the
-arm-bearing face at x=0, the seat face at x=LENGTH -- so the drive train
-places it with the handle's transform.  Both bore mouths take only the title
-block's edge break (owner ruling 2026-10-24, #1900: MHA-DT-08's relieved tenon
-root no longer needs the seat mouth chamfered), so the profile is a plain
-rectangle.  ``Axis1`` is the ferrule axis.
+arm-bearing face at x=0, the nose face at x=LENGTH -- so the drive train
+places it with the handle's transform.  Both hole mouths take only the title
+block's edge break, so the profile is a plain rectangle.  ``Axis1`` is the
+ring axis.
 
 Run (SolidWorks already open)::
 
@@ -22,43 +23,30 @@ from __future__ import annotations
 import math
 import sys
 
-import _config
 from _appearance import apply_material
 from _bore_axis import name_bore_axis
 from _check import check
-from _com import _early_bound
 from _dimensions import drive_dimension, set_global
 from _document_units import apply_package_model_units
 from _feature_tree import name_last_feature
 from _part_checks import report_mass_properties, volume_check
 from _part_properties import part_drawing_unit
 from _part_save import save_part_and_images
-from _rebuild import (
-    active_configuration_name,
-    assert_saved_configurations_regenerate,
-    force_rebuild,
-)
+from _rebuild import force_rebuild
 from _session import run_build
 from _sketch import (
     SketchDims,
     add_line_chain,
-    anchor_point_to_origin,
-    dimension_between,
     ensure_fully_defined,
     set_sketch_direct_db,
 )
 from _drawing_dimension_insert import add_diametric_linear_dimension
 from _drawing_precision import apply_drawing_precision
 from _drawing_marks import apply_drawing_properties, clear_dimensions_for_drawing, mark_dimensions_for_drawing
-from _configuration_material import require_material_in_every_configuration
-from _grouped_bom_properties import apply_grouped_bom_properties
-from solidworks_mcp.adapters.com_variant import bstr_array
 from dt_crank_handle_ferrule_spec import (
     BORE_DIA,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
-    INSTALLED_CONFIG,
-    INSTALLED_OUTER_DIA,
     ISOMETRIC_VIEW_NOTE,
     LENGTH,
     OUTER_DIA,
@@ -70,16 +58,10 @@ MATERIAL = "Brass"  # the gears' gold; see _appearance.apply_material docstring
 OUTER_R = OUTER_DIA / 2.0
 BORE_R = BORE_DIA / 2.0
 V_FERRULE = math.pi * (OUTER_R**2 - BORE_R**2) * LENGTH
-INSTALLED_R = INSTALLED_OUTER_DIA / 2.0
-V_INSTALLED = math.pi * (INSTALLED_R**2 - BORE_R**2) * LENGTH
-_SKIM_MARGIN = 0.5
 
 
 def build(adapter) -> dict[str, str]:
-    from solidworks_mcp.adapters.base import (
-        CreateConfigurationParameters,
-        RevolveParameters,
-    )
+    from solidworks_mcp.adapters.base import RevolveParameters
 
     check("create_part", adapter.create_part())
     # #290: the row's inch calculation units, before the first global.
@@ -96,7 +78,7 @@ def build(adapter) -> dict[str, str]:
     drive_jobs: list[tuple[str, str]] = []
 
     # Section on the Front plane, revolved about the X axis: arm face -> OD
-    # -> seat face -> bore.
+    # -> nose face -> hole.
     profile = SketchDims()
     check("create_sketch ferrule profile", adapter.create_sketch("Front"))
     set_sketch_direct_db(adapter, True)
@@ -104,7 +86,7 @@ def build(adapter) -> dict[str, str]:
         "ferrule axis centerline",
         adapter.add_centerline(0.0, 0.0, LENGTH, 0.0),
     )
-    arm_face, outer, seat_face, bore = add_line_chain(
+    arm_face, outer, nose_face, bore = add_line_chain(
         adapter,
         [
             (0.0, BORE_R),
@@ -118,7 +100,7 @@ def build(adapter) -> dict[str, str]:
     for label, entity, relation in (
         ("arm face", arm_face, "vertical"),
         ("OD", outer, "horizontal"),
-        ("seat face", seat_face, "vertical"),
+        ("nose face", nose_face, "vertical"),
         ("bore", bore, "horizontal"),
     ):
         check(
@@ -170,126 +152,20 @@ def build(adapter) -> dict[str, str]:
         adapter, "driven brass ferrule (equations neutral)", V_FERRULE, 0.005 * V_FERRULE
     )
 
-    # The bore, which the oak tenon is turned to suit, holds both the MHA-DT-08
-    # seat and the oak round the pivot bore at the title block's .XXX band.
-    # The OD is the rod as supplied, skimmed at assembly; the handle's end
-    # play is fitted on the MHA-DT-32 shoulder.
-    # Every model edit precedes the INSTALLED split, so the split copies a
-    # finished default (the MHA-DT-30 lesson).
+    # The hole is the 3/16 drill's, the OD the rod as supplied; the length is
+    # one of the three printed lengths that set the handle's end play.
     apply_material(adapter, MATERIAL)
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)
     apply_drawing_precision(adapter, DRAWING_PRECISION)
-
-    default_config = active_configuration_name(adapter)
-    check(
-        f"create_configuration {INSTALLED_CONFIG}",
-        adapter.create_configuration(
-            CreateConfigurationParameters(
-                name=INSTALLED_CONFIG,
-                comment="bonded; skimmed to the grip contour with the oak shoulder",
-            )
-        ),
-    )
-    check(
-        f"activate {INSTALLED_CONFIG}",
-        adapter.set_active_configuration(INSTALLED_CONFIG),
-    )
-    _cut_skim(adapter)
-    force_rebuild(adapter)
-    if bool(_skim_feature(adapter).IsSuppressed()):
-        raise RuntimeError(f"Skim is suppressed in {INSTALLED_CONFIG}")
-    volume_check(adapter, "installed ferrule (skimmed)", V_INSTALLED, 0.005 * V_INSTALLED)
-    check(
-        f"re-activate {default_config}",
-        adapter.set_active_configuration(default_config),
-    )
-    # Suppress with the target configuration active (crank-v4-10: specified
-    # from INSTALLED, SetSuppression2 returned True but left the cut live).
-    # swSuppressFeature, swSpecifyConfiguration.
-    if not bool(_skim_feature(adapter).SetSuppression2(0, 3, bstr_array([default_config]))):
-        raise RuntimeError(f"Skim would not suppress in {default_config}")
-    force_rebuild(adapter)
-    if not bool(_skim_feature(adapter).IsSuppressed()):
-        raise RuntimeError(f"Skim is not suppressed in {default_config}")
-    volume_check(adapter, "as-made ferrule (default)", V_FERRULE, 0.005 * V_FERRULE)
-    grouped_spec = _config.parts(PART_NAME)
-    apply_grouped_bom_properties(
-        adapter,
-        [default_config, INSTALLED_CONFIG],
-        part_number=str(grouped_spec["number"]),
-        description=str(grouped_spec["description"]),
-    )
     report_mass_properties(adapter)
-    require_material_in_every_configuration(
-        adapter, PART_NAME, MATERIAL, (default_config, INSTALLED_CONFIG)
-    )
     apply_drawing_properties(
         adapter,
         PART_NAME,
         {"Isometric View Note": ISOMETRIC_VIEW_NOTE},
     )
-    artefacts = save_part_and_images(adapter, PART_NAME)
-    # The drive train places INSTALLED while the part saves on its default;
-    # reopen and prove its saved cache regenerates (cg-fx1).
-    part_title = str(_early_bound(adapter.currentModel, "IModelDoc2").GetTitle())
-    adapter.swApp.CloseDoc(part_title)
-    adapter.currentModel = None
-    check(f"reopen saved {PART_NAME}", adapter.open_model(artefacts["part"]))
-    assert_saved_configurations_regenerate(adapter, PART_NAME)
-    return artefacts
-
-
-def _skim_feature(adapter):
-    """The Skim cut, looked up afresh: a configuration switch can leave an
-    earlier IFeature pointer reading the old configuration's state."""
-    part = _early_bound(adapter.currentModel, "IPartDoc")
-    return _early_bound(part.FeatureByName("Skim"), "IFeature")
-
-
-def _cut_skim(adapter) -> None:
-    """Revolve-cut the brass from the rod OD down to the installed Ø12.5
-    over the ring's whole length (INSTALLED)."""
-    from solidworks_mcp.adapters.base import RevolveParameters
-
-    x0, x1 = -_SKIM_MARGIN, LENGTH + _SKIM_MARGIN
-    top = OUTER_R + _SKIM_MARGIN
-    check("create_sketch skim", adapter.create_sketch("Front"))
-    set_sketch_direct_db(adapter, True)
-    axis = check("skim axis", adapter.add_centerline(x0, 0.0, x1, 0.0))
-    left, outer, right, inner = add_line_chain(
-        adapter,
-        [(x0, INSTALLED_R), (x0, top), (x1, top), (x1, INSTALLED_R)],
-    )
-    set_sketch_direct_db(adapter, False)
-    for entity, relation in (
-        (axis, "horizontal"),
-        (left, "vertical"),
-        (outer, "horizontal"),
-        (right, "vertical"),
-        (inner, "horizontal"),
-    ):
-        check(
-            f"skim {relation} {entity}",
-            adapter.add_sketch_constraint(entity, None, relation),
-        )
-    anchor_point_to_origin(adapter, f"{axis}.start", x0, 0.0, "skim axis start")
-    check("skim axis length", adapter.add_sketch_dimension(axis, None, "linear", x1 - x0))
-    anchor_point_to_origin(adapter, f"{left}.start", x0, INSTALLED_R, "skim corner")
-    check("skim length", adapter.add_sketch_dimension(inner, None, "linear", x1 - x0))
-    dimension_between(
-        adapter, f"{left}.start", f"{left}.end", "vertical_distance", top - INSTALLED_R,
-        "skim depth",
-    )
-    ensure_fully_defined(adapter, "skim sketch")
-    check("exit_sketch skim", adapter.exit_sketch())
-    name_last_feature(adapter, "SkimProfile")
-    check(
-        "revolve-cut skim",
-        adapter.create_revolve(RevolveParameters(angle=360.0, is_cut=True)),
-    )
-    name_last_feature(adapter, "Skim")
+    return save_part_and_images(adapter, PART_NAME)
 
 
 if __name__ == "__main__":

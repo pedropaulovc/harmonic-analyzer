@@ -38,7 +38,7 @@ function group(id: string, path: string, names: string, motion: Motion, expected
 }
 
 export const BINDINGS: readonly Binding[] = [
-  group('crank', drive, '(?:dt-crankshaft|dt-crank-arm|dt-crank-hub|dt-vn-crank-hub-pin|dt-crank-pin|dt-crank-handle-pivot-screw|dt-crank-pin-ring|dt-crank-handle|dt-crank-handle-butt-cup|dt-crank-handle-ferrule|dt-crank-pinion|dt-crank-pinion-pin|dt-vn-keeper-chain|dt-vn-keeper-chain-screw)-1|sh-vn-sprocket-drive-pin-[12]', 'crank', 16),
+  group('crank', drive, '(?:dt-crankshaft|dt-crank-arm|dt-crank-hub|dt-vn-crank-hub-pin|dt-crank-pin|dt-crank-handle-pivot-screw|dt-crank-pin-ring|dt-crank-handle|dt-crank-handle-ferrule|dt-crank-pinion|dt-crank-pinion-pin|dt-vn-keeper-chain|dt-vn-keeper-chain-screw)-1|sh-vn-sprocket-drive-pin-[12]', 'crank', 15),
   group('coneGears', drive, 'dt-cone-gear-\\d+|dt-cone-tip-gear-1', 'cone-spin', 20),
   group('coneShaft', drive, '(?:dt-cone-gear-shaft|dt-crank-drive-gear|dt-vn-cone-shaft-key)-1', 'cone-spin', 3),
   group('conePlatform', drive, '(?:dt-cone-swing-platform|dt-cone-tip-block|dt-vn-cone-tip-pinch-screw|dt-vn-cone-tip-block-screw|dt-cone-pivot-post|dt-cone-tip-bushing|dt-cone-tip-end-screw)-1|dt-vn-post-mount-screw-[12]', 'cone-swing', 9),

@@ -85,7 +85,6 @@ CLUSTERS: dict[Cluster, tuple[str, ...]] = {
         "dt-vn-keeper-chain-screw",
         "dt-crank-handle",
         "dt-crank-handle-ferrule",
-        "dt-crank-handle-butt-cup",
         "dt-crank-handle-pivot-screw",
         "dt-crank-hub",
         "dt-vn-crank-hub-pin",
@@ -272,7 +271,6 @@ EXPLODE_STEPS: tuple[ExplodeStep, ...] = (
             "dt-vn-keeper-chain-screw",
             "dt-crank-handle",
             "dt-crank-handle-ferrule",
-            "dt-crank-handle-butt-cup",
             "dt-crank-handle-pivot-screw",
             "dt-crank-hub",
             "dt-vn-crank-hub-pin",
@@ -280,14 +278,13 @@ EXPLODE_STEPS: tuple[ExplodeStep, ...] = (
         "z",
         -30.0,
     ),
-    # MHA-DT-32 rides out with the handle and its bonded ferrule and cup, then
+    # MHA-DT-32 rides out with the handle and its loose ring, then
     # backs out of its bore: the handle is ~58 long.
     ExplodeStep(
         "crank handle",
         (
             "dt-crank-handle",
             "dt-crank-handle-ferrule",
-            "dt-crank-handle-butt-cup",
             "dt-crank-handle-pivot-screw",
         ),
         "z",

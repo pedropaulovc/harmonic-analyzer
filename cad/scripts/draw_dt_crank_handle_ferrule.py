@@ -1,17 +1,15 @@
 r"""Create the curated machinist drawing for MHA-DT-34, the crank handle ferrule.
 
-A plain brass ring (user ruling 2026-09-29, ch11 p.14/p.15): OD, bore and
-length, both bore mouths at the title block's edge break (owner ruling
-2026-10-24, #1900, supersedes ruling A's seat-mouth chamfer).  The end view
-carries only its centre mark and the cutting plane; the longitudinal section
-A-A is the ring's length view (drawing-guidelines.md rule 9 (show internal
-shape in solid lines)) and takes every dimension, so the bore reads on cut
-edges rather than hidden lines (the MHA-DT-34 machinist review).  Every size
-but the bore is routine (.X); the bore is the N drill's at DRILLED HOLES, and
-the oak tenon is turned to suit it.
-Note 1, flagged from the OD, carries the OD's skim with MHA-DT-08 and the
-walls it leaves; the bore's matched fit is its own callout (rule 7: a callout
-is short, a longer requirement is a numbered flag note).
+A plain brass ring (user ruling 2026-09-29, ch11 p.14/p.15): OD, hole and
+length, both hole mouths at the title block's edge break.  Owner ruling
+2026-12-02 (Q40 B, simplified custom handle): the ring is loose on the
+MHA-DT-32 shoulder, the thrust washer between the oak's nose and the crank
+arm -- 1/2 in rod as supplied, drilled 3/16 through, parted at .280.  The end
+view carries only its centre mark and the cutting plane; the longitudinal
+section A-A is the ring's length view (drawing-guidelines.md rule 9 (show
+internal shape in solid lines)) and takes every dimension, so the hole reads
+on cut edges rather than hidden lines (the MHA-DT-34 machinist review).  The
+length prints at three places, named as setting the handle's end play.
 
 Run with SolidWorks open::
 
@@ -25,7 +23,6 @@ import sys
 from typing import Any
 
 from solidworks_mcp.adapters.solidworks.drawing import (
-    add_note,
     auto_center_marks,
     dimension_name,
     place_view,
@@ -61,20 +58,19 @@ from _section_axis import create_section_axis_centerline, position_section_capti
 from _session import run_build
 import _telemetry
 from dt_crank_handle_ferrule_notes import (
-    BORE_FIT_CALLOUT,
-    HANDLE_NUMBER,
+    BORE_CALLOUT,
+    LENGTH_CALLOUT,
     OUTER_DIA_CALLOUT,
-    SHEET_NOTES,
 )
 from dt_crank_handle_ferrule_spec import (
     BORE_DIA,
+    BORE_DRILL,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
     LENGTH,
     OUTER_DIA,
     STOCK_DIA_MIN,
     STOCK_FRACTION_DENOMINATOR,
-    TENON_GLUE_LINE,
     UNIT,
     WALL_WORST,
 )
@@ -95,35 +91,34 @@ SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
-# Ø15 x 7 at 4:1 reads 60 x 28 on the sheet.
+# Ø.50 x .280 at 4:1 reads 51 x 28 on the sheet.
 SHEET_SCALE = (4.0, 1.0)
 VIEW_SCALE = (4, 1)
 ISO_SCALE = (2, 1)
-# Left-shifted so the OD seven-row callout clears the end view center-mark tails.
 END_CENTER = (0.065, 0.165)
 SECTION_CENTER = (0.215, 0.165)
 ISO_CENTER = (0.365, 0.205)
 CAPTION_XY = (0.195, 0.113)
-# Placed right of the bore and chamfer callouts with room for the matched-fit row.
+# Placed right of the hole's callout.
 ISO_NOTE_POS = (0.355, 0.160)
-# Note 1 sits under the views, left of the title block.
-NOTES_XY = (0.030, 0.085)
 
-OUTER_R = OUTER_DIA * VIEW_SCALE[0] / 2000.0  # 0.030
+OUTER_R = OUTER_DIA * VIEW_SCALE[0] / 2000.0  # 0.0254
 HALF_LENGTH = LENGTH * VIEW_SCALE[0] / 2000.0  # 0.014
 # A-A arrows point right (looking along model -Z): local +X runs right and the
-# seat face (x=LENGTH) is the section's right edge.
-SEAT_FACE_X = SECTION_CENTER[0] + HALF_LENGTH  # 0.229
-BORE_TOP_Y = SECTION_CENTER[1] + BORE_DIA * VIEW_SCALE[0] / 2000.0  # 0.1804
+# nose face (x=LENGTH) is the section's right edge.
+NOSE_FACE_X = SECTION_CENTER[0] + HALF_LENGTH  # 0.229
 
 # OD sits left of the section, bore right of it, length above; cutting line
 # bisects the end view vertically. Blocks center on keep points (5.55 mm row
 # pitch, ~2.75 mm/char).
 SECTION_KEEP = {
-    # Seven-row OD block centered between end-view center-mark tail and section left edge.
+    # Two-row OD block between the end view's centre-mark tail and the
+    # section's left edge.
     "OuterDia": (0.158, SECTION_CENTER[1]),
-    # Three-row bore block between bore extension lines, clear of isometric note on right.
-    "BoreDia": (SEAT_FACE_X + 0.068, SECTION_CENTER[1]),
+    # Two-row hole block right of the section, clear of the isometric note.
+    "BoreDia": (NOSE_FACE_X + 0.040, SECTION_CENTER[1]),
+    # The length above the section, its function line above the value so it
+    # crosses neither extension line.
     "Length": (SECTION_CENTER[0], SECTION_CENTER[1] + OUTER_R + 0.012),
 }
 CUT_START = (END_CENTER[0], END_CENTER[1] - OUTER_R - 0.006)
@@ -131,9 +126,9 @@ CUT_END = (END_CENTER[0], END_CENTER[1] + OUTER_R + 0.006)
 
 # Feature-export declarations (export_features; cad/docs/pipeline/
 # features-travelers.md) in part frame (revolve about +X; arm-bearing datum
-# face at x=0, seat face at x=LENGTH). OD is 9/16 rod REF (skimmed at MHA-DT-08,
-# note 1); bore is N drill at DRILLED HOLES naming its bonded tenon; length uses
-# .XX. Each ``span`` is a diameter's model-X extent. Prints nothing.
+# face at x=0, nose face at x=LENGTH). OD is 1/2 rod REF, as supplied; the
+# hole is the 3/16 drill at DRILLED HOLES; the length uses .XXX. Each
+# ``span`` is a diameter's model-X extent. Prints nothing.
 _P = DRAWING_PRECISION_BY_NAME
 _NOTES = "dt_crank_handle_ferrule_notes"
 _SELF = "draw_dt_crank_handle_ferrule"
@@ -161,8 +156,9 @@ requirement(
         "outward": ([1.0, 0.0, 0.0], ("LENGTH",)),
         "length": (
             limits(LENGTH, _P["Length"], unit=UNIT),
-            ("LENGTH", "UNIT", (_SELF, "SECTION_KEEP")),
+            ("LENGTH", "LENGTH_PLACES", "UNIT", (_SELF, "SECTION_KEEP")),
         ),
+        "callout": (LENGTH_CALLOUT, ((_NOTES, "LENGTH_CALLOUT"),)),
         "length_nominal": (LENGTH, ("LENGTH",)),
         "length_from": ("datum_end", ((_SELF, "SECTION_KEEP"),)),
     },
@@ -201,18 +197,11 @@ requirement(
             ("BORE_DIA", "BORE_DIA_MIN", "BORE_DIA_MAX", "UNIT", (_SELF, "SECTION_KEEP")),
         ),
         "nominal_dia": (BORE_DIA, ("BORE_DIA",)),
-        "thru": (True, ((_NOTES, "BORE_FIT_CALLOUT"),)),
-        "process": ("drill", ((_NOTES, "BORE_FIT_CALLOUT"),)),
-        "diametral_clearance_ref": (
-            list(TENON_GLUE_LINE),
-            ("TENON_GLUE_LINE", (_NOTES, "BORE_FIT_CALLOUT")),
-        ),
-        "mate": (
-            f"{HANDLE_NUMBER} TENON",
-            ((_NOTES, "HANDLE_NUMBER"), (_NOTES, "BORE_FIT_CALLOUT")),
-        ),
+        "thru": (True, ((_NOTES, "BORE_CALLOUT"),)),
+        "process": ("drill", ((_NOTES, "BORE_CALLOUT"),)),
+        "drill": (BORE_DRILL, ("BORE_DRILL",)),
         "wall_min": (WALL_WORST, ("WALL_WORST",)),
-        "callout": (BORE_FIT_CALLOUT, ((_NOTES, "BORE_FIT_CALLOUT"),)),
+        "callout": (BORE_CALLOUT, ((_NOTES, "BORE_CALLOUT"),)),
     },
     precision={"dia": _P["BoreDia"]},
 )
@@ -286,12 +275,14 @@ def build(adapter: Any) -> dict[str, str]:
         dimensions_by_feature=DRAWING_DIMENSIONS,
     )
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
-    # The band carries its mate and reason at the callout.
     set_dimension_callouts(
-        adapter, annotations, {"BoreDia": BORE_FIT_CALLOUT}, location="below"
+        adapter, annotations, {"BoreDia": BORE_CALLOUT}, location="below"
     )
-    # The OD is the 9/16-in rod as supplied, skimmed at assembly: a reference
-    # printed as the rod's fraction, its skim and walls on the callout.
+    set_dimension_callouts(
+        adapter, annotations, {"Length": LENGTH_CALLOUT}, location="above"
+    )
+    # The OD is the 1/2-in rod as supplied: a reference printed as the rod's
+    # fraction.
     by_name = {dimension_name(adapter, a): a for a in annotations}
     supplier_reference_dimension(
         adapter,
@@ -311,8 +302,6 @@ def build(adapter: Any) -> dict[str, str]:
         adapter, section, length_mm=LENGTH, label="ferrule axis"
     )
 
-    if add_note(adapter, SHEET_NOTES, *NOTES_XY) is None:
-        raise RuntimeError("failed to add the ferrule's numbered sheet note")
     add_property_linked_note(adapter, "Isometric View Note", *ISO_NOTE_POS)
     return finalize_drawing(
         adapter,

@@ -1,9 +1,11 @@
 r"""Build MHA-DT-32, the crank handle pivot screw (user ruling U33).
 
-A made slotted shoulder screw turned from 3/8-in cold-finished rod.  The oak
-handle MHA-DT-08 spins on the Ø6 shoulder; the #8-32 thread screws into the
-crank arm MHA-DT-06's tapped through hole and the shoulder seats tight on the
-arm face.  Dimensions and the derived fit facts live in
+A made slotted shoulder screw turned from 1/2-in cold-finished rod.  Owner
+ruling 2026-12-02 (Q40 B, simplified custom handle): the oak handle MHA-DT-08
+and the loose MHA-DT-34 ring spin on the Ø.172 shoulder, 2.135 long; the Ø.42
+slotted head sits in the handle's butt counterbore as the bright disc; the
+#4-40 thread screws into the crank arm MHA-DT-06's tapped through hole and the
+shoulder seats tight on the arm face.  Dimensions and the derived fit facts live in
 ``dt_crank_handle_pivot_screw_spec``.
 
 Layout: one revolve about local +Z.  The slotted head face is at z=0; the head,
@@ -13,7 +15,7 @@ floor into the seat face) so a die runs out into air and the shoulder seats
 tight, and closing with a 45-degree thread-start chamfer on the tip.  The head
 meets the shoulder in a tangent under-head radius, and its outer under-head
 edge carries a 45-degree break (``dt_crank_handle_head_seat_spec``, #1757), so
-the head seats flat on the MHA-DT-35 floor.  The driver slot is sketched on the Front
+the head seats flat on the MHA-DT-08 counterbore floor.  The driver slot is sketched on the Front
 Plane (the head face) and cut 1.0 deep across the full head, running along
 local X.  ``ArmSeat`` is a named plane on the shoulder's seat face and
 ``Axis1`` the screw axis, for the assembly mates.
@@ -59,9 +61,7 @@ from _sketch_rectangle import define_centered_rectangle
 from _drawing_dimension_insert import add_diametric_linear_dimension
 from _drawing_precision import apply_drawing_precision
 from _drawing_marks import apply_drawing_properties, clear_dimensions_for_drawing, mark_dimensions_for_drawing
-from _drawing_tolerances import set_dimension_bilateral_tolerance
 from _configuration_material import require_material_in_every_configuration
-from _fit_deviations import deviations
 from _grouped_bom_properties import apply_grouped_bom_properties
 from _part_pmi import author_part_pmi
 from _visibility import blank_reference_geometry
@@ -87,7 +87,6 @@ from dt_crank_handle_pivot_screw_spec import (
     RELIEF_WIDTH,
     SEAT_STATION,
     SHOULDER_DIA,
-    SHOULDER_DIA_BAND,
     SHOULDER_LENGTH,
     SLOT_DEPTH,
     SLOT_WIDTH,
@@ -97,7 +96,6 @@ from dt_crank_handle_pivot_screw_spec import (
     TIP_CHAMFER,
     TIP_CHAMFER_BAND,
     TIP_CHAMFER_TOL_TYPE,
-    UNIT,
 )
 
 
@@ -233,7 +231,7 @@ def build(adapter) -> dict[str, str]:
     ]
     head_lines = add_line_chain(adapter, head_points, close=False)
     # add_arc is CCW: shoulder -> face is the 90-degree arc, not the
-    # 270-degree complement (build_dt_crank_handle_butt_cup's floor round).
+    # 270-degree complement (build_dt_crank_handle's counterbore floor round).
     under_head_round = check(
         "under-head round",
         adapter.add_arc(*round_center, *round_on_shoulder, *round_on_face),
@@ -458,14 +456,10 @@ def build(adapter) -> dict[str, str]:
     )
 
     # Model-owned bands (drawing-simplicity-policy.md `How the repository
-    # implements the guidelines`): the running-fit shoulder, and the tip
-    # chamfer's single limit .015 MAX (#290 review of b28d38a16).  The relief
-    # diameter, the relief lead (detail A), the thread length and the head and
-    # slot sizes print under the title block's bands (#2314).
-    set_dimension_bilateral_tolerance(
-        adapter, "ScrewProfile", "ShoulderDia", *deviations(SHOULDER_DIA_BAND),
-        display_unit=UNIT,
-    )
+    # implements the guidelines`): the tip chamfer's single limit .015 MAX
+    # (#290 review of b28d38a16).  The shoulder (owner ruling 2026-12-02), the
+    # relief diameter, the relief lead (detail A), the thread length and the
+    # head and slot sizes print under the title block's bands (#2314).
     set_single_limit(
         adapter,
         "ScrewProfile",

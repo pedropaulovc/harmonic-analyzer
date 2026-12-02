@@ -52,7 +52,6 @@ PRECISION_MIGRATED_DRAWINGS = frozenset(
         "draw_dt_crank_arm.py",
         "draw_dt_crank_drive_gear.py",
         "draw_dt_crank_handle.py",
-        "draw_dt_crank_handle_butt_cup.py",
         "draw_dt_crank_handle_ferrule.py",
         "draw_dt_crank_handle_pivot_screw.py",
         "draw_dt_crank_hub.py",

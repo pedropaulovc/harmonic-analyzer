@@ -1,7 +1,13 @@
 checks:
   - id: C-01
-    check: "TENON_WALL_FLOOR_MM"
+    check: "the waist leaves under .080 over the hole"
     kind: wall
-    reason: "the oak tenon splits over the pivot bore"
-    source: "drawing-guidelines rule 17 (.060 floor), checked at the #20 drill's DRILLED HOLES .165 (tenon wall .0615): delegated ruling 2026-11-25 (Main), precedent: owner ruling 2026-11-24 merging the fit policy; RETIRES the owner's fit-audit Q14 answer's trial step; owner review #2144 (D26), retired the .1635 MAX cap"
+    reason: "the oak waist splits over the drilled hole"
+    source: "owner ruling 2026-12-02 (crank handle Q40 B: waist wall .080 min), drawing-guidelines rule 17; WAIST_WALL_MIN at the .XX waist and the 3/16 drill's DRILLED HOLES .1915"
+    basis: worst_case
+  - id: C-02
+    check: "the butt leaves under the .080 target and its margin of oak round the "
+    kind: wall
+    reason: "the oak butt splits round the counterbore"
+    source: "owner ruling B on #1375; CREST_DIA derived from the counterbore's .XX upper limit"
     basis: worst_case
