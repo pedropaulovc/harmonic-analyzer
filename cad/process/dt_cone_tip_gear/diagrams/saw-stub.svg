@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" width="760" height="520" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 220 px/in, from the front: the bench vise's front soft jaw (cut short), the tail stub upright behind it in the vertical V (hidden outline), the pivot's end .05 above the jaws' tops; the gear standing up: pivot, leaves, spigot with the core's stub filed later; the junior hacksaw's blade (.025 thick) flat on the jaws' tops, through the stub; a fingertip against the leaves. -->
+  <rect class="paper" x="0" y="0" width="760" height="520"/>
+  <text class="title" x="20" y="22">Op 200: the junior hacksaw on the jaws' tops, through the tail stub (to scale, 220 px/in)</text>
+  <rect class="clamp" x="20.00" y="400.00" width="600.00" height="66.00"/>
+  <rect class="hidden" x="317.90" y="400.00" width="24.20" height="55.00"/>
+  <rect class="part-kept" x="317.90" y="389.00" width="24.20" height="11.00"/>
+  <rect class="part-kept" x="323.32" y="334.00" width="13.35" height="55.00"/>
+  <rect class="part-kept" x="311.39" y="269.45" width="37.22" height="64.55"/>
+  <rect class="part-kept" x="323.32" y="102.25" width="13.35" height="167.20"/>
+  <line class="centre-line" x1="330.00" y1="88.25" x2="330.00" y2="466.00"/>
+  <rect class="cutter" x="120.00" y="394.50" width="420.00" height="5.50"/>
+  <line class="arrow" x1="560.00" y1="380.00" x2="640.00" y2="380.00"/>
+  <line class="arrow" x1="640.00" y1="380.00" x2="560.00" y2="380.00"/>
+  <text class="label" x="570.0" y="372.0">light strokes</text>
+  <ellipse class="hidden" cx="375.01" cy="301.73" rx="26.40" ry="44.00"/>
+  <text class="label" x="40.0" y="300.0">pivot's end, .05 above the jaws' tops (rule)</text>
+  <line class="leader" x1="42.00" y1="305.00" x2="323.32" y2="387.00"/>
+  <circle class="leader-dot" cx="323.32" cy="387.00" r="2.00"/>
+  <text class="label" x="450.0" y="120.0">fingertip against the leaves</text>
+  <line class="leader" x1="452.00" y1="125.00" x2="392.61" y2="301.73"/>
+  <circle class="leader-dot" cx="392.61" cy="301.73" r="2.00"/>
+  <text class="label" x="450.0" y="60.0">spigot</text>
+  <line class="leader" x1="452.00" y1="65.00" x2="336.68" y2="181.45"/>
+  <circle class="leader-dot" cx="336.68" cy="181.45" r="2.00"/>
+  <text class="label" x="40.0" y="490.0">front soft jaw; the tail stub behind it in the vertical V</text>
+  <line class="leader" x1="42.00" y1="476.00" x2="80.00" y2="433.00"/>
+  <circle class="leader-dot" cx="80.00" cy="433.00" r="2.00"/>
+  <text class="label" x="450.0" y="250.0">junior hacksaw blade, flat on the jaws' tops</text>
+  <line class="leader" x1="452.00" y1="255.00" x2="500.00" y2="397.25"/>
+  <circle class="leader-dot" cx="500.00" cy="397.25" r="2.00"/>
+</svg>

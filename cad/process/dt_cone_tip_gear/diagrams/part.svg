@@ -1,29 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 300 px/in, from above: the finished pivot, leaves and spigot with both stubs still on, the bar end in the 3-jaw at left, the dead centre in the tail end at right; the P1 blade (.0625 wide) in the chuck stub with its tailstock-side face at Z-1.6034, the spigot's end, plunged until a Ø.04 core is left. -->
-  <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Op 180: the blade's tailstock-side face at Z-{{process.z_spigot_end_in:.4dot}}, the chuck stub down to a core (to scale, 300 px/in)</text>
-  <rect class="part-kept" x="426.98" y="189.62" width="88.02" height="50.76"/>
-  <rect class="part-kept" x="198.98" y="205.90" width="228.00" height="18.21"/>
-  <rect class="part-kept" x="110.00" y="189.62" width="70.23" height="50.76"/>
-  <rect class="part-kept" x="20.00" y="121.25" width="90.00" height="187.50"/>
-  <rect class="part-kept" x="515.00" y="205.90" width="75.00" height="18.21"/>
-  <rect class="part-kept" x="180.23" y="209.00" width="18.75" height="12.00"/>
-  <rect class="part-kept" x="590.00" y="189.62" width="90.00" height="50.76"/>
-  <line class="centre-line" x1="20.00" y1="215.00" x2="750.00" y2="215.00"/>
-  <rect class="clamp" x="20.00" y="46.25" width="45.00" height="75.00"/>
-  <rect class="clamp" x="20.00" y="308.75" width="45.00" height="75.00"/>
-  <path class="part-rest" d="M669.50 215.00L710.00 197.00L750.00 197.00L750.00 233.00L710.00 233.00Z"/>
-  <rect class="cutter" x="180.23" y="221.00" width="18.75" height="180.00"/>
-  <line class="arrow" x1="189.61" y1="440.00" x2="189.61" y2="407.00"/>
-  <text class="label" x="199.0" y="149.0" text-anchor="middle">Z-{{process.z_spigot_end_in:.4dot}}</text>
-  <line class="dims" x1="198.98" y1="185.00" x2="198.98" y2="155.00"/>
-  <text class="label" x="300.0" y="400.0">P1 blade</text>
-  <line class="leader" x1="302.00" y1="386.00" x2="188.98" y2="305.00"/>
-  <circle class="leader-dot" cx="188.98" cy="305.00" r="2.00"/>
-  <text class="label" x="120.0" y="60.0">Ø{{process.core_in:.3dot}} core</text>
-  <line class="leader" x1="122.00" y1="65.00" x2="189.98" y2="209.00"/>
-  <circle class="leader-dot" cx="189.98" cy="209.00" r="2.00"/>
-  <text class="label" x="560.0" y="425.0">dead centre in the tail stub</text>
-  <line class="leader" x1="562.00" y1="411.00" x2="650.00" y2="240.38"/>
-  <circle class="leader-dot" cx="650.00" cy="240.38" r="2.00"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" width="760" height="480" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 300 px/in, from above: the bar end in the 3-jaw at left (jaw fronts 1.75 from the tail end, the bar's face .15 out), the spigot, the leaves, the pivot and the Ø.110 tail stub, the dead centre in the tail end at right; the P1 blade (.0625 wide) from the front with its tailstock-side face at Z0, the bar's face, plunged into the bar until a Ø.04 core is left. -->
+  <rect class="paper" x="0" y="0" width="760" height="480"/>
+  <text class="title" x="20" y="22">Setup 4, Op 180: the blade at Z0, the bar's face, down to a Ø{{process.core_in:.3dot}} core (to scale, 300 px/in)</text>
+  <rect class="part-kept" x="10.00" y="146.25" width="180.23" height="187.50"/>
+  <rect class="part-kept" x="600.00" y="223.50" width="90.00" height="33.00"/>
+  <rect class="part-kept" x="525.00" y="230.90" width="75.00" height="18.21"/>
+  <rect class="part-kept" x="436.98" y="214.62" width="88.02" height="50.76"/>
+  <rect class="part-kept" x="208.98" y="230.90" width="228.00" height="18.21"/>
+  <rect class="part-kept" x="190.23" y="234.00" width="18.75" height="12.00"/>
+  <rect class="clamp" x="60.00" y="56.25" width="105.00" height="90.00"/>
+  <rect class="clamp" x="60.00" y="333.75" width="105.00" height="90.00"/>
+  <rect class="fixture-vise" x="10.00" y="60.00" width="50.00" height="360.00"/>
+  <line class="centre-line" x1="10.00" y1="240.00" x2="840.00" y2="240.00"/>
+  <path class="part-rest" d="M679.50 240.00L708.00 222.00L756.00 222.00L756.00 258.00L708.00 258.00Z"/>
+  <rect class="part-removed" x="190.23" y="146.25" width="18.75" height="87.75"/>
+  <rect class="cutter" x="190.23" y="246.00" width="18.75" height="150.00"/>
+  <line class="arrow" x1="199.61" y1="444.00" x2="199.61" y2="408.00"/>
+  <line class="datum" x1="208.98" y1="106.25" x2="208.98" y2="228.00"/>
+  <text class="datum-label" x="213.0" y="118.2">Z0</text>
+  <text class="label" x="300.0" y="462.0">P1 blade, its tailstock-side face at Z0</text>
+  <line class="leader" x1="302.00" y1="448.00" x2="199.61" y2="360.00"/>
+  <circle class="leader-dot" cx="199.61" cy="360.00" r="2.00"/>
+  <text class="label" x="330.0" y="90.0">Ø{{process.core_in:.3dot}} core</text>
+  <line class="leader" x1="332.00" y1="95.00" x2="199.61" y2="240.00"/>
+  <circle class="leader-dot" cx="199.61" cy="240.00" r="2.00"/>
+  <text class="label" x="560.0" y="380.0">dead centre, snug</text>
+  <line class="leader" x1="562.00" y1="366.00" x2="780.00" y2="258.00"/>
+  <circle class="leader-dot" cx="780.00" cy="258.00" r="2.00"/>
+  <text class="label" x="560.0" y="90.0">leaves</text>
+  <line class="leader" x1="562.00" y1="95.00" x2="480.99" y2="214.62"/>
+  <circle class="leader-dot" cx="480.99" cy="214.62" r="2.00"/>
 </svg>

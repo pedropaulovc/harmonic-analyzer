@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 490" width="560" height="490" font-family="sans-serif" font-size="13">
   <!-- Schematic, not to scale: the BS-0's direct plate seen from the plunger's side, its 24 holes numbered 0 to 23, the plunger in hole 0; the hole for each space marked: space 1 at 0, 4 at 12, 5 at 16, 6 at 20, 2 at 4, 3 at 8. -->
   <rect class="paper" x="0" y="0" width="560" height="490"/>
-  <text class="title" x="20" y="22">Ops 150-170: the direct plate, a space every 4 holes</text>
+  <text class="title" x="20" y="22">Op 170: the direct plate, a space every 4 holes</text>
   <circle class="fixture-plate" cx="280.00" cy="270.00" r="170.00"/>
   <circle class="holes" cx="280.00" cy="120.00" r="5.00"/>
   <text class="label" x="280.0" y="146.0" text-anchor="middle">0</text>

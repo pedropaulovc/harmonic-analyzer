@@ -6,32 +6,36 @@
 # Route (owner ruling 2026-12-02, Q25: "a or b, whatever is easiest to
 # manufacture"; a taken, below):
 # - Setup 1, saw: a 3 in piece.
-# - Setup 2, lathe, one chucking: 3-jaw on the piece, 1.80 out to face and
-#   centre-drill, then 2.05 out, the tailstock dead centre in a #1 centre in
-#   its end. The whole 1.90 is turned to the leaves' Ø.1692 between the chuck and the centre, then the
-#   spigot and the pivot are turned to Ø.0607 with the sharp-nose tool
-#   between two sacrificial stubs at the leaves' diameter: a chuck stub
-#   (.30, between the spigot's end and the bar) and a tail stub (.30, the
-#   centre's), so both stems are cut with both ends of the work held. Every
-#   diameter is turned in this one chucking, so the leaves run true to both
-#   stems (GEAR DATA: tooth runout to both Ø.0615 ends .002 TIR).
+# - Setup 2, lathe, one chucking, no tailstock: 3-jaw on the piece, 1.75 out
+#   (2.8 bar diameters). The end faced (Z0, the tail end) and centre-drilled;
+#   then every diameter is cut from the 5/8 bar with the sharp-nose tool in
+#   steps toward the chuck, each step finished before the next (prechips
+#   turning_step), so the uncut bar always stands between the cut and the
+#   jaws: the tail stub (Ø.110 x .30, the centre hole's carrier), the pivot
+#   (.125 steps), the leaves (one step), the spigot (.15 steps) to the bar's
+#   face at Z-1.6034, .15 out of the jaws. Every diameter is turned in this
+#   one chucking, so the leaves run true to both stems (GEAR DATA: tooth
+#   runout to both Ø.0615 ends .002 TIR).
 # - Setup 3, PM-30MV, BS-0 level at the table's left end: the piece's bar end
-#   in the head's 3-jaw, the tail stub on the head's own tailstock centre,
-#   the leaves' outside indicated .0010 TIR by a foil shim under a jaw. The fly
-#   cutter in the 3/8 R8 collet, on the operator's side, cutting under M3:
-#   Z0 its bit's axis (the form's centreline) from the bar's cutting end on a
-#   leaf on the leaves' crest plus the bit's height H over that end, read
-#   with the calipers' outside jaws; Y0 the bit's tip on a leaf on the
-#   leaves' outside; X0 the tail-side face (3D probe on the bar's shoulder). dt-cone-tip-gear-01-leaves
-#   cuts one space a run (rough .020 short, then the plunge) and ends; the
-#   head is indexed by its direct plate, 4 holes a space. Spaces 1 and 4
-#   (opposite) are cut first, .004 shallow on purpose; the Ø.047 over-pins
-#   size read across them sets the depth.
-# - Setup 4, lathe: the piece back in the 3-jaw on the dead centre; the P1
-#   blade cuts the chuck stub down to a Ø.040 core at the spigot's end, then
-#   the tail stub off at the pivot's end; the core is broken by hand.
-# - Setup 5, bench: the parting pips off both ends, the cutter's burrs off
-#   the leaves' ends, the lengths.
+#   in the head's 3-jaw, the jaw faces 1.75 from the tail end, the tail stub
+#   on the head's own tailstock centre, the leaves' outside indicated .0010
+#   TIR by a foil shim under a jaw. The fly cutter in the 3/8 R8 collet, on
+#   the operator's side, cutting under M3: Z0 its bit's axis (the form's
+#   centreline) from the bar's cutting end on a leaf on the leaves' crest
+#   plus the bit's height H over that end, read with the calipers' outside
+#   jaws; Y0 the bit's tip on a leaf on the leaves' outside; X0 the tail-side
+#   face, set by the 3D probe on the bar's face 1.0534 from it, the probe's
+#   tool length offset cancelled (`G49`) before the hand Z0.
+#   dt-cone-tip-gear-01-leaves cuts one space a run (rough .020 short, then
+#   the plunge) and ends; the head is indexed by its direct plate, 4 holes a
+#   space. Spaces 1 and 4 (opposite) are cut first, .004 shallow on purpose;
+#   the Ø.047 over-pins size read across them sets the depth.
+# - Setup 4, lathe: the bar end back in the 3-jaw, the dead centre in the
+#   tail end; the P1 blade cuts into the bar at the spigot's end down to a
+#   Ø.040 core, which carries the gear to the bench.
+# - Setup 5, bench: the core and the tail stub sawn through with the junior
+#   hacksaw, the bar or the stub in the bench vise's soft jaws; both ends
+#   filed; the cutter's burrs off the leaves' ends; the lengths.
 #
 # Why a and not b (#2468's collet route): b turns the pivot and the leaves on
 # the bar end, cuts the leaves with the full bar behind them and then turns
@@ -40,41 +44,80 @@
 # shop-equipment), so b's steps are 3-jaw re-grips on a stem being turned:
 # .76 / .125 = 7 re-grips, each re-centred to the 3-jaw's runout, with the
 # leaves (cut, and the part's whole value) swinging on a Ø.0615 stem at
-# 1.0 in out. a turns both stems in one chucking held at both ends: a 1.90
-# span between the chuck and the centre, the stems .76 and .25 long inside
-# it (L/D 12.5 and 4.1 between supported ends), and cuts the leaves on the
-# same two supports. a needs nothing not owned (the BS-0's tailstock and
-# centres are on hand, machines.toml machines.bs-0).
+# 1.0 in out. a turns the whole gear in one chucking 1.75 out, under
+# stickout_ld_max 3.0, and cuts the leaves with the piece held at both ends
+# (the head's 3-jaw and its tailstock centre). a needs nothing not owned
+# (the BS-0's tailstock and centres are on hand, machines.toml
+# machines.bs-0).
 # The steady rest on the placeholder is dropped: its least capacity is not
 # on record and nothing on this part can bear on its jaws (both stems are
-# Ø.0615); the centre in the tail stub is the support.
+# Ø.0615); Setup 2 needs no support past the uncut bar, and the centre in
+# the tail stub is Setup 3's and Setup 4's.
 # Not gauged: the tooth runout to both ends (.002 TIR), held by the single
 # chucking and the .0010 the leaves are indicated to on the head; the
 # leaves' form, the bit's (accepted by the gear it cuts, the over-pins size
 # here and the mesh at assembly, sheet note 2).
-# Self-check (holding, plunges, paths, walls; limits from shop/common.toml:
-# vise_grip_min_mm 6.0, stickout_ld_max 3.0):
-# - No vise. Setup 2's 3-jaw grips .95 of the 3 in piece (24 mm); Ops 20-30
-#   run 1.80 out, unsupported: 1.80 / .625 = 2.9 diameters. From Op 40 the
-#   piece is 2.05 out (3.3 diameters) with the dead centre in its end.
-#   Setup 3's head 3-jaw grips .93 of the bar end, the head's tailstock
-#   centre in the tail end; Setup 4 the same, the lathe's dead centre in it.
+# Self-check (holding, torque paths, plunges, paths, walls; limits from
+# shop/common.toml: vise_grip_min_mm 6.0, stickout_ld_max 3.0):
+# - No machine vise. Setup 2's 3-jaw grips 1.23 of the 3 in piece, 1.75 out:
+#   1.75 / .625 = 2.8 diameters, no tailstock. Every turning op carries
+#   turning_step and turning_cuts, the setup turning_support (chuck_only),
+#   so prechips' deflection screen models each step on the 5/8 bar behind
+#   it. Setup 3's head 3-jaw grips 1.23 of the bar end behind its jaw faces,
+#   the head's tailstock centre in the tail end; Setup 4 the same, the
+#   lathe's dead centre in it. Setup 5's bench vise grips the bar by .75 and
+#   the tail stub by .25 (6.4 mm, over vise_grip_min_mm 6.0).
+# - Torque through the stems. C67500: shear yield about 26 ksi, tensile
+#   yield 45 ksi. The stems' least Ø.0602 yield in torsion at
+#   T_y = 26 ksi × π d³/16 = 1.11 in·lbf and in bending at
+#   M_y = 45 ksi × π d³/32 = .96 in·lbf. A parting blade's force is
+#   F_c = k_c × width × feed, k_c about 256 ksi for a .0005-.001 in chip in
+#   this bronze: 8-16 lbf on the .0625 P1 blade. Parting the Ø.110 tail stub
+#   on the lathe (r .055) with the bar end in the jaws would drive
+#   .44-.88 in·lbf from the jaws through both stems: 1.3-2.5x, under the 3x
+#   this plan holds a slender section to. So no lathe cut turns the gear by
+#   a stem: Setup 2 cuts each step with the uncut bar behind it; Setup 4's
+#   blade cuts only into the bar at the spigot's end, its torque straight
+#   from the jaws through the Ø.625, and the stems carry only the dead
+#   centre's drag (snug and greased: about 5 lbf along the axis, 10 lbf on
+#   the 60° cone, μ .15 at its mean radius .03: .045 in·lbf, 25x on the
+#   stems, 3.1x on the core at its least Ø.030). The core and the tail stub
+#   are sawn at the bench (Setup 5) with the bar or the stub in the vise, so
+#   the saw's push goes to the vise without passing through a stem; the gear
+#   is only steadied by a fingertip. Filing an end (Op 210), the gear is
+#   held by that stem close behind it: a light needle-file stroke, about
+#   .5 lbf, .10 from the fingers bends it .05 in·lbf, 19x. Setup 3: the fly
+#   cutter's swing is level at Z0 and its form symmetric about the gear's
+#   axis, so its push lies in a plane through that axis and turns the gear
+#   by no more than the two flanks differ; the head's spindle is locked
+#   against it at the bar end.
 # - The fly cutter never plunges into metal: each pass enters by Y with its
 #   centre at x_start_in, over the spigot .20 short of the leaves' bar-side
 #   face, where the bit's tip stands .011 over the Ø.0607 stem at the full
-#   plunge and its edge clears the leaves; cam.py refuses either clearance lost.
+#   plunge and its edge clears the leaves; cam.py refuses either clearance
+#   lost.
 # - Paths: the rapids run at Y-.0300 (the tip .030 outside the leaves) and
-#   Y-.3000 between X-.4934 and X.0600. The head's jaw faces stand at X-1.50
-#   (2.05 from the tail end, which is .55 past X0): the swing reaches X-.78,
-#   .72 clear. The bit at X.06 reaches X.21 at the tail stub's radius, .04
-#   short of the stub's face (X.25); the head's tailstock centre is past X.55.
-#   The probe (Op 110) leaves the crest by G0 Z.5000, .19 over the bar's
-#   Ø.625, before it is jogged along X; its touch on the shoulder is at
-#   Z.2000 (centre .2625 over the axis), over the Ø.1692 chuck stub (.085)
-#   and under the bar's .3125.
+#   Y-.3000 between X-.4934 and X.0600. The head's jaw faces stand at X-1.20
+#   (1.75 from the tail end, which is .55 past X0) and the bar's face at
+#   X-1.0534: the swing reaches X-.78, .27 clear of the bar's face. The bit
+#   at X.06 reaches X.14 at the tail stub's radius (Ø.110), .11 short of the
+#   stub's face (X.25); cam.py checks it at the leaves' larger radius, which
+#   reaches X.21. The head's tailstock centre is past X.55. The probe
+#   (Op 110) leaves the crest by G0 Z.5000, .19 over the bar's Ø.625, before
+#   it is jogged along X; its touch on the bar's face is at Z.2000 (centre
+#   .2625 over the axis), over the spigot (.030) and under the bar's .3125.
+# - Tool length offsets: Op 110 loads the probe by console `M6 T99` and ends
+#   with console `G49`, so Op 130's hand Z0 is stored with no offset active;
+#   the file loads no tool. A Reset or a homing (standing page) means
+#   Ops 110-140 again (Setup 3's datum).
 # - Walls at the drawing's limits: the floor's Ø.0840-.0867 against the
 #   stems' Ø.0602-.0612 leaves .011 a side at the worst; W .2023-.2048 is the
 #   drawing's over-pins band, the leaves' least width at W min.
+# - Pictures, one moment each, titled by their own op: face (Op 20, Setup 2),
+#   centre (Op 30), stub (Op 50), pivot (Op 60), turn (Op 70), spigot
+#   (Op 80), leaves (Setup 3), probe (Op 110), zero (Op 130), pins (Op 150),
+#   index (Op 170), part (Setup 4, Op 180), saw-core (Op 190), saw-stub
+#   (Op 200), finish (Setup 5).
 title = "Cone Tip Gear"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -91,8 +134,8 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Ends", "TAIL END: the piece's end faced in Setup 2 (Z0), its centre hole for the head's tailstock; its .30 is the tail stub, cut off in Setup 4. BAR END: the end in the jaws. The pivot is on the tail side of the leaves, the spigot on the bar side."],
-  ["Stubs", "The tail stub (Ø.110) and the bar past the spigot's end stay on until Setup 4: they are what holds the part while the leaves are cut."],
+  ["Ends", "TAIL END: the piece's end faced in Setup 2 (Z0), its centre hole for the tailstock centres; its .30 is the tail stub, sawn off in Setup 5. BAR END: the end in the jaws. The pivot is on the tail side of the leaves, the spigot on the bar side."],
+  ["Stubs", "The tail stub (Ø.110) and the bar past the spigot's end stay on until Setup 5: they are what holds the part on the mill and the lathe."],
 ]
 
 [cad]
@@ -125,8 +168,8 @@ z_north_in = 0.55
 z_south_in = 0.8434
 z_spigot_end_in = 1.6034
 # The tail stub: Ø.110 carries the No. 1 centre's Ø.07 countersink with a
-# .02 rim; small, so parting it off in Setup 4 asks little torque of the
-# stems (header).
+# .02 rim; it is sawn off at the bench (Setup 5), held in the vise by the
+# .25 of it below the saw.
 tail_stub_dia_in = 0.11
 tail_stub_dia_mm = 2.794
 # The leaves' aim, mid-band; roughed to .1732 first.
@@ -199,12 +242,12 @@ pins_mid_in = 0.20355
 pins_gain = 0.5
 cutter_rpm = 431
 cutter_feed_in_min = 0.44
-# Setup 4: the blade's width (tools.cutoff-blade-p1).
+# Setup 4: the blade's width (tools.cutoff-blade-p1), miked in Op 180.
 blade_width_in = 0.0625
-# Setup 4: the tail stub is parted off with the centre still in (the
-# chuck's torque reaches it through the stems: header), then the tailstock
-# goes back and the blade cuts into the bar at the spigot's end down to a
-# core, its torque straight from the jaws; the core is broken by hand.
+# Setup 4: the blade cuts only into the bar at the spigot's end, down to a
+# core, its torque straight from the jaws; the dead centre in the tail end
+# carries the gear's other end. The core carries the gear to the bench,
+# where it is sawn through (header, torque through the stems).
 core_in = 0.04
 core_min_in = 0.03
 core_max_in = 0.05
@@ -303,6 +346,16 @@ id = "needle-files"
 name = "Swiss needle files"
 ref = "needle-files-swiss"
 
+[[tools]]
+id = "hacksaw"
+name = "Junior hacksaw, 32 TPI blade"
+ref = "junior-hacksaw"
+
+[[tools]]
+id = "soft-jaws"
+name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
+ref = "soft-jaws-aluminium-5"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw: the piece"
@@ -394,7 +447,7 @@ speed_kind = "spindle"
 tool = "sharp-nose"
 drilling = "none"
 sizing = "other"
-instruction = "The pivot, Z-{{process.z_pivot_end_in:.4dot}} to Z-{{process.z_north_in:.4dot}}, in steps .125 long toward the chuck: each step roughed in passes of .015 on the radius to Ø.065, then .001 on the diameter to Ø{{process.stem_aim_in:.4dot}}, miked, before the next. Each pass plunges at its step's tail-side end; the last step ends at Z−<{{process.z_north_in:.4dot}} − w>, squaring the leaves' tail-side face."
+instruction = "The pivot, Z-{{process.z_pivot_end_in:.4dot}} to Z-{{process.z_north_in:.4dot}}, in .125 steps toward the chuck: .015 passes on the radius to Ø.065, then .001 on the diameter to Ø{{process.stem_aim_in:.4dot}}, miked, before the next step; each pass starts at the step's tail-side end. The last ends at Z−<{{process.z_north_in:.4dot}} − w>: the leaves' tail-side face."
 diagram = { file = "diagrams/pivot.svg", alt = "To scale, from above: the pivot's first .125 step turned to Ø{{process.stem_aim_in:.4dot}} beside the tail stub, the sharp-nose tool at the step's end, the rest still the 5/8 bar." }
 settings = "lathe-sharp-nose-c675"
 power_feed = "longitudinal"
@@ -530,19 +583,19 @@ milling_cuts = [
   { name = "space rough", kind = "side", phase = "rough", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 1, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.rough_plunge_mm}}", rpm = 431, feed_mm_min = "{{process.cutter_feed_mm_min}}", stations_mm = "{{process.leaves_station_mm}}" },
   { name = "space finish", kind = "side", phase = "finish", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 1, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.finish_step_mm}}", rpm = 431, feed_mm_min = "{{process.cutter_feed_mm_min}}", stations_mm = "{{process.leaves_station_mm}}" },
 ]
-inspection = "Both pairs {{cad.tips_over_pins_min_in:.4dot}}–{{cad.tips_over_pins_max_in:.4dot}}; six leaves alike. A pair over: Op 160's Y shift from that pair's W, then run all six spaces again, the hole numbers rising from space 3 (hole 8): spaces 4, 5, 6, 1, 2, 3 (holes 12, 16, 20, 0, 4, 8); read all three pairs again. A pair under: scrap; a new piece from Setup 1."
+inspection = "Both pairs {{cad.tips_over_pins_min_in:.4dot}}–{{cad.tips_over_pins_max_in:.4dot}}; six leaves alike. A pair over: Op 160's Y shift from its W; run all six again, rising from hole 8: holes 12, 16, 20, 0, 4, 8 (spaces 4, 5, 6, 1, 2, 3); read all three pairs again. A pair under: scrap; a new piece from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.tips_over_pins_band_mm}}" }]
 
 [[setups]]
 machine_kind = "lathe"
-title = "Lathe: cut the stubs off"
+title = "Lathe: the core at the spigot's end"
 uses = ["dead-centre", "feelers"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the piece's bar end, the jaw fronts {{process.s2_out_in:.2dot}} from the tail end as in Setup 2 (the bar's face .15 out); the dead centre in the tail end, snug, until the tail stub is off (Op 180)."
-datum = "Z0 (carriage DRO) the tail end: the blade's chuck-side face set from the leaves' tail-side face in Op 180."
-diagram = { file = "diagrams/part.svg", alt = "To scale: the dead centre in the tail stub; the blade's chuck-side face at Z-{{process.z_pivot_end_in:.3dot}}, through the tail stub; the bar past the spigot in the 3-jaw." }
+holding = "3-jaw on the piece's bar end, the jaw fronts {{process.s2_out_in:.2dot}} from the tail end as in Setup 2 (the bar's face .15 out); the dead centre in the tail end's centre hole, a dab of {{fluid.centre}} on it, snug and no more."
+datum = "Z0 (carriage DRO) the bar's face, the spigot's end: set from the blade's chuck-side face in Op 180."
+diagram = { file = "diagrams/part.svg", alt = "To scale, from above: the dead centre in the tail stub; the blade's tailstock-side face at Z0, the bar's face, plunged into the bar until a Ø{{process.core_in:.3dot}} core is left; the bar end in the 3-jaw." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{process.stem_aim_mm}}", support = "tailstock" }
 
 [[setups.operations]]
@@ -551,32 +604,18 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Blade on centre, square. Spindle stopped: its chuck-side face against the leaves' tail-side face beside the pivot, a .002 feeler blade between, just dragging: DRO Z-.5480. With that face at Z-{{process.z_pivot_end_in:.3dot}}, plunge through the tail stub with a light, steady hand feed, easing near the axis; the stub stays on the centre. Spindle stopped: tailstock back; pick the stub off the centre."
-settings = "lathe-part-c675"
-cut_diameter_mm = "{{process.tail_stub_dia_mm}}"
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "spindle"
-tool = "part"
-drilling = "none"
-sizing = "other"
-instruction = "With the blade's tailstock-side face at Z-{{process.z_spigot_end_in:.4dot}} (the DRO at Z−<{{process.z_spigot_end_in:.4dot}} + {{process.blade_width_in:.4dot}}>, the blade's miked width if not {{process.blade_width_in:.4dot}}), plunge into the bar until a Ø{{process.core_in:.3dot}} core is left (cross-slide DRO; calipers, spindle stopped)."
-diagram = { file = "diagrams/part2.svg", alt = "To scale: the tail stub off, no centre; the blade's tailstock-side face at Z-{{process.z_spigot_end_in:.4dot}}, in the bar at the spigot's end, down to a Ø{{process.core_in:.3dot}} core." }
+instruction = "Blade on centre, square; mike its width b. Spindle stopped: its chuck-side face on the bar's face beside the spigot, a .002 feeler blade between, just dragging: DRO Z.0020. Blade to Z−<b>, its tailstock-side face on the bar's face. Plunge with a steady hand feed to a Ø{{process.core_in:.3dot}} core (cross-slide DRO; calipers, spindle stopped). Blade back, tailstock back; lift the piece out by the bar, the gear on its core, level, to the bench."
 settings = "lathe-part-c675"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
-inspection = "Core Ø{{process.core_min_in:.3dot}}–{{process.core_max_in:.3dot}}: small enough to break by hand, big enough to carry the gear until then."
+inspection = "Core Ø{{process.core_min_in:.3dot}}–{{process.core_max_in:.3dot}}: big enough to carry the gear to the bench, small enough for the saw. Under: on to Setup 5 at once, the gear steadied by a fingertip."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.core_min_mm}}", "{{process.core_max_mm}}"] }]
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Spindle stopped, the blade back: hold the leaves between finger and thumb and rock the gear gently about the core until it breaks off; the stub of core stays on the spigot's end for Op 210."
 
 [[setups]]
 machine_kind = "other"
-title = "Bench: the ends, the burrs, the lengths"
-machine = "Bench"
-holding = "On a clean pad; the gear by the leaves between finger and thumb."
+title = "Bench: saw the core and the tail stub, file the ends, the burrs, the lengths"
+uses = ["soft-jaws"]
+machine = "Bench and bench vise with aluminium soft jaws"
+holding = "The bench vise in its aluminium soft jaws: the bar for Op 190, the tail stub for Op 200. Then the gear in the fingers: by the stem being filed, close behind its end; by the leaves for the burrs."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
@@ -585,10 +624,26 @@ diagram = { file = "diagrams/finish.svg", alt = "The finished gear: spigot .76, 
 
 [[setups.operations]]
 speed_kind = "other"
+tool = "hacksaw"
+drilling = "none"
+sizing = "other"
+instruction = "The bar level in the soft jaws' horizontal V, gripped by .75 or more, its end .10 out past the jaws' side; the gear out level beside the vise, a fingertip under the leaves to steady it, not to hold it. The junior hacksaw upright in the blade's groove, against the bar's side of it; light strokes through the core, easing as it goes; catch the gear on the fingertip."
+diagram = { file = "diagrams/saw-core.svg", alt = "To scale, from above: the bar in the soft jaws, its end .10 out; the junior hacksaw's blade in the groove against the bar, through the Ø{{process.core_in:.3dot}} core; the gear level beside the vise on a fingertip." }
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "hacksaw"
+drilling = "none"
+sizing = "other"
+instruction = "The tail stub upright in the soft jaws' vertical V, the pivot's end .05 above the jaws' tops (rule), the gear standing up out of the vise; a fingertip against the leaves to steady it. The junior hacksaw level, its blade flat on the jaws' tops; light strokes across the stub until it parts; catch the gear. About .02 of the stub stays on the pivot's end for Op 210."
+diagram = { file = "diagrams/saw-stub.svg", alt = "To scale, from the front: the tail stub upright in the soft jaws, the pivot's end .05 above their tops; the junior hacksaw's blade flat on the jaws' tops, through the stub; the gear standing up out of the vise." }
+
+[[setups.operations]]
+speed_kind = "other"
 tool = "needle-files"
 drilling = "none"
 sizing = "other"
-instruction = "The core's stub off the spigot's end and the parting pip off the pivot's end: a flat needle file square across each end, light strokes, no further than the stub or pip; break the end's edge {{cad.edge_break_in:.3dot}} max."
+instruction = "The core's stub off the spigot's end, then the stub's remnant off the pivot's end: the gear held by that stem between finger and thumb, close behind its end; a flat needle file square across the end, light strokes. The spigot's end is reached when the core's stub is flush with the ring the blade turned round it; the pivot's when the last of the stub's Ø{{process.tail_stub_dia_in:.3dot}} rim is gone. No further; break the end's edge {{cad.edge_break_in:.3dot}} max."
 
 [[setups.operations]]
 speed_kind = "other"
