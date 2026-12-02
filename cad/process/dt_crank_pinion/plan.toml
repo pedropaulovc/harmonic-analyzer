@@ -45,9 +45,11 @@
 #   2.3; Setup 4 the same; Setup 5 .50 on the tips; Setup 3 in the head's
 #   chuck 1.75 / .742 = 2.4 on the teeth, 3.1 on the Ø.56 boss behind them
 #   (the beam above: .00012 at the cut, and the V-block behind it).
-# - The cutter never plunges into metal: each pass enters by Y with its edge
-#   over the boss, which is at the root's size (aim Ø.56, r .280; the root
-#   at the finish depth r .281), then feeds +X out through the toothed face.
+# - Each pass enters by Y with the cutter's centre over the boss (r .280,
+#   the root at the finish depth r .281), .06 behind the teeth's boss-side
+#   end: its arc takes that end's corner in a radial infeed at the entry
+#   feed, on the form cutter's peripheral teeth (no end cutting), then feeds
+#   +X out through the toothed face.
 #   The drills start in a spot, the reamers in a drilled hole.
 # - Probe paths: the ball works on the operator's side of the neck (Op 140)
 #   and on the toothed face .22 off the axis (Op 150), the V-block not yet on
@@ -94,8 +96,10 @@ s1_out_mm = 12.7
 trial_drill_in = 0.45
 trial_drill_mm = 11.43
 trial_ream_in = 0.4
-# The adjustable reamer's two settings over its blades.
-ream_first_in = 0.308
+# The adjustable reamer's two settings over its blades. The LMS 5948 set's
+# four reamers cover .250-.375 in 1/32 steps: the one that takes in .3135
+# opens from .3125, so the first cut is at its smallest.
+ream_first_in = 0.3125
 ream_final_in = 0.3135
 # Setup 2: 1.30 out of the jaws; turned back to Z-1.15.
 s2_out_in = 1.3
@@ -294,7 +298,7 @@ speed_kind = "spindle"
 tool = "reamer"
 drilling = "none"
 sizing = "other"
-instruction = "The set's reamer whose range takes in .3135, by its round shank in the tailstock chuck. Set it over its blades, at their middle, to {{process.ream_first_in:.4dot}} (micrometer; slacken the tail nut, tighten the nose nut to grow it). Zero the quill scale with its blades touching the hole's mouth; ream {{process.trial_ream_in:.2dot}} deep. Set it to {{process.ream_final_in:.4dot}}; ream again. Spindle stopped: telescoping gauge in the hole's mouth, two places 90° apart, each miked."
+instruction = "The set's reamer whose range takes in .3135, by its round shank in the tailstock chuck. Set it over its blades, at their middle, to {{process.ream_first_in:.4dot}}, its smallest (micrometer; slacken the tail nut, tighten the nose nut to grow it). Zero the quill scale with its blades touching the hole's mouth; ream {{process.trial_ream_in:.2dot}} deep. Set it to {{process.ream_final_in:.4dot}}; ream again. Spindle stopped: telescoping gauge in the hole's mouth, two places 90° apart, each miked."
 diagram = { file = "diagrams/trial-ream.svg", alt = "To scale: the adjustable reamer from the tailstock in the trial hole, {{process.trial_ream_in:.2dot}} deep; the micrometer's place over its blades at their middle." }
 settings = "lathe-ream-adjustable-1018"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
@@ -406,7 +410,7 @@ speed_kind = "spindle"
 tool = "reamer"
 drilling = "none"
 sizing = "other"
-instruction = "The adjustable reamer as Setup 1 left it. Slacken its nose nut one turn and tighten the tail nut one turn (it shrinks about .005); zero the quill scale with its blades touching the bore's mouth; ream to {{process.ream_depth_in:.2dot}}. Bring the nuts back to the blade reading on the tag (micrometer over the blades) and ream again to {{process.ream_depth_in:.2dot}}, slowly; withdraw it turning."
+instruction = "The adjustable reamer as Setup 1 left it. Shrink it to {{process.ream_first_in:.4dot}}, micrometer over the blades; zero the quill scale with its blades touching the bore's mouth; ream to {{process.ream_depth_in:.2dot}}. Bring the nuts back to the blade reading on the tag (micrometer over the blades) and ream again to {{process.ream_depth_in:.2dot}}, slowly; withdraw it turning."
 diagram = { file = "diagrams/ream.svg", alt = "To scale, section: the adjustable reamer through the drilled hole to {{process.ream_depth_in:.2dot}}, past the part-off's place." }
 settings = "lathe-ream-adjustable-1018"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
