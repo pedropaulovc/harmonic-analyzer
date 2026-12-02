@@ -228,7 +228,6 @@ rough_plunge_in = 0.025
 y_clear_in = -0.05
 y_index_in = -1.0
 first_run_shallow_in = 0.004
-y_touch_set_in = 0.002
 cutter_rpm = 323
 cutter_feed_in_min = 3.23
 plunge_feed_in_min = 1.0
@@ -273,7 +272,7 @@ saw_plunge_feed_in_min = 7.5
 saw_dia_in = 2.75
 saw_width_in = 0.014
 saw_touch_z_in = 0.0332
-saw_touch_y_in = -0.0016
+saw_tip_drop_in = 0.0004
 notch_pin_in = 0.016
 # Envelope (machine_capacity), heights from the table: the BS-0's centre
 # height (machines.toml machines.bs-0) and the tips' radius over it; the
@@ -567,7 +566,7 @@ title = "Chucking 2: face the back face to the gear's thickness"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the Ø1.92 boss its full .182, the web face flat on the three jaw fronts (tapped home with a brass rod before the jaws are tightened); the sawn back face {{process.s2_out_in:.2dot}} in out."
+holding = "3-jaw on the Ø1.92 boss its full .182, the web face flat on the three jaw fronts (tapped down onto them with a brass rod before the jaws are tightened); the sawn back face {{process.s2_out_in:.2dot}} in out."
 datum = "Z0 (carriage DRO) the sawn back face's rim, touched with the AR tool. The thickness is read out of the chuck."
 diagram = { file = "diagrams/chuck2.svg", alt = "To scale: the blank reversed, the boss in the jaws, the web face on the jaw fronts; the AR tool facing the back face toward the bore." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.boss_dia_mm}}", stock_diameter_mm = "{{process.slice_dia_mm}}", stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{cad.bore_dia_mm}}", support = "none" }
@@ -721,7 +720,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0 for the cutter. `G0 X{{process.x_touch_in:.4dot}}` (over blank 5's rim) with the cutter well out toward the operator; `G0 Z0`. Turn a tooth to point at the gang. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and blank 5's tips: `G10 L20 P1 Y{{process.y_touch_set_in:.4dot}}`. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0 for the cutter. `G0 X{{process.x_touch_in:.4dot}}` (over blank 5's rim) with the cutter well out toward the operator; `G0 Z0`. Turn a tooth to point at the gang. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and blank 5's tips: `G10 L20 P1 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>`. `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
 instruction = "Unlock the head's spindle; turn the crank until the pin drops into a hole; lock: that space is space 1. Tally card: spaces 1 to 120 in a row, each ticked as it is cut."
@@ -782,7 +781,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0 for the saw. Saw out toward the operator; `G0 X{{process.x_touch_in:.4dot}} Z{{process.saw_touch_z_in:.4dot}}`: half a space up, level with the tooth tip beside space 61. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the saw's rim and that tip: `G10 L20 P1 Y{{process.saw_touch_y_in:.4dot}}` (the tip stands .0004 inside the tips' circle at the space). `G0 Y{{process.y_index_in:.4dot}}`, `G0 Z0`."
+instruction = "Y0 for the saw. Saw out toward the operator; `G0 X{{process.x_touch_in:.4dot}} Z{{process.saw_touch_z_in:.4dot}}`: half a space up, level with the tooth tip beside space 61. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the saw's rim and that tip (it stands {{process.saw_tip_drop_in:.4dot}} inside the tips' circle at the space): `G10 L20 P1 Y<{{process.saw_tip_drop_in:.4dot}} − {{process.leaf_in:.4dot}}>`. `G0 Y{{process.y_index_in:.4dot}}`, `G0 Z0`."
 
 [[setups.operations]]
 speed_kind = "spindle"

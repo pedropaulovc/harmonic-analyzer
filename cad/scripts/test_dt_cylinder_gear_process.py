@@ -135,7 +135,6 @@ def test_a_move_off_the_tools_plane_is_caught(context, tmp_path) -> None:
         ("x_start_in", -0.6),
         ("saw_x_start_in", -0.06),
         ("x_end_in", 2.8),
-        ("y_touch_set_in", 0.004),
         ("y_clear_in", 0.01),
         ("cutter_rpm", 215),
         ("saw_rpm", 323),
@@ -239,7 +238,7 @@ def test_the_saws_touch_is_a_tip_beside_the_space() -> None:
     tip_r = TIPS["nominal_dia"] / IN / 2
     half = math.pi / spec.TEETH
     assert P["saw_touch_z_in"] == pytest.approx(tip_r * math.sin(half), abs=1e-4)
-    assert P["saw_touch_y_in"] == pytest.approx(-(P["leaf_in"] - tip_r * (1 - math.cos(half))), abs=1e-4)
+    assert P["saw_tip_drop_in"] == pytest.approx(tip_r * (1 - math.cos(half)), abs=1e-4)
     assert spec.NOTCH_PHASE_DEG == pytest.approx(math.degrees(half))
     assert P["notch_pin_in"] <= spec.NOTCH_WIDTH / IN + 1e-9
 
