@@ -637,10 +637,11 @@ file was stopped. FluidNC's documentation, read 2026-11-24:
   its plan what comes first: a console `M6` for the tool in the spindle, or
   the saw's own touch-off.
 - After a homing the stored G54 comes back with the home, as near as the home
-  switches repeat, and that figure is not on record (#3581). So the travelers
-  check every zero of the setup again, each the way its step set it, and take
-  the setup again, the part out, if one reads off by more than .001 in, cannot
-  be reached with the part in, or the part may have moved.
+  switches repeat; that figure is not on record (#3581). Owner ruling
+  2026-12-02 (Pedro): the travelers take the home as bringing G54 back, so
+  the standing row "After homing again" runs the interrupted file again from
+  its start and no setup prints its own re-check; a part that a stall or a
+  crash moved is set up again from its first step.
 
 ## NC programs (FreeCAD CAM)
 

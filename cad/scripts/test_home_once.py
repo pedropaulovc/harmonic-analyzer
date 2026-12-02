@@ -127,4 +127,5 @@ def test_no_step_homes_out_of_habit(stem: str, plan: dict) -> None:
 
 @pytest.mark.parametrize(("stem", "plan"), PLANS, ids=[stem for stem, _plan in PLANS])
 def test_the_note_keeps_no_old_rule(stem: str, plan: dict) -> None:
-    assert not _OLD_RULE.search(plan.get("note", "")), stem
+    notes = [plan.get("note", "")] + [text for _path, text in _strings(plan.get("notes", []))]
+    assert not any(_OLD_RULE.search(text) for text in notes), stem
