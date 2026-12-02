@@ -275,10 +275,15 @@ if THREAD_PAST_NUT_MIN < 1.5 * THREAD_PITCH:
     raise AssertionError("the nut runs off the thread's end")
 
 # --- The clamp ------------------------------------------------------------------------
-# The kit's nut torque, dry (MHA-DT-03-TL-05 step 23; the gang arbor's
-# traveler states it for this hold), its preload by the short-form T = K F d.
-# The least section that carries it is the relief at its smallest limit.
-NUT_TORQUE_IN_LB = 30
+# The kit's collar and nut (MHA-DT-03-TL-05 step 23 tightens them 30 in-lb,
+# dry), tightened here to 33 in-lb: the slip check below holds the gang's
+# peak cut by the shoulder's friction with about a tenth to spare, and the
+# relief still stays under 60% of yield. The owned torque driver sets it
+# (tools.torque-driver-real-avid-smart-torq, 10-70 in-lb in 1 in-lb steps;
+# the test pins it); the gang arbor's traveler states it for this hold. Its
+# preload by the short-form T = K F d; the least section that carries it is
+# the relief at its smallest limit.
+NUT_TORQUE_IN_LB = 33
 NUT_FACTOR = 0.2
 YIELD_1018_CD_PSI = 53_700.0
 NUT_PRELOAD_LBF = NUT_TORQUE_IN_LB / (NUT_FACTOR * THREAD_MAJOR / INCH)
@@ -287,16 +292,17 @@ if RELIEF_STRESS_PSI > 0.6 * YIELD_1018_CD_PSI:
     raise AssertionError("the nut's preload strains the relief past 60% of yield")
 
 # --- The cut: load, deflection and slip -------------------------------------------------
-# An upper bound on the cutting load, from the shop's 48 DP C360 setting
-# (cad/process/shop/gears.toml settings.gear-cutter-48dp-c360: 323 rpm,
-# 4.0 in/min; the test pins it) and prechips' unit power for brass
-# (materials.brass .50 hp per in^3/min, Machinery's Handbook Table 3a medium
-# brass; C360, free-cutting, takes less): one cutter tooth at the peak chip
-# of a slab cut, 2 fz sqrt(ae/D), along the whole form edge, in every rim the
-# cutter's chord at full depth can reach at once. The radial share is taken
-# as the whole of it, and it bends the arbor in the plane of the plunge.
+# An upper bound on the cutting load, from the shop's gang setting for the
+# 48 DP cutter in C360 (cad/process/shop/dt.toml
+# settings.gear-cutter-48dp-c360-gang: 323 rpm, 3.23 in/min, .001 in a tooth
+# on the fewest teeth below; the test pins it) and prechips' unit power for
+# brass (materials.brass .50 hp per in^3/min, Machinery's Handbook Table 3a
+# medium brass; C360, free-cutting, takes less): one cutter tooth at the peak
+# chip of a slab cut, 2 fz sqrt(ae/D), along the whole form edge, in every rim
+# the cutter's chord at full depth can reach at once. The radial share is
+# taken as the whole of it, and it bends the arbor in the plane of the plunge.
 CUTTER_RPM = 323
-CUTTER_FEED_IN_MIN = 4.0
+CUTTER_FEED_IN_MIN = 3.23
 CUTTER_TEETH = 10  # the fewest a TTC 1-3/4 48 DP cutter carries: the coarsest chip
 UNIT_POWER_HP_MIN_PER_IN3 = 0.50
 _FZ_IN = CUTTER_FEED_IN_MIN / (CUTTER_RPM * CUTTER_TEETH)
@@ -378,18 +384,14 @@ DEFLECTION_MAX_IN = max(RIM_DEFLECTION_IN)
 DEFLECTION_SPREAD_IN = DEFLECTION_MAX_IN - min(RIM_DEFLECTION_IN)
 # Each rim's plunge holds +.002/0 (4 places): the spread along the gang, which
 # no over-pins correction of the first spaces can take out, stays under half
-# of it at this upper-bound load (the rough pass from solid; the finish pass,
-# .020 deep, loads it less).
+# of it at this upper-bound load.
 PLUNGE_BAND_IN = (gear.WHOLE_DEPTH_BAND[0] - gear.WHOLE_DEPTH_BAND[1]) / INCH
 if DEFLECTION_SPREAD_IN > PLUNGE_BAND_IN / 2.0:
     raise AssertionError("the gang's deflection spread takes over half the plunge band")
-# Slip: the cutter's cutting force runs along its own tangent at the gang,
-# along X (into the collar, held by the nut's preload); the form's thrust is
-# normal to its edge, the root's through the axis, so only the two flanks'
-# difference turns a rim about the arbor. Its bound here: one whole flank's
-# share of the peak load (the other flank cutting nothing), all of it at the
-# pitch radius. The shoulder's friction alone holds it (lubricated brass on
-# steel, the lowest coefficient), the collar and nut path left out.
+# Slip: the form's flanks load each rim about the axis only by their
+# imbalance, but even the whole peak load at the pitch radius is held by the
+# shoulder's friction alone (lubricated brass on steel, the lowest
+# coefficient), the collar and nut path left out.
 FRICTION_BRASS_STEEL_LUBRICATED = 0.19
 _SHOULDER_MEAN_RADIUS_IN = (
     (SHOULDER_GROOVE_DIA + _XX) / 2.0 + (GRIP_DIA - _XX) / 2.0
@@ -397,8 +399,7 @@ _SHOULDER_MEAN_RADIUS_IN = (
 SHOULDER_FRICTION_TORQUE_IN_LB = (
     FRICTION_BRASS_STEEL_LUBRICATED * NUT_PRELOAD_LBF * _SHOULDER_MEAN_RADIUS_IN
 )
-FLANK_SHARE = _DEPTH_IN / math.cos(math.radians(gear.PRESSURE_ANGLE_DEG)) / FORM_EDGE_IN
-PEAK_CUT_TORQUE_IN_LB = PEAK_LOAD_LBF * FLANK_SHARE * gear.PITCH_DIA / 2.0 / INCH
+PEAK_CUT_TORQUE_IN_LB = PEAK_LOAD_LBF * gear.PITCH_DIA / 2.0 / INCH
 if SHOULDER_FRICTION_TORQUE_IN_LB < PEAK_CUT_TORQUE_IN_LB:
     raise AssertionError("the shoulder's friction alone does not hold the peak cut")
 
