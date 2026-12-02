@@ -109,7 +109,7 @@ x_cross_in = -0.0716            # the crossing: .07 / cos behind the south face
 x_north_in = -0.2676            # the north face: .2617 / cos behind it
 x_start_in = -0.33              # the Y entry, .0624 behind the north face
 x_end_in = 0.05                 # the cut's end, past the south face
-x_touch_z_in = 0.6              # the cutter's centre for the Z touch
+x_rim_in = -0.42                # the probe's touch on the rim's top, mid-width
 # Y0 the cutter's tooth tip .004 short of the outside (the first run's
 # allowance): with the tip on the .002 leaf it stands at Y.0020. The file
 # goes to the drawing's REF plunge, a rough pass .020 short of it first, each
@@ -135,11 +135,20 @@ check_dz_in = 0.1491
 check_dz_min_in = 0.136
 check_dz_max_in = 0.162
 axis_agree_in = 0.001
-# Z0 from the rim top: the cutter's plane crosses the axis .07 from the
-# south face when a tooth's flat side stands .5 cos × D + .07 sin = .4890 D
-# + .0146 over it; with the .002 leaf, .0166.
-z_factor = 0.489
-z_const_in = 0.0166
+# Z0 through a 1-2-3 block: the stub arbor's spacers and nut hang under the
+# cutter, so its flat side cannot reach the rim's top over the collar and
+# nut. The probe reads the rim's top (R) and the block's top (K); the
+# cutter's flat side is then touched on the block, clear of the work. The
+# south face's centre stands .07 c = .0685 along X and .07 s = .0146 up from
+# the crossing (X-.0716, Z0), so at X-.0031; the rim's top line rises along
+# the axis at the tilt, D / 2c over the axis: at x_rim_in it stands
+# .0146 + D / 2c + (-.42 + .0031) t = .5112 D - .0742 over Z0. The ball
+# reads a 12° slope .0549 (1/c - 1) = .0012 high; the leaf adds .002. The
+# block's top is R - K under the rim's top, so with the cutter's flat side
+# on the leaf over it the cutter's plane stands at .5112 D - .0710 + w/2 -
+# (R - K): about 1.35 over Z0 at D 2.786 less R - K (about 2.3).
+z_factor = 0.5112
+z_sub_in = 0.071
 # The span's answer to depth: W changes 2 sin 20° = .684 per unit of plunge,
 # so the Y shift is 1.46 × the span's excess over mid-band.
 span_mid_in = 0.8356
@@ -295,6 +304,11 @@ ref = "gear-cutters-24dp-20pa"
 id = "feelers"
 name = "Feeler gauges"
 ref = "feeler-gauges"
+
+[[tools]]
+id = "blocks-123"
+name = "1-2-3 block"
+ref = "blocks-123"
 
 [[setups]]
 machine_kind = "lathe"
@@ -460,11 +474,11 @@ instruction = "The keyway's burr off the north face with a light stroke of the s
 [[setups]]
 machine_kind = "other"
 title = "CNC mill, dividing head tilted 12°: cut the 64 teeth"
-uses = ["kit", "probe", "dti", "torque-driver", "socket", "stub-arbor", "feelers"]
+uses = ["kit", "probe", "blocks-123", "dti", "torque-driver", "socket", "stub-arbor", "feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head at the table's left end, tilted {{process.tilt_deg:g}}° nose up; the 24DP #2 cutter on the 1 in R8 stub arbor"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 64 }
-holding = "The keyed arbor MHA-DT-03-TL-03 by its Ø.61 grip in the head's 3-jaw, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces. The blank on its seat over the key: north face on the shoulder, south (chamfered) face against the Ø{{process.collar_dia_in:.2dot}} collar MHA-DT-03-TL-04, the 1/4-28 nut at {{process.nut_torque_in_lb:g}} in-lb, dry: clamped across its whole width, the rim {{process.rim_past_collar_in:.2dot}} past the collar. No tail centre. The head's spindle locked for every cut."
+holding = "The keyed arbor MHA-DT-03-TL-03 by its Ø.61 grip in the head's 3-jaw, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces. The blank on its seat over the key: north face on the shoulder, south (chamfered) face against the Ø{{process.collar_dia_in:.2dot}} collar MHA-DT-03-TL-04, the 1/4-28 nut at {{process.nut_torque_in_lb:g}} in-lb, dry: clamped across its whole width, the rim {{process.rim_past_collar_in:.2dot}} past the collar. No tail centre. A 1-2-3 block stands 3 in tall on the table at X+3.0 under the axis, its 2 in along X. The head's spindle locked for every cut."
 datum = "Program dt-crank-drive-gear-01-teeth (`cam:dt_crank_drive_gear`); it loads no tool and runs on the cutter's own touch-offs. `G54`: X0 the south face at the cutter's height, +X toward the tail (Op 180); Z0 the cutter's central plane where it crosses the gear's axis .07 from the south face (Op 200); Y0 the cutter's tooth tip {{process.first_run_shallow_in:.3dot}} short of the blank's outside, +Y into the blank (Op 210)."
 diagram = { file = "diagrams/teeth.svg", alt = "dt-crank-drive-gear-01-teeth, to scale. From the front: the head's 3-jaw tilted 12°, the arbor, the blank on it against the collar and nut, the cutter's edge at the axis's height. From above: the cutter on the operator's side at its Y entry behind the north face, the feed +X arrowed." }
 envelope = { x_span_mm = 60.0, y_span_mm = 100.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.nose_rise_mm}}", "{{process.rim_over_plane_mm}}"], deepest_cut_mm = ["{{process.head_centre_height_mm}}", "{{process.nose_rise_mm}}"], longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
@@ -515,7 +529,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. The ball on the operator's side of the nut, about .30 in from the blank's outside and .08 past the south face, its centre level with the nut's centre by eye. Touch the south face toward −X: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (the face leans {{process.tilt_deg:g}}°, so the ball's centre stands .0561 off it). Raise; probe out."
+instruction = "X0. The ball beside the nut on the operator's side, .30 in from the blank's outside and .08 past the south face, level with the nut's centre: touch the south face toward −X, `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (the ball's centre off the {{process.tilt_deg:g}}° face). Z up; `G0 X{{process.x_rim_in:.4dot}} Y0`: touch the rim's top downward, DRO Z: R. Z up; `G0 X3.0000 Y0`: touch the block's top downward, DRO Z: K. Raise; probe out."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -531,7 +545,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0. Z up clear of the blank; `G0 X{{process.x_touch_z_in:.4dot}}`; jog Y until the cutter's centre is over the arbor's nut by eye (within 1/4 in). Turn a tooth, not a gullet, over the south face's rim. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the rim's top: `G10 L20 P1 Z<{{process.z_factor:.4dot}} × D + {{process.z_const_in:.4dot}} + half of w>` (D from Op 20)."
+instruction = "Z0. Z up clear of the blank; `G0 X3.0000 Y-1.4500`: the cutter's teeth over the 1-2-3 block, its spacers and nut beside it. Turn a tooth, not a gullet, over the block. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the block's top: `G10 L20 P1 Z<{{process.z_factor:.4dot}} × D − {{process.z_sub_in:.4dot}} + half of w − (R − K)>` (D from Op 20). Z up clear of the blank."
 
 [[setups.operations]]
 speed_kind = "other"

@@ -140,12 +140,18 @@ def test_the_tilted_heads_numbers_are_the_drawings() -> None:
     degree = math.radians(1.0)
     assert P["check_dz_min_in"] >= P["check_dx_in"] * math.tan(tilt - degree) - 5e-4
     assert P["check_dz_max_in"] <= P["check_dx_in"] * math.tan(tilt + degree) + 5e-4
-    # Z0 from the rim top: the rim stands D/2 cos + crossing sin over the
-    # crossing; the leaf adds its thickness.
-    assert P["z_factor"] == pytest.approx(c / 2, abs=1e-4)
-    assert P["z_const_in"] == pytest.approx(crossing * s + P["leaf_in"], abs=1e-4)
-    # The rim-top touch stands past the south face along X, clear of it.
-    assert P["x_touch_z_in"] > od / 2 * s
+    # Z0 through the 1-2-3 block: the rim's top line stands D / 2c over the
+    # axis and rises along it at the tilt from the south face's centre
+    # (crossing c along X and crossing s up from the crossing); the ball
+    # reads the slope r (1/c - 1) high; the leaf adds its thickness.
+    x_face = P["x_cross_in"] + crossing * c
+    rim_const = crossing * s + (P["x_rim_in"] - x_face) * t + probe * (1 / c - 1) + P["leaf_in"]
+    assert P["z_factor"] == pytest.approx(1 / (2 * c), abs=1e-4)
+    assert P["z_sub_in"] == pytest.approx(-rim_const, abs=1e-4)
+    # The probe's touch on the rim's top lands inside the blank's top, between
+    # the south face's corner and the north face's, the ball clear of both.
+    south_corner = x_face - od / 2 * s
+    assert south_corner - width / c + probe < P["x_rim_in"] < south_corner - probe
 
 
 def test_the_span_sets_the_depth() -> None:

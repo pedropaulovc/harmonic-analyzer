@@ -115,7 +115,7 @@ KEEP_HAND_Z: dict[str, dict[str, str]] = {
         "until a .002 leaf just drags under that tooth on W (the file loads no tool: the saw itself is zeroed); `G10 L20 P1 Z<the E-to-W reading taken before clamping + .0020>`.": _SAW_TOOTH,
     },
     "dt_crank_drive_gear": {
-        "until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the rim's top: `G10 L20 P1 Z<{{process.z_factor:.4dot}} × D + {{process.z_const_in:.4dot}} + half of w>`": _GEAR_CUTTER,
+        "until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the block's top: `G10 L20 P1 Z<{{process.z_factor:.4dot}} × D − {{process.z_sub_in:.4dot}} + half of w − (R − K)>`": _GEAR_CUTTER,
     },
     "dt_crank_pinion": {
         "until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>`": _GEAR_CUTTER,
