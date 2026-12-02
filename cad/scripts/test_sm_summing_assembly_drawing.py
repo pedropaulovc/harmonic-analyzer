@@ -476,7 +476,7 @@ def test_steps_name_the_front_and_rear_mounts_by_what_the_fitter_sees() -> None:
     assert "NEARER THE GOOSENECK HUB IS THE REAR MOUNT" in step5
     assert top_frame.STUD_Z_REAR - SUMMING_Z < SUMMING_Z - top_frame.STUD_Z_FRONT
     (step6b,) = [line for line in notes.ASSEMBLY_STEPS if line.startswith("6B. ")]
-    assert "DATUM B END OF MHA-SM-03 (THE REAR TRUNNION)" in step6b
+    assert "DATUM B END OF MHA-SM-03 (THE REAR TRUNNION; DATUM B ON MHA-SM-03 SHEET 1)" in step6b
     # Datum B is the lever's +Z body end, the side of the rear hanger hole.
     assert sm_summing_lever_spec.PLATE_Z_PLUS > 0
     assert top_frame.STUD_Z_REAR > SUMMING_Z > top_frame.STUD_Z_FRONT
