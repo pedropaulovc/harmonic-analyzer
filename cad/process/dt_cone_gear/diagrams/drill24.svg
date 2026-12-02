@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 300 px/in, from above in section: T024's piece, its outside turned to Ø.5402 to Z-.43; the C drill from the tailstock at .55 on the quill, past the part-off's place at Z-.3234; its feed arrowed. -->
+  <rect class="paper" x="0" y="0" width="760" height="430"/>
+  <text class="title" x="20" y="22">Op 120: the C drill at .55 on the quill (to scale, 300 px/in)</text>
+  <rect class="part-kept" x="20.00" y="121.25" width="411.00" height="187.50"/>
+  <rect class="part-kept" x="431.00" y="133.97" width="129.00" height="162.06"/>
+  <rect class="clamp" x="275.00" y="31.25" width="105.00" height="90.00"/>
+  <rect class="clamp" x="275.00" y="308.75" width="105.00" height="90.00"/>
+  <rect class="fixture-vise" x="200.00" y="-13.75" width="75.00" height="457.50"/>
+  <line class="centre-line" x1="10.00" y1="215.00" x2="750.00" y2="215.00"/>
+  <rect class="part-removed" x="395.00" y="178.70" width="165.00" height="72.60"/>
+  <path class="cutter" d="M395.00 215.00L416.81 178.70L750.00 178.70L750.00 251.30L416.81 251.30Z"/>
+  <line class="arrow" x1="720.00" y1="290.00" x2="670.00" y2="290.00"/>
+  <text class="label" x="660.0" y="294.0" text-anchor="end">feed</text>
+  <line class="dims" x1="462.98" y1="94.00" x2="462.98" y2="130.00"/>
+  <text class="label" x="463.0" y="88.0" text-anchor="middle">Z-.3234</text>
+  <text class="label" x="560.0" y="70.0">C drill</text>
+  <line class="leader" x1="562.00" y1="75.00" x2="700.00" y2="179.00"/>
+  <circle class="leader-dot" cx="700.00" cy="179.00" r="2.00"/>
+  <text class="label" x="30.0" y="410.0">3-jaw, .60 out</text>
+  <line class="leader" x1="32.00" y1="396.00" x2="360.00" y2="395.00"/>
+  <circle class="leader-dot" cx="360.00" cy="395.00" r="2.00"/>
+</svg>

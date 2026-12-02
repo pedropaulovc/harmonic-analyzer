@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 150 px/in, from the front: the bare round arbor (grip Ø.61, neck Ø.40 to the shoulder at X-.2934, seat Ø.2510, pilot Ø.220, thread), the .002 feeler blade on the seat's top .12 from the shoulder; the cutter edge-on beside it, a tooth's lower flat side on the blade; its central plane G/2 + .002 + w/2 over the axis. -->
+  <rect class="paper" x="0" y="0" width="760" height="430"/>
+  <text class="title" x="20" y="22">Op 470: Z0 from a tooth's flat side on the round arbor's seat (to scale, 150 px/in)</text>
+  <rect class="fixture-support" x="230.00" y="284.25" width="213.99" height="91.50"/>
+  <rect class="fixture-support" x="443.99" y="300.00" width="72.00" height="60.00"/>
+  <rect class="fixture-support" x="515.99" y="311.18" width="36.51" height="37.65"/>
+  <rect class="fixture-support" x="552.50" y="313.50" width="52.50" height="33.00"/>
+  <rect class="fixture-support" x="605.00" y="317.70" width="33.00" height="24.60"/>
+  <line class="centre-line" x1="20.00" y1="330.00" x2="740.00" y2="330.00"/>
+  <rect class="fixture-plate" x="516.50" y="309.18" width="36.00" height="2.00"/>
+  <rect class="cutter" x="403.25" y="298.68" width="262.50" height="10.50"/>
+  <rect class="tool-holder" x="497.00" y="280.68" width="75.00" height="18.00"/>
+  <rect class="tool-holder" x="468.88" y="145.68" width="131.25" height="135.00"/>
+  <line class="arrow" x1="685.75" y1="234.18" x2="685.75" y2="294.18"/>
+  <text class="label" x="691.8" y="264.2">Z down by jog</text>
+  <line class="centre-line" x1="383.25" y1="303.93" x2="685.75" y2="303.93"/>
+  <line class="dims" x1="60.00" y1="330.00" x2="60.00" y2="303.93"/>
+  <text class="label" x="66.0" y="321.0">G/2 + .002 + w/2</text>
+  <line class="datum" x1="30.00" y1="330.00" x2="740.00" y2="330.00"/>
+  <text class="datum-label" x="640.0" y="346.0">Z0, the axis</text>
+  <text class="label" x="560.0" y="420.0">.002 feeler blade on the seat</text>
+  <line class="leader" x1="562.00" y1="406.00" x2="549.50" y2="310.18"/>
+  <circle class="leader-dot" cx="549.50" cy="310.18" r="2.00"/>
+  <text class="label" x="560.0" y="60.0">48DP cutter, edge-on, spindle stopped</text>
+  <line class="leader" x1="562.00" y1="65.00" x2="624.50" y2="303.93"/>
+  <circle class="leader-dot" cx="624.50" cy="303.93" r="2.00"/>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 300 px/in, from above: T036's blank in the 3-jaw on its turned outside over a strip of paper, the parted face .15 out of the jaw fronts; the AR tool facing it toward the bore; Z0 the parted face's rim. -->
+  <rect class="paper" x="0" y="0" width="760" height="430"/>
+  <text class="title" x="20" y="22">Setup 4: face the parted face to the width (T036; to scale, 300 px/in)</text>
+  <rect class="part-kept" x="372.98" y="97.48" width="97.02" height="61.12"/>
+  <rect class="part-kept" x="372.98" y="271.40" width="97.02" height="61.12"/>
+  <rect class="part-removed" x="461.00" y="97.48" width="9.00" height="61.12"/>
+  <rect class="clamp" x="335.00" y="7.48" width="90.00" height="90.00"/>
+  <rect class="clamp" x="335.00" y="332.52" width="90.00" height="90.00"/>
+  <rect class="fixture-vise" x="260.00" y="-37.53" width="75.00" height="505.05"/>
+  <line class="centre-line" x1="10.00" y1="215.00" x2="750.00" y2="215.00"/>
+  <path class="cutter" d="M470.00 125.00L488.00 50.00L605.00 50.00L605.00 110.00Z"/>
+  <line class="arrow" x1="545.00" y1="35.00" x2="545.00" y2="80.00"/>
+  <text class="label" x="530.0" y="41.0" text-anchor="end">feed toward the bore</text>
+  <text class="label" x="600.0" y="410.0">AR tool</text>
+  <line class="leader" x1="602.00" y1="396.00" x2="560.00" y2="80.00"/>
+  <circle class="leader-dot" cx="560.00" cy="80.00" r="2.00"/>
+  <text class="label" x="30.0" y="410.0">3-jaw on the outside, paper under the jaws, .15 out</text>
+  <line class="leader" x1="32.00" y1="396.00" x2="380.00" y2="377.52"/>
+  <circle class="leader-dot" cx="380.00" cy="377.52" r="2.00"/>
+</svg>
