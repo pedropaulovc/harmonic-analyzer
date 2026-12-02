@@ -11,7 +11,7 @@
   <rect class="part-removed" x="439.00" y="173.64" width="121.00" height="82.72"/>
   <line class="dims" x1="488.85" y1="88.81" x2="488.85" y2="124.81"/>
   <text class="label" x="488.9" y="82.8" text-anchor="middle">Z-.3234</text>
-  <rect class="cutter" x="439.00" y="173.64" width="311.00" height="82.72"/>
+  <path class="cutter" d="M439.00 176.94L442.30 173.64L750.00 173.64L750.00 256.36L442.30 256.36L439.00 253.06Z"/>
   <line class="arrow" x1="700.00" y1="285.40" x2="650.00" y2="285.40"/>
   <text class="label" x="640.0" y="289.4" text-anchor="end">feed</text>
   <text class="label" x="745.0" y="70.0" text-anchor="end">.3760 reamer</text>

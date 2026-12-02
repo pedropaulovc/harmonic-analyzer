@@ -99,7 +99,13 @@
 # the arbor's .0005 and the outside turned with the bore.
 
 title = "Cone Gear"
-part = "{{cad.drawing_number}}-T012 … -T120, by tag"
+# The drawing (cad/out/pdf/dt-cone-gear.pdf, REV v55) is one drawing of 19
+# sheets, one a configuration: sheet 1's title block reads "CONFIGURATION /
+# TEETH: T012 / 12" and "MHA-DT-03-T012" under "DWG. NO.", "SHEET 1 OF 19";
+# sheet 19's "CONFIGURATION / TEETH: T120 / 120", "MHA-DT-03-T120", "SHEET
+# 19 OF 19". The running header prints the drawing's number from the
+# feature manifest, MHA-DT-03; this line says which sheet each gear is.
+part = "{{cad.drawing_number}}, one drawing for all 19 gears, a sheet each: each sheet's DWG. NO. is its gear's dash number, {{cad.drawing_number}}-T012 … -T120, which the blank's tag carries"
 revision = "{{cad.revision}}"
 material = "C36000 free-cutting brass (T030–T120) and C67500 manganese bronze (T012, T018, T024), round bar (drawing: {{cad.material_name}})"
 stock = "Qty 1 of each of the 19 gears. The pieces in the table 'Pieces'."
@@ -598,7 +604,7 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Blade on centre, square. Spindle stopped: its chuck-side face on the first face's rim, DRO Z set to its miked width ({{process.blade_width_in:.4dot}} nominal): the DRO reads its tailstock-side face. Plunge with that face at Z-{{process.part_z_in:.4dot}}: on the 2-5/8 and 2-1/4 pieces to a Ø{{process.neck_dia_in:.2dot}} neck, then hacksaw the neck in the groove, a hand under the blank; on the others through to the bore, a hand under it."
+instruction = "Blade on centre, square. Spindle stopped: its chuck-side face on the first face's rim, DRO Z set to its miked width ({{process.blade_width_in:.4dot}} nominal): the DRO reads its tailstock-side face. Plunge with that face at Z-{{process.part_z_in:.4dot}}: on the 2-5/8 and 2-1/4 pieces to a Ø{{process.neck_dia_in:.2dot}} neck; spindle stopped: hacksaw the neck in the groove, a hand under the blank. On the others through to the bore, a hand under it."
 diagram = { file = "diagrams/part.svg", alt = "To scale: the P1 blade's tailstock-side face at Z-{{process.part_z_in:.4dot}}, the turned outside running past the groove, the reamed bore through." }
 settings = "lathe-part-c360"
 cut_diameter_mm = 66.675
@@ -680,6 +686,7 @@ tool = "reamer-2510"
 drilling = "none"
 sizing = "other"
 instruction = "Ream .2510 as Op 60, to {{process.drill_depth_in:.2dot}} on the quill scale."
+diagram = { file = "diagrams/ream24.svg", alt = "To scale, in section: the .2510 reamer from the tailstock through the C hole to .55 on the quill, past the part-off's place at Z-{{process.part_z_in:.4dot}}." }
 settings = "lathe-ream-2510-c675"
 cut_diameter_mm = 6.3754
 inspection = "The bore bright and round from end to end, no drill marks left. Marks left: scrap; a new piece from Setup 1."
@@ -692,6 +699,7 @@ tool = "part"
 drilling = "none"
 sizing = "other"
 instruction = "As Op 70: the blade's tailstock-side face at Z-{{process.part_z_in:.4dot}}, through to the bore, a hand under the blank. Tag it T024."
+diagram = { file = "diagrams/part24.svg", alt = "To scale, in section: the P1 blade's tailstock-side face at Z-{{process.part_z_in:.4dot}}, plunged through to the .2510 bore." }
 settings = "lathe-part-c675"
 cut_diameter_mm = "{{process.piece_min_dia_mm}}"
 
@@ -854,6 +862,7 @@ tool = "reamer-0615"
 drilling = "none"
 sizing = "other"
 instruction = "Ream .0615 to {{process.bore_ream_in:.2dot}} on the quill scale, zeroed with the lead in the mouth."
+diagram = { file = "diagrams/ream53.svg", alt = "To scale, in section: the .0615 reamer from the tailstock through the #53 hole to .42 on the quill, past Z-.4000." }
 settings = "lathe-ream-0615-c675"
 cut_diameter_mm = 1.5621
 load_diameter_mm = "{{process.piece_min_dia_mm}}"
@@ -867,7 +876,8 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped: the set's countersink in the bore's mouth by hand, a turn at a time, until a bright ring shows all round."
-inspection = "The ring by eye against the .006 feeler blade laid beside it: T012 {{process.edge_break_min_in:.3dot}}–{{process.edge_break_max_in:.3dot}} wide, T018 .010 wide at most. T012 under: another turn. Over: face the end back .010 (Op 210's tool, a new Z0) and break it again."
+diagram = { file = "diagrams/csk.svg", alt = "To scale, in section at the bore's mouth: the countersink held in the mouth by hand, the narrow ring it cuts shaded." }
+inspection = "The ring by eye against the .006 feeler blade laid beside it: T012 {{process.edge_break_min_in:.3dot}}–{{process.edge_break_max_in:.3dot}} wide, T018 .010 wide at most. T012 under: another turn. Over: face the end back .010 (Op 210's tool, a new Z0), turn the outside on to the new Z-{{process.bar_turn_in:.4dot}} (Op 220), and break it again."
 gauge_checks = "other"
 load_diameter_mm = "{{process.piece_min_dia_mm}}"
 
@@ -985,7 +995,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "Cutter well clear. A Ø.040 pin laid in space 1; lever indicator on its base on the table, the stylus on the pin's top: zero. Unlock, index one tooth, the pin in the next space, read; every space round."
-inspection = "All readings within {{process.pins_spread_in:.4dot}}: then the piece out, and T018's piece through Ops 290–370 (the 18 circle, the #6 cutter). Over: a tooth is out; scrap, a new piece from Setup 1."
+inspection = "All readings within {{process.pins_spread_in:.4dot}}: then the piece out. T018's piece: the head set as Op 280's T018 line (worm in mesh, plate A, the 18 circle), then Ops 290–370 (the #6 cutter). Over: a tooth is out; scrap, a new piece from Setup 1."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.pins_spread_mm}}"] }]
 
 [[setups]]
@@ -1076,6 +1086,7 @@ tool = "part"
 drilling = "none"
 sizing = "other"
 instruction = "Blade on centre, square. Spindle stopped: its chuck-side face on the faced end's rim, DRO Z set to its miked width: the DRO reads its tailstock-side face. Plunge with that face at Z-{{process.bush_len_in:.4dot}}, through to the drilled hole, a hand under the bush."
+diagram = { file = "diagrams/partbush.svg", alt = "To scale, in section: the P1 blade's tailstock-side face at Z-{{process.bush_len_in:.4dot}}, plunged through to the drilled hole." }
 settings = "lathe-part-c360"
 cut_diameter_mm = 19.05
 
@@ -1182,7 +1193,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0. The cutter clear beside the blank; `G0 X-.1500`, `G0 Z0`. Turn a tooth to point at the blank. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} feeler blade just drags between the tooth's tip and the outside: `G10 L20 P1 Y{{process.y_touch_set_in:.4dot}}` (the {{process.leaf_in:.3dot}} feeler blade under the tooth's tip). `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0. Jog −Y until the cutter's rim stands clear of the blank's outside; then `G0 X-.1500`, `G0 Z0`. Turn a tooth to point at the blank. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} feeler blade just drags between the tooth's tip and the outside: `G10 L20 P1 Y{{process.y_touch_set_in:.4dot}}` (the {{process.leaf_in:.3dot}} feeler blade under the tooth's tip). `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1282,7 +1293,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0, each blank. The cutter clear beside the blank; `G0 X-.1500`, `G0 Z0`. Turn a tooth to point at the blank. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} feeler blade just drags between the tooth's tip and the outside: `G10 L20 P1 Y{{process.y_touch_set_in:.4dot}}` (the {{process.leaf_in:.3dot}} feeler blade under the tooth's tip). `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0, each blank. Jog −Y until the cutter's rim stands clear of the blank's outside; then `G0 X-.1500`, `G0 Z0`. Turn a tooth to point at the blank. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} feeler blade just drags between the tooth's tip and the outside: `G10 L20 P1 Y{{process.y_touch_set_in:.4dot}}` (the {{process.leaf_in:.3dot}} feeler blade under the tooth's tip). `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -1318,7 +1329,7 @@ inspection = "Every tooth alike where the circle closed. A thin tooth there: scr
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Spindle stopped, the cutter clear: tail centre back; nut and collar off; the gear off the arbor, tagged. The next blank: Op 620 on. At a new cutter range: Ops 600 and 610 first, the arbor bare, then Op 620 on."
+instruction = "Spindle stopped, the cutter clear: tail centre back; nut and collar off; the gear off the arbor, tagged. The next blank: its plate and circle set as Op 570 (table 'Gears'), then Op 620 on. At a new cutter range: Ops 600 and 610 first, the arbor bare, then Op 620 on."
 
 [[setups]]
 machine_kind = "other"

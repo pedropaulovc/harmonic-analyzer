@@ -3,7 +3,8 @@
   <rect class="paper" x="0" y="0" width="760" height="430"/>
   <text class="title" x="20" y="22">Setup 5: the 1/16 broach through the 3/8 A bushing (T036; to scale, 300 px/in)</text>
   <rect class="fixture-plate" x="60.00" y="303.02" width="640.00" height="75.00"/>
-  <rect class="part-removed" x="344.00" y="303.02" width="72.00" height="75.00"/>
+  <rect class="holes" x="393.65" y="303.02" width="66.75" height="75.00"/>
+  <rect class="part-removed" x="436.40" y="215.00" width="7.20" height="88.02"/>
   <rect class="part-kept" x="262.48" y="215.00" width="61.12" height="88.02"/>
   <rect class="part-kept" x="436.40" y="215.00" width="61.12" height="88.02"/>
   <rect class="clamp" x="323.60" y="197.00" width="94.05" height="106.02"/>

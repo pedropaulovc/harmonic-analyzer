@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 1500 px/in, from above in section through the axis: the free face of T018's piece at the bore's mouth, the .0615 reamed bore; the deburring set's countersink held in the mouth by hand, the .005-.008 ring it cuts shaded; spindle stopped. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Op 260: the countersink in the bore's mouth (to scale, 1500 px/in)</text>
+  <rect class="part-kept" x="20.00" y="10.00" width="400.00" height="380.00"/>
+  <rect class="holes" x="20.00" y="153.80" width="400.00" height="92.25"/>
+  <path class="part-removed" d="M420.00 246.20L420.00 255.95L410.25 246.20Z"/>
+  <path class="part-removed" d="M420.00 153.80L420.00 144.05L410.25 153.80Z"/>
+  <path class="cutter" d="M364.05 200.00L499.05 65.00L740.00 65.00L740.00 335.00L499.05 335.00Z"/>
+  <line class="centre-line" x1="10.00" y1="200.00" x2="750.00" y2="200.00"/>
+  <text class="label" x="560.0" y="60.0">countersink, by hand</text>
+  <line class="leader" x1="562.00" y1="65.00" x2="540.00" y2="65.00"/>
+  <circle class="leader-dot" cx="540.00" cy="65.00" r="2.00"/>
+  <text class="label" x="60.0" y="385.0">the ring: T012 .005-.008, T018 .010 at most</text>
+  <line class="leader" x1="62.00" y1="371.00" x2="415.50" y2="251.00"/>
+  <circle class="leader-dot" cx="415.50" cy="251.00" r="2.00"/>
+  <text class="label" x="60.0" y="40.0">the gear's free face</text>
+  <line class="leader" x1="62.00" y1="45.00" x2="270.00" y2="50.00"/>
+  <circle class="leader-dot" cx="270.00" cy="50.00" r="2.00"/>
+</svg>

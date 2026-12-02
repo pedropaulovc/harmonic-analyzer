@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 300 px/in, from above in section: T024's piece, outside Ø.5402, the .2510 bore reamed; the P1 blade (.0625 wide), its tailstock-side face at Z-.3234, plunged from the operator's side through to the bore; its feed arrowed. -->
+  <rect class="paper" x="0" y="0" width="760" height="430"/>
+  <text class="title" x="20" y="22">Op 140: the blade's tailstock-side face at Z-.3234, through to the bore (to scale, 300 px/in)</text>
+  <rect class="part-kept" x="20.00" y="121.25" width="411.00" height="187.50"/>
+  <rect class="part-kept" x="431.00" y="133.97" width="129.00" height="162.06"/>
+  <rect class="clamp" x="330.00" y="76.25" width="50.00" height="45.00"/>
+  <rect class="clamp" x="330.00" y="308.75" width="50.00" height="45.00"/>
+  <rect class="fixture-vise" x="300.00" y="61.25" width="30.00" height="307.50"/>
+  <line class="centre-line" x1="10.00" y1="215.00" x2="750.00" y2="215.00"/>
+  <line class="dims" x1="462.98" y1="94.00" x2="462.98" y2="130.00"/>
+  <text class="label" x="463.0" y="88.0" text-anchor="middle">Z-.3234</text>
+  <text class="label" x="30.0" y="410.0">3-jaw, .60 out</text>
+  <line class="leader" x1="32.00" y1="396.00" x2="360.00" y2="395.00"/>
+  <circle class="leader-dot" cx="360.00" cy="395.00" r="2.00"/>
+  <rect class="holes" x="395.00" y="177.35" width="165.00" height="75.30"/>
+  <rect class="part-removed" x="444.23" y="252.65" width="18.75" height="43.38"/>
+  <rect class="cutter" x="444.23" y="252.65" width="18.75" height="165.00"/>
+  <line class="arrow" x1="483.61" y1="440.00" x2="483.61" y2="350.00"/>
+  <text class="label" x="745.0" y="410.0" text-anchor="end">P1 blade, through to the bore</text>
+  <line class="leader" x1="743.00" y1="396.00" x2="458.98" y2="365.00"/>
+  <circle class="leader-dot" cx="458.98" cy="365.00" r="2.00"/>
+</svg>
