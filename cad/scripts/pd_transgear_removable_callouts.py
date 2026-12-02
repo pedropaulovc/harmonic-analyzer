@@ -22,10 +22,13 @@ CALLOUT_BELOW = 4  # swDimensionTextCalloutBelow
 CRANKSHAFT_NUMBER = "MHA-DT-11"
 KNOB_COLLAR_NUMBER = "MHA-PD-22"
 
-# Rule 7: the drive-pin pattern names its mates once, on its 2X callout, in a
-# standard fit name; each location carries only its value and band.
+# Rule 7: the drive-pin pattern names its mates once, on its 2X callout;
+# each location carries only its value and band.  The fit is a functional
+# requirement, not a size or spacing stack (owner ruling 2026-12-02, Q44 A):
+# each wheel slips onto the pins of both shafts by hand, accepted at that
+# trial (the traveler's last op).
 PIN_HOLE_CALLOUT = (
-    f"{PIN_HOLE_DRILL[0]} DRILL THRU\nSLIDING FIT ON PINS OF\n"
+    f"{PIN_HOLE_DRILL[0]} DRILL THRU\nSLIPS FREELY ONTO PINS OF\n"
     f"{CRANKSHAFT_NUMBER} AND {KNOB_COLLAR_NUMBER}"
 )
 # The supplied plate is never cut: its thickness prints as the stock's REF

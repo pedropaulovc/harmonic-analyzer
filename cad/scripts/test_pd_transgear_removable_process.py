@@ -277,15 +277,14 @@ def test_the_bore_is_drilled_inside_its_band_and_the_bands_hold_the_web() -> Non
     assert "the {{cad.pin_hole_a_dia_max_in:.3dot}} pin does not" in text
     assert ".411" not in text
     # Drawing note 4: the web left at the bore's and a hole's largest size
-    # and the offset's low limit less the reading's uncertainty.
+    # and the offset's low limit (the guard band keeps every accepted hole
+    # inside the drawing's band).
     hole = FEATURES["features"]["pin_hole_a"]
-    u = p["offset_uncertainty_in"] * IN
-    web = hole["offset"][0] - u - hi / 2 - hole["dia"][1] / 2
-    assert web / IN >= 0.018 - 1e-5
-    assert ".2740 − .410/2 − .102/2 = .0180" in text
+    web = round(hole["offset"][0] / IN, 4) * IN - hi / 2 - hole["dia"][1] / 2
+    assert web / IN >= 0.018 - 1e-6
 
 
-def test_the_offset_reading_states_its_uncertainty_and_n01_holds() -> None:
+def test_the_offset_reading_states_its_uncertainty_and_accepts_inside_the_band() -> None:
     p = PLAN["parameters"]
     # Each hole is under the next minus pin up (at most its marking, .001
     # over b's), b miked at least .0002 under its marking: each pin sits
@@ -294,13 +293,18 @@ def test_the_offset_reading_states_its_uncertainty_and_n01_holds() -> None:
     assert p["offset_add_in"] == pytest.approx(shift)
     # Half the two shifts' span, plus .0001 for S and the two pin readings.
     assert p["offset_uncertainty_in"] == pytest.approx(shift + 0.0001)
-    # N-01: the chain plate's radial air over MHA-DT-11's seat spigot with
-    # the hole at the band's edge keeps its floor with the hole a further
-    # reading's uncertainty out.
+    # Owner ruling 2026-12-02, Q44 A: the drawing prints .2756 +/-.0016 and
+    # the reading is accepted with its uncertainty guarded inside that band.
+    low, high = (v / IN for v in FEATURES["features"]["pin_hole_a"]["offset"])
+    assert (round(low, 4), round(high, 4)) == pytest.approx((0.2740, 0.2772))
+    u = p["offset_uncertainty_in"]
+    assert p["offset_accept_min_in"] - u >= round(low, 4) - 1e-9
+    assert p["offset_accept_max_in"] + u <= round(high, 4) + 1e-9
+    assert (p["offset_accept_min_in"], p["offset_accept_max_in"]) == (0.2747, 0.2765)
+    # N-01 holds at the printed band's edge.
     import build_dt_drive_train_assembly as drive
 
-    air = drive.CHAIN_SPIGOT_RADIAL_AIR_ANSI - p["offset_uncertainty_in"] * IN
-    assert air >= drive.CHAIN_RADIAL_AIR_WORST_MIN
+    assert drive.CHAIN_SPIGOT_RADIAL_AIR_ANSI >= drive.CHAIN_RADIAL_AIR_WORST_MIN
 
 
 def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> None:

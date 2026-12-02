@@ -380,7 +380,7 @@ def _assert_dimension_callouts(adapter: Any, annotations: list[Any]) -> None:
 # its plate); their corners bound the saved T24's tips, which no model
 # surface spans.  The bore and both pin holes are drilled (the title
 # block's DRILLED HOLES row), each pin centre stationed from the bore's axis
-# at the printed .2756 +/-.0009.  The declarations print nothing.
+# at the printed .2756 +/-.0016.  The declarations print nothing.
 _SELF = "draw_pd_transgear_removable"
 _SEAT = "_sprocket_seat_geometry"
 _TIP_RADIUS = outside_dia(TEETH[DEFAULT_CONFIG]) / 2.0

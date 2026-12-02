@@ -2,8 +2,8 @@
 # bought McMaster ANSI #25 plain-bore sprockets (6793K4, 6793K11, 6793K17,
 # hub on one side), reworked on the PM-30MV CNC in one vise set-up each,
 # then read on the bench. No lathe work.
-# Delegated rulings 2026-12-01, each auto-selected after timeout 2026-12-01,
-# owner may reverse; no precedent for any of them; owner review on #2144:
+# Delegated rulings 2026-12-01, auto-selected after timeout 2026-12-01,
+# owner may reverse; no precedent; owner review on #2144:
 # - Q10 (a): the wheel is gripped by two shop-made gap pins (5/32 O1 drill
 #   rod, to make: fixtures.pd-transgear-removable-gap-pins), the wheel hub
 #   up on parallel stacks, a pin in the tooth gap facing each jaw, the work
@@ -13,14 +13,19 @@
 # - Q12 (b): the bore is milled round on the teeth's zero to 25/64, then the
 #   13/32 drill sizes it; the drawing's 13/32 DRILL THRU stands (the
 #   coordinator confirmed b over the first default a, milling to size).
-# - Q13 (a): the pin-offset reading is accepted on the printed band; out of
-#   band is scrap.
+# - Q13 (accept the pin-offset reading on the printed band) is superseded
+#   by owner ruling 2026-12-02 (Pedro), Q44 A: the requirement is split by
+#   function. The drawing prints each hole .2756 +/-.0016, the band the
+#   chain air and the bore web allow (necessity N-01); the reading is
+#   accepted with a guard band inside it, the reading's own uncertainty on
+#   each side; the dowel fit is the drawing's 2X callout, SLIPS FREELY ONTO
+#   PINS OF MHA-DT-11 AND MHA-PD-22, accepted at the trial of Op 160.
 # The requirement the route answers (necessity register N-01, the spec's
 # PIN_LOCATION_TOL comment): the chain follows the TEETH and the bought
 # bore runs out to them (about .003 eccentric), so the bore and both
 # drive-pin holes are cut in one set-up whose work zero is taken from the
 # teeth, never from the supplied bore, and each pin hole's offset from the
-# bore axis (.2756 +/-.0009) is read and with a named tool.
+# bore axis (.2756 +/-.0016) is read with a named tool.
 # Route:
 # - Setup 1, PM-30MV, vise, each wheel in turn: the wheel lies hub up on a
 #   1-1/2 in stack of parallels against each jaw, two stacks side by side
@@ -61,8 +66,8 @@
 #   bore-open mills a bore the .406 pin refuses (a drill cutting small) to
 #   Ø.4085.
 # - Setup 2, bench: deburr, read each pin hole's offset over two gauge pins
-#   with the micrometer, oil.
-# Left to MHA-PD-00 / MHA-DT-00: the wheels tried on the drive dowels.
+#   with the micrometer, oil, then the drawing's fit: each wheel tried on
+#   the drive dowels of MHA-DT-11 and of MHA-PD-22.
 #
 # The bore and pin-hole checks use the minus pins: GO the band's low limit,
 # NO-GO its high limit (.410 the bore, .102 a pin hole), so an accepted
@@ -75,16 +80,16 @@
 # marked size, .001 over), so each clearance is under .001 + .0002 (a minus
 # pin up to .0002 under its mark) and each pin sits 0 to .0006 toward the
 # other: offset = S - (b + p)/2 + .0006, within +/-.0006, +/-.0001 for the
-# three readings: +/-.0007. The drawing's band is accepted on that figure
-# as printed (Q13; rule T15: never tighter); the band is narrower than
-# every hole-location row of "What the shop holds" (drawing exception
-# RV-02). The requirements behind the band hold at the reading's worst:
-# Note 4 (BORE TO DRIVE-PIN HOLE WEB .018 MIN): .2747 - .0007 - .4100/2 -
-# .1020/2 = .0180; N-01, the ANSI #25 chain-to-spigot radial air on
-# MHA-DT-11, +0.0287 mm with the hole at the band's edge
-# (build_dt_drive_train_assembly.CHAIN_SPIGOT_RADIAL_AIR_ANSI), keeps
-# 0.0287 - 0.0178 = 0.0109 mm over its 0.010 mm floor with the hole .0007
-# past the edge.
+# three readings: +/-.0007. The reading is accepted only inside the
+# drawing's band less .0007 on each side (Q44 A's guard band: .2747-.2765
+# as read keeps the true offset inside .2740-.2772), so every accepted
+# hole is inside the printed band; that band is narrower than every
+# hole-location row of "What the shop holds" (drawing exception RV-02). At
+# the band's edge the requirements behind it hold: Note 4 (BORE TO
+# DRIVE-PIN HOLE WEB .018 MIN): .2740 - .4100/2 - .1020/2 = .0180; N-01,
+# the ANSI #25 chain-to-spigot radial air on MHA-DT-11
+# (build_dt_drive_train_assembly.CHAIN_SPIGOT_RADIAL_AIR_ANSI), 0.011 mm
+# over its 0.010 mm floor.
 #
 # Tools against the placeholder: the square's blade stays, the flush
 # check's straightedge.
@@ -260,6 +265,10 @@ drill_feed_per_min_mm = 60.198
 # within +/-offset_uncertainty_in.
 offset_add_in = 0.0006
 offset_uncertainty_in = 0.0007
+# Op 130 accepts as read: the drawing's offset band less the uncertainty on
+# each side, to .0001 (the recipe recomputes both from the export).
+offset_accept_min_in = 0.2747
+offset_accept_max_in = 0.2765
 
 [[tools]]
 id = "gap-pins"
@@ -443,14 +452,16 @@ tool = "pin-gauges"
 drilling = "none"
 sizing = "other"
 instruction = "Each wheel: leave in the bore the largest pin that enters it (b) and in pin hole A the largest that enters it (p). Mike b and p themselves (their own diameters, not their markings). Mike over the two pins, the anvils' faces flat on both, close to the plate: S. Offset A = S − (b + p) / 2 + {{process.offset_add_in:.4dot}}, good to ±{{process.offset_uncertainty_in:.4dot}} (the anvils push each pin toward the other by up to half its clearance). The same for hole B."
-inspection = "Each offset {{cad.pin_hole_a_offset_min_in:.4dot}}–{{cad.pin_hole_a_offset_max_in:.4dot}} as read. Each pin hole {{cad.pin_hole_a_dia_min_in:.3dot}}–{{cad.pin_hole_a_dia_max_in:.3dot}}: the {{cad.pin_hole_a_dia_min_in:.3dot}} pin enters, the {{cad.pin_hole_a_dia_max_in:.3dot}} pin does not. The drawing's BORE TO DRIVE-PIN HOLE WEB .018 MIN then holds with the reading ±{{process.offset_uncertainty_in:.4dot}} off: .2740 − .410/2 − .102/2 = .0180."
+inspection = "Each offset {{process.offset_accept_min_in:.4dot}}–{{process.offset_accept_max_in:.4dot}} as read: the drawing's {{cad.pin_hole_a_offset_min_in:.4dot}}–{{cad.pin_hole_a_offset_max_in:.4dot}} less the reading's ±{{process.offset_uncertainty_in:.4dot}}, so the hole itself is inside the drawing's band. Each pin hole {{cad.pin_hole_a_dia_min_in:.3dot}}–{{cad.pin_hole_a_dia_max_in:.3dot}}: the {{cad.pin_hole_a_dia_min_in:.3dot}} pin enters, the {{cad.pin_hole_a_dia_max_in:.3dot}} pin does not."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.pin_hole_a_offset_band_mm}}" }, { gauge = "pin-gauges-minus", band_mm = "{{cad.pin_hole_a_offset_band_mm}}" }, { gauge = "pin-gauges-minus", band_mm = "{{cad.pin_hole_a_dia_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "If an offset is outside its band or the {{cad.pin_hole_a_dia_max_in:.3dot}} pin enters a pin hole in Op 130: the wheel is scrap; order another of its McMaster number and start it at Op 10. Before it: both gap pins seated in their gaps and e small (Op 60), the #40 short in its chuck and running true."
+instruction = "If an offset reads outside {{process.offset_accept_min_in:.4dot}}–{{process.offset_accept_max_in:.4dot}} or the {{cad.pin_hole_a_dia_max_in:.3dot}} pin enters a pin hole in Op 130, or the wheel fails Op 160: the wheel is scrap; order another of its McMaster number and start it at Op 10. Before it: both gap pins seated in their gaps and e small (Op 60), the #40 short in its chuck and running true."
 
 [[setups.operations]]
 instruction = "Finish (drawing: as supplied, unplated): wipe each wheel clean and give it a light coat of {{fluid.finish}}."
 
 [[setups.operations]]
-instruction = "Left to MHA-PD-00 and MHA-DT-00, not done here: each wheel tried on the two drive dowels of MHA-PD-22 and of MHA-DT-11."
+instruction = "The drawing's fit (the pin holes' callout: SLIPS FREELY ONTO PINS OF MHA-DT-11 AND MHA-PD-22), each wheel, with both parts at the bench, their pins pressed: offer the wheel to the two pins of MHA-DT-11 and push it on by hand."
+inspection = "Slips on: by finger pressure alone, no tapping and no force, it goes on until its plate lies flat on the seat face and comes off the same way. Try each face toward the seat, each turned half a turn too (each hole on each pin): four ways, all slip on. Then the same four on MHA-PD-22's pins. One way that does not slip on: Op 140."
+gauge_checks = "other"

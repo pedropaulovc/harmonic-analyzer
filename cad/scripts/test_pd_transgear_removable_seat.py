@@ -21,6 +21,7 @@ import sh_vn_sprocket_drive_pin_spec as seat_pin
 import pd_vn_transgear_latch_pin_spec as dowel_spec
 import pd_transgear_removable_spec as spec
 import _sprocket_seat_geometry as seat_geometry
+import _sprocket_wheel_hole_band as wheel_holes
 
 
 @pytest.mark.parametrize(("configuration", "teeth"), spec.CONFIGS)
@@ -70,9 +71,12 @@ def test_one_drive_pin_hole_serves_both_seats_at_the_d14_press() -> None:
     assert crank.HOLE_CALLOUT_PLACES == collar.PIN_HOLE_PLACES == 4
     press = tuple(value / 25.4 for value in crank.DRIVE_PIN_PRESS_INTERFERENCE)
     assert press == pytest.approx((0.00035, 0.00105))
-    # Each pin centre .2756 +/-.0009 on both shafts and in the wheel.
-    assert crank.DRIVE_PIN_OFFSET_TOL == collar.PIN_OFFSET_TOL == spec.PIN_LOCATION_TOL
+    # Each pin centre .2756 +/-.0009 on both shafts; the wheel's holes
+    # +/-.0016 (owner ruling 2026-12-02, Q44 A).
+    assert crank.DRIVE_PIN_OFFSET_TOL == collar.PIN_OFFSET_TOL
     assert seat_geometry.DRIVE_PIN_OFFSET_TOL == pytest.approx(0.0009 * 25.4)
+    assert spec.PIN_LOCATION_TOL == wheel_holes.WHEEL_PIN_HOLE_OFFSET_TOL
+    assert wheel_holes.WHEEL_PIN_HOLE_OFFSET_TOL == pytest.approx(0.0016 * 25.4)
     assert seat_geometry.DRIVE_PIN_OFFSET_PLACES == 4
     # The wheel's drilled bore and pin holes are the seat's (.406, .098).
     assert (spec.BORE_DIA, spec.PIN_HOLE_DIA) == (

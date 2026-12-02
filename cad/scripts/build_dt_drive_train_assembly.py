@@ -404,7 +404,7 @@ CHAIN_SPIGOT_RADIAL_AIR_ANSI = chain_radial_air(
     REMOVABLE.ANSI_PLATE_HEIGHT,
     _SPIGOT_DIA_MAX,
     WHEEL_SEAT_FLOAT,
-)  # 0.020
+)  # 0.011
 CHAIN_RELIEF_RADIAL_AIR_CAD = chain_radial_air(
     "CAD link / hub relief", _chain.PLATE_HEIGHT, HUB_RELIEF_DIA_MAX, _RELIEF_OFFSET
 )  # 0.749

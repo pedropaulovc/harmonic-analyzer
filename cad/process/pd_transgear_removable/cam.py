@@ -362,6 +362,7 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
         "bore_band": tuple(bore["dia"]),
         "offset": abs(offsets[0]),
         "pin_band": tuple(f["pin_hole_a"]["dia"]),
+        "offset_band": tuple(f["pin_hole_a"]["offset"]),
     }
 
 
@@ -371,6 +372,15 @@ def context(
     g = _geometry(features)
     p = plan["parameters"]
     plate = g["plate"]
+    # Op 130 accepts each offset as read only inside the drawing's band less
+    # the reading's stated uncertainty on each side (the guard band; owner
+    # ruling 2026-12-02, Q44 A), to the reading's .0001.
+    u = float(p["offset_uncertainty_in"])
+    low_in, high_in = (v / IN for v in g["offset_band"])
+    if not 0 < u < (high_in - low_in) / 2:
+        raise ValueError("process.offset_uncertainty_in leaves no offset to accept")
+    _agree(plan, "offset_accept_min_in", round(low_in + u, 4) * IN, IN)
+    _agree(plan, "offset_accept_max_in", round(high_in - u, 4) * IN, IN)
 
     # Tools: the end mill under the supplied bores' largest; the 13/32 drill
     # inside the bore's band; the #40 inside its hole's band; the spot under

@@ -33,6 +33,7 @@ import dt_crank_pinion_spec
 from dt_crank_drive_gear_spec import inch_text
 import sh_vn_sprocket_drive_pin_spec
 import _sprocket_seat_geometry as seat_geometry
+import _sprocket_wheel_hole_band as wheel_holes
 from dt_crank_hub_geometry import (
     FIDUCIAL_MODEL_DEPTH,  # noqa: F401 (re-exported to drawing contract)
     FIDUCIAL_MODEL_DIA,  # noqa: F401 (re-exported to drawing contract)
@@ -312,7 +313,8 @@ SPIGOT_DIA_BAND = seat_geometry.SPIGOT_DIA_BAND
 if seat_geometry.PIN_HOLE_ANGLES_DEG != (90.0, 270.0):
     raise AssertionError("the drive-pin holes are laid out on local +/-Z only")
 DRIVE_PIN_CIRCLE_RADIUS = seat_geometry.PIN_CIRCLE_RADIUS
-# #290: each pin located .2756 +/-.0009 from the axis, the shared band.
+# #290: each pin located .2756 +/-.0009 from the axis, this seat's own band
+# (MHA-PD-09's holes print +/-.0016: wheel_holes.WHEEL_PIN_HOLE_OFFSET_TOL).
 DRIVE_PIN_OFFSET_TOL = seat_geometry.DRIVE_PIN_OFFSET_TOL
 DRIVE_PIN_OFFSET_PLACES = seat_geometry.DRIVE_PIN_OFFSET_PLACES
 DRIVE_PIN_HOLE_DIA = seat_geometry.DRIVE_PIN_HOLE_DIA
@@ -329,8 +331,10 @@ if not _PIN_HOLE_OUTER_R < SPIGOT_DIA / 2.0:
 #   hub-to-wheel air, rear face enters SHAFT_END_PROUD_RANGE.
 # - Spigot OD is .689 +.000/-.004: upper limit protects chain radial clearance
 #   at WHEEL_SEAT_FLOAT, lower limit protects DRIVE_PIN_SPIGOT_RIM_WORST.
-# - Drive-pin offset band splits pin-hole slip clearance evenly between shaft
-#   and wheel (MHA-PD-09).
+# - Drive-pin offset band keeps the ANSI chain plates' radial air to the
+#   spigot with the wheel floated (necessity N-02); the wheels' slip over
+#   these pins is MHA-PD-09's fit note, accepted by trial (owner ruling
+#   2026-12-02, Q44 A).
 # - The stop sets each pin's proud within the shared .094 +/-.005
 #   (sh_vn_sprocket_drive_pin_spec.PROUD_RANGE), between hub clearance and
 #   wheel engagement; the dowel's length grade moves only the pressed end.
@@ -441,20 +445,14 @@ if DRIVE_PIN_SPIGOT_RIM_WORST >= WALL_FLOOR_MM:
     raise AssertionError("the rim meets the floor now: retire RV-02")
 if DRIVE_PIN_SPIGOT_RIM_WORST <= 0.0:
     raise AssertionError("the drive-pin holes break out of the spigot at print-worst")
-# Pin spacing errors: this shaft's two centres and the wheel's two holes,
-# each pair at the shared location band.
-DRIVE_PIN_SPACING_ERROR_MAX = 2.0 * DRIVE_PIN_OFFSET_TOL
-_WHEEL_SPACING_ERROR_MAX = 2.0 * seat_geometry.DRIVE_PIN_OFFSET_TOL
-if (
-    DRIVE_PIN_SPACING_ERROR_MAX + _WHEEL_SPACING_ERROR_MAX
-    >= seat_geometry.PIN_HOLE_DIA - _DOWEL_OD[1]
-):
-    raise AssertionError("shaft + wheel pin spacing error exceeds the slip clearance")
+# The wheels' slip over these two pins is not a spacing stack (owner ruling
+# 2026-12-02, Q44 A): MHA-PD-09's fit note requires each wheel to slip on by
+# hand over them, accepted at that trial.
 # The wheel rides its seat on the two pins alone; nothing else centres it.
 # At the printed limits it moves off the shaft axis by one hole's slip
 # clearance (the wheel's pin holes drilled to their largest over the
 # smallest stock dowel) plus a pin centre and its hole's centre each
-# DRIVE_PIN_OFFSET_TOL off nominal, the other way: along the pins' line
+# off nominal by its own sheet's band, the other way: along the pins' line
 # both pairs can lie so at once.  The wheel's bore caps it only where its
 # own loosest clearance on the pilot is smaller, and it is not.  The chain
 # wrapping the wheel moves with it, so the drive train's radial chain air
@@ -464,13 +462,14 @@ _DRILL_OVERSIZE = drilled_oversize_mm(
 )
 # A pin centre and its hole centre each at their limit, opposite ways along
 # the pins' line.  Each term is what its sheet prints for that centre: this
-# sheet's DrivePinOffset band and MHA-PD-09's PinPosY/PinNegY band, which
-# pd_transgear_removable_spec.PIN_LOCATION_TOL takes from the shared seat
-# interface (read here, not from the part spec, so the crankshaft's recipe
-# stays clear of the paper drive's; test_pd_transgear_removable_seat checks
-# both terms against the declarations).
+# sheet's DrivePinOffset band (+/-.0009) and MHA-PD-09's PinPosY/PinNegY
+# band (+/-.0016), which pd_transgear_removable_spec.PIN_LOCATION_TOL takes
+# from the shared seat interface (read here, not from the part spec, so the
+# crankshaft's recipe stays clear of the paper drive's;
+# test_pd_transgear_removable_seat checks both terms against the
+# declarations).
 WHEEL_SEAT_PIN_CENTRE_TOL = DRIVE_PIN_OFFSET_TOL
-WHEEL_SEAT_HOLE_CENTRE_TOL = seat_geometry.DRIVE_PIN_OFFSET_TOL
+WHEEL_SEAT_HOLE_CENTRE_TOL = wheel_holes.WHEEL_PIN_HOLE_OFFSET_TOL
 _WHEEL_PIN_FLOAT = (
     seat_geometry.PIN_HOLE_DIA + _DRILL_OVERSIZE - _DOWEL_OD[0]
 ) / 2.0 + WHEEL_SEAT_PIN_CENTRE_TOL + WHEEL_SEAT_HOLE_CENTRE_TOL
@@ -479,7 +478,7 @@ _WHEEL_BORE_FLOAT = (
     + _DRILL_OVERSIZE
     - (SHAFT_DIA + SHAFT_DIA_BAND[1])
 ) / 2.0
-WHEEL_SEAT_FLOAT = min(_WHEEL_PIN_FLOAT, _WHEEL_BORE_FLOAT)  # 0.156
+WHEEL_SEAT_FLOAT = min(_WHEEL_PIN_FLOAT, _WHEEL_BORE_FLOAT)  # 0.167
 # The stop sets the tip (MHA-DT-00's crank step prints the band).
 DRIVE_PIN_PROUD_RANGE = sh_vn_sprocket_drive_pin_spec.PROUD_RANGE
 
