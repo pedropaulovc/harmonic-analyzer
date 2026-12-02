@@ -1,19 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 470" font-family="sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 500" font-family="sans-serif" font-size="13">
   <!-- Generated hand picture. Left, to scale at 1.5 px/mm (38 px/in): section along X at Y0, side B up, side B milled; the cavity slot (9.525 + .254 wide, its outer wall at ±63.5) from the web's B face down to .762 above its A face; boss ±50.8 on two blocks 53.975 up, studs at ±31.75, a jack screw under each end face at ±90.17. Right, 15 px/mm: the web (12.7 thick) at the +X wall; side A's groove, apex .508 off the wall and 2.032 above the A face, 45° flanks; the slot's floor .762 above the A face meets it; the tab, 2.794 above the floor, dashed, 1.524 of it above the groove's apex. -->
-  <rect class="paper" x="0" y="0" width="1040" height="470"/>
+  <rect class="paper" x="0" y="0" width="1040" height="500"/>
   <text class="title" x="20" y="18">File 09: section along X through the studs (left, to scale, 38 px/in) and the slot's bottom at the wall (right, enlarged 10x)</text>
-  <rect class="fixture-table" x="40.0" y="410.0" width="380.0" height="22.0"/>
+  <rect class="fixture-table" x="40.0" y="410.0" width="380.0" height="30.0"/>
+  <rect class="holes" x="40.0" y="410.0" width="380.0" height="24.0"/>
+  <rect class="clamp" x="163.3" y="412.2" width="38.1" height="20.2"/>
+  <rect class="clamp" x="258.6" y="412.2" width="38.1" height="20.2"/>
   <rect class="fixture-support" x="153.8" y="405.2" width="152.4" height="4.8"/>
   <rect class="fixture-support" x="172.8" y="329.0" width="114.3" height="76.2"/>
   <polygon class="part-rest" points="149.4,214.7 310.6,214.7 310.6,280.3 325.2,280.3 325.2,281.4 306.2,281.4 306.2,329.0 153.8,329.0 153.8,281.4 134.8,281.4 134.8,280.3 149.4,280.3"/>
   <polygon class="part-kept" points="134.8,262.4 106.2,262.4 106.2,241.8 86.0,241.8 86.0,302.0 106.2,302.0 106.2,281.4 134.8,281.4"/>
   <polygon class="part-kept" points="325.2,262.4 353.8,262.4 353.8,241.8 374.0,241.8 374.0,302.0 353.8,302.0 353.8,281.4 325.2,281.4"/>
-  <rect class="clamp" x="175.2" y="195.7" width="14.3" height="214.3"/>
+  <rect class="clamp" x="175.2" y="195.7" width="14.3" height="235.3"/>
   <rect class="clamp" x="163.3" y="201.2" width="38.1" height="13.5"/>
   <rect class="fixture-support" x="75.2" y="389.0" width="39.0" height="21.0"/>
   <rect class="fixture-support" x="87.6" y="311.0" width="14.2" height="78.0"/>
   <rect class="fixture-support" x="82.7" y="302.0" width="24.0" height="9.0"/>
-  <rect class="clamp" x="270.5" y="195.7" width="14.3" height="214.3"/>
+  <rect class="clamp" x="270.5" y="195.7" width="14.3" height="235.3"/>
   <rect class="clamp" x="258.6" y="201.2" width="38.1" height="13.5"/>
   <rect class="fixture-support" x="345.8" y="389.0" width="39.0" height="21.0"/>
   <rect class="fixture-support" x="358.1" y="311.0" width="14.2" height="78.0"/>
@@ -30,8 +33,9 @@
   <text class="label" x="30.0" y="60.0">boss on its studs and tabs</text>
   <line class="leader" x1="80.0" y1="66.0" x2="200.0" y2="220.7"/>
   <circle class="leader-dot" cx="200.0" cy="220.7" r="2.0"/>
-  <text class="label" x="30.0" y="446.0">frame on the eight jacks under its slant face (a jack</text>
-  <text class="label" x="30.0" y="462.0">screw under each end face here), held by the four tabs</text>
+  <text class="label" x="30.0" y="458.0">frame on the eight jacks under its slant face (a jack</text>
+  <text class="label" x="30.0" y="474.0">screw under each end face here), held by the four tabs;</text>
+  <text class="label" x="30.0" y="490.0">the studs in T-nuts in the middle T-slot</text>
   <polygon class="part-rest" points="520.0,124.8 575.8,124.8 575.8,333.8 695.8,333.8 684.4,345.2 520.0,345.2"/>
   <polygon class="part-kept" points="722.5,154.8 850.0,154.8 850.0,345.2 745.4,345.2 722.5,322.4"/>
   <line class="hidden" x1="575.8" y1="291.9" x2="722.5" y2="291.9"/>
