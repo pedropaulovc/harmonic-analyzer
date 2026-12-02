@@ -917,7 +917,7 @@ steps = [
 
 [[setups.operations]]
 instruction = "`G54` X0 and Y from the bore: 3D probe on its walls; the seat is Y0, {{cad.arbor_bore_height_in:.3dot}} from the bore's centre (the jaws close on the foot: nothing else is reachable)."
-instruction_detailed = "3D probe in the bore, its ball .10 below F. X: on the bore's left wall `G10 L20 P1 X0`; on its right wall read the DRO X; MDI `G0 X<half that reading>`; `G10 L20 P1 X0`. Y: on the bore's wall toward the moving jaw `G10 L20 P1 Y0`; on the wall toward the fixed jaw read the DRO Y; MDI `G0 Y<half that reading>`; `G10 L20 P1 Y-{{cad.arbor_bore_height_mm:in.4dot}}`."
+instruction_detailed = "3D probe in the bore, its ball .10 below F. X: on the bore's left wall `G10 L20 P1 X0`; on its right wall read the DRO X; MDI `G0 X<half that reading>`; `G10 L20 P1 X0`. Y: on the bore's wall toward the moving jaw `G10 L20 P1 Y0`; on the wall toward the fixed jaw read the DRO Y; MDI `G0 Y<half that reading>`; `G10 L20 P1 Y-{{cad.arbor_bore_height_mm:in.4dot}}` (the bore's centre, {{cad.arbor_bore_height_mm:in.4dot}} below the seat)."
 
 [[setups.operations]]
 instruction = "Before dt-arbor-pedestal-08-outline cuts W away: 3D probe on W toward −X, its ball .10 below F: the DRO X less .0549 (the probe's radius) is the bore from W."

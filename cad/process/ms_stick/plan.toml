@@ -491,7 +491,7 @@ instruction = "GH1200 thick CA on the bar's tape: one 1/16 in bead, 3/16 in from
 
 [[setups.operations]]
 instruction = "`G54` Y0 the blank's rear edge, X0 {{process.outline_trim_mm:in.3dot}} inside its right end: 3D probe, its ball's centre .04 below the blank's top, on the brass only."
-instruction_detailed = "3D probe, its ball's centre .04 below the blank's top, on the brass only. On the blank's rear edge toward −Y, over the fixed jaw: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}`. On its right end toward −X: `G10 L20 P1 X{{process.datum_find_x_mm:in.4dot}}` (the probe's {{process.probe_radius_mm:in.4dot}} plus the {{process.outline_trim_mm:in.4dot}} trim). Probe out."
+instruction_detailed = "3D probe, its ball's centre .04 below the blank's top, on the brass only. On the blank's rear edge toward −Y, over the fixed jaw: `G10 L20 P1 Y{{process.probe_radius_mm:in.4dot}}`. On its right end toward −X: `G10 L20 P1 X{{process.datum_find_x_mm:in.4dot}}` (right end {{process.outline_trim_mm:in.4dot}} trim + probe radius {{process.probe_radius_mm:in.4dot}}). Probe out."
 
 [[setups.operations]]
 instruction = "Console `M6 T1` (as Setup 2). Spindle stopped, lower its tip onto a .002 leaf on the bar's bare faced top, 1 in from the bar's right end (past the tape). Note the console's work Z there: the bar."
@@ -571,7 +571,7 @@ instruction = "Look at the engraving bit's tip under magnification (a phone came
 instruction = "Prove both files in air, Z0 raised 1.000 in (the standing page's console entries), T2 in at the files' `M6` ({{process.engraver_projection_mm:in.2f}} in out of the 1/8 collet): ms-stick-04-numerals whole, then ms-stick-03-graduations through its first eleven ticks (the 0 tick about {{cad.graduations_zero_station_in:.2f}} from the right end, each tick starting just off the front edge), then Feed Hold and Reset. Put Z0 back."
 
 [[setups.operations]]
-instruction = "`G54` X0 on the milled DATUM END: 3D probe, its ball's centre .04 below the stick's top, on the stick's right end toward −X: `G10 L20 P1 X{{process.probe_radius_mm:in.4dot}}`. From here to the end of ms-stick-04-numerals do not home: after anything that needs homing there, home, then pick the stick up again (never by re-homing alone): X0 as above; Y0 on the milled PLAIN EDGE toward −Y, the ball as above, `G10 L20 P1 Y<{{process.plain_edge_probe_y_mm:in.4dot}} − d>` (d from the job card, Op 220's width rework; 0 if none); Z0 as the next op; then run the file again from its start."
+instruction = "`G54` X0 on the milled DATUM END: 3D probe, its ball's centre .04 below the stick's top, on the stick's right end toward −X: `G10 L20 P1 X{{process.probe_radius_mm:in.4dot}}`. From here to the end of ms-stick-04-numerals do not home: after anything that needs homing there, home, then pick the stick up again (never by re-homing alone): X0 as above; Y0 on the milled PLAIN EDGE toward −Y, the ball as above, `G10 L20 P1 Y<{{process.plain_edge_probe_y_mm:in.4dot}} − d>`, {{process.plain_edge_probe_y_mm:in.4dot}} being (plain edge −{{process.outline_trim_mm:in.4dot}} trim + probe radius {{process.probe_radius_mm:in.4dot}}) and d from the job card (Op 220's width rework; 0 if none); Z0 as the next op; then run the file again from its start."
 
 [[setups.operations]]
 instruction = "3D probe, ball over the RULED FACE at mid-length: `G10 L20 P1 Z0`. Probe out."

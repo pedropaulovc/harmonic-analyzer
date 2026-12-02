@@ -422,11 +422,11 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "`G54` Y0 the front face, X0 {{process.left_end_skim_mm:in.3dot}} right of the LEFT end: 3D probe."
-instruction_detailed = "3D probe: the front face right of the jaws toward −Y, from the fixed-jaw side, `G10 L20 P1 Y.0549`; the LEFT end toward +X, `G10 L20 P1 X-.0849` (its .0549 radius plus the {{process.left_end_skim_mm:in.3dot}} skim: X0 is the finished end). Probe out."
+instruction_detailed = "3D probe: the front face right of the jaws toward −Y, from the fixed-jaw side, `G10 L20 P1 Y.0549`; the LEFT end toward +X, `G10 L20 P1 X-.0849` (LEFT end −{{process.left_end_skim_mm:in.4dot}} skim − probe radius .0549): X0 is the finished end. Probe out."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the crests, touched with the end mill right of the jaws."
-instruction_detailed = "Console `M6 T1` (1/4 in end mill, {{process.em_projection_mm:in.3dot}} out of the collet). Spindle stopped, its tip just dragging a .002 feeler leaf on the crests right of the jaws (the probe's ball would drop between them): `G10 L20 P1 Z.0020`."
+instruction_detailed = "Console `M6 T1` (1/4 in end mill, {{process.em_projection_mm:in.3dot}} out of the collet). Spindle stopped, its tip just dragging a .002 feeler leaf on the crests right of the jaws (the probe's ball would drop between them): `G10 L20 P1 Z.0020` (the feeler leaf)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -444,7 +444,7 @@ instruction = "Unclamp; slide the piece left until its RIGHT end stands {{proces
 
 [[setups.operations]]
 instruction = "`G54` again: Y0 the front face, X0 the milled LEFT end, with the 3D probe left of the jaws; Z0 the crests there, with the end mill."
-instruction_detailed = "3D probe: the front face left of the jaws toward −Y, `G10 L20 P1 Y.0549`; the milled LEFT end toward +X, `G10 L20 P1 X-.0549`. Probe out. Console `M6 T1`; its tip just dragging a .002 feeler leaf on the crests left of the jaws (the probe's ball would drop between them): `G10 L20 P1 Z.0020`."
+instruction_detailed = "3D probe: the front face left of the jaws toward −Y, `G10 L20 P1 Y.0549`; the milled LEFT end toward +X, `G10 L20 P1 X-.0549`. Probe out. Console `M6 T1`; its tip just dragging a .002 feeler leaf on the crests left of the jaws (the probe's ball would drop between them): `G10 L20 P1 Z.0020` (the feeler leaf)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -546,7 +546,7 @@ instruction = "Stop check before clamping: each tap in the T-handle wrench measu
 
 [[setups.operations]]
 instruction = "Clamp as Holding says. Every probe touch first: `G54` Y0 the tap line, X0 the LEFT end, then E for each end into the table."
-instruction_detailed = "3D probe: the front face left of the jaws toward +Y, from your side, `G10 L20 P1 Y-{{process.y_touch_mm:in.4dot}}` (its .0549 radius plus the {{cad.tap_1_inset_in:.3dot}} inset). The LEFT end toward +X, `G10 L20 P1 X-.0549`: X0 is the LEFT end, E = 0 for holes 1 and 2. The RIGHT end toward −X, X0 left where it is: the DRO X less .0549 is E for holes 3 and 4. Copy each t used from Setup 2; write E + t. X0 stays on the LEFT end between holes."
+instruction_detailed = "3D probe: the front face left of the jaws toward +Y, from your side, `G10 L20 P1 Y-{{process.y_touch_mm:in.4dot}}` (front face −{{cad.tap_1_inset_in:.4dot}} tap line inset − probe radius .0549). The LEFT end toward +X, `G10 L20 P1 X-.0549`: X0 is the LEFT end, E = 0 for holes 1 and 2. The RIGHT end toward −X, X0 left where it is: the DRO X less .0549 is E for holes 3 and 4. Copy each t used from Setup 2; write E + t. X0 stays on the LEFT end between holes."
 table = { columns = ["Hole", "End", "t used (Setup 2)", "E, the end from the LEFT end", "E + t: spot, drill, taps"], rows = [
   ["1", "LEFT", "t1 = ____", "0", "____"],
   ["2", "LEFT", "t2 = ____", "0", "____"],

@@ -112,6 +112,13 @@ KEEP_HAND_Z: dict[str, dict[str, str]] = {
         "(the probe's ball would drop between them): `G10 L20 P1 Z.0020`": "the Z0 face is the 32 DP crests (.098 apart): the 1/8 in ball drops between them unless it sits on a crest, and where the crests fall along X is not known in that setup; the end mill's end spans several",
     },
 }
+# The standing page's shop-values row names the edge finder's radius for the
+# plans above that keep it (#3993): it sets no zero itself.
+_STANDING_FINDER = "names the radius the plans in KEEP_EDGE_FINDER print"
+KEEP_STANDING_FINDER: dict[str, str] = {
+    "Edge finder radius": _STANDING_FINDER,
+    ".1000: half its .200 tip (tools.edge-finder).": _STANDING_FINDER,
+}
 
 
 def probe() -> dict:
@@ -261,10 +268,10 @@ def test_the_standing_page_prints_the_touch_and_the_radius() -> None:
     zeroing = [text for _, text in texts if "G38.2" in text]
     assert len(zeroing) == 1, "the standing page prints the touch once"
     text = zeroing[0]
-    assert f"G10 L20 P1 X-{probe_radius_in()}" in text and f"stops {probe_radius_in()} short" in text
+    assert f"G10 L20 P1 X-{probe_radius_in()}" in text and f"stops the probe radius, {probe_radius_in()}, short" in text
     assert "`G10 L20 P1 Z0`" in text
     assert {m[1] for m in TOUCH.finditer(text)} == {"X", "Z"}
-    assert findings(texts, {}, {}, plan=False) == []
+    assert findings(texts, KEEP_STANDING_FINDER, {}, plan=False) == []
 
 
 def test_plan_probe_radii_are_the_inventory_radius() -> None:

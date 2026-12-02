@@ -699,7 +699,7 @@ beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.blank_length_m
 
 [[setups.operations]]
 instruction = "Every load, before its four go in (the vise open, the spoil plate alone on the parallels): `G54` Y0 from W, this load's width, with the 3D probe on the fixed jaw's face as in Setup 2. Z0 stays."
-instruction_detailed = "W = the sum of the four widths written on this load's blanks in Setup 1. 3D probe, its ball .10 below the jaw top, touched on the fixed jaw's face from the blanks' side toward +Y: `G10 L20 P1 Y<−.0549 + (W − 4.0000)>`, which moves Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Example: W = 3.9940 enters `G10 L20 P1 Y-.0609`."
+instruction_detailed = "W = the sum of the four widths written on this load's blanks in Setup 1. 3D probe, its ball .10 below the jaw top, touched on the fixed jaw's face from the blanks' side toward +Y: `G10 L20 P1 Y<−.0549 + (W − 4.0000)>`, which moves Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Example: W = 3.9940 enters `G10 L20 P1 Y-.0609` (W 3.9940 − 4.0000 nominal − probe radius .0549)."
 
 [[setups.operations]]
 instruction = "Every load: turn the four over together as one stack (A up) and lay them on the plate, left ends to the left. Flush the left ends with the 1-2-3 block as in Op 160 and close the vise on the blanks, tapping them down onto the plate; take the block away."

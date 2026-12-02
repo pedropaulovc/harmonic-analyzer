@@ -448,7 +448,7 @@ instruction = "Repeat Setup 2's 3D probe X0 (left end L) and Y0 (fixed jaw, now 
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced locating edge, the top's high point less the {{process.edge_skim_mm:in.3dot}} skim."
-instruction_detailed = "3D probe, ball over the highest point of the top: `G10 L20 P1 Z.0200`."
+instruction_detailed = "3D probe, ball over the highest point of the top: `G10 L20 P1 Z.0200` (the {{process.edge_skim_mm:in.3dot}} skim)."
 
 [[setups.operations]]
 speed_kind = "spindle"

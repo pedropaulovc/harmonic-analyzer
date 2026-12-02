@@ -542,13 +542,13 @@ def test_standing_failed_print_removes_the_page(process, shop, monkeypatch):
 
 
 @pytest.mark.parametrize(("printed", "error"), [
-    (lambda uri: _pdf(uri, sheets=2), "the page prints on 2 sheets; the owner's design is one "
-     "sheet (shorten a row, or tighten prechips' standing layout)"),
-    (lambda uri: _pdf(uri, sheets=0), "the page prints on 0 sheets; the owner's design is one "
-     "sheet (shorten a row, or tighten prechips' standing layout)"),
+    (lambda uri: _pdf(uri, sheets=3), "the page prints on 3 sheets; the owner's limit is 2 "
+     "(shorten a row, or tighten prechips' standing layout)"),
+    (lambda uri: _pdf(uri, sheets=0), "the page prints on 0 sheets; the owner's limit is 2 "
+     "(shorten a row, or tighten prechips' standing layout)"),
     (lambda uri: b"%PDF-1.4 " + uri.encode(), "shop-standing-instructions.pdf is not a readable PDF"),
 ])
-def test_standing_not_on_exactly_one_sheet_fails_and_removes_the_page(
+def test_standing_off_its_sheet_limit_fails_and_removes_the_page(
     process, shop, monkeypatch, printed, error,
 ):
     out, _author = process

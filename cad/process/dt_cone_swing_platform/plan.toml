@@ -972,8 +972,8 @@ inspection = "L read to .0001 on the job card beside t. t over L: the FIT branch
 gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = [6.35, 6.4008] }]
 
 [[setups.operations]]
-instruction = "3D probe still in. FIT branch: ball over the plate's top (X.9843 Y0), `G10 L20 P1 Z<−L>`. REF branch: over the platform's top (X−1.5748 Y0), `G10 L20 P1 Z.0100`. Probe out. Z0 is now the relief's floor."
-instruction_detailed = "3D probe still in; raise Z clear of the work. FIT branch: MDI `G0 X.9843 Y0`; ball over the plate's top: `G10 L20 P1 Z<−L>`: the plate's top reads −L. REF branch: MDI `G0 X−1.5748 Y0` (over the platform, clear of the hold-down head); ball over the platform's top: `G10 L20 P1 Z.0100`: the top reads .0100. Probe out."
+instruction = "3D probe still in. FIT branch: ball over the plate's top (X.9843 Y0), `G10 L20 P1 Z<−L>`. REF branch: over the platform's top (X−1.5748 Y0), `G10 L20 P1 Z.0100` (the relief's REF depth). Probe out. Z0 is now the relief's floor."
+instruction_detailed = "3D probe still in; raise Z clear of the work. FIT branch: MDI `G0 X.9843 Y0`; ball over the plate's top: `G10 L20 P1 Z<−L>`: the plate's top reads −L. REF branch: MDI `G0 X−1.5748 Y0` (over the platform, clear of the hold-down head); ball over the platform's top: `G10 L20 P1 Z.0100` (the relief's REF depth): the top reads .0100. Probe out."
 
 [[setups.operations]]
 speed_kind = "spindle"

@@ -451,6 +451,22 @@ defect** (`over_specification`, rule T15) just as a broken check is:
   and the render's `printed_text.py` gate refuse a parenthesis straight
   after a letter inside a code span; a comment after a space
   (`` `M0 (MSG, …)` ``) passes.
+- A work-zero entry shows where its number comes from (#3993, owner
+  2026-12-02, both profiles). An X or Y zero set or read with the 3D probe
+  or the edge finder, other than the bare radius the standing page's
+  Zeroing row prints, is followed by its terms: one space, then a
+  parenthesis holding only signed, named terms that add up to the entry,
+  one of them the shop radius by name:
+  `` `G10 L20 P1 X-.5549` (left end −.5000 − probe radius .0549) ``, and
+  "reads Y -.0609 (W 3.9940 − 4.0000 nominal − probe radius .0549)". A
+  non-zero Z entry names what it is: `` `G10 L20 P1 Z.0200` (the skim) ``.
+  Bind each term (`{{process.…}}`, `{{cad.…}}`) where the entry is bound; a
+  remark that is not a term goes after the parenthesis. Every shop value a
+  term cites (probe radius, probe body, edge finder radius, vise, parallels)
+  is printed with its record on the standing page's "Shop values the
+  travelers use" block, so a traveler names it and never restates its
+  source. `test_traveler_zero_derivations.py` holds the format, the sum and
+  the standing rows to their records.
 - A Tool / settings cell names what is used (owner 2026-11-30): never the
   unqualified "hand" ("hand", "by hand", "hand, light"). A hand-turned tap or
   reamer is "by hand, T-handle tap wrench", a die "by hand, die stock", a

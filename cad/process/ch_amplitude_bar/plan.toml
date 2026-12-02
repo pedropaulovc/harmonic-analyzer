@@ -728,7 +728,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "`G54` Y0 the fixed jaw's face; X0 the faced foot end, {{process.foot_skim_mm:in.3dot}} inside the shortest foot end: 3D probe."
-instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, on the fixed jaw's face from the bars' side toward +Y, `G10 L20 P1 Y-.0549`. X: its ball .10 below the bars' top, on the foot end nearest the jaws toward +X: `G10 L20 P1 X-.0749` (the probe's radius .0549 plus the {{process.foot_skim_mm:in.3dot}} skim to its left)."
+instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, on the fixed jaw's face from the bars' side toward +Y, `G10 L20 P1 Y-.0549`. X: its ball .10 below the bars' top, on the foot end nearest the jaws toward +X: `G10 L20 P1 X-.0749` (foot end −{{process.foot_skim_mm:in.4dot}} skim − probe radius .0549); the skim is the stock left of X0."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the bars' down face, from the top face of the bar against the fixed jaw and its miked section (3D probe). The end mill 2.00 in out of the collet, so the collet clears the jaw tops at the cut."

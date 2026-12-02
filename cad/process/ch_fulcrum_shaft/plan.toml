@@ -128,6 +128,9 @@ flat_depth_mm = 0.3048
 # the export's as-supplied O.D. and refuses a mismatch).
 probe_radius_mm = 1.395
 y0_probe_mm = 4.57
+# The O.D. to axis term the traveler prints in y0_probe_mm's derivation
+# (#3993): half stock_dia_in, the bought rod's radius.
+od_to_axis_mm = 3.175
 # Each flat's ends from tip A, and the right jaw side; cam.py checks them.
 flat_datum_from_mm = 6.096
 flat_datum_to_mm = 10.414
@@ -436,7 +439,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], 
 
 [[setups.operations]]
 instruction = "`G54` Y0 the shaft's axis and X0 the datum tip: 3D probe."
-instruction_detailed = "3D probe in, its ball level with the shaft's axis. Y: touch the O.D. toward +Y from the moving-jaw side, left of the jaws: `G10 L20 P1 Y-{{process.y0_probe_mm:in.4dot}}` (the supplied Ø{{process.stock_dia_in:.4dot}} ground rod's radius plus the probe's; the rod is not miked, it is used as bought). X: touch the datum tip toward +X at Y0: `G10 L20 P1 X-{{process.probe_radius_mm:in.4dot}}`."
+instruction_detailed = "3D probe in, its ball level with the shaft's axis. Y: touch the O.D. toward +Y from the moving-jaw side, left of the jaws: `G10 L20 P1 Y-{{process.y0_probe_mm:in.4dot}}` (O.D. to axis −{{process.od_to_axis_mm:in.4dot}} − probe radius {{process.probe_radius_mm:in.4dot}}); the axis is half the supplied Ø{{process.stock_dia_in:.4dot}} ground rod in from its O.D.: the rod is not miked, it is used as bought. X: touch the datum tip toward +X at Y0: `G10 L20 P1 X-{{process.probe_radius_mm:in.4dot}}`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the top of the O.D., touched with the 3D probe over the axis."
