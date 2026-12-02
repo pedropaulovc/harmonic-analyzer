@@ -110,7 +110,10 @@
 #   with console `G49`, so Op 130's hand Z0 is stored with no offset active;
 #   the file loads no tool. A Reset after a Feed Hold keeps G54 and clears
 #   only an offset, and none is active (standing page: the file again from
-#   its start). After homing again: Ops 110-140 again (Setup 3's datum).
+#   its start). After homing again the standing page checks every zero the
+#   way its op set it; Setup 3's datum turns the head 2 holes for Op 140's
+#   touch, so the bit meets a leaf's tip and not a cut space, and gives the
+#   reading after Op 160's shifts (a re-set Y0 would undo them).
 # - Walls at the drawing's limits: the floor's Ø.0840-.0867 against the
 #   stems' Ø.0602-.0612 leaves .011 a side at the worst; W .2023-.2048 is the
 #   drawing's over-pins band, the leaves' least width at W min.
@@ -453,7 +456,7 @@ diagram = { file = "diagrams/pivot.svg", alt = "To scale, from above: the pivot'
 settings = "lathe-sharp-nose-c675"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
-inspection = "Each step Ø{{cad.pivot_dia_min_in:.4dot}}–{{cad.pivot_dia_max_in:.4dot}} before the next. Over: another .0002 pass on that step. Under: scrap; a new piece from Setup 1."
+inspection = "Each step Ø{{cad.pivot_dia_min_in:.4dot}}–{{cad.pivot_dia_max_in:.4dot}} before the next, a fine even turned finish, smooth to the nail (Ra 63). Over: another .0002 pass on that step. Under, or feed marks the nail catches: scrap; a new piece from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.pivot_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -502,7 +505,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head level at the table'
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.05, positions = 6 }
 holding = "The piece's bar end in the head's 3-jaw, the jaw faces {{process.head_out_in:.2dot}} from the tail end (the bar's face .15 out); the tail end's centre hole on the head tailstock's centre, snug, a dab of {{fluid.centre}} on it. The leaves' outside indicated {{process.leaves_tir_in:.4dot}} TIR. The head's spindle locked for every cut."
-datum = "Program dt-cone-tip-gear-01-leaves (`cam:dt_cone_tip_gear`); it loads no tool and runs on the fly cutter's own touch-offs, made with no tool length offset (`G49`, Op 110). `G54`: X0 the tail-side face, +X toward the tail, set from the bar's face {{process.face_to_north_in:.4dot}} from it (Op 110); Z0 the bit's axis on the gear's axis (Op 130); Y0 the bit's tip {{process.first_run_shallow_in:.3dot}} short of the leaves' outside, +Y into the work (Op 140). After homing again: Ops 110–140 again before the next run, the piece left in."
+datum = "Program dt-cone-tip-gear-01-leaves (`cam:dt_cone_tip_gear`); it loads no tool and runs on the fly cutter's own touch-offs, made with no tool length offset (`G49`, Op 110). `G54`: X0 the tail-side face, +X toward the tail, set from the bar's face {{process.face_to_north_in:.4dot}} from it (Op 110); Z0 the bit's axis on the gear's axis (Op 130); Y0 the bit's tip {{process.first_run_shallow_in:.3dot}} short of the leaves' outside, +Y into the work (Op 140). After homing again, checking the zeros: Op 140's touch with the head turned 2 holes (a leaf's tip to the bit), then back; it reads Y<{{process.y_touch_set_in:.4dot}} − the Op 160 shifts made>."
 diagram = { file = "diagrams/leaves.svg", alt = "dt-cone-tip-gear-01-leaves, to scale, from above: the piece between the head's 3-jaw and its tailstock centre; the fly cutter's swing (R.288) on the operator's side with its centre .20 before the bar-side face over the spigot, the Y entry and the +X feed to .06 past the tail-side face arrowed." }
 envelope = { x_span_mm = 30.0, y_span_mm = 30.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.work_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.bar_out_mm}}", shortest_tool_mm = "{{process.bar_out_mm}}" }
 vise_hold = "other"
@@ -608,7 +611,7 @@ sizing = "other"
 instruction = "Blade on centre, square; mike its width b. Spindle stopped: its chuck-side face on the bar's face beside the spigot, a .002 feeler blade between, just dragging: DRO Z.0020. Blade to Z−<b>, its tailstock-side face on the bar's face. Plunge with a steady hand feed to a Ø{{process.core_in:.3dot}} core (cross-slide DRO; calipers, spindle stopped). Blade back, tailstock back; lift the piece out by the bar, the gear on its core, level, to the bench."
 settings = "lathe-part-c675"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
-inspection = "Core Ø{{process.core_min_in:.3dot}}–{{process.core_max_in:.3dot}}: big enough to carry the gear to the bench, small enough for the saw. Under: on to Setup 5 at once, the gear steadied by a fingertip."
+inspection = "Core Ø{{process.core_min_in:.3dot}}–{{process.core_max_in:.3dot}}: big enough to carry the gear to the bench, small enough for the saw. Over: plunge a little further, spindle running; read again. Under: on to Setup 5 at once, the gear steadied by a fingertip."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.core_min_mm}}", "{{process.core_max_mm}}"] }]
 
 [[setups]]
@@ -652,5 +655,5 @@ tool = "needle-files"
 drilling = "none"
 sizing = "other"
 instruction = "The fly cutter's burrs off the leaves' ends: the flat needle file laid flat on each face beside the stem, light strokes away from the tips, until the burr is gone and no further. No edge break on the leaves (the drawing's note 2)."
-inspection = "Calipers: spigot, bar-side face to end, {{cad.leaves_south_spigot_length_min_in:.2dot}}–{{cad.leaves_south_spigot_length_max_in:.2dot}}; pivot, tail-side face to end, {{cad.leaves_north_pivot_length_min_in:.2dot}}–{{cad.leaves_north_pivot_length_max_in:.2dot}}. Out: scrap."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.leaves_south_spigot_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.leaves_north_pivot_length_band_mm}}" }]
+inspection = "Calipers: spigot, bar-side face to end, {{cad.leaves_south_spigot_length_min_in:.2dot}}–{{cad.leaves_south_spigot_length_max_in:.2dot}}; pivot, tail-side face to end, {{cad.leaves_north_pivot_length_min_in:.2dot}}–{{cad.leaves_north_pivot_length_max_in:.2dot}}; the leaves' width, outside jaws on the two filed faces, {{cad.leaves_north_width_min_in:.4dot}}–{{cad.leaves_north_width_max_in:.4dot}}. Out: scrap."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.leaves_south_spigot_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.leaves_north_pivot_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.leaves_north_width_band_mm}}" }]
