@@ -260,8 +260,9 @@ bar_tir_mm = 0.0127
 pins_spread_in = 0.001
 pins_spread_mm = 0.0254
 # Setup 9: the split bushes, 3/4 C360, .45 long; T018's 7/16 and slotted
-# .07 wide (two hacksaw cuts) so it closes .021 on the Ø.4164 tips; T012's
-# M (.295) with one .03 cut, closing .010 on its Ø.2896-.2916. The gear
+# .10 wide (three hacksaw cuts), closing .032 (.10/π) to Ø.4057 under its
+# Ø.4144-.4164 tips, .007 to spare with a drill .002 over; T012's M (.295)
+# with one .03 cut, closing .0095 to Ø.2855 under its Ø.2896-.2916. The gear
 # stands .13 out of the bush's face: the .1066 to face off and the stub.
 bush_len_in = 0.45
 bush_out_in = 0.6
@@ -961,7 +962,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-gear-01-bar-end: space 1, a rough pass and the finish pass. Unlock, index to the opposite space (T012: 12 holes; T018: 20 crank turns), lock; run it again. Spindle stopped: a Ø.040 pin in each, the micrometer over them, rocked for the most: W (about .008 over the table's band: the first run is {{process.first_run_shallow_in:.3dot}} shallow)."
+instruction = "Run dt-cone-gear-01-bar-end: space 1, a rough pass and the finish pass. The file ends with the spindle stopped and the cutter back at Y-.2000, clear. Unlock, index to the opposite space (T012: 12 holes; T018: 20 crank turns), lock; run it again. Spindle stopped: a Ø.040 pin in each, the micrometer over them, rocked for the most: W (about .008 over the table's band: the first run is {{process.first_run_shallow_in:.3dot}} shallow)."
 diagram = { file = "diagrams/pins.svg", alt = "To scale: a gear end-on with two opposite spaces cut, a Ø.040 pin in each, the micrometer's faces over the pins reading W." }
 settings = "gear-cutter-48dp-c675"
 milling_cuts = [
@@ -1015,7 +1016,7 @@ speed_kind = "other"
 tool = "junior-hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "Fingers round the gear's faces. Saw across the neck just under the end of the gear's turned outside (the step at Z-{{process.bar_turn_in:.2dot}} in Setup 6), light strokes, the last few slow so the gear does not drop. Out of the vise: file the neck's stub down to about .01 proud of the gear's sawn end, the gear held by its faces in the fingers."
+instruction = "Fingers round the gear's faces. Saw across the neck just under the end of the gear's turned outside (the step at Z-{{process.bar_turn_in:.2dot}} in Setup 6), light strokes, the last few slow so the gear does not drop. Out of the vise: file the neck's stub down to about .01 proud of the gear's sawn end, the gear held by its faces in the fingers, so Op 450's .005 skims never meet a step."
 inspection = "The stub .01 or less proud: calipers across the faces at the bore against across them at the rim. More: file again."
 gauge_checks = "other"
 
@@ -1096,7 +1097,7 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "At the bench vise, the bush upright in its jaws: hacksaw one slit through one side along its whole length, T012's one cut; T018's two cuts side by side, .07 wide across both. File the slit's burrs off. Mark each bush with its gear. The other bush: Op 390 again."
+instruction = "At the bench vise, the bush upright in its jaws: hacksaw one slit through one side along its whole length, T012's one cut; T018's three cuts side by side, .10 wide across them. File the slit's burrs off. Mark each bush with its gear. The other bush: Op 390 again."
 inspection = "The slit through end to end; the gear's outside slides into the bush by hand. It does not: open the slit with one more cut alongside."
 gauge_checks = "other"
 
@@ -1200,7 +1201,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-gear-02-round-arbor: space 1. Unlock, the plunger out, turn the head's spindle by hand 12 holes (the opposite space), plunger in, lock; run it again. Spindle stopped: the Ø.040 pins in the two, W over them (about .5748: the first run is {{process.first_run_shallow_in:.3dot}} shallow)."
+instruction = "Run dt-cone-gear-02-round-arbor: space 1. The file ends with the spindle stopped and the cutter back at Y-.2000, clear. Unlock, the plunger out, turn the head's spindle by hand 12 holes (the opposite space), plunger in, lock; run it again. Spindle stopped: the Ø.040 pins in the two, W over them (about .5748: the first run is {{process.first_run_shallow_in:.3dot}} shallow)."
 settings = "gear-cutter-48dp-c675"
 milling_cuts = [
   { name = "space rough", kind = "side", phase = "rough", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 12, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.rough_round_mm}}", rpm = 108, feed_mm_min = "{{process.cutter_feed_c675_mm_min}}", stations_mm = "{{process.round_station_mm}}" },
@@ -1300,7 +1301,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-gear-03-keyed: space 1. Unlock, 20 full crank turns (the opposite space), lock; run it again. Spindle stopped: the Ø.040 pins in the two, W over them (about .008 over the blank's band: the first run is {{process.first_run_shallow_in:.3dot}} shallow)."
+instruction = "Run dt-cone-gear-03-keyed: space 1. The file ends with the spindle stopped and the cutter back at Y-.2000, clear. Unlock, 20 full crank turns (the opposite space), lock; run it again. Spindle stopped: the Ø.040 pins in the two, W over them (about .008 over the blank's band: the first run is {{process.first_run_shallow_in:.3dot}} shallow)."
 diagram = { file = "diagrams/pins-keyed.svg", alt = "To scale: T030 end-on on the arbor, two opposite spaces cut, a Ø.040 pin in each, the micrometer's faces over the pins reading W." }
 settings = "gear-cutter-48dp-c360"
 milling_cuts = [
