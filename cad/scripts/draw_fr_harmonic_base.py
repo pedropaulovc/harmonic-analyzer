@@ -1522,7 +1522,10 @@ LUGS_NOTE_XY = (0.140, 0.062)
 WELDMENT_BOTTOM_CENTER = (0.125, 0.150)
 WELDMENT_FRONT_CENTER = (0.125, 0.228)
 WELDMENT_BOTTOM_NOTE_XY = (0.110, 0.080)
-WELD_SEAM_LINE_STYLE = 2
+# Thin continuous (swLineCONTINUOUS, swLW_THIN): a joint line the weld
+# arrows land on; drawn phantom it read as a hidden line (machinist review,
+# rule 9; farm run 20261202T220956944Z).
+WELD_SEAM_LINE_STYLE = 0
 WELD_SEAM_LINE_WEIGHT = 0
 # The rib seam W4 points at: the long rib's north side between the west end
 # bar's seam and the cross rib, as model -X distances (mm).
