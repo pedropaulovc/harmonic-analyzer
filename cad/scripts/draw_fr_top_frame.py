@@ -3989,23 +3989,25 @@ def _web_position_frame(
 
 def _boss_position_frame(adapter: Any, view: Any, edges: ViewEdges) -> None:
     """The 4X corner bosses' ⌖Ø.06|A|B (BOSS_POSITION_FRAME_XY) on the
-    front-left barrel's rim on the faced top."""
+    front-left barrel's outline seen from above."""
     label = "corner boss position"
     angle = math.radians(BOSS_POSITION_LANDING_DEG)
     radius = BOSS_DIA / 2.0
+    # A plumb barrel's outline from above is the foot of its top chamfer;
+    # its arcs at the faced top's plane lie under it, hidden (farm run
+    # 20261202T215840511Z found none there).
+    outline_y = HALF_H + BOSS_ABOVE - EDGE_CHAMFER
     # The plan reads +X right and the front (-Z) up.
     point = (
         (-COLUMN_X + radius * math.cos(angle)) / 1000.0,
-        HALF_H / 1000.0,
+        outline_y / 1000.0,
         (FRONT_COLUMN_Z - radius * math.sin(angle)) / 1000.0,
     )
-    # The rim is cut into arcs where the rails' flanges meet the barrel: the
-    # frame takes the one the landing lies on.
     rims = [
         item.edge
         for item in edges.circles
         if abs(item.circle[0] + COLUMN_X) < 1e-4
-        and abs(item.circle[1] - HALF_H) < 1e-4
+        and abs(item.circle[1] - outline_y) < 1e-4
         and abs(item.circle[2] - FRONT_COLUMN_Z) < 1e-4
         and abs(item.circle[6] - radius) < 1e-4
         and abs(abs(item.circle[4]) - 1.0) < 1e-6
@@ -4014,7 +4016,7 @@ def _boss_position_frame(adapter: Any, view: Any, edges: ViewEdges) -> None:
     ]
     if len(rims) != 1:
         raise RuntimeError(
-            f"{label}: {len(rims)} faced-top barrel rims pass through {point}"
+            f"{label}: {len(rims)} barrel outlines pass through {point}"
         )
     landing = model_point_in_view(adapter, view, point, label=label)
     add_feature_control_frame(
