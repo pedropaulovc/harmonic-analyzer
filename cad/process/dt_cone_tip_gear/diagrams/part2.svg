@@ -11,6 +11,7 @@
   <rect class="clamp" x="20.00" y="46.25" width="45.00" height="75.00"/>
   <rect class="clamp" x="20.00" y="308.75" width="45.00" height="75.00"/>
   <rect class="cutter" x="180.23" y="215.00" width="18.75" height="180.00"/>
+  <line class="arrow" x1="189.61" y1="440.00" x2="189.61" y2="401.00"/>
   <text class="label" x="199.0" y="149.0" text-anchor="middle">Z-{{process.z_spigot_end_in:.4dot}}</text>
   <line class="dims" x1="198.98" y1="185.00" x2="198.98" y2="155.00"/>
   <text class="label" x="300.0" y="400.0">P1 blade</text>

@@ -204,7 +204,10 @@ def test_x0_is_set_from_the_bars_shoulder() -> None:
     # takes it: clear of the chuck stub, under the bar's outside.
     face_ring = (P["leaves_aim_in"] - P["stem_aim_in"]) / 2
     assert face_ring < ball
-    assert P["leaves_aim_in"] / 2 + ball < P["probe_over_axis_in"] < P["bar_dia_mm"] / IN / 2 - ball
+    # G0 Z to probe_over_axis_in puts the ball's bottom there (Z was touched
+    # off with the ball on the crest): clear of the stub, its equator on the ring.
+    assert P["leaves_aim_in"] / 2 < P["probe_over_axis_in"]
+    assert P["probe_over_axis_in"] + ball < P["bar_dia_mm"] / IN / 2
 
 
 def test_the_index_is_the_heads() -> None:

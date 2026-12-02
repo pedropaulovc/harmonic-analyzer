@@ -70,7 +70,6 @@ title = "This job"
 rows = [
   ["Ends", "TAIL END: the piece's end faced in Setup 2 (Z0), on the centre; its .30 is the tail stub, cut off in Setup 4. BAR END: the end in the jaws. The pivot is on the tail side of the leaves, the spigot on the bar side."],
   ["Stubs", "The tail stub and the chuck stub (the .30 between the spigot's end and the bar) stay at the leaves' diameter until Setup 4: they are what holds the part while the stems are turned and the leaves are cut."],
-  ["Handling", "From Op 70 until Op 190 parts the gear off, never lift the piece by the leaves or a stem: by the bar end only. Out of the chuck, it lives in a padded box."],
 ]
 
 [cad]
@@ -118,7 +117,8 @@ leaves_tir_mm = 0.0254
 # stem. X0 is set from the bar's shoulder instead (the step at Z-1.90 of
 # Setup 2, facing the tail, a ring from the chuck stub's .085 to the bar's
 # .3125), turned in the same chucking as the north face, 1.35 from it. The
-# ball's centre .20 over the axis: clear of the stub, on the ring.
+# ball's bottom .20 over the axis (touched off on the crest), its centre
+# .2625: clear of the stub, its equator on the ring.
 probe_radius_mm = 1.395
 probe_over_axis_in = 0.2
 shoulder_to_north_in = 1.35
@@ -382,7 +382,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "The bar end in the head's 3-jaw, the jaw faces {{process.head_out_in:.2dot}} from the tail end (rule); the tailstock's centre into the tail end, snug, a dab of {{fluid.centre}}; lock it. Lever indicator on its base on the table, on the leaves' outside; plunger out, turn the head one full turn by hand, plunger back in hole 0."
+instruction = "Lift the piece by its bar end only, never by the leaves or a stem. The bar end in the head's 3-jaw, the jaw faces {{process.head_out_in:.2dot}} from the tail end (rule); the tailstock's centre into the tail end, snug, a dab of {{fluid.centre}}; lock it. Lever indicator on its base on the table, on the leaves' outside; plunger out, turn the head one full turn by hand, plunger back in hole 0."
 inspection = "{{process.leaves_tir_in:.4dot}} total or less: the leaves run true to the stems turned with them. Over: tailstock back, a layer of aluminium foil under the jaw at the high reading, the centre in again; indicate again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{process.leaves_tir_mm}}"] }]
 
@@ -432,7 +432,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over {{cad.tips_over_pins_max_in:.4dot}}: `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − {{process.pins_mid_in:.5dot}})>`, which deepens every space by that much. Run the file here (space 4); index 12 holes to space 1, run it; index 12 holes back to space 4; read W again. Under {{cad.tips_over_pins_min_in:.4dot}}: the leaves are thin; scrap, a new piece from Setup 1."
+instruction = "If W is over {{cad.tips_over_pins_max_in:.4dot}}: `G10 L20 P1 Y<the DRO Y − {{process.pins_gain:.1dot}} × (W − {{process.pins_mid_in:.5dot}})>`, which deepens every space by that much. Run the file here (space 4); index 12 holes to space 1, run it; index 12 holes back to space 4; read W again. Still over {{cad.tips_over_pins_max_in:.4dot}}: Op 160 again. W {{cad.tips_over_pins_min_in:.4dot}}–{{cad.tips_over_pins_max_in:.4dot}}: on to Op 170. Under {{cad.tips_over_pins_min_in:.4dot}}: the leaves are thin; scrap, a new piece from Setup 1."
 inspection = "W {{cad.tips_over_pins_min_in:.4dot}}–{{cad.tips_over_pins_max_in:.4dot}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.tips_over_pins_band_mm}}" }]
 
@@ -471,7 +471,7 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Blade on centre, square. Spindle stopped: its chuck-side face on the tail end's rim beside the centre, DRO Z0. With that face at Z-{{process.z_pivot_end_in:.3dot}}, plunge through the tail stub, gently near the axis; the stub stays on the centre. Withdraw the tailstock; pick the stub off."
+instruction = "Lift the piece by its bar end only. Blade on centre, square. Spindle stopped: its chuck-side face on the tail end's rim beside the centre, DRO Z0. With that face at Z-{{process.z_pivot_end_in:.3dot}}, plunge through the tail stub, gently near the axis; the stub stays on the centre. Withdraw the tailstock; pick the stub off."
 settings = "lathe-part-c675"
 cut_diameter_mm = "{{process.leaves_aim_mm}}"
 
@@ -481,7 +481,7 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "A padded tray on the ways under the gear. With the blade's tailstock-side face at Z-{{process.z_spigot_end_in:.4dot}} (the DRO at Z−<{{process.z_spigot_end_in:.4dot}} + {{process.blade_width_in:.4dot}}>, the blade's miked width if not {{process.blade_width_in:.4dot}}), plunge through the chuck stub, gently near the axis. Pick the gear out once the spindle stops."
+instruction = "A padded tray on the ways under the gear. With the blade's tailstock-side face at Z-{{process.z_spigot_end_in:.4dot}} (the DRO at Z−<{{process.z_spigot_end_in:.4dot}} + {{process.blade_width_in:.4dot}}>, the blade's miked width if not {{process.blade_width_in:.4dot}}), plunge through the chuck stub, gently near the axis. Pick the gear out by its leaves once the spindle stops."
 diagram = { file = "diagrams/part2.svg", alt = "To scale: the tail stub off; the blade's tailstock-side face at Z-{{process.z_spigot_end_in:.4dot}}, through the chuck stub; the tray under the gear." }
 settings = "lathe-part-c675"
 cut_diameter_mm = "{{process.leaves_aim_mm}}"

@@ -9,14 +9,14 @@
   <rect class="part-kept" x="525.00" y="230.90" width="75.00" height="18.21"/>
   <rect class="part-kept" x="600.00" y="214.62" width="90.00" height="50.76"/>
   <line class="centre-line" x1="20.00" y1="240.00" x2="740.00" y2="240.00"/>
-  <rect class="cutter" x="132.75" y="72.00" width="12.00" height="108.00"/>
-  <circle class="cutter" cx="138.75" cy="180.00" r="18.75"/>
-  <line class="arrow" x1="178.75" y1="180.00" x2="163.75" y2="180.00"/>
+  <rect class="cutter" x="132.75" y="53.25" width="12.00" height="108.00"/>
+  <circle class="cutter" cx="138.75" cy="161.25" r="18.75"/>
+  <line class="arrow" x1="178.75" y1="161.25" x2="163.75" y2="161.25"/>
   <line class="datum" x1="525.00" y1="80.00" x2="525.00" y2="320.00"/>
   <text class="datum-label" x="529.0" y="92.0">X0</text>
   <text class="label" x="260.0" y="90.0">3D probe, its ball on the shoulder</text>
-  <line class="leader" x1="262.00" y1="95.00" x2="144.75" y2="105.00"/>
-  <circle class="leader-dot" cx="144.75" cy="105.00" r="2.00"/>
+  <line class="leader" x1="262.00" y1="76.00" x2="144.75" y2="86.25"/>
+  <circle class="leader-dot" cx="144.75" cy="86.25" r="2.00"/>
   <text class="label" x="560.0" y="330.0">the leaves' tail-side face</text>
   <line class="leader" x1="562.00" y1="316.00" x2="480.00" y2="265.38"/>
   <circle class="leader-dot" cx="480.00" cy="265.38" r="2.00"/>

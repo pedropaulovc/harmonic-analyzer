@@ -5,8 +5,8 @@
   <rect class="part-kept" x="290.00" y="101.25" width="180.00" height="37.50"/>
   <rect class="part-rest" x="20.00" y="101.25" width="264.00" height="37.50"/>
   <rect class="cutter" x="284.00" y="60.00" width="6.00" height="120.00"/>
-  <rect class="fixture-vise" x="60.00" y="71.25" width="90.00" height="30.00"/>
-  <rect class="fixture-vise" x="60.00" y="138.75" width="90.00" height="30.00"/>
+  <rect class="clamp" x="60.00" y="71.25" width="90.00" height="30.00"/>
+  <rect class="clamp" x="60.00" y="138.75" width="90.00" height="30.00"/>
   <line class="dims" x1="290.00" y1="190.00" x2="470.00" y2="190.00"/>
   <text class="label" x="380.0" y="208.0" text-anchor="middle">{{process.piece_in:g}} in (rule)</text>
   <text class="label" x="300.0" y="55.0">saw blade</text>

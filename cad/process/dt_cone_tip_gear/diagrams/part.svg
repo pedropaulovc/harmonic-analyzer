@@ -11,8 +11,9 @@
   <line class="centre-line" x1="20.00" y1="215.00" x2="750.00" y2="215.00"/>
   <rect class="clamp" x="20.00" y="46.25" width="45.00" height="75.00"/>
   <rect class="clamp" x="20.00" y="308.75" width="45.00" height="75.00"/>
-  <path class="fixture-support" d="M669.50 215.00L710.00 197.00L750.00 197.00L750.00 233.00L710.00 233.00Z"/>
+  <path class="part-rest" d="M669.50 215.00L710.00 197.00L750.00 197.00L750.00 233.00L710.00 233.00Z"/>
   <rect class="cutter" x="590.00" y="215.00" width="18.75" height="180.00"/>
+  <line class="arrow" x1="599.38" y1="440.00" x2="599.38" y2="401.00"/>
   <text class="label" x="590.0" y="149.0" text-anchor="middle">Z-{{process.z_pivot_end_in:.3dot}}</text>
   <line class="dims" x1="590.00" y1="185.00" x2="590.00" y2="155.00"/>
   <text class="label" x="380.0" y="400.0">P1 blade</text>

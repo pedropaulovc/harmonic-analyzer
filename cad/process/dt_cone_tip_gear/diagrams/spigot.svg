@@ -8,7 +8,7 @@
   <rect class="part-removed" x="170.88" y="162.08" width="250.80" height="17.90"/>
   <rect class="part-removed" x="170.88" y="200.02" width="250.80" height="17.90"/>
   <line class="centre-line" x1="20.00" y1="190.00" x2="750.00" y2="190.00"/>
-  <path class="fixture-support" d="M688.45 190.00L733.00 170.20L760.00 170.20L760.00 209.80L733.00 209.80Z"/>
+  <path class="part-rest" d="M688.45 190.00L733.00 170.20L760.00 170.20L760.00 209.80L733.00 209.80Z"/>
   <path class="cutter" d="M170.88 200.02L176.16 200.02L192.66 315.52L154.38 315.52Z"/>
   <line class="arrow" x1="210.88" y1="282.52" x2="140.88" y2="282.52"/>
   <text class="label" x="214.9" y="286.5">feed toward the chuck</text>
