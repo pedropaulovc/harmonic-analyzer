@@ -312,8 +312,10 @@ description = "C36000 free-machining brass, round bar, 9/16 in"
 description = "C36000 free-cutting brass, H02, round bar, 2-5/8 in / 2-1/4 in / 1-3/4 in / 1-1/2 in / 1-1/8 in / 3/4 in"
 [stock.c675-round-5-8]
 description = "C67500 manganese bronze, round bar, 5/8 in"
-[stock.gray-iron-g2-rect-2-1-4x3-1-4]
-description = "Dura-Bar G2 gray iron (ASTM A48 class 40), continuous cast, as-cast rectangle, 2-1/4 x 3-1/4 in"
+[stock.gray-iron-round-1-3-4]
+description = "gray cast iron (ASTM A48 class 40), continuous cast, round bar, 1-3/4 in (cast 1/8 in over)"
+[stock.gray-iron-round-1-1-4]
+description = "gray cast iron (ASTM A48 class 40), continuous cast, round bar, 1-1/4 in (cast 1/8 in over)"
 [stock.drill-rod-1-8]
 description = "AISI O1 tool steel drill rod, oil-hardening, annealed, ground, round bar, 1/8 in (McMaster-Carr 8893K148)"
 [stock.o1-drill-rod-5-32]

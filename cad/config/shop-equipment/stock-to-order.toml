@@ -197,18 +197,27 @@ note = "Owner ruling 2026-11-10 (#2333, option a): a one-off gray-iron sand cast
 status = "to_order"
 cite = ["https://github.com/pedropaulovc/harmonic-analyzer/issues/2333"]
 
-# MHA-DT-05 cone pivot post: Dura-Bar G2 bar, machined from solid (owner
-# ruling 2026-12-02 (Pedro), Q20 B: "cone pivot post from solid Dura-Bar G2
-# bar, no drawing change"), replacing the casting of the 2026-11-20 ruling
-# (#2359), whose row this was.
-[stock.gray-iron-g2-rect-2-1-4x3-1-4]
-form = "flat_bar"
-material = "Dura-Bar G2 continuous-cast gray iron, ASTM A48 class 40, as cast"
-note = "To order: one 5-1/4 in cut of 2-1/4 x 3-1/4 in G2 gray-iron rectangle, as cast (rough skin, sizes actual; it cleans up to 2.070 x 3.070, Dura-Bar's maximum finish size for this bar). Speedy Metals sells it by the inch as 'Gray Cast Iron Class 40', cut +1/8/-0, no minimum, to individuals: $6.76 per inch, so $35.49 for 5-1/4 in before shipping (read live 2026-12-02); its 1.9025 lb per inch is Dura-Bar's 22.8 lb/ft for this as-cast size, and its 'finishes 1/4 in under' is Dura-Bar's stock allowance. Allocation: dt-cone-pivot-post (MHA-DT-05), one. The part's plan outline (the Ø1.68 head and the crank boss, .842 north and 1.994 south of the post axis: 2.836 by 1.68) lies inside the 2.07 x 3.07 clean section, the post axis 1.049 from one narrow face; the 5-1/4 in length is the 3.73 post, a .15 face-off at the foot (its centre hole), a 1.00 x .60 chucking spigot at the head end (its centre hole for the dividing-head tailstock) and the facing allowances. Chosen over the 3 in round ($5.44 per inch at the same supplier): the part fits a Ø2.90 circle, so the round leaves .05 a side and offers no flat face to locate on."
-section_mm = [82.55, 57.15]
-length_mm = 133.35
+# MHA-DT-05 cone pivot post, built up (owner ruling 2026-12-02 (Pedro), Q32
+# C: body with a bonded crank sleeve and two bonded pad plugs; Q42 a: two
+# gray-iron rounds from Speedy Metals), replacing the G2 rectangle of the
+# Q20 B ruling of the same morning and, before it, the casting of the
+# 2026-11-20 ruling (#2359), whose row this was.
+[stock.gray-iron-round-1-3-4]
+form = "round_bar"
+material = "gray cast iron, ASTM A48 class 40, continuous cast, hot finished"
+note = "To order: one 4-1/2 in cut of 1-3/4 in round Gray Cast Iron Class 40 (Speedy Metals, by the inch, cut +1/8/-0, no minimum, to individuals): $2.21 per inch, so $9.95 before shipping (read live 2026-12-02). The listed size is the finish size: the bar is cast 1/8 in over, so it measures about 1-7/8 in and cleans up to 1-3/4 in. Allocation: dt-cone-pivot-post (MHA-DT-05) item 1, the body: the Ø1.68 head and Ø1.60 body, 3.73 long, with a turned centre spigot left at each end for the between-centres holds, cut off at the end (cad/process/dt_cone_pivot_post/plan.toml). Not owned."
+dia_in = [1.75]
+length_in = [4.5]
 status = "to_order"
-cite = ["Owner ruling 2026-12-02 (Pedro), Q20 B (relayed by PlaceholderTravelers3891): 'cone pivot post from solid Dura-Bar G2 bar, no drawing change'", "Speedy Metals, 2-1/4 x 3-1/4 Gray Cast Iron Class 40, https://www.speedymetals.com/showproduct.aspx?productid=4267 read live 2026-12-02: dimensions actual, finishes 1/4 in under; by the inch $6.76, 1.9025 lb; cut +1/8 -0", "Speedy Metals material page https://www.speedymetals.com/information/material25.html read 2026-12-02: Class 40 gray cast iron, ASTM A48 class 40, pearlitic; flats finish about 1/4 in below produced size", "Dura-Bar Stock List (Dura-Bar Metal Services, dura-barms.com), G2 Gray Iron Rectangles, read 2026-12-02: as-cast 2.250 x 3.250, maximum finish 2.070 x 3.070, 22.8 lb/ft", "cad/scripts/dt_cone_pivot_post_spec.py HEAD_DIA, CRANK_BOSS_NORTH_FACE, CRANK_BOSS_LENGTH, BLOCK_HEIGHT", "cad/process/dt_cone_pivot_post/plan.toml"]
+cite = ["Owner ruling 2026-12-02 (Pedro), Q42 a (relayed by PlaceholderTravelers3891): body from 1-3/4 x 4-1/2 gray-iron round, Speedy Metals", "Speedy Metals, 1-3/4 Rd Gray Cast Iron Class 40, https://www.speedymetals.com/pc-4278-8388-1-34-rd-gray-cast-iron-class-40.aspx read live 2026-12-02: dimensions oversize (+1/8 in), finish at listed size; by the inch $2.21, 0.71 lb, cut +1/8 -0; hot finished", "cad/scripts/dt_cone_pivot_post_spec.py HEAD_DIA, BODY_DIA, BLOCK_HEIGHT", "cad/process/dt_cone_pivot_post/plan.toml"]
+[stock.gray-iron-round-1-1-4]
+form = "round_bar"
+material = "gray cast iron, ASTM A48 class 40, continuous cast, hot finished"
+note = "To order: one 5-1/2 in cut of 1-1/4 in round Gray Cast Iron Class 40 (Speedy Metals, by the inch, cut +1/8/-0, no minimum, to individuals): $1.69 per inch, so $9.30 before shipping (read live 2026-12-02). The listed size is the finish size: the bar is cast 1/8 in over, so it measures about 1-3/8 in and cleans up to 1-1/4 in. Allocation: dt-cone-pivot-post (MHA-DT-05) items 2 and 3, the solid Ø.86 crank sleeve 2.90 long and the two solid Ø.68 pad plugs .44 long, turned and parted from one chucking (cad/process/dt_cone_pivot_post/plan.toml). Not owned."
+dia_in = [1.25]
+length_in = [5.5]
+status = "to_order"
+cite = ["Owner ruling 2026-12-02 (Pedro), Q42 a (relayed by PlaceholderTravelers3891): sleeve and plugs from 1-1/4 x 5-1/2 gray-iron round, Speedy Metals", "Speedy Metals, 1-1/4 Rd Gray Cast Iron Class 40, https://www.speedymetals.com/pc-4276-8388-1-14-rd-gray-cast-iron-class-40.aspx read live 2026-12-02: dimensions oversize (+1/8 in), finish at listed size; by the inch $1.69, 0.38 lb, cut +1/8 -0", "cad/scripts/dt_cone_pivot_post_pieces.py SLEEVE_LENGTH, PLUG_LENGTH, PLUG_COUNT", "cad/process/dt_cone_pivot_post/plan.toml"]
 
 # MHA-PD-14 latch hook (#2527; owner ruling 2026-11-20 (Pedro): "no heat
 # treatment for now; pd-latch-hook should be changed to not require heat
