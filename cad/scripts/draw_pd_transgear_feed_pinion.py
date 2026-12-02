@@ -135,18 +135,18 @@ requirement(
     faces=(PlanarFace((0.0, 0.0, -1.0), 0.0),),
     requirements=("plane",),
     fields={
-        "plane": ({"frame": "model", "axis": "z", "value": 0.0}, ("FACE_WIDTH",)),
-        "outward": ([0.0, 0.0, -1.0], ("FACE_WIDTH",)),
+        "plane": ({"frame": "model", "axis": "z", "value": 0.0}, ("__frame__",)),
+        "outward": ([0.0, 0.0, -1.0], ("__frame__",)),
     },
 )
 requirement(
     "step_face",
     kind="face",
     faces=(PlanarFace((0.0, 0.0, 1.0), FACE_WIDTH),),
-    requirements=("station", "perpendicularity"),
+    requirements=("station", "perpendicularity", "root_radius_max"),
     fields={
         "plane": ({"frame": "model", "axis": "z", "value": FACE_WIDTH}, ("FACE_WIDTH",)),
-        "outward": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "outward": ([0.0, 0.0, 1.0], ("__frame__",)),
         "station": (
             limits(FACE_WIDTH, _P["FaceWidth"], _FIT, unit=_spec.UNIT),
             ("FACE_WIDTH", "FACE_WIDTH_BAND", *_PRINT),
@@ -160,7 +160,7 @@ requirement(
         "perpendicularity_to": ("bore", ("BORE_DATUM",)),
         "root_radius_max": (_spec.BOSS_ROOT_RADIUS_MAX, ("BOSS_ROOT_RADIUS_MAX",)),
     },
-    precision={"station": _P["FaceWidth"]},
+    precision={"station": _P["FaceWidth"], "root_radius_max": _P["BossRootRadius"]},
 )
 requirement(
     "nose_face",
@@ -169,7 +169,7 @@ requirement(
     requirements=("station",),
     fields={
         "plane": ({"frame": "model", "axis": "z", "value": OVERALL_LENGTH}, ("OVERALL_LENGTH",)),
-        "outward": ([0.0, 0.0, 1.0], ("OVERALL_LENGTH",)),
+        "outward": ([0.0, 0.0, 1.0], ("__frame__",)),
         "station": (
             limits(OVERALL_LENGTH, _P["OverallLength"], _NOSE, unit=_spec.UNIT),
             ("OVERALL_LENGTH", "OVERALL_LENGTH_BAND", *_PRINT),
@@ -183,10 +183,12 @@ requirement(
     "tips",
     kind="outside_cylinder",
     faces=(CylinderFace(OUTSIDE_DIA),),
-    requirements=("dia", "plunge", "runout_max", "full_depth_min", "cutter_runout_max"),
+    requirements=(
+        "dia", "plunge", "runout_max", "full_depth_min", "cutter_runout_max", "root_dia_min_mm",
+    ),
     fields={
-        "at": ([0.0, 0.0, 0.0], ("FACE_WIDTH",)),
-        "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "at": ([0.0, 0.0, 0.0], ("__frame__",)),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
         "dia": (
             limits(OUTSIDE_DIA, _P["OutsideDia"], _spec.OUTSIDE_DIA_BAND, unit=_spec.UNIT),
             ("OUTSIDE_DIA", "OUTSIDE_DIA_BAND", *_PRINT),
@@ -218,6 +220,7 @@ requirement(
         "plunge": _spec.DEPTH_PLACES,
         "full_depth_min": _P["FullDepth"],
         "cutter_runout_max": _P["CutterRunout"],
+        "root_dia_min_mm": _P["RootDia"],
     },
 )
 # (Ø.313) is a reference: the boss is turned to the MHA-PD-17 hub's bore, so
@@ -229,7 +232,7 @@ requirement(
     requirements=("dia_ref",),
     fields={
         "at": ([0.0, 0.0, FACE_WIDTH], ("FACE_WIDTH",)),
-        "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
         "dia_ref": (BOSS_DIA, ("BOSS_DIA", *_PRINT)),
         "length_nominal": (OVERALL_LENGTH - FACE_WIDTH, ("OVERALL_LENGTH", "FACE_WIDTH")),
         "fit_to": (HUB_NUMBER, ("HUB_NUMBER",)),
@@ -242,20 +245,22 @@ requirement(
     "bore",
     kind="hole",
     faces=(CylinderFace(BORE_DIA),),
-    requirements=("dia", "thru"),
+    requirements=("dia", "thru", "finish_ra"),
     fields={
-        "at": ([0.0, 0.0, 0.0], ("BORE_DIA",)),
-        "axis": ([0.0, 0.0, 1.0], ("BORE_DIA",)),
+        "at": ([0.0, 0.0, 0.0], ("__frame__",)),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
         "dia": (
             limits(BORE_DIA, _P["BoreDia"], _spec.BORE_DIA_BAND, unit=_spec.UNIT),
             ("BORE_DIA", "BORE_DIA_BAND", *_PRINT),
         ),
         "nominal_dia": (BORE_DIA, ("BORE_DIA",)),
-        "thru": (True, ("BORE_DIA",)),
-        "process": ("ream", ("BORE_DIA",)),
+        "thru": (True, (("pd_transgear_feed_pinion_callouts", "BORE_CALLOUT"),)),
+        "process": ("ream", (("pd_transgear_feed_pinion_callouts", "BORE_CALLOUT"),)),
         "datum": (BORE_DATUM, ("BORE_DATUM",)),
+        # The drawing's Ra 63 on the running bore.
+        "finish_ra": (_spec.MACHINED_UM, ("SURFACE_FINISHES",)),
     },
-    precision={"dia": _P["BoreDia"]},
+    precision={"dia": _P["BoreDia"], "finish_ra": 1},
 )
 # The D-flat on -Y, from the nose back to its end wall; the cutter's corner
 # radius is free between the end wall's printed limits.
@@ -265,7 +270,7 @@ requirement(
     faces=(PlanarFace((0.0, -1.0, 0.0), _spec.FLAT_TO_AXIS),),
     requirements=("to_axis", "end_station", "wall_min"),
     fields={
-        "normal": ([0.0, -1.0, 0.0], ("FLAT_TO_AXIS",)),
+        "normal": ([0.0, -1.0, 0.0], ("__frame__",)),
         "span": ([_spec.FLAT_END_STATION, OVERALL_LENGTH], ("FLAT_END_STATION", "OVERALL_LENGTH")),
         "to_axis": (
             limits(_spec.FLAT_TO_AXIS, _P["FlatToAxis"], _spec.FLAT_TO_AXIS_BAND, unit=_spec.UNIT),

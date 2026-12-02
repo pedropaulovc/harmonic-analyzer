@@ -15,6 +15,7 @@ import pytest
 import _config
 import build_pd_transgear_knob_shaft as part
 import draw_pd_transgear_knob_shaft as drawing
+import pd_paper_drive_assembly_steps as steps
 import pd_transgear_knob_bush_geometry as bush
 import pd_transgear_knob_shaft_spec as spec
 import pd_transgear_knob_thrust_ring_spec as ring
@@ -964,19 +965,22 @@ def test_gear_data_cuts_the_pinion_to_mesh_with_the_made_disc() -> None:
     """Owner ruling 2026-12-02 (Pedro), Q51 C2 and B: the pinion is made
     last and cut to mesh with the made MHA-PD-06 (rule 4 form 2): depth of
     cut .0467 MAX below the nominal tip, the nominal a reference (the WHOLE
-    DEPTH row), accepted running on the disc. Q45 c: the span prints as a
-    reference in parentheses. No feeler backlash row (owner ruling
-    2026-11-24, audit part 2 question C2)."""
+    DEPTH row), accepted running on the disc at MHA-PD-00's located step,
+    where DETAIL K sets the extended centre (Codjiflo r1 on #4064). Q45 c:
+    the span prints as a reference in parentheses. No feeler backlash row
+    (owner ruling 2026-11-24, audit part 2 question C2)."""
     rows = drawing.GEAR_DATA_NOTE.splitlines()
     assert spec.DEPTH_MAX == pytest.approx(0.0467 * 25.4) == spec.DEPTH_LIMITS[1]
     assert f"WHOLE DEPTH (REF):  {spec.WHOLE_DEPTH / 25.4:.4f}".replace("0.", ".", 1) in rows
     assert "DEPTH OF CUT:  .0467 MAX" in rows
     assert "   BELOW THE \u00d8.3533 TIP" in rows
-    assert rows[-6].strip() == "SPAN OVER 2 TEETH:" and rows[-5].strip() == "(.0964 TO .0969)"
+    assert rows[-7].strip() == "SPAN OVER 2 TEETH:" and rows[-6].strip() == "(.0964 TO .0969)"
     disc_number = _config.parts("pd-rack-pinion")["number"]
     assert spec.MESH_MATE_NUMBER == disc_number
-    assert " ".join(" ".join(rows[-2:]).split()) == (
-        f"CUT TO MESH WITH {disc_number}: RUNS WITH NO TIGHT SPOT"
+    trial = steps.step_ref("arm-plate-located")
+    assert drawing.TRIAL_MESH_STEP == trial == "MHA-PD-00 STEP 12"
+    assert " ".join(" ".join(rows[-3:]).split()) == (
+        f"CUT TO MESH WITH {disc_number}: RUNS WITH NO TIGHT SPOT AT {trial}"
     )
     for banned in ("LIMITS SHOWN", "MATCHED", "FEELER", "BACKLASH", "RULING"):
         assert banned not in drawing.GEAR_DATA_NOTE

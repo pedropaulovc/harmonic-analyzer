@@ -113,8 +113,8 @@ requirement(
     faces=(PlanarFace((0.0, 0.0, -1.0), 0.0),),
     requirements=("plane",),
     fields={
-        "plane": ({"frame": "model", "axis": "z", "value": 0.0}, ("FACE_WIDTH",)),
-        "outward": ([0.0, 0.0, -1.0], ("FACE_WIDTH",)),
+        "plane": ({"frame": "model", "axis": "z", "value": 0.0}, ("__frame__",)),
+        "outward": ([0.0, 0.0, -1.0], ("__frame__",)),
     },
 )
 requirement(
@@ -124,7 +124,7 @@ requirement(
     requirements=("width",),
     fields={
         "plane": ({"frame": "model", "axis": "z", "value": FACE_WIDTH}, ("FACE_WIDTH",)),
-        "outward": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "outward": ([0.0, 0.0, 1.0], ("__frame__",)),
         "width": (
             limits(FACE_WIDTH, _P["FaceWidth"], unit=_spec.UNIT),
             ("FACE_WIDTH", *_PRINT),
@@ -140,8 +140,8 @@ requirement(
     faces=(CylinderFace(OUTSIDE_DIA),),
     requirements=("dia", "plunge", "runout_max"),
     fields={
-        "at": ([0.0, 0.0, 0.0], ("FACE_WIDTH",)),
-        "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
+        "at": ([0.0, 0.0, 0.0], ("__frame__",)),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
         "dia": (
             limits(OUTSIDE_DIA, _P["OutsideDia"], _spec.OUTSIDE_DIA_BAND, unit=_spec.UNIT),
             ("OUTSIDE_DIA", "OUTSIDE_DIA_BAND", *_PRINT),
@@ -184,15 +184,17 @@ requirement(
     faces=(CylinderFace(BORE_DIA),),
     requirements=("dia", "thru", "chamfer"),
     fields={
-        "at": ([0.0, 0.0, 0.0], ("BORE_DIA",)),
-        "axis": ([0.0, 0.0, 1.0], ("BORE_DIA",)),
+        "at": ([0.0, 0.0, 0.0], ("__frame__",)),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
         "dia": (
             [_spec.BORE_DIA_MIN, _spec.BORE_DIA_MAX],
             ("BORE_DIA_MIN", "BORE_DIA_MAX"),
         ),
         "nominal_dia": (BORE_DIA, ("BORE_DIA",)),
-        "thru": (True, ("BORE_DIA",)),
-        "process": ("ream", ("BORE_DIA",)),
+        "thru": (True, ("BORE_CALLOUT",)),
+        "process": ("ream", ("BORE_CALLOUT",)),
+        # Datum A, flagged on the bore; TOOTH SPACE RUNOUT reads TO A.
+        "datum": ("A", (("draw_pd_rack_pinion", "build"), "TOOTH_SPACE_CALLOUT")),
         # The front entry's .010 X 45° chamfer, a field of the bore it breaks.
         "chamfer": (
             list(_spec.BORE_FRONT_CHAMFER_LIMITS),
