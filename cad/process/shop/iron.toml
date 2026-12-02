@@ -86,3 +86,14 @@ rpm = 2250
 chip_load_mm_per_tooth = 0.07112  # .0028 in; 2250 × 3 × .0028 = 18.9 in/min
 flutes = 3
 feed_unit = "in/min"
+# The 1/4 in 2-flute ball end mill (sm.toml, tools.ball-endmill-carbide-2fl-1-4;
+# MHA-SM-03's pivot cylinder, rib tops and R.13 rib corners): the same table,
+# row and .0017 in/tooth as the 1/4 in end mill above, two flutes.
+[settings.ball-endmill-carbide-2fl-1-4-gray-iron]
+fluid = "mill"
+tool = "ball-endmill-carbide-2fl-1-4"
+material = "gray-iron"
+rpm = 2800
+chip_load_mm_per_tooth = 0.04318  # .0017 in; 2800 × 2 × .0017 = 9.5 in/min
+flutes = 2
+feed_unit = "in/min"
