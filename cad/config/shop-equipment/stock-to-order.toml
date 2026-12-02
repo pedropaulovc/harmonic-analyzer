@@ -255,10 +255,11 @@ status = "to_order"
 cite = ["Midwest Steel & Aluminum, 1018 Cold Roll Steel Square Bar (https://www.midweststeelsupply.com/store/1018coldrollsteelsquarebar), configurator read live 2026-12-02: size 2, length 10 in, Price Each $38.17"]
 
 # Outside stress relief of both frame weldments (owner ruling 2026-12-02
-# (Pedro), #3891 Q22 a), set aside by Q54 d (provisional, 2026-12-02): no
-# stress relief; every face roughed leaving .02, unclamped to let it move,
-# then finished. The vendor search of 2026-12-02 stays on record for the
-# owner (none contacted or quoted): Seattle Heat Treaters (https://www.seattleheattreaters.com/services,
+# (Pedro), #3891 Q22 a), superseded by Q54 (final, 2026-12-02): no stress
+# relief, no oven, no outside heat treatment; every face roughed leaving
+# .02, unclamped, rested overnight at room temperature, then finished. The
+# vendor search of 2026-12-02 stays on record (none contacted or quoted):
+# Seattle Heat Treaters (https://www.seattleheattreaters.com/services,
 # read 2026-12-02: "Stress Relieve/Anneal ... Commonly performed on
 # weldments", "Our capabilities for annealing and stress relieve is 110" x
 # 65" and up to 15,000lbs"; 206-763-2744) and Seattle Boiler Works

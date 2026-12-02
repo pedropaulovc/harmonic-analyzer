@@ -5517,8 +5517,8 @@ def test_set_screw_boss_face_projects_past_the_east_boss_tangent() -> None:
 
 def test_registry_row_records_the_weldment_route():
     # Owner rulings 2026-12-02 (#3891): Q18 A welded 1018 fabrication, Q21
-    # process-neutral welding with ER70S-6, Q54 d (provisional) no stress
-    # relief: roughed, unclamped, finished.  The casting route is gone.
+    # process-neutral welding with ER70S-6, Q54 (final) no stress relief:
+    # roughed, unclamped, rested, finished.  The casting route is gone.
     row = _config.parts("fr-top-frame")
     assert "1018" in row["material"] and "WELD" in row["material"]
     assert "1018" in row["material_specification"]
