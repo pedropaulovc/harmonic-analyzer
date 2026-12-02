@@ -13,6 +13,7 @@ collar's tip-side face.
 from __future__ import annotations
 
 import copy
+import math
 import tomllib
 from pathlib import Path
 
@@ -124,14 +125,26 @@ def test_the_lathe_stations_are_the_drawings_lengths() -> None:
     # of the jaws, and the front end's place lies inside what was roughed.
     collar = f["collar"]["length_nominal"] / IN
     assert p["journal_start_z_in"] == pytest.approx(
-        p["seat_z_in"] + collar + p["thrust_stock_in"], abs=5e-4
+        p["seat_z_in"] + collar + p["ar_start_clear_in"], abs=5e-4
     )
+    # The AR tool's 60° insert (0° lead) plunged to the roughed journal runs
+    # its trailing side back toward the collar: depth x cot 30°, and its
+    # corner radius's (3 - sqrt 3). The start clears the thrust face's stock
+    # by more than that.
+    depth = (p["bar_dia_mm"] / IN - p["journal_rough_in"]) / 2
+    nose = 1.0 / 64.0  # TCMT21.51's corner
+    reach = depth / math.tan(math.radians(30.0)) + nose * (3.0 - math.sqrt(3.0))
+    assert p["ar_start_clear_in"] - reach > p["thrust_stock_in"]
+    # Setup 5 roughs that step to the thrust face's stock, read over the
+    # collar.
+    assert p["collar_rough_min_in"] < collar + p["thrust_stock_in"] < p["collar_rough_max_in"]
+    assert p["collar_rough_min_in"] > f["collar"]["length"][1] / IN + p["journal_stop_in"]
     # Its passes stop the stated room short of the jaw fronts, by hand.
     assert p["journal_end_z_in"] == pytest.approx(p["stickout_in"] - p["jaw_clear_in"])
     assert p["journal_start_z_in"] < p["journal_feed_off_z_in"] < p["journal_end_z_in"]
     journal_high = f["journal"]["length"][1] / IN
     assert journal_high < p["front_z_in"] + p["blade_width_in"] < p["journal_pass_start_in"]
-    assert p["journal_pass_start_in"] < p["journal_end_z_in"] - p["journal_start_z_in"] + p["thrust_stock_in"]
+    assert p["journal_pass_start_in"] < p["journal_end_z_in"] - p["journal_start_z_in"] + p["ar_start_clear_in"]
     low, high = (v / IN for v in f["journal"]["length"])
     assert low < p["front_z_in"] < high
     # Setup 5's stick-out: the collar's seat from the jaws, the collar, the
@@ -150,7 +163,9 @@ def test_the_lathe_stations_are_the_drawings_lengths() -> None:
     # The socket: the reamer's full diameter reaches inside the depth band,
     # the drill's point stays in land 2.
     low, high = (v / IN for v in f["socket"]["depth"])
-    assert low < p["socket_ream_feed_in"] - 0.02 < high
+    # The miniature chucking reamer's 45° bevel: .005 to .010 long.
+    for bevel in (0.005, 0.010):
+        assert low < p["socket_ream_feed_in"] - bevel < high
     assert p["socket_drill_depth_in"] < f["land_2"]["length_nominal"] / IN
     assert p["socket_spot_in"] < low
 

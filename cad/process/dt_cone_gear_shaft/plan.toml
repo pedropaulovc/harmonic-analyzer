@@ -116,12 +116,21 @@ stickout_mm = 196.85
 stub_in = 0.15
 step_z_in = 0.476
 seat_z_in = 5.389
-# The journal is roughed from .030 clear of the thrust face's place
-# (5.389 + .125 + .030) toward the chuck, to .25 short of the jaws: the power
+# The journal is roughed from .200 clear of the thrust face's place
+# (5.389 + .125 + .200) toward the chuck: the AR tool's 60° insert, plunged
+# .0775 a side there, runs its trailing side .14-.16 back toward the collar,
+# so .030 clear would cut through it. Setup 5, where the same tool cuts
+# toward the collar on its square edge, roughs the step and the ramp this
+# leaves, to thrust_stock_in off the thrust face (the collar and that face
+# then read collar_rough_min_in-collar_rough_max_in by the calipers).
+# Setup 3's passes run to .25 short of the jaws: the power
 # feed is dropped at journal_feed_off_z_in and the pass finished by the
 # handwheel.
 thrust_stock_in = 0.03
-journal_start_z_in = 5.544
+ar_start_clear_in = 0.2
+journal_start_z_in = 5.714
+collar_rough_min_in = 0.15
+collar_rough_max_in = 0.16
 journal_feed_off_z_in = 7.4
 journal_end_z_in = 7.5
 jaw_clear_in = 0.25
@@ -142,12 +151,13 @@ tip_stickout_mm = 16.002
 tip_from_step_in = 0.3257
 # The socket: the centre drill's pilot spots it .030 deep; the #53 drill's
 # point to .250 (full diameter to .232, 3.9 diameters: pecked); the .0615
-# reamer fed .215 from its tip touching the face, so its full diameter
-# (past a .020 lead) reaches .195, inside the drawing's .19-.21.
+# reamer fed .205 from its tip touching the face, so its full diameter
+# (past its 45° bevel, .005 to .010 long) reaches .195-.200, inside the
+# drawing's .19-.21.
 socket_spot_in = 0.03
 socket_drill_depth_in = 0.25
 socket_drill_depth_mm = 6.35
-socket_ream_feed_in = 0.215
+socket_ream_feed_in = 0.205
 # Setup 5: the collar's tip-side face .25 from the jaw fronts (the calipers'
 # jaw enters there), so 3.09 out with the roughed journal and the .73 stub.
 journal_gap_in = 0.25
@@ -158,7 +168,7 @@ dial_tir_in = 0.001
 # it is faced); the sharp-nose tool takes the rest and the root.
 journal_stop_in = 0.01
 # Each finishing pass starts .10 past the front end's 1.70, in the stub's side
-# of the roughed journal (roughed 1.936 long from .030 off the thrust face).
+# of the roughed journal (roughed 1.786 long from .200 off the thrust face).
 journal_pass_start_in = 1.8
 # The front end, 1.70 from the thrust face: the P1 blade (1/16 wide) with its
 # chuck-side face there, plunged to a Ø.10 neck.
@@ -394,7 +404,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Rough the journal: start each pass at Z-{{process.journal_start_z_in:.3dot}} ({{process.thrust_stock_in:.3dot}} clear of the thrust face's place), feed the cross slide in .030 a side there, then toward the chuck. Drop the power feed at Z-{{process.journal_feed_off_z_in:.2dot}} and finish each pass by the carriage handwheel to Z-{{process.journal_end_z_in:.2dot}}, {{process.jaw_clear_in:.2dot}} short of the jaws. Down to Ø{{process.journal_rough_in:.3dot}}. No tool touches the collar between."
+instruction = "Rough the journal: start each pass at Z-{{process.journal_start_z_in:.3dot}} ({{process.ar_start_clear_in:.3dot}} clear of the thrust face's place: the insert's trailing side slopes back toward the collar), feed the cross slide in .030 a side there, then toward the chuck. Drop the power feed at Z-{{process.journal_feed_off_z_in:.2dot}} and finish each pass by the carriage handwheel to Z-{{process.journal_end_z_in:.2dot}}, {{process.jaw_clear_in:.2dot}} short of the jaws. Down to Ø{{process.journal_rough_in:.3dot}}. No tool touches the collar between."
 diagram = { file = "diagrams/journal-rough.svg", alt = "To scale: the AR tool roughing the journal from beside the collar toward the chuck, the dead centre in." }
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
@@ -460,6 +470,7 @@ cut_diameter_mm = "{{process.land_1_rough_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "The tip: face the stub off, drill and ream the socket"
+uses = ["pins"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -518,7 +529,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.socket_depth_band_mm}}" }
 [[setups]]
 machine_kind = "lathe"
 title = "The journal: dial it true in the 4-jaw, finish it, part the front end"
-uses = ["dead-centre", "dti", "hacksaw", "telescoping", "steady"]
+uses = ["dead-centre", "dti", "hacksaw", "loupe", "steady"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -567,7 +578,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped: touch the AR tool's point on the collar's roughed thrust face, DRO Z0. Finish the journal in passes from Z+{{process.journal_pass_start_in:.2dot}} (past the front end's place) toward the collar to Z+{{process.journal_stop_in:.3dot}}, toward B05 less .0010–.0023, the last passes .0005 a side or less at the finest feed, miked at both ends of the journal."
+instruction = "Rough the step Setup 3 left beside the collar: AR passes of .030 a side toward the collar, crept up until the calipers over the collar and the new face read {{process.collar_rough_min_in:.3dot}}–{{process.collar_rough_max_in:.3dot}}; DRO Z0 there; down to Ø{{process.journal_rough_in:.3dot}}. Then finish the journal in passes from Z+{{process.journal_pass_start_in:.2dot}} toward the collar to Z+{{process.journal_stop_in:.3dot}}, toward B05 less .0010–.0023, the last passes .0005 a side or less at the finest feed, miked at both ends of the journal."
 diagram = { file = "diagrams/journal-turn.svg", alt = "To scale: the AR tool finishing the journal toward the collar, the dead centre in the stub, the steady rest off." }
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"

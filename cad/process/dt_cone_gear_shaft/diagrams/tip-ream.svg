@@ -15,7 +15,7 @@
   <line class="leader" x1="124" y1="59.25" x2="238" y2="118.25"/>
   <circle class="leader-dot" cx="238" cy="118.25" r="2"/>
   <path class="hidden" d="M308.76 162.26L373.76 162.26M308.76 177.74L373.76 177.74"/>
-  <path class="cutter" d="M317.86 164L322.86 162L523.76 162L527.76 170L523.76 178L322.86 178L317.86 176Z"/>
+  <path class="cutter" d="M320.46 163.3L321.76 162L523.76 162L527.76 170L523.76 178L321.76 178L320.46 176.7Z"/>
   <line class="arrow" x1="513.76" y1="196" x2="433.76" y2="196"/>
   <text class="label" x="473.76" y="222">.0615 reamer, fed {{process.socket_ream_feed_in:.3dot}}</text>
   <line class="datum" x1="373.76" y1="208.5" x2="373.76" y2="262.5"/>

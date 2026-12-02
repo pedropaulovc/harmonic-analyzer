@@ -7,7 +7,7 @@
   <rect class="fixture-vise" x="25" y="63.06" width="26" height="203.88"/>
   <text class="label-on-clamp" x="55" y="99.06">4-jaw</text>
   <path class="part-kept" d="M26.25 134.06L191.25 134.06L191.25 195.94L26.25 195.94Z"/>
-  <path class="part-kept" d="M191.25 113.44L216.82 113.44L216.82 126.22L539.57 126.22L539.57 113.44L660.02 113.44L660.02 216.56L539.57 216.56L539.57 203.78L216.82 203.78L216.82 216.56L191.25 216.56Z"/>
+  <path class="part-kept" d="M191.25 113.44L222.77 113.44L244.88 126.22L539.57 126.22L539.57 113.44L660.02 113.44L660.02 216.56L539.57 216.56L539.57 203.78L244.88 203.78L222.77 216.56L191.25 216.56Z"/>
   <line class="centre-line" x1="18" y1="165" x2="735.02" y2="165"/>
   <rect class="fixture-support" x="51" y="129.06" width="99" height="5"/>
   <rect class="fixture-support" x="51" y="195.94" width="99" height="5"/>

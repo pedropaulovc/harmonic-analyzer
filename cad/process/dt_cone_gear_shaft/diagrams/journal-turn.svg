@@ -16,6 +16,9 @@
   <circle class="leader-dot" cx="138" cy="198.94" r="2"/>
   <path class="clamp" d="M660.02 165L682.02 152L730.02 147L730.02 183L682.02 178Z"/>
   <text class="label" x="664.02" y="215">dead centre</text>
+  <path class="part-removed" d="M216.82 113.44L222.77 113.44L244.88 126.22L216.82 126.22Z"/>
+  <path class="part-removed" d="M216.82 216.56L222.77 216.56L244.88 203.78L216.82 203.78Z"/>
+  <text class="label" x="232" y="100">Setup 3's step and ramp: roughed off first</text>
   <path class="cutter" d="M360.38 203.78L388.38 251.78L332.38 251.78Z"/>
   <line class="arrow" x1="430.38" y1="267.77" x2="360.38" y2="267.77"/>
   <text class="label" x="300.38" y="289.77">AR tool, from Z+{{process.journal_pass_start_in:.2dot}} toward the collar, to Z+{{process.journal_stop_in:.3dot}}</text>
