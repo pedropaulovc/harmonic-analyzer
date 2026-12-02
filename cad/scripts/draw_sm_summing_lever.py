@@ -224,14 +224,15 @@ ISO_CENTER = (0.350, 0.225)
 BACK_CENTER = (0.335, 0.150)
 SHEET_NAMES = ("Lever Geometry", "Bracket Receiver")
 
-# One complete 10:1 knife detail in sheet 2's open left field. A 6 mm model
-# fence holds the entire envelope and ridge round without the pivot rib; the
-# insert shank's top edge crosses it 5.56 above the axis, .42 over the ridge.
+# One complete 10:1 knife detail in sheet 2's open left field. A 6.6 mm
+# model fence holds the entire envelope and ridge round and datum A's box
+# above the insert shank's top edge (5.56 from the axis), short of the slot
+# walls' corners (7.86 from it).
 # It is cut from VIEW F so no extra parent view or cross-sheet move is needed.
 DETAIL_LETTER = "D"
-DETAIL_CENTER = (0.115, 0.150)
+DETAIL_CENTER = (0.118, 0.150)
 DETAIL_SCALE = (10.0, 1.0)
-DETAIL_RADIUS_MM = 6.0
+DETAIL_RADIUS_MM = 6.6
 DETAIL_LABEL_XY = (0.115, 0.071)
 # Target (400, 170) mm, right of ReceiverX0 and below its Y173 mm underline;
 # SetLabelPosition leaves the source circle and datum A unchanged.
@@ -317,7 +318,9 @@ _FRONT = ((_SPEC, "DRAWING_PRECISION"), (_SPEC, "UNIT"), (_SELF, "FRONT_KEEP"))
 # A station between the middle rib and the +Z end rib, clear of both, that
 # names one of each family of coplanar or coaxial faces.
 _BAY_Z = (RIB_T / 2.0 + RIB_INNER_Z_PLUS) / 2.0
-_END_RIB_Z = (RIB_INNER_Z_PLUS + PLATE_Z_PLUS) / 2.0
+# The ribs' crest is named on the middle rib: each end rib's crest top is
+# cut away above its knife insert's shank (owner ruling 2026-12-02, Q29 P).
+_MIDDLE_RIB_Z = 0.0
 
 part_metadata(
     fields={
@@ -472,7 +475,7 @@ requirement(
 requirement(
     "ribs",
     kind="profile",
-    faces=(CylinderFace(2.0 * RIB_WRAP_R, contains_y_mm=RIB_WRAP_R - 0.5, contains_z_mm=_END_RIB_Z),),
+    faces=(CylinderFace(2.0 * RIB_WRAP_R, contains_y_mm=RIB_WRAP_R - 0.5, contains_z_mm=_MIDDLE_RIB_Z),),
     requirements=("thickness", "crest_radius", "reach", "corner_r"),
     fields={
         "thickness": (_printed(RIB_T, "EdgeRibFront", "EdgeRibThickness"), ((_SPEC, "RIB_T"), *_KEEP)),
@@ -1294,11 +1297,12 @@ def _assert_spring_row_locators(adapter: Any, annotations: list[Any]) -> None:
             raise RuntimeError(f"{name} prefix {prefix!r} is not {wanted!r}")
 
 
-# Datum A's box stands beside the ridge round in Detail D, on the +X flank's
-# side (left on the sheet), between that flank and the insert shank's top
-# edge behind the stub: its foot RIDGE_DATUM_RISE below the vertex.
-RIDGE_DATUM_RISE = -0.005
-RIDGE_DATUM_SHIFT_X = -0.015
+# Datum A's box stands on the ridge round's radius in Detail D (SolidWorks
+# keeps a datum tag on its edge's normal: farm r15 moved a box requested
+# beside the ridge back over the vertex), its foot above the insert shank's
+# top edge, 5.56 from the axis behind the stub (.42, 4.2 sheet mm, over the
+# ridge).
+RIDGE_DATUM_RISE = 0.0055
 
 
 def _ridge_datum(adapter: Any, detail: Any) -> Any:
@@ -1333,7 +1337,7 @@ def _ridge_datum(adapter: Any, detail: Any) -> Any:
         detail,
         edge_entity=ridge_round.edge,
         leader_attach_xy=crest,
-        symbol_xy=(vertex[0] + RIDGE_DATUM_SHIFT_X, vertex[1] + RIDGE_DATUM_RISE),
+        symbol_xy=(vertex[0], vertex[1] + RIDGE_DATUM_RISE),
         datum="A",
         label="knife-edge pivot axis",
         position_tolerance_m=0.003,
@@ -2243,23 +2247,23 @@ KNIFE_HEIGHT_LOCATION_XY = (0.4035, 0.128)
 # R.004 MAX stands right of the X155.4 mm witness, with a shallow arrow
 # clear of A. Only the two ridge-side witnesses get a local gap above A.
 DETAIL_KEEP = {
-    "HexWidth": (0.203, 0.083),
-    "HexHeight": (0.0342, DETAIL_CENTER[1]),
+    "HexWidth": (0.2060, 0.083),
+    "HexHeight": (0.0328, DETAIL_CENTER[1]),
     # Each two-row block (value, SEE NOTE 1) keeps the pair's shared line at
     # y 0.240, where the three- and four-row blocks hung it.
-    "RidgeFromLeft": (0.201, 0.2456),
-    "RidgeFromRight": (0.044, 0.2456),
-    # 120 deg about the shoulder (74.5999, 175.6701) mm at the same 18.57 mm
+    "RidgeFromLeft": (0.2040, 0.2456),
+    "RidgeFromRight": (0.0470, 0.2456),
+    # 120 deg about the shoulder (77.5999, 175.6701) mm at the same 18.57 mm
     # radius. At 153.6 deg (58, 184) the offset connector landed by the lower
     # arrow (58.3, 166.7) and crossed its own arc up to the shelf above
     # (machinist review 41bbeec): seeded nearer the upper end, it lands on
     # the arc's upper part, below and right of the shelf, outside the arc.
-    "FlankToSide": (0.0653, 0.1918),
+    "FlankToSide": (0.0683, 0.1918),
     # The lower corner's arc and shelf mirror the upper pair's about the
     # side faces' midpoint (Y150 mm): its one-row text below the height's
     # Y98.66 witness.
-    "LowerFlankToSide": (0.0653, 0.1082),
-    "KnifeRidgeRadius": (0.186, 0.219),
+    "LowerFlankToSide": (0.0683, 0.1082),
+    "KnifeRidgeRadius": (0.1890, 0.221),
 }
 # Keep the native arc radius. R3's low shelf routed through the final SEAT T.
 # Above the height's Y201.3401 witness, the two-row block stays left of the

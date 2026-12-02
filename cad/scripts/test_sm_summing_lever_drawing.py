@@ -829,18 +829,16 @@ def test_back_projected_knife_detail_uses_model_owned_spans_and_exterior_angle()
     assert blocks["HexWidth"][0] > cx + hw + 0.002
     datum_foot = vertex[1] + drawing.RIDGE_DATUM_RISE
     assert datum_foot + 0.007 < cy + fence
-    # Beside the ridge, under the insert shank's top edge and above the +X
-    # flank (left on the sheet) across the box's width.
-    assert datum_foot + 0.007 < cy + cut.KNIFE_SHANK_TOP_Y * scale - 0.001
-    box_right = vertex[0] + drawing.RIDGE_DATUM_SHIFT_X + 0.0035
-    flank_drop = (vertex[0] - box_right) * (spec.HEX_H / 4.0) / (spec.HEX_W / 2.0)
-    assert datum_foot > vertex[1] - flank_drop + 0.001
-    # R7's complete R0.1 text must clear the x155.4 width witness, not
+    # Above the insert shank's top edge, inside a fence short of the slot
+    # walls' corners.
+    assert datum_foot > cy + cut.KNIFE_SHANK_TOP_Y * scale + 0.001
+    assert drawing.DETAIL_RADIUS_MM < math.hypot(cut.KNIFE_SLOT_W / 2.0, cut.KNIFE_SHANK_TOP_Y)
+    # R7's complete R0.1 text must clear the x158.4 width witness, not
     # merely sit to the right of the ridge centre.
-    assert blocks["KnifeRidgeRadius"][0] > 0.1554 + 0.002
+    assert blocks["KnifeRidgeRadius"][0] > 0.1584 + 0.002
     # Native single-line shoulder starts 27.8 mm left of the keep; its
     # underline overhang must clear the witness along with the glyph box.
-    assert drawing.DETAIL_KEEP["KnifeRidgeRadius"][0] - 0.0278 > 0.1554 + 0.002
+    assert drawing.DETAIL_KEEP["KnifeRidgeRadius"][0] - 0.0278 > 0.1584 + 0.002
     assert blocks["KnifeRidgeRadius"][2] > datum_foot + 0.007 + 0.004
     assert blocks["KnifeRidgeRadius"][3] < pair_line - 0.004
     # The lower corner: the same +X side's shoulder, its arc in the exterior
