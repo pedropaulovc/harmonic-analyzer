@@ -120,6 +120,7 @@ from dt_cone_gear_spec import (
     outside_dia_mm,
     tooth_thickness_mm,
 )
+import cone_set_stack
 import dt_cone_gear_spec
 
 # Feature-export declarations (cad/docs/pipeline/features-travelers.md) for
@@ -174,7 +175,7 @@ requirement(
     "tips",
     kind="outside_cylinder",
     faces=(CylinderFace(outside_dia_mm(_T)),),
-    requirements=("dia", "over_pins"),
+    requirements=("dia", "over_pins", "root_dia", "runout_max"),
     fields={
         "at": ([0.0, 0.0, 0.0], ("FACE_WIDTH",)),
         "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
@@ -201,9 +202,19 @@ requirement(
         ),
         "teeth": (_T, ("DEFAULT_TEETH",)),
         "cutter_dp": (float(dt_cone_gear_spec.DIAMETRAL_PITCH), ("DIAMETRAL_PITCH",)),
-        "root_dia_ref": (list(floor_limits_mm(_T)), ("floor_limits_mm",)),
+        # ROOT ENVELOPE: a printed limit dimension (FloorDia), not a REF.
+        "root_dia": (list(floor_limits_mm(_T)), ("floor_limits_mm", *_PRINT)),
+        # GEAR DATA: TOOTH RUNOUT TO BORE, a finished-part acceptance.
+        "runout_max": (
+            cone_set_stack.cone_tooth_runout_tir_mm(_T),
+            (("cone_set_stack", "cone_tooth_runout_tir_mm"), ("dt_cone_gear_notes", "gear_data")),
+        ),
     },
-    precision={"dia": _P["BlankDia"], "over_pins": dt_cone_gear_spec.OVER_PINS_PLACES},
+    precision={
+        "dia": _P["BlankDia"],
+        "over_pins": dt_cone_gear_spec.OVER_PINS_PLACES,
+        "root_dia": _P["FloorDia"],
+    },
 )
 # The keyed bore prints the reamer's size and no band; ``dia`` is the seat
 # class's analysis band about it.
@@ -220,8 +231,8 @@ requirement(
             ("bore_dia_mm", "bore_dia_band"),
         ),
         "nominal_dia": (bore_dia_mm(_T), ("bore_dia_mm",)),
-        "thru": (True, ("bore_dia_mm",)),
-        "process": ("ream", ("land_seat_reamer_mm",)),
+        "thru": (True, (("draw_dt_cone_gear", "DIMENSION_CALLOUTS"),)),
+        "process": ("ream", (("draw_dt_cone_gear", "DIMENSION_CALLOUTS"),)),
     },
     precision={"dia": _P["KeyedBoreDia"]},
 )
@@ -493,6 +504,11 @@ def sheet_notes(teeth: int) -> str:
         f"{TEETH_NOTE_NUMBER}. TEETH MESH WITH {CYLINDER_MATE}: ACCEPT OVER PINS PER GEAR DATA,",
         f"   THEN AT ASSEMBLY BY TURNING WITH NO BIND. {TOOTH_EDGE_NOTE}",
     ))
+
+
+# The sheet's printed numbered notes for the feature manifest
+# (export_features._notes_module), for the declared default member.
+DRAWING_NOTES = sheet_notes(_T)
 
 
 def sheet_dimension_names(teeth: int) -> set[str]:

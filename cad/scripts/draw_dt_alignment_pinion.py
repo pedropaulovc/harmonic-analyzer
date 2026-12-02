@@ -136,7 +136,7 @@ requirement(
             ("BORE_DIA", "ARBOR_BORE_BAND"),
         ),
         "nominal_dia": (_spec.BORE_DIA, ("BORE_DIA",)),
-        "thru": (True, ("BORE_DIA",)),
+        "thru": (True, ("ARBOR_BORE_CALLOUT",)),
         "process": ("drill", ("ARBOR_BORE_CALLOUT",)),
         "bond_gap_max_mm": (_spec.RETAINING_COMPOUND_MAX_GAP_MM, ("RETAINING_COMPOUND_MAX_GAP_MM",)),
     },

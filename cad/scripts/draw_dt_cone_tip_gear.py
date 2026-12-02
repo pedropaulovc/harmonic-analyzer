@@ -74,6 +74,8 @@ from _paths import CAD_ROOT
 from _pdf_ink import read_pdf_ink
 from _session import run_build
 from _surface_finish import surface_finish_by_key
+import cone_set_stack
+import cone_tip_cluster
 import dt_cone_gear_spec as _family
 import dt_cone_tip_gear_notes as _notes
 import dt_cone_tip_gear_spec as _spec
@@ -120,8 +122,9 @@ from dt_cone_tip_gear_spec import (
 )
 
 # The sheet's notes for the feature manifest (export_features._notes_module):
-# kept here, the part build imports the notes and spec modules.
-DRAWING_NOTES = "\n".join((_notes.TOOTH_EDGE_NOTE, STEM_ROOT_NOTE))
+# the printed numbered notes, kept here (the part build imports the notes and
+# spec modules). The stems' R.004 MAX root rides on the spigot and pivot.
+DRAWING_NOTES = _notes.sheet_notes()
 
 # Feature-export declarations (cad/docs/pipeline/features-travelers.md), in
 # the model frame: the axis +Z, the six leaves z = 0..FACE_WIDTH, the spigot
@@ -132,6 +135,9 @@ _P = DRAWING_PRECISION_BY_NAME
 _PRINT = ("UNIT", "DRAWING_PRECISION_BY_NAME")
 _FAMILY = "dt_cone_gear_spec"
 _SPIGOT_LENGTH = _spec.SPIGOT_LENGTH_MM
+# Each stem's root at the leaves: the leader note R.004 MAX on its corner.
+_STEM_ROOT_R = cone_tip_cluster.STEM_ROOT_R_MAX_MM
+_STEM_ROOT_CITE = (("cone_tip_cluster", "STEM_ROOT_R_MAX_MM"), ("dt_cone_tip_gear_notes", "STEM_ROOT_NOTE"))
 
 part_metadata(
     model_sources=("FACE_WIDTH", "OUTSIDE_DIA", "STEM_DIA_MM", "OVERALL_LENGTH_MM"),
@@ -206,7 +212,7 @@ requirement(
     "tips",
     kind="outside_cylinder",
     faces=(CylinderFace(OUTSIDE_DIA),),
-    requirements=("dia", "over_pins"),
+    requirements=("dia", "over_pins", "root_dia", "runout_max"),
     fields={
         "at": ([0.0, 0.0, 0.0], ("FACE_WIDTH",)),
         "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
@@ -227,17 +233,22 @@ requirement(
             ((_FAMILY, "CUSTOM_SIX_PIN_DIA_MM"),),
         ),
         "teeth": (TEETH, ("TEETH",)),
-        "root_dia": (list(FLOOR_LIMITS_MM), ("FLOOR_LIMITS_MM",)),
+        "root_dia": (list(FLOOR_LIMITS_MM), ("FLOOR_LIMITS_MM", *_PRINT)),
+        # GEAR DATA: TOOTH RUNOUT TO BOTH STEM ENDS, a finished-part acceptance.
+        "runout_max": (
+            cone_set_stack.TOOTH_RUNOUT_TIR_MM,
+            (("cone_set_stack", "TOOTH_RUNOUT_TIR_MM"), ("dt_cone_tip_gear_notes", "gear_data")),
+        ),
         "root_r_mm": (_family.CUSTOM_SIX_ROOT_RADIUS_MM, ((_FAMILY, "CUSTOM_SIX_ROOT_RADIUS_MM"),)),
         "cutter_runoff_mm": (_spec.CUTTER_RUNOFF_MM, ("CUTTER_RUNOFF_MM",)),
     },
-    precision={"dia": _P["BlankDia"], "over_pins": _family.OVER_PINS_PLACES},
+    precision={"dia": _P["BlankDia"], "over_pins": _family.OVER_PINS_PLACES, "root_dia": _P["FloorDia"]},
 )
 requirement(
     "spigot",
     kind="outside_cylinder",
     faces=(CylinderFace(STEM_DIA_MM, contains_z_mm=SPIGOT_END_Z_MM / 2.0),),
-    requirements=("dia",),
+    requirements=("dia", "root_radius_max"),
     fields={
         "at": ([0.0, 0.0, SPIGOT_END_Z_MM], ("SPIGOT_END_Z_MM",)),
         "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
@@ -247,14 +258,15 @@ requirement(
         ),
         "nominal_dia": (STEM_DIA_MM, ("STEM_DIA_MM",)),
         "length_nominal": (_SPIGOT_LENGTH, ("SPIGOT_LENGTH_MM",)),
+        "root_radius_max": (_STEM_ROOT_R, _STEM_ROOT_CITE),
     },
-    precision={"dia": _P["SpigotDia"]},
+    precision={"dia": _P["SpigotDia"], "root_radius_max": 3},
 )
 requirement(
     "pivot",
     kind="outside_cylinder",
     faces=(CylinderFace(STEM_DIA_MM, contains_z_mm=(FACE_WIDTH + PIVOT_END_Z_MM) / 2.0),),
-    requirements=("dia",),
+    requirements=("dia", "root_radius_max", "finish_ra"),
     fields={
         "at": ([0.0, 0.0, FACE_WIDTH], ("FACE_WIDTH",)),
         "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
@@ -264,8 +276,13 @@ requirement(
         ),
         "nominal_dia": (STEM_DIA_MM, ("STEM_DIA_MM",)),
         "length_nominal": (PIVOT_LENGTH_MM, ("PIVOT_LENGTH_MM",)),
+        "root_radius_max": (_STEM_ROOT_R, _STEM_ROOT_CITE),
+        "finish_ra": (
+            surface_finish_by_key(SURFACE_FINISHES, "pivot_journal").roughness_um,
+            (("dt_cone_tip_gear_spec", "SURFACE_FINISHES"),),
+        ),
     },
-    precision={"dia": _P["PivotDia"]},
+    precision={"dia": _P["PivotDia"], "root_radius_max": 3},
 )
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.

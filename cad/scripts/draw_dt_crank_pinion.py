@@ -229,10 +229,41 @@ requirement(
             ("BORE_DIA", "BORE_DIA_BAND"),
         ),
         "nominal_dia": (_BORE_MODEL_DIA, ("BORE_DIA", "BORE_DIA_BAND")),
-        "thru": (True, ("BORE_DIA",)),
+        "thru": (True, ("BORE_PROCESS_CALLOUT",)),
         "process": ("ream", ("BORE_PROCESS_CALLOUT",)),
     },
     precision={"dia": _P["BoreDia"]},
+)
+# The Ø1/8 retention-pin cross hole (REF), match-drilled and reamed through
+# the boss and MHA-DT-11 together at assembly (note 3); its station from the
+# boss end prints its own band (PinFromBossEnd).
+_PIN_CALLOUT = (("dt_crank_pinion_notes", "PIN_HOLE_CALLOUT"),)
+requirement(
+    "pin_hole",
+    kind="hole",
+    faces=(CylinderFace(_spec.PIN_DIA),),
+    requirements=("thru", "process", "station"),
+    fields={
+        "at": ([-BOSS_DIA / 2.0, 0.0, _spec.PIN_STATION], ("BOSS_DIA", "PIN_STATION")),
+        "axis": ([1.0, 0.0, 0.0], ("PIN_STATION",)),
+        "dia_ref_mm": (_spec.PIN_DIA, ("PIN_DIA", *_PIN_CALLOUT)),
+        "thru": (True, _PIN_CALLOUT),
+        "process": ("match_drill", _PIN_CALLOUT),
+        "made_at": ("assembly", _PIN_CALLOUT),
+        "crosses": ("bore", ("PIN_STATION",)),
+        "station": (
+            limits(
+                _spec.PIN_FROM_BOSS_END,
+                _spec.PIN_FROM_BOSS_END_PLACES,
+                (_spec.PIN_FROM_BOSS_END_TOL, -_spec.PIN_FROM_BOSS_END_TOL),
+                unit=_spec.UNIT,
+            ),
+            ("PIN_FROM_BOSS_END", "PIN_FROM_BOSS_END_PLACES", "PIN_FROM_BOSS_END_TOL", "UNIT"),
+        ),
+        "station_nominal": (_spec.PIN_FROM_BOSS_END, ("PIN_FROM_BOSS_END",)),
+        "station_from": ("boss_end", ("PIN_FROM_BOSS_END",)),
+    },
+    precision={"station": _spec.PIN_FROM_BOSS_END_PLACES},
 )
 
 

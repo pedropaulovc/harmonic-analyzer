@@ -75,6 +75,7 @@ from _feature_requirements import part_metadata, requirement
 from _gtol_cylinder import CylinderFace
 from _gtol_planar import PlanarFace
 from _printed_limits import limits
+from _printed_tolerance import angular_band_deg
 from dt_crank_drive_gear_notes import GEAR_DATA, KEY_MATE_NUMBER, SHAFT_MATE_NUMBER
 from dt_crank_drive_gear_spec import (
     BORE_DIA,
@@ -92,6 +93,8 @@ from dt_crank_drive_gear_spec import (
 _P = DRAWING_PRECISION_BY_NAME
 _PRINT = ("UNIT", "DRAWING_PRECISION_BY_NAME")
 _BORE_MODEL_DIA = BORE_DIA + min(_spec.BORE_DIA_BAND)
+_ANGULAR_BAND_DEG = angular_band_deg(unit=_spec.UNIT)
+_INCLINATION_PRINTED = round(_spec.TOOTH_INCLINATION_DEG, _spec.TOOTH_INCLINATION_PLACES)
 _KEYWAY_T_LIMITS = limits(
     _spec.KEYWAY_T, _P["KeywayT"], _spec.KEYWAY_T_BAND, unit=_spec.UNIT
 )
@@ -131,7 +134,7 @@ requirement(
     "tips",
     kind="outside_cylinder",
     faces=(CylinderFace(OUTSIDE_DIA),),
-    requirements=("dia", "span", "runout_max"),
+    requirements=("dia", "span", "runout_max", "inclination_deg", "crossing"),
     fields={
         "at": ([0.0, 0.0, 0.0], ("FACE_WIDTH",)),
         "axis": ([0.0, 0.0, 1.0], ("FACE_WIDTH",)),
@@ -157,16 +160,32 @@ requirement(
         "teeth": (_spec.TEETH, ("TEETH",)),
         "cutter_dp": (_spec.CUTTER_DIAMETRAL_PITCH, ("CUTTER_DIAMETRAL_PITCH",)),
         "cutter_number": (_spec.CUTTER_NUMBER, ("CUTTER_NUMBER",)),
+        # GEAR DATA TOOTH LINE and the cutter plane's crossing station: both
+        # governed by the title block's angular and .XX rows (no REF).
         "inclination_deg": (
-            round(_spec.TOOTH_INCLINATION_DEG, _spec.TOOTH_INCLINATION_PLACES),
-            ("TOOTH_INCLINATION_DEG", "TOOTH_INCLINATION_PLACES"),
+            [
+                round(_INCLINATION_PRINTED - _ANGULAR_BAND_DEG, 12),
+                round(_INCLINATION_PRINTED + _ANGULAR_BAND_DEG, 12),
+            ],
+            ("TOOTH_INCLINATION_DEG", "TOOTH_INCLINATION_PLACES", "UNIT"),
         ),
+        "inclination_nominal_deg": (_spec.TOOTH_INCLINATION_DEG, ("TOOTH_INCLINATION_DEG",)),
         "hand": (_spec.TOOTH_HAND, ("TOOTH_HAND",)),
         "plunge_ref_mm": (_spec.TOOL_PLUNGE_MM, ("TOOL_PLUNGE_MM",)),
-        "crossing_ref_mm": (_spec.TOOTH_SPACE_CROSSING, ("TOOTH_SPACE_CROSSING",)),
+        "crossing": (
+            limits(_spec.TOOTH_SPACE_CROSSING, _spec.TOOTH_SPACE_CROSSING_PLACES, unit=_spec.UNIT),
+            ("TOOTH_SPACE_CROSSING", "TOOTH_SPACE_CROSSING_PLACES", "UNIT"),
+        ),
+        "crossing_nominal_mm": (_spec.TOOTH_SPACE_CROSSING, ("TOOTH_SPACE_CROSSING",)),
+        "crossing_from": ("south_face", ("TOOTH_SPACE_CROSSING",)),
         "root_dia_ref_mm": (_spec.ROOT_DIA, ("ROOT_DIA",)),
     },
-    precision={"dia": _P["OutsideDia"], "span": _spec.BASE_TANGENT_SPAN_PLACES},
+    precision={
+        "dia": _P["OutsideDia"],
+        "span": _spec.BASE_TANGENT_SPAN_PLACES,
+        "inclination_deg": _spec.TOOTH_INCLINATION_PLACES,
+        "crossing": _spec.TOOTH_SPACE_CROSSING_PLACES,
+    },
 )
 # Ø.3760 REAM THRU prints no band (note 1: MHA-DT-04's land is turned to
 # it); ``dia`` is the reamer's size to the fit's widest bore.
@@ -183,8 +202,8 @@ requirement(
             ("BORE_DIA", "BORE_DIA_BAND"),
         ),
         "nominal_dia": (_BORE_MODEL_DIA, ("BORE_DIA", "BORE_DIA_BAND")),
-        "thru": (True, ("BORE_DIA",)),
-        "process": ("ream", ("BORE_DIA",)),
+        "thru": (True, (("draw_dt_crank_drive_gear", "BORE_CALLOUT"),)),
+        "process": ("ream", (("draw_dt_crank_drive_gear", "BORE_CALLOUT"),)),
         # The south entry's .06 X 45° chamfer, a field of the bore it breaks.
         "chamfer": (
             [_spec.BORE_SOUTH_CHAMFER_MIN, _spec.BORE_SOUTH_CHAMFER_MAX],
@@ -200,7 +219,8 @@ requirement(
     faces=(
         PlanarFace((0.0, 1.0, 0.0), -_spec.KEYWAY_WIDTH / 2.0),
         PlanarFace((0.0, -1.0, 0.0), -_spec.KEYWAY_WIDTH / 2.0),
-        PlanarFace((-1.0, 0.0, 0.0), -_spec.KEYWAY_TOP_OFFSET),
+        # The keyway's top as built: its depth from the modelled (reamed) bore.
+        PlanarFace((-1.0, 0.0, 0.0), -(_spec.KEYWAY_T - _BORE_MODEL_DIA / 2.0)),
     ),
     requirements=("t",),
     fields={
