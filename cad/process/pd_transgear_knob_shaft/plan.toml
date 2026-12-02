@@ -126,6 +126,18 @@
 #   its rim .025 past the axis, the stub arbor's nut under its centre beside
 #   the piece.
 #
+# Walls and limits (inches):
+# - The depth band's deep end (.0467 from the nominal Ø.3533) leaves the
+#   root at Ø.2599, over the drawing's ROOT ENVELOPE Ø.259 MIN and .0025 a
+#   side over the run-out Ø.255 the cutter runs out onto.
+# - The #50 drill (.070) in the journal's Ø.249: a .0895 wall, .420 deep
+#   from the faced rear end; the #2-56 tap (major .086) leaves .0815.
+# - The relief Ø.170 (band .165-.175) stands under the 1/4-20 2A minor
+#   (.1887 basic), so the single-point pass runs out into it; the thumbnut
+#   MHA-PD-13 is the thread's no-go and go together (runs, no shake).
+# - The parting cores are Ø.04 and sawn by hand, the centre still in, so
+#   no part falls under a tool.
+#
 # NC (cad/process/pd_transgear_knob_shaft/cam.py):
 # pd-transgear-knob-shaft-01-teeth. Program names, the [parameters] and the
 # milling_cuts names are a contract with that recipe.
