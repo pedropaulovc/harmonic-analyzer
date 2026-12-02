@@ -1521,8 +1521,11 @@ WELDMENT_BALLOONS: tuple[tuple[str, tuple[float, float, float], tuple[float, flo
 _SW_BALLOON_CIRCULAR = 1  # swBalloonStyle_e.swBS_Circular
 _SW_BALLOON_FIT_2_CHARS = 2  # swBalloonFit_e
 # Each joint symbol's reference line, parked off its view: J2 up-left of
-# the underside over the east rail, J1 over the elevation's west end.
-WELD_J2_SYMBOL_XY = (0.095, 0.205)
+# the underside over the east rail, J1 over the elevation's west end.  J2's
+# leader leaves its reference line's right end (138 mm with the anchor at
+# x 105) and runs down to its seam right of datum D's tag, which a leader
+# from 128 mm crossed (farm run 20261202T220956944Z).
+WELD_J2_SYMBOL_XY = (0.105, 0.208)
 WELD_J1_SYMBOL_XY = (0.215, 0.250)
 # The item table and the weld note under it, right of the views.
 WELDMENT_TABLE_TOP_LEFT = (0.255, 0.262)

@@ -106,9 +106,13 @@ CROSS_TAP_LUG_LENGTH = abs(FRAME_FRONT_COLUMN_Z) - CROSS_TAP_LUG_INNER_Z
 # each end bar, milled before welding). Smaller radii down to sharp are
 # allowed, so through-seat engagement never depends on fillet metal.
 POCKET_CORNER_FILLET_R = 6.604  # .26
-# swTolMAX prints the nominal then "MAX", so the model sits at the max: any
-# smaller fillet, down to sharp, keeps every wall the proof checked.
-POCKET_FILLET_TOL_TYPE = 6  # swTolType_e.swTolMAX
+# The model sits at the max, so any smaller fillet, down to sharp, keeps
+# every wall the proof checked.  It prints as Q19 A words it, "R.26 MAX": no
+# native tolerance, " MAX" its suffix, since swTolMAX prints a lowercase
+# "max." (build_ch_rocker_strap_tl_sub_plate._max_radius; farm run
+# 20261202T220956944Z printed "R.26 max.").
+POCKET_FILLET_TOL_TYPE = 0  # swTolType_e.swTolNONE
+POCKET_FILLET_SUFFIX = " MAX"
 
 if abs(BOTTOM_CENTER_Z) > 1e-12 or abs(TOP_CENTER_Z) > 1e-12:
     raise AssertionError("base plates are not centred")

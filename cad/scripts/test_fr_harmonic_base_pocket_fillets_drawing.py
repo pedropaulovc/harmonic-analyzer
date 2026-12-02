@@ -1085,7 +1085,8 @@ def test_build_fillets_match_the_enumerated_corners(r: float) -> None:
 
 def test_one_printed_count_covers_every_vertical_pocket_corner() -> None:
     assert base.POCKET_FILLET_COUNT == len(pocket_corners()) == 28
-    assert base.POCKET_FILLET_TOL_TYPE == 6  # swTolType_e.swTolMAX
+    assert base.POCKET_FILLET_TOL_TYPE == 0  # swTolType_e.swTolNONE
+    assert base.POCKET_FILLET_SUFFIX == " MAX"
 
 
 def test_each_pick_selects_exactly_its_own_edge() -> None:

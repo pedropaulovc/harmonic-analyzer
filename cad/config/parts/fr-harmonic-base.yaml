@@ -12,7 +12,11 @@ fr-harmonic-base:
   # weld note (sheet 6).  Every dimension with an as-welded end carries the
   # top frame's ±.03 (owner ruling B2, #2333); machined-to-machined
   # dimensions keep the title block.
-  material: LOW-CARBON STEEL, AISI 1018 CF BAR, WELDED
+  # The title block names the family with the bought grade as the example,
+  # one line in the MATERIAL cell (machinist review, rule 2; farm run
+  # 20261202T220956944Z); the registry's material_specification and the
+  # weldment sheet carry the welding.
+  material: LOW-CARBON STEEL, E.G. 1018 CF
   material_specification: AISI 1018 cold-finished steel bar and plate, welded with ER70S-6 filler
   # One RAL on the three frame sheets, RAL 6005: owner ruling 2026-11-20
   # (Pedro), #2394: "RAL 6005 on the base, top frame and rocker support;
