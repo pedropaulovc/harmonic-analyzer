@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 100 px/in along and across the axis: the 7.25 piece in the 3-jaw 6.25 out of the jaw fronts (process.stickout_in), Z0 the faced thread end, the MT3 dead centre in its centre hole (schematic: its sizes are not on record). The grip pass at Z-2.00 on its way to Z-5.970; the finished arbor's steps dashed. The 3-jaw's body and jaws are schematic; the AR tool's insert drawn as its 60° triangle (TCMT, schematic size). -->
+  <rect class="paper" x="0" y="0" width="760" height="330"/>
+  <text class="title" x="20" y="22">Setup 2, Op 50: the AR tool turns the grip to Ø.610 toward the chuck, the dead centre in (to scale, 100 px/in)</text>
+  <line class="centre-line" x1="30" y1="165" x2="720" y2="165"/>
+  <path class="part-kept" d="M690 134.5L490.0 134.5L490.0 133.75L65.0 133.75L65.0 196.25L490.0 196.25L490.0 195.5L690 195.5Z"/>
+  <path class="hidden" d="M690 152.65L631.0 152.65L631.0 156.0L624.0 156.0L624.0 151.25L602.0 151.25L602.0 146.2L312.0 146.2L312.0 148.0L310.0 148.0L310.0 134.5L95.0 134.5"/>
+  <path class="hidden" d="M690 177.35L631.0 177.35L631.0 174.0L624.0 174.0L624.0 178.75L602.0 178.75L602.0 183.8L312.0 183.8L312.0 182.0L310.0 182.0L310.0 195.5L95.0 195.5"/>
+  <rect class="clamp" x="-35.0" y="98.75" width="100.0" height="35.0"/>
+  <rect class="clamp" x="-35.0" y="196.25" width="100.0" height="35.0"/>
+  <rect class="fixture-vise" x="-65.0" y="73.75" width="30" height="182.5"/>
+  <text class="label-on-clamp" x="-31.0" y="113.75">3-jaw</text>
+  <path class="clamp" d="M690.0 165L742.0 135L870 129L870 201L742.0 195Z"/>
+  <line class="datum" x1="690" y1="95" x2="690" y2="125"/>
+  <text class="datum-label" x="696" y="107">Z0</text>
+  <path class="cutter" d="M490.0 195.5L520.0 247.5L460.0 247.5Z"/>
+  <line class="arrow" x1="450.0" y1="257.5" x2="350.0" y2="257.5"/>
+  <text class="label" x="300" y="290">AR tool: the grip Ø{{process.grip_aim_in:.3dot}} from Z0 to Z-{{process.part_z_in:.3dot}},</text>
+  <text class="label" x="300" y="306">toward the chuck; the finished steps dashed</text>
+</svg>

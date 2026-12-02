@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from the tail end along -X, to scale at 48 px/in: the gang's rim (Ø2.536) and boss on the BS-0's axis 3.937 over the table (the head schematic); the 3D probe's ball on blank 5's crest, then on the top of the 4.000 gauge block standing on the table at Y-4.0. The probe's body (Ø1.915, 2.0 over the ball) is not drawn. -->
+  <rect class="paper" x="0" y="0" width="760" height="360"/>
+  <text class="title" x="20" y="22">Setup 5, Op 190: Z0 on the gang's axis, then the gauge block's top probed (to scale, 48 px/in)</text>
+  <rect class="fixture-table" x="10" y="330" width="740" height="20"/>
+  <line class="centre-line" x1="210.8" y1="141.0" x2="556.4" y2="141.0"/>
+  <circle class="part-kept" cx="470" cy="141.02" r="60.86"/>
+  <circle class="part-rest" cx="470" cy="141.02" r="46.08"/>
+  <rect class="fixture-vise" x="412.4" y="203.42" width="115.2" height="37.44"/>
+  <rect class="part-rest" x="269.6" y="138.0" width="16.8" height="192.0"/>
+  <circle class="cutter" cx="470" cy="78.84" r="5.28"/>
+  <line class="cutter" x1="470" y1="78.84" x2="470" y2="-15.84"/>
+  <circle class="cutter" cx="278.0" cy="136.68" r="5.28"/>
+  <line class="cutter" x1="278.0" y1="136.68" x2="278.0" y2="42.0"/>
+  <text class="label" x="489.2" y="64.2">probe on blank 5's crest:</text>
+  <text class="label" x="489.2" y="80.2">Z0 = half its tips</text>
+  <text class="label" x="230.0" y="102.0">4.000 gauge block on the table:</text>
+  <text class="label" x="230.0" y="118.0">its top probed (Zb); the</text>
+  <text class="label" x="230.0" y="134.0">cutter's tooth later on a leaf on it</text>
+  <text class="label" x="412.4" y="210.6">BS-0 (schematic)</text>
+</svg>

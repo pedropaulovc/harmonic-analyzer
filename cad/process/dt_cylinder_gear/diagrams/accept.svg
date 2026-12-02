@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from the side, to scale at 80 px/in: a gear (teeth not drawn) hanging by its bore's top on the 3/8 setting mandrel laid in a V-block (schematic) on the surface plate; a .040 pin in the top space, the lever indicator's stylus (schematic) on it. -->
+  <rect class="paper" x="0" y="0" width="760" height="360"/>
+  <text class="title" x="20" y="22">Setup 6, Op 350: tooth runout to the bore, a pin in the top space under the indicator</text>
+  <rect class="fixture-table" x="10" y="330" width="740" height="20"/>
+  <path class="fixture-support" d="M240 330L240 230L290 230L330 225.0L370 230L420 230L420 330Z"/>
+  <circle class="part-kept" cx="330" cy="190.04" r="101.44"/>
+  <circle class="part-rest" cx="330" cy="190.04" r="76.8"/>
+  <circle class="clamp" cx="330" cy="190" r="15.0"/>
+  <circle class="cutter" cx="330" cy="89.8" r="3.2"/>
+  <path class="cutter" d="M326 85.8L390 49.8L394 55.8Z"/>
+  <text class="label" x="470" y="60">lever indicator on the .040 pin</text>
+  <text class="label" x="470" y="76">in the top space; 12 readings,</text>
+  <text class="label" x="470" y="92">10 spaces apart</text>
+  <text class="label" x="470" y="250">the gear hanging on the 3/8</text>
+  <text class="label" x="470" y="266">setting mandrel in the V-blocks</text>
+  <line class="leader" x1="466" y1="246" x2="345.0" y2="190"/>
+  <circle class="leader-dot" cx="345.0" cy="190" r="2"/>
+</svg>
