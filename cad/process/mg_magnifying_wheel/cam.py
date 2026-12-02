@@ -679,10 +679,14 @@ def context(
     if counter_tip <= hub_back:
         raise ValueError("the #50's point leaves the hub")
     # The wheel seats on its rim's back face alone: the hub's back face
-    # stands proud of it and hangs clear over the bare plate.
+    # stands proud of it, over the bare plate.
     plate_top = rim_back - p["tape_stack_mm"]
-    if hub_back - plate_top < 0.1:
-        raise ValueError("the hub's back face does not clear the spoil plate")
+    # Under the hub's own tape a pad of the CA fills what is left and carries
+    # the hub under the drills; the hub must never seat before the rim does.
+    hub_gap = hub_back - plate_top - p["tape_thickness_mm"]
+    _agree(plan, "hub_gap_mm", hub_gap)
+    if not 0.0 < hub_gap < 0.15:
+        raise ValueError("the hub's tape does not stand just clear of the plate")
     tie1_tip = hub_back - p["drill_60_past_mm"] - _point(d60)
     _agree(plan, "drill_60_tip_mm", tie1_tip)
     if tie1_tip <= plate_top - p["plate_thickness_mm"]:

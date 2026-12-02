@@ -43,6 +43,7 @@
   <text class="label" x="20" y="400">from above: the boss at the lower left, the rim at the upper right</text>
   <rect class="fixture-plate" x="460.00" y="215.70" width="248.19" height="33.00"/>
   <rect class="bond" x="660.55" y="214.49" width="25.98" height="2.71"/>
+  <rect class="bond" x="470.00" y="214.88" width="64.96" height="2.32"/>
   <path class="part-kept" d="M480.36 130.00L497.50 130.00L497.50 168.98L534.97 168.98L534.97 214.89L480.36 214.89Z"/>
   <path class="part-kept" d="M660.55 179.85L686.53 179.85L686.53 194.54L682.63 197.18L686.53 199.82L686.53 214.50L660.55 214.50Z"/>
   <path class="cutter" d="M589.61 60.00L610.23 60.00L610.23 205.68Q599.92 210.83 589.61 205.68Z"/>
