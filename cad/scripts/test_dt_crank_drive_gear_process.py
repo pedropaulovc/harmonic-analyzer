@@ -156,7 +156,13 @@ def test_the_tilted_heads_numbers_are_the_drawings() -> None:
     # The probe's touch on the rim's top lands inside the blank's top, between
     # the chamfered face's corner and the parted face's, the ball clear of both.
     south_corner = x_face - od / 2 * s
-    assert south_corner - width / c + probe < P["x_rim_in"] < south_corner - probe
+    assert south_corner - width * c + probe < P["x_rim_in"] < south_corner - probe
+    # The X0 touch: the ball's centre at the cutter's plane, in Op 160's frame
+    # (Z0 the ball's bottom on the grip's crest .15 from the jaws).
+    standoff = (P["standoff_min_in"] + P["standoff_max_in"]) / 2
+    rise = (standoff - 0.15 + width - crossing) * s
+    crest = P["grip_r_in"] / c + P["probe_ball_r_in"] * (1 / c - 1)
+    assert P["x0_probe_z_in"] == pytest.approx(rise - crest - P["probe_ball_r_in"], abs=2e-4)
 
 
 def test_the_span_sets_the_depth() -> None:
@@ -217,14 +223,15 @@ def test_the_blank_leaves_the_facing_allowances() -> None:
     assert P["part_z_in"] > width + 0.02
     kerf_end = P["part_z_in"] + P["blade_width_in"]
     assert kerf_end < P["turn_to_z_in"] < P["drill_depth_in"] < P["s1_out_in"]
-    # The reamer, zeroed in the countersunk mouth (the chamfer's leg inside
-    # Z0), runs its full diameter (.03 behind its nose) past the kerf and
-    # stops its nose short of the drill's full diameter (the lips zeroed on
-    # the Ø.25 spot's rim, the corners .033 further out).
+    # The reamer, zeroed with its 45° lead seated in the 90° countersunk mouth
+    # (its full diameter at the mouth's leg inside Z0, its nose .03 further),
+    # runs its full diameter past the kerf and stops its nose short of the
+    # drill's full diameter (the lips zeroed on the Ø.25 spot's rim, the
+    # corners .033 further out), even after Op 50's one .030 recovery.
     mouth = (P["csk_mouth_max_in"] - FEATURES["features"]["bore"]["dia"][0] / IN) / 2
-    full = P["ream_depth_in"] + mouth - 0.03
+    full = P["ream_depth_in"] + mouth
     assert kerf_end + 0.02 < full
-    assert P["ream_depth_in"] + mouth < P["drill_depth_in"] - 0.033 - 0.05
+    assert full + 0.03 + 0.03 < P["drill_depth_in"] - 0.033
     # The countersink's mouth is the drawing's chamfer on the bore.
     bore = FEATURES["features"]["bore"]
     lo, hi = (v / IN for v in bore["chamfer"])

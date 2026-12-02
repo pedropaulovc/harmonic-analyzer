@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, section through the axis, to scale at 220 px/in: the piece's faced end broken off (zigzag lines) at the left, above and below; the countersunk 23/64 hole and the .3760 reamer (Ø.376) fed from the tailstock to .42 on the quill scale, zeroed in the countersunk mouth, past the part-off groove's place (dashed); the reamer drawn short to a break line. -->
+  <!-- Hand picture, from above, section through the axis, to scale at 220 px/in: the piece's faced end broken off (zigzag lines) at the left, above and below; the countersunk 23/64 hole and the .3760 reamer (Ø.376) fed from the tailstock to .42 on the quill scale, zeroed in the countersunk mouth, past the part-off groove's place (dashed), its nose short of the 23/64 drill's full diameter and point (as Op 40 left them); the reamer drawn short to a break line. -->
   <rect class="paper" x="0" y="0" width="760" height="340"/>
   <text class="title" x="20" y="22">Setup 1, Op 60: the .3760 reamer through the bore (to scale, 220 px/in; the piece broken off)</text>
   <line class="centre-line" x1="30" y1="180" x2="750" y2="180"/>
   <path class="part-kept" d="M470 60L436.67 55L403.33 65L370 55L336.67 65L303.33 55L270 65L236.67 55L203.33 65L170 55L136.67 65L103.33 55L70 60L65 80L75 100L65 120L75 140L65 160L75 180L65 200L75 220L65 240L75 260L65 280L70 300L103.33 305L136.67 295L170 305L203.33 295L236.67 305L270 295L303.33 305L336.67 295L370 305L403.33 295L436.67 305L470 300Z"/>
-  <path class="holes" d="M70 138.64L456.8 138.64L470 125.44L470 234.56L456.8 221.36L70 221.36Z"/>
+  <path class="holes" d="M470 125.44L456.8 138.64L370.4 138.64L370.4 140.47L338 140.47L314.25 180L338 219.53L370.4 219.53L370.4 221.36L456.8 221.36L470 234.56Z"/>
   <path class="cutter" d="M370.4 142.64L374.8 138.64L700 138.64L710 159.32L700 180L710 200.68L700 221.36L374.8 221.36L370.4 217.36Z"/>
   <line class="hidden" x1="404" y1="66" x2="404" y2="294"/>
   <line class="hidden" x1="390.25" y1="66" x2="390.25" y2="294"/>
@@ -14,6 +14,6 @@
   <line class="arrow" x1="640" y1="116.64" x2="560" y2="116.64"/>
   <text class="label" x="500" y="262">.3760 reamer, through past</text>
   <text class="label" x="500" y="278">the part-off groove's place</text>
-  <line class="leader" x1="498" y1="258" x2="360" y2="221.36"/>
-  <circle class="leader-dot" cx="360" cy="221.36" r="2"/>
+  <line class="leader" x1="498" y1="258" x2="384" y2="210"/>
+  <circle class="leader-dot" cx="384" cy="210" r="2"/>
 </svg>

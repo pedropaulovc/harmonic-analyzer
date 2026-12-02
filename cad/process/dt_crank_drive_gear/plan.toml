@@ -23,9 +23,9 @@
 #   (cad/docs/machining-dfm.md, "Crossed crank pair"). The 3D probe proves
 #   the head's axis along X and its tilt on the arbor's grip, and sets X0 on
 #   the chamfered face; the cutter is zeroed itself: Z with a tooth's flat side on
-#   a leaf on the chamfered face's rim top, the blank's highest point (the head
-#   is tilted, so that point stands .4890 D + .0146 over the place where the
-#   cutter's plane must cross the axis, .07 from the chamfered face), Y with a
+#   a leaf on a 1-2-3 block whose top the probe reads against the rim's top
+#   (Op 200: the stub arbor's spacers and nut hang under the cutter and keep
+#   it off the rim), so its plane crosses the axis .07 from the chamfered face; Y with a
 #   tooth tip on a leaf on the outside. dt-crank-drive-gear-01-teeth cuts
 #   one space a run (rough .020 short, then the REF plunge) and ends; the
 #   operator indexes (A plate, 16 holes, 10 spaces) and runs it again, 64
@@ -50,7 +50,7 @@
 #   centre; the cut's arbor deflection above is .0001 at the blank.
 # - Each pass enters by Y with the cutter's centre at X-.33, .062 behind
 #   the parted face: its arc takes the parted face's corner in a radial
-#   infeed at 1.0 in/min, at most the plunge less 1.125 - (1.125^2 -
+#   infeed at .5 in/min, at most the plunge less 1.125 - (1.125^2 -
 #   .062^2)^.5 = .0017 there, on the form cutter's peripheral teeth (no end
 #   cutting; a centre in air would need X-.70, the edge then in the jaws),
 #   then feeds +X out past the chamfered face. The drill starts in a spot,
@@ -146,11 +146,15 @@ x_rim_in = -0.42                # the probe's touch on the rim's top, mid-width
 # the axis; the rim's top corner stands 1.377 over the crossing, so 1.45
 # over that Z0: the ball travels at Z1.70, .25 over it.
 probe_clear_z_in = 1.7
-# Its centre at the cutter's height for the X0 touch: the crest's touch
-# left the ball's centre .0146 over the cutter's Z0 (crest .312 over the
-# axis, the axis .28 under the crossing there, the ball .0561 over the 12°
-# crest), so X0 is read on the face where it is defined.
-x0_probe_z_in = 0.0146
+# Its centre at the cutter's height for the X0 touch (the 12° face's X drifts
+# tan 12° = .213 per inch of height). Op 160's Z0 is the grip's crest .15
+# from the jaws: the crest .3118 (.305 / c) over the axis, the axis .2754
+# (1.3217 s: 1.28 - .15 to the shoulder, .2617 - .07 on to the crossing)
+# under the crossing, the ball's bottom .0014 (r (1/c - 1)) over the sloped
+# crest. The crossing's height is then -.0378 and the 1/8 in ball's bottom
+# goes .0625 lower: the touch reads X0 on the face where it is defined.
+x0_probe_z_in = -0.1004
+probe_ball_r_in = 0.0625
 # Y0 the cutter's tooth tip .004 short of the outside (the first run's
 # allowance): with the tip on the .002 leaf it stands at Y.0020. The file
 # goes to the drawing's REF plunge, a rough pass .020 short of it first, each
@@ -189,7 +193,7 @@ axis_agree_in = 0.001
 # reads a 12° slope .0549 (1/c - 1) = .0012 high; the leaf adds .002. The
 # block's top is R - K under the rim's top, so with the cutter's flat side
 # on the leaf over it the cutter's plane stands at .5112 D - .0710 + w/2 -
-# (R - K): about 1.35 over Z0 at D 2.786 less R - K (about 2.3).
+# (R - K) over Z0: Op 200 types that sum.
 z_factor = 0.5112
 z_sub_in = 0.071
 # The span's answer to depth: W changes 2 sin 20° = .684 per unit of plunge,
@@ -422,7 +426,7 @@ instruction = "The 5/8 in 90° countersink in the tailstock chuck: feed it into 
 diagram = { file = "diagrams/csk.svg", alt = "To scale: the 5/8 in 90° countersink from the tailstock in the hole's mouth, the mouth Ø{{process.csk_mouth_aim_in:.3dot}} at the chamfered face." }
 settings = "lathe-csk-5-8-1018"
 cut_diameter_mm = 12.6
-inspection = "Mouth Ø{{process.csk_mouth_min_in:.3dot}}–{{process.csk_mouth_max_in:.3dot}}: the drawing's chamfer {{cad.bore_chamfer_min_in:.2dot}}–{{cad.bore_chamfer_max_in:.2dot}} on the Ø.3760 bore. Under: feed on. Over: face the end back .030 (Op 10's tool, a new Z0) and countersink again; there is stock for two such cuts."
+inspection = "Mouth Ø{{process.csk_mouth_min_in:.3dot}}–{{process.csk_mouth_max_in:.3dot}}: the drawing's chamfer {{cad.bore_chamfer_min_in:.2dot}}–{{cad.bore_chamfer_max_in:.2dot}} on the Ø.3760 bore. Under: feed on. Over: face the end back .030 (Op 10's tool, a new Z0) and countersink again, once only: the reamer's nose would reach the drill's point after a second. Over again: scrap; a new piece."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.csk_mouth_min_mm}}", "{{process.csk_mouth_max_mm}}"] }]
 
 [[setups.operations]]
@@ -444,7 +448,7 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Blade on centre, square. Spindle stopped: its chuck-side face on the faced end's rim, DRO Z set to its miked width ({{process.blade_width_in:.4dot}} nominal): the DRO reads its tailstock-side face. Plunge with that face at Z-{{process.part_z_in:.3dot}} to a Ø{{process.neck_dia_in:.2dot}} neck; every .10 deep, back out, cut once .010 toward the chuck, return. Spindle stopped: hacksaw through the neck in the groove, a hand under the blank."
+instruction = "Blade on centre, square. Spindle stopped: its chuck-side face on the faced end's rim and set the DRO Z to its miked width ({{process.blade_width_in:.4dot}} nominal): the DRO reads its tailstock-side face. Plunge with that face at Z-{{process.part_z_in:.3dot}} to a Ø{{process.neck_dia_in:.2dot}} neck; every .10 deep, back out, cut once .010 toward the chuck, return. Spindle stopped: hacksaw through the neck in the groove, a hand under the blank."
 diagram = { file = "diagrams/part.svg", alt = "To scale: the P1 blade's tailstock-side face at Z-{{process.part_z_in:.3dot}}, plunged to the Ø{{process.neck_dia_in:.2dot}} neck round the bore; the turned outside runs past the groove." }
 settings = "lathe-part-1018-3in"
 cut_diameter_mm = "{{cad.tips_dia_mm}}"
