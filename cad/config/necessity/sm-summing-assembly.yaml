@@ -21,19 +21,20 @@ necessity:
     kind: gap
     reason: "loose bar yaws the front mount; the hanger stack closes"
     source: >-
-      Owner rulings, quoted from where each is recorded.
-      #2144 item 11.3 (issue body): "11.3 OPEN, owner says the SM-02 knife mount is
-      overengineered: 1 pin, no notch exposing a pin, control pitch/yaw to the SM-03
-      trunnion"; then "11.3 (Pedro): S1."
-      #2334, owner ruling 2026-11-10 (Pedro), "option B1 with S1 and S2", adopting the
-      issue's option S2: "**S2** replace the 2 in pin with a named `GAUGE BAR Ø.4720
-      +.0000/−.0002 × 8.0` (a miked 12 mm g6 shaft); the mounts' outer faces are 7.40 in
-      apart."
-      Fit audit S6, owner ruling 2026-11-24: "S1, S2, S3, S4, S5, S6 all approved
-      (ticked)"; S6's make instruction (gauges.toml gauge-bar-0472x8): "TURN THE BAR
-      UNTIL IT SLIDES THROUGH BOTH MOUNTS; DIA .496 MIN".
-      #3203, owner, 2026-11-24: "Accepted when the bar is made; the assembly sheet says
-      nothing more".
+      Owner rulings, each quotation labelled with whose words it is.
+      #2144 item 11.3: the issue body's relay of what the owner said, "11.3 OPEN, owner
+      says the SM-02 knife mount is overengineered: 1 pin, no notch exposing a pin,
+      control pitch/yaw to the SM-03 trunnion"; the owner's pick as recorded there,
+      "11.3 (Pedro): S1."
+      #2334: issue #2334's option S2 as written in the issue, "**S2** replace the 2 in pin
+      with a named `GAUGE BAR Ø.4720 +.0000/−.0002 × 8.0` (a miked 12 mm g6 shaft); the
+      mounts' outer faces are 7.40 in apart.", selected by the owner's pick of 2026-11-10
+      (Pedro) as recorded in sm-knife-mount.yaml, "option B1 with S1 and S2".
+      Fit audit S6: the owner's acceptance of 2026-11-24 as recorded, "S1, S2, S3, S4, S5,
+      S6 all approved (ticked)"; S6's make instruction as gauges.toml gauge-bar-0472x8
+      records it, "TURN THE BAR UNTIL IT SLIDES THROUGH BOTH MOUNTS; DIA .496 MIN".
+      #3203: the owner's acceptance of 2026-11-24 as recorded, "Accepted when the bar is
+      made; the assembly sheet says nothing more".
       What fails loose (gauges.toml): "the .496 floor caps the bar's play at .0040 in the
       largest bore, the clearance the knife rock budget and the hanger-bolt stack
       charge" (sm_knife_mount_spec KNIFE_GAUGE_BAR_DIA_MIN_IN, KNIFE_GAUGE_BAR_LENGTH_IN).
