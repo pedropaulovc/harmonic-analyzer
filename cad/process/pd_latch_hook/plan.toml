@@ -71,7 +71,6 @@ standing = true
 title = "This job"
 rows = [
   ["Parts", "One hook. The sheet file also cuts a trial strip beside it, and the former file cuts the former's two die halves from the 1/2 x 6 bar. The trial strip is pressed in the former before the hook and gates it. Keep the strip and the halves with the hook."],
-  ["Temper", "H02 half hard, as the drawing calls for. The trial strip (Op 330) gates the dies on it before the hook is pressed."],
   ["Programs", "`cam:pd_latch_hook`: pd-latch-hook-01-sheet (Setup 2), pd-latch-hook-02-former (Setup 4), pd-latch-hook-03-holes (Setup 7). The same spoil plate, 1 in parallels and vise seat serve all three."],
 ]
 
@@ -709,9 +708,9 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/ear.svg", alt = "End view along the bend line, to scale: the flat hook gripped in the vise, the ear and arm between the jaws, the 3/32 drill's shank between the hook and the moving jaw at the jaw tops, its centre level with the mark at the jaw tops; the base standing up above the jaws, its bend over the shank to 91° arrowed. Below, the bent hook against the square." }
+diagram = { file = "diagrams/ear.svg", alt = "End view from the vise's left end, along the bend line, to scale: the flat hook gripped in the vise, the ear and arm between the jaws, the 3/32 drill's shank between the hook and the moving jaw at the jaw tops, its centre level with the mark at the jaw tops; the base standing up above the jaws, its bend over the shank to 91° arrowed. Below, the bent hook against the square." }
 inspection = [
-  "The ear's height {{cad.ear_top_height_min_in:.2dot}}–{{cad.ear_top_height_max_in:.2dot}} over the base's underside; the base {{cad.base_end_length_min_in:.2dot}}–{{cad.base_end_length_max_in:.2dot}} from the ear's outer face; the ear square to the base within 1°, read both ways at the ear's end: outside, no .011 feeler leaf enters between the square's blade and the ear's outer face; inside, no .010 leaf enters between the blade and the ear's inner face.",
+  "The ear's height {{cad.ear_top_height_min_in:.2dot}}–{{cad.ear_top_height_max_in:.2dot}} over the base's underside; the base {{cad.base_end_length_min_in:.2dot}}–{{cad.base_end_length_max_in:.2dot}} from the ear's outer face; the ear square to the base within 1°, read both ways at the ear's end: outside, no .010 feeler leaf enters between the square's blade and the ear's outer face; inside, no .010 leaf enters between the blade and the ear's inner face.",
 ]
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.ear_top_height_band_mm}}" },
@@ -719,7 +718,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "With the square and a marker, mark a line across the top bar {{process.ear_mark_from_end_mm:in.3dot}} from the ear's end (the end the arm hangs below): the bend starts there. Grip the hook in the vise, the ear and the arm between the jaws, the base standing up above them, the mark level with the jaw tops; lay the 3/32 drill's shank across the hook against the moving jaw's side, its centre level with the jaw tops, and close the vise on hook and shank."
+instruction = "With the square and a marker, mark a line across the top bar {{process.ear_mark_from_end_mm:in.3dot}} from the ear's end (the end the arm hangs below): the bend starts there. Grip the hook in the vise, the ear and the arm between the jaws, the base standing up above them, the mark level with the jaw tops; seen from the front (the moving jaw), the arm runs to the left of the ear. Lay the 3/32 drill's shank across the hook against the moving jaw's side, its centre level with the jaw tops, and close the vise on hook and shank."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -809,7 +808,7 @@ vise_hold = "other"
 beam = "other"
 diagram = { file = "diagrams/form.svg", alt = "From above, to scale: the two die halves on their parallels against the jaws as in Setup 5, the hook's arm on edge between the faces, the ear's lower edge on the square's blade across the halves' top ends and the base standing off past them. Below, the formed hook with its two caliper readings: across from the ear's outer face to the tab's far point, and along from the strip's top end to the tip." }
 inspection = [
-  "The hook, pressed: the ear's outer face to the tab's far point {{process.check_tip_x_min_mm:in.3dot}}–{{process.check_tip_x_max_mm:in.3dot}}; the strip's top end (the ear and base's edge opposite the arm) to the tip {{process.check_overall_min_mm:in.3dot}}–{{process.check_overall_max_mm:in.3dot}}. In these dies the two readings hold the drawing's formed values: roll start {{cad.roll_start_min_in:.2dot}}–{{cad.roll_start_max_in:.2dot}}, R{{cad.roll_radius_min_in:.2f}}–{{cad.roll_radius_max_in:.2f}}, R{{cad.tab_radius_min_in:.2dot}}–{{cad.tab_radius_max_in:.2dot}}, the far face {{cad.far_face_x_min_in:.2dot}}–{{cad.far_face_x_max_in:.2dot}} by {{cad.far_face_y_min_in:.2f}}–{{cad.far_face_y_max_in:.2f}}, the tab's end {{cad.tab_end_x_min_in:.2f}}–{{cad.tab_end_x_max_in:.2f}}.",
+  "The hook, pressed: the ear's outer face to the tab's far point {{process.check_tip_x_min_mm:in.3dot}}–{{process.check_tip_x_max_mm:in.3dot}}; the strip's top end (the ear and base's edge opposite the arm) to the tip {{process.check_overall_min_mm:in.3dot}}–{{process.check_overall_max_mm:in.3dot}}. These windows are the drawing's formed bands carried through these dies, no tighter: a reading outside one puts a printed value outside its band. In them the hook holds roll start {{cad.roll_start_min_in:.2dot}}–{{cad.roll_start_max_in:.2dot}}, R{{cad.roll_radius_min_in:.2f}}–{{cad.roll_radius_max_in:.2f}}, R{{cad.tab_radius_min_in:.2dot}}–{{cad.tab_radius_max_in:.2dot}}, the far face {{cad.far_face_x_min_in:.2dot}}–{{cad.far_face_x_max_in:.2dot}} by {{cad.far_face_y_min_in:.2f}}–{{cad.far_face_y_max_in:.2f}}, the tab's end {{cad.tab_end_x_min_in:.2f}}–{{cad.tab_end_x_max_in:.2f}}; the length window holds the roll start and the far face's height, and the drawing's (3.80) is not a limit.",
 ]
 gauge_checks = [
   { gauge = "calipers", band_mm = ["{{process.check_tip_x_min_mm}}", "{{process.check_tip_x_max_mm}}"] },
