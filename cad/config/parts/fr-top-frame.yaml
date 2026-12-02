@@ -3,9 +3,9 @@ fr-top-frame:
   # Owner rulings 2026-12-02 (#3891): Q18 A, a welded fabrication of nine
   # pieces of AISI 1018 cold-finished bar, superseding the gray-iron casting
   # of owner ruling 2026-11-10 (#2333 option a); Q21, welded at the
-  # makerspace, process-neutral, ER70S-6 filler, no preheat; Q54 d
-  # (provisional), no stress relief: every face roughed leaving .02,
-  # unclamped to let it move, then finished (Q22's fallback); Q23, one
+  # makerspace, process-neutral, ER70S-6 filler, no preheat; Q54 (final),
+  # no stress relief: every face roughed leaving .02, unclamped, rested
+  # overnight at room temperature, then finished; Q23, one
   # drawing with the pieces as items, AWS A2.4 weld symbols and a general
   # weld note (sheet 7).
   material: LOW-CARBON STEEL, AISI 1018 CF BAR, WELDED

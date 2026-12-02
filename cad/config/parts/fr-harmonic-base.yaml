@@ -5,9 +5,9 @@ fr-harmonic-base:
   # of AISI 1018 cold-finished bar and plate, the pocket's corners R.26 MAX
   # and the ribs .38, superseding owner ruling 2026-11-20 (#620: cast or
   # plate after the top frame's foundry quote); Q21, welded at the
-  # makerspace, process-neutral, ER70S-6 filler, no preheat; Q54 d
-  # (provisional), no stress relief: every face roughed leaving .02,
-  # unclamped to let it move, then finished (Q22's fallback); Q23, one
+  # makerspace, process-neutral, ER70S-6 filler, no preheat; Q54 (final),
+  # no stress relief: every face roughed leaving .02, unclamped, rested
+  # overnight at room temperature, then finished; Q23, one
   # drawing with the pieces as items, AWS A2.4 weld symbols and a general
   # weld note (sheet 6).  Every dimension with an as-welded end carries the
   # top frame's ±.03 (owner ruling B2, #2333); machined-to-machined

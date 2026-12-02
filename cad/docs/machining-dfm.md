@@ -1034,9 +1034,9 @@ Owner rulings 2026-12-02 (#3891) make both frame parts welded fabrications
 of AISI 1018 cold-finished bar and plate: Q18 A the top frame, nine pieces;
 Q19 A the base, seven pieces, pocket corners R.26 MAX; Q21 welded at a
 makerspace or on a borrowed machine, process-neutral (MIG default, ER70S-6
-or equivalent, no preheat); Q54 d (provisional) no stress relief, every
-machined face roughed leaving .02, unclamped to let it move, then finished
-(Q22's fallback b); Q23 one
+or equivalent, no preheat); Q54 (final, superseding Q22) no stress relief:
+every machined face roughed leaving .02, unclamped, rested overnight at room
+temperature, then finished; Q23 one
 drawing per weldment with the pieces as items, AWS A2.4 symbols and a
 general weld note (`_weld_notes.WELD_NOTES`). The gray-iron casting of owner
 ruling 2026-11-10 (#2333 option a) is superseded, and with it the draft
