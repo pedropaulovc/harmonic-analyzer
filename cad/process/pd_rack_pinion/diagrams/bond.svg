@@ -10,7 +10,7 @@
   <rect class="part-kept" x="346.2" y="98.12" width="11.25" height="303.75"/>
   <line class="centre-line" x1="150" y1="250" x2="740" y2="250"/>
   <text class="label" x="150" y="470">6 in 4-jaw on the backing plate's four edges (two jaws shown in section)</text>
-  <path class="fixture-vise" d="M357.45 250L388.95 232L447.45 232L447.45 218.5L740 218.5L740 281.5L447.45 281.5L447.45 268L388.95 268Z"/>
+  <path class="clamp" d="M357.45 250L388.95 232L447.45 232L447.45 218.5L740 218.5L740 281.5L447.45 281.5L447.45 268L388.95 268Z"/>
   <line class="arrow" x1="700" y1="198.5" x2="640" y2="198.5"/>
   <text class="label" x="440" y="110">MT3 dead centre in the tailstock quill:</text>
   <text class="label" x="440" y="126">its point in the blank's punch mark, snug</text>

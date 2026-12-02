@@ -603,8 +603,8 @@ fluid = "ream"
 # --- TEMPORARY: gear-cutting rows for shop/gears.toml (PR #4030) -------------
 # gears.toml is not on main yet (#4030 under review). These two rows render
 # the MHA-PD-06 and MHA-PD-10 travelers until it lands; at the rebase onto it
-# this block is deleted: gear-cutter-48dp-c360 is gears.toml's own row (its
-# feed asked raised to 4.0 in/min there, below), and gear-cutter-32dp-1018
+# this block is deleted: gear-cutter-48dp-c360 is gears.toml's own row (4.0
+# in/min there too since #4030's second commit), and gear-cutter-32dp-1018
 # moves into gears.toml with a Speeds line in its header ("32DP, Ø2-1/4,
 # 1018: 108 rpm = 64 ft/min (MHA-PD-10)").
 # Basis (gears.toml header): HSS form-relieved involute cutters, Machinery's
