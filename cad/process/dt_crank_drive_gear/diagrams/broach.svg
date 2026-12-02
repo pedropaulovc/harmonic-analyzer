@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 450" width="760" height="450" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, section across the blank through the bore, to scale at 150 px/in: the blank (Ø2.786, .2617 thick) chamfered face up on the arbor press's slotted plate (schematic, its slot .60 wide here); the 3/8 A collared bushing (collar and length schematic: Ø.68 x 1/8 collar, 1 in body) in the bore from above; the 1/16 A broach (1/8 body, its teeth .035 proud, drawn short) in the bushing's slot under the ram. T runs from the bore's far wall to the keyway's floor, dimensioned below. -->
+  <rect class="paper" x="0" y="0" width="760" height="450"/>
+  <text class="title" x="20" y="22">Setup 3, Op 110: the 1/16 broach through the bushing, one pass (to scale, 150 px/in)</text>
+  <rect class="fixture-plate" x="21.05" y="269.25" width="183.95" height="50"/>
+  <rect class="fixture-plate" x="295" y="269.25" width="183.95" height="50"/>
+  <rect class="part-kept" x="41.05" y="230" width="180.75" height="39.25"/>
+  <rect class="part-kept" x="278.2" y="230" width="180.75" height="39.25"/>
+  <rect class="clamp" x="199" y="211.25" width="102" height="18.75"/>
+  <rect class="clamp" x="221.8" y="230" width="56.4" height="150"/>
+  <rect class="cutter" x="259.45" y="121.25" width="24" height="178"/>
+  <rect class="cutter" x="207.7" y="81.25" width="105" height="40"/>
+  <text class="label" x="213.7" y="105.25">press ram</text>
+  <line class="arrow" x1="360" y1="80" x2="360" y2="130"/>
+  <text class="label" x="375" y="110">1/16 A broach, one pass, no shim</text>
+  <text class="label" x="41.05" y="216">chamfered face up</text>
+  <text class="label" x="375" y="180">3/8 A bushing, collar on the face</text>
+  <line class="leader" x1="373" y1="176" x2="295" y2="221"/>
+  <circle class="leader-dot" cx="295" cy="221" r="2"/>
+  <text class="label" x="335" y="353.25">the press's slotted plate: the bushing</text>
+  <text class="label" x="335" y="369.25">and the broach pass through its slot</text>
+  <line class="leader" x1="333" y1="349.25" x2="315" y2="299.25"/>
+  <circle class="leader-dot" cx="315" cy="299.25" r="2"/>
+  <line class="dims" x1="221.8" y1="404" x2="282.18" y2="404"/>
+  <line class="dims" x1="221.8" y1="384" x2="221.8" y2="410"/>
+  <line class="dims" x1="282.18" y1="303.25" x2="282.18" y2="410"/>
+  <text class="label" x="41.05" y="430">T {{cad.keyway_t_min_in:.4dot}}–{{cad.keyway_t_max_in:.4dot}}: from the bore's far wall to the keyway's floor</text>
+</svg>

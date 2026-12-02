@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 100 px/in: the finished gear from its chamfered face: the Ø2.786 tips, 64 tooth spaces as ticks down to the Ø2.617 root (schematic form), the Ø.3760 bore with its chamfer's Ø.496 mouth and the 1/16 keyway on +X to .2145 from the axis; the span over 7 teeth as a chord (.8356 long) at the tips. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 5: the finished gear, from its chamfered face (to scale, 100 px/in)</text>
+  <circle class="part-kept" cx="230" cy="210" r="139.3"/>
+  <line class="dims" x1="360.74" y1="203.58" x2="369.13" y2="203.16"/>
+  <line class="dims" x1="359.48" y1="190.79" x2="367.79" y2="189.56"/>
+  <line class="dims" x1="356.98" y1="178.19" x2="365.13" y2="176.15"/>
+  <line class="dims" x1="353.25" y1="165.9" x2="361.16" y2="163.07"/>
+  <line class="dims" x1="348.33" y1="154.03" x2="355.93" y2="150.44"/>
+  <line class="dims" x1="342.28" y1="142.7" x2="349.48" y2="138.39"/>
+  <line class="dims" x1="335.14" y1="132.02" x2="341.89" y2="127.02"/>
+  <line class="dims" x1="326.99" y1="122.09" x2="333.21" y2="116.45"/>
+  <line class="dims" x1="317.91" y1="113.01" x2="323.55" y2="106.79"/>
+  <line class="dims" x1="307.98" y1="104.86" x2="312.98" y2="98.11"/>
+  <line class="dims" x1="297.3" y1="97.72" x2="301.61" y2="90.52"/>
+  <line class="dims" x1="285.97" y1="91.67" x2="289.56" y2="84.07"/>
+  <line class="dims" x1="274.1" y1="86.75" x2="276.93" y2="78.84"/>
+  <line class="dims" x1="261.81" y1="83.02" x2="263.85" y2="74.87"/>
+  <line class="dims" x1="249.21" y1="80.52" x2="250.44" y2="72.21"/>
+  <line class="dims" x1="236.42" y1="79.26" x2="236.84" y2="70.87"/>
+  <line class="dims" x1="223.58" y1="79.26" x2="223.16" y2="70.87"/>
+  <line class="dims" x1="210.79" y1="80.52" x2="209.56" y2="72.21"/>
+  <line class="dims" x1="198.19" y1="83.02" x2="196.15" y2="74.87"/>
+  <line class="dims" x1="185.9" y1="86.75" x2="183.07" y2="78.84"/>
+  <line class="dims" x1="174.03" y1="91.67" x2="170.44" y2="84.07"/>
+  <line class="dims" x1="162.7" y1="97.72" x2="158.39" y2="90.52"/>
+  <line class="dims" x1="152.02" y1="104.86" x2="147.02" y2="98.11"/>
+  <line class="dims" x1="142.09" y1="113.01" x2="136.45" y2="106.79"/>
+  <line class="dims" x1="133.01" y1="122.09" x2="126.79" y2="116.45"/>
+  <line class="dims" x1="124.86" y1="132.02" x2="118.11" y2="127.02"/>
+  <line class="dims" x1="117.72" y1="142.7" x2="110.52" y2="138.39"/>
+  <line class="dims" x1="111.67" y1="154.03" x2="104.07" y2="150.44"/>
+  <line class="dims" x1="106.75" y1="165.9" x2="98.84" y2="163.07"/>
+  <line class="dims" x1="103.02" y1="178.19" x2="94.87" y2="176.15"/>
+  <line class="dims" x1="100.52" y1="190.79" x2="92.21" y2="189.56"/>
+  <line class="dims" x1="99.26" y1="203.58" x2="90.87" y2="203.16"/>
+  <line class="dims" x1="99.26" y1="216.42" x2="90.87" y2="216.84"/>
+  <line class="dims" x1="100.52" y1="229.21" x2="92.21" y2="230.44"/>
+  <line class="dims" x1="103.02" y1="241.81" x2="94.87" y2="243.85"/>
+  <line class="dims" x1="106.75" y1="254.1" x2="98.84" y2="256.93"/>
+  <line class="dims" x1="111.67" y1="265.97" x2="104.07" y2="269.56"/>
+  <line class="dims" x1="117.72" y1="277.3" x2="110.52" y2="281.61"/>
+  <line class="dims" x1="124.86" y1="287.98" x2="118.11" y2="292.98"/>
+  <line class="dims" x1="133.01" y1="297.91" x2="126.79" y2="303.55"/>
+  <line class="dims" x1="142.09" y1="306.99" x2="136.45" y2="313.21"/>
+  <line class="dims" x1="152.02" y1="315.14" x2="147.02" y2="321.89"/>
+  <line class="dims" x1="162.7" y1="322.28" x2="158.39" y2="329.48"/>
+  <line class="dims" x1="174.03" y1="328.33" x2="170.44" y2="335.93"/>
+  <line class="dims" x1="185.9" y1="333.25" x2="183.07" y2="341.16"/>
+  <line class="dims" x1="198.19" y1="336.98" x2="196.15" y2="345.13"/>
+  <line class="dims" x1="210.79" y1="339.48" x2="209.56" y2="347.79"/>
+  <line class="dims" x1="223.58" y1="340.74" x2="223.16" y2="349.13"/>
+  <line class="dims" x1="236.42" y1="340.74" x2="236.84" y2="349.13"/>
+  <line class="dims" x1="249.21" y1="339.48" x2="250.44" y2="347.79"/>
+  <line class="dims" x1="261.81" y1="336.98" x2="263.85" y2="345.13"/>
+  <line class="dims" x1="274.1" y1="333.25" x2="276.93" y2="341.16"/>
+  <line class="dims" x1="285.97" y1="328.33" x2="289.56" y2="335.93"/>
+  <line class="dims" x1="297.3" y1="322.28" x2="301.61" y2="329.48"/>
+  <line class="dims" x1="307.98" y1="315.14" x2="312.98" y2="321.89"/>
+  <line class="dims" x1="317.91" y1="306.99" x2="323.55" y2="313.21"/>
+  <line class="dims" x1="326.99" y1="297.91" x2="333.21" y2="303.55"/>
+  <line class="dims" x1="335.14" y1="287.98" x2="341.89" y2="292.98"/>
+  <line class="dims" x1="342.28" y1="277.3" x2="349.48" y2="281.61"/>
+  <line class="dims" x1="348.33" y1="265.97" x2="355.93" y2="269.56"/>
+  <line class="dims" x1="353.25" y1="254.1" x2="361.16" y2="256.93"/>
+  <line class="dims" x1="356.98" y1="241.81" x2="365.13" y2="243.85"/>
+  <line class="dims" x1="359.48" y1="229.21" x2="367.79" y2="230.44"/>
+  <line class="dims" x1="360.74" y1="216.42" x2="369.13" y2="216.84"/>
+  <circle class="hidden" cx="230" cy="210" r="130.9" fill="none"/>
+  <circle class="part-kept" cx="230" cy="210" r="24.8"/>
+  <circle class="paper" cx="230" cy="210" r="18.8"/>
+  <rect class="paper" x="230" y="206.88" width="21.45" height="6.25"/>
+  <text class="label" x="400" y="80">64 teeth, cut edges kept: burrs off the ends only</text>
+  <line class="leader" x1="398" y1="76" x2="316.59" y2="100.88"/>
+  <circle class="leader-dot" cx="316.59" cy="100.88" r="2"/>
+</svg>

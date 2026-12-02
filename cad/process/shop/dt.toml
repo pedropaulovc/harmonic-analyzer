@@ -178,6 +178,9 @@ description = "Malco smooth-finish slitting saw, 1 in diameter, .032 in thick, .
 diameter_mm = 25.4
 [tools.steady-rest-pm-1127]  # inventory fixtures.steady-rest-pm-1127
 description = "PM-1127VF-LB steady rest"
+[tools.blocks-123]  # inventory fixtures.blocks-123; MHA-DT-07's Z0 height transfer
+description = "1-2-3 block"
+short = "1-2-3 block"
 
 # --- Lathe settings for the drill-rod pins (MHA-DT-25, MHA-DT-29) ----------------
 # lathe-ar-o1 (O1 drill rod, annealed as supplied; the 1/8 in rod may be O1 or
@@ -729,3 +732,42 @@ material = "lathe-c675"
 rpm = 431
 feed = "0.44 in/min"
 fluid = "mill_hss"
+
+# --- MHA-DT-07 crank drive gear (cad/process/dt_crank_drive_gear/plan.toml) ---
+# The blank's bore from the tailstock: 23/64 through, the south mouth's
+# .06 X 45° chamfer with a 5/8 in 90° countersink (to buy: the owned 1/4 in
+# chamfer mills and the 3/8 in countersink stop short of the Ø.50 mouth),
+# then the .3760 reamer. Drilling and countersinking at lathe.toml's 1018
+# drilling row (60 ft/min); the reamer at half of it, fed slowly, withdrawn
+# turning.
+[tools.countersink-90-5-8]  # inventory tools.countersink-90-5-8
+description = "5/8 in 90° HSS single-flute countersink, 1/4 in shank"
+short = "countersink"
+diameter_mm = 15.875
+[settings.lathe-drill-23-64-1018]
+tool = "jig-drill-23-64"
+material = "lathe-1018-cold-finished"
+sfm = 60
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
+[settings.lathe-csk-5-8-1018]
+tool = "countersink-90-5-8"
+material = "lathe-1018-cold-finished"
+sfm = 60
+feed = "tailstock quill by hand, light; a turn's dwell at depth"
+fluid = "drill"
+# The Ø2.786 blank parted to its Ø1.30 neck with the P1 blade: 60 % of the
+# LMS HSS turning speed for 1018 (about 75 ft/min, as lathe.toml's
+# lathe-part-1018-large) is 103 rpm there; set 100.
+[settings.lathe-part-1018-3in]
+tool = "cutoff-blade-p1"
+material = "lathe-1018-cold-finished"
+rpm = 100
+feed = "cross-slide handwheel, steady; back out to clear chips"
+fluid = "form"
+[settings.lathe-ream-0376-1018]
+tool = "reamer-0376"
+material = "lathe-1018-cold-finished"
+sfm = 30
+feed = "tailstock quill by hand, slow and steady; withdraw with the spindle running"
+fluid = "ream"
