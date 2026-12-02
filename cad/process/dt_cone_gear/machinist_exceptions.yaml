@@ -4,3 +4,8 @@ machinist_exceptions:
     finding: "The cut stands .98-1.27 in past the dividing head's jaws with nothing under or on the work there (rule T9's about-1-in rigidity screen)"
     reason: "Owner ruling 2026-11-20 (Pedro), #2356, on this arbor and this setup: \"Option 2. #8-32 end, Ø.38 collar, purchased #8-32 nut under the root, no tail centre; the overhung compliance (1.85-2.59x the 64T setup, estimated 0.65-1.3x its deflection at the lighter 48 DP cut) is accepted.\" (cad/config/parts/dt-cone-gear-tl-round-arbor.yaml). The Ø1.75 cutter's centre must travel to the gear's back face, so the jaws cannot stand nearer than about 1.17 in to the free face; TL-07 has no centre hole to take the head's tail centre."
     kind: accept
+  - id: TV-002
+    where: "Setup 7 Holding and Ops 340-370: T012's and T018's teeth cut on the bar's end, the BS-0 jaw faces 1.25 from the free face, no tail centre"
+    finding: "The cut stands .96-1.25 in past the dividing head's jaws with nothing under or on the work there, joined to the jaws by the Ø.18 neck (rule T9's about-1-in rigidity screen)"
+    reason: "Owner ruling 2026-12-02 (Q57a): \"Accept. The gear is held on the bar's end as Q26 a ruled; the computed bending is .0005, and chatter would be caught by the over-pins readings.\""
+    kind: accept
