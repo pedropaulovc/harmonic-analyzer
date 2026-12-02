@@ -1887,7 +1887,9 @@ PIECES_FRONT_CENTER = (0.060, 0.170)
 JOINT_SECTION_SCALE = (2, 1)
 SLEEVE_SECTION_LETTER = "D"
 SLEEVE_SECTION_CENTER = (0.150, 0.165)
-SLEEVE_SECTION_CAPTION = (0.150, 0.088)
+# Top-centre of the caption, under the crank axis centerline's south end
+# (run cpp-bu-r1: at .088 that line ran 1.9 mm into the caption).
+SLEEVE_SECTION_CAPTION = (0.150, 0.080)
 PLUG_SECTION_LETTER = "E"
 PLUG_SECTION_CENTER = (0.300, 0.200)
 PLUG_SECTION_CAPTION = (0.300, 0.150)

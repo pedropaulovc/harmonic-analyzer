@@ -1189,3 +1189,20 @@ def test_pieces_sheet_labels_land_in_metal_of_their_item() -> None:
     plug_across = plug[0] * math.cos(incline) - plug[2] * math.sin(incline)
     assert pieces.SOCKET_FLOOR < plug_along < spec.CONE_BOSS_LENGTH / 2.0
     assert abs(plug_across) < spec.CONE_BOSS_DIA / 2.0
+
+
+def test_joint_section_captions_stand_clear_of_their_axis_lines() -> None:
+    """Run cpp-bu-r1: SECTION D-D's crank axis centerline ran into its caption.
+    Each caption's top stays 2 mm below the lowest end of its view's axis
+    line (the view centred on its box, 2:1)."""
+    scale = drawing.JOINT_SECTION_SCALE[0] / drawing.JOINT_SECTION_SCALE[1] / 1000.0
+    overshoot = drawing._CENTERLINE_OVERSHOOT_MM
+    z_mid = (spec.CRANK_BOSS_START_Z + spec.CRANK_BOSS_END_Z) / 2.0
+    crank_end = drawing.SLEEVE_SECTION_CENTER[1] - (spec.CRANK_BOSS_END_Z + overshoot - z_mid) * scale
+    assert drawing.SLEEVE_SECTION_CAPTION[1] + 0.002 < crank_end
+    reach = (spec.CONE_BOSS_LENGTH / 2.0 + overshoot) * math.cos(math.radians(spec.INCLINE_DEG))
+    cone_end = drawing.PLUG_SECTION_CENTER[1] - reach * scale
+    assert drawing.PLUG_SECTION_CAPTION[1] + 0.002 < cone_end
+    # Both captions stay above the sheet-2 notes and the item table.
+    assert drawing.SLEEVE_SECTION_CAPTION[1] - 0.008 > drawing.PIECE_NOTES_XY[1]
+    assert drawing.PLUG_SECTION_CAPTION[1] - 0.010 > drawing.ITEM_TABLE_TOP_LEFT[1]
