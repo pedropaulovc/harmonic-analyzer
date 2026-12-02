@@ -775,6 +775,9 @@ diameter_mm = 7.6708
 [tools.drill-31-64]  # Drills 31/64
 description = "31/64 (.4844 in) drill, 115-piece index"
 diameter_mm = 12.303125
+[tools.drill-13-32]  # Drills 13/32; MHA-PD and MHA-FR-05 (stud holes)
+description = "13/32 (.4062 in) drill, 115-piece index"
+diameter_mm = 10.31875
 [tools.reamer-4990]  # B-reamer-.4990
 description = ".4990 in HSS chucking reamer"
 short = ".4990 reamer"
@@ -878,11 +881,16 @@ short = "chamfer mill"
 diameter_mm = 6.35
 flute_length_mm = 3.175
 # MHA-DT-35 chamfers the #20 floor hole inside the Ø.275 pocket with it
-# (#3743); inventory tools.chamfer-mill-330ch-1-4-90.
+# (#3743); inventory tools.chamfer-mill-330ch-1-4-90. MHA-FR-05 chamfers
+# with it. Tool Alliance 330CH, solid carbide, 1/4 in, 90° included, 2
+# flutes, 2-1/2 in overall (Pacific Industrial Supply's listing, read
+# 2026-12-02: https://www.pacificindustrialsupply.com/uncategorized/86539291).
+# flute_length_mm: the 45° cone from the 1/4 in diameter to its point.
 [tools.chamfer-mill-330ch-1-4-90]
 description = "330CH 1/4 in 90° included 2-flute chamfer mill"
 short = "chamfer mill"
 diameter_mm = 6.35
+flute_length_mm = 3.175
 # The set McMaster-Carr sells as 4289A78 is Noga's SP1007 (owner 2026-11-23,
 # tool audit Q12: "the mcmaster kit sold is actually noga sp1007"; "check Noga
 # SP1007"). Noga_Deburring-2017.pdf (noga.com) p.53 lists the RD16.5

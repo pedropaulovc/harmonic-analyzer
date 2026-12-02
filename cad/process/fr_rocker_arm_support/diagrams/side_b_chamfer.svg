@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
+  <!-- Generated hand picture, 10.5 px/mm: section along X at Y0 through the +X end face, side B up: the pocket wall at 82.55 from the web face (6.35) to the slant (20.07 at Y0), the outline at 96.012; both rims chamfered 1.524 x 45°; the chamfer mill Ø6.35 with its point .508 inside the pocket wall and 2.032 under the rim. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="18">Op 240: side B's pocket rim chamfer, section along X at Y0 through the +X end face, side B up (enlarged 7x)</text>
+  <polygon class="part-kept" points="60.0,285.3 149.8,285.3 149.8,157.3 165.8,141.3 275.1,141.3 291.1,157.3 291.1,368.8 60.0,368.8"/>
+  <path class="cutter" d="M144.4 162.6L111.1 129.3L111.1 36.3L127.8 41.3L161.1 31.3L177.8 36.3L177.8 129.3Z"/>
+  <circle class="holes" cx="144.4" cy="99.3" r="9.0"/>
+  <line class="leader" x1="138.1" y1="93.0" x2="150.7" y2="105.6"/>
+  <line class="leader" x1="138.1" y1="105.6" x2="150.7" y2="93.0"/>
+  <text class="label" x="66.3" y="215.5">pocket B</text>
+  <text class="label" x="160.8" y="226.0">end face's rim</text>
+  <text class="label" x="66.3" y="331.0">web</text>
+  <text class="label" x="420.0" y="150.0">outline edge: chamfered first,</text>
+  <text class="label" x="420.0" y="166.0">in the same file</text>
+  <line class="leader" x1="416.0" y1="160.0" x2="284.8" y2="147.6"/>
+  <circle class="leader-dot" cx="284.8" cy="147.6" r="2.0"/>
+  <text class="label" x="420.0" y="52.0">1/4 in 90° chamfer mill, its point</text>
+  <text class="label" x="420.0" y="68.0">.080 under the rim, .020 off the wall</text>
+  <line class="leader" x1="416.0" y1="62.0" x2="181.8" y2="78.3"/>
+  <circle class="leader-dot" cx="181.8" cy="78.3" r="2.0"/>
+  <text class="label" x="420.0" y="102.0">its flank cuts the .06 x 45° chamfer</text>
+  <line class="leader" x1="416.0" y1="98.0" x2="157.1" y2="149.7"/>
+  <circle class="leader-dot" cx="157.1" cy="149.7" r="2.0"/>
+  <text class="label" x="240.0" y="380.0">circled cross: the mill feeds away from you (+Y), round the</text>
+  <text class="label" x="240.0" y="396.0">pocket rim anticlockwise seen from above</text>
+</svg>
