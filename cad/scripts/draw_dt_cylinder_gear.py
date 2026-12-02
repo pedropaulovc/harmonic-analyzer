@@ -61,7 +61,11 @@ from _gtol_planar import PlanarFace
 from _printed_limits import limits
 from dt_cylinder_gear_cam_root_spec import CAM_ROOT_R_MAX
 from dt_cylinder_gear_notes import BORE_FIT_CALLOUT, CAM_ROOT_NOTE, CAM_WALL_NOTE
-from dt_cylinder_gear_phase_band import CAM_CENTER_XY
+from dt_cylinder_gear_phase_band import (
+    CAM_CENTER_XY,
+    CAM_NOTCH_PHASE_DEG,
+    NOTCH_PHASE_TOLERANCE_DEG,
+)
 from dt_cylinder_gear_spec import (
     BORE_DIA,
     CAM_DIA,
@@ -184,7 +188,7 @@ requirement(
     "cam",
     kind="outside_cylinder",
     faces=(CylinderFace(CAM_DIA),),
-    requirements=("dia", "throw", "phase_tol_deg", "root_r_max", "wall_min"),
+    requirements=("dia", "throw", "phase_tol_deg", "root_r_max", "wall_min", "finish_ra"),
     fields={
         "at": (
             [CAM_X, CAM_Y, FACE_WIDTH],
@@ -203,13 +207,24 @@ requirement(
             ("ECCENTRICITY", "ECCENTRICITY_TOLERANCE_MM", *_PRINT),
         ),
         "throw_nominal": (_ECC, ("ECCENTRICITY",)),
-        # The lobe's direction to the notch's centreline, one tooth pitch.
-        "phase_tol_deg": (_spec.CAM_PHASE_TOLERANCE_DEG, ("CAM_PHASE_TOLERANCE_DEG",)),
-        "lobe_to_notch_deg": (2.0 * _spec.NOTCH_PHASE_DEG, ("NOTCH_PHASE_DEG",)),
+        # The lobe's direction to the notch's centreline, one tooth pitch:
+        # the native NotchPhase and the band it prints.
+        "phase_tol_deg": (
+            NOTCH_PHASE_TOLERANCE_DEG,
+            (("dt_cylinder_gear_phase_band", "NOTCH_PHASE_TOLERANCE_DEG"),),
+        ),
+        "lobe_to_notch_deg": (
+            CAM_NOTCH_PHASE_DEG,
+            (("dt_cylinder_gear_phase_band", "CAM_NOTCH_PHASE_DEG"),),
+        ),
         "root_r_max": (CAM_ROOT_R_MAX, (("dt_cylinder_gear_cam_root_spec", "CAM_ROOT_R_MAX"),)),
         "wall_min": (_spec.CAM_WALL_MIN_MM, ("CAM_WALL_MIN_MM",)),
+        "finish_ra": (
+            surface_finish_by_key(SURFACE_FINISHES, "cam_follower").roughness_um,
+            ("SURFACE_FINISHES",),
+        ),
     },
-    precision={"dia": _P["CamDia"], "throw": _P["CamCy"]},
+    precision={"dia": _P["CamDia"], "throw": _P["CamCy"], "phase_tol_deg": _P["NotchPhase"]},
 )
 # REAM THRU prints no band (the bought 3/8 ground shaft MHA-DT-13 is the
 # gauge); ``dia`` is what the .3760 reamer is expected to cut.
@@ -217,7 +232,7 @@ requirement(
     "bore",
     kind="hole",
     faces=(CylinderFace(BORE_DIA),),
-    requirements=("dia", "thru"),
+    requirements=("dia", "thru", "finish_ra"),
     fields={
         "at": ([0.0, 0.0, 0.0], ("BORE_DIA",)),
         "axis": ([0.0, 0.0, 1.0], ("BORE_DIA",)),
@@ -228,6 +243,10 @@ requirement(
         "nominal_dia": (BORE_DIA, ("BORE_DIA",)),
         "thru": (True, ("BORE_DIA",)),
         "process": ("ream", (("dt_cylinder_gear_notes", "BORE_FIT_CALLOUT"),)),
+        "finish_ra": (
+            surface_finish_by_key(SURFACE_FINISHES, "cylinder_gear_bore").roughness_um,
+            ("SURFACE_FINISHES",),
+        ),
     },
     precision={"dia": _P["BoreDia"]},
 )
@@ -239,6 +258,7 @@ requirement(
     faces=(
         PlanarFace((1.0, 0.0, 0.0), NOTCH_CENTER_X - _spec.NOTCH_WIDTH / 2.0),
         PlanarFace((-1.0, 0.0, 0.0), -(NOTCH_CENTER_X + _spec.NOTCH_WIDTH / 2.0)),
+        PlanarFace((0.0, 1.0, 0.0), NOTCH_FLOOR_RADIUS),
     ),
     requirements=("width_max", "depth"),
     fields={
