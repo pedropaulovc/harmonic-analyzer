@@ -19,5 +19,5 @@
   <text class="label" x="470" y="400">P1 parting blade</text>
   <line class="leader" x1="468.00" y1="396.00" x2="165.20" y2="410.00"/>
   <circle class="leader-dot" cx="165.20" cy="410.00" r="2.00"/>
-  <text class="label" x="20" y="420">the rim, tool side, 800 px/in; chuck to the left</text>
+  <text class="label" x="20" y="44">the rim, tool side, 800 px/in; chuck to the left</text>
 </svg>

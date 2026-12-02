@@ -63,7 +63,6 @@ title = "This job"
 rows = [
   ["Faces", "Back: the side faced first (Setup 2); the hub's back face is Z0 there. Front: the spigot's side (Setup 3). Both recesses, the spokes between them, are turned; the windows between the spokes are milled (Setup 4)."],
   ["Mates", "Axle MHA-MG-07 is the bore's gauge; the spigot is turned to drum MHA-MG-10's measured bore. Have both at the lathe."],
-  ["Tie holes", "TIE 1: the drawing's #60 WIRE TIE HOLE in the boss face beside the spigot, with its #50 counter-drill. TIE 2: its RADIAL WIRE TIE HOLE, drilled from the groove's bottom through the rim."],
   ["Stock", "The 3 in piece holds this {{process.slice_in:.2dot}} slice and MHA-DT-12-TL-01's 1.20 slice, and no spare of either. Saw this slice first: the saw's vise then holds 2 in of bar here and 1.20 there. A scrapped wheel needs another piece of the 4 in round."],
   ["Soft strips", "Setup 3: four strips of brass, copper or aluminium, {{process.strip_min_in:.3dot}}–{{process.strip_max_in:.3dot}} thick, about {{process.strip_width_in:.2dot}} x {{process.strip_length_in:.2dot}}, one between each jaw and the rim."],
 ]
@@ -534,7 +533,7 @@ diagram = { file = "diagrams/lathe-front-spigot.svg", alt = "To scale, a section
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.boss_dia_mm}}"
-inspection = "Boss Ø{{cad.boss_dia_min_in:.2dot}}–{{cad.boss_dia_max_in:.2dot}}, calipers. Spigot B − {{cad.spigot_diametral_clearance_max_in:.4dot}} to B − {{cad.spigot_diametral_clearance_min_in:.4dot}}, micrometer, two places 90° apart: the drawing's clearance in the drum's bore. The drum then slides on to the boss face."
+inspection = "Boss Ø{{cad.boss_dia_min_in:.2dot}}–{{cad.boss_dia_max_in:.2dot}}, calipers. Spigot B − {{cad.spigot_diametral_clearance_max_in:.4dot}} to B − {{cad.spigot_diametral_clearance_min_in:.4dot}}, micrometer, two places 90° apart: the drawing's clearance in the drum's bore. Over: another light pass, mike again. Under: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.boss_dia_band_mm}}" },
   { gauge = "telescoping-gauges-starrett-s579gz", band_mm = [12.7, 12.8016] },
@@ -563,7 +562,7 @@ gauge_checks = [
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spigot over B − {{cad.spigot_diametral_clearance_min_in:.4dot}} in Op 190: another light pass, mike again. Hub or spokes over in Op 210: chuck and indicate again (Holding, Op 140), touch the AR on the face to cut, take the excess off and measure again. Spigot under B − {{cad.spigot_diametral_clearance_max_in:.4dot}}, or hub or spokes under: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
+instruction = "Hub long in Op 210: chuck and indicate again (Holding, Op 140); face the excess off the spigot's face, then the same off the boss face so Op 170's step holds. Spokes thick: the AR along the bed as in Op 180, the excess off the front recess's floor. Then Op 210 again. Hub short or spokes thin: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
 
 # Setup 4 by the numbers (mm; Z from the spigot's face, down negative).
 # Grip: the spoil plate, 12.7 thick, stands on 25.4 parallels; the jaws are
@@ -590,14 +589,14 @@ instruction = "Spigot over B − {{cad.spigot_diametral_clearance_min_in:.4dot}}
 # each the depth below the spigot's face plus 5.0 for the chuck or the nose.
 [[setups]]
 machine_kind = "other"
-title = "CNC mill, wheel flat: TIE 1, the six windows, the clock dot"
+title = "CNC mill, wheel flat: the boss-face wire tie hole, the six windows, the clock dot"
 uses = ["probe", "spoil-plate", "tape", "ca-glue", "ca-accelerator"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels on the vise bed, one against each jaw; the spoil plate on them, its 6 in along the jaws, centred, gripped across its 5 in. The wheel back down on the plate, about central, bonded: blue tape on the plate, blue tape on the hub's back face and all round the rim's back face, thick CA between. The plate lies under the hub and the whole rim; the spokes stand {{cad.spokes_station_in:.2dot}} over it."
-datum = "Programs mg-magnifying-wheel-01-windows (T1–T4) and mg-magnifying-wheel-03-clock-point (T1) (`cam:mg_magnifying_wheel`). `G54`: X0 Y0 the spigot's axis (3D probe, Ops 250–260), +Y toward the fixed jaw; Z0 the spigot's face (Op 270). The wheel's clock on the plate is free: the file places TIE 1, the spokes and the dot together."
-diagram = { file = "diagrams/mill-flat.svg", alt = "To scale, a section across the jaws through the wheel's axis: the spoil plate on the parallels in the vise, the wheel back down on it, taped under the hub and the rim; the #50 drill in the drill chuck counter-drilling TIE 1 in the boss face beside the spigot." }
+datum = "Programs mg-magnifying-wheel-01-windows (T1–T4) and mg-magnifying-wheel-03-clock-point (T1) (`cam:mg_magnifying_wheel`). `G54`: X0 Y0 the spigot's axis (3D probe, Ops 250–260), +Y toward the fixed jaw; Z0 the spigot's face (Op 270). The wheel's clock on the plate is free: the file places the boss-face wire tie hole (on +Y, toward the fixed jaw), the spokes and the dot together."
+diagram = { file = "diagrams/mill-flat.svg", alt = "To scale, a section across the jaws through the wheel's axis: the spoil plate on the parallels in the vise, the wheel back down on it, taped under the hub and the rim; the #50 drill in the drill chuck counter-drilling the boss-face wire tie hole beside the spigot, on the fixed jaw's side." }
 envelope = "other"
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = 127.0, along_jaws_mm = 152.4, part_height_mm = "{{process.plate_thickness_mm}}", parallel_height_mm = "{{process.plate_parallel_mm}}", overhang_mm = [-3.1369, -3.1369], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.rim_dia_mm}}"], seat = "spoil plate", seat_mm = [0, "{{cad.rim_dia_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "wheel", kind = "part", area_mm2 = "{{process.bond_area_mm2}}", width_mm = "{{cad.rim_dia_mm}}" }] } }
@@ -641,7 +640,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-magnifying-wheel-01-windows (`M6 T1`, #2 centre drill, at least {{process.spot_out_min_in:.2dot}} out of the chuck so the chuck clears the spigot; set 1831): spot TIE 1 on the boss face Ø{{process.spot_dia_mm:in.3dot}} on its pilot's point, under the #50."
+instruction = "Run mg-magnifying-wheel-01-windows (`M6 T1`, #2 centre drill, at least {{process.spot_out_min_in:.2dot}} out of the chuck so the chuck clears the spigot; set 1831): spot the boss-face wire tie hole Ø{{process.spot_dia_mm:in.3dot}} on its pilot's point, under the #50."
 settings = "mg-wheel-spot-1018"
 milling_cuts = [
   { name = "tie spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 1831, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = [59.652] },
@@ -652,7 +651,7 @@ speed_kind = "spindle"
 tool = "drill-50"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T2` (#50, at least {{process.drill_50_out_min_in:.2dot}} out of the chuck; set 2800): counter-drill TIE 1 from its spot, its full diameter {{process.drill_50_full_mm:in.3dot}} below the boss face, pecks of {{process.drill_50_peck_mm:in.3dot}} with full retract."
+instruction = "Same file, `M6 T2` (#50, at least {{process.drill_50_out_min_in:.2dot}} out of the chuck; set 2800): counter-drill the wire tie hole from its spot, its full diameter {{process.drill_50_full_mm:in.3dot}} below the boss face, pecks of {{process.drill_50_peck_mm:in.3dot}} with full retract."
 settings = "mg-wheel-drill-50-1018"
 hole_depth_mm = "{{process.drill_50_full_mm}}"
 peck = { step_mm = 1.0, retract = "full" }
@@ -665,8 +664,8 @@ speed_kind = "spindle"
 tool = "drill-60"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T3` (#60, at least {{process.drill_60_out_min_in:.2dot}} out of the chuck; set 2800): TIE 1 through from the #50's point, pecks of {{process.drill_60_peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_60_past_mm:in.3dot}} past the hub's back face into the tape and the plate."
-diagram = { file = "diagrams/mill-tie1.svg", alt = "To scale, a section through TIE 1: the #60 drill down the #50 counter-drill and through the hub's back face into the tape and the spoil plate; the spigot beside it, the chuck above the spigot's face." }
+instruction = "Same file, `M6 T3` (#60, at least {{process.drill_60_out_min_in:.2dot}} out of the chuck; set 2800): the wire tie hole through from the #50's point, pecks of {{process.drill_60_peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_60_past_mm:in.3dot}} past the hub's back face into the tape and the plate."
+diagram = { file = "diagrams/mill-tie1.svg", alt = "To scale, a section across the jaws through the boss-face wire tie hole: the #60 drill down the #50 counter-drill and through the hub's back face into the tape and the spoil plate; the spigot beside it, the chuck above the spigot's face." }
 settings = "mg-wheel-drill-60-1018"
 # The #60's own hole is the 2.6 mm under the #50 counter-drill (the drawing's
 # counter-drill exists to keep it that short): from the #50's full diameter
@@ -693,7 +692,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "File ended, still bonded: each spoke's width at mid-length, halfway between the boss and the rim bore, with the calipers' jaw tips."
-inspection = "Each spoke {{process.spoke_mid_min_in:.2dot}}–{{process.spoke_mid_max_in:.2dot}} wide there, calipers: the drawing's {{cad.spokes_root_width_in:.2dot}} root and {{cad.spokes_tip_width_in:.2dot}} tip widths lie inside the boss and the rim, and their taper is {{process.spoke_mid_in:.2dot}} wide at mid-length. Fillets R{{cad.hub_fillets_radius_in:.2dot}} and R{{cad.rim_fillets_radius_in:.2dot}}, the spokes' 60° spacing, TIE 1's place, the drawing's {{cad.tie1_station_x_in:.2dot}} and {{process.tie1_y_in:.2dot}} from the bore, and its #50 depth {{cad.tie1_counter_drill_depth_min_in:.2dot}}–{{cad.tie1_counter_drill_depth_max_in:.2dot}}: not gauged, held by the file from Ops 250–270's zeros."
+inspection = "Each spoke {{process.spoke_mid_min_in:.2dot}}–{{process.spoke_mid_max_in:.2dot}} wide there, calipers: the drawing's {{cad.spokes_root_width_in:.2dot}} root and {{cad.spokes_tip_width_in:.2dot}} tip widths lie inside the boss and the rim, and their taper is {{process.spoke_mid_in:.2dot}} wide at mid-length. Fillets R{{cad.hub_fillets_radius_in:.2dot}} and R{{cad.rim_fillets_radius_in:.2dot}}, the spokes' 60° spacing, the boss-face wire tie hole's place, the drawing's {{cad.tie1_station_x_in:.2dot}} and {{process.tie1_y_in:.2dot}} from the bore, and its #50 depth {{cad.tie1_counter_drill_depth_min_in:.2dot}}–{{cad.tie1_counter_drill_depth_max_in:.2dot}}: not gauged, held by the file from Ops 250–270's zeros."
 gauge_checks = [
   { gauge = "calipers", band_mm = [5.588, 6.096] },
 ]
@@ -702,8 +701,8 @@ gauge_checks = [
 instruction = "If a spoke is over .24 in Op 320: run mg-magnifying-wheel-02-windows-again (`M6 T4`, the end mill alone, the same passes) as a spring pass and measure again. Under: the wheel is scrap; start again at Setup 1 with another piece of the bar (This job: Stock)."
 
 [[setups.operations]]
-instruction = "Run mg-magnifying-wheel-03-clock-point (`M6 T1`, the #2 centre drill, spindle off): it ends with the point over the rim's front face on TIE 2's clock line. Jog Z down until the point is a paper's thickness off the face; mark a fine dot on the face exactly under the point, in marker. Jog Z up."
-diagram = { file = "diagrams/mill-dot.svg", alt = "To scale, from above: the wheel on the plate, the centre drill's point over the rim's front face at the dot's place, {{cad.tie2_from_spoke_deg:g}}° round from a spoke; TIE 1 beside the spigot fixes which spoke." }
+instruction = "Run mg-magnifying-wheel-03-clock-point (`M6 T1`, the #2 centre drill, spindle off): it ends with the point over the rim's front face on the radial wire tie hole's clock line. Jog Z down until the point is a paper's thickness off the face; mark a fine dot on the face exactly under the point, in marker. Jog Z up."
+diagram = { file = "diagrams/mill-dot.svg", alt = "To scale, from above: the wheel on the plate, the centre drill's point over the rim's front face at the dot's place, {{cad.tie2_from_spoke_deg:g}}° round from a spoke; the boss-face wire tie hole beside the spigot fixes which spoke." }
 
 [[setups.operations]]
 instruction = "Free the wheel: slide a single-edge razor blade between the two tapes at the rim and work it round a little at a time until the wheel comes away; never lever it up by the rim. Peel the tape off the wheel back on itself, keeping the dot; acetone on a rag for any CA spot."
@@ -735,7 +734,7 @@ instruction = "Free the wheel: slide a single-edge razor blade between the two t
 # no spot; rapids at Z+5.0 over the rim's top, the highest thing in the vise.
 [[setups]]
 machine_kind = "other"
-title = "CNC mill, wheel on edge: TIE 2 through the rim"
+title = "CNC mill, wheel on edge: the radial wire tie hole through the rim"
 uses = ["probe", "blocks"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
@@ -775,7 +774,7 @@ speed_kind = "spindle"
 tool = "drill-60"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Run mg-magnifying-wheel-04-tie-2 (`M6 T3`, the #60 as Op 390 left it; set 2800): TIE 2 from the groove's bottom through the rim into the window, pecks of {{process.tie2_peck_mm:in.3dot}} with full retract, its full diameter {{process.tie2_past_mm:in.3dot}} past the rim bore. The groove cradles the point: no spot."
+instruction = "Run mg-magnifying-wheel-04-tie-2 (`M6 T3`, the #60 as Op 390 left it; set 2800): the radial wire tie hole from the groove's bottom through the rim into the window, pecks of {{process.tie2_peck_mm:in.3dot}} with full retract, its full diameter {{process.tie2_past_mm:in.3dot}} past the rim bore. The groove cradles the point: no spot."
 diagram = { file = "diagrams/mill-tie2.svg", alt = "To scale, the rim's top enlarged, a section across the jaws: the #60 drill in the R.024 groove's bottom, through the rim's {{process.tie2_wall_mm:in.3dot}} wall into the window, its full diameter {{process.tie2_past_mm:in.3dot}} past the rim bore." }
 settings = "mg-wheel-drill-60-1018"
 hole_depth_mm = 5.6
@@ -783,7 +782,7 @@ peck = { step_mm = 0.5, retract = "full" }
 milling_cuts = [
   { name = "tie 2 drill", kind = "drill", phase = "rough", cutter_dia_mm = 1.016, flutes = 2, rpm = 2800, feed_mm_min = "{{process.drill_60_feed_per_min_mm}}", stations_mm = [50.0] },
 ]
-inspection = "TIE 2: the #60 drill's shank passes through from the groove. Its clock {{cad.tie2_from_spoke_deg:g}}° ±{{cad.tie2_from_spoke_tol_deg:g}}° from the spoke: not gauged, held by the dot (Op 390)."
+inspection = "Radial wire tie hole: the #60 drill's shank passes through from the groove. Its clock {{cad.tie2_from_spoke_deg:g}}° ±{{cad.tie2_from_spoke_tol_deg:g}}° from the spoke: not gauged, held by the dot (Op 390)."
 gauge_checks = "other"
 
 [[setups]]
@@ -793,7 +792,7 @@ uses = ["deburr", "files", "primer", "enamel"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished wheel from the front and in section on its axis: the rim and its groove, the six spokes, the boss, the spigot and the bore, TIE 1 beside the spigot and TIE 2 through the rim; shaded, the surfaces the enamel covers." }
+diagram = { file = "diagrams/inspect.svg", alt = "The finished wheel from the front and in section on its axis: the rim and its groove, the six spokes, the boss, the spigot and the bore, the boss-face wire tie hole beside the spigot and the radial one through the rim; shaded, the surfaces the enamel covers." }
 vise_hold = "other"
 beam = "other"
 
@@ -803,7 +802,7 @@ tool = "files"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr: break every edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, no more: the smooth file on the rim's and the hub's edges, the scraper from the deburring set round each window on both sides and in both tie holes' mouths; a light stroke of the smooth file on the groove's two edges. Keep only the spigot's root as cut. Blow out the bore and both tie holes; wipe the dot off."
-inspection = "Axle MHA-MG-07 in the bore: still free, no shake. Drum MHA-MG-10 on the spigot: slides on, seats on the boss face (its clearance was miked in Op 190). The #60 drill's shank passes through TIE 1 and TIE 2."
+inspection = "Axle MHA-MG-07 in the bore: still free, no shake. Drum MHA-MG-10 on the spigot: slides on, seats on the boss face (its clearance was miked in Op 190). The #60 drill's shank passes through both wire tie holes."
 gauge_checks = "other"
 
 [[setups.operations]]

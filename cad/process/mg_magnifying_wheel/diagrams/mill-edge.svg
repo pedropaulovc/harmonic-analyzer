@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 62 px/in. Left, from the front, X to the right, the moving jaw and the two front blocks left out: the wheel on edge on the vise bed, the fixed jaw behind it, the two back 1-2-3 blocks standing 3 in tall behind the rim, one each side of the hub and clear of it, their tops .94 below the rim's top (support_below_top_in); the #60 drill in the drill chuck (schematic) over the rim's top at X0, the dot behind its point; the spokes either side of TIE 2's place. Right, a section across the jaws at X0, the operator's side at the left: jaw, block, rim, block, jaw; the hub and the spigot between the blocks (which stand beyond the section, each side of the hub), the drill in the groove. -->
+  <!-- Hand picture, to scale at 62 px/in. Left, from the front, X to the right, the moving jaw and the two front blocks left out: the wheel on edge on the vise bed, the fixed jaw behind it, the two back 1-2-3 blocks standing 3 in tall behind the rim, one each side of the hub and clear of it, their tops .94 below the rim's top (support_below_top_in); the #60 drill in the drill chuck (schematic) over the rim's top at X0, the dot behind its point; the spokes either side of the radial wire tie hole's place. Right, a section across the jaws at X0, the operator's side at the left: jaw, block, rim, block, jaw; the hub and the spigot between the blocks (which stand beyond the section, each side of the hub), the drill in the groove. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
   <text class="title" x="20" y="22">Setup 5: the wheel on edge between four 1-2-3 blocks in the vise, the #60 over the rim's top (to scale)</text>
   <rect class="clamp" x="56.43" y="285.29" width="387.38" height="109.71"/>
@@ -28,10 +28,10 @@
   <text class="label" x="20" y="136">the point</text>
   <line class="leader" x1="113.00" y1="132.00" x2="247.00" y2="158.23"/>
   <circle class="leader-dot" cx="247.00" cy="158.23" r="2.00"/>
-  <text class="label" x="20" y="150">back 1-2-3</text>
-  <text class="label" x="20" y="166">block, 3 in</text>
-  <text class="label" x="20" y="182">tall</text>
-  <line class="leader" x1="93.00" y1="178.00" x2="98.66" y2="229.00"/>
+  <text class="label" x="20" y="166">back 1-2-3</text>
+  <text class="label" x="20" y="182">block, 3 in</text>
+  <text class="label" x="20" y="198">tall</text>
+  <line class="leader" x1="93.00" y1="194.00" x2="98.66" y2="229.00"/>
   <circle class="leader-dot" cx="98.66" cy="229.00" r="2.00"/>
   <text class="label" x="452" y="250">fixed jaw,</text>
   <text class="label" x="452" y="266">behind</text>

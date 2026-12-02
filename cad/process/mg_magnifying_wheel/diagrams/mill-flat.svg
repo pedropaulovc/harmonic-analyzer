@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 80 px/in: a section across the jaws through the wheel's axis, the fixed jaw at the right: the spoil plate (1/2 in thick, gripped across its 5 in) on a 1 in parallel against each jaw, the jaw tops .27 over the plate's top; the wheel back down on the plate, blue tape and CA (tape_stack_mm, .011) under the hub and the rim; the section passes along two spokes. The #50 drill in the drill chuck (schematic) counter-drills TIE 1 in the boss face, .22 from the axis toward the fixed jaw and .38 nearer the viewer than the section, its full diameter .315 below the boss face (drill_50_full_mm). -->
+  <!-- Hand picture, to scale at 80 px/in: a section across the jaws through the wheel's axis, the fixed jaw at the right: the spoil plate (1/2 in thick, gripped across its 5 in) on a 1 in parallel against each jaw, the jaw tops .27 over the plate's top; the wheel back down on the plate, blue tape and CA (tape_stack_mm, .011) under the hub and the rim; the windows not yet cut. The #50 drill in the drill chuck (schematic) counter-drills the boss-face wire tie hole in the boss face, in the section's plane .439 from the axis toward the fixed jaw, its full diameter .315 below the boss face (drill_50_full_mm). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 4, Op 290: the wheel bonded to the spoil plate; the #50 counter-drills TIE 1 (section across the jaws, to scale)</text>
+  <text class="title" x="20" y="22">Setup 4, Op 290: the wheel bonded to the spoil plate; the #50 counter-drills the boss-face wire tie hole (section across the jaws, to scale)</text>
   <rect class="fixture-plate" x="50.00" y="212.61" width="400.00" height="40.00"/>
   <rect class="fixture-support" x="50.00" y="252.61" width="10.00" height="80.00"/>
   <rect class="fixture-support" x="440.00" y="252.61" width="10.00" height="80.00"/>
@@ -13,9 +13,9 @@
   <rect class="bond" x="202.76" y="211.73" width="94.49" height="2.38"/>
   <path class="part-kept" d="M242.46 150.00L230.00 150.00L230.00 178.35L202.75 178.35L202.75 192.55L111.42 192.55L111.42 186.26L92.52 186.26L92.52 196.94L95.36 198.86L92.52 200.78L92.52 211.46L111.42 211.46L111.42 205.15L202.75 205.15L202.75 211.74L242.46 211.74Z"/>
   <path class="part-kept" d="M257.54 150.00L270.00 150.00L270.00 178.35L297.25 178.35L297.25 192.55L388.58 192.55L388.58 186.26L407.48 186.26L407.48 196.94L404.64 198.86L407.48 200.78L407.48 211.46L388.58 211.46L388.58 205.15L297.25 205.15L297.25 211.74L257.54 211.74Z"/>
-  <path class="cutter" d="M264.80 76.00L270.40 76.00L270.40 203.54L267.60 205.23L264.80 203.54Z"/>
-  <rect class="cutter" x="217.60" y="56.00" width="100.00" height="20.00"/>
-  <line class="arrow" x1="289.60" y1="84.00" x2="289.60" y2="118.00"/>
+  <path class="cutter" d="M282.33 76.00L287.93 76.00L287.93 203.54L285.13 205.23L282.33 203.54Z"/>
+  <rect class="cutter" x="235.13" y="56.00" width="100.00" height="20.00"/>
+  <line class="arrow" x1="307.13" y1="84.00" x2="307.13" y2="118.00"/>
   <line class="centre-line" x1="250.00" y1="84.00" x2="250.00" y2="220.61"/>
   <line class="datum" x1="30.00" y1="150.00" x2="220.00" y2="150.00"/>
   <text class="datum-label" x="30" y="144">Z0 the spigot's face</text>
@@ -24,13 +24,13 @@
   <text class="label" x="500" y="70">drill chuck (schematic) over the</text>
   <text class="label" x="500" y="86">spigot: the #50 at least</text>
   <text class="label" x="500" y="102">{{process.drill_50_out_min_in:.2dot}} out of it</text>
-  <line class="leader" x1="498.00" y1="98.00" x2="315.60" y2="66.00"/>
-  <circle class="leader-dot" cx="315.60" cy="66.00" r="2.00"/>
-  <text class="label" x="500" y="150">#50 at TIE 1, in the boss face</text>
-  <text class="label" x="500" y="166">beside the spigot, {{process.drill_50_full_mm:in.3dot}} below</text>
+  <line class="leader" x1="498.00" y1="98.00" x2="333.13" y2="66.00"/>
+  <circle class="leader-dot" cx="333.13" cy="66.00" r="2.00"/>
+  <text class="label" x="500" y="150">#50 at the wire tie hole, in the boss</text>
+  <text class="label" x="500" y="166">face beside the spigot, {{process.drill_50_full_mm:in.3dot}} below</text>
   <text class="label" x="500" y="182">that face at full diameter</text>
-  <line class="leader" x1="498.00" y1="178.00" x2="270.40" y2="187.80"/>
-  <circle class="leader-dot" cx="270.40" cy="187.80" r="2.00"/>
+  <line class="leader" x1="498.00" y1="178.00" x2="287.93" y2="187.80"/>
+  <circle class="leader-dot" cx="287.93" cy="187.80" r="2.00"/>
   <text class="label" x="500" y="240">blue tape and CA under the rim</text>
   <text class="label" x="500" y="256">and the hub</text>
   <line class="leader" x1="498.00" y1="252.00" x2="398.03" y2="212.20"/>
@@ -39,5 +39,5 @@
   <text class="label" x="500" y="326">against each jaw</text>
   <line class="leader" x1="498.00" y1="322.00" x2="407.48" y2="231.51"/>
   <circle class="leader-dot" cx="407.48" cy="231.51" r="2.00"/>
-  <text class="label" x="500" y="370">section along two spokes</text>
+  <text class="label" x="500" y="370">the windows not yet cut</text>
 </svg>

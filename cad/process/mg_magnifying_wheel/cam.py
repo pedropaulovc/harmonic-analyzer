@@ -33,8 +33,8 @@ mg-magnifying-wheel-04-tie-2 drills #60 from the groove's bottom through the
 rim into the window.
 
 Work frames (G54). Setup 4, ``flat``: X0 Y0 the wheel's axis, Z0 the
-spigot's face, the front up: X the model's X, Y the model's -Y, Z the
-model's -Z. Setup 5, ``edge``: Z0 the rim's top on TIE 2's clock line, Z
+spigot's face, the front up (Z the model's -Z), turned ``FLAT_TURN_DEG``
+about the axis so the boss-face tie hole lies on +Y. Setup 5, ``edge``: Z0 the rim's top on TIE 2's clock line, Z
 along that line outward, Y the model's +Z (the spigot toward the operator),
 X0 the wheel's axis, Y0 the rim's mid-width.
 
@@ -95,6 +95,12 @@ CLEAR_MM = 5.0
 PECK_REENTRY_MM = 0.5
 # Steepest ramp the end mill takes into the spokes (see the module's rules).
 RAMP_MAX_DEG = 2.0
+# The flat frame is turned this far about the wheel's axis from the model's
+# X: one spoke pitch, so the six windows fall where they did and the
+# boss-face wire tie hole lands on the frame's +Y axis (within .001 in),
+# toward the fixed jaw, in the plane of the Setup 4 picture's section across
+# the jaws.
+FLAT_TURN_DEG = 60.0
 # The spokes' sketch: each spoke's root width is taken this far from the
 # axis and its tip width this far (mg_magnifying_wheel_geom SPOKE_X0,
 # SPOKE_X1: 1 mm inside the boss and 1 mm into the rim).
@@ -611,7 +617,16 @@ def context(
         raise ValueError("'tie spot' is not process.spot_dia_mm, under its drill")
 
     # TIE 1, in the flat frame (the model's Y turned over).
-    tie1 = (_r(g["tie1_xy"][0]), _r(-g["tie1_xy"][1]))
+    turn_c = math.cos(math.radians(FLAT_TURN_DEG))
+    turn_s = math.sin(math.radians(FLAT_TURN_DEG))
+
+    def flat_xy(x: float, y: float) -> tuple[float, float]:
+        """Model (x, y) in the flat frame: the front up, turned FLAT_TURN_DEG."""
+        return (_r(turn_c * x + turn_s * y), _r(turn_s * x - turn_c * y))
+
+    tie1 = flat_xy(*g["tie1_xy"])
+    if abs(tie1[0]) > 0.05 or tie1[1] <= g["spigot_r"]:
+        raise ValueError("the boss-face tie hole is not on the flat frame's +Y axis")
     tie1_r = math.hypot(*tie1)
     if not g["spigot_r"] + CENTRE_DRILL["body_mm"] / 2 < tie1_r < g["boss_r"] - d50 / 2:
         raise ValueError("TIE 1 does not lie on the boss face clear of the spigot")
@@ -783,7 +798,7 @@ def context(
     dot_r = p["dot_radius_in"] * IN
     if not g["rim_bore_r"] + 1.0 < dot_r < g["rim_r"] - 1.0:
         raise ValueError("process.dot_radius_in is not on the rim's front face")
-    dot = (_r(dot_r * math.cos(-clock)), _r(dot_r * math.sin(-clock)))
+    dot = flat_xy(dot_r * math.cos(clock), dot_r * math.sin(clock))
     _agree_in(plan, "dot_below_top_in", g["rim_r"] - dot_r)
     # The Z touch lies on the spigot's face between the bore and the edge.
     ball = _shop_tool(plan, shop, "probe")["diameter_mm"]
@@ -829,7 +844,7 @@ def context(
     frames = {
         "flat": {
             "origin": [0.0, 0.0, g["spigot_face"]],
-            "axes": [[1, 0, 0], [0, -1, 0], [0, 0, -1]],
+            "axes": [[turn_c, turn_s, 0], [turn_s, -turn_c, 0], [0, 0, -1]],
         },
         "edge": {
             "origin": [g["rim_r"] * c, g["rim_r"] * s, 0.0],

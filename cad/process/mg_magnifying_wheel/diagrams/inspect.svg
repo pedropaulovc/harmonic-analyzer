@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 70 px/in. Left, the finished wheel from the front: the rim, the six spokes and windows, the boss, the spigot and the bore, TIE 1 beside the spigot, TIE 2's place on the rim. Right, a section on the axis, along a spoke above the axis and through a window below it: the rim and its groove, the spokes' web, the boss, the spigot, the bore; heavy lines mark the masked, bare surfaces: the bore, the spigot, the hub's two end faces, the rim's O.D. and its groove. Everything else takes the black enamel. -->
+  <!-- Hand picture, to scale at 70 px/in. Left, the finished wheel from the front: the rim, the six spokes and windows, the boss, the spigot and the bore, the boss-face wire tie hole beside the spigot, the radial wire tie hole's place on the rim. Right, a section on the axis, along a spoke above the axis and through a window below it: the rim and its groove, the spokes' web, the boss, the spigot, the bore; heavy lines mark the masked, bare surfaces: the bore, the spigot, the hub's two end faces, the rim's O.D. and its groove. Everything else takes the black enamel. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 6: the finished wheel; heavy lines, the surfaces left bare (from the front and in section, to scale)</text>
   <circle class="part-kept" cx="250.00" cy="215.00" r="137.80"/>
@@ -13,15 +13,17 @@
   <circle class="hidden" cx="250.00" cy="215.00" r="41.34"/>
   <circle class="hidden" cx="250.00" cy="215.00" r="17.50"/>
   <circle class="paper" cx="250.00" cy="215.00" r="6.59"/>
-  <circle class="cutter" cx="276.60" cy="199.60" r="2.00"/>
-  <circle class="cutter" cx="149.22" cy="121.02" r="2.50"/>
-  <text class="label" x="20" y="380">TIE 2, through</text>
-  <text class="label" x="20" y="396">the rim</text>
-  <line class="leader" x1="113.00" y1="392.00" x2="149.22" y2="121.02"/>
-  <circle class="leader-dot" cx="149.22" cy="121.02" r="2.00"/>
-  <text class="label" x="20" y="60">TIE 1</text>
-  <line class="leader" x1="59.00" y1="56.00" x2="276.60" y2="199.60"/>
-  <circle class="leader-dot" cx="276.60" cy="199.60" r="2.00"/>
+  <circle class="cutter" cx="249.96" cy="184.26" r="2.00"/>
+  <circle class="cutter" cx="118.23" cy="255.29" r="2.50"/>
+  <text class="label" x="20" y="380">radial wire tie</text>
+  <text class="label" x="20" y="396">hole, through</text>
+  <text class="label" x="20" y="412">the rim</text>
+  <line class="leader" x1="113.00" y1="408.00" x2="118.23" y2="255.29"/>
+  <circle class="leader-dot" cx="118.23" cy="255.29" r="2.00"/>
+  <text class="label" x="20" y="60">boss-face wire</text>
+  <text class="label" x="20" y="76">tie hole</text>
+  <line class="leader" x1="113.00" y1="72.00" x2="249.96" y2="184.26"/>
+  <circle class="leader-dot" cx="249.96" cy="184.26" r="2.00"/>
   <path class="part-kept" d="M492.99 208.41L492.99 197.50L517.80 197.50L517.80 173.66L530.23 173.66L530.23 93.74L524.72 93.74L524.72 77.21L534.06 77.21L535.74 79.69L537.42 77.21L546.77 77.21L546.77 93.74L541.25 93.74L541.25 173.66L547.01 173.66L547.01 208.41Z"/>
   <path class="part-kept" d="M492.99 221.59L492.99 232.50L517.80 232.50L517.80 256.34L547.01 256.34L547.01 221.59Z"/>
   <path class="part-kept" d="M524.72 336.26L524.72 352.79L534.06 352.79L535.74 350.31L537.42 352.79L546.77 352.79L546.77 336.26Z"/>
