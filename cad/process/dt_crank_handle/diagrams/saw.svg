@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" font-family="sans-serif" font-size="13">
+  <!-- Hand picture: from above, to scale at 100 px/in: the 1-1/2 in square oak blank in the bench vise's soft jaws (schematic), the 4.25 piece (process.blank_length_in) marked off its end; the hacksaw's blade drawn 3 px. -->
+  <rect class="paper" x="0" y="0" width="760" height="230"/>
+  <text class="title" x="20" y="22">Setup 1, Op 10: a {{process.blank_length_in:.2dot}} piece off the oak square, from above (to scale)</text>
+  <rect class="clamp" x="470" y="40" width="130" height="35"/>
+  <rect class="clamp" x="470" y="225" width="130" height="0"/>
+  <rect class="clamp" x="470" y="187" width="130" height="35"/>
+  <text class="label-on-clamp" x="476" y="62">bench vise, soft jaws</text>
+  <rect class="part-kept" x="30" y="56" width="425" height="150"/>
+  <rect class="part-rest" x="458" y="56" width="175" height="150"/>
+  <rect class="cutter" x="455" y="36" width="3" height="186"/>
+  <text class="label" x="40" y="100">the piece, {{process.blank_length_in:.2dot}} long: grain along it</text>
+  <text class="label" x="300" y="30">hacksaw, on the waste side of the line</text>
+</svg>

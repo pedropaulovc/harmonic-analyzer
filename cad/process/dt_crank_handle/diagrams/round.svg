@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
+  <!-- Hand picture: from above (the cross-slide at the bottom), to scale at 150 px/in: the 1-1/2 in square oak piece in the 4-jaw, 1.25 in the jaws (cut at a break) and 3.00 out (process.stickout_in), the butt end to the right. The chuck is schematic; tools' bodies end in break lines. The MT3 dead centre's cone in the counterbore's mouth (schematic); the piece roughed round Ø.90 for 2.45 from the butt end. -->
+  <rect class="paper" x="0" y="0" width="760" height="380"/>
+  <text class="title" x="20" y="22">Setup 2, Op 100: the AR tool turns the square round, the dead centre in (to scale)</text>
+  <rect class="clamp" x="30" y="31.5" width="120" height="46"/>
+  <rect class="clamp" x="30" y="302.5" width="120" height="46"/>
+  <rect class="fixture-vise" x="4" y="11.5" width="26" height="357"/>
+  <text class="label-on-clamp" x="34" y="47.5">4-jaw</text>
+  <path class="part-kept" d="M0 77.5L232.5 77.5L232.5 302.5L0 302.5Z"/>
+  <path class="part-kept" d="M232.5 122.5L600 122.5L600 257.5L232.5 257.5Z"/>
+  <line class="centre-line" x1="-15" y1="190" x2="690" y2="190"/>
+  <path class="clamp" d="M580.5 190L602.5 177L650.5 172L650.5 208L602.5 203Z"/>
+  <text class="label" x="608" y="236">dead centre in the</text>
+  <text class="label" x="608" y="252">counterbore's mouth</text>
+  <path class="hidden" d="M600 156.18L549 156.18L549 223.82L600 223.82"/>
+  <path class="hidden" d="M600 177.93L240 177.93M600 202.07L240 202.07"/>
+  <path class="cutter" d="M420 257.5L448 305.5L392 305.5Z"/>
+  <line class="arrow" x1="490" y1="319.5" x2="420" y2="319.5"/>
+  <text class="label" x="220" y="372.5">AR tool, toward the chuck: Ø{{process.rough_dia_in:.2dot}} to Z-{{process.rough_end_z_in:.2dot}}</text>
+  <line class="datum" x1="600" y1="37.5" x2="600" y2="71.5"/>
+  <text class="datum-label" x="606" y="49.5">Z0</text>
+</svg>

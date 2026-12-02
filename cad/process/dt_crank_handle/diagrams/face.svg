@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
+  <!-- Hand picture: from above (the cross-slide at the bottom), to scale at 150 px/in: the 1-1/2 in square oak piece in the 4-jaw, 1.25 in the jaws (cut at a break) and 3.00 out (process.stickout_in), the butt end to the right. The chuck is schematic; tools' bodies end in break lines. The AR tool (60° insert, schematic size) on the end's corner, facing toward the axis. -->
+  <rect class="paper" x="0" y="0" width="760" height="380"/>
+  <text class="title" x="20" y="22">Setup 2, Op 20: the AR tool faces the butt end (to scale)</text>
+  <rect class="clamp" x="30" y="31.5" width="120" height="46"/>
+  <rect class="clamp" x="30" y="302.5" width="120" height="46"/>
+  <rect class="fixture-vise" x="4" y="11.5" width="26" height="357"/>
+  <text class="label-on-clamp" x="34" y="47.5">4-jaw</text>
+  <path class="part-kept" d="M0 77.5L600 77.5L600 302.5L0 302.5Z"/>
+  <line class="centre-line" x1="-15" y1="190" x2="690" y2="190"/>
+  <path class="cutter" d="M600 302.5L628 350.5L572 350.5Z"/>
+  <line class="arrow" x1="640" y1="322.5" x2="640" y2="196"/>
+  <line class="datum" x1="600" y1="37.5" x2="600" y2="71.5"/>
+  <text class="datum-label" x="606" y="49.5">Z0: the butt end, faced</text>
+  <text class="label" x="170" y="17.5">{{process.stickout_in:.2dot}} out of the jaws</text>
+</svg>

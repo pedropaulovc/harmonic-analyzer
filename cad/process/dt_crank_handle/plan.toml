@@ -1,45 +1,440 @@
-# Placeholder process plan (owner 2026-11-19): the tools this part needs, from
-# quotes-2026-11-17-rev3.xlsx, until its traveler is written. Not enrolled in
-# _process_plans.TRAVELER_STEMS; see cad/process/README.md, "Placeholder plans".
+# Crank handle MHA-DT-08, one off, white oak, turned on the manual
+# PM-1127VF-LB metal lathe from a 1-1/2 in turning square (owner ruling
+# 2026-12-01, placeholder-traveler question 1, option A: the metal lathe, not
+# a wood lathe; the blank, the ink, the varnish and the 320 paper to buy).
+# Order of manufacture: MHA-DT-34 (its N hole is read here for the tenon)
+# first; this handle; then MHA-DT-35, turned to the counterbore read here.
+# - Setup 1, bench: a 4.25 piece sawn off the square.
+# - Setup 2, lathe, 4-jaw on the square, 3.00 out (2 x the 1.5 square), the
+#   butt end out, Z0 the faced butt end. While the piece is stiff: the
+#   counterbore (1/4 end mill plunged from the tailstock, then the 3/16 end
+#   mill in the AXA No. 2 boring holder, as MHA-DT-35's pocket is cut) and
+#   the #20 bore drilled from its floor past the part-off place. Then the
+#   MT3 dead centre's cone in the counterbore's mouth carries every turning
+#   cut: the square roughed round, the profile stepped to a table of
+#   diameters .10 apart (.02 over the profile), the tenon turned to the
+#   ferrule's hole, its root relieved, the steps blended to the profile with
+#   the smooth file and the 220 roll, and the handle parted at the tenon's
+#   end to a ring round the bore and sawn off.
+# - Setup 3, bench: the tenon's end flatted, edges broken, the sizes read.
+# - Setup 4, bench: the drawing's finish (P220, India ink, three coats of
+#   satin wiping varnish with P320 between; bore, tenon and counterbore
+#   masked).
+# The drawing's radii are references (the tangencies fix them); the profile
+# is accepted on its printed diameters at their stations.
+#
+# Speeds: oak has no prechips material, so every lathe op states its rpm.
+# Turning: Dale Nish's rule (rpm x diameter in inches between 6,000 and
+# 9,000; "Selecting a Safe Lathe Speed", Hill Country Turners,
+# https://hillcountryturners.org/Projects/Lathespeed.pdf, read 2026-12-01)
+# asks 2,800 or more of the 2.12 corners and far more of the Ø.83 round: the
+# lathe's 2200 top speed is under it, and the square is roughed at 1200
+# until it runs round (the author's choice, on the page's "start slow").
+# Drilling: WOOD Magazine, "Drilling and Boring Tools"
+# (https://www.woodmagazine.com/woodworking-tips/techniques/drilling-boring/drilling-and-boring-tools,
+# read 2026-12-01): twist drills in hardwood, to 3/16 in 3,000 rpm, to 3/8
+# in 1,500; the #20 (.161) and the 1/4 end mill take 1500.
 title = "Crank Handle"
-part = "MHA-DT-08 Crank Handle"
-revision = "placeholder"
-material = "FAS white oak, clear, straight grain along axis; 6-8% MC"
-stock = "To be written"
+part = "{{cad.drawing_number}}"
+revision = "{{cad.revision}}"
+material = "White oak, 1-1/2 in turning square, grain along its length (drawing: {{cad.material_name}})"
+stock = "Qty {{process.quantity:g}}. One {{process.blank_length_in:.2dot}} in piece of the 1-1/2 in square, kiln-dried, clear and straight-grained."
 shop = "../shop"
+stock_refs = ["white-oak-square-1-1-2"]
+material_key = "white-oak"
+
+standing = true
+
+[[notes]]
+title = "This job"
+rows = [
+  ["Make first", "MHA-DT-34, the ferrule: Op 130 turns the tenon to its hole. MHA-DT-35, the butt cup, is made after: its body is turned to the counterbore this sheet records as C."],
+  ["Oak", "Dry cuts only: no oil or coolant touches the oak, and the hands stay clean of oil. Vacuum the dust and chips off the ways when the job is done."],
+  ["Ends", "The butt end is out of the chuck and is Z0; the tenon is cut beside the chuck. The drawing's stations read from the tenon's end, 2.20 from the butt end."],
+]
+
+[cad]
+file = "../../out/features/dt_crank_handle/features.toml"
+adapter = "drilled_block"
+part = "dt-crank-handle"
+
+[parameters]
+quantity = 1
+# The piece (stock_fit: envelope X the axis): the 2.20 handle, 1.25 in the
+# jaws and .80 between the jaws and the tenon's end for the blade.
+blank_x_in = 4.25
+blank_y_in = 1.5
+blank_z_in = 1.5
+blank_length_in = 4.25
+square_in = 1.5
+stickout_in = 3.0
+grip_in = 1.25
+face_allowance_in = 0.03
+# The counterbore: plunged .34 (the drawing's reference depth), its floor
+# read as D; bored from the end mill's .250 to the drawing's reference .451
+# in passes of .020 a side, the last .0105.
+counterbore_depth_in = 0.34
+counterbore_aim_in = 0.451
+bore_pass_in = 0.02
+# The #20 drill's point from the butt end: 2.20, the blade's 1/16 and .14
+# more, so the bore is through before the parting ring is sawn. The drill
+# stands at least 2.5 out of the chuck (its 3-1/4 length less a .7 grip
+# gives 2.55), and its flutes (2-3/16) reach the floor from the point.
+drill_depth_in = 2.4
+drill_out_in = 2.5
+drill_peck_in = 0.15
+# Turning: the square roughed round to Ø.90 for 2.45 from the butt end; the
+# profile's steps (step table below); the shoulder 2.00 and the tenon's end
+# 2.20 from the butt end.
+rough_dia_in = 0.9
+rough_end_z_in = 2.45
+shoulder_z_in = 2.0
+tenon_end_z_in = 2.28
+part_z_in = 2.2
+part_ring_dia_in = 0.22
+step_over_in = 0.02
+# Where the drawing's diameters are read, from the butt end (Z0): the
+# stations print from the tenon's end, 2.20 from it.
+waist_z_in = 1.81
+peak_z_in = 0.63
+# Blending: file and abrasive at this speed.
+blend_rpm = 1200
 
 [[tools]]
-id = "drill-25"
-name = "#25 drill"
-ref = "drill-25"  # Drills #25
+id = "hacksaw"
+name = "Hacksaw, 12 in, 24 TPI"
+ref = "hacksaw-12"
 
 [[tools]]
-id = "pin-gauges"
-name = "Pin gauges .011-.500"
-ref = "pin-gauges"  # A1-pin-set-061-250, A1-pin-set-061-500-combined
+id = "soft-jaws"
+name = "Bench vise soft jaws"
+ref = "soft-jaws-aluminium-5"
 
 [[tools]]
-# Owner ruling 2026-11-23, tool audit Q14: "DRILL #20" (it was a .1610
-# reamer). The handle's bore is a plain #20 drilled hole at DRILLED HOLES,
-# .1610-.1650 (D26). Nothing reads the bore: MHA-DT-32's shoulder is turned
-# to its own .1535-.1585 (owner ruling 2026-11-24, fit audit question 14:
-# "limits .1535-.1585"; delegated ruling 2026-11-25 (Main), no precedent;
-# owner review #2144 (D35: MHA-DT-32's shoulder keeps owner Q14's
-# .1535-.1585 as a necessity band; Q14's trial retired with D26)), clearing
-# the smallest bore by .0025.
+id = "ar"
+name = "AR turning tool"
+short = "AR turning tool"
+ref = "lathe-ar-tcmt-hfp"
+
+[[tools]]
+id = "centre"
+name = "No. 3 carbide centre drill"
+ref = "centre-drills-carbide-60"
+
+[[tools]]
+id = "end-mill"
+name = "1/4 in 3-flute carbide square end mill, in the tailstock drill chuck"
+ref = "endmill-carbide-3fl-1-4"
+
+[[tools]]
+id = "bore-em"
+name = "3/16 in 3-flute carbide square end mill, in the AXA No. 2 boring holder"
+ref = "endmill-carbide-3fl-3-16"
+
+[[tools]]
+id = "telescoping"
+name = "Telescoping gauges"
+ref = "telescoping-gauges-starrett-s579gz"
+
+[[tools]]
 id = "drill-20"
-name = "#20 drill"
-ref = "drill-20"  # Drills #20: #20 DRILL THRU
+name = "#20 (.161 in) drill"
+ref = "drill-20"
 
 [[tools]]
-id = "boring-bars-meda-6045000"
-name = "Lathe boring bars"
-ref = "boring-bars-meda-6045000"  # drawing cross-check 2026-11-19; #3743: (.451) butt counterbore to the measured mate
+id = "dead-centre"
+name = "MT3 dead centre"
+ref = "dead-centre-mt3"
+
+[[tools]]
+id = "wax"
+name = "Paste wax"
+ref = "paste-wax"
+
+[[tools]]
+id = "sharp"
+name = "Sharp-nose tool"
+description = "Sharp-nose tool: lathe turning tool, nose radius .004 in or less, tip under .016 wide"
+ref = "lathe-tool-sharp-nose"
+
+[[tools]]
+id = "file"
+name = "Smooth file"
+short = "smooth file"
+ref = "jig-files"
+
+[[tools]]
+id = "roll-220"
+name = "220 grit sanding roll"
+ref = "sanding-roll-220"
+
+[[tools]]
+id = "part"
+name = "P1 HSS cutoff blade"
+ref = "cutoff-blade-p1"
+
+[[tools]]
+id = "tape"
+name = "Blue painter's tape"
+ref = "tape-scotchblue-2090"
+
+[[tools]]
+id = "ink"
+name = "Black waterproof India ink"
+ref = "india-ink-speedball-super-black"
+
+[[tools]]
+id = "poly"
+name = "Satin wipe-on polyurethane"
+ref = "wipe-on-poly-satin-minwax"
+
+[[tools]]
+id = "paper-320"
+name = "320 grit sandpaper"
+ref = "sandpaper-320"
 
 [[setups]]
 machine_kind = "other"
-machine = "To be written"
-title = "Traveler to come"
+title = "Saw the piece"
+machine = "Bench vise"
+holding = "The oak square in the bench vise's soft jaws, the piece's length out past the jaws."
+indexing = "none"
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+uses = ["soft-jaws"]
+diagram = { file = "diagrams/saw.svg", alt = "To scale: the oak square in the bench vise's soft jaws, a {{process.blank_length_in:.2dot}} piece marked off its end, the hacksaw at the line." }
 
 [[setups.operations]]
-instruction = "Process not written yet."
+speed_kind = "other"
+tool = "hacksaw"
+drilling = "none"
+sizing = "other"
+instruction = "Look the square over: clear, straight grain along its length, no knot or check in the end you use. Mark {{process.blank_length_in:.2dot}} from that end, square round all four faces, and saw on the waste side of the line."
+feed = "hacksaw strokes, light at the break-through"
+inspection = "The piece is {{process.blank_length_in:.2dot}} or longer and sound. Short or checked: saw another."
+gauge_checks = "other"
+
+[[setups]]
+machine_kind = "lathe"
+title = "Lathe: counterbore, bore, turn the handle, part it off"
+uses = ["dead-centre", "wax", "telescoping"]
+machine = "PM-1127VF-LB lathe"
+indexing = "none"
+machine_ref = "pm-1127vf-lb"
+holding = "4-jaw on the square, each jaw on the middle of a face, the sawn end {{process.stickout_in:.2dot}} in out of the jaw fronts (rule), {{process.grip_in:.2dot}} in the jaws. Centre it by the chuck's face rings, then turn the chuck by hand past the AR tool's point: the four corners pass it within 1/32 of each other. Snug all four jaws: firm, not crushing the oak. From Op 90: the MT3 dead centre's cone in the counterbore's mouth, a smear of paste wax on it, the quill just snug and locked."
+datum = "Z0 (carriage DRO) the faced butt end, set in Op 20; stations −Z from it toward the chuck. Cross-slide DRO in inch diameter mode."
+diagram = { file = "diagrams/face.svg", alt = "To scale: the oak square in the 4-jaw {{process.stickout_in:.2dot}} in out, the AR tool facing the butt end." }
+lathe_hold = "other"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Face the sawn end clean, about {{process.face_allowance_in:.2dot}} off, corners to centre: the butt end. Spindle stopped: touch the tool on it, DRO Z0."
+rpm = 1200
+feed = "cross-slide handwheel, steady"
+cut_diameter_mm = 53.9
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "centre"
+drilling = "none"
+sizing = "other"
+instruction = "The No. 3 centre drill in the tailstock drill chuck: spot the butt end about .10 deep (its 1/4 body's mouth is inside the counterbore)."
+rpm = 1500
+feed = "tailstock quill by hand"
+cut_diameter_mm = 6.35
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "end-mill"
+drilling = "none"
+sizing = "other"
+instruction = "The 1/4 end mill in the tailstock drill chuck, gripped on its shank only. Spindle running, touch its end on the butt end and zero the quill scale. Feed it in, light and steady, backing out to clear the chips, to {{process.counterbore_depth_in:.2dot}} on the scale. Spindle stopped: calipers' depth rod on the floor; write the reading down: D."
+diagram = { file = "diagrams/plunge.svg", alt = "To scale: the 1/4 end mill from the tailstock plunged {{process.counterbore_depth_in:.2dot}} into the butt end." }
+rpm = 1500
+feed = "tailstock quill by hand, light and steady"
+cut_diameter_mm = 6.35
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Clamp the 3/16 end mill by its shank in the AXA No. 2 boring holder, on centre height, parallel to the spindle's axis, about .50 out, one flute's edge at centre height facing the near wall. Spindle stopped: bring its end onto the floor over a cigarette paper and set DRO Z-D (D less .001 for the paper); bring that flute against the plunged hole's near wall and set the cross-slide DRO .250."
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "bore-em"
+drilling = "none"
+sizing = "other"
+instruction = "Bore the wall out to Ø{{process.counterbore_aim_in:.3dot}} on the DRO in passes of {{process.bore_pass_in:.3dot}} a side or less, each fed in to Z-D: the floor stays flat to the wall, no ledge. Spindle stopped: the telescoping gauge across the counterbore, miked; write it down: C."
+diagram = { file = "diagrams/bore.svg", alt = "To scale: the 3/16 end mill in the AXA No. 2 holder, its end on the counterbore's floor, its near flute on the wall." }
+rpm = 1500
+feed = "carriage handwheel, light, to the floor"
+cut_diameter_mm = "{{cad.counterbore_dia_ref_mm}}"
+inspection = "C is {{cad.counterbore_dia_max_mm:in.3dot}} or less (the oak wall round the cup), and the floor's corner is square to the eye (R{{cad.counterbore_corner_radius_max_mm:in.3dot}} MAX). Under Ø.445: another pass to Ø{{process.counterbore_aim_in:.3dot}}. Over: saw another piece (Setup 1). Tag MHA-DT-35's traveler with C."
+gauge_checks = "other"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "drill-20"
+drilling = "twist_drill"
+sizing = "other"
+instruction = "The #20 drill in the tailstock drill chuck, at least {{process.drill_out_in:.1dot}} out of it. Touch its point on the butt end's plane beside the counterbore (a rule across the end) and zero the quill scale. Drill from the floor's centre spot to {{process.drill_depth_in:.2dot}} on the scale, in pecks of {{process.drill_peck_in:.2dot}}, backing right out each time: oak dust packs the flutes."
+diagram = { file = "diagrams/drill.svg", alt = "To scale: the #20 drill from the tailstock through the counterbore's floor, its point {{process.drill_depth_in:.2dot}} from the butt end." }
+rpm = 1500
+feed = "tailstock quill by hand, light; pecked, backing fully out"
+cut_diameter_mm = 4.0894
+hole_depth_mm = 52.324
+peck = { step_mm = 3.81, retract = "full" }
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Blow the dust out of the bore and the counterbore. A smear of paste wax on the MT3 dead centre's cone; bring it into the counterbore's mouth, the quill just snug, and lock it. Feel it again before each pass."
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Turn the square round: passes of .05 a side from Z0 toward the chuck to Z-{{process.rough_end_z_in:.2dot}}, down to Ø{{process.rough_dia_in:.2dot}}. Stand clear of the corners' chips."
+diagram = { file = "diagrams/round.svg", alt = "To scale: the dead centre in the counterbore's mouth, the AR tool turning the square round to Ø{{process.rough_dia_in:.2dot}} for {{process.rough_end_z_in:.2dot}} from the butt end." }
+rpm = 1200
+feed = "carriage handwheel, steady"
+cut_diameter_mm = 53.9
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Step the profile: each band of the picture's table to its diameter on the cross-slide DRO, from the butt end toward the chuck, each band {{process.step_over_in:.2dot}} over the profile at its largest. Then the tenon's place, Z-{{process.shoulder_z_in:.2dot}} to Z-{{process.tenon_end_z_in:.2dot}}, to Ø.320."
+diagram = { file = "diagrams/steps.svg", alt = "To scale: the stepped piece with the finished profile dashed inside it, and the table of each band's diameter from the butt end." }
+rpm = 2200
+feed = "carriage handwheel, steady"
+cut_diameter_mm = 22.86
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "file"
+drilling = "none"
+sizing = "other"
+instruction = "Blend the steps into one smooth curve: the smooth file, held by both ends, stroked along the turning piece from the butt toward the chuck until each step's corner is gone; then a strip of the 220 roll. Round the butt end's rim R{{cad.grip_end_round_r_ref_in:.2dot}} by eye. Spindle stopped: calipers at the butt end's rim, at Z-{{process.peak_z_in:.2dot}} (the swell) and at Z-{{process.waist_z_in:.2dot}} (the waist)."
+rpm = 1200
+feed = "file and abrasive by hand, light"
+cut_diameter_mm = 21.082
+inspection = "Swell Ø{{cad.grip_peak_dia_min_in:.2dot}}–{{cad.grip_peak_dia_max_in:.2dot}}; waist Ø{{cad.grip_waist_dia_min_in:.2dot}}–{{cad.grip_waist_dia_max_in:.2dot}}; the butt end's flat Ø{{cad.grip_crest_dia_min_in:.2dot}}–{{cad.grip_crest_dia_max_in:.2dot}} inside its round. Over: file and read again. Under: saw another piece (Setup 1)."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.grip_waist_dia_band_mm}}" }]
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "sharp"
+drilling = "none"
+sizing = "other"
+instruction = "Read MHA-DT-34's hole with the telescoping gauge, miked: F. Sharp-nose tool: touch its side on the butt end's rim, DRO Z0. Turn the tenon from Z-{{process.tenon_end_z_in:.2dot}} to Z-{{process.shoulder_z_in:.2dot}}, light passes, to F less {{cad.tenon_diametral_clearance_min_in:.3dot}}–{{cad.tenon_diametral_clearance_max_in:.3dot}}, and face the shoulder out from the tenon at Z-{{process.shoulder_z_in:.2dot}} to Ø{{cad.shoulder_dia_nominal_in:.2dot}}, where the flare ends."
+diagram = { file = "diagrams/tenon.svg", alt = "To scale: the blended handle on the dead centre, the sharp-nose tool turning the tenon beside the chuck and facing its shoulder." }
+rpm = 2200
+feed = "carriage and cross-slide handwheels, light"
+cut_diameter_mm = 12.954
+inspection = "Tenon mikes F less {{cad.tenon_diametral_clearance_min_in:.3dot}}–{{cad.tenon_diametral_clearance_max_in:.3dot}}; shoulder Ø{{cad.shoulder_dia_min_in:.2dot}}–{{cad.shoulder_dia_max_in:.2dot}} by calipers. Over: another light pass. Under: saw another piece (Setup 1)."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.tenon_diametral_clearance_band_mm}}" }]
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "sharp"
+drilling = "none"
+sizing = "other"
+instruction = "The root's relief (drawing detail B): compound at 45°. The tool's point at the tenon's root, touching the tenon and the shoulder; feed the compound .055 into the corner (a .039 leg on each face), and back out. The ferrule seats on the shoulder outside it."
+rpm = 2200
+feed = "compound handwheel, light"
+cut_diameter_mm = 7.5692
+inspection = "The relief's edge on the shoulder stands {{cad.tenon_root_relief_min_in:.3dot}}–{{cad.tenon_root_relief_max_in:.3dot}} out from the tenon, by the calipers' jaw tips or the loupe; the root shows no round to the eye (R{{cad.tenon_root_radius_max_mm:in.3dot}} MAX). Small: feed .005 more. Over: saw another piece (Setup 1)."
+gauge_checks = "other"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "part"
+drilling = "none"
+sizing = "other"
+instruction = "Blade on centre, square. Spindle stopped: touch its tailstock-side face on the shoulder, DRO Z-{{process.shoulder_z_in:.2dot}} (the blade's own zero). Move to Z-{{process.part_z_in:.2dot}} and plunge to Ø{{process.part_ring_dia_in:.2dot}}: a thin ring is left round the bore. Spindle stopped: saw through the ring with the hacksaw, in the groove, holding the handle; then the tailstock back and the handle off the centre."
+diagram = { file = "diagrams/part.svg", alt = "To scale: the parting blade's tailstock-side face {{process.part_z_in:.2dot}} from the butt end, plunged to a ring round the bore." }
+rpm = 1200
+feed = "cross-slide handwheel, light and steady"
+cut_diameter_mm = 7.5692
+
+[[setups]]
+machine_kind = "other"
+title = "Bench: flat the tenon's end, break the edges, inspect"
+machine = "Bench"
+holding = "In the hand."
+indexing = "none"
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+diagram = { file = "diagrams/inspect.svg", alt = "To scale: the handle in section, the tenon to the left: the stations from the tenon's end where the waist and the swell are read, the overall, the bore and the counterbore dashed." }
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "roll-220"
+drilling = "none"
+sizing = "other"
+instruction = "Flat the tenon's sawn ring: a piece of the 220 roll face up on the bench, the tenon's end rubbed on it, the handle held square, until the ring is gone and the end is flat. Break every outer edge and the bore's two mouths lightly with the 220 (R.010 max): the tenon's end, the shoulder's rim, the counterbore's mouth. The tenon's root and the counterbore's floor corner stay as cut."
+
+[[setups.operations]]
+instruction = "Calipers: the overall, tenon's end to butt end; the tenon's length, its end to the shoulder (depth rod on the shoulder); the waist's diameter .39 from the tenon's end and the swell's 1.57 from it. Calipers' jaw tips across the tenon's wall, bore to outside, at four places round it, clear of its end."
+inspection = "Overall {{cad.butt_end_station_min_in:.2dot}}–{{cad.butt_end_station_max_in:.2dot}}; tenon {{cad.tenon_length_min_in:.2dot}}–{{cad.tenon_length_max_in:.2dot}} long; waist Ø{{cad.grip_waist_dia_min_in:.2dot}}–{{cad.grip_waist_dia_max_in:.2dot}}; swell Ø{{cad.grip_peak_dia_min_in:.2dot}}–{{cad.grip_peak_dia_max_in:.2dot}}; tenon wall {{cad.tenon_wall_min_mm:in.3dot}} or more at every place (drawing note 1). Overall or tenon long: rub the tenon's end on the 220 and read again. Otherwise out: make another from Setup 1."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.butt_end_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.tenon_length_band_mm}}" }]
+
+[[setups.operations]]
+instruction = "Try the #20 drill's shank through the bore by the fingers, and MHA-DT-34 on the tenon."
+inspection = "The shank passes through the bore (#20 DRILL THRU). The ferrule slides on the tenon to the shoulder and seats on it all round, no light under it (drawing note 3). Ferrule tight: a few strokes of the 220 round the tenon. Stands off the shoulder: back to Op 140, .005 more."
+gauge_checks = "other"
+
+[[setups]]
+machine_kind = "other"
+title = "Bench: ebonize and varnish"
+machine = "Bench"
+holding = "On a dowel or wire through the bore, stood in a block so nothing touches the wet handle."
+indexing = "none"
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+uses = ["tape"]
+diagram = { file = "diagrams/mask.svg", alt = "The handle in section: the blue tape round the tenon and over the counterbore's mouth, the bore plugged with a rolled strip of tape; the grip's outside and the butt end's flat left bare for the ink and the varnish." }
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "roll-220"
+drilling = "none"
+sizing = "other"
+instruction = "Sand the grip with the 220 roll, along the grain, until no turning or file mark shows (FINISH: P220). Wipe the dust off with a dry cloth. Mask: blue tape round the tenon up to the shoulder; a disc of tape over the counterbore's mouth, trimmed to its edge; a rolled strip of tape in the bore's tenon end."
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "ink"
+drilling = "none"
+sizing = "other"
+instruction = "Ebonize: brush the India ink over the grip, the shoulder's rim and the butt end's flat, working it into the pores; wipe off the excess. Let it dry 1 hour; a second coat where the oak shows brown; dry overnight."
+inspection = "Even black, no bare oak, no ink on the tenon or in the counterbore. Bare patch: ink it again."
+gauge_checks = "other"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "poly"
+drilling = "none"
+sizing = "other"
+instruction = "Varnish: wipe on a thin coat of the satin polyurethane with a clean lint-free cloth; let it dry 3 hours. Rub lightly with the 320 paper, wipe the dust off. Second coat, 3 hours, 320, wipe. Third coat; leave it overnight. Peel the tape and pull the plug."
+uses = ["paper-320"]
+inspection = "Three coats (FINISH: 3x satin poly, P320 between): an even satin black, no runs; the bore, the tenon and the counterbore bare oak. Varnish on them: scrape it off with a knife's edge."
+gauge_checks = "other"
