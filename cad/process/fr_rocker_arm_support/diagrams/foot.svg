@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 1 px/mm. Left, from the front: the table; the slab 203.2 x 203.2 standing on it on its far bar edge, the FOOT edge up; on each end of the FOOT edge a step clamp (drawn 101.6 long x 19 thick), its toe 6.35 onto the slab; each clamp's stud Ø9.525 in a T-nut 25.4 beyond the slab's end, two studs joined by a coupling nut below the clamp, a flange nut on top; each heel on a flange nut on a second stud 50.8 farther out. Dashed: the part's outline (192.02 x 177.8, its foot face 12.7 below the FOOT edge) and its pocket (165.1 square). The foot holes Ø7.94 at X ±60.33 (two behind two), 22.56 deep to the point; the 5/16 drill, 76.2 out of the collet, at the bottom of the left pair's front hole; the R8 spindle nose Ø44.09, broken off. Right, from the right end: the slab 76.2 thick, side A to the right (away from the operator); the near clamp end-on on the slab's middle line, its stud above it; dashed, the part's section (62.5 wide at the foot face to 16.76 at the top face) and the web's two faces 12.7 apart; the holes 17.45 either side of the middle; the drill in the hole on side A's side. -->
+  <rect class="paper" x="0" y="0" width="900" height="470"/>
+  <text class="title" x="20" y="18">Setup 2: the slab standing on the table, FOOT edge up; file 01 at the bottom of a foot hole (to scale, 1 px/mm)</text>
+  <text class="label" x="360" y="44">from the front</text>
+  <rect class="fixture-table" x="150" y="420" width="500" height="16"/>
+  <rect class="part-kept" x="300" y="216.8" width="203.2" height="203.2"/>
+  <rect class="hidden" x="305.6" y="229.5" width="192" height="177.8"/>
+  <rect class="hidden" x="319.05" y="235.85" width="165.1" height="165.1" rx="6.35"/>
+  <rect class="part-removed" x="337.3" y="216.8" width="7.94" height="20.2"/>
+  <rect class="part-removed" x="457.96" y="216.8" width="7.94" height="20.2"/>
+  <rect class="clamp" x="269.84" y="165" width="9.52" height="255"/>
+  <rect class="clamp" x="219.04" y="228" width="9.52" height="192"/>
+  <rect class="clamp" x="204.75" y="197.8" width="101.6" height="19"/>
+  <rect class="clamp" x="263" y="186.8" width="23.2" height="11"/>
+  <rect class="clamp" x="266.6" y="254" width="16" height="28"/>
+  <rect class="clamp" x="212.2" y="216.8" width="23.2" height="11.2"/>
+  <rect class="clamp" x="215.8" y="254" width="16" height="28"/>
+  <rect class="clamp" x="523.84" y="165" width="9.52" height="255"/>
+  <rect class="clamp" x="574.64" y="228" width="9.52" height="192"/>
+  <rect class="clamp" x="496.85" y="197.8" width="101.6" height="19"/>
+  <rect class="clamp" x="517" y="186.8" width="23.2" height="11"/>
+  <rect class="clamp" x="520.6" y="254" width="16" height="28"/>
+  <rect class="clamp" x="567.8" y="216.8" width="23.2" height="11.2"/>
+  <rect class="clamp" x="571.4" y="254" width="16" height="28"/>
+  <rect class="clamp" x="262.6" y="420" width="24" height="10"/>
+  <rect class="clamp" x="211.8" y="420" width="24" height="10"/>
+  <rect class="clamp" x="516.6" y="420" width="24" height="10"/>
+  <rect class="clamp" x="567.4" y="420" width="24" height="10"/>
+  <rect class="fixture-plate" x="319.2" y="125" width="44.1" height="38.2"/>
+  <path class="cutter" d="M337.3 163.2L337.3 237L341.27 239.36L345.24 237L345.24 163.2Z"/>
+  <line class="datum" x1="401.6" y1="176" x2="401.6" y2="250"/>
+  <text class="datum-label" x="406" y="186">X0; Z0 the edge</text>
+  <text class="label" x="352" y="330">dashed: the part's outline</text>
+  <text class="label" x="352" y="348">and pocket in the slab</text>
+  <text class="label" x="20" y="150">step clamp: toe on the</text>
+  <text class="label" x="20" y="166">FOOT edge, heel on a</text>
+  <text class="label" x="20" y="182">flange nut on a second stud</text>
+  <line class="leader" x1="180" y1="186" x2="222" y2="206"/>
+  <circle class="leader-dot" cx="222" cy="206" r="2"/>
+  <text class="label" x="20" y="262">coupling nuts join</text>
+  <text class="label" x="20" y="278">two studs</text>
+  <line class="leader" x1="136" y1="266" x2="216" y2="268"/>
+  <circle class="leader-dot" cx="216" cy="268" r="2"/>
+  <text class="label" x="20" y="410">T-nuts in the middle T-slot</text>
+  <line class="leader" x1="186" y1="412" x2="212" y2="424"/>
+  <circle class="leader-dot" cx="212" cy="424" r="2"/>
+  <text class="label" x="370" y="100">5/16 drill, 3.00 out of the 5/16 collet</text>
+  <line class="leader" x1="372" y1="106" x2="346" y2="180"/>
+  <circle class="leader-dot" cx="346" cy="180" r="2"/>
+  <text class="label" x="700" y="44">from the right end</text>
+  <rect class="fixture-table" x="660" y="420" width="220" height="16"/>
+  <rect class="part-kept" x="721.9" y="216.8" width="76.2" height="203.2"/>
+  <polygon class="hidden" points="728.25,229.5 791.75,229.5 768.38,407.3 751.62,407.3"/>
+  <line class="hidden" x1="753.65" y1="235.85" x2="753.65" y2="400.95"/>
+  <line class="hidden" x1="766.35" y1="235.85" x2="766.35" y2="400.95"/>
+  <rect class="part-removed" x="738.58" y="216.8" width="7.94" height="20.2"/>
+  <rect class="part-removed" x="773.48" y="216.8" width="7.94" height="20.2"/>
+  <rect class="clamp" x="747.3" y="197.8" width="25.4" height="19"/>
+  <rect class="clamp" x="755.24" y="165" width="9.52" height="32.8"/>
+  <rect class="clamp" x="748.4" y="186.8" width="23.2" height="11"/>
+  <rect class="fixture-plate" x="755.4" y="125" width="44.1" height="38.2"/>
+  <path class="cutter" d="M773.48 163.2L773.48 237L777.45 239.36L781.42 237L781.42 163.2Z"/>
+  <text class="label" x="804" y="300">side A</text>
+  <text class="label" x="672" y="300">side B</text>
+  <text class="label" x="672" y="460">Y0 midway between sides A and B</text>
+</svg>

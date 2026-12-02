@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" font-family="sans-serif" font-size="14">
+  <!-- Hand picture, to scale at 100 px/in: the nameplate 3.95 x 1.79 in (395 x 179 px), its corners the traced loop's (R about .16 in), its four holes Ø.122 (12.2 px) .16 in from their two edges. No lettering: the plate is bare after Setup 3. -->
+  <rect class="paper" x="0" y="0" width="760" height="330"/>
+  <text class="title" x="20" y="24">Setup 3: the cut plate and its checks (to scale, 100 px/in)</text>
+  <rect class="part-kept" x="80" y="70" width="395" height="179" rx="16"/>
+  <circle class="holes" cx="96" cy="86" r="6.1"/>
+  <circle class="holes" cx="459" cy="86" r="6.1"/>
+  <circle class="holes" cx="96" cy="233" r="6.1"/>
+  <circle class="holes" cx="459" cy="233" r="6.1"/>
+  <line class="dims" x1="80" y1="255" x2="80" y2="290"/>
+  <line class="dims" x1="475" y1="255" x2="475" y2="290"/>
+  <line class="dims" x1="80" y1="284" x2="475" y2="284"/>
+  <text class="label" x="200" y="304">width {{cad.outline_width_min_in:.2dot}}–{{cad.outline_width_max_in:.2dot}}</text>
+  <line class="dims" x1="481" y1="70" x2="530" y2="70"/>
+  <line class="dims" x1="481" y1="249" x2="530" y2="249"/>
+  <line class="dims" x1="524" y1="70" x2="524" y2="249"/>
+  <text class="label" x="532" y="164">height {{cad.outline_height_min_in:.2dot}}–{{cad.outline_height_max_in:.2dot}}</text>
+  <line class="leader" x1="150" y1="130" x2="100" y2="89"/>
+  <circle class="leader-dot" cx="100" cy="89" r="2"/>
+  <text class="label" x="154" y="134">4 holes: the {{cad.hole_1_dia_min_in:.3dot}} pin goes in,</text>
+  <text class="label" x="154" y="152">the {{cad.hole_1_dia_max_in:.3dot}} pin does not</text>
+</svg>

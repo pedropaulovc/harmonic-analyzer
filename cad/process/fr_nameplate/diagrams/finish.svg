@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" font-family="sans-serif" font-size="14">
+  <!-- Hand picture. Left, schematic section, not to scale: the surface plate, the sheet of 600 paper on it, the nameplate face down on the paper: only the border and the letters touch; the etched field, blackened, stands clear of the paper. Right, to scale at 100 px/in: the finished face 3.95 x 1.79 in, field black, border bright; the lettering indicated by two lines of text, not traced. -->
+  <rect class="paper" x="0" y="0" width="1000" height="400"/>
+  <text class="title" x="20" y="24">Setup 5: the border and letters rubbed bright on the 600 paper (section, schematic), and the finished face (to scale, 100 px/in)</text>
+  <rect class="fixture-table" x="40" y="250" width="400" height="60"/>
+  <text class="label" x="330" y="290">surface plate</text>
+  <rect class="fixture-support" x="60" y="244" width="360" height="6"/>
+  <path class="part-kept" d="M100 244L100 214L380 214L380 244L340 244L340 234L240 234L240 244L210 244L210 234L140 234L140 244Z"/>
+  <rect class="coating" x="140" y="232" width="70" height="2"/>
+  <rect class="coating" x="240" y="232" width="100" height="2"/>
+  <line class="arrow" x1="100" y1="190" x2="220" y2="190"/>
+  <text class="label" x="60" y="180">rub along the length, light strokes</text>
+  <text class="label" x="60" y="340">600 paper on the surface plate: it touches only the border and the letters</text>
+  <line class="leader" x1="80" y1="328" x2="75" y2="248"/>
+  <circle class="leader-dot" cx="75" cy="248" r="2"/>
+  <text class="label" x="330" y="140">blackened field, clear of the paper</text>
+  <line class="leader" x1="400" y1="146" x2="320" y2="232"/>
+  <circle class="leader-dot" cx="320" cy="232" r="2"/>
+  <rect class="part-kept" x="540" y="110" width="395" height="179" rx="16"/>
+  <path class="coating" d="M572.2 121.2L902.8 121.2A17 17 0 0 0 919.8 138.2L919.8 260.8A17 17 0 0 0 902.8 277.8L572.2 277.8A17 17 0 0 0 555.2 260.8L555.2 138.2A17 17 0 0 0 572.2 121.2Z"/>
+  <circle class="holes" cx="556" cy="126" r="6.1"/>
+  <circle class="holes" cx="919" cy="126" r="6.1"/>
+  <circle class="holes" cx="556" cy="273" r="6.1"/>
+  <circle class="holes" cx="919" cy="273" r="6.1"/>
+  <text x="737" y="180" text-anchor="middle" font-weight="bold" font-size="22" fill="#d7e1ec">WM GAERTNER &amp; CO</text>
+  <text x="737" y="252" text-anchor="middle" font-weight="bold" font-size="22" fill="#d7e1ec">CHICAGO, U. S. A.</text>
+  <text class="label" x="540" y="316">finished face: field black, border and letters bright (lettering indicated only)</text>
+</svg>

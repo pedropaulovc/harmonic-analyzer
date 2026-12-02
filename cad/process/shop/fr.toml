@@ -12,6 +12,22 @@
 description = "8-32 UNC bottoming tap (1–2 chamfered threads); T-handle wrench"
 tap_drill_mm = 3.4544
 
+# MHA-FR-05's chamfers on 1018 cold-finished (cad/process/fr_rocker_arm_support):
+# the 1/4 in 90° chamfer mill (common.toml tools.chamfer-mill-carbide-1-4-90;
+# McMaster 3073A46, 2 flutes, its 45° cone to a point within 1/8 in). Speed
+# and chip load from the same 6G table as the 1018 end-mill settings
+# (common.toml, "Carbide End Mill Speeds and Feeds, General Purpose,
+# Uncoated", read 2026-11-17), row Mild - 1018: 350 SFM is 5348 rpm on 1/4
+# in, over the spindle's 2800 (183 ft/min on the body); 1/4 in .0017
+# in/tooth, the chip-load factor left at 1.0. 2800 × 2 × .0017 = 9.5 in/min.
+[settings.fr-chamfer-mill-1018-cf]
+tool = "chamfer-mill-carbide-1-4-90"
+material = "rocker-1018-cold-finished"
+rpm = 2800
+chip_load_mm_per_tooth = 0.04318  # .0017 in; 2800 × 2 × .0017 = 9.5 in/min
+flutes = 2
+feed_unit = "in/min"
+
 # --- Placeholder process plans' tools (quotes-2026-11-17-rev3.xlsx) ----------
 # The tools the placeholder plans name (cad/process/<stem>/plan.toml with
 # revision = "placeholder", not in _process_plans.TRAVELER_STEMS), from the
@@ -48,6 +64,39 @@ description = "Steel number stamp set, characters about .14 in high"
 [tools.tap-10-32-bottoming-pulley]  # MHA-FR-01 10-32 UNF ↧ 1.81 from the spot face; MHA-FR-02 10-32 UNF ↧ 1.81 from the spot face
 description = "#10-32 UNF bottoming pulley tap, 6 in overall, 4 flutes (Regal 015326AS)"
 
+# --- MHA-FR-04 nameplate (cad/process/fr_nameplate) ---------------------------
+# The plate is cut from the owned .063 C26000 sheet (stock.c260-sheet-063-6x6,
+# common.toml: McMaster-Carr 8956K455, "ultra-formable", so not the half-hard
+# strip the c260-h02 records name). Its outline and holes run the sheet parts'
+# 1/16 downcut end mill (common.toml tools.endmill-carbide-3fl-1-16-downcut) at
+# the maker's own brass figures, which Harvey's table gives for the alloy
+# family (Copper Zinc alloys, C2xxxx), not by temper: the same 2800 rpm and
+# .000643 in/tooth (5.4 in/min) as settings.endmill-carbide-3fl-1-16-downcut-c260,
+# each level held to Harvey's .5 x D by the plan.
+[settings.endmill-carbide-3fl-1-16-downcut-c260-soft]
+fluid = "mill"
+tool = "endmill-carbide-3fl-1-16-downcut"
+material = "c260-soft-sheet"
+rpm = 2800
+chip_load_mm_per_tooth = 0.0163286  # .000643 in; 2800 x 3 x .000643 = 5.4 in/min
+flutes = 3
+feed_unit = "in/min"
+# The etch supplies (owner ruling 2026-11-20, #2313 "A": the field is etched
+# through a resist; supplies #3168; the products are the planner's default,
+# confirmed 2026-12-01). Ownership: cad/config/shop-equipment/consumables.toml,
+# same keys.
+[tools.ferric-chloride-mg-415]
+description = "MG Chemicals 415 ferric chloride etchant, ready to use, 945 mL bottle (415-1L)"
+short = "ferric chloride"
+[tools.press-n-peel-blue]
+description = "Techniks Press-n-Peel Blue toner transfer film, 8.5 x 11 in sheets (PNPB20)"
+short = "transfer film"
+[tools.acetone]
+description = "Acetone, hardware-store grade"
+[tools.packing-tape-clear]
+description = "Clear polypropylene packing tape, 2 in wide"
+short = "packing tape"
+
 # --- Stock the process plans name (stock_refs) ---------------------------------
 # One record per cad/config/shop-equipment/stock-*.toml key a plan names, so
 # prechips can check each plan's stock_refs. Description only: the ownership
@@ -59,3 +108,10 @@ description = "1018 cold-finish carbon steel, flat bar, 3 x 8 in, 8 in length"
 description = "1020 DOM mild steel tube, round tube, 1 in OD x .120 in wall"
 [stock.gray-iron-a48-25b-casting]
 description = "gray iron, ASTM A48 class 25B (a class 30B heat also conforms), casting"
+
+# MHA-FR-05's paint (its sheet's FINISH); ownership:
+# cad/config/shop-equipment/consumables.toml, same keys (both to buy).
+[tools.ral-6005-alkyd]
+description = "RAL 6005 moss-green alkyd enamel"
+[tools.alkyd-primer]
+description = "Alkyd metal primer"

@@ -114,6 +114,7 @@ finish = "oil-iso-vg32"
 materials = [
   "lathe-c360",
   "c260-h02",
+  "c260-soft-sheet",
   "clamp-brass-hex",
   "ms-stick-brass",
   "ms-stop-plate-brass-sheet",

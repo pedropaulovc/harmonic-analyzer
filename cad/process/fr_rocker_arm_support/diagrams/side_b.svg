@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 1.5 px/mm: section along X at Y 0, centre (380, 210), Z up, during file 09's last slot level, before its M6 T5 stop. The table; the two middle 1-2-3 blocks (behind the section) under the boss; the jack screws under the posts' side A slants, drawn where they stand along X although they stand 63.5 in front of and behind the section; the boss 101.6 square with its web flange, free of the frame; the frame's web (12.7 thick) and posts; the two studs Ø9.525 at X ±31.75 with their flange nuts on the boss; the two step clamps on the posts, toes at X ±89.28; the 3/8 in end mill Ø9.525, 63.5 out of the collet, in the cavity slot at the wall less .254, its tip .5 past the web's lower face; the R8 spindle nose Ø44.09 above it, broken off. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="18">Setup 4, side B: section along X at Y0, file 09 cutting the cavity (to scale, 1.5 px/mm)</text>
+  <rect class="fixture-table" x="0" y="343.35" width="760" height="30"/>
+  <rect class="fixture-support" x="322.85" y="267.15" width="114.3" height="76.2"/>
+  <rect class="fixture-support" x="504" y="240.1" width="20" height="103.25"/>
+  <rect class="fixture-support" x="236" y="240.1" width="20" height="103.25"/>
+  <rect class="part-rest" x="303.8" y="152.85" width="152.4" height="114.3"/>
+  <rect class="part-rest" x="456.2" y="200.5" width="4.4" height="19.05"/>
+  <rect class="part-rest" x="299.4" y="200.5" width="4.4" height="19.05"/>
+  <rect class="part-kept" x="475.25" y="200.5" width="28.55" height="19.05"/>
+  <rect class="part-kept" x="256.2" y="200.5" width="28.55" height="19.05"/>
+  <rect class="part-kept" x="503.8" y="179.9" width="20.2" height="60.2"/>
+  <rect class="part-kept" x="236" y="179.9" width="20.2" height="60.2"/>
+  <rect class="clamp" x="325.25" y="133.8" width="14.3" height="209.55"/>
+  <rect class="clamp" x="420.45" y="133.8" width="14.3" height="209.55"/>
+  <rect class="clamp" x="313.4" y="137.85" width="38" height="15"/>
+  <rect class="clamp" x="408.6" y="137.85" width="38" height="15"/>
+  <rect class="clamp" x="505" y="164.9" width="255" height="15"/>
+  <rect class="clamp" x="0" y="164.9" width="255" height="15"/>
+  <rect class="fixture-plate" x="434.9" y="87" width="66" height="38.05"/>
+  <path class="cutter" d="M460.75 125.05L460.75 220.3L475.05 220.3L475.05 125.05Z"/>
+  <line class="datum" x1="230" y1="210" x2="530" y2="210"/>
+  <text class="datum-label" x="534" y="214">Z0</text>
+  <line class="datum" x1="380" y1="200" x2="380" y2="220"/>
+  <text class="datum-label" x="384" y="196">X0</text>
+  <text class="label" x="560" y="144">step clamp, toe on the post</text>
+  <line class="leader" x1="600" y1="148" x2="610" y2="166"/>
+  <circle class="leader-dot" cx="610" cy="166" r="2"/>
+  <text class="label" x="540" y="300">jack screws (two per post,</text>
+  <text class="label" x="540" y="316">2.5 in front of and behind</text>
+  <text class="label" x="540" y="332">this section)</text>
+  <text class="label" x="330" y="300">middle blocks</text>
+  <text class="label" x="510" y="70">3/8 in end mill, 2.50 out of the collet,</text>
+  <text class="label" x="510" y="86">in the cavity slot</text>
+  <line class="leader" x1="512" y1="100" x2="476" y2="150"/>
+  <circle class="leader-dot" cx="476" cy="150" r="2"/>
+  <text class="label" x="150" y="100">studs from the middle T-slot,</text>
+  <text class="label" x="150" y="116">flange nuts on the boss</text>
+  <line class="leader" x1="300" y1="120" x2="330" y2="136"/>
+  <circle class="leader-dot" cx="330" cy="136" r="2"/>
+  <text class="label" x="20" y="392">the boss stays on its studs when the last level frees it; the two step clamps hold the frame</text>
+</svg>
