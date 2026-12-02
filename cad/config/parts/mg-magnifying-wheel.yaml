@@ -1,9 +1,16 @@
 mg-magnifying-wheel:
   number: MHA-MG-05
-  material_family: ferrous_noncritical
+  # Owner ruling 2026-12-01 (Pedro): machined from the owned 4 in 1018 round
+  # (stock-bought.toml stock.1018-round-4), lathe and CNC spoke windows,
+  # superseding the gray-iron casting. Owner rulings 2026-12-02 (Pedro): the
+  # eight former as-cast +/-.03 sizes take the title block's +/-.01 (Q14 a),
+  # the casting-only R.03 MAX rim-bore rounds are dropped (Q15 a), and the
+  # wheel is a .95 slice of the bar (Q16 a).
+  material: LOW-CARBON STEEL, E.G. 1018 CF
+  material_specification: LOW-CARBON STEEL, E.G. 1018 CF
   finish: BLACK ENAMEL; MASK BORE, SPIGOT, HUB ENDS, RIM AND GROOVE; OIL BARE SURFACES
   quantity: 1
   tolerance_class: machined_block
   drawing_unit: in
   fit_class: shaft_in_bushing
-  process: "gray-iron casting: face and turn the boss, ream the bore, turn the drum spigot to slide in the drilled MHA-MG-10 bore, turn the rim and its wire groove, drill the two tie holes"
+  process: "machined from 4 in 1018 cold-finish round: saw a slice, face and turn the rim, its wire groove and the boss, ream the bore, turn the drum spigot to slide in the drilled MHA-MG-10 bore, mill the six spoke windows, drill the two tie holes"

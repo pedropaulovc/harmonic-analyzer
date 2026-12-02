@@ -336,7 +336,7 @@ cite = ["Online Metals order 1021751700 confirmation (PO harmonic-analyzer-02, 2
 [stock.1018-round-4]
 form = "round_bar"
 material = "1018 cold-finish carbon steel"
-note = "Bought (Online Metals order 1021751700, PO harmonic-analyzer-02, 2026-11-03): part 13570, 4 in round 1018 CF, 1 x 3 in, $55.72. Item notes: Drawing Number: MHA-MG-05 | Custom Part: mg-magnifying-wheel. Superseded and free: mg-magnifying-wheel is now a gray-iron casting (cad/config/parts/mg-magnifying-wheel.yaml process), not cut from this bar."
+note = "Bought (Online Metals order 1021751700, PO harmonic-analyzer-02, 2026-11-03): part 13570, 4 in round 1018 CF, 1 x 3 in, $55.72. Item notes: Drawing Number: MHA-MG-05 | Custom Part: mg-magnifying-wheel. Owner ruling 2026-12-01: mg-magnifying-wheel is machined from this bar after all (a .95 slice), superseding the gray-iron casting; the cylinder gear cam turning fixture body MHA-DT-12-TL-01 takes a 1.20 slice of the same piece."
 dia_in = [4]
 length_in = [3]
 status = "on_hand"

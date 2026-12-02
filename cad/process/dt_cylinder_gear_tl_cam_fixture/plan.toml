@@ -1,7 +1,7 @@
 # Cylinder gear cam turning fixture body MHA-DT-12-TL-01 (kit MHA-DT-12-TL-00
 # item 1), one off, from the owned 4 in 1018 CF round (cad/config/
-# shop-equipment/stock-bought.toml 1018-round-4, a 3 in piece, free since
-# mg-magnifying-wheel became a casting). Owner-ordered tooling review
+# shop-equipment/stock-bought.toml 1018-round-4, a 3 in piece it shares with
+# mg-magnifying-wheel's .95 slice). Owner-ordered tooling review
 # 2026-11-30 (route given by TlCamTurning):
 # - Setup 1, saw: a 1.20 slice off the 3 in piece on the Evolution 14 in
 #   saw; the slice's thickness gated (T4): the two lathe setups face .05 and
@@ -62,7 +62,7 @@ title = "Cylinder Gear Cam Turning Fixture"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "1018 cold-finished steel, 4 in round (drawing: {{cad.material_spec}})"
-stock = "Lot: {{process.quantity:d}} body. A 3 in length of the Ø{{process.bar_dia_in:.3dot}} bar; Setup 1 saws a {{process.slice_in:.2dot}} slice off it, the rest stays free."
+stock = "Lot: {{process.quantity:d}} body. A {{process.slice_in:.2dot}} slice of the 3 in piece of the Ø{{process.bar_dia_in:.3dot}} bar; Setup 1 saws it."
 shop = "../shop"
 stock_refs = ["1018-round-4"]
 material_key = "lathe-1018-cold-finished"
@@ -77,6 +77,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
+  ["Stock", "The 3 in piece holds MHA-MG-05's .95 slice, sawn first, and this {{process.slice_in:.2dot}} slice, and no spare of either: about 1.95 of it comes to Setup 1. A scrapped body needs another piece of the bar."],
   ["Faces", "Back face: faced first (Setup 2), toward the chuck at MHA-DT-12-TL-00. Front face: the gear's seat, faced in one chucking with the register's front length (Setup 3); both holes enter from it."],
   ["Kit", "This body is MHA-DT-12-TL-00's item 1. Clock pin MHA-DT-12-TL-02's shank is turned to slide into its .0615 hole and is bonded in at MHA-DT-12-TL-00: the finished body goes to that pin's lathe setup."],
 ]
@@ -228,12 +229,12 @@ ref = "jig-files"
 machine_kind = "other"
 title = "Saw the slice"
 machine = "Evolution 14 in metal-cutting saw"
-holding = "The 3 in piece of the Ø{{process.bar_dia_in:.3dot}} bar flat on the saw bed, its long end clamped in the saw's vise, the slice free beyond the blade."
+holding = "What MHA-MG-05's slice left of the 3 in piece of the Ø{{process.bar_dia_in:.3dot}} bar, about 1.95 long, flat on the saw bed: the slice's end clamped in the saw's vise, about .7 of offcut free beyond the blade."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/saw.svg", alt = "The 4 in piece on the saw bed in the saw's vise: one {{process.slice_in:.2dot}} slice off its end." }
+diagram = { file = "diagrams/saw.svg", alt = "The 4 in piece on the saw bed, the slice's end in the saw's vise: the {{process.slice_in:.2dot}} slice sawn from the short offcut." }
 
 [[setups.operations]]
 speed_kind = "other"
@@ -242,7 +243,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Scribe {{process.slice_in:.2dot}} in from the piece's end and saw on the waste side of the line. File the burrs off the sawn faces' rims."
 feed = "saw arm lowered by hand"
-inspection = "Calipers across the slice at four places round its rim: every reading {{process.slice_min_in:.2dot}} or more (less leaves too little to face both sides clean to the 1.000 thickness). Under: saw another slice from the rest of the piece."
+inspection = "Calipers across the slice at four places round its rim: every reading {{process.slice_min_in:.2dot}} or more (less leaves too little to face both sides clean to the 1.000 thickness). Under: stop: the piece holds no second slice (This job: Stock)."
 gauge_checks = [{ gauge = "calipers", band_mm = [27.94, 33.02] }]
 
 [[setups]]

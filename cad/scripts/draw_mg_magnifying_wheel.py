@@ -1,6 +1,6 @@
 r"""Create the curated machinist drawing for the magnifying wheel.
 
-A Ø100 cast-iron spider: six tapered spokes, a grooved rim, a Ø30 boss with
+A Ø100 steel spider machined from bar: six tapered spokes, a grooved rim, a Ø30 boss with
 the Ø.499 drum spigot, a reamed axle bore and two wire-tie holes.  Decimal-inch
 sheet (#290); the hub stations and rim keep their millimetre nominals.  The wheel
 axis is local +Z, so the FRONT view is the face (rim, spokes, fillets, bore,
@@ -9,8 +9,8 @@ ties) and SECTION A-A, cut along the face's horizontal centreline through the
 like the lathe holds it, is the hub profile, the rim's Ø, the groove and the
 axial widths in solid lines (drawing-guidelines.md rule 9 (show internal
 shape in solid lines; a spoked part is cut through a spoke)).  Every size
-rides the part's marked dimensions; only the rim's axial width and the
-rim-bore round's R (on its cut arc) are added on the sheet.  The rim's Ø and
+rides the part's marked dimensions; only the rim's axial width is added on
+the sheet.  The rim's Ø and
 the spokes' back-face offset come from a hidden reference sketch in A-A's plane,
 shown in the part while A-A is cut (_drawing_hidden_sketches).  TIE 2,
 radial inside the rim, shows in a broken-out window on the face
@@ -69,11 +69,16 @@ from _drawing_notes import add_property_linked_note
 from _drawing_projection import model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_sections import create_section_view
-from _drawing_selection import _select_view_entity
 from _drawing_view_display import set_hidden_lines_removed
+from _feature_requirements import part_metadata, requirement
 from _gear_drawing_entities import visible_circle_edge
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
+from _gtol_torus import TorusFace
 from _layout_geometry import Box, estimate_text_box
 from _part_properties import part_drawing_unit
+from _printed_limits import drilled_limits, limits
+from _printed_tolerance import angular_band_deg
 from _paths import CAD_ROOT
 from _machinist_review_mode import MachinistReviewMode
 from _section_axis import position_section_caption
@@ -87,6 +92,9 @@ from _transgear_zone_line import (
     sheet_to_sketch,
     sketch_lines,
 )
+import mg_magnifying_wheel_geom as _geom
+import mg_magnifying_wheel_spec as _spec
+import mg_wheel_group as _group
 from _mg_wheel_rim_geometry import RIM_AXIAL, RIM_INNER_DIA, RIM_OUTER_DIA
 from mg_magnifying_wheel_geom import (
     HUB_BACK_Z,
@@ -102,7 +110,6 @@ from mg_magnifying_wheel_geom import (
 from mg_magnifying_wheel_spec import (
     BORE_DIA,
     BORE_FIT_NOTE,
-    CAST_ROUND_R,
     DIAMETER_REFERENCE,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
@@ -115,7 +122,6 @@ from mg_magnifying_wheel_spec import (
     REFERENCE_DIMENSIONS,
     RIM_FILLET_PRINTED,
     RIM_FILLET_R,
-    ROUND_TEXT_SUFFIX,
     SPIGOT_DIA,
     SPIGOT_FIT_NOTE,
     SPOKE_AXIAL,
@@ -152,6 +158,449 @@ OUTPUTS = DrawingOutputs(
 SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
+
+# Feature-export declarations (export_features; cad/docs/pipeline/
+# features-travelers.md): what this sheet prints, in the part frame
+# (build_mg_magnifying_wheel: Z the wheel's axis through the origin, the
+# origin on the rim's and spokes' mid-plane, which is the groove's plane; the
+# back face at z = HUB_BACK_Z, the boss and its spigot toward -Z; the seed
+# spoke on +X).  Every band is the title block's row for the places the
+# spec gives its dimension; the two tie drills take the drilled-holes row.
+# The bore's "dia" is the spec's analysis band (the reamer's size to the
+# largest finished bore), bound for the traveler adapter only: the sheet
+# prints the reamer's size and the axle as its gauge.  The spigot is a
+# reference size turned to the drum's bore at the clearance note 2 prints.
+# The declarations print nothing.
+_SELF = "draw_mg_magnifying_wheel"
+_G = "mg_magnifying_wheel_geom"
+_RG = "_mg_wheel_rim_geometry"
+_REQ_PLACES = {
+    name: places
+    for names in DRAWING_PRECISION.values()
+    for name, places in names.items()
+}
+_UNIT = _geom.UNIT
+_HUB_LEN = _geom.HUB_LEN
+_SPIGOT_LEN = _geom.SPIGOT_LEN
+_BOSS_LEN = round(_HUB_LEN - _SPIGOT_LEN, 6)
+_RIM_HALF = RIM_AXIAL / 2.0
+_RIM_WIDTH_PLACES = DRAWING_REFERENCE_PRECISION["rim axial width"]
+_GROOVE_CENTRE_R = GROOVE_BOTTOM_DIA / 2.0 + _spec.GROOVE_R
+_TIE2_LOCAL = math.radians(clock_to_local_deg(TIE2_CLOCK_DEG))
+_TIE2_MID_R = (RIM_INNER_DIA + GROOVE_BOTTOM_DIA) / 4.0
+_TIE2_MID = (_TIE2_MID_R * math.cos(_TIE2_LOCAL), _TIE2_MID_R * math.sin(_TIE2_LOCAL))
+part_metadata(
+    model_sources=(
+        (_G, "HUB_BACK_Z"),
+        (_G, "HUB_STEP_Z"),
+        (_G, "HUB_FRONT_Z"),
+        (_RG, "RIM_AXIAL"),
+    ),
+    precision_sources=("DRAWING_PRECISION", "DRAWING_REFERENCE_PRECISION"),
+)
+requirement(
+    "back_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), HUB_BACK_Z),),
+    requirements=("plane",),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "z", "value": HUB_BACK_Z},
+            ((_G, "HUB_BACK_Z"),),
+        ),
+        "outward": ([0.0, 0.0, 1.0], ("__frame__",)),
+    },
+)
+requirement(
+    "spigot_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), -HUB_FRONT_Z),),
+    requirements=("length",),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "z", "value": HUB_FRONT_Z},
+            ((_G, "HUB_FRONT_Z"),),
+        ),
+        "outward": ([0.0, 0.0, -1.0], ("__frame__",)),
+        "length": (
+            limits(_HUB_LEN, _REQ_PLACES["HubLength"], unit=_UNIT),
+            (
+                (_G, "HUB_LEN"),
+                (_G, "HUB_LEN_PLACES"),
+                (_G, "UNIT"),
+                "DRAWING_PRECISION",
+            ),
+        ),
+        "length_nominal": (_HUB_LEN, ((_G, "HUB_LEN"),)),
+        "length_from": ("back_face", ("DRAWING_DIMENSIONS",)),
+    },
+    precision={"length": _REQ_PLACES["HubLength"]},
+)
+requirement(
+    "boss_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), -HUB_STEP_Z),),
+    requirements=("station",),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "z", "value": HUB_STEP_Z},
+            ((_G, "HUB_STEP_Z"),),
+        ),
+        "outward": ([0.0, 0.0, -1.0], ("__frame__",)),
+        "station": (
+            limits(_SPIGOT_LEN, _REQ_PLACES["SpigotLength"], unit=_UNIT),
+            (
+                (_G, "SPIGOT_LEN"),
+                (_G, "SPIGOT_LEN_PLACES"),
+                (_G, "UNIT"),
+                "DRAWING_PRECISION",
+            ),
+        ),
+        "station_nominal": (_SPIGOT_LEN, ((_G, "SPIGOT_LEN"),)),
+        "station_from": ("spigot_face", ("DRAWING_DIMENSIONS",)),
+    },
+    precision={"station": _REQ_PLACES["SpigotLength"]},
+)
+requirement(
+    "rim_back_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), _RIM_HALF),),
+    requirements=("plane",),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "z", "value": _RIM_HALF},
+            ((_RG, "RIM_AXIAL"),),
+        ),
+        "outward": ([0.0, 0.0, 1.0], ("__frame__",)),
+    },
+)
+requirement(
+    "rim_front_face",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), _RIM_HALF),),
+    requirements=("width",),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "z", "value": -_RIM_HALF},
+            ((_RG, "RIM_AXIAL"),),
+        ),
+        "outward": ([0.0, 0.0, -1.0], ("__frame__",)),
+        "width": (
+            limits(RIM_AXIAL, _RIM_WIDTH_PLACES, unit=_UNIT),
+            ((_RG, "RIM_AXIAL"), (_G, "UNIT"), "DRAWING_REFERENCE_PRECISION"),
+        ),
+        "width_nominal": (RIM_AXIAL, ((_RG, "RIM_AXIAL"),)),
+        "width_from": ("rim_back_face", ("DRAWING_REFERENCE_PRECISION",)),
+    },
+    precision={"width": _RIM_WIDTH_PLACES},
+)
+requirement(
+    "spokes",
+    kind="web",
+    faces=(
+        PlanarFace((0.0, 0.0, 1.0), SPOKE_AXIAL / 2.0),
+        PlanarFace((0.0, 0.0, -1.0), SPOKE_AXIAL / 2.0),
+    ),
+    requirements=("station", "thickness", "root_width", "tip_width", "pitch_deg"),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "z", "value": SPOKE_AXIAL / 2.0},
+            ((_G, "SPOKE_AXIAL"),),
+        ),
+        "outward": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "station": (
+            limits(_spec.SPOKE_FACE_OFFSET, _REQ_PLACES["SpokeFaceOffset"], unit=_UNIT),
+            ("SPOKE_FACE_OFFSET", (_G, "UNIT"), "DRAWING_PRECISION"),
+        ),
+        "station_nominal": (_spec.SPOKE_FACE_OFFSET, ("SPOKE_FACE_OFFSET",)),
+        "station_from": ("rim_back_face", ("DRAWING_DIMENSIONS",)),
+        "thickness": (
+            limits(SPOKE_AXIAL, _REQ_PLACES["SpokeAxial"], unit=_UNIT),
+            ((_G, "SPOKE_AXIAL"), (_G, "UNIT"), "DRAWING_PRECISION"),
+        ),
+        "thickness_nominal": (SPOKE_AXIAL, ((_G, "SPOKE_AXIAL"),)),
+        "root_width": (
+            limits(SPOKE_ROOT_WIDTH, _REQ_PLACES["SpokeRootWidth"], unit=_UNIT),
+            ((_G, "SPOKE_ROOT_WIDTH"), (_G, "UNIT"), "DRAWING_PRECISION"),
+        ),
+        "root_width_nominal": (SPOKE_ROOT_WIDTH, ((_G, "SPOKE_ROOT_WIDTH"),)),
+        "tip_width": (
+            limits(SPOKE_TIP_WIDTH, _REQ_PLACES["SpokeTipWidth"], unit=_UNIT),
+            ((_G, "SPOKE_TIP_WIDTH"), (_G, "UNIT"), "DRAWING_PRECISION"),
+        ),
+        "tip_width_nominal": (SPOKE_TIP_WIDTH, ((_G, "SPOKE_TIP_WIDTH"),)),
+        "count": (_geom.SPOKE_COUNT, ((_G, "SPOKE_COUNT"),)),
+        "pitch_deg": (SPOKE_PITCH_DEG, ("SPOKE_PITCH_DEG",)),
+    },
+    precision={
+        "station": _REQ_PLACES["SpokeFaceOffset"],
+        "thickness": _REQ_PLACES["SpokeAxial"],
+        "root_width": _REQ_PLACES["SpokeRootWidth"],
+        "tip_width": _REQ_PLACES["SpokeTipWidth"],
+        "pitch_deg": _REQ_PLACES["SpokePitch"],
+    },
+)
+requirement(
+    "hub_fillets",
+    kind="fillet",
+    faces=(CylinderFace(2.0 * HUB_FILLET_R),),
+    requirements=("radius",),
+    fields={
+        "radius": (
+            limits(HUB_FILLET_R, _REQ_PLACES["HubFilletR"], unit=_UNIT),
+            ((_G, "HUB_FILLET_R"), (_G, "UNIT"), "DRAWING_PRECISION"),
+        ),
+        "radius_nominal": (HUB_FILLET_R, ((_G, "HUB_FILLET_R"),)),
+        "count": (2 * _geom.SPOKE_COUNT, ((_G, "SPOKE_COUNT"),)),
+    },
+    precision={"radius": _REQ_PLACES["HubFilletR"]},
+)
+requirement(
+    "rim_fillets",
+    kind="fillet",
+    faces=(CylinderFace(2.0 * RIM_FILLET_R),),
+    requirements=("radius",),
+    fields={
+        "radius": (
+            limits(RIM_FILLET_R, _REQ_PLACES["RimFilletR"], unit=_UNIT),
+            ((_G, "RIM_FILLET_R"), (_G, "UNIT"), "DRAWING_PRECISION"),
+        ),
+        "radius_nominal": (RIM_FILLET_R, ((_G, "RIM_FILLET_R"),)),
+        "count": (2 * _geom.SPOKE_COUNT, ((_G, "SPOKE_COUNT"),)),
+    },
+    precision={"radius": _REQ_PLACES["RimFilletR"]},
+)
+requirement(
+    "rim",
+    kind="outside_cylinder",
+    faces=(CylinderFace(RIM_OUTER_DIA),),
+    requirements=("dia",),
+    fields={
+        "at": ([0.0, 0.0, -_RIM_HALF], ((_RG, "RIM_AXIAL"),)),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "dia": (
+            limits(RIM_OUTER_DIA, _REQ_PLACES["RimOuterDiaDim"], unit=_UNIT),
+            ((_RG, "RIM_OUTER_DIA"), (_G, "UNIT"), "DRAWING_PRECISION"),
+        ),
+        "nominal_dia": (RIM_OUTER_DIA, ((_RG, "RIM_OUTER_DIA"),)),
+        "length_nominal": (RIM_AXIAL, ((_RG, "RIM_AXIAL"),)),
+    },
+    precision={"dia": _REQ_PLACES["RimOuterDiaDim"]},
+)
+requirement(
+    "rim_bore",
+    kind="bore",
+    faces=(CylinderFace(RIM_INNER_DIA),),
+    requirements=("dia",),
+    fields={
+        "dia": (
+            limits(RIM_INNER_DIA, _REQ_PLACES["RimInnerDiaDim"], unit=_UNIT),
+            ((_RG, "RIM_INNER_DIA"), (_G, "UNIT"), "DRAWING_PRECISION"),
+        ),
+        "nominal_dia": (RIM_INNER_DIA, ((_RG, "RIM_INNER_DIA"),)),
+    },
+    precision={"dia": _REQ_PLACES["RimInnerDiaDim"]},
+)
+requirement(
+    "groove",
+    kind="groove",
+    faces=(TorusFace(_GROOVE_CENTRE_R, _spec.GROOVE_R),),
+    requirements=("bottom_dia", "radius", "station"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("__frame__",)),
+        "bottom_dia": (
+            limits(GROOVE_BOTTOM_DIA, _REQ_PLACES["GrooveBottomDia"], unit=_UNIT),
+            ((_RG, "GROOVE_BOTTOM_DIA"), (_G, "UNIT"), "DRAWING_PRECISION"),
+        ),
+        "bottom_dia_nominal": (GROOVE_BOTTOM_DIA, ((_RG, "GROOVE_BOTTOM_DIA"),)),
+        "radius": (
+            limits(_spec.GROOVE_R, _REQ_PLACES["GrooveR"], unit=_UNIT),
+            ((_RG, "GROOVE_R"), (_G, "UNIT"), "DRAWING_PRECISION"),
+        ),
+        "radius_nominal": (_spec.GROOVE_R, ((_RG, "GROOVE_R"),)),
+        # The groove's plane from the spigot's face (HubFrontZ, .61).
+        "station": (
+            limits(-HUB_FRONT_Z, _REQ_PLACES["HubFrontZ"], unit=_UNIT),
+            ((_G, "HUB_FRONT_Z"), (_G, "UNIT"), "DRAWING_PRECISION"),
+        ),
+        "station_nominal": (-HUB_FRONT_Z, ((_G, "HUB_FRONT_Z"),)),
+        "station_from": ("spigot_face", ("DRAWING_DIMENSIONS",)),
+        "mate": (_spec.WIRE_NUMBER, ("WIRE_NUMBER", "DRAWING_NOTES")),
+    },
+    precision={
+        "bottom_dia": _REQ_PLACES["GrooveBottomDia"],
+        "radius": _REQ_PLACES["GrooveR"],
+        "station": _REQ_PLACES["HubFrontZ"],
+    },
+)
+requirement(
+    "boss",
+    kind="outside_cylinder",
+    faces=(CylinderFace(HUB_DIA),),
+    requirements=("dia",),
+    fields={
+        "at": ([0.0, 0.0, HUB_STEP_Z], ((_G, "HUB_STEP_Z"),)),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "dia": (
+            limits(HUB_DIA, _REQ_PLACES["HubDia"], unit=_UNIT),
+            ((_G, "HUB_DIA"), (_G, "UNIT"), "DRAWING_PRECISION"),
+        ),
+        "nominal_dia": (HUB_DIA, ((_G, "HUB_DIA"),)),
+        "length_nominal": (_BOSS_LEN, ((_G, "HUB_LEN"), (_G, "SPIGOT_LEN"))),
+    },
+    precision={"dia": _REQ_PLACES["HubDia"]},
+)
+requirement(
+    "spigot",
+    kind="outside_cylinder",
+    faces=(CylinderFace(SPIGOT_DIA),),
+    requirements=("diametral_clearance", "root_radius_max"),
+    fields={
+        "at": ([0.0, 0.0, HUB_FRONT_Z], ((_G, "HUB_FRONT_Z"),)),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "dia_ref": (SPIGOT_DIA, ((_G, "SPIGOT_DIA"), "REFERENCE_DIMENSIONS")),
+        "diametral_clearance": (
+            list(_geom.DRUM_BOND_CLEARANCE),
+            ((_G, "DRUM_BOND_CLEARANCE"), "DRAWING_NOTES"),
+        ),
+        "root_radius_max": (
+            _geom.SPIGOT_ROOT_R_MAX,
+            ((_G, "SPIGOT_ROOT_R_MAX"), "SPIGOT_ROOT_SUFFIX"),
+        ),
+        "length_nominal": (_SPIGOT_LEN, ((_G, "SPIGOT_LEN"),)),
+        "mate": (_spec.DRUM_NUMBER, ("DRUM_NUMBER", "DRAWING_NOTES")),
+    },
+    precision={"dia_ref": _REQ_PLACES["SpigotDia"]},
+)
+requirement(
+    "bore",
+    kind="hole",
+    faces=(CylinderFace(BORE_DIA),),
+    requirements=("dia", "process", "finish_ra"),
+    fields={
+        "at": ([0.0, 0.0, HUB_BACK_Z], ((_G, "HUB_BACK_Z"),)),
+        "axis": ([0.0, 0.0, -1.0], ("__frame__",)),
+        "dia": (
+            [BORE_DIA, _group.WHEEL_BORE_MAX],
+            ((_G, "BORE_DIA"), ("mg_wheel_group", "WHEEL_BORE_MAX")),
+        ),
+        "nominal_dia": (BORE_DIA, ((_G, "BORE_DIA"),)),
+        # REAM THRU prints in the bore's callout, the Ra on its symbol.
+        "thru": (True, ((_SELF, "BORE_CALLOUT"),)),
+        "process": ("ream", ((_SELF, "BORE_CALLOUT"),)),
+        "finish_ra": (_spec.SURFACE_FINISHES[0].roughness_um, ("SURFACE_FINISHES",)),
+        "mate": (_spec.AXLE_NUMBER, ("AXLE_NUMBER", "DRAWING_NOTES")),
+    },
+    precision={"dia": _REQ_PLACES["BoreDiaDim"]},
+)
+requirement(
+    "tie1",
+    kind="hole",
+    faces=(CylinderFace(TIE_HOLE_DIA, contains_z_mm=HUB_BACK_Z - 0.5),),
+    requirements=("dia", "station_x", "station_y"),
+    fields={
+        "at": (
+            [TIE1_X, TIE1_Y, HUB_STEP_Z],
+            ((_G, "TIE1_X"), (_G, "TIE1_Y"), (_G, "HUB_STEP_Z")),
+        ),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "dia": (
+            drilled_limits(TIE_HOLE_DIA, _REQ_PLACES["Tie1HoleDia"], unit=_UNIT),
+            ((_G, "TIE_HOLE_DIA"), (_G, "UNIT"), "DRAWING_PRECISION"),
+        ),
+        "nominal_dia": (TIE_HOLE_DIA, ((_G, "TIE_HOLE_DIA"),)),
+        "thru": (True, ((_SELF, "TIE1_CALLOUT"),)),
+        "process": ("drill", ((_SELF, "TIE1_CALLOUT"),)),
+        "station_x": (
+            limits(TIE1_X, _REQ_PLACES["Tie1X"], unit=_UNIT),
+            ((_G, "TIE1_X"), (_G, "TIE1_PLACES"), (_G, "UNIT"), "DRAWING_PRECISION"),
+        ),
+        "station_x_nominal": (TIE1_X, ((_G, "TIE1_X"),)),
+        "station_x_from": ("bore", ("DRAWING_DIMENSIONS",)),
+        "station_x_axis": ("x", ("DRAWING_DIMENSIONS",)),
+        "station_y": (
+            limits(TIE1_Y, _REQ_PLACES["Tie1Y"], unit=_UNIT),
+            ((_G, "TIE1_Y"), (_G, "TIE1_PLACES"), (_G, "UNIT"), "DRAWING_PRECISION"),
+        ),
+        "station_y_nominal": (TIE1_Y, ((_G, "TIE1_Y"),)),
+        "station_y_from": ("bore", ("DRAWING_DIMENSIONS",)),
+        "station_y_axis": ("y", ("DRAWING_DIMENSIONS",)),
+    },
+    precision={
+        "dia": _REQ_PLACES["Tie1HoleDia"],
+        "station_x": _REQ_PLACES["Tie1X"],
+        "station_y": _REQ_PLACES["Tie1Y"],
+    },
+)
+requirement(
+    "tie1_counter_drill",
+    kind="hole",
+    faces=(CylinderFace(_geom.TIE1_CDRILL_DIA),),
+    requirements=("dia", "depth"),
+    fields={
+        "at": (
+            [TIE1_X, TIE1_Y, HUB_STEP_Z],
+            ((_G, "TIE1_X"), (_G, "TIE1_Y"), (_G, "HUB_STEP_Z")),
+        ),
+        "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
+        "dia": (
+            drilled_limits(
+                _geom.TIE1_CDRILL_DIA, _REQ_PLACES["Tie1CdrillDia"], unit=_UNIT
+            ),
+            ((_G, "TIE1_CDRILL_DIA"), (_G, "UNIT"), "DRAWING_PRECISION"),
+        ),
+        "nominal_dia": (_geom.TIE1_CDRILL_DIA, ((_G, "TIE1_CDRILL_DIA"),)),
+        "depth": (
+            limits(TIE1_CDRILL_DEPTH, _REQ_PLACES["Tie1CdrillDepth"], unit=_UNIT),
+            (
+                (_G, "TIE1_CDRILL_DEPTH"),
+                (_G, "TIE1_CDRILL_DEPTH_PLACES"),
+                (_G, "UNIT"),
+                "DRAWING_PRECISION",
+            ),
+        ),
+        "depth_nominal": (TIE1_CDRILL_DEPTH, ((_G, "TIE1_CDRILL_DEPTH"),)),
+        "process": ("drill", ((_SELF, "TIE1_SECTION_SUFFIX"),)),
+    },
+    precision={
+        "dia": _REQ_PLACES["Tie1CdrillDia"],
+        "depth": _REQ_PLACES["Tie1CdrillDepth"],
+    },
+)
+# TIE 2 runs radially, square to no model axis: a kind the traveler adapter
+# binds by its bands alone.
+requirement(
+    "tie2",
+    kind="radial_hole",
+    faces=(
+        CylinderFace(
+            TIE_HOLE_DIA, contains_x_mm=_TIE2_MID[0], contains_y_mm=_TIE2_MID[1]
+        ),
+    ),
+    requirements=("dia", "from_spoke_deg"),
+    fields={
+        "dia": (
+            drilled_limits(TIE_HOLE_DIA, _REQ_PLACES["Tie2HoleDia"], unit=_UNIT),
+            ((_G, "TIE_HOLE_DIA"), (_G, "UNIT"), "DRAWING_PRECISION"),
+        ),
+        "nominal_dia": (TIE_HOLE_DIA, ((_G, "TIE_HOLE_DIA"),)),
+        "thru": (True, ((_SELF, "TIE2_CALLOUT"),)),
+        "process": ("drill", ((_SELF, "TIE2_CALLOUT"),)),
+        "from_spoke_deg": (TIE2_FROM_SPOKE_DEG, ("TIE2_FROM_SPOKE_DEG",)),
+        "from_spoke_tol_deg": (
+            angular_band_deg(unit=_UNIT),
+            ((_G, "UNIT"), "DRAWING_PRECISION"),
+        ),
+        "clock_local_deg": (
+            clock_to_local_deg(TIE2_CLOCK_DEG),
+            ((_G, "TIE2_CLOCK_DEG"), (_G, "clock_to_local_deg")),
+        ),
+    },
+    precision={
+        "dia": _REQ_PLACES["Tie2HoleDia"],
+        "from_spoke_deg": _REQ_PLACES["Tie2Clock"],
+    },
+)
 
 SHEET_SCALE = (1.0, 1.0)
 # Face view sits left so section A-A's rim diameters clear the face's right
@@ -333,10 +782,15 @@ def tie2_window_point(s: float, t: float) -> tuple[float, float]:
     )
 
 
-# Radius leader shoulder offset from text centre (mm). SolidWorks draws the
-# leader along the ray from the arc centre through the shoulder end, so each
-# shoulder sits on a ray intersecting its fillet arc.
-_RADIUS_SHOULDER_LEFT = 11.3
+# Radius text centre's offset from its leader's shoulder end (mm): half the
+# two-line block ("R.12" over "12X") plus the leader's run-in.  SolidWorks
+# underlines the block and runs the leader from the underline's end nearer
+# the arc's centre, along the ray from that centre: each text therefore
+# stands on the far side of its shoulder end from its arc's centre (a text
+# between the two takes the leader from its other end: 2026-12-02, the rim
+# R's text left of a shoulder right of its centre put the arrow 35 deg off
+# the arc), and each shoulder end sits on a ray intersecting its fillet arc.
+_RADIUS_TEXT_PAST_SHOULDER = 7.0
 
 
 def _out_to(
@@ -354,7 +808,8 @@ def _out_to(
 # side (an inside arrow from the opposite side lands on the undrawn near side
 # of the fillet circle). Hub fillet leader exits right at 10 deg above the
 # spoke widths to a shoulder right of the wheel; rim fillet leader exits
-# parallel to the 60 deg spoke pitch line (6.7 mm left) to a shoulder above.
+# parallel to the 60 deg spoke pitch line (6.7 mm right of it) to a shoulder
+# above the wheel.
 _HUB_FILLET_LEADER = 10.0
 _HUB_FILLET_SHOULDER = _out_to(
     _HUB_FILLET[0], _HUB_FILLET_LEADER, RIM_OUTER_DIA / 2.0 + 6.0
@@ -406,14 +861,16 @@ FRONT_KEEP = {
     "BoreDiaDim": _over(
         (_BORE_BLOCK_X, _BORE_SHOULDER_Y), 2 + len(BORE_CALLOUT.splitlines())
     ),
-    # Each fillet R on its own fillet (_HUB_FILLET_SHOULDER right of the
-    # wheel, its text right of the shoulder; _RIM_FILLET_SHOULDER above it,
-    # its text left of the shoulder).
+    # Each fillet R on its own fillet, its text right of its shoulder end
+    # (_HUB_FILLET_SHOULDER right of the wheel, _RIM_FILLET_SHOULDER above
+    # it): both arcs' centres lie left of their shoulders.
     "HubFilletR": _over(
-        (_HUB_FILLET_SHOULDER[0] + _RADIUS_SHOULDER_LEFT, _HUB_FILLET_SHOULDER[1]), 2
+        (_HUB_FILLET_SHOULDER[0] + _RADIUS_TEXT_PAST_SHOULDER, _HUB_FILLET_SHOULDER[1]),
+        2,
     ),
     "RimFilletR": _over(
-        (_RIM_FILLET_SHOULDER[0] - _RADIUS_SHOULDER_LEFT, _RIM_FILLET_SHOULDER[1]), 2
+        (_RIM_FILLET_SHOULDER[0] + _RADIUS_TEXT_PAST_SHOULDER, _RIM_FILLET_SHOULDER[1]),
+        2,
     ),
     # The spoke pattern's 6X 60° between the 60 and 120 deg spokes'
     # centrelines, above the wheel: the one-line value centres half a text
@@ -534,7 +991,7 @@ _SPOKE_FACE_ROW = SECTION_CENTER[1] + _RIM_R + 0.006
 _SPOKE_ROW = _SPOKE_FACE_ROW + 0.0055
 _RIM_WIDTH_ROW = _SPOKE_ROW + 0.0055
 SPOKE_FACE_TEXT_XY = _beside(
-    _section_x(RIM_AXIAL / 2.0), -1, 8, _SPOKE_FACE_ROW + _ONE_LINE_UP
+    _section_x(RIM_AXIAL / 2.0), -1, 3, _SPOKE_FACE_ROW + _ONE_LINE_UP
 )
 # The spigot Ø's dimension line, 7.2 mm past the spigot end.
 _SPIGOT_DIM_X = _section_x(HUB_FRONT_Z) + 0.0072
@@ -564,8 +1021,8 @@ GROOVE_CALLOUT = f"SEE NOTE {GROOVE_SEAT_NOTE}"
 # groove/rim/spoke mid-plane. One continuous centreline (WEB_CENTRELINES)
 # spans both grooves to the .61 extension line, so GrooveR carries only its
 # note link (rule 26: locate with a dimension, not prose).
-# ".61 ±.03" is centred this many chars (+ margin) right of the spigot face.
-_PLANE_VALUE_CHARS = 8
+# ".61" is centred this many chars (+ margin) right of the spigot face.
+_PLANE_VALUE_CHARS = 3
 # Capitals print wider than _TEXT_CHAR (about 2.6 mm a character), so a
 # callout's span is estimated two characters wide.
 _CALLOUT_MARGIN_CHARS = 2
@@ -585,8 +1042,10 @@ SECTION_KEEP = {
         _SPIGOT_DIM_X,
         SECTION_CENTER[1] - SPIGOT_DIA / 2000.0 - 0.012 + _TEXT_LINE / 2.0,
     ),
-    # Its ".16 ±.03" centred eight characters off the rim's back face.
-    "SpokeAxial": _beside(_section_x(RIM_AXIAL / 2.0), -1, 8, _SPOKE_ROW + _ONE_LINE_UP),
+    # Its ".16" centred three characters off the rim's back face.
+    "SpokeAxial": _beside(
+        _section_x(RIM_AXIAL / 2.0), -1, 3, _SPOKE_ROW + _ONE_LINE_UP
+    ),
     "SpigotLength": _beside(
         _section_x(HUB_FRONT_Z),
         1,
@@ -607,10 +1066,7 @@ SECTION_KEEP = {
         _HUB_ROWS[2] + _ONE_LINE_UP + _ABOVE_UP,
     ),
     # The groove's R up right, its leader down-left onto the groove at 35
-    # deg, right of the axial rows' line ends; its shoulder over the top of
-    # the rim-bore round's R block (ROUND_TEXT_XY), under its note link.
-    # Its one-line value leaves the shoulder where the stacked band's block
-    # put it.
+    # deg, right of the axial rows' line ends, under its note link.
     "GrooveR": (
         SECTION_CENTER[0] + 0.0344,
         SECTION_CENTER[1] + 0.0701 - (_STACK_UP - _ONE_LINE_UP),
@@ -646,22 +1102,6 @@ SECTION_DIAMETER_KEEP = {
     "RimOuterDiaDim": (_RIM_OD_DIA_X, SECTION_CENTER[1]),
     "SpokeFaceOffset": SPOKE_FACE_TEXT_XY,
 }
-# Rim-bore round R is added as a sheet radial on its cut arc (A-A cannot
-# import CastRoundR where the arc lies in the section cut). Pick the front
-# inner corner over the seed spoke (axis = model Y to avoid tangent circles).
-# Text sits right between SpigotDia and GrooveR, leader landing ~28 deg below
-# the side-face tangent under the rim-width extension line.
-_ROUND_ARC_CENTER = (
-    RIM_INNER_DIA / 2.0 + CAST_ROUND_R,
-    0.0,
-    -(RIM_AXIAL / 2.0 - CAST_ROUND_R),
-)
-_CUT_NORMAL = (0.0, 1.0, 0.0)
-ROUND_TEXT_XY = (
-    SECTION_CENTER[0] + 0.0322,
-    SECTION_CENTER[1] + 0.0517 - _TEXT_LINE / 2.0,
-)
-ROUND_CALLOUT = "2X RIM BORE EDGES"
 
 
 # Matched fits (rule 4): bore and spigot Ø print as reference nominals linked
@@ -703,7 +1143,7 @@ WEB_CENTRELINES = {
 # Rim axial width spans the cut-face lines at z = +/-RIM_AXIAL/2 over the
 # seed spoke, picked as native entities at their midpoints (A-A's edge scan
 # omits the edge-on OD corner circles, and the groove splits the OD).
-_RIM_SIDE_Y = (RIM_INNER_DIA / 2.0 + CAST_ROUND_R + RIM_OUTER_DIA / 2.0) / 2.0
+_RIM_SIDE_Y = (RIM_INNER_DIA / 2.0 + RIM_OUTER_DIA / 2.0) / 2.0
 _RIM_SIDE_POINTS = tuple(
     (_RIM_SIDE_Y, 0.0, z) for z in (RIM_AXIAL / 2.0, -RIM_AXIAL / 2.0)
 )
@@ -1223,7 +1663,9 @@ def _start_spoke_witnesses(adapter: Any, spoke: Any) -> None:
         raise RuntimeError(f"SpokeAxial's extension lines start apart: {before}")
     rise = _SPOKE_WITNESS_START - before[0]
     if rise <= 0.0:
-        _telemetry.info(f"SpokeAxial: extension lines already start at y={before[0]:.5f} m")
+        _telemetry.info(
+            f"SpokeAxial: extension lines already start at y={before[0]:.5f} m"
+        )
         return
     for index in (0, 1):
         ok, _use_doc, old_gap = display.GetWitnessLineGap(index, False, 0.0)
@@ -1556,52 +1998,6 @@ def _pass_through_places(display: Any, label: str) -> None:
         raise RuntimeError(f"{label}: {places} decimal places did not persist")
 
 
-def _add_round_radius(adapter: Any, section: Any, edges: ViewEdges) -> Any:
-    """Dimension the rim-bore round on its A-A cut arc (the T rail root radius
-    pattern of draw_fr_top_frame) and return its annotation.
-
-    The arc is picked as a native entity from the section's edge scan, so a
-    moved round fails loud in ``circle_at``; the radial must attach to that
-    arc alone and measure the spec's R (``assert_dimension_measures``).  It
-    prints a single limit, R.03 MAX (two places and the spec's suffix), the
-    largest R ``TIE2_FACE_WALL`` is proved against; a sharp edge falls under
-    the title block's edge break.
-    """
-    label = "rim bore round"
-    try:
-        arc = edges.circle_at(
-            _ROUND_ARC_CENTER, CAST_ROUND_R, axis=_CUT_NORMAL, label=label
-        ).edge
-    except RuntimeError as error:
-        inventory = _edge_inventory(edges, _ROUND_ARC_CENTER)
-        raise RuntimeError(f"{error}; {inventory}") from error
-    draw = adapter.currentModel
-    _select_view_entity(adapter, section, "EDGE", None, label=label, entity=arc)
-    display = draw.AddRadialDimension2(*ROUND_TEXT_XY, 0.0)
-    draw.ClearSelection2(True)
-    if display is None:
-        raise RuntimeError(f"failed to dimension the {label}")
-    display = _early_bound(display, "IDisplayDimension")
-    assert_dimension_measures(
-        adapter,
-        display,
-        expected_mm=CAST_ROUND_R,
-        label=label,
-        entities=(arc,),
-        entity_types=("EDGE",),
-    )
-    _pass_through_places(display, label)
-    display.SetText(2, ROUND_TEXT_SUFFIX)  # swDimensionTextSuffix
-    suffix = str(display.GetText(2) or "")
-    if suffix != ROUND_TEXT_SUFFIX:
-        raise RuntimeError(f"{label}: suffix {suffix!r} did not persist")
-    annotation = _early_bound(display.GetAnnotation(), "IAnnotation")
-    set_dimension_callouts(
-        adapter, [annotation], {dimension_name(adapter, annotation): ROUND_CALLOUT}
-    )
-    return annotation
-
-
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
@@ -1641,7 +2037,7 @@ def build(adapter: Any) -> dict[str, str]:
             0: "Magnifying Wheel Manufacturing Drawing",
             1: "Harmonic Analyzer hobby-machinist book drawing",
             2: "Harmonic Analyzer Project",
-            3: "magnifying wheel; cast-iron spider; six spokes",
+            3: "magnifying wheel; steel spider; six spokes",
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
@@ -1768,8 +2164,7 @@ def build(adapter: Any) -> dict[str, str]:
     # The rim's axial width across the section between its side faces' cut
     # lines (_RIM_SIDE_POINTS), its text left of the rim's back face on its
     # own row (above).  Each line is selected as a native entity: a
-    # coordinate hit-test finds no edge.  One sweep serves them and the
-    # rim-bore round's arc.
+    # coordinate hit-test finds no edge.
     section_edges = scan_view_edges(section, label="wheel section edges")
     rim_sides = tuple(
         _line_through(section_edges, point, label=f"rim side cut line z={point[2]:+g}")
@@ -1804,7 +2199,6 @@ def build(adapter: Any) -> dict[str, str]:
     _pass_through_places(
         _early_bound(rim_width, "IDisplayDimension"), "rim axial width"
     )
-    round_radius = _add_round_radius(adapter, section, section_edges)
     _add_centrelines(adapter, section, WEB_CENTRELINES, label="wheel web centreline")
     rebuild_drawing(adapter, label="wheel dimension layout")
     _assert_text_off_iso(
@@ -1812,7 +2206,6 @@ def build(adapter: Any) -> dict[str, str]:
         [
             *annotations,
             _early_bound(rim_width, "IDisplayDimension").GetAnnotation(),
-            round_radius,
             *tie1_section_annotations,
         ],
         iso,
