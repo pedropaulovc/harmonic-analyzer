@@ -20,7 +20,7 @@
   <text class="label" x="246.00" y="58.00">waist, Z-{{process.waist_z_in:.2dot}}</text>
   <line class="leader" x1="443.00" y1="107.75" x2="443.00" y2="86.00"/>
   <text class="label" x="403.00" y="80.00">swell, Z-{{process.peak_z_in:.2dot}}</text>
-  <path class="cutter" d="M267.00 242.00L487.00 220.00L489.00 232.00L269.00 254.00Z"/>
+  <path class="cutter" d="M267.00 242.00L487.00 220.00L483.00 226.00L489.00 232.00L269.00 254.00L273.00 248.00Z"/>
   <line class="arrow" x1="317.00" y1="268.00" x2="437.00" y2="256.00"/>
-  <text class="label" x="277.00" y="290.00">smooth file, held by both ends</text>
+  <text class="label" x="277.00" y="290.00">smooth file (schematic, both ends broken)</text>
 </svg>
