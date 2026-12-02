@@ -14,11 +14,11 @@
   <path class="hidden" d="M512.00 155.94L487.64 170.00L512.00 184.06"/>
   <line class="datum" x1="512.00" y1="46" x2="512.00" y2="84"/>
   <text class="datum-label" x="518.00" y="58">Z0</text>
-  <line class="leader" x1="237.50" y1="100.00" x2="237.50" y2="86.00"/>
+  <line class="leader" x1="237.50" y1="132.50" x2="237.50" y2="86.00"/>
   <text class="label" x="127.50" y="80.00">nose, Z-{{process.nose_z_in:.3dot}}</text>
-  <line class="leader" x1="266.00" y1="100.00" x2="266.00" y2="64.00"/>
+  <line class="leader" x1="266.00" y1="142.25" x2="266.00" y2="64.00"/>
   <text class="label" x="246.00" y="58.00">waist, Z-{{process.waist_z_in:.2dot}}</text>
-  <line class="leader" x1="443.00" y1="100.00" x2="443.00" y2="86.00"/>
+  <line class="leader" x1="443.00" y1="107.75" x2="443.00" y2="86.00"/>
   <text class="label" x="403.00" y="80.00">swell, Z-{{process.peak_z_in:.2dot}}</text>
   <path class="cutter" d="M267.00 242.00L487.00 220.00L489.00 232.00L269.00 254.00Z"/>
   <line class="arrow" x1="317.00" y1="268.00" x2="437.00" y2="256.00"/>

@@ -228,7 +228,7 @@ def test_part_stamps_make_critical_drawing_properties() -> None:
     assert len(str(spec["material"])) <= 36
     assert "6-8% MC" in spec["material_specification"]
     # The poly film stays out of the running hole.
-    assert "mask the hole" in spec["finish"]
+    assert "mask hole, nose face, counterbore" in spec["finish"]
     assert int(spec["quantity"]) == 1
     # Q40 B: the tenon's and counterbore's accepted exceptions retire.
     assert "machinist_exceptions" not in spec

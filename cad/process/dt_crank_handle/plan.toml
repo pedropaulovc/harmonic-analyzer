@@ -65,8 +65,8 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Ends", "The butt end is out of the chuck; the nose is parted off beside the chuck. From Op 80 the carriage DRO reads from the counterbore's floor, where the drawing's nose-to-floor length starts."],
-  ["Oak", "Dry cuts only: no oil or coolant touches the oak, and the hands stay clean of oil; it would spoil the ink and the varnish. Vacuum the dust and chips off the ways when the job is done."],
+  ["Ends", "The butt end is out of the chuck; the nose is parted off beside the chuck."],
+  ["Oak", "Dry cuts only: no oil or coolant touches the oak, and the hands stay clean of oil; it would spoil the ink and the varnish."],
 ]
 
 [cad]
@@ -164,8 +164,13 @@ ref = "telescoping-gauges-starrett-s579gz"
 
 [[tools]]
 id = "loupe"
-name = "10x loupe with reticle"
+name = "10x loupe, its reticle in .1 mm divisions"
 ref = "loupe-10x-reticle"
+
+[[tools]]
+id = "radius"
+name = "Radius gauges, 1/32-1/4 in by 64ths"
+ref = "radius-gauges"
 
 [[tools]]
 id = "dead-centre"
@@ -322,7 +327,7 @@ diagram = { file = "diagrams/counterbore.svg", alt = "To scale: the 3/16 end mil
 rpm = 1500
 feed = "carriage handwheel, light, to the floor"
 cut_diameter_mm = 11.43
-inspection = "Counterbore Ø{{cad.counterbore_dia_min_in:.2dot}}–{{cad.counterbore_dia_max_in:.2dot}}; the floor's corner, under the loupe, shows no round over 3 reticle divisions (R{{cad.counterbore_corner_radius_max_mm:in.3dot}} MAX). Small: another pass. Large, or a round in the corner: saw another piece (Setup 1)."
+inspection = "Counterbore Ø{{cad.counterbore_dia_min_in:.2dot}}–{{cad.counterbore_dia_max_in:.2dot}}; the floor's corner, under the loupe, shows no round over 3 of the reticle's .1 mm divisions (R{{cad.counterbore_corner_radius_max_mm:in.3dot}} MAX). Small: another pass. Large, or a round in the corner: saw another piece (Setup 1)."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.counterbore_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -366,15 +371,14 @@ cut_diameter_mm = 22.86
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "file"
-uses = ["roll-220"]
+uses = ["roll-220", "radius"]
 drilling = "none"
 sizing = "other"
-instruction = "Blend the steps into one smooth curve, down to the nose's place at Z-{{process.nose_z_in:.3dot}}: the smooth file, held by both ends, stroked along the turning piece from the butt toward the chuck until each step's corner is gone; then a strip of the 220 roll. Round the butt end's rim R{{cad.grip_end_round_r_in:.2dot}} by eye. Spindle stopped: calipers on the nose's place, at Z-{{process.waist_z_in:.2dot}} (the waist), at Z-{{process.peak_z_in:.2dot}} (the swell) and on the butt end's flat."
+instruction = "Blend the steps into one smooth curve, down to the nose's place at Z-{{process.nose_z_in:.3dot}}: the smooth file, held by both ends, stroked along the turning piece from the butt toward the chuck until each step's corner is gone; then a strip of the 220 roll. File the butt end's rim round until the radius gauges' 1/16 leaf fits it (R{{cad.grip_end_round_r_in:.2dot}}). Spindle stopped: calipers on the nose's place, at Z-{{process.waist_z_in:.2dot}} (the waist), at Z-{{process.peak_z_in:.2dot}} (the swell) and on the butt end's flat."
 diagram = { file = "diagrams/blend.svg", alt = "To scale: the blended handle on the dead centre, the smooth file across it, and the stations where the calipers read the nose, the waist and the swell." }
 rpm = 1200
-feed = "file and abrasive by hand, light"
 cut_diameter_mm = 21.082
-inspection = "Nose Ø{{cad.nose_end_dia_min_in:.2dot}}–{{cad.nose_end_dia_max_in:.2dot}}; waist Ø{{cad.grip_waist_dia_min_in:.2dot}}–{{cad.grip_waist_dia_max_in:.2dot}}; swell Ø{{cad.grip_peak_dia_min_in:.2dot}}–{{cad.grip_peak_dia_max_in:.2dot}}; the butt end's flat Ø{{cad.grip_crest_dia_min_in:.2dot}}–{{cad.grip_crest_dia_max_in:.2dot}} inside its round. Over: file and read again. Under: saw another piece (Setup 1)."
+inspection = "Nose Ø{{cad.nose_end_dia_min_in:.2dot}}–{{cad.nose_end_dia_max_in:.2dot}}; waist Ø{{cad.grip_waist_dia_min_in:.2dot}}–{{cad.grip_waist_dia_max_in:.2dot}}; swell Ø{{cad.grip_peak_dia_min_in:.2dot}}–{{cad.grip_peak_dia_max_in:.2dot}}; the butt end's flat Ø{{cad.grip_crest_dia_min_in:.2dot}}–{{cad.grip_crest_dia_max_in:.2dot}}, the calipers' jaw tips laid across the end face to the line where the round leaves it. Over: file and read again. Under: saw another piece (Setup 1)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.nose_end_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.grip_waist_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.grip_peak_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.grip_crest_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -422,7 +426,7 @@ instruction = "Break the nose's outer edge, the hole's mouth at the nose and the
 machine_kind = "other"
 title = "Bench: ebonize and varnish"
 machine = "Bench"
-holding = "On a wire through the hole, its ends in a block so nothing touches the wet handle."
+holding = "On a wire through the hole, so nothing touches the wet handle."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
