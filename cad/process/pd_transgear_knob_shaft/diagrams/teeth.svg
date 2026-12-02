@@ -25,5 +25,5 @@
   <line class="datum" x1="350.9" y1="114.8" x2="350.9" y2="98.8"/>
   <text class="datum-label" x="346.9" y="92.8">R</text>
   <text class="label" x="508" y="102">tailstock centre</text>
-  <text class="label" x="20" y="548">Operator's side (−Y) toward the bottom of the picture.</text>
+  <text class="label" x="493.6" y="548">Operator's side (−Y) toward the bottom.</text>
 </svg>

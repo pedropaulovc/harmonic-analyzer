@@ -207,14 +207,23 @@ def test_the_aims_are_inside_the_drawing() -> None:
     assert F["rear_tap"]["thread_depth_min"] / IN < P["tap_mark_in"] - 0.02 < P["tap_mark_in"] < lo
 
 
-def test_the_span_check_holds_the_drawings_limits() -> None:
-    lo, hi = _band_in(TIPS["span"])
-    assert P["span_check_min_in"] < lo < hi < P["span_check_max_in"]
-    assert lo < P["span_mid_in"] < hi or P["span_mid_in"] == pytest.approx((lo + hi) / 2, abs=1e-4)
-    # The first article's .004 shallow reads over the band, so Y0 is shifted.
+def test_the_depth_is_the_acceptance_and_the_span_a_sanity_check() -> None:
+    """Q45c: the depth of cut from the nominal tip Ø is the drawing's
+    controlled dimension, the span a reference."""
+    lo, hi = _band_in(TIPS["depth"])
+    assert (P["depth_min_in"], P["depth_max_in"]) == (pytest.approx(lo, abs=5e-5), pytest.approx(hi, abs=5e-5))
+    assert lo <= P["plunge_in"] <= hi
+    # The shift takes the shallow first spaces exactly to the plunge.
+    assert P["y_shift_set_in"] == pytest.approx(P["y_index_in"] - P["shallow_in"], abs=1e-6)
+    # Each caliper band holds the span the depth gives (W moves 2 sin 20°
+    # per unit of depth) at both ends of the depth band.
     gain = 2 * math.sin(math.radians(20))
-    assert P["span_gain"] == pytest.approx(1 / gain, abs=0.01)
-    assert (lo + hi) / 2 + gain * P["shallow_in"] > P["span_check_max_in"]
+    ref = sum(_band_in(TIPS["span_ref"])) / 2
+    for depth in (lo, hi):
+        span = ref - gain * (depth - P["plunge_in"])
+        assert P["span_check_min_in"] < span < P["span_check_max_in"]
+        shallow = span + gain * P["shallow_in"]
+        assert P["span_check_shallow_min_in"] < shallow < P["span_check_shallow_max_in"]
 
 
 def test_the_cutter_clears_everything_it_runs_over() -> None:

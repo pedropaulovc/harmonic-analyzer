@@ -30,8 +30,8 @@
 #   Ø.255 run-out behind R (the cutter's run-out and the 4-jaw's room).
 # - Setup 4, CNC mill: the rear .375 in the BS-0's 3-jaw, the head's fixed
 #   tailstock centre in the front stub; the #7 48DP cutter cuts the 15 spaces,
-#   one a run, in by Y just behind R and fed +X out through F. First article
-#   .004 shallow, the span over 2 teeth read after 3 spaces, Y0 shifted.
+#   one a run, in by Y just behind R and fed +X out through F. First spaces
+#   .004 shallow, a caliper span sanity check, Y0 shifted .004 to the depth.
 # - Setup 5, lathe: the rear .375 in the 3-jaw again, the dead centre in the
 #   front stub. Knurl (the wheel's rear edge .005 ahead of F, in the neck),
 #   the relief with the blade (removes the knurl's overrun), the tip chamfer,
@@ -48,10 +48,12 @@
 # - Setup 8, bench: the tip's pip filed, F to tip, tooth-space runout to A on
 #   V-blocks, burrs, oil.
 #
-# Owner rulings applied (2026-12-02): Q35a, the span limits are accepted as
-# the cutter's setting window, proved at MHA-PD-00 step 12 by the trial mesh
-# (parts yaml RV-05): the span is read here against a blunder band only, as
-# MHA-PD-06's plan does. Q36a, the journal is turned in the 4-jaw on the
+# Owner rulings applied (2026-12-02): Q45c, the tooth span is a reference on
+# the drawing and the depth of cut, from the nominal tip Ø, the controlled
+# dimension: the traveler accepts by the depth (Y0 set from the miked tips,
+# the finish pass's DRO Y) and keeps the caliper span as a sanity check
+# (the earlier Q35a exception is gone with the span's limits). Q36a, the
+# journal is turned in the 4-jaw on the
 # teeth over a brass shim, indicated on a pin in a space. Q37a, the Ø.255
 # run-out behind R (the 3-jaw's turned relief) is kept: the journal's
 # turning passes start in it.
@@ -221,17 +223,33 @@ plunge_feed_in_min = 0.5
 cutter_dia_in = 1.75
 cutter_side_tir_in = 0.001
 cutter_side_tir_mm = 0.0254
-# The blunder band after three spaces: calipers over 2 teeth. The drawing's
-# span is .0964-.0969 (accepted at MHA-PD-00's trial mesh, RV-05); W
-# changes 2 sin 20° = .684 per unit of plunge, so the .004 shallow first
-# article reads about .0994.
-span_check_min_in = 0.0955
-span_check_max_in = 0.098
-span_check_min_mm = 2.4257
-span_check_max_mm = 2.4892
+# The depth of cut is the acceptance (owner ruling 2026-12-02, Q45c): it is
+# measured from the nominal tip Ø .3533, the cutter's distance from the axis
+# that sets the tooth form, so Y0 is set from a tooth tip on the miked D and
+# corrected by half of (.3533 - D); the finish pass's DRO Y then reads the
+# depth. The first spaces run .004 shallow (gears.toml), then Y0 is shifted
+# exactly .004 in: with the cutter at y_index_in the shift is
+# `G10 L20 P1 Y<y_index_in - .004>`. Drawing band .0462-.0467 (rebound
+# to cad.tips_depth_* once the PD-08 sheet prints it).
+depth_min_in = 0.0462
+depth_max_in = 0.0467
+depth_min_mm = 1.17348
+depth_max_mm = 1.18618
+y_shift_set_in = -1.004
+# The caliper span over 2 teeth is a sanity check only (the span is a
+# reference on the drawing): W changes 2 sin 20° = .684 per unit of depth,
+# so the shallow first spaces read about .0994 and the full-depth teeth
+# about .0967; each band is that reading ± .0015, a wrong cutter, D or
+# touch-off, not the depth.
+span_check_shallow_min_in = 0.0979
+span_check_shallow_max_in = 0.1009
+span_check_shallow_min_mm = 2.48666
+span_check_shallow_max_mm = 2.56286
+span_check_min_in = 0.0952
+span_check_max_in = 0.0982
+span_check_min_mm = 2.41808
+span_check_max_mm = 2.49428
 span_stop_space = 3
-span_mid_in = 0.0967
-span_gain = 1.46
 # Envelope (machine_capacity), heights from the table: the BS-0's centre
 # height; the tips' top .177 in over it; the stub arbor's nose-to-cutter
 # length about 2.5 in.
@@ -634,8 +652,8 @@ tool = "cutter"
 drilling = "none"
 sizing = "other"
 instruction = "Run pd-transgear-knob-shaft-01-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass. Between runs: unlock the head's spindle, index one space (the Index line; the crank always the same way), lock, tally the space. After space {{process.span_stop_space:g}}, spindle stopped: calipers' knife edges over the 2 teeth between the three spaces, square to the teeth, rocked for the least reading: W."
-inspection = "W {{process.span_check_min_in:.4dot}}–{{process.span_check_max_in:.4dot}} (a blunder band: the drawing's span is proved at MHA-PD-00's trial mesh): carry on to space 15 and through spaces 1 to 3 again. The first article reads about .0994."
-gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.span_check_min_mm}}", "{{process.span_check_max_mm}}"] }]
+inspection = "Sanity check, not the acceptance: W {{process.span_check_shallow_min_in:.4dot}}–{{process.span_check_shallow_max_in:.4dot}} at this {{process.shallow_in:.3dot}} shallow depth (about .0994)."
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.span_check_shallow_min_mm}}", "{{process.span_check_shallow_max_mm}}"] }]
 diagram = { file = "diagrams/index.svg", alt = "The index plate's 15-hole circle with the sector arms taking in 11 holes: two full turns of the crank, then the pin moves from the first arm's hole to the second's, 10 spaces; then the arms are swung on." }
 fluid = "mill_hss"
 rpm = 108
@@ -646,7 +664,23 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "If W is over {{process.span_check_max_in:.4dot}}: `G10 L20 P1 Y<the DRO Y − {{process.span_gain:.2dot}} × (W − {{process.span_mid_in:.4dot}})>`, which deepens every cut by that much. Cut 3 more spaces and read W over 2 of the new teeth: in band, carry on. If W is under {{process.span_check_min_in:.4dot}}: the teeth are thin; scrap, a new piece from Setup 1."
+instruction = "If W is outside its band: stop. Mike D again, check the cutter is the #7 and the Z0 and Y0 arithmetic, and set Y0 again from a tooth tip on the leaf; never shift Y0 by W. Then run space 3 again and read W again."
+
+[[setups.operations]]
+speed_kind = "spindle"
+tool = "cutter"
+drilling = "none"
+sizing = "other"
+instruction = "Y0 to the drawing's depth: the cutter at Y{{process.y_index_in:.4dot}}, `G10 L20 P1 Y{{process.y_shift_set_in:.4dot}}` (Y0 moves {{process.shallow_in:.3dot}} into the piece). Run spaces 4 to 15, then 1 to 3 again (the plate comes back to the same holes). After space 6: W over 2 of the full-depth teeth, as before."
+inspection = "Depth of cut {{process.depth_min_in:.4dot}}–{{process.depth_max_in:.4dot}} below the nominal tip Ø{{process.od_nominal_in:.4dot}}: the finish pass's DRO Y reads {{process.plunge_in:.4dot}} with Y0 set as above. Sanity check: W {{process.span_check_min_in:.4dot}}–{{process.span_check_max_in:.4dot}} (about .0967); if outside, stop as the op before."
+gauge_checks = [{ gauge = "mill-y-dro", band_mm = ["{{process.depth_min_mm}}", "{{process.depth_max_mm}}"] }, { gauge = "calipers", band_mm = ["{{process.span_check_min_mm}}", "{{process.span_check_max_mm}}"] }]
+fluid = "mill_hss"
+rpm = 108
+feed = "1.5 in/min; Y entry .5 in/min"
+milling_cuts = [
+  { name = "space rough", kind = "side", phase = "rough", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 12, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.rough_plunge_mm}}", rpm = 108, feed_mm_min = "{{process.cutter_feed_mm_min}}", stations_mm = "{{process.teeth_station_mm}}" },
+  { name = "space finish", kind = "side", phase = "finish", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 12, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.plunge_mm}}", rpm = 108, feed_mm_min = "{{process.cutter_feed_mm_min}}", stations_mm = "{{process.teeth_station_mm}}" },
+]
 
 [[setups.operations]]
 instruction = "After the last space, spindle stopped, the cutter clear: tailstock back, the piece out of the head's chuck."
