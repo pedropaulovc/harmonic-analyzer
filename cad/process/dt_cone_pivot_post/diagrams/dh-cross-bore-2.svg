@@ -24,7 +24,7 @@
   <text class="label" x="420" y="68">the Ø{{cad.crank_boss_cross_bore_dia_in:.3dot}} hole at X+{{process.separation_aim_in:.3dot}}</text>
   <line class="leader" x1="454.29" y1="75" x2="454.29" y2="82.53"/>
   <circle class="leader-dot" cx="454.29" cy="82.53" r="2"/>
-  <text class="datum-label" x="20" y="52">G55 X0 the cone axis; X+(L − {{process.journal_height_in:.3dot}})</text>
+  <text class="datum-label" x="20" y="52">G54 X0 the cone axis; X+(L − {{process.journal_height_in:.3dot}})</text>
   <text class="datum-label" x="20" y="68">the top face; Z0 the post's axis</text>
   <line class="datum" x1="330.0" y1="258.43" x2="330.0" y2="79.97"/>
   <line class="leader" x1="261.0" y1="72" x2="330.0" y2="79.97"/>

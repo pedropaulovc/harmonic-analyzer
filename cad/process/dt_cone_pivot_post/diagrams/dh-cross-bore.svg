@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" width="760" height="390" font-family="sans-serif" font-size="13">
-  <!-- Front view, 2.6 px/mm (+X right toward the tailstock, +Z up; G55 X0 the cone axis, Z0 the post axis). The post between the BS-0's carrier on the foot spigot and the tailstock centre in the top spigot; the jack 2.78 from the top face. The 1/2 end mill in the Ø.862 cross-bore at X+1.701, helix down to Z-.05 (hatched: this side's half). -->
+  <!-- Front view, 2.6 px/mm (+X right toward the tailstock, +Z up; G54 X0 the cone axis, Z0 the post axis). The post between the BS-0's carrier on the foot spigot and the tailstock centre in the top spigot; the jack 2.78 from the top face. The 1/2 end mill in the Ø.862 cross-bore at X+1.701, helix down to Z-.05 (hatched: this side's half). -->
   <rect class="paper" x="0" y="0" width="760" height="390"/>
   <text class="title" x="20" y="22">Setup 4 (dt-cone-pivot-post-01-cross-bore): the cross-bore by helix, first side (2.6 px/mm)</text>
   <line class="centre-line" x1="113.94" y1="190.0" x2="594.27" y2="190.0"/>
@@ -21,7 +21,7 @@
   <text class="label" x="420" y="68">the Ø{{cad.crank_boss_cross_bore_dia_in:.3dot}} hole at X+{{process.separation_aim_in:.3dot}}</text>
   <line class="leader" x1="454.29" y1="75" x2="454.29" y2="82.53"/>
   <circle class="leader-dot" cx="454.29" cy="82.53" r="2"/>
-  <text class="datum-label" x="20" y="52">G55 X0 the cone axis; X+(L − {{process.journal_height_in:.3dot}})</text>
+  <text class="datum-label" x="20" y="52">G54 X0 the cone axis; X+(L − {{process.journal_height_in:.3dot}})</text>
   <text class="datum-label" x="20" y="68">the top face; Z0 the post's axis</text>
   <line class="datum" x1="330.0" y1="258.43" x2="330.0" y2="79.97"/>
   <line class="leader" x1="261.0" y1="72" x2="330.0" y2="79.97"/>
