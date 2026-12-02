@@ -564,7 +564,7 @@ GEAR_DATA_ROWS = (
     ("CUTTER", f"#{CUTTER_NUMBER}, {CUTTER_TOOTH_RANGE[0]}-{CUTTER_TOOTH_RANGE[1]}T"),
     (
         "DEPTH OF CUT",
-        f"{inch_text(_spec.DEPTH_MAX, _spec.DEPTH_PLACES)} MAX\n"
+        f"{_spec.DEPTH_MAX_TEXT}\n"
         f"   BELOW THE \u00d8{inch_text(OUTSIDE_DIA, 4)} TIP",
     ),
     (

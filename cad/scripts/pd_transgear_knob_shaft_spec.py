@@ -131,6 +131,7 @@ SPAN_PREFIX = f"SPAN {SPAN_TEETH} TEETH "
 DEPTH_PLACES = 4
 DEPTH_LIMITS = (0.0462 * MM_PER_IN, 0.0467 * MM_PER_IN)
 DEPTH_MAX = DEPTH_LIMITS[1]
+DEPTH_MAX_TEXT = f"{inch_text(DEPTH_MAX, DEPTH_PLACES)} MAX"
 # The made disc the pinion is cut to mesh with.
 MESH_MATE_NUMBER = _config.parts("pd-rack-pinion")["number"]
 
