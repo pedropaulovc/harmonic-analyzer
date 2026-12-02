@@ -2,8 +2,8 @@
   <!-- Hand picture, section across the blank through the bore, to scale at 150 px/in: the blank (Ø2.786, .2617 thick) south face up on the arbor press's slotted plate (schematic, its slot .60 wide here); the 3/8 A collared bushing (collar and length schematic: Ø.68 x 1/8 collar, 1 in body) in the bore from above; the 1/16 A broach (1/8 body, its teeth .035 proud, drawn short) in the bushing's slot under the ram. T runs from the bore's far wall to the keyway's floor, dimensioned below. -->
   <rect class="paper" x="0" y="0" width="760" height="450"/>
   <text class="title" x="20" y="22">Setup 3, Op 110: the 1/16 broach through the bushing, one pass (to scale, 150 px/in)</text>
-  <rect class="fixture-support" x="21.05" y="269.25" width="183.95" height="50"/>
-  <rect class="fixture-support" x="295" y="269.25" width="183.95" height="50"/>
+  <rect class="fixture-plate" x="21.05" y="269.25" width="183.95" height="50"/>
+  <rect class="fixture-plate" x="295" y="269.25" width="183.95" height="50"/>
   <rect class="part-kept" x="41.05" y="230" width="180.75" height="39.25"/>
   <rect class="part-kept" x="278.2" y="230" width="180.75" height="39.25"/>
   <rect class="clamp" x="199" y="211.25" width="102" height="18.75"/>

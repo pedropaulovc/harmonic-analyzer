@@ -5,12 +5,12 @@
   <text class="label" x="20" y="48">From the front (X right, Z up)</text>
   <path class="fixture-vise" d="M77.36 166.77L95.16 162.98L136.32 356.24L118.52 360.03Z"/>
   <path class="clamp" d="M105.99 213.84L146.68 205.17L166.18 296.72L125.49 305.38Z"/>
-  <path class="fixture-support" d="M153.12 235.43L200.93 225.25L207.54 256.27L159.73 266.46Z"/>
-  <path class="fixture-support" d="M201.55 228.17L218.85 224.49L224.21 249.66L206.92 253.35Z"/>
+  <path class="clamp" d="M153.12 235.43L200.93 225.25L207.54 256.27L159.73 266.46Z"/>
+  <path class="clamp" d="M201.55 228.17L218.85 224.49L224.21 249.66L206.92 253.35Z"/>
   <path class="part-kept" d="M206.44 166.23L219.75 163.4L249.93 305.09L236.62 307.92Z"/>
-  <path class="fixture-support" d="M225.36 189.74L242.14 186.17L261.1 275.17L244.32 278.74Z"/>
-  <path class="fixture-support" d="M248.91 217.95L260.1 215.57L265.52 241L254.33 243.38Z"/>
-  <path class="fixture-support" d="M261.46 221.93L268.49 220.43L271.2 233.14L264.16 234.64Z"/>
+  <path class="clamp" d="M225.36 189.74L242.14 186.17L261.1 275.17L244.32 278.74Z"/>
+  <path class="clamp" d="M248.91 217.95L260.1 215.57L265.52 241L254.33 243.38Z"/>
+  <path class="clamp" d="M261.46 221.93L268.49 220.43L271.2 233.14L264.16 234.64Z"/>
   <line class="centre-line" x1="95.4" y1="263.94" x2="307.57" y2="218.75"/>
   <rect class="cutter" x="159.34" y="227.72" width="117" height="14.56"/>
   <line class="datum" x1="235" y1="144" x2="235" y2="326"/>
@@ -34,13 +34,13 @@
   <circle class="leader-dot" cx="250.6" cy="241.24" r="2"/>
   <text class="label" x="400" y="48">From above (X right, +Y up: away from the operator)</text>
   <rect class="clamp" x="470.74" y="103.2" width="40.69" height="93.6"/>
-  <rect class="fixture-support" x="511.43" y="134.14" width="47.81" height="31.72"/>
-  <rect class="fixture-support" x="559.24" y="137.13" width="17.29" height="25.74"/>
+  <rect class="clamp" x="511.43" y="134.14" width="47.81" height="31.72"/>
+  <rect class="clamp" x="559.24" y="137.13" width="17.29" height="25.74"/>
   <ellipse class="part-kept" cx="576.53" cy="150" rx="15.09" ry="72.44"/>
   <rect class="part-kept" x="576.53" y="77.56" width="13.31" height="144.87"/>
   <ellipse class="part-kept" cx="589.84" cy="150" rx="15.09" ry="72.44"/>
-  <rect class="fixture-support" x="589.84" y="104.5" width="16.78" height="91"/>
-  <rect class="fixture-support" x="606.62" y="137" width="11.19" height="26"/>
+  <rect class="clamp" x="589.84" y="104.5" width="16.78" height="91"/>
+  <rect class="clamp" x="606.62" y="137" width="11.19" height="26"/>
   <line class="centre-line" x1="464.63" y1="150" x2="662.8" y2="150"/>
   <circle class="cutter" cx="572.84" cy="276.55" r="58.5"/>
   <line class="arrow" x1="572.84" y1="341.55" x2="616" y2="341.55"/>

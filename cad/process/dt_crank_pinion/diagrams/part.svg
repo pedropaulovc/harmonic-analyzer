@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, to scale at 200 px/in: the piece's stub in the 3-jaw (schematic), the pinion out, the south face 1.30 from the jaw fronts; the bore dashed; the P1 blade (1/16 wide, to scale, drawn short of its holder) from the cross-slide side in the neck, its tailstock-side face .81 from the south face, plunged through to the bore; the cut on the far side of the bore shown removed. -->
+  <rect class="paper" x="0" y="0" width="760" height="350"/>
+  <text class="title" x="20" y="22">Setup 4, Op 210: the P1 blade parts the pinion off through the neck (to scale, 200 px/in)</text>
+  <line class="centre-line" x1="100" y1="170" x2="740" y2="170"/>
+  <rect class="fixture-vise" x="106" y="20" width="34" height="300"/>
+  <rect class="clamp" x="140" y="42.5" width="110" height="40"/>
+  <rect class="clamp" x="140" y="257.5" width="110" height="40"/>
+  <text class="label-on-clamp" x="144" y="285.5">3-jaw</text>
+  <path class="part-kept" d="M510 95.8L445 95.8L445 97L418 97L418 114L280 114L280 82.5L250 82.5L250 257.5L280 257.5L280 226L418 226L418 243L445 243L445 244.2L510 244.2Z"/>
+  <line class="hidden" x1="310" y1="139.8" x2="510" y2="139.8"/>
+  <line class="hidden" x1="310" y1="200.2" x2="510" y2="200.2"/>
+  <rect class="part-removed" x="335.5" y="114" width="12.5" height="24.65"/>
+  <rect class="cutter" x="335.5" y="201.35" width="12.5" height="150"/>
+  <line class="arrow" x1="364" y1="320" x2="364" y2="270"/>
+  <line class="datum" x1="510" y1="55.8" x2="510" y2="101.8"/>
+  <text class="datum-label" x="400" y="49.8">Z0 the south face</text>
+  <text class="label" x="388" y="300">P1 blade, its tailstock-side face</text>
+  <text class="label" x="388" y="316">{{process.part_z_in:.2dot}} from the south face,</text>
+  <text class="label" x="388" y="332">through to the bore (dashed)</text>
+</svg>

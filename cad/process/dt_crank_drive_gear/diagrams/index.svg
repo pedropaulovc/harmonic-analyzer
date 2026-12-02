@@ -21,16 +21,16 @@
   <circle class="holes" cx="154.08" cy="89.13" r="5"/>
   <line class="clamp" x1="200" y1="200" x2="182.04" y2="51.08"/>
   <line class="clamp" x1="200" y1="200" x2="82" y2="292.61"/>
-  <circle class="cutter" cx="200" cy="80" r="7"/>
+  <circle class="clamp" cx="200" cy="80" r="7"/>
   <text class="label" x="380" y="90">Plate A, the 16-hole circle (schematic size).</text>
   <text class="label" x="380" y="120">The sector arms take in 11 holes: 10 spaces.</text>
-  <text class="label" x="380" y="150">1. Pin out; crank it clockwise from the first arm's</text>
+  <text class="label" x="380" y="150">1. Pin out; crank from the first arm's</text>
   <text class="label" x="380" y="166">   hole to the hole at the second arm; pin in.</text>
   <text class="label" x="380" y="196">2. Swing the arms on until the first arm is</text>
   <text class="label" x="380" y="212">   against the pin again.</text>
   <text class="label" x="380" y="242">Overshot: back a quarter turn, then up to the</text>
   <text class="label" x="380" y="258">hole again the cutting way.</text>
-  <text class="label" x="380" y="300">pin (yellow) at the first arm</text>
+  <text class="label" x="380" y="300">index pin at the first arm</text>
   <line class="leader" x1="378" y1="296" x2="208" y2="80"/>
   <circle class="leader-dot" cx="208" cy="80" r="2"/>
 </svg>

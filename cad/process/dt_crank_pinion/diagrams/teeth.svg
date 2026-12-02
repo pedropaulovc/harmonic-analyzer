@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 800" width="760" height="800" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 88 px/in. Top, from the front (looking +Y, X right, Z up): the BS-0's 3-jaw (schematic body and jaws), the piece's 7/8 stub in it, the south face 1.75 from the jaw faces: tips Ø.742, band Ø.730, boss and neck Ø.56 to 1.15 behind the south face; the cutter (Ø2.25, .28 wide schematic) edge on at Z0, its centre at the Y entry (X-.5200). Bottom, from above (X right, +Y up): the same; the cutter on the operator's side at X-.5200 at the finish depth, its edge over the boss just behind the teeth, clear of the stub and of the jaws; the Y entry and the +X feed arrowed. -->
+  <rect class="paper" x="0" y="0" width="760" height="800"/>
+  <text class="title" x="20" y="22">Setup 3, dt-crank-pinion-01-teeth: the cutter at its Y entry, over the boss (to scale, 88 px/in)</text>
+  <text class="label" x="20" y="48">From the front (X right, Z up)</text>
+  <rect class="fixture-vise" x="58" y="49.2" width="30.8" height="281.6"/>
+  <rect class="clamp" x="88.8" y="106.4" width="57.2" height="167.2"/>
+  <path class="part-kept" d="M300 157.35L271.4 157.35L271.4 157.88L259.52 157.88L259.52 165.36L198.8 165.36L198.8 151.5L146 151.5L146 228.5L198.8 228.5L198.8 214.64L259.52 214.64L259.52 222.12L271.4 222.12L271.4 222.65L300 222.65Z"/>
+  <line class="centre-line" x1="49.2" y1="190" x2="361.6" y2="190"/>
+  <rect class="cutter" x="155.24" y="177.68" width="198" height="24.64"/>
+  <line class="datum" x1="300" y1="84.4" x2="300" y2="295.6"/>
+  <text class="datum-label" x="306" y="97.6">X0 the south face</text>
+  <line class="datum" x1="44.8" y1="190" x2="379.2" y2="190"/>
+  <text class="datum-label" x="383.2" y="194">Z0</text>
+  <text class="label" x="20" y="344">3-jaw of the head, level; the south face {{process.stick_out_in:.2dot}} from the jaw faces</text>
+  <line class="leader" x1="120" y1="330" x2="119.6" y2="251.6"/>
+  <circle class="leader-dot" cx="119.6" cy="251.6" r="2"/>
+  <text class="label" x="330" y="256">cutter, edge on, in front</text>
+  <line class="leader" x1="328" y1="252" x2="317.6" y2="198.8"/>
+  <circle class="leader-dot" cx="317.6" cy="198.8" r="2"/>
+  <text class="label" x="20" y="380">From above (X right, +Y up: away from the operator)</text>
+  <rect class="fixture-vise" x="58" y="379.2" width="30.8" height="281.6"/>
+  <rect class="clamp" x="88.8" y="436.4" width="57.2" height="167.2"/>
+  <path class="part-kept" d="M300 487.35L271.4 487.35L271.4 487.88L259.52 487.88L259.52 495.36L198.8 495.36L198.8 481.5L146 481.5L146 558.5L198.8 558.5L198.8 544.64L259.52 544.64L259.52 552.12L271.4 552.12L271.4 552.65L300 552.65Z"/>
+  <line class="centre-line" x1="49.2" y1="520" x2="361.6" y2="520"/>
+  <circle class="cutter" cx="254.24" cy="643.75" r="99"/>
+  <line class="arrow" x1="254.24" y1="758.15" x2="326.4" y2="758.15"/>
+  <text class="label" x="335.2" y="762.15">2. feed +X, out past the south face</text>
+  <line class="arrow" x1="124" y1="687.75" x2="124" y2="634.95"/>
+  <text class="label" x="20" y="709.75">1. in by Y, over the boss</text>
+  <line class="datum" x1="300" y1="440.8" x2="300" y2="775.2"/>
+  <text class="datum-label" x="306" y="454">X0</text>
+  <text class="label" x="405.6" y="608">24DP #7 cutter, Ø2-1/4, `M3`</text>
+  <line class="leader" x1="403.6" y1="604" x2="326.4" y2="599.75"/>
+  <circle class="leader-dot" cx="326.4" cy="599.75" r="2"/>
+  <text class="label" x="405.6" y="493.6">tips, band, boss, neck, stub</text>
+</svg>
