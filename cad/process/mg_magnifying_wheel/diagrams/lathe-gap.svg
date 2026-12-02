@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, the rim's tool side enlarged, to scale at 800 px/in: the groove cut; the P1 blade, .0625 wide (blade_width_in), plunged to Ø3.42 (gap_dia_in), its tailstock-side flank at Z-.3185 (cad.rim_front_face_z_from_max_in) cutting the rim's front face; the gap widened toward the chuck by a second plunge .05 on (gap_step_in), to Z-.431. -->
+  <rect class="paper" x="0" y="0" width="760" height="440"/>
+  <text class="title" x="20" y="22">Setup 2, Op 70: the parting blade cuts the rim's front face (the rim enlarged, to scale)</text>
+  <path class="part-kept" d="M424.00 83.20L424.00 115.20L421.20 115.20L421.20 330.00L314.40 330.00L314.40 320.80L313.75 315.83L311.83 311.20L308.78 307.22L304.80 304.17L300.17 302.25L295.20 301.60L290.23 302.25L285.60 304.17L281.62 307.22L278.57 311.20L276.65 315.83L276.00 320.80L276.00 330.00L169.20 330.00L169.20 123.20L79.20 123.20L79.20 330.00L64.00 330.00L64.00 355.20L8.00 355.20L8.00 83.20Z"/>
+  <path class="cutter" d="M169.20 123.20L119.20 123.20L119.20 430.00L169.20 430.00Z"/>
+  <line class="arrow" x1="185.20" y1="400.00" x2="185.20" y2="360.00"/>
+  <line class="datum" x1="424.00" y1="44.00" x2="424.00" y2="110.00"/>
+  <text class="datum-label" x="432" y="56">Z0 the hub's</text>
+  <text class="datum-label" x="432" y="72">back face</text>
+  <text class="label" x="470" y="150">rim's front face, Z-{{cad.rim_front_face_z_from_max_in:.4dot}}:</text>
+  <text class="label" x="470" y="166">the blade's tailstock-side flank</text>
+  <line class="leader" x1="468.00" y1="162.00" x2="169.20" y2="235.20"/>
+  <circle class="leader-dot" cx="169.20" cy="235.20" r="2.00"/>
+  <text class="label" x="470" y="230">gap to Ø{{process.gap_dia_in:.2dot}}, widened</text>
+  <text class="label" x="470" y="246">toward the chuck</text>
+  <line class="leader" x1="468.00" y1="242.00" x2="97.20" y2="147.20"/>
+  <circle class="leader-dot" cx="97.20" cy="147.20" r="2.00"/>
+  <text class="label" x="470" y="400">P1 parting blade</text>
+  <line class="leader" x1="468.00" y1="396.00" x2="165.20" y2="410.00"/>
+  <circle class="leader-dot" cx="165.20" cy="410.00" r="2.00"/>
+  <text class="label" x="20" y="44">the rim, tool side, 800 px/in; chuck to the left</text>
+</svg>

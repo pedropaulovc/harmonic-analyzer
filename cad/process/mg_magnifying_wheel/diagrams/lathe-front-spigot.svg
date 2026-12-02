@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above, a half section on the axis (the axis at the top), to scale at 150 px/in, Z0 the spigot's face: the finished wheel in the 4-jaw; the AR at the spigot (Ø.500 reference, turned .0015 under the drum MHA-MG-10's measured bore, spigot_aim_under_in), turning from Z0 to the boss face at Z-.354 (cad.boss_face_station); the boss Ø1.18 (cad.boss_dia_mm) and the front recess behind it. Chuck schematic. -->
+  <rect class="paper" x="0" y="0" width="760" height="440"/>
+  <text class="title" x="20" y="22">Setup 3, Op 190: the AR turns the boss and the spigot (half section, to scale)</text>
+  <path class="fixture-vise" d="M227.50 50.00L227.50 436.00L164.50 436.00L171.50 397.40L164.50 358.80L171.50 320.20L164.50 281.60L171.50 243.00L164.50 204.40L171.50 165.80L164.50 127.20L171.50 88.60L164.50 50.00Z"/>
+  <rect class="clamp" x="227.50" y="364.03" width="89.52" height="60.00"/>
+  <rect class="fixture-support" x="272.02" y="357.27" width="45.00" height="6.75"/>
+  <path class="part-kept" d="M400.00 76.13L400.00 99.50L346.84 99.50L346.84 150.59L320.21 150.59L320.21 321.84L332.02 321.84L332.02 357.27L312.00 357.27L308.39 351.95L304.79 357.27L284.77 357.27L284.77 321.84L296.59 321.84L296.59 150.59L284.25 150.59L284.25 76.13Z"/>
+  <line class="centre-line" x1="175.00" y1="62.00" x2="550.00" y2="62.00"/>
+  <path class="cutter" d="M370.00 99.50L373.00 156.50L373.00 234.50L424.00 234.50L424.00 131.00Z"/>
+  <line class="arrow" x1="422.50" y1="204.50" x2="400.00" y2="204.50"/>
+  <line class="datum" x1="400.00" y1="30.00" x2="400.00" y2="58.00"/>
+  <text class="datum-label" x="406" y="44">Z0 the spigot's face</text>
+  <text class="label" x="455" y="110">spigot: turned to the drum</text>
+  <text class="label" x="455" y="126">MHA-MG-10's bore, B − {{process.spigot_aim_under_in:.4dot}}</text>
+  <line class="leader" x1="453.00" y1="122.00" x2="388.00" y2="99.50"/>
+  <circle class="leader-dot" cx="388.00" cy="99.50" r="2.00"/>
+  <text class="label" x="455" y="200">AR turning toward the chuck,</text>
+  <text class="label" x="455" y="216">Z0 to the boss face</text>
+  <line class="leader" x1="453.00" y1="212.00" x2="392.50" y2="174.50"/>
+  <circle class="leader-dot" cx="392.50" cy="174.50" r="2.00"/>
+  <text class="label" x="455" y="290">boss Ø{{cad.boss_dia_in:.2dot}}, from the boss</text>
+  <text class="label" x="455" y="306">face to the recess's floor</text>
+  <line class="leader" x1="453.00" y1="302.00" x2="332.50" y2="150.59"/>
+  <circle class="leader-dot" cx="332.50" cy="150.59" r="2.00"/>
+  <text class="label" x="20" y="150">half section on the axis,</text>
+  <text class="label" x="20" y="166">from above, 150 px/in:</text>
+  <text class="label" x="20" y="182">the axis at the top, the</text>
+  <text class="label" x="20" y="198">tool side below it; chuck</text>
+  <text class="label" x="20" y="214">schematic, drawn short</text>
+</svg>
