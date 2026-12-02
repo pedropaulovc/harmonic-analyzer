@@ -24,16 +24,15 @@
 #   arbor's crest the probe reads first. The blank's rim stands only .083
 #   over the Ø3.00 discs, so the 7/8 stub arbor's nut under the cutter would
 #   land on a disc before a tooth reached the rim. Y from a tooth tip on a
-#   leaf on the outside, referred to the drawing's Ø3.1655 so the plunge is
-#   the drawing's REF plunge (the spec's radial setting) whatever the turned
+#   leaf on the outside, referred to the drawing's Ø3.1655 so the depth of
+#   cut is the drawing's (.0450-.0468 below that circle) whatever the turned
 #   outside is; that outside's radius R is read by the probe from the
 #   arbor's axis (calipers would leave .0005 of doubt in the depth).
 #   pd-rack-pinion-01-teeth cuts one space a run (rough .020 short, then the
-#   REF plunge); 150 runs, 4 spaces on plate A's 15-hole circle each. The
-#   span over 17 teeth (a .0007 band) is past the calipers: it is held by
-#   that depth (process-held, rule T10's form), and after space 18 the
-#   calipers read it against a wider blunder band; MHA-PD-00's trial mesh
-#   proves it again. Tooth-space runout: the .040 pin in 12 spaces on the
+#   band's middle, .0459, read on the Y DRO); 150 runs, 4 spaces on plate
+#   A's 15-hole circle each. After space 18 the calipers read the span (REF
+#   on the drawing) against a sanity band. Tooth-space runout: the .040 pin
+#   in 12 spaces on the
 #   arbor.
 # - Setup 4, bench: burrs off the tooth ends, the front bore mouth's .010 X
 #   45° with the deburring set's 90° countersink, oil.
@@ -133,12 +132,13 @@ x_start_in = -0.178             # the Y entry, .06 behind the front face
 x_front_in = -0.118             # the front face (the drawing's .118)
 x_end_in = 0.05                 # the cut's end, past the rear face
 x_touch_y_in = -0.059           # the Y touch: the blank's middle
-# Y0 the tooth tip on the drawing's Ø3.1655: the file goes to the REF
-# plunge, a rough pass .020 short of it first, each from a rapid to
-# y_clear_in; y_index_in clears the outside for indexing.
+# Y0 the tooth tip on the drawing's Ø3.1655: the file goes to the middle of
+# the drawing's depth of cut, .0450-.0468, a rough pass .020 short of it
+# first, each from a rapid to y_clear_in; y_index_in clears the outside for
+# indexing.
 od_nominal_in = 3.1655
-plunge_in = 0.0463
-rough_plunge_in = 0.0263
+plunge_in = 0.0459
+rough_plunge_in = 0.0259
 y_clear_in = -0.05
 y_index_in = -0.25
 leaf_in = 0.002
@@ -153,8 +153,8 @@ leaf_in = 0.002
 #   cutter's 1.833 radius clearance;
 # - the Y entry: from y_clear_in (.05 outside Ø3.1655, D at most that) in by
 #   Y at the entry feed; a form cutter cutting with its periphery, no
-#   plunge on its end. The finished roots at 3.1655 / 2 - .0463 = 1.5365
-#   from the axis stand .0365 outside the discs' rims;
+#   plunge on its end. The finished roots at 3.1655 / 2 - .0468 = 1.5360
+#   from the axis at the deepest stand .036 outside the discs' rims;
 # - Op 230 brings the cutter down to Z0 at Y-2.7 (the probe's Y0 on the
 #   axis): its edge 1.825 off the axis, the stub arbor's nut (under the
 #   cutter's centre) 2.7 off.
@@ -201,8 +201,8 @@ journal_dia_mm = 12.19
 blank_station_mm = 30.71
 cutter_dia_mm = 44.45
 space_width_mm = 1.7
-rough_plunge_mm = 0.668
-plunge_mm = 1.176
+rough_plunge_mm = 0.658
+plunge_mm = 1.166
 cutter_feed_mm_min = 101.6
 # Setup 4: .010 X 45° on the Ø.480 bore is Ø.500 across; the drawing's
 # .005-.015 (cad.bore_chamfer) is Ø.490-.510.

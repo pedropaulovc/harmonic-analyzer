@@ -113,7 +113,10 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     f = features["features"]
     tips = f["tips"]
     teeth = int(tips["teeth"])
-    plunge_ref_in = float(tips["plunge_ref_mm"]) / IN
+    # The drawing's depth of cut below the nominal tips: the file aims at
+    # its middle.
+    depth_in = [float(v) / IN for v in tips["plunge"]]
+    depth_mid_in = sum(depth_in) / 2
     od_in = float(tips["nominal_dia"]) / IN
     length_mm = float(f["nose_face"]["station_nominal"])
     length_in = length_mm / IN
@@ -123,7 +126,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
 
     # The plan's printed numbers against the drawing's.
     for key, value in (
-        ("plunge_in", plunge_ref_in),
+        ("plunge_in", depth_mid_in),
         ("x_rear_in", -length_in),
         ("od_nominal_in", od_in),
         ("flat_z_in", flat_in),
