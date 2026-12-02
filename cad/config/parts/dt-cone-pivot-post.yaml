@@ -38,6 +38,6 @@ dt-cone-pivot-post:
       reason: "Owner ruling 2026-12-02 (Pedro, Q43a): \"Accept. The mount holes are drilled through body and sleeve together after the cure; the feather edges are backed by the bonded sleeve and the mount screws key it.\" This accepts no other wall, band, callout or package departure. (owner-accepted)"
     - id: "RV-04"
       kind: "minor"
-      where: "sheet 2, section D-D: the WALL .065 MIN note on the roof of the head over crank sleeve item 2"
+      where: "sheet 2, the front elevation: the WALL .065 MIN note on the roof of the head over crank sleeve item 2"
       finding: "roof wall over the sleeve's cross-bore .065 at the printed limits, under the .080 target and over the .060 floor (rules 17, 20)"
       reason: "Owner ruling 2026-12-02 (Pedro, Q43a (i)): the sheet prints WALL .065 MIN over the crank sleeve. The top at its least, the crank axis at its highest and the cross-bore at its largest leave .068 (dt_cone_pivot_post_pieces.ROOF_WALL_WORST), so .065 never overstates the minimum. This accepts no other wall, band, callout or package departure."

@@ -97,6 +97,7 @@ import _seat_forensics
 from _session import run_build
 from _surface_finish import surface_finish_by_key
 import _telemetry
+from _transgear_zone_line import dimension_input_suppressed
 from dt_cone_pivot_post_spec import (
     ATTACHMENT_CBORE_DIA,
     ATTACHMENT_X,
@@ -421,7 +422,10 @@ _PLUG_FIELDS = {
     "plug_seat_chamfer": (pieces.PLUG_SEAT_CHAMFER, ((_PIECES, "PLUG_SEAT_CHAMFER"), (_PIECE_NOTES, "ITEM_TABLE_ROWS"))),
     **_BOND_FIELDS,
 }
-_PLUG_REQUIREMENTS = ("plug_count", "plug_length", "socket_dia", "socket_floor", "bond_clearance")
+_PLUG_REQUIREMENTS = (
+    "plug_count", "plug_length", "socket_dia", "socket_floor", "bond_clearance",
+    "socket_floor_corner_r_max", "plug_seat_chamfer",
+)
 _PLUG_PRECISION = {
     "plug_length": pieces.PLUG_LENGTH_PLACES,
     "socket_dia": pieces.SOCKET_PLACES,
@@ -2029,10 +2033,12 @@ def _view_point(adapter: Any, view: Any, point_mm: tuple[float, float, float], *
 
 def _point_to_line_dimension(
     adapter: Any, view: Any, point: Any, segment: Any, *, text_xy: tuple[float, float],
-    expected_mm: float, prefix: str, label: str,
+    expected_mm: float, places: int, prefix: str, label: str,
 ) -> Any:
     """A dimension from a view sketch point to a view sketch line, its value
-    read back against ``expected_mm`` and ``prefix`` written ahead of it."""
+    read back against ``expected_mm``, printed to ``places`` decimals and
+    ``prefix`` written ahead of it. SolidWorks resets swInputDimValOnCreate
+    on entering a sketch, so the Modify dialog is suppressed around the add."""
     _activate(adapter, view, label)
     draw = adapter.currentModel
     manager = _early_bound(draw.SelectionManager, "ISelectionMgr")
@@ -2044,7 +2050,8 @@ def _point_to_line_dimension(
         raise RuntimeError(f"failed to select the {label} line")
     if int(manager.GetSelectedObjectCount2(-1)) != 2:
         raise RuntimeError(f"{label}: selection did not hold the point and the line")
-    dimension = draw.AddDimension2(text_xy[0], text_xy[1], 0.0)
+    with dimension_input_suppressed(adapter):
+        dimension = draw.AddDimension2(text_xy[0], text_xy[1], 0.0)
     draw.ClearSelection2(True)
     if dimension is None:
         raise RuntimeError(f"failed to add the {label} dimension")
@@ -2052,6 +2059,11 @@ def _point_to_line_dimension(
     measured = float(_early_bound(display.GetDimension2(0), "IDimension").SystemValue) * 1000.0
     if abs(measured - expected_mm) > 1e-3:
         raise RuntimeError(f"{label} measures {measured:.4f} mm, not {expected_mm:.4f} mm")
+    # swDoNotChangePrecisionSetting (-1) keeps the dual and tolerance places;
+    # SetPrecision3's status is undocumented, so the read-back proves it.
+    display.SetPrecision3(places, -1, -1, -1)
+    if int(display.GetPrimaryPrecision2()) != places:
+        raise RuntimeError(f"{label}: prints {display.GetPrimaryPrecision2()} places, not {places}")
     display.SetText(_DIMENSION_TEXT_PREFIX, prefix)
     if str(display.GetText(_DIMENSION_TEXT_PREFIX) or "") != prefix:
         raise RuntimeError(f"{label}: prefix {prefix!r} did not persist")
@@ -2182,6 +2194,7 @@ def _draw_pieces_sheet(adapter: Any) -> list[Any]:
     _point_to_line_dimension(
         adapter, plug, post_axis, plug_seams[_SOUTH_FLOOR_SEGMENT],
         text_xy=SOCKET_FLOOR_TEXT_XY, expected_mm=pieces.SOCKET_FLOOR,
+        places=pieces.SOCKET_FLOOR_PLACES,
         prefix=piece_notes.SOCKET_FLOOR_PREFIX, label="section E-E socket floor station",
     )
     for text, view, point_mm, text_xy, name in (
@@ -2207,6 +2220,7 @@ def _draw_pieces_sheet(adapter: Any) -> list[Any]:
                 )[:2],
                 view=view, label=f"section {name} {text} label",
             )
+    # The roof's wall on the elevation, the minor exception RV-04.
     add_leader_note(
         adapter, piece_notes.ROOF_WALL_NOTE, text_xy=ROOF_WALL_NOTE_XY,
         attach_xy=model_point_in_view(
