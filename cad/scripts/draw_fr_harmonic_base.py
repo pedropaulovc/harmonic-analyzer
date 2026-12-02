@@ -1542,10 +1542,12 @@ _SW_BALLOON_FIT_2_CHARS = 2  # swBalloonFit_e
 WELD_W1_SYMBOL_XY = (0.200, 0.200)
 WELD_W4_SYMBOL_XY = (0.200, 0.110)
 WELD_W2_SYMBOL_XY = (0.060, 0.255)
-# Almost straight over its seam (166.8, 226.4 mm): the symbol's text hangs
-# right of and under its anchor, so a leader running down-right from further
-# left crosses it (farm run 20261202T213911849Z).
-WELD_W3_SYMBOL_XY = (0.164, 0.255)
+# Under the elevation, left of its seam (166.8, 226.4 mm), its leader
+# running up and right: the symbol's text hangs right of and under its
+# anchor, so a leader running down from above crosses it (farm run
+# 20261202T213911849Z), and from straight over the seam SolidWorks puts
+# the text 40 mm right, on the item table (20261202T215840511Z).
+WELD_W3_SYMBOL_XY = (0.145, 0.203)
 WELDMENT_TABLE_TOP_LEFT = (0.240, 0.262)
 WELD_NOTE_XY = (0.240, 0.175)
 
