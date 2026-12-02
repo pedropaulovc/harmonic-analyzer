@@ -428,13 +428,15 @@ RIGHT_KEEP: dict[str, tuple[float, float]] = {
     "FaceWidth": (_left_of(_REAR_X, _FACE_WIDTH_TEXT_WIDTH), _SIDE_BOTTOM - 0.0099),
     "FlatEnd": (_left_of(_REAR_X, _FLAT_END_TEXT_WIDTH), _SIDE_BOTTOM - 0.0278),
     "OverallLength": (RIGHT_CENTER[0], _SIDE_BOTTOM - 0.0452),
-    # The boss's root at the step (the hub spigot's seat), R.004 max.: above
-    # the step, centred 4 mm right of it and 25 mm over the gear's top, left
-    # of the oil hole note's leader, so its leader drops near-vertically to
-    # the corner right of the step face, wholly right of the step frame's
-    # leader (machinist review r1 of 9d8cd0ce: at +9 mm / +20 mm it ran
-    # through the frame's datum cell and across its leader).
-    "BossRootRadius": (_side_x(FACE_WIDTH) + 0.004, _SIDE_TOP + 0.025),
+    # The boss's root at the step (the hub spigot's seat), R.004 max.: the
+    # text's right end stands about 7 mm right of the step, 17 mm over the
+    # gear's top, above the step frame, so its leader leaves that end and
+    # drops to the root corner from the upper right, wholly right of the
+    # step face and of the frame's leader, and left of the oil hole note's
+    # leader (drawing review of ph-pd-decl-1202: centred 4 mm right of the
+    # step, its leader left the text's left end and crossed the frame's
+    # leader at the step's outer corner).
+    "BossRootRadius": (_side_x(FACE_WIDTH) - 0.0055, _SIDE_TOP + 0.0195),
 }
 
 # VIEW C: the *Left view looks along +X, the section's direction of sight,
@@ -757,14 +759,15 @@ FINISH_CHAR_HEIGHT = 0.0025
 # The step face (the disc hub's seat) shows edge-on in the section where the
 # cut passes through the tooth on +Y: the pick lands mid-face between the
 # boss and the tip.  The frame stands above the section, left of the step
-# and of the oil-hole note's leader, clear of the bore's shelf; its right
-# end stops short of the step so the boss root's R.004 max. leader drops
-# past it to the corner.
+# and under the R.004 max. text, clear of the bore's shelf; its right end
+# stops about 8 mm short of the step, so its leader's shoulder ends just
+# short of the step face and the leader drops steeply onto the face, while
+# the root's R.004 max. leader comes down right of the face.
 STEP_FACE_EDGE = (
     _side_x(FACE_WIDTH),
     RIGHT_CENTER[1] + (BOSS_DIA + OUTSIDE_DIA) / 4.0 * VIEW_SCALE[0] / 1000.0,
 )
-STEP_FRAME = (_side_x(FACE_WIDTH) - 0.042, _SIDE_TOP + 0.012)
+STEP_FRAME = (_side_x(FACE_WIDTH) - 0.0347, _SIDE_TOP + 0.0135)
 
 
 @_telemetry.traced("drawing.planar_centerline", label_param="label")
