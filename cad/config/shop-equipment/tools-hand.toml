@@ -645,3 +645,38 @@ purchase = "Amazon ASIN B0CJXPQ7C8, $21.99 (read live 2026-11-28)."
 iso = "TPMT080204"
 note = "Not owned: to buy. The manual's \"C-type blade for steel\" (all but copper, aluminium and other non-ferrous metals); every 1018 plan's air-chamfer edge break waits for them (owner 2026-11-28 and 2026-12-01: the included blades are for non-ferrous metals). Designation TPMT080204: the size the mini-tool replacement listings give (\"Size: 2.3mm aperture, length 8mm, height 7mm, thickness 2.4mm\", this listing and BIHOO's \"TMPT080204N\" (sic), B09VKPZS23) is ISO TPMT080204's (4.76 mm IC, so 8.25 mm edge and 7.1 mm height, 2.38 mm thick, R0.4), and steel chamfer-machine inserts are sold under that code (TPMT080204N-SU, B0D1G53M3C). This listing: \"solid carbide with tin coated, designed for Steel, cast iron and non-ferrous materials\"; \"10pcs C angle triangular cutter blades\". Amazon shows it as frequently bought together with tools.air-chamfer-tool. The same size as the included blades measured 2026-12-01 (tools.air-chamfer-blades-c: TP_T 080204, side .2970 in over the corners, 2.50 mm thick, Ø2.26 mm hole): this listing's 8 mm length and 7 mm height are the 0802's nominal side (8.25 mm) and height (7.1 mm), its 2.4 mm thickness and 2.3 mm aperture the measured blade's within .1 mm."
 cite = ["Owner (Pedro) 2026-11-28: inserts for steel must be bought", "Owner (Pedro) 2026-12-01, relayed by Main: the on-hand blades are non-ferrous; a steel chamfer op gets a to_order record with the exact code", "https://www.amazon.com/dp/B0CJXPQ7C8 read with scrapfly 2026-11-28 (feature bullets; Technical Details: manufacturer belistair, part number 5990DDDOP6YJ)", "https://www.amazon.com/dp/B0DN47YV56 read with scrapfly 2026-11-28: frequently bought together with B0CJXPQ7C8, $21.99", "https://www.amazon.com/dp/B09VKPZS23 read with scrapfly 2026-11-30: \"Carbide Turning Inserts TMPT080204N, Chamfering Machine Replaces Bearing\"; \"length 8mm, height 7mm, thickness 2.4mm\"; \"Designed for Steel, cast iron and non-ferrous materials\"", "https://www.amazon.com/dp/B0D1G53M3C read with scrapfly 2026-11-30: \"TPMT080204N-SU TPMT080204-R1.5 GMZ25 ... For Pneumatic Chamfering Machine\"", "https://www.carbideiq.com/inserts/tpmt/080204/ read 2026-11-30: TPMT080204 4.76 mm IC, 2.38 mm thick, 0.40 mm corner radius", "The tool's manual, owner photo 20261201_003046735_iOS: \"C-type blade for steel: except for copper and aluminum non-ferrous metals, all can be used\""]
+
+# Welding the two frame weldments (owner ruling 2026-12-02 (Pedro), #3891
+# Q21, relayed by the coordinator): the angle grinder and the clamps and
+# magnets the owner brings to the makerspace, where not owned.
+[tools.angle-grinder-4-1-2]
+name = "Angle grinder, 4-1/2 in, 8 A corded, trigger grip, BAUER"
+kind = "angle_grinder"
+make = "BAUER"
+sku = "64742"
+status = "to_order"
+purchase = "Harbor Freight item 64742, $34.99 (read live 2026-12-02)."
+note = "Not owned: to buy. 5/8-11 spindle for consumables.flap-disc-80-type-29: mill scale off each joint face before fit-up, tack and weld cleanup on the frame weldments."
+cite = ["https://www.harborfreight.com/power-tools/grinders/angle-grinders/8-amp-4-12-in-trigger-grip-angle-grinder-64742.html read live 2026-12-02: BAUER 8 Amp, 4-1/2 in. Trigger-Grip Angle Grinder, 34 dollars and 99 cents", "Owner ruling 2026-12-02 (Pedro), #3891 Q21"]
+
+[tools.welding-magnets-4]
+name = "Magnetic welding holders, 45/90/135 degree, four, CHICAGO ELECTRIC"
+kind = "welding_magnet"
+make = "CHICAGO ELECTRIC"
+sku = "93898"
+status = "to_order"
+pieces = 4
+purchase = "Harbor Freight item 93898, $4.79 for four (read live 2026-12-02)."
+note = "Not owned: to buy. Hold a rail square to its boss and a base wall to its end bar while it is clamped and tacked; 10 lb working load each, so they hold a piece, never the frame."
+cite = ["https://www.harborfreight.com/4-piece-magnetic-welding-holders-93898.html read live 2026-12-02: CHICAGO ELECTRIC Magnetic Welding Holders, 4-Pack, $4.79; Quantity 4; Working Load 10 lb.", "Owner ruling 2026-12-02 (Pedro), #3891 Q21"]
+
+[tools.welding-clamps-f-style]
+name = "F-style welding clamps, 4-1/2 and 8-1/2 in, two, TITANIUM"
+kind = "clamp"
+make = "TITANIUM"
+sku = "70985"
+status = "to_order"
+pieces = 2
+purchase = "Harbor Freight item 70985, $39.99 for the pair (read live 2026-12-02)."
+note = "Not owned: to buy. Clamp the frame pieces to the weld table across its edge where its own clamps do not reach; spatter-resistant screws."
+cite = ["https://www.harborfreight.com/4-12-in-8-12-in-f-style-welding-clamp-set-2-piece-70985.html read live 2026-12-02: TITANIUM 4-1/2 in., 8-1/2 in. F-Style Welding Clamp Set, 2-Piece, $39.99; Quantity 2", "Owner ruling 2026-12-02 (Pedro), #3891 Q21"]

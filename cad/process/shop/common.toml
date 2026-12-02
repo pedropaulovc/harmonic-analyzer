@@ -1183,6 +1183,8 @@ description = "1018 cold-finish carbon steel, flat bar, 3/8 x 1-1/4 in"
 description = "AISI 1018 steel, precision ground, round bar, 1/4 in"
 [stock.1018-round-1-2]
 description = "1018 cold-finish carbon steel, round bar, 1/2 in"
+[stock.1018-round-1-3-4]
+description = "1018 cold-finish carbon steel, round bar, 1-3/4 in"
 [stock.1018-round-1-4]
 description = "1018 cold-finish carbon steel, round bar, 1/4 in"
 [stock.1018-round-3-8]

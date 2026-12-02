@@ -396,6 +396,21 @@ status = "on_hand"
 location = "makerspace"
 note = "Logbook 2026-11-04. Model, jaw width, opening and heights not read."
 
+# Owner (Pedro) 2026-12-02, #3891 Q49, relayed by the coordinator:
+# "makerspace has a weld table like
+# https://www.harborfreight.com/36-in-x-24-in-modular-welding-table-with-welding-fit-up-kit-59403.html;
+# see if that suits C instead of a fixture plate, if not A." The makerspace's
+# own table is not confirmed to be that model: the frame weldments' fit-up
+# asks of it only a flat top and holes its clamps fit, and the traveler
+# checks both on the day.
+[fixtures.weld-table-makerspace]
+name = "Modular welding table with fit-up kit (makerspace), like Harbor Freight TITANIUM 59403, 36 x 24 in"
+kind = "weld_table"
+status = "on_hand"
+location = "makerspace"
+note = "The makerspace's, available to use; not owned. The model the owner names (HF 59403, TITANIUM 21215-B): 36 x 24 in top, 5/8 in holes on a 2 in pitch, 600 lb working load; the page says \"precision-ground 6 gauge flat steel surface\" and states no flatness; the kit is four clamps, four stop blocks with stop plates, eight V-blocks, four V-block spacers and threaded adaptors. The real table's top, holes and kit are not recorded: the MHA-FR-01 and MHA-FR-02 fit-ups lay the pieces on it and clamp them through its holes, and check its flatness under each frame's footprint before fit-up."
+cite = ["Owner (Pedro) 2026-12-02, #3891 Q49, relayed by the coordinator: \"makerspace has a weld table like https://www.harborfreight.com/36-in-x-24-in-modular-welding-table-with-welding-fit-up-kit-59403.html\"", "https://www.harborfreight.com/36-in-x-24-in-modular-welding-table-with-welding-fit-up-kit-59403.html read live 2026-12-02: \"Engineered, precision-ground 6 gauge flat steel surface\"; Accessories Included: (4) threaded adapters, (4) stop bases with stop plates, (4) magnetic rests, (8) V-blocks, (4) inserted clamps; Working Load 600 lb; Model 21215-B", "Harbor Freight 59403 Owner's Manual & Safety Instructions (https://manuals.harborfreight.com/manuals/59000-59999/59403-193175600653.pdf) read 2026-12-02: Table Surface 36\" x 24\"; Hole Diameter 5/8\"; Hole Spacing 2\"; Maximum Weight Capacity 600 lb; component list: Stop Block 4, V-Block 8, Stop Plate 4, Threaded Adaptor 4, V-Block Spacer 4, Clamp 4"]
+
 # --- workholding received 2026-11-05 (logbook; #2288) ----------------------
 
 # JB Tools order of 2026-11-01, received (logbook 2026-11-05: "mark the JB

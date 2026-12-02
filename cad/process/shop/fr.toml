@@ -114,8 +114,20 @@ short = "jeweler's saw"
 description = "1018 cold-finish carbon steel, flat bar, 3 x 8 in, 8 in length"
 [stock.1020-dom-tube-1x0120]
 description = "1020 DOM mild steel tube, round tube, 1 in OD x .120 in wall"
-[stock.gray-iron-a48-25b-casting]
-description = "gray iron, ASTM A48 class 25B (a class 30B heat also conforms), casting"
+# The two frame weldments (#3891 Q18 A and Q19 A); the 1-3/4 in round the
+# top frame's bosses come from is shared with dt, in common.toml.
+[stock.1018-flat-1-1-2x2]
+description = "1018 cold-finish carbon steel, flat bar, 1-1/2 x 2 in"
+[stock.1018-flat-2x2-1-2]
+description = "1018 cold-finish carbon steel, flat bar, 2 x 2-1/2 in"
+[stock.1018-flat-3-4x1-3-4]
+description = "1018 cold-finish carbon steel, flat bar, 3/4 x 1-3/4 in"
+[stock.1018-flat-3-4x12]
+description = "1018 cold-finish carbon steel, flat bar, 3/4 x 12 in"
+[stock.1018-flat-3-8x1-1-2]
+description = "1018 cold-finish carbon steel, flat bar, 3/8 x 1-1/2 in"
+[stock.1018-square-2]
+description = "1018 cold-finish carbon steel, square bar, 2 in"
 
 # MHA-FR-05's paint (its sheet's FINISH); ownership:
 # cad/config/shop-equipment/consumables.toml, same keys (both to buy).

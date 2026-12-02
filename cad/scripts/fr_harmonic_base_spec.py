@@ -49,7 +49,7 @@ TOP_CENTER_Z = (TOP_FRONT_Z + TOP_REAR_Z) / 2.0
 STACK_HEIGHT = BOTTOM_THICKNESS + TOP_THICKNESS  # 50.8: the deck top, overall height
 # Black machined deck + green land (user ruling 2026-10-09, ch30 p002/p003/p006
 # and ch26 p.71 photos): the green raised rim is gone. The black panel is a
-# raised machined pad DECK_RISE proud of the green casting top, centred on the
+# raised machined pad DECK_RISE proud of the green-painted top, centred on the
 # pad; everything on the pad top outside it is the green land at GREEN_TOP.
 # The deck top stays at STACK_HEIGHT, so nothing seated on the deck moves.
 DECK_RISE = 3.048  # .12
@@ -59,7 +59,7 @@ DECK_LAND = 7.112  # .28 green land in front of and behind the deck (z)
 DECK_WIDTH = TOP_WIDTH - 2.0 * DECK_LAND  # 10.25
 DECK_HALF_X = DECK_LENGTH / 2.0
 DECK_HALF_Z = DECK_WIDTH / 2.0
-# Plan corners 1/4 in, the casting's rounded-corner language (the photographed
+# Plan corners 1/4 in, the original's rounded-corner language (the photographed
 # black panel reads round-cornered); the top edge takes a .03 x 45 break,
 # half the plates' .06 rim break, so most of the .12 step stays square.
 DECK_CORNER_R = 0.25 * MM_PER_IN  # 6.35
@@ -114,9 +114,9 @@ if abs(BOTTOM_CENTER_Z) > 1e-12 or abs(TOP_CENTER_Z) > 1e-12:
     raise AssertionError("base plates are not centred")
 
 # The deck is black in the source photographs. "deck" is the raised deck top
-# alone; the green land around it is as-cast. "underside" is the perimeter
-# foot the casting stands on (the socket bosses merge into it); the pocket and
-# retained ribs and lugs inside it stay as-cast. Machining and black coating
+# alone; the green land around it is as-welded. "underside" is the perimeter
+# foot the weldment stands on (the socket bosses merge into it); the pocket and
+# retained ribs and lugs inside it stay as-welded. Machining and black coating
 # of the foot is the user's reconstruction choice, not photo evidence.
 # The registry Finish field owns the paint and its masking, so each roughness
 # symbol carries the grade alone; there are no locally masked feet.
@@ -129,11 +129,11 @@ SURFACE_FINISHES = (
     ),
 )
 
-# Column sockets (frame interface owned by this casting).
+# Column sockets (frame interface owned by this weldment).
 # Per drawing-guidelines.md rule 6 (roughness only on running/sliding/locating
 # surfaces), the four sockets locate the frame columns in close hand-slip fits,
-# so each bore requires a machined seat finish on an otherwise CAST/MACHINED
-# casting (deck Ra 125 uin stops at the deck plane). Kept in this spec module
+# so each bore requires a machined seat finish on an otherwise as-welded or
+# machined part (deck Ra 125 uin stops at the deck plane). Kept in this spec module
 # so the sheet takes surface-finish controls from a *_spec source. Stations
 # come from the leaf module frame_column_stations to avoid a cycle with
 # fr_frame_attachment_spec (which derives heights from STACK_HEIGHT).
@@ -373,7 +373,7 @@ HOLE_TABLE_PRECISION = 3
 # part spec still owns their decimal places for the sheet to pass through.
 DRAWING_REFERENCE_PRECISION = 2
 
-# A spotface only has to clean the cast face under a screw head: deeper is
+# A spotface only has to clean the bar face under a screw head: deeper is
 # harmless, shallower leaves an unfaced ring the head would rock on, so the
 # general band is wrong in one direction here. The model carries the band.
 SPOTFACE_DEPTH_BAND_MM = (0.508, 0.0)  # +.020/0 (upper, lower), like _fit_deviations
@@ -427,7 +427,7 @@ if any(
     raise AssertionError("AS_WELDED_DIMENSIONS names a dimension the part never marks")
 
 # No Manufacturing Notes block. The one note it carried, a minimum finished
-# land between each bore and the casting edge, put a dimension in a note; the
+# land between each bore and the outside edge, put a dimension in a note; the
 # land is now a design guarantee that build_fr_harmonic_base proves at import
 # from every tolerance the sheet prints (hb-render-4 eye pass).
 

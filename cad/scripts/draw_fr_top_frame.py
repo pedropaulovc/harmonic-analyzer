@@ -1253,7 +1253,7 @@ SECTION_CUT_BASELINE_TEXT_GAP = (
 # left barrel's top (107.2) and, estimated, 2.6 left of the width's wider
 # rows (test_hub_side_boss_width_and_spot_face_stand_clear_of_their_ink).
 # The plumb boss's width holds top to bottom (#3891), so it says no station:
-# two rows, the underline 2.8 mm under where the casting's three rows put it,
+# two rows, the underline 2.8 mm under where the former three rows put it,
 # where two rows stood before them.
 SET_BOSS_WIDTH_LINE_XY = (0.1465, 0.1150)
 SET_BOSS_WIDTH_TEXT_XY = (0.1465, 0.1320)
@@ -1281,7 +1281,7 @@ GEOMETRY_FRONT_KEEP = {
 }
 # The weldment's flange rims are plumb (#3891), so a flange width holds top
 # to bottom and says no station; its two rows stand half a row pitch
-# (2.78 mm) under where the casting's three stood, which keeps its
+# (2.78 mm) under where the former three stood, which keeps its
 # dimension line where it stood.
 GEOMETRY_CALLOUTS = {
     "Width": "RAIL FLANGE EXTENT",
@@ -1344,7 +1344,7 @@ SIDE_WEB_POSITION_FRAME_XY = (0.2608, 0.0923)
 DETAIL_TOP_KEEP = {
     # The boss diameter, as welded and plumb, under the socket block; its
     # near-side leader climbs to the upper-left boss's rim.  Two rows (the
-    # value over "4X BOSS"; the casting's station row is gone), the text
+    # value over "4X BOSS"; the former station row is gone), the text
     # point half a row pitch (2.78 mm) under where three stood so the
     # underline and its leader stay.
     "C0Dia": (0.035, 0.23322),
@@ -1474,7 +1474,7 @@ _TABLE_SIZE_CAN_CHANGE = 0  # swTableRowColChange_TableSizeCanChange
 # D's station from the west socket axes, the item balloons and the crossbar
 # joints' symbol; the rear elevation over it carries the rail-end joints'
 # symbol.  The item table and the weld note stand right of the views.
-# The pair stands as the casting's datum sheet placed it (view centres
+# The pair stands as the former datum sheet placed it (view centres
 # x 186), clear of the title block (top y 64.7).
 DATUM_BOTTOM_CENTER = (0.150, 0.140)
 DATUM_FRONT_CENTER = (0.150, 0.222)
@@ -1484,7 +1484,7 @@ DATUM_FRONT_CENTER = (0.150, 0.222)
 # 9.7 mm over the rear bosses, D's tag left of it on the line's extension.
 # The gusset run stands UNDER the view, 8.2 mm under the front bosses, and
 # D's station under that, from the west socket axes' line to the bar's
-# median, 5 mm over the title block.  All 36 mm left of the casting's datum
+# median, 5 mm over the title block.  All 36 mm left of the former datum
 # sheet's, with the views.
 DATUM_BOTTOM_KEEP = {
     "BarWidth": (0.145, 0.1945),

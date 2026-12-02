@@ -4,10 +4,10 @@
 title = "Top Frame"
 part = "MHA-FR-02 Top Frame"
 revision = "placeholder"
-material = "GRAY IRON, ASTM A48 CLASS 25B"
+material = "LOW-CARBON STEEL, AISI 1018 CF BAR, WELDED"
 stock = "To be written"
 shop = "../shop"
-stock_refs = ["gray-iron-a48-25b-casting"]
+stock_refs = ["1018-round-1-3-4", "1018-flat-1-1-2x2", "1018-flat-2x2-1-2", "1018-square-2"]
 
 [[tools]]
 id = "drill-50"

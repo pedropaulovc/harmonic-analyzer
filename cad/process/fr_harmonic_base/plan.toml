@@ -4,9 +4,10 @@
 title = "Two-Plate Frame Base"
 part = "MHA-FR-01 Two-Plate Frame Base"
 revision = "placeholder"
-material = "LOW-CARBON STEEL OR GRAY IRON"
+material = "LOW-CARBON STEEL, AISI 1018 CF BAR, WELDED"
 stock = "To be written"
 shop = "../shop"
+stock_refs = ["1018-flat-3-4x12", "1018-flat-2x2-1-2", "1018-flat-3-4x1-3-4", "1018-flat-3-8x1-1-2"]
 
 [[tools]]
 id = "jig-drill-43"
