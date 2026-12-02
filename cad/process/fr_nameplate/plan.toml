@@ -585,7 +585,7 @@ speed_kind = "other"
 tool = "etchant"
 drilling = "none"
 sizing = "other"
-instruction = "Trial piece first. Etchant 1/4 in deep in the tray, at room temperature, never over {{process.etch_temp_max_f:d}} °F. Ferric chloride stains skin, cloth, stone and steel for good: nothing metal in it but the work. Lay the piece in face up; rock the tray every minute."
+instruction = "Trial piece first. Etchant 1/4 in deep in the tray, at room temperature, never over {{process.etch_temp_max_f:d}} °F. Ferric chloride stains cloth, stone and steel for good: keep it off the sink, the surface plate and the tools. Lay the piece in face up; rock the tray every minute."
 
 [[setups.operations]]
 steps = [
