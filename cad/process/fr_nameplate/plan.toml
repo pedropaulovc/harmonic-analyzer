@@ -614,7 +614,7 @@ inspection = "Field {{cad.field_depth_min_in:.3dot}}–{{cad.field_depth_max_in:
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.field_depth_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "If the field reads under {{cad.field_depth_min_in:.3dot}}: back into the etchant for the trial's minutes per .001 times the thousandths it is short of .010, then Op 320's readings again. If over {{cad.field_depth_max_in:.3dot}} at either place: the plate is scrap; Setups 1 to 4 again with a strip off the rest of the sheet and a shorter first immersion. In band: pour the etchant back into its own bottle through a plastic funnel for reuse; it never goes down the drain."
+instruction = "If the field reads under {{cad.field_depth_min_in:.3dot}}: back into the etchant for the trial's minutes per .001 times the thousandths it is short of .010, then Op 320's readings again. If over {{cad.field_depth_max_in:.3dot}} at either place: the plate is scrap; Setups 1 to 4 again with a strip off the rest of the sheet and a shorter first immersion. In band: pour the etchant back into its own bottle through a plastic funnel for reuse."
 
 [[setups]]
 machine_kind = "other"

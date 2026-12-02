@@ -98,10 +98,16 @@ rows = [
   # protective gloves, protective clothing, eye and face protection; very
   # toxic to aquatic life). MG Chemicals 415 ferric chloride: its safety
   # data sheet (mgchemicals.com/downloads/msds/01 English Can-USA SDS/
-  # sds-415-l.pdf, version 4.01, read 2026-12-02: H318 causes serious eye
-  # damage, H315 causes skin irritation, H290 may be corrosive to metals;
-  # P280 protective gloves, protective clothing, eye protection).
-  ["Finishing chemicals", "Oxpho-Blue (acids), Brass Black, ferric chloride: all harm skin and eyes. Gloves, apron and goggles on, air moving. Used Brass Black and its rinse: never down the drain."],
+  # sds-415-l.pdf, version 4.01, read again 2026-12-02: H318 causes serious
+  # eye damage, H315 causes skin irritation, H290 may be corrosive to metals;
+  # P280 protective gloves, protective clothing, eye protection; section 6
+  # "Do not allow to enter sewers"; section 13 "This material and its
+  # container must be disposed of as hazardous waste"). The row names each
+  # product's own hazard: #4037 shortened it to "all harm skin and eyes" to
+  # keep the page on one sheet, and #4043's second sheet takes the full
+  # wording back. The used etchant's drain rule moved here from the
+  # nameplate's Op 330, which keeps only its pour-back for reuse (rule T18).
+  ["Finishing chemicals", "Oxpho-Blue (phosphoric and selenious acids), Brass Black (burns skin and eyes), ferric chloride (serious eye damage, skin irritation): gloves, apron and goggles on, air moving. Used Brass Black and its rinse, used ferric chloride: never down the drain; spent ferric chloride is hazardous waste."],
   ["Picture colours", "The key below; each sheet also prints the key for its own pictures."],
 ]
 
