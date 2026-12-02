@@ -11,14 +11,14 @@
   <text class="label" x="277" y="140" text-anchor="middle" font-weight="bold" font-size="22">WM GAERTNER &amp; CO</text>
   <text class="label" x="277" y="212" text-anchor="middle" font-weight="bold" font-size="22">CHICAGO, U. S. A.</text>
   <text class="label" x="170" y="275">black: resist (border, letters) and enamel (edge, hole walls);</text>
-  <text class="label" x="170" y="293">blue: the bare field, which the etchant cuts;</text>
+  <text class="label" x="170" y="293">bare brass between them: the field, which the etchant cuts;</text>
   <text class="label" x="170" y="309">lettering indicated only</text>
   <line class="leader" x1="150" y1="320" x2="96" y2="239"/>
   <circle class="leader-dot" cx="96" cy="239" r="2"/>
   <text class="label" x="154" y="326">enamel down each hole's wall and all round the edge</text>
   <text class="title" x="560" y="60">Section, schematic (not to scale)</text>
-  <path class="fixture-plate" d="M560 150L570 150L570 250L950 250L950 150L960 150L960 260L560 260Z"/>
-  <rect class="part-removed" x="570" y="170" width="380" height="80"/>
+  <path fill="none" stroke="#222" stroke-width="2" d="M565 150L565 255L955 255L955 150"/>
+  <line class="leader" x1="566" y1="170" x2="954" y2="170"/>
   <rect class="bond" x="620" y="236" width="280" height="6"/>
   <path class="part-kept" d="M620 236L620 206L660 206L660 216L730 216L730 206L760 206L760 216L860 216L860 206L900 206L900 236Z"/>
   <rect class="coating" x="620" y="201" width="40" height="5"/>
@@ -26,10 +26,10 @@
   <rect class="coating" x="860" y="201" width="40" height="5"/>
   <rect class="coating" x="615" y="201" width="5" height="35"/>
   <rect class="coating" x="900" y="201" width="5" height="35"/>
-  <text class="label" x="560" y="290">tray, plastic or glass</text>
-  <line class="leader" x1="600" y1="278" x2="580" y2="256"/>
+  <text class="label" x="575" y="318">tray, plastic or glass</text>
+  <line class="leader" x1="600" y1="304" x2="580" y2="256"/>
   <circle class="leader-dot" cx="580" cy="256" r="2"/>
-  <text class="label" x="720" y="290">packing tape on the back</text>
+  <text class="label" x="720" y="290">packing tape on the rear face</text>
   <line class="leader" x1="760" y1="278" x2="760" y2="240"/>
   <circle class="leader-dot" cx="760" cy="240" r="2"/>
   <text class="label" x="580" y="110">enamel on the edge</text>
@@ -41,5 +41,5 @@
   <text class="label" x="800" y="136">field, {{cad.field_depth_min_in:.3dot}}–{{cad.field_depth_max_in:.3dot}} deep</text>
   <line class="leader" x1="820" y1="142" x2="810" y2="216"/>
   <circle class="leader-dot" cx="810" cy="216" r="2"/>
-  <text class="label" x="880" y="190">etchant</text>
+  <text class="label" x="850" y="164">etchant's surface</text>
 </svg>

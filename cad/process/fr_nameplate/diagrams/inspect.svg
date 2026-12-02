@@ -17,6 +17,6 @@
   <text class="label" x="532" y="164">height {{cad.outline_height_min_in:.2dot}}–{{cad.outline_height_max_in:.2dot}}</text>
   <line class="leader" x1="150" y1="130" x2="100" y2="89"/>
   <circle class="leader-dot" cx="100" cy="89" r="2"/>
-  <text class="label" x="154" y="134">4 holes: the {{cad.hole_1_dia_min_in:.3dot}} pin goes in,</text>
-  <text class="label" x="154" y="152">the {{cad.hole_1_dia_max_in:.3dot}} pin does not</text>
+  <text class="label" x="154" y="134">4 holes: the {{cad.hole_1_dia_min_in:.3dot}} minus pin goes in,</text>
+  <text class="label" x="154" y="152">the {{cad.hole_1_dia_max_in:.3dot}} minus pin does not</text>
 </svg>

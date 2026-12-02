@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 658" font-family="sans-serif" font-size="14">
   <!-- Hand picture. The plan to scale at 4 px/mm: the spoil plate 152.4 x 127 mm (plate_length_mm, plate_width_mm), the brass strip 152.4 x 55.88 mm (blank_length_mm, blank_width_mm) against the fixed jaw, the plate's blue tape 2 x 1.41 in (71.63 mm) from the fixed jaw, the nameplate 100.33 x 45.466 mm with its left edge 5.08 mm from X0 and its top edge 5.08 mm from Y0 (part_left_x_mm, part_margin_y_mm), its corners the traced loop's (R about 4.03 mm), its holes Ø3.10 mm at 4.064 mm from their two edges. fr-nameplate-01-sheet's first cut drawn: the 1/16 in downcut end mill Ø1.5748 mm (sheet_cutter_dia_mm) at its first plunge, X.3750 Y-1.8300 in (posted NC: 9.525, -46.482 mm), in the left hole nearest the moving jaw. The section at 2 px/mm: jaws 44.9453 mm high (vise_jaw_height_mm), 1 in parallels 1/8 in thick, the plate 12.7 mm, the strip 1.6 mm on its tape stack (one line), the end mill's .186 in flutes and 1/8 in shank, broken off above. -->
   <rect class="paper" x="0" y="0" width="1180" height="658"/>
-  <text class="title" x="20" y="24">Setup 2: spoil plate in the vise, the brass strip taped on, fr-nameplate-01-sheet (plan 4 px/mm; section 2 px/mm)</text>
+  <text class="title" x="20" y="24">Setup 2: spoil plate in the vise, the brass strip taped on, fr-nameplate-01-sheet (plan to scale, 102 px/in; section to scale, 51 px/in)</text>
   <rect class="clamp" x="50" y="30" width="630" height="40"/>
   <text class="label-on-clamp" x="70.0" y="55.0">fixed jaw</text>
   <rect class="clamp" x="50" y="578" width="630" height="40"/>
@@ -12,9 +12,9 @@
   <text class="label" x="200.0" y="346.0">blue tape, CA glue, blue tape (2 strips), to 2.82 in from the fixed jaw</text>
   <text class="label" x="200.0" y="420.0">bare plate top: Z0 touched here</text>
   <rect class="part-waste" x="60.0" y="70.0" width="609.6" height="223.5"/>
-  <text class="label" x="500.0" y="150.0">brass strip, 2.20 x 6,</text>
-  <text class="label" x="500.0" y="168.0">BACK edge on the fixed jaw,</text>
-  <text class="label" x="500.0" y="186.0">LEFT end flush with the plate's</text>
+  <text class="label" x="500.0" y="172.0">brass strip 2.20 x 6:</text>
+  <text class="label" x="500.0" y="189.0">BACK edge on the jaw,</text>
+  <text class="label" x="500.0" y="206.0">LEFT end at X0</text>
   <rect class="part-kept" x="80.3" y="90.3" width="401.3" height="181.9" rx="16.1"/>
   <circle class="holes" cx="96.6" cy="106.6" r="6.2"/>
   <circle class="holes" cx="465.3" cy="106.6" r="6.2"/>
@@ -24,9 +24,7 @@
   <text class="label" x="200.0" y="204.0">the fixed jaw</text>
   <line class="hidden" x1="60" y1="213.3" x2="669.6" y2="213.3"/>
   <line class="hidden" x1="60" y1="150.3" x2="669.6" y2="150.3"/>
-  <text class="label" x="500.0" y="232.0">dashed: tape seams, the strip's</text>
-  <text class="label" x="500.0" y="250.0">.79 and the plate's 1.41 in</text>
-  <text class="label" x="500.0" y="268.0">from the fixed jaw</text>
+  <text class="label" x="134.0" y="318.0">dashed: tape seams, the strip's .79 and the plate's 1.41 in from the fixed jaw</text>
   <line class="datum" x1="60" y1="34" x2="60" y2="628"/>
   <text class="datum-label" x="64.0" y="640.0">X0 spoil plate's left end</text>
   <line class="datum" x1="20" y1="70" x2="690" y2="70"/>
@@ -39,8 +37,7 @@
   <text class="label" x="110" y="524">then the outline, anticlockwise, entered from beyond X0;</text>
   <text class="label" x="110" y="542">3 levels, the last {{process.sheet_tip_into_plate_mm:in.3dot}} into the spoil plate</text>
   <path class="arrow" fill="none" d="M30 181.2 L77 181.2"/>
-  <text class="label" x="14" y="172">in</text>
-  <text class="title" x="790" y="300">Across the jaws, from the plate's right end (2 px/mm)</text>
+  <text class="title" x="790" y="300">Across the jaws, from the plate's right end (51 px/in)</text>
   <rect class="fixture-vise" x="806" y="600" width="354" height="10"/>
   <rect class="clamp" x="806" y="510.11" width="50" height="89.89"/>
   <rect class="clamp" x="1110" y="510.11" width="50" height="89.89"/>

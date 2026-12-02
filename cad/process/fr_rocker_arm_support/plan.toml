@@ -7,29 +7,34 @@
 # the table: 1-2-3 blocks, the LMS 1268 kit's studs, step clamps and flange
 # nuts, and the jack screw set.
 #
-# Route: bench, check and mark the slab. Setup 2, the whole slab standing in
-# the vise on its far bar edge, the FOOT edge up: file 01 spots and drills
+# Route: bench, check and mark the slab. Setup 2, the whole slab standing on
+# the table on its far bar edge, the FOOT edge up: file 01 spots and drills
 # the four foot holes down through the margin and the foot, into what the
 # pockets clear (a frame standing foot up cannot be clamped on this table:
-# the foot overhangs the T-slots' studs). Setup 3, vise off, side A (+Z) up
-# on four 1-2-3 blocks under two end straps: file 02 spots and drills two
-# 13/32 stud holes through the middle (inside the cavity, which is cut out
-# last) and counterbores them for the flange nuts. Two studs from the middle
-# T-slot up through them, the nuts in the counterbores: the straps come off
-# and side A is milled in three files: 03 (rough levels, the pocket floor
-# (the web face), the slant face), 04 (the pocket walls), 05 (the outline to
-# .100 past the mid-plane; then the chamfer mill breaks the slant face's
-# outer edges and the pocket rim and grooves the cavity rim's chamfer into
-# the web). The middle (the boss, under the nuts) stays uncut. Setup 4:
-# turned end over end onto the same studs, the nuts on the boss's side B
-# face, the boss on the centre blocks, jack screws under the end posts:
-# files 06-08 mill side B the same way (no groove), the outline overlapping
-# side A's past the mid-plane; two step clamps then hold the posts and file
-# 09 cuts the cavity through the web, freeing the boss on its studs; at its
-# M6 T5 stop the boss and studs come out and the chamfer mill breaks side
-# B's cavity rim. Bench: file the two end faces' foot edges to the chamfer,
-# deburr, inspect; RAL 6005 enamel over primer, the foot underside and the
-# top face masked, the bare faces oiled.
+# the foot overhangs the T-slots' studs). Setup 3, side A (+Z) up on four
+# 1-2-3 blocks lying flat under the slab's corners (every cut within about an
+# inch of a block), two step clamps over two of them: file 02 spots and
+# drills two 13/32 stud holes through the middle (inside the cavity, which
+# comes out last) and counterbores them for the flange nuts. Two studs from
+# the middle T-slot up through them, the nuts in the counterbores: the
+# clamps come off and side A is milled in three files: 03 (rough levels, the
+# pocket floor (the web face), the slant face), 04 (the pocket walls), 05
+# (the outline to .100 past the mid-plane; then the chamfer mill breaks the
+# slant face's outer edges and the pocket rim and grooves the cavity rim's
+# chamfer into the web). The middle (the boss, under the nuts) stays uncut.
+# Setup 4: turned end over end onto the same studs, the nuts on the boss's
+# side B face, the boss on two blocks, eight screw supports under the web
+# (six jack screws over the outer T-slots, two stud jacks in the middle
+# one): files 06-08 mill side B the same way (no groove), the outline
+# overlapping side A's past the mid-plane; file 09 slots the cavity from
+# side B down to side A's groove, which parts the wall all round without
+# cutting at or below the web's lower face (the supports are never met),
+# and leaves four tabs, so the frame stays held through the boss and its
+# studs to the end of the file (no part is freed on the machine); the
+# chamfer mill breaks side B's cavity rim. Bench: saw the four tabs, file
+# their stubs, file the two end faces' foot edges to the chamfer, deburr,
+# inspect; RAL 6005 enamel over primer, the foot underside and the top face
+# masked, the bare faces oiled.
 #
 # The two #8-32 rocker-bracket seats in the top face are made at assembly,
 # transferred from MHA-CH-08 (the sheet's REF stations): not in this route.
@@ -64,8 +69,6 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.east_end_length_min_in:.2dot}}–{{cad.east_end_length_max_in:.2dot}} long (end face to end face), {{cad.top_face_height_min_in:.2dot}}–{{cad.top_face_height_max_in:.2dot}} high (foot to top face), {{cad.slant_plus_z_width_min_in:.2dot}}–{{cad.slant_plus_z_width_max_in:.2dot}} wide at the foot; web {{cad.web_plus_z_thickness_min_in:.2dot}}–{{cad.web_plus_z_thickness_max_in:.2dot}}."],
-  ["Weight", "The slab weighs 54 lb: lift it with both hands close to the body, and set it down on the blocks, never slide it over them."],
-  ["Long files", "Files 03 and 06 each run about 200 min. Stay at the mill; Feed Hold and brush the chips out of the pocket ring whenever they pack under the cutter."],
   ["Not made here", "Made at assembly (MHA-FR-00), not here: the two #8-32 seats in the top face, transferred from MHA-CH-08."],
 ]
 
@@ -111,8 +114,10 @@ r8_collet_gauge_mm = 6.3
 drill_chuck_gauge_mm = 95.0
 drill_projection_max_mm = 112.8
 # The chamfer mill stands chamfer_projection_mm out of its 1/4 collet: the
-# collet stays above the slab's top while the mill grooves the web.
-chamfer_projection_mm = 38.1
+# collet stays above the slab's top while the mill grooves the web, and the
+# spindle nose passes over the studs' ends while it runs round side B's
+# cavity rim (the recipe checks both).
+chamfer_projection_mm = 45.72
 # Roughing (files 03, 06): equal levels no deeper than rough_level_max_mm
 # (1/8 in) from the thickest bar's top to the outline's bottom
 # (outline_past_mm under the mid-plane), passes along X stepping
@@ -212,23 +217,38 @@ foot_clamp_toe_mm = 6.35
 # in the chuck it would leave no room for a tool change over the slab.
 spot_projection_mm = 25.4
 foot_drill_projection_mm = 76.2
-# File 09: the cavity through the web from side B: four equal slot levels at
-# the wall less finish_stock_mm, from the web's B face to cavity_past_mm
-# past its A face, then one finish loop at full depth.
-cavity_past_mm = 0.5
-cavity_level_mm = 3.3
-cavity_depth_mm = 13.2
-# Holding (mm). 1-2-3 blocks standing on a 1 x 3 face (2 in up): two under
-# the middle along X, their inner faces block_inner_y_mm off the middle
-# line (the studs pass between them); two under the slab's ends in Setup 3.
+# File 09: the cavity slot through the web from side B: four equal levels at
+# the wall less finish_stock_mm, from the web's B face down to
+# cavity_floor_mm above its A face, then one finish loop at that depth. Side
+# A's groove (apex chamfer leg + chamfer_clear_mm above the A face) is
+# deeper than that floor, so the slot meets it and the wall is parted; the
+# floor is under the chamfer's top edge on the wall, so the finished wall
+# runs into the chamfer. Four tabs, tab_width_mm along the wall and
+# tab_thickness_mm thick above the slot's floor (under the level above the
+# last, so only the last level's loops hop them), tab_station_mm from the
+# middle of each side (pinwheel, so the probe's touches at the middles are
+# clean).
+cavity_floor_mm = 1.45
+cavity_level_mm = 2.8125
+cavity_depth_mm = 11.25
+tab_width_mm = 3.0
+tab_thickness_mm = 1.524
+tab_station_mm = 25.4
+# Holding (mm). Setup 3: four 1-2-3 blocks lying flat (1 in up) under the
+# slab's corners. Setup 4: two blocks standing on a 1 x 3 face (2 in up)
+# under the boss along X, their inner faces block_inner_y_mm off the middle
+# line (the studs pass between them).
+block_flat_height_mm = 25.4
 block_height_mm = 50.8
 block_inner_y_mm = 12.7
-# Step clamps (LMS 1268 kit). Setup 3's two end straps along X, their toes
-# on the slab at X ±slab_strap_x_mm over the end blocks; file 09's two on the
-# end posts at X ±post_strap_x_mm (the posts' middle), over the jacks;
-# both along X.
+# Step clamps (LMS 1268 kit), file 02 only: two along X, their toes on the
+# slab at X ±slab_strap_x_mm over two corner blocks, the left one from the
+# far outer T-slot (Y +slab_strap_y_mm), the right one from the near one.
 slab_strap_x_mm = 88.9
-post_strap_x_mm = 89.281
+slab_strap_y_mm = 63.5
+# Setup 4's supports under the web: X ±web_support_x_mm and X 0 over the
+# outer T-slots, X ±web_support_x_mm in the middle one.
+web_support_x_mm = 69.85
 # Travel: the rough passes' cutter-centre span across Y plus the cutter
 # (machines.pm-30mv Y travel 222.25).
 raster_y_span_mm = 205.36
@@ -236,7 +256,8 @@ raster_y_span_mm = 205.36
 # thickest bar. Deepest cuts over the table: the stud drill's point under
 # the slab, the outline's bottom.
 slab_top_max_mm = 127.254
-stud_tip_above_table_mm = 46.7
+slab_a_top_max_mm = 101.854
+stud_tip_above_table_mm = 21.3
 outline_bottom_above_table_mm = 85.725
 
 # The slab's half thickness, H: each side's Z0 is H below the face probed.
@@ -275,6 +296,10 @@ ref = "deburring-set"
 id = "files"
 name = "Files"
 ref = "jig-files"
+[[tools]]
+id = "hacksaw"
+name = "Junior hacksaw"
+ref = "junior-hacksaw"
 [[tools]]
 id = "surface-plate"
 name = "Surface plate"
@@ -324,7 +349,7 @@ uses = ["probe", "pin-gauges"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off, table wiped. The slab standing on its far bar edge over the middle T-slot, the FOOT edge up, its 8 in length along X, side A away from you. Two step clamps (1268 kit) along X on the FOOT edge, one at each end, each toe {{process.foot_clamp_toe_mm:in.2f}} onto the slab on its middle line. Each clamp on a stud standing in a T-nut in the middle T-slot 1 in beyond the slab's end: two of the kit's studs joined by a coupling nut, 9-3/4 to 10-1/2 in above the table. Each heel on a flange nut on a second stud, joined the same way, in a T-nut 2 in farther out, the nut run up until the clamp lies level. Snug; DTI in the spindle: side B along X within .002 over 6 in (tap the slab round); tighten, read again."
+holding = "Vise off, table wiped. The slab weighs 54 lb: lift it with both hands close to the body and set it down, never slide it over the table or a block. The slab standing on its far bar edge over the middle T-slot, the FOOT edge up, its 8 in length along X, side A away from you. Two step clamps (1268 kit) along X on the FOOT edge, one at each end, each toe {{process.foot_clamp_toe_mm:in.2f}} onto the slab on its middle line. Each clamp on a stud standing in a T-nut in the middle T-slot 1 in beyond the slab's end: two of the kit's studs joined by a coupling nut, 9-3/4 to 10-1/2 in above the table. Each heel on a flange nut on a second stud, joined the same way, in a T-nut 2 in farther out, the nut run up until the clamp lies level. Snug; DTI in the spindle: side B along X within .002 over 6 in (tap the slab round); tighten, read again."
 datum = "Program fr-rocker-arm-support-01-foot. `G54`: X0 midway between the sawn ends, Y0 midway between sides A and B, Z0 the FOOT edge (3D probe)."
 diagram = { file = "diagrams/foot.svg", alt = "To scale, from the front and from the right end: the slab standing on the table on its far bar edge, the FOOT edge up, a step clamp on each end of the FOOT edge on its stud, its heel on a flange nut on a second stud; the 5/16 drill in its collet at the bottom of a foot hole, through the margin and the foot (dashed, where the part lies in the slab)." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 5.08], y_span_mm = ["{{process.bar_thickness_max_mm}}", 5.08], work_top_mm = ["{{process.bar_width_max_mm}}"], deepest_cut_mm = ["{{process.bar_width_max_mm}}", "{{process.foot_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.spot_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.foot_drill_projection_mm}}"] }
@@ -334,11 +359,10 @@ beam = { axis = "x", hold = "solid", extent_mm = [-101.6, 101.6], seat_mm = [-10
 
 [[setups.operations]]
 instruction = "`G54` X0 midway between the sawn ends, Y0 midway between sides A and B, Z0 the FOOT edge (3D probe)."
-instruction_detailed = "3D probe, its ball 1/4 in below the FOOT edge: touch the left sawn end toward +X: `G10 L20 P1 X0`; raise Z clear, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`. At X0 touch side B toward +Y: `G10 L20 P1 Y0`; raise, cross over, touch side A toward −Y: `G10 L20 P1 Y<half the DRO Y>`. Ball on the FOOT edge at X0 Y0: `G10 L20 P1 Z0`."
-inspection = "The DRO X at the right end, before halving, 8.050–8.170 (slab {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long); the DRO Y at side A, before halving, 3.100–3.120. If either is outside: the bar is not the one the files are posted for; do not cut, exchange it and start again at Setup 1."
+instruction_detailed = "3D probe, its ball 1/4 in below the FOOT edge (Setup 3 touches the sawn ends at this station again): touch the left sawn end toward +X: `G10 L20 P1 X0`; raise Z clear, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`. At X0 touch side B toward +Y: `G10 L20 P1 Y0`; raise, cross over, touch side A toward −Y: `G10 L20 P1 Y<half the DRO Y>`. Ball on the FOOT edge at X0 Y0: `G10 L20 P1 Z0`."
+inspection = "The DRO X at the right end, before halving, 8.050–8.170 (slab {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long). If outside: the bar is not the one the files are posted for; do not cut, exchange it and start again at Setup 1."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = [204.465, 207.513] },
-  { gauge = "mill-y-dro", band_mm = [78.735, 79.243] },
 ]
 
 [[setups.operations]]
@@ -365,7 +389,7 @@ rpm = 750
 feed = "{{process.foot_feed_per_min_mm:in.2f}} in/min"
 hole_depth_mm = 22.5617
 peck = "none"
-inspection = "Each hole: the {{cad.foot_hole_a1_dia_min_in:.3dot}} pin enters, the {{cad.foot_hole_a1_dia_max_in:.3dot}} pin does not. If the {{cad.foot_hole_a1_dia_min_in:.3dot}} pin is refused: run the file again from its `M6 T4` and gauge again. If the {{cad.foot_hole_a1_dia_max_in:.3dot}} pin enters: the slab is scrap for this part; a new slab from Setup 1."
+inspection = "Each hole: the {{cad.foot_hole_a1_dia_min_in:.3dot}} pin enters, the {{cad.foot_hole_a1_dia_max_in:.3dot}} pin does not. If the {{cad.foot_hole_a1_dia_min_in:.3dot}} pin is refused: the drill is cutting small; sharpen or replace it, run the file again from its `M6 T4` and gauge again. If the {{cad.foot_hole_a1_dia_max_in:.3dot}} pin enters: the slab is scrap for this part; a new slab from Setup 1."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.foot_hole_a1_dia_band_mm}}" }]
 milling_cuts = [
   { name = "foot holes", kind = "drill", phase = "finish", cutter_dia_mm = 7.9375, flutes = 2, rpm = 750, feed_mm_min = "{{process.foot_feed_per_min_mm}}", stations_mm = [-60.325, 60.325] },
@@ -378,25 +402,24 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off, table wiped. Four 1-2-3 blocks standing on a 1 x 3 face (2 in up): two along X under the middle, their inner faces 1/2 in either side of the middle T-slot; two along Y under the ends, each half under the slab. The slab on them, side A up, FOOT edge toward you, its middle over the middle T-slot; DTI in the spindle: the FOOT edge along X within .001 over 6 in. Two step clamps (1268 kit: 3/8-16 studs in T-nuts in the middle T-slot beyond the ends), along X, toes on the slab over the end blocks, heels on step blocks level with the slab. After file 02: two studs up through the stud holes, a flange nut on each in its counterbore; the clamps come off."
+holding = "Vise off, table wiped. Four 1-2-3 blocks lying flat (1 in up) under the slab's corners, their 3 in sides along X, each flush with a sawn end, its inner side 1-1/4 in from the middle T-slot's centre line. The slab on them, side A up, FOOT edge toward you, its middle over the middle T-slot; DTI in the spindle: the FOOT edge along X within .001 over 6 in. For file 02, two step clamps (1268 kit) along X: one from a stud in the far T-slot beyond the left end, one from a stud in the near T-slot beyond the right end, each toe 1/2 in onto the slab over its corner block, each heel on step blocks level with the slab. After file 02: two studs down through the stud holes into T-nuts in the middle T-slot, a flange nut on each in its counterbore; the clamps come off, the blocks stay."
 datum = "Programs fr-rocker-arm-support-02-studs to -05-a-outline. `G54`: X0 midway between the sawn ends, Y0 midway between the bar edges, +Y away from the FOOT edge; Z0 the slab's mid-plane, H below side A (3D probe)."
-diagram = { file = "diagrams/side_a.svg", alt = "Plan and section of the slab on four 1-2-3 blocks: two step clamps on its ends for file 02; after file 02 two studs from the middle T-slot through the stud holes with flange nuts in counterbores in the boss, the clamps off. Section: side A milled to the slant, the pocket ring to the web, the outline to .100 past the mid-plane, the end mill at the outline's bottom." }
-envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.em_dia_mm}}", 5.08], y_span_mm = ["{{process.raster_y_span_mm}}", "{{process.em_dia_mm}}"], work_top_mm = ["{{process.slab_top_max_mm}}", "{{process.stud_above_seat_mm}}"], deepest_cut_mm = ["{{process.stud_tip_above_table_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_projection_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.chamfer_projection_mm}}"] }
+diagram = { file = "diagrams/side_a.svg", alt = "File 02, to scale. Plan: the slab on four 1-2-3 blocks lying flat under its corners, a step clamp on the left end from the far T-slot and one on the right end from the near T-slot, each toe over a corner block, the two stud holes on the middle T-slot. Section along X through the stud holes: the slab 1 in above the table on the blocks, the 13/32 drill at the bottom of the right stud hole, through the slab over the T-slot." }
+envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.em_dia_mm}}", 5.08], y_span_mm = ["{{process.raster_y_span_mm}}", "{{process.em_dia_mm}}"], work_top_mm = ["{{process.slab_a_top_max_mm}}", "{{process.stud_above_seat_mm}}"], deepest_cut_mm = ["{{process.stud_tip_above_table_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_projection_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.chamfer_projection_mm}}"] }
 vise_hold = "other"
-# The slab between the end blocks (the middle blocks only push up), the
-# half below the outline's bottom left whole: its section is the part's
-# height by the bar's half thickness less the outline's past.
-beam = { axis = "x", hold = "between", extent_mm = [-101.6, 101.6], supports_mm = [-95.25, 95.25], section_mm = { y = 177.8, z = 35.56 } }
+# The slab on its corner blocks, the half below the outline's bottom left
+# whole: its section is the part's height by the bar's half thickness less
+# the outline's past.
+beam = { axis = "x", hold = "between", extent_mm = [-101.6, 101.6], supports_mm = [-63.5, 63.5], section_mm = { y = 177.8, z = 35.56 } }
 
 [[setups.operations]]
-instruction = "Before clamping, the 3D probe in the spindle: jog Y to each bar edge. The ball must drop clear past both edges (the end mill runs past each). If a travel limit stops it short of one: shift the slab along Y and try both again."
+instruction = "Before clamping, the 3D probe in the spindle: jog Y to each bar edge. The ball must drop clear past both edges (the end mill runs past each). If a travel limit stops it short of one: shift the slab and its blocks along Y and try both again."
 
 [[setups.operations]]
 instruction = "Clamped: `G54` X0 midway between the sawn ends, Y0 midway between the bar edges, Z0 H below side A (3D probe)."
-instruction_detailed = "3D probe at mid width: touch the left sawn end toward +X: `G10 L20 P1 X0`; raise Z clear, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`. At X0 touch the FOOT edge toward +Y: `G10 L20 P1 Y0`; raise, cross over, touch the far edge toward −Y: `G10 L20 P1 Y<half the DRO Y>`. Ball on side A's middle: `G10 L20 P1 Z<H>`."
-inspection = "The DRO X at the right end, before halving, 8.050–8.170 (slab {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long); the DRO Y at the far edge 8.100–8.120 (bar {{process.bar_width_min_mm:in.3dot}}–{{process.bar_width_max_mm:in.3dot}} wide). If either is outside: the bar is not the one the files are posted for; do not cut, exchange it and start again at Setup 1."
+instruction_detailed = "3D probe, 1/4 in in from the FOOT edge (Op 30's station): touch the left sawn end toward +X: `G10 L20 P1 X0`; raise Z clear, cross over, touch the right end toward −X: `G10 L20 P1 X<half the DRO X>`. At X0 touch the FOOT edge toward +Y: `G10 L20 P1 Y0`; raise, cross over, touch the far edge toward −Y: `G10 L20 P1 Y<half the DRO Y>`. Ball on side A's middle: `G10 L20 P1 Z<H>`."
+inspection = "The DRO Y at the far edge, before halving, 8.100–8.120 (bar {{process.bar_width_min_mm:in.3dot}}–{{process.bar_width_max_mm:in.3dot}} wide). If outside: the bar is not the one the files are posted for; do not cut, exchange it and start again at Setup 1."
 gauge_checks = [
-  { gauge = "mill-x-dro", band_mm = [204.465, 207.513] },
   { gauge = "mill-y-dro", band_mm = [205.735, 206.243] },
 ]
 
@@ -419,7 +442,7 @@ tool = "drill-13-32"
 drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
-instruction = "Same file, `M6 T3` (13/32 drill; set 600): both stud holes through the slab, full-retract pecks every {{process.stud_peck_mm:in.3dot}}. The holes are waste: they go with the cavity."
+instruction = "Same file, `M6 T3` (13/32 drill; set 600): both stud holes through the slab, over the middle T-slot, full-retract pecks every {{process.stud_peck_mm:in.3dot}}. The holes are waste: they go with the cavity."
 rpm = 600
 feed = "{{process.stud_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = 80.553
@@ -441,7 +464,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Studs: two 3/8-16 studs (1268 kit) from T-nuts in the middle T-slot up through the stud holes, a flange nut on each down in its counterbore, on full thread; pick the kit's stud length whose end stands at most {{process.stud_above_seat_mm:in.2f}} above the counterbore's floor. Tighten both nuts, then take the two step clamps off; the end blocks stay."
+instruction = "Studs: slide a T-nut along the middle T-slot under each stud hole. Two 3/8-16 studs (1268 kit) down through the holes into them, a flange nut on each down in its counterbore, on full thread; pick the kit's stud length whose end stands at most {{process.stud_above_seat_mm:in.2f}} above the counterbore's floor. Tighten both nuts, then take the two step clamps off; the corner blocks stay."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -449,7 +472,8 @@ tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-rocker-arm-support-03-a-mill (`M6 T1`, the same end mill; set 2800; about 200 min). Rough levels of {{process.rough_level_mm:in.3dot}} down to {{process.outline_past_mm:in.3dot}} under Z0, passes along X, {{process.finish_stock_mm:in.3dot}} left on every finished face; the middle (the boss, under the nuts) stays uncut. Plunges a level deep at {{process.em_plunge_feed_mm:in.1f}} in/min."
+instruction = "Run fr-rocker-arm-support-03-a-mill (`M6 T1`, the same end mill; set 2800; about 200 min). Rough levels of {{process.rough_level_mm:in.3dot}} down to {{process.outline_past_mm:in.3dot}} under Z0, passes along X, {{process.finish_stock_mm:in.3dot}} left on every finished face; the middle (the boss, under the nuts) stays uncut. Plunges a level deep at {{process.em_plunge_feed_mm:in.1f}} in/min. Blow the chips out of the pocket ring with the air gun as it cuts, hands outside the guard."
+diagram = { file = "diagrams/side_a_mill.svg", alt = "Files 03 to 05, to scale. Section across the jaws' direction at X0, the FOOT edge on the left: the slab on its corner blocks, held by the two studs and flange nuts in the boss (one each side of this section), the clamps off; side A milled to the slant, the pocket ring to the web, the 3/8 in end mill at the bottom of the outline pass at the FOOT edge, .100 under Z0, over a corner block's line." }
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "rough levels", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.rough_level_max_mm}}", radial_woc_mm = "{{process.em_dia_mm}}", traverse_mm = [-101.6, 101.6] },
@@ -498,14 +522,14 @@ tool = "chamfer"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Same file, `M6 T5` (1/4 in 90° chamfer mill, {{process.chamfer_projection_mm:in.2f}} out of the collet; set 2800): {{cad.rim_chamfer_leg_in:.2dot}} × 45° round the slant face's outer edges and the pocket rim, then a groove along the cavity line on the web: side A's cavity rim chamfer (file 09 cuts the cavity out inside it). Program end."
+instruction = "Same file, `M6 T5` (1/4 in 90° chamfer mill, {{process.chamfer_projection_mm:in.2f}} out of the collet; set 2800): {{cad.rim_chamfer_leg_in:.2dot}} × 45° round the slant face's outer edges and the pocket rim, then a groove along the cavity line on the web: side A's cavity rim chamfer (file 09's slot comes down to it from side B). Program end."
 settings = "fr-chamfer-mill-1018-cf"
 milling_cuts = [
   { name = "chamfers", kind = "side", phase = "finish", cutter_dia_mm = 3.556, flutes = 2, axial_doc_mm = 2.12, radial_woc_mm = 2.12, traverse_mm = [-96.012, 96.012] },
 ]
 
 [[setups.operations]]
-instruction = "Before unclamping, console `M6 T99`: the 3D probe. In the pocket, {{process.finish_stock_mm:in.3dot}} or more above its floor: touch the left wall toward −X and the right wall toward +X at Y0, then the two walls along Y at X 3.000 (beside the boss)."
+instruction = "Before unclamping, console `M6 T99`: the 3D probe. In the pocket, {{process.finish_stock_mm:in.3dot}} or more above its floor: touch the left wall toward −X and the right wall toward +X at Y0, then the two walls along Y at X 3.0000 (beside the boss)."
 inspection = "Pocket {{cad.pockets_size_min_in:.2dot}}–{{cad.pockets_size_max_in:.2dot}} wall to wall, along X and along Y: the difference of the two DRO readings plus .110. If under: run fr-rocker-arm-support-04-a-walls again and probe again. If over: the frame is scrap; a new slab from Setup 1."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.pockets_size_band_mm}}" },
@@ -514,19 +538,19 @@ gauge_checks = [
 
 [[setups]]
 machine_kind = "other"
-title = "Side B: slant, pocket, outline, chamfers; the cavity through"
+title = "Side B: slant, pocket, outline, chamfers; the cavity slot on tabs"
 uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Nuts off; lift the part off the studs, take the end blocks away, unscrew both studs (their T-nuts stay under the holes). Turn the part end over end, FOOT edge still toward you, onto the two middle blocks, the stud holes over the T-nuts. Four jack screws (jack screw set) under the end posts' slant faces, two per post, 2-1/2 in either side of the middle line, each run up to touch, then a quarter turn. DTI: the FOOT edge along X within .001 over 6 in. The studs go back after the zero, a flange nut on each on the boss. Before file 09: two step clamps (1268 kit) along X from studs in the middle T-slot beyond the ends, each toe on its post on the middle line, between that post's two jacks, paper under each toe, heels on step blocks level with the toe."
+holding = "Nuts off; lift the part off the studs and unscrew both studs (their T-nuts stay). Take the corner blocks away and stand two of them on a 1 x 3 face (2 in up) along X, their inner faces 1/2 in either side of the middle T-slot. Turn the part end over end, FOOT edge still toward you, and set the boss on the two blocks, the stud holes over the T-nuts. DTI: the FOOT edge along X within .001 over 6 in. The studs go back after the zero (Op 190), a flange nut on each on the boss. Then eight screw supports under the web, between the boss and the pocket wall (Op 200). Four jack screws (jack screw set) over the outer T-slots at X {{process.web_support_x_mm:in.2dot}} either side, each standing on a parallel of the set (3/4 in or wider) laid flat along the slot. Four stud jacks, each a short stud in a T-nut with a flange nut run up it: two in the outer T-slots at X0, two in the middle T-slot at X {{process.web_support_x_mm:in.2dot}} either side."
 datum = "Programs fr-rocker-arm-support-06-b-mill to -09-cavity. `G54`: X0 midway between the stud holes, Y0 midway between the bar edges, +Y away from the FOOT edge; Z0 the mid-plane, H below side B (3D probe)."
-diagram = { file = "diagrams/side_b.svg", alt = "Section of the part turned over: the boss on the two middle blocks, the studs through it, jack screws under the end posts; side B milled like side A; file 09's step clamps on the posts and the end mill cutting the cavity through the web round the boss." }
+diagram = { file = "diagrams/side_b.svg", alt = "File 06, to scale. Plan from above, the part drawn as its outline, pocket and boss: the two blocks under the boss either side of the middle T-slot, the two studs through the boss, the four jack screws on their parallels over the outer T-slots and the four stud jacks in the T-slots, all eight under the web between the boss and the pocket wall. Section along X through the studs: the boss on the blocks, the studs and flange nuts, a stud jack under the web each side, the 3/8 in end mill on a rough level over the left end." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.em_dia_mm}}", 5.08], y_span_mm = ["{{process.raster_y_span_mm}}", "{{process.em_dia_mm}}"], work_top_mm = ["{{process.slab_top_max_mm}}", "{{process.stud_above_seat_mm}}"], deepest_cut_mm = ["{{process.outline_bottom_above_table_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.chamfer_projection_mm}}"] }
 vise_hold = "other"
-# The frame between the jacks under its posts; its thinnest section across
-# the pockets is the web.
-beam = { axis = "x", hold = "between", extent_mm = [-96.012, 96.012], supports_mm = [-89.281, 89.281], section_mm = { y = 177.8, z = 12.7 } }
+# The frame between the screw supports under its web; its thinnest section
+# across the pockets is the web.
+beam = { axis = "x", hold = "between", extent_mm = [-96.012, 96.012], supports_mm = [-69.85, 69.85], section_mm = { y = 177.8, z = 12.7 } }
 
 [[setups.operations]]
 instruction = "`G54` X0 midway between the two empty stud holes, Y0 midway between the bar edges (3D probe)."
@@ -543,7 +567,12 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Z0: the probe's ball on side B's boss, between the nuts: `G10 L20 P1 Z<H>`."
+steps = [
+  { kind = "action", text = "Supports, as the Holding says: run each of the eight up by hand until it just touches the web, no harder." },
+  { kind = "action", text = "Z0: the probe's ball on side B's boss, between the nuts: `G10 L20 P1 Z<H>`. Then touch side B at its four corners." },
+  { kind = "check", text = "The four corner readings within .002 of one another: no support has lifted the part." },
+  { kind = "stop", text = "If a corner reads high: back off the supports near it, run them up more lightly, and read the corners again." },
+]
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -551,7 +580,7 @@ tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-rocker-arm-support-06-b-mill (`M6 T1`, 3/8 in end mill, {{process.em_projection_mm:in.2f}} out of the collet; set 2800; about 200 min): side B's rough levels, pocket floor and slant face, as side A's. The margin outside the outline goes to chips with the last levels."
+instruction = "Run fr-rocker-arm-support-06-b-mill (`M6 T1`, 3/8 in end mill, {{process.em_projection_mm:in.2f}} out of the collet; set 2800; about 200 min): side B's rough levels, pocket floor and slant face, as side A's. The margin outside the outline goes to chips with the last levels. Blow the chips out of the pocket ring with the air gun as it cuts, hands outside the guard."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "side B rough", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.rough_level_max_mm}}", radial_woc_mm = "{{process.em_dia_mm}}", traverse_mm = [-96.012, 96.012] },
@@ -587,14 +616,11 @@ tool = "chamfer"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Same file, `M6 T5` (the chamfer mill, {{process.chamfer_projection_mm:in.2f}} out of the collet; set 2800): side B's slant-face edges and pocket rim, as side A's. No groove: file 09 breaks side B's cavity rim once the boss is out. Program end."
+instruction = "Same file, `M6 T5` (the chamfer mill, {{process.chamfer_projection_mm:in.2f}} out of the collet; set 2800): side B's slant-face edges and pocket rim, as side A's. No groove: file 09 breaks side B's cavity rim. Program end."
 settings = "fr-chamfer-mill-1018-cf"
 milling_cuts = [
   { name = "side B chamfers", kind = "side", phase = "finish", cutter_dia_mm = 3.556, flutes = 2, axial_doc_mm = 2.12, radial_woc_mm = 2.12, traverse_mm = [-96.012, 96.012] },
 ]
-
-[[setups.operations]]
-instruction = "Fit the two step clamps on the posts as the Holding says; the flange nuts stay tight."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -602,7 +628,8 @@ tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-rocker-arm-support-09-cavity (`M6 T1`, {{process.em_projection_mm:in.2f}} out of the collet; set 2800): the cavity ({{cad.cavity_size_in:.2f}} square, corners R{{cad.cavity_corner_radius_in:.2dot}}) through the web: four slot levels of {{process.cavity_level_mm:in.3dot}}, {{process.finish_stock_mm:in.3dot}} inside the wall, each started with a straight plunge; then one climb loop at full depth. The boss comes free on its studs at the last level; the file stops at its `M6 T5`."
+instruction = "Run fr-rocker-arm-support-09-cavity (`M6 T1`, {{process.em_projection_mm:in.2f}} out of the collet; set 2800): the cavity ({{cad.cavity_size_in:.2f}} square, corners R{{cad.cavity_corner_radius_in:.2dot}}) slotted round the boss: four levels of {{process.cavity_level_mm:in.3dot}}, each a straight plunge, then one climb loop on the wall. The slot stops {{process.cavity_floor_mm:in.3dot}} above the web's lower face, in side A's groove. Four tabs, {{process.tab_width_mm:in.2dot}} wide, 1.000 off each side's middle, keep the boss in the frame."
+diagram = { file = "diagrams/side_b_cavity.svg", alt = "File 09. Left, to scale: section along X through the studs, the 3/8 in end mill at the bottom of the cavity slot between the boss and the web, the boss still on its blocks, studs and nuts, the supports under the web. Right, enlarged: the slot's bottom above the web's lower face, meeting side A's groove at the wall, so the wall is parted and nothing is cut below the web; and a tab's top (dashed), the metal left standing on the slot's floor that joins the boss to the web." }
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "cavity rough", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.cavity_level_mm}}", radial_woc_mm = "{{process.em_dia_mm}}", traverse_mm = [-63.5, 63.5] },
@@ -610,39 +637,50 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "At the `M6 T5` stop, spindle stopped and jogged up clear: both flange nuts off, lift the boss straight up off its studs, unscrew both studs and lift them out; blow the chips out of the cavity. The two step clamps hold the frame: leave them. Fit the chamfer mill, then Cycle Start."
-
-[[setups.operations]]
 speed_kind = "spindle"
 tool = "chamfer"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Same file, `M6 T5` (the chamfer mill, {{process.chamfer_projection_mm:in.2f}} out of the collet; set 2800): {{cad.rim_chamfer_leg_in:.2dot}} × 45° round side B's cavity rim, entered from the cavity. Program end."
+instruction = "Same file, `M6 T5` (the chamfer mill, {{process.chamfer_projection_mm:in.2f}} out of the collet; set 2800): {{cad.rim_chamfer_leg_in:.2dot}} × 45° round side B's cavity rim, the mill running in the slot. Program end."
 settings = "fr-chamfer-mill-1018-cf"
 milling_cuts = [
   { name = "cavity rim chamfer", kind = "side", phase = "finish", cutter_dia_mm = 3.556, flutes = 2, axial_doc_mm = 2.12, radial_woc_mm = 2.12, traverse_mm = [-63.5, 63.5] },
 ]
 
 [[setups.operations]]
-instruction = "Before unclamping, console `M6 T99`: the 3D probe. Touch the cavity's two walls along X at Y0 and its two walls along Y at X0; then pocket B's walls the same way, at Y0 and at X 3.000. Unclamp; lift the frame off; micrometer on the web at four places round the cavity."
-inspection = "Cavity {{cad.cavity_size_min_in:.2dot}}–{{cad.cavity_size_max_in:.2dot}} and pocket B {{cad.pockets_size_min_in:.2dot}}–{{cad.pockets_size_max_in:.2dot}} wall to wall, along X and along Y: the difference of the two DRO readings plus .110. Web {{cad.web_plus_z_thickness_min_in:.3dot}}–{{cad.web_plus_z_thickness_max_in:.3dot}}. If the cavity or the pocket is under: run its file again before unclamping. If one is over, or the web is outside: the frame is scrap; a new slab from Setup 1."
+instruction = "Before the nuts come off, console `M6 T99`: the 3D probe. Down in the cavity slot, touch the cavity's two walls along X at Y0 and its two walls along Y at X0 (the tabs stand 1.000 off these lines); then pocket B's walls the same way, at Y0 and at X 3.0000."
+inspection = "Cavity {{cad.cavity_size_min_in:.2dot}}–{{cad.cavity_size_max_in:.2dot}} and pocket B {{cad.pockets_size_min_in:.2dot}}–{{cad.pockets_size_max_in:.2dot}} wall to wall, along X and along Y: the difference of the two DRO readings plus .110. If the cavity is under: run file 09 again; if the pocket is under: run file 07 again; then probe again. If one is over: the frame is scrap; a new slab from Setup 1."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.cavity_size_band_mm}}" },
   { gauge = "mill-y-dro", band_mm = "{{cad.pockets_size_band_mm}}" },
-  { gauge = "micrometers", band_mm = "{{cad.web_plus_z_thickness_band_mm}}" },
 ]
 
 [[setups]]
 machine_kind = "other"
-title = "Chamfer the foot's end edges, deburr, inspect, enamel"
-uses = ["files", "deburr", "surface-plate", "primer", "enamel"]
+title = "Free the boss, chamfer the foot's end edges, deburr, inspect, enamel"
+uses = ["files", "deburr", "surface-plate", "primer", "enamel", "hacksaw"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished support from the front and the end: end faces, foot, top face, the slant faces both sides, the pockets, the cavity through the web, the four foot holes; where each is measured from." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "hacksaw"
+drilling = "none"
+sizing = "other"
+uses = ["files"]
+instruction = "Back the eight supports off. Nuts off; lift the frame, the boss in it, straight up off the studs and lay it on a board on the bench, side B up. Saw the four tabs through, the junior hacksaw's blade down in the slot against the cavity wall; lift the boss out. File each tab's stub flush with the cavity wall and with the chamfer under it, smooth file, strokes along the wall."
+inspection = "At each of the four places a fingernail drawn along the cavity wall catches no step, and the lower rim's chamfer runs through."
+gauge_checks = "other"
+
+[[setups.operations]]
+instruction = "Micrometer on the web at four places round the cavity."
+inspection = "Web {{cad.web_plus_z_thickness_min_in:.3dot}}–{{cad.web_plus_z_thickness_max_in:.3dot}} at each. If one is outside: the frame is scrap; a new slab from Setup 1."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.web_plus_z_thickness_band_mm}}" }]
 
 [[setups.operations]]
 speed_kind = "other"
@@ -658,24 +696,24 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Burrs off: the foot holes' mouths both ends (scraper, no countersink), the pocket floors' edges at the cavity. File the step where the two outline passes meet round the mid-plane flush with a smooth file, strokes along the face; on the foot underside leave it as smooth as the milled face. Break the remaining edges per the title block. Wash off chips and oil."
+instruction = "Burrs off: the foot holes' mouths both ends (scraper, no countersink), the pocket floors' edges at the cavity. File the step where the two outline passes meet round the mid-plane flush with a smooth file, strokes along the face; on the foot underside leave it as smooth as the milled face. Break the remaining edges per the title block."
 
 [[setups.operations]]
 instruction = "Inspect on the surface plate, the foot down; record the readings."
-inspection = "The foot lies flat without rocking; no tool mark on its underside that a fingernail catches. Height to the top face {{cad.top_face_height_min_in:.2dot}}–{{cad.top_face_height_max_in:.2dot}} (height gauge)."
+inspection = "The foot lies flat without rocking; no tool mark on its underside that a fingernail catches. Height to the top face {{cad.top_face_height_min_in:.2dot}}–{{cad.top_face_height_max_in:.2dot}} (height gauge). If the height is outside: the frame is scrap; a new slab from Setup 1."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.top_face_height_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Stand the frame on an end face: the length (height gauge); the foot's thickness (calipers, one jaw in the pocket)."
-inspection = "Length {{cad.east_end_length_min_in:.2dot}}–{{cad.east_end_length_max_in:.2dot}}. Foot {{cad.foot_thickness_min_in:.2dot}}–{{cad.foot_thickness_max_in:.2dot}} thick to the pocket wall."
+inspection = "Length {{cad.east_end_length_min_in:.2dot}}–{{cad.east_end_length_max_in:.2dot}}. Foot {{cad.foot_thickness_min_in:.2dot}}–{{cad.foot_thickness_max_in:.2dot}} thick to the pocket wall. If either is outside: the frame is scrap; a new slab from Setup 1."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = "{{cad.east_end_length_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.foot_thickness_band_mm}}" },
 ]
 
 [[setups.operations]]
-instruction = "Foot holes from either end face: calipers from the end face, below its chamfer, to a 5/16 pin in the hole, less half the pin. If any reading in these three checks is outside its band: the frame is scrap; a new slab from Setup 1."
-inspection = "The nearer pair {{cad.foot_hole_a1_station_min_in:.3dot}}–{{cad.foot_hole_a1_station_max_in:.3dot}}, the farther pair {{cad.foot_hole_a3_station_min_in:.3dot}}–{{cad.foot_hole_a3_station_max_in:.3dot}}."
+instruction = "Foot holes from either end face: calipers from the end face, below its chamfer, to a 5/16 pin in the hole, less half the pin."
+inspection = "The nearer pair {{cad.foot_hole_a1_station_min_in:.3dot}}–{{cad.foot_hole_a1_station_max_in:.3dot}}, the farther pair {{cad.foot_hole_a3_station_min_in:.3dot}}–{{cad.foot_hole_a3_station_max_in:.3dot}}. If one is outside: the frame is scrap; a new slab from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.foot_hole_a1_station_band_mm}}" }]
 
 [[setups.operations]]
@@ -683,7 +721,7 @@ instruction = "Paint (FINISH: {{cad.finish}}): RAL 6005 moss-green alkyd enamel 
 
 [[setups.operations]]
 instruction = "Primer, then enamel, by each can's label: light coats, the can moving and at one distance, no runs; the enamel within the primer's recoat window. Let it dry as the enamel's label says before handling."
-inspection = "Every unmasked face green, no bare patch, no run. A bare patch: one more light coat inside the label's recoat window."
+inspection = "Every unmasked face green, no bare patch, no run. If a bare patch shows: one more light coat inside the label's recoat window."
 gauge_checks = "other"
 
 [[setups.operations]]

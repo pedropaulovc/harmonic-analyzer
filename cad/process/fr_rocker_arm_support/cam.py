@@ -19,24 +19,24 @@ flange nut's reach).
 Route (plan text in ``plan.toml``): one 3 x 8 x 8 in 1018 slab, the part's
 X (7.56) along the sawn 8 in length, Y (7.00, the foot at -Y) along the
 bar's 8 in width, Z (2.50) across the 3 in thickness, centred in it. First,
-the whole slab standing in the vise on its far bar edge, the FOOT edge up:
+the whole slab standing on the table on its far bar edge, the FOOT edge up:
 file 01 spots and drills the four foot holes down through the margin and
 the foot into what the pockets will clear. Then on the table on four 1-2-3
-blocks under two end straps, side A (+Z) up: file 02 spots
-and drills two 13/32 stud holes through the slab inside the cavity and
-counterbores them in the boss (waste) for the flange nuts. Studs up through
-them hold the slab by the uncut boss, nuts and stud ends below the top; the
-straps come off. Side A in three files: 03 the rough levels, the pocket
-floor (the web) and the slant face; 04 the pocket walls; 05 the outline
-to just past the mid-plane, then the chamfer mill on the slant face's
-edges, the pocket rim and the cavity rim's groove in the web. Flipped end
-over end onto the same studs (nuts on the boss's side B face), the boss on
-the centre blocks and screw jacks under the end posts: files 06-08 mill side
+blocks lying flat under its corners, under two step clamps, side A (+Z) up:
+file 02 spots and drills two 13/32 stud holes through the slab inside the
+cavity and counterbores them in the boss (waste) for the flange nuts. Studs
+up through them hold the slab by the uncut boss, nuts and stud ends below
+the top; the clamps come off. Side A in three files: 03 the rough levels,
+the pocket floor (the web) and the slant face; 04 the pocket walls; 05 the
+outline to just past the mid-plane, then the chamfer mill on the slant
+face's edges, the pocket rim and the cavity rim's groove in the web. Flipped
+end over end onto the same studs (nuts on the boss's side B face), the boss
+on two blocks and eight screw supports under the web: files 06-08 mill side
 B the same way (no groove), the outline meeting side A's past the
-mid-plane. Two end straps then hold the frame by its posts and file 09 cuts
-the cavity through the web, freeing the boss on its studs; at its M6 T5
-stop the boss and studs come out and the chamfer mill cuts side B's cavity
-rim.
+mid-plane. File 09 slots the cavity round the boss from side B down into
+side A's groove, stopping above the web's A face and leaving four tabs, so
+the boss's studs still hold the frame; then the chamfer mill cuts side B's
+cavity rim. The bench saws the tabs.
 
 Work frames (G54):
 - File 01: X0 the centre between the sawn ends, Y0 the centre between the
@@ -1017,9 +1017,10 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         out += [f"G1 Z{_r(top + SAFE_MM):.3f} F{{feed}}", f"G0 Z{_r(clear):.3f}"]
         return out
 
-    # Side A's cavity rim: a groove along the cavity line on the web (file 09
-    # cuts the cavity out inside it). Side B's: its real edge, cut in file 09
-    # after the cavity, the boss and the studs out.
+    # Side A's cavity rim: a groove along the cavity line on the web (file 09's
+    # slot from side B stops above the web's A face and meets this groove).
+    # Side B's: its real edge, cut in file 09 after the cavity slot, the boss
+    # still standing on its tabs and studs.
     chamfers = {
         "a": loop(outer_nodes) + loop(pocket_nodes) + loop(cavity_nodes, ramp_mm=p["groove_ramp_mm"]),
         "b": loop(outer_nodes) + loop(pocket_nodes),
@@ -1083,11 +1084,72 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         cbore_lines.append(f"G1 Z{_r(top + SAFE_MM):.3f} F{{feed}}")
     cbore_lines.append(f"G0 Z{_r(clear):.3f}")
 
-    # --- File 09: the cavity through the web (side B up) -----------------------
-    cav_levels = _levels(web, -web - p["cavity_past_mm"], p["cavity_level_mm"])
-    _agree(plan, "cavity_depth_mm", 2 * web + p["cavity_past_mm"])
+    # --- File 09: the cavity slot through the web (side B up) -------------------
+    # The slot stops cavity_floor_mm above the web's A face: under side A's
+    # groove apex (so the slot meets the groove and the wall is parted all
+    # round) and no higher than the groove's chamfer on the wall (so the
+    # finished wall runs into it). Nothing is cut at or below the A face: the
+    # supports under the web are never met. The boss stays on four tabs, the
+    # last level left standing at each, so the frame is held through them by
+    # the boss's studs until the bench saws them.
+    floor_up = p["cavity_floor_mm"]
+    if not floor_up < c:
+        raise ValueError("the cavity slot stops above the groove's chamfer on the wall")
+    if not 0 < floor_up < c + e:
+        raise ValueError("the cavity slot does not reach side A's groove")
+    cav_levels = _levels(web, -web + floor_up, p["cavity_level_mm"])
+    _agree(plan, "cavity_depth_mm", 2 * web - floor_up)
     if not math.isclose(_cut(plan, "cavity rough", "axial_doc_mm"), web - cav_levels[0], abs_tol=PLAN_TOL_MM):
         raise ValueError("'cavity rough' axial_doc_mm is not the cavity's level")
+    # A tab's top lies between the last two levels: the finish loop hops it
+    # at its top; the slot loop of the last level, which the outline check
+    # reads as clearing and so wants on a level, hops it one level up.
+    if len(cav_levels) < 2:
+        raise ValueError("the cavity's tabs need a level above the last")
+    tab_floor = cav_levels[-1]
+    tab_top = tab_floor + p["tab_thickness_mm"]
+    if not tab_top < cav_levels[-2] - PLAN_TOL_MM:
+        raise ValueError("a cavity tab stands into the level above the last")
+    tab_w, tab_at = p["tab_width_mm"], p["tab_station_mm"]
+    tab_half = tab_w / 2 + r
+    if tab_at + tab_half > cav - g["cavity_r"] - 1.0 or tab_at - tab_half < 1.0:
+        raise ValueError("a cavity tab reaches a corner arc or the loop's start")
+    # Pinwheel: each tab tab_station_mm from its side's middle, so the
+    # middles (the probe's touches) stay clean. Box: along the wall the tab
+    # and the cutter; across it from behind the wall to past the rough path.
+    across = (cav - r - a - 0.5, cav + 0.5)
+    cavity_tabs = []
+    for name, axis, at, sign in (("-Y", "x", tab_at, -1), ("+X", "y", tab_at, 1), ("+Y", "x", -tab_at, 1), ("-X", "y", -tab_at, -1)):
+        along = [at - tab_half, at + tab_half]
+        wall = sorted((sign * across[0], sign * across[1]))
+        box = {"x": along, "y": wall} if axis == "x" else {"x": wall, "y": along}
+        cavity_tabs.append({"name": f"cavity tab {name}", **box, "top": _r(tab_top), "floor": _r(tab_floor), "thickness": p["tab_thickness_mm"]})
+
+    def tabbed(seq, z: float, over: float) -> list[str]:
+        """The loop at z, hopping each tab level at ``over``."""
+        if z > tab_top - 1e-9:
+            return _loop_gcode(seq, z, clockwise=False)
+        out = []
+        for el in seq:
+            if el[0] != "line":
+                out += _loop_gcode([el], z, clockwise=False)
+                continue
+            (x0, y0), (x1, y1) = el[1], el[2]
+            k = 0 if abs(x1 - x0) > abs(y1 - y0) else 1  # the axis the line runs along
+            s0, s1 = (x0, x1) if k == 0 else (y0, y1)
+            fixed = y0 if k == 0 else x0
+            for tab in cavity_tabs:
+                lo, hi = tab["x" if k == 0 else "y"]
+                other = tab["y" if k == 0 else "x"]
+                if not (other[0] <= fixed <= other[1] and min(s0, s1) < lo and hi < max(s0, s1)):
+                    continue
+                first, last = (lo, hi) if s1 > s0 else (hi, lo)
+                for s, zz, feed in ((first, z, "feed"), (first, over, "feed"), (last, over, "feed"), (last, z, "plunge")):
+                    xy = (s, fixed) if k == 0 else (fixed, s)
+                    out.append(f"G1 X{_r(xy[0]):.3f} Y{_r(xy[1]):.3f} Z{_r(zz):.3f} F{{{feed}}}")
+            out += _loop_gcode([el], z, clockwise=False)
+        return out
+
     cav_rough_seq, cav_part = _rrect_loop(cav, g["cavity_r"], r + a, outside=False, clockwise=False)
     cav_fin_seq, _ = _rrect_loop(cav, g["cavity_r"], r, outside=False, clockwise=False)
     cstart = cav_rough_seq[0][1]
@@ -1099,14 +1161,14 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     ]
     for z in cav_levels:
         cavity_lines.append(f"G1 Z{_r(z):.3f} F{{plunge}}")
-        cavity_lines += _loop_gcode(cav_rough_seq, z, clockwise=False)
+        cavity_lines += tabbed(cav_rough_seq, z, cav_levels[-2])
     # The finish loop follows the last level without lifting: from the rough
-    # loop's start (in the slot just cut) square out to the wall, round, and
-    # back, then up the cleared slot.
+    # loop's start (in the slot just cut) square out to the wall, round
+    # (over the tabs), and back, then up the cleared slot.
     fstart = cav_fin_seq[0][1]
     cavity_lines += [
         f"G1 X{_r(fstart[0]):.3f} Y{_r(fstart[1]):.3f} F{{feed}}",
-        *_loop_gcode(cav_fin_seq, cav_levels[-1], clockwise=False),
+        *tabbed(cav_fin_seq, cav_levels[-1], tab_top),
         f"G1 X{_r(cstart[0]):.3f} Y{_r(cstart[1]):.3f} F{{feed}}",
         f"G1 Z{_r(top + SAFE_MM):.3f} F{{feed}}",
         f"G0 Z{_r(clear):.3f}",
@@ -1195,7 +1257,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             jobs.append({**em_tool, "label": f"{side} {label}", "frame": side, "stock": stocks[side], "studs": side, "ops": [[f"{side}_{key}", label, lines]]})
         jobs.append({**cm_tool, "label": f"{side} chamfers", "frame": side, "stock": stocks[side], "studs": side, "ops": [[f"{side}_chamfer", "chamfers", chamfers[side]]]})
     jobs.append({**em_tool, "label": "cavity", "frame": "b", "stock": stocks["b"], "studs": "b", "ops": [["cavity", "cavity", cavity_lines]]})
-    jobs.append({**cm_tool, "label": "cavity rim", "frame": "b", "stock": stocks["b"], "ops": [["b_cavity_chamfer", "cavity rim chamfer", cavity_chamfer]]})
+    jobs.append({**cm_tool, "label": "cavity rim", "frame": "b", "stock": stocks["b"], "studs": "b", "ops": [["b_cavity_chamfer", "cavity rim chamfer", cavity_chamfer]]})
     jobs += [
         {**spot_tool, "label": "foot spot", "frame": "foot", "stock": stocks["foot"], "ops": [["foot_spot", "spot foot holes", foot_spot_lines]]},
         {
@@ -1252,13 +1314,8 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     # A strap's lane runs out to its stud and heel, past the table's reach.
     far = 1000.0
     end_straps = [
-        _box("west strap", (-far, -p["slab_strap_x_mm"] + STRAP_NOSE_MM), (-STRAP_HALF_WIDTH_MM, STRAP_HALF_WIDTH_MM), top + STRAP_HEIGHT_MM),
-        _box("east strap", (p["slab_strap_x_mm"] - STRAP_NOSE_MM, far), (-STRAP_HALF_WIDTH_MM, STRAP_HALF_WIDTH_MM), top + STRAP_HEIGHT_MM),
-    ]
-    post_top = slant_z(0.0)
-    frame_straps = [
-        _box("west post strap", (-far, -p["post_strap_x_mm"] + STRAP_NOSE_MM), (-STRAP_HALF_WIDTH_MM, STRAP_HALF_WIDTH_MM), post_top + STRAP_HEIGHT_MM),
-        _box("east post strap", (p["post_strap_x_mm"] - STRAP_NOSE_MM, far), (-STRAP_HALF_WIDTH_MM, STRAP_HALF_WIDTH_MM), post_top + STRAP_HEIGHT_MM),
+        _box("west strap", (-far, -p["slab_strap_x_mm"] + STRAP_NOSE_MM), (p["slab_strap_y_mm"] - STRAP_HALF_WIDTH_MM, p["slab_strap_y_mm"] + STRAP_HALF_WIDTH_MM), top + STRAP_HEIGHT_MM),
+        _box("east strap", (p["slab_strap_x_mm"] - STRAP_NOSE_MM, far), (-p["slab_strap_y_mm"] - STRAP_HALF_WIDTH_MM, -p["slab_strap_y_mm"] + STRAP_HALF_WIDTH_MM), top + STRAP_HEIGHT_MM),
     ]
     ring_points = [
         [_r(x), _r(y)]
@@ -1363,13 +1420,13 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         [f"{fr_cavity}@0", "rapids_clear", {"z_top": top}],
         [f"{fr_cavity}@0", "feed_out", {"z_top": top}],
         [f"{fr_cavity}@0", "air_feed", {"z_top": top}],
-        [f"{fr_cavity}@0", "keep_out", {"radius": r, "boxes": frame_straps, "circles": nuts["b"]}],
-        # The boss and the studs are out: the rim chamfer misses the straps.
+        [f"{fr_cavity}@0", "keep_out", {"radius": r, "circles": nuts["b"]}],
+        # The boss stands on its tabs and studs while the rim is chamfered.
         [f"{fr_cavity}@1", "depth", {"z_min": _r(cavity_chamfer_low)}],
         [f"{fr_cavity}@1", "rapids_clear", {"z_top": top}],
         [f"{fr_cavity}@1", "feed_out", {"z_top": top}],
         [f"{fr_cavity}@1", "air_feed", {"z_top": top}],
-        [f"{fr_cavity}@1", "keep_out", {"radius": cm_r, "boxes": frame_straps}],
+        [f"{fr_cavity}@1", "keep_out", {"radius": cm_r, "circles": nuts["b"]}],
         [
             f"{fr_cavity}@0",
             "outline",
@@ -1381,6 +1438,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
                 "passes": [{"offset": r, "levels": [_r(cav_levels[-1])]}],
                 "clearing": [{"x": [_r(-cav), _r(cav)], "levels": [_r(z) for z in cav_levels]}],
                 "leads": [{"centre": [_r(cstart[0]), _r(cstart[1])], "radius": a + OUTLINE_TOL_MM, "levels": [_r(cav_levels[-1])]}],
+                "tabs": cavity_tabs,
                 "z_top": web,
             },
         ],
