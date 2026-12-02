@@ -541,7 +541,7 @@ instruction = "The stud: from Z0 to Z-{{process.neck_z_in:.3dot}} in passes of .
 settings = "lathe-ar-light-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = 8.9586
-inspection = "Ø{{process.stud_min_in:.4dot}}–{{process.stud_max_in:.4dot}} everywhere (inside the 2A major Ø{{cad.thread_major_min_in:.4dot}}–{{cad.thread_major_max_in:.4dot}}). If over: one more light pass. If under: scrap; a new piece from Setup 1."
+inspection = "Ø{{process.stud_min_in:.4dot}}–{{process.stud_max_in:.4dot}} everywhere: the aim for the knurl and the thread. If over: one more light pass. If under the 2A major's Ø{{cad.thread_major_min_in:.4dot}}: scrap; a new piece from Setup 1. Between: carry on."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.stud_min_mm}}", "{{process.stud_max_mm}}"] }]
 
 [[setups.operations]]
@@ -721,12 +721,12 @@ instruction = "The wheel in the bump holder, square and on centre. Spindle stopp
 fluid = "knurl"
 settings = "lathe-knurl-1018"
 cut_diameter_mm = "{{process.stud_dia_mm}}"
-inspection = "One sharp, single-tracked straight pattern from the neck forward; crests mike at least b + {{process.crest_stock_over_b_in:.4dot}} (b from the collar's tag): stock for the crests' turning."
+inspection = "One sharp, single-tracked straight pattern from the neck forward; the crests mike b + {{process.crest_stock_over_b_in:.4dot}} or more (b from the collar's tag), the aim: stock for the crests' turning."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If double-tracked, or the crests under b + {{process.crest_stock_over_b_in:.4dot}} with the teeth full: the knurl is spoilt; scrap, a new piece from Setup 1. If the teeth are not yet full: plunge again, firmer."
+instruction = "If double-tracked, or the crests under b + {{process.crest_over_b_min_in:.4dot}} with the teeth full: the knurl is spoilt; scrap, a new piece from Setup 1. If the teeth are not yet full: plunge again, firmer. Crests between: turn them with what there is."
 
 [[setups.operations]]
 cut_kind = "other"
