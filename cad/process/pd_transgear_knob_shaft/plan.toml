@@ -341,6 +341,9 @@ relief_to_z_in = 0.21
 relief_aim_in = 0.17
 tip_z_in = 0.77
 chamfer_dia_in = 0.196
+# The tip chamfer's last pass starts one leg (half of .247 − .196) back from the tip.
+chamfer_start_z_in = 0.7445
+rear_chamfer_leg_in = 0.015
 thread_start_z_in = 0.8
 thread_retract_start_in = 0.205
 thread_retract_clear_in = 0.135
@@ -629,7 +632,7 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "P1 blade on centre, square. Spindle stopped: its chuck-side face on F's rim, DRO Z set to −<{{process.f_z_in:.3dot}} + its miked width> ({{process.blade_width_in:.4dot}} nominal): the DRO reads its tailstock-side face. Plunge with that face at Z-{{process.r_z_in:.3dot}} to Ø{{process.runout_dia_in:.3dot}}: the wall is R."
+instruction = "P1 blade on centre, square. Spindle stopped: its chuck-side face on F's rim, DRO Z set to −<{{process.f_z_in:.3dot}} − its miked width> ({{process.blade_width_in:.4dot}} nominal): the DRO reads its tailstock-side face. Plunge with that face at Z-{{process.r_z_in:.3dot}} to Ø{{process.runout_dia_in:.3dot}}: the wall is R."
 diagram = { file = "diagrams/groove.svg", alt = "To scale, from above: the P1 blade's tailstock-side face at R, Z-{{process.r_z_in:.3dot}}, plunged to Ø{{process.runout_dia_in:.3dot}}; the tips between F and R." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.tips_dia_mm}}"
@@ -717,7 +720,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-knob-shaft-01-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass to Y{{process.first_pass_in:.4dot}}. Between runs: unlock the head's spindle, index one space (the Index line; the crank always the same way), lock, tally the space. After space {{process.span_stop_space:g}}, spindle stopped: calipers' knife edges over the 2 teeth between the three spaces, rocked for the least reading: W. In band: on to space 15."
+instruction = "Run pd-transgear-knob-shaft-01-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass to Y{{process.first_pass_in:.4dot}}. Between runs: unlock the head's spindle, index one space (the Index line; the crank always the same way), lock, tally the space. After space {{process.span_stop_space:g}}, spindle stopped: calipers' knife edges over the 2 teeth between the three spaces, rocked for the least reading: W. In band: on to space 15. Write the depth down: {{process.first_pass_in:.4dot}} (Setup 9 starts from it)."
 inspection = "Sanity check, not the acceptance: W {{process.span_check_min_in:.4dot}}–{{process.span_check_max_in:.4dot}} (about .0969). The first pass stands {{process.first_pass_short_in:.4dot}} short of the fitting window's {{cad.tips_plunge_fit_min_mm:in.4dot}}: Setup 9 deepens the teeth to mesh with the made MHA-PD-06."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.span_check_min_mm}}", "{{process.span_check_max_mm}}"] }]
 diagram = { file = "diagrams/index.svg", alt = "The index plate's 15-hole circle with the sector arms taking in 11 holes: two full turns of the crank, then the pin moves from the first arm's hole to the second's, 10 spaces; then the arms are swung on." }
@@ -785,11 +788,11 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "The tip's chamfer: compound at 45°, the AR tool's point at the tip's corner (Z+{{process.tip_z_in:.3dot}}, Ø.247). Feed the compound in until DRO X reads Ø{{process.chamfer_dia_in:.3dot}} at the chamfer's small end: the thread's minor; the stub's Ø{{process.stub_dia_in:.3dot}} lets the point reach."
+instruction = "The tip's chamfer, compound at 45° (it feeds toward the axis and the tailstock). The AR tool's point on the Ø.247 at Z+<{{process.tip_z_in:.3dot}} − d> by the carriage DRO, d .005 the first pass; feed the compound until the point clears the tip's face; back, d .005 more. The last pass from Z+{{process.chamfer_start_z_in:.4dot}}: it leaves the face at Ø{{process.chamfer_dia_in:.3dot}}, the thread's minor; the stub's Ø{{process.stub_dia_in:.3dot}} lets the point out."
 settings = "lathe-ar-light-1018"
 feed = "compound by hand, light"
 cut_diameter_mm = "{{process.stud_dia_mm}}"
-diagram = { file = "diagrams/chamfer.svg", alt = "To scale, from above: the AR tool on the compound at 45°, its point at the chamfer's small end Ø{{process.chamfer_dia_in:.3dot}} on the tip's plane; the stub ahead of it." }
+diagram = { file = "diagrams/chamfer.svg", alt = "To scale, from above: the AR tool on the compound at 45°, its point at the end of the last pass, at the chamfer's small end Ø{{process.chamfer_dia_in:.3dot}} on the tip's plane; the stub ahead of it." }
 
 [[setups.operations]]
 cut_kind = "other"
@@ -929,12 +932,12 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Chucked again. The rear chamfer: compound at 45°, the AR tool's point at the end's corner; feed the compound until DRO X reads the journal's Ø less .030 at the chamfer's small end."
+instruction = "Chucked again. The rear chamfer, compound at 45° (it feeds toward the axis and the tailstock). Spindle stopped: the AR tool's point on the faced end, DRO Z0. The point on the journal's Ø at Z−d, d .005 the first pass; feed the compound until the point clears the end; back, d .005 more. The last pass from Z−{{process.rear_chamfer_leg_in:.3dot}}."
 settings = "lathe-ar-1018"
 feed = "compound by hand, light"
 cut_diameter_mm = "{{process.journal_dia_mm}}"
-inspection = "Chamfer {{cad.rear_end_chamfer_min_in:.3dot}}–{{cad.rear_end_chamfer_max_in:.3dot}} X 45° (by the DRO)."
-gauge_checks = [{ gauge = "lathe-x-dro", band_mm = "{{cad.rear_end_chamfer_band_mm}}" }]
+inspection = "Chamfer {{cad.rear_end_chamfer_min_in:.3dot}}–{{cad.rear_end_chamfer_max_in:.3dot}} X 45°: the last pass's start by the carriage DRO. If under: one more pass, d .005 more."
+gauge_checks = [{ gauge = "lathe-z-dro", band_mm = "{{cad.rear_end_chamfer_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1028,7 +1031,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. The ball at X+{{process.probe_x_start_in:.3dot}}, Y{{process.probe_y_off_in:.3dot}}, level with the axis by eye: beside the stud, clear of the knurl. Touch F's edge toward −X: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}` (F's corner, as Setup 4). Raise; probe out."
+instruction = "X0. Turn the head so a tooth's tip stands level with the axis on the operator's side (−Y); lock. The ball at X+{{process.probe_x_start_in:.3dot}}, Y{{process.probe_y_off_in:.3dot}}, level with the axis by eye: beside the stud, clear of the knurl. Touch F's edge (that tooth's tip) toward −X: `G10 L20 P1 X{{process.x_probe_set_in:.4dot}}`, as Setup 4. Raise; probe out."
 
 [[setups.operations]]
 speed_kind = "other"

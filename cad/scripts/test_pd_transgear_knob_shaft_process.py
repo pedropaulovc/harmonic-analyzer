@@ -201,6 +201,12 @@ def test_the_aims_are_inside_the_drawing() -> None:
     assert P["crest_over_b_max_in"] == pytest.approx(hi, abs=1e-9)
     assert P["crest_over_b_min_in"] <= P["crest_over_b_aim_in"] <= P["crest_over_b_max_in"]
     assert P["crest_stock_over_b_in"] > P["crest_over_b_max_in"]
+    # The chamfers: the tip's last pass starts one leg back from the tip on
+    # the .247; the rear's last pass starts at the drawing's nominal leg.
+    assert P["chamfer_start_z_in"] == pytest.approx(P["tip_z_in"] - (P["stud_aim_in"] - P["chamfer_dia_in"]) / 2, abs=1e-6)
+    lo, hi = _band_in(F["rear_end"]["chamfer"])
+    assert P["rear_chamfer_leg_in"] == pytest.approx(F["rear_end"]["chamfer_nominal"] / IN, abs=1e-6)
+    assert lo < P["rear_chamfer_leg_in"] < hi
     # The tap: its full thread past the drawing's minimum, inside the drill.
     lo, hi = _band_in(F["rear_tap"]["drill_depth"])
     assert lo <= P["drill_depth_in"] <= hi
