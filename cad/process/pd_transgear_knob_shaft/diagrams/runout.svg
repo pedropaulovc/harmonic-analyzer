@@ -1,21 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from the side, to scale at 200 px/in: the journal in the two V-blocks on the surface plate, the teeth overhanging; the .040 pin along the top space, the lever indicator's stylus on the pin's top. -->
-  <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Setup 11, Op 540: tooth-space runout to A on the V-blocks (to scale, 200 px/in)</text>
-  <rect class="fixture-table" x="20" y="294" width="720" height="30"/>
-  <polygon class="clamp" points="320,294 320,174 400,174 400,294"/>
-  <polygon class="clamp" points="490,294 490,174 570,174 570,294"/>
-  <rect class="part-kept" x="76" y="145.3" width="112" height="49.4"/>
-  <rect class="part-kept" x="188" y="153" width="24" height="34"/>
-  <rect class="part-kept" x="212" y="144.8" width="12" height="50.5"/>
-  <rect class="part-kept" x="224" y="150" width="6" height="40"/>
-  <rect class="part-kept" x="230" y="134.7" width="46.4" height="70.5"/>
-  <rect class="part-kept" x="276.4" y="145.1" width="310" height="49.8"/>
-  <rect class="stop-rod" x="206" y="134.7" width="104" height="8"/>
-  <polygon class="clamp" points="253.2,134.7 259.2,122.7 323.2,54.7 309.2,44.7 249.2,120.7"/>
-  <text class="label" x="333.2" y="54.7">lever indicator on the pin's top</text>
-  <text class="label" x="50" y="102.7">Ø{{process.pin_in:.3dot}} pin in the top space</text>
-  <text class="label" x="50" y="288">V-blocks on the surface plate</text>
-  <line class="datum" x1="430" y1="140" x2="430" y2="106"/>
-  <text class="datum-label" x="438" y="100">A: the journal</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from the side, to scale at 200 px/in: the journal along the V of one 1.5 in V-block on the surface plate, the rear end at the block's end, the teeth past its other end; held down by hand; the .040 pin along the top space, the lever indicator's stylus on the pin's top. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 11, Op 540: tooth-space runout to A on one V-block (to scale, 200 px/in)</text>
+  <rect class="fixture-table" x="20" y="350" width="720" height="30"/>
+  <rect class="clamp" x="286.4" y="174.9" width="300" height="175.1"/>
+  <rect class="part-kept" x="76" y="125.3" width="112" height="49.4"/>
+  <rect class="part-kept" x="188" y="133" width="24" height="34"/>
+  <rect class="part-kept" x="212" y="124.8" width="12" height="50.5"/>
+  <rect class="part-kept" x="224" y="130" width="6" height="40"/>
+  <rect class="part-kept" x="230" y="114.7" width="46.4" height="70.5"/>
+  <rect class="part-kept" x="276.4" y="125.1" width="310" height="49.8"/>
+  <rect class="stop-rod" x="206" y="114.7" width="104" height="8"/>
+  <polygon class="clamp" points="253.2,114.7 259.2,102.7 323.2,34.7 309.2,24.7 249.2,100.7"/>
+  <text class="label" x="333.2" y="34.7">lever indicator on the pin's top</text>
+  <text class="label" x="50" y="82.7">Ø{{process.pin_in:.3dot}} pin in the top space</text>
+  <text class="label" x="50" y="344">one V-block on the surface plate</text>
+  <text class="label-on-clamp" x="294.4" y="340">the journal in its V, held down by hand</text>
+  <line class="datum" x1="430" y1="120" x2="430" y2="86"/>
+  <text class="datum-label" x="438" y="80">A: the journal</text>
 </svg>

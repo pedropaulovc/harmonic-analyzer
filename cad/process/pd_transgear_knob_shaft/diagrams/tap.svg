@@ -9,7 +9,7 @@
   <rect class="clamp" x="192" y="226" width="140" height="88"/>
   <text class="label-on-clamp" x="196" y="308">3-jaw</text>
   <polygon class="cutter" points="232,163 240,157.8 560,157.8 560,192.2 240,192.2 232,187"/>
-  <polygon class="clamp" points="560,127 660,127 660,223 560,223"/>
+  <polygon class="cutter" points="560,127 660,127 660,223 560,223"/>
   <polygon class="clamp" points="644,175 724,135 772,135 772,215 724,215"/>
   <line class="datum" x1="380" y1="111" x2="380" y2="55"/>
   <text class="datum-label" x="388" y="49">the tap's mark at the face</text>

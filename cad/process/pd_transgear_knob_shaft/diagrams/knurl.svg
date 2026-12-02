@@ -1,24 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above, to scale at 400 px/in: the piece between the 3-jaw on its rear .375 (off the sheet) and the dead centre in the front stub; the straight 40 TPI wheel (1/2 x 3/16) in the bump holder from the operator's side, plunged on the stud, its chuck-side edge .005 ahead of F; the knurled length in the thread's pattern. -->
+  <!-- Hand picture, from above, to scale at 250 px/in: the piece between the 3-jaw (schematic) on its rear .375 and the dead centre in the front stub; the straight 40 TPI wheel (1/2 x 3/16) in the bump holder from the operator's side, plunged on the stud, its chuck-side edge .005 ahead of F; the knurled length in the thread's pattern. -->
   <rect class="paper" x="0" y="0" width="760" height="430"/>
-  <text class="title" x="20" y="22">Setup 5, Op 210: the 40 TPI wheel plunged on the stud (to scale, 400 px/in)</text>
-  <line class="centre-line" x1="40" y1="200" x2="748" y2="200"/>
-  <rect class="part-kept" x="516" y="166" width="80" height="68"/>
-  <rect class="part-kept" x="285" y="150.6" width="231" height="98.8"/>
-  <rect class="part-kept" x="220" y="148.8" width="65" height="102.4"/>
-  <rect class="part-kept" x="208" y="160" width="12" height="80"/>
-  <rect class="part-kept" x="115.2" y="129.5" width="92.8" height="141.1"/>
-  <rect class="part-kept" x="40" y="149" width="75.2" height="102"/>
-  <rect class="part-threads" x="220" y="148.8" width="65" height="5.8"/>
-  <rect class="part-threads" x="220" y="245.4" width="65" height="5.8"/>
-  <polygon class="clamp" points="564.8,200 676,135.8 758,135.8 758,264.2 676,264.2"/>
-  <rect class="cutter" x="210" y="246.2" width="75" height="200"/>
-  <rect class="clamp" x="186" y="390.2" width="123" height="64"/>
-  <line class="arrow" x1="405" y1="326.2" x2="297" y2="326.2"/>
-  <text class="label" x="417" y="330.2">40 TPI wheel in the bump holder, plunged</text>
-  <line class="datum" x1="208" y1="120" x2="208" y2="64"/>
-  <text class="datum-label" x="194" y="58">Z0 F</text>
-  <line class="datum" x1="210" y1="144" x2="210" y2="96"/>
-  <text class="datum-label" x="214" y="90">Z+{{process.knurl_edge_z_in:.3dot}}</text>
-  <text class="label" x="388" y="132">stud Ø.247</text>
+  <text class="title" x="20" y="22">Setup 5, Op 210: the 40 TPI wheel plunged on the stud (to scale, 250 px/in)</text>
+  <line class="centre-line" x1="40" y1="200" x2="740" y2="200"/>
+  <rect class="fixture-vise" x="32.5" y="36" width="37.5" height="388"/>
+  <rect class="clamp" x="70" y="98.1" width="125" height="55"/>
+  <rect class="clamp" x="70" y="246.9" width="125" height="55"/>
+  <text class="label-on-clamp" x="74" y="295.9">3-jaw</text>
+  <rect class="part-kept" x="595" y="178.8" width="50" height="42.5"/>
+  <rect class="part-kept" x="450.6" y="169.1" width="144.4" height="61.8"/>
+  <rect class="part-kept" x="410" y="168" width="40.6" height="64"/>
+  <rect class="part-kept" x="402.5" y="175" width="7.5" height="50"/>
+  <rect class="part-kept" x="344.5" y="155.9" width="58" height="88.2"/>
+  <rect class="part-kept" x="244.5" y="168.1" width="100" height="63.8"/>
+  <rect class="part-kept" x="70" y="153.1" width="174.5" height="93.8"/>
+  <rect class="part-threads" x="410" y="168" width="40.6" height="3.6"/>
+  <rect class="part-threads" x="410" y="228.4" width="40.6" height="3.6"/>
+  <polygon class="clamp" points="625.5,200 695,159.9 758,159.9 758,240.1 695,240.1"/>
+  <rect class="cutter" x="403.7" y="228.9" width="46.9" height="125"/>
+  <rect class="cutter" x="388.7" y="318.9" width="76.9" height="40"/>
+  <line class="arrow" x1="525.6" y1="278.9" x2="458.1" y2="278.9"/>
+  <text class="label" x="533.1" y="274.9">40 TPI wheel in the</text>
+  <text class="label" x="533.1" y="290.9">bump holder, plunged</text>
+  <line class="datum" x1="402.5" y1="150" x2="402.5" y2="115"/>
+  <text class="datum-label" x="388.5" y="109">Z0 F</text>
+  <line class="datum" x1="403.7" y1="165" x2="403.7" y2="135"/>
+  <text class="datum-label" x="407.7" y="129">Z+{{process.knurl_edge_z_in:.3dot}}</text>
+  <text class="label" x="515" y="145">stud Ø.247</text>
+  <text class="label" x="203" y="110">3-jaw on the rear .375</text>
 </svg>

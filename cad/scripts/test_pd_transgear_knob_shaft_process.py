@@ -194,12 +194,11 @@ def test_the_aims_are_inside_the_drawing() -> None:
     assert P["chamfer_dia_in"] == pytest.approx(F["thread"]["minor_basic_mm"] / IN, abs=5e-4)
     assert P["corner_r_max_in"] == pytest.approx(F["neck"]["corner_radius_max"] / IN, abs=1e-6)
     assert P["corner_r_max_in"] == pytest.approx(F["pinion_rear"]["root_radius_max"] / IN, abs=1e-6)
-    # The crests over the collar's written bore b: the bore lies between b
-    # and b + .001 (the pin set's step), so the band keeps the interference
-    # inside the drawing's for any bore in that step; the knurl leaves stock.
+    # The crests over the collar's measured bore b: the drawing's band, no
+    # tighter (b is the bore the drawing measures to); the knurl leaves stock.
     lo, hi = _band_in(F["knurl"]["diametral_interference"])
-    assert P["crest_over_b_min_in"] - 0.001 >= lo - 1e-9
-    assert P["crest_over_b_max_in"] <= hi + 1e-9
+    assert P["crest_over_b_min_in"] == pytest.approx(lo, abs=1e-9)
+    assert P["crest_over_b_max_in"] == pytest.approx(hi, abs=1e-9)
     assert P["crest_over_b_min_in"] <= P["crest_over_b_aim_in"] <= P["crest_over_b_max_in"]
     assert P["crest_stock_over_b_in"] > P["crest_over_b_max_in"]
     # The tap: its full thread past the drawing's minimum, inside the drill.
@@ -262,7 +261,9 @@ def test_the_probe_numbers_are_the_probes() -> None:
     assert P["x_probe_set_in"] == pytest.approx(math.sqrt(radius**2 - (off - edge) ** 2), abs=1e-4)
     # The ball's inside edge clears the stud on its way in.
     assert off - radius > P["stud_max_in"] / 2
-    # The axis check runs on the .375, clear of the jaws and the run-out.
+    # The axis check runs on the .375, clear of the jaws and the run-out; the
+    # traveler gives its place from F ("about 1.00 behind F").
+    assert P["check_behind_in"] == pytest.approx(-P["check_x1_in"], abs=1e-9)
     for x in (P["check_x1_in"], P["check_x1_in"] + P["check_dx_in"]):
         assert -P["s4_out_in"] < x - radius and x + radius < -(P["runout_z_in"] - P["f_z_in"])
 
@@ -312,6 +313,7 @@ def test_the_holds_are_the_headers() -> None:
     # The axis check on the journal, clear of the jaw faces and of R.
     radius = P["probe_radius_mm"] / IN
     assert P["probe_y_journal_in"] == pytest.approx(-(P["journal_dia_mm"] / IN / 2 + radius), abs=2e-4)
+    assert P["s9_check_behind_in"] == pytest.approx(-P["s9_check_x1_in"], abs=1e-9)
     for x in (P["s9_check_x1_in"], P["s9_check_x1_in"] + P["s9_check_dx_in"]):
         assert -P["s9_out_in"] < x - radius and x + radius < -TIPS["length_nominal"] / IN
     # The re-pick stands short of the first pass's root.
