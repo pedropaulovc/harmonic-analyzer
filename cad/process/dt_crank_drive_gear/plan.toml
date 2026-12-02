@@ -59,7 +59,6 @@ title = "This job"
 rows = [
   ["Make first", "Setups 1–3 make the bored and broached blank. Then the keyed arbor MHA-DT-03-TL-03 is fitted to its bore (that traveler) and the arbor kit is put together through step 9 of its sheet MHA-DT-03-TL-05 (the key MHA-DT-03-TL-06 bonded) before Setup 4."],
   ["Faces", "South face: the first one faced (Setup 1), with the bore's chamfer. North face: the parted one (Setup 2). On the arbor the north face seats on the shoulder and the south face takes the collar."],
-  ["Teeth", "Setup 4 cuts them one space a run of one file; the head is indexed by hand between runs, 64 spaces."],
 ]
 
 [cad]
@@ -158,6 +157,21 @@ arbor_tir_in = 0.0005
 arbor_tir_mm = 0.0127
 nut_torque_in_lb = 30
 collar_dia_in = 1.75
+# The blank clamped across its whole width between the shoulder and the
+# collar: its rim stands (2.786 - 1.75) / 2 past the collar's edge.
+rim_past_collar_in = 0.52
+# Rigidity (traveler-guidelines T9): the cut is 1.30-1.56 out of the jaws on
+# the arbor, with no tail centre (the head tilted 12 deg leaves its fixed
+# tailstock no reach: the kit sheet's step 24 takes the centre for cone
+# blanks only). The cut's load: Machinery's Handbook unit power for low-
+# carbon steel, about 1 hp per in^3/min, on the space's .0059 in^2 at
+# 1.5 in/min, is .009 hp; at the cutter's 64 ft/min that is about 5 lb at
+# the rim; side_load_lb allows three times it. As a cantilever from the jaw
+# faces (Ø.61 grip .94 out, Ø.50 neck .34, Ø.376 seat to the blank's middle
+# 1.41 out) the arbor bends under it arbor_deflection_in at the blank
+# (test_dt_crank_drive_gear_process recomputes it).
+side_load_lb = 15
+arbor_deflection_in = 0.0001
 cutter_side_tir_in = 0.001
 cutter_side_tir_mm = 0.0254
 # Envelope (machine_capacity), heights from the table: the BS-0's centre
@@ -450,7 +464,7 @@ uses = ["kit", "probe", "dti", "torque-driver", "socket", "stub-arbor", "feelers
 machine = "PM-30MV CNC (FluidNC, CNCjs) / BS-0 dividing head at the table's left end, tilted {{process.tilt_deg:g}}° nose up; the 24DP #2 cutter on the 1 in R8 stub arbor"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 64 }
-holding = "The keyed arbor MHA-DT-03-TL-03 by its Ø.61 grip in the head's 3-jaw, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces. The blank on its seat over the key: north face on the shoulder, south (chamfered) face against the Ø{{process.collar_dia_in:.2dot}} collar MHA-DT-03-TL-04, the 1/4-28 nut at {{process.nut_torque_in_lb:g}} in-lb, dry. No tail centre. The head's spindle locked for every cut."
+holding = "The keyed arbor MHA-DT-03-TL-03 by its Ø.61 grip in the head's 3-jaw, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces. The blank on its seat over the key: north face on the shoulder, south (chamfered) face against the Ø{{process.collar_dia_in:.2dot}} collar MHA-DT-03-TL-04, the 1/4-28 nut at {{process.nut_torque_in_lb:g}} in-lb, dry: clamped across its whole width, the rim {{process.rim_past_collar_in:.2dot}} past the collar. No tail centre: tilted {{process.tilt_deg:g}}°, the head leaves its fixed tailstock no reach to the arbor (kit sheet step 24: the centre is for cone blanks). Rigidity: the cut's side load, about 5 lb ({{process.side_load_lb:g}} lb allowed), bends the arbor {{process.arbor_deflection_in:.4dot}} at the blank. The head's spindle locked for every cut."
 datum = "Program dt-crank-drive-gear-01-teeth (`cam:dt_crank_drive_gear`); it loads no tool and runs on the cutter's own touch-offs. `G54`: X0 the south face at the cutter's height, +X toward the tail (Op 180); Z0 the cutter's central plane where it crosses the gear's axis .07 from the south face (Op 200); Y0 the cutter's tooth tip {{process.first_run_shallow_in:.3dot}} short of the blank's outside, +Y into the blank (Op 210)."
 diagram = { file = "diagrams/teeth.svg", alt = "dt-crank-drive-gear-01-teeth, to scale. From the front: the head's 3-jaw tilted 12°, the arbor, the blank on it against the collar and nut, the cutter's edge at the axis's height. From above: the cutter on the operator's side at its Y entry behind the north face, the feed +X arrowed." }
 envelope = { x_span_mm = 60.0, y_span_mm = 100.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.nose_rise_mm}}", "{{process.rim_over_plane_mm}}"], deepest_cut_mm = ["{{process.head_centre_height_mm}}", "{{process.nose_rise_mm}}"], longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
@@ -524,7 +538,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0. Jog Z up .05, then Y toward the operator 2.70 on the DRO: the cutter stands clear beside the blank. `G0 X{{process.x_cross_in:.4dot}}`, `G0 Z0`. Turn a tooth to point at the blank. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the blank's outside: `G10 L20 P1 Y{{process.y_touch_set_in:.4dot}}`. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0. Jog Z up .05, then jog −Y (toward the operator) until the DRO reads Y-2.7000: the cutter stands clear beside the blank. `G0 X{{process.x_cross_in:.4dot}}`, `G0 Z0`. Turn a tooth to point at the blank. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the blank's outside: `G10 L20 P1 Y{{process.y_touch_set_in:.4dot}}`. `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
 speed_kind = "spindle"

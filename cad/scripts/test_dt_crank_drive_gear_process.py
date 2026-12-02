@@ -175,6 +175,28 @@ def test_the_kit_numbers_are_the_kits() -> None:
     assert P["nut_torque_in_lb"] == kit.NUT_TORQUE_IN_LB
 
 
+def test_the_arbors_deflection_is_the_plans() -> None:
+    # A cantilever from the jaw faces, stepped: the Ø.61 grip out to the Ø.50
+    # neck, the neck to the shoulder, the Ø.376 seat to the blank's middle;
+    # the side load there. Deflection = F/E · ∫ (a − x)² / I(x) dx.
+    arbor = kit.arbor
+    width = FEATURES["features"]["north_face"]["width_nominal"] / IN
+    shoulder = P["standoff_max_in"]
+    a = shoulder + width / 2
+    steps = [
+        (0.0, shoulder - arbor.NECK_LENGTH / IN, arbor.GRIP_DIA / IN),
+        (shoulder - arbor.NECK_LENGTH / IN, shoulder, arbor.STANDOFF_DIA / IN),
+        (shoulder, a, arbor.SEAT_DIA / IN),
+    ]
+    e_psi = 29.0e6
+    total = sum(((a - x0) ** 3 - (a - x1) ** 3) / 3 / (math.pi * d**4 / 64) for x0, x1, d in steps)
+    deflection = P["side_load_lb"] * total / e_psi
+    assert deflection <= P["arbor_deflection_in"]
+    assert P["arbor_deflection_in"] == pytest.approx(round(deflection, 4), abs=1e-4)
+    tips = FEATURES["features"]["tips"]["nominal_dia"] / IN
+    assert P["rim_past_collar_in"] == pytest.approx((tips - P["collar_dia_in"]) / 2, abs=5e-3)
+
+
 def test_the_blank_leaves_the_facing_allowances() -> None:
     width = FEATURES["features"]["north_face"]["width_nominal"] / IN
     assert P["width_aim_in"] == pytest.approx(width, abs=1e-4)
