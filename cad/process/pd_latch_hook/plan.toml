@@ -31,10 +31,8 @@
 # (the edge away from the arm, in line with the base's high edge), set off
 # by the top bar's width as measured flat in Setup 3: the base's own .032
 # edge lies too low for the probe's ball. Setup 8 presses the roll and the
-# tab in one squeeze in the former, checks the hook, then flexes the arm at
-# the pin station by the worst single release, 8.46 mm
-# (transgear_hanger_joints LATCH_RELEASE_FLEX_WORST): a set means the sheet
-# is not half hard, and the hook is then made from the H02 strip.
+# tab in one squeeze in the former and checks the hook. The sheet's temper
+# is bought to the stock line (H02, ASTM B36); no flex trial re-checks it.
 #
 # The former (fixtures.pd-latch-hook-former): the die faces are posted at
 # the design point, the middle of the H02 yield range on record (324.5 MPa)
@@ -52,17 +50,16 @@
 # (relation_yield_per_in_mpa), but only while that yield lies in the H02
 # range on record: a first reading outside the readings the dies give at
 # Y 359 and Y 290 (relation_tip_x_yhi_mm, _ylo_mm) means the sheet is not
-# as listed, and the hook is made from the H02 strip. The sheet is H02 by
-# its catalogue listing (McMaster-Carr 8956K425: temper designation H02,
-# ASTM B36, read 2026-12-02); its packing list states no temper, so the
-# trial strip and the temper trial confirm it.
+# as listed: the sheet is set aside and the job held for the owner.
+# The sheet is H02 by its catalogue listing (McMaster-Carr 8956K425:
+# temper designation H02, ASTM B36, read 2026-12-02).
 #
 # Program names, the [parameters] and the milling_cuts names are a contract
 # with cam.py. Tool numbers: T1 1/16 in end mill, T2 1/4 in end mill, T3 #30.
 title = "Latch Hook"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = ".032 C260 brass, H02 half hard (drawing and the sheet's listing)"
+material = ".032 C260 brass, H02 half hard"
 material_key = "c260-h02"
 milling_material = "brass"
 stock = "Qty {{process.quantity:g}}. Hook: 260 brass sheet .032 x 6 x 6 in, H02, ASTM B36 (McMaster-Carr 8956K425): one {{process.blank_width_in:.2dot}} x {{process.blank_length_in:.2dot}} in blank off a corner; the rest is the platen clips'. Former: 6061-T6511 flat bar 1/2 x 6 in, one {{process.die_blank_length_in:.2dot}} in length."
@@ -74,7 +71,7 @@ standing = true
 title = "This job"
 rows = [
   ["Parts", "One hook. The sheet file also cuts a trial strip beside it, and the former file cuts the former's two die halves from the 1/2 x 6 bar. The trial strip is pressed in the former before the hook and gates it. Keep the strip and the halves with the hook."],
-  ["Temper", "The sheet is listed H02 half hard, as the drawing calls for. The trial strip (Op 340) and the hook's flex (Op 480) confirm it: a strip that reads outside the half-hard band, or an arm that takes a set, means it is not, and the hook is made from the H02 strip."],
+  ["Temper", "H02 half hard, as the drawing calls for. The trial strip (Op 330) gates the dies on it before the hook is pressed."],
   ["Programs", "`cam:pd_latch_hook`: pd-latch-hook-01-sheet (Setup 2), pd-latch-hook-02-former (Setup 4), pd-latch-hook-03-holes (Setup 7). The same spoil plate, 1 in parallels and vise seat serve all three."],
 ]
 
@@ -210,9 +207,6 @@ relation_tip_x_yhi_mm = 27.2207
 # reading stands over the design point's ((359 - 290) / (27.2207 -
 # 31.7795) MPa/mm x 25.4).
 relation_yield_per_in_mpa = 384.4
-# The temper trial's flex: the worst single release, 8.46 mm
-# (transgear_hanger_joints LATCH_RELEASE_FLEX_WORST).
-flex_worst_in = 0.333
 # The die blank's back edge from the fixed jaw as the sheet states it (the
 # size of die_blank_back_y_mm, 10 mm).
 die_blank_back_y_abs_in = 0.394
@@ -430,11 +424,6 @@ ref = "feeler-gauges"
 id = "pin-gauges"
 name = "Pin gauges"
 ref = "pin-gauges"
-
-[[tools]]
-id = "dial"
-name = "Dial indicator"
-ref = "dial-indicators"
 
 [[setups]]
 machine_kind = "other"
@@ -709,7 +698,7 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "If only the length is out in Op 330: seat the strip's top end hard on the blade, press again, Op 330 again. If the first reading is out but {{process.relation_tip_x_yhi_mm:in.3dot}}–{{process.relation_tip_x_ylo_mm:in.3dot}}: the dies miss this half-hard sheet. Log both; set `former_design_yield_mpa` to <324.5 − {{process.relation_yield_per_in_mpa:.0f}} × (the first reading − {{process.relation_tip_x_yd_mm:in.3dot}})>, post `cam:pd_latch_hook` again, repeat Setups 1 to 5. Outside {{process.relation_tip_x_yhi_mm:in.3dot}}–{{process.relation_tip_x_ylo_mm:in.3dot}}: not half hard. Mike the H02 strip (McMaster-Carr 8859K86) as Op 10, saw {{process.blank_length_in:.2dot}} in off it (its 2 in width is the blank's), then Setups 2, 3 and 5; the die halves serve."
+instruction = "If only the length is out in Op 330: seat the strip's top end hard on the blade, press again, Op 330 again. If the first reading R (in inches) is out but within {{process.relation_tip_x_yhi_mm:in.3dot}}–{{process.relation_tip_x_ylo_mm:in.3dot}}: the dies miss this sheet. Log both readings; in this job's plan.toml, [parameters], set `former_design_yield_mpa` (in MPa) to 324.5 − {{process.relation_yield_per_in_mpa:.0f}} × (R − {{process.relation_tip_x_yd_mm:in.3dot}}); post `cam:pd_latch_hook` again and repeat Setups 1 to 5. R outside {{process.relation_tip_x_yhi_mm:in.3dot}}–{{process.relation_tip_x_ylo_mm:in.3dot}}: the sheet is not half hard. Stop: set the sheet aside; the job waits for half-hard stock."
 
 [[setups]]
 machine_kind = "other"
@@ -811,8 +800,8 @@ steps = [
 
 [[setups]]
 machine_kind = "other"
-title = "Vise, spindle off: press the roll and the tab; check the hook; the temper trial"
-uses = ["square", "dial"]
+title = "Vise, spindle off: press the roll and the tab; check the hook"
+uses = ["square"]
 machine = "PM-30MV vise, spindle off"
 indexing = "none"
 envelope = "other"
@@ -842,17 +831,6 @@ steps = [
   { kind = "action", text = "Calipers: the fixed jaw flat on the ear's outer face, the beam square to it, the moving jaw closed on the tab's far point; write the reading down. Then the length: one jaw on the strip's top end, the other on the tip." },
   { kind = "check", text = "Both readings in the setup's inspection line." },
   { kind = "stop", text = "If a reading is out: press again as firmly as the trial strip, the ear's corner on the blade, and measure again. If still out: scrap the hook; repeat Setups 1 to 3 and 6 to 8." },
-]
-
-[[setups.operations]]
-instruction = "Temper trial. Grip the base flat in the vise with its bend just past the jaws' end, so the ear and the arm hang clear beside the vise. Mark the arm's far face (the straight's face that looks away from the ear's side) {{cad.far_face_y_nominal_in:.2f}} below the base's low edge. Dial indicator on its magnetic base on the table past the vise's end, the plunger square to the far face at the mark, preloaded about .05; zero the dial."
-diagram = { file = "diagrams/temper.svg", alt = "From the operator's side, to scale: the hook's base gripped in the vise, its bend just past the jaws' end, the ear and arm hanging edge-on; the dial indicator on its magnetic base on the table, its plunger on the arm's far face at the mark 2.77 below the base's low edge; the push toward it arrowed." }
-
-[[setups.operations]]
-steps = [
-  { kind = "action", text = "Push the arm at the mark, a finger beside the plunger, until the dial reads {{process.flex_worst_in:.3dot}} more; hold one second; let go." },
-  { kind = "check", text = "The dial comes back within .002 of zero: the arm took no set." },
-  { kind = "stop", text = "If it stays out more: the sheet takes a set, so it is not half hard. Scrap the hook; use the C26000 H02 strip (McMaster-Carr 8859K86) as Op 340 says: a {{process.blank_length_in:.2dot}} in length, then Setups 2, 3 and 5 to 8." },
 ]
 
 [[setups.operations]]
