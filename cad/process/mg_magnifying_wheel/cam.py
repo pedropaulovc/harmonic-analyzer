@@ -568,6 +568,12 @@ def context(
         raise ValueError(
             f"process.spoke_mid_in: the spokes are {mid_width / IN:.4f} wide at mid-length"
         )
+    if not math.isclose(
+        float(p["tie1_y_in"]) * IN, abs(g["tie1_xy"][1]), abs_tol=0.127
+    ):
+        raise ValueError(
+            "process.tie1_y_in: not the drawing's TIE 1 offset from the bore"
+        )
     _agree_in(plan, "front_floor_z_in", -web_top)
     _agree_in(plan, "front_recess_in", rim_front - web_top)
 

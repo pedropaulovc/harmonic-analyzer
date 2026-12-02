@@ -148,6 +148,7 @@ window_past_mm = 0.56
 # the boss and the rim bore, 29.5 from the axis, the same taper is
 # 6.604 - 1.524 x 15.5 / 31.0 = 5.842 wide (.230); the drawing's +/-.01 on
 # both widths gives .22-.24 there.
+tie1_y_in = 0.22                 # TIE 1's .22 from the bore as the drawing prints it (cad.tie1_station_y is signed, -Y of the model; the file drills it at G54 Y+.22, the front up).
 spoke_mid_in = 0.23
 spoke_mid_min_in = 0.22
 spoke_mid_max_in = 0.24
@@ -678,7 +679,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "File ended, still bonded: each spoke's width at mid-length, halfway between the boss and the rim bore, with the calipers' jaw tips."
-inspection = "Each spoke {{process.spoke_mid_min_in:.2dot}}–{{process.spoke_mid_max_in:.2dot}} wide there, calipers: the drawing's {{cad.spokes_root_width_in:.2dot}} root and {{cad.spokes_tip_width_in:.2dot}} tip widths lie inside the boss and the rim, and their taper is {{process.spoke_mid_in:.2dot}} wide at mid-length. Fillets R{{cad.hub_fillets_radius_in:.2dot}} and R{{cad.rim_fillets_radius_in:.2dot}}, the spokes' 60° spacing, TIE 1 at X{{cad.tie1_station_x_in:.2dot}} Y{{cad.tie1_station_y_in:.2dot}} from the bore and its #50 depth {{cad.tie1_counter_drill_depth_min_in:.2dot}}–{{cad.tie1_counter_drill_depth_max_in:.2dot}}: not gauged, held by the file from Ops 250–270's zeros."
+inspection = "Each spoke {{process.spoke_mid_min_in:.2dot}}–{{process.spoke_mid_max_in:.2dot}} wide there, calipers: the drawing's {{cad.spokes_root_width_in:.2dot}} root and {{cad.spokes_tip_width_in:.2dot}} tip widths lie inside the boss and the rim, and their taper is {{process.spoke_mid_in:.2dot}} wide at mid-length. Fillets R{{cad.hub_fillets_radius_in:.2dot}} and R{{cad.rim_fillets_radius_in:.2dot}}, the spokes' 60° spacing, TIE 1's place, the drawing's {{cad.tie1_station_x_in:.2dot}} and {{process.tie1_y_in:.2dot}} from the bore, and its #50 depth {{cad.tie1_counter_drill_depth_min_in:.2dot}}–{{cad.tie1_counter_drill_depth_max_in:.2dot}}: not gauged, held by the file from Ops 250–270's zeros."
 gauge_checks = [
   { gauge = "calipers", band_mm = [5.588, 6.096] },
 ]
