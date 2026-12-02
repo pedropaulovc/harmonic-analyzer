@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -437,7 +438,10 @@ def test_the_one_allowlisted_frame_is_the_crank_bore_angularity() -> None:
     for name in ("RV-03", "RV-04"):
         assert exceptions[name].kind == "minor"
         assert "Q43a" in exceptions[name].reason
-        assert "section D-D" in exceptions[name].where
+    # RV-03's feather edges show on the cut through the sleeve; RV-04's note
+    # stands on the elevation, the only view of the head's roof.
+    assert "section D-D" in exceptions["RV-03"].where
+    assert exceptions["RV-04"].where.startswith("sheet 2, the front elevation:")
     assert "WALL .065 MIN" in exceptions["RV-04"].where
     exception = exceptions["RV-01"]
     assert exception.kind == "accept"
@@ -1243,3 +1247,97 @@ def test_joint_section_captions_stand_clear_of_their_axis_lines() -> None:
     # Both captions stay above the sheet-2 notes and the item table.
     assert drawing.SLEEVE_SECTION_CAPTION[1] - 0.008 > drawing.PIECE_NOTES_XY[1]
     assert drawing.PLUG_SECTION_CAPTION[1] - 0.010 > drawing.ITEM_TABLE_TOP_LEFT[1]
+
+
+class _FloorDimensionFakes:
+    """COM-shaped fakes for the sheet-2 floor dimension: the seat's
+    swInputDimValOnCreate (toggle 10) starts on, as SolidWorks resets it on
+    entering a sketch (codjiflo round 2 on #4051)."""
+
+    def __init__(self, *, sticky_places: int | None = None) -> None:
+        self.toggle = True
+        self.toggle_at_add: bool | None = None
+        self.places = -1
+        self.sticky_places = sticky_places
+        self.prefix = ""
+        fakes = self
+
+        class _Selectable:
+            def Select4(self, append, data):  # noqa: N802 - COM member name
+                fakes.selected += 1
+                return True
+
+        self.selected = 0
+        self.point, self.segment = _Selectable(), _Selectable()
+
+        class _Display:
+            def GetDimension2(self, index):  # noqa: N802
+                return SimpleNamespace(SystemValue=spec_floor_m)
+
+            def SetPrecision3(self, primary, alt, tol, alt_tol):  # noqa: N802
+                assert (alt, tol, alt_tol) == (-1, -1, -1)
+                fakes.places = primary if fakes.sticky_places is None else fakes.sticky_places
+
+            def GetPrimaryPrecision2(self):  # noqa: N802
+                return fakes.places
+
+            def SetText(self, which, text):  # noqa: N802
+                fakes.prefix = text
+
+            def GetText(self, which):  # noqa: N802
+                return fakes.prefix
+
+        spec_floor_m = drawing.pieces.SOCKET_FLOOR / 1000.0
+        manager = SimpleNamespace(
+            CreateSelectData=lambda: SimpleNamespace(View=None),
+            GetSelectedObjectCount2=lambda mark: fakes.selected,
+        )
+
+        def add(x, y, z):
+            fakes.toggle_at_add = fakes.toggle
+            return _Display()
+
+        model = SimpleNamespace(
+            SelectionManager=manager, AddDimension2=add, ClearSelection2=lambda all_: None,
+        )
+
+        def get_toggle(which):
+            assert which == 10
+            return fakes.toggle
+
+        def set_toggle(which, value):
+            assert which == 10
+            fakes.toggle = value
+
+        self.adapter = SimpleNamespace(
+            currentModel=model,
+            swApp=SimpleNamespace(GetUserPreferenceToggle=get_toggle, SetUserPreferenceToggle=set_toggle),
+        )
+
+
+def _floor_dimension(monkeypatch: pytest.MonkeyPatch, fakes: _FloorDimensionFakes):
+    monkeypatch.setattr(drawing, "_activate", lambda adapter, view, label: None)
+    monkeypatch.setattr(drawing, "_early_bound", lambda obj, name: obj)
+    return drawing._point_to_line_dimension(
+        fakes.adapter, object(), fakes.point, fakes.segment, text_xy=(0.0, 0.0),
+        expected_mm=drawing.pieces.SOCKET_FLOOR, places=drawing.pieces.SOCKET_FLOOR_PLACES,
+        prefix="2X ", label="floor",
+    )
+
+
+def test_floor_dimension_suppresses_the_modify_dialog_and_prints_its_places(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fakes = _FloorDimensionFakes()
+    _floor_dimension(monkeypatch, fakes)
+    assert fakes.toggle_at_add is False
+    assert fakes.toggle is True
+    assert fakes.places == drawing.pieces.SOCKET_FLOOR_PLACES == 2
+    assert fakes.prefix == "2X "
+
+
+def test_floor_dimension_refuses_places_that_did_not_take(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with pytest.raises(RuntimeError, match="prints -1 places, not 2"):
+        _floor_dimension(monkeypatch, _FloorDimensionFakes(sticky_places=-1))
