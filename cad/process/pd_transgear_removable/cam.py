@@ -16,12 +16,13 @@ gap-pin centres to ``pd_transgear_removable_spec``), the #1 centre drill's
 catalogue geometry, the twist drill's 118° point and the approach heights.
 
 Route (plan text in ``plan.toml``): each wheel lies hub up on two stacks of
-parallels in the vise, gripped by two gap pins standing in the tooth gaps
-facing the jaws. ``-NN-tNN-hub`` mills the hub off in levels down to the
-plate's upper face with the 1/4 in end mill, in circles that stay inside
-the gap pins; after the work zero is taken again from the pins,
-``-NN-tNN-holes`` mills the bore round about that zero 1/64 under size with
-the same end mill, drills it 13/32 (the drawing's callout; the drill
+parallels in the vise (two 1-1/2 in stacks side by side at each jaw, 1/4 in
+wide), gripped by two gap pins standing in the tooth gaps facing the jaws.
+``-NN-tNN-hub`` mills the hub off in levels down to the plate's upper face
+with the 1/4 in end mill, in circles that stay inside the gap pins and
+inside the teeth's root circle; after the work zero is taken again from the
+pins, ``-NN-tNN-holes`` mills the bore round about that zero 1/64 under size
+with the same end mill, drills it 13/32 (the drawing's callout; the drill
 follows the milled hole), then spots and drills the two #40 pin holes.
 ``-07-bore-open`` runs only when the .406 pin refuses a bore: one milled
 circle inside the band.
@@ -33,10 +34,18 @@ on the model's +X, the pin holes on its Y axis) is turned about Z so that
 the model's first tooth gap at or past +Y lies on the work's +Y: the holes
 then stand to the teeth as drawn on every wheel.
 
-Toolpath rules (owner rulings 2026-11-16): plunges beside the stock at the
-cutting feed, real G0 above the stock; the hub's circles run anticlockwise
-(G3, the hub inside them) and the bore's clockwise (G2, the plate outside
-them), both conventional.
+Toolpath rules (owner rulings 2026-11-16): real G0 above the stock; the
+hub's circles run anticlockwise (G3, the hub inside them) and the bore's
+clockwise (G2, the plate outside them), both conventional. No straight
+plunge meets metal: the end mill (centre-cutting, inventory record) enters
+each hub level by one helical turn round the first circle, the cutter
+wholly inside the teeth's root circle, from the level above (the first
+from the air over the hub); it steps in to each next circle by a half turn
+whose radius closes from one circle to the next, never radially; the bore
+is entered by a helix on its finish circle from over the plate, the
+cutter's centre over the supplied bore's air. The bore's arcs (inside a
+hole) run at the setting's chip load at the cutter's edge: the centre's
+feed is the setting's times path radius / (path radius + cutter radius).
 """
 
 from __future__ import annotations
@@ -197,9 +206,9 @@ def _plunge(xy: tuple[float, float], z: float, clear: float) -> list[str]:
     ]
 
 
-def _circle(r: float, code: str) -> list[str]:
-    """A full circle about X0 Y0 from (r, 0), in two half turns."""
-    r = _r(r)
+def _circle(r: float, code: str, side: float = 1.0) -> list[str]:
+    """A full circle about X0 Y0 from (side * r, 0), in two half turns."""
+    r = _r(side * r)
     return [
         f"{code} X{-r:.3f} Y0.000 I{-r:.3f} J0.000 F{{feed}}",
         f"{code} X{r:.3f} Y0.000 I{r:.3f} J0.000 F{{feed}}",
@@ -218,46 +227,97 @@ def _hub_radii(first: float, step: float, cutter_r: float, bore_r: float) -> lis
 
 
 def _hub_lines(
-    levels: list[float], radii: list[float], entry_x: float, top: float, clear: float
-) -> list[str]:
-    """Level by level: down beside the hub on the +X side at the cutting
-    feed, in to the first circle, each circle anticlockwise (G3), stepping
-    in along +X between them, then straight up out of the cleared level."""
+    levels: list[float], radii: list[float], top: float, clear: float
+) -> tuple[list[str], list[tuple[float, float]]]:
+    """Over the first circle's start, down in the air to ``top``; then level
+    by level: one anticlockwise helical turn round the first circle down to
+    the level, a full circle there, then in to each next circle by a half
+    turn (G3) from one circle's start to the next's on the other side, each
+    circle anticlockwise; between levels up ``SAFE_MM`` over the level just
+    cleared, back out over it to the first circle's start and down onto it.
+    Returns the lines and the half turns' centres."""
+    first = _r(radii[0])
     r_plane = _r(top + SAFE_MM)
-    lines = [f"G0 Z{_r(clear):.3f}"]
-    for z in levels:
-        lines += [
-            f"G0 X{_r(entry_x):.3f} Y0.000",
-            f"G0 Z{r_plane:.3f}",
-            f"G1 Z{_r(z):.3f} F{{feed}}",
-        ]
-        for radius in radii:
-            lines.append(f"G1 X{_r(radius):.3f} Y0.000 F{{feed}}")
-            lines += _circle(radius, "G3")
-        lines.append(f"G0 Z{r_plane:.3f}")
-    return lines + [f"G0 Z{_r(clear):.3f}"]
-
-
-def _bore_lines(radii: list[float], floor: float, clear: float) -> list[str]:
-    """Down the supplied bore on the axis at the plunge feed, out along +X
-    to each circle in turn, each clockwise (G2), back to the axis and up."""
     lines = [
         f"G0 Z{_r(clear):.3f}",
-        "G0 X0.000 Y0.000",
-        f"G0 Z{_r(SAFE_MM):.3f}",
-        f"G1 Z{_r(floor):.3f} F{{plunge}}",
+        f"G0 X{first:.3f} Y0.000",
+        f"G0 Z{r_plane:.3f}",
+        f"G1 Z{_r(top):.3f} F{{feed}}",
     ]
-    previous = None
-    for radius in radii:
-        if radius != previous:
-            lines.append(f"G1 X{_r(radius):.3f} Y0.000 F{{feed}}")
-        lines += _circle(radius, "G2")
-        previous = radius
-    return lines + [
+    centres: set[tuple[float, float]] = set()
+    above = top
+    for n, z in enumerate(levels):
+        if n:
+            lines += [
+                f"G1 Z{_r(above + SAFE_MM):.3f} F{{feed}}",
+                f"G1 X{first:.3f} Y0.000 F{{feed}}",
+                f"G1 Z{_r(above):.3f} F{{feed}}",
+            ]
+        lines += [
+            f"G3 X{-first:.3f} Y0.000 Z{_r((above + z) / 2):.3f} I{-first:.3f} J0.000 F{{feed}}",
+            f"G3 X{first:.3f} Y0.000 Z{_r(z):.3f} I{first:.3f} J0.000 F{{feed}}",
+        ]
+        lines += _circle(first, "G3")
+        side, current = 1.0, first
+        for radius in radii[1:]:
+            r = _r(radius)
+            lines.append(
+                f"G3 X{-side * r:.3f} Y0.000 I{_r(-side * (current + r) / 2):.3f} J0.000 F{{feed}}"
+            )
+            centres.add((_r(side * (current - r) / 2), 0.0))
+            side = -side
+            lines += _circle(r, "G3", side)
+            current = r
+        above = z
+    lines += [f"G0 Z{r_plane:.3f}", f"G0 Z{_r(clear):.3f}"]
+    return lines, sorted(centres)
+
+
+def _bore_lines(radius: float, start: float, floor: float, turns: int, clear: float) -> list[str]:
+    """Over the finish circle's start, down to ``start`` (over the plate),
+    then ``turns`` clockwise (G2) helical turns down to ``floor``, the
+    finish circle twice there, in to the axis and up."""
+    r = _r(radius)
+    lines = [
+        f"G0 Z{_r(clear):.3f}",
+        f"G0 X{r:.3f} Y0.000",
+        f"G0 Z{_r(SAFE_MM):.3f}",
+        f"G1 Z{_r(start):.3f} F{{feed}}",
+    ]
+    for k in range(turns):
+        mid = start + (floor - start) * (k + 0.5) / turns
+        end = start + (floor - start) * (k + 1) / turns
+        lines += [
+            f"G2 X{-r:.3f} Y0.000 Z{_r(mid):.3f} I{-r:.3f} J0.000 F{{feed}}",
+            f"G2 X{r:.3f} Y0.000 Z{_r(end):.3f} I{r:.3f} J0.000 F{{feed}}",
+        ]
+    return lines + _circle(radius, "G2") * 2 + [
         "G1 X0.000 Y0.000 F{feed}",
         f"G0 Z{_r(SAFE_MM):.3f}",
         f"G0 Z{_r(clear):.3f}",
     ]
+
+
+def _open_lines(radius: float, floor: float, clear: float) -> list[str]:
+    """Down the drilled bore's air on the axis at the plunge feed, out along
+    +X to the circle, clockwise (G2) twice, back to the axis and up."""
+    return [
+        f"G0 Z{_r(clear):.3f}",
+        "G0 X0.000 Y0.000",
+        f"G0 Z{_r(SAFE_MM):.3f}",
+        f"G1 Z{_r(floor):.3f} F{{plunge}}",
+        f"G1 X{_r(radius):.3f} Y0.000 F{{feed}}",
+        *(_circle(radius, "G2") * 2),
+        "G1 X0.000 Y0.000 F{feed}",
+        f"G0 Z{_r(SAFE_MM):.3f}",
+        f"G0 Z{_r(clear):.3f}",
+    ]
+
+
+def _inside_feed(feed: float, path_r: float, cutter_r: float) -> float:
+    """The centre's feed (mm/min) round a circle of ``path_r`` inside a hole
+    that keeps the setting's chip load at the cutter's edge."""
+    return feed * path_r / (path_r + cutter_r)
 
 
 def pattern_turn(teeth: int) -> float:
@@ -325,7 +385,7 @@ def context(
     d40 = _shop_tool(plan, shop, "drill-40")["diameter_mm"]
     if not g["pin_band"][0] <= d40 <= g["pin_band"][1]:
         raise ValueError(f"drill-40 Ø{d40} is outside its hole band {g['pin_band']}")
-    for cut in ("hub first circle", "hub circles", "bore rough", "bore finish"):
+    for cut in ("hub first circle", "hub circles", "bore helix"):
         if not math.isclose(_cut(plan, cut, "cutter_dia_mm"), cutter, abs_tol=1e-6):
             raise ValueError(f"'{cut}' cutter_dia_mm is not the end mill's Ø{cutter}")
     if not math.isclose(_cut(plan, "pin drill", "cutter_dia_mm"), d40, abs_tol=1e-6):
@@ -337,13 +397,32 @@ def context(
     spot = _spot_depth(p["spot_dia_mm"])
 
     # Holding: the wheel on the stacks' tops, the jaws closed on the two gap
-    # pins; Z0 the plate's upper face.
-    jaw_over_plate = p["vise_jaw_height_mm"] - p["parallel_stack_mm"] - plate
-    _agree(plan, "jaw_over_plate_mm", jaw_over_plate)
+    # pins standing on the stacks; Z0 the plate's upper face. The jaws grip
+    # the pins over the jaw height above the stacks: at least the shop's
+    # vise_grip_min_mm and its fraction of the pins' length. Each stack is
+    # parallel_stack_width_mm wide from its jaw, so the pins stand wholly on
+    # it and the plate's flat face bears on it inside the teeth.
     pin_d = _shop_tool(plan, shop, "gap-pins")["diameter_mm"]
     if not math.isclose(pin_d, p["gap_pin_dia_mm"], abs_tol=1e-6):
         raise ValueError("process.gap_pin_dia_mm is not the gap pins' record")
-    pin_top = p["gap_pin_length_in"] * IN - plate
+    pin_length = p["gap_pin_length_in"] * IN
+    grip = p["vise_jaw_height_mm"] - p["parallel_stack_mm"]
+    _agree(plan, "pin_grip_mm", grip)
+    limits = shop["limits"]
+    if grip < max(limits["vise_grip_min_mm"], limits["vise_grip_fraction_min"] * pin_length):
+        raise ValueError(
+            f"the jaws grip the gap pins {grip:.3f} mm over the stacks, under the shop's "
+            f"vise_grip_min_mm {limits['vise_grip_min_mm']:g} or "
+            f"{limits['vise_grip_fraction_min']:g} of the pins' {pin_length:.1f} mm"
+        )
+    if grip >= pin_length:
+        raise ValueError("the gap pins stand no higher than the jaws: the probe cannot touch them")
+    stack_w = p["parallel_stack_width_mm"]
+    if not math.isclose(stack_w, 2 * p["parallel_thickness_mm"], abs_tol=1e-6) or stack_w < pin_d:
+        raise ValueError("process.parallel_stack_width_mm: two parallels side by side, under the whole pin")
+    jaw_over_plate = grip - plate
+    _agree(plan, "jaw_over_plate_mm", jaw_over_plate)
+    pin_top = pin_length - plate
     _agree(plan, "gap_pin_over_plate_in", pin_top, IN)
     # The probe's ball (1.59 mm radius) touches the pins above the jaw tops
     # and below the pins' ends.
@@ -355,6 +434,7 @@ def context(
     _agree(plan, "bore_floor_mm", floor)
     drill_tip = floor - _point(d40)
     _agree(plan, "drill_tip_mm", drill_tip)
+    _agree(plan, "drill_tip_below_plate_in", -drill_tip - plate, IN)
     bore_tip = floor - _point(d1332)
     _agree(plan, "bore_drill_tip_mm", bore_tip)
     for key, deepest in (
@@ -370,14 +450,16 @@ def context(
         raise ValueError(f"'pin drill' hole_depth_mm is not {-floor:.3f}")
     if stated["peck"] != "none":
         raise ValueError("'pin drill' pecks: the plate is under two diameters deep")
-    for cut in ("bore rough", "bore finish"):
-        if not math.isclose(_cut(plan, cut, "axial_doc_mm"), -floor, abs_tol=PLAN_TOL_MM):
-            raise ValueError(f"'{cut}' axial_doc_mm is not the bore's depth {-floor:.3f}")
 
     # The bore: milled round about the zero bore_drill_allow_mm under the
-    # 13/32 drill (one roughing circle, the finish circle twice), then
-    # drilled to size: the drill follows the milled hole. The open file's
-    # circle is inside the band and over the drill.
+    # 13/32 drill, then drilled to size: the drill follows the milled hole.
+    # The end mill goes down a helix on the finish circle from over the
+    # plate: its centre stays over the supplied bore's air (that bore runs
+    # out to the zero by up to bore_runout_allow_mm), so its end meets only
+    # the ring outside the supplied bore. Each turn drops at most through_mm,
+    # so the last turn has cut the plate through all round; the helix
+    # starts a quarter turn's drop over Z0. The open file's circle is inside
+    # the band and over the drill.
     lo, hi = g["bore_band"]
     milled = d1332 - p["bore_drill_allow_mm"]
     _agree(plan, "bore_mill_mm", milled)
@@ -385,25 +467,24 @@ def context(
         raise ValueError("process.bore_drill_allow_mm: the drill takes 0.2-0.8 mm on the diameter")
     finish = (milled - cutter) / 2
     _agree(plan, "bore_finish_mm", finish)
+    turns = math.ceil(-floor / p["through_mm"] + 0.25 - 1e-9)
+    pitch = -floor / (turns - 0.25)
+    _agree(plan, "bore_helix_pitch_mm", pitch)
+    helix_start = pitch / 4
+    if not math.isclose(_cut(plan, "bore helix", "axial_doc_mm"), pitch, abs_tol=PLAN_TOL_MM):
+        raise ValueError(f"'bore helix' axial_doc_mm is not the helix's drop a turn {pitch:.4f}")
     if not max(lo, d1332) < p["bore_open_dia_mm"] < hi:
         raise ValueError("process.bore_open_dia_mm is not over the drill and inside the bore's band")
     opened = (p["bore_open_dia_mm"] - cutter) / 2
-    bore_radii = [p["bore_rough_mm"], finish, finish]
-    if not 0 < bore_radii[0] < finish:
-        raise ValueError("the bore's roughing circle is not inside the finish circle")
-    if not math.isclose(_cut(plan, "bore rough", "radial_woc_mm"), bore_radii[0], abs_tol=PLAN_TOL_MM):
-        raise ValueError(f"'bore rough' radial_woc_mm is not {bore_radii[0]:.4f}")
-    if not math.isclose(
-        _cut(plan, "bore finish", "radial_woc_mm"), finish - bore_radii[0], abs_tol=PLAN_TOL_MM
-    ):
-        raise ValueError("'bore finish' radial_woc_mm is not the finish circle's step")
+    if cutter_r >= lo / 2:
+        raise ValueError("the open file's plunge is not in the drilled bore's air")
     # Rule T21: each pin hole is drilled in solid beside the finished bore.
     if g["offset"] - d40 / 2 <= hi / 2:
         raise ValueError("a pin hole breaks into the bore")
 
     speeds = {
         name: _setting(plan, shop, name)
-        for name in ("hub circles", "bore finish", "bore drill", "spot", "pin drill")
+        for name in ("hub circles", "bore helix", "bore drill", "spot", "pin drill")
     }
     for name, key in (
         ("hub circles", "endmill_feed_per_min_mm"),
@@ -413,8 +494,10 @@ def context(
     ):
         if not math.isclose(speeds[name][1], p[key], abs_tol=1e-3):
             raise ValueError(f"'{name}' feed is not process.{key}")
+    bore_feed = _inside_feed(speeds["bore helix"][1], finish, cutter_r)
+    open_feed = _inside_feed(speeds["bore helix"][1], opened, cutter_r)
     plunge = p["bore_plunge_feed_mm"]
-    if not 0 < plunge < speeds["bore finish"][1]:
+    if not 0 < plunge < open_feed:
         raise ValueError("process.bore_plunge_feed_mm is not under the cutting feed")
 
     names = {t["id"]: t["name"] for t in plan["tools"]}
@@ -434,9 +517,11 @@ def context(
     half_w = p["vise_jaw_width_mm"] / 2
 
     def section(
-        tool: str, dia: float, shape: str, cut: str, tip: float | None, stock: Any, slow: float | None = None
+        tool: str, dia: float, shape: str, cut: str, tip: float | None, stock: Any,
+        slow: float | None = None, feed: float | None = None,
     ) -> dict[str, Any]:
-        rpm, feed = speeds[cut]
+        rpm, setting_feed = speeds[cut]
+        feed = setting_feed if feed is None else feed
         return {
             "tool": tool,
             "dia": dia,
@@ -449,34 +534,53 @@ def context(
             "stock": stock,
         }
 
+    def keep_outs(pin_c: float) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        """The jaws over the plate, the stacks under it (the through cuts'
+        ends pass between them) and the gap pins, for a wheel whose pins
+        stand pin_c from its axis."""
+        jaw = pin_c + pin_d / 2
+        boxes = [
+            _box("moving jaw", (-half_w, half_w), (-jaw - JAW_DEPTH_MM, -jaw), jaw_over_plate),
+            _box("fixed jaw", (-half_w, half_w), (jaw, jaw + JAW_DEPTH_MM), jaw_over_plate),
+            _box("stacks at the moving jaw", (-half_w, half_w), (-jaw, -jaw + stack_w), -plate),
+            _box("stacks at the fixed jaw", (-half_w, half_w), (jaw - stack_w, jaw), -plate),
+        ]
+        pins = [
+            {"name": f"gap pin {letter}", "centre": [0.0, sign * pin_c], "radius": pin_d / 2, "z_top": pin_top}
+            for letter, sign in (("A", -1.0), ("B", 1.0))
+        ]
+        return boxes, pins
+
     jobs: list[dict[str, Any]] = []
     expect: list[list[Any]] = []
     wheels: dict[str, dict[str, Any]] = {}
     t = numbers
     widest_first = 0.0
     deepest_level = 0.0
+    widest_helix = 0.0
+    widest_step = p["hub_step_mm"]
     for index, (wheel, teeth) in enumerate(WHEELS):
         hub_r = p[f"{wheel}_hub_dia_mm"] / 2
         hub_h = p[f"{wheel}_hub_height_mm"]
         bore_r = p[f"{wheel}_bore_mm"] / 2
         pin_c = p[f"{wheel}_pin_centre_mm"]
         _agree(plan, f"{wheel}_over_pins_mm", 2 * pin_c + pin_d)
-        if cutter > 2 * bore_r + 1e-9:
-            raise ValueError(f"{wheel}: the end mill does not enter the supplied bore")
         if bore_r >= finish + cutter_r:
             raise ValueError(f"{wheel}: the supplied bore is not under the finished bore")
-        pins = [
-            {"name": f"gap pin {letter}", "centre": [0.0, sign * pin_c], "radius": pin_d / 2, "z_top": pin_top}
-            for letter, sign in (("A", -1.0), ("B", 1.0))
-        ]
+        # The bore's helix: the cutter's centre over the supplied bore's air
+        # wherever that bore runs out to; its widest cut the ring from the
+        # nearest that bore's wall comes to the finish circle's outer edge.
+        near_wall = bore_r - p["bore_runout_allow_mm"]
+        if finish >= near_wall:
+            raise ValueError(f"{wheel}: the bore's helix leaves the supplied bore's air under the cutter's centre")
+        widest_helix = max(widest_helix, finish + cutter_r - near_wall)
+        boxes, pins = keep_outs(pin_c)
         jaw = pin_c + pin_d / 2
-        boxes = [
-            _box("moving jaw", (-half_w, half_w), (-jaw - JAW_DEPTH_MM, -jaw), jaw_over_plate),
-            _box("fixed jaw", (-half_w, half_w), (jaw, jaw + JAW_DEPTH_MM), jaw_over_plate),
-        ]
         # Hub: levels from above its catalogue height down to Z0; circles
         # from inside the gap pins in to the supplied bore.
         top = hub_h + p["hub_top_allow_in"] * IN
+        if p["hub_top_allow_in"] <= p["hub_height_tol_in"]:
+            raise ValueError("process.hub_top_allow_in: the first helix does not start over the tallest hub Op 10 accepts")
         count = math.ceil(top / (p["hub_level_max_in"] * IN) - 1e-9)
         levels = [_r(top - top * k / count) for k in range(1, count + 1)]
         deepest_level = max(deepest_level, top / count)
@@ -486,9 +590,15 @@ def context(
             raise ValueError(f"{wheel}: the first circle misses the hub")
         widest_first = max(widest_first, hub_r - (first - cutter_r))
         radii = _hub_radii(first, p["hub_step_mm"], cutter_r, bore_r)
-        entry_x = hub_r + cutter_r + p["hub_entry_clear_mm"]
-        if math.hypot(entry_x, pin_c) - cutter_r - pin_d / 2 < p["pin_clear_mm"]:
-            raise ValueError(f"{wheel}: the entry beside the hub is not clear of the gap pins")
+        # A half turn from one circle to the next runs up to asin(step/2 /
+        # radius) across the circles about the axis, so it meets up to the
+        # step over that angle's cosine, the most at the innermost circle.
+        if len(radii) > 1:
+            half = p["hub_step_mm"] / 2
+            widest_step = max(widest_step, p["hub_step_mm"] / math.sqrt(1 - (half / radii[-1]) ** 2))
+        # Moves over the hub stand CLEAR_MM over the taller of it and the pins.
+        hub_top = max(pin_top, top)
+        hub_lines, turns_about = _hub_lines(levels, radii, top, hub_top + CLEAR_MM)
         side = jaw + cutter_r
         hub_stock = ((-side, side), (-jaw, jaw), (-plate, top))
         hub_name, holes_name = PROGRAMS[2 * index][0], PROGRAMS[2 * index + 1][0]
@@ -496,17 +606,20 @@ def context(
             {
                 **section("endmill", cutter, "endmill", "hub circles", None, hub_stock),
                 "label": f"{wheel} hub",
-                "ops": [[f"{wheel}_hub", f"mill the {wheel.upper()} hub off", _hub_lines(levels, radii, entry_x, top, clear)]],
+                "ops": [[f"{wheel}_hub", f"mill the {wheel.upper()} hub off", hub_lines]],
             }
         )
         expect += [
-            [hub_name, "tool_changes", {"z_top": pin_top, "tools": [t["endmill"]], "loads_first": True}],
+            [hub_name, "tool_changes", {"z_top": hub_top, "tools": [t["endmill"]], "loads_first": True}],
             [hub_name, "spindle", {"rpm": [[speeds["hub circles"][0]]]}],
-            [hub_name, "pauses", {"z_top": pin_top, "count": 0}],
+            [hub_name, "pauses", {"z_top": hub_top, "count": 0}],
             [hub_name, "depth", {"z_min": 0.0}],
             [hub_name, "rapids_clear", {"z_top": top}],
             [hub_name, "air_feed", {"z_top": top}],
-            [hub_name, "arcs", {"z_top": top, "centres": [[0.0, 0.0]], "part": "inside", "cut": "conventional"}],
+            [
+                hub_name, "arcs",
+                {"z_top": top, "centres": [[0.0, 0.0], *map(list, turns_about)], "part": "inside", "cut": "conventional"},
+            ],
             [hub_name, "keep_out", {"radius": cutter_r, "boxes": boxes, "circles": pins}],
         ]
         # Holes: the bore about X0 Y0, then the two pin holes on the drawn
@@ -519,9 +632,9 @@ def context(
         flat = ((-side, side), (-jaw, jaw), (-plate, 0.0))
         jobs += [
             {
-                **section("endmill", cutter, "endmill", "bore finish", None, flat, plunge),
+                **section("endmill", cutter, "endmill", "bore helix", None, flat, feed=bore_feed),
                 "label": f"{wheel} bore",
-                "ops": [[f"{wheel}_bore", "mill the bore round", _bore_lines(bore_radii, floor, clear)]],
+                "ops": [[f"{wheel}_bore", "mill the bore round", _bore_lines(finish, helix_start, floor, turns, clear)]],
             },
             {
                 **section("drill-13-32", d1332, "drill", "bore drill", DRILL_POINT_DEG, flat),
@@ -541,59 +654,63 @@ def context(
         ]
         expect += [
             [holes_name, "tool_changes", {"z_top": pin_top, "tools": [t[k] for k in CAM_TOOLS], "loads_first": True}],
-            [holes_name, "spindle", {"rpm": [[speeds[cut][0]] for cut in ("bore finish", "bore drill", "spot", "pin drill")]}],
+            [holes_name, "spindle", {"rpm": [[speeds[cut][0]] for cut in ("bore helix", "bore drill", "spot", "pin drill")]}],
             [holes_name, "pauses", {"z_top": pin_top, "count": 0}],
             [holes_name, "depth", {"z_min": _r(bore_tip)}],
         ]
-        expect += _bore_checks(f"{holes_name}@0", finish, floor, cutter_r, boxes, pins)
-        expect += [
-            [f"{holes_name}@1", "holes", {"centres": [[0.0, 0.0]], "z_bottom": _r(bore_tip)}],
-            [f"{holes_name}@1", "air_feed", {"z_top": 0.0}],
-            [f"{holes_name}@1", "keep_out", {"radius": d1332 / 2, "boxes": boxes, "circles": pins}],
-        ]
-        for k, (bottom, radius) in enumerate(((-spot, CENTRE_DRILL["body_mm"] / 2), (drill_tip, d40 / 2)), 2):
+        expect += _bore_checks(f"{holes_name}@0", finish, floor, cutter_r, boxes, pins, None)
+        for k, (bottom, radius) in enumerate(
+            ((bore_tip, d1332 / 2), (-spot, CENTRE_DRILL["body_mm"] / 2), (drill_tip, d40 / 2)), 1
+        ):
+            centres = [[0.0, 0.0]] if k == 1 else holes_xy
             expect += [
-                [f"{holes_name}@{k}", "holes", {"centres": holes_xy, "z_bottom": _r(bottom)}],
+                [f"{holes_name}@{k}", "holes", {"centres": centres, "z_bottom": _r(bottom)}],
                 [f"{holes_name}@{k}", "rapids_clear", {"z_top": 0.0}],
+                [f"{holes_name}@{k}", "vertical_below_top", {"z_top": 0.0}],
                 [f"{holes_name}@{k}", "air_feed", {"z_top": 0.0}],
                 [f"{holes_name}@{k}", "keep_out", {"radius": radius, "boxes": boxes, "circles": pins}],
             ]
-        wheels[wheel] = {"levels": levels, "radii": [_r(r) for r in radii], "holes": holes_xy, "entry_x": _r(entry_x), "pins": pins}
+        wheels[wheel] = {
+            "levels": levels, "radii": [_r(r) for r in radii], "holes": holes_xy, "pins": pins,
+            "top": top, "turns_about": turns_about,
+        }
     _agree(plan, "hub_first_woc_mm", widest_first)
     _agree(plan, "hub_level_mm", deepest_level)
+    _agree(plan, "hub_step_woc_mm", widest_step)
     for cut, key, value in (
         ("hub first circle", "radial_woc_mm", widest_first),
         ("hub first circle", "axial_doc_mm", deepest_level),
-        ("hub circles", "radial_woc_mm", p["hub_step_mm"]),
+        ("hub circles", "radial_woc_mm", widest_step),
         ("hub circles", "axial_doc_mm", deepest_level),
+        ("bore helix", "radial_woc_mm", widest_helix),
     ):
         if not math.isclose(_cut(plan, cut, key), value, abs_tol=PLAN_TOL_MM):
             raise ValueError(f"'{cut}' {key} is not {value:.4f}")
 
     # The open file: one circle of Ø bore_open_dia_mm, run twice, on the
-    # smallest wheel's keep-outs' place (the cutter stays inside the bore).
+    # smallest wheel's keep-outs' place (the cutter stays inside the bore),
+    # entered down the drilled bore's air on the axis.
     open_name = PROGRAMS[-1][0]
-    small = wheels["t12"]["pins"]
+    open_boxes, small = keep_outs(p["t12_pin_centre_mm"])
     small_jaw = p["t12_pin_centre_mm"] + pin_d / 2
-    open_boxes = [
-        _box("moving jaw", (-half_w, half_w), (-small_jaw - JAW_DEPTH_MM, -small_jaw), jaw_over_plate),
-        _box("fixed jaw", (-half_w, half_w), (small_jaw, small_jaw + JAW_DEPTH_MM), jaw_over_plate),
-    ]
     side = small_jaw + cutter_r
     jobs.append(
         {
-            **section("endmill", cutter, "endmill", "bore finish", None, ((-side, side), (-small_jaw, small_jaw), (-plate, 0.0)), plunge),
+            **section(
+                "endmill", cutter, "endmill", "bore helix", None,
+                ((-side, side), (-small_jaw, small_jaw), (-plate, 0.0)), plunge, open_feed,
+            ),
             "label": "bore open",
-            "ops": [["bore_open", "open the bore", _bore_lines([opened, opened], floor, clear)]],
+            "ops": [["bore_open", "open the bore", _open_lines(opened, floor, clear)]],
         }
     )
     expect += [
         [open_name, "tool_changes", {"z_top": pin_top, "tools": [t["endmill"]], "loads_first": True}],
-        [open_name, "spindle", {"rpm": [[speeds["bore finish"][0]]]}],
+        [open_name, "spindle", {"rpm": [[speeds["bore helix"][0]]]}],
         [open_name, "pauses", {"z_top": pin_top, "count": 0}],
         [open_name, "depth", {"z_min": _r(floor)}],
     ]
-    expect += _bore_checks(open_name, opened, floor, cutter_r, open_boxes, small)
+    expect += _bore_checks(open_name, opened, floor, cutter_r, open_boxes, small, [0.0, 0.0])
 
     return {
         "stem": STEM,
@@ -607,14 +724,21 @@ def context(
         "expect": expect,
         "wheels": wheels,
         "spot_depth": _r(-spot),
-        "bore_radii": [_r(r) for r in bore_radii],
+        "bore_radius": _r(finish),
+        "bore_turns": turns,
+        "bore_feed": bore_feed,
         "bore_open_radius": _r(opened),
+        "bore_open_feed": open_feed,
     }
 
 
 def _bore_checks(
-    name: str, radius: float, floor: float, cutter_r: float, boxes: list[dict[str, Any]], pins: list[dict[str, Any]]
+    name: str, radius: float, floor: float, cutter_r: float, boxes: list[dict[str, Any]],
+    pins: list[dict[str, Any]], entry: list[float] | None,
 ) -> list[list[Any]]:
+    """A bore's milled circles: their envelope, depth and sense, and with
+    ``entry`` the one XY its straight plunge comes down at (a helix has
+    none)."""
     reach = _r(radius)
     return [
         [name, "bounds", {
@@ -623,7 +747,7 @@ def _bore_checks(
             "y": [-reach, reach],
             "z_min": _r(floor),
             "arc": "G2",
-            "entry": [0.0, 0.0],
+            "entry": entry,
         }],
         [name, "arcs", {"z_top": 0.0, "centres": [[0.0, 0.0]], "part": "outside", "cut": "conventional"}],
         [name, "rapids_clear", {"z_top": 0.0, "open_holes": [[0.0, 0.0]]}],

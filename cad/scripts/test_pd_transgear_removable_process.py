@@ -128,16 +128,15 @@ def test_the_plan_is_an_enrolled_traveler_and_cam_stem() -> None:
     assert PLAN["revision"] != "placeholder"
     assert STEM in _process_plans.enrolled_stems()
     assert STEM in _cam_programs.CAM_STEMS
-    # The gap pins are shop-made from the owned 5/32 in O1 rod; the .001 pin
-    # set and the finish's ISO VG 32 machine oil are to buy. The bought
-    # wheels have no stock record (the stock list reads their SKUs).
+    # The gap pins are shop-made from the owned 5/32 in O1 rod; the minus
+    # pin set is ordered and the finish's ISO VG 32 machine oil is to buy.
+    # The bought wheels have no stock record (the stock list reads their
+    # SKUs).
     tools = {t["id"]: t for t in PLAN["tools"]}
     statuses = _statuses()
     assert statuses[tools["gap-pins"]["ref"]] == "to_make"
-    assert {key for key, status in statuses.items() if status == "to_order"} == {
-        "oil-iso-vg32",
-        tools["pin-gauges"]["ref"],
-    }
+    assert statuses[tools["pin-gauges"]["ref"]] == "not_received"
+    assert {key for key, status in statuses.items() if status == "to_order"} == {"oil-iso-vg32"}
     assert "stock_refs" not in PLAN
 
 
@@ -203,13 +202,17 @@ def test_the_holes_stand_to_the_teeth_as_drawn(ctx) -> None:
     assert ctx["wheels"]["t18"]["holes"][0] == pytest.approx([0.0, 7.0])
 
 
-def test_the_hub_circles_stay_inside_the_gap_pins_and_reach_the_bore(ctx) -> None:
+def test_the_hub_circles_stay_inside_the_gap_pins_and_the_teeth_and_reach_the_bore(ctx) -> None:
     p = PLAN["parameters"]
     cutter_r = SHOP["tools"]["endmill-carbide-3fl-1-4"]["diameter_mm"] / 2
-    for name, _teeth in RECIPE.WHEELS:
+    for name, teeth in RECIPE.WHEELS:
         wheel = ctx["wheels"][name]
         pin_inner = p[f"{name}_pin_centre_mm"] - p["gap_pin_dia_mm"] / 2
         assert wheel["radii"][0] + cutter_r <= pin_inner - p["pin_clear_mm"] + 2e-3
+        # The first circle (and the helix down round it, the cutter's only
+        # way to each level) stays inside the root circle: at Z0, or below
+        # it after Op 50's shift, the end mill touches no tooth.
+        assert wheel["radii"][0] + cutter_r < SPEC.bottom_dia(teeth) / 2 - 0.25
         assert wheel["radii"][-1] - cutter_r < p[f"{name}_bore_mm"] / 2
         assert wheel["radii"][0] + cutter_r > p[f"{name}_hub_dia_mm"] / 2
         steps = [a - b for a, b in zip(wheel["radii"], wheel["radii"][1:])]
@@ -218,6 +221,45 @@ def test_the_hub_circles_stay_inside_the_gap_pins_and_reach_the_bore(ctx) -> Non
         assert wheel["levels"][0] < p[f"{name}_hub_height_mm"] + p["hub_top_allow_in"] * IN
         drops = [a - b for a, b in zip(wheel["levels"], wheel["levels"][1:])]
         assert max(drops) <= p["hub_level_max_in"] * IN + 2e-3
+        # The first helix starts in the air over the tallest hub Op 10 passes.
+        tallest = p[f"{name}_hub_height_mm"] + p["hub_height_tol_in"] * IN
+        assert wheel["top"] > tallest + 0.2
+
+
+def test_the_hold_meets_the_shops_grip_and_seats_the_plate_flat() -> None:
+    p = PLAN["parameters"]
+    limits = SHOP["limits"]
+    pin_length = p["gap_pin_length_in"] * IN
+    grip = p["vise_jaw_height_mm"] - p["parallel_stack_mm"]
+    assert grip == pytest.approx(p["pin_grip_mm"], abs=1e-3)
+    assert grip >= limits["vise_grip_min_mm"]
+    assert grip >= limits["vise_grip_fraction_min"] * pin_length
+    # The stacks are what the set makes: 1/2 + 1 in and 9/16 + 15/16 in,
+    # each 1-1/2 in, one parallel of each pair at each jaw, side by side.
+    assert p["parallel_stack_mm"] == pytest.approx((0.5 + 1.0) * IN)
+    assert p["parallel_stack_mm"] == pytest.approx((9 / 16 + 15 / 16) * IN)
+    assert p["parallel_stack_width_mm"] == pytest.approx(2 * p["parallel_thickness_mm"])
+    pin = p["gap_pin_dia_mm"]
+    for name, teeth in RECIPE.WHEELS:
+        jaw = p[f"{name}_pin_centre_mm"] + pin / 2
+        inner = jaw - p["parallel_stack_width_mm"]
+        # The pin stands wholly on its stack.
+        assert jaw - pin >= inner
+        # The plate's flat face (inside the teeth's side chamfers) overlaps
+        # each stack by over 3 mm on every wheel, T12 the least.
+        flat = SPEC.outside_dia(teeth) / 2 - SPEC.CHAMFER_RADIAL
+        assert flat - inner > 3.0
+    # prechips grades the hold on what the jaws grip: the pins.
+    hold = PLAN["setups"][0]["vise_hold"]
+    assert hold["part_height_mm"] == pytest.approx(pin_length)
+    assert hold["moving_jaw_contact"] == "rod"
+
+
+def test_the_end_mill_is_on_record_as_centre_cutting() -> None:
+    # The hub's helical entries ramp across the cutter's centre.
+    tool = next(t for t in PLAN["tools"] if t["id"] == "endmill")
+    record = stock_bom._shop_equipment.load()["tools"][tool["ref"]]
+    assert record["center_cutting"] is True
 
 
 def test_the_bore_is_drilled_inside_its_band_and_the_bands_hold_the_web() -> None:
@@ -228,12 +270,37 @@ def test_the_bore_is_drilled_inside_its_band_and_the_bands_hold_the_web() -> Non
     assert lo <= 13 / 32 * IN <= hi
     assert p["bore_mill_mm"] == pytest.approx(25 / 64 * IN, abs=1e-6)
     assert lo < p["bore_open_dia_mm"] < hi
+    # The NO-GO pins are the bands' high limits (minus pins: an accepted
+    # hole is under them).
+    text = _process_plans.plan_path(STEM).read_text(encoding="utf-8")
+    assert "the {{cad.bore_dia_max_in:.3dot}} pin does not" in text
+    assert "the {{cad.pin_hole_a_dia_max_in:.3dot}} pin does not" in text
+    assert ".411" not in text
     # Drawing note 4: the web left at the bore's and a hole's largest size
-    # and the offset's low limit, as the sheet states it.
+    # and the offset's low limit less the reading's uncertainty.
     hole = FEATURES["features"]["pin_hole_a"]
-    web = hole["offset"][0] - hi / 2 - hole["dia"][1] / 2
-    assert web / IN == pytest.approx(0.0187, abs=5e-5)
-    assert ".0187" in _process_plans.plan_path(STEM).read_text(encoding="utf-8")
+    u = p["offset_uncertainty_in"] * IN
+    web = hole["offset"][0] - u - hi / 2 - hole["dia"][1] / 2
+    assert web / IN >= 0.018 - 1e-5
+    assert ".2740 − .410/2 − .102/2 = .0180" in text
+
+
+def test_the_offset_reading_states_its_uncertainty_and_n01_holds() -> None:
+    p = PLAN["parameters"]
+    # Each hole is under the next minus pin up (at most its marking, .001
+    # over b's), b miked at least .0002 under its marking: each pin sits
+    # 0 to (.001 + .0002) / 2 toward the other.
+    shift = (0.001 + 0.0002) / 2
+    assert p["offset_add_in"] == pytest.approx(shift)
+    # Half the two shifts' span, plus .0001 for S and the two pin readings.
+    assert p["offset_uncertainty_in"] == pytest.approx(shift + 0.0001)
+    # N-01: the chain plate's radial air over MHA-DT-11's seat spigot with
+    # the hole at the band's edge keeps its floor with the hole a further
+    # reading's uncertainty out.
+    import build_dt_drive_train_assembly as drive
+
+    air = drive.CHAIN_SPIGOT_RADIAL_AIR_ANSI - p["offset_uncertainty_in"] * IN
+    assert air >= drive.CHAIN_RADIAL_AIR_WORST_MIN
 
 
 def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> None:
@@ -247,21 +314,26 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     ("key", "value", "detail"),
     [
         ("jaw_over_plate_mm", 2.0, "jaw_over_plate_mm"),
-        ("parallel_stack_mm", 38.1, "jaw_over_plate_mm"),
+        ("parallel_stack_mm", 41.275, "grip"),
+        ("pin_grip_mm", 3.67, "pin_grip_mm"),
+        ("parallel_stack_width_mm", 3.175, "parallel_stack_width_mm"),
         ("gap_pin_dia_mm", 3.175, "gap_pin_dia_mm"),
         ("gap_pin_over_plate_in", 0.5, "gap_pin_over_plate_in"),
-        ("pin_touch_z_in", 0.06, "pin_touch_z_in"),
+        ("pin_touch_z_in", 0.2, "pin_touch_z_in"),
         ("t12_over_pins_mm", 30.5, "t12_over_pins_mm"),
         ("bore_floor_mm", -2.8, "bore_floor_mm"),
         ("drill_tip_mm", -3.5, "drill_tip_mm"),
+        ("drill_tip_below_plate_in", 0.05, "drill_tip_below_plate_in"),
         ("spot_dia_mm", 2.6, "under the drill"),
         ("bore_drill_allow_mm", 1.0, "bore_mill_mm"),
         ("bore_open_dia_mm", 10.5, "bore's band"),
-        ("bore_rough_mm", 2.1, "roughing circle"),
+        ("bore_runout_allow_mm", 1.5, "supplied bore's air"),
+        ("bore_helix_pitch_mm", 0.508, "bore_helix_pitch_mm"),
         ("bore_drill_tip_mm", -5.0, "bore_drill_tip_mm"),
         ("bore_drill_out_min_in", 0.5, "bore_drill_out_min_in"),
         ("hub_first_woc_mm", 3.0, "hub_first_woc_mm"),
         ("hub_level_mm", 1.2, "hub_level_mm"),
+        ("hub_top_allow_in", 0.02, "hub_top_allow_in"),
         ("endmill_out_min_in", 0.4, "endmill_out_min_in"),
         ("drill_out_min_in", 0.5, "drill_out_min_in"),
         ("endmill_feed_per_min_mm", 300.0, "endmill_feed_per_min_mm"),
@@ -294,12 +366,18 @@ def _seed(ctx: dict, key: str, old: str, new: str) -> dict:
             "G2 X-18.940 Y0.000 I-18.940 J0.000 F{feed}",
             "cut",
         ),
-        # The T12 hub entered over gap pin B instead of beside the hub.
-        ("t12_hub", "G0 X12.383 Y0.000", "G0 X0.000 Y12.000", "keep_out"),
-        # A hub level rapided down beside the hub.
+        # The T12 hub's second level entered over gap pin B instead of on
+        # its first circle.
+        ("t12_hub", "G1 X6.842 Y0.000 F{feed}", "G1 X0.000 Y10.000 F{feed}", "keep_out"),
+        # A hub level rapided down onto the level above.
         ("t18_hub", "G1 Z9.144 F{feed}", "G0 Z9.144", "rapid"),
-        # The bore's finish circle stopped short of its floor.
-        ("t18_bore", "G1 Z-3.308 F{plunge}", "G1 Z-2.000 F{plunge}", "bounds"),
+        # The bore's helix stopped short of its floor.
+        (
+            "t18_bore",
+            "G2 X1.786 Y0.000 Z-3.308 I1.786 J0.000 F{feed}",
+            "G2 X1.786 Y0.000 Z-2.000 I1.786 J0.000 F{feed}",
+            "bounds",
+        ),
         # The 13/32 drill stopped with its lips inside the plate.
         ("t24_bore_drill", "G1 Z-6.408 F{feed}", "G1 Z-3.000 F{feed}", "holes"),
         # A pin hole drilled off the drawn pattern's line.
@@ -325,9 +403,126 @@ def test_the_route_is_one_mill_setup_and_the_bench() -> None:
     # milled bore (never in the supplied one), then the spot and the #40.
     assert tools == ["endmill", "endmill", "drill-13-32", "spot-1", "drill-40"]
     read = next(op for op in bench["operations"] if op.get("tool") == "pin-gauges")
-    assert {check["gauge"] for check in read["gauge_checks"]} == {"micrometers", "pin-gauges"}
+    assert {check["gauge"] for check in read["gauge_checks"]} == {"micrometers", "pin-gauges-minus"}
     hold = mill["vise_hold"]
     p = PLAN["parameters"]
     assert hold["parallel_height_mm"] == "{{process.parallel_stack_mm}}"
     assert p["vise_jaw_height_mm"] == SHOP["workholding"]["vise-pm-6"]["jaw_height_mm"]
     assert p["vise_jaw_width_mm"] == SHOP["workholding"]["vise-pm-6"]["jaw_width_mm"]
+
+
+def _carved(program: _gcode.Program, rings: list[tuple[tuple[float, float], float]], z: float) -> _gcode.Program:
+    """``program`` after rapids at ``z`` that carve, with the program's own
+    cutter, the annulus outside each ``(centre, radius)`` ring out to 40 mm
+    (radius > 0) or the disc inside it (radius < 0): the box stock becomes
+    the part the program meets."""
+    cutter_r = SHOP["tools"]["endmill-carbide-3fl-1-4"]["diameter_mm"] / 2
+    moves: list[_gcode.Move] = []
+
+    def ring(cx: float, cy: float, r: float) -> None:
+        points = [
+            (cx + r * math.cos(2 * math.pi * k / 720), cy + r * math.sin(2 * math.pi * k / 720), z)
+            for k in range(721)
+        ]
+        moves.extend(_gcode.Move(_gcode.Motion.RAPID, a, b) for a, b in zip(points, points[1:]))
+
+    for (cx, cy), radius in rings:
+        if radius > 0:
+            r = radius + cutter_r
+            while r < 40.0:
+                ring(cx, cy, r)
+                r += cutter_r
+        else:
+            hole = -radius - cutter_r
+            moves.append(_gcode.Move(_gcode.Motion.RAPID, (cx, cy, z + 50.0), (cx, cy, z)))
+            if hole > 0:
+                ring(cx, cy, hole)
+    return _gcode.Program(program.path, tuple(moves) + program.moves)
+
+
+def test_the_hub_files_meet_no_more_than_their_screened_cuts(ctx, tmp_path) -> None:
+    # Each hub as the catalogue gives it, cut by its whole file: no level
+    # move meets more than the plan's screened widths ("hub first circle"
+    # round the first circle, "hub circles" elsewhere, the half turns
+    # between circles included) nor stock on both sides (a slot); every
+    # move, the helices down round the first circle too, meets at most a
+    # level's depth. A helix's width is the first circle's ring, the hub
+    # inside its inner edge: "hub first circle"'s by construction.
+    _post(ctx, tmp_path)
+    p = PLAN["parameters"]
+    cutter_r = SHOP["tools"]["endmill-carbide-3fl-1-4"]["diameter_mm"] / 2
+    cell = 0.05
+    for index, (name, _teeth) in enumerate(RECIPE.WHEELS):
+        program = _gcode.read_program(tmp_path / f"{RECIPE.PROGRAMS[2 * index][0]}.nc")
+        first = ctx["wheels"][name]["radii"][0]
+        assert p[f"{name}_hub_dia_mm"] / 2 - (first - cutter_r) <= p["hub_first_woc_mm"] + 1e-3
+        reach = first + cutter_r + 1.0
+        stock = ((-reach, reach), (-reach, reach), (0.0, p[f"{name}_hub_height_mm"]))
+        carved = _carved(program, [((0.0, 0.0), p[f"{name}_hub_dia_mm"] / 2), ((0.0, 0.0), -p[f"{name}_bore_mm"] / 2)], 0.0)
+        cuts = [e for e in _gcode.engagements(carved, stock, cutter_r, cell) if e.axial > cell]
+        assert cuts
+        helices = 0
+        for e in cuts:
+            m = e.move
+            assert e.axial <= p["hub_level_mm"] + cell, (name, m.line, e.axial)
+            if not math.isclose(m.start[2], m.end[2], abs_tol=1e-6):
+                helices += 1
+                assert m.centre is not None and math.hypot(*m.centre[:2]) < 1e-3, (name, m.line)
+                assert math.dist(m.start[:2], m.centre[:2]) == pytest.approx(first, abs=2e-3)
+                continue
+            on_first = m.centre is not None and math.hypot(*m.centre[:2]) < 1e-3 and math.isclose(
+                math.dist(m.start[:2], m.centre[:2]), first, abs_tol=2e-3
+            )
+            limit = p["hub_first_woc_mm"] if on_first else p["hub_step_woc_mm"]
+            assert e.radial <= limit + cell, (name, m.line, e.radial)
+            assert e.side != "both", (name, m.line)
+        assert helices >= 2 * len(ctx["wheels"][name]["levels"]) - 1
+
+
+def test_the_bore_helix_meets_no_more_than_its_screened_cut_and_never_plunges(ctx, tmp_path) -> None:
+    # The supplied bore centred on the zero and run out bore_runout_allow_mm
+    # toward +X: the cutter's centre path stays over that bore's air, so the
+    # helix's width is the ring from that bore's nearest wall to the finish
+    # circle's outer edge, "bore helix"'s at most; each move meets at most
+    # a turn's drop of plate; no straight move feeds down below Z0.
+    _post(ctx, tmp_path)
+    p = PLAN["parameters"]
+    cutter_r = SHOP["tools"]["endmill-carbide-3fl-1-4"]["diameter_mm"] / 2
+    cut = next(c for op in PLAN["setups"][0]["operations"] for c in op.get("milling_cuts", ()) if c["name"] == "bore helix")
+    plate = FEATURES["features"]["plate_front"]["plane"]["value"]
+    radius = ctx["bore_radius"]
+    cell = 0.05
+    for index, (name, _teeth) in enumerate(RECIPE.WHEELS):
+        near_wall = p[f"{name}_bore_mm"] / 2 - p["bore_runout_allow_mm"]
+        assert radius < near_wall
+        assert radius + cutter_r - near_wall <= cut["radial_woc_mm"] + 1e-4
+        program = _gcode.read_program(tmp_path / f"{RECIPE.PROGRAMS[2 * index + 1][0]}.nc").tool_section(0)
+        plunges = [
+            m for m in program.cutting
+            if m.centre is None and m.end[2] < m.start[2] and m.end[2] < 0 and math.dist(m.start[:2], m.end[:2]) < 1e-6
+        ]
+        assert plunges == [], name
+        reach = radius + cutter_r + 1.0
+        stock = ((-reach, reach), (-reach, reach), (-plate, 0.0))
+        for offset in (0.0, p["bore_runout_allow_mm"]):
+            carved = _carved(program, [((offset, 0.0), -p[f"{name}_bore_mm"] / 2)], -plate - 1.0)
+            cuts = [e for e in _gcode.engagements(carved, stock, cutter_r, cell) if e.axial > cell]
+            assert cuts
+            for e in cuts:
+                m = e.move
+                if math.isclose(m.start[2], m.end[2], abs_tol=1e-6):
+                    # A level move meets only what lies under the plate: air.
+                    assert m.end[2] + e.axial <= -plate + cell, (name, offset, m.line)
+                    continue
+                assert m.centre is not None, (name, offset, m.line)
+                assert e.axial <= p["bore_helix_pitch_mm"] + cell, (name, offset, m.line, e.axial)
+
+
+def test_the_bores_arcs_keep_the_settings_chip_load_at_the_cutters_edge(ctx) -> None:
+    p = PLAN["parameters"]
+    cutter_r = SHOP["tools"]["endmill-carbide-3fl-1-4"]["diameter_mm"] / 2
+    for radius, feed in ((ctx["bore_radius"], ctx["bore_feed"]), (ctx["bore_open_radius"], ctx["bore_open_feed"])):
+        assert feed * (radius + cutter_r) / radius == pytest.approx(p["endmill_feed_per_min_mm"], rel=2e-3)
+    jobs = {op[0]: job for job in ctx["jobs"] for op in job["ops"]}
+    assert jobs["t12_bore"]["feed"] == pytest.approx(ctx["bore_feed"])
+    assert jobs["bore_open"]["feed"] == pytest.approx(ctx["bore_open_feed"])
