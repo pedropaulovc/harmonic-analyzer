@@ -430,11 +430,15 @@ def test_the_one_allowlisted_frame_is_the_crank_bore_angularity() -> None:
     }
     # RV-02 is the callout-precision exception (its own test below); RV-03
     # the owner-accepted mounting-hole feather edges through the bonded crank
-    # sleeve (owner ruling 2026-12-02, Q43a).
-    assert set(exceptions) == {"RV-01", "RV-02", "RV-03"}
-    assert exceptions["RV-03"].kind == "accept"
-    assert "Q43a" in exceptions["RV-03"].reason
-    assert "section D-D" in exceptions["RV-03"].where
+    # sleeve and RV-04 the roof's WALL .065 MIN (owner ruling 2026-12-02,
+    # Q43a): rule-17 shortfalls, so kind minor (drawing-simplicity-policy.md,
+    # "Named exceptions").
+    assert set(exceptions) == {"RV-01", "RV-02", "RV-03", "RV-04"}
+    for name in ("RV-03", "RV-04"):
+        assert exceptions[name].kind == "minor"
+        assert "Q43a" in exceptions[name].reason
+        assert "section D-D" in exceptions[name].where
+    assert "WALL .065 MIN" in exceptions["RV-04"].where
     exception = exceptions["RV-01"]
     assert exception.kind == "accept"
     assert "crank-bore diametral angularity frame" in exception.where
@@ -1134,26 +1138,32 @@ def test_view_c_is_labelled_by_its_letter_alone() -> None:
 
 def test_pieces_sheet_states_the_bond_and_the_items() -> None:
     """Owner ruling 2026-12-02 (Q32 C, Q43a): sheet 2 names the three items,
-    the bond and its clearance, what is cut after the cure, and the roof's
-    owner-ruled wall."""
+    the bond, its clearance and its cure before any cut, the plugs' seat,
+    and the roof's owner-ruled wall."""
     import dt_cone_pivot_post_notes as notes
     import dt_cone_pivot_post_pieces as pieces
 
     assert drawing.SHEET_NAMES == ("POST", "PIECES")
-    assert notes.BUILT_UP_PERMISSION_NOTE in notes.DRAWING_NOTES
-    assert notes.DRAWING_NOTES.startswith("4. ") and "\n5. " in notes.DRAWING_NOTES
+    assert notes.DRAWING_NOTES == notes.BUILT_UP_PERMISSION_NOTE
+    assert notes.DRAWING_NOTES.startswith("4. ") and "\n5. " not in notes.DRAWING_NOTES
     assert "CLEARANCE .0005-.003" in notes.DRAWING_NOTES
-    assert "LOCTITE 638" in notes.DRAWING_NOTES and "CURE 24 H" in notes.DRAWING_NOTES
+    assert "LOCTITE 638" in notes.DRAWING_NOTES and "CURE 24 H BEFORE ANY CUT" in notes.DRAWING_NOTES
     assert notes.ROOF_WALL_NOTE == "WALL .065 MIN"
     assert pieces.ROOF_WALL_MIN <= pieces.ROOF_WALL_WORST
-    # Every note line fits left of the title block (x 216 mm) at 2.5 mm a
-    # character from the notes' x.
-    assert all(
-        drawing.PIECE_NOTES_XY[0] + 0.0025 * len(line) < 0.216
-        for line in notes.DRAWING_NOTES.splitlines()
-    )
+    # Rule 7: at most four lines, each left of the title block (x 216 mm) at
+    # 2.7 mm a character from the notes' x.
+    lines = notes.DRAWING_NOTES.splitlines()
+    assert len(lines) <= 4
+    assert all(drawing.PIECE_NOTES_XY[0] + 0.0027 * len(line) < 0.216 for line in lines)
     assert [row[0] for row in notes.ITEM_TABLE_ROWS if row[0]] == ["1", "2", "3"]
     assert [row[1] for row in notes.ITEM_TABLE_ROWS if row[1]] == ["1", "1", "2"]
+    pieces_text = " ".join(row[2] for row in notes.ITEM_TABLE_ROWS)
+    # Rule 3: each three-place hole names the item it is made for.
+    assert "Ø.862 THRU ON CRANK AXIS FOR ITEM 2" in pieces_text
+    assert "Ø.685 ON CONE BORE AXIS FOR ITEMS 3" in pieces_text
+    # Each plug lands on its floor: the corner fillet is shorter than the
+    # chamfer's least leg.
+    assert "CORNERS R.010 MAX" in pieces_text and ".020 X 45° CHAMFER ON THE SEATED END" in pieces_text
     # D and E: A, B and C already name sheet 1's section, datums and view.
     assert {drawing.SLEEVE_SECTION_LETTER, drawing.PLUG_SECTION_LETTER} == {"D", "E"}
     assert len(pieces.sleeve_seam_segments()) == 4
@@ -1168,7 +1178,7 @@ def test_pieces_sheet_labels_land_in_metal_of_their_item() -> None:
     (item1, (x, y, z), _), (item2, (sx, sy, sz), _) = drawing.SLEEVE_SECTION_LABELS
     assert y == sy == spec.CRANK_BORE_HEIGHT
     assert math.hypot(x, z) < spec.HEAD_DIA / 2.0
-    assert abs(z) > pieces.CROSS_BORE_DIA / 2.0 or abs(x) > pieces.CROSS_BORE_DIA / 2.0
+    assert abs(x) > pieces.CROSS_BORE_DIA / 2.0
     assert math.hypot(abs(x) - spec.ATTACHMENT_X, z) > spec.ATTACHMENT_THRU_DIA / 2.0
     assert spec.CRANK_BORE_DIA / 2.0 < abs(sx) < spec.CRANK_BOSS_DIA / 2.0
     assert spec.HEAD_DIA / 2.0 < sz < spec.CRANK_BOSS_END_Z

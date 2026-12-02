@@ -276,7 +276,12 @@ _CRANK_END_SOURCES = ("CRANK_BOSS_START_Z", "CRANK_BOSS_NORTH_FACE", "HEAD_DIA",
 part_metadata(
     fields={"volume_mm3": (cone.HARVESTED_VOLUME_MM3, ("HARVESTED_VOLUME_MM3",))},
     frames=_cone_source_frames(), model_sources=("BLOCK_HEIGHT",),
-    precision_sources=("DRAWING_PRECISION_BY_NAME", "GEOMETRIC_CONTROLS", ("_surface_finish", "ra")),
+    precision_sources=(
+        "DRAWING_PRECISION_BY_NAME", "GEOMETRIC_CONTROLS", ("_surface_finish", "ra"),
+        ("dt_cone_pivot_post_pieces", "SLEEVE_LENGTH_PLACES"), ("dt_cone_pivot_post_pieces", "CROSS_BORE_PLACES"),
+        ("dt_cone_pivot_post_pieces", "PLUG_LENGTH_PLACES"), ("dt_cone_pivot_post_pieces", "SOCKET_PLACES"),
+        ("dt_cone_pivot_post_pieces", "SOCKET_FLOOR_PLACES"), ("dt_cone_pivot_post_notes", "BUILT_UP_PERMISSION_NOTE"),
+    ),
 )
 
 
@@ -411,6 +416,8 @@ _PLUG_FIELDS = {
     # axis: the frame's origin, so no feature names it (``_from`` names one).
     "socket_floor": (_band(pieces.SOCKET_FLOOR, pieces.SOCKET_FLOOR_PLACES, unit=cone.UNIT), ((_PIECES, "SOCKET_FLOOR"), "UNIT")),
     "socket_floor_nominal": (pieces.SOCKET_FLOOR, ((_PIECES, "SOCKET_FLOOR"),)),
+    "socket_floor_corner_r_max": (pieces.SOCKET_FLOOR_CORNER_R_MAX, ((_PIECES, "SOCKET_FLOOR_CORNER_R_MAX"), (_PIECE_NOTES, "ITEM_TABLE_ROWS"))),
+    "plug_seat_chamfer": (pieces.PLUG_SEAT_CHAMFER, ((_PIECES, "PLUG_SEAT_CHAMFER"), (_PIECE_NOTES, "ITEM_TABLE_ROWS"))),
     **_BOND_FIELDS,
 }
 _PLUG_REQUIREMENTS = ("plug_count", "plug_length", "socket_dia", "socket_floor", "bond_clearance")
@@ -1463,8 +1470,8 @@ def _clear_journal_axis_text(adapter: Any, journal_annotations: list[Any]) -> No
     from diagnostics.drawing_layout_audit import collect_document
 
     sheets = {sheet.name: sheet for sheet in collect_document(adapter)}
-    if tuple(sheets) != SHEET_NAMES:
-        raise RuntimeError(f"cone pivot post sheets read {tuple(sheets)}, not {SHEET_NAMES}")
+    if set(sheets) != set(SHEET_NAMES):
+        raise RuntimeError(f"cone pivot post sheets read {sorted(sheets)}, not {SHEET_NAMES}")
     box, line_x, shift = journal_axis_text_shift(sheets[SHEET_NAMES[0]])
     dimensions = [
         annotation
@@ -1734,8 +1741,8 @@ def _assert_native_layout(
     from diagnostics.drawing_layout_audit import collect_document
 
     sheets = {sheet.name: sheet for sheet in collect_document(adapter)}
-    if tuple(sheets) != SHEET_NAMES:
-        raise RuntimeError(f"cone pivot post sheets read {tuple(sheets)}, not {SHEET_NAMES}")
+    if set(sheets) != set(SHEET_NAMES):
+        raise RuntimeError(f"cone pivot post sheets read {sorted(sheets)}, not {SHEET_NAMES}")
     sheet = sheets[SHEET_NAMES[0]]
 
     journal_box = Box(*_view_outline(journal))
@@ -2118,15 +2125,15 @@ def _assert_pieces_sheet_placement(adapter: Any, views: list[Any]) -> None:
     from diagnostics.drawing_layout_audit import collect_document
 
     sheets = {sheet.name: sheet for sheet in collect_document(adapter)}
-    if tuple(sheets) != SHEET_NAMES:
-        raise RuntimeError(f"cone pivot post sheets read {tuple(sheets)}, not {SHEET_NAMES}")
+    if set(sheets) != set(SHEET_NAMES):
+        raise RuntimeError(f"cone pivot post sheets read {sorted(sheets)}, not {SHEET_NAMES}")
     problems = view_placement_problems(
         {
             label: _view_outline(view)
             for label, view in zip(("pieces elevation", "section D-D", "section E-E"), views, strict=True)
         },
         sheets[SHEET_NAMES[1]].region,
-        (),
+        sheets[SHEET_NAMES[1]].keep_outs,
     )
     if problems:
         raise RuntimeError("cone pivot post pieces sheet placement failed:\n" + "\n".join(problems))
