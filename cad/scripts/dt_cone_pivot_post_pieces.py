@@ -191,22 +191,23 @@ for _name, _web in SOCKET_WEBS_WORST.items():
         raise AssertionError(f"a pad socket leaves {_web:.3f} mm to a mounting hole ({_name})")
 
 # The joints' seams as the sheet-2 sections draw them (model mm,
-# part frame).  Each piece fills its hole, so its seam is drawn on the
-# finished boss or pad outline it becomes.
+# part frame).  Each seam is its hole's wall in item 1 (the piece fills it
+# within the bond clearance), so the sections dimension the holes across
+# their seams.
 #
 # Crank sleeve, on the horizontal plane through the crank axis: two lines
-# along the crank axis (model z) at x = +/- the boss radius, each running
-# across the head from rim to rim and broken where a mounting hole cuts
-# through the seam.
-SLEEVE_SEAM_X = post.CRANK_BOSS_DIA / 2.0
+# along the crank axis (model z) at x = +/- the cross-bore's radius, each
+# running across the head from rim to rim and broken where a mounting hole
+# cuts through the seam.
+SLEEVE_SEAM_X = CROSS_BORE_DIA / 2.0
 SLEEVE_SEAM_HALF_SPAN = math.sqrt((post.HEAD_DIA / 2.0) ** 2 - SLEEVE_SEAM_X**2)
 SLEEVE_SEAM_HOLE_HALF_GAP = math.sqrt(
     (post.ATTACHMENT_THRU_DIA / 2.0) ** 2 - (post.ATTACHMENT_X - SLEEVE_SEAM_X) ** 2
 )
 # Pad plugs, on the horizontal plane through the cone axis: each socket's two
-# walls along the cone axis at +/- the pad radius, from the floor out to the
-# body's rim, and the floor from the journal bore out to each wall.
-PLUG_SEAM_ACROSS = post.CONE_BOSS_DIA / 2.0
+# walls along the cone axis at +/- the socket's radius, from the floor out to
+# the body's rim, and the floor from the journal bore out to each wall.
+PLUG_SEAM_ACROSS = SOCKET_DIA / 2.0
 PLUG_SEAM_RIM_ALONG = math.sqrt((post.BODY_DIA / 2.0) ** 2 - PLUG_SEAM_ACROSS**2)
 PLUG_SEAM_BORE_ACROSS = post.BORE_DIA / 2.0
 if not 0.0 < SLEEVE_SEAM_HOLE_HALF_GAP < SLEEVE_SEAM_HALF_SPAN:

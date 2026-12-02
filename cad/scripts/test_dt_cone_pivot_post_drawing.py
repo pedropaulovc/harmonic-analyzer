@@ -1158,16 +1158,44 @@ def test_pieces_sheet_states_the_bond_and_the_items() -> None:
     assert [row[0] for row in notes.ITEM_TABLE_ROWS if row[0]] == ["1", "2", "3"]
     assert [row[1] for row in notes.ITEM_TABLE_ROWS if row[1]] == ["1", "1", "2"]
     pieces_text = " ".join(row[2] for row in notes.ITEM_TABLE_ROWS)
+    # Item 1's holes are dimensioned on the sections, not in the table
+    # (rule 7; machinist review run cpp-bu-r3).
+    assert "Ø.862" not in pieces_text and "Ø.685" not in pieces_text and ".42" not in pieces_text
+    assert notes.ITEM_TABLE_ROWS[0][2] == "BODY: SHEET 1 OUTSIDE, HOLES ON SECTIONS D-D, E-E"
     # Rule 3: each three-place hole names the item it is made for.
-    assert "Ø.862 THRU ON CRANK AXIS FOR ITEM 2" in pieces_text
-    assert "Ø.685 ON CONE BORE AXIS FOR ITEMS 3" in pieces_text
+    assert notes.CROSS_BORE_CALLOUT.splitlines() == ["Ø.862 THRU", "FOR ITEM 2"]
+    assert notes.SOCKET_CALLOUT.splitlines() == ["2X Ø.685 FOR ITEMS 3", "CORNERS R.010 MAX"]
+    assert notes.SOCKET_FLOOR_PREFIX == "2X "
     # Each plug lands on its floor: the corner fillet is shorter than the
     # chamfer's least leg.
-    assert "CORNERS R.010 MAX" in pieces_text and ".020 X 45° CHAMFER ON THE SEATED END" in pieces_text
+    assert ".020 X 45° CHAMFER ON THE SEATED END" in pieces_text
     # D and E: A, B and C already name sheet 1's section, datums and view.
     assert {drawing.SLEEVE_SECTION_LETTER, drawing.PLUG_SECTION_LETTER} == {"D", "E"}
     assert len(pieces.sleeve_seam_segments()) == 4
     assert len(pieces.plug_seam_segments()) == 8
+    # The floor dimension runs to the south socket's floor piece, .42 from
+    # the post axis along the cone axis.
+    (x0, z0), (x1, z1) = pieces.plug_seam_segments()[drawing._SOUTH_FLOOR_SEGMENT]
+    incline = math.radians(spec.INCLINE_DEG)
+    for x, z in ((x0, z0), (x1, z1)):
+        assert math.isclose(x * math.sin(incline) + z * math.cos(incline), pieces.SOCKET_FLOOR)
+
+
+def test_item_one_callouts_land_on_their_seams() -> None:
+    """The cross-bore's callout lands on a sleeve seam inside the head and
+    the sockets' on a socket wall inside the body."""
+    import dt_cone_pivot_post_pieces as pieces
+
+    x, y, z = drawing.CROSS_BORE_CALLOUT_POINT_MM
+    assert y == spec.CRANK_BORE_HEIGHT and x == -pieces.SLEEVE_SEAM_X
+    assert pieces.SLEEVE_SEAM_HOLE_HALF_GAP < z < pieces.SLEEVE_SEAM_HALF_SPAN
+    px, py, pz = drawing.SOCKET_CALLOUT_POINT_MM
+    incline = math.radians(spec.INCLINE_DEG)
+    along = px * math.sin(incline) + pz * math.cos(incline)
+    across = px * math.cos(incline) - pz * math.sin(incline)
+    assert py == spec.BORE_HEIGHT
+    assert math.isclose(across, pieces.PLUG_SEAM_ACROSS)
+    assert -pieces.PLUG_SEAM_RIM_ALONG < along < -pieces.SOCKET_FLOOR
 
 
 def test_pieces_sheet_labels_land_in_metal_of_their_item() -> None:
@@ -1185,7 +1213,6 @@ def test_pieces_sheet_labels_land_in_metal_of_their_item() -> None:
     incline = math.radians(spec.INCLINE_DEG)
     for _, (px, py, pz), _ in drawing.PLUG_SECTION_LABELS:
         assert py == spec.BORE_HEIGHT
-        along = px * math.sin(incline) + pz * math.cos(incline)
         across = px * math.cos(incline) - pz * math.sin(incline)
         assert abs(across) > spec.BORE_DIA / 2.0
         for sign in (-1, 1):
